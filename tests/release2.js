@@ -185,7 +185,7 @@ const LINES=['Find a place calm and quiet.',
   const r8=await ev(page,()=>({hero:(document.querySelector('#rel .rel-hero')||{}).textContent,hope:(document.querySelector('#rel .rel-hope')||{}).textContent,
    said:RUN.tally&&(RUN.tally.said+RUN.tally.put),rows:[].slice.call(document.querySelectorAll('#rel .rel-relr .rel-relnm')).map(function(e){return e.textContent;}),log:RUN.log.map(function(x){return x.name;}),
    base:[].slice.call(document.querySelectorAll('#rel .rel-basev b')).map(function(e){return e.textContent;}),cq:[RUN.cq0,compute().CQ,compute().answered]}));
-  ok(r8.hero==='Congratulations! You released '+r8.said+' patterns.'&&r8.said>0&&r8.said<=100,'Results: "Congratulations! You released N patterns.", N read off the run and never past a hundred (a full run reads 100, section 1): '+JSON.stringify([r8.hero,r8.said]));
+  ok(r8.hero==='Congratulations! You released '+r8.said+' lines.'&&r8.said>0&&r8.said<=100,'Results: "Congratulations! You released N lines.", N read off the run and never past a hundred (a full run reads 100, section 1): '+JSON.stringify([r8.hero,r8.said]));
   ok(r8.hope==='We hope you feel lighter and brighter today!','and "We hope you feel lighter and brighter today!": '+r8.hope);
   ok(r8.rows.length>0&&JSON.stringify(r8.rows)===JSON.stringify(r8.log),'what was released, one row an address, each ticked: '+JSON.stringify(r8.rows));
   ok(!r8.cq[2]||(r8.base.length===2&&r8.base[0]===r8.cq[0].toFixed(2)&&r8.base[1]===r8.cq[1].toFixed(2)),'the baseline CQ, before and after, off the record: '+JSON.stringify([r8.base,r8.cq]));
@@ -264,6 +264,26 @@ const LINES=['Find a place calm and quiet.',
   ok(!c3.open&&!c3.shown,'Escape leaves the Results: '+JSON.stringify(c3));
   await page.keyboard.press('Escape'); await page.waitForTimeout(100);
   ok(true,'Escape with nothing open does nothing');
+
+  /* 15. THE WORKED EXAMPLE OPENS THE SAME WELCOME, 20 December (QA: "Sofia, example" opened the retired Set up screen inside the new card,
+     Story and Point, 200 lines, New and Rerun, because the door stopped at the idle card for an example). Everything above ran on the
+     person's own record, so it could not see it. Here the example is loaded as a person loads it, and the same door is pressed. */
+  await ev(page,()=>{if(RUN.open)relClose();});
+  const ex=await ev(page,()=>{var i=PEOPLE.findIndex(function(p,k){return k>0&&/^Sofia/.test(String(p.nm||p.name||''));}); if(i<0)return {none:true};
+   loadP(i); compute(); setTab(TAB.FIELD); render(); var ids=W.filter(n=>n.cf&&n.sq>=1).sort((a,b)=>b.sq-a.sq).slice(0,3).map(n=>n.i);
+   relOpen(ids); var r=document.getElementById('rel'), c=r.querySelector('.rel-card'), t=r.innerText;
+   return {example:showOnly(), ph:RUN.phase, card:c&&c.getAttribute('data-ph'), go:!!document.getElementById('relgo'), begin:!!document.getElementById('relbegin'),
+    setup:/set up/i.test(t), two:/\b[26]00 lines\b/i.test(t), pair:/Story/.test(t)&&/Point/.test(t), newre:/\bNew\b/.test(t)&&/\bRerun\b/.test(t),
+    dose:!!r.querySelector('[data-reldose],.rel-dose,#reldose'), hello:(r.querySelector('.rel-hello')||{}).textContent, dial:(r.querySelector('.rel-wd')||{}).textContent,
+    lines:[].slice.call(r.querySelectorAll('.rel-rd li span')).map(function(e){return e.textContent;})};});
+  ok(!ex.none&&ex.example,'a worked example is the open record: '+JSON.stringify([ex.none,ex.example]));
+  ok(ex.ph==='welcome'&&ex.card==='welcome'&&ex.begin&&!ex.go,'an example opens on the Welcome, as the person\'s own record does: '+JSON.stringify([ex.ph,ex.card,ex.begin,ex.go]));
+  ok(!ex.setup&&!ex.two&&!ex.pair&&!ex.newre&&!ex.dose,'and not on the retired Set up screen: no Set up, no 200 or 600 lines, no Story and Point, no New and Rerun, no dose pick: '+JSON.stringify([ex.setup,ex.two,ex.pair,ex.newre,ex.dose]));
+  ok(/^Hello, /.test(ex.hello||'')&&JSON.stringify(ex.lines)===JSON.stringify(LINES)&&/^\d+:\d\d$/.test((ex.dial||'').trim()),'with his four lines word for word and the time alone in the dial: '+JSON.stringify([ex.hello,ex.dial]));
+  await page.click('#relbegin'); await page.waitForTimeout(300);
+  const exb=await ev(page,()=>({ph:RUN.phase,open:RUN.open,last:showLast()&&showLast().what,line:(document.getElementById('status')||{}).textContent}));
+  ok(exb.open&&exb.ph==='welcome'&&exb.last==='release','Begin on an example runs nothing and says so: it stays on the Welcome, and the refusal is the engine\'s: '+JSON.stringify(exb));
+  await ev(page,()=>{if(RUN.open)relClose(); loadP(0);});
 
   /* 11. no page error, no em dash */
   ok(Object.keys(seen).every(k=>!/\u2014/.test(seen[k].txt)),'no em dash on any screen');

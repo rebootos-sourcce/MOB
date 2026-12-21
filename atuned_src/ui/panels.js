@@ -670,10 +670,6 @@ function secGo(sec){
     TAB.QUICK, host #quickpg (qpgRender, ui/quickrelease.js), its own page
     since 20 December, and puts the cursor in its box. The card on the
     Imprints page is unchanged and runs the same release. */
- var pob=$('popbtn');
- if(pob)pob.addEventListener('click',function(){
-  if(typeof sfx==='function')sfx('tap');
-  window.open(location.href,'atuned-window','popup=yes,width=1100,height=820');});
  var qk=$('quickgo');
  if(qk)qk.addEventListener('click',function(){
   if(typeof sfx==='function')sfx('tap');

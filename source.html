@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v123 cd8fb48 2026-12-20 20:38"><head><meta charset="utf-8">
+<html lang="en" data-build="v131 b3cca3e 2026-12-21 00:17"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -181,7 +181,7 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
  --tap:44px;
  /* THE FRAME, 19 December, rule 272, his words: "Use 300 everywhere." At
     1440 by 900 every page is 24 + 300 + 16 + 760 + 16 + 300 + 24 across,
-    the header is 104 tall with its hairline at 104, and the band runs from
+    the header is 104 tall with its hairline at 104 (track at 13, rows 6 apart, 13 under row 2, rule 297), and the band runs from
     120 to 884. These are the only place those numbers are written: a page
     asks for --f-l, --f-c, --f-r and the gutters and never types a width,
     which is how the live app came to carry 302 / 1fr / 336 on one page,
@@ -240,7 +240,8 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
  --f-c:round(max(calc(760 * var(--f-u)),calc(100vw - 80 * var(--f-u) - var(--f-l) - var(--f-r))),1px); /* the centre column, and only it grows, rule 280 */
  --f-r:round(calc(300 * var(--f-u) * var(--rk)),1px);           /* the right rail, Insight */
  --f-x:var(--f-o);                       /* the frame's left edge: the frame always fills the window, rule 280 */
- --f-hd:round(calc(104 * var(--f-v)),1px);          /* the header, to its hairline */
+ --f-hp:round(calc(13 * var(--f-v)),1px);           /* the header's pad: above the track = below row 2, rule 297 */
+ --f-hd:round(calc((2 * 13 + 78) * var(--f-v)),1px); /* 13 + track 40 + gap 6 + row-2 pill 32 + 13 = 104, the hairline */
  --f-top:round(calc(16 * var(--f-v)),1px);          /* the hairline to the band's top, 104 to 120 */
  --f-foot:round(calc(16 * var(--f-v)),1px);         /* the band's foot to the window's, 884 to 900 */
  --f-menu:round(calc(40 * var(--f-u) + var(--f-l)),1px);        /* the menu's track, on the centre's left edge, rule 183 and 272 */
@@ -13635,7 +13636,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
   -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2)}
  /* the wordmark sits on the menu's row, the "Source OS" line under it went
     with rule 20 */
- html>body .app>.top .brand{height:calc(var(--tap) + 6px);margin-top:calc(5 * var(--f-v));padding:0;align-self:flex-start}
+ html>body .app>.top .brand{height:calc(var(--tap) + 6px);margin-top:calc(var(--f-hp) - 5px);padding:0;align-self:flex-start}
  html>body .app>.top .brand .bs{display:none}
  html>body .app>.top .brand .bn{top:0}
  /* NO HAMBURGER, rule 1: "NO hamburger", and the toolkit's "Rejected, never
@@ -13647,7 +13648,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
     never move it off the centre column's edge. 44 tall inside, the tap
     floor (tests/design.js gate 8), where the comp draws 32 in a 40 track:
     the floor is the product's and wins. */
- html>body .app>.top .secbar{position:absolute;z-index:1;left:var(--f-menu);top:calc(10 * var(--f-v));
+ html>body .app>.top .secbar{position:absolute;z-index:1;left:var(--f-menu);top:var(--f-hp);
   box-sizing:border-box;height:calc(40 * var(--f-v));margin:0;padding:0 4px;align-items:center;gap:0;
   border-radius:999px;background:var(--nav-track)}
  html>body .app>.top .secbar::after{display:none}
@@ -13659,11 +13660,11 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
     tab under the pressed section (secAlign, ui/panels.js, unchanged), which
     is the "only the sub-row moves" of rule 167. */
  html>body .app>.top #tabbar{position:absolute;z-index:1;left:var(--f-menu);right:var(--f-x);
-  top:calc(var(--f-hd) - var(--tap));height:var(--tap);padding-left:var(--secx,0px);
+  top:calc(var(--f-hp) + 42px);height:var(--tap);padding-left:var(--secx,0px);
   border-bottom:0;gap:4px!important}
  /* 44 high to a finger, drawn 32: a clear 6 px edge above and below, and the
     fill stops at the padding box (the comp's pill is 32 in a 40 track) */
- html>body .app>.top .tabtop{box-sizing:border-box;height:var(--tap);border:solid transparent;border-width:6px 0;
+ html>body .app>.top .tabtop{box-sizing:border-box;height:var(--tap);border:solid transparent;border-width:4px 0 8px;
   background-clip:padding-box;border-radius:999px;padding:0 14px}
  /* one look for where you are, and no square box on hover (field defects
     3 and 4): the sky pill, and the underline goes */
@@ -13676,9 +13677,9 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
     last one 24 in from the window's edge. */
  html>body .app>.top>.spacer{flex:1 1 auto}
  html>body .app>.top>#psel,html>body .app>.top>.histpair,html>body .app>.top>.gwrap,
- html>body .app>.top>.srch,html>body .app>.top>#profbtn,html>body .app>.top>#popbtn,
- html>body .app>.top>#guidebtn{margin-top:calc(8 * var(--f-v))}
- html>body .app>.top #lightbtn,html>body .app>.top #popbtn,html>body .app>.top #srchbtn,html>body .app>.top #profbtn,
+ html>body .app>.top>.srch,html>body .app>.top>#profbtn,
+ html>body .app>.top>#guidebtn{margin-top:calc(var(--f-hp) - 2px)}
+ html>body .app>.top #lightbtn,html>body .app>.top #srchbtn,html>body .app>.top #profbtn,
  html>body .app>.top #guidebtn,html>body .app>.top #ploadbtn{border-color:transparent;
   background:transparent;border-radius:999px;width:var(--tap);min-width:var(--tap);padding:0;
   justify-content:center}
@@ -13687,7 +13688,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
     that made it a 68 pixel box goes */
  html>body .app>.top #lightbtn .chev{display:none}
  html>body .app>.top #lightbtn:hover,html>body .app>.top #srchbtn:hover,
- html>body .app>.top #profbtn:hover,html>body .app>.top #popbtn:hover,html>body .app>.top #guidebtn:hover{background:var(--nav-track)}
+ html>body .app>.top #profbtn:hover,html>body .app>.top #guidebtn:hover{background:var(--nav-track)}
  /* THE PERSON PILL. The picker stays the native select it is, so loading a
     profile is unchanged, drawn as the comp's white pill with a hairline and
     its own chevron: 144 wide as drawn and wider for a longer name, up to
@@ -13766,7 +13767,6 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
    two classes, a host and a part.
    ============================================================ */
 body.tab-quick .app>.top #tabbar{display:none!important}
-@media (max-width:720px){#popbtn{display:none}}
 body.tab-quick .stage{background:#FFFFFF;border-color:transparent;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html>body .app>.top .qkb[aria-pressed=true]{background:var(--nav-pill);color:var(--nav-on);font-weight:600}
 body.tab-quick .mid,body.tab-quick.lshut .mid,body.tab-quick.rshut .mid,body.tab-quick.lshut.rshut .mid{grid-template-columns:1fr}
@@ -13796,8 +13796,13 @@ body.tab-quick .mid .col{display:none}
 #quickpg .qpg-thumb{position:absolute;top:11px;left:calc(8px + 544px*var(--qp) - 11px);width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 2.5px #2F6E92;box-sizing:border-box}
 #quickpg .qpg-go{margin-top:12px;height:52px;border-radius:999px;border:0;background:#1B1714;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:16px;font-weight:500;cursor:pointer}
 #quickpg .qpg-go span{font-size:18px;line-height:18px}
-#rel.rel.rel-qpop{background:rgba(27,23,20,.30);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;justify-content:center}
-#rel.rel-qpop .qpop-card{position:relative;flex:none;margin-top:120px;width:798px;height:764px;border-radius:20px;overflow:hidden;isolation:isolate;
+/* THE CARD FITS THE WINDOW, 20 December. It is the comp's 798 by 764 at 1440 by 900, its top at y 130, and it
+   is zoomed as the comp is (qrPopFit, ui/quickrelease.js: the smaller of the width over 1440 and the height
+   over 900, at most 1.2, and never past the window), so it is whole at 1920, 1440 and 1180. Under 1000 wide a
+   zoomed card would be too small to read, so it is a column instead, below. #rel has no top padding here:
+   the card's own margin is the comp's 130, and it is zoomed with the card. */
+#rel.rel.rel-qpop{background:rgba(27,23,20,.30);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;justify-content:center;padding-top:0}
+#rel.rel-qpop .qpop-card{position:relative;flex:none;margin-top:130px;width:798px;height:764px;border-radius:20px;overflow:hidden;isolation:isolate;
  background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);
  color:#1B1714;text-align:left;font-family:inherit}
 .qpop-card .qpop-h{position:absolute;left:28px;top:33px;font-size:20px;line-height:26px;font-weight:500}
@@ -13820,6 +13825,22 @@ body.tab-quick .mid .col{display:none}
 .qpop-card .qpop-ring b{position:absolute;left:0;right:0;top:43px;text-align:center;font-size:28px;line-height:34px;font-weight:500;font-variant-numeric:tabular-nums}
 .qpop-card .qpop-go{position:absolute;left:299px;bottom:28px;width:200px;height:48px;border-radius:999px;border:0;background:#1B1714;color:#FFFFFF;font:inherit;font-size:16px;font-weight:500;cursor:pointer}
 .qpop-card .qpop-go:disabled{opacity:.6;cursor:default}
+@media (max-width:1000px){
+ #rel.rel-qpop .qpop-card{zoom:1!important;margin-top:12px!important;width:calc(100vw - 24px);height:auto;max-height:calc(100vh - 24px);overflow-y:auto;
+  padding:76px 20px 24px;display:flex;flex-direction:column;align-items:center}
+ .qpop-card .qpop-h{left:16px;top:24px}
+ .qpop-card .qpop-dots{top:24px}
+ .qpop-card .qpop-rb{top:16px}
+ .qpop-card .qpop-bk{right:68px}
+ .qpop-card .qpop-x{right:16px}
+ .qpop-card .qpop-hello,.qpop-card .qpop-lead,.qpop-card .qpop-subj,.qpop-card .qpop-rows,.qpop-card .qpop-ring,.qpop-card .qpop-go{position:static}
+ .qpop-card .qpop-hello{font-size:26px;line-height:34px;margin-top:6px}
+ .qpop-card .qpop-subj{width:100%;max-height:none;margin:8px 0 0;font-size:18px;line-height:26px}
+ .qpop-card .qpop-rows{width:100%;margin:20px 0 0}
+ .qpop-card .qpop-rows li{height:auto;min-height:24px;align-items:flex-start;margin-bottom:16px}
+ .qpop-card .qpop-ring{position:relative;margin:4px 0 20px;flex:none}
+ .qpop-card .qpop-go{flex:none}
+}
 svg.gl path{stroke:none}
 .secb svg.gl,.qkb svg.gl,.vt svg.gl{width:20px;height:20px}
 .tabtop svg.gl{width:16px;height:16px}
@@ -13916,9 +13937,17 @@ html body:is(.tab-field,.tab-energy) #rpanel #insight .ins-rk,html body:is(.tab-
 html body:is(.tab-field,.tab-energy) #rpanel #insight .ins-nm{font-size:28px!important;line-height:32px;font-weight:500;letter-spacing:-.01em;color:#1B1714;white-space:normal;text-wrap:balance}
 /* the reading: one fixed height that never scrolls on its own, so a wheel
    over it scrolls the plate (rule 134); every section in full ink */
-html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){height:650px;flex:none}html body:is(.tab-field,.tab-energy) #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
+/* THE READING'S SPACING IS THE COMP'S (skin/flat/r14/prototype_r14.html, insight_r14.html), 20 December: the name 4 under the
+   kind line, the reading 16 under the name, a register's word 14 high with its text 4 under it and 20 between registers,
+   so the Chain heading lands where the comp puts it (595 under the Insight word at 1440 and at 1920) and the last row of
+   the Chain is inside the plate. The box is 546 high where it was 650, which had been drawn with 12 pixel gaps, a 44 high
+   name row and a 24 high register word the comp has none of. */
+html body:is(.tab-field,.tab-energy) #rpanel #insight{gap:0}
+html body:is(.tab-field,.tab-energy) #rpanel #insight .ins-id{min-height:0;height:auto}
+html body:is(.tab-field,.tab-energy) #rpanel .ins-rg{height:14px;min-height:0;line-height:14px}
+html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){height:546px;flex:none}html body:is(.tab-field,.tab-energy) #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-pg{opacity:1!important;padding:0!important;border-left:0!important;margin:0!important;gap:4px}
-html body:is(.tab-field,.tab-energy) #rpanel #insight .ins-scr{gap:22px}
+html body:is(.tab-field,.tab-energy) #rpanel #insight .ins-scr{gap:20px}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-rg{margin:0;gap:0}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-rg .src-mk{display:none}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-rn{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
@@ -13932,12 +13961,14 @@ html body:is(.tab-field,.tab-energy) #rpanel .ins-pager{display:flex!important;j
 html body:is(.tab-field,.tab-energy) #rpanel .ins-pager::before,html body:is(.tab-field,.tab-energy) #rpanel .ins-pager::after{display:none!important}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-pb{display:none!important}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-trk{display:flex;justify-content:center;gap:0}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-dot{flex:0 0 30px;width:30px;height:28px;min-width:0;border-radius:14px;color:inherit}
+/* a dot is drawn at the comp's pitch of 30 and 28 high, and lands a 44 by 44 target (the tap floor, tests/design.js): the box is 44 and
+   the negative margins hold the pitch, so the drawing is where it was and only the part a finger can land on grows */
+html body:is(.tab-field,.tab-energy) #rpanel .ins-dot{flex:0 0 44px;width:44px;height:44px;margin:-8px -7px;min-width:0;border-radius:22px;color:inherit}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-dot i{position:relative;z-index:1;box-sizing:border-box;width:8px!important;height:8px!important;border:1.5px solid #B9C3C9!important;border-radius:50%!important;background:#EEF1F2;transform:none!important;
  transition:width 320ms cubic-bezier(.22,1,.36,1),background-color 320ms cubic-bezier(.22,1,.36,1)}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-dot:hover i{border-color:#8F8881!important}
 /* the dots are joined by a hairline from one centre to the next, behind the open rings */
-html body:is(.tab-field,.tab-energy) #rpanel .ins-dot+.ins-dot::before{content:"";position:absolute;left:-50%;right:50%;top:50%;height:1px;background:#B9C3C9}
+html body:is(.tab-field,.tab-energy) #rpanel .ins-dot+.ins-dot::before{content:"";position:absolute;left:-8px;right:50%;top:50%;height:1px;background:#B9C3C9}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-dot[aria-current=true] i{width:8px!important;background:#2F6E92!important;border-color:#2F6E92!important}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-dot:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
 /* the chain: Chain and Weight over the rows, a 36 disc, the kind over the name, the nerve state, the weight at 20 */
@@ -14219,6 +14250,8 @@ html body.tab-field button.fr-r:hover .fr-n{color:#1B1714}
 html body.tab-field .fr-i{width:20px;height:20px}
 html body.tab-field .fr-i svg{width:20px;height:20px}
 html body.tab-field .fr-n{flex:none;overflow:visible;width:auto}
+/* the comp's CQ row is the lit one: its word in ink, DQ and the rest in the mid grey */
+html body.tab-field .fr-r[data-q=cq][data-tip-k=CQ] .fr-n{color:#1B1714}
 html body.tab-field .fr-b{position:absolute;left:116px;top:21px;width:calc(100% - 168px);height:3px;border-radius:1.5px;background:#EDEBE9}
 html body.tab-field .fr-b i{border-radius:1.5px}
 html body.tab-field .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
@@ -14249,8 +14282,8 @@ html body:is(.tab-field,.tab-energy) #rpanel .seaq b{font-size:13.5px}
    and nothing else moves: no zoom, no scale, the same box for every row, no copy changed.
    Each rule is the original's own selector, one id heavier and scoped to the rails and the
    header, in the original's own order, so a rule that beat another still does. Line
-   heights, boxes and rings (the orbs' arcs, the dials) are left at their pixels, and so are the
-   Body's region cells, a 44 pixel tap box that holds a name and has no room for a larger one.
+   heights, boxes and rings (the orbs' arcs, the dials) are left at their pixels, and the dials. The
+   Body's region names and figures are scaled too (the last block below, 20 December), inside the same 44 pixel tap box.
    ============================================================ */
 :is(#lpanel,#rpanel,.top) .brand{font-size:calc(18px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .brand .bs{font-size:calc(8.5px * var(--tk))}
@@ -14464,6 +14497,20 @@ html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(13.
 :is(#lpanel,#rpanel,.top) .r9-seaq svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-acn svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-kept svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+/* THE REST OF THE +7 PER CENT, 20 December (QA: the factor was not applied evenly). Each is the original's own size times --tk, so
+   --tk at 1 (1440 and under) changes nothing: the Ritual add disc stays 26 at 1440 (the rv-ic rule above is heavier than
+   .r9-pl svg and had made it 24), the Body's region names and figures, the fold arrow, the Compass orbs and the path mark,
+   the Insight header's two buttons and the way back to the compass. */
+:is(#lpanel,#rpanel,.top) .r9-pl svg{width:calc(26 * var(--f-u,1px) * var(--tk));height:calc(26 * var(--f-u,1px) * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lfold svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cl-rail .fb-orb,:is(#lpanel,#rpanel,.top) .cl-rail .fb-arc{width:calc(34px * var(--tk));height:calc(34px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .clr-mk{flex-basis:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ins-harm svg,:is(#lpanel,#rpanel,.top) .sum-hello svg{width:calc(28px * var(--tk));height:calc(28px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rd-back{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rd-back svg{width:calc(15px * var(--tk));height:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .bm-ptnm{font-size:calc(11px * var(--tk));letter-spacing:calc(-.65px - 5px * (var(--tk) - 1))}
+:is(#lpanel,#rpanel,.top) .bm-pt{width:calc(44px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .bm-pt .fb-v,:is(#lpanel,#rpanel,.top) .fb-orb .fb-v{font-size:calc(11px * var(--tk))}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
@@ -15090,9 +15137,9 @@ html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(13.
         menu." A menu entry, not a section and not a tab: it has no integer
         in TABDEF and no data-sec, so every gate that reads the bar's
         sections and tabs reads the same four and the same tabs as before.
-        The Quick page is its own later item; until it is built this opens
-        Quick Release where it lives today, its card on the Imprints page
-        (quickGo, ui/panels.js). A lightning bolt in strokes, the Solar
+        It opens the Quick page, TAB.QUICK (qpgRender, ui/quickrelease.js,
+        wired in ui/panels.js); the card on the Imprints page is unchanged.
+        A lightning bolt in strokes, the Solar
         colour the comp gives it. -->
    <button type="button" class="qkb" id="quickgo" aria-pressed="false"
     title="Quick. Say what is troubling you and release it now."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.3 2.2L10.9 4.8L5.2 12.4L4.7 12.8L5.3 14.5L11 14.4L10.5 14.2L10.3 13.6L9.3 20.9L9.6 22.3L11.1 21.6L17.1 13.4L19.2 10.7L18.6 9.2L12.9 9.7L12.4 9.8L12.3 9.9L12.1 10.2L12.3 10.5L12.4 10.6L17.9 11.2L17.4 10L17 10.7L14.9 13.6L9.8 20.6L10.8 20.5L11.2 21.2L12.4 13.9L12.2 12.6L11 12.3L6.1 12.3L6.2 12.3L6.7 13.6L6.7 13.5L12.6 5.7L14.4 2.8L14.4 2.5L14.2 2.1L13.7 2Z" fill="#624E01"></path><path d="M11.7 13.3L12.3 13.2L12.6 12.9L13 12.3L13.4 11.2L13.4 10.6L13.3 10.4L13.2 10.4L12.6 10.7L12 11.2L11.6 11.8L11.3 12.6L11.5 13.3L11.6 13.4Z" fill="#917401"></path></svg><span class="sn">Quick</span></button>
@@ -15344,8 +15391,6 @@ html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(13.
        ui/knowledge.js. Enter takes the words there, to whichever deck holds
        the most of them. Shut, it is one circle; open, the field rolls out to
        its left and takes the cursor. ui/panels.js wires it. -->
-  <!-- THE POP-OUT, 20 December, as the Quick comp draws the header: the app in a window of its own. -->
-  <button class="vt" id="popbtn" type="button" title="Open Atüned in its own window" aria-label="Open Atüned in its own window"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.76 13.40L17.65 13.76L17.60 14.11L17.57 14.47L17.54 14.82L17.52 15.18L17.51 15.53L17.49 15.88L17.48 16.23L17.47 16.58L17.45 16.93L17.44 17.27L17.42 17.61L17.40 17.95L17.37 18.28L17.34 18.60L17.29 18.91L17.21 19.27L17.14 19.68L17.14 20.00L17.31 20.01L17.32 19.95L17.10 19.92L16.79 19.95L16.46 19.97L16.12 19.99L15.79 20.01L15.45 20.02L15.11 20.02L14.76 20.03L14.42 20.03L14.07 20.03L13.72 20.04L13.38 20.04L13.03 20.03L12.68 20.03L12.33 20.03L11.98 20.03L11.64 20.02L11.29 20.02L10.94 20.02L10.59 20.01L10.24 20.00L9.89 20.00L9.55 19.99L9.20 19.98L8.85 19.97L8.50 19.96L8.15 19.95L7.81 19.94L7.46 19.93L7.11 19.91L6.77 19.90L6.43 19.88L6.09 19.86L5.75 19.83L5.42 19.80L5.07 19.76L4.70 19.73L4.30 19.73L3.91 19.74L3.87 19.71L4.34 20.04L4.37 20.14L4.35 19.78L4.32 19.40L4.27 19.04L4.23 18.71L4.19 18.38L4.16 18.04L4.13 17.71L4.11 17.36L4.09 17.02L4.07 16.67L4.05 16.33L4.04 15.99L4.03 15.64L4.01 15.29L4.00 14.94L3.99 14.59L3.99 14.25L3.98 13.90L3.97 13.55L3.97 13.20L3.96 12.85L3.96 12.50L3.96 12.16L3.95 11.81L3.95 11.46L3.95 11.11L3.96 10.76L3.96 10.42L3.96 10.07L3.97 9.72L3.98 9.38L3.98 9.03L4.00 8.69L4.01 8.35L4.03 8.02L4.05 7.69L4.08 7.35L4.11 7.05L4.07 6.87L3.93 6.85L4.01 7.00L4.37 6.99L4.78 6.91L5.12 6.84L5.44 6.80L5.76 6.78L6.10 6.76L6.44 6.74L6.78 6.73L7.12 6.72L7.47 6.71L7.82 6.70L8.17 6.69L8.52 6.68L8.87 6.67L9.22 6.66L9.58 6.64L9.93 6.62L10.29 6.59L10.64 6.54L11.00 6.43L11.09 6.42L11.16 6.37L11.22 6.29L11.23 6.20L11.22 6.11L11.17 6.04L11.09 5.98L11.00 5.97L10.65 5.85L10.31 5.80L9.96 5.75L9.61 5.70L9.26 5.66L8.91 5.62L8.56 5.58L8.21 5.55L7.86 5.51L7.50 5.49L7.15 5.46L6.79 5.44L6.43 5.42L6.06 5.42L5.70 5.42L5.32 5.44L4.94 5.48L4.59 5.53L4.30 5.53L3.96 5.51L3.34 5.72L2.78 6.23L2.56 6.72L2.47 7.11L2.40 7.47L2.35 7.84L2.30 8.20L2.26 8.57L2.22 8.93L2.19 9.29L2.17 9.64L2.14 10.00L2.12 10.35L2.10 10.71L2.08 11.06L2.07 11.42L2.05 11.77L2.04 12.13L2.03 12.48L2.02 12.84L2.01 13.19L2.00 13.55L2.00 13.90L1.99 14.25L1.99 14.61L1.99 14.97L1.99 15.32L1.99 15.68L1.99 16.03L1.99 16.39L2.00 16.75L2.00 17.10L2.01 17.46L2.03 17.82L2.04 18.19L2.06 18.55L2.09 18.92L2.12 19.29L2.16 19.63L2.19 19.95L2.21 20.29L2.30 21.09L3.27 21.79L3.93 21.74L4.24 21.76L4.54 21.79L4.87 21.83L5.23 21.87L5.59 21.89L5.96 21.92L6.32 21.93L6.68 21.95L7.04 21.96L7.39 21.97L7.75 21.98L8.11 21.99L8.46 21.99L8.82 22.00L9.17 22.00L9.52 22.00L9.88 22.00L10.23 21.99L10.59 21.99L10.94 21.98L11.30 21.98L11.65 21.97L12.01 21.96L12.36 21.95L12.72 21.93L13.07 21.92L13.42 21.90L13.78 21.88L14.13 21.86L14.49 21.83L14.85 21.81L15.21 21.78L15.57 21.74L15.93 21.70L16.30 21.64L16.66 21.59L17.03 21.51L17.41 21.42L17.87 21.23L18.46 20.79L18.76 20.13L18.75 19.74L18.74 19.46L18.77 19.13L18.81 18.74L18.83 18.36L18.83 17.98L18.82 17.62L18.79 17.26L18.77 16.90L18.73 16.54L18.70 16.19L18.66 15.84L18.61 15.49L18.57 15.14L18.52 14.79L18.47 14.44L18.42 14.09L18.36 13.75L18.24 13.40L18.22 13.31L18.17 13.23L18.09 13.18L18.00 13.16L17.91 13.18L17.83 13.23L17.78 13.31Z" fill="#57504A"/><path d="M10.12 14.12L10.40 13.90L10.68 13.67L10.97 13.45L11.25 13.23L11.53 13.01L11.81 12.78L12.09 12.56L12.37 12.33L12.65 12.10L12.92 11.88L13.20 11.65L13.47 11.41L13.74 11.18L14.01 10.95L14.28 10.71L14.55 10.47L14.81 10.23L15.07 9.99L15.33 9.74L15.59 9.50L15.85 9.25L16.11 9.00L16.36 8.75L16.62 8.50L16.87 8.25L17.13 8.01L17.39 7.76L17.65 7.52L17.91 7.27L18.16 7.02L18.42 6.77L18.67 6.52L18.93 6.27L19.18 6.02L19.43 5.76L19.68 5.51L19.93 5.25L20.18 5.00L20.41 4.73L20.62 4.43L20.80 4.11L20.97 3.77L21.09 3.60L21.13 3.40L21.09 3.20L20.97 3.03L20.80 2.91L20.60 2.87L20.40 2.91L20.23 3.03L19.89 3.20L19.57 3.38L19.27 3.59L19.00 3.82L18.75 4.07L18.49 4.32L18.24 4.57L17.98 4.82L17.73 5.07L17.48 5.33L17.23 5.58L16.98 5.84L16.73 6.09L16.48 6.35L16.24 6.61L15.99 6.87L15.75 7.13L15.50 7.38L15.25 7.64L15.00 7.89L14.75 8.15L14.50 8.41L14.26 8.67L14.01 8.93L13.77 9.19L13.53 9.45L13.29 9.72L13.05 9.99L12.82 10.26L12.59 10.53L12.35 10.80L12.12 11.08L11.90 11.35L11.67 11.63L11.44 11.91L11.22 12.19L10.99 12.47L10.77 12.75L10.55 13.03L10.33 13.32L10.10 13.60L9.88 13.88L9.85 13.94L9.84 14.00L9.85 14.06L9.88 14.12L9.94 14.15L10.00 14.16L10.06 14.15Z" fill="#1B1714"/><path d="M14.80 3.42L15.15 3.64L15.51 3.75L15.86 3.83L16.21 3.90L16.56 3.97L16.92 4.02L17.27 4.07L17.62 4.11L17.98 4.14L18.33 4.16L18.68 4.19L19.04 4.20L19.39 4.21L19.74 4.21L20.09 4.21L20.45 4.21L19.99 4.01L19.74 3.55L19.75 3.91L19.77 4.26L19.79 4.61L19.81 4.96L19.83 5.32L19.85 5.67L19.87 6.02L19.90 6.38L19.94 6.73L19.97 7.08L20.02 7.44L20.07 7.79L20.13 8.14L20.21 8.49L20.32 8.85L20.55 9.20L20.57 9.30L20.62 9.38L20.70 9.43L20.80 9.45L20.90 9.43L20.98 9.38L21.03 9.30L21.05 9.20L21.28 8.85L21.39 8.49L21.47 8.14L21.53 7.79L21.58 7.44L21.63 7.08L21.66 6.73L21.70 6.38L21.73 6.02L21.75 5.67L21.77 5.32L21.79 4.96L21.81 4.61L21.83 4.26L21.85 3.91L21.86 3.55L21.61 2.39L20.45 2.19L20.09 2.19L19.74 2.19L19.39 2.19L19.04 2.20L18.68 2.21L18.33 2.24L17.98 2.26L17.62 2.29L17.27 2.33L16.92 2.38L16.56 2.43L16.21 2.50L15.86 2.57L15.51 2.65L15.15 2.76L14.80 2.98L14.71 2.99L14.64 3.04L14.59 3.11L14.58 3.20L14.59 3.29L14.64 3.36L14.71 3.41Z" fill="#1B1714"/></svg></button>
   <div class="srch" id="srch">
    <input type="search" id="srchq" class="srch-q" placeholder="Search the codex"
     aria-label="Search the codex" autocomplete="off" enterkeyhint="search" tabindex="-1">
@@ -40967,7 +41012,7 @@ function validateProfile(o,ctx){
  if(o.ui&&typeof o.ui==='object'){
   /* a key missing from this list is dropped on every load, so the switch
      would read on for one session and off after a reload with nothing said */
-  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio','qpgbin'].forEach(function(k){
+  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio','qpgbin','tonePicked'].forEach(function(k){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
   if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
   if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
@@ -105936,6 +105981,8 @@ function relReadyHtml(head,t){
 /* Begin: the opening line, and the clock starts here */
 function relStart(){
  if(!RUN.open||RUN.phase!=='welcome'||RUN.quickLimit!=null)return;
+ /* a worked example runs nothing: the refusal says so, the card stays on the Welcome */
+ if(showRefuse('release'))return;
  if(typeof sfx==='function')sfx('begin',true);
  RUN.phase='opening';RUN.line=0;RUN.paused=false;
  RUN.t0=Date.now();RUN.pauseAt=0;RUN.pausedMs=0;
@@ -106006,6 +106053,20 @@ function relClosing(t,halted){
    meter never sees it: the plan, and so the price, is the same at 25 as at
    100. The numbers are his words and are typed as his words. */
 var REL_DOSES=[25,50,100];
+/* A QUICK RUN'S SIZE IS A TOTAL, 20 December. The Quick page's Patterns slider
+   (25, 50 or 100) is the most lines the session says, and each lane (plan key)
+   says an even share of it, rounded down to a whole number of passes, so the
+   run never says more than the slider reads and its dial is the real time of
+   the lines it will say (relSecFrom). relDoseOk is the one list of doses a
+   reviewed Quick run may carry: the three native picks, and what the slider
+   makes of this plan's own lanes, and nothing else. */
+function relDoseFor(keys,total){
+ var k=Math.max(1,keys|0), m=REL_DOSES[REL_DOSES.length-1];
+ return Math.max(1,Math.min(m,Math.floor(total/k)));}
+function relDoseOk(dose,keys){
+ if(REL_DOSES.indexOf(dose)>=0)return true;
+ if(!Number.isSafeInteger(dose))return false;
+ return REL_DOSES.some(function(t){return relDoseFor(keys,t)===dose;});}
 /* the welcome's first line, which is his "you're releasing this pattern", read
    off the queue. Three names and then a count, because eight names read out
    as one sentence is a list and not a welcome. */
@@ -106122,7 +106183,7 @@ var RUN={open:false,id:null,first:false,queue:[],plan:[],sec:0,idx:0,phase:'idle
          tally:null,hits:null,settleAt:0,settled:false,
          heavy:{},look:false,rerun:false,pick:[],studioLost:false,
          ask:false,said:null,skip:false,storyT:null,grp:'story',gfocus:0,books:{},
-         mini:false,doseHeld:null,quickLimit:null,qrAuth:null};
+         mini:false,doseHeld:null,qrDoseHeld:null,quickLimit:null,qrAuth:null};
 /* THE RUN IS A PLAN OF THOUGHT LINES, ruled. One pattern is one thought line
    and the line targets the address by way of the channel, so a run is a list
    of address, channel and line, capped at RUN_MAX. It is built when the run is
@@ -106362,6 +106423,8 @@ function relPick(nodeIds,from){
  if(mini&&!RUN.mini)RUN.doseHeld=RUN.dose;
  if(!mini&&RUN.mini&&RUN.doseHeld!=null){RUN.dose=RUN.doseHeld; RUN.doseHeld=null;}
  RUN.mini=mini; if(mini)RUN.dose=ONB_MINI_DOSE;
+ /* the size a Quick run set is that run's: any other pick gets the dose back */
+ if(!(from&&Object.prototype.hasOwnProperty.call(from,'quickLimit'))&&RUN.qrDoseHeld!=null&&!mini){RUN.dose=RUN.qrDoseHeld; RUN.qrDoseHeld=null;}
  RUN.id=relRunId();
  RUN.from=(typeof S!=='undefined'&&S&&S.tab!=null)?S.tab:null;
  RUN.first=!!(CURP&&CURP.meter&&!(Number(CURP.meter.relLines)>0));
@@ -106411,8 +106474,14 @@ function relPick(nodeIds,from){
 function relOpen(nodeIds,from){
  relPick(nodeIds,from);
  if(RUN.quickLimit!=null||RUN.mini||RUN.rerun||!(RUN.plan||[]).length)return;
- if(typeof showOnly==='function'&&showOnly())return;
  RUN.dose=Math.max(1,Math.min(100,Math.round(100/RUN.plan.length)));
+ /* A WORKED EXAMPLE OPENS THE SAME WELCOME, 20 December. It used to stop at the
+    idle card, which is the retired Set up screen (Story and Point, 200 lines,
+    New and Rerun). Nothing starts on the way: no clock, no voice, no journal.
+    Begin on it is refused in words (relStart), exactly as it always was. */
+ if(typeof showOnly==='function'&&showOnly()){
+  RUN.phase='welcome';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.halted=false;RUN.paused=false;
+  relRender();return;}
  relBegin();}
 /* ============================================================
    ONE STEP OF THE SCRIPT, read off where the run is. Nothing is
@@ -107248,7 +107317,7 @@ function relSettlementSlice(){
 function relReviewedSettlement(runId,plan,dose,observation){
  if(typeof runId!=='string'||!runId||!Array.isArray(plan)||!plan.length||
     plan.some(function(k){return typeof k!=='string'||!k;})||
-    new Set(plan).size!==plan.length||[25,50,100].indexOf(dose)<0||
+    new Set(plan).size!==plan.length||!relDoseOk(dose,plan.length)||
     !observation||['complete','stopped'].indexOf(observation.phase)<0||
     observation.planN!==plan.length||!Number.isSafeInteger(observation.acknowledged)||
     observation.acknowledged<0||observation.acknowledged>plan.length*dose)return null;
@@ -108681,6 +108750,9 @@ function relIc(k){
 function relPopCss(){return [
  /* THE POP-UP, 20 December, one sheet: the card is the comp's 798 by 764 and every part sits at its pixel (mockups/release.html, release_flow.html and release_welcome_*.html), read through #rel, the one scrim, so the pop-up reads the same on every lighting. It comes last on purpose: it re-skins what the sheet above built for the full screen. */
  '#rel.rel{background:rgba(17,20,22,.46);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;padding-top:120px}',
+ /* ON A PHONE the Set up card (the idle one, kept for a rerun and a spent week) is not under a 120 pixel header band and it ends above the keep line, so its foot is never above the
+    content it closes (the cost line sat under the action bar at 390, QA 20 December) */
+ '@media (max-width:760px){#rel.rel:has(.rel-card[data-ph="setup"]){padding-top:12px}#rel.rel .rel-card.rel-fs[data-ph="setup"]{height:calc(100vh - 24px - var(--keep-h,0px))}}',
  'body.rel-on .app,body.rel-on #bgaura{visibility:visible}',
  '.rel-card.rel-fs,.rel-card.rel-fs.rel-running{--ink:#1B1714;--mid:#57504A;--dim:#6F675F;--bg:#EEF1F2;--sunk:#DDE6EA;--edge:rgba(27,23,20,.14);--accent:#2F6E92;--alarm:#D14743;--au:#00885C;--tap:44px;color:var(--ink);position:relative;inset:auto;width:min(798px,calc(100vw - 32px));height:min(764px,calc(100vh - 136px - var(--keep-h,0px)));max-height:none;padding:0;border:0;border-radius:20px;background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);overflow:hidden;font-family:var(--sans)}',
  '.rel-fs>.rel-far,.rel-fs::after{display:none}',
@@ -110492,11 +110564,13 @@ function relResults(){
  /* 1. the congratulations, and a mark if this run earned one */
  /* THE APPROVED RESULTS: the congratulation and one line of hope, what was
     released as a short ticked list, and the baseline CQ before and after.
-    Every figure is read off the run and the record, never typed. A pattern is
-    one line said, so the count is every line the run said, both halves: the
-    run is a hundred of them. */
+    Every figure is read off the run and the record, never typed. The count is
+    every line the run said, both halves, and it is called what it counts: lines.
+    The allowance's pattern is a line opened for the first time (see
+    relClosing), a different number, so the word is not borrowed for this one
+    (QA 20 December, rule 6: the word and the number must agree). */
  out+='<div class="rel-hero rel-node">'+(RUN.halted?'':'Congratulations! ')
-  +'You released '+(t.said+t.put)+(t.said+t.put===1?' pattern.':' patterns.')+'</div>'
+  +'You released '+(t.said+t.put)+(t.said+t.put===1?' line.':' lines.')+'</div>'
   +'<div class="rel-hope">We hope you feel lighter and brighter today!</div>';
  if((RUN.log||[]).length)out+='<div class="rel-rel"><div class="rel-relh">Released</div>'
   +RUN.log.map(function(x){
@@ -110943,7 +111017,7 @@ function relRender(){
  if((b=document.getElementById('relqrgo')))b.onclick=function(){
   var r=RUN.qrReady; if(!r||r.going||typeof qrGo!=='function')return;
   if(typeof sfx==='function')sfx('begin',true);
-  qrGo(r.text,r.ids,r.limit);};
+  qrGo(r.text,r.ids,r.limit,r.total);};
  /* RERUN THESE, the empty card's first press: the rerun plan for what is
     picked, or for the heaviest addresses already opened when nothing picked
     is (relRerunPick), and the run begins on the same press. relMode narrows
@@ -111459,7 +111533,7 @@ function qrPreparePassReview(run,profile,scope,requestId,input){
  if(srcSafe(t)||srcSafe(t.normalize('NFKC')))return qrFail('safety-route');
  if(!qrPlain(scope,256)||!qrPlain(requestId,128)||!run||!qrPlain(run.id,128))return qrFail('scope');
  // Only the native public choices, not arbitrary doses, enter this proposal.
- if([25,50,100].indexOf(run.dose)<0)return qrFail('native-dose');
+ if(!relDoseOk(run.dose,(run.plan||[]).length))return qrFail('native-dose');
  var plan=qrNativePassPlan(run,profile);
  if(!plan)return qrFail('plan');
  var snap=Object.freeze({version:2,profile:profile,scope:scope,runId:run.id,requestId:requestId,
@@ -112089,7 +112163,7 @@ function qrAllSaid(profile,pick){
   return CHAN.every(function(c){return meterNext(profile,n.i,c[0]+c[2])<0;});});}
 /* the plan Go and Begin both open: checked, picked, and the screen held on
    ready. A refusal is said and answers its code; a pass answers the words. */
-function qrOpen(text,ids,limit,going){
+function qrOpen(text,ids,limit,going,total){
  var ready=qrGoReady(CURP,(ids||[]).length,text);
  if(!ready.ok){status(ready.why,'fail');return {code:'not-ready'};}
  var t=qrPlain(text,1200);
@@ -112099,12 +112173,14 @@ function qrOpen(text,ids,limit,going){
  if(!RUN.open||!RUN.plan.length){
   var why=RUN.open&&qrAllSaid(CURP,RUN.pick)?'spent':'authority';
   relClose();status(qrStartSay(why),'fail');return {code:why==='spent'?'spent':'plan'};}
- RUN.qrReady=Object.freeze({text:t,ids:(ids||[]).slice(),limit:limit,going:going});
+ /* the Quick page's Patterns slider is a total: the dose is its share of this plan's lanes */
+ if(total!=null){if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=relDoseFor(RUN.plan.length,total);}
+ RUN.qrReady=Object.freeze({text:t,ids:(ids||[]).slice(),limit:limit,going:going,total:total});
  relRender();
  return {t:t};}
-function qrReady(text,ids,limit){return !!qrOpen(text,ids,limit,false).t;}
-function qrGo(text,ids,limit){
- var o=qrOpen(text,ids,limit,true);
+function qrReady(text,ids,limit,total){return !!qrOpen(text,ids,limit,false,total).t;}
+function qrGo(text,ids,limit,total){
+ var o=qrOpen(text,ids,limit,true,total);
  if(!o.t)return Promise.resolve(qrFail(o.code));
  var t=o.t, runId=RUN.id, profile=CURP, scope='device:'+runId;
  /* THE VOICE DECIDES THE MODE, AT THE PRESS AND NEVER AFTER, 4 December. With
@@ -112270,7 +112346,7 @@ function qrPanelBind(host,readProfile,readIds){
  if(!go||!box)return;
  function press(){
   if(go.disabled)return;
-  qrReady(box.value,qrFoundFromText(box.value).map(function(n){return n.i;}));}
+  qrReady(box.value,qrFoundFromText(box.value).map(function(n){return n.i;}),undefined,QPG.total);}
  go.onclick=press;
  /* a search field's own press: Enter in the box is Go, through the same
     disabled check, so a refused box does nothing on Enter either */
@@ -112286,9 +112362,9 @@ function qrPanelBind(host,readProfile,readIds){
    makes (qrFoundFromText, qrGoReady, qrReady), and Begin on the pop-up that
    opens is the same qrGo. Audiobook and Binaural are the voice and the tone
    preferences the ordinary Release row writes (relAudioSet); Patterns is
-   RUN.dose, the field that row sets, snapping to REL_DOSES.
+   QPG.total, the most lines the session says, snapping to REL_DOSES; the run's dose is its share of the plan's lanes (relDoseFor).
    ============================================================ */
-var QPG={text:''};
+var QPG={text:'',total:100};
 var QPG_BOLT='<svg class="gl" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.3 2.2L10.9 4.8L5.2 12.4L4.7 12.8L5.3 14.5L11 14.4L10.5 14.2L10.3 13.6L9.3 20.9L9.6 22.3L11.1 21.6L17.1 13.4L19.2 10.7L18.6 9.2L12.9 9.7L12.4 9.8L12.3 9.9L12.1 10.2L12.3 10.5L12.4 10.6L17.9 11.2L17.4 10L17 10.7L14.9 13.6L9.8 20.6L10.8 20.5L11.2 21.2L12.4 13.9L12.2 12.6L11 12.3L6.1 12.3L6.2 12.3L6.7 13.6L6.7 13.5L12.6 5.7L14.4 2.8L14.4 2.5L14.2 2.1L13.7 2Z" fill="#624E01"></path><path d="M11.7 13.3L12.3 13.2L12.6 12.9L13 12.3L13.4 11.2L13.4 10.6L13.3 10.4L13.2 10.4L12.6 10.7L12 11.2L11.6 11.8L11.3 12.6L11.5 13.3L11.6 13.4Z" fill="#917401"></path></svg>';
 var QPG_IC={
  book:'<path d="M3 9.2c3.2-.7 6.3-.2 9 1.7 2.7-1.9 5.8-2.4 9-1.7v10.3c-3.2-.7-6.3-.2-9 1.7-2.7-1.9-5.8-2.4-9-1.7zM12 10.9v10.3"/><path d="M9.6 5.9a3.4 3.4 0 014.8 0M7.4 3.7a6.5 6.5 0 019.2 0"/>',
@@ -112309,11 +112385,11 @@ function qpgSync(){
   var on=m[1]==='voice'?relVoiceWanted():relToneOn(), can=m[1]==='voice'?stVoiceCan():stToneCan();
   b.setAttribute('aria-pressed',String(!!on)); b.classList.toggle('dim',!can);
   b.title=qpgModeTip(m[1]);});
- var i=Math.max(0,REL_DOSES.indexOf(RUN.dose)), sl=document.getElementById('qpg-sl'), v=document.getElementById('qpg-pv');
+ var i=Math.max(0,REL_DOSES.indexOf(QPG.total)), sl=document.getElementById('qpg-sl'), v=document.getElementById('qpg-pv');
  if(sl){sl.setAttribute('aria-valuenow',String(REL_DOSES[i])); sl.style.setProperty('--qp',String(i/(REL_DOSES.length-1)));}
  if(v)v.textContent=String(REL_DOSES[i]);}
 function qpgDose(i){
- i=Math.max(0,Math.min(REL_DOSES.length-1,i)); RUN.dose=REL_DOSES[i]; qpgSync();}
+ i=Math.max(0,Math.min(REL_DOSES.length-1,i)); QPG.total=REL_DOSES[i]; qpgSync();}
 /* the addresses a press releases: the ones the words reach, and where the
    words name none (a feeling in the body, with no pattern word in it), the
    heaviest addresses on this record by their own charge, the order every
@@ -112340,9 +112416,10 @@ function qpgGenerate(){
   if(QR_JOURNEY)qrJourneyClose();
   relPick(ids,{quickLimit:qrPanelLimit()});
   if(!RUN.open)return;
-  RUN.qrReady=Object.freeze({text:t,ids:ids.slice(),limit:undefined,going:false});
+  if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=relDoseFor(RUN.plan.length,QPG.total);
+  RUN.qrReady=Object.freeze({text:t,ids:ids.slice(),limit:undefined,going:false,total:QPG.total});
   relRender();
- } else if(!qrReady(box.value,ids))return;
+ } else if(!qrReady(box.value,ids,undefined,QPG.total))return;
  /* the press is over: focus goes to Begin, so no hint from this button stays up over the pop-up */
  var go=document.getElementById('relqrgo'); if(go)go.focus();}
 function qpgRender(){
@@ -112354,8 +112431,8 @@ function qpgRender(){
    +'<div class="qpg-modes">'
    +'<button type="button" class="qpg-bw" id="qpg-audio" aria-pressed="true">'+qpgIc('book','currentColor',1.8)+'Audiobook</button>'
    +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true">'+qpgIc('tone','currentColor',1.8)+'Binaural</button></div>'
-   +'<div class="qpg-lab" title="Patterns. How many times each line is said. It snaps to 25, 50 or 100.">'+qpgIc('pat','#2F6E92',1.8)+'<span>Patterns</span><b class="qpg-v" id="qpg-pv">100</b></div>'
-   +'<div class="qpg-sl" id="qpg-sl" role="slider" tabindex="0" aria-label="Patterns. It snaps to 25, 50 or 100." aria-valuemin="25" aria-valuemax="100" aria-valuenow="100" title="Patterns. It snaps to 25, 50 or 100.">'
+   +'<div class="qpg-lab" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to 25, 50 or 100.">'+qpgIc('pat','#2F6E92',1.8)+'<span>Patterns</span><b class="qpg-v" id="qpg-pv">100</b></div>'
+   +'<div class="qpg-sl" id="qpg-sl" role="slider" tabindex="0" aria-label="Patterns. The most lines the session says. It snaps to 25, 50 or 100." aria-valuemin="25" aria-valuemax="100" aria-valuenow="100" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to 25, 50 or 100.">'
    +'<i class="qpg-rail"></i><i class="qpg-fill"></i><i class="qpg-hash" style="left:7px"></i><i class="qpg-hash" style="left:279px"></i><i class="qpg-hash on" style="left:551px"></i><i class="qpg-thumb"></i></div>'
    +'<button type="button" class="qpg-go" id="qpg-go">Generate session<span aria-hidden="true">\u2192</span></button></div>';
   var box=h.querySelector('#qpg-text'); box.value=QPG.text||'';
@@ -112375,15 +112452,16 @@ function qpgRender(){
   sl.onpointermove=function(ev){if(sl._d)at(ev);};
   sl.onpointerup=function(){sl._d=0;};
   sl.onkeydown=function(ev){
-   var i=Math.max(0,REL_DOSES.indexOf(RUN.dose)), d=(ev.key==='ArrowRight'||ev.key==='ArrowUp')?1:(ev.key==='ArrowLeft'||ev.key==='ArrowDown')?-1:0;
+   var i=Math.max(0,REL_DOSES.indexOf(QPG.total)), d=(ev.key==='ArrowRight'||ev.key==='ArrowUp')?1:(ev.key==='ArrowLeft'||ev.key==='ArrowDown')?-1:0;
    if(d){ev.preventDefault(); qpgDose(i+d);}};}
- /* BINAURAL STARTS ON, as drawn: the first time a record reaches this page the tone is
-    switched on, the same write the button makes, and the page notes it did (ui.qpgbin) so
-    a later choice, on or off, is never overwritten */
- if(CURP&&(!CURP.ui||CURP.ui.qpgbin===undefined)&&stToneCan()){
-  /* a worked example saves nothing, and says so when asked to, so its default is held in memory only */
-  if(typeof showOnly==='function'&&showOnly()){if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}
-  else {relAudioSet('tone',true); uiSet('qpgbin',true);}}
+ /* BINAURAL STARTS ON, as drawn: the first time a record reaches this page, and only if
+    nobody has ever set its tone (uiSet marks ui.tonePicked on every write of it), the tone
+    reads on. It is held in memory and goes to disk with the next save of anything; opening
+    a page writes nothing, so it prints no "Saved." over whatever is open and it can never
+    overwrite a setting the person made. ui.qpgbin notes it was offered, so a later choice,
+    on or off, is never touched. */
+ if(CURP&&(!CURP.ui||(CURP.ui.qpgbin===undefined&&!CURP.ui.tonePicked))&&stToneCan()){
+  if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}
  qpgSync();}
 /* THE RELEASE POP-UP, the ready screen of a Quick Release run, drawn from the
    approved comp. relRender calls it where it used to draw the full screen
@@ -112391,6 +112469,15 @@ function qpgRender(){
    so Close and Begin are the same two calls as before. Every figure on it is
    read off the run: the first name, the typed words, the planned session's
    length with its rest, the steps. */
+/* the card's zoom: the comp's own rule (the smaller of width over 1440 and height over 900, at most
+   1.2), held so the card, from its top at 130 to its foot, is inside the window with a few pixels to
+   spare. Under 1000 wide the stylesheet makes it a column and the zoom is not used. */
+function qrPopZoom(){
+ var W=window.innerWidth||1440, H=window.innerHeight||900;
+ return Math.max(.3,Math.min(1.2,W/1440,H/900,(W-32)/798,(H-6)/894));}
+function qrPopFit(){
+ var c=document.querySelector('#rel .qpop-card'); if(c)c.style.zoom=qrPopZoom().toFixed(4);}
+if(typeof window!=='undefined')window.addEventListener('resize',qrPopFit);
 function qrPopHtml(rq){
  var nm=String((typeof CURP!=='undefined'&&CURP&&CURP.name)||'').split(/[,\s]/)[0];
  /* the starting profile is named You, which is not a name to greet */
@@ -112408,7 +112495,7 @@ function qrPopHtml(rq){
  for(i=0;i<60;i++){a=i*Math.PI/30; c=Math.cos(a); s=Math.sin(a); big=i%5===0;
   tk+='<line x1="'+(60+52*s).toFixed(2)+'" y1="'+(60-52*c).toFixed(2)+'" x2="'+(60+(big?59:55.5)*s).toFixed(2)+'" y2="'+(60-(big?59:55.5)*c).toFixed(2)
    +'" stroke="#1B1714" stroke-opacity="'+(big?.38:.18)+'"/>';}
- return '<div class="qpop-card" role="dialog" aria-label="Release">'
+ return '<div class="qpop-card" role="dialog" aria-label="Release" data-ph="ready" style="zoom:'+qrPopZoom().toFixed(4)+'">'
   +'<div class="qpop-h">Release</div>'
   +'<div class="qpop-dots" role="img" aria-label="Step '+(k+1)+' of '+n+', '+esc(REL_STEPS[k])+'"><svg width="'+w+'" height="28" viewBox="0 0 '+w+' 28" stroke-width="1">'+d+'</svg></div>'
   +'<button type="button" class="qpop-rb qpop-bk" id="relqbook" title="Bookmark. It marks a line while the session runs." aria-label="Bookmark"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v17l-5-4-5 4z"/></svg></button>'
@@ -127387,10 +127474,6 @@ function secGo(sec){
     TAB.QUICK, host #quickpg (qpgRender, ui/quickrelease.js), its own page
     since 20 December, and puts the cursor in its box. The card on the
     Imprints page is unchanged and runs the same release. */
- var pob=$('popbtn');
- if(pob)pob.addEventListener('click',function(){
-  if(typeof sfx==='function')sfx('tap');
-  window.open(location.href,'atuned-window','popup=yes,width=1100,height=820');});
  var qk=$('quickgo');
  if(qk)qk.addEventListener('click',function(){
   if(typeof sfx==='function')sfx('tap');
@@ -129033,8 +129116,8 @@ try{window.__at&&window.__at('ui/panels.js');}catch(e){}
 
    WHAT IS DRAWN. One svg behind the two rows of buttons: the menu's track,
    and, inside a goo filter (blur 5.5, alpha 22x - 10, the comp's own), three
-   shapes in the sky colour. The lit section's pill (32 tall, y 14), the lit
-   tab's pill (32 tall, y 66) and the neck between them, a short vertical
+   shapes in the sky colour. The lit section's pill (32 tall, y 17), the lit
+   tab's pill (32 tall, y 59; track y 13, rows 6 apart, 13 to the hairline, rule 297) and the neck between them, a short vertical
    drop from the section's centre to the tab's. The buttons above it are
    transparent and carry only the words, so the lit look is the liquid and
    nothing else. The row slides under the section until the lit tab's
@@ -129061,6 +129144,9 @@ try{window.__at&&window.__at('ui/panels.js');}catch(e){}
    ============================================================ */
 var NavPour=(function(){
  var NS='http://www.w3.org/2000/svg';
+ /* THE HEADER'S VERTICAL, rule 297: P above the track = P under row 2 (--f-hp in shell/head.html).
+    track P..P+40, section pill P+4..P+36, 6 between the track and row 2, row-2 pill P+46..P+78. */
+ var TY=13, PY=TY+4, CT=TY+46, CC=CT+16, N0=PY+26, N1=CC-10, NK=(N1-N0)/32;
  var MQ=window.matchMedia?matchMedia('(min-width:1181px)'):{matches:false};
  var RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
  var top=null,bar=null,sbar=null,svg=null,el={},ghost=null;
@@ -129089,13 +129175,13 @@ var NavPour=(function(){
   svg.innerHTML='<defs><filter id="navgooF" x="-20%" y="-50%" width="140%" height="200%">'
    +'<feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="b"/>'
    +'<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs>'
-   +'<rect class="ng-track" x="0" y="10" width="0" height="40" rx="20"/>'
+   +'<rect class="ng-track" x="0" y="'+TY+'" width="0" height="40" rx="20"/>'
    +'<g filter="url(#navgooF)">'
-   +'<rect class="ng-pill" x="0" y="14" width="0" height="32" rx="16"/>'
-   +'<ellipse class="ng-fa" cx="0" cy="44" rx="0" ry="0"/><path class="ng-shelf" d=""/>'
+   +'<rect class="ng-pill" x="0" y="'+PY+'" width="0" height="32" rx="16"/>'
+   +'<ellipse class="ng-fa" cx="0" cy="'+(PY+30)+'" rx="0" ry="0"/><path class="ng-shelf" d=""/>'
    +'<path class="ng-spine" d="" fill="none" stroke-width="12" stroke-linecap="round"/>'
-   +'<ellipse class="ng-fb" cx="0" cy="68" rx="0" ry="0"/><circle class="ng-drop" cx="0" cy="60" r="0"/>'
-   +'<rect class="ng-chip" x="0" y="66" width="0" height="32" rx="16"/></g>';
+   +'<ellipse class="ng-fb" cx="0" cy="'+(CT+2)+'" rx="0" ry="0"/><circle class="ng-drop" cx="0" cy="'+(CT-6)+'" r="0"/>'
+   +'<rect class="ng-chip" x="0" y="'+CT+'" width="0" height="32" rx="16"/></g>';
   top.insertBefore(svg,top.firstChild);
   ['track','pill','fa','shelf','spine','fb','drop','chip'].forEach(function(k){el[k]=svg.querySelector('.ng-'+k);});
   return true;}
@@ -129104,8 +129190,8 @@ var NavPour=(function(){
    el.shelf.setAttribute('d','');el.spine.setAttribute('d','');el.drop.setAttribute('r',0);return;}
   var uA=cl01(n/.25),uS=cl01((n-.15)/.7),uB=cl01((n-.8)/.2);
   function B3(u){var v=1-u,d=Math.min(18,Math.abs(b-a)*.5+8);
-   var p1=40+d*1.25,p2=72-d*1.25;
-   return [v*v*v*a+3*v*v*u*a+3*v*u*u*b+u*u*u*b, v*v*v*40+3*v*v*u*p1+3*v*u*u*p2+u*u*u*72];}
+   var p1=N0+d*1.25*NK,p2=N1-d*1.25*NK;
+   return [v*v*v*a+3*v*v*u*a+3*v*u*u*b+u*u*u*b, v*v*v*N0+3*v*v*u*p1+3*v*u*u*p2+u*u*u*N1];}
   var L=[],R=[],M=[],K=36,tip=B3(uS);
   for(var i=0;i<=K;i++){
    var u=uS*i/K,q=B3(u),q2=B3(Math.min(1,u+.004)),q1=B3(Math.max(0,u-.004));
@@ -129126,20 +129212,20 @@ var NavPour=(function(){
     tab pill's opening; cl,cr its edges; ch its height; b where the neck lands */
  function draw(P){
   if(!(P.pw>0)){el.pill.setAttribute('width',0);el.chip.setAttribute('width',0);drawNeck(0,0,0);return;}
-  var py=14+(32-P.ph)/2;
+  var py=PY+(32-P.ph)/2;
   el.pill.setAttribute('x',P.px.toFixed(2));el.pill.setAttribute('width',P.pw.toFixed(2));
   el.pill.setAttribute('y',py.toFixed(2));el.pill.setAttribute('height',P.ph.toFixed(2));el.pill.setAttribute('rx',(P.ph/2).toFixed(2));
   var a=P.c!=null?P.c:P.px+P.pw/2,b=P.b!=null?P.b:a;
   var chipOn=P.k>0.001&&P.cr>P.cl;
   if(P.rest&&chipOn){b=a;
-   /* at rest the neck is the comp's static one: 18 wide, y 36 to 72 */
+   /* at rest the neck is the comp's static one: 18 wide, y 39 to 65 */
    drawNeck(a,b,0);
-   el.shelf.setAttribute('d','M'+(a-9)+' 36L'+(a+9)+' 36L'+(a+9)+' 72L'+(a-9)+' 72Z');
+   el.shelf.setAttribute('d','M'+(a-9)+' '+(PY+22)+'L'+(a+9)+' '+(PY+22)+'L'+(a+9)+' '+(CT+6)+'L'+(a-9)+' '+(CT+6)+'Z');
   }else drawNeck(a,b,chipOn?P.n:0);
   if(chipOn){
    var cc=(P.cl+P.cr)/2,cw=18+(P.cr-P.cl-18)*P.k,ch=Math.min(P.ch,18+(P.ch-18)*Math.min(1,P.k*1.15));
    el.chip.setAttribute('x',(cc-cw/2).toFixed(2));el.chip.setAttribute('width',Math.max(0,cw).toFixed(2));
-   el.chip.setAttribute('y',(82-ch/2).toFixed(2));el.chip.setAttribute('height',ch.toFixed(2));el.chip.setAttribute('rx',(ch/2).toFixed(2));
+   el.chip.setAttribute('y',(CC-ch/2).toFixed(2));el.chip.setAttribute('height',ch.toFixed(2));el.chip.setAttribute('rx',(ch/2).toFixed(2));
   }else el.chip.setAttribute('width',0);}
 
  /* ---- what is lit, and where ---- */
@@ -132870,6 +132956,9 @@ function uiSet(k,v,exclusive,enable){
  if(!CURP)return false;
  if(!CURP.ui||typeof CURP.ui!=='object')CURP.ui={};
  CURP.ui[k]=v;
+ /* the tone is the person's own once any door has written it: the Quick page's
+    start-on default (qpgRender) reads this and never overwrites a choice */
+ if(k==='tone')CURP.ui.tonePicked=true;
  if(v&&exclusive)CURP.ui[exclusive]=false;
  if(v&&enable)CURP.ui[enable]=true;
  pSave();
@@ -145911,5 +146000,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011088864"></div>
+<div id="eof" hidden data-len="011091914"></div>
 </body></html>

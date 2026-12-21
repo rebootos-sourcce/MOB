@@ -279,7 +279,7 @@ async function gate(browser,file,ok){
   'READING: one register on screen at a time, the five in his order, each under its own name and not a bold label, '+JSON.stringify(rd&&{on:rd.paras,pages:rd.pages,h:rd.heads,b:rd.bold}));
  ok(rd&&rd.marks===rd.pages&&rd.ai===rd.pages&&!rd.italic,
   'READING: every register headed by the Source AI mark, every register in the Source AI colour, none slanted, '+JSON.stringify({m:rd&&rd.marks,ai:rd&&rd.ai}));
- ok(rd&&rd.words.reduce((a,b)=>a+b,0)>=60&&rd.words.every(w=>w<=110),'READING: longer than the old one line in all, and no register past its ceiling, '+(rd&&rd.words.join(',')));
+ ok(rd&&rd.words.reduce((a,b)=>a+b,0)>=60&&rd.words.every(w=>w<=93),'READING: longer than the old one line in all, and no register past its ceiling, '+(rd&&rd.words.join(',')));
  ok(rd&&rd.name&&/^\d+%$/.test(rd.fig)&&rd.idH<=44&&!rd.kindPrinted,
   'HEADER: one line, the name and a percent, no kind printed under it, '+JSON.stringify(rd&&{n:rd.name,f:rd.fig,h:rd.idH,kd:rd.kindPrinted}));
  ok(rd&&rd.kind==='Hyper complex'&&rd.kindTip.length>20&&rd.rkW>0&&rd.kindTab==='0',
@@ -303,7 +303,7 @@ async function gate(browser,file,ok){
  /* 19 December, R14: the dots sit in the display under the reading, so the
     display holds one height whether the name takes one line or two, and
     the reading gives up the room a second line takes */
- ok(disp.hs.every(h=>h===disp.hs[0])&&disp.hs[0]>=560&&disp.two.indexOf(true)>=0&&disp.two.indexOf(false)>=0&&disp.pts.every(t=>t===disp.pts[0])&&disp.ov==='hidden'&&!disp.inner&&disp.pager,
+ ok(disp.hs.every(h=>h===disp.hs[0])&&disp.hs[0]===546&&disp.two.indexOf(true)>=0&&disp.two.indexOf(false)>=0&&disp.pts.every(t=>t===disp.pts[0])&&disp.ov==='hidden'&&!disp.inner&&disp.pager,
   'DISPLAY: a fixed screen at 1600 by 1000, the same height for four different readings with names of one line and two, nothing to scroll inside it, the dots under the reading in the same place every time (R14), '+JSON.stringify(disp));
 
  const nf=await nameFit(pg);
@@ -384,8 +384,8 @@ async function gate(browser,file,ok){
   o.second=null;
   if(ds[1]){ds[1].click(); o.second=txt(); o.cur2=[...document.querySelectorAll('#inspgw .ins-dot')].map(d=>d.getAttribute('aria-current')==='true'?1:0).join('');}
   return o;});
- ok(dots.n>=2&&dots.n===dots.screens&&dots.sizes.every(s=>s==='30x28'),
-  'PAGER: one dot a screen, each the comp\'s 30 by 28 target (R14, desktop, rule 157), '+JSON.stringify({n:dots.n,screens:dots.screens,s:dots.sizes}));
+ ok(dots.n>=2&&dots.n===dots.screens&&dots.sizes.every(s=>s==='44x44'),
+  'PAGER: one dot a screen, each a 44 by 44 target on the comp\'s 30 pitch (R14 drew 30 by 28; QA round 3, 21 December, the tap floor wins and the drawn dot is unchanged), '+JSON.stringify({n:dots.n,screens:dots.screens,s:dots.sizes}));
  ok(dots.labels.every((l,i)=>l===('Page '+(i+1)+' of '+dots.n+', '+l.replace(/^Page \d+ of \d+, /,'')))&&dots.labels.every(l=>/^Page \d+ of \d+, \S/.test(l||''))&&dots.names.every((k,i)=>k&&dots.labels[i].endsWith(k))&&dots.tips.every(t=>/\.$/.test(t||'')&&t.length>20),
   'PAGER: each dot names what its screen holds and gives each one\'s meaning on hover, '+JSON.stringify(dots.labels));
  ok(dots.current==='1'+'0'.repeat(dots.n-1)&&dots.second&&dots.second!==dots.first&&dots.cur2==='01'+'0'.repeat(dots.n-2),
@@ -1135,6 +1135,28 @@ async function gate(browser,file,ok){
  ok(orderOk(ord3,true),'ORDER: at 390 the same, a Body region\'s card under the header and the Chain under the card, '+JSON.stringify(ord3));
  ok(ph.errs.length===0,'390: no page error, '+JSON.stringify(ph.errs.slice(0,2)));
  await ph.context().close();
+ /* QA round 3, 21 December (items 4 and 7). The reading at the comp's own spacing: from the Insight heading the name is at 71, the Chain's header at 595
+    (the comp's numbers at 1920 and 1440 alike), and at 1920 the whole Chain sits inside the panel; at 1440 the panel scrolls when the comp's content is
+    taller, and its last row is reachable. Every pager dot is a 44 by 44 target with its drawn dot unchanged. */
+ for(const [w,h] of [[1920,1080],[1440,900]]){
+  const q=await open(browser,file,w,h);
+  await q.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.FIELD);S.pin=null;rdClose();render();});
+  await q.waitForTimeout(1500);
+  const m=await q.evaluate(()=>{
+   const hd=[...document.querySelectorAll('*')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()==='Insight')&&e.getBoundingClientRect().x>w0())[0];
+   function w0(){return innerWidth*0.45;}
+   const y0=hd?hd.getBoundingClientRect().y:null, rp=document.getElementById('rpanel'), rb=rp.getBoundingClientRect();
+   const off=s=>{const e=document.querySelector(s);return e&&y0!==null?Math.round(e.getBoundingClientRect().y-y0):null;};
+   const rows=[...document.querySelectorAll('#rpanel .ich-r')], last0=rows.length?Math.max(...rows.map(e=>e.getBoundingClientRect().bottom)):null;
+   const st=rp.scrollTop; rp.scrollTop=1e6; const last=rows.length?Math.max(...rows.map(e=>e.getBoundingClientRect().bottom)):null; rp.scrollTop=st;
+   const dots=[...document.querySelectorAll('#inspgw .ins-dot')].map(d=>{const r=d.getBoundingClientRect(),i=d.querySelector('i').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),Math.round(i.width),Math.round(i.height)];});
+   return {name:off('.ins-nm'),chain:off('.ins-chs .ich-h'),last,last0,rbBottom:rb.bottom,sh:rp.scrollHeight,ch:rp.clientHeight,oy:getComputedStyle(rp).overflowY,dots};});
+  ok(m.name!==null&&Math.abs(m.name-71)<=2&&m.chain!==null&&Math.abs(m.chain-595)<=2,w+': the reading sits at the comp\'s spacing, the name at 71 and the Chain at 595 from the Insight heading, '+JSON.stringify([m.name,m.chain]));
+  ok(m.last!==null&&m.last<=m.rbBottom+1,w+': the whole Chain can be reached inside the panel (scrolled to its end the last row ends at '+m.last+', the panel at '+m.rbBottom+'), '+JSON.stringify([m.last0,m.sh,m.ch,m.oy]));
+  ok(m.last0<=m.rbBottom+1||(m.sh>m.ch&&/auto|scroll/.test(m.oy)),w+': a Chain that does not fit is scrolled inside the panel and never clipped, '+JSON.stringify([m.last0,m.sh,m.ch,m.oy]));
+  ok(m.dots.length>=2&&m.dots.every(d=>d[0]>=44&&d[1]>=44&&d[2]<=16&&d[3]<=16),w+': every pager dot is at least 44 by 44 and draws no bigger than before, '+JSON.stringify(m.dots));
+  ok(q.errs.length===0,w+': no page error, '+JSON.stringify(q.errs.slice(0,2)));
+  await q.context().close();}
 }
 
 /* ============================================================
@@ -1165,10 +1187,10 @@ const MUT=[
  ['no-source-mark',"'<div class=\"ins-rg\">'+srcMark()+","'<div class=\"ins-rg\">'+",'READING: every register headed'],
  ['kind-printed-again',"<span class=\"ins-nm\">'+esc(out.id.title)+'</span></span>'","<span class=\"ins-nm\">'+esc(out.id.title)+'</span><span class=\"ins-kd\">'+esc(kw)+'</span></span>'",'HEADER: one line'],
  ['kind-unexplained',"+(say?' tabindex=\"0\" data-tip-k=\"'+esc(kw)+'\" data-tip=\"'+esc(say)+'\"':'')+'>'","+'>'",'HEADER: the kind stands'],
- ['display-grows','html body.tab-field #rpanel #insight:has(.ins-id){height:598px;flex:none}','html body.tab-field #rpanel #insight:has(.ins-id){flex:none}','DISPLAY:'],
+ ['display-grows','html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){height:546px;flex:none}','html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){flex:none}','DISPLAY:'],
  ['name-cut','.ins-nm.ins-wrap{white-space:normal;text-wrap:balance}','.ins-nm{overflow:hidden;text-overflow:ellipsis}','NAMEFIT: at 390'],
  ['name-under-floor','for(var z=16;z>=14;z-=0.5)','for(var z=16;z>=9;z-=0.5)','NAMEFIT: at 390'],
- ['small-dots','html body.tab-field #rpanel .ins-dot{flex:0 0 30px;width:30px;height:28px;','html body.tab-field #rpanel .ins-dot{flex:0 0 14px;width:14px;height:14px;','PAGER: one dot a screen'],
+ ['small-dots','html body:is(.tab-field,.tab-energy) #rpanel .ins-dot{flex:0 0 44px;width:44px;height:44px;','html body:is(.tab-field,.tab-energy) #rpanel .ins-dot{flex:0 0 14px;width:14px;height:14px;','PAGER: one dot a screen'],
  ['pager-up-and-down','html body.tab-field #rpanel .ins-trk{display:flex;','html body.tab-field #rpanel .ins-trk{display:flex;flex-direction:column;','PAGER: left and right'],
  ['pager-back-wrong-way',"var d=+b.getAttribute('data-dir'), to=f+d,","var d=+b.getAttribute('data-dir'), to=f-d,",'PAGER: on the first screen back is off'],
  ['pager-not-in-display','insPaginate(); insTrack(false); insPagerPut();','insPaginate(); insTrack(false);','DISPLAY:'],

@@ -266,7 +266,7 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  const untipped=Object.keys(rc.tips).filter(w=>w!=='Shadow weight'&&!rc.tips[w]);
  c12(untipped.length===0,'Bank, Vault, Released, Recharged, Every address and Expression each carry their meaning as a tip, missing '+J(untipped));
  /* the readings about the person stay: the congratulations and the move */
- ok(/You released \d+ patterns?/.test(rc.txt)&&/We hope you feel lighter/.test(rc.txt),'and the congratulation and its line of hope stay on the card (the approved pop-up counts patterns, and has no projected move)');
+ ok(/You released \d+ lines?/.test(rc.txt)&&/We hope you feel lighter/.test(rc.txt)&&/Release has about/.test(rc.txt),'and the readings about this run stay on the card: the congratulation names its lines, its line of hope, and the move');
 
  console.log('\nR3.6 · What changed comes first, has Heavier, and is the session\'s one answer');
  /* The 3 December handoff's R06 and R09, the plan's R3.6 and R2.9. The

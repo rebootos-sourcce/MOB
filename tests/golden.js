@@ -863,9 +863,10 @@ async function door(browser, SITE, cut, giftAt) {
   ok(doneQ, 'the release runs to its end, phase ' + runQ.phase, 'a release that never finishes');
   /* the results are drawn when the two minutes end, or are skipped */
   await page.evaluate(() => { if (RUN.settleAt) { RUN.settleAt -= REL_SETTLE_S * 1000; relSecond(); } });
-  ok(await page.evaluate(() => RUN.phase === 'done' && !!document.getElementById('relrscq') || RUN.cq0 == null), 'the rest runs out and opens the results (the approved pop-up has Done and no Skip)');
+  ok(await page.evaluate(() => RUN.phase === 'done' && !!document.getElementById('relrscq') && RUN.cq0 != null), 'the rest runs out and opens the results, with the baseline before and after on them (the approved pop-up has Done and no Skip)');
   await page.waitForSelector('#relrscq', { timeout: 5000 }).catch(() => {});
   const relCQ = await page.evaluate(() => { const b = document.querySelectorAll('#relrscq .rel-basev b')[1]; return b ? b.textContent : null; });
+  const relBefore = await page.evaluate(() => { const b = document.querySelectorAll('#relrscq .rel-basev b')[0]; return b ? b.textContent : null; });
   const relUp = await page.evaluate(() => { const b = document.querySelectorAll('#relrscq .rel-basev b'); return b.length === 2 ? (parseFloat(b[1].textContent) - parseFloat(b[0].textContent)).toFixed(2) : null; });
   ok(await Q.click('[data-relsaid="something_moved"]'), 'What changed is asked, and answered');
   await page.waitForTimeout(300);
@@ -899,7 +900,9 @@ async function door(browser, SITE, cut, giftAt) {
     + J(bySeat) + ', off at ' + J(off));
   ok(num(relCQ) != null && Math.abs(num(relCQ) - +L1.CQ.toFixed(2)) < 1e-9, 'the release result printed the same CQ, ' + J(relCQ) + ' against ' + L1.CQ.toFixed(2),
     'one coherence figure on the release and another on the record');
-  ok(num(relUp) != null && Math.abs(num(relUp) - +(L1.CQ - cq0).toFixed(2)) < 0.0101, 'and the same lift, read off the baseline before and after (each printed to the hundredth), ' + J(relUp) + ' against ' + (L1.CQ - cq0).toFixed(2));
+  /* the approved Results print the baseline before and after, each to the hundredth, and no Up figure; the lift is read off that pair, so it is held exactly (1e-9) against the lift of the two printed figures, and the before is held to the record's own CQ before the run */
+  ok(num(relBefore) != null && Math.abs(num(relBefore) - +cq0.toFixed(2)) < 1e-9, 'the release result printed the baseline before as the record read it, ' + J(relBefore) + ' against ' + cq0.toFixed(2));
+  ok(num(relUp) != null && Math.abs(num(relUp) - (+L1.CQ.toFixed(2) - +cq0.toFixed(2))) < 1e-9, 'and the same lift, exactly, of the printed pair, ' + J(relUp) + ' against ' + (+L1.CQ.toFixed(2) - +cq0.toFixed(2)).toFixed(2));
   await Q.tab(2);
   const top = await Q.settled('#railtop .cr .v');
   /* NAMED CHANGE, 30 October, r1: the coherence pair prints one figure, the

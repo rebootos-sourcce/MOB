@@ -397,7 +397,7 @@ function qrPreparePassReview(run,profile,scope,requestId,input){
  if(srcSafe(t)||srcSafe(t.normalize('NFKC')))return qrFail('safety-route');
  if(!qrPlain(scope,256)||!qrPlain(requestId,128)||!run||!qrPlain(run.id,128))return qrFail('scope');
  // Only the native public choices, not arbitrary doses, enter this proposal.
- if([25,50,100].indexOf(run.dose)<0)return qrFail('native-dose');
+ if(!relDoseOk(run.dose,(run.plan||[]).length))return qrFail('native-dose');
  var plan=qrNativePassPlan(run,profile);
  if(!plan)return qrFail('plan');
  var snap=Object.freeze({version:2,profile:profile,scope:scope,runId:run.id,requestId:requestId,
@@ -1027,7 +1027,7 @@ function qrAllSaid(profile,pick){
   return CHAN.every(function(c){return meterNext(profile,n.i,c[0]+c[2])<0;});});}
 /* the plan Go and Begin both open: checked, picked, and the screen held on
    ready. A refusal is said and answers its code; a pass answers the words. */
-function qrOpen(text,ids,limit,going){
+function qrOpen(text,ids,limit,going,total){
  var ready=qrGoReady(CURP,(ids||[]).length,text);
  if(!ready.ok){status(ready.why,'fail');return {code:'not-ready'};}
  var t=qrPlain(text,1200);
@@ -1037,12 +1037,14 @@ function qrOpen(text,ids,limit,going){
  if(!RUN.open||!RUN.plan.length){
   var why=RUN.open&&qrAllSaid(CURP,RUN.pick)?'spent':'authority';
   relClose();status(qrStartSay(why),'fail');return {code:why==='spent'?'spent':'plan'};}
- RUN.qrReady=Object.freeze({text:t,ids:(ids||[]).slice(),limit:limit,going:going});
+ /* the Quick page's Patterns slider is a total: the dose is its share of this plan's lanes */
+ if(total!=null){if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=relDoseFor(RUN.plan.length,total);}
+ RUN.qrReady=Object.freeze({text:t,ids:(ids||[]).slice(),limit:limit,going:going,total:total});
  relRender();
  return {t:t};}
-function qrReady(text,ids,limit){return !!qrOpen(text,ids,limit,false).t;}
-function qrGo(text,ids,limit){
- var o=qrOpen(text,ids,limit,true);
+function qrReady(text,ids,limit,total){return !!qrOpen(text,ids,limit,false,total).t;}
+function qrGo(text,ids,limit,total){
+ var o=qrOpen(text,ids,limit,true,total);
  if(!o.t)return Promise.resolve(qrFail(o.code));
  var t=o.t, runId=RUN.id, profile=CURP, scope='device:'+runId;
  /* THE VOICE DECIDES THE MODE, AT THE PRESS AND NEVER AFTER, 4 December. With
@@ -1208,7 +1210,7 @@ function qrPanelBind(host,readProfile,readIds){
  if(!go||!box)return;
  function press(){
   if(go.disabled)return;
-  qrReady(box.value,qrFoundFromText(box.value).map(function(n){return n.i;}));}
+  qrReady(box.value,qrFoundFromText(box.value).map(function(n){return n.i;}),undefined,QPG.total);}
  go.onclick=press;
  /* a search field's own press: Enter in the box is Go, through the same
     disabled check, so a refused box does nothing on Enter either */
@@ -1224,9 +1226,9 @@ function qrPanelBind(host,readProfile,readIds){
    makes (qrFoundFromText, qrGoReady, qrReady), and Begin on the pop-up that
    opens is the same qrGo. Audiobook and Binaural are the voice and the tone
    preferences the ordinary Release row writes (relAudioSet); Patterns is
-   RUN.dose, the field that row sets, snapping to REL_DOSES.
+   QPG.total, the most lines the session says, snapping to REL_DOSES; the run's dose is its share of the plan's lanes (relDoseFor).
    ============================================================ */
-var QPG={text:''};
+var QPG={text:'',total:100};
 var QPG_BOLT='<svg class="gl" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.3 2.2L10.9 4.8L5.2 12.4L4.7 12.8L5.3 14.5L11 14.4L10.5 14.2L10.3 13.6L9.3 20.9L9.6 22.3L11.1 21.6L17.1 13.4L19.2 10.7L18.6 9.2L12.9 9.7L12.4 9.8L12.3 9.9L12.1 10.2L12.3 10.5L12.4 10.6L17.9 11.2L17.4 10L17 10.7L14.9 13.6L9.8 20.6L10.8 20.5L11.2 21.2L12.4 13.9L12.2 12.6L11 12.3L6.1 12.3L6.2 12.3L6.7 13.6L6.7 13.5L12.6 5.7L14.4 2.8L14.4 2.5L14.2 2.1L13.7 2Z" fill="#624E01"></path><path d="M11.7 13.3L12.3 13.2L12.6 12.9L13 12.3L13.4 11.2L13.4 10.6L13.3 10.4L13.2 10.4L12.6 10.7L12 11.2L11.6 11.8L11.3 12.6L11.5 13.3L11.6 13.4Z" fill="#917401"></path></svg>';
 var QPG_IC={
  book:'<path d="M3 9.2c3.2-.7 6.3-.2 9 1.7 2.7-1.9 5.8-2.4 9-1.7v10.3c-3.2-.7-6.3-.2-9 1.7-2.7-1.9-5.8-2.4-9-1.7zM12 10.9v10.3"/><path d="M9.6 5.9a3.4 3.4 0 014.8 0M7.4 3.7a6.5 6.5 0 019.2 0"/>',
@@ -1247,11 +1249,11 @@ function qpgSync(){
   var on=m[1]==='voice'?relVoiceWanted():relToneOn(), can=m[1]==='voice'?stVoiceCan():stToneCan();
   b.setAttribute('aria-pressed',String(!!on)); b.classList.toggle('dim',!can);
   b.title=qpgModeTip(m[1]);});
- var i=Math.max(0,REL_DOSES.indexOf(RUN.dose)), sl=document.getElementById('qpg-sl'), v=document.getElementById('qpg-pv');
+ var i=Math.max(0,REL_DOSES.indexOf(QPG.total)), sl=document.getElementById('qpg-sl'), v=document.getElementById('qpg-pv');
  if(sl){sl.setAttribute('aria-valuenow',String(REL_DOSES[i])); sl.style.setProperty('--qp',String(i/(REL_DOSES.length-1)));}
  if(v)v.textContent=String(REL_DOSES[i]);}
 function qpgDose(i){
- i=Math.max(0,Math.min(REL_DOSES.length-1,i)); RUN.dose=REL_DOSES[i]; qpgSync();}
+ i=Math.max(0,Math.min(REL_DOSES.length-1,i)); QPG.total=REL_DOSES[i]; qpgSync();}
 /* the addresses a press releases: the ones the words reach, and where the
    words name none (a feeling in the body, with no pattern word in it), the
    heaviest addresses on this record by their own charge, the order every
@@ -1278,9 +1280,10 @@ function qpgGenerate(){
   if(QR_JOURNEY)qrJourneyClose();
   relPick(ids,{quickLimit:qrPanelLimit()});
   if(!RUN.open)return;
-  RUN.qrReady=Object.freeze({text:t,ids:ids.slice(),limit:undefined,going:false});
+  if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=relDoseFor(RUN.plan.length,QPG.total);
+  RUN.qrReady=Object.freeze({text:t,ids:ids.slice(),limit:undefined,going:false,total:QPG.total});
   relRender();
- } else if(!qrReady(box.value,ids))return;
+ } else if(!qrReady(box.value,ids,undefined,QPG.total))return;
  /* the press is over: focus goes to Begin, so no hint from this button stays up over the pop-up */
  var go=document.getElementById('relqrgo'); if(go)go.focus();}
 function qpgRender(){
@@ -1292,8 +1295,8 @@ function qpgRender(){
    +'<div class="qpg-modes">'
    +'<button type="button" class="qpg-bw" id="qpg-audio" aria-pressed="true">'+qpgIc('book','currentColor',1.8)+'Audiobook</button>'
    +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true">'+qpgIc('tone','currentColor',1.8)+'Binaural</button></div>'
-   +'<div class="qpg-lab" title="Patterns. How many times each line is said. It snaps to 25, 50 or 100.">'+qpgIc('pat','#2F6E92',1.8)+'<span>Patterns</span><b class="qpg-v" id="qpg-pv">100</b></div>'
-   +'<div class="qpg-sl" id="qpg-sl" role="slider" tabindex="0" aria-label="Patterns. It snaps to 25, 50 or 100." aria-valuemin="25" aria-valuemax="100" aria-valuenow="100" title="Patterns. It snaps to 25, 50 or 100.">'
+   +'<div class="qpg-lab" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to 25, 50 or 100.">'+qpgIc('pat','#2F6E92',1.8)+'<span>Patterns</span><b class="qpg-v" id="qpg-pv">100</b></div>'
+   +'<div class="qpg-sl" id="qpg-sl" role="slider" tabindex="0" aria-label="Patterns. The most lines the session says. It snaps to 25, 50 or 100." aria-valuemin="25" aria-valuemax="100" aria-valuenow="100" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to 25, 50 or 100.">'
    +'<i class="qpg-rail"></i><i class="qpg-fill"></i><i class="qpg-hash" style="left:7px"></i><i class="qpg-hash" style="left:279px"></i><i class="qpg-hash on" style="left:551px"></i><i class="qpg-thumb"></i></div>'
    +'<button type="button" class="qpg-go" id="qpg-go">Generate session<span aria-hidden="true">\u2192</span></button></div>';
   var box=h.querySelector('#qpg-text'); box.value=QPG.text||'';
@@ -1313,15 +1316,16 @@ function qpgRender(){
   sl.onpointermove=function(ev){if(sl._d)at(ev);};
   sl.onpointerup=function(){sl._d=0;};
   sl.onkeydown=function(ev){
-   var i=Math.max(0,REL_DOSES.indexOf(RUN.dose)), d=(ev.key==='ArrowRight'||ev.key==='ArrowUp')?1:(ev.key==='ArrowLeft'||ev.key==='ArrowDown')?-1:0;
+   var i=Math.max(0,REL_DOSES.indexOf(QPG.total)), d=(ev.key==='ArrowRight'||ev.key==='ArrowUp')?1:(ev.key==='ArrowLeft'||ev.key==='ArrowDown')?-1:0;
    if(d){ev.preventDefault(); qpgDose(i+d);}};}
- /* BINAURAL STARTS ON, as drawn: the first time a record reaches this page the tone is
-    switched on, the same write the button makes, and the page notes it did (ui.qpgbin) so
-    a later choice, on or off, is never overwritten */
- if(CURP&&(!CURP.ui||CURP.ui.qpgbin===undefined)&&stToneCan()){
-  /* a worked example saves nothing, and says so when asked to, so its default is held in memory only */
-  if(typeof showOnly==='function'&&showOnly()){if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}
-  else {relAudioSet('tone',true); uiSet('qpgbin',true);}}
+ /* BINAURAL STARTS ON, as drawn: the first time a record reaches this page, and only if
+    nobody has ever set its tone (uiSet marks ui.tonePicked on every write of it), the tone
+    reads on. It is held in memory and goes to disk with the next save of anything; opening
+    a page writes nothing, so it prints no "Saved." over whatever is open and it can never
+    overwrite a setting the person made. ui.qpgbin notes it was offered, so a later choice,
+    on or off, is never touched. */
+ if(CURP&&(!CURP.ui||(CURP.ui.qpgbin===undefined&&!CURP.ui.tonePicked))&&stToneCan()){
+  if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}
  qpgSync();}
 /* THE RELEASE POP-UP, the ready screen of a Quick Release run, drawn from the
    approved comp. relRender calls it where it used to draw the full screen
@@ -1329,6 +1333,15 @@ function qpgRender(){
    so Close and Begin are the same two calls as before. Every figure on it is
    read off the run: the first name, the typed words, the planned session's
    length with its rest, the steps. */
+/* the card's zoom: the comp's own rule (the smaller of width over 1440 and height over 900, at most
+   1.2), held so the card, from its top at 130 to its foot, is inside the window with a few pixels to
+   spare. Under 1000 wide the stylesheet makes it a column and the zoom is not used. */
+function qrPopZoom(){
+ var W=window.innerWidth||1440, H=window.innerHeight||900;
+ return Math.max(.3,Math.min(1.2,W/1440,H/900,(W-32)/798,(H-6)/894));}
+function qrPopFit(){
+ var c=document.querySelector('#rel .qpop-card'); if(c)c.style.zoom=qrPopZoom().toFixed(4);}
+if(typeof window!=='undefined')window.addEventListener('resize',qrPopFit);
 function qrPopHtml(rq){
  var nm=String((typeof CURP!=='undefined'&&CURP&&CURP.name)||'').split(/[,\s]/)[0];
  /* the starting profile is named You, which is not a name to greet */
@@ -1346,7 +1359,7 @@ function qrPopHtml(rq){
  for(i=0;i<60;i++){a=i*Math.PI/30; c=Math.cos(a); s=Math.sin(a); big=i%5===0;
   tk+='<line x1="'+(60+52*s).toFixed(2)+'" y1="'+(60-52*c).toFixed(2)+'" x2="'+(60+(big?59:55.5)*s).toFixed(2)+'" y2="'+(60-(big?59:55.5)*c).toFixed(2)
    +'" stroke="#1B1714" stroke-opacity="'+(big?.38:.18)+'"/>';}
- return '<div class="qpop-card" role="dialog" aria-label="Release">'
+ return '<div class="qpop-card" role="dialog" aria-label="Release" data-ph="ready" style="zoom:'+qrPopZoom().toFixed(4)+'">'
   +'<div class="qpop-h">Release</div>'
   +'<div class="qpop-dots" role="img" aria-label="Step '+(k+1)+' of '+n+', '+esc(REL_STEPS[k])+'"><svg width="'+w+'" height="28" viewBox="0 0 '+w+' 28" stroke-width="1">'+d+'</svg></div>'
   +'<button type="button" class="qpop-rb qpop-bk" id="relqbook" title="Bookmark. It marks a line while the session runs." aria-label="Bookmark"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v17l-5-4-5 4z"/></svg></button>'

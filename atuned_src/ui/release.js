@@ -210,6 +210,8 @@ function relReadyHtml(head,t){
 /* Begin: the opening line, and the clock starts here */
 function relStart(){
  if(!RUN.open||RUN.phase!=='welcome'||RUN.quickLimit!=null)return;
+ /* a worked example runs nothing: the refusal says so, the card stays on the Welcome */
+ if(showRefuse('release'))return;
  if(typeof sfx==='function')sfx('begin',true);
  RUN.phase='opening';RUN.line=0;RUN.paused=false;
  RUN.t0=Date.now();RUN.pauseAt=0;RUN.pausedMs=0;
@@ -280,6 +282,20 @@ function relClosing(t,halted){
    meter never sees it: the plan, and so the price, is the same at 25 as at
    100. The numbers are his words and are typed as his words. */
 var REL_DOSES=[25,50,100];
+/* A QUICK RUN'S SIZE IS A TOTAL, 20 December. The Quick page's Patterns slider
+   (25, 50 or 100) is the most lines the session says, and each lane (plan key)
+   says an even share of it, rounded down to a whole number of passes, so the
+   run never says more than the slider reads and its dial is the real time of
+   the lines it will say (relSecFrom). relDoseOk is the one list of doses a
+   reviewed Quick run may carry: the three native picks, and what the slider
+   makes of this plan's own lanes, and nothing else. */
+function relDoseFor(keys,total){
+ var k=Math.max(1,keys|0), m=REL_DOSES[REL_DOSES.length-1];
+ return Math.max(1,Math.min(m,Math.floor(total/k)));}
+function relDoseOk(dose,keys){
+ if(REL_DOSES.indexOf(dose)>=0)return true;
+ if(!Number.isSafeInteger(dose))return false;
+ return REL_DOSES.some(function(t){return relDoseFor(keys,t)===dose;});}
 /* the welcome's first line, which is his "you're releasing this pattern", read
    off the queue. Three names and then a count, because eight names read out
    as one sentence is a list and not a welcome. */
@@ -396,7 +412,7 @@ var RUN={open:false,id:null,first:false,queue:[],plan:[],sec:0,idx:0,phase:'idle
          tally:null,hits:null,settleAt:0,settled:false,
          heavy:{},look:false,rerun:false,pick:[],studioLost:false,
          ask:false,said:null,skip:false,storyT:null,grp:'story',gfocus:0,books:{},
-         mini:false,doseHeld:null,quickLimit:null,qrAuth:null};
+         mini:false,doseHeld:null,qrDoseHeld:null,quickLimit:null,qrAuth:null};
 /* THE RUN IS A PLAN OF THOUGHT LINES, ruled. One pattern is one thought line
    and the line targets the address by way of the channel, so a run is a list
    of address, channel and line, capped at RUN_MAX. It is built when the run is
@@ -636,6 +652,8 @@ function relPick(nodeIds,from){
  if(mini&&!RUN.mini)RUN.doseHeld=RUN.dose;
  if(!mini&&RUN.mini&&RUN.doseHeld!=null){RUN.dose=RUN.doseHeld; RUN.doseHeld=null;}
  RUN.mini=mini; if(mini)RUN.dose=ONB_MINI_DOSE;
+ /* the size a Quick run set is that run's: any other pick gets the dose back */
+ if(!(from&&Object.prototype.hasOwnProperty.call(from,'quickLimit'))&&RUN.qrDoseHeld!=null&&!mini){RUN.dose=RUN.qrDoseHeld; RUN.qrDoseHeld=null;}
  RUN.id=relRunId();
  RUN.from=(typeof S!=='undefined'&&S&&S.tab!=null)?S.tab:null;
  RUN.first=!!(CURP&&CURP.meter&&!(Number(CURP.meter.relLines)>0));
@@ -685,8 +703,14 @@ function relPick(nodeIds,from){
 function relOpen(nodeIds,from){
  relPick(nodeIds,from);
  if(RUN.quickLimit!=null||RUN.mini||RUN.rerun||!(RUN.plan||[]).length)return;
- if(typeof showOnly==='function'&&showOnly())return;
  RUN.dose=Math.max(1,Math.min(100,Math.round(100/RUN.plan.length)));
+ /* A WORKED EXAMPLE OPENS THE SAME WELCOME, 20 December. It used to stop at the
+    idle card, which is the retired Set up screen (Story and Point, 200 lines,
+    New and Rerun). Nothing starts on the way: no clock, no voice, no journal.
+    Begin on it is refused in words (relStart), exactly as it always was. */
+ if(typeof showOnly==='function'&&showOnly()){
+  RUN.phase='welcome';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.halted=false;RUN.paused=false;
+  relRender();return;}
  relBegin();}
 /* ============================================================
    ONE STEP OF THE SCRIPT, read off where the run is. Nothing is
@@ -1522,7 +1546,7 @@ function relSettlementSlice(){
 function relReviewedSettlement(runId,plan,dose,observation){
  if(typeof runId!=='string'||!runId||!Array.isArray(plan)||!plan.length||
     plan.some(function(k){return typeof k!=='string'||!k;})||
-    new Set(plan).size!==plan.length||[25,50,100].indexOf(dose)<0||
+    new Set(plan).size!==plan.length||!relDoseOk(dose,plan.length)||
     !observation||['complete','stopped'].indexOf(observation.phase)<0||
     observation.planN!==plan.length||!Number.isSafeInteger(observation.acknowledged)||
     observation.acknowledged<0||observation.acknowledged>plan.length*dose)return null;
@@ -2955,6 +2979,9 @@ function relIc(k){
 function relPopCss(){return [
  /* THE POP-UP, 20 December, one sheet: the card is the comp's 798 by 764 and every part sits at its pixel (mockups/release.html, release_flow.html and release_welcome_*.html), read through #rel, the one scrim, so the pop-up reads the same on every lighting. It comes last on purpose: it re-skins what the sheet above built for the full screen. */
  '#rel.rel{background:rgba(17,20,22,.46);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;padding-top:120px}',
+ /* ON A PHONE the Set up card (the idle one, kept for a rerun and a spent week) is not under a 120 pixel header band and it ends above the keep line, so its foot is never above the
+    content it closes (the cost line sat under the action bar at 390, QA 20 December) */
+ '@media (max-width:760px){#rel.rel:has(.rel-card[data-ph="setup"]){padding-top:12px}#rel.rel .rel-card.rel-fs[data-ph="setup"]{height:calc(100vh - 24px - var(--keep-h,0px))}}',
  'body.rel-on .app,body.rel-on #bgaura{visibility:visible}',
  '.rel-card.rel-fs,.rel-card.rel-fs.rel-running{--ink:#1B1714;--mid:#57504A;--dim:#6F675F;--bg:#EEF1F2;--sunk:#DDE6EA;--edge:rgba(27,23,20,.14);--accent:#2F6E92;--alarm:#D14743;--au:#00885C;--tap:44px;color:var(--ink);position:relative;inset:auto;width:min(798px,calc(100vw - 32px));height:min(764px,calc(100vh - 136px - var(--keep-h,0px)));max-height:none;padding:0;border:0;border-radius:20px;background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);overflow:hidden;font-family:var(--sans)}',
  '.rel-fs>.rel-far,.rel-fs::after{display:none}',
@@ -4766,11 +4793,13 @@ function relResults(){
  /* 1. the congratulations, and a mark if this run earned one */
  /* THE APPROVED RESULTS: the congratulation and one line of hope, what was
     released as a short ticked list, and the baseline CQ before and after.
-    Every figure is read off the run and the record, never typed. A pattern is
-    one line said, so the count is every line the run said, both halves: the
-    run is a hundred of them. */
+    Every figure is read off the run and the record, never typed. The count is
+    every line the run said, both halves, and it is called what it counts: lines.
+    The allowance's pattern is a line opened for the first time (see
+    relClosing), a different number, so the word is not borrowed for this one
+    (QA 20 December, rule 6: the word and the number must agree). */
  out+='<div class="rel-hero rel-node">'+(RUN.halted?'':'Congratulations! ')
-  +'You released '+(t.said+t.put)+(t.said+t.put===1?' pattern.':' patterns.')+'</div>'
+  +'You released '+(t.said+t.put)+(t.said+t.put===1?' line.':' lines.')+'</div>'
   +'<div class="rel-hope">We hope you feel lighter and brighter today!</div>';
  if((RUN.log||[]).length)out+='<div class="rel-rel"><div class="rel-relh">Released</div>'
   +RUN.log.map(function(x){
@@ -5217,7 +5246,7 @@ function relRender(){
  if((b=document.getElementById('relqrgo')))b.onclick=function(){
   var r=RUN.qrReady; if(!r||r.going||typeof qrGo!=='function')return;
   if(typeof sfx==='function')sfx('begin',true);
-  qrGo(r.text,r.ids,r.limit);};
+  qrGo(r.text,r.ids,r.limit,r.total);};
  /* RERUN THESE, the empty card's first press: the rerun plan for what is
     picked, or for the heaviest addresses already opened when nothing picked
     is (relRerunPick), and the run begins on the same press. relMode narrows

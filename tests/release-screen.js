@@ -86,7 +86,10 @@ require('./net.js').guardBrowser(browser);
    return {x:r.left,y:r.top,w:r.width,h:r.height,iw:innerWidth,ih:innerHeight,keep:(function(){var q=document.createElement('div'); q.style.cssText='position:absolute;visibility:hidden;height:var(--keep-h,0px)'; document.documentElement.appendChild(q); var v=q.offsetHeight; q.remove(); return v;})(),
     radius:cs.borderTopLeftRadius,bg:getComputedStyle(document.getElementById('rel')).backgroundColor,
     app:getComputedStyle(app).visibility, rel:getComputedStyle(document.getElementById('rel')).visibility};});
-  ok(Math.abs(f1.h-Math.min(764,f1.ih-136-f1.keep))<2&&Math.abs(f1.w-Math.min(798,f1.iw-32))<2&&Math.abs(f1.y-120)<2&&Math.abs((f1.x+f1.w/2)-f1.iw/2)<2,'the release is one card over the page, centred: '+JSON.stringify([f1.x,f1.y,f1.w,f1.h,f1.keep]));
+  /* on a phone (760 or under) the Set up card is not under the 120 pixel header band: it stands 12 down and ends 12 above the keep line,
+     so its cost line is never under its action bar (QA round 3, tests/allowance.js at 390); everywhere else it is the comp's card at 120 */
+  const ph=f1.iw<=760, topY=ph?12:120, hWant=ph?f1.ih-24-f1.keep:Math.min(764,f1.ih-136-f1.keep);
+  ok(Math.abs(f1.h-hWant)<2&&Math.abs(f1.w-Math.min(798,f1.iw-32))<2&&Math.abs(f1.y-topY)<2&&Math.abs((f1.x+f1.w/2)-f1.iw/2)<2,'the release is one card over the page, centred: '+JSON.stringify([f1.x,f1.y,f1.w,f1.h,f1.keep]));
   ok(f1.radius==='20px'&&/rgba\(17, 20, 22, 0\.46/.test(f1.bg),'with its rounded edge and a grey scrim: radius '+f1.radius+', scrim '+f1.bg);
   ok(f1.app==='visible'&&f1.rel==='visible','the app stays in the picture under it: app '+f1.app+', release '+f1.rel);
   const x=await ev(page,()=>{var b=document.getElementById('relx'); if(!b)return null; var r=b.getBoundingClientRect(), c=document.querySelector('#rel .rel-card').getBoundingClientRect();
@@ -160,15 +163,13 @@ require('./net.js').guardBrowser(browser);
      the live one are the ones in reach: the one above takes the right swipe,
      the one below the left */
   const kR=await swipe('#relcarl .rel-cr-i[data-d="1"]',110,0);
-  /* on a card shorter than the comp's (a phone, with the save bar up) the row
-     below the live one is cut off by the carousel's edge and cannot be
-     reached, so the left swipe goes to the row that can, once the first mark
-     is read; where both rows are in reach they are two different rows */
+  /* BOTH ROWS ARE IN REACH AT EVERY SIZE, a hard check: the row below the live
+     one must be under the finger on a phone too, or the card is too short */
   const h5R=await ev(page,()=>Object.assign({},RUN.heavy));
   const lowOk=await ev(page,()=>{var r=document.querySelectorAll('#relcarl .rel-cr-i[data-d="1"]')[1]; if(!r)return false;
    var q=r.getBoundingClientRect(), e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2); return !!e&&r.contains(e);});
-  if(!lowOk)await ev(page,()=>{RUN.heavy={}; relRender();}), await page.waitForTimeout(450);
-  const kL=await swipe('#relcarl .rel-cr-i[data-d="1"]',-110,lowOk?1:0);
+  ok(lowOk,'the row below the live line is in reach of a finger, at '+W+' by '+H);
+  const kL=await swipe('#relcarl .rel-cr-i[data-d="1"]',-110,1);
   const kS=await swipe('#relcarl .rel-cr-i[data-d="0"]',30);
   const h5=await ev(page,()=>Object.assign({},RUN.heavy));
   ok(kR&&h5R[kR]==='bank','a swipe right keeps the line in the bank: '+JSON.stringify([kR,h5R]));
@@ -204,7 +205,7 @@ require('./net.js').guardBrowser(browser);
    ok(r7.sec.indexOf(s)>=0,'the results carry '+s+': '+r7.sec.join(' | ')));
   /* lines and not patterns since 17 October: a pattern is the allowance's unit,
      and this counts release lines said (tests/allowance.js, 8) */
-  ok(/^Congratulations! You released \d+ patterns?\.$/.test(r7.hero),'and lead with the congratulations and the patterns released: '+r7.hero);
+  ok(/^Congratulations! You released \d+ lines?\.$/.test(r7.hero),'and lead with the congratulations and the lines released, the word that is what the number counts (the allowance\'s pattern is a different count, tests/allowance.js 8): '+r7.hero);
   ok(r7.figs.some(f=>f[0]==='Bank'&&+f[1]===r7.bank[1])&&r7.bank[1]===r7.bank[2],'the bank is the record\'s held count after the write: '+JSON.stringify([r7.figs,r7.bank]));
   ok(r7.figs.some(f=>f[0]==='Vault'&&+f[1]===r7.vault[1])&&r7.vault[1]===r7.vault[2]&&r7.vault[1]>r7.vault[0],'the vault grew by the run and is the Story\'s own count: '+JSON.stringify(r7.vault));
   ok(r7.newMarks.every(k=>r7.marks0.indexOf(k)<0&&r7.now.indexOf(k)>=0),'a new mark is one the ladder reads now and did not before: '+JSON.stringify(r7.newMarks));

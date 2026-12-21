@@ -66,11 +66,12 @@ name: deploy
 #      monitor, voice, audiobook, storage, firstrelease, journey2,
 #      onboarding2, release-screen, alpha-journey) and the ones promoted on
 #      their green runs before 2 December (srcintro, avatarpurpose, ownbirth,
-#      insightread, insightrail, avatarwhole, dashavatar, relvoice, kbrail, release2,
+#      insightread, insightrail, avatarwhole, dashavatar, relvoice, kbrail,
 #      affirm, honest, dailyui, becoming, personas-tier, valuefeltui, record,
 #      ritweek, ritlaw, examples-showonly, paywall, allowance, gift, money,
 #      releasechain, pct, loopui). safepage never left, and protocol joined
-#      on 4 December, both to stay.
+#      on 4 December, both to stay. release2 was added on 20 December, after
+#      that promotion, and it also moves up from gates-report with them.
 #   3. In tools/workflow-lint.py put those fourteen back in ALWAYS_REQUIRED,
 #      empty NIGHTLY_ONLY, put back the "<gate> moved to gates-report"
 #      breaks, and swap the scenarios' NIGHT for ALL. The commit that made

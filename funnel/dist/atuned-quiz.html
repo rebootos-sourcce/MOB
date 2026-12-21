@@ -13,7 +13,7 @@
    app's own stylesheet. The funnel and the app have to look like one
    product, and a palette copied by hand is correct on the day it is copied
    and wrong afterwards. Change a value in head.html and run the tool.
-   86 tokens. */
+   87 tokens. */
 :root{
  /* THE SURFACE RAMP WAS NARROWER THAN A PRINTING TOLERANCE.
 
@@ -137,7 +137,7 @@
  --tap:44px;
  /* THE FRAME, 19 December, rule 272, his words: "Use 300 everywhere." At
     1440 by 900 every page is 24 + 300 + 16 + 760 + 16 + 300 + 24 across,
-    the header is 104 tall with its hairline at 104, and the band runs from
+    the header is 104 tall with its hairline at 104 (track at 13, rows 6 apart, 13 under row 2, rule 297), and the band runs from
     120 to 884. These are the only place those numbers are written: a page
     asks for --f-l, --f-c, --f-r and the gutters and never types a width,
     which is how the live app came to carry 302 / 1fr / 336 on one page,
@@ -196,7 +196,8 @@
  --f-c:round(max(calc(760 * var(--f-u)),calc(100vw - 80 * var(--f-u) - var(--f-l) - var(--f-r))),1px); /* the centre column, and only it grows, rule 280 */
  --f-r:round(calc(300 * var(--f-u) * var(--rk)),1px);           /* the right rail, Insight */
  --f-x:var(--f-o);                       /* the frame's left edge: the frame always fills the window, rule 280 */
- --f-hd:round(calc(104 * var(--f-v)),1px);          /* the header, to its hairline */
+ --f-hp:round(calc(13 * var(--f-v)),1px);           /* the header's pad: above the track = below row 2, rule 297 */
+ --f-hd:round(calc((2 * 13 + 78) * var(--f-v)),1px); /* 13 + track 40 + gap 6 + row-2 pill 32 + 13 = 104, the hairline */
  --f-top:round(calc(16 * var(--f-v)),1px);          /* the hairline to the band's top, 104 to 120 */
  --f-foot:round(calc(16 * var(--f-v)),1px);         /* the band's foot to the window's, 884 to 900 */
  --f-menu:round(calc(40 * var(--f-u) + var(--f-l)),1px);        /* the menu's track, on the centre's left edge, rule 183 and 272 */
@@ -27614,7 +27615,7 @@ function validateProfile(o,ctx){
  if(o.ui&&typeof o.ui==='object'){
   /* a key missing from this list is dropped on every load, so the switch
      would read on for one session and off after a reload with nothing said */
-  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio','qpgbin'].forEach(function(k){
+  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio','qpgbin','tonePicked'].forEach(function(k){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
   if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
   if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
