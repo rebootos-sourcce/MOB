@@ -1,0 +1,143 @@
+name: regen
+# BUILD PRODUCTS REGENERATE ON THE PULL REQUEST, NOT BY HAND.
+# engine.js, source.html, atuned-packed.html, funnel/tokens.css and
+# funnel/dist/* are committed build products, and tools/products.js (run in
+# deploy.yml's gates-fast) fails a pull request whose copies are not what its
+# source builds. Every time main moved, every open branch went red there and
+# someone rebuilt by hand. This does the rebuild on the branch.
+#
+# It runs for pull requests from THIS repository only; a fork's job never runs,
+# because a fork has no write token and its code must not run beside one. It
+# checks out the head branch (not the merge ref), builds exactly as deploy.yml's
+# gates-fast does, and when node tools/products.js then fails it commits only
+# the generated files, as github-actions[bot], and pushes to the branch.
+#
+# IT CANNOT LOOP. The commit message carries [regen] and a run whose head
+# commit says so stops at once. It also stops when the branch has moved since
+# the event (a newer push has its own run), and when the push would be
+# rejected, so it never overwrites anyone's work.
+#
+# WHY CI STILL RUNS ON THE REGENERATED COMMIT. A push made with GITHUB_TOKEN
+# starts no pull_request run (GitHub's rule, so workflows cannot trigger each
+# other in a loop), with two exceptions: workflow_dispatch and
+# repository_dispatch. deploy.yml already has workflow_dispatch, and its
+# run-on-a-branch shape is safe: the deploy job runs only on main (or a
+# rollback, which needs rollback_ref), so the dispatch below, on the branch
+# with no rollback_ref, runs gates-fast and the day smoke set against the new
+# commit and publishes nothing. Its checks appear on the pull request, on that
+# commit. The job holding actions: write is separate from the job that pushes,
+# which holds contents: write only. If the dispatch step fails, the run says so
+# and a person closes and reopens the pull request, which starts the ordinary
+# pull_request run on the new head. No PAT and no secret is used or needed.
+#
+# NOTE. The pull_request run of deploy.yml that started with the original push
+# runs beside this one and will be red at "committed build products match
+# their source". That is the stale commit's result; the dispatched run on the
+# regenerated commit is the one that counts.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+# One run per pull request; a newer push cancels the older rebuild.
+concurrency:
+  group: regen-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  regen:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      pushed: ${{ steps.commit.outputs.pushed }}
+    env:
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          fetch-depth: 0
+          token: ${{ github.token }}
+      - name: this run is still about the branch tip, and not a regen commit
+        id: gate
+        run: |
+          head="$(git rev-parse HEAD)"
+          if [ "$head" != "$PR_HEAD_SHA" ]; then
+            echo "the branch moved on from $PR_HEAD_SHA to $head; the newer push has its own run"
+            echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git log -1 --format=%B "$head" | grep -qF '[regen]'; then
+            echo "the head commit is a regeneration ([regen]); nothing to do"
+            echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.go == 'true'
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go == 'true'
+        with: { python-version: '3.12' }
+      # Exactly what deploy.yml's gates-fast installs for the build: tools/slim.py
+      # strips comments with `npx --no-install tsc`, so typescript is installed
+      # by its real name, pinned.
+      - name: install typescript for the delivery build's comment stripper
+        if: steps.gate.outputs.go == 'true'
+        run: npm install --no-audit --no-fund --no-save typescript@5.9.3
+      - name: build, the engine first
+        if: steps.gate.outputs.go == 'true'
+        run: ./atuned_src/BUILD-engine.sh && ./atuned_src/BUILD.sh && ./funnel/BUILD-single.sh
+      # products.js reads the committed copies from git, so the question "does
+      # the branch's own commit match its source" is asked before anything is
+      # committed. A rebuild changes the stamp in source.html every time, so a
+      # dirty tree alone is not drift; products.js, which sets the stamp aside,
+      # is the judge. Only the generated files are added.
+      - name: commit the generated files when the products drifted
+        id: commit
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          if node tools/products.js; then
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            echo "committed build products already match their source; nothing to push"
+            exit 0
+          fi
+          git config user.name  'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- engine.js source.html atuned-packed.html funnel/tokens.css funnel/dist
+          if git diff --cached --quiet; then
+            echo "FAIL products.js is red and the build changed no generated file; the source itself does not build to the committed products"
+            exit 1
+          fi
+          git diff --cached --name-only
+          git commit -m "Regenerate build products from source [regen]"
+          node tools/products.js
+          git push origin "HEAD:refs/heads/$BRANCH"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+  # A push made with GITHUB_TOKEN starts no pull_request run, but
+  # workflow_dispatch it may start. Its own job, so the job that pushes keeps
+  # contents: write and nothing more.
+  rerun-checks:
+    needs: regen
+    if: needs.regen.outputs.pushed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - name: run deploy.yml's gates on the regenerated commit
+        run: |
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" \
+            || { echo "::warning::could not dispatch deploy.yml; close and reopen the pull request to run its checks on the regenerated commit"; exit 0; }
+          echo "dispatched deploy.yml on $BRANCH; the deploy job runs on main only, so nothing is published"
