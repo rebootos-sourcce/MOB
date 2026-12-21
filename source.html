@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v376 1fc7faaaa 2026-12-21 08:57"><head><meta charset="utf-8">
+<html lang="en" data-build="v378 3ced2bdd0 2026-12-21 09:08"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -102406,10 +102406,10 @@ function avdyP1(r){
   else run+='.';
   slots.push({pri:1,req:1,v:[run]});}
  var soul=(pu.soul||[]).slice(0,3), ego=(pu.ego||[]).slice(0,3);
- if(soul.length&&ego.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for.']});
+ if(soul.length&&ego.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego.slice(0,2)))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(ego[0])+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for.']});
  else if(soul.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for.']});
  if(sp&&sp.chinese)slots.push({pri:5,v:['Your Chinese year is the '+avdyBold((sp.celem?sp.celem+' ':'')+sp.chinese)+'.']});
- if(sp&&sp.sun)slots.push({pri:4,v:['The birth part is symbolic. Nothing in your body was measured for it.']});
+ if(sp&&sp.sun)slots.push({pri:4,v:['The birth part is symbolic. Nothing in your body was measured for it.','The birth part is symbolic.']});
  return avdyFit(slots);}
 function avdyP2(r){
  var top=avsLoud(r), slots=[], rows=(typeof avRows==='function')?avRows():[];
@@ -146878,5 +146878,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011369683"></div>
+<div id="eof" hidden data-len="011369947"></div>
 </body></html>
