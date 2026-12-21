@@ -8679,6 +8679,114 @@ function relLine(n,chan,line){
 function c3Band(n){for(var i=0;i<C3_BAND.length;i++)
  if(n>=C3_BAND[i].lo&&n<=C3_BAND[i].hi)return C3_BAND[i];
  return C3_BAND[0];}
+
+/* THE QUICK RELEASE LINE FOR EACH PATTERN, rule 323 (the owner's own forms: "I'm addicted to this. I'm releasing
+   lust around that. I'm envious around this. I have jealousy around that."). Words only: the map from a pattern's
+   name to the sentence a person says about it, {t} standing for "this" or "that", which the page alternates down
+   the list. Where a pattern's noun has an everyday adjective or verb form it is used (envious, ashamed, jealous,
+   resentful, addicted, controlling); a long canon name is said in plain speech from the canon's own words and
+   never cut. A pattern with no entry is said "I'm releasing <the name> around {t}." by the page. God keeps its
+   capital. Nothing here is a number or a reading. */
+var RELEASE_SAY={
+ "Fear":"I\u2019m afraid around {t}.",
+ "Shame":"I\u2019m ashamed around {t}.",
+ "Guilt":"I feel guilty around {t}.",
+ "Control":"I\u2019m controlling around {t}.",
+ "Insecurity":"I\u2019m insecure around {t}.",
+ "Victimhood":"I\u2019m playing the victim around {t}.",
+ "Entitlement (Root)":"I feel entitled around {t}.",
+ "Possession":"I\u2019m possessive around {t}.",
+ "Lethargy":"I\u2019m lethargic around {t}.",
+ "Resistance":"I\u2019m resisting {t}.",
+ "Compulsion":"I\u2019m compelled around {t}.",
+ "Disconnection":"I\u2019m disconnected around {t}.",
+ "Escapism":"I\u2019m escaping around {t}.",
+ "Panic":"I\u2019m panicking around {t}.",
+ "Addiction":"I\u2019m addicted to {t}.",
+ "Envy":"I\u2019m envious around {t}.",
+ "Jealousy":"I have jealousy around {t}.",
+ "Co-Dependency":"I\u2019m codependent around {t}.",
+ "Shame Of Desire":"I\u2019m ashamed of my desire around {t}.",
+ "Hypersexuality":"I\u2019m hypersexual around {t}.",
+ "Avoidance Of Pleasure":"I\u2019m avoiding pleasure around {t}.",
+ "Manipulation Through Emotion":"I\u2019m manipulating through emotion around {t}.",
+ "Oversensitivity":"I\u2019m oversensitive around {t}.",
+ "Infatuation":"I\u2019m infatuated with {t}.",
+ "Obsession":"I\u2019m obsessed with {t}.",
+ "Guilt Of Pleasure":"I feel guilty for my pleasure around {t}.",
+ "Need For Approval":"I need approval around {t}.",
+ "Pride":"I\u2019m prideful around {t}.",
+ "Arrogance":"I\u2019m arrogant around {t}.",
+ "Competition":"I\u2019m competing around {t}.",
+ "Anger":"I\u2019m angry about {t}.",
+ "Judgment":"I\u2019m judging {t}.",
+ "Entitlement":"I feel entitled around {t}.",
+ "Rebellion":"I\u2019m rebelling against {t}.",
+ "Perfectionism":"I\u2019m a perfectionist around {t}.",
+ "Force":"I\u2019m forcing {t}.",
+ "Rigidity":"I\u2019m rigid around {t}.",
+ "Resentment (Solar)":"I\u2019m resentful about {t}.",
+ "Unworthiness":"I feel unworthy around {t}.",
+ "Anxiety":"I\u2019m anxious around {t}.",
+ "Self-Judgment (Solar)":"I\u2019m judging myself around {t}.",
+ "Need To Win":"I need to win around {t}.",
+ "Superiority":"I feel superior around {t}.",
+ "Hatred":"I hate {t}.",
+ "Resentment (Heart)":"I\u2019m resentful about {t}.",
+ "Self-Judgment (Heart)":"I\u2019m judging myself around {t}.",
+ "Betrayal":"I feel betrayed around {t}.",
+ "Separation":"I feel separate around {t}.",
+ "Martyrdom":"I\u2019m playing the martyr around {t}.",
+ "Longing":"I\u2019m longing for {t}.",
+ "Closed Heart":"My heart is closed around {t}.",
+ "Manipulative Kindness":"I\u2019m being kind to manipulate around {t}.",
+ "Blame":"I\u2019m blaming {t}.",
+ "False Love":"I\u2019m giving false love around {t}.",
+ "Rejection":"I feel rejected around {t}.",
+ "Avoidance Of Grief":"I\u2019m avoiding grief around {t}.",
+ "Need To Be Needed":"I need to be needed around {t}.",
+ "Deceit":"I\u2019m deceiving around {t}.",
+ "Self-Silencing":"I\u2019m silencing myself around {t}.",
+ "People Pleasing":"I\u2019m pleasing people around {t}.",
+ "Lying":"I\u2019m lying around {t}.",
+ "Interrupting":"I\u2019m interrupting around {t}.",
+ "Comparison":"I\u2019m comparing myself around {t}.",
+ "Excuse":"I\u2019m making excuses around {t}.",
+ "Stage Performing":"I\u2019m performing around {t}.",
+ "Speaking To Be Right":"I\u2019m speaking to be right around {t}.",
+ "Manic Expression":"I\u2019m expressing manically around {t}.",
+ "Talking To Avoid Feeling":"I\u2019m talking to avoid feeling around {t}.",
+ "Spiritual Language To Manipulate":"I\u2019m using spiritual language to manipulate around {t}.",
+ "Delusion":"I\u2019m deluded around {t}.",
+ "Cynicism":"I\u2019m cynical around {t}.",
+ "Distrust":"I\u2019m distrustful around {t}.",
+ "Hypervigilance":"I\u2019m hypervigilant around {t}.",
+ "Overanalysis":"I\u2019m overanalyzing {t}.",
+ "Projection":"I\u2019m projecting around {t}.",
+ "Paranoia":"I\u2019m paranoid around {t}.",
+ "Doubt":"I\u2019m doubting {t}.",
+ "Idealism":"I\u2019m idealizing {t}.",
+ "Lack Of Discernment":"I\u2019m lacking discernment around {t}.",
+ "Doubt Of God":"I doubt God around {t}.",
+ "Hubris":"I\u2019m hubristic around {t}.",
+ "Spiritual Pride":"I\u2019m spiritually proud around {t}.",
+ "Nihilism":"I\u2019m nihilistic around {t}.",
+ "Spiritual Escapism":"I\u2019m escaping into spirit around {t}.",
+ "False Humility":"I\u2019m falsely humble around {t}.",
+ "Seeking Validation":"I\u2019m seeking validation around {t}.",
+ "Savior Complex":"I\u2019m playing the savior around {t}.",
+ "Condemnation":"I\u2019m condemning {t}.",
+ "Need To Be Special":"I need to be special around {t}.",
+ "Unworthy Of God":"I feel unworthy of God around {t}.",
+ "Denial Of Truth":"I\u2019m denying the truth around {t}.",
+ "Rejection Of Spirit":"I\u2019m rejecting spirit around {t}.",
+ "Fear Of God":"I fear God around {t}.",
+ "Anger At God":"I\u2019m angry at God around {t}.",
+ "Denial Of Light":"I\u2019m denying the light around {t}.",
+ "Rejection Of Unity":"I\u2019m rejecting unity around {t}.",
+ "Self-Exclusion":"I\u2019m excluding myself around {t}.",
+ "Restless":"I\u2019m restless around {t}."
+};
 /* ============================================================
    THE QUICK RELEASE CANON. 3 December. His lines, and what the
    rules may read off them.
@@ -9261,6 +9369,386 @@ const IX_BLOCKS=[
   line:'An axis is a line from a feeling to its opposite. Each question is a feeling the body can hold. Say how often it runs in you.'},
  {id:'acts', nm:'Laws of Action', rows:IX_ACT,
   line:'The Laws of Action are the moves you make when a strong feeling rises. Right action meets the feeling and wrong action misses it, follows its story or goes around it. Say how often you make each one.'}];
+/* QUIZ V3, THE 42 AS BUILT, 21 December (QUIZ_V3_SPEC_FINAL, slice A1). Every
+   line the quiz says or shows, one place, so a wording change is a diff here
+   and a hash change on the item (qzVer) rather than an edit hunted across
+   pages. L01 to L21 are the laws, A01 to A12 the archetypes, E01 to E09 the
+   emotions. Each item carries one scene and every lens variant of it, on
+   screen and spoken, keyed by the lens keys engine/intakemore.js owns: left
+   (it costs you), right (nobody would know), neutral (an ordinary day) for
+   laws and archetypes, body, act and stays for emotions. rev is 1 for the
+   four reversed laws (Humility, Temperance, Detachment, Non-Harm): a high
+   number there is the cost side, so the score reverses it. nm is the name the
+   product already uses, for the alias table to keep honest when one changes.
+
+   EVERY LINE HERE PASSED THE SOURCE AI LINE CHECK on the talk kind, read by
+   tests/quizcq.js on every build of the engine (BUILD-engine.sh), which holds
+   a line that fails it and proves the check can fail first, on a known held
+   line, before it trusts a pass. A line is not edited here without that run.
+   Generated once from the reviewed set; edit by hand from here on. */
+const QZ_ITEMS=[
+ {id:'L01', kind:'L', nm:'Truth', rev:0, lines:{
+   left:['Your boss asks what went wrong, and the honest answer is awkward. When it costs you, how often do you give the honest answer?',
+    'Your boss asks what went wrong. When it costs you, how often do you give the honest answer?'],
+   right:['Your boss asks what went wrong, and the honest answer is awkward. When nobody would know, how often do you give the honest answer?',
+    'Your boss asks what went wrong. When nobody would know, how often do you give the honest answer?'],
+   neutral:['Your boss asks what went wrong, and the honest answer is awkward. On an ordinary day, how often do you give the honest answer?',
+    'Your boss asks what went wrong. On an ordinary day, how often do you give the honest answer?']}},
+ {id:'L02', kind:'L', nm:'Transparency', rev:0, lines:{
+   left:['A friend asks how you are, and things are not great. When it costs you, how often do you give the real answer?',
+    'A friend asks how you are. When it costs you, how often do you give the real answer?'],
+   right:['A friend asks how you are, and things are not great. When nobody would know, how often do you give the real answer?',
+    'A friend asks how you are. When nobody would know, how often do you give the real answer?'],
+   neutral:['A friend asks how you are, and things are not great. On an ordinary day, how often do you give the real answer?',
+    'A friend asks how you are. On an ordinary day, how often do you give the real answer?']}},
+ {id:'L03', kind:'L', nm:'Justice', rev:0, lines:{
+   left:['A coworker did the work and you got the thanks. When it costs you, how often do you say whose work it was?',
+    'You got thanked for a coworker\'s work. When it costs you, how often do you say whose work it was?'],
+   right:['A coworker did the work and you got the thanks. When nobody would know, how often do you say whose work it was?',
+    'You got thanked for a coworker\'s work. When nobody would know, how often do you say whose work it was?'],
+   neutral:['A coworker did the work and you got the thanks. On an ordinary day, how often do you say whose work it was?',
+    'You got thanked for a coworker\'s work. On an ordinary day, how often do you say whose work it was?']}},
+ {id:'L04', kind:'L', nm:'Unity', rev:0, lines:{
+   left:['A stranger\'s car is stuck in the snow. When it costs you, how often do you stop and help push?',
+    'A stranger\'s car is stuck. When it costs you, how often do you stop and help push?'],
+   right:['A stranger\'s car is stuck in the snow. When nobody would know, how often do you stop and help push?',
+    'A stranger\'s car is stuck. When nobody would know, how often do you stop and help push?'],
+   neutral:['A stranger\'s car is stuck in the snow. On an ordinary day, how often do you stop and help push?',
+    'A stranger\'s car is stuck. On an ordinary day, how often do you stop and help push?']}},
+ {id:'L05', kind:'L', nm:'Awareness', rev:0, lines:{
+   left:['You\'re up late, scrolling on your phone. When it costs you, how often do you put the phone down?',
+    'You\'re up late on your phone. When it costs you, how often do you put the phone down?'],
+   right:['You\'re up late, scrolling on your phone. When nobody would know, how often do you put the phone down?',
+    'You\'re up late on your phone. When nobody would know, how often do you put the phone down?'],
+   neutral:['You\'re up late, scrolling on your phone. On an ordinary day, how often do you put the phone down?',
+    'You\'re up late on your phone. On an ordinary day, how often do you put the phone down?']}},
+ {id:'L06', kind:'L', nm:'Nature', rev:0, lines:{
+   left:['Rain wrecks the plans you made for the day. When it costs you, how often do you go with it?',
+    'Rain wrecks your plans. When it costs you, how often do you go with it?'],
+   right:['Rain wrecks the plans you made for the day. When nobody would know, how often do you go with it?',
+    'Rain wrecks your plans. When nobody would know, how often do you go with it?'],
+   neutral:['Rain wrecks the plans you made for the day. On an ordinary day, how often do you go with it?',
+    'Rain wrecks your plans. On an ordinary day, how often do you go with it?']}},
+ {id:'L07', kind:'L', nm:'Presence', rev:0, lines:{
+   left:['A friend is telling you something hard, and your phone keeps buzzing. When it costs you, how often do you stay with them, phone down?',
+    'A friend is telling you something hard. When it costs you, how often do you stay with them, phone down?'],
+   right:['A friend is telling you something hard, and your phone keeps buzzing. When nobody would know, how often do you stay with them, phone down?',
+    'A friend is telling you something hard. When nobody would know, how often do you stay with them, phone down?'],
+   neutral:['A friend is telling you something hard, and your phone keeps buzzing. On an ordinary day, how often do you stay with them, phone down?',
+    'A friend is telling you something hard. On an ordinary day, how often do you stay with them, phone down?']}},
+ {id:'L08', kind:'L', nm:'Humility', rev:1, lines:{
+   left:['You\'re sure you\'re right in an argument. When it costs you, how often do you dig in without checking?',
+    'You\'re sure you\'re right. When it costs you, how often do you dig in without checking?'],
+   right:['You\'re sure you\'re right in an argument. When nobody would know, how often do you dig in without checking?',
+    'You\'re sure you\'re right. When nobody would know, how often do you dig in without checking?'],
+   neutral:['You\'re sure you\'re right in an argument. On an ordinary day, how often do you dig in without checking?',
+    'You\'re sure you\'re right. On an ordinary day, how often do you dig in without checking?']}},
+ {id:'L09', kind:'L', nm:'Equanimity', rev:0, lines:{
+   left:['Someone cuts you off in traffic. When it costs you, how often do you shrug it off?',
+    'Someone cuts you off in traffic. When it costs you, how often do you shrug it off?'],
+   right:['Someone cuts you off in traffic. When nobody would know, how often do you shrug it off?',
+    'Someone cuts you off in traffic. When nobody would know, how often do you shrug it off?'],
+   neutral:['Someone cuts you off in traffic. On an ordinary day, how often do you shrug it off?',
+    'Someone cuts you off in traffic. On an ordinary day, how often do you shrug it off?']}},
+ {id:'L10', kind:'L', nm:'Compassion', rev:0, lines:{
+   left:['Someone you don\'t like is having a rough week. When it costs you, how often do you show them some kindness?',
+    'Someone you don\'t like has a rough week. When it costs you, how often do you show them some kindness?'],
+   right:['Someone you don\'t like is having a rough week. When nobody would know, how often do you show them some kindness?',
+    'Someone you don\'t like has a rough week. When nobody would know, how often do you show them some kindness?'],
+   neutral:['Someone you don\'t like is having a rough week. On an ordinary day, how often do you show them some kindness?',
+    'Someone you don\'t like has a rough week. On an ordinary day, how often do you show them some kindness?']}},
+ {id:'L11', kind:'L', nm:'Forgiveness', rev:0, lines:{
+   left:['Someone lets you down. When it costs you, how often do you put it down overnight?',
+    'Someone lets you down. When it costs you, how often do you put it down overnight?'],
+   right:['Someone lets you down. When nobody would know, how often do you put it down overnight?',
+    'Someone lets you down. When nobody would know, how often do you put it down overnight?'],
+   neutral:['Someone lets you down. On an ordinary day, how often do you put it down overnight?',
+    'Someone lets you down. On an ordinary day, how often do you put it down overnight?']}},
+ {id:'L12', kind:'L', nm:'Generosity', rev:0, lines:{
+   left:['Someone on the street asks you for a few dollars. When it costs you, how often do you give it?',
+    'Someone asks you for a few dollars. When it costs you, how often do you give it?'],
+   right:['Someone on the street asks you for a few dollars. When nobody would know, how often do you give it?',
+    'Someone asks you for a few dollars. When nobody would know, how often do you give it?'],
+   neutral:['Someone on the street asks you for a few dollars. On an ordinary day, how often do you give it?',
+    'Someone asks you for a few dollars. On an ordinary day, how often do you give it?']}},
+ {id:'L13', kind:'L', nm:'Aesthetic Beauty', rev:0, lines:{
+   left:['A job is finished, but it isn\'t done well. When it costs you, how often do you do it over properly?',
+    'A job is done, but not well. When it costs you, how often do you do it over properly?'],
+   right:['A job is finished, but it isn\'t done well. When nobody would know, how often do you do it over properly?',
+    'A job is done, but not well. When nobody would know, how often do you do it over properly?'],
+   neutral:['A job is finished, but it isn\'t done well. On an ordinary day, how often do you do it over properly?',
+    'A job is done, but not well. On an ordinary day, how often do you do it over properly?']}},
+ {id:'L14', kind:'L', nm:'Courage', rev:0, lines:{
+   left:['There\'s a hard talk that is overdue. When it costs you, how often do you start it yourself?',
+    'A hard talk is overdue. When it costs you, how often do you start it yourself?'],
+   right:['There\'s a hard talk that is overdue. When nobody would know, how often do you start it yourself?',
+    'A hard talk is overdue. When nobody would know, how often do you start it yourself?'],
+   neutral:['There\'s a hard talk that is overdue. On an ordinary day, how often do you start it yourself?',
+    'A hard talk is overdue. On an ordinary day, how often do you start it yourself?']}},
+ {id:'L15', kind:'L', nm:'Duty', rev:0, lines:{
+   left:['Two kids are fighting on the sidewalk. When it costs you, how often do you step in and break it up?',
+    'Two kids are fighting. When it costs you, how often do you step in and break it up?'],
+   right:['Two kids are fighting on the sidewalk. When nobody would know, how often do you step in and break it up?',
+    'Two kids are fighting. When nobody would know, how often do you step in and break it up?'],
+   neutral:['Two kids are fighting on the sidewalk. On an ordinary day, how often do you step in and break it up?',
+    'Two kids are fighting. On an ordinary day, how often do you step in and break it up?']}},
+ {id:'L16', kind:'L', nm:'Responsibility', rev:0, lines:{
+   left:['A project at work failed, and part of it was yours. When it costs you, how often do you own your part?',
+    'A project failed, partly yours. When it costs you, how often do you own your part?'],
+   right:['A project at work failed, and part of it was yours. When nobody would know, how often do you own your part?',
+    'A project failed, partly yours. When nobody would know, how often do you own your part?'],
+   neutral:['A project at work failed, and part of it was yours. On an ordinary day, how often do you own your part?',
+    'A project failed, partly yours. On an ordinary day, how often do you own your part?']}},
+ {id:'L17', kind:'L', nm:'Accountability', rev:0, lines:{
+   left:['You made a mistake at work. When it costs you, how often do you tell someone about it?',
+    'You made a mistake at work. When it costs you, how often do you tell someone about it?'],
+   right:['You made a mistake at work. When nobody would know, how often do you tell someone about it?',
+    'You made a mistake at work. When nobody would know, how often do you tell someone about it?'],
+   neutral:['You made a mistake at work. On an ordinary day, how often do you tell someone about it?',
+    'You made a mistake at work. On an ordinary day, how often do you tell someone about it?']}},
+ {id:'L18', kind:'L', nm:'Temperance', rev:1, lines:{
+   left:['Your plate is clean and there\'s more on the stove. When it costs you, how often do you go back for seconds?',
+    'Your plate is clean. When it costs you, how often do you go back for seconds?'],
+   right:['Your plate is clean and there\'s more on the stove. When nobody would know, how often do you go back for seconds?',
+    'Your plate is clean. When nobody would know, how often do you go back for seconds?'],
+   neutral:['Your plate is clean and there\'s more on the stove. On an ordinary day, how often do you go back for seconds?',
+    'Your plate is clean. On an ordinary day, how often do you go back for seconds?']}},
+ {id:'L19', kind:'L', nm:'Detachment', rev:1, lines:{
+   left:['You worked hard on something and it went the other way. When it costs you, how often do you lie awake that night?',
+    'It went the other way. When it costs you, how often do you lie awake that night?'],
+   right:['You worked hard on something and it went the other way. When nobody would know, how often do you lie awake that night?',
+    'It went the other way. When nobody would know, how often do you lie awake that night?'],
+   neutral:['You worked hard on something and it went the other way. On an ordinary day, how often do you lie awake that night?',
+    'It went the other way. On an ordinary day, how often do you lie awake that night?']}},
+ {id:'L20', kind:'L', nm:'Non-Harm', rev:1, lines:{
+   left:['Cutting a corner would save you time, and someone else would pay for it. When it costs you, how often do you cut the corner?',
+    'A shortcut would cost someone else. When it costs you, how often do you cut the corner?'],
+   right:['Cutting a corner would save you time, and someone else would pay for it. When nobody would know, how often do you cut the corner?',
+    'A shortcut would cost someone else. When nobody would know, how often do you cut the corner?'],
+   neutral:['Cutting a corner would save you time, and someone else would pay for it. On an ordinary day, how often do you cut the corner?',
+    'A shortcut would cost someone else. On an ordinary day, how often do you cut the corner?']}},
+ {id:'L21', kind:'L', nm:'Patience', rev:0, lines:{
+   left:['The line at the shop barely moves. When it costs you, how often do you wait without a fuss?',
+    'The line barely moves. When it costs you, how often do you wait without a fuss?'],
+   right:['The line at the shop barely moves. When nobody would know, how often do you wait without a fuss?',
+    'The line barely moves. When nobody would know, how often do you wait without a fuss?'],
+   neutral:['The line at the shop barely moves. On an ordinary day, how often do you wait without a fuss?',
+    'The line barely moves. On an ordinary day, how often do you wait without a fuss?']}},
+ {id:'A01', kind:'A', nm:'Warrior', rev:0, lines:{
+   left:['When it costs you, you act first and sort it out after. How like you is that?',
+    'When it costs you, you act first, sort it out after. How like you is that?'],
+   right:['When nobody would know, you act first and sort it out after. How like you is that?',
+    'When nobody would know, you act first, sort it out after. How like you is that?'],
+   neutral:['On an ordinary day, you act first and sort it out after. How like you is that?',
+    'On an ordinary day, you act first, sort it out after. How like you is that?']}},
+ {id:'A02', kind:'A', nm:'Sage', rev:0, lines:{
+   left:['When it costs you, you hold off until you\'ve worked out what\'s true. How like you is that?',
+    'When it costs you, you work out what\'s true first. How like you is that?'],
+   right:['When nobody would know, you hold off until you\'ve worked out what\'s true. How like you is that?',
+    'When nobody would know, you work out what\'s true first. How like you is that?'],
+   neutral:['On an ordinary day, you hold off until you\'ve worked out what\'s true. How like you is that?',
+    'On an ordinary day, you work out what\'s true first. How like you is that?']}},
+ {id:'A03', kind:'A', nm:'Rebel', rev:0, lines:{
+   left:['When it costs you, you push back on a rule you didn\'t pick. How like you is that?',
+    'When it costs you, you push back on a rule. How like you is that?'],
+   right:['When nobody would know, you push back on a rule you didn\'t pick. How like you is that?',
+    'When nobody would know, you push back on a rule. How like you is that?'],
+   neutral:['On an ordinary day, you push back on a rule you didn\'t pick. How like you is that?',
+    'On an ordinary day, you push back on a rule. How like you is that?']}},
+ {id:'A04', kind:'A', nm:'Caregiver', rev:0, lines:{
+   left:['When it costs you, you drop your own plans to help someone. How like you is that?',
+    'When it costs you, you drop your plans to help. How like you is that?'],
+   right:['When nobody would know, you drop your own plans to help someone. How like you is that?',
+    'When nobody would know, you drop your plans to help. How like you is that?'],
+   neutral:['On an ordinary day, you drop your own plans to help someone. How like you is that?',
+    'On an ordinary day, you drop your plans to help. How like you is that?']}},
+ {id:'A05', kind:'A', nm:'Creator', rev:0, lines:{
+   left:['When it costs you, you build the thing that\'s missing yourself. How like you is that?',
+    'When it costs you, you build what\'s missing. How like you is that?'],
+   right:['When nobody would know, you build the thing that\'s missing yourself. How like you is that?',
+    'When nobody would know, you build what\'s missing. How like you is that?'],
+   neutral:['On an ordinary day, you build the thing that\'s missing yourself. How like you is that?',
+    'On an ordinary day, you build what\'s missing. How like you is that?']}},
+ {id:'A06', kind:'A', nm:'Magician', rev:0, lines:{
+   left:['When it costs you, you change the setup so the problem stops coming back. How like you is that?',
+    'When it costs you, you change the setup. How like you is that?'],
+   right:['When nobody would know, you change the setup so the problem stops coming back. How like you is that?',
+    'When nobody would know, you change the setup. How like you is that?'],
+   neutral:['On an ordinary day, you change the setup so the problem stops coming back. How like you is that?',
+    'On an ordinary day, you change the setup. How like you is that?']}},
+ {id:'A07', kind:'A', nm:'Ruler', rev:0, lines:{
+   left:['When it costs you, you take charge and set the plan for the group. How like you is that?',
+    'When it costs you, you take charge. How like you is that?'],
+   right:['When nobody would know, you take charge and set the plan for the group. How like you is that?',
+    'When nobody would know, you take charge. How like you is that?'],
+   neutral:['On an ordinary day, you take charge and set the plan for the group. How like you is that?',
+    'On an ordinary day, you take charge. How like you is that?']}},
+ {id:'A08', kind:'A', nm:'Explorer', rev:0, lines:{
+   left:['When it costs you, you leave the known path to see what\'s past it. How like you is that?',
+    'When it costs you, you leave the known path. How like you is that?'],
+   right:['When nobody would know, you leave the known path to see what\'s past it. How like you is that?',
+    'When nobody would know, you leave the known path. How like you is that?'],
+   neutral:['On an ordinary day, you leave the known path to see what\'s past it. How like you is that?',
+    'On an ordinary day, you leave the known path. How like you is that?']}},
+ {id:'A09', kind:'A', nm:'Lover', rev:0, lines:{
+   left:['When it costs you, you move closer to someone and say what\'s real. How like you is that?',
+    'When it costs you, you move closer and say what\'s real. How like you is that?'],
+   right:['When nobody would know, you move closer to someone and say what\'s real. How like you is that?',
+    'When nobody would know, you move closer and say what\'s real. How like you is that?'],
+   neutral:['On an ordinary day, you move closer to someone and say what\'s real. How like you is that?',
+    'On an ordinary day, you move closer and say what\'s real. How like you is that?']}},
+ {id:'A10', kind:'A', nm:'Jester', rev:0, lines:{
+   left:['When it costs you, you crack a joke when the room goes quiet. How like you is that?',
+    'When it costs you, you crack a joke in a quiet room. How like you is that?'],
+   right:['When nobody would know, you crack a joke when the room goes quiet. How like you is that?',
+    'When nobody would know, you crack a joke in a quiet room. How like you is that?'],
+   neutral:['On an ordinary day, you crack a joke when the room goes quiet. How like you is that?',
+    'On an ordinary day, you crack a joke in a quiet room. How like you is that?']}},
+ {id:'A11', kind:'A', nm:'Everyman', rev:0, lines:{
+   left:['When it costs you, you go with the group\'s plan to keep everyone together. How like you is that?',
+    'When it costs you, you go with the group. How like you is that?'],
+   right:['When nobody would know, you go with the group\'s plan to keep everyone together. How like you is that?',
+    'When nobody would know, you go with the group. How like you is that?'],
+   neutral:['On an ordinary day, you go with the group\'s plan to keep everyone together. How like you is that?',
+    'On an ordinary day, you go with the group. How like you is that?']}},
+ {id:'A12', kind:'A', nm:'Innocent', rev:0, lines:{
+   left:['When it costs you, you take what people tell you at their word. How like you is that?',
+    'When it costs you, you take people at their word. How like you is that?'],
+   right:['When nobody would know, you take what people tell you at their word. How like you is that?',
+    'When nobody would know, you take people at their word. How like you is that?'],
+   neutral:['On an ordinary day, you take what people tell you at their word. How like you is that?',
+    'On an ordinary day, you take people at their word. How like you is that?']}},
+ {id:'E01', kind:'E', nm:'Fear', rev:0, lines:{
+   body:['As a kid, you get lost in a crowded shop. Picturing it now, how much does your body react?',
+    'As a kid, you get lost in a shop. How much does your body react now?'],
+   act:['As a kid, you get lost in a crowded shop. Picturing it now, how strong is the pull to do something?',
+    'As a kid, you get lost in a shop. How strong is the pull to act now?'],
+   stays:['As a kid, you get lost in a crowded shop. Picturing it now, how long does it stay with you?',
+    'As a kid, you get lost in a shop. How long does it stay with you now?']}},
+ {id:'E02', kind:'E', nm:'Anger', rev:0, lines:{
+   body:['As a kid, someone takes your turn and nobody stops them. Picturing it now, how much does your body react?',
+    'As a kid, someone takes your turn. How much does your body react now?'],
+   act:['As a kid, someone takes your turn and nobody stops them. Picturing it now, how strong is the pull to do something?',
+    'As a kid, someone takes your turn. How strong is the pull to act now?'],
+   stays:['As a kid, someone takes your turn and nobody stops them. Picturing it now, how long does it stay with you?',
+    'As a kid, someone takes your turn. How long does it stay with you now?']}},
+ {id:'E03', kind:'E', nm:'Shame', rev:0, lines:{
+   body:['As a kid, you get picked last for a team. Picturing it now, how much does your body react?',
+    'As a kid, you get picked last. How much does your body react now?'],
+   act:['As a kid, you get picked last for a team. Picturing it now, how strong is the pull to do something?',
+    'As a kid, you get picked last. How strong is the pull to act now?'],
+   stays:['As a kid, you get picked last for a team. Picturing it now, how long does it stay with you?',
+    'As a kid, you get picked last. How long does it stay with you now?']}},
+ {id:'E04', kind:'E', nm:'Disgust', rev:0, lines:{
+   body:['As a kid, you\'re made to eat something that smells wrong. Picturing it now, how much does your body react?',
+    'As a kid, you\'re made to eat something gross. How much does your body react now?'],
+   act:['As a kid, you\'re made to eat something that smells wrong. Picturing it now, how strong is the pull to do something?',
+    'As a kid, you\'re made to eat something gross. How strong is the pull to act now?'],
+   stays:['As a kid, you\'re made to eat something that smells wrong. Picturing it now, how long does it stay with you?',
+    'As a kid, you\'re made to eat something gross. How long does it stay with you now?']}},
+ {id:'E05', kind:'E', nm:'Apathy', rev:0, lines:{
+   body:['As a kid, you keep asking for something and nobody answers. Picturing it now, how much does your body react?',
+    'As a kid, nobody answers you. How much does your body react now?'],
+   act:['As a kid, you keep asking for something and nobody answers. Picturing it now, how strong is the pull to do something?',
+    'As a kid, nobody answers you. How strong is the pull to act now?'],
+   stays:['As a kid, you keep asking for something and nobody answers. Picturing it now, how long does it stay with you?',
+    'As a kid, nobody answers you. How long does it stay with you now?']}},
+ {id:'E06', kind:'E', nm:'Shock', rev:0, lines:{
+   body:['As a kid, you\'re told you\'re moving to a new town next week. Picturing it now, how much does your body react?',
+    'As a kid, you hear you\'re moving next week. How much does your body react now?'],
+   act:['As a kid, you\'re told you\'re moving to a new town next week. Picturing it now, how strong is the pull to do something?',
+    'As a kid, you hear you\'re moving next week. How strong is the pull to act now?'],
+   stays:['As a kid, you\'re told you\'re moving to a new town next week. Picturing it now, how long does it stay with you?',
+    'As a kid, you hear you\'re moving next week. How long does it stay with you now?']}},
+ {id:'E07', kind:'E', nm:'Sad', rev:0, lines:{
+   body:['As a kid, you want the toy in the shop window and the answer is no. Picturing it now, how much does your body react?',
+    'As a kid, the answer is no. How much does your body react now?'],
+   act:['As a kid, you want the toy in the shop window and the answer is no. Picturing it now, how strong is the pull to do something?',
+    'As a kid, the answer is no. How strong is the pull to act now?'],
+   stays:['As a kid, you want the toy in the shop window and the answer is no. Picturing it now, how long does it stay with you?',
+    'As a kid, the answer is no. How long does it stay with you now?']}},
+ {id:'E08', kind:'E', nm:'Surprise', rev:0, lines:{
+   body:['As a kid, someone jumps out at you from behind a door. Picturing it now, how much does your body react?',
+    'As a kid, someone jumps out at you. How much does your body react now?'],
+   act:['As a kid, someone jumps out at you from behind a door. Picturing it now, how strong is the pull to do something?',
+    'As a kid, someone jumps out at you. How strong is the pull to act now?'],
+   stays:['As a kid, someone jumps out at you from behind a door. Picturing it now, how long does it stay with you?',
+    'As a kid, someone jumps out at you. How long does it stay with you now?']}},
+ {id:'E09', kind:'E', nm:'Anticipation', rev:0, lines:{
+   body:['As a kid, it\'s the night before your birthday. Picturing it now, how much does your body react?',
+    'As a kid, it\'s the night before your birthday. How much does your body react now?'],
+   act:['As a kid, it\'s the night before your birthday. Picturing it now, how strong is the pull to do something?',
+    'As a kid, it\'s the night before your birthday. How strong is the pull to act now?'],
+   stays:['As a kid, it\'s the night before your birthday. Picturing it now, how long does it stay with you?',
+    'As a kid, it\'s the night before your birthday. How long does it stay with you now?']}}];
+/* THE FIXED LINES, by key: the opening, the beats between acts, the
+   acknowledgements, the asks for a number again, the close, the two result
+   slots and the sign up line. */
+const QZ_FIXED={
+ OPEN:'Hey, I\'m SeaQ. I ask, you say a number from zero to ten, or tap one. About five minutes. Ready?',
+ OPEN_TAP:'Hey, I\'m SeaQ. I ask, you tap a number from zero to ten. About five minutes. Ready?',
+ MIC:'Your browser will ask for the mic. Only the number is kept.',
+ MIC_NO:'Tap works the same.',
+ OPEN_BACK:'Picking up where you left off.',
+ PAUSE:'Paused. Pick up when you like.',
+ B_LAWS:'First, what you do when it counts. Zero means never. Ten means always.',
+ B_HALF:'That\'s about half.',
+ B_ARCH:'Now, who you lean toward. Zero is not me. Ten is me.',
+ B_EMO:'Last nine, from when you were a kid. Zero is nothing. Ten is a lot.',
+ B_EMO2:'From when you were a kid. Zero is no pull. Ten is a strong pull.',
+ B_EMO3:'From when you were a kid. Zero is gone at once. Ten is it stays all day.',
+ ACK1:'Got it.',
+ ACK2:'Okay.',
+ ACK3:'Mm, okay.',
+ ASK_NUM:'What number would that be?',
+ ASK_ROUGH:'A rough number is fine.',
+ ASK_SHORT:'Just the number is fine.',
+ ASK_PAIR:'Seven or eight?',
+ ASK_CONF:'Seven, right?',
+ CLOSE:'That\'s a starting shape, not a verdict.',
+ CQ_UNP:'Round one of three. It can read about three points either way.',
+ R1_COST:'You gave your highest numbers to the questions where it cost you.',
+ R1_UNSEEN:'You gave your highest numbers to the questions where nobody would know.',
+ R1_ORD:'You gave your highest numbers to the questions about an ordinary day.',
+ K_Fear:'Your biggest number as a kid was getting lost in the shop.',
+ K_Anger:'Your biggest number as a kid was someone taking your turn.',
+ K_Shame:'Your biggest number as a kid was getting picked last.',
+ K_Disgust:'Your biggest number as a kid was the food that smelled wrong.',
+ K_Apathy:'Your biggest number as a kid was asking and nobody answering.',
+ K_Shock:'Your biggest number as a kid was hearing you were moving.',
+ K_Sad:'Your biggest number as a kid was the toy in the window.',
+ K_Surprise:'Your biggest number as a kid was someone jumping out at you.',
+ K_Anticipation:'Your biggest number as a kid was the night before your birthday.',
+ R2_Warrior:'You leaned toward the one who acts first and sorts it out after. Sound like you?',
+ R2_Sage:'You leaned toward the one who works out what\'s true first. Sound like you?',
+ R2_Rebel:'You leaned toward the one who pushes back on a rule they didn\'t pick. Sound like you?',
+ R2_Caregiver:'You leaned toward the one who drops their plans to help. Sound like you?',
+ R2_Creator:'You leaned toward the one who builds what\'s missing. Sound like you?',
+ R2_Magician:'You leaned toward the one who changes the setup so the problem stops. Sound like you?',
+ R2_Ruler:'You leaned toward the one who takes charge and sets the plan. Sound like you?',
+ R2_Explorer:'You leaned toward the one who leaves the known path. Sound like you?',
+ R2_Lover:'You leaned toward the one who moves closer and says what\'s real. Sound like you?',
+ R2_Jester:'You leaned toward the one who cracks the joke in a quiet room. Sound like you?',
+ R2_Everyman:'You leaned toward the one who goes with the group to keep it together. Sound like you?',
+ R2_Innocent:'You leaned toward the one who takes people at their word. Sound like you?',
+ R2_NONE:'No one way of moving stood out yet.',
+ SIGNUP:'Make an account and we\'ll do the next two rounds together, a few a day.',
+ R2_OPEN:'Round two, seven today. Same moments, from another side.',
+ R3_OPEN:'Round three, seven today. Same moments, from the last side.',
+ DAY_DONE:'That\'s today\'s seven.'};
+/* AN ITEM'S VERSION, so a reading says which wording it answered. A short
+   hash of the rev and every line the item carries, in a fixed order: it moves
+   when a word moves or the reversal moves, and for nothing else. FNV-1a over
+   the UTF-16 units, eight hex digits, no host call. */
+function qzVer(item){
+ var lens=Object.keys(item.lines).sort(), s=String(item.rev)+'|'+item.id;
+ lens.forEach(function(ln){ s+='|'+ln+'|'+item.lines[ln][0]+'|'+item.lines[ln][1]; });
+ var h=0x811c9dc5;
+ for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; }
+ return ('00000000'+h.toString(16)).slice(-8);}
+function qzItemById(id){
+ for(var i=0;i<QZ_ITEMS.length;i++)if(QZ_ITEMS[i].id===id)return QZ_ITEMS[i];
+ return null;}
 /* ============================================================
    THE MEANING TABLE. Round PO, ruled 2 October: UNPACK EVERY SYMBOL.
 
@@ -18904,10 +19392,21 @@ function planRank(k){ return TIER_KEYS.indexOf(k); }
    is not the viewer's gift. With no second argument this reads exactly as it
    always did. now is optional, for the gate, and reaches planOf, which reads
    the end date (planPast). */
+/* THE OWNER'S FULL ACCESS, 21 December (quiz v3 slice 0c). Page memory and
+   nothing else: it is never on the record, the draft, the export or the
+   outbox, so a pasted record or an edited file can not carry it, and a reload
+   forgets it. The host sets it only after the server has said, in a /v1/me
+   answer it just read, that this session is the owner's (ui/auth.js,
+   authMvpaGo). It lifts SIGHT, what a plan lets a person see, and moves no
+   money: the tier, the allowance and the billing read are exactly what they
+   were. */
+var PLAN_OWNER=false;
+function planOwnerSet(v){ PLAN_OWNER=(v===true); }
+function planOwnerOn(){ return PLAN_OWNER; }
 function planSight(pl,gift,now){
  var t=planOf(pl,now), at=planRank(t.k), sees={}, locked=[];
  SIGHT.forEach(function(g){
-  var ok=!!gift||at>=planRank(g.need); sees[g.k]=ok; if(!ok&&g.built!==false)locked.push(g);});
+  var ok=!!gift||PLAN_OWNER||at>=planRank(g.need); sees[g.k]=ok; if(!ok&&g.built!==false)locked.push(g);});
  return {tier:t.k, gift:!!gift, sees:sees, locked:locked, all:locked.length===0};}
 /* Whether one thing is visible on this plan. A key that is not in SIGHT is not
    a thing the product gates and answers false, the same straight no the old
@@ -23975,7 +24474,7 @@ function blankProfile(name){
    /* the three blocks stacked under the 63, engine/intakemore.js. Evidence and
       read by no sum. Additive: an older record has none and is filled from this
       blank, with no SCHEMA_V bump. */
-   more:ixBlank()},
+   more:ixBlank(), reads:[], rounds:[null,null,null]},
   /* THE RELEASES SINCE EACH LAW WAS ANSWERED, by law: n patterns of new ground
      at the law's seat, counted against the answer on. CQ reads a law as its
      answer lifted by these (engine/compute.js, LIFT_R). Kept beside the answer
@@ -25404,7 +25903,15 @@ function validateProfile(o,ctx){
   if(typeof o.intake.completedAt==='string')p.intake.completedAt=o.intake.completedAt;
   /* THE THREE BLOCKS UNDER THE 63, through their own boundary into the same
      errs. Missing is an older record and keeps the blank. */
-  p.intake.more=ixValidate(errs,o.intake.more,'intake.more');}
+  p.intake.more=ixValidate(errs,o.intake.more,'intake.more');
+  /* QUIZ V3 ROUND 1, the reader (engine/intakemore.js). Missing is an older
+     record and keeps the blank; nothing writes these yet. */
+  p.intake.reads=ixValidateReads(errs,o.intake.reads,'intake.reads');
+  p.intake.rounds=ixValidateRounds(errs,o.intake.rounds,'intake.rounds');
+  /* THE VIEWS COME FROM THE READINGS, never the other way (engine/quizresult.js):
+     answers, the two round bags and p.laws are derived again on every load, so
+     a quiz record never has to carry a second truth that could disagree. */
+  if(p.intake.reads.length)qzViews(p);}
  /* who. strings only, and never trusted into the document by this file. */
  if(o.who&&typeof o.who==='object'){
   ['first','middle','last','sex','sealed'].forEach(function(k){
@@ -31387,7 +31894,18 @@ var IX_TIE_MAX=3;
    different path is the next thing this file would disagree with itself
    about. */
 var IX_ARCH_FLOOR=IX_FLOOR*3/10;
-function ixBlank(){return {arch:{}, axes:{}, acts:{}};}
+/* QUIZ V3, ROUND 1 READER, 21 December (QUIZ_V3_SPEC_FINAL, slice A0). Two
+   more bags stand beside the three blocks: arch3 and emo3 hold the latest
+   reading per item and lens, keyed "A01.left" and "E01.body", each a whole
+   number 0 to 10. They are not IX_BLOCKS rows on purpose: the intake pages
+   walk IX_BLOCKS and would draw a question for each, and nothing here is
+   asked on a page yet. This is the reader only. It ships one deploy before
+   anything writes these fields, so an older client that meets a record from
+   the new quiz refuses nothing it should keep and a newer one never meets a
+   record it cannot read. No schema bump: a record with none of these is an
+   older record and is filled from the blank. */
+var IX_BAGS3=['arch3','emo3'];
+function ixBlank(){return {arch:{}, axes:{}, acts:{}, arch3:{}, emo3:{}};}
 function ixBlock(id){
  for(var i=0;i<IX_BLOCKS.length;i++)if(IX_BLOCKS[i].id===id)return IX_BLOCKS[i];
  return null;}
@@ -31413,8 +31931,10 @@ function ixFill(p){
   p.intake={answers:{}, done:[], startedAt:null, completedAt:null};
  var m=p.intake.more;
  if(!m||typeof m!=='object'||Array.isArray(m))m=p.intake.more=ixBlank();
- ['arch','axes','acts'].forEach(function(id){
+ ['arch','axes','acts','arch3','emo3'].forEach(function(id){
   if(!m[id]||typeof m[id]!=='object'||Array.isArray(m[id]))m[id]={};});
+ if(!Array.isArray(p.intake.reads))p.intake.reads=[];
+ if(!Array.isArray(p.intake.rounds)||p.intake.rounds.length!==3)p.intake.rounds=[null,null,null];
  return p;}
 function ixGet(p,id,k){
  var m=p&&p.intake&&p.intake.more, v=m&&m[id]&&m[id][k];
@@ -31541,7 +32061,17 @@ function ixValidate(errs,o,path){
  if(o===undefined||o===null)return out;
  if(typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return out;}
  Object.keys(o).forEach(function(id){
-  if(!ixBlock(id))errs.push(path+' names no block: '+id);});
+  if(!ixBlock(id)&&IX_BAGS3.indexOf(id)<0)errs.push(path+' names no block: '+id);});
+ IX_BAGS3.forEach(function(id){
+  var bag=o[id];
+  if(bag===undefined||bag===null)return;
+  if(typeof bag!=='object'||Array.isArray(bag)){errs.push(path+'.'+id+' is not an object'); return;}
+  Object.keys(bag).forEach(function(k){
+   var kind=id==='arch3'?'A':'E', pr=qzItemLens(k);
+   if(!pr||pr.kind!==kind){errs.push(path+'.'+id+' names no question: '+k); return;}
+   if(bag[k]===null)return;
+   var v=qzWhole(errs,path+'.'+id+'.'+k,bag[k]);
+   if(v!==null)out[id][k]=v;});});
  IX_BLOCKS.forEach(function(b){
   var bag=o[b.id];
   if(bag===undefined||bag===null)return;
@@ -31552,6 +32082,194 @@ function ixValidate(errs,o,path){
    var v=vRange(errs,path+'.'+b.id+'.'+k,bag[k],0,10);
    if(v!==null)out[b.id][k]=v;});});
  return out;}
+
+/* THE ITEM IDS AND THEIR LENSES, QUIZ V3. Fixed short ids, L01 to L21 for the
+   laws, A01 to A12 for the archetypes, E01 to E09 for the emotions, and the
+   lens keys each kind may carry. Renames live in an alias table later (the
+   ids are the identity, as the TAB integers are), so a name never appears
+   here. The order of the first two kinds is the order qzLens walks. */
+var QZ_LENS_LA=['left','right','neutral'], QZ_LENS_E=['body','act','stays'];
+function qzItem(id){
+ var m=/^([LAE])(\d\d)$/.exec(String(id)); if(!m)return null;
+ var n=+m[2], max=m[1]==='L'?21:m[1]==='A'?12:9;
+ return n>=1&&n<=max?{kind:m[1], n:n}:null;}
+function qzLensList(kind){return kind==='E'?QZ_LENS_E:QZ_LENS_LA;}
+/* "A01.left" split into its item and lens, or null when either half is not
+   one the product has, or the lens is not one that kind carries */
+function qzItemLens(key){
+ var a=String(key).split('.'); if(a.length!==2)return null;
+ var it=qzItem(a[0]); if(!it||qzLensList(it.kind).indexOf(a[1])<0)return null;
+ return {item:a[0], kind:it.kind, n:it.n, lens:a[1]};}
+/* THE LENS FOR AN ITEM IN A ROUND, written on the reading and never
+   re-derived. Emotions walk body, act, stays by round. Laws and archetypes
+   rotate by item index so three rounds give every item three different
+   lenses, and a repeated lens can never make three. index is 0 based. */
+function qzLens(kind,index,round){
+ if(kind==='E')return QZ_LENS_E[(round-1)%3];
+ return QZ_LENS_LA[(index+round-1)%3];}
+/* A WHOLE NUMBER FROM 0 TO 10, refused by name and never clamped. A fraction
+   is its own refusal: 6.5 is not a tap on a ten point dial, and rounding it
+   would record a ruling nobody gave. */
+function qzWhole(errs,path,v){
+ if(v===undefined||v===null)return null;
+ if(!NUM(v)||v<0||v>10||v%1!==0){errs.push(path+' is not a whole number from 0 to 10'); return null;}
+ return v;}
+/* p.intake.reads, add only: {item, ver, lens, round, v, at, via, sup}. Every
+   field is checked, none is repaired, and the whole list is refused by name
+   so pImport stays atomic. round is 1 to 3, or null for a reading made
+   before the quiz had rounds (via 'legacy'). */
+var QZ_VIA=['voice','tap','legacy'], QZ_READS_MAX=2000;
+function ixValidateReads(errs,o,path){
+ var out=[];
+ if(o===undefined||o===null)return out;
+ if(!Array.isArray(o)){errs.push(path+' is not a list'); return out;}
+ if(o.length>QZ_READS_MAX){errs.push(path+' holds '+o.length+' readings, over '+QZ_READS_MAX); return out;}
+ o.forEach(function(r,i){
+  var at=path+'.'+i, n0=errs.length;
+  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(at+' is not an object'); return;}
+  var it=qzItem(r.item);
+  if(!it)errs.push(at+'.item names no question: '+String(r.item));
+  else if(qzLensList(it.kind).indexOf(r.lens)<0)errs.push(at+'.lens is not a lens of '+r.item+': '+String(r.lens));
+  if(!(r.round===null||(NUM(r.round)&&r.round>=1&&r.round<=3&&r.round%1===0)))errs.push(at+'.round is not 1 to 3 or null');
+  qzWhole(errs,at+'.v',r.v);
+  if(r.v===undefined||r.v===null)errs.push(at+'.v is missing');
+  if(typeof r.ver!=='string')errs.push(at+'.ver is not text');
+  if(!(r.at===null||typeof r.at==='string'))errs.push(at+'.at is not text or null');
+  if(QZ_VIA.indexOf(r.via)<0)errs.push(at+'.via is not voice, tap or legacy');
+  if(r.sup!==undefined&&typeof r.sup!=='boolean')errs.push(at+'.sup is not true or false');
+  if(errs.length===n0)out.push({item:r.item, ver:r.ver, lens:r.lens, round:r.round, v:r.v, at:r.at===undefined?null:r.at, via:r.via, sup:r.sup===true});});
+ return out;}
+/* p.intake.rounds: three entries, each an ISO time string or null. Missing is
+   an older record and gets three nulls. */
+function ixValidateRounds(errs,o,path){
+ var out=[null,null,null];
+ if(o===undefined||o===null)return out;
+ if(!Array.isArray(o)||o.length!==3){errs.push(path+' is not a list of three'); return out;}
+ o.forEach(function(x,i){
+  if(x===null)return;
+  if(typeof x!=='string'||isNaN(Date.parse(x))){errs.push(path+'.'+i+' is not a time or null'); return;}
+  out[i]=x;});
+ return out;}
+/* ============================================================
+   QUIZ V3 SLICE A4, READING THE READINGS, 21 December. The reads in
+   p.intake.reads are the only record of what a person tapped. Everything
+   below is derived from them and never stored beside them as a second truth:
+   the per law values, the CQ, the two result lines and the views the app's
+   older readers use. Pure, no host. The quiz page and the app both call
+   these, so the number on the quiz's reveal and the number in the app are
+   the same arithmetic over the same readings.
+   ============================================================ */
+/* THE LATEST LIVE READING PER ITEM AND LENS. A reading that was changed by
+   going back is sup and is skipped; of what is left the last one in the list
+   wins, because the list is add only and in the order they happened. */
+function qzLatest(reads){
+ var out={};
+ (Array.isArray(reads)?reads:[]).forEach(function(r){
+  if(!r||r.sup===true)return;
+  out[r.item+'.'+r.lens]=r;});
+ return out;}
+/* ONE LAW'S VALUE: the mean of the latest readings across the distinct lenses
+   present, the reversal applied at read (the raw number is what is stored, so
+   a scene that stops being reversed never has to be recovered from 10 minus a
+   number). null when no lens has been read. */
+function qzLawValue(latest,item){
+ var vals=[];
+ QZ_LENS_LA.forEach(function(ln){ var r=latest[item.id+'.'+ln]; if(r&&typeof r.v==='number')vals.push(item.rev?10-r.v:r.v); });
+ if(!vals.length)return null;
+ return vals.reduce(function(a,b){return a+b;},0)/vals.length;}
+function qzLaws(reads){
+ var latest=qzLatest(reads), out={};
+ QZ_ITEMS.forEach(function(it){
+  if(it.kind!=='L')return;
+  var v=qzLawValue(latest,it); if(v!==null)out[it.nm]=v;});
+ return out;}
+/* THE CQ, A WHOLE NUMBER, ONLY WHEN ALL 21 LAWS HAVE A READING: the sum of the
+   21 values over 210, times 100, the arithmetic cqSum holds in the app. No
+   adjusted figure, and no half answer: fewer than 21 is null, never a number
+   over what was asked so far. */
+function qzCQ(reads){
+ var laws=qzLaws(reads), n=0, sum=0;
+ Object.keys(laws).forEach(function(k){ n++; sum+=laws[k]; });
+ if(n<21)return null;
+ return Math.round(sum/210*100);}
+/* THE VIEWS THE OLDER READERS USE, rebuilt from the reads and never the other
+   way round: reads win. answers[li*3+lens] for the laws, the arch3 and emo3
+   bags for the other two, and p.laws derived. Idempotent, and it only writes
+   what a reading says. */
+function qzViews(p){
+ if(!p||!p.intake)return p;
+ var latest=qzLatest(p.intake.reads);
+ var more=p.intake.more&&typeof p.intake.more==='object'?p.intake.more:(p.intake.more=ixBlank());
+ more.arch3={}; more.emo3={};
+ Object.keys(latest).forEach(function(k){
+  var r=latest[k], it=qzItem(r.item); if(!it)return;
+  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=r.v;
+  else if(it.kind==='A')more.arch3[k]=r.v;
+  else more.emo3[k]=r.v;});
+ var laws=qzLaws(p.intake.reads);
+ Object.keys(laws).forEach(function(nm){ p.laws[nm]=laws[nm]; });
+ return p;}
+/* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
+   Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
+   reversal applied) leads the next by 1.0 or more; else the K line for the
+   single highest emotion answer; else nothing. Slot 2: the R2 lean when the
+   top archetype rating is 7 or more, at least 3 above the person's own mean of
+   the 12, and not tied; else the K line if slot 1 did not use it; else
+   R2_NONE. The emotions are read as a separate self report and are never
+   written to the body axes. */
+function qzSlots(reads){
+ var latest=qzLatest(reads), grp={left:[],right:[],neutral:[]}, arch=[], emo=[];
+ QZ_ITEMS.forEach(function(it){
+  if(it.kind==='L'){
+   QZ_LENS_LA.forEach(function(ln){ var r=latest[it.id+'.'+ln]; if(r)grp[ln].push(it.rev?10-r.v:r.v); });
+  }else if(it.kind==='A'){
+   QZ_LENS_LA.forEach(function(ln){ var r=latest[it.id+'.'+ln]; if(r)arch.push({nm:it.nm,v:r.v}); });
+  }else{
+   QZ_LENS_E.forEach(function(ln){ var r=latest[it.id+'.'+ln]; if(r)emo.push({nm:it.nm,v:r.v}); });}});
+ var mean=function(a){return a.reduce(function(x,y){return x+y;},0)/a.length;};
+ var top=function(list){
+  if(!list.length)return null;
+  var m=Math.max.apply(null,list.map(function(x){return x.v;}));
+  var hit=list.filter(function(x){return x.v===m;});
+  return hit.length===1?hit[0]:null;};
+ var kLine=null, e=top(emo); if(e&&('K_'+e.nm) in QZ_FIXED)kLine='K_'+e.nm;
+ var slot1=null, g=Object.keys(grp).filter(function(k){return grp[k].length>0;}).map(function(k){return {k:k,m:mean(grp[k])};});
+ g.sort(function(a,b){return b.m-a.m;});
+ if(g.length>=2&&g[0].m-g[1].m>=1.0)slot1={left:'R1_COST',right:'R1_UNSEEN',neutral:'R1_ORD'}[g[0].k];
+ else slot1=kLine;
+ var slot2=null, a=top(arch);
+ if(a&&arch.length===12&&a.v>=7&&a.v-mean(arch.map(function(x){return x.v;}))>=3&&('R2_'+a.nm) in QZ_FIXED)slot2='R2_'+a.nm;
+ else if(kLine&&slot1!==kLine)slot2=kLine;
+ else slot2='R2_NONE';
+ return {slot1:slot1, slot2:slot2};}
+/* A QUIZ RECORD INTO AN EXISTING ACCOUNT, atomic, in the way pImport is: the
+   inputs are never touched, a merged copy is built, run through the boundary,
+   and handed back only if it validated. Every reading of both is kept (a
+   reading is identified by its item, lens, round, time and number, so the
+   same reading arriving twice is one), a reading marked sup on either side
+   stays sup, the round stamps keep the earliest, and the views and p.laws are
+   derived again from the merged list. Nothing is clamped: a bad number is the
+   boundary's refusal, by name. The host moves CURP and says it through
+   status() from added and already. */
+function intakeMerge(account,quizRec){
+ if(!account||!quizRec||!account.intake||!quizRec.intake)return {ok:false,why:'no_record',errs:['there is nothing to merge']};
+ var a=JSON.parse(JSON.stringify(account)), q=quizRec.intake;
+ var seen={}, out=[], added=0, already=0;
+ var key=function(r){return [r.item,r.lens,r.round,r.at,r.v].join('|');};
+ (Array.isArray(a.intake.reads)?a.intake.reads:[]).forEach(function(r){ seen[key(r)]=r; out.push(r); });
+ (Array.isArray(q.reads)?q.reads:[]).forEach(function(r){
+  var k=key(r), have=seen[k];
+  if(have){ already++; if(r.sup===true)have.sup=true; return; }
+  var c=JSON.parse(JSON.stringify(r)); seen[k]=c; out.push(c); added++; });
+ a.intake.reads=out;
+ var ra=Array.isArray(a.intake.rounds)?a.intake.rounds:[null,null,null], rq=Array.isArray(q.rounds)?q.rounds:[null,null,null];
+ a.intake.rounds=[0,1,2].map(function(i){
+  var x=ra[i]||null, y=rq[i]||null; if(!x||!y)return x||y;
+  return Date.parse(x)<=Date.parse(y)?x:y;});
+ var res=validateProfile(a);
+ if(!res.ok)return {ok:false,why:'refused',errs:res.errs};
+ var merged=res.profile; qzViews(merged);
+ return {ok:true,profile:merged,added:added,already:already};}
 /* ============================================================
    THE SNIFFER. scanStory finds every hit, parseStory turns tags
    into imprints, applyStory is the only function that mutates.
@@ -45915,7 +46633,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,

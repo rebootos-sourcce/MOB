@@ -312,6 +312,9 @@ jobs:
       # only, against the engine and the quiz engine just built.
       - name: the quiz engine is the engine the quiz reads
         run: node tests/quizengine.js 2>&1 | tee "$RUNNER_TEMP/gates/quizengine.log"
+      # Quiz v3 slice A2: the quiz page is cut to what it calls and held under a size ceiling.
+      - name: the quiz page size and its keep list
+        run: node tests/quizsize.js 2>&1 | tee "$RUNNER_TEMP/gates/quizsize.log"
       # Stage 5 of the Source AI Companion plan, 4 December: one check on
       # every Source AI line (srcVetLine, engine/qcheck.js). Every known bad
       # line held by its own rule, every target line passed, every composed
@@ -382,6 +385,12 @@ jobs:
       # Node only, run against the engine assembled above.
       - name: imported plan entitlement boundary
         run: node tests/plan-selfgrant.js 2>&1 | tee "$RUNNER_TEMP/gates/plan-selfgrant.log"
+      # The owner's #mvpa route: full access only on the server's owner:true.
+      - name: owner route, strangers get nothing
+        run: node tests/mvpa.js 2>&1 | tee "$RUNNER_TEMP/gates/mvpa.log"
+      # Every line the quiz says passes the Source AI line check (engine/data/quizcq.js).
+      - name: quiz lines through the line check
+        run: node tests/quizcq.js --self-test 2>&1 | tee "$RUNNER_TEMP/gates/quizcq.log"
       # THE CAPTURE MODULE'S FIRST SLICE, 4 December: one sentence committed,
       # released, receipted and read back as this week's Timeline value, with
       # the release receipt (one per run id, its own store key, read fresh on
@@ -463,7 +472,7 @@ jobs:
       # A gate that lost its tests still exits 0. The floors are in
       # tests/floors.json and are raised on purpose, never lowered to get green.
       - name: floors
-        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel srctalk2 torusaura chordfunc
+        run: node tools/floors.js --self-test && node tools/floors.js engine funnel-package plan-selfgrant mvpa quizcq quizsize anatomy records relflagship quick-release-plan quick-release-response quick-release-lifecycle quick-release-native-safety capture srcline srcmodel srctalk2 torusaura chordfunc
 
   # The required browser gates, one job each, in parallel, each on its own
   # runner with the chromium that playwright 1.56.1 installs. CHROME carries
@@ -533,6 +542,8 @@ jobs:
           - { gate: storage, timeout: 20, command: node tests/storage.js }
           - { gate: safepage, timeout: 20, command: node tests/safepage.js }
           - { gate: srclinepage, timeout: 20, command: node tests/srclinepage.js }
+          # Quiz v3 slice A3: the tap only round 1 behind ?quiz=3 (funnel/quiz.html).
+          - { gate: quizv3, timeout: 20, command: node tests/quizv3.js }
           - { gate: srcmodelpage, timeout: 20, command: node tests/srcmodelpage.js }
           # 20 December: one coherence formula on every surface (tests/cqunified.js,
           # the coherence audit). The same profiles through every function a
@@ -843,9 +854,13 @@ jobs:
           - { gate: insightread, timeout: 20, command: node tests/insightread.js }
           # ADDED 20 December, the Compass page round 3, one to one with its comp (tests/compass.js).
           - { gate: compass, timeout: 20, command: node tests/compass.js }
+          # ADDED 21 December, night QA of the phone and the stuck tooltip (tests/phone390.js).
+          - { gate: phone390, timeout: 20, command: node tests/phone390.js }
           # SOURCE shared rail synthetic browser acceptance; measured 24/24 in canonical 46989531855.
           - { gate: source-insight-conversation, timeout: 20, command: node tests/source-insight-conversation.js }
           - { gate: insightrail, timeout: 20, command: node tests/insightrail.js }
+          # ADDED 22 December, the Field finished against its comp (tests/fieldnight.js): layer on state black, no dead row, comp differences.
+          - { gate: fieldnight, timeout: 20, command: node tests/fieldnight.js }
           # ADDED 4 December, slice C of the Insight Panel brief: the selection
           # harmonic (ui/insharm.js) on a real AudioContext. Its resolver half,
           # tests/sonification-scope.js, rides tests/engine.js.

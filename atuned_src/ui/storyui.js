@@ -1676,6 +1676,7 @@ function stImpsRender(){
     reset the Journal makes on its way in, so the release beside the bank
     never offers the last person's entry */
  stOwn();
+ if(typeof impSeedPicks==='function')impSeedPicks();
  stImpsWire();
  if(!STV.imps)STV.imps='bank';
  stImpsSwitch(STV.imps);
@@ -3129,6 +3130,9 @@ function srcVoiceOwn(row){
  /* a reply that carries a grant and no line without it is not said at all:
     silence is the safe failure, the line is still on screen */
  return typeof row.withoutHistory==='string'?row.withoutHistory:'';}
+function srcHistoryJoin(q,h){
+ var m=/^(.*[.!?\u201d]\s+|)([^.!?]*\?)$/.exec(q);
+ return m?m[1]+h.replace(/^\s+/,'')+' '+m[2]:q+h;}
 function srcPaint(){
  srcVoiceReconcilePeer();
  var h=document.getElementById('stsrc'); if(!h)return;
@@ -3967,7 +3971,12 @@ function srcChatCur(turn,heard,q,ask){
  if(r.q&&(turn.history||usedPrior)&&srcHistoryAllowed(SRC_HISTORY_GRANT)){
   r.historyGrant=SRC_HISTORY_GRANT;
   r.withoutHistory=usedPrior&&!turn.reflection?SRC_LISTENING:r.q;
-  if(turn.history){r.q+=turn.history; r.hs=turn.history;}
+  /* A PICK THAT ENDS ON A QUESTION TAKES THE HISTORY SENTENCE BEFORE ITS QUESTION, 21 December. Rule 1 of the
+     check is "one question, and it ends the line", so "Oof. What’s going on? You confirmed this in an earlier
+     entry, too." was never said: since the warm leads (SRC_WARM_ASK, 20 December) most turns that carry a
+     feeling pick a question, the joined line failed the check, and the person's own earlier entry was dropped
+     from the reply every time. The sentence goes in ahead of the question instead, so the question still ends. */
+  if(turn.history){r.q=srcHistoryJoin(r.q,turn.history); r.hs=turn.history;}
  }
  /* the history sentence is joined after the pick, so the joined line is
     read again, and when it fails the line said is the picked one alone */

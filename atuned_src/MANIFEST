@@ -31,6 +31,7 @@ engine/data/kbsay.js
 engine/data/cards.js
 engine/data/qrcanon.js
 engine/data/intakemore.js
+engine/data/quizcq.js
 engine/data/gloss.js
 engine/data/onboarding.js
 engine/data/crisis.js
@@ -68,6 +69,7 @@ engine/pracshare.js
 engine/exdepth.js
 engine/intake.js
 engine/intakemore.js
+engine/quizresult.js
 engine/sniff.js
 engine/source_identity.js
 engine/sourceai.js

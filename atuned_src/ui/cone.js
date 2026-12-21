@@ -2367,6 +2367,8 @@ function csFit(){
 function csSelect(i){
  if(i<0||i>=CL_ORDER.length)return;
  CONE.cs=i; CONE.csSide=0;
+ /* the tip the press left up is over the next row: a station chosen puts it away */
+ if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  var st=csStations()[i], bd=document.getElementById('rdrill');
  /* a station card the board opened gives way to the plate */
  if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();

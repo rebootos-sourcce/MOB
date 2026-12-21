@@ -403,6 +403,16 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
    return out;},SEVEN.map(x=>[x[0],x[1]]).concat(TWO));
   const said={}; const seenW=new Set();
   const hold=async(where,sel)=>{
+   /* THE DRILL HAS TWO HOMES, 21 December. With the Insight rail up (#insight .ins-id, shell/head.html), a drill
+      opens in the Insight and its own section, .lsec[data-sec="sel"], is hidden at desktop widths; on a phone
+      it is the page. The drill's words are written either way (anaGo fills #rdrill), so the gate holds them as
+      the phone draws them: this shows the section for the read and puts nothing else back. Before this the 1600
+      read found no term on the axis card, session card and pole drill whenever the rail was up, and 10 checks
+      that hold those words went unrun. */
+   if(sel==='#rdrill'&&!(await p.evaluate(()=>!!document.getElementById('unp-sel-show')))){
+    await p.evaluate(()=>{var st=document.createElement('style');st.id='unp-sel-show';
+     st.textContent='html body #rpanel#rpanel#rpanel .lsec[data-sec="sel"]{display:block!important}';document.head.appendChild(st);});
+    await p.waitForTimeout(150);}
    const got=await run(p,sel,SEVEN);
    ok(!got.missing,where+': '+sel+' is on the page');
    got.found.forEach(f=>{seenW.add(f.term);

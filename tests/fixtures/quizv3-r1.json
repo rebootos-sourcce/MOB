@@ -1,0 +1,714 @@
+{
+ "v": 2,
+ "id": "pmxx0a868ogoc",
+ "name": "quizv3",
+ "created": "2026-12-21T08:21:28.160Z",
+ "updated": "2026-12-21T08:21:28.160Z",
+ "soul": {
+  "doms": [
+   0
+  ],
+  "arcs": [
+   0,
+   1
+  ],
+  "roots": [],
+  "from": "default",
+  "domNm": [
+   "Knowledge"
+  ],
+  "arcNm": [
+   "Warrior",
+   "Sage"
+  ]
+ },
+ "axes": {
+  "Fear": {
+   "held": 0,
+   "opp": 0
+  },
+  "Anger": {
+   "held": 0,
+   "opp": 0
+  },
+  "Shame": {
+   "held": 0,
+   "opp": 0
+  },
+  "Disgust": {
+   "held": 0,
+   "opp": 0
+  },
+  "Apathy": {
+   "held": 0,
+   "opp": 0
+  },
+  "Shock": {
+   "held": 0,
+   "opp": 0
+  },
+  "Sad": {
+   "held": 0,
+   "opp": 0
+  },
+  "Surprise": {
+   "held": 0,
+   "opp": 0
+  },
+  "Anticipation": {
+   "held": 0,
+   "opp": 0
+  }
+ },
+ "addr": {},
+ "who": {
+  "first": "",
+  "middle": "",
+  "last": "",
+  "sex": "",
+  "sealed": "",
+  "born": {
+   "date": "",
+   "time": "",
+   "place": "",
+   "zone": "",
+   "timeUnknown": false
+  }
+ },
+ "ui": {
+  "quiet": false,
+  "model": false,
+  "tone": false,
+  "voice": true,
+  "voiceName": "marin",
+  "releaseMode": "guided",
+  "harmonic": false,
+  "audioV2": true,
+  "toneVolume": 1,
+  "voiceVolume": 1,
+  "buzz": false,
+  "restoff": false,
+  "practitioner": false,
+  "sfx": false,
+  "sfxoff": false,
+  "onboarded": false,
+  "tutorialSeen": false,
+  "paidWelcomed": false,
+  "studio": false
+ },
+ "seed": null,
+ "meter": {
+  "lines": 0,
+  "unique": [],
+  "firsts": [],
+  "first": null,
+  "last": null,
+  "giftAt": null,
+  "relLines": 0,
+  "truthLines": 0,
+  "heavy": [],
+  "qr": {
+   "runs": [],
+   "lines": 0
+  }
+ },
+ "plan": {
+  "tier": "free",
+  "status": "",
+  "granted": 0,
+  "carried": 0,
+  "base": null,
+  "since": null,
+  "until": null,
+  "ends": null
+ },
+ "avatar": {
+  "built": false,
+  "at": null,
+  "reviewedAt": null,
+  "pairs": [],
+  "name": "",
+  "title": "",
+  "description": "",
+  "version": 1,
+  "status": "draft",
+  "shedName": "",
+  "shedDescription": "",
+  "arch": {},
+  "load0": {},
+  "tags": {},
+  "movedAt": null
+ },
+ "purpose": {
+  "soul": [
+   "",
+   "",
+   ""
+  ],
+  "ego": [
+   "",
+   "",
+   ""
+  ],
+  "sides": {
+   "partner": [],
+   "family": [],
+   "friends": [],
+   "community": [],
+   "coworkers": [],
+   "alone": []
+  }
+ },
+ "laws": {
+  "Truth": 6,
+  "Transparency": 6,
+  "Justice": 6,
+  "Unity": 6,
+  "Awareness": 6,
+  "Nature": 6,
+  "Presence": 6,
+  "Humility": 6,
+  "Equanimity": 6,
+  "Compassion": 6,
+  "Forgiveness": 6,
+  "Generosity": 6,
+  "Aesthetic Beauty": 6,
+  "Courage": 6,
+  "Duty": 6,
+  "Responsibility": 6,
+  "Accountability": 6,
+  "Temperance": 6,
+  "Detachment": 6,
+  "Non-Harm": 6,
+  "Patience": 6
+ },
+ "intake": {
+  "answers": {
+   "0": 3,
+   "4": 10,
+   "8": 6,
+   "9": 2,
+   "13": 9,
+   "17": 5,
+   "18": 1,
+   "22": 8,
+   "26": 4,
+   "27": 0,
+   "31": 7,
+   "35": 3,
+   "36": 10,
+   "40": 6,
+   "44": 2,
+   "45": 9,
+   "49": 5,
+   "53": 1,
+   "54": 8,
+   "58": 4,
+   "62": 0
+  },
+  "done": [],
+  "startedAt": null,
+  "completedAt": null,
+  "more": {
+   "arch": {},
+   "axes": {},
+   "acts": {},
+   "arch3": {
+    "A01.left": 7,
+    "A02.right": 3,
+    "A03.neutral": 10,
+    "A04.left": 6,
+    "A05.right": 2,
+    "A06.neutral": 9,
+    "A07.left": 5,
+    "A08.right": 1,
+    "A09.neutral": 8,
+    "A10.left": 4,
+    "A11.right": 0,
+    "A12.neutral": 7
+   },
+   "emo3": {
+    "E01.body": 3,
+    "E02.body": 10,
+    "E03.body": 6,
+    "E04.body": 2,
+    "E05.body": 9,
+    "E06.body": 5,
+    "E07.body": 1,
+    "E08.body": 8,
+    "E09.body": 4
+   }
+  },
+  "reads": [
+   {
+    "item": "L01",
+    "ver": "fixture1",
+    "lens": "left",
+    "round": 1,
+    "v": 3,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L02",
+    "ver": "fixture1",
+    "lens": "right",
+    "round": 1,
+    "v": 10,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L03",
+    "ver": "fixture1",
+    "lens": "neutral",
+    "round": 1,
+    "v": 6,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L04",
+    "ver": "fixture1",
+    "lens": "left",
+    "round": 1,
+    "v": 2,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L05",
+    "ver": "fixture1",
+    "lens": "right",
+    "round": 1,
+    "v": 9,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L06",
+    "ver": "fixture1",
+    "lens": "neutral",
+    "round": 1,
+    "v": 5,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L07",
+    "ver": "fixture1",
+    "lens": "left",
+    "round": 1,
+    "v": 1,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L08",
+    "ver": "fixture1",
+    "lens": "right",
+    "round": 1,
+    "v": 8,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L09",
+    "ver": "fixture1",
+    "lens": "neutral",
+    "round": 1,
+    "v": 4,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L10",
+    "ver": "fixture1",
+    "lens": "left",
+    "round": 1,
+    "v": 0,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L11",
+    "ver": "fixture1",
+    "lens": "right",
+    "round": 1,
+    "v": 7,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L12",
+    "ver": "fixture1",
+    "lens": "neutral",
+    "round": 1,
+    "v": 3,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L13",
+    "ver": "fixture1",
+    "lens": "left",
+    "round": 1,
+    "v": 10,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L14",
+    "ver": "fixture1",
+    "lens": "right",
+    "round": 1,
+    "v": 6,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L15",
+    "ver": "fixture1",
+    "lens": "neutral",
+    "round": 1,
+    "v": 2,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L16",
+    "ver": "fixture1",
+    "lens": "left",
+    "round": 1,
+    "v": 9,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L17",
+    "ver": "fixture1",
+    "lens": "right",
+    "round": 1,
+    "v": 5,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L18",
+    "ver": "fixture1",
+    "lens": "neutral",
+    "round": 1,
+    "v": 1,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L19",
+    "ver": "fixture1",
+    "lens": "left",
+    "round": 1,
+    "v": 8,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L20",
+    "ver": "fixture1",
+    "lens": "right",
+    "round": 1,
+    "v": 4,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "L21",
+    "ver": "fixture1",
+    "lens": "neutral",
+    "round": 1,
+    "v": 0,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "A01",
+    "ver": "fixture1",
+    "lens": "left",
+    "round": 1,
+    "v": 7,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "A02",
+    "ver": "fixture1",
+    "lens": "right",
+    "round": 1,
+    "v": 3,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "A03",
+    "ver": "fixture1",
+    "lens": "neutral",
+    "round": 1,
+    "v": 10,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "A04",
+    "ver": "fixture1",
+    "lens": "left",
+    "round": 1,
+    "v": 6,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "A05",
+    "ver": "fixture1",
+    "lens": "right",
+    "round": 1,
+    "v": 2,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "A06",
+    "ver": "fixture1",
+    "lens": "neutral",
+    "round": 1,
+    "v": 9,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "A07",
+    "ver": "fixture1",
+    "lens": "left",
+    "round": 1,
+    "v": 5,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "A08",
+    "ver": "fixture1",
+    "lens": "right",
+    "round": 1,
+    "v": 1,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "A09",
+    "ver": "fixture1",
+    "lens": "neutral",
+    "round": 1,
+    "v": 8,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "A10",
+    "ver": "fixture1",
+    "lens": "left",
+    "round": 1,
+    "v": 4,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "A11",
+    "ver": "fixture1",
+    "lens": "right",
+    "round": 1,
+    "v": 0,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "A12",
+    "ver": "fixture1",
+    "lens": "neutral",
+    "round": 1,
+    "v": 7,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "E01",
+    "ver": "fixture1",
+    "lens": "body",
+    "round": 1,
+    "v": 3,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "E02",
+    "ver": "fixture1",
+    "lens": "body",
+    "round": 1,
+    "v": 10,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "E03",
+    "ver": "fixture1",
+    "lens": "body",
+    "round": 1,
+    "v": 6,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "E04",
+    "ver": "fixture1",
+    "lens": "body",
+    "round": 1,
+    "v": 2,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "E05",
+    "ver": "fixture1",
+    "lens": "body",
+    "round": 1,
+    "v": 9,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "E06",
+    "ver": "fixture1",
+    "lens": "body",
+    "round": 1,
+    "v": 5,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "E07",
+    "ver": "fixture1",
+    "lens": "body",
+    "round": 1,
+    "v": 1,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "E08",
+    "ver": "fixture1",
+    "lens": "body",
+    "round": 1,
+    "v": 8,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   },
+   {
+    "item": "E09",
+    "ver": "fixture1",
+    "lens": "body",
+    "round": 1,
+    "v": 4,
+    "at": "2026-12-21T09:00:00.000Z",
+    "via": "tap",
+    "sup": false
+   }
+  ],
+  "rounds": [
+   "2026-12-21T09:00:00.000Z",
+   null,
+   null
+  ]
+ },
+ "work": {},
+ "gates": {
+  "verp": {
+   "aware": 0,
+   "detach": 0,
+   "intent": 0,
+   "ignore": 0,
+   "attach": 0,
+   "averse": 0
+  },
+  "lean": {
+   "benign": 0,
+   "malignant": 0
+  }
+ },
+ "story": {
+  "entries": []
+ },
+ "rituals": [],
+ "history": [],
+ "practice": {
+  "v": 2,
+  "goals": [],
+  "behavior_objectives": [],
+  "protocols": [],
+  "protocol_steps": [],
+  "rituals": [],
+  "practice_events": [],
+  "evidence": [],
+  "outcomes": [],
+  "log": [],
+  "plans": [],
+  "sched": []
+ },
+ "trace": {
+  "v": 1,
+  "nodes": [],
+  "edges": []
+ },
+ "summaries": {
+  "v": 1,
+  "days": [],
+  "events": []
+ }
+}

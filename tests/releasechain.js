@@ -348,7 +348,8 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         /* the bank and the release are the Imprints page since 27 November */
         Object.keys(IMP_PICK).forEach(function (k) { delete IMP_PICK[k]; });
         /* the bank by hub, the view this check offers addresses from (Story, the first View by, reads sentences) */
-        IMP_GROUP = 'band'; setTab(TAB.IMPRINTS); render();
+        /* and the queue is not seeded for this check, which starts from nothing picked (impSeedPicks seeds once a record) */
+        STV.impSeedFor = CURP; IMP_GROUP = 'band'; setTab(TAB.IMPRINTS); render();
         var o = {}, num = function (a, b) { return a - b; };
         var ids = [].slice.call(document.querySelectorAll('#imp [data-imp]')).map(function (e) { return +e.dataset.imp; })
           .filter(function (i) { return BY[i] && BY[i].cf; });
@@ -413,6 +414,22 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         const opened = id => (d9.unique || []).filter(k => String(k).split(':')[0] === String(id)).length;
         ok(d9.done && !d9.lost, '9. SR2: the run went to its end: ' + J({ done: d9.done, lost: d9.lost }));
         ok(s9.picks.every(id => opened(id) > 0), '9. SR2: and both addresses were released, lines opened on the record at each: ' + J(s9.picks.map(id => [id, opened(id)])));
+      }
+      /* 9b, round 11c: Story is the first View by, the Release column is filled from the engine's own queue in it, and
+         Release now opens a real run on exactly those three */
+      {
+        const b = await ev(page, () => {
+          Object.keys(IMP_PICK).forEach(function (k) { delete IMP_PICK[k]; }); STV.impSeedFor = null; IMP_GROUP = 'story';
+          setTab(TAB.IMPRINTS); render();
+          var rings = [].slice.call(document.querySelectorAll('#strel .st-rq')).map(function (e) { return +e.getAttribute('data-addr'); }).sort(function (a, c) { return a - c; });
+          var q = relQueueOf(3).map(function (n) { return n.i; }).sort(function (a, c) { return a - c; });
+          var g = document.getElementById('strun'); var o = { rings: rings, q: q, off: !!(g && g.disabled), view: IMP_GROUP };
+          if (g) { g.click(); var bg = document.getElementById('relbegin'); if (bg) bg.click(); }
+          return o; });
+        ok(b && b.view === 'story' && J(b.rings) === J(b.q) && b.rings.length === 3 && b.off === false, '9b. Story view: the Release column holds the engine\'s own three and Release now is on: ' + J(b));
+        await page.waitForFunction(() => RUN.phase === 'run' || RUN.phase === 'done', null, { timeout: 20000 }).catch(() => { });
+        const r9b = await ev(page, () => ({ pick: RUN.pick.map(function (n) { return n.i; }).sort(function (a, c) { return a - c; }), phase: RUN.phase }));
+        ok(b && J(r9b.pick) === J(b.q) && (r9b.phase === 'run' || r9b.phase === 'done'), '9b. Release now from Story view opens a real run on those three: ' + J(r9b));
       }
       ok(errs.length === 0, '9. no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
       await ctx.close();

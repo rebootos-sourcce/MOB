@@ -142,7 +142,7 @@ function blankProfile(name){
    /* the three blocks stacked under the 63, engine/intakemore.js. Evidence and
       read by no sum. Additive: an older record has none and is filled from this
       blank, with no SCHEMA_V bump. */
-   more:ixBlank()},
+   more:ixBlank(), reads:[], rounds:[null,null,null]},
   /* THE RELEASES SINCE EACH LAW WAS ANSWERED, by law: n patterns of new ground
      at the law's seat, counted against the answer on. CQ reads a law as its
      answer lifted by these (engine/compute.js, LIFT_R). Kept beside the answer
@@ -1571,7 +1571,15 @@ function validateProfile(o,ctx){
   if(typeof o.intake.completedAt==='string')p.intake.completedAt=o.intake.completedAt;
   /* THE THREE BLOCKS UNDER THE 63, through their own boundary into the same
      errs. Missing is an older record and keeps the blank. */
-  p.intake.more=ixValidate(errs,o.intake.more,'intake.more');}
+  p.intake.more=ixValidate(errs,o.intake.more,'intake.more');
+  /* QUIZ V3 ROUND 1, the reader (engine/intakemore.js). Missing is an older
+     record and keeps the blank; nothing writes these yet. */
+  p.intake.reads=ixValidateReads(errs,o.intake.reads,'intake.reads');
+  p.intake.rounds=ixValidateRounds(errs,o.intake.rounds,'intake.rounds');
+  /* THE VIEWS COME FROM THE READINGS, never the other way (engine/quizresult.js):
+     answers, the two round bags and p.laws are derived again on every load, so
+     a quiz record never has to carry a second truth that could disagree. */
+  if(p.intake.reads.length)qzViews(p);}
  /* who. strings only, and never trusted into the document by this file. */
  if(o.who&&typeof o.who==='object'){
   ['first','middle','last','sex','sealed'].forEach(function(k){

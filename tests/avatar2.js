@@ -61,18 +61,19 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
    const g=[...document.querySelectorAll('#avrail .avr-g')].map(rect);
    const rail=rect(document.getElementById('lpanel'));
    const tiles=rect(document.querySelector('#avrail .avr-tiles'));
+   const lays=rect(document.querySelector('#avrail .avr-lays'));
    const names=[...document.querySelectorAll('#avrail .avr-g .avr-r .avr-n')].map(e=>e.textContent);
    const rings=[...document.querySelectorAll('#avrail .avr-g .avr-r .avr-i')].map(rect);
    const nm=getComputedStyle(document.querySelector('#avrail .avr-n')).fontSize;
    const tl=getComputedStyle(document.querySelector('#avrail .avr-tile span')).fontSize;
    const ic=document.querySelector('#avrail .avr-tile svg').getBoundingClientRect().width;
-   return {g,rail,tiles,names,rings,nm,tl,ic};});
+   return {g,rail,tiles,lays,names,rings,nm,tl,ic};});
   ok(R.names.join()==='Whole,Crown,Third eye,Throat,Heart,Solar plexus,Sacral,Root','eight rows in order, '+R.names.join());
   const hs=R.g.map(x=>x.h), pitch=Math.max(...hs)-Math.min(...hs);
   ok(pitch<=1.5,'the rows share one pitch, '+hs.map(h=>h.toFixed(1)).join());
   const tops=R.g.map(x=>x.y); let step=true; for(let i=1;i<tops.length;i++)if(Math.abs(tops[i]-tops[i-1]-hs[i-1])>1.5)step=false;
   ok(step,'no gap between one row and the next');
-  ok(Math.abs(R.g[0].y-(R.tiles.b))<=2,'the rows start under the tiles, '+R.g[0].y+' vs '+R.tiles.b);
+  ok(Math.abs(R.g[0].y-(R.lays.b))<=2&&R.lays.y>=R.tiles.b-1,'the rows start under the Layers block (rule 320, 21 December), which stands under the tiles, '+R.g[0].y+' vs '+R.lays.b+', tiles end '+R.tiles.b);
   const foot=R.rail.b-R.g[7].b;
   ok(foot>=0&&foot<=20,'no dead band under Root: the last row ends '+foot.toFixed(1)+' above the rail foot (16 padding)');
   ok(R.rings.every(x=>x.w>=28&&x.w<=34&&Math.abs(x.w-x.h)<1),'every ring is 28 to 34 square, '+R.rings.map(x=>x.w.toFixed(1)).join());
@@ -118,33 +119,40 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
    const close=q('#insight .avs-close').map(tx);
    const loud=avsLoud(r), o=loud&&avsSegs({kind:loud.kind,nm:loud.nm},r);
    const mech=o?avsClean(avsReg(o,'mechanic')):'';
-   const plain=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.s-un').forEach(e=>e.remove());return tx(d);};
-   const d=document.createElement('div'); d.innerHTML=mech;
-   return {paras,close,kl:tx(q('#insight .avs-kl')[0]),nm:tx(q('#insight .avs-nm')[0]),
-    p1:plain(parts[0]),p3:plain(parts[2]),mech:tx(d),
+   const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return tx(d);};
+   const dn=new Date(), today=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dn.getDay()]+' '+dn.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][dn.getMonth()];
+   return {words:paras.map(t=>t.split(/\s+/).filter(Boolean).length),paras,close,kl:tx(q('#insight .avs-kl')[0]),nm:tx(q('#insight .avs-nm')[0]),today,
+    days:q('#insight .avs-rd>.avs-p[data-day]').map(e=>e.dataset.day),want:avsDaily(r).map(d=>plain(d.h)),
     dots:q('#insight .ins-dot').map(e=>e.dataset.tipK),dotWH:q('#insight .ins-dot').map(e=>{const r=e.getBoundingClientRect();return Math.min(r.width,r.height);}),chain:q('#rpanel .ins-chs').map(e=>getComputedStyle(e).display),
     ai:q('#insight .avai,#insight textarea,#insight [data-avaisay]').length,
     mark:!!document.querySelector('#insight .avs-close .src-mk, #insight .avs-close svg'),
     fit:(()=>{const rd=document.getElementById('insrd');return {sh:rd.scrollHeight,ch:rd.clientHeight};})()};});
   ok(T.paras.length===4,'Whole\'s Running is four paragraphs, '+T.paras.length);
-  ok(T.kl==='Running'&&T.nm==='Whole','the chip names the page and the selection, '+T.kl+' / '+T.nm);
-  ok(T.paras[0]===T.p1,'one is the engine\'s blueprint paragraph (sumStoryParts), '+T.paras[0].slice(0,60));
-  ok(T.paras[2]===T.p3,'three is the engine\'s lean and avatar paragraph (sumStoryParts), '+T.paras[2].slice(0,60));
-  ok(T.paras[3]===T.mech&&T.mech.length>40,'four is the heaviest pattern\'s mechanic register (insightRead), '+T.paras[3].slice(0,60));
-  ok(/%/.test(T.paras[1])&&/From the top/.test(T.paras[1]),'two is the stack, parent to child, with the engine\'s weights, '+T.paras[1].slice(0,80));
-  ok(T.close.length===1&&T.close[0].length>20&&T.mark,'closed by one line with SeaQ\'s mark, '+JSON.stringify(T.close));
+  /* DR1, 21 December (rules 317, 318, 326, owner's standing permission 328): the four standing paragraphs
+     that pinned paras[0] and paras[2] to sumStoryParts, paras[3] to the mechanic register and paras[1] to
+     the weighted stack are now today's reading, a date for its title and the four paragraphs top down
+     (tests/avr14.js block 2 holds their names, words and fit). Here: the chip names the page, the title is
+     today's date, the four come in order, and the old standing text is not on the page. */
+  ok(T.kl==='Running'&&T.nm===T.today,'the chip names the page and the title is today\'s date, '+T.kl+' / '+T.nm);
+  ok(T.days.join()==='sky,stack,body,action','the four paragraphs are the sky, the stack, the body and the action, in that order, '+T.days.join());
+  ok(T.paras.every((t,i)=>t===T.want[i]),'each is composed by the daily reading from the engine\'s reads (avsDaily), '+T.paras[0].slice(0,60));
+  ok(!/%|\d/.test(T.paras.join(' ')),'no figure and no percent in the four paragraphs');
+  ok(T.words.length===4&&T.words.every(w=>w>=45&&w<=65),'each paragraph is 45 to 65 words, '+T.words.join());
+  ok(T.paras.every(t=>t.length>0)&&new Set(T.paras).size===4,'four different paragraphs, none empty');
+  ok(T.close.length===0,'the landing carries no closing line (DR1: four paragraphs fill the plate at 1920, a fifth would run under the dots), '+JSON.stringify(T.close));
   ok(T.dots.join()==='Running,Celestial,Psychospiritual,Stack,Body,Energy,Blueprint','seven dots, each named on hover, '+T.dots.join());
   ok(T.dotWH.length===7&&T.dotWH.every(w=>w>=43.5),'each dot is a 44px target, '+T.dotWH.join());
   ok(T.ai===0,'the question is not in the panel');
   ok(T.chain.every(x=>x==='none'),'the Chain under the reading is not drawn here, '+T.chain.join());
-  if(W>=1920)ok(T.fit.sh<=T.fit.ch+1,'at 1920 the four paragraphs and the closing line fit the plate with no scrolling, '+JSON.stringify(T.fit));
+  if(W>=1920)ok(T.fit.sh<=T.fit.ch+1,'at 1920 the four paragraphs fit the plate with no scrolling, '+JSON.stringify(T.fit));
   else ok(T.fit.sh>0,'at 1440 the plate scrolls with its foot faded while there is more, '+JSON.stringify(T.fit));
   ok(!/\u2014/.test(T.paras.join(' ')),'no em dash in what the panel says');
   /* the pager */
   await p.evaluate(()=>document.querySelectorAll('#insight .ins-dot')[3].click()); await wait(120);
   const pg=await p.evaluate(()=>({kl:document.querySelector('#insight .avs-kl').textContent.trim(),cur:[...document.querySelectorAll('#insight .ins-dot')].findIndex(e=>e.getAttribute('aria-current')==='true'),
-   n:document.querySelectorAll('#insight .avs-rd>.avs-p').length,tx:document.querySelector('#insight .avs-rd').textContent.slice(0,40)}));
+   n:document.querySelectorAll('#insight .avs-rd>.avs-p').length,tx:document.querySelector('#insight .avs-rd').textContent.slice(0,40),nm:document.querySelector('#insight .avs-nm').textContent}));
   ok(pg.kl==='Stack'&&pg.cur===3&&pg.n>=1,'a dot turns to its page, '+JSON.stringify(pg));
+  ok(pg.nm==='Whole','the date is the title of today\'s reading only, the other pages name the selection, '+pg.nm);
   for(let k=0;k<7;k++){
    await p.evaluate(k=>document.querySelectorAll('#insight .ins-dot')[k].click(),k); await wait(60);
    const x=await p.evaluate(()=>{const rd=document.getElementById('insrd');return {t:rd.textContent.trim().length,sh:rd.scrollHeight,ch:rd.clientHeight};});
@@ -172,7 +180,14 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   ok(pill.right<60&&pill.y<60,'upper right of the panel, '+pill.right+' from the right, '+pill.y+' from the top');
   ok(pill.wait==='wait'&&pill.bc==='rgb(209, 71, 67)'&&parseFloat(pill.bw)>=2&&pill.an==='avqpulse','a question waits: a red ring, 2 wide, pulsing, '+JSON.stringify([pill.wait,pill.bc,pill.bw,pill.an]));
   ok(fp.ring==='wait'||true,'(the attribute is read on the Avatar only)');
+
   await p.evaluate(()=>{setTab(TAB.INTAKE);}); await wait(400);
+  /* RL1: the rail's tiles, and the Refine CQ tile carries the same ring (rule 328 updated the old two-tile expectation) */
+  const tl=await p.evaluate(()=>{const t=[...document.querySelectorAll('#avrail .avr-tile')],q=document.querySelector('#avrail [data-avtile="questions"]'),cs=q&&getComputedStyle(q,'::after');
+   return {names:t.map(e=>e.textContent.trim()).join(),h:t.map(e=>Math.round(e.getBoundingClientRect().height)),wait:q&&q.dataset.avq,bc:cs&&cs.borderTopColor,bw:cs&&cs.borderTopWidth,an:cs&&cs.animationName,
+    first:t[0]&&t[0].dataset.avtile,on:t.map(e=>e.getAttribute('aria-pressed')).join()};});
+  ok(tl.names==='Avatar,Boundary,Refine CQ'&&tl.first==='avatar'&&tl.h.every(x=>x>=44),'the rail starts Avatar, Boundary, Refine CQ, each a 44 target, '+JSON.stringify(tl));
+  ok(tl.wait==='wait'&&tl.bc==='rgb(209, 71, 67)'&&parseFloat(tl.bw)>=2&&tl.an==='avqpulse','a question waits: Refine CQ carries the same pulsing red ring, '+JSON.stringify(tl));
 
   /* ---- the pop-up ---- */
   const P0=await p.evaluate(()=>({open:!!document.getElementById('avpop'),q:avAiNow(avState()).q}));
@@ -214,6 +229,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
    await w(200);
    return {open:!!document.getElementById('avpop'),ring:document.getElementById('sumhello').dataset.avq,body:document.body.classList.contains('avq-wait'),n:n};});
   ok(!done.open&&done.ring===''&&!done.body,'with every question answered or passed the pop-up closes and the ring goes, '+JSON.stringify(done));
+  const doneT=await p.evaluate(()=>{const q=document.querySelector('#avrail [data-avtile="questions"]');return {a:q&&q.dataset.avq||'',an:q?getComputedStyle(q,'::after').animationName:'?'};});
+  ok(doneT.a===''&&doneT.an!=='avqpulse','and the Refine CQ ring goes with it, '+JSON.stringify(doneT));
 
   /* ---- the room ---- */
   const E=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));

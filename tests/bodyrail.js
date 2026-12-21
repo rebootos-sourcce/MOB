@@ -80,13 +80,13 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     tk:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tk')),
     fs:{pt:pill('#bmregs .bm-ptnm'),rv:pill('#bmregs .fb-v'),nm:pill('#bmov .fb-nm')},
     ovPillShown:[...document.querySelectorAll('#bmview .fb-v,#bmov .fb-v,#bmview .fb-arc,#bmov .fb-arc')].filter(e=>getComputedStyle(e).display!=='none').length,
-    rp:R(rp),well:well?R(well):null,dots,inner:{w:innerWidth,h:innerHeight},docW:document.documentElement.scrollWidth};});
+    rp:R(rp),well:well?R(well):null,dots,pv:[...document.querySelectorAll('#bmregs .bm-pv')].map(R),inner:{w:innerWidth,h:innerHeight},docW:document.documentElement.scrollWidth};});
   const near=(a,b,t)=>Math.abs(a-b)<=(t||1);
-  ok(m.nKeys===9&&m.nViews===4&&m.nCells>=14,'BR0: '+tag+'the rail holds its views, keys and parts, '+m.nViews+' views, '+m.nKeys+' keys, '+m.nCells+' parts');
+  ok(m.nKeys===9&&m.nViews===1&&m.nCells===48,'BR0: '+tag+'the rail holds its one view key, nine overlay keys and 48 parts (one per region, rule 320), '+m.nViews+' views, '+m.nKeys+' keys, '+m.nCells+' parts');
   ok(m.nmClip.length===0,'BR2: '+tag+'no overlay key name clips: '+m.nmClip.join(', '));
   ok(m.ptClip.length===0,'BR2: '+tag+'no region word clips: '+m.ptClip.join(', '));
   ok(m.docW<=m.inner.w,'BR2: '+tag+'no sideways page scroll, '+m.docW+' in '+m.inner.w);
-  ok(near(m.fs.pt,13*m.tk,.05),'BR3: '+tag+'region word '+m.fs.pt+' is 13 x '+m.tk+' (the comp\'s 13; it was 11 under an icon)');
+  ok(near(m.fs.pt,12*m.tk,.05),'BR3: '+tag+'region word '+m.fs.pt+' is 12 x '+m.tk+' (rule 320: 12 so Low back, Sacrum and Abdomen fit a control panel button)');
   ok(near(m.fs.rv,11*m.tk,.05),'BR3: '+tag+'region pill '+m.fs.rv+' is 11 x '+m.tk);
   ok(m.ovPillShown===0,'BR3: '+tag+'no key carries a ring or a count, the comp prints none (rule 7), '+m.ovPillShown+' shown');
   ok(near(m.fs.nm,12*m.tk,.05),'BR3: '+tag+'overlay name '+m.fs.nm+' is 12 x '+m.tk);
@@ -99,7 +99,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(near(m.tilesTop-m.L.y,16),'BR1: '+tag+'the views row starts '+(m.tilesTop-m.L.y)+' under the rail top');
    ok(m.vrb<=m.hdTop&&m.hdTop<=m.krt,'BR6: '+tag+'the Overlays head stands between the views row and the keys, '+JSON.stringify([m.vrb,m.hdTop,m.krt]));
    ok(m.kfull.length===4&&m.kfull.every(r=>near(r[0]-m.L.x,16)&&near(m.L.r-r[1],16)),'BR1: '+tag+'the views row and every row of keys run edge to edge of the rail, 4 rows '+JSON.stringify(m.kfull));
-   ok(m.cfull.length>=5&&m.cfull.every(r=>near(r[0]-m.L.x,16)&&near(m.L.r-r[1],16)),'BR1: '+tag+'every row of four parts runs edge to edge of the rail, '+m.cfull.length+' rows');
+   ok(m.pv.length===2&&near(m.pv[0].x-m.L.x,16)&&near(m.L.r-m.pv[1].r,16),'BR1: '+tag+'the Front and Back panels run edge to edge of the rail, '+JSON.stringify(m.pv.map(r=>[r.x,r.r])));
    if(W>=1920){
     ok(near(m.bottom,16),'BR1: '+tag+'the last part stands '+m.bottom+' above the rail foot');
     ok(m.scroll<=1,'BR1: '+tag+'the left rail does not scroll, '+m.scroll+' over');}
@@ -110,22 +110,20 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     if(W===1920)ok(near(m.well.w,1100),'BR4: '+tag+'the centre is 1100 wide, '+m.well.w);}
    else ok(false,'BR4: '+tag+'the centre (#stage) could not be found');
   }
-  /* BR6, the views row: three that are not built and say so, one real switch */
+  /* BR6, the views row (rule 320, 21 December): Nerve paths alone, a real switch; the three Avatar views are off the Body */
   const v6=await pg.evaluate(()=>{
-   const vk=[...document.querySelectorAll('#bmview .fb-b')];
-   const out={names:vk.map(k=>k.querySelector('.fb-nm').textContent),soon:[],np:null};
-   vk.filter(k=>k.hasAttribute('data-bmsoon')).forEach(k=>{
-    const cls=k.className,key=k.getAttribute('data-bmsoon');
-    k.click();
-    out.soon.push({key,dis:k.getAttribute('aria-disabled'),pressed:k.getAttribute('aria-pressed'),same:cls===k.className,
-     tip:k.getAttribute('data-tip')||'',lit:BM.ov.on[key]});});
+   const vk=[...document.querySelectorAll('#bmview .fb-b')], rail=document.querySelector('#bmlrail'), L=document.querySelector('#lpanel').getBoundingClientRect();
+   const out={names:vk.map(k=>k.querySelector('.fb-nm').textContent),soon:document.querySelectorAll('#bmlrail [data-bmsoon]').length,
+    gone:['ebody','aura','torus'].map(k=>typeof BMOVL[k]),
+    words:[...rail.querySelectorAll('.fb-nm,.bm-ptnm')].map(e=>e.textContent).filter(t=>/Energy body|Auric field|Toroidal field/.test(t)).length};
    const np=document.querySelector('#bmview [data-bmov="npath"]'),a=np?np.getAttribute('aria-pressed'):null;
-   if(np){np.click();out.np=[a,np.getAttribute('aria-pressed'),!!BM.ov.on.npath];np.click();out.npBack=np.getAttribute('aria-pressed');}
+   if(np){const r=np.getBoundingClientRect(),hd=document.querySelector('#bmlrail .lown-hd').getBoundingClientRect();
+    out.at=[r.left-L.x,L.right-r.right,r.top-L.y,hd.top-r.bottom,r.height];
+    np.click();out.np=[a,np.getAttribute('aria-pressed'),!!BM.ov.on.npath];np.click();out.npBack=np.getAttribute('aria-pressed');}
    return out;});
-  ok(v6.names.join('|')==='Energy body|Auric field|Toroidal field|Nerve paths','BR6: '+tag+'the views row reads Energy body, Auric field, Toroidal field, Nerve paths, '+v6.names.join('|'));
-  ok(v6.soon.length===3&&v6.soon.every(k=>k.dis==='true'&&k.pressed===null&&k.same&&!k.lit),'BR6: '+tag+'the three views the Body does not draw are never pressed, lit or counted, '+JSON.stringify(v6.soon));
-  if(!phone)ok(v6.soon.every(k=>/Not built yet/.test(k.tip)),'BR6: '+tag+'and each says on hover that it is not built yet');
-  ok(v6.np&&v6.np[0]==='false'&&v6.np[1]==='true'&&v6.np[2]===true&&v6.npBack==='false','BR6: '+tag+'Nerve paths in the views row is a real switch, '+JSON.stringify(v6.np));
+  ok(v6.names.join('|')==='Nerve paths'&&v6.soon===0&&v6.gone.every(t=>t==='undefined')&&v6.words===0,'BR6: '+tag+'the views row holds Nerve paths alone, and Energy body, Auric field and Toroidal field are off the Body page (no key, no BMOVL entry), '+JSON.stringify([v6.names,v6.soon,v6.gone,v6.words]));
+  if(desk)ok(v6.at&&near(v6.at[0],16)&&near(v6.at[1],16)&&near(v6.at[2],16)&&v6.at[3]>=16&&v6.at[4]>=44,'BR6: '+tag+'Nerve paths stands by itself at the top of the rail, the rail\'s full width, 16 in and 16 down, 44 tall or more, above the Overlays head, '+JSON.stringify(v6.at));
+  ok(v6.np&&v6.np[0]==='false'&&v6.np[1]==='true'&&v6.np[2]===true&&v6.npBack==='false','BR6: '+tag+'Nerve paths is a real switch, '+JSON.stringify(v6.np));
   /* BR7, a key: white and a hairline, ink when on, the mark above the name */
   const v7=await pg.evaluate(()=>{const cs=getComputedStyle;
    const on=document.querySelector('#bmov .fb-b.on'),off=document.querySelector('#bmov .fb-b:not(.on)');
@@ -169,24 +167,32 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(near(v9.ey.x-v9.well.x,24)&&near(v9.well.b-v9.ey.b,20)&&near(v9.well.r-v9.ft.r,24)&&near(v9.well.b-v9.ft.b,20),'BR9: '+tag+'the eye stands lower left and the zoom lower right, 24 in and 20 up, '+JSON.stringify({eye:[v9.ey.x-v9.well.x,v9.well.b-v9.ey.b],zoom:[v9.well.r-v9.ft.r,v9.well.b-v9.ft.b]}));
    ok(v9.rest==='1.0\u00d7'&&v9.zoomed==='2.0\u00d7'&&v9.isZ&&v9.back==='1.0\u00d7'&&!v9.backZ,'BR9: '+tag+'the zoom reads 1.0x at rest, the real factor opened, and its press is the way back to the whole body, '+JSON.stringify([v9.rest,v9.zoomed,v9.back]));
    }
-   /* BR8, the parts */
+   /* BR8, the parts: a control panel (rule 320). Front and Back, each with a Right and a Left group, every part a tile */
    const v8=await pg.evaluate(()=>{const cs=getComputedStyle,R=e=>e.getBoundingClientRect();
-    const cells=[...document.querySelectorAll('#bmregs .bm-pt')],side=v=>cells.filter(c=>c.getAttribute('data-bmpv')===v);
-    const lefts=a=>[...new Set(a.map(c=>Math.round(R(c).left)))].length;
+    const cells=[...document.querySelectorAll('#bmregs .bm-pt')];
+    const pvs=[...document.querySelectorAll('#bmregs .bm-pv')];
     const hd=[...document.querySelectorAll('#bmregs .bm-ph')];
     const ch=cells.find(c=>!c.classList.contains('nc')),nc=cells.find(c=>c.classList.contains('nc'));
     const pill=ch.querySelector('.fb-v'),cr=R(ch),pr=pill?R(pill):null;
-    return {hd:hd.map(h=>h.textContent.trim()),hdx:hd.map(h=>R(h).left),fx:Math.min(...side('front').map(c=>R(c).left)),bx:Math.min(...side('back').map(c=>R(c).left)),
-     fl:lefts(side('front')),bl:lefts(side('back')),icons:cells.filter(c=>c.querySelector('svg')&&cs(c.querySelector('svg')).display!=='none').length,
+    const grp={};['front:r','front:l','back:r','back:l'].forEach(g=>{const e=document.querySelector('#bmregs [data-bmgrp="'+g+'"]');
+     const bs=e?[...e.querySelectorAll('.bm-pt')]:[];const v=g.split(':')[0],s=g.split(':')[1];
+     const lab=[...pvs.find(p=>p.getAttribute('data-bmview')===v).querySelectorAll('.bm-pl')].map(l=>({t:l.textContent,x:R(l).left,y:R(l).top}));
+     grp[g]={n:bs.length,same:bs.every(b=>b.getAttribute('data-bmside')===s&&b.getAttribute('data-bmpv')===v),
+      x:bs.length?Math.min(...bs.map(b=>R(b).left)):null,top:bs.length?Math.min(...bs.map(b=>R(b).top)):null,lab:lab};});
+    return {hd:hd.map(h=>h.textContent.trim()),pv:pvs.map(p=>p.getAttribute('data-bmview')),grp,
+     icons:cells.filter(c=>c.querySelector('svg')&&cs(c.querySelector('svg')).display!=='none').length,
      ch:{bg:cs(ch).backgroundColor,sh:cs(ch).boxShadow,pill:!!pill,low:pr?pr.bottom>cr.bottom:false,right:pr?Math.abs(pr.right-cr.right)<=6:false,pbg:pill?cs(pill).backgroundColor:null},
-     nc:{bg:cs(nc).backgroundColor,sh:cs(nc).boxShadow,pill:!!nc.querySelector('.fb-v'),col:cs(nc).color}};}).catch(e=>({err:String(e.message).slice(0,90)}));
+     nc:{bg:cs(nc).backgroundColor,sh:cs(nc).boxShadow,pill:!!nc.querySelector('.fb-v')}};}).catch(e=>({err:String(e.message).slice(0,90)}));
    ok(!v8.err,'BR8: '+tag+'the parts can be read, '+(v8.err||''));
    if(!v8.err){
-   ok(v8.hd.join('|')==='Front|Back'&&near(v8.hdx[0],v8.fx,3)&&near(v8.hdx[1],v8.bx,3),'BR8: '+tag+'Front and Back head their sides, left aligned with their cells, '+JSON.stringify(v8.hd));
-   ok(v8.fl===2&&v8.bl===2,'BR8: '+tag+'two columns a side, '+v8.fl+' and '+v8.bl);
+   ok(v8.hd.join('|')==='Front|Back'&&v8.pv.join('|')==='front|back','BR8: '+tag+'Front and Back head their two panels, '+JSON.stringify(v8.hd));
+   const G=v8.grp;
+   ok(Object.values(G).every(g=>g.n>=9&&g.same),'BR8: '+tag+'Front and Back each hold a Right group and a Left group of sided parts, nine or ten buttons each, every one of its own side, '+JSON.stringify(Object.entries(G).map(([k,g])=>[k,g.n,g.same])));
+   ok(Object.entries(G).every(([k,g])=>g.lab.some(l=>l.t===(k.split(':')[1]==='l'?'Left':'Right')&&near(l.x,g.x,3)&&l.y<g.top)),'BR8: '+tag+'each group is headed by its word, Right or Left, over its own column, '+JSON.stringify(Object.entries(G).map(([k,g])=>[k,g.lab])));
+   ok(G['front:r'].x<G['front:l'].x&&G['back:l'].x<G['back:r'].x,'BR8: '+tag+'the columns stand where the sides stand on the drawing: on the front the right is the viewer\'s left, on the back the left is, '+JSON.stringify([G['front:r'].x,G['front:l'].x,G['back:l'].x,G['back:r'].x]));
    ok(v8.icons===0,'BR8: '+tag+'a part is a word and no icon, '+v8.icons+' icons shown');
-   ok(v8.ch.bg==='rgb(255, 255, 255)'&&/inset/.test(v8.ch.sh)&&v8.ch.pill&&v8.ch.low&&v8.ch.right&&v8.ch.pbg!=='rgba(0, 0, 0, 0)','BR8: '+tag+'a part that holds charge is a white pill with its charge pill at the lower right, '+JSON.stringify(v8.ch));
-   ok(v8.nc.bg==='rgba(0, 0, 0, 0)'&&v8.nc.sh==='none'&&!v8.nc.pill,'BR8: '+tag+'a part that holds nothing is grey words with no box and no pill, '+JSON.stringify(v8.nc));
+   ok(v8.ch.bg==='rgb(255, 255, 255)'&&/inset/.test(v8.ch.sh)&&v8.ch.pill&&v8.ch.low&&v8.ch.right&&v8.ch.pbg!=='rgba(0, 0, 0, 0)','BR8: '+tag+'a part that holds charge is a white tile with its charge pill at the lower right, '+JSON.stringify(v8.ch));
+   ok(v8.nc.bg==='rgb(255, 255, 255)'&&/inset/.test(v8.nc.sh)&&!v8.nc.pill,'BR8: '+tag+'a part that holds nothing is still a white tile with a hairline and no pill (rule 320: every part a real button), '+JSON.stringify(v8.nc));
    await pg.evaluate(()=>{const c=document.querySelector('#bmregs .bm-pt:not(.nc)');c.click();});
    await pg.waitForTimeout(600);
    const v8b=await pg.evaluate(()=>{const c=document.querySelector('#bmregs .bm-pt.on');const cs=getComputedStyle;
@@ -194,6 +200,37 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(v8b&&v8b.bg==='rgb(27, 23, 20)'&&v8b.col==='rgb(255, 255, 255)'&&v8b.pill,'BR8: '+tag+'a part that is pressed is solid ink with a white word and its charge pill, '+JSON.stringify(v8b));
    }
   }
+  /* BR10, every part is a real button that presses the real selection, at every width */
+  const v10=await pg.evaluate(async()=>{
+   const w=t=>new Promise(r=>setTimeout(r,t));
+   const R=e=>e.getBoundingClientRect(), out={calls:[],bad:[],small:[],n:0,sideBad:[]};
+   rdClose(); await w(200);
+   const orig=window.bmPartOpen; window.bmPartOpen=function(pt,vn,s){out.calls.push(pt.k+':'+vn+':'+(s||''));return orig.apply(this,arguments);};
+   const all=[...document.querySelectorAll('#bmregs .bm-pt')].map(b=>[b.getAttribute('data-bmpart'),b.getAttribute('data-bmpv'),b.getAttribute('data-bmside')||'']);
+   for(const [k,v,s] of all){
+    const sel='#bmregs .bm-pt[data-bmpart="'+k+'"][data-bmpv="'+v+'"]'+(s?'[data-bmside="'+s+'"]':':not([data-bmside])');
+    const b=document.querySelector(sel); if(!b){out.bad.push(sel);continue;}
+    if(b.tagName!=='BUTTON')out.bad.push('not a button '+sel);
+    const r=R(b); if(r.width<44||r.height<(innerWidth>=1181?28:44))out.small.push(k+':'+v+':'+s+' '+Math.round(r.width)+'x'+Math.round(r.height));
+    const n0=out.calls.length; b.click(); await w(60); out.n++;
+    const b2=document.querySelector(sel), want=k+':'+v+':'+s;
+    if(out.calls.length!==n0+1||out.calls[n0]!==want)out.bad.push('call '+want+' got '+out.calls.slice(n0).join('|'));
+    else{const K=bmPickKeys(), sel1=bmSelAll();
+     const mine=sel1.filter(q=>q.v===(v==='back'?1:0));
+     if(!b2||b2.getAttribute('aria-pressed')!=='true'||!K[v]||mine.length!==1||mine[0].side!==s)out.sideBad.push(want);}
+    }
+   window.bmPartOpen=orig;
+   /* a press shows in the Insight panel: the right knee is named there */
+   const kb=document.querySelector('#bmregs .bm-pt[data-bmpart="knee"][data-bmpv="front"][data-bmside="r"]'); kb.click(); await w(400);
+   out.ins=(document.querySelector('#rdrill .pm-dn')||{}).textContent||'';
+   out.sel=bmSelAll().filter(q=>q.v===0).map(q=>q.nm+':'+q.side).join();
+   return out;}).catch(e=>({err:String(e.message).slice(0,120)}));
+  ok(!v10.err,'BR10: '+tag+'the parts can be pressed, '+(v10.err||''));
+  if(!v10.err){
+   ok(v10.n===48&&v10.bad.length===0,'BR10: '+tag+'every one of the 48 parts is a button and pressing it calls the real selection (bmPartOpen) once with its own part, face and side, '+v10.n+' pressed, '+JSON.stringify(v10.bad.slice(0,4)));
+   ok(v10.sideBad.length===0,'BR10: '+tag+'each press lights its own button and its own side of the figure and no other side, '+JSON.stringify(v10.sideBad.slice(0,4)));
+   ok(v10.small.length===0,'BR10: '+tag+'every part is at least 44 wide, and 44 tall at 1180 and under, 28 tall on a desk where 13 rows share the rail (see the 44 note in the commit), '+JSON.stringify(v10.small.slice(0,4)));
+   ok(/Knee/.test(v10.ins)&&/right/i.test(v10.ins)&&v10.sel==='Knee:r','BR10: '+tag+'the right Knee shows in the Insight panel and lights the right knee alone, '+JSON.stringify([v10.ins,v10.sel]));}
   ok(errs.length===0,'BR: '+tag+'no page errors, '+JSON.stringify(errs));
   await ctx.close();
  }

@@ -1,0 +1,12 @@
+# THE QUIZ PAGE'S ROOTS, read by tools/quizshake.py. Every name funnel/quiz.html
+# reaches into the engine for, and the quiz v3 data the ask flow reads. A name
+# not listed is cut unless one of these reaches it. Add a name here when the
+# page starts calling it; tests/quizengine.js fails on a root the engine lacks.
+# the report the quiz draws
+compute cqFigure cqSuff blankProfile loadProfile linkWrap
+archSeedApply sabSeedApply
+sunSign moonSign risingSign chineseYear lifePath chineseElement numerology birthJD
+SI ARCH SAB_PI SAB33 SABDEF ZSIGN CHINESE CELEM SAB_SELFNAMES TRACE_CHAIN VERP
+# the 42 and its reader (quiz v3)
+QZ_ITEMS QZ_FIXED qzVer qzItemById qzItemLens qzLens qzItem qzCQ qzSlots qzLaws
+FUNNELQ FUNNELQ_BLOCKS

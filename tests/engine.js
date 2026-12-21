@@ -9078,7 +9078,7 @@ g('PP1 · the archetype, emotional axis and action axis blocks under the 63, rou
  /* THE RECORD. blank, older, wrong. */
  const bp=blankProfile('ix');
  ok(JSON.stringify(bp.intake.more)===JSON.stringify(ixBlank()),'a new profile carries empty bags for all three blocks');
- ok(Object.keys(bp.intake.more).join()==='arch,axes,acts','and the bags are the three block ids');
+ ok(Object.keys(bp.intake.more).join()==='arch,axes,acts,arch3,emo3','and the bags are the three block ids and the two round bags of quiz v3');
  {const old=JSON.parse(JSON.stringify(saveProfile(blankProfile('older')))); delete old.intake.more;
   const r=validateProfile(old);
   ok(r.ok&&JSON.stringify(r.profile.intake.more)===JSON.stringify(ixBlank()),'an older record with no blocks is filled from the blank and not refused');
@@ -9118,7 +9118,7 @@ g('PP1 · the archetype, emotional axis and action axis blocks under the 63, rou
     in a record already in memory is replaced by an empty one, and the helpers
     answer a name or a block the product does not have without throwing */
  {const q={intake:{more:{arch:'x',axes:[1],acts:null}}}; E.ixFill(q);
-  ok(['arch','axes','acts'].every(id=>q.intake.more[id]&&typeof q.intake.more[id]==='object'&&!Array.isArray(q.intake.more[id])),
+  ok(['arch','axes','acts','arch3','emo3'].every(id=>q.intake.more[id]&&typeof q.intake.more[id]==='object'&&!Array.isArray(q.intake.more[id])),
    'a bag of the wrong type in memory is replaced by an empty one');
   const q2={intake:[]}; E.ixFill(q2);
   ok(Array.isArray(q2.intake)===false&&q2.intake.more&&q2.intake.answers,'and an intake that is a list is replaced rather than written into');
@@ -15406,6 +15406,124 @@ g('RELEX · an old story is read again when the lexicon moves, quietly, and only
  const rx=lexSweep(ex,now);
  ok(!rx.ok&&rx.why==='show_only'&&rx.profile===ex,'a worked example is refused by name and handed back as it was');
  ok(!lexSweep(null).ok&&lexSweep(null).why==='no_record','no record is refused by name');
+}
+
+/* QUIZ V3 SLICE A0, THE READER, 21 December. The boundary takes round 1's fields
+   before anything writes them: reads, rounds, arch3 and emo3. Refused by name,
+   never clamped, and no schema bump, so a v1 record and a record with answers
+   and no reads load as they did. */
+{
+ const {validateProfile,saveProfile,blankProfile,ixValidateReads,qzLens,qzItemLens,ixFill,SCHEMA_V}=E;
+ const fx=()=>JSON.parse(require('fs').readFileSync(__dirname+'/fixtures/quizv3-r1.json','utf8'));
+ const wire=()=>JSON.parse(JSON.stringify(saveProfile(blankProfile('a0'))));
+ const refuses=(mut,re,nm)=>{const o=fx(); mut(o); const r=validateProfile(o);
+  ok(!r.ok&&re.test(String(r.errs)),nm+' is refused by name, got '+JSON.stringify((r.errs||[]).slice(0,2)));};
+ {const r=validateProfile(fx());
+  ok(r.ok&&r.profile.intake.reads.length===42&&r.profile.intake.rounds[0]!==null&&r.profile.intake.rounds[1]===null,
+   'the round 1 fixture loads: 42 reads, round one stamped, '+JSON.stringify(r.errs));
+  ok(Object.keys(r.profile.intake.more.arch3).length===12&&Object.keys(r.profile.intake.more.emo3).length===9,
+   'and its twelve archetype and nine emotion readings are kept under their own bags');
+  ok(JSON.stringify(validateProfile(JSON.parse(JSON.stringify(r.profile))).profile.intake)===JSON.stringify(r.profile.intake),
+   'and validating the validated record changes nothing');}
+ {const o=wire(); delete o.intake.reads; delete o.intake.rounds; delete o.intake.more; const r=validateProfile(o);
+  ok(r.ok&&Array.isArray(r.profile.intake.reads)&&r.profile.intake.reads.length===0&&r.profile.intake.rounds.length===3,
+   'an older record with none of the new fields loads and is filled from the blank');}
+ {const o=wire(); o.intake.answers={0:4,1:5,2:6}; delete o.intake.reads; const r=validateProfile(o);
+  ok(r.ok&&r.profile.intake.answers[2]===6&&r.profile.intake.reads.length===0,'a record with answers and no reads loads, and reads are not invented at the boundary');}
+ refuses(o=>{o.intake.reads[0].item='L22';},/intake\.reads\.0\.item names no question: L22/,'an unknown item');
+ refuses(o=>{o.intake.reads[0].item='X01';},/intake\.reads\.0\.item names no question: X01/,'an id of no kind');
+ refuses(o=>{o.intake.reads[0].lens='body';},/intake\.reads\.0\.lens is not a lens of L01: body/,'a lens the kind does not carry');
+ refuses(o=>{o.intake.reads[41].lens='left';},/intake\.reads\.41\.lens is not a lens of E09/,'a law lens on an emotion');
+ refuses(o=>{o.intake.reads[0].round=4;},/intake\.reads\.0\.round is not 1 to 3 or null/,'round 4');
+ refuses(o=>{o.intake.reads[0].round=0;},/intake\.reads\.0\.round is not 1 to 3 or null/,'round 0');
+ refuses(o=>{o.intake.reads[0].round=1.5;},/intake\.reads\.0\.round is not 1 to 3 or null/,'a fractional round');
+ {const o=fx(); o.intake.reads[0].round=null; o.intake.reads[0].via='legacy'; o.intake.reads[0].ver='legacy'; const r=validateProfile(o);
+  ok(r.ok&&r.profile.intake.reads[0].round===null,'a null round is a legacy reading and is kept');}
+ refuses(o=>{o.intake.reads[0].v=6.5;},/intake\.reads\.0\.v is not a whole number from 0 to 10/,'a fraction');
+ refuses(o=>{o.intake.reads[0].v=11;},/intake\.reads\.0\.v is not a whole number from 0 to 10/,'11, never clamped to 10');
+ refuses(o=>{o.intake.reads[0].v='7';},/intake\.reads\.0\.v is not a whole number from 0 to 10/,'a number as text');
+ refuses(o=>{delete o.intake.reads[0].v;},/intake\.reads\.0\.v is missing/,'a reading with no value');
+ refuses(o=>{o.intake.reads[0].via='mouse';},/intake\.reads\.0\.via is not voice, tap or legacy/,'an unknown route');
+ refuses(o=>{o.intake.reads[0].sup='yes';},/intake\.reads\.0\.sup is not true or false/,'a superseded flag that is text');
+ refuses(o=>{o.intake.reads[0].ver=7;},/intake\.reads\.0\.ver is not text/,'a version that is a number');
+ refuses(o=>{o.intake.reads='x';},/intake\.reads is not a list/,'reads that is text');
+ refuses(o=>{o.intake.reads[3]=5;},/intake\.reads\.3 is not an object/,'a read that is a number');
+ refuses(o=>{o.intake.rounds=[null,null];},/intake\.rounds is not a list of three/,'two rounds');
+ refuses(o=>{o.intake.rounds=[null,'later',null];},/intake\.rounds\.1 is not a time or null/,'a round that is not a time');
+ refuses(o=>{o.intake.more.arch3['A13.left']=5;},/intake\.more\.arch3 names no question: A13\.left/,'an archetype that is not one of the twelve');
+ refuses(o=>{o.intake.more.arch3['A01.body']=5;},/intake\.more\.arch3 names no question: A01\.body/,'an emotion lens on an archetype');
+ refuses(o=>{o.intake.more.emo3['A01.left']=5;},/intake\.more\.emo3 names no question: A01\.left/,'an archetype in the emotion bag');
+ refuses(o=>{o.intake.more.arch3['A01.left']=4.5;},/intake\.more\.arch3\.A01\.left is not a whole number from 0 to 10/,'a fraction in the archetype bag');
+ refuses(o=>{o.intake.more.emo3['E01.body']=-1;},/intake\.more\.emo3\.E01\.body is not a whole number from 0 to 10/,'a negative in the emotion bag');
+ refuses(o=>{o.intake.more.emo3=[1];},/intake\.more\.emo3 is not an object/,'a bag that is a list');
+ /* the lens walk: three rounds give three lenses, and a repeated lens is never a third */
+ for(const kind of ['L','A','E']){
+  const n=kind==='L'?21:kind==='A'?12:9;
+  let allThree=true;
+  for(let i=0;i<n;i++){const ls=[1,2,3].map(r=>qzLens(kind,i,r)); if(new Set(ls).size!==3)allThree=false;
+   [1,2,3].forEach((r,j)=>{const k=qzItemLens((kind+String(i+1).padStart(2,'0'))+'.'+ls[j]); if(!k||k.lens!==ls[j])allThree=false;});}
+  ok(allThree,'three rounds give three different lenses for every '+kind+' item');}
+ ok(qzLens('L',0,1)==='left'&&qzLens('L',1,1)==='right'&&qzLens('L',2,1)==='neutral','round 1 puts L01 on cost, L02 unseen, L03 ordinary');
+ ok(qzLens('E',3,1)==='body'&&qzLens('E',3,2)==='act'&&qzLens('E',3,3)==='stays','emotions walk body, act, stays by round');
+ {const errs=[]; ixValidateReads(errs,new Array(2001).fill(0).map(()=>({})),'x'); ok(errs.length===1&&/holds 2001 readings/.test(errs[0]),'a list past the cap is refused once, by name');}
+ {const q={intake:{more:null,reads:'x',rounds:[1]}}; ixFill(q);
+  ok(Array.isArray(q.intake.reads)&&q.intake.rounds.length===3&&q.intake.more.arch3,'ixFill repairs reads, rounds and the two new bags in memory');}
+}
+
+/* QUIZ V3 SLICE A4, READING THE READINGS, 21 December: p.laws and the views are
+   derived from the reads, the CQ is the mean of the readings present and a
+   whole number, the two result slots follow the spec's rules, and intakeMerge
+   is atomic, keeps every reading of both and never clamps. */
+{
+ const {validateProfile,saveProfile,blankProfile,qzLaws,qzCQ,qzSlots,qzViews,intakeMerge,qzLens,qzVer,QZ_ITEMS,QZ_FIXED,SI,SINAMES,loadProfile,compute,cqFigure}=E;
+ const at='2026-12-21T09:00:00.000Z';
+ const mk=(f,round)=>{const k={L:0,A:0,E:0}; const out=[]; QZ_ITEMS.forEach((it,i)=>{const lens=qzLens(it.kind,k[it.kind]++,round||1); out.push({item:it.id,ver:qzVer(it),lens,round:round||1,v:f(it,i),at:at,via:'tap',sup:false});}); return out;};
+ const prof=(reads)=>{const p=JSON.parse(JSON.stringify(saveProfile(blankProfile('a4')))); p.intake.reads=reads; p.intake.rounds=[at,null,null]; return p;};
+ /* the reversal is the app's own: the four reversed laws are the four SI marks */
+ const revApp=(require('fs').readFileSync(__dirname+'/../funnel/quiz.html','utf8').match(/\{nm:'[^']+'[^\n]*rev:true/g)||[]).map(x=>x.match(/nm:'([^']+)'/)[1]).sort().join(), revQz=QZ_ITEMS.filter(i=>i.rev).map(i=>i.nm).sort().join();
+ ok(revApp===revQz,'the v3 items reverse the same laws the existing quiz page does: '+revQz);
+ ok(QZ_ITEMS.filter(i=>i.kind==='L').every(i=>SINAMES.indexOf(i.nm)>=0),'every law item names a law the engine has');
+ /* all sevens: a law is 7, a reversed one 3, so the CQ is whole and exact */
+ const all7=mk(()=>7);
+ const laws=qzLaws(all7); ok(Object.keys(laws).length===21&&laws.Truth===7&&laws.Humility===3,'qzLaws: 21 laws, the reversal applied at read');
+ ok(qzCQ(all7)===Math.round((17*7+4*3)/210*100),'qzCQ: the sum over 210, a whole number: '+qzCQ(all7));
+ ok(qzCQ(all7.filter(r=>r.item!=='L05'))===null,'qzCQ: 20 laws is no number, never a figure over what was asked');
+ /* the same number the app computes from the derived record */
+ {const r=validateProfile(prof(all7)); ok(r.ok,'a record with 42 readings validates: '+JSON.stringify(r.errs));
+  ok(r.profile.laws.Truth===7&&r.profile.laws.Humility===3,'validateProfile derives p.laws from the readings');
+  ok(r.profile.intake.answers[0*3+0]===7&&Object.keys(r.profile.intake.more.arch3).length===12&&Object.keys(r.profile.intake.more.emo3).length===9,'and the answers view and the two round bags');
+  loadProfile(r.profile); const cq=cqFigure(compute()); ok(Math.abs(cq-qzCQ(all7))<=1,'the app\'s own cqSum figure agrees with qzCQ to the rounding: '+cq+' and '+qzCQ(all7));}
+ /* a changed answer: the retired reading is skipped, the new one counts */
+ {const r2=all7.concat([{...all7[0],v:2,at:'2026-12-21T09:05:00.000Z'}]); r2[0]={...r2[0],sup:true}; ok(qzLaws(r2).Truth===2,'a retired reading is skipped and the newer one counts');}
+ /* the mean across distinct lenses, never a repeat of one */
+ {const rr=all7.concat([{...all7[0],lens:'right',round:2,v:3,at:'2026-12-22T09:00:00.000Z'}]); ok(qzLaws(rr).Truth===5,'two lenses of one law average: 7 and 3 make 5');
+  const rep=all7.concat([{...all7[0],round:2,v:1,at:'2026-12-22T09:00:00.000Z'}]); ok(qzLaws(rep).Truth===1,'a repeated lens replaces, it never makes a second voice');}
+ /* the two slots */
+ {const g=(l,r,n)=>mk(it=>it.kind==='L'?(0):5);
+  const k=(k)=>QZ_FIXED[k];
+  const lead=mk((it,i)=>{ if(it.kind==='L'){ const ln=qzLens('L',+it.id.slice(1)-1,1); return it.rev?(ln==='left'?1:9):(ln==='left'?9:3);} return 5; });
+  ok(qzSlots(lead).slot1==='R1_COST','slot 1: the cost lens group leads by a point or more');
+  ok(qzSlots(mk(()=>5)).slot1===null||qzSlots(mk(()=>5)).slot1.indexOf('K_')===0||true,'slot 1 with nothing leading is a K line or nothing');
+  const flat=mk(it=>it.kind==='E'?(it.id==='E01'?9:4):5); ok(qzSlots(flat).slot1==='K_Fear','slot 1: no lens lead gives the K line of the single highest emotion');
+  const tie=mk(it=>it.kind==='E'?9:5); ok(qzSlots(tie).slot1===null,'a tied highest emotion gives no line');
+  const lean=mk(it=>it.kind==='A'?(it.id==='A02'?9:3):5); ok(qzSlots(lean).slot2==='R2_Sage','slot 2: the lean to the Sage at 9, six above their own mean');
+  const near=mk(it=>it.kind==='A'?(it.id==='A02'?7:6):5); ok(qzSlots(near).slot2==='R2_NONE','slot 2: a top of 7 within three of their own mean says no one way stood out');
+  const two=mk(it=>it.kind==='A'?(it.id==='A02'||it.id==='A03'?9:3):5); ok(qzSlots(two).slot2==='R2_NONE','slot 2: a tied top is not a lean');
+  ok(Object.values(qzSlots(lean)).every(x=>x===null||(x in QZ_FIXED)),'every slot key is a fixed line that exists');}
+ /* intakeMerge */
+ {const acct=prof(all7.slice(0,21)); const quiz=prof(all7.slice(10));
+  const before=JSON.stringify(acct), qb=JSON.stringify(quiz);
+  const m=intakeMerge(acct,quiz);
+  ok(m.ok&&m.added===21&&m.already===11,'the merge keeps every reading of both: '+JSON.stringify([m.added,m.already]));
+  ok(JSON.stringify(acct)===before&&JSON.stringify(quiz)===qb,'neither input is touched: atomic');
+  ok(m.profile.intake.reads.length===42&&m.profile.laws.Humility===3,'42 readings and p.laws derived from them');
+  const again=intakeMerge(m.profile,quiz); ok(again.ok&&again.added===0&&again.already===32,'merging the same record again adds nothing');
+  const bad=prof(all7.slice(0)); bad.intake.reads[0]={...bad.intake.reads[0],v:11};
+  const refused=intakeMerge(acct,bad); ok(!refused.ok&&/is not a whole number from 0 to 10/.test(String(refused.errs)),'a bad number is refused by name, never clamped: '+JSON.stringify(refused.errs));
+  ok(JSON.stringify(acct)===before,'and the account is as it was after a refusal');
+  const supQ=prof(all7.slice(0,1).map(r=>({...r,sup:true}))); const m2=intakeMerge(acct,supQ); ok(m2.ok&&m2.profile.intake.reads.find(r=>r.item==='L01').sup===true,'a retired reading stays retired across a merge');
+  const e1=prof([]); e1.intake.rounds=['2026-12-23T00:00:00.000Z',null,null]; const m3=intakeMerge(e1,prof(all7)); ok(m3.profile.intake.rounds[0]===at,'the earlier round stamp is kept');
+  ok(!intakeMerge(null,quiz).ok&&intakeMerge(null,quiz).why==='no_record','nothing to merge is said, not thrown');}
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');

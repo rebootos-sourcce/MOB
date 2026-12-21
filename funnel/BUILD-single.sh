@@ -53,15 +53,16 @@ eng  = eng.read_text(encoding='utf-8')
 # and the rest goes through the same comment stripper the delivery build uses,
 # tools/slim.py. Written to funnel/dist/quiz-engine.js so tools/products.js holds
 # the committed copy to a fresh build, the way it holds tokens.css.
-sys.path.insert(0, str(here/'..'/'tools')) if (here/'..'/'tools').exists() else None
-import slim
-QUIZ_OMIT = ['engine/data/recdepth.js', 'engine/data/recdepth_scoped.js']
-qeng = eng
-for rel in QUIZ_OMIT:
-    mod = (here/'..'/'atuned_src'/rel).read_text(encoding='utf-8')
-    assert qeng.count(mod) == 1, rel+' is not in engine.js exactly once, so the quiz engine cannot be cut from it'
-    qeng = qeng.replace(mod, '')
-qeng = slim.dedent_js(slim.blank_runs(slim.strip_js(qeng)))
+# THE QUIZ ENGINE IS CUT TO WHAT THE QUIZ CALLS, 21 December (quiz v3 slice
+# A2). The cut above (two draft tables) left 2.9 MB in a page a stranger opens
+# first. tools/quizshake.py keeps the top level declarations funnel/quiz-keep.txt
+# names and what they reach, and what fills them (see its header for what it
+# cannot see). tests/quizsize.js holds the page under a ceiling and every root
+# equal to the whole engine's; tests/quizengine.js holds the answers.
+sys.path.insert(0, str(here/'..'/'tools'))
+import quizshake
+qeng, _n, _k = quizshake.shake(here/'..'/'atuned_src', quizshake.read_roots(here/'quiz-keep.txt'),
+                               {'engine/data/recdepth.js', 'engine/data/recdepth_scoped.js'})
 assert 'RECDEPTH_SCOPED=' not in qeng and 'var RECDEPTH=' not in qeng, 'a draft depth table is still in the quiz engine'
 (here/'dist'/'quiz-engine.js').write_text(qeng, encoding='utf-8')
 # THE REAL UNI, atuned_src/ui/uni.js, inlined into index.html the same way
