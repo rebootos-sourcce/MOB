@@ -2393,7 +2393,7 @@ function csPlateHtml(s){
   var one=(typeof achOne==='function')?achOne(id):null; taken=!!(one&&one.taken==='on');}catch(e){}
  var ey='Station '+(s.i+1)+', '+esc(s.seat)+(s.open?'':' \u00b7 opens at CQ '+s.at)+(s.done?' \u00b7 completed':'');
  var h='<div class="cp"><div class="cp-sc" id="cpsc">'
-  +'<div class="cp-hd"><div class="cp-ey" style="--c:'+col+'"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="'+col+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+seatI+'</svg><span>'+ey+'</span></div>'
+  +'<div class="cp-hd"><div class="cp-ey" style="--c:'+col+'"><span>'+ey+'</span></div>'
   +'<div class="cp-nm">'+esc(s.nm)+'</div></div>'
   +(s.story?'<div class="cp-sec"><div class="cp-lab">Story</div><div class="cp-p">'+esc(s.story)+'</div></div>':'')
   +(s.mech?'<div class="cp-sec"><div class="cp-lab">Mechanics</div><div class="cp-p">'+esc(s.mech)+'</div></div>':'')
@@ -2401,14 +2401,13 @@ function csPlateHtml(s){
    +'<span class="cp-trk" role="img" aria-label="Level '+lv+' of '+CHAL_LEVELS+(taken?'':', not started yet')+'">'
    +[1,2,3].map(function(n){return '<b'+(n===lv?' class="on"':'')+'>Level '+n+'</b>';}).join('')+'</span></div>'
    +'<div class="cp-line">'+esc(sd.line)+'</div>'
-   +'<div class="cp-row cp-rl"><span class="cp-ico">'+(p?csMark(p.dic,22):'')+'</span><div><div class="cp-w">Release</div><div class="cp-x" id="cprel"></div></div></div>'
-   +'<div class="cp-row cp-tk"><span class="cp-ico">'+(p?csMark(p.ic,22):'')+'</span><div><div class="cp-w">Take on</div><div class="cp-x" id="cptk"></div></div></div></div>':'')
+   +'<div class="cp-row cp-rl"><div><div class="cp-w">Release</div><div class="cp-x" id="cprel"></div></div></div>'
+   +'<div class="cp-row cp-tk"><div><div class="cp-w">Take on</div><div class="cp-x" id="cptk"></div></div></div></div>':'')
   +'</div><div class="cp-fix">'
   +(sd?'<div class="cp-dots" id="cpdots" role="tablist" aria-label="The four sides of the challenge">'
    +sd.rel.map(function(x,j){return '<button type="button" role="tab" class="cp-dot'+(j===0?' on':'')+'" data-cpd="'+j+'" aria-selected="'+(j===0)+'" aria-label="Side '+(j+1)+' of '+sd.rel.length+'"><i></i></button>';}).join('')+'</div><div class="cp-pin" aria-hidden="true"></div>':'')
   +(rit.length?'<div class="cp-foot"><div class="cp-lab" data-tip-k="Ritual" data-tip="What gets scheduled for this challenge: the teacher\u2019s practices, in the order they are done.">Ritual<span class="r">Time</span></div><div class="cp-list">'
    +rit.map(function(r){return '<div class="cp-it" role="button" tabindex="0" data-cpgo="1" data-tip-k="'+esc(r.nm)+'" data-tip="'+r.min+' minutes, '+esc(r.track)+'. Opens the Ritual page.">'
-    +'<svg class="oi" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2F6E92" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8.5 14.5h2.5"/></svg>'
     +'<span class="nm">'+esc(r.nm)+'</span><span class="mn">'+r.min+' min</span></div>';}).join('')+'</div></div>':'')
   +'</div></div>';
  return h;}
