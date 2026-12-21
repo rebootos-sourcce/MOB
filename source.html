@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v316 9e624c5b9 2026-12-21 07:32"><head><meta charset="utf-8">
+<html lang="en" data-build="v323 87f613134 2026-12-21 07:55"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -319,502 +319,124 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     fixed regardless, so the next theme does not have to rediscover it. */
  --uni-well:#0D1014; --uni-well-ink:#DCE4EC;
 }
-/* ---------- PUNCH. The third theme. Nothing is outlined, everything is solid.
-   Flat: one plane, no borders, no shadows, filled shapes, a selected thing is
-   a colour fill and not an outline. Dark ground, same seat palette. ---------- */
-/* Punch is relational: the shell tints toward the seat the reading names
-   heaviest, set by render() as --seat, with --seat-w in 0 to 1 for how hard.
-   A light Throat reading is a cool grey; a severe Root one is warm and
-   deeper. The chrome is a consequence of the field, not a skin.
 
-   THE ACCENT IS NOT THE SEAT ANY MORE. It was, and that is where the orange
-   came from: a field leaning Sacral promoted #E77016 to the fill on every
-   pressed control, every primary button and every ring in the product. The
-   owner never chose orange. He chose blue. The seat still tints the ground,
-   which is the part of Punch that was doing real work, and the accent is the
-   product's accent in all three lightings. */
-body.punch{
- --seat:#DFCC7E; --seat-w:0.3;
- --edge:transparent; --edge-2:transparent;
- --bg:color-mix(in srgb,var(--seat) calc(2% + var(--seat-w)*6%),#12131A);
- /* panel tint is capped: at a full Root reading the earlier 10% mix put
-    dim text under 4.5 to 1. bg and sunk carry the seat, panels stay legible. */
- --panel:color-mix(in srgb,var(--seat) calc(3% + var(--seat-w)*4%),#171922);
- --panel-2:color-mix(in srgb,var(--seat) calc(4% + var(--seat-w)*4%),#20222D);
- --sunk:color-mix(in srgb,var(--seat) calc(2% + var(--seat-w)*5%),#12131B);
-}
-/* ---------- GLASS. The fourth lighting, and the one aimed forward.
 
-   Built off what the field is actually moving toward for 2027 and 2028 rather
-   than off what looked new in 2020. The direction has a name now, holographic
-   skeuomorphism, and what separates it from the glassmorphism everybody shipped
-   five years ago is three things, all of which this implements:
 
-   REFRACTION, NOT BLUR. A blurred panel is frosted plastic. Glass bends light,
-   and it bends the short wavelengths further than the long ones, so the edge of
-   a real pane carries a thin spectral fringe. Every surface here has one: a
-   hairline that runs cool on one edge and warm on the other. It is two pixels
-   of colour and it is the single thing that stops this reading as 2020.
 
-   LIGHT THAT COMES FROM SOMEWHERE. One source, upper left, for every surface
-   in the product. A specular sweep along the top edge and a soft occlusion at
-   the bottom. Glass with highlights in different directions on different panels
-   is not glass, it is a filter.
 
-   DEPTH AS ELEVATION. Three heights, and height sets blur radius, edge
-   luminance and shadow spread together, the way distance actually works. A
-   panel at rest, a panel raised, a panel floating over everything. Nothing here
-   gets a border to say it is separate: it is separate because it is closer.
 
-   The ground moves under all of it. The aura canvas is already breathing behind
-   the app and in every other lighting it is nearly invisible. Here it is the
-   thing being refracted, so the chrome is never quite the same twice, and it
-   still takes its hue from the seat the reading names heaviest.
 
-   backdrop-filter is not universal. Every surface is legible on its wash alone
-   and the refraction is the improvement rather than the requirement. ---------- */
-body.glass{
- --seat:#7EB8D4; --seat-w:0.3;
- /* THE GROUND STAYS NEUTRAL HERE. Punch tints the whole shell toward the seat
-    the reading names heaviest, and on a Sacral heavy field that turns the app
-    brown, which is the orange the owner has already ruled out twice. Glass
-    puts the colour in the light instead: the aura canvas behind the panes is
-    already seat derived and moving, so a heavy Sacral reading shows as a warm
-    glow through the glass rather than as a warm surface. Light carries the
-    reading, the material does not. */
- --bg:#0B0D14;
- /* the panes. alpha, not opacity, so what is behind them survives. */
- --panel:rgba(30,34,46,.55);
- --panel-2:rgba(42,47,62,.62);
- --sunk:rgba(14,17,26,.50);
- --edge:rgba(255,255,255,.10); --edge-2:rgba(255,255,255,.17);
- --ink:#F3F2EE; --mid:#C2BEB6; --dim:#928D85;
- --shadow:0 24px 64px rgba(0,0,0,.50);
- /* one light, upper left, for every surface */
- --spec:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%);
- /* the spectral fringe. cool leading, warm trailing, two pixels of it. */
- --fringe-a:rgba(126,184,212,.55);
- --fringe-b:rgba(232,168,140,.42);
-}
-/* ============================================================
-   FIVE. GLASS ON WHITE.
 
-   The same material under a different sun. Glass puts the colour in the
-   light rather than in the surface, so moving it onto paper is a question of
-   what the light is coming off: dark glass is lit from behind and pale glass
-   is lit from in front. The panes stay translucent, the fringe stays, the
-   specular stays and inverts, and the ink goes to paper ink.
 
-   The blur value is lower than dark Glass on purpose. On a light ground a
-   heavy blur reads as fog; on a dark one it reads as depth.
-   ============================================================ */
-body.glasswhite{
- /* the light ground's set, AVF-11; Glass blue carries this class too */
- --av-light:#2A2925; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
- --av-tess-root:#D6524C; --av-tess-sacral:#D8924E; --av-tess-solar:#DABF6A; --av-tess-heart:#5FD5A6;
- --av-tess-throat:#5EBBDB; --av-tess-eye:#7D93E0; --av-tess-crown:#A77EDB;
- --seat:#7EB8D4; --seat-w:0.3;
- --bg:#E8E7E2;
- --panel:rgba(255,255,255,.62);
- --panel-2:rgba(255,255,255,.76);
- --sunk:rgba(228,226,220,.60);
- --edge:rgba(20,22,28,.10); --edge-2:rgba(20,22,28,.18);
- --ink:#14161C; --mid:#4A4843; --dim:#6E6B65;
- --accent:#2F6E92; --gold:var(--accent); --on-accent:#F4F8FA; --au:#8A6B24;
- --sky:#2F6E92; --um:#14161C;
- --shadow:0 20px 52px rgba(20,22,28,.14);
- --spec:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,255,255,0) 46%);
- --fringe-a:rgba(47,110,146,.42);
- --fringe-b:rgba(198,132,96,.34);
-}
-body.glasswhite .stage,body.glasswhite #emap,body.glasswhite #masksview,body.glasswhite :is(#cone,#cnen){background:#F2F1EC}
-body.glasswhite #bgaura{opacity:.55}
-body.glasswhite .pm-art{filter:invert(1) brightness(.32);opacity:.82}
-body.glasswhite .panel,body.glasswhite .glass{
- -webkit-backdrop-filter:blur(10px) saturate(1.2);
- backdrop-filter:blur(10px) saturate(1.2)}
 
-/* ============================================================
-   FIVE AND A HALF. GLASS BLUE.
 
-   Glass white with its neutral greys moved from warm cream toward blue. The
-   owner's words, 18 November, choosing "more blue" (variant B) from the
-   palette board: "Let's go with B. For the palette. And let's add that as a
-   new light mode." Glass white is not touched and not renamed; this is a
-   second lighting beside it.
 
-   THE BODY CARRIES BOTH CLASSES, glasswhite and glassblue (setLighting in
-   ui/panels.js). Every Glass white rule, every canvas that reads the stage
-   and every light ground check therefore keeps working unchanged, and this
-   block only overrides the neutral colours. It sits straight after Glass
-   white's own block and states only tokens, so a later rule that sets the
-   same property on body.glasswhite (the tooltip ground, below the tip rules)
-   needs its own glassblue line after it, and has one.
 
-   THE NUMBERS WERE MEASURED, NOT PICKED. The palette board's variant B was
-   drawn from a copy of the file whose colour settings were lost, so they were
-   read back out of its picture, surface against the same surface in a real
-   Glass white render, one token at a time:
-     the page behind everything  --bg    #E8E7E2 to #E3E8ED
-     the glass over it           --panel white .62 to 245,250,255 at .62, which
-                                 is the top bar and the left rail's shell
-     the sunk panes on the stage --sunk  228,226,220 to 218,223,230 at .60,
-                                 which is the middle panel, the Release panel
-                                 and the six bottom cards
-     the stage itself            #F2F1EC to #E9EEF3
-   and the greys that sit on them moved the same way: --mid 74,72,67 to
-   69,75,82 and --dim 110,107,101 to 101,107,114, both read off the darkest
-   pixel of a label in the picture. Rendered, every one of those surfaces lands
-   within one level of the picture. The accent, the gold, the green Release
-   button and every seat colour are Glass white's own and do not move. tests/
-   glassblue.js holds the table. */
-body.glassblue{
- --bg:#E3E8ED;
- --panel:rgba(245,250,255,.62);
- --panel-2:rgba(247,251,255,.76);
- --sunk:rgba(218,223,230,.60);
- --edge:rgba(20,24,34,.10); --edge-2:rgba(20,24,34,.18);
- --ink:#13181F; --mid:#454B52; --dim:#656B72; --um:#13181F;
- --shadow:0 20px 52px rgba(20,26,36,.14)}
-body.glassblue .stage,body.glassblue #emap,body.glassblue #masksview,body.glassblue :is(#cone,#cnen){background:#E9EEF3}
 
-/* ============================================================
-   SIX. FLAT.
 
-   No bevel, no blur, no translucency, no shadow, no gradient. One flat
-   ground, one flat surface, one hairline, and colour doing every piece of
-   work that a material was doing in the other five.
 
-   This is the opposite position to Glass and it is deliberately the opposite:
-   where Glass says the interface is made of something, Flat says it is made
-   of nothing and only the reading is real. High end flat is not the absence
-   of effort, it is the refusal to spend any of it on the surface. Every
-   radius comes down, every edge becomes one pixel, and the accent carries
-   the entire hierarchy.
-   ============================================================ */
-/* ============================================================
-   LUMEN. The seventh lighting, and the only two tone one.
 
-   Ruled, in his words: "white and flat, except the centre display areas for
-   all the tools are still 101010. And any background where there's text,
-   101010. And then put the text on top of that."
 
-   So this is not an inversion of Snow and it is not a variant of Flat. The
-   ground is white and the chrome is white, and every surface that carries
-   reading is a black panel sitting on it. The panels do the work the paper
-   does in Snow and the paper does the work the frame does in Dark.
 
-   TWO INKS, BECAUSE THERE ARE TWO GROUNDS. Every other lighting has one ink
-   because it has one ground. Here the top bar and the space between panels are
-   white and everything inside a panel is black, so text on the ground needs
-   the opposite colour to text on a panel. --on-bg is that second ink and it
-   exists only in this lighting.
 
-   Geometry is Flat's: no shadow, no bevel, tight radii, colour doing the work
-   a material was doing. */
-body.lumen{
- /* the light ground's set, AVF-11, for the white frame. The stage under
-    it is black, and takes the dark ground's set below. */
- --av-light:#2A2925; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
- --av-tess-root:#D6524C; --av-tess-sacral:#D8924E; --av-tess-solar:#DABF6A; --av-tess-heart:#5FD5A6;
- --av-tess-throat:#5EBBDB; --av-tess-eye:#7D93E0; --av-tess-crown:#A77EDB;
- --seat:#7EB8D4; --seat-w:0;
- /* PAPER. The rails and the bar are paper, ruled, and the only thing that
-    stays 101010 is the centre display area where the tool draws. The first cut
-    had every panel black on the reading that a panel carries text; he has since
-    ruled the other way and named what he wants: Lumen is about vibrancy. */
- --bg:#FFFFFF;
- --panel:#FFFFFF; --panel-2:#F4F4F6; --sunk:#ECECF0;
- --edge:rgba(16,16,16,.13); --edge-2:rgba(16,16,16,.22);
- --ink:#101010; --mid:#43434A; --dim:#63636B;
- /* VIBRANT, AND THAT IS THE POINT OF THIS LIGHTING.
 
-    The muted palette argued from autonomic response is a standing ruling and
-    this is its named exception, on his word. These are the seat hues taken to
-    full chroma against paper rather than the deepened ink Snow uses, so a seat
-    reads as itself across a room instead of as a tint. */
- /* AND THEY MATCH PAL_VIVID, WHICH THEY DID NOT. The sheet had Solar at
-    FFC400, Heart at 00C46A and Throat at 00A9E0 while canon.js had C79200,
-    00A85C and 0091C4, so one lighting painted a seat two different colours
-    depending on whether the sheet or the JS drew it. FFC400 measured 1.60
-    to 1 on white, which is invisible on the paper this lighting puts under
-    the rails. The JS values win, because the canvas cannot read a token. */
- --root:#F02E3C; --sacral:#FF7A00; --solar:#C79200; --heart:#00A85C;
- --throat:#0091C4; --eye:#3D5AFE; --crown:#9B27E8;
- --accent:#0091EA; --gold:var(--accent); --on-accent:#FFFFFF;
- --au:#B8860B;
- --sky:#0091EA; --um:#101010;
- --good:#00A85C; --bad:#E01B24;
- --alarm:#FF1500; --alarm-soft:rgba(255,21,0,.12);
- --on-flat:#FFFFFF;
- --shadow:none;
- --r:4px; --r-s:4px; --r-xs:3px;
-}
-/* THE CENTRE DISPLAY AREA IS THE ONE THING THAT STAYS BLACK. Stated twice by
-   him and unchanged across both rulings. The tools draw on it, and the vibrant
-   hues above were chosen to sit on this as well as on paper. */
-body.lumen .stage,body.lumen #emap,body.lumen #masksview,body.lumen :is(#cone,#cnen),body.lumen #cv,
-body.lumen .cone-cv,body.lumen .cone-key,body.lumen .pm-well{background:#101010}
-body.lumen .stage{--ink:#F7F7F7; --mid:#B6B6BC; --dim:#8C8C94;
- --av-light:#D6D1C7; --av-bloom:color-mix(in srgb,var(--av-light) 38%,transparent);
- --av-tess-root:#9B4B47; --av-tess-sacral:#8E6231; --av-tess-solar:#7E6C29; --av-tess-heart:#2A7A5C;
- --av-tess-throat:#2C6F88; --av-tess-eye:#4C5F9E; --av-tess-crown:#6E5490;
- --panel:#171717; --panel-2:#1F1F22; --sunk:#0A0A0A;
- --edge:rgba(255,255,255,.14); --edge-2:rgba(255,255,255,.24);
- color:var(--ink)}
 
-/* SOLID EVERYWHERE, AND THE ICONS PUNCHIER. Ruled, and it is a second ruling
-   on top of the first: "when selected, anything selected should be flat solid
-   colour. In fact I want this whole design to be like flat solid colour
-   everywhere when it comes to the menu and UI and nav and the icons."
 
-   Icons are ring and not fill is a standing rule, and Punch is already its
-   named exception. Lumen is the second, on his word, and only for the chrome:
-   the menu, the navigation and the controls. A reading is still drawn as a
-   reading, because a fetter at 6.2 is a measurement and not a button. */
-body.lumen .glass,body.lumen .vt,body.lumen .ib,body.lumen .btn,body.lumen .cr,
-body.lumen .pm-lb,body.lumen .pm-rb,body.lumen .iq-law,body.lumen .iq-n,
-body.lumen .rd-card,body.lumen .sum-card,body.lumen .sum-l,body.lumen .sum-ai,
-body.lumen .ab-f,body.lumen .ad-r,body.lumen .rel-row,
-body.lumen .ac-grp,body.lumen .ac-row,body.lumen .seg,body.lumen .cn-gr,
-body.lumen .ob-a,body.lumen .iq-qc,body.lumen .iq-seg{border-color:transparent}
-body.lumen .vt,body.lumen .btn,body.lumen .pm-lb,
-body.lumen .ob-a,body.lumen .cn-sb{background:var(--panel-2)}
-/* the icons themselves carry more weight, because a ring at 1.5 on a black
-   panel next to a white ground reads thinner than it measures. */
-body.lumen .ib svg,body.lumen .vt svg,body.lumen .tab svg,
-body.lumen .ac-gl svg,body.lumen .iq-gl svg{stroke-width:1.9;opacity:1}
-body.lumen .ib{background:var(--sunk);border-width:0}
-/* ANYTHING SELECTED IS A SOLID FILL, in its own family's colour where it has
-   one and the accent where it does not. */
-body.lumen .ib[aria-pressed=true],body.lumen .ib[data-r="2"]{
- background:var(--c,var(--accent));border-color:transparent}
-body.lumen .ib[aria-pressed=true] svg,body.lumen .ib[data-r="2"] svg{
- stroke:var(--panel);opacity:1;stroke-width:2}
-body.lumen .vt[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
-body.lumen .vt[aria-pressed=true] svg{stroke:var(--on-accent)}
-body.lumen .seg button[aria-pressed=true],body.lumen .cn-sb.on,
-body.lumen .ob-a.on,body.lumen .iq-n.on{
- background:var(--accent);color:var(--on-accent);border-color:transparent}
-body.lumen .ac-ixb.on{background:var(--c);color:var(--panel)}
-body.lumen .ac-ixb.on .ac-gl{color:var(--panel)}
-body.lumen .btn.pri{background:var(--accent);border-color:var(--accent)}
-body.lumen .tab.on{color:var(--accent)}
-body.lumen .top,body.lumen .glass{box-shadow:none}
-body.flat{
- --seat:#7EB8D4; --seat-w:0;
- --bg:#0A0B0E;
- --panel:#121419;
- --panel-2:#181B22;
- --sunk:#0A0B0E;
- --edge:#232730; --edge-2:#2E333E;
- /* Flat's --dim measured 3.88 on its own panel. Dark's and Snow's were both
-    lifted for exactly this and Flat was missed. Hue and saturation held. */
- --ink:#F7F6F3; --mid:#A9A69F; --dim:#878378;
- --accent:#5FD4C4; --gold:var(--accent); --on-accent:#05100E;
- --sky:#5FD4C4; --um:#F7F6F3;
- --shadow:none;
- --r:4px; --r-s:4px; --r-xs:3px;
-}
-body.flat .stage,body.flat #emap,body.flat #masksview,body.flat :is(#cone,#cnen){background:#0A0B0E}
-body.flat *{box-shadow:none!important;backdrop-filter:none!important;
- -webkit-backdrop-filter:none!important}
-body.flat .panel,body.flat .glass,body.flat .set-sec,
-body.flat .s-readbox,body.flat .s-out{background:var(--panel);
- border:1px solid var(--edge)}
-body.flat #bgaura{opacity:.22}
-body.flat .btn.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-body.flat .crb-v{background:var(--panel-2);border-color:var(--edge-2)}
-/* NO OUTLINES ON BUTTONS, ANYWHERE. Ruled for Flat.
 
-   Flat carried an outline on every control and a fill on almost none, so a
-   lighting named for having no depth was drawing the one thing that only
-   exists to suggest an edge. A control reads as pressable because it has a
-   ground of its own, not because it has a line around it.
 
-   Every control takes a solid panel ground and loses its border. The pressed
-   state takes the accent as a solid fill, which is the only state that needs
-   to be louder than its neighbours. Focus is untouched and stays an outline,
-   because a focus ring is not decoration and removing it would take the
-   keyboard with it. */
-body.flat .btn,body.flat .vt,body.flat .cn-sb,body.flat .pm-lb,body.flat .pm-rb,
-body.flat .ac-ixb,body.flat .ad-r,body.flat .rel-row,
-body.flat .iq-n,body.flat .cr,body.flat .tab,body.flat .acc-l,body.flat .rt-t,
-body.flat .ab-f,body.flat .cn-gmore,body.flat .ob-b{
- border-color:transparent;background:var(--panel-2)}
-body.flat .btn:hover,body.flat .vt:hover,body.flat .cn-sb:hover,
-body.flat .ac-ixb:hover,body.flat .ad-r:hover{background:var(--edge-2)}
-body.flat .vt[aria-pressed=true],body.flat .cn-sb.on,body.flat .ac-ixb.on,
-body.flat .iq-n.on{background:var(--accent);color:var(--on-accent);
- border-color:transparent}
-body.flat .tab.on{background:transparent;color:var(--accent)}
-body.flat :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-body.glass .glass,body.glass .panel,body.glass .sheet-card,body.glass .rd-card,
-body.glass .sum-card,body.glass .gmenu,body.glass .cone-card{
- position:relative;
- -webkit-backdrop-filter:blur(26px) saturate(1.65);
- backdrop-filter:blur(26px) saturate(1.65);
- border:1px solid var(--edge);
- box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.13)}
-/* the pane's own light, and its fringe, in one pseudo element each */
-body.glass .glass::before,body.glass .panel::before{
- content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
- background:var(--spec);mix-blend-mode:screen;opacity:.85}
-body.glass .glass::after,body.glass .panel::after{
- content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
- padding:1px;
- background:linear-gradient(150deg,var(--fringe-a),transparent 38%,
-  transparent 62%,var(--fringe-b));
- -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
- mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
- -webkit-mask-composite:xor;mask-composite:exclude;opacity:.75}
-/* the stage is the deepest plane, so it refracts least and sits furthest back */
-body.glass .stage{-webkit-backdrop-filter:blur(14px) saturate(1.3);
- backdrop-filter:blur(14px) saturate(1.3)}
 
-/* ============================================================
-   GLASS OVER A LIVE INSTRUMENT. The Field keeps 60, and glass keeps
-   everything about itself except the one property it cannot afford there.
 
-   Measured at 1600x1000 on Gordon, who is the most loaded profile in the
-   roster and so the worst case for the wheel. Field frame rate by lighting:
-   dark 60.5, snow 60.5, punch 60.6, flat 60.6, and glass 12.0 with glass
-   white 16.4. A 60fps floor is a hard rule and those two were breaking it by
-   a factor of five.
 
-   The cause is backdrop-filter, and it is not the radius and not the count.
-   Dropping the blur from 26 to 10 gave 12.0. Removing the specular and fringe
-   pseudo elements gave 12.9. Removing the backdrop from all 71 controls that
-   carried one, leaving five, gave 12.7: the count is nearly irrelevant because
-   the cost is the backdrop readback and that is proportional to area. Giving
-   the canvas its own compositing layer with will-change, translateZ, contain
-   and isolation changed nothing, 11.6 to 12.1 across all four.
 
-   What it actually is: the wheel canvas repaints every frame, and every
-   backdrop-filtered element above it must re-read and re-filter its backdrop
-   on every one of those frames. Stopping the wheel repainting gave 56.7 with
-   everything else untouched, which is the proof. Removing every backdrop under
-   glass gave 60.6.
 
-   So the Field, and only the Field, drops the backdrop. It is the one surface
-   in the product that repaints continuously; every other tab keeps the full
-   treatment because nothing behind those panes is moving. The tint, the
-   specular, the fringe, the edge and the shadow all stay, so the lighting is
-   still itself and the design gate still finds it distinct. The panes are
-   given a denser ground to stand in for the blur, because a pane that was
-   relying on a blur to separate it from a moving wheel is unreadable without
-   one.
-   ============================================================ */
-body.glass.tab-field *,body.glasswhite.tab-field *{
- -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-body.glass.tab-field .glass,body.glass.tab-field .panel,
-body.glass.tab-field .top,body.glass.tab-field .subbar{
- background:rgba(18,20,27,.72)}
-body.glass.tab-field .vt,body.glass.tab-field .btn,body.glass.tab-field .ib,
-body.glass.tab-field .kb-t,body.glass.tab-field .pm-lb,
-body.glass.tab-field .s-dom,body.glass.tab-field .ip-g{
- background:rgba(255,255,255,.085)}
-body.glasswhite.tab-field .glass,body.glasswhite.tab-field .panel,
-body.glasswhite.tab-field .top,body.glasswhite.tab-field .subbar{
- background:rgba(255,255,255,.86)}
-body.glasswhite.tab-field .vt,body.glasswhite.tab-field .btn,
-body.glasswhite.tab-field .ib,
-body.glasswhite.tab-field .kb-t,body.glasswhite.tab-field .pm-lb,
-body.glasswhite.tab-field .s-dom,body.glasswhite.tab-field .ip-g,
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* Glass blue takes the same denser ground on the Field, in its own tint: the
    same two steps of white at .86 and .72, with the red lowered by ten and the
-   green by five as --panel is, so a pane on the Field is not a pure white
-   patch on a blue page. */
-body.glassblue.tab-field .glass,body.glassblue.tab-field .panel,
-body.glassblue.tab-field .top,body.glassblue.tab-field .subbar{
+   green by five as --panel is{
  background:rgba(245,250,255,.86)}
-body.glassblue.tab-field .vt,body.glassblue.tab-field .btn,
-body.glassblue.tab-field .ib,body.glassblue.tab-field .stk-t,
-body.glassblue.tab-field .kb-t,body.glassblue.tab-field .pm-lb,
-body.glassblue.tab-field .s-dom,body.glassblue.tab-field .ip-g,
-/* raised: anything a person summoned. more blur, brighter edge, longer shadow. */
-body.glass .sheet-card,body.glass .rd-card,body.glass .gmenu,body.glass .cone-card{
+
+/* raised: anything a person summoned. more blur, brighter edge{
  -webkit-backdrop-filter:blur(38px) saturate(1.8);
  backdrop-filter:blur(38px) saturate(1.8);
  border-color:var(--edge-2);
  box-shadow:0 34px 90px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.19)}
-/* controls are small panes, not painted rectangles */
-body.glass .vt,body.glass .btn,body.glass .ib,body.glass .kb-t,
-body.glass .pm-lb,body.glass .s-dom,body.glass .ip-g{
- background:rgba(255,255,255,.055);border-color:var(--edge);
- -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-body.glass .vt:hover,body.glass .btn:hover,body.glass .ib:hover{
- background:rgba(255,255,255,.10);border-color:var(--edge-2)}
-body.glass .btn.pri{background:color-mix(in srgb,var(--accent) 82%,transparent);
- border-color:color-mix(in srgb,var(--accent) 90%,transparent);color:var(--on-accent)}
-/* a value pill is a lens over the ground, tinted by its own seat */
-body.glass .cr{background:rgba(255,255,255,.05);
- border-color:color-mix(in srgb,var(--c) 34%,rgba(255,255,255,.14))}
-body.glass .cr .v{background:color-mix(in srgb,var(--c) 26%,rgba(255,255,255,.08))}
-/* the ground is the thing being refracted, so it is allowed to be seen */
-/* and the aura is turned up, because here it is the thing being refracted
-   rather than a wash nobody notices. */
-body.glass #bgaura{opacity:1}
-body.glass .top,body.glass .subbar{background:rgba(255,255,255,.035)}
-/* no fill under a selected tab here either. the ruling is the ruling in every
-   lighting: colour and weight, and the hairline underneath. */
-body.glass .vt[aria-pressed=true]{background:transparent;border-color:transparent}
-@media (prefers-reduced-transparency:reduce){
- body.glass .glass,body.glass .panel,body.glass .sheet-card,body.glass .rd-card,
- body.glass .gmenu,body.glass .cone-card{
-  -webkit-backdrop-filter:none;backdrop-filter:none;
-  background:color-mix(in srgb,var(--seat) 6%,#181B24)}
- body.glass .glass::before,body.glass .panel::before{display:none}}
 
-body.punch .glass,body.punch .vt,body.punch .ib,body.punch .btn,body.punch .cr,
-body.punch .pm-lb,body.punch .pm-rb,body.punch .iq-law,body.punch .iq-n,
-body.punch .rd-card,body.punch .sum-card,body.punch .sum-l,body.punch .sum-ai,
-body.punch .ab-f,body.punch .ad-r,body.punch .rel-row{border-color:transparent}
-body.punch .vt,body.punch .btn,body.punch .pm-lb{background:var(--panel-2)}
-/* AND THE PRESSED ONE STILL READS. body.punch .vt outranks .vt[aria-pressed],
-   so in Punch every tab looked the same and the surface you were on was not
-   marked at all. Punch removes outlines, not state. */
-body.punch .vt[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
-body.punch .vt[aria-pressed=true] svg{stroke:var(--on-accent)}
-/* the same outranking, on the Body page's own buttons: in Punch the pressed
-   layer, mode, side and part all read as unpressed (round KN) */
-body.punch .pm-lb.on{background:var(--gold);color:var(--on-accent)}
-body.punch .ib{background:var(--sunk);border-width:0}
-/* A pressed icon fills with its own seat colour, --c, which the domain and
-   archetype grids already carry. Only a control with no seat takes --seat. */
-body.punch .ib[aria-pressed=true],body.punch .ib[data-r="2"]{background:var(--c,var(--accent));border-color:transparent}
-body.punch .ib[aria-pressed=true] svg,body.punch .ib[data-r="2"] svg{stroke:var(--bg);opacity:1}
-body.punch .cr{background:color-mix(in srgb,var(--c) 26%,var(--panel-2))}
-body.punch .lsec-hd{background:var(--panel-2);border-radius:var(--r-xs);padding-left:12px;padding-right:12px;margin-bottom:6px}
-body.punch .lsec.open .lsec-hd{background:var(--panel-2);color:var(--accent)}
-body.punch .lsec{border-bottom:0}
-body.punch .nf input{border-width:0}
-body.punch select#psel{border-width:0}
-body.punch .top,body.punch .glass{box-shadow:none}
-body.punch .seg{background:var(--sunk)}
-body.punch .btn.pri{background:var(--accent);border-color:var(--accent)}
-/* THE FOCUS FILL GOES ON THE LAYER BEHIND, NEVER ON THE TEXTAREA. Punch was
-   written on 17 September for a one layer field, and on the 19th the Story
-   editor became two layers in register: the text a person reads is drawn by
-   .st-hl behind, and .st-ta in front is transparent apart from its caret. The
-   old fill sat on .st-ta:focus, so the moment the field took focus a solid
-   panel covered every word and every mark, and the person saw only the caret.
-   The fill and the missing outline both belong to .st-hl now, which is the
-   layer that looks like the field. Colour only: the border stays 1px wide on
-   both layers, because width is a metric and the layers must not part. The
-   functional gate checks the focused .st-ta is transparent under every
-   lighting, so a fill put back on it fails there. */
-body.punch .st-ta,body.punch .st-ta:focus,
-body.punch .st-hl,body.punch .st-ed:focus-within .st-hl{border-color:transparent}
-body.punch .st-ed:focus-within .st-hl{background:var(--panel-2)}
-/* No outlines in Punch, so keyboard focus on a field is a solid bar down
-   the left edge in the seat colour. Buttons keep the ring, a bar on a pill
-   reads as a glyph. */
-body.punch textarea:focus-visible,body.punch input:focus-visible,body.punch select:focus-visible{
- outline:none;box-shadow:inset 4px 0 0 var(--accent)}
-body.punch .ip{border-color:transparent;background:color-mix(in srgb,var(--c) calc(10% + var(--d,.5)*24%),var(--panel-2))}
-body.punch .ip.ghost{border-style:solid;border-color:transparent;background:var(--sunk);opacity:.72}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* the root element keeps --bg under a light body, because Snow is declared
    on body.snow while --bg is declared on :root. Visible on overscroll as a
    dark band above a white app. */
@@ -822,10 +444,10 @@ html:has(body.snow){background:#FFFFFF}
 body.snow{
  /* PURE WHITE, 18 December, rule 149, his words: "Let's go with the color
     white that we've been using for this design. We're not using anything
-    from the website." Not the site's warm #EDEBE6. */
+    from the website." Not the site's warm paper. */
  /* NO BEIGE, 20 December, the owner: "I don't do beige." The three grounds
     are the approved comps' cool greys (the Insight plate #EEF1F2), not
-    the warm #F8F7F3, #F2F0EB and #E6E4DE they were. */
+    the warm greys they were. */
  --bg:#FFFFFF; --panel:#EEF1F2; --panel-2:#E6EBED; --sunk:#DCE3E7;
  --edge:rgba(20,23,28,.11); --edge-2:rgba(20,23,28,.18);
  /* Snow's --dim measured 3.47 to 1 on its own panel, which is worse than
@@ -942,18 +564,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
    class is the specificity that says so in every lighting, including one
    added to the group rule later. */
 .top .gwrap>.gmenu{position:absolute}
-/* AND IN THE TWO GLASS LIGHTINGS THE MENU STANDS ON A FLOOR. The menu's wash
-   is a 78 percent tint of --panel and the blur behind it is what makes it
-   read, the glass menu's own comment below says so. But the same
-   backdrop-filter that made the bar a stacking context makes it the menu's
-   backdrop root, so the menu's blur sees only the bar and never the page.
-   Once the menu was on top, the page read straight through it, unblurred:
-   the Release heading printed across Flat and Lumen at 1600 in Glass white,
-   the dark stage greyed every name in the phone's profile list. --panel is
-   55 and 62 percent opaque in these two, so the tint is laid on --bg here,
-   which is what the blur would have shown over a plain ground. */
-body.glass .top .gwrap>.gmenu,body.glasswhite .top .gwrap>.gmenu{
- background:linear-gradient(color-mix(in srgb,var(--panel) 78%,transparent) 0 0),var(--bg)}
+
+
 /* THE MESSAGE DOCK, 2 October. The status region left the navigation bar: it
    printed under the secondary navigation, took the whole bar with it on a
    desktop window (measured 0px wide tabs at 1600 with one "Saved." up, which
@@ -1364,10 +976,9 @@ body.tab-story:has(#stflow.st-simple) .msgdock{
    read as two levels. */
 :root{--icon-sec:23px;
  --sec-discover:#D398C6; --sec-play:#9FC56E; --sec-flow:#52AA9C; --sec-embody:#B87A68}
-body.snow,body.glasswhite{
+body.snow{
  --sec-discover:#803860; --sec-play:#475F06; --sec-flow:#00635B; --sec-embody:#83400A}
-body.lumen{
- --sec-discover:#A5438A; --sec-play:#3B7400; --sec-flow:#0C8776; --sec-embody:#A53D00}
+
 .secb[data-sec="discover"]{--sec-c:var(--sec-discover)}
 .secb[data-sec="play"]{--sec-c:var(--sec-play)}
 .secb[data-sec="flow"]{--sec-c:var(--sec-flow)}
@@ -1522,36 +1133,15 @@ body.lumen{
  border-radius:var(--r-s) var(--r-s) 0 0;
  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 26%,transparent),transparent)}
 .gmenu[hidden]{display:none}
-/* THE BAR'S LIGHTING MENU OPENED BEHIND THE STAGE, found 18 November, and it
-   was the only door to a lighting from the home screen. Glass white and Glass
-   blue put a backdrop-filter on the top bar and nothing else (the body carries
-   glasswhite, not glass, so body.glass .glass never gives the bar a position),
-   which makes the bar a stacking context at z-index auto, and #lightmenu's
-   z-index:60 is spent inside it. Against the rest of the page the whole bar
-   sits at auto, in tree order, before the stage, which is positioned and
-   isolated and so painted over the menu on Discover and on the Dashboard.
-   Measured by what the browser puts at the middle of each entry: none of the
-   eight, in Glass white and in Glass blue, on both screens. Glass and Dark
-   were measured unaffected, and so was the Field in all eight. The bar is a
-   flex item of .app, so a z-index lifts it even though it is not positioned.
-   It is lifted WHILE THE MENU IS OPEN and not otherwise: always on
-   would also move the bar's own 52px shadow from under the stage's blurred
-   backdrop to over the stage's face, which changes the pixels below the bar in
-   Glass white, a lighting that must not move, for a fix that only matters
-   while a menu is out. Shut, nothing here applies and the page is painted
-   exactly as it was; the menu's own shadow already sits over that same strip
-   while it is open. Glass blue carries glasswhite, so one rule holds both. */
-body.glasswhite .top:has(#lightmenu:not([hidden])){z-index:5}
+
+
 .gmenu-hd{font-family:var(--num);font-size:11px;font-weight:400;color:var(--dim);
  margin-bottom:8px}
 .gmenu .seg{width:100%;justify-content:space-between}
 .gmenu .seg button{flex:1 1 0;justify-content:center}
-/* .gmenu-p is gone, 17 November, with the paragraph it styled (see the
-   comment at shell/body.html's #lightmenu): no markup emits that class
-   any more, so the rule goes with it rather than stand here unused. */
-body.punch .gmenu{background:var(--panel-2);border-color:transparent;
- -webkit-backdrop-filter:none;backdrop-filter:none}
-body.punch .gmenu::before{display:none}
+
+
+
 .btn{background:var(--panel-2);border:1px solid var(--edge);color:var(--ink);border-radius:999px;
  min-height:var(--tap);padding:9px 17px;font-size:14px;font-family:var(--sans);font-weight:400;cursor:pointer;transition:all var(--t-micro) var(--ease-out)}
 .btn:hover{background:var(--sunk);border-color:var(--edge-2)}
@@ -1772,19 +1362,13 @@ body.tab-field #lpanel.panel.sc::after{display:none}
  background:color-mix(in srgb,var(--c) 17%,transparent);
  padding:4px 9px 4px 9px;white-space:nowrap}
 .cr.hot .v{background:var(--alarm-soft)}
-/* PUNCH FILLS. Ruled. The whole argument of this lighting is that nothing is
-   outlined and everything is solid, and the one place it was still washing was
-   the object the product reads most: the value pill. It is solid now, in the
-   seat's own colour, with dark ink on it, and the figure itself goes up a
-   weight so the number carries the chip rather than sitting inside it. */
-body.punch .cr .v{background:var(--c);color:var(--on-flat);font-weight:600;
- letter-spacing:.01em}
-body.punch .cr.hot .v{background:var(--alarm);color:#fff}
-body.punch .cr{background:transparent;border-color:transparent;padding-right:3px}
-body.punch .cr .ring .gl svg{stroke:var(--c);opacity:1}
-/* and every other figure on a Punch surface, which were all one weight down */
-body.punch .s-nv,body.punch .fig .v,body.punch .stk-r b,body.punch .s-ch b,
-body.punch .tp{font-weight:600}
+
+
+
+
+
+
+
 /* A RING WITH NO VALUE IS JUST A RING. knowledge.js uses cr() with raw:'' as a
    colour marker beside a row name, and now that the value is a pill an empty
    value painted an empty pill next to it. Nothing to say, nothing drawn. */
@@ -1966,10 +1550,9 @@ body.punch .tp{font-weight:600}
 .s-nparts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px;
  margin-top:10px}
 .s-npart{display:flex;align-items:center;gap:13px;padding:8px 10px;min-width:0}
-/* Punch flattens the two surfaces this page leans on. */
-body.punch .s-gl:hover,body.punch .s-row:hover,body.punch .s-nrow:hover,
-body.punch .s-chip:hover,body.punch .s-dom:hover{background:var(--panel-2)}
-body.punch .s-row{border-bottom-color:transparent}
+
+
+
 
 .crlab{font-size:14.5px;font-weight:400;margin-left:11px;color:var(--ink)}
 .crrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -2371,9 +1954,9 @@ body.rm .lb::before,body.rm .lb svg{transition:none}
 .fb-enter .fb-arc .val{animation:fbArc 380ms var(--ease-out) both;
  animation-delay:calc(var(--i,0) * 34ms + 90ms)}
 .fb-hold .fb-orb,.fb-hold .fb-arc .val{animation-play-state:paused}
-body.punch .fb-b.on .fb-orb{background:var(--c)}
-body.punch .fb-b.on .fb-gl svg{stroke:var(--on-flat)}
-body.punch .fb-v{background:var(--c);color:var(--on-flat);border-color:var(--c)}
+
+
+
 /* ---- the folded panel and the depth menu float under their circle ---- */
 .fb-float{position:fixed;z-index:40;border-radius:16px;padding:10px;color:var(--ink);
  background:var(--fb-glass-on);
@@ -2631,7 +2214,7 @@ body:not(.tab-field) .fdock{display:none}
  border-color:color-mix(in srgb,var(--c) 55%,transparent)}
 .rb-orbs .off .fb-v{background:var(--fb-pillbg);color:var(--dim);border-color:color-mix(in srgb,var(--ink) 22%,transparent)}
 .rb-orbs .off .fb-nm{color:var(--dim)}
-body.punch .fdock .rb-orbs .rb-orb{border-color:transparent;box-shadow:none}
+
 /* THE MARK FILLS ITS TILE, 5 December, the owner: "those icons are really
    tiny, and the buttons are really large ... make them larger so that they
    fill in their kind of button space." The team's pick (Petra Nikau on
@@ -2804,9 +2387,9 @@ body.quiet .rel-fs>.rel-far,body.rm .rel-fs>.rel-far{animation:none;transition:n
    padding is stated once. Two .kb rules both setting padding is a rule that
    depends on which one loses, which the design gate now refuses. */
 .kb b{color:var(--ink);font-family:var(--num);font-weight:500;margin-right:4px}
-body.punch .kb{border-color:transparent;background:var(--panel-2)}
-/* the wheel is the main graphic. in Punch it carries a fifth more colour. */
-body.punch canvas#cv{filter:saturate(1.2)}
+
+
+
 /* .gate-r .ad-m set the gate rows' multiplier, x0.70, at the right edge. The
    rows no longer print it, because nothing held is multiplied by a gate
    (engine/verp.js), so the rule had nothing left to style. */
@@ -2855,7 +2438,7 @@ body.punch canvas#cv{filter:saturate(1.2)}
 .crb.md .crb-g{width:44px;height:44px}
 .crb.md .crb-g svg{width:20px;height:20px;stroke-width:1.6}
 .crb.md .crb-v{font-size:12.5px;padding:2px 7px}
-body.punch .crb-v{border-color:transparent;background:var(--c);color:var(--on-accent)}
+
 /* a badge needs room at its lower right, which a tight row does not give it */
 .ad-r{column-gap:14px}
 .ad-r.static{cursor:default}
@@ -2952,7 +2535,7 @@ body.punch .crb-v{border-color:transparent;background:var(--c);color:var(--on-ac
    rings the circle as it rings DQ's, 3 out. It came back to the stage with
    the readout, round LR, and the capsule is its one edge there. */
 .acc-b:hover{background:transparent}
-body.flat .acc .acc-l{background:transparent}
+
 .acc-b:focus-visible{outline:none}
 .acc-b:focus-visible .cr{outline:2px solid var(--accent);outline-offset:3px}
 /* AND ITS VALUE PILL IS MADE OF THE GROUND, as the bar's are. The orb's pill
@@ -2961,7 +2544,7 @@ body.flat .acc .acc-l{background:transparent}
    pill came out pale lilac carrying the glass's pale ink, measured on the
    first cut of round LR. The bar's own pill, .fb-v, mixes into --fb-pillbg,
    which follows the ground, and so does this. Punch keeps its solid fill. */
-body:not(.punch) #acc .cr .v{background:color-mix(in srgb,var(--c) 30%,var(--fb-pillbg))}
+body #acc .cr .v{background:color-mix(in srgb,var(--c) 30%,var(--fb-pillbg))}
 body:not(.tab-field) .acc{display:none}
 .acc-n{font-family:var(--num);font-size:34px;font-weight:400;line-height:1;color:var(--gold)}
 .acc-n small{font-size:16px;opacity:.6;margin-left:2px}
@@ -3089,7 +2672,7 @@ body:not(.tab-field) #railtop{display:none}
 .rt-cell{display:inline-flex;align-items:center;gap:6px;
  padding:0 10px 0 4px;box-shadow:inset 0 0 0 1px var(--edge);
  border-radius:var(--r-xs)}
-body.punch .rt-cell{box-shadow:none;background:var(--panel-2)}
+
 /* inside the capsule the capsule is the edge, so the cell's own inset edge
    would be a second outline one pixel inside the first */
 .railtop .rt-cell{box-shadow:none;background:transparent;border-radius:999px;padding-right:14px}
@@ -3174,7 +2757,7 @@ body:not(.tab-summary) #lpanel .lsec-hd:hover{background:var(--sunk);border-colo
 body:not(.tab-summary) #lpanel .lsec-hd:active{transform:scale(.985)}
 body:not(.tab-summary) #lpanel .lsec.open>.lsec-hd{border-color:color-mix(in srgb,var(--gold) 40%,var(--edge))}
 body:not(.tab-summary) #lpanel .lsec[data-sec=energetics]>.lsec-hd{width:calc(100% - 52px)}
-body.punch:not(.tab-summary) #lpanel .lsec-hd{border-color:transparent}
+
 /* EXCEPT PSYCHOSPIRITUAL, 1 December: a header and not a button, his words
    "a plain header, not a dropdown", so it takes none of the button's ground,
    edge, hover or press above. Measured on the first build of the change: it
@@ -3254,7 +2837,7 @@ body:not(.tab-summary) #lpanel .lsec.ps-plain>.lsec-hd:active{padding:0 2px;back
 .lsec.re .lsec-hd{color:var(--ink)}
 .lsec.re.open .lsec-hd{color:var(--gold)}
 .lsec.re .lsec-ic{color:var(--gold)}
-body.punch .lsec.re{box-shadow:none;background:var(--panel-2)}
+
 /* ---- ROOT ENERGETICS, READ ACROSS. ui/rootsum.js. ---- */
 .rs-lead,.rs-none{font-size:13px;line-height:1.6;color:var(--mid);margin:0 0 10px}
 .rs-go{margin:0 0 6px}
@@ -3542,7 +3125,7 @@ body.tab-know:has(#know) .mid>.col{display:none}
    Snow and 4.18 on Glass white against the 4.5 text floor, because paper is
    not white; white is, and it clears it. Fixed for the same reason the dark
    ink is fixed. */
-body.snow .rootb[aria-pressed=true],body.glasswhite .rootb[aria-pressed=true]{color:#FFFFFF}
+body.snow .rootb[aria-pressed=true]{color:#FFFFFF}
 /* THE MARK SITS ABOVE THE NAME, which is why .rootb is a column. The chip
    was one line of text; stacked, it measures 51.6 tall against 44, which is
    seven and a half pixels across one row, paid back seven times over by the
@@ -4280,7 +3863,7 @@ body.rm .ins-dot i,body.rm .ins-pb{transition:none}
  align-items:start}
 .set-sec{display:flex;flex-direction:column;gap:9px;padding:17px 19px;
  border:1px solid var(--edge);border-radius:var(--r-s);background:var(--panel)}
-body.punch .set-sec{background:var(--panel-2);border-color:transparent}
+
 /* ============================================================
    THE SUMMARY. Plate, reading with a home, output row, information panel.
    ============================================================ */
@@ -4329,7 +3912,7 @@ body.punch .set-sec{background:var(--panel-2);border-color:transparent}
 .s-out-n{font-size:16px;font-weight:500;color:var(--ink);line-height:1.25}
 .s-out-s{font-size:13px;color:var(--dim);line-height:1.5}
 .s-oact{margin-top:6px;align-self:flex-start}
-body.punch .s-readbox,body.punch .s-out{background:var(--panel-2);border-color:transparent}
+
 @media (max-width:1100px){.s-cols{grid-template-columns:1fr}}
 /* THE COMPASS CONTROLS ARE THE GLASS BAR'S CIRCLES NOW, round OJ, and the text
    pills that stood here, .cn-b and its mark .cn-ic, are gone with the words
@@ -4537,9 +4120,7 @@ body.punch .s-readbox,body.punch .s-out{background:var(--panel-2);border-color:t
  transition:background .12s cubic-bezier(.22,1,.36,1), color var(--t-micro) var(--ease-out), border-color var(--t-micro) var(--ease-out)}
 .cn-b:hover{background:var(--panel-2);color:var(--ink)}
 .cn-b.on{border-color:var(--accent);color:var(--accent);font-weight:500}
-/* the switch's mark before its word, LO, CN_IC in ui/cone.js. Its own class,
-   because the seat buttons in the same class carry a ring in their seat's
-   colour that a rule on every svg in .cn-b would have turned to ink */body.punch .cn-b{border-color:transparent;background:var(--panel-2)}
+
 /* the Story's segmented choices, the sort and the pace. The release settings
    they were first written for went into the Story's third column, round IJ,
    and the rows, the list and the foot that held them went with it.
@@ -4552,10 +4133,9 @@ body.punch .s-readbox,body.punch .s-out{background:var(--panel-2);border-color:t
  display:inline-flex;align-items:center;justify-content:center}
 .st-rb:hover{background:var(--panel-2);color:var(--ink)}
 .st-rb.on{border-color:var(--accent);color:var(--accent);font-weight:500}
-body.punch .st-rb{border-color:transparent;background:var(--panel-2)}
-/* the bank and the vault are outlined pills everywhere else, and Punch takes
-   the outline off, which left them as two words floating in the header */
-body.punch .st-ico{border-color:transparent;background:var(--panel-2)}
+
+
+
 
 /* ---------- games ---------- */
 /* the games header keeps the stacked block and the wrapping chip row the
@@ -4588,7 +4168,7 @@ body.punch .st-ico{border-color:transparent;background:var(--panel-2)}
 .gm-card.mt{aspect-ratio:1/1}
 .gm-card.mt svg{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .gm-back{width:22px;height:22px;border-radius:50%;border:1.6px solid var(--edge-2);opacity:.6}
-body.punch .gm-back{border-color:var(--panel);background:var(--panel)}
+
 .gm-cn{font-size:12.5px;font-weight:500;text-align:center;line-height:1.25}
 .gm-cb{font-size:10.5px;color:var(--dim)}
 .gm-tick{font-size:10.5px;color:var(--dim);letter-spacing:.05em}
@@ -4711,7 +4291,7 @@ body:not(.tab-field) .keylo{display:none}
    on the well's own ground, as the Field's do under its picture */
 @media (max-width:720px){
  .cn-zoom{position:static;justify-content:flex-end;padding:6px 24px 2px 10px;background:var(--sunk)}
- body.lumen .cn-zoom{background:#101010}
+ 
  .cn-zoom .fb-grp{flex-direction:row}}
 /* THE OVERLAYS SIT ON THE FIGURE, UPPER LEFT, AND HOW IT IS DRAWN UPPER RIGHT.
    Ruled, and now the Field's own two corners, round OJ: the glass bar's
@@ -4752,7 +4332,7 @@ body:not(.tab-field) .keylo{display:none}
  background:var(--panel-2);cursor:pointer;
  transition:border-color var(--t-micro) var(--ease-out)}
 .cn-gr:hover{border-color:var(--edge-2)}
-body.punch .cn-gr{border-color:transparent}
+
 .cn-gh{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .cn-spans{display:flex;gap:3px;flex-wrap:wrap}
 /* MIN WIDTH AS WELL AS MIN HEIGHT. "Day" is a three character label and came
@@ -4772,7 +4352,7 @@ body.punch .cn-gr{border-color:transparent}
 .cn-gmore{display:block;width:100%;min-height:var(--tap);margin-top:10px;
  background:transparent;border:0;border-top:1px solid var(--edge);color:var(--accent);
  font-family:var(--sans);font-size:12.5px;cursor:pointer;text-align:left;padding:9px 0 0}
-body.punch .cn-gmore{border-top-color:var(--panel)}
+
 @media (max-width:1180px){
  .cone-body{grid-template-columns:1fr}
  .cone-cv{height:min(46vh,380px)}}
@@ -4817,7 +4397,7 @@ body.punch .cn-gmore{border-top-color:var(--panel)}
 /* ---------- the letting go deck ---------- */
 .card{width:min(380px,calc(100% - 32px));background:var(--panel);border:1px solid var(--edge);
  border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
-body.punch .card{border-color:transparent}
+
 .card-hd{display:flex;justify-content:space-between;align-items:baseline;
  border-bottom:1px solid var(--edge);padding-bottom:10px}
 .card-rk{font-family:var(--num);font-size:26px;font-weight:500;color:var(--c)}
@@ -5172,8 +4752,8 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
 /* the keys' pill, over the icon's corner now that the tile's own foot holds
    the word */
 .bm-pt .fb-v{left:auto;bottom:auto;top:-6px;right:-6px;z-index:1;pointer-events:none}
-/* Punch outlines nothing: the tile is solid there, as every pm-lb is */
-body.punch .bm-pt{border-color:transparent}
+
+
 .pm-aura{position:absolute;inset:-18%;pointer-events:none;z-index:0;filter:blur(40px);
  transition: opacity var(--t-context) var(--ease-out), background var(--t-context) var(--ease-out)}
 .pm-svg{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
@@ -6111,30 +5691,8 @@ body.rm.tab-story:not(.st-full) #stage::before{animation:none}
    The ambient wash (#stage::before above) turned it rgb(227,226,227); Snow is #FFFFFF. */
 body.snow.tab-story:not(.st-full) #stage::before{display:none}
 body.snow.tab-story:not(.st-full) #stage{border-color:var(--f-hair)}
-/* GLASS BLUE'S HOME SCREEN READ AS A PATCH OF THE OLD LIGHT MODE, 18 November.
-   Discover is where the app opens, and the wash above painted it a dusty
-   mauve (212,205,206 at a pixel of the hero) inside a cool bar and a cool
-   page. Cause: it mixes in oklch, and an oklch mix interpolates HUE as well as
-   lightness. The ambient core is a warm near black and Glass blue's ground is
-   a cool pale blue, about half a turn of hue apart, so the short way round
-   the hue wheel lands on pink, whatever the chroma left over is. Glass white
-   never showed it because its ground is warm too, so the two hues sit close.
-   The same two gradients are stated again in srgb for Glass blue only, which
-   has no hue to interpolate: the core darkens the pale blue and the blue stays
-   (205,210,214). The seat wash on top keeps oklch, where it mixes a colour
-   with transparent and so has one hue to carry. Colour only: the sizes, the
-   stops, the percentages, the drift and the reduced motion rule above are
-   untouched, and Glass white's own wash is not edited at all. tests/
-   glassblue.js reads the hero, blank and loaded, at both widths. */
-body.glassblue.tab-story:not(.st-full) #stage::before{
- background:
-  radial-gradient(105% 115% at 50% 50%,
-    color-mix(in oklch,var(--seat,transparent) calc(var(--seat-w,0)*10%),transparent) 0%,
-    transparent 75%),
-  radial-gradient(115% 125% at 50% 50%,
-    color-mix(in srgb,rgb(var(--uni-amb-core)) 15%,var(--bg)) 0%,
-    color-mix(in srgb,rgb(var(--uni-amb-edge)) 8%,var(--bg)) 60%,
-    var(--bg) 100%)}
+
+
 /* The Story hero no longer mounts the cloud (rule 298, ui/unicloud.js), so its translucency rule is gone. */
 /* AND #stjr GOES QUIET WHERE THE STAGE NOW CARRIES IT, so the wash never
    paints twice: once behind her (above) and once again in the box she
@@ -7644,7 +7202,7 @@ body:not(.tab-story) .st-lrail,body.tab-story:not(.st-full) .st-lrail{display:no
    Dark needs .78, because the band is one surface step lighter than the
    rail in Dark and the glyph needs a little more to clear 3:1 on it. */
 #stleft{--rail-rest:var(--dim);--rail-rest-op:.78}
-body.snow #stleft,body.glasswhite #stleft{--rail-rest:var(--mid);--rail-rest-op:.70}
+body.snow #stleft{--rail-rest:var(--mid);--rail-rest-op:.70}
 #stleft .st-pl-row{background:var(--panel);border-radius:12px;padding:4px 6px;gap:2px}
 #stleft .st-pl-row .st-pl{position:relative;
  width:100%;height:var(--rail-row,36px);aspect-ratio:auto;flex:1 1 0;
@@ -8538,9 +8096,8 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
    reads r.loaded), so the low end of this band is rarely drawn. */
 .ip.kid{background:color-mix(in srgb,var(--c) calc(42% + var(--d)*24%),transparent);
  border-color:color-mix(in srgb,var(--c) calc(76% + var(--d)*18%),transparent)}
-/* Punch mixes against the panel rather than against transparency, because
-   nothing in Punch is see through. Same two numbers, same direction. */
-body.punch .ip.kid{background:color-mix(in srgb,var(--c) 68%,var(--panel-2))}
+
+
 /* pending. the sniffer has found it, nothing is committed. */
 .ip.ghost{background:transparent;border-style:dashed;
  border-color:color-mix(in srgb,var(--c) 45%,transparent);color:var(--mid)}
@@ -8953,18 +8510,18 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
    done its job and a birth moment does not change. */
 .iq-sealed{display:flex;align-items:center;gap:16px;padding:13px 15px;margin-bottom:12px;
  border-radius:var(--r-s);background:var(--panel-2);border:1px solid var(--edge)}
-body.punch .iq-sealed{border-color:transparent}
+
 .iq-sl-l{flex:1 1 auto;min-width:0}
 .iq-sl-nm{font-size:17px;font-weight:400;color:var(--ink);margin-top:5px;letter-spacing:.01em}
 .iq-sl-bt{font-size:12.5px;color:var(--dim);margin-top:3px}
 .iq-sl-gap{font-size:12.5px;color:var(--sacral);margin-top:4px}
 .iq-seal-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
  margin-top:14px;padding-top:13px;border-top:1px solid var(--edge)}
-body.punch .iq-seal-r{border-top-color:var(--panel-2)}
+
 .iq-seal-n{font-size:12.5px;color:var(--dim)}
 .iq-seal-r .btn[disabled]{opacity:.45;cursor:not-allowed}
 .iq-seed{margin-top:13px;padding-top:13px;border-top:1px solid var(--edge)}
-body.punch .iq-seed{border-top-color:var(--panel-2)}
+
 .iq-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
 .iq-f{display:flex;flex-direction:column;gap:6px;min-width:0}
 .iq-f label{font-size:11px;color:var(--dim);font-weight:600}
@@ -8984,8 +8541,8 @@ body.punch .iq-seed{border-top-color:var(--panel-2)}
 .iq-ck input{width:18px;height:18px;accent-color:var(--accent);
  padding:13px;margin:-13px;background-clip:content-box;flex:0 0 auto}
 .iq-ck{cursor:pointer}
-body.punch .iq-who{border-color:transparent}
-body.punch .iq-f input,body.punch .iq-f select{border-color:transparent}
+
+
 .iq-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:15px 17px;
  border-radius:var(--r-s);background:var(--panel-2);border:1px solid var(--edge)}
 .iq-cq b{display:block;font-family:var(--num);font-size:38px;font-weight:400;line-height:1;
@@ -9007,7 +8564,7 @@ body.punch .iq-f input,body.punch .iq-f select{border-color:transparent}
 .iq-accg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .iq-accp{padding:14px 15px 15px;border-radius:var(--r-s);background:var(--panel-2);
  border:1px solid var(--edge);border-top:2px solid var(--gold)}
-body.punch .iq-accp{border-color:transparent;border-top-color:var(--gold)}
+
 .iq-accp p{font-size:13px;line-height:1.7;color:var(--mid);margin:8px 0 0}
 .iq-accw{font-size:13px;line-height:1.7;color:var(--dim);margin:11px 0 0;max-width:86ch}
 @media (max-width:1180px){.iq-accg{grid-template-columns:1fr}}
@@ -9017,11 +8574,11 @@ body.punch .iq-accp{border-color:transparent;border-top-color:var(--gold)}
 .iq-seg{border-radius:var(--r-s);padding:0 0 2px;
  background:color-mix(in srgb,var(--c) 4%,var(--panel));
  border:1px solid color-mix(in srgb,var(--c) 22%,var(--edge))}
-body.punch .iq-seg{border-color:transparent;background:color-mix(in srgb,var(--c) 9%,var(--panel))}
+
 .iq-sh{display:flex;align-items:baseline;gap:10px;padding:12px 15px 11px;
  background:color-mix(in srgb,var(--c) 9%,transparent);
  border-bottom:1px solid color-mix(in srgb,var(--c) 26%,var(--edge))}
-body.punch .iq-sh{border-bottom-color:transparent}
+
 .iq-shn{font-size:15px;font-weight:500;color:var(--c);letter-spacing:.01em}
 .iq-shd{font-size:12.5px;color:var(--dim)}
 /* TWO LAW CARDS ACROSS, NOT THREE QUESTIONS ACROSS. Drawn by the owner, and
@@ -9063,7 +8620,7 @@ body.punch .iq-sh{border-bottom-color:transparent}
 .iq-qc{border-radius:var(--r-xs);padding:11px 3px 6px;min-width:0;
  background:color-mix(in srgb,var(--c) 19%,var(--panel-2));
  border:1px solid color-mix(in srgb,var(--c) 40%,var(--edge))}
-body.punch .iq-qc{border-color:transparent;background:color-mix(in srgb,var(--c) 26%,var(--panel-2))}
+
 .iq-qt{font-size:13.5px;line-height:1.55;color:var(--mid);margin:0 5px 9px;font-weight:300}
 .iq-qt em{display:block;margin-bottom:5px;color:var(--c);font-style:normal}
 /* six across, two rows, and the ten is wide because it is the anchor the note
@@ -9087,7 +8644,7 @@ body.punch .iq-qc{border-color:transparent;background:color-mix(in srgb,var(--c)
    tap floor. */
 .iq-sl{display:grid;grid-template-columns:repeat(11,1fr);
  border-radius:var(--r-xs);overflow:hidden;box-shadow:inset 0 0 0 1px var(--edge)}
-body.punch .iq-sl{box-shadow:none}
+
 .iq-n{min-height:var(--tap);border:0;border-right:1px solid var(--edge);
  background:var(--sunk);color:var(--mid);font-family:var(--num);font-size:13px;font-weight:500;cursor:pointer;transition:background var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
 .iq-n:last-child{border-right:0}
@@ -9107,7 +8664,7 @@ body.punch .iq-sl{box-shadow:none}
    ============================================================ */
 .rel{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
  background:rgba(8,9,13,.76);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-body.snow .rel{background:rgba(238,237,233,.82)}
+body.snow .rel{background:rgba(238,241,242,.82)}
 .rel-card{width:min(560px,93vw);max-height:88vh;overflow-y:auto;padding:30px 32px;
  border-radius:var(--r);background:var(--panel);border:1px solid var(--edge);
  box-shadow:0 26px 64px rgba(0,0,0,.5);text-align:center}
@@ -9207,7 +8764,7 @@ body.snow .rel{background:rgba(238,237,233,.82)}
    nothing, so the hairline goes there too and the gap does the parting. */
 .rel-card .ac-tog{margin-top:18px;padding:12px 0 0;border-bottom:0;
  border-top:1px solid var(--edge);text-align:left}
-body.punch .rel-card .ac-tog{border-top-color:transparent}
+
 .rit-card{width:min(640px,94vw);text-align:left}
 .rit-card .rel-node,.rit-card .rel-sub{text-align:left}
 .rit-from{font-family:var(--num);font-size:12.5px;color:var(--gold);margin:10px 0 3px}
@@ -9422,28 +8979,16 @@ body.tip-sheet [data-tip-t].tip-open{
  box-shadow:0 0 0 2px var(--c,var(--accent));
  border-radius:var(--r-xs)}
 
-/* PUNCH. Nothing is outlined, so --edge is transparent and the hairline
-   vanishes. The separation becomes a solid step, the same move every other
-   Punch control makes. */
-body.punch{--tip-bg:var(--panel-2); --tip-edge:transparent}
-/* GLASS. --panel is rgba there. The tooltip states the composited value as an
-   opaque colour instead, because it floats over the wheel and gate 13 will
-   not let it carry a backdrop-filter to earn its translucency. */
-body.glass{--tip-bg:#151922; --tip-edge:rgba(255,255,255,.17);
- --tip-shadow:0 10px 24px rgba(0,0,0,.46)}
-body.glasswhite{--tip-bg:#F6F6F4; --tip-edge:rgba(20,22,28,.18);
- --tip-shadow:0 10px 24px rgba(20,22,28,.13)}
-/* GLASS BLUE. Its tooltip ground is the colour its own top bar lands on,
-   238,243,249, as Glass white's is the one its top bar lands on, 246,246,244.
-   Stated after the Glass white line because both classes are on the body and
-   the later rule wins. */
-body.glassblue{--tip-bg:#EEF3F9; --tip-edge:rgba(20,24,34,.18);
- --tip-shadow:0 10px 24px rgba(20,26,36,.13)}
-/* Flat has no shadow anywhere. The tooltip does not get one either: its
-   separation is the one pixel edge, which Flat states at full strength. */
-body.flat{--tip-bg:#121419; --tip-edge:#2E333E; --tip-shadow:none}
-body.lumen{--tip-bg:#FFFFFF; --tip-edge:rgba(16,16,16,.22);
- --tip-shadow:0 10px 24px rgba(0,0,0,.14)}
+
+
+
+
+
+
+
+
+
+
 
 /* REDUCED MOTION. Opacity only, and still 120ms rather than none: a panel
    that appears with no elapsed time reads as a glitch rather than as an
@@ -9501,7 +9046,7 @@ body:not(.tab-know) #know{display:none!important}
 .av-side{min-width:0}
 .av-row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
 .av-card{background:var(--panel-2);border:1px solid var(--edge);border-radius:var(--r);padding:18px;min-width:0}
-body.punch .av-card{border-color:transparent}
+
 /* ============================================================
    THE ENERGY DIALS, 21 November, ui/avdials.js. Two rows of two, his words:
    "They need to be symmetrical and even on the same horizon line. I don't
@@ -9554,7 +9099,7 @@ body.punch .av-card{border-color:transparent}
 :is(#avbody,#avsum,#avnrg) .avd.down{transform:translateY(1px) scale(.985);transition-duration:var(--t-micro);transition-timing-function:var(--ease-out);
  box-shadow:inset 0 3px 10px rgba(0,0,0,.45),inset 0 -1px 0 color-mix(in srgb,var(--ink) 5%,transparent),0 1px 2px rgba(0,0,0,.3)}
 :is(#avbody,#avsum,#avnrg) .avd:focus-visible{outline:2px solid var(--c);outline-offset:3px}
-body.punch :is(#avbody,#avsum,#avnrg) .avd{border-color:transparent}
+
 .avd-g{position:relative;display:block;width:100%;max-width:172px;aspect-ratio:1}
 .avd-g>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .avd-f0{stop-color:color-mix(in srgb,var(--panel-2) 90%,var(--ink))}
@@ -9938,7 +9483,7 @@ body:not(.tab-masksview) #masksview{display:none!important}
 
    THE STAGE IS BLACK ON EVERY THEME. The page draws light, additively, so it
    needs a dark ground, and the paper themes' own ground made the points
-   invisible: Snow and Glass white kept #F2F1EC under the old pixel grids
+   invisible: Snow kept a warm paper under the old pixel grids
    because those were drawn for paper, and this is not. The controls on it are
    fixed light on dark for the same reason, and the rail beside it is the
    theme's own and reads in the theme's ink. */
@@ -9990,7 +9535,7 @@ body.tab-masksview #masksview{background:#0C0D12}
 /* and the same for the toggles: the coloured edge says on, the 16 pixel
    halo it carried with it was the same glow and is gone */
 .chp-ob[aria-pressed="true"]{color:#EFEDE8;border-color:var(--mc1,#7EB8D4);box-shadow:0 0 0 1px var(--mc1,#7EB8D4)}
-body.punch .chp-mk,body.punch .chp-ob{box-shadow:none}
+
 @media (prefers-reduced-motion:reduce){.chp-mk,.chp-ob{transition:none}}
 @media (max-width:700px){
  /* the stage is a block on a phone, in flow, so it needs a height of its own:
@@ -10188,8 +9733,8 @@ body.tab-energy #bmlrail,body.tab-compass #cnlrail,body.tab-energetics #enlrail{
 .bm-rail .fb-b:active{transform:scale(.97);box-shadow:inset 0 1px 2px var(--fb-shade)}
 .bm-rail .fb-b.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--edge-2));
  background:color-mix(in srgb,var(--accent) 14%,var(--panel-2))}
-/* Punch outlines nothing, as .bm-pt there: the ground alone carries it */
-body.punch .bm-rail .fb-b{border-color:transparent;box-shadow:none}
+
+
 /* A FIXED TWO LINE BOX FOR EVERY NAME, 29 November, top aligned, so a row
    where Hyper complexes and Super complexes break over two lines keeps the
    same top for its rings and its first line as a row where every name is
@@ -11358,8 +10903,8 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
 
 .cn-nr.front .cn-or,.cn-nr:hover .cn-or{color:var(--ink)}
 .cn-nr.front .fb-orb,.cn-nr:hover .fb-orb{background:var(--fb-glass-on)}
-body.punch .cn-nr.front .fb-orb{background:var(--c)}
-body.punch .cn-nr.front .fb-gl svg{stroke:var(--on-flat)}
+
+
 /* THE TYPE IS THE SEAT'S TOKEN LEANED TOWARD THE INK, ON EVERY GROUND. Measured
    on the first cut against each panel's own glass: Root's name read 4.45 and
    its inversion at the brand's seventy two per cent 2.86, under the 4.5 the
@@ -11634,15 +11179,14 @@ a.legal-a{color:var(--accent);text-underline-offset:3px;display:inline-block;
    object: the disc sits on the panel rather than sinking below it, and the
    seat is deepened toward ink so the track, drawn at eighty per cent, still
    clears 3 to 1 as a graphic on paper. */
-body.snow .ob-mk,body.glasswhite .ob-mk{--c:color-mix(in srgb,var(--c) 78%,var(--ink))}
-body.snow .ob-mk-dk,body.glasswhite .ob-mk-dk{fill:color-mix(in srgb,var(--c) 8%,var(--panel))}
+body.snow .ob-mk{--c:color-mix(in srgb,var(--c) 78%,var(--ink))}
+body.snow .ob-mk-dk{fill:color-mix(in srgb,var(--c) 8%,var(--panel))}
 /* a thin colour recedes on paper, so the resting seat ring on the figure
    carries more of itself there and the lit one keeps the same step to full */
-body.snow .obx-sr,body.glasswhite .obx-sr{stroke-opacity:.72}
-/* Punch draws nothing outlined: the disc goes solid at its own 26 per cent and
-   the track, an outline, goes. The arc stays, because it is a reading. */
-body.punch .ob-mk-dk{fill:color-mix(in srgb,var(--c) 26%,var(--sunk))}
-body.punch .ob-mk-tk{display:none}
+body.snow .obx-sr{stroke-opacity:.72}
+
+
+
 .ob-figsay{margin:0 0 12px;text-align:center;max-width:none}
 .ob-seatsay{margin-top:10px}
 .ob-foot{margin-top:16px;color:var(--dim);font-size:12.5px}
@@ -12134,9 +11678,9 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 .obx .ob-seat:focus-visible,.obx .ob-as>.ob-a:focus-visible,.obx .btn:not(.ob-back):focus-visible{
  outline:2px solid var(--k);outline-offset:calc(1px - var(--cut))}
 .obx .btn.pri:not(:disabled):focus-visible{outline-color:var(--on-accent)}
-body.punch .obx .ob-seat,body.punch .obx .ob-as>.ob-a,body.punch .obx .btn:not(.ob-back){--bf:var(--k);background-color:var(--panel-2)}
-body.punch .obx .ob-seat::before,body.punch .obx .ob-as>.ob-a::before,body.punch .obx .btn:not(.ob-back)::before{display:none}
-body.punch .obx .ob-seat.on,body.punch .obx .ob-as>.ob-a.on{color:var(--on-accent)}
+
+
+
 @media (prefers-reduced-motion:reduce){.obx .ob-seat,.obx .ob-as>.ob-a,.obx .btn:not(.ob-back){transition:none}}
 /* Ask and Feel chips carry no seat colour (engine/data/onboarding.js: "a
    feeling is not one place in the body"), so --k falls back to --accent for
@@ -12656,22 +12200,22 @@ body.tab-settings .mid .col{display:none}
 .ac-pane{min-width:0;display:flex;flex-direction:column;gap:14px}
 .ac-ph{font-size:20px;font-weight:400;color:var(--ink);letter-spacing:.005em;
  padding-bottom:10px;border-bottom:1px solid var(--edge)}
-body.punch .ac-ph{border-bottom-color:var(--panel-2)}
+
 .ac-lead{margin:0;font-size:14.5px;line-height:1.7;color:var(--ink);
  padding:13px 15px;border-radius:var(--r-s);background:var(--panel-2);
  border-left:3px solid var(--c)}
 .ac-grp{border:1px solid var(--edge);border-radius:var(--r-s);background:var(--panel);
  overflow:hidden}
-body.punch .ac-grp{border-color:transparent;background:var(--panel-2)}
+
 .ac-gh{padding:11px 15px 10px;font-size:12px;font-weight:600;color:var(--dim);
  letter-spacing:.06em;border-bottom:1px solid var(--edge)}
-body.punch .ac-gh{border-bottom-color:transparent}
+
 /* A ROW IS 56 AND NOT 44. Forty four is the floor a finger needs, not a target
    for a full width list row, and the rows this replaced measured 35. */
 .ac-row{display:flex;align-items:center;justify-content:space-between;gap:14px;
  min-height:56px;padding:9px 15px;border-bottom:1px solid var(--edge)}
 .ac-row:last-child{border-bottom:0}
-body.punch .ac-row{border-bottom-color:var(--panel)}
+
 .ac-rl{font-size:14px;color:var(--ink);font-weight:400;min-width:0}
 .ac-rl em{display:block;font-style:normal;font-size:12.5px;color:var(--dim);margin-top:3px}
 .ac-rv{font-size:13.5px;color:var(--mid);text-align:right;min-width:0}
@@ -12698,7 +12242,7 @@ body.punch .ac-row{border-bottom-color:var(--panel)}
 .ac-sw.on i::after{transform:translateX(18px);background:var(--accent)}
 .ac-gf{padding:11px 15px 13px;font-size:12.5px;line-height:1.65;color:var(--dim);
  background:var(--sunk);border-top:1px solid var(--edge)}
-body.punch .ac-gf{border-top-color:transparent;background:var(--panel)}
+
 /* DESTRUCTIVE IS A DECISION, NOT AN ALARM. Deleting on purpose is not
    something being wrong, so it does not wear the alarm colour. */
 .btn.dgr{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 52%,var(--edge))}
@@ -12784,15 +12328,11 @@ body.punch .ac-gf{border-top-color:transparent;background:var(--panel)}
    ============================================================ */
 /* above the phone width the strip still fits, so the fold, the main menu's
    lighting and the loader circle do not exist there */
-.navtog,.navlight,#pwrap{display:none}
-.navth{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-.navth button{display:flex;align-items:center;gap:9px;min-height:var(--tap);padding:0 11px;
- border:1px solid var(--edge);border-radius:var(--r-xs);background:transparent;color:var(--mid);
- font-family:var(--sans);font-size:13px;cursor:pointer;text-align:left}
-.navth button svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;
- stroke-linejoin:round;flex:0 0 auto}
-.navth button[aria-pressed=true]{background:var(--gold);border-color:transparent;
- color:var(--on-accent);font-weight:500}
+.navtog,#pwrap{display:none}
+
+
+
+
 /* THE NAMES ON ONE LINE. His words: "the names are really large on here too,
    they're wrapping onto a second line." The system picker set them in its own
    type across two lines; here each is the bar's 13 pixels on one line, and a
@@ -12834,12 +12374,9 @@ body.punch .ac-gf{border-top-color:transparent;background:var(--panel)}
  .top .tabnames-i{display:none}
  .top .tabnames-i:not(:checked)~#tabbar .tabtop .n{position:static;width:auto;height:auto;
   overflow:visible;clip:auto;clip-path:none}
- /* UNDO WAS HIDDEN ON A PHONE FIRST, on his words: "Undo, I've never used it,
-    and I don't see the purpose of it right now, so let's hide that in the
-    code." Round JZ carried it to every width, so the one rule is on
-    .histpair itself, above, and not repeated here. */
- /* the lighting menu leaves the bar for the main menu's lighting section */
- .top #lightwrap{display:none}
+ 
+ 
+ 
  /* THE FOLDED BAR IS A TAB. The surface's name in the pressed tab's accent
     and weight, on the strip's hairline, with the chevron saying it opens. */
  .top .navtog{display:flex;order:5;flex:1 1 100%;justify-content:space-between;
@@ -12885,7 +12422,7 @@ body.punch .ac-gf{border-top-color:transparent;background:var(--panel)}
  .top .srch{position:static}
  .top .srch.open .srch-q{position:absolute;left:10px;right:10px;top:calc(var(--tap) + 12px);
   width:auto;z-index:5}
- .top.navopen .navlight{display:block;order:7;flex:1 1 100%;padding:6px 2px 4px}
+ 
 
  /* THE POLES GO INTO THE PICTURE. His words: "The heaven and hell, that's
     clearly causing a problem, on both of these right now it shows up in the
@@ -12973,26 +12510,15 @@ body.punch .ac-gf{border-top-color:transparent;background:var(--panel)}
 @keyframes rlarcb{0%,100%{opacity:.6}50%{opacity:1}}
 body.quiet .ib.rl-hot .ib-arc,body.rm .ib.rl-hot .ib-arc,body.quiet .aw-c.rl-hot .ib-arc,body.rm .aw-c.rl-hot .ib-arc{animation:none}
 @media (prefers-reduced-motion:reduce){.ib.rl-hot .ib-arc,.aw-c.rl-hot .ib-arc{animation:none}}
-/* THE DISC IS ITS OWN GROUND IN EVERY LIGHTING. Glass, Punch and Lumen each
-   paint the square cell (a pane, a solid, a solid) and each fills a chosen
-   one with its seat colour. The cell is transparent in all three and the same
-   three moves are made on the disc: Glass a pane, Punch and Lumen a solid
-   that fills with the seat colour when chosen. Punch draws nothing as an
-   outline, so it has no ring round the rim: the reach of the blueprint is
-   the strength of the tint instead, which is the same number in its own
-   material. */
-body.glass .gdom>.ib,body.glass .g6>.ib,body.punch .gdom>.ib,body.punch .g6>.ib,
-body.lumen .gdom>.ib,body.lumen .g6>.ib{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
-body.glass .gdom>.ib:hover,body.glass .g6>.ib:hover,body.punch .ib[aria-pressed=true],body.punch .ib[data-r="2"],
-body.lumen .ib[aria-pressed=true],body.lumen .ib[data-r="2"]{background:transparent}
-body.glass .ib::before{background:rgba(255,255,255,.055)}
-body.glass .ib:hover::before{background:rgba(255,255,255,.10)}
-body.punch .ib::before,body.lumen .ib::before{background:var(--sunk)}
-body.punch .ib[aria-pressed=true]::before,body.punch .ib[data-r="2"]::before,
-body.lumen .ib[aria-pressed=true]::before,body.lumen .ib[data-r="2"]::before{background:var(--c,var(--accent))}
-body.punch .ib:not([aria-pressed=true]):not([data-r="2"])::before{
- background:color-mix(in srgb,var(--c,var(--accent)) calc(var(--v,0) * .32%),var(--sunk))}
-body.punch .ib .ib-arc,body.punch .ib::after{display:none}
+
+
+
+
+
+
+
+
+
 .rootb{position:relative}
 .rootb[data-lit="1"]::after,.rootb[aria-pressed=true]::after{content:"";position:absolute;inset:-3px;
  border-radius:calc(var(--r-xs) + 3px);border:1.5px solid var(--rc);pointer-events:none;
@@ -13540,7 +13066,7 @@ body.rm .cl-av.mv,body.quiet .cl-av.mv{animation:none}
 .cl-rail :is(.clr-t,.clr-pt,.clr-pole):hover{background:color-mix(in srgb,var(--st) 20%,var(--panel-2))}
 .cl-rail :is(.clr-t,.clr-pt,.clr-pole).front{background:color-mix(in srgb,var(--st) 26%,var(--panel-2));border-color:var(--st)}
 .cl-rail :is(.clr-t,.clr-pt,.clr-pole):active{transform:scale(.98)}
-body.punch .cl-rail :is(.clr-t,.clr-pt,.clr-pole){border-color:transparent;box-shadow:none}
+
 .cl-rail .clr-t,.cl-rail .clr-pole{margin:0 0 6px}
 .clr-paths{gap:6px}
 /* the one number: alone and in the seat's colour when open, in a pill with
@@ -13564,7 +13090,7 @@ body.punch .cl-rail :is(.clr-t,.clr-pt,.clr-pole){border-color:transparent;box-s
 .en-rail .fb-b:hover{border-color:var(--mid);background:color-mix(in srgb,var(--ink) 7%,var(--panel-2))}
 .en-rail .fb-b:active{transform:scale(.97)}
 .en-rail .fb-b.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--edge-2));background:color-mix(in srgb,var(--accent) 14%,var(--panel-2))}
-body.punch .en-rail .fb-b{border-color:transparent;box-shadow:none}
+
 /* THE PLAYGROUND IS MARKED AS ONE, on purpose: a dashed frame round the pane
    and one pill on the rail's head. The frame is inset so it never meets the
    stage's own edge, and it is the only dashed frame on the page. */
@@ -13621,14 +13147,8 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
   background:var(--bg);border:0;border-bottom:1px solid var(--f-hair);border-radius:0;box-shadow:none;
   -webkit-backdrop-filter:none;backdrop-filter:none}
  html>body .app>.top::before,html>body .app>.top::after{display:none}
- /* THE GLASS LIGHTINGS KEEP THEIR GLASS. The header is the page on Snow, the
-    comp's lighting, but on Glass, Glass white and Glass blue every surface is
-    the frosted pane over the wash, and a header painted --bg there was the
-    one flat, opaque band in a lighting made of glass: tests/glassblue.js
-    read it at 227,232,237 against the 238,243,249 Glass blue was drawn
-    with. Same band, same hairline, its fill and blur put back. */
- html>body:is(.glass,.glasswhite,.glassblue) .app>.top{background:var(--panel);
-  -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2)}
+ 
+ 
  /* the wordmark sits on the menu's row, the "Source OS" line under it went
     with rule 20 */
  html>body .app>.top .brand{height:calc(var(--tap) + 6px);margin-top:calc(var(--f-hp) - 5px);padding:0;align-self:flex-start}
@@ -13674,15 +13194,13 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
  html>body .app>.top>#psel,html>body .app>.top>.histpair,html>body .app>.top>.gwrap,
  html>body .app>.top>.srch,html>body .app>.top>#profbtn,
  html>body .app>.top>#guidebtn{margin-top:calc(var(--f-hp) - 2px)}
- html>body .app>.top #lightbtn,html>body .app>.top #srchbtn,html>body .app>.top #profbtn,
+ html>body .app>.top #srchbtn,html>body .app>.top #profbtn,
  html>body .app>.top #guidebtn,html>body .app>.top #ploadbtn{border-color:transparent;
   background:transparent;border-radius:999px;width:var(--tap);min-width:var(--tap);padding:0;
   justify-content:center}
- /* the lighting is one bare icon like the other three; its menu still
-    opens on the press and says it does (aria-haspopup), so the chevron
-    that made it a 68 pixel box goes */
- html>body .app>.top #lightbtn .chev{display:none}
- html>body .app>.top #lightbtn:hover,html>body .app>.top #srchbtn:hover,
+ 
+ 
+ html>body .app>.top #srchbtn:hover,
  html>body .app>.top #profbtn:hover,html>body .app>.top #guidebtn:hover{background:var(--nav-track)}
  /* THE PERSON PILL. The picker stays the native select it is, so loading a
     profile is unchanged, drawn as the comp's white pill with a hairline and
@@ -14043,7 +13561,7 @@ html body.tab-field #fieye,html body.tab-field #accbtn,html body.tab-field .fzoo
 html body.tab-field #fieye{width:44px!important;padding:0!important}
 html body.tab-field #fieye[aria-pressed=false]{background-color:#1B1714!important;color:#FFFFFF!important}
 html body.tab-field #fieye svg{width:16px;height:16px;display:block}
-html body.tab-field #fieye:hover,html body.tab-field #accbtn:hover,html body.tab-field .fzoom .fb-b:hover{background-color:#F3F1EE!important}
+html body.tab-field #fieye:hover,html body.tab-field #accbtn:hover,html body.tab-field .fzoom .fb-b:hover{background-color:var(--panel)!important}
 html body.tab-field #fieye[aria-pressed=false]:hover{background-color:#2A2522!important}
 html body.tab-field #fieye:focus-visible,html body.tab-field #accbtn:focus-visible,html body.tab-field .fzoom .fb-b:focus-visible{outline:2px solid #7EB8D4;outline-offset:-2px}
 html body.tab-field #accbtn .cr.orb,html body.tab-field .fzoom .fb-orb{display:flex!important;align-items:center;gap:8px;width:auto!important;height:auto!important;position:static!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
@@ -14423,7 +13941,7 @@ html body.tab-field #lpanel #spirit .sp-sysrow{margin-left:-3px;margin-right:-3p
 :is(#lpanel,#rpanel,.top) .ld-md{font-size:calc(12px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .ld-on{font-size:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .ld-next{font-size:calc(13px * var(--tk))}
-:is(#lpanel,#rpanel,.top) .navth button{font-size:calc(13px * var(--tk))}
+
 :is(#lpanel,#rpanel,.top) .rb2-n{font-size:calc(12px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .rb2-f .rb-ic{width:calc(13px * var(--tk));height:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .rb2-v{font-size:calc(15px * var(--tk))}
@@ -14559,7 +14077,7 @@ html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ihz-g:not(#_){width:
 .cs-m svg{width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
 .cs-b{display:grid;grid-template-rows:0fr}
 .cs-bi{overflow:hidden;min-height:0}
-.cs-r.open{background:#F4F2EF}
+.cs-r.open{background:var(--panel)}
 .cs-r.open .cs-bi{height:calc(50px * var(--tk))}
 .cs-r.open .cs-b{grid-template-rows:1fr}
 .cs-r.open .cs-nm{font-weight:600}
@@ -14573,7 +14091,7 @@ html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ihz-g:not(#_){width:
 .cs-p .cs-ic{flex:none;width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
 .cs-up{background:#52D7A4;color:#1B1714}
 .cs-dn{background:#DF4743;color:#FFFFFF}
-.cs-no{background:#ECE8E4;color:#6F675F;padding:0 10px;font-weight:500}
+.cs-no{background:var(--panel);color:#6F675F;padding:0 10px;font-weight:500}
 .cp{display:flex;flex-direction:column;min-height:0;color:#1B1714}
 .cp-sc{flex:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:18px 0 8px;display:flex;flex-direction:column;gap:20px}
 .cp-sc::-webkit-scrollbar{display:none;width:0;height:0}
@@ -14929,7 +14447,7 @@ html body.tab-energy .pm-well .bm-ctl{position:absolute;bottom:20px;z-index:5;he
  display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font:500 calc(15px * var(--tk))/20px var(--sans,'Onest',sans-serif);cursor:pointer;
  touch-action:manipulation;transition:background-color 160ms cubic-bezier(.4,0,.2,1),opacity 160ms cubic-bezier(.4,0,.2,1)}
 html body.tab-energy .pm-well .bm-ctl svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk));fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-html body.tab-energy .pm-well .bm-ctl:hover{background:#F3F1EE}
+html body.tab-energy .pm-well .bm-ctl:hover{background:var(--panel)}
 html body.tab-energy .pm-well .bm-ctl:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
 html body.tab-energy .pm-well .bm-eye{left:24px;width:44px}
 html body.tab-energy .pm-well .bm-eye[aria-pressed=false]{opacity:.55}
@@ -15924,15 +15442,6 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
     <button type="button" class="vt tabtop" data-tabk="12" aria-pressed="false" title="Clients. The people who have let you see their reading."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.6" cy="6.5" r="1.9"/><circle cx="5.6" cy="12" r="1.9"/><circle cx="5.6" cy="17.5" r="1.9"/><path d="M10.2 6.5h9.6M10.2 12h9.6M10.2 17.5h9.6"/></svg><span class="n">Clients</span></button>
    </div>
   </div>
-  <!-- THE MAIN MENU'S LIGHTING. GF, his words: "move the colour profiles like
-       Dark, Lumen, etc, to the lighting section in the main menu." On a phone
-       the lighting menu at the right of the bar goes and its choices
-       are here, under the tabs, each with its name beside its mark, filled
-       from LIGHTINGS and kept pressed by setLighting in ui/panels.js. -->
-  <div class="navlight" id="navlight">
-   <div class="gmenu-hd">Lighting</div>
-   <div class="navth" id="navthemes"></div>
-  </div>
   <div class="spacer"></div>
   <!-- "Whose field" is gone on the owner's ruling. It was a question the
        product asked itself out loud. The control is a profile picker, so it
@@ -15951,45 +15460,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
        on the right, which is where it now lives. -->
   <!-- The back and forward arrows were here and are gone, on the owner's
        ruling of 20 December: there is nothing to undo any more. -->
-  <!-- THE RIGHT HAND END, in the order the owner ruled it: the lighting menu,
-       then help, then the person. The three lighting buttons used to sit out
-       in the bar as a permanent segmented control, which is a setting taking
-       the width of a navigation item. They fold into one menu that names the
-       lighting it is currently on.
-       ROUND RB TOOK THE NAME OFF THE BUTTON. His words: "get rid of the word
-       dark for our lighting. I just want the icon." The word was not Dark's
-       own: it was whichever lighting is on, written by setLighting, so taking
-       it off for Dark alone would make the button grow a word the moment Snow
-       was chosen and shrink again on the way back. The icon is the button
-       now for every lighting, and the lighting that is on is said where it already
-       was, the pressed mark in the menu, and in the button's accessible name,
-       which setLighting keeps current. -->
-  <div class="gwrap" id="lightwrap">
-   <button class="vt gbtn" id="lightbtn" type="button" aria-expanded="false"
-    aria-haspopup="true" title="Lighting, Dark" aria-label="Lighting, Dark">
-    <svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.4L11.7 4.3L11 4.2L9.7 4.6L8 5.4L6.6 6.4L5.7 7.4L5.2 8.1L4.8 8.7L4.5 9.8L4.4 11.3L4.4 13.5L4.6 14.6L5 15.6L5.7 16.6L7 17.9L8 18.6L8.8 19L10.2 19.6L11.4 19.8L11.7 19.7L12 19.6L12.2 19.4L12.3 19.1L12.4 18.2L12.4 5.8L12.3 4.9Z" fill="#1B1714"></path><path d="M12 4.6L13.6 5.1L14.5 5.5L15.6 6.2L16.6 7L17.5 8.2L18.1 9.3L18.5 10.5L18.7 11.7L18.7 13L18.5 13.9L18.1 15.1L17.5 16.2L16.5 17.5L15.4 18.2L14.2 18.8L12.6 19.3L12.1 19.5L12.1 19.7L12.2 19.8L13 19.9L14.5 19.7L15.9 19.1L17.4 18.1L18.5 17L19.4 15.8L20.1 14.3L20.4 12.8L20.5 11.3L20.2 9.7L19.7 8.2L18.8 6.9L17.7 5.8L16.8 5.1L16.1 4.7L15 4.3L14.2 4.2L13.5 4.1L12.4 4.1L11.9 4.3L11.8 4.5Z" fill="#57504A"></path><path d="M20.9 5L21.6 4.4L22.7 3.2L22.7 2.8L22.4 2.5L22.2 2.5L21.8 2.6L20.6 3.8L20.1 4.4L20.1 4.8L20.4 5.1L20.6 5.1Z" fill="#A49B92"></path><path d="M21.4 12.6L22.1 12.7L23.6 12.6L24 12.2L24 11.8L23.6 11.4L23.4 11.4L22.1 11.3L21.2 11.4L21 11.6L20.8 12L21 12.4Z" fill="#A49B92"></path><path d="M20.1 19.9L20.6 20.6L21.9 21.7L22.2 21.7L22.5 21.7L22.7 21.5L22.9 21.3L22.9 21L22.9 20.7L22.7 20.5L21.8 19.4L20.9 18.7L20.3 18.7L19.9 19.1L19.9 19.4L19.9 19.7Z" fill="#A49B92"></path></svg>
-    <svg class="chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-     <path d="M6 9.5l6 5.5 6-5.5"/></svg></button>
-   <div class="gmenu" id="lightmenu" hidden>
-    <!-- THE PARAGRAPH BELOW THIS ROW IS GONE, 17 November, his words: "under
-         the lighting, there's a bunch of text. We don't need that. The user
-         can explore and figure out what kind of lighting scenario they want.
-         When I, whichever one they change, they see the name." It also
-         described four lightings by name on a menu that had grown to seven
-         (LIGHTINGS, ui/panels.js) without the sentence growing with it, the
-         same defect CLAUDE.md names against a count typed into a paragraph
-         the product then grows past. Nothing is added in its place: every
-         button in the row below already carries its own name as a real
-         tooltip (title and aria-label, both t[1], ui/panels.js), and the
-         lighting that is on is the bar's own button's name, "Lighting,
-         Dark" and so on, kept current on every choice by setLighting. A
-         person who presses a lighting sees its name the moment they hover
-         or focus either button, which is the existing affordance this
-         fix reuses rather than invents. -->
-    <div class="gmenu-hd">Lighting</div>
-    <div class="seg" id="themes"></div>
-   </div>
-  </div>
+  <!-- THE RIGHT HAND END: help, then the person. The lighting menu is gone, rule 282: Snow is the only lighting. -->
   <!-- THE PROFILE LOADER, A CIRCLE BESIDE HELP. GF, his words: "the load
        profiles ... should go on a button next to help, circular, small, just
        like the profile and the help button, and then when you press it, it
@@ -32782,7 +32253,7 @@ const S={dom:0,doms:[0],arcs:[0,1],roots:[],a1:0,a2:1,charge:{},law:{},
     on. Yeah, everything should start on." 3 is Blueprint, the preset that is
     every layer in LAYADD, so the first frame draws all of it and a press on
     the bar takes a layer away rather than having to find it. */
- theme:'dark',hover:null,pin:null,t:0,replace:{},
+ theme:'snow',hover:null,pin:null,t:0,replace:{},
  /* addr: an address-keyed additive layer, engine/sniff.js's applyStoryAddr.
     charge above is per fetter and spreads by susceptibility alone; this is
     the one place a story's own named address, not just its feeling, is
@@ -66123,8 +65594,8 @@ function unp(term,label,ctx){
    paper stage. setLighting in ui/panels.js reads this list to put the
    glasswhite class on both, and the ladders below read it so a third member
    is one entry here and not a hunt for every comparison to the string. */
-const GLASSWHITE_KIN=['glasswhite','glassblue'];
-/* AND IT KNEW ABOUT TWO OUT OF THREE. Glass white is paper, #E8E7E2 under
+/* GLASSWHITE_KIN is gone with Glass white and Glass blue, rule 282. */
+/* AND IT KNEW ABOUT TWO OUT OF THREE. Glass white was paper, a warm grey under
    rails at sixty two percent white, and it fell through to the dark palette,
    so every seat colour on it was drawn for a black panel: Connection's icon
    measured 1.59 to 1 against a 3 to 1 floor, and 5.14 after. It takes the
@@ -66137,9 +65608,7 @@ const GLASSWHITE_KIN=['glasswhite','glassblue'];
 var FLOW_MID={'Root':'#D14743','Sacral':'#AA6821','Solar':'#917401','Heart':'#00885C','Throat':'#0281A4','3rd Eye':'#5773C6','Crown':'#8C63C2'};
 function insFlowSw(b){return FLOW_MID[b]||seatCol(b);}
 function seatCol(b){
- var P = S.theme==='lumen' ? PAL_VIVID
-       : S.theme==='snow'||GLASSWHITE_KIN.indexOf(S.theme)>=0 ? PAL_LIGHT
-       : PAL;
+ var P = PAL_LIGHT;
  return P[b]||'var(--gold)';}
 /* THE ICON GRIDS, PUNCHED UP FIFTEEN PERCENT. The owner: "all our normal
    icons under Blueprint Domains, Primary, I think we want those punched up a
@@ -66194,11 +65663,10 @@ function icLift(hex){
    it worse, which nobody has ruled. So Lumen keeps ROOTCOL for the roots and
    the one accent for the archetypes until he does. */
 function icCol(b){
- if(S.theme==='lumen')return 'var(--gold)';
  var c=seatCol(b);
  return b==='Root'?c:icLift(c);}
 function rootCol(rn){
- return S.theme==='lumen'?ROOTCOL[rn]:icCol(ROOTSEAT[rn]);}
+ return icCol(ROOTSEAT[rn]);}
 /* A ROOT'S COLOUR EVERYWHERE THAT IS NOT THE RAIL'S GRIDS. rootCol above
    carries the grids' chroma lift, which was ruled for those icons, so the
    reading, the codex, the matrix and the domain chips take the plain seat,
@@ -66211,7 +65679,7 @@ function rootCol(rn){
    comes back empty, as ROOTCOL[name] did, so a caller's fallback still
    fires rather than a stray word being painted the accent. */
 function rootPlain(rn){
- return S.theme==='lumen'||!ROOTSEAT[rn]?ROOTCOL[rn]:seatCol(ROOTSEAT[rn]);}
+ return !ROOTSEAT[rn]?ROOTCOL[rn]:seatCol(ROOTSEAT[rn]);}
 function cr(band,pct,o){
  o=o||{};
  var size=o.size||'md', G=CRGEO[size]||CRGEO.md;
@@ -67306,7 +66774,7 @@ const mixc=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const lerp=(a,b,t)=>a+(b-a)*t;
 /* GLASS WHITE PAINTS ITS RENDER GROUND LIGHT and this said dark, so the
    wheel and the compass drew Dark's ink, halo, palette and wash onto
-   #F2F1EC. Measured on the Field with Gordon loaded: ink 1.14 to 1 against
+   a warm paper. Measured on the Field with Gordon loaded: ink 1.14 to 1 against
    its own ground, seat names 1.62 at worst, the accent 2.10. The whole
    canvas moves together, which is why it is this line and not a Glass white
    arm in bc() alone: bc() without the halo put dark names in a dark outline.
@@ -67315,14 +66783,8 @@ const lerp=(a,b,t)=>a+(b-a)*t;
    ink reads 1.06 to 1 on Snow, carried by the halo. That is Snow's own
    question and is left as shipped. Anything that must match the ground and
    not the lighting reads stageLight() below, as rings.js does. */
-const LIGHT=()=>S.theme==='snow'||GLASSWHITE_KIN.indexOf(S.theme)>=0;
-/* GLASS BLUE'S PAPER. The canvases carry a few light colours of their own: the
-   pale a quiet node washes toward, the plate behind a label, the halo a word
-   is stroked on. They are warm on Glass white because its stage is #F2F1EC,
-   and they would sit as warm patches on Glass blue's #E9EEF3 stage, so each
-   asks COOL() and takes its blue twin. Glass white and Snow read the same
-   values they always did. */
-const COOL=()=>S.theme==='glassblue';
+const LIGHT=()=>true;
+/* COOL() is gone with Glass blue, rule 282: its blue twins are Snow's own cool greys now. */
 /* what the Field's canvas actually sits on, read off the stage the way
    frMount in rings.js reads it. The stage carries no transition, so the
    answer is settled the moment the lighting's class lands. */
@@ -67341,9 +66803,7 @@ const GOLDC=()=>hx(LIGHT()?'#2F6E92':'#7EB8D4');
    lighting and it was not delivered. One ternary, and it is the same ladder
    seatCol uses so the two cannot drift apart again. */
 function bc(b){
- const P = S.theme==='lumen' ? PAL_VIVID
-         : LIGHT()           ? PAL_LIGHT
-         : PAL_FIELD;
+ const P = LIGHT() ? PAL_LIGHT : PAL_FIELD;
  return hx(P[b]);}
 /* A PATTERN'S PAINT ON A CANVAS, 27 November, his words: "Colour Field
    saboteurs by charge, not first address." The seat its charge sits in,
@@ -67354,7 +66814,7 @@ function bc(b){
    holds the most of it. tests/insightrail.js FIELD holds it. */
 function patBc(o){var b=patSeat(o); return b?bc(b):hx(GOLD);}
 function nodeCol(n){const base=bc(n.b),ld=clamp(n.disp/10,0,1);
- return mixc(mixc(base,LIGHT()?(COOL()?[229,234,240]:[238,236,230]):[150,160,180],.74),base,Math.pow(ld,.55));}
+ return mixc(mixc(base,LIGHT()?[238,241,242]:[150,160,180],.74),base,Math.pow(ld,.55));}
 /* ---- the one status writer ----
    Every surface reports through here so the wording, the timing and the
    announcement behave the same way wherever they come from.
@@ -76653,7 +76113,7 @@ function solCore(r,base){
     inside reads as inside. A dark base goes under it first, because a wash
     over the wheel's own web would let the chords show through the sphere. */
  if(open>0){g.beginPath();g.arc(CX,CY,cr0,0,TAU);
-  g.fillStyle=rgba(LIGHT()?(COOL()?[247,250,254]:[250,249,245]):[16,17,25],0.90*open);g.fill();}
+  g.fillStyle=rgba(LIGHT()?[255,255,255]:[16,17,25],0.90*open);g.fill();}
  g.beginPath();g.arc(CX,CY,cr0,0,TAU);g.fillStyle=rgba(gc,1-open*0.62);g.fill();
  g.lineWidth=Math.max(1.2,cr0*.05);g.strokeStyle=rgba(mixc(gc,[0,0,0],.45),.9);g.stroke();
  coreInside(r,cr0);
@@ -77433,7 +76893,7 @@ function drawWheel0(r,L){
     collide gate, which holds every label inside it at every depth. */
  R_EDGE=(L===3)?R.dom:shellR;
  /* the halo a word inside the ring is stroked on, the stage's own ground */
- const halo=LIGHT()?(COOL()?'rgba(247,250,254,.88)':'rgba(250,250,247,.88)'):'rgba(16,16,16,.82)';
+ const halo=LIGHT()?'rgba(255,255,255,.88)':'rgba(16,16,16,.82)';
 
  /* --- chain chords, C and D --- */
  PUL.length=0;
@@ -77799,7 +77259,7 @@ function drawWheel0(r,L){
     is right: the ring sits on #101010 there and already read 5.51, which the
     Snow palette would have taken down. Lumen draws as it shipped. */
  /* the default domain is not lit on unread either, see the archetype ring */
- lay('domains',()=>{const rootP=S.theme==='lumen'?null:(stageLight()?PAL_LIGHT:PAL);
+ lay('domains',()=>{const rootP=(stageLight()?PAL_LIGHT:PAL);
  for(let d=0;d<19;d++){
   const a0=d*(TAU/19)-Math.PI/2,a1=a0+TAU/19,am=a0+TAU/38,rn=DOMAINS[d].r;
   const c=hx(rootP?rootP[ROOTSEAT[rn]]:ROOTCOL[rn]),sel=!r.unread&&S.doms.indexOf(d)>=0,v=r.unread?0:DOMAIN[d];
@@ -78375,12 +77835,12 @@ function frMount(host,W_,H_,r){
  M.ink=M.light?[22,23,28]:[239,237,232];
  M.dim=mixc(M.ink,M.ground,.4);
  M.accent=hx(M.light?'#2F6E92':'#7EB8D4');
- var P=S.theme==='lumen'?PAL_VIVID:(M.light?PAL_LIGHT:PAL);
+ var P=M.light?PAL_LIGHT:PAL;
  M.seat=function(b){return hx(P[b]||PAL[b]||'#7EB8D4');};
  /* a root is its seat, on this same ground. Both pictures drew ROOTCOL, the
     Dark values, and on Glass white's paper a selected domain's mark measured
     1.77 to 1 against a 3 to 1 floor. Lumen draws as it shipped. */
- M.root=function(rn){return S.theme==='lumen'?hx(ROOTCOL[rn]):M.seat(ROOTSEAT[rn]);};
+ M.root=function(rn){return M.seat(ROOTSEAT[rn]);};
  /* THE SHADOW'S OWN COLOUR, for DQ where it shares the core with coherence.
     The Root washed 45 percent toward slate, which is nodeCol's grammar for a
     light charge and on Dark lands exactly on CE's #B9757B: weight, and not the
@@ -78392,7 +77852,7 @@ function frMount(host,W_,H_,r){
  /* nodeCol from ui/component.js, keyed on the same ground: a light address
     is its seat washed toward slate and takes its full hue as charge comes up */
  M.nodeCol=function(b,sq){var base=M.seat(b),ld=clamp(sq/10,0,1);
-  return mixc(mixc(base,M.light?(COOL()?[229,234,240]:[238,236,230]):[150,160,180],.74),base,Math.pow(ld,.55));};
+  return mixc(mixc(base,M.light?[238,241,242]:[150,160,180],.74),base,Math.pow(ld,.55));};
  var pad=FVIEW==='frames'?0:8,w={x0:pad,y0:pad,x1:W_-pad,y1:H_-pad};
  w.cx=(w.x0+w.x1)/2;w.cy=(w.y0+w.y1)/2;w.a=(w.x1-w.x0)/2;w.b=(w.y1-w.y0)/2;
  M.win=w;
@@ -78497,8 +77957,7 @@ function glowCss(r){
   return 'radial-gradient(circle at '+q[0]+'% '+q[1]+'%,rgba('+c[0]+','+c[1]+','+c[2]+','+a.toFixed(3)
    +') 0,rgba('+c[0]+','+c[1]+','+c[2]+',0) '+Math.round(46+dens*20)+'%)';}).join(',');}
 function glowApply(r){
- var b=document.body, off=b.classList.contains('punch')||b.classList.contains('flat');
- var css=off?'':glowCss(r);
+ var css=glowCss(r);
  var stage=document.querySelector('.stage'), cone=document.getElementById('cone'), emap=document.getElementById('emap');
  if(stage)stage.style.backgroundImage=(css&&S.tab===TAB.FIELD&&FVIEW==='wheel')?css:'';
  if(cone)cone.style.backgroundImage=css;
@@ -80374,7 +79833,7 @@ function pmHead(){return PMLAYER==='bands'&&(PMPICK==='crown'||PMPICK==='eye');}
 
    Every colour on this figure came from PMC, PMBANDS and ROOTCOL, which are
    the Dark values written once in the engine, so on Glass white the seven
-   seats and the domain ring were drawn for #101010 onto #F2F1EC paper.
+   seats and the domain ring were drawn for #101010 onto warm paper.
    Measured on Gordon, domains 2, 6, 10 and 17, 26 September: the seat rings
    at full stroke 1.60 to 1 at worst against a 3 to 1 floor, and the domain
    ring at its own .85 opacity 2.22. Snow read 4.68 and 4.95 and was right,
@@ -80389,7 +79848,6 @@ function pmHead(){return PMLAYER==='bands'&&(PMPICK==='crown'||PMPICK==='eye');}
    always drew. Lumen keeps it outright: it is the owner's own palette and
    whether it moves is his open question, the hold rootPlain keeps. */
 function pmPal(host){
- if(S.theme==='lumen')return PMC;
  for(var n=host;n&&n.nodeType===1;n=n.parentElement){
   var m=/rgba?\(([^)]+)\)/.exec(getComputedStyle(n).backgroundColor||'');
   if(!m)continue;
@@ -102015,7 +101473,6 @@ var AV_CSS=[
  '.avs-sb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:0 18px;border-radius:999px;border:1px solid transparent;background:none;color:var(--mid);font:inherit;font-size:15px;cursor:pointer}',
  '.avs-sb:hover{color:var(--ink)}',
  '.avs-sb.av-on{background:var(--panel-2);border-color:var(--edge-2);color:var(--ink)}',
- 'body.punch .avs-subs,body.punch .avs-sb.av-on{border-color:transparent}',
  /* the tags across the whole avatar, round LV, where the one line sat.
     Compact rows, one a seat, each a door back to that ring. */
  '.avh-tagsum{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 0}',
@@ -102027,7 +101484,6 @@ var AV_CSS=[
  '.avh-tsg-nm{font-weight:600;color:var(--c)}',
  '.avh-tsg-t{font-style:normal;color:var(--mid);padding:2px 8px;border-radius:999px;background:var(--panel-2)}',
  '.avh-tsg-more{color:var(--dim)}',
- 'body.punch .avh-tsg{border-color:transparent}',
  /* the hero */
  '.avh-orbit{fill:none;stroke:var(--edge-2);stroke-width:.3;stroke-dasharray:.5 1.5}',
  '.avh-halo{fill:none;stroke-width:.4;opacity:.7}',
@@ -102200,11 +101656,9 @@ var AV_CSS=[
  '.avs-ed .st-hl{border-color:color-mix(in srgb,var(--c) 55%,transparent)}',
  '.avs-ed:focus-within .st-hl{border-color:var(--c)}',
  '.avs-ed .st-ta:focus{border-color:transparent}',
- 'body.punch .avs-ed .st-hl{border-color:transparent;box-shadow:inset 3px 0 0 var(--c)}',
  '.avs-col .av-live .av-tags{margin:8px 0 0}',
  '.avs-col .av-live .av-p{font-size:14px;margin:8px 0 0}',
  '.avs-said{font-size:16px;line-height:1.6;color:var(--ink);margin:0;padding:12px 14px;border-radius:var(--r-s);background:var(--sunk);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}',
- 'body.punch .avs-said{border-color:transparent}',
  /* the tags. Each is two presses in one pill: the word finds its stories and
     the cross takes it off, and both are a full tap high. A replacement state
     wears the seat's colour, a pattern to release wears none. */
@@ -102213,7 +101667,6 @@ var AV_CSS=[
  '.avt-one{display:inline-flex;align-items:stretch;border-radius:999px;border:1px solid var(--edge-2);background:var(--sunk)}',
  '.avt-one.avt-emb{border-color:color-mix(in srgb,var(--c) 70%,transparent)}',
  '.avt-one.av-on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--sunk))}',
- 'body.punch .avt-one{border-color:transparent}',
  '.avt-t{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);padding:0 2px 0 14px;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;border-radius:999px 0 0 999px}',
  '.avt-emb .avt-t{color:var(--c)}',
  '.avt-t b{font-family:var(--num);font-weight:500;font-size:13px;color:var(--mid);min-width:14px;text-align:center}',
@@ -102407,7 +101860,6 @@ var AV_CSS=[
  '.avp-sb.av-on{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}',
  '.avp-say{margin:0;font-size:14px;color:var(--mid)}',
  '.avp-say b{color:var(--ink);font-weight:600;margin-right:4px}',
- 'body.punch .avp-blk,body.punch .avp-read{border-color:transparent}',
  '@media (max-width:1100px){.avp{grid-template-columns:minmax(0,1fr)}.avp-fig{max-width:520px}}',
  '@media (max-width:600px){.avi{justify-content:flex-start}.avi-ed{grid-template-columns:minmax(0,1fr)}.avp-sl{font-size:17px}.avp-vl{font-size:16px}}'].join('\n');
 function avCss(){
@@ -104832,8 +104284,7 @@ AV_CSS+='\n'+[
  '.avhm-ln[data-avhcite]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
  '.avhm-next{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}',
  '.avhm-go{min-height:var(--tap)}',
- 'body.punch .avhm-st{border-color:transparent;background:var(--dim)}',
- 'body.punch .avhm-st.on{background:var(--ink)}'].join('\n');
+].join('\n');
 
 try{window.__at&&window.__at('ui/avharm.js');}catch(e){}
 
@@ -105221,8 +104672,7 @@ function iqArtCss(){
      where the lighting says nothing is ---- */
   '.iqa-card{background:var(--panel-2);border:1px solid var(--edge);border-radius:var(--r);',
   ' box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 26px -16px rgba(0,0,0,.6)}',
-  'body.snow .iqa-card,body.glasswhite .iqa-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 22px -16px rgba(20,22,28,.35)}',
-  'body.punch .iqa-card,body.lumen .iqa-card{border-color:transparent;box-shadow:none}',
+  'body.snow .iqa-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 22px -16px rgba(20,22,28,.35)}',
   '.iqa-eye{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--dim)}',
   '.iqa-ic{flex:0 0 auto;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
   '.iqa-chev{display:grid;place-items:center;color:var(--dim);transition:transform var(--t-element) var(--ease-out)}',
@@ -105313,12 +104763,9 @@ function iqArtCss(){
   '.iqa-tile[data-st="2"]{background:color-mix(in srgb,var(--c) 13%,var(--panel-2));border-color:color-mix(in srgb,var(--c) 48%,var(--edge))}',
   '.iqa-tile[data-st="1"] .iqa-tn,.iqa-tile[data-st="2"] .iqa-tn{color:var(--ink)}',
   '.iqa-tile[aria-expanded="true"]{background:color-mix(in srgb,var(--c) 20%,var(--panel-2));box-shadow:inset 0 0 0 1.5px var(--c)}',
-  'body.punch .iqa-tile{border-color:transparent}',
-  'body.punch .iqa-tile[aria-expanded="true"]{box-shadow:none;background:color-mix(in srgb,var(--c) 30%,var(--panel-2))}',
   /* ---- the open seat: its laws, nested under the map ---- */
   '.iqa-pn{padding:8px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--c) 32%,var(--edge));',
   ' background:linear-gradient(180deg,color-mix(in srgb,var(--c) 9%,var(--panel-2)),var(--panel-2) 180px)}',
-  'body.punch .iqa-pn{border-color:transparent}',
   '.iqa-ph{display:flex;align-items:baseline;gap:10px;padding:8px 10px 10px}',
   '.iqa-shn{font-size:19px;font-weight:600;color:color-mix(in srgb,var(--c) 62%,var(--ink))}',
   '.iqa-shl{font-size:14px;color:var(--dim)}',
@@ -105332,8 +104779,6 @@ function iqArtCss(){
   '.iqa-lawr[data-next="1"]{border-color:color-mix(in srgb,var(--accent) 52%,transparent)}',
   '.iqa-lawr[aria-expanded="true"]{background:color-mix(in srgb,var(--c) 14%,transparent);border-color:color-mix(in srgb,var(--c) 44%,transparent)}',
   '.iqa-lawr[aria-expanded="true"] .iqa-chev{transform:rotate(180deg)}',
-  'body.punch .iqa-lawr[data-next="1"]{border-color:transparent;background:color-mix(in srgb,var(--accent) 14%,transparent)}',
-  'body.punch .iqa-lawr[aria-expanded="true"]{border-color:transparent;background:var(--sunk)}',
   '.iqa-lx{display:flex;flex-direction:column;gap:2px;min-width:0}',
   '.iqa-lt{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:500}',
   '.iqa-lv{font-size:13.5px;color:var(--dim)}',
@@ -105407,8 +104852,8 @@ function iqArtCss(){
      track read 2.85 to 3.21, Heart, Solar and Sacral under the 3 to 1 a
      graphic needs; with this, 3.82 to 4.21, and the glyph 5.85 to 6.74.
      On Dark the track reads 3.24 to 6.28 and the glyph 4.41 to 9.04. */
-  'body.snow .iqx-mk,body.glasswhite .iqx-mk{color:color-mix(in srgb,var(--k) 78%,var(--ink))}',
-  'body.snow .iqx-mk .iqx-dk,body.glasswhite .iqx-mk .iqx-dk{fill:color-mix(in srgb,var(--k) 8%,var(--panel))}',
+  'body.snow .iqx-mk{color:color-mix(in srgb,var(--k) 78%,var(--ink))}',
+  'body.snow .iqx-mk .iqx-dk{fill:color-mix(in srgb,var(--k) 8%,var(--panel))}',
   '.iqx-an{display:block;margin-top:16px;font-size:17px;font-weight:600;line-height:1.3;',
   ' color:color-mix(in srgb,var(--k) 62%,var(--ink))}',
   /* centred lines are balanced, so no line ends on one stranded word */
@@ -105457,25 +104902,17 @@ function iqArtCss(){
      ring becomes a solid disc of the seat under the glyph, the pills are
      solid ground and the pressed one is the seat's own ground. Lumen and Flat
      fill whatever is selected, in its family's colour, their standing rule. */
-  'body.punch .iqx-ap+.iqx-ap{border-top-color:transparent}',
   /* the disc goes solid at Punch's own 26 percent, the figure on .cr, and the
      track, an outline, goes. The arc stays: it is a reading and not a border. */
-  'body.punch .iqx-mk .iqx-dk{fill:color-mix(in srgb,var(--k) 26%,var(--sunk))}',
-  'body.punch .iqx-mk .iqx-tk{display:none}',
   /* the solid pill sits on the sunk ground: on panel-2 it was the panel's own
      colour and the unpressed answer had no shape at all, measured in all three */
-  'body.punch .iqx-ab,body.flat .iqx-ab,body.lumen .iqx-ab{border-color:transparent;background:var(--sunk)}',
-  'body.punch .iqx-ab.on{box-shadow:none;background:color-mix(in srgb,var(--k) 30%,var(--sunk))}',
   /* Flat and Lumen fill a pressed control with the accent, their own standing
      rule for every other pressed control. Filled with the seat it put a Root
      answer in solid red, 240 46 60 under Lumen, beside the alarm colour,
      which is reserved for something being wrong. */
-  'body.flat .iqx-ab.on,body.lumen .iqx-ab.on{box-shadow:none;background:var(--accent);color:var(--on-accent)}',
   /* Lumen's accent is a bright blue, and its on-accent white measured 3.37
      on it, under the 4.5 floor for this size. The panel's own black reads
      4.87 on the same blue. */
-  'body.lumen .iqx-ab.on{color:var(--panel)}',
-  'body.lumen .iqx-mk .iqx-gl{stroke-width:1.9}',
   /* a phone: the same mirror, closer. The gutter shrinks before anything else
      does, and the type steps down one size on the same scale. */
   /* scoped to the block by id: a bare class here would be a second claim on
@@ -105497,7 +104934,6 @@ function iqArtCss(){
   '#iqbody .iqa .iq-law,.iqw .iq-law{border:0;background:none;border-radius:0;overflow:visible}',
   '#iqbody .iqa .iq-qc,.iqw .iq-qc{border:1px solid var(--edge);border-radius:var(--r-s);padding:14px 16px;',
   ' background:color-mix(in srgb,var(--c) 6%,var(--sunk))}',
-  'body.punch #iqbody .iqa .iq-qc,body.lumen #iqbody .iqa .iq-qc,body.punch .iqw .iq-qc,body.lumen .iqw .iq-qc{border-color:transparent}',
   '.iqa-fr{display:grid;gap:12px;min-width:0}',
   '.iqa-open .iqa-fr{grid-template-columns:minmax(0,1fr) minmax(0,540px);gap:20px;align-items:center}',
   '.iqa-flr{display:flex;align-items:center;gap:8px;margin-bottom:4px}',
@@ -105532,7 +104968,6 @@ function iqArtCss(){
   '.iqa-sb{display:grid;place-items:center;min-width:var(--tap);min-height:var(--tap);padding:0;border:0;',
   ' border-radius:999px;background:none;cursor:pointer}',
   '.iqa-sb[aria-current="true"]{box-shadow:inset 0 0 0 1.5px var(--accent)}',
-  'body.punch .iqa-sb[aria-current="true"]{box-shadow:none;background:var(--panel-2)}',
   '.iqa-bstrip{display:none}',
   /* ---- one at a time, the path, round IO. Every gap is on the 8 step and
      every row is centred on the card's one axis, symmetry in space ---- */
@@ -105600,9 +105035,6 @@ function iqArtCss(){
   ' padding:16px 24px;border-top:1px solid var(--edge)}',
   '.iqp-clk{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font-size:13px;color:var(--dim);text-align:center}',
   '.iqa-mid[data-solo="1"]{grid-template-columns:minmax(0,1fr)}',
-  'body.punch .iqp-rail,body.lumen .iqp-rail{border-color:transparent}',
-  'body.punch #iqbody .iqa .iq-qc.iqp-st[aria-pressed="true"]{border-color:transparent;background:color-mix(in srgb,var(--c) 22%,var(--sunk))}',
-  'body.punch .iqp-lt[aria-pressed="true"]{border-color:transparent;background:color-mix(in srgb,var(--c) 26%,var(--sunk))}',
   '@container (max-width:700px){',
   ' .iqa .iqp-rail{gap:0;padding:8px}',
   ' .iqa .iqp-rail::before{left:calc(8px + (100% - 16px) / 14);right:calc(8px + (100% - 16px) / 14);top:32px}',
@@ -105622,8 +105054,6 @@ function iqArtCss(){
   ' .iqa .iqp-st[aria-pressed="false"] em{display:none}',
   ' .iqa .iqp-ft{grid-template-columns:1fr 1fr;padding:12px}',
   ' .iqa .iqp-clk{grid-column:1/-1;grid-row:1;font-size:12.5px}}',
-  'body.punch .iqa-stage,body.punch .iqa-strip,body.punch .iqa-side,body.punch .iqa-views,',
-  'body.lumen .iqa-stage,body.lumen .iqa-strip{border-color:transparent}',
   /* ---- arrival. opacity and transform, once, and held still on request ---- */
   '@keyframes iqa-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
   '@keyframes iqa-pop{0%{transform:scale(1)}38%{transform:scale(1.14)}100%{transform:scale(1)}}',
@@ -110080,7 +109510,6 @@ function relCss(){
      clears it, lowest 4.79 (Solar, Glass white), and the hue is still the
      seat's. Lumen is left raw: its release ground is white under a white ink,
      so mixing toward ink would only take the seat's colour further out. */
-  'body.lumen .rel-cr .rel-cr-i{color:var(--c,var(--ink))}',
   /* the live row's sentence carries .rel-line for the gates, and not its look */
   '.rel-cr .rel-line{margin:0;min-height:0;font-size:inherit;line-height:inherit;font-weight:inherit;color:inherit}',
   /* THE PROMPT, top and centre. It changes twice an address, at the turn from
@@ -110187,7 +109616,6 @@ function relCss(){
   ' .rel-cl .rel-cl-i[data-d="0"]{font-size:19px}}',
   '@media (prefers-reduced-motion:reduce){.rel-cr .rel-cr-i,.rel-gc .rel-gi,.rel-cl .rel-cl-i,.rel-sd #relsetd{transition:none}',
   ' .rel-pr.in{animation:none}}',
-  'body.punch .rel-cr .rel-cr-h{background:var(--bg)}',
   /* WHAT CHANGED. Five answers in one pressed group that wraps, so at 390 they
      fold onto two rows inside the card rather than running out of it. */
   '.rel-ask{margin:14px 0 8px;text-align:left}',
@@ -116466,7 +115894,7 @@ function ritStageCss(){
   '.rv-pool0{background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 14%,transparent),transparent)}',
   '@keyframes rvDrift{from{translate:-18px -12px}to{translate:20px 14px}}',
   '@keyframes rvBreath{from{opacity:.5}to{opacity:1}}',
-  'body.snow .rv-pool,body.glasswhite .rv-pool{background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 16%,transparent),transparent)}',
+  'body.snow .rv-pool{background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 16%,transparent),transparent)}',
   /* the left column's suggestions */
   '.rv-sug{--k:var(--accent)}',
   '.rv-sugl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}',
@@ -118940,7 +118368,7 @@ function ritWeekCss(){
      swatches are the colours a person sees. The law of the week's own kind
      (msr) is a violet already and keeps its two. */
   ':root{--kd-aff:#A77EDB;--kd-act:#DF4743;--kd-med:#7D93E0;--kd-rel:#52D7A4;--kd-msr:#B08CD0}',
-  'body.snow,body.glasswhite,body.lumen #lpanel,body.lumen #rpanel,body.lumen #sheet{--kd-aff:#A77EDB;--kd-act:#DF4743;--kd-med:#7D93E0;--kd-rel:#52D7A4;--kd-msr:#7B5A9F}',
+  'body.snow{--kd-aff:#A77EDB;--kd-act:#DF4743;--kd-med:#7D93E0;--kd-rel:#52D7A4;--kd-msr:#7B5A9F}',
   '.rv-kic{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
   '.rv-kch{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px 0 7px;border-radius:999px;color:var(--ink);font-size:13px;',
   ' background:color-mix(in srgb,var(--c) 16%,transparent);cursor:help}',
@@ -120182,7 +119610,6 @@ function rit9Css(){
      rail it was drawn to fill; at 1440 by 900 both are 1 and nothing moves.
      The width is the frame's --f-r and is not set from inside. */
   '.r9-right{--f-u:var(--f-v,1px);display:flex;flex-direction:column;min-height:100%;box-sizing:border-box;border-radius:calc(20*'+u+');background:linear-gradient(180deg,#EEF1F2,#DDE6EA);box-shadow:inset 0 0 0 1.5px #B0C8D6;color:#1B1714}',
-  'body:not(.snow):not(.glasswhite):not(.lumen) .r9-right{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--edge);color:var(--ink)}',
   '.r9-rt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(20*'+u+') calc(24*'+u+') 0}',
   '.r9-rtt{margin:0;font-size:calc(20*'+u+');font-weight:500}',
   'body.tab-ritual .sum-hello.r9-seaq{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;box-sizing:border-box;padding:0;margin:0 -7px 0 0;border:7px solid transparent;background-clip:padding-box;border-radius:50%;background:#1B1714;color:#fff;cursor:pointer}',
@@ -120190,7 +119617,6 @@ function rit9Css(){
   '.r9-rs>.r9-leg{margin:0}',
   '.r9-acs{display:grid;grid-template-columns:1fr 1fr;gap:calc(10*'+u+')}',
   '.r9-ac{display:flex;flex-direction:column;gap:2px;padding:calc(12*'+u+') calc(14*'+u+');border-radius:calc(14*'+u+');background:#fff;color:#1B1714}',
-  'body:not(.snow):not(.glasswhite):not(.lumen) .r9-ac{background:var(--panel-2);color:var(--ink)}',
   '.r9-acn{display:flex;align-items:baseline;gap:6px}',
   '.r9-acn svg{width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:2;align-self:center}',
   '.r9-acn b{font-size:calc(20*'+u+');font-weight:500}',
@@ -120219,7 +119645,6 @@ function rit9Css(){
   /* KEPT IS THE SOLID BLACK, rule 281: the comp draws The Plain Word, kept
      today, with the black button. Not yet kept is the outline. */
   '.r9-kept:not(.r9-kon){background:transparent;color:#1B1714;box-shadow:inset 0 0 0 1.5px #1B1714}',
-  'body:not(.snow):not(.glasswhite):not(.lumen) .r9-kept:not(.r9-kon){color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}',
   '.r9-kept:disabled{opacity:.4;cursor:default}',
   '.r9-sume{color:var(--dim)}',
   /* the pop-up */
@@ -120229,7 +119654,7 @@ function rit9Css(){
   '.r9-ph h3{margin:0;font-size:28px;font-weight:500}',
   '.r9-x{display:grid;place-items:center;width:44px;height:44px;margin:-7px;padding:0;border:0;background:none;color:#1B1714;cursor:pointer;border-radius:50%}',
   '.r9-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}',
-  '.r9-x:hover,.r9-x:focus-visible{background:#F2EFEC}',
+  '.r9-x:hover,.r9-x:focus-visible{background:var(--panel)}',
   '.rit-from{margin:-6px 0 0;font-size:13px;color:#6F675F}',
   '.r9-f{display:flex;flex-direction:column;gap:6px;min-width:0}',
   '.r9-f>.r9-leg{margin:0;color:#6F675F}',
@@ -121101,7 +120526,7 @@ function ndlWell(){
  if(NDL.wellSig!==sig&&CONE.cv){NDL.wellSig=sig;
   var m=/rgba?\(([^)]+)\)/.exec(getComputedStyle(CONE.cv).backgroundColor||'');
   var v=m?m[1].split(',').map(function(x){return parseFloat(x);}):[16,16,16,1];
-  if(v.length>3&&v[3]<0.5)v=LIGHT()?(COOL()?[233,238,243]:[242,241,236]):[16,16,16];
+  if(v.length>3&&v[3]<0.5)v=LIGHT()?[238,241,242]:[16,16,16];
   NDL.well=[v[0],v[1],v[2]];}
  return NDL.well||[16,16,16];}
 /* ============================================================
@@ -128660,163 +128085,38 @@ if(typeof paintTabEdge==='function')paintTabEdge();
    the four depths are its presets now, behind its Depth circle. Their icons
    and their definitions went with them to ui/fieldbar.js, which loads before
    this file, so nothing here reaches forward for them. */
-/* The three themes were three text buttons and took more width than the
-   tab bar. A crescent for dark, a six point flake for snow, and for punch
-   a circle with one half solid. Punch is the one place a fill is the
-   message rather than a decoration: the theme is the absence of outlines,
-   so the icon says it by being half solid. */
-const THEMEICON={
- dark:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z',
- snow:'M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 7l-2.6-2.6M12 7l2.6-2.6M12 17l-2.6 2.6M12 17l2.6 2.6',
- punch:'M12 4a8 8 0 0 1 0 16zM12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0',
- /* a pane at an angle with light coming off its edge. the one glyph that says
-    refraction rather than blur. */
- glass:'M5.5 7.2l9-3.2v12.8l-9 3.2zM14.5 4l4 2.4v11.2l-4 2.4M5.5 7.2L9.6 9.4',
- /* the same pane, lit from the front rather than from behind */
- glasswhite:'M5.5 7.2l9-3.2v12.8l-9 3.2zM14.5 4l4 2.4v11.2l-4 2.4M19 3l2.4 2.4M21 7.6l1.6-1.6',
- /* the same pane, lit from the front under a cool sky: the rays of Glass white
-    become a ring, one round mark standing still in the corner. Ring, not fill. */
- glassblue:'M5.5 7.2l9-3.2v12.8l-9 3.2zM14.5 4l4 2.4v11.2l-4 2.4M22 4.2a1.6 1.6 0 1 0-3.2 0a1.6 1.6 0 1 0 3.2 0',
- /* three flat planes, no bevel, no light. The mark is the position. */
- flat:'M3.5 5.5h7v7h-7zM13.5 5.5h7v4h-7zM13.5 12.5h7v6h-7zM3.5 15.5h7v3h-7z',
- /* a white field with a solid block set into it, which is the whole of Lumen:
-    the ground is paper and everything that carries reading is a black panel
-    standing on it. */
- lumen:'M3 3h18v18H3zM8 8h8v8H8z'};
-/* FOUR LIGHTINGS. Glass is the fourth, and it is the one aimed forward: the
-   direction the field is moving for 2027 and 2028 is holographic
-   skeuomorphism, which is refraction and real elevation rather than the blur
-   and white hairline everybody shipped in 2020. */
-/* ONE LIST AND ONE SETTER, because the settings surface shows the same four
-   and a second copy of a list of lightings is a list that will drift. */
-/* SIX, on the owner's ruling. Glass on white is the same material under a
-   different sun. Flat is the opposite position to all five others: no bevel,
-   no blur, no shadow, and colour doing the work a material was doing. */
-/* SEVEN. Lumen is the owner's, and it is the only two tone one: white chrome,
-   black panels, the text on top of the black. */
-/* EIGHT. Glass blue is Glass white with its neutral greys moved from warm
-   cream toward blue, and he chose it from the palette board on 18 November:
-   "Let's go with B. For the palette. And let's add that as a new light mode."
-   It is a lighting of its own and Glass white is not touched.
+/* SNOW IS THE ONLY LIGHTING, rule 282, his words: "The other light models are
+   going to come out. We're going to keep snow... There is no more cream."
+   Dark, Punch, Glass, Glass white, Glass blue, Flat and Lumen are gone, with
+   their rules, their menu and their branches. There is no picker: one lighting
+   is not a choice. A dark lighting comes later, designed from Snow, and will
+   come back as a second entry here and not as a revival of the old ones.
 
-   THE THIRD COLUMN IS WHAT THE ENTRY SAYS WHEN IT IS HOVERED OR HELD, one
-   short sentence a person can use to choose by. The bar's entries are marks
-   with no words, so a mark never stands alone: the name is the tooltip's
-   header and this is its body, through the one tooltip (ui/tip.js). Every
-   lighting has one, not only the new one, because a picker where seven marks
-   explain themselves and one does not is a picker with a hole in it. */
-const LIGHTINGS=[
- ['dark','Dark','Dark panels on a dark ground, with pale ink.'],
- ['snow','Snow','Pale panels around a dark stage, with dark ink.'],
- ['punch','Punch','Solid blocks of colour, with no outlines.'],
- ['glass','Glass','Dark frosted panels with a bright edge.'],
- ['glasswhite','Glass white','Pale frosted panels with a warm paper tint.'],
- ['glassblue','Glass blue','Pale frosted panels with a cool blue tint.'],
- ['flat','Flat','Plain flat planes, with no blur and no shadow.'],
- ['lumen','Lumen','A white frame with black panels and light text on them.']];
-/* GLASSWHITE_KIN, in ui/component.js, names the lightings whose body carries
-   the glasswhite class: Glass blue is Glass white with other neutrals, so
-   every rule and every canvas check that already reads glasswhite keeps
-   working on it, and the glassblue class only overrides colour. */
-/* THE LIGHTING A DEVICE OPENS IN IS SNOW, 18 December, rule 149, his words:
-   "Let's go with the color white that we've been using for this design.
-   We're not using anything from the website." Snow is that white page, so a
-   device that has never chosen a lighting opens in it. Every load opened in
-   Dark before this, because a choice was never kept: S.theme starts at
-   'dark' (engine/core.js) and nothing wrote the choice down. Now a choice
-   from the menu is a device fact in the browser's own store, source.lighting,
-   the same kind of fact as source.tab above and kept the same way: never in
-   the record, and a store that is blocked or throws costs the memory and
-   never the start up. A person who chose a lighting keeps it; the boot's own
-   call (ui/ui.js, the 'lighting' step) passes boot so it never writes the
-   default down as though it had been chosen. */
+   THE SETTING STAYS READABLE AND NEVER WRITABLE TO ANYTHING BUT SNOW. A device
+   that stored one of the removed lightings under source.lighting (LIGHT_KEY)
+   is read as Snow with no error, and the stale value is cleared the first time
+   it is seen, so the store never names a lighting that does not exist. */
+const LIGHTINGS=[['snow','Snow','Pale panels around a dark stage, with dark ink.']];
 var LIGHT_KEY='source.lighting', LIGHT_HOME='snow';
 function lightKnown(k){return LIGHTINGS.some(function(t){return t[0]===k;});}
 function lightRead(){
  try{
   if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return null;
-  var k=STORE.get(LIGHT_KEY); return lightKnown(k)?k:null;
+  var k=STORE.get(LIGHT_KEY);
+  if(k!=null&&k!==LIGHT_HOME){ try{ if(STORE.del)STORE.del(LIGHT_KEY); else if(STORE.remove)STORE.remove(LIGHT_KEY); else STORE.set(LIGHT_KEY,LIGHT_HOME); }catch(e){} }
+  return lightKnown(k)?k:null;
  }catch(e){ return null; }}
-function lightKeep(k){
- try{
-  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||!lightKnown(k))return;
-  STORE.set(LIGHT_KEY,k);
- }catch(e){}}
+function lightKeep(k){}
+/* ANY ARGUMENT IS SNOW. A caller that still names a removed lighting gets Snow,
+   silently. */
 function setLighting(k,boot){
- S.theme=k;
- if(!boot)lightKeep(k);
- ['snow','punch','glass','glasswhite','glassblue','flat','lumen'].forEach(function(c){
-  document.body.classList.toggle(c,k===c||(c==='glasswhite'&&GLASSWHITE_KIN.indexOf(k)>=0));});
- /* the bar's menu and the main menu's lighting on a phone, GF: one list, two
-    doors, one setter, so both say the same lighting is on */
- ['themes','navthemes'].forEach(function(id){var seg=$(id);
-  if(seg)seg.querySelectorAll('button').forEach(function(x,j){
-   x.setAttribute('aria-pressed',LIGHTINGS[j]&&LIGHTINGS[j][0]===k);});});
- /* the bar's button shows its icon only, round RB ("I just want the icon"),
-    so the lighting that is on is carried by its name for a screen reader and
-    its tooltip, and no longer printed beside the icon */
- var lb=$('lightbtn');
- if(lb){var e=LIGHTINGS.filter(function(t){return t[0]===k;})[0];
-  if(e){lb.setAttribute('aria-label','Lighting, '+e[1]); lb.title='Lighting, '+e[1];}}
+ S.theme=LIGHT_HOME;
+ document.body.classList.add('snow');
  rebuildSwatches(); render();
- /* THE AVATAR PAGE REPAINTS ONLY WHEN ASKED, and render() never asks: it is
-    drawn on setTab and on the intake's own presses (renderIntake, then
-    avRefresh). So a lighting changed while it was open left the ring and
-    the energy dials in the old lighting's seat colours, measured 21
-    November: in Snow the dials still carried Dark's hex and Radiance's
-    icon, drawn in Dark's pale ink, all but vanished on Snow's pale face.
-    avSig already keys on S.theme, so this only asks; it repaints when the
-    lighting moved and does nothing otherwise. */
+ /* THE AVATAR PAGE REPAINTS ONLY WHEN ASKED, and render() never asks, so the
+    ring and the energy dials are asked once here (avSig already keys on
+    S.theme, so this repaints only when something moved). */
  if(S.tab===TAB.INTAKE&&typeof avRefresh==='function')avRefresh();}
-LIGHTINGS.forEach(function(t,i){
- var b=document.createElement('button');b.type='button';
- b.setAttribute('aria-pressed',i===0);
- b.className='seg-i'; b.title=t[1]; b.setAttribute('aria-label',t[1]+' theme');
- /* the meaning, through the one tooltip: hover on a pointer, a held press on
-    a phone, where a tap still chooses the lighting (ui/tip.js, control()) */
- b.setAttribute('data-tip-t',t[1]); b.setAttribute('data-tip',t[2]);
- b.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">'
-  /* A MISSING ICON IS A MISSING ICON, NOT THE WORD UNDEFINED. Adding a seventh
-     lighting put the string "undefined" into a path attribute and the browser
-     logged a parse error on every boot, which the design gate caught. A
-     lighting with no mark now draws nothing and says so in the console once,
-     rather than shipping a broken path. */
-  +'<path d="'+(THEMEICON[t[0]]||'')+'"/></svg>';
- if(!THEMEICON[t[0]])b.setAttribute('data-noicon','1');
- b.addEventListener('click',function(){setLighting(t[0]);});
- $('themes').appendChild(b);
- /* THE SAME CHOICE IN THE MAIN MENU, GF. The mark and its name side by side,
-    because the menu has the width the bar's segmented row did not, and a
-    person choosing a lighting should not have to know which glyph is Lumen. */
- var nav=$('navthemes'); if(!nav)return;
- var n=document.createElement('button');n.type='button';
- n.setAttribute('aria-pressed',i===0);
- n.setAttribute('data-tip-t',t[1]); n.setAttribute('data-tip',t[2]);
- n.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="'
-  +(THEMEICON[t[0]]||'')+'"/></svg><span>'+esc(t[1])+'</span>';
- n.addEventListener('click',function(){setLighting(t[0]);});
- nav.appendChild(n);});
-/* ---- THE LIGHTING MENU ----
-   The three lighting buttons moved off the bar and into a menu on the owner's
-   ruling. The button names the lighting it is on, so the setting is still
-   readable at a glance without spending three navigation slots on it.
-
-   It closes on the backdrop, on escape and on a choice, and the choice closes
-   it because a person who has picked the lighting can see the result behind
-   the menu and does not need the menu any more. */
-(function(){
- var btn=$('lightbtn'), menu=$('lightmenu'); if(!btn||!menu)return;
- function shut(){menu.hidden=true; btn.setAttribute('aria-expanded','false');}
- function open(){menu.hidden=false; btn.setAttribute('aria-expanded','true');}
- btn.addEventListener('click',function(e){
-  e.stopPropagation(); if(menu.hidden)open(); else shut();});
- menu.addEventListener('click',function(e){
-  /* a lighting choice is the last thing this menu is for */
-  if(e.target.closest('button'))shut();
-  e.stopPropagation();});
- document.addEventListener('click',function(){if(!menu.hidden)shut();});
- document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'&&!menu.hidden){shut();btn.focus();}});})();
 /* ---- THE MAIN MENU ON A PHONE, GF in TASKS.md ----
    The folded bar opens and closes the tabs and the lighting under them, the
    class on .top is the whole state, and the head.html rules under the phone
@@ -128825,14 +128125,13 @@ LIGHTINGS.forEach(function(t,i){
    it for the reason the bar's own lighting menu does, the result is behind
    it. Escape closes it too, the same as every other menu here. */
 (function(){
- var top=document.querySelector('.top'), tog=$('navtog'), bar=$('tabbar'), lt=$('navthemes');
+ var top=document.querySelector('.top'), tog=$('navtog'), bar=$('tabbar');
  if(!top||!tog||!bar)return;
  function set(open){top.classList.toggle('navopen',open);
   tog.setAttribute('aria-expanded',open?'true':'false');}
  tog.addEventListener('click',function(){set(!top.classList.contains('navopen'));});
  bar.addEventListener('click',function(e){if(e.target.closest('[data-tabk]'))set(false);});
- if(lt)lt.addEventListener('click',function(e){if(e.target.closest('button'))set(false);});
- document.addEventListener('keydown',function(e){
+  document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&top.classList.contains('navopen')){set(false);tog.focus();}});})();
 /* ---- THE WORDMARK GOES HOME ----
    Home is where the app opens on the owner's ruling, and it is what clicking
@@ -132863,7 +132162,6 @@ function planTiersCss(){
  var st=document.createElement('style'); st.id='pt-css';
  st.textContent=[
   '.pt-same{padding:13px 15px 14px;border-bottom:1px solid var(--edge);background:var(--panel-2)}',
-  'body.punch .pt-same{border-bottom-color:transparent}',
   '.pt-sh{font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.06em;margin-bottom:6px}',
   /* THE MARKS. Each carrier is at least 44 tall, the tap floor, because on a
      phone the tap is the only way to its sentence. Ring, never fill: the
@@ -132895,7 +132193,6 @@ function planTiersCss(){
   '.pt-yn{font-size:18px!important;margin-bottom:2px!important}',
   '.pt-row{display:grid;grid-template-columns:minmax(0,1fr) 228px 168px;gap:20px;align-items:center;',
   ' padding:14px 15px;border-bottom:1px solid var(--edge)}',
-  'body.punch .pt-row{border-bottom-color:var(--panel)}',
   '.pt-row.on{box-shadow:inset 3px 0 0 var(--c)}',
   '.pt-nm{font-size:15px;font-weight:600;color:var(--ink)}',
   '.pt-d{margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--mid)}',
@@ -133392,9 +132689,7 @@ function accProfDelete(id){
 
 /* ---------- 4.2 display ---------- */
 function accDisplay(){
- var h=accGroup('Lighting',
-   '<div class="seg ac-seg" id="acthemes"></div>');
- h+=accGroup('Screen','<div class="dens-list" id="acdens"></div>');
+ var h=accGroup('Screen','<div class="dens-list" id="acdens"></div>');
  h+=accGroup('Motion',
    accTog('Quiet','acquiet',!!(CURP&&CURP.ui&&CURP.ui.quiet),
     'no background wash, no breathing, no motion on arrival'));
@@ -133761,12 +133056,6 @@ function accWire(){
     +'aria-pressed="'+(x[0]===now)+'"><b>'+esc(x[1])+'</b><em>'+esc(x[2])+'</em></button>';}).join('');
   d.querySelectorAll('[data-acd]').forEach(function(b){
    b.onclick=function(){densSet(b.getAttribute('data-acd')); renderAccount();};});}
- var th=$('acthemes');
- if(th){th.innerHTML=LIGHTINGS.map(function(t){
-   return '<button type="button" data-act="'+t[0]+'" aria-pressed="'+(S.theme===t[0])+'">'
-    +esc(t[1])+'</button>';}).join('');
-  th.querySelectorAll('[data-act]').forEach(function(b){
-   b.onclick=function(){setLighting(b.getAttribute('data-act')); renderAccount();};});}
  var q=$('acquiet');
  if(q)q.onclick=function(){uiSet('quiet',!(CURP.ui&&CURP.ui.quiet)); renderAccount();};
  /* turned on, it plays the commonest one at once, so the person hears what
@@ -134961,7 +134250,6 @@ function pwCss(){
      tests/paywall.js: white on #0091EA reads 3.37 to 1, under the 4.5 the
      words need. The same blue, deepened toward black, reads above it; the
      rings keep the bright one, because a mark's floor is 3 and they hold it. */
-  'body.lumen .pw-go:not(.quiet),body.lumen .pw-go:not(.quiet):hover{background:color-mix(in srgb,var(--accent) 72%,#000)}',
   '.pw-go.quiet{background:var(--sunk);color:var(--ink)!important;font-weight:500}',
   '.pw-go.quiet:hover{background:color-mix(in srgb,var(--sunk) 70%,var(--panel))}',
   '.pw-go .pw-sh{display:none}',
@@ -147190,5 +146478,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011389141"></div>
+<div id="eof" hidden data-len="011328803"></div>
 </body></html>
