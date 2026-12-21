@@ -803,7 +803,7 @@ var LCOL_BESIDE='(min-width:1181px)';
    tab changes, and a reload shuts it again; remembering it across loads would
    break "first thing seen every time". What this replaced is below, at the
    OVERRIDDEN note in colShut. */
-var LCOLS_OPEN=false;
+var LCOLS_OPEN=true;
 function colKey(){
  if(typeof TAB==='undefined'||!S)return 'lcol';
  if(S.tab===TAB.COMPASS)return 'lcolc';

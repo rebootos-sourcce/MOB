@@ -228,9 +228,10 @@ async function typeInGate(browser,FILE,ok,booted){
       real keys. The count is read off the run, never typed in: the badge
       and the name are compared against the reading's own imprints. */
    /* on the Dashboard, where the Journal lands since 27 November, Commit is
-      the imprints card's Bank button and its count rides in its word */
+      the imprints card's Bank button. Round 3 (21 December, rule 7 and the approved comp): the button says Bank with
+      its mark and no count in its word; the count stays in its name, read off the run */
    const want=s3.send&&s3.send.bank
-    ?{arrow:0,word:false,badge:null,name:null,bank:true,text:'Bank'+(s3.imprints?' '+s3.imprints:'')}
+    ?{arrow:1,word:false,badge:null,name:'Bank'+(s3.imprints?', '+s3.imprints+' imprints':''),bank:true,text:'Bank'}
     :s3.imprints
     ?{arrow:1,word:false,badge:String(s3.imprints),name:'Commit, '+s3.imprints+' imprints',bank:false,text:String(s3.imprints)}
     :{arrow:1,word:false,badge:null,name:'Commit',bank:false,text:''};
