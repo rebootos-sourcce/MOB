@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 21 December: quizsize 8, quiz v3 slice A2, the quiz page cut to what it calls (tools/quizshake.py, funnel/quiz-keep.txt). Read off a local run of tests/quizsize.js (8 passed, 0 failed). Checked against the build before the change first: the page read 2,933,018 bytes and the engine in it 2,745,822, and the two size checks failed; after, 789,166 and 601,970. funnel 338 passed, alpha-journey 68 passed on the cut page. tests/quizengine.js now compares the roots it exports, not every export of the whole engine, 28 passed.",
     "Added 21 December: quizcq 19, quiz v3 slice A1, the 42 as built (engine/data/quizcq.js) read through srcVetLine on every engine build. Read off a local run of tests/quizcq.js (19 passed, 0 failed, 294 distinct lines held by none). Run first by BUILD-engine.sh with --self-test, which feeds the check three known bad lines and fails the build if any passes.",
     "Added 21 December: phone390 49, for tests/phone390.js, the night QA of 21 December (QA-1, 2, 4, 5, 6): the Compass rail at 390 has its 21 rows at the tap floor and a press on stations 3, 8, 14 and 21 selects them (the rail was 0px tall and the Insight card drew over rows 2 to 21), Quick at 390 sits inside the screen with the dose slider pressable at both ends and the middle, the Ritual Level pills and week blocks are readable (tiles stacked, the week scrolls inside its frame), Quick has a drawn, tappable door as the first line of the open phone menu, and at 1920 a tooltip takes no click from the row under it (six Compass rows pressed in order all select). Read off one green run, 49 passed, 0 failed. Against trunk 4cd6ecf96 the gate fails 31 checks by name.",
     "Added 21 December: mvpa 25, quiz v3 slice 0c, the owner route #mvpa. Read off a local run of tests/mvpa.js (25 passed, 0 failed). Checked against a known bad case first: with authMvpaGo granting on the hash alone, the same file reads 9 passed and 16 failed, every failure a stranger or a forged owner field getting full access.",
@@ -323,6 +324,7 @@
     "plan-selfgrant": 27,
     "mvpa": 25,
     "quizcq": 19,
+    "quizsize": 8,
     "capture": 77,
     "honest": 32,
     "dailyui": 30,
