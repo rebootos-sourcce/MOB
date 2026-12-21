@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v428 5e8f00cb2 2026-12-21 10:32"><head><meta charset="utf-8">
+<html lang="en" data-build="v434 a841715dd 2026-12-21 10:57"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -4967,7 +4967,7 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
 .st-qrl{display:flex;justify-content:center;margin:14px 0 2px}
 .st-qrl-btn{width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;
  border:1px solid var(--edge-2);border-radius:999px;background:transparent;color:var(--dim);
- cursor:pointer;transition:color .18s ease,border-color .18s ease,transform .18s ease}
+ cursor:pointer;transition:color .22s var(--ease-out),border-color .22s var(--ease-out),transform .22s var(--ease-out)}
 .st-qrl-btn:hover,.st-qrl-btn:focus-visible{color:var(--ink);border-color:var(--ink);transform:translateY(-1px);outline:none}
 .st-qrl-btn svg{display:block}
 /* the panel inside the shell sheet: a question, two even options, one line */
@@ -14755,6 +14755,17 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
  body.tab-imprints #strel.st-rl{flex:0 0 auto;min-height:0}
  body.tab-imprints #imp .ip{max-width:100%;white-space:normal;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px}
 }
+/* THE TAP FLOOR UNDER THE IMPRINTS COMP'S TIGHT ROWS, 21 December. The comp draws the rail's rows 36 high (.ir-row),
+   its Bank and Vault switch 38 (.imps-swb) and its pills 36 (.ip), and tests/design.js section 8 measures every
+   control against 44. The painted shape stays the comp's: the box grows by a transparent border above and below,
+   background-clip keeps the fill inside the padding box, and a negative margin takes the room back, so nothing
+   moves and the fingertip has its 44. */
+html body.tab-imprints .ir-row,html body.tab-imprints #imp .ip{box-sizing:border-box;height:44px;min-height:44px;border-top:4px solid transparent;border-bottom:4px solid transparent;background-clip:padding-box;margin-top:-4px;margin-bottom:-4px}
+html body.tab-imprints .imps-rl .imps-swb{box-sizing:border-box;height:44px;min-height:44px;border-top:3px solid transparent;border-bottom:3px solid transparent;background-clip:padding-box;margin-top:-3px;margin-bottom:-3px}
+@media(max-width:720px){html body.tab-imprints #imp .ip{height:auto;min-height:44px;padding-top:2px;padding-bottom:2px}}
+/* a class a renderer writes and the sheet never named: the zoom readout's digits are one width each so the
+   button does not breathe as the number changes (map.js writes .bm-fitv) */
+.bm-fitv{font-variant-numeric:tabular-nums}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
@@ -16225,7 +16236,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
        named section that folds, one open at a time. Selection unfolds itself
        when the wheel is clicked. -->
   <div class="col" id="rcol"><div class="glass panel sc" id="rpanel">
-   <div class="j3-host" id="j3host"></div>
+   <div id="j3host"></div>
    <!-- THE FOLD THAT CLOSED THIS COLUMN, #rfold, is gone, 30 November: his
         "Get rid of that right panel's ability to close", on the Insight
         display. railShut in ui/ui.js answers open on every tab, so a column
@@ -68062,7 +68073,7 @@ function frOrbs(id){
 function fieldRows(r){
  var d=document.getElementById('fdock'); if(!d)return;
  var h=document.getElementById('frows');
- if(!h){h=document.createElement('div'); h.id='frows'; h.className='fr'; d.insertBefore(h,d.firstChild);
+ if(!h){h=document.createElement('div'); h.id='frows'; d.insertBefore(h,d.firstChild);
   h.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-host]');
    if(t){var b=document.getElementById(t.getAttribute('data-host')); if(b)b.click();}});}
  var fl=document.querySelector('#keylo .rb-flow'), fv=fl?(fl.getAttribute('data-v')||''):'';
@@ -90653,6 +90664,9 @@ function srcVoiceOwn(row){
  /* a reply that carries a grant and no line without it is not said at all:
     silence is the safe failure, the line is still on screen */
  return typeof row.withoutHistory==='string'?row.withoutHistory:'';}
+function srcHistoryJoin(q,h){
+ var m=/^(.*[.!?\u201d]\s+|)([^.!?]*\?)$/.exec(q);
+ return m?m[1]+h.replace(/^\s+/,'')+' '+m[2]:q+h;}
 function srcPaint(){
  srcVoiceReconcilePeer();
  var h=document.getElementById('stsrc'); if(!h)return;
@@ -91491,7 +91505,12 @@ function srcChatCur(turn,heard,q,ask){
  if(r.q&&(turn.history||usedPrior)&&srcHistoryAllowed(SRC_HISTORY_GRANT)){
   r.historyGrant=SRC_HISTORY_GRANT;
   r.withoutHistory=usedPrior&&!turn.reflection?SRC_LISTENING:r.q;
-  if(turn.history){r.q+=turn.history; r.hs=turn.history;}
+  /* A PICK THAT ENDS ON A QUESTION TAKES THE HISTORY SENTENCE BEFORE ITS QUESTION, 21 December. Rule 1 of the
+     check is "one question, and it ends the line", so "Oof. What’s going on? You confirmed this in an earlier
+     entry, too." was never said: since the warm leads (SRC_WARM_ASK, 20 December) most turns that carry a
+     feeling pick a question, the joined line failed the check, and the person's own earlier entry was dropped
+     from the reply every time. The sentence goes in ahead of the question instead, so the question still ends. */
+  if(turn.history){r.q=srcHistoryJoin(r.q,turn.history); r.hs=turn.history;}
  }
  /* the history sentence is joined after the pick, so the joined line is
     read again, and when it fails the line said is the picked one alone */
@@ -147679,5 +147698,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011433360"></div>
+<div id="eof" hidden data-len="011435387"></div>
 </body></html>
