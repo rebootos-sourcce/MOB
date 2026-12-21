@@ -2735,7 +2735,8 @@ function avsSumHTML(st){
  var ic=whole?AV_IC.person:AV_IC[AV_OF[st.seat].k];
  var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'
   +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>';
- if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"></div>';
+ /* NOTHING TO READ SAYS SO. An empty #insrd on screen is the hollow rail host tools/monitor.js fails on, and a blank plate says nothing to a person with no reading yet; "not read yet" is the words the rest of this file uses for that state (avx-emb, the tension row). */
+ if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"><p class="ins-p avs-p">'+(rd.pages.length||!st.r||!st.r.unread?'Nothing to read here yet.':'Not read yet.')+'</p></div>';
  var body=pg.paras.map(function(t){return '<p class="ins-p avs-p">'+t+'</p>';}).join('');
  var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
  var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
