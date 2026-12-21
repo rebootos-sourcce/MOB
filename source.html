@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4913 316438bb9 2026-12-21 07:57"><head><meta charset="utf-8">
+<html lang="en" data-build="v4918 89e9b2d2 2026-12-21 08:06"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -62830,6 +62830,77 @@ function chordOf(r){
   hz:chordMean(addr.map(function(x){return x.i;}),by).hz,
   sabs:rung(r.sabs), cxs:rung(r.cxs), hys:rung(r.hys), sups:rung(r.sups)};}
 
+/* THE AURA BANDS, rules 326 and 327. Each seat's band is its share of openness:
+   o = 1 - resistance, p = o / sum(o), thickness = T x p, T = BAND_T_PER_LEVEL x
+   the aura's level. Seven seats normalised together, never seven separate
+   rings. The weakest seat, the least open, is innermost against the body; ties
+   run the lower seat outside. No minimum width: a thin share is drawn as thin
+   as it is, and a seat with no share draws nothing. A seat with no data (res
+   null, NaN or not a number) has no band and is never read as 0: the shares are
+   over the seats that are known. Nothing open at all is no aura. Sofia comes
+   out near equal, 13.8 to 14.6 percent each, and that is the true answer for
+   a person whose seats all carry little: it ships as it is.
+
+   res is seven numbers, root first, resistance 0 to 1 (seatRows()[k].weight,
+   or null where the seat's integrity is unmeasured). level is
+   auricField(r).aura.level. These are pure, read nothing and write nothing,
+   and are additive: aura.weights and aura.level are as they were. T is in the
+   units of the approved comp's own figure (496 high); the drawing scales it to
+   its figure. */
+var BAND_MODEL=1, BAND_T_PER_LEVEL=12;
+function bandShares(res){
+ var open=[], known=[], sum=0, unk=0, k, v;
+ for(k=0;k<7;k++){
+  v=res?res[k]:null;
+  if(typeof v!=='number'||!isFinite(v)){open[k]=null; known[k]=false; unk++; continue;}
+  v=clamp(v,0,1); open[k]=1-v; known[k]=true; sum+=open[k];}
+ return {open:open, known:known, unknown:unk, complete:unk===0, sum:sum, none:!(sum>0),
+  share:open.map(function(o){return o===null?null:(sum>0?o/sum:0);})};}
+function bandStack(res,level){
+ var s=bandShares(res), T=BAND_T_PER_LEVEL*clamp(+level||0,0,1);
+ if(s.none)return {shares:s, T:T, insideOut:[], paintOrder:[]};
+ var idx=[0,1,2,3,4,5,6].filter(function(k){return s.known[k]&&s.share[k]>0;})
+  .sort(function(a,b){return s.open[a]-s.open[b]||b-a;});
+ var io=idx.map(function(k){return {k:k, share:s.share[k], t:T*s.share[k]};});
+ return {shares:s, T:T, insideOut:io, paintOrder:io.slice().reverse()};}
+
+/* THE STAGE READ. The Avatar's centre stage asks one function for everything it
+   draws, and this is it: chordOf, auricField, torusField (through chordOf),
+   charLit and addrField, folded into one object and nothing else. Added 21
+   December for BUILD_PLAN step 6 of the Avatar round 3. No arithmetic of its
+   own and no constant: every field is one of those five answered for r, so a
+   surface that draws from it can only disagree with the engine by dropping a
+   field. Derived from a compute() result every time and never stored. Unread
+   is null. Reads, never writes: compute() and CQ are not touched.
+
+     cq        r.CQ, 0 to 100, with answered and of from cqSuff: a stage that
+               must not show a number before all the laws are in asks answered
+     lit[k]    charLit(k, CQ/100), seat k root first: how lit the seat is, which
+               is also charSeatState's open for the seven
+     open[k]   auricField(r).seats[k].open, the seat's own openness, which the
+               aura's band colour strength reads
+     weights   the aura's share per seat, auricField(r).aura.weights, summing
+               to 1 (all zero when nothing is open); NOT a seat's charge
+     aura      auricField(r).aura, whole
+     torus     torusField of the seven seat weights and integrities
+     hz        ahsOf(ahsSc(r)).hz rounded, the Hz the right panel prints, null
+               without a signature. chordHz is chordOf(r).hz, the power
+               weighted mean of the 112 tones, a different number on purpose
+     bands     bandStack(resistance per seat, aura.level): the rule 326 aura bands,
+               a seat with no measured integrity left out
+     addr      addrField(), the 112 in address order, and nodes its length */
+function stageRead(r){
+ if(!r||r.unread)return null;
+ var ch=chordOf(r), af=auricField(r), c=clamp((+r.CQ||0)/100,0,1), su=cqSuff(r),
+  sc=ahsSc(r), ah=sc?ahsOf(sc):null, ad=addrField(), lit=[], open=[], k;
+ for(k=0;k<7;k++){lit[k]=charLit(k,c); open[k]=af.seats[k].open;}
+ var res=r.seats.map(function(x){return x.ig===null||x.ig===undefined?null:x.weight;});
+ return {cq:+r.CQ, answered:su.answered, of:su.of, lit:lit, open:open,
+  bands:bandStack(res,af.aura.level),
+  weights:af.aura.weights, aura:ch.aura, torus:ch.torus, chord:ch,
+  hz:ah&&typeof ah.hz==='number'?Math.round(ah.hz):null, chordHz:ch.hz,
+  addr:ad, nodes:ad.length};}
+
 /* THE TORUS OSCILLATES, AND VITALITY SETS HOW. Round PE: "its oscillation, a
    breathing of radius and a slow wave along its height, has an amplitude and a
    rate driven directly by the Vitality reading", the one the left menu prints,
@@ -119435,6 +119506,7 @@ var EnvFX=(function(){
    the Body and, from round 2 of the Avatar, the Avatar; every other page keeps its flat ground. */
 var ENVBG={w:0,h:0,key:''};
 function envStagePaint(r){
+ if(typeof AVSF!=='undefined')AVSF.paint(r);
  if(typeof EnvFX==='undefined')return;
  var st=document.getElementById('stage'); if(!st)return;
  var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
@@ -119478,6 +119550,89 @@ function impRoomPaint(r){
 })();
 
 try{window.__at&&window.__at('ui/envfx.js');}catch(e){}
+/* ============================================================
+   THE AVATAR STAGE'S AURA BANDS. Avatar round 3, 21 December, AU1. One
+   namespaced module, AVSF, and nothing global but that name.
+
+   THE OWNER'S RULINGS (326 and 327): the auric field is bands that follow the
+   body's silhouette, and each band is its seat's share of openness: o = 1 -
+   resistance, p = o / sum(o), thickness T x p, T = 12 x the aura's level, taken
+   from bandStack (engine/charfield.js) through stageRead. The weakest seat is
+   innermost, against the body. No minimum width. A seat with no data has no
+   band, and a profile nobody has read has no aura. Sofia's seven come out near
+   equal, and that is drawn as it is. A dark seat (her Crown) keeps its full
+   share and is drawn dim, lit being charLit. The stage stays the Snow #21272A.
+
+   WHAT IT DRAWS ON. The figure is the Body map's outline in the stage (#stage
+   svg.bm-ps), a closed path, so the bands are cut from that very path, placed
+   by its own screen matrix, edge to edge at any stage size. T is in the
+   comp's own figure (496 high); UNIT turns it into the stage figure's path
+   units. A canvas under the figure (#iq), pointer events off, called from
+   envStagePaint (ui/envfx.js), which every paint and resize already goes
+   through. The old one-ring aura (.avf-aura) is hidden while bands draw, so
+   there is one aura. Colours are PAL_FIELD, solid, tuned by alpha on the stage.
+
+   AVSF.bands is pure and is what the gate holds. AVSF.last is what the last
+   paint used.
+   ============================================================ */
+var AVSF=(function(){
+ var UNIT=95.87/496, ORDER=['Root','Sacral','Solar','Heart','Throat','3rd Eye','Crown'];
+ var K={cv:null, key:'', last:null};
+ /* the edges, inner to outer, in the stage figure's path units: bandStack's
+    own thickness t (the comp's units) times UNIT, touching from the body out */
+ function bands(stack){
+  var cum=0, out=[];
+  (stack&&stack.insideOut||[]).forEach(function(e){var t=e.t*UNIT; out.push({k:e.k, share:e.share, c0:cum, c:cum+t, t:t}); cum+=t;});
+  return out;}
+ function hex(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+ function stage(){return document.getElementById('stage');}
+ function on(){
+  return typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.INTAKE&&document.body.classList.contains('avrender');}
+ function hideOld(h){var o=document.querySelector('#stage .avf-aura'); if(o)o.style.display=h?'none':'';}
+ function off(){
+  hideOld(false);
+  if(K.cv&&K.cv.parentNode)K.cv.parentNode.removeChild(K.cv);
+  K.cv=null; K.key=''; K.last=null;}
+ function mount(st){
+  if(K.cv&&K.cv.parentNode===st)return K.cv;
+  var cv=document.createElement('canvas'); cv.id='avsf'; cv.setAttribute('aria-hidden','true');
+  cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;pointer-events:none';
+  var iq=document.getElementById('iq'); st.insertBefore(cv,iq&&iq.parentNode===st?iq:st.firstChild);
+  return K.cv=cv;}
+ function paint(r){
+  var st=stage(); if(!st||!on()){off();return;}
+  var path=st.querySelector('svg.bm-ps .pm-vec path'), m=path&&path.getScreenCTM&&path.getScreenCTM();
+  if(!path||!m||!path.getClientRects().length){
+   /* the figure is written a moment after the page's own paint: ask again once */
+   if(!K.retry){K.retry=1; requestAnimationFrame(function(){K.retry=0; paint(r);});}
+   return;}
+  var rd; try{rd=stageRead(r||computeSeen());}catch(e){rd=null;}
+  var cv=mount(st), sr=st.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
+  var w=Math.round(sr.width*dpr), h=Math.round(sr.height*dpr);
+  if(!rd||!rd.bands.insideOut.length){ hideOld(false);
+   if(K.key!=='none'){cv.width=w; cv.height=h; K.key='none'; K.last={edges:[],scale:m.a,dpr:dpr};}
+   return;}
+  var d=path.getAttribute('d'), key=[w,h,m.a.toFixed(4),m.e.toFixed(1)-sr.left,m.f.toFixed(1)-sr.top,rd.aura.level.toFixed(5),
+   rd.bands.insideOut.map(function(e){return e.k+':'+e.t.toFixed(5);}).join(),rd.lit.map(function(v){return v.toFixed(4);}).join(),d.length].join('|');
+  if(key===K.key)return; K.key=key;
+  if(cv.width!==w||cv.height!==h){cv.width=w; cv.height=h;}
+  var X=cv.getContext('2d'); X.setTransform(1,0,0,1,0,0); X.clearRect(0,0,w,h);
+  var sil=new Path2D(), px=m.a*dpr;
+  sil.addPath(new Path2D(d),new DOMMatrix([m.a*dpr,m.b*dpr,m.c*dpr,m.d*dpr,(m.e-sr.left)*dpr,(m.f-sr.top)*dpr]));
+  hideOld(true);
+  var edges=bands(rd.bands), O=document.createElement('canvas'); O.width=w; O.height=h;
+  var Q=O.getContext('2d');
+  edges.forEach(function(e){
+   Q.setTransform(1,0,0,1,0,0); Q.clearRect(0,0,w,h); Q.lineJoin='round';
+   Q.globalCompositeOperation='source-over'; Q.lineWidth=e.c*2*px; Q.strokeStyle=hex(PAL_FIELD[ORDER[e.k]],1); Q.stroke(sil);
+   Q.globalCompositeOperation='destination-out'; Q.lineWidth=e.c0*2*px; Q.stroke(sil); Q.fillStyle='#000'; Q.fill(sil);
+   Q.globalCompositeOperation='source-over';
+   X.save(); X.globalAlpha=.34+.62*rd.lit[e.k]; if('filter' in X)X.filter='blur('+(.7*dpr)+'px)'; X.drawImage(O,0,0); X.restore();});
+  K.last={edges:edges, scale:m.a, dpr:dpr, unit:UNIT, T:rd.bands.T, level:rd.aura.level, shares:rd.bands.shares.share.slice(), lit:rd.lit.slice()};}
+ return {UNIT:UNIT, ORDER:ORDER, bands:bands, paint:paint, off:off, get last(){return K.last;}, get canvas(){return K.cv;}};
+})();
+
+try{window.__at&&window.__at('ui/avstagefx.js');}catch(e){}
 /* ============================================================
    THE RITUAL BUILDER, ROUND 9, ui/rit9.js. 19 December, ruling 278, his
    words on the black version: "this is approved". The comp is the design
@@ -147258,5 +147413,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011394544"></div>
+<div id="eof" hidden data-len="011404490"></div>
 </body></html>
