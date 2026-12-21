@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 21 December: imprints11 111 to 121 and releasechain to 126, rule 328 (Imprints 11c): the Release column is seeded from the engine's own queue (relQueueOf, three) in every View by and Release now runs it (releasechain 9b), each Story sentence shows only 1 to 3 of the patterns the engine landed at its hub ranked by fit to its counted word with no two sentences the same set, and the lines are the engine table RELEASE_SAY with this and that alternating. The old expectations that Imprints opens on nothing picked and on the hub bank were moved to the ruled values (imprints11 clears the seed and clicks Hub before its hub checks; releasechain 9 marks the record seeded). Run on the build before it the new checks fail.",
     "Raised 21 December: imprints11 101 to 111, rule 323: Story is the first View by and reads by the sentence, one heading per sentence of hers that reached a pattern with one line per real pattern the engine landed from it (I\u2019m releasing <pattern> around this.), counted independently from storySay and storyPlace, and a connected pill wears no outline. Run on the build before it, the new checks fail.",
     "Added 21 December: journal3 50, a new gate for the Journal round 3 page (rules 261 to 266, the approved comp): rail icons with labels and lower-right count pills, Action 3 over 3, no Insight, imprints plate with capsule and tags only, white room with the dark dial, the keyboard page with a line to type into, throw-out and the scrolling list with Bank. Read off a green run, 50 of 50. Red on the pre-change build.",
     "Raised 21 December: imprints11 85 to 101, round 11b closing the gaps to the comp measured from imprints11.html opened at 1920: the bank holds pills 36 in and the first heading 32 down on a 44 row pitch with 10 under a heading and 22 above the next, the Field's room drawn behind the bank, six rings at the comp's radii and opacities in the lead pick's deep hub colour behind the Release plate, no dashed ring on a picked card's seat tile, Audio on by default in black through ui.tone. Run on origin/trunk's source.html the new checks read 89 passed, 12 failed.",
@@ -347,7 +348,7 @@
     "srclinepage": 25,
     "allowance": 86,
     "money": 71,
-    "releasechain": 122,
+    "releasechain": 126,
     "pct": 486,
     "srcintro": 122,
     "anatomy": 54,
@@ -377,7 +378,7 @@
     "dashavatar": 68,
     "relvoice": 70,
     "kbrail": 155,
-    "imprints11": 111,
+    "imprints11": 121,
     "release2": 254,
     "pracshare": 22,
     "nocaption": 38,

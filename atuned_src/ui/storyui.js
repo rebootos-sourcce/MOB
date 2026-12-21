@@ -1676,6 +1676,7 @@ function stImpsRender(){
     reset the Journal makes on its way in, so the release beside the bank
     never offers the last person's entry */
  stOwn();
+ if(typeof impSeedPicks==='function')impSeedPicks();
  stImpsWire();
  if(!STV.imps)STV.imps='bank';
  stImpsSwitch(STV.imps);

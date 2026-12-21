@@ -317,10 +317,10 @@ function impRelated(IX){
     var a=out[i]||(out[i]=[]);
     if(a.indexOf(BY[p].k)<0)a.push(BY[p].k);});});});
  return out;}
-/* THE SENTENCES OF ONE COMMITTED ENTRY THAT REACHED A PATTERN, and the patterns each reached. A sentence is a row of
-   storySay (the clause a counted word sits in); its hubs are the hubs of its counted words; its patterns are the
-   addresses the entry landed at those hubs (storyPlace's imprints), each once, each a real address in the bank. A
-   sentence that landed nothing is not a group. Kept per entry text, as impEntrySay is, since a commit never changes. */
+/* THE SENTENCES OF ONE COMMITTED ENTRY THAT REACHED A PATTERN, and the patterns the engine landed at the hub of each.
+   A sentence is a row of storySay (the clause a counted word sits in); its hubs are the hubs of its counted words;
+   its candidates are the addresses the entry landed at those hubs (storyPlace's imprints), each a real address in the
+   bank. A sentence that landed nothing is not a group. Kept per entry text, since a commit never changes. */
 var IMP_LINK={};
 function impEntryLinks(e){
  if(!e||typeof e.text!=='string'||!e.text)return [];
@@ -335,6 +335,60 @@ function impEntryLinks(e){
    if(nodes.length)out.push({row:r,nodes:nodes});});
  }catch(err){out=[];}
  IMP_LINK[k]=out; return out;}
+/* HOW WELL A PATTERN FITS THE WORDS COUNTED IN A SENTENCE. The engine resolves most words only to their hub, so the
+   hub's patterns are ranked by what their own record says against the counted word: the word against the pattern's
+   name, aspect, shadow and feeling (a whole word 3, a shared stem of three letters 2), and, where the reading named a
+   feeling or a fetter, that against the pattern's. Nothing is invented: every term is a field the address carries. */
+function impWordScore(n,marks){
+ var toks=(' '+[n.k,n.a,n.d,n.c,n.cf].join(' ')).toLowerCase().split(/[^a-z]+/).filter(function(t){return t.length>=3;}), sc=0;
+ marks.forEach(function(m){
+  String(m.word||'').toLowerCase().split(/[^a-z]+/).filter(function(w){return w.length>=3;}).forEach(function(w){
+   toks.forEach(function(t){ if(t===w)sc+=3; else if(t.slice(0,3)===w.slice(0,3)&&(t.indexOf(w)===0||w.indexOf(t)===0))sc+=2;});});
+  if(m.charge&&String(n.c).toLowerCase()===String(m.charge).toLowerCase())sc+=3;
+  if(m.fet&&String(n.cf).toLowerCase()===String(m.fet).toLowerCase())sc+=3;});
+ return sc;}
+/* THE STORY VIEW'S PLAN: for every sentence on the page, newest entry first, the patterns that are its own. Each shows
+   at most IMP_QL_N, best fit first, and a pattern already shown under an earlier sentence is left out while another
+   unshown candidate exists; the sentence that fits its words best claims first. No two sentences carry the same set. */
+var IMP_QL_N=2;
+function impStoryPlan(ents){
+ var items=[]; ents.slice().reverse().forEach(function(e){impEntryLinks(e).forEach(function(g){
+  var c=g.nodes.map(function(n,ix){return {n:n,s:impWordScore(n,g.row.marks),ix:ix};})
+   .sort(function(a,b){return b.s-a.s||a.ix-b.ix;});
+  items.push({row:g.row,c:c,top:c.length?c[0].s:0,ord:items.length,pick:[]});});});
+ var shown={}, sets={};
+ items.slice().sort(function(a,b){return b.top-a.top||a.ord-b.ord;}).forEach(function(it){
+  var fresh=it.c.filter(function(x){return !shown[x.n.i];}), take=fresh.slice(0,IMP_QL_N);
+  if(take.length<IMP_QL_N){
+   var rest=it.c.filter(function(x){return take.indexOf(x)<0;}), need=IMP_QL_N-take.length, best=null;
+   (function walk(from,got){
+    if(best)return;
+    if(got.length===need){var cand=take.concat(got), key=cand.map(function(x){return x.n.i;}).sort().join(',');
+     if(!sets[key])best=cand; return;}
+    for(var q=from;q<rest.length;q++)walk(q+1,got.concat([rest[q]]));})(0,[]);
+   take=best||take.concat(rest.slice(0,need));}
+  take.forEach(function(x){shown[x.n.i]=1;});
+  sets[take.map(function(x){return x.n.i;}).sort().join(',')]=1;
+  it.pick=take.map(function(x){return x.n;});});
+ return items.filter(function(it){return it.pick.length;});}
+/* A LINE, in his form. The table is engine data (RELEASE_SAY, engine/data/cards.js); {t} is this or that, alternating
+   down the list; a pattern with no entry is "I'm releasing <name> around this." with God kept capital. */
+function impSayLine(n,t){
+ var name=impPlain(n.k), f=(typeof RELEASE_SAY!=='undefined'&&RELEASE_SAY[n.k])||null;
+ if(!f)f='I\u2019m releasing '+name.toLowerCase().replace(/\bgod\b/g,'God')+' around {t}.';
+ return f.replace('{t}',t);}
+/* THE QUEUE IS NEVER EMPTY. The first time this page opens for a record, and only if nothing is picked, the
+   release column is seeded with the three addresses the Release button itself would take (relQueueOf, the heaviest
+   holding something): the same engine picks the Hub view offers. A person's own choices after that are theirs, and
+   taking every card out leaves it empty, so the seed is made once per record. */
+function impSeedPicks(){
+ if(typeof STV==='undefined'||typeof CURP==='undefined'||!CURP||STV.impSeedFor===CURP)return;
+ /* a story just written and not yet released is offered as a question (stRelModel, ASKED NOT PICKED) and is left alone */
+ if(typeof stFound==='function'){var fd=stFound(); if(fd.length&&(fd!==STV.lastFound||STV.lastOpen===true))return;}
+ STV.impSeedFor=CURP;
+ if(Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))return;
+ if(typeof relQueueOf!=='function')return;
+ relQueueOf(3).forEach(function(n){IMP_PICK[n.i]=true;});}
 function impRender(){
  var host=document.getElementById('imp'); if(!host)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
@@ -485,16 +539,16 @@ function impRender(){
      picks it for the release like any other. */
   var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), nG=0;
   if(!ents.length) h+='<div class="ip-none">No committed entries yet. Commit one and its sentences group here.</div>';
-  ents.slice().reverse().forEach(function(e){
-   impEntryLinks(e).forEach(function(g){
-    nG++;
-    h+='<p class="ip-sh" data-say="reading">'+impSayHtml(g.row)+'</p><div class="ip-cloud">';
-    g.nodes.forEach(function(n){
-     var on=!!IMP_PICK[n.i], pn=impPlain(n.k);
-     h+='<button class="ip ip-ql'+(on?' on':'')+'" data-imp="'+n.i+'" style="--c:'+seatCol(n.b)+';--pc:'+(IMP_PUNCH[n.b]||seatCol(n.b))
-      +';--pk:'+((n.b==='Root'||n.b==='Crown')?'#FFFFFF':'#1B1714')+'" title="'+esc(pn+', '+n.b.toLowerCase()+' point. Press to add it to the release.')+'">'
-      +esc('I\u2019m releasing '+pn.toLowerCase()+' around this.')+'</button>';});
-    h+='</div>';});});
+  var plan=impStoryPlan(ents), tn=0;
+  plan.forEach(function(g){
+   nG++;
+   h+='<p class="ip-sh" data-say="reading">'+impSayHtml(g.row)+'</p><div class="ip-cloud">';
+   g.pick.forEach(function(n){
+    var on=!!IMP_PICK[n.i], pn=impPlain(n.k);
+    h+='<button class="ip ip-ql'+(on?' on':'')+'" data-imp="'+n.i+'" style="--c:'+seatCol(n.b)+';--pc:'+(IMP_PUNCH[n.b]||seatCol(n.b))
+     +';--pk:'+((n.b==='Root'||n.b==='Crown')?'#FFFFFF':'#1B1714')+'" title="'+esc(pn+', '+n.b.toLowerCase()+' point. Press to add it to the release.')+'">'
+     +esc(impSayLine(n,(tn++%2)?'that':'this'))+'</button>';});
+   h+='</div>';});
   if(ents.length&&!nG) h+='<div class="ip-none">No sentence of yours reached a pattern yet.</div>';
  } else if(IMP_GROUP==='cx'||IMP_GROUP==='hy'||IMP_GROUP==='sup'){
   /* the chain above the saboteur, each rung listed by what holds it */
