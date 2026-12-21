@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4974 e8cc81a5b 2026-12-21 09:11"><head><meta charset="utf-8">
+<html lang="en" data-build="v392 833940f81 2026-12-21 09:27"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -102620,23 +102620,155 @@ function avsPsycho(r){
  s+=un('running')+un(rootNow.toLowerCase())+un('archetype:'+arch.toLowerCase());
  if(elRoot)s+=' The blueprint says '+rootB(elRoot)+'. '+(elRoot===rootNow?'Those agree.':'These differ.');
  return s;}
+
+/* ============================================================
+   THE DAILY READING (DR1), owner rules 317, 318 and 326, 21 December. Whole
+   opens on today's reading: a date for its title and four paragraphs, top
+   down, tighter than a horoscope in a newspaper:
+     one    the sky and the psycho-spiritual layer: the sun, moon and rising
+            sign and the Chinese year (sumBirth), the blueprint root against
+            the root running now and its archetype (converge, S.doms, ARCH),
+            what the person named as soul and ego (P.purpose)
+     two    how the seats and laws stack: the loudest pattern and the
+            hypercomplex it reads as (avsLoud), the law furthest shut
+            (r.weakL), the weakest and strongest point (seatRows), the avatar
+            lines that are not passing (avRows, P.avatar)
+     three  the body and the fetters: where the charge reaches and the fetter
+            under the loudest pattern, where flow stops (flSeats), what showed
+            up in the person's own words lately (dlyCompose, P.story)
+     four   one grounded action: a challenge taken on and not kept today
+            (chalRows), else the avatar's own line for the darkest point, what
+            the person wrote under the sides of their life (P.purpose.sides)
+            and the practice the engine calls for (ritFor)
+   45 to 65 words each, no figure, no percent, no icon (rule 322: Insight is
+   pure text). Nothing is written that the record does not hold: a sentence
+   with no data behind it is left off and a paragraph with none is dropped.
+   The wording of the symbolic parts says they are symbolic, in the engine's
+   own words. No sky engine reads today's transits (ui/summary.js, 3 November),
+   so none of this is a prediction.
+   ============================================================ */
+var AVDY_DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var AVDY_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var AVDY_MAX=46;
+function avdyTitle(){var d=new Date(); return AVDY_DAYS[d.getDay()]+' '+d.getDate()+' '+AVDY_MON[d.getMonth()];}
+function avdyWords(h){var d=document.createElement('div'); d.innerHTML=h; var t=d.textContent.replace(/\s+/g,' ').trim(); return t?t.split(' ').length:0;}
+function avdyJoin(a){a=a.filter(Boolean); return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+function avdyBold(t){return '<b>'+esc(t)+'</b>';}
+/* slots in order, each a list of variants longest first (or left out). The
+   best paragraph is the one nearest the budget without passing it, then the
+   one that keeps the most important slots (pri 1 first). The plate holds
+   about 190 words in four paragraphs at 1920 with no scroll, so the budget is
+   46 a paragraph and 45 the least that reads as a paragraph. */
+function avdyFit(slots){
+ var best=null, n=slots.length, pick=new Array(n);
+ (function walk(i,words,score){
+  if(i===n){
+   if(words>AVDY_MAX||!words)return;
+   var key=[words,score];
+   if(!best||key[0]>best.k[0]||(key[0]===best.k[0]&&key[1]>best.k[1]))best={k:key,p:pick.slice()};
+   return;}
+  if(!slots[i].req)walk(i+1,words,score);
+  slots[i].v.forEach(function(v){
+   if(!v)return; var w=avdyWords(v); if(words+w>AVDY_MAX)return;
+   pick[i]=v; walk(i+1,words+w,score+(10-(slots[i].pri||9))); pick[i]=null;});
+ })(0,0,0);
+ return best?best.p.filter(Boolean).join(' '):'';}
+function avdyP1(r){
+ var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'', B=null, C=null, e=null, elRoot='';
+ try{B=sumBirth(); C=B&&B.sp?converge(B.p.nm,r,B.sp):null; e=C?C.e:null; elRoot=(e&&ELEM2ROOT[e.sunEl])||'';}catch(x){}
+ var sp=B&&B.sp, pu=(CURP&&CURP.purpose)||{}, slots=[];
+ if(sp&&sp.sun){
+  var sky='Born under a '+avdyBold(sp.sun)+' sun'+(sp.moon?', with the moon in '+avdyBold(sp.moon):'')+(sp.rising?' and '+avdyBold(sp.rising)+' rising':'')+'.';
+  var sky2='Born under a '+avdyBold(sp.sun)+' sun'+(sp.rising?' with '+avdyBold(sp.rising)+' rising':'')+'.';
+  slots.push({pri:3,v:[sky,sky2]});}
+ if(rootNow&&arch){
+  var run='What is running now is '+avdyBold(rootNow)+' through '+avdyBold(arch);
+  if(elRoot)run+=elRoot===rootNow?', and the blueprint agrees.':', while the blueprint says '+avdyBold(elRoot)+', so these differ.';
+  else run+='.';
+  slots.push({pri:1,req:1,v:[run]});}
+ var soul=(pu.soul||[]).slice(0,3), ego=(pu.ego||[]).slice(0,3);
+ if(soul.length&&ego.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego.slice(0,2)))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(ego[0])+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for.']});
+ else if(soul.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for.']});
+ if(sp&&sp.chinese)slots.push({pri:5,v:['Your Chinese year is the '+avdyBold((sp.celem?sp.celem+' ':'')+sp.chinese)+'.']});
+ if(sp&&sp.sun)slots.push({pri:4,v:['The birth part is symbolic. Nothing in your body was measured for it.','The birth part is symbolic.']});
+ return avdyFit(slots);}
+function avdyP2(r){
+ var top=avsLoud(r), slots=[], rows=(typeof avRows==='function')?avRows():[];
+ if(top){
+  var word=INS_WORD[top.kind]||'pattern', fam=top.hcx?', and it reads as '+avdyBold(top.hcx):'';
+  slots.push({pri:1,req:1,v:['The '+word+' doing the most work is '+avdyBold(top.nm)+fam+'.','The '+word+' doing the most work is '+avdyBold(top.nm)+'.']});}
+ if(r.weakL)slots.push({pri:2,v:['The law furthest shut is '+avdyBold(r.weakL.nm)+', at the '+esc(avdySeat(r.weakL.b))+'.','The law furthest shut is '+avdyBold(r.weakL.nm)+'.']});
+ var blocked=rows.filter(function(x){return x.gap&&!x.gap.clear;}).slice(0,2);
+ if(blocked.length)slots.push({pri:3,v:['Against the avatar you stated, '+avdyJoin(blocked.map(function(x){return '\u201c'+esc(String(x.pair.be).replace(/\.$/,''))+'\u201d';}))+(blocked.length>1?' are':' is')+' not passing.',
+  'Against the avatar you stated, \u201c'+esc(String(blocked[0].pair.be).replace(/\.$/,''))+'\u201d is not passing.']});
+ else if(rows.length)slots.push({pri:3,v:['Every line of the avatar you stated is passing.']});
+ var sr=seatRows().filter(function(x){return x.ig!=null;});
+ if(sr.length>1){
+  var wk=sr.slice().sort(function(a,b){return a.ig-b.ig;})[0], sg=sr.slice().sort(function(a,b){return b.ig-a.ig;})[0];
+  if(wk.seat!==sg.seat)slots.push({pri:4,v:['The '+avdyBold(avdySeat(sg.seat))+' point holds best and the '+avdyBold(avdySeat(wk.seat))+' point holds least.']});}
+ return avdyFit(slots);}
+function avdyP3(r){
+ var held=W.filter(function(n){return n.sq>=4;}).sort(function(a,b){return b.sq-a.sq;}), top=avsLoud(r), slots=[];
+ var lf=top?leaves(top).filter(function(n){return n&&n.i!=null&&n.cf;}).sort(function(a,b){return Math.max(b.sq||0,b.jq||0)-Math.max(a.sq||0,a.jq||0);})[0]:null;
+ if(held.length)slots.push({pri:1,req:1,v:['The charge reaches the body at '+avdyBold(avTagNm(held[0].k))+', in the '+esc(avdySeat(held[0].b))+', on the '+esc(String(held[0].cf).toLowerCase())+' axis.']});
+ else if(lf)slots.push({pri:1,req:1,v:['Nothing is held above the line, so no load reaches the body. The charge under the loudest pattern sits at the fetter '+avdyBold(avTagNm(lf.k))+' in the '+esc(avdySeat(lf.b))+', on the '+esc(String(lf.cf).toLowerCase())+' axis.',
+  'The charge under the loudest pattern sits at the fetter '+avdyBold(avTagNm(lf.k))+' in the '+esc(avdySeat(lf.b))+'.']});
+ var stop=null; flSeats().slice().reverse().forEach(function(x){if(!stop&&x.held)stop=x;});
+ if(stop)slots.push({pri:2,v:['Flow stops at the '+avdyBold(avdySeat(K2B[stop.p.k]))+', where the charge is dense enough to close the point.','Flow stops at the '+avdyBold(avdySeat(K2B[stop.p.k]))+'.']});
+ try{
+  var st=dlyCompose(CURP,new Date().toISOString()).st||[];
+  var fresh=st.filter(function(x){return x.tpl==='show.seat.new'&&x.a&&x.a[1];}).map(function(x){return x.a[1];});
+  if(fresh.length)slots.push({pri:3,v:['In your own words these points showed up lately for the first time in a quarter: '+avdyJoin(fresh.map(function(b){return avdyBold(avdySeat(b));}))+'.','Lately your own words reached the '+avdyBold(avdySeat(fresh[0]))+' point for the first time in a quarter.']});
+  var att=st.filter(function(x){return x.tpl==='att.seat'&&x.a&&x.a[1];})[0];
+  if(att)slots.push({pri:4,v:['The '+avdyBold(avdySeat(att.a[1]))+' point has the most separate days of evidence behind it.']});
+  var op=st.filter(function(x){return x.tpl==='show.opened'||x.tpl==='show.opened.1';})[0];
+  if(op)slots.push({pri:5,v:['New addresses opened for the first time this month.']});
+ }catch(e){}
+ return avdyFit(slots);}
+function avdyP4(r){
+ var slots=[], dayNow=(typeof ritToday0==='function')?ritToday0():null, ch=null;
+ var rowsC=(typeof chalRows==='function'&&CURP)?chalRows(CURP):[];
+ if(dayNow!=null&&rowsC.length&&typeof ritChallenge==='function'){
+  var cl=ritChallenge({}), pend=rowsC.filter(function(x){return x.did.indexOf(dayNow)<0;});
+  for(var i=0;i<pend.length&&!ch;i++){ch=cl.filter(function(y){return 'ch:'+y.id===pend[i].id;})[0]||null;}}
+ var rows=(typeof avRows==='function')?avRows():[], seat=r.darkB||null, line=null;
+ var blocked=rows.filter(function(x){return x.gap&&!x.gap.clear;});
+ if(seat)line=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(p){return p.seat===seat;})[0]||null;
+ if(!line&&blocked.length){line=blocked[0].pair; seat=avSeatOf(blocked[0])||seat;}
+ var sides=(CURP.purpose&&CURP.purpose.sides)||{}, sk=['partner','family','friends','community','coworkers','alone'], sd=null, act='', sd2=null, act2='';
+ sk.forEach(function(k){if(sides[k]&&sides[k].length){if(!sd){sd=k; act=sides[k][0];}else if(!sd2){sd2=k; act2=sides[k][0];}}});
+ if(ch)slots.push({pri:1,v:['Keep '+avdyBold(ch.nm)+' today. '+esc(String(ch.act||'').replace(/\s+/g,' ').trim()),'Keep '+avdyBold(ch.nm)+' today.']});
+ if(seat)slots.push({pri:1,req:1,v:['Today, the '+avdyBold(avdySeat(seat))+'.','Today, the '+avdyBold(avdySeat(seat))+' point.']});
+ if(line)slots.push({pri:2,v:['Your avatar\u2019s line for it is \u201c'+esc(String(line.be).replace(/\.$/,''))+'.\u201d']});
+ if(act)slots.push({pri:3,v:['Under '+esc(sd)+' you wrote \u201c'+esc(act.replace(/\.$/,''))+'.\u201d','You wrote \u201c'+esc(act.replace(/\.$/,''))+'.\u201d']});
+ if(act2)slots.push({pri:5,v:['Under '+esc(sd2)+' you wrote \u201c'+esc(act2.replace(/\.$/,''))+'.\u201d']});
+ var rc=null; try{rc=(r.darkB&&typeof ritFor==='function')?ritFor({darkB:r.darkB,DQ:r.DQ}):null;}catch(e){}
+ if(rc&&rc.called){
+  var hs=String(rc.called.how||'').split(/(?<=\.)\s/);
+  slots.push({pri:4,v:['Then practise '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,3).join(' ')),'Then practise '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,2).join(' ')),'Then practise '+avdyBold(rc.called.nm)+': '+esc(hs[0]),'Then practise '+avdyBold(rc.called.nm)+'.']});}
+ return avdyFit(slots);}
+function avdySeat(b){var A=AV_OF[b]; return A?A.nm:String(b||'');}
+var AVDY_SRC=[['sky','sumBirth, converge, S.doms, ARCH, P.purpose'],['stack','avsLoud, r.weakL, seatRows, avRows'],
+ ['body','W, flSeats, leaves(avsLoud), dlyCompose'],['action','chalRows, P.avatar, P.purpose.sides, ritFor']];
+function avsDaily(r){
+ var fn=[avdyP1,avdyP2,avdyP3,avdyP4], out=[];
+ fn.forEach(function(f,i){var h=''; try{h=f(r);}catch(e){h='';} if(h)out.push({k:AVDY_SRC[i][0],src:AVDY_SRC[i][1],h:h});});
+ return out;}
 /* the Summary's pages for one selection, as HTML strings, and the one line
    SeaQ marks. A point narrows Running to its own four registers. */
 function avsRead(st){
  var r=computeSeen(), whole=!!AV.whole||!st.seat, P=[], close='';
  if(r.unread)return {pages:[], close:''};
- var parts=sumStoryParts(r), loud=avsLoud(r);
+ var parts=sumStoryParts(r);
  if(!whole){
   var o=avsSegs({kind:'seat',nm:st.seat},r);
   if(!o)return {pages:[], close:''};
   var four=['what','how','behaviour','mechanic'].map(function(g){return avsClean(avsReg(o,g));}).filter(Boolean);
   var hm=avsReg(o,'how').filter(function(s){return s.kind==='mine';})[0];
   return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:hm?hm.text:''};}
- var o2=loud?avsSegs({kind:loud.kind,nm:loud.nm},r):null;
- var mech=o2?avsClean(avsReg(o2,'mechanic')):'';
- var run=[avsPlain(parts[0]), avsStack(r,true), avsPlain(parts[2]), mech].filter(Boolean);
- if(o2){var w=avsReg(o2,'what').filter(function(s){return s.kind==='model';})[0]; close=w?w.text:'';}
- P.push({k:'running',paras:run});
+ var day=avsDaily(r);
+ /* the closing line is not on this page: four paragraphs fill the plate at 1920 and a fifth line would run under the dots */
+ P.push({k:'running',paras:day.map(function(d){return d.h;}),day:day,title:avdyTitle()});
  P.push({k:'celestial',paras:[avsCelestial()]});
  P.push({k:'psycho',paras:[avsPsycho(r)]});
  P.push({k:'stack',paras:[avsStack(r)].filter(Boolean)});
@@ -102660,7 +102792,9 @@ function avsSumHTML(st){
  var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'
   +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>';
  if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"></div>';
- var body=pg.paras.map(function(t){return '<p class="ins-p avs-p">'+t+'</p>';}).join('');
+ if(pg.title)head=head.replace('>'+esc(nm)+'</span></span>','>'+esc(pg.title)+'</span></span>');
+ var body=pg.paras.map(function(t,i){var d=pg.day&&pg.day[i];
+  return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>';}).join('');
  var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
  var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
  return head+'<div class="ins-rd avs-rd" id="insrd" data-avspage="'+pg.k+'">'+body+foot+'</div><div class="ins-pgw" id="inspgw">'+avsPagerHTML(rd.pages)+'</div>';}
@@ -147063,5 +147197,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011377837"></div>
+<div id="eof" hidden data-len="011389493"></div>
 </body></html>
