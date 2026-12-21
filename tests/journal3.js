@@ -127,6 +127,25 @@ async function open(browser, W, H, who) {
     });
     ok(pg.page && pg.line && pg.prompt === 'What stayed with you today?' && pg.placeholder === 'Write a line and press Enter', 'J7: ' + T + 'the keyboard turns the column into a journal page with a prompt and a line to write on, ' + JSON.stringify(pg));
     ok(!pg.cq && pg.between && pg.keyOn === 'true', 'J7: ' + T + 'CQ is out of the column while the page is open, and the line sits between the rail and the plate');
+    /* CHANGED 21 December, owner report: Journal restored / no beige / no scrollbar.
+       J11: the left menu shows no scrollbar yet still scrolls; J12: its background is snow, never cream or beige,
+       on Story, Journal and Imprints. */
+    for (const tb of ['STORY', 'REFLECT', 'IMPRINTS']) {
+      await p.evaluate(t => { setTab(TAB[t]); render(); }, tb);
+      await p.waitForTimeout(600);
+      const lm = await p.evaluate(() => {
+        const e = document.getElementById('lpanel'); if (!e) return null;
+        const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+        const bgs = []; for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (c && c !== 'rgba(0, 0, 0, 0)') bgs.push(c); }
+        return { shown: r.width > 0, sbw: cs.scrollbarWidth, bar: e.offsetWidth - e.clientWidth, bgs: bgs.slice(0, 3),
+          scrolls: e.scrollHeight <= e.clientHeight + 2 || /auto|scroll/.test(cs.overflowY) };
+      });
+      if (!lm || !lm.shown) continue;
+      const rgb = c => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+      const warm = lm.bgs.some(c => { const [r, g, b] = rgb(c); return r - b > 3 || (r === g && g === b ? false : Math.abs(r - g) > 6); });
+      ok(lm.sbw === 'none' && lm.bar === 0 && lm.scrolls, 'J11: ' + T + tb + ' left menu shows no scrollbar and still scrolls, ' + JSON.stringify(lm));
+      ok(!warm, 'J12: ' + T + tb + ' left menu background is snow, not cream or beige, ' + JSON.stringify(lm.bgs));
+    }
     ok(p.errs.length === 0, T + 'no page errors on the example: ' + p.errs.join(' | '));
     await p.cx.close();
 
