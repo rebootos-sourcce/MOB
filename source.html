@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v556 ea1c14781 2026-12-21 19:00"><head><meta charset="utf-8">
+<html lang="en" data-build="v5148 6c0702a3d 2026-12-21 18:53"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13330,22 +13330,8 @@ body.tab-quick .mid .col{display:none}
    over 900, at most 1.2, and never past the window), so it is whole at 1920, 1440 and 1180. Under 1000 wide a
    zoomed card would be too small to read, so it is a column instead, below. #rel has no top padding here:
    the card's own margin is the comp's 130, and it is zoomed with the card. */
-/* THE POP-UP'S OPEN AND CLOSE, 21 December, owner ruling: the scrim fades in 240 ms, the card rises 12 px and scales .98 to 1 in 320 ms on the ease-out curve; closing runs back in 200 ms on the ease-in curve. rel-enter and rel-leave are set by relPopIn and relPopOut (ui/release.js); reduced motion keeps the opacity alone. */
-@keyframes relBdIn{from{background-color:rgba(0,0,0,0)}}
-@keyframes relBdOut{to{background-color:rgba(0,0,0,0)}}
-@keyframes relCardIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
-@keyframes relCardOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
-@keyframes relFadeIn{from{opacity:0}}
-@keyframes relFadeOut{to{opacity:0}}
-#rel.rel-enter{animation:relBdIn 240ms ease-out both}
-#rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relCardIn 320ms cubic-bezier(.22,1,.36,1) both}
-#rel.rel-leave{animation:relBdOut 200ms cubic-bezier(.4,0,1,1) both;pointer-events:none}
-#rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut 200ms cubic-bezier(.4,0,1,1) both}
-@media (prefers-reduced-motion:reduce){
- #rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relFadeIn 320ms ease-out both}
- #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relFadeOut 200ms ease-in both}}
-#rel.rel.rel-qpop{background:rgba(27,23,20,.30);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center;justify-content:center;padding:0}
-#rel.rel-qpop .qpop-card{position:relative;flex:none;margin:0;width:798px;height:764px;border-radius:20px;overflow:hidden;isolation:isolate;
+#rel.rel.rel-qpop{background:rgba(27,23,20,.30);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;justify-content:center;padding-top:0}
+#rel.rel-qpop .qpop-card{position:relative;flex:none;margin-top:130px;width:798px;height:764px;border-radius:20px;overflow:hidden;isolation:isolate;
  background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);
  color:#1B1714;text-align:left;font-family:inherit}
 .qpop-card .qpop-h{position:absolute;left:28px;top:33px;font-size:20px;line-height:26px;font-weight:500}
@@ -13356,11 +13342,12 @@ body.tab-quick .mid .col{display:none}
 .qpop-card .qpop-x{right:24px}
 .qpop-card .qpop-rb:focus-visible,.qpop-card .qpop-go:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
 .qpop-card .qpop-hello{position:absolute;left:0;right:0;top:104px;text-align:center;font-size:30px;line-height:38px;font-weight:500}
-.qpop-card .qpop-lead{font-weight:400;color:#57504A}
-.qpop-card .qpop-subj{position:absolute;left:80px;right:80px;top:164px;text-align:center;font-size:20px;line-height:28px;font-weight:600;max-height:84px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;text-wrap:balance}
-.qpop-card .qpop-rows{position:absolute;left:0;right:0;top:270px;width:max-content;max-width:690px;list-style:none;margin:0 auto;padding:0}
+.qpop-card .qpop-lead{position:absolute;left:0;right:0;top:156px;text-align:center;font-size:17px;line-height:24px;color:#57504A}
+.qpop-card .qpop-subj{position:absolute;left:80px;right:80px;top:184px;text-align:center;font-size:20px;line-height:28px;font-weight:600;max-height:84px;overflow:hidden}
+.qpop-card .qpop-subj span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-wrap:balance}
+.qpop-card .qpop-rows{position:absolute;left:79px;top:270px;width:690px;list-style:none;margin:0;padding:0}
 .qpop-card .qpop-rows li{display:flex;align-items:center;gap:14px;height:24px;margin-bottom:28px;font-size:17px;line-height:24px}
-.qpop-card .qpop-rows svg{flex:none;width:36px;height:36px;margin:-6px 0;padding:8px;box-sizing:border-box;border-radius:50%;background:#fff;border:1px solid rgba(27,23,20,.10)}
+.qpop-card .qpop-rows svg{flex:none}
 .qpop-card .qpop-ring{position:absolute;left:339px;top:524px;width:120px;height:120px}
 .qpop-card .qpop-ring svg{position:absolute;left:0;top:0}
 .qpop-card .qpop-ring b.long{font-size:22px}
@@ -13379,8 +13366,7 @@ body.tab-quick .mid .col{display:none}
  .qpop-card .qpop-hello{font-size:26px;line-height:34px;margin-top:6px}
  .qpop-card .qpop-subj{width:100%;max-height:none;margin:8px 0 0;font-size:18px;line-height:26px}
  .qpop-card .qpop-rows{width:100%;margin:20px 0 0}
- .qpop-card .qpop-rows li{height:auto;min-height:36px;align-items:center;margin-bottom:16px}
- .qpop-card .qpop-rows svg{margin:0}
+ .qpop-card .qpop-rows li{height:auto;min-height:24px;align-items:flex-start;margin-bottom:16px}
  .qpop-card .qpop-ring{position:relative;margin:4px 0 20px;flex:none}
  .qpop-card .qpop-go{flex:none}
 }
@@ -103864,9 +103850,9 @@ function avsPanePaint(){
  host.innerHTML=avsSumHTML(st);
  host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avsPanePaint();};});
  host.querySelectorAll('[data-avcard]').forEach(function(b){b.onclick=function(){avsCardOpen(+b.dataset.avcard);};});
- /* the same press as the left rail's Refine CQ tile (avRailClick) */
+ /* THE DOOR STARTS THE CONVERSATION, 21 December: no questions face and no pop-up, the CQ ring's own press (cqTalkPress, ui/stksay.js) */
  host.querySelectorAll('[data-avdoor]').forEach(function(b){b.onclick=function(){
-  AV.sub='becoming'; AV.face='iq'; AV.drill=null; renderAvatar();};});
+  cqTalkPress();};});
  avsMore();
  avqRing(st);
  return true;}
@@ -103945,11 +103931,15 @@ function avqFirst(st){
  if(seen||!avqWaiting(st))return;
  try{localStorage.setItem(AVS_ARRIVED,'1');}catch(e){}
  avqOpen();}
+/* THE RING ON THE AVATAR TALKS, 21 December. This capture listener opened the
+   questions pop-up and stopped the click, so the Avatar's CQ ring never reached
+   the rail's own press (ui/inforail.js, fieldSayPress). The owner ruled the
+   pop-up out ("I don't want a pop-up... have a conversation"), so a pop-up
+   already open is closed and the click carries on to the rail. */
 document.addEventListener('click',function(e){
  var h=e.target&&e.target.closest&&e.target.closest('#sumhello');
  if(!h||typeof S==='undefined'||typeof TAB==='undefined'||S.tab!==TAB.INTAKE)return;
- e.stopImmediatePropagation(); e.preventDefault();
- if(AVS.popen)avqClose(); else avqOpen();},true);
+ if(AVS.popen)avqClose();},true);
 document.addEventListener('keydown',function(e){
  if(AVS.popen&&e.key==='Escape'){e.stopPropagation(); avqClose();}},true);
 /* HARMONICS, the third pill, AVF-14 then AVF-16 to 18. avHarmHTML, the
@@ -108016,7 +108006,7 @@ function relChosenHtml(){
  if(bands)return bands.map(function(b){
   return '<span class="rel-ch rel-chs">'+relSeatMark(b,22)+'<b>'+esc(b)+'</b></span>';}).join(dot);
  var nm=(RUN.queue||[]).map(function(n){return String(n.k||'');}).filter(function(x,i,a){return x&&a.indexOf(x)===i;});
- var shown=nm.slice(0,3).map(function(x){return '<span class="rel-ch"><b>\u201C'+esc(x.replace(/^[\u201C"]+|[\u201D"]+$/g,''))+'\u201D</b></span>';});
+ var shown=nm.slice(0,3).map(function(x){return '<span class="rel-ch"><b>'+esc(x)+'</b></span>';});
  if(nm.length>3)shown.push('<span class="rel-ch"><b class="rel-more">and '+(nm.length-3)+' more</b></span>');
  return shown.join(dot);}
 function relHelloName(){
@@ -108035,7 +108025,8 @@ function relReadyHtml(head,t){
  var nm=relHelloName();
  return '<div class="rel-stage rel-ready">'
   +'<h2 class="rel-hello" id="relreadyh">Hello'+(nm?', '+esc(nm):'')+'.</h2>'
-  +'<div class="rel-line"><span class="rel-youre">Releasing</span><div class="rel-chosen">'+relChosenHtml()+'</div></div>'
+  +'<div class="rel-youre">You\u2019re releasing</div>'
+  +'<div class="rel-chosen">'+relChosenHtml()+'</div>'
   +'<ul class="rel-rd">'+relReadyRows().map(function(r){
     return '<li><svg viewBox="0 0 24 24" class="rel-ic" aria-hidden="true">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')
   +'</ul>'
@@ -110959,12 +110950,12 @@ function relIc(k){
    ============================================================ */
 function relPopCss(){return [
  /* THE POP-UP, 20 December, one sheet: the card is the comp's 798 by 764 and every part sits at its pixel (mockups/release.html, release_flow.html and release_welcome_*.html), read through #rel, the one scrim, so the pop-up reads the same on every lighting. It comes last on purpose: it re-skins what the sheet above built for the full screen. */
- '#rel.rel{background:rgba(17,20,22,.46);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center;justify-content:center;padding:calc(24px + var(--keep-h,0px)) 16px}',
+ '#rel.rel{background:rgba(17,20,22,.46);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;padding-top:120px}',
  /* ON A PHONE the Set up card (the idle one, kept for a rerun and a spent week) is not under a 120 pixel header band and it ends above the keep line, so its foot is never above the
     content it closes (the cost line sat under the action bar at 390, QA 20 December) */
- '@media (max-width:760px){#rel.rel:has(.rel-card[data-ph="setup"]){padding:12px 16px calc(12px + var(--keep-h,0px))}#rel.rel .rel-card.rel-fs[data-ph="setup"]{height:calc(100vh - 24px - var(--keep-h,0px))}}',
+ '@media (max-width:760px){#rel.rel:has(.rel-card[data-ph="setup"]){padding-top:12px}#rel.rel .rel-card.rel-fs[data-ph="setup"]{height:calc(100vh - 24px - var(--keep-h,0px))}}',
  'body.rel-on .app,body.rel-on #bgaura{visibility:visible}',
- '.rel-card.rel-fs,.rel-card.rel-fs.rel-running{--ink:#1B1714;--mid:#57504A;--dim:#6F675F;--bg:#EEF1F2;--sunk:#DDE6EA;--edge:rgba(27,23,20,.14);--accent:#2F6E92;--alarm:#D14743;--au:#00885C;--tap:44px;color:var(--ink);position:relative;inset:auto;width:min(798px,calc(100vw - 32px));height:min(764px,calc(100vh - 48px - 2*var(--keep-h,0px)));max-height:none;padding:0;border:0;border-radius:20px;background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);overflow:hidden;font-family:var(--sans)}',
+ '.rel-card.rel-fs,.rel-card.rel-fs.rel-running{--ink:#1B1714;--mid:#57504A;--dim:#6F675F;--bg:#EEF1F2;--sunk:#DDE6EA;--edge:rgba(27,23,20,.14);--accent:#2F6E92;--alarm:#D14743;--au:#00885C;--tap:44px;color:var(--ink);position:relative;inset:auto;width:min(798px,calc(100vw - 32px));height:min(764px,calc(100vh - 136px - var(--keep-h,0px)));max-height:none;padding:0;border:0;border-radius:20px;background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);overflow:hidden;font-family:var(--sans)}',
  '.rel-fs>.rel-far,.rel-fs::after{display:none}',
  '.rel-card .rel-top{grid-template-columns:1fr auto 1fr}',
  '.rel-card .rel-word,.rel-running .rel-word{visibility:visible;font-size:20px;font-weight:500;letter-spacing:0;color:var(--ink)}',
@@ -111043,8 +111034,7 @@ function relPopCss(){return [
  '.rel-card .rel-res>.rel-note#relendnote{margin:6px 0 0;padding:0;background:none;border:0;box-shadow:none;font-size:13px;font-weight:400;opacity:.7;text-align:center}',
  '.rel-ready.rel-stage{justify-content:flex-start}',
  '.rel-hello{font-weight:500;color:var(--ink)}',
- '.rel-youre{color:var(--mid);font-weight:400}',
- '.rel-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:8px}',
+ '.rel-youre{color:var(--mid)}',
  '.rel-chosen{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600;color:var(--ink)}',
  '.rel-ch{display:inline-flex;align-items:center;gap:8px}',
  '.rel-ch b{font-weight:600}',
@@ -111144,13 +111134,12 @@ function relPopCss(){return [
  '.rel-card>.rel-pr .rel-prh,.rel-card>.rel-pr .rel-prh.ref{color:#1B1714}',
  '.rel-ready.rel-stage{padding-top:0;min-height:0}',
  '.rel-hello{font-size:30px;line-height:38px;margin:20px 0 0}',
- '.rel-line{margin:26px 0 0;min-height:28px}',
- '.rel-youre{font-size:20px;line-height:28px;margin:0}',
- '.rel-chosen{font-size:20px;line-height:28px;min-height:28px;margin:0;gap:14px}',
+ '.rel-youre{font-size:17px;line-height:24px;margin:14px 0 0}',
+ '.rel-chosen{font-size:20px;line-height:28px;min-height:28px;margin-top:4px;gap:14px}',
  '.rel-chosen .rel-dt{margin:0}',
- '.rel-ready .rel-rd{margin:74px auto 0;gap:28px}',
- '.rel-ready .rel-rd li{font-size:17px;line-height:24px;column-gap:14px;grid-template-columns:36px minmax(0,1fr)}',
- '.rel-ready .rel-rd .rel-ic{width:36px;height:36px;margin:-6px 0;padding:8px;box-sizing:border-box;border-radius:50%;background:#fff;border:1px solid rgba(27,23,20,.10);stroke-width:1.5}',
+ '.rel-ready .rel-rd{margin:58px auto 0;gap:28px}',
+ '.rel-ready .rel-rd li{font-size:17px;line-height:24px;column-gap:14px;grid-template-columns:24px minmax(0,1fr)}',
+ '.rel-ready .rel-rd .rel-ic{width:24px;height:24px}',
  '.rel-wd{margin:74px auto 0}',
  '.rel-wd b{font-size:28px}',
  '.rel-card[data-ph="rest"] .rel-stage{padding-top:20px;min-height:0}',
@@ -111176,9 +111165,7 @@ function relPopCss(){return [
  '.rel-card .rel-ask{margin-top:320px}',
  '.rel-rl.rel-wait{opacity:.5}',
  '.rel-rh .rel-ic{display:block}',
- '.rel-card[data-ph="rest"] #relsc,.rel-card[data-ph="done"] #relsc,.rel-card[data-ph="welcome"] #relsc{height:604px;flex:none;max-height:calc(100vh - 208px - 2*var(--keep-h,0px));overflow-y:auto;scrollbar-width:none}',
- '.rel-card #relsc::-webkit-scrollbar{display:none}',
- '@media(max-height:899px){.rel-card[data-ph="welcome"] #relsc{padding-bottom:84px;box-sizing:border-box}}',
+ '.rel-card[data-ph="rest"] #relsc,.rel-card[data-ph="done"] #relsc,.rel-card[data-ph="welcome"] #relsc{height:604px;flex:none}',
  '.rel-sd svg circle{stroke-width:1.4}',
  '.rel-sd svg circle:first-child{stroke:rgba(27,23,20,.14)}',
  '.rel-sd{color:var(--ink)}',
@@ -112542,24 +112529,12 @@ function relReviewedSound(voiced,onHalt){
    opts, optional, {voice}: with it the session sounds (relReviewedSound), and
    speaks only when voice is true. Without it, silent, as every caller before
    4 December was. */
-/* THE POP-UP'S OPEN AND CLOSE (css in shell/head.html, rel-enter and rel-leave). In sets rel-enter only on the
-   frame the pop-up goes from hidden to shown, so a redraw inside it never replays the rise. Out lets the
-   200 ms close play, then hides and empties exactly as relRender always did. */
-function relPopIn(h){
- var again=h.classList.contains('rel-leave'); clearTimeout(h._lv); h.classList.remove('rel-leave');
- if(h.style.display!=='flex'||again){h.classList.add('rel-enter'); clearTimeout(h._en); h._en=setTimeout(function(){h.classList.remove('rel-enter');},420);}}
-function relPopHide(h){h.style.display='none';h.innerHTML='';h.classList.remove('rel-qpop','rel-leave','rel-enter');document.body.classList.remove('rel-on');}
-function relPopOut(h){
- if(h.style.display!=='flex'||h.classList.contains('rel-leave')){if(h.style.display!=='flex')relPopHide(h);return;}
- relReviewedUnview(); /* the surface is as good as gone the moment the close begins */
- h.classList.remove('rel-enter'); h.classList.add('rel-leave');
- h._lv=setTimeout(function(){if(RUN.open){h.classList.remove('rel-leave');return;}relPopHide(h);},210);}
 function relReviewedOpen(handle,onEnd,opts){
  var h=document.getElementById('rel');
  if(!h||!RUN.open||RUN.phase!=='idle'||RUN.quickLimit==null||REL_REVIEWED_HOST||!handle||!handle.ok)return null;
  var voiced=!!(opts&&opts.voice===true);
  relReviewedUnview(); relCss();
- relPopIn(h); h.style.display='flex'; h.classList.remove('rel-qpop'); document.body.classList.add('rel-on');
+ h.style.display='flex'; h.classList.remove('rel-qpop'); document.body.classList.add('rel-on');
  h.innerHTML=relQrShell(voiced);
  var surface=document.getElementById('relqr');
  /* an Audiobook pause the voice asked for is the same pause the button makes,
@@ -113058,8 +113033,8 @@ function relRender(){
  /* the tone first, so the switch below prints what is sounding now */
  relTone();
  var h=document.getElementById('rel'); if(!h)return;
- if(!RUN.open){relPopOut(h);return;}
- relPopIn(h); h.style.display='flex'; h.classList.remove('rel-qpop');
+ if(!RUN.open){h.style.display='none';h.innerHTML='';h.classList.remove('rel-qpop');document.body.classList.remove('rel-on');return;}
+ h.style.display='flex'; h.classList.remove('rel-qpop');
  /* NO FRAME, round QM: the app is out of the picture while the release is up,
     not dimmed behind it, and the compositor stops drawing a Field nobody can
     see. The onboarding stage does the same with body.ob-on. */
@@ -114758,7 +114733,7 @@ function qpgRender(){
    spare. Under 1000 wide the stylesheet makes it a column and the zoom is not used. */
 function qrPopZoom(){
  var W=window.innerWidth||1440, H=window.innerHeight||900;
- return Math.max(.3,Math.min(1.2,W/1440,H/900,(W-32)/798,(H-48)/764));}
+ return Math.max(.3,Math.min(1.2,W/1440,H/900,(W-32)/798,(H-6)/894));}
 function qrPopFit(){
  var c=document.querySelector('#rel .qpop-card'); if(c)c.style.zoom=qrPopZoom().toFixed(4);}
 if(typeof window!=='undefined')window.addEventListener('resize',qrPopFit);
@@ -114785,7 +114760,8 @@ function qrPopHtml(rq){
   +'<button type="button" class="qpop-rb qpop-bk" id="relqbook" title="Bookmark. It marks a line while the session runs." aria-label="Bookmark"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v17l-5-4-5 4z"/></svg></button>'
   +'<button type="button" class="qpop-rb qpop-x" id="relx" title="Close. Nothing is started or charged." aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.7 8.7l6.6 6.6M15.3 8.7l-6.6 6.6"/></svg></button>'
   +'<div class="qpop-hello">Hello'+(nm?', '+esc(nm):'')+'.</div>'
-  +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span class="qpop-lead">Releasing</span> <span class="qpop-q">\u201C'+esc(rq.text)+'\u201D</span></div>'
+  +'<div class="qpop-lead">You\u2019re releasing</div>'
+  +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span>\u201C'+esc(rq.text)+'\u201D</span></div>'
   +'<ol class="qpop-rows">'+rows.map(function(r){
     return '<li><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#1B1714" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')+'</ol>'
   +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+'>'+tm+'</b></div>'
@@ -129474,6 +129450,17 @@ function tabLandFirst(){
  try{
   if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
   if(STORE.get(TAB_LANDED_KEY))return false;
+  /* A FIRST ARRIVAL WITH NO READING GOES TO THE JOURNAL AND KEEPS ITS FIRST
+     LANDING, 21 December, his words: "if people come in, and they don't take
+     the quiz, they're dropped off at the journal." Summary on a person who
+     entered nothing is an empty page, which is what he saw after his first
+     sign in, and spending the flag there would also take the one Summary
+     landing from the day they do have a reading. The record from a #r= link
+     is loaded before this runs (recordLinkBoot pImports first), so a person
+     with a quiz record reads as measured here. A sign in that loads a record
+     later does not call this, so nobody is moved off where they are. */
+  var seen=true; try{ seen=!compute().unread; }catch(e){}
+  if(!seen){ setTab(TAB.STORY); return false; }
   STORE.set(TAB_LANDED_KEY,'1');
  }catch(e){ return false; }
  setTab(TAB.SUMMARY); return true;}
@@ -145991,12 +145978,24 @@ function fieldSayGo(n,lead){
  if(INS_OUT&&typeof insPage==='function')insPage(n);
  var more=!!(STK_SAY.fqueue&&STK_SAY.fqueue.length)||n+1<pages.length;
  stkSaySpeak(fieldSayChunks(said+' '+fieldSayOffer(r,more)),true);}
-/* the Avatar's questions face, the one Refine CQ opens (avRailClick, ui/avatarui.js) */
-function fieldSayCq(){
- if(typeof AV!=='undefined'){ AV.sub='becoming'; AV.face='iq'; AV.drill=null; }
- setTab(TAB.INTAKE);
- if(typeof renderAvatar==='function')renderAvatar();
- status('');}
+/* THE CQ MARK IS A CONVERSATION, NOT A DOOR TO A FACE, 21 December, the owner:
+   "The purpose of CQ is to have a conversation. Not to have a pop-up... if I
+   press it, it takes it into speech-to-speech mode. I don't want a pop-up."
+   This used to open the Avatar's CQ questions face (fieldSayCq, 22 December
+   first fix), which is a page to read and not a voice to talk to. The press
+   is the Journal's own Talk (stMic, ui/storyui.js): the microphone goes on,
+   the greeting is asked of the voice, and the loop runs. It takes the person
+   to the Journal because that is where the conversation is drawn, and it
+   starts it there on the same press, so the page they land on is already
+   listening. A conversation already running is left running, since stMic
+   toggles and a second press of the ring must not hang up on a person who
+   wandered back to read. No browser recogniser is stMic's own answer: it
+   opens the typed box and says the one line that names what is missing. */
+function cqTalkPress(){
+ if(typeof stMic!=='function')return;
+ status('');
+ if(typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab!==TAB.STORY)setTab(TAB.STORY);
+ if(!ST_LISTEN&&!ST_WANT_LISTEN)stMic();}
 /* THE PRESS, its refusals in order: the safety door first and never
    refused, nothing read, nothing to talk about, a worked example
    (showRefuse, before anything is spoken), no voice from this page. A press
@@ -146018,12 +146017,13 @@ function fieldSayPress(){
     example, so every profile he reviews on answered the CQ mark with "Open
     your own profile to run it". The voice stays refused there, since it would
     read a pattern aloud as if it were a person's own, but the CQ face the mark
-    is drawn for only reads, so a press on an example opens it. */
- if(showOnly()){ fieldSayCq(); return; }
+    is drawn for only reads, so a press on an example opens it. (Superseded the same day: the press is
+    now a spoken conversation, cqTalkPress above.) */
+ if(showOnly()){ cqTalkPress(); return; }
  var r=fieldSayRead();
- if(!r){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
+ if(!r){ cqTalkPress(); return; }
  var ab=fieldSayAbout(r);
- if(!ab){ status('Pick an address or a pattern first.','fail'); return; }
+ if(!ab){ cqTalkPress(); return; }
  if(typeof authVoice!=='function'){ status('SeaQ cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
  if(why){ status(why,'fail'); return; }
@@ -148651,5 +148651,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011605481"></div>
+<div id="eof" hidden data-len="011604453"></div>
 </body></html>

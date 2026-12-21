@@ -5446,3 +5446,17 @@ rotation, streaming by sentence, records on the device) are not built.
 ## The 50 cent test link keeps its request across a sign in, and says why a 403 did nothing
 
 Team's pick, 21 December, open to correction, shipped and flagged rather than asked. The owner opened `atuned.html#paytest` and "it did not work". Two real cases were silent. Opened signed out, the hash was taken off at load and the request dropped, so a sign in afterwards did nothing; it now stays armed in page memory and in the tab's sessionStorage (`source.paytest`) and fires once, when the server confirms a session, including right after a sign in in the same tab. Opened as an account the server refuses (403), nothing happened and nothing said why; it now says one line, "The 50 cent test is not open for the signed in email." That overrides the earlier silence ruling for the 403 only, because the hash is the secret and he was blocked. Nothing is ever drawn without the hash. `tests/paytest.js` holds it.
+
+## A first arrival with no reading lands on the journal, 21 December
+
+His words: "if people come in, and they don't take the quiz, they're dropped
+off at the journal." After his first sign in he was dropped on an empty
+Summary having answered nothing. `tabLandFirst` (ui/panels.js) now asks
+`compute().unread`: no reading lands on Discover (TAB.STORY, the journal) and
+does not spend `source.landed`; a reading (quiz record, `#r=` link, loaded
+profile with charge) keeps Summary once, flag spent. OVERRIDDEN, in one
+clause: the 9 October first-arrival ruling, for a person with no reading
+only. A returning device still keeps where it left off (`tabKeep`). The `#r=`
+record is applied before the decision, and a later sign in that loads a
+record does not call `tabLandFirst`, so nobody is moved off where they are.
+`tests/landing.js` holds it.
