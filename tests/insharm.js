@@ -311,7 +311,7 @@ async function gate(browser,file,ok){
   if(await pg.evaluate(()=>document.getElementById('insharm').getAttribute('aria-pressed'))!=='true')await pg.click('#insharm');
   await pg.waitForTimeout(1500);
   const before=await st();
-  await pg.evaluate(t=>setTab(TAB[t]),t); await pg.waitForTimeout(4000);
+  await pg.evaluate(t=>/* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB[t]),t); await pg.waitForTimeout(4000);
   const s=await st(), m=await meter(300);
   away.push({t,before:before.audio,a:s.audio,v:s.voices,rms:+m.rms.toFixed(6),
    pressed:await pg.evaluate(()=>document.getElementById('insharm').getAttribute('aria-pressed')),shown:await vis()});}

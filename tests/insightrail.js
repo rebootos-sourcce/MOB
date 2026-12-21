@@ -1263,7 +1263,7 @@ async function gate(browser,file,ok){
   const rows=await q.evaluate(async()=>{
    loadP(PERSON('Lance 15')); const out={};
    for(const k of ['FIELD','ENERGY','COMPASS','INTAKE','ENERGETICS','SUMMARY','ANALYTICS','ACHIEVE','QUESTIONS','GAMES']){
-    setTab(TAB[k]); S.pin=null; rdClose(); render(); await new Promise(r=>setTimeout(r,300));
+    /* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB[k]); S.pin=null; rdClose(); render(); await new Promise(r=>setTimeout(r,300));
     const rp=document.getElementById('rpanel'), hd=rp.querySelector(':scope>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd');
     const sp=hd&&hd.querySelector('span'), hello=document.getElementById('sumhello'), lens=hello&&hello.querySelector('svg.cqi');
     const box=e=>{if(!e)return null; const r=e.getBoundingClientRect(); return r.width>0&&r.height>0?[Math.round(r.width),Math.round(r.height)]:null;};

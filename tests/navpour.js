@@ -247,6 +247,39 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const r=await q.evaluate(()=>{const s=document.querySelector('.navgoo-svg');return {disp:getComputedStyle(s).display,h:s.getBoundingClientRect().height,faded:[...document.querySelectorAll('#tabbar .tabtop')].filter(b=>b.style.opacity!==''||b.style.transform!=='').length};});
   ok(r.disp==='none'&&r.h===0&&r.faded===0,'NP10: desktop shrunk to 1000 leaves no drawing and no faded tab, '+JSON.stringify(r));
   await c.close();}
+ /* NP18, 21 December, owner ruling: "Let's hide the energetics tab for now. A lot of those tools are migrating into Avatar."
+    At 1920 on Sofia: Play shows four sub-tabs and no Energetics (no button, no word, nothing focusable for it), the four are
+    evenly spaced and starting at the Play pill's left edge as the five did, and a request for Energetics from anywhere (a deep link, a voice command, a
+    search result, an in-app link all end in setTab) lands on the Avatar. The page itself is kept: setTabHeld still opens it. */
+ { const c=await browser.newContext({viewport:{width:1920,height:1080}});const q=await c.newPage();
+  await q.goto(FILE,{timeout:90000});try{await q.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
+  await q.waitForTimeout(800);
+  const r=await q.evaluate(async()=>{
+   for(let i=0;i<PEOPLE.length;i++)if(/Sofia/.test(PEOPLE[i].nm)){loadP(i);break;}
+   setTab(TAB.FIELD); render(); await new Promise(z=>setTimeout(z,900));
+   const vis=b=>{const k=b.getBoundingClientRect();return k.width>0&&k.height>0&&getComputedStyle(b).display!=='none'&&b.offsetParent;};
+   const tabs=[...document.querySelectorAll('.top .tabtop')].filter(vis);
+   const names=tabs.map(b=>(b.querySelector('.n')||b).textContent.trim());
+   const bx=tabs.map(b=>b.getBoundingClientRect());
+   const gaps=bx.slice(1).map((k,i)=>k.left-bx[i].right);
+   const pill=document.querySelector('#secbar .secb[data-sec="play"]').getBoundingClientRect();
+   const anyEn=!!document.querySelector('.top [data-tabk="16"]')||/Energetics/.test((document.querySelector('.top')||{}).textContent||'');
+   const out={names,gapSpread:Math.max(...gaps)-Math.min(...gaps),off:Math.abs(bx[0].left-pill.left),anyEn};
+   const reached=[];
+   for(let n=0;n<2;n++){
+    setTab(TAB.FIELD); setTab(TAB.ENERGETICS); await new Promise(z=>setTimeout(z,300));
+    reached.push({tab:S.tab===TAB.INTAKE,cls:document.body.classList.contains('tab-intake')&&!document.body.classList.contains('tab-energetics'),
+     host:getComputedStyle(document.getElementById('cnen')).display});}
+   out.reached=reached;
+   try{STORE.set(TAB_KEY,String(TAB.ENERGETICS));}catch(e){} out.kept=tabRead();
+   setTab(TAB.FIELD);(typeof setTabHeld==='function'?setTabHeld:setTab)(TAB.ENERGETICS); await new Promise(z=>setTimeout(z,300));
+   out.kept2=S.tab===TAB.ENERGETICS&&document.body.classList.contains('tab-energetics'); setTab(TAB.FIELD);
+   return out;});
+  ok(JSON.stringify(r.names)==='["Field","Body","Compass","Avatar"]'&&!r.anyEn,'NP18: Play shows four sub-tabs and no Energetics, '+JSON.stringify([r.names,r.anyEn]));
+  ok(r.gapSpread<=1.5&&r.off<=2,'NP18: the four are evenly spaced and the row starts at the Play pill\'s own left edge, as the five did, gap spread '+r.gapSpread.toFixed(2)+', off centre '+r.off.toFixed(2));
+  ok(r.reached.every(x=>x.tab&&x.cls&&x.host==='none'),'NP18: a request for Energetics lands on the Avatar and the Energetics host stays hidden, '+JSON.stringify(r.reached));
+  ok(r.kept===null&&r.kept2,'NP18: it is never remembered as the tab to reopen, and its page is kept and still opens through setTabHeld, '+JSON.stringify([r.kept,r.kept2]));
+  await c.close();}
  await browser.close();
  console.log('\n===== '+P+' passed, '+F+' failed =====');
  process.exit(F?1:0);

@@ -46,7 +46,7 @@ const ok=(c,m)=>{ if(c)pass++; else{fail++; console.log('FAIL '+m);} };
   const pre=await pg.evaluate(t=>{
    if(AVS.popen)avqClose();
    for(var i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm==='Lance 15')loadP(i);
-   AV.face='story'; setTab(TAB[t]); status('');
+   AV.face='story'; /* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB[t]); status('');
    var e=document.getElementById('sumhello'), c=e&&e.querySelector('svg.cqi');
    return {w:e?e.getBoundingClientRect().width:0, cq:c?c.getAttribute('data-cq'):null};},t);
   await pg.waitForTimeout(250);

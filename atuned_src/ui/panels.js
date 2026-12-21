@@ -182,6 +182,13 @@ function tabLandFirst(){
   STORE.set(TAB_LANDED_KEY,'1');
  }catch(e){ return false; }
  setTab(TAB.SUMMARY); return true;}
+/* ENERGETICS IS HIDDEN, 21 December (TABEXTRA, engine/core.js). A request for
+   it from anywhere a person can reach, a link, a voice command, a search
+   result, lands on the Avatar, where its tools are moving. setTabHeld is the
+   one door that still opens the page itself, for its own code and its gates;
+   nothing a person presses calls it. */
+var TAB_HELD_OPEN=false;
+function setTabHeld(i){TAB_HELD_OPEN=true; try{setTab(i);}finally{TAB_HELD_OPEN=false;}}
 function setTab(i){
  /* A FOLDED SURFACE RESOLVES TO ITS PARENT. Analytics and Games came off the
     bar and their hosts moved inside Summary and Knowledge, so an integer that
@@ -196,6 +203,7 @@ function setTab(i){
     the mini view (the bar's listener, below). */
  if(i===TAB.REFLECT&&typeof STV!=='undefined')STV.dash=true;
  i=TABREAL(i);
+ if(i===TAB.ENERGETICS&&!TAB_HELD_OPEN)i=TAB.INTAKE;
  /* A PLAYING HARMONIC SIGNATURE ENDS WITH ITS PAGE, AVF-17 (ui/avharm.js):
     moving to another tab is one of the things that ramps it to zero, and
     nothing starts it again but Play */

@@ -482,7 +482,6 @@ const TABDEF=[
     door: the same renderer, ui/cone.js, drawn into its own host #cnen, so a
     number on it cannot disagree with the climb's. A playground and marked
     as one, on purpose. */
- {k:TAB.ENERGETICS, id:'cnen', nm:'Energetics', cls:'tab-energetics', sec:'play'},
  /* "Flow is ritual and accountability." The Ritual tab carries both the
     building of a ritual and the accountability for keeping it, so the whole
     tab moves and nothing is split. */
@@ -601,6 +600,18 @@ TABEXTRA[TAB.GAMES]={k:TAB.GAMES,id:'games',nm:'Games',cls:'tab-games'};
    is this line moved into TABDEF with that .sec, and its button restored in
    shell/body.html's Play group. */
 TABEXTRA[TAB.MASKS]={k:TAB.MASKS,id:'masksview',nm:'Character',cls:'tab-masksview',held:'play'};
+/* ENERGETICS IS HELD OFF THE BAR, 21 December. His words: "Let's hide the
+   energetics tab for now. A lot of those tools are migrating into Avatar."
+   Hidden and nothing more: integer 16, the host #cnen, the renderer in
+   ui/cone.js and the data all stay. Its entry left TABDEF for here with
+   .held, as Character's did, so the bar has no door and no button for it,
+   and tabKeepable never stores it. Unlike Character, setTab does not open
+   it: a deep link, a voice command, a search result or an in-app link that
+   asks for TAB.ENERGETICS lands on the Avatar (TAB.INTAKE). The page's own
+   code and its gates open it through setTabHeld (ui/panels.js). Putting it
+   back is this line moved into TABDEF with sec:'play', its button restored
+   in shell/body.html's Play group, and the redirect in setTab removed. */
+TABEXTRA[TAB.ENERGETICS]={k:TAB.ENERGETICS,id:'cnen',nm:'Energetics',cls:'tab-energetics',held:'play'};
 /* whether a tab has a door on the bar now. A folded tab answers for its
    carrier; a held or doorless one answers false. */
 const tabOnBar=function(k){var r=TABREAL(k);

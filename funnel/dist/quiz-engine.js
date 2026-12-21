@@ -3697,6 +3697,7 @@ TABEXTRA[TAB.SETTINGS] = { k: TAB.SETTINGS, id: 'settings', nm: 'Settings', cls:
 TABEXTRA[TAB.QUICK] = { k: TAB.QUICK, id: 'quickpg', nm: 'Quick', cls: 'tab-quick' };
 TABEXTRA[TAB.GAMES] = { k: TAB.GAMES, id: 'games', nm: 'Games', cls: 'tab-games' };
 TABEXTRA[TAB.MASKS] = { k: TAB.MASKS, id: 'masksview', nm: 'Character', cls: 'tab-masksview', held: 'play' };
+TABEXTRA[TAB.ENERGETICS] = { k: TAB.ENERGETICS, id: 'cnen', nm: 'Energetics', cls: 'tab-energetics', held: 'play' };
 const TABFOLD = {};
 TABFOLD[TAB.ACCOUNT] = TAB.RITUAL;
 TABFOLD[TAB.REFLECT] = TAB.STORY;

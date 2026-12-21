@@ -182,7 +182,7 @@ async function arrive(browser,payload,W,H){
    o.lines=BM.sabs.length; return o;});
   ok(['sab','cx','hy','sup','masks'].every(k=>bd[k]===null)&&bd.lines>0,tag+'the Body\'s chain overlays are open and it draws saboteur lines, '+JSON.stringify(bd));
   /* the Registers are Energetics' since 30 November, a key in its left rail */
-  await pg.evaluate(()=>{setTab(TAB.ENERGETICS);}); await pg.waitForTimeout(700);
+  await pg.evaluate(()=>{/* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB.ENERGETICS);}); await pg.waitForTimeout(700);
   const reg=await pg.evaluate(()=>{const e=document.querySelector('#enviews [data-env="shells"]'); return e?e.getAttribute('data-lock'):'missing';});
   ok(reg===null,tag+'the Registers, the point cloud, are open on Energetics, '+reg);
   await pg.evaluate(()=>{setTab(TAB.MASKS);render();}); await pg.waitForTimeout(800);

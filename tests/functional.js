@@ -1004,7 +1004,7 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   CONE.climb=false; coneOpen(CONE.tab); await w();
   o.climb=CONE.climb&&!!document.querySelector('#cone .cone-fig.climb');
   o.cnms=document.querySelectorAll('.cn-nms,[data-cnax],[data-cnpole]').length;
-  setTab(TAB.ENERGETICS); render(); await w();
+  /* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB.ENERGETICS); render(); await w();
   o.en=kids(); o.envs=[...document.querySelectorAll('#enviews [data-env]')].filter(vis).map(b=>b.getAttribute('data-env'));
   o.enms=document.querySelectorAll('.cn-nms,[data-cnax],[data-cnpole]').length;
   o.enOn=[...document.querySelectorAll('#enviews [data-env].on')].length;
@@ -3506,8 +3506,9 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
     November placement this block checks did not. */
  /* AND ENERGETICS, 30 November, right of the Avatar where he placed it:
     Top and the Registers, off the Compass onto a door of their own */
- ok(nav.play==='Field,Body,Compass,Avatar,Energetics / Field,Body,Compass,Avatar,Energetics',
-  '30 November: Play reads Field, Body, Compass, Avatar, Energetics, in the engine and the bar alike, '+nav.play);
+ /* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */
+ ok(nav.play==='Field,Body,Compass,Avatar / Field,Body,Compass,Avatar',
+  '21 December: Play reads Field, Body, Compass, Avatar, Energetics hidden (30 November put it right of the Avatar), in the engine and the bar alike, '+nav.play);
  /* and Achievements last, 6 December (Compass and Achievements ca-20):
     every mark on it is a thing that happened, so it closes the section */
  ok(nav.embody==='Knowledge base,Summary,Intake,Analytics,Achievements / Knowledge base,Summary,Intake,Analytics,Achievements',
@@ -4282,7 +4283,7 @@ console.log('\n=== the compass from above, and a release moves it ===');
   iqApply(CURP); syncLw();
   CHARGES.forEach(c=>{S.charge[c]=7;});
   CONE.top=true; CONE.shells=false;
-  setTab(TAB.ENERGETICS); render(); await wait(300);
+  /* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB.ENERGETICS); render(); await wait(300);
   o.above=!!CONE.mir&&CONE.top;
   const cv=CONE.cv, W=cv.width/CONE.dpr, H=cv.height/CONE.dpr;
   const R=Math.min(W,H)/2-(W<520?24:34), per=(R-R*.2)/100;
@@ -4291,7 +4292,7 @@ console.log('\n=== the compass from above, and a release moves it ===');
   const r0=compute();
   relPick(r0.carrying.slice(0,6).map(n=>n.i));
   RUN.phase='run'; RUN.idx=RUN.plan.length; relCoolDown(); relClose();
-  setTab(TAB.ENERGETICS);
+  /* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB.ENERGETICS);
   const after=CONE.mir.ax.map(a=>a.tgt), drawn=CONE.mir.ax.map(a=>a.x);
   let big=0, bi=-1;
   after.forEach((v,i)=>{const d=Math.abs(v-before[i]); if(d>big){big=d;bi=i;}});
@@ -6011,7 +6012,7 @@ console.log('\n=== a teacher on the compass opens the behaviour complex and adds
      view from above's own block below gives it one */
   loadP(0); for(let a=0;a<63;a++)CURP.intake.answers[a]=5; iqApply(CURP); syncLw();
   CHARGES.forEach(c=>{S.charge[c]=7;});
-  CONE.top=true; CONE.shells=false; setTab(TAB.ENERGETICS); await wait(400);
+  CONE.top=true; CONE.shells=false; /* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB.ENERGETICS); await wait(400);
   const i=MIRROR.findIndex(m=>m.k==='PE');
   const hit=(CONE.hits||[]).find(h=>h.m===MIRROR[i]);
   const row=!!hit;
