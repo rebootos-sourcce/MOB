@@ -250,7 +250,8 @@
     "Raised 21 December: insightread 368 to 457, insightrail 98 to 124, kbrail 116 to 131 and ritweek 107 to 168, read off green local runs on design-cqicon-1 (rule 303, the lens icon, SQ1 to SQ8; rule 304, the child emotion's two poles, IN-POLES and POLES). kbrail and ritweek gained no checks, their SeaQ checks were turned from the word to the icon; their floors are read off the same green run. 'fet' left insightread's techSeen list on purpose: a child emotion has no mechanic page since rule 304, and IN-POLES asserts it prints no figure. Each new check was proved red on a scratch copy with the edit reverted: round box (SQ1), name (SQ2), fixed arc and uncalled paint (SQ4), Knowledge base word (SQ8), pair backwards, nowrap gone, order, book fit, held-before-installed.",
     "Raised 21 December: insightread 368 to 457, insightrail 98 to 124, kbrail 116 to 155 and ritweek 107 to 168 on merging design-cqicon-1 (the CQ icon in place of SeaQ, child emotions showing both poles) into the combined pages branch; each is the higher of the two sides. The question-waiting ring on the round 44 icon button is border-radius 50%.",
     "Raised 21 December: alpha-journey 63 to 68, read off CI on 6059fe8, 68 passed, 0 failed.",
-    "Raised 21 December: lightmenu 5780 to 6084, read off CI on #407 (6084 passed): the header and rail work adds checks."
+    "Raised 21 December: lightmenu 5780 to 6084, read off CI on #407 (6084 passed): the header and rail work adds checks.",
+    "Raised 21 December: navpour 90 to 110 and bodyrail 190 to 194 on the combined pages branch, read off green runs on this tree (navpour 110 passed, 0 failed; bodyrail 194 passed, 0 failed). Nothing was lowered and nothing was let off."
   ],
   "expected_red_max": {
     "engine": 0,
@@ -314,9 +315,9 @@
     "cohortlive": 25,
     "voicesend": 17,
     "fieldwash": 18,
-    "navpour": 90,
+    "navpour": 110,
     "compass": 86,
-    "bodyrail": 190,
+    "bodyrail": 194,
     "achievements": 39,
     "personas-tier": 44,
     "examples-showonly": 935,
