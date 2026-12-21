@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5108 cc26a78b3 2026-12-21 16:28"><head><meta charset="utf-8">
+<html lang="en" data-build="v519 9294f4bed 2026-12-21 16:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3500,16 +3500,6 @@ button.ich-b:hover{background:var(--panel-2)}
     under the glyph above, one full row up, to the top of this one */
  .ich-w .ich-r+.ich-r::before{top:-55px;height:44px}}
 .ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
-/* the row above the patterns: the symbols side by side, parent at the left,
-   each as wide as its name. Even thirds cut "Imperium" short at a phone's
-   width, so the approved display set them in a row that wraps. */
-.ich-up{display:flex;flex-wrap:wrap;column-gap:12px}
-.ich-c{display:flex;align-items:center;gap:8px;min-width:0;min-height:var(--tap);font-size:13px;line-height:1.3;
- color:var(--ink);cursor:help;border-radius:var(--r-xs)}
-.ich-c:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.ich-c .ich-nm{padding:0}
-.ich-up .ich-c{flex:0 0 auto;gap:6px}
-.ich-up .ich-c .ich-g{flex-basis:18px;width:18px;height:18px}
 .ich-k{flex:0 1 auto;display:flex;align-items:center;justify-content:flex-end;text-align:right;min-width:var(--tap);min-height:var(--tap);
  padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
 /* THE ROW'S OWN PERCENT, 5 December, requirement 3 of the unify brief: a
@@ -48647,85 +48637,9 @@ function whoQuestion(t,ws,i){
  if(!/^(asked|asks)$/.test(at(j)))return null;
  return whoOf(t,ws,j);
 }
-/* ============================================================
-   WHAT ANOTHER PERSON DID TO THE WRITER LANDS ON THE WRITER, 21 December, the
-   owner's order: a negative story told in Talk has to be detected, stored as
-   imprints and be there to run as a release. Measured on ada754ddd: "My boss
-   is such a perfectionist and my dad used to do the same thing to me" read
-   nothing at all (0 imprints, no target, so the model was handed no hint and
-   the release queue offered nothing), and "my boss yelled at me" was filed
-   under others and counted nowhere. S2 above holds a third person's own
-   feeling off the writer, and that stays: "he is furious" is his. What S2
-   also swallowed was the other half of a story, the thing done to the writer,
-   which is the charge they carry. Two reads, both made around S2:
-
-     promoted   a hit S2 held, said with a clear person, whose own sentence
-                has a me or an us just after it ("yelled at me", "left me"),
-                is what was done to the writer. It stops being other and is
-                counted, flagged received, and who keeps the person.
-     behaviour  RECV_ACT words are not in the lexicon because they are
-                nobody's feeling: perfectionist, controlling, left. Said of
-                a person word (my boss, my dad, a partner) in the same
-                comma group, up to RECV_SPAN words earlier, they put charge
-                on the writer at the seat the table gives. "the same thing
-                to me" repeats the nearest earlier one, which is how the
-                second half of one story is heard as a second mention.
-   A behaviour word is made before sniffDeny so "my boss is not controlling"
-   is denied like any other word, and sniffWho skips it, because the person
-   named in front of it is who did it and not whose feeling it is. */
-var RECV_PERSON=['boss','manager','teacher','coach','friend','colleague','coworker','mate','neighbour','neighbor','landlord','uncle','aunt','cousin','stepdad','stepmom','stepmother','stepfather','lover'];
-var RECV_ACT={
- perfectionist:['solar',18],perfectionistic:['solar',18],demanding:['solar',18],strict:['solar',16],controlling:['solar',20],
- controlled:['solar',20],micromanaged:['solar',20],micromanaging:['solar',20],bossy:['solar',16],harsh:['solar',18],
- unforgiving:['solar',18],nagging:['solar',16],nagged:['solar',16],pushy:['solar',16],
- judgmental:['sacral',20],judgemental:['sacral',20],condescending:['sacral',20],sarcastic:['sacral',16],
- mocked:['sacral',22],mocking:['sacral',22],patronising:['sacral',20],patronizing:['sacral',20],
- left:['heart',24],leaves:['heart',22],leaving:['heart',22],cheated:['heart',24],lied:['heart',22],
- cold:['heart',18],distant:['heart',18],absent:['heart',20],withdrawn:['heart',18],unavailable:['heart',18],
- hit:['root',24],hits:['root',24],slapped:['root',24],beat:['root',26],threatened:['root',24],
- unpredictable:['root',20]};
-var RECV_SPAN=6;
-var RECV_ECHO=[' the same thing to me ',' the same to me ',' the same with me ',' the same thing with me ',' that to me ',' it to me '];
-function recvIsPerson(w){return LEXKIN.indexOf(w)>=0||RECV_PERSON.indexOf(w)>=0;}
-function recvPerson(ws,i){
- for(var j=i-1;j>=0&&i-j<=RECV_SPAN;j--){
-  if(ws[j].g!==ws[i].g)return null;
-  if(recvIsPerson(ws[j].w))return ws[j];}
- return null;}
-function sniffReceivedMake(t,nm,hits){
- var ws=wordsOf(t,nm), made=[], taken={};
- hits.forEach(function(h){taken[h.at]=1;});
- ws.forEach(function(w,i){
-  var row=RECV_ACT[w.w]; if(!row||taken[w.at])return;
-  var who=recvPerson(ws,i); if(!who)return;
-  made.push({t:w.w,kind:'word',band:row[0],amt:row[1],fet:null,at:w.at,received:true,who:who.w});});
- RECV_ECHO.forEach(function(ph){
-  var at=nm.s.indexOf(ph);
-  while(at>=0){
-   var prev=null;
-   made.forEach(function(m){if(m.at<at&&(!prev||m.at>prev.at))prev=m;});
-   var wi=-1; ws.forEach(function(x,k){if(x.at===at)wi=k;});
-   if(prev&&!taken[at]&&wi>=0){
-    var e={t:ph.trim(),kind:'word',band:prev.band,amt:prev.amt,fet:null,at:at,received:true,who:prev.who,echo:true};
-    for(var j=wi-1;j>=0;j--){if(ws[j].c!==ws[wi].c)break; if(recvIsPerson(ws[j].w)){e.who=ws[j].w;break;}}
-    made.push(e); taken[at]=1;}
-   at=nm.s.indexOf(ph,at+1);}});
- made.forEach(function(m){hits.push(m);});
- hits.sort(function(a,b){return a.at-b.at;});}
-function sniffReceivedPromote(t,nm,hits){
- var ws=null, byAt=null;
- hits.forEach(function(h){
-  if(!h.other||h.question||h.unclear||h.neg||h.band==='coherent'||h.kind==='adj')return;
-  /* only a person the writer names as theirs, my boss, my dad: a bare he, she or a name is held, as the S2 gate rules */
-  if(!/^my /.test(String(h.who||''))||!recvIsPerson(String(h.who).split(' ').pop()))return;
-  if(!ws){ws=wordsOf(t,nm); byAt={}; ws.forEach(function(w,i){byAt[w.at]=i;});}
-  var i=byAt[h.at]; if(i===undefined)return;
-  for(var j=i+1;j<ws.length&&j<=i+4&&ws[j].c===ws[i].c;j++){
-   if(ws[j].w==='me'||ws[j].w==='us'){delete h.other; h.received=true; return;}}});}
 function sniffWho(t,nm,hits){
  var ws=null, byAt=null;
  hits.forEach(function(h){
-  if(h.received)return;
   if(!ws){ws=wordsOf(t,nm); byAt={}; ws.forEach(function(w,i){byAt[w.at]=i;});}
   var i=byAt[h.at]; if(i===undefined)return;
   var q=whoQuestion(t,ws,i);
@@ -48978,7 +48892,6 @@ function scanStoryRaw(text){
    h.place=best.w; h.placeAt=best.at;
    if(best.seat!==h.band){h.was=h.band; h.band=best.seat;}});}
  hits.sort(function(a,b){return a.at-b.at;});
- sniffReceivedMake(text,nm,hits);
  /* A WORD SAID WITH A NO, S1, see sniffDeny above. The scanner says what is
     around a word, the way it already says the degree word and the place
     word; parseStory decides what counts. */
@@ -48990,7 +48903,6 @@ function scanStoryRaw(text){
  /* AND WHOSE IT IS, S2, see sniffWho above. After the denial, so a word said
     with a no is listed once, as denied. */
  sniffWho(text,nm,hits);
- sniffReceivedPromote(text,nm,hits);
  /* AND WHO HANDED IT DOWN. After who, so a hit already about someone else
     is left to that reading and not also marked inherited. */
  originOf(text,nm,hits);
@@ -145004,7 +144916,7 @@ try{window.__at&&window.__at('ui/insightui.js');}catch(e){}
    Wisdom school's) works the same with no second wiring.
 
    THE CHAIN. One line, parent above child: the domain, archetype and mask
-   in one row of symbols (irChip, below says why), then super complex, hyper
+   as rungs with no weight (they hold none), then super complex, hyper
    complex, complex, saboteur and the address. Read off
    the graph every trace surface reads (tsCurrentGraph, the same
    traceFromRecord chGraph builds the Character page's trace card from,
@@ -145213,7 +145125,7 @@ function irChainHtml(r){
   return lk&&typeof lockPanelHtml==='function'?irChainHd()+lockPanelHtml(lk,{brief:true}):'';}
  var L=stkLineage(sel,r), selKey=sel?(sel.kind==='addr'?'addr:'+sel.i:sel.kind+':'+sel.nm):'';
  var line=tsChainLine(g,'pattern:'+i0,irPick(r,L,g));
- var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)], above=[], locked='';
+ var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)], locked='';
  for(var j=0;j<line.length;j++){
   var pt=line[j].pt, k=IR_KIND[pt.type];
   /* a level the plan cannot see ends the line there, and the chain never
@@ -145224,28 +145136,15 @@ function irChainHtml(r){
      same one the stack drew (lockPanelHtml, ui/lock.js). */
   if(k&&typeof lockSees==='function'&&!lockSees(k)){locked=k; break;}
   var label=(pt.card&&pt.card.label!=null)?String(pt.card.label):String(pt.id);
-  if(IR_ABOVE.indexOf(pt.type)>=0)above.push(irChip(pt.type,label,r));
-  else if(pt.type!=='character')rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
+  /* CHANGED 21 December, owner report: Insight chain and liquid dots. The domain, the archetype and the mask were drawn as
+     chips in one flex row (irChip); that li carried the Chain's row class, so the comp's grid (36 disc, kind over name,
+     weight column) took the three chips for its cells and "Dissolution" broke one letter a line down a 0 wide column.
+     They are rungs now, the same row as every other level: disc, kind over name, and no weight, because none is held. */
+  if(pt.type!=='character')rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
  return irChainHd()
   +(locked&&typeof lockPanelHtml==='function'?lockPanelHtml(locked,{brief:true}):'')
   +'<ol class="ich" aria-label="Chain, parent first">'
-  +(above.length?'<li class="ich-r ich-up">'+above.reverse().join('')+'</li>':'')
   +rungs.reverse().join('')+'</ol>';}
-/* ABOVE THE PATTERNS, ONE ROW OF SYMBOLS. The domain, the archetype and the
-   mask are each one name and press nowhere, so they stand side by side in
-   one row, parent at the left, the symbol and the name, the kind on hover
-   and tap: symbol first, his 16 November ruling. Nine rows a tap tall put
-   the stack 867 pixels under the reading, measured, past the 800 the
-   Insight gate holds so the stack stays a short scroll away; this row, and
-   leaving out the character rung, which is you on every chain and says
-   nothing a line can tell apart, bring it back under. */
-var IR_ABOVE=['domain','archetype','mask'];
-function irChip(type,label,r){
- var word=IR_WORD[type], col=type==='mask'?insColFor({kind:'mask',nm:label},r)
-  :type==='archetype'?insColFor({kind:'arch',nm:label},r):'var(--accent)';
- return '<span class="ich-c" style="--c:'+col+'"'+(unpAttr(word,null,label+', '+word)||' tabindex="0"')
-  +' aria-label="'+esc(label+', '+word)+'"><span class="ich-g" aria-hidden="true">'+svgI('<path d="'+INS_PLAINGLYPH+'"/>')+'</span>'
-  +'<span class="ich-nm">'+esc(label)+'</span></span>';}
 /* RELEASE AT THE FOOT OF THE CHAIN, AND THE PAGER UNDER IT, 30 November (THE
    DISPLAY, ui/insightui.js). Release stood inside the reading, under its
    dots, mid panel; it is the last thing the Chain leads to now, the address
@@ -148377,5 +148276,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011586339"></div>
+<div id="eof" hidden data-len="011579813"></div>
 </body></html>
