@@ -1,5 +1,40 @@
 # Executive handshake: the build thread takes integration of the whole site
 
+## 21 December, in force. Read this first. Where it disagrees with anything below, this wins.
+
+Owner rules 312 to 316 (Reboot-OS `lookdev/design_studio/LANCE_RULES.md`). His words: "Make sure those motherfuckers are doing everything one to one. That they're not breaking it, that they have the paths to the other files, that they check the files before they upload any work."
+
+**1. One line to live: `trunk`.** Push finished work to `trunk`, never deploy `main` by hand:
+`git fetch origin && tools/merge-main.sh origin/trunk && git push origin HEAD:trunk`.
+Every push builds, smoke-tests at 1920 and on a phone, goes live on atuned.world in about 7 minutes, and moves `main`. Anything merged into `main` is folded into `trunk` by the design thread's watch, after the page gates below pass. The full gates run nightly at midnight Pacific. "One PR per page against main" and "Lance approves every merge" below are replaced by this.
+
+**2. The target is 1920 x 1080.** Rails 370 at 1920 (`tests/avatar2.js` asserts it). The 1440 values below are history. Smaller windows must not break.
+
+**3. One to one with the approved comp.** Open the comp file itself, never a description of it. Where they are:
+
+| Page | Approved comp |
+|---|---|
+| Field round 14 | Reboot-OS `lookdev/design_studio/approved_targets/flat_r14_R14.html` (+ rules after it) |
+| Body round 4 | `approved_targets/body4_body4_aura.html` |
+| Imprints round 11 | `approved_targets/imprints11_imprints11.html` (version A) |
+| Release pop-up | `approved_targets/release4_release4.html`, `release4_release4_flow.html`; `lookdev/design_studio/skin/release2/release2.html` |
+| Quick | `lookdev/design_studio/skin/quick2/quick.html` |
+| Journal round 3 | `lookdev/design_studio/journal/journal3.html` |
+| Story / CQ round 11 | `approved_targets/cq_cq_F_sofia.png` |
+| Avatar | MOB `docs/design/avatar/` (handshake, wireframes). R12 review: not approved to build yet. |
+| Everything else | the live Field and Body style; Snow lighting only, no beige or cream |
+
+All Reboot-OS paths are on branch `claude/app-migration-decision-yx56cj` (`git show origin/claude/app-migration-decision-yx56cj:<path>`). If a part has no comp, ask on #385; do not invent.
+
+**4. Check before you push. No push without all four:**
+1. Build: `./atuned_src/BUILD-engine.sh && ./atuned_src/BUILD.sh && ./funnel/BUILD-single.sh`.
+2. Green: `node tools/products.js`, `python3 tools/workflow-lint.py`, `node tests/trunksmoke.js`, and the gate of every page you touched (`tests/navpour.js`, `bodyrail.js`, `compass.js`, `storycq.js`, `avatar2.js`, `insightrail.js`, `kbrail.js`, `design.js`, `quick-release-*.js`, `release*.js`).
+3. Look: one side-by-side PNG at 1920 on Sofia (comp left, build right) for any screen you changed. Fix or name every difference.
+4. Post one line on #385: branch, commit, what it changes, gate counts, the PNG.
+
+**5. Scrappy (rule 313), no excuses (315), no apologies (316).** Smallest working change goes live fast. Never skip or weaken a gate. Report what is live.
+
+
 19 December 2026. From the design thread to the build thread. Replaces the 18 December handshake
 (`EXECUTIVE_HANDSHAKE_2026-12-18.md`), which stays for the record.
 
