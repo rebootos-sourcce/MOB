@@ -13954,6 +13954,8 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-rn{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-p{margin:0;font-size:17px!important;line-height:24px!important;font-weight:400;color:#1B1714!important;text-wrap:pretty}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-p *{color:inherit}
+/* RULE 322: the reading is text. No icon, no ring, no mark inside it; the header door and the Chain keep theirs. */
+html body:is(.tab-field,.tab-energy,.tab-intake) #rpanel #insight :is(.ins-kl,.ins-id,.ins-rd,.ins-scr) :is(svg,img,.ins-ring){display:none!important}
 /* the liquid dots, 6 at rest and the page on screen drawn out to 20 in the blue, then the pinstripe */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-pgw{margin-top:10px;height:44px;flex:none}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-pgw::after{content:"";display:block;height:4px;margin:10px -6px 0;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);

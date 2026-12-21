@@ -1254,6 +1254,24 @@ async function gate(browser,file,ok){
   ok(F.hdH>0&&parseFloat(F.word)>=20&&F.lens&&bad.length===0,
    '1920: PLATE every page with an Insight panel wears the approved plate, the Field is the measure, '+JSON.stringify({field:F,off:bad.slice(0,3)}));
   await q.context().close();}
+
+ /* RULE 322 (21 December): Insight is text that describes the person. No icon, ring or image inside the reading, its
+    paragraphs at 17 px, and words on Sofia from the real engine. No digits in the Field and Body readings. (The Avatar's
+    reading still quotes figures, and the Compass draws station icons; both are named open, not tested here.) */
+ {const q=await open(browser,file,1920,1080);
+  const rd=await q.evaluate(async()=>{
+   for(let i=0;i<PEOPLE.length;i++)if(/Sofia/.test(PEOPLE[i].nm)){loadP(i);break;}
+   const out={}; const seen=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none';};
+   for(const k of ['FIELD','ENERGY','INTAKE']){
+    setTab(TAB[k]); S.pin=null; rdClose(); render(); await new Promise(r=>setTimeout(r,300));
+    const ps=[...document.querySelectorAll('#insight .ins-p')];
+    out[k]={n:ps.length,fs:[...new Set(ps.map(e=>getComputedStyle(e).fontSize))].join(','),words:ps.map(e=>e.innerText).join(' ').trim().length,
+     icons:[...document.querySelectorAll('#insight svg,#insight img,#insight .ins-ring')].filter(seen).length,
+     digits:(ps.map(e=>e.innerText).join(' ').match(/\d/g)||[]).length};}
+   setTab(TAB.FIELD); render(); return out;});
+  const bad322=Object.keys(rd).filter(k=>{const r=rd[k]; return r.n<1||r.fs!=='17px'||r.words<40||r.icons>0||(k!=='INTAKE'&&r.digits>0);});
+  ok(bad322.length===0,'1920: READING322 the Insight reading is text only, 17px, with words on Sofia (Field, Body, Avatar; no digits in Field and Body), '+JSON.stringify(rd));
+  await q.context().close();}
 }
 
 /* ============================================================
