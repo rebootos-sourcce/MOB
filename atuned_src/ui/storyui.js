@@ -6349,7 +6349,7 @@ function stInk(){
 function stSize(){
  var w=document.getElementById('stcvw'), cv=document.getElementById('stcv'); if(!w||!cv)return;
  STC.cv=cv; STC.g=cv.getContext('2d');
- STC.dpr=Math.min(2,window.devicePixelRatio||1);
+ STC.dpr=atuDpr(2);
  STC.W=w.clientWidth; STC.H=w.clientHeight;
  cv.width=Math.round(STC.W*STC.dpr); cv.height=Math.round(STC.H*STC.dpr);
  /* a narrow chart gives the lane names the room and drops the gutter a
@@ -7429,7 +7429,7 @@ function stRelPanel(){
    }
   }
   RUN.speed=2.2/(RUN.pace||1);
-  relPick(ids,storyT?{story_t:storyT}:null);
+  relOpen(ids,storyT?{story_t:storyT}:null);
   var begin=document.getElementById('relgo'); if(begin)begin.click();};
 }
 

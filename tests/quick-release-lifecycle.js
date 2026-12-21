@@ -10,7 +10,7 @@ const native=[schema.match(/const LINES_PER_CH=\d+;/)[0],plan.match(/const RUN_M
  get(schema,'meterNext','return -1;}'),get(schema,'meterPlanWhole','return out;}'),
  get(schema,'meterBudget','allow:a};}')].join('\n');
 const scriptNative=[cards.slice(cards.indexOf('const C3_VERB='),cards.indexOf('/* ---- the escalation curve')),
- release.match(/var REL_DOSES=\[[^\n]+;/)[0],get(release,'relPassAt',':at;}'),
+ release.match(/var REL_DOSES=\[[^\n]+;/)[0],get(release,'relPassAt',':at;}'),get(release,'relDoseFor','/k)));}'),get(release,'relDoseOk','===dose;});}'),
  release.match(/var REL_ENTRY=\[[^\n]+;/)[0],release.match(/var REL_KNOW=[^\n]+;/)[0],
  release.match(/var REL_KNOW_PRE=[^\n]+;/)[0],release.match(/var REF_ENTRY=[^\n]+;/)[0],
  release.match(/var REL_THAT=[^\n]+;/)[0],

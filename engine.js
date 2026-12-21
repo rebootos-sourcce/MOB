@@ -1890,47 +1890,47 @@ const ARCH_CREDIT="Jung-derived, after Carol Pearson and Margaret Mark";
    currentColor from the seat. */
 const SI=[
  /* a plumb line. it hangs where it hangs and no opinion moves it. */
- {nm:'Truth',b:'Throat',ic:'M12 3v11 M9 17a3 3 0 006 0 3 3 0 00-6 0'},
+ {nm:'Truth',b:'Throat',ic:'M12 3v11 M9 17a3 3 0 006 0 3 3 0 00-6 0',meta:"a plumb line. it hangs where it hangs and no opinion moves it."},
  /* a pane. the light crossing it is the proof there is nothing behind it. */
- {nm:'Transparency',b:'Throat',ic:'M4 4h16v16H4z M8 20L20 8'},
+ {nm:'Transparency',b:'Throat',ic:'M4 4h16v16H4z M8 20L20 8',meta:"a pane. the light crossing it is the proof there is nothing behind it."},
  /* a beam balance, loaded on both arms, read at the fulcrum. */
- {nm:'Justice',b:'Throat',ic:'M12 4v4 M4 8h16 M4 8l-2 5h4z M20 8l-2 5h4z'},
+ {nm:'Justice',b:'Throat',ic:'M12 4v4 M4 8h16 M4 8l-2 5h4z M20 8l-2 5h4z',meta:"a beam balance, loaded on both arms, read at the fulcrum."},
  /* two rings that share their middle. neither is dissolved. */
- {nm:'Unity',b:'Crown',ic:'M10 7a5 5 0 100 10 5 5 0 100-10 M14 7a5 5 0 110 10 5 5 0 110-10'},
+ {nm:'Unity',b:'Crown',ic:'M10 7a5 5 0 100 10 5 5 0 100-10 M14 7a5 5 0 110 10 5 5 0 110-10',meta:"two rings that share their middle. neither is dissolved."},
  /* a horizon, and the arc of what is above it. */
- {nm:'Awareness',b:'Crown',ic:'M3 16h18 M7 16a5 5 0 0110 0'},
+ {nm:'Awareness',b:'Crown',ic:'M3 16h18 M7 16a5 5 0 0110 0',meta:"a horizon, and the arc of what is above it."},
  /* a branch. it divides by a rule it did not choose. */
- {nm:'Nature',b:'Crown',ic:'M12 21V6 M12 13L7 9 M12 16l5-4 M12 10l4-3'},
+ {nm:'Nature',b:'Crown',ic:'M12 21V6 M12 13L7 9 M12 16l5-4 M12 10l4-3',meta:"a branch. it divides by a rule it did not choose."},
  /* one point, dead centre of the ring. nothing either side of now. */
- {nm:'Presence',b:'3rd Eye',ic:'M12 11.4v1.2 M4 12a8 8 0 1116 0 8 8 0 01-16 0'},
+ {nm:'Presence',b:'3rd Eye',ic:'M12 11.4v1.2 M4 12a8 8 0 1116 0 8 8 0 01-16 0',meta:"one point, dead centre of the ring. nothing either side of now."},
  /* a bowl. it holds because it sits below what it holds. */
- {nm:'Humility',b:'3rd Eye',ic:'M4 11h16 M4 11a8 8 0 0016 0'},
+ {nm:'Humility',b:'3rd Eye',ic:'M4 11h16 M4 11a8 8 0 0016 0',meta:"a bowl. it holds because it sits below what it holds."},
  /* a level, and the bubble reading centre. */
- {nm:'Equanimity',b:'3rd Eye',ic:'M3 10h18v4H3z M12 10v4'},
+ {nm:'Equanimity',b:'3rd Eye',ic:'M3 10h18v4H3z M12 10v4',meta:"a level, and the bubble reading centre."},
  /* two arcs leaning into each other, meeting under load. */
- {nm:'Compassion',b:'Heart',ic:'M12 19c-4-3-7-5-7-8a4 4 0 017-2 4 4 0 017 2c0 3-3 5-7 8'},
+ {nm:'Compassion',b:'Heart',ic:'M12 19c-4-3-7-5-7-8a4 4 0 017-2 4 4 0 017 2c0 3-3 5-7 8',meta:"two arcs leaning into each other, meeting under load."},
  /* a chain link opened. the load it carried is set down, not cut. */
- {nm:'Forgiveness',b:'Heart',ic:'M9 9H7a4 4 0 000 6h2 M15 15h2a4 4 0 000-6h-2'},
+ {nm:'Forgiveness',b:'Heart',ic:'M9 9H7a4 4 0 000 6h2 M15 15h2a4 4 0 000-6h-2',meta:"a chain link opened. the load it carried is set down, not cut."},
  /* a vessel, and what leaves it going up rather than out. */
- {nm:'Generosity',b:'Heart',ic:'M5 13a7 7 0 0014 0 M12 11V3 M9 6l3-3 3 3'},
+ {nm:'Generosity',b:'Heart',ic:'M5 13a7 7 0 0014 0 M12 11V3 M9 6l3-3 3 3',meta:"a vessel, and what leaves it going up rather than out."},
  /* a frame and the arc that divides it where the eye already stopped. */
- {nm:'Aesthetic Beauty',b:'Heart',ic:'M3 6h18v12H3z M3 18a12 12 0 0112-12'},
+ {nm:'Aesthetic Beauty',b:'Heart',ic:'M3 6h18v12H3z M3 18a12 12 0 0112-12',meta:"a frame and the arc that divides it where the eye already stopped."},
  /* a spine under load, still upright. */
- {nm:'Courage',b:'Solar',ic:'M12 21V4 M8 8l4-4 4 4 M6 14h12'},
+ {nm:'Courage',b:'Solar',ic:'M12 21V4 M8 8l4-4 4 4 M6 14h12',meta:"a spine under load, still upright."},
  /* a yoke on two posts. it is carried because it was taken up. */
- {nm:'Duty',b:'Solar',ic:'M4 8h16 M7 8v12 M17 8v12'},
+ {nm:'Duty',b:'Solar',ic:'M4 8h16 M7 8v12 M17 8v12',meta:"a yoke on two posts. it is carried because it was taken up."},
  /* a weight, and the hands under it. */
- {nm:'Responsibility',b:'Solar',ic:'M4 9h16v5H4z M9 14v5 M15 14v5 M9 19h6'},
+ {nm:'Responsibility',b:'Solar',ic:'M4 9h16v5H4z M9 14v5 M15 14v5 M9 19h6',meta:"a weight, and the hands under it."},
  /* a tally, closed with the mark that says it was read. */
- {nm:'Accountability',b:'Solar',ic:'M6 4v16 M18 4v16 M6 13h12 M9 8l2 2 4-4'},
+ {nm:'Accountability',b:'Solar',ic:'M6 4v16 M18 4v16 M6 13h12 M9 8l2 2 4-4',meta:"a tally, closed with the mark that says it was read."},
  /* a measured pour. two vessels and exactly one measure between them. */
- {nm:'Temperance',b:'Sacral',ic:'M5 5h6l-3 6z M13 19h6l-3-6z M11 10l2 4'},
+ {nm:'Temperance',b:'Sacral',ic:'M5 5h6l-3 6z M13 19h6l-3-6z M11 10l2 4',meta:"a measured pour. two vessels and exactly one measure between them."},
  /* a gap held open. both ends intact, neither pulling. */
- {nm:'Detachment',b:'Sacral',ic:'M3 12h5 M16 12h5 M10 7v10 M14 7v10'},
+ {nm:'Detachment',b:'Sacral',ic:'M3 12h5 M16 12h5 M10 7v10 M14 7v10',meta:"a gap held open. both ends intact, neither pulling."},
  /* a closed ring with the bar down. the hand is stopped, not raised. */
- {nm:'Non-Harm',b:'Root',ic:'M4 12a8 8 0 1116 0 8 8 0 01-16 0 M8 12h8'},
+ {nm:'Non-Harm',b:'Root',ic:'M4 12a8 8 0 1116 0 8 8 0 01-16 0 M8 12h8',meta:"a closed ring with the bar down. the hand is stopped, not raised."},
  /* an hourglass. the only thing it needs is the thing it cannot hurry. */
- {nm:'Patience',b:'Root',ic:'M7 4h10 M7 20h10 M7 4l5 8 5-8 M7 20l5-8 5 8'}];
+ {nm:'Patience',b:'Root',ic:'M7 4h10 M7 20h10 M7 4l5 8 5-8 M7 20l5-8 5 8',meta:"an hourglass. the only thing it needs is the thing it cannot hurry."}];
 const SINAMES=SI.map(l=>l.nm);
 /* six masks. roster closed 14 September 2026. Young Adult out, Adult stands. */
 /* THE SIX WEAR ONE FACE WITH SIX DIFFERENT SEAMS, which is the point: a mask
@@ -9417,6 +9417,13 @@ var UNPACK_BASE={
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
  'parts':'Parts are the patterns or addresses registered directly under the one you picked, and a press on one opens it in Insight.',
  'mark for release':'Marking sets a pattern or an address aside for a release, keeps your reading where it is, and starts nothing.',
+ 'avatar point root':'Root is about safety, security, courage and bravery.',
+ 'avatar point sacral':'Sacral is about fulfilling desires, motivation and drive.',
+ 'avatar point solar plexus':'Solar plexus is about personal power.',
+ 'avatar point heart':'Heart is about compassion and love.',
+ 'avatar point throat':'Throat is about willpower.',
+ 'avatar point third eye':'Third eye is about perception.',
+ 'avatar point crown':'Crown is about your connection.',
  'harmonic':'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each
@@ -16378,7 +16385,12 @@ const TAB={STORY:0,SUMMARY:1,FIELD:2,ENERGY:3,ANALYTICS:4,INTAKE:5,KNOW:6,GAMES:
     the record from Phase 1 with no page a person could open, which is the
     gap he called theory: "get this software up online so I can review it,
     stop making things theory." Host #ach, ui/achievements.js. */
- ACHIEVE:18};
+ ACHIEVE:18,
+ /* QUICK IS 19, APPENDED, 20 December, on the rule every integer above it follows. His words:
+    "Quick is going to the imprints page. If I click on the word quick, it takes me not to the
+    quick release page." It is a page of its own, doorless like Settings (TABEXTRA below),
+    host #quickpg, opened by the Quick item on the menu. */
+ QUICK:19};
 /* TABDEF is DISPLAY order. TAB above is identity and does not move: the
    integers are persisted, compared and passed around, and renumbering them
    is the bug this file already warns about. Compass is a new integer at the
@@ -16719,6 +16731,7 @@ const SECOF=function(k){var r=TABREAL(k);
    its own entry here without being in the bar. */
 const TABEXTRA={};
 TABEXTRA[TAB.SETTINGS]={k:TAB.SETTINGS,id:'settings',nm:'Settings',cls:'tab-settings'};
+TABEXTRA[TAB.QUICK]={k:TAB.QUICK,id:'quickpg',nm:'Quick',cls:'tab-quick'};
 TABEXTRA[TAB.GAMES]={k:TAB.GAMES,id:'games',nm:'Games',cls:'tab-games'};
 /* CHARACTER IS HELD OFF THE BAR, 17 November. His words: "we want to hide
    character for now, since we won't have time to get the other, like the
@@ -22083,6 +22096,13 @@ var INS_UP={sab:'cx',cx:'hy',hy:'sup'};
 var INS_HEAD=['What it is.','How it works.','The behaviour.','The mechanic.','The inversion.'];
 var INS_REG=['what','how','behaviour','mechanic','inversion'];
 var INS_REG_NAME=['What it is','How it works','The behaviour','The mechanic','The inversion'];
+/* A CHILD EMOTION READS IN HIS THREE SECTIONS, rule 304, 21 December: "start with the positive and the
+   negative... describe what it is, what lives at that address, and how both poles work." Same keys, so the
+   pager, the voice and the conversation need nothing new; a fet names two of them its own way. */
+var INS_FET_NAME={what:'What it is',how:'What lives at this address',inversion:'How both poles work'};
+function insRegNameFor(sel,j){var k=INS_REG[j];return sel&&sel.kind==='fet'&&INS_FET_NAME[k]?INS_FET_NAME[k]:INS_REG_NAME[j];}
+function insHeadFor(sel,j){return insRegNameFor(sel,j)+'.';}
+var INS_BODYWORD=/\b(plexus|nerves?|ganglion|branches)\b/i;
 /* the register ceilings. A page holds one register now, so 210 is no longer a
    sum across three: each ceiling keeps one register to a screen at 390, and
    the chain that moved out of the first is the fourth's own 70.
@@ -22815,67 +22835,37 @@ function insSafeP3(){
 function insFetSabs(r,nm){
  return insByW((r.sabs||[]).filter(function(s){return leaves(s).some(function(n){return n.cf===nm;});}));}
 function insFetHeld(c){return insBySq(W.filter(function(n){return n.cf===c.nm&&n.sq>=1;}));}
+/* the book's own entry for this pair, only where its title names the same two poles (so it can never
+   contradict the title), quoted from its first sentence in as many whole sentences as fit the register */
+function insFetBook(c,room){
+ var t=c.nm+' \u00b7 '+c.opp, h=null;
+ for(var i=0;i<HARM.length;i++)if(HARM[i].a==='emotion'&&HARM[i].t===t&&HARM[i].d&&insOk(HARM[i].d))h=HARM[i];
+ if(!h)return null;
+ for(var n=12;n>0;n--){var q=insLead(h.d,n); if(insWords(q)<=room)return {t:t,d:q};}
+ return null;}
 function insP1Fet(c,r,ev){
- var cl=[];
- cl.push(insClause(insSeg(c.nm+' is a child emotion, one of the feelings the patterns run on.',['CHILD.'+c.nm+'.nm'],'model'),0));
- cl.push(insClause(insSeg(c.opp+' is its opposite.',['CHILD.'+c.nm+'.opp'],'model'),0));
- cl.push(insClause(insSeg('The map points it '+insAtPlace(c.addr)+', in the '+insSeat(c.seat)+' point.',
-  ['CHILD.'+c.nm+'.addr','CHILD.'+c.nm+'.seat'],'model',{place:true}),1));
+ var cl=[], ax=c.opp+' and '+c.nm+' are the two ends of one axis.';
+ var bk=insFetBook(c,INS_MAX[0]-insWords(insHeadFor({kind:'fet'},0)+' '+ax+' The record says:'));
+ var axis=insClause(insSeg(ax,['CHILD.'+c.nm+'.opp'],'model'),0);
+ if(bk){cl.push(axis); /* silent always: every entry of the book's names a body place (a plexus, a nerve, the shoulder girdle), and a place is read, never said */
+  cl.push(insClause(insBook('The record says: ',bk.d,['HARM.'+bk.t+'.d'],'.',true),0));}
+ else{cl.push(insClause(insSeg(c.nm+' is a child emotion, one of the feelings the patterns run on.',['CHILD.'+c.nm+'.nm'],'model'),0)); cl.push(axis);}
  insEvClauses(ev,1).forEach(function(x){cl.push(x);});
- return insPack(INS_HEAD[0],cl,INS_MAX[0]);}
-/* THE MECHANIC OF A CHILD EMOTION: the addresses that carry it, every
-   saboteur built on them, and its figures in the technical segment. */
-function insP4Fet(c,r,g){
- var cl=[], all=W.filter(function(n){return n.cf===c.nm;}), held=all.filter(function(n){return n.sq>=SEAT_LOADED;});
- cl.push(insClause(insSeg('It is carried by '+all.length+' address'+(all.length===1?'':'es')+' on the map, and '
-  +(held.length?held.length+' of them '+(held.length===1?'is':'are')+' held.':'none of them is held.'),
-  ['CHILD.'+c.nm+'.nm','model:cf'],'mine'),0));
- var sabs=insFetSabs(r,c.nm), tech=[{nm:c.nm+' held',kind:'charge',v:S.charge[c.nm]||0,src:'S.charge.'+c.nm},
-  {nm:c.opp+' installed',kind:'installed',v:S.replace[c.nm]||0,src:'S.replace.'+c.nm}];
- if(sabs.length){cl.push(insClause(insScopeSeg((sabs.length===1?'One saboteur runs on it: ':sabs.length+' saboteurs run on it: ')+insAnd(sabs.map(function(s){return insBase(s);}))+'.',
-  sabs.map(function(s){return 'r.sabs:'+s.nm+'.w';})),0));
-  sabs.forEach(function(s){tech.push({nm:insBase(s),kind:'chain',v:s.w,src:'r.sabs:'+s.nm+'.w'});});}
- else cl.push(insClause(insSeg('No saboteur runs on it yet.',['gap:sabs'],'gap'),0));
- insFetHeld(c).forEach(function(n){tech.push({nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'});});
- cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),0));
- insStoriesSeg(g,insFetHeld(c).map(function(n){return n.i;}),' at addresses that carry it.').forEach(function(x){cl.push(x);});
- var ts=insTech(tech); if(ts)cl.push(insClause(ts,0));
- return insPack(INS_HEAD[3],cl,INS_MAX[3]);}
+ return insPack(insHeadFor({kind:'fet'},0),cl,INS_MAX[0]);}
+/* WHAT LIVES AT A CHILD EMOTION'S ADDRESS: where the map points it, where it is held, and every pattern that
+   runs on it, named whole as a scope segment the ceiling never cuts */
 function insP2Fet(c,r,g,ev){
- var cl=[], v=S.charge[c.nm]||0, p=S.replace[c.nm]||0, lv=insFetHeld(c);
- /* the heaviest three said here; every one is named and weighed on the
-    mechanic page, so naming three is a choice of words and not of scope */
+ var cl=[], lv=insFetHeld(c), sabs=insFetSabs(r,c.nm);
+ cl.push(insClause(insSeg('The map points it '+insAtPlace(c.addr)+', in the '+insSeat(c.seat)+' point.',
+  ['CHILD.'+c.nm+'.addr','CHILD.'+c.nm+'.seat'],'model',{place:true}),0));
  if(lv.length)cl.push(insClause(insSeg('It is held most at '+insAnd(lv.slice(0,3).map(function(n){return n.k;}))+'.',
   lv.slice(0,3).map(function(n){return 'NODES.'+n.i+'.k';}),'mine'),0));
  else cl.push(insClause(insSeg('No address carrying it holds charge yet.',['gap:charge'],'gap'),0));
- var lean=(v-p)*5>0?'It leans toward being held: more is held than installed.'
-  :((v-p)*5<0?'It leans toward '+c.opp+': more is installed than held.':'Held and installed sit level.');
- if(v>0||p>0)cl.push(insClause(insSeg(lean,['S.charge.'+c.nm,'S.replace.'+c.nm],'mine'),1));
- var sabs=insFetSabs(r,c.nm);
- if(sabs.length)cl.push(insClause(insSeg('The patterns that run on it, '+insAnd(sabs.slice(0,2).map(function(s){return insBase(s);}).concat(sabs.length>2?['others']:[]))
-  +', draw on that charge.',sabs.slice(0,2).map(function(s){return 'r.sabs:'+s.nm;}),'mine'),2));
+ if(sabs.length)cl.push(insClause(insScopeSeg((sabs.length===1?'The pattern that runs on it: ':'The patterns that run on it: ')
+  +insAnd(sabs.map(function(s){return insBase(s);}))+'.',sabs.map(function(s){return 'r.sabs:'+s.nm+'.w';})),0));
+ else cl.push(insClause(insSeg('No saboteur runs on it yet.',['gap:sabs'],'gap'),0));
  insEvHow(ev).forEach(function(x){cl.push(x);});
- return insPack(INS_HEAD[1],cl,INS_MAX[1]);}
-/* what a child emotion can look like in a day: the distorted reading of
-   each address that holds it, from the address table, said once each */
-function insDistorted(list){
- var seen={}, out=[];
- list.forEach(function(n){var d=n&&n.d&&insOk(n.d)?insLow1(n.d):''; if(d&&!seen[d]){seen[d]=1;out.push({d:d,i:n.i});}});
- return out;}
-function insP3Fet(c,r,rel,safe,ev){
- if(safe)return insSafeP3();
- var cl=[], ds=insDistorted(insFetHeld(c)).slice(0,4);
- if(ds.length)cl.push(insClause(insSeg('Where it is held, it can show up as '+(ds.length>2?'things like ':'')+insAnd(ds.map(function(x){return x.d;}))+'.',
-  ds.map(function(x){return 'NODES.'+x.i+'.d';}),'book'),0));
- else cl.push(insClause(insSeg('No address carrying it holds charge yet, so there is nothing of it to see in a day.',['gap:charge'],'gap'),0));
- if(ev&&ev.length)insEvAsk(ev).forEach(function(x){cl.push(x);});
- else if(ds.length)cl.push(insClause(insModelOnly(),1));
- if(rel.ok){
-  var f=rel.first;
-  cl.push(insClause(insSeg('A release at '+f.k+' is available.',['NODES.'+f.i+'.k'],'offer',{place:true}),1));}
- else cl.push(insClause(insSeg('No address carrying it holds charge yet, so a release has nothing to open.',['gap:release'],'gap'),2));
- cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.',['model:door'],'model'),0));
- return insPack(INS_HEAD[2],cl,INS_MAX[2]);}
+ return insPack(insHeadFor({kind:'fet'},1),cl,INS_MAX[1]);}
 
 /* ---------- an address ---------- */
 function insSabsAt(r,i){
@@ -23370,14 +23360,31 @@ var INS_INV_ROOM='How much room it makes, and whether it fills, is not known ahe
 function insInvGap(why,kind){
  return [insClause(insSeg(why,['gap:inversion'],'gap'),0)];}
 /* one child emotion's opposite. Its installed percent stood here until 6
-   December and is on the mechanic page now (insP4Fet, the technical
-   segment): R03 rules the installed percent out of the inversion's prose. */
+   December and moved to the mechanic page's technical segment; a child emotion
+   has no mechanic page since rule 304, so no page of it prints the percent:
+   R03 rules it out of the inversion's prose. Addresses and patterns still read this. */
 function insInvFetSeg(c,first){
  return insClause(insSeg(c.opp+' is the opposite of '+c.nm+'.',['CHILD.'+c.nm+'.opp'],'mine'),first?0:1);}
 /* the release clause, only where a release is on offer and the safety check is off */
 function insInvRoom(lead,rel,safe){
  if(safe||!rel||!rel.ok)return [];
  return [insClause(insSeg(lead+' '+INS_INV_ROOM,['model:release'],'model'),1)];}
+/* HOW BOTH POLES WORK, a child emotion's fifth register, positive first. Installed is the glossary's own
+   definition: how much of each opposite feeling is in place where its feeling was. The three with two forms
+   say the form you want first, in CHILD_VAL's own words (it passes, it holds). */
+function insPolesFet(c,rel,safe){
+ var cl=[], v=S.charge[c.nm]||0, p=S.replace[c.nm]||0;
+ cl.push(insClause(insSeg('Installed, '+c.opp+' is in place where '+c.nm+' sat.',['CHILD.'+c.nm+'.opp','model:installed'],'model'),0));
+ if(c.sub&&c.sub.length){
+  c.sub.filter(function(f){return f.val==='wanted';}).concat(c.sub.filter(function(f){return f.val!=='wanted';})).forEach(function(f){
+   var t=f.nm+(f.val==='wanted'?' is the form you want: it passes. ':' is the form that holds. ')+f.d;
+   cl.push(insClause(insSeg(t,['CHILD.'+c.nm+'.sub.'+f.nm+'.d'],'model',{place:INS_BODYWORD.test(t)}),0));});}
+ else cl.push(insClause(insSeg('Held, '+c.nm+' builds charge at its address.',['CHILD.'+c.nm+'.nm','model:held'],'model'),0));
+ var lean=(v-p)*5>0?'It leans toward being held: more is held than installed.'
+  :((v-p)*5<0?'It leans toward '+c.opp+': more is installed than held.':'Held and installed sit level.');
+ if(v>0||p>0)cl.push(insClause(insSeg(lean,['S.charge.'+c.nm,'S.replace.'+c.nm],'mine'),0));
+ insInvRoom('Where '+c.nm+' is held, a release may make room for '+insLow1(c.opp)+'.',rel,safe).forEach(function(x){cl.push(x);});
+ return cl;}
 function insInvFet(c,rel,safe){
  var cl=[insInvFetSeg(c,true)];
  if(safe)cl.push(insClause(insSeg(c.nm+' and '+insLow1(c.opp)+' are the two ends of one axis.',['CHILD.'+c.nm+'.opp'],'model'),1));
@@ -23429,7 +23436,7 @@ function insInversion(sel,r,rel,safe,ev){
    at=hit.length?insInvAt(f0,hit):null;}}}
  else if(sel.kind==='fet'){
   var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0];
-  cl=c?insInvFet(c,rel,safe):insInvGap('No opposite is on file for this child emotion yet.');
+  cl=c?insPolesFet(c,rel,safe):insInvGap('No opposite is on file for this child emotion yet.');
   at=insInvAt(c,ev);}
  else if(sel.kind==='addr'||(sel.kind==='atom'&&sel.i!=null)){
   var n=BY[sel.i]; cl=n?insInvAddr(n,rel,safe):insInvGap('No opposite is on file for this address yet.');
@@ -23438,7 +23445,7 @@ function insInversion(sel,r,rel,safe,ev){
  /* a gap stays one line: a word of the person's is set beside an opposite,
     never beside the absence of one */
  if(at&&at.length&&!cl.every(function(x){return x.s.kind==='gap';}))at.forEach(function(x){cl.push(x);});
- return insPack(INS_HEAD[4],cl,INS_MAX[4]);}
+ return insPack(insHeadFor(sel,4),cl,INS_MAX[4]);}
 /* WHAT ONE READING IS READ FROM, worked out once and handed to every
    register, 6 December (R03): the shared scope, every registered path above
    and below the selection (insightScope), and the person's own words at the
@@ -23477,7 +23484,7 @@ function insParas4(sel,r,g,o,k){
   return [insP1Pattern(p,r,ev),insP2Pattern(p,r,g,sc,ev),insP3Pattern(p,r,rel,safe,ev),insP4Pattern(p,r,g,sc)];}
  if(sel.kind==='fet'){
   var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0]; if(!c)return null;
-  return [insP1Fet(c,r,ev),insP2Fet(c,r,g,ev),insP3Fet(c,r,rel,safe,ev),insP4Fet(c,r,g)];}
+  return [insP1Fet(c,r,ev),insP2Fet(c,r,g,ev),insSafeP3(),null];}
  if(sel.kind==='addr'){
   var n=BY[sel.i]; if(!n)return null;
   return [insP1Addr(n,r,ev),insP2Addr(n,r,g,ev),insP3Addr(n,r,rel,safe,ev),insP4Addr(n,r,g,sc)];}
@@ -23531,21 +23538,23 @@ function insightRead(sel,r,g,o){
   var ai=-1; ARCH.forEach(function(a,i){if(a.nm===sel.nm)ai=i;});
   if(ai>=0)fig=fmtPct('archetype',archExpr(ai));}
  var title=insTitle(sel,r);
+ var c0=sel.kind==='fet'?CHILD.filter(function(x){return x.nm===sel.nm;})[0]:null;
  var order=o.safe?[2,0,1,3,4]:[0,1,2,3,4];
+ if(sel.kind==='fet')order=o.safe?[2,0,1,4]:[0,1,4];
  var pages=order.map(function(j,i){
-  return {key:insSelKey(sel)+'#'+INS_REG[j],sel:sel,title:title,reg:INS_REG[j],paras:[paras[j]],
-   aria:'Page '+(i+1)+' of '+order.length+', '+INS_REG_NAME[j]+', '+title,
-   tip:'Page '+(i+1)+': '+INS_REG_NAME[j]+' of '+title};});
+  return {key:insSelKey(sel)+'#'+INS_REG[j],sel:sel,title:title,reg:INS_REG[j],name:insRegNameFor(sel,j),paras:[paras[j]],
+   aria:'Page '+(i+1)+' of '+order.length+', '+insRegNameFor(sel,j)+', '+title,
+   tip:'Page '+(i+1)+': '+insRegNameFor(sel,j)+' of '+title};});
  /* SCOPE AND MODE, 6 December (R03). scope is the shared structural index
     the reading was composed from, identities and edges only, so a consumer
     or a test can see every registered part and path the prose summarised
     and check that none was dropped. mode says what the reading stands on:
     the person's own words and the energetics, the energetics alone, or a
     kind with no personal layer at all. The legacy keys are unchanged. */
- var quoted=paras.some(function(p){return p.segs.some(function(s){return s.kind==='quote';});});
+ var quoted=paras.some(function(p){return p&&p.segs.some(function(s){return s.kind==='quote';});});
  var mode=quoted?'personal-and-energetic':(insOwnIds(sel,r).length?'energetic-only':'canon-only');
  return {ok:true,safe:!!o.safe,id:{key:insSelKey(sel),title:title,kindWord:kindWord,fig:fig,
-  over:!!(obj&&obj.over)},pages:pages,rel:insightRelease(sel,r,o),scope:k.sc,mode:mode};}
+  over:!!(obj&&obj.over),pair:c0?[c0.opp,c0.nm]:null},pages:pages,rel:insightRelease(sel,r,o),scope:k.sc,mode:mode};}
 /* the words of one paragraph or page, plain, for the voice and for the tests.
    speakOnly keeps the segments the voice may say. */
 function insightText(paras,speakOnly){
@@ -25419,7 +25428,7 @@ function validateProfile(o,ctx){
  if(o.ui&&typeof o.ui==='object'){
   /* a key missing from this list is dropped on every load, so the switch
      would read on for one session and off after a reload with nothing said */
-  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio'].forEach(function(k){
+  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio','qpgbin','tonePicked'].forEach(function(k){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
   if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
   if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
@@ -45614,7 +45623,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
   /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,
                  insKids:insKids, insMarkKey:insMarkKey, insMarkSel:insMarkSel, insMarkLive:insMarkLive, insightReleaseSet:insightReleaseSet,
-                 insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_INV_BAN:INS_INV_BAN,
+                 insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_FET_NAME:INS_FET_NAME, insHeadFor:insHeadFor, insRegNameFor:insRegNameFor, INS_INV_BAN:INS_INV_BAN,
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
                  insTogether:insTogether, insightEvidence:insightEvidence, insightScope:insightScope, insightPatternCascade:insightPatternCascade,
                  insightConversationContext:insightConversationContext, insightConversationAnswer:insightConversationAnswer,

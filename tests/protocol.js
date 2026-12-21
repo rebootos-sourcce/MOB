@@ -82,7 +82,7 @@ async function protocolGate(browser,FILE,ok,booted){
    o.u0=CURP.meter.unique.length;
    document.getElementById('relgo').click(); await wait(60);
    document.getElementById('relbegin').click(); await wait(60);
-   document.getElementById('relskip').click(); await wait(60);
+   RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;relStep(); await wait(60); /* the comp's opening has no Skip button; this is its old handler */
    clearTimeout(RUN.timer);
    /* the very first line, nothing said: End closes and charges nothing */
    o.first={phase:RUN.phase, reach:relReach()};
@@ -93,11 +93,13 @@ async function protocolGate(browser,FILE,ok,booted){
    relPick(compute().carrying.slice(0,2).map(n=>n.i)); await wait(100);
    document.getElementById('relgo').click(); await wait(60);
    document.getElementById('relbegin').click(); await wait(60);
-   document.getElementById('relskip').click(); await wait(60);
+   RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;relStep(); await wait(60); /* the comp's opening has no Skip button; this is its old handler */
    clearTimeout(RUN.timer); RUN.idx=2; RUN.pass=1;
    o.mid={reach:relReach(), planN:RUN.plan.length, addrs:RUN.queue.length};
    const u1=CURP.meter.unique.length, l1=CURP.meter.lines, db=document.getElementById('relstop');
    db.click(); await wait(200);
+   /* End lands on the rest first; the results, which carry the note, draw when it is over */
+   RUN.settled=true; relRender(); await wait(60);
    o.mid.phase=RUN.phase; o.mid.u=CURP.meter.unique.length-u1; o.mid.lines=CURP.meter.lines-l1;
    o.mid.queue=RUN.queue.length; o.mid.log=RUN.log.length; o.mid.plan=RUN.plan.length;
    const nt=document.getElementById('relendnote'); o.mid.note=nt?nt.textContent:'';

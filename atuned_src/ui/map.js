@@ -1531,7 +1531,7 @@ function bmPlaces(){
    only moves it to the middle of its half. BMSPLIT is the world's own line
    between the two figures, the middle of the gap, and only decides which
    panel a world point belongs to. */
-var BMPANW=77, BMSPLIT;
+var BMPANW=60, BMSPLIT;
 var BMCM=175/93.674, BMU=5/BMCM, BMXA=50-10*BMU, BMYA=2, BMCOLS=20, BMROWS=36, BMF=10,
     BMFW=BMCOLS*BMF, BMFH=BMROWS*BMF, BMOX=74, BMTAU=Math.PI*2, BMSABMAX=8;
 BMSPLIT=(76+BMOX+24)/2;
@@ -1570,7 +1570,9 @@ var BMVAR={
 var BMOFF={g:[80,320,bmEOut],h:[0,220,bmEOut]};   /* back to Pattern: the heat leaves first */
 /* Pattern is not full strength either: at full the back's gold nerves were
    the brightest thing on the page and the eye landed on anatomy. */
-var BMBASE={nerve:.62,nsat:.8,seat:.9,ssat:1,grid:.8,addr:1,sab:1};
+/* ROUND 5: the comp's figure is bright, its nervous system lit (figo_front.png: the nerves at full strength and colour, the
+   seats at full), so Pattern takes nerve, nsat and seat to 1. Pain still dulls them (BMVAR dull) as it always did. */
+var BMBASE={nerve:1,nsat:1,seat:1,ssat:1,grid:.8,addr:1,sab:1};
 /* QUESTION A IS ANSWERED, 29 November. The three readings, Fetter mark,
    Point in patch and Point, stood as a row behind a circle in the upper
    right so he could choose by looking, and his words were "open the mark
@@ -1582,6 +1584,12 @@ var BMBASE={nerve:.62,nsat:.8,seat:.9,ssat:1,grid:.8,addr:1,sab:1};
    The A3 and A1 branches in the drawing are left as they were: they are
    unreachable now, and taking them out is a drawing change, not this one. */
 /* the stage and the figure. The seats are not here: they are PMC. */
+/* THE BODY'S EDGE AND FILL, round 5 (the approved round 4 comp, read off its figure asset, figo_front.png): the outline is a
+   blue grey, #4B5A69, two pixels heavier than the hairline it was (1.1 to 3.1), and the body inside it is the ground
+   with twelve percent black over it and not a solid ink, so the room shows through him and the lit nerves read as light. */
+var BMNW=2.9;   /* the widest a nerve is drawn, screen pixels: the comp's lit nerves, 2.2 before */
+var BMFITH=.785, BMFITUP=.026;
+var BMEDGE='#4B5A69', BMEDGEA='.9', BMEDGEW='3.1', BMMAN='rgba(0,0,0,.12)';
 var BMC={stage:[15,16,19],man:[22,24,30],edge:[239,237,232],grid:[40,43,52],ink:[230,231,234],
  dim:[154,156,164],acc:[126,184,212],cns:[239,237,232],auto:[126,184,212],som:[194,160,99],
  prop:[180,176,168],lit:[255,238,222],casing:[12,13,16],
@@ -1924,7 +1932,7 @@ function bmPracHeat(cv,list,views){
  views=(views&&views.length)?views:[0,1];
  var one=views.length<2, vx0=one?bmVX(views[0]):0;
  var ww=one?BMCOLS*BMU:BMOX+BMCOLS*BMU, hh=BMROWS*BMU;
- var dpr=Math.min(2,window.devicePixelRatio||1), cssW=cv.clientWidth||ww*4;
+ var dpr=atuDpr(2), cssW=cv.clientWidth||ww*4;
  cv.width=Math.max(1,Math.round(cssW*dpr)); cv.height=Math.max(1,Math.round(cssW*(hh/ww)*dpr));
  var g=cv.getContext('2d'), kx=cv.width/ww, ky=cv.height/hh;
  g.setTransform(kx,0,0,ky,-(BMXA+vx0)*kx,-BMYA*ky);
@@ -2606,7 +2614,13 @@ function bmLayout(){
 function bmFitCam(i){i=i||0;var P=BM.pan[i],T=BM.inT||0,one=bmOne(),
  z=Math.min((one?BM.W:P.w)/(one?52:BMPANW),(BM.H-24-T)/102);P.z0=z;
  if(one)return {x:BM.face==='back'?BMOX+50:50,y:50.5-T/(2*z),z:z};
- var b=BMG.bbox;return {x:(b[0]+b[2])/2+bmVX(i),y:(b[1]+b[3])/2-T/(2*z),z:z};}
+ var b=BMG.bbox;
+ /* ROUND 5, THE COMP'S SCALE: in the approved comp each figure stands 78.5 percent of the window tall (600 in 764), its top
+    9.4 percent down and its foot 12 percent up, which leaves the eye and the zoom their own strip under it. So the fit is
+    that height, not the 102 world units of room, and the figure's middle stands 1.3 percent above the well's. Where the
+    panel is too narrow for that height the width (BMPANW) rules, as it always did. The one figure is as it was. */
+ z=Math.min(P.w/BMPANW,(BM.H-24-T)/102,BMFITH*BM.H/(b[3]-b[1]));P.z0=z;
+ return {x:(b[0]+b[2])/2+bmVX(i),y:(b[1]+b[3])/2-(T-BMFITUP*BM.H)/(2*z),z:z};}
 /* THE ONE-FIGURE FIT AS CSS, for a host that is square and has no band, 5
    December (the Avatar's figure, AVF-13). bmFitCam's one figure branch with
    T nought: z is the smaller of W/52 and (H-24)/102, and in a square well the
@@ -2688,7 +2702,7 @@ function bmSize(){
   return;}
  BM.inT=band;
  var was=BM.phone;
- BM.phone=w<700; BM.dpr=Math.min(2,window.devicePixelRatio||1); BM.W=w; BM.H=h;
+ BM.phone=w<700; BM.dpr=atuDpr(2); BM.W=w; BM.H=h;
  [BM.cv,BM.still,BM.lit,BM.lit2].forEach(function(c){c.width=Math.max(1,Math.round(w*BM.dpr));c.height=Math.max(1,Math.round(h*BM.dpr));});
  BM.stillKey='';BM.litKey='';
  /* the panels stand where the new box and mode put them, and each is fitted
@@ -2746,14 +2760,14 @@ function bmStill(dl){
    /* the grid first and the man solid over it, which is the spec's layer
       order and the prototype's. Solid means the grid is hidden inside him and
       only the paint shows it, and that is how it was approved. */
-   g.save();g.clip(G.body[v]);g.beginPath();
-   for(var r=0;r<=BMROWS;r++){g.moveTo(BMXA+o,BMYA+r*BMU);g.lineTo(BMXA+BMCOLS*BMU+o,BMYA+r*BMU);}
-   for(var cc=0;cc<=BMCOLS;cc++){g.moveTo(BMXA+cc*BMU+o,BMYA);g.lineTo(BMXA+cc*BMU+o,BMYA+BMROWS*BMU);}
-   g.strokeStyle=bmRgba(BMC.grid,(BM.mode==='pain'?1.6:1)*dl.grid);g.lineWidth=px;g.stroke();g.restore();
-   /* THE MAN IS SOLID. The approved figure fills him at 7 percent, and that is
-      what let the glow behind him read through him (spec 1A, item 6). His
-      edge is the svg's, in vector, over all of this. */
-   g.fillStyle=bmRgba(BMC.man,1);g.fill(G.body[v]);
+   /* THE GRID IS NOT DRAWN. Until round 5 it was drawn and then covered by the solid man ("the grid first and the man solid
+      over it ... the grid is hidden inside him and only the paint shows it"), so it was never seen. The man is the ground
+      with twelve percent black over it now (BMMAN), so a grid under him would show through; the paint draws its own
+      cells (bmPaintHeat, G.heat), and this was only ever hidden work. */
+   /* THE MAN. The approved figure fills him at 7 percent, and that is
+      what let the glow behind him read through him (spec 1A, item 6); round 5 takes it to the comp's twelve percent black.
+      His edge is the svg's, in vector, over all of this. */
+   g.fillStyle=BMMAN;g.fill(G.body[v]);
    bmNerves(g,v,dl.nerve,dl.nsat,false);
    G.nerv[v].forEach(function(nn){if(nn.k!=='seat'&&nn.k!=='flow')return;
     var on=(nn.k==='seat'&&typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK&&b.b===nn.seat;}));
@@ -2766,7 +2780,7 @@ function bmNerves(g,v,alpha,sat,lit){var px=1/BM.pa.cam.z;
   var col=lit?bmMix(n.c,[240,196,160],.55):bmGrey(n.c,sat);
   /* nerves keep the width they have on the whole body as the view opens,
      the fix the spec asks for in 1A item 2 */
-  var w=clamp(n.w*BM.pa.z0,0.7,2.2)*px;
+  var w=clamp(n.w*BM.pa.z0,0.7,BMNW)*px;
   if(n.f&&n.t==='circle'){g.fillStyle=bmRgba(col,.10*alpha);g.fill(n.p);}
   g.strokeStyle=bmRgba(col,n.o*alpha);g.lineWidth=lit?w*1.1:w;g.stroke(n.p);
   var sf=sonifyPulse('nerve:'+n.nm);if(sf>0){g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.55),alpha*.65*sf);g.lineWidth=w*1.8;g.stroke(n.p);}});}
@@ -2796,8 +2810,15 @@ function bmFrame(now){
  /* under reduced motion nothing hums or pulses, so a frame is drawn only when
     something changed */
  if(bmCalm()&&!moving&&!BM.dirty){BM.raf=requestAnimationFrame(bmFrame);return;}
- bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();
+ bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmFitPaint();
  BM.raf=requestAnimationFrame(bmFrame);}
+/* THE ZOOM READOUT, the most opened panel's camera against its whole body fit, one decimal, and nothing when no panel is
+   there. A real ratio, never a label: 1.0x until a region is opened. */
+function bmFitPaint(){
+ var e=BM.well&&BM.well.querySelector('#bmfit'); if(!e)return;
+ var f=1; for(var i=0,n=bmPanN();i<n;i++){var P=BM.pan[i]; if(P.z0>0)f=Math.max(f,P.cam.z/P.z0);}
+ var t=f.toFixed(1)+'\u00d7'; if(e.getAttribute('data-z')===t)return; e.setAttribute('data-z',t);
+ e.querySelector('.bm-fitv').textContent=t; e.setAttribute('aria-label','Whole body, zoom '+f.toFixed(1)+' times');}
 function bmDraw(dt){
  var dl=bmDull(),V=BMVAR[BM.variant],G=BMG;bmStill(dl);
  /* read once a frame: the lines, the hubs and the addresses all ask it */
@@ -2896,9 +2917,14 @@ function bmDraw(dt){
    a solid ground (.bm-sp), so the seam runs its full length under them. */
 function bmDivider(g){
  if(bmOne())return;
- var x=BM.pan[1].dx0, d=Math.max(1,Math.round(BM.dpr))+Math.round(7*BM.dpr), y0=Math.round((BM.inT||0)*BM.dpr+24*BM.dpr), y1=BM.cv.height-Math.round(24*BM.dpr);
+ /* round 5, the comp's .dv2: one pixel, white at 22 percent, fading to nothing over the first and last 8 percent, from
+    40 down to 70 above the foot of a 764 well (as fractions of the height) */
+ var x=BM.pan[1].dx0, d=Math.max(1,Math.round(BM.dpr)), y0=Math.round(BM.cv.height*.0524), y1=Math.round(BM.cv.height*(1-.0916));
  if(y1<=y0)return;
- g.setTransform(1,0,0,1,0,0);g.fillStyle=bmRgba(BMC.edge,.12);g.fillRect(x-(d>>1),y0,d,y1-y0);}
+ var gr=g.createLinearGradient(0,y0,0,y1);
+ gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.08,'rgba(255,255,255,.22)');
+ gr.addColorStop(.92,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');
+ g.setTransform(1,0,0,1,0,0);g.fillStyle=gr;g.fillRect(x-(d>>1),y0,d,y1-y0);}
 /* both cameras, as one string, for a cache that depends on both */
 function bmCamKey(){var o=[];for(var i=0,n=bmPanN();i<n;i++){var c=BM.pan[i].cam;o.push(c.x.toFixed(3),c.y.toFixed(3),c.z.toFixed(3),BM.pan[i].x0,BM.pan[i].w);}return o.join(',');}
 function bmStroke(g,P,from,to,width,style){ /* P: [x,y,L] samples, drawn between lengths from and to */
@@ -3056,10 +3082,13 @@ function bmRosette(g,p,s,col,A){
 function bmLabels(g,vs){
  g.setTransform(BM.dpr,0,0,BM.dpr,0,0);g.textBaseline='middle';
  vs.forEach(function(v){var on=true;
-  g.textAlign='center';g.font='600 13px Onest,system-ui,sans-serif';g.fillStyle=bmRgba(BMC.ink,on?.9:.42);
-  /* centred over the body as drawn, and under the band when a bar is open
-     across the top */
-  g.fillText(v?'Back':'Front',bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0],14+(BM.inT||0));});}
+  /* round 5, the comp's .fl2: 13 on 600, tracked .04em, white at 62 percent, centred over its figure, 38 of 764 down
+     (the line's middle), the size taking the rail's +7% (--tk) */
+  var tk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tk'))||1;
+  g.textAlign='center';g.font='600 '+(13*tk).toFixed(2)+'px Onest,system-ui,sans-serif';g.fillStyle='rgba(255,255,255,.62)';
+  if('letterSpacing' in g)g.letterSpacing=(.04*13*tk).toFixed(2)+'px';
+  g.fillText(v?'Back':'Front',bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0],Math.round(BM.H*.0497)+(BM.inT||0));
+  if('letterSpacing' in g)g.letterSpacing='0px';});}
 /* one line of instruction, in the corner, off the figure */
 /* HS SWEEP: ONLY IN PAINT. The default hint, "Press a region to open it.
    Double press to zoom in. Point at a line to trace it.", sat in the corner
@@ -3608,7 +3637,7 @@ function bmRegionDrill(list){
  /* the per address door's own two calls, in its order: put the answer down,
     then hand the runner its list */
  var pt=document.getElementById('bmprot');
- if(pt)pt.onclick=function(){rdClose();relPick(rel.map(function(n){return n.i;}));};}
+ if(pt)pt.onclick=function(){rdClose();relOpen(rel.map(function(n){return n.i;}));};}
 
 /* ---------- the controls, in the upper right of the well ----------
    The mode, the two open questions and the brush. The two questions are
@@ -3831,7 +3860,7 @@ function bmPartName(pt,vn){return vn==='back'?(pt.b?bmNm(pt.b):null):pt.f;}
    already know from its row: the first word is dropped here, display only,
    the same shortening bmNm already does for "Back of X". */
 function bmPtLabel(pt,vn){var nm=bmPartName(pt,vn); if(!nm)return '';
- return nm==='Upper arm'?'Arm':nm.replace(/^(Upper|Mid|Low) back$/,'$1');}
+ return nm==='Upper arm'?'Arm':nm.replace(/^(Upper|Mid) back$/,'$1');}
 function bmPartOf(k){if(!k)return null;var s=String(k).split(':'), bk=s[0]==='back';
  return BMPART.filter(function(p){return (bk?p.b:p.f)===s[1];})[0]||null;}
 function bmSetFace(f){if(BM.face===f)return;BM.face=f;
@@ -3938,7 +3967,9 @@ function bmRegBar(){
   var tip=u('charge')+(pain?(pv?' Pain you painted here, at '+pv+'.':' Nothing painted here.')
    :(top?' The heaviest address here, '+(/_Unnamed$/.test(top.k)?'an address with no name yet':top.k)
      +', holds '+fmtPct('charge',top.sq)+' of the most it could.':' Nothing is held here.'));
-  return '<button type="button" class="bm-pt'+(on?' on':'')+'" aria-pressed="'+on+'" data-bmpart="'+pt.k+'" data-bmpv="'+vn+'" '
+  /* nc: a part with nothing held (or nothing painted) is words and no box, the comp's grey cell (CSS, body.tab-energy) */
+  var nc=pain?!pv:!top;
+  return '<button type="button" class="bm-pt'+(on?' on':'')+(nc?' nc':'')+'" aria-pressed="'+on+'" data-bmpart="'+pt.k+'" data-bmpv="'+vn+'" '
    +'aria-label="'+esc(t+say)+'" data-tip-t="'+esc(t)+'"'+(FB_COARSE?'':' data-tip="'+esc(tip)+'"')+'>'
    +bmPartIcon(pt,vn,on)+pill+'<span class="bm-ptnm" aria-hidden="true">'+esc(bmPtLabel(pt,vn))+'</span></button>';};
  /* the rows, two parts to a row, the same slots on both sides */
@@ -4016,16 +4047,26 @@ var BMOVTOK='--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;--edge-2
    climb, complex to hyper complex to super complex, left to right. Nodes,
    Clusters and Networks, KV's names, are retired with the rows they named;
    the keys, their switches and their store are unchanged. */
-var BMOV=[{k:'body',nm:'The body',ls:['addr','heat','pain']},{k:'cover',nm:'The cover',ls:['flow','masks','sab']},
- {k:'ladder',nm:'The ladder',ls:['cx','hy','sup']},
- /* THE NERVE PATHS, A ROW OF ONE, CENTRED, 18 December: "energy body
-    connections", the team's pick on the no blockers ruling. A tenth key in
-    any of the three rows breaks the square he ruled on 29 November, so it
-    stands alone under it, on the rail's centre line (.bm-rail .fb-grp is
-    already centred), the same gap above it as between every row, which
-    keeps the column symmetrical about its axis. It starts off. */
- {k:'nerves',nm:'The nerves',ls:['npath']}];
+var BMOV=[{k:'body',nm:'The body',ls:['addr','heat','pain']},{k:'cover',nm:'The cover',ls:['flow','sab','cx']},
+ {k:'ladder',nm:'The ladder',ls:['hy','sup','masks']}];
+/* THE VIEWS, ROUND 5 OF THE BODY (design-body-4), the approved round 4 comp: a row of keys above Overlays, Energy body,
+   Auric field, Toroidal field, and Nerve paths as the fourth. Nerve paths is a real switch and stays one (it was a row of
+   one under the ladder; the comp has no key for it and the owner put it here so both grids stay full). The other three
+   are the Body's own views of the person's energy, and the Body draws none of them yet (the Avatar's layers of the
+   same names, AV_LAYERS, are moving here by the 19 December ruling), so each key is there, says so on hover, and does
+   nothing: soon:true. It is never pressed, never counted and never lit, because a key that lit for a view that does not
+   draw would be a number or a state that is not real. */
+var BMVIEWS=[{k:'views',nm:'The views',ls:['ebody','aura','torus','npath']}];
+/* THE NERVE PATHS, 18 December: "energy body connections", the team's pick on the no blockers ruling. It stood alone
+   under the square of nine so the square held; it starts off. Now the fourth key of the views row (BMVIEWS). */
 var BMOVL={
+ /* the three views that are not built (soon), the Avatar's marks for the same three */
+ ebody:{nm:'Energy body',soon:true,ic:'M12 4.6m-1.9 0a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M12 8v7M12 15l-3 5.4M12 15l3 5.4M7.4 10.6h9.2M3.6 12.6a8.4 3 0 1 0 16.8 0',
+  tip:'Energy body. The figure drawn as the energy it carries. Not built yet.'},
+ aura:{nm:'Auric field',soon:true,ic:'M12 8.4m-2.3 0a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0M8.2 18.4c.6-2.8 1.9-4.2 3.8-4.2s3.2 1.4 3.8 4.2M12 2.8a9.2 9.2 0 1 1 0 18.4a9.2 9.2 0 1 1 0-18.4',
+  tip:'Auric field. The field round the figure. Not built yet.'},
+ torus:{nm:'Toroidal field',soon:true,ic:'M3 12a9 4.6 0 1 0 18 0a9 4.6 0 1 0-18 0M8.4 12a3.6 1.8 0 1 0 7.2 0a3.6 1.8 0 1 0-7.2 0',
+  tip:'Toroidal field. The torus the energy runs through. Not built yet.'},
  addr:{nm:FB_BYK.addresses.nm,ic:FB_BYK.addresses.ic,tip:FB_BYK.addresses.tip},
  masks:{nm:'Masks',ic:'M4 7.5h16v4.5a8 8 0 01-16 0zM8.2 11.4h2.6M13.2 11.4h2.6',
   tip:'The masks, as dots on the figure that fill in as each one carries weight.'},
@@ -4094,11 +4135,21 @@ function bmOvVals(r){
    is simply no longer read. Each key wears its word under the ring now
    (label), because a rail has the room a strip over the figure did not. */
 function bmOvBuild(bar){
- BMOV.forEach(function(gp){var c=document.createElement('div');c.className='fb-grp';
+ var mk=function(host,list){list.forEach(function(gp){var c=document.createElement('div');c.className='fb-grp';
   c.setAttribute('role','group');c.setAttribute('aria-label',gp.nm);
-  gp.ls.forEach(function(k){var L=BMOVL[k],b=fbOrb({nm:L.nm,ic:L.ic,tip:L.tip,val:true,label:true});
-   b.setAttribute('data-bmov',k);b.style.pointerEvents='auto';b.onclick=function(){bmOvToggle(k);};c.appendChild(b);});
-  bar.appendChild(c);});}
+  gp.ls.forEach(function(k){var L=BMOVL[k],b=fbOrb({nm:L.nm,ic:L.ic,tip:L.tip,val:!L.soon,label:true});
+   b.style.pointerEvents='auto';
+   if(L.soon){
+    /* a view the Body does not draw yet: a key that says so and does nothing, never pressed (see BMVIEWS) */
+    b.setAttribute('data-bmsoon',k);b.setAttribute('aria-disabled','true');b.classList.add('soon');
+   }else{
+    b.setAttribute('data-bmov',k);b.onclick=function(){bmOvToggle(k);};}
+   c.appendChild(b);});
+  host.appendChild(c);});};
+ mk(bar,BMOV);
+ /* the views row has its own host in the rail, above the Overlays head; where a page has none (the Masks door's
+    figure draws no rail) it is simply not built */
+ var vw=document.getElementById('bmview'); if(vw&&!vw.firstChild)mk(vw,BMVIEWS);}
 /* one press, one switch. Off, a pattern held from that switch is put down,
    the Field's fbUnpin: it would stay lit under a switch that says it is off. */
 function bmOvToggle(k){
@@ -4118,10 +4169,11 @@ function bmOvPaint(r){
  /* the rail takes the theme's ground and not the well's, so the glass inks
     are read off the column it now sits in, bmGround's reading */
  var lp=document.getElementById('lpanel'), lt=!!(lp&&bmGround(lp)); bar.classList.toggle('fb-lt',lt);
+ var vw=document.getElementById('bmview'); if(vw)vw.classList.toggle('fb-lt',lt);
  /* the parts under the keys wear the keys' inks, so their pill is the keys' pill */
  var rg=document.getElementById('bmregs'); if(rg)rg.classList.toggle('fb-lt',lt);
  var V=bmOvVals(r);
- bar.querySelectorAll('[data-bmov]').forEach(function(b){
+ document.querySelectorAll('#bmlrail [data-bmov]').forEach(function(b){
   var k=b.getAttribute('data-bmov'),L=BMOVL[k],v=V[k]; if(!L)return;
   var on=bmOvOn(k);
   b.setAttribute('aria-pressed',String(on));b.classList.toggle('on',on);
@@ -4238,16 +4290,16 @@ function bmBuild(host){
      with nothing drawn in it. That door never turns to the back (bmUse sets
      the face, and only its regions answer a press). The Intake keeps both on
      a phone too, because there the one figure turns. */
-  +'<svg class="bm-ps" data-bmp="0" preserveAspectRatio="none"><g class="pm-vec"><path d="'+(BM.one?bmOutline1():bmOutline())+'" fill="none" stroke="'+bmRgba(BMC.edge,1)+'" stroke-opacity=".2" '
-  +'stroke-width="1.1" vector-effect="non-scaling-stroke" pointer-events="none"/></g>'
+  +'<svg class="bm-ps" data-bmp="0" preserveAspectRatio="none"><g class="pm-vec"><path d="'+(BM.one?bmOutline1():bmOutline())+'" fill="none" stroke="'+BMEDGE+'" stroke-opacity="'+BMEDGEA+'" '
+  +'stroke-width="'+BMEDGEW+'" vector-effect="non-scaling-stroke" pointer-events="none"/></g>'
   +'<g data-bmmasks=""></g><g data-bmseats=""></g></svg>'
   /* the Back's panel has its figure's outline and nothing else: the masks and
      the seats are on the front, where they were. Where one figure is up by the
      view's own choice there is no second panel to have one; where a phone is
      one figure up it has no width, and the first panel's outline holds both
      figures for the camera to turn between. */
-  +(BM.one?'':'<svg class="bm-ps" data-bmp="1" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmOutlineAt(BMOX)+'" fill="none" stroke="'+bmRgba(BMC.edge,1)+'" stroke-opacity=".2" '
-  +'stroke-width="1.1" vector-effect="non-scaling-stroke" pointer-events="none"/></g></svg>')+'</svg>'
+  +(BM.one?'':'<svg class="bm-ps" data-bmp="1" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmOutlineAt(BMOX)+'" fill="none" stroke="'+BMEDGE+'" stroke-opacity="'+BMEDGEA+'" '
+  +'stroke-width="'+BMEDGEW+'" vector-effect="non-scaling-stroke" pointer-events="none"/></g></svg>')+'</svg>'
   /* the overlays, over the svg so a circle takes its own press, and
      pointer-events none on the row so its gaps still reach the figure. The
      overlays in the upper left and the Mark controls in the upper right, one
@@ -4266,10 +4318,25 @@ function bmBuild(host){
      shell/body.html #bmregs, 29 November (bmRegBar). The key that stood at
      the foot of the divider went the same day, for the seven seat pills down
      the divider itself (bmSeatPills). */
-  +'<div id="bmseatp" class="bm-seatp" role="list" aria-label="Your seven points" style="'+BMOVTOK+'" hidden></div>':'')+'</div>';
+  +'<div id="bmseatp" class="bm-seatp" role="list" aria-label="Your seven points" style="'+BMOVTOK+'" hidden></div>'
+  /* ROUND 5, THE COMP'S TWO CONTROLS ON THE WELL, the eye in the lower left and the zoom in the lower right. The eye shows
+     or hides the seven point pills on the seam (pressed is shown), a way to look at the bare figures; the zoom is the
+     camera's real factor against the whole body, 1.0x at rest, and pressed it is Whole body (bmWhole), the same way home
+     as the button in the upper right, which the comp does not show and the sheet keeps out of sight on this page. */
+  +'<button type="button" id="bmeye" class="bm-ctl bm-eye" aria-pressed="true" aria-label="Seven points" data-tip-t="Seven points" '
+  +'data-tip="Shows or hides the seven points on the line between the figures. Shown now."><svg viewBox="0 0 24 24" aria-hidden="true">'
+  +'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>'
+  +'<button type="button" id="bmfit" class="bm-ctl bm-fit" aria-label="Whole body, zoom 1.0 times" data-tip-t="Whole body" '
+  +'data-tip="How far in the figures are, against the whole body. Press to bring them back to the whole body."><svg viewBox="0 0 24 24" aria-hidden="true">'
+  +'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="bm-fitv">1.0\u00d7</span></button>':'')+'</div>';
  /* read inside the host, never off the document: with two hosts, an id is
     only as unique as bmUse keeps it */
  BM.well=host.querySelector('.pm-well'); BM.cv=host.querySelector('#bmcv'); BM.sv=host.querySelector('#bmsv');
+ var ey=BM.well.querySelector('#bmeye'), ft=BM.well.querySelector('#bmfit');
+ if(ey)ey.onclick=function(){var on=ey.getAttribute('aria-pressed')!=='true';ey.setAttribute('aria-pressed',String(on));
+  BM.well.classList.toggle('noseats',!on);
+  ey.setAttribute('data-tip','Shows or hides the seven points on the line between the figures. '+(on?'Shown':'Hidden')+' now.');};
+ if(ft)ft.onclick=function(){bmWhole();};
  BM.pan.forEach(function(P,i){P.sv=BM.sv.querySelector('[data-bmp="'+i+'"]');P.vx=NaN;P.skx=NaN;
   P.vec=P.sv?P.sv.querySelector('.pm-vec path'):null;});
  BM.ctx=BM.cv.getContext('2d');
@@ -4363,13 +4430,18 @@ function bmSeatPills(r){
   /* the figure's own seat colour, bmSeatC, as the canvas draws the seat
      rings: the well is the dark stage under every theme, so seatCol's paper
      inks for Snow would put a light theme's colour on a dark ground */
-  var v=p?p+'<small>%</small>':PCT_DASH, col=bmRgba(bmSeatC(b.b),1);
+  var col=bmRgba(bmSeatC(b.b),1);
   return '<div class="bm-sp" role="listitem" data-bmseatp="'+b.k+'" style="--c:'+col+'" data-tip-t="'+esc(b.nm+', '+(p?p+'%':PCT_DASH))+'"'
    +' data-tip="'+esc(u('seat')+' '+u('charge')+(p?' Your '+b.nm+' point is '+p+' percent full: the charge its addresses hold against the most they could.'
      :' Your '+b.nm+' point holds nothing yet.'))+'"'
    +' aria-label="'+esc(b.nm+', '+(p?p+' percent full':'nothing held'))+'">'
-   +'<svg viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
-   +'<span class="bm-spn">'+esc(b.nm)+'</span><span class="bm-spv">'+v+'</span></div>';}).join(''):'';
+   /* ROUND 5, THE COMP: a dark pill, the seat's mark inside a ring, and the name. The ring is the seat's own weight, the
+      same number the tooltip says, drawn as the arc and not printed (the comp prints none, rule 7). No arc at nothing
+      held, since a round capped dash of nought length would still draw a dot. */
+   +'<span class="bm-spr"><svg class="bm-spa" viewBox="0 0 26 26" aria-hidden="true"><circle class="t" cx="13" cy="13" r="10" pathLength="100"/>'
+   +'<circle class="v" cx="13" cy="13" r="10" pathLength="100" stroke-dasharray="'+(p?Math.min(100,p):0)+' 100"'+(p?'':' style="opacity:0"')+'/></svg>'
+   +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg></span>'
+   +'<span class="bm-spn">'+esc(b.nm)+'</span></div>';}).join(''):'';
  /* compared with what was last written and not with innerHTML, which
     carries the tops bmSeatPos set and so never matches */
  if(BM.seatHtml!==html||!k.firstChild!==!html){k.innerHTML=html;BM.seatHtml=html;BM.seatPK='';}

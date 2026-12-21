@@ -419,7 +419,7 @@ function avMkInHTML(st){
      story would not be lit), handed to relPick, the one route every other
      Release button on this page takes. Here and not on the hero: the stage's
      centre carries the name and the charge and nothing under them. */
-  var rel=AVMK.sab&&(typeof showOnly!=='function'||!showOnly())&&typeof relPick==='function';
+  var rel=AVMK.sab&&(typeof showOnly!=='function'||!showOnly())&&typeof relOpen==='function';
   tail='<ul class="avr-list avmk-sabs">'+rd.cl.map(function(cl,q){var on=AVMK.sab===cl.nm, S=by[q]||[];
    return '<li><button type="button" class="avr-row avmk-sab'+(on?' on':'')+'" data-avmksab="'+esc(cl.nm)+'" aria-pressed="'+on+'" style="--c:'+avmkCol(cl.col)+'">'
     +'<span class="avr-t"><b>'+esc(cl.nm)+'</b><i data-say="value">'+avmkPl(cl.all,'story','stories')+'</i></span></button>'
@@ -460,4 +460,4 @@ function avMkInPaint(st){
  el.querySelectorAll('[data-avmkrel]').forEach(function(b){b.onclick=function(){
   var ids=avmkSabIds(+b.getAttribute('data-avmkrel'));
   if(!ids.length){if(typeof status==='function')status('Nothing under this saboteur is carrying now.'); return;}
-  relPick(ids); if(typeof avWatch==='function')avWatch(null);};});}
+  relOpen(ids); if(typeof avWatch==='function')avWatch(null);};});}

@@ -5,8 +5,8 @@
 
    WHAT IS DRAWN. One svg behind the two rows of buttons: the menu's track,
    and, inside a goo filter (blur 5.5, alpha 22x - 10, the comp's own), three
-   shapes in the sky colour. The lit section's pill (32 tall, y 14), the lit
-   tab's pill (32 tall, y 66) and the neck between them, a short vertical
+   shapes in the sky colour. The lit section's pill (32 tall, y 17), the lit
+   tab's pill (32 tall, y 59; track y 13, rows 6 apart, 13 to the hairline, rule 297) and the neck between them, a short vertical
    drop from the section's centre to the tab's. The buttons above it are
    transparent and carry only the words, so the lit look is the liquid and
    nothing else. The row slides under the section until the lit tab's
@@ -33,6 +33,9 @@
    ============================================================ */
 var NavPour=(function(){
  var NS='http://www.w3.org/2000/svg';
+ /* THE HEADER'S VERTICAL, rule 297: P above the track = P under row 2 (--f-hp in shell/head.html).
+    track P..P+40, section pill P+4..P+36, 6 between the track and row 2, row-2 pill P+46..P+78. */
+ var TY=13, PY=TY+4, CT=TY+46, CC=CT+16, N0=PY+26, N1=CC-10, NK=(N1-N0)/32;
  var MQ=window.matchMedia?matchMedia('(min-width:1181px)'):{matches:false};
  var RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
  var top=null,bar=null,sbar=null,svg=null,el={},ghost=null;
@@ -61,13 +64,13 @@ var NavPour=(function(){
   svg.innerHTML='<defs><filter id="navgooF" x="-20%" y="-50%" width="140%" height="200%">'
    +'<feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="b"/>'
    +'<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs>'
-   +'<rect class="ng-track" x="0" y="10" width="0" height="40" rx="20"/>'
+   +'<rect class="ng-track" x="0" y="'+TY+'" width="0" height="40" rx="20"/>'
    +'<g filter="url(#navgooF)">'
-   +'<rect class="ng-pill" x="0" y="14" width="0" height="32" rx="16"/>'
-   +'<ellipse class="ng-fa" cx="0" cy="44" rx="0" ry="0"/><path class="ng-shelf" d=""/>'
+   +'<rect class="ng-pill" x="0" y="'+PY+'" width="0" height="32" rx="16"/>'
+   +'<ellipse class="ng-fa" cx="0" cy="'+(PY+30)+'" rx="0" ry="0"/><path class="ng-shelf" d=""/>'
    +'<path class="ng-spine" d="" fill="none" stroke-width="12" stroke-linecap="round"/>'
-   +'<ellipse class="ng-fb" cx="0" cy="68" rx="0" ry="0"/><circle class="ng-drop" cx="0" cy="60" r="0"/>'
-   +'<rect class="ng-chip" x="0" y="66" width="0" height="32" rx="16"/></g>';
+   +'<ellipse class="ng-fb" cx="0" cy="'+(CT+2)+'" rx="0" ry="0"/><circle class="ng-drop" cx="0" cy="'+(CT-6)+'" r="0"/>'
+   +'<rect class="ng-chip" x="0" y="'+CT+'" width="0" height="32" rx="16"/></g>';
   top.insertBefore(svg,top.firstChild);
   ['track','pill','fa','shelf','spine','fb','drop','chip'].forEach(function(k){el[k]=svg.querySelector('.ng-'+k);});
   return true;}
@@ -76,8 +79,8 @@ var NavPour=(function(){
    el.shelf.setAttribute('d','');el.spine.setAttribute('d','');el.drop.setAttribute('r',0);return;}
   var uA=cl01(n/.25),uS=cl01((n-.15)/.7),uB=cl01((n-.8)/.2);
   function B3(u){var v=1-u,d=Math.min(18,Math.abs(b-a)*.5+8);
-   var p1=40+d*1.25,p2=72-d*1.25;
-   return [v*v*v*a+3*v*v*u*a+3*v*u*u*b+u*u*u*b, v*v*v*40+3*v*v*u*p1+3*v*u*u*p2+u*u*u*72];}
+   var p1=N0+d*1.25*NK,p2=N1-d*1.25*NK;
+   return [v*v*v*a+3*v*v*u*a+3*v*u*u*b+u*u*u*b, v*v*v*N0+3*v*v*u*p1+3*v*u*u*p2+u*u*u*N1];}
   var L=[],R=[],M=[],K=36,tip=B3(uS);
   for(var i=0;i<=K;i++){
    var u=uS*i/K,q=B3(u),q2=B3(Math.min(1,u+.004)),q1=B3(Math.max(0,u-.004));
@@ -98,20 +101,20 @@ var NavPour=(function(){
     tab pill's opening; cl,cr its edges; ch its height; b where the neck lands */
  function draw(P){
   if(!(P.pw>0)){el.pill.setAttribute('width',0);el.chip.setAttribute('width',0);drawNeck(0,0,0);return;}
-  var py=14+(32-P.ph)/2;
+  var py=PY+(32-P.ph)/2;
   el.pill.setAttribute('x',P.px.toFixed(2));el.pill.setAttribute('width',P.pw.toFixed(2));
   el.pill.setAttribute('y',py.toFixed(2));el.pill.setAttribute('height',P.ph.toFixed(2));el.pill.setAttribute('rx',(P.ph/2).toFixed(2));
   var a=P.c!=null?P.c:P.px+P.pw/2,b=P.b!=null?P.b:a;
   var chipOn=P.k>0.001&&P.cr>P.cl;
   if(P.rest&&chipOn){b=a;
-   /* at rest the neck is the comp's static one: 18 wide, y 36 to 72 */
+   /* at rest the neck is the comp's static one: 18 wide, y 39 to 65 */
    drawNeck(a,b,0);
-   el.shelf.setAttribute('d','M'+(a-9)+' 36L'+(a+9)+' 36L'+(a+9)+' 72L'+(a-9)+' 72Z');
+   el.shelf.setAttribute('d','M'+(a-9)+' '+(PY+22)+'L'+(a+9)+' '+(PY+22)+'L'+(a+9)+' '+(CT+6)+'L'+(a-9)+' '+(CT+6)+'Z');
   }else drawNeck(a,b,chipOn?P.n:0);
   if(chipOn){
    var cc=(P.cl+P.cr)/2,cw=18+(P.cr-P.cl-18)*P.k,ch=Math.min(P.ch,18+(P.ch-18)*Math.min(1,P.k*1.15));
    el.chip.setAttribute('x',(cc-cw/2).toFixed(2));el.chip.setAttribute('width',Math.max(0,cw).toFixed(2));
-   el.chip.setAttribute('y',(82-ch/2).toFixed(2));el.chip.setAttribute('height',ch.toFixed(2));el.chip.setAttribute('rx',(ch/2).toFixed(2));
+   el.chip.setAttribute('y',(CC-ch/2).toFixed(2));el.chip.setAttribute('height',ch.toFixed(2));el.chip.setAttribute('rx',(ch/2).toFixed(2));
   }else el.chip.setAttribute('width',0);}
 
  /* ---- what is lit, and where ---- */

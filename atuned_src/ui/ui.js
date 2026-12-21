@@ -649,11 +649,9 @@ fieldPinch($('frend'),false);
    with it. Since 11 December (AVF-33) Release and Become are one section,
    avrb, which is data-fixed and so open without an entry here; its key is
    new, so nothing that remembered either old section opens it by accident. */
-/* and avfield, the Field's Flow and six lent to the Avatar (AVF-19), open
-   on arrival with Point and Mask beside it, for the same reason */
-/* and since 11 December the right rail is Insight alone on this tab, his
-   words, so Energy and Summary open on arrival on the left */
-var OPENSEC={left:{avinsp:1, avmkin:1, avnrg:1, avfield:1, avsum:1}, right:{you:1, client:1}};
+/* and since 20 December the Avatar's left rail is one fixed section, avseats
+   (shell/body.html), open without an entry here like avrb */
+var OPENSEC={left:{}, right:{you:1, client:1}};
 /* which surfaces have already had their sections seeded, so a tab opens what
    it is about the first time and never argues with a person who closed it. */
 var SEC_SEEDED={};
@@ -836,6 +834,11 @@ function colShut(){
     closed", above. Ritual's way: decided before the store is opened, and
     the Field draws no fold control (shell/head.html), so nothing can shut it. */
  if(typeof TAB!=='undefined'&&S&&S.tab===TAB.FIELD)return false;
+ /* THE AVATAR'S RAIL IS SHOWN OPEN TOO, 20 December (S5, M1): the Field's way,
+    decided before the store is opened. The two tiles and the seven rows are
+    the page's way in, so nothing may shut them, and the page draws no fold
+    control (shell/head.html). */
+ if(typeof TAB!=='undefined'&&S&&S.tab===TAB.INTAKE)return false;
  var beside=true; try{beside=matchMedia(LCOL_BESIDE).matches;}catch(e){}
  var k=colKey();
  if(k==='lcols')return !LCOLS_OPEN;
@@ -1197,6 +1200,7 @@ function render(){
  document.body.style.setProperty('--seat-w',Math.max(0,Math.min(1,(r.darkV||0)/10)).toFixed(2));
  railTop(r);
  if(typeof glowApply==='function')glowApply(r);
+ if(typeof envStagePaint==='function')envStagePaint(r);
  /* the screen guide's circle follows the screen on show, ui/guide.js */
  if(typeof guidePaint==='function')guidePaint();
  /* benign against malignant, as percentages of one field */

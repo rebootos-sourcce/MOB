@@ -236,13 +236,14 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
  await p.evaluate(()=>{setTab(TAB.COMPASS);}); await p.waitForTimeout(700);
  const offWant=E.compassOffAxis().map(x=>x.k);
  for(const k of offWant){
-  const got=await p.evaluate(k=>{const b=document.querySelector('#clrail [data-cl="'+k+'"]'); if(!b)return null;
-   const tip=b.getAttribute('data-tip')||''; b.click();
+  /* round 3 of the Compass: the rail is the 21 stations (csRailIn), and a pole on no seat has no row there, so
+     it is read off the card the board's own press opens (clPress), which leads with its line */
+  const got=await p.evaluate(k=>{const tip=(typeof clCard==='function')?clCard(k).replace(/<[^>]+>/g,' '):''; clPress(k);
    const c=document.querySelector('#rdrill .cl-card, .cl-card');
    return {tip:tip,card:c?c.innerText:''};},k);
   await p.waitForTimeout(120);
-  ok(got&&got.tip.indexOf(E.recipeOf(k).line)>=0,'pole '+k+' on the climb\'s rail carries its own line as its meaning, has "'+(got?got.tip.slice(0,60):'no entry')+'"');
-  ok(got&&got.card.indexOf(E.recipeOf(k).line)>=0,'and pressing it opens its card, led by that line');
+  ok(got&&got.tip.indexOf(E.recipeOf(k).line)>=0,'pole '+k+' carries its own line as its meaning, has "'+(got?got.tip.slice(0,60):'no card')+'"');
+  ok(got&&got.card.indexOf(E.recipeOf(k).line)>=0,'and pressing it on the board opens its card, led by that line');
   ok(got&&got.tip.indexOf(T['axis:light'])<0,'and pole '+k+' does not borrow the Heart axis\'s meaning');}
 
  const pairsIn=(m,end)=>{const a=end==='dn'?m.dnm:m.upm; return a&&a.length?a:[];};
@@ -464,14 +465,15 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
   await hold('energy drill','#rdrill');
   const will=await p.evaluate(()=>document.getElementById('rdrill').innerText.replace(/\s+/g,' '));
   ok(!/\bintegrity\s+(is\s+)?\d+%/i.test(will),'the energy drill does not call the r.Ig figure integrity: '+(will.match(/.{0,40}integrity.{0,30}/i)||[''])[0]);
-  await p.evaluate(()=>{try{rdClose();}catch(e){} coneOpen(true);}); await p.waitForTimeout(300);
+  await p.evaluate(()=>{try{rdClose();}catch(e){} CONE.en=true; coneOpen(true);}); await p.waitForTimeout(300); /* Energetics: the Compass tab no longer carries the reading and record card (the comp, skin/compass3, shows the station plate there), Energetics keeps it */
   const cn=await hold('Compass reading and record','#rdrill');
   const cnt=await p.evaluate(()=>document.getElementById('rdrill').innerText.replace(/\s+/g,' '));
   ok(!/\bintegrity\s+(is\s+)?\d+%/i.test(cnt),'the Compass does not call the r.Ig figure integrity: '+(cnt.match(/.{0,40}integrity is.{0,20}/i)||[''])[0]);
   /* inside the drill a press opened, inline is allowed, so the sentence may
     stand in the text or be carried by a term in it */
   const intg=await carrying(p,'#rdrill',T['integrity']);
-  ok(cnt.indexOf(T['integrity'])>=0||intg.tip,'the Compass still says what integrity is, in the table\'s sentence, inline in the drill or as a tooltip');
+  await p.evaluate(()=>{CONE.en=false; try{rdClose();}catch(e){}});
+  ok(cnt.indexOf(T['integrity'])>=0||intg.tip,'the reading card still says what integrity is, in the table\'s sentence, inline in the drill or as a tooltip');
   await p.evaluate(()=>{try{rdClose();}catch(e){}});
   /* Pull and Self-read shadow left the walk with the reading cards, 28
      November, and nothing prints either as a label now; if one comes back

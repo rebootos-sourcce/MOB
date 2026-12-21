@@ -234,8 +234,6 @@ function setTab(i){
  /* and Knowledge hands the drill panel back to the rail, which it lends to
     its answer layer while an answer is open (ui/knowledge.js, kbAnsTake) */
  if(S.tab===TAB.KNOW&&i!==TAB.KNOW&&typeof kbAnsHome==='function')kbAnsHome();
- /* and the Avatar hands the Field its Flow and six back (AVF-19, avFieldLend) */
- if(S.tab===TAB.INTAKE&&i!==TAB.INTAKE&&typeof avFieldHome==='function')avFieldHome();
  /* ACCOUNTABILITY HAS NO HOST TO EMPTY, round QF. It printed a record into
     #acct while it had a page, and it is the right rail's contents now, which
     ritRender empties itself the moment Flow is not the tab: the same rule, one
@@ -385,6 +383,9 @@ function setTab(i){
  if(nn){var nT=TABDEF.filter(function(T){return T.k===lit;})[0];
   nn.textContent=nT?nT.nm:(i===TAB.SETTINGS?'Profile':nn.textContent);}
  secPaint(i);
+ /* the Quick item is a menu entry, not a section, so secPaint does not light it */
+ var qkb=$('quickgo'); if(qkb)qkb.setAttribute('aria-pressed',String(i===TAB.QUICK));
+ if(i===TAB.QUICK&&typeof qpgRender==='function')qpgRender();
  /* THE RAIL OPENS WHAT THE SURFACE IS ABOUT.
 
     The Body page's whole reading is flow through the seven seats, and the
@@ -663,16 +664,15 @@ function secGo(sec){
  /* the pressed section moves when the width moves, when the fold rolls the
     others in, which it does over a transition, so that is waited out, and
     when the typeface arrives, since the words are measured in it */
- /* QUICK, the menu's first item (shell/body.html). It opens Quick Release
-    where it lives today, the card on the Imprints page (stRelPanel paints
-    #strelqr there), and puts the cursor in its box when the card is drawn.
-    A profile with nothing to release has no box, and then the page itself
-    says what puts one there, so a missing box is not an error here. */
+ /* QUICK, the menu's first item (shell/body.html). It opens the Quick page,
+    TAB.QUICK, host #quickpg (qpgRender, ui/quickrelease.js), its own page
+    since 20 December, and puts the cursor in its box. The card on the
+    Imprints page is unchanged and runs the same release. */
  var qk=$('quickgo');
  if(qk)qk.addEventListener('click',function(){
   if(typeof sfx==='function')sfx('tap');
-  setTab(TAB.IMPRINTS);
-  var q=$('qr-text'); if(q&&q.offsetParent)q.focus();});
+  setTab(TAB.QUICK);
+  var q=$('qpg-text'); if(q&&q.offsetParent)q.focus();});
  addEventListener('resize',secAlign);
  sb.addEventListener('transitionend',function(e){if(e.propertyName==='max-width')secAlign();});
  var fold=$('tabnames'); if(fold)fold.addEventListener('change',secAlign);
