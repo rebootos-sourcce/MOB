@@ -98,6 +98,8 @@ async function protocolGate(browser,FILE,ok,booted){
    o.mid={reach:relReach(), planN:RUN.plan.length, addrs:RUN.queue.length};
    const u1=CURP.meter.unique.length, l1=CURP.meter.lines, db=document.getElementById('relstop');
    db.click(); await wait(200);
+   /* End lands on the rest first; the results, which carry the note, draw when it is over */
+   RUN.settled=true; relRender(); await wait(60);
    o.mid.phase=RUN.phase; o.mid.u=CURP.meter.unique.length-u1; o.mid.lines=CURP.meter.lines-l1;
    o.mid.queue=RUN.queue.length; o.mid.log=RUN.log.length; o.mid.plan=RUN.plan.length;
    const nt=document.getElementById('relendnote'); o.mid.note=nt?nt.textContent:'';
