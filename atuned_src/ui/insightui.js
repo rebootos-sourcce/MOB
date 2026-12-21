@@ -364,14 +364,14 @@ function insightAudioSlot(out,r){
  return '';}
 
 /* ---------- the display ---------- */
-function insRegName(pg){return INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;}
+function insRegName(pg){return pg.name||INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;}
 /* THE FIRST REGISTER CARRIES WHAT THE SELECTION IS MADE OF. The sentence is
    moved, not written: it is the engine's own "It joins ..." segment, taken
    off the mechanic page, so What it is never stands as one line in a 600
    pixel screen. A copy, because insightRead's pages are also what the voice
    reads, and the move is the screen's. */
 function insPagesOf(out){
- var pages=out.pages.map(function(pg){return {reg:pg.reg,aria:pg.aria,tip:pg.tip,
+ var pages=out.pages.map(function(pg){return {reg:pg.reg,name:pg.name,aria:pg.aria,tip:pg.tip,
   paras:pg.paras.map(function(p){return {h:p.h,segs:p.segs.slice()};})};});
  var w=pages.filter(function(p){return p.reg==='what';})[0], m=pages.filter(function(p){return p.reg==='mechanic';})[0];
  if(w&&m&&w.paras[0])m.paras.forEach(function(p){
@@ -539,7 +539,9 @@ function insIdHtml(sel,r,out,srcAttr){
   +'<div class="ins-id" style="--c:'+col+'">'
   +'<span class="ins-rk" tabindex="0" role="img" aria-label="'+esc(kw)+'"'+(say?' data-tip-k="'+esc(kw)+'" data-tip="'+esc(say)+'"':'')+'>'
   +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'</span></span>'
-  +'<span class="ins-idt"'+srcAttr+' style="--lc:'+col+'"><span class="ins-nm">'+esc(out.id.title)+'</span></span>'+fig+'</div>';}
+  +'<span class="ins-idt"'+srcAttr+' style="--lc:'+col+'">'+(out.id.pair
+   ?'<span class="ins-nm ins-pair"><span class="ins-pole">'+esc(out.id.pair[0])+'</span><span class="ins-sep" aria-hidden="true">\u00a0\u00b7 </span><span class="ins-pole">'+esc(out.id.pair[1])+'</span></span>'
+   :'<span class="ins-nm">'+esc(out.id.title)+'</span>')+'</span>'+fig+'</div>';}
 /* the name holds one line from 16 down to the 14 pixel floor, then breaks
    once, balanced. Measured on a rail that is drawn: a hidden rail measures
    nothing, and the next render, which every tab change is, fits it then. */
@@ -555,6 +557,7 @@ function railInsight(r){
  if(typeof fieldSayHold==='function')fieldSayHold();
  /* the talk ring's words follow the page it is on (ui/stksay.js) */
  if(typeof fieldSayHelloPaint==='function')fieldSayHelloPaint();
+ if(typeof seaqIconPaint==='function')seaqIconPaint();
  var slot=document.getElementById('insaudio');
  /* ON THE JOURNAL THE PANEL SUMS UP THE CONVERSATION, and only that, 1
     December (stConvSumHtml, ui/storyui.js, has his words). No selection is

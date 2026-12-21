@@ -133,14 +133,10 @@ function kbxCentre(){
 /* ---------- the right plate: Videos ---------- */
 function kbxSeaQ(){
  /* the one Source AI door every rail carries (.sum-hello, answered by
-    ui/inforail.js), in the comp's pill. The glyph is the Ritual's SeaQ glyph
-    (rit9SeaQ), taken whole; the word is the comp's: capital S, "ea" small,
-    capital Q, one weight (rulings 56 and 73). */
- if(typeof rit9SeaQ!=='function')return '';
- var g=(rit9SeaQ().match(/<svg class="r9-sqg"[\s\S]*?<\/svg>/)||[''])[0].replace('r9-sqg','kbx-sqg');
- return '<button type="button" class="sum-hello kbx-seaq" aria-label="Talk to Source AI" data-tip-k="Talk to Source AI"'
-  +' data-tip="Opens Source AI, where you speak and she answers.">'+g
-  +'<span class="kbx-sq"><span>S</span><span class="ea">ea</span><span>Q</span></span></button>';}
+    ui/inforail.js): the lens icon, rule 303, the same face as the Field's. */
+ if(typeof seaqIcon!=='function')return '';
+ return '<button type="button" class="sum-hello kbx-seaq" aria-label="SeaQ" data-tip-k="SeaQ"'
+  +' data-tip="Opens Source AI, where you speak and she answers.">'+seaqIcon()+'</button>';}
 function kbxPlayGlyph(px){
  return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';}
 function kbxName2(){return KBX.sel==='cq'?'The coherence formula':kbxName(kbxLaw(KBX.sel));}
@@ -407,11 +403,8 @@ function kbtCss(){
  ' background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6}',
  '.kbx-vh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}',
  '.kbx-vt{font-size:20px;line-height:26px;font-weight:500;color:#1B1714}',
- 'body.tab-know .sum-hello.kbx-seaq{display:inline-flex;width:auto;min-width:0;box-sizing:border-box;height:44px;min-height:44px;gap:5px;align-items:center;padding:0 6px 0 4px;margin:-4px;border:4px solid transparent;background-clip:padding-box;border-radius:999px;background:#1B1714;color:#FFFFFF;cursor:pointer;white-space:nowrap}',
- /* the pill is painted 36 tall as the comp draws it; the 4 px of clear border round it make the control 44, the tap floor, and the margin gives the room back */
- 'body.tab-know .sum-hello.kbx-seaq .kbx-sqg,body.tab-know .sum-hello.kbx-seaq svg.kbx-sqg{width:16px;height:16px;flex:none}',
- '.kbx-sq{display:inline-flex;align-items:baseline;font-size:16px;line-height:21px;font-weight:600;letter-spacing:.01em;margin:0}',
- '.kbx-sq .ea{font-size:11.5px;margin:0 .5px}',
+ 'body.tab-know .sum-hello.kbx-seaq{display:inline-flex;width:44px;min-width:44px;box-sizing:border-box;height:44px;min-height:44px;align-items:center;justify-content:center;padding:0;margin:-7px;border:7px solid transparent;background-clip:padding-box;border-radius:50%;background:#1B1714;color:#FFFFFF;cursor:pointer}',
+ /* the disc is painted 30 across; the 7 px of clear border round it make the control 44, the tap floor, and the margin gives the room back */
  '.kbx-vc{display:block}',
  '.kbx-vtile{position:relative;width:260px;height:146px;border-radius:14px;background:#1B1714;overflow:hidden}',
  '.kbx-pl{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center}',

@@ -338,8 +338,8 @@ async function gate(browser,file,ok){
   return {name:(ins.querySelector('.ins-nm')||{}).textContent||'',kind:(ins.querySelector('.ins-rk')||{getAttribute:()=>''}).getAttribute('aria-label')||'',
    text:ins.querySelector('.ins-pg[data-on]')?ins.querySelector('.ins-pg[data-on]').innerText.replace(/\s+/g,' '):'',
    card:(document.getElementById('rdrill').innerText||'').replace(/\s+/g,' ')};});
- ok(fe.name==='Apathy'&&fe.kind==='Child emotion'&&/Joy is its opposite/.test(fe.text)&&/Apathy is a child emotion/.test(fe.text)&&!/Where it sits|Both halves/.test(fe.card),
-  'BORROWED: "child emotion Apathy", its opposite and where it sits are in the reading and not in the card, '+JSON.stringify({n:fe.name,k:fe.kind}));
+ ok(fe.name.replace(/\s+/g,' ')==='Joy \u00b7 Apathy'&&fe.kind==='Child emotion'&&/Joy and Apathy are the two ends of one axis/.test(fe.text)&&/The record says: \u201cShoulder girdle/.test(fe.text)&&!/Where it sits|Both halves/.test(fe.card),
+  'BORROWED: "child emotion Joy \u00b7 Apathy" (rule 304: positive pole first), its axis and the book\'s line are in the reading and not in the card, '+JSON.stringify({n:fe.name,k:fe.kind}));
 
  /* EVERY DOOR FILLS INSIGHT, and Insight never says nothing while Selection shows a card */
  const doors=await pg.evaluate(()=>{
@@ -1158,6 +1158,66 @@ async function gate(browser,file,ok){
   ok(m.last!==null&&m.last<=m.rbBottom+1,w+': the whole Chain can be reached inside the panel (scrolled to its end the last row ends at '+m.last+', the panel at '+m.rbBottom+'), '+JSON.stringify([m.last0,m.sh,m.ch,m.oy]));
   ok(m.last0<=m.rbBottom+1||(m.sh>m.ch&&/auto|scroll/.test(m.oy)),w+': a Chain that does not fit is scrolled inside the panel and never clipped, '+JSON.stringify([m.last0,m.sh,m.ch,m.oy]));
   ok(m.dots.length>=2&&m.dots.every(d=>d[0]>=44&&d[1]>=44&&d[2]<=16&&d[3]<=16),w+': every pager dot is at least 44 by 44 and draws no bigger than before, '+JSON.stringify(m.dots));
+  /* THE DOOR WEARS THE LENS, rule 303, 21 December. His words: "create an icon for it that looks like our CQ main story design...
+     That way it's not taking up so much horizontal space." Sofia, the Field: a 44 round target, a 7 clear edge, a 30 near-black
+     disc, the lens's icon 22 times --tk wide, the gold arc at her own coherence under the lens's own gate, and no word. */
+  await q.evaluate(()=>{loadP(PERSON('Sofia'));setTab(TAB.FIELD);S.pin=null;rdClose();render();});
+  await q.waitForTimeout(1200);
+  const sq=await q.evaluate(()=>{
+   const b=document.getElementById('sumhello'), cs=getComputedStyle(b), r=b.getBoundingClientRect(), bw=['Top','Right','Bottom','Left'].map(k=>parseFloat(cs['border'+k+'Width']));
+   const disc={l:r.left+bw[3],r:r.right-bw[1],t:r.top+bw[0],b:r.bottom-bw[2]}, ic=b.querySelector('svg.cqi'), ics=ic&&getComputedStyle(ic), ir=ic&&ic.getBoundingClientRect();
+   const hm=document.getElementById('insharm').getBoundingClientRect(), rp=document.getElementById('rpanel'), rr=rp.getBoundingClientRect();
+   const tk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tk'))||1;
+   const se=computeSeen(), cq=(se&&!se.unread&&se.measured>0&&isFinite(se.CQ))?Math.max(0,Math.min(100,+se.CQ)):null;
+   const arc=b.querySelector('.cqi-arc'), co=b.querySelector('.cqi-co');
+   const hzx=parseFloat(rp.style.getPropertyValue('--hzx'));
+   const pressed=(on,rm)=>{b.setAttribute('aria-pressed',on?'true':'false'); document.body.classList.toggle('rm',!!rm); const n=getComputedStyle(co).animationName; document.body.classList.remove('rm'); b.removeAttribute('aria-pressed'); return n;};
+   return {box:[Math.round(r.width*10)/10,Math.round(r.height*10)/10], bw, drawn:[disc.r-disc.l,disc.b-disc.t], rad:cs.borderTopLeftRadius, bg:cs.backgroundColor,
+    word:!!b.querySelector('.seaq,.seaq-g'), text:b.innerText.trim(), name:b.getAttribute('aria-label'), tipk:b.getAttribute('data-tip-k'),
+    icon:!!ic&&ics.display!=='none', iw:ir&&ir.width, tk, cx:ir&&Math.abs((ir.left+ir.right)/2-(disc.l+disc.r)/2), cy:ir&&Math.abs((ir.top+ir.bottom)/2-(disc.t+disc.b)/2),
+    cq, dataCq:ic&&ic.getAttribute('data-cq'), dash:arc&&arc.getAttribute('stroke-dasharray'),
+    gap:disc.l-hm.right, edge:rr.right-disc.r, ringX:rr.right-1.5-hzx, hmX:(hm.left+hm.right)/2,
+    breathe:pressed(true,false), breatheRm:pressed(true,true)};});
+  ok(sq.box[0]===44&&sq.box[1]===44&&sq.bw.every(x=>x===7)&&Math.abs(sq.drawn[0]-30)<.5&&Math.abs(sq.drawn[1]-30)<.5&&sq.rad==='50%'&&sq.bg==='rgb(27, 23, 20)',
+   w+': SQ1 the door is a 44 round target, a 7 clear edge all round, a 30 near-black disc, '+JSON.stringify({b:sq.box,bw:sq.bw,d:sq.drawn,r:sq.rad,bg:sq.bg}));
+  ok(!sq.word&&sq.text===''&&sq.name==='SeaQ'&&sq.tipk==='SeaQ',w+': SQ2 no word and no glyph of the word, no text, its accessible name is SeaQ, '+JSON.stringify({w:sq.word,t:sq.text,n:sq.name,k:sq.tipk}));
+  ok(sq.icon&&Math.abs(sq.iw-22*sq.tk)<=.5&&sq.cx<=.5&&sq.cy<=.5,w+': SQ3 the lens icon is shown, 22 times --tk wide and centred on the disc, '+JSON.stringify({w:sq.iw,tk:sq.tk,cx:sq.cx,cy:sq.cy}));
+  ok(sq.cq!==null&&sq.dataCq===sq.cq.toFixed(2)&&!!sq.dash&&sq.dash.split(' ')[0]===sq.cq.toFixed(2),w+': SQ4 the arc is the lens\'s own figure, her real coherence, under the lens\'s own gate, '+JSON.stringify({cq:sq.cq,d:sq.dataCq,dash:sq.dash}));
+  ok(sq.gap>=6&&sq.gap<=8&&Math.abs(sq.edge-23.5)<=1,w+': SQ5 7 right of the tone pill, its drawn right edge 23.5 inside the rail, '+JSON.stringify({gap:sq.gap,edge:sq.edge}));
+  ok(Math.abs(sq.ringX-sq.hmX)<=1,w+': SQ6 the tone pill\'s rings are still centred on the tone pill, '+JSON.stringify({ring:sq.ringX,pill:sq.hmX}));
+  ok(sq.breathe==='cqibreathe'&&sq.breatheRm==='none',w+': SQ7 the core breathes while SeaQ is live and holds still under reduced motion, '+JSON.stringify({live:sq.breathe,rm:sq.breatheRm}));
+  const sq8=await q.evaluate(async()=>{
+   const out={field:document.querySelector('#sumhello svg.cqi').getAttribute('data-cq')}, wait=ms=>new Promise(r=>setTimeout(r,ms));
+   const read=sel=>{const b=document.querySelector(sel); if(!b)return null; const cs=getComputedStyle(b), r=b.getBoundingClientRect(), bw=parseFloat(cs.borderTopWidth), ic=b.querySelector('svg.cqi');
+    return {box:[Math.round(r.width),Math.round(r.height)], drawn:Math.round(r.width-2*bw), name:b.getAttribute('aria-label'), text:b.innerText.trim(), cq:ic&&ic.getAttribute('data-cq')};};
+   setTab(TAB.KNOW); await wait(900); out.kb=read('.kbx-seaq');
+   setTab(TAB.RITUAL); await wait(900); out.rit=read('.r9-seaq');
+   setTab(TAB.FIELD); await wait(300); return out;});
+  ok(['kb','rit'].every(k=>sq8[k]&&sq8[k].box[0]===44&&sq8[k].box[1]===44&&sq8[k].drawn===30&&sq8[k].name==='SeaQ'&&sq8[k].text===''&&sq8[k].cq===sq8.field&&sq8.field!==''),
+   w+': SQ8 one face everywhere, the Knowledge base and the Ritual wear the same 44 round door with the same arc and no word, '+JSON.stringify(sq8));
+  await q.evaluate(()=>{loadProfile(blankProfile('x'));setTab(TAB.FIELD);render();});
+  await q.waitForTimeout(800);
+  const sq4b=await q.evaluate(()=>({arc:document.querySelectorAll('.cqi-arc').length, tr:document.querySelectorAll('#sumhello .cqi-tr').length, dc:(document.querySelector('#sumhello svg.cqi')||{getAttribute:()=>null}).getAttribute('data-cq')}));
+  ok(sq4b.arc===0&&sq4b.tr===1&&sq4b.dc==='',w+': SQ4 with no laws read there is no arc and no figure, the track and the marks stay, '+JSON.stringify(sq4b));
+  /* A CHILD EMOTION SHOWS BOTH POLES, rule 304: the pair, positive first, then the three sections, no percent */
+  await q.evaluate(()=>{loadP(PERSON('Sofia'));setTab(TAB.FIELD);S.pin=null;rdClose();render();runFetterDrill(CHILD.find(c=>c.nm==='Anger'));});
+  await q.waitForTimeout(900);
+  const po=await q.evaluate(()=>{
+   const ps=[...document.querySelectorAll('#insight .ins-nm .ins-pole')], rs=ps.map(e=>e.getBoundingClientRect());
+   const names=[...document.querySelectorAll('#insight .ins-rn')].map(e=>e.textContent);
+   const bad=[]; document.querySelectorAll('#insight .ins-pg').forEach(pg=>{const t=document.createTreeWalker(pg,NodeFilter.SHOW_TEXT); let n; while((n=t.nextNode()))if(/\d+%/.test(n.textContent))bad.push(n.textContent.slice(0,40));});
+   return {n:ps.length, t:ps.map(e=>e.textContent), before:rs.length===2&&(rs[0].left<rs[1].left||rs[0].top<rs[1].top), names, pct:bad};});
+  ok(po.n===2&&po.t.join('|')==='Calm|Anger'&&po.before,w+': POLES Anger reads Calm then Anger, the positive pole first, '+JSON.stringify({n:po.n,t:po.t,b:po.before}));
+  const pgs=await q.evaluate(()=>{const o=[]; for(let i=0;i<3;i++){insPage(i); o.push([...document.querySelectorAll('#insight .ins-rn')].map(e=>e.textContent).join(','));} insPage(0); return o;});
+  ok(po.names.indexOf('What it is')>=0&&pgs.join('|').indexOf('What lives at this address')>=0&&pgs.join('|').indexOf('How both poles work')>=0
+   &&pgs.join('|').indexOf('What it is')<pgs.join('|').indexOf('What lives at this address')&&pgs.join('|').indexOf('What lives at this address')<pgs.join('|').indexOf('How both poles work'),
+   w+': POLES the three sections read in order, What it is, What lives at this address, How both poles work, '+JSON.stringify(pgs));
+  const pc=await q.evaluate(()=>{const bad=[]; for(let i=0;i<3;i++){insPage(i); document.querySelectorAll('#insight .ins-pg').forEach(pg=>{const t=document.createTreeWalker(pg,NodeFilter.SHOW_TEXT); let n; while((n=t.nextNode()))if(/\d+%/.test(n.textContent))bad.push(n.textContent.slice(0,40));});} insPage(0); return bad;});
+  ok(po.pct.length===0&&pc.length===0,w+': POLES no page of a child emotion prints a percent, '+JSON.stringify(po.pct.concat(pc).slice(0,2)));
+  await q.evaluate(()=>{runFetterDrill(CHILD.find(c=>c.nm==='Anticipation'));});
+  await q.waitForTimeout(700);
+  const an=await q.evaluate(()=>[...document.querySelectorAll('#insight .ins-nm .ins-pole')].map(e=>({t:e.textContent,n:e.getClientRects().length,ws:getComputedStyle(e).whiteSpace,dot:getComputedStyle(document.querySelector('#insight .ins-sep')).color})));
+  ok(an.length===2&&an[0].t==='Presence'&&an[1].t==='Anticipation'&&an.every(x=>x.n===1&&x.ws==='nowrap'&&x.dot==='rgb(143, 136, 129)'),w+': POLES Presence \u00b7 Anticipation breaks only between the poles, each pole whole and held nowrap, the dot the quiet grey, '+JSON.stringify(an));
   ok(q.errs.length===0,w+': no page error, '+JSON.stringify(q.errs.slice(0,2)));
   await q.context().close();}
 }
@@ -1188,7 +1248,7 @@ const MUT=[
  ['laws-lost-from-intake',"if(f.parentNode!==host)host.appendChild(f);}","}",'LAWS: and the fold'],
  ['register-dropped',"a.push({html:insSegHtml(sg),text:sg.text});});});","a.push({html:insSegHtml(sg).slice(0,0),text:sg.text});});});",'READING: longer than the old one line'],
  ['no-source-mark',"'<div class=\"ins-rg\">'+srcMark()+","'<div class=\"ins-rg\">'+",'READING: every register headed'],
- ['kind-printed-again',"<span class=\"ins-nm\">'+esc(out.id.title)+'</span></span>'","<span class=\"ins-nm\">'+esc(out.id.title)+'</span><span class=\"ins-kd\">'+esc(kw)+'</span></span>'",'HEADER: one line'],
+ ['kind-printed-again',":'<span class=\"ins-nm\">'+esc(out.id.title)+'</span>')+'</span>'+fig",":'<span class=\"ins-nm\">'+esc(out.id.title)+'</span><span class=\"ins-kd\">'+esc(kw)+'</span>')+'</span>'+fig",'HEADER: one line'],
  ['kind-unexplained',"+(say?' tabindex=\"0\" data-tip-k=\"'+esc(kw)+'\" data-tip=\"'+esc(say)+'\"':'')+'>'","+'>'",'HEADER: the kind stands'],
  ['display-grows','html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){height:546px;flex:none}','html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){flex:none}','DISPLAY:'],
  ['name-cut','.ins-nm.ins-wrap{white-space:normal;text-wrap:balance}','.ins-nm{overflow:hidden;text-overflow:ellipsis}','NAMEFIT: at 390'],
@@ -1207,6 +1267,14 @@ const MUT=[
  ['blank-draws-reading',"if(r.unread){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}","",'BLANK:'],
  ['wave-back',"if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML='';","if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML='<div class=\"ins-wave\" role=\"img\" aria-label=\"x\"></div>';",'NONE: with nothing picked'],
  ['chain-above-card','>.ins-chs{order:1}','>.ins-chs{order:0}','ORDER: at 1600'],
+/* rule 303 and rule 304, 21 December: each new check is the one that notices its own break */
+ ['seaq-round-box-back','html body:is(.tab-field,.tab-energy) #rpanel #sumhello{width:44px!important;min-width:44px;padding:0!important;border-width:7px!important;\n border-radius:50%!important;justify-content:center;gap:0;margin:0 -7px 0 0!important}','html body:is(.tab-field,.tab-energy) #rpanel #sumhello{margin:0 0 0 6px!important}','SQ1'],
+ ['seaq-name-back',"b.setAttribute('aria-label','SeaQ'); b.setAttribute('data-tip-k','SeaQ');\n  b.setAttribute('data-tip',busy","b.setAttribute('aria-label',busy?'Stop Source AI':'Talk to Source AI about this'); b.setAttribute('data-tip-k','Talk to Source AI');\n  b.setAttribute('data-tip',busy",'SQ2'],
+ ['seaq-arc-fixed','stroke-dasharray="\'+cq.toFixed(2)+\' 100"','stroke-dasharray="75 100"','SQ4'],
+ ['seaq-paint-uncalled',"if(typeof seaqIconPaint==='function')seaqIconPaint();\n",'','SQ4'],
+ ['kb-seaq-word-back','data-tip="Opens Source AI, where you speak and she answers.">\'+seaqIcon()+\'</button>\';}\nfunction kbxPlayGlyph','data-tip="Opens Source AI, where you speak and she answers.">SeaQ</button>\';}\nfunction kbxPlayGlyph','SQ8'],
+ ['poles-pair-backwards','pair:c0?[c0.opp,c0.nm]:null','pair:c0?[c0.nm,c0.opp]:null','POLES Anger reads Calm'],
+ ['poles-nowrap-gone','#insight .ins-pair .ins-pole{white-space:nowrap}','#insight .ins-pair .ins-pole{}','POLES Presence'],
  ['harm-turns-nothing',"var st=insHarmTurn(!INSH.on), w=insHarmGate();","var st=insHarmState(), w=insHarmGate();",'HARMONIC: off on arrival'],
  ['harm-no-meaning',"if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);","",'HARMONIC: its own name'],
  ['harm-not-beside-talk','html body.tab-field #rpanel #sumhello{grid-column:3;','html body.tab-field #rpanel #sumhello{grid-column:1;','HARMONIC: a pill'],
