@@ -848,7 +848,7 @@ async function gate(browser,file,ok){
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
     head:!!document.querySelector('#inspath .ich-h[data-tip]'),
-    seaq:vis(document.querySelector('#flowside .sum-hello')), youShown:vis(you), plate:!!document.querySelector('#insight .cp'),
+    seaq:vis(document.querySelector('#flowside .sum-hello')), youShown:vis(you), plate:!!document.querySelector('#insight .cp'),avs:!!document.querySelector('#insight .avs-id'),
     sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')});
    /* OVERRIDDEN, 2 December: "remove the right rail from the mini
       dashboard." The column is Full's only again, STV.full true below is
@@ -905,7 +905,10 @@ async function gate(browser,file,ok){
   :e.nm==='Ritual'?(!e.col||e.youShown||!e.seaq)
   /* COMPASS, 20 December, round 3, the approved comp (skin/compass3/compass3_2x.png): the right column is the Field's plate with the station in it, SeaQ in its title row, and no Chain and no Insight section below it. Held to that: the column is drawn, the plate is in it, and Talk to Source AI stands in its title row. */
   :e.nm==='Compass'?(!e.col||!e.plate||!e.hello)
-  :e.nm==='Avatar'?(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||!(e.hello&&e.helloFirst))
+  /* AVATAR, round 2 (design-avatar-2, rule on the right rail): the Summary reading fills the plate under its header chip and the Chain section
+     is not drawn on this tab (head.html, body.tab-intake #rpanel>.lsec.ins-chs), so there is no first visible section named you and no rung to
+     count. Held to what the page now draws: the column, the Summary reading in the plate, and Talk to Source AI first in the header row. */
+  :e.nm==='Avatar'?(!e.col||!e.avs||!(e.hello&&e.helloFirst))
   :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.aside?e.hello:!(e.hello&&e.helloFirst))));
  ok(every.length>=9&&wrong.length===0,
   'EVERYWHERE: the rail, Insight first, Talk to Source AI at its top and the Chain under the reading, on every page on the bar, '

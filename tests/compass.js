@@ -100,7 +100,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const hb=q('#insharm').getBoundingClientRect(), sb=sq.getBoundingClientRect(), ttl=q('#rpanel .lsec-hd>span').getBoundingClientRect();
    const rit=[...document.querySelectorAll('#insight .cp-it')].map(e=>({nm:tx(e.querySelector('.nm')),mn:tx(e.querySelector('.mn'))}));
    const rp=q('#rpanel');
-   return {title:tx(q('#rpanel .lsec-hd>span')),hz:tx(hz),hzWant:Math.round(seatHz(T.seat))+' Hz',sqText:tx(sq),
+   return {title:tx(q('#rpanel .lsec-hd>span')),hz:tx(hz),hzWant:Math.round(seatHz(T.seat))+' Hz',sqText:(sq.getAttribute('aria-label')||'')+(sq.querySelector('svg.cqi')?'+icon':''),
     sameRow:Math.abs((hb.top+hb.bottom)/2-(sb.top+sb.bottom)/2)<2&&Math.abs((hb.top+hb.bottom)/2-(ttl.top+ttl.bottom)/2)<12&&hb.right<=sb.left+1,
     ey:tx(q('#insight .cp-ey')),nm:tx(q('#insight .cp-nm')),labs:labs,
     story:tx(q('#insight .cp-sec:nth-of-type(1) .cp-p')),secs:[...document.querySelectorAll('#insight .cp-sec')].map(e=>(e.querySelector('.cp-lab').firstChild.nodeValue||'').trim()),
@@ -114,7 +114,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     storyWant:csCap(SI.find(x=>x.nm===T.nm).meta),mechWant:HARM.find(x=>x.t===T.nm).d,
     bg:getComputedStyle(rp).backgroundImage,rpw:Math.round(rp.getBoundingClientRect().width),hzCol:getComputedStyle(q('#insharm')).backgroundColor};});
   ok(PL.title==='Insight','CP4: '+tag+'the panel\'s title is Insight, '+PL.title);
-  ok(PL.hz===PL.hzWant&&PL.sqText.replace(/\s/g,'')==='SeaQ'&&PL.sameRow,'CP4: '+tag+'Insight, the tone ('+PL.hz+', want '+PL.hzWant+') and SeaQ are one row, '+JSON.stringify({sq:PL.sqText,row:PL.sameRow}));
+  ok(PL.hz===PL.hzWant&&PL.sqText==='SeaQ+icon'&&PL.sameRow,'CP4: '+tag+'Insight, the tone ('+PL.hz+', want '+PL.hzWant+') and SeaQ are one row, '+JSON.stringify({sq:PL.sqText,row:PL.sameRow}));
   ok(PL.ey==='Station 1, Root'&&PL.nm==='Non-Harm','CP4: '+tag+'the line under the title and the name, '+PL.ey+' / '+PL.nm);
   ok(PL.secs.join()==='Story,Mechanics,Challenge','CP4: '+tag+'Story, Mechanics, Challenge in that order, '+PL.secs.join());
   ok(PL.ps[0]===PL.storyWant&&PL.ps[1]===PL.mechWant,'CP4: '+tag+'Story is the law\'s own metaphor and Mechanics its line in the knowledge base, '+JSON.stringify(PL.ps.slice(0,2)));
@@ -184,9 +184,9 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   /* CP10 */
   const FS=await pg.evaluate(()=>{const f=(s,p)=>{const e=document.querySelector(s); return e?parseFloat(getComputedStyle(e)[p||'fontSize']):null;};
    return {head:f('#clhead'),num:f('.cs-n'),nm:f('.cs-nm'),pill:f('.cs-p'),ic:f('.cs-h svg.gl','width'),
-    title:f('#rpanel .lsec-hd>span'),ey:f('.cp-ey'),name:f('.cp-nm'),lab:f('.cp-lab'),p:f('.cp-p'),hz:f('#insharm'),sq:f('#sumhello'),
-    hzg:f('.ihz-g','width'),sqg:f('.seaq-g','width'),trk:f('.cp-trk b'),it:f('.cp-it'),mn:f('.cp-it .mn'),ico:f('.cp-ico .cs-ic','width'),pic:f('.cs-p .cs-ic','width')};});
-  const BASE={head:11,num:13,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,p:15,hz:13,sq:13,hzg:16,sqg:16,trk:11,it:15,mn:13,ico:22,pic:18};
+    title:f('#rpanel .lsec-hd>span'),ey:f('.cp-ey'),name:f('.cp-nm'),lab:f('.cp-lab'),p:f('.cp-p'),hz:f('#insharm'),
+    hzg:f('.ihz-g','width'),sqg:f('#sumhello svg.cqi','width'),trk:f('.cp-trk b'),it:f('.cp-it'),mn:f('.cp-it .mn'),ico:f('.cp-ico .cs-ic','width'),pic:f('.cs-p .cs-ic','width')};});
+  const BASE={head:11,num:13,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,p:15,hz:13,hzg:16,sqg:22,trk:11,it:15,mn:13,ico:22,pic:18};
   const bad=Object.keys(BASE).filter(k=>FS[k]===null||!near(FS[k],BASE[k]*tk,.05+.01*BASE[k]));
   ok(bad.length===0,'CP10: '+tag+'every font and icon on both columns is its comp size times '+tk+', off: '+bad.map(k=>k+' '+FS[k]+' (want '+(BASE[k]*tk).toFixed(2)+')').join(', '));
   ok(errs.length===0,'CP10: '+tag+'no page errors, '+errs.slice(0,2).join(' | '));

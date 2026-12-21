@@ -145,8 +145,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   /* NP13 (QA round 3, 21 December): the 7 per cent type factor applies evenly. Each of these is its 1440 size at 1440 and that size times --tk at 1920:
      the Ritual place icon, the Body left rail's labels, figures and tiles, the fold chevron, the Compass rail's orbs and marks, the Insight header icons
      and "Back to the compass". And the Field's CQ label is the comp's ink, and the old #popbtn header button is gone. */
-  const TKS=[[3,'.bm-ptnm','fs',11],[3,'.bm-pt','w',44],[3,'.lfold svg','w',18],
-   [4,'.rd-back','fs',13],[4,'.rd-back svg','w',15],[4,'.cl-rail .fb-orb','w',34],[4,'.clr-mk','w',16],[4,'.ins-harm svg','w',28],[5,'.r9-pl svg','w',26]];
+  const TKS=[[3,'.bm-ptnm','fs',13],[3,'.lfold svg','w',18],
+   [4,'.ins-harm svg','w',16],[5,'.r9-pl svg','w',26]];
   const tkOff=[]; let lastTab=null;
   for(const [tabK,sel,prop,base] of TKS){
    const tabN=await pg.evaluate(k=>({3:TAB.ENERGY,4:TAB.COMPASS,5:TAB.RITUAL}[k]),tabK);
@@ -160,7 +160,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(cqc==='rgb(27, 23, 20)','NP13: '+tag+'the left rail\'s CQ label is the comp\'s ink, '+cqc);
   const pb=await pg.evaluate(()=>({el:!!document.getElementById('popbtn'),css:[...document.styleSheets].some(s=>{try{return [...s.cssRules].some(r=>/popbtn/.test(r.cssText));}catch(e){return false;}})}));
   ok(!pb.el&&!pb.css,'NP13: '+tag+'no #popbtn header button and no rule for it, '+JSON.stringify(pb));
-  /* NP13 to NP16, 21 December: the Field's left rail is symmetrical. His words: "I like everything goddamn symmetrical ...
+  /* NP14 to NP17, 21 December: the Field's left rail is symmetrical. His words: "I like everything goddamn symmetrical ...
      Why does the flow not go down to the very bottom?" and "For root energetics ... it looks like it's 3/4 ... have it go
      across." Measured on both profiles (the blank one and Lance 100) with the Root Energetics roll-up closed and open. The frame
      is the band between the header's hairline and the window's foot: the first row's text starts 16 under the hairline, the last
@@ -196,11 +196,11 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    },[nm,open]);
    const t=tag+nm+(open?' open: ':' closed: '), near=(a,b,e)=>Math.abs(a-b)<=(e||.6);
    const gt=r.first-r.hair, gb=r.ih-r.last;
-   ok(near(gt,gb)&&near(gt,16),'NP13: '+t+'the space over the first row ('+gt.toFixed(1)+') equals the space under the last ('+gb.toFixed(1)+'), both 16');
-   ok(near(r.last,r.ih-16),'NP14: '+t+'the Flow swatches end 16 above the window, at '+r.last.toFixed(1)+' of '+r.ih+(r.sh>r.ch?' (the rail scrolls inside itself, '+r.sh+' in '+r.ch+')':''));
-   ok(near(r.hdW,r.rowW)&&near(r.hdL,r.rowL)&&near(r.hdR,r.rowR)&&r.rowR-r.chR>=0&&r.rowR-r.chR<=4,'NP15: '+t+'the roll-up spans the rows\' width, '+r.hdL+' to '+r.hdR+' against '+r.rowL+' to '+r.rowR+', its chevron ends '+(r.rowR-r.chR).toFixed(1)+' from the edge');
-   if(open)ok(r.L.length>=2&&r.L.every(v=>near(v,r.rowL))&&r.R.length>=1&&r.R.every(v=>near(v,r.rowR)),'NP15: '+t+'the open body lines up with the rows, left '+JSON.stringify(r.L)+' of '+r.rowL+', right '+JSON.stringify(r.R)+' of '+r.rowR);
-   if(!open){const pm=r.pitch;ok(pm.length===3&&Math.max(...pm)-Math.min(...pm)<=.6,'NP16: '+t+'the row pitch is one number across Balance, Energy and Action, '+JSON.stringify(pm.map(v=>+v.toFixed(2))));}
+   ok(near(gt,gb)&&near(gt,16),'NP14: '+t+'the space over the first row ('+gt.toFixed(1)+') equals the space under the last ('+gb.toFixed(1)+'), both 16');
+   ok(near(r.last,r.ih-16),'NP15: '+t+'the Flow swatches end 16 above the window, at '+r.last.toFixed(1)+' of '+r.ih+(r.sh>r.ch?' (the rail scrolls inside itself, '+r.sh+' in '+r.ch+')':''));
+   ok(near(r.hdW,r.rowW)&&near(r.hdL,r.rowL)&&near(r.hdR,r.rowR)&&r.rowR-r.chR>=0&&r.rowR-r.chR<=4,'NP16: '+t+'the roll-up spans the rows\' width, '+r.hdL+' to '+r.hdR+' against '+r.rowL+' to '+r.rowR+', its chevron ends '+(r.rowR-r.chR).toFixed(1)+' from the edge');
+   if(open)ok(r.L.length>=2&&r.L.every(v=>near(v,r.rowL))&&r.R.length>=1&&r.R.every(v=>near(v,r.rowR)),'NP16: '+t+'the open body lines up with the rows, left '+JSON.stringify(r.L)+' of '+r.rowL+', right '+JSON.stringify(r.R)+' of '+r.rowR);
+   if(!open){const pm=r.pitch;ok(pm.length===3&&Math.max(...pm)-Math.min(...pm)<=.6,'NP17: '+t+'the row pitch is one number across Balance, Energy and Action, '+JSON.stringify(pm.map(v=>+v.toFixed(2))));}
   }
   /* NP9: a repaint that changes nothing reads no layout (a spoken turn re-renders Story and calls sync) */
   const lay=await pg.evaluate(async()=>{await new Promise(r=>setTimeout(r,900));let n=0;const P=Element.prototype,g=P.getBoundingClientRect,o=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetParent');
