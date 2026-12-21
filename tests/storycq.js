@@ -44,7 +44,7 @@
          the canvas is made at device pixels (width is the box times the device ratio at 2x)
      B16 the instrument rim: 100 ticks, every tenth longer, between two hairline rings just
          outside the disc, in dark ink, read off the canvas's own pixels; nothing drawn past the
-         outer ring; none on the Journal's Full view and none on a 390 phone
+         outer ring; on the Journal's Full view too (round 3 comp), none on a 390 phone
      B17 the CQ arc runs as far as the person's real CQ: its angular extent read off the
          pixels is CQ per cent of a turn (Sofia 73, Tomas 3.6, Rosa 97) to within 2.5 points,
          it sits inside the disc, and no reading means no gold on its ring
@@ -465,11 +465,15 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     errs.push(...p.errs); await p.cx.close();
   });
   if (want('B16')) await S('B16', async () => {
-    g('B16 · no rim on the Journal\'s Full view or on a phone');
+    g('B16 · the rim on the Journal\'s Full view, none on a phone');
     const p = await open(browser, 1440, 900);
     await p.evaluate(() => setTab(TAB.REFLECT)); await p.waitForTimeout(1500);
     const j = await p.evaluate(() => { const r = SrcFace.rim ? SrcFace.rim() : null; return { full: document.body.classList.contains('st-full'), on: r ? r.on : 'no rim()' }; });
-    ok(j.full && j.on === false, 'B16: the Journal Full view has no rim on its face (it has its own bezel), ' + JSON.stringify(j));
+    /* OVERRIDDEN 21 December, the Journal round 3 (rule 284, "Let's ship it"): the approved comp's CQ in the
+       Journal is the same instrument as the Story's, rim and all, on a white room with no bezel under it. This
+       line asserted no rim on Full; the comp has one, so it asserts the rim is on, and tests/journal3.js holds
+       the rest of the page. */
+    ok(j.full && j.on === true, 'B16: the Journal Full view carries the same rim as the Story face (round 3 comp), ' + JSON.stringify(j));
     errs.push(...p.errs); await p.cx.close();
     const q = await open(browser, 390, 844); await q.waitForTimeout(800);
     const m = await q.evaluate(() => { const r = SrcFace.rim ? SrcFace.rim() : null, cv = document.getElementById('srcface'); return { on: r ? r.on : 'no rim()', rf: r ? r.rf : null, w: cv.clientWidth, h: cv.clientHeight }; });
