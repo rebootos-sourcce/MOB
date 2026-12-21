@@ -317,6 +317,7 @@ BROWSER = {
 # recognisable from the bank to the results. Report only until three green runs.
     'relsignals':    ('node tests/relsignals.js', 20),
     'relnight':      ('node tests/relnight.js', 30),
+    'cqdoor':        ('node tests/cqdoor.js', 20),
 # Quick Release's own sweep and browser checks, moved from tools/ on 4 December
 # (Release plan R3.0). Report only until three green runs.
     'quick-release-compose': ('node tests/quick-release-compose.js', 30),
