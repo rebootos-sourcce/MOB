@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v499 f952664ad 2026-12-21 13:21"><head><meta charset="utf-8">
+<html lang="en" data-build="v5085 e9d073211 2026-12-21 13:18"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -64709,10 +64709,6 @@ function archSeedApply(p,vals){
   .sort(function(a,b){return vals[b]-vals[a];})
   .slice(0,4);
  p.soul.arcs=order;
- /* the names saved beside the pick win over its indices when the record loads
-    (soulByName, engine/schema.js), so a record that already carries them kept
-    its old pick and the self report moved nothing. The names follow the pick. */
- if(Array.isArray(p.soul.arcNm))p.soul.arcNm=order.map(function(i){return (ARCH[i]&&ARCH[i].nm)||null;});
  p.archSeed={at:new Date().toISOString(), vals:vals.slice(), order:order.slice()};
  return p.archSeed;}
 
@@ -64723,8 +64719,7 @@ function archSeedApply(p,vals){
    show only and is not written. */
 function archSeedClear(p){
  if(!p||(typeof showOnly==='function'&&showOnly(p)))return p;
- if(p.archSeed&&p.soul&&archSeedEmpty(p)){p.soul.arcs=[0,1];
-  if(Array.isArray(p.soul.arcNm))p.soul.arcNm=[0,1].map(function(i){return (ARCH[i]&&ARCH[i].nm)||null;});}
+ if(p.archSeed&&p.soul&&archSeedEmpty(p))p.soul.arcs=[0,1];
  if(p)p.archSeed=null;
  return p;}
 
@@ -132965,7 +132960,7 @@ function authVoiceText(text){
    voice request was fifteen seconds of a person talking to nothing. The
    talk path passes this; Release and every other caller still pass none and
    keep the general wait, because a long reading takes longer than a reply. */
-var AUTH_VOICE_TALK_MS=6000;
+var AUTH_VOICE_TALK_MS=9000;
 function authVoice(text,style,voice,signal,wait){
  text=authVoiceText(text);
  // The UI offers four allowlisted OpenAI voices. Send only the name, not a model or key.
@@ -133090,7 +133085,7 @@ function authVoiceStream(text,style,voice,signal){
    1.8). Past it the device's own warm line is heard instead, so a reply that
    is not back in three and a half seconds is not worth the silence it costs
    (the server's own cut is shorter still, reboot-os talk). */
-var AUTH_TALK_WAIT_MS=3500;
+var AUTH_TALK_WAIT_MS=9500;
 function authTalkState(){
  return authCall('GET','/v2/talk/capabilities',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
   if(r.status===404)return authCall('GET','/v1/talk',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS)
@@ -148155,5 +148150,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011571904"></div>
+<div id="eof" hidden data-len="011571450"></div>
 </body></html>

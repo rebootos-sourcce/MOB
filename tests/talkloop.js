@@ -203,7 +203,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     await p.waitForTimeout(100);
     await p.evaluate(() => __mic.err('not-allowed')); await p.waitForTimeout(200);
     const sb = await p.evaluate(() => window.__bars.map(b => b.m));
-    ok(sb.some(b => /press Source AI again/.test(b)) && !sb.some(b => /Record\b/.test(b)), 'Summary, refused: ' + JSON.stringify(sb));
+    ok(sb.some(b => /press (Source AI|SeaQ) again/.test(b)) && !sb.some(b => /Record\b/.test(b)), 'Summary, refused: ' + JSON.stringify(sb));
     ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
   }
@@ -369,18 +369,18 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     await f.cx.close();
   }
 
-  g('7 · the failure caps: 3.5 s for a written reply, 6 s for the voice, and a failure is heard inside 4 s');
+  g('7 · the failure caps: 9.5 s for a written reply, 9 s for the voice (21 Dec, owner: a slow real answer beats a quick canned line), and a failure is heard inside 11.5 s');
   if (on('7')) {
     const p = await open(browser, { reply: { status: 200, body: { line: 'never in time' }, delay: 12000 } });
     const caps = await p.evaluate(() => ({ talk: AUTH_TALK_WAIT_MS, voice: typeof AUTH_VOICE_TALK_MS === 'undefined' ? 0 : AUTH_VOICE_TALK_MS }));
-    ok(caps.talk === 3500, 'the written reply waits 3500 ms: ' + caps.talk);
-    ok(caps.voice === 6000, 'the spoken reply waits 6000 ms: ' + caps.voice);
+    ok(caps.talk === 9500, 'the written reply waits 9500 ms: ' + caps.talk);
+    ok(caps.voice === 9000, 'the spoken reply waits 9000 ms: ' + caps.voice);
     await press(p); await p.waitForTimeout(300);
     ok(await ready(p), 'the recording is live after the greeting');
     const spoken0 = p.voiced.length, t0 = Date.now();
     ok(await say(p, 'I feel really sad.'), 'the person says it');
-    const t1 = await new Promise(res => { const iv = setInterval(() => { if (p.voiced.length > spoken0) { clearInterval(iv); res(p.voiced.at[spoken0] - t0); } if (Date.now() - t0 > 9000) { clearInterval(iv); res(-1); } }, 50); });
-    ok(t1 > 0 && t1 < 4500, 'a model that never answers is heard as the device\'s warm line in under 4.5 s of the turn (4 s plus this run\'s synthesis): ' + t1 + ' ms');
+    const t1 = await new Promise(res => { const iv = setInterval(() => { if (p.voiced.length > spoken0) { clearInterval(iv); res(p.voiced.at[spoken0] - t0); } if (Date.now() - t0 > 14000) { clearInterval(iv); res(-1); } }, 50); });
+    ok(t1 > 0 && t1 < 12500, 'a model that never answers is heard as the device\'s warm line in under 12.5 s of the turn (9.5 s plus this run\'s synthesis): ' + t1 + ' ms');
     ok(p.voiced.length === spoken0 + 1 && !/never in time/.test(p.voiced[spoken0] || ''), 'one line is spoken, and not the late reply: ' + JSON.stringify(p.voiced));
     ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();

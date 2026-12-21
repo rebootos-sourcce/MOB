@@ -558,7 +558,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     await p.waitForTimeout(200);
     ok(await p.evaluate(() => SRC_MODEL.state === 'temporarily-unavailable'), 'timed out probe is transient, not permanently off');
     st.probe = null;
-    await p.evaluate(() => { SRC_MODEL.retryAt = 0; AUTH_TALK_WAIT_MS = 3500; srcModelProbe(); });
+    await p.evaluate(() => { SRC_MODEL.retryAt = 0; AUTH_TALK_WAIT_MS = 9500; srcModelProbe(); });
     await p.waitForFunction(() => SRC_MODEL.state === 'ready');
     ok(await p.evaluate(() => SRC_MODEL.state === 'ready'), 'timeout recovers without reloading');
     ok(posts(st).length === 0, 'all readiness checks make zero billable reply requests');
@@ -744,7 +744,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         await srcVoiceRequest(ticket.q,'peer_question',()=>allow,ticket,{kind:'talk',historyGrant:{}},ctl);
         out.push(calls.length===5&&calls[4][0]==='buffer');
         SRC_CHAT=[{w:'src',mRecovery:true,mq:'What happened next?'}];
-        out.push(AUTH_TALK_WAIT_MS===3500&&AUTH_VOICE_TALK_MS===6000);
+        out.push(AUTH_TALK_WAIT_MS===9500&&AUTH_VOICE_TALK_MS===9000);
         let appended=[],ended=0,closed=0,failed=0,producer;
         const sb=new EventTarget();sb.updating=false;sb.appendBuffer=function(bytes){if(this.updating)throw Error('concurrent append');this.updating=true;appended.push(Array.from(bytes));queueMicrotask(()=>{this.updating=false;this.dispatchEvent(new Event('updateend'));});};
         sb.abort=function(){this.updating=false;};
