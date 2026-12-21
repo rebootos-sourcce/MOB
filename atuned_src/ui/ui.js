@@ -94,6 +94,8 @@ function describe(h,r,still){
  if(h.k==='arch')return '<u>archetype</u> <b>'+ARCH[h.j].nm+'</b><hr>'+ARCH[h.j].v
   +'<br><b>'+fmtPct('archetype',archExpr(h.j))+'</b> expressed'
   +'<hr><b>Click to set as primary.</b>';
+ if(h.k==='mk')return '<u>mask</u> <b>'+esc(maskSay(h.o.nm))+'</b><hr>worn over the '+(h.o.bands||[]).join(' and ')
+  +'<br>load <b>'+fmtPct('weight',h.o.w)+'</b><hr><b>Click for detail.</b>';
  if(h.k==='dom'){var d=DOMAINS[h.j];
   return '<u>'+d.r+'</u> <b>'+d.nm+'</b><hr>'+d.d+'<br>weight <b>'+fmtPct('domain',DOMAIN[h.j]||0)
    +'</b><hr><b>Click to select, shift-click to add.</b>';}
@@ -236,6 +238,7 @@ function hitPress(h,e){
     it: bmWire in ui/map.js opens the same drill. */
  var said=function(){S.pin=null;
   if(h.k==='dom')runDomDrill(DOMAINS[h.j]);
+  else if(h.k==='mk')runMaskDrill(MASKS.filter(function(m){return m.nm===h.o.nm;})[0]||h.o);
   else runArchDrill(ARCH[h.j]);};
  if(h.k==='dom'){if(notYours('change the blueprint domain')){said();return;}
   undoPush('changing the blueprint domain');
@@ -249,6 +252,7 @@ function hitPress(h,e){
    if(k2>=0){if(S.arcs.length>1)S.arcs.splice(k2,1);}else S.arcs.push(h.j);}
   else S.arcs=[h.j].concat(S.arcs.filter(function(z){return z!==h.j;}).slice(0,3));
   buildSoul();syncSoul();saveYou();said();render();return;}
+ if(h.k==='mk'){said();render();return;}
  if(h.k==='law'){S.pin=null;runLawDrill(SI[h.j]);render();return;}
  /* a seat band opens the seat. runSeatDrill takes the APC entry rather than a
     name, looked up here rather than passed a string it would have to parse,

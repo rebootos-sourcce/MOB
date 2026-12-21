@@ -717,15 +717,25 @@ const WHEEL_ZOOM_MAX=7;
    whether it should, with "only closer" as its default, and he has not ruled,
    so the shipped behaviour stands and the bar marks a layer zoom brought in
    rather than hiding the fact. It never takes off a layer the person chose. */
-/* MASKS ARE NOT A LAYER. They were the second switch at Blueprint, a ring
-   band on all three pictures, and he ruled them off every sub menu and onto
-   the figure, CH in TASKS.md. The Body page draws them, bmDrawMasks in
-   ui/map.js, and nothing here or on the glass bar switches them.
-   The key character is the super complexes' switch. It kept the rung's old
+/* MASKS ARE A LAYER ON THE WHEEL AGAIN, 21 December. They left on 28
+   September for the Body's figure (CH in TASKS.md), and the Body still draws
+   them, bmDrawMasks in ui/map.js. But the layer row's last button, kept
+   inert on 18 December (rule 131: "keep the mask button there for now"),
+   read to the owner as a switch that does nothing: "no masks drawn on the
+   field, nothing in the Insight panel", on his own profile and on Lance 100.
+   So the ring the Blueprint depth used to carry is back, five arcs and not
+   six since Professional is hidden (MASKS_READ), drawn from the same
+   r.maskRing the figure reads, pressable through hit kind mk into the same
+   drill the figure opens, runMaskDrill, which is what fills the Insight
+   panel. It sits at Blueprint beside the domains because that is where it
+   lived, and a person who switches it on at a shallower depth is taken to
+   Blueprint the way Domains takes them. The Frames and the Dial still hold
+   no masks band, their registers having gone with the first removal. The
+   key character is the super complexes' switch. It kept the rung's old
    name on 23 October, when the owner gave the word Character to the whole
    of it, because a key is identity; ui/fieldbar.js says why in full. */
 const LAYADD=[['addresses','laws','gates','shadow','stories'],['seats','saboteurs','fetters'],
- ['complexes','hyper','character','archetypes'],['domains']];
+ ['complexes','hyper','character','archetypes'],['domains','masks']];
 var LAYSET=null;
 function layPreset(i){var s={};for(var j=0;j<=i&&j<LAYADD.length;j++)LAYADD[j].forEach(function(k){s[k]=1;});return s;}
 function layChosen(){return LAYSET||layPreset(S.view|0);}
@@ -1220,7 +1230,7 @@ function drawWheel0(r,L){
     first entry is its second: patterns arriving come in at their own ring and
     do not fly out of the core */
  const R={shell:shellR,arch:U*.60,sab:lAt([U*.56,U*.56,U*.545,U*.50],LF),cx:U*.425,hy:U*.335,
-  sup:U*.255,dom:U*.93};
+  sup:U*.255,dom:U*.93,mask:U*.685};
  /* FETTER SITS BETWEEN THE SHELL AND THE SABOTEUR RING, the real floor the
     chain above it runs on (engine/trace.js), so its radius is simply the
     midpoint of the two real radii either side of it rather than a new
@@ -1485,6 +1495,29 @@ function drawWheel0(r,L){
      past the ring's edge at Chains, and five did at 1600. */
   radialTxt(ARCH[j].nm,am,R.arch-U*.024,lead?13:11.5,lead?gc:ink,lead?1:sec?.78:.32,lead?600:400,true);
   HIT.push({k:'arch',j,cx:CX,cy:CY,a0,a1,r0:R.arch-U*.07,r1:R.arch+4});}});
+
+ /* --- masks, Blueprint, one switch. Five arcs round the ring, equal
+    fifths from twelve o'clock, filled by the mask's own weight off the same
+    r.maskRing the Body's figure reads. An unread field draws them at their
+    floor and keeps their targets, as the archetype ring does, so a mask can
+    still be pressed and opened on a blank profile without saying anything
+    about the person. --- */
+ lay('masks',()=>r.maskRing.forEach((m,i)=>{
+  const n5=r.maskRing.length,a0=i/n5*TAU-Math.PI/2,a1=a0+TAU/n5,v=r.unread?0:clamp(m.w/10,0,1),am=(a0+a1)/2;
+  arcP(R.mask-U*.019,R.mask,a0+.01,a1-.01);
+  /* AN OUTLINE AND A READABLE FLOOR. The first cut copied the archetype
+     ring's floor, .06 fill and .24 name, and on Lance 100, a record with no
+     charge, the band measured invisible against the stage: a switch that
+     draws, and draws nothing a person can see, is the same report again. The
+     outline holds the band at any weight, and the weight still moves the
+     fill. */
+  const mc=LIGHT()?[110,96,64]:[224,214,186];
+  g.fillStyle=rgba(mc,.12+v*.46);g.fill();
+  g.strokeStyle=rgba(mc,.38+v*.4);g.lineWidth=1;g.stroke();
+  /* inward from the ring's own edge, the archetypes' reason: outward, the
+     names crossed the shell */
+  radialTxt(maskSay(m.nm),am,R.mask-U*.026,11.5,ink,.5+v*.4,400,true);
+  HIT.push({k:'mk',o:m,cx:CX,cy:CY,a0,a1,r0:R.mask-U*.056,r1:R.mask+3});}));
 
  /* --- THE SHELL. 108 addresses. SQ. present at every depth. --- */
  const fg=fetA(0), fn=fetA(1);
