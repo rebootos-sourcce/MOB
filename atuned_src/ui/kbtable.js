@@ -339,9 +339,14 @@ function kbtCss(){
  '.kbx-c2{position:relative;display:flex;flex-direction:column;min-width:0}',
  '.kbx-ch{position:absolute;left:16.5px;top:14px;width:1px;background:rgba(27,23,20,.16)}',
  /* the centre card */
- '.kbx-card{position:relative;border-radius:20px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E1DDD8;overflow-y:auto;scrollbar-width:none;min-height:0}',
+ '.kbx-card{position:relative;border-radius:20px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E1DDD8;overflow-y:auto;scrollbar-width:none;min-height:0;container-type:inline-size}',
  '.kbx-card::-webkit-scrollbar{display:none}',
- '.kbx-p{position:absolute;left:max(24px,calc((100% - 664px)/2));top:40px;width:664px}',
+ /* round 7: the page runs the card's width, not a 664 strip in it. The comp (kb6_law, kb6_formula) sets
+    its column 48 in from each side of a 760 card, which is 664; the same 48 on each side of a 1100
+    card is 1004. At 760 the sum is the comp's own number, so 1440 is where it was. Under 712 the
+    gutter gives way to 24, the floor the page already had. The pages are in the flow now, so the
+    card scrolls them and a narrow window cannot cut them off. */
+ '.kbx-p{position:relative;padding:40px clamp(24px,calc((100% - 664px)/2),48px) 32px}',
  '.kbx-ey{display:flex;align-items:center;gap:8px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6F675F}',
  '.kbx-ey b{width:8px;height:8px;border-radius:50%}',
  '.kbx-hd{display:flex;align-items:center;gap:16px;margin-top:18px}',
@@ -351,14 +356,24 @@ function kbtCss(){
  '.kbx-pr{margin-top:28px;padding-top:20px;border-top:1px solid rgba(27,23,20,.10);max-width:600px}',
  '.kbx-lb{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6F675F}',
  '.kbx-pr p{font-size:15px;line-height:22px;margin:8px 0 0}',
+ '.kbx-card .kbx-ld,.kbx-card .kbx-pr{max-width:calc(600px*var(--tk,1))}',
+ /* a wide card: the head runs across, the lead stands on the left and the opposite and the practice
+    stand on the right, so the width is used and every line keeps a reading measure */
+ '@container (min-width:900px){',
+ ' .kbx-card .kbx-p{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:56px}',
+ ' .kbx-card .kbx-ey,.kbx-card .kbx-hd{grid-column:1/-1}',
+ ' .kbx-card .kbx-ld{grid-column:1;grid-row:3/span 2;max-width:none}',
+ ' .kbx-card .kbx-pr{grid-column:2;max-width:none}',
+ ' .kbx-card .kbx-hd+.kbx-ld+.kbx-pr{margin-top:24px}',
+ '}',
  /* the formula's page, placed as the comp places it (card top is y 120) */
- '.kbx-fp{position:absolute;left:max(24px,calc((100% - 664px)/2));top:30px;width:664px;height:714px}',
+ '.kbx-fp{position:relative;padding:30px clamp(24px,calc((100% - 664px)/2),48px) 24px}',
  '.kbx-fp h1{font-size:28px;line-height:34px;font-weight:600;margin:0;letter-spacing:-.01em}',
  '.kbx-df{margin:12px 0 0;font-size:18px;line-height:28px;color:#57504A;max-width:700px}',
  '.kbx-df b{color:#1B1714;font-weight:600}',
- '.kbx-hero{position:absolute;left:0;top:144px;width:664px;height:248px;border-radius:24px;background:#0E0D0A;overflow:hidden;box-shadow:0 18px 40px rgba(27,23,20,.18)}',
- '.kbx-hero svg{position:absolute;left:0;top:0}',
- '.kbx-tm{position:absolute;left:0;top:418px;width:664px;display:grid;grid-template-columns:repeat(3,1fr)}',
+ '.kbx-hero{position:relative;margin-top:14px;width:100%;aspect-ratio:664/248;border-radius:24px;background:#0E0D0A;overflow:hidden;box-shadow:0 18px 40px rgba(27,23,20,.18)}',
+ '.kbx-hero svg{position:absolute;left:0;top:0;width:100%;height:100%}',
+ '.kbx-tm{margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr)}',
  '.kbx-tm>div{padding:0 22px;border-left:1px solid #E2DDD7}',
  '.kbx-tm>div:first-child{padding-left:0;border-left:none}',
  '.kbx-tm>div:last-child{padding-right:0}',
@@ -370,8 +385,23 @@ function kbtCss(){
  '.kbx-mx small{font-size:15px}',
  '.kbx-tm p{margin:8px 0 0;font-size:14px;line-height:21px;color:#1B1714}',
  '.kbx-sub{margin-top:12px;font-family:FreeSerif,"Liberation Serif",Georgia,serif;font-size:17px;line-height:22px;color:#57504A;white-space:nowrap}',
- '.kbx-cl{position:absolute;left:0;top:650px;width:664px;padding-top:14px;border-top:1px solid #E4DED6;font-size:15px;line-height:22px;color:#57504A}',
+ '.kbx-cl{margin-top:20px;padding-top:14px;padding-right:max(0px,calc(100% - 700px));border-top:1px solid #E4DED6;font-size:15px;line-height:22px;color:#57504A}',
  '.kbx-cl b{color:#1B1714;font-weight:600}',
+ /* type up 7 per cent at 1920 (--tk is 1 to 1440 and 1.07 from 1920): the centre's own sizes, each a size
+    times --tk, the measures with them so a line holds the same count of letters. No zoom, no scale. */
+ '.kbx-card .kbx-ey,.kbx-card .kbx-lb{font-size:calc(11px*var(--tk,1));line-height:calc(14px*var(--tk,1))}',
+ '.kbx-card .kbx-p h1,.kbx-card .kbx-fp h1{font-size:calc(28px*var(--tk,1));line-height:calc(34px*var(--tk,1))}',
+ '.kbx-card .kbx-ld{font-size:calc(20px*var(--tk,1));line-height:calc(30px*var(--tk,1))}',
+ '.kbx-card .kbx-pr p{font-size:calc(15px*var(--tk,1));line-height:calc(22px*var(--tk,1))}',
+ '.kbx-card .kbx-df{font-size:calc(18px*var(--tk,1));line-height:calc(28px*var(--tk,1));max-width:calc(700px*var(--tk,1))}',
+ '.kbx-card .kbx-cl{font-size:calc(15px*var(--tk,1));line-height:calc(22px*var(--tk,1));padding-right:max(0px,calc(100% - 700px*var(--tk,1)))}',
+ '.kbx-card .kbx-nm{font-size:calc(13px*var(--tk,1));line-height:calc(16px*var(--tk,1))}',
+ '.kbx-card .kbx-mx{font-size:calc(22px*var(--tk,1));line-height:calc(30px*var(--tk,1))}',
+ '.kbx-card .kbx-mx small{font-size:calc(15px*var(--tk,1))}',
+ '.kbx-card .kbx-tm p{font-size:calc(14px*var(--tk,1));line-height:calc(21px*var(--tk,1))}',
+ '.kbx-card .kbx-sub{font-size:calc(17px*var(--tk,1));line-height:calc(22px*var(--tk,1))}',
+ /* the narrow page: one column in the card's own flow */
+ '@media (max-width:900px){.kbx-p,.kbx-fp{padding-top:24px}}',
  /* the right plate: the Insight plate, the Field's own values */
  '.kbx-pl2{position:relative;border-radius:20px;padding:20px;min-height:0;',
  ' background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6}',
