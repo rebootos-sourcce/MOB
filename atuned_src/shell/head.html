@@ -6703,21 +6703,16 @@ body.st-full #stdash{display:none}
    dots breathe while Source AI listens and pulse while it speaks
    (SrcFace.listen, ui/srcface.js). The recording dot below stays, the one
    piece of the alarm colour story kept. */
-.st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:absolute;top:10px;right:10px;z-index:2;
- background:var(--alarm);transition:background var(--t-element) var(--ease-out)}
-.st-glow.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}
-/* the ring is the dot's own ::after, not a third element, so it travels
-   with it and needs nothing wired */
-.st-glow.on .st-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;
- border:1.5px solid #fff;opacity:0;pointer-events:none;
- animation:micRing 1.15s ease-out infinite}
-@keyframes micPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
-@keyframes micRing{0%{opacity:.55;transform:scale(.35)}100%{opacity:0;transform:scale(2)}}
-body.quiet .st-glow.on .st-dot,body.rm .st-glow.on .st-dot{animation:none;opacity:1}
-body.quiet .st-glow.on .st-dot::after,body.rm .st-glow.on .st-dot::after{animation:none;opacity:0}
-@media (prefers-reduced-motion:reduce){
- .st-glow.on .st-dot{animation:none;opacity:1}
- .st-glow.on .st-dot::after{animation:none;opacity:0}}
+.st-rtalk{position:absolute;top:38px;right:26px;z-index:3;box-sizing:border-box;width:52px;height:52px;min-width:var(--tap);min-height:var(--tap);
+ padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;
+ background:#fff;color:#6F675F;border:1px solid #D3CFCA;box-shadow:none;
+ transition:background var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out)}
+.st-rtalk svg,.st-rtalk svg rect{fill:currentColor;stroke:none}
+.st-rtalk svg{flex:0 0 auto}
+.st-rtalk:hover{border-color:#B9B4AD}
+.st-rtalk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* PRESSED, rule 187: no red dot, a black circle with the icon turned red */
+.st-rtalk.on,.st-rtalk[aria-pressed="true"]{background:#000;border-color:#000;color:var(--alarm)}
 /* ============================================================
    THE EDITOR IS TWO LAYERS IN REGISTER.
 
@@ -14500,13 +14495,13 @@ body.tab-imprints #imps{display:grid!important;grid-template-columns:var(--f-l) 
 .ir-hubs{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .ir-hub{font-size:15px;gap:8px;padding:0 8px}
 /* the bank, in the Field's slate room */
-body.tab-imprints .imps-l{background:radial-gradient(120% 90% at 30% 20%,#2D363B 0%,#252D31 55%,#21272A 100%);border-radius:20px;box-shadow:none;padding:24px 24px 0;gap:0;overflow:hidden;position:relative}
+body.tab-imprints .imps-l{background:var(--impenv,radial-gradient(120% 90% at 30% 20%,#2D363B 0%,#252D31 55%,#21272A 100%));border-radius:20px;box-shadow:none;padding:32px 36px 0;gap:0;overflow:hidden;position:relative}
 body.tab-imprints #imp,body.tab-imprints #impvault{padding:0 0 56px;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 56px),transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 56px),transparent 100%)}
 body.tab-imprints #imp .ip-hd{display:none}
 body.tab-imprints #impbar{position:absolute;left:0;right:0;bottom:0;pointer-events:none;height:0;overflow:visible}
 body.tab-imprints #impbar .ip-bar{display:none}
 body.tab-imprints #imp .ip-bh{display:flex;justify-content:flex-start;align-items:center;gap:8px;height:20px;margin:22px 0 10px;padding:0;border:0;background:transparent;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.03em;color:var(--bc,#C9D2D6)}
-body.tab-imprints #imp .ip-bh:first-child{margin-top:0}
+body.tab-imprints #imp .ip-bh:first-child,body.tab-imprints #imp .ip-hd+.ip-bh{margin-top:0}
 body.tab-imprints #imp .ip-bh .ip-bi{display:flex;flex:none}
 body.tab-imprints #imp .ip-bh em.plain{color:#9BA6AB;font-style:normal;font-weight:400;letter-spacing:0;margin-left:6px}
 body.tab-imprints #imp .ip-cloud{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0}
@@ -14575,7 +14570,8 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .st-go[disabled]{opacity:.45;cursor:default}
 #strel .st-go.st-show{cursor:pointer;opacity:1;background:#1B1714;color:#FFFFFF}
 #strel .r11-sd{border:0;outline:0}
-#strel .st-rq-av .r11-sd::after{border-radius:12px}
+#strel .st-rq-av .r11-sd::after{content:none}
+#strel .r11-rings{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
 #strel .st-go .st-gon{display:none}
 </style>
 <script>
