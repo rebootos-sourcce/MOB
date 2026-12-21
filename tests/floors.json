@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 21 December, the Avatar red gates retargeted to the owner's approved Avatar redesigns (no check deleted, skipped or weakened): avatarpurpose 55 to 57 (the phone's right rail is the pane switch to the Insight plate, and the quiz self report now moves affinity because archSeedApply writes the pick's names beside its indices), avharm 41 to 52 (the Point section's values are read off the stage's own point, the glyph off avhGlyphNow, Harmonics mounted by its view list; three rows stay red and are named in the commit), avatarwhole 40 and auricfield 53 and avstage3c 30 read off their green runs.",
     "Lowered 21 December night: relsignals 27 to 16. Not a check let off: Imprints round 11 (rule 197) flattened the Imprints pills on purpose, taking off the five rung nerve mark glyph, the weight wash that thickened with the weight and the seat-head light, and the first S1 and S2 asserted exactly those (11 of the 27, all reading a design the owner has since ruled away). They are replaced by the ruled flat pill (no glyph, one size, a ghost carries none) and S2 now asserts the pick and the saboteur connections that still ship; S3 and S4, the repaint and one-imprint invariants, are kept and read the record, not the pill. Read off a green local run: 16 passed, 0 failed. Done under standing rule 328, in the same push as the ruling it follows.",
     "Added 21 December: relnight 65, for tests/relnight.js (the owner's night list for the Release: Release now on an example and the Quick page both open their Welcome, the dial reads the patterns at the nominal spacing (10:00 for a hundred) and there is no End session link beside Begin; a Quick run wears the approved Release shell; with Voice on the microphone opens with the Welcome and begin, next, back, repeat, stop, resume, done and end session walk an ordinary run and a Quick session to the close with no touch; an address passed twice runs once and one released today is not chosen again by Quick unless named; the order is the engine's own and does not depend on the order passed in; no page error, sideways scroll or handlerless button at 1920 and 390). Read off a green local run: 65 passed, 0 failed. Against trunk's build before it (4cd6ecf9) it read red on every section. Wired into deploy.yml's gates-browser matrix and tools/workflow-lint.py's BROWSER table in the same change.",
     "Raised 21 December: avr14 122 to 135, block 6 (item SD1, Avatar R14): a point pressed reads its registers at 17px and then its cards (the goals of the stated avatar the engine resolves there, the Ritual page challenges there, the laws seated there with where each stands), real records only so a point with none has no cards and no heading, two lines each (name, one line under it) and no taller than two line heights and padding, the first seven, seven fitting the plate at 1920 with no scroll and clearing the pager (the mechanic register keeps its first three sentences and the SeaQ closing line, which carried an icon, is not on a point page), a seat colour dot only where something is off, no icon and no em dash in the panel, a tap opens a pop-up with backdrop-filter none, Escape closes it and focus returns to the card, Whole has no cards and its four paragraphs. Read off a green run, 135 passed; avatar2 161 unchanged and green. Block 6 throws on trunk (avsCards is not defined).",
@@ -385,7 +386,7 @@
     "pct": 486,
     "srcintro": 122,
     "anatomy": 54,
-    "avatarpurpose": 55,
+    "avatarpurpose": 57,
     "ownbirth": 24,
     "insightread": 457,
     "source-insight-conversation": 24,
@@ -398,7 +399,7 @@
     "srcconvo": 145,
     "remind": 32,
     "avatarwhole": 40,
-    "avharm": 41,
+    "avharm": 52,
     "avstage3c": 30,
     "avstage": 32,
     "avseats": 50,

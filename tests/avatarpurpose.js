@@ -52,7 +52,11 @@ const LAYOUT=()=>{
  /* 20 December: the slot (#avdetail) left with the Point and Mask sections, the seat rail
     stands in the left column on a phone too, so the column alone says it */
  const lent=false;
- return {l:vis('lcol')||lent, r:vis('rcol'), mid:mid?Math.round(mid.getBoundingClientRect().width):0,
+ /* CHANGED 21 December (Avatar S5 pane switch, avstage.js holds it): on a phone the
+    right column, the Insight plate, is drawn only on the Summary pane, and the
+    switch (#avpn) is the page's door to it, so the right rail stands there as
+    that door */
+ return {l:vis('lcol')||lent, r:vis('rcol')||vis('avpn'), mid:mid?Math.round(mid.getBoundingClientRect().width):0,
   stage:st?Math.round(st.getBoundingClientRect().width):0,
   over:document.documentElement.scrollWidth-innerWidth,
   sub:AV.sub, avp:!!document.querySelector('#avbody .avp'), wheel:!!document.querySelector('#avbody .av-arch')};};

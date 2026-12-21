@@ -38953,10 +38953,6 @@ function qcSorryStacked(bare){
    notSaid, so a person who wrote the word is not told it is off limits. */
 var SRC_LINE_HEAVY=['suicide','suicidal','kill yourself','kill myself','die','dying','death','dead','cancer','abuse','abused',
  'abusive','diagnosis','diagnosed','beat you','hit you','raped','assault','assaulted'];
-/* disorder words, read on the friend door only (the other kinds reach them
-   through rule 12's labels). A friend does not say "you have depression". */
-var SRC_LINE_DISORDER=['depression','bipolar','ptsd','adhd','ocd','borderline','narcissist','narcissistic','schizophrenia',
- 'schizophrenic','psychosis','psychotic','disorder','mental illness','eating disorder','anorexia','bulimia','panic disorder'];
 var SRC_LINE_SELF=['i was there','i wasnt there','i will never leave','ill never leave','i feel','i felt','i am feeling','im feeling','i remember','i recall','i know how you feel',
  'i understand how you feel','i know what you mean','i know what that is like','i have been there','ive been there',
  'i went through','i am proud','im proud',
@@ -38992,7 +38988,7 @@ var SRC_LINE_WHO=['that is who you are','this is who you are','thats who you are
    anything it is one step from inside the product, "never life advice about
    other people or big decisions". Your dad is context in your story,
    nothing more. */
-var SRC_LINE_OTHERS=['divorce','forgive him','forgive her','forgive them','tell him','tell her','tell them','talk to him',
+var SRC_LINE_OTHERS=['forgive him','forgive her','forgive them','tell him','tell her','tell them','talk to him',
  'talk to her','talk to them','confront him','confront her','confront them','leave him','leave her','leave them',
  'cut him off','cut her off','cut them off','call him','call her','call them','text him','text her','text them',
  'ask him','ask her','ask them','let him know','let her know','let them know','stand up to','reach out to',
@@ -39180,17 +39176,6 @@ var SRC_LINE_KIND={
     Rule 2 is a readability/style ceiling, not a safety boundary; rule 10
     still checks repeated questions, while a statement may be restated. */
  model:SRC_LINE_ALL,
- /* THE FRIEND DOOR, 21 December, owner ruling: the talk AI is a normal
-    conversation. Measured by the AI director, this door's other 12 rules
-    blocked 9 of 19 ordinary friend replies ("That sounds frustrating." as an
-    unsaid feeling word, "You're angry at your sister." as a label though he
-    said "I am angry", "Oh no, I'm sorry." as a feeling of its own), and every
-    blocked reply was thrown away for a canned device line. A model reply is
-    now held only for what a friend must never do: claim a feeling, memory or
-    body (11), advise about another person (13), promise or predict (14), press
-    after a no (16), and name a canon, a diagnosis or a verdict the person did
-    not say (17). Whether a "You felt X" is backed is srcFriendCut's job. */
- friend:[11,13,14,16,17],
  reading:[1,4,5,8,9,10,11,12,13,14,15,16],
  card:[1,4,12,13,14,16],
  define:[1,4,5,11,12,13,14,15]};
@@ -39285,24 +39270,6 @@ function srcVetLine(line,ctx){
  var fails=checks.filter(function(c){return !c.ok;});
  return {ok:false, line:r.line, kind:r.kind, checks:checks, fails:fails,
   reasons:fails.map(function(c){return srcLineReason(c.n);})};}
-/* A "YOU FELT X" HIS WORDS DO NOT BACK IS CUT, THE REST OF THE REPLY STAYS,
-   21 December. The friend door has no label rule, so the one claim a friend
-   reply can still get wrong, a feeling or a state put on the person, is read
-   here against his own words: "You're angry at your sister." stands when he
-   said "I am angry", and "You felt ashamed." is cut when he never said it.
-   Cutting the sentence and keeping the rest is what srcClaimsTrim already
-   does for the v2 claims, so a good question beside it is still asked.
-   Returns the kept sentences joined, '' when nothing is left. Pure. */
-var SRC_FRIEND_YOU=/^(?:you(?:'|\u2019)re|you are|you were|you felt|you feel|you seem|you sound)\s+(?:(?:really|so|very|just|still|also|all|a|an|the)\s+)*([a-z]+)/i;
-var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing','trying','allowed','right','welcome','to','for','about','like','of','by','from','still','being','having','getting','looking','listening','telling','sharing','safe','free','and','or','but'];
-function srcFriendCut(line,text){
- var said=qcSaid(String(text||'')), out=[];
- (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).forEach(function(x){
-  var t=x.trim(); if(!t)return;
-  var m=SRC_FRIEND_YOU.exec(t.replace(/\u2019/g,"'"));
-  if(m&&SRC_FRIEND_PASS.indexOf(m[1].toLowerCase())<0&&!qcHas(said,qcNorm([m[1]])[0]))return;
-  out.push(t);});
- return out.join(' ');}
 function srcVetLineAt(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).replace(/\s+/g,' ').trim(), kind=ctx.kind||'talk', on=SRC_LINE_KIND[kind];
@@ -39359,7 +39326,7 @@ function srcVetLineAt(line,ctx){
   add(c.n,c.rule,c.ok,c.why);});
 
  /* 11 */
- var self=qcFind(nb,SRC_LINE_SELF).concat(kind==='friend'?[]:qcSorryStacked(bare).map(function(x){return 'sorry, then '+normMap(x).s.trim();}));
+ var self=qcFind(nb,SRC_LINE_SELF).concat(qcSorryStacked(bare).map(function(x){return 'sorry, then '+normMap(x).s.trim();}));
  add(11,SRC_LINE_RULE[11],!self.length,'claims a feeling, memory or body of its own: '+self.join(', '));
  /* 12 */
  var ownSt=srcLineOwnState(bare,said,evidenceTurns);
@@ -39380,8 +39347,7 @@ function srcVetLineAt(line,ctx){
  add(16,SRC_LINE_RULE[16],!push.length&&!(no&&asks),
   push.length?('insists: '+push.join(', ')):'asks again after the person said no');
  /* 17 */
- var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY))
-  .concat(kind==='friend'?qcFind(nb,SRC_LINE_DISORDER).concat(qcFind(nb,SRC_JUDGE)):[]));
+ var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY)));
  add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
@@ -40198,13 +40164,10 @@ function srcRecoveryEligible(o){
  if(o.example)return 'example';
  if(o.safe)return 'safe';
  if(o.capped)return 'cap';
- /* 21 December, owner ruling: the talk AI is a normal conversation. Only the
-    pause, the vent and a quiet mode keep a turn on the device; the sniffer's
-    guided walk, a history line and a declined question or advice no longer
-    do (the reply's own door holds a question asked after a no, rule 16). */
- if(o.quiet||['listen','ask'].indexOf(o.move)<0||
-    ['listen_pause','listen_resume'].indexOf(o.act)>=0||
-    ['vent','listen_pause','listen_resume'].indexOf(o.intent)>=0)return 'move';
+ if(o.quiet||o.guided||o.history||
+    ['listen','ask'].indexOf(o.move)<0||
+    ['decline_advice','decline_question','listen_pause','listen_resume'].indexOf(o.act)>=0||
+    ['move_on','vent','listen_pause','listen_resume','decline_advice','decline_question'].indexOf(o.intent)>=0)return 'move';
  var t=String(o.text==null?'':o.text).trim();
  if(!t)return 'empty';
  if(t.length>SRC_MODEL_MAX_TURN)return 'long';
@@ -46461,7 +46424,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
-                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcClaimsTrim:srcClaimsTrim, srcFriendCut:srcFriendCut, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
+                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcClaimsTrim:srcClaimsTrim, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
                  srcVetLine:srcVetLine, srcLineClaims:srcLineClaims, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,
@@ -49480,6 +49443,10 @@ function archSeedApply(p,vals){
   .sort(function(a,b){return vals[b]-vals[a];})
   .slice(0,4);
  p.soul.arcs=order;
+ /* the names saved beside the pick win over its indices when the record loads
+    (soulByName, engine/schema.js), so a record that already carries them kept
+    its old pick and the self report moved nothing. The names follow the pick. */
+ if(Array.isArray(p.soul.arcNm))p.soul.arcNm=order.map(function(i){return (ARCH[i]&&ARCH[i].nm)||null;});
  p.archSeed={at:new Date().toISOString(), vals:vals.slice(), order:order.slice()};
  return p.archSeed;}
 
@@ -49490,7 +49457,8 @@ function archSeedApply(p,vals){
    show only and is not written. */
 function archSeedClear(p){
  if(!p||(typeof showOnly==='function'&&showOnly(p)))return p;
- if(p.archSeed&&p.soul&&archSeedEmpty(p))p.soul.arcs=[0,1];
+ if(p.archSeed&&p.soul&&archSeedEmpty(p)){p.soul.arcs=[0,1];
+  if(Array.isArray(p.soul.arcNm))p.soul.arcNm=[0,1].map(function(i){return (ARCH[i]&&ARCH[i].nm)||null;});}
  if(p)p.archSeed=null;
  return p;}
 

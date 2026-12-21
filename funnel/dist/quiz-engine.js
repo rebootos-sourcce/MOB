@@ -6764,6 +6764,8 @@ var order = vals.map(function (v, i) { return i; })
 .sort(function (a, b) { return vals[b] - vals[a]; })
 .slice(0, 4);
 p.soul.arcs = order;
+if (Array.isArray(p.soul.arcNm))
+p.soul.arcNm = order.map(function (i) { return (ARCH[i] && ARCH[i].nm) || null; });
 p.archSeed = { at: new Date().toISOString(), vals: vals.slice(), order: order.slice() };
 return p.archSeed;
 }

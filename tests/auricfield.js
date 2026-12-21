@@ -178,13 +178,21 @@ let chromium=null;try{chromium=require('playwright').chromium;}catch(e){}
      /* the other person's field, read with their state loaded and then put
         back: the answer auricField would have given for them */
      ?function(r){n++;return donor;}
-     :function(r){n++;const o=real.apply(this,arguments);return Object.assign({},o,over.patch);};}
+     :function(r){n++;const o=real.apply(this,arguments);return over.patch===null?null:Object.assign({},o,over.patch);};}
    try{
     let sc,el;
     if(surface==='avatar'){
+     /* CHANGED 21 December (AU1, his rulings 326 and 327): the Avatar's aura is
+        AVSF's bands on the stage, cut from stageRead(r), which asks auricField;
+        the old one-ring .avf-aura is hidden while they draw and no scene is made
+        for the aura any more. The paint is read off AVSF.last: the bands' own
+        thicknesses (the colour slot, in tenths of a figure unit) and the aura's
+        level (the strength slot). It has no Vitality breath, so vit is 0. */
      setTab(TAB.INTAKE);avFigSave({torus:false,aura:true,ebody:false,masks:false});AV.sig='';renderAvatar();
-     await fr();sc=AVF.sc;if(sc)settle(sc,avFigAura);
-     el=document.querySelector('.avf-aura');}
+     await fr();AVSF.off();AVSF.paint();await fr();await fr();
+     const L=AVSF.last;
+     return {scene:!!(L&&L.edges.length),aura:null,css:L?L.edges.map(e=>Math.round(e.t/L.unit*10)):null,op:L?(+L.level||0):null,calls:n,vit:0,
+      shown:!!AVSF.canvas&&!!(L&&L.edges.length),swapped:over?window[over.name]!==real:false};}
     else{
      setTab(TAB.MASKS);render();await fr();sc=CHV.sc;if(sc)settle(sc,chAura);
      el=document.querySelector('#masksview .chp-aura');}
@@ -225,7 +233,13 @@ let chromium=null;try{chromium=require('playwright').chromium;}catch(e){}
       strength left are compared. First cut compared the raw opacity and
       read Gordon's lower Vitality as a competing aura. */
    const str=a=>a.op/(1-(.12+.2*a.vit)/2);
-   ok(!!(r0.css&&gx.css)&&r0.css.every((v,k)=>Math.abs(v-gx.css[k])<6)&&Math.abs(str(r0)-str(gx))<.02,
+   /* the bands' split between the seven seats is each seat's own share of
+      openness (bandStack, from the person's own seats), so it is the person's
+      and not auricField's; what auricField decides is the aura's level, which is
+      the whole thickness. On the Avatar the colour slot is therefore compared as
+      its total, the bands added up. */
+   const cc=a=>surf==='avatar'?[a.css.reduce((x,y)=>x+y,0)]:a.css;
+   ok(!!(r0.css&&gx.css)&&cc(r0).every((v,k)=>Math.abs(v-cc(gx)[k])<6)&&Math.abs(str(r0)-str(gx))<.02,
     T+'8: '+tag+'and nothing else decides it: Gordon painted with Rosa\'s field paints as Rosa does, Vitality\'s breath divided out, '
     +dsc(r0)+' strength '+str(r0).toFixed(3)+' against '+dsc(gx)+' strength '+str(gx).toFixed(3));
    /* put back: the same person reads the same paint again, so 5 and 6 are
@@ -239,7 +253,7 @@ let chromium=null;try{chromium=require('playwright').chromium;}catch(e){}
      after it. Forced through the same replace and redraw, it must move the
      paint, or the method is blind. */
   for(const surf of ['avatar','character']){
-   const k0=await read(surf,'Rosa'),kx=await read(surf,'Rosa',{name:'chData',patch:{unread:true}});
+   const k0=await read(surf,'Rosa'),kx=await read(surf,'Rosa',surf==='avatar'?{name:'stageRead',patch:null}:{name:'chData',patch:{unread:true}});
    ok(kx.calls>0&&kx.op===0&&moved(k0,kx),'AK: '+tag+surf+': the replace and redraw method catches an input the scene does read (chData forced unread), '+dsc(k0)+' against '+dsc(kx));}
 
   /* AT, the torus against the auric field, on the page, the same people */
