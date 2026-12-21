@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5029 d41a2cd17 2026-12-21 12:34"><head><meta charset="utf-8">
+<html lang="en" data-build="v5055 6104ff34 2026-12-21 12:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -4967,7 +4967,7 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
 .st-qrl{display:flex;justify-content:center;margin:14px 0 2px}
 .st-qrl-btn{width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;
  border:1px solid var(--edge-2);border-radius:999px;background:transparent;color:var(--dim);
- cursor:pointer;transition:color .18s ease,border-color .18s ease,transform .18s ease}
+ cursor:pointer;transition:color .22s var(--ease-out),border-color .22s var(--ease-out),transform .22s var(--ease-out)}
 .st-qrl-btn:hover,.st-qrl-btn:focus-visible{color:var(--ink);border-color:var(--ink);transform:translateY(-1px);outline:none}
 .st-qrl-btn svg{display:block}
 /* the panel inside the shell sheet: a question, two even options, one line */
@@ -13470,7 +13470,7 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight{gap:0}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight .ins-id{min-height:0;height:auto}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-rg{height:14px;min-height:0;line-height:14px}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight:has(.ins-id){height:546px;flex:none}html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight:has(.ins-id){height:clamp(546px,calc(100vh - 474px),640px);flex:none}html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-pg{opacity:1!important;padding:0!important;border-left:0!important;margin:0!important;gap:4px}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight .ins-scr{gap:20px}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-rg{margin:0;gap:0}
@@ -14120,24 +14120,20 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-sc.ovf{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
 .cp-hd{display:flex;flex-direction:column;flex:none}
 .cp-ey{display:flex;align-items:center;gap:6px;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#57504A}
-.cp-ey svg{flex:none;width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
 .cp-nm{margin-top:4px;font-size:calc(28px * var(--tk));line-height:calc(32px * var(--tk));font-weight:500;letter-spacing:-.01em}
 .cp-sec{flex:none}
 .cp-lab{display:flex;align-items:center;gap:8px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
 .cp-lab .r{margin-left:auto}
-.cp-p,.cp-line{margin-top:4px;font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk));font-weight:400;text-wrap:pretty}
+.cp-p,.cp-line{margin-top:4px;font-size:17px;line-height:24px;font-weight:400;text-wrap:pretty}
 .cp-trk{margin-left:auto;display:grid;grid-template-columns:repeat(3,1fr);width:calc(168px * var(--tk));height:calc(26px * var(--tk));padding:2px;border-radius:999px;background:rgba(27,23,20,.06);box-sizing:border-box}
 .cp-trk b{display:grid;place-items:center;border-radius:999px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:0;color:#6F675F}
 .cp-trk b.on{background:#FFFFFF;color:#1B1714;box-shadow:inset 0 0 0 1px #D3CFCA}
 .cp-row{display:flex;gap:12px;align-items:flex-start;margin-top:12px}
-.cp-ico{flex:none;width:calc(32px * var(--tk));height:calc(32px * var(--tk));border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFFFFF}
-.cp-ico .cs-ic{width:calc(22px * var(--tk));height:calc(22px * var(--tk))}
-.cp-row.cp-rl .cp-ico{color:#B3473F}
-.cp-row.cp-tk .cp-ico{color:#1F7A55}
+.cp-ey{gap:0}
 .cp-w{font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em}
 .cp-row.cp-rl .cp-w{color:#B3473F}
 .cp-row.cp-tk .cp-w{color:#1F7A55}
-.cp-x{margin-top:2px;font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk))}
+.cp-x{margin-top:2px;font-size:17px;line-height:24px}
 .cp-fix{flex:none;display:flex;flex-direction:column;padding:4px 0 16px}
 .cp-dots{display:flex;justify-content:center;align-items:center;gap:0;height:44px;margin:-8px 0}
 .cp-dot{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 -13px;padding:0;border:0;background:none;cursor:pointer;border-radius:14px}
@@ -14150,7 +14146,6 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-it{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid rgba(27,23,20,.10);font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk));cursor:pointer;outline:none}
 .cp-it:last-child{border-bottom:0}
 .cp-it:focus-visible{box-shadow:0 0 0 2px #2F6E92;border-radius:8px}
-.cp-it .oi{flex:none;width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
 .cp-it .nm{flex:1}
 .cp-it .mn{font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#6F675F;font-variant-numeric:tabular-nums}
 :is(#lpanel,#rpanel) .rd-back{font-size:calc(13px * var(--tk))}
@@ -14212,7 +14207,7 @@ html body.tab-intake .avf-pt.on{box-shadow:none!important;border-width:1.5px!imp
    ============================================================ */
 html body.tab-intake #lfold{display:none!important}
 #avrail{display:flex;flex-direction:column}
-.avr-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 12px}
+.avr-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 0 12px}
 .avr-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:64px;min-height:0;margin:0;padding:0 6px;
  border:0;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1px rgba(27,23,20,.08);color:#1B1714;cursor:pointer;
  font:500 12px/16px var(--sans,inherit)}
@@ -14315,9 +14310,21 @@ html body.tab-intake #rpanel #insight:has(.avs-id){height:calc(100vh - var(--f-h
 html body.tab-intake #rpanel #insight .avs-rd{flex:1 1 0;min-height:0;margin-top:10px;padding:0!important;overflow-y:auto!important;scrollbar-width:none;display:flex;flex-direction:column;gap:11px}
 html body.tab-intake #rpanel #insight .avs-rd.avs-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 html body.tab-intake #rpanel #insight .avs-kl{margin-top:8px}
+html body.tab-intake #rpanel #insight .avs-hz{position:absolute;top:8px;right:0;font-size:calc(13px*var(--tk,1));font-weight:600;color:var(--mut,#5b6573);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 html body.tab-intake #rpanel #insight .avs-rd::-webkit-scrollbar{display:none;width:0;height:0}
 html body.tab-intake #rpanel .avs-p{margin:0!important;font-size:15px!important;line-height:21px!important;color:#1B1714!important;text-wrap:pretty}
 html body.tab-intake #rpanel .avs-p b{font-weight:600}
+html body.tab-intake #rpanel #insight .avs-rd:has(.avs-cards){gap:8px}
+html body.tab-intake #rpanel .avs-cards{display:flex;flex-direction:column;gap:4px;margin-top:2px;flex:none}
+html body.tab-intake #rpanel .avs-card{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;width:100%;min-height:44px;height:44px;padding:0 14px;text-align:left;border:0;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.12);color:#1B1714;font:inherit;cursor:pointer;min-width:0}
+html body.tab-intake #rpanel .avs-card:hover{background:#F4F7F9}
+html body.tab-intake #rpanel .avs-card:focus-visible{outline:2px solid #1B1714;outline-offset:2px}
+html body.tab-intake #rpanel .avs-cn,html body.tab-intake #rpanel .avs-cs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px}
+html body.tab-intake #rpanel .avs-cn{font-size:15px;font-weight:600}
+html body.tab-intake #rpanel .avs-cs{font-size:14px;color:#5b6573}
+html body.tab-intake #rpanel .avs-od{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:baseline}
+#avcardpop .avs-cf{margin:0 0 18px;font:400 17px/24px var(--sans,inherit);color:#1B1714}
+#avcardpop,#avcardpop *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html body.tab-intake #rpanel .avs-p .s-w{color:var(--c)}
 html body.tab-intake #rpanel .avs-close{display:flex;gap:8px;align-items:flex-start;padding-top:9px;border-top:1px solid rgba(27,23,20,.10)}
 html body.tab-intake #rpanel .avs-close .src-mk,html body.tab-intake #rpanel .avs-close svg{flex:none;width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1));margin-top:2px}
@@ -14325,10 +14332,12 @@ html body.tab-intake #rpanel #insight .avs-nm{font-size:calc(24px*var(--tk,1))!i
 html body.tab-intake #rpanel #insight .avs-pager{margin:calc(10px*var(--tk,1)) 0 0}
 html body.tab-intake #rpanel #insight .avs-kl svg{width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1));fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* the one signal: a red ring round the SeaQ pill while a question waits, pulsing on scale and opacity only */
+html body.tab-intake.avq-wait .avr-tile[data-avq=wait]{position:relative}
+html body.tab-intake.avq-wait .avr-tile[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:17px;pointer-events:none;animation:avqpulse 2.4s ease-in-out infinite}
 html body.tab-intake.avq-wait #rpanel #sumhello[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:50%;pointer-events:none;animation:avqpulse 2.4s ease-in-out infinite}
 @keyframes avqpulse{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.35;transform:scale(1.14)}}
-body.quiet #sumhello[data-avq=wait]::after,body.rm #sumhello[data-avq=wait]::after{animation:none}
-@media (prefers-reduced-motion:reduce){html body.tab-intake #rpanel #sumhello[data-avq=wait]::after{animation:none}}
+body.quiet #sumhello[data-avq=wait]::after,body.rm #sumhello[data-avq=wait]::after,body.quiet .avr-tile[data-avq=wait]::after,body.rm .avr-tile[data-avq=wait]::after{animation:none}
+@media (prefers-reduced-motion:reduce){html body.tab-intake #rpanel #sumhello[data-avq=wait]::after,html body.tab-intake .avr-tile[data-avq=wait]::after{animation:none}}
 /* SeaQ's questions, over the stage */
 .avq-scrim{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(16,18,20,.55);border-radius:20px}
 .avq-card{position:relative;box-sizing:border-box;width:min(540px,calc(100% - 48px));background:#FFFFFF;color:#1B1714;border-radius:20px;padding:28px 28px 24px;box-shadow:0 18px 60px rgba(0,0,0,.35)}
@@ -14766,6 +14775,17 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
  body.tab-imprints #strel.st-rl{flex:0 0 auto;min-height:0}
  body.tab-imprints #imp .ip{max-width:100%;white-space:normal;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px}
 }
+/* THE TAP FLOOR UNDER THE IMPRINTS COMP'S TIGHT ROWS, 21 December. The comp draws the rail's rows 36 high (.ir-row),
+   its Bank and Vault switch 38 (.imps-swb) and its pills 36 (.ip), and tests/design.js section 8 measures every
+   control against 44. The painted shape stays the comp's: the box grows by a transparent border above and below,
+   background-clip keeps the fill inside the padding box, and a negative margin takes the room back, so nothing
+   moves and the fingertip has its 44. */
+html body.tab-imprints .ir-row,html body.tab-imprints #imp .ip{box-sizing:border-box;height:44px;min-height:44px;border-top:4px solid transparent;border-bottom:4px solid transparent;background-clip:padding-box;margin-top:-4px;margin-bottom:-4px}
+html body.tab-imprints .imps-rl .imps-swb{box-sizing:border-box;height:44px;min-height:44px;border-top:3px solid transparent;border-bottom:3px solid transparent;background-clip:padding-box;margin-top:-3px;margin-bottom:-3px}
+@media(max-width:720px){html body.tab-imprints #imp .ip{height:auto;min-height:44px;padding-top:2px;padding-bottom:2px}}
+/* a class a renderer writes and the sheet never named: the zoom readout's digits are one width each so the
+   button does not breathe as the number changes (map.js writes .bm-fitv) */
+.bm-fitv{font-variant-numeric:tabular-nums}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
@@ -15455,7 +15475,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
         5 December, his words: "I never asked for you to do that. Change it
         back to journal." It wears the four squares the Dashboard icon wore
         on the circle, since it is that door, moved onto the bar. -->
-    <button type="button" class="vt tabtop" data-tabk="0" aria-pressed="true" title="Story. Talk it through with SeaQ, and nothing else on the screen."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.1L3.5 11.7L5.8 9.1L6.5 8.4L7 8L8.1 7.5L9.4 7L10.3 6.8L11.5 6.7L12.8 6.8L13.7 6.9L14.9 7.3L16.1 7.8L16.9 8.2L17.6 8.8L19.8 11.2L20.6 12L21.2 12.3L21.4 12.2L21.5 12L21.2 11.1L20 9L19.1 7.7L18.3 6.9L17 6L15.6 5.3L13.8 4.8L12.2 4.7L10.3 4.9L8.8 5.3L7.4 6L6.2 6.8L5.3 7.6L4.8 8.2L3.8 9.7L2.9 11.2L2.6 11.9L2.7 12.2L2.8 12.2Z" fill="#7E3370"></path><path d="M2.6 12.2L2.7 12.5L3.3 13.8L4.4 15.7L5.1 16.6L6 17.4L7.7 18.4L9.1 18.9L10.6 19.2L12.2 19.3L13.7 19.1L15.2 18.7L16.6 18L17.9 17.2L18.7 16.4L19.7 15.2L20.9 13.1L21.4 12L21.3 11.8L21.2 11.8L20.7 12.1L20 12.8L18 15.2L17 16L16.2 16.4L14.6 16.9L13.4 17.2L12.2 17.3L10.9 17.2L9.7 16.9L8.8 16.6L7.7 16.1L6.4 15.2L3.9 12.5L3.4 12L2.7 11.7L2.6 11.9Z" fill="#AC5A9B"></path><path d="M12 9.7L12.5 10L13.2 10.6L13.5 11L13.8 11.6L13.9 12.2L13.9 12.7L13.6 13.4L13.3 13.8L12.8 14L12.2 14.1L11.8 14L11.3 13.9L10.9 13.7L10.3 13.1L10.1 12.7L10 12.2L10 11.5L10.2 10.8L10.7 10.1L11.2 9.8L12.3 9.4L12.4 9.1L12.3 8.8L12.1 8.7L11.6 8.7L10.8 8.8L10 9.1L9.3 9.6L8.8 10.3L8.6 10.7L8.3 11.6L8.3 12L8.3 12.9L8.5 13.3L8.9 14.2L9.2 14.5L9.8 15.1L10.2 15.3L11.1 15.7L11.6 15.7L12.4 15.7L13.3 15.4L14.7 14.4L15 14.1L15.5 13.3L15.8 12.5L15.9 12L15.8 11.1L15.5 10.2L15 9.4L14.2 8.8L13.4 8.4L12.4 8.4L11.8 8.5L11.4 8.8L11.4 9.1L11.5 9.5Z" fill="#7E3370"></path></svg><span class="n">Story</span></button>
+    <button type="button" class="vt tabtop" data-tabk="0" aria-pressed="true" title="Story. Talk it through with Source AI, and nothing else on the screen."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.1L3.5 11.7L5.8 9.1L6.5 8.4L7 8L8.1 7.5L9.4 7L10.3 6.8L11.5 6.7L12.8 6.8L13.7 6.9L14.9 7.3L16.1 7.8L16.9 8.2L17.6 8.8L19.8 11.2L20.6 12L21.2 12.3L21.4 12.2L21.5 12L21.2 11.1L20 9L19.1 7.7L18.3 6.9L17 6L15.6 5.3L13.8 4.8L12.2 4.7L10.3 4.9L8.8 5.3L7.4 6L6.2 6.8L5.3 7.6L4.8 8.2L3.8 9.7L2.9 11.2L2.6 11.9L2.7 12.2L2.8 12.2Z" fill="#7E3370"></path><path d="M2.6 12.2L2.7 12.5L3.3 13.8L4.4 15.7L5.1 16.6L6 17.4L7.7 18.4L9.1 18.9L10.6 19.2L12.2 19.3L13.7 19.1L15.2 18.7L16.6 18L17.9 17.2L18.7 16.4L19.7 15.2L20.9 13.1L21.4 12L21.3 11.8L21.2 11.8L20.7 12.1L20 12.8L18 15.2L17 16L16.2 16.4L14.6 16.9L13.4 17.2L12.2 17.3L10.9 17.2L9.7 16.9L8.8 16.6L7.7 16.1L6.4 15.2L3.9 12.5L3.4 12L2.7 11.7L2.6 11.9Z" fill="#AC5A9B"></path><path d="M12 9.7L12.5 10L13.2 10.6L13.5 11L13.8 11.6L13.9 12.2L13.9 12.7L13.6 13.4L13.3 13.8L12.8 14L12.2 14.1L11.8 14L11.3 13.9L10.9 13.7L10.3 13.1L10.1 12.7L10 12.2L10 11.5L10.2 10.8L10.7 10.1L11.2 9.8L12.3 9.4L12.4 9.1L12.3 8.8L12.1 8.7L11.6 8.7L10.8 8.8L10 9.1L9.3 9.6L8.8 10.3L8.6 10.7L8.3 11.6L8.3 12L8.3 12.9L8.5 13.3L8.9 14.2L9.2 14.5L9.8 15.1L10.2 15.3L11.1 15.7L11.6 15.7L12.4 15.7L13.3 15.4L14.7 14.4L15 14.1L15.5 13.3L15.8 12.5L15.9 12L15.8 11.1L15.5 10.2L15 9.4L14.2 8.8L13.4 8.4L12.4 8.4L11.8 8.5L11.4 8.8L11.4 9.1L11.5 9.5Z" fill="#7E3370"></path></svg><span class="n">Story</span></button>
     <button type="button" class="vt tabtop" data-tabk="17" aria-pressed="false" title="Journal. Read back what you said beside your imprints, type, and commit it."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 4.1L9.3 4.2L9.5 4.8L9.5 9L9.6 9.5L9.4 9.7L9.2 9.6L4.8 9.7L4.4 9.2L4.3 9L4.3 4.8L4.3 4.6L4.4 4.4L4.6 4.2L4.9 4.3L5.6 4.3L9.1 3.9L9.4 3.8L9.5 3.7L9.5 3.4L9.3 3.1L8.8 3L7 2.8L5.5 2.6L4.3 2.8L3.1 3.8L2.8 4.2L2.7 4.8L2.7 9.6L2.8 10.2L3.2 10.6L3.5 10.9L4 11.3L4.7 11.3L9.4 11.4L10 11.2L11.2 10.1L11.4 9.5L11.5 9.1L11.5 5.8L11.4 4.1L11 3.5L10.7 3.2L10.2 3L9.6 2.8L8.9 2.9L8.6 3.2L8.5 3.7L8.8 4Z" fill="#7E3370"></path><path d="M19.1 4.1L19.3 4.2L19.5 4.8L19.6 9L19.7 9.5L19.4 9.8L19.2 9.7L14.8 9.7L14.4 9.2L14.4 9L14.4 4.9L14.3 4.6L14.4 4.4L14.6 4.3L14.9 4.4L15.9 4.3L19.2 3.9L19.5 3.7L19.5 3.4L19.3 3.1L18.4 3L15.6 2.6L14.3 2.8L13.1 3.7L12.7 4.2L12.6 4.8L12.6 9.6L12.8 10.2L13.2 10.6L13.5 10.9L14.1 11.3L14.7 11.3L19.4 11.3L20 11.1L21.1 10.1L21.4 9.5L21.4 9L21.5 5.5L21.4 4.1L21.1 3.5L20.7 3.2L20.2 2.9L19.6 2.8L18.9 2.9L18.5 3.2L18.5 3.7L18.8 4.1Z" fill="#AC5A9B"></path><path d="M9.1 14.1L9.3 14.2L9.6 14.8L9.6 19L9.7 19.5L9.4 19.8L9.2 19.6L8.9 19.6L5.1 19.6L4.7 19.6L4.7 19.5L4.5 19.2L4.4 14.9L4.3 14.6L4.4 14.4L4.6 14.2L4.9 14.3L5.6 14.3L9.1 13.9L9.3 13.8L9.4 13.7L9.4 13.4L9.2 13.2L8 12.9L5.9 12.7L4.8 12.7L4.3 12.8L3.1 13.8L2.8 14.2L2.6 14.8L2.6 19.6L2.8 20.2L3.1 20.7L3.5 21L4 21.3L4.7 21.4L8.3 21.4L9.4 21.3L10 21.1L11.2 20.1L11.4 19.5L11.4 19L11.4 14.1L11 13.6L10.6 13.2L10.2 13L9.6 12.9L8.9 12.9L8.6 13.2L8.5 13.7L8.8 14Z" fill="#AC5A9B"></path><path d="M19.1 14.1L19.3 14.2L19.6 14.8L19.5 19L19.6 19.4L19.4 19.7L19.2 19.6L18.9 19.6L14.8 19.6L14.4 19.2L14.4 19L14.3 14.8L14.3 14.6L14.4 14.3L14.6 14.2L15.6 14.3L19.2 13.9L19.5 13.7L19.5 13.4L19.3 13.1L18.8 13L15.6 12.7L14.3 12.8L13.2 13.8L12.8 14.2L12.7 14.8L12.6 19.6L12.8 20.2L13.1 20.6L13.5 21L14 21.3L17.2 21.4L19.4 21.4L20 21.2L21.2 20.1L21.4 19.5L21.5 19.1L21.5 16.9L21.4 14.1L21 13.6L20.6 13.2L20.1 13L19.6 12.9L18.9 12.9L18.6 13.2L18.5 13.7L18.8 14Z" fill="#D896C8"></path></svg><span class="n">Journal</span></button>
     <button type="button" class="vt tabtop" data-tabk="15" aria-pressed="false" title="Imprints. Everything you hold and what you have released, with the release beside it."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.6L8 5.9L8.8 6.5L9.2 7.1L9.4 7.5L9.5 8.2L9.5 8.7L9.2 9.4L8.9 9.8L8.4 10.1L7.9 10.2L7.4 10.2L6.9 10L6.4 9.8L5.9 9.3L5.6 8.9L5.4 8.4L5.3 7.9L5.4 7.4L5.7 6.7L6.2 6L6.9 5.6L7.8 5.3L7.9 5L7.8 4.7L7.6 4.6L7.1 4.6L6.3 4.7L5.5 5L4.8 5.5L4.2 6.2L4 6.6L3.8 7L3.7 7.9L3.7 8.3L3.8 9.2L4 9.7L4.5 10.4L5.1 11.1L5.5 11.3L5.9 11.5L6.8 11.8L7.3 11.8L8.2 11.7L9 11.4L9.4 11.2L10.4 10.4L10.7 10L11.2 9.2L11.5 8.3L11.5 7.4L11.3 6.5L10.8 5.6L10.1 4.9L9.3 4.5L8.9 4.3L8.4 4.3L7.3 4.4L7 4.7L6.9 5L7 5.4Z" fill="#AC5A9B"></path><path d="M16.5 5.6L17 5.9L17.8 6.5L18.2 7L18.5 7.5L18.6 8.2L18.6 8.7L18.4 9.2L17.9 9.9L17.4 10.1L16.9 10.2L16.4 10.2L15.9 10L15.4 9.8L14.9 9.3L14.7 8.9L14.5 8.4L14.4 7.7L14.5 7.2L14.7 6.7L15 6.2L15.4 5.8L16.8 5.2L16.9 5L16.7 4.7L16.6 4.7L16.1 4.6L15.3 4.7L14.5 5L13.8 5.5L13.2 6.2L13 6.6L12.8 7L12.6 7.9L12.6 8.3L12.8 9.3L13.2 10.1L13.4 10.5L14.1 11.1L14.5 11.4L14.9 11.6L15.8 11.8L16.3 11.8L17.2 11.7L18 11.4L18.4 11.2L19.1 10.6L19.7 10L20.1 9.2L20.4 8.3L20.4 7.9L20.3 7L20 6.1L19.4 5.3L18.7 4.7L17.9 4.3L16.9 4.3L16.3 4.4L15.9 4.7L15.9 5.2L16.2 5.6Z" fill="#D896C8"></path><path d="M12 13L12.6 13.2L13.7 14L14.1 14.6L14.5 15.2L14.6 16L14.6 16.8L14.3 17.6L13.8 18.2L13.3 18.5L12.5 18.7L12 18.7L11.2 18.6L10.5 18.2L9.9 17.7L9.6 17.3L9.3 16.5L9.2 15.5L9.4 14.9L9.6 14.4L10.1 13.7L10.6 13.3L11.1 13L12.3 12.7L12.3 12.5L12.3 12.2L12.1 12.1L11.2 12L10.4 12.2L9.7 12.5L9 13L8.4 13.6L8 14.3L7.7 15.1L7.6 16L7.7 17.3L8 18.1L8.5 18.9L9.1 19.5L9.9 20L10.7 20.3L11.6 20.5L12.4 20.4L13.3 20.2L14.1 19.8L15.1 19.1L15.7 18.4L16.1 17.7L16.4 16.9L16.6 16L16.4 14.7L16.1 13.8L15.2 12.8L14.5 12.2L13.7 11.8L12.8 11.8L11.8 11.8L11.5 12.2L11.4 12.6L11.6 12.8Z" fill="#7E3370"></path></svg><span class="n">Imprints</span></button>
    </div>
@@ -16236,7 +16256,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
        named section that folds, one open at a time. Selection unfolds itself
        when the wheel is clicked. -->
   <div class="col" id="rcol"><div class="glass panel sc" id="rpanel">
-   <div class="j3-host" id="j3host"></div>
+   <div id="j3host"></div>
    <!-- THE FOLD THAT CLOSED THIS COLUMN, #rfold, is gone, 30 November: his
         "Get rid of that right panel's ability to close", on the Insight
         display. railShut in ui/ui.js answers open on every tab, so a column
@@ -16326,7 +16346,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
           conversation itself, and on the Summary since 30 November, where
           Source AI talks in place (ui/sumtalk.js, head.html .sum-hello). -->
      <button class="sum-hello" id="sumhello" type="button" aria-label="SeaQ"
-      data-tip-k="SeaQ" data-tip="Opens SeaQ on Discover, where you speak and she answers.">
+      data-tip-k="SeaQ" data-tip="Opens Source AI on Discover, where you speak and she answers.">
       <svg viewBox="0 0 88 88" aria-hidden="true"><circle class="sth-ring2" cx="44" cy="44" r="40"></circle><circle class="sth-ring" cx="44" cy="44" r="30"></circle><circle class="sth-dot" cx="44" cy="44" r="3.2"></circle></svg>
       <svg class="cqi" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-cq=""><circle class="cqi-tr" cx="12" cy="12" r="10.2"></circle><path class="cqi-tk" d="M12 5.4L12 4M17.16 7.88L18.25 7.01M18.43 13.47L19.8 13.78M14.86 17.95L15.47 19.21M9.14 17.95L8.53 19.21M5.57 13.47L4.2 13.78M6.84 7.88L5.75 7.01"></path><circle class="cqi-rg" cx="12" cy="12" r="4.2"></circle><circle class="cqi-co" cx="12" cy="12" r="1.25"></circle></svg>
       </button>
@@ -25093,7 +25113,7 @@ const CARD_STEP=[
 const CARD_BY={}; CARDSET.forEach(function(c){if(c.ax)CARD_BY[c.ax]=c;});
 const AXC_BY={}; AXCARD.forEach(function(c){if(c.ax)AXC_BY[c.ax]=c;});
 /* what the mark on a composed card says on hover and tap, one sentence */
-const AXC_AI_TIP='SeaQ wrote this card. The book has not set this axis yet, and its words replace these when it does.';
+const AXC_AI_TIP='Source AI wrote this card. The book has not set this axis yet, and its words replace these when it does.';
 /* the two the engine has no axis for, kept reachable by their own name */
 const AXC_UN=AXCARD.filter(function(c){return !c.ax;});
 
@@ -25376,7 +25396,7 @@ const C3_SHORT={
     'welcome',{s:'breathing freely',w:'breathing'},{s:'home in my body',w:'home'},
     'connected',{s:'cared for',w:'cared'},'loved','received','steady']};
 /* what the mark on a generated line says on hover and tap */
-const C3_GEN_TIP='SeaQ wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
+const C3_GEN_TIP='Source AI wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
 /* THE GENERATOR'S VERSION, 4 December, the Release flagship (R2.1). The
    words at a key moved twice under keys that did not move (c393e8f1, the
    Surprise card; b4ce1623), so a mark kept as a key alone came back with
@@ -25459,7 +25479,7 @@ function c3Gen(n,cd,pole,i){
  var tru=P.t?P.t.s+'.'
   :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
  return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+', '+id[h%id.length]+'.',
-  tru:C3_TRUTH+tru, track:null, src:'SeaQ, from the '+cd.nm, split:true,
+  tru:C3_TRUTH+tru, track:null, src:'Source AI, from the '+cd.nm, split:true,
   ai:true, gen:true, aitip:C3_GEN_TIP};}
 
 /* THE LINE AT AN ADDRESS, for one pole, at one position. A printed card
@@ -25939,8 +25959,8 @@ const QR_CUE={
  anger:['stuck'],
  unworthiness:['not good enough']};
 /* what the mark says on hover and tap, one sentence each */
-const QR_GEN_TIP='SeaQ wrote this line from the Quick Release rules. Lines without the mark are from the Quick Release set.';
-const QR_GEN_TIP_YOU='SeaQ wrote this line from the Quick Release rules, around words you typed.';
+const QR_GEN_TIP='Source AI wrote this line from the Quick Release rules. Lines without the mark are from the Quick Release set.';
+const QR_GEN_TIP_YOU='Source AI wrote this line from the Quick Release rules, around words you typed.';
 
 try{window.__at&&window.__at('engine/data/qrcanon.js');}catch(e){}
 /* ============================================================
@@ -26865,7 +26885,7 @@ var UNPACK_BASE={
     on a surface to move. "Source AI" is not an older internal name, it is his
     own name for the voice and the mark (srcMark, ui/storyui.js), and renaming
     it would be a ruling of his, not a display sweep. */
- 'seekq':'SeekQ is how SeaQ reads you, saying only what your own words back up and never bringing back a guess you said no to.',
+ 'seekq':'SeekQ is how Source AI reads you, saying only what your own words back up and never bringing back a guess you said no to.',
  /* UP AND DOWN ON THE RELEASE, 1 December. The caption under the release's
     row said these two in print; he struck it, so they are reached here, on
     hover and tap, beside CQ and DQ, which already were. */
@@ -27101,7 +27121,7 @@ var UNPACK_BASE={
  /* THE TALK TEST PANEL, 18 December (ui/talktest.js): three fixed sentences
     sent to the written reply model, each with one more layer on, so a fault
     can be pinned to the layer that adds it. The tt family is its result rows. */
- 'talk test':'Talk test sends one fixed sentence to the model behind SeaQ and plays the answer, so you can hear it is working.',
+ 'talk test':'Talk test sends one fixed sentence to the model behind Source AI and plays the answer, so you can hear it is working.',
  'plain model':'Plain model asks the model hello, can you hear me, with no rules and no checks around it.',
  'with rules':'With rules asks the same hello under the safety rules alone, with no claims check.',
  'full route':'Full route sends I feel tight in my chest when she goes quiet through the same path Talk uses, every check on.',
@@ -39101,9 +39121,9 @@ function insParasOther(sel,o){
  var ln=insLineFor(sel);
  if(ln&&insOk(ln.t)){
   cl1.push(insClause(insBook('The record says: ',ln.t,[ln.src],'',sel.kind==='seat'),1));}
- var cl2=[insClause(insSeg('Nothing in your entries is linked to this yet. SeaQ has no longer reading of it so far.',['gap:'+sel.kind],'gap'),0)];
+ var cl2=[insClause(insSeg('Nothing in your entries is linked to this yet. Source AI has no longer reading of it so far.',['gap:'+sel.kind],'gap'),0)];
  var cl3=[insClause(insRouteTo(null),0),insClause(insDoorSeg(),0)];
- var cl4=[insClause(insSeg('SeaQ has no reading yet of what this one is built from.',['gap:'+sel.kind],'gap'),0)];
+ var cl4=[insClause(insSeg('Source AI has no reading yet of what this one is built from.',['gap:'+sel.kind],'gap'),0)];
  return insFour(cl1,cl2,cl3,cl4);}
 
 /* ---------- the shared pieces of the readers below ---------- */
@@ -55430,7 +55450,7 @@ function srcModelFail(r){
    unsaved notice that went with both. The owner: "They don't get even an
    option." tests/srcmodel.js holds that none of them comes back. */
 var SRC_MODEL_SAY={
- cap:'This month’s written replies are used up. SeaQ answers from this device until the month turns.',
+ cap:'This month’s written replies are used up. Source AI answers from this device until the month turns.',
  /* WHY IT DID NOT ARRIVE, 18 December. One line, 'The written reply did not
     arrive', stood for a reply that ran past the wait, a server that refused
     the model's answer and a page with no connection, and the tally counted a
@@ -55443,8 +55463,8 @@ var SRC_MODEL_SAY={
  offline:'The server could not be reached, so this reply is from this device.',
  held:'A written reply failed the line check. This reply is from this device.',
  /* "until you choose again" came off with the switch it pointed at */
- provider:'The reply provider changed. SeaQ is answering from this device.',
- off:'Written replies are switched off on the server. SeaQ answers from this device.'
+ provider:'The reply provider changed. Source AI is answering from this device.',
+ off:'Written replies are switched off on the server. Source AI answers from this device.'
 };
 
 /* exported through engine/export.js, which loads after this file and assigns
@@ -63134,6 +63154,24 @@ function bandStack(res,level){
  var io=idx.map(function(k){return {k:k, share:s.share[k], t:T*s.share[k]};});
  return {shares:s, T:T, insideOut:io, paintOrder:io.slice().reverse()};}
 
+/* THE TORUS FROM THE SAME SEAT STATE, Avatar R14 item TR1. The aura bands and
+   the torus are generated from the one reading: the seat power that already
+   shapes the torus (torusField's s[k] = g x (.35 + .65 x ig)) sets how far the
+   return wall of the loop swings out at that seat, R14's (.90 + .10 x power), and
+   the seat's share of openness (bandShares) sets how bright its tracers burn,
+   R14's (.14 + .48 x share). A separate function, so torusField and its
+   formulas are as they were. A seat with no share (no data) has no tracer
+   (null), never 0.5 and never 0. There is no left and right in the data, so
+   nothing here is lopsided. tor is torusField's result, sh is bandShares'. */
+function torusSeatMod(tor,sh){
+ var ret=[], tr=[], k, p, s;
+ for(k=0;k<7;k++){
+  p=tor&&typeof tor.s[k]==='number'?clamp(tor.s[k],0,1):null;
+  ret[k]=p===null?1:.90+.10*p;
+  s=sh&&sh.share?sh.share[k]:null;
+  tr[k]=typeof s==='number'&&isFinite(s)?.14+.48*s:null;}
+ return {ret:ret, tracer:tr};}
+
 /* THE STAGE READ. The Avatar's centre stage asks one function for everything it
    draws, and this is it: chordOf, auricField, torusField (through chordOf),
    charLit and addrField, folded into one object and nothing else. Added 21
@@ -63258,7 +63296,7 @@ if(typeof module!=='undefined'&&module.exports){
     conflict. auricField is named here too, for the gate; the two assigns
     write the same function. */
  Object.assign(module.exports,{torusField:torusField, torusIntensity:torusIntensity, torusShapeAt:torusShapeAt,
-  torusRadiusAt:torusRadiusAt, auricField:auricField, auraAt:auraAt, chordOf:chordOf,
+  torusRadiusAt:torusRadiusAt, torusSeatMod:torusSeatMod, auricField:auricField, auraAt:auraAt, chordOf:chordOf,
   CHAR_SEAT_Y:CHAR_SEAT_Y, CHAR_POLE_FEET:CHAR_POLE_FEET, CHAR_POLE_CROWN:CHAR_POLE_CROWN,
   TORUS_BLOCK:TORUS_BLOCK, TORUS_IG0:TORUS_IG0, TORUS_EPS:TORUS_EPS, TORUS_RHO:TORUS_RHO,
   TORUS_REACH_FLOOR:TORUS_REACH_FLOOR, TORUS_V_FLOOR:TORUS_V_FLOOR, TORUS_PULL:TORUS_PULL,
@@ -66819,6 +66857,22 @@ function rbCol(p,bad){var c=cqRamp(bad?100-p:p);return 'rgb('+c[0]+','+c[1]+','+
    carrier of its sentence, read off the meaning table (engine/data/gloss.js,
    the rail context) and never written here, so the tooltip, the screen
    reader's name and the gate all read the same sentence. */
+/* THE RAIL'S TRACED ART, from the approved Field comp (flat_flat_r14_field, round 14, rule 284: one to one).
+   Flow, Shadow (the comp's DQ mark), Positive, and the Energy Awareness and Will marks were drawn by hand
+   here and differed from the comp. These are the comp's own path data, unchanged, one entry a tone layer
+   (dark, middle, light), each drawn in the row's own colour (currentColor), the lighter layers a step
+   fainter. A hairline brush trace is already thin, so it is filled and never stroked a second time.
+   Every surface that carries one of these five marks reads it from here (railArt), so the set stays one
+   family: the Field rail, the Body overview's Flow key, the Avatar dials, the plans page's Shadow. */
+var RAIL_ART={
+ flow:[["M2.71 6.93L3.06 6.81L3.37 6.64L3.67 6.47L3.97 6.32L4.28 6.18L4.58 6.07L4.88 5.99L5.17 5.95L5.44 5.95L5.70 5.99L5.93 6.07L6.15 6.16L6.37 6.29L6.60 6.43L6.83 6.59L7.07 6.77L7.31 6.96L7.56 7.17L7.81 7.38L8.07 7.61L8.35 7.84L8.63 8.07L8.93 8.30L9.24 8.53L9.58 8.75L9.95 8.96L10.35 9.14L10.79 9.29L11.26 9.38L11.75 9.41L12.24 9.36L12.71 9.25L13.14 9.08L13.53 8.88L13.89 8.66L14.22 8.43L14.53 8.20L14.83 7.96L15.11 7.73L15.39 7.50L15.66 7.27L15.93 7.05L16.19 6.83L16.46 6.64L16.73 6.46L17.00 6.30L17.27 6.16L17.54 6.06L17.80 5.99L18.06 5.96L18.30 5.97L18.55 5.99L18.81 6.05L19.07 6.12L19.34 6.22L19.63 6.34L19.92 6.48L20.22 6.63L20.52 6.78L20.85 6.93L21.23 7.01L21.33 7.06L21.43 7.06L21.53 7.03L21.61 6.97L21.66 6.87L21.66 6.77L21.63 6.67L21.57 6.59L21.40 6.23L21.17 5.94L20.91 5.67L20.63 5.41L20.33 5.17L20.00 4.94L19.63 4.75L19.23 4.59L18.80 4.48L18.35 4.44L17.89 4.47L17.45 4.57L17.04 4.72L16.66 4.90L16.31 5.10L15.98 5.31L15.67 5.53L15.37 5.75L15.08 5.97L14.79 6.18L14.51 6.39L14.24 6.60L13.96 6.80L13.68 6.97L13.40 7.13L13.13 7.26L12.85 7.36L12.59 7.41L12.34 7.43L12.11 7.41L11.89 7.37L11.69 7.30L11.48 7.21L11.26 7.10L11.03 6.97L10.80 6.82L10.55 6.65L10.29 6.46L10.03 6.26L9.76 6.06L9.48 5.85L9.19 5.63L8.88 5.42L8.56 5.20L8.22 5.00L7.86 4.80L7.47 4.63L7.05 4.49L6.59 4.40L6.12 4.37L5.65 4.41L5.21 4.52L4.79 4.68L4.42 4.88L4.08 5.10L3.77 5.33L3.47 5.58L3.20 5.83L2.94 6.09L2.69 6.35L2.49 6.67L2.45 6.72L2.43 6.78L2.44 6.85L2.47 6.91L2.52 6.95L2.58 6.97L2.65 6.96Z",1],["M2.71 12.14L3.06 12.01L3.37 11.84L3.67 11.67L3.97 11.51L4.27 11.37L4.57 11.26L4.87 11.17L5.16 11.12L5.43 11.11L5.69 11.14L5.94 11.21L6.17 11.30L6.40 11.42L6.63 11.56L6.87 11.72L7.12 11.89L7.36 12.09L7.61 12.30L7.86 12.51L8.12 12.74L8.39 12.97L8.67 13.21L8.96 13.45L9.27 13.68L9.60 13.91L9.97 14.12L10.36 14.32L10.79 14.48L11.26 14.58L11.75 14.62L12.24 14.58L12.72 14.48L13.15 14.32L13.55 14.12L13.91 13.90L14.25 13.68L14.56 13.44L14.86 13.21L15.14 12.97L15.43 12.75L15.70 12.52L15.96 12.30L16.23 12.08L16.49 11.88L16.76 11.70L17.03 11.54L17.29 11.41L17.56 11.31L17.82 11.24L18.06 11.20L18.30 11.20L18.55 11.22L18.80 11.27L19.06 11.34L19.34 11.43L19.63 11.54L19.92 11.68L20.22 11.82L20.53 11.97L20.86 12.12L21.24 12.20L21.33 12.24L21.43 12.25L21.52 12.22L21.60 12.16L21.64 12.07L21.65 11.97L21.62 11.88L21.56 11.80L21.39 11.44L21.16 11.15L20.90 10.88L20.63 10.62L20.33 10.37L20.00 10.14L19.64 9.93L19.24 9.77L18.80 9.65L18.35 9.61L17.88 9.63L17.44 9.73L17.02 9.87L16.64 10.05L16.28 10.25L15.95 10.46L15.63 10.68L15.33 10.90L15.04 11.12L14.75 11.33L14.47 11.55L14.20 11.76L13.92 11.95L13.65 12.13L13.38 12.29L13.10 12.42L12.84 12.52L12.58 12.58L12.33 12.61L12.11 12.60L11.89 12.56L11.69 12.50L11.48 12.42L11.25 12.32L11.02 12.20L10.77 12.05L10.52 11.89L10.25 11.71L9.98 11.52L9.71 11.32L9.42 11.11L9.13 10.90L8.83 10.69L8.51 10.47L8.17 10.27L7.82 10.08L7.43 9.90L7.02 9.76L6.58 9.66L6.12 9.63L5.65 9.66L5.21 9.76L4.80 9.91L4.43 10.10L4.09 10.31L3.77 10.54L3.48 10.78L3.20 11.03L2.94 11.28L2.69 11.55L2.49 11.86L2.45 11.91L2.42 11.98L2.43 12.05L2.46 12.11L2.51 12.15L2.58 12.18L2.65 12.17Z",0.78],["M2.70 17.33L3.05 17.20L3.36 17.03L3.66 16.86L3.96 16.70L4.26 16.56L4.57 16.45L4.87 16.36L5.16 16.32L5.44 16.32L5.70 16.36L5.94 16.43L6.16 16.53L6.38 16.66L6.61 16.80L6.84 16.97L7.08 17.15L7.32 17.35L7.56 17.56L7.81 17.78L8.07 18.01L8.33 18.25L8.61 18.49L8.91 18.72L9.22 18.96L9.56 19.18L9.93 19.40L10.33 19.59L10.77 19.74L11.25 19.84L11.75 19.86L12.25 19.82L12.72 19.70L13.16 19.53L13.55 19.32L13.91 19.10L14.24 18.87L14.55 18.63L14.84 18.39L15.12 18.15L15.40 17.92L15.67 17.69L15.93 17.46L16.20 17.24L16.46 17.04L16.73 16.86L17.00 16.69L17.27 16.55L17.54 16.45L17.80 16.38L18.05 16.34L18.31 16.34L18.56 16.37L18.82 16.42L19.08 16.49L19.36 16.59L19.64 16.72L19.93 16.85L20.23 17.01L20.54 17.16L20.86 17.31L21.24 17.40L21.33 17.44L21.43 17.45L21.52 17.42L21.60 17.36L21.64 17.27L21.65 17.17L21.62 17.08L21.56 17.00L21.39 16.65L21.15 16.36L20.89 16.10L20.62 15.84L20.31 15.60L19.98 15.37L19.62 15.18L19.22 15.02L18.79 14.91L18.35 14.87L17.89 14.89L17.45 14.99L17.04 15.13L16.67 15.30L16.31 15.50L15.98 15.71L15.67 15.92L15.36 16.14L15.07 16.36L14.78 16.57L14.50 16.78L14.22 16.98L13.94 17.17L13.66 17.35L13.38 17.50L13.11 17.62L12.83 17.72L12.57 17.77L12.33 17.78L12.11 17.76L11.90 17.71L11.70 17.64L11.50 17.56L11.28 17.45L11.06 17.33L10.82 17.18L10.57 17.02L10.31 16.84L10.04 16.65L9.77 16.44L9.48 16.24L9.19 16.03L8.88 15.82L8.56 15.61L8.21 15.41L7.85 15.22L7.46 15.06L7.04 14.92L6.59 14.83L6.12 14.80L5.65 14.85L5.21 14.95L4.80 15.11L4.43 15.31L4.09 15.52L3.78 15.75L3.49 15.99L3.21 16.24L2.95 16.50L2.70 16.76L2.50 17.07L2.46 17.12L2.44 17.18L2.44 17.25L2.47 17.30L2.52 17.34L2.58 17.36L2.65 17.36Z",0.52]],
+ shadow:[["M2.21 10.67L2.29 11.08L2.45 11.41L2.62 11.72L2.81 12.03L3.67 12.46L4.38 11.71L4.53 11.36L4.66 11.03L4.78 10.70L4.91 10.37L5.03 10.04L5.14 9.71L5.25 9.37L5.36 9.04L5.46 8.70L5.57 8.36L5.66 8.03L5.11 8.24L3.98 8.29L4.14 8.55L4.32 8.85L4.50 9.15L4.68 9.45L4.91 9.82L6.35 10.16L7.02 9.37L7.13 9.04L7.24 8.70L7.34 8.37L7.45 8.03L7.56 7.69L7.66 7.36L7.76 7.02L7.85 6.70L7.03 6.98L6.47 6.76L6.62 7.08L6.77 7.40L6.93 7.72L7.09 8.04L7.26 8.35L7.43 8.66L7.62 8.97L7.83 9.27L8.15 9.52L8.21 9.61L8.29 9.67L8.39 9.70L8.49 9.68L8.58 9.63L8.64 9.55L8.66 9.45L8.65 9.35L8.73 8.94L8.70 8.58L8.65 8.22L8.59 7.87L8.52 7.52L8.44 7.18L8.36 6.83L8.27 6.49L8.18 6.15L7.39 5.27L6.33 6.11L6.18 6.45L6.04 6.78L5.91 7.10L5.78 7.43L5.64 7.76L5.51 8.08L5.38 8.41L5.25 8.74L5.69 8.61L6.79 8.54L6.66 8.30L6.49 7.99L6.31 7.68L6.14 7.38L5.94 7.03L4.47 6.61L3.73 7.50L3.65 7.84L3.56 8.19L3.48 8.53L3.41 8.87L3.34 9.22L3.27 9.56L3.20 9.91L3.14 10.26L3.08 10.61L3.03 10.96L2.99 11.29L3.50 11.14L3.89 11.05L3.60 10.84L3.30 10.63L2.99 10.44L2.59 10.33L2.51 10.27L2.41 10.24L2.31 10.26L2.23 10.31L2.17 10.39L2.14 10.49L2.16 10.59Z",1],["M9.36 7.45L9.22 7.86L9.21 8.23L9.22 8.60L9.24 8.96L9.27 9.33L9.30 9.68L9.34 10.04L9.39 10.40L9.45 10.75L9.51 11.10L9.58 11.45L9.66 11.87L10.81 12.79L11.68 12.08L11.93 11.82L12.17 11.56L12.36 11.31L11.50 11.54L11.02 11.16L11.12 11.51L11.22 11.85L11.32 12.19L11.43 12.53L11.53 12.87L11.64 13.21L11.75 13.55L11.86 13.89L11.98 14.23L12.10 14.57L12.22 14.90L12.46 15.54L13.65 15.46L13.99 15.09L14.17 14.78L14.33 14.46L14.49 14.13L14.56 13.73L14.59 13.66L14.60 13.58L14.57 13.51L14.52 13.45L14.45 13.42L14.37 13.41L14.30 13.44L14.24 13.49L13.88 13.66L13.60 13.90L13.34 14.14L13.08 14.40L12.99 14.59L13.86 14.52L13.93 14.47L13.87 14.11L13.81 13.76L13.75 13.41L13.69 13.06L13.62 12.71L13.55 12.36L13.48 12.01L13.41 11.66L13.33 11.31L13.26 10.96L13.18 10.61L12.52 9.55L11.22 10.15L10.93 10.43L10.69 10.69L10.46 10.96L10.85 10.78L11.77 11.16L11.67 10.89L11.55 10.55L11.43 10.22L11.30 9.88L11.16 9.55L11.02 9.22L10.87 8.89L10.71 8.56L10.54 8.24L10.36 7.92L10.16 7.61L9.84 7.32L9.80 7.23L9.73 7.17L9.63 7.14L9.53 7.15L9.45 7.19L9.38 7.26L9.35 7.36Z",0.78],["M15.79 17.65L16.10 17.40L16.32 17.10L16.52 16.81L16.72 16.50L16.91 16.20L17.10 15.89L17.29 15.58L17.04 15.61L16.07 15.63L16.16 15.90L16.27 16.24L16.40 16.58L16.52 16.91L16.65 17.25L16.78 17.58L17.21 18.31L18.89 17.77L19.12 17.29L19.23 16.95L19.33 16.61L19.43 16.27L19.54 15.93L19.63 15.58L19.73 15.24L19.83 14.90L19.92 14.55L20.00 14.23L19.25 14.58L18.56 14.58L18.79 14.85L19.02 15.13L19.25 15.40L19.76 15.90L21.13 15.40L21.37 14.87L21.44 14.51L21.50 14.16L21.57 13.81L21.63 13.46L21.69 13.10L21.75 12.75L21.80 12.39L21.84 12.04L21.88 11.68L21.91 11.32L21.92 10.95L21.83 10.56L21.83 10.47L21.80 10.38L21.74 10.31L21.66 10.27L21.57 10.27L21.48 10.30L21.41 10.36L21.37 10.44L21.11 10.74L20.94 11.07L20.79 11.40L20.65 11.73L20.52 12.07L20.39 12.40L20.27 12.74L20.15 13.08L20.04 13.42L19.92 13.76L19.81 14.10L19.71 14.44L19.77 14.60L20.84 14.20L20.91 14.13L20.71 13.84L20.51 13.55L20.30 13.25L19.18 12.68L18.21 13.63L18.08 13.99L17.96 14.33L17.85 14.67L17.74 15.01L17.63 15.35L17.53 15.69L17.42 16.03L17.32 16.37L17.22 16.72L17.24 16.93L18.68 16.58L18.82 16.66L18.66 16.34L18.49 16.03L18.32 15.71L18.15 15.40L17.98 15.08L17.77 14.70L16.51 14.31L15.97 14.99L15.86 15.33L15.75 15.67L15.65 16.02L15.56 16.37L15.47 16.72L15.40 17.08L15.41 17.48L15.39 17.56L15.40 17.64L15.45 17.71L15.51 17.76L15.59 17.78L15.68 17.76L15.75 17.72Z",1],["M3.00 19.74L3.35 19.85L3.71 19.90L4.06 19.94L4.41 19.98L4.76 20.01L5.12 20.04L5.47 20.06L5.82 20.09L6.18 20.11L6.53 20.13L6.88 20.14L7.24 20.16L7.59 20.17L7.94 20.19L8.29 20.20L8.65 20.21L9.00 20.21L9.35 20.22L9.71 20.22L10.06 20.23L10.41 20.23L10.76 20.23L11.12 20.23L11.47 20.22L11.82 20.22L12.18 20.22L12.53 20.21L12.88 20.21L13.24 20.20L13.59 20.20L13.94 20.19L14.29 20.18L14.65 20.18L15.00 20.17L15.35 20.16L15.71 20.15L16.06 20.14L16.41 20.13L16.76 20.12L17.12 20.11L17.47 20.09L17.82 20.08L18.18 20.06L18.53 20.04L18.88 20.02L19.24 20.00L19.59 19.97L19.94 19.94L20.29 19.90L20.65 19.85L21.00 19.74L21.06 19.73L21.10 19.70L21.13 19.66L21.14 19.60L21.13 19.54L21.10 19.50L21.06 19.47L21.00 19.46L20.65 19.35L20.29 19.30L19.94 19.26L19.59 19.23L19.24 19.20L18.88 19.18L18.53 19.16L18.18 19.14L17.82 19.12L17.47 19.11L17.12 19.09L16.76 19.08L16.41 19.07L16.06 19.06L15.71 19.05L15.35 19.04L15.00 19.03L14.65 19.02L14.29 19.02L13.94 19.01L13.59 19.00L13.24 19.00L12.88 18.99L12.53 18.99L12.18 18.98L11.82 18.98L11.47 18.98L11.12 18.97L10.76 18.97L10.41 18.97L10.06 18.97L9.71 18.98L9.35 18.98L9.00 18.99L8.65 18.99L8.29 19.00L7.94 19.01L7.59 19.03L7.24 19.04L6.88 19.06L6.53 19.07L6.18 19.09L5.82 19.11L5.47 19.14L5.12 19.16L4.76 19.19L4.41 19.22L4.06 19.26L3.71 19.30L3.35 19.35L3.00 19.46L2.95 19.47L2.90 19.50L2.87 19.55L2.86 19.60L2.87 19.65L2.90 19.70L2.95 19.73Z",0.52]],
+ halo:[["M20.93 9.37L20.72 9.65L20.58 9.88L20.42 10.11L20.24 10.32L20.02 10.51L19.77 10.70L19.49 10.85L19.20 10.97L18.90 11.08L18.59 11.18L18.28 11.28L17.96 11.36L17.64 11.44L17.32 11.51L16.99 11.58L16.67 11.64L16.34 11.69L16.01 11.74L15.68 11.79L15.35 11.83L15.02 11.87L14.68 11.90L14.35 11.93L14.02 11.96L13.68 11.98L13.35 12.00L13.01 12.01L12.67 12.02L12.33 12.03L12.00 12.03L11.67 12.03L11.33 12.02L10.99 12.01L10.65 11.99L10.32 11.97L9.98 11.95L9.65 11.92L9.32 11.88L8.99 11.85L8.66 11.80L8.33 11.75L8.00 11.69L7.67 11.63L7.35 11.56L7.03 11.49L6.72 11.40L6.40 11.32L6.10 11.22L5.79 11.12L5.50 11.01L5.20 10.89L4.92 10.77L4.66 10.63L4.40 10.49L4.15 10.33L3.92 10.18L3.72 10.02L3.52 9.84L3.34 9.64L3.10 9.37L3.06 9.25L2.98 9.17L2.88 9.11L2.77 9.10L2.65 9.14L2.57 9.22L2.51 9.32L2.50 9.43L2.34 9.86L2.39 10.34L2.54 10.78L2.76 11.18L3.03 11.53L3.33 11.84L3.63 12.11L3.97 12.37L4.31 12.59L4.65 12.79L5.00 12.97L5.35 13.13L5.71 13.28L6.07 13.42L6.44 13.55L6.80 13.66L7.17 13.76L7.54 13.85L7.90 13.94L8.28 14.01L8.64 14.08L9.02 14.14L9.39 14.20L9.76 14.24L10.13 14.28L10.51 14.31L10.88 14.33L11.25 14.35L11.62 14.36L12.00 14.37L12.38 14.36L12.75 14.35L13.12 14.33L13.49 14.31L13.87 14.27L14.24 14.23L14.61 14.18L14.98 14.12L15.35 14.06L15.72 13.98L16.09 13.90L16.45 13.80L16.82 13.70L17.18 13.58L17.54 13.45L17.89 13.31L18.24 13.16L18.59 12.99L18.93 12.81L19.27 12.61L19.59 12.40L19.91 12.16L20.22 11.90L20.50 11.62L20.80 11.35L21.08 11.05L21.33 10.69L21.51 10.29L21.60 9.85L21.47 9.43L21.46 9.33L21.41 9.23L21.33 9.16L21.23 9.13L21.13 9.14L21.03 9.19L20.96 9.27Z",1],["M3.01 9.19L3.21 8.91L3.37 8.66L3.56 8.43L3.78 8.21L4.03 8.00L4.30 7.82L4.59 7.68L4.89 7.54L5.19 7.41L5.50 7.30L5.82 7.19L6.14 7.09L6.46 7.01L6.79 6.92L7.12 6.85L7.45 6.78L7.78 6.73L8.11 6.67L8.45 6.62L8.79 6.58L9.12 6.55L9.46 6.51L9.80 6.49L10.14 6.47L10.47 6.45L10.81 6.45L11.15 6.44L11.49 6.44L11.83 6.44L12.17 6.45L12.51 6.47L12.85 6.48L13.18 6.51L13.52 6.53L13.85 6.56L14.19 6.59L14.52 6.63L14.86 6.68L15.19 6.72L15.52 6.78L15.85 6.83L16.18 6.89L16.51 6.96L16.83 7.03L17.16 7.10L17.48 7.19L17.79 7.28L18.10 7.38L18.42 7.48L18.72 7.59L19.01 7.72L19.30 7.85L19.58 7.99L19.85 8.15L20.10 8.32L20.34 8.51L20.55 8.71L20.75 8.93L20.98 9.19L21.01 9.26L21.08 9.32L21.15 9.34L21.23 9.33L21.31 9.30L21.36 9.24L21.38 9.16L21.38 9.08L21.42 8.67L21.30 8.26L21.10 7.88L20.86 7.55L20.60 7.25L20.31 6.98L19.99 6.73L19.67 6.52L19.35 6.31L19.01 6.13L18.67 5.96L18.32 5.81L17.98 5.67L17.62 5.54L17.27 5.43L16.91 5.32L16.55 5.23L16.19 5.14L15.83 5.07L15.47 5.00L15.11 4.94L14.74 4.89L14.38 4.85L14.01 4.81L13.65 4.79L13.28 4.77L12.91 4.75L12.55 4.75L12.18 4.75L11.82 4.76L11.45 4.78L11.09 4.80L10.72 4.83L10.36 4.86L10.00 4.91L9.63 4.95L9.27 5.01L8.91 5.07L8.55 5.14L8.20 5.22L7.84 5.30L7.48 5.39L7.13 5.49L6.78 5.60L6.43 5.72L6.08 5.85L5.74 5.99L5.40 6.15L5.07 6.31L4.74 6.49L4.42 6.69L4.11 6.91L3.82 7.15L3.53 7.40L3.25 7.67L2.99 7.96L2.78 8.30L2.62 8.68L2.64 9.08L2.63 9.16L2.66 9.23L2.70 9.28L2.77 9.32L2.85 9.32L2.92 9.30L2.97 9.25Z",0.78],["M8.35 18.79L8.63 19.13L8.93 19.34L9.23 19.52L9.55 19.70L9.88 19.85L10.22 19.99L10.59 20.10L10.97 20.18L11.37 20.23L11.79 20.24L12.21 20.21L12.61 20.14L13.00 20.05L13.37 19.94L13.73 19.82L14.08 19.68L14.41 19.54L14.73 19.40L15.05 19.24L15.36 19.07L15.64 18.77L15.71 18.74L15.75 18.69L15.78 18.63L15.77 18.56L15.74 18.49L15.69 18.45L15.63 18.42L15.56 18.43L15.16 18.30L14.79 18.31L14.43 18.35L14.07 18.40L13.73 18.46L13.39 18.51L13.07 18.55L12.75 18.58L12.44 18.59L12.15 18.58L11.86 18.55L11.57 18.50L11.28 18.45L10.97 18.39L10.65 18.34L10.32 18.29L9.97 18.25L9.61 18.22L9.24 18.21L8.86 18.24L8.45 18.41L8.37 18.40L8.30 18.43L8.24 18.48L8.21 18.55L8.20 18.63L8.23 18.70L8.28 18.76Z",0.52]],
+ awareness:[["M2.42 17.23L2.78 17.33L3.14 17.42L3.50 17.50L3.86 17.55L4.22 17.57L4.57 17.57L4.93 17.57L5.29 17.57L5.64 17.57L6.00 17.57L6.35 17.56L6.71 17.55L7.06 17.54L7.42 17.53L7.77 17.51L8.13 17.49L8.48 17.47L8.83 17.45L9.18 17.43L9.54 17.41L9.89 17.38L10.24 17.36L10.60 17.34L10.95 17.32L11.30 17.30L11.65 17.29L12.00 17.27L12.36 17.25L12.71 17.23L13.06 17.21L13.41 17.19L13.77 17.18L14.12 17.16L14.47 17.14L14.83 17.13L15.18 17.11L15.54 17.10L15.89 17.08L16.25 17.07L16.60 17.05L16.96 17.03L17.32 17.02L17.67 17.00L18.03 16.98L18.38 16.96L18.74 16.94L19.10 16.92L19.45 16.89L19.81 16.87L20.17 16.84L20.52 16.81L20.88 16.78L21.24 16.75L21.60 16.71L21.68 16.70L21.75 16.65L21.80 16.59L21.81 16.50L21.80 16.42L21.75 16.35L21.69 16.30L21.60 16.29L21.25 16.24L20.90 16.19L20.54 16.14L20.19 16.09L19.83 16.04L19.48 16.00L19.12 15.95L18.77 15.91L18.42 15.87L18.06 15.83L17.71 15.79L17.35 15.75L17.00 15.71L16.64 15.68L16.28 15.64L15.93 15.61L15.57 15.58L15.22 15.55L14.86 15.52L14.50 15.49L14.14 15.46L13.79 15.44L13.43 15.41L13.07 15.39L12.71 15.37L12.35 15.35L11.99 15.33L11.63 15.32L11.28 15.31L10.92 15.30L10.56 15.30L10.20 15.29L9.84 15.29L9.48 15.28L9.12 15.28L8.76 15.27L8.41 15.27L8.05 15.28L7.69 15.29L7.33 15.30L6.98 15.31L6.62 15.33L6.27 15.35L5.91 15.37L5.56 15.39L5.20 15.42L4.85 15.45L4.49 15.48L4.14 15.50L3.78 15.55L3.43 15.63L3.08 15.73L2.73 15.85L2.38 15.97L2.14 16.03L1.94 16.17L1.81 16.38L1.77 16.62L1.83 16.86L1.97 17.06L2.18 17.19Z",1],["M6.56 16.43L6.67 16.10L6.79 15.80L6.91 15.52L7.01 15.25L7.08 14.95L7.16 14.67L7.25 14.40L7.37 14.12L7.48 13.85L7.62 13.59L7.78 13.33L7.93 13.08L8.12 12.84L8.31 12.60L8.51 12.37L8.73 12.16L8.99 12.00L9.25 11.85L9.53 11.71L9.81 11.59L10.09 11.50L10.38 11.40L10.67 11.32L10.96 11.27L11.26 11.22L11.55 11.20L11.84 11.19L12.16 11.19L12.45 11.21L12.73 11.26L13.04 11.31L13.32 11.38L13.60 11.48L13.88 11.58L14.15 11.70L14.40 11.84L14.66 11.99L14.90 12.15L15.13 12.33L15.36 12.53L15.56 12.73L15.76 12.95L15.95 13.18L16.11 13.41L16.27 13.66L16.41 13.91L16.53 14.16L16.66 14.43L16.83 14.68L16.99 14.93L17.14 15.21L17.30 15.48L17.44 15.77L17.57 16.09L17.69 16.42L17.73 16.62L17.85 16.78L18.02 16.88L18.22 16.91L18.42 16.87L18.58 16.75L18.68 16.58L18.71 16.38L18.80 16.01L18.87 15.62L18.92 15.20L18.92 14.79L18.90 14.38L18.85 13.95L18.75 13.54L18.59 13.17L18.38 12.79L18.15 12.44L17.91 12.11L17.65 11.78L17.37 11.47L17.07 11.18L16.76 10.91L16.43 10.66L16.09 10.42L15.73 10.20L15.38 10.01L15.00 9.83L14.61 9.67L14.23 9.54L13.83 9.43L13.42 9.34L13.03 9.28L12.62 9.23L12.20 9.22L11.80 9.22L11.39 9.25L10.97 9.31L10.58 9.38L10.18 9.49L9.79 9.62L9.42 9.76L9.04 9.93L8.69 10.13L8.35 10.33L8.01 10.57L7.70 10.83L7.38 11.06L7.05 11.31L6.76 11.59L6.47 11.88L6.20 12.19L5.96 12.51L5.72 12.85L5.51 13.22L5.34 13.58L5.17 13.96L5.03 14.36L4.92 14.75L4.87 15.17L4.90 15.59L4.96 15.99L5.04 16.37L5.09 16.66L5.24 16.91L5.48 17.09L5.77 17.16L6.06 17.11L6.31 16.96L6.49 16.72Z",0.78],["M11.23 4.00L11.15 4.33L11.09 4.65L11.08 4.97L11.11 5.30L11.14 5.62L11.16 5.95L11.17 6.27L11.20 6.60L11.26 6.91L11.43 7.17L11.69 7.34L12.00 7.40L12.31 7.34L12.57 7.17L12.74 6.91L12.80 6.60L12.83 6.27L12.84 5.95L12.86 5.62L12.89 5.30L12.92 4.97L12.91 4.65L12.85 4.33L12.77 4.00L12.71 3.70L12.55 3.45L12.30 3.29L12.00 3.23L11.70 3.29L11.45 3.45L11.29 3.70Z",0.52],["M4.78 7.75L4.90 8.02L5.04 8.27L5.22 8.49L5.43 8.68L5.64 8.87L5.85 9.07L6.04 9.28L6.25 9.47L6.52 9.67L6.85 9.76L7.18 9.72L7.47 9.55L7.67 9.28L7.76 8.95L7.72 8.62L7.55 8.33L7.38 8.10L7.20 7.88L7.03 7.65L6.87 7.42L6.70 7.18L6.51 6.98L6.28 6.80L6.02 6.65L5.77 6.45L5.45 6.37L5.13 6.41L4.85 6.58L4.65 6.83L4.57 7.15L4.61 7.47Z",0.52],["M18.15 6.80L17.91 6.97L17.70 7.16L17.50 7.37L17.33 7.59L17.16 7.82L16.98 8.04L16.80 8.26L16.63 8.49L16.51 8.70L16.48 8.94L16.54 9.17L16.69 9.37L16.90 9.49L17.14 9.52L17.37 9.46L17.57 9.31L17.77 9.11L17.97 8.91L18.16 8.71L18.37 8.51L18.57 8.31L18.75 8.09L18.91 7.85L19.05 7.60L19.17 7.40L19.20 7.16L19.14 6.94L19.00 6.75L18.80 6.63L18.56 6.60L18.34 6.66Z",0.52]],
+ will:[["M12.29 20.60L12.36 20.24L12.43 19.89L12.50 19.53L12.57 19.18L12.64 18.82L12.70 18.47L12.77 18.11L12.83 17.76L12.89 17.40L12.94 17.04L12.99 16.69L13.04 16.33L13.09 15.98L13.13 15.62L13.17 15.27L13.21 14.91L13.24 14.56L13.27 14.20L13.29 13.84L13.31 13.49L13.33 13.13L13.35 12.78L13.36 12.42L13.37 12.07L13.37 11.71L13.37 11.36L13.39 11.00L13.40 10.64L13.41 10.29L13.43 9.93L13.44 9.58L13.45 9.22L13.46 8.87L13.46 8.51L13.47 8.16L13.47 7.80L13.47 7.44L13.46 7.09L13.46 6.73L13.45 6.38L13.44 6.02L13.38 5.67L13.27 5.31L13.11 4.96L12.92 4.60L12.85 4.25L12.65 3.95L12.35 3.75L12.00 3.68L11.65 3.75L11.35 3.95L11.15 4.25L11.08 4.60L10.89 4.96L10.73 5.31L10.62 5.67L10.56 6.02L10.55 6.38L10.54 6.73L10.54 7.09L10.53 7.44L10.53 7.80L10.53 8.16L10.54 8.51L10.54 8.87L10.55 9.22L10.56 9.58L10.57 9.93L10.59 10.29L10.60 10.64L10.61 11.00L10.63 11.36L10.63 11.71L10.63 12.07L10.64 12.42L10.65 12.78L10.67 13.13L10.69 13.49L10.71 13.84L10.73 14.20L10.76 14.56L10.79 14.91L10.83 15.27L10.87 15.62L10.91 15.98L10.96 16.33L11.01 16.69L11.06 17.04L11.11 17.40L11.17 17.76L11.23 18.11L11.30 18.47L11.36 18.82L11.43 19.18L11.50 19.53L11.57 19.89L11.64 20.24L11.71 20.60L11.74 20.71L11.80 20.80L11.89 20.86L12.00 20.89L12.11 20.86L12.20 20.80L12.26 20.71Z",1],["M7.94 8.92L8.31 8.77L8.61 8.54L8.89 8.29L9.16 8.04L9.41 7.77L9.65 7.51L9.89 7.24L10.11 6.97L10.34 6.70L10.55 6.43L10.76 6.17L10.96 5.92L11.17 5.67L11.35 5.44L11.53 5.23L11.75 5.12L11.93 5.12L12.00 5.20L12.01 5.29L12.10 5.37L12.26 5.48L12.45 5.64L12.65 5.83L12.87 6.06L13.08 6.30L13.30 6.54L13.52 6.80L13.74 7.07L13.97 7.33L14.20 7.60L14.45 7.87L14.70 8.14L14.97 8.39L15.26 8.64L15.57 8.86L16.00 8.97L16.08 9.04L16.18 9.07L16.28 9.05L16.37 9.00L16.44 8.92L16.47 8.82L16.45 8.72L16.40 8.63L16.37 8.20L16.24 7.87L16.10 7.55L15.96 7.24L15.80 6.93L15.64 6.61L15.48 6.30L15.30 5.98L15.12 5.67L14.93 5.35L14.72 5.03L14.50 4.72L14.26 4.40L13.98 4.08L13.64 3.76L13.22 3.47L12.68 3.24L12.00 3.20L11.37 3.41L10.92 3.71L10.56 4.02L10.22 4.28L9.92 4.56L9.67 4.86L9.44 5.16L9.22 5.46L9.02 5.77L8.84 6.08L8.66 6.39L8.50 6.71L8.34 7.02L8.18 7.34L8.03 7.66L7.89 7.97L7.75 8.30L7.66 8.68L7.62 8.74L7.61 8.81L7.63 8.89L7.68 8.94L7.74 8.98L7.81 8.99L7.89 8.97Z",0.78],["M5.41 21.63L5.77 21.79L6.13 21.93L6.49 22.01L6.84 22.03L7.20 22.05L7.56 22.06L7.91 22.07L8.27 22.08L8.63 22.08L8.98 22.07L9.34 22.06L9.70 22.04L10.05 22.01L10.41 21.98L10.77 21.95L11.12 21.93L11.48 21.91L11.84 21.88L12.19 21.85L12.55 21.81L12.91 21.78L13.26 21.74L13.62 21.70L13.97 21.67L14.33 21.63L14.69 21.59L15.04 21.55L15.40 21.50L15.76 21.46L16.11 21.41L16.47 21.36L16.82 21.31L17.18 21.26L17.54 21.20L17.89 21.14L18.25 21.08L18.60 21.01L18.68 20.99L18.75 20.95L18.80 20.88L18.81 20.80L18.79 20.72L18.75 20.65L18.68 20.60L18.60 20.59L18.24 20.53L17.88 20.48L17.52 20.43L17.17 20.39L16.81 20.34L16.45 20.30L16.09 20.26L15.74 20.23L15.38 20.19L15.02 20.16L14.66 20.13L14.31 20.10L13.95 20.07L13.59 20.05L13.24 20.02L12.88 19.99L12.52 19.97L12.16 19.95L11.81 19.93L11.45 19.91L11.09 19.90L10.74 19.88L10.38 19.86L10.02 19.85L9.66 19.83L9.31 19.83L8.95 19.82L8.59 19.83L8.24 19.84L7.88 19.85L7.52 19.87L7.17 19.90L6.81 19.92L6.45 19.96L6.10 20.05L5.74 20.20L5.39 20.37L5.15 20.42L4.95 20.56L4.81 20.77L4.77 21.01L4.82 21.25L4.96 21.45L5.17 21.59Z",0.52]]};
+function railArt(k){
+ var a=RAIL_ART[k]; if(!a)return '';
+ return a.map(function(l){return '<path d="'+l[0]+'" fill="currentColor" stroke="none"'+(l[1]<1?' fill-opacity="'+l[1]+'"':'')+'/>';}).join('');}
 var RB_IC={cq:'<path d="M3 9c3-3.5 6 3.5 9 0s6 3.5 9 0M3 15c3-3.5 6 3.5 9 0s6 3.5 9 0"/>',
  dq:'<path d="M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17M4.2 14.2h15.6"/>',
  /* the sun, redrawn 5 December with the Field rail's other three: the
@@ -66829,7 +66883,7 @@ var RB_IC={cq:'<path d="M3 9c3-3.5 6 3.5 9 0s6 3.5 9 0M3 15c3-3.5 6 3.5 9 0s6 3.
  /* THE SELF-READ SHADOW, 30 October, from the r1 mockup the owner picked
     (mockups/dual-readings). CQ's other half, so the ring is split where CQ
     ends and the shadow side is hatched. Ring, never fill. */
- shadow:'<path d="M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17M12 3.5v17M12 8.5l4.2-3.4M12 13l6.6-5M12 17.5l7.6-6"/>',
+ shadow:railArt('shadow'), halo:railArt('halo'), flow:railArt('flow'), awareness:railArt('awareness'), will:railArt('will'),
  /* the two families' own marks: a centre line with a mark off it, and a run
     from one end with a mark along it */
  lean:'<path d="M12 3.5v17M3.5 12h17"/><circle cx="16.5" cy="12" r="2.4"/>',
@@ -66841,7 +66895,7 @@ var RB_IC={cq:'<path d="M3 9c3-3.5 6 3.5 9 0s6 3.5 9 0M3 15c3-3.5 6 3.5 9 0s6 3.
    because those two are declared further down it. One thing, one mark. A key
    that is already markup, a seat's or a pole's own glyph, is drawn as it is. */
 function rbIcon(k){
- var d=(k&&k.charAt(0)==='<')?k:k==='halo'?'<path d="'+GL_HALO+'"/>':k==='fork'?'<path d="'+GL_FORK+'"/>'
+ var d=(k&&k.charAt(0)==='<')?k:k==='fork'?'<path d="'+GL_FORK+'"/>'
   :(RB_IC[k]||(k&&QICON[k])||'');
  return d?'<svg class="rb-ic" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>':'';}
 /* ONE WORD AND ITS SENTENCE, read off the table. A word the table has no
@@ -67509,26 +67563,7 @@ const QICON_D={
     that is what is left when the weight comes off. */
  vitality:'M12 21a6.5 6.5 0 0 1-6.5-6.5c0-3.6 2.4-5.6 4-8 .4 1.7 1.2 2.8 2.5 3.3'
    +'C12 6.6 13.4 4.2 15.6 2.6c.2 3.6 3.4 6.4 3.4 11.9A6.5 6.5 0 0 1 12 21z'
-   +'M12 13c1.4 1.7 3 2.9 3 4.9a3 3 0 0 1-6 0c0-2 1.6-3.2 3-4.9z',
- /* AWARENESS. Law reach read against distortion. An aperture, because
-    awareness in this product is the width of what gets through, and the eye
-    is already spoken for by the awareness gate (GATEGLYPH, engine/data/
-    canon.js), the move made in one moment. The team's pick: the two
-    Awarenesses on the Field's rail are kin, a lens and an eye, and not one
-    mark, because one is how wide attention runs and the other is a move
-    made once. The old eight spokes read as a crossed out circle; this is
-    a six blade iris, a hexagon open at its centre, each blade carried to
-    the rim. */
- awareness:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8L20.93 13.15M15.46 10L15.46 20.31'
-   +'M15.46 14L6.54 19.15M12 16L3.07 10.85M8.54 14L8.54 3.69M8.54 10L17.46 4.85',
- /* WILL. Integrity carried through, so it is force through a wall: the
-    shaft goes all the way and the wall it parted stands either side of it.
-    The old barrier was two short dashes and the whole mark read as a tree. */
- will:'M12 21V3.5M8 7.5l4-4 4 4M3 13h6v4.5H3zM15 13h6v4.5h-6z',
- /* FLOW. Every seat multiplied by the next, root to crown, so it is what
-    rises through and keeps rising. */
- flow:'M6 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8M12 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8'
-   +'M18 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8'};
+   +'M12 13c1.4 1.7 3 2.9 3 4.9a3 3 0 0 1-6 0c0-2 1.6-3.2 3-4.9z'};
 const QICON={};
 Object.keys(QICON_D).forEach(function(k){QICON[k]=qp(QICON_D[k]);});
 /* WHETHER NOTHING HAS BEEN READ, asked of the engine and never typed. Surfaces
@@ -68204,7 +68239,7 @@ function frOrbs(id){
 function fieldRows(r){
  var d=document.getElementById('fdock'); if(!d)return;
  var h=document.getElementById('frows');
- if(!h){h=document.createElement('div'); h.id='frows'; h.className='fr'; d.insertBefore(h,d.firstChild);
+ if(!h){h=document.createElement('div'); h.id='frows'; d.insertBefore(h,d.firstChild);
   /* a swatch is a span, so Enter and Space press it the way they press a button */
   h.addEventListener('keydown',function(e){var t=e.target&&e.target.classList&&e.target.classList.contains('fr-sw')?e.target:null;
    if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click();}});
@@ -84556,7 +84591,7 @@ var BMOVL={
  pain:{nm:'Pain',ic:'M12 3.6c3.4 4.2 5.6 7.3 5.6 10.2a5.6 5.6 0 01-11.2 0c0-2.9 2.2-6 5.6-10.2z',
   tip:'Paint where it hurts, on the figure. Painted pain stays until the profile changes and is not saved.'},
  /* the rail's own Flow mark, so the section and the circle are one mark */
- flow:{nm:'Flow',ic:'M6 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8M12 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8M18 19c3-2.4 3-5.6 0-8 3-2.4 3-5.6 0-8',
+ flow:{nm:'Flow',ic:railArt('flow'),
   tip:'How open each point is, up the spine: open, mildly impaired, moderately impaired, heavily impaired or blocked.'},
  sab:{nm:FB_BYK.saboteurs.nm,ic:FB_BYK.saboteurs.ic,tip:FB_BYK.saboteurs.tip},
  cx:{nm:FB_BYK.complexes.nm,ic:FB_BYK.complexes.ic,
@@ -85684,9 +85719,16 @@ var CHC=(function(){
   /* the torus's shape and motion are torusField's since 11 December, Lance's
      antenna; ss.st still carries the lighting and the leaks */
   ss.tor=torusField(ss.mean,sc.ig,ss.tor);
+  /* TR1: the torus reads the same seat state as the aura bands. The shares
+     are bandShares of the seven seat charges, the return wall and the tracers
+     are torusSeatMod's. An unread figure has no state to read: flat, no tracers. */
+  ss.mod=sc.unread?{ret:[1,1,1,1,1,1,1],tracer:[null,null,null,null,null,null,null]}:torusSeatMod(ss.tor,bandShares(ss.mean));
   return ss;}
  /* the same state as a table over height, so a vertex does one lookup and not
     seven gaussians */
+ /* the return wall's swing at height y: torusSeatMod's ret, linear between the seats' own heights */
+ function retAt(ret,y){var SY=CHAR_SEAT_Y,ord=[6,5,4,3,2,1,0];if(y<=SY[6])return ret[6];if(y>=SY[0])return ret[0];
+  var i=0;while(i<5&&y>SY[ord[i+1]])i++;var a=ord[i],b=ord[i+1],f=(y-SY[a])/(SY[b]-SY[a]);return ret[a]+(ret[b]-ret[a])*f;}
  function buildH(sc){var st=sc.ss.st,T=sc.ss.tor,ss=sc.ss,H=sc.HT||(sc.HT={m:new Float32Array(TN),m0:new Float32Array(TN),px:new Float32Array(TN),pz:new Float32Array(TN),lit:new Float32Array(TN),sh:new Float32Array(TN),op:new Float32Array(TN),
    v:new Float32Array(TN),cl:new Float32Array(TN),ray:new Float32Array(TN)}),c=sc.c,osc=sc.osc,ph=sc.oscPh,SY=CHAR_SEAT_Y;
   /* seats in order of height, crown at the top: linear between them, so a height between two seats is between their states */
@@ -85701,7 +85743,7 @@ var CHC=(function(){
       evalM to put its own twist on; m carries the breath at no twist, for
       everything drawn as a ring. THE OSCILLATION IS STILL ONE MORE FACTOR,
       applied after, so a narrowed seat breathes with the rest. */
-   H.m0[q]=torusRadiusAt(T,y);
+   H.m0[q]=torusRadiusAt(T,y)*retAt(ss.mod.ret,y);
    H.m[q]=clamp(H.m0[q]*charOscAt(osc,y,ph,0,T.turb),.3,1.4);H.px[q]=px;H.pz[q]=pz;
    var sh,cl;if(y<=SY[6]){sh=st.sh[6];cl=T.tl[6];}else if(y>=SY[0]){sh=st.sh[0];cl=T.tl[0];}else{var i=0;while(i<5&&y>SY[ord[i+1]])i++;var a=ord[i],b=ord[i+1],f=(y-SY[a])/(SY[b]-SY[a]);sh=st.sh[a]+(st.sh[b]-st.sh[a])*f;cl=T.tl[a]+(T.tl[b]-T.tl[a])*f;}
    /* the speed is the chain's, the same at every height: in series the
@@ -85836,7 +85878,10 @@ var CHC=(function(){
      var b=(.12+.88*op)*pm*depthF((S.Z[v]+S.Z[v2])*.5)*(.66+.16*I+.18*bead)*(big?1:.4)*o.gain;
      if(sh>.35&&hash(kk*17+(v>>2),(t*5+kk)|0)<.5*sc.ss.tor.tl[kk])b*=.35;if(b<.04)continue;
      o.LB2.add(cx+S.X[v]*k,cy+S.Y[v]*k,cx+S.X[v2]*k,cy+S.Y[v2]*k,bin,lvl(b));
-     if(big&&!(v&1))DB.add(cx+S.X[v]*k,cy+S.Y[v]*k,bin,lvl(b*1.2),.6+.7*bead);}}}}
+     if(big&&!(v&1))DB.add(cx+S.X[v]*k,cy+S.Y[v]*k,bin,lvl(b*1.2),.6+.7*bead);
+     /* TR1: three tracers ride the outer ring, their light the seat's share of openness (torusSeatMod), none where the seat has no data */
+     var trc=sc.ss.mod.tracer[kk];
+     if(big&&trc!==null&&(v%Math.max(1,(nv/3)|0))===((ph*nv)|0)%Math.max(1,(nv/3)|0))DB.add(cx+S.X[v]*k,cy+S.Y[v]*k,bin,lvl(trc*depthF(S.Z[v])*pm*o.gain*1.4),1.5);}}}}
 
  /* ---------- the 112 points round the body, drawn ---------- */
  var SZ_A=[.82,.95,1.08,1.25,1.45];
@@ -88788,7 +88833,7 @@ function stRender(){
      it every frame and can never be a render behind. Speaking needs
      nothing here: SrcFace.voice already follows the audio element. */
   if(window.SrcFace&&typeof SrcFace.listen==='function') SrcFace.listen(function(){ return !!ST_LISTEN; });
-  glow.setAttribute('aria-label',ST_LISTEN?'Listening. Press to stop talking to SeaQ.':'Press to talk to SeaQ.');
+  glow.setAttribute('aria-label',ST_LISTEN?'Listening. Press to stop talking to Source AI.':'Press to talk to Source AI.');
   glow.onclick=function(){ stMic(); };
   glow.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stMic(); } };}
  /* THE TALK BUTTON, 21 December, rules 177, 187 and 319 (comp cq_cq_F_sofia, round 11). His words: "Where's
@@ -88799,7 +88844,7 @@ function stRender(){
  var tk=document.getElementById('strtalk');
  if(tk){
   tk.classList.toggle('on',ST_LISTEN); tk.setAttribute('aria-pressed',ST_LISTEN?'true':'false');
-  tk.setAttribute('aria-label',ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ');
+  tk.setAttribute('aria-label',ST_LISTEN?'Talking. Tap to stop talking to Source AI.':'Talk to Source AI');
   tk.onclick=function(){ stMic(); }; }
  var ty=document.getElementById('sttype');
  /* #sttype STAYS A PLAIN TOGGLE, 1 December. Pressing Chat from inside the
@@ -88930,7 +88975,7 @@ function rowFoldWire(){
    below reads it the same as typed text or a kept reading, so a press holds
    her mounted until the entry or the record itself would have anyway. */
 function stHelloHtml(){
- return '<button class="st-hello" id="sthello" type="button" aria-label="Begin, SeaQ">'
+ return '<button class="st-hello" id="sthello" type="button" aria-label="Begin, Source AI">'
   +'<svg viewBox="0 0 88 88" aria-hidden="true">'
   +'<circle class="sth-ring2" cx="44" cy="44" r="40"></circle>'
   +'<circle class="sth-ring" cx="44" cy="44" r="30"></circle>'
@@ -89029,7 +89074,7 @@ function stHeroPlaceSoon(){
  ST_HERO_RAF=requestAnimationFrame(function(){ ST_HERO_RAF=0; stHeroPlace(); });}
 function stTalkBtn(){
  return '<button type="button" class="st-rtalk'+(ST_LISTEN?' on':'')+'" id="strtalk" aria-pressed="'+(ST_LISTEN?'true':'false')
-  +'" aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ')+'">'
+  +'" aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to Source AI.':'Talk to Source AI')+'">'
   +'<svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
   +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
   +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'; }
@@ -90127,13 +90172,13 @@ function srcMirror(q){return 'You said '+q+'.';}
 /* WIDENED, 18 November, for the Insight reading, which is written from a
    person's record and not only from their words: "from your words and your
    reading". One concept, one mark, one tip, on every surface. */
-var SRC_MARK_TIP='SeaQ wrote this from your words and your reading. Where it says my guess, it is a guess until you say it fits.';
+var SRC_MARK_TIP='Source AI wrote this from your words and your reading. Where it says my guess, it is a guess until you say it fits.';
 /* tip is for a line written from something other than a person's words and
    reading, round LY: the wisdom school's composed definitions (kbSaid, ui/
    drills.js). Still one mark and one name; only what it was written from is
    said truly. Every other caller passes nothing and gets the house tip. */
 function srcMark(tip){
- return '<span class="src-mk" role="img" aria-label="SeaQ" tabindex="0" data-tip-k="SeaQ" data-tip="'+esc(tip||SRC_MARK_TIP)+'">'
+ return '<span class="src-mk" role="img" aria-label="Source AI" tabindex="0" data-tip-k="Source AI" data-tip="'+esc(tip||SRC_MARK_TIP)+'">'
   +'<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/>'
   +'<circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span>';}
 /* THE ONE DOOR EVERY MARKED LINE GOES THROUGH, Stage 5 of the Source AI
@@ -90700,7 +90745,7 @@ function srcPastSet(on,quiet){
  if(r&&r.ok)SRC_PAST_SESSION=null;
  if(on)srcHistorySync();else srcChangeHistory(null);
  if(!quiet&&typeof status==='function'){
-  if(r&&r.ok)status(on?'Past entries on. SeaQ can link what you say to your earlier entries.':'Past entries off. SeaQ uses only what you say now.');
+  if(r&&r.ok)status(on?'Past entries on. Source AI can link what you say to your earlier entries.':'Past entries off. Source AI uses only what you say now.');
   else status('Past entries are '+(on?'on':'off')+' for this visit only. This browser would not keep the setting.','fail');}
  return !!(r&&r.ok);}
 /* it only grants: the one way a grant ends is srcChangeHistory(null), from
@@ -90798,6 +90843,9 @@ function srcVoiceOwn(row){
  /* a reply that carries a grant and no line without it is not said at all:
     silence is the safe failure, the line is still on screen */
  return typeof row.withoutHistory==='string'?row.withoutHistory:'';}
+function srcHistoryJoin(q,h){
+ var m=/^(.*[.!?\u201d]\s+|)([^.!?]*\?)$/.exec(q);
+ return m?m[1]+h.replace(/^\s+/,'')+' '+m[2]:q+h;}
 function srcPaint(){
  srcVoiceReconcilePeer();
  var h=document.getElementById('stsrc'); if(!h)return;
@@ -91636,7 +91684,12 @@ function srcChatCur(turn,heard,q,ask){
  if(r.q&&(turn.history||usedPrior)&&srcHistoryAllowed(SRC_HISTORY_GRANT)){
   r.historyGrant=SRC_HISTORY_GRANT;
   r.withoutHistory=usedPrior&&!turn.reflection?SRC_LISTENING:r.q;
-  if(turn.history){r.q+=turn.history; r.hs=turn.history;}
+  /* A PICK THAT ENDS ON A QUESTION TAKES THE HISTORY SENTENCE BEFORE ITS QUESTION, 21 December. Rule 1 of the
+     check is "one question, and it ends the line", so "Oof. What’s going on? You confirmed this in an earlier
+     entry, too." was never said: since the warm leads (SRC_WARM_ASK, 20 December) most turns that carry a
+     feeling pick a question, the joined line failed the check, and the person's own earlier entry was dropped
+     from the reply every time. The sentence goes in ahead of the question instead, so the question still ends. */
+  if(turn.history){r.q=srcHistoryJoin(r.q,turn.history); r.hs=turn.history;}
  }
  /* the history sentence is joined after the pick, so the joined line is
     read again, and when it fails the line said is the picked one alone */
@@ -92565,7 +92618,7 @@ var SRC_MOVEON='Sure, let\u2019s move on.';
 var SRC_ACT_SAY={
  check:['Yep, I can hear you.', 'I hear you, loud and clear.', 'Yep, I hear you. Go ahead.'],
  greet:['Hey.', 'Hey, good to hear from you.', 'Hey there.'],
- ask:['I’m SeaQ. I listen, and I say back what I hear.',
+ ask:['I’m Source AI. I listen, and I say back what I hear.',
   'I notice what links up in what you tell me, and I ask about it.',
   'I say back what I notice. You tell me if it fits.'],
  brief:['Okay.', 'Got it.', 'Yeah, okay.'],
@@ -92790,7 +92843,7 @@ function srcPeerDirectAsk(text,quiet){
  var act=srcAct(text); if(!act||act.act!=='ask')return null;
  var cue=act.cue;
  if(/^(are you a (?:therapist|clinician))$/.test(cue))
-  return ['No, I’m not a therapist or a clinician. I’m here to listen.','I’m SeaQ, not a clinician.'];
+  return ['No, I’m not a therapist or a clinician. I’m here to listen.','I’m Source AI, not a clinician.'];
  if(/^(can you diagnose me|do you diagnose people)$/.test(cue))
   return ['No, I don’t diagnose people. I just listen to how you put things.','I don’t diagnose. I go off your own words.'];
  if(/^(why (?:do you ask|are you asking) questions)$/.test(cue))
@@ -92808,9 +92861,9 @@ function srcPeerDirectAsk(text,quiet){
  if(cue==='can i ask you to stop')
   return ['Yes, anytime. Just say stop.','Of course. You can stop me whenever.'];
  if(cue==='are you a doctor')
-  return ['No, I’m not a doctor.','I’m SeaQ, not a doctor.'];
+  return ['No, I’m not a doctor.','I’m Source AI, not a doctor.'];
  if(cue==='are you a real person')
-  return ['No, I’m software, not a person.','I’m SeaQ, not a human.'];
+  return ['No, I’m software, not a person.','I’m Source AI, not a human.'];
  if(/^(?:do you have feelings|can you feel what i feel)$/.test(cue))
   return ['No, I don’t have feelings of my own.','No. I go off your words, not feelings of my own.'];
  if(cue==='can you make decisions for me')
@@ -92829,13 +92882,13 @@ function srcPeerDirectAsk(text,quiet){
  if(/^(can you read my mind|do you know what i am thinking)$/.test(cue))
   return ['No, just your words.','Nope. I only have what you share.'];
  if(/^(are you a person|are you human|is this a person)$/.test(cue))
-  return ['No, I’m software, not a person.','I’m SeaQ, not a human.'];
+  return ['No, I’m software, not a person.','I’m Source AI, not a human.'];
  if(/^(are you (a robot|a bot|ai|an ai)|is this ai|are you real)$/.test(cue))
-  return ['I’m SeaQ, a program that listens to your words.','I’m software, not a person.'];
+  return ['I’m Source AI, a program that listens to your words.','I’m software, not a person.'];
  if(/^(what (do|should) i (say|talk about|do)|what am i supposed to do)$/.test(cue))
   return quiet?['There’s no required topic.','You choose what to share.']:
    ['There’s no required topic. What happened is a fine place to start.','Anything at all. You choose what to share.'];
- return ['I’m SeaQ. I listen to what you share and say back what I notice.','I look for connections in what you write or say.','I say back what I notice, and you tell me if it fits.'];
+ return ['I’m Source AI. I listen to what you share and say back what I notice.','I look for connections in what you write or say.','I say back what I notice, and you tell me if it fits.'];
 }
 /* Reflect a whole, explicitly reported everyday event instead of a
    disconnected person or verb. Restrict the clauses to known neutral
@@ -93901,7 +93954,7 @@ function srcThreadSafe(row){
    it is only no longer printed as its own block. */
 function srcThreadNow(r,turn,heard,acts,why){
  var o='';
- if(r.mp)return '<span class="src-wait" role="status" aria-label="SeaQ is preparing a reply"><span></span><span></span><span></span></span>';
+ if(r.mp)return '<span class="src-wait" role="status" aria-label="Source AI is preparing a reply"><span></span><span></span><span></span></span>';
  if(turn.move==='ask'&&(!r.mRecovery||!r.mq||/\?\s*$/.test(r.q)))
   o+=srcLand('src-q',r.q,'--c:'+seatCol(turn.band))
    +'<div class="src-row"><button type="button" class="btn" id="srcpass">Move on</button>'
@@ -96136,7 +96189,7 @@ var SRC_VOICE_MAX=30000;
    sets it and the server decides. A gate that wants the real file case sets
    SRC_VOICE_STANDIN=false after the page loads (tests/stksay.js). */
 var SRC_VOICE_STANDIN=(typeof window!=='undefined'&&window.SRC_VOICE_STANDIN===true);
-var SRC_VOICE_HOME='SeaQ speaks only from the hosted copy at atuned.world, or from http://localhost.';
+var SRC_VOICE_HOME='Source AI speaks only from the hosted copy at atuned.world, or from http://localhost.';
 /* a page opened from a file, or with no origin of its own. The location is a
    parameter so a gate can hand it the shapes a browser would not let it make. */
 function srcVoiceDisk(l){
@@ -96516,7 +96569,7 @@ function srcVoiceRouteTag(ticket,name){
    never left (status 0), so a person pressed again and got the same line
    again. Each now names its cause, and only the ones a wait can cure say so. */
 function srcVoiceFailSay(r){
- var s=r&&r.status, head='SeaQ could not speak that line. ';
+ var s=r&&r.status, head='Source AI could not speak that line. ';
  if(s===429)return head+'The voice has reached today\'s limit.';
  if(s===413)return head+'It is longer than the voice takes at once.';
  if(r&&r.late)return head+'The voice server did not answer in time.';
@@ -96731,7 +96784,7 @@ function stSrcSpeak(line,o){
    if((!peerTicket||o.force||srcPeerVoiceCurrent(peerTicket))&&(!historyGrant||srcHistoryAllowed(historyGrant))){
     SRC_VOICE.fail=-1;
     var muted=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-    if(!muted)say('SeaQ could not speak that line. The request to the voice server did not go out.');
+    if(!muted)say('Source AI could not speak that line. The request to the voice server did not go out.');
    }
   }
   fin(false,'request');
@@ -96797,7 +96850,7 @@ function stSrcSpeak(line,o){
    try{if(media)media.close();else if(r.close)r.close();if(url)URL.revokeObjectURL(url);}catch(ignore){}
    stHush(false);
    var muteSetup=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-   if(!muteSetup)say('SeaQ could not play that line. This browser would not open the audio.');
+   if(!muteSetup)say('Source AI could not play that line. This browser would not open the audio.');
    fin(false,'setup'); return;
   }
   srcApplyPeerCadence(a,peerTicket,text,o);
@@ -96847,7 +96900,7 @@ function stSrcSpeak(line,o){
   a.onerror=function(){ if(SRC_VOICE.el!==a)return;
    done('decode');
    var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-   if(!muteFail)say('SeaQ could not play that line. The audio did not load.'); };
+   if(!muteFail)say('Source AI could not play that line. The audio did not load.'); };
   SRC_VOICE.t=setTimeout(function(){done('maxed');},SRC_VOICE_MAX);
   stHush(true);
   if(media)media.start(function(){if(SRC_VOICE.el===a&&a.onerror)a.onerror();});
@@ -96859,7 +96912,7 @@ function stSrcSpeak(line,o){
   catch(e){
    if(seq===SRC_VOICE.seq&&SRC_VOICE.el===a){
     done('blocked'); var mutePlay=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-    if(!mutePlay)say('SeaQ could not play that line. This browser would not start the audio.');
+    if(!mutePlay)say('Source AI could not play that line. This browser would not start the audio.');
    }
    return;
   }
@@ -96872,7 +96925,7 @@ function stSrcSpeak(line,o){
      anything about is still said. */
   if(pl&&pl.catch)pl.catch(function(){ if(seq!==SRC_VOICE.seq||SRC_VOICE.el!==a)return;
    done('blocked'); var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
-   if(!muteFail)say('SeaQ\'s voice is ready but the browser blocked playing it.');});
+   if(!muteFail)say('Source AI\'s voice is ready but the browser blocked playing it.');});
   }
  },requestFailed);}
 /* THE RECORDING, HELD WHILE SOURCE AI SPEAKS. ST_HUSH is the hold.
@@ -96920,7 +96973,7 @@ var ST_EARLY_MS=1500, ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
    reason is the one thing on the bar a person may need to read. */
 function stFailShown(){
  var e=document.getElementById('status'); return !!e&&!!e.textContent&&e.getAttribute('data-kind')==='fail';}
-var ST_HUSH_SAY='The microphone is off while SeaQ speaks.';
+var ST_HUSH_SAY='The microphone is off while Source AI speaks.';
 var ST_HEARD_MS=350, ST_HEARD_T=0, ST_HEARD_LAST='';
 function stHeardArm(live){
  clearTimeout(ST_HEARD_T);
@@ -97057,7 +97110,7 @@ function stHushLift(){
   /* the button's own word, Chat, see stRender: a status line that names a
      control by another word sends a person looking for a button that is
      not there */
-  status('Recording stopped after SeaQ spoke. Press Chat to start it again.','fail'); }}
+  status('Recording stopped after Source AI spoke. Press Chat to start it again.','fail'); }}
 
 try{window.__at&&window.__at('ui/storyui.js');}catch(e){}
 /* ============================================================
@@ -102983,9 +103036,10 @@ function avHead(st){
 var AV_RAIL_KEY='atuned-avatar-rail';
 var AV_CHEV='<path d="M7 10l5 5 5-5"/>';
 var AV_TILES=[
- {k:'questions', nm:'Questions', tip:'Questions that refine your coherence.',
-  ic:'<path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><circle cx="12" cy="12" r="1.4"/>'},
- {k:'purpose', nm:'Boundary', tip:'What is yours to protect, side by side.', ic:AV_SUBIC.purpose}];
+ {k:'avatar', nm:'Avatar', tip:'Back to today\u2019s reading.', ic:AV_IC.person},
+ {k:'purpose', nm:'Boundary', tip:'What is yours to protect, side by side.', ic:AV_SUBIC.purpose},
+ {k:'questions', nm:'Refine CQ', tip:'Questions that refine your coherence.',
+  ic:'<path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><circle cx="12" cy="12" r="1.4"/>'}];
 function avRailOpen(){
  if(!AV.railOpen){var o={};
   try{var r=JSON.parse(localStorage.getItem(AV_RAIL_KEY)||'{}');
@@ -103102,9 +103156,10 @@ function avLaysRailHTML(){
 function avRailHTML(st){
  var iq=AV.sub==='becoming'&&AV.face==='iq', sel=AV.whole?'whole':st.seat;
  var h='<div class="avr-tiles" role="group" aria-label="Avatar">'+AV_TILES.map(function(t){
-  var on=t.k==='questions'?iq:AV.sub==='purpose';
+  var on=t.k==='questions'?iq:t.k==='avatar'?(AV.sub==='becoming'&&!iq&&!!AV.whole):AV.sub==='purpose';
   return '<button type="button" class="avr-tile'+(on?' avr-on':'')+'" aria-pressed="'+on+'" data-avtile="'+t.k+'"'
-   +(t.k==='purpose'?' data-avsub="purpose"':'')+' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
+   +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&avqWaiting(st)?' data-avq="wait"':'')
+   +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
  if(iq)return h+'<aside class="avm avm-iq">'+avDilHTML()+'<div id="avqslot"></div></aside>';
  var off=avrOff(st);
@@ -103135,7 +103190,11 @@ function avRailClick(e){
  var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avdil],[data-avlay]'):null; if(!t)return;
  if(t.hasAttribute('data-avlay')){avLayToggle(t); return;}
  if(t.hasAttribute('data-avdil')){avDilemma(+t.dataset.avdil,+t.dataset.avdv); return;}
+ if(t.dataset.avtile==='avatar'){
+  /* the way home: Whole, and the day's reading on its first page */
+  AVS.pg=0; if(AV.sub!=='becoming')AV.sub='becoming'; avPickWhole(); return;}
  if(t.dataset.avtile==='questions'){
+  /* the press is the questions face of the rail, as it was; the red ring says one waits and the SeaQ pill opens it */
   AV.sub='becoming'; AV.face=AV.face==='iq'?'story':'iq'; AV.drill=null; renderAvatar(); return;}
  if(t.dataset.avtile==='purpose'){avSub('purpose'); return;}
  var k=t.dataset.avrow; if(k!=='whole'&&BANDS.indexOf(k)<0)return;
@@ -103379,9 +103438,9 @@ function avsRead(st){
  if(!whole){
   var o=avsSegs({kind:'seat',nm:st.seat},r);
   if(!o)return {pages:[], close:''};
-  var four=['what','how','behaviour','mechanic'].map(function(g){return avsClean(avsReg(o,g));}).filter(Boolean);
-  var hm=avsReg(o,'how').filter(function(s){return s.kind==='mine';})[0];
-  return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:hm?hm.text:''};}
+  /* SD1: the mechanic keeps its first three sentences, so the four registers and seven cards fit the plate at 1920; the SeaQ closing line (it carried an icon) is not on a point's page, Insight is text */
+  var four=['what','how','behaviour','mechanic'].map(function(g){var sg=avsReg(o,g); return avsClean(g==='mechanic'?sg.filter(function(s){return s&&s.text&&s.speak!==false&&s.kind!=='gap';}).slice(0,3):sg);}).filter(Boolean);
+  return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:''};}
  var day=avsDaily(r);
  /* the closing line is not on this page: four paragraphs fill the plate at 1920 and a fifth line would run under the dots */
  P.push({k:'running',paras:day.map(function(d){return d.h;}),day:day,title:avdyTitle()});
@@ -103393,6 +103452,49 @@ function avsRead(st){
  P.push({k:'blueprint',paras:[parts[0]]});
  P.forEach(function(p,i){p.nm=AVS_PAGES[i][1]; p.tip=AVS_PAGES[i][2];});
  return {pages:P, close:close};}
+/* THE SEAT VIEW'S CARDS, SD1. What is asked of a point, as it stands: the goals
+   (the lines of the avatar the person stated, whose seat the engine resolves),
+   the challenges the Ritual page holds there (ritChallenge) and the laws seated
+   at the point with where each stands. Real records only, nothing made up for a
+   seat that has none: such a seat has no cards and no heading. Two lines each, a
+   name and one line under it; a seat colour dot only where something is off (a
+   goal not passing, a shut law). The first seven. */
+var AVS_CARD_MAX=7;
+function avsCards(b){
+ var out=[];
+ try{(typeof avRows==='function'?avRows():[]).forEach(function(x){
+  if(avSeatOf(x)!==b||!x.pair)return;
+  var ok=!!(x.gap&&x.gap.clear), nm=String(x.pair.be||'').replace(/\.$/,'');
+  out.push({kind:'Goal',nm:nm,sub:ok?'Passing':'Not passing yet',off:!ok,full:'This is a line of the avatar you stated. '+(ok?'It is passing.':'It is not passing yet.')});});}catch(e){}
+ try{if(typeof ritChallenge==='function')ritChallenge({}).forEach(function(c){
+  if(c.b!==b)return;
+  out.push({kind:'Challenge',nm:c.nm,sub:c.act,off:false,full:c.act+(c.who?' This works '+c.who+'.':'')});});}catch(e){}
+ try{if(typeof SI!=='undefined')SI.forEach(function(l){
+  if(l.b!==b)return;
+  var rd=typeof insLawRead==='function'?insLawRead(l.nm):true, w=rd?insLawWord(S.law[l.nm]):'not read yet';
+  out.push({kind:'Law',nm:l.nm,sub:w.charAt(0).toUpperCase()+w.slice(1),off:w==='shut',full:'The law of '+String(l.nm).toLowerCase()+' is seated at this point. '+(rd?'It reads '+w+'.':'It is not read yet.')});});}catch(e){}
+ return out.slice(0,AVS_CARD_MAX);}
+function avsCardsHTML(b){
+ var C=avsCards(b); AVS.cards=C;
+ if(!C.length)return '';
+ return '<div class="avs-cards" role="list" aria-label="Challenges and goals">'+C.map(function(c,i){
+  return '<button type="button" class="avs-card" role="listitem" data-avcard="'+i+'">'
+   +'<span class="avs-cn">'+(c.off?'<i class="avs-od" style="background:'+seatCol(b)+'"></i>':'')+esc(c.nm)+'</span>'
+   +'<span class="avs-cs">'+esc(c.sub)+'</span></button>';}).join('')+'</div>';}
+function avsCardOpen(i){
+ var c=(AVS.cards||[])[i], stg=document.getElementById('stage'); if(!c||!stg||document.getElementById('avcardpop'))return;
+ var d=document.createElement('div'); d.id='avcardpop'; d.className='avq-scrim'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label',c.nm);
+ d.innerHTML='<div class="avq-card"><div class="avq-hd"><b>'+esc(c.kind)+'</b></div><p class="avq-q">'+esc(c.nm)+'</p><p class="avs-cf">'+esc(c.full)+'</p>'
+  +'<div class="avq-act"><button type="button" class="btn pri" data-avcardx>Close</button></div></div>';
+ stg.appendChild(d); AVS.cardAt=i;
+ d.onclick=function(e){if(e.target===d||(e.target.closest&&e.target.closest('[data-avcardx]')))avsCardClose();};
+ var x=d.querySelector('[data-avcardx]'); if(x)x.focus();}
+function avsCardClose(){
+ var d=document.getElementById('avcardpop'); if(d&&d.parentNode)d.parentNode.removeChild(d);
+ var i=AVS.cardAt; AVS.cardAt=null;
+ var b=i!=null?document.querySelector('#insight [data-avcard="'+i+'"]'):null; if(b)try{b.focus();}catch(e){}}
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&document.getElementById('avcardpop')){e.stopPropagation(); avsCardClose();}},true);
 function avsPagerHTML(pages){
  if(pages.length<2)return '';
  return '<div class="ins-pager avs-pager" role="group" aria-label="Pages of this reading"><div class="ins-trk">'
@@ -103400,18 +103502,21 @@ function avsPagerHTML(pages){
    return '<button type="button" class="ins-dot" data-avspg="'+k+'" aria-label="'+esc('Page '+(k+1)+' of '+pages.length+', '+p.nm)+'"'
     +(k===AVS.pg?' aria-current="true"':'')+' data-tip-k="'+esc(p.nm)+'" data-tip="'+esc(p.tip)+'"><i></i></button>';}).join('')
   +'</div></div>';}
+/* THE CHORD'S HZ, upper right of the Avatar plate. The real number: Math.round of ahsNow().hz, the same chord the harmonic page plays. Nothing when no chord is computable. */
+function avHzHTML(){var a=null;try{a=ahsNow()}catch(e){}return a&&isFinite(a.hz)?'<span class="avs-hz" id="avhz">'+Math.round(a.hz)+' Hz</span>':''}
 function avsSumHTML(st){
  var rd=avsRead(st), whole=!!AV.whole||!st.seat, nm=whole?'Whole':AV_OF[st.seat].nm;
  if(AVS.pg>=rd.pages.length)AVS.pg=0;
  var pg=rd.pages[AVS.pg], col=whole?'#1B1714':seatCol(st.seat);
  var ic=whole?AV_IC.person:AV_IC[AV_OF[st.seat].k];
- var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'
+ var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'+avHzHTML()
   +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>';
  /* NOTHING TO READ SAYS SO. An empty #insrd on screen is the hollow rail host tools/monitor.js fails on, and a blank plate says nothing to a person with no reading yet; "not read yet" is the words the rest of this file uses for that state (avx-emb, the tension row). */
  if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"><p class="ins-p avs-p">'+(rd.pages.length||!st.r||!st.r.unread?'Nothing to read here yet.':'Not read yet.')+'</p></div>';
  if(pg.title)head=head.replace('>'+esc(nm)+'</span></span>','>'+esc(pg.title)+'</span></span>');
  var body=pg.paras.map(function(t,i){var d=pg.day&&pg.day[i];
   return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>';}).join('');
+ if(!whole&&AVS.pg===0)body+=avsCardsHTML(st.seat);
  var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
  var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
  return head+'<div class="ins-rd avs-rd" id="insrd" data-avspage="'+pg.k+'">'+body+foot+'</div><div class="ins-pgw" id="inspgw">'+avsPagerHTML(rd.pages)+'</div>';}
@@ -103427,6 +103532,7 @@ function avsPanePaint(){
  var st=avState();
  host.innerHTML=avsSumHTML(st);
  host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avsPanePaint();};});
+ host.querySelectorAll('[data-avcard]').forEach(function(b){b.onclick=function(){avsCardOpen(+b.dataset.avcard);};});
  avsMore();
  avqRing(st);
  return true;}
@@ -103440,7 +103546,9 @@ function avqRing(st){
   b.setAttribute('data-avq',on?'wait':'');
   b.setAttribute('aria-label',on?'SeaQ, questions waiting':'SeaQ');
   b.setAttribute('data-tip-k','SeaQ');
-  b.setAttribute('data-tip',on?'Questions waiting.':'SeaQ’s questions.');}}
+  b.setAttribute('data-tip',on?'Questions waiting.':'SeaQ’s questions.');}
+ var q=document.querySelector('#avrail [data-avtile="questions"]');
+ if(q){if(on)q.setAttribute('data-avq','wait'); else q.removeAttribute('data-avq');}}
 function avqMicOk(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
 var AVQ_REC=null;
 function avqMicStop(){var x=AVQ_REC; AVQ_REC=null; if(x){x.onresult=x.onend=x.onerror=null; try{x.abort();}catch(e){}}
@@ -120534,7 +120642,7 @@ function rit9Open(){
    73: capital S, "ea", capital Q, one weight. Rule 303: the lens icon, not the word. */
 function rit9SeaQ(){
  return '<button type="button" class="sum-hello r9-seaq" aria-label="SeaQ" data-tip-k="SeaQ"'
-  +' data-tip="Opens SeaQ, where you speak and she answers.">'+seaqIcon()+'</button>';}
+  +' data-tip="Opens Source AI, where you speak and she answers.">'+seaqIcon()+'</button>';}
 function rit9RightHtml(st){
  var D=rit9Days(st), run=(st.L.streak&&st.L.streak.run)||0, P=rit9Picked(st);
  /* A ZERO IS A DASH, COPY.md Value, as acctStreakHtml has it, and Best and
@@ -121035,7 +121143,7 @@ var AFF_KEPT_KEY='atuned-affirm-kept';
 var AFF={o:null, src:null, typed:'', creator:false, res:null, keep:null, srcs:[]};
 var AFF_SW_TIP='Adds "I am the creator of all that is" before each line and "across all space, time, and dimensions" after it.';
 var AFF_HEAD_TIP='Lines you say out loud, one for each of your seven points, Root to Crown.';
-var AFF_DOOR_TIP='SeaQ writes one line for each of your seven points from this. You choose which go in your ritual.';
+var AFF_DOOR_TIP='Source AI writes one line for each of your seven points from this. You choose which go in your ritual.';
 /* the kind of source, said in the select beside the person's own words.
    path is the Ritual's pole card (ritComplexHtml, ui/ritual.js), whose row is
    read off the Compass's own data, an axis pole or a path pole alike
@@ -123757,7 +123865,7 @@ function csPlateHtml(s){
   var one=(typeof achOne==='function')?achOne(id):null; taken=!!(one&&one.taken==='on');}catch(e){}
  var ey='Station '+(s.i+1)+', '+esc(s.seat)+(s.open?'':' \u00b7 opens at CQ '+s.at)+(s.done?' \u00b7 completed':'');
  var h='<div class="cp"><div class="cp-sc" id="cpsc">'
-  +'<div class="cp-hd"><div class="cp-ey" style="--c:'+col+'"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="'+col+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+seatI+'</svg><span>'+ey+'</span></div>'
+  +'<div class="cp-hd"><div class="cp-ey" style="--c:'+col+'"><span>'+ey+'</span></div>'
   +'<div class="cp-nm">'+esc(s.nm)+'</div></div>'
   +(s.story?'<div class="cp-sec"><div class="cp-lab">Story</div><div class="cp-p">'+esc(s.story)+'</div></div>':'')
   +(s.mech?'<div class="cp-sec"><div class="cp-lab">Mechanics</div><div class="cp-p">'+esc(s.mech)+'</div></div>':'')
@@ -123765,14 +123873,13 @@ function csPlateHtml(s){
    +'<span class="cp-trk" role="img" aria-label="Level '+lv+' of '+CHAL_LEVELS+(taken?'':', not started yet')+'">'
    +[1,2,3].map(function(n){return '<b'+(n===lv?' class="on"':'')+'>Level '+n+'</b>';}).join('')+'</span></div>'
    +'<div class="cp-line">'+esc(sd.line)+'</div>'
-   +'<div class="cp-row cp-rl"><span class="cp-ico">'+(p?csMark(p.dic,22):'')+'</span><div><div class="cp-w">Release</div><div class="cp-x" id="cprel"></div></div></div>'
-   +'<div class="cp-row cp-tk"><span class="cp-ico">'+(p?csMark(p.ic,22):'')+'</span><div><div class="cp-w">Take on</div><div class="cp-x" id="cptk"></div></div></div></div>':'')
+   +'<div class="cp-row cp-rl"><div><div class="cp-w">Release</div><div class="cp-x" id="cprel"></div></div></div>'
+   +'<div class="cp-row cp-tk"><div><div class="cp-w">Take on</div><div class="cp-x" id="cptk"></div></div></div></div>':'')
   +'</div><div class="cp-fix">'
   +(sd?'<div class="cp-dots" id="cpdots" role="tablist" aria-label="The four sides of the challenge">'
    +sd.rel.map(function(x,j){return '<button type="button" role="tab" class="cp-dot'+(j===0?' on':'')+'" data-cpd="'+j+'" aria-selected="'+(j===0)+'" aria-label="Side '+(j+1)+' of '+sd.rel.length+'"><i></i></button>';}).join('')+'</div><div class="cp-pin" aria-hidden="true"></div>':'')
   +(rit.length?'<div class="cp-foot"><div class="cp-lab" data-tip-k="Ritual" data-tip="What gets scheduled for this challenge: the teacher\u2019s practices, in the order they are done.">Ritual<span class="r">Time</span></div><div class="cp-list">'
    +rit.map(function(r){return '<div class="cp-it" role="button" tabindex="0" data-cpgo="1" data-tip-k="'+esc(r.nm)+'" data-tip="'+r.min+' minutes, '+esc(r.track)+'. Opens the Ritual page.">'
-    +'<svg class="oi" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2F6E92" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8.5 14.5h2.5"/></svg>'
     +'<span class="nm">'+esc(r.nm)+'</span><span class="mn">'+r.min+' min</span></div>';}).join('')+'</div></div>':'')
   +'</div></div>';
  return h;}
@@ -125865,7 +125972,7 @@ function kbGap(){
    from: the house tip says "from your words and your reading", and a
    definition of Scarcity is written from neither, so printing that tip here
    would be the mark telling a person something false about itself. */
-var KB_SAID_TIP='SeaQ wrote this line from what the instrument holds about this one thing. It is not quoted from the book.';
+var KB_SAID_TIP='Source AI wrote this line from what the instrument holds about this one thing. It is not quoted from the book.';
 function kbSaid(t,composed){
  if(!(typeof kbAnsOn==='function'&&kbAnsOn()))return '';
  if(!t)return kbGap();
@@ -126785,9 +126892,9 @@ function smpTreeRow(o,depth){
    with nothing read, so a reading never sits over a tree it is not part of */
 var SMP_AI=null, SMP_AI_PIN='', SMP_REG='';
 function smpAiBtn(key,nm){
- var tip='SeaQ reads '+nm+' here, from your words and your reading.';
+ var tip='Source AI reads '+nm+' here, from your words and your reading.';
  return '<button type="button" class="smp-ai'+(SMP_AI===key?' on':'')+'" data-smpai="'+esc(key)+'" aria-pressed="'+(SMP_AI===key)+'"'
-  +' aria-label="'+esc('SeaQ on '+nm)+'" data-tip-k="SeaQ" data-tip="'+esc(tip)+'">'
+  +' aria-label="'+esc('Source AI on '+nm)+'" data-tip-k="Source AI" data-tip="'+esc(tip)+'">'
   +'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/>'
   +'<circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>';}
 function smpAiSel(key){
@@ -126818,7 +126925,7 @@ function smpSayHtml(){
  var on=pages.filter(function(pg){return pg.reg===SMP_REG;})[0]||pages[0];
  var nm=function(pg){return pg.name||INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;};
  return '<div class="smp-say" id="smpsay" aria-live="polite">'
-  +'<div class="ins-mk">'+srcMark()+'<span>SeaQ\'s reading of '+esc(out.id.title)+'</span></div>'
+  +'<div class="ins-mk">'+srcMark()+'<span>Source AI\'s reading of '+esc(out.id.title)+'</span></div>'
   +'<div class="smp-regs" role="tablist" aria-label="'+esc('Depth of the reading of '+out.id.title)+'">'
   +pages.map(function(pg){var sel2=pg===on;
    return '<button type="button" class="smp-rg'+(sel2?' on':'')+'" role="tab" aria-selected="'+sel2+'" tabindex="'+(sel2?'0':'-1')+'"'
@@ -127908,7 +128015,7 @@ function kbxSeaQ(){
     ui/inforail.js): the lens icon, rule 303, the same face as the Field's. */
  if(typeof seaqIcon!=='function')return '';
  return '<button type="button" class="sum-hello kbx-seaq" aria-label="SeaQ" data-tip-k="SeaQ"'
-  +' data-tip="Opens SeaQ, where you speak and she answers.">'+seaqIcon()+'</button>';}
+  +' data-tip="Opens Source AI, where you speak and she answers.">'+seaqIcon()+'</button>';}
 function kbxPlayGlyph(px){
  return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';}
 function kbxName2(){return KBX.sel==='cq'?'The coherence formula':kbxName(kbxLaw(KBX.sel));}
@@ -133317,7 +133424,7 @@ var PT_IC={
  tools:'<circle cx="12" cy="12" r="9.2"/><path d="M10.2 8.6l5.2 3.4-5.2 3.4z"/>',
  rerun:'<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/>',
  pen:'<path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4"/>',
- shadow:'<path d="M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17M12 3.5v17M12 8.5l4.2-3.4M12 13l6.6-5M12 17.5l7.6-6"/>'};
+ shadow:railArt('shadow')};
 /* WHAT EVERY TIER CARRIES, AS MARKS. Keyed by PLAN_ALWAYS's own words, so the
    engine stays the one list: a phrase this table has not met still draws, as
    its own words beside a plain ring, rather than vanishing off the page. The
@@ -134128,7 +134235,7 @@ var ACC_HELD=[
  ['The stories','every entry, in your words, as you typed it'],
  /* SK1, 29 November: a correction is the person's words kept a second
     time, beside the story, so it is named here before the build keeps one */
- ['Your corrections','what you told SeaQ it got wrong, in your words, kept with the story'],
+ ['Your corrections','what you told Source AI it got wrong, in your words, kept with the story'],
  ['The imprints','what the engine read out of them'],
  ['The meter','which addresses have been opened and when'],
  ['The snapshots','every saved state of the field'],
@@ -134187,7 +134294,7 @@ function accPrivacy(){
     turned off, or on, here. Off until the person says yes, ruling 262. */
  h+=accGroup('This device',
    accTog('Use my past entries to connect patterns','acpast',typeof srcPastOn==='function'&&srcPastOn(),'',null,
-    'SeaQ may link what you say now to your earlier entries on this device. '+(SRC_TALK_MODEL_ENABLED?'On until you turn it off.':'Off until you turn it on.'))
+    'Source AI may link what you say now to your earlier entries on this device. '+(SRC_TALK_MODEL_ENABLED?'On until you turn it off.':'Off until you turn it on.'))
    +accRow('Snapshots on file',snaps,{num:true})
    +accRow('Storage',STORE_BOUND?'writing':'blocked'),
    STORE_BOUND?'If a save fails, it tells you.'
@@ -137790,8 +137897,8 @@ var GD_RAIL=[
   say:'One line through your patterns, from the address holding the charge up to your character. Each row opens its reading.'},
  {q:'#insharm', ic:'harm', nm:'Harmonic',
   say:'The hum of your field, off when you arrive. Press it on for the whole field, then pick something to hear only that.'},
- {q:'#sumhello', ic:'ai', nm:'Talk to SeaQ',
-  say:'Opens SeaQ on Discover, where you speak and she answers.'}];
+ {q:'#sumhello', ic:'ai', nm:'Talk to Source AI',
+  say:'Opens Source AI on Discover, where you speak and she answers.'}];
 /* the left column's fold, the Field's own row, on every page that has one */
 var GD_LEFT={q:'#lfold', ic:'fold', nm:'Left column', say:'Opens and closes the left column.'};
 var GUIDE={
@@ -137856,8 +137963,8 @@ var GUIDE={
    say:'Root to crown. A tick means a story is written there. Press a point to work on it.'},
   {q:'#iq .av-core', ic:'circle', nm:'This point',
    say:'The point you are on, by name.'},
-  {q:'#iq .avai', ic:'ai', nm:'SeaQ',
-   say:'A question SeaQ asks about this point. Answer it in the box, or pass.'},
+  {q:'#iq .avai', ic:'ai', nm:'Source AI',
+   say:'A question Source AI asks about this point. Answer it in the box, or pass.'},
   {q:'#iq .avh-l', ic:'down', nm:'To release',
    say:'What you are letting go of at this point, in your own words.'},
   {q:'#iq .avh-r', ic:'up', nm:'To embody',
@@ -137908,8 +138015,8 @@ var GUIDE={
  sum:{nm:'Summary', rows:[
   {q:'#sumstack', ic:'seats', nm:'Root Energetics',
    say:'Your birth chart, your numbers, your design, your root, your domain and your archetypes, one row each.'},
-  {q:'#sumtalkb', ic:'talk', nm:'SeaQ',
-   say:'Talk with SeaQ about this reading. Press it again to stop.'},
+  {q:'#sumtalkb', ic:'talk', nm:'Source AI',
+   say:'Talk with Source AI about this reading. Press it again to stop.'},
   {q:'#sumbody .sg-story', ic:'insight', nm:'Reading',
    say:'Your reading, from your birth details and everything read since.'},
   GD_LEFT].concat(GD_RAIL)},
@@ -139209,7 +139316,7 @@ var SHOW_DOES={
  release:'a release empties charge from the addresses it reaches',
  intake:'each answer here moves how your laws read',
  export:'Export copies your profile to the clipboard',
- talk:'SeaQ reads a pattern aloud and talks it through with you'};
+ talk:'Source AI reads a pattern aloud and talks it through with you'};
 function showOwnPlan(){
  var own=(typeof PROF_BY!=='undefined')?PROF_BY[PEOPLE[0].nm]:null;
  return (own&&own.plan)||null;}
@@ -144833,7 +144940,7 @@ var STK_SAY={key:'', phase:'idle', seq:0, vseq:0, playing:false, line:'', live:'
    safety door (nothing escalates, Emmy's 17 October ruling), and the
    "getting ready" line is taken down when the first audio plays, but only if
    it is still the line on screen, so it never removes someone else's. */
-var FSAY_WAIT_SAY='SeaQ is getting ready to speak.';
+var FSAY_WAIT_SAY='Source AI is getting ready to speak.';
 var FSAY_BUSY_SAY='Still getting ready. Press again once it speaks to stop it.';
 /* a second press inside this long of a request going out, with no audio yet,
    is the same press said twice and is told so; after it a press stops, and
@@ -145222,7 +145329,7 @@ function fieldSayPress(){
  if(!r){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
  var ab=fieldSayAbout(r);
  if(!ab){ status('Pick an address or a pattern first.','fail'); return; }
- if(typeof authVoice!=='function'){ status('SeaQ cannot speak in this build.','fail'); return; }
+ if(typeof authVoice!=='function'){ status('Source AI cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
  if(why){ status(why,'fail'); return; }
  /* said before the selection is drawn, not after: insDoor and insRefresh
@@ -145269,12 +145376,12 @@ function fieldSayHelloPaint(){
  document.querySelectorAll('.sum-hello').forEach(function(b){
   if(!fieldSayIsRailButton(b)){ if(b.hasAttribute('data-fsay')){ b.removeAttribute('data-fsay'); b.removeAttribute('aria-pressed');
     b.setAttribute('aria-label','SeaQ'); b.setAttribute('data-tip-k','SeaQ');
-    b.setAttribute('data-tip','Opens SeaQ on Discover, where you speak and she answers.'); }
+    b.setAttribute('data-tip','Opens Source AI on Discover, where you speak and she answers.'); }
    return; }
   b.setAttribute('data-fsay',busy?(STK_SAY.phase==='listen'?'listen':'speak'):'idle');
   b.setAttribute('aria-pressed',String(live));
   b.setAttribute('aria-label','SeaQ'); b.setAttribute('data-tip-k','SeaQ');
-  b.setAttribute('data-tip',busy?'Stop.':'SeaQ reads this aloud, then listens.');});}
+  b.setAttribute('data-tip',busy?'Stop.':'Source AI reads this aloud, then listens.');});}
 function fieldSayLeave(){
  fieldSayHold(); fieldSayHelloPaint();}
 
@@ -145575,20 +145682,20 @@ function sumTalkBtn(r){
  sumTalkSync();
  var st=sumTalkState(r||computeSeen());
  /* the symbol first, its meaning on hover and tap in one short sentence */
- var L={idle:['Talk to SeaQ','Talk with SeaQ about this reading.'],
-  speak:['Stop SeaQ','Stop.'],
+ var L={idle:['Talk to Source AI','Talk with Source AI about this reading.'],
+  speak:['Stop Source AI','Stop.'],
   listen:['Listening. Press to stop.','Stop.'],
-  unread:['Talk to SeaQ','Nothing read yet. Record a story, then press this again.'],
-  show:['Talk to SeaQ','A worked example shows every reading and runs nothing.'],
-  off:['Talk to SeaQ',srcVoiceWhyNot()||'SeaQ cannot speak in this build.'],
-  limit:['Talk to SeaQ','The voice has reached today\'s limit.']}[st];
+  unread:['Talk to Source AI','Nothing read yet. Record a story, then press this again.'],
+  show:['Talk to Source AI','A worked example shows every reading and runs nothing.'],
+  off:['Talk to Source AI',srcVoiceWhyNot()||'Source AI cannot speak in this build.'],
+  limit:['Talk to Source AI','The voice has reached today\'s limit.']}[st];
  var grey=st==='unread'||st==='show'||st==='off'||st==='limit';
  /* pressed only once the voice is really playing, or the microphone really
     open: a control never claims the voice started before it has */
  var on=(st==='speak'&&SUM_TALK.playing)||st==='listen';
  return '<button type="button" class="sum-talk" id="sumtalkb" data-talk="'+st+'"'+(grey?' aria-disabled="true"':'')
-  +' aria-pressed="'+on+'" aria-label="'+esc(L[0])+'" data-tip-k="SeaQ" data-tip="'+esc(L[1])+'">'
-  +SUM_TALK_SVG+'<span>SeaQ</span></button>';}
+  +' aria-pressed="'+on+'" aria-label="'+esc(L[0])+'" data-tip-k="Source AI" data-tip="'+esc(L[1])+'">'
+  +SUM_TALK_SVG+'<span>Source AI</span></button>';}
 /* Source AI's rows wear her mark and her colour (the 15 November ruling), the
    person's are upright and in the ink, and what is being heard shows plain */
 function sumTalkPanel(){
@@ -145651,7 +145758,7 @@ function sumTalkPress(){
  var r=computeSeen();
  if(r.unread){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
  if(showRefuse('talk'))return;
- if(typeof authVoice!=='function'){ status('SeaQ cannot speak in this build.','fail'); return; }
+ if(typeof authVoice!=='function'){ status('Source AI cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
  if(why){ status(why,'fail'); return; }
  /* one recogniser on the page: the well's and the Journal's Talk stop through
@@ -145685,7 +145792,7 @@ function sumTalkSpeak(line,listen){
    if(listen&&vseq===SRC_VOICE.seq&&stkSayCanHear())sumTalkListen(seq); else sumTalkIdle(); }});}
 function sumTalkListen(seq){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec;
- try{ rec=new SR(); }catch(e){ sumTalkIdle(); status('Recording could not start. Press SeaQ to try again.','fail'); return; }
+ try{ rec=new SR(); }catch(e){ sumTalkIdle(); status('Recording could not start. Press Source AI to try again.','fail'); return; }
  rec.continuous=true; rec.interimResults=true; rec.lang='en-US';
  var done={};
  var wait=function(){ clearTimeout(SUM_TALK.t); SUM_TALK.t=setTimeout(function(){ if(seq===SUM_TALK.seq)sumTalkIdle(); },STK_SAY_WAIT); };
@@ -145701,13 +145808,13 @@ function sumTalkListen(seq){
   SUM_TALK.live=live; sumTalkPaint();};
  rec.onerror=function(e){ if(seq!==SUM_TALK.seq)return; var code=(e&&e.error)||'unknown';
   if(code==='no-speech'||code==='aborted')return;
-  sumTalkIdle(); stMicSay(code,'SeaQ');};
+  sumTalkIdle(); stMicSay(code,'Source AI');};
  /* the browser ends a continuous recording on its own; while the button
     still says Listening that end is the browser's, so it starts again */
  rec.onend=function(){ if(seq!==SUM_TALK.seq||SUM_TALK.rec!==rec)return;
   try{ rec.start(); }catch(e){ sumTalkIdle(); }};
  SUM_TALK.phase='listen'; SUM_TALK.live=''; SUM_TALK.rec=rec;
- try{ rec.start(); }catch(e){ SUM_TALK.rec=null; sumTalkIdle(); status('Recording could not start. Press SeaQ to try again.','fail'); return; }
+ try{ rec.start(); }catch(e){ SUM_TALK.rec=null; sumTalkIdle(); status('Recording could not start. Press Source AI to try again.','fail'); return; }
  wait(); sumTalkPaint();}
 /* WHAT WAS HEARD. Stop is the whole utterance (stkSayIntent, the one matcher
    the well uses), anything else is answered from the closed set, and every
@@ -147849,5 +147956,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011443563"></div>
+<div id="eof" hidden data-len="011473524"></div>
 </body></html>

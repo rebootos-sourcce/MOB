@@ -50,7 +50,7 @@ g('LO1 · chain.js against a fresh real graph, not against its own generator');
  let sabChecked=0;
  st.sab.forEach(s=>{
   const want=(E.traceNeighbors(gr,'saboteur:'+s.nm,'supports')||[]).filter(x=>x.dir==='in').map(x=>E.traceSplit(x.key).id).sort();
-  const got=s.parts.map(sl=>String(addrId[sl])).sort();
+  const got=s.parts.map(sl=>String(addrId[sl])).concat(s.off||[]).sort();
   ok(J(got)===J(want),'saboteur '+s.nm+'’s committed parts match traceNeighbors on a fresh graph, got '+J(got)+' against '+J(want));
   sabChecked++;});
  ok(sabChecked>0,'at least one saboteur was actually checked, not an empty loop passing vacuously');

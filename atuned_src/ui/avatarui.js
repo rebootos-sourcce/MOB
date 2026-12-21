@@ -2468,9 +2468,10 @@ function avHead(st){
 var AV_RAIL_KEY='atuned-avatar-rail';
 var AV_CHEV='<path d="M7 10l5 5 5-5"/>';
 var AV_TILES=[
- {k:'questions', nm:'Questions', tip:'Questions that refine your coherence.',
-  ic:'<path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><circle cx="12" cy="12" r="1.4"/>'},
- {k:'purpose', nm:'Boundary', tip:'What is yours to protect, side by side.', ic:AV_SUBIC.purpose}];
+ {k:'avatar', nm:'Avatar', tip:'Back to today\u2019s reading.', ic:AV_IC.person},
+ {k:'purpose', nm:'Boundary', tip:'What is yours to protect, side by side.', ic:AV_SUBIC.purpose},
+ {k:'questions', nm:'Refine CQ', tip:'Questions that refine your coherence.',
+  ic:'<path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><circle cx="12" cy="12" r="1.4"/>'}];
 function avRailOpen(){
  if(!AV.railOpen){var o={};
   try{var r=JSON.parse(localStorage.getItem(AV_RAIL_KEY)||'{}');
@@ -2587,9 +2588,10 @@ function avLaysRailHTML(){
 function avRailHTML(st){
  var iq=AV.sub==='becoming'&&AV.face==='iq', sel=AV.whole?'whole':st.seat;
  var h='<div class="avr-tiles" role="group" aria-label="Avatar">'+AV_TILES.map(function(t){
-  var on=t.k==='questions'?iq:AV.sub==='purpose';
+  var on=t.k==='questions'?iq:t.k==='avatar'?(AV.sub==='becoming'&&!iq&&!!AV.whole):AV.sub==='purpose';
   return '<button type="button" class="avr-tile'+(on?' avr-on':'')+'" aria-pressed="'+on+'" data-avtile="'+t.k+'"'
-   +(t.k==='purpose'?' data-avsub="purpose"':'')+' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
+   +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&avqWaiting(st)?' data-avq="wait"':'')
+   +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
  if(iq)return h+'<aside class="avm avm-iq">'+avDilHTML()+'<div id="avqslot"></div></aside>';
  var off=avrOff(st);
@@ -2620,7 +2622,11 @@ function avRailClick(e){
  var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avdil],[data-avlay]'):null; if(!t)return;
  if(t.hasAttribute('data-avlay')){avLayToggle(t); return;}
  if(t.hasAttribute('data-avdil')){avDilemma(+t.dataset.avdil,+t.dataset.avdv); return;}
+ if(t.dataset.avtile==='avatar'){
+  /* the way home: Whole, and the day's reading on its first page */
+  AVS.pg=0; if(AV.sub!=='becoming')AV.sub='becoming'; avPickWhole(); return;}
  if(t.dataset.avtile==='questions'){
+  /* the press is the questions face of the rail, as it was; the red ring says one waits and the SeaQ pill opens it */
   AV.sub='becoming'; AV.face=AV.face==='iq'?'story':'iq'; AV.drill=null; renderAvatar(); return;}
  if(t.dataset.avtile==='purpose'){avSub('purpose'); return;}
  var k=t.dataset.avrow; if(k!=='whole'&&BANDS.indexOf(k)<0)return;
@@ -2864,9 +2870,9 @@ function avsRead(st){
  if(!whole){
   var o=avsSegs({kind:'seat',nm:st.seat},r);
   if(!o)return {pages:[], close:''};
-  var four=['what','how','behaviour','mechanic'].map(function(g){return avsClean(avsReg(o,g));}).filter(Boolean);
-  var hm=avsReg(o,'how').filter(function(s){return s.kind==='mine';})[0];
-  return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:hm?hm.text:''};}
+  /* SD1: the mechanic keeps its first three sentences, so the four registers and seven cards fit the plate at 1920; the SeaQ closing line (it carried an icon) is not on a point's page, Insight is text */
+  var four=['what','how','behaviour','mechanic'].map(function(g){var sg=avsReg(o,g); return avsClean(g==='mechanic'?sg.filter(function(s){return s&&s.text&&s.speak!==false&&s.kind!=='gap';}).slice(0,3):sg);}).filter(Boolean);
+  return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:''};}
  var day=avsDaily(r);
  /* the closing line is not on this page: four paragraphs fill the plate at 1920 and a fifth line would run under the dots */
  P.push({k:'running',paras:day.map(function(d){return d.h;}),day:day,title:avdyTitle()});
@@ -2878,6 +2884,49 @@ function avsRead(st){
  P.push({k:'blueprint',paras:[parts[0]]});
  P.forEach(function(p,i){p.nm=AVS_PAGES[i][1]; p.tip=AVS_PAGES[i][2];});
  return {pages:P, close:close};}
+/* THE SEAT VIEW'S CARDS, SD1. What is asked of a point, as it stands: the goals
+   (the lines of the avatar the person stated, whose seat the engine resolves),
+   the challenges the Ritual page holds there (ritChallenge) and the laws seated
+   at the point with where each stands. Real records only, nothing made up for a
+   seat that has none: such a seat has no cards and no heading. Two lines each, a
+   name and one line under it; a seat colour dot only where something is off (a
+   goal not passing, a shut law). The first seven. */
+var AVS_CARD_MAX=7;
+function avsCards(b){
+ var out=[];
+ try{(typeof avRows==='function'?avRows():[]).forEach(function(x){
+  if(avSeatOf(x)!==b||!x.pair)return;
+  var ok=!!(x.gap&&x.gap.clear), nm=String(x.pair.be||'').replace(/\.$/,'');
+  out.push({kind:'Goal',nm:nm,sub:ok?'Passing':'Not passing yet',off:!ok,full:'This is a line of the avatar you stated. '+(ok?'It is passing.':'It is not passing yet.')});});}catch(e){}
+ try{if(typeof ritChallenge==='function')ritChallenge({}).forEach(function(c){
+  if(c.b!==b)return;
+  out.push({kind:'Challenge',nm:c.nm,sub:c.act,off:false,full:c.act+(c.who?' This works '+c.who+'.':'')});});}catch(e){}
+ try{if(typeof SI!=='undefined')SI.forEach(function(l){
+  if(l.b!==b)return;
+  var rd=typeof insLawRead==='function'?insLawRead(l.nm):true, w=rd?insLawWord(S.law[l.nm]):'not read yet';
+  out.push({kind:'Law',nm:l.nm,sub:w.charAt(0).toUpperCase()+w.slice(1),off:w==='shut',full:'The law of '+String(l.nm).toLowerCase()+' is seated at this point. '+(rd?'It reads '+w+'.':'It is not read yet.')});});}catch(e){}
+ return out.slice(0,AVS_CARD_MAX);}
+function avsCardsHTML(b){
+ var C=avsCards(b); AVS.cards=C;
+ if(!C.length)return '';
+ return '<div class="avs-cards" role="list" aria-label="Challenges and goals">'+C.map(function(c,i){
+  return '<button type="button" class="avs-card" role="listitem" data-avcard="'+i+'">'
+   +'<span class="avs-cn">'+(c.off?'<i class="avs-od" style="background:'+seatCol(b)+'"></i>':'')+esc(c.nm)+'</span>'
+   +'<span class="avs-cs">'+esc(c.sub)+'</span></button>';}).join('')+'</div>';}
+function avsCardOpen(i){
+ var c=(AVS.cards||[])[i], stg=document.getElementById('stage'); if(!c||!stg||document.getElementById('avcardpop'))return;
+ var d=document.createElement('div'); d.id='avcardpop'; d.className='avq-scrim'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label',c.nm);
+ d.innerHTML='<div class="avq-card"><div class="avq-hd"><b>'+esc(c.kind)+'</b></div><p class="avq-q">'+esc(c.nm)+'</p><p class="avs-cf">'+esc(c.full)+'</p>'
+  +'<div class="avq-act"><button type="button" class="btn pri" data-avcardx>Close</button></div></div>';
+ stg.appendChild(d); AVS.cardAt=i;
+ d.onclick=function(e){if(e.target===d||(e.target.closest&&e.target.closest('[data-avcardx]')))avsCardClose();};
+ var x=d.querySelector('[data-avcardx]'); if(x)x.focus();}
+function avsCardClose(){
+ var d=document.getElementById('avcardpop'); if(d&&d.parentNode)d.parentNode.removeChild(d);
+ var i=AVS.cardAt; AVS.cardAt=null;
+ var b=i!=null?document.querySelector('#insight [data-avcard="'+i+'"]'):null; if(b)try{b.focus();}catch(e){}}
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&document.getElementById('avcardpop')){e.stopPropagation(); avsCardClose();}},true);
 function avsPagerHTML(pages){
  if(pages.length<2)return '';
  return '<div class="ins-pager avs-pager" role="group" aria-label="Pages of this reading"><div class="ins-trk">'
@@ -2885,18 +2934,21 @@ function avsPagerHTML(pages){
    return '<button type="button" class="ins-dot" data-avspg="'+k+'" aria-label="'+esc('Page '+(k+1)+' of '+pages.length+', '+p.nm)+'"'
     +(k===AVS.pg?' aria-current="true"':'')+' data-tip-k="'+esc(p.nm)+'" data-tip="'+esc(p.tip)+'"><i></i></button>';}).join('')
   +'</div></div>';}
+/* THE CHORD'S HZ, upper right of the Avatar plate. The real number: Math.round of ahsNow().hz, the same chord the harmonic page plays. Nothing when no chord is computable. */
+function avHzHTML(){var a=null;try{a=ahsNow()}catch(e){}return a&&isFinite(a.hz)?'<span class="avs-hz" id="avhz">'+Math.round(a.hz)+' Hz</span>':''}
 function avsSumHTML(st){
  var rd=avsRead(st), whole=!!AV.whole||!st.seat, nm=whole?'Whole':AV_OF[st.seat].nm;
  if(AVS.pg>=rd.pages.length)AVS.pg=0;
  var pg=rd.pages[AVS.pg], col=whole?'#1B1714':seatCol(st.seat);
  var ic=whole?AV_IC.person:AV_IC[AV_OF[st.seat].k];
- var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'
+ var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'+avHzHTML()
   +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>';
  /* NOTHING TO READ SAYS SO. An empty #insrd on screen is the hollow rail host tools/monitor.js fails on, and a blank plate says nothing to a person with no reading yet; "not read yet" is the words the rest of this file uses for that state (avx-emb, the tension row). */
  if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"><p class="ins-p avs-p">'+(rd.pages.length||!st.r||!st.r.unread?'Nothing to read here yet.':'Not read yet.')+'</p></div>';
  if(pg.title)head=head.replace('>'+esc(nm)+'</span></span>','>'+esc(pg.title)+'</span></span>');
  var body=pg.paras.map(function(t,i){var d=pg.day&&pg.day[i];
   return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>';}).join('');
+ if(!whole&&AVS.pg===0)body+=avsCardsHTML(st.seat);
  var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
  var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
  return head+'<div class="ins-rd avs-rd" id="insrd" data-avspage="'+pg.k+'">'+body+foot+'</div><div class="ins-pgw" id="inspgw">'+avsPagerHTML(rd.pages)+'</div>';}
@@ -2912,6 +2964,7 @@ function avsPanePaint(){
  var st=avState();
  host.innerHTML=avsSumHTML(st);
  host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avsPanePaint();};});
+ host.querySelectorAll('[data-avcard]').forEach(function(b){b.onclick=function(){avsCardOpen(+b.dataset.avcard);};});
  avsMore();
  avqRing(st);
  return true;}
@@ -2925,7 +2978,9 @@ function avqRing(st){
   b.setAttribute('data-avq',on?'wait':'');
   b.setAttribute('aria-label',on?'SeaQ, questions waiting':'SeaQ');
   b.setAttribute('data-tip-k','SeaQ');
-  b.setAttribute('data-tip',on?'Questions waiting.':'SeaQ’s questions.');}}
+  b.setAttribute('data-tip',on?'Questions waiting.':'SeaQ’s questions.');}
+ var q=document.querySelector('#avrail [data-avtile="questions"]');
+ if(q){if(on)q.setAttribute('data-avq','wait'); else q.removeAttribute('data-avq');}}
 function avqMicOk(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
 var AVQ_REC=null;
 function avqMicStop(){var x=AVQ_REC; AVQ_REC=null; if(x){x.onresult=x.onend=x.onerror=null; try{x.abort();}catch(e){}}

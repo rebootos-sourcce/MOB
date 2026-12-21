@@ -177,7 +177,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await pg.evaluate(()=>{setTab(TAB.COMPASS);render();}); await pg.waitForTimeout(600);
   const CB=await pg.evaluate(()=>{const c=getComputedStyle(document.getElementById('rpanel'));return {bg:c.backgroundImage,sh:c.boxShadow,bgc:c.backgroundColor};});
   ok(CB.bg.replace(/calc\([^)]*\)/g,'')===FB.bg.replace(/calc\([^)]*\)/g,'')||(CB.bgc===FB.bgc&&CB.sh===FB.sh),'CP9: '+tag+'the plate wears the Field\'s own colours, '+JSON.stringify({c:CB.bgc,f:FB.bgc,sh:CB.sh.slice(0,50)}));
-  ok(G.lpBorder==='0px'&&G.openBg==='rgb(244, 242, 239)','CP9: '+tag+'the left column is open on the page with no card, '+JSON.stringify({bg:G.bgc,border:G.lpBorder,open:G.openBg}));
+  ok(G.lpBorder==='0px'&&G.openBg==='rgb(238, 241, 242)','CP9: '+tag+'the left column is open on the page with no card, '+JSON.stringify({bg:G.bgc,border:G.lpBorder,open:G.openBg}));
   ok(G.fold==='none','CP9: '+tag+'the left column has no fold control, as the Field\'s has none');
   ok(G.rows.length===21&&Math.max(...G.rows)-Math.min(...G.rows)<.2&&G.rows[0]>=24,'CP9: '+tag+'all 21 rows are one height, '+G.rows[0]);
   ok(G.gap>=0&&G.gap<=8,'CP9: '+tag+'the rows fill the column to its foot with no gap, '+G.gap+' under the last row');
@@ -186,10 +186,21 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    return {head:f('#clhead'),num:f('.cs-n'),nm:f('.cs-nm'),pill:f('.cs-p'),ic:f('.cs-h svg.gl','width'),
     title:f('#rpanel .lsec-hd>span'),ey:f('.cp-ey'),name:f('.cp-nm'),lab:f('.cp-lab'),p:f('.cp-p'),hz:f('#insharm'),
     hzg:f('.ihz-g','width'),sqg:f('#sumhello svg.cqi','width'),trk:f('.cp-trk b'),it:f('.cp-it'),mn:f('.cp-it .mn'),ico:f('.cp-ico .cs-ic','width'),pic:f('.cs-p .cs-ic','width')};});
-  const BASE={head:11,num:13,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,p:15,hz:13,hzg:16,sqg:22,trk:11,it:15,mn:13,ico:22,pic:18};
+  const BASE={head:11,num:13,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,hz:13,hzg:16,sqg:22,trk:11,it:15,mn:13,pic:18};
   const bad=Object.keys(BASE).filter(k=>FS[k]===null||!near(FS[k],BASE[k]*tk,.05+.01*BASE[k]));
   ok(bad.length===0,'CP10: '+tag+'every font and icon on both columns is its comp size times '+tk+', off: '+bad.map(k=>k+' '+FS[k]+' (want '+(BASE[k]*tk).toFixed(2)+')').join(', '));
   ok(errs.length===0,'CP10: '+tag+'no page errors, '+errs.slice(0,2).join(' | '));
+  /* CP13 night: the Insight is pure text (17 on 24 reading, as on the Field and Avatar), the open row is the snow plate colour */
+  await pg.click('#clrail .cs-r[data-cs="0"]'); await pg.waitForTimeout(300);
+  const N=await pg.evaluate(()=>{const f=s=>[...document.querySelectorAll(s)].map(e=>{const c=getComputedStyle(e);return c.fontSize+'/'+c.lineHeight;});
+   const fi=getComputedStyle(document.querySelector('#insight .ins-p')||document.body).fontSize;
+   return {p:f('#insight .cp-p'),line:f('#insight .cp-line'),x:f('#insight .cp-x'),
+    ic:document.querySelectorAll('#insight .cp-ey svg,#insight .cp-row svg,#insight .cp-ico,#insight .cp-it svg').length,
+    open:getComputedStyle(document.querySelector('#clrail .cs-r.open')).backgroundColor};});
+  const all=[].concat(N.p,N.line,N.x);
+  ok(all.length>=5&&all.every(x=>x==='17px/24px'),'CP13: '+tag+'every reading line (Story, Mechanics, challenge, Release, Take on) is 17px on 24, as the Field\'s, '+all.join(' '));
+  ok(N.ic===0,'CP13: '+tag+'the Insight has no icon in the eyebrow, the Release and Take on rows or the Ritual rows, '+N.ic+' found');
+  ok(N.open==='rgb(238, 241, 242)','CP13: '+tag+'the open row is the snow plate colour #EEF1F2, '+N.open);
   /* CP11 */
   const C=await pg.evaluate(async()=>{clPress('CH'); await new Promise(r=>setTimeout(r,350));
    const card=!!document.querySelector('#rdrill .cl-card'), plate=!!document.querySelector('#insight .cp'), back=document.getElementById('rdback');
