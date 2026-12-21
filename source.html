@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5142 a6fa245d 2026-12-21 17:58"><head><meta charset="utf-8">
+<html lang="en" data-build="v5145 ea1c14781 2026-12-21 18:35"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -129446,6 +129446,17 @@ function tabLandFirst(){
  try{
   if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
   if(STORE.get(TAB_LANDED_KEY))return false;
+  /* A FIRST ARRIVAL WITH NO READING GOES TO THE JOURNAL AND KEEPS ITS FIRST
+     LANDING, 21 December, his words: "if people come in, and they don't take
+     the quiz, they're dropped off at the journal." Summary on a person who
+     entered nothing is an empty page, which is what he saw after his first
+     sign in, and spending the flag there would also take the one Summary
+     landing from the day they do have a reading. The record from a #r= link
+     is loaded before this runs (recordLinkBoot pImports first), so a person
+     with a quiz record reads as measured here. A sign in that loads a record
+     later does not call this, so nobody is moved off where they are. */
+  var seen=true; try{ seen=!compute().unread; }catch(e){}
+  if(!seen){ setTab(TAB.STORY); return false; }
   STORE.set(TAB_LANDED_KEY,'1');
  }catch(e){ return false; }
  setTab(TAB.SUMMARY); return true;}
@@ -148623,5 +148634,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011602416"></div>
+<div id="eof" hidden data-len="011603209"></div>
 </body></html>
