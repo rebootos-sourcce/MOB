@@ -7145,21 +7145,16 @@ body.st-full #stdash{display:none}
    dots breathe while Source AI listens and pulse while it speaks
    (SrcFace.listen, ui/srcface.js). The recording dot below stays, the one
    piece of the alarm colour story kept. */
-.st-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;position:absolute;top:10px;right:10px;z-index:2;
- background:var(--alarm);transition:background var(--t-element) var(--ease-out)}
-.st-glow.on .st-dot{background:#fff;animation:micPulse 1.15s ease-in-out infinite}
-/* the ring is the dot's own ::after, not a third element, so it travels
-   with it and needs nothing wired */
-.st-glow.on .st-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;
- border:1.5px solid #fff;opacity:0;pointer-events:none;
- animation:micRing 1.15s ease-out infinite}
-@keyframes micPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
-@keyframes micRing{0%{opacity:.55;transform:scale(.35)}100%{opacity:0;transform:scale(2)}}
-body.quiet .st-glow.on .st-dot,body.rm .st-glow.on .st-dot{animation:none;opacity:1}
-body.quiet .st-glow.on .st-dot::after,body.rm .st-glow.on .st-dot::after{animation:none;opacity:0}
-@media (prefers-reduced-motion:reduce){
- .st-glow.on .st-dot{animation:none;opacity:1}
- .st-glow.on .st-dot::after{animation:none;opacity:0}}
+.st-rtalk{position:absolute;top:38px;right:26px;z-index:3;box-sizing:border-box;width:52px;height:52px;min-width:var(--tap);min-height:var(--tap);
+ padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;
+ background:#fff;color:#6F675F;border:1px solid #D3CFCA;box-shadow:none;
+ transition:background var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out)}
+.st-rtalk svg,.st-rtalk svg rect{fill:currentColor;stroke:none}
+.st-rtalk svg{flex:0 0 auto}
+.st-rtalk:hover{border-color:#B9B4AD}
+.st-rtalk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* PRESSED, rule 187: no red dot, a black circle with the icon turned red */
+.st-rtalk.on,.st-rtalk[aria-pressed="true"]{background:#000;border-color:#000;color:var(--alarm)}
 /* ============================================================
    THE EDITOR IS TWO LAYERS IN REGISTER.
 
