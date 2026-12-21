@@ -1972,8 +1972,9 @@ addEventListener('click',function(e){
    shows #frows on the Field above 900 and the dials everywhere else. */
 function frRow(o){
  var tag=o.q?'button':o.host?'button':'div';
- var at=o.q?' type="button" class="kb fr-r" data-q="'+o.q+'"'+(o.fk?' data-fk="'+o.fk+'"':'')
-  :o.host?' type="button" class="fr-r" data-host="'+o.host+'"':' class="fr-r" tabindex="0"';
+ var lit=o.lit?' lit':'';
+ var at=o.q?' type="button" class="kb fr-r'+lit+'" data-q="'+o.q+'"'+(o.fk?' data-fk="'+o.fk+'"':'')
+  :o.host?' type="button" class="fr-r'+lit+'" data-host="'+o.host+'"':' class="fr-r'+lit+'" tabindex="0"';
  return '<'+tag+at+' style="--c:'+o.c+';--w:'+(+o.w||0).toFixed(1)+'%"'
   +(o.tip?' data-tip-k="'+esc(o.nm)+'" data-tip="'+esc(o.tip)+'"':'')
   +' aria-label="'+esc(o.nm+', '+(o.v==='\u2013'?'not read':o.v))+'">'
@@ -1981,9 +1982,13 @@ function frRow(o){
   +'<span class="fr-b" aria-hidden="true"><i></i></span><span class="fr-v">'+esc(o.v)+'</span></'+tag+'>';}
 function frPair(k,host){
  var o=RB_SPECS[k]; if(!o)return '';
+ /* the pole a pair leans to is set in the ink, as the approved Field sets CQ, Positive and
+    Feminine; rbPairSide is the one the pair bar lights, so the two never disagree */
+ var sd=rbPairSide(o);
  return [o.L,o.R].map(function(P){
   var v=o.read?Math.max(0,Math.min(100,+P.v||0)):0, rv=o.read&&Math.round(v)>0?rbVal(P,P.v):'\u2013';
-  return frRow({nm:P.nm,ic:rbIcon(P.ic),c:P.c,w:o.read?v:0,v:rv,q:P.q||'',fk:P.fk,host:P.q?'':host,
+  return frRow({nm:P.nm,ic:rbIcon(P.ic),c:P.c,w:o.read?v:0,v:rv,q:P.q||(k==='lean'?'lean':''),fk:P.fk,host:P.q||k==='lean'?'':host,
+   lit:!!o.read&&(P===o.L?sd<0:sd>0),
    tip:(rbSay(P.nm)+(P.note?' '+P.note:'')).trim()});}).join('');}
 function frOrbs(id){
  var h=document.getElementById(id); if(!h)return '';
@@ -1996,12 +2001,15 @@ function fieldRows(r){
  var d=document.getElementById('fdock'); if(!d)return;
  var h=document.getElementById('frows');
  if(!h){h=document.createElement('div'); h.id='frows'; h.className='fr'; d.insertBefore(h,d.firstChild);
+  /* a swatch is a span, so Enter and Space press it the way they press a button */
+  h.addEventListener('keydown',function(e){var t=e.target&&e.target.classList&&e.target.classList.contains('fr-sw')?e.target:null;
+   if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click();}});
   h.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-host]');
    if(t){var b=document.getElementById(t.getAttribute('data-host')); if(b)b.click();}});}
  var fl=document.querySelector('#keylo .rb-flow'), fv=fl?(fl.getAttribute('data-v')||''):'';
  var pass=r&&!r.unread?rbSeatPass(r.seats):[], nm=rbSeatNames();
  var sw=BANDS.map(function(b,i){var p=pass.length?pass[i]:0;
-  return '<span class="fr-sw" tabindex="0" style="--c:'+insFlowSw(b)+';--a:'+(0.25+0.75*p).toFixed(2)+';--s:'+(pass.length?(1-p):0).toFixed(3)+'"'+(pass.length?'':' data-unread="1"')
+  return '<span class="kb fr-sw" role="button" data-q="flow" tabindex="0" style="--c:'+insFlowSw(b)+';--a:'+(0.25+0.75*p).toFixed(2)+';--s:'+(pass.length?(1-p):0).toFixed(3)+'"'+(pass.length?'':' data-unread="1"')
    +' data-tip-k="'+esc(nm[i])+'" data-tip="'+esc(pass.length?nm[i]+' lets '+fmtPct('flow',p*100)+' through.':'Not read yet.')+'"'
    +' aria-label="'+esc(nm[i])+'"></span>';}).join('');
  h.innerHTML='<div class="fr-s"><div class="fr-h">Balance</div>'+frPair('coh','')+frPair('lean','')+frPair('bal','bal')+'</div>'

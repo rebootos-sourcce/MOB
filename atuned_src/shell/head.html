@@ -13761,10 +13761,20 @@ html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd:hover{color:#575
 html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd i{width:7px;height:7px;margin-right:6px;border-width:0 2px 2px 0;border-style:solid;border-color:currentColor;transform:rotate(45deg)}
 html body.tab-field .lb-row{margin:12px -4px 0;padding:12px 0;border-top:1px solid #ECEAE7;border-bottom:1px solid #ECEAE7}
 html body.tab-field .lb::before{inset:6px 4px;background:#FFFFFF;border:1px solid #ECE9E5;box-shadow:none}
-html body.tab-field .lb{color:#C8C8C8}
-html body.tab-field .lb[aria-pressed="true"]{color:#57504A}
-html body.tab-field .lb[aria-pressed="true"]::before{background:#FFFFFF;border-color:#D3CFCA}
-@media (hover:hover){html body.tab-field .lb:hover::before{border-color:#8F8881}}
+/* RULES 141 AND 221, 21 December, his words: "if I press it, then it inverts", "On is
+   black, everywhere... Never blue for on." Off is a white button with a black mark, on is
+   a black button with a white mark. The comp (round 14) drew the off mark grey and the on
+   state white; both predate the rulings, so the grey mark and the white on state are gone. */
+html body.tab-field .lb{color:#1B1714}
+html body.tab-field .lb[aria-pressed="true"]{color:#FFFFFF}
+html body.tab-field .lb[aria-pressed="true"]::before{background:#1B1714;border-color:#1B1714}
+@media (hover:hover){html body.tab-field .lb:hover::before{border-color:#8F8881}html body.tab-field .lb[aria-pressed="true"]:hover::before{border-color:#1B1714}}
+/* THE DRILL CARD ON THE PLATE, 22 December. A Field row that has a reading of its own (Energy,
+   Action, Orientation, Flow) opens it in the right rail as a card, and the card wore a gold wash
+   (rgba 223,204,126) that reads beige on Snow. Snow is the only lighting and has no cream: the
+   card is white on the plate with a hairline, and its sticky Back bar fades to the same white. */
+html body #rpanel .rd-card{background:#FFFFFF;border:1px solid rgba(27,23,20,.10);box-shadow:none}
+html body #rpanel .rd-card .rd-top{background:linear-gradient(#FFFFFF 72%,rgba(255,255,255,0))}
 html body.tab-field #fdock{flex:1 0 auto;display:flex;flex-direction:column;margin:0;padding:0;min-height:0}
 html body.tab-field #frows{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;margin:0}
 html body.tab-field .fr-s{padding:13px 0 0;border-top:1px solid #ECEAE7;display:block}
@@ -13779,6 +13789,7 @@ html body.tab-field .fr-i svg{width:20px;height:20px}
 html body.tab-field .fr-n{flex:none;overflow:visible;width:auto}
 /* the comp's CQ row is the lit one: its word in ink, DQ and the rest in the mid grey */
 html body.tab-field .fr-r[data-q=cq][data-tip-k=CQ] .fr-n{color:#1B1714}
+html body.tab-field .fr-r.lit .fr-n{color:#1B1714}
 html body.tab-field .fr-b{position:absolute;left:116px;top:21px;width:calc(100% - 168px);height:3px;border-radius:1.5px;background:#EDEBE9}
 html body.tab-field .fr-b i{border-radius:1.5px}
 html body.tab-field .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
@@ -14210,6 +14221,17 @@ html body.tab-intake #lfold{display:none!important}
 .avr-tile.avr-on,.avr-tile.avr-on:hover{background:#1B1714;color:#FFFFFF}
 .avr-tile:focus-visible,.avr-r:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
 .avr-seats{display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
+/* THE LAYERS, rule 320: under the pinstripe below the head, Energy and Auric side by side, the Energy body a small switch under Energy */
+.avr-lays{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid rgba(27,23,20,.10);padding:12px 0}
+.avr-lays-main{display:contents}
+.avr-lay{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;min-height:44px;margin:0;padding:0 6px;border:0;border-radius:12px;background:#FFFFFF;
+ box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;cursor:pointer;font:500 13px/16px var(--sans,inherit)}
+.avr-lay svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.avr-lay:hover{box-shadow:inset 0 0 0 1px rgba(27,23,20,.30)}
+.avr-lay.avr-on,.avr-lay.avr-on:hover{background:#1B1714;color:#FFFFFF;box-shadow:none}
+.avr-lay:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
+.avr-lay-s{grid-column:1;height:44px;min-height:44px;border-radius:10px;font-size:12px;gap:6px}
+.avr-lay-s svg{width:16px;height:16px}
 .avr-sep{height:1px;margin:6px 0;background:rgba(27,23,20,.10)}
 .avr-g{display:flex;flex-direction:column}
 .avr-r{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;column-gap:10px;width:100%;height:25px;min-height:0;margin:0;padding:0;

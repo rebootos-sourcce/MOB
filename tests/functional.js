@@ -7809,7 +7809,7 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
      measured as rings below, against the same figures and colours. */
   const want=[['Flow',pct('flow',f),'var(--ink)']];
   const owant=[['Vitality',pct('vitality',R.X),seatCol('Solar')],['Awareness',pct('awareness',R.Y),seatCol('3rd Eye')],['Will',pct('will',R.Z),seatCol('Throat')],
-   ['Radiance',pct('radiance',R.radiance),'color-mix(in srgb,var(--ink) 86%,'+seatCol('Solar')+')']];
+   ['Radiance',pct('radiance',R.radiance),'color-mix(in srgb,#1B1714 22%,'+seatCol('Solar')+')']];  /* 22 Dec: the Radiance bar is the Solar gold deepened with ink, fixed; it was the ink warmed by Solar, which drew it black on Snow where the approved Field draws a dark gold */
   /* MOVED TO #keytop, 2 December: Vitality, Awareness, Will and Radiance
      left #keylo for their own host, first inside #fdock, above the pairs
      (ui/ui.js, atuned_src/shell/body.html). #keylo kept only Flow. */
