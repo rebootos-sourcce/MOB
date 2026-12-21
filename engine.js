@@ -24083,7 +24083,7 @@ function blankProfile(name){
    /* the three blocks stacked under the 63, engine/intakemore.js. Evidence and
       read by no sum. Additive: an older record has none and is filled from this
       blank, with no SCHEMA_V bump. */
-   more:ixBlank()},
+   more:ixBlank(), reads:[], rounds:[null,null,null]},
   /* THE RELEASES SINCE EACH LAW WAS ANSWERED, by law: n patterns of new ground
      at the law's seat, counted against the answer on. CQ reads a law as its
      answer lifted by these (engine/compute.js, LIFT_R). Kept beside the answer
@@ -25512,7 +25512,11 @@ function validateProfile(o,ctx){
   if(typeof o.intake.completedAt==='string')p.intake.completedAt=o.intake.completedAt;
   /* THE THREE BLOCKS UNDER THE 63, through their own boundary into the same
      errs. Missing is an older record and keeps the blank. */
-  p.intake.more=ixValidate(errs,o.intake.more,'intake.more');}
+  p.intake.more=ixValidate(errs,o.intake.more,'intake.more');
+  /* QUIZ V3 ROUND 1, the reader (engine/intakemore.js). Missing is an older
+     record and keeps the blank; nothing writes these yet. */
+  p.intake.reads=ixValidateReads(errs,o.intake.reads,'intake.reads');
+  p.intake.rounds=ixValidateRounds(errs,o.intake.rounds,'intake.rounds');}
  /* who. strings only, and never trusted into the document by this file. */
  if(o.who&&typeof o.who==='object'){
   ['first','middle','last','sex','sealed'].forEach(function(k){
@@ -31495,7 +31499,18 @@ var IX_TIE_MAX=3;
    different path is the next thing this file would disagree with itself
    about. */
 var IX_ARCH_FLOOR=IX_FLOOR*3/10;
-function ixBlank(){return {arch:{}, axes:{}, acts:{}};}
+/* QUIZ V3, ROUND 1 READER, 21 December (QUIZ_V3_SPEC_FINAL, slice A0). Two
+   more bags stand beside the three blocks: arch3 and emo3 hold the latest
+   reading per item and lens, keyed "A01.left" and "E01.body", each a whole
+   number 0 to 10. They are not IX_BLOCKS rows on purpose: the intake pages
+   walk IX_BLOCKS and would draw a question for each, and nothing here is
+   asked on a page yet. This is the reader only. It ships one deploy before
+   anything writes these fields, so an older client that meets a record from
+   the new quiz refuses nothing it should keep and a newer one never meets a
+   record it cannot read. No schema bump: a record with none of these is an
+   older record and is filled from the blank. */
+var IX_BAGS3=['arch3','emo3'];
+function ixBlank(){return {arch:{}, axes:{}, acts:{}, arch3:{}, emo3:{}};}
 function ixBlock(id){
  for(var i=0;i<IX_BLOCKS.length;i++)if(IX_BLOCKS[i].id===id)return IX_BLOCKS[i];
  return null;}
@@ -31521,8 +31536,10 @@ function ixFill(p){
   p.intake={answers:{}, done:[], startedAt:null, completedAt:null};
  var m=p.intake.more;
  if(!m||typeof m!=='object'||Array.isArray(m))m=p.intake.more=ixBlank();
- ['arch','axes','acts'].forEach(function(id){
+ ['arch','axes','acts','arch3','emo3'].forEach(function(id){
   if(!m[id]||typeof m[id]!=='object'||Array.isArray(m[id]))m[id]={};});
+ if(!Array.isArray(p.intake.reads))p.intake.reads=[];
+ if(!Array.isArray(p.intake.rounds)||p.intake.rounds.length!==3)p.intake.rounds=[null,null,null];
  return p;}
 function ixGet(p,id,k){
  var m=p&&p.intake&&p.intake.more, v=m&&m[id]&&m[id][k];
@@ -31649,7 +31666,17 @@ function ixValidate(errs,o,path){
  if(o===undefined||o===null)return out;
  if(typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return out;}
  Object.keys(o).forEach(function(id){
-  if(!ixBlock(id))errs.push(path+' names no block: '+id);});
+  if(!ixBlock(id)&&IX_BAGS3.indexOf(id)<0)errs.push(path+' names no block: '+id);});
+ IX_BAGS3.forEach(function(id){
+  var bag=o[id];
+  if(bag===undefined||bag===null)return;
+  if(typeof bag!=='object'||Array.isArray(bag)){errs.push(path+'.'+id+' is not an object'); return;}
+  Object.keys(bag).forEach(function(k){
+   var kind=id==='arch3'?'A':'E', pr=qzItemLens(k);
+   if(!pr||pr.kind!==kind){errs.push(path+'.'+id+' names no question: '+k); return;}
+   if(bag[k]===null)return;
+   var v=qzWhole(errs,path+'.'+id+'.'+k,bag[k]);
+   if(v!==null)out[id][k]=v;});});
  IX_BLOCKS.forEach(function(b){
   var bag=o[b.id];
   if(bag===undefined||bag===null)return;
@@ -31659,6 +31686,74 @@ function ixValidate(errs,o,path){
    if(bag[k]===null)return;
    var v=vRange(errs,path+'.'+b.id+'.'+k,bag[k],0,10);
    if(v!==null)out[b.id][k]=v;});});
+ return out;}
+
+/* THE ITEM IDS AND THEIR LENSES, QUIZ V3. Fixed short ids, L01 to L21 for the
+   laws, A01 to A12 for the archetypes, E01 to E09 for the emotions, and the
+   lens keys each kind may carry. Renames live in an alias table later (the
+   ids are the identity, as the TAB integers are), so a name never appears
+   here. The order of the first two kinds is the order qzLens walks. */
+var QZ_LENS_LA=['left','right','neutral'], QZ_LENS_E=['body','act','stays'];
+function qzItem(id){
+ var m=/^([LAE])(\d\d)$/.exec(String(id)); if(!m)return null;
+ var n=+m[2], max=m[1]==='L'?21:m[1]==='A'?12:9;
+ return n>=1&&n<=max?{kind:m[1], n:n}:null;}
+function qzLensList(kind){return kind==='E'?QZ_LENS_E:QZ_LENS_LA;}
+/* "A01.left" split into its item and lens, or null when either half is not
+   one the product has, or the lens is not one that kind carries */
+function qzItemLens(key){
+ var a=String(key).split('.'); if(a.length!==2)return null;
+ var it=qzItem(a[0]); if(!it||qzLensList(it.kind).indexOf(a[1])<0)return null;
+ return {item:a[0], kind:it.kind, n:it.n, lens:a[1]};}
+/* THE LENS FOR AN ITEM IN A ROUND, written on the reading and never
+   re-derived. Emotions walk body, act, stays by round. Laws and archetypes
+   rotate by item index so three rounds give every item three different
+   lenses, and a repeated lens can never make three. index is 0 based. */
+function qzLens(kind,index,round){
+ if(kind==='E')return QZ_LENS_E[(round-1)%3];
+ return QZ_LENS_LA[(index+round-1)%3];}
+/* A WHOLE NUMBER FROM 0 TO 10, refused by name and never clamped. A fraction
+   is its own refusal: 6.5 is not a tap on a ten point dial, and rounding it
+   would record a ruling nobody gave. */
+function qzWhole(errs,path,v){
+ if(v===undefined||v===null)return null;
+ if(!NUM(v)||v<0||v>10||v%1!==0){errs.push(path+' is not a whole number from 0 to 10'); return null;}
+ return v;}
+/* p.intake.reads, add only: {item, ver, lens, round, v, at, via, sup}. Every
+   field is checked, none is repaired, and the whole list is refused by name
+   so pImport stays atomic. round is 1 to 3, or null for a reading made
+   before the quiz had rounds (via 'legacy'). */
+var QZ_VIA=['voice','tap','legacy'], QZ_READS_MAX=2000;
+function ixValidateReads(errs,o,path){
+ var out=[];
+ if(o===undefined||o===null)return out;
+ if(!Array.isArray(o)){errs.push(path+' is not a list'); return out;}
+ if(o.length>QZ_READS_MAX){errs.push(path+' holds '+o.length+' readings, over '+QZ_READS_MAX); return out;}
+ o.forEach(function(r,i){
+  var at=path+'.'+i, n0=errs.length;
+  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(at+' is not an object'); return;}
+  var it=qzItem(r.item);
+  if(!it)errs.push(at+'.item names no question: '+String(r.item));
+  else if(qzLensList(it.kind).indexOf(r.lens)<0)errs.push(at+'.lens is not a lens of '+r.item+': '+String(r.lens));
+  if(!(r.round===null||(NUM(r.round)&&r.round>=1&&r.round<=3&&r.round%1===0)))errs.push(at+'.round is not 1 to 3 or null');
+  qzWhole(errs,at+'.v',r.v);
+  if(r.v===undefined||r.v===null)errs.push(at+'.v is missing');
+  if(typeof r.ver!=='string')errs.push(at+'.ver is not text');
+  if(!(r.at===null||typeof r.at==='string'))errs.push(at+'.at is not text or null');
+  if(QZ_VIA.indexOf(r.via)<0)errs.push(at+'.via is not voice, tap or legacy');
+  if(r.sup!==undefined&&typeof r.sup!=='boolean')errs.push(at+'.sup is not true or false');
+  if(errs.length===n0)out.push({item:r.item, ver:r.ver, lens:r.lens, round:r.round, v:r.v, at:r.at===undefined?null:r.at, via:r.via, sup:r.sup===true});});
+ return out;}
+/* p.intake.rounds: three entries, each an ISO time string or null. Missing is
+   an older record and gets three nulls. */
+function ixValidateRounds(errs,o,path){
+ var out=[null,null,null];
+ if(o===undefined||o===null)return out;
+ if(!Array.isArray(o)||o.length!==3){errs.push(path+' is not a list of three'); return out;}
+ o.forEach(function(x,i){
+  if(x===null)return;
+  if(typeof x!=='string'||isNaN(Date.parse(x))){errs.push(path+'.'+i+' is not a time or null'); return;}
+  out[i]=x;});
  return out;}
 /* ============================================================
    THE SNIFFER. scanStory finds every hit, parseStory turns tags
@@ -46023,7 +46118,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,
