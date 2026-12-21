@@ -5144,9 +5144,99 @@ if (!/^(asked|asks)$/.test(at(j)))
 return null;
 return whoOf(t, ws, j);
 }
+var RECV_PERSON = ['boss', 'manager', 'teacher', 'coach', 'friend', 'colleague', 'coworker', 'mate', 'neighbour', 'neighbor', 'landlord', 'uncle', 'aunt', 'cousin', 'stepdad', 'stepmom', 'stepmother', 'stepfather', 'lover'];
+var RECV_ACT = {
+perfectionist: ['solar', 18], perfectionistic: ['solar', 18], demanding: ['solar', 18], strict: ['solar', 16], controlling: ['solar', 20],
+controlled: ['solar', 20], micromanaged: ['solar', 20], micromanaging: ['solar', 20], bossy: ['solar', 16], harsh: ['solar', 18],
+unforgiving: ['solar', 18], nagging: ['solar', 16], nagged: ['solar', 16], pushy: ['solar', 16],
+judgmental: ['sacral', 20], judgemental: ['sacral', 20], condescending: ['sacral', 20], sarcastic: ['sacral', 16],
+mocked: ['sacral', 22], mocking: ['sacral', 22], patronising: ['sacral', 20], patronizing: ['sacral', 20],
+left: ['heart', 24], leaves: ['heart', 22], leaving: ['heart', 22], cheated: ['heart', 24], lied: ['heart', 22],
+cold: ['heart', 18], distant: ['heart', 18], absent: ['heart', 20], withdrawn: ['heart', 18], unavailable: ['heart', 18],
+hit: ['root', 24], hits: ['root', 24], slapped: ['root', 24], beat: ['root', 26], threatened: ['root', 24],
+unpredictable: ['root', 20]
+};
+var RECV_SPAN = 6;
+var RECV_ECHO = [' the same thing to me ', ' the same to me ', ' the same with me ', ' the same thing with me ', ' that to me ', ' it to me '];
+function recvIsPerson(w) { return LEXKIN.indexOf(w) >= 0 || RECV_PERSON.indexOf(w) >= 0; }
+function recvPerson(ws, i) {
+for (var j = i - 1; j >= 0 && i - j <= RECV_SPAN; j--) {
+if (ws[j].g !== ws[i].g)
+return null;
+if (recvIsPerson(ws[j].w))
+return ws[j];
+}
+return null;
+}
+function sniffReceivedMake(t, nm, hits) {
+var ws = wordsOf(t, nm), made = [], taken = {};
+hits.forEach(function (h) { taken[h.at] = 1; });
+ws.forEach(function (w, i) {
+var row = RECV_ACT[w.w];
+if (!row || taken[w.at])
+return;
+var who = recvPerson(ws, i);
+if (!who)
+return;
+made.push({ t: w.w, kind: 'word', band: row[0], amt: row[1], fet: null, at: w.at, received: true, who: who.w });
+});
+RECV_ECHO.forEach(function (ph) {
+var at = nm.s.indexOf(ph);
+while (at >= 0) {
+var prev = null;
+made.forEach(function (m) { if (m.at < at && (!prev || m.at > prev.at))
+prev = m; });
+var wi = -1;
+ws.forEach(function (x, k) { if (x.at === at)
+wi = k; });
+if (prev && !taken[at] && wi >= 0) {
+var e = { t: ph.trim(), kind: 'word', band: prev.band, amt: prev.amt, fet: null, at: at, received: true, who: prev.who, echo: true };
+for (var j = wi - 1; j >= 0; j--) {
+if (ws[j].c !== ws[wi].c)
+break;
+if (recvIsPerson(ws[j].w)) {
+e.who = ws[j].w;
+break;
+}
+}
+made.push(e);
+taken[at] = 1;
+}
+at = nm.s.indexOf(ph, at + 1);
+}
+});
+made.forEach(function (m) { hits.push(m); });
+hits.sort(function (a, b) { return a.at - b.at; });
+}
+function sniffReceivedPromote(t, nm, hits) {
+var ws = null, byAt = null;
+hits.forEach(function (h) {
+if (!h.other || h.question || h.unclear || h.neg || h.band === 'coherent' || h.kind === 'adj')
+return;
+if (!/^my /.test(String(h.who || '')) || !recvIsPerson(String(h.who).split(' ').pop()))
+return;
+if (!ws) {
+ws = wordsOf(t, nm);
+byAt = {};
+ws.forEach(function (w, i) { byAt[w.at] = i; });
+}
+var i = byAt[h.at];
+if (i === undefined)
+return;
+for (var j = i + 1; j < ws.length && j <= i + 4 && ws[j].c === ws[i].c; j++) {
+if (ws[j].w === 'me' || ws[j].w === 'us') {
+delete h.other;
+h.received = true;
+return;
+}
+}
+});
+}
 function sniffWho(t, nm, hits) {
 var ws = null, byAt = null;
 hits.forEach(function (h) {
+if (h.received)
+return;
 if (!ws) {
 ws = wordsOf(t, nm);
 byAt = {};
@@ -5383,9 +5473,11 @@ h.band = best.seat;
 });
 }
 hits.sort(function (a, b) { return a.at - b.at; });
+sniffReceivedMake(text, nm, hits);
 sniffDeny(text, nm, hits);
 sniffTense(text, nm, hits);
 sniffWho(text, nm, hits);
+sniffReceivedPromote(text, nm, hits);
 originOf(text, nm, hits);
 return hits;
 }
