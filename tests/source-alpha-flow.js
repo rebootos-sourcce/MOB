@@ -153,9 +153,14 @@ async function main() {
     verify('equal', revoke.sameGrant, false);
     verify('ok', !revoke.caption.includes('confirmed this in an earlier entry'));
 
-    await page.locator('[data-srcv="fix"][data-seat="root"]').click();
-    await page.locator('#srcvfix').fill('I felt cornered and wanted a choice.');
-    await page.locator('[data-srcvread="root"]').click();
+    /* THE JOURNAL ROOM DRAWS NO TEXT UNDER UNI, 21 December (rules 261 to 266, a87044480): #stsrc, which holds the
+       verdict rows, is display:none in the full view (body.tab-story.st-full #stjr .st-pe#stsrc), so the rows
+       are pressed through their own handlers and not by a pointer the room no longer gives them. The draft the
+       press writes, and what it carries over a reload, is what this holds. */
+    await page.evaluate(() => document.querySelector('[data-srcv="fix"][data-seat="root"]').click());
+    await page.evaluate(text => { const i = document.getElementById('srcvfix'); i.value = text;
+      i.dispatchEvent(new Event('input', { bubbles: true })); }, 'I felt cornered and wanted a choice.');
+    await page.evaluate(() => document.querySelector('[data-srcvread="root"]').click());
     verify('deepEqual', await page.evaluate(() => CURP.story.draftVerdicts), [{ seat: 'root', v: 'fix', fix: 'I felt cornered and wanted a choice.' }]);
     await page.reload();
     await page.waitForFunction(() => document.body.classList.contains('booted'));
