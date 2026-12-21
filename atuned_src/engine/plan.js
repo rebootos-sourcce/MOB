@@ -643,10 +643,21 @@ function planRank(k){ return TIER_KEYS.indexOf(k); }
    is not the viewer's gift. With no second argument this reads exactly as it
    always did. now is optional, for the gate, and reaches planOf, which reads
    the end date (planPast). */
+/* THE OWNER'S FULL ACCESS, 21 December (quiz v3 slice 0c). Page memory and
+   nothing else: it is never on the record, the draft, the export or the
+   outbox, so a pasted record or an edited file can not carry it, and a reload
+   forgets it. The host sets it only after the server has said, in a /v1/me
+   answer it just read, that this session is the owner's (ui/auth.js,
+   authMvpaGo). It lifts SIGHT, what a plan lets a person see, and moves no
+   money: the tier, the allowance and the billing read are exactly what they
+   were. */
+var PLAN_OWNER=false;
+function planOwnerSet(v){ PLAN_OWNER=(v===true); }
+function planOwnerOn(){ return PLAN_OWNER; }
 function planSight(pl,gift,now){
  var t=planOf(pl,now), at=planRank(t.k), sees={}, locked=[];
  SIGHT.forEach(function(g){
-  var ok=!!gift||at>=planRank(g.need); sees[g.k]=ok; if(!ok&&g.built!==false)locked.push(g);});
+  var ok=!!gift||PLAN_OWNER||at>=planRank(g.need); sees[g.k]=ok; if(!ok&&g.built!==false)locked.push(g);});
  return {tier:t.k, gift:!!gift, sees:sees, locked:locked, all:locked.length===0};}
 /* Whether one thing is visible on this plan. A key that is not in SIGHT is not
    a thing the product gates and answers false, the same straight no the old
