@@ -134,12 +134,12 @@ const stat = (p, re) => p.evaluate(src => window.__st.filter(s => new RegExp(src
     await p.cx.close();
   }
 
-  g('MICOFF · the status line says why the microphone is quiet, and takes its own line down');
+  g('MICOFF · the microphone is off while she speaks, and no text box says so (owner, 21 December: the bottom bar is gone)');
   {
     const p = await open(browser, 1600, 1000, 0);
     await p.evaluate(() => stMic());
     const first = await p.evaluate(async () => { for (let i = 0; i < 400 && !ST_HUSH; i++) await new Promise(z => setTimeout(z, 25)); return { hush: ST_HUSH, msgs: window.__st.map(s => s[0]) }; });
-    ok(first.hush && first.msgs.some(m => /microphone is off while Source AI speaks/i.test(m)), 'while the greeting plays the line says the microphone is off: ' + JSON.stringify(first));
+    ok(first.hush && !first.msgs.some(m => /microphone is off/i.test(m)), 'while the greeting plays the hold is on and no bar writes the microphone line: ' + JSON.stringify(first));
     ok(await live(p), 'the hold lifts and the microphone is back');
     const after = await p.evaluate(() => document.getElementById('status').textContent);
     ok(!/microphone is off/i.test(after), 'and the line it wrote is taken down: ' + JSON.stringify(after));
