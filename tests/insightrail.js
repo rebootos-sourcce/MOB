@@ -384,8 +384,8 @@ async function gate(browser,file,ok){
   o.second=null;
   if(ds[1]){ds[1].click(); o.second=txt(); o.cur2=[...document.querySelectorAll('#inspgw .ins-dot')].map(d=>d.getAttribute('aria-current')==='true'?1:0).join('');}
   return o;});
- ok(dots.n>=2&&dots.n===dots.screens&&dots.sizes.every(s=>s==='30x28'),
-  'PAGER: one dot a screen, each the comp\'s 30 by 28 target (R14, desktop, rule 157), '+JSON.stringify({n:dots.n,screens:dots.screens,s:dots.sizes}));
+ ok(dots.n>=2&&dots.n===dots.screens&&dots.sizes.every(s=>s==='44x44'),
+  'PAGER: one dot a screen, each a 44 by 44 target, the ring in it drawn as the comp\'s 30 by 28 dot drew it (R14 rule 157, then the owner 20 December: 44 hit area, visual unchanged), '+JSON.stringify({n:dots.n,screens:dots.screens,s:dots.sizes}));
  ok(dots.labels.every((l,i)=>l===('Page '+(i+1)+' of '+dots.n+', '+l.replace(/^Page \d+ of \d+, /,'')))&&dots.labels.every(l=>/^Page \d+ of \d+, \S/.test(l||''))&&dots.names.every((k,i)=>k&&dots.labels[i].endsWith(k))&&dots.tips.every(t=>/\.$/.test(t||'')&&t.length>20),
   'PAGER: each dot names what its screen holds and gives each one\'s meaning on hover, '+JSON.stringify(dots.labels));
  ok(dots.current==='1'+'0'.repeat(dots.n-1)&&dots.second&&dots.second!==dots.first&&dots.cur2==='01'+'0'.repeat(dots.n-2),

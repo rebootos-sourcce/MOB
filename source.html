@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v123 cd8fb48 2026-12-20 20:38"><head><meta charset="utf-8">
+<html lang="en" data-build="v131 b3cca3e 2026-12-20 23:47"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13928,11 +13928,11 @@ html body:is(.tab-field,.tab-energy) #rpanel .ins-p *{color:inherit}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-pgw{margin-top:10px;height:44px;flex:none}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-pgw::after{content:"";display:block;height:4px;margin:10px -6px 0;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);
  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-pager{display:flex!important;justify-content:center;height:28px;margin:0;padding:0;border:0!important;background:none!important}
+html body:is(.tab-field,.tab-energy) #rpanel .ins-pager{display:flex!important;justify-content:center;align-items:center;height:28px;margin:0;padding:0;border:0!important;background:none!important}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-pager::before,html body:is(.tab-field,.tab-energy) #rpanel .ins-pager::after{display:none!important}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-pb{display:none!important}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-trk{display:flex;justify-content:center;gap:0}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-dot{flex:0 0 30px;width:30px;height:28px;min-width:0;border-radius:14px;color:inherit}
+html body:is(.tab-field,.tab-energy) #rpanel .ins-dot{flex:0 0 44px;width:44px;height:44px;margin:-8px 0;min-width:0;border-radius:14px;color:inherit}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-dot i{position:relative;z-index:1;box-sizing:border-box;width:8px!important;height:8px!important;border:1.5px solid #B9C3C9!important;border-radius:50%!important;background:#EEF1F2;transform:none!important;
  transition:width 320ms cubic-bezier(.22,1,.36,1),background-color 320ms cubic-bezier(.22,1,.36,1)}
 html body:is(.tab-field,.tab-energy) #rpanel .ins-dot:hover i{border-color:#8F8881!important}
@@ -14464,6 +14464,47 @@ html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(13.
 :is(#lpanel,#rpanel,.top) .r9-seaq svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-acn svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-kept svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+/* ============================================================
+   THE BODY'S LEFT RAIL, ROUND 4 (design-body-4), the owner's notes on the live page: "Left rail
+   symmetrical, no gaps anywhere"; the Abdomen label clips; the labels and figures stay 11px at
+   1920. The rail's content was a fixed 252 and 225 wide strip in a 334 box (dead bands either
+   side), 16 above and 21 short below, and a 44 wide region cell that clipped its word. Now,
+   from 1181 up where the rails are columns:
+   - the panel pads 16 on all four sides (it was 16 and 18), so the space is the same at the
+     top, the foot, the left and the right;
+   - the overlay keys are three to a row across the whole width (the lone Nerve paths key on
+     the centre column), the regions are four columns and the seam across it, the cells fill
+     their tracks and their rows take what height is left, so the columns run from 16 under
+     the nav to 16 above the window with no band left over;
+   - the region cell's word, its icon and its charge pill take the +7% (--tk) like the rest.
+   Below 1181 the rail is the stacked panel it was.
+   ============================================================ */
+body.tab-energy :is(#bmov,#bmregs) .fb-v{font-size:calc(11px * var(--tk));line-height:calc(17px * var(--tk));height:calc(17px * var(--tk));
+ min-width:calc(18px * var(--tk));padding:0 calc(4px * var(--tk))}
+body.tab-energy #bmregs .bm-ptnm{font-size:calc(11px * var(--tk))}
+/* a two line name (Hyper complexes) was 29 tall in a 28 box and clipped its descenders: the box is 30 and the key's foot gives the 2 back */
+body.tab-energy #bmov .fb-b{padding-bottom:6px}
+body.tab-energy #bmov .fb-nm{height:30px;flex:none}
+/* the region grid is four fluid columns and the seam at every width, so a word has the room the rail has (Abdomen was 45 in a 42 box
+   at 44 wide); a stacked rail (1180 and under) keeps it to a 360 strip in the middle of the row */
+body.tab-energy #bmregs.bm-parts{width:100%;max-width:360px;margin-left:auto;margin-right:auto;
+ grid-template-columns:repeat(2,minmax(0,1fr)) 17px repeat(2,minmax(0,1fr))}
+body.tab-energy #bmregs .bm-pt,body.tab-energy #bmregs .bm-pt0{width:100%;min-width:0}
+body.tab-energy #bmregs .bm-ptnm{letter-spacing:-.2px}
+@media (min-width: 1181px){
+body.tab-energy #lpanel{padding:16px}
+body.tab-energy #bmlrail{display:flex;flex-direction:column;flex:1 1 auto;min-height:min-content;width:100%}
+body.tab-energy #bmlrail .lown-hd{flex:none;margin:0 0 8px;padding-left:0}
+body.tab-energy #bmov.bm-rail{flex:none;width:100%;align-items:stretch;gap:8px}
+body.tab-energy #bmov .fb-grp{width:100%;gap:12px;justify-content:center}
+body.tab-energy #bmov .fb-b{flex:0 0 calc((100% - 24px) / 3);width:calc((100% - 24px) / 3)}
+body.tab-energy #bmov .fb-grp>.fb-b:only-child{flex-basis:100%;width:100%}
+/* 89 high and 6 down to the ring (92 and 9 before): four rows of keys, and the rule under them keeps its sixteen above and below */
+body.tab-energy #bmov .fb-b{height:89px;padding-top:6px}
+body.tab-energy #bmregs.bm-parts{flex:1 1 auto;max-width:none;margin-top:16px;padding-top:16px;justify-content:stretch;align-content:stretch;
+ grid-template-rows:auto;grid-auto-rows:minmax(44px,1fr)}
+body.tab-energy #bmregs .bm-pt,body.tab-energy #bmregs .bm-pt0{height:100%;min-height:44px}
+}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
@@ -145911,5 +145952,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011088864"></div>
+<div id="eof" hidden data-len="011092194"></div>
 </body></html>

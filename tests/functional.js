@@ -876,10 +876,12 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
     const bok=pt.b?(b.matches('.bm-pt')&&b.getAttribute('data-bmpart')===pt.k&&b.getAttribute('data-bmpv')==='back'):b.matches('.bm-pt0');
     if(!fok||!bok)o.slots.push(pt.k);
     if(R(bx(f).top)!==R(bx(b).top))o.level.push(pt.k);
-    [f,b].forEach(e=>{if(e.matches('.bm-pt')&&(R(bx(e).width)!==44||R(bx(e).height)!==44))o.size.push(pt.k);});});}
+    [f,b].forEach(e=>{if(e.matches('.bm-pt')&&(R(bx(e).width)<44||R(bx(e).height)<44))o.size.push(pt.k);});});}
   const rule=rg.querySelector('.bm-prule'), rr=rule?bx(rule):null;
   const fr=bx(rg.querySelector('.bm-pt[data-bmpv="front"]')), br=bx(rg.querySelector('.bm-pt[data-bmpv="back"]'));
-  o.rule=rr?[R(rr.width),R(rr.left-(fr.left+2*44+8)),R(br.left-rr.right),R(rr.height)>=R(44*8)]:null;
+  /* design-body-4: the cells fill their tracks (44 is the floor, no longer the width), so the front pair's own right edge is read, not 2*44+8 */
+  const frRight=Math.max(...[...rg.querySelectorAll('.bm-pt[data-bmpv="front"]')].map(e=>bx(e).left+bx(e).width));
+  o.rule=rr?[R(rr.width),R(rr.left-frRight),R(br.left-rr.right),R(rr.height)>=R(44*8)]:null;
   /* THE WORD UNDER EVERY ICON, ONE LINE, 1 December. bmPtLabel (ui/map.js)
      is already down to one short word per part; the check here is that the
      browser agrees. A label taller than one line's own height, or wider
@@ -955,7 +957,7 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   +JSON.stringify({front:lm.got[0]+' of '+lm.nf,back:lm.got[1]+' of '+lm.nb}));
  ok(lm.slots.length===0&&lm.level.length===0,'each part has the same slot on both sides of the rule, level across it, and a side without that part keeps the slot empty, '
   +JSON.stringify({slots:lm.slots,level:lm.level}));
- ok(lm.size.length===0,'every part is a 44 by 44 button, '+JSON.stringify(lm.size));
+ ok(lm.size.length===0,'every part is a button of at least 44 by 44 (design-body-4: it fills its column, 44 is the floor), '+JSON.stringify(lm.size));
  ok(lm.lblBad.length===0,'the word under every part icon is one line and fits the tile that holds it, '+JSON.stringify(lm.lblBad));
  ok(lm.rule&&lm.rule[0]===1&&lm.rule[1]===lm.rule[2]&&lm.rule[3],'a one pixel rule runs down the middle, the same distance from the front buttons as from the back ones, '+JSON.stringify(lm.rule));
  ok(lm.sep[0]==='1px'&&lm.sep[1]===16&&lm.sep[2]===16,'a one pixel rule under the overlay keys, sixteen above it and sixteen below, '+JSON.stringify(lm.sep));

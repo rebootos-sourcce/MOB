@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 20 December: bodyrail 108, for tests/bodyrail.js, the owner's notes on the live Body page (design-body-4): the left rail 16 from its left, right and foot and not scrolling at 1920, every row of keys and parts edge to edge of it, no overlay name or region word clipping at 1920, 1600, 1440, 1180 and 390, the region words, region pills and overlay pills at 11 x --tk and the names at 12 x --tk, both rails and the centre 16 apart and 16 above the window (the centre 1100 at 1920), and the Insight pager dots 44 by 44 with their 8 by 8 ring. Read off a green local run, 108 passed, 0 failed. Run on b3cca3e's source.html it reads 40 failed (the 59 pixel side bands, the 21 pixel overflow, Abdomen 45 in a 42 box, 11 pixel words at 1920, 30 by 28 dots), so each check is proved red on the build before. Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 56 to 58, NP11 (Quick's keyboard ring is Quick's own width) and NP12 (a section pressed 160 to 300 ms into a pour leaves no tab faded), asked for by QA round 2 and proved red on its revert copy (ring 472 against 88; tabs left at opacity 0). Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 50 to 56, read off CI run on 3e80d05 (56 passed): NP9 (a repaint with nothing changed reads no layout) and NP10 (the Pour draws nothing below desktop, at 1180, 900, 390 and after a 1920 to 1000 shrink), both proved red on the build before their fix. Nothing was lowered and nothing was let off.",
     "Raised 20 December: srcmodel 213 to 230 and srcmodelpage 273 to 288, ruling 262 paused for the MVP: each held assertion is kept and run with the switch passed off, and a paused block sits beside it (srcmodel 17 more, srcmodelpage 15 more, the PAUSED section). Both read off CI's own logs on this branch, 230 passed, 0 failed and 288 passed, 0 failed.",
@@ -294,6 +295,7 @@
     "voicesend": 17,
     "fieldwash": 18,
     "navpour": 58,
+    "bodyrail": 108,
     "achievements": 39,
     "personas-tier": 44,
     "examples-showonly": 935,
