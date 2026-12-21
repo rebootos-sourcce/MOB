@@ -180,20 +180,56 @@ async function payloadFromQuiz(browser) {
     await cx.close();
   }
 
-  console.log('\n=== the first run closing lands on Summary, once ===');
+  console.log('\n=== a first arrival with no reading lands on the journal and keeps its first landing ===');
   {
+    /* RULED 21 DECEMBER, his words: "if people come in, and they don't take
+       the quiz, they're dropped off at the journal." A first arrival with
+       nothing measured has no reading for Summary to show, and the owner saw
+       exactly that empty page after his first sign in. So the landing goes
+       to Discover and leaves source.landed unset, which keeps the one
+       Summary landing for the day the person does have a reading. */
     const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
     const pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('file://' + SRC + '?dev=1', { waitUntil: 'load' }); await booted(pg);
-    /* from somewhere else, so the landing is the first run's doing */
     await pg.evaluate(() => setTab(TAB.COMPASS));
-    /* the first run opened and finished, the way its own Done does */
     await pg.evaluate(() => { obOpen(); });
     await pg.waitForSelector('#ob', { state: 'attached', timeout: 8000 });
     await pg.evaluate(() => { obClose('done'); });
     await pg.waitForTimeout(500);
     let s = await state(pg);
-    ok(s.tab === s.summary, 'closing the first run lands on Summary, ' + s.tab);
+    const un = await pg.evaluate(() => !!compute().unread);
+    ok(un, 'this person has no reading');
+    ok(s.tab === s.discover, 'the first run closing with no reading lands on the journal, not an empty Summary, ' + s.tab);
+    ok(s.landed === null, 'and the first landing is not spent, landed ' + s.landed);
+    await pg.evaluate(() => setTab(TAB.COMPASS));
+    await pg.goto('about:blank'); await pg.goto('file://' + SRC + '?dev=1#r=' + payload, { waitUntil: 'load' }); await booted(pg);
+    await pg.waitForTimeout(800);
+    s = await state(pg);
+    ok(s.tab === s.summary && s.landed === '1', 'the same person later with a quiz record lands on Summary once and spends it, tab ' + s.tab + ', landed ' + s.landed);
+    ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
+    await cx.close();
+  }
+
+  console.log('\n=== the first run closing with a reading lands on Summary, once ===');
+  {
+    const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+    const pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+    await pg.goto('file://' + SRC + '?dev=1', { waitUntil: 'load' }); await booted(pg);
+    /* a person with a reading, the way a quiz record makes one: the link
+       loads it, then the first landing is put back unspent so the close
+       below is the first arrival that is being measured */
+    await pg.goto('about:blank'); await pg.goto('file://' + SRC + '?dev=1#r=' + payload, { waitUntil: 'load' }); await booted(pg);
+    await pg.waitForTimeout(800);
+    await pg.evaluate(() => { STORE.set('source.landed', ''); });
+    const un = await pg.evaluate(() => !!compute().unread);
+    ok(!un, 'this person has a reading');
+    await pg.evaluate(() => setTab(TAB.COMPASS));
+    await pg.evaluate(() => { obOpen(); });
+    await pg.waitForSelector('#ob', { state: 'attached', timeout: 8000 });
+    await pg.evaluate(() => { obClose('done'); });
+    await pg.waitForTimeout(500);
+    let s = await state(pg);
+    ok(s.tab === s.summary, 'closing the first run with a reading lands on Summary, ' + s.tab);
     await pg.evaluate(() => setTab(TAB.STORY));
     await pg.evaluate(() => { obOpen(); }); await pg.waitForTimeout(200);
     await pg.evaluate(() => { obClose('done'); }); await pg.waitForTimeout(500);

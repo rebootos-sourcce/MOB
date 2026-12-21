@@ -231,7 +231,7 @@ renders to somebody who has entered nothing. Both surfaces that print a
 reading silence themselves on `r.unread` and show the four doors instead, and
 Summary empties itself on the way out so a hidden surface never sits in the
 document asserting a stale reading.
-And on 9 October he ruled the first arrival: a first time visitor, from the funnel's link or the first run closing, lands on Summary once, with their reading on it, and every open after that is wherever they left off (`tabLandFirst`, `tabKeep`, `tabRead` in `ui/panels.js`; `source.tab` and `source.landed` in the browser store, never the record). A device with no memory now opens on Discover, which is TABHOME, so this paragraph's first-arrival ruling for a returning device still stands, only the default itself moved. `tests/landing.js` holds it.
+And on 9 October he ruled the first arrival: a first time visitor, from the funnel's link or the first run closing, lands on Summary once, with their reading on it (OVERRIDDEN 21 December for a person with no reading: they land on the journal and the once is not spent), and every open after that is wherever they left off (`tabLandFirst`, `tabKeep`, `tabRead` in `ui/panels.js`; `source.tab` and `source.landed` in the browser store, never the record). A device with no memory now opens on Discover, which is TABHOME, so this paragraph's first-arrival ruling for a returning device still stands, only the default itself moved. `tests/landing.js` holds it.
 
 **The engine may not touch the host.** No `document`, `window`, `navigator`,
 `localStorage`, `fetch`, `new Image`. `hostfree.py` enforces it after

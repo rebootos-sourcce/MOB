@@ -179,6 +179,17 @@ function tabLandFirst(){
  try{
   if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
   if(STORE.get(TAB_LANDED_KEY))return false;
+  /* A FIRST ARRIVAL WITH NO READING GOES TO THE JOURNAL AND KEEPS ITS FIRST
+     LANDING, 21 December, his words: "if people come in, and they don't take
+     the quiz, they're dropped off at the journal." Summary on a person who
+     entered nothing is an empty page, which is what he saw after his first
+     sign in, and spending the flag there would also take the one Summary
+     landing from the day they do have a reading. The record from a #r= link
+     is loaded before this runs (recordLinkBoot pImports first), so a person
+     with a quiz record reads as measured here. A sign in that loads a record
+     later does not call this, so nobody is moved off where they are. */
+  var seen=true; try{ seen=!compute().unread; }catch(e){}
+  if(!seen){ setTab(TAB.STORY); return false; }
   STORE.set(TAB_LANDED_KEY,'1');
  }catch(e){ return false; }
  setTab(TAB.SUMMARY); return true;}
