@@ -296,6 +296,21 @@ jobs:
       # 3rd Eye first. Node only, against the engine just built.
       - name: the cascade, parent to child only
         run: node tests/cascade.js 2>&1 | tee "$RUNNER_TEMP/gates/cascade.log"
+      # 20 December, the performance pass: scanStory remembers its last few
+      # texts so typing stops re-reading the whole entry on every keystroke.
+      # The cached answer must equal the uncached one on a corpus, a caller's
+      # edits must not reach the next caller, a different text or a grown
+      # lexicon must read fresh, and a long entry must stay cached while short
+      # scans fall between its reads. Node only, against the engine just built.
+      - name: the story scan cache, identical and invalidated
+        run: node tests/scancache.js 2>&1 | tee "$RUNNER_TEMP/gates/scancache.log"
+      # 20 December: the quiz inlines funnel/dist/quiz-engine.js, engine.js without
+      # the two draft depth tables the quiz never reads and without comments.
+      # Held to export the same names, the same data values and the same
+      # answers as engine.js, and the page to carry exactly this file. Node
+      # only, against the engine and the quiz engine just built.
+      - name: the quiz engine is the engine the quiz reads
+        run: node tests/quizengine.js 2>&1 | tee "$RUNNER_TEMP/gates/quizengine.log"
       # Stage 5 of the Source AI Companion plan, 4 December: one check on
       # every Source AI line (srcVetLine, engine/qcheck.js). Every known bad
       # line held by its own rule, every target line passed, every composed
@@ -494,6 +509,21 @@ jobs:
       matrix:
         include:
           - { gate: boot, timeout: 20, command: node tests/boot.js }
+          # 20 December, the performance pass. atuned.world now serves
+          # atuned-slim.html (comments dropped, 41 percent smaller), so the
+          # guard and the render watch are run against the file that ships,
+          # not only against source.html.
+          - { gate: bootslim, timeout: 20, command: ATUNED_FILE=atuned-slim.html node tests/boot.js }
+          - { gate: monitorslim, timeout: 20, command: node tools/monitor.js atuned-slim.html }
+          # 20 December: the WebGL cloud mounts on no software renderer, reads
+          # its rects a handful of times and not once a frame, follows a
+          # resize, and eases to half rate while a reply is pending. Real
+          # Chromium; a real GPU's name is set by an init script.
+          - { gate: cloudperf, timeout: 20, command: node tests/cloudperf.js }
+          # 20 December: the Avatar and the Intake are drawn where they are
+          # seen, not into hidden hosts at boot, and are drawn in full the
+          # first time each tab is opened (tests/bootlazy.js).
+          - { gate: bootlazy, timeout: 20, command: node tests/bootlazy.js }
           - { gate: collide, timeout: 20, command: node tests/collide.js }
           - { gate: funnel, timeout: 20, command: node tests/funnel.js }
           - { gate: monitor, timeout: 20, command: node tools/monitor.js }
@@ -551,6 +581,11 @@ jobs:
           # person go out. One file, one gate, blocking, so it sits here and
           # not in gates-report where that branch first put it.
           - { gate: voicesayback, timeout: 20, command: node tests/voicesayback.js }
+          # 20 December, CQ phase 1 felt speed: the first sign of being heard
+          # from his last word and from the press, the mic-off status line,
+          # the first chunk's size and the cloud's half rate during a turn
+          # (tests/talkheard.js). Real Chromium, stand-in server and recogniser.
+          - { gate: talkheard, timeout: 20, command: node tests/talkheard.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did
@@ -575,6 +610,16 @@ jobs:
           # person's name or a word of an earlier journal entry. Real
           # Chromium, under a minute.
           - { gate: voicesend, timeout: 20, command: node tests/voicesend.js }
+          # PROMOTED 20 December from gates-report: the lighting menu on top of
+          # every surface at 1600 and 390 (tests/lightmenu.js, added 18 November).
+          # On 18 November, in Glass white, the bar's backdrop-filter made the
+          # open menu paint under the Dashboard. A header change on design-nav-1
+          # failed it 1217 times at phone width with every day gate green, and
+          # it never ran at night either, because the nightly build had been
+          # crashing since 8 December (first failing run 47950158793, last good
+          # nightly 6 December, run 47687786172). Here a header or menu change
+          # that covers the menus is red on its own pull request.
+          - { gate: lightmenu, timeout: 20, command: node tests/lightmenu.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -671,11 +716,6 @@ jobs:
           # wellpin REMOVED 19 November, merge of feature/insight-rail-unnested:
           # the five tabs and the auto-pin it tested are gone on the unnested
           # rail; tests/wellpin.js is deleted, not edited.
-          # 18 November: the lighting menu on top of every surface
-          # (tests/lightmenu.js). In Glass white the bar's backdrop-filter made
-          # it a stacking context and the open menu painted under the
-          # Dashboard. New, so report only first.
-          - { gate: lightmenu, timeout: 20, command: node tests/lightmenu.js }
           # 30 November: the Field's Psyche panel is gone and Energy is nested in
           # Root Energetics as Psychospiritual (tests/psychepanel.js, rewritten
           # to that ruling; DECISIONS.md, 30 November). Until then it held the
@@ -1259,7 +1299,14 @@ jobs:
           cp funnel/dist/privacy.html deploy/
           cp funnel/dist/terms.html deploy/
           cp funnel/dist/consumer-health-data.html deploy/
-          cp source.html deploy/atuned.html
+          # THE SLIM BUILD IS WHAT SHIPS, 20 December. source.html is the build
+          # with every comment in it, 10.98 MB; BUILD.sh writes atuned-slim.html
+          # beside it with only the comments taken out (tools/slim.py), 6.44 MB,
+          # 1.54 MB against 3.21 MB brotli. The packed download was always made
+          # from the slim file; the site served the heavy one. The gates
+          # bootslim and monitorslim run the guard and the render watch on this
+          # exact file.
+          cp atuned-slim.html deploy/atuned.html
           cp funnel/dist/atuned-funnel.html deploy/index.html
       # THE STATUS PAGE, atuned.world/status, 12 December. It replaces the
       # retired claude.ai board as the owner's bookmark: drawn here from

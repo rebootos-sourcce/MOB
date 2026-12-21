@@ -337,7 +337,7 @@ a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
      ui/storyui.js. The page went live on 16 October and is linked at the end
      of this answer, which was re-read against it line by line that day. The
      voice row said "if you pick a voice that runs online", and there is one
-     voice, ElevenLabs, and it is on unless the person turns it off.
+     voice, OpenAI's, and it is on unless the person turns it off.
      One row is not in the draft and is read off ui/auth.js instead, WP2a-4:
      the first visit, which sends without being chosen (authFunnelStart and
      authFunnelCheckpoint), so "only when you choose them" was false. -->
@@ -345,8 +345,8 @@ a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
  <div class="hd"><h2>What happens to my information?</h2></div>
  <div class="bd">
   <p class="m">It stays in this browser, on your device: your stories, your
-  answers, what the instrument read and every release. It does not sync, and
-  nobody at Atüned can read it.</p>
+  answers, what the instrument read and every release. Record sync is off, so
+  nothing is copied to a server unless you send it out in one of the ways below.</p>
   <p class="m">The free test makes no request at all, and a story typed into it is
   never saved.</p>
   <p class="m q">Some things leave. The first one happens on its own, and the rest
@@ -359,9 +359,15 @@ a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
    <li><b>An account.</b> Your sign in details, if you make one.</li>
    <li><b>Help.</b> A message you send us, posted to a channel on our Discord server.</li>
    <li><b>Dictation.</b> Your speech, which your browser's maker turns into text.</li>
+   <li><b>Written replies.</b> What you say or type to SeaQ, sent through our
+   server to OpenAI, a company that runs an AI model, to write her reply. Your
+   name, email and IP address are not sent with it.</li>
    <li><b>The voice.</b> Each line a release speaks, sent through our server to
-   ElevenLabs, a company that turns text into speech. It is on unless you turn it
+   OpenAI, a company that turns text into speech. It is on unless you turn it
    off.</li>
+   <li><b>A practitioner.</b> A short summary of your reading, only after you say
+   yes to a connection, kept on our server for that person to read until you
+   disconnect.</li>
    <li><b>Payment.</b> Your card, typed on Stripe's page and never into Atüned.</li>
   </ul>
   <p class="m"><a href="privacy.html">Privacy</a> names every company that gets

@@ -1,10 +1,13 @@
 {
   "about": [
     "Added 20 December: cqunified 296, for tests/cqunified.js (the coherence audit, one formula on every surface). Read off its first local run: 23 profiles (blank, every law at 10, every charge at 10, the middle, one law, seven at 8, three at 6 and the whole roster) put through cqSum, the history row, the practitioner share, the achievements read, the percent registry and cqFigure and cqText, each equal to compute(), DQ equal to the 112 weights over 1120; then the six surfaces that printed a partial figure, the rail end that said DQ over 100 less CQ, and the funnel's seven laws at 8, in a real browser at 1600. On origin/main at 08e05eaf9 it fails (cqFigure is absent, the rail end is named DQ, the funnel throws on quizCQ).",
+    "Raised 20 December: lightmenu 5476 to 5780, read off CI on 99cef3a6 (5780 passed, 0 failed), the run that moved it into gates-browser (PR #400). Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 56 to 58, NP11 (Quick's keyboard ring is Quick's own width) and NP12 (a section pressed 160 to 300 ms into a pour leaves no tab faded), asked for by QA round 2 and proved red on its revert copy (ring 472 against 88; tabs left at opacity 0). Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 50 to 56, read off CI run on 3e80d05 (56 passed): NP9 (a repaint with nothing changed reads no layout) and NP10 (the Pour draws nothing below desktop, at 1180, 900, 390 and after a 1920 to 1000 shrink), both proved red on the build before their fix. Nothing was lowered and nothing was let off.",
+    "Lowered 20 December: capture 81 to 77 and relflagship 77 to 71, undo and redo removed on the owner's ruling. The undo rows went with the feature: capture lost the undo-and-redo receipt row, the undo-carries-receipts source check and two undo-only clauses (rcptRestore), and relflagship lost its undo and redo void rows. Read off green runs on this tree: tests/capture.js 77 passed, 0 failed; tests/relflagship.js 71 passed, 0 failed.",
     "Raised 20 December: srcmodel 213 to 230 and srcmodelpage 273 to 288, ruling 262 paused for the MVP: each held assertion is kept and run with the switch passed off, and a paused block sits beside it (srcmodel 17 more, srcmodelpage 15 more, the PAUSED section). Both read off CI's own logs on this branch, 230 passed, 0 failed and 288 passed, 0 failed.",
     "Raised 20 December: voicesend 13 to 17, ruling 262 paused for the MVP (tests/voicesend.js): the HISTORY section now runs the held ruling with the page's switch off and a paused block beside it, four checks more, read off a green run, 17 passed, 0 failed, and off CI's own log.",
+    "Added 20 December: talkheard 29, for tests/talkheard.js, CQ phase 1 felt speed: a Heard you. line 350 ms after his last interim word (read from his last word, not from the turn landing as talkack does), the status line saying the microphone is off while her line plays and taking only its own line down, the Field pill answering a press inside 100 ms, a second press in flight ignored and announced, Stopped. said on a stop, the quiet close announced, the first Field chunk held to 240 characters, and the cloud skipping frames while a turn is live. Read off a local run: 29 passed, 0 failed. Against the build before it (origin/main at 08e05eaf9) it fails 15 checks by name.",
     "Added 20 December: privacyswitch 29, for tests/privacyswitch.js, ruling 262 paused for the MVP: the client switch, the server switch when its file is beside this repository, and the Privacy page, its built copy, PRIVACY-POLICY.md, the Consumer health data page and the in-app What is sent group must all say the same thing about what is sent to OpenAI. Read off a green local run, 29 passed, 0 failed.",
     "Lowered 19 December: collide 970 to 699, Field round 14 (rule 98, ruled 18 December): the six Laws of Action gates are off the Field's core, so the section that held each gate clear of the others for every persona at every depth has no gates to hold and asserts instead that none is drawn. Main ran 972 on 7611e91; the branch runs 699 with 0 failed, the 273 gone are that section's pairs.",
     "Raised 19 December: avstage3c 22 to 30, the site audit's Ritual findings: a Compass station on the Ritual page takes no day while shut or not taken on and says why (chalMarkRefusal, read by ritChalMark), the row's + takes it on first, a level climbed with no move in CQ names no point, and an old non-station challenge is a Past challenge row whose Stop takes it and its coherence off the record. Read off a local run on this change: 30 passed, 0 failed. Checked first against the build before: the shut station press marked a day.",
@@ -247,6 +250,9 @@
     "engine": 9236,
     "funnel-package": 44,
     "boot": 29,
+    "bootslim": 29,
+    "cloudperf": 14,
+    "bootlazy": 18,
     "collide": 699,
     "funnel": 326,
     "records": 50,
@@ -277,7 +283,7 @@
     "quit": 87,
     "alpha-journey": 63,
     "plan-selfgrant": 27,
-    "capture": 81,
+    "capture": 77,
     "honest": 32,
     "dailyui": 30,
     "becoming": 52,
@@ -313,7 +319,7 @@
     "anatomy": 54,
     "avatarpurpose": 55,
     "ownbirth": 24,
-    "lightmenu": 5476,
+    "lightmenu": 5780,
     "insightread": 368,
     "source-insight-conversation": 24,
     "insightrail": 79,
@@ -341,7 +347,7 @@
     "grapheditor": 81,
     "whats-running-card": 31,
     "audiobook": 13,
-    "relflagship": 77,
+    "relflagship": 71,
     "protocol": 18,
     "relguards": 16,
     "relwire": 55,
@@ -366,9 +372,11 @@
     "torusaura": 40,
     "chordfunc": 22,
     "sync": 29,
-    "voicesayback": 35
+    "voicesayback": 35,
+    "talkheard": 29
   },
   "no_count": {
-    "monitor": "all surfaces render"
+    "monitor": "all surfaces render",
+    "monitorslim": "all surfaces render"
   }
 }

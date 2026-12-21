@@ -150,12 +150,11 @@ let DRAG=null, PAN=null;
    thumb landing on the wheel to scroll dragged the value underneath it
    and saveYou() wrote it. Reproduced at 390 wide: a touch on Denial Of
    Light and a 60px drag upward moved Anger from 8.0 to 10.0 and the page
-   did not move at all. There is no undo, so the charge is simply gone.
+   did not move at all, and the charge was simply gone.
 
    On a coarse pointer the drag does not arm. A tap still opens the
    address, which is the thing a finger is actually good at, and the
-   gesture reaches the page so the wheel stops being a dead zone.
-   This comes out when undo exists and not before. */
+   gesture reaches the page so the wheel stops being a dead zone. */
 const COARSE=(typeof matchMedia==='function')&&matchMedia('(pointer:coarse)').matches;
 /* A FINGER'S PRESS WAITS FOR ITS RELEASE. GF in TASKS.md, his words: "I want
    to be able to pinch zoom, and I can't, and the second that I put my fingers
@@ -182,9 +181,6 @@ cv.addEventListener('pointerdown',function(e){
   if(!h)return;}
  var touch=COARSE||e.pointerType==='touch'||e.pointerType==='pen';
  if(h.k==='node'&&h.n.cf&&!touch){
-  /* one push per drag, taken at the start, so a drag is one undo and not
-     forty. the move handler writes continuously. */
-  undoPush('setting '+h.n.cf.toLowerCase()+' by hand');
   DRAG={mode:'cf',cf:h.n.cf,y:y,s:S.charge[h.n.cf],node:h.n,moved:false};
   try{cv.setPointerCapture(e.pointerId);}catch(err){}
   return;}
@@ -238,13 +234,11 @@ function hitPress(h,e){
   if(h.k==='dom')runDomDrill(DOMAINS[h.j]);
   else runArchDrill(ARCH[h.j]);};
  if(h.k==='dom'){if(notYours('change the blueprint domain')){said();return;}
-  undoPush('changing the blueprint domain');
   if(e.shiftKey){var k=S.doms.indexOf(h.j);
    if(k>=0){if(S.doms.length>1)S.doms.splice(k,1);}else S.doms.push(h.j);}
   else S.doms=[h.j];
   buildSoul();syncSoul();saveYou();said();render();return;}
  if(h.k==='arch'){if(notYours('change the archetype')){said();return;}
-  undoPush('changing the archetype');
   if(e.shiftKey){var k2=S.arcs.indexOf(h.j);
    if(k2>=0){if(S.arcs.length>1)S.arcs.splice(k2,1);}else S.arcs.push(h.j);}
   else S.arcs=[h.j].concat(S.arcs.filter(function(z){return z!==h.j;}).slice(0,3));
@@ -1184,7 +1178,6 @@ function render(){
     route that moves CURP ends here, so the switch is met before anything is
     drawn, on every tab. One identity compare when nothing moved. */
  var stMoved=(typeof stOwn==='function')&&stOwn();
- if(typeof paintUndo==='function')paintUndo();
  probeForWho();
  /* THE READING A PERSON MAY SEE, not compute()'s own. Everything render hands
     down, the rails, the glass bar, the wheel and the Body, draws and lists

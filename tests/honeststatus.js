@@ -13,9 +13,8 @@
         did not have, and the refusal fell out as a page error.
      2  Export in the intake's profile row (#iqexp, ui/intakeui.js) did the
         same, and turned its own label to "Copied" as well.
-     3  Undo and Redo (settle in ui/panels.js) threw the save's answer away
-        and always said "Took back ..." as ok, so on a store that refused
-        the write a reload brought the undone change back.
+     3  (Undo and Redo threw the save's answer away. Both were removed on
+        20 December, so the control and its rows went with them.)
      4  An intake answer press ([data-a], ui/intakeui.js) never read its save
         at all, so on a full store all of the law answers could be lost on a
         reload with no word said.
@@ -26,11 +25,10 @@
      b  a clipboard that takes it: both say copied, as ok, and the record is
         really on the clipboard (the control, so a) is not passing on a dead
         button)
-     c  a store that refuses every write: an answer press and an undo both
-        say Not saved, as a failure, and the undo still names what it took
-        back
-     d  a store with room: the same press says Saved. and the same undo says
-        Took back as ok (the control for c)
+     c  a store that refuses every write: an answer press says Not saved, as
+        a failure, and no undo route exists to take it back
+     d  a store with room: the same press says Saved. (the control for c),
+        and Ctrl+Z is still the browser's own
 
    The two Export buttons are pressed through their own click handler, inside
    the page: #acexp sits under the account sheet's scroll and a pointer press
@@ -104,11 +102,6 @@ async function honestStatusGate(browser,FILE,ok,booted){
  for(const full of [false,true]){
   const at=(full?'store refusing: ':'store with room: ');
   const {ctx,p,errs}=await openPage(browser,FILE,booted,null);
-  /* an undoable move first, saved while there is still room: a seeded type */
-  const seeded=await p.evaluate(()=>{ setTab(TAB.INTAKE); IQ_WHO=true; renderIntake();
-   const ty=document.getElementById('wtype'); if(!ty)return false;
-   ty.value='INTJ'; ty.dispatchEvent(new Event('change')); return !!(CURP.seed&&CURP.seed.type==='INTJ'); });
-  ok(seeded,at+'a type can be seeded to have something to take back');
   if(full)await p.evaluate(REFUSE);
   /* the answer press, through its own handler */
   const ans=await p.evaluate(()=>{ IQ_WHO=false; IQ_OPEN=0; IQ_VIEW='list'; renderIntake();
@@ -120,13 +113,16 @@ async function honestStatusGate(browser,FILE,ok,booted){
   if(ans){
    if(full)ok(/^Not saved\./.test(ans.text)&&ans.kind==='fail'&&ans.held,at+'an answer press says Not saved, as a failure, and the answer stays on screen, '+JSON.stringify(ans));
    else ok(ans.text==='Saved.'&&ans.kind!=='fail'&&ans.held,at+'an answer press says Saved., '+JSON.stringify(ans));}
-  /* undo by the chord, the only route a person has while the arrows are hidden */
-  await p.evaluate(()=>{ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur(); status(''); });
-  await p.keyboard.press('Control+z');
-  await p.waitForTimeout(250);
-  const u=await st(p);
-  if(full)ok(/^Took back /.test(u.text)&&/Not saved/.test(u.text)&&u.kind==='fail',at+'an undo names what it took back and says Not saved, as a failure, '+JSON.stringify(u));
-  else ok(/^Took back /.test(u.text)&&!/Not saved/.test(u.text)&&u.kind==='ok',at+'an undo says Took back, as ok, '+JSON.stringify(u));
+  /* and there is no undo route left: Ctrl+Z is the browser's own again, so it
+     says nothing, moves nothing and is not claimed by the page */
+  const gone=await p.evaluate(()=>{ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+   status(''); window.__zdef=null;
+   const h=document.getElementById('histpair');
+   addEventListener('keydown',function(e){setTimeout(function(){window.__zdef=e.defaultPrevented;},0);},{once:true});
+   return {arrows:!!h||!!document.getElementById('undobtn')||!!document.getElementById('redobtn'), fn:typeof undoPush}; });
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(120);
+  const z=await p.evaluate(()=>({def:window.__zdef, line:(document.getElementById('status')||{}).textContent||''}));
+  ok(!gone.arrows&&gone.fn==='undefined'&&z.def===false&&!/Took back|Put back/.test(z.line),at+'no undo route exists: no arrows, no function, and Ctrl+Z is left to the browser, '+JSON.stringify({gone,z}));
   ok(errs.length===0,at+'no page error, '+JSON.stringify(errs));
   await ctx.close();}
 }

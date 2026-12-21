@@ -2015,38 +2015,6 @@ ok(!clip.rowOverflows,'and the root domain row does not overflow its box');
 ok(clip.names.join()==='Architect,Engine,Weaver,Witness',
  'all four root domains render in full, got '+clip.names.join(', '));
 
-console.log('\n=== undo, on the three irreversible writes ===');
-/* ON THE PERSON'S OWN RECORD, BECAUSE THAT IS THE ONLY PLACE A COMMIT LANDS.
-   This ran on James. The commit handler's last line calls toYou(), so the press
-   wrote the charge onto James's field, the entry onto James's record, and then
-   moved the pointer to the person's own, which left the undo for it belonging to
-   a record the person was no longer standing in. The two rows here caught that
-   the moment the history was keyed to its record: the arrow was correctly not
-   offered and the field correctly did not come back. The commit refuses on a
-   worked example now, and undo is checked where a person actually commits. */
-const un=await page.evaluate(()=>{
- loadP(0); setTab(TAB.REFLECT); render();
- const o={hiddenAtRest:document.getElementById('undobtn').hidden};
- const before=JSON.stringify(S.charge);
- ST_TEXT='I could not stop going over it and it had me. I said nothing and I let it sit.';
- ST_PARSED=parseStory(ST_TEXT); stRender();
- const ap=document.getElementById('stapply'); if(ap)ap.click();
- o.changed=(JSON.stringify(S.charge)!==before);
- /* The label is the accessible name now, not printed text. Ruled: just the
-    arrows. What it owes is unchanged, so this reads it where it moved to
-    rather than dropping the assertion. */
- o.label=document.getElementById('undobtn').getAttribute('aria-label');
- o.shown=!document.getElementById('undobtn').hidden;
- document.getElementById('undobtn').click();
- o.restored=(JSON.stringify(S.charge)===before);
- o.hiddenAgain=document.getElementById('undobtn').hidden;
- return o;});
-ok(un.hiddenAtRest,'the control is hidden when there is nothing to take back');
-ok(un.changed,'committing a story changes the field');
-ok(un.shown&&/committing the story/.test(un.label),
- 'and the control still names what it will undo, as its accessible name: '+JSON.stringify(un.label));
-ok(un.restored,'undo restores the field exactly');
-ok(un.hiddenAgain,'and hides itself again when the stack empties');
 
 console.log('\n=== Uni: the chakra pulse has a callable entry point (#138) ===');
 /* Task #138. scanForImprint/spawnChakraPulse already fire the chakra pulse
@@ -2378,13 +2346,12 @@ console.log('\n=== GF: two fingers zoom the picture, and nothing else ===');
 
  /* the bar on a phone: collapsed to one tab, the loader, search (help's old
     place, KC; help itself is on the profile page) and the person
-    at the upper right, undo and the bar's lighting menu gone, the strip's
-    poles inside the core. Hidden is not removed: the undo stack still takes. */
+    at the upper right, the bar's lighting menu gone, the strip's
+    poles inside the core. */
  const bar=await touchPg.evaluate(()=>{const d=id=>getComputedStyle(document.getElementById(id)).display;
-  undoPush('a phone edit');
   const r=id=>document.getElementById(id).getBoundingClientRect();
-  return {tabbar:d('tabbar'),navtog:d('navtog'),psel:d('psel'),hist:d('histpair'),light:d('lightwrap'),
-   pol2:d('pol2'),depth:undoDepth(),poles:HIT.filter(h=>h.k==='pole').length,
+  return {tabbar:d('tabbar'),navtog:d('navtog'),psel:d('psel'),hist:!!document.getElementById('histpair'),light:d('lightwrap'),
+   pol2:d('pol2'),poles:HIT.filter(h=>h.k==='pole').length,
    together:Math.abs(r('ploadbtn').top-r('profbtn').top)<1&&r('ploadbtn').right<=r('srchbtn').left&&r('srchbtn').right<=r('profbtn').left,
    round:['ploadbtn','srchbtn','profbtn'].every(id=>getComputedStyle(document.getElementById(id)).borderRadius==='50%'),
    lights:document.querySelectorAll('#navthemes button').length===LIGHTINGS.length};});
@@ -2392,7 +2359,7 @@ console.log('\n=== GF: two fingers zoom the picture, and nothing else ===');
   'on a phone the tabs fold to one, and the picker and the lighting menu leave the bar, '+JSON.stringify(bar));
  ok(bar.together&&bar.round,'the loader, search and the person sit together at the upper right, all three round');
  ok(bar.lights,'and every lighting is in the main menu');
- ok(bar.hist==='none'&&bar.depth>0,'undo is hidden on a phone and still takes, depth '+bar.depth);
+ ok(!bar.hist&&typeof undoPush==='undefined','undo is gone: no arrows in the bar and no function behind them');
  ok(bar.pol2==='none'&&bar.poles===2,'the poles are inside the core and the strip under the picture is gone, '+bar.poles+' poles');
 
  /* THE CORE'S OWN RELEASE PATH, ON A COARSE POINTER. GF deferred every touch
@@ -3101,7 +3068,7 @@ ok(/preference, not a bias/.test(age.pref),
    compass, which is rule six broken too. */
 const open_=await page.evaluate(()=>{
  const o={};
- undoPush('the opening gate');
+ const keptField=JSON.stringify({c:S.charge,r:S.replace,l:S.law});
  CHILD.forEach(c=>{S.charge[c.nm]=0;S.replace[c.nm]=0;});
  SI.forEach(l=>{S.law[l.nm]=6;});
  /* unread is nothing held AND no law recorded, and four hundred checks have
@@ -3139,7 +3106,7 @@ const open_=await page.evaluate(()=>{
  const st2=document.getElementById('start');
  o.after=compute().unread; o.afterShown=!!st2&&!st2.hidden;
  if(CURP&&keptLaws)CURP.laws=keptLaws;
- undoPop(); render();
+ {const kf=JSON.parse(keptField);Object.assign(S.charge,kf.c);Object.assign(S.replace,kf.r);Object.assign(S.law,kf.l);} render();
  return o;});
 ok(open_.unread&&open_.shown,'an empty field is offered a way in rather than a tooltip');
 ok(open_.btns===4,'four doors, got '+open_.btns);
@@ -3948,15 +3915,10 @@ console.log('\n=== a worked example never reaches the person\'s own record ===')
    reload. In a full run of this file the store reached 21 records, 15 of them
    personas and 6 of those duplicated.
 
-   Two. The undo stack held one history for the whole app. A change made on a
-   reference case sat on it, the person returned to their own record, and the
-   arrow restored the case's field into S with S.who back at 0, which is the
-   claim that S holds the person's own field. settle() then calls saveYou() and
-   pSave() and writes it through. Measured in the full run of this file before
-   the fix: 53.0 of James's charge in PEOPLE[0].c and in the person's own
-   record, at the top of the release block, on a person who had entered nothing.
+   (A second route, the undo stack holding one history for the whole app, was
+   closed at 88181e6 and went with undo itself on 20 December.)
 
-   Both rows count what they find rather than testing a number, so neither goes
+   The rows count what they find rather than testing a number, so neither goes
    stale when the roster grows. */
 {
  const lk=await browser.newPage({viewport:{width:1600,height:1000}});
@@ -3979,27 +3941,8 @@ console.log('\n=== a worked example never reaches the person\'s own record ===')
   const demos=PEOPLE.filter(p=>!p.you).map(p=>p.nm);
   o.borrowed=o.records.filter(r=>demos.indexOf(r.name)>=0);
   o.crossed=+o.borrowed.reduce((a,r)=>a+r.charge,0).toFixed(2);
-  /* TWO. a change made on the case, then the arrow pressed on their own record */
-  loadP(gi); setTab(TAB.FIELD); render();
-  undoPush('a change on the worked example');
-  S.charge.Fear=Math.min(10,(+S.charge.Fear||0)+1); syncCh(); render();
-  toYou(); render();
-  const btn=document.getElementById('undobtn');
-  o.offered=!!btn&&!btn.hidden;
-  o.youBefore=sumYou();
-  o.recBefore=CURP?+sumAx(CURP).toFixed(2):0;
-  if(btn)btn.click();
-  o.youAfter=sumYou();
-  o.recAfter=CURP?+sumAx(CURP).toFixed(2):0;
-  o.who=S.who;
-  /* AND IT IS KEYED, NOT CLEARED. Refusing by emptying the stack on every
-     switch would cost a person their whole history for one look at a worked
-     example, so the history has to still be there on the record it belongs to. */
   loadP(gi); render();
-  const b2=document.getElementById('undobtn');
-  o.backOffered=!!b2&&!b2.hidden;
-  o.backDepth=undoDepth();
-  /* THREE. and a story cannot be committed onto it either. Same crossing, same
+  /* and a story cannot be committed onto it either. Same crossing, same
      answer as the release: the words would be the person's and the field is not,
      and the commit handler ends on toYou(), so the press used to write the entry
      into a record the person does not own and then walk them away from it. */
@@ -4029,19 +3972,6 @@ console.log('\n=== a worked example never reaches the person\'s own record ===')
   +' borrowed carrying '+leak.crossed.toFixed(2)+' units: '
   +(leak.borrowed.map(r=>r.name+' '+r.charge.toFixed(2)+' charge, '+r.laws+' laws')
     .join(' | ')||'none')+'   store: '+JSON.stringify(leak.records));
- ok(!leak.offered,
-  'the arrows never offer a step that belongs to another record, offered '+leak.offered);
- ok(leak.youAfter===leak.youBefore,
-  'an undo taken on a worked example cannot land in the person\'s own field, was '
-  +leak.youBefore.toFixed(2)+', now '+leak.youAfter.toFixed(2)
-  +', the example holding '+leak.liveOnCase.toFixed(2));
- ok(leak.recAfter===leak.recBefore,
-  'nor in the record on disk, was '+leak.recBefore.toFixed(2)+', now '
-  +leak.recAfter.toFixed(2));
- ok(leak.who===0,'and the person is still on their own record, S.who '+leak.who);
- ok(leak.backOffered&&leak.backDepth>0,
-  'and the example still carries its own history when you go back to it, offered '
-  +leak.backOffered+' depth '+leak.backDepth);
  ok(leak.stArmed,'the journal on the example is the preview line and offers no Commit, '
   +'so the commit below is the button\'s own call made directly');
  ok(leak.stEntries===0,
@@ -4058,8 +3988,7 @@ console.log('\n=== a worked example never reaches the person\'s own record ===')
   +JSON.stringify(leak.stSaid.slice(0,90)));
  console.log('  example '+leak.example+' holding '+leak.liveOnCase.toFixed(2)
   +'   store '+leak.records.length+' record'+(leak.records.length===1?'':'s')
-  +'   borrowed '+leak.crossed.toFixed(2)
-  +'   own field '+leak.youBefore.toFixed(2)+' to '+leak.youAfter.toFixed(2));
+  +'   borrowed '+leak.crossed.toFixed(2));
  await lk.close();
 }
 
@@ -6631,15 +6560,14 @@ console.log('\n=== a rerun is picked on purpose, priced before it starts, and ch
  await rp.close();
 }
 
-console.log('\n=== a release lifts the laws at its seat, and the undo arrow takes it back ===');
+console.log('\n=== a release lifts the laws at its seat ===');
 /* CORRECTED 25 SEPTEMBER, AFTER SHIP. "Those 15k releases raised my CQ." The
    engine gate drives the lift headlessly (tests/engine.js 36b and 36e). This is
    the same thing through the panel a person presses, on their own record with
    every law answered through the intake, so what is under test is the wiring:
    relCoolDown hands the meter's new ground to releaseWork, only the laws at the
    seats that ground sits at move, CQ rises by exactly those laws over 210 and
-   by a fraction of a point, a rerun of the same ground adds nothing, and the
-   undo arrow takes the lift back with the release. */
+   by a fraction of a point, and a rerun of the same ground adds nothing. */
 {
  const lf=await browser.newPage({viewport:{width:1600,height:1000}});
  await lf.goto(FILE,{waitUntil:'load'}); await booted(lf);
@@ -6668,10 +6596,6 @@ console.log('\n=== a release lifts the laws at its seat, and the undo arrow take
   RUN.phase='run'; RUN.idx=plan.length; relCoolDown(); relClose();
   out.rerunFresh=((RUN.meter&&RUN.meter.fresh)||[]).length;
   out.rerunSame=(JSON.stringify(CURP.work)===wk&&compute().CQ===c2);
-  /* and back, through the arrow a person presses, twice: the rerun, then the release */
-  const ub=document.getElementById('undobtn');
-  ub.onclick(); ub.onclick();
-  out.undoCq=compute().CQ; out.undoWork=JSON.stringify(CURP.work||{});
   return out;});
  ok(o.answered===21,'every law answered through the intake, '+o.answered);
  ok(o.fresh>0&&o.fresh===o.plan,'the run opened new ground, '+o.fresh+' of a plan of '+o.plan);
@@ -6681,8 +6605,6 @@ console.log('\n=== a release lifts the laws at its seat, and the undo arrow take
  ok(Math.abs((o.cq1-o.cq0)-o.sum)<1e-9,'by exactly those laws over 210 and nothing else');
  ok(o.cq1-o.cq0<0.5,'by a fraction of a point, '+(o.cq1-o.cq0).toFixed(3)+', which is his "you may not see CQ move"');
  ok(o.rerunFresh===0&&o.rerunSame,'the same ground again opens nothing and lifts nothing');
- ok(Math.abs(o.undoCq-o.cq0)<1e-9&&o.undoWork==='{}',
-  'and the undo arrow takes the lift back with the release, CQ '+o.undoCq.toFixed(3)+', work '+o.undoWork);
  console.log('  lift       CQ '+o.cq0.toFixed(3)+' to '+o.cq1.toFixed(3)+' on '+o.fresh
   +' patterns at '+o.seats.join(', '));
  await lf.close();
@@ -6690,7 +6612,7 @@ console.log('\n=== a release lifts the laws at its seat, and the undo arrow take
 
 console.log('\n=== switching between two of your own records keeps both fields ===');
 /* THE SECOND HALF OF THE FIELD LEAK, and the same class as the undo leak
-   closed at 88181e6.
+   closed at 88181e6 (undo itself is gone, 20 December).
 
    PEOPLE[0] is the table loadP(0) reads the person's own field back out of, and
    it mirrors exactly one record. saveYou guarded on S.who===0, and S.who names
