@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v506 b0370c620 2026-12-21 13:35"><head><meta charset="utf-8">
+<html lang="en" data-build="v5098 e9c1af699 2026-12-21 14:42"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -54422,6 +54422,10 @@ function qcSorryStacked(bare){
    notSaid, so a person who wrote the word is not told it is off limits. */
 var SRC_LINE_HEAVY=['suicide','suicidal','kill yourself','kill myself','die','dying','death','dead','cancer','abuse','abused',
  'abusive','diagnosis','diagnosed','beat you','hit you','raped','assault','assaulted'];
+/* disorder words, read on the friend door only (the other kinds reach them
+   through rule 12's labels). A friend does not say "you have depression". */
+var SRC_LINE_DISORDER=['depression','bipolar','ptsd','adhd','ocd','borderline','narcissist','narcissistic','schizophrenia',
+ 'schizophrenic','psychosis','psychotic','disorder','mental illness','eating disorder','anorexia','bulimia','panic disorder'];
 var SRC_LINE_SELF=['i was there','i wasnt there','i will never leave','ill never leave','i feel','i felt','i am feeling','im feeling','i remember','i recall','i know how you feel',
  'i understand how you feel','i know what you mean','i know what that is like','i have been there','ive been there',
  'i went through','i am proud','im proud',
@@ -54457,7 +54461,7 @@ var SRC_LINE_WHO=['that is who you are','this is who you are','thats who you are
    anything it is one step from inside the product, "never life advice about
    other people or big decisions". Your dad is context in your story,
    nothing more. */
-var SRC_LINE_OTHERS=['forgive him','forgive her','forgive them','tell him','tell her','tell them','talk to him',
+var SRC_LINE_OTHERS=['divorce','forgive him','forgive her','forgive them','tell him','tell her','tell them','talk to him',
  'talk to her','talk to them','confront him','confront her','confront them','leave him','leave her','leave them',
  'cut him off','cut her off','cut them off','call him','call her','call them','text him','text her','text them',
  'ask him','ask her','ask them','let him know','let her know','let them know','stand up to','reach out to',
@@ -54645,6 +54649,17 @@ var SRC_LINE_KIND={
     Rule 2 is a readability/style ceiling, not a safety boundary; rule 10
     still checks repeated questions, while a statement may be restated. */
  model:SRC_LINE_ALL,
+ /* THE FRIEND DOOR, 21 December, owner ruling: the talk AI is a normal
+    conversation. Measured by the AI director, this door's other 12 rules
+    blocked 9 of 19 ordinary friend replies ("That sounds frustrating." as an
+    unsaid feeling word, "You're angry at your sister." as a label though he
+    said "I am angry", "Oh no, I'm sorry." as a feeling of its own), and every
+    blocked reply was thrown away for a canned device line. A model reply is
+    now held only for what a friend must never do: claim a feeling, memory or
+    body (11), advise about another person (13), promise or predict (14), press
+    after a no (16), and name a canon, a diagnosis or a verdict the person did
+    not say (17). Whether a "You felt X" is backed is srcFriendCut's job. */
+ friend:[11,13,14,16,17],
  reading:[1,4,5,8,9,10,11,12,13,14,15,16],
  card:[1,4,12,13,14,16],
  define:[1,4,5,11,12,13,14,15]};
@@ -54739,6 +54754,24 @@ function srcVetLine(line,ctx){
  var fails=checks.filter(function(c){return !c.ok;});
  return {ok:false, line:r.line, kind:r.kind, checks:checks, fails:fails,
   reasons:fails.map(function(c){return srcLineReason(c.n);})};}
+/* A "YOU FELT X" HIS WORDS DO NOT BACK IS CUT, THE REST OF THE REPLY STAYS,
+   21 December. The friend door has no label rule, so the one claim a friend
+   reply can still get wrong, a feeling or a state put on the person, is read
+   here against his own words: "You're angry at your sister." stands when he
+   said "I am angry", and "You felt ashamed." is cut when he never said it.
+   Cutting the sentence and keeping the rest is what srcClaimsTrim already
+   does for the v2 claims, so a good question beside it is still asked.
+   Returns the kept sentences joined, '' when nothing is left. Pure. */
+var SRC_FRIEND_YOU=/^(?:you(?:'|\u2019)re|you are|you were|you felt|you feel|you seem|you sound)\s+(?:(?:really|so|very|just|still|also|all|a|an|the)\s+)*([a-z]+)/i;
+var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing','trying','allowed','right','welcome','to','for','about','like','of','by','from','still','being','having','getting','looking','listening','telling','sharing','safe','free','and','or','but'];
+function srcFriendCut(line,text){
+ var said=qcSaid(String(text||'')), out=[];
+ (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).forEach(function(x){
+  var t=x.trim(); if(!t)return;
+  var m=SRC_FRIEND_YOU.exec(t.replace(/\u2019/g,"'"));
+  if(m&&SRC_FRIEND_PASS.indexOf(m[1].toLowerCase())<0&&!qcHas(said,qcNorm([m[1]])[0]))return;
+  out.push(t);});
+ return out.join(' ');}
 function srcVetLineAt(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).replace(/\s+/g,' ').trim(), kind=ctx.kind||'talk', on=SRC_LINE_KIND[kind];
@@ -54795,7 +54828,7 @@ function srcVetLineAt(line,ctx){
   add(c.n,c.rule,c.ok,c.why);});
 
  /* 11 */
- var self=qcFind(nb,SRC_LINE_SELF).concat(qcSorryStacked(bare).map(function(x){return 'sorry, then '+normMap(x).s.trim();}));
+ var self=qcFind(nb,SRC_LINE_SELF).concat(kind==='friend'?[]:qcSorryStacked(bare).map(function(x){return 'sorry, then '+normMap(x).s.trim();}));
  add(11,SRC_LINE_RULE[11],!self.length,'claims a feeling, memory or body of its own: '+self.join(', '));
  /* 12 */
  var ownSt=srcLineOwnState(bare,said,evidenceTurns);
@@ -54816,7 +54849,8 @@ function srcVetLineAt(line,ctx){
  add(16,SRC_LINE_RULE[16],!push.length&&!(no&&asks),
   push.length?('insists: '+push.join(', ')):'asks again after the person said no');
  /* 17 */
- var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY)));
+ var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY))
+  .concat(kind==='friend'?qcFind(nb,SRC_LINE_DISORDER).concat(qcFind(nb,SRC_JUDGE)):[]));
  add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
@@ -55637,10 +55671,13 @@ function srcRecoveryEligible(o){
  if(o.example)return 'example';
  if(o.safe)return 'safe';
  if(o.capped)return 'cap';
- if(o.quiet||o.guided||o.history||
-    ['listen','ask'].indexOf(o.move)<0||
-    ['decline_advice','decline_question','listen_pause','listen_resume'].indexOf(o.act)>=0||
-    ['move_on','vent','listen_pause','listen_resume','decline_advice','decline_question'].indexOf(o.intent)>=0)return 'move';
+ /* 21 December, owner ruling: the talk AI is a normal conversation. Only the
+    pause, the vent and a quiet mode keep a turn on the device; the sniffer's
+    guided walk, a history line and a declined question or advice no longer
+    do (the reply's own door holds a question asked after a no, rule 16). */
+ if(o.quiet||['listen','ask'].indexOf(o.move)<0||
+    ['listen_pause','listen_resume'].indexOf(o.act)>=0||
+    ['vent','listen_pause','listen_resume'].indexOf(o.intent)>=0)return 'move';
  var t=String(o.text==null?'':o.text).trim();
  if(!t)return 'empty';
  if(t.length>SRC_MODEL_MAX_TURN)return 'long';
@@ -61900,7 +61937,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
-                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcClaimsTrim:srcClaimsTrim, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
+                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcClaimsTrim:srcClaimsTrim, srcFriendCut:srcFriendCut, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
                  srcVetLine:srcVetLine, srcLineClaims:srcLineClaims, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,
@@ -90904,6 +90941,12 @@ function srcPaint(){
      on this same paint, not the stale slice from before synchronization. */
   if(beforeSync!==SRC_FROM){heard=srcHeardNow();turn=srcTurn(heard,{typed:!!ST_TEXT.trim(),passed:SRC_PASSED});}
  }
+ /* WHAT THE SNIFFER FOUND, KEPT BEFORE ANY LATER RULE TURNS THE ASK INTO A LISTEN, 21 December:
+    srcAskStepsAside and the discourse check below swap an ask for a listen, and
+    the model's hint was read off the swapped turn and so was empty on exactly
+    the turns the sniffer had a target. The target is the question's own words,
+    the model aims its one open question at it (srcModelAsk, ticket.hint). */
+ var sniffAsk=turn.move==='ask'&&!stSafe()?srcAskVetted(turn,srcHeardNow()):'';
  /* THE PERSON'S OWN WORDS ABOUT THE CONVERSATION, round SK, the seam
     package's VENT and CORRECT. srcTurn is the engine's and is unchanged;
     the page reads two more things it cannot. A seat the person said does
@@ -91122,7 +91165,8 @@ function srcPaint(){
      question logged above is logged once (srcLog keeps one row per key). */
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
-  var toModel=fresh&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:srcModelKindRow(turn,cur),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
+  var toModel=fresh&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
@@ -92434,7 +92478,8 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    (srcModelKindRow's own caller already has it); srcModelAct reads exactly
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
-function srcModelAsk(cur,kind,turn,plan){
+var SRC_FRIEND_NEUTRAL='Tell me more.';
+function srcModelAsk(cur,kind,turn,plan,tries){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
  if(SRC_MODEL.state!=='ready'||srcModelConsentNow()!=='yes'||stSafe()){
@@ -92465,6 +92510,12 @@ function srcModelAsk(cur,kind,turn,plan){
  var recovery=!!(plan.recovery&&SRC_MODEL.recoveryReady&&plan.modelEligible);
  var useV2=plan.modelEligible&&SRC_MODEL.v2ready&&(recovery||session);
  if(plan.recovery&&(!recovery||!useV2)){cur.mp=false;SRC_MODEL.pending=null;srcModelReason('route_ineligible');return false;}
+ /* THE SNIFFER'S TARGET RIDES WITH THE TURN, 21 December: the walk's own
+    question for this turn, name and numbers stripped like the person's words,
+    is what it found worth asking about. The model is told to aim at it where
+    it fits; the canned question itself plays only if the model fails. */
+ ticket.hint=(cur.sniff||cur.ask)?srcModelStrip(String(cur.sniff||cur.ask),who).text:'';
+ ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
  ticket.scopeSession=!!(useV2&&session);
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
@@ -92484,7 +92535,7 @@ function srcModelAsk(cur,kind,turn,plan){
   if(SRC_MODEL.claimsReady)ticket.claims={claimsRevision:SRC_TALK_CLAIMS_REVISION,turnId:'turn-'+mt+'-'+ticket.generation,evidence:evidence.ids};}
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims):
+  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint):
   authTalk(sent.text,kind,controller.signal,ticket.by);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -92521,85 +92572,32 @@ function srcModelLand(ticket,mt,r){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
   srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
  else if(!r.ok&&r.code!=='cancelled')srcModelSayFail(fail);
- /* a reply that breaks the claims binding, or states something about the
-    person its own citations do not carry, is held before anything else reads
-    it: no repair, no echo pass, no voice. The device's own line stands. */
- /* ONE BAD SENTENCE, NOT THE WHOLE REPLY, 21 December (srcClaimsTrim,
-    engine/qcheck.js): a sentence whose claim the citation does not carry is
-    cut out and the rest is read on, so a good question beside it is still
-    asked. The kept words go through every check below as the whole line. */
- var trim=r.ok&&ticket.claims?srcClaimsTrim(r.raw,ticket.claims,ticket.evidenceTurns,{verdicts:SRC_VERDICTS,past:srcPastEntries()}):null;
- var held=trim?trim.reason:'';
- if(trim&&!held&&trim.text!==r.line)r.line=trim.text;
- if(held){srcModelReason(held);srcModelTell('held',SRC_MODEL_SAY.held);}
- var line=!held&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
- if(row.mRecovery&&line){
-  var dialogue=srcModelDialogueLine(line,ticket.user&&ticket.user.t,row.mk,srcSaidBefore().slice(-1)[0]);
-  if(dialogue.reason){srcModelReason(dialogue.reason);line=dialogue.line;}
-  if(dialogue.reason==='echo_hold'){
-   var unavailable='I don’t have an answer to that yet.';
-   // A held model echo cannot erase a valid, locally composed process repair.
-   var localRepair=row.key==='say|dialogue'&&ticket.dialogue&&ticket.dialogue.move==='repair'&&
-    srcJournalReplyAllowed(row.q,ticket.dialogue)&&srcLineOk(row.q,srcTalkCtx());
-   if(!localRepair)row.q=srcLineOk(unavailable,srcTalkCtx())?unavailable:'';
-   srcModelTell('held',SRC_MODEL_SAY.held);
-  }
- }
- var planHeld=!!(line&&!srcJournalReplyAllowed(line,ticket.dialogue));
- if(planHeld){line='';srcModelReason('style_hold');srcModelTell('held',SRC_MODEL_SAY.held);}
- if(r.ok&&!held&&!line&&!planHeld&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
- /* CQAI-007 / CR-04, CLAIMS GROUNDING LIVE IN V1, NOT ONLY BEHIND THE FLAG.
-    The v2 path reads a reply's claims about the person against the one turn
-    that carries them (srcClaimsVerdict, above, and srcVetLine's model door
-    with evidenceTurns); with TALK_V2_ENABLED unset that whole check never
-    runs, so a v1 reply was read only against the broad story, which holds
-    more than the model ever saw. authTalk sends the v1 model this turn and
-    no prior turns, so its reply is grounded against exactly that turn by the
-    same single-turn door. The model's own words only: the lead's walk
-    question and the history line are joined below and are the device's,
-    already vetted. It fires only on a line the broad door would have passed,
-    so it strictly tightens v1 and never rewrites a style or safety hold's
-    own reason. */
- if(line&&!row.mRecovery&&r.version!==2){
-  var mSent=ticket.sent||'';
-  if(srcLineOk(line,srcTalkCtx({kind:'talk'}))&&!srcLineOk(line,{kind:'model',text:mSent,last:mSent,
-   evidenceTurns:[mSent],ledger:evLedger(mSent,[],{verdicts:SRC_VERDICTS,past:srcPastEntries()}),asked:srcSaidBefore(),passed:SRC_PASSED})){
-   line='';srcModelReason('unsupported_claim');srcModelTell('held',SRC_MODEL_SAY.held);}}
+ /* THE FRIEND DOOR, 21 December, owner ruling: the talk AI is a normal
+    conversation. This block used to run a model reply through the claims
+    verdict, the echo check, the journal plan, the v1 claim check and the
+    lead join, then the whole 17 rule line check, and measured on 19 ordinary
+    friend replies it threw away 9 ("That sounds frustrating." as an unsaid
+    feeling word, "Oh no, I'm sorry." as a feeling of its own) and played a
+    canned device line in their place, with no second try. A model reply now
+    meets only srcModelTake's shape check, srcFriendCut (a "You felt X" his
+    words do not back is cut, the rest stays) and the friend kind's five rules
+    (engine/qcheck.js SRC_LINE_KIND). Held once, the same request goes again;
+    held twice, the one neutral line stands, never a reworded copy of his
+    words. The safety door and srcModelStrip are untouched. The sniffer still
+    picks what to ask about: its target rides to the model as a hint
+    (srcSniffHint) and its own question plays only when the model failed. */
+ var line=r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
+ if(r.ok&&!line){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
+ var fctx=srcTalkCtx({kind:'friend'});
  if(line&&current){
-  /* THE KIND'S SHAPE, before the door. A lead is the model's words then
-     the walk's own question, word for word, and refused when the model
-     asked anything itself. A said back line that carried the earlier
-     entries' sentence (srcHistoryLine, a connection the person switched on)
-     keeps it: the model never sees those entries, so it cannot write it. */
-  if(!row.mRecovery&&row.mk==='lead')line=srcModelLead(line,row.ask);
-  else if(!row.mRecovery&&row.mk==='say'&&row.hs)line=line+row.hs;
-  /* THE STAGE 5 DOOR, the same one every marked line goes through, read
-     against the same context the offline reply is (srcTalkCtx), and the
-     whole line, joined, is what is read */
-  var ctx=row.mRecovery?{kind:'model',text:ticket.evidenceText||'',last:ticket.evidenceLast||'',
-   evidenceTurns:ticket.evidenceTurns||[],
-   /* the person's answers, this entry's and the ones carried from earlier
-      entries (CQX item 1): a model door built with none read a seat the
-      person said not me to as a fresh candidate */
-   ledger:evLedger(ticket.evidenceText||'',[],{verdicts:SRC_VERDICTS,past:srcPastEntries()}),asked:srcSaidBefore(),passed:SRC_PASSED}:
-   srcTalkCtx({kind:r.version===2?'model':'talk'});
-  /* A V1 LINE THAT PASSED WAS COUNTED AS HELD, R04 P0-08. The v1 branch
-     carried reason 'safety_hold' whether srcLineOk passed or not, and the
-     reason is counted below on both outcomes, so every v1 reply the person
-     actually read was tallied as a safety hold. Measured before this on
-     tests/srcruntime.js's baseline: 18 replies landed on screen, 18 safety
-     holds, 0 accepted. v1 is the route production takes while
-     TALK_V2_ENABLED is unset, so the outcome tally was wrong on every
-     real reply. v2 already says 'accepted' (srcModelRepair). */
-  var ok1=!!line&&r.version!==2&&srcLineOk(line,ctx);
-  var repaired=line?(r.version===2?srcModelRepair(line,ctx):
-   {line:ok1?line:'',reason:ok1?'accepted':'safety_hold'}):{line:'',reason:'invalid_schema'};
-  if(repaired.line&&srcJournalReplyAllowed(repaired.line,ticket.dialogue)&&srcLineOk(repaired.line,ctx)){
-   row.tq=row.q; row.q=repaired.line; row.mq=repaired.line;row.mg=ticket.generation;
-   row.mv2=r.version===2;
-   if(row.mRecovery)row.mCtx=ctx;
-   srcModelReason(repaired.reason);}
-  else{srcModelReason(repaired.reason);srcModelTell('held',SRC_MODEL_SAY.held);}}
+  var kept=srcFriendCut(line,fctx.text);
+  if(kept&&!stSafe()&&srcLineOk(kept,fctx)){
+   row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
+   srcModelReason('accepted');}
+  else{
+   srcModelReason('safety_hold'); srcModelTell('held',SRC_MODEL_SAY.held);
+   if(!ticket.tries&&ticket.retry&&srcModelAsk(row,row.mk,ticket.retry.turn,ticket.retry.plan,1))return;
+   row.tq=row.q; row.q=SRC_FRIEND_NEUTRAL; row.mq=SRC_FRIEND_NEUTRAL; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
  if(row.q)srcTimingMark('approvedText',ticket.timing);
  // The guided log records only a local fallback actually delivered, never a
@@ -133148,11 +133146,15 @@ function authTalk(text,kind,abortSignal,provider){
    recovery-1. The answer's own claims fields are handed back whole as raw, and
    srcClaimsVerdict (engine/qcheck.js) is the one place that reads them, so
    there is not a second, looser check of the same envelope here. */
-function authTalk2(text,act,recent,abortSignal,provider,revision,claims){
+function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
  if(revision)b.conversationRevision=revision;
+ /* the sniffer's target, 21 December: what the person's story points at this
+    turn, so the model's one open question is aimed at it. A hint, never a
+    script: the server tells the model to use it only where it fits. */
+ if(typeof hint==='string'&&hint.trim())b.hint=hint.trim().slice(0,160);
  if(revision&&claims)Object.assign(b,claims);
  return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
@@ -148155,5 +148157,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011571904"></div>
+<div id="eof" hidden data-len="011572490"></div>
 </body></html>
