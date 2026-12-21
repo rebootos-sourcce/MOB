@@ -1162,7 +1162,10 @@ async function gate(browser,file,ok){
    const st=rp.scrollTop; rp.scrollTop=1e6; const last=rows.length?Math.max(...rows.map(e=>e.getBoundingClientRect().bottom)):null; rp.scrollTop=st;
    const dots=[...document.querySelectorAll('#inspgw .ins-dot')].map(d=>{const r=d.getBoundingClientRect(),i=d.querySelector('i').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),Math.round(i.width),Math.round(i.height)];});
    return {name:off('.ins-nm'),chain:off('.ins-chs .ich-h'),last,last0,rbBottom:rb.bottom,sh:rp.scrollHeight,ch:rp.clientHeight,oy:getComputedStyle(rp).overflowY,dots};});
-  ok(m.name!==null&&Math.abs(m.name-71)<=2&&m.chain!==null&&Math.abs(m.chain-595)<=2,w+': the reading sits at the comp\'s spacing, the name at 71 and the Chain at 595 from the Insight heading, '+JSON.stringify([m.name,m.chain]));
+  /* 22 December, the Field's last three comp differences: at 1080 tall the display is 606 (clamp(546px,100vh - 474px,640px)) so page one holds the comp's three
+     sections, What it is, How it works and The behaviour, and the Chain sits 60 lower, at 655. At 900 tall it is still 546 and the Chain still at 595. */
+  const chainAt=h>=1080?655:595;
+  ok(m.name!==null&&Math.abs(m.name-71)<=2&&m.chain!==null&&Math.abs(m.chain-chainAt)<=2,w+': the reading sits at the comp\'s spacing, the name at 71 and the Chain at '+chainAt+' from the Insight heading, '+JSON.stringify([m.name,m.chain]));
   ok(m.last!==null&&m.last<=m.rbBottom+1,w+': the whole Chain can be reached inside the panel (scrolled to its end the last row ends at '+m.last+', the panel at '+m.rbBottom+'), '+JSON.stringify([m.last0,m.sh,m.ch,m.oy]));
   ok(m.last0<=m.rbBottom+1||(m.sh>m.ch&&/auto|scroll/.test(m.oy)),w+': a Chain that does not fit is scrolled inside the panel and never clipped, '+JSON.stringify([m.last0,m.sh,m.ch,m.oy]));
   ok(m.dots.length>=2&&m.dots.every(d=>d[0]>=44&&d[1]>=44&&d[2]<=16&&d[3]<=16),w+': every pager dot is at least 44 by 44 and draws no bigger than before, '+JSON.stringify(m.dots));
@@ -1304,7 +1307,7 @@ const MUT=[
  ['no-source-mark',"'<div class=\"ins-rg\">'+srcMark()+","'<div class=\"ins-rg\">'+",'READING: every register headed'],
  ['kind-printed-again',":'<span class=\"ins-nm\">'+esc(out.id.title)+'</span>')+'</span>'+fig",":'<span class=\"ins-nm\">'+esc(out.id.title)+'</span><span class=\"ins-kd\">'+esc(kw)+'</span>')+'</span>'+fig",'HEADER: one line'],
  ['kind-unexplained',"+(say?' tabindex=\"0\" data-tip-k=\"'+esc(kw)+'\" data-tip=\"'+esc(say)+'\"':'')+'>'","+'>'",'HEADER: the kind stands'],
- ['display-grows','html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){height:546px;flex:none}','html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){flex:none}','DISPLAY:'],
+ ['display-grows','html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){height:clamp(546px,calc(100vh - 474px),640px);flex:none}','html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){flex:none}','DISPLAY:'],
  ['name-cut','.ins-nm.ins-wrap{white-space:normal;text-wrap:balance}','.ins-nm{overflow:hidden;text-overflow:ellipsis}','NAMEFIT: at 390'],
  ['name-under-floor','for(var z=16;z>=14;z-=0.5)','for(var z=16;z>=9;z-=0.5)','NAMEFIT: at 390'],
  ['small-dots','html body:is(.tab-field,.tab-energy) #rpanel .ins-dot{flex:0 0 44px;width:44px;height:44px;','html body:is(.tab-field,.tab-energy) #rpanel .ins-dot{flex:0 0 14px;width:14px;height:14px;','PAGER: one dot a screen'],
