@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v448 13f2befbe 2026-12-21 11:30"><head><meta charset="utf-8">
+<html lang="en" data-build="v5035 8042e1ab 2026-12-21 11:24"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14212,7 +14212,7 @@ html body.tab-intake .avf-pt.on{box-shadow:none!important;border-width:1.5px!imp
    ============================================================ */
 html body.tab-intake #lfold{display:none!important}
 #avrail{display:flex;flex-direction:column}
-.avr-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 0 12px}
+.avr-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 12px}
 .avr-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:64px;min-height:0;margin:0;padding:0 6px;
  border:0;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1px rgba(27,23,20,.08);color:#1B1714;cursor:pointer;
  font:500 12px/16px var(--sans,inherit)}
@@ -14315,7 +14315,6 @@ html body.tab-intake #rpanel #insight:has(.avs-id){height:calc(100vh - var(--f-h
 html body.tab-intake #rpanel #insight .avs-rd{flex:1 1 0;min-height:0;margin-top:10px;padding:0!important;overflow-y:auto!important;scrollbar-width:none;display:flex;flex-direction:column;gap:11px}
 html body.tab-intake #rpanel #insight .avs-rd.avs-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 html body.tab-intake #rpanel #insight .avs-kl{margin-top:8px}
-html body.tab-intake #rpanel #insight .avs-hz{position:absolute;top:8px;right:0;font-size:calc(13px*var(--tk,1));font-weight:600;color:var(--mut,#5b6573);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 html body.tab-intake #rpanel #insight .avs-rd::-webkit-scrollbar{display:none;width:0;height:0}
 html body.tab-intake #rpanel .avs-p{margin:0!important;font-size:15px!important;line-height:21px!important;color:#1B1714!important;text-wrap:pretty}
 html body.tab-intake #rpanel .avs-p b{font-weight:600}
@@ -14326,12 +14325,10 @@ html body.tab-intake #rpanel #insight .avs-nm{font-size:calc(24px*var(--tk,1))!i
 html body.tab-intake #rpanel #insight .avs-pager{margin:calc(10px*var(--tk,1)) 0 0}
 html body.tab-intake #rpanel #insight .avs-kl svg{width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1));fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* the one signal: a red ring round the SeaQ pill while a question waits, pulsing on scale and opacity only */
-html body.tab-intake.avq-wait .avr-tile[data-avq=wait]{position:relative}
-html body.tab-intake.avq-wait .avr-tile[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:17px;pointer-events:none;animation:avqpulse 2.4s ease-in-out infinite}
 html body.tab-intake.avq-wait #rpanel #sumhello[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:50%;pointer-events:none;animation:avqpulse 2.4s ease-in-out infinite}
 @keyframes avqpulse{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.35;transform:scale(1.14)}}
-body.quiet #sumhello[data-avq=wait]::after,body.rm #sumhello[data-avq=wait]::after,body.quiet .avr-tile[data-avq=wait]::after,body.rm .avr-tile[data-avq=wait]::after{animation:none}
-@media (prefers-reduced-motion:reduce){html body.tab-intake #rpanel #sumhello[data-avq=wait]::after,html body.tab-intake .avr-tile[data-avq=wait]::after{animation:none}}
+body.quiet #sumhello[data-avq=wait]::after,body.rm #sumhello[data-avq=wait]::after{animation:none}
+@media (prefers-reduced-motion:reduce){html body.tab-intake #rpanel #sumhello[data-avq=wait]::after{animation:none}}
 /* SeaQ's questions, over the stage */
 .avq-scrim{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(16,18,20,.55);border-radius:20px}
 .avq-card{position:relative;box-sizing:border-box;width:min(540px,calc(100% - 48px));background:#FFFFFF;color:#1B1714;border-radius:20px;padding:28px 28px 24px;box-shadow:0 18px 60px rgba(0,0,0,.35)}
@@ -103005,10 +103002,9 @@ function avHead(st){
 var AV_RAIL_KEY='atuned-avatar-rail';
 var AV_CHEV='<path d="M7 10l5 5 5-5"/>';
 var AV_TILES=[
- {k:'avatar', nm:'Avatar', tip:'Back to today\u2019s reading.', ic:AV_IC.person},
- {k:'purpose', nm:'Boundary', tip:'What is yours to protect, side by side.', ic:AV_SUBIC.purpose},
- {k:'questions', nm:'Refine CQ', tip:'Questions that refine your coherence.',
-  ic:'<path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><circle cx="12" cy="12" r="1.4"/>'}];
+ {k:'questions', nm:'Questions', tip:'Questions that refine your coherence.',
+  ic:'<path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><circle cx="12" cy="12" r="1.4"/>'},
+ {k:'purpose', nm:'Boundary', tip:'What is yours to protect, side by side.', ic:AV_SUBIC.purpose}];
 function avRailOpen(){
  if(!AV.railOpen){var o={};
   try{var r=JSON.parse(localStorage.getItem(AV_RAIL_KEY)||'{}');
@@ -103125,10 +103121,9 @@ function avLaysRailHTML(){
 function avRailHTML(st){
  var iq=AV.sub==='becoming'&&AV.face==='iq', sel=AV.whole?'whole':st.seat;
  var h='<div class="avr-tiles" role="group" aria-label="Avatar">'+AV_TILES.map(function(t){
-  var on=t.k==='questions'?iq:t.k==='avatar'?(AV.sub==='becoming'&&!iq&&!!AV.whole):AV.sub==='purpose';
+  var on=t.k==='questions'?iq:AV.sub==='purpose';
   return '<button type="button" class="avr-tile'+(on?' avr-on':'')+'" aria-pressed="'+on+'" data-avtile="'+t.k+'"'
-   +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&avqWaiting(st)?' data-avq="wait"':'')
-   +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
+   +(t.k==='purpose'?' data-avsub="purpose"':'')+' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
  if(iq)return h+'<aside class="avm avm-iq">'+avDilHTML()+'<div id="avqslot"></div></aside>';
  var off=avrOff(st);
@@ -103159,11 +103154,7 @@ function avRailClick(e){
  var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avdil],[data-avlay]'):null; if(!t)return;
  if(t.hasAttribute('data-avlay')){avLayToggle(t); return;}
  if(t.hasAttribute('data-avdil')){avDilemma(+t.dataset.avdil,+t.dataset.avdv); return;}
- if(t.dataset.avtile==='avatar'){
-  /* the way home: Whole, and the day's reading on its first page */
-  AVS.pg=0; if(AV.sub!=='becoming')AV.sub='becoming'; avPickWhole(); return;}
  if(t.dataset.avtile==='questions'){
-  /* the press is the questions face of the rail, as it was; the red ring says one waits and the SeaQ pill opens it */
   AV.sub='becoming'; AV.face=AV.face==='iq'?'story':'iq'; AV.drill=null; renderAvatar(); return;}
  if(t.dataset.avtile==='purpose'){avSub('purpose'); return;}
  var k=t.dataset.avrow; if(k!=='whole'&&BANDS.indexOf(k)<0)return;
@@ -103428,14 +103419,12 @@ function avsPagerHTML(pages){
    return '<button type="button" class="ins-dot" data-avspg="'+k+'" aria-label="'+esc('Page '+(k+1)+' of '+pages.length+', '+p.nm)+'"'
     +(k===AVS.pg?' aria-current="true"':'')+' data-tip-k="'+esc(p.nm)+'" data-tip="'+esc(p.tip)+'"><i></i></button>';}).join('')
   +'</div></div>';}
-/* THE CHORD'S HZ, upper right of the Avatar plate. The real number: Math.round of ahsNow().hz, the same chord the harmonic page plays. Nothing when no chord is computable. */
-function avHzHTML(){var a=null;try{a=ahsNow()}catch(e){}return a&&isFinite(a.hz)?'<span class="avs-hz" id="avhz">'+Math.round(a.hz)+' Hz</span>':''}
 function avsSumHTML(st){
  var rd=avsRead(st), whole=!!AV.whole||!st.seat, nm=whole?'Whole':AV_OF[st.seat].nm;
  if(AVS.pg>=rd.pages.length)AVS.pg=0;
  var pg=rd.pages[AVS.pg], col=whole?'#1B1714':seatCol(st.seat);
  var ic=whole?AV_IC.person:AV_IC[AV_OF[st.seat].k];
- var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'+avHzHTML()
+ var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'
   +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>';
  /* NOTHING TO READ SAYS SO. An empty #insrd on screen is the hollow rail host tools/monitor.js fails on, and a blank plate says nothing to a person with no reading yet; "not read yet" is the words the rest of this file uses for that state (avx-emb, the tension row). */
  if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"><p class="ins-p avs-p">'+(rd.pages.length||!st.r||!st.r.unread?'Nothing to read here yet.':'Not read yet.')+'</p></div>';
@@ -103470,9 +103459,7 @@ function avqRing(st){
   b.setAttribute('data-avq',on?'wait':'');
   b.setAttribute('aria-label',on?'SeaQ, questions waiting':'SeaQ');
   b.setAttribute('data-tip-k','SeaQ');
-  b.setAttribute('data-tip',on?'Questions waiting.':'SeaQ’s questions.');}
- var q=document.querySelector('#avrail [data-avtile="questions"]');
- if(q){if(on)q.setAttribute('data-avq','wait'); else q.removeAttribute('data-avq');}}
+  b.setAttribute('data-tip',on?'Questions waiting.':'SeaQ’s questions.');}}
 function avqMicOk(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
 var AVQ_REC=null;
 function avqMicStop(){var x=AVQ_REC; AVQ_REC=null; if(x){x.onresult=x.onend=x.onerror=null; try{x.abort();}catch(e){}}
@@ -147881,5 +147868,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011447602"></div>
+<div id="eof" hidden data-len="011445979"></div>
 </body></html>
