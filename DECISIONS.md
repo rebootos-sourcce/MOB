@@ -5657,3 +5657,20 @@ receipt or a `void` session still reads correctly.
 - **Merge path.** Auto-merge is switched on for the repo (his checkbox, 21 December). A train gets auto-merge after its checks are queued, and the seats stop waiting on the live stamp between merges.
 - **Save it for beta (typed, 21 December, read by the team as the Field's Frames and Dial masks band and the mask names at 1600 wide).** The Masks button on the Field rail now draws the ring and fills the Insight panel on the Wheel (branch claude/mask-button-1). The Frames and Dial views still have no masks band, and the names on the ring do not show at 1600. Both wait for beta. If he meant something else by "it", he corrects this line.
 - **Start warm and friendly (typed, 21 December).** The warm friend talk fix, wave 1 of `TALKFIX_PLAN.md`, is the next build and is the last item of this thread. What comes after it is his call, not the thread's.
+
+## 21 December: Source AI's talk is warm and soft, wave 1 built
+
+His words: "Start warm and friendly." What changed, on this branch (`claude/talk-warm-1`): the greeting speaks on the
+first tap anywhere on Discover; a reply that timed out, was refused, was held or had no server draws no red bar and
+plays no refuse sound in Talk (the class is kept in `srcModelRouteSummary().quiet`, the outcome tally and the
+console; a used-up month and a turn too long still speak, because he can act on them); the device's fallback for a
+sad turn is a warm line that asks, not `You said "sad".`; the line check lets plain "I'm sorry" through and passes
+hard, heavy, rough, tough and "a lot" in "That sounds X" or "That's X"; feel, felt, sound and seem frame a claim
+back; and a claim that fails is cut out of the reply and the rest is read on. The waits are 3.5 seconds for a
+written reply and 6 seconds for the voice. What did not move: the safety line and door, no diagnosing, no advice, no
+claimed feeling or body, no pushing after a no, the claims contract, name stripping, and "never name a feeling the
+person did not name". This is the AI's talk only. UI copy keeps its voice, and the "mechanical and precise" rule in
+`CLAUDE.md` still governs every string a person reads on a screen. The server half (the one-block friend prompt, the
+server's own bad-sentence drop, the 3 second cut) is written out in `talkfix-server-notes.md` for a Reboot-OS pull
+request and was not applied there. Waves 2 and 3 (the Mm beat, the sigh, curiosity on the first reply, the opener
+rotation, streaming by sentence, records on the device) are not built.

@@ -1262,14 +1262,21 @@ function authVoiceText(text){
     keeps the name. Taking this strip out is a separate ruling, his. */
  var who=srcModelWho(typeof CURP!=='undefined'?CURP:null,null);
  return srcVoiceStrip(String(text==null?'':text),who).text;}
-function authVoice(text,style,voice,signal){
+/* A SPOKEN REPLY THAT IS NOT BACK IN SIX SECONDS HAS FAILED, 21 December
+   (TALKFIX step 1.8). A live turn's synthesis waited the general fifteen
+   (AUTH_WAIT_MS) before the device's own line could be heard, so one slow
+   voice request was fifteen seconds of a person talking to nothing. The
+   talk path passes this; Release and every other caller still pass none and
+   keep the general wait, because a long reading takes longer than a reply. */
+var AUTH_VOICE_TALK_MS=6000;
+function authVoice(text,style,voice,signal,wait){
  text=authVoiceText(text);
  // The UI offers four allowlisted OpenAI voices. Send only the name, not a model or key.
  var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
  var s=authSession(), b={text:text, style:style||'list', voice:pick};
  if(!s)b.device=authVoiceDevice();
- return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,undefined,signal).then(function(r){
+ return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,wait,signal).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
   return {ok:false, status:r.ok?502:r.status, late:!!r.late};});}
 /* CR-06: a capability probe contains no conversation, device or account.
@@ -1382,7 +1389,11 @@ function authVoiceStream(text,style,voice,signal){
    (reboot-os src/talk.js talkClaimsRead), handed on as it came: the list of
    words it may be is srcModelFail's (engine/srcmodel.js), which drops any
    other, so there is one check of it and not two. */
-var AUTH_TALK_WAIT_MS=6500;
+/* THE WRITTEN REPLY'S WAIT, 3500 ms from 6500, 21 December (TALKFIX step
+   1.8). Past it the device's own warm line is heard instead, so a reply that
+   is not back in three and a half seconds is not worth the silence it costs
+   (the server's own cut is shorter still, reboot-os talk). */
+var AUTH_TALK_WAIT_MS=3500;
 function authTalkState(){
  return authCall('GET','/v2/talk/capabilities',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
   if(r.status===404)return authCall('GET','/v1/talk',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS)
