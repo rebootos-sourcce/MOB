@@ -366,6 +366,9 @@ BROWSER = {
 # The Talk loop's four defects, 18 December (tests/talkloop.js). Real
 # Chromium, in deploy.yml's gates-browser matrix, same R2 rule as talklong.
     'talkloop':      ('node tests/talkloop.js', 20),
+# The story loop, 21 December (tests/storyloop.js). Real Chromium, in
+# deploy.yml's gates-browser matrix, same R2 rule as talkloop.
+    'storyloop':     ('node tests/storyloop.js', 20),
 # The first sound is local, 18 December (tests/talkack.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as talkloop.
     'talkack':       ('node tests/talkack.js', 20),

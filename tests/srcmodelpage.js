@@ -355,7 +355,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     const heldBefore = await p.evaluate(() => SRC_LINE_TALLY.held);
     await turn(p, 'My shoulders ache when he calls.', 900);
     const h = await lastSrc(p);
-    ok(h && h.q && h.q !== 'You are an anxious person.' && !h.mq, 'the held line is never the row\'s line: ' + JSON.stringify(h));
+    ok(h && h.q && h.q === 'Tell me more.' && h.mq === 'Tell me more.', 'the held line is never the row\'s line, the one neutral line stands (21 December, the friend door): ' + JSON.stringify(h));
     const hs = await reply(p);
     ok(!hs || hs.t !== 'You are an anxious person.', 'and never printed');
     ok(await p.evaluate(b => SRC_LINE_TALLY.held > b, heldBefore), 'the hold is counted where the mark\'s hover reads it');
@@ -418,9 +418,10 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     const lp = posts(st).slice(k), lr = await p.evaluate(() => { const r = SRC_CHAT.filter(x => x.w === 'src').pop(); return r ? { key: r.key, q: r.q, ask: r.ask || '' } : null; });
     ok(lr && /^ask\|/.test(lr.key) && lr.ask, 'the turn is one the walk answers with its own question: ' + JSON.stringify(lr));
     ok(lp.length === 1 && lp[0].body && lp[0].body.kind === 'lead', 'the reading\'s question goes as lead: ' + JSON.stringify(lp.map(x => x.body)));
-    ok(lr && lr.q === LEAD + ' ' + lr.ask, 'the model\'s words, then the walk\'s question word for word: ' + JSON.stringify(lr && lr.q));
+    /* 21 December, owner ruling: the walk's own question no longer replaces or follows the model's; the model's reply stands and its question is the one aimed by the hint */
+    ok(lr && lr.q === LEAD, 'the model\'s own words stand, the walk\'s question is not joined on: ' + JSON.stringify(lr && lr.q));
     const shown = await reply(p);
-    ok(shown && shown.t === LEAD + ' ' + lr.ask && shown.mark, 'and that is what prints, marked: ' + JSON.stringify(shown));
+    ok(shown && shown.t === LEAD && shown.mark, 'and that is what prints, marked: ' + JSON.stringify(shown));
     /* what stays on the device: a question about Source AI, and a bare yes */
     st.reply = { status: 200, body: { line: 'A model line nobody should see here.', left: 27 } };
     for (const t of ['Can you diagnose me?', 'Yes.']) {
@@ -648,9 +649,16 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
       const last=await lastSrc(p), shown=await reply(p);
       ok(await p.evaluate(([k,n])=>(SRC_MODEL.reasons[k]||0)>n,[reason,before])&&!last.mq&&!(shown&&/furious|betrayed|Hello/.test(shown.t)),label);
     };
-    await held('an answer for another turn id is held as invalid_schema and never drawn',b=>env(b,'Hello there.',[],{turnId:'turn_someone_else'}),'invalid_schema');
-    await held('a personal claim its cited turn does not carry is held as unsupported_claim',
-      b=>env(b,'You were furious at your boss.',[{type:'personal',text:'You were furious at your boss.',evidence:['u']}]),'unsupported_claim');
+    /* 21 December, owner ruling (the friend door): the claims binding no longer holds a model reply on the page. The
+       server reads the turn id and the citations; the page cuts a "You felt X" his own words do not back
+       (srcFriendCut) and keeps the rest, and a reply cut to nothing is asked once more, then the one neutral line. */
+    st.reply=b=>env(b,'Hello there.',[],{turnId:'turn_someone_else'});
+    await turn(p,'I felt frustrated when that happened.');
+    ok((await lastSrc(p)).mq==='Hello there.','a reply for another turn id is no longer held on the page: the server owns the binding');
+    st.reply=b=>env(b,'You were furious at your boss.',[{type:'personal',text:'You were furious at your boss.',evidence:['u']}]);
+    await turn(p,'I felt frustrated when that happened.');
+    const lastF=await lastSrc(p), shownF=await reply(p);
+    ok(lastF.mq==='Tell me more.'&&!(shownF&&/furious/.test(shownF.t)),'a claim his words do not back is cut, asked once more, and the neutral line stands, never drawn: '+JSON.stringify(lastF.mq));
     ok(p.errs.length===0,'claims flow has no page errors: '+p.errs.join(' | '));
     await p.cx.close();
     const old={on:true,recovery:true};
@@ -1429,12 +1437,14 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
           valid:srcLineOk(row.q,srcTalkCtx())};
       },before);
       const sent=posts(st).slice(sentBefore);
-      checks.push({previous,result,pass:result.key==='say|dialogue'&&result.plan&&result.echo&&result.valid&&
-        /^I missed your request\.(?: What happened next\?)?$/.test(result.q)&&!result.mq&&!result.mp&&
+      /* 21 December, owner ruling (the friend door): the echo check is bypassed for a model reply, so a model line
+         that repeats the complaint or the last device line is the model's own reply and plays, once, no retry. */
+      checks.push({previous,result,pass:result.plan&&!result.echo&&result.valid&&result.mq&&!result.mp&&
+        result.q===(previous?prior.q:complaint)&&
         sent.length===1&&sent[0].body.act==='complain'&&sent[0].body.recent.length===0&&p.errs.length===0});
       await p.cx.close();
     }
-    ok(checks.length===2&&checks.every(x=>x.pass),'both negotiated echoes retain the locally vetted process repair, no retry or implicit history: '+JSON.stringify(checks));
+    ok(checks.length===2&&checks.every(x=>x.pass),'both negotiated echoes now play as the model\'s own reply, no retry or implicit history: '+JSON.stringify(checks));
   }
 
 

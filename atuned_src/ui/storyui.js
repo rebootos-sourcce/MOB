@@ -3147,6 +3147,12 @@ function srcPaint(){
      on this same paint, not the stale slice from before synchronization. */
   if(beforeSync!==SRC_FROM){heard=srcHeardNow();turn=srcTurn(heard,{typed:!!ST_TEXT.trim(),passed:SRC_PASSED});}
  }
+ /* WHAT THE SNIFFER FOUND, KEPT BEFORE ANY LATER RULE TURNS THE ASK INTO A LISTEN, 21 December:
+    srcAskStepsAside and the discourse check below swap an ask for a listen, and
+    the model's hint was read off the swapped turn and so was empty on exactly
+    the turns the sniffer had a target. The target is the question's own words,
+    the model aims its one open question at it (srcModelAsk, ticket.hint). */
+ var sniffAsk=turn.move==='ask'&&!stSafe()?srcAskVetted(turn,srcHeardNow()):'';
  /* THE PERSON'S OWN WORDS ABOUT THE CONVERSATION, round SK, the seam
     package's VENT and CORRECT. srcTurn is the engine's and is unchanged;
     the page reads two more things it cannot. A seat the person said does
@@ -3365,7 +3371,8 @@ function srcPaint(){
      question logged above is logged once (srcLog keeps one row per key). */
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
-  var toModel=fresh&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:srcModelKindRow(turn,cur),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
+  var toModel=fresh&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
@@ -4677,7 +4684,8 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    (srcModelKindRow's own caller already has it); srcModelAct reads exactly
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
-function srcModelAsk(cur,kind,turn,plan){
+var SRC_FRIEND_NEUTRAL='Tell me more.';
+function srcModelAsk(cur,kind,turn,plan,tries){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
  if(SRC_MODEL.state!=='ready'||srcModelConsentNow()!=='yes'||stSafe()){
@@ -4708,6 +4716,12 @@ function srcModelAsk(cur,kind,turn,plan){
  var recovery=!!(plan.recovery&&SRC_MODEL.recoveryReady&&plan.modelEligible);
  var useV2=plan.modelEligible&&SRC_MODEL.v2ready&&(recovery||session);
  if(plan.recovery&&(!recovery||!useV2)){cur.mp=false;SRC_MODEL.pending=null;srcModelReason('route_ineligible');return false;}
+ /* THE SNIFFER'S TARGET RIDES WITH THE TURN, 21 December: the walk's own
+    question for this turn, name and numbers stripped like the person's words,
+    is what it found worth asking about. The model is told to aim at it where
+    it fits; the canned question itself plays only if the model fails. */
+ ticket.hint=(cur.sniff||cur.ask)?srcModelStrip(String(cur.sniff||cur.ask),who).text:'';
+ ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
  ticket.scopeSession=!!(useV2&&session);
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
@@ -4727,7 +4741,7 @@ function srcModelAsk(cur,kind,turn,plan){
   if(SRC_MODEL.claimsReady)ticket.claims={claimsRevision:SRC_TALK_CLAIMS_REVISION,turnId:'turn-'+mt+'-'+ticket.generation,evidence:evidence.ids};}
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims):
+  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint):
   authTalk(sent.text,kind,controller.signal,ticket.by);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -4764,85 +4778,32 @@ function srcModelLand(ticket,mt,r){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
   srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
  else if(!r.ok&&r.code!=='cancelled')srcModelSayFail(fail);
- /* a reply that breaks the claims binding, or states something about the
-    person its own citations do not carry, is held before anything else reads
-    it: no repair, no echo pass, no voice. The device's own line stands. */
- /* ONE BAD SENTENCE, NOT THE WHOLE REPLY, 21 December (srcClaimsTrim,
-    engine/qcheck.js): a sentence whose claim the citation does not carry is
-    cut out and the rest is read on, so a good question beside it is still
-    asked. The kept words go through every check below as the whole line. */
- var trim=r.ok&&ticket.claims?srcClaimsTrim(r.raw,ticket.claims,ticket.evidenceTurns,{verdicts:SRC_VERDICTS,past:srcPastEntries()}):null;
- var held=trim?trim.reason:'';
- if(trim&&!held&&trim.text!==r.line)r.line=trim.text;
- if(held){srcModelReason(held);srcModelTell('held',SRC_MODEL_SAY.held);}
- var line=!held&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
- if(row.mRecovery&&line){
-  var dialogue=srcModelDialogueLine(line,ticket.user&&ticket.user.t,row.mk,srcSaidBefore().slice(-1)[0]);
-  if(dialogue.reason){srcModelReason(dialogue.reason);line=dialogue.line;}
-  if(dialogue.reason==='echo_hold'){
-   var unavailable='I don’t have an answer to that yet.';
-   // A held model echo cannot erase a valid, locally composed process repair.
-   var localRepair=row.key==='say|dialogue'&&ticket.dialogue&&ticket.dialogue.move==='repair'&&
-    srcJournalReplyAllowed(row.q,ticket.dialogue)&&srcLineOk(row.q,srcTalkCtx());
-   if(!localRepair)row.q=srcLineOk(unavailable,srcTalkCtx())?unavailable:'';
-   srcModelTell('held',SRC_MODEL_SAY.held);
-  }
- }
- var planHeld=!!(line&&!srcJournalReplyAllowed(line,ticket.dialogue));
- if(planHeld){line='';srcModelReason('style_hold');srcModelTell('held',SRC_MODEL_SAY.held);}
- if(r.ok&&!held&&!line&&!planHeld&&!(dialogue&&dialogue.reason==='echo_hold')){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
- /* CQAI-007 / CR-04, CLAIMS GROUNDING LIVE IN V1, NOT ONLY BEHIND THE FLAG.
-    The v2 path reads a reply's claims about the person against the one turn
-    that carries them (srcClaimsVerdict, above, and srcVetLine's model door
-    with evidenceTurns); with TALK_V2_ENABLED unset that whole check never
-    runs, so a v1 reply was read only against the broad story, which holds
-    more than the model ever saw. authTalk sends the v1 model this turn and
-    no prior turns, so its reply is grounded against exactly that turn by the
-    same single-turn door. The model's own words only: the lead's walk
-    question and the history line are joined below and are the device's,
-    already vetted. It fires only on a line the broad door would have passed,
-    so it strictly tightens v1 and never rewrites a style or safety hold's
-    own reason. */
- if(line&&!row.mRecovery&&r.version!==2){
-  var mSent=ticket.sent||'';
-  if(srcLineOk(line,srcTalkCtx({kind:'talk'}))&&!srcLineOk(line,{kind:'model',text:mSent,last:mSent,
-   evidenceTurns:[mSent],ledger:evLedger(mSent,[],{verdicts:SRC_VERDICTS,past:srcPastEntries()}),asked:srcSaidBefore(),passed:SRC_PASSED})){
-   line='';srcModelReason('unsupported_claim');srcModelTell('held',SRC_MODEL_SAY.held);}}
+ /* THE FRIEND DOOR, 21 December, owner ruling: the talk AI is a normal
+    conversation. This block used to run a model reply through the claims
+    verdict, the echo check, the journal plan, the v1 claim check and the
+    lead join, then the whole 17 rule line check, and measured on 19 ordinary
+    friend replies it threw away 9 ("That sounds frustrating." as an unsaid
+    feeling word, "Oh no, I'm sorry." as a feeling of its own) and played a
+    canned device line in their place, with no second try. A model reply now
+    meets only srcModelTake's shape check, srcFriendCut (a "You felt X" his
+    words do not back is cut, the rest stays) and the friend kind's five rules
+    (engine/qcheck.js SRC_LINE_KIND). Held once, the same request goes again;
+    held twice, the one neutral line stands, never a reworded copy of his
+    words. The safety door and srcModelStrip are untouched. The sniffer still
+    picks what to ask about: its target rides to the model as a hint
+    (srcSniffHint) and its own question plays only when the model failed. */
+ var line=r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
+ if(r.ok&&!line){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
+ var fctx=srcTalkCtx({kind:'friend'});
  if(line&&current){
-  /* THE KIND'S SHAPE, before the door. A lead is the model's words then
-     the walk's own question, word for word, and refused when the model
-     asked anything itself. A said back line that carried the earlier
-     entries' sentence (srcHistoryLine, a connection the person switched on)
-     keeps it: the model never sees those entries, so it cannot write it. */
-  if(!row.mRecovery&&row.mk==='lead')line=srcModelLead(line,row.ask);
-  else if(!row.mRecovery&&row.mk==='say'&&row.hs)line=line+row.hs;
-  /* THE STAGE 5 DOOR, the same one every marked line goes through, read
-     against the same context the offline reply is (srcTalkCtx), and the
-     whole line, joined, is what is read */
-  var ctx=row.mRecovery?{kind:'model',text:ticket.evidenceText||'',last:ticket.evidenceLast||'',
-   evidenceTurns:ticket.evidenceTurns||[],
-   /* the person's answers, this entry's and the ones carried from earlier
-      entries (CQX item 1): a model door built with none read a seat the
-      person said not me to as a fresh candidate */
-   ledger:evLedger(ticket.evidenceText||'',[],{verdicts:SRC_VERDICTS,past:srcPastEntries()}),asked:srcSaidBefore(),passed:SRC_PASSED}:
-   srcTalkCtx({kind:r.version===2?'model':'talk'});
-  /* A V1 LINE THAT PASSED WAS COUNTED AS HELD, R04 P0-08. The v1 branch
-     carried reason 'safety_hold' whether srcLineOk passed or not, and the
-     reason is counted below on both outcomes, so every v1 reply the person
-     actually read was tallied as a safety hold. Measured before this on
-     tests/srcruntime.js's baseline: 18 replies landed on screen, 18 safety
-     holds, 0 accepted. v1 is the route production takes while
-     TALK_V2_ENABLED is unset, so the outcome tally was wrong on every
-     real reply. v2 already says 'accepted' (srcModelRepair). */
-  var ok1=!!line&&r.version!==2&&srcLineOk(line,ctx);
-  var repaired=line?(r.version===2?srcModelRepair(line,ctx):
-   {line:ok1?line:'',reason:ok1?'accepted':'safety_hold'}):{line:'',reason:'invalid_schema'};
-  if(repaired.line&&srcJournalReplyAllowed(repaired.line,ticket.dialogue)&&srcLineOk(repaired.line,ctx)){
-   row.tq=row.q; row.q=repaired.line; row.mq=repaired.line;row.mg=ticket.generation;
-   row.mv2=r.version===2;
-   if(row.mRecovery)row.mCtx=ctx;
-   srcModelReason(repaired.reason);}
-  else{srcModelReason(repaired.reason);srcModelTell('held',SRC_MODEL_SAY.held);}}
+  var kept=srcFriendCut(line,fctx.text);
+  if(kept&&!stSafe()&&srcLineOk(kept,fctx)){
+   row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
+   srcModelReason('accepted');}
+  else{
+   srcModelReason('safety_hold'); srcModelTell('held',SRC_MODEL_SAY.held);
+   if(!ticket.tries&&ticket.retry&&srcModelAsk(row,row.mk,ticket.retry.turn,ticket.retry.plan,1))return;
+   row.tq=row.q; row.q=SRC_FRIEND_NEUTRAL; row.mq=SRC_FRIEND_NEUTRAL; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
  if(row.q)srcTimingMark('approvedText',ticket.timing);
  // The guided log records only a local fallback actually delivered, never a
