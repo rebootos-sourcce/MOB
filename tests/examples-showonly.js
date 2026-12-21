@@ -124,7 +124,8 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
     const heard=(w,key)=>{const s=st(); out.said[key||w]=s.t===line(w); out.kinds.push(s.k); clear();};
     /* 2 . the Story page */
     setTab(TAB.STORY); await wait(30);
-    out.ctl.story=!document.getElementById('sttext')&&!document.getElementById('stapply')
+    /* the Bank button of the Story page stays in its seat on an example, disabled with the tip "An example cannot be banked." (ui/storyui.js, st-lsbank): drawn, never live */
+    out.ctl.story=!document.getElementById('sttext')&&(!document.getElementById('stapply')||document.getElementById('stapply').disabled)
      &&!document.getElementById('stcin')&&!document.getElementById('sttalk')
      /* THE LINE IS BEHIND THE MARK, NOT A PARAGRAPH, 17 November: the mini view
         wears the Full Dashboard's own chip with no word on it (stShowChip, ui/
@@ -153,7 +154,9 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
        its tip, and a press says it through status() */
     const preview=()=>{const x=document.getElementById('strshow');
      return !document.getElementById('strun')&&!document.querySelector('#strel .show-note')&&
-      !!x&&x.getAttribute('aria-disabled')==='true'&&x.getAttribute('data-tip')===line('release');};
+      /* 21 December night: Release now on an example opens the Welcome (Begin is refused there), so the
+         button is no longer inert. Still never the live #strun, still wearing the preview line as its tip. */
+      !!x&&x.getAttribute('aria-disabled')!=='true'&&x.getAttribute('data-tip')===line('release');};
     const before=preview(); let chosen=null;
     if(stRelModel().sel.length===0){
      const pill=[...document.querySelectorAll('#imp button[data-imp]')].find(e=>!e.disabled&&BY[+e.dataset.imp]?.cf);

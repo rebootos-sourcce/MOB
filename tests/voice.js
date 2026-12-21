@@ -118,7 +118,9 @@ const SPY = () => {
       const ids = compute().carrying.slice(0, 1).map(n => n.i);
       relPick(ids);
       const d = document.getElementById('reldose'); d.value = '1'; d.dispatchEvent(new Event('change'));
-      const row = relVoiceRow().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      /* the disclosure rides the switch's own tip (data-tip, the unpack rule), so the row is read with its tips */
+      const html = relVoiceRow(), tips = (html.match(/data-tip="[^"]*"/g) || []).map(t => t.slice(10, -1)).join(' ');
+      const row = (html.replace(/<[^>]+>/g, ' ') + ' ' + tips).replace(/\s+/g, ' ').trim();
       /* typeof guards, so the build from before this ruling fails these checks
          in words and does not die on a missing name */
       const wantedOn = typeof relVoiceWanted === 'function' ? relVoiceWanted() : null,

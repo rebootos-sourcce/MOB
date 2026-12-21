@@ -35,6 +35,9 @@
      CP11 the board's own press still opens the full station card, and its
           Back returns the plate
      CP12 1180 and 390 draw both columns with nothing past the window
+     CP14 the centre board, 21 December: the isometric pyramid drawn as vector from the
+          engine (21 numbered markers in order, seven seat-coloured tiers, the apex orb
+          is the Field's CQ, a press on marker 5 is a press on its rail row)
 
    Checked against the known bad case first: on b3cca3e's build (the climb's
    rail and the coherence card) CP1 to CP10 fail. */
@@ -45,9 +48,10 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
 (async()=>{
  const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
  const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
- const OPEN=async(W,H)=>{
+ const OPEN=async(W,H,cons)=>{
   const pg=await browser.newPage({viewport:{width:W,height:H}});
   const errs=[]; pg.on('pageerror',e=>errs.push(String(e.message)));
+  if(cons)pg.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
   await pg.goto(FILE,{timeout:90000});
   try{await pg.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
   await pg.evaluate(()=>{try{obClose();}catch(e){} var i=PEOPLE.findIndex(x=>x.nm==='Sofia'); loadP(i<0?0:i); setTab(TAB.COMPASS); render();});
@@ -222,6 +226,45 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(R.rows===21&&R.plate&&R.nm==='Non-Harm'&&R.vis,'CP12: '+W+': both columns are drawn, '+JSON.stringify(R));
   ok(R.over<=1,'CP12: '+W+': nothing runs past the window, '+R.over+' over');
   ok(errs.length===0,'CP12: '+W+': no page errors, '+errs.slice(0,2).join(' | '));
+  await pg.close();}
+ /* CP14 the centre board: the pyramid, drawn as vector from the engine */
+ for(const [W,H] of [[1920,1080],[1440,900]]){
+  const tag=W+': ';
+  const {pg,errs}=await OPEN(W,H,true);
+  try{
+  const B=await pg.evaluate(()=>{
+   const host=document.getElementById('cnclimb'), mk=[...host.querySelectorAll('.cp-st')], T=csStations();
+   const apex=host.querySelector('.cp-cq'), r=compute();
+   const tiers=[...host.querySelectorAll('.cp-tier')].map(g=>({seat:g.getAttribute('data-seat'),top:(g.querySelector('polygon:nth-of-type(3)')||{getAttribute(){return null;}}).getAttribute('fill')}));
+   const sb=host.querySelector('svg').getBoundingClientRect(), hb=host.getBoundingClientRect();
+   return {n:mk.length,nums:mk.map(e=>(e.querySelector('.cp-n')||{}).textContent).join(),idx:mk.map(e=>e.getAttribute('data-cs')).join(),
+    open:mk.map(e=>e.classList.contains('open')?1:0).join(),want:T.map(s=>s.open?1:0).join(),
+    names:mk.map(e=>e.getAttribute('data-tip-k')).join('|'),apex:apex&&apex.textContent,cq:fmtPct('cq',r.CQ),cqNum:Math.round(r.CQ),
+    spokes:host.querySelectorAll('.cp-core .lw').length,sat:SI.length,
+    tiers:tiers,palTops:BANDS.map(b=>cpTones(PAL_FIELD[b]).top),seats:BANDS.slice(),
+    here:host.querySelectorAll('.cp-st.here').length,sel:host.querySelectorAll('.cp-st.sel').length,
+    bad:host.querySelectorAll('img,image,canvas,foreignObject,video,iframe,use').length,data:/data:|url\(['"]?(?!#)/i.test(host.innerHTML),
+    bg:getComputedStyle(host).backgroundImage,w:Math.round(sb.width),hw:Math.round(hb.width),
+    markers:mk.map(e=>{const b=e.querySelector('.cp-d').getBoundingClientRect();return {l:b.left,r:b.right,t:b.top,b:b.bottom};})};});
+  const WN=WANT.join('|');
+  ok(B.n===21&&B.nums===Array.from({length:21},(_,i)=>i+1).join()&&B.idx===Array.from({length:21},(_,i)=>i).join(),'CP14: '+tag+'21 station markers in order, numbered 1 to 21, '+B.nums);
+  ok(B.names===WN,'CP14: '+tag+'the markers carry the rail\'s stations in the rail\'s order, '+B.names);
+  ok(B.open===B.want&&B.open.indexOf('1')>=0&&B.open.indexOf('0')>=0,'CP14: '+tag+'each marker\'s state is the engine\'s (open or shut), '+B.open+' want '+B.want);
+  ok(B.tiers.map(t=>t.seat).join()===B.seats.join()&&B.tiers.every((t,i)=>t.top===B.palTops[i]),'CP14: '+tag+'seven tiers from the Root up, each in its seat\'s colour, '+JSON.stringify(B.tiers.map(t=>t.top)));
+  ok(B.apex===B.cq&&B.apex===B.cqNum+'%'&&B.apex.length>1,'CP14: '+tag+'the apex figure is the engine\'s CQ, '+B.apex+' want '+B.cq+' ('+B.cqNum+')');
+  ok(B.spokes===B.sat&&B.here===1&&B.sel===1,'CP14: '+tag+'one spoke per law ('+B.spokes+'), one marker you are here, one selected, '+B.here+' and '+B.sel);
+  ok(B.bad===0&&!B.data&&B.bg==='none','CP14: '+tag+'the board is vector: no image, canvas or data: URI in it, '+JSON.stringify({bad:B.bad,data:B.data,bg:B.bg}));
+  let over=0; for(let i=0;i<21;i++)for(let j=i+1;j<21;j++){const a=B.markers[i],b=B.markers[j]; {const ra=(a.r-a.l)/2,dx=(a.l+a.r-b.l-b.r)/2,dy=(a.t+a.b-b.t-b.b)/2; if(Math.hypot(dx,dy)<ra)over++;}}
+  ok(over===0&&B.w>=Math.min(W*.4,500),'CP14: '+tag+'no marker sits on another\'s centre (the comp\'s 19, 20 and 21 touch at their rims, as drawn) and the pyramid has room, '+over+' covered, '+B.w+' wide');
+  await pg.click('#cnclimb .cp-st[data-cs="4"] .cp-d'); await pg.waitForTimeout(400);
+  const C=await pg.evaluate(()=>{const q=s=>document.querySelector(s),tx=e=>e?e.textContent.replace(/\s+/g,' ').trim():null;
+   return {row:[...document.querySelectorAll('#clrail .cs-r.open')].map(e=>e.getAttribute('data-cs')).join(),ey:tx(q('#insight .cp-ey')),nm:tx(q('#insight .cp-nm')),
+    sel:[...document.querySelectorAll('#cnclimb .cp-st.sel')].map(e=>e.getAttribute('data-cs')).join(),cs:CONE.cs,spoke:[...document.querySelectorAll('#cnclimb .lw.sel title')].map(e=>e.textContent.split(',')[0]).join(),
+    card:!!q('#rdrill .cl-card')};});
+  ok(C.row==='4'&&C.nm==='Courage'&&C.ey==='Station 5, Solar'&&C.sel==='4'&&C.cs===4&&!C.card,'CP14: '+tag+'a press on marker 5 selects station 5 in the rail and the Insight, '+JSON.stringify(C));
+  ok(C.spoke==='Courage','CP14: '+tag+'and the orb stands its law\'s spoke out, '+C.spoke);
+  ok(errs.length===0,'CP14: '+tag+'no console or page error, '+errs.slice(0,2).join(' | '));
+  }catch(e){ok(false,'CP14: '+tag+'the board of the pyramid is not there ('+String(e.message).split('\n')[0].slice(0,110)+')');}
   await pg.close();}
  await browser.close();
  console.log('\n'+P+' passed, '+F+' failed');
