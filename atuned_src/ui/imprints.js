@@ -31,7 +31,7 @@ function stMine(){ return !ST_OWN||typeof CURP==='undefined'||ST_OWN===CURP; }
    trade for a default. Point stays the door this page opens on; Story
    is a real, named, one-press-away button beside it (IMP_GROUPS below),
    same as it always was. */
-var IMP_GROUP='band', IMP_PICK={};
+var IMP_GROUP='story', IMP_PICK={};
 var IMP_GROUPS=[['band','Point'],['charge','Charge'],['sab','Saboteur'],
                 ['story','Story'],['expr','Expression'],['child','Child emotions']];
 /* ===========================================================================
@@ -317,6 +317,24 @@ function impRelated(IX){
     var a=out[i]||(out[i]=[]);
     if(a.indexOf(BY[p].k)<0)a.push(BY[p].k);});});});
  return out;}
+/* THE SENTENCES OF ONE COMMITTED ENTRY THAT REACHED A PATTERN, and the patterns each reached. A sentence is a row of
+   storySay (the clause a counted word sits in); its hubs are the hubs of its counted words; its patterns are the
+   addresses the entry landed at those hubs (storyPlace's imprints), each once, each a real address in the bank. A
+   sentence that landed nothing is not a group. Kept per entry text, as impEntrySay is, since a commit never changes. */
+var IMP_LINK={};
+function impEntryLinks(e){
+ if(!e||typeof e.text!=='string'||!e.text)return [];
+ var k=e.text; if(IMP_LINK[k])return IMP_LINK[k];
+ var out=[];
+ try{ var ps=storyPlace(parseStory(e.text,e.verdicts),e.placed), rows=ps?(storySay(e.text,ps)||[]):[];
+  rows.forEach(function(r){
+   var hubs={}; r.marks.forEach(function(m){if(m.band)hubs[m.band]=1;});
+   var seen={}, nodes=[];
+   (ps.imprints||[]).forEach(function(im){
+    var n=BY[im.node]; if(!n||seen[n.i]||!hubs[im.band])return; seen[n.i]=1; nodes.push(n);});
+   if(nodes.length)out.push({row:r,nodes:nodes});});
+ }catch(err){out=[];}
+ IMP_LINK[k]=out; return out;}
 function impRender(){
  var host=document.getElementById('imp'); if(!host)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
@@ -457,28 +475,27 @@ function impRender(){
    h+='<div class="ip-bh" style="--c:'+(s.over?'var(--alarm)':seatCol(lv[0].b))+'">'+esc(s.nm)
     +'<em class="plain">'+(s.score?fmtPct('match',s.score)+' match, ':'')+'weight '+fmtPct('chain',s.w)+'</em></div>'+cloud(lv);});
  } else if(IMP_GROUP==='story'){
-  /* grouped by the entry that put the weight there */
-  var ents=((CURP&&CURP.story&&CURP.story.entries)||[]);
-  if(!ents.length) h+='<div class="ip-none">No committed entries yet. Commit one and its imprints group here.</div>';
-  ents.slice().reverse().slice(0,6).forEach(function(e,i){
-   var bandsIn=Object.keys(e.bands||{}).map(function(k){return K2BAND[k];}).filter(Boolean);
-   var seg=live.filter(function(n){return bandsIn.indexOf(n.b)>=0;});
-   /* THE SENTENCES HE SAID, WITH THE REGISTER MARKED IN THEM, 13 December,
-      replacing the one truncated 130 character snippet this row used to
-      show. impEntrySay quotes the clause each counted register sits in and
-      impSayHtml wraps the word the scan read in its seat colour, so the row
-      shows the mapping from his words to the pills below it and not a flat
-      excerpt. An entry whose words crossed nothing to count keeps the plain
-      excerpt, because there is no register in it to mark. */
-   var says=impEntrySay(e);
-   var saysHtml=says.length
-    ? '<div class="ip-says">'+says.map(function(r){
-       return '<p class="ip-say" data-say="reading">'+impSayHtml(r)+'</p>';}).join('')+'</div>'
-    : '<div class="ad-q" data-say="reading">'+esc(e.text.slice(0,130))+(e.text.length>130?'…':'')+'</div>';
-   h+='<div class="ip-bh" style="--c:var(--gold)">Entry '+(ents.length-i)
-    +'<em class="plain">'+new Date(e.t).toLocaleDateString()+', '+e.imprints+' imprints</em></div>'
-    +saysHtml
-    +cloud(seg.slice(0,12));});
+  /* BY THE SENTENCE, rule 323, his words: "if I click on story, it's not showing me by the story sentence. And the
+     sentence should be broken down by the short, quick release descriptions. I'm addicted to this. I'm releasing
+     lust around that." Each sentence the reading counted a word in is a heading, quoted in his letters with the
+     counted word marked; under it is one short line per pattern the engine landed from that sentence's hub, in his
+     form, "I'm releasing <pattern> around this." The sentence-to-pattern link is the engine's own: the words of the
+     sentence name a hub (storySay), and the patterns the committed entry landed there (storyPlace) are the ones it
+     links to. Nothing is composed but the frame of the line; the pattern is the real name. A line is a pill: a press
+     picks it for the release like any other. */
+  var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), nG=0;
+  if(!ents.length) h+='<div class="ip-none">No committed entries yet. Commit one and its sentences group here.</div>';
+  ents.slice().reverse().forEach(function(e){
+   impEntryLinks(e).forEach(function(g){
+    nG++;
+    h+='<p class="ip-sh" data-say="reading">'+impSayHtml(g.row)+'</p><div class="ip-cloud">';
+    g.nodes.forEach(function(n){
+     var on=!!IMP_PICK[n.i], pn=impPlain(n.k);
+     h+='<button class="ip ip-ql'+(on?' on':'')+'" data-imp="'+n.i+'" style="--c:'+seatCol(n.b)+';--pc:'+(IMP_PUNCH[n.b]||seatCol(n.b))
+      +';--pk:'+((n.b==='Root'||n.b==='Crown')?'#FFFFFF':'#1B1714')+'" title="'+esc(pn+', '+n.b.toLowerCase()+' point. Press to add it to the release.')+'">'
+      +esc('I\u2019m releasing '+pn.toLowerCase()+' around this.')+'</button>';});
+    h+='</div>';});});
+  if(ents.length&&!nG) h+='<div class="ip-none">No sentence of yours reached a pattern yet.</div>';
  } else if(IMP_GROUP==='cx'||IMP_GROUP==='hy'||IMP_GROUP==='sup'){
   /* the chain above the saboteur, each rung listed by what holds it */
   var rung=IX.r[IMP_GROUP==='cx'?'cxs':(IMP_GROUP==='hy'?'hys':'sups')]||[];

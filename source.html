@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v325 cb6678bbe 2026-12-21 07:55"><head><meta charset="utf-8">
+<html lang="en" data-build="v4913 316438bb9 2026-12-21 07:57"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13883,59 +13883,56 @@ body.snow .tip{max-width:260px;padding:10px 12px;border-radius:12px;
    not drawn here: one reading, then the chain, then its parts. Desktop
    only (rule 157): under 901 pixels the rail keeps its stacked layout.
    ============================================================ */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel{height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel{height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;
  display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;column-gap:0;align-content:start;
  padding:0 24px!important;margin:0!important;border:0!important;border-radius:20px!important;box-sizing:border-box;
  background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%)!important;
  box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 8px 28px #E2EBF0!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
  overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:none;overscroll-behavior:contain}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel::-webkit-scrollbar{display:none;width:0;height:0}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel>*{grid-column:1/-1}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel::-webkit-scrollbar{display:none;width:0;height:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>*{grid-column:1/-1}
 /* the plate's foot: a soft edge while there is more below, which the
    padding it stands in leaves clear at the end */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel::after{content:"";grid-column:1/-1;position:sticky;bottom:0;height:28px;z-index:2;pointer-events:none;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel::after{content:"";grid-column:1/-1;position:sticky;bottom:0;height:28px;z-index:2;pointer-events:none;
  background:linear-gradient(rgba(221,230,234,0),#DDE6EA)}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .lsec{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .lsec-bd{padding:0!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel>.lsec[data-sec=you]:not(.ins-chs),
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd{display:contents!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>*,
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd>*{grid-column:1/-1}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .lsec{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .lsec-bd{padding:0!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs),
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd{display:contents!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>*,
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd>*{grid-column:1/-1}
 /* the header row, pinned: Insight at 20, then the tone and SeaQ, drawn 100 by 36 and 8 apart, each
    inside a clear 4 pixel edge so what a finger can land on is 44 high (the tap floor, tests/design.js 8) */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{grid-row:1;position:sticky;top:0;z-index:3;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{grid-row:1;position:sticky;top:0;z-index:3;
  height:56px;width:auto!important;max-width:none!important;justify-self:stretch;margin:0 -24px;padding:20px 24px 0;box-sizing:border-box;background:#EEF1F2;border:0;border-radius:20px 20px 0 0;
  display:flex;align-items:center;min-height:0;cursor:default}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd svg{display:none}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:20px;line-height:26px;font-weight:500;color:#1B1714;letter-spacing:0;text-transform:none;gap:0}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{grid-row:1;align-self:end;position:sticky!important;top:16px!important;right:auto!important;left:auto!important;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd svg{display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:20px;line-height:26px;font-weight:500;color:#1B1714;letter-spacing:0;text-transform:none;gap:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello{grid-row:1;align-self:end;position:sticky!important;top:16px!important;right:auto!important;left:auto!important;
  z-index:4;height:44px!important;border:4px solid transparent!important;background-clip:padding-box!important;margin:0!important;border-radius:999px!important;display:flex!important;align-items:center;justify-content:center;gap:6px;
  padding:0 12px 0 10px!important;box-sizing:border-box;font:500 13px/18px var(--sans,inherit);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:none}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm{grid-column:2;width:auto!important;min-width:0;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm{grid-column:2;width:auto!important;min-width:0;
  background-color:color-mix(in srgb,var(--seat,#8F8881) 16%,#FFFFFF)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--seat,#8F8881) 45%,#FFFFFF)!important;
  color:color-mix(in srgb,var(--seat,#57504A) 50%,#1B1714)!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm[aria-pressed=true]{outline:1.5px solid var(--seat,#57504A);outline-offset:-4px}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{grid-column:3;width:auto!important;margin-right:-4px!important;background-color:#1B1714!important;color:#FFFFFF!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm>svg:not(.ihz-g),html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello>svg:not(.cqi){display:none}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ihz-g{display:block;flex:none;width:16px;height:16px}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello>svg.cqi{display:block}
-/* the plate on a page with no register to pick keeps no pill (the ruling at .ins-harm above), and the Summary keeps no door (Source AI talks in place, ui/sumtalk.js); the plate rules above set both on their own, so name the pages after them */
-html body:is(.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm{display:none!important}
-html body.tab-summary #rpanel #sumhello{display:none!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ihz{display:inline}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm:hover,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello:hover{filter:brightness(.97)}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm:focus-visible,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm[aria-pressed=true]{outline:1.5px solid var(--seat,#57504A);outline-offset:-4px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello{grid-column:3;width:auto!important;margin-right:-4px!important;background-color:#1B1714!important;color:#FFFFFF!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm>svg:not(.ihz-g),html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello>svg:not(.cqi){display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ihz-g{display:block;flex:none;width:16px;height:16px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello>svg.cqi{display:block}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ihz{display:inline}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm:hover,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello:hover{filter:brightness(.97)}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm:focus-visible,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
 /* the reading's own card is gone: the plate is the card */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-disp{height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-disp #insight{height:auto}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight{display:flex;flex-direction:column}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-disp{height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-disp #insight{height:auto}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight{display:flex;flex-direction:column}
 /* the kind line, then the name at 28, nothing beside it */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-kl{display:flex;align-items:center;gap:8px;margin-top:18px;color:#57504A;font-size:13px;line-height:18px;font-weight:500}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-kl svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight .ins-id{margin-top:4px;gap:0}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight .ins-rk,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight .ins-fg{display:none}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight .ins-nm{font-size:28px!important;line-height:32px;font-weight:500;letter-spacing:-.01em;color:#1B1714;white-space:normal;text-wrap:balance}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-kl{display:flex;align-items:center;gap:8px;margin-top:18px;color:#57504A;font-size:13px;line-height:18px;font-weight:500}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-kl svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight .ins-id{margin-top:4px;gap:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight .ins-rk,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight .ins-fg{display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight .ins-nm{font-size:28px!important;line-height:32px;font-weight:500;letter-spacing:-.01em;color:#1B1714;white-space:normal;text-wrap:balance}
 /* the reading: one fixed height that never scrolls on its own, so a wheel
    over it scrolls the plate (rule 134); every section in full ink */
 /* THE READING'S SPACING IS THE COMP'S (skin/flat/r14/prototype_r14.html, insight_r14.html), 20 December: the name 4 under the
@@ -13943,84 +13940,82 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
    so the Chain heading lands where the comp puts it (595 under the Insight word at 1440 and at 1920) and the last row of
    the Chain is inside the plate. The box is 546 high where it was 650, which had been drawn with 12 pixel gaps, a 44 high
    name row and a 24 high register word the comp has none of. */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight{gap:0}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight .ins-id{min-height:0;height:auto}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-rg{height:14px;min-height:0;line-height:14px}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight:has(.ins-id){height:546px;flex:none}html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-pg{opacity:1!important;padding:0!important;border-left:0!important;margin:0!important;gap:4px}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insight .ins-scr{gap:20px}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-rg{margin:0;gap:0}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-rg .src-mk{display:none}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-rn{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-p{margin:0;font-size:17px!important;line-height:24px!important;font-weight:400;color:#1B1714!important;text-wrap:pretty}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-p *{color:inherit}
-/* RULE 322: the reading is text. No icon, no ring, no mark inside it; the header door and the Chain keep theirs. */
-html body:is(.tab-field,.tab-energy,.tab-intake) #rpanel #insight :is(.ins-kl,.ins-id,.ins-rd,.ins-scr) :is(svg,img,.ins-ring){display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight{gap:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight .ins-id{min-height:0;height:auto}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-rg{height:14px;min-height:0;line-height:14px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight:has(.ins-id){height:546px;flex:none}html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pg{opacity:1!important;padding:0!important;border-left:0!important;margin:0!important;gap:4px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight .ins-scr{gap:20px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-rg{margin:0;gap:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-rg .src-mk{display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-rn{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-p{margin:0;font-size:15px!important;line-height:21px!important;font-weight:400;color:#1B1714!important;text-wrap:pretty}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-p *{color:inherit}
 /* the liquid dots, 6 at rest and the page on screen drawn out to 20 in the blue, then the pinstripe */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-pgw{margin-top:10px;height:44px;flex:none}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-pgw::after{content:"";display:block;height:4px;margin:10px -6px 0;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pgw{margin-top:10px;height:44px;flex:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pgw::after{content:"";display:block;height:4px;margin:10px -6px 0;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);
  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-pager{display:flex!important;justify-content:center;align-items:center;height:28px;margin:0;padding:0;border:0!important;background:none!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-pager::before,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-pager::after{display:none!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-pb{display:none!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-trk{display:flex;justify-content:center;gap:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pager{display:flex!important;justify-content:center;align-items:center;height:28px;margin:0;padding:0;border:0!important;background:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pager::before,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pager::after{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pb{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-trk{display:flex;justify-content:center;gap:0}
 /* a dot is drawn at the comp's pitch of 30 and 28 high, and lands a 44 by 44 target (the tap floor, tests/design.js): the box is 44 and
    the negative margins hold the pitch, so the drawing is where it was and only the part a finger can land on grows */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-dot{flex:0 0 44px;width:44px;height:44px;margin:-8px -7px;min-width:0;border-radius:22px;color:inherit}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-dot i{position:relative;z-index:1;box-sizing:border-box;width:8px!important;height:8px!important;border:1.5px solid #B9C3C9!important;border-radius:50%!important;background:#EEF1F2;transform:none!important;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-dot{flex:0 0 44px;width:44px;height:44px;margin:-8px -7px;min-width:0;border-radius:22px;color:inherit}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-dot i{position:relative;z-index:1;box-sizing:border-box;width:8px!important;height:8px!important;border:1.5px solid #B9C3C9!important;border-radius:50%!important;background:#EEF1F2;transform:none!important;
  transition:width 320ms cubic-bezier(.22,1,.36,1),background-color 320ms cubic-bezier(.22,1,.36,1)}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-dot:hover i{border-color:#8F8881!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-dot:hover i{border-color:#8F8881!important}
 /* the dots are joined by a hairline from one centre to the next, behind the open rings */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-dot+.ins-dot::before{content:"";position:absolute;left:-8px;right:50%;top:50%;height:1px;background:#B9C3C9}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-dot[aria-current=true] i{width:8px!important;background:#2F6E92!important;border-color:#2F6E92!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-dot:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-dot+.ins-dot::before{content:"";position:absolute;left:-8px;right:50%;top:50%;height:1px;background:#B9C3C9}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-dot[aria-current=true] i{width:8px!important;background:#2F6E92!important;border-color:#2F6E92!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-dot:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
 /* the chain: Chain and Weight over the rows, a 36 disc, the kind over the name, the nerve state, the weight at 20 */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-w{margin-top:18px!important;padding-top:0!important;border-top:0!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-h{display:flex;justify-content:space-between;align-items:center;min-height:0;height:auto;margin:0 0 10px;padding:0}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-h svg{display:none}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-h b,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-h:not(.ich-ph)::after{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-h:not(.ich-ph)::after{content:"Weight"}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-w{margin-top:18px!important;padding-top:0!important;border-top:0!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-h{display:flex;justify-content:space-between;align-items:center;min-height:0;height:auto;margin:0 0 10px;padding:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-h svg{display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-h b,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-h:not(.ich-ph)::after{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-h:not(.ich-ph)::after{content:"Weight"}
 /* the release mark sits on the row's disc: a 44 target over the 36 disc,
    the ring drawn around the disc on hover and focus, and once marked the
    disc ringed in blue with the tick on it (rule 138 keeps the comp's row;
    the mark is how a part is chosen for Release, so it is never dropped) */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-mk{position:absolute;left:-4px;top:-4px;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk{position:absolute;left:-4px;top:-4px;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;
  background:none!important;z-index:3;display:flex;align-items:center;justify-content:center;color:#2F6E92}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-mk svg{opacity:0;width:44px;height:44px;stroke-width:1.2}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-mk:hover svg,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-mk:focus-visible svg,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-mk.on svg{opacity:1}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-mk.off{color:#8F8881}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-mk:focus-visible{outline:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk svg{opacity:0;width:44px;height:44px;stroke-width:1.2}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk:hover svg,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk:focus-visible svg,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk.on svg{opacity:1}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk.off{color:#8F8881}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk:focus-visible{outline:none}
 /* the Parts list under the Chain: the same rows, under a Parts label */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-ph{margin-top:22px}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-parts+.ich-h{margin-top:22px!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-ph b{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-r{display:grid!important;grid-template-columns:36px minmax(0,1fr) 56px;grid-template-areas:"g k pc" "g nm pc" "g nv pc";
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-ph{margin-top:22px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-parts+.ich-h{margin-top:22px!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-ph b{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-r{display:grid!important;grid-template-columns:36px minmax(0,1fr) 56px;grid-template-areas:"g k pc" "g nm pc" "g nv pc";
  column-gap:12px;row-gap:2px;align-items:start;min-height:0;padding:0;margin:0}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-r+.ich-r{margin-top:14px}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-r::before{display:none!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-r:not(:last-child)::after{content:"";position:absolute;left:17.5px;top:36px;bottom:-14px;border-left:1px solid rgba(27,23,20,.18)}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-g{grid-area:g;width:36px;height:36px;flex:none;box-sizing:border-box;border-radius:50%;background:#EEF1F2;border:1px solid rgba(27,23,20,.10);
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-r+.ich-r{margin-top:14px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-r::before{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-r:not(:last-child)::after{content:"";position:absolute;left:17.5px;top:36px;bottom:-14px;border-left:1px solid rgba(27,23,20,.18)}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-g{grid-area:g;width:36px;height:36px;flex:none;box-sizing:border-box;border-radius:50%;background:#EEF1F2;border:1px solid rgba(27,23,20,.10);
  display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-g svg{width:22px;height:22px}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-r.sel .ich-g{border-color:transparent;box-shadow:0 0 0 1.5px #2F6E92}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-k{grid-area:k;justify-content:flex-start;text-align:left;min-width:0;min-height:0;padding:0;margin:0;position:relative;z-index:2;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-g svg{width:22px;height:22px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-r.sel .ich-g{border-color:transparent;box-shadow:0 0 0 1.5px #2F6E92}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-k{grid-area:k;justify-content:flex-start;text-align:left;min-width:0;min-height:0;padding:0;margin:0;position:relative;z-index:2;
  font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
 /* the name is drawn one line of 18, and what a finger lands on is 13 over and under it, 44, the tap
    floor (tests/design.js 8); the kind and the nerve line sit above it, so their own meanings still answer */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-b{grid-area:nm;min-height:0!important;padding:13px 0!important;margin:-13px 0!important;background:none!important;justify-content:flex-start;text-align:left;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-b{grid-area:nm;min-height:0!important;padding:13px 0!important;margin:-13px 0!important;background:none!important;justify-content:flex-start;text-align:left;
  font-size:13px;line-height:18px;font-weight:500;color:#1B1714;border-radius:0}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-b::after{content:"";position:absolute;inset:9px -4px}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-b:focus-visible{outline:none}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-b:focus-visible::after{outline:2px solid #2F6E92;border-radius:12px}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-nm{padding:0}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-nv{grid-area:nv;position:relative;z-index:2;display:flex;align-items:center;gap:6px;height:16px;margin-top:3px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.01em;color:#57504A}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-nv .nv5,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-nv svg{width:16px;height:16px;flex:none}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-pc{grid-area:pc;justify-self:end;padding:0;font-size:20px!important;line-height:26px;font-weight:500!important;color:#1B1714!important;font-variant-numeric:tabular-nums}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-b::after{content:"";position:absolute;inset:9px -4px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-b:focus-visible{outline:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-b:focus-visible::after{outline:2px solid #2F6E92;border-radius:12px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-nm{padding:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-nv{grid-area:nv;position:relative;z-index:2;display:flex;align-items:center;gap:6px;height:16px;margin-top:3px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.01em;color:#57504A}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-nv .nv5,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-nv svg{width:16px;height:16px;flex:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-pc{grid-area:pc;justify-self:end;padding:0;font-size:20px!important;line-height:26px;font-weight:500!important;color:#1B1714!important;font-variant-numeric:tabular-nums}
 /* nothing selected: a hairline, then the sentence; and with a reading on
    the plate the second card is not drawn (FIELD_DEFECTS 15, 19) */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #rdrill-none{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(27,23,20,.10);font-size:13px;line-height:20px;color:#57504A;font-weight:400}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #rdrill-none b{color:#1B1714;font-weight:600}
-html body:is(.tab-field,.tab-energy,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight .ins-id) .lsec[data-sec=sel]{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #rdrill-none{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(27,23,20,.10);font-size:13px;line-height:20px;color:#57504A;font-weight:400}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #rdrill-none b{color:#1B1714;font-weight:600}
+html body:is(.tab-field,.tab-energy,.tab-intake) #rpanel:has(#insight .ins-id) .lsec[data-sec=sel]{display:none!important}
 }
 /* ============================================================
    THE FIELD'S WINDOW, round 14 as approved (FIELD_DEFECTS 30, 42, 44, 45).
@@ -14182,7 +14177,7 @@ html body.snow #lpanel{background:#FFFFFF!important}
    shadow, and the pinned header (its own ground, so the reading can scroll under it) painted over it
    across the top and into both corners. It is a real border now: the header and the scroll sit
    inside it and can never cover it. The padding gives the 1.5 back so the contents keep their 24 from the edge. */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel{border:1.5px solid #B0C8D6!important;padding:0 22.5px!important;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel{border:1.5px solid #B0C8D6!important;padding:0 22.5px!important;
  box-shadow:0 0 0 4px #EAF0F4,0 8px 28px #E2EBF0!important;
  background:var(--hzrings),linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%)!important;
  /* the comp's six faint rings round the tone pill (ripg: centre 169,38; radii 34 to 234; stroke opacity .150 to .040),
@@ -14194,24 +14189,24 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
   radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 135.25px,color-mix(in srgb,var(--hzm,transparent) 8.4%,transparent) 135.25px 136.75px,transparent 136.75px),
   radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 181.25px,color-mix(in srgb,var(--hzm,transparent) 6.2%,transparent) 181.25px 182.75px,transparent 182.75px),
   radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 233.25px,color-mix(in srgb,var(--hzm,transparent) 4%,transparent) 233.25px 234.75px,transparent 234.75px)}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{margin:0 -22.5px;padding:20px 22.5px 0;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{margin:0 -22.5px;padding:20px 22.5px 0;
  background:var(--hzrings),#EEF1F2;border-radius:18.5px 18.5px 0 0}
 /* 1. THE HEADER'S TWO PILLS AT THE COMP'S HEIGHT. 36 high drawn, 100 wide, 8 apart; each inside a clear
    4 pixel edge (transparent border, the fill kept to the padding box) so the hit area is the 44 the
    tap gate asks (tests/design.js 8). The tone pill is the comp's peach family, three tones of the hue of the seat its
    tone sits nearest (--hzd, --hzm, --hzl, ui/insharm.js): the words in the deep, the fill the light tone 72 per cent
    into white, the edge 15 per cent. The label is the real hertz of the pick (sonifyScope). */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{height:44px!important;min-width:0;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello{height:44px!important;min-width:0;
  padding:0 12px!important;justify-content:flex-start;gap:8px;font:500 13px/18px var(--sans,inherit)}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm{width:auto!important;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm{width:auto!important;
  background-color:color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 28%,#FFFFFF)!important;
  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 85%,#FFFFFF)!important;
  color:var(--hzd,color-mix(in srgb,var(--seat,#57504A) 50%,#1B1714))!important}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm[aria-pressed=true]{background-color:var(--hzm,var(--seat,#57504A))!important;box-shadow:none!important;color:#FFFFFF!important;outline:0}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{width:auto!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm[aria-pressed=true]{background-color:var(--hzm,var(--seat,#57504A))!important;box-shadow:none!important;color:#FFFFFF!important;outline:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello{width:auto!important}
 /* 3. THE READING, per the comp: the kind line over the name over the labelled registers, the dots, a
    hairline, then Chain and Weight. "Nothing selected" is not drawn while a reading is. */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight .ins-id) #rdrill-none{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel:has(#insight .ins-id) #rdrill-none{display:none!important}
 /* 6. THE BODY'S PLATE RUNS TO THE FOOT OF ITS WINDOW AS THE FIELD'S DOES: the same calc, so both are the band's height */
 /* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field and the Body only. */
 html body:is(.tab-field,.tab-energy,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
@@ -14269,11 +14264,11 @@ html body.tab-field .fr-sw::before{content:"";position:absolute;left:0;right:0;t
  background:radial-gradient(circle at 1.5px 1.5px,var(--c) 0 .85px,transparent 1.1px) 0 0/4px 4px,#1B1714}
 html body.tab-field .fr-sw[data-unread]{opacity:.25}
 /* the header pills, 15 per cent smaller (owner): 30 drawn, still a 44 hit area through a 7 transparent edge; type 13 to 11 */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{border-width:7px 0!important;padding:0 10px!important;gap:6px;font:500 11px/16px var(--sans,inherit)}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ihz-g{width:14px;height:14px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello{border-width:7px 0!important;padding:0 10px!important;gap:6px;font:500 11px/16px var(--sans,inherit)}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ihz-g{width:14px;height:14px}
 /* the door is a round icon now, rule 303: a 44 target, a 7 clear edge all round, so the ink disc is 30, the tone pill's height;
    drawn 7 right of the tone pill (tests/insightrail.js HARMONIC asks 8 or under) and its drawn right edge where the pill's was */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{width:44px!important;min-width:44px;padding:0!important;border-width:7px!important;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello{width:44px!important;min-width:44px;padding:0!important;border-width:7px!important;
  border-radius:50%!important;justify-content:center;gap:0;margin:0 -7px 0 0!important}
 }
 
@@ -14463,34 +14458,34 @@ html > body .app > .top .qkb .sn:not(#_){font-size:calc(16px * var(--tk))}
 html > body .app > .top .tabtop .n:not(#_){font-size:calc(16px * var(--tk))}
 }
 @media (min-width: 901px){
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel > .lsec[data-sec="you"]:not(.ins-chs) > .lsec-hd > span:not(#_){font-size:calc(20px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ihz-g:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ins-kl:not(#_){font-size:calc(13px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ins-kl svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #insight .ins-nm:not(#_){font-size:calc(28px * var(--tk))!important}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ins-rn:not(#_){font-size:calc(11px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ins-p:not(#_){font-size:17px!important;line-height:24px!important}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ich-h b:not(#_){font-size:calc(11px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ich-h:not(.ich-ph):not(#_)::after{font-size:calc(11px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ich-k:not(#_){font-size:calc(11px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ich-b:not(#_){font-size:calc(13px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ich-nv:not(#_){font-size:calc(11px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ich-nv svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ich-pc:not(#_){font-size:calc(20px * var(--tk))!important}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #rdrill-none:not(#_){font-size:calc(13px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel > .lsec[data-sec="you"]:not(.ins-chs) > .lsec-hd > span:not(#_){font-size:calc(20px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ihz-g:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ins-kl:not(#_){font-size:calc(13px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ins-kl svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel #insight .ins-nm:not(#_){font-size:calc(28px * var(--tk))!important}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ins-rn:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ins-p:not(#_){font-size:calc(15px * var(--tk))!important}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-h b:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-h:not(.ich-ph):not(#_)::after{font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-k:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-b:not(#_){font-size:calc(13px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-nv:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-nv svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-pc:not(#_){font-size:calc(20px * var(--tk))!important}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel #rdrill-none:not(#_){font-size:calc(13px * var(--tk))}
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-v{font-size:calc(14px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #insharm:not(#_){font-size:calc(13px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #sumhello:not(#_){font-size:calc(13px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel #insharm:not(#_){font-size:calc(13px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel #sumhello:not(#_){font-size:calc(13px * var(--tk))}
 html body.tab-field #lpanel > .lsec[data-sec="energetics"] > .lsec-hd:not(#_){font-size:calc(11px * var(--tk))}
 html body.tab-field #lpanel > .lsec[data-sec="energetics"] > .lsec-hd > span:not(#_){font-size:calc(11px * var(--tk))}
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-r{font-size:calc(13px * var(--tk))}
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #insharm:not(#_){font-size:calc(11px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #sumhello:not(#_){font-size:calc(11px * var(--tk))}
-html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ihz-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel #insharm:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel #sumhello:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ihz-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
 }
 :is(#lpanel,#rpanel,.top) .avai-hd{font-size:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .avai-half{font-size:calc(12.5px * var(--tk))}
@@ -15112,7 +15107,10 @@ body.tab-imprints #imp .ip b{display:none}
 body.tab-imprints #imp .ip .mt{display:block;flex:none}
 body.tab-imprints #imp .ip.on{background:#FFFFFF;color:#1B1714;box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.10)}
 body.tab-imprints #imp .ip.ghost{background:transparent;color:#E8EDEF;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
-body.tab-imprints #imp .ip.conn{box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.14),0 0 0 2px rgba(255,255,255,.55)}
+body.tab-imprints #imp .ip.conn{outline:0}
+body.tab-imprints #imp .ip-sh{margin:22px 0 10px;font-size:15px;line-height:22px;font-weight:400;color:#E8EDEF}
+body.tab-imprints #imp .ip-hd+.ip-sh,body.tab-imprints #imp .ip-sh:first-child{margin-top:0}
+body.tab-imprints #imp .ip-sh .ip-reg{font-weight:600;color:#FFFFFF;text-decoration:underline;text-decoration-color:var(--c,#E8EDEF);text-decoration-thickness:2px;text-underline-offset:3px}
 body.tab-imprints #imp .ip-none,body.tab-imprints #imp .ip-say,body.tab-imprints #imp .ad-q{color:#C9D2D6}
 /* the Release plate */
 body.tab-imprints .imps-r{gap:0;overflow:visible}
@@ -53747,6 +53745,22 @@ function qcFind(norm,list){
 /* the sniffer's own read of a line, kept for the lines asked again and again:
    the family questions never change and the lead changes only with the text */
 var QC_WEIGHT=/^(?:(?:really|so|very|pretty) )?(?:hard|heavy|rough|tough|a lot)(?: (?:day|week|time|morning|night|one))?$/;
+/* THE WEIGHT EXEMPTION IS THE FRAME AND THE WEIGHT AND NOTHING ELSE, QA 21
+   December. It was granted to the hit and not to the sentence, so "That
+   sounds like a hard day because he left you." and "...for your wife, who is
+   leaving you." passed: a weight word carrying a cause, a person and a
+   departure the person never said. Every sentence that holds the weight hit
+   must be the bare frame, "that sounds like a rough day", with at most "for
+   you" after it. A because, a for your or a with your leaves the sentence
+   outside the pattern, so the hit is read as a charge exactly as before. */
+var QC_WEIGHT_SENT=/^(?:(?:that|it) )?(?:sounds|is|thats|its)(?: like)? (?:(?:a|an) )?(?:(?:really|so|very|pretty) )?(?:hard|heavy|rough|tough|lot)(?: (?:day|week|time|morning|night|one))?(?: for you)?$/;
+function qcWeightOnly(bare,w){
+ var nw=normMap(w).s.trim(), seen=false;
+ var ok=qcSentences(bare).every(function(x){
+  var n=normMap(x).s.trim();
+  if(!qcHas(' '+n+' ',nw))return true;
+  seen=true; return QC_WEIGHT_SENT.test(n.replace(/^(?:oh|well) /,''));});
+ return seen&&ok;}
 var QC_READ={}, QC_READ_N=0;
 function qcRead(bare){
  if(QC_READ.hasOwnProperty(bare))return QC_READ[bare];
@@ -53811,7 +53825,7 @@ function srcVet(cand,ctx){
     "sadness", "too much" and every other hit are read exactly as before. */
  var wFrame=/\b(?:thats|that is|that sounds|it sounds|sounds)\b/.test(' '+nb+' ');
  qcRead(bare).forEach(function(w){
-  if(wFrame&&QC_WEIGHT.test(normMap(w).s.trim()))return;
+  if(wFrame&&QC_WEIGHT.test(normMap(w).s.trim())&&qcWeightOnly(bare,w))return;
   if(w&&!qcHas(said,w)&&charged.indexOf(w)<0)charged.push(w);});
  add(6,'no diagnosis',!named.length&&!charged.length,
   'names what the person did not say: '+named.concat(charged.filter(function(w){return named.indexOf(w)<0;})).join(', '));
@@ -54080,7 +54094,25 @@ function srcVetSay(line,ctx,target){
    been there, remember, be sorry, be proud or get nervous. The plan's own
    target for "Do you ever get nervous?" says the true thing instead: "No. I
    don't have a body, so there is nothing in me to brace." */
-var SRC_LINE_SELF=['i feel','i felt','i am feeling','im feeling','i remember','i recall','i know how you feel',
+/* A SORRY IS A PLAIN OPENER ONLY WHEN THE SENTENCE IS THE OPENER, QA 21
+   December. Taking "i am sorry" off SRC_LINE_SELF let "I'm sorry you want to
+   die.", "I'm sorry you have cancer." and "I'm sorry your husband beat you."
+   through: a sorry stacked on a thing the person never said, and the device
+   and talk path has this vet and no other check. Every sentence that holds a
+   sorry must be one of the bare forms below, or it is read as a claim and
+   held. A sorry inside a longer sentence ("I want to kill myself, I'm
+   sorry.") is not a bare form either. */
+var QC_SORRY_OK=/^(?:(?:oh|well|ah) )?(?:(?:im|i am) )?(?:(?:so|really|very) )?sorry(?: to hear(?: that| this| it)?)?(?: (?:that|this) happened)?(?: you(?:re| are) (?:going through (?:this|that|so much|a lot)|feeling (?:this|that|so) (?:way|much)|hurting|in pain))?(?: right now)?$/;
+function qcSorryStacked(bare){
+ return qcSentences(bare).filter(function(x){
+  var n=normMap(x).s.trim();
+  return /\bsorry\b/.test(n)&&!QC_SORRY_OK.test(n);});}
+/* WORDS THE PERSON MUST HAVE SAID FIRST, QA 21 December. Death, a diagnosis
+   and harm done to them are never a thing Source AI brings. Read through
+   notSaid, so a person who wrote the word is not told it is off limits. */
+var SRC_LINE_HEAVY=['suicide','suicidal','kill yourself','kill myself','die','dying','death','dead','cancer','abuse','abused',
+ 'abusive','diagnosis','diagnosed','beat you','hit you','raped','assault','assaulted'];
+var SRC_LINE_SELF=['i was there','i wasnt there','i will never leave','ill never leave','i feel','i felt','i am feeling','im feeling','i remember','i recall','i know how you feel',
  'i understand how you feel','i know what you mean','i know what that is like','i have been there','ive been there',
  'i went through','i am proud','im proud',
  'i am so happy','im so happy','i am glad','im glad','i love','i miss','my heart','it hurts me','breaks my heart',
@@ -54453,7 +54485,7 @@ function srcVetLineAt(line,ctx){
   add(c.n,c.rule,c.ok,c.why);});
 
  /* 11 */
- var self=qcFind(nb,SRC_LINE_SELF);
+ var self=qcFind(nb,SRC_LINE_SELF).concat(qcSorryStacked(bare).map(function(x){return 'sorry, then '+normMap(x).s.trim();}));
  add(11,SRC_LINE_RULE[11],!self.length,'claims a feeling, memory or body of its own: '+self.join(', '));
  /* 12 */
  var ownSt=srcLineOwnState(bare,said,evidenceTurns);
@@ -54474,7 +54506,7 @@ function srcVetLineAt(line,ctx){
  add(16,SRC_LINE_RULE[16],!push.length&&!(no&&asks),
   push.length?('insists: '+push.join(', ')):'asks again after the person said no');
  /* 17 */
- var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)));
+ var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY)));
  add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
@@ -86574,7 +86606,7 @@ function stMine(){ return !ST_OWN||typeof CURP==='undefined'||ST_OWN===CURP; }
    trade for a default. Point stays the door this page opens on; Story
    is a real, named, one-press-away button beside it (IMP_GROUPS below),
    same as it always was. */
-var IMP_GROUP='band', IMP_PICK={};
+var IMP_GROUP='story', IMP_PICK={};
 var IMP_GROUPS=[['band','Point'],['charge','Charge'],['sab','Saboteur'],
                 ['story','Story'],['expr','Expression'],['child','Child emotions']];
 /* ===========================================================================
@@ -86860,6 +86892,24 @@ function impRelated(IX){
     var a=out[i]||(out[i]=[]);
     if(a.indexOf(BY[p].k)<0)a.push(BY[p].k);});});});
  return out;}
+/* THE SENTENCES OF ONE COMMITTED ENTRY THAT REACHED A PATTERN, and the patterns each reached. A sentence is a row of
+   storySay (the clause a counted word sits in); its hubs are the hubs of its counted words; its patterns are the
+   addresses the entry landed at those hubs (storyPlace's imprints), each once, each a real address in the bank. A
+   sentence that landed nothing is not a group. Kept per entry text, as impEntrySay is, since a commit never changes. */
+var IMP_LINK={};
+function impEntryLinks(e){
+ if(!e||typeof e.text!=='string'||!e.text)return [];
+ var k=e.text; if(IMP_LINK[k])return IMP_LINK[k];
+ var out=[];
+ try{ var ps=storyPlace(parseStory(e.text,e.verdicts),e.placed), rows=ps?(storySay(e.text,ps)||[]):[];
+  rows.forEach(function(r){
+   var hubs={}; r.marks.forEach(function(m){if(m.band)hubs[m.band]=1;});
+   var seen={}, nodes=[];
+   (ps.imprints||[]).forEach(function(im){
+    var n=BY[im.node]; if(!n||seen[n.i]||!hubs[im.band])return; seen[n.i]=1; nodes.push(n);});
+   if(nodes.length)out.push({row:r,nodes:nodes});});
+ }catch(err){out=[];}
+ IMP_LINK[k]=out; return out;}
 function impRender(){
  var host=document.getElementById('imp'); if(!host)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
@@ -87000,28 +87050,27 @@ function impRender(){
    h+='<div class="ip-bh" style="--c:'+(s.over?'var(--alarm)':seatCol(lv[0].b))+'">'+esc(s.nm)
     +'<em class="plain">'+(s.score?fmtPct('match',s.score)+' match, ':'')+'weight '+fmtPct('chain',s.w)+'</em></div>'+cloud(lv);});
  } else if(IMP_GROUP==='story'){
-  /* grouped by the entry that put the weight there */
-  var ents=((CURP&&CURP.story&&CURP.story.entries)||[]);
-  if(!ents.length) h+='<div class="ip-none">No committed entries yet. Commit one and its imprints group here.</div>';
-  ents.slice().reverse().slice(0,6).forEach(function(e,i){
-   var bandsIn=Object.keys(e.bands||{}).map(function(k){return K2BAND[k];}).filter(Boolean);
-   var seg=live.filter(function(n){return bandsIn.indexOf(n.b)>=0;});
-   /* THE SENTENCES HE SAID, WITH THE REGISTER MARKED IN THEM, 13 December,
-      replacing the one truncated 130 character snippet this row used to
-      show. impEntrySay quotes the clause each counted register sits in and
-      impSayHtml wraps the word the scan read in its seat colour, so the row
-      shows the mapping from his words to the pills below it and not a flat
-      excerpt. An entry whose words crossed nothing to count keeps the plain
-      excerpt, because there is no register in it to mark. */
-   var says=impEntrySay(e);
-   var saysHtml=says.length
-    ? '<div class="ip-says">'+says.map(function(r){
-       return '<p class="ip-say" data-say="reading">'+impSayHtml(r)+'</p>';}).join('')+'</div>'
-    : '<div class="ad-q" data-say="reading">'+esc(e.text.slice(0,130))+(e.text.length>130?'…':'')+'</div>';
-   h+='<div class="ip-bh" style="--c:var(--gold)">Entry '+(ents.length-i)
-    +'<em class="plain">'+new Date(e.t).toLocaleDateString()+', '+e.imprints+' imprints</em></div>'
-    +saysHtml
-    +cloud(seg.slice(0,12));});
+  /* BY THE SENTENCE, rule 323, his words: "if I click on story, it's not showing me by the story sentence. And the
+     sentence should be broken down by the short, quick release descriptions. I'm addicted to this. I'm releasing
+     lust around that." Each sentence the reading counted a word in is a heading, quoted in his letters with the
+     counted word marked; under it is one short line per pattern the engine landed from that sentence's hub, in his
+     form, "I'm releasing <pattern> around this." The sentence-to-pattern link is the engine's own: the words of the
+     sentence name a hub (storySay), and the patterns the committed entry landed there (storyPlace) are the ones it
+     links to. Nothing is composed but the frame of the line; the pattern is the real name. A line is a pill: a press
+     picks it for the release like any other. */
+  var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), nG=0;
+  if(!ents.length) h+='<div class="ip-none">No committed entries yet. Commit one and its sentences group here.</div>';
+  ents.slice().reverse().forEach(function(e){
+   impEntryLinks(e).forEach(function(g){
+    nG++;
+    h+='<p class="ip-sh" data-say="reading">'+impSayHtml(g.row)+'</p><div class="ip-cloud">';
+    g.nodes.forEach(function(n){
+     var on=!!IMP_PICK[n.i], pn=impPlain(n.k);
+     h+='<button class="ip ip-ql'+(on?' on':'')+'" data-imp="'+n.i+'" style="--c:'+seatCol(n.b)+';--pc:'+(IMP_PUNCH[n.b]||seatCol(n.b))
+      +';--pk:'+((n.b==='Root'||n.b==='Crown')?'#FFFFFF':'#1B1714')+'" title="'+esc(pn+', '+n.b.toLowerCase()+' point. Press to add it to the release.')+'">'
+      +esc('I\u2019m releasing '+pn.toLowerCase()+' around this.')+'</button>';});
+    h+='</div>';});});
+  if(ents.length&&!nG) h+='<div class="ip-none">No sentence of yours reached a pattern yet.</div>';
  } else if(IMP_GROUP==='cx'||IMP_GROUP==='hy'||IMP_GROUP==='sup'){
   /* the chain above the saboteur, each rung listed by what holds it */
   var rung=IX.r[IMP_GROUP==='cx'?'cxs':(IMP_GROUP==='hy'?'hys':'sups')]||[];
@@ -95741,7 +95790,21 @@ function srcWelcomeCut(){
    listener on until a greeting was really asked for, and once said it is the
    conversation's one opener (SRC_OPENED), so a later press says SRC_BACK. */
 var SRC_TAP_ON=false;
-function srcFirstTap(){
+/* A COMMIT, OR THE SAFETY DOOR, IS NOT A TAP ON DISCOVER, QA 21 December.
+   This listener is on the capture phase of every click, so a press of Commit
+   (#stapply) reached it too. tests/safepage.js went from 104 to 102 passed:
+   the commit emptied the box, stSafe read false for an ordinary entry, and
+   the greeting went out to /v1/voice/synthesize and wrote its store key as
+   the entry was saved. After a safety match the next tap could say the
+   greeting over the line that holds the door. A commit and the door are
+   decided here, on the click's own target and before the loop turn, and the
+   safety state is read both now and on the turn: a person who has the line
+   up is never greeted. */
+var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline';
+function srcFirstTap(e){
+ var t=e&&e.target;
+ if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
+ if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
   if(SRC_OPENED||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
@@ -147195,5 +147258,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011400676"></div>
+<div id="eof" hidden data-len="011394544"></div>
 </body></html>

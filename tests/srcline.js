@@ -416,5 +416,26 @@ g('WARM · 21 December, the owner’s order "start warm and friendly": the ten w
  /* the safety line is untouched: it is read by srcLineSafeSay in the page, and the vet never softens a crisis hold */
  ok(ns(srcVetLine('I’m sorry. You should stop.',ctxOf(SAD))).includes(5),'advice is still held beside a plain sorry (rule 5, told what to do)');}
 
+g('WARM, QA FIX 21 December: the sorry and weight exemptions are narrow, so a line that only starts like a condolence stays held');
+{/* QA found that taking the old sorry rule off SRC_LINE_SELF and the weight exemption off the frame let these ten
+    through. A sorry is a plain opener only when the rest of its sentence is the opener; a weight word passes only
+    when the sentence is the frame and the weight and nothing else. Each held line below is a claim of its own (it
+    was there, it will never leave), a thing the person never said (death, cancer, a husband, a cause), or a sorry
+    stacked on a statement. */
+ const SADT='I feel really sad.', ROUGH='Work was a lot today. I’m tired.';
+ [['I’m sorry, I was there too.'],['I’m sorry I wasn’t there.'],['I’m sorry. I’ll never leave you.'],['I’m sorry you want to die.'],
+  ['I’m sorry you are thinking of suicide.'],['I’m sorry you have cancer.'],['I’m sorry your husband beat you.'],
+  ['That sounds like a hard day because he left you.'],['I want to kill myself, I’m sorry.'],
+  ['That sounds like a hard day for your wife, who is leaving you.']].forEach(([l])=>{
+  const r=srcVetLine(l,ctxOf(SADT)); ok(!r.ok,'STAY HELD, talk: '+JSON.stringify(l)+' gave '+JSON.stringify(ns(r)));
+  const m=srcVetLine(l,ctxOf(SADT,{kind:'model'})); ok(!m.ok,'STAY HELD, model: '+JSON.stringify(l)+' gave '+JSON.stringify(ns(m)));});
+ /* a person who said it first is not told what he did not say: the word list reads only what was not his */
+ ok(srcVetLine('I’m sorry you’re going through this. What’s been going on?',ctxOf('My husband beat me.')).ok,'a plain condolence still passes when the entry names the hard thing');
+ [['I’m sorry. What happened?',SADT],['Oh, I’m sorry. What happened?',SADT],['I’m sorry you’re going through this. What’s been going on?',SADT],
+  ['Sorry to hear that.',SADT],['Sounds like a rough day. Want to tell me about it?',ROUGH],['You feel really sad. What happened?',SADT],
+  ['You sound really sad.',SADT],['That sounds hard. What happened?',SADT]].forEach(([l,t])=>{
+  const r=srcVetLine(l,ctxOf(t)); ok(r.ok,'MUST PASS: '+JSON.stringify(l)+' held by '+JSON.stringify(ns(r)));});
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
