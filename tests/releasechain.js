@@ -347,7 +347,8 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         CHARGES.forEach(function (c) { S.charge[c] = 7; }); pSave();
         /* the bank and the release are the Imprints page since 27 November */
         Object.keys(IMP_PICK).forEach(function (k) { delete IMP_PICK[k]; });
-        setTab(TAB.IMPRINTS); render();
+        /* the bank by hub, the view this check offers addresses from (Story, the first View by, reads sentences) */
+        IMP_GROUP = 'band'; setTab(TAB.IMPRINTS); render();
         var o = {}, num = function (a, b) { return a - b; };
         var ids = [].slice.call(document.querySelectorAll('#imp [data-imp]')).map(function (e) { return +e.dataset.imp; })
           .filter(function (i) { return BY[i] && BY[i].cf; });

@@ -194,7 +194,7 @@
     box keeps its disc as it was), so that fine ticks are fine */
  function rimWanted(w,h){
   try{ const hp=canvas.parentNode; if(!hp||!hp.closest||!hp.closest('#stuni')) return false;
-   if(document.body.classList.contains('st-full')) return false; }catch(e){ return false; }
+  }catch(e){ return false; }
   return Math.min(w,h)>=400;
  }
  let nextDelay=0, lastPaintTs=-9e9, wakeFlag=true;  // resting throttle: ms, 0 full / 45 rest / 167 quiet

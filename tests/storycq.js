@@ -44,7 +44,7 @@
          the canvas is made at device pixels (width is the box times the device ratio at 2x)
      B16 the instrument rim: 100 ticks, every tenth longer, between two hairline rings just
          outside the disc, in dark ink, read off the canvas's own pixels; nothing drawn past the
-         outer ring; none on the Journal's Full view and none on a 390 phone
+         outer ring; on the Journal's Full view too (round 3 comp), none on a 390 phone
      B17 the CQ arc runs as far as the person's real CQ: its angular extent read off the
          pixels is CQ per cent of a turn (Sofia 73, Tomas 3.6, Rosa 97) to within 2.5 points,
          it sits inside the disc, and no reading means no gold on its ring
@@ -465,11 +465,15 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     errs.push(...p.errs); await p.cx.close();
   });
   if (want('B16')) await S('B16', async () => {
-    g('B16 · no rim on the Journal\'s Full view or on a phone');
+    g('B16 · the rim on the Journal\'s Full view, none on a phone');
     const p = await open(browser, 1440, 900);
     await p.evaluate(() => setTab(TAB.REFLECT)); await p.waitForTimeout(1500);
     const j = await p.evaluate(() => { const r = SrcFace.rim ? SrcFace.rim() : null; return { full: document.body.classList.contains('st-full'), on: r ? r.on : 'no rim()' }; });
-    ok(j.full && j.on === false, 'B16: the Journal Full view has no rim on its face (it has its own bezel), ' + JSON.stringify(j));
+    /* OVERRIDDEN 21 December, the Journal round 3 (rule 284, "Let's ship it"): the approved comp's CQ in the
+       Journal is the same instrument as the Story's, rim and all, on a white room with no bezel under it. This
+       line asserted no rim on Full; the comp has one, so it asserts the rim is on, and tests/journal3.js holds
+       the rest of the page. */
+    ok(j.full && j.on === true, 'B16: the Journal Full view carries the same rim as the Story face (round 3 comp), ' + JSON.stringify(j));
     errs.push(...p.errs); await p.cx.close();
     const q = await open(browser, 390, 844); await q.waitForTimeout(800);
     const m = await q.evaluate(() => { const r = SrcFace.rim ? SrcFace.rim() : null, cv = document.getElementById('srcface'); return { on: r ? r.on : 'no rim()', rf: r ? r.rf : null, w: cv.clientWidth, h: cv.clientHeight }; });
@@ -575,6 +579,63 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     await p.waitForTimeout(6000);
     const after = await fogRead(p);
     ok(after.builds > r.f0, 'B11: and it builds once the face is at rest, ' + r.f0 + ' to ' + after.builds + ' (key ' + after.key + ')');
+    errs.push(...p.errs); await p.cx.close();
+  });
+
+  /* ---------- B19: the Talk button (rules 177, 187 and 319) ----------
+     Owner, 21 December: "Where's my redesign of this button in the upper right-hand corner?" The comp is
+     approved_targets/cq_cq_F_sofia.png at 1440 (2880 at 2x): a 52 css circle, white, a 1 css hairline of
+     rgb(211,207,202), its centre 53.25 from the room's right edge and 65.25 below its top, the voice-wave icon
+     in five bars 2 wide, 3.5 apart and 4, 8, 6, 8, 4 high. The red record dot is off the dial. Pressed it is a
+     black circle with the icon red. One tap starts talking and a tap stops it, on the button and on the circle. */
+  await S('B19', async () => {
+    const T = '1920x1080: ';
+    g('TALK at 1920x1080');
+    const p = await open(browser, 1920, 1080, { voice: true });
+    const q = await p.evaluate(() => {
+      const b = document.getElementById('strtalk'), st = document.getElementById('stage').getBoundingClientRect();
+      const r = b && b.getBoundingClientRect(), cs = b && getComputedStyle(b);
+      return { dots: document.querySelectorAll('.st-dot').length, has: !!b, label: b ? b.getAttribute('aria-label') : '', tag: b ? b.tagName : '',
+        w: r && r.width, h: r && r.height, right: r && st.right - r.right, top: r && r.top - st.top, cxr: r && (st.right - (r.left + r.width / 2)), cyt: r && (r.top + r.height / 2 - st.top),
+        bg: cs && cs.backgroundColor, bd: cs && cs.borderTopWidth + ' ' + cs.borderTopColor, pressed: b && b.getAttribute('aria-pressed'), bars: b ? b.querySelectorAll('svg rect').length : 0 };
+    });
+    ok(q.dots === 0, 'B19: ' + T + 'no red dot element on the bezel (.st-dot count ' + q.dots + ')');
+    /* and none on the pixels: the alarm red anywhere inside the lens's box */
+    const red = await p.evaluate(async () => {
+      const cv = document.getElementById('srcface'), r = cv.getBoundingClientRect(), c = cv.getContext('2d'), w = cv.width, h = cv.height, D = c.getImageData(0, 0, w, h).data;
+      let n = 0; for (let i = 0; i < D.length; i += 4) if (D[i] > 200 && D[i + 1] < 70 && D[i + 2] < 70 && D[i + 3] > 200) n++; return n; });
+    const buf = await p.screenshot({ clip: await p.evaluate(() => { const r = document.getElementById('srcface').getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }) });
+    const redShot = await p.evaluate(async b64 => { const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0); const D = x.getImageData(0, 0, c.width, c.height).data; let n = 0;
+      for (let i = 0; i < D.length; i += 4) if (D[i] > 200 && D[i + 1] < 70 && D[i + 2] < 70) n++; return n; }, buf.toString('base64'));
+    ok(red === 0 && redShot === 0, 'B19: ' + T + 'no red on the dial or its bezel: red pixels on the canvas ' + red + ', in the rendered lens box ' + redShot);
+    ok(q.has && q.tag === 'BUTTON', 'B19: ' + T + 'the Talk button exists (#strtalk, a button)');
+    ok(q.has && Math.abs(q.w - 52) <= 1 && Math.abs(q.h - 52) <= 1, 'B19: ' + T + 'it is the comp\'s 52 css circle, and at least a 44 target: ' + R1(q.w) + ' by ' + R1(q.h));
+    ok(q.has && Math.abs(q.cxr - 53.25) <= 1.5 && Math.abs(q.cyt - 65.25) <= 1.5, 'B19: ' + T + 'its centre is the comp\'s: 53.25 in from the room\'s right edge and 65.25 down from its top, read ' + R1(q.cxr) + ' and ' + R1(q.cyt));
+    ok(q.has && q.cxr < 120 && q.cyt < 120, 'B19: ' + T + 'it is in the room\'s upper right (inside the top right 120 by 120)');
+    ok(q.has && /^[A-Za-z]/.test(q.label || ''), 'B19: ' + T + 'it has an aria-label: "' + q.label + '"');
+    ok(q.has && q.bg === 'rgb(255, 255, 255)' && /^1px rgb\(2\d\d, 2\d\d, 2\d\d\)$/.test(q.bd) && q.bars === 5, 'B19: ' + T + 'at rest it is white with a hairline and the five-bar voice-wave icon: ' + q.bg + ', ' + q.bd + ', ' + q.bars + ' bars');
+    /* the real toggle: stub it, count the calls, then put it back */
+    const calls = await p.evaluate(async () => { const real = window.stMic; let n = 0; window.stMic = function () { n++; };
+      document.getElementById('strtalk').click(); const a = n; document.querySelector('.st-glow').click(); const b = n; window.stMic = real; return [a, b, typeof real]; });
+    ok(calls[2] === 'function' && calls[0] === 1 && calls[1] === 2, 'B19: ' + T + 'the button calls the real talk toggle (stMic) once, and so does a tap on the CQ circle: calls ' + calls[0] + ' then ' + calls[1]);
+    /* one tap starts, a tap stops, on the button; then pressed reads black with a red icon */
+    const liveNow = () => p.waitForFunction(() => window.__mic.live(), null, { timeout: 6000 }).then(() => true, () => false);
+    const downNow = () => p.waitForFunction(() => !window.__mic.live(), null, { timeout: 6000 }).then(() => true, () => false);
+    await p.click('#strtalk'); await liveNow(); await p.waitForFunction(() => document.getElementById('strtalk').getAttribute('aria-pressed') === 'true', null, { timeout: 6000 }).catch(() => {}); await p.waitForTimeout(500);
+    const on = await p.evaluate(() => { const b = document.getElementById('strtalk'), cs = getComputedStyle(b), rc = b.querySelector('svg rect');
+      return { listening: window.__mic.live(), bg: cs.backgroundColor, fill: rc ? getComputedStyle(rc).fill : '', pressed: b.getAttribute('aria-pressed'), glow: document.querySelector('.st-glow').classList.contains('on') }; });
+    const rgb = s => (String(s).match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number);
+    const bgOn = rgb(on.bg), fillOn = rgb(on.fill);
+    ok(on.listening && on.pressed === 'true' && on.glow, 'B19: ' + T + 'one tap on the button starts talking (the recogniser is live, the button pressed, the circle on)');
+    ok(bgOn.length === 3 && Math.max(...bgOn) <= 8, 'B19: ' + T + 'pressed, the button is a black circle: ' + on.bg);
+    ok(fillOn.length === 3 && fillOn[0] >= 200 && fillOn[1] <= 70 && fillOn[2] <= 70, 'B19: ' + T + 'pressed, the icon is red: ' + on.fill);
+    await p.click('#strtalk'); await downNow(); await p.waitForTimeout(300);
+    const off = await p.evaluate(() => ({ listening: window.__mic.live(), pressed: document.getElementById('strtalk').getAttribute('aria-pressed') }));
+    ok(!off.listening && off.pressed === 'false', 'B19: ' + T + 'a second tap stops talking and the button comes back up');
+    await p.click('.st-glow', { position: { x: 20, y: 20 }, force: true }); const viaCircle = await liveNow(); await p.waitForTimeout(300);
+    await p.click('.st-glow', { position: { x: 20, y: 20 }, force: true }); const stopped = await downNow();
+    ok(viaCircle && stopped, 'B19: ' + T + 'the circle starts and stops it with one tap each, the same function');
     errs.push(...p.errs); await p.cx.close();
   });
 
