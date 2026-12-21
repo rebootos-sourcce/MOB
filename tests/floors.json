@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 21 December: bodyrail 194 to 225, rule 320 (the Body control panel): BR0 one view key and 48 parts, BR1 the two panels edge to edge, BR3 region word 12 x --tk, BR6 Nerve paths alone at the top of the rail and no Energy body, Auric field or Toroidal field key, no BMOVL entry and no word of them in the rail, BR8 Front and Back each with a Right and a Left group, headed, in the drawing's own order, every part a white tile with a hairline, BR10 every one of the 48 parts is a button that calls the real bmPartOpen once with its own part, face and side, lights its own side of the figure and no other, is 44 wide (28 tall on a desk, 44 at 1180 and under), and the right Knee is named in the Insight panel. Read off a green run, 225 passed, 0 failed. Run on trunk 5aa3a6bea source.html it reads 29 failed. Replaced checks (the four-across views row, 13 px region word, grey no-box empty parts, 4-cell rows) are replaced by the ruled values, not weakened; functional.js, navpour.js (NP13 word 12) and harmtonepage.js (NP key alone) moved the same way.",
     "Raised 21 December: imprints11 111 to 121 and releasechain to 126, rule 328 (Imprints 11c): the Release column is seeded from the engine's own queue (relQueueOf, three) in every View by and Release now runs it (releasechain 9b), each Story sentence shows only 1 to 3 of the patterns the engine landed at its hub ranked by fit to its counted word with no two sentences the same set, and the lines are the engine table RELEASE_SAY with this and that alternating. The old expectations that Imprints opens on nothing picked and on the hub bank were moved to the ruled values (imprints11 clears the seed and clicks Hub before its hub checks; releasechain 9 marks the record seeded). Run on the build before it the new checks fail.",
     "Raised 21 December: insightrail 125 to 126, READING322 (owner rule 322): the Insight reading on Field, Body and Avatar is text only (no svg, img or ring inside it), its paragraphs 17 px, words on Sofia, and no digits in the Field and Body readings. Proved red on the build before the change (124 passed, 2 failed: 16.05 px and one icon). The Avatar reading still quotes figures and the Compass draws station icons; both named open.",
     "Raised 21 December: insightrail 124 to 125, PLATE (1920): the Summary, Intake, Analytics, Achievements, Energetics and Games wear the approved Insight plate, read against the Field (header bar height, the word at 20 px and up, no old document icon, the CQ door as the dark button with its lens, the plate grid). Proved red first: the same build with the plate lists cut back to the four pages that had it reads 124 passed, 1 failed, by name. The EVERYWHERE check now sees the Insight frame through its header, since the plate draws the frame as display:contents. Nothing lowered, nothing let off.",
@@ -336,7 +337,7 @@
     "fieldwash": 18,
     "navpour": 110,
     "compass": 86,
-    "bodyrail": 194,
+    "bodyrail": 225,
     "storycq": 105,
     "journal3": 50,
     "storycq": 119,

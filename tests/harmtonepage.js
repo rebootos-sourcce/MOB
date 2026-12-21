@@ -128,7 +128,7 @@ const g=n=>console.log('\n'+n);
    mid:Math.round(r.top), sqMid:Math.round(f.top), w:Math.round(r.width), h:Math.round(r.height),
    tip:b.getAttribute('data-tip')||'', mean:unpackOf('nerve path')};});
  ok(!!key&&key.pressed==='false'&&!key.on,'the key is there and starts off, '+JSON.stringify(key&&{pressed:key.pressed,on:key.on}));
- ok(!!key&&key.alone===4&&key.last&&Math.abs(key.mid-key.sqMid)<=1&&key.w>=44&&key.h>=44,'round 5: the fourth key of the views row above Overlays, on the same top as the first, at least 44 by 44, '
+ ok(!!key&&key.alone===1&&key.last&&Math.abs(key.mid-key.sqMid)<=1&&key.w>=44&&key.h>=44,'rule 320, 21 December: the only key of the views row above Overlays, by itself at the top, at least 44 by 44 (it was the fourth of four), '
   +JSON.stringify(key&&{keys:key.alone,last:key.last,top:key.mid,firstTop:key.sqMid,w:key.w,h:key.h}));
  ok(!!key&&key.tip.indexOf(key.mean)===0,'its hover says what a nerve path is, from the meaning table');
  /* drawn where they were not: the Addresses layer off, so the faint lines it
