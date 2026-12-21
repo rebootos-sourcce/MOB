@@ -6677,106 +6677,6 @@ if (n >= C3_BAND[i].lo && n <= C3_BAND[i].hi)
 return C3_BAND[i];
 return C3_BAND[0];
 }
-var RELEASE_SAY = {
-"Fear": "I\u2019m afraid around {t}.",
-"Shame": "I\u2019m ashamed around {t}.",
-"Guilt": "I feel guilty around {t}.",
-"Control": "I\u2019m controlling around {t}.",
-"Insecurity": "I\u2019m insecure around {t}.",
-"Victimhood": "I\u2019m playing the victim around {t}.",
-"Entitlement (Root)": "I feel entitled around {t}.",
-"Possession": "I\u2019m possessive around {t}.",
-"Lethargy": "I\u2019m lethargic around {t}.",
-"Resistance": "I\u2019m resisting {t}.",
-"Compulsion": "I\u2019m compelled around {t}.",
-"Disconnection": "I\u2019m disconnected around {t}.",
-"Escapism": "I\u2019m escaping around {t}.",
-"Panic": "I\u2019m panicking around {t}.",
-"Addiction": "I\u2019m addicted to {t}.",
-"Envy": "I\u2019m envious around {t}.",
-"Jealousy": "I have jealousy around {t}.",
-"Co-Dependency": "I\u2019m codependent around {t}.",
-"Shame Of Desire": "I\u2019m ashamed of my desire around {t}.",
-"Hypersexuality": "I\u2019m hypersexual around {t}.",
-"Avoidance Of Pleasure": "I\u2019m avoiding pleasure around {t}.",
-"Manipulation Through Emotion": "I\u2019m manipulating through emotion around {t}.",
-"Oversensitivity": "I\u2019m oversensitive around {t}.",
-"Infatuation": "I\u2019m infatuated with {t}.",
-"Obsession": "I\u2019m obsessed with {t}.",
-"Guilt Of Pleasure": "I feel guilty for my pleasure around {t}.",
-"Need For Approval": "I need approval around {t}.",
-"Pride": "I\u2019m prideful around {t}.",
-"Arrogance": "I\u2019m arrogant around {t}.",
-"Competition": "I\u2019m competing around {t}.",
-"Anger": "I\u2019m angry about {t}.",
-"Judgment": "I\u2019m judging {t}.",
-"Entitlement": "I feel entitled around {t}.",
-"Rebellion": "I\u2019m rebelling against {t}.",
-"Perfectionism": "I\u2019m a perfectionist around {t}.",
-"Force": "I\u2019m forcing {t}.",
-"Rigidity": "I\u2019m rigid around {t}.",
-"Resentment (Solar)": "I\u2019m resentful about {t}.",
-"Unworthiness": "I feel unworthy around {t}.",
-"Anxiety": "I\u2019m anxious around {t}.",
-"Self-Judgment (Solar)": "I\u2019m judging myself around {t}.",
-"Need To Win": "I need to win around {t}.",
-"Superiority": "I feel superior around {t}.",
-"Hatred": "I hate {t}.",
-"Resentment (Heart)": "I\u2019m resentful about {t}.",
-"Self-Judgment (Heart)": "I\u2019m judging myself around {t}.",
-"Betrayal": "I feel betrayed around {t}.",
-"Separation": "I feel separate around {t}.",
-"Martyrdom": "I\u2019m playing the martyr around {t}.",
-"Longing": "I\u2019m longing for {t}.",
-"Closed Heart": "My heart is closed around {t}.",
-"Manipulative Kindness": "I\u2019m being kind to manipulate around {t}.",
-"Blame": "I\u2019m blaming {t}.",
-"False Love": "I\u2019m giving false love around {t}.",
-"Rejection": "I feel rejected around {t}.",
-"Avoidance Of Grief": "I\u2019m avoiding grief around {t}.",
-"Need To Be Needed": "I need to be needed around {t}.",
-"Deceit": "I\u2019m deceiving around {t}.",
-"Self-Silencing": "I\u2019m silencing myself around {t}.",
-"People Pleasing": "I\u2019m pleasing people around {t}.",
-"Lying": "I\u2019m lying around {t}.",
-"Interrupting": "I\u2019m interrupting around {t}.",
-"Comparison": "I\u2019m comparing myself around {t}.",
-"Excuse": "I\u2019m making excuses around {t}.",
-"Stage Performing": "I\u2019m performing around {t}.",
-"Speaking To Be Right": "I\u2019m speaking to be right around {t}.",
-"Manic Expression": "I\u2019m expressing manically around {t}.",
-"Talking To Avoid Feeling": "I\u2019m talking to avoid feeling around {t}.",
-"Spiritual Language To Manipulate": "I\u2019m using spiritual language to manipulate around {t}.",
-"Delusion": "I\u2019m deluded around {t}.",
-"Cynicism": "I\u2019m cynical around {t}.",
-"Distrust": "I\u2019m distrustful around {t}.",
-"Hypervigilance": "I\u2019m hypervigilant around {t}.",
-"Overanalysis": "I\u2019m overanalyzing {t}.",
-"Projection": "I\u2019m projecting around {t}.",
-"Paranoia": "I\u2019m paranoid around {t}.",
-"Doubt": "I\u2019m doubting {t}.",
-"Idealism": "I\u2019m idealizing {t}.",
-"Lack Of Discernment": "I\u2019m lacking discernment around {t}.",
-"Doubt Of God": "I doubt God around {t}.",
-"Hubris": "I\u2019m hubristic around {t}.",
-"Spiritual Pride": "I\u2019m spiritually proud around {t}.",
-"Nihilism": "I\u2019m nihilistic around {t}.",
-"Spiritual Escapism": "I\u2019m escaping into spirit around {t}.",
-"False Humility": "I\u2019m falsely humble around {t}.",
-"Seeking Validation": "I\u2019m seeking validation around {t}.",
-"Savior Complex": "I\u2019m playing the savior around {t}.",
-"Condemnation": "I\u2019m condemning {t}.",
-"Need To Be Special": "I need to be special around {t}.",
-"Unworthy Of God": "I feel unworthy of God around {t}.",
-"Denial Of Truth": "I\u2019m denying the truth around {t}.",
-"Rejection Of Spirit": "I\u2019m rejecting spirit around {t}.",
-"Fear Of God": "I fear God around {t}.",
-"Anger At God": "I\u2019m angry at God around {t}.",
-"Denial Of Light": "I\u2019m denying the light around {t}.",
-"Rejection Of Unity": "I\u2019m rejecting unity around {t}.",
-"Self-Exclusion": "I\u2019m excluding myself around {t}.",
-"Restless": "I\u2019m restless around {t}."
-};
 function qrCanonFreeze(o) {
 if (o && typeof o === 'object' && !Object.isFrozen(o)) {
 Object.keys(o).forEach(function (k) { qrCanonFreeze(o[k]); });
@@ -26320,6 +26220,18 @@ var n = qcNorm(list);
 return list.filter(function (w, i) { return qcHas(norm, n[i]); });
 }
 var QC_WEIGHT = /^(?:(?:really|so|very|pretty) )?(?:hard|heavy|rough|tough|a lot)(?: (?:day|week|time|morning|night|one))?$/;
+var QC_WEIGHT_SENT = /^(?:(?:that|it) )?(?:sounds|is|thats|its)(?: like)? (?:(?:a|an) )?(?:(?:really|so|very|pretty) )?(?:hard|heavy|rough|tough|lot)(?: (?:day|week|time|morning|night|one))?(?: for you)?$/;
+function qcWeightOnly(bare, w) {
+var nw = normMap(w).s.trim(), seen = false;
+var ok = qcSentences(bare).every(function (x) {
+var n = normMap(x).s.trim();
+if (!qcHas(' ' + n + ' ', nw))
+return true;
+seen = true;
+return QC_WEIGHT_SENT.test(n.replace(/^(?:oh|well) /, ''));
+});
+return seen && ok;
+}
 var QC_READ = {}, QC_READ_N = 0;
 function qcRead(bare) {
 if (QC_READ.hasOwnProperty(bare))
@@ -26367,7 +26279,7 @@ var named = notSaid(qcFind(nb, qcCanon()));
 var charged = [];
 var wFrame = /\b(?:thats|that is|that sounds|it sounds|sounds)\b/.test(' ' + nb + ' ');
 qcRead(bare).forEach(function (w) {
-if (wFrame && QC_WEIGHT.test(normMap(w).s.trim()))
+if (wFrame && QC_WEIGHT.test(normMap(w).s.trim()) && qcWeightOnly(bare, w))
 return;
 if (w && !qcHas(said, w) && charged.indexOf(w) < 0)
 charged.push(w);
@@ -26461,7 +26373,16 @@ var keep = r.checks.filter(function (c) { return c.n === 3 || c.n === 6 || c.n =
 var fails = keep.filter(function (c) { return !c.ok; });
 return { ok: !fails.length, line: String(line || '').trim(), checks: keep, fails: fails };
 }
-var SRC_LINE_SELF = ['i feel', 'i felt', 'i am feeling', 'im feeling', 'i remember', 'i recall', 'i know how you feel',
+var QC_SORRY_OK = /^(?:(?:oh|well|ah) )?(?:(?:im|i am) )?(?:(?:so|really|very) )?sorry(?: to hear(?: that| this| it)?)?(?: (?:that|this) happened)?(?: you(?:re| are) (?:going through (?:this|that|so much|a lot)|feeling (?:this|that|so) (?:way|much)|hurting|in pain))?(?: right now)?$/;
+function qcSorryStacked(bare) {
+return qcSentences(bare).filter(function (x) {
+var n = normMap(x).s.trim();
+return /\bsorry\b/.test(n) && !QC_SORRY_OK.test(n);
+});
+}
+var SRC_LINE_HEAVY = ['suicide', 'suicidal', 'kill yourself', 'kill myself', 'die', 'dying', 'death', 'dead', 'cancer', 'abuse', 'abused',
+'abusive', 'diagnosis', 'diagnosed', 'beat you', 'hit you', 'raped', 'assault', 'assaulted'];
+var SRC_LINE_SELF = ['i was there', 'i wasnt there', 'i will never leave', 'ill never leave', 'i feel', 'i felt', 'i am feeling', 'im feeling', 'i remember', 'i recall', 'i know how you feel',
 'i understand how you feel', 'i know what you mean', 'i know what that is like', 'i have been there', 'ive been there',
 'i went through', 'i am proud', 'im proud',
 'i am so happy', 'im so happy', 'i am glad', 'im glad', 'i love', 'i miss', 'my heart', 'it hurts me', 'breaks my heart',
@@ -26792,7 +26713,7 @@ return;
 }
 add(c.n, c.rule, c.ok, c.why);
 });
-var self = qcFind(nb, SRC_LINE_SELF);
+var self = qcFind(nb, SRC_LINE_SELF).concat(qcSorryStacked(bare).map(function (x) { return 'sorry, then ' + normMap(x).s.trim(); }));
 add(11, SRC_LINE_RULE[11], !self.length, 'claims a feeling, memory or body of its own: ' + self.join(', '));
 var ownSt = srcLineOwnState(bare, said, evidenceTurns);
 var lab = srcLineYouAre(nb, said).filter(function (h) { var i = ownSt.indexOf(h); if (i < 0)
@@ -26807,7 +26728,7 @@ var pz = qcFind(nb, SRC_LINE_PRAISE);
 add(15, SRC_LINE_RULE[15], !pz.length, 'praises: ' + pz.join(', '));
 var push = qcFind(nb, SRC_LINE_PUSH), no = srcLineDeclined(ctx);
 add(16, SRC_LINE_RULE[16], !push.length && !(no && asks), push.length ? ('insists: ' + push.join(', ')) : 'asks again after the person said no');
-var pat = notSaid(qcFind(nb, srcLineCanon()).concat(qcFind(nb, SRC_LINE_PATTERN)));
+var pat = notSaid(qcFind(nb, srcLineCanon()).concat(qcFind(nb, SRC_LINE_PATTERN)).concat(qcFind(nb, SRC_LINE_HEAVY)));
 add(17, SRC_LINE_RULE[17], !pat.length, 'names a pattern the person did not say: ' + pat.join(', '));
 var keep = checks.filter(function (c) { return on.indexOf(c.n) >= 0; }).sort(function (a, b) { return a.n - b.n; });
 var fails = keep.filter(function (c) { return !c.ok; });
@@ -33632,6 +33553,49 @@ return { torus: torusField(r.seats.map(function (s) { return s.weight; }), r.sea
 aura: auricField(r).aura, mode: CHORD_MODE, addr: addr,
 hz: chordMean(addr.map(function (x) { return x.i; }), by).hz,
 sabs: rung(r.sabs), cxs: rung(r.cxs), hys: rung(r.hys), sups: rung(r.sups) };
+}
+var BAND_MODEL = 1, BAND_T_PER_LEVEL = 12;
+function bandShares(res) {
+var open = [], known = [], sum = 0, unk = 0, k, v;
+for (k = 0; k < 7; k++) {
+v = res ? res[k] : null;
+if (typeof v !== 'number' || !isFinite(v)) {
+open[k] = null;
+known[k] = false;
+unk++;
+continue;
+}
+v = clamp(v, 0, 1);
+open[k] = 1 - v;
+known[k] = true;
+sum += open[k];
+}
+return { open: open, known: known, unknown: unk, complete: unk === 0, sum: sum, none: !(sum > 0),
+share: open.map(function (o) { return o === null ? null : (sum > 0 ? o / sum : 0); }) };
+}
+function bandStack(res, level) {
+var s = bandShares(res), T = BAND_T_PER_LEVEL * clamp(+level || 0, 0, 1);
+if (s.none)
+return { shares: s, T: T, insideOut: [], paintOrder: [] };
+var idx = [0, 1, 2, 3, 4, 5, 6].filter(function (k) { return s.known[k] && s.share[k] > 0; })
+.sort(function (a, b) { return s.open[a] - s.open[b] || b - a; });
+var io = idx.map(function (k) { return { k: k, share: s.share[k], t: T * s.share[k] }; });
+return { shares: s, T: T, insideOut: io, paintOrder: io.slice().reverse() };
+}
+function stageRead(r) {
+if (!r || r.unread)
+return null;
+var ch = chordOf(r), af = auricField(r), c = clamp((+r.CQ || 0) / 100, 0, 1), su = cqSuff(r), sc = ahsSc(r), ah = sc ? ahsOf(sc) : null, ad = addrField(), lit = [], open = [], k;
+for (k = 0; k < 7; k++) {
+lit[k] = charLit(k, c);
+open[k] = af.seats[k].open;
+}
+var res = r.seats.map(function (x) { return x.ig === null || x.ig === undefined ? null : x.weight; });
+return { cq: +r.CQ, answered: su.answered, of: su.of, lit: lit, open: open,
+bands: bandStack(res, af.aura.level),
+weights: af.aura.weights, aura: ch.aura, torus: ch.torus, chord: ch,
+hz: ah && typeof ah.hz === 'number' ? Math.round(ah.hz) : null, chordHz: ch.hz,
+addr: ad, nodes: ad.length };
 }
 var CHAR_OSC_AMP0 = .004, CHAR_OSC_AMP1 = .086, CHAR_OSC_RATE0 = .06, CHAR_OSC_RATE1 = .32;
 var CHAR_OSC_WAVE = .45, CHAR_OSC_LEN = 1.7;

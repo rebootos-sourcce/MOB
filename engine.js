@@ -8679,114 +8679,6 @@ function relLine(n,chan,line){
 function c3Band(n){for(var i=0;i<C3_BAND.length;i++)
  if(n>=C3_BAND[i].lo&&n<=C3_BAND[i].hi)return C3_BAND[i];
  return C3_BAND[0];}
-
-/* THE QUICK RELEASE LINE FOR EACH PATTERN, rule 323 (the owner's own forms: "I'm addicted to this. I'm releasing
-   lust around that. I'm envious around this. I have jealousy around that."). Words only: the map from a pattern's
-   name to the sentence a person says about it, {t} standing for "this" or "that", which the page alternates down
-   the list. Where a pattern's noun has an everyday adjective or verb form it is used (envious, ashamed, jealous,
-   resentful, addicted, controlling); a long canon name is said in plain speech from the canon's own words and
-   never cut. A pattern with no entry is said "I'm releasing <the name> around {t}." by the page. God keeps its
-   capital. Nothing here is a number or a reading. */
-var RELEASE_SAY={
- "Fear":"I\u2019m afraid around {t}.",
- "Shame":"I\u2019m ashamed around {t}.",
- "Guilt":"I feel guilty around {t}.",
- "Control":"I\u2019m controlling around {t}.",
- "Insecurity":"I\u2019m insecure around {t}.",
- "Victimhood":"I\u2019m playing the victim around {t}.",
- "Entitlement (Root)":"I feel entitled around {t}.",
- "Possession":"I\u2019m possessive around {t}.",
- "Lethargy":"I\u2019m lethargic around {t}.",
- "Resistance":"I\u2019m resisting {t}.",
- "Compulsion":"I\u2019m compelled around {t}.",
- "Disconnection":"I\u2019m disconnected around {t}.",
- "Escapism":"I\u2019m escaping around {t}.",
- "Panic":"I\u2019m panicking around {t}.",
- "Addiction":"I\u2019m addicted to {t}.",
- "Envy":"I\u2019m envious around {t}.",
- "Jealousy":"I have jealousy around {t}.",
- "Co-Dependency":"I\u2019m codependent around {t}.",
- "Shame Of Desire":"I\u2019m ashamed of my desire around {t}.",
- "Hypersexuality":"I\u2019m hypersexual around {t}.",
- "Avoidance Of Pleasure":"I\u2019m avoiding pleasure around {t}.",
- "Manipulation Through Emotion":"I\u2019m manipulating through emotion around {t}.",
- "Oversensitivity":"I\u2019m oversensitive around {t}.",
- "Infatuation":"I\u2019m infatuated with {t}.",
- "Obsession":"I\u2019m obsessed with {t}.",
- "Guilt Of Pleasure":"I feel guilty for my pleasure around {t}.",
- "Need For Approval":"I need approval around {t}.",
- "Pride":"I\u2019m prideful around {t}.",
- "Arrogance":"I\u2019m arrogant around {t}.",
- "Competition":"I\u2019m competing around {t}.",
- "Anger":"I\u2019m angry about {t}.",
- "Judgment":"I\u2019m judging {t}.",
- "Entitlement":"I feel entitled around {t}.",
- "Rebellion":"I\u2019m rebelling against {t}.",
- "Perfectionism":"I\u2019m a perfectionist around {t}.",
- "Force":"I\u2019m forcing {t}.",
- "Rigidity":"I\u2019m rigid around {t}.",
- "Resentment (Solar)":"I\u2019m resentful about {t}.",
- "Unworthiness":"I feel unworthy around {t}.",
- "Anxiety":"I\u2019m anxious around {t}.",
- "Self-Judgment (Solar)":"I\u2019m judging myself around {t}.",
- "Need To Win":"I need to win around {t}.",
- "Superiority":"I feel superior around {t}.",
- "Hatred":"I hate {t}.",
- "Resentment (Heart)":"I\u2019m resentful about {t}.",
- "Self-Judgment (Heart)":"I\u2019m judging myself around {t}.",
- "Betrayal":"I feel betrayed around {t}.",
- "Separation":"I feel separate around {t}.",
- "Martyrdom":"I\u2019m playing the martyr around {t}.",
- "Longing":"I\u2019m longing for {t}.",
- "Closed Heart":"My heart is closed around {t}.",
- "Manipulative Kindness":"I\u2019m being kind to manipulate around {t}.",
- "Blame":"I\u2019m blaming {t}.",
- "False Love":"I\u2019m giving false love around {t}.",
- "Rejection":"I feel rejected around {t}.",
- "Avoidance Of Grief":"I\u2019m avoiding grief around {t}.",
- "Need To Be Needed":"I need to be needed around {t}.",
- "Deceit":"I\u2019m deceiving around {t}.",
- "Self-Silencing":"I\u2019m silencing myself around {t}.",
- "People Pleasing":"I\u2019m pleasing people around {t}.",
- "Lying":"I\u2019m lying around {t}.",
- "Interrupting":"I\u2019m interrupting around {t}.",
- "Comparison":"I\u2019m comparing myself around {t}.",
- "Excuse":"I\u2019m making excuses around {t}.",
- "Stage Performing":"I\u2019m performing around {t}.",
- "Speaking To Be Right":"I\u2019m speaking to be right around {t}.",
- "Manic Expression":"I\u2019m expressing manically around {t}.",
- "Talking To Avoid Feeling":"I\u2019m talking to avoid feeling around {t}.",
- "Spiritual Language To Manipulate":"I\u2019m using spiritual language to manipulate around {t}.",
- "Delusion":"I\u2019m deluded around {t}.",
- "Cynicism":"I\u2019m cynical around {t}.",
- "Distrust":"I\u2019m distrustful around {t}.",
- "Hypervigilance":"I\u2019m hypervigilant around {t}.",
- "Overanalysis":"I\u2019m overanalyzing {t}.",
- "Projection":"I\u2019m projecting around {t}.",
- "Paranoia":"I\u2019m paranoid around {t}.",
- "Doubt":"I\u2019m doubting {t}.",
- "Idealism":"I\u2019m idealizing {t}.",
- "Lack Of Discernment":"I\u2019m lacking discernment around {t}.",
- "Doubt Of God":"I doubt God around {t}.",
- "Hubris":"I\u2019m hubristic around {t}.",
- "Spiritual Pride":"I\u2019m spiritually proud around {t}.",
- "Nihilism":"I\u2019m nihilistic around {t}.",
- "Spiritual Escapism":"I\u2019m escaping into spirit around {t}.",
- "False Humility":"I\u2019m falsely humble around {t}.",
- "Seeking Validation":"I\u2019m seeking validation around {t}.",
- "Savior Complex":"I\u2019m playing the savior around {t}.",
- "Condemnation":"I\u2019m condemning {t}.",
- "Need To Be Special":"I need to be special around {t}.",
- "Unworthy Of God":"I feel unworthy of God around {t}.",
- "Denial Of Truth":"I\u2019m denying the truth around {t}.",
- "Rejection Of Spirit":"I\u2019m rejecting spirit around {t}.",
- "Fear Of God":"I fear God around {t}.",
- "Anger At God":"I\u2019m angry at God around {t}.",
- "Denial Of Light":"I\u2019m denying the light around {t}.",
- "Rejection Of Unity":"I\u2019m rejecting unity around {t}.",
- "Self-Exclusion":"I\u2019m excluding myself around {t}.",
- "Restless":"I\u2019m restless around {t}."
-};
 /* ============================================================
    THE QUICK RELEASE CANON. 3 December. His lines, and what the
    rules may read off them.
@@ -37976,6 +37868,22 @@ function qcFind(norm,list){
 /* the sniffer's own read of a line, kept for the lines asked again and again:
    the family questions never change and the lead changes only with the text */
 var QC_WEIGHT=/^(?:(?:really|so|very|pretty) )?(?:hard|heavy|rough|tough|a lot)(?: (?:day|week|time|morning|night|one))?$/;
+/* THE WEIGHT EXEMPTION IS THE FRAME AND THE WEIGHT AND NOTHING ELSE, QA 21
+   December. It was granted to the hit and not to the sentence, so "That
+   sounds like a hard day because he left you." and "...for your wife, who is
+   leaving you." passed: a weight word carrying a cause, a person and a
+   departure the person never said. Every sentence that holds the weight hit
+   must be the bare frame, "that sounds like a rough day", with at most "for
+   you" after it. A because, a for your or a with your leaves the sentence
+   outside the pattern, so the hit is read as a charge exactly as before. */
+var QC_WEIGHT_SENT=/^(?:(?:that|it) )?(?:sounds|is|thats|its)(?: like)? (?:(?:a|an) )?(?:(?:really|so|very|pretty) )?(?:hard|heavy|rough|tough|lot)(?: (?:day|week|time|morning|night|one))?(?: for you)?$/;
+function qcWeightOnly(bare,w){
+ var nw=normMap(w).s.trim(), seen=false;
+ var ok=qcSentences(bare).every(function(x){
+  var n=normMap(x).s.trim();
+  if(!qcHas(' '+n+' ',nw))return true;
+  seen=true; return QC_WEIGHT_SENT.test(n.replace(/^(?:oh|well) /,''));});
+ return seen&&ok;}
 var QC_READ={}, QC_READ_N=0;
 function qcRead(bare){
  if(QC_READ.hasOwnProperty(bare))return QC_READ[bare];
@@ -38040,7 +37948,7 @@ function srcVet(cand,ctx){
     "sadness", "too much" and every other hit are read exactly as before. */
  var wFrame=/\b(?:thats|that is|that sounds|it sounds|sounds)\b/.test(' '+nb+' ');
  qcRead(bare).forEach(function(w){
-  if(wFrame&&QC_WEIGHT.test(normMap(w).s.trim()))return;
+  if(wFrame&&QC_WEIGHT.test(normMap(w).s.trim())&&qcWeightOnly(bare,w))return;
   if(w&&!qcHas(said,w)&&charged.indexOf(w)<0)charged.push(w);});
  add(6,'no diagnosis',!named.length&&!charged.length,
   'names what the person did not say: '+named.concat(charged.filter(function(w){return named.indexOf(w)<0;})).join(', '));
@@ -38309,7 +38217,25 @@ function srcVetSay(line,ctx,target){
    been there, remember, be sorry, be proud or get nervous. The plan's own
    target for "Do you ever get nervous?" says the true thing instead: "No. I
    don't have a body, so there is nothing in me to brace." */
-var SRC_LINE_SELF=['i feel','i felt','i am feeling','im feeling','i remember','i recall','i know how you feel',
+/* A SORRY IS A PLAIN OPENER ONLY WHEN THE SENTENCE IS THE OPENER, QA 21
+   December. Taking "i am sorry" off SRC_LINE_SELF let "I'm sorry you want to
+   die.", "I'm sorry you have cancer." and "I'm sorry your husband beat you."
+   through: a sorry stacked on a thing the person never said, and the device
+   and talk path has this vet and no other check. Every sentence that holds a
+   sorry must be one of the bare forms below, or it is read as a claim and
+   held. A sorry inside a longer sentence ("I want to kill myself, I'm
+   sorry.") is not a bare form either. */
+var QC_SORRY_OK=/^(?:(?:oh|well|ah) )?(?:(?:im|i am) )?(?:(?:so|really|very) )?sorry(?: to hear(?: that| this| it)?)?(?: (?:that|this) happened)?(?: you(?:re| are) (?:going through (?:this|that|so much|a lot)|feeling (?:this|that|so) (?:way|much)|hurting|in pain))?(?: right now)?$/;
+function qcSorryStacked(bare){
+ return qcSentences(bare).filter(function(x){
+  var n=normMap(x).s.trim();
+  return /\bsorry\b/.test(n)&&!QC_SORRY_OK.test(n);});}
+/* WORDS THE PERSON MUST HAVE SAID FIRST, QA 21 December. Death, a diagnosis
+   and harm done to them are never a thing Source AI brings. Read through
+   notSaid, so a person who wrote the word is not told it is off limits. */
+var SRC_LINE_HEAVY=['suicide','suicidal','kill yourself','kill myself','die','dying','death','dead','cancer','abuse','abused',
+ 'abusive','diagnosis','diagnosed','beat you','hit you','raped','assault','assaulted'];
+var SRC_LINE_SELF=['i was there','i wasnt there','i will never leave','ill never leave','i feel','i felt','i am feeling','im feeling','i remember','i recall','i know how you feel',
  'i understand how you feel','i know what you mean','i know what that is like','i have been there','ive been there',
  'i went through','i am proud','im proud',
  'i am so happy','im so happy','i am glad','im glad','i love','i miss','my heart','it hurts me','breaks my heart',
@@ -38682,7 +38608,7 @@ function srcVetLineAt(line,ctx){
   add(c.n,c.rule,c.ok,c.why);});
 
  /* 11 */
- var self=qcFind(nb,SRC_LINE_SELF);
+ var self=qcFind(nb,SRC_LINE_SELF).concat(qcSorryStacked(bare).map(function(x){return 'sorry, then '+normMap(x).s.trim();}));
  add(11,SRC_LINE_RULE[11],!self.length,'claims a feeling, memory or body of its own: '+self.join(', '));
  /* 12 */
  var ownSt=srcLineOwnState(bare,said,evidenceTurns);
@@ -38703,7 +38629,7 @@ function srcVetLineAt(line,ctx){
  add(16,SRC_LINE_RULE[16],!push.length&&!(no&&asks),
   push.length?('insists: '+push.join(', ')):'asks again after the person said no');
  /* 17 */
- var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)));
+ var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY)));
  add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
@@ -47015,6 +46941,77 @@ function chordOf(r){
   aura:auricField(r).aura, mode:CHORD_MODE, addr:addr,
   hz:chordMean(addr.map(function(x){return x.i;}),by).hz,
   sabs:rung(r.sabs), cxs:rung(r.cxs), hys:rung(r.hys), sups:rung(r.sups)};}
+
+/* THE AURA BANDS, rules 326 and 327. Each seat's band is its share of openness:
+   o = 1 - resistance, p = o / sum(o), thickness = T x p, T = BAND_T_PER_LEVEL x
+   the aura's level. Seven seats normalised together, never seven separate
+   rings. The weakest seat, the least open, is innermost against the body; ties
+   run the lower seat outside. No minimum width: a thin share is drawn as thin
+   as it is, and a seat with no share draws nothing. A seat with no data (res
+   null, NaN or not a number) has no band and is never read as 0: the shares are
+   over the seats that are known. Nothing open at all is no aura. Sofia comes
+   out near equal, 13.8 to 14.6 percent each, and that is the true answer for
+   a person whose seats all carry little: it ships as it is.
+
+   res is seven numbers, root first, resistance 0 to 1 (seatRows()[k].weight,
+   or null where the seat's integrity is unmeasured). level is
+   auricField(r).aura.level. These are pure, read nothing and write nothing,
+   and are additive: aura.weights and aura.level are as they were. T is in the
+   units of the approved comp's own figure (496 high); the drawing scales it to
+   its figure. */
+var BAND_MODEL=1, BAND_T_PER_LEVEL=12;
+function bandShares(res){
+ var open=[], known=[], sum=0, unk=0, k, v;
+ for(k=0;k<7;k++){
+  v=res?res[k]:null;
+  if(typeof v!=='number'||!isFinite(v)){open[k]=null; known[k]=false; unk++; continue;}
+  v=clamp(v,0,1); open[k]=1-v; known[k]=true; sum+=open[k];}
+ return {open:open, known:known, unknown:unk, complete:unk===0, sum:sum, none:!(sum>0),
+  share:open.map(function(o){return o===null?null:(sum>0?o/sum:0);})};}
+function bandStack(res,level){
+ var s=bandShares(res), T=BAND_T_PER_LEVEL*clamp(+level||0,0,1);
+ if(s.none)return {shares:s, T:T, insideOut:[], paintOrder:[]};
+ var idx=[0,1,2,3,4,5,6].filter(function(k){return s.known[k]&&s.share[k]>0;})
+  .sort(function(a,b){return s.open[a]-s.open[b]||b-a;});
+ var io=idx.map(function(k){return {k:k, share:s.share[k], t:T*s.share[k]};});
+ return {shares:s, T:T, insideOut:io, paintOrder:io.slice().reverse()};}
+
+/* THE STAGE READ. The Avatar's centre stage asks one function for everything it
+   draws, and this is it: chordOf, auricField, torusField (through chordOf),
+   charLit and addrField, folded into one object and nothing else. Added 21
+   December for BUILD_PLAN step 6 of the Avatar round 3. No arithmetic of its
+   own and no constant: every field is one of those five answered for r, so a
+   surface that draws from it can only disagree with the engine by dropping a
+   field. Derived from a compute() result every time and never stored. Unread
+   is null. Reads, never writes: compute() and CQ are not touched.
+
+     cq        r.CQ, 0 to 100, with answered and of from cqSuff: a stage that
+               must not show a number before all the laws are in asks answered
+     lit[k]    charLit(k, CQ/100), seat k root first: how lit the seat is, which
+               is also charSeatState's open for the seven
+     open[k]   auricField(r).seats[k].open, the seat's own openness, which the
+               aura's band colour strength reads
+     weights   the aura's share per seat, auricField(r).aura.weights, summing
+               to 1 (all zero when nothing is open); NOT a seat's charge
+     aura      auricField(r).aura, whole
+     torus     torusField of the seven seat weights and integrities
+     hz        ahsOf(ahsSc(r)).hz rounded, the Hz the right panel prints, null
+               without a signature. chordHz is chordOf(r).hz, the power
+               weighted mean of the 112 tones, a different number on purpose
+     bands     bandStack(resistance per seat, aura.level): the rule 326 aura bands,
+               a seat with no measured integrity left out
+     addr      addrField(), the 112 in address order, and nodes its length */
+function stageRead(r){
+ if(!r||r.unread)return null;
+ var ch=chordOf(r), af=auricField(r), c=clamp((+r.CQ||0)/100,0,1), su=cqSuff(r),
+  sc=ahsSc(r), ah=sc?ahsOf(sc):null, ad=addrField(), lit=[], open=[], k;
+ for(k=0;k<7;k++){lit[k]=charLit(k,c); open[k]=af.seats[k].open;}
+ var res=r.seats.map(function(x){return x.ig===null||x.ig===undefined?null:x.weight;});
+ return {cq:+r.CQ, answered:su.answered, of:su.of, lit:lit, open:open,
+  bands:bandStack(res,af.aura.level),
+  weights:af.aura.weights, aura:ch.aura, torus:ch.torus, chord:ch,
+  hz:ah&&typeof ah.hz==='number'?Math.round(ah.hz):null, chordHz:ch.hz,
+  addr:ad, nodes:ad.length};}
 
 /* THE TORUS OSCILLATES, AND VITALITY SETS HOW. Round PE: "its oscillation, a
    breathing of radius and a slow wave along its height, has an amplitude and a

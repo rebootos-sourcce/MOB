@@ -837,7 +837,10 @@ async function gate(browser,file,ok){
       next door, leaves STV.dash on and only the Story door clears it */
    if(t.k===TAB.STORY)STV.dash=false;
    setTab(t.k); render(); await new Promise(z=>setTimeout(z,60));
-   const secs=[...document.querySelectorAll('#rpanel>.lsec')].filter(vis).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+   /* the plate (display:contents on the Insight frame, head.html) draws that frame's header in the
+      grid's first row and has no box of its own, so the frame is seen through its header */
+   const box=e=>getComputedStyle(e).display==='contents'?(e.querySelector('.lsec-hd')||e):e;
+   const secs=[...document.querySelectorAll('#rpanel>.lsec')].filter(e=>vis(box(e))).sort((a,b)=>box(a).getBoundingClientRect().top-box(b).getBoundingClientRect().top);
    const you=document.querySelector('#rpanel .lsec[data-sec="you"]'), h=document.getElementById('sumhello');
    const rungs=[...document.querySelectorAll('#inspath .ich-r')];
    out.push({nm:t.nm, aside:t.k===TAB.STORY||t.k===TAB.REFLECT||t.k===TAB.SUMMARY, col:vis(document.getElementById('rcol')), first:secs.length?secs[0].getAttribute('data-sec'):'',
@@ -1226,6 +1229,52 @@ async function gate(browser,file,ok){
   ok(an.length===2&&an[0].t==='Presence'&&an[1].t==='Anticipation'&&an.every(x=>x.n===1&&x.ws==='nowrap'&&x.dot==='rgb(143, 136, 129)'),w+': POLES Presence \u00b7 Anticipation breaks only between the poles, each pole whole and held nowrap, the dot the quiet grey, '+JSON.stringify(an));
   ok(q.errs.length===0,w+': no page error, '+JSON.stringify(q.errs.slice(0,2)));
   await q.context().close();}
+
+ /* PLATE: every page with an Insight panel wears the one approved plate, 21 December. Rule 284: "the
+    Insight panel is the approved blue plate." Field and Body, the Compass and the Avatar had it; the
+    Summary, Intake, Analytics, Achievements, Energetics and Games drew an older header (a small
+    document icon, 12 px word, 52 px bar, no CQ door). Each is read at 1920 against the Field: the
+    header bar's height and the word's size, the plate's own ground, the CQ door drawn as the dark
+    button with its lens, and the Chain's rows laid out as the plate's grid. The Summary keeps no CQ door, by the standing ruling in
+    EVERYWHERE (Source AI talks in place there, ui/sumtalk.js). */
+ {const q=await open(browser,file,1920,1080);
+  const rows=await q.evaluate(async()=>{
+   loadP(PERSON('Lance 15')); const out={};
+   for(const k of ['FIELD','ENERGY','COMPASS','INTAKE','ENERGETICS','SUMMARY','ANALYTICS','ACHIEVE','QUESTIONS','GAMES']){
+    setTab(TAB[k]); S.pin=null; rdClose(); render(); await new Promise(r=>setTimeout(r,300));
+    const rp=document.getElementById('rpanel'), hd=rp.querySelector(':scope>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd');
+    const sp=hd&&hd.querySelector('span'), hello=document.getElementById('sumhello'), lens=hello&&hello.querySelector('svg.cqi');
+    const box=e=>{if(!e)return null; const r=e.getBoundingClientRect(); return r.width>0&&r.height>0?[Math.round(r.width),Math.round(r.height)]:null;};
+    const cs=e=>e?getComputedStyle(e):null, ch=rp.querySelector('.ich-r');
+    out[k]={hdH:hd?Math.round(hd.getBoundingClientRect().height):0,word:sp?cs(sp).fontSize+'|'+cs(sp).fontWeight:'',
+     icon:hd?[...hd.querySelectorAll('svg')].filter(s=>box(s)).length:-1,
+     door:box(hello),doorBg:cs(hello)&&cs(hello).backgroundColor,lens:box(lens),
+     panel:cs(rp).display+'|'+cs(rp).height,rowGrid:ch?cs(ch).display:'',tab:document.body.className.match(/tab-[a-z]+/)[0]};}
+   setTab(TAB.FIELD); render(); return out;});
+  const F=rows.FIELD, bad=[];
+  for(const k of Object.keys(rows)){const r=rows[k];
+   if(r.hdH!==F.hdH||r.word!==F.word||r.icon!==0||(k!=='SUMMARY'&&(!r.door||r.doorBg!==F.doorBg||!r.lens||r.lens[0]!==F.lens[0]))||r.panel!==F.panel||(r.rowGrid&&r.rowGrid!=='grid'))bad.push(k+' '+JSON.stringify(r));}
+  ok(F.hdH>0&&parseFloat(F.word)>=20&&F.lens&&bad.length===0,
+   '1920: PLATE every page with an Insight panel wears the approved plate, the Field is the measure, '+JSON.stringify({field:F,off:bad.slice(0,3)}));
+  await q.context().close();}
+
+ /* RULE 322 (21 December): Insight is text that describes the person. No icon, ring or image inside the reading, its
+    paragraphs at 17 px, and words on Sofia from the real engine. No digits in the Field and Body readings. (The Avatar's
+    reading still quotes figures, and the Compass draws station icons; both are named open, not tested here.) */
+ {const q=await open(browser,file,1920,1080);
+  const rd=await q.evaluate(async()=>{
+   for(let i=0;i<PEOPLE.length;i++)if(/Sofia/.test(PEOPLE[i].nm)){loadP(i);break;}
+   const out={}; const seen=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none';};
+   for(const k of ['FIELD','ENERGY','INTAKE']){
+    setTab(TAB[k]); S.pin=null; rdClose(); render(); await new Promise(r=>setTimeout(r,300));
+    const ps=[...document.querySelectorAll('#insight .ins-p')];
+    out[k]={n:ps.length,fs:[...new Set(ps.map(e=>getComputedStyle(e).fontSize))].join(','),words:ps.map(e=>e.innerText).join(' ').trim().length,
+     icons:[...document.querySelectorAll('#insight svg,#insight img,#insight .ins-ring')].filter(seen).length,
+     digits:(ps.map(e=>e.innerText).join(' ').match(/\d/g)||[]).length};}
+   setTab(TAB.FIELD); render(); return out;});
+  const bad322=Object.keys(rd).filter(k=>{const r=rd[k]; return r.n<1||r.fs!=='17px'||r.words<40||r.icons>0||(k!=='INTAKE'&&r.digits>0);});
+  ok(bad322.length===0,'1920: READING322 the Insight reading is text only, 17px, with words on Sofia (Field, Body, Avatar; no digits in Field and Body), '+JSON.stringify(rd));
+  await q.context().close();}
 }
 
 /* ============================================================
@@ -1292,6 +1341,7 @@ const MUT=[
  ['release-ignores-marks',"if(marks.length){\n  var x=insightReleaseSet(marks,r,ctx);","if(false){\n  var x=insightReleaseSet(marks,r,ctx);",'RELEASE: with only a part marked'],
  ['back-forgets-the-screen',"if(INS_OUT&&e.page<INS_OUT.pages.length)insSync(e.page,e.sub<(INS_SUBS[e.page]||1)?e.sub:0);","",'BACK: back through two levels'],
  ['explore-keeps-no-trail',"if(from&&!same)INS_HIST.push(from);","",'EXPLORE: a press on a part'],
+ ['games-off-the-plate','tab-games) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:20px;line-height:26px','tab-gamez) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:20px;line-height:26px','1920: PLATE'],
  ['rail-overflows-390','.ins-rd{position:relative;outline:none;border-radius:var(--r-xs);','.ins-rd{position:relative;outline:none;border-radius:var(--r-xs);min-width:900px;','390: the rail fits'],
 ];
 
