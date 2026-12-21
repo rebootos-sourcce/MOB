@@ -1729,10 +1729,6 @@ function helpSheet(){
  var k=densGet(); if(k)document.body.classList.add('dens-'+k);
  densPaint();})();
 
-/* ---- UNDO ----
-   The control names what it will take back and disappears when there is
-   nothing to take back, because a permanently disabled button is furniture
-   and a button labelled only "undo" makes a person guess. */
 /* ---- THE BOOT CLEARS ITSELF ----
 
    The fade is CSS and the removal is not: an element at opacity 0 still
@@ -2227,79 +2223,3 @@ function paintTabEdge(){
  addEventListener('load',paintTabEdge);
  if(typeof requestAnimationFrame==='function')
   requestAnimationFrame(function(){requestAnimationFrame(paintTabEdge);});})();
-function paintUndo(){
- var b=$('undobtn'), f=$('redobtn'), w=$('histpair');
- if(!b)return;
- var n=undoDepth(), what=undoPeek();
- var m=(typeof redoDepth==='function')?redoDepth():0;
- var fwd=(typeof redoPeek==='function')?redoPeek():null;
- b.hidden=(n===0);
- /* THE ARROW CARRIES IT, and the name goes where a name belongs. Ruled: just
-    the arrows. What the step will take back is still written, on every
-    repaint, as the accessible name and the tooltip, so a screen reader and a
-    hover both get the sentence the label used to print. */
- if(n){ var ub='Back. Takes back '+what+'. '+n+' step'+(n===1?'':'s')+' available.';
-  b.title=ub; b.setAttribute('aria-label',ub); }
- if(f){ f.hidden=(m===0);
-  if(m){ var rb='Forward. Puts back '+fwd+'. '+m+' step'+(m===1?'':'s')+' forward.';
-   f.title=rb; f.setAttribute('aria-label',rb); } }
- /* the pair only exists while there is history in either direction. Two
-    permanently disabled arrows in the bar are furniture, which is the same
-    reason the single control was hidden when the stack was empty. */
- if(w)w.hidden=(n===0&&m===0);}
-(function(){
- /* one settle for both directions. The field changed underneath everything,
-    so the whole surface repaints and the person is told what moved rather
-    than left to spot it. */
- function settle(msg){
-  syncCh(); if(typeof syncLw==='function')syncLw();
-  if(typeof syncSoul==='function')syncSoul();
-  /* AND IT SAYS WHETHER THE MOVE WAS SAVED. The save's answer was thrown
-     away and the line was always ok, so on a store that refused the write
-     the person read "Took back" and a reload brought the change back. */
-  saveYou(); var saved=(typeof pSave==='function')?pSave():true;
-  /* AND THE DEBOUNCED WRITE saveYou SET GOING IS THIS SAME WRITE, the defect
-     the Story commit already closed at its own pSave. persistNow is
-     saveProfile then pPersist, which pSave just did, so its timer could only
-     write the record again; on a refusing store it fired after this settle had
-     said so and put statusSaved's line over it, and the person heard refuse
-     twice for one refused Ctrl+Z, measured with a spy on sfx: settle's at the
-     press and persistNow's from the timer 3.3 s later, past refuse's own 1200
-     ms gap because render() on a loaded record ran that long in between. The
-     refusal kept is settle's, because it names the move that was not saved. */
-  if(typeof YOU_T!=='undefined'&&YOU_T){clearTimeout(YOU_T);YOU_T=null;}
-  render(); paintUndo();
-  if(saved){status(msg,'ok');return true;}
-  var st=(typeof saveState==='function')?saveState():{};
-  status(msg+(st.err==='NotARecord'?' Nothing saved on a worked example.'
-   :' Not saved. Storage is full or blocked, so a reload brings it back.'),'fail');
-  return false;}
- /* THE LATCH SOUNDS ONLY ON A MOVE THAT WAS KEPT. Both handlers played undo
-    and kept after settle whatever it answered, so on a store that refused the
-    write the press was heard as a success. Measured with a spy on sfx and a
-    setItem throwing QuotaExceededError: the first Ctrl+Z played refuse and
-    undo in the same millisecond, and a second one inside refuse's 1200 ms gap
-    played undo alone, so the refusal was not heard at all and the latch told
-    the person it had landed. A refused save is heard once, from status, as
-    refuse. */
- var b=$('undobtn');
- if(b)b.onclick=function(){
-  var u=undoPop();
-  if(!u){paintUndo();return;}
-  if(settle('Took back '+u.nm+'.')&&typeof sfx==='function')sfx('undo');};
- var f=$('redobtn');
- if(f)f.onclick=function(){
-  var u=(typeof redoPop==='function')?redoPop():null;
-  if(!u){paintUndo();return;}
-  if(settle('Put back '+u.nm+'.')&&typeof sfx==='function')sfx('kept');};
- /* the usual chords, because a person who wants either one reaches for them */
- addEventListener('keydown',function(e){
-  if(!(e.metaKey||e.ctrlKey))return;
-  var k=e.key.toLowerCase();
-  if(k!=='z'&&k!=='y')return;
-  var t=e.target&&e.target.tagName;
-  if(t==='INPUT'||t==='TEXTAREA')return;   /* let the field have its own */
-  var fwd=(k==='y')||(k==='z'&&e.shiftKey);
-  e.preventDefault();
-  var el=$(fwd?'redobtn':'undobtn');
-  if(el&&!el.hidden)el.onclick();});})();

@@ -855,8 +855,7 @@ function stRender(){
      CLEAR IS GONE, round of 29 October, the same line as the text field:
      "get rid of the text field, the arrow plus clear." Clear wrote ST_TEXT
      back to empty; there is no hand typed text to clear any more, only
-     turns landed by srcTurnCommit, and undo already carries the way back
-     past a turn that should not have landed (undoPush, engine/undo.js). */
+     turns landed by srcTurnCommit. */
   +'<div class="st-bar'+(STV.crisis&&!STV.chat?' st-bar-crx':'')+'">'
    /* the second door, at the foot, where the person finishes: see the crisis
       line above. */
@@ -1846,11 +1845,9 @@ function stCommit(){
     pulls every charge down on coherent language even when k is 0, so calling
     it here would still move the field on words the sniffer read as nothing
     in particular. The entry is kept; the field is not touched at all, and
-    undoPush only runs for the branch that can actually be undone. */
+    the write below only runs for the branch that found something. */
  if(again){k=last.imprints; bands=last.bands; kept=STV.lastFound;}
  if(k&&!again){
-  /* the field is about to change and until now there was no way back */
-  undoPush('committing the story');
   applyStory(ST_TEXT,vkept); applyStoryAddr(ST_TEXT,vkept,placed);
   var counterText=storyTextForCounters(ST_TEXT,vkept);
   verpApply(counterText); leanApply(counterText);
@@ -8177,6 +8174,7 @@ function stMic(){
   if(turn){var timing=srcTimingStart(endpoint);
    srcTimingMark('transcriptFinal',timing);var nod=srcNodSay(fin,timing);srcTurnCommit(fin,timing);srcNodAfter(nod);}
   if(turn||live!==ST_LIVE){clearTimeout(ST_EARLY_T); ST_EARLY_T=live.trim()?setTimeout(early,ST_EARLY_MS):0;}
+  if(!turn&&live!==ST_LIVE)stHeardArm(live); else if(turn){clearTimeout(ST_HEARD_T); ST_HEARD_LAST='';}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
      was a whole render of the page */
@@ -9059,6 +9057,40 @@ var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
    exactly as before. ST_REC_EARLY maps a result index to the words already
    taken from it; ST_LIVE_IDX is which indices the open interim is made of. */
 var ST_EARLY_MS=1500, ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
+/* A SIGN THAT HE WAS HEARD, 350 ms AFTER THE WORDS STOP CHANGING, 20 December,
+   CQ felt speed. Measured in tests/talkheard.js against the build from before
+   this: from the last interim word the page showed nothing at all until the
+   turn landed, 1500 ms on in the early path (ST_EARLY_MS) and later than that
+   when the service holds its final, and the audible nod (ui/srcnod.js) waits
+   on that same landing and is skipped altogether on a cold first turn, a turn
+   of one word and any turn inside the nod's gap. A person who has stopped
+   talking and sees and hears nothing for a second and a half says it again.
+   This is the status line's, because the pill's own look is the design
+   thread's (shell/head.html) and a status line moves no pixel of layout. It
+   is said once per set of words, never on a sentence left open (the same
+   ST_EARLY_OPEN test the early landing keeps, a person mid thought is not
+   being cut in on), never while a line plays or the recording is held, and
+   never on a safety turn, where the one thing said is the safety line. It
+   says nothing about what was understood. */
+/* A FAILURE ON THE BAR IS NEVER REPLACED BY THESE TWO LINES. tests/talkloop.js
+   caught it on the first push: a written reply that failed puts its reason
+   on the bar with a hover, the device's own answer is spoken straight after,
+   and the microphone-off line then took the bar and the hover with it. The
+   reason is the one thing on the bar a person may need to read. */
+function stFailShown(){
+ var e=document.getElementById('status'); return !!e&&!!e.textContent&&e.getAttribute('data-kind')==='fail';}
+var ST_HUSH_SAY='The microphone is off while Source AI speaks.';
+var ST_HEARD_MS=350, ST_HEARD_T=0, ST_HEARD_LAST='';
+function stHeardArm(live){
+ clearTimeout(ST_HEARD_T);
+ var v=String(live||'').trim(); if(!v||ST_HEARD_LAST===v)return;
+ var rec=ST_REC;
+ ST_HEARD_T=setTimeout(function(){
+  if(rec!==ST_REC||ST_HUSH||!ST_WANT_LISTEN||!ST_REC_ON||STV.typed)return;
+  if(String(ST_LIVE||'').trim()!==v||ST_EARLY_OPEN.test(v))return;
+  if(SRC_VOICE.el||SRC_NOD.el||srcSafe(v)||stSafe())return;
+  if(stFailShown())return;
+  ST_HEARD_LAST=v; status('Heard you.');},ST_HEARD_MS);}
 /* AND NEVER ON A SENTENCE LEFT OPEN. Words that end on "my", "the", "and",
    "with" and their like are a person mid thought, however long the pause,
    so those wait for the service's own final exactly as before. tests/
@@ -9155,7 +9187,15 @@ function srcMicDoor(v){
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
-  if(ST_HUSH)return; ST_HUSH=true; ST_LIVE=''; clearTimeout(ST_EARLY_T);
+  if(ST_HUSH)return; ST_HUSH=true; ST_LIVE=''; clearTimeout(ST_EARLY_T); clearTimeout(ST_HEARD_T);
+  /* THE MICROPHONE IS OFF FOR THE LENGTH OF HER LINE AND THE TAIL AFTER IT
+     (SRC_TAIL_MS), and until 20 December nothing said so: measured, a
+     sentence begun in that window was dropped while the page looked as if it
+     listened (CQ analysis T1). The line says why it is quiet, in the status
+     channel because the pill's look is the design thread's, and is taken
+     down when the hold lifts, only if it is still the line on screen. Not
+     under the safety door, which says its one line and nothing beside it. */
+  if(ST_WANT_LISTEN&&!stSafe()&&!stFailShown())status(ST_HUSH_SAY);
   if(ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;
@@ -9169,6 +9209,7 @@ function stHushLift(){
  SRC_VOICE.tail=0;
  if(!ST_HUSH)return;
  ST_HUSH=false;
+ {var he=document.getElementById('status'); if(he&&he.textContent===ST_HUSH_SAY)status('');}
  if(!ST_WANT_LISTEN||!ST_REC||ST_REC_ON)return;
  try{ stMicGo(); stRender(); }
  catch(err){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender();

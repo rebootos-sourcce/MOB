@@ -2206,12 +2206,6 @@ function relCoolDown(){
  /* and the harmonic signature, AVF-39, for the same reason: the card says
     how far it moved across this write, so its before is read here */
  RUN.ahs0=relAhsOf(_pre); RUN.ahs1=null;
- /* the release empties addresses and installs their opposites. it is the
-    largest single write this product makes and it had no way back. */
- /* A refused durable save is not a new undoable change. Preserve both
-    record-scoped stacks until the existing record writer accepts the run. */
- var historyKey=undoRec(), undoBefore=undoList().slice(), redoBefore=redoList().slice();
- undoPush((RUN.rerun?'the rerun at ':'the release at ')+(RUN.queue.length?RUN.queue.length+' addresses':'no addresses'));
  var freed=0;
  RUN.queue.forEach(function(n){
   var w0=n.sq*10;                                   /* weights are 0 to 100 here */
@@ -2305,7 +2299,7 @@ function relCoolDown(){
      the answered laws at its address's seat by LIFT_R of what is left. Only
      new ground: the meter has just said which keys those are, so a rerun of
      ground already open is free and moves nothing, exactly as it spends
-     nothing. After undoPush above, so taking the release back takes this too. */
+     nothing. */
   RUN.lift=releaseWork(CURP,(RUN.meter&&RUN.meter.fresh)||[]);
   /* A first is a dated fact about the work. Recorded here because this is
      the one place that knows an address was opened for the first time, and
@@ -2357,9 +2351,6 @@ function relCoolDown(){
       loadProfile rebuilds S from the restored record, so the card keeps the
       run and the record and the reading both stay where they were. */
    loadProfile(CURP);
-   /* Undo and Redo are tentative too. Do not retain an entry for the
-      unsaved run or discard the branch that preceded it. */
-   UNDO[historyKey]=undoBefore; REDO[historyKey]=redoBefore;
    RUN.recordRestored=true;
   }catch(e){ RUN.recordRestored=false; }
  }

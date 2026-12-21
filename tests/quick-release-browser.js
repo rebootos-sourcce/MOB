@@ -581,11 +581,10 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
        RUN.phase='run';RUN.idx=projection.idx;RUN.pass=projection.pass;RUN.halted=projection.halted;
        if(!qrSameKeys(relSettlementSlice().keys,projection.keys))return {ok:false,why:'native prefix',mode};
        const tally=relCounts(),save=pSaveSnap;
-       const undo0=JSON.stringify([undoList(),redoList()]);
        try{if(mode==='refused')pSaveSnap=()=>false;relCoolDown();}finally{pSaveSnap=save;}
        const opened=(CURP.meter.unique||[]).filter(k=>!keys.includes(k));
        const oldMeter=JSON.parse(before);
-       const ok=mode==='refused'?RUN.saved===false&&RUN.recordRestored===true&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work&&JSON.stringify([undoList(),redoList()])===undo0:
+       const ok=mode==='refused'?RUN.saved===false&&RUN.recordRestored===true&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work:
         RUN.saved===true&&qrSameKeys(opened,projection.keys)&&RUN.reach===projection.reach&&
         CURP.meter.relLines===(oldMeter.relLines||0)+tally.said&&CURP.meter.truthLines===(oldMeter.truthLines||0)+tally.put;
        report.push({mode,ok,reach:projection.reach,saved:RUN.saved});
@@ -620,21 +619,16 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      const ids=compute().carrying.slice(0,2).map(n=>n.i);
      const before=JSON.stringify(CURP.meter);
      const work=JSON.stringify(CURP.work);
-     // Seed a real redo branch without changing the current field.
-     undoPush('fixture prior change'); undoPop();
-     const history=JSON.stringify([undoList(),redoList()]);
-     const hadRedo=redoDepth()>0;
      relPick(ids);
      if(!RUN.plan.length){relClose();return {ok:false,why:'fixture plan'};}
      RUN.phase='run';RUN.idx=0;RUN.pass=1;RUN.halted=true;
      const save=pSaveSnap;
      try{pSaveSnap=()=>false;relCoolDown();}
      finally{pSaveSnap=save;}
-     const result={ok:RUN.saved===false&&RUN.recordRestored===true&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,saved:RUN.saved,restored:RUN.recordRestored,historyRestored:hadRedo&&JSON.stringify([undoList(),redoList()])===history};
+     const result={ok:RUN.saved===false&&RUN.recordRestored===true&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,saved:RUN.saved,restored:RUN.recordRestored};
      relClose();return result;
     });
     ok(refused.ok,tag+'native refused save restores local meter and work '+JSON.stringify(refused));
-    ok(refused.historyRestored,tag+'native refused save preserves prior Undo and Redo history');
     await p.reload({waitUntil:'load'});
     await p.waitForFunction(()=>document.documentElement.getAttribute('data-boot')==='ok',null,{timeout:30000});
     await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});

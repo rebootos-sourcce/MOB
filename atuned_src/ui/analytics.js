@@ -434,8 +434,7 @@ function anaTmPaint(r,animate){
    /* the afterglow: a cell whose real figure came DOWN (not merely one whose
       pixels shrank on a resize, which this is never called for) keeps a
       thin outline at its old rectangle, its own colour, fading over 4
-      seconds, exactly the promise ui/sound.js's own undo/redo latch keeps
-      in sound: nothing is deleted, the record of where it was just fades */
+      seconds, nothing is deleted, the record of where it was just fades */
    items.forEach(function(it){
     var a=prev[it.nm]; if(!a||a.v==null||!(it.v<a.v-1e-9))return;
     var g=document.createElement('span');

@@ -8450,104 +8450,6 @@ var f = exprFill(e.nm);
 return { nm: e.nm, sh: e.sh, b: e.b, fill: f, leak: 10 - f };
 });
 }
-const UNDO_MAX = 0;
-function undoRec() { return (typeof CURP !== 'undefined' && CURP && CURP.id) ? CURP.id : '_'; }
-var UNDO = {};
-function undoList() { var k = undoRec(); return UNDO[k] || (UNDO[k] = []); }
-var REDO = {};
-function redoList() { var k = undoRec(); return REDO[k] || (REDO[k] = []); }
-function undoState() {
-var c = {}, o = {}, l = {};
-CHARGES.forEach(function (k) { c[k] = S.charge[k]; o[k] = S.replace[k] || 0; });
-SINAMES.forEach(function (k) { l[k] = S.law[k]; });
-var wk = (typeof CURP !== 'undefined' && CURP && CURP.work) ? JSON.parse(JSON.stringify(CURP.work)) : null;
-var sd = (typeof CURP !== 'undefined' && CURP) ? (CURP.seed ? JSON.parse(JSON.stringify(CURP.seed)) : null) : undefined;
-var mt = (typeof CURP !== 'undefined' && CURP) ? (CURP.meter ? JSON.parse(JSON.stringify(CURP.meter)) : null) : undefined;
-var hs = (typeof CURP !== 'undefined' && CURP && Array.isArray(CURP.history)) ? CURP.history.slice() : undefined;
-var rc = (typeof CURP !== 'undefined' && CURP && CURP.id && typeof rcptLive === 'function') ? rcptLive(CURP.id) : undefined;
-var rh = (typeof CURP !== 'undefined' && CURP && CURP.relhit && Array.isArray(CURP.relhit.log)) ? CURP.relhit.log.length : 0;
-return { charge: c, replace: o, law: l, work: wk, seed: sd, meter: mt, history: hs, rcpt: rc, rh: rh,
-addr: Object.assign({}, S.addr || {}),
-doms: S.doms.slice(), arcs: S.arcs.slice(), roots: S.roots.slice(),
-dom: S.dom, a1: S.a1, a2: S.a2 };
-}
-function undoPush(label) {
-var U = undoList();
-U.push({ s: undoState(), nm: label || 'the last change', t: new Date().toISOString() });
-if (UNDO_MAX > 0) {
-while (U.length > UNDO_MAX)
-U.shift();
-}
-REDO[undoRec()] = [];
-return U.length;
-}
-function undoDepth() { return undoList().length; }
-function undoPeek() { var U = undoList(); return U.length ? U[U.length - 1].nm : null; }
-function redoDepth() { return redoList().length; }
-function redoPeek() { var R = redoList(); return R.length ? R[R.length - 1].nm : null; }
-function undoClear() { UNDO = {}; REDO = {}; }
-function undoApply(s) {
-CHARGES.forEach(function (k) {
-S.charge[k] = (s.charge[k] !== undefined) ? s.charge[k] : 0;
-S.replace[k] = (s.replace[k] !== undefined) ? s.replace[k] : 0;
-});
-SINAMES.forEach(function (k) { if (s.law[k] !== undefined)
-S.law[k] = s.law[k]; });
-if (s.work != null && typeof CURP !== 'undefined' && CURP)
-CURP.work = JSON.parse(JSON.stringify(s.work));
-if (s.seed !== undefined && typeof CURP !== 'undefined' && CURP)
-CURP.seed = s.seed ? JSON.parse(JSON.stringify(s.seed)) : null;
-if (s.meter !== undefined && typeof CURP !== 'undefined' && CURP)
-CURP.meter = s.meter ? JSON.parse(JSON.stringify(s.meter)) : s.meter;
-if (Array.isArray(s.history) && typeof CURP !== 'undefined' && CURP)
-CURP.history = s.history.slice();
-if (Array.isArray(s.rcpt) && typeof CURP !== 'undefined' && CURP && typeof rcptRestore === 'function')
-rcptRestore(CURP.id, s.rcpt);
-if (s.addr && typeof s.addr === 'object')
-S.addr = Object.assign({}, s.addr);
-S.doms = s.doms.slice();
-S.arcs = s.arcs.slice();
-S.roots = s.roots.slice();
-S.dom = s.dom;
-S.a1 = s.a1;
-S.a2 = s.a2;
-buildSoul();
-suscAll();
-}
-function redoPop() {
-var R = redoList();
-if (!R.length)
-return null;
-var e = R.pop();
-undoList().push({ s: undoState(), nm: e.nm, t: e.t, voided: e.voided || [] });
-undoApply(e.s);
-return { nm: e.nm, t: e.t, unvoided: undoVoid(e.voided, false) };
-}
-function undoVoid(sids, v) {
-var done = [];
-if (typeof CURP === 'undefined' || !CURP || typeof relHitVoid !== 'function')
-return done;
-(sids || []).forEach(function (sid) {
-var r = relHitVoid(CURP, sid, v);
-if (r && r.ok && !r.noop)
-done.push(sid);
-});
-return done;
-}
-function undoPop() {
-var U = undoList();
-if (!U.length)
-return null;
-var e = U.pop();
-var sids = [];
-if (typeof CURP !== 'undefined' && CURP && typeof relHitSince === 'function' && e.s && typeof e.s.rh === 'number')
-sids = relHitSince(CURP, e.s.rh);
-(e.voided || []).forEach(function (sid) { if (sids.indexOf(sid) < 0)
-sids.push(sid); });
-redoList().push({ s: undoState(), nm: e.nm, t: e.t, voided: sids });
-undoApply(e.s);
-return { nm: e.nm, t: e.t, voided: undoVoid(sids, true) };
-}
 function suscAll() {
 const rootsIn = [...new Set(S.doms.map(d => DOMAINS[d].r).concat(S.roots))];
 const aff = [...new Set(rootsIn.flatMap(rn => AFFIN[rn] || []))];
@@ -16468,13 +16370,6 @@ if (!any)
 return { ok: true, noop: true };
 var ev = ('o' + (log.length + 1) + '_' + sid).slice(0, 80);
 return rhAppend(p, Object.assign({ ev: ev, kind: 'outcome', sid: sid }, line), now);
-}
-function relHitVoid(p, sid, v, now) { return relHitOutcome(p, sid, { void: v !== false }, now); }
-function relHitSince(p, seq) {
-var R = rhOf(p);
-if (!R)
-return [];
-return R.log.filter(function (e) { return e.kind === 'execute' && e.seq > (seq | 0); }).map(function (e) { return e.sid; });
 }
 var RH_HEARD = (function () {
 var by = {}, words = {};
@@ -30792,9 +30687,6 @@ insightText: insightText, INS_HEAD: INS_HEAD, INS_MAX: INS_MAX, INS_LIST: INS_LI
 INS_WORD: INS_WORD, INS_CAP: INS_CAP, patFam: patFam, patSeat: patSeat, leaves: leaves,
 insTogether: insTogether, insightEvidence: insightEvidence, insightScope: insightScope, insightPatternCascade: insightPatternCascade,
 insightConversationContext: insightConversationContext, insightConversationAnswer: insightConversationAnswer,
-undoPush: undoPush, undoPop: undoPop, undoDepth: undoDepth,
-redoPop: redoPop, redoDepth: redoDepth, redoPeek: redoPeek,
-undoPeek: undoPeek, undoClear: undoClear, UNDO_MAX: UNDO_MAX,
 avatarBlank: avatarBlank, avatarValid: avatarValid, avatarDue: avatarDue,
 avatarStatus: avatarStatus, avatarPairId: avatarPairId, avatarEnsureIds: avatarEnsureIds,
 avatarNewId: avatarNewId, avatarReview: avatarReview, avatarMoveSide: avatarMoveSide,
@@ -31121,7 +31013,7 @@ meterHeavyMark: meterHeavyMark, meterHeavyText: meterHeavyText, meterHeavyOrder:
 meterHeavyWithdraw: meterHeavyWithdraw, meterHeavyDisp: meterHeavyDisp, meterHeavyBack: meterHeavyBack,
 METER_FIELDS: METER_FIELDS, METER_RETIRED: METER_RETIRED, meterFieldsWhy: meterFieldsWhy,
 meterSaidCheck: meterSaidCheck, meterLedgerCheck: meterLedgerCheck, relWritePart: relWritePart,
-relHitOutcome: relHitOutcome, relHitVoid: relHitVoid, relHitSince: relHitSince, RELHIT_COOL: RELHIT_COOL, RELHIT_VERIFY: RELHIT_VERIFY,
+relHitOutcome: relHitOutcome, RELHIT_COOL: RELHIT_COOL, RELHIT_VERIFY: RELHIT_VERIFY,
 RV_METRIC: RV_METRIC, RV_ANSWERS: RV_ANSWERS, RV_SAY: RV_SAY,
 CODE_SOURCES: CODE_SOURCES, CODE_KINDS: CODE_KINDS, CODE_FAMILY: CODE_FAMILY,
 CODE_STRUCT: CODE_STRUCT, CODE_ARCH: CODE_ARCH, CODE_EMOTION: CODE_EMOTION,
@@ -33480,41 +33372,6 @@ if (!L.ok)
 return [];
 return L.rows.filter(function (r) { return r && r.pid === pid && (withUndone || !r.undone); });
 }
-function rcptLive(pid) { return rcptOf(pid, false).map(function (r) { return r.id; }); }
-function rcptRestore(pid, live, now) {
-if (!STORE_BOUND || !pid || !Array.isArray(live))
-return { ok: false, err: 'NoStore' };
-var L = rcptRead();
-if (!L.ok)
-return { ok: false, err: 'UnreadableLedger' };
-var keep = {};
-live.forEach(function (id) { keep[id] = 1; });
-var t = capIso(now) ? now : new Date().toISOString(), moved = 0;
-L.rows.forEach(function (r) {
-if (!r || r.pid !== pid)
-return;
-if (keep[r.id] && r.undone) {
-delete r.undone;
-moved++;
-}
-else if (!keep[r.id] && !r.undone) {
-r.undone = t;
-moved++;
-}
-});
-if (!moved)
-return { ok: true, moved: 0 };
-var txt = JSON.stringify({ v: RCPT_V, rows: L.rows });
-try {
-STORE.set(RCPT_KEY, txt);
-if (STORE.get(RCPT_KEY) !== txt)
-return { ok: false, err: 'NotKept' };
-}
-catch (e) {
-return { ok: false, err: (e && e.name) || 'error' };
-}
-return { ok: true, moved: moved };
-}
 function rcptForget(pid) {
 if (!STORE_BOUND || !pid)
 return { ok: false, err: 'NoStore' };
@@ -33555,8 +33412,7 @@ return out;
 if (typeof module !== 'undefined' && module.exports) {
 Object.assign(module.exports, { RCPT_KEY: RCPT_KEY, tlOffset: tlOffset, tlWeekOf: tlWeekOf,
 tlCapture: tlCapture, tlValidate: tlValidate, tlWeeks: tlWeeks,
-rcptRead: rcptRead, rcptWhy: rcptWhy, rcptWrite: rcptWrite, rcptOf: rcptOf, rcptLive: rcptLive,
-rcptRestore: rcptRestore, rcptForget: rcptForget });
+rcptRead: rcptRead, rcptWhy: rcptWhy, rcptWrite: rcptWrite, rcptOf: rcptOf, rcptForget: rcptForget });
 }
 var ACH_V = 1;
 var ACH_CAP = 4000, ACH_EV_CAP = 64;

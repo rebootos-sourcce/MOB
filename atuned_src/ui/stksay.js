@@ -51,7 +51,26 @@
    phase in an attribute would reset to idle mid sentence. STK_SAY is read
    back on every render instead.
    ============================================================ */
-var STK_SAY={key:'', phase:'idle', seq:0, vseq:0, playing:false, line:'', live:'', rec:null, t:0};
+var STK_SAY={key:'', phase:'idle', seq:0, vseq:0, playing:false, line:'', live:'', rec:null, t:0, sentAt:0};
+/* WHAT THE PRESS SAYS WHILE THE VOICE IS BEING MADE, 20 December, CQ felt
+   speed. Measured against a stand-in server that holds the synthesis for
+   2 s: a press on the Field's pill wrote nothing to the status line for the
+   whole wait, and a second press in that window cut the request off with
+   nothing said either, which reads as the button not working and is what an
+   impatient thumb does next. The pill's own look (data-fsay) waits for the
+   design thread (shell/head.html is theirs), so the status channel carries
+   it until then. Both lines are said only for this talk, never under the
+   safety door (nothing escalates, Emmy's 17 October ruling), and the
+   "getting ready" line is taken down when the first audio plays, but only if
+   it is still the line on screen, so it never removes someone else's. */
+var FSAY_WAIT_SAY='Source AI is getting ready to speak.';
+var FSAY_BUSY_SAY='Still getting ready. Press again once it speaks to stop it.';
+/* a second press inside this long of a request going out, with no audio yet,
+   is the same press said twice and is told so; after it a press stops, and
+   says it stopped, so a request that never answers is never uncancellable */
+var FSAY_FLIGHT_MS=8000;
+function fieldSayStatusIs(msg){
+ var e=document.getElementById('status'); return !!e&&e.textContent===msg;}
 /* how long listening waits with nothing heard before it closes, quietly,
    because nothing failed. THE HARNESS SEAM: a gate sets window.STKSAY_WAIT_MS
    before the page loads to shorten it, read once here the way PW_PAY_SEAM is
@@ -159,6 +178,8 @@ function stkSaySpeak(line,listen){
     the hum down on its own fast curve and nothing here waits for it. */
  if(typeof insHarmDuck==='function')insHarmDuck(true);
  stkSayPaint();
+ STK_SAY.sentAt=performance.now();
+ if(STK_SAY.mode==='field'&&!stSafe())status(FSAY_WAIT_SAY);
  (function one(i){
   if(seq!==STK_SAY.seq)return;
   if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){ stkSayIdle(); return; }
@@ -167,7 +188,7 @@ function stkSaySpeak(line,listen){
      finished, so the microphone does not open under it */
   var vseq=SRC_VOICE.seq+1; STK_SAY.vseq=vseq;
   stSrcSpeak(lines[i],{kind:'reading',
-   onPlay:function(){ if(seq!==STK_SAY.seq)return; if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;} STK_SAY.playing=true; stkSayNote('spoke'); stkSayPaint(); },
+   onPlay:function(){ if(seq!==STK_SAY.seq)return; if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;} STK_SAY.playing=true; stkSayNote('spoke'); if(fieldSayStatusIs(FSAY_WAIT_SAY)||fieldSayStatusIs(FSAY_BUSY_SAY))status(''); stkSayPaint(); },
    onEnd:function(played){
     if(seq!==STK_SAY.seq)return;
     if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){ stkSayIdle(); return; }
@@ -183,7 +204,13 @@ function stkSayListen(seq){
  try{ rec=new SR(); }catch(e){ stkSayIdle(); status('Recording could not start. Try again.','fail'); return; }
  rec.continuous=true; rec.interimResults=true; rec.lang='en-US';
  var done={};
- var wait=function(){ clearTimeout(STK_SAY.t); STK_SAY.t=setTimeout(function(){ if(seq===STK_SAY.seq)stkSayIdle(); },STK_SAY_WAIT); };
+ /* THE QUIET CLOSE SAYS SO, 20 December. After STK_SAY_WAIT with nothing
+    heard the microphone closed and the pill went idle with no word, which
+    on a surface with no visible pill state is a microphone that switched
+    itself off unexplained (measured: 12,000 ms, then nothing). Nothing
+    failed, so it is a plain line and not a refusal. */
+ var wait=function(){ clearTimeout(STK_SAY.t); STK_SAY.t=setTimeout(function(){ if(seq!==STK_SAY.seq)return;
+  stkSayIdle(); status('Nothing heard, so the microphone is off. Press to talk again.'); },STK_SAY_WAIT); };
  /* by index, never by text, the ST_REC_DONE rule: a browser that reports a
     final twice must not be answered twice */
  rec.onresult=function(e){ if(seq!==STK_SAY.seq)return;
@@ -344,12 +371,20 @@ function fieldSayPages(r){
  return out&&out.ok?insPagesOf(out):null;}
 /* sentences, packed under the voice server's 600 characters a request, and a
    sentence longer than that on its own split at its last space under it */
+/* THE FIRST CHUNK IS SHORT, 20 December. The first request used to carry
+   whole sentences up to the 560 the server takes, and a synthesis takes
+   longer the more it is asked to say, so the person waited for the whole
+   first page's worth of audio before hearing a word. The first chunk now
+   packs sentences only up to FIRST characters (one sentence is never cut
+   mid way to meet it), and the rest pack to the server's limit as before.
+   Later chunks are asked for after the one before has played, so a short
+   first chunk is the one place where shorter is faster to the first sound. */
 function fieldSayChunks(text){
- var out=[], cur='', MAX=560;
+ var out=[], cur='', MAX=560, FIRST=240;
  String(text).replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/).forEach(function(sn){
   while(sn.length>MAX){var at=sn.lastIndexOf(' ',MAX); if(at<1)at=MAX;
    if(cur){out.push(cur); cur='';} out.push(sn.slice(0,at)); sn=sn.slice(at).trim();}
-  if(cur&&(cur+' '+sn).length>MAX){out.push(cur); cur=sn;} else cur=cur?cur+' '+sn:sn;});
+  if(cur&&(cur+' '+sn).length>(out.length?MAX:FIRST)){out.push(cur); cur=sn;} else cur=cur?cur+' '+sn:sn;});
  if(cur)out.push(cur);
  return out;}
 /* what can be said back, said as a choice, and nothing offered that the
@@ -404,7 +439,10 @@ function fieldSayGo(n,lead){
    (showRefuse, before anything is spoken), no voice from this page. A press
    while it talks or listens stops it. */
 function fieldSayPress(){
- if(STK_SAY.phase!=='idle'){ stkSayIdle(); return; }
+ if(STK_SAY.phase!=='idle'){
+  if(STK_SAY.phase==='speak'&&!STK_SAY.playing&&performance.now()-STK_SAY.sentAt<FSAY_FLIGHT_MS){
+   status(FSAY_BUSY_SAY); return; }
+  stkSayIdle(); status('Stopped.'); return; }
  if(stSafe()){
   var w0=srcVoiceWhyNot(); if(w0){ status(w0,'fail'); return; }
   stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
@@ -417,6 +455,10 @@ function fieldSayPress(){
  if(typeof authVoice!=='function'){ status('Source AI cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
  if(why){ status(why,'fail'); return; }
+ /* said before the selection is drawn, not after: insDoor and insRefresh
+    redraw the panel, which took the status line from 94 to 106 ms in
+    tests/talkheard.js, and the press is exactly the moment nothing may wait */
+ status(FSAY_WAIT_SAY);
  if(!ab.on){ insDoor(ab.sel.kind,ab.sel.nm); insTake(); insRefresh(); }
  stkSayNote('field');
  stkSayJournalOff();
@@ -491,4 +533,5 @@ window.addEventListener('keydown',function(e){
      its class in a requestAnimationFrame), so a hide in this same turn is
      undone a frame later, and the second runs behind that one */
   TIP.hide(); requestAnimationFrame(function(){ TIP.hide(); }); }
+ status('Stopped.');
  if(tipOn)e.stopPropagation();},true);

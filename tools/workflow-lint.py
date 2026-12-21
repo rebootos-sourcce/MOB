@@ -239,6 +239,9 @@ BROWSER = {
 # a say-back line never reaches the voice server, ruling 262, 19 December
 # (tests/voicesayback.js).
     'voicesayback': ('node tests/voicesayback.js', 20),
+# the first sign of being heard, from his last word and from the press, and
+# the cloud's half rate during a turn, 20 December (tests/talkheard.js).
+    'talkheard': ('node tests/talkheard.js', 20),
 # a control whose menu is open has no tooltip, 18 November
 # (tests/menutip.js). Report only until three green runs.
     'menutip': ('node tests/menutip.js', 20),

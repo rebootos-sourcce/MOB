@@ -3105,15 +3105,6 @@ body.punch .rt-cell{box-shadow:none;background:var(--panel-2)}
    the owner watched Witness drop to a line of its own. Four equal columns
    cannot wrap: the count is the grid and the width is whatever is left. */
 .rootrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:14px}
-/* an arrow and nothing else, so the two of them are the same square and the
-   pair stops changing width every time the stack moves. */
-/* AN ICON ONLY BUTTON STILL OWES THE 44px FLOOR. Dropping the label took the
-   width from 85 to 37, which the tap gate caught on all eight surfaces at
-   once. Both arrows are square now and both clear it. */
-.undobtn,.redobtn{min-width:var(--tap);justify-content:center;
- padding-left:9px;padding-right:9px}
-.undobtn{color:var(--gold);border-color:var(--gold)}
-.undobtn svg,.redobtn svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tierbtn{background:none;border:0;padding:2px 0;font:inherit;color:inherit;
  cursor:pointer;text-align:left;min-height:var(--tap,44px);
  border-bottom:1px dotted var(--edge-2)}
