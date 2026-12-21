@@ -494,6 +494,24 @@ function bandStack(res,level){
  var io=idx.map(function(k){return {k:k, share:s.share[k], t:T*s.share[k]};});
  return {shares:s, T:T, insideOut:io, paintOrder:io.slice().reverse()};}
 
+/* THE TORUS FROM THE SAME SEAT STATE, Avatar R14 item TR1. The aura bands and
+   the torus are generated from the one reading: the seat power that already
+   shapes the torus (torusField's s[k] = g x (.35 + .65 x ig)) sets how far the
+   return wall of the loop swings out at that seat, R14's (.90 + .10 x power), and
+   the seat's share of openness (bandShares) sets how bright its tracers burn,
+   R14's (.14 + .48 x share). A separate function, so torusField and its
+   formulas are as they were. A seat with no share (no data) has no tracer
+   (null), never 0.5 and never 0. There is no left and right in the data, so
+   nothing here is lopsided. tor is torusField's result, sh is bandShares'. */
+function torusSeatMod(tor,sh){
+ var ret=[], tr=[], k, p, s;
+ for(k=0;k<7;k++){
+  p=tor&&typeof tor.s[k]==='number'?clamp(tor.s[k],0,1):null;
+  ret[k]=p===null?1:.90+.10*p;
+  s=sh&&sh.share?sh.share[k]:null;
+  tr[k]=typeof s==='number'&&isFinite(s)?.14+.48*s:null;}
+ return {ret:ret, tracer:tr};}
+
 /* THE STAGE READ. The Avatar's centre stage asks one function for everything it
    draws, and this is it: chordOf, auricField, torusField (through chordOf),
    charLit and addrField, folded into one object and nothing else. Added 21
@@ -618,7 +636,7 @@ if(typeof module!=='undefined'&&module.exports){
     conflict. auricField is named here too, for the gate; the two assigns
     write the same function. */
  Object.assign(module.exports,{torusField:torusField, torusIntensity:torusIntensity, torusShapeAt:torusShapeAt,
-  torusRadiusAt:torusRadiusAt, auricField:auricField, auraAt:auraAt, chordOf:chordOf,
+  torusRadiusAt:torusRadiusAt, torusSeatMod:torusSeatMod, auricField:auricField, auraAt:auraAt, chordOf:chordOf,
   CHAR_SEAT_Y:CHAR_SEAT_Y, CHAR_POLE_FEET:CHAR_POLE_FEET, CHAR_POLE_CROWN:CHAR_POLE_CROWN,
   TORUS_BLOCK:TORUS_BLOCK, TORUS_IG0:TORUS_IG0, TORUS_EPS:TORUS_EPS, TORUS_RHO:TORUS_RHO,
   TORUS_REACH_FLOOR:TORUS_REACH_FLOOR, TORUS_V_FLOOR:TORUS_V_FLOOR, TORUS_PULL:TORUS_PULL,
