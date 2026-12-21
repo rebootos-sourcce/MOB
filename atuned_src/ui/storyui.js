@@ -4269,7 +4269,7 @@ function srcRecognitionEvent(rec,event){
  t.seen[event]=true;SRC_TIMING.recognition.push({event:event,ms:now-t.at});
  if(SRC_TIMING.recognition.length>80)SRC_TIMING.recognition.shift();
 }
-var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio"];
+var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio","responseHeaders","lineChecked","textShown"];
 var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
 /* WHICH DOOR AND WHICH START, R04 P0-02. The baseline asks for typed and
    spoken, warm and cold, and every sample this ring held was spoken: the one
@@ -4297,6 +4297,7 @@ function srcTimingMark(name,sample){
   var clean={};
   SRC_TIMING_MARKS.concat(SRC_TIMING_WORK,SRC_TIMING_TAGS).forEach(function(k){if(srcTimingValid(a[k]))clean[k]=a[k];});
   SRC_TIMING.samples.push(clean);
+  if(typeof talkTimingFiled==='function')talkTimingFiled(clean);
   if(SRC_TIMING.samples.length>40)SRC_TIMING.samples.shift();
   SRC_TIMING.active=null;
  }
@@ -4805,12 +4806,14 @@ function srcModelLand(ticket,mt,r){
    if(!ticket.tries&&ticket.retry&&srcModelAsk(row,row.mk,ticket.retry.turn,ticket.retry.plan,1))return;
    row.tq=row.q; row.q=SRC_FRIEND_NEUTRAL; row.mq=SRC_FRIEND_NEUTRAL; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
+ srcTimingMark('lineChecked',ticket.timing);
  if(row.q)srcTimingMark('approvedText',ticket.timing);
  // The guided log records only a local fallback actually delivered, never a
  // suggested question displaced by the negotiated autonomous reply.
  if(row.mRecovery&&!row.mq&&row.mGuide&&row.ask&&row.q.indexOf(row.ask)>=0)
   srcLog(row.mGuide.why,row.mGuide.seat);
  srcPaint();
+ srcTimingMark('textShown',ticket.timing);
  /* spoken now, the line on the screen, where the offline line would have
     been spoken the moment the row was noted */
  var t2=ST_WANT_LISTEN&&!STV.typed?srcPeerVoiceTicket(row):null;

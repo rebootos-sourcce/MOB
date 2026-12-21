@@ -685,6 +685,12 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
   if(token)h.Authorization='Bearer '+token;
   if(extraHeaders)Object.keys(extraHeaders).forEach(function(k){h[k]=extraHeaders[k];});
   var req;
+  /* THE TALK TIMING READOUT'S HEADERS STAMP (ui/talktiming.js), 21 December.
+     The sample is taken here, at dispatch, and handed back when the headers
+     arrive, so a superseded turn's late answer stamps its own sample and is
+     refused by srcTimingMark once it is no longer the active one, instead of
+     landing a stamp in the newer turn's row ahead of that turn's own request. */
+  var tsamp=/\/talk\/reply$/.test(path)&&typeof SRC_TIMING!=='undefined'?SRC_TIMING.active:null;
   /* credentials omit: the session is the bearer header and nothing else, so no
      cookie of any host's is ever sent along with it. */
   try{ req=fetch((base===undefined?AUTH_API:base)+path,{method:method, headers:h,
@@ -695,6 +701,7 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
      in front of the Worker is HTML with a real status, and res.json() on it
      would throw away the status along with the page. */
   req.then(function(res){
+    if(tsamp)srcTimingMark('responseHeaders',tsamp);
     if(blob&&res.ok)return res.blob().then(function(b){ return {ok:true, status:res.status, body:b}; },
      function(){ return {ok:false, status:res.status, body:null}; });
     return res.text().then(function(t){
@@ -1231,12 +1238,15 @@ function authMvpaTake(){
 function authMvpaGo(body){
  if(typeof planOwnerSet!=='function')return;
  var owner=!!body&&body.owner===true, was=planOwnerOn();
- if(!owner){ if(was){ planOwnerSet(false); if(typeof render==='function')render(); } AUTH_MVPA=false; return; }
+ if(!owner){ if(was){ planOwnerSet(false); if(typeof render==='function')render(); if(typeof talkTimingSync==='function')talkTimingSync(); } AUTH_MVPA=false; return; }
  if(!AUTH_MVPA&&!was)return;
  AUTH_MVPA=false;
  if(was)return;
  planOwnerSet(true);
- if(typeof render==='function')render();}
+ if(typeof render==='function')render();
+ /* the owner's timing readout (ui/talktiming.js) opens with the route and
+    closes with it, on the server's word like everything else here */
+ if(typeof talkTimingSync==='function')talkTimingSync();}
 AUTH_MVPA=authMvpaTake();
 /* typed into the bar of a page already open, which fires no boot check, so
    the session is the one this visit already holds */
