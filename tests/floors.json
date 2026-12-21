@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 21 December: storycq 59 to 105, for tests/storycq.js B15 to B18 (round 2 of the Story lens, rule 284): the disc is 0.5446 of the stage height at 1920 by 1080 and 1440 by 900 (514 and 416 across, read off the canvas pixels), the canvas is made at 2x on a 2x display, 100 rim ticks every tenth longer between two hairline rings and nothing past them (none on the Journal Full view or a 390 phone), the gold arc is the real CQ in degrees for Sofia, Tomas and Rosa and absent with no reading, and the seven-seat seed of life at the centre. Read off a green local run on this build: 105 passed, 0 failed. Red on c5620d9: 18 failures (size, rim and core; the arc checks are guards there, since that build already drew the arc, and are shown red on a scratch copy with the arc halved). Only the storycq floor moved.",
     "Added 21 December: storycq 59, for tests/storycq.js (rule 298, B1 to B14): the Story page without the purple fog (the cloud mounts only on the Journal Full view, the Snow Story ground is white with the comp hairline) and the person's own room, the Field and Body renderer EnvFX, drawn once per reading into CQ's black area, capped at 56 of 255, no halo rings, built only in idle time and never in a spoken turn, none without a reading. Read off a green local run on this build: 59 passed, 0 failed. Shown red on b3cca3e (31 failures, B9 passing there as a guard) and on a scratch copy per fix reverted (cap removed, halo opt-out removed, turn gate removed, no-data guard removed, fog drifting, ground left in, wrong CQ, cloud back on Story, cloud never mounted, fog blown out). Wired into deploy.yml gates-browser and tools/workflow-lint.py BROWSER in the same change.",
     "Raised 20 December: navpour 56 to 58, NP11 (Quick's keyboard ring is Quick's own width) and NP12 (a section pressed 160 to 300 ms into a pour leaves no tab faded), asked for by QA round 2 and proved red on its revert copy (ring 472 against 88; tabs left at opacity 0). Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 50 to 56, read off CI run on 3e80d05 (56 passed): NP9 (a repaint with nothing changed reads no layout) and NP10 (the Pour draws nothing below desktop, at 1180, 900, 390 and after a 1920 to 1000 shrink), both proved red on the build before their fix. Nothing was lowered and nothing was let off.",
@@ -295,7 +296,7 @@
     "voicesend": 17,
     "fieldwash": 18,
     "navpour": 58,
-    "storycq": 59,
+    "storycq": 105,
     "achievements": 39,
     "personas-tier": 44,
     "examples-showonly": 935,

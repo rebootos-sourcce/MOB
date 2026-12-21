@@ -185,21 +185,37 @@
  /* the emissive layer and its three bloom copies, the amplified file's */
  const L=document.createElement('canvas'), lx=L.getContext('2d');
  const B=[1,2,3].map(()=>{const c=document.createElement('canvas');return {c,x:c.getContext('2d')};});
- let W0=0,H0=0,DPR=1,running=false,raf=0, Rf=12;
+ let W0=0,H0=0,DPR=1,running=false,raf=0, Rf=12, RIMON=false;
+ /* THE INSTRUMENT RIM, the approved CQ comp (rule 284): two hairline rings and 100 ticks just outside
+    the disc, every tenth longer. Its radii are the comp's own, measured on its pixels (disc radius 276 at
+    1920x1200: rings 283 and 299, ticks 285 to 290 and, every tenth, to 296), as multiples of the disc's. */
+ const RIM_R1=1.0242, RIM_R2=1.0821, RIM_T0=1.0338, RIM_T1=1.0507, RIM_T2=1.0725, RIM_N=100, RIM_PAD=2;
+ /* on the Story page's own face only, and only when the box is 400 across or more (a phone's 354 wide
+    box keeps its disc as it was), so that fine ticks are fine */
+ function rimWanted(w,h){
+  try{ const hp=canvas.parentNode; if(!hp||!hp.closest||!hp.closest('#stuni')) return false;
+   if(document.body.classList.contains('st-full')) return false; }catch(e){ return false; }
+  return Math.min(w,h)>=400;
+ }
  let nextDelay=0, lastPaintTs=-9e9, wakeFlag=true;  // resting throttle: ms, 0 full / 45 rest / 167 quiet
  function wake(){ wakeFlag=true; }
  /* CHANGE 1. Sized off the box, read every frame through clientWidth, so the
     Dashboard toggle, which resizes #stuni without a window resize, is
     followed on the next frame. */
+ let RIMINK='27,23,20', COREPR=0, COREROT=0;   // the seed of life's last petal radius and turn, for the gates
+ /* the page's own ink (Snow: #1B1714, the comp's), read when the size changes and not on a frame */
+ function rimInk(){ return RIMINK; }
+ function rimInkRead(){ try{ const v=getComputedStyle(document.body).getPropertyValue('--ink').trim();
+   const m=/^#([0-9a-f]{6})$/i.exec(v); if(m) RIMINK=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)).join(','); }catch(e){} }
  function fit(){
-  const w=canvas.clientWidth, h=canvas.clientHeight; const d=atuDpr(2);
-  if(w===W0&&h===H0&&d===DPR) return; W0=w; H0=h; DPR=d;
+  const w=canvas.clientWidth, h=canvas.clientHeight; const d=atuDpr(2), rim=rimWanted(w,h);
+  if(w===W0&&h===H0&&d===DPR&&rim===RIMON) return; W0=w; H0=h; DPR=d; RIMON=rim; if(rim) rimInkRead();
   canvas.width=Math.max(1,Math.round(W0*DPR)); canvas.height=Math.max(1,Math.round(H0*DPR));
   L.width=canvas.width; L.height=canvas.height;
   /* the face is the largest circle the box holds with a 2 pixel margin: in
      this layout the field anchors and the rim sit inside it, where the pie
      put the anchors outside */
-  Rf=Math.max(12,Math.min(W0,H0)/2-2);
+  Rf=Math.max(12,(Math.min(W0,H0)/2-RIM_PAD)/(RIMON?RIM_R2:1));
   sizeVar();
   /* the bloom's downsample steps were 4, 8 and 16 pixels against a face 430
      across the window. Kept in proportion to the face, the way every other
@@ -1262,7 +1278,17 @@
     else { const x=it-IT.ign; cA=0.5+0.9*Math.exp(-x/0.18); cS=1+0.5*Math.exp(-x/0.12); }
     ca=mix(cA,ca,lensE); cs*=mix(cS,1,lensE); }
    blit(lx,WARM,cx,cy,cs*2.6,ca*0.55);
-   blit(lx,HOT,cx,cy,cs*0.55,Math.min(1,ca*0.9+0.5*hrel));
+   blit(lx,HOT,cx,cy,cs*0.3,Math.min(1,ca*0.8+0.5*hrel));
+   /* THE CENTRE AS THE SEVEN SEATS IN ONE, the approved CQ comp's core (rule 284): a seed of life, seven
+      circles of the seats' own seven colours (SEATCOL, the colours on every ring here) set round the
+      centre, each as far from it as it is wide, turning once in 52 seconds and breathing with the face,
+      and the one ring at twice that radius that holds them. Fixed geometry, no figure in it: the reading
+      is the arc and the rings, not this. Held back by lensE so the intro brings it in with the lens. */
+   { const pr=cs*0.95*(1+0.06*breath), rot=(RM?0:t*0.12), ke=lensE; COREPR=pr; COREROT=rot; lx.lineWidth=Math.max(0.9,1.2*U);
+     for(let k=0;k<7;k++){ const a=rot+k*TAU/7, px=cx+Math.cos(a)*pr, py=cy+Math.sin(a)*pr, q=rgb(SEATCOL[k]);
+       lx.globalAlpha=1; lx.beginPath(); lx.arc(px,py,pr,0,TAU); lx.strokeStyle=`rgba(${q[0]},${q[1]},${q[2]},${(0.42+0.2*breath+0.3*hrel)*ke})`; lx.stroke();
+       blit(lx,HOT,cx+Math.cos(a)*pr*2,cy+Math.sin(a)*pr*2,cs*0.16,(0.5+0.3*breath)*ke); }
+     lx.globalAlpha=1; lx.beginPath(); lx.arc(cx,cy,pr*2,0,TAU); lx.strokeStyle=`rgba(240,218,170,${(0.3+0.15*breath)*ke})`; lx.stroke(); }
    /* harmonic radiance: concentric rings born at the centre, the same mark Uni earns at 92 */
    if(hiE>0.01){
     lx.lineWidth=1;
@@ -1494,9 +1520,23 @@
    ctx.restore(); ctx.globalAlpha=1; }
 
   /* ---- the face edge: a thin bezel; at high coherence each beat leaves the face as light ---- */
+  /* the lens was clipped to its circle, and a canvas clip is not anti-aliased everywhere (measured at the
+     disc's top, white to black in one pixel); one fill of the same circle, kept with destination-in,
+     takes the edge pixels to their fraction */
+  ctx.globalCompositeOperation='destination-in'; ctx.globalAlpha=1; ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(cx,cy,Rf,0,TAU); ctx.fill();
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
   ctx.beginPath(); ctx.arc(cx,cy,Rf-0.75,0,TAU); ctx.lineWidth=1;
   ctx.strokeStyle=`rgba(${mixc([216,213,204],[236,206,148],hiE).join(',')},${(0.22+0.1*hiE+0.3*rimE+0.2*actE*attR[6])*lensE})`; ctx.stroke();
+  /* THE INSTRUMENT RIM (see RIM_R1): two hairlines and 100 ticks outside the disc, in the page's ink,
+     drawn straight on the canvas at its own device pixels, so it is as sharp as the face. */
+  if(RIMON){ const ik=rimInk(), kk=Math.min(1.25,Rf/276), e1=Rf*RIM_R1, e2=Rf*RIM_R2, ca1=ta*lensE;
+   ctx.lineCap='butt';
+   ctx.beginPath(); ctx.arc(cx,cy,e1,0,TAU); ctx.strokeStyle=`rgba(${ik},${0.27*ca1})`; ctx.lineWidth=Math.max(0.75,0.8*kk); ctx.stroke();
+   ctx.beginPath(); ctx.arc(cx,cy,e2,0,TAU); ctx.strokeStyle=`rgba(${ik},${0.16*ca1})`; ctx.lineWidth=Math.max(0.7,0.7*kk); ctx.stroke();
+   for(let pass=0;pass<2;pass++){ ctx.beginPath();
+    for(let i=0;i<RIM_N;i++){ const lg=i%10===0; if((pass===1)!==lg) continue; const an=-PI/2+i*TAU/RIM_N, c0=Math.cos(an), s0=Math.sin(an), r0=Rf*RIM_T0, r1=Rf*(lg?RIM_T2:RIM_T1);
+     ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1); }
+    ctx.strokeStyle=`rgba(${ik},${(pass?0.59:0.27)*ca1})`; ctx.lineWidth=pass?Math.max(1,1.07*kk):Math.max(0.75,0.67*kk); ctx.stroke(); } }
   const leave=rimE*(0.25+0.75*hiE);
   /* the light leaving the face is held to the box's own inscribed circle, so
      the box's square edge never cuts it */
@@ -1624,6 +1664,8 @@
  readAddrs();
  window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,
   key:()=>KEY,
+  /* what the gates read for the instrument rim: where it is, off the face's own radius */
+  rim:()=>({on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&CQ!=null&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */

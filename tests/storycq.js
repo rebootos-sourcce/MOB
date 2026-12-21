@@ -38,6 +38,18 @@
      B13 reduced motion: the fog is on and the annulus is the same 1.5 s later
      B14 legibility: a resolved seat's label is 7:1 or better against its plate over the
          brightest fog, and the CQ arc 3:1 or better against the fog beside it
+     B15 the lens is the approved comp's size (round 2, rule 284): the disc is 0.5446 of the
+         stage's height (the comp's 552 of 1017, and 416 of 764 at 1440 by 900), measured on
+         the canvas's own pixels, and no smaller than 500 across at 1920 by 1080 (it was 416);
+         the canvas is made at device pixels (width is the box times the device ratio at 2x)
+     B16 the instrument rim: 100 ticks, every tenth longer, between two hairline rings just
+         outside the disc, in dark ink, read off the canvas's own pixels; nothing drawn past the
+         outer ring; none on the Journal's Full view and none on a 390 phone
+     B17 the CQ arc runs as far as the person's real CQ: its angular extent read off the
+         pixels is CQ per cent of a turn (Sofia 73, Tomas 3.6, Rosa 97) to within 2.5 points,
+         it sits inside the disc, and no reading means no gold on its ring
+     B18 the centre is the seven seats in one: a seed of life of seven circles and the ring
+         that holds them, brighter on its own lines than on the same circles turned half a step
 
    No count is typed as a truth about the product. The only numbers carried here are the
    ones the brief set (the 56 cap, 7:1, 3:1, 24, 48), the hashes of what b3cca3e drew for
@@ -106,7 +118,7 @@ const wav = (sec, lead) => { const rate = 8000, len = Math.round(rate * sec), b 
 /* a page opened on Story with a person loaded and the fog settled */
 async function open(browser, W, H, o) {
   o = o || {};
-  const cx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: o.rm ? 'reduce' : 'no-preference' });
+  const cx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: o.rm ? 'reduce' : 'no-preference', deviceScaleFactor: o.dpr || 1 });
   if (o.voice) {
     await cx.route(/\.workers\.dev\/v1\/voice\/synthesize/, r => r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: CORS })
       : r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: wav(0.9, 0.25) }));
@@ -135,9 +147,11 @@ async function person(p, nm, settle) {
     return f.on && k[1] === (+r.CQ).toFixed(2) && k[2] === (+r.DQ).toFixed(2); }, null, { timeout: 30000 }).catch(() => {});
   await p.waitForTimeout(700);   // past the 320 ms the layer takes to arrive
 }
-/* pixel statistics of the face, read off its own canvas */
+/* pixel statistics of the face, read off its own canvas. The disc is the face's own radius (SrcFace.rim().rf, which holds the
+   instrument rim's room outside it) and, on a build that has none, the box's inscribed circle, as it was */
 const FACE = () => {
-  const cv = document.getElementById('srcface'), c = cv.getContext('2d'), w = cv.width, h = cv.height, cx = w / 2, cy = h / 2, Rf = Math.max(12, Math.min(w, h) / 2 - 2);
+  const cv = document.getElementById('srcface'), c = cv.getContext('2d'), w = cv.width, h = cv.height, cx = w / 2, cy = h / 2,
+    rm = window.SrcFace && SrcFace.rim ? SrcFace.rim() : null, Rf = rm && rm.on ? rm.rf * rm.dpr : Math.max(12, Math.min(w, h) / 2 - 2);
   const D = c.getImageData(0, 0, w, h).data;
   const med = a => { a.sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
   const pick = (lo, hi, skip) => { const out = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot(x - cx, y - cy) / Rf; if (d < lo || d > hi) continue;
@@ -147,7 +161,8 @@ const FACE = () => {
   const ann = pick(.30, .55, 120), rim = pick(.92, .98, 0), disc = pick(0, .98, 0);
   return { w, h, Rf, ann: [chan(ann, 0), chan(ann, 1), chan(ann, 2)], rimMax: mx(rim), discMax: mx(disc), n: ann.length };
 };
-const annPixels = () => { const cv = document.getElementById('srcface'), c = cv.getContext('2d'), w = cv.width, h = cv.height, Rf = Math.max(12, Math.min(w, h) / 2 - 2);
+const annPixels = () => { const cv = document.getElementById('srcface'), c = cv.getContext('2d'), w = cv.width, h = cv.height,
+    rm = window.SrcFace && SrcFace.rim ? SrcFace.rim() : null, Rf = rm && rm.on ? rm.rf * rm.dpr : Math.max(12, Math.min(w, h) / 2 - 2);
   const D = c.getImageData(0, 0, w, h).data, out = [];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot(x - w / 2, y - h / 2) / Rf; if (d >= .30 && d <= .55) { const i = (y * w + x) * 4; out.push(D[i], D[i + 1], D[i + 2]); } }
   return out; };
@@ -343,7 +358,8 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     const r = await p.evaluate(() => {
       const L = (r, g, b) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
       const cr = (a, b) => { const x = Math.max(a, b), y = Math.min(a, b); return (x + .05) / (y + .05); };
-      const cv = document.getElementById('srcface'), c = cv.getContext('2d'), w = cv.width, h = cv.height, cx = w / 2, cy = h / 2, Rf = Math.max(12, Math.min(w, h) / 2 - 2);
+      const cv = document.getElementById('srcface'), c = cv.getContext('2d'), w = cv.width, h = cv.height, cx = w / 2, cy = h / 2,
+        rm = window.SrcFace && SrcFace.rim ? SrcFace.rim() : null, Rf = rm && rm.on ? rm.rf * rm.dpr : Math.max(12, Math.min(w, h) / 2 - 2);
       const D = c.getImageData(0, 0, w, h).data, px = (x, y) => { const i = (y * w + x) * 4; return [D[i], D[i + 1], D[i + 2]]; };
       /* label text: the pixels that are #f1e4c6 (241,228,198), the plate's lettering; the plate is the darkest ground in its box */
       const txt = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = px(x, y); if (Math.abs(q[0] - 241) <= 8 && Math.abs(q[1] - 228) <= 8 && Math.abs(q[2] - 198) <= 10 && Math.hypot(x - cx, y - cy) / Rf > .35) txt.push([x, y]); }
@@ -370,6 +386,152 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     ok(r.seats > 0 && r.label && r.label.n > 20 && r.label.ratio >= 7, 'B14: ' + T + 'a resolved seat\'s label text against its plate over the fog is ' + (r.label ? R1(r.label.ratio) : 'not found') + ':1 (7:1) with ' + r.seats + ' seat(s) resolved, ' + JSON.stringify(r.label));
     /* the arc must still be seen: a quarter of its length in gold pixels at least (a blown out fog washes the gold to white and takes the pixels out of this count) */
     ok(r.arc.n >= .25 * r.arc.len && r.arc.n > 50 && r.arc.worst >= 3, 'B14: ' + T + 'the CQ arc against the fog under it is ' + R1(r.arc.worst) + ':1 at its worst (3:1), ' + JSON.stringify(r.arc) + ', fog on ' + fz.on);
+    errs.push(...p.errs); await p.cx.close();
+  });
+
+  /* ---------- B15: the lens is the approved comp's size ---------- */
+  /* The comp's disc is 552 across on a stage 1017 high (0.543); the 1440 by 900 build the comp was drawn from held 416 on 764
+     (0.5446) because of a 420 pixel cap that let it fall to 0.44 at 1920 by 1080. Measured here on the canvas's own pixels: the
+     longest run of opaque pixels along the centre row and the centre column. The ratio is held to 0.5446 within a hundredth. */
+  const DISC = () => { const cv = document.getElementById('srcface'), c = cv.getContext('2d'), w = cv.width, h = cv.height, D = c.getImageData(0, 0, w, h).data;
+    const run = (n, at) => { let best = 0, cur = 0; for (let k = 0; k < n; k++) { if (at(k) >= 230) { cur++; if (cur > best) best = cur; } else cur = 0; } return best; };
+    const row = Math.floor(h / 2), col = Math.floor(w / 2), rm = window.SrcFace && SrcFace.rim ? SrcFace.rim() : null;
+    const st = document.getElementById('stage').getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    return { across: run(w, x => D[(row * w + x) * 4 + 3]) / dpr, down: run(h, y => D[(y * w + col) * 4 + 3]) / dpr, stageH: st.height, cvW: cv.width, cvH: cv.height, cssW: cv.clientWidth, cssH: cv.clientHeight, dpr, rf: rm ? rm.rf : null }; };
+  if (want('B15')) for (const [W, H] of SIZES) await S('B15', async () => {
+    const T = W + 'x' + H + ': ';
+    g('B15 · the lens is the comp\'s size at ' + W + 'x' + H);
+    const p = await open(browser, W, H); await p.waitForTimeout(800);
+    const r = await p.evaluate(DISC), d = Math.min(r.across, r.down), ratio = d / r.stageH;
+    ok(Math.abs(r.across - r.down) <= 2 && Math.abs(ratio - 0.5446) <= 0.01, 'B15: ' + T + 'the disc is ' + R1(d) + ' across on a stage ' + R1(r.stageH) + ' high, ' + (ratio).toFixed(4) + ' of it (the comp\'s 0.5446, within 0.01), across ' + R1(r.across) + ' and down ' + R1(r.down));
+    if (W === 1920) ok(d >= 500, 'B15: ' + T + 'the disc is at least 500 across (it was 416): ' + R1(d));
+    else ok(d >= 413, 'B15: ' + T + 'at 1440 the disc is no smaller than the 416 it was (measured on opaque pixels, two edge pixels short): ' + R1(d));
+    ok(r.rf != null && Math.abs(2 * r.rf - d) <= 3, 'B15: ' + T + 'and the face\'s own radius says the same, ' + R1(2 * (r.rf || 0)) + ' against ' + R1(d) + ' on the pixels');
+    errs.push(...p.errs); await p.cx.close();
+  });
+  if (want('B15')) await S('B15', async () => {
+    g('B15 · the canvas is made at device pixels (2x at 1440 by 900)');
+    const p = await open(browser, 1440, 900, { dpr: 2 }); await p.waitForTimeout(800);
+    const r = await p.evaluate(DISC);
+    ok(r.dpr === 2 && r.cvW === Math.round(r.cssW * 2) && r.cvH === Math.round(r.cssH * 2), 'B15: at a device ratio of 2 the canvas is ' + r.cvW + 'x' + r.cvH + ' for a ' + r.cssW + 'x' + r.cssH + ' box (twice it), not a small bitmap stretched');
+    const d = Math.min(r.across, r.down); ok(Math.abs(d / r.stageH - 0.5446) <= 0.01, 'B15: and the disc is ' + R1(d) + ' css px across on that canvas, ' + (d / r.stageH).toFixed(4) + ' of the stage');
+    errs.push(...p.errs); await p.cx.close();
+  });
+
+  /* ---------- B16: the instrument rim ---------- */
+  /* Read off the canvas's own alpha. The comp's rim, measured on its pixels: disc 276, rings at 283 and 299, ticks 285 to 290,
+     every tenth to 296, in the page's dark ink. 100 ticks from the top. */
+  const RIM = () => {
+    const cv = document.getElementById('srcface'), c = cv.getContext('2d'), w = cv.width, h = cv.height, D = c.getImageData(0, 0, w, h).data, rm = SrcFace.rim ? SrcFace.rim() : null;
+    if (!rm || !rm.on) return { on: false, has: !!rm };
+    const k = rm.dpr, Rf = rm.rf * k, cx = w / 2, cy = h / 2, TAU = Math.PI * 2;
+    const A = (x, y) => { x = Math.round(x); y = Math.round(y); return x < 0 || y < 0 || x >= w || y >= h ? 0 : D[(y * w + x) * 4 + 3]; };
+    /* the biggest alpha in a radial band at an angle, over three side by side samples so a hairline is not missed between pixels */
+    const band = (ang, r0, r1) => { let m = 0; const c0 = Math.cos(ang), s0 = Math.sin(ang), nx = -s0, ny = c0;
+      for (let r = r0; r <= r1; r += 0.5) for (let o = -0.7; o <= 0.71; o += 0.7) m = Math.max(m, A(cx + c0 * r + nx * o, cy + s0 * r + ny * o)); return m; };
+    const N = rm.n, step = TAU / N; let ticks = 0, longs = 0, shortsBeyond = 0, gaps = 0, darkest = 0;
+    const lo = (rm.t0 * k) + 1, hiS = (rm.t1 * k) - 1, loL = (rm.t1 * k) + 2.5, hiL = (rm.t2 * k) - 1;
+    for (let i = 0; i < N; i++) { const a = -Math.PI / 2 + i * step, inner = band(a, lo, hiS), beyond = band(a, loL, hiL), between = band(a + step / 2, lo, hiL);
+      if (inner >= 10) ticks++; if (i % 10 === 0 && beyond >= 10) longs++; if (i % 10 !== 0 && beyond >= 6) shortsBeyond++; if (between < inner / 2) gaps++; }
+    let r1c = 0, r2c = 0, beyondMax = 0, inkMax = 0; const M = 360;
+    for (let j = 0; j < M; j++) { const a = (j + 0.5) / M * TAU;
+      if (band(a, rm.r1 * k - 0.6, rm.r1 * k + 0.6) >= 8) r1c++; if (band(a, rm.r2 * k - 0.6, rm.r2 * k + 0.6) >= 6) r2c++;
+      beyondMax = Math.max(beyondMax, band(a, rm.r2 * k + 2.5, Math.min(w, h) / 2 - 0.5));
+      const c0 = Math.cos(a), s0 = Math.sin(a); for (let r = rm.t0 * k; r <= rm.t2 * k; r += 1) { const x = Math.round(cx + c0 * r), y = Math.round(cy + s0 * r), i4 = (y * w + x) * 4;
+        if (D[i4 + 3] >= 20) inkMax = Math.max(inkMax, D[i4], D[i4 + 1], D[i4 + 2]); } }
+    return { on: true, n: N, ticks, longs, shortsBeyond, gaps, r1c, r2c, M, beyondMax, inkMax, rf: rm.rf, ink: rm.ink };
+  };
+  if (want('B16')) for (const [W, H] of SIZES) await S('B16', async () => {
+    const T = W + 'x' + H + ': ';
+    g('B16 · the instrument rim at ' + W + 'x' + H);
+    const p = await open(browser, W, H); await p.waitForTimeout(800);
+    const r = await p.evaluate(RIM);
+    ok(r.on && r.n === 100 && r.ticks >= 99, 'B16: ' + T + 'a hundred ticks are on the canvas between the disc and the outer ring: ' + JSON.stringify({ on: r.on, n: r.n, ticks: r.ticks }));
+    ok(r.on && r.longs === 10 && r.shortsBeyond === 0, 'B16: ' + T + 'every tenth runs longer (10 long ticks reach the outer band, no short one does): ' + JSON.stringify({ longs: r.longs, shortsBeyond: r.shortsBeyond }));
+    ok(r.on && r.gaps >= 99, 'B16: ' + T + 'and between each pair of ticks there is a gap: ' + r.gaps + ' of 100');
+    ok(r.on && r.r1c >= .98 * r.M && r.r2c >= .98 * r.M, 'B16: ' + T + 'two hairline rings close the full turn (inner ' + r.r1c + ' of ' + r.M + ', outer ' + r.r2c + ' of ' + r.M + ' angles)');
+    ok(r.on && r.beyondMax === 0, 'B16: ' + T + 'nothing is drawn past the outer ring (largest alpha out there ' + r.beyondMax + ')');
+    ok(r.on && r.inkMax <= 90, 'B16: ' + T + 'the ticks are the page\'s dark ink (brightest channel ' + r.inkMax + ', ink ' + r.ink + ')');
+    errs.push(...p.errs); await p.cx.close();
+  });
+  if (want('B16')) await S('B16', async () => {
+    g('B16 · no rim on the Journal\'s Full view or on a phone');
+    const p = await open(browser, 1440, 900);
+    await p.evaluate(() => setTab(TAB.REFLECT)); await p.waitForTimeout(1500);
+    const j = await p.evaluate(() => { const r = SrcFace.rim ? SrcFace.rim() : null; return { full: document.body.classList.contains('st-full'), on: r ? r.on : 'no rim()' }; });
+    ok(j.full && j.on === false, 'B16: the Journal Full view has no rim on its face (it has its own bezel), ' + JSON.stringify(j));
+    errs.push(...p.errs); await p.cx.close();
+    const q = await open(browser, 390, 844); await q.waitForTimeout(800);
+    const m = await q.evaluate(() => { const r = SrcFace.rim ? SrcFace.rim() : null, cv = document.getElementById('srcface'); return { on: r ? r.on : 'no rim()', rf: r ? r.rf : null, w: cv.clientWidth, h: cv.clientHeight }; });
+    ok(m.on === false && m.rf != null && Math.abs(m.rf - (Math.min(m.w, m.h) / 2 - 2)) <= 0.5, 'B16: a 390 phone has no rim and keeps its disc as it was (' + JSON.stringify(m) + ')');
+    errs.push(...q.errs); await q.cx.close();
+  });
+
+  /* ---------- B17: the arc runs as far as the real CQ ---------- */
+  /* The arc is the gold ring at 0.87 of the disc. Its extent is read off the pixels: from the top, clockwise, the run of angles
+     (half a degree each) with a gold pixel on the ring, until a gap of 4 degrees. */
+  const ARC = () => {
+    const cv = document.getElementById('srcface'), c = cv.getContext('2d'), w = cv.width, h = cv.height, D = c.getImageData(0, 0, w, h).data, rm = SrcFace.rim ? SrcFace.rim() : null;
+    const Rf = rm && rm.on ? rm.rf * rm.dpr : Math.max(12, Math.min(w, h) / 2 - 2), cx = w / 2, cy = h / 2, TAU = Math.PI * 2;
+    const gold = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= w || y >= h) return false; const i = (y * w + x) * 4; return D[i + 3] > 200 && D[i] > 150 && D[i] - D[i + 2] > 50 && D[i] >= D[i + 1] && D[i + 1] >= D[i + 2]; };
+    /* the ring's radius: the one most gold sits at between 0.84 and 0.91 of the disc */
+    const bins = {}; let total = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot(x - cx, y - cy) / Rf; if (d < .84 || d > .91) continue; if (gold(x, y)) { const kk = Math.round(Math.hypot(x - cx, y - cy)); bins[kk] = (bins[kk] || 0) + 1; total++; } }
+    const ks = Object.keys(bins).sort((a, b) => bins[b] - bins[a]); const rc = ks.length ? +ks[0] : 0;
+    const B = 720, on = new Array(B).fill(false);
+    if (rc) for (let j = 0; j < B; j++) { const a = -Math.PI / 2 + j * TAU / B, c0 = Math.cos(a), s0 = Math.sin(a); for (let r = rc - 2.5; r <= rc + 2.5; r += 0.5) if (gold(cx + c0 * r, cy + s0 * r)) { on[j] = true; break; } }
+    let run = 0, gap = 0, last = -1; for (let j = 0; j < B; j++) { if (on[j]) { run = j + 1; gap = 0; last = j; } else if (++gap > 8) break; }
+    return { gold: total, rc, rcOverRf: rc ? +(rc / Rf).toFixed(3) : 0, degrees: run * 360 / B, from: on[0], seen: computeSeen().CQ };
+  };
+  if (want('B17')) for (const [W, H] of SIZES) await S('B17', async () => {
+    const T = W + 'x' + H + ': ';
+    g('B17 · the arc is the real CQ at ' + W + 'x' + H);
+    const p = await open(browser, W, H);
+    for (const nm of ['Sofia', 'Tomas', 'Rosa']) {
+      await person(p, nm); await p.waitForTimeout(3500);
+      const a = await p.evaluate(ARC), want_ = a.seen / 100 * 360;
+      ok(a.gold > 30 && Math.abs(a.degrees - want_) <= 9, 'B17: ' + T + nm + '\'s arc runs ' + R1(a.degrees) + ' degrees from the top, and CQ ' + R1(a.seen) + ' is ' + R1(want_) + ' (within 9, which is 2.5 points of a turn)');
+      ok(a.rcOverRf >= .84 && a.rcOverRf <= .9 && a.from, 'B17: ' + T + nm + '\'s arc is a ring inside the disc edge, at ' + a.rcOverRf + ' of its radius, starting at the top');
+    }
+    errs.push(...p.errs); await p.cx.close();
+    /* a page that opens on the blank profile (switching to it in a session keeps the last reading's figure on the face, as it did on c5620d9) */
+    const p0 = await open(browser, W, H, { who: '@blank' }); await p0.waitForTimeout(3500);
+    const b = await p0.evaluate(ARC);
+    ok(b.gold < 5, 'B17: ' + T + 'the blank profile has no reading and no arc (gold pixels on the ring: ' + b.gold + ')');
+    errs.push(...p0.errs); await p0.cx.close();
+    const p1 = await open(browser, W, H);
+    await p1.evaluate(() => { SrcFace.sync(Object.assign({}, computeSeen(), { measured: 0, CQ: 0 })); }); await p1.waitForTimeout(3500);
+    const z = await p1.evaluate(ARC);
+    ok(z.gold < 5, 'B17: ' + T + 'a record with no law answered draws no arc (gold pixels on the ring: ' + z.gold + ')');
+    errs.push(...p1.errs); await p1.cx.close();
+  });
+
+  /* ---------- B18: the centre is the seven seats in one ---------- */
+  /* The comp's core: seven circles set round the centre, each as far from it as it is wide, and the ring that holds them. Their
+     geometry is read from SrcFace.rim().core, and the check is on the pixels: each circle's own line is brighter than the same
+     circle turned half a step, and the ring at twice the radius is brighter than the ring 4 px either side of it. */
+  const CORE = () => {
+    const cv = document.getElementById('srcface'), c = cv.getContext('2d'), w = cv.width, h = cv.height, D = c.getImageData(0, 0, w, h).data, rm = SrcFace.rim ? SrcFace.rim() : null;
+    if (!rm || !rm.core || !(rm.core.pr > 2)) return { has: false };
+    const k = rm.dpr, pr = rm.core.pr * k, rot = rm.core.rot, cx = w / 2, cy = h / 2, TAU = Math.PI * 2;
+    const L = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= w || y >= h) return 0; const i = (y * w + x) * 4; return (D[i] + D[i + 1] + D[i + 2]) / 3; };
+    const circ = (px, py, r, from) => { let s = 0, n = 0; for (let j = 0; j < 90; j++) { const a = j / 90 * TAU, x = px + Math.cos(a) * r, y = py + Math.sin(a) * r;
+      if (Math.hypot(x - cx, y - cy) < pr * 1.3) continue; s += L(x, y); n++; } return n ? s / n : 0; };
+    let lit = 0; const rows = [];
+    for (let q = 0; q < 7; q++) { const a = rot + q * TAU / 7, b = a + TAU / 14, on = circ(cx + Math.cos(a) * pr, cy + Math.sin(a) * pr, pr), off = circ(cx + Math.cos(b) * pr, cy + Math.sin(b) * pr, pr); rows.push([Math.round(on), Math.round(off)]); if (on > off + 2) lit++; }
+    const ring = (r, s) => { let t = 0; for (let j = 0; j < 180; j++) { const a = j / 180 * TAU; t += L(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } return t / 180; };
+    const outer = ring(pr * 2), beside = (ring(pr * 2 - 4 * k) + ring(pr * 2 + 4 * k)) / 2;
+    return { has: true, pr: +(pr / k).toFixed(1), lit, rows, outer: Math.round(outer), beside: Math.round(beside) };
+  };
+  if (want('B18')) for (const [W, H] of SIZES) await S('B18', async () => {
+    const T = W + 'x' + H + ': ';
+    g('B18 · the centre at ' + W + 'x' + H);
+    const p = await open(browser, W, H, { rm: true }); await p.waitForTimeout(800);
+    for (const nm of ['Sofia', 'Tomas']) {
+      await person(p, nm); await p.waitForTimeout(1200);
+      const r = await p.evaluate(CORE);
+      ok(r.has && r.lit >= 6, 'B18: ' + T + nm + '\'s centre has its seven circles lit on their own lines against the same circles turned half a step: ' + (r.has ? r.lit + ' of 7 ' + JSON.stringify(r.rows) : 'no core reported'));
+      ok(r.has && r.outer >= r.beside + 3, 'B18: ' + T + nm + '\'s ring at twice their radius is brighter than the ring 4 px either side: ' + (r.has ? r.outer + ' against ' + r.beside : 'no core reported'));
+    }
     errs.push(...p.errs); await p.cx.close();
   });
 

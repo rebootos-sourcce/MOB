@@ -8260,6 +8260,17 @@ body.quiet .src-livecap,body.rm .src-livecap{animation:none;opacity:.85}
    the mini dashboard is where he actually caught it, "there's a bug where it
    automatically zooms in." Fixed height here too, chat or not. */
 #stflow.st-simple .st-uni{flex:none;height:min(50vh,420px)}
+/* THE STORY LENS AT THE APPROVED COMP'S SIZE, rule 284 and 291. The comp's disc is 0.5446 of the stage's
+   height (552 of 1017 in the comp; the 1440 by 900 build it was drawn from, 416 of 764). The 420 pixel
+   cap above held it there at 1440 and let it fall to 0.44 at 1920 by 1080. Sized here, in layout, not
+   zoomed: the canvas is the box and is made at device pixels (ui/srcface.js fit). The stage is
+   100vh less 136px of header from 1200 wide; below that the cap above stands. The box is the disc and the
+   instrument rim round it (ui/srcface.js RIM_R2 = 1.0821, and the 2px it keeps), so the disc is the
+   same size with the rim as it was without. Not on the Journal's Full view, which has its own bezel. */
+@media (min-width:701px){
+ body.tab-story:not(.st-full) #stflow.st-simple .st-uni{height:calc((min(50vh,420px) - 4px)*1.0821 + 4px)}}
+@media (min-width:1200px){
+ body.tab-story:not(.st-full) #stflow.st-simple .st-uni{height:calc((100vh - 136px)*0.5893 + 4px)}}
 /* THE KEYBOARD IS A FIXED STRIP, NOT A SWAP, same round. tests/srcchat.js
    holds #sttext absent from the DOM until the keyboard is actually
    pressed (see the ruling in ui/storyui.js), so this is still a
