@@ -24,6 +24,9 @@
          person's own words; throwing it out takes it off the page, so it is not banked
      J9  rule 262: no OpenAI consent box or session text on the Journal, and "Use my past entries to
          connect patterns" is not on it either (it is at sign-up)
+     J13 the story-capture column (restored 21 December, owner ruling) stands beside the centre in talk and keyboard mode, holds the sentences the sniffer caught
+         and the imprint each files into, shows one empty line when nothing is said; the keyboard button toggles the modes
+     J14 exactly one voice button sits beside the keyboard button, nothing overlaps (owner report, 21 December)
      J10 the list scrolls: many captures overflow the plate, which scrolls, and the Bank button stays
    ============================================================ */
 'use strict';
@@ -35,6 +38,28 @@ let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
 const g = t => console.log('\n=== ' + t + ' ===');
 const SIZES = [[1920, 1080], [1440, 900]];
+
+
+/* J13 / J14 helpers: the story-capture column and the voice corner */
+const colGeo = p => p.evaluate(() => {
+  const vis = e => !!e && !!(e.offsetWidth || e.offsetHeight);
+  const c = document.getElementById('j3cols'), st = document.getElementById('stjr'), pl = document.getElementById('rpanel'), lp = document.getElementById('lpanel');
+  const r = e => e.getBoundingClientRect();
+  const cr = c ? r(c) : null;
+  return { shown: vis(c), between: !!cr && cr.left >= r(lp).right && cr.right <= r(pl).left && cr.left >= r(st).left,
+    notGrey: !!c && getComputedStyle(c).backgroundImage.indexOf('EEF1F2') >= 0 || (!!c && getComputedStyle(c).backgroundImage.indexOf('rgb(238, 241, 242)') >= 0),
+    sw: document.documentElement.scrollWidth, iw: innerWidth, sbw: c ? getComputedStyle(c.querySelector('.j3-cs')).scrollbarWidth : '',
+    sents: [...document.querySelectorAll('#j3cbody .j3-sent')].map(x => ({ text: x.querySelector('.j3-st').textContent, chip: x.querySelector('.j3-ph').textContent })),
+    empty: (document.querySelector('#j3cbody .j3-none') || {}).textContent || '' };
+});
+const voiceGeo = p => p.evaluate(() => {
+  const els = [...document.querySelectorAll('#stjr button')].filter(e => e.offsetParent && e.getBoundingClientRect().top < 260 && e.getBoundingClientRect().left > document.getElementById('stjr').getBoundingClientRect().left + 200);
+  const rs = els.map(e => ({ id: e.id, r: e.getBoundingClientRect() }));
+  let overlap = false;
+  for (let i = 0; i < rs.length; i++) for (let k = i + 1; k < rs.length; k++) {
+    const a = rs[i].r, b = rs[k].r; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) overlap = true; }
+  return { ids: rs.map(x => x.id), voice: rs.filter(x => x.id === 'j3talk' || x.id === 'strtalk' || x.id === 'j3mic' || x.id === 'stmic').length, overlap };
+});
 
 async function open(browser, W, H, who) {
   const cx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' });
@@ -117,6 +142,12 @@ async function open(browser, W, H, who) {
     ok(Math.max(...room.px) < 90, 'J6: ' + T + 'the dial itself stays dark, a point on it reads ' + room.px);
     ok(!room.inputs, 'J6: ' + T + 'no text field is on the page beside CQ');
 
+    /* J13 / J14: talk mode (the default) has the story-capture column and exactly one voice button */
+    /* CHANGED 21 December, owner ruling: story-capture column restored beside the centre */
+    const cT = await colGeo(p), vT = await voiceGeo(p);
+    ok(cT.shown && cT.between && cT.sents.length >= 4 && cT.sents.every(x => x.text && x.chip), 'J13: ' + T + 'talk mode: the story-capture column stands between the centre and the Imprints plate with its sentences and where each files, ' + JSON.stringify(cT.sents.map(x => x.chip)));
+    ok(cT.notGrey && cT.sbw === 'none' && cT.sw <= cT.iw, 'J13: ' + T + 'the column is plate-styled snow, shows no scrollbar and the page does not scroll sideways, ' + JSON.stringify({ sw: cT.sw, iw: cT.iw, sbw: cT.sbw }));
+    ok(vT.ids.indexOf('sttype') >= 0 && vT.ids.indexOf('j3talk') >= 0 && vT.voice === 1 && !vT.overlap, 'J14: ' + T + 'exactly one voice button sits beside the keyboard button and nothing overlaps, ' + JSON.stringify(vT));
     /* J7: the keyboard (an example cannot be written on, but the page still opens) */
     await p.click('#sttype'); await p.waitForTimeout(500);
     const pg = await p.evaluate(() => {
@@ -127,6 +158,13 @@ async function open(browser, W, H, who) {
     });
     ok(pg.page && pg.line && pg.prompt === 'What stayed with you today?' && pg.placeholder === 'Write a line and press Enter', 'J7: ' + T + 'the keyboard turns the column into a journal page with a prompt and a line to write on, ' + JSON.stringify(pg));
     ok(!pg.cq && pg.between && pg.keyOn === 'true', 'J7: ' + T + 'CQ is out of the column while the page is open, and the line sits between the rail and the plate');
+    const cK = await colGeo(p);
+    ok(cK.shown && cK.between && cK.sents.length >= 4, 'J13: ' + T + 'keyboard mode: the story-capture column is still there between the page and the plate, ' + cK.sents.length + ' sentences');
+    await p.click('#sttype'); await p.waitForTimeout(500);
+    const back = await p.evaluate(() => ({ page: document.getElementById('stjr').classList.contains('j3-page'), open: document.getElementById('sttype').getAttribute('aria-expanded') }));
+    const cB = await colGeo(p);
+    ok(!back.page && back.open === 'false' && cB.shown, 'J13: ' + T + 'the keyboard button toggles back to talking and the column stays, ' + JSON.stringify(back));
+    await p.click('#sttype'); await p.waitForTimeout(500);
     /* CHANGED 21 December, owner report: Journal restored / no beige / no scrollbar.
        J11: the left menu shows no scrollbar yet still scrolls; J12: its background is snow, never cream or beige,
        on Story, Journal and Imprints. */
@@ -152,6 +190,10 @@ async function open(browser, W, H, who) {
     /* J8 / J10: a real record, the person\'s own words */
     const q = await open(browser, W, H, 0);
     g('a written entry at ' + T);
+    /* J14 on a real record, where the second round dark button used to appear (the white Talk button of Release P2 under the Journal's own) */
+    const vR = await voiceGeo(q), cE = await colGeo(q);
+    ok(vR.voice === 1 && !vR.overlap && vR.ids.indexOf('strtalk') < 0, 'J14: ' + T + 'on a real record there is one voice button in the corner and no second Talk button, ' + JSON.stringify(vR));
+    ok(cE.shown && cE.sents.length === 0 && cE.empty === 'Nothing said yet.', 'J13: ' + T + 'nothing said yet: the column shows its one empty line and nothing more, ' + JSON.stringify(cE.empty));
     await q.click('#sttype'); await q.waitForTimeout(400);
     const say = async t => { await q.fill('#j3line', t); await q.press('#j3line', 'Enter'); await q.waitForTimeout(250); };
     await say('My mother called this morning and I let it ring.');
@@ -162,6 +204,8 @@ async function open(browser, W, H, who) {
       ul: document.querySelectorAll('#sthl .j3-u').length }));
     ok(w1.text.split('. ').length >= 3 && w1.line === '', 'J8: ' + T + 'each line sent with Enter lands at the end of the page and the line clears, ' + JSON.stringify(w1.text));
     ok(w1.caps.length >= 2 && w1.caps.some(c => c[1].indexOf('Family') >= 0) && w1.ul === w1.caps.length, 'J8: ' + T + 'the captures are in the list with tags read from the words, and each is underlined on the page (' + w1.ul + ' of ' + w1.caps.length + '), ' + JSON.stringify(w1.caps));
+    const cW = await colGeo(q);
+    ok(cW.shown && cW.sents.some(x => /felt ashamed when I told my family/i.test(x.text)) && cW.sents.length === w1.caps.length && cW.sents.every((x, i) => w1.caps.some(c => c[0] === x.chip)), 'J13: ' + T + 'typing a sentence the sniffer catches puts that sentence into the column, sorted to the imprint it files into (' + JSON.stringify(cW.sents) + ' against the plate ' + JSON.stringify(w1.caps.map(c => c[0])) + ')');
     const before = w1.caps.length;
     await q.click('#j3host .j3-cap:first-child .j3-kill, #j3host .j3-cap .j3-kill'); await q.waitForTimeout(600);
     const w2 = await q.evaluate(() => ({ text: ST_TEXT, caps: document.querySelectorAll('#j3host .j3-cap').length, ul: document.querySelectorAll('#sthl .j3-u').length, imps: ST_PARSED ? ST_PARSED.imprints.length : 0 }));

@@ -652,7 +652,7 @@ function stRender(){
       source AI." The 16 November ruling above kept her there; this overrides
       it. The host for the reply and the verdict rows stays, because that is
       the text; the face does not. */
-   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):stTalkBtn()+'<div class="st-glow">'
+   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):(STV.dash?'':stTalkBtn())+'<div class="st-glow">'
   /* UNI IS THE CHARACTER, AND SHE STANDS ON TOP, 8 November. His words,
      direct: "swap the character in the text field, put the character on
      top." She used to sit under the question, #stsrc, which put the
@@ -950,6 +950,10 @@ function stRender(){
      new name and not that one back); .st-colz is Release's own column,
      narrower, width and both set in shell/head.html's flex rules and
      not here. */
+  /* THE STORY-CAPTURE COLUMN, restored 21 December (owner ruling: "the sniffer is sniffing the stories and is pulling
+     out the sentences ... and it's sorting it into where it needs to go"). Round 3 had moved the whole column onto the
+     right plate. It stands again beside the centre, in both modes; the plate keeps the imprints. ui/journal3.js j3Story. */
+  +(STV.dash?'<div class="j3-cols" id="j3cols" aria-label="What was heard, and where it files"><div class="j3-cs" id="j3cbody"></div></div>':'')
   +'<div class="st-colb">'
   +'<div class="st-pan st-ls" id="stls" aria-label="Imprints, listed">'
    /* BANK AND VAULT ON THE LEFT, round of 9 November, his words: "move
@@ -1133,6 +1137,10 @@ function stRender(){
   tk.classList.toggle('on',ST_LISTEN); tk.setAttribute('aria-pressed',ST_LISTEN?'true':'false');
   tk.setAttribute('aria-label',ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ');
   tk.onclick=function(){ stMic(); }; }
+ /* ONE VOICE BUTTON ON THE JOURNAL, 21 December (owner report: two round dark buttons overlapped): the Journal's own
+    #j3talk is the only one there, and it shows the listening state the white #strtalk shows elsewhere. */
+ var j3tk=document.getElementById('j3talk');
+ if(j3tk){ j3tk.classList.toggle('listen',!!ST_LISTEN); j3tk.setAttribute('aria-pressed',ST_LISTEN?'true':'false'); }
  var ty=document.getElementById('sttype');
  /* #sttype STAYS A PLAIN TOGGLE, 1 December. Pressing Chat from inside the
     open box used to be #stmic's own job (now gone); #sttype keeps doing
@@ -6741,7 +6749,7 @@ function stSvg(d){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'
 var ST_SEEN={};
 function stListPaint(){
  var hd=document.getElementById('stlshd'), box=document.getElementById('stimps'); if(!hd||!box)return;
- if(STV.dash&&typeof j3Plate==='function'){j3Plate(hd,box);return;}
+ if(STV.dash&&typeof j3Plate==='function'){if(typeof j3Story==='function')j3Story();j3Plate(hd,box);return;}
  if(STV.list==='vault'){stVaultPaint(hd,box);return;}
  /* the person's own draft is not read onto a worked example's page */
  var p=showOnly()?null:ST_PARSED,n=p?p.imprints.length:0,o='';
