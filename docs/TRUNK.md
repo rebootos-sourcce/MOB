@@ -65,6 +65,6 @@ Run `deploy.yml` by hand on main with `rollback_ref` set to the full sha of a co
 The site goes live first, then main moves. If main does not move, the ship job goes red after the site is live and says which reason applies:
 
 - main has commits trunk lacks (someone merged a pull request to main): `tools/merge-main.sh origin/main` on trunk, then push trunk. The next run moves main.
-- GitHub refuses the push because of main's branch protection. In plain words, the owner can pick one: let the `github-actions` app push to main in the protection settings (a bypass for that app only), or stop requiring pull requests on main. The `gates-pass` check is already reported on the shipped commit, so the "required status check" part is met.
+- GitHub refuses the move (a REST ref update with force=false, not git push, because the checkout is shallow) because of main's branch protection. In plain words, the owner can pick one: let the `github-actions` app push to main in the protection settings (a bypass for that app only), or stop requiring pull requests on main. The `gates-pass` check is already reported on the shipped commit, so the "required status check" part is met.
 
 Not settable from here: I could not read main's protection (403), so which of these applies is not known until the first run.

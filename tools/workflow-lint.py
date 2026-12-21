@@ -2397,7 +2397,7 @@ class Lint:
         """trunk-ship.yml deploys with deploy.yml's own secrets, so it is held to
         deploy.yml's own lines: the same stage step, the same wrangler command,
         secrets only in the ship job, a fast job that batches by cancelling, a
-        ship job that never is cancelled, and a push to main that is never forced."""
+        ship job that never is cancelled, and a move of main that is never forced (a REST ref update with force=false)."""
         for path, t in other_workflows:
             if not path.endswith('trunk-ship.yml'):
                 continue
@@ -2430,9 +2430,12 @@ class Lint:
             deploy = [r.strip() for r in runs(ship) if 'wrangler pages deploy' in r]
             self.ok(deploy == [DEPLOY_CMD], w + 'the ship job\'s deploy command must be exactly: %s' % DEPLOY_CMD)
             pushes = [l for r in runs(ship) for l in r.split('\n') if 'git push' in l]
-            self.ok(pushes and not any(re.search(r'--force|--force-with-lease|\s-f\b|\s\+\S', l) for l in pushes),
-                    w + 'ship must push with a plain git push, never forced.')
-            self.ok(any('refs/heads/main' in l for l in pushes), w + 'ship must move main to the shipped sha, so main equals live.')
+            moves = [l for r in runs(ship) for l in r.split('\n') if re.search(r'-X\s+PATCH', l) and 'git/refs/heads/main' in l]
+            self.ok(not any('refs/heads/main' in l or re.search(r'git push\s+\S+\s+\S*main', l) for l in pushes), w + 'ship must not git push to main: the checkout is shallow, so git refuses it as non-fast-forward. Move main with gh api -X PATCH.')
+            self.ok(not any(re.search(r'--force|--force-with-lease|\s-f\b|\s\+\S', l) for l in pushes), w + 'ship must never force a git push.')
+            self.ok(len(moves) == 1 and 'sha="$SHIPPED"' in moves[0] and re.search(r'-F\s+force=false\b', moves[0])
+                    and not re.search(r'force=(?!false\b)|--force|\s-f\s+force', moves[0]),
+                    w + 'ship must move main to the shipped sha with gh api -X PATCH ... -F force=false, never forced, so main equals live.')
             self.ok(any('name=gates-pass' in r for r in runs(ship)), w + 'ship must report a check run named gates-pass before it moves main.')
 
     def run(self, other_workflows=()):

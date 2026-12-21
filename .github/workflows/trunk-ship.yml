@@ -273,7 +273,9 @@ jobs:
       # MAIN FOLLOWS LIVE. The check run is what branch protection's required
       # gates-pass reads; it is posted only after fast was green and production
       # was read back. Never forced: if main has commits trunk lacks, or
-      # GitHub's rules refuse the push, this goes red with the reason.
+      # GitHub's rules refuse the move, this goes red with the reason. It is a REST ref update
+      # with force=false, not git push: the checkout is shallow, so git lacks main's commit and
+      # refuses a push as non-fast-forward even when compare read ahead.
       - name: report gates-pass on the shipped commit, then move main to it
         if: steps.sha.outputs.publish == 'true'
         env:
@@ -290,5 +292,5 @@ jobs:
             ahead|identical) ;;
             *) echo "FAIL the site is live at $SHIPPED but main was not moved: compare reads '$status', so main has commits trunk lacks. Merge origin/main into trunk (tools/merge-main.sh origin/main) and push trunk; the next run moves main."; exit 1 ;;
           esac
-          git push origin "$SHIPPED:refs/heads/main" || { echo "FAIL the site is live at $SHIPPED but GitHub refused the push to main. See docs/TRUNK.md, If main refuses."; exit 1; }
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/main" -f sha="$SHIPPED" -F force=false > /dev/null || { echo "FAIL the site is live at $SHIPPED but GitHub refused the push to main. See docs/TRUNK.md, If main refuses."; exit 1; }
           echo "main is now $SHIPPED, which is live" | tee -a "$GITHUB_STEP_SUMMARY"
