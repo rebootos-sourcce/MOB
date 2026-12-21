@@ -1939,6 +1939,14 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
 .qz3-stop[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .qz3-trail{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}
 .qz3-tr{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--edge-2);background:transparent;color:var(--ink);cursor:pointer}
+.qz3-ring{width:min(260px,70vw);margin:0 auto}
+.qz3-ring svg{width:100%;height:auto;display:block}
+.qz3-ring .tk{stroke:var(--edge-2);stroke-width:3;stroke-linecap:round;transition:stroke .5s}
+.qz3-ring.closed .tk{stroke:var(--accent)}
+.qz3-cq{font-size:56px;font-weight:600;color:var(--ink);background:transparent;border:0;cursor:pointer;min-height:44px;opacity:0;transition:opacity .9s ease;font-family:inherit}
+.qz3-cq.in{opacity:1}
+#qz3-account[hidden],.qz3-line[hidden],.qz3-cq[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.qz3-cq,.qz3-ring .tk{transition:none}}
 </style>
 </head>
 <body>
@@ -1994,7 +2002,15 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
   <button class="btn primary" id="qz3-resume" type="button">Continue</button>
  </div>
  <div id="qz3-end" class="qz3-pane" hidden>
+  <div id="qz3-ring" class="qz3-ring" role="img" aria-label="Your 42 answers, closed into a ring"></div>
+  <button type="button" class="qz3-cq" id="qz3-cq" aria-describedby="qz3-cqunp"></button>
+  <p class="qz3-line qz3-unp" id="qz3-cqunp" hidden></p>
   <p class="qz3-line" id="qz3-endline"></p>
+  <p class="qz3-line" id="qz3-slot1" hidden></p>
+  <p class="qz3-line" id="qz3-slot2" hidden></p>
+  <p class="qz3-line" id="qz3-signup" hidden></p>
+  <a class="btn primary" id="qz3-account" href="atuned.html" aria-disabled="true" hidden>Make an account</a>
+  <p class="qz3-line" id="qz3-recnote" role="status"></p>
  </div>
 </section>
 
@@ -6715,6 +6731,83 @@ if (kind === 'E')
 return QZ_LENS_E[(round - 1) % 3];
 return QZ_LENS_LA[(index + round - 1) % 3];
 }
+function qzLatest(reads) {
+var out = {};
+(Array.isArray(reads) ? reads : []).forEach(function (r) {
+if (!r || r.sup === true)
+return;
+out[r.item + '.' + r.lens] = r;
+});
+return out;
+}
+function qzLawValue(latest, item) {
+var vals = [];
+QZ_LENS_LA.forEach(function (ln) { var r = latest[item.id + '.' + ln]; if (r && typeof r.v === 'number')
+vals.push(item.rev ? 10 - r.v : r.v); });
+if (!vals.length)
+return null;
+return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+}
+function qzLaws(reads) {
+var latest = qzLatest(reads), out = {};
+QZ_ITEMS.forEach(function (it) {
+if (it.kind !== 'L')
+return;
+var v = qzLawValue(latest, it);
+if (v !== null)
+out[it.nm] = v;
+});
+return out;
+}
+function qzCQ(reads) {
+var laws = qzLaws(reads), n = 0, sum = 0;
+Object.keys(laws).forEach(function (k) { n++; sum += laws[k]; });
+if (n < 21)
+return null;
+return Math.round(sum / 210 * 100);
+}
+function qzSlots(reads) {
+var latest = qzLatest(reads), grp = { left: [], right: [], neutral: [] }, arch = [], emo = [];
+QZ_ITEMS.forEach(function (it) {
+if (it.kind === 'L') {
+QZ_LENS_LA.forEach(function (ln) { var r = latest[it.id + '.' + ln]; if (r)
+grp[ln].push(it.rev ? 10 - r.v : r.v); });
+}
+else if (it.kind === 'A') {
+QZ_LENS_LA.forEach(function (ln) { var r = latest[it.id + '.' + ln]; if (r)
+arch.push({ nm: it.nm, v: r.v }); });
+}
+else {
+QZ_LENS_E.forEach(function (ln) { var r = latest[it.id + '.' + ln]; if (r)
+emo.push({ nm: it.nm, v: r.v }); });
+}
+});
+var mean = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
+var top = function (list) {
+if (!list.length)
+return null;
+var m = Math.max.apply(null, list.map(function (x) { return x.v; }));
+var hit = list.filter(function (x) { return x.v === m; });
+return hit.length === 1 ? hit[0] : null;
+};
+var kLine = null, e = top(emo);
+if (e && ('K_' + e.nm) in QZ_FIXED)
+kLine = 'K_' + e.nm;
+var slot1 = null, g = Object.keys(grp).filter(function (k) { return grp[k].length > 0; }).map(function (k) { return { k: k, m: mean(grp[k]) }; });
+g.sort(function (a, b) { return b.m - a.m; });
+if (g.length >= 2 && g[0].m - g[1].m >= 1.0)
+slot1 = { left: 'R1_COST', right: 'R1_UNSEEN', neutral: 'R1_ORD' }[g[0].k];
+else
+slot1 = kLine;
+var slot2 = null, a = top(arch);
+if (a && arch.length === 12 && a.v >= 7 && a.v - mean(arch.map(function (x) { return x.v; })) >= 3 && ('R2_' + a.nm) in QZ_FIXED)
+slot2 = 'R2_' + a.nm;
+else if (kLine && slot1 !== kLine)
+slot2 = kLine;
+else
+slot2 = 'R2_NONE';
+return { slot1: slot1, slot2: slot2 };
+}
 var K2BAND = Object.assign(Object.create(null), { crown: 'Crown', eye: '3rd Eye', throat: 'Throat', heart: 'Heart',
 solar: 'Solar', sacral: 'Sacral', root: 'Root' });
 var B2K = { Crown: 'crown', '3rd Eye': 'eye', Throat: 'throat', Heart: 'heart',
@@ -8901,7 +8994,7 @@ const FUNNELQ = FUNNELQ_BLOCKS.reduce(function (acc, b) { return acc.concat(b.it
 if (FUNNELQ.length !== 59)
 throw new Error('FUNNELQ must total 59, got ' + FUNNELQ.length);
 if (typeof module !== 'undefined' && module.exports) {
-Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
+Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzCQ: qzCQ, qzSlots: qzSlots, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
 }
 
 </script>
@@ -10358,9 +10451,43 @@ function wireResultsInteractions(r){
   clearTimeout(timer);
   var next=st.at+1; timer=setTimeout(function(){ go(next>=N?N:Math.max(next,0)); },320);
  }
+ /* THE REVEAL, 21 December (slice A4): shape first, number second, never an
+    empty reveal. The ring of 42 ticks closes, 600 ms later the CQ fades in once
+    as a whole number (it never counts up), then the closing line, the two
+    slots, the sign up line and one button. No law, feeling or archetype name,
+    no body map, no table and no adjusted figure: the number is qzCQ, the mean
+    of the readings present over 210, the engine's own arithmetic. */
+ function ringSvg(){
+  var ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 200 200'); svg.setAttribute('aria-hidden','true');
+  for(var i=0;i<N;i++){ var a=i/N*2*Math.PI-Math.PI/2, l=document.createElementNS(ns,'line');
+   l.setAttribute('class','tk'); l.setAttribute('x1',100+Math.cos(a)*78); l.setAttribute('y1',100+Math.sin(a)*78); l.setAttribute('x2',100+Math.cos(a)*94); l.setAttribute('y2',100+Math.sin(a)*94); svg.appendChild(l); }
+  return svg; }
+ function packLink(base,rec){
+  if(typeof CompressionStream!=='function'||typeof Response!=='function'||typeof TextEncoder!=='function')return Promise.reject(new Error('NoCompression'));
+  var raw=new TextEncoder().encode(JSON.stringify(rec,null,1));
+  return new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(buf){
+   return String(base).split('#')[0]+'#r='+linkWrap(new Uint8Array(buf)); }); }
  function end(){
-  show('end'); $('qz3-endline').textContent=F.CLOSE;
-  document.documentElement.setAttribute('data-qz3','done'); }
+  show('end'); document.documentElement.setAttribute('data-qz3','done');
+  var live=st.reads.filter(function(r){return !r.sup;}), cq=qzCQ(live), sl=qzSlots(live);
+  var ring=$('qz3-ring'); ring.innerHTML=''; ring.appendChild(ringSvg()); ring.classList.remove('closed');
+  var n=$('qz3-cq'); n.classList.remove('in'); n.textContent=cq===null?'':String(cq); n.hidden=cq===null;
+  n.setAttribute('aria-label','Your coherence, '+cq); n.title=F.CQ_UNP;
+  n.onclick=function(){ var u=$('qz3-cqunp'); u.textContent=F.CQ_UNP; u.hidden=!u.hidden; };
+  $('qz3-endline').textContent=''; ['slot1','slot2','signup'].forEach(function(k){ $('qz3-'+k).hidden=true; });
+  $('qz3-account').hidden=true;
+  setTimeout(function(){ ring.classList.add('closed'); },0);
+  setTimeout(function(){
+   n.classList.add('in'); $('qz3-endline').textContent=F.CLOSE;
+   [['slot1',sl.slot1],['slot2',sl.slot2]].forEach(function(x){ var e=$('qz3-'+x[0]); if(x[1]){ e.textContent=F[x[1]]; e.hidden=false; } });
+   $('qz3-signup').textContent=F.SIGNUP; $('qz3-signup').hidden=false;
+   var a=$('qz3-account'); a.hidden=false;
+   var rec=blankProfile('Web reading'); rec.intake.reads=st.reads; rec.intake.rounds=[(st.reads[0]&&st.reads[0].at)||new Date().toISOString(),null,null];
+   a.setAttribute('aria-disabled','true'); a.removeAttribute('data-ready');
+   a.onclick=function(e){ if(a.getAttribute('data-ready')==='1')return; e.preventDefault(); $('qz3-recnote').textContent='Packing the answers into the link. Press again in a moment.'; };
+   packLink(a.href,rec).then(function(u){ a.href=u; a.setAttribute('data-ready','1'); a.removeAttribute('aria-disabled'); $('qz3-recnote').textContent=''; },
+    function(){ a.hidden=true; $('qz3-recnote').textContent='This browser cannot pack the answers into a link.'; });
+  },st.fast?0:600); }
  function pause(){ clearTimeout(timer); save(); $('qz3-pauseline').textContent=F.PAUSE; show('pause'); }
  function boot(){
   $('intro').style.display='none'; var s=$('qz3'); s.hidden=false;

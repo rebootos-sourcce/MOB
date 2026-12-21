@@ -1575,7 +1575,11 @@ function validateProfile(o,ctx){
   /* QUIZ V3 ROUND 1, the reader (engine/intakemore.js). Missing is an older
      record and keeps the blank; nothing writes these yet. */
   p.intake.reads=ixValidateReads(errs,o.intake.reads,'intake.reads');
-  p.intake.rounds=ixValidateRounds(errs,o.intake.rounds,'intake.rounds');}
+  p.intake.rounds=ixValidateRounds(errs,o.intake.rounds,'intake.rounds');
+  /* THE VIEWS COME FROM THE READINGS, never the other way (engine/quizresult.js):
+     answers, the two round bags and p.laws are derived again on every load, so
+     a quiz record never has to carry a second truth that could disagree. */
+  if(p.intake.reads.length)qzViews(p);}
  /* who. strings only, and never trusted into the document by this file. */
  if(o.who&&typeof o.who==='object'){
   ['first','middle','last','sex','sealed'].forEach(function(k){

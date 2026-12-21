@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 21 December: engine 9613 to 9642 and quizv3 25 to 36, quiz v3 slice A4. engine gains the readings block (qzLaws, qzCQ, qzSlots, qzViews, intakeMerge in engine/quizresult.js): p.laws derived from the readings, the CQ a whole number from 21 laws only and equal to the app's cqSum to the rounding, the two result slots, and a merge that is atomic, keeps every reading and refuses by name. quizv3 gains the reveal: 42 tick ring, the CQ faded in, tap to unpack, the engine's two slots, one button, and the link record passing the boundary with p.laws still empty in it. Read off local runs: engine 9642 passed, 0 failed; quizv3 36 passed on the source page and on the built page.",
     "Added 21 December: quizv3 25, quiz v3 slice A3, the tap only round 1 behind ?quiz=3. Read off local runs of tests/quizv3.js against funnel/quiz.html and against funnel/dist/atuned-quiz.html (25 passed, 0 failed each). tests/lib/quizdrive.js is now the one walk of the quiz: funnel.js (338 passed) and golden.js (alpha-journey 68 passed) call it in place of their own loops, still skipping the intake until slice 0b.",
     "Added 21 December: quizsize 8, quiz v3 slice A2, the quiz page cut to what it calls (tools/quizshake.py, funnel/quiz-keep.txt). Read off a local run of tests/quizsize.js (8 passed, 0 failed). Checked against the build before the change first: the page read 2,933,018 bytes and the engine in it 2,745,822, and the two size checks failed; after, 789,166 and 601,970. funnel 338 passed, alpha-journey 68 passed on the cut page. tests/quizengine.js now compares the roots it exports, not every export of the whole engine, 28 passed.",
     "Raised 21 December: avr14 52 to 81 and avatar2 151 to 152, for the Avatar daily reading (DR1, owner rules 317, 318 and 326, and his standing permission 328): Whole's Running page is a date for its title and four paragraphs top down (the sky and the psycho-spiritual layer, how the seats and laws stack, the body and the fetters, one grounded action), 45 to 65 words each, each carrying names read through the page's own lookups (the running root and archetype, the loudest pattern and the law furthest shut, the weakest and strongest point, the fetter, the point and the practice the engine calls for), no figure, no percent, no icon and no em dash anywhere in the panel, fitting the plate at 1920 with no scroll and clearing the pager dots, and three profiles reading three different readings (avr14 block 2, 29 checks, read off a green run, 81 passed). Red on the build before it (trunk's four standing paragraphs): 19 of 29 fail. avatar2 lines 129 to 132, which pinned paragraphs one and three to sumStoryParts, four to the mechanic register and two to the weighted stack, now hold the new order and the new composer, and the closing SeaQ line is not on the landing any more (four paragraphs fill the plate); read off a green run, 152 passed, 0 failed. Nothing was lowered and nothing was let off.\"",
@@ -288,7 +289,7 @@
     "relguards": 2
   },
   "floors": {
-    "engine": 9613,
+    "engine": 9642,
     "funnel-package": 44,
     "boot": 29,
     "trunksmoke": 45,
@@ -328,7 +329,7 @@
     "mvpa": 25,
     "quizcq": 19,
     "quizsize": 8,
-    "quizv3": 25,
+    "quizv3": 36,
     "capture": 77,
     "honest": 32,
     "dailyui": 30,
