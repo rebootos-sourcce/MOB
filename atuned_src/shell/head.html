@@ -6117,6 +6117,10 @@ body.quiet.tab-story:not(.st-full) #stage::before,
 body.rm.tab-story:not(.st-full) #stage::before{animation:none}
 @media (prefers-reduced-motion:reduce){
  body.tab-story:not(.st-full) #stage::before{animation:none}}
+/* THE STORY GROUND IS THE PAGE, rule 298 and the CQ comp: white, a hairline card, no wash.
+   The ambient wash (#stage::before above) turned it rgb(227,226,227); Snow is #FFFFFF. */
+body.snow.tab-story:not(.st-full) #stage::before{display:none}
+body.snow.tab-story:not(.st-full) #stage{border-color:var(--f-hair)}
 /* GLASS BLUE'S HOME SCREEN READ AS A PATCH OF THE OLD LIGHT MODE, 18 November.
    Discover is where the app opens, and the wash above painted it a dusty
    mauve (212,205,206 at a pixel of the hero) inside a cool bar and a cool
@@ -6141,9 +6145,7 @@ body.glassblue.tab-story:not(.st-full) #stage::before{
     color-mix(in srgb,rgb(var(--uni-amb-core)) 15%,var(--bg)) 0%,
     color-mix(in srgb,rgb(var(--uni-amb-edge)) 8%,var(--bg)) 60%,
     var(--bg) 100%)}
-/* Loaded profiles add a colored WebGL cloud over Discover's ground.
-   Keep that cloud translucent on both light glass themes. */
-body.glasswhite.tab-story:not(.st-full) #stage>#unicloud{opacity:.4}
+/* The Story hero no longer mounts the cloud (rule 298, ui/unicloud.js), so its translucency rule is gone. */
 /* AND #stjr GOES QUIET WHERE THE STAGE NOW CARRIES IT, so the wash never
    paints twice: once behind her (above) and once again in the box she
    sits in. */

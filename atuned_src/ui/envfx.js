@@ -106,7 +106,7 @@ var EnvFX=(function(){
       hollow: .75 * sm(.6, 1, c), lens: .30 };
   }
   var _b = null;
-  /* o: {w, h, cx, cy (field centre in the window), cq, dq, chaos:'cq'|'dq', on, dpr, step} */
+  /* o: {w, h, cx, cy (field centre in the window), cq, dq, chaos:'cq'|'dq', on, dpr, step, halo}; halo:false turns the three rings off (the CQ lens, rule 298), unset draws them as before */
   function draw(cv, o, t) {
     var P = params(o), st = o.step || 6, gw = Math.ceil(o.w / st) + 1, gh = Math.ceil(o.h / st) + 1;
     if (!_b || _b.w !== gw || _b.h !== gh) { var c0 = document.createElement('canvas'); c0.width = gw; c0.height = gh; _b = { w: gw, h: gh, cv: c0, ctx: c0.getContext('2d'), im: null }; _b.im = _b.ctx.createImageData(gw, gh); }
@@ -126,7 +126,7 @@ var EnvFX=(function(){
       b *= 1 - P.lens * (1 - sm(.36, .5, r));                                  // R11: the lens under the field's disc
       var I = P.alpha * b * (1 + .9 * P.k * tur);
       var halo = 0;
-      if (P.halo > 0) for (var h = 0; h < 3; h++) { var Rh = (.17 + .09 * h) * (1 + .025 * Math.sin(2 * Math.PI * t / 9 + h * 1.3)); halo += Math.exp(-Math.pow((r - Rh) / .018, 2)) * (.065 - .015 * h) * 1.7; }   // R11: x1.7, the rings carry the top end now
+      if (P.halo > 0 && o.halo !== false) for (var h = 0; h < 3; h++) { var Rh = (.17 + .09 * h) * (1 + .025 * Math.sin(2 * Math.PI * t / 9 + h * 1.3)); halo += Math.exp(-Math.pow((r - Rh) / .018, 2)) * (.065 - .015 * h) * 1.7; }   // R11: x1.7, the rings carry the top end now
       I += halo * P.halo;
       /* smoke: where it is chaotic the bloom does not stay at the centre; lobes of the deeper
          colour roll across the whole window, thickest near the field, thinning at the walls */

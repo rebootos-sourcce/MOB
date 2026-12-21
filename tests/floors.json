@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 21 December: storycq 59, for tests/storycq.js (rule 298, B1 to B14): the Story page without the purple fog (the cloud mounts only on the Journal Full view, the Snow Story ground is white with the comp hairline) and the person's own room, the Field and Body renderer EnvFX, drawn once per reading into CQ's black area, capped at 56 of 255, no halo rings, built only in idle time and never in a spoken turn, none without a reading. Read off a green local run on this build: 59 passed, 0 failed. Shown red on b3cca3e (31 failures, B9 passing there as a guard) and on a scratch copy per fix reverted (cap removed, halo opt-out removed, turn gate removed, no-data guard removed, fog drifting, ground left in, wrong CQ, cloud back on Story, cloud never mounted, fog blown out). Wired into deploy.yml gates-browser and tools/workflow-lint.py BROWSER in the same change.",
     "Raised 20 December: navpour 56 to 58, NP11 (Quick's keyboard ring is Quick's own width) and NP12 (a section pressed 160 to 300 ms into a pour leaves no tab faded), asked for by QA round 2 and proved red on its revert copy (ring 472 against 88; tabs left at opacity 0). Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 50 to 56, read off CI run on 3e80d05 (56 passed): NP9 (a repaint with nothing changed reads no layout) and NP10 (the Pour draws nothing below desktop, at 1180, 900, 390 and after a 1920 to 1000 shrink), both proved red on the build before their fix. Nothing was lowered and nothing was let off.",
     "Raised 20 December: srcmodel 213 to 230 and srcmodelpage 273 to 288, ruling 262 paused for the MVP: each held assertion is kept and run with the switch passed off, and a paused block sits beside it (srcmodel 17 more, srcmodelpage 15 more, the PAUSED section). Both read off CI's own logs on this branch, 230 passed, 0 failed and 288 passed, 0 failed.",
@@ -294,6 +295,7 @@
     "voicesend": 17,
     "fieldwash": 18,
     "navpour": 58,
+    "storycq": 59,
     "achievements": 39,
     "personas-tier": 44,
     "examples-showonly": 935,

@@ -1066,6 +1066,10 @@
       the computed bgCore/bgEdge above cost nothing extra here */
    fg.addColorStop(0,toHex(bgCore||BGIN)); fg.addColorStop(1,toHex(bgEdge||BGOUT));
    ctx.globalAlpha=lensE; ctx.fillStyle=fg; ctx.fillRect(cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; }
+  /* the person's room, under everything else (see THE PERSON'S ROOM IN THE LENS) */
+  { const fog=fogLayer(); if(fog){ ctx.globalCompositeOperation='lighter'; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+     if(FOG.prev&&FOG.fade<1){ ctx.globalAlpha=lensE*(1-FOG.fade); ctx.drawImage(FOG.prev,cx-Rf,cy-Rf,Rf*2,Rf*2); }
+     ctx.globalAlpha=lensE*FOG.fade; ctx.drawImage(fog,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; } }
   ctx.globalCompositeOperation='lighter';
   for(let k=0;k<7;k++){
    const a=k*0.9+t*0.034*(k%2?1:-1), rr=Rf*(0.22+0.15*Math.sin(t*0.07+k));
@@ -1533,6 +1537,51 @@
     this file knows it: the circle is the largest the canvas box holds, less
     two pixels, so its size is min(width, height) of a box CSS cannot take
     the minimum of. Written on the host, so a move carries it. */
+
+ /* THE PERSON'S ROOM IN THE LENS, rule 298: "the body or the field atmosphere ... wired into the
+    black area of CQ ... a person's CQ as the kind of cloudy fog". The Field's and the Body's own
+    renderer (EnvFX, ui/envfx.js), drawn once for this reading into a small canvas the size of the
+    face at the Field's own detail (one sample every 6 px, as envStagePaint draws the window), its
+    ground taken away so only the room's light is left, and added into the lens. A still, as on
+    the Field. No reading, no fog. EnvFX is a var from ui/envfx.js, which loads after this file,
+    so it is only named at paint time. */
+ const FOG_STEP=6, FOG_GAIN=2.5, FOG_CAP=56;
+ let FOG={key:'',cv:null,prev:null,room:null,builds:0,gain:0,peak:0,want:'',fade:1,t0:0,pend:false};
+ function fogBuild(){
+  FOG.pend=false;
+  const want=FOG.want; if(!want||want===FOG.key) return;
+  /* never in a spoken turn, never while the face is moving between readings: try again later */
+  if(actE>0.01||speaking||thinking||(performance.now()-cqT0)<CQ_DUR){ fogSchedule(); return; }
+  if(CQ==null||typeof EnvFX==='undefined') return;
+  const d=Math.round(2*Rf), g=Math.max(8,Math.ceil(d/FOG_STEP));
+  const key=[g,cqTo.toFixed(2),dqTo.toFixed(2)].join('|');
+  if(key===FOG.key) return;
+  try{
+   const room=FOG.room||(FOG.room=document.createElement('canvas'));
+   const o={w:g,h:g,cx:g/2,cy:g/2,cq:cqTo,dq:dqTo,chaos:'cq',on:1,dpr:1,step:1,halo:false};
+   EnvFX.size(room,o); room.getContext('2d',{willReadFrequently:true}); EnvFX.draw(room,o,0);
+   const rx=room.getContext('2d'), im=rx.getImageData(0,0,room.width,room.height), D=im.data, gr=EnvFX.ground(cqTo);
+   let pk=1; for(let i=0;i<D.length;i+=4) for(let m=0;m<3;m++){ const v=D[i+m]-gr[m]; if(v>pk) pk=v; }
+   const gain=Math.min(FOG_GAIN,FOG_CAP/pk);
+   for(let i=0;i<D.length;i+=4){ for(let m=0;m<3;m++) D[i+m]=clamp((D[i+m]-gr[m])*gain,0,255); D[i+3]=255; }
+   const cv=document.createElement('canvas'); cv.width=room.width; cv.height=room.height; cv.getContext('2d').putImageData(im,0,0);
+   FOG.prev=FOG.cv; FOG.cv=cv; FOG.key=key; FOG.gain=gain; FOG.peak=pk; FOG.builds++; FOG.t0=performance.now(); FOG.fade=RM?1:0;
+  }catch(e){ /* no fog is the safe answer */ }
+ }
+ function fogSchedule(){
+  if(FOG.pend) return; FOG.pend=true;
+  if(typeof requestIdleCallback==='function') requestIdleCallback(fogBuild,{timeout:1500}); else setTimeout(fogBuild,300);
+ }
+ /* the only work done per frame: a key compare. A build is asked for, never made, here. */
+ function fogLayer(){
+  if(CQ==null||typeof EnvFX==='undefined'||Rf<40) return null;
+  const g=Math.max(8,Math.ceil(Math.round(2*Rf)/FOG_STEP)), key=[g,cqTo.toFixed(2),dqTo.toFixed(2)].join('|');
+  if(key!==FOG.key){ FOG.want=key; fogSchedule(); }
+  if(!FOG.cv) return null;
+  const k=RM?1:clamp((performance.now()-FOG.t0)/320,0,1); FOG.fade=1-(1-k)*(1-k);
+  if(k>=1) FOG.prev=null;
+  return FOG.cv;
+ }
  function sizeVar(){ const hp=canvas.parentNode; if(hp&&hp.style) hp.style.setProperty('--sf-d',(2*Rf).toFixed(1)+'px'); }
  function show(host){ const moved=canvas.parentNode!==host; if(moved) host.appendChild(canvas); canvas.hidden=false; if(moved) sizeVar();
   wakeFlag=true;
@@ -1575,6 +1624,7 @@
  readAddrs();
  window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,
   key:()=>KEY,
+  fog:()=>({on:!!(FOG.cv&&CQ!=null&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
   state:()=>({word:stateWord,engaged,thinking,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,rm:RM,
