@@ -18,6 +18,14 @@ python3 hostfree.py "$OUT"
 
 node -e "var e=require('$OUT');console.log('engine ok, %d exports',Object.keys(e).length)"
 
+# THE QUIZ'S OWN LINES, 21 December (quiz v3 slice A1). Every line the quiz
+# says or shows is read through the Source AI line check on every engine build.
+# --self-test feeds it a known held line first, so a check that passes
+# everything fails the build here instead of passing the quiz's lines. Prints
+# only the last line when green and the held lines when not.
+q=$(ENGINE="$OUT" node ../tests/quizcq.js --self-test) || { printf '%s\n' "$q"; exit 1; }
+printf 'quizcq: %s\n' "$(printf '%s\n' "$q" | tail -n 1)"
+
 # THE QUIZ CARRIES THIS FILE, 21 November. funnel/dist/atuned-quiz.html inlines
 # ../engine.js, so a new engine.js with the old quiz beside it is a committed
 # product its source does not build, and gates-fast fails it. Rebuilt here when

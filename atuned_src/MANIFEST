@@ -31,6 +31,7 @@ engine/data/kbsay.js
 engine/data/cards.js
 engine/data/qrcanon.js
 engine/data/intakemore.js
+engine/data/quizcq.js
 engine/data/gloss.js
 engine/data/onboarding.js
 engine/data/crisis.js
