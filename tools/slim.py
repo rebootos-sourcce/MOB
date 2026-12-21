@@ -197,4 +197,5 @@ def main():
         sys.stderr.write('length stamp %d does not match the file %d\n'%(said,after)); sys.exit(1)
     print('length stamp is exact')
 
-main()
+if __name__=='__main__':
+    main()
