@@ -162,4 +162,4 @@ ok(E.srcThreadSeen([ent(3,B1),ent(0,CUR)],CUR,NOW)===null,'an entry whose text i
  ok(JSON.stringify(hist)===before,'the entries are not written to');
 }
 
-console.log('\n===== SRCTHREAD '+n+'/'+n+' passed =====');
+console.log('\n===== '+n+' passed, 0 failed =====');

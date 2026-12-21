@@ -63,6 +63,11 @@ async function main() {
       stType();
       return { reply: SRC_SHOWN, ms: performance.now() - start };
     });
+    /* A COLD FIRST TURN WAITS FOR THE MODEL, 20 December (08e05eaf9, srcModelStartupWait): on the page the voice
+       stand-in opens, the reflection is held for up to SRC_STARTUP_WAIT_MS and then the on-device line settles
+       in place. The reply this check reads is the settled one, so wait for it by name. */
+    await page.waitForFunction(r => SRC_SHOWN === r, reflection, { timeout: 15000 }).catch(() => {});
+    typed.reply = await page.evaluate(() => SRC_SHOWN);
     verify('equal', typed.reply, reflection);
     verify('equal', await page.evaluate(() => SRC_LOG.length), 0);
     console.log('Typed reflection and pause passed, ' + typed.ms.toFixed(1) + ' ms to render');
@@ -110,6 +115,9 @@ async function main() {
       return { text: ST_TEXT, reply: SRC_SHOWN, optedIn: SRC_HISTORY_PROFILE === CURP,
         read: !!SRC_HISTORY_READ, hushed: ST_HUSH, rows: SRC_CHAT.length };
     });
+    /* the same cold first turn wait as above (20 December, srcModelStartupWait): the settled line is the one read */
+    await page.waitForFunction(() => /confirmed this in an earlier entry/.test(SRC_SHOWN), null, { timeout: 15000 }).catch(() => {});
+    landed.reply = await page.evaluate(() => SRC_SHOWN);
     verify('match', landed.reply, /confirmed this in an earlier entry/, JSON.stringify(landed));
     await page.waitForFunction(() => SRC_VOICE.said.includes('confirmed this in an earlier entry') && !ST_HUSH);
     verify('ok', voice.some(line => line.includes('confirmed this in an earlier entry')), JSON.stringify(voice));

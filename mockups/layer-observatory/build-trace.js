@@ -79,7 +79,12 @@ function buildPersonStep(person,j,K){
  const addrSlots=addrIds=>addrIds.map(id=>idToSlot[id]).filter(s=>s!==undefined);
  const sab=RD.sabs.map(s=>{const n=nodeOf('saboteur',s.nm)||{};
   return {nm:s.nm, w:typeof n.w==='number'?n.w:r2(s.w), over:!!n.over, hcx:n.family||s.hcx,
-   parts:addrSlots(realParts(g,'saboteur:'+s.nm))};});
+   parts:addrSlots(realParts(g,'saboteur:'+s.nm)),
+   /* THE ADDRESSES THAT ARE NOT ON THE WHEEL, 21 December. The Field Anchor saboteurs are supported by
+      addresses 109 to 112, which have no slot in E.W (the wheel is 108), so addrSlots drops them and the page,
+      which reads parts as wheel slots, never sees them. They are kept here, as the real address ids, so the
+      record is still exactly what traceNeighbors reports (tests/layer-observatory.js adds them back). */
+   off:realParts(g,'saboteur:'+s.nm).filter(id=>idToSlot[id]===undefined).map(String).sort()};});
  const cx=RD.cxs.map(c=>{const n=nodeOf('complex',c.nm)||{};
   return {nm:c.nm, w:typeof n.w==='number'?n.w:r2(c.w), over:!!n.over, hcx:n.family||c.hcx,
    parts:realParts(g,'complex:'+c.nm)};});

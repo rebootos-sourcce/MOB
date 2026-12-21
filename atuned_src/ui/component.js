@@ -1995,7 +1995,7 @@ function frOrbs(id){
 function fieldRows(r){
  var d=document.getElementById('fdock'); if(!d)return;
  var h=document.getElementById('frows');
- if(!h){h=document.createElement('div'); h.id='frows'; h.className='fr'; d.insertBefore(h,d.firstChild);
+ if(!h){h=document.createElement('div'); h.id='frows'; d.insertBefore(h,d.firstChild);
   h.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-host]');
    if(t){var b=document.getElementById(t.getAttribute('data-host')); if(b)b.click();}});}
  var fl=document.querySelector('#keylo .rb-flow'), fv=fl?(fl.getAttribute('data-v')||''):'';

@@ -4967,7 +4967,7 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
 .st-qrl{display:flex;justify-content:center;margin:14px 0 2px}
 .st-qrl-btn{width:var(--tap);height:var(--tap);display:flex;align-items:center;justify-content:center;
  border:1px solid var(--edge-2);border-radius:999px;background:transparent;color:var(--dim);
- cursor:pointer;transition:color .18s ease,border-color .18s ease,transform .18s ease}
+ cursor:pointer;transition:color .22s var(--ease-out),border-color .22s var(--ease-out),transform .22s var(--ease-out)}
 .st-qrl-btn:hover,.st-qrl-btn:focus-visible{color:var(--ink);border-color:var(--ink);transform:translateY(-1px);outline:none}
 .st-qrl-btn svg{display:block}
 /* the panel inside the shell sheet: a question, two even options, one line */
@@ -14733,6 +14733,17 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
  body.tab-imprints #strel.st-rl{flex:0 0 auto;min-height:0}
  body.tab-imprints #imp .ip{max-width:100%;white-space:normal;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px}
 }
+/* THE TAP FLOOR UNDER THE IMPRINTS COMP'S TIGHT ROWS, 21 December. The comp draws the rail's rows 36 high (.ir-row),
+   its Bank and Vault switch 38 (.imps-swb) and its pills 36 (.ip), and tests/design.js section 8 measures every
+   control against 44. The painted shape stays the comp's: the box grows by a transparent border above and below,
+   background-clip keeps the fill inside the padding box, and a negative margin takes the room back, so nothing
+   moves and the fingertip has its 44. */
+html body.tab-imprints .ir-row,html body.tab-imprints #imp .ip{box-sizing:border-box;height:44px;min-height:44px;border-top:4px solid transparent;border-bottom:4px solid transparent;background-clip:padding-box;margin-top:-4px;margin-bottom:-4px}
+html body.tab-imprints .imps-rl .imps-swb{box-sizing:border-box;height:44px;min-height:44px;border-top:3px solid transparent;border-bottom:3px solid transparent;background-clip:padding-box;margin-top:-3px;margin-bottom:-3px}
+@media(max-width:720px){html body.tab-imprints #imp .ip{height:auto;min-height:44px;padding-top:2px;padding-bottom:2px}}
+/* a class a renderer writes and the sheet never named: the zoom readout's digits are one width each so the
+   button does not breathe as the number changes (map.js writes .bm-fitv) */
+.bm-fitv{font-variant-numeric:tabular-nums}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
