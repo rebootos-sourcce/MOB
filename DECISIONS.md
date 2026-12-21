@@ -2,7 +2,9 @@
 
 > Executed and done rulings (built on main, or OVERRIDDEN, superseded or closed) live in `DECISIONS-ARCHIVE.md`.
 > Rule for what moves: only an entry verified against the code or marked done; when unsure it stays here.
-> Standing rules, anything unbuilt and every open question stay in this file.
+> Standing rules, anything unbuilt and every open question stay in this file. A mixed entry keeps its open part here.
+> Read off the files on 21 December: the archive holds 15 headings (14 whole, 1 partial); this file holds 157.
+
 
 Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
@@ -1112,58 +1114,6 @@ The reference roster carries full names now, middle names included, because a
 middle name is the part numerology reads as carried rather than shown and
 leaving them out would have moved every Expression in the roster.
 
-## The core atomizes, and the frame moves
-
-**Zoom resolves the core.** CQ is not a primitive. It is intention times
-integrity over resistance, and every one of those is a sum over things the
-instrument already measures, so a solid disc with a number on it was the one
-place in this product where a figure was drawn as though it had no parts.
-
-Three layers, each a real decomposition, each fading in over its own threshold
-rather than snapping:
-
-    1.45  the triad. vitality, awareness and will, which the energy read is
-          the mean of.
-    2.30  the seven seats, each feather as long as that seat's share of
-          integrity, which is bandIg over ten.
-    3.40  the twenty one laws, one filament each at its own value. These are
-          literally the numerator of CQ.
-
-Feathers because that is what it looks like from the inside: a spine with
-barbs, thinning to the tip, and the tip is how far that quantity actually
-reaches. A short feather is a quantity that is not carrying. Four quarter-step
-rings behind them turn the interior from a texture into a chart, so a person
-can answer "how much" by looking rather than by hovering.
-
-**The core grows as it opens**, by a factor that reaches about two at full
-resolution. That is the one dimension inside the wheel that is not a reading,
-and it is not pretending to be: an exploded view needs somewhere to explode
-into, and every length inside it scales with it.
-
-**Left drag was dead at every zoom.** It wrote `S.panx` and called `render()`,
-and `render()` draws from `CX` and `CY`, which only `reframe()` ever sets.
-Measured: a 72 pixel drag took `panx` from 0 to 72 and left `CX` at 332. The
-move handler reframes now. `reframe()` also used to throw the pan away
-entirely at zoom 1, which is the zoom everybody is at, so even a correct
-handler would have done nothing there.
-
-The travel budget is two terms and each is a reason: half the box, so the
-wheel can always be repositioned whatever the zoom, plus however much of the
-magnified wheel is currently outside the box, so a person who zoomed in can
-reach the far edge of what they zoomed into and no further.
-
-**A press on the core is a grab, and only a press that never moves opens the
-reading.** It was opening the drill on pointerdown, so a drag starting on the
-core could not happen at all.
-
-**A non finite value can no longer brick the frame.** `CX` is read by every
-draw and every hit test, so one NaN reaching it stopped the wheel for the
-session with no error and no way back but a reload. Found by a probe that
-forgot to pass its own argument, which is the second time this session a tool
-lied before the code did.
-
----
-
 ## Ruled 19 September, the operational round
 
 **The microphone stays.** The owner wants speech capture and promises the data
@@ -1904,22 +1854,6 @@ the mechanic already exists in `engine/avatar.js`, checked in EI. It is built
 as a prototype (EL) and redone as six layouts after he graded the first "D
 minus" (EQ, FB). No layout is approved. The design record is
 `DESIGN-avatar.md`, part three.
-
-## The boot
-
-**The original arrival is the base, carrying Breath's outside rings and
-Ember's address ticks, with thicker bands landing one at a time.** Per
-`TASKS.md` EV: "I think the animation's very cool... I want the laws of
-animation obeyed. Twelfth principles. I want the center point. That's the soul
-itself to go from like collapse to expressed." Per EZ: "ease in and out to
-perfection that you can feel. The solid bars come in solid and when they can
-actually come in one at a time as well. The animation timing is good." Per FA:
-"Breath, the outside rings I like. Ori, not so much. Bloom, not so much.
-Ember, the secondary lines. Those are pretty cool... The one I like, needs the
-kind of like thicker bands. To come in with better timing and animation."
-EQ set the source: pull from "all these cool elements in our Field now"
-rather than invent a new look. Built (FC, commits `4c0e533` and `0736da2`).
-The design record is `DESIGN.md`, law 7.
 
 ## The loop's words, and the opening
 
@@ -2882,8 +2816,6 @@ Ruled by the owner, 8 October: main is the one line of the product, the foundati
 
 ## Profile sync, 9 October
 
-A seat finding (P1-E), not a ruling. The profile sync on main is dead code: `profileSyncEligible` in `ui/auth.js:189` asks `typeof profiles==='function'`, which is never true, so `authProfileSync` always skips and would throw at `:222` if it ran. It must not be switched on as is, because it uploads the whole profile, stories included, which contradicts the privacy words; it needs a sync and consent design first. The returning account bypass of the opening that depends on it is parked at `claude/p1e-bypass-parked` (`743df63`), `TASKS.md` PB1.
-
 **Priority order, ruled 18 November.** His words: "Focus on the cosmetic bugs and visual enhancements. Prioritize all of those first. And then let's get that release engine as Source AI, in behind that." Cosmetic bugs and visual work (the dashboard bottom row and left rail redraws already in progress, card redesigns, stray-visual defects like the unmeasured text and scrollbar between the Path/Boundary/Body cards) come first. Wiring Source AI into the release engine (the sniffer's findings driving real release offers, the evidence bus and the 96-pattern library already built but not wired, the Avatar page's own Source AI corner and sniffer-to-bank line) is next, queued right behind it, not started ahead of it. Read as a sequencing ruling, not a scope cut: nothing already named in either area is dropped.
 
 **Device sync, scheduled post alpha. Ruled 18 November.** His words: "Add the device sync post alpha." This is a timing ruling, not a design change: the code to pull a person's story onto a device that does not already hold it exists and is wired (`authProfileSync`, `profileSyncImport`, `ui/auth.js`), gated behind one constant, `PROFILE_SYNC_ENABLED=false`, with the reason already written beside it: "profile sync is not part of alpha... keep this false until privacy copy, consent and retention are approved together." That reason still holds and is now dated: not before alpha closes. The flag stays false through alpha; flipping it, and writing the consent/privacy copy it needs first, is the first real piece of post-alpha accounts work, alongside the paywall flip in the same area (`TASKS.md`, accounts-auth and accounts-paywall). Found this round because signing in on a device with no local record read as a bug ("my account's not being set up") rather than the device's own first run; the fix shipped the same night is only the honest message (`authSyncNote`, commit `4ef5c88c`), not the switch.
@@ -3812,44 +3744,6 @@ Two collisions are named once, and the change was made: shadow already reads
 how closed a point is (`pct.js`, "the shadow at that seat"), and points is the
 word the points ladder uses. Both are his to separate if he wants them apart.
 
-## Seven words that printed with no meaning or with two. Team call, 18 November.
-
-He read "Pull, Overshoot, Installed and Self-read shadow have no definition
-yet" on the status board and said he had no idea what it meant. This is what
-the team decided, under his 2 October rule that every symbol is unpacked and
-his rule of one word per concept. None of it changes a figure.
-
-- **Pull, Overshoot, Installed, Self-read shadow** now have one sentence each
-  in `engine/data/gloss.js`, the one meaning table, and every place that
-  prints the word carries it on hover and tap: the Analytics tiles and cards,
-  the session card, the axis card, the pole drill, the Compass and the
-  record's ledger. Pull and Installed keep the wording the Analytics tile
-  already had. Overshoot lost "at 60% and above", because the table refuses a
-  percent, and says what it does to the fetter instead. Self-read shadow is
-  said in one sentence where the tile had two.
-- **Mask and Saboteur.** The Wisdom school glossary (`GLOSS`, `engine/data/kb.js`)
-  opened on a different sentence from every tooltip. The canon (`mob-canon`
-  4.3) makes a mask a developmental way of showing up and a saboteur a set of
-  child fetters at magnitude, which is what the tooltip and `compute()` say,
-  so the glossary row now opens on the tooltip's sentence and keeps the
-  codex's own lines after it. Saboteur's "each one a fetter" became "a set of
-  fetters". Mask's sentence gained "that you grow into" and says point for
-  seat, to meet the point rename.
-- **Integrity.** The word means how well you keep the laws, which is CQ, as
-  the table, the glossary and "your integrity is your CQ" already say. The
-  Compass and the energy drill printed a second figure under the same word,
-  `r.Ig`, which is the law mean lifted by the poles and pulled down by
-  overshoot. The canon does not name that figure, so the team took the
-  wording the product already had for it, the percent registry's own "the
-  laws lifted by the poles and pulled down by overshoot" (`engine/pct.js`),
-  said as "your laws, lifted by what is installed and pulled down by
-  overshoot". The rail's Will sentence, "how much of your integrity gets
-  through the charge you are carrying", was left as it is: it prints no
-  figure, and integrity there reads in its one meaning.
-
-`tests/unpack.js` holds all seven: each of the four fails printed bare, each
-of the three fails with a second sentence anywhere it is carried, and no
-figure may be called integrity.
 ## The voice prototype's read only layer, revived, 17 November
 
 His words, verbatim: "Revive it and put a note next to it for when we review
@@ -5286,38 +5180,6 @@ His yes is the "OVERRIDDEN, 4 December" entry above: a language model may write 
 - **The cap is turns a month, from the server's settings.** 300 a device, 900 a network address, 20,000 for the whole server, each changeable without a code change. A turn is bounded on both sides (600 characters in, a capped reply out), so a count of turns bounds the bill without a price list in the code. The device remembers what the server last said it has left and stops asking at zero until the UTC month turns, and status() says so.
 - **Every failure is said, once a page for each reason:** the cap, a reply that did not arrive, a reply the line check held, the server switched off. The offline line is printed and spoken in each case. A reply that lands after the person has said the next thing is dropped, never pasted over the newer turn.
 
-## Source AI asks where it is felt, and stops guessing. Ruled 5 December, live; the picture size is the team's pick.
-
-His words, live, asking for the team's analysis before a build: "The Source AI doesn't need to guess the person's body location. It needs to ask them. And it doesn't need to ask them right out of the gate. It needs to kind of build up a picture before it starts asking. Have your team analyze this because there's a couple buckets in here."
-
-This overrides one clause of the 17 November tone ruling ("it guesses out loud instead of waiting to be sure", `ui/storyui.js`, and point 7's `EV_GUESSABLE` in `engine/qcheck.js`), for the place only. The rest of that ruling stands.
-
-The four buckets, as found in the code:
-
-- **The guess, said out loud.** `srcGuessAt` put "My guess is it sits behind your stomach." in five places: the first reply, the first ask, the Insight panel's summary, the answer rows ("... Does that fit?"), and the unused trigger question. The place was the lexicon's seat for the word, a table lookup, said from the first word. All five are gone, and `srcGuessAt` is retired. The voice reads the same lines, so the spoken conversation changed with the written one.
-- **One rule, at every exit.** Point 7 now lets a place be said, flat or as a guess, only about a claim the person's own place words put there (`claim.placed`, from `srcPlaceSaid` in `engine/sourceai.js`, read off the sniffer's own place table). A yes to "Does that sound like you?" is a yes to the word, never to a place, so it no longer makes a place sayable. Because `srcVet`, `srcVetSay` and `srcVetLine` share point 7, this holds the written reply, the spoken reply, the rows, and Stage 7's model-written lines alike.
-- **Ask, once the picture is built.** `srcPlaceReady` decides. The team's pick, open to his word: three things said (sentences or lines of the person's own, `SRC_PICTURE`) and the feeling has come back (two mentions, an earlier entry, or the person's yes). Then the question is his own document's body line, word for word: "Where do you feel it right now?". Before that the body questions are not offered at all. Never after Move on, never about a no, never once the person has said where. Their answer is said back in their words ("You said “upper belly”.").
-- **Question 13 of `DESIGN-sniffer.md`, the address names.** The seats ruled the narrow form on 9 October ("no renderer prints that a person said they carry an address they did not name") and the Story chips already print the feeling and the point instead of the address (`ui/imprints.js`, 23 October). His words tonight answer the question itself, and go further than either option it named: the instrument does not choose the place and present it, it asks. Built tonight for the place in the body. Not built tonight: the release still runs on the four addresses the sort picked under a named feeling (`stFound`, `stRelModel`), and still shows their names. Asking which address is the follow up, named on the board.
-
-Measured before and after, same words ("I was furious at him." / "He yelled at me in front of everyone." / "I am still furious tonight." / "It sits in my upper belly, like a knot."): the old build's first reply was "You said “furious”. You are carrying that. My guess is it sits behind your stomach." and it never asked where. The new build guesses nothing, asks "Where do you feel it right now?" on the third turn, and says "You said “upper belly”." back. Held by `tests/evidence.js` (group PLACE), `tests/srcline.js` and `tests/srcchat.js` (section PLACE), each run red on the old build first.
-
-Found on the way, not changed: the sniffer's place table seats "stomach" at the sacral point, while Source AI's own wording for the solar plexus is "behind your stomach" (`SRC_WHY_AT`). A person who answers "my stomach" to a solar reading is placed at the sacral. Named for the sniffer seat.
-
-## The answer moves the charge, and the release asks which addresses. Built 5 December on the ruling above; the shape is the team's pick.
-
-The two items the entry above left for the next round, built on his same words ("It needs to ask them"), with no new ruling asked for.
-
-- **The place a person says moves the charge there.** An answer to "Where do you feel it right now?" is kept on the story entry as `placed` (seat the question was about, the seat their place word sits at, their word), checked at the boundary by `vEntryPlaced` in `engine/schema.js`, and read by `storyPlace` in `engine/sniff.js` everywhere a stored entry is read (`parseStoryEntry`) and in the per address write at commit (`applyStoryAddr`). A named feeling keeps its name and lands on its own addresses at the new seat; a seat with none of that feeling takes it as one stated imprint, the rule parseStory already keeps for exhaustion at the solar plexus; a filled in feeling is filled in again there, still marked inferred. The amounts are not touched. Team's picks: only the answer to the body question counts, never a place word elsewhere in the entry; an answer naming two seats moves nothing; an answer at the seat already read is agreement and writes nothing. A record without `placed` loads and reads exactly as before.
-- **The release asks which addresses.** After a commit, the Imprints release panel offered the three heaviest addresses the sort picked, all ticked, with Release live. Measured on "I am furious at my brother.": Pride, Arrogance and Competition ticked, and the address actually named Anger cut off as the fourth. It now offers what the words reached as a question, "Which of these fit you?", up to four (one feeling's worth at one seat, parseStory's own cap), none ticked, and Release counts only what the person ticks. The onboarding mirror's own rule, "Only a yes goes into your release", now holds on the ordinary release too. A pick from the bank is the person's own and is not asked again.
-
-One line moved with it: Quick release, which sits above that list, said "Tick an address above to release." while nothing was ticked. It was never seen while the list arrived ticked, and every fresh entry shows it now, so it says "below" (`qrGoReady`, `ui/quickrelease.js`).
-
-Measured on the real app, same words with the body question answered "In my chest.": the old build kept every address at the solar plexus and the entry had no trace of the answer; the new build stores `placed`, writes the per address charge on four Anger addresses at the heart, and asks which of those four fit.
-
-Still open, named for the sniffer seat and not changed here: "stomach" sits at the sacral point in the place table (derived from the lexicon's "stomach knot" and "sick to my stomach"), while Source AI's own solar wording, the pattern catalog and the Plexus definition all say the solar plexus is "behind your stomach". So does the onboarding body picker, which files Stomach under Solar (`engine/data/onboarding.js`), and the Solar gloss, "the upper belly behind the stomach" (`engine/data/gloss.js`, `seat:solar`). The table entry comes from `SOMA_PLACE_WORDS` in `engine/sniff.js` taking its seat from the lexicon's "stomach knot" and "sick to my stomach", both `sacral` (`engine/lexicon.js`). Since this build that disagreement moves charge: "in my stomach" about a solar reading now moves it to the sacral.
-
-**RULED, 5 December, his words: "Sacral is below the belly button, and the solar plex is at the diaphragm. So stomach sounds like it means sacral."** This closes the open item just above. The sniffer's own table was already right; the three other places that claimed the stomach for Solar were wrong, and are fixed to match: `SRC_WHY_AT`'s Solar line now says "at your diaphragm" (`ui/storyui.js`), the onboarding body picker's Stomach entry now files under Sacral (`engine/data/onboarding.js`), and the Solar gloss entry drops "behind the stomach" for "at the diaphragm" (`engine/data/gloss.js`). "In my stomach" now reads the same way everywhere a person can say it: sacral.
-
 ## Avatar Stage 3c: a challenge done is on the record, five levels at one CQ point each, the Imprints avatar sort, Complete on the monthly look. Built 5 December on his 3 December ruling; the shapes are the team's picks.
 
 - **The defect, fixed.** AVF-02(d), reproduced at Stage 1 on 4 December: a challenge marked done wrote its day only to the browser (`atuned-ritual-more`), so the Whole, which reads the record, never moved for it, while a ritual done on the same record did. Each challenge's done days now live on the record (`p.practice.chal`, rows `{id:'ch:<id>', did:[day numbers]}`, refused by name at the boundary, absent until written so older records read back exactly). `wholeDays` counts them as practised days, one per day however many presses. Days a browser held from before move across once, the `ritAdopt` posture. `tests/avstage3c.js` failed 10 checks on main's build first.
@@ -5541,17 +5403,6 @@ and export their own record.
 
 **Waiting for the end of the day:** Stripe and the 50 cent test, and the
 private repo with its spending limit.
-## Undo and redo are removed, 20 December
-
-His words: "Get rid of undo. I'm not having that anymore. There's nothing to
-undo anymore. Remove that from the code. It's now junk." This closes round JZ
-(27 September, "let's hide undo redo it's not really necessary"), which hid the
-arrows and left the engine behind them. Both are gone now: the stack, the
-arrows, the Ctrl+Z and Ctrl+Y chords, the undo sound and the receipt and hit
-log helpers only undo used. Failure restores (a refused save, an atomic
-import) are not undo and stay. A record saved earlier that carries an `undone`
-receipt or a `void` session still reads correctly.
-
 ## 21 December: what he ruled in the last hours of the session
 
 - **Merge path.** Auto-merge is switched on for the repo (his checkbox, 21 December). A train gets auto-merge after its checks are queued, and the seats stop waiting on the live stamp between merges.
