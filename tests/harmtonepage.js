@@ -122,14 +122,14 @@ const g=n=>console.log('\n'+n);
 
  /* ---------- NP ---------- */
  g('NP  energy body connections: the Nerve paths key');
- const key=await pg.evaluate(()=>{const b=document.querySelector('#bmov [data-bmov="npath"]'); if(!b)return null;
-  const grp=b.closest('.fb-grp'), sq=document.querySelector('#bmov [data-bmov="hy"]').getBoundingClientRect(), r=b.getBoundingClientRect();
-  return {pressed:b.getAttribute('aria-pressed'), on:!!BM.ov.on.npath, alone:grp.querySelectorAll('[data-bmov]').length,
-   mid:Math.round(r.left+r.width/2), sqMid:Math.round(sq.left+sq.width/2), w:Math.round(r.width), h:Math.round(r.height),
+ const key=await pg.evaluate(()=>{const b=document.querySelector('#bmlrail [data-bmov="npath"]'); if(!b)return null;
+  const grp=b.closest('.fb-grp'), keys=[...grp.children].filter(x=>x.matches('[data-bmov],[data-bmsoon]')), r=b.getBoundingClientRect(), f=keys[0].getBoundingClientRect();
+  return {pressed:b.getAttribute('aria-pressed'), on:!!BM.ov.on.npath, alone:keys.length, last:keys[keys.length-1]===b,
+   mid:Math.round(r.top), sqMid:Math.round(f.top), w:Math.round(r.width), h:Math.round(r.height),
    tip:b.getAttribute('data-tip')||'', mean:unpackOf('nerve path')};});
  ok(!!key&&key.pressed==='false'&&!key.on,'the key is there and starts off, '+JSON.stringify(key&&{pressed:key.pressed,on:key.on}));
- ok(!!key&&key.alone===1&&Math.abs(key.mid-key.sqMid)<=1&&key.w>=44&&key.h>=44,'a row of one, centred on the middle column of the square, at least 44 by 44, '
-  +JSON.stringify(key&&{alone:key.alone,mid:key.mid,squareMid:key.sqMid,w:key.w,h:key.h}));
+ ok(!!key&&key.alone===4&&key.last&&Math.abs(key.mid-key.sqMid)<=1&&key.w>=44&&key.h>=44,'round 5: the fourth key of the views row above Overlays, on the same top as the first, at least 44 by 44, '
+  +JSON.stringify(key&&{keys:key.alone,last:key.last,top:key.mid,firstTop:key.sqMid,w:key.w,h:key.h}));
  ok(!!key&&key.tip.indexOf(key.mean)===0,'its hover says what a nerve path is, from the meaning table');
  /* drawn where they were not: the Addresses layer off, so the faint lines it
     carries are gone, and two frames with the key off measure the figure's
@@ -139,7 +139,7 @@ const g=n=>console.log('\n'+n);
   for(let i=0,j=0;i<d.length;i+=4,j++)out[j]=(d[i]+d[i+1]+d[i+2])/3|0; res(Array.from(out));}))));
  await pg.evaluate(()=>{BM.ov.on.addr=0;BM.dirty=true;bmOvPaint(BM.r);}); await pg.waitForTimeout(500);
  const f0=await grab(); await pg.waitForTimeout(300); const f1=await grab();
- await pg.click('#bmov [data-bmov="npath"]'); await pg.waitForTimeout(500);
+ await pg.click('#bmlrail [data-bmov="npath"]'); await pg.waitForTimeout(500);
  const f2=await grab();
  /* MEASURED ON THE PATHS THEMSELVES. The first cut counted changed pixels
     over the whole canvas and the figure's own motion moved a third as many
@@ -157,8 +157,8 @@ const g=n=>console.log('\n'+n);
   return out;});
  const lift=(a,b)=>at.filter(i=>b[i]-a[i]>12).length;
  const noise=lift(f0,f1), drawn=lift(f1,f2);
- const st=await pg.evaluate(()=>({pressed:document.querySelector('#bmov [data-bmov="npath"]').getAttribute('aria-pressed'),on:!!BM.ov.on.npath,
-  pill:(document.querySelector('#bmov [data-bmov="npath"] .fb-v')||{}).textContent,
+ const st=await pg.evaluate(()=>({pressed:document.querySelector('#bmlrail [data-bmov="npath"]').getAttribute('aria-pressed'),on:!!BM.ov.on.npath,
+  pill:(document.querySelector('#bmlrail [data-bmov="npath"] .fb-v')||{}).textContent,
   want:String(nerveLinks(BM.r).filter(x=>x.held>0).length)}));
  ok(st.pressed==='true'&&st.on,'pressed, it is on, '+JSON.stringify({pressed:st.pressed,on:st.on}));
  ok(at.length>0&&drawn>=at.length*.5&&drawn>noise*4,'on, the paths are drawn where nothing was: '+drawn+' of '+at.length+' points sampled along the paths brighten, against '+noise+' from the figure\'s own motion with the key off');
@@ -177,7 +177,7 @@ const g=n=>console.log('\n'+n);
   const mean=await pg.evaluate(()=>unpackOf('nerve path'));
   ok(tt.indexOf(on.nm)>=0&&tt.indexOf('Joins ')>=0&&tt.indexOf(mean)>=0,'the pointer on it gets its nerve, the addresses it joins and what a nerve path is: "'+tt.slice(0,140)+'"');
   await pg.mouse.move(5,500);}
- await pg.click('#bmov [data-bmov="npath"]'); await pg.waitForTimeout(300);
+ await pg.click('#bmlrail [data-bmov="npath"]'); await pg.waitForTimeout(300);
  const off=await pg.evaluate(p=>{const R=BM.sv.getBoundingClientRect(); return {on:!!BM.ov.on.npath, pick:p?!!bmPick(p.x-R.left,p.y-R.top).npath:false};},on);
  ok(!off.on&&!off.pick,'pressed again it is off, and a path is no target, '+JSON.stringify(off));
  await pg.evaluate(()=>{BM.ov.on.addr=1;BM.dirty=true;bmOvPaint(BM.r);});

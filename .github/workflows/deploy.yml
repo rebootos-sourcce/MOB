@@ -544,6 +544,8 @@ jobs:
           - { gate: achclimb, timeout: 20, command: node tests/achclimb.js }
           - { gate: fieldwash, timeout: 20, command: node tests/fieldwash.js }
           - { gate: navpour, timeout: 20, command: node tests/navpour.js }
+          # 20 December, design-body-4: the Body page's rails and centre (tests/bodyrail.js).
+          - { gate: bodyrail, timeout: 20, command: node tests/bodyrail.js }
           - { gate: achievements, timeout: 20, command: node tests/achievements.js }
           # wire-auric-field, 11 December: the painted aura follows auricField().
           # Red on main until the wiring PR lands; merge this with or after it.
