@@ -200,7 +200,8 @@ async function gate(browser,file,ok){
  const idle=await pg.evaluate(()=>({html:(document.getElementById('insight')||{}).innerHTML,
   wave:document.querySelectorAll('#rpanel .ins-wave').length,
   disp:getComputedStyle(document.getElementById('insdisp')).display}));
- ok(idle.html===''&&idle.wave===0&&idle.disp==='none',
+ /* OVERRIDDEN 20 December, the Compass round 3: the Compass always has a station in the plate (the comp draws Station 1 on arrival), so it is never nothing picked; held instead that it draws the plate and no wave. */
+ ok(/^<div class="cp">/.test(idle.html)&&idle.wave===0,
   'NONE: with nothing picked Insight draws nothing, no wave, and its display folds away, '+JSON.stringify(idle));
  ok(!/Nothing selected|Pick an address/.test(none.ins)&&!none.bRel&&none.dots===0,
   'NONE: and says no words of a selection, draws no Release and no pager, '+JSON.stringify(none.ins.slice(0,90)));
@@ -568,7 +569,7 @@ async function gate(browser,file,ok){
   S.pin=null; rdClose(); render(); await w(80); const clear=calls.slice(); calls.length=0;
   S.pin=null; render(); await w(60); const still=calls.length;
   delete window.insHarmFollow; setTab(TAB.FIELD); render(); return {idle,sel,again,paged,fwd,swap,clear,still};});
- ok(hook.sel.join()==='hy:'+hook.sel[0].split(':')[1]&&hook.sel.length===1&&hook.again===0&&hook.paged===0&&hook.fwd===0&&hook.swap.length===1&&/^sab:/.test(hook.swap[0])&&hook.clear.join()==='idle'&&hook.still===0,
+ ok(hook.sel.join()==='hy:'+hook.sel[0].split(':')[1]&&hook.sel.length===1&&hook.again===0&&hook.paged===0&&hook.fwd===0&&hook.swap.length===1&&/^sab:/.test(hook.swap[0])&&hook.clear.join()==='seat:Root'&&hook.still===0,
   'HOOK: insHarmFollow(sel,r) is told once when the focus changes and once, with null, when it clears, and never for a render that leaves it, a page, a screen or an arrow, '+JSON.stringify(hook));
 
  /* SLICE B, 4 December, THE OWNER'S BRIEF (docs/briefs/insight-panel-v2-2026-12-04.md).
@@ -847,7 +848,7 @@ async function gate(browser,file,ok){
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
     head:!!document.querySelector('#inspath .ich-h[data-tip]'),
-    seaq:vis(document.querySelector('#flowside .sum-hello')), youShown:vis(you),
+    seaq:vis(document.querySelector('#flowside .sum-hello')), youShown:vis(you), plate:!!document.querySelector('#insight .cp'),
     sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')});
    /* OVERRIDDEN, 2 December: "remove the right rail from the mini
       dashboard." The column is Full's only again, STV.full true below is
@@ -902,6 +903,8 @@ async function gate(browser,file,ok){
      card, so Source AI is still one press away. Asked in BUILD_STATUS item
      12, question 4; one word puts Insight back. */
   :e.nm==='Ritual'?(!e.col||e.youShown||!e.seaq)
+  /* COMPASS, 20 December, round 3, the approved comp (skin/compass3/compass3_2x.png): the right column is the Field's plate with the station in it, SeaQ in its title row, and no Chain and no Insight section below it. Held to that: the column is drawn, the plate is in it, and Talk to Source AI stands in its title row. */
+  :e.nm==='Compass'?(!e.col||!e.plate||!e.hello)
   :e.nm==='Avatar'?(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||!(e.hello&&e.helloFirst))
   :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.aside?e.hello:!(e.hello&&e.helloFirst))));
  ok(every.length>=9&&wrong.length===0,

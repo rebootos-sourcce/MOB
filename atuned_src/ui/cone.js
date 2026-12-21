@@ -1212,7 +1212,7 @@ function coneGraph(){
 /* THE NAMES LEFT AND RIGHT OF THE FIGURE ARE GONE, 30 November, with the
    figure: coneNames and cnOffAxis drew the eight axes and the six poles on no
    axis as two side columns, and his round 2 notes cut both columns from the
-   document. Every pole they listed is a station on the climb (clRailIn), and
+   document. Every pole they listed is a station on the climb (csRailIn), and
    the drill each row opened is still opened from there and from the view
    from above. The three painters that lit those rows and moved their rings
    with the axis's spring (coneNamesSync, coneAxPaint, coneRowsFind) went
@@ -1547,7 +1547,13 @@ function coneOpen(inTab){
     is in the document, because coneGraph measures. Not pushed when the compass
     is a sheet over another surface, since the rail belongs to what is behind
     it and overwriting that would take away the thing a person was reading. */
- if(inTab&&typeof rdShell==='function')
+ if(inTab&&!en&&typeof csStations==='function'){
+  /* THE COMPASS'S READING IS THE STATION'S PLATE (csPaint), not the card of
+     coherence, record and graph that stood here: the comp draws none of them */
+  CONE.clSel=csKeyOf(csStations()[CONE.cs]||csStations()[0]);
+  var bd0=document.getElementById('rdrill'); if(bd0&&bd0.innerHTML){bd0.innerHTML=''; bd0.style.display='none';}
+  if(typeof insRefresh==='function')insRefresh();}
+ else if(inTab&&typeof rdShell==='function')
   rdShell('<div class="cone-read">'+coneRead()+'</div>'
    +'<div class="cone-rec">'+ladderHtml()+'</div>'+coneGraph());
  CONE.cv=document.getElementById('conecv');
@@ -1604,7 +1610,7 @@ function coneOpen(inTab){
     it would otherwise be added again on every open and a row would fire
     clPress once per open since the page loaded. */
  var crl=document.getElementById('clrail');
- if(crl){crl.innerHTML=clRailIn();
+ if(crl){crl.innerHTML=csRailIn(); csWire(); csFit();
   if(!crl._w){crl._w=1; crl.addEventListener('click',function(e){
    var g=e.target.closest&&e.target.closest('[data-cl]'); if(g)clPress(g.getAttribute('data-cl'));});}}
  if(CONE.raf)cancelAnimationFrame(CONE.raf);
@@ -2039,7 +2045,7 @@ function clGap(stk){return stk?8:14;}
 /* THE TEACHERS LEFT THE BOARD, 21 November, his words on the climb as
    shipped at 7d26b672: "We're moving the teachers out of the center column
    into the left rail." They were in both: a ring, a number and a name on
-   their turn here, and a row each under their seat in the rail (clRailIn),
+   their turn here, and a row each under their seat in the rail (csRailIn),
    so every teacher was printed twice on one screen. The rail keeps them and
    the board keeps the laws, laid out with even room between every pair, the
    rule above read on what is left. A teacher still has a u on its turn,
@@ -2249,7 +2255,7 @@ function clRender(){
  host.innerHTML=clSvg(W,H,stk);
  var rl=document.getElementById('clrail'); if(rl){
   var ae=document.activeElement, fk=(ae&&rl.contains(ae))?ae.getAttribute('data-cl'):null;
-  rl.innerHTML=clRailIn();
+  rl.innerHTML=csRailIn(); csFit();
   if(fk){var nf=rl.querySelector('[data-cl="'+fk+'"]'); if(nf)nf.focus({preventScroll:true});}}}
 /* ============================================================
    THE RAIL BESIDE THE CLIMB. Plan 2, 20 November, on the board as
@@ -2271,75 +2277,180 @@ function clRender(){
    re-derive it. A row is the station: pressing it is pressing the station
    on the board, the card opens in the Insight rail and the board marks it.
    ============================================================ */
-/* WHEN A ROW OPENS, WITHOUT A CAPTION, 30 November. His round 2 notes on
-   the rail: the range text ("92 to 100") and the "opens at" line came off,
-   and a row carries one number. Shut, it is a pill with the padlock the
-   product locks everything else with (LOCK_PATH, ui/lock.js) and the
-   coherence it opens at; open, it is that number alone, in its seat's
-   colour. Those lines were the class of text tests/nocaption.js exists to
-   catch, and it did not: it skips text inside a <button>, and every row
-   here is one. So the sentence each row used to print lives on its hover,
-   its tap and its focus, and nowhere on the rail. */
-function clRailAt(n,open){
- if(open)return '<span class="clr-q open" aria-hidden="true">'+n+'</span>';
- return '<span class="clr-q shut" aria-hidden="true">'
-  +(typeof LOCK_PATH!=='undefined'?'<svg class="clr-lk" viewBox="0 0 24 24" aria-hidden="true">'+LOCK_PATH+'</svg>':'')
-  +n+'</span>';}
-function clRailPole(k,ic,nm,tip,at,lit,sel){
- return '<button type="button" class="cn-nr clr-pole clr-pole-'+(k==='src'?'up':'dn')+(lit?' open':'')+(sel?' front':'')+'" data-cl="'+k+'"'
-  +' aria-label="'+esc(nm)+'. '+esc(tip)+'" data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'">'
-  +'<span class="cn-pr"><span class="fb-orb cn-or bare"><svg class="fb-arc" viewBox="0 0 40 40" aria-hidden="true"><circle class="trk" cx="20" cy="20" r="18"/></svg>'
-  +'<span class="fb-gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg></span></span></span>'
-  +'<span class="cn-tx"><span class="cn-nu">'+esc(nm)+'</span></span>'
-  +(at==null?'':clRailAt(at,lit))+'</button>';}
-/* what a station is, for its hover: the law it is named for where it has
-   one, then the pole it stands for, when it opens and what it affirms. A
-   person who never hovers loses nothing they need to press it. */
-function clRailTip(s,open,laws){
- var rc=(typeof recipeOf==='function')?recipeOf(s.k):null, lw=climbLawOf(s.k), p=compassPoleOf(s.k);
- return (lw?lw.t+', law '+lw.c.slice(1)+' of the Laws of Integrity. '+lw.d+' ':'')
-  +(rc&&rc.line?rc.line+'. ':'')
-  +(lw&&p?'On the climb it is '+p.up+', and its opposite is '+p.dn+'. ':'')
-  +(open?'Open, it opened at':'Opens at')+' coherence '+s.at+'.'
-  +(laws&&laws.length?' Laws to affirm: '+laws.join(', ')+'.':'');}
-function clRailIn(){
- var T=clStations(), V=clView(), hi=V.hi, cq=V.cq, done=V.done, h='';
- h+=clRailPole('src',CL_CLOUD,'Coherence','Coherence 100, the top of the climb, where every path on it ends.',100,hi>=100,CONE.clSel==='src');
- T.slice().reverse().forEach(function(t){
-  var i=BANDS.indexOf(t.b), col=seatCol(t.b), lo=Math.round(t.lo), up=i===BANDS.length-1?100:Math.round(t.hi);
-  var on=cq!==null&&hi>=t.lo, cd=/^#[0-9a-f]{6}$/i.test(col)?rgba(hx(col),.72):col;
-  /* the seat's range is its hover now, and the head takes focus so a
-     keyboard and a tap reach it the way a pointer does */
-  var stip=t.b+'. One turn of the climb, coherence '+lo+' to '+up+'.';
-  h+='<div class="clr-seat'+(on?' on':'')+'" style="--ax:'+col+';--axd:'+cd+'" role="group" aria-label="'+esc(stip)+'">'
-   +'<div class="clr-hd'+(CONE.clSel==='seat:'+t.b?' sel':'')+'" tabindex="0" data-tip-k="'+esc(t.b)+'" data-tip="'+esc(stip)+'"><svg class="clr-mk" viewBox="0 0 24 24" aria-hidden="true">'+cnSeatMark(i)+'</svg>'
-   +'<span class="clr-nm">'+esc(t.b)+'</span></div>';
-  var tch=t.row.filter(function(s){return s.t==='tch';}).sort(function(a,b){return b.at-a.at||t.row.indexOf(b)-t.row.indexOf(a);});
-  /* the teachers with a seat, one button each: the mark, the name, and the
-     number it opens at. The laws it is affirmed with are on its hover. */
-  tch.filter(function(s){return compassClimbSeat(s.k)!==null;}).forEach(function(s){
-   var open=cq!==null&&hi>=s.at, laws=t.row.filter(function(x){return x.t==='law'&&x.to===s.k;}).map(function(x){return x.nm;});
-   var tip=clRailTip(s,open,laws);
-   h+='<button type="button" class="cn-nr clr-t'+(open?' open':' shut')+(clSealed(done,s.k)?' sealed':'')+(CONE.clSel===s.k?' front':'')+'" data-cl="'+esc(s.k)+'"'
-    +' aria-label="'+esc(s.nm)+'. '+esc(tip)+'" data-tip-k="'+esc(s.nm)+'" data-tip="'+esc(tip)+'">'
-    +'<span class="cn-pr">'+cnOrb(s.ic)+'</span>'
-    +'<span class="cn-tx"><span class="cn-nu">'+esc(s.nm)+'</span></span>'
-    +clRailAt(s.at,open)+'</button>';});
-  /* THE PATHS WITH NO SEAT, ONE ROW. Free Flow, Duty and Non Resistance open
-     together at 42 and stand on no seat (compassClimbSeat is null for them,
-     POLE_UNLOCK's note): three marks on one line, each its own press, and
-     the one number the three share at the row's end. */
-  var paths=tch.filter(function(s){return compassClimbSeat(s.k)===null;});
-  if(paths.length){
-   var pat=paths[0].at, pop=cq!==null&&hi>=pat;
-   h+='<div class="clr-paths'+(pop?' open':' shut')+'">'+paths.map(function(s){
-     var tip='A path on no point. '+clRailTip(s,pop,null);
-     return '<button type="button" class="cn-nr clr-pt'+(pop?' open':' shut')+(CONE.clSel===s.k?' front':'')+'" data-cl="'+esc(s.k)+'" aria-label="'+esc(s.nm)+'. '+esc(tip)+'"'
-      +' data-tip-k="'+esc(s.nm)+'" data-tip="'+esc(tip)+'">'+cnOrb(s.ic)+'</button>';}).join('')
-    +'<span class="cn-tx"><span class="cn-nu">Paths</span></span>'+clRailAt(pat,pop)+'</div>';}
-  h+='</div>';});
- h+=clRailPole('descent',CL_FIRE,'Decoherence','Under coherence '+CQ_CLIMB_FLOOR+', the descent. A mirror of where each behaviour ends up, not a level to climb.',null,false,CONE.clSel==='descent');
+/* ============================================================
+   THE STATIONS AND THE STATION'S PLATE, round 3 of the Compass, one to one with
+   the approved comp (skin/compass3, rule 284). The owner, 20 December, on the
+   live page: "Your insight panel doesn't look like the one I selected... The
+   left side should look like the field left side as well." So the left column
+   is the 21 stations, numbered, grouped by seat, a row each (number, mark,
+   name, and a ring when it is open or a lock when it is shut), the open one
+   unfurled to its teacher's virtue against its opposite; and the right column
+   is the Field's own Insight plate with the station in it.
+
+   Every line is read off the engine and none is typed here. The order is the
+   comp's (CL_ORDER: the seats from the floor up, each seat's laws in the order
+   the pyramid numbers them), the seat is SI's, the teacher is LAW_TEACHER's,
+   the number a station opens at is that teacher's POLE_UNLOCK, the mark is the
+   knowledge base's own art for the law's code (kbxMark), the story is SI's own
+   metaphor for the law (meta), the mechanics are the law's line in the
+   knowledge base (HARM), the virtue against its opposite is compassPoleOf, the
+   challenge line and the two lists are recipeOf's, the ritual rows are the
+   steps becomingOf names, and the tone is the seat's (seatHz). Nothing the
+   comp does not draw is drawn: no count, no chip, no second card (rule 7).
+
+   A station is open when the highest coherence this person has stood at has
+   reached its teacher's number (clView, the same reading the climb has always
+   used: nothing goes down), and completed when its teacher's seal is whole
+   (clSealed). A press on a row selects the station: the plate paints it and
+   the board marks it. The board's own presses still open the full station
+   card with its seal, its challenge and its recipes (clPress, clCard).
+   ============================================================ */
+var CL_ORDER=['Non-Harm','Patience','Temperance','Detachment','Courage','Duty','Responsibility','Accountability',
+ 'Compassion','Forgiveness','Generosity','Aesthetic Beauty','Truth','Transparency','Justice',
+ 'Presence','Humility','Equanimity','Unity','Awareness','Nature'];
+CONE.cs=0; CONE.csSide=0;
+function csCap(t){return String(t||'').replace(/(^|[.!?]\s+)([a-z])/g,function(m,a,b){return a+b.toUpperCase();});}
+function csStations(){
+ var V=clView(), out=[];
+ CL_ORDER.forEach(function(nm,i){
+  var s=null,hm=null,j;
+  for(j=0;j<SI.length;j++)if(SI[j].nm===nm)s=SI[j];
+  for(j=0;j<HARM.length;j++)if(HARM[j].t===nm){hm=HARM[j];break;}
+  if(!s)return;
+  var k=LAW_TEACHER[nm], at=POLE_UNLOCK[k];
+  out.push({i:out.length,nm:nm,seat:s.b,k:k,at:Math.round(at),
+   open:V.cq!==null&&V.hi>=at, done:clSealed(V.done,k),
+   code:hm?hm.c:'', mech:hm?hm.d:'', story:csCap(s.meta||'')});});
+ return out;}
+/* the board's key for a station: the teacher's own when the station is named
+   for it, else the law's (clStations) */
+function csKeyOf(s){return climbNameOf(s.k)===s.nm?s.k:'law:'+s.nm;}
+function csLockSvg(c){return '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="'+c+'"/>'
+ +'<path d="M8.2 10.5V8a3.8 3.8 0 017.6 0v2.5" fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round"/></svg>';}
+function csMark(ic,px){return '<svg class="cs-ic" width="'+px+'" height="'+px+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+ic+'"/></svg>';}
+function csMarkOf(s,px){return (typeof kbxMark==='function'&&s.code?kbxMark(s.code,px):'')||'';}
+function csPole(s){var p=null; try{p=compassPoleOf(s.k);}catch(e){} return p&&p.up&&p.dn?p:null;}
+function csRow(s,on){
+ var p=csPole(s), col=seatCol(s.seat);
+ var mk=s.done?'<span class="cs-m" data-tip-k="Completed" data-tip="Every part of this station\u2019s seal is kept."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="'+col+'"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+  :s.open?'<span class="cs-m" data-tip-k="Open" data-tip="Coherence has reached '+s.at+', where its teacher opens."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="'+col+'" stroke-width="2.6"/></svg></span>'
+  :'<span class="cs-m" data-tip-k="Shut" data-tip="Opens when coherence reaches '+s.at+'.">'+csLockSvg('#A39B93')+'</span>';
+ var lk=s.open?'':'<span class="cs-lk">'+csLockSvg('#6F675F')+'<span>Opens at CQ '+s.at+'</span></span>';
+ var body='<div class="cs-dv"></div><div class="cs-pp">'
+  +(p?'<span class="cs-p cs-up" data-tip-k="'+esc(p.up)+'" data-tip="The virtue the teacher holds.">'+csMark(p.ic,18)+'<span>'+esc(p.up)+'</span></span>'
+   +'<span class="cs-p cs-dn" data-tip-k="'+esc(p.dn)+'" data-tip="Its opposite.">'+csMark(p.dic,18)+'<span>'+esc(p.dn)+'</span></span>'
+   :'<span class="cs-p cs-no">No mirror pair yet</span>')+'</div>';
+ return '<div class="cs-r'+(on?' open':'')+'" data-cs="'+s.i+'" role="button" tabindex="0" aria-expanded="'+(on?'true':'false')+'"'
+  +' aria-label="Station '+(s.i+1)+', '+esc(s.nm)+(s.open?'':', opens at coherence '+s.at)+'"'
+  +' data-tip-k="'+esc(s.nm)+'" data-tip="Station '+(s.i+1)+', '+esc(s.seat)+'. '+(s.open?'Open.':'Opens at coherence '+s.at+'.')+'">'
+  +'<div class="cs-h"><span class="cs-n">'+(s.i+1)+'</span>'+csMarkOf(s,20)+'<span class="cs-nm">'+esc(s.nm)+'</span>'+mk+lk+'</div>'
+  +'<div class="cs-b"><div class="cs-bi">'+body+'</div></div></div>';}
+function csRailIn(){
+ var T=csStations(); if(CONE.cs>=T.length)CONE.cs=0;
+ var h='<div class="cs-hr first"></div>';
+ BANDS.forEach(function(sn,q){
+  var rows=T.filter(function(s){return s.seat===sn;}); if(!rows.length)return;
+  h+=(q?'<div class="cs-hr"></div>':'')+'<div class="cs-g" role="group" aria-label="'+esc(sn)+'">'+rows.map(function(s){return csRow(s,s.i===CONE.cs);}).join('')+'</div>';});
+ return '<div class="cs" role="listbox" aria-label="The 21 stations">'+h+'</div>';}
+/* every row is one height and the rail fills its column to the foot, so the
+   column has no gap at the bottom and the rows are even (the comp's ROWH) */
+function csFit(){
+ var cs=document.querySelector('#clrail .cs'); if(!cs)return;
+ var rail=document.getElementById('cnlrail'); if(!rail||!rail.clientHeight)return;
+ var rows=cs.querySelectorAll('.cs-r').length||21;
+ /* with the row heads at nothing, what is left is the hairlines, their
+    margins and the open row's unfurled part: the rows share the rest */
+ cs.style.setProperty('--csrh','0px'); cs.style.flex='none'; cs.style.height='auto';
+ var fixed=cs.offsetHeight; cs.style.flex=''; cs.style.height='';
+ var h=Math.max(24,Math.min(44,(cs.clientHeight-fixed)/rows));
+ cs.style.setProperty('--csrh',h.toFixed(3)+'px');}
+function csSelect(i){
+ if(i<0||i>=CL_ORDER.length)return;
+ CONE.cs=i; CONE.csSide=0;
+ var st=csStations()[i], bd=document.getElementById('rdrill');
+ /* a station card the board opened gives way to the plate */
+ if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
+ CONE.clSel=csKeyOf(st);
+ var ae=document.activeElement, keep=(ae&&ae.getAttribute&&ae.closest&&ae.closest('#clrail'))?ae.getAttribute('data-cs'):null;
+ clRender();
+ if(keep!==null){var nf=document.querySelector('#clrail [data-cs="'+keep+'"]'); if(nf)nf.focus({preventScroll:true});}
+ if(typeof insRefresh==='function')insRefresh();}
+/* the plate: the Field's Insight plate with the station in it. One reading
+   (story, mechanics, the challenge), the pager that turns the challenge's four
+   sides, the pinstripe, and the ritual as the foot. */
+function csSides(s){var R=null; try{R=recipeOf(s.k);}catch(e){} return R&&R.release&&R.install?{line:R.line||'',rel:R.release,tk:R.install}:null;}
+function csRituals(s){
+ var b=null,out=[]; try{b=becomingOf(s.k);}catch(e){}
+ ((b&&b.steps)||[]).forEach(function(k){
+  for(var j=0;j<PRACTICE.length;j++)if(PRACTICE[j].k===k){out.push({k:k,nm:PRACTICE[j].nm,min:PRACTICE[j].min,track:PRACTICE[j].track});break;}});
+ return out;}
+function csPlateHtml(s){
+ var seatI=SEATGLYPH[s.seat]||'', col=seatCol(s.seat), p=csPole(s), sd=csSides(s), rit=csRituals(s);
+ var lv=1, taken=false;
+ try{var id='ch:st:'+s.k; lv=Math.max(1,chalLevelKept(CURP,id)||0);
+  var one=(typeof achOne==='function')?achOne(id):null; taken=!!(one&&one.taken==='on');}catch(e){}
+ var ey='Station '+(s.i+1)+', '+esc(s.seat)+(s.open?'':' \u00b7 opens at CQ '+s.at)+(s.done?' \u00b7 completed':'');
+ var h='<div class="cp"><div class="cp-sc" id="cpsc">'
+  +'<div class="cp-hd"><div class="cp-ey" style="--c:'+col+'"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="'+col+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+seatI+'</svg><span>'+ey+'</span></div>'
+  +'<div class="cp-nm">'+esc(s.nm)+'</div></div>'
+  +(s.story?'<div class="cp-sec"><div class="cp-lab">Story</div><div class="cp-p">'+esc(s.story)+'</div></div>':'')
+  +(s.mech?'<div class="cp-sec"><div class="cp-lab">Mechanics</div><div class="cp-p">'+esc(s.mech)+'</div></div>':'')
+  +(sd?'<div class="cp-sec"><div class="cp-lab" data-tip-k="Challenge" data-tip="The challenge at this station: release one behaviour and take on another. Three levels, 21 days each.">Challenge'
+   +'<span class="cp-trk" role="img" aria-label="Level '+lv+' of '+CHAL_LEVELS+(taken?'':', not started yet')+'">'
+   +[1,2,3].map(function(n){return '<b'+(n===lv?' class="on"':'')+'>Level '+n+'</b>';}).join('')+'</span></div>'
+   +'<div class="cp-line">'+esc(sd.line)+'</div>'
+   +'<div class="cp-row cp-rl"><span class="cp-ico">'+(p?csMark(p.dic,22):'')+'</span><div><div class="cp-w">Release</div><div class="cp-x" id="cprel"></div></div></div>'
+   +'<div class="cp-row cp-tk"><span class="cp-ico">'+(p?csMark(p.ic,22):'')+'</span><div><div class="cp-w">Take on</div><div class="cp-x" id="cptk"></div></div></div></div>':'')
+  +'</div><div class="cp-fix">'
+  +(sd?'<div class="cp-dots" id="cpdots" role="tablist" aria-label="The four sides of the challenge">'
+   +sd.rel.map(function(x,j){return '<button type="button" role="tab" class="cp-dot'+(j===0?' on':'')+'" data-cpd="'+j+'" aria-selected="'+(j===0)+'" aria-label="Side '+(j+1)+' of '+sd.rel.length+'"><i></i></button>';}).join('')+'</div><div class="cp-pin" aria-hidden="true"></div>':'')
+  +(rit.length?'<div class="cp-foot"><div class="cp-lab" data-tip-k="Ritual" data-tip="What gets scheduled for this challenge: the teacher\u2019s practices, in the order they are done.">Ritual<span class="r">Time</span></div><div class="cp-list">'
+   +rit.map(function(r){return '<div class="cp-it" role="button" tabindex="0" data-cpgo="1" data-tip-k="'+esc(r.nm)+'" data-tip="'+r.min+' minutes, '+esc(r.track)+'. Opens the Ritual page.">'
+    +'<svg class="oi" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2F6E92" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8.5 14.5h2.5"/></svg>'
+    +'<span class="nm">'+esc(r.nm)+'</span><span class="mn">'+r.min+' min</span></div>';}).join('')+'</div></div>':'')
+  +'</div></div>';
  return h;}
+function csSide(j){
+ var s=csStations()[CONE.cs], sd=s&&csSides(s); if(!sd)return;
+ j=Math.max(0,Math.min(sd.rel.length-1,j)); CONE.csSide=j;
+ var a=document.getElementById('cprel'), b=document.getElementById('cptk');
+ if(a)a.textContent=sd.rel[j]; if(b)b.textContent=sd.tk[j];
+ [].forEach.call(document.querySelectorAll('#cpdots .cp-dot'),function(d,q){d.classList.toggle('on',q===j); d.setAttribute('aria-selected',q===j?'true':'false');});}
+/* painted by railInsight (ui/insightui.js) on the Compass. False when the
+   board has opened a station's card in the rail: that card is the reading then. */
+function csPaint(r){
+ var host=document.getElementById('insight'); if(!host||CONE.en)return false;
+ var bd=document.getElementById('rdrill');
+ if(bd&&bd.innerHTML&&bd.style.display!=='none')return false;
+ var T=csStations(); if(!T.length)return false;
+ if(CONE.cs>=T.length)CONE.cs=0;
+ var s=T[CONE.cs];
+ host.innerHTML=csPlateHtml(s);
+ if(typeof insFollow==='function')insFollow({kind:'seat',nm:s.seat},r||computeSeen());
+ csSide(CONE.csSide||0);
+ var sc=document.getElementById('cpsc'); if(sc)sc.classList.toggle('ovf',sc.scrollHeight>sc.clientHeight+1);
+ return true;}
+function csWire(){
+ var rail=document.getElementById('clrail');
+ if(rail&&!rail._cs){rail._cs=1;
+  rail.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-cs]'); if(g)csSelect(+g.getAttribute('data-cs'));});
+  rail.addEventListener('keydown',function(e){
+   var g=e.target.closest&&e.target.closest('[data-cs]'); if(!g)return;
+   var i=+g.getAttribute('data-cs');
+   if(e.key==='Enter'||e.key===' '){e.preventDefault(); csSelect(i);}
+   else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault(); var n=i+(e.key==='ArrowDown'?1:-1);
+    if(n>=0&&n<CL_ORDER.length){var nx=rail.querySelector('[data-cs="'+n+'"]'); if(nx)nx.focus();}}});}
+ var ins=document.getElementById('insight');
+ if(ins&&!ins._cs){ins._cs=1;
+  ins.addEventListener('click',function(e){
+   var d=e.target.closest&&e.target.closest('[data-cpd]'); if(d){csSide(+d.getAttribute('data-cpd')); return;}
+   var g=e.target.closest&&e.target.closest('[data-cpgo]'); if(g&&typeof setTab==='function')setTab(TAB.RITUAL);});
+  ins.addEventListener('keydown',function(e){
+   var g=e.target.closest&&e.target.closest('[data-cpgo]');
+   if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault(); if(typeof setTab==='function')setTab(TAB.RITUAL);}
+   var d=e.target.closest&&e.target.closest('[data-cpd]');
+   if(d&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault(); csSide(CONE.csSide+(e.key==='ArrowRight'?1:-1));
+    var nd=document.querySelector('#cpdots .cp-dot.on'); if(nd)nd.focus();}});}}
 function clPress(k){
  CONE.clSel=k; clRender();
  /* the rail lights the axis the station stands on, the real rail's own row */

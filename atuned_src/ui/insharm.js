@@ -492,7 +492,9 @@ function insHarmWhySay(w){
    the sound hook in sound.js has already opened the context by the time this
    runs, and seen is set here so a press before any focus still sounds. */
 function insHarmTurn(on){
- INSH.on=!!on; INSH.iso=false;
+ /* ON THE COMPASS A PRESS PLAYS THE STATION'S OWN SEAT TONE, the approved comp
+    (round 3): the pick is a seat (csPaint) and the harmonic holds it from the press */
+ INSH.on=!!on; INSH.iso=!!(on&&INSH.latest.sel&&INSH.latest.sel.kind==='seat'&&typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.COMPASS);
  if(INSH.on){
   if(!INSH.seen){ INSH.seen=true; if(!INSH.latest.r&&typeof computeSeen==='function'){ try{ INSH.latest={sel:null,r:computeSeen()}; }catch(e){} } }
   if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);}

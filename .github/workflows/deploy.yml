@@ -833,6 +833,8 @@ jobs:
           # unnested six-level stack's own real-Chromium walk. Both orphaned
           # the same way avatarpurpose was.
           - { gate: insightread, timeout: 20, command: node tests/insightread.js }
+          # ADDED 20 December, the Compass page round 3, one to one with its comp (tests/compass.js).
+          - { gate: compass, timeout: 20, command: node tests/compass.js }
           # SOURCE shared rail synthetic browser acceptance; measured 24/24 in canonical 46989531855.
           - { gate: source-insight-conversation, timeout: 20, command: node tests/source-insight-conversation.js }
           - { gate: insightrail, timeout: 20, command: node tests/insightrail.js }

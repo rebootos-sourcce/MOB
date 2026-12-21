@@ -993,13 +993,13 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   setTab(TAB.COMPASS); render(); await w();
   o.cone=kids();
   const rl=document.getElementById('clrail');
-  o.clIn=document.getElementById('lpanel').contains(rl)&&!document.getElementById('cone').contains(rl)&&rl.querySelectorAll('[data-cl]').length>0;
+  o.clIn=document.getElementById('lpanel').contains(rl)&&!document.getElementById('cone').contains(rl)&&rl.querySelectorAll('[data-cs]').length===21;
   /* C2: bound once. Every open rebuilds the card; the rail outlives it */
   coneOpen(CONE.tab); coneOpen(CONE.tab); await w();
-  let n=0; const real=clPress; window.clPress=function(k){n++;};
-  try{clPress=window.clPress;}catch(e){}
-  rl.querySelector('[data-cl]').click();
-  try{clPress=real;}catch(e){} window.clPress=real;
+  let n=0; const real=csSelect; window.csSelect=function(i){n++;};
+  try{csSelect=window.csSelect;}catch(e){}
+  rl.querySelector('[data-cs]').click();
+  try{csSelect=real;}catch(e){} window.csSelect=real;
   o.fires=n;
   /* the Figure is cut, 30 November: no switch at the rail's head, and a
      flag left false from before cannot open the Compass on anything but
@@ -1019,9 +1019,9 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
  ok(lr.inPanel&&lr.body.join()==='bmlrail'&&lr.keys===lr.want,'the overlays are a key per BMOV entry in the left rail, and on the Body the rail shows nothing else, '+JSON.stringify({body:lr.body,keys:lr.keys}));
  ok(lr.shutKeys===0,'folding the left column still folds the Body\'s own rail, '+lr.shutKeys+' keys showing');
  ok(lr.turn===lr.phone&&lr.turned,'the Turn circle is shown on a phone only, and it turns the figure, '+JSON.stringify({phone:lr.phone,turn:lr.turn}));
- ok(lr.cone.join()==='cnlrail'&&lr.clIn,'on the Compass the rail shows only the climb, and the climb list is in the left column and not the stage, '+JSON.stringify(lr.cone));
- ok(lr.fires===1,'a press on a climb row fires once, however many times the card was rebuilt, '+lr.fires);
- ok(lr.sw===0&&lr.hd==='Climb'&&lr.climb===true&&lr.cnms===0,'30 November: the Figure is cut, the rail\'s head is the word Climb with no switch, the Compass is the climb whatever was set, and neither side column is in the document, '+JSON.stringify({sw:lr.sw,hd:lr.hd,climb:lr.climb,cnms:lr.cnms}));
+ ok(lr.cone.join()==='cnlrail'&&lr.clIn,'on the Compass the rail shows only the 21 stations, and the list is in the left column and not the stage, '+JSON.stringify(lr.cone));
+ ok(lr.fires===1,'a press on a station row fires once, however many times the card was rebuilt, '+lr.fires);
+ ok(lr.sw===0&&lr.hd==='Stations'&&lr.climb===true&&lr.cnms===0,'30 November: the Figure is cut, the rail\'s head is the word Stations with no switch, the Compass is the climb whatever was set, and neither side column is in the document, '+JSON.stringify({sw:lr.sw,hd:lr.hd,climb:lr.climb,cnms:lr.cnms}));
  ok(lr.en.join()==='enlrail'&&lr.envs.join()==='top,shells'&&lr.enOn===1&&lr.enms===0,
   'Energetics owns the left column: its two views as keys and nothing else, exactly one on, and no side column in the document, '+JSON.stringify({en:lr.en,envs:lr.envs,on:lr.enOn,cnms:lr.enms}));
  /* KV: "If I scroll on the body map, I can't frame it." */
