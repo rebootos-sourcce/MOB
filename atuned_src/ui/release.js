@@ -178,7 +178,7 @@ function relChosenHtml(){
  if(bands)return bands.map(function(b){
   return '<span class="rel-ch rel-chs">'+relSeatMark(b,22)+'<b>'+esc(b)+'</b></span>';}).join(dot);
  var nm=(RUN.queue||[]).map(function(n){return String(n.k||'');}).filter(function(x,i,a){return x&&a.indexOf(x)===i;});
- var shown=nm.slice(0,3).map(function(x){return '<span class="rel-ch"><b>'+esc(x)+'</b></span>';});
+ var shown=nm.slice(0,3).map(function(x){return '<span class="rel-ch"><b>\u201C'+esc(x.replace(/^[\u201C"]+|[\u201D"]+$/g,''))+'\u201D</b></span>';});
  if(nm.length>3)shown.push('<span class="rel-ch"><b class="rel-more">and '+(nm.length-3)+' more</b></span>');
  return shown.join(dot);}
 function relHelloName(){
@@ -197,8 +197,7 @@ function relReadyHtml(head,t){
  var nm=relHelloName();
  return '<div class="rel-stage rel-ready">'
   +'<h2 class="rel-hello" id="relreadyh">Hello'+(nm?', '+esc(nm):'')+'.</h2>'
-  +'<div class="rel-youre">You\u2019re releasing</div>'
-  +'<div class="rel-chosen">'+relChosenHtml()+'</div>'
+  +'<div class="rel-line"><span class="rel-youre">Releasing</span><div class="rel-chosen">'+relChosenHtml()+'</div></div>'
   +'<ul class="rel-rd">'+relReadyRows().map(function(r){
     return '<li><svg viewBox="0 0 24 24" class="rel-ic" aria-hidden="true">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')
   +'</ul>'
@@ -3122,12 +3121,12 @@ function relIc(k){
    ============================================================ */
 function relPopCss(){return [
  /* THE POP-UP, 20 December, one sheet: the card is the comp's 798 by 764 and every part sits at its pixel (mockups/release.html, release_flow.html and release_welcome_*.html), read through #rel, the one scrim, so the pop-up reads the same on every lighting. It comes last on purpose: it re-skins what the sheet above built for the full screen. */
- '#rel.rel{background:rgba(17,20,22,.46);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;padding-top:120px}',
+ '#rel.rel{background:rgba(17,20,22,.46);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center;justify-content:center;padding:calc(24px + var(--keep-h,0px)) 16px}',
  /* ON A PHONE the Set up card (the idle one, kept for a rerun and a spent week) is not under a 120 pixel header band and it ends above the keep line, so its foot is never above the
     content it closes (the cost line sat under the action bar at 390, QA 20 December) */
- '@media (max-width:760px){#rel.rel:has(.rel-card[data-ph="setup"]){padding-top:12px}#rel.rel .rel-card.rel-fs[data-ph="setup"]{height:calc(100vh - 24px - var(--keep-h,0px))}}',
+ '@media (max-width:760px){#rel.rel:has(.rel-card[data-ph="setup"]){padding:12px 16px calc(12px + var(--keep-h,0px))}#rel.rel .rel-card.rel-fs[data-ph="setup"]{height:calc(100vh - 24px - var(--keep-h,0px))}}',
  'body.rel-on .app,body.rel-on #bgaura{visibility:visible}',
- '.rel-card.rel-fs,.rel-card.rel-fs.rel-running{--ink:#1B1714;--mid:#57504A;--dim:#6F675F;--bg:#EEF1F2;--sunk:#DDE6EA;--edge:rgba(27,23,20,.14);--accent:#2F6E92;--alarm:#D14743;--au:#00885C;--tap:44px;color:var(--ink);position:relative;inset:auto;width:min(798px,calc(100vw - 32px));height:min(764px,calc(100vh - 136px - var(--keep-h,0px)));max-height:none;padding:0;border:0;border-radius:20px;background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);overflow:hidden;font-family:var(--sans)}',
+ '.rel-card.rel-fs,.rel-card.rel-fs.rel-running{--ink:#1B1714;--mid:#57504A;--dim:#6F675F;--bg:#EEF1F2;--sunk:#DDE6EA;--edge:rgba(27,23,20,.14);--accent:#2F6E92;--alarm:#D14743;--au:#00885C;--tap:44px;color:var(--ink);position:relative;inset:auto;width:min(798px,calc(100vw - 32px));height:min(764px,calc(100vh - 48px - 2*var(--keep-h,0px)));max-height:none;padding:0;border:0;border-radius:20px;background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);overflow:hidden;font-family:var(--sans)}',
  '.rel-fs>.rel-far,.rel-fs::after{display:none}',
  '.rel-card .rel-top{grid-template-columns:1fr auto 1fr}',
  '.rel-card .rel-word,.rel-running .rel-word{visibility:visible;font-size:20px;font-weight:500;letter-spacing:0;color:var(--ink)}',
@@ -3206,7 +3205,8 @@ function relPopCss(){return [
  '.rel-card .rel-res>.rel-note#relendnote{margin:6px 0 0;padding:0;background:none;border:0;box-shadow:none;font-size:13px;font-weight:400;opacity:.7;text-align:center}',
  '.rel-ready.rel-stage{justify-content:flex-start}',
  '.rel-hello{font-weight:500;color:var(--ink)}',
- '.rel-youre{color:var(--mid)}',
+ '.rel-youre{color:var(--mid);font-weight:400}',
+ '.rel-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:8px}',
  '.rel-chosen{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600;color:var(--ink)}',
  '.rel-ch{display:inline-flex;align-items:center;gap:8px}',
  '.rel-ch b{font-weight:600}',
@@ -3306,12 +3306,13 @@ function relPopCss(){return [
  '.rel-card>.rel-pr .rel-prh,.rel-card>.rel-pr .rel-prh.ref{color:#1B1714}',
  '.rel-ready.rel-stage{padding-top:0;min-height:0}',
  '.rel-hello{font-size:30px;line-height:38px;margin:20px 0 0}',
- '.rel-youre{font-size:17px;line-height:24px;margin:14px 0 0}',
- '.rel-chosen{font-size:20px;line-height:28px;min-height:28px;margin-top:4px;gap:14px}',
+ '.rel-line{margin:26px 0 0;min-height:28px}',
+ '.rel-youre{font-size:20px;line-height:28px;margin:0}',
+ '.rel-chosen{font-size:20px;line-height:28px;min-height:28px;margin:0;gap:14px}',
  '.rel-chosen .rel-dt{margin:0}',
- '.rel-ready .rel-rd{margin:58px auto 0;gap:28px}',
- '.rel-ready .rel-rd li{font-size:17px;line-height:24px;column-gap:14px;grid-template-columns:24px minmax(0,1fr)}',
- '.rel-ready .rel-rd .rel-ic{width:24px;height:24px}',
+ '.rel-ready .rel-rd{margin:74px auto 0;gap:28px}',
+ '.rel-ready .rel-rd li{font-size:17px;line-height:24px;column-gap:14px;grid-template-columns:36px minmax(0,1fr)}',
+ '.rel-ready .rel-rd .rel-ic{width:36px;height:36px;margin:-6px 0;padding:8px;box-sizing:border-box;border-radius:50%;background:#fff;border:1px solid rgba(27,23,20,.10);stroke-width:1.5}',
  '.rel-wd{margin:74px auto 0}',
  '.rel-wd b{font-size:28px}',
  '.rel-card[data-ph="rest"] .rel-stage{padding-top:20px;min-height:0}',
@@ -3337,7 +3338,9 @@ function relPopCss(){return [
  '.rel-card .rel-ask{margin-top:320px}',
  '.rel-rl.rel-wait{opacity:.5}',
  '.rel-rh .rel-ic{display:block}',
- '.rel-card[data-ph="rest"] #relsc,.rel-card[data-ph="done"] #relsc,.rel-card[data-ph="welcome"] #relsc{height:604px;flex:none}',
+ '.rel-card[data-ph="rest"] #relsc,.rel-card[data-ph="done"] #relsc,.rel-card[data-ph="welcome"] #relsc{height:604px;flex:none;max-height:calc(100vh - 208px - 2*var(--keep-h,0px));overflow-y:auto;scrollbar-width:none}',
+ '.rel-card #relsc::-webkit-scrollbar{display:none}',
+ '@media(max-height:899px){.rel-card[data-ph="welcome"] #relsc{padding-bottom:84px;box-sizing:border-box}}',
  '.rel-sd svg circle{stroke-width:1.4}',
  '.rel-sd svg circle:first-child{stroke:rgba(27,23,20,.14)}',
  '.rel-sd{color:var(--ink)}',
@@ -4701,12 +4704,24 @@ function relReviewedSound(voiced,onHalt){
    opts, optional, {voice}: with it the session sounds (relReviewedSound), and
    speaks only when voice is true. Without it, silent, as every caller before
    4 December was. */
+/* THE POP-UP'S OPEN AND CLOSE (css in shell/head.html, rel-enter and rel-leave). In sets rel-enter only on the
+   frame the pop-up goes from hidden to shown, so a redraw inside it never replays the rise. Out lets the
+   200 ms close play, then hides and empties exactly as relRender always did. */
+function relPopIn(h){
+ var again=h.classList.contains('rel-leave'); clearTimeout(h._lv); h.classList.remove('rel-leave');
+ if(h.style.display!=='flex'||again){h.classList.add('rel-enter'); clearTimeout(h._en); h._en=setTimeout(function(){h.classList.remove('rel-enter');},420);}}
+function relPopHide(h){h.style.display='none';h.innerHTML='';h.classList.remove('rel-qpop','rel-leave','rel-enter');document.body.classList.remove('rel-on');}
+function relPopOut(h){
+ if(h.style.display!=='flex'||h.classList.contains('rel-leave')){if(h.style.display!=='flex')relPopHide(h);return;}
+ relReviewedUnview(); /* the surface is as good as gone the moment the close begins */
+ h.classList.remove('rel-enter'); h.classList.add('rel-leave');
+ h._lv=setTimeout(function(){if(RUN.open){h.classList.remove('rel-leave');return;}relPopHide(h);},210);}
 function relReviewedOpen(handle,onEnd,opts){
  var h=document.getElementById('rel');
  if(!h||!RUN.open||RUN.phase!=='idle'||RUN.quickLimit==null||REL_REVIEWED_HOST||!handle||!handle.ok)return null;
  var voiced=!!(opts&&opts.voice===true);
  relReviewedUnview(); relCss();
- h.style.display='flex'; h.classList.remove('rel-qpop'); document.body.classList.add('rel-on');
+ relPopIn(h); h.style.display='flex'; h.classList.remove('rel-qpop'); document.body.classList.add('rel-on');
  h.innerHTML=relQrShell(voiced);
  var surface=document.getElementById('relqr');
  /* an Audiobook pause the voice asked for is the same pause the button makes,
@@ -5205,8 +5220,8 @@ function relRender(){
  /* the tone first, so the switch below prints what is sounding now */
  relTone();
  var h=document.getElementById('rel'); if(!h)return;
- if(!RUN.open){h.style.display='none';h.innerHTML='';h.classList.remove('rel-qpop');document.body.classList.remove('rel-on');return;}
- h.style.display='flex'; h.classList.remove('rel-qpop');
+ if(!RUN.open){relPopOut(h);return;}
+ relPopIn(h); h.style.display='flex'; h.classList.remove('rel-qpop');
  /* NO FRAME, round QM: the app is out of the picture while the release is up,
     not dimmed behind it, and the compositor stops drawing a Field nobody can
     see. The onboarding stage does the same with body.ob-on. */

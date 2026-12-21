@@ -493,6 +493,8 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
       relRender();await settle();
       check(!!document.querySelector('#rel .rel-qrend'),'ended card redrawn away');
       done.click();
+      /* CHANGED 21 December, owner ruling: the card closes with a 200 ms transition, so it is hidden once that has played */
+      await new Promise(r=>setTimeout(r,320));
       check(!RUN.open&&getComputedStyle(rel).display==='none'&&!document.body.classList.contains('rel-on'),'Done did not close');
       j.cancel();
 
@@ -1000,7 +1002,8 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     ok(inside(r.card),tag+'the Quick pop-up card is inside the window '+JSON.stringify([r.card,r.W,r.H]));
     ok(r.go&&r.go.w>=44&&r.go.h>=30&&inside(r.go),tag+'Begin is inside the window and big enough to press '+JSON.stringify(r.go));
     ok(r.sw<=r.W,tag+'no sideways scroll '+r.sw);
-    if(w===1440)ok(r.card&&Math.abs(r.card.y-130)<=2,tag+'the card is at the comp\'s y130 '+(r.card&&r.card.y));
+    /* CHANGED 21 December, owner ruling: the pop-up is centred on the screen, not locked at y130 */
+    if(w===1440)ok(r.card&&Math.abs((r.card.y+r.card.h/2)-r.H/2)<=2,tag+'the card is centred top to bottom '+(r.card&&[r.card.y,r.card.h,r.H]));
     if(w===1920)ok(r.card&&Math.abs(r.card.w-798*1.2)<=3,tag+'the card scales with the frame, 798 times 1.2 '+(r.card&&r.card.w));
     ok(r.n>0&&r.dose===r.want&&r.dose*r.n<=100&&r.dose*r.n>=Math.min(100,r.n)&&r.dose<=100,tag+'Patterns 100 is what the run says: the dose is the real share of 100 over '+r.n+' lanes, '+r.dose);
     ok(r.time===r.real&&/^\d+:\d\d$/.test(r.time),tag+'the dial reads the real time for that run, '+r.time+' against '+r.real);

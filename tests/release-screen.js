@@ -55,6 +55,8 @@ const booted=async p=>{
  try{await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:12000});}catch(e){}
  try{ await p.waitForTimeout(600);
    await p.evaluate(()=>{ if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose(); });
+   /* 21 December: the pop-up's open transition (head.html, rel-enter) is held still here so its card is measured where it settles; relnight proves the transition itself */
+   await p.addStyleTag({content:'#rel.rel,#rel.rel *{animation:none!important}'});
    await p.waitForTimeout(120); }catch(e){}};
 /* a read that throws on a build missing what it reads reports as a failed
    check rather than ending the run, so a known bad build names every miss */
@@ -88,7 +90,8 @@ require('./net.js').guardBrowser(browser);
     app:getComputedStyle(app).visibility, rel:getComputedStyle(document.getElementById('rel')).visibility};});
   /* on a phone (760 or under) the Set up card is not under the 120 pixel header band: it stands 12 down and ends 12 above the keep line,
      so its cost line is never under its action bar (QA round 3, tests/allowance.js at 390); everywhere else it is the comp's card at 120 */
-  const ph=f1.iw<=760, topY=ph?12:120, hWant=ph?f1.ih-24-f1.keep:Math.min(764,f1.ih-136-f1.keep);
+  /* CHANGED 21 December, owner ruling: the card is centred on the screen, equal space above and below, not 120 from the top */
+  const ph=f1.iw<=760, hWant=ph?f1.ih-24-f1.keep:Math.min(764,f1.ih-48-2*f1.keep), topY=ph?12:(f1.ih-hWant)/2;
   ok(Math.abs(f1.h-hWant)<2&&Math.abs(f1.w-Math.min(798,f1.iw-32))<2&&Math.abs(f1.y-topY)<2&&Math.abs((f1.x+f1.w/2)-f1.iw/2)<2,'the release is one card over the page, centred: '+JSON.stringify([f1.x,f1.y,f1.w,f1.h,f1.keep]));
   ok(f1.radius==='20px'&&/rgba\(17, 20, 22, 0\.46/.test(f1.bg),'with its rounded edge and a grey scrim: radius '+f1.radius+', scrim '+f1.bg);
   ok(f1.app==='visible'&&f1.rel==='visible','the app stays in the picture under it: app '+f1.app+', release '+f1.rel);
@@ -550,7 +553,8 @@ require('./net.js').guardBrowser(browser);
   ok(!saveFault.error&&/would not save/i.test(saveFault.status),'stopping an unsaved run does not overwrite the save failure notice: '+JSON.stringify(saveFault.status));
 
   /* and the app comes back when it closes */
-  const back=await ev(page,()=>{relClose(); return {app:getComputedStyle(document.querySelector('.app')).visibility,
+  await ev(page,()=>{relClose();}); await page.waitForTimeout(400); /* CHANGED 21 December: the close plays 200 ms first */
+  const back=await ev(page,()=>{return {app:getComputedStyle(document.querySelector('.app')).visibility,
    cls:document.body.classList.contains('rel-on')};});
   ok(back.app==='visible'&&!back.cls,'closing puts the app back: '+JSON.stringify(back));
 

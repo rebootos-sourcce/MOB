@@ -13330,8 +13330,22 @@ body.tab-quick .mid .col{display:none}
    over 900, at most 1.2, and never past the window), so it is whole at 1920, 1440 and 1180. Under 1000 wide a
    zoomed card would be too small to read, so it is a column instead, below. #rel has no top padding here:
    the card's own margin is the comp's 130, and it is zoomed with the card. */
-#rel.rel.rel-qpop{background:rgba(27,23,20,.30);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;justify-content:center;padding-top:0}
-#rel.rel-qpop .qpop-card{position:relative;flex:none;margin-top:130px;width:798px;height:764px;border-radius:20px;overflow:hidden;isolation:isolate;
+/* THE POP-UP'S OPEN AND CLOSE, 21 December, owner ruling: the scrim fades in 240 ms, the card rises 12 px and scales .98 to 1 in 320 ms on the ease-out curve; closing runs back in 200 ms on the ease-in curve. rel-enter and rel-leave are set by relPopIn and relPopOut (ui/release.js); reduced motion keeps the opacity alone. */
+@keyframes relBdIn{from{background-color:rgba(0,0,0,0)}}
+@keyframes relBdOut{to{background-color:rgba(0,0,0,0)}}
+@keyframes relCardIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes relCardOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes relFadeIn{from{opacity:0}}
+@keyframes relFadeOut{to{opacity:0}}
+#rel.rel-enter{animation:relBdIn 240ms ease-out both}
+#rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relCardIn 320ms cubic-bezier(.22,1,.36,1) both}
+#rel.rel-leave{animation:relBdOut 200ms cubic-bezier(.4,0,1,1) both;pointer-events:none}
+#rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut 200ms cubic-bezier(.4,0,1,1) both}
+@media (prefers-reduced-motion:reduce){
+ #rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relFadeIn 320ms ease-out both}
+ #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relFadeOut 200ms ease-in both}}
+#rel.rel.rel-qpop{background:rgba(27,23,20,.30);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center;justify-content:center;padding:0}
+#rel.rel-qpop .qpop-card{position:relative;flex:none;margin:0;width:798px;height:764px;border-radius:20px;overflow:hidden;isolation:isolate;
  background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);
  color:#1B1714;text-align:left;font-family:inherit}
 .qpop-card .qpop-h{position:absolute;left:28px;top:33px;font-size:20px;line-height:26px;font-weight:500}
@@ -13342,12 +13356,11 @@ body.tab-quick .mid .col{display:none}
 .qpop-card .qpop-x{right:24px}
 .qpop-card .qpop-rb:focus-visible,.qpop-card .qpop-go:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
 .qpop-card .qpop-hello{position:absolute;left:0;right:0;top:104px;text-align:center;font-size:30px;line-height:38px;font-weight:500}
-.qpop-card .qpop-lead{position:absolute;left:0;right:0;top:156px;text-align:center;font-size:17px;line-height:24px;color:#57504A}
-.qpop-card .qpop-subj{position:absolute;left:80px;right:80px;top:184px;text-align:center;font-size:20px;line-height:28px;font-weight:600;max-height:84px;overflow:hidden}
-.qpop-card .qpop-subj span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-wrap:balance}
-.qpop-card .qpop-rows{position:absolute;left:79px;top:270px;width:690px;list-style:none;margin:0;padding:0}
+.qpop-card .qpop-lead{font-weight:400;color:#57504A}
+.qpop-card .qpop-subj{position:absolute;left:80px;right:80px;top:164px;text-align:center;font-size:20px;line-height:28px;font-weight:600;max-height:84px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;text-wrap:balance}
+.qpop-card .qpop-rows{position:absolute;left:0;right:0;top:270px;width:max-content;max-width:690px;list-style:none;margin:0 auto;padding:0}
 .qpop-card .qpop-rows li{display:flex;align-items:center;gap:14px;height:24px;margin-bottom:28px;font-size:17px;line-height:24px}
-.qpop-card .qpop-rows svg{flex:none}
+.qpop-card .qpop-rows svg{flex:none;width:36px;height:36px;margin:-6px 0;padding:8px;box-sizing:border-box;border-radius:50%;background:#fff;border:1px solid rgba(27,23,20,.10)}
 .qpop-card .qpop-ring{position:absolute;left:339px;top:524px;width:120px;height:120px}
 .qpop-card .qpop-ring svg{position:absolute;left:0;top:0}
 .qpop-card .qpop-ring b.long{font-size:22px}
@@ -13366,7 +13379,8 @@ body.tab-quick .mid .col{display:none}
  .qpop-card .qpop-hello{font-size:26px;line-height:34px;margin-top:6px}
  .qpop-card .qpop-subj{width:100%;max-height:none;margin:8px 0 0;font-size:18px;line-height:26px}
  .qpop-card .qpop-rows{width:100%;margin:20px 0 0}
- .qpop-card .qpop-rows li{height:auto;min-height:24px;align-items:flex-start;margin-bottom:16px}
+ .qpop-card .qpop-rows li{height:auto;min-height:36px;align-items:center;margin-bottom:16px}
+ .qpop-card .qpop-rows svg{margin:0}
  .qpop-card .qpop-ring{position:relative;margin:4px 0 20px;flex:none}
  .qpop-card .qpop-go{flex:none}
 }
