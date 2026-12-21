@@ -17,8 +17,8 @@ Every push builds, smoke-tests at 1920 and on a phone, goes live on atuned.world
 | Field round 14 | Reboot-OS `lookdev/design_studio/approved_targets/flat_r14_R14.html` (+ rules after it) |
 | Body round 4 | `approved_targets/body4_body4_aura.html` |
 | Imprints round 11 | `approved_targets/imprints11_imprints11.html` (version A) |
-| Release pop-up | `approved_targets/release4_release4.html`, `release4_release4_flow.html`; `lookdev/design_studio/skin/release2/release2.html` |
-| Quick | `lookdev/design_studio/skin/quick2/quick.html` |
+| Release pop-up | `approved_targets/release4_release4.html`, `release4_release4_flow.html`, `release2_release2.html`, `release2_release2_prompt.html` |
+| Quick and the Welcome cases | `approved_targets/quick2_quick.html`, `quick2_quick_release.html`, `quick2_welcome_*.html`, `quick2_icons.html` |
 | Journal round 3 | `lookdev/design_studio/journal/journal3.html` |
 | Story / CQ round 11 | `approved_targets/cq_cq_F_sofia.png` |
 | Avatar | MOB `docs/design/avatar/` (handshake, wireframes). R12 review: not approved to build yet. |

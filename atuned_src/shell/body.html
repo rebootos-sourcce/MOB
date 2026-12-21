@@ -1393,11 +1393,16 @@
         (summaryPanelHtml, ui/summarypanel.js). stImpsRender paints all of
         it and stImpsClear empties it on the way out. -->
    <div id="imps" class="iq">
-    <div class="imps-l" id="impsl">
+    <!-- round 11 (rule 197): the left rail is its own column, the switch over View by and Hubs (#imprail,
+         ui/imprints.js impRailPaint); the bank, in its dark room, is the centre -->
+    <div class="imps-rl" id="imprl">
      <div class="imps-sw" id="impsw" role="group" aria-label="Bank or vault">
-      <button type="button" class="imps-swb" data-impsw="bank" aria-pressed="true" title="Bank: every imprint you hold, to select what you release">Bank<b id="stbn" title="How many addresses are held in your bank">–</b></button>
-      <button type="button" class="imps-swb" data-impsw="vault" aria-pressed="false" title="Vault: what you have released, with how many points it holds">Vault<b id="stvn" title="How many points you have released">–</b></button>
+      <button type="button" class="imps-swb" data-impsw="bank" aria-pressed="true" title="Bank: every imprint you hold, to select what you release"><svg class="oi" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5v11.5A3.5 3.5 0 008 20h8a3.5 3.5 0 003.5-3.5V5"/><path d="M4.5 10.6c2.5-1.7 5 1.7 7.5 0s5-1.7 7.5 0"/></svg><span>Bank</span><b id="stbn" title="How many addresses are held in your bank">–</b></button>
+      <button type="button" class="imps-swb" data-impsw="vault" aria-pressed="false" title="Vault: what you have released, with how many points it holds"><svg class="oi" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8v8.5A3.5 3.5 0 008 20h8a3.5 3.5 0 003.5-3.5V8"/><path d="M3 5h18v3H3z"/><circle cx="12" cy="12.6" r="1.7"/><path d="M12 14.3v2.4"/></svg><span>Vault</span><b id="stvn" title="How many points you have released">–</b></button>
      </div>
+     <div id="imprail"></div>
+    </div>
+    <div class="imps-l" id="impsl">
      <div id="imp"></div>
      <div id="impvault" hidden></div>
      <div id="impbar"></div>

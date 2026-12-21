@@ -5,7 +5,6 @@
 #
 #     tools/merge-main.sh            merge origin/main into this branch
 #     tools/merge-main.sh <ref>      merge another ref instead (default origin/main)
-#     tools/merge-main.sh origin/trunk   the trunk flow's pull (docs/TRUNK.md)
 #
 # What it does, in plain words:
 #   1. Fetches, then merges origin/main. For the generated files (engine.js,
@@ -45,7 +44,7 @@ if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ]; then
 fi
 [ -z "$(git status --porcelain --untracked-files=no)" ] || die "uncommitted changes to tracked files; commit or stash them first"
 
-case "$REF" in origin/*) git fetch -q origin "${REF#origin/}" || die "git fetch origin ${REF#origin/} failed" ;; esac
+if [ "$REF" = origin/main ]; then git fetch -q origin main || die "git fetch origin main failed"; fi
 
 if git merge-base --is-ancestor "$REF" HEAD; then
   say "$REF is already in this branch; nothing to merge"
