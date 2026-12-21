@@ -160,6 +160,7 @@ BROWSER = {
     'fieldnight': ('node tests/fieldnight.js', 20),
     'insharm': ('node tests/insharm.js', 20),
     'harmtonepage': ('node tests/harmtonepage.js', 20),
+    'harmbloom': ('node tests/harmbloom.js', 20),
 # the Talk test panel in the profile menu, 18 December (tests/talktest.js).
 # Real Chromium, wired into deploy.yml's gates-browser matrix the same change.
     'talktest': ('node tests/talktest.js', 20),
