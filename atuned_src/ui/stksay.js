@@ -434,6 +434,12 @@ function fieldSayGo(n,lead){
  if(INS_OUT&&typeof insPage==='function')insPage(n);
  var more=!!(STK_SAY.fqueue&&STK_SAY.fqueue.length)||n+1<pages.length;
  stkSaySpeak(fieldSayChunks(said+' '+fieldSayOffer(r,more)),true);}
+/* the Avatar's questions face, the one Refine CQ opens (avRailClick, ui/avatarui.js) */
+function fieldSayCq(){
+ if(typeof AV!=='undefined'){ AV.sub='becoming'; AV.face='iq'; AV.drill=null; }
+ setTab(TAB.INTAKE);
+ if(typeof renderAvatar==='function')renderAvatar();
+ status('');}
 /* THE PRESS, its refusals in order: the safety door first and never
    refused, nothing read, nothing to talk about, a worked example
    (showRefuse, before anything is spoken), no voice from this page. A press
@@ -447,7 +453,16 @@ function fieldSayPress(){
   var w0=srcVoiceWhyNot(); if(w0){ status(w0,'fail'); return; }
   stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
   stkSaySpeak(srcSayNow(),false); return; }
- if(showRefuse('talk'))return;
+ /* THE CQ MARK ON A WORKED EXAMPLE OPENS THE CQ QUESTIONS, 22 December, the
+    owner: "Check to see if CQ works on the Insight panel. So far it doesn't.
+    I click it, I get a little pop-up that says it doesn't work." The ring in
+    the rail's upper right wears the gold CQ arc (seaqIcon, ui/inforail.js), and
+    here it is also the talk door, which showRefuse('talk') refuses on a worked
+    example, so every profile he reviews on answered the CQ mark with "Open
+    your own profile to run it". The voice stays refused there, since it would
+    read a pattern aloud as if it were a person's own, but the CQ face the mark
+    is drawn for only reads, so a press on an example opens it. */
+ if(showOnly()){ fieldSayCq(); return; }
  var r=fieldSayRead();
  if(!r){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
  var ab=fieldSayAbout(r);
