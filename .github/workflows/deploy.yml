@@ -537,6 +537,8 @@ jobs:
           - { gate: collide, timeout: 20, command: node tests/collide.js }
           # 21 December night (tests/relnight.js): both pop-ups, the 10:00 dial, a Quick run in the approved shell, the voice walking the whole run, no repeats, the engine's own order, no gaps at 1920 and 390.
           - { gate: relnight, timeout: 30, command: node tests/relnight.js }
+          # 22 December (tests/cqdoor.js): the CQ ring on the Insight rail opens the CQ questions on a worked example, on every rail page, and never says it does not work.
+          - { gate: cqdoor, timeout: 20, command: node tests/cqdoor.js }
           - { gate: funnel, timeout: 20, command: node tests/funnel.js }
           - { gate: monitor, timeout: 20, command: node tools/monitor.js }
           - { gate: storage, timeout: 20, command: node tests/storage.js }

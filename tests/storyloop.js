@@ -155,12 +155,21 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
   const r1 = await p.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop());
   ok(r1 && r1.q === REPLY, '1 the model reply is the one shown: ' + JSON.stringify(r1 && r1.q));
   ok(p.voiced.some(t => t === REPLY), '1 and the one spoken: ' + JSON.stringify(p.voiced));
-  /* THE SNIFFER READS THE SPEAKER'S OWN FEELING, NOT WHAT ANOTHER PERSON DID (sniff.js files "my boss
-     yelled at me" under others, on purpose), so the owner's first sentence alone carries no charge and
-     no target. Reported as a gap in the final report. The person answers the model's question and says
-     how it lands; that turn is the story the sniffer can read, and is what is asserted below. */
+  /* 21 December, the owner's order, red first: the sniffer used to read only the speaker's own
+     feeling and filed what another person did under others, so this exact sentence yielded 0
+     imprints and no target (sniff.js, sniffReceivedMake). Everything below is asserted on the
+     FIRST sentence alone, before the person says anything else. */
   const t1 = await p.evaluate(() => { const r = SRC_CHAT.filter(x => x.w === 'src').pop(); return (r && (r.sniff || r.ask)) || ''; });
-  console.log('  note  turn 1 target: ' + JSON.stringify(t1));
+  ok(t1.length > 0, '1 the sniffer found a target for the first sentence: ' + JSON.stringify(t1));
+  ok(p.bodies.length > 0 && typeof p.bodies[0].hint === 'string' && p.bodies[0].hint.length > 0, '1 and it was passed in the model request: ' + JSON.stringify(p.bodies.map(b => b.hint)));
+  const st = await p.evaluate(() => { const before = (CURP.story && CURP.story.entries || []).length;
+    const rs = stCommit(); const es = CURP.story.entries; const last = es[es.length - 1] || {};
+    return { before, rs: rs && rs.ok, after: es.length, imprints: last.imprints, text: last.text || '' }; });
+  ok(st.rs && st.after === st.before + 1 && st.imprints > 0, '1 the story is committed with imprints on the record: ' + JSON.stringify(st));
+  const rel = await p.evaluate(() => { const q = relQueueOf(8), ids = q.map(n => n.i);
+    if (ids.length) relPick(ids); return { n: q.length, ids, run: RUN.queue ? RUN.queue.length : 0 }; });
+  ok(rel.n > 0, '1 the release queue offers addresses holding the charge: ' + JSON.stringify(rel.ids));
+  ok(rel.run > 0, '1 and relPick takes them as a release run: ' + rel.run + ' addresses queued');
   await p.waitForFunction(() => !ST_HUSH && ST_REC_ON && !SRC_VOICE.el && !SRC_VOICE.tail, null, { timeout: 12000 }).catch(() => {});
   ok(await say(p, 'It makes me feel small and angry, I am so tired of it'), 'the person says how it lands');
   await p.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
@@ -168,14 +177,6 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
   const tgt = await p.evaluate(() => { const r = SRC_CHAT.filter(x => x.w === 'src').pop(); return (r && (r.sniff || r.ask)) || ''; });
   ok(tgt.length > 0, '2 the sniffer found a target for the turn: ' + JSON.stringify(tgt));
   ok(p.bodies.some(b => typeof b.hint === 'string' && b.hint.length > 0), '2 and it was passed in the model request: ' + JSON.stringify(p.bodies.map(b => b.hint)));
-  const st = await p.evaluate(() => { const before = (CURP.story && CURP.story.entries || []).length;
-    const rs = stCommit(); const es = CURP.story.entries; const last = es[es.length - 1] || {};
-    return { before, rs: rs && rs.ok, after: es.length, imprints: last.imprints, text: last.text || '' }; });
-  ok(st.rs && st.after === st.before + 1 && st.imprints > 0, '3 the story is committed with imprints on the record: ' + JSON.stringify(st));
-  const rel = await p.evaluate(() => { const q = relQueueOf(8), ids = q.map(n => n.i);
-    if (ids.length) relPick(ids); return { n: q.length, ids, run: RUN.queue ? RUN.queue.length : 0 }; });
-  ok(rel.n > 0, '4 the release queue offers addresses holding the charge: ' + JSON.stringify(rel.ids));
-  ok(rel.run > 0, '4 and relPick takes them as a release run: ' + rel.run + ' addresses queued');
   ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
   await p.cx.close();
   await browser.close();

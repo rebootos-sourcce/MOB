@@ -145,7 +145,8 @@ g('QC1 · the ten checks, in the document\'s order, every time');
 g('QC2 · section 8\'s leading questions are refused, and its better ones pass');
 {const pairs=[
   ['Are you feeling shame?','My boss yelled at me.',[6]],
-  ['What do you feel?','My boss yelled at me.',[]],
+  /* 21 December: "my boss yelled at me" is read as the writer's charge now (sniff.js, sniffReceivedPromote), so a bare "What do you feel?" over it rightly fails point 9. The pass case needs a text the sniffer reads nothing in. */
+  ['What do you feel?','My boss called a meeting at nine.',[]],
   ['Is your need for control coming from fear?','I hate when plans change.',[6]],
   ['What happens when you don\'t have control?','I have no control of my day.',[]],
   ['Did your parents teach you that?','I always say yes.',[6]],
