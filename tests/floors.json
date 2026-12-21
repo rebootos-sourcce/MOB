@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 21 December: bodyrail 108 to 190, round 5 of the Body (design-body-4), the approved round 4 comp held as measurements: BR6 the views row (Energy body, Auric field, Toroidal field not built and never lit, Nerve paths a real switch), BR7 the key look, BR8 the parts as text pills in two columns with the pill at the lower right, BR9 the figure scale, outline, twelve percent body, dark seat pills with the real weight as the ring, the eye and the 1.0x zoom, and the 4-column row, head and 13 type checks moved to the comp. Read off a run that printed 190 passed 0 failed, and proved red on the 67c15f9 build (see the log of the commit).",
     "Added 20 December: bodyrail 108, for tests/bodyrail.js, the owner's notes on the live Body page (design-body-4): the left rail 16 from its left, right and foot and not scrolling at 1920, every row of keys and parts edge to edge of it, no overlay name or region word clipping at 1920, 1600, 1440, 1180 and 390, the region words, region pills and overlay pills at 11 x --tk and the names at 12 x --tk, both rails and the centre 16 apart and 16 above the window (the centre 1100 at 1920), and the Insight pager dots 44 by 44 with their 8 by 8 ring. Read off a green local run, 108 passed, 0 failed. Run on b3cca3e's source.html it reads 40 failed (the 59 pixel side bands, the 21 pixel overflow, Abdomen 45 in a 42 box, 11 pixel words at 1920, 30 by 28 dots), so each check is proved red on the build before. Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 56 to 58, NP11 (Quick's keyboard ring is Quick's own width) and NP12 (a section pressed 160 to 300 ms into a pour leaves no tab faded), asked for by QA round 2 and proved red on its revert copy (ring 472 against 88; tabs left at opacity 0). Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 50 to 56, read off CI run on 3e80d05 (56 passed): NP9 (a repaint with nothing changed reads no layout) and NP10 (the Pour draws nothing below desktop, at 1180, 900, 390 and after a 1920 to 1000 shrink), both proved red on the build before their fix. Nothing was lowered and nothing was let off.",
@@ -295,7 +296,7 @@
     "voicesend": 17,
     "fieldwash": 18,
     "navpour": 58,
-    "bodyrail": 108,
+    "bodyrail": 190,
     "achievements": 39,
     "personas-tier": 44,
     "examples-showonly": 935,

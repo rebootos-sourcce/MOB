@@ -14505,6 +14505,102 @@ body.tab-energy #bmregs.bm-parts{flex:1 1 auto;max-width:none;margin-top:16px;pa
  grid-template-rows:auto;grid-auto-rows:minmax(44px,1fr)}
 body.tab-energy #bmregs .bm-pt,body.tab-energy #bmregs .bm-pt0{height:100%;min-height:44px}
 }
+/* ============================================================
+   THE BODY, ROUND 5 (design-body-4): one to one with the approved round 4 comp (skin/body4/body4.html), every value read
+   off the comp's own sheet and its figure asset. Scoped to body.tab-energy; the Insight reading's shared sheet is not
+   touched here (another builder holds it), and nothing in this block is on any other page.
+   - the left rail: the views row (Energy body, Auric field, Toroidal field, Nerve paths), then Overlays three to a
+     row, then Front and Back with two columns each. A key is a white tile with a hairline, solid ink when on, the mark
+     above its name; no ring and no count in it (the comp prints none, rule 7). A part is a word on a white pill, solid ink
+     when pressed, with its charge as a small coloured pill at its lower right, and grey words with no box where it holds
+     nothing.
+   - the well: the divider, the Front and Back words, the dark seat pills with the seat's ring, the eye and the zoom.
+   Type and marks take the rail's +7% through --tk, as everything here does.
+   ============================================================ */
+html body.tab-energy{--bmt:clamp(64px,8vh,92px)}
+html body.tab-energy :is(#bmview,#bmov).bm-rail{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;flex:none}
+html body.tab-energy :is(#bmview,#bmov) .fb-grp{display:grid;width:100%;gap:8px;justify-content:stretch}
+html body.tab-energy #bmview .fb-grp{grid-template-columns:repeat(4,minmax(0,1fr))}
+html body.tab-energy #bmov .fb-grp{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body.tab-energy :is(#bmview,#bmov) .fb-b{flex:none;width:auto;min-width:0;max-width:none;height:var(--bmt);min-height:0;
+ padding:6px 3px;gap:calc(5px * var(--tk));justify-content:center;border:0;border-radius:12px;background:#FFFFFF;
+ box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;
+ transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1),color 160ms cubic-bezier(.4,0,.2,1)}
+html body.tab-energy :is(#bmview,#bmov) .fb-b:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.30)}
+html body.tab-energy :is(#bmview,#bmov) .fb-b:active{transform:none}
+html body.tab-energy :is(#bmview,#bmov) .fb-b:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+html body.tab-energy :is(#bmview,#bmov) .fb-b.on{background:#1B1714;box-shadow:none;color:#FFFFFF}
+html body.tab-energy :is(#bmview,#bmov) .fb-b.on:hover{background:#1B1714}
+html body.tab-energy :is(#bmview,#bmov) .fb-b.soon{cursor:default}
+html body.tab-energy :is(#bmview,#bmov) .fb-b.soon:hover{box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
+html body.tab-energy :is(#bmview,#bmov) .fb-orb{width:auto;height:auto;border-radius:0;background:none;box-shadow:none;animation:none}
+html body.tab-energy :is(#bmview,#bmov) .fb-b:hover .fb-orb{background:none}
+html body.tab-energy :is(#bmview,#bmov) .fb-arc,html body.tab-energy :is(#bmview,#bmov) .fb-v{display:none}
+html body.tab-energy :is(#bmview,#bmov) .fb-gl{display:flex;align-items:center;justify-content:center;color:var(--ic,currentColor)}
+html body.tab-energy :is(#bmview,#bmov) .fb-gl svg{width:calc(22px * var(--tk));height:calc(22px * var(--tk));stroke-width:1.5}
+html body.tab-energy :is(#bmview,#bmov) .fb-nm{display:block;height:auto;max-width:100%;overflow:visible;flex:none;
+ font-size:calc(12px * var(--tk));line-height:calc(14px * var(--tk));padding-bottom:1px;font-weight:500;text-align:center;color:inherit;text-wrap:balance}
+/* the marks' own colours, read off the comp's icons (the family each belongs to) */
+html body.tab-energy [data-bmsoon=ebody]{--ic:#00885C}html body.tab-energy [data-bmsoon=aura]{--ic:#8C62C2}html body.tab-energy [data-bmsoon=torus]{--ic:#0181A4}
+html body.tab-energy [data-bmov=npath]{--ic:#6E7B86}
+html body.tab-energy [data-bmov=addr]{--ic:#0181A4}html body.tab-energy [data-bmov=heat]{--ic:#D14743}html body.tab-energy [data-bmov=pain]{--ic:#C6A85D}
+html body.tab-energy [data-bmov=flow]{--ic:#2A8477}html body.tab-energy [data-bmov=masks]{--ic:#C2812E}
+html body.tab-energy [data-bmov=sab]{--ic:#3B9EC2}html body.tab-energy [data-bmov=cx]{--ic:#027C9D}
+html body.tab-energy [data-bmov=hy]{--ic:#045A73}html body.tab-energy [data-bmov=sup]{--ic:#013A4B}
+/* the four of the chain wear their mark on a white disc, as the comp draws them, so a dark mark never sits on ink */
+html body.tab-energy :is([data-bmov=sab],[data-bmov=cx],[data-bmov=hy],[data-bmov=sup]) .fb-gl{width:calc(30px * var(--tk));height:calc(30px * var(--tk));
+ margin:calc(-4px * var(--tk)) 0;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3CFCA}
+html body.tab-energy :is([data-bmov=sab],[data-bmov=cx],[data-bmov=hy],[data-bmov=sup]) .fb-gl svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+html body.tab-energy :is([data-bmov=sab],[data-bmov=cx],[data-bmov=hy],[data-bmov=sup]).on .fb-gl{box-shadow:none}
+/* the head: the comp's small label, the same as the Front and Back above the parts */
+html body.tab-energy #bmlrail .lown-hd{min-height:0;margin:calc(16px + 4px * var(--tk)) 0 8px;padding:0;font-size:calc(11px * var(--tk));
+ line-height:calc(14px * var(--tk));font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body.tab-energy #bmlrail>#bmview:empty{display:none}
+/* the parts: two columns a side, a word on a pill */
+html body.tab-energy #bmregs.bm-parts{border-top:0;margin-top:calc(14px + 6px * var(--tk));padding-top:0;
+ grid-template-columns:repeat(2,minmax(0,1fr)) 0 repeat(2,minmax(0,1fr));column-gap:5px;row-gap:8px;max-width:none}
+html body.tab-energy #bmregs .bm-prule{background:transparent}
+html body.tab-energy #bmregs .bm-ph{justify-content:flex-start;gap:6px;min-height:0;padding:0 0 2px 1px;cursor:help;
+ font-size:calc(12px * var(--tk));line-height:calc(16px * var(--tk));font-weight:600;color:#57504A}
+html body.tab-energy #bmregs .bm-pt{flex-direction:row;gap:0;padding:0 1px;border:0;border-radius:10px;background:#FFFFFF;
+ box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;min-height:34px;transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1)}
+html body.tab-energy #bmregs .bm-pt svg{display:none!important}
+html body.tab-energy #bmregs .bm-pt:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.30);color:#1B1714}
+html body.tab-energy #bmregs .bm-pt:active{transform:none}
+html body.tab-energy #bmregs .bm-pt:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+html body.tab-energy #bmregs .bm-pt .bm-ptnm{overflow:hidden;font-size:calc(13px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;letter-spacing:0;color:inherit}
+html body.tab-energy #bmregs .bm-pt.nc{background:transparent;box-shadow:none;color:#A39B94}
+html body.tab-energy #bmregs .bm-pt.nc:hover{color:#57504A}
+html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{background:#1B1714;box-shadow:none;color:#FFFFFF}
+html body.tab-energy #bmregs .bm-pt .fb-v{left:auto;top:auto;right:-3px;bottom:calc(-7px * var(--tk));z-index:1;height:calc(16px * var(--tk));line-height:calc(16px * var(--tk));
+ min-width:0;padding:0 calc(4px * var(--tk));font-size:calc(11px * var(--tk));font-weight:600;color:#FFFFFF;background:var(--c);border:0;box-shadow:0 0 0 2px #FFFFFF}
+/* the fold: out of sight at rest on this page (the comp has none), on the head's own line when the rail is hovered or the fold is reached */
+@media (min-width: 1181px){
+html body.tab-energy:not(.lshut) #lfold{top:calc(20px + var(--bmt));right:0;opacity:0;transition:opacity 160ms cubic-bezier(.4,0,.2,1)}
+html body.tab-energy:not(.lshut) #lpanel:hover #lfold,html body.tab-energy:not(.lshut) #lfold:focus-visible{opacity:1}
+}
+/* the well */
+html body.tab-energy .bm-sp{width:calc(112px * var(--tk));height:calc(30px * var(--tk));grid-template-columns:auto minmax(0,1fr);column-gap:calc(6px * var(--tk));
+ padding:0 calc(12px * var(--tk)) 0 calc(2px * var(--tk));background:rgba(27,31,33,.92);border:1px solid rgba(255,255,255,.14);color:#EEF1F2}
+html body.tab-energy .bm-sp .bm-spr{position:relative;display:flex;align-items:center;justify-content:center;width:calc(26px * var(--tk));height:calc(26px * var(--tk))}
+html body.tab-energy .bm-sp .bm-spa{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);stroke:none;overflow:visible}
+html body.tab-energy .bm-sp .bm-spa circle{fill:none;stroke-width:1.6}
+html body.tab-energy .bm-sp .bm-spa .t{stroke:rgba(255,255,255,.12)}
+html body.tab-energy .bm-sp .bm-spa .v{stroke:var(--c);stroke-width:2;stroke-linecap:round}
+html body.tab-energy .bm-sp .bm-spg{position:relative;width:calc(13px * var(--tk));height:calc(13px * var(--tk));stroke:var(--c);stroke-width:1.8}
+html body.tab-energy .bm-sp .bm-spn{font-size:calc(13px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;color:#EEF1F2}
+html body.tab-energy .bm-well.noseats #bmseatp,html body.tab-energy .pm-well.noseats #bmseatp{display:none}
+html body.tab-energy .pm-well .bm-ctl{position:absolute;bottom:20px;z-index:5;height:44px;border:0;border-radius:999px;background:#FFFFFF;color:#1B1714;
+ display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font:500 calc(15px * var(--tk))/20px var(--sans,'Onest',sans-serif);cursor:pointer;
+ touch-action:manipulation;transition:background-color 160ms cubic-bezier(.4,0,.2,1),opacity 160ms cubic-bezier(.4,0,.2,1)}
+html body.tab-energy .pm-well .bm-ctl svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk));fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body.tab-energy .pm-well .bm-ctl:hover{background:#F3F1EE}
+html body.tab-energy .pm-well .bm-ctl:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
+html body.tab-energy .pm-well .bm-eye{left:24px;width:44px}
+html body.tab-energy .pm-well .bm-eye[aria-pressed=false]{opacity:.55}
+html body.tab-energy .pm-well .bm-fit{right:24px;padding:0 18px 0 14px}
+html body.tab-energy .bm-mk .bm-whole{display:none}
+/* =====  end of the Body, round 5  ===== */
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333

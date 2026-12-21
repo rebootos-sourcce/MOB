@@ -735,13 +735,13 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
     "energy body connections", stands as a row of one under the square,
     centred on the middle column, so the three columns and one top per row
     below still hold exactly */
- ok(bar.groups.join('|')==='The body:addr+heat+pain|The cover:flow+masks+sab|The ladder:cx+hy+sup|The nerves:npath',
-  '29 November: three rows of three, the body, what covers it, and the ladder climbing to Super complexes, and since 18 December Nerve paths alone under them, '+bar.groups.join(' | '));
- ok(bar.orbs===bar.want&&bar.want===10&&bar.tips===0,'the Field\'s circles, one per key, Super complexes and Nerve paths added, every one with a tooltip, '+bar.orbs+' circles, '+bar.tips+' without');
- ok(bar.cols===3&&bar.rows.every(n=>n===1)&&bar.nmH.length===1,'lined up: three columns, each row on one top, every name in one box, '
+ ok(bar.groups.join('|')==='The body:addr+heat+pain|The cover:flow+sab+cx|The ladder:hy+sup+masks',
+  '29 November: three rows of three, the body, what covers it, and the ladder climbing to Super complexes; round 5 of the Body (design-body-4) moves Nerve paths up to the views row, so it is no longer a fourth group here, '+bar.groups.join(' | '));
+ ok(bar.orbs===bar.want&&bar.want===9&&bar.tips===0,'the Field\'s circles, one per key, Super complexes added (Nerve paths is in the views row since round 5), every one with a tooltip, '+bar.orbs+' circles, '+bar.tips+' without');
+ ok(bar.cols===3&&bar.rows.every(n=>n===1)&&bar.nmH.every(h=>h>=14&&h<=32),'lined up: three columns, each row on one top, every name one or two lines (round 5 names take their own height), '
   +JSON.stringify({cols:bar.cols,rows:bar.rows,nameHeights:bar.nmH}));
  ok(!!bar.gl&&bar.gl===bar.supGl,'Super complexes wears the ring in a ring the Insight rail heads them with, one concept one mark');
- ok(bar.on==='addr,heat,masks,sab','it opens on what the figure drew before the bar, and the charge as heat, got '+bar.on);
+ ok(bar.on==='addr,heat,sab,masks','it opens on what the figure drew before the bar, and the charge as heat, got '+bar.on);
  ok(bar.row===0&&bar.modeBtns===0,'and there is no row and no Pattern and Pain pair left beside it');
  /* each switch reaches the drawing: the pick, the hits, the hubs */
  const sw=await page.evaluate(()=>{const tap=k=>document.querySelector('#bmov [data-bmov="'+k+'"]').click();
@@ -931,7 +931,7 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   sp.forEach(e=>{const k=e.getAttribute('data-bmseatp'), b=PMBANDS.find(x=>x.k===k), s=r.seats.find(x=>x.seat===b.b);
    const p=pct('weight',s.weight*10)||0, c=bx(e);
    const dy=Math.abs((c.top+c.height/2)-(sv+bmW2S(50,b.yp,0)[1])), dx=Math.abs((c.left+c.width/2)-sx);
-   const v=e.querySelector('.bm-spv').textContent;
+   const vd=e.querySelector('.bm-spa .v'),v=p?Math.round(parseFloat((vd.getAttribute('stroke-dasharray')||'').split(' ')[0]))+'%':'–';
    if(dy>1.5||(!BM.phone&&dx>1.5)||v!==(p?p+'%':'–')||e.querySelector('.bm-spn').textContent!==b.nm)
     o.seatBad.push(k+' dy '+dy.toFixed(1)+' dx '+dx.toFixed(1)+' '+v);});
   o.order=sp.map(e=>e.getAttribute('data-bmseatp')).join();
@@ -960,7 +960,7 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
  ok(lm.size.length===0,'every part is a button of at least 44 by 44 (design-body-4: it fills its column, 44 is the floor), '+JSON.stringify(lm.size));
  ok(lm.lblBad.length===0,'the word under every part icon is one line and fits the tile that holds it, '+JSON.stringify(lm.lblBad));
  ok(lm.rule&&lm.rule[0]===1&&lm.rule[1]===lm.rule[2]&&lm.rule[3],'a one pixel rule runs down the middle, the same distance from the front buttons as from the back ones, '+JSON.stringify(lm.rule));
- ok(lm.sep[0]==='1px'&&lm.sep[1]===16&&lm.sep[2]===16,'a one pixel rule under the overlay keys, sixteen above it and sixteen below, '+JSON.stringify(lm.sep));
+ ok(lm.sep[0]==='0px'&&lm.sep[1]>=16,'round 5: no rule under the overlay keys (the comp draws none); the parts start at least sixteen below them, '+JSON.stringify(lm.sep));
  ok(lm.pills>0&&lm.pillBad.length===0,'a part wears a pill exactly where its region carries charge, with the region\'s own heaviest address, and never an empty one, '
   +lm.pills+' pills, '+JSON.stringify(lm.pillBad));
  ok(lm.open[0]==='front:Knee:*'&&lm.open[1]&&lm.open[2]==='true','pressing Knee opens both knees in Selection and lights its button, '+JSON.stringify(lm.open));
