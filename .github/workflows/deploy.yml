@@ -619,6 +619,8 @@ jobs:
           # the first chunk's size and the cloud's half rate during a turn
           # (tests/talkheard.js). Real Chromium, stand-in server and recogniser.
           - { gate: talkheard, timeout: 20, command: node tests/talkheard.js }
+          # the speech to speech gap's own part, 21 December (tests/talkturn.js)
+          - { gate: talkturn, timeout: 20, command: node tests/talkturn.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did

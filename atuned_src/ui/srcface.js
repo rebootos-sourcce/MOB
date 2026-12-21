@@ -717,7 +717,12 @@
       and the hits below still flare their seats, which is the reading */
    wordTimers.push(setTimeout(()=>{ lastInput=performance.now(); hook('onWord',{k,w:wd});
     fire.forEach(a=>{ fireHit(a.ring); hook('onHit',{k:a.k,n:a.n,ring:a.ring,seat:a.seat,key:a.key,col:a.col}); }); },RM?0:acc));
-   acc+=gaps[k]; });
+   /* opts.fast, 21 December, CQ speech gap: the reading of a spoken turn lit
+      its seats at 160 words a minute, the sentence read again aloud on a
+      silent clock while the reply was being made, so the seat a person had
+      just named lit several seconds after it. Every found seat is lit at
+      once instead; the intro keeps the clock, its captions ride it. */
+   if(!(opts&&opts.fast)) acc+=gaps[k]; });
   wordTimers.push(setTimeout(closeStory,RM?0:acc+300));
  }
 
@@ -1560,7 +1565,11 @@
 
   const schedBusy=INT||engaged||boot<2.6||actE>0.01||anyRead||(now-cqT0)<CQ_DUR
     ||pulses.length||sparks.length||rawFx.length||rimWaves.length||clickP;
-  nextDelay=schedBusy?0:(RM?167:45);
+  /* 21 December: busy meant every frame (60 a second) even while the face
+     only waits for a reply to be made, which is when the page is also doing
+     the parse, the request and the decode. Held to about 20 until a voice is
+     heard or a hand is on it; nothing at rest changes. */
+  nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP)?50:0):(RM?167:45);
  }
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own

@@ -148,6 +148,17 @@ function srcNodHeard(t){
 /* '' when an acknowledgement may be said for this spoken turn, else why
    not, as a stable code. Read after the turn has landed, so venting, Move
    on and the safety door already reflect it. */
+/* ONE TURN IN THREE, 21 December: a nod after every turn, even at a twenty
+   second gap, is the canned beat the owner called robotic. Turns 2, 5 and 8
+   (his own turns already on the thread count 1, 4, 7), so it is deterministic
+   and a gate can hold it, and never right after he asked a question, where the
+   next sound he expects is the answer. */
+function srcNodAskedQ(t){
+ return /[?]/.test(t)||/^(?:what|why|how|when|where|who|whom|whose|which|can|could|do|does|did|will|would|should|shall|may|might|isn't|aren't|don't|doesn't|have|has|am|are|is)\b/i.test(String(t||'').trim());}
+function srcNodTurnOk(t){
+ if(srcNodAskedQ(t))return false;
+ var k=SRC_CHAT.filter(function(r){return r.w==='me';}).length;
+ return k%3===1;}
 function srcNodWhyNot(v){
  var t=String(v||'').trim();
  if(srcSafe(t)||stSafe())return 'safe';
@@ -159,6 +170,7 @@ function srcNodWhyNot(v){
  if(normMap(t).s.trim().split(' ').filter(Boolean).length<2)return 'short';
  if(SRC_VOICE.el||ST_HUSH||SRC_NOD.el)return 'busy';
  if(SRC_NOD.at&&performance.now()-SRC_NOD.at<SRC_NOD_GAP_MS)return 'recent';
+ if(!srcNodTurnOk(t))return srcNodAskedQ(t)?'question':'turn';
  if(srcVoiceWhyNot()||typeof authVoice!=='function')return 'origin';
  if(!SRC_NOD.clips||SRC_NOD.voice!==srcNodVoice())return 'cold';
  return '';}
