@@ -90,6 +90,9 @@ function authKeep(s){
     Do not carry it into sign-in, sign-out or a replacement session. */
  if(changed&&typeof srcChangeHistory==='function')srcChangeHistory(null);
  if(typeof studioScopeSync==='function')studioScopeSync();
+ /* the bar's own entry reads the address while the record has no name
+    (pselOwnName), so it is rewritten whenever the session changes hands */
+ if(changed&&typeof pselOwnSync==='function')pselOwnSync();
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
  var txt=s?JSON.stringify(s):'';
  try{ STORE.set(AUTH_KEY,txt); return STORE.get(AUTH_KEY)===txt; }catch(e){ return false; }}
@@ -1108,6 +1111,9 @@ function authCheck(){
     else happens, so a reload never replays it */
  var back=authBillingBack();
  var s=authSession();
+ /* a held session names the chip before the server answers, so an offline
+    open and a slow answer both read the person and not the word Profile */
+ if(s&&typeof pselOwnSync==='function')pselOwnSync();
  if(!s){
   /* a browser that would not hold the session has lost it across the trip to
      Stripe, and the payment still happened, so it says where the plan is */

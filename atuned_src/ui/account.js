@@ -930,7 +930,10 @@ function profMenu(){
     var it=[].slice.call(x.querySelectorAll('[role^=menuitem]')), i=it.indexOf(document.activeElement);
     i=e.key==='ArrowDown'?(i+1)%it.length:(i-1+it.length)%it.length; it[i].focus(); e.preventDefault();}});}
  if(!m.hidden){profMenuShut(); return;}
- var who=capName((typeof CURP!=='undefined'&&CURP&&CURP.name)||'Profile');
+ /* the same name the bar's chip prints, so the menu header never says You
+    over a chip that says Lance (pselOwnName, ui/personas.js) */
+ var cn=(typeof CURP!=='undefined'&&CURP&&typeof CURP.name==='string')?CURP.name.trim():'';
+ var who=(cn&&cn!=='You')?capName(cn):(typeof pselOwnName==='function'?pselOwnName():'Profile');
  var ses=(typeof authSession==='function')?authSession():null;
  var sfxOn=sfxIsOn();
  m.innerHTML='<div class="pm-who">'+esc(who)+(ses?'<span>'+esc(ses.email)+'</span>':'')+'</div>'

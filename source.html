@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v538 29b989a28 2026-12-21 16:54"><head><meta charset="utf-8">
+<html lang="en" data-build="v5128 565a76381 2026-12-21 17:17"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -103797,7 +103797,16 @@ function avsSumHTML(st){
  var head='<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(ic)+'<span>'+esc(pg?pg.nm:'Running')+'</span></div>'+avHzHTML()
   +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>';
  /* NOTHING TO READ SAYS SO. An empty #insrd on screen is the hollow rail host tools/monitor.js fails on, and a blank plate says nothing to a person with no reading yet; "not read yet" is the words the rest of this file uses for that state (avx-emb, the tension row). */
- if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"><p class="ins-p avs-p">'+(rd.pages.length||!st.r||!st.r.unread?'Nothing to read here yet.':'Not read yet.')+'</p></div>';
+ /* AN UNREAD AVATAR NAMES WHAT PUTS A READING IN, 21 December. The owner
+    signed in for the first time, before any quiz, and this plate said "Not
+    read yet." over a figure with nothing under it: the one door that fills
+    it, the CQ questions, was only the pill on the left rail. The same press
+    sits under the line now, as the rail's own Refine CQ and in its words,
+    and its meaning is on hover (data-tip), not printed. */
+ var unread=!rd.pages.length&&!!st.r&&!!st.r.unread;
+ if(!pg)return head+'<div class="ins-rd avs-rd" id="insrd"><p class="ins-p avs-p">'+(unread?'Not read yet.':'Nothing to read here yet.')+'</p>'
+  +(unread?'<p class="ins-p avs-p"><button type="button" class="btn pri" data-avdoor="questions" data-tip-k="Refine CQ" data-tip="Questions that refine your coherence.">Refine CQ</button></p>':'')
+  +'</div>';
  if(pg.title)head=head.replace('>'+esc(nm)+'</span></span>','>'+esc(pg.title)+'</span></span>');
  var body=pg.paras.map(function(t,i){var d=pg.day&&pg.day[i];
   return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>';}).join('');
@@ -103818,6 +103827,9 @@ function avsPanePaint(){
  host.innerHTML=avsSumHTML(st);
  host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avsPanePaint();};});
  host.querySelectorAll('[data-avcard]').forEach(function(b){b.onclick=function(){avsCardOpen(+b.dataset.avcard);};});
+ /* the same press as the left rail's Refine CQ tile (avRailClick) */
+ host.querySelectorAll('[data-avdoor]').forEach(function(b){b.onclick=function(){
+  AV.sub='becoming'; AV.face='iq'; AV.drill=null; renderAvatar();};});
  avsMore();
  avqRing(st);
  return true;}
@@ -131980,6 +131992,9 @@ function authKeep(s){
     Do not carry it into sign-in, sign-out or a replacement session. */
  if(changed&&typeof srcChangeHistory==='function')srcChangeHistory(null);
  if(typeof studioScopeSync==='function')studioScopeSync();
+ /* the bar's own entry reads the address while the record has no name
+    (pselOwnName), so it is rewritten whenever the session changes hands */
+ if(changed&&typeof pselOwnSync==='function')pselOwnSync();
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
  var txt=s?JSON.stringify(s):'';
  try{ STORE.set(AUTH_KEY,txt); return STORE.get(AUTH_KEY)===txt; }catch(e){ return false; }}
@@ -132998,6 +133013,9 @@ function authCheck(){
     else happens, so a reload never replays it */
  var back=authBillingBack();
  var s=authSession();
+ /* a held session names the chip before the server answers, so an offline
+    open and a slow answer both read the person and not the word Profile */
+ if(s&&typeof pselOwnSync==='function')pselOwnSync();
  if(!s){
   /* a browser that would not hold the session has lost it across the trip to
      Stripe, and the payment still happened, so it says where the plan is */
@@ -135073,7 +135091,10 @@ function profMenu(){
     var it=[].slice.call(x.querySelectorAll('[role^=menuitem]')), i=it.indexOf(document.activeElement);
     i=e.key==='ArrowDown'?(i+1)%it.length:(i-1+it.length)%it.length; it[i].focus(); e.preventDefault();}});}
  if(!m.hidden){profMenuShut(); return;}
- var who=capName((typeof CURP!=='undefined'&&CURP&&CURP.name)||'Profile');
+ /* the same name the bar's chip prints, so the menu header never says You
+    over a chip that says Lance (pselOwnName, ui/personas.js) */
+ var cn=(typeof CURP!=='undefined'&&CURP&&typeof CURP.name==='string')?CURP.name.trim():'';
+ var who=(cn&&cn!=='You')?capName(cn):(typeof pselOwnName==='function'?pselOwnName():'Profile');
  var ses=(typeof authSession==='function')?authSession():null;
  var sfxOn=sfxIsOn();
  m.innerHTML='<div class="pm-who">'+esc(who)+(ses?'<span>'+esc(ses.email)+'</span>':'')+'</div>'
@@ -139690,11 +139711,26 @@ function lawsFor(p){ return p.law || LAWSET[p.nm] || {_:LAW_DEFAULT}; }
    an address printed in the bar is an address on every screenshot. A record
    still called You, which every blank one is, has no name yet and reads
    Profile. Printed as typed, because title casing a name is a claim about
-   how the person spells it. */
+   how the person spells it.
+
+   21 DECEMBER, THE ADDRESS SPEAKS WHEN THE RECORD HAS NO NAME. The owner
+   signed in for the first time, before any quiz, and the chip read Profile
+   over an account that had just said who it was: a blank record has no name
+   and nothing carried the account's into the label. Now a record with no
+   name falls back to the first word of the signed in address, capitalised
+   (lance@atuned.world reads Lance), and only that word, never the address,
+   so a screenshot still carries no email. An address with no letters up
+   front (a number) has no word and reads Profile. This is the one place the
+   chip's name is decided: the bar entry, the picker's list and the profile
+   menu header all read it. */
+function pselMailName(){
+ var ses=(typeof authSession==='function')?authSession():null;
+ var m=ses&&typeof ses.email==='string'?/^\s*([A-Za-z\u00C0-\u024F]+)/.exec(ses.email):null;
+ return m?m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase():'';}
 function pselOwnName(){
  var own=(typeof PROF_BY!=='undefined')?PROF_BY[PEOPLE[0].nm]:null;
  var nm=(own&&typeof own.name==='string')?own.name.trim():'';
- return (nm&&nm!=='You')?nm:'Profile';}
+ return (nm&&nm!=='You')?nm:(pselMailName()||'Profile');}
 /* and the bar's entry is rewritten when the name or the record under it
    changes: the list is built once, before the boot has pointed PROF_BY at the
    stored record, so without this a named record read Profile until the first
@@ -148531,5 +148567,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011597490"></div>
+<div id="eof" hidden data-len="011600022"></div>
 </body></html>
