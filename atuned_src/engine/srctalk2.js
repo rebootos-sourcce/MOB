@@ -144,10 +144,13 @@ function srcRecoveryEligible(o){
  if(o.example)return 'example';
  if(o.safe)return 'safe';
  if(o.capped)return 'cap';
- if(o.quiet||o.guided||o.history||
-    ['listen','ask'].indexOf(o.move)<0||
-    ['decline_advice','decline_question','listen_pause','listen_resume'].indexOf(o.act)>=0||
-    ['move_on','vent','listen_pause','listen_resume','decline_advice','decline_question'].indexOf(o.intent)>=0)return 'move';
+ /* 21 December, owner ruling: the talk AI is a normal conversation. Only the
+    pause, the vent and a quiet mode keep a turn on the device; the sniffer's
+    guided walk, a history line and a declined question or advice no longer
+    do (the reply's own door holds a question asked after a no, rule 16). */
+ if(o.quiet||['listen','ask'].indexOf(o.move)<0||
+    ['listen_pause','listen_resume'].indexOf(o.act)>=0||
+    ['vent','listen_pause','listen_resume'].indexOf(o.intent)>=0)return 'move';
  var t=String(o.text==null?'':o.text).trim();
  if(!t)return 'empty';
  if(t.length>SRC_MODEL_MAX_TURN)return 'long';

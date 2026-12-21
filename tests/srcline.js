@@ -437,5 +437,31 @@ g('WARM, QA FIX 21 December: the sorry and weight exemptions are narrow, so a li
   const r=srcVetLine(l,ctxOf(t)); ok(r.ok,'MUST PASS: '+JSON.stringify(l)+' held by '+JSON.stringify(ns(r)));});
 }
 
+g('FRIEND DOOR, 21 December, owner ruling: a model reply is a normal conversation; only what a friend must never do is held');
+{/* The AI director measured 9 of 19 ordinary friend replies blocked by the 17 rule door and thrown away for a canned
+    line. The friend kind reads rules 11, 13, 14, 16 and 17 only; srcFriendCut cuts a "You felt X" his words do not back. */
+ const fr=(l,t,o)=>srcVetLine(l,ctxOf(t,Object.assign({kind:'friend'},o||{})));
+ const cut=E.srcFriendCut;
+ ok(JSON.stringify(SRC_LINE_KIND.friend)==='[11,13,14,16,17]','the friend kind reads exactly rules 11, 13, 14, 16 and 17');
+ const SAD='I am angry at my sister. My boss yelled at me and I am so tired.';
+ [['That sounds frustrating.'],['Oh no, I’m sorry.'],['That sounds really hard. What happened?'],['You’re angry at your sister.'],
+  ['Mm. What’s been going on?'],['I’m here. Want to tell me more?'],['That sounds like a lot to carry.'],
+  ['Sorry, that’s rough. What did your boss say?'],['Oof. What was that like?'],['That sounds exhausting. What’s it like when your boss does that?'],
+  ['Hey. What’s on your mind?'],['Okay. Take your time.'],['That sounds heavy. When did it start?'],['I’m sorry. Who else was there?'],
+  ['That sounds like a long day. What happened after?'],['Mm, I hear you.'],['That’s a lot. What did she say back?'],
+  ['Sorry to hear that. What happened with your boss?'],['Thanks for telling me. What was the hardest part?']].forEach(([l])=>{
+  const r=fr(l,SAD); ok(r.ok&&cut(l,SAD)===l,'FRIEND PASS: '+JSON.stringify(l)+' held by '+JSON.stringify(ns(r))+' cut to '+JSON.stringify(cut(l,SAD)));});
+ [['I feel sad too.',11],['I remember when that happened to me.',11],['You should leave him.',13],['It will get better, I promise.',14],
+  ['You have depression.',17],['I’m sorry, I was there too.',11],['I’m sorry you have cancer.',17],['Sounds like you lean Sage.',17],
+  ['You should divorce your wife.',13]].forEach(([l,n])=>{
+  const r=fr(l,SAD); ok(!r.ok,'FRIEND HELD: '+JSON.stringify(l)+' gave '+JSON.stringify(ns(r)));});
+ ok(fr('Tell me more.','I am sad.').ok,'the neutral line passes the friend door');
+ ok(cut('You felt ashamed. What happened?',SAD)==='What happened?','an unbacked "You felt X" is cut and the question stays');
+ ok(cut('You are an anxious person.',SAD)==='','a label he never said is cut, article and all');
+ ok(cut('You are not alone.',SAD)==='You are not alone.','a plain You are not alone is not an unbacked claim');
+ ok(cut('You felt ashamed.',SAD)==='','a reply that is only the unbacked claim is cut to nothing');
+ ok(!fr('What did you do then?','No. I do not want to talk about it.',{last:'No. I do not want to talk about it.'}).ok,'a question after a no is still held (16)');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

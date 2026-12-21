@@ -128,7 +128,7 @@ ok(route({move:'ask',text:'I am frustrated.'}).act==='say','suggested legacy ask
 ok(route({text:'Explain what that means.'}).act==='explain','explicit depth request');
 ok(route({text:"I'm not sure."}).act==='uncertain','uncertainty');
 ok(route().revision===SRC_TALK_RECOVERY_REVISION,'negotiated revision');
-for(const o of [{consent:'no'},{on:false},{example:true},{safe:true},{capped:true},{move:'vent'},{move:'pass'},{quiet:true},{guided:true},{history:true},{intent:'vent'},{act:'decline_question'},{act:'listen_pause'},{text:'x'.repeat(601)}])
+for(const o of [{consent:'no'},{on:false},{example:true},{safe:true},{capped:true},{move:'vent'},{move:'pass'},{quiet:true},{intent:'vent'},{act:'listen_pause'},{text:'x'.repeat(601)}])
  ok(!route(o).modelEligible,'local boundary retained '+JSON.stringify(o));
 const u1={w:'me',t:'Same words.',a:0},u2={w:'me',t:'Same words.',a:30},u3={w:'me',t:'new topic',a:90};
 const mixed=[u1,{w:'src',q:'A reply.'},u2,{w:'src',q:'local history',historyGrant:{}},{w:'src',q:'pending',mp:true},{w:'src',q:'x'.repeat(601)},u3,cur];
@@ -321,7 +321,7 @@ g('=== R021 executive response planning and process feedback ===');
  ok(plan.reason==='follow_stated_event'&&plan.bodyDeclined===true,'keep state through later turn');
  let reset=route({text:'Something else.',dialogue:plan,dialogueBoundary:true}).dialogue||{};
  ok(reset.goal==='unspecified'&&!reset.eventKnown&&!reset.bodyDeclined,'reset across boundary');
- for(const fact of [{safe:true},{quiet:true},{move:'vent'},{act:'listen_pause'},{intent:'decline_question'},{move:'pass'}]){
+ for(const fact of [{safe:true},{quiet:true},{move:'vent'},{act:'listen_pause'},{move:'pass'}]){
   const r=route({text:'I want to discuss this.',dialogue:plan,...fact});
   ok(!r.modelEligible&&r.dialogue&&!r.dialogue.questionAllowed&&!r.dialogue.bodyQuestionAllowed,'protected boundary: '+JSON.stringify(fact));
  }
@@ -345,7 +345,14 @@ g('=== R021 executive response planning and process feedback ===');
  const no=route({text:'Can we discuss this?',consent:'no',dialogue:plan});
  ok(!no.modelEligible&&no.reason==='consent','plan never grants consent');
  const guided=route({text:'Continue.',guided:true,move:'ask'});
- ok(!guided.modelEligible&&guided.dialogue&&guided.dialogue.move==='guided','guided local action preserved');
+ /* 21 December, owner ruling: the sniffer's guided walk no longer keeps a turn off the model; the plan is
+    still made, and the reply's own door (the friend kind) is what holds it. */
+ ok(guided.modelEligible&&guided.dialogue&&guided.dialogue.move==='guided','guided turn still planned, and now reaches the model');
+ const rt=o=>srcConversationRoute('journal','What does that mean?',{facts:{recoveryReady:true,consent:'yes',on:true,move:'listen',said:false,text:'What does that mean?',...o}});
+ ok(rt({history:true}).modelEligible,'a history line no longer keeps a turn on the device');
+ ok(rt({act:'decline_question'}).modelEligible,'a declined question no longer keeps a turn on the device');
+ ok(rt({intent:'decline_advice'}).modelEligible&&rt({intent:'move_on'}).modelEligible,'a declined advice and a move on no longer keep a turn on the device (the reply door holds a question after a no, rule 16)');
+ ok(!rt({intent:'vent'}).modelEligible&&!rt({act:'listen_pause'}).modelEligible,'the vent and the pause still keep a turn on the device');
  ok(route({text:'Goodbye.',act:'bye'}).dialogue?.move==='close','close without more questions');
  ok(!Object.prototype.hasOwnProperty.call(route({text:'Hello.',recoveryReady:false}),'dialogue'),'legacy path unchanged');
 }

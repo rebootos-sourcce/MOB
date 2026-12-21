@@ -102,19 +102,19 @@ async function open(browser, opt) {
     try { voiced.push(JSON.parse(r.request().postData()).text); voiced.at.push(Date.now()); } catch (e) {}
     return r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: wav(opt.voiceSec || 1) }); });
   await cx.route(/\.workers\.dev\/v2\/voice\/(capabilities|stream)/, r => r.fulfill({ status: 404, headers: CORS, body: '{}' }));
-  const sent = [];
+  const sent = [], bodies = [];
   await cx.route(/\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/(?:capabilities|reply))$/, async r => {
     const rq = r.request(); if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
     if (/capabilities/.test(rq.url())) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(CAPS) });
-    sent.push(Date.now());
+    sent.push(Date.now()); let rb = {}; try { rb = JSON.parse(rq.postData()); } catch (e) {} bodies.push(rb);
     const rep = opt.reply || { status: 502, body: { code: 'upstream' } };
     if (rep === 'abort') return r.abort('failed').catch(() => {});
     if (rep.delay) await new Promise(z => setTimeout(z, rep.delay));
-    return r.fulfill({ status: rep.status, headers: JSONH, body: JSON.stringify(rep.body) }).catch(() => {}); });
+    return r.fulfill({ status: rep.status, headers: JSONH, body: JSON.stringify(typeof rep.body === 'function' ? rep.body(rb) : rep.body) }).catch(() => {}); });
   await cx.addInitScript(MIC, { perm: opt.perm == null ? 'granted' : opt.perm, hold: !!opt.hold, bare: !!opt.bare });
   await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
   const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
-  p.cx = cx; p.voiced = voiced; p.sent = sent;
+  p.cx = cx; p.voiced = voiced; p.sent = sent; p.bodies = bodies;
   await p.goto(FILE, { waitUntil: 'load' });
   await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 }).catch(() => {});
   await p.waitForTimeout(600);
@@ -384,6 +384,44 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     ok(p.voiced.length === spoken0 + 1 && !/never in time/.test(p.voiced[spoken0] || ''), 'one line is spoken, and not the late reply: ' + JSON.stringify(p.voiced));
     ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
+  }
+
+  g('8 · the friend door, 21 Dec (owner): the model\'s own warm reply with an aimed question plays, and the sniffer\'s target rides with the turn');
+  if (on('8')) {
+    const REPLY = 'That sounds exhausting. What\'s it like when your boss does that?';
+    const mk = b => ({ version: 2, identityVersion: 'source-identity-1', conversationRevision: 'conversation-recovery-1', act: b.act,
+      requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 50, text: REPLY, claims: [] });
+    const p = await open(browser, { reply: { status: 200, body: mk } });
+    await press(p); await p.waitForTimeout(300);
+    ok(await ready(p), 'the recording is live after the greeting');
+    ok(await say(p, 'My boss is a perfectionist and it makes me feel small and angry.'), 'the person says it');
+    await p.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const r1 = await p.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop());
+    ok(r1 && r1.q === REPLY, 'the model\'s own reply plays, not a canned line: ' + JSON.stringify(r1 && r1.q));
+    ok(p.bodies.length >= 1 && typeof p.bodies[0].text === 'string', 'the model was asked');
+    /* the sniffer's target is found once the person says how it lands, so the second turn carries it */
+    await p.waitForFunction(() => !ST_HUSH && ST_REC_ON && !SRC_VOICE.el && !SRC_VOICE.tail, null, { timeout: 12000 }).catch(() => {});
+    await say(p, 'It makes me feel small and angry, I am so tired of it');
+    await p.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const sniffed = await p.evaluate(() => { const r = SRC_CHAT.filter(x => x.w === 'src').pop(); return { ask: r && (r.sniff || r.ask) || '' }; });
+    ok(sniffed.ask.length > 0, 'the sniffer\'s target for the turn is still recorded: ' + JSON.stringify(sniffed));
+    ok(p.bodies.some(b => typeof b.hint === 'string' && b.hint.length > 0), 'and it was passed in the request as a hint: ' + JSON.stringify(p.bodies.map(b => b.hint)));
+    ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
+    await p.cx.close();
+    /* a reply the friend door holds goes again once, then the neutral line */
+    const BAD = 'I feel sad too.';
+    const q = await open(browser, { reply: { status: 200, body: b => Object.assign(mk(b), { text: BAD }) } });
+    await press(q); await q.waitForTimeout(300);
+    ok(await ready(q), 'the recording is live');
+    await say(q, 'I am sad.');
+    await q.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
+    await q.waitForTimeout(300);
+    const r2 = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop());
+    ok(q.bodies.length === 2, 'a held reply is asked for once more, no more: ' + q.bodies.length);
+    ok(r2 && r2.q === 'Tell me more.', 'and then the one neutral line stands: ' + JSON.stringify(r2 && r2.q));
+    await q.cx.close();
   }
 
   await browser.close();
