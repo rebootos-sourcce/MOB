@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v532 b4f6ff3d7 2026-12-21 16:49"><head><meta charset="utf-8">
+<html lang="en" data-build="v5122 16c229058 2026-12-21 16:48"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14575,17 +14575,6 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 @keyframes j3tag{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-cap.new .j3-chip,.j3-cap.new .j3-tag{animation:none}}
 body.rm .j3-cap.new .j3-chip,body.rm .j3-cap.new .j3-tag{animation:none}
-/* the story-capture column, beside the centre in both modes (21 December owner ruling); plate styling, snow, no scrollbar */
-.j3-cols{display:none}
-body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;min-height:0;grid-column:2;grid-row:1;border-radius:20px;overflow:hidden;
- background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6}
-.j3-cs{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 20px}
-.j3-cs::-webkit-scrollbar{display:none}
-.j3-sent{flex:none;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
-.j3-st{margin:0;font-size:14px;line-height:20px;color:#1B1714;overflow-wrap:anywhere}
-.j3-sent .j3-meta{padding:0 2px}
-.j3-sent .j3-chip{padding-right:12px}
-body.tab-story.st-full #stjr .j3-talk.listen svg{color:var(--alarm);stroke:var(--alarm)}
 /* the left rail: the Field's marks, the word under each, a count pill on the lower right */
 body.tab-story.st-full #stleft .st-en{background:none;border:0;border-radius:0;padding:0 0 10px;margin:0 0 10px;overflow:visible;border-bottom:1px solid #E5E1DD}
 body.tab-story.st-full #stleft .st-en:last-of-type{border-bottom:0}
@@ -14617,7 +14606,7 @@ body #stleft .st-pl.j3t:focus-visible{outline:2px solid #2F6E92;outline-offset:2
 /* the room: white, CQ in the middle, the dial dark */
 body.tab-story.st-full #stage{background:#FFFFFF;border:1px solid #E3E0DC;border-radius:20px;box-shadow:none}
 body.tab-story.st-full #stage::before{display:none}
-body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr) clamp(240px,17.5vw,340px);grid-template-rows:minmax(0,1fr);column-gap:12px}
+body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 body.tab-story.st-full .st-colw{grid-column:1;flex:1 1 auto}
 body.tab-story.st-full #stjr{position:relative;background:#FFFFFF;border:0;box-shadow:none;border-radius:20px;padding:0;color:#1B1714;justify-content:center;align-items:center}
 body.tab-story.st-full #stjr>#unicloud{display:none}
@@ -69275,7 +69264,11 @@ function sfx(name,room,reading){
  if(sfxWhy(room))return false;
  if(x.earn&&sfxMarkNew())x=SFX_BY.mark;
  var neutral=x;
- if(reading&&(name==='spark'||name==='field'))x=sonifyFitting(x,reading);
+ /* a harmonic press is a bloom, not a fitting: see sfxBloomRow. null for a
+    reading it cannot sound, which then falls to the fitting and its own
+    refusals exactly as before */
+ var bloom=(name==='field'&&reading&&!sfxPulseOn())?sfxBloomRow(reading):null;
+ if(!bloom&&reading&&(name==='spark'||name==='field'))x=sonifyFitting(x,reading);
  var now=Date.now();
  if(now-(SFX_LAST[x.k]||-1e9)<x.gap)return false;
  SFX_RECENT=SFX_RECENT.filter(function(t){return now-t<1000;});
@@ -69283,13 +69276,15 @@ function sfx(name,room,reading){
  var ac=sfxCtx(); if(!ac)return false;
  try{
   var visualStart=performance.now()+5;
-  var end=sfxRender(ac,sndOut(ac),x,ac.currentTime+0.005,sfxLiftOf(x));
-  if(x!==neutral&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,sfxLen(x));
+  var t0=ac.currentTime+0.005, lift=sfxLiftOf(x);
+  var end=bloom?sfxBloom(ac,sndOut(ac),bloom,t0,lift):sfxRender(ac,sndOut(ac),x,t0,lift);
+  if((bloom||x!==neutral)&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,bloom?BLOOM_VISUAL_MS:sfxLen(x));
   SFX_LAST[x.k]=now; SFX_RECENT.push(now); SFX_PLAYED++; SFX_AT=now;
   /* what sounded, for the gate, the way ATM_ROW keeps the atmosphere's: the
      row and the sine notes it carried, so a press can be checked for its
      pitch and not only for having made a sound */
-  SFX_ROW={k:x.k, hz:(x.parts||[]).filter(function(p){return p.w==='sine';}).map(function(p){return p.f;}),
+  SFX_ROW=bloom?{k:x.k, bloom:true, hz:bloom.hz, pk:bloom.pk}
+   :{k:x.k, hz:(x.parts||[]).filter(function(p){return p.w==='sine';}).map(function(p){return p.f;}),
    pk:(x.parts||[]).filter(function(p){return p.w==='sine';}).map(function(p){return p.pk;})};
   /* ONE SOUND PER PRESS. A fitting that sounds inside a press takes the
      atmosphere's click for that press with it, the way a mark takes the
@@ -69599,7 +69594,17 @@ function atmPlay(k,o,soft){
   if(ATM_RECENT.length&&now-ATM_RECENT[ATM_RECENT.length-1]<ATM_SPACE)return false;}
  var ac=sfxCtx(); if(!ac)return false;
  try{
-  var row=atmRow(k,o), visualStart=performance.now()+5, end=sfxRender(ac,sndOut(ac),row,ac.currentTime+0.005);
+  var row=atmRow(k,o), visualStart=performance.now()+5, t0=ac.currentTime+0.005, end;
+  /* A HOVER ON AN ADDRESS OR A PATTERN IS A HARMONIC TONE TOO, 21 December:
+     the same notes through the bloom, so the one voice sounds everywhere a
+     register note does. Scaled to the hover's own level (its row's summed
+     peak over BLOOM_PEAK), because a hover is the quietest sound in the
+     family and stays so. Unmodified when the pulse is chosen or a note is
+     outside the register, where the row plays as it always did. */
+  var bl=(k==='hover'&&row.registers&&!sfxPulseOn())?sfxBloomRow({members:row.registers.map(function(f){return {hz:f};})}):null;
+  if(bl){ var pks=row.parts.reduce(function(a,p){return a+p.pk;},0);
+   end=sfxBloom(ac,sndOut(ac),bl,t0,pks/BLOOM_PEAK); }
+  else end=sfxRender(ac,sndOut(ac),row,t0);
   if(o&&o.reading&&row.registers&&ac.state==='running')sonifyPublish(o.reading,visualStart,sfxLen(row));
   ATM_LAST[k]=now; ATM_AT=now; ATM_PLAYED++; ATM_ROW={k:k,hz:row.hz,db:row.db,registers:row.registers||null};
   if(soft)ATM_HOV.push(now); else{ ATM_RECENT.push(now); if(ATM_PEND)ATM_PEND.drop=true; }
@@ -69990,6 +69995,110 @@ function sonifyFitting(row,reading){
  }
  return out;
 }
+/* THE HARMONIC PRESS IS A BLOOM, 21 December. The owner: the notes should
+   "sound more musical, not so pulsy". What pulsed was sonifyFitting's row
+   for a press on an address, a Chain rung or a pattern: every note a sine
+   with an 8 ms attack, a 12 ms hold and an 85 ms release, every note on the
+   same sample, so one press was a 105 ms blip with a hard front edge and a
+   run of presses was a run of ticks. There was never a tremolo or a gain
+   LFO in the path, and the Insight hum (ui/insharm.js) already swells and
+   falls on setTargetAtTime curves; the pulse was the envelope itself.
+
+   The team's pick, shipped without asking: each note swells over 220 ms,
+   holds, and falls over 1600 ms; a pattern's notes are strummed 80 ms apart
+   and then all sound together as one soft chord, each started once and never
+   repeated; each note carries a quiet 2nd and 3rd harmonic (the plain
+   overtone series, so the chord stays the register's own pitches and no
+   interval is invented); the right ear plays each note BLOOM_EAR_HZ higher
+   than the left, as the release bed does; and the whole press goes through
+   one shared echo, then sndOut, so Source AI's speech duck still reaches it.
+   The owner heard this against the pulse and chose it, 21 December. No
+   oscillator but the notes' own, and nothing is connected to an AudioParam. The hertz are the
+   register's, to the digit: this changes how a note sounds and not which.
+
+   LOUDNESS. The old row's notes summed to a peak of 0.1. The fundamental and
+   its two overtones share one BLOOM_PEAK split by the reading's charge
+   shares, and it sits at 0.077 because the echo adds to it: the first cut at
+   0.1 rendered 0.1046 with a room in, and 0.085 rendered 0.1099 with the owner's echo, over the press it replaces.
+   tests/harmbloom.js renders it with the room in and holds it under 0.1. A press while a chord is still ringing fades that one
+   out on a short curve, so presses replace each other and never pile up into
+   something louder than one. */
+var BLOOM_ATTACK=220, BLOOM_STRUM=80, BLOOM_HOLD=900, BLOOM_REL=1600, BLOOM_PEAK=0.077,
+    BLOOM_H2=0.25, BLOOM_H3=0.12, BLOOM_LP=2200, BLOOM_EAR_HZ=4,
+    BLOOM_ECHO_S=0.31, BLOOM_ECHO_FB=0.38, BLOOM_ECHO_LP=2200, BLOOM_WET=0.5, BLOOM_FADE=0.18,
+    BLOOM_VISUAL_MS=700;
+var SFX_BLOOM_LIVE=[], SFX_BLOOM_RETIRED=0;
+/* THE PULSE IS KEPT AS A CHOICE, 21 December. The owner wants to hear both
+   before he picks, so the old press (sonifyFitting's 105 ms blip) stays
+   in the file and a device setting, tonepulse, chooses it. Unset reads as the
+   bloom: the pulse is only ever what someone asked for. A device setting and
+   never the profile's, the way sfxIsOn is, so it follows the browser. */
+function sfxPulseOn(){ return typeof devGet==='function'&&devGet('tonepulse')===true; }
+function sfxPulseSwitch(on){
+ var r=(typeof devSet==='function')?devSet('tonepulse',!!on):{ok:false,err:'NoStore'};
+ if(typeof status==='function'){
+  if(r.ok)status(on?'Pulse tones on.':'Pulse tones off. Notes now swell and hold.');
+  else status('Pulse tones could not be saved in this browser.','fail');}
+ return r.ok;}
+/* the same notes and the same shares sonifyFitting reads off a reading, as a
+   row of strummed parts. null for exactly the readings sonifyFitting would
+   leave on the neutral row: a note outside the register, or over eight. */
+function sfxBloomRow(reading){
+ if(!reading)return null;
+ var members=reading.members||[reading], hz=[];
+ if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<REGISTER_LO||r.hz>REGISTER_HI;}))return null;
+ members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
+ if(hz.length>8)return null;
+ var wt=hz.map(function(){return 0;}), wsum=0, weighed=members.every(function(r){return Number.isFinite(r.w)&&r.w>=0;});
+ if(weighed)members.forEach(function(r){wt[hz.indexOf(r.hz)]+=r.w; wsum+=r.w;});
+ var notes=[], parts=[], partsR=[], base=BLOOM_PEAK/(1+BLOOM_H2+BLOOM_H3);
+ hz.forEach(function(f,j){
+  var share=weighed&&wsum>0?wt[j]/wsum:1/hz.length;
+  if(!(share>0))return;
+  var at=notes.length*BLOOM_STRUM, pk=base*share;
+  notes.push({f:f,share:share,pk:pk,at:at,a:BLOOM_ATTACK,h:BLOOM_HOLD,r:BLOOM_REL});
+  /* the left ear is the note, the right ear the note plus BLOOM_EAR_HZ, and
+     each overtone is that ear's own multiple of it */
+  [[1,1],[2,BLOOM_H2],[3,BLOOM_H3]].forEach(function(o){
+   var q={w:'sine',at:at,a:BLOOM_ATTACK,h:BLOOM_HOLD,r:BLOOM_REL,pk:pk*o[1],lp:BLOOM_LP};
+   parts.push(Object.assign({f:f*o[0]},q)); partsR.push(Object.assign({f:(f+BLOOM_EAR_HZ)*o[0]},q));});});
+ if(!notes.length)return null;
+ return {k:'field', bloom:true, notes:notes, parts:parts, partsR:partsR,
+  hz:notes.map(function(n){return n.f;}), pk:notes.map(function(n){return n.pk;})};}
+/* ONE ECHO PER CONTEXT, and the two ears. The merger takes the left ear's
+   notes on its first input and the right ear's on its second, so the 4 Hz
+   between the ears survives to the speakers; it goes to out dry, and through a
+   feedback delay (0.31 s, 0.38 fed back, lowpass 2200 Hz, half level) as the
+   long soft tail. The loop runs through a lowpass and a gain below one, so it
+   dies away on its own. Its own try: a browser that cannot build the echo
+   blooms dry rather than going silent. */
+function sfxBloomBus(ac,out){
+ var B=ac.__sfxBloom;
+ if(B&&B.out===out)return B.bus;
+ var bus=ac.createChannelMerger(2); bus.connect(out);
+ try{
+  var send=ac.createGain(), dl=ac.createDelay(1), lp=ac.createBiquadFilter(), fb=ac.createGain();
+  dl.delayTime.value=BLOOM_ECHO_S; lp.type='lowpass'; lp.frequency.value=BLOOM_ECHO_LP; lp.Q.value=0.707;
+  fb.gain.value=BLOOM_ECHO_FB; send.gain.value=BLOOM_WET;
+  bus.connect(send); send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(out);
+ }catch(e){}
+ ac.__sfxBloom={out:out,bus:bus}; return bus;}
+/* RENDER ONE BLOOM onto any context, live or offline, through sfxRender so
+   the notes are built by the one renderer, once per ear. out is where it ends,
+   which live is sndOut and the gate's offline context is its own destination;
+   this function never names the speakers. gain is the Field lift, as for a
+   row. Returns the time the last part ends. */
+function sfxBloom(ac,out,row,t0,gain){
+ var now=ac.currentTime, eL=ac.createGain(), eR=ac.createGain();
+ SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){
+  if(e.ac!==ac||e.end<=now)return false;
+  try{ e.g.forEach(function(g){g.gain.setTargetAtTime(0,now,BLOOM_FADE);}); }catch(x){}
+  SFX_BLOOM_RETIRED++; return false;});
+ var bus=sfxBloomBus(ac,out);
+ eL.connect(bus,0,0); eR.connect(bus,0,1);
+ var end=Math.max(sfxRender(ac,eL,{parts:row.parts},t0,gain),sfxRender(ac,eR,{parts:row.partsR},t0,gain));
+ SFX_BLOOM_LIVE.push({ac:ac,g:[eL,eR],end:end});
+ return end;}
 /* A point arrival uses the existing atmospheric hover budget. The span is
    REGISTER_LO to REGISTER_HI and not the seven seats' 396 to 963, because the
    four field anchors carry tones past both ends since 4 December. Unassigned
@@ -88530,7 +88639,7 @@ function stRender(){
       source AI." The 16 November ruling above kept her there; this overrides
       it. The host for the reply and the verdict rows stays, because that is
       the text; the face does not. */
-   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):(STV.dash?'':stTalkBtn())+'<div class="st-glow">'
+   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):stTalkBtn()+'<div class="st-glow">'
   /* UNI IS THE CHARACTER, AND SHE STANDS ON TOP, 8 November. His words,
      direct: "swap the character in the text field, put the character on
      top." She used to sit under the question, #stsrc, which put the
@@ -88828,10 +88937,6 @@ function stRender(){
      new name and not that one back); .st-colz is Release's own column,
      narrower, width and both set in shell/head.html's flex rules and
      not here. */
-  /* THE STORY-CAPTURE COLUMN, restored 21 December (owner ruling: "the sniffer is sniffing the stories and is pulling
-     out the sentences ... and it's sorting it into where it needs to go"). Round 3 had moved the whole column onto the
-     right plate. It stands again beside the centre, in both modes; the plate keeps the imprints. ui/journal3.js j3Story. */
-  +(STV.dash?'<div class="j3-cols" id="j3cols" aria-label="What was heard, and where it files"><div class="j3-cs" id="j3cbody"></div></div>':'')
   +'<div class="st-colb">'
   +'<div class="st-pan st-ls" id="stls" aria-label="Imprints, listed">'
    /* BANK AND VAULT ON THE LEFT, round of 9 November, his words: "move
@@ -89015,10 +89120,6 @@ function stRender(){
   tk.classList.toggle('on',ST_LISTEN); tk.setAttribute('aria-pressed',ST_LISTEN?'true':'false');
   tk.setAttribute('aria-label',ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ');
   tk.onclick=function(){ stMic(); }; }
- /* ONE VOICE BUTTON ON THE JOURNAL, 21 December (owner report: two round dark buttons overlapped): the Journal's own
-    #j3talk is the only one there, and it shows the listening state the white #strtalk shows elsewhere. */
- var j3tk=document.getElementById('j3talk');
- if(j3tk){ j3tk.classList.toggle('listen',!!ST_LISTEN); j3tk.setAttribute('aria-pressed',ST_LISTEN?'true':'false'); }
  var ty=document.getElementById('sttype');
  /* #sttype STAYS A PLAIN TOGGLE, 1 December. Pressing Chat from inside the
     open box used to be #stmic's own job (now gone); #sttype keeps doing
@@ -94623,7 +94724,7 @@ function stSvg(d){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'
 var ST_SEEN={};
 function stListPaint(){
  var hd=document.getElementById('stlshd'), box=document.getElementById('stimps'); if(!hd||!box)return;
- if(STV.dash&&typeof j3Plate==='function'){if(typeof j3Story==='function')j3Story();j3Plate(hd,box);return;}
+ if(STV.dash&&typeof j3Plate==='function'){j3Plate(hd,box);return;}
  if(STV.list==='vault'){stVaultPaint(hd,box);return;}
  /* the person's own draft is not read onto a worked example's page */
  var p=showOnly()?null:ST_PARSED,n=p?p.imprints.length:0,o='';
@@ -98188,23 +98289,6 @@ function j3Plate(hd,box){
      return '<span class="j3-tag" title="What it is about: '+esc(t)+'.">'+esc(t)+'</span>';}).join('')+'</div>':'')
    +'</div>';});
  ST_SEEN=seen; box.innerHTML=o;}
-/* THE STORY-CAPTURE COLUMN (restored 21 December). Each sentence the sniffer caught, as the person wrote or said it,
-   and under it where it files: the same capsule the Imprints plate shows, in the plate's colour and label, and its
-   tags. Read off j3Captures, the one list the plate and the rail's counts are read from, so nothing here is typed. */
-function j3Story(){
- var b=document.getElementById('j3cbody'); if(!b)return;
- var caps=j3Captures().sort(function(a,b2){return a.ago-b2.ago;});
- if(!caps.length){ b.innerHTML='<p class="j3-none">Nothing said yet.</p>'; return; }
- var o='', day=null;
- caps.forEach(function(p){
-  var dn=j3DayName(p.ago);
-  if(dn!==day){ o+='<div class="j3-day">'+esc(dn)+'</div>'; day=dn; }
-  var col=j3Col(p.r.band), emo=p.r.emo, ic=j3Ic(emo&&JR3_IC[emo]?emo:p.r.band,19);
-  o+='<div class="j3-sent" data-j3s="'+esc(p.id)+'"><p class="j3-st">'+esc(p.text)+'</p>'
-   +'<div class="j3-chip'+(j3Light(p.r.band)?' lt':'')+'" style="background:'+col+'"><span class="j3-dk">'+ic+'</span><span class="j3-ph">'+esc(p.r.cap)+'</span></div>'
-   +(p.r.tags.length?'<div class="j3-meta">'+p.r.tags.map(function(t){return '<span class="j3-tag">'+esc(t)+'</span>';}).join('')+'</div>':'')
-   +'</div>';});
- b.innerHTML=o;}
 /* the rail's pills follow the captures, so any repaint of the plate repaints them */
 function j3RailRefresh(){ if(typeof stDashLeft==='function'&&document.getElementById('stleft')&&STV.dash)stDashLeft(); }
 /* THROWING ONE OUT. On a person's own page the sentence leaves the entry, so what is not banked is
@@ -134495,10 +134579,14 @@ function accDisplay(){
     is owed the reason before they go looking. A browser with no Web Audio
     gets no switch, because a control that cannot act is not offered. */
  h+=accGroup('Sound',
-   (typeof bedCan==='function'&&bedCan())
+   ((typeof bedCan==='function'&&bedCan())
     ? accTog('Sound effects','acsfx',sfxIsOn(),
        'a soft click when you press something and a faint tick when the mouse reaches a button. A tone when an overlay goes on or off, and a breath of air when a panel opens or shuts. A low hum while you zoom into the Field, louder the closer you go. A short sound when something is kept, done or refused, when a release starts and ends, and when a timer ends. A crackle when the pointer meets a line on the Field, or on the Body zoomed in')
-    : accStub('Sound effects','this browser has no audio'),
+    : accStub('Sound effects','this browser has no audio'))
+  +((typeof bedCan==='function'&&bedCan())
+    ? accTog('Pulse tones','acpulse',sfxPulseOn(),
+       'on: the notes of an address, a stack level or a pattern are short pulses. Off: each note swells slowly, the notes of a pattern arrive one after another and ring together, and the sound fades long and soft')
+    : ''),
    'Quiet turns them off too. A release has its own sound switches.');
  return h;}
 
@@ -134863,6 +134951,8 @@ function accWire(){
     because what a person hears is the state and not the write. */
  if(sx)sx.onclick=function(){var want=!sfxIsOn();
   sfxSwitch(want); if(want&&typeof sfx==='function')sfx('kept'); renderAccount();};
+ var pu=$('acpulse');
+ if(pu)pu.onclick=function(){sfxPulseSwitch(!sfxPulseOn()); renderAccount();};
  var pr=$('acprac');
  /* a device setting and not a profile write: see pracOn in ui/practitioner.js */
  if(pr)pr.onclick=function(){pracSwitch(!pracOn()); renderAccount();};
@@ -148405,5 +148495,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011589134"></div>
+<div id="eof" hidden data-len="011594250"></div>
 </body></html>

@@ -472,10 +472,14 @@ function accDisplay(){
     is owed the reason before they go looking. A browser with no Web Audio
     gets no switch, because a control that cannot act is not offered. */
  h+=accGroup('Sound',
-   (typeof bedCan==='function'&&bedCan())
+   ((typeof bedCan==='function'&&bedCan())
     ? accTog('Sound effects','acsfx',sfxIsOn(),
        'a soft click when you press something and a faint tick when the mouse reaches a button. A tone when an overlay goes on or off, and a breath of air when a panel opens or shuts. A low hum while you zoom into the Field, louder the closer you go. A short sound when something is kept, done or refused, when a release starts and ends, and when a timer ends. A crackle when the pointer meets a line on the Field, or on the Body zoomed in')
-    : accStub('Sound effects','this browser has no audio'),
+    : accStub('Sound effects','this browser has no audio'))
+  +((typeof bedCan==='function'&&bedCan())
+    ? accTog('Pulse tones','acpulse',sfxPulseOn(),
+       'on: the notes of an address, a stack level or a pattern are short pulses. Off: each note swells slowly, the notes of a pattern arrive one after another and ring together, and the sound fades long and soft')
+    : ''),
    'Quiet turns them off too. A release has its own sound switches.');
  return h;}
 
@@ -840,6 +844,8 @@ function accWire(){
     because what a person hears is the state and not the write. */
  if(sx)sx.onclick=function(){var want=!sfxIsOn();
   sfxSwitch(want); if(want&&typeof sfx==='function')sfx('kept'); renderAccount();};
+ var pu=$('acpulse');
+ if(pu)pu.onclick=function(){sfxPulseSwitch(!sfxPulseOn()); renderAccount();};
  var pr=$('acprac');
  /* a device setting and not a profile write: see pracOn in ui/practitioner.js */
  if(pr)pr.onclick=function(){pracSwitch(!pracOn()); renderAccount();};
