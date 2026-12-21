@@ -15,7 +15,7 @@ const E=require(ENGINE);
 const read=p=>fs.readFileSync(p,'utf8');
 const release=read('atuned_src/ui/release.js'),qr=read('atuned_src/ui/quickrelease.js'),gen=read('atuned_src/engine/qrgen.js');
 const get=(t,n,e)=>{const s=t.indexOf('function '+n+'('),i=t.indexOf(e,s);if(s<0||i<0)throw Error(n);return t.slice(s,i+e.length);};
-const snips=[release.match(/var CHAN=\[[^\n]+;/)[0],release.match(/var REL_DOSES=\[[^\n]+;/)[0],get(release,'relPassAt',':at;}'),
+const snips=[release.match(/var CHAN=\[[^\n]+;/)[0],release.match(/var REL_DOSES=\[[^\n]+;/)[0],get(release,'relPassAt',':at;}'),get(release,'relDoseFor','/k)));}'),get(release,'relDoseOk','===dose;});}'),
  release.match(/var REL_ENTRY=\[[^\n]+;/)[0],release.match(/var REL_KNOW=[^\n]+;/)[0],
  release.match(/var REL_KNOW_PRE=[^\n]+;/)[0],release.match(/var REF_ENTRY=[^\n]+;/)[0],
  release.match(/var REL_THAT=[^\n]+;/)[0],get(release,'relOpp',"||'';}"),

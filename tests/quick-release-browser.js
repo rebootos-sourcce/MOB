@@ -721,7 +721,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
        reserved, spent or mounted yet, and Begin starts the session */
     await p.waitForSelector('#relqrgo',{timeout:30000});
     const held=await p.evaluate(b=>({ph:document.querySelector('#rel [data-ph]').getAttribute('data-ph'),host:!!REL_REVIEWED_HOST,j:!!QR_JOURNEY,
-     left:meterBudget(CURP).left===b.left,rows:document.querySelectorAll('#rel .rel-rd li').length,begin:document.getElementById('relqrgo').textContent,
+     left:meterBudget(CURP).left===b.left,rows:document.querySelectorAll('#rel .rel-rd li, #rel .qpop-rows li').length,begin:document.getElementById('relqrgo').textContent,
      sws:!!document.querySelector('#rel .rel-sws')}),before);
     ok(held.ph==='ready'&&!held.host&&!held.j&&held.left&&held.rows>=3&&held.begin==='Begin'&&!held.sws,
      tag+'Go opens the ready screen with Begin, no settings, and nothing reserved or mounted '+JSON.stringify(held));
@@ -958,6 +958,52 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     ok(errors.length===0,tag+'no page errors '+errors.join(' | '));
     if(OUT){fs.mkdirSync(OUT,{recursive:true});await p.evaluate(()=>{relClose();setTab(TAB.IMPRINTS);render();});await p.locator('.qr-panel').screenshot({path:path.join(OUT,'sound-panel-'+w+'x'+h+'.png')});}
     await p.evaluate(()=>localStorage.clear());
+   }catch(e){ok(false,tag+String(e.message));}
+   finally{await p.close();}
+  }
+  /* QA round 3, 21 December. Items 1, 2 and 6 on the Quick page itself, through the real door (the field and Go), at 1920, 1440, 1180 and 390.
+     1  the pop-up's card and its Begin pill sit inside the window at every width, the card at y130 at 1440, the page never wider than the window
+     2  "Patterns 100" is what the run says: the run's dose is the real dose for that total over its lanes, and the dial reads the real time for it,
+        never a 1,200-line, 144-minute run
+     6  opening Quick writes nothing to the saved tone */
+  for(const [w,h] of [[1920,1080],[1440,900],[1180,820],[390,844]]){
+   const tag='QA3 '+w+'x'+h+' ';
+   const p=await b.newPage({viewport:{width:w,height:h},hasTouch:w<600,isMobile:w<600,reducedMotion:'reduce'});
+   const errors=[];p.on('pageerror',e=>errors.push(String(e.message)));
+   await p.route(/^https?:\/\//,r=>r.abort());
+   try{
+    await p.goto('file://'+FILE+'?dev=1',{waitUntil:'load'});
+    await p.waitForFunction(()=>document.documentElement.getAttribute('data-boot')==='ok',null,{timeout:30000});
+    await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:15000});
+    await p.waitForTimeout(600);
+    const tone0=await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose();loadP(0);uiSet('tone',false);const t=CURP.ui.tone,pk=CURP.ui.tonePicked;document.getElementById('status').textContent='';setTab(TAB.QUICK);return {t,pk};});
+    await p.waitForTimeout(700);
+    const tone1=await p.evaluate(()=>({tone:relToneOn(),saved:!!CURP.ui.tone,msg:(document.getElementById('status')||{}).textContent||''}));
+    ok(tone0.t===false&&tone0.pk===true&&tone1.tone===false&&!tone1.saved&&!/Saved/.test(tone1.msg),tag+'opening Quick keeps the saved tone off and says nothing was saved '+JSON.stringify([tone0,tone1]));
+    /* the pop-up itself is drawn for a worked example (the safety check of a real profile is a network call, shut here) */
+    await p.evaluate(()=>{const i=PEOPLE.findIndex((q,k)=>k>0&&/^Sofia/.test(String(q.nm||q.name||'')));loadP(i);setTab(TAB.QUICK);});
+    await p.waitForTimeout(700);
+    await p.fill('#qpg-text','My chest tightens before I speak up in meetings.');
+    await p.click('#qpg-go');
+    await p.locator('.qpop-card').waitFor({state:'visible',timeout:15000});
+    await p.waitForTimeout(900);
+    const r=await p.evaluate(()=>{const f=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r.left,y:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};};
+     const c=document.querySelector('.qpop-card'),g=document.getElementById('relqrgo'),tm=document.querySelector('.qpop-ring b');
+     const n=RUN.plan?RUN.plan.length:0;
+     return {W:innerWidth,H:innerHeight,card:f(c),go:f(g),sw:document.documentElement.scrollWidth,dose:RUN.dose,n,want:Math.max(1,Math.min(100,Math.floor(100/Math.max(1,n)))),time:tm&&tm.textContent,
+      real:relMMSS(relSecFrom(null)),ph:c&&c.getAttribute('data-ph')};});
+    const inside=e=>e&&e.x>=-0.5&&e.y>=-0.5&&e.r<=r.W+0.5&&e.b<=r.H+0.5;
+    ok(inside(r.card),tag+'the Quick pop-up card is inside the window '+JSON.stringify([r.card,r.W,r.H]));
+    ok(r.go&&r.go.w>=44&&r.go.h>=30&&inside(r.go),tag+'Begin is inside the window and big enough to press '+JSON.stringify(r.go));
+    ok(r.sw<=r.W,tag+'no sideways scroll '+r.sw);
+    if(w===1440)ok(r.card&&Math.abs(r.card.y-130)<=2,tag+'the card is at the comp\'s y130 '+(r.card&&r.card.y));
+    if(w===1920)ok(r.card&&Math.abs(r.card.w-798*1.2)<=3,tag+'the card scales with the frame, 798 times 1.2 '+(r.card&&r.card.w));
+    ok(r.n>0&&r.dose===r.want&&r.dose*r.n<=100&&r.dose*r.n>=Math.min(100,r.n)&&r.dose<=100,tag+'Patterns 100 is what the run says: the dose is the real share of 100 over '+r.n+' lanes, '+r.dose);
+    ok(r.time===r.real&&/^\d+:\d\d$/.test(r.time),tag+'the dial reads the real time for that run, '+r.time+' against '+r.real);
+    ok(parseInt(r.time,10)<60&&r.dose*r.n<=100,tag+'not a 1,200-line run: '+r.dose*r.n+' lines, '+r.time);
+    const press=await p.evaluate(()=>{const g=document.getElementById('relqrgo');if(!g)return null;const q=g.getBoundingClientRect();const e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!(e&&(e===g||g.contains(e)));});
+    ok(press===true,tag+'Begin is the element at its own centre, so it can be pressed');
+    ok(errors.length===0,tag+'no page errors '+errors.join(' | '));
    }catch(e){ok(false,tag+String(e.message));}
    finally{await p.close();}
   }

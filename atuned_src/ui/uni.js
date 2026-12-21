@@ -408,7 +408,7 @@ const ZONES=[
   const cv = document.getElementById('ca');
   const ctx = cv.getContext('2d');
   const W=640,H=520,CX=320,CY=252,R=136;
-  const DPR=Math.max(1,Math.min(3,window.devicePixelRatio||1));
+  const DPR=(typeof atuDpr==='function'?atuDpr(3,1):Math.max(1,Math.min(3,window.devicePixelRatio||1)));
   if(DPR!==1){ cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); ctx.scale(DPR,DPR); }
   /* HER GLOW FILLS WHATEVER BOX SHE IS GIVEN. 8 November, his words, the
      third time of asking: "that glow, that scales with the character, I
@@ -1435,7 +1435,7 @@ const ZONES=[
        device pixels, converted back to a design space radius so it still
        passes through the same transform, keeps a dot from shrinking past
        the point a screen can still render it as a soft dot. */
-    const _uniDpr=Math.max(1,Math.min(3,window.devicePixelRatio||1));
+    const _uniDpr=(typeof atuDpr==='function'?atuDpr(3,1):Math.max(1,Math.min(3,window.devicePixelRatio||1)));
     const minSz=1.6/(_uniDpr*UNI_FIT.k);
     for(let i=0;i<N_P;i++){
       if(pCullThresh[i]>particleVisFrac){ pA[i]=-1; continue; }

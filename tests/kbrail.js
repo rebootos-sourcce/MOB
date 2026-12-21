@@ -232,12 +232,12 @@ const booted=async p=>{try{await p.waitForFunction(
   head:(r.querySelector('.kbx-vt')||{}).textContent, tbd:(r.querySelector('.kbx-tbd')||{}).textContent,
   name:(r.querySelector('.kbx-vn')||{}).textContent, sub:(r.querySelector('.kbx-vs')||{}).textContent,
   tile:(()=>{const b=r.querySelector('.kbx-vtile').getBoundingClientRect(); return Math.round(b.width)+'x'+Math.round(b.height);})(),
-  pill:!!r.querySelector('.sum-hello.kbx-seaq'), pillTxt:(r.querySelector('.kbx-sq')||{}).textContent,
+  pill:!!r.querySelector('.sum-hello.kbx-seaq'), pillName:(r.querySelector('.kbx-seaq')||{getAttribute:()=>''}).getAttribute('aria-label'), pillIcon:!!r.querySelector('.kbx-seaq svg.cqi'),
   next:(r.querySelector('.kbx-nx')||{}).textContent};});
  ok(vid.head==='Videos'&&vid.tbd==='TBD','the plate is headed Videos and the film is marked TBD');
  ok(vid.name==='Truth'&&vid.sub==='The film of this law','the film is named for the open law: '+vid.name+' / '+vid.sub);
  ok(vid.tile==='260x146','the tile is 260 by 146: '+vid.tile);
- ok(vid.pill&&vid.pillTxt==='SeaQ','the SeaQ pill is the one Source AI door ('+vid.pillTxt+')');
+ ok(vid.pill&&vid.pillName==='SeaQ'&&vid.pillIcon,'the SeaQ button is the one Source AI door, named SeaQ and wearing the lens icon ('+vid.pillName+')');
  ok(/^Next: Transparency/.test(vid.next),'Next names the next law: '+vid.next);
  ok(await pg.evaluate(()=>{kbxPick('cq'); return document.querySelector('#kbxr .kbx-vs').textContent==='The film'&&document.querySelector('#kbxr .kbx-vn').textContent==='The coherence formula'&&/^Next: Coherence/.test(document.querySelector('.kbx-nx').textContent);}),'the formula\'s film says "The film" and Next goes to Coherence');
  await pg.evaluate(()=>kbxPick('E29')); await settle();
@@ -295,10 +295,10 @@ const booted=async p=>{try{await p.waitForFunction(
 
  /* the review's defects, asserted where they landed */
  const rv=await pg.evaluate(()=>{kbxPick('cq'); const nm=[...document.querySelectorAll('.kbx-nm')].map(e=>getComputedStyle(e).fontWeight);
-  const g=document.querySelector('.kbx-seaq .kbx-sqg').getBoundingClientRect(), pl=document.querySelector('.kbx-seaq').getBoundingClientRect();
-  return {nm:nm.join(),g:Math.round(g.width)+'x'+Math.round(g.height),n:document.querySelectorAll('.kbx-nm').length};});
+  const g=document.querySelector('.kbx-seaq svg.cqi').getBoundingClientRect(), pl=document.querySelector('.kbx-seaq').getBoundingClientRect(), tk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tk'))||1;
+  return {nm:nm.join(),g:(Math.round(g.width*2)/2)+'x'+(Math.round(g.height*2)/2),want:(Math.round(22*tk*2)/2)+'x'+(Math.round(22*tk*2)/2),n:document.querySelectorAll('.kbx-nm').length};});
  ok(rv.n===3&&rv.nm==='600,600,600','INTENTION, INTEGRITY and RESISTANCE are weight 600: '+rv.nm);
- ok(rv.g==='16x16','the SeaQ glyph is 16 by 16: '+rv.g);
+ ok(rv.g===rv.want,'the SeaQ icon is 22 by 22 at this size (22 times --tk, rule 303): '+rv.g+' wants '+rv.want);
  const nxb=await pg.evaluate(()=>{kbxPick('E76'); const n=document.querySelector('.kbx-nx').getBoundingClientRect(), p=document.getElementById('kbxr').getBoundingClientRect(); const sp=getComputedStyle(document.querySelector('.kbx-nx span'));return {l:n.left-p.left,r:p.right-n.right,ff:sp.fontFamily,fs:sp.fontSize};});
  ok(nxb.l>=20-1&&nxb.r>=20-1&&/Onest/.test(nxb.ff),'Next sits inside the plate\'s 20 padding and its arrow is Onest: '+JSON.stringify(nxb));
  const tipGone=await pg.evaluate(()=>{const r=document.querySelector('.kbx-r1[data-kbx="E29"]'); TIP.showAt?0:0; TIP.show(r); r.click(); return new Promise(res=>setTimeout(()=>{const t=document.getElementById('tip'); res(!t||!t.classList.contains('on')&&t.getAttribute('aria-hidden')!=='false');},250));});
@@ -321,6 +321,58 @@ const booted=async p=>{try{await p.waitForFunction(
  await pg.evaluate(()=>{kbxPick('E29');}); await pg.waitForTimeout(300);
  const fade=await pg.evaluate(()=>{const l=document.getElementById('kbxl'); l.scrollTop=0; l.dispatchEvent(new Event('scroll')); const top=l.classList.contains('more')||l.scrollHeight<=l.clientHeight; l.scrollTop=l.scrollHeight; l.dispatchEvent(new Event('scroll')); return {fitsOrFade:top, atFootClear:!l.classList.contains('more'), last:(function(){const h=[...l.querySelectorAll('.kbx-sh')].pop().getBoundingClientRect(), lb=l.getBoundingClientRect(); return h.bottom<=lb.bottom+1;})()};});
  ok(fade.fitsOrFade&&fade.atFootClear&&fade.last,'the rail either fits or fades its foot while more is below, and its last heading is reachable: '+JSON.stringify(fade));
+ /* ROUND 7, the centre's use of its width (owner, 21 December: "The center column format for the Embody is
+    terrible use of space"). At 1920 the card is 1100 and the article held a 664 strip of it. The comp sets
+    its column 48 in from each side of a 760 card; the same 48 on a 1100 card is 1004. */
+ console.log('\n1920 · the centre uses its width');
+ const cgeo=()=>pg.evaluate(()=>{const R=s=>{const e=document.querySelector(s); if(!e)return null; const b=e.getBoundingClientRect(); return {l:b.left,r:b.right,t:b.top,b:b.bottom,w:b.width,h:b.height};};
+  const fs=s=>{const e=document.querySelector(s); return e?parseFloat(getComputedStyle(e).fontSize):null;};
+  const card=document.getElementById('kbxc'), tk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tk'))||1;
+  const tx=s=>{const e=document.querySelector(s); if(!e)return null; const cs=getComputedStyle(e); return e.getBoundingClientRect().width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);};
+  let z=false; for(let e=card;e;e=e.parentElement){const cs=getComputedStyle(e); if((cs.zoom&&cs.zoom!=='1')||(cs.transform&&cs.transform!=='none'&&cs.transform!=='matrix(1, 0, 0, 1, 0, 0)'))z=true;}
+  return {tk,card:R('#kbxc'),hero:R('.kbx-hero'),svg:R('.kbx-hero svg'),tm:R('.kbx-tm'),cl:R('.kbx-cl'),df:R('.kbx-df'),clText:tx('.kbx-cl'),
+   cells:[...document.querySelectorAll('.kbx-tm>div')].map(e=>{const b=e.getBoundingClientRect(); return {l:b.left,w:b.width};}),
+   ey:R('.kbx-ey'),hd:R('.kbx-hd'),ld:R('.kbx-ld'),prs:[...document.querySelectorAll('.kbx-pr')].map(e=>{const b=e.getBoundingClientRect(); return {l:b.left,r:b.right,t:b.top,b:b.bottom};}),
+   f:{h1:fs('.kbx-fp h1')||fs('.kbx-p h1'),df:fs('.kbx-df'),cl:fs('.kbx-cl'),mx:fs('.kbx-mx'),tmp:fs('.kbx-tm p'),ld:fs('.kbx-ld'),prp:fs('.kbx-pr p')},
+   cover:card.scrollWidth<=card.clientWidth+1,zoomed:z};});
+ await pg.evaluate(()=>{kbxPick('cq');}); await pg.waitForTimeout(500);
+ const F9=await cgeo(), g9=F9.card.l+48;
+ ok(F9.tk>1.069&&F9.tk<1.071,'--tk is 1.07 at 1920: '+F9.tk);
+ ok(Math.abs(F9.hero.l-g9)<=1&&Math.abs(F9.card.r-F9.hero.r-48)<=1&&Math.abs(F9.hero.w-1004)<=1,'the formula page\'s picture runs the card 48 in from each side, 1004 wide, as the comp sets its column: '+JSON.stringify(F9.hero));
+ ok(Math.abs(F9.tm.l-F9.hero.l)<=1&&Math.abs(F9.tm.r-F9.hero.r)<=1&&Math.abs(F9.cl.l-F9.hero.l)<=1&&Math.abs(F9.cl.r-F9.hero.r)<=1,'the picture, the three terms and the closing rule share one left and one right edge');
+ ok(Math.abs(F9.hero.w/F9.hero.h-664/248)<0.01&&Math.abs(F9.svg.w-F9.hero.w)<=1&&Math.abs(F9.svg.h-F9.hero.h)<=1,'the picture keeps the comp\'s proportions, 664 to 248, and its drawing fills the box: '+Math.round(F9.hero.w)+' x '+Math.round(F9.hero.h));
+ ok(F9.cells.length===3&&F9.cells[0].l<F9.cells[1].l&&F9.cells[1].l<F9.cells[2].l&&F9.cells.every(c=>c.w>=300),'the three terms stand in three columns of 300 or more: '+JSON.stringify(F9.cells.map(c=>Math.round(c.w))));
+ ok(F9.df.w<=700*F9.tk+1&&F9.clText<=700*F9.tk+1,'the running text keeps its measure, 700 times --tk at most, in the lead ('+Math.round(F9.df.w)+') and the closing line ('+Math.round(F9.clText)+')');
+ const near=(a,b)=>Math.abs(a-b)<=.05;
+ ok(near(F9.f.h1,28*F9.tk)&&near(F9.f.df,18*F9.tk)&&near(F9.f.cl,15*F9.tk)&&near(F9.f.mx,22*F9.tk)&&near(F9.f.tmp,14*F9.tk),'the formula page\'s type is the comp\'s size times --tk: '+JSON.stringify(F9.f));
+ ok(!F9.zoomed,'nothing from the card up is zoomed or scaled');
+ ok(F9.cover&&F9.hero.b<=F9.card.b&&F9.cl.b<=F9.card.b,'no horizontal scroll in the card, and the whole formula page is inside it at 1080');
+ await pg.evaluate(()=>{kbxPick('E29');}); await pg.waitForTimeout(500);
+ const L9=await cgeo();
+ ok(L9.ld&&L9.prs.length===2&&L9.prs[0].l===L9.prs[1].l&&L9.prs[0].l>=L9.ld.r+40,'a law: the lead on the left, the opposite and the practice stacked on the right, at least 40 apart: '+JSON.stringify([L9.ld&&[Math.round(L9.ld.l),Math.round(L9.ld.r)],L9.prs.map(x=>Math.round(x.l))]));
+ ok(L9.prs[0].b<=L9.prs[1].t+1&&Math.abs(L9.prs[1].r-(L9.card.r-48))<=1,'the two stand one over the other and the right edge is 48 in from the card: '+Math.round(L9.prs[1].r)+' / '+Math.round(L9.card.r-48));
+ ok(Math.abs(L9.ld.l-g9)<=1&&L9.ld.w>=360&&L9.ld.w<=600*L9.tk&&L9.prs[0].r-L9.prs[0].l>=380,'both columns hold a reading measure: lead '+Math.round(L9.ld.w)+', practice '+Math.round(L9.prs[0].r-L9.prs[0].l));
+ ok(L9.ld.t<=L9.prs[0].t+30&&L9.hd.w>=1000,'the head runs the width and the lead and the opposite begin on one line');
+ ok(near(L9.f.h1,28*L9.tk)&&near(L9.f.ld,20*L9.tk)&&near(L9.f.prp,15*L9.tk),'a law\'s type is the comp\'s size times --tk: '+JSON.stringify(L9.f));
+ ok(L9.cover,'no horizontal scroll in a law\'s card');
+ await pg.setViewportSize({width:1440,height:900}); await pg.waitForTimeout(600);
+ console.log('\n1440 · the comp\'s own numbers, unmoved');
+ await pg.evaluate(()=>{kbxPick('cq');}); await pg.waitForTimeout(500);
+ const F4=await cgeo();
+ ok(F4.tk===1&&Math.abs(F4.hero.l-388)<=1&&Math.round(F4.hero.w)===664&&Math.round(F4.hero.h)===248&&Math.round(F4.hero.t)===294,'1440: the picture is the comp\'s, 664 by 248 at x 388, y 294: '+JSON.stringify(F4.hero));
+ ok(Math.round(F4.tm.t)===568&&Math.round(F4.cl.t)===800&&Math.round(F4.df.t)===196,'1440: the lead, the terms and the closing rule are at y 196, 568 and 800 as the comp has them');
+ ok(await pg.evaluate(()=>{const c=document.getElementById('kbxc'); return c.scrollHeight<=c.clientHeight+1;}),'1440: the formula page fits the card as the comp does, no scroll');
+ ok(F4.f.h1===28&&F4.f.df===18&&F4.f.cl===15&&F4.f.mx===22&&F4.f.tmp===14,'1440: the type is the comp\'s own, unscaled: '+JSON.stringify(F4.f));
+ await pg.evaluate(()=>{kbxPick('E29');}); await pg.waitForTimeout(500);
+ const L4=await cgeo();
+ ok(L4.prs.length===2&&Math.abs(L4.prs[0].l-L4.ld.l)<=1&&L4.prs[0].t>=L4.ld.b&&Math.round(L4.ld.w)===600,'1440: a law is the comp\'s one column, the lead 600 wide and the opposite and practice under it');
+ for(const [w,h] of [[1180,820],[390,844]]){
+  await pg.setViewportSize({width:w,height:h}); await pg.waitForTimeout(700);
+  for(const k of ['cq','E29']){
+   await pg.evaluate(x=>{kbxPick(x);},k); await pg.waitForTimeout(400);
+   const n=await pg.evaluate(()=>{const c=document.getElementById('kbxc'), b=c.getBoundingClientRect(), els=[...c.querySelectorAll('h1,.kbx-ld,.kbx-df,.kbx-hero,.kbx-tm,.kbx-cl,.kbx-pr')];
+    return {h:b.height,w:b.width,inside:els.every(e=>{const r=e.getBoundingClientRect(); return r.left>=b.left-1&&r.right<=b.right+1;}),inView:els.every(e=>e.getBoundingClientRect().right<=innerWidth),sw:document.documentElement.scrollWidth<=innerWidth,n:els.length};});
+   ok(n.h>100&&n.n>=3&&n.inside&&n.inView&&n.sw,w+' '+k+': the centre has a body, its parts sit inside the card and the window, and nothing scrolls sideways: '+JSON.stringify(n));}}
  await pg.setViewportSize({width:1440,height:900}); await pg.waitForTimeout(600);
 
  ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));

@@ -39,8 +39,8 @@
    the group that notices each break.
    ============================================================ */
 const E=require(require('path').resolve(process.env.ENGINE||'engine.js'));
-const {S,CHARGES,PEOPLE,SINAMES,LAWSET,compute,buildSoul,fmtPct,PCT_DASH,CHILD,W,BY,NODES,
- insightRead,insightRelease,insightResolve,insightText,INS_HEAD,INS_MAX,INS_LIST,INS_REG,CRISIS_SAY}=E;
+const {S,CHARGES,PEOPLE,SINAMES,LAWSET,compute,buildSoul,fmtPct,PCT_DASH,CHILD,W,BY,NODES,HARM,
+ insightRead,insightRelease,insightResolve,insightText,INS_HEAD,INS_MAX,INS_LIST,INS_REG,CRISIS_SAY,insHeadFor,INS_FET_NAME}=E;
 /* the register a page holds, by its key, so a header and a ceiling are read
    for the register and never for where the page happens to sit */
 const REG=pg=>INS_REG.indexOf(pg.reg);
@@ -114,7 +114,8 @@ const narrWords=p=>words(p.h+' '+p.segs.filter(s=>!s.tech&&!s.scope).map(s=>s.te
 const mustFig=(sel,r)=>{
  if(INS_LIST[sel.kind]){const o=(r[INS_LIST[sel.kind]]||[]).find(x=>x.nm===sel.nm);return o?['chain',o.w]:null;}
  if(sel.kind==='addr')return BY[sel.i]?['weight',BY[sel.i].sq]:null;
- if(sel.kind==='fet')return ['charge',S.charge[sel.nm]||0];
+ /* rule 304: a child emotion has no mechanic page and prints no figure (rule 7) */
+ if(sel.kind==='fet')return null;
  return null;};
 PEOPLE.forEach(p=>{
  const r=load(p);
@@ -133,7 +134,7 @@ PEOPLE.forEach(p=>{
    const got=mech.some(s=>(s.fig||[]).some(f=>f[0]===want[0]&&f[1]===want[1])&&s.text.indexOf(fmtPct(want[0],want[1]))>=0);
    techSeen[sel.kind]=(techSeen[sel.kind]||0)+(got?1:0);
    if(!got)bad.tech.push(tag+' mechanic does not print '+fmtPct(want[0],want[1])+' from its '+want[0]+' field');}
-  if(a.pages.map(x=>x.reg).join('|')!==INS_REG.join('|'))bad.pages.push(tag+' pages '+a.pages.map(x=>x.reg).join(','));
+  if(a.pages.map(x=>x.reg).join('|')!==(sel.kind==='fet'?'what|how|inversion':INS_REG.join('|')))bad.pages.push(tag+' pages '+a.pages.map(x=>x.reg).join(','));
   const keys=a.pages.map(x=>x.key); if(keys.length!==new Set(keys).size)bad.pages.push(tag+' repeats a page');
   a.pages.forEach((pg,pi)=>{
    pagesSeen++;
@@ -141,8 +142,9 @@ PEOPLE.forEach(p=>{
    if(!/^Page \d+ of \d+, .+/.test(pg.aria)||!pg.tip)bad.pages.push(tag+' page '+pi+' has no name');
    let tot=0;
    pg.paras.forEach((para)=>{
+    if(!para){bad.pages.push(tag+' page '+pi+' ('+pg.reg+') holds no paragraph');return;}
     const j=REG(pg);
-    if(para.h!==INS_HEAD[j])bad.head.push(tag+' '+para.h);
+    if(para.h!==insHeadFor(sel,j))bad.head.push(tag+' '+para.h);
     if(!para.segs.length)bad.three.push(tag+' page '+pi+' is empty');
     const w=narrWords(para); tot+=w;
     if(w>INS_MAX[j])bad.words.push(tag+' '+pg.reg+' '+w+' words');
@@ -173,7 +175,8 @@ PEOPLE.forEach(p=>{
  ok(before===JSON.stringify({c:S.charge,rp:S.replace,l:S.law})&&rj===JSON.stringify(r.sabs.map(x=>x.w)),
   p.nm+': reading it changes nothing it reads');});
 ok(pagesSeen>800,'a real number of pages were read, '+pagesSeen);
-['sab','cx','hy','sup','fet','addr'].forEach(k=>ok(techSeen[k]>0,'the mechanic prints the real figure for a '+k+', read back to its field, on '+(techSeen[k]||0)+' readings'));
+/* 'fet' left this list on purpose, rule 304: a child emotion has no mechanic page, so no figure is read back there; IN-POLES asserts it prints none */
+['sab','cx','hy','sup','addr'].forEach(k=>ok(techSeen[k]>0,'the mechanic prints the real figure for a '+k+', read back to its field, on '+(techSeen[k]||0)+' readings'));
 ['sab','cx','hy','sup','fet','addr','dom','arch','mask','law','seat','core','path','bal','atom','gates','pole'].forEach(k=>ok(kindsSeen[k],'the reading covered a '+k));
 
 g('IN2 · what a reading says when the data is thin');
@@ -192,7 +195,7 @@ g('IN2 · what a reading says when the data is thin');
  const ra=load(PEOPLE.find(p=>p.nm==='Rosa'));
  if(!ra.unread){
   const c=insightRead({kind:'fet',nm:CHILD.find(x=>(S.charge[x.nm]||0)>0)?CHILD.find(x=>(S.charge[x.nm]||0)>0).nm:CHILD[0].nm},ra,null,{});
-  ok(c.ok&&c.pages.length===5&&c.pages.every(pg=>pg.paras.length===1&&pg.paras[0].segs.length>0),'a child emotion reads on a record with no patterns, all five registers');}
+  ok(c.ok&&c.pages.length===3&&c.pages.every(pg=>pg.paras.length===1&&pg.paras[0].segs.length>0),'a child emotion reads on a record with no patterns, all three registers');}
  /* an unnamed saboteur is named by its seat and its feeling, and borrows no card */
  const un=(r.sabs||[]).concat(...PEOPLE.map(p=>{const x=load(p);return x.sabs||[];})).find(s=>s.unnamed);
  if(un){
@@ -286,11 +289,11 @@ g('IN5 · the pages, and what they page through');
   'a saboteur\'s mechanic names the addresses it is built on and the complex it feeds, '+JSON.stringify(txt(sab,'mechanic').slice(0,90)));
  ok(!/It is built on|It feeds the/.test(txt(sab,'what')),'and the chain is said once, in the mechanic, not folded back into what it is');
  const fc=CHILD.find(c=>(S.charge[c.nm]||0)>0), fet=insightRead({kind:'fet',nm:fc.nm},r,null,{});
- const runs=r.sabs.filter(s=>E.leaves(s).some(n=>n.cf===fc.nm)).sort((a,b)=>b.w-a.w).slice(0,3);
- ok(runs.length&&runs.every(s=>txt(fet,'mechanic').indexOf(s.nm.replace(/ overshot$/,''))>=0),'a child emotion\'s mechanic names the saboteurs that run on it');
+ const runs=r.sabs.filter(s=>E.leaves(s).some(n=>n.cf===fc.nm)).sort((a,b)=>b.w-a.w);
+ ok(runs.length&&runs.every(s=>txt(fet,'how').indexOf(s.nm.replace(/ overshot$/,''))>=0),'a child emotion\'s address page names every saboteur that runs on it, all of them and not the top three');
  const ad=W.slice().sort((a,b)=>b.sq-a.sq)[0], adr=insightRead({kind:'addr',i:ad.i},r,null,{});
  ok(/Running on it: |No saboteur runs on it yet/.test(txt(adr,'mechanic'))&&/passes \d+% of what reaches it/.test(txt(adr,'mechanic')),'an address\'s mechanic names what runs on it and the point it feeds');
- ok(fet.pages.every((pg,i)=>pg.aria==='Page '+(i+1)+' of 5, '+['What it is','How it works','The behaviour','The mechanic','The inversion'][i]+', '+pg.title),'every dot has the name the rail gives it: its place, its register and the selection');
+ ok(fet.pages.every((pg,i)=>pg.aria==='Page '+(i+1)+' of 3, '+['What it is','What lives at this address','How both poles work'][i]+', '+pg.title),'every dot has the name the rail gives it: its place, its register and the selection');
  ok(hy.pages.every((pg,i)=>pg.tip==='Page '+(i+1)+': '+['What it is','How it works','The behaviour','The mechanic','The inversion'][i]+' of '+hy.id.title),'and a short sentence for hover and tap');
  const rd=insightRead({kind:'hy',nm:r.hys[0].nm},r,null,{});
  ok(JSON.stringify(rd)===JSON.stringify(hy),'a second read gives the same pages');
@@ -523,10 +526,9 @@ g('IN10 · the inversion: opposites only from records, potential and not promise
  const sc=SABCARD[KB_KEY(sb.nm.replace(/ overshot$/,''))], st2=textP(inv({kind:'sab',nm:sb.nm},r));
  ok(st2.indexOf(sc.a)>=0&&sc.op.split(/,\s*/).every(w=>st2.toLowerCase().indexOf(w.toLowerCase())>=0),'a saboteur reads its card\'s line and its opposite words, '+sb.nm);
  const fc=CHILD.find(c=>(S.replace[c.nm]||0)>0)||CHILD[0];
- const ft=textP(inv({kind:'fet',nm:fc.nm},r)), fm=insightRead({kind:'fet',nm:fc.nm},r,null,{}), fmt=pageOf(fm,'mechanic').paras[0].segs.map(s=>s.text).join(' ');
- const inst=S.replace[fc.nm]||0, instTxt=fc.opp+' installed '+fmtPct('installed',inst);
- ok(ft.indexOf(fc.opp+' is the opposite of '+fc.nm)>=0&&!/%/.test(ft)&&((inst>0&&fmtPct('installed',inst)!==E.PCT_DASH)===(fmt.indexOf(instTxt)>=0)),
-  'a child emotion reads its own opposite, and its installed percent only when there is one, on the mechanic page, '+fc.nm+': '+ft.slice(0,60)+' | '+fmt.slice(-80));
+ const ft=textP(inv({kind:'fet',nm:fc.nm},r)), fm=insightRead({kind:'fet',nm:fc.nm},r,null,{});
+ ok(ft.indexOf('Installed, '+fc.opp+' is in place where '+fc.nm+' sat.')>=0&&!/%/.test(ft)&&!fm.pages.some(pg=>pg.paras[0].segs.some(sg=>/%/.test(sg.text))),
+  'a child emotion reads both poles, positive first, and no page of it prints the installed percent, '+fc.nm+': '+ft.slice(0,60));
  const cx=r.cxs.find(c=>!c.over), cxt=cx?textP(inv({kind:'cx',nm:cx.nm},r)):'';
  ok(!cx||/Its heaviest part, /.test(cxt)||/is the opposite of/.test(cxt),'a complex reads the opposite of its heaviest part or of its child emotions, '+(cx&&cx.nm));
  const ov=[].concat(r.sabs,r.cxs,r.hys,r.sups).find(o=>o.over);
@@ -538,7 +540,81 @@ g('IN10 · the inversion: opposites only from records, potential and not promise
   ok(pg&&segsOf(pg).length===1&&segsOf(pg)[0].kind==='gap'&&/has no opposite on file/.test(textP(pg)),'a '+k+' says it has no opposite on file and invents none, '+(pg&&textP(pg)));});
  /* the order is the engine's: the safety line still leads, the inversion still closes */
  const sf=insightRead({kind:'fet',nm:fc.nm},r,null,{safe:true});
- ok(sf.pages.map(x=>x.reg).join()==='behaviour,what,how,mechanic,inversion','with the safety check on the behaviour page leads and the inversion still closes, '+sf.pages.map(x=>x.reg).join());
+ ok(sf.pages.map(x=>x.reg).join()==='behaviour,what,how,inversion','with the safety check on the behaviour page leads and the inversion still closes, a child emotion having no mechanic page, '+sf.pages.map(x=>x.reg).join());
+}
+
+/* A CHILD EMOTION SHOWS BOTH POLES, rule 304, 21 December. His words: "start with the positive and the
+   negative... describe what it is, what lives at that address, and how both poles work." Every record in
+   the roster times the nine child emotions, with and without the safety check. */
+g('IN-POLES · a child emotion reads its two poles, positive first, in three sections');
+{
+ const NAMES=['What it is','What lives at this address','How both poles work'];
+ const bad={pair:[],names:[],axis:[],book:[],addr:[],poles:[],none:[],safe:[]};
+ let reads=0, bookSeen=0, formsSeen=0, sixSeen=0;
+ const txtOf=pg=>pg.paras[0].segs.map(s=>s.text).join(' ');
+ PEOPLE.forEach(p=>{
+  const r=load(p); if(r.unread)return;
+  CHILD.forEach(c=>{
+   const sel={kind:'fet',nm:c.nm}, tag=p.nm+' '+c.nm;
+   [false,true].forEach(safe=>{
+    const a=insightRead(sel,r,null,{safe}); reads++;
+    if(!a.ok){bad.pair.push(tag+' did not read'); return;}
+    /* (a) the positive pole is the table's own word, never one the reading made */
+    if(JSON.stringify(a.id.pair)!==JSON.stringify([c.opp,c.nm]))bad.pair.push(tag+' pair '+JSON.stringify(a.id.pair));
+    if(a.id.title!==c.nm)bad.pair.push(tag+' title is not the emotion\'s own name');
+    /* (b) the three names, and the safety line alone first when the check holds */
+    const own=a.pages.filter(pg=>pg.reg!=='behaviour');
+    if(own.map(pg=>pg.name).join('|')!==NAMES.join('|'))bad.names.push(tag+' '+own.map(pg=>pg.name).join('|'));
+    if(a.pages.some(pg=>pg.reg==='mechanic'))bad.none.push(tag+' has a mechanic page');
+    if(safe){
+     const f=a.pages[0];
+     if(f.reg!=='behaviour'||f.paras[0].segs.length!==1||f.paras[0].segs[0].text!==CRISIS_SAY.q)bad.safe.push(tag+' first page is not the safety line alone');
+     if(a.pages.length!==4)bad.safe.push(tag+' '+a.pages.length+' pages with the check on');
+     if(a.pages.some(pg=>pg.paras[0].segs.some(sg=>/make room|release/i.test(sg.text))))bad.safe.push(tag+' talks of a release with the check on');}
+    else if(a.pages.length!==3)bad.names.push(tag+' '+a.pages.length+' pages');
+    const W1=a.pages.find(pg=>pg.reg==='what'), H1=a.pages.find(pg=>pg.reg==='how'), I1=a.pages.find(pg=>pg.reg==='inversion');
+    if(!W1||!H1||!I1){bad.names.push(tag+' lacks a register'); return;}
+    /* (c) the axis sentence, said with the positive first */
+    if(txtOf(W1).indexOf(c.opp+' and '+c.nm+' are the two ends of one axis.')<0)bad.axis.push(tag);
+    /* (d) the book quote, only where the book's entry is titled with this same pair */
+    const h=HARM.find(x=>x.a==='emotion'&&x.t===c.nm+' \u00b7 '+c.opp), want=!!(h&&h.d&&!BAN.test(h.d));
+    const bk=W1.paras[0].segs.filter(sg=>sg.kind==='book');
+    if(want){
+     bookSeen++;
+     if(bk.length!==1)bad.book.push(tag+' '+bk.length+' book segments');
+     else{
+      const q=bk[0].q;
+      if(!q||h.d.indexOf(q)!==0||!/[.!?]$/.test(q))bad.book.push(tag+' quote is not a whole-sentence prefix of its source: '+String(q).slice(0,40));
+      if(bk[0].speak)bad.book.push(tag+' the book quote is spoken');
+      if(bk[0].text.indexOf('The record says: \u201c')!==0)bad.book.push(tag+' quote is not led by The record says');}}
+    else if(bk.length)bad.book.push(tag+' quotes a book entry that does not name this pair');
+    /* (e) the address page */
+    const hs=H1.paras[0].segs;
+    if(!/^The map points it /.test(hs[0].text)||hs[0].speak)bad.addr.push(tag+' first segment '+hs[0].text.slice(0,30)+(hs[0].speak?' (spoken)':''));
+    const sabs=insByWNames(r,c.nm), ht=txtOf(H1);
+    if(sabs.length){if(!sabs.every(n=>ht.indexOf(n)>=0))bad.addr.push(tag+' does not name every pattern that runs on it');}
+    else if(ht.indexOf('No saboteur runs on it yet.')<0)bad.addr.push(tag+' neither names a pattern nor says there is none');
+    /* (f) the poles page */
+    const ps=I1.paras[0].segs, it='Installed, '+c.opp+' is in place where '+c.nm+' sat.';
+    if(ps[0].text!==it)bad.poles.push(tag+' first segment is not the installed line: '+ps[0].text.slice(0,40));
+    if(c.sub&&c.sub.length){
+     formsSeen++;
+     const want1=c.sub.find(f=>f.val==='wanted'), other=c.sub.find(f=>f.val!=='wanted');
+     if(!(ps[1]&&ps[1].text.indexOf(want1.nm+' is the form you want: it passes.')===0)||!(ps[2]&&ps[2].text.indexOf(other.nm+' is the form that holds.')===0))
+      bad.poles.push(tag+' forms out of order: '+(ps[1]&&ps[1].text.slice(0,30))+' | '+(ps[2]&&ps[2].text.slice(0,30)));}
+    else{
+     sixSeen++;
+     if(!(ps[1]&&ps[1].text==='Held, '+c.nm+' builds charge at its address.'))bad.poles.push(tag+' held line is not second: '+(ps[1]&&ps[1].text.slice(0,30)));}
+    /* (g) no mechanic page, no technical segment, no percent anywhere */
+    a.pages.forEach(pg=>pg.paras[0].segs.forEach(sg=>{
+     if(sg.tech)bad.none.push(tag+' a technical segment on '+pg.reg);
+     if(/%/.test(sg.text))bad.none.push(tag+' prints a percent on '+pg.reg+': '+sg.text.slice(0,40));}));
+   });});});
+ function insByWNames(r,nm){return (r.sabs||[]).filter(s=>E.leaves(s).some(n=>n.cf===nm)).map(s=>s.nm.replace(/ overshot$/,''));}
+ ok(reads>=9*2*10,'IN-POLES read a real number of child emotions, '+reads);
+ ok(bookSeen>0&&formsSeen>0&&sixSeen>0,'IN-POLES met a quoted entry, a pair with two forms and a simple pair, '+bookSeen+' '+formsSeen+' '+sixSeen);
+ ok(CHILD.length===9&&CHILD.every(c=>c.opp),'all nine child emotions carry an opposite in the engine, none invented');
+ Object.keys(bad).forEach(k=>ok(bad[k].length===0,'IN-POLES '+k+' holds, '+bad[k].length+' break it'+(bad[k][0]?', first: '+bad[k][0]:'')));
 }
 
 /* THE PARTS AND THE MARKED SET, 4 December, slice B of the owner's brief
