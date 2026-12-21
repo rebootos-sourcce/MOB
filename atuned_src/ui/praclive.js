@@ -474,7 +474,13 @@ function plC1Sw(k,nm,em){var L=plLay()[k], on=PL_C1[k];
 function plC1Paint(){
  var g=PL_C1.g, who=g.prac_label||'A practitioner', L=plLay();
  sheetOpen('<div class="pl-sheet"><div class="pl-shead">'+plGl(ACC_SECS[0].ic,seatCol('Throat'))+'<div><h3 class="sh-h">'+esc(who)+' asks to see your record</h3>'
-  +'<p class="sh-p dim">Through a link, used '+esc(plDate(g.created_at))+'</p></div></div>'
+  +'<p class="sh-p dim">Through a link, used '+esc(plDate(g.created_at))
+  /* THE NAME IS THEIR OWN WORD, 20 December hardening pass (audit M5). Any signed in
+     account can make a link and type any name on it, and no plan or licence check stands
+     behind it (DECISIONS.md, round PS: no plan gate yet). The server says so in
+     prac_verified, which is false until the owner rules a rule; this is the one place
+     the yes is given, so it is said here, once, as a plain fact about the consent. */
+  +(g.prac_verified===false?'. They typed this name themselves and it has not been checked.':'')+'</p></div></div>'
   +'<div class="ac-grp"><div class="ac-row"><span class="ac-rl pl-rl">'+plGl(L.sum.ic,seatCol('Throat'))
   +'<span><span class="tipu"'+plTip('Summary',L.sum.say)+'>Summary</span><em>Your tier word and the seven assemblage points</em></span></span><span class="ac-rv">always shared</span></div>'
   +plC1Sw('body','Body','Where charge sits in your body')+plC1Sw('field','Field','Your patterns and practice over time')+'</div>'
