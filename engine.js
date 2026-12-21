@@ -46942,6 +46942,77 @@ function chordOf(r){
   hz:chordMean(addr.map(function(x){return x.i;}),by).hz,
   sabs:rung(r.sabs), cxs:rung(r.cxs), hys:rung(r.hys), sups:rung(r.sups)};}
 
+/* THE AURA BANDS, rules 326 and 327. Each seat's band is its share of openness:
+   o = 1 - resistance, p = o / sum(o), thickness = T x p, T = BAND_T_PER_LEVEL x
+   the aura's level. Seven seats normalised together, never seven separate
+   rings. The weakest seat, the least open, is innermost against the body; ties
+   run the lower seat outside. No minimum width: a thin share is drawn as thin
+   as it is, and a seat with no share draws nothing. A seat with no data (res
+   null, NaN or not a number) has no band and is never read as 0: the shares are
+   over the seats that are known. Nothing open at all is no aura. Sofia comes
+   out near equal, 13.8 to 14.6 percent each, and that is the true answer for
+   a person whose seats all carry little: it ships as it is.
+
+   res is seven numbers, root first, resistance 0 to 1 (seatRows()[k].weight,
+   or null where the seat's integrity is unmeasured). level is
+   auricField(r).aura.level. These are pure, read nothing and write nothing,
+   and are additive: aura.weights and aura.level are as they were. T is in the
+   units of the approved comp's own figure (496 high); the drawing scales it to
+   its figure. */
+var BAND_MODEL=1, BAND_T_PER_LEVEL=12;
+function bandShares(res){
+ var open=[], known=[], sum=0, unk=0, k, v;
+ for(k=0;k<7;k++){
+  v=res?res[k]:null;
+  if(typeof v!=='number'||!isFinite(v)){open[k]=null; known[k]=false; unk++; continue;}
+  v=clamp(v,0,1); open[k]=1-v; known[k]=true; sum+=open[k];}
+ return {open:open, known:known, unknown:unk, complete:unk===0, sum:sum, none:!(sum>0),
+  share:open.map(function(o){return o===null?null:(sum>0?o/sum:0);})};}
+function bandStack(res,level){
+ var s=bandShares(res), T=BAND_T_PER_LEVEL*clamp(+level||0,0,1);
+ if(s.none)return {shares:s, T:T, insideOut:[], paintOrder:[]};
+ var idx=[0,1,2,3,4,5,6].filter(function(k){return s.known[k]&&s.share[k]>0;})
+  .sort(function(a,b){return s.open[a]-s.open[b]||b-a;});
+ var io=idx.map(function(k){return {k:k, share:s.share[k], t:T*s.share[k]};});
+ return {shares:s, T:T, insideOut:io, paintOrder:io.slice().reverse()};}
+
+/* THE STAGE READ. The Avatar's centre stage asks one function for everything it
+   draws, and this is it: chordOf, auricField, torusField (through chordOf),
+   charLit and addrField, folded into one object and nothing else. Added 21
+   December for BUILD_PLAN step 6 of the Avatar round 3. No arithmetic of its
+   own and no constant: every field is one of those five answered for r, so a
+   surface that draws from it can only disagree with the engine by dropping a
+   field. Derived from a compute() result every time and never stored. Unread
+   is null. Reads, never writes: compute() and CQ are not touched.
+
+     cq        r.CQ, 0 to 100, with answered and of from cqSuff: a stage that
+               must not show a number before all the laws are in asks answered
+     lit[k]    charLit(k, CQ/100), seat k root first: how lit the seat is, which
+               is also charSeatState's open for the seven
+     open[k]   auricField(r).seats[k].open, the seat's own openness, which the
+               aura's band colour strength reads
+     weights   the aura's share per seat, auricField(r).aura.weights, summing
+               to 1 (all zero when nothing is open); NOT a seat's charge
+     aura      auricField(r).aura, whole
+     torus     torusField of the seven seat weights and integrities
+     hz        ahsOf(ahsSc(r)).hz rounded, the Hz the right panel prints, null
+               without a signature. chordHz is chordOf(r).hz, the power
+               weighted mean of the 112 tones, a different number on purpose
+     bands     bandStack(resistance per seat, aura.level): the rule 326 aura bands,
+               a seat with no measured integrity left out
+     addr      addrField(), the 112 in address order, and nodes its length */
+function stageRead(r){
+ if(!r||r.unread)return null;
+ var ch=chordOf(r), af=auricField(r), c=clamp((+r.CQ||0)/100,0,1), su=cqSuff(r),
+  sc=ahsSc(r), ah=sc?ahsOf(sc):null, ad=addrField(), lit=[], open=[], k;
+ for(k=0;k<7;k++){lit[k]=charLit(k,c); open[k]=af.seats[k].open;}
+ var res=r.seats.map(function(x){return x.ig===null||x.ig===undefined?null:x.weight;});
+ return {cq:+r.CQ, answered:su.answered, of:su.of, lit:lit, open:open,
+  bands:bandStack(res,af.aura.level),
+  weights:af.aura.weights, aura:ch.aura, torus:ch.torus, chord:ch,
+  hz:ah&&typeof ah.hz==='number'?Math.round(ah.hz):null, chordHz:ch.hz,
+  addr:ad, nodes:ad.length};}
+
 /* THE TORUS OSCILLATES, AND VITALITY SETS HOW. Round PE: "its oscillation, a
    breathing of radius and a slow wave along its height, has an amplitude and a
    rate driven directly by the Vitality reading", the one the left menu prints,
