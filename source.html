@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v123 cd8fb48 2026-12-20 20:38"><head><meta charset="utf-8">
+<html lang="en" data-build="v131 b3cca3e 2026-12-21 00:21"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13863,129 +13863,129 @@ body.snow .tip{max-width:260px;padding:10px 12px;border-radius:12px;
    not drawn here: one reading, then the chain, then its parts. Desktop
    only (rule 157): under 901 pixels the rail keeps its stacked layout.
    ============================================================ */
-html body:is(.tab-field,.tab-energy) #rpanel{height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel{height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;
  display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;column-gap:0;align-content:start;
  padding:0 24px!important;margin:0!important;border:0!important;border-radius:20px!important;box-sizing:border-box;
  background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%)!important;
  box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 8px 28px #E2EBF0!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
  overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:none;overscroll-behavior:contain}
-html body:is(.tab-field,.tab-energy) #rpanel::-webkit-scrollbar{display:none;width:0;height:0}
-html body:is(.tab-field,.tab-energy) #rpanel>*{grid-column:1/-1}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel::-webkit-scrollbar{display:none;width:0;height:0}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel>*{grid-column:1/-1}
 /* the plate's foot: a soft edge while there is more below, which the
    padding it stands in leaves clear at the end */
-html body:is(.tab-field,.tab-energy) #rpanel::after{content:"";grid-column:1/-1;position:sticky;bottom:0;height:28px;z-index:2;pointer-events:none;
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel::after{content:"";grid-column:1/-1;position:sticky;bottom:0;height:28px;z-index:2;pointer-events:none;
  background:linear-gradient(rgba(221,230,234,0),#DDE6EA)}
-html body:is(.tab-field,.tab-energy) #rpanel .lsec{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important}
-html body:is(.tab-field,.tab-energy) #rpanel .lsec-bd{padding:0!important}
-html body:is(.tab-field,.tab-energy) #rpanel>.lsec[data-sec=you]:not(.ins-chs),
-html body:is(.tab-field,.tab-energy) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd{display:contents!important}
-html body:is(.tab-field,.tab-energy) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>*,
-html body:is(.tab-field,.tab-energy) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd>*{grid-column:1/-1}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .lsec{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .lsec-bd{padding:0!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel>.lsec[data-sec=you]:not(.ins-chs),
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd{display:contents!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>*,
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd>*{grid-column:1/-1}
 /* the header row, pinned: Insight at 20, then the tone and SeaQ, drawn 100 by 36 and 8 apart, each
    inside a clear 4 pixel edge so what a finger can land on is 44 high (the tap floor, tests/design.js 8) */
-html body:is(.tab-field,.tab-energy) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{grid-row:1;position:sticky;top:0;z-index:3;
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{grid-row:1;position:sticky;top:0;z-index:3;
  height:56px;width:auto!important;max-width:none!important;justify-self:stretch;margin:0 -24px;padding:20px 24px 0;box-sizing:border-box;background:#EEF1F2;border:0;border-radius:20px 20px 0 0;
  display:flex;align-items:center;min-height:0;cursor:default}
-html body:is(.tab-field,.tab-energy) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd svg{display:none}
-html body:is(.tab-field,.tab-energy) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:20px;line-height:26px;font-weight:500;color:#1B1714;letter-spacing:0;text-transform:none;gap:0}
-html body:is(.tab-field,.tab-energy) #rpanel #insharm,html body:is(.tab-field,.tab-energy) #rpanel #sumhello{grid-row:1;align-self:end;position:sticky!important;top:16px!important;right:auto!important;left:auto!important;
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd svg{display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:20px;line-height:26px;font-weight:500;color:#1B1714;letter-spacing:0;text-transform:none;gap:0}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #sumhello{grid-row:1;align-self:end;position:sticky!important;top:16px!important;right:auto!important;left:auto!important;
  z-index:4;height:44px!important;border:4px solid transparent!important;background-clip:padding-box!important;margin:0!important;border-radius:999px!important;display:flex!important;align-items:center;justify-content:center;gap:6px;
  padding:0 12px 0 10px!important;box-sizing:border-box;font:500 13px/18px var(--sans,inherit);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:none}
-html body:is(.tab-field,.tab-energy) #rpanel #insharm{grid-column:2;width:auto!important;min-width:0;
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insharm{grid-column:2;width:auto!important;min-width:0;
  background-color:color-mix(in srgb,var(--seat,#8F8881) 16%,#FFFFFF)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--seat,#8F8881) 45%,#FFFFFF)!important;
  color:color-mix(in srgb,var(--seat,#57504A) 50%,#1B1714)!important}
-html body:is(.tab-field,.tab-energy) #rpanel #insharm[aria-pressed=true]{outline:1.5px solid var(--seat,#57504A);outline-offset:-4px}
-html body:is(.tab-field,.tab-energy) #rpanel #sumhello{grid-column:3;width:auto!important;margin-right:-4px!important;background-color:#1B1714!important;color:#FFFFFF!important}
-html body:is(.tab-field,.tab-energy) #rpanel #insharm>svg:not(.ihz-g),html body:is(.tab-field,.tab-energy) #rpanel #sumhello>svg:not(.seaq-g){display:none}
-html body:is(.tab-field,.tab-energy) #rpanel .ihz-g,html body:is(.tab-field,.tab-energy) #rpanel .seaq-g{display:block;flex:none;width:16px;height:16px}
-html body:is(.tab-field,.tab-energy) #rpanel .ihz{display:inline}
-html body:is(.tab-field,.tab-energy) #rpanel .seaq{display:inline-flex;align-items:baseline;font-size:11.5px;line-height:18px;font-weight:600;letter-spacing:.01em}
-html body:is(.tab-field,.tab-energy) #rpanel .seaq b{font-size:16px;font-weight:600;margin:0 .5px}
-html body:is(.tab-field,.tab-energy) #rpanel #insharm:hover,html body:is(.tab-field,.tab-energy) #rpanel #sumhello:hover{filter:brightness(.97)}
-html body:is(.tab-field,.tab-energy) #rpanel #insharm:focus-visible,html body:is(.tab-field,.tab-energy) #rpanel #sumhello:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insharm[aria-pressed=true]{outline:1.5px solid var(--seat,#57504A);outline-offset:-4px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #sumhello{grid-column:3;width:auto!important;margin-right:-4px!important;background-color:#1B1714!important;color:#FFFFFF!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insharm>svg:not(.ihz-g),html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #sumhello>svg:not(.seaq-g){display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ihz-g,html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .seaq-g{display:block;flex:none;width:16px;height:16px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ihz{display:inline}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .seaq{display:inline-flex;align-items:baseline;font-size:11.5px;line-height:18px;font-weight:600;letter-spacing:.01em}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .seaq b{font-size:16px;font-weight:600;margin:0 .5px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insharm:hover,html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #sumhello:hover{filter:brightness(.97)}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insharm:focus-visible,html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #sumhello:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
 /* the reading's own card is gone: the plate is the card */
-html body:is(.tab-field,.tab-energy) #rpanel .ins-disp{height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-disp #insight{height:auto}
-html body:is(.tab-field,.tab-energy) #rpanel #insight{display:flex;flex-direction:column}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-disp{height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-disp #insight{height:auto}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insight{display:flex;flex-direction:column}
 /* the kind line, then the name at 28, nothing beside it */
-html body:is(.tab-field,.tab-energy) #rpanel .ins-kl{display:flex;align-items:center;gap:8px;margin-top:18px;color:#57504A;font-size:13px;line-height:18px;font-weight:500}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-kl svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-html body:is(.tab-field,.tab-energy) #rpanel #insight .ins-id{margin-top:4px;gap:0}
-html body:is(.tab-field,.tab-energy) #rpanel #insight .ins-rk,html body:is(.tab-field,.tab-energy) #rpanel #insight .ins-fg{display:none}
-html body:is(.tab-field,.tab-energy) #rpanel #insight .ins-nm{font-size:28px!important;line-height:32px;font-weight:500;letter-spacing:-.01em;color:#1B1714;white-space:normal;text-wrap:balance}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-kl{display:flex;align-items:center;gap:8px;margin-top:18px;color:#57504A;font-size:13px;line-height:18px;font-weight:500}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-kl svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insight .ins-id{margin-top:4px;gap:0}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insight .ins-rk,html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insight .ins-fg{display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insight .ins-nm{font-size:28px!important;line-height:32px;font-weight:500;letter-spacing:-.01em;color:#1B1714;white-space:normal;text-wrap:balance}
 /* the reading: one fixed height that never scrolls on its own, so a wheel
    over it scrolls the plate (rule 134); every section in full ink */
-html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){height:650px;flex:none}html body:is(.tab-field,.tab-energy) #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-pg{opacity:1!important;padding:0!important;border-left:0!important;margin:0!important;gap:4px}
-html body:is(.tab-field,.tab-energy) #rpanel #insight .ins-scr{gap:22px}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-rg{margin:0;gap:0}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-rg .src-mk{display:none}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-rn{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-p{margin:0;font-size:15px!important;line-height:21px!important;font-weight:400;color:#1B1714!important;text-wrap:pretty}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-p *{color:inherit}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insight:has(.ins-id){height:650px;flex:none}html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-pg{opacity:1!important;padding:0!important;border-left:0!important;margin:0!important;gap:4px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insight .ins-scr{gap:22px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-rg{margin:0;gap:0}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-rg .src-mk{display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-rn{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-p{margin:0;font-size:15px!important;line-height:21px!important;font-weight:400;color:#1B1714!important;text-wrap:pretty}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-p *{color:inherit}
 /* the liquid dots, 6 at rest and the page on screen drawn out to 20 in the blue, then the pinstripe */
-html body:is(.tab-field,.tab-energy) #rpanel .ins-pgw{margin-top:10px;height:44px;flex:none}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-pgw::after{content:"";display:block;height:4px;margin:10px -6px 0;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-pgw{margin-top:10px;height:44px;flex:none}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-pgw::after{content:"";display:block;height:4px;margin:10px -6px 0;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);
  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-pager{display:flex!important;justify-content:center;height:28px;margin:0;padding:0;border:0!important;background:none!important}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-pager::before,html body:is(.tab-field,.tab-energy) #rpanel .ins-pager::after{display:none!important}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-pb{display:none!important}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-trk{display:flex;justify-content:center;gap:0}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-dot{flex:0 0 30px;width:30px;height:28px;min-width:0;border-radius:14px;color:inherit}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-dot i{position:relative;z-index:1;box-sizing:border-box;width:8px!important;height:8px!important;border:1.5px solid #B9C3C9!important;border-radius:50%!important;background:#EEF1F2;transform:none!important;
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-pager{display:flex!important;justify-content:center;height:28px;margin:0;padding:0;border:0!important;background:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-pager::before,html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-pager::after{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-pb{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-trk{display:flex;justify-content:center;gap:0}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-dot{flex:0 0 30px;width:30px;height:28px;min-width:0;border-radius:14px;color:inherit}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-dot i{position:relative;z-index:1;box-sizing:border-box;width:8px!important;height:8px!important;border:1.5px solid #B9C3C9!important;border-radius:50%!important;background:#EEF1F2;transform:none!important;
  transition:width 320ms cubic-bezier(.22,1,.36,1),background-color 320ms cubic-bezier(.22,1,.36,1)}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-dot:hover i{border-color:#8F8881!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-dot:hover i{border-color:#8F8881!important}
 /* the dots are joined by a hairline from one centre to the next, behind the open rings */
-html body:is(.tab-field,.tab-energy) #rpanel .ins-dot+.ins-dot::before{content:"";position:absolute;left:-50%;right:50%;top:50%;height:1px;background:#B9C3C9}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-dot[aria-current=true] i{width:8px!important;background:#2F6E92!important;border-color:#2F6E92!important}
-html body:is(.tab-field,.tab-energy) #rpanel .ins-dot:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-dot+.ins-dot::before{content:"";position:absolute;left:-50%;right:50%;top:50%;height:1px;background:#B9C3C9}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-dot[aria-current=true] i{width:8px!important;background:#2F6E92!important;border-color:#2F6E92!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ins-dot:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
 /* the chain: Chain and Weight over the rows, a 36 disc, the kind over the name, the nerve state, the weight at 20 */
-html body:is(.tab-field,.tab-energy) #rpanel .ich-w{margin-top:18px!important;padding-top:0!important;border-top:0!important}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-h{display:flex;justify-content:space-between;align-items:center;min-height:0;height:auto;margin:0 0 10px;padding:0}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-h svg{display:none}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-h b,html body:is(.tab-field,.tab-energy) #rpanel .ich-h:not(.ich-ph)::after{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-h:not(.ich-ph)::after{content:"Weight"}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-w{margin-top:18px!important;padding-top:0!important;border-top:0!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-h{display:flex;justify-content:space-between;align-items:center;min-height:0;height:auto;margin:0 0 10px;padding:0}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-h svg{display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-h b,html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-h:not(.ich-ph)::after{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-h:not(.ich-ph)::after{content:"Weight"}
 /* the release mark sits on the row's disc: a 44 target over the 36 disc,
    the ring drawn around the disc on hover and focus, and once marked the
    disc ringed in blue with the tick on it (rule 138 keeps the comp's row;
    the mark is how a part is chosen for Release, so it is never dropped) */
-html body:is(.tab-field,.tab-energy) #rpanel .ich-mk{position:absolute;left:-4px;top:-4px;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-mk{position:absolute;left:-4px;top:-4px;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;
  background:none!important;z-index:3;display:flex;align-items:center;justify-content:center;color:#2F6E92}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-mk svg{opacity:0;width:44px;height:44px;stroke-width:1.2}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-mk:hover svg,html body:is(.tab-field,.tab-energy) #rpanel .ich-mk:focus-visible svg,html body:is(.tab-field,.tab-energy) #rpanel .ich-mk.on svg{opacity:1}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-mk.off{color:#8F8881}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-mk:focus-visible{outline:none}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-mk svg{opacity:0;width:44px;height:44px;stroke-width:1.2}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-mk:hover svg,html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-mk:focus-visible svg,html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-mk.on svg{opacity:1}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-mk.off{color:#8F8881}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-mk:focus-visible{outline:none}
 /* the Parts list under the Chain: the same rows, under a Parts label */
-html body:is(.tab-field,.tab-energy) #rpanel .ich-ph{margin-top:22px}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-parts+.ich-h{margin-top:22px!important}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-ph b{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-r{display:grid!important;grid-template-columns:36px minmax(0,1fr) 56px;grid-template-areas:"g k pc" "g nm pc" "g nv pc";
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-ph{margin-top:22px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-parts+.ich-h{margin-top:22px!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-ph b{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-r{display:grid!important;grid-template-columns:36px minmax(0,1fr) 56px;grid-template-areas:"g k pc" "g nm pc" "g nv pc";
  column-gap:12px;row-gap:2px;align-items:start;min-height:0;padding:0;margin:0}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-r+.ich-r{margin-top:14px}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-r::before{display:none!important}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-r:not(:last-child)::after{content:"";position:absolute;left:17.5px;top:36px;bottom:-14px;border-left:1px solid rgba(27,23,20,.18)}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-g{grid-area:g;width:36px;height:36px;flex:none;box-sizing:border-box;border-radius:50%;background:#EEF1F2;border:1px solid rgba(27,23,20,.10);
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-r+.ich-r{margin-top:14px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-r::before{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-r:not(:last-child)::after{content:"";position:absolute;left:17.5px;top:36px;bottom:-14px;border-left:1px solid rgba(27,23,20,.18)}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-g{grid-area:g;width:36px;height:36px;flex:none;box-sizing:border-box;border-radius:50%;background:#EEF1F2;border:1px solid rgba(27,23,20,.10);
  display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-g svg{width:22px;height:22px}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-r.sel .ich-g{border-color:transparent;box-shadow:0 0 0 1.5px #2F6E92}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-k{grid-area:k;justify-content:flex-start;text-align:left;min-width:0;min-height:0;padding:0;margin:0;position:relative;z-index:2;
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-g svg{width:22px;height:22px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-r.sel .ich-g{border-color:transparent;box-shadow:0 0 0 1.5px #2F6E92}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-k{grid-area:k;justify-content:flex-start;text-align:left;min-width:0;min-height:0;padding:0;margin:0;position:relative;z-index:2;
  font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
 /* the name is drawn one line of 18, and what a finger lands on is 13 over and under it, 44, the tap
    floor (tests/design.js 8); the kind and the nerve line sit above it, so their own meanings still answer */
-html body:is(.tab-field,.tab-energy) #rpanel .ich-b{grid-area:nm;min-height:0!important;padding:13px 0!important;margin:-13px 0!important;background:none!important;justify-content:flex-start;text-align:left;
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-b{grid-area:nm;min-height:0!important;padding:13px 0!important;margin:-13px 0!important;background:none!important;justify-content:flex-start;text-align:left;
  font-size:13px;line-height:18px;font-weight:500;color:#1B1714;border-radius:0}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-b::after{content:"";position:absolute;inset:9px -4px}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-b:focus-visible{outline:none}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-b:focus-visible::after{outline:2px solid #2F6E92;border-radius:12px}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-nm{padding:0}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-nv{grid-area:nv;position:relative;z-index:2;display:flex;align-items:center;gap:6px;height:16px;margin-top:3px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.01em;color:#57504A}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-nv .nv5,html body:is(.tab-field,.tab-energy) #rpanel .ich-nv svg{width:16px;height:16px;flex:none}
-html body:is(.tab-field,.tab-energy) #rpanel .ich-pc{grid-area:pc;justify-self:end;padding:0;font-size:20px!important;line-height:26px;font-weight:500!important;color:#1B1714!important;font-variant-numeric:tabular-nums}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-b::after{content:"";position:absolute;inset:9px -4px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-b:focus-visible{outline:none}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-b:focus-visible::after{outline:2px solid #2F6E92;border-radius:12px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-nm{padding:0}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-nv{grid-area:nv;position:relative;z-index:2;display:flex;align-items:center;gap:6px;height:16px;margin-top:3px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.01em;color:#57504A}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-nv .nv5,html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-nv svg{width:16px;height:16px;flex:none}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ich-pc{grid-area:pc;justify-self:end;padding:0;font-size:20px!important;line-height:26px;font-weight:500!important;color:#1B1714!important;font-variant-numeric:tabular-nums}
 /* nothing selected: a hairline, then the sentence; and with a reading on
    the plate the second card is not drawn (FIELD_DEFECTS 15, 19) */
-html body:is(.tab-field,.tab-energy) #rpanel #rdrill-none{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(27,23,20,.10);font-size:13px;line-height:20px;color:#57504A;font-weight:400}
-html body:is(.tab-field,.tab-energy) #rpanel #rdrill-none b{color:#1B1714;font-weight:600}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #rdrill-none{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(27,23,20,.10);font-size:13px;line-height:20px;color:#57504A;font-weight:400}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #rdrill-none b{color:#1B1714;font-weight:600}
 html body:is(.tab-field,.tab-energy) #rpanel:has(#insight .ins-id) .lsec[data-sec=sel]{display:none!important}
 }
 /* ============================================================
@@ -14148,7 +14148,7 @@ html body.snow #lpanel{background:#FFFFFF!important}
    shadow, and the pinned header (its own ground, so the reading can scroll under it) painted over it
    across the top and into both corners. It is a real border now: the header and the scroll sit
    inside it and can never cover it. The padding gives the 1.5 back so the contents keep their 24 from the edge. */
-html body:is(.tab-field,.tab-energy) #rpanel{border:1.5px solid #B0C8D6!important;padding:0 22.5px!important;
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel{border:1.5px solid #B0C8D6!important;padding:0 22.5px!important;
  box-shadow:0 0 0 4px #EAF0F4,0 8px 28px #E2EBF0!important;
  background:var(--hzrings),linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%)!important;
  /* the comp's six faint rings round the tone pill (ripg: centre 169,38; radii 34 to 234; stroke opacity .150 to .040),
@@ -14160,24 +14160,24 @@ html body:is(.tab-field,.tab-energy) #rpanel{border:1.5px solid #B0C8D6!importan
   radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 135.25px,color-mix(in srgb,var(--hzm,transparent) 8.4%,transparent) 135.25px 136.75px,transparent 136.75px),
   radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 181.25px,color-mix(in srgb,var(--hzm,transparent) 6.2%,transparent) 181.25px 182.75px,transparent 182.75px),
   radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 233.25px,color-mix(in srgb,var(--hzm,transparent) 4%,transparent) 233.25px 234.75px,transparent 234.75px)}
-html body:is(.tab-field,.tab-energy) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{margin:0 -22.5px;padding:20px 22.5px 0;
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{margin:0 -22.5px;padding:20px 22.5px 0;
  background:var(--hzrings),#EEF1F2;border-radius:18.5px 18.5px 0 0}
 /* 1. THE HEADER'S TWO PILLS AT THE COMP'S HEIGHT. 36 high drawn, 100 wide, 8 apart; each inside a clear
    4 pixel edge (transparent border, the fill kept to the padding box) so the hit area is the 44 the
    tap gate asks (tests/design.js 8). The tone pill is the comp's peach family, three tones of the hue of the seat its
    tone sits nearest (--hzd, --hzm, --hzl, ui/insharm.js): the words in the deep, the fill the light tone 72 per cent
    into white, the edge 15 per cent. The label is the real hertz of the pick (sonifyScope). */
-html body:is(.tab-field,.tab-energy) #rpanel #insharm,html body:is(.tab-field,.tab-energy) #rpanel #sumhello{height:44px!important;min-width:0;
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #sumhello{height:44px!important;min-width:0;
  padding:0 12px!important;justify-content:flex-start;gap:8px;font:500 13px/18px var(--sans,inherit)}
-html body:is(.tab-field,.tab-energy) #rpanel #insharm{width:auto!important;
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insharm{width:auto!important;
  background-color:color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 28%,#FFFFFF)!important;
  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 85%,#FFFFFF)!important;
  color:var(--hzd,color-mix(in srgb,var(--seat,#57504A) 50%,#1B1714))!important}
-html body:is(.tab-field,.tab-energy) #rpanel #insharm[aria-pressed=true]{background-color:var(--hzm,var(--seat,#57504A))!important;box-shadow:none!important;color:#FFFFFF!important;outline:0}
-html body:is(.tab-field,.tab-energy) #rpanel #sumhello{width:auto!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insharm[aria-pressed=true]{background-color:var(--hzm,var(--seat,#57504A))!important;box-shadow:none!important;color:#FFFFFF!important;outline:0}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #sumhello{width:auto!important}
 /* 3. THE READING, per the comp: the kind line over the name over the labelled registers, the dots, a
    hairline, then Chain and Weight. "Nothing selected" is not drawn while a reading is. */
-html body:is(.tab-field,.tab-energy) #rpanel:has(#insight .ins-id) #rdrill-none{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel:has(#insight .ins-id) #rdrill-none{display:none!important}
 /* 6. THE BODY'S PLATE RUNS TO THE FOOT OF ITS WINDOW AS THE FIELD'S DOES: the same calc, so both are the band's height */
 /* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field and the Body only. */
 html body:is(.tab-field,.tab-energy) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
@@ -14233,11 +14233,11 @@ html body.tab-field .fr-sw::before{content:"";position:absolute;left:0;right:0;t
  background:radial-gradient(circle at 1.5px 1.5px,var(--c) 0 .85px,transparent 1.1px) 0 0/4px 4px,#1B1714}
 html body.tab-field .fr-sw[data-unread]{opacity:.25}
 /* the header pills, 15 per cent smaller (owner): 30 drawn, still a 44 hit area through a 7 transparent edge; type 13 to 11 */
-html body:is(.tab-field,.tab-energy) #rpanel #insharm,html body:is(.tab-field,.tab-energy) #rpanel #sumhello{border-width:7px 0!important;padding:0 10px!important;gap:6px;font:500 11px/16px var(--sans,inherit)}
-html body:is(.tab-field,.tab-energy) #rpanel #sumhello{margin:0 0 0 6px!important}
-html body:is(.tab-field,.tab-energy) #rpanel .ihz-g,html body:is(.tab-field,.tab-energy) #rpanel .seaq-g{width:14px;height:14px}
-html body:is(.tab-field,.tab-energy) #rpanel .seaq{font-size:10px;line-height:16px}
-html body:is(.tab-field,.tab-energy) #rpanel .seaq b{font-size:13.5px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #sumhello{border-width:7px 0!important;padding:0 10px!important;gap:6px;font:500 11px/16px var(--sans,inherit)}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel #sumhello{margin:0 0 0 6px!important}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .ihz-g,html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .seaq-g{width:14px;height:14px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .seaq{font-size:10px;line-height:16px}
+html body:is(.tab-field,.tab-energy,.tab-compass) #rpanel .seaq b{font-size:13.5px}
 }
 
 /* ============================================================
@@ -14464,6 +14464,107 @@ html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(13.
 :is(#lpanel,#rpanel,.top) .r9-seaq svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-acn svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .r9-kept svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+/* ============================================================
+   THE COMPASS, ROUND 3, one to one with the approved comp (skin/compass3,
+   rule 284). The owner, 20 December: "The left side should look like the
+   field left side as well" and "Your insight panel doesn't look like the one
+   I selected." The left column is the 21 stations (csRailIn, ui/cone.js), the
+   right column the Field's Insight plate (the block above, widened to the
+   Compass) with the station in it (csPaint). Every size is the comp's, and at
+   1920 each font and icon is its size times --tk, the same 7 per cent the
+   other rails take. Snow only: the ink, the plate and the hairlines are the
+   Field's own. Desktop only (rule 157).
+   ============================================================ */
+.cs{flex:1 1 0;min-height:0;display:flex;flex-direction:column;color:#1B1714;--csrh:28px;box-sizing:border-box}
+.cs-hr{height:1px;background:rgba(27,23,20,.10);margin:6px 0;flex:none}
+.cs-hr.first{margin:8px 0 6px}
+.cs-g{display:flex;flex-direction:column;flex:none}
+.cs-r{border-radius:10px;cursor:pointer;outline:none}
+.cs-r:focus-visible{box-shadow:0 0 0 2px #2F6E92}
+.cs-h{display:flex;align-items:center;gap:10px;height:var(--csrh);padding:0 10px 0 6px;box-sizing:border-box}
+.cs-n{width:18px;flex:none;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#8A827A;font-variant-numeric:tabular-nums;text-align:right}
+.cs-h .gl{flex:none;width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+.cs-nm{flex:1;min-width:0;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-r:hover .cs-nm{color:#2F6E92}
+.cs-m{display:flex;flex:none;margin-right:2px}
+.cs-m svg{width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+.cs-b{display:grid;grid-template-rows:0fr}
+.cs-bi{overflow:hidden;min-height:0}
+.cs-r.open{background:#F4F2EF}
+.cs-r.open .cs-bi{height:calc(50px * var(--tk))}
+.cs-r.open .cs-b{grid-template-rows:1fr}
+.cs-r.open .cs-nm{font-weight:600}
+.cs-r.open .cs-lk{display:flex}
+.cs-r.open .cs-m{display:none}
+.cs-lk{display:none;align-items:center;gap:5px;flex:none;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#57504A}
+.cs-lk svg{width:calc(12px * var(--tk));height:calc(12px * var(--tk))}
+.cs-dv{height:1px;background:rgba(27,23,20,.10);margin:4px 10px 0 10px}
+.cs-pp{display:flex;align-items:center;gap:6px;padding:8px 10px 0 10px}
+.cs-p{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 6px;border:1px solid #D3CFCA;border-radius:999px;box-sizing:border-box;font-size:calc(13px * var(--tk));line-height:18px;font-weight:600;white-space:nowrap}
+.cs-p .cs-ic{flex:none;width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+.cs-up{background:#52D7A4;color:#1B1714}
+.cs-dn{background:#DF4743;color:#FFFFFF}
+.cs-no{background:#ECE8E4;color:#6F675F;padding:0 10px;font-weight:500}
+.cp{display:flex;flex-direction:column;min-height:0;color:#1B1714}
+.cp-sc{flex:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:18px 0 8px;display:flex;flex-direction:column;gap:20px}
+.cp-sc::-webkit-scrollbar{display:none;width:0;height:0}
+.cp-sc.ovf{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
+.cp-hd{display:flex;flex-direction:column;flex:none}
+.cp-ey{display:flex;align-items:center;gap:6px;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#57504A}
+.cp-ey svg{flex:none;width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+.cp-nm{margin-top:4px;font-size:calc(28px * var(--tk));line-height:calc(32px * var(--tk));font-weight:500;letter-spacing:-.01em}
+.cp-sec{flex:none}
+.cp-lab{display:flex;align-items:center;gap:8px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
+.cp-lab .r{margin-left:auto}
+.cp-p,.cp-line{margin-top:4px;font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk));font-weight:400;text-wrap:pretty}
+.cp-trk{margin-left:auto;display:grid;grid-template-columns:repeat(3,1fr);width:calc(168px * var(--tk));height:calc(26px * var(--tk));padding:2px;border-radius:999px;background:rgba(27,23,20,.06);box-sizing:border-box}
+.cp-trk b{display:grid;place-items:center;border-radius:999px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:0;color:#6F675F}
+.cp-trk b.on{background:#FFFFFF;color:#1B1714;box-shadow:inset 0 0 0 1px #D3CFCA}
+.cp-row{display:flex;gap:12px;align-items:flex-start;margin-top:12px}
+.cp-ico{flex:none;width:calc(32px * var(--tk));height:calc(32px * var(--tk));border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFFFFF}
+.cp-ico .cs-ic{width:calc(22px * var(--tk));height:calc(22px * var(--tk))}
+.cp-row.cp-rl .cp-ico{color:#B3473F}
+.cp-row.cp-tk .cp-ico{color:#1F7A55}
+.cp-w{font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em}
+.cp-row.cp-rl .cp-w{color:#B3473F}
+.cp-row.cp-tk .cp-w{color:#1F7A55}
+.cp-x{margin-top:2px;font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk))}
+.cp-fix{flex:none;display:flex;flex-direction:column;padding:4px 0 16px}
+.cp-dots{display:flex;justify-content:center;align-items:center;gap:0;height:44px;margin:-8px 0}
+.cp-dot{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 -13px;padding:0;border:0;background:none;cursor:pointer;border-radius:14px}
+.cp-dot i{display:block;width:6px;height:6px;border-radius:3px;background:#CFCAC5;transition:width .2s}
+.cp-dot.on{margin:0 -6px}
+.cp-dot.on i{width:20px;background:#2F6E92}
+.cp-dot:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
+.cp-pin{flex:none;height:4px;margin:10px 0 16px;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);box-sizing:border-box}
+.cp-list{display:flex;flex-direction:column;margin-top:4px}
+.cp-it{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid rgba(27,23,20,.10);font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk));cursor:pointer;outline:none}
+.cp-it:last-child{border-bottom:0}
+.cp-it:focus-visible{box-shadow:0 0 0 2px #2F6E92;border-radius:8px}
+.cp-it .oi{flex:none;width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+.cp-it .nm{flex:1}
+.cp-it .mn{font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#6F675F;font-variant-numeric:tabular-nums}
+:is(#lpanel,#rpanel) .rd-back{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel) .rd-back svg{width:calc(15px * var(--tk));height:calc(15px * var(--tk))}
+@media (min-width:901px){
+html body.tab-compass #lfold{display:none!important}
+html body.tab-compass #lpanel{display:block!important;height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;padding:0!important;margin:0!important;overflow:hidden;scrollbar-width:none}
+html body.tab-compass #cnlrail{display:flex;flex-direction:column;height:100%}
+html body.tab-compass #clhead{display:flex;align-items:center;height:20px;min-height:0;margin:0;padding:0;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body.tab-compass #clrail{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:0!important;margin:0;overflow:hidden;background:none;border:0;box-shadow:none}
+html body.tab-compass #rpanel{grid-template-rows:56px minmax(0,1fr)}
+html body.tab-compass #rpanel::after{display:none}
+html body.tab-compass #rpanel .ins-chs,html body.tab-compass #rpanel #insaudio,html body.tab-compass #rpanel .start:empty{display:none!important}
+html body.tab-compass #rpanel .ins-disp{grid-row:2;display:flex!important;flex-direction:column;min-height:0}
+html body.tab-compass #rpanel #insight{flex:1 1 0;min-height:0;height:auto}
+html body.tab-compass #rpanel .ihz-g,html body.tab-compass #rpanel .seaq-g{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body.tab-compass #rpanel .ihz{font-size:calc(13px * var(--tk))}
+html body.tab-compass #rpanel #insharm,html body.tab-compass #rpanel #sumhello{font-size:calc(13px * var(--tk))}
+html body.tab-compass #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:calc(20px * var(--tk))}
+html body.tab-compass #rpanel:has(#insight .cp):not(:has(#rdrill:not(:empty))) .lsec[data-sec=sel]{display:none!important}
+html body.tab-compass .cp-sc{flex:1 1 0;min-height:0}
+html body.tab-compass .cp{height:100%}
+}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
@@ -15432,7 +15533,7 @@ html body:is(.tab-field, .tab-energy) #rpanel .seaq b:not(#_){font-size:calc(13.
         November: what to show above the rule, where to look below it.
         Filled by bmRegBar (ui/map.js), only for the Body's own door. -->
    <div class="lown" id="bmlrail"><div class="lown-hd">Overlays</div><div id="bmov" class="bm-ov bm-rail" role="group" aria-label="Overlays"></div><div id="bmregs" class="bm-parts" role="group" aria-label="Parts of the body"></div></div>
-   <div class="lown" id="cnlrail"><div class="lown-hd" id="clhead">Climb</div><div class="cn-pan cl-rail" id="clrail" role="group" aria-label="The climb"></div></div>
+   <div class="lown" id="cnlrail"><div class="lown-hd" id="clhead">Stations</div><div class="cn-pan cl-rail" id="clrail" role="group" aria-label="The climb"></div></div>
    <!-- ENERGETICS OWNS THE LEFT COLUMN TOO, 30 November: its two views as
         buttons in the Body rail's own language (.bm-rail, a ring, a word, a
         ground that presses), his words on the round 2 mockup: "the left-hand
@@ -18510,47 +18611,47 @@ const ARCH_CREDIT="Jung-derived, after Carol Pearson and Margaret Mark";
    currentColor from the seat. */
 const SI=[
  /* a plumb line. it hangs where it hangs and no opinion moves it. */
- {nm:'Truth',b:'Throat',ic:'M12 3v11 M9 17a3 3 0 006 0 3 3 0 00-6 0'},
+ {nm:'Truth',b:'Throat',ic:'M12 3v11 M9 17a3 3 0 006 0 3 3 0 00-6 0',meta:"a plumb line. it hangs where it hangs and no opinion moves it."},
  /* a pane. the light crossing it is the proof there is nothing behind it. */
- {nm:'Transparency',b:'Throat',ic:'M4 4h16v16H4z M8 20L20 8'},
+ {nm:'Transparency',b:'Throat',ic:'M4 4h16v16H4z M8 20L20 8',meta:"a pane. the light crossing it is the proof there is nothing behind it."},
  /* a beam balance, loaded on both arms, read at the fulcrum. */
- {nm:'Justice',b:'Throat',ic:'M12 4v4 M4 8h16 M4 8l-2 5h4z M20 8l-2 5h4z'},
+ {nm:'Justice',b:'Throat',ic:'M12 4v4 M4 8h16 M4 8l-2 5h4z M20 8l-2 5h4z',meta:"a beam balance, loaded on both arms, read at the fulcrum."},
  /* two rings that share their middle. neither is dissolved. */
- {nm:'Unity',b:'Crown',ic:'M10 7a5 5 0 100 10 5 5 0 100-10 M14 7a5 5 0 110 10 5 5 0 110-10'},
+ {nm:'Unity',b:'Crown',ic:'M10 7a5 5 0 100 10 5 5 0 100-10 M14 7a5 5 0 110 10 5 5 0 110-10',meta:"two rings that share their middle. neither is dissolved."},
  /* a horizon, and the arc of what is above it. */
- {nm:'Awareness',b:'Crown',ic:'M3 16h18 M7 16a5 5 0 0110 0'},
+ {nm:'Awareness',b:'Crown',ic:'M3 16h18 M7 16a5 5 0 0110 0',meta:"a horizon, and the arc of what is above it."},
  /* a branch. it divides by a rule it did not choose. */
- {nm:'Nature',b:'Crown',ic:'M12 21V6 M12 13L7 9 M12 16l5-4 M12 10l4-3'},
+ {nm:'Nature',b:'Crown',ic:'M12 21V6 M12 13L7 9 M12 16l5-4 M12 10l4-3',meta:"a branch. it divides by a rule it did not choose."},
  /* one point, dead centre of the ring. nothing either side of now. */
- {nm:'Presence',b:'3rd Eye',ic:'M12 11.4v1.2 M4 12a8 8 0 1116 0 8 8 0 01-16 0'},
+ {nm:'Presence',b:'3rd Eye',ic:'M12 11.4v1.2 M4 12a8 8 0 1116 0 8 8 0 01-16 0',meta:"one point, dead centre of the ring. nothing either side of now."},
  /* a bowl. it holds because it sits below what it holds. */
- {nm:'Humility',b:'3rd Eye',ic:'M4 11h16 M4 11a8 8 0 0016 0'},
+ {nm:'Humility',b:'3rd Eye',ic:'M4 11h16 M4 11a8 8 0 0016 0',meta:"a bowl. it holds because it sits below what it holds."},
  /* a level, and the bubble reading centre. */
- {nm:'Equanimity',b:'3rd Eye',ic:'M3 10h18v4H3z M12 10v4'},
+ {nm:'Equanimity',b:'3rd Eye',ic:'M3 10h18v4H3z M12 10v4',meta:"a level, and the bubble reading centre."},
  /* two arcs leaning into each other, meeting under load. */
- {nm:'Compassion',b:'Heart',ic:'M12 19c-4-3-7-5-7-8a4 4 0 017-2 4 4 0 017 2c0 3-3 5-7 8'},
+ {nm:'Compassion',b:'Heart',ic:'M12 19c-4-3-7-5-7-8a4 4 0 017-2 4 4 0 017 2c0 3-3 5-7 8',meta:"two arcs leaning into each other, meeting under load."},
  /* a chain link opened. the load it carried is set down, not cut. */
- {nm:'Forgiveness',b:'Heart',ic:'M9 9H7a4 4 0 000 6h2 M15 15h2a4 4 0 000-6h-2'},
+ {nm:'Forgiveness',b:'Heart',ic:'M9 9H7a4 4 0 000 6h2 M15 15h2a4 4 0 000-6h-2',meta:"a chain link opened. the load it carried is set down, not cut."},
  /* a vessel, and what leaves it going up rather than out. */
- {nm:'Generosity',b:'Heart',ic:'M5 13a7 7 0 0014 0 M12 11V3 M9 6l3-3 3 3'},
+ {nm:'Generosity',b:'Heart',ic:'M5 13a7 7 0 0014 0 M12 11V3 M9 6l3-3 3 3',meta:"a vessel, and what leaves it going up rather than out."},
  /* a frame and the arc that divides it where the eye already stopped. */
- {nm:'Aesthetic Beauty',b:'Heart',ic:'M3 6h18v12H3z M3 18a12 12 0 0112-12'},
+ {nm:'Aesthetic Beauty',b:'Heart',ic:'M3 6h18v12H3z M3 18a12 12 0 0112-12',meta:"a frame and the arc that divides it where the eye already stopped."},
  /* a spine under load, still upright. */
- {nm:'Courage',b:'Solar',ic:'M12 21V4 M8 8l4-4 4 4 M6 14h12'},
+ {nm:'Courage',b:'Solar',ic:'M12 21V4 M8 8l4-4 4 4 M6 14h12',meta:"a spine under load, still upright."},
  /* a yoke on two posts. it is carried because it was taken up. */
- {nm:'Duty',b:'Solar',ic:'M4 8h16 M7 8v12 M17 8v12'},
+ {nm:'Duty',b:'Solar',ic:'M4 8h16 M7 8v12 M17 8v12',meta:"a yoke on two posts. it is carried because it was taken up."},
  /* a weight, and the hands under it. */
- {nm:'Responsibility',b:'Solar',ic:'M4 9h16v5H4z M9 14v5 M15 14v5 M9 19h6'},
+ {nm:'Responsibility',b:'Solar',ic:'M4 9h16v5H4z M9 14v5 M15 14v5 M9 19h6',meta:"a weight, and the hands under it."},
  /* a tally, closed with the mark that says it was read. */
- {nm:'Accountability',b:'Solar',ic:'M6 4v16 M18 4v16 M6 13h12 M9 8l2 2 4-4'},
+ {nm:'Accountability',b:'Solar',ic:'M6 4v16 M18 4v16 M6 13h12 M9 8l2 2 4-4',meta:"a tally, closed with the mark that says it was read."},
  /* a measured pour. two vessels and exactly one measure between them. */
- {nm:'Temperance',b:'Sacral',ic:'M5 5h6l-3 6z M13 19h6l-3-6z M11 10l2 4'},
+ {nm:'Temperance',b:'Sacral',ic:'M5 5h6l-3 6z M13 19h6l-3-6z M11 10l2 4',meta:"a measured pour. two vessels and exactly one measure between them."},
  /* a gap held open. both ends intact, neither pulling. */
- {nm:'Detachment',b:'Sacral',ic:'M3 12h5 M16 12h5 M10 7v10 M14 7v10'},
+ {nm:'Detachment',b:'Sacral',ic:'M3 12h5 M16 12h5 M10 7v10 M14 7v10',meta:"a gap held open. both ends intact, neither pulling."},
  /* a closed ring with the bar down. the hand is stopped, not raised. */
- {nm:'Non-Harm',b:'Root',ic:'M4 12a8 8 0 1116 0 8 8 0 01-16 0 M8 12h8'},
+ {nm:'Non-Harm',b:'Root',ic:'M4 12a8 8 0 1116 0 8 8 0 01-16 0 M8 12h8',meta:"a closed ring with the bar down. the hand is stopped, not raised."},
  /* an hourglass. the only thing it needs is the thing it cannot hurry. */
- {nm:'Patience',b:'Root',ic:'M7 4h10 M7 20h10 M7 4l5 8 5-8 M7 20l5-8 5 8'}];
+ {nm:'Patience',b:'Root',ic:'M7 4h10 M7 20h10 M7 4l5 8 5-8 M7 20l5-8 5 8',meta:"an hourglass. the only thing it needs is the thing it cannot hurry."}];
 const SINAMES=SI.map(l=>l.nm);
 /* six masks. roster closed 14 September 2026. Young Adult out, Adult stands. */
 /* THE SIX WEAR ONE FACE WITH SIX DIFFERENT SEAMS, which is the point: a mask
@@ -69490,7 +69591,9 @@ function insHarmWhySay(w){
    the sound hook in sound.js has already opened the context by the time this
    runs, and seen is set here so a press before any focus still sounds. */
 function insHarmTurn(on){
- INSH.on=!!on; INSH.iso=false;
+ /* ON THE COMPASS A PRESS PLAYS THE STATION'S OWN SEAT TONE, the approved comp
+    (round 3): the pick is a seat (csPaint) and the harmonic holds it from the press */
+ INSH.on=!!on; INSH.iso=!!(on&&INSH.latest.sel&&INSH.latest.sel.kind==='seat'&&typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.COMPASS);
  if(INSH.on){
   if(!INSH.seen){ INSH.seen=true; if(!INSH.latest.r&&typeof computeSeen==='function'){ try{ INSH.latest={sel:null,r:computeSeen()}; }catch(e){} } }
   if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);}
@@ -120766,7 +120869,7 @@ function coneGraph(){
 /* THE NAMES LEFT AND RIGHT OF THE FIGURE ARE GONE, 30 November, with the
    figure: coneNames and cnOffAxis drew the eight axes and the six poles on no
    axis as two side columns, and his round 2 notes cut both columns from the
-   document. Every pole they listed is a station on the climb (clRailIn), and
+   document. Every pole they listed is a station on the climb (csRailIn), and
    the drill each row opened is still opened from there and from the view
    from above. The three painters that lit those rows and moved their rings
    with the axis's spring (coneNamesSync, coneAxPaint, coneRowsFind) went
@@ -121101,7 +121204,13 @@ function coneOpen(inTab){
     is in the document, because coneGraph measures. Not pushed when the compass
     is a sheet over another surface, since the rail belongs to what is behind
     it and overwriting that would take away the thing a person was reading. */
- if(inTab&&typeof rdShell==='function')
+ if(inTab&&!en&&typeof csStations==='function'){
+  /* THE COMPASS'S READING IS THE STATION'S PLATE (csPaint), not the card of
+     coherence, record and graph that stood here: the comp draws none of them */
+  CONE.clSel=csKeyOf(csStations()[CONE.cs]||csStations()[0]);
+  var bd0=document.getElementById('rdrill'); if(bd0&&bd0.innerHTML){bd0.innerHTML=''; bd0.style.display='none';}
+  if(typeof insRefresh==='function')insRefresh();}
+ else if(inTab&&typeof rdShell==='function')
   rdShell('<div class="cone-read">'+coneRead()+'</div>'
    +'<div class="cone-rec">'+ladderHtml()+'</div>'+coneGraph());
  CONE.cv=document.getElementById('conecv');
@@ -121158,7 +121267,7 @@ function coneOpen(inTab){
     it would otherwise be added again on every open and a row would fire
     clPress once per open since the page loaded. */
  var crl=document.getElementById('clrail');
- if(crl){crl.innerHTML=clRailIn();
+ if(crl){crl.innerHTML=csRailIn(); csWire(); csFit();
   if(!crl._w){crl._w=1; crl.addEventListener('click',function(e){
    var g=e.target.closest&&e.target.closest('[data-cl]'); if(g)clPress(g.getAttribute('data-cl'));});}}
  if(CONE.raf)cancelAnimationFrame(CONE.raf);
@@ -121593,7 +121702,7 @@ function clGap(stk){return stk?8:14;}
 /* THE TEACHERS LEFT THE BOARD, 21 November, his words on the climb as
    shipped at 7d26b672: "We're moving the teachers out of the center column
    into the left rail." They were in both: a ring, a number and a name on
-   their turn here, and a row each under their seat in the rail (clRailIn),
+   their turn here, and a row each under their seat in the rail (csRailIn),
    so every teacher was printed twice on one screen. The rail keeps them and
    the board keeps the laws, laid out with even room between every pair, the
    rule above read on what is left. A teacher still has a u on its turn,
@@ -121803,7 +121912,7 @@ function clRender(){
  host.innerHTML=clSvg(W,H,stk);
  var rl=document.getElementById('clrail'); if(rl){
   var ae=document.activeElement, fk=(ae&&rl.contains(ae))?ae.getAttribute('data-cl'):null;
-  rl.innerHTML=clRailIn();
+  rl.innerHTML=csRailIn(); csFit();
   if(fk){var nf=rl.querySelector('[data-cl="'+fk+'"]'); if(nf)nf.focus({preventScroll:true});}}}
 /* ============================================================
    THE RAIL BESIDE THE CLIMB. Plan 2, 20 November, on the board as
@@ -121825,75 +121934,180 @@ function clRender(){
    re-derive it. A row is the station: pressing it is pressing the station
    on the board, the card opens in the Insight rail and the board marks it.
    ============================================================ */
-/* WHEN A ROW OPENS, WITHOUT A CAPTION, 30 November. His round 2 notes on
-   the rail: the range text ("92 to 100") and the "opens at" line came off,
-   and a row carries one number. Shut, it is a pill with the padlock the
-   product locks everything else with (LOCK_PATH, ui/lock.js) and the
-   coherence it opens at; open, it is that number alone, in its seat's
-   colour. Those lines were the class of text tests/nocaption.js exists to
-   catch, and it did not: it skips text inside a <button>, and every row
-   here is one. So the sentence each row used to print lives on its hover,
-   its tap and its focus, and nowhere on the rail. */
-function clRailAt(n,open){
- if(open)return '<span class="clr-q open" aria-hidden="true">'+n+'</span>';
- return '<span class="clr-q shut" aria-hidden="true">'
-  +(typeof LOCK_PATH!=='undefined'?'<svg class="clr-lk" viewBox="0 0 24 24" aria-hidden="true">'+LOCK_PATH+'</svg>':'')
-  +n+'</span>';}
-function clRailPole(k,ic,nm,tip,at,lit,sel){
- return '<button type="button" class="cn-nr clr-pole clr-pole-'+(k==='src'?'up':'dn')+(lit?' open':'')+(sel?' front':'')+'" data-cl="'+k+'"'
-  +' aria-label="'+esc(nm)+'. '+esc(tip)+'" data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'">'
-  +'<span class="cn-pr"><span class="fb-orb cn-or bare"><svg class="fb-arc" viewBox="0 0 40 40" aria-hidden="true"><circle class="trk" cx="20" cy="20" r="18"/></svg>'
-  +'<span class="fb-gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg></span></span></span>'
-  +'<span class="cn-tx"><span class="cn-nu">'+esc(nm)+'</span></span>'
-  +(at==null?'':clRailAt(at,lit))+'</button>';}
-/* what a station is, for its hover: the law it is named for where it has
-   one, then the pole it stands for, when it opens and what it affirms. A
-   person who never hovers loses nothing they need to press it. */
-function clRailTip(s,open,laws){
- var rc=(typeof recipeOf==='function')?recipeOf(s.k):null, lw=climbLawOf(s.k), p=compassPoleOf(s.k);
- return (lw?lw.t+', law '+lw.c.slice(1)+' of the Laws of Integrity. '+lw.d+' ':'')
-  +(rc&&rc.line?rc.line+'. ':'')
-  +(lw&&p?'On the climb it is '+p.up+', and its opposite is '+p.dn+'. ':'')
-  +(open?'Open, it opened at':'Opens at')+' coherence '+s.at+'.'
-  +(laws&&laws.length?' Laws to affirm: '+laws.join(', ')+'.':'');}
-function clRailIn(){
- var T=clStations(), V=clView(), hi=V.hi, cq=V.cq, done=V.done, h='';
- h+=clRailPole('src',CL_CLOUD,'Coherence','Coherence 100, the top of the climb, where every path on it ends.',100,hi>=100,CONE.clSel==='src');
- T.slice().reverse().forEach(function(t){
-  var i=BANDS.indexOf(t.b), col=seatCol(t.b), lo=Math.round(t.lo), up=i===BANDS.length-1?100:Math.round(t.hi);
-  var on=cq!==null&&hi>=t.lo, cd=/^#[0-9a-f]{6}$/i.test(col)?rgba(hx(col),.72):col;
-  /* the seat's range is its hover now, and the head takes focus so a
-     keyboard and a tap reach it the way a pointer does */
-  var stip=t.b+'. One turn of the climb, coherence '+lo+' to '+up+'.';
-  h+='<div class="clr-seat'+(on?' on':'')+'" style="--ax:'+col+';--axd:'+cd+'" role="group" aria-label="'+esc(stip)+'">'
-   +'<div class="clr-hd'+(CONE.clSel==='seat:'+t.b?' sel':'')+'" tabindex="0" data-tip-k="'+esc(t.b)+'" data-tip="'+esc(stip)+'"><svg class="clr-mk" viewBox="0 0 24 24" aria-hidden="true">'+cnSeatMark(i)+'</svg>'
-   +'<span class="clr-nm">'+esc(t.b)+'</span></div>';
-  var tch=t.row.filter(function(s){return s.t==='tch';}).sort(function(a,b){return b.at-a.at||t.row.indexOf(b)-t.row.indexOf(a);});
-  /* the teachers with a seat, one button each: the mark, the name, and the
-     number it opens at. The laws it is affirmed with are on its hover. */
-  tch.filter(function(s){return compassClimbSeat(s.k)!==null;}).forEach(function(s){
-   var open=cq!==null&&hi>=s.at, laws=t.row.filter(function(x){return x.t==='law'&&x.to===s.k;}).map(function(x){return x.nm;});
-   var tip=clRailTip(s,open,laws);
-   h+='<button type="button" class="cn-nr clr-t'+(open?' open':' shut')+(clSealed(done,s.k)?' sealed':'')+(CONE.clSel===s.k?' front':'')+'" data-cl="'+esc(s.k)+'"'
-    +' aria-label="'+esc(s.nm)+'. '+esc(tip)+'" data-tip-k="'+esc(s.nm)+'" data-tip="'+esc(tip)+'">'
-    +'<span class="cn-pr">'+cnOrb(s.ic)+'</span>'
-    +'<span class="cn-tx"><span class="cn-nu">'+esc(s.nm)+'</span></span>'
-    +clRailAt(s.at,open)+'</button>';});
-  /* THE PATHS WITH NO SEAT, ONE ROW. Free Flow, Duty and Non Resistance open
-     together at 42 and stand on no seat (compassClimbSeat is null for them,
-     POLE_UNLOCK's note): three marks on one line, each its own press, and
-     the one number the three share at the row's end. */
-  var paths=tch.filter(function(s){return compassClimbSeat(s.k)===null;});
-  if(paths.length){
-   var pat=paths[0].at, pop=cq!==null&&hi>=pat;
-   h+='<div class="clr-paths'+(pop?' open':' shut')+'">'+paths.map(function(s){
-     var tip='A path on no point. '+clRailTip(s,pop,null);
-     return '<button type="button" class="cn-nr clr-pt'+(pop?' open':' shut')+(CONE.clSel===s.k?' front':'')+'" data-cl="'+esc(s.k)+'" aria-label="'+esc(s.nm)+'. '+esc(tip)+'"'
-      +' data-tip-k="'+esc(s.nm)+'" data-tip="'+esc(tip)+'">'+cnOrb(s.ic)+'</button>';}).join('')
-    +'<span class="cn-tx"><span class="cn-nu">Paths</span></span>'+clRailAt(pat,pop)+'</div>';}
-  h+='</div>';});
- h+=clRailPole('descent',CL_FIRE,'Decoherence','Under coherence '+CQ_CLIMB_FLOOR+', the descent. A mirror of where each behaviour ends up, not a level to climb.',null,false,CONE.clSel==='descent');
+/* ============================================================
+   THE STATIONS AND THE STATION'S PLATE, round 3 of the Compass, one to one with
+   the approved comp (skin/compass3, rule 284). The owner, 20 December, on the
+   live page: "Your insight panel doesn't look like the one I selected... The
+   left side should look like the field left side as well." So the left column
+   is the 21 stations, numbered, grouped by seat, a row each (number, mark,
+   name, and a ring when it is open or a lock when it is shut), the open one
+   unfurled to its teacher's virtue against its opposite; and the right column
+   is the Field's own Insight plate with the station in it.
+
+   Every line is read off the engine and none is typed here. The order is the
+   comp's (CL_ORDER: the seats from the floor up, each seat's laws in the order
+   the pyramid numbers them), the seat is SI's, the teacher is LAW_TEACHER's,
+   the number a station opens at is that teacher's POLE_UNLOCK, the mark is the
+   knowledge base's own art for the law's code (kbxMark), the story is SI's own
+   metaphor for the law (meta), the mechanics are the law's line in the
+   knowledge base (HARM), the virtue against its opposite is compassPoleOf, the
+   challenge line and the two lists are recipeOf's, the ritual rows are the
+   steps becomingOf names, and the tone is the seat's (seatHz). Nothing the
+   comp does not draw is drawn: no count, no chip, no second card (rule 7).
+
+   A station is open when the highest coherence this person has stood at has
+   reached its teacher's number (clView, the same reading the climb has always
+   used: nothing goes down), and completed when its teacher's seal is whole
+   (clSealed). A press on a row selects the station: the plate paints it and
+   the board marks it. The board's own presses still open the full station
+   card with its seal, its challenge and its recipes (clPress, clCard).
+   ============================================================ */
+var CL_ORDER=['Non-Harm','Patience','Temperance','Detachment','Courage','Duty','Responsibility','Accountability',
+ 'Compassion','Forgiveness','Generosity','Aesthetic Beauty','Truth','Transparency','Justice',
+ 'Presence','Humility','Equanimity','Unity','Awareness','Nature'];
+CONE.cs=0; CONE.csSide=0;
+function csCap(t){return String(t||'').replace(/(^|[.!?]\s+)([a-z])/g,function(m,a,b){return a+b.toUpperCase();});}
+function csStations(){
+ var V=clView(), out=[];
+ CL_ORDER.forEach(function(nm,i){
+  var s=null,hm=null,j;
+  for(j=0;j<SI.length;j++)if(SI[j].nm===nm)s=SI[j];
+  for(j=0;j<HARM.length;j++)if(HARM[j].t===nm){hm=HARM[j];break;}
+  if(!s)return;
+  var k=LAW_TEACHER[nm], at=POLE_UNLOCK[k];
+  out.push({i:out.length,nm:nm,seat:s.b,k:k,at:Math.round(at),
+   open:V.cq!==null&&V.hi>=at, done:clSealed(V.done,k),
+   code:hm?hm.c:'', mech:hm?hm.d:'', story:csCap(s.meta||'')});});
+ return out;}
+/* the board's key for a station: the teacher's own when the station is named
+   for it, else the law's (clStations) */
+function csKeyOf(s){return climbNameOf(s.k)===s.nm?s.k:'law:'+s.nm;}
+function csLockSvg(c){return '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="'+c+'"/>'
+ +'<path d="M8.2 10.5V8a3.8 3.8 0 017.6 0v2.5" fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round"/></svg>';}
+function csMark(ic,px){return '<svg class="cs-ic" width="'+px+'" height="'+px+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+ic+'"/></svg>';}
+function csMarkOf(s,px){return (typeof kbxMark==='function'&&s.code?kbxMark(s.code,px):'')||'';}
+function csPole(s){var p=null; try{p=compassPoleOf(s.k);}catch(e){} return p&&p.up&&p.dn?p:null;}
+function csRow(s,on){
+ var p=csPole(s), col=seatCol(s.seat);
+ var mk=s.done?'<span class="cs-m" data-tip-k="Completed" data-tip="Every part of this station\u2019s seal is kept."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="'+col+'"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+  :s.open?'<span class="cs-m" data-tip-k="Open" data-tip="Coherence has reached '+s.at+', where its teacher opens."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="'+col+'" stroke-width="2.6"/></svg></span>'
+  :'<span class="cs-m" data-tip-k="Shut" data-tip="Opens when coherence reaches '+s.at+'.">'+csLockSvg('#A39B93')+'</span>';
+ var lk=s.open?'':'<span class="cs-lk">'+csLockSvg('#6F675F')+'<span>Opens at CQ '+s.at+'</span></span>';
+ var body='<div class="cs-dv"></div><div class="cs-pp">'
+  +(p?'<span class="cs-p cs-up" data-tip-k="'+esc(p.up)+'" data-tip="The virtue the teacher holds.">'+csMark(p.ic,18)+'<span>'+esc(p.up)+'</span></span>'
+   +'<span class="cs-p cs-dn" data-tip-k="'+esc(p.dn)+'" data-tip="Its opposite.">'+csMark(p.dic,18)+'<span>'+esc(p.dn)+'</span></span>'
+   :'<span class="cs-p cs-no">No mirror pair yet</span>')+'</div>';
+ return '<div class="cs-r'+(on?' open':'')+'" data-cs="'+s.i+'" role="button" tabindex="0" aria-expanded="'+(on?'true':'false')+'"'
+  +' aria-label="Station '+(s.i+1)+', '+esc(s.nm)+(s.open?'':', opens at coherence '+s.at)+'"'
+  +' data-tip-k="'+esc(s.nm)+'" data-tip="Station '+(s.i+1)+', '+esc(s.seat)+'. '+(s.open?'Open.':'Opens at coherence '+s.at+'.')+'">'
+  +'<div class="cs-h"><span class="cs-n">'+(s.i+1)+'</span>'+csMarkOf(s,20)+'<span class="cs-nm">'+esc(s.nm)+'</span>'+mk+lk+'</div>'
+  +'<div class="cs-b"><div class="cs-bi">'+body+'</div></div></div>';}
+function csRailIn(){
+ var T=csStations(); if(CONE.cs>=T.length)CONE.cs=0;
+ var h='<div class="cs-hr first"></div>';
+ BANDS.forEach(function(sn,q){
+  var rows=T.filter(function(s){return s.seat===sn;}); if(!rows.length)return;
+  h+=(q?'<div class="cs-hr"></div>':'')+'<div class="cs-g" role="group" aria-label="'+esc(sn)+'">'+rows.map(function(s){return csRow(s,s.i===CONE.cs);}).join('')+'</div>';});
+ return '<div class="cs" role="listbox" aria-label="The 21 stations">'+h+'</div>';}
+/* every row is one height and the rail fills its column to the foot, so the
+   column has no gap at the bottom and the rows are even (the comp's ROWH) */
+function csFit(){
+ var cs=document.querySelector('#clrail .cs'); if(!cs)return;
+ var rail=document.getElementById('cnlrail'); if(!rail||!rail.clientHeight)return;
+ var rows=cs.querySelectorAll('.cs-r').length||21;
+ /* with the row heads at nothing, what is left is the hairlines, their
+    margins and the open row's unfurled part: the rows share the rest */
+ cs.style.setProperty('--csrh','0px'); cs.style.flex='none'; cs.style.height='auto';
+ var fixed=cs.offsetHeight; cs.style.flex=''; cs.style.height='';
+ var h=Math.max(24,Math.min(44,(cs.clientHeight-fixed)/rows));
+ cs.style.setProperty('--csrh',h.toFixed(3)+'px');}
+function csSelect(i){
+ if(i<0||i>=CL_ORDER.length)return;
+ CONE.cs=i; CONE.csSide=0;
+ var st=csStations()[i], bd=document.getElementById('rdrill');
+ /* a station card the board opened gives way to the plate */
+ if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
+ CONE.clSel=csKeyOf(st);
+ var ae=document.activeElement, keep=(ae&&ae.getAttribute&&ae.closest&&ae.closest('#clrail'))?ae.getAttribute('data-cs'):null;
+ clRender();
+ if(keep!==null){var nf=document.querySelector('#clrail [data-cs="'+keep+'"]'); if(nf)nf.focus({preventScroll:true});}
+ if(typeof insRefresh==='function')insRefresh();}
+/* the plate: the Field's Insight plate with the station in it. One reading
+   (story, mechanics, the challenge), the pager that turns the challenge's four
+   sides, the pinstripe, and the ritual as the foot. */
+function csSides(s){var R=null; try{R=recipeOf(s.k);}catch(e){} return R&&R.release&&R.install?{line:R.line||'',rel:R.release,tk:R.install}:null;}
+function csRituals(s){
+ var b=null,out=[]; try{b=becomingOf(s.k);}catch(e){}
+ ((b&&b.steps)||[]).forEach(function(k){
+  for(var j=0;j<PRACTICE.length;j++)if(PRACTICE[j].k===k){out.push({k:k,nm:PRACTICE[j].nm,min:PRACTICE[j].min,track:PRACTICE[j].track});break;}});
+ return out;}
+function csPlateHtml(s){
+ var seatI=SEATGLYPH[s.seat]||'', col=seatCol(s.seat), p=csPole(s), sd=csSides(s), rit=csRituals(s);
+ var lv=1, taken=false;
+ try{var id='ch:st:'+s.k; lv=Math.max(1,chalLevelKept(CURP,id)||0);
+  var one=(typeof achOne==='function')?achOne(id):null; taken=!!(one&&one.taken==='on');}catch(e){}
+ var ey='Station '+(s.i+1)+', '+esc(s.seat)+(s.open?'':' \u00b7 opens at CQ '+s.at)+(s.done?' \u00b7 completed':'');
+ var h='<div class="cp"><div class="cp-sc" id="cpsc">'
+  +'<div class="cp-hd"><div class="cp-ey" style="--c:'+col+'"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="'+col+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+seatI+'</svg><span>'+ey+'</span></div>'
+  +'<div class="cp-nm">'+esc(s.nm)+'</div></div>'
+  +(s.story?'<div class="cp-sec"><div class="cp-lab">Story</div><div class="cp-p">'+esc(s.story)+'</div></div>':'')
+  +(s.mech?'<div class="cp-sec"><div class="cp-lab">Mechanics</div><div class="cp-p">'+esc(s.mech)+'</div></div>':'')
+  +(sd?'<div class="cp-sec"><div class="cp-lab" data-tip-k="Challenge" data-tip="The challenge at this station: release one behaviour and take on another. Three levels, 21 days each.">Challenge'
+   +'<span class="cp-trk" role="img" aria-label="Level '+lv+' of '+CHAL_LEVELS+(taken?'':', not started yet')+'">'
+   +[1,2,3].map(function(n){return '<b'+(n===lv?' class="on"':'')+'>Level '+n+'</b>';}).join('')+'</span></div>'
+   +'<div class="cp-line">'+esc(sd.line)+'</div>'
+   +'<div class="cp-row cp-rl"><span class="cp-ico">'+(p?csMark(p.dic,22):'')+'</span><div><div class="cp-w">Release</div><div class="cp-x" id="cprel"></div></div></div>'
+   +'<div class="cp-row cp-tk"><span class="cp-ico">'+(p?csMark(p.ic,22):'')+'</span><div><div class="cp-w">Take on</div><div class="cp-x" id="cptk"></div></div></div></div>':'')
+  +'</div><div class="cp-fix">'
+  +(sd?'<div class="cp-dots" id="cpdots" role="tablist" aria-label="The four sides of the challenge">'
+   +sd.rel.map(function(x,j){return '<button type="button" role="tab" class="cp-dot'+(j===0?' on':'')+'" data-cpd="'+j+'" aria-selected="'+(j===0)+'" aria-label="Side '+(j+1)+' of '+sd.rel.length+'"><i></i></button>';}).join('')+'</div><div class="cp-pin" aria-hidden="true"></div>':'')
+  +(rit.length?'<div class="cp-foot"><div class="cp-lab" data-tip-k="Ritual" data-tip="What gets scheduled for this challenge: the teacher\u2019s practices, in the order they are done.">Ritual<span class="r">Time</span></div><div class="cp-list">'
+   +rit.map(function(r){return '<div class="cp-it" role="button" tabindex="0" data-cpgo="1" data-tip-k="'+esc(r.nm)+'" data-tip="'+r.min+' minutes, '+esc(r.track)+'. Opens the Ritual page.">'
+    +'<svg class="oi" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2F6E92" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8.5 14.5h2.5"/></svg>'
+    +'<span class="nm">'+esc(r.nm)+'</span><span class="mn">'+r.min+' min</span></div>';}).join('')+'</div></div>':'')
+  +'</div></div>';
  return h;}
+function csSide(j){
+ var s=csStations()[CONE.cs], sd=s&&csSides(s); if(!sd)return;
+ j=Math.max(0,Math.min(sd.rel.length-1,j)); CONE.csSide=j;
+ var a=document.getElementById('cprel'), b=document.getElementById('cptk');
+ if(a)a.textContent=sd.rel[j]; if(b)b.textContent=sd.tk[j];
+ [].forEach.call(document.querySelectorAll('#cpdots .cp-dot'),function(d,q){d.classList.toggle('on',q===j); d.setAttribute('aria-selected',q===j?'true':'false');});}
+/* painted by railInsight (ui/insightui.js) on the Compass. False when the
+   board has opened a station's card in the rail: that card is the reading then. */
+function csPaint(r){
+ var host=document.getElementById('insight'); if(!host||CONE.en)return false;
+ var bd=document.getElementById('rdrill');
+ if(bd&&bd.innerHTML&&bd.style.display!=='none')return false;
+ var T=csStations(); if(!T.length)return false;
+ if(CONE.cs>=T.length)CONE.cs=0;
+ var s=T[CONE.cs];
+ host.innerHTML=csPlateHtml(s);
+ if(typeof insFollow==='function')insFollow({kind:'seat',nm:s.seat},r||computeSeen());
+ csSide(CONE.csSide||0);
+ var sc=document.getElementById('cpsc'); if(sc)sc.classList.toggle('ovf',sc.scrollHeight>sc.clientHeight+1);
+ return true;}
+function csWire(){
+ var rail=document.getElementById('clrail');
+ if(rail&&!rail._cs){rail._cs=1;
+  rail.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-cs]'); if(g)csSelect(+g.getAttribute('data-cs'));});
+  rail.addEventListener('keydown',function(e){
+   var g=e.target.closest&&e.target.closest('[data-cs]'); if(!g)return;
+   var i=+g.getAttribute('data-cs');
+   if(e.key==='Enter'||e.key===' '){e.preventDefault(); csSelect(i);}
+   else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault(); var n=i+(e.key==='ArrowDown'?1:-1);
+    if(n>=0&&n<CL_ORDER.length){var nx=rail.querySelector('[data-cs="'+n+'"]'); if(nx)nx.focus();}}});}
+ var ins=document.getElementById('insight');
+ if(ins&&!ins._cs){ins._cs=1;
+  ins.addEventListener('click',function(e){
+   var d=e.target.closest&&e.target.closest('[data-cpd]'); if(d){csSide(+d.getAttribute('data-cpd')); return;}
+   var g=e.target.closest&&e.target.closest('[data-cpgo]'); if(g&&typeof setTab==='function')setTab(TAB.RITUAL);});
+  ins.addEventListener('keydown',function(e){
+   var g=e.target.closest&&e.target.closest('[data-cpgo]');
+   if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault(); if(typeof setTab==='function')setTab(TAB.RITUAL);}
+   var d=e.target.closest&&e.target.closest('[data-cpd]');
+   if(d&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault(); csSide(CONE.csSide+(e.key==='ArrowRight'?1:-1));
+    var nd=document.querySelector('#cpdots .cp-dot.on'); if(nd)nd.focus();}});}}
 function clPress(k){
  CONE.clSel=k; clRender();
  /* the rail lights the axis the station stands on, the real rail's own row */
@@ -142056,6 +142270,7 @@ function insColFor(sel,r){
   /* the seat its charge sits in, patSeat in engine/insight.js, and never its
      first address, which drew Root's red on patterns Root barely held */
   if(INS_LIST[sel.kind]){var o=insFind(r,sel.kind,sel.nm), ob=patSeat(o); return ob?seatCol(ob):'var(--accent)';}
+  if(sel.kind==='seat')return seatCol(sel.nm);
   if(sel.kind==='fet'){var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0]; return c?seatCol(c.seat):'var(--accent)';}
   if(sel.kind==='addr'){var n=BY[sel.i]; return n?seatCol(n.b):'var(--accent)';}
   /* a mask or an archetype takes its own seat's colour, the same lookup
@@ -142331,6 +142546,12 @@ function railInsight(r){
      changes whose field the hum plays (insHarmReread, ui/insharm.js) */
   if(typeof insHarmReread==='function'&&typeof INSH!=='undefined'&&INSH.seen)insHarmReread(r||computeSeen());
   var none=document.getElementById('insnone'); if(none)none.onclick=stType; return;}
+ /* ON THE COMPASS THE PANEL IS THE STATION, the approved comp (round 3): the
+    Field's plate with the selected station in it, painted by csPaint
+    (ui/cone.js), which also tells the hum which seat it stands at. It gives
+    the panel back, false, while a card the board opened is the reading. */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.COMPASS&&typeof csPaint==='function'&&csPaint(r)){
+  INS_OUT=null; INS_KEY=''; if(slot)slot.innerHTML=''; return;}
  /* ON THE AVATAR'S BECOMING VIEW THE PANEL IS SOURCE AI'S QUESTION, AVF-S3a,
     11 December, the Journal's pattern above: the corner that stood in the
     middle of the work row moved here, and avAiPaint (ui/avatarui.js) owns
@@ -145911,5 +146132,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011088864"></div>
+<div id="eof" hidden data-len="011110036"></div>
 </body></html>

@@ -290,6 +290,7 @@ function insColFor(sel,r){
   /* the seat its charge sits in, patSeat in engine/insight.js, and never its
      first address, which drew Root's red on patterns Root barely held */
   if(INS_LIST[sel.kind]){var o=insFind(r,sel.kind,sel.nm), ob=patSeat(o); return ob?seatCol(ob):'var(--accent)';}
+  if(sel.kind==='seat')return seatCol(sel.nm);
   if(sel.kind==='fet'){var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0]; return c?seatCol(c.seat):'var(--accent)';}
   if(sel.kind==='addr'){var n=BY[sel.i]; return n?seatCol(n.b):'var(--accent)';}
   /* a mask or an archetype takes its own seat's colour, the same lookup
@@ -565,6 +566,12 @@ function railInsight(r){
      changes whose field the hum plays (insHarmReread, ui/insharm.js) */
   if(typeof insHarmReread==='function'&&typeof INSH!=='undefined'&&INSH.seen)insHarmReread(r||computeSeen());
   var none=document.getElementById('insnone'); if(none)none.onclick=stType; return;}
+ /* ON THE COMPASS THE PANEL IS THE STATION, the approved comp (round 3): the
+    Field's plate with the selected station in it, painted by csPaint
+    (ui/cone.js), which also tells the hum which seat it stands at. It gives
+    the panel back, false, while a card the board opened is the reading. */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.COMPASS&&typeof csPaint==='function'&&csPaint(r)){
+  INS_OUT=null; INS_KEY=''; if(slot)slot.innerHTML=''; return;}
  /* ON THE AVATAR'S BECOMING VIEW THE PANEL IS SOURCE AI'S QUESTION, AVF-S3a,
     11 December, the Journal's pattern above: the corner that stood in the
     middle of the work row moved here, and avAiPaint (ui/avatarui.js) owns
