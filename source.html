@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v382 473ba8fd 2026-12-21 00:04"><head><meta charset="utf-8">
+<html lang="en" data-build="v4768 112304453 2026-12-20 23:25"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -47548,7 +47548,46 @@ function plainSpans(t,nm){
     if(ok)out.push({at:at,len:idiom.length});
     at=src.indexOf(' '+idiom+' ',at+1);}});});
  return out;}
+/* A FEW ENTRIES, REMEMBERED. Typing into the journal ran scanStory on the same
+   text many times per keystroke: srcPaint reaches parseStory through
+   evLedger, srcHear and srcLedgerNow, and each of those is a fresh scan of
+   an entry that has not changed between the calls. Measured 20 December on a
+   744 character entry, one keystroke made 29 scans of 8 distinct texts, 21 of
+   them the whole entry, and the short ones (13, 21, 41 characters: the
+   question and the line being checked) fall between them. A single remembered
+   answer was evicted by every short scan, so the cache holds SCAN_KEEP texts
+   and drops the oldest. The scan is a pure function of the text and of the
+   lexicon tables, so an answer is handed back for the same text.
+
+   WHAT INVALIDATES IT. A different text is a different key. A lexicon whose
+   size moved empties the whole cache: a test or a later patch that adds a
+   LEX, ADJ2CHG, LEXMOD or PHRASES row between two scans of the same text must
+   not read the old answer. Size is a fingerprint and not proof, which is why
+   every table here is append only at load and never edited in place after.
+
+   WHAT IS HANDED BACK. A copy, never the stored list. parseStory and its
+   readers set fields on the hits they are given (neg, other, mod, place), and
+   a caller that wrote on the stored objects would change the answer the next
+   caller gets. */
+var SCAN_KEEP=8;
+var SCAN_MEMO={sig:'',map:new Map()};
+function SCAN_MEMO_RESET(){SCAN_MEMO={sig:'',map:new Map()};}
+function scanSig(){
+ return Object.keys(LEX).length+':'+Object.keys(ADJ2CHG).length+':'+Object.keys(LEXMOD).length+':'+PHRASES.length;}
+function scanClone(v){
+ if(v===null||typeof v!=='object')return v;
+ if(Array.isArray(v))return v.map(scanClone);
+ var o={}; for(var k in v)o[k]=scanClone(v[k]); return o;}
 function scanStory(text){
+ var sig=scanSig();
+ if(SCAN_MEMO.sig!==sig){SCAN_MEMO.sig=sig; SCAN_MEMO.map.clear();}
+ var hit=SCAN_MEMO.map.get(text);
+ if(hit)return scanClone(hit);
+ var hits=scanStoryRaw(text);
+ if(SCAN_MEMO.map.size>=SCAN_KEEP)SCAN_MEMO.map.delete(SCAN_MEMO.map.keys().next().value);
+ SCAN_MEMO.map.set(text,scanClone(hits));
+ return hits;}
+function scanStoryRaw(text){
  var nm=normMap(text), src=nm.s;
  var hits=[];
  /* a plain idiom first: nothing below may read a feeling inside one. A word
@@ -60798,7 +60837,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
-  /* sniffer */   scanStory:scanStory, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
+  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
                   asideOf:asideOf, asideSay:asideSay,
@@ -73849,7 +73888,7 @@ var pulseStart=[-999,-999,-999,-999];
 var pulseWriteIdx=0, pulsePending=0;
 var lastTSec=0, startTime=0, lastFrameTime=0;
 var coreUV=[-0.22,0.08];
-var lastHitKeys={};
+var lastHitKeys={}, drawnFrames=0;
 
 /* a hex colour (srcface.js's own SEATCOL) to the shader's hue parameter,
    a blend-phase float, not a literal HSL hue, so this is a faithful but
@@ -73897,6 +73936,69 @@ function onStoryText(text){
 /* ---- reduced motion, the same floor every other animation here holds to ---- */
 function stillWins(){ return typeof rbStill==='function'&&rbStill(); }
 
+/* THREE LAYOUT READS A FRAME, NOW AT MOST A FEW A SECOND. frame() asked the
+   browser for the canvas rect (resize), the reading circle's rect and the
+   host's rect on every frame. Each is a forced layout when anything above it
+   changed, and the transcript changes the DOM constantly while a person talks:
+   measured 20 December, 0.91 ms of layout per frame with the cloud against
+   0.05 without. The rects only move when the page does, so they are read
+   again when something says it did (window resize, any scroll, a tab change,
+   the canvas or its host resizing) and at most every RECT_TTL milliseconds
+   otherwise, which catches the reading circle drifting inside a layout that
+   no event announces. The pulse origin can therefore lag a real move by one
+   TTL, never more; nothing else about the picture changes. */
+var RECT_TTL=250;
+var rectDirty=true, rectAt=-1e9, cssW=1, cssH=1, ro=null;
+function markRects(){ rectDirty=true; }
+function readRects(now){
+ if(!canvas)return;
+ if(!rectDirty&&now-rectAt<RECT_TTL)return;
+ rectDirty=false; rectAt=now;
+ var r=canvas.getBoundingClientRect();
+ cssW=r.width; cssH=r.height;
+ coreFromSrcFace();
+}
+
+/* A REPLY ON ITS WAY, OR BEING SPOKEN. The cloud is a soft field and reads the
+   same at half the frame rate, but a frame costs the main thread about as
+   much as the work that gets the first sound out: the model's reply landing,
+   the vet, the speech request and the audio element starting. While any of
+   those is in flight the cloud draws every other frame (30 a second at 60 Hz)
+   and leaves the rest to the talk. Nothing is paused and nothing moves
+   differently, only the step between two frames is longer. Each signal is read
+   defensively because storyui.js loads after this file and a missing global
+   must read as idle, never throw inside a frame. */
+var BUSY_STEP_MS=30, lastDrawAt=-1e9;
+/* the shortest gap between two drawn frames, kept for tests/cloudperf.js: a
+   frame count cannot tell the cap from a slow machine, a gap can */
+var gapMin=1e9, prevDrawAt=0;
+function replyBusy(){
+ try{
+  if(typeof SRC_MODEL==='object'&&SRC_MODEL&&SRC_MODEL.pending)return true;
+  if(typeof SRC_VOICE==='object'&&SRC_VOICE&&(SRC_VOICE.el||SRC_VOICE.pendingAbort||SRC_VOICE.pendingHistory))return true;
+ }catch(e){}
+ return false;
+}
+
+/* NOT ON A MACHINE THAT HAS NO GRAPHICS CHIP. WEBGL on SwiftShader, llvmpipe
+   or a Basic Render driver runs the shader on the CPU: measured 20 December
+   on SwiftShader, the Discover landing ran at 5.3 frames a second with the
+   cloud and 27 without, 198 ms of main thread per frame against 31. The
+   page behind it is the CSS wash this file was always an overlay on, so
+   leaving the cloud out shows the picture that shipped before it. The
+   renderer string is the only honest signal there is; a browser that hides
+   it (privacy modes return the masked name) is read as a real GPU, which is
+   the right way round: a person with a GPU never loses the cloud to a guess. */
+var SOFT_GL=/swiftshader|llvmpipe|software|basic render/i;
+function softwareRenderer(name){ return SOFT_GL.test(String(name||'')); }
+function glRendererName(g){
+ try{
+  var ext=g.getExtension('WEBGL_debug_renderer_info');
+  var n=ext?g.getParameter(ext.UNMASKED_RENDERER_WEBGL):'';
+  return n||g.getParameter(g.RENDERER)||'';
+ }catch(e){ return ''; }
+}
+
 function coreFromSrcFace(){
  var el=document.getElementById('srcface');
  var host=canvas&&canvas.parentNode;
@@ -73918,19 +74020,26 @@ function coreFromSrcFace(){
 
 function resize(){
  if(!canvas)return;
- var r=canvas.getBoundingClientRect();
  var dpr=Math.min(window.devicePixelRatio||1,2);
- var w=Math.max(1,Math.round(r.width*dpr)), h=Math.max(1,Math.round(r.height*dpr));
+ var w=Math.max(1,Math.round(cssW*dpr)), h=Math.max(1,Math.round(cssH*dpr));
  if(w===sizedW&&h===sizedH)return;
  sizedW=w; sizedH=h;
  canvas.width=w; canvas.height=h; gl.viewport(0,0,w,h);
  if(usingHalfRes)sizeFBO(Math.max(1,Math.round(w/2)),Math.max(1,Math.round(h/2)));
 }
 
+function onWinResize(){ markRects(); readRects(performance.now()); resize(); }
+
 function frame(now){
  if(!mounted||contextLost){ return; }
+ if(now-lastDrawAt<BUSY_STEP_MS&&replyBusy()){ raf=requestAnimationFrame(frame); return; }
+ lastDrawAt=now;
+ drawnFrames++;
+ if(prevDrawAt)gapMin=Math.min(gapMin,now-prevDrawAt);
+ prevDrawAt=now;
  var want=hostEl();
- if(want&&canvas.parentNode!==want)want.insertBefore(canvas,want.firstChild);
+ if(want&&canvas.parentNode!==want){ want.insertBefore(canvas,want.firstChild); markRects(); }
+ readRects(now);
  resize();
  var still=stillWins();
  var tSec=still?(lastTSec||2.4):(now-startTime)/1000;
@@ -73947,8 +74056,6 @@ function frame(now){
 
  var cq=(typeof window.Uni==='object'&&window.Uni&&typeof window.Uni.getCoherence==='function')?window.Uni.getCoherence():55;
  var dq=(typeof window.Uni==='object'&&window.Uni&&typeof window.Uni.getDQ==='function')?window.Uni.getDQ():40;
- coreFromSrcFace();
-
  gl.useProgram(prog);
  gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);
  gl.enableVertexAttribArray(posLoc);
@@ -74017,11 +74124,12 @@ function mount(){
  try{ gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:false,powerPreference:'low-power'}); }
  catch(e){ gl=null; }
  if(!gl){ removeCanvas(); compileFailed=true; return; }
+ if(softwareRenderer(glRendererName(gl))){ removeCanvas(); compileFailed=true; return; }
 
  canvas.addEventListener('webglcontextlost',function(e){ e.preventDefault(); contextLost=true; },false);
  canvas.addEventListener('webglcontextrestored',function(){
   contextLost=false;
-  try{ buildProgram(); buildGeo(); tryBuildHalfRes(); sizedW=sizedH=0; resize(); startTime=performance.now()-lastTSec*1000; raf=requestAnimationFrame(frame); }
+  try{ buildProgram(); buildGeo(); tryBuildHalfRes(); sizedW=sizedH=0; markRects(); readRects(performance.now()); resize(); startTime=performance.now()-lastTSec*1000; raf=requestAnimationFrame(frame); }
   catch(e){ removeCanvas(); compileFailed=true; }
  },false);
 
@@ -74035,16 +74143,24 @@ function mount(){
 
  mounted=true;
  startTime=performance.now();
- lastFrameTime=0;
+ lastFrameTime=0; lastDrawAt=-1e9;
+ markRects(); readRects(startTime);
  resize();
- window.addEventListener('resize',resize);
+ window.addEventListener('resize',onWinResize);
+ window.addEventListener('scroll',markRects,true);
+ if(typeof ResizeObserver!=='undefined'){
+  ro=new ResizeObserver(markRects);
+  ro.observe(canvas); if(canvas.parentNode)ro.observe(canvas.parentNode);
+ }
  raf=requestAnimationFrame(frame);
 }
 
 function unmount(){
  if(!mounted)return;
  mounted=false;
- window.removeEventListener('resize',resize);
+ window.removeEventListener('resize',onWinResize);
+ window.removeEventListener('scroll',markRects,true);
+ if(ro){ ro.disconnect(); ro=null; }
  removeCanvas();
 }
 
@@ -74052,6 +74168,7 @@ function unmount(){
    renderer: the hero view is exactly body.tab-story without .st-full, and
    nothing else in this product needs to know this exists. */
 function syncToTab(){
+ markRects();
  var c=document.body.classList;
  var want=c.contains('tab-story');
  if(want&&!mounted)mount();
@@ -74070,8 +74187,10 @@ else syncToTab();
 
 window.UniCloud={
  onStoryText:onStoryText,
+ softwareRenderer:softwareRenderer,
+ resetGap:function(){ gapMin=1e9; prevDrawAt=0; },
  debug:function(){
-  return {mounted:mounted,compileFailed:compileFailed,contextLost:contextLost,
+  return {mounted:mounted,frames:drawnFrames,gapMin:gapMin,busy:replyBusy(),compileFailed:compileFailed,contextLost:contextLost,
    usingHalfRes:usingHalfRes,energy:energyTarget,hue:hueCur,
    pulses:pulseStart.slice(),core:coreUV.slice(),
    canvasSize:canvas?[canvas.width,canvas.height]:null};
@@ -136770,7 +136889,21 @@ function loadP(i){
  if(typeof MT!=='undefined'&&MT){MT.open=[]; MT.pick=null; MT.lock=false;}
  if(typeof IMP_PICK!=='undefined')IMP_PICK={};
  if(typeof pracPaint==='function')pracPaint();
- syncSoul();syncCh();syncLw();renderSpirit();renderIntake();render();
+ /* THE AVATAR AND THE INTAKE ARE DRAWN WHERE THEY ARE SEEN. This drew
+    #iqbody, and through renderIntake's own avRefresh the whole of #avbody,
+    on every profile load, including the one boot makes before it has chosen a
+    surface. On the Discover landing both hosts are hidden: measured 20
+    December, a cold boot spent 288 ms in renderIntake (1,159 nodes) and 274 ms
+    in renderAvatar (252 nodes) into hosts with no box, which is most of the
+    353 ms this function cost and is the reason loadP(0) and the stored-record
+    reload that follows it looked like a double load. setTab draws both on the
+    way in (panels.js, TAB.INTAKE and TAB.QUESTIONS), so a profile loaded
+    from another tab is still drawn fresh the moment it is opened. tests/
+    bootlazy.js holds that both hosts are empty at boot on a Discover landing
+    and full the first time each tab is opened. */
+ syncSoul();syncCh();syncLw();renderSpirit();
+ if(S.tab===TAB.INTAKE||S.tab===TAB.QUESTIONS)renderIntake();
+ render();
  /* RITUAL, KNOWLEDGE AND GAMES HAVE NO BRANCH IN render()'S OWN DISPATCH
     (ui.js), on purpose, after a branch tried there broke tests/flowtools.js's
     FT23: setTab (panels.js) already calls ritRender() once on tab entry and
@@ -144943,5 +145076,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011001315"></div>
+<div id="eof" hidden data-len="011008729"></div>
 </body></html>

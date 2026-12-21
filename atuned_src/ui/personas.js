@@ -1220,7 +1220,21 @@ function loadP(i){
  if(typeof MT!=='undefined'&&MT){MT.open=[]; MT.pick=null; MT.lock=false;}
  if(typeof IMP_PICK!=='undefined')IMP_PICK={};
  if(typeof pracPaint==='function')pracPaint();
- syncSoul();syncCh();syncLw();renderSpirit();renderIntake();render();
+ /* THE AVATAR AND THE INTAKE ARE DRAWN WHERE THEY ARE SEEN. This drew
+    #iqbody, and through renderIntake's own avRefresh the whole of #avbody,
+    on every profile load, including the one boot makes before it has chosen a
+    surface. On the Discover landing both hosts are hidden: measured 20
+    December, a cold boot spent 288 ms in renderIntake (1,159 nodes) and 274 ms
+    in renderAvatar (252 nodes) into hosts with no box, which is most of the
+    353 ms this function cost and is the reason loadP(0) and the stored-record
+    reload that follows it looked like a double load. setTab draws both on the
+    way in (panels.js, TAB.INTAKE and TAB.QUESTIONS), so a profile loaded
+    from another tab is still drawn fresh the moment it is opened. tests/
+    bootlazy.js holds that both hosts are empty at boot on a Discover landing
+    and full the first time each tab is opened. */
+ syncSoul();syncCh();syncLw();renderSpirit();
+ if(S.tab===TAB.INTAKE||S.tab===TAB.QUESTIONS)renderIntake();
+ render();
  /* RITUAL, KNOWLEDGE AND GAMES HAVE NO BRANCH IN render()'S OWN DISPATCH
     (ui.js), on purpose, after a branch tried there broke tests/flowtools.js's
     FT23: setTab (panels.js) already calls ritRender() once on tab entry and

@@ -32656,7 +32656,46 @@ function plainSpans(t,nm){
     if(ok)out.push({at:at,len:idiom.length});
     at=src.indexOf(' '+idiom+' ',at+1);}});});
  return out;}
+/* A FEW ENTRIES, REMEMBERED. Typing into the journal ran scanStory on the same
+   text many times per keystroke: srcPaint reaches parseStory through
+   evLedger, srcHear and srcLedgerNow, and each of those is a fresh scan of
+   an entry that has not changed between the calls. Measured 20 December on a
+   744 character entry, one keystroke made 29 scans of 8 distinct texts, 21 of
+   them the whole entry, and the short ones (13, 21, 41 characters: the
+   question and the line being checked) fall between them. A single remembered
+   answer was evicted by every short scan, so the cache holds SCAN_KEEP texts
+   and drops the oldest. The scan is a pure function of the text and of the
+   lexicon tables, so an answer is handed back for the same text.
+
+   WHAT INVALIDATES IT. A different text is a different key. A lexicon whose
+   size moved empties the whole cache: a test or a later patch that adds a
+   LEX, ADJ2CHG, LEXMOD or PHRASES row between two scans of the same text must
+   not read the old answer. Size is a fingerprint and not proof, which is why
+   every table here is append only at load and never edited in place after.
+
+   WHAT IS HANDED BACK. A copy, never the stored list. parseStory and its
+   readers set fields on the hits they are given (neg, other, mod, place), and
+   a caller that wrote on the stored objects would change the answer the next
+   caller gets. */
+var SCAN_KEEP=8;
+var SCAN_MEMO={sig:'',map:new Map()};
+function SCAN_MEMO_RESET(){SCAN_MEMO={sig:'',map:new Map()};}
+function scanSig(){
+ return Object.keys(LEX).length+':'+Object.keys(ADJ2CHG).length+':'+Object.keys(LEXMOD).length+':'+PHRASES.length;}
+function scanClone(v){
+ if(v===null||typeof v!=='object')return v;
+ if(Array.isArray(v))return v.map(scanClone);
+ var o={}; for(var k in v)o[k]=scanClone(v[k]); return o;}
 function scanStory(text){
+ var sig=scanSig();
+ if(SCAN_MEMO.sig!==sig){SCAN_MEMO.sig=sig; SCAN_MEMO.map.clear();}
+ var hit=SCAN_MEMO.map.get(text);
+ if(hit)return scanClone(hit);
+ var hits=scanStoryRaw(text);
+ if(SCAN_MEMO.map.size>=SCAN_KEEP)SCAN_MEMO.map.delete(SCAN_MEMO.map.keys().next().value);
+ SCAN_MEMO.map.set(text,scanClone(hits));
+ return hits;}
+function scanStoryRaw(text){
  var nm=normMap(text), src=nm.s;
  var hits=[];
  /* a plain idiom first: nothing below may read a feeling inside one. A word
@@ -46010,7 +46049,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
-  /* sniffer */   scanStory:scanStory, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
+  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
                   asideOf:asideOf, asideSay:asideSay,

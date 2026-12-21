@@ -34,13 +34,36 @@ mkdir -p dist
 rm -f dist/*.html
 
 python3 - <<'PY'
-import re, pathlib, hashlib
+import re, pathlib, hashlib, sys
 here = pathlib.Path('.')
 css  = (here/'tokens.css').read_text(encoding='utf-8')
 # Path('.').parent is Path('.'), not the directory above, which is how the
 # first cut of this script looked for engine.js in the wrong place twice.
 eng  = (here/'engine.js') if (here/'engine.js').exists() else pathlib.Path('../engine.js')
 eng  = eng.read_text(encoding='utf-8')
+# THE QUIZ CARRIES THE ENGINE THE QUIZ READS, 20 December. It inlined the whole
+# of engine.js, comments included: 6.8 MB, of which 2.3 MB is RECDEPTH_SCOPED
+# and 0.3 MB RECDEPTH, the draft depth text tables engine/depthtext.js looks up
+# behind a typeof guard and the quiz never calls (funnel/quiz.html names
+# neither, and tests/quizengine.js holds that every export the quiz could read
+# is the same value). The app leaves both out already, atuned_src/BUILD.sh
+# APP_OMIT. They come out by the exact text of their own modules, which must
+# be found once each in engine.js (engine.js is the plain concatenation of the
+# MANIFEST modules, so a module that is not in it whole is a build gone wrong),
+# and the rest goes through the same comment stripper the delivery build uses,
+# tools/slim.py. Written to funnel/dist/quiz-engine.js so tools/products.js holds
+# the committed copy to a fresh build, the way it holds tokens.css.
+sys.path.insert(0, str(here/'..'/'tools')) if (here/'..'/'tools').exists() else None
+import slim
+QUIZ_OMIT = ['engine/data/recdepth.js', 'engine/data/recdepth_scoped.js']
+qeng = eng
+for rel in QUIZ_OMIT:
+    mod = (here/'..'/'atuned_src'/rel).read_text(encoding='utf-8')
+    assert qeng.count(mod) == 1, rel+' is not in engine.js exactly once, so the quiz engine cannot be cut from it'
+    qeng = qeng.replace(mod, '')
+qeng = slim.dedent_js(slim.blank_runs(slim.strip_js(qeng)))
+assert 'RECDEPTH_SCOPED=' not in qeng and 'var RECDEPTH=' not in qeng, 'a draft depth table is still in the quiz engine'
+(here/'dist'/'quiz-engine.js').write_text(qeng, encoding='utf-8')
 # THE REAL UNI, atuned_src/ui/uni.js, inlined into index.html the same way
 # engine.js is inlined into quiz.html below: so the funnel never carries a
 # second, staler copy of her engine (CLAUDE.md, "never the embedded copy").
@@ -74,7 +97,7 @@ SRC = sorted(p.name for p in here.glob('*.html'))
 missing = [s for s in SRC if s not in OUT]
 assert not missing, 'no dist name for '+repr(missing)+': add it to OUT'
 
-SCRIPTS = {'quiz.html':  [('<script src="../engine.js"></script>', eng, 'engine.js')],
+SCRIPTS = {'quiz.html':  [('<script src="../engine.js"></script>', qeng, 'engine.js')],
            'index.html': [('<script src="../atuned_src/ui/uni.js"></script>', uni, 'uni.js')]}
 
 # PRODUCT.HTML IS A PASSTHROUGH, 15 December. The owner handed over a
