@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 21 December: quizcq 19, quiz v3 slice A1, the 42 as built (engine/data/quizcq.js) read through srcVetLine on every engine build. Read off a local run of tests/quizcq.js (19 passed, 0 failed, 294 distinct lines held by none). Run first by BUILD-engine.sh with --self-test, which feeds the check three known bad lines and fails the build if any passes.",
     "Added 21 December: mvpa 25, quiz v3 slice 0c, the owner route #mvpa. Read off a local run of tests/mvpa.js (25 passed, 0 failed). Checked against a known bad case first: with authMvpaGo granting on the hash alone, the same file reads 9 passed and 16 failed, every failure a stranger or a forged owner field getting full access.",
     "Raised 21 December: imprints11 111 to 121 and releasechain to 126, rule 328 (Imprints 11c): the Release column is seeded from the engine's own queue (relQueueOf, three) in every View by and Release now runs it (releasechain 9b), each Story sentence shows only 1 to 3 of the patterns the engine landed at its hub ranked by fit to its counted word with no two sentences the same set, and the lines are the engine table RELEASE_SAY with this and that alternating. The old expectations that Imprints opens on nothing picked and on the hub bank were moved to the ruled values (imprints11 clears the seed and clicks Hub before its hub checks; releasechain 9 marks the record seeded). Run on the build before it the new checks fail.",
     "Raised 21 December: insightrail 125 to 126, READING322 (owner rule 322): the Insight reading on Field, Body and Avatar is text only (no svg, img or ring inside it), its paragraphs 17 px, words on Sofia, and no digits in the Field and Body readings. Proved red on the build before the change (124 passed, 2 failed: 16.05 px and one icon). The Avatar reading still quotes figures and the Compass draws station icons; both named open.",
@@ -320,6 +321,7 @@
     "alpha-journey": 68,
     "plan-selfgrant": 27,
     "mvpa": 25,
+    "quizcq": 19,
     "capture": 77,
     "honest": 32,
     "dailyui": 30,
