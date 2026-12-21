@@ -14625,7 +14625,10 @@ body.tab-imprints #imp .ip b{display:none}
 body.tab-imprints #imp .ip .mt{display:block;flex:none}
 body.tab-imprints #imp .ip.on{background:#FFFFFF;color:#1B1714;box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.10)}
 body.tab-imprints #imp .ip.ghost{background:transparent;color:#E8EDEF;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
-body.tab-imprints #imp .ip.conn{box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.14),0 0 0 2px rgba(255,255,255,.55)}
+body.tab-imprints #imp .ip.conn{outline:0}
+body.tab-imprints #imp .ip-sh{margin:22px 0 10px;font-size:15px;line-height:22px;font-weight:400;color:#E8EDEF}
+body.tab-imprints #imp .ip-hd+.ip-sh,body.tab-imprints #imp .ip-sh:first-child{margin-top:0}
+body.tab-imprints #imp .ip-sh .ip-reg{font-weight:600;color:#FFFFFF;text-decoration:underline;text-decoration-color:var(--c,#E8EDEF);text-decoration-thickness:2px;text-underline-offset:3px}
 body.tab-imprints #imp .ip-none,body.tab-imprints #imp .ip-say,body.tab-imprints #imp .ad-q{color:#C9D2D6}
 /* the Release plate */
 body.tab-imprints .imps-r{gap:0;overflow:visible}
