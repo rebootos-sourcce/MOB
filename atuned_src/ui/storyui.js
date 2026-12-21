@@ -953,7 +953,6 @@ function stRender(){
   /* THE STORY-CAPTURE COLUMN, restored 21 December (owner ruling: "the sniffer is sniffing the stories and is pulling
      out the sentences ... and it's sorting it into where it needs to go"). Round 3 had moved the whole column onto the
      right plate. It stands again beside the centre, in both modes; the plate keeps the imprints. ui/journal3.js j3Story. */
-  +(STV.dash?'<div class="j3-cols" id="j3cols" aria-label="What was heard, and where it files"><div class="j3-cs" id="j3cbody"></div></div>':'')
   +'<div class="st-colb">'
   +'<div class="st-pan st-ls" id="stls" aria-label="Imprints, listed">'
    /* BANK AND VAULT ON THE LEFT, round of 9 November, his words: "move
@@ -1004,7 +1003,9 @@ function stRender(){
       view now, where the Simple bar's !show guard used to be the only one a
       person met, so an example offered Bank and refused it at the press. */
    +(STV.chat&&STV.dash?'<div class="st-lsbankrow"><button type="button" class="btn pri st-lsbank" id="stapply"'+(p&&!show?'':' disabled')+(show?' title="An example cannot be banked."':'')+'>'
-    +'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M6 7v11a1 1 0 001 1h10a1 1 0 001-1V7M9 11h6"/></svg><span>Bank</span></button></div>':'')
+    +'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M6 7v11a1 1 0 001 1h10a1 1 0 001-1V7M9 11h6"/></svg><span>Bank</span></button>'
+    +(STV.dash?'<button type="button" class="btn pri j3-gen" id="j3gen" disabled aria-disabled="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></svg><span>Generate</span></button>':'')
+    +'</div>':'')
    +'</div>'
   +'</div>'
   /* THE RELEASE COLUMN LEFT THE JOURNAL, 27 November, for the Imprints
@@ -1855,6 +1856,9 @@ function stCommit(){
     asked, by the record's identity, and its reporter says what Commit would
     do on the person's own profile in place of the wall this was. */
  if(showRefuse('story'))return {ok:false,why:'example'};
+ /* THE MARKS ARE READ BEFORE THE WORDS GO, 21 December: the Journal's feeling, the person's own 0 to 10 and what
+    it is about, each as the person has it, held for the Quick page once the entry is banked (j3BankApply). */
+ var j3m=(typeof j3BankMarks==='function')?j3BankMarks():null;
  /* asked of the words, not of the page, so the tutorial's and the first
     run's commits through here are held the same way (stSafe, above) */
  srcCheckVerdictText();
@@ -1979,6 +1983,7 @@ function stCommit(){
  /* a new entry is a new conversation, so moving on from the last one does
     not silence the next. */
  var text=ST_TEXT;
+ if(j3m&&typeof j3BankApply==='function')j3BankApply(j3m);
  ST_TEXT='';ST_PARSED=null;ST_HELLO_ON=false;SRC_PASSED=false;if(typeof srcFresh==='function')srcFresh();STV.lastFound=kept;STV.lastT=entT;STV.lastOpen=!!kept.length;
  /* the line stays where it was once the box empties, see stSafe */
  STV.safeSaid=safe;
@@ -6780,7 +6785,7 @@ function stSvg(d){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'
 var ST_SEEN={};
 function stListPaint(){
  var hd=document.getElementById('stlshd'), box=document.getElementById('stimps'); if(!hd||!box)return;
- if(STV.dash&&typeof j3Plate==='function'){if(typeof j3Story==='function')j3Story();j3Plate(hd,box);return;}
+ if(STV.dash&&typeof j3Plate==='function'){j3Plate(hd,box);return;}
  if(STV.list==='vault'){stVaultPaint(hd,box);return;}
  /* the person's own draft is not read onto a worked example's page */
  var p=showOnly()?null:ST_PARSED,n=p?p.imprints.length:0,o='';

@@ -699,13 +699,14 @@ var QR_PROV=(typeof WeakMap==='function')?new WeakMap():null;
    so a copy or another transport's response has none */
 function qrProvOf(response){
  return QR_PROV&&response&&typeof response==='object'?QR_PROV.get(response)||null:null;}
-function qrLocalTransport(mode,set){
+function qrLocalTransport(mode,set,peak){
  var m=mode==='audio'?'audio':'text', s=typeof set==='string'&&set?set:null, last=null, refused=false;
+ var pk=Number.isSafeInteger(peak)?peak:undefined; /* the person's 0 to 10 as a peak band, bound here by the host and never sent */
  function transport(req,signal){
   return Promise.resolve().then(function(){
    if(signal&&signal.aborted)throw Error('cancelled');
    if(typeof qrCompose!=='function')throw Error('generator-unavailable');
-   var out=qrCompose(req,{mode:m,set:s});
+   var out=qrCompose(req,{mode:m,set:s,peak:pk});
    if(!out){refused=true;throw Error('generation-failed');}
    if(signal&&signal.aborted)throw Error('cancelled');
    if(QR_PROV)QR_PROV.set(out.response,out.prov);
@@ -729,8 +730,8 @@ var QR_SAFE_TALLY={};
    install inside eight words, each of his lines once a run, and the
    rendered statement what the native pass says. Since 4 December it also
    asks qrSafetyCheck of every row, after qrRuleCheck. Anything else is false. */
-function qrRuleReviewer(mode,set){
- var m=mode==='audio'?'audio':'text', s=typeof set==='string'&&set?set:null;
+function qrRuleReviewer(mode,set,peak){
+ var m=mode==='audio'?'audio':'text', s=typeof set==='string'&&set?set:null, pk=Number.isSafeInteger(peak)?peak:undefined;
  return function(payload,signal){
   return Promise.resolve().then(function(){
    try{
@@ -743,14 +744,14 @@ function qrRuleReviewer(mode,set){
     else if(v===1){dose=1;req={version:1,requestId:payload.requestId,text:payload.text,
      keys:payload.lines.map(function(r){return r.key;})};}
     else return false;
-    var out=qrCompose(req,{mode:m,set:s});
+    var out=qrCompose(req,{mode:m,set:s,peak:pk});
     if(!out||out.response.lines.length!==payload.lines.length)return false;
     var spent={};
     for(var i=0;i<payload.lines.length;i++){
      var row=payload.lines[i], mine=out.response.lines[i], pass=v===2?row.pass:0;
      if(!mine||mine.key!==row.key||mine.tail!==row.tail)return false;
      var pv=out.prov[row.key+'|'+pass];
-     if(!qrRuleCheck({key:row.key,pass:pass,tail:row.tail},pv,dose,m))return false;
+     if(!qrRuleCheck({key:row.key,pass:pass,tail:row.tail},pv,dose,m,pk))return false;
      /* AND THEN WHETHER IT CAN BE SHOWN, 4 December (qrSafetyCheck,
         engine/qrgen.js). One row refused refuses the run: dropping it and
         keeping the rest would charge for lines the person never saw, and
@@ -1025,7 +1026,7 @@ function qrAllSaid(profile,pick){
   return CHAN.every(function(c){return meterNext(profile,n.i,c[0]+c[2])<0;});});}
 /* the plan Go and Begin both open: checked, picked, and the screen held on
    ready. A refusal is said and answers its code; a pass answers the words. */
-function qrOpen(text,ids,limit,going,total){
+function qrOpen(text,ids,limit,going,total,marks){
  var ready=qrGoReady(CURP,(ids||[]).length,text);
  if(!ready.ok){status(ready.why,'fail');return {code:'not-ready'};}
  var t=qrPlain(text,1200);
@@ -1037,12 +1038,42 @@ function qrOpen(text,ids,limit,going,total){
   relClose();status(qrStartSay(why),'fail');return {code:why==='spent'?'spent':'plan'};}
  /* the Quick page's Patterns slider is a total: the dose is its share of this plan's lanes */
  if(total!=null){if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=relDoseFor(RUN.plan.length,total);}
- RUN.qrReady=Object.freeze({text:t,ids:(ids||[]).slice(),limit:limit,going:going,total:total});
+ var mk=qrMarksClean(marks);
+ RUN.qrReady=Object.freeze({text:t,ids:(ids||[]).slice(),limit:limit,going:going,total:total,marks:mk});
+ RUN.qrMarks=mk.length?Object.freeze({text:t,marks:mk}):null;
  relRender();
  return {t:t};}
-function qrReady(text,ids,limit,total){return !!qrOpen(text,ids,limit,false,total).t;}
-function qrGo(text,ids,limit,total){
- var o=qrOpen(text,ids,limit,true,total);
+function qrReady(text,ids,limit,total,marks){return !!qrOpen(text,ids,limit,false,total,marks).t;}
+/* THE MARKS A PRESS CARRIES, 21 December, owner ruling (Journal marks): the feeling, the person's own
+   0 to 10 for it and the words it is about, one row per marked sentence, each as the Journal read or
+   the person set it. A score is a number from 0 to 10 or null (never a default), a subject is the
+   person's verbatim words or empty, and the seat names the colour. Cleaned here once, so nothing
+   downstream trusts the caller. */
+function qrMarksClean(marks){
+ if(!Array.isArray(marks))return [];
+ return marks.map(function(m){
+  if(!m||typeof m!=='object')return null;
+  var f=qrPlain(m.feeling,40); if(!f)return null;
+  var sc=(typeof m.score==='number'&&isFinite(m.score)&&m.score>=0&&m.score<=10)?m.score:null;
+  return Object.freeze({feeling:f,score:sc,subject:qrPlain(m.subject,160)||'',band:typeof m.band==='string'?m.band:''});}).filter(Boolean).slice(0,8);}
+/* the strongest mark: the highest score, a mark with no score only when none has one */
+function qrTopMark(marks){
+ var top=null; (marks||[]).forEach(function(m){if(!top||(m.score!=null&&(top.score==null||m.score>top.score)))top=m;});
+ return top;}
+/* THE COLOUR BAR, drawn the same on the ready pop-up and on the closing card: the feeling's seat colour
+   filled to the person's own score of ten, the score beside it, and nothing else. No mark with a score
+   draws no bar. */
+function qrMarkBar(marks){
+ var m=qrTopMark(marks); if(!m||m.score==null)return '';
+ var col=(typeof seatCol==='function'&&m.band)?seatCol(m.band):'#2F6E92', n=Math.round(m.score*10)/10;
+ return '<div class="mk-bar" role="img" aria-label="'+esc(m.feeling)+', '+n+' out of 10" data-score="'+n+'">'
+  +'<i style="--c:'+esc(col)+';--w:'+(n*10)+'%"></i><b>'+n+'</b></div>';}
+/* the same bar under the person's quote on the closing card, from the run's own marks; no marks, nothing */
+function qrMarkClosing(){
+ var m=RUN&&RUN.qrMarks; if(!m||!qrMarkBar(m.marks))return '';
+ return '<div class="rel-mk"><div class="rel-mkq">\u201C'+esc(m.text)+'\u201D</div>'+qrMarkBar(m.marks)+'</div>';}
+function qrGo(text,ids,limit,total,marks){
+ var o=qrOpen(text,ids,limit,true,total,marks);
  if(!o.t)return Promise.resolve(qrFail(o.code));
  var t=o.t, runId=RUN.id, profile=CURP, scope='device:'+runId;
  /* THE VOICE DECIDES THE MODE, AT THE PRESS AND NEVER AFTER, 4 December. With
@@ -1056,7 +1087,7 @@ function qrGo(text,ids,limit,total){
     Speed and the binaural tone carry nothing off the device and need no
     such fence. */
  var mode=(typeof relVoiceOn==='function'&&relVoiceOn())?'audio':'text';
- var tr=qrLocalTransport(mode,null), usage=qrUsage(tr,runId,profile), j=null;
+ var peak=qrPeakOf((qrTopMark(qrMarksClean(marks))||{}).score), tr=qrLocalTransport(mode,null,peak), usage=qrUsage(tr,runId,profile), j=null;
  function context(){return RUN.open&&RUN.id===runId&&CURP===profile?{run:RUN,profile:profile,scope:scope}:null;}
  function mount(h){
   /* the token: this run's reservation, review and claim all came back */
@@ -1067,7 +1098,7 @@ function qrGo(text,ids,limit,total){
     if(QR_JOURNEY===j)QR_JOURNEY=null;
     if(out.ok&&out.status==='committed'&&typeof render==='function')render();
     return qrEndSay(out,usage);});},{voice:mode==='audio'});}
- j=qrAuthorizedTextJourney(context,usage,qrRuleReviewer(mode,null),mount,null);
+ j=qrAuthorizedTextJourney(context,usage,qrRuleReviewer(mode,null,peak),mount,null);
  QR_JOURNEY=j;
  return j.start('qr-'+runId,t).then(function(out){
   if(!out.ok&&QR_JOURNEY===j){QR_JOURNEY=null;RUN.qrAuth=null;
@@ -1226,7 +1257,7 @@ function qrPanelBind(host,readProfile,readIds){
    preferences the ordinary Release row writes (relAudioSet); Patterns is
    QPG.total, the most lines the session says, snapping to REL_DOSES; the run's dose is its share of the plan's lanes (relDoseFor).
    ============================================================ */
-var QPG={text:'',total:100};
+var QPG={text:'',total:100,marks:null,marksText:''};
 var QPG_BOLT='<svg class="gl" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.3 2.2L10.9 4.8L5.2 12.4L4.7 12.8L5.3 14.5L11 14.4L10.5 14.2L10.3 13.6L9.3 20.9L9.6 22.3L11.1 21.6L17.1 13.4L19.2 10.7L18.6 9.2L12.9 9.7L12.4 9.8L12.3 9.9L12.1 10.2L12.3 10.5L12.4 10.6L17.9 11.2L17.4 10L17 10.7L14.9 13.6L9.8 20.6L10.8 20.5L11.2 21.2L12.4 13.9L12.2 12.6L11 12.3L6.1 12.3L6.2 12.3L6.7 13.6L6.7 13.5L12.6 5.7L14.4 2.8L14.4 2.5L14.2 2.1L13.7 2Z" fill="#624E01"></path><path d="M11.7 13.3L12.3 13.2L12.6 12.9L13 12.3L13.4 11.2L13.4 10.6L13.3 10.4L13.2 10.4L12.6 10.7L12 11.2L11.6 11.8L11.3 12.6L11.5 13.3L11.6 13.4Z" fill="#917401"></path></svg>';
 var QPG_IC={
  book:'<path d="M3 9.2c3.2-.7 6.3-.2 9 1.7 2.7-1.9 5.8-2.4 9-1.7v10.3c-3.2-.7-6.3-.2-9 1.7-2.7-1.9-5.8-2.4-9-1.7zM12 10.9v10.3"/><path d="M9.6 5.9a3.4 3.4 0 014.8 0M7.4 3.7a6.5 6.5 0 019.2 0"/>',
@@ -1268,8 +1299,13 @@ function qpgIds(text){
 function qpgGenerate(){
  var box=document.getElementById('qpg-text'); if(!box)return;
  QPG.text=box.value;
- var t=qrPlain(box.value,1200);
- if(!t){status(qrStartSay('input'),'fail'); box.focus(); return;}
+ /* banked marks ride with the words they were made from, and only while the box still holds exactly those words */
+ qpgRun(box.value,(QPG.marks&&box.value===QPG.marksText)?QPG.marks:null,box);}
+/* THE PRESS, for any words: the box's own Generate, and the Journal's (j3Generate), which hands the bold words
+   and the marks it read. box is the page's text box when there is one. */
+function qpgRun(raw,mkUse,box){
+ var t=qrPlain(raw,1200);
+ if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
  var ids=qpgIds(t);
@@ -1283,9 +1319,9 @@ function qpgGenerate(){
   relPick(ids,{quickLimit:qrPanelLimit()});
   if(!RUN.open)return;
   if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=relDoseFor(RUN.plan.length,QPG.total);
-  RUN.qrReady=Object.freeze({text:t,ids:ids.slice(),limit:undefined,going:false,total:QPG.total});
+  var qmk=qrMarksClean(mkUse); RUN.qrReady=Object.freeze({text:t,ids:ids.slice(),limit:undefined,going:false,total:QPG.total,marks:qmk}); RUN.qrMarks=qmk.length?Object.freeze({text:t,marks:qmk}):null;
   relRender();
- } else if(!qrReady(box.value,ids,undefined,QPG.total))return;
+ } else if(!qrReady(raw,ids,undefined,QPG.total,mkUse))return;
  /* Voice on opens the microphone with the pop-up, so Begin can be said (relListenOpen) */
  if(RUN.open&&typeof relListenOpen==='function')relListenOpen();
  /* the press is over: focus goes to Begin, so no hint from this button stays up over the pop-up */
@@ -1369,6 +1405,7 @@ function qrPopHtml(rq){
   +'<button type="button" class="qpop-rb qpop-x" id="relx" title="Close. Nothing is started or charged." aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.7 8.7l6.6 6.6M15.3 8.7l-6.6 6.6"/></svg></button>'
   +'<div class="qpop-hello">Hello'+(nm?', '+esc(nm):'')+'.</div>'
   +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span class="qpop-lead">Releasing</span> <span class="qpop-q">\u201C'+esc(rq.text)+'\u201D</span></div>'
+  +qrMarkBar(rq.marks)
   +'<ol class="qpop-rows">'+rows.map(function(r){
     return '<li><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#1B1714" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')+'</ol>'
   +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+'>'+tm+'</b></div>'

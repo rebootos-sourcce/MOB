@@ -181,7 +181,8 @@ ok('the title sits inside the flat red block, above the field',/<div class="qr-b
 const goBody=qr.slice(qr.indexOf('function qrGo('),qr.indexOf('function qrPanelLimit('));
 ok('qrGo reads one mode off relVoiceOn and hands it to generator, reviewer and mount',
  /var mode=\(typeof relVoiceOn==='function'&&relVoiceOn\(\)\)\?'audio':'text';/.test(goBody)
- &&goBody.includes('qrLocalTransport(mode,null)')&&goBody.includes('qrRuleReviewer(mode,null)')
+ /* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme. The person's 0 to 10 binds a peak band into both, next to the mode and the set. */
+ &&goBody.includes('qrLocalTransport(mode,null,peak)')&&goBody.includes('qrRuleReviewer(mode,null,peak)')
  &&goBody.includes("{voice:mode==='audio'}")&&!/qrLocalTransport\('text'|qrRuleReviewer\('text'/.test(goBody));
 
 /* P0, 7 December: typed words that reach no address are not the same as an

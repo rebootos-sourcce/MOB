@@ -1069,11 +1069,16 @@ function scanStoryRaw(text){
     rounded, and rounding here would fold "fairly" back into the plain word. */
  var mods=Object.keys(LEXMOD).sort(function(a,b){return b.length-a.length;});
  hits.forEach(function(h){
-  if(h.amt==null||(h.kind!=='word'&&h.kind!=='phrase'))return;
+  /* 21 December, owner ruling (Journal marks): an adjective hit (ADJ2CHG) takes its degree word
+     too, so "really angry" marks "really". It carries the word and where it sits; it has no
+     amount of its own to scale, so its amt stays as it was. modAt is the degree word's first
+     letter in the same normalised copy a hit's at is read in. */
+  if(h.kind!=='word'&&h.kind!=='phrase'&&h.kind!=='adj')return;
   var before=src.slice(0,h.at+1);
   for(var i=0;i<mods.length;i++){
    if(before.slice(-(mods[i].length+2))===' '+mods[i]+' '){
-    h.mod=LEXMOD[mods[i]]; h.modw=mods[i]; h.amt=h.amt*h.mod; break;}}});
+    h.mod=LEXMOD[mods[i]]; h.modw=mods[i]; h.modAt=h.at-mods[i].length;
+    if(h.amt!=null)h.amt=h.amt*h.mod; break;}}});
  /* THE PLACE WORD, 20.H2, see SOMA_PLACE above. A sensation word moves to
     the seat of the nearest place word in its own clause, counted in words,
     and not across a comma (wordsOf's g). Measured on every string the
@@ -1678,10 +1683,13 @@ function marksOf(t,p){
    neg:!!h.neg, negFrom:(h.neg&&h.negAt!=null&&nm.map[h.negAt+1]!=null)?nm.map[h.negAt+1]:null,
    other:!!h.other, unclear:!!h.unclear,
    whoFrom:(h.other&&h.whoAt!=null&&nm.map[h.whoAt+1]!=null)?nm.map[h.whoAt+1]:null,
+   mod:(h.mod==null?null:h.mod), modw:h.modw||null, modS:null, modE:null,
    origin:h.origin||null, originWho:h.originWho||null,
    originFrom:(h.origin&&h.originAt!=null&&nm.map[h.originAt+1]!=null)?nm.map[h.originAt+1]:null,
    originCat:h.originCat||null});
-  if(h.question)raw[raw.length-1].question=true;});
+  if(h.question)raw[raw.length-1].question=true;
+  if(h.modw&&h.modAt!=null&&nm.map[h.modAt]!=null&&nm.map[h.at-1]!=null){
+   raw[raw.length-1].modS=nm.map[h.modAt]; raw[raw.length-1].modE=nm.map[h.at-1]+1;}});
  raw.sort(function(a,b){return a.s-b.s||(b.e-b.s)-(a.e-a.s);});
  var keep=[], last=-1;
  raw.forEach(function(m){
@@ -1690,6 +1698,7 @@ function marksOf(t,p){
    if(pv&&m.fet&&!pv.fet)pv.fet=m.fet;
    if(pv&&m.band&&!pv.band){pv.band=m.band;pv.coh=m.coh;}
    if(pv&&m.amt!=null&&pv.amt==null)pv.amt=m.amt;
+   if(pv&&m.modw&&!pv.modw){pv.mod=m.mod;pv.modw=m.modw;pv.modS=m.modS;pv.modE=m.modE;}
    return;}
   /* SK6, 19 November, ai-director's own read of the code confirmed the
      fix and corrected two things in the first draft of it: a charge-only
@@ -1703,6 +1712,11 @@ function marksOf(t,p){
      live build, not the ~60 first guessed. */
   m.seat=(m.band&&m.band!=='coherent')?m.band:(m.kind==='adj'?(PATHSEAT[m.charge]||null):null);
   m.bn=m.seat?K2BAND[m.seat]:null;
+  /* THE 0 TO 10 THE ENGINE READ for this word: the word's own amount, degree word
+     included, on the same divide-by-three and cap of ten that parseStory reads a seat
+     with (the line "the intensity curve is 0-30ish"). Null when the hit has no amount
+     (an adjective nothing else weighed): never a default number. */
+  m.score=(m.amt==null)?null:Math.round(Math.min(10,m.amt/3)*10)/10;
   keep.push(m); last=m.e;});
  keep.forEach(function(m,i){m.i=i;});
  return keep;}
@@ -1760,6 +1774,75 @@ function storySay(text,p){
  out.sort(function(a,b){return a.s-b.s;});
  out.forEach(function(r){r.marks.sort(function(a,b){return a.s-b.s;});});
  return out;}
+/* WHAT A FEELING IS ABOUT, 21 December, owner ruling (Journal marks): "voice small and
+   ashamed", "tired of asking family permission to live". The person's own words, cut out
+   of the same clause the feeling sits in (clauseFloor to clauseCeil), letter for letter:
+   this never rewrites, never joins two stretches and never adds a word, so what it returns
+   is always t.slice(s,e) of what was typed. Empty when the clause says no subject.
+
+   Two shapes, in this order. (1) After the feeling, led by a word that carries a subject
+   ("tired OF asking ...", "scared WHEN my boss decides ...", "angry ABOUT the rent",
+   "ashamed THAT I ..."), or straight after a mark that itself ends in "of". (2) Before the
+   feeling, in the stretch it was said with: "I keep my voice small and feel ashamed" gives
+   "voice small". Of several stretches the last one that opens on "I" or "we" is taken, so
+   "I kept my voice small, the way I did when I was nine, and I felt ashamed" still gives
+   "voice small". The pronoun, the verb it carries ("keep", "kept", "have") and the "my"
+   after them are the sentence's scaffolding and are cut off the front; nothing else is.
+   m is a mark of marksOf (it carries at, s, e and the degree word's modS). Returns
+   {s,e,text} in the raw letters, or null. */
+var SUBJ_AFTER=/^(of|about|at|that|because|with|by|over|for|when|if|after|before|since|whenever|to)\s+/i;
+var SUBJ_TRAIL=/\s+(?:and|but|so|then|because|which|that|while)?\s*(?:i|i'm|im|i am|i was|i feel|i felt|i'm feeling|i am feeling|feel|felt|feeling|am|was|is|are|it makes me|makes me|made me|and)$/i;
+var SUBJ_PRON=/^(?:i|we|i'm|im|i've|ive|i'd|id|i'll|ill)\s+/i;
+var SUBJ_VERB=/^(?:am|was|keep|kept|keeping|have|had|has|get|got|getting|hold|held|holding|feel|felt|always|never|still|just|really|constantly|often|only|am\s+still)\s+/i;
+var SUBJ_DET=/^(?:my|the|a|an|our|his|her|their|your)\s+/i;
+function subjectOf(text,m){
+ text=String(text||''); if(!m||m.at==null||m.s==null)return null;
+ var nm=normMap(text), f=clauseFloor(text,nm,m.at), c=clauseCeil(text,nm,m.at);
+ var rs=(f>=0&&nm.map[f+1]!=null)?nm.map[f+1]:0;
+ var re=(c<nm.s.length&&nm.map[c]!=null)?nm.map[c]:text.length;
+ while(rs<re&&/\s/.test(text.charAt(rs)))rs++;
+ while(re>rs&&/[\s.!?;:,]/.test(text.charAt(re-1)))re--;
+ if(re<=rs||m.s<rs||m.e>re)return null;
+ var from=(m.modS!=null&&m.modS>=rs&&m.modS<m.s)?m.modS:m.s;
+ function cut(a,b){ /* trim, and return {s,e} or null */
+  while(a<b&&/[\s,]/.test(text.charAt(a)))a++;
+  while(b>a&&/[\s.!?;:,]/.test(text.charAt(b-1)))b--;
+  return b>a?{s:a,e:b}:null;}
+ function words(x){return text.slice(x.s,x.e).split(/\s+/).length;}
+ /* (1) after the feeling */
+ var rt=cut(m.e,re), endsOf=/\sof$/i.test(text.slice(from,m.e));
+ if(rt){
+  var seg=text.slice(rt.s,rt.e), lead=SUBJ_AFTER.exec(seg), x=null;
+  if(lead){ x=cut(rt.s+lead[0].length,rt.e); }
+  else if(endsOf){ x=rt; }
+  if(x){
+   var tail=text.slice(x.s,x.e), k=/\s+(?:and|but)\s+(?:i|i'm|im)\b/i.exec(tail);
+   if(k)x=cut(x.s,x.s+k.index);
+   if(x){ var w=text.slice(x.s,x.e).split(/\s+/); if(w.length>12)x=cut(x.s,x.s+w.slice(0,12).join(' ').length);
+    if(x)return {s:x.s,e:x.e,text:text.slice(x.s,x.e)}; } } }
+ /* (2) before the feeling */
+ var lt=cut(rs,from); if(!lt)return null;
+ var guard=0, lstr=text.slice(lt.s,lt.e);
+ while(guard++<4&&SUBJ_TRAIL.test(lstr)){ lstr=lstr.replace(SUBJ_TRAIL,''); }
+ lstr=lstr.replace(/\s+(?:and|but|so|then|because)$/i,'');
+ var le=lt.s+lstr.length; lt=cut(lt.s,le); if(!lt)return null;
+ /* the stretches, each with where it starts in the text */
+ var parts=[], re2=/\s*,\s*|\s+(?:and|but|because|so)\s+/gi, at=lt.s, mm, whole=text.slice(lt.s,lt.e), pos=0;
+ while((mm=re2.exec(whole))){ parts.push([lt.s+pos,lt.s+mm.index]); pos=mm.index+mm[0].length; }
+ parts.push([lt.s+pos,lt.e]);
+ var pick=null;
+ for(var i=parts.length-1;i>=0;i--){ var q=cut(parts[i][0],parts[i][1]); if(q&&SUBJ_PRON.test(text.slice(q.s,q.e))){pick=q;break;} }
+ if(!pick){ for(var j=parts.length-1;j>=0;j--){ var q2=cut(parts[j][0],parts[j][1]); if(q2){pick=q2;break;} } }
+ if(!pick)return null;
+ var a=pick.s, b=pick.e, t2=text.slice(a,b), had=false, r;
+ while((r=SUBJ_PRON.exec(text.slice(a,b)))){ a+=r[0].length; had=true; if(a>=b)break; }
+ if(had){
+  var g2=0; while(g2++<4&&a<b&&(r=SUBJ_VERB.exec(text.slice(a,b)))){ a+=r[0].length; }
+  if(a<b&&(r=SUBJ_DET.exec(text.slice(a,b)))&&a+r[0].length<b)a+=r[0].length; }
+ var x2=cut(a,b); if(!x2)return null;
+ /* a stretch that is only a scaffold word is no subject */
+ if(/^(?:i|we|me|it|that|this|so|very|really|feel|felt|am|was)$/i.test(text.slice(x2.s,x2.e)))return null;
+ return {s:x2.s,e:x2.e,text:text.slice(x2.s,x2.e)};}
 /* WHAT WAS READ AND NOT COUNTED, quoted in the letters the person typed, each
    stretch once. Said with a no (S1), from its no to its word. About someone
    else (S2), from the person to the word, and unclear apart from it, because

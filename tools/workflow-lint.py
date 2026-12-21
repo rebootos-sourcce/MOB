@@ -352,6 +352,8 @@ BROWSER = {
 # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js).
 # Real Chromium, in deploy.yml's gates-browser matrix in the same change.
     'journal3':      ('node tests/journal3.js', 20),
+# The Journal's marks, 21 December, owner ruling (tests/journalmarks.js). Real Chromium, in deploy.yml's gates-browser matrix in the same change.
+    'journalmarks':  ('node tests/journalmarks.js', 20),
     'cqunified':     ('node tests/cqunified.js', 20),
 # Compass and Achievements Phase 2, 6 December (ca-40): the Achievements page
 # in a real browser. Wired into deploy.yml's gates-browser matrix in the same

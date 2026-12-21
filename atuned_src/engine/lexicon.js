@@ -139,7 +139,7 @@ var LEX={
     left alone for a ruling: detached, disconnected and hollow at the crown,
     unheard, voiceless, choked, tense and tensed at the throat, nervous and
     anxious at the root. Key order is unchanged. */
- angry:['solar',18],furious:['solar',24],hate:['solar',22],ashamed:['solar',20,'Shame'],humiliated:['solar',24,'Shame'],
+ angry:['solar',20],furious:['solar',24],hate:['solar',22],ashamed:['solar',20,'Shame'],humiliated:['solar',24,'Shame'],
  defensive:['solar',16],blamed:['solar',18],stupid:['solar',20,'Shame'],worthless:['solar',26,'Shame'],
  embarrassed:['solar',16,'Shame'],guilty:['solar',18,'Shame'],
  /* heart */
@@ -839,7 +839,7 @@ var LEXSYN={
   'beat me','beats me','beat me up','slapped me','punched me','kicked me',
   'threatened me','threatens me','in danger'],
  /* anger, at the solar plexus */
- angry:['annoyed','irritated','frustrated','frustrating','frustration','pissed off',
+ angry:['annoyed','irritated','frustrated','frustrating','frustration','pissed off','pissed',
   'mad at','so mad','really mad','got mad','mad with','lost my temper','losing my temper'],
  furious:['enraged','outraged','incensed','fuming','irate','raging'],
  shouted:['shouting','shouts at','screamed at','screams at','yells at','swore at','swears at',
