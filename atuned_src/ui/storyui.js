@@ -9288,7 +9288,7 @@ function stHush(on){
      channel because the pill's look is the design thread's, and is taken
      down when the hold lifts, only if it is still the line on screen. Not
      under the safety door, which says its one line and nothing beside it. */
-  if(ST_WANT_LISTEN&&!stSafe()&&!stFailShown())status(ST_HUSH_SAY);
+  /* 21 December, owner: the text box at the bottom is gone. The hold is still on, the pill's own state is the design thread's, and nothing is written to the status bar for it. */
   if(ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;
