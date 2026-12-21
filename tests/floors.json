@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 21 December: phone390 49, for tests/phone390.js, the night QA of 21 December (QA-1, 2, 4, 5, 6): the Compass rail at 390 has its 21 rows at the tap floor and a press on stations 3, 8, 14 and 21 selects them (the rail was 0px tall and the Insight card drew over rows 2 to 21), Quick at 390 sits inside the screen with the dose slider pressable at both ends and the middle, the Ritual Level pills and week blocks are readable (tiles stacked, the week scrolls inside its frame), Quick has a drawn, tappable door as the first line of the open phone menu, and at 1920 a tooltip takes no click from the row under it (six Compass rows pressed in order all select). Read off one green run, 49 passed, 0 failed. Against trunk 4cd6ecf96 the gate fails 31 checks by name.",
     "Raised 21 December: insightrail 125 to 126, READING322 (owner rule 322): the Insight reading on Field, Body and Avatar is text only (no svg, img or ring inside it), its paragraphs 17 px, words on Sofia, and no digits in the Field and Body readings. Proved red on the build before the change (124 passed, 2 failed: 16.05 px and one icon). The Avatar reading still quotes figures and the Compass draws station icons; both named open.",
     "Raised 21 December: insightrail 124 to 125, PLATE (1920): the Summary, Intake, Analytics, Achievements, Energetics and Games wear the approved Insight plate, read against the Field (header bar height, the word at 20 px and up, no old document icon, the CQ door as the dark button with its lens, the plate grid). Proved red first: the same build with the plate lists cut back to the four pages that had it reads 124 passed, 1 failed, by name. The EVERYWHERE check now sees the Insight frame through its header, since the plate draws the frame as display:contents. Nothing lowered, nothing let off.",
     "Added 21 December: avr14 52, for tests/avr14.js block 1 (Avatar R14 item AU1, owner rules 326 and 327: each aura band is its seat's share of openness, o = 1 - resistance, p = o / sum(o), thickness 12 x level x p, the weakest innermost, no minimum width, a seat with no data no band, an unread profile no aura): the maths on two seats (.2 and .8), seven seats summing to one, all closed, an unknown seat, a single dominant seat with no floor and a tie; aura.weights and aura.level untouched; Sofia at 13.8 to 14.6 percent each; the seven painted bands each share x T x the figure unit and touching; the colour at each band's centre across the outer thigh; the dark Crown drawn dimmer than the Root; the old ring hidden; at 1920 and 1440. Read off a green local run, 52 passed, 0 failed. Red on trunk (no AVSF, the page throws) and on a scratch copy with equal steps (2 failed). Wired into deploy.yml gates-browser and tools/workflow-lint.py BROWSER.",
@@ -335,6 +336,7 @@
     "fieldwash": 18,
     "navpour": 110,
     "compass": 86,
+    "phone390": 49,
     "bodyrail": 194,
     "storycq": 105,
     "journal3": 50,

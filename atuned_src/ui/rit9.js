@@ -760,6 +760,14 @@ function rit9Css(){
   '.r9-bk.r9-miss{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c);color:#fff;border:0;background-image:none;outline-offset:1px;opacity:.85}',
   '.r9-bk.r9-ahead{opacity:.82}',
   '.r9-empty{margin:calc(16*'+u+') 0 0;font-size:calc(13*'+u+');color:#C5CED2}',
+  /* THE PHONE, night QA 21 December. Three tiles side by side left each Level pill 27 pixels
+     and broke "Level 1" in two, and seven day columns of 35 left a block's name one letter
+     group to a line. The tiles stack one to a row, and the week keeps a readable column
+     (64 pixels a day) and scrolls sideways inside its own frame. */
+  '@media (max-width:720px){.r9-tiles{grid-template-columns:minmax(0,1fr)}',
+  ' .r9-seg{white-space:nowrap;font-size:12px}',
+  ' .r9-grid{grid-template-columns:44px repeat(7,minmax(64px,1fr));overflow-x:auto;-webkit-overflow-scrolling:touch}',
+  ' .r9-bk{overflow-wrap:break-word}}',
   /* the right rail: one card, Accountability */
   /* THE CARD IS SCALED BY THE HEIGHT'S FACTOR WHERE THE HEIGHT IS SHORTER.
      The comp's card fills the rail top to foot at 1440 by 900, and the rail
