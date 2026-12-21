@@ -163,6 +163,7 @@ var EnvFX=(function(){
    the Body and, from round 2 of the Avatar, the Avatar; every other page keeps its flat ground. */
 var ENVBG={w:0,h:0,key:''};
 function envStagePaint(r){
+ if(typeof AVSF!=='undefined')AVSF.paint(r);
  if(typeof EnvFX==='undefined')return;
  var st=document.getElementById('stage'); if(!st)return;
  var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
