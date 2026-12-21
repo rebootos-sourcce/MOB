@@ -159,6 +159,6 @@ async function open(browser, W, H, who) {
     await q.cx.close();
   }
   await browser.close();
-  console.log('\n' + (n - fails.length) + ' of ' + n + ' checks hold');
-  if (fails.length) { console.log('\nFAILED:\n - ' + fails.join('\n - ')); process.exit(1); }
+  console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
+  if (fails.length) { console.log('FAILED:\n  ' + fails.join('\n  ')); process.exit(1); }
 })().catch(e => { console.error(e); process.exit(1); });
