@@ -151,6 +151,7 @@ BROWSER = {
     'ownbirth': ('node tests/ownbirth.js', 20),
     'insightread': ('node tests/insightread.js', 20),
     'compass': ('node tests/compass.js', 20),
+    'phone390': ('node tests/phone390.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
     'insharm': ('node tests/insharm.js', 20),
