@@ -28,11 +28,15 @@
    email and takes no username anywhere, so a field it ignores was a
    question asked for nothing and an answer thrown away in silence.
 
-   Log in no longer lets anything through. A door that now checks
-   needs a way past it that does not, or a person with no network or
-   no account is locked out of an instrument that runs entirely on
-   their own device: Continue without an account is that way, and it
-   is exactly what pressing Log in used to do.
+   Log in no longer lets anything through, and there is no way past it
+   that does not check. This paragraph said a door that checks needs one,
+   or a person with no network or no account is locked out of an
+   instrument that runs on their own device, and Continue without an
+   account was that way. It went on 12 November, and on 21 December the
+   corner Skip went with it, on his word: every new person goes through
+   the funnel, the quiz and an account. The cost is named once: a new
+   person with no network cannot get in. A session already held still
+   walks straight in, offline too, because authSession reads the device.
 
    And a session that is already held skips the door, loginBoot
    below. A login screen shown to somebody who is signed in asks for
@@ -57,24 +61,28 @@
    the default is to show the door, his own words this round: "if
    it's not pressed, then it goes to the sequence." */
 var LOGIN={open:false,reset:false,busy:false,signup:false};
-/* THE DEVELOPER SKIP. His words: "have a switch for that loading
-   screen to turn onboarding tutorial off, so I can just bypass
-   straight to the dashboard, just put it as a developer button, on
-   the upper right hand corner. And if it's pressed, it's just skips."
-
-   Two doors to the same flag, so a person testing this by hand and a
-   gate testing it by script use the one switch: the button in the
-   boot sheet's own corner, and ?dev=1 on the file's own URL, which is
-   how the gate suite reaches the instrument without meeting the door
-   first, the same way a developer's own press would. Read once, at
-   load, because the boot sheet the button lives on is gone within a
-   second of the page settling and nothing after that should still be
-   asking the URL. This flag alone still means "skip the door and the
-   sequence entirely," unchanged, and every browser gate still reaches
-   the instrument through it. */
+/* THE DEVELOPER SKIP, LOCAL ONLY. It had two doors to one flag: the
+   Skip button in the boot sheet's corner and ?dev=1 on the address.
+   Both were open to every visitor on atuned.world, and the flag also
+   opens the graph editor (ui/grapheditor.js geOn), so a stranger who
+   pressed the corner, or typed ?dev=1, got past the account door and
+   into a developer tool. On 21 December he ruled the button removed.
+   The flag stays for one reason: the browser gates and tools/monitor.js
+   and tools/shots.js open the build from a file or a local server with
+   ?dev=1 to reach the instrument without meeting the door, and
+   hundreds of checks stand on that. So it is read only where a
+   stranger cannot be: a file opened off disk, or localhost and
+   127.0.0.1, which a stranger's browser never visits on its own. On
+   any other origin ?dev=1 is a query string that means nothing.
+   tests/nodoor.js holds both sides, served on a non local origin.
+   Read once, at load. */
 var DEV_SKIP=false;
 (function(){
- try{ DEV_SKIP=/(?:^|[?&])dev=1(?:&|$)/.test(location.search||''); }catch(e){}
+ try{
+  var pr=location.protocol, h=location.hostname;
+  var home=pr==='file:'||h==='localhost'||h==='127.0.0.1';
+  DEV_SKIP=home&&/(?:^|[?&])dev=1(?:&|$)/.test(location.search||'');
+ }catch(e){}
 })();
 /* A PASSWORD SUGGESTION IS A LOCAL ONE. Sixteen characters, one from
    each of four sets, the rest filled from all four combined and
@@ -470,11 +478,3 @@ function loginEnter(){
    status('This browser would not save. The first run will open again.','fail'); }
  if(typeof tabLandFirst==='function')try{ tabLandFirst(); }catch(e){}
  if(typeof render==='function')render();}
-/* THE BUTTON ITSELF ONLY NEEDS TO EXIST. ui/panels.js's own skip listener
-   sits on document with {capture:true} and stops every pointerdown from
-   ever reaching a listener registered on the button, on purpose, so a
-   press that skips the sheet can never also act on the tab strip under
-   it; a pointerdown handler wired here would never fire. What sets the
-   flag is that same listener in panels.js, reading e.target.id==='devskip'
-   for both a pointer press and a keyboard one, since it is the one place
-   already answering both. */

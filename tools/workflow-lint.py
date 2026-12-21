@@ -269,6 +269,8 @@ BROWSER = {
 # the knowledge base, approved round 6 (ui/kbtable.js), 20 December
 # (tests/kbrail.js), replacing kbtable. Report only until three green runs.
     'kbrail':        ('node tests/kbrail.js', 40),
+# the Imprints page, approved round 11 (rule 197), 21 December (tests/imprints11.js).
+    'imprints11':    ('node tests/imprints11.js', 40),
 # the law of the week (ui/ritlaw.js), 22 November (tests/ritlaw.js). Wired into
 # deploy.yml's gates-browser matrix the day it landed and left out of this
 # registry, so R2 failed gates-fast on every run from e6314a24 on.
@@ -375,6 +377,10 @@ BROWSER = {
     'voicesend':     ('node tests/voicesend.js', 20),
 # Snow is the only lighting and there is no cream, 21 December, rule 282 (tests/snowonly.js).
     'snowonly':      ('node tests/snowonly.js', 20),
+# The owner's no skip ruling, 21 December (tests/nodoor.js): the corner Skip is
+# gone and ?dev=1 is read only locally. Real Chromium, in deploy.yml's
+# gates-browser matrix in the same change.
+    'nodoor':        ('node tests/nodoor.js', 20),
 # The performance pass, 20 December. atuned.world serves atuned-slim.html now,
 # so the guard and the render watch also run on that exact file, and the
 # cloud's frame cost has a real Chromium gate (tests/cloudperf.js). Same R2
@@ -2428,6 +2434,10 @@ class Lint:
             self.ok(len(moves) == 1 and 'sha="$SHIPPED"' in moves[0] and re.search(r'-F\s+force=false\b', moves[0])
                     and not re.search(r'force=(?!false\b)|--force|\s-f\s+force', moves[0]),
                     w + 'ship must move main to the shipped sha with gh api -X PATCH ... -F force=false, never forced, so main equals live.')
+            for jn, job in (('fast', fast), ('ship', ship)):
+                cos = [x for x in steps_of(job) if str(x.get('uses', '')).startswith('actions/checkout@')]
+                self.ok(len(cos) == 1 and str((cos[0].get('with') or {}).get('fetch-depth')) == '0' and (cos[0].get('with') or {}).get('filter') == 'blob:none',
+                        w + 'the %s job must check out with fetch-depth: 0 and filter: blob:none. A shallow checkout builds stamp v1, which tools/products.js refuses.' % jn)
             self.ok(any('name=gates-pass' in r for r in runs(ship)), w + 'ship must report a check run named gates-pass before it moves main.')
 
     def run(self, other_workflows=()):

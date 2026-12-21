@@ -620,6 +620,12 @@ jobs:
           # No lighting other than Snow can be selected or stored, and no cream
           # hex or warm off-white background is in the shipped CSS (tests/snowonly.js).
           - { gate: snowonly, timeout: 20, command: node tests/snowonly.js }
+          # 21 December: no way past the door on an origin a stranger can
+          # reach. The corner Skip is gone and ?dev=1 is read only on a file,
+          # localhost and 127.0.0.1; served at atuned.world, a lookalike host
+          # and the www name, neither opens the instrument or the graph editor.
+          # Real Chromium, under a minute.
+          - { gate: nodoor, timeout: 20, command: node tests/nodoor.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -889,6 +895,9 @@ jobs:
           # the stacked rail, one column, the centre's real text, no warm ground,
           # a tooltip on every icon, the Videos plate and its pop-up.
           - { gate: kbrail, timeout: 40, command: node tests/kbrail.js }
+          # ADDED 21 December: the Imprints page, approved round 11 (rule 197), one for one with
+          # skin/imprints11: the rail, View by and its counts, the chain, the pills, the Release plate.
+          - { gate: imprints11, timeout: 40, command: node tests/imprints11.js }
           # ADDED 19 November, the affirmation engine (feature/affirmation-
           # engine): the ritual builder's Affirm door and sheet, real
           # Chromium. Newly orphaned the same way avatarpurpose was.
