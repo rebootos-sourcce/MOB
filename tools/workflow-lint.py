@@ -2438,6 +2438,10 @@ class Lint:
             self.ok(len(moves) == 1 and 'sha="$SHIPPED"' in moves[0] and re.search(r'-F\s+force=false\b', moves[0])
                     and not re.search(r'force=(?!false\b)|--force|\s-f\s+force', moves[0]),
                     w + 'ship must move main to the shipped sha with gh api -X PATCH ... -F force=false, never forced, so main equals live.')
+            for jn, job in (('fast', fast), ('ship', ship)):
+                cos = [x for x in steps_of(job) if str(x.get('uses', '')).startswith('actions/checkout@')]
+                self.ok(len(cos) == 1 and str((cos[0].get('with') or {}).get('fetch-depth')) == '0' and (cos[0].get('with') or {}).get('filter') == 'blob:none',
+                        w + 'the %s job must check out with fetch-depth: 0 and filter: blob:none. A shallow checkout builds stamp v1, which tools/products.js refuses.' % jn)
             self.ok(any('name=gates-pass' in r for r in runs(ship)), w + 'ship must report a check run named gates-pass before it moves main.')
 
     def run(self, other_workflows=()):
