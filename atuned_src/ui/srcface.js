@@ -192,7 +192,7 @@
     Dashboard toggle, which resizes #stuni without a window resize, is
     followed on the next frame. */
  function fit(){
-  const w=canvas.clientWidth, h=canvas.clientHeight; const d=Math.min(window.devicePixelRatio||1,2);
+  const w=canvas.clientWidth, h=canvas.clientHeight; const d=atuDpr(2);
   if(w===W0&&h===H0&&d===DPR) return; W0=w; H0=h; DPR=d;
   canvas.width=Math.max(1,Math.round(W0*DPR)); canvas.height=Math.max(1,Math.round(H0*DPR));
   L.width=canvas.width; L.height=canvas.height;

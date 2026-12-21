@@ -607,11 +607,11 @@
         menu." A menu entry, not a section and not a tab: it has no integer
         in TABDEF and no data-sec, so every gate that reads the bar's
         sections and tabs reads the same four and the same tabs as before.
-        The Quick page is its own later item; until it is built this opens
-        Quick Release where it lives today, its card on the Imprints page
-        (quickGo, ui/panels.js). A lightning bolt in strokes, the Solar
+        It opens the Quick page, TAB.QUICK (qpgRender, ui/quickrelease.js,
+        wired in ui/panels.js); the card on the Imprints page is unchanged.
+        A lightning bolt in strokes, the Solar
         colour the comp gives it. -->
-   <button type="button" class="qkb" id="quickgo"
+   <button type="button" class="qkb" id="quickgo" aria-pressed="false"
     title="Quick. Say what is troubling you and release it now."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.3 2.2L10.9 4.8L5.2 12.4L4.7 12.8L5.3 14.5L11 14.4L10.5 14.2L10.3 13.6L9.3 20.9L9.6 22.3L11.1 21.6L17.1 13.4L19.2 10.7L18.6 9.2L12.9 9.7L12.4 9.8L12.3 9.9L12.1 10.2L12.3 10.5L12.4 10.6L17.9 11.2L17.4 10L17 10.7L14.9 13.6L9.8 20.6L10.8 20.5L11.2 21.2L12.4 13.9L12.2 12.6L11 12.3L6.1 12.3L6.2 12.3L6.7 13.6L6.7 13.5L12.6 5.7L14.4 2.8L14.4 2.5L14.2 2.1L13.7 2Z" fill="#624E01"></path><path d="M11.7 13.3L12.3 13.2L12.6 12.9L13 12.3L13.4 11.2L13.4 10.6L13.3 10.4L13.2 10.4L12.6 10.7L12 11.2L11.6 11.8L11.3 12.6L11.5 13.3L11.6 13.4Z" fill="#917401"></path></svg><span class="sn">Quick</span></button>
    <!-- DISCOVER IS ITS OWN DOOR, 23 October. His words: "attach the Story link
         to Discover. So we're removing the word Story. We're keeping the word
@@ -878,9 +878,9 @@
        AVF-34, the team's pick open to his correction. Below 1181 the three
        columns stack, and the Avatar's Becoming view ran about 5100 pixels
        at 390: the ring, the masks, Point and Mask lent under them, the
-       work, then the whole right rail. Three panes, one showing: Avatar is
-       the ring and figure with Point and the work under it, Mask is the
-       mask stage with its Mask section, Summary is the right rail. It is
+       work, then the whole right rail. Two panes, one showing since 20
+       December, when the masks and the Point section left: Avatar is the
+       figure with the rail under it, Summary is the right rail. It is
        the app's own .seg, the segmented row the theme switch and the
        Story's sort already use, rather than a new control. It is a child of
        .mid and not of the stage, because the Summary pane hides the stage.
@@ -889,7 +889,6 @@
        drawn and the desktop grid never sees it. -->
   <nav class="seg" id="avpn" role="tablist" aria-label="Avatar panes">
    <button type="button" role="tab" data-avpn="fig" aria-pressed="true" aria-selected="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/></svg><span>Avatar</span></button>
-   <button type="button" role="tab" data-avpn="mask" aria-pressed="false" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.2 10.2c1.4-1.4 3-1.4 4 0M12.8 10.2c1-1.4 2.6-1.4 4 0"/><path d="M9 15.2c1.8 1.4 4.2 1.4 6 0"/></svg><span>Mask</span></button>
    <button type="button" role="tab" data-avpn="sum" aria-pressed="false" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg><span>Summary</span></button>
   </nav>
 
@@ -922,8 +921,8 @@
    <!-- the parts of the body sit under the overlay keys, Front | Back, 29
         November: what to show above the rule, where to look below it.
         Filled by bmRegBar (ui/map.js), only for the Body's own door. -->
-   <div class="lown" id="bmlrail"><div class="lown-hd">Overlays</div><div id="bmov" class="bm-ov bm-rail" role="group" aria-label="Overlays"></div><div id="bmregs" class="bm-parts" role="group" aria-label="Parts of the body"></div></div>
-   <div class="lown" id="cnlrail"><div class="lown-hd" id="clhead">Climb</div><div class="cn-pan cl-rail" id="clrail" role="group" aria-label="The climb"></div></div>
+   <div class="lown" id="bmlrail"><div id="bmview" class="bm-ov bm-rail" role="group" aria-label="Views"></div><div class="lown-hd">Overlays</div><div id="bmov" class="bm-ov bm-rail" role="group" aria-label="Overlays"></div><div id="bmregs" class="bm-parts" role="group" aria-label="Parts of the body"></div></div>
+   <div class="lown" id="cnlrail"><div class="lown-hd" id="clhead">Stations</div><div class="cn-pan cl-rail" id="clrail" role="group" aria-label="The climb"></div></div>
    <!-- ENERGETICS OWNS THE LEFT COLUMN TOO, 30 November: its two views as
         buttons in the Body rail's own language (.bm-rail, a ring, a word, a
         ground that presses), his words on the round 2 mockup: "the left-hand
@@ -1046,7 +1045,7 @@
         summary hidden this is the first section under the fold control
         again, so the control's reserved width came back to it. -->
    <div class="lsec" data-sec="energetics">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9.4" r="5.2"/><circle cx="15" cy="9.4" r="5.2"/><circle cx="12" cy="14.6" r="5.2"/></svg>Root Energetics</span><i></i></button>
+    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9.4" r="5.2"/><circle cx="15" cy="9.4" r="5.2"/><circle cx="12" cy="14.6" r="5.2"/></svg><span class="re-t"><span class="re-r">Root </span>Energetics</span></span><i></i></button>
     <!-- the four level names, Celestial, Root, Domain and Archetype, shown
          on the Summary only, where this rail is one flat reading from the
          sky down to the archetype (head.html, "THE SUMMARY'S LEFT RAIL IS
@@ -1107,67 +1106,16 @@
     </div>
     </div>
    </div>
-   <!-- THE AVATAR'S LEFT RAIL IS PERTINENT INFORMATION, 6 December, his
-        words: "Pertinent information goes in the left rail. Summary
-        information goes in the right." Two sections, the detail of the two
-        things a person picks on the stage: the point picked on the figure
-        (Point, avInspPaint, which stood in the right rail from 5 December)
-        and the mask picked beside it (Mask, avMkInPaint, ui/avmask.js).
-        Release, which stood here from 21 November, is the whole bank added
-        up, so it moved to the right rail under Summary. On this tab only:
-        head.html hides every .av-rail elsewhere, and the column opens here
-        by default (colKey 'lcolav', ui/ui.js), so the detail is never behind
-        a shut column. -->
-   <div class="lsec av-rail open" data-rail="left" data-sec="avinsp">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.4"/></svg>Point</span><i></i></button>
-    <div class="lsec-bd"><div id="avinsp"></div></div>
+   <!-- THE AVATAR'S LEFT RAIL, AVATAR S5 and M1, 20 December: two tiles
+        across the top, Questions and Boundary, then Whole and the seven
+        points, each unfurling to its tags and challenges (avSeatsPaint,
+        ui/avatarui.js). It replaces the Point, Mask, Energy, Field and
+        Summary sections of 6 and 11 December (rulings 1, 5, 6 and 12). The
+        section has no head and no fold, like the rail's other fixed sections. On
+        this tab only: head.html hides every .av-rail elsewhere. -->
+   <div class="lsec av-rail open" data-rail="left" data-sec="avseats" data-fixed>
+    <div class="lsec-bd"><div id="avrail"></div></div>
    </div>
-   <div class="lsec av-rail open" data-rail="left" data-sec="avmkin">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.2 10.2c1.4-1.4 3-1.4 4 0M12.8 10.2c1-1.4 2.6-1.4 4 0"/><path d="M9 15.2c1.8 1.4 4.2 1.4 6 0"/></svg>Mask</span><i></i></button>
-    <div class="lsec-bd"><div id="avmkin"></div></div>
-   </div>
-   <!-- ENERGY, ITS OWN SECTION ON THE LEFT, and the right rail is Insight
-        alone, 11 December, his words: "The right column is the insight
-        panel." The four dials left Summary for here (avNrgPaint), and
-        Release and Become and Summary followed them from the right rail.
-        The order is the team's pick, open to his correction: what is picked
-        on the stage (Point, Mask), then the field read as a whole (Energy,
-        and the Field's Flow and six beside it), then the work (Release and
-        Become), then the avatar added up (Summary: Whole, Held, Lead, the
-        tags, Potential, the file). -->
-   <div class="lsec av-rail open" data-rail="left" data-sec="avnrg">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/></svg>Energy</span><i></i></button>
-    <div class="lsec-bd"><div id="avnrg"></div></div>
-   </div>
-   <!-- THE FIELD ON THE AVATAR'S RAIL, AVF-19, 11 December, the 3 December
-        plan: the Field's left rail readings onto the Avatar's. Flow (#keylo)
-        and the six moves (#actbar) are lent here, the nodes themselves and
-        never a copy, while this tab shows (avFieldLend, ui/avatarui.js), and
-        go home to #fdock on the way out (setTab), so one renderer writes one
-        host wherever it stands and the Field keeps them on its own tab. The
-        four orbs are not lent: they are already on this page as the Energy
-        section's dials, and a second four would be the
-        same reading drawn twice on one screen. -->
-   <div class="lsec av-rail open" data-rail="left" data-sec="avfield">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Field</span><i></i></button>
-    <div class="lsec-bd"><div class="fdock avfdock" id="avfdock" role="group" aria-label="Flow and the six moves"></div></div>
-   </div>
-   <div class="lsec av-rail open" data-rail="left" data-sec="avrb" data-fixed>
-    <div class="lsec-hd avrb-hd" role="tablist" aria-label="Release or become">
-     <button type="button" role="tab" class="avrb-t" data-avrb="rel" aria-controls="avrel" data-tip-t="Release" data-tip="What Source AI heard, and what your body holds, in the order your release runs them."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6" stroke-dasharray="2.2 2"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" stroke-dasharray="2.2 2"/></svg><span>Release</span></button>
-     <button type="button" role="tab" class="avrb-t" data-avrb="bec" aria-controls="avbec" data-tip-t="Become" data-tip="The practices and lines to add to a ritual, from what you said is yours."><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5M6 11l6-6 6 6"/></svg><span>Become</span></button>
-    </div>
-    <!-- #avemb, the embody line and the one action, over both panels since 11
-         December so it shows whichever ring is picked (avRailPaint) -->
-    <div class="lsec-bd"><div id="avemb"></div><div id="avrel" role="tabpanel" aria-label="Release"></div><div id="avbec" role="tabpanel" aria-label="Become" hidden></div></div>
-   </div>
-   <div class="lsec av-rail open" data-rail="left" data-sec="avsum">
-    <button class="lsec-hd" type="button"><span><svg class="lsec-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg>Summary</span><i></i></button>
-    <div class="lsec-bd"><div id="avsum"></div></div>
-   </div>
-   <!-- where Point and Mask go home to after a phone lends them to the slot
-        under the stage (avDetPlace, ui/avatarui.js). Found by id. -->
-   <i id="avdethome" hidden></i>
    <!-- THE LEFT RAIL COMES BACK FOR PRACTITIONER, round [Phase 1]. His words:
         "Bring back the left rail, and move the clients there." pracCss hides
         every other .lsec on this tab the way the rest of this column already
@@ -1473,6 +1421,8 @@
         also has to be dismissed before the instrument is visible again, so
         every setting was changed with the product hidden behind it. -->
    <div id="settings" class="iq"></div>
+   <!-- the Quick page, 20 December (TAB.QUICK, ui/quickrelease.js qpgRender). Its own host, a sibling. -->
+   <div id="quickpg" class="iq"></div>
    <!-- the practitioner sketch, round LL. Its own host and a sibling of
         Settings, never inside it: renderAccount writes the whole of #settings
         and would delete a host inside it on the way past. -->
@@ -1634,10 +1584,10 @@
           ui/storyui.js). Stepped aside on the Journal, which is the
           conversation itself, and on the Summary since 30 November, where
           Source AI talks in place (ui/sumtalk.js, head.html .sum-hello). -->
-     <button class="sum-hello" id="sumhello" type="button" aria-label="Talk to Source AI"
-      data-tip-k="Talk to Source AI" data-tip="Opens Source AI on Discover, where you speak and she answers.">
+     <button class="sum-hello" id="sumhello" type="button" aria-label="SeaQ"
+      data-tip-k="SeaQ" data-tip="Opens Source AI on Discover, where you speak and she answers.">
       <svg viewBox="0 0 88 88" aria-hidden="true"><circle class="sth-ring2" cx="44" cy="44" r="40"></circle><circle class="sth-ring" cx="44" cy="44" r="30"></circle><circle class="sth-dot" cx="44" cy="44" r="3.2"></circle></svg>
-      <svg class="gl seaq-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 17.4L18.2 18.1L17.2 18.9L15.8 19.6L14.6 20L13.7 20.2L12.4 20.3L11.2 20.2L10 19.9L8.8 19.5L7.5 18.8L6.3 17.9L5.7 17.2L5 16.2L4.3 14.8L4 14L3.7 12.8L3.6 11.8L3.7 10.6L4 9.4L4.3 8.5L4.7 7.6L5.4 6.5L6 5.8L6.7 5.1L7.8 4.5L8.4 4.2L9.9 3.7L11.5 3.6L12.7 3.6L14.9 4.2L16.3 4.7L18 5.7L19.2 6.7L19.6 6.7L19.9 6.5L19.9 6.3L19.9 6L19.6 5.6L18.7 4.4L18.2 3.8L17.3 3.1L15.9 2.3L14.8 1.9L14.1 1.8L12.1 1.6L10.6 1.8L9.5 2L7.7 2.8L6.4 3.5L4.7 5L4.1 5.5L3.2 6.7L2.3 8.4L1.8 10.3L1.6 12.2L1.7 14.2L2 15.3L2.4 16.4L3.3 18.1L4.6 19.6L6.1 20.9L6.8 21.3L7.9 21.8L8.6 22.1L9.8 22.4L11.3 22.5L12.1 22.5L14.1 22.2L15.5 21.7L16.6 21.2L17.9 20.4L18.7 19.6L19.4 18.8L20 18L19.9 17.5L19.8 17.3L19.4 17.2Z" fill="#BFE3F0"></path><path d="M5.6 12.1L8.2 10L8.8 9.7L9.3 9.7L9.7 9.7L10.2 10L11 10.7L12.3 12.1L12.5 12.3L13.3 12.6L13.6 12.8L13.9 12.9L14.2 12.8L14.6 12.7L14.8 12.4L14.9 12.1L14.8 11.8L14.7 11.4L14.6 10.6L14.4 10.3L13.4 9.1L12.5 8.3L11.7 7.9L10.8 7.5L10.2 7.5L9.7 7.5L8.7 7.8L7.9 8.3L7 9.1L6.3 10L5.2 11.9L5.2 12L5.3 12.2L5.4 12.2Z" fill="#FFFFFF"></path><path d="M13.4 12.5L13.6 13.3L13.7 13.6L14.5 14.4L15.3 15.3L16 15.8L16.8 16.2L17.8 16.4L18.3 16.4L18.8 16.2L19.6 15.9L20.9 14.8L21.8 13.7L22.8 12L22.6 11.8L22.5 11.9L19.8 14.1L19.3 14.4L18.8 14.5L18.1 14.4L17.5 14L15.6 12.1L15.3 11.8L14.6 11.5L14.4 11.3L14.1 11.2L13.8 11.3L13.5 11.4L13.3 11.6L13.2 11.9L13.3 12.2Z" fill="#FFFFFF"></path></svg><span class="seaq" aria-hidden="true"><b>S</b>ea<b>Q</b></span>
+      <svg class="cqi" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-cq=""><circle class="cqi-tr" cx="12" cy="12" r="10.2"></circle><path class="cqi-tk" d="M12 5.4L12 4M17.16 7.88L18.25 7.01M18.43 13.47L19.8 13.78M14.86 17.95L15.47 19.21M9.14 17.95L8.53 19.21M5.57 13.47L4.2 13.78M6.84 7.88L5.75 7.01"></path><circle class="cqi-rg" cx="12" cy="12" r="4.2"></circle><circle class="cqi-co" cx="12" cy="12" r="1.25"></circle></svg>
       </button>
      <!-- Where to start. A field with nothing in it had a tooltip saying to
          write a story, which is rule 10 broken: a control with no affordance

@@ -49,7 +49,9 @@ const LAYOUT=()=>{
  /* ON A PHONE THE LEFT RAIL'S TWO SECTIONS STAND UNDER THE STAGE, 6 December
     (avDetPlace, ui/avatarui.js), and the emptied column is hidden, so the
     left rail is shown when either the column or that slot carries them */
- const lent=!!document.querySelector('#avdetail .lsec')&&vis('avdetail');
+ /* 20 December: the slot (#avdetail) left with the Point and Mask sections, the seat rail
+    stands in the left column on a phone too, so the column alone says it */
+ const lent=false;
  return {l:vis('lcol')||lent, r:vis('rcol'), mid:mid?Math.round(mid.getBoundingClientRect().width):0,
   stage:st?Math.round(st.getBoundingClientRect().width):0,
   over:document.documentElement.scrollWidth-innerWidth,
@@ -74,7 +76,8 @@ const LAYOUT=()=>{
     loadP(who==='blank'?0:PEOPLE.findIndex(x=>x.nm===who));
     setTab(TAB.INTAKE); AV.sub='becoming'; AV.sig=''; renderAvatar(); await f(120);
     const o={becoming:L()};
-    const pill=document.querySelector('#avbody [data-avsub="purpose"]'); if(pill)pill.click(); await f(160);
+    /* 20 December (S5): Boundary is a tile in the rail, the stage's lone switch is gone */
+    const pill=document.querySelector('#lpanel [data-avsub="purpose"]'); if(pill)pill.click(); await f(160);
     o.purpose=L();
     /* a rail folded on another page: the fold rules weigh what a plain
        rule here would, so this is the case that squeezes the centre */
@@ -101,8 +104,10 @@ const LAYOUT=()=>{
       hides. A build with no flag hides nothing. */
    const shown=typeof AV_ARCH_SHOWN==='undefined'?true:AV_ARCH_SHOWN;
    o.flag=shown;
-   o.want=AV_SUBS.filter(s=>(s[0]!=='arch'||shown)&&s[0]!=='becoming').map(s=>s[0]).join(',');
-   o.pills=[...document.querySelectorAll('#avbody .avs-subs [data-avsub]')].map(e=>e.dataset.avsub).join(',');
+   /* 20 December (S5, ruling 40): no stage pill bar and no Harmonics tile, so what
+      the page offers is the rail's one Boundary tile and nothing on the stage */
+   o.want='purpose';
+   o.pills=[...document.querySelectorAll('#avbody [data-avsub],#lpanel [data-avsub]')].map(e=>e.dataset.avsub).join(',');
    /* nothing anywhere in the document names the hidden view as a place to go */
    o.anyArchPill=document.querySelectorAll('[data-avsub="arch"]').length;
    o.archStillHidden=!shown;
@@ -180,7 +185,9 @@ const LAYOUT=()=>{
    loadP(0); setTab(TAB.INTAKE);
    const was=AV_ARCH_SHOWN; AV_ARCH_SHOWN=true; AV.sig='';
    avSub('arch'); await f(80);
-   o.back=!!document.querySelector('#avbody .av-arch')&&!!document.querySelector('#avbody [data-avsub="arch"]');
+   /* 20 December (S5): the stage's pill bar is gone, so the one line brings the wheel
+      back by avSub and no pill with it; the rail has no Archetypes tile (not asked) */
+   o.back=!!document.querySelector('#avbody .av-arch')&&!document.querySelector('#avbody [data-avsub="arch"]');
    AV_ARCH_SHOWN=was; AV.sig=''; renderAvatar(); await f(60);
    o.again=AV.sub==='becoming'&&!document.querySelector('#avbody .av-arch');
    return o;}).catch(x=>({err:String(x.message||x)}));
@@ -188,7 +195,7 @@ const LAYOUT=()=>{
   ok(e.hidden,'the view is hidden for this block');
   ok(e.applied&&e.moved&&e.innocentFirst,'the quiz\'s self report still moves affinity with the view hidden, '+JSON.stringify(e));
   ok(e.trip,'saved ratings still cross the boundary');
-  ok(e.back,'setting AV_ARCH_SHOWN true brings the pill and the wheel back');
+  ok(e.back,'setting AV_ARCH_SHOWN true brings the wheel back, and no stage pill (S5)');
   ok(e.again,'and false hides them again');
   await ctx.close();}
 

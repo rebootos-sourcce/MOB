@@ -4,8 +4,8 @@
    "Slide the row" (ui/navpour.js). Held at 1920 by 1080, the owner's width,
    and at 1440 by 900 as the no regression check, both in 1440 design units:
 
-     NP1  the geometry as drawn: track y 10 / 40 tall, section pill y 14 / 32,
-          tab pill y 66 / 32, 6 px from the tab pill's foot to the hairline at
+     NP1  the geometry as drawn: track y 13 / 40 tall, section pill y 17 / 32,
+          tab pill y 59 / 32 (6 under the track, rule 297), 13 px from the tab pill's foot to the hairline at
           104, the tab pill centred under the section pill, the static neck
      NP2  the hit areas stay 44 on both rows, since the pills are drawn 32
      NP3  the Pour runs: mid press the section pill is between its two places
@@ -43,12 +43,27 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     litSec:sb&&sb.getAttribute('data-sec'),litTab:tb&&tb.getAttribute('data-tabk'),st:NavPour.state()};});
   let g=await geo();
   ok(/navgoo/.test(g.cls),'NP1: '+tag+'the header carries the pour, '+g.cls);
-  ok(g.track.y===10&&g.track.h===40,'NP1: '+tag+'track y 10 h 40, '+JSON.stringify(g.track));
-  ok(g.pill.y===14&&g.pill.h===32,'NP1: '+tag+'section pill y 14 h 32, '+JSON.stringify(g.pill));
-  ok(g.chip.y===66&&g.chip.h===32,'NP1: '+tag+'tab pill y 66 h 32, '+JSON.stringify(g.chip));
-  ok(g.hair-(g.chip.y+g.chip.h)===6,'NP1: '+tag+'6 px from the tab pill to the hairline, '+(g.hair-(g.chip.y+g.chip.h)));
+  ok(g.track.y===13&&g.track.h===40,'NP1: '+tag+'track y 13 h 40, '+JSON.stringify(g.track));
+  ok(g.pill.y===17&&g.pill.h===32,'NP1: '+tag+'section pill y 17 h 32, '+JSON.stringify(g.pill));
+  ok(g.chip.y===59&&g.chip.h===32,'NP1: '+tag+'tab pill y 59 h 32, '+JSON.stringify(g.chip));
+  ok(g.hair-(g.chip.y+g.chip.h)===13,'NP1: '+tag+'13 px from the tab pill to the hairline, '+(g.hair-(g.chip.y+g.chip.h)));
   ok(Math.abs((g.pill.x+g.pill.w/2)-(g.chip.x+g.chip.w/2))<.6,'NP1: '+tag+'the tab pill is centred under the section pill');
-  ok(/^M[\d.]+ 36L[\d.]+ 36L[\d.]+ 72L[\d.]+ 72Z$/.test(g.shelf.d||''),'NP1: '+tag+'the static neck is the comp rect, '+g.shelf.d);
+  ok(/^M[\d.]+ 39L[\d.]+ 39L[\d.]+ 65L[\d.]+ 65Z$/.test(g.shelf.d||''),'NP1: '+tag+'the static neck is the comp rect, '+g.shelf.d);
+  /* NP1a to NP1g, rule 297 (the owner, 20 December: shorten the space between the two rows by about 10, and equal space above the track and under row 2) */
+  ok(g.hair===104,'NP1a: '+tag+'the header is still 104 to its hairline, '+g.hair);
+  ok(g.track.y===g.hair-(g.chip.y+g.chip.h),'NP1b: '+tag+'the space above the track equals the space under row 2, '+g.track.y+' against '+(g.hair-(g.chip.y+g.chip.h)));
+  ok(g.chip.y-(g.track.y+g.track.h)===6,'NP1c: '+tag+'the two rows are 6 apart, '+(g.chip.y-(g.track.y+g.track.h)));
+  const nb=await pg.evaluate(()=>{const t=document.querySelector('.top').getBoundingClientRect(),sb=document.getElementById('secbar').getBoundingClientRect();
+   const tab=[...document.querySelectorAll('#tabbar .tabtop')].filter(e=>e.offsetParent),lit=document.querySelector('#tabbar .tabtop[aria-pressed=true]');
+   const n=lit&&lit.querySelector('.n'),nr=n?n.getBoundingClientRect():null;
+   const row1=[...document.querySelectorAll('#secbar .secb')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect().bottom-t.top);
+   const row2=tab.map(e=>e.getBoundingClientRect().top-t.top);
+   const mid=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return r.top+r.height/2-t.top;};
+   return {secTop:sb.top-t.top,nCy:nr?nr.top+nr.height/2-t.top:null,row1:Math.max(...row1),row2:Math.min(...row2),brand:mid('.top .brand'),psel:mid('#psel'),prof:mid('#profbtn')};});
+  ok(Math.abs(nb.secTop-g.track.y)<=.5,'NP1d: '+tag+'the drawn track sits on #secbar, '+JSON.stringify([nb.secTop,g.track.y]));
+  ok(nb.nCy!==null&&Math.abs(nb.nCy-(g.chip.y+g.chip.h/2))<=1,'NP1e: '+tag+'the lit tab\'s words are centred in its pill, '+JSON.stringify([nb.nCy,g.chip.y+g.chip.h/2]));
+  ok(nb.row1<=nb.row2+.01,'NP1f: '+tag+'the row 1 hit areas end where row 2\'s begin, never overlapping, '+JSON.stringify([nb.row1,nb.row2]));
+  ok([nb.brand,nb.psel,nb.prof].every(c=>c!==null&&Math.abs(c-(g.track.y+20))<=1),'NP1g: '+tag+'the wordmark, person pill and utilities are centred on the track, '+JSON.stringify([nb.brand,nb.psel,nb.prof,g.track.y+20]));
   ok(g.secs.every(s=>s.h>=44)&&g.tabs.every(s=>s.h>=44),'NP2: '+tag+'every button on both rows is 44 or more high');
   /* the virtual clock: the same frames every run */
   const clock=()=>pg.evaluate(()=>{window.__o={raf:window.requestAnimationFrame,now:performance.now.bind(performance)};window.__vt=performance.now();window.__t0=window.__vt;window.__q=[];
@@ -67,8 +82,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await pg.evaluate(()=>window.__step(1000));
   await pg.evaluate(()=>window.__step(1001));
   g=await geo();
-  ok(!g.st.anim&&g.litSec==='embody'&&g.chip.y===66&&g.chip.h===32&&g.pill.y===14&&g.pill.h===32,'NP3: '+tag+'it lands at rest, '+JSON.stringify([g.st,g.pill,g.chip]));
-  ok(Math.abs((g.pill.x+g.pill.w/2)-(g.chip.x+g.chip.w/2))<.6&&/36L/.test(g.shelf.d||''),'NP3: '+tag+'and the tab pill is under the section pill with the static neck');
+  ok(!g.st.anim&&g.litSec==='embody'&&g.chip.y===59&&g.chip.h===32&&g.pill.y===17&&g.pill.h===32,'NP3: '+tag+'it lands at rest, '+JSON.stringify([g.st,g.pill,g.chip]));
+  ok(Math.abs((g.pill.x+g.pill.w/2)-(g.chip.x+g.chip.w/2))<.6&&/39L/.test(g.shelf.d||''),'NP3: '+tag+'and the tab pill is under the section pill with the static neck');
   /* a tab press */
   const w0=g.chip.w;
   await pg.evaluate(()=>{window.__t0=window.__vt;document.querySelector('#tabbar .tabgrp[data-sec="embody"] .tabtop:nth-of-type(3)').click();window.__step(0)});
@@ -103,13 +118,16 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const r=await pg.evaluate(async k=>{setTab(k);await new Promise(r=>setTimeout(r,100));for(let i=0;i<60&&NavPour.state().anim;i++)await new Promise(r=>setTimeout(r,100));
     const p=document.querySelector('.ng-pill'),c=document.querySelector('.ng-chip'),sh=document.querySelector('.ng-shelf').getAttribute('d')||'';
     const x=n=>+n.getAttribute('x'),w=n=>+n.getAttribute('width');
-    return {k,d:Math.abs((x(p)+w(p)/2)-(x(c)+w(c)/2)),w:w(c),neck:/^M[\d.]+ 36L[\d.]+ 36L[\d.]+ 72L[\d.]+ 72Z$/.test(sh)};},k);
+    return {k,d:Math.abs((x(p)+w(p)/2)-(x(c)+w(c)/2)),w:w(c),neck:/^M[\d.]+ 39L[\d.]+ 39L[\d.]+ 65L[\d.]+ 65Z$/.test(sh)};},k);
    if(r.w>0&&(r.d>.6||!r.neck))off.push(r);}
   ok(off.length===0,'NP9: '+tag+'the lit tab sits straight under its section with the static neck on every page, '+JSON.stringify(off));
   const fs=await pg.evaluate(()=>{const f=s=>{const e=[...document.querySelectorAll(s)].filter(x=>x.offsetParent)[0];return e?getComputedStyle(e).fontSize+'/'+getComputedStyle(e).fontWeight:null;};
    const all=[...new Set([...document.querySelectorAll('#tabbar .tabtop .n')].filter(x=>x.offsetParent).map(e=>getComputedStyle(e).fontSize+'/'+getComputedStyle(e).fontWeight))];
    return [f('#secbar .secb .sn'),f('#secbar .qkb .sn')].concat(all);});
-  ok(fs.every(v=>v==='13px/500'),'NP9: '+tag+'the words are the comp\'s, 13 px at 500, Quick with the rest, '+JSON.stringify(fs));
+  /* the owner's 20 December order: type in the header 7 per cent up at 1920, as --tk (1 at 1440 or under, 1.07 at 1920 or over): 13 px times it, at 500 */
+  const tkv=await pg.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tk')));
+  const want=(Math.round(13*tkv*100)/100)+'px/500', tkWant=W>=1920?1.07:1;
+  ok(tkv===tkWant&&fs.every(v=>v&&v.replace(/(\.\d\d)\d*px/,'$1px')===want.replace(/(\.\d\d)\d*px/,'$1px')),'NP9: '+tag+'the words are the comp\'s 13 px at 500 times the type factor '+tkv+', Quick with the rest, '+JSON.stringify([want,fs]));
   /* a press leaves no ring */
   await pg.evaluate(()=>setTab(2)); await pg.waitForTimeout(900);
   await pg.mouse.click(10,500);
@@ -124,6 +142,66 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   for(const [k,nm] of [[2,'the Field'],[3,'the Body']]){
    const r=await pg.evaluate(async k=>{setTab(k);await new Promise(r=>setTimeout(r,900));const l=document.getElementById('lpanel').getBoundingClientRect(),s=document.getElementById('stage').getBoundingClientRect();return {l:Math.round(l.bottom),s:Math.round(s.bottom)};},k);
    ok(r.l===r.s,'NP7: '+tag+nm+': the left column ends at '+r.l+', the stage at '+r.s);}
+  /* NP13 (QA round 3, 21 December): the 7 per cent type factor applies evenly. Each of these is its 1440 size at 1440 and that size times --tk at 1920:
+     the Ritual place icon, the Body left rail's labels, figures and tiles, the fold chevron, the Compass rail's orbs and marks, the Insight header icons
+     and "Back to the compass". And the Field's CQ label is the comp's ink, and the old #popbtn header button is gone. */
+  const TKS=[[3,'.bm-ptnm','fs',13],[3,'.lfold svg','w',18],
+   [4,'.ins-harm svg','w',16],[5,'.r9-pl svg','w',26]];
+  const tkOff=[]; let lastTab=null;
+  for(const [tabK,sel,prop,base] of TKS){
+   const tabN=await pg.evaluate(k=>({3:TAB.ENERGY,4:TAB.COMPASS,5:TAB.RITUAL}[k]),tabK);
+   const v=await pg.evaluate(async([n,sel,prop,fresh])=>{if(fresh){setTab(n);await new Promise(r=>setTimeout(r,2500));}
+    const e=[...document.querySelectorAll(sel)].find(x=>x.getBoundingClientRect().width>0);if(!e)return null;
+    return prop==='w'?e.getBoundingClientRect().width:parseFloat(getComputedStyle(e).fontSize);},[tabN,sel,prop,lastTab!==tabK]); lastTab=tabK;
+   if(v===null||Math.abs(v-base*tkv)>.25)tkOff.push(sel+' '+prop+' '+v+' want '+(base*tkv).toFixed(2));}
+  ok(tkOff.length===0,'NP13: '+tag+'the type factor '+tkv+' is applied evenly, '+JSON.stringify(tkOff));
+  await pg.evaluate(()=>setTab(TAB.FIELD)); await pg.waitForTimeout(1300);
+  const cqc=await pg.evaluate(()=>{const e=document.querySelector('.fr-r[data-q=cq][data-tip-k=CQ] .fr-n');return e?getComputedStyle(e).color:null;});
+  ok(cqc==='rgb(27, 23, 20)','NP13: '+tag+'the left rail\'s CQ label is the comp\'s ink, '+cqc);
+  const pb=await pg.evaluate(()=>({el:!!document.getElementById('popbtn'),css:[...document.styleSheets].some(s=>{try{return [...s.cssRules].some(r=>/popbtn/.test(r.cssText));}catch(e){return false;}})}));
+  ok(!pb.el&&!pb.css,'NP13: '+tag+'no #popbtn header button and no rule for it, '+JSON.stringify(pb));
+  /* NP14 to NP17, 21 December: the Field's left rail is symmetrical. His words: "I like everything goddamn symmetrical ...
+     Why does the flow not go down to the very bottom?" and "For root energetics ... it looks like it's 3/4 ... have it go
+     across." Measured on both profiles (the blank one and Lance 100) with the Root Energetics roll-up closed and open. The frame
+     is the band between the header's hairline and the window's foot: the first row's text starts 16 under the hairline, the last
+     Flow swatch ends 16 over the window, and the roll-up (text, chevron, and everything in its open body) takes the rows' own left
+     and right edge. Where the rail is taller than the window it scrolls inside itself; the ends are read at the two ends of the scroll. */
+  for(const nm of ['You','Lance 100']) for(const open of [false,true]){
+   const r=await pg.evaluate(async([nm,open])=>{
+    const wait=t=>new Promise(r=>setTimeout(r,t));
+    const i=PEOPLE.findIndex(x=>x.nm===nm); loadP(i<0?0:i); setTab(TAB.FIELD); render(); await wait(900);
+    const sec=document.querySelector('#lpanel .lsec[data-sec=energetics]');
+    if(sec.classList.contains('open')!==open){sec.querySelector(':scope>.lsec-hd').click(); await wait(700);}
+    const lp=document.getElementById('lpanel'), rect=e=>e.getBoundingClientRect();
+    const hair=rect(document.querySelector('.top')).bottom-1;
+    lp.scrollTop=0; await wait(120);
+    const first=rect(sec.querySelector(':scope>.lsec-hd>span')).top;
+    lp.scrollTop=lp.scrollHeight; await wait(250);
+    const sws=[...lp.querySelectorAll('.fr-sw')], last=Math.max(...sws.map(e=>rect(e).bottom));
+    lp.scrollTop=0; await wait(120);
+    const hd=rect(sec.querySelector(':scope>.lsec-hd')), chev=rect(sec.querySelector(':scope>.lsec-hd>i'));
+    const row=[...lp.querySelectorAll('.fr-r')].filter(e=>rect(e).height>0)[0], rr=rect(row);
+    const L=[],R=[];
+    if(open){
+     const ring=e=>{const b=rect(e);return [b.left+3,b.right-3]};
+     const sy=[...lp.querySelectorAll('#spirit .sp-sys,#spirit .sp-born')].filter(e=>rect(e).height>0);
+     if(sy.length){L.push(Math.min(...sy.map(e=>ring(e)[0])));R.push(Math.max(...sy.map(e=>ring(e)[1])));}
+     const ph=lp.querySelector('.lsec.ps-plain>.lsec-hd>span'); if(ph)L.push(rect(ph).left);
+     const ak=lp.querySelector('.aw-r .aw-k'); if(ak)L.push(rect(ak).left);
+     const at=lp.querySelector('.aw-r .aw-t'); if(at)R.push(rect(at).right);
+    }
+    const pitch=[...lp.querySelectorAll('#frows>.fr-s:not(.fr-fl)')].map(g=>{const rs=[...g.querySelectorAll('.fr-r')];
+     return rs.length>1?(rect(rs[rs.length-1]).top-rect(rs[0]).top)/(rs.length-1):0;});
+    return {hair,first,last,ih:innerHeight,sh:lp.scrollHeight,ch:lp.clientHeight,hdL:hd.left,hdR:hd.right,hdW:hd.width,chR:chev.right,rowL:rr.left,rowR:rr.right,rowW:rr.width,L,R,pitch};
+   },[nm,open]);
+   const t=tag+nm+(open?' open: ':' closed: '), near=(a,b,e)=>Math.abs(a-b)<=(e||.6);
+   const gt=r.first-r.hair, gb=r.ih-r.last;
+   ok(near(gt,gb)&&near(gt,16),'NP14: '+t+'the space over the first row ('+gt.toFixed(1)+') equals the space under the last ('+gb.toFixed(1)+'), both 16');
+   ok(near(r.last,r.ih-16),'NP15: '+t+'the Flow swatches end 16 above the window, at '+r.last.toFixed(1)+' of '+r.ih+(r.sh>r.ch?' (the rail scrolls inside itself, '+r.sh+' in '+r.ch+')':''));
+   ok(near(r.hdW,r.rowW)&&near(r.hdL,r.rowL)&&near(r.hdR,r.rowR)&&r.rowR-r.chR>=0&&r.rowR-r.chR<=4,'NP16: '+t+'the roll-up spans the rows\' width, '+r.hdL+' to '+r.hdR+' against '+r.rowL+' to '+r.rowR+', its chevron ends '+(r.rowR-r.chR).toFixed(1)+' from the edge');
+   if(open)ok(r.L.length>=2&&r.L.every(v=>near(v,r.rowL))&&r.R.length>=1&&r.R.every(v=>near(v,r.rowR)),'NP16: '+t+'the open body lines up with the rows, left '+JSON.stringify(r.L)+' of '+r.rowL+', right '+JSON.stringify(r.R)+' of '+r.rowR);
+   if(!open){const pm=r.pitch;ok(pm.length===3&&Math.max(...pm)-Math.min(...pm)<=.6,'NP17: '+t+'the row pitch is one number across Balance, Energy and Action, '+JSON.stringify(pm.map(v=>+v.toFixed(2))));}
+  }
   /* NP9: a repaint that changes nothing reads no layout (a spoken turn re-renders Story and calls sync) */
   const lay=await pg.evaluate(async()=>{await new Promise(r=>setTimeout(r,900));let n=0;const P=Element.prototype,g=P.getBoundingClientRect,o=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetParent');
    P.getBoundingClientRect=function(){n++;return g.call(this);};Object.defineProperty(HTMLElement.prototype,'offsetParent',{get(){n++;return o.get.call(this);},configurable:true});

@@ -117,6 +117,28 @@ function insClear(){INS_SEL=null; INS_PENDING=null;}
 function insSelNow(){
  if(INS_SEL)return INS_SEL;
  if(typeof S!=='undefined'&&S.pin&&S.pin.kind&&INS_LIST[S.pin.kind])return {kind:S.pin.kind,nm:S.pin.nm};
+ return insDefaultSel();}
+/* THE FIELD AND THE BODY LAND ON A READING, round 15, the owner's review of
+   the live site: the Insight said "Nothing selected" beside a person's own
+   Chain. The approved comps (Field and Body, round 14) open on the Chain's
+   lead: the heaviest saboteur, the rung the Chain itself starts from when
+   nothing is picked (irChainFrom, ui/inforail.js), read in full. Only on
+   those two pages, and only when the reading holds a rung to read: the
+   heaviest saboteur, else the heaviest complex, hyper complex or super
+   complex. Nothing here is invented: it is the same heaviest-first order the
+   Chain uses (insByW), off the record as this plan may see it. A person who
+   picks anything else, or clears the pick, is never overridden: the default
+   only stands where there is no pick at all. */
+function insDefaultSel(){
+ try{
+  if(typeof S==='undefined'||typeof TAB==='undefined'||(S.tab!==TAB.FIELD&&S.tab!==TAB.ENERGY))return null;
+  /* a Selection card that is open (a Body region, a drill) is a pick the Insight does not read:
+     the card leads there (the 5 December ruling, tests/insightrail.js ORDER), so no default */
+  var nn=document.getElementById('rdrill-none'); if(nn&&nn.style.display==='none')return null;
+  var r=computeSeen(); if(!r||r.unread)return null;
+  var ks=['sab','cx','hy','sup'];
+  for(var i=0;i<ks.length;i++){var o=insByW(r[INS_LIST[ks[i]]]||[])[0]; if(o&&typeof o.nm==='string')return {kind:ks[i],nm:o.nm};}
+ }catch(e){}
  return null;}
 /* what the engine is told that only the host knows */
 /* THE PERSON'S OWN WORDS, for the reading, 6 December (R03). insightEvidence
@@ -268,6 +290,7 @@ function insColFor(sel,r){
   /* the seat its charge sits in, patSeat in engine/insight.js, and never its
      first address, which drew Root's red on patterns Root barely held */
   if(INS_LIST[sel.kind]){var o=insFind(r,sel.kind,sel.nm), ob=patSeat(o); return ob?seatCol(ob):'var(--accent)';}
+  if(sel.kind==='seat')return seatCol(sel.nm);
   if(sel.kind==='fet'){var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0]; return c?seatCol(c.seat):'var(--accent)';}
   if(sel.kind==='addr'){var n=BY[sel.i]; return n?seatCol(n.b):'var(--accent)';}
   /* a mask or an archetype takes its own seat's colour, the same lookup
@@ -341,14 +364,14 @@ function insightAudioSlot(out,r){
  return '';}
 
 /* ---------- the display ---------- */
-function insRegName(pg){return INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;}
+function insRegName(pg){return pg.name||INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;}
 /* THE FIRST REGISTER CARRIES WHAT THE SELECTION IS MADE OF. The sentence is
    moved, not written: it is the engine's own "It joins ..." segment, taken
    off the mechanic page, so What it is never stands as one line in a 600
    pixel screen. A copy, because insightRead's pages are also what the voice
    reads, and the move is the screen's. */
 function insPagesOf(out){
- var pages=out.pages.map(function(pg){return {reg:pg.reg,aria:pg.aria,tip:pg.tip,
+ var pages=out.pages.map(function(pg){return {reg:pg.reg,name:pg.name,aria:pg.aria,tip:pg.tip,
   paras:pg.paras.map(function(p){return {h:p.h,segs:p.segs.slice()};})};});
  var w=pages.filter(function(p){return p.reg==='what';})[0], m=pages.filter(function(p){return p.reg==='mechanic';})[0];
  if(w&&m&&w.paras[0])m.paras.forEach(function(p){
@@ -516,7 +539,9 @@ function insIdHtml(sel,r,out,srcAttr){
   +'<div class="ins-id" style="--c:'+col+'">'
   +'<span class="ins-rk" tabindex="0" role="img" aria-label="'+esc(kw)+'"'+(say?' data-tip-k="'+esc(kw)+'" data-tip="'+esc(say)+'"':'')+'>'
   +'<span class="ins-ring" aria-hidden="true">'+svgI('<path d="'+insGlyphFor(sel)+'"/>')+'</span></span>'
-  +'<span class="ins-idt"'+srcAttr+' style="--lc:'+col+'"><span class="ins-nm">'+esc(out.id.title)+'</span></span>'+fig+'</div>';}
+  +'<span class="ins-idt"'+srcAttr+' style="--lc:'+col+'">'+(out.id.pair
+   ?'<span class="ins-nm ins-pair"><span class="ins-pole">'+esc(out.id.pair[0])+'</span><span class="ins-sep" aria-hidden="true">\u00a0\u00b7 </span><span class="ins-pole">'+esc(out.id.pair[1])+'</span></span>'
+   :'<span class="ins-nm">'+esc(out.id.title)+'</span>')+'</span>'+fig+'</div>';}
 /* the name holds one line from 16 down to the 14 pixel floor, then breaks
    once, balanced. Measured on a rail that is drawn: a hidden rail measures
    nothing, and the next render, which every tab change is, fits it then. */
@@ -532,6 +557,7 @@ function railInsight(r){
  if(typeof fieldSayHold==='function')fieldSayHold();
  /* the talk ring's words follow the page it is on (ui/stksay.js) */
  if(typeof fieldSayHelloPaint==='function')fieldSayHelloPaint();
+ if(typeof seaqIconPaint==='function')seaqIconPaint();
  var slot=document.getElementById('insaudio');
  /* ON THE JOURNAL THE PANEL SUMS UP THE CONVERSATION, and only that, 1
     December (stConvSumHtml, ui/storyui.js, has his words). No selection is
@@ -543,6 +569,12 @@ function railInsight(r){
      changes whose field the hum plays (insHarmReread, ui/insharm.js) */
   if(typeof insHarmReread==='function'&&typeof INSH!=='undefined'&&INSH.seen)insHarmReread(r||computeSeen());
   var none=document.getElementById('insnone'); if(none)none.onclick=stType; return;}
+ /* ON THE COMPASS THE PANEL IS THE STATION, the approved comp (round 3): the
+    Field's plate with the selected station in it, painted by csPaint
+    (ui/cone.js), which also tells the hum which seat it stands at. It gives
+    the panel back, false, while a card the board opened is the reading. */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.COMPASS&&typeof csPaint==='function'&&csPaint(r)){
+  INS_OUT=null; INS_KEY=''; if(slot)slot.innerHTML=''; return;}
  /* ON THE AVATAR'S BECOMING VIEW THE PANEL IS SOURCE AI'S QUESTION, AVF-S3a,
     11 December, the Journal's pattern above: the corner that stood in the
     middle of the work row moved here, and avAiPaint (ui/avatarui.js) owns

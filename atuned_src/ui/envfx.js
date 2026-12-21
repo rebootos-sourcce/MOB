@@ -149,3 +149,37 @@ var EnvFX=(function(){
   function size(cv, o) { var dpr = o.dpr || 1; cv.width = Math.round(o.w * dpr); cv.height = Math.round(o.h * dpr); cv.style.width = o.w + 'px'; cv.style.height = o.h + 'px'; }
   return { draw: draw, size: size, params: params, cqRamp: cqRamp, ground: ground, roomCol: roomCol, redVis: redVis };
 })();
+
+/* THE FIELD'S AND THE BODY'S WINDOW HAS ITS LIGHT, round 15. The approved comps
+   (Field round 14, Body round 4) draw the dark #21272A window with this
+   renderer behind the picture: a soft light at the field's centre in the
+   person's CQ colour and a vignette to the edges. The live pages had the flat
+   ground only. One still at t=0 per paint (the window is read, not watched, and
+   a still is also the reduced motion floor), drawn on a detached canvas and set as the stage's own
+   background image (--envimg, shell/head.html), so it is the window's ground and
+   not a child that can cover a label. The centre is the comp's (329,370 in 658 by 764), the colour reads
+   the person's own CQ and DQ, and a record nobody has read draws at 50, the
+   room's own slate, as the Ritual's room does (rit9Room). Drawn on the Field,
+   the Body and, from round 2 of the Avatar, the Avatar; every other page keeps its flat ground. */
+var ENVBG={w:0,h:0,key:''};
+function envStagePaint(r){
+ if(typeof EnvFX==='undefined')return;
+ var st=document.getElementById('stage'); if(!st)return;
+ var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
+ if(!on){ENVBG.key='';st.style.removeProperty('--envimg');return;}
+ var w=st.clientWidth, h=st.clientHeight; if(!w||!h)return;
+ try{
+  r=r||computeSeen();
+  var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
+  var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2)].join('|'); if(key===ENVBG.key)return; ENVBG.key=key;
+  var o={w:w,h:h,cx:w/2,cy:h*370/764,cq:cq,dq:dq,chaos:'cq',on:1,dpr:dpr,step:6};
+  var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0);
+  st.style.setProperty('--envimg','url('+cv.toDataURL('image/png')+')');
+ }catch(e){ENVBG.key='';}}
+(function(){
+ var raf=0;
+ addEventListener('resize',function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});});
+ if(typeof ResizeObserver!=='undefined')document.addEventListener('DOMContentLoaded',function(){
+  var st=document.getElementById('stage'); if(!st)return;
+  new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});}).observe(st);});
+})();

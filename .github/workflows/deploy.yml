@@ -70,7 +70,8 @@ name: deploy
 #      affirm, honest, dailyui, becoming, personas-tier, valuefeltui, record,
 #      ritweek, ritlaw, examples-showonly, paywall, allowance, gift, money,
 #      releasechain, pct, loopui). safepage never left, and protocol joined
-#      on 4 December, both to stay.
+#      on 4 December, both to stay. release2 was added on 20 December, after
+#      that promotion, and it also moves up from gates-report with them.
 #   3. In tools/workflow-lint.py put those fourteen back in ALWAYS_REQUIRED,
 #      empty NIGHTLY_ONLY, put back the "<gate> moved to gates-report"
 #      breaks, and swap the scenarios' NIGHT for ALL. The commit that made
@@ -549,6 +550,8 @@ jobs:
           - { gate: achclimb, timeout: 20, command: node tests/achclimb.js }
           - { gate: fieldwash, timeout: 20, command: node tests/fieldwash.js }
           - { gate: navpour, timeout: 20, command: node tests/navpour.js }
+          # 20 December, design-body-4: the Body page's rails and centre (tests/bodyrail.js).
+          - { gate: bodyrail, timeout: 20, command: node tests/bodyrail.js }
           - { gate: achievements, timeout: 20, command: node tests/achievements.js }
           # wire-auric-field, 11 December: the painted aura follows auricField().
           # Red on main until the wiring PR lands; merge this with or after it.
@@ -819,6 +822,10 @@ jobs:
           - { gate: onboarding2, timeout: 20, command: node tests/onboarding2.js }
           - { gate: srcintro, timeout: 20, command: node tests/srcintro.js }
           - { gate: release-screen, timeout: 20, command: node tests/release-screen.js }
+          # ADDED 20 December: the approved Release pop-up one to one with its
+          # comp (tests/release2.js): the 798 by 764 card, its five screens, the
+          # cross and Escape, the scrim, and no old full screen. 1920 and 1440.
+          - { gate: release2, timeout: 20, command: node tests/release2.js }
           # ADDED 18 November, the same day it was written: the Avatar
           # Purpose view with its rails removed and Archetype hidden. A
           # real Chromium gate, orphaned at first because no job named it;
@@ -834,6 +841,8 @@ jobs:
           # unnested six-level stack's own real-Chromium walk. Both orphaned
           # the same way avatarpurpose was.
           - { gate: insightread, timeout: 20, command: node tests/insightread.js }
+          # ADDED 20 December, the Compass page round 3, one to one with its comp (tests/compass.js).
+          - { gate: compass, timeout: 20, command: node tests/compass.js }
           # SOURCE shared rail synthetic browser acceptance; measured 24/24 in canonical 46989531855.
           - { gate: source-insight-conversation, timeout: 20, command: node tests/source-insight-conversation.js }
           - { gate: insightrail, timeout: 20, command: node tests/insightrail.js }
@@ -867,6 +876,15 @@ jobs:
           # Release and Become, and the four Energy dials. Real Chromium
           # gate, orphaned at first the same way avatarwhole was.
           - { gate: avstage, timeout: 20, command: node tests/avstage.js }
+          # ADDED 20 December, the Avatar's left rail (S5 and M1): Questions and
+          # Boundary tiles, Whole and the seven points unfurling to their tags
+          # and challenges, the open rows kept across a reload, the right panel
+          # driven by a press, and no warm ground in the rail.
+          - { gate: avseats, timeout: 20, command: node tests/avseats.js }
+          # ADDED 20 December, the Avatar round 2: the left rail on one pitch with its rings,
+          # the Summary's four paragraphs and seven dots, the SeaQ pill's red ring and the
+          # pop-up over the stage, the person's atmosphere on the stage, at 1920, 1440, 1180 and 390.
+          - { gate: avatar2, timeout: 20, command: node tests/avatar2.js }
           # ADDED 21 November, the Avatar module round: avatarBecoming, the one
           # read the Avatar page and the Discover card share, the Release and
           # Become panels, the potential slider, the Source AI corner and the

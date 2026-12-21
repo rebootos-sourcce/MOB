@@ -181,7 +181,7 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
  --tap:44px;
  /* THE FRAME, 19 December, rule 272, his words: "Use 300 everywhere." At
     1440 by 900 every page is 24 + 300 + 16 + 760 + 16 + 300 + 24 across,
-    the header is 104 tall with its hairline at 104, and the band runs from
+    the header is 104 tall with its hairline at 104 (track at 13, rows 6 apart, 13 under row 2, rule 297), and the band runs from
     120 to 884. These are the only place those numbers are written: a page
     asks for --f-l, --f-c, --f-r and the gutters and never types a width,
     which is how the live app came to carry 302 / 1fr / 336 on one page,
@@ -211,6 +211,21 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     1014) does not spend its height on a taller header, and never under one,
     because the header carries two rows of 44 pixel tap targets and cannot
     get shorter than the 104 that already holds them with two to spare. */
+ /* THE RAILS WIDEN WITH THE WINDOW, rule 287, 20 December, his words: "I meant
+    more room on screen." Nothing is scaled: type, icons, controls and spacing
+    are drawn at their real pixel size at every width, and a bigger window
+    shows more of the page. --rk is the one factor, written by the script at
+    the foot of this head from the window's own width: 1 at 1440 or under,
+    1.2333 at 1920 or over, linear between so nothing jumps. It multiplies the
+    two rail widths only (370 each at 1920, the owner's 20 December order, 10 per
+    cent over the 336 before it); the centre takes every remaining pixel, 1100
+    at 1920 (x 410), and the menu keeps to the centre's left edge. --tk is the
+    type factor beside it, 1 at 1440 or under and 1.07 at 1920 or over, linear
+    between: the rails' and the header's own font sizes and icons are written
+    as a size times --tk (the block at the foot of this style, "THE RAILS AND THE
+    HEADER AT 1920"), so a bigger window draws them bigger at their real pixels. */
+ --rk:1;
+ --tk:1;
  --f-u:clamp(.8px,calc(100vw / 1440),1px);
  --f-v:1px;
  /* EVERY LENGTH IS ROUNDED TO A WHOLE PIXEL. Unrounded, 1600 wide made the
@@ -221,14 +236,15 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     pixel box is what every canvas in the product was measured against. */
  --f-o:round(calc(24 * var(--f-u)),1px);            /* the outer margin */
  --f-g:round(calc(16 * var(--f-u)),1px);            /* the gutter between columns */
- --f-l:round(calc(300 * var(--f-u)),1px);           /* the left rail */
- --f-c:round(max(calc(760 * var(--f-u)),calc(100vw - 680 * var(--f-u))),1px); /* the centre column, and only it grows, rule 280 */
- --f-r:round(calc(300 * var(--f-u)),1px);           /* the right rail, Insight */
+ --f-l:round(calc(300 * var(--f-u) * var(--rk)),1px);           /* the left rail */
+ --f-c:round(max(calc(760 * var(--f-u)),calc(100vw - 80 * var(--f-u) - var(--f-l) - var(--f-r))),1px); /* the centre column, and only it grows, rule 280 */
+ --f-r:round(calc(300 * var(--f-u) * var(--rk)),1px);           /* the right rail, Insight */
  --f-x:var(--f-o);                       /* the frame's left edge: the frame always fills the window, rule 280 */
- --f-hd:round(calc(104 * var(--f-v)),1px);          /* the header, to its hairline */
+ --f-hp:round(calc(13 * var(--f-v)),1px);           /* the header's pad: above the track = below row 2, rule 297 */
+ --f-hd:round(calc((2 * 13 + 78) * var(--f-v)),1px); /* 13 + track 40 + gap 6 + row-2 pill 32 + 13 = 104, the hairline */
  --f-top:round(calc(16 * var(--f-v)),1px);          /* the hairline to the band's top, 104 to 120 */
  --f-foot:round(calc(16 * var(--f-v)),1px);         /* the band's foot to the window's, 884 to 900 */
- --f-menu:calc(var(--f-o) + var(--f-l) + var(--f-g));        /* the menu's track, on the centre's left edge (24 + rail + 16: 340 at a 300 rail, 376 at 336), rule 183 and 272 */
+ --f-menu:round(calc(40 * var(--f-u) + var(--f-l)),1px);        /* the menu's track, on the centre's left edge, rule 183 and 272 */
  --f-shut:58px;                          /* a folded rail: its one 44 pixel control and its trim */
  /* THE INSIGHT PAGER AND ITS PINSTRIPE, 18 December, rules 120 and 133. The
     page you are on is the product blue, --accent, never the hertz colour.
@@ -2015,7 +2031,7 @@ body.tab-intake.avrender .stage{background:#101010}
    other render surfaces keep #101010 until they are ruled. The colour only,
    so the stage's own glass light stays where it is. Still a dark ground,
    so stageLight() reads it as dark and the field keeps its dark palette. */
-body.snow.tab-field .stage{background-color:var(--stage-ground)}
+body.snow.tab-field .stage,body.snow.tab-intake .stage{background-color:var(--stage-ground)}
 body.tab-intake.avrender #iq{border-radius:var(--r)}
 /* THE STAGE SITS ON ONE HORIZON, EVEN SPACE ABOVE AND BELOW, 13 December, the
    standing symmetry ruling ("symmetry in space, even at the very start... I
@@ -2445,10 +2461,6 @@ body.punch .fb-v{background:var(--c);color:var(--on-flat);border-color:var(--c)}
    hairline that stood under the dock had nothing after them on any tab and
    pushed the panel 18 past its own height at 1000. */
 body:not(.tab-field) .fdock{display:none}
-/* the Avatar's own dock, AVF-19: Flow and the six, lent while that tab shows,
-   and Flow let through the Field-only rule on .keylo further down */
-body.tab-intake .fdock.avfdock{display:flex}
-body.tab-intake .avfdock .keylo{display:flex}
 /* CQ AND DQ, A PAIR. "Line those up so they don't look like a design element
    that's not quite designed right, but has a symmetry, and I do want the CQ
    number bigger, so it's in your face." CQ is the large circle, and the row
@@ -3089,15 +3101,6 @@ body.punch .rt-cell{box-shadow:none;background:var(--panel-2)}
    the owner watched Witness drop to a line of its own. Four equal columns
    cannot wrap: the count is the grid and the width is whatever is left. */
 .rootrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:14px}
-/* an arrow and nothing else, so the two of them are the same square and the
-   pair stops changing width every time the stack moves. */
-/* AN ICON ONLY BUTTON STILL OWES THE 44px FLOOR. Dropping the label took the
-   width from 85 to 37, which the tap gate caught on all eight surfaces at
-   once. Both arrows are square now and both clear it. */
-.undobtn,.redobtn{min-width:var(--tap);justify-content:center;
- padding-left:9px;padding-right:9px}
-.undobtn{color:var(--gold);border-color:var(--gold)}
-.undobtn svg,.redobtn svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tierbtn{background:none;border:0;padding:2px 0;font:inherit;color:inherit;
  cursor:pointer;text-align:left;min-height:var(--tap,44px);
  border-bottom:1px dotted var(--edge-2)}
@@ -4021,6 +4024,8 @@ body.rm .ich-mk,body.quiet .ich-mk{transition:none}
    Never cut: the shared rule's ellipsis cut a name mid word on a phone. */
 #insight .ins-nm{display:block;font-size:16px;overflow:visible;text-overflow:clip}
 #insight .ins-nm.ins-wrap{white-space:normal;text-wrap:balance}
+/* a child emotion's pair, rule 304: each pole stays whole, the dot is the quiet grey, the size is the .ins-nm rule's */
+#insight .ins-pair .ins-pole{white-space:nowrap}#insight .ins-pair .ins-sep{color:#8F8881}
 .ins-fg{flex:0 0 auto;font-family:var(--num);font-variant-numeric:tabular-nums;
  font-size:15px;font-weight:600;color:var(--ink)}
 /* NOTHING SELECTED, the two parts in order: a bold line, then a muted one */
@@ -7752,6 +7757,19 @@ body.tab-story .sum-hello{display:none}
  text-align:left;cursor:pointer;outline-offset:4px;
  transition:border-color var(--t-surface) var(--ease-out)}
 .sum-hello:hover,.sum-hello:focus-visible{border-color:var(--accent)}
+/* THE DOOR WEARS THE LENS, rule 303: one face for every copy (ui/inforail.js seaqIcon). 22 at 1440, 22 x 1.07 = 23.54 at 1920 */
+.sum-hello svg.cqi:not(#_){display:block;flex:none;width:calc(22px * var(--tk,1));height:calc(22px * var(--tk,1));overflow:visible;fill:none;stroke-linecap:round}
+.cqi .cqi-tr{stroke:currentColor;stroke-width:1;opacity:.22}
+.cqi .cqi-tk{stroke:currentColor;stroke-width:1;opacity:.5}
+.cqi .cqi-rg{stroke:currentColor;stroke-width:.8;opacity:.3}
+.cqi .cqi-co{fill:currentColor;stroke:none;opacity:.9}
+.cqi .cqi-arc{stroke:#D6B270;stroke-width:1.6}
+.cqi .cqi-hd{fill:#F0DAAA;stroke:none}
+/* live: the core breathes while SeaQ speaks or listens, as the lens's face does (ui/storyui.js, THE FACE BREATHES WHILE LISTENING) */
+.sum-hello[aria-pressed=true] .cqi .cqi-co{animation:cqibreathe 1.6s ease-in-out infinite;transform-origin:12px 12px}
+@keyframes cqibreathe{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.45;transform:scale(1.35)}}
+body.quiet .sum-hello .cqi .cqi-co,body.rm .sum-hello .cqi .cqi-co{animation:none}
+@media (prefers-reduced-motion:reduce){.sum-hello .cqi .cqi-co{animation:none}}
 .sum-hello svg{flex:0 0 auto;width:36px;height:36px;overflow:visible}
 .sum-hello .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;
  transform-origin:50% 50%;animation:sthBreathe 5.2s ease-in-out infinite}
@@ -9744,26 +9762,11 @@ body.tab-intake .lsec[data-sec="energetics"],body.tab-intake .lsec[data-sec="sel
   box-shadow:0 0 0 1px var(--edge),0 6px 18px rgba(0,0,0,.28)}
  #avpn button{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
  #avpn svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
- /* SINCE 11 DECEMBER every Avatar section is on the left rail and lent to
-    the slot under the stage here (AV_DET_SECS), so each pane names the
-    sections it keeps. Avatar: the figure, Point, and Release and Become,
-    the work on the point picked. */
- body.tab-intake.avpn-fig .avs-stage>.avs-half:not(.avs-fighalf),
- body.tab-intake.avpn-fig #avdetail>.lsec:is([data-sec="avmkin"],[data-sec="avnrg"],[data-sec="avfield"],[data-sec="avsum"]){display:none}
- /* Mask: the mask half and the Mask section, and nothing of the figure's */
- body.tab-intake.avpn-mask .avs-stage>.avs-fighalf,
- body.tab-intake.avpn-mask #avdetail>.lsec:not([data-sec="avmkin"]),
- body.tab-intake.avpn-mask #avbody .av>:not(.av-hd):not(.avs-stage):not(.avs-detail){display:none}
- /* Summary: the field and the avatar added up, Energy, the Field's Flow
-    and six, Summary, then Insight. The stage and its header go, so the
-    switch is the first thing under the bar on every pane. */
- body.tab-intake.avpn-sum #avbody .av>:not(.avs-detail),
- body.tab-intake.avpn-sum #avdetail>.lsec:is([data-sec="avinsp"],[data-sec="avmkin"],[data-sec="avrb"]){display:none}
+ /* Two panes since 20 December, when the masks and the lent sections left:
+    Avatar is the figure with the rail under it, Summary is the right rail
+    and nothing else, so the stage and the rail go. */
+ body.tab-intake.avpn-sum #avbody .av>*,body.tab-intake.avpn-sum #lcol{display:none}
  body.tab-intake.avpn-on:not(.avpn-sum) #rcol{display:none}}
-/* and on a phone, while Point and Mask are lent to the slot under the stage
-   (avDetPlace, ui/avatarui.js), the left column holds nothing on this tab,
-   so it goes rather than standing as an empty card */
-body.tab-intake.avdet #lcol{display:none}
 body.tab-questions #iqp{display:flex!important;z-index:5;overflow-y:auto}
 body:not(.tab-questions) #iqp{display:none!important}
 body.tab-story #story{display:flex!important;z-index:5;align-items:center;justify-content:center}
@@ -13620,7 +13623,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
   -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2)}
  /* the wordmark sits on the menu's row, the "Source OS" line under it went
     with rule 20 */
- html>body .app>.top .brand{height:calc(var(--tap) + 6px);margin-top:calc(5 * var(--f-v));padding:0;align-self:flex-start}
+ html>body .app>.top .brand{height:calc(var(--tap) + 6px);margin-top:calc(var(--f-hp) - 5px);padding:0;align-self:flex-start}
  html>body .app>.top .brand .bs{display:none}
  html>body .app>.top .brand .bn{top:0}
  /* NO HAMBURGER, rule 1: "NO hamburger", and the toolkit's "Rejected, never
@@ -13632,7 +13635,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
     never move it off the centre column's edge. 44 tall inside, the tap
     floor (tests/design.js gate 8), where the comp draws 32 in a 40 track:
     the floor is the product's and wins. */
- html>body .app>.top .secbar{position:absolute;z-index:1;left:var(--f-menu);top:calc(10 * var(--f-v));
+ html>body .app>.top .secbar{position:absolute;z-index:1;left:var(--f-menu);top:var(--f-hp);
   box-sizing:border-box;height:calc(40 * var(--f-v));margin:0;padding:0 4px;align-items:center;gap:0;
   border-radius:999px;background:var(--nav-track)}
  html>body .app>.top .secbar::after{display:none}
@@ -13644,11 +13647,11 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
     tab under the pressed section (secAlign, ui/panels.js, unchanged), which
     is the "only the sub-row moves" of rule 167. */
  html>body .app>.top #tabbar{position:absolute;z-index:1;left:var(--f-menu);right:var(--f-x);
-  top:calc(var(--f-hd) - var(--tap));height:var(--tap);padding-left:var(--secx,0px);
+  top:calc(var(--f-hp) + 42px);height:var(--tap);padding-left:var(--secx,0px);
   border-bottom:0;gap:4px!important}
  /* 44 high to a finger, drawn 32: a clear 6 px edge above and below, and the
     fill stops at the padding box (the comp's pill is 32 in a 40 track) */
- html>body .app>.top .tabtop{box-sizing:border-box;height:var(--tap);border:solid transparent;border-width:6px 0;
+ html>body .app>.top .tabtop{box-sizing:border-box;height:var(--tap);border:solid transparent;border-width:4px 0 8px;
   background-clip:padding-box;border-radius:999px;padding:0 14px}
  /* one look for where you are, and no square box on hover (field defects
     3 and 4): the sky pill, and the underline goes */
@@ -13662,7 +13665,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
  html>body .app>.top>.spacer{flex:1 1 auto}
  html>body .app>.top>#psel,html>body .app>.top>.histpair,html>body .app>.top>.gwrap,
  html>body .app>.top>.srch,html>body .app>.top>#profbtn,
- html>body .app>.top>#guidebtn{margin-top:calc(8 * var(--f-v))}
+ html>body .app>.top>#guidebtn{margin-top:calc(var(--f-hp) - 2px)}
  html>body .app>.top #lightbtn,html>body .app>.top #srchbtn,html>body .app>.top #profbtn,
  html>body .app>.top #guidebtn,html>body .app>.top #ploadbtn{border-color:transparent;
   background:transparent;border-radius:999px;width:var(--tap);min-width:var(--tap);padding:0;
@@ -13744,6 +13747,87 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
    stroke rules above still reach the button's svg, so the paths refuse it
    here. Sizes as drawn: 20 on the first row and the utilities, 16 on the
    second row. */
+
+/* ============================================================
+   THE QUICK PAGE AND ITS POP-UP, 20 December, from the approved comps
+   (quick.html, quick_release.html). Designed in 1440 units. Every rule names
+   two classes, a host and a part.
+   ============================================================ */
+body.tab-quick .app>.top #tabbar{display:none!important}
+body.tab-quick .stage{background:#FFFFFF;border-color:transparent;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html>body .app>.top .qkb[aria-pressed=true]{background:var(--nav-pill);color:var(--nav-on);font-weight:600}
+body.tab-quick .mid,body.tab-quick.lshut .mid,body.tab-quick.rshut .mid,body.tab-quick.lshut.rshut .mid{grid-template-columns:1fr}
+body.tab-quick .mid .col{display:none}
+#quickpg.iq{background:#FFFFFF;align-items:center;padding:0 18px}
+#quickpg .qpg-col{width:560px;margin:var(--qpg-top,119px) auto 0;display:flex;flex-direction:column;flex:none}
+#quickpg .qpg-t{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 0 30px;font-size:28px;line-height:36px;font-weight:500;color:#1B1714;letter-spacing:0}
+#quickpg .qpg-box{display:block;width:560px;height:168px;resize:none;border:0;outline:0;border-radius:20px;padding:18px 20px;box-sizing:border-box;
+ background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6;
+ font:inherit;font-size:17px;line-height:24px;color:#1B1714}
+#quickpg .qpg-box::placeholder{color:#8A827B;opacity:1}
+#quickpg .qpg-box:focus-visible{box-shadow:inset 0 0 0 1.5px #2F6E92}
+#quickpg .qpg-modes{display:flex;gap:12px;margin-top:20px}
+#quickpg .qpg-bw{flex:1;height:48px;border-radius:12px;border:1px solid #D3CFCA;background:#FFFFFF;color:#1B1714;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;
+ font:inherit;font-size:15px;line-height:20px;font-weight:500;white-space:nowrap;cursor:pointer}
+#quickpg .qpg-bw:hover{border-color:#8F8881}
+#quickpg .qpg-bw[aria-pressed=true]{background:#1B1714;border-color:#1B1714;color:#FFFFFF}
+#quickpg .qpg-bw.dim{opacity:.38}
+#quickpg .qpg-bw:focus-visible,#quickpg .qpg-go:focus-visible,#quickpg .qpg-sl:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+#quickpg .qpg-lab{display:flex;align-items:center;gap:10px;height:32px;margin-top:22px;font-size:15px;line-height:20px;font-weight:500;color:#1B1714}
+#quickpg .qpg-v{margin-left:auto;min-width:52px;height:32px;border-radius:9px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.12);display:flex;align-items:center;justify-content:center;font-weight:600;font-variant-numeric:tabular-nums}
+#quickpg .qpg-sl{position:relative;width:560px;height:64px;cursor:pointer;touch-action:none;--qp:1;border-radius:6px}
+#quickpg .qpg-rail{position:absolute;left:8px;top:20px;width:544px;height:4px;border-radius:2px;background:rgba(27,23,20,.12)}
+#quickpg .qpg-fill{position:absolute;left:8px;top:20px;height:4px;border-radius:2px;background:#2F6E92;width:calc(544px*var(--qp))}
+#quickpg .qpg-hash{position:absolute;top:34px;width:2px;height:8px;border-radius:1px;background:rgba(27,23,20,.22)}
+#quickpg .qpg-hash.on{background:#2F6E92}
+#quickpg .qpg-thumb{position:absolute;top:11px;left:calc(8px + 544px*var(--qp) - 11px);width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 2.5px #2F6E92;box-sizing:border-box}
+#quickpg .qpg-go{margin-top:12px;height:52px;border-radius:999px;border:0;background:#1B1714;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:16px;font-weight:500;cursor:pointer}
+#quickpg .qpg-go span{font-size:18px;line-height:18px}
+/* THE CARD FITS THE WINDOW, 20 December. It is the comp's 798 by 764 at 1440 by 900, its top at y 130, and it
+   is zoomed as the comp is (qrPopFit, ui/quickrelease.js: the smaller of the width over 1440 and the height
+   over 900, at most 1.2, and never past the window), so it is whole at 1920, 1440 and 1180. Under 1000 wide a
+   zoomed card would be too small to read, so it is a column instead, below. #rel has no top padding here:
+   the card's own margin is the comp's 130, and it is zoomed with the card. */
+#rel.rel.rel-qpop{background:rgba(27,23,20,.30);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;justify-content:center;padding-top:0}
+#rel.rel-qpop .qpop-card{position:relative;flex:none;margin-top:130px;width:798px;height:764px;border-radius:20px;overflow:hidden;isolation:isolate;
+ background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);
+ color:#1B1714;text-align:left;font-family:inherit}
+.qpop-card .qpop-h{position:absolute;left:28px;top:33px;font-size:20px;line-height:26px;font-weight:500}
+.qpop-card .qpop-dots{position:absolute;left:50%;top:32px;transform:translateX(-50%);height:28px}
+.qpop-card .qpop-dots svg{display:block;overflow:visible}
+.qpop-card .qpop-rb{position:absolute;top:24px;width:44px;height:44px;border-radius:999px;background:#FFFFFF;border:1px solid rgba(27,23,20,.10);display:flex;align-items:center;justify-content:center;color:#1B1714;padding:0;cursor:pointer}
+.qpop-card .qpop-bk{right:80px}
+.qpop-card .qpop-x{right:24px}
+.qpop-card .qpop-rb:focus-visible,.qpop-card .qpop-go:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+.qpop-card .qpop-hello{position:absolute;left:0;right:0;top:104px;text-align:center;font-size:30px;line-height:38px;font-weight:500}
+.qpop-card .qpop-lead{position:absolute;left:0;right:0;top:156px;text-align:center;font-size:17px;line-height:24px;color:#57504A}
+.qpop-card .qpop-subj{position:absolute;left:80px;right:80px;top:184px;text-align:center;font-size:20px;line-height:28px;font-weight:600;max-height:84px;overflow:hidden}
+.qpop-card .qpop-subj span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-wrap:balance}
+.qpop-card .qpop-rows{position:absolute;left:79px;top:270px;width:690px;list-style:none;margin:0;padding:0}
+.qpop-card .qpop-rows li{display:flex;align-items:center;gap:14px;height:24px;margin-bottom:28px;font-size:17px;line-height:24px}
+.qpop-card .qpop-rows svg{flex:none}
+.qpop-card .qpop-ring{position:absolute;left:339px;top:524px;width:120px;height:120px}
+.qpop-card .qpop-ring svg{position:absolute;left:0;top:0}
+.qpop-card .qpop-ring b.long{font-size:22px}
+.qpop-card .qpop-ring b{position:absolute;left:0;right:0;top:43px;text-align:center;font-size:28px;line-height:34px;font-weight:500;font-variant-numeric:tabular-nums}
+.qpop-card .qpop-go{position:absolute;left:299px;bottom:28px;width:200px;height:48px;border-radius:999px;border:0;background:#1B1714;color:#FFFFFF;font:inherit;font-size:16px;font-weight:500;cursor:pointer}
+.qpop-card .qpop-go:disabled{opacity:.6;cursor:default}
+@media (max-width:1000px){
+ #rel.rel-qpop .qpop-card{zoom:1!important;margin-top:12px!important;width:calc(100vw - 24px);height:auto;max-height:calc(100vh - 24px);overflow-y:auto;
+  padding:76px 20px 24px;display:flex;flex-direction:column;align-items:center}
+ .qpop-card .qpop-h{left:16px;top:24px}
+ .qpop-card .qpop-dots{top:24px}
+ .qpop-card .qpop-rb{top:16px}
+ .qpop-card .qpop-bk{right:68px}
+ .qpop-card .qpop-x{right:16px}
+ .qpop-card .qpop-hello,.qpop-card .qpop-lead,.qpop-card .qpop-subj,.qpop-card .qpop-rows,.qpop-card .qpop-ring,.qpop-card .qpop-go{position:static}
+ .qpop-card .qpop-hello{font-size:26px;line-height:34px;margin-top:6px}
+ .qpop-card .qpop-subj{width:100%;max-height:none;margin:8px 0 0;font-size:18px;line-height:26px}
+ .qpop-card .qpop-rows{width:100%;margin:20px 0 0}
+ .qpop-card .qpop-rows li{height:auto;min-height:24px;align-items:flex-start;margin-bottom:16px}
+ .qpop-card .qpop-ring{position:relative;margin:4px 0 20px;flex:none}
+ .qpop-card .qpop-go{flex:none}
+}
 svg.gl path{stroke:none}
 .secb svg.gl,.qkb svg.gl,.vt svg.gl{width:20px;height:20px}
 .tabtop svg.gl{width:16px;height:16px}
@@ -13770,10 +13854,14 @@ body.snow .tip{max-width:260px;padding:10px 12px;border-radius:12px;
    landed on Play's tooltip, and resting in it held it open. Over the
    header the bubble lets the pointer through, which also ends the hold. */
 .tip.tip-pass{pointer-events:none}
-.ins-kl,.ihz-g,.ihz,.seaq-g,.seaq,.ich-nv{display:none}
+.ins-kl,.ihz-g,.ihz,.ich-nv{display:none}
+/* the door's lens stays hidden under 901 and on the tabs with no pill, where the older ring still draws (Part 1b); :not(#_) outranks the face rule */
+#sumhello>svg.cqi:not(#_){display:none}
 @media (min-width:901px){
 /* ============================================================
    THE FIELD'S INSIGHT PLATE, round 14 as approved (rule 138), built into
+   20 December, rule 284 ("everything one to one"): the Avatar (tab-intake)
+   takes the same plate, rule for rule, so the two pages read as one.
    the app 19 December. The approved comp is lookdev's flat_r14_R14.html,
    its numbers copied, and the defects it answers are FIELD_DEFECTS 11 to
    23. Field only for now: the Insight panel is shared with every Play
@@ -13787,127 +13875,139 @@ body.snow .tip{max-width:260px;padding:10px 12px;border-radius:12px;
    not drawn here: one reading, then the chain, then its parts. Desktop
    only (rule 157): under 901 pixels the rail keeps its stacked layout.
    ============================================================ */
-html body.tab-field #rpanel{height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel{height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;
  display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;column-gap:0;align-content:start;
  padding:0 24px!important;margin:0!important;border:0!important;border-radius:20px!important;box-sizing:border-box;
  background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%)!important;
  box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 8px 28px #E2EBF0!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
  overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:none;overscroll-behavior:contain}
-html body.tab-field #rpanel::-webkit-scrollbar{display:none;width:0;height:0}
-html body.tab-field #rpanel>*{grid-column:1/-1}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel::-webkit-scrollbar{display:none;width:0;height:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>*{grid-column:1/-1}
 /* the plate's foot: a soft edge while there is more below, which the
    padding it stands in leaves clear at the end */
-html body.tab-field #rpanel::after{content:"";grid-column:1/-1;position:sticky;bottom:0;height:28px;z-index:2;pointer-events:none;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel::after{content:"";grid-column:1/-1;position:sticky;bottom:0;height:28px;z-index:2;pointer-events:none;
  background:linear-gradient(rgba(221,230,234,0),#DDE6EA)}
-html body.tab-field #rpanel .lsec{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important}
-html body.tab-field #rpanel .lsec-bd{padding:0!important}
-html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs),
-html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd{display:contents!important}
-html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>*,
-html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd>*{grid-column:1/-1}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .lsec{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .lsec-bd{padding:0!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs),
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd{display:contents!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>*,
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-bd>*{grid-column:1/-1}
 /* the header row, pinned: Insight at 20, then the tone and SeaQ, drawn 100 by 36 and 8 apart, each
    inside a clear 4 pixel edge so what a finger can land on is 44 high (the tap floor, tests/design.js 8) */
-html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{grid-row:1;position:sticky;top:0;z-index:3;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{grid-row:1;position:sticky;top:0;z-index:3;
  height:56px;width:auto!important;max-width:none!important;justify-self:stretch;margin:0 -24px;padding:20px 24px 0;box-sizing:border-box;background:#EEF1F2;border:0;border-radius:20px 20px 0 0;
  display:flex;align-items:center;min-height:0;cursor:default}
-html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd svg{display:none}
-html body.tab-field #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:20px;line-height:26px;font-weight:500;color:#1B1714;letter-spacing:0;text-transform:none;gap:0}
-html body.tab-field #rpanel #insharm,html body.tab-field #rpanel #sumhello{grid-row:1;align-self:end;position:sticky!important;top:16px!important;right:auto!important;left:auto!important;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd svg{display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:20px;line-height:26px;font-weight:500;color:#1B1714;letter-spacing:0;text-transform:none;gap:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello{grid-row:1;align-self:end;position:sticky!important;top:16px!important;right:auto!important;left:auto!important;
  z-index:4;height:44px!important;border:4px solid transparent!important;background-clip:padding-box!important;margin:0!important;border-radius:999px!important;display:flex!important;align-items:center;justify-content:center;gap:6px;
  padding:0 12px 0 10px!important;box-sizing:border-box;font:500 13px/18px var(--sans,inherit);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:none}
-html body.tab-field #rpanel #insharm{grid-column:2;width:auto!important;min-width:0;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm{grid-column:2;width:auto!important;min-width:0;
  background-color:color-mix(in srgb,var(--seat,#8F8881) 16%,#FFFFFF)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--seat,#8F8881) 45%,#FFFFFF)!important;
  color:color-mix(in srgb,var(--seat,#57504A) 50%,#1B1714)!important}
-html body.tab-field #rpanel #insharm[aria-pressed=true]{outline:1.5px solid var(--seat,#57504A);outline-offset:-4px}
-html body.tab-field #rpanel #sumhello{grid-column:3;width:auto!important;margin-right:-4px!important;background-color:#1B1714!important;color:#FFFFFF!important}
-html body.tab-field #rpanel #insharm>svg:not(.ihz-g),html body.tab-field #rpanel #sumhello>svg:not(.seaq-g){display:none}
-html body.tab-field #rpanel .ihz-g,html body.tab-field #rpanel .seaq-g{display:block;flex:none;width:16px;height:16px}
-html body.tab-field #rpanel .ihz{display:inline}
-html body.tab-field #rpanel .seaq{display:inline-flex;align-items:baseline;font-size:11.5px;line-height:18px;font-weight:600;letter-spacing:.01em}
-html body.tab-field #rpanel .seaq b{font-size:16px;font-weight:600;margin:0 .5px}
-html body.tab-field #rpanel #insharm:hover,html body.tab-field #rpanel #sumhello:hover{filter:brightness(.97)}
-html body.tab-field #rpanel #insharm:focus-visible,html body.tab-field #rpanel #sumhello:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm[aria-pressed=true]{outline:1.5px solid var(--seat,#57504A);outline-offset:-4px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello{grid-column:3;width:auto!important;margin-right:-4px!important;background-color:#1B1714!important;color:#FFFFFF!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm>svg:not(.ihz-g),html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello>svg:not(.cqi){display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ihz-g{display:block;flex:none;width:16px;height:16px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello>svg.cqi{display:block}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ihz{display:inline}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm:hover,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello:hover{filter:brightness(.97)}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm:focus-visible,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
 /* the reading's own card is gone: the plate is the card */
-html body.tab-field #rpanel .ins-disp{height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
-html body.tab-field #rpanel .ins-disp #insight{height:auto}
-html body.tab-field #rpanel #insight{display:flex;flex-direction:column}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-disp{height:auto!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-disp #insight{height:auto}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight{display:flex;flex-direction:column}
 /* the kind line, then the name at 28, nothing beside it */
-html body.tab-field #rpanel .ins-kl{display:flex;align-items:center;gap:8px;margin-top:18px;color:#57504A;font-size:13px;line-height:18px;font-weight:500}
-html body.tab-field #rpanel .ins-kl svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-html body.tab-field #rpanel #insight .ins-id{margin-top:4px;gap:0}
-html body.tab-field #rpanel #insight .ins-rk,html body.tab-field #rpanel #insight .ins-fg{display:none}
-html body.tab-field #rpanel #insight .ins-nm{font-size:28px!important;line-height:32px;font-weight:500;letter-spacing:-.01em;color:#1B1714;white-space:normal;text-wrap:balance}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-kl{display:flex;align-items:center;gap:8px;margin-top:18px;color:#57504A;font-size:13px;line-height:18px;font-weight:500}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-kl svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight .ins-id{margin-top:4px;gap:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight .ins-rk,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight .ins-fg{display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight .ins-nm{font-size:28px!important;line-height:32px;font-weight:500;letter-spacing:-.01em;color:#1B1714;white-space:normal;text-wrap:balance}
 /* the reading: one fixed height that never scrolls on its own, so a wheel
    over it scrolls the plate (rule 134); every section in full ink */
-html body.tab-field #rpanel #insight:has(.ins-id){height:598px;flex:none}html body.tab-field #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
-html body.tab-field #rpanel .ins-pg{opacity:1!important;padding:0!important;border-left:0!important;margin:0 0 20px;gap:4px}
-html body.tab-field #rpanel .ins-rg{margin:0;gap:0}
-html body.tab-field #rpanel .ins-rg .src-mk{display:none}
-html body.tab-field #rpanel .ins-rn{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
-html body.tab-field #rpanel .ins-p{margin:0;font-size:17px!important;line-height:25px!important;font-weight:400;color:#1B1714!important;text-wrap:pretty}
-html body.tab-field #rpanel .ins-p *{color:inherit}
+/* THE READING'S SPACING IS THE COMP'S (skin/flat/r14/prototype_r14.html, insight_r14.html), 20 December: the name 4 under the
+   kind line, the reading 16 under the name, a register's word 14 high with its text 4 under it and 20 between registers,
+   so the Chain heading lands where the comp puts it (595 under the Insight word at 1440 and at 1920) and the last row of
+   the Chain is inside the plate. The box is 546 high where it was 650, which had been drawn with 12 pixel gaps, a 44 high
+   name row and a 24 high register word the comp has none of. */
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight{gap:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight .ins-id{min-height:0;height:auto}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-rg{height:14px;min-height:0;line-height:14px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight:has(.ins-id){height:546px;flex:none}html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insrd{flex:1 1 0;height:auto!important;min-height:0;margin-top:16px;padding:0!important;overflow:hidden!important;overscroll-behavior:auto!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pg{opacity:1!important;padding:0!important;border-left:0!important;margin:0!important;gap:4px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insight .ins-scr{gap:20px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-rg{margin:0;gap:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-rg .src-mk{display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-rn{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-p{margin:0;font-size:15px!important;line-height:21px!important;font-weight:400;color:#1B1714!important;text-wrap:pretty}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-p *{color:inherit}
 /* the liquid dots, 6 at rest and the page on screen drawn out to 20 in the blue, then the pinstripe */
-html body.tab-field #rpanel .ins-pgw{margin-top:10px;height:44px;flex:none}
-html body.tab-field #rpanel .ins-pgw::after{content:"";display:block;height:4px;margin:10px -6px 0;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pgw{margin-top:10px;height:44px;flex:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pgw::after{content:"";display:block;height:4px;margin:10px -6px 0;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);
  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
-html body.tab-field #rpanel .ins-pager{display:flex!important;justify-content:center;height:28px;margin:0;padding:0;border:0!important;background:none!important}
-html body.tab-field #rpanel .ins-pager::before,html body.tab-field #rpanel .ins-pager::after{display:none!important}
-html body.tab-field #rpanel .ins-pb{display:none!important}
-html body.tab-field #rpanel .ins-trk{display:flex;justify-content:center;gap:0}
-html body.tab-field #rpanel .ins-dot{flex:0 0 30px;width:30px;height:28px;min-width:0;border-radius:14px;color:inherit}
-html body.tab-field #rpanel .ins-dot i{width:6px!important;height:6px!important;border:0!important;border-radius:3px!important;background:#CFCAC5;transform:none!important;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pager{display:flex!important;justify-content:center;align-items:center;height:28px;margin:0;padding:0;border:0!important;background:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pager::before,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pager::after{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-pb{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-trk{display:flex;justify-content:center;gap:0}
+/* a dot is drawn at the comp's pitch of 30 and 28 high, and lands a 44 by 44 target (the tap floor, tests/design.js): the box is 44 and
+   the negative margins hold the pitch, so the drawing is where it was and only the part a finger can land on grows */
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-dot{flex:0 0 44px;width:44px;height:44px;margin:-8px -7px;min-width:0;border-radius:22px;color:inherit}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-dot i{position:relative;z-index:1;box-sizing:border-box;width:8px!important;height:8px!important;border:1.5px solid #B9C3C9!important;border-radius:50%!important;background:#EEF1F2;transform:none!important;
  transition:width 320ms cubic-bezier(.22,1,.36,1),background-color 320ms cubic-bezier(.22,1,.36,1)}
-html body.tab-field #rpanel .ins-dot:hover i{background:#8F8881}
-html body.tab-field #rpanel .ins-dot[aria-current=true] i{width:20px!important;background:#2F6E92}
-html body.tab-field #rpanel .ins-dot:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-dot:hover i{border-color:#8F8881!important}
+/* the dots are joined by a hairline from one centre to the next, behind the open rings */
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-dot+.ins-dot::before{content:"";position:absolute;left:-8px;right:50%;top:50%;height:1px;background:#B9C3C9}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-dot[aria-current=true] i{width:8px!important;background:#2F6E92!important;border-color:#2F6E92!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ins-dot:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
 /* the chain: Chain and Weight over the rows, a 36 disc, the kind over the name, the nerve state, the weight at 20 */
-html body.tab-field #rpanel .ich-w{margin-top:18px!important;padding-top:0!important;border-top:0!important}
-html body.tab-field #rpanel .ich-h{display:flex;justify-content:space-between;align-items:center;min-height:0;height:auto;margin:0 0 10px;padding:0}
-html body.tab-field #rpanel .ich-h svg{display:none}
-html body.tab-field #rpanel .ich-h b,html body.tab-field #rpanel .ich-h:not(.ich-ph)::after{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
-html body.tab-field #rpanel .ich-h:not(.ich-ph)::after{content:"Weight"}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-w{margin-top:18px!important;padding-top:0!important;border-top:0!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-h{display:flex;justify-content:space-between;align-items:center;min-height:0;height:auto;margin:0 0 10px;padding:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-h svg{display:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-h b,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-h:not(.ich-ph)::after{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-h:not(.ich-ph)::after{content:"Weight"}
 /* the release mark sits on the row's disc: a 44 target over the 36 disc,
    the ring drawn around the disc on hover and focus, and once marked the
    disc ringed in blue with the tick on it (rule 138 keeps the comp's row;
    the mark is how a part is chosen for Release, so it is never dropped) */
-html body.tab-field #rpanel .ich-mk{position:absolute;left:-4px;top:-4px;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk{position:absolute;left:-4px;top:-4px;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;
  background:none!important;z-index:3;display:flex;align-items:center;justify-content:center;color:#2F6E92}
-html body.tab-field #rpanel .ich-mk svg{opacity:0;width:44px;height:44px;stroke-width:1.2}
-html body.tab-field #rpanel .ich-mk:hover svg,html body.tab-field #rpanel .ich-mk:focus-visible svg,html body.tab-field #rpanel .ich-mk.on svg{opacity:1}
-html body.tab-field #rpanel .ich-mk.off{color:#8F8881}
-html body.tab-field #rpanel .ich-mk:focus-visible{outline:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk svg{opacity:0;width:44px;height:44px;stroke-width:1.2}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk:hover svg,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk:focus-visible svg,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk.on svg{opacity:1}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk.off{color:#8F8881}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-mk:focus-visible{outline:none}
 /* the Parts list under the Chain: the same rows, under a Parts label */
-html body.tab-field #rpanel .ich-ph{margin-top:22px}
-html body.tab-field #rpanel .ich-parts+.ich-h{margin-top:22px!important}
-html body.tab-field #rpanel .ich-ph b{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
-html body.tab-field #rpanel .ich-r{display:grid!important;grid-template-columns:36px minmax(0,1fr) 56px;grid-template-areas:"g k pc" "g nm pc" "g nv pc";
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-ph{margin-top:22px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-parts+.ich-h{margin-top:22px!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-ph b{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-r{display:grid!important;grid-template-columns:36px minmax(0,1fr) 56px;grid-template-areas:"g k pc" "g nm pc" "g nv pc";
  column-gap:12px;row-gap:2px;align-items:start;min-height:0;padding:0;margin:0}
-html body.tab-field #rpanel .ich-r+.ich-r{margin-top:14px}
-html body.tab-field #rpanel .ich-r::before{display:none!important}
-html body.tab-field #rpanel .ich-r:not(:last-child)::after{content:"";position:absolute;left:17.5px;top:36px;bottom:-14px;border-left:1px solid rgba(27,23,20,.18)}
-html body.tab-field #rpanel .ich-g{grid-area:g;width:36px;height:36px;flex:none;box-sizing:border-box;border-radius:50%;background:#EEF1F2;border:1px solid rgba(27,23,20,.10);
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-r+.ich-r{margin-top:14px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-r::before{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-r:not(:last-child)::after{content:"";position:absolute;left:17.5px;top:36px;bottom:-14px;border-left:1px solid rgba(27,23,20,.18)}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-g{grid-area:g;width:36px;height:36px;flex:none;box-sizing:border-box;border-radius:50%;background:#EEF1F2;border:1px solid rgba(27,23,20,.10);
  display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
-html body.tab-field #rpanel .ich-g svg{width:22px;height:22px}
-html body.tab-field #rpanel .ich-r.sel .ich-g{border-color:transparent;box-shadow:0 0 0 1.5px #2F6E92}
-html body.tab-field #rpanel .ich-k{grid-area:k;justify-content:flex-start;text-align:left;min-width:0;min-height:0;padding:0;margin:0;position:relative;z-index:2;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-g svg{width:22px;height:22px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-r.sel .ich-g{border-color:transparent;box-shadow:0 0 0 1.5px #2F6E92}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-k{grid-area:k;justify-content:flex-start;text-align:left;min-width:0;min-height:0;padding:0;margin:0;position:relative;z-index:2;
  font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
 /* the name is drawn one line of 18, and what a finger lands on is 13 over and under it, 44, the tap
    floor (tests/design.js 8); the kind and the nerve line sit above it, so their own meanings still answer */
-html body.tab-field #rpanel .ich-b{grid-area:nm;min-height:0!important;padding:13px 0!important;margin:-13px 0!important;background:none!important;justify-content:flex-start;text-align:left;
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-b{grid-area:nm;min-height:0!important;padding:13px 0!important;margin:-13px 0!important;background:none!important;justify-content:flex-start;text-align:left;
  font-size:13px;line-height:18px;font-weight:500;color:#1B1714;border-radius:0}
-html body.tab-field #rpanel .ich-b::after{content:"";position:absolute;inset:9px -4px}
-html body.tab-field #rpanel .ich-b:focus-visible{outline:none}
-html body.tab-field #rpanel .ich-b:focus-visible::after{outline:2px solid #2F6E92;border-radius:12px}
-html body.tab-field #rpanel .ich-nm{padding:0}
-html body.tab-field #rpanel .ich-nv{grid-area:nv;position:relative;z-index:2;display:flex;align-items:center;gap:6px;height:16px;margin-top:3px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.01em;color:#57504A}
-html body.tab-field #rpanel .ich-nv .nv5,html body.tab-field #rpanel .ich-nv svg{width:16px;height:16px;flex:none}
-html body.tab-field #rpanel .ich-pc{grid-area:pc;justify-self:end;padding:0;font-size:20px!important;line-height:26px;font-weight:500!important;color:#1B1714!important;font-variant-numeric:tabular-nums}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-b::after{content:"";position:absolute;inset:9px -4px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-b:focus-visible{outline:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-b:focus-visible::after{outline:2px solid #2F6E92;border-radius:12px}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-nm{padding:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-nv{grid-area:nv;position:relative;z-index:2;display:flex;align-items:center;gap:6px;height:16px;margin-top:3px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.01em;color:#57504A}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-nv .nv5,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-nv svg{width:16px;height:16px;flex:none}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ich-pc{grid-area:pc;justify-self:end;padding:0;font-size:20px!important;line-height:26px;font-weight:500!important;color:#1B1714!important;font-variant-numeric:tabular-nums}
 /* nothing selected: a hairline, then the sentence; and with a reading on
    the plate the second card is not drawn (FIELD_DEFECTS 15, 19) */
-html body.tab-field #rpanel #rdrill-none{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(27,23,20,.10);font-size:13px;line-height:20px;color:#57504A;font-weight:400}
-html body.tab-field #rpanel #rdrill-none b{color:#1B1714;font-weight:600}
-html body.tab-field #rpanel:has(#insight .ins-id) .lsec[data-sec=sel]{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #rdrill-none{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(27,23,20,.10);font-size:13px;line-height:20px;color:#57504A;font-weight:400}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #rdrill-none b{color:#1B1714;font-weight:600}
+html body:is(.tab-field,.tab-energy,.tab-intake) #rpanel:has(#insight .ins-id) .lsec[data-sec=sel]{display:none!important}
 }
 /* ============================================================
    THE FIELD'S WINDOW, round 14 as approved (FIELD_DEFECTS 30, 42, 44, 45).
@@ -13977,7 +14077,7 @@ html body.tab-field .fr-sws{display:grid;grid-template-columns:repeat(7,1fr);gap
 html body.tab-field #lpanel{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;scrollbar-width:none}
 /* the rail still scrolls if it must, but draws no scroll bar on the Field (owner, 19 Dec) */
 html body.tab-field #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
-html body.tab-field #lpanel>.lsec>.lsec-hd{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+html body:is(.tab-field,.tab-intake) #lpanel>.lsec>.lsec-hd{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
 html body.tab-field .fr-sw{display:block;height:28px;border-radius:4px;background:var(--c);opacity:var(--a)}
 }
 /* ============================================================
@@ -14007,7 +14107,10 @@ html body.snow #rpanel>.lsec{background:none!important;border:0!important;box-sh
    ============================================================ */
 html body.snow:is(.tab-energy,.tab-compass,.tab-energetics,.tab-masksview) .stage,
 html body.snow :is(#emap,#masksview,#cone,#cnen){background-color:#21272A}
-html body.snow .st-go,html body.snow .imps-swb[aria-pressed="true"]{background:#1B1714;color:#FFFFFF}
+/* Round 15: not on the Quick release screen (body.tab-imprints). The ink here turned its
+   Release button grey (the ink at the disabled .4) and the Bank toggle black; both are as
+   they were before this rule (2d7a52b) until that screen is rebuilt from its own comp. */
+html body.snow:not(.tab-imprints) .st-go,html body.snow .imps-swb[aria-pressed="true"]{background:#1B1714;color:#FFFFFF}
 /* THE PAGE IS WHITE, owner 20 December: "the center column for the field... its
    background tint is bleeding into the left rail." The page-wide wash
    (#bgaura) sat under every page, and with the rail open it showed through
@@ -14018,4 +14121,827 @@ html body.snow .st-go,html body.snow .imps-swb[aria-pressed="true"]{background:#
 html body.snow:not(.tab-story) #bgaura{display:none!important}
 html body.snow #lpanel{background:#FFFFFF!important}
 }
-</style></head>
+/* A RAIL THAT IS A FIXED LIST SPREADS OVER THE COLUMN, rule 287. The Field's
+   rows and the Body's region grid are lists of a set length: on a tall window
+   they stopped where the list did and left a blank band under them (230 at
+   1920 by 1080, 590 at 2560 by 1440). The free height is shared out between
+   the groups (the Field) or the grid's rows (the Body), so every row keeps its
+   own height and the section dividers keep their place between groups. Where
+   the list is longer than the column nothing grows and the rail scrolls as it
+   did. Desktop only, the same band as the rule below. */
+@media (min-width:1181px){
+ html body.tab-field:not(.lshut) #lpanel>#fdock{flex:1 1 auto;min-height:0}
+ html body.tab-field:not(.lshut) #fdock>#frows{flex:1 1 auto}
+ html body.tab-field:not(.lshut) #frows>.fr-s{flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between}
+ /* SYMMETRICAL TOP TO BOTTOM, 20 December: the free height is shared by the first three groups and each spreads its own rows over it,
+    the divider has the same 13 above it as below, and the last group (Flow and its swatches) is its own height and sits on the
+    rail's foot with the same 2 under it as the header has over it (the header's box starts 2 under the plate's top), so no blank
+    band is left under Flow. */
+ html body.tab-field:not(.lshut) #frows>.fr-s:not(:last-child){padding-bottom:13px}
+ html body.tab-field:not(.lshut) #frows>.fr-s.fr-fl{flex:0 0 auto;justify-content:flex-start}
+ html body.tab-field:not(.lshut) #lpanel{padding-bottom:2px!important;box-sizing:border-box}
+ html body.tab-energy:not(.lshut) #bmlrail{display:flex;flex-direction:column;flex:1 0 auto}
+ html body.tab-energy:not(.lshut) #bmlrail>#bmregs{flex:1 1 auto;align-content:space-between}
+}
+/* EVERY RAIL AND PLATE REACHES THE STAGE'S FOOT, rule 287. A rail or the
+   Insight plate sized to its content stopped wherever the content did: the
+   Body plate 340 short of the band's bottom at 1920, the Journal plate 500.
+   The band runs from --f-hd + --f-top down to --f-foot above the window's
+   foot, and each plate is at least that tall. Desktop only; a folded rail
+   keeps its own strip, and the Field's own plate rule is height: for the
+   same band, so it is left to it. */
+@media (min-width:1181px){
+ html body:not(.tab-field):not(.rshut) #rpanel,html body:not(.lshut) #lpanel{min-height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))}
+}
+
+/* ============================================================
+   ROUND 15, 20 December: the Field and the Body to the approved comps, one to
+   one. Source: the approved round 14 Field comp (lookdev flat/r14/
+   prototype_r14.html, measured at its native 1440 by 900) and the approved
+   Body comp, every value in scratchpad build/field15_spec.md. The owner's
+   review of the live site found seven things; this block is the first six
+   (the seventh, the Quick release screen, is the :not(.tab-imprints) on the
+   rule above). Desktop only (rule 157). Nothing here is drawn on any page
+   but the Field and the Body, and each rule says which.
+   ============================================================ */
+@media (min-width:901px){
+/* 1 and 2. THE PLATE'S EDGE RUNS UNBROKEN ALL THE WAY ROUND. The 1.5 pixel pinstripe was an inset
+   shadow, and the pinned header (its own ground, so the reading can scroll under it) painted over it
+   across the top and into both corners. It is a real border now: the header and the scroll sit
+   inside it and can never cover it. The padding gives the 1.5 back so the contents keep their 24 from the edge. */
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel{border:1.5px solid #B0C8D6!important;padding:0 22.5px!important;
+ box-shadow:0 0 0 4px #EAF0F4,0 8px 28px #E2EBF0!important;
+ background:var(--hzrings),linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%)!important;
+ /* the comp's six faint rings round the tone pill (ripg: centre 169,38; radii 34 to 234; stroke opacity .150 to .040),
+    drawn in the pill's own mid tone, behind the header and the reading, clipped by the plate's 20 radius */
+ --hzrings:
+  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 33.25px,color-mix(in srgb,var(--hzm,transparent) 15%,transparent) 33.25px 34.75px,transparent 34.75px),
+  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 61.25px,color-mix(in srgb,var(--hzm,transparent) 12.8%,transparent) 61.25px 62.75px,transparent 62.75px),
+  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 95.25px,color-mix(in srgb,var(--hzm,transparent) 10.6%,transparent) 95.25px 96.75px,transparent 96.75px),
+  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 135.25px,color-mix(in srgb,var(--hzm,transparent) 8.4%,transparent) 135.25px 136.75px,transparent 136.75px),
+  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 181.25px,color-mix(in srgb,var(--hzm,transparent) 6.2%,transparent) 181.25px 182.75px,transparent 182.75px),
+  radial-gradient(circle at calc(100% - var(--hzx,163.5px)) 38px,transparent 233.25px,color-mix(in srgb,var(--hzm,transparent) 4%,transparent) 233.25px 234.75px,transparent 234.75px)}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd{margin:0 -22.5px;padding:20px 22.5px 0;
+ background:var(--hzrings),#EEF1F2;border-radius:18.5px 18.5px 0 0}
+/* 1. THE HEADER'S TWO PILLS AT THE COMP'S HEIGHT. 36 high drawn, 100 wide, 8 apart; each inside a clear
+   4 pixel edge (transparent border, the fill kept to the padding box) so the hit area is the 44 the
+   tap gate asks (tests/design.js 8). The tone pill is the comp's peach family, three tones of the hue of the seat its
+   tone sits nearest (--hzd, --hzm, --hzl, ui/insharm.js): the words in the deep, the fill the light tone 72 per cent
+   into white, the edge 15 per cent. The label is the real hertz of the pick (sonifyScope). */
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello{height:44px!important;min-width:0;
+ padding:0 12px!important;justify-content:flex-start;gap:8px;font:500 13px/18px var(--sans,inherit)}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm{width:auto!important;
+ background-color:color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 28%,#FFFFFF)!important;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hzl,var(--seat,#8F8881)) 85%,#FFFFFF)!important;
+ color:var(--hzd,color-mix(in srgb,var(--seat,#57504A) 50%,#1B1714))!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm[aria-pressed=true]{background-color:var(--hzm,var(--seat,#57504A))!important;box-shadow:none!important;color:#FFFFFF!important;outline:0}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello{width:auto!important}
+/* 3. THE READING, per the comp: the kind line over the name over the labelled registers, the dots, a
+   hairline, then Chain and Weight. "Nothing selected" is not drawn while a reading is. */
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel:has(#insight .ins-id) #rdrill-none{display:none!important}
+/* 6. THE BODY'S PLATE RUNS TO THE FOOT OF ITS WINDOW AS THE FIELD'S DOES: the same calc, so both are the band's height */
+/* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field and the Body only. */
+html body:is(.tab-field,.tab-energy,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+html body.tab-energy #emap,html body.snow.tab-energy #emap{background-color:transparent!important}
+/* 4. THE FIELD'S LEFT RAIL, to the comp. Header "Energetics" at 11 over 14, 600, tracked .04em, in #6F675F, its chevron at the
+   right; the six layer buttons white with a hairline; Balance, Energy, Action, Flow as 20 high rows on a 28 pitch with an icon, a
+   13/500 name, a 3 high bar from 116 across to 52 short of the right edge, and a 15/600 figure; the four groups spread
+   evenly over the column so the rail runs from the top of its column to the foot at every height; no scroll bar. */
+html body.tab-field #lcol{height:100%}
+html body.tab-field #lpanel{display:flex!important;flex-direction:column;height:100%!important;max-height:none!important;box-sizing:border-box;padding:0!important;
+ overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:none}
+html body.tab-field #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
+html body.tab-field #lpanel>*{flex:none}
+html body.tab-field #lpanel .re-r{display:none}
+.re-t{display:inline}
+html body.tab-field #lpanel .lsec[data-sec=energetics]{margin:0;padding:0;border:0!important}
+html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd{width:100%!important;height:44px;min-height:0;margin:-12px 0!important;padding:0 0 0 2px!important;border-radius:6px;
+ font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd>span{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;overflow:visible}
+html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd{border:0!important;box-shadow:none!important}
+html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd .lsec-ic{display:none}
+html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd:hover{color:#57504A;background:none}
+html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd i{width:7px;height:7px;margin-right:6px;border-width:0 2px 2px 0;border-style:solid;border-color:currentColor;transform:rotate(45deg)}
+html body.tab-field .lb-row{margin:12px -4px 0;padding:12px 0;border-top:1px solid #ECEAE7;border-bottom:1px solid #ECEAE7}
+html body.tab-field .lb::before{inset:6px 4px;background:#FFFFFF;border:1px solid #ECE9E5;box-shadow:none}
+html body.tab-field .lb{color:#C8C8C8}
+html body.tab-field .lb[aria-pressed="true"]{color:#57504A}
+html body.tab-field .lb[aria-pressed="true"]::before{background:#FFFFFF;border-color:#D3CFCA}
+@media (hover:hover){html body.tab-field .lb:hover::before{border-color:#8F8881}}
+html body.tab-field #fdock{flex:1 0 auto;display:flex;flex-direction:column;margin:0;padding:0;min-height:0}
+html body.tab-field #frows{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;margin:0}
+html body.tab-field .fr-s{padding:13px 0 0;border-top:1px solid #ECEAE7;display:block}
+html body.tab-field .fr-s:first-child{border-top:0;padding-top:12px}
+html body.tab-field .fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F;margin:0 0 8px}
+html body.tab-field .fr-r{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:-12px 0 -4px;padding:12px 0;font:500 13px/18px var(--sans,inherit);color:#57504A}
+html body.tab-field .fr-s>.fr-r:last-child,html body.tab-field .fr-fl>.fr-flr{margin-bottom:-12px}
+html body.tab-field button.fr-r:hover{background:none}
+html body.tab-field button.fr-r:hover .fr-n{color:#1B1714}
+html body.tab-field .fr-i{width:20px;height:20px}
+html body.tab-field .fr-i svg{width:20px;height:20px}
+html body.tab-field .fr-n{flex:none;overflow:visible;width:auto}
+/* the comp's CQ row is the lit one: its word in ink, DQ and the rest in the mid grey */
+html body.tab-field .fr-r[data-q=cq][data-tip-k=CQ] .fr-n{color:#1B1714}
+html body.tab-field .fr-b{position:absolute;left:116px;top:21px;width:calc(100% - 168px);height:3px;border-radius:1.5px;background:#EDEBE9}
+html body.tab-field .fr-b i{border-radius:1.5px}
+html body.tab-field .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
+ font:600 15px/20px var(--sans,inherit);font-variant-numeric:tabular-nums;color:#1B1714}
+html body.tab-field .fr-fl .fr-flr .fr-n{width:auto;color:#57504A}
+html body.tab-field .fr-fl{padding-top:13px}
+html body.tab-field .fr-sws{gap:4px;margin-top:8px}
+/* the Flow swatches at the comp's 40 and full colour; the share a seat holds back is the dark dithered band
+   from the top, as the comp draws it, its depth the real share (--s = 1 less what the seat lets through) */
+html body.tab-field .fr-sw{position:relative;height:40px;border-radius:4px;background:var(--c);opacity:1;overflow:hidden}
+html body.tab-field .fr-sw::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--s,0)*100%);
+ background:radial-gradient(circle at 1.5px 1.5px,var(--c) 0 .85px,transparent 1.1px) 0 0/4px 4px,#1B1714}
+html body.tab-field .fr-sw[data-unread]{opacity:.25}
+/* the header pills, 15 per cent smaller (owner): 30 drawn, still a 44 hit area through a 7 transparent edge; type 13 to 11 */
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #insharm,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello{border-width:7px 0!important;padding:0 10px!important;gap:6px;font:500 11px/16px var(--sans,inherit)}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel .ihz-g{width:14px;height:14px}
+/* the door is a round icon now, rule 303: a 44 target, a 7 clear edge all round, so the ink disc is 30, the tone pill's height;
+   drawn 7 right of the tone pill (tests/insightrail.js HARMONIC asks 8 or under) and its drawn right edge where the pill's was */
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) #rpanel #sumhello{width:44px!important;min-width:44px;padding:0!important;border-width:7px!important;
+ border-radius:50%!important;justify-content:center;gap:0;margin:0 -7px 0 0!important}
+}
+
+/* ============================================================
+   THE FIELD'S LEFT RAIL, SYMMETRICAL, 21 December. His words: "I like everything goddamn symmetrical. ... Why does
+   the flow not go down to the very bottom?" and "For root energetics, I don't know why it looks like it's 3/4 ...
+   have it go across." The frame is the band between the header's rule and the window's foot, 16 each side (the
+   stage's own 16 above and below). The first row's text starts on the stage's top edge, 16 under the rule, and the
+   Flow swatches end on the stage's bottom edge, 16 above the window: the same 16 at both ends, no 2 pixel lip left
+   under Flow. Scoped to the Field. Desktop only, like the rules above it.
+   1. THE ROLL-UP RUNS THE RAIL'S WHOLE WIDTH. Its box was already the rows' width; its text sat 2 in and its
+      chevron 6 in, so it read as short. Text and chevron now take the rows' own left and right edge, and so does
+      everything in its open body (the Psychospiritual header, the Awareness rows, the rings of the Celestial
+      and Psychospiritual buttons, which sit 3 inside their 44 box).
+   2. THE FREE HEIGHT IS SHARED BY ROWS, NOT BY SECTIONS. Each of the first three groups grows in step with how
+      many rows it holds, so the pitch between Balance's rows, Energy's and Action's is one number (it was 38.5,
+      43.7 and 38.5 when each group took an equal share). Type is not scaled (rule 291).
+   ============================================================ */
+@media (min-width:901px){
+/* the plate is gone on the Field but kept its 20 radius, and with its overflow it rounded off the first letter's corner and the
+   first swatch's, now that both sit on the rail's own corners */
+html body.tab-field #lpanel{border-radius:0!important}
+html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd{padding:0!important;margin:-15px 0 -9px!important}
+html body.tab-field #lpanel>.lsec[data-sec=energetics]>.lsec-hd i{margin-right:2px}
+html body.tab-field #lpanel .lsec.ps-plain>.lsec-hd{padding-left:0!important;padding-right:0!important;border-left-width:0!important;border-right-width:0!important}
+html body.tab-field #lpanel .aw-r{padding-left:0;padding-right:0}
+html body.tab-field #lpanel #spirit .sp-sysrow{margin-left:-3px;margin-right:-3px}
+}
+@media (min-width:1181px){
+ html body.tab-field:not(.lshut) #lpanel{padding-bottom:0!important}
+ html body.tab-field:not(.lshut) #frows>.fr-s:not(.fr-fl){--n:4;flex-grow:var(--n)}
+ html body.tab-field:not(.lshut) #frows>.fr-s:not(.fr-fl):has(>.fr-r:nth-child(7)){--n:6}
+}
+/* ============================================================
+   THE RAILS AND THE HEADER AT 1920, 20 December, his order: "icons and fonts on both
+   rails and the top nav up 7 per cent at 1920." --tk is 1 at 1440 or under and 1.07 at
+   1920 or over (the script at the foot). Every font size and every square icon the two
+   rails and the header draw is written here again as its own size times --tk, so the
+   labels, the menu icons and the Hz and SeaQ pills keep their proportions to each other
+   and nothing else moves: no zoom, no scale, the same box for every row, no copy changed.
+   Each rule is the original's own selector, one id heavier and scoped to the rails and the
+   header, in the original's own order, so a rule that beat another still does. Line
+   heights, boxes and rings (the orbs' arcs, the dials) are left at their pixels, and the dials. The
+   Body's region names and figures are scaled too (the last block below, 20 December), inside the same 44 pixel tap box.
+   ============================================================ */
+:is(#lpanel,#rpanel,.top) .brand{font-size:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .brand .bs{font-size:calc(8.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .vt{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .tabtop{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .secb{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .srch-q{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .seg button{font-size:calc(13.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .gbtn .chev{width:calc(12px * var(--tk));height:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .gmenu-hd{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .btn{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .pm-eye{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-hd{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sub{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .tier1{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cr.sm .v{font-size:calc(11.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lb svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .fb-gl svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .fb-nm{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-orbs .fb-gl .rb-ic{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-orbs .fb-nm{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .fdock .rb-orbs .fb-gl .rb-ic{width:calc(30px * var(--tk));height:calc(30px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-n{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-ic{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-v{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-seats{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb-d{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .kb{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lsec-hd{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lsec-ic{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-note{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-g .rs-ic{width:calc(17px * var(--tk));height:calc(17px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-t b{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-t em{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-seg .rs-ic{width:calc(13px * var(--tk));height:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-say{font-size:calc(13.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-chip{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-chip .rs-ic{width:calc(12px * var(--tk));height:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-r .rs-ic{width:calc(15px * var(--tk));height:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-rn{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-rs{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rs-rm{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rblk{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rootb{font-size:calc(11.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rootb svg{width:calc(19px * var(--tk));height:calc(19px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cap{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-row{font-size:calc(13.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-k{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-x{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-g{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-hi{width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-gi{width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sp-gi{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #spirit .sp-lm{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #spirit .sp-tile .sp-gi{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #spirit .sp-sys .sp-hi{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #spirit .sp-tile .sp-g{font-size:calc(19px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #spirit .sp-tn{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lsec[data-rail="right"][data-sec="you"] .lsec-hd{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lsec[data-rail="right"][data-sec="you"] .lsec-ic{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ich-b{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ich-k{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ich-pc{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ins-nm{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins-nm{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ins-fg{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ins-rg{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ins-p{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins-p{font-size:calc(17px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ins-pb svg{width:calc(22px * var(--tk));height:calc(22px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cone-p{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cn-sb{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cn-gp{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cn-gmore{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .stk-lh{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .stk-lh svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) select#psel{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) select#psel optgroup{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .bm-ph{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .bm-ph svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .bm-pt svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .st-tag{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .st-ico{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .st-ico svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .st-ed{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .st-pl svg{width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .sum-hello{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ss-hd{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ss-ic svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ss-g{font-size:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ss-k{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ss-v{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ss-x{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .nv5 svg{width:calc(15px * var(--tk));height:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rel-note{font-size:calc(13.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avd-hd{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avd-hd svg.rb-ic{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avd-mid svg.rb-ic{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avd-nm{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avd-v{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lown-hd{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cn-nu{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-n{font-size:calc(42px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-u{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-r{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-mi svg{width:calc(19px * var(--tk));height:calc(19px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-mn{font-size:calc(13.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-md{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-on{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ld-next{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .navth button{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb2-n{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb2-f .rb-ic{width:calc(13px * var(--tk));height:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rb2-v{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .fdock .rb2-n{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .fdock .rb2-v{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .aw-k{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .aw-t{font-size:calc(13.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cl-rail .fb-gl svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .clr-hd{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .clr-mk{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .clr-nm{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .clr-q{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .clr-lk{width:calc(12px * var(--tk));height:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .en-pill{font-size:calc(11px * var(--tk))}
+@media (min-width: 1181px){
+html > body .app > .top #psel:not(#_){font-size:calc(14px * var(--tk))}
+html > body .app > .top.navgoo .secb .sn:not(#_){font-size:calc(13px * var(--tk))}
+html > body .app > .top.navgoo .qkb .sn:not(#_){font-size:calc(13px * var(--tk))}
+html > body .app > .top.navgoo .tabtop[data-tabk] .n:not(#_){font-size:calc(13px * var(--tk))}
+html > body .app > .top.navgoo .secb:not(#_){font-size:calc(13px * var(--tk))}
+html > body .app > .top.navgoo .qkb:not(#_){font-size:calc(13px * var(--tk))}
+html > body .app > .top.navgoo .tabtop:not(#_){font-size:calc(13px * var(--tk))}
+}
+:is(#lpanel,#rpanel,.top) .qkb{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .secb svg.gl{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .qkb svg.gl{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .vt svg.gl{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .tabtop svg.gl{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+@media (min-width: 1181px){
+html > body .app > .top .secb .sn:not(#_){font-size:calc(16px * var(--tk))}
+html > body .app > .top .qkb .sn:not(#_){font-size:calc(16px * var(--tk))}
+html > body .app > .top .tabtop .n:not(#_){font-size:calc(16px * var(--tk))}
+}
+@media (min-width: 901px){
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel > .lsec[data-sec="you"]:not(.ins-chs) > .lsec-hd > span:not(#_){font-size:calc(20px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ihz-g:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ins-kl:not(#_){font-size:calc(13px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ins-kl svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel #insight .ins-nm:not(#_){font-size:calc(28px * var(--tk))!important}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ins-rn:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ins-p:not(#_){font-size:calc(15px * var(--tk))!important}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-h b:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-h:not(.ich-ph):not(#_)::after{font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-k:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-b:not(#_){font-size:calc(13px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-nv:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-nv svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ich-pc:not(#_){font-size:calc(20px * var(--tk))!important}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel #rdrill-none:not(#_){font-size:calc(13px * var(--tk))}
+html body.tab-field :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
+html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+html body.tab-field :is(#lpanel,#rpanel,.top) .fr-v{font-size:calc(14px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel #insharm:not(#_){font-size:calc(13px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel #sumhello:not(#_){font-size:calc(13px * var(--tk))}
+html body.tab-field #lpanel > .lsec[data-sec="energetics"] > .lsec-hd:not(#_){font-size:calc(11px * var(--tk))}
+html body.tab-field #lpanel > .lsec[data-sec="energetics"] > .lsec-hd > span:not(#_){font-size:calc(11px * var(--tk))}
+html body.tab-field :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
+html body.tab-field :is(#lpanel,#rpanel,.top) .fr-r{font-size:calc(13px * var(--tk))}
+html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel #insharm:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel #sumhello:not(#_){font-size:calc(11px * var(--tk))}
+html body:is(.tab-field, .tab-energy, .tab-intake) #rpanel .ihz-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+}
+:is(#lpanel,#rpanel,.top) .avai-hd{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avai-half{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avai-ic svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avai-q{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avai-in{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avrb-t .lsec-ic{width:calc(30px * var(--tk));height:calc(30px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avsm-mk{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avr-gh{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avr-q{font-size:calc(11px * var(--tk));width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avr-t b{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avr-t i{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avr-none{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avpot-hd{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avpot-tk{font-size:calc(11px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #avinsp .avm-tabs .avs-sb{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avs-sb{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avh-tsg{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avh-tsg svg{width:calc(15px * var(--tk));height:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avin-rd svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avin-t b{font-size:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avin-t i{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avin-l{font-size:calc(12px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avin-n{font-size:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avin-go svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avs-lab b{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avq-t b{font-size:calc(14px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .avq-t i{font-size:calc(12.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rv-ic{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .r9-newc svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .r9-chev{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .r9-acn svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .r9-kept svg{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+/* THE REST OF THE +7 PER CENT, 20 December (QA: the factor was not applied evenly). Each is the original's own size times --tk, so
+   --tk at 1 (1440 and under) changes nothing: the Ritual add disc stays 26 at 1440 (the rv-ic rule above is heavier than
+   .r9-pl svg and had made it 24), the Body's region names and figures, the fold arrow, the Compass orbs and the path mark,
+   the Insight header's two buttons and the way back to the compass. */
+:is(#lpanel,#rpanel,.top) .r9-pl svg{width:calc(26 * var(--f-u,1px) * var(--tk));height:calc(26 * var(--f-u,1px) * var(--tk))}
+:is(#lpanel,#rpanel,.top) .lfold svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .cl-rail .fb-orb,:is(#lpanel,#rpanel,.top) .cl-rail .fb-arc{width:calc(34px * var(--tk));height:calc(34px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .clr-mk{flex-basis:calc(16px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .ins-harm svg,:is(#lpanel,#rpanel,.top) .sum-hello svg{width:calc(28px * var(--tk));height:calc(28px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rd-back{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .rd-back svg{width:calc(15px * var(--tk));height:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .bm-ptnm{font-size:calc(11px * var(--tk));letter-spacing:calc(-.65px - 5px * (var(--tk) - 1))}
+:is(#lpanel,#rpanel,.top) .bm-pt{width:calc(44px * var(--tk))}
+:is(#lpanel,#rpanel,.top) .bm-pt .fb-v,:is(#lpanel,#rpanel,.top) .fb-orb .fb-v{font-size:calc(11px * var(--tk))}
+/* ============================================================
+   THE COMPASS, ROUND 3, one to one with the approved comp (skin/compass3,
+   rule 284). The owner, 20 December: "The left side should look like the
+   field left side as well" and "Your insight panel doesn't look like the one
+   I selected." The left column is the 21 stations (csRailIn, ui/cone.js), the
+   right column the Field's Insight plate (the block above, widened to the
+   Compass) with the station in it (csPaint). Every size is the comp's, and at
+   1920 each font and icon is its size times --tk, the same 7 per cent the
+   other rails take. Snow only: the ink, the plate and the hairlines are the
+   Field's own. Desktop only (rule 157).
+   ============================================================ */
+.cs{flex:1 1 0;min-height:0;display:flex;flex-direction:column;color:#1B1714;--csrh:28px;box-sizing:border-box}
+.cs-hr{height:1px;background:rgba(27,23,20,.10);margin:6px 0;flex:none}
+.cs-hr.first{margin:8px 0 6px}
+.cs-g{display:flex;flex-direction:column;flex:none}
+.cs-r{border-radius:10px;cursor:pointer;outline:none}
+.cs-r:focus-visible{box-shadow:0 0 0 2px #2F6E92}
+.cs-h{display:flex;align-items:center;gap:10px;height:var(--csrh);padding:0 10px 0 6px;box-sizing:border-box}
+.cs-n{width:18px;flex:none;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#8A827A;font-variant-numeric:tabular-nums;text-align:right}
+.cs-h .gl{flex:none;width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+.cs-nm{flex:1;min-width:0;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-r:hover .cs-nm{color:#2F6E92}
+.cs-m{display:flex;flex:none;margin-right:2px}
+.cs-m svg{width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+.cs-b{display:grid;grid-template-rows:0fr}
+.cs-bi{overflow:hidden;min-height:0}
+.cs-r.open{background:#F4F2EF}
+.cs-r.open .cs-bi{height:calc(50px * var(--tk))}
+.cs-r.open .cs-b{grid-template-rows:1fr}
+.cs-r.open .cs-nm{font-weight:600}
+.cs-r.open .cs-lk{display:flex}
+.cs-r.open .cs-m{display:none}
+.cs-lk{display:none;align-items:center;gap:5px;flex:none;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#57504A}
+.cs-lk svg{width:calc(12px * var(--tk));height:calc(12px * var(--tk))}
+.cs-dv{height:1px;background:rgba(27,23,20,.10);margin:4px 10px 0 10px}
+.cs-pp{display:flex;align-items:center;gap:6px;padding:8px 10px 0 10px}
+.cs-p{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 6px;border:1px solid #D3CFCA;border-radius:999px;box-sizing:border-box;font-size:calc(13px * var(--tk));line-height:18px;font-weight:600;white-space:nowrap}
+.cs-p .cs-ic{flex:none;width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+.cs-up{background:#52D7A4;color:#1B1714}
+.cs-dn{background:#DF4743;color:#FFFFFF}
+.cs-no{background:#ECE8E4;color:#6F675F;padding:0 10px;font-weight:500}
+.cp{display:flex;flex-direction:column;min-height:0;color:#1B1714}
+.cp-sc{flex:none;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:18px 0 8px;display:flex;flex-direction:column;gap:20px}
+.cp-sc::-webkit-scrollbar{display:none;width:0;height:0}
+.cp-sc.ovf{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
+.cp-hd{display:flex;flex-direction:column;flex:none}
+.cp-ey{display:flex;align-items:center;gap:6px;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#57504A}
+.cp-ey svg{flex:none;width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
+.cp-nm{margin-top:4px;font-size:calc(28px * var(--tk));line-height:calc(32px * var(--tk));font-weight:500;letter-spacing:-.01em}
+.cp-sec{flex:none}
+.cp-lab{display:flex;align-items:center;gap:8px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
+.cp-lab .r{margin-left:auto}
+.cp-p,.cp-line{margin-top:4px;font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk));font-weight:400;text-wrap:pretty}
+.cp-trk{margin-left:auto;display:grid;grid-template-columns:repeat(3,1fr);width:calc(168px * var(--tk));height:calc(26px * var(--tk));padding:2px;border-radius:999px;background:rgba(27,23,20,.06);box-sizing:border-box}
+.cp-trk b{display:grid;place-items:center;border-radius:999px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:0;color:#6F675F}
+.cp-trk b.on{background:#FFFFFF;color:#1B1714;box-shadow:inset 0 0 0 1px #D3CFCA}
+.cp-row{display:flex;gap:12px;align-items:flex-start;margin-top:12px}
+.cp-ico{flex:none;width:calc(32px * var(--tk));height:calc(32px * var(--tk));border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFFFFF}
+.cp-ico .cs-ic{width:calc(22px * var(--tk));height:calc(22px * var(--tk))}
+.cp-row.cp-rl .cp-ico{color:#B3473F}
+.cp-row.cp-tk .cp-ico{color:#1F7A55}
+.cp-w{font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em}
+.cp-row.cp-rl .cp-w{color:#B3473F}
+.cp-row.cp-tk .cp-w{color:#1F7A55}
+.cp-x{margin-top:2px;font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk))}
+.cp-fix{flex:none;display:flex;flex-direction:column;padding:4px 0 16px}
+.cp-dots{display:flex;justify-content:center;align-items:center;gap:0;height:44px;margin:-8px 0}
+.cp-dot{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 -13px;padding:0;border:0;background:none;cursor:pointer;border-radius:14px}
+.cp-dot i{display:block;width:6px;height:6px;border-radius:3px;background:#CFCAC5;transition:width .2s}
+.cp-dot.on{margin:0 -6px}
+.cp-dot.on i{width:20px;background:#2F6E92}
+.cp-dot:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}
+.cp-pin{flex:none;height:4px;margin:10px 0 16px;border-top:1px solid rgba(27,23,20,.22);border-bottom:1px solid rgba(27,23,20,.12);box-sizing:border-box}
+.cp-list{display:flex;flex-direction:column;margin-top:4px}
+.cp-it{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid rgba(27,23,20,.10);font-size:calc(15px * var(--tk));line-height:calc(21px * var(--tk));cursor:pointer;outline:none}
+.cp-it:last-child{border-bottom:0}
+.cp-it:focus-visible{box-shadow:0 0 0 2px #2F6E92;border-radius:8px}
+.cp-it .oi{flex:none;width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+.cp-it .nm{flex:1}
+.cp-it .mn{font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#6F675F;font-variant-numeric:tabular-nums}
+:is(#lpanel,#rpanel) .rd-back{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel) .rd-back svg{width:calc(15px * var(--tk));height:calc(15px * var(--tk))}
+@media (min-width:901px){
+html body.tab-compass #lfold{display:none!important}
+html body.tab-compass #lpanel{display:block!important;height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;padding:0!important;margin:0!important;overflow:hidden;scrollbar-width:none}
+html body.tab-compass #cnlrail{display:flex;flex-direction:column;height:100%}
+html body.tab-compass #clhead{display:flex;align-items:center;height:20px;min-height:0;margin:0;padding:0;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body.tab-compass #clrail{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:0!important;margin:0;overflow:hidden;background:none;border:0;box-shadow:none}
+html body.tab-compass #rpanel{grid-template-rows:56px minmax(0,1fr)}
+html body.tab-compass #rpanel::after{display:none}
+html body.tab-compass #rpanel .ins-chs,html body.tab-compass #rpanel #insaudio,html body.tab-compass #rpanel .start:empty{display:none!important}
+html body.tab-compass #rpanel .ins-disp{grid-row:2;display:flex!important;flex-direction:column;min-height:0}
+html body.tab-compass #rpanel #insight{flex:1 1 0;min-height:0;height:auto}
+html body.tab-compass #rpanel .ihz-g,html body.tab-compass #rpanel .seaq-g{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
+html body.tab-compass #rpanel .ihz{font-size:calc(13px * var(--tk))}
+html body.tab-compass #rpanel #insharm,html body.tab-compass #rpanel #sumhello{font-size:calc(13px * var(--tk))}
+html body.tab-compass #rpanel>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd>span{font-size:calc(20px * var(--tk))}
+html body.tab-compass #rpanel:has(#insight .cp):not(:has(#rdrill:not(:empty))) .lsec[data-sec=sel]{display:none!important}
+html body.tab-compass .cp-sc{flex:1 1 0;min-height:0}
+html body.tab-compass .cp{height:100%}
+}
+/* ============================================================
+   THE AVATAR, ONE TO ONE WITH THE FIELD, 20 December, rule 284. The art
+   direction review (scratchpad avreview/REPORT.md) measured every Avatar
+   element against the live Field and the approved comps; these are its
+   fix values for the parts that stay. The Insight plate, its header, the
+   chain and the stage colour come from the Field's own rules, widened to
+   tab-intake above. Parts the left rail rebuild (handshake M1) removes are
+   not restyled here. Desktop only (rule 157).
+   ============================================================ */
+@media (min-width:901px){
+/* the stage: the Field's frame, no edge, no shadow, round 20 */
+html body.snow.tab-intake .stage{border:0!important;box-shadow:none!important;border-radius:20px!important}
+/* the rail headings: the Field's grey label, not the accent */
+html body.tab-intake #lpanel>.lsec>.lsec-hd{color:#4E4C48!important;font-size:12px!important;font-weight:600!important;letter-spacing:.02em!important}
+html body.tab-intake #lpanel>.lsec>.lsec-hd svg{color:#4E4C48!important;stroke:currentColor}
+/* the question card is the plate itself: no card inside it */
+html body.tab-intake #rpanel .avai{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+html body.tab-intake #rpanel .avai-q,html body.tab-intake #rpanel .avai-q.src-ai{font:400 17px/25px var(--sans,inherit)!important;font-style:normal!important;color:#1B1714!important}
+html body.tab-intake #rpanel .avai-in{background:#FFFFFF!important;border:1px solid rgba(27,23,20,.10)!important;border-radius:10px!important}
+/* buttons: the Field's two kinds, ink for the one action, white for the rest */
+html body.tab-intake #rpanel .avai-act .btn.pri{background-color:#1B1714!important;border-color:#1B1714!important;color:#FFFFFF!important;font:500 15px/20px var(--sans,inherit)!important}
+html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:#FFFFFF!important;border:1px solid #D3CFCA!important;color:#1B1714!important;font:500 15px/20px var(--sans,inherit)!important;box-shadow:none!important}
+/* the points on the figure: round, one mark per seat, no glow */
+html body.tab-intake .avf-pt{aspect-ratio:1/1}
+html body.tab-intake .avf-pt.on{box-shadow:none!important;border-width:1.5px!important}
+}
+/* ============================================================
+   THE AVATAR'S LEFT RAIL, S5 and M1, 20 December. Two tiles across the top
+   built like the Field's layer buttons and the Body comp's lens tiles: 64
+   high, 12 round, no fill and a 1px inset edge, glyph 22, label 12/500 ink;
+   on is ink with white. Under them Whole and the seven points as the Field
+   rail's rows (.fr-r above): a 20px icon column, the name 13/500 ink, a
+   chevron, no card, a hairline between groups. An unfurled row shows its
+   tags as white pills with a 1px edge and its challenges with their level
+   dots. Neutral by rule: colour is the point's own glyph only (ruling 38).
+   ============================================================ */
+html body.tab-intake #lfold{display:none!important}
+#avrail{display:flex;flex-direction:column}
+.avr-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 12px}
+.avr-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:64px;min-height:0;margin:0;padding:0 6px;
+ border:0;border-radius:12px;background:transparent;box-shadow:inset 0 0 0 1px rgba(27,23,20,.08);color:#1B1714;cursor:pointer;
+ font:500 12px/16px var(--sans,inherit)}
+.avr-tile svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.avr-tile:hover{background:rgba(27,23,20,.04)}
+.avr-tile.avr-on,.avr-tile.avr-on:hover{background:#1B1714;color:#FFFFFF}
+.avr-tile:focus-visible,.avr-r:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
+.avr-seats{display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
+.avr-sep{height:1px;margin:6px 0;background:rgba(27,23,20,.10)}
+.avr-g{display:flex;flex-direction:column}
+.avr-r{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;column-gap:10px;width:100%;height:25px;min-height:0;margin:0;padding:0;
+ border:0;border-radius:6px;background:none;box-shadow:none;color:#1B1714;font:500 13px/18px var(--sans,inherit);text-align:left;cursor:pointer}
+.avr-r:hover{background:rgba(27,23,20,.04)}
+.avr-r.avr-on{background:rgba(27,23,20,.06)}
+.avr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--c)}
+.avr-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.avr-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avr-v{display:flex;align-items:center;justify-content:center;width:16px;height:16px;color:#57504A}
+.avr-v svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.avr-open>.avr-r .avr-v svg{transform:rotate(180deg)}
+.avr-pills{display:flex;flex-wrap:wrap;gap:6px}
+.avr-p{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border:1px solid #D3CFCA;border-radius:999px;background:#FFFFFF;color:#1B1714;
+ font:500 12px/16px var(--sans,inherit);white-space:nowrap}
+.avr-pi{width:14px;height:14px;flex:none;margin-left:-4px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.avr-chals{display:flex;flex-direction:column;gap:6px}
+.avr-c{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:20px;font:500 12px/16px var(--sans,inherit);color:#1B1714}
+.avr-ds{display:inline-flex;gap:5px;flex:none}
+.avr-d{width:10px;height:10px;box-sizing:border-box;border-radius:50%;border:1.5px solid #B9B4AE;background:none}
+.avr-d.avr-y{background:#1B1714;border-color:#1B1714}
+.avm-iq{display:block;padding:0;margin:0}
+
+/* ============================================================
+   THE RAIL'S COORDINATOR PASS, 20 December. Release and Become wear the tiles'
+   on-state (ink with white, no accent), the Release first card is plain rows
+   under a group label, Heard and Banked take the same label and hairline the
+   Field's Balance and Energy do, the rows are real 44px hit areas, and the
+   rail's scrollbar is hidden the way the Field's is.
+   ============================================================ */
+html body.tab-intake #lpanel{scrollbar-width:none}
+html body.tab-intake #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
+.avr-r{height:auto;min-height:44px}
+.avr-bd{display:flex;flex-direction:column;gap:8px;padding:6px 0 8px 30px}
+
+/* ============================================================
+   THE AVATAR, ROUND 2, 20 December. The left rail is a designed column: Questions
+   and Boundary as the Body comp's lens tiles, then Whole and the seven points as
+   rows that share the rail's height at one pitch with a hairline between, each its
+   symbol inside a ring (three arcs of five levels, an empty ring when no challenge
+   is taken on, seven arcs for Whole). Ink unless a point is off. The right rail is
+   the Summary, the SeaQ pill carries a red ring while a question waits, and SeaQ's
+   questions open over the stage. Type and icons are the Field's, times --tk.
+   ============================================================ */
+/* the ring and the row at every width; the desktop block below sizes them by --tk */
+html body.tab-intake .avr-r{grid-template-columns:30px minmax(0,1fr) 16px;column-gap:14px}
+html body.tab-intake .avr-i{position:relative;width:30px;height:30px;color:var(--c)}
+html body.tab-intake .avr-rg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;overflow:visible}
+html body.tab-intake .avr-t,html body.tab-intake .avr-e{fill:none;stroke:rgba(27,23,20,.20);stroke-width:1.5}
+html body.tab-intake .avr-f{fill:none;stroke:var(--c);stroke-width:2.2}
+html body.tab-intake .avr-gi{position:relative;display:flex;align-items:center;justify-content:center;width:16px;height:16px}
+html body.tab-intake .avr-gi svg{width:100%;height:100%;stroke-width:1.7}
+html body.tab-intake .avr-bd{padding-left:44px}
+@media (min-width:901px){
+html body.tab-intake #lpanel{display:flex!important;flex-direction:column}
+html body.tab-intake #lpanel.panel.sc::after{display:none}
+html body.tab-intake #lpanel>.lsec.av-rail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0!important;padding:0!important;border:0!important}
+html body.tab-intake #lpanel>.lsec.av-rail>.lsec-bd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0!important}
+html body.tab-intake #avrail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+html body.tab-intake .avr-tiles{flex:none;gap:calc(8px*var(--tk,1));padding:0 0 calc(12px*var(--tk,1))}
+html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
+html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
+html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid rgba(27,23,20,.10)}
+html body.tab-intake .avr-g{flex:1 1 0;min-height:calc(48px*var(--tk,1));border-bottom:1px solid rgba(27,23,20,.10)}
+html body.tab-intake .avr-g:last-child{border-bottom:0}
+html body.tab-intake .avr-r{flex:1 1 auto;height:auto;min-height:calc(44px*var(--tk,1));grid-template-columns:calc(30px*var(--tk,1)) minmax(0,1fr) calc(16px*var(--tk,1));column-gap:calc(14px*var(--tk,1));
+ border-radius:0;font-size:calc(13px*var(--tk,1));line-height:calc(18px*var(--tk,1))}
+html body.tab-intake .avr-r.avr-on{background:rgba(27,23,20,.05)}
+html body.tab-intake .avr-i{position:relative;width:calc(30px*var(--tk,1));height:calc(30px*var(--tk,1));color:var(--c)}
+html body.tab-intake .avr-rg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;overflow:visible}
+html body.tab-intake .avr-t,html body.tab-intake .avr-e{fill:none;stroke:rgba(27,23,20,.20);stroke-width:1.5}
+html body.tab-intake .avr-f{fill:none;stroke:var(--c);stroke-width:2.2}
+html body.tab-intake .avr-gi{position:relative;display:flex;align-items:center;justify-content:center;width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1))}
+html body.tab-intake .avr-gi svg{width:100%;height:100%;stroke-width:1.7}
+html body.tab-intake .avr-v,html body.tab-intake .avr-v svg{width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1))}
+html body.tab-intake .avr-bd{padding-left:calc(44px*var(--tk,1))}
+html body.tab-intake .avr-p,html body.tab-intake .avr-c{font-size:calc(12px*var(--tk,1))}
+/* the right rail: the Summary reading fills the plate under its header chip */
+html body.tab-intake #rpanel>.lsec.ins-chs{display:none!important}
+html body.tab-intake #rpanel #insight:has(.avs-id){height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot) - 66px);flex:none;display:flex;flex-direction:column}
+html body.tab-intake #rpanel #insight .avs-rd{flex:1 1 0;min-height:0;margin-top:10px;padding:0!important;overflow-y:auto!important;scrollbar-width:none;display:flex;flex-direction:column;gap:11px}
+html body.tab-intake #rpanel #insight .avs-rd.avs-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+html body.tab-intake #rpanel #insight .avs-kl{margin-top:8px}
+html body.tab-intake #rpanel #insight .avs-rd::-webkit-scrollbar{display:none;width:0;height:0}
+html body.tab-intake #rpanel .avs-p{margin:0!important;font-size:15px!important;line-height:21px!important;color:#1B1714!important;text-wrap:pretty}
+html body.tab-intake #rpanel .avs-p b{font-weight:600}
+html body.tab-intake #rpanel .avs-p .s-w{color:var(--c)}
+html body.tab-intake #rpanel .avs-close{display:flex;gap:8px;align-items:flex-start;padding-top:9px;border-top:1px solid rgba(27,23,20,.10)}
+html body.tab-intake #rpanel .avs-close .src-mk,html body.tab-intake #rpanel .avs-close svg{flex:none;width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1));margin-top:2px}
+html body.tab-intake #rpanel #insight .avs-nm{font-size:calc(24px*var(--tk,1))!important;line-height:1.1;font-weight:500}
+html body.tab-intake #rpanel #insight .avs-pager{margin:calc(10px*var(--tk,1)) 0 0}
+html body.tab-intake #rpanel #insight .avs-kl svg{width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1));fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* the one signal: a red ring round the SeaQ pill while a question waits, pulsing on scale and opacity only */
+html body.tab-intake.avq-wait #rpanel #sumhello[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:50%;pointer-events:none;animation:avqpulse 2.4s ease-in-out infinite}
+@keyframes avqpulse{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.35;transform:scale(1.14)}}
+body.quiet #sumhello[data-avq=wait]::after,body.rm #sumhello[data-avq=wait]::after{animation:none}
+@media (prefers-reduced-motion:reduce){html body.tab-intake #rpanel #sumhello[data-avq=wait]::after{animation:none}}
+/* SeaQ's questions, over the stage */
+.avq-scrim{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(16,18,20,.55);border-radius:20px}
+.avq-card{position:relative;box-sizing:border-box;width:min(540px,calc(100% - 48px));background:#FFFFFF;color:#1B1714;border-radius:20px;padding:28px 28px 24px;box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.avq-x{position:absolute;top:10px;right:10px;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:#57504A;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.avq-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.avq-hd{display:flex;align-items:center;gap:8px;padding-right:44px;font:600 13px/18px var(--sans,inherit)}
+.avq-half{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-weight:500;color:#57504A}
+.avq-half svg{width:16px;height:16px;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.avq-q{margin:18px 0 16px;font:400 22px/30px var(--sans,inherit);color:#1B1714}
+.avq-in{display:block;width:100%;box-sizing:border-box;min-height:96px;padding:12px 14px;border:1px solid rgba(27,23,20,.14);border-radius:10px;background:#FFFFFF;color:#1B1714;font:400 16px/24px var(--sans,inherit);resize:none}
+.avq-act{display:flex;align-items:center;gap:8px;margin-top:16px}
+.avq-act .btn{height:44px;margin:0;padding:0 20px;border-radius:999px;font:500 15px/20px var(--sans,inherit);background:#FFFFFF;border:1px solid #D3CFCA;color:#1B1714;box-shadow:none}
+.avq-act .btn.pri{background:#1B1714;border-color:#1B1714;color:#FFFFFF}
+.avq-mic{width:44px;height:44px;margin:0 auto 0 0;padding:0;border-radius:50%;border:1px solid #D3CFCA;background:#FFFFFF;color:#1B1714;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.avq-mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.avq-mic[aria-pressed=true]{background:#1B1714;color:#FFFFFF;border-color:#1B1714}
+.avq-mic[aria-disabled=true]{opacity:.4;cursor:default}
+}
+/* ============================================================
+   THE BODY'S LEFT RAIL, ROUND 4 (design-body-4), the owner's notes on the live page: "Left rail
+   symmetrical, no gaps anywhere"; the Abdomen label clips; the labels and figures stay 11px at
+   1920. The rail's content was a fixed 252 and 225 wide strip in a 334 box (dead bands either
+   side), 16 above and 21 short below, and a 44 wide region cell that clipped its word. Now,
+   from 1181 up where the rails are columns:
+   - the panel pads 16 on all four sides (it was 16 and 18), so the space is the same at the
+     top, the foot, the left and the right;
+   - the overlay keys are three to a row across the whole width (the lone Nerve paths key on
+     the centre column), the regions are four columns and the seam across it, the cells fill
+     their tracks and their rows take what height is left, so the columns run from 16 under
+     the nav to 16 above the window with no band left over;
+   - the region cell's word, its icon and its charge pill take the +7% (--tk) like the rest.
+   Below 1181 the rail is the stacked panel it was.
+   ============================================================ */
+body.tab-energy :is(#bmov,#bmregs) .fb-v{font-size:calc(11px * var(--tk));line-height:calc(17px * var(--tk));height:calc(17px * var(--tk));
+ min-width:calc(18px * var(--tk));padding:0 calc(4px * var(--tk))}
+body.tab-energy #bmregs .bm-ptnm{font-size:calc(11px * var(--tk))}
+/* a two line name (Hyper complexes) was 29 tall in a 28 box and clipped its descenders: the box is 30 and the key's foot gives the 2 back */
+body.tab-energy #bmov .fb-b{padding-bottom:6px}
+body.tab-energy #bmov .fb-nm{height:30px;flex:none}
+/* the region grid is four fluid columns and the seam at every width, so a word has the room the rail has (Abdomen was 45 in a 42 box
+   at 44 wide); a stacked rail (1180 and under) keeps it to a 360 strip in the middle of the row */
+body.tab-energy #bmregs.bm-parts{width:100%;max-width:360px;margin-left:auto;margin-right:auto;
+ grid-template-columns:repeat(2,minmax(0,1fr)) 17px repeat(2,minmax(0,1fr))}
+body.tab-energy #bmregs .bm-pt,body.tab-energy #bmregs .bm-pt0{width:100%;min-width:0}
+body.tab-energy #bmregs .bm-ptnm{letter-spacing:-.2px}
+@media (min-width: 1181px){
+body.tab-energy #lpanel{padding:16px}
+body.tab-energy #bmlrail{display:flex;flex-direction:column;flex:1 1 auto;min-height:min-content;width:100%}
+body.tab-energy #bmlrail .lown-hd{flex:none;margin:0 0 8px;padding-left:0}
+body.tab-energy #bmov.bm-rail{flex:none;width:100%;align-items:stretch;gap:8px}
+body.tab-energy #bmov .fb-grp{width:100%;gap:12px;justify-content:center}
+body.tab-energy #bmov .fb-b{flex:0 0 calc((100% - 24px) / 3);width:calc((100% - 24px) / 3)}
+body.tab-energy #bmov .fb-grp>.fb-b:only-child{flex-basis:100%;width:100%}
+/* 89 high and 6 down to the ring (92 and 9 before): four rows of keys, and the rule under them keeps its sixteen above and below */
+body.tab-energy #bmov .fb-b{height:89px;padding-top:6px}
+body.tab-energy #bmregs.bm-parts{flex:1 1 auto;max-width:none;margin-top:16px;padding-top:16px;justify-content:stretch;align-content:stretch;
+ grid-template-rows:auto;grid-auto-rows:minmax(44px,1fr)}
+body.tab-energy #bmregs .bm-pt,body.tab-energy #bmregs .bm-pt0{height:100%;min-height:44px}
+}
+/* ============================================================
+   THE BODY, ROUND 5 (design-body-4): one to one with the approved round 4 comp (skin/body4/body4.html), every value read
+   off the comp's own sheet and its figure asset. Scoped to body.tab-energy; the Insight reading's shared sheet is not
+   touched here (another builder holds it), and nothing in this block is on any other page.
+   - the left rail: the views row (Energy body, Auric field, Toroidal field, Nerve paths), then Overlays three to a
+     row, then Front and Back with two columns each. A key is a white tile with a hairline, solid ink when on, the mark
+     above its name; no ring and no count in it (the comp prints none, rule 7). A part is a word on a white pill, solid ink
+     when pressed, with its charge as a small coloured pill at its lower right, and grey words with no box where it holds
+     nothing.
+   - the well: the divider, the Front and Back words, the dark seat pills with the seat's ring, the eye and the zoom.
+   Type and marks take the rail's +7% through --tk, as everything here does.
+   ============================================================ */
+html body.tab-energy{--bmt:clamp(64px,8vh,92px)}
+html body.tab-energy :is(#bmview,#bmov).bm-rail{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;flex:none}
+html body.tab-energy :is(#bmview,#bmov) .fb-grp{display:grid;width:100%;gap:8px;justify-content:stretch}
+html body.tab-energy #bmview .fb-grp{grid-template-columns:repeat(4,minmax(0,1fr))}
+html body.tab-energy #bmov .fb-grp{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body.tab-energy :is(#bmview,#bmov) .fb-b{flex:none;width:auto;min-width:0;max-width:none;height:var(--bmt);min-height:0;
+ padding:6px 3px;gap:calc(5px * var(--tk));justify-content:center;border:0;border-radius:12px;background:#FFFFFF;
+ box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;
+ transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1),color 160ms cubic-bezier(.4,0,.2,1)}
+html body.tab-energy :is(#bmview,#bmov) .fb-b:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.30)}
+html body.tab-energy :is(#bmview,#bmov) .fb-b:active{transform:none}
+html body.tab-energy :is(#bmview,#bmov) .fb-b:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+html body.tab-energy :is(#bmview,#bmov) .fb-b.on{background:#1B1714;box-shadow:none;color:#FFFFFF}
+html body.tab-energy :is(#bmview,#bmov) .fb-b.on:hover{background:#1B1714}
+html body.tab-energy :is(#bmview,#bmov) .fb-b.soon{cursor:default}
+html body.tab-energy :is(#bmview,#bmov) .fb-b.soon:hover{box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
+html body.tab-energy :is(#bmview,#bmov) .fb-orb{width:auto;height:auto;border-radius:0;background:none;box-shadow:none;animation:none}
+html body.tab-energy :is(#bmview,#bmov) .fb-b:hover .fb-orb{background:none}
+html body.tab-energy :is(#bmview,#bmov) .fb-arc,html body.tab-energy :is(#bmview,#bmov) .fb-v{display:none}
+html body.tab-energy :is(#bmview,#bmov) .fb-gl{display:flex;align-items:center;justify-content:center;color:var(--ic,currentColor)}
+html body.tab-energy :is(#bmview,#bmov) .fb-gl svg{width:calc(22px * var(--tk));height:calc(22px * var(--tk));stroke-width:1.5}
+html body.tab-energy :is(#bmview,#bmov) .fb-nm{display:block;height:auto;max-width:100%;overflow:visible;flex:none;
+ font-size:calc(12px * var(--tk));line-height:calc(14px * var(--tk));padding-bottom:1px;font-weight:500;text-align:center;color:inherit;text-wrap:balance}
+/* the marks' own colours, read off the comp's icons (the family each belongs to) */
+html body.tab-energy [data-bmsoon=ebody]{--ic:#00885C}html body.tab-energy [data-bmsoon=aura]{--ic:#8C62C2}html body.tab-energy [data-bmsoon=torus]{--ic:#0181A4}
+html body.tab-energy [data-bmov=npath]{--ic:#6E7B86}
+html body.tab-energy [data-bmov=addr]{--ic:#0181A4}html body.tab-energy [data-bmov=heat]{--ic:#D14743}html body.tab-energy [data-bmov=pain]{--ic:#C6A85D}
+html body.tab-energy [data-bmov=flow]{--ic:#2A8477}html body.tab-energy [data-bmov=masks]{--ic:#C2812E}
+html body.tab-energy [data-bmov=sab]{--ic:#3B9EC2}html body.tab-energy [data-bmov=cx]{--ic:#027C9D}
+html body.tab-energy [data-bmov=hy]{--ic:#045A73}html body.tab-energy [data-bmov=sup]{--ic:#013A4B}
+/* the four of the chain wear their mark on a white disc, as the comp draws them, so a dark mark never sits on ink */
+html body.tab-energy :is([data-bmov=sab],[data-bmov=cx],[data-bmov=hy],[data-bmov=sup]) .fb-gl{width:calc(30px * var(--tk));height:calc(30px * var(--tk));
+ margin:calc(-4px * var(--tk)) 0;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3CFCA}
+html body.tab-energy :is([data-bmov=sab],[data-bmov=cx],[data-bmov=hy],[data-bmov=sup]) .fb-gl svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+html body.tab-energy :is([data-bmov=sab],[data-bmov=cx],[data-bmov=hy],[data-bmov=sup]).on .fb-gl{box-shadow:none}
+/* the head: the comp's small label, the same as the Front and Back above the parts */
+html body.tab-energy #bmlrail .lown-hd{min-height:0;margin:calc(16px + 4px * var(--tk)) 0 8px;padding:0;font-size:calc(11px * var(--tk));
+ line-height:calc(14px * var(--tk));font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body.tab-energy #bmlrail>#bmview:empty{display:none}
+/* the parts: two columns a side, a word on a pill */
+html body.tab-energy #bmregs.bm-parts{border-top:0;margin-top:calc(14px + 6px * var(--tk));padding-top:0;
+ grid-template-columns:repeat(2,minmax(0,1fr)) 0 repeat(2,minmax(0,1fr));column-gap:5px;row-gap:8px;max-width:none}
+html body.tab-energy #bmregs .bm-prule{background:transparent}
+html body.tab-energy #bmregs .bm-ph{justify-content:flex-start;gap:6px;min-height:0;padding:0 0 2px 1px;cursor:help;
+ font-size:calc(12px * var(--tk));line-height:calc(16px * var(--tk));font-weight:600;color:#57504A}
+html body.tab-energy #bmregs .bm-pt{flex-direction:row;gap:0;padding:0 1px;border:0;border-radius:10px;background:#FFFFFF;
+ box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;min-height:34px;transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1)}
+html body.tab-energy #bmregs .bm-pt svg{display:none!important}
+html body.tab-energy #bmregs .bm-pt,html body.tab-energy #bmregs .bm-pt0{min-height:34px}
+html body.tab-energy #bmregs.bm-parts{grid-auto-rows:minmax(34px,1fr)}
+@media (max-width:1180px){html body.tab-energy #bmregs .bm-pt,html body.tab-energy #bmregs .bm-pt0{min-height:44px}html body.tab-energy #bmregs.bm-parts{grid-auto-rows:minmax(44px,1fr)}}
+html body.tab-energy #bmregs .bm-pt:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.30);color:#1B1714}
+html body.tab-energy #bmregs .bm-pt:active{transform:none}
+html body.tab-energy #bmregs .bm-pt:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+html body.tab-energy #bmregs .bm-pt .bm-ptnm{overflow:hidden;font-size:calc(13px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;letter-spacing:0;color:inherit}
+html body.tab-energy #bmregs .bm-pt.nc{background:transparent;box-shadow:none;color:#A39B94}
+html body.tab-energy #bmregs .bm-pt.nc:hover{color:#57504A}
+html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{background:#1B1714;box-shadow:none;color:#FFFFFF}
+html body.tab-energy #bmregs .bm-pt .fb-v{left:auto;top:auto;right:-3px;bottom:calc(-7px * var(--tk));z-index:1;height:calc(16px * var(--tk));line-height:calc(16px * var(--tk));
+ min-width:0;padding:0 calc(4px * var(--tk));font-size:calc(11px * var(--tk));font-weight:600;color:#FFFFFF;background:var(--c);border:0;box-shadow:0 0 0 2px #FFFFFF}
+/* the fold: out of sight at rest on this page (the comp has none), on the head's own line when the rail is hovered or the fold is reached */
+@media (min-width: 1181px){
+html body.tab-energy:not(.lshut) #lfold{top:calc(20px + var(--bmt));right:0;opacity:0;transition:opacity 160ms cubic-bezier(.4,0,.2,1)}
+html body.tab-energy:not(.lshut) #lpanel:hover #lfold,html body.tab-energy:not(.lshut) #lfold:focus-visible{opacity:1}
+}
+/* the well */
+html body.tab-energy .bm-sp{width:calc(112px * var(--tk));height:calc(30px * var(--tk));grid-template-columns:auto minmax(0,1fr);column-gap:calc(6px * var(--tk));
+ padding:0 calc(12px * var(--tk)) 0 calc(2px * var(--tk));background:rgba(27,31,33,.92);border:1px solid rgba(255,255,255,.14);color:#EEF1F2}
+html body.tab-energy .bm-sp .bm-spr{position:relative;display:flex;align-items:center;justify-content:center;width:calc(26px * var(--tk));height:calc(26px * var(--tk))}
+html body.tab-energy .bm-sp .bm-spa{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);stroke:none;overflow:visible}
+html body.tab-energy .bm-sp .bm-spa circle{fill:none;stroke-width:1.6}
+html body.tab-energy .bm-sp .bm-spa .t{stroke:rgba(255,255,255,.12)}
+html body.tab-energy .bm-sp .bm-spa .v{stroke:var(--c);stroke-width:2;stroke-linecap:round}
+html body.tab-energy .bm-sp .bm-spg{position:relative;width:calc(13px * var(--tk));height:calc(13px * var(--tk));stroke:var(--c);stroke-width:1.8}
+html body.tab-energy .bm-sp .bm-spn{font-size:calc(13px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;color:#EEF1F2}
+html body.tab-energy .bm-well.noseats #bmseatp,html body.tab-energy .pm-well.noseats #bmseatp{display:none}
+html body.tab-energy .pm-well .bm-ctl{position:absolute;bottom:20px;z-index:5;height:44px;border:0;border-radius:999px;background:#FFFFFF;color:#1B1714;
+ display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font:500 calc(15px * var(--tk))/20px var(--sans,'Onest',sans-serif);cursor:pointer;
+ touch-action:manipulation;transition:background-color 160ms cubic-bezier(.4,0,.2,1),opacity 160ms cubic-bezier(.4,0,.2,1)}
+html body.tab-energy .pm-well .bm-ctl svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk));fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body.tab-energy .pm-well .bm-ctl:hover{background:#F3F1EE}
+html body.tab-energy .pm-well .bm-ctl:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
+html body.tab-energy .pm-well .bm-eye{left:24px;width:44px}
+html body.tab-energy .pm-well .bm-eye[aria-pressed=false]{opacity:.55}
+html body.tab-energy .pm-well .bm-fit{right:24px;padding:0 18px 0 14px}
+html body.tab-energy .bm-mk .bm-whole{display:none}
+/* =====  end of the Body, round 5  ===== */
+</style>
+<script>
+/* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
+   at 1920 or over (the rails 370), and linear between; --tk, the type factor,
+   is 1 to 1.07 over the same run. They are the only things here: no zoom, no
+   scale. atuDpr is the one place a canvas asks how many backing pixels one of
+   its CSS pixels needs: the device's own ratio, capped as each canvas always
+   was, so a dense screen gets a sharp drawing of the box's real size. */
+(function(){try{
+ var W=window,root=document.documentElement,RK=0;
+ var set=function(){var t=Math.max(0,Math.min(1,(W.innerWidth-1440)/480)), k=1+(370/300-1)*t; k=Math.round(k*10000)/10000;
+  if(k!==RK){RK=k; root.style.setProperty('--rk',String(k)); root.style.setProperty('--tk',String(Math.round((1+.07*t)*10000)/10000));}};
+ set(); W.addEventListener('resize',set,true);
+ W.atuDpr=function(cap,lo){var d=W.devicePixelRatio||1; if(cap)d=Math.min(cap,d); if(lo)d=Math.max(lo,d); return d;};
+}catch(e){}})();
+</script>
+</head>

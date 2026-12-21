@@ -1116,6 +1116,9 @@ function uiSet(k,v,exclusive,enable){
  if(!CURP)return false;
  if(!CURP.ui||typeof CURP.ui!=='object')CURP.ui={};
  CURP.ui[k]=v;
+ /* the tone is the person's own once any door has written it: the Quick page's
+    start-on default (qpgRender) reads this and never overwrites a choice */
+ if(k==='tone')CURP.ui.tonePicked=true;
  if(v&&exclusive)CURP.ui[exclusive]=false;
  if(v&&enable)CURP.ui[enable]=true;
  pSave();

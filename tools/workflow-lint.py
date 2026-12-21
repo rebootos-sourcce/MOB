@@ -139,6 +139,9 @@ BROWSER = {
     'source-alpha-flow': ('node tests/source-alpha-flow.js', 20),
     'practitioner':  ('node tests/practitioner.js', 20),
     'release-screen': ('node tests/release-screen.js', 20),
+# the approved Release pop-up, one to one with its comp, 20 December
+# (tests/release2.js). Report only until three green runs.
+    'release2':      ('node tests/release2.js', 20),
 # the Avatar Purpose view with its rails removed and Archetype hidden, 18
 # November (tests/avatarpurpose.js). Real Chromium gate, already wired into
 # deploy.yml's gates-browser matrix; this entry is the registry half R2 needs.
@@ -147,6 +150,7 @@ BROWSER = {
 # (tests/ownbirth.js). Real Chromium gate, wired the same day it was written.
     'ownbirth': ('node tests/ownbirth.js', 20),
     'insightread': ('node tests/insightread.js', 20),
+    'compass': ('node tests/compass.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
     'insharm': ('node tests/insharm.js', 20),
@@ -175,6 +179,13 @@ BROWSER = {
 # wired into deploy.yml's gates-report matrix the same round this registry
 # entry lands.
     'avstage': ('node tests/avstage.js', 20),
+# the Avatar's left rail, 20 December (tests/avseats.js): the two tiles, Whole
+# and the seven points unfurling, the open rows kept, the right panel driven by
+# a press. Wired the day it lands.
+    'avseats': ('node tests/avseats.js', 20),
+# the Avatar, round 2, 20 December (tests/avatar2.js): the rail's pitch and rings, the
+# four-paragraph Summary, the SeaQ pill's red ring, the pop-up, the room. Wired the day it lands.
+    'avatar2': ('node tests/avatar2.js', 20),
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),
@@ -324,6 +335,9 @@ BROWSER = {
 # The header and its Pour, 20 December (tests/navpour.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as fieldwash.
     'navpour':       ('node tests/navpour.js', 20),
+# The Body page's rails and centre, 20 December (tests/bodyrail.js). Real Chromium,
+# in deploy.yml's gates-browser matrix, same R2 rule as navpour.
+    'bodyrail':      ('node tests/bodyrail.js', 20),
 # One coherence formula on every surface, 20 December (tests/cqunified.js).
 # Real Chromium, in deploy.yml's gates-browser matrix, same R2 rule as navpour.
     'cqunified':     ('node tests/cqunified.js', 20),

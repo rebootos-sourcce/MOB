@@ -65,6 +65,32 @@
    on its ring and cannot be marked. Release hands Imprints the marked set
    when there is one and the selection when there is not.
    ============================================================ */
+
+/* THE DOOR WEARS THE LENS, rule 303, 21 December. His words: "create an icon for it that looks like our CQ
+   main story design... That way it's not taking up so much horizontal space. That'll get the user used to
+   that design." The face is the button's ink; on it the lens's own marks (ui/srcface.js): a faint track, the
+   seven major law marks, one seat ring, the core, and the gold CQ arc from the top at the reading's own
+   figure under the lens's own gate, so the two can never disagree. No reading, no arc. No figure is printed. */
+var SEAQ_TICKS='M12 5.4L12 4M17.16 7.88L18.25 7.01M18.43 13.47L19.8 13.78M14.86 17.95L15.47 19.21M9.14 17.95L8.53 19.21M5.57 13.47L4.2 13.78M6.84 7.88L5.75 7.01';
+function seaqCQ(){
+ try{var r=computeSeen(); return (r&&!r.unread&&r.measured>0&&isFinite(r.CQ))?Math.max(0,Math.min(100,+r.CQ)):null;}
+ catch(e){return null;}}
+function seaqIcon(cq){
+ if(cq===undefined)cq=seaqCQ();
+ var arc='';
+ if(cq!=null&&cq>0.1){
+  var a=(-90+3.6*cq)*Math.PI/180;
+  arc='<circle class="cqi-arc" cx="12" cy="12" r="10.2" pathLength="100" stroke-dasharray="'+cq.toFixed(2)+' 100" transform="rotate(-90 12 12)"/>'
+   +'<circle class="cqi-hd" cx="'+(12+10.2*Math.cos(a)).toFixed(2)+'" cy="'+(12+10.2*Math.sin(a)).toFixed(2)+'" r="1.5"/>';}
+ return '<svg class="cqi" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-cq="'+(cq==null?'':cq.toFixed(2))+'">'
+  +'<circle class="cqi-tr" cx="12" cy="12" r="10.2"/><path class="cqi-tk" d="'+SEAQ_TICKS+'"/>'
+  +'<circle class="cqi-rg" cx="12" cy="12" r="4.2"/><circle class="cqi-co" cx="12" cy="12" r="1.25"/>'+arc+'</svg>';}
+/* every copy of the door, repainted only when the figure moved */
+function seaqIconPaint(){
+ var cq=seaqCQ(), k=cq==null?'':cq.toFixed(2);
+ document.querySelectorAll('.sum-hello').forEach(function(b){
+  var s=b.querySelector('svg.cqi'); if(s&&s.getAttribute('data-cq')===k)return;
+  if(s)s.outerHTML=seaqIcon(cq); else b.insertAdjacentHTML('afterbegin',seaqIcon(cq));});}
 var IR_KIND={saboteur:'sab',complex:'cx',hyper_complex:'hy',super_complex:'sup'};
 var IR_WORD={pattern:'address',saboteur:'saboteur',complex:'complex',hyper_complex:'hyper complex',
  super_complex:'super complex',mask:'mask',archetype:'archetype',domain:'domain',character:'character'};
@@ -188,6 +214,9 @@ function irPartsHd(sel,total){
   +' aria-label="'+esc('Parts. '+tip)+'">'+svgI('<path d="'+IR_CHAINGLYPH+'"/>')+'<b>Parts</b></div>';}
 function irPartsHtml(r){
  var sel=insSelNow(); if(!sel||!INS_OUT)return '';
+ /* the Field's and the Body's lead reading (insDefaultSel) is the comp's: the address stands in the Chain and there is no
+    separate Parts list; a reading the person picked keeps its Parts */
+ if(!INS_SEL&&!(S.pin&&S.pin.kind&&INS_LIST[S.pin.kind])&&insDefaultSel())return '';
  var kids=insKids(sel,r); if(!kids.length)return '';
  var key=insSelKey(sel); if(IR_PP.key!==key){IR_PP.key=key; IR_PP.pg=0;}
  var pages=Math.ceil(kids.length/IR_PER); if(IR_PP.pg>=pages)IR_PP.pg=pages-1; if(IR_PP.pg<0)IR_PP.pg=0;
