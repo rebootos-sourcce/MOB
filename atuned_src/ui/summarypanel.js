@@ -97,7 +97,7 @@ function smpSayHtml(){
  var pages=(typeof insPagesOf==='function'?insPagesOf(out):out.pages).filter(function(pg){return pg.paras[0]&&insParaOk(pg.paras[0]);});
  if(!pages.length)return '';
  var on=pages.filter(function(pg){return pg.reg===SMP_REG;})[0]||pages[0];
- var nm=function(pg){return INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;};
+ var nm=function(pg){return pg.name||INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;};
  return '<div class="smp-say" id="smpsay" aria-live="polite">'
   +'<div class="ins-mk">'+srcMark()+'<span>Source AI\'s reading of '+esc(out.id.title)+'</span></div>'
   +'<div class="smp-regs" role="tablist" aria-label="'+esc('Depth of the reading of '+out.id.title)+'">'
@@ -158,8 +158,8 @@ function summaryPanelWire(h){
   return true;};
  var all=h.querySelector('#smprelall');
  if(all)all.onclick=function(){
-  if(!S.pin||typeof relPick!=='function'||refuse(S.pin))return;
-  relPick(leaves(S.pin).map(function(n){return n.i;}));};
+  if(!S.pin||typeof relOpen!=='function'||refuse(S.pin))return;
+  relOpen(leaves(S.pin).map(function(n){return n.i;}));};
  /* a second press on the same mark puts the reading down again */
  h.querySelectorAll('[data-smpai]').forEach(function(b){b.onclick=function(e){
   if(e)e.stopPropagation();
@@ -175,4 +175,4 @@ function summaryPanelWire(h){
  h.querySelectorAll('[data-smprel]').forEach(function(b){b.onclick=function(){
   var found=smpFind(b.getAttribute('data-smprel'));
   if(found&&refuse(found))return;
-  if(found&&typeof relPick==='function')relPick(leaves(found).map(function(n){return n.i;}));};});}
+  if(found&&typeof relOpen==='function')relOpen(leaves(found).map(function(n){return n.i;}));};});}

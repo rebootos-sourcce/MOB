@@ -231,7 +231,7 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         + J(r.shown.filter(x => x.st !== x.dom).slice(0, 2)));
       ok(listAsked.length > 0 && listAsked.every(b => onScreen.has(b.text)), '4. and every list line the voice was handed was one of them, ' + listAsked.length + ' handed');
       ok(r.fresh === s6.plan && r.unique.length - s6.u0 === s6.plan, '7. the run opened its whole plan on the record: ' + J({ plan: s6.plan, added: r.fresh }));
-      await ev(page, () => { var b = (RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if (b) b.click(); var c = document.getElementById('relclose'); if (c) c.click(); });
+      await ev(page, () => { var b = (RUN.settleAt&&(RUN.settleAt-=REL_SETTLE_S*1000,relSecond()),null); if (b) b.click(); var c = document.getElementById('relclose'); if (c) c.click(); });
       await reloadBooted(page);
       const back = await ev(page, () => ({ unique: CURP.meter.unique.slice(), vault: relVaultN() }));
       ok(J(back.unique) === J(r.unique) && back.vault === r.vault, '7. and it is still there after a reload: ' + J({ before: [r.unique.length, r.vault], after: [back.unique.length, back.vault] }));
@@ -269,7 +269,7 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
       await page.click('#relgo');
       await page.click('#relbegin');
       await page.waitForFunction(() => RUN.phase === 'done', null, { timeout: 180000 }).catch(() => { });
-      await ev(page, () => { var b = (RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if (b) b.click(); });
+      await ev(page, () => { var b = (RUN.settleAt&&(RUN.settleAt-=REL_SETTLE_S*1000,relSecond()),null); if (b) b.click(); });
       await page.waitForFunction(() => document.querySelector('#rel [data-relhit]'), null, { timeout: 20000 }).catch(() => { });
       const s0 = await ev(page, () => {
         var s = relHitSession(CURP, RUN.id), r = compute();

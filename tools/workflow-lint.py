@@ -139,6 +139,9 @@ BROWSER = {
     'source-alpha-flow': ('node tests/source-alpha-flow.js', 20),
     'practitioner':  ('node tests/practitioner.js', 20),
     'release-screen': ('node tests/release-screen.js', 20),
+# the approved Release pop-up, one to one with its comp, 20 December
+# (tests/release2.js). Report only until three green runs.
+    'release2':      ('node tests/release2.js', 20),
 # the Avatar Purpose view with its rails removed and Archetype hidden, 18
 # November (tests/avatarpurpose.js). Real Chromium gate, already wired into
 # deploy.yml's gates-browser matrix; this entry is the registry half R2 needs.
@@ -147,6 +150,7 @@ BROWSER = {
 # (tests/ownbirth.js). Real Chromium gate, wired the same day it was written.
     'ownbirth': ('node tests/ownbirth.js', 20),
     'insightread': ('node tests/insightread.js', 20),
+    'compass': ('node tests/compass.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
     'insharm': ('node tests/insharm.js', 20),
@@ -175,6 +179,13 @@ BROWSER = {
 # wired into deploy.yml's gates-report matrix the same round this registry
 # entry lands.
     'avstage': ('node tests/avstage.js', 20),
+# the Avatar's left rail, 20 December (tests/avseats.js): the two tiles, Whole
+# and the seven points unfurling, the open rows kept, the right panel driven by
+# a press. Wired the day it lands.
+    'avseats': ('node tests/avseats.js', 20),
+# the Avatar, round 2, 20 December (tests/avatar2.js): the rail's pitch and rings, the
+# four-paragraph Summary, the SeaQ pill's red ring, the pop-up, the room. Wired the day it lands.
+    'avatar2': ('node tests/avatar2.js', 20),
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),
@@ -324,6 +335,13 @@ BROWSER = {
 # The header and its Pour, 20 December (tests/navpour.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as fieldwash.
     'navpour':       ('node tests/navpour.js', 20),
+# The Body page's rails and centre, 20 December (tests/bodyrail.js). Real Chromium,
+# in deploy.yml's gates-browser matrix, same R2 rule as navpour.
+    'bodyrail':      ('node tests/bodyrail.js', 20),
+# The Story page without the purple fog and the person's room inside CQ, 21
+# December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
+# gates-browser matrix in the same change, same R2 rule as navpour.
+    'storycq':       ('node tests/storycq.js', 20),
 # One coherence formula on every surface, 20 December (tests/cqunified.js).
 # Real Chromium, in deploy.yml's gates-browser matrix, same R2 rule as navpour.
     'cqunified':     ('node tests/cqunified.js', 20),
@@ -2374,10 +2392,61 @@ class Lint:
                 self.ok(str(u).startswith(ACTION_OWNERS),
                         'R7 %s uses %s, an action from outside actions/ and github/, which runs its own owner\'s code with this job\'s token.' % (where, u))
 
+    # R8, the trunk workflow, 21 December ----------------------------------
+    def r8_trunk(self, other_workflows):
+        """trunk-ship.yml deploys with deploy.yml's own secrets, so it is held to
+        deploy.yml's own lines: the same stage step, the same wrangler command,
+        secrets only in the ship job, a fast job that batches by cancelling, a
+        ship job that never is cancelled, and a move of main that is never forced (a REST ref update with force=false)."""
+        for path, t in other_workflows:
+            if not path.endswith('trunk-ship.yml'):
+                continue
+            w = 'R8 %s ' % path
+            on = triggers(t)
+            push = on.get('push') or {}
+            self.ok(set(on) == {'push'} and as_list(push.get('branches')) == ['trunk'] and 'paths' not in push and 'paths-ignore' not in push,
+                    w + 'must trigger on a push to trunk and nothing else (no pull_request, no paths filter); found %r.' % (sorted(on),))
+            jobs = t.get('jobs') or {}
+            fast, ship = jobs.get('fast') or {}, jobs.get('ship') or {}
+            self.ok(set(jobs) == {'fast', 'ship'}, w + 'must have exactly the jobs fast and ship; found %r.' % (sorted(jobs),))
+            fc, sc = fast.get('concurrency') or {}, ship.get('concurrency') or {}
+            self.ok(fc.get('group') == 'trunk-ship' and fc.get('cancel-in-progress') is True,
+                    w + 'the fast job must be in group trunk-ship with cancel-in-progress: true, which is the batch: ten pushes make one build.')
+            self.ok(sc.get('group') == 'pages-prod' and sc.get('cancel-in-progress') is False,
+                    w + 'the ship job must be in group pages-prod with cancel-in-progress: false. A deploy that has started is never cancelled.')
+            self.ok(needs_of(ship) == ['fast'], w + 'ship must need exactly fast.')
+            self.ok('secrets.' not in json.dumps(fast) and 'secrets.' in json.dumps(ship),
+                    w + 'secrets belong to the ship job only.')
+            self.ok('continue-on-error' not in json.dumps(t), w + 'continue-on-error is refused, as in deploy.yml.')
+            runs = lambda job: [str(x.get('run', '')) for x in steps_of(job)]
+            self.ok(any('node tests/trunksmoke.js' in r for r in runs(fast)) and any('tools/floors.js trunksmoke' in r for r in runs(fast)),
+                    w + 'the fast job must run tests/trunksmoke.js and its floor.')
+            self.ok(any('tools/workflow-lint.py' in r for r in runs(fast)) and any('tools/products.js' in r for r in runs(fast)),
+                    w + 'the fast job must run the workflow lint and tools/products.js.')
+            stage = [r for r in runs(fast) if 'rm -rf deploy' in r]
+            lines = [l.strip() for r in stage for l in r.split('\n') if l.strip() and not l.strip().startswith('#')]
+            self.ok(len(stage) == 1 and all(l in lines for l in STAGE_LINES),
+                    w + 'the fast job must have one staging step with every line of deploy.yml\'s STAGE_LINES.')
+            deploy = [r.strip() for r in runs(ship) if 'wrangler pages deploy' in r]
+            self.ok(deploy == [DEPLOY_CMD], w + 'the ship job\'s deploy command must be exactly: %s' % DEPLOY_CMD)
+            pushes = [l for r in runs(ship) for l in r.split('\n') if 'git push' in l]
+            moves = [l for r in runs(ship) for l in r.split('\n') if re.search(r'-X\s+PATCH', l) and 'git/refs/heads/main' in l]
+            self.ok(not any('refs/heads/main' in l or re.search(r'git push\s+\S+\s+\S*main', l) for l in pushes), w + 'ship must not git push to main: the checkout is shallow, so git refuses it as non-fast-forward. Move main with gh api -X PATCH.')
+            self.ok(not any(re.search(r'--force|--force-with-lease|\s-f\b|\s\+\S', l) for l in pushes), w + 'ship must never force a git push.')
+            self.ok(len(moves) == 1 and 'sha="$SHIPPED"' in moves[0] and re.search(r'-F\s+force=false\b', moves[0])
+                    and not re.search(r'force=(?!false\b)|--force|\s-f\s+force', moves[0]),
+                    w + 'ship must move main to the shipped sha with gh api -X PATCH ... -F force=false, never forced, so main equals live.')
+            for jn, job in (('fast', fast), ('ship', ship)):
+                cos = [x for x in steps_of(job) if str(x.get('uses', '')).startswith('actions/checkout@')]
+                self.ok(len(cos) == 1 and str((cos[0].get('with') or {}).get('fetch-depth')) == '0' and (cos[0].get('with') or {}).get('filter') == 'blob:none',
+                        w + 'the %s job must check out with fetch-depth: 0 and filter: blob:none. A shallow checkout builds stamp v1, which tools/products.js refuses.' % jn)
+            self.ok(any('name=gates-pass' in r for r in runs(ship)), w + 'ship must report a check run named gates-pass before it moves main.')
+
     def run(self, other_workflows=()):
         gone = [t for t in ('bash', 'git', 'jq') if not shutil.which(t)]
         self.ok(not gone, 'R4 %s not on PATH, so the scripts that decide what is published cannot be run here; every R4 line below is unproven until it is.' % ', '.join(gone))
         self.r1_triggers(other_workflows)
+        self.r8_trunk(other_workflows)
         self.r2_conditions()
         self.r2_pass_step()
         self.r2_fast()

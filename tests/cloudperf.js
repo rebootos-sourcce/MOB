@@ -34,6 +34,8 @@ const FAKE_GPU=()=>{
   if(p===0x9246)return 'ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (CML GT2), OpenGL 4.6)';
   return gp.call(this,p);};
 };
+/* The Story page no longer carries the cloud (PR 409, rule 298): the Journal Full view is where it mounts, so that is the page these checks open. */
+const { FULL_SIGHT, LCOL_SEED } = require('./seed.js');
 const COUNT_RECTS=()=>{
  window.__rects=0;
  const g=Element.prototype.getBoundingClientRect;
@@ -45,12 +47,13 @@ async function open(browser,fake,w,h){
  const cx=await browser.newContext({viewport:{width:w,height:h}});
  if(fake)await cx.addInitScript(FAKE_GPU);
  await cx.addInitScript(COUNT_RECTS);
+ await cx.addInitScript(FULL_SIGHT); await cx.addInitScript(LCOL_SEED);
  const p=await cx.newPage();
  p.errs=[]; p.on('pageerror',e=>p.errs.push(String(e&&e.message||e)));
  await p.goto(FILE,{waitUntil:'load',timeout:90000});
  await p.waitForFunction(()=>document.documentElement.getAttribute('data-boot')==='ok'||document.body.classList.contains('booted'),null,{timeout:60000}).catch(()=>{});
  await p.waitForTimeout(800);
- await p.evaluate(()=>{ if(typeof obClose==='function'&&typeof OB!=='undefined'&&OB.open)obClose(); setTab(TAB.STORY); render(); }).catch(()=>{});
+ await p.evaluate(()=>{ if(typeof obClose==='function'&&typeof OB!=='undefined'&&OB.open)obClose(); setTab(TAB.REFLECT); render(); }).catch(()=>{});
  await p.waitForTimeout(800);
  return {cx,p};
 }

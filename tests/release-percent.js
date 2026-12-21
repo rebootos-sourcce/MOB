@@ -44,7 +44,7 @@ require('./net.js').guardBrowser(browser);
   loadP(0);
   Object.assign(S.charge,seed);
   compute(); setTab(TAB.FIELD); render();
-  relPick(ids);
+  relOpen(ids);
   var o={};
   // the setup panel's own run offered before anything is spent
   o.setupHtml=document.getElementById('rel').innerHTML;
@@ -52,17 +52,15 @@ require('./net.js').guardBrowser(browser);
      control by id, which reads "Release" (renamed from "Run release" on 29
      October, see the ruling beside it in ui/release.js) */
   o.setupPhase=((document.querySelector('#rel .rel-card')||document.createElement('i')).getAttribute('data-ph'))||'';
-  o.go=(document.getElementById('relgo')||{}).textContent||'';
   RUN.phase='run';RUN.idx=0;RUN.pass=3;relRender();
-  o.plateText=(document.querySelector('.rel-plate')||{}).textContent||'';
-  o.plateHtml=(document.querySelector('.rel-plate')||{}).innerHTML||'';
-  /* the plate by what it is: the xs address ring, and the figure inside it */
-  o.plateRing=!!document.querySelector('.rel-plate .cr.xs');
-  o.plateVal=(document.querySelector('.rel-plate .cr.xs .v')||{}).textContent||'';
+  /* the address row by what it is: the seat disc, and the weight beside the
+     nerve state, which the approved pop-up prints as a percent */
+  o.plateRing=!!document.querySelector('.rel-addr .rel-seatd');
+  o.plateVal=(document.querySelector('.rel-addr .rel-nvp')||{}).textContent||'';
   RUN.halted=true; relCoolDown();
   /* round QH: the two minutes are their own screen before the finished card,
      so the card is reached the way a person reaches it early, by Skip */
-  var rest=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); o.rest=!!rest; if(rest)rest.click();
+  o.rest=!!RUN.settleAt; if(RUN.settleAt){RUN.settleAt-=REL_SETTLE_S*1000;relSecond();}
   o.dqFig=Array.from(document.querySelectorAll('.rel-fig')).map(function(e){return e.textContent;});
   o.cardHtml=document.getElementById('rel').innerHTML;
   return o;});
@@ -74,9 +72,12 @@ require('./net.js').guardBrowser(browser);
     became "Release" on 29 October. Both now assert the real thing, and a
     build without it fails them, which is shown in the commit that repaired
     them. */
- ok(out.setupPhase==='setup'&&out.go==='Release','setup panel reached, and its start control #relgo reads "Release": '+JSON.stringify([out.setupPhase,out.go]));
- ok(!/\d%/.test(out.plateText),'the running plate\'s address ring is a bare number, not a percent: '+out.plateText);
- ok(out.plateRing&&/^\d+\.\d$/.test(out.plateVal),'plate rendered, with its xs address ring reading a bare one place decimal: '+JSON.stringify([out.plateRing,out.plateVal]));
+ /* 19 December: there is no Set up screen, a pick opens on the welcome, and
+    the approved pop-up's address row prints the weight left as a percent, which
+    replaces round PQ's bare number on the old plate. The headline readings on
+    the results are still held to no percent below. */
+ ok(out.setupPhase==='welcome','a pick opens straight on the welcome, with no setup panel: '+out.setupPhase);
+ ok(out.plateRing&&/^\d+%$/.test(out.plateVal),'the address row is drawn, its weight a whole percent: '+JSON.stringify([out.plateRing,out.plateVal]));
  const dqLine=out.dqFig.find(t=>/^DQ/.test(t))||'';
  const downLine=out.dqFig.find(t=>/^Down/.test(t))||'';
  ok(dqLine.length>0,'the finished card shows a DQ figure: '+JSON.stringify(out.dqFig));

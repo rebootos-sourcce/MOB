@@ -148,7 +148,7 @@ if(require.main===module)(async()=>{
    return {kids, secs, cq:!!document.querySelector('#flowleft .r9-left>.r9-cq:first-child'),
     nu:!!document.querySelector('#flowleft #ritnew'), room:!!document.querySelector('#rit .r9-cc>canvas.r9-room'),
     title:rt&&rt.querySelector('.r9-rtt').textContent, seaq:!!(rt&&rt.querySelector('.sum-hello.r9-seaq')),
-    seaqFace:rt&&(rt.querySelector('.r9-sq')||{}).textContent,
+    seaqName:rt&&(rt.querySelector('.r9-seaq')||{getAttribute:()=>''}).getAttribute('aria-label'), seaqIcon:!!(rt&&rt.querySelector('.r9-seaq svg.cqi')),
     old:document.querySelectorAll('#rit .rv-six,#rit .rv-ttl,#rit .rv-sug,#flowside .rv-c-ana,#flowside .rv-c-av,#flowleft .rv-build').length,
     hz:/741|hz/i.test(document.getElementById('flowside').innerText)};});
   ok(lay.kids[0]==='r9-leg r9-legd'&&lay.kids[1]==='r9-tiles'&&lay.kids[2]==='r9-wh'&&lay.kids[3]==='r9-grid',
@@ -156,7 +156,7 @@ if(require.main===module)(async()=>{
   ok(lay.room,'RW2: '+tag+'the centre stands on a canvas, the room');
   ok(lay.cq&&lay.nu,'RW2: '+tag+'the left rail opens on CQ and carries New ritual');
   ok(lay.secs.join()==='Rituals,Challenges,Releases,Library','RW2: '+tag+'the left rail\'s sections run Rituals, Challenges, Releases, Library: '+lay.secs.join());
-  ok(lay.title==='Accountability'&&lay.seaq&&lay.seaqFace==='SeaQ','RW2: '+tag+'the right rail is Accountability with SeaQ in its title row, the talk control by its class');
+  ok(lay.title==='Accountability'&&lay.seaq&&lay.seaqName==='SeaQ'&&lay.seaqIcon,'RW2: '+tag+'the right rail is Accountability with SeaQ in its title row, the talk control by its class');
   ok(lay.old===0,'RW2: '+tag+'nothing of the page round 9 replaced is drawn: '+lay.old);
   ok(!lay.hz,'RW2: '+tag+'no 741 Hz control in the right rail');
 

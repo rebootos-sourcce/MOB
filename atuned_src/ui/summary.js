@@ -795,9 +795,9 @@ function sumClick(ev){
   if(b.hasAttribute('data-sout')){
    var w=b.getAttribute('data-sout');
    if(w==='rit'&&typeof ritOpen==='function'){ritOpen(null);return;}
-   if(w==='rel'&&typeof relPick==='function'){
+   if(w==='rel'&&typeof relOpen==='function'){
     var nid=+b.getAttribute('data-n');
-    if(!isNaN(nid)){relPick([nid]);return;}}
+    if(!isNaN(nid)){relOpen([nid]);return;}}
    /* the intake, for the person whose release ground is already spent. it is
       the only lever left that moves integrity, so it needs a door from here. */
    if(w==='iq'){setTab(TAB.INTAKE);return;}

@@ -396,12 +396,14 @@ for(const w of [[1600,1000],[390,844]]){
       that has Crown, Transmutation, Clarity ... moves into the left rail" */
    const rail=document.getElementById('clrail'), rb=rail&&bx(rail);
    const inLeft=!!rail&&document.getElementById('lpanel').contains(rail)&&!document.getElementById('cone').contains(rail);
-   const seats=[...document.querySelectorAll('#clrail .clr-nm')].map(e=>e.textContent);
-   const parts=[...document.querySelectorAll('#clrail>.clr-pole,#clrail .clr-hd,#clrail .cn-nr')];
+   /* ROUND 3, one to one with the approved comp (tests/compass.js has the rest): the rail is the 21
+      stations, numbered, grouped by seat from the Root up, one row each */
+   const seats=[...document.querySelectorAll('#clrail .cs-g')].map(e=>e.getAttribute('aria-label'));
+   const parts=[...document.querySelectorAll('#clrail .cs-r .cs-h')];
    const rover=[];for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++)
     if(!parts[i].contains(parts[j])&&hit(bx(parts[i]),bx(parts[j])))rover.push(nm(parts[i])+' / '+nm(parts[j]));
    const lastB=parts.length?Math.max(...parts.map(e=>bx(e).bottom)):0;
-   const railEnds=[...rail.children].map(e=>e.getAttribute('data-cl')).filter(Boolean);
+   const railEnds=[...rail.querySelectorAll('.cs-r')].map(e=>e.getAttribute('data-cs'));
    /* NO CAPTION ON THE RAIL, 30 November, his round 2 notes: the range and
       the "opens at" line came off every row. tests/nocaption.js skips text
       inside a <button> and every row is one, which is how those lines got
@@ -414,31 +416,34 @@ for(const w of [[1600,1000],[390,844]]){
       as wrong on the first run of this check */
    const words=e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),a=[];let n;
     while((n=w.nextNode()))if(n.nodeValue.trim())a.push(n.nodeValue.trim());return a.join(' ').replace(/\s+/g,' ');};
-   const capt=[...rail.querySelectorAll('.clr-t,.clr-pt,.clr-pole,.clr-paths,.clr-hd')]
+   /* a row's own words are its number and its name, and on the one unfurled row that is shut the comp's
+      "Opens at CQ n": nothing else is a caption */
+   const capt=[...rail.querySelectorAll('.cs-h')]
     .map(words)
-    /* an icon-only entry, the three paths, has no words at all: its name is
-       its label and its hover, and no words is not a caption */
-    .filter(t=>t&&(!/^[A-Za-z0-9 ]*[A-Za-z](?: \d{1,3})?$/.test(t)||/\bto\b|opens?\b/i.test(t)));
-   const state=[...rail.querySelectorAll('.clr-t')].filter(e=>{const q=e.querySelector('.clr-q');
-    return !q||e.classList.contains('open')!==q.classList.contains('open')||e.classList.contains('shut')!==q.classList.contains('shut')
-     ||(q.classList.contains('shut')&&!q.querySelector('.clr-lk'));}).map(e=>e.getAttribute('data-cl'));
-   const tips=[...rail.querySelectorAll('.clr-t,.clr-pt,.clr-pole,.clr-hd')].filter(e=>!e.getAttribute('data-tip')).length;
-   /* a press on the rail opens the station's card, and its title sits under the bar */
-   const row=document.querySelector('#clrail .clr-t');const k=row&&row.getAttribute('data-cl');
+    .filter(t=>!/^\d{1,2} [A-Za-z][A-Za-z -]*(?: Opens at CQ \d{1,3})?$/.test(t));
+   /* a row's mark and its state agree: a ring when open, a padlock when shut, a tick when whole */
+   const state=[...rail.querySelectorAll('.cs-r')].filter(e=>{const m=e.querySelector('.cs-m'); if(!m)return true;
+    const kind=m.getAttribute('data-tip-k'), lock=!!m.querySelector('rect'), ring=!!m.querySelector('circle:not([fill])')||!!m.querySelector('circle[fill=none]');
+    return e.classList.contains('open')?false:(kind==='Shut'?!lock:(kind==='Open'?!ring:kind!=='Completed'));}).map(e=>e.getAttribute('data-cs'));
+   const tips=[...rail.querySelectorAll('.cs-r')].filter(e=>!e.getAttribute('data-tip')).length;
+   /* a press on a row selects the station: the row unfurls, the board marks it, the plate names it */
+   const row=document.querySelector('#clrail .cs-r[data-cs="5"]');const k=row&&LAW_TEACHER[row.querySelector('.cs-nm').textContent];
+   const kk=row&&(climbNameOf(k)===row.querySelector('.cs-nm').textContent?k:'law:'+row.querySelector('.cs-nm').textContent);
    if(row)row.click();await wait(350);
+   const plateNm=(document.querySelector('#insight .cp-nm')||{}).textContent, rowOpen=!!(row&&document.querySelector('#clrail .cs-r[data-cs="5"]').classList.contains('open'));
+   const selWas=CONE.clSel;
+   /* and the board's own press still opens the full station card, its title under the bar */
+   clPress(k);await wait(350);
    const bar=document.querySelector('.rd-top'), ttl=document.querySelector('.cl-card .sh-h');
-   const card={k:k,sel:CONE.clSel,bar:bar?bx(bar).bottom:null,title:ttl?bx(ttl).top:null,
-    /* the teachers left the board for the rail (clPlace, 21 November), so
-       a press on a teacher's row marks the row, and its laws on the board */
-    marked:!!document.querySelector('#clrail .front[data-cl="'+k+'"]')
-     &&(LAW_TEACHER&&Object.keys(LAW_TEACHER).some(n=>LAW_TEACHER[n]===k)
-      ?!!document.querySelector('#cnclimb .cl-st.sel'):true),
+   const card={k:kk,sel:selWas,bar:bar?bx(bar).bottom:null,title:ttl?bx(ttl).top:null,
+    /* a press on a station's row unfurls the row, names it on the plate and marks it on the board */
+    marked:rowOpen&&plateNm===(row&&row.querySelector('.cs-nm').textContent)&&!!document.querySelector('#cnclimb .cl-st.sel'),
     recipes:document.querySelectorAll('.cl-card .cl-rc').length,
     wantRecipes:(recipeOf(k)||{rituals:[]}).rituals.length};
    try{rdClose();}catch(e){}
    return {poles:poles.length,over:over,dn:dm.length,dover:dover,dtext:dtext,want:DESCENT.length,upIn:!!ub&&inside(ub),dnIn:!!db&&inside(db),
     upTop:!!ub&&st.every(q=>ub.bottom<=q.top+0.5),dnBot:!!db&&st.every(q=>db.top>=q.bottom-0.5),
-    seats:seats,wantSeats:BANDS.slice().reverse(),rover:rover,clipped:rail&&innerWidth>=900?lastB>rb.bottom+0.5:false,
+    seats:seats,wantSeats:BANDS.slice(),rover:rover,clipped:rail&&innerWidth>=900?lastB>rb.bottom+0.5:false,
     ends:railEnds,card:card,inLeft:inLeft,capt:capt,state:state,tips:tips,
     /* his words, 21 November: the teachers out of the centre into the rail,
        and the two poles named Coherence and Decoherence */
@@ -451,15 +456,15 @@ for(const w of [[1600,1000],[390,844]]){
   ok(r.upTop,tag+': the up arrow is not above every station');
   ok(r.dnBot,tag+': the down arrow is not below every station and descent step');
   ok(r.dn===r.want&&r.dover===0&&r.dtext===0,tag+': the descent draws '+r.dn+' of '+r.want+' marks, '+r.dover+' touching, '+r.dtext+' names printed');
-  ok(r.seats.join()===r.wantSeats.join(),tag+': the rail reads '+r.seats.join(', ')+', want Crown to Root');
+  ok(r.seats.join()===r.wantSeats.join(),tag+': the rail reads '+r.seats.join(', ')+', want Root to Crown');
   ok(r.inLeft,tag+': the climb\'s rail is not in the left column');
-  ok(r.ends[0]==='src'&&r.ends[r.ends.length-1]==='descent',tag+': the rail does not open on Source and close on the descent: '+r.ends.join());
+  ok(r.ends.length===21&&r.ends[0]==='0'&&r.ends[20]==='20',tag+': the rail does not run from station 1 to station 21: '+r.ends.join());
   ok(r.rover.length===0,tag+': rail entries print over each other: '+r.rover.slice(0,3).join('; '));
   ok(!r.clipped,tag+': the rail runs past its own bottom');
-  ok(r.capt.length===0,tag+': rail entries carry more than a name and a number: '+r.capt.slice(0,4).join(' | '));
+  ok(r.capt.length===0,tag+': rail rows carry more than a number and a name: '+r.capt.slice(0,4).join(' | '));
   ok(r.state.length===0,tag+': a row\'s state and its number disagree, or a shut one has no padlock: '+r.state.join(', '));
-  ok(r.tips===0,tag+': '+r.tips+' rail entries have no meaning on hover, tap or focus');
-  ok(r.card.sel===r.card.k&&r.card.marked,tag+': a press on the rail did not select its station on the board ('+r.card.k+')');
+  ok(r.tips===0,tag+': '+r.tips+' rail rows have no meaning on hover, tap or focus');
+  ok(r.card.sel===r.card.k&&r.card.marked,tag+': a press on the rail did not select its station on the board and the plate ('+r.card.k+', board has '+r.card.sel+')');
   ok(r.tchOnBoard===0,tag+': '+r.tchOnBoard+' teachers still drawn on the board, they belong to the rail');
   ok(r.poleNames.join()==='Coherence,Decoherence',tag+': the poles read '+r.poleNames.join(', ')+', want Coherence, Decoherence');
   ok(r.card.recipes===r.card.wantRecipes&&r.card.recipes>0,tag+': the card lists '+r.card.recipes+' recipes of '+r.card.wantRecipes+' for '+r.card.k);

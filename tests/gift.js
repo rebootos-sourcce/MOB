@@ -244,7 +244,7 @@ async function arrive(browser,payload,W,H){
     o.plan=RUN.plan.length;
     RUN.phase='run'; RUN.idx=RUN.plan.length; relCoolDown(); await wait(60);
     o.resting=!!document.getElementById('relgiftend');
-    const sk=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if(sk)sk.click(); await wait(300);
+    const sk=(RUN.settleAt&&(RUN.settleAt-=REL_SETTLE_S*1000,relSecond()),null); if(sk)sk.click(); await wait(300);
     const n=document.getElementById('relgiftend');
     o.note=n?n.textContent.replace(/\s+/g,' ').trim():null;
     o.notes=document.querySelectorAll('#relgiftend').length;
@@ -259,7 +259,7 @@ async function arrive(browser,payload,W,H){
     relPick(ids2.length?ids2:ids); await wait(60);
     o.plan2=RUN.plan.length;
     if(RUN.plan.length){RUN.phase='run'; RUN.idx=RUN.plan.length; relCoolDown(); await wait(60);
-     const sk2=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); if(sk2)sk2.click(); await wait(300);}
+     const sk2=(RUN.settleAt&&(RUN.settleAt-=REL_SETTLE_S*1000,relSecond()),null); if(sk2)sk2.click(); await wait(300);}
     o.again=document.querySelectorAll('#relgiftend').length;
     relClose(); await wait(60);
     return o;});

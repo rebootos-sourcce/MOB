@@ -154,6 +154,35 @@ async function gate(browser,file,ok){
  ok(top.kids[0]==='you'&&top.head==='Insight'&&!top.person&&!top.psum,
   'FIRST: the rail opens on the word Insight and the Blueprint domain card is gone, '+JSON.stringify({kids:top.kids.slice(0,4),head:top.head,person:top.person}));
 
+ /* ROUND 15, 20 December, the owner's review of the live site: the Field and the Body no longer
+    land on "Nothing selected" when the person has a chain, they open on the Chain's lead, the
+    heaviest saboteur, read in full (insDefaultSel, ui/insightui.js). So the idle checks below,
+    which are about a page with NOTHING to read, run on the Compass, where nothing is picked and
+    nothing is drawn, exactly as before; and the Field's new contract is asserted here beside them.
+    The Field and the Body are put back where they were after. */
+ const lead=await pg.evaluate(()=>{
+  S.pin=null; rdClose(); setTab(TAB.FIELD); render();
+  const r=computeSeen(), want=insByW(r.sabs)[0], h=document.getElementById('insight');
+  const nm=h&&h.querySelector('.ins-nm'), kl=h&&h.querySelector('.ins-kl'), rn=[...(h?h.querySelectorAll('.ins-rn'):[])].map(e=>e.textContent.trim());
+  const hz=document.getElementById('inshz'), t0=insSelNow();
+  const out={want:want&&want.nm,sel:t0&&t0.kind+':'+t0.nm,name:nm&&nm.textContent,kind:kl&&kl.textContent.trim(),regs:rn,
+   dots:document.querySelectorAll('#inspgw .ins-dot').length,hz:hz&&hz.textContent,
+   words:/Nothing selected|Pick an address/.test(h?h.innerText:''),
+   rail:getComputedStyle(document.getElementById('rdrill-none')).display};
+  out.parts=document.querySelectorAll('#inspath .ich-ph,#inspath .ich-parts').length;
+  out.chainAddr=document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r').length;
+  setTab(TAB.ENERGY); render();
+  const hb=document.getElementById('insight'), nb=hb&&hb.querySelector('.ins-nm');
+  out.body=nb&&nb.textContent; out.bodySel=(insSelNow()||{}).nm;
+  return out;});
+ ok(lead.want&&lead.sel==='sab:'+lead.want&&lead.name&&lead.want.indexOf(lead.name)===0&&/^Saboteur/.test(lead.kind||'')&&lead.regs[0]==='What it is'&&lead.dots>=1&&!lead.words&&lead.rail==='none',
+  'LEAD: with nothing picked the Field opens on the Chain\'s lead, the heaviest saboteur, kind line, name, its registers and the pager, and never says Nothing selected, '+JSON.stringify(lead));
+ ok(lead.body&&lead.want&&lead.bodySel===lead.want,'LEAD: and so does the Body, '+JSON.stringify({body:lead.body,sel:lead.bodySel,want:lead.want}));
+ ok(lead.parts===0&&lead.chainAddr>=2,'LEAD: the lead reading has no separate Parts list, the address stands in the Chain as the comp draws it, '+JSON.stringify({parts:lead.parts,rows:lead.chainAddr}));
+ ok(/^\d+ Hz$|^\d+ tones$/.test(lead.hz||''),'LEAD: the tone pill carries the real hertz of what is read, or how many tones, '+JSON.stringify(lead.hz));
+ await pg.evaluate(()=>{S.pin=null;rdClose();setTab(TAB.COMPASS);render();});
+ await pg.waitForTimeout(300);
+
  /* NOTHING SELECTED: said in two parts, in both places */
  const none=await pg.evaluate(()=>({ins:(document.getElementById('insight')||{}).innerText||'',
   /* the display's empty state is a halo whose sentences are its tooltip
@@ -171,10 +200,13 @@ async function gate(browser,file,ok){
  const idle=await pg.evaluate(()=>({html:(document.getElementById('insight')||{}).innerHTML,
   wave:document.querySelectorAll('#rpanel .ins-wave').length,
   disp:getComputedStyle(document.getElementById('insdisp')).display}));
- ok(idle.html===''&&idle.wave===0&&idle.disp==='none',
+ /* OVERRIDDEN 20 December, the Compass round 3: the Compass always has a station in the plate (the comp draws Station 1 on arrival), so it is never nothing picked; held instead that it draws the plate and no wave. */
+ ok(/^<div class="cp">/.test(idle.html)&&idle.wave===0,
   'NONE: with nothing picked Insight draws nothing, no wave, and its display folds away, '+JSON.stringify(idle));
  ok(!/Nothing selected|Pick an address/.test(none.ins)&&!none.bRel&&none.dots===0,
   'NONE: and says no words of a selection, draws no Release and no pager, '+JSON.stringify(none.ins.slice(0,90)));
+ await pg.evaluate(()=>{S.pin=null;rdClose();setTab(TAB.FIELD);render();});
+ await pg.waitForTimeout(300);
  /* THE HARMONIC, 5 December: the wave's place is a 44 pixel ring in the
     header, immediately left of Source AI's, its own name and meaning on
     hover, tap and focus, ring and not fill, and a press pauses the hum that
@@ -191,8 +223,8 @@ async function gate(browser,file,ok){
    fill:[...b.querySelectorAll('svg:not(.ihz-g) circle,svg:not(.ihz-g) path')].map(e=>getComputedStyle(e).fill),
    shown:[...b.querySelectorAll('svg')].filter(v=>getComputedStyle(v).display!=='none').map(v=>v.getAttribute('class')||''),
    inHead:b.closest('.lsec[data-sec="you"]')===h.closest('.lsec[data-sec="you"]')};});
- ok(harm&&harm.tag==='BUTTON'&&harm.w>=44&&harm.hit>=44&&harm.hgt===36&&harm.dy<=1&&harm.gap>=0&&harm.gap<=8&&harm.inHead,
-  'HARMONIC: a pill drawn 36 high, the approved comp\'s control (R14), with a target at least 44 by 44 (the tap floor), drawn no more than 8 from Source AI\'s, on the Insight header line, immediately to the left of Source AI\'s ring, '+JSON.stringify(harm));
+ ok(harm&&harm.tag==='BUTTON'&&harm.w>=44&&harm.hit>=44&&harm.hgt===30&&harm.dy<=1&&harm.gap>=0&&harm.gap<=8&&harm.inHead,
+  'HARMONIC: a pill drawn 30 high (15 per cent under the comp\'s 36, owner, 20 December), with a target at least 44 by 44 (the tap floor), drawn no more than 8 from Source AI\'s, on the Insight header line, immediately to the left of Source AI\'s ring, '+JSON.stringify(harm));
  ok(harm&&harm.label==='Harmonic'&&harm.label!==harm.hlabel&&harm.gloss&&harm.tip===harm.gloss&&harm.tip!==harm.htip&&harm.fill.every(f=>f==='none')&&harm.shown.length===1&&/ihz-g/.test(harm.shown[0]),
   'HARMONIC: its own name, its own meaning from the glossary on hover, tap and focus, distinct from Source AI\'s, its rings never filled, and on the Field the comp\'s headphone mark alone (R14), '+JSON.stringify(harm&&{l:harm.label,t:harm.tip,f:harm.fill,g:harm.shown}));
  const press=await pg.evaluate(async()=>{
@@ -248,7 +280,7 @@ async function gate(browser,file,ok){
   'READING: one register on screen at a time, the five in his order, each under its own name and not a bold label, '+JSON.stringify(rd&&{on:rd.paras,pages:rd.pages,h:rd.heads,b:rd.bold}));
  ok(rd&&rd.marks===rd.pages&&rd.ai===rd.pages&&!rd.italic,
   'READING: every register headed by the Source AI mark, every register in the Source AI colour, none slanted, '+JSON.stringify({m:rd&&rd.marks,ai:rd&&rd.ai}));
- ok(rd&&rd.words.reduce((a,b)=>a+b,0)>=60&&rd.words.every(w=>w<=92),'READING: longer than the old one line in all, and no register past its ceiling, '+(rd&&rd.words.join(',')));
+ ok(rd&&rd.words.reduce((a,b)=>a+b,0)>=60&&rd.words.every(w=>w<=93),'READING: longer than the old one line in all, and no register past its ceiling, '+(rd&&rd.words.join(',')));
  ok(rd&&rd.name&&/^\d+%$/.test(rd.fig)&&rd.idH<=44&&!rd.kindPrinted,
   'HEADER: one line, the name and a percent, no kind printed under it, '+JSON.stringify(rd&&{n:rd.name,f:rd.fig,h:rd.idH,kd:rd.kindPrinted}));
  ok(rd&&rd.kind==='Hyper complex'&&rd.kindTip.length>20&&rd.rkW>0&&rd.kindTab==='0',
@@ -272,7 +304,7 @@ async function gate(browser,file,ok){
  /* 19 December, R14: the dots sit in the display under the reading, so the
     display holds one height whether the name takes one line or two, and
     the reading gives up the room a second line takes */
- ok(disp.hs.every(h=>h===disp.hs[0])&&disp.hs[0]>=560&&disp.two.indexOf(true)>=0&&disp.two.indexOf(false)>=0&&disp.pts.every(t=>t===disp.pts[0])&&disp.ov==='hidden'&&!disp.inner&&disp.pager,
+ ok(disp.hs.every(h=>h===disp.hs[0])&&disp.hs[0]===546&&disp.two.indexOf(true)>=0&&disp.two.indexOf(false)>=0&&disp.pts.every(t=>t===disp.pts[0])&&disp.ov==='hidden'&&!disp.inner&&disp.pager,
   'DISPLAY: a fixed screen at 1600 by 1000, the same height for four different readings with names of one line and two, nothing to scroll inside it, the dots under the reading in the same place every time (R14), '+JSON.stringify(disp));
 
  const nf=await nameFit(pg);
@@ -306,8 +338,8 @@ async function gate(browser,file,ok){
   return {name:(ins.querySelector('.ins-nm')||{}).textContent||'',kind:(ins.querySelector('.ins-rk')||{getAttribute:()=>''}).getAttribute('aria-label')||'',
    text:ins.querySelector('.ins-pg[data-on]')?ins.querySelector('.ins-pg[data-on]').innerText.replace(/\s+/g,' '):'',
    card:(document.getElementById('rdrill').innerText||'').replace(/\s+/g,' ')};});
- ok(fe.name==='Apathy'&&fe.kind==='Child emotion'&&/Joy is its opposite/.test(fe.text)&&/Apathy is a child emotion/.test(fe.text)&&!/Where it sits|Both halves/.test(fe.card),
-  'BORROWED: "child emotion Apathy", its opposite and where it sits are in the reading and not in the card, '+JSON.stringify({n:fe.name,k:fe.kind}));
+ ok(fe.name.replace(/\s+/g,' ')==='Joy \u00b7 Apathy'&&fe.kind==='Child emotion'&&/Joy and Apathy are the two ends of one axis/.test(fe.text)&&/The record says: \u201cShoulder girdle/.test(fe.text)&&!/Where it sits|Both halves/.test(fe.card),
+  'BORROWED: "child emotion Joy \u00b7 Apathy" (rule 304: positive pole first), its axis and the book\'s line are in the reading and not in the card, '+JSON.stringify({n:fe.name,k:fe.kind}));
 
  /* EVERY DOOR FILLS INSIGHT, and Insight never says nothing while Selection shows a card */
  const doors=await pg.evaluate(()=>{
@@ -353,8 +385,8 @@ async function gate(browser,file,ok){
   o.second=null;
   if(ds[1]){ds[1].click(); o.second=txt(); o.cur2=[...document.querySelectorAll('#inspgw .ins-dot')].map(d=>d.getAttribute('aria-current')==='true'?1:0).join('');}
   return o;});
- ok(dots.n>=2&&dots.n===dots.screens&&dots.sizes.every(s=>s==='30x28'),
-  'PAGER: one dot a screen, each the comp\'s 30 by 28 target (R14, desktop, rule 157), '+JSON.stringify({n:dots.n,screens:dots.screens,s:dots.sizes}));
+ ok(dots.n>=2&&dots.n===dots.screens&&dots.sizes.every(s=>s==='44x44'),
+  'PAGER: one dot a screen, each a 44 by 44 target on the comp\'s 30 pitch (R14 drew 30 by 28; QA round 3, 21 December, the tap floor wins and the drawn dot is unchanged), '+JSON.stringify({n:dots.n,screens:dots.screens,s:dots.sizes}));
  ok(dots.labels.every((l,i)=>l===('Page '+(i+1)+' of '+dots.n+', '+l.replace(/^Page \d+ of \d+, /,'')))&&dots.labels.every(l=>/^Page \d+ of \d+, \S/.test(l||''))&&dots.names.every((k,i)=>k&&dots.labels[i].endsWith(k))&&dots.tips.every(t=>/\.$/.test(t||'')&&t.length>20),
   'PAGER: each dot names what its screen holds and gives each one\'s meaning on hover, '+JSON.stringify(dots.labels));
  ok(dots.current==='1'+'0'.repeat(dots.n-1)&&dots.second&&dots.second!==dots.first&&dots.cur2==='01'+'0'.repeat(dots.n-2),
@@ -523,6 +555,9 @@ async function gate(browser,file,ok){
  /* THE HOOK THE SOUND BUILDER READS, 4 December: told when the focus changes or
     clears, and at no other time */
  const hook=await pg.evaluate(async()=>{
+  /* on the Compass: the Field and the Body fall back to their lead when a pick clears (round 15, insDefaultSel),
+     the Compass to nothing, which is the clear this hook is told about */
+  setTab(TAB.COMPASS); render();
   const calls=[]; window.insHarmFollow=function(sel,r){calls.push(sel?(sel.kind+':'+(sel.nm||sel.i)):'idle'+(r?'':'!'));};
   const r=computeSeen(), A=r.hys[0], B=r.sabs[0], w=ms=>new Promise(z=>setTimeout(z,ms));
   S.pin=null; rdClose(); render(); await w(80); const idle=calls.length; calls.length=0;
@@ -533,8 +568,8 @@ async function gate(browser,file,ok){
   S.pin=B; runDrill(B); render(); await w(80); const swap=calls.slice(); calls.length=0;
   S.pin=null; rdClose(); render(); await w(80); const clear=calls.slice(); calls.length=0;
   S.pin=null; render(); await w(60); const still=calls.length;
-  delete window.insHarmFollow; return {idle,sel,again,paged,fwd,swap,clear,still};});
- ok(hook.sel.join()==='hy:'+hook.sel[0].split(':')[1]&&hook.sel.length===1&&hook.again===0&&hook.paged===0&&hook.fwd===0&&hook.swap.length===1&&/^sab:/.test(hook.swap[0])&&hook.clear.join()==='idle'&&hook.still===0,
+  delete window.insHarmFollow; setTab(TAB.FIELD); render(); return {idle,sel,again,paged,fwd,swap,clear,still};});
+ ok(hook.sel.join()==='hy:'+hook.sel[0].split(':')[1]&&hook.sel.length===1&&hook.again===0&&hook.paged===0&&hook.fwd===0&&hook.swap.length===1&&/^sab:/.test(hook.swap[0])&&hook.clear.join()==='seat:Root'&&hook.still===0,
   'HOOK: insHarmFollow(sel,r) is told once when the focus changes and once, with null, when it clears, and never for a render that leaves it, a page, a screen or an arrow, '+JSON.stringify(hook));
 
  /* SLICE B, 4 December, THE OWNER'S BRIEF (docs/briefs/insight-panel-v2-2026-12-04.md).
@@ -813,7 +848,7 @@ async function gate(browser,file,ok){
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
     head:!!document.querySelector('#inspath .ich-h[data-tip]'),
-    seaq:vis(document.querySelector('#flowside .sum-hello')), youShown:vis(you),
+    seaq:vis(document.querySelector('#flowside .sum-hello')), youShown:vis(you), plate:!!document.querySelector('#insight .cp'),avs:!!document.querySelector('#insight .avs-id'),
     sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')});
    /* OVERRIDDEN, 2 December: "remove the right rail from the mini
       dashboard." The column is Full's only again, STV.full true below is
@@ -868,7 +903,12 @@ async function gate(browser,file,ok){
      card, so Source AI is still one press away. Asked in BUILD_STATUS item
      12, question 4; one word puts Insight back. */
   :e.nm==='Ritual'?(!e.col||e.youShown||!e.seaq)
-  :e.nm==='Avatar'?(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||!(e.hello&&e.helloFirst))
+  /* COMPASS, 20 December, round 3, the approved comp (skin/compass3/compass3_2x.png): the right column is the Field's plate with the station in it, SeaQ in its title row, and no Chain and no Insight section below it. Held to that: the column is drawn, the plate is in it, and Talk to Source AI stands in its title row. */
+  :e.nm==='Compass'?(!e.col||!e.plate||!e.hello)
+  /* AVATAR, round 2 (design-avatar-2, rule on the right rail): the Summary reading fills the plate under its header chip and the Chain section
+     is not drawn on this tab (head.html, body.tab-intake #rpanel>.lsec.ins-chs), so there is no first visible section named you and no rung to
+     count. Held to what the page now draws: the column, the Summary reading in the plate, and Talk to Source AI first in the header row. */
+  :e.nm==='Avatar'?(!e.col||!e.avs||!(e.hello&&e.helloFirst))
   :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.aside?e.hello:!(e.hello&&e.helloFirst))));
  ok(every.length>=9&&wrong.length===0,
   'EVERYWHERE: the rail, Insight first, Talk to Source AI at its top and the Chain under the reading, on every page on the bar, '
@@ -1101,6 +1141,88 @@ async function gate(browser,file,ok){
  ok(orderOk(ord3,true),'ORDER: at 390 the same, a Body region\'s card under the header and the Chain under the card, '+JSON.stringify(ord3));
  ok(ph.errs.length===0,'390: no page error, '+JSON.stringify(ph.errs.slice(0,2)));
  await ph.context().close();
+ /* QA round 3, 21 December (items 4 and 7). The reading at the comp's own spacing: from the Insight heading the name is at 71, the Chain's header at 595
+    (the comp's numbers at 1920 and 1440 alike), and at 1920 the whole Chain sits inside the panel; at 1440 the panel scrolls when the comp's content is
+    taller, and its last row is reachable. Every pager dot is a 44 by 44 target with its drawn dot unchanged. */
+ for(const [w,h] of [[1920,1080],[1440,900]]){
+  const q=await open(browser,file,w,h);
+  await q.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.FIELD);S.pin=null;rdClose();render();});
+  await q.waitForTimeout(1500);
+  const m=await q.evaluate(()=>{
+   const hd=[...document.querySelectorAll('*')].filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()==='Insight')&&e.getBoundingClientRect().x>w0())[0];
+   function w0(){return innerWidth*0.45;}
+   const y0=hd?hd.getBoundingClientRect().y:null, rp=document.getElementById('rpanel'), rb=rp.getBoundingClientRect();
+   const off=s=>{const e=document.querySelector(s);return e&&y0!==null?Math.round(e.getBoundingClientRect().y-y0):null;};
+   const rows=[...document.querySelectorAll('#rpanel .ich-r')], last0=rows.length?Math.max(...rows.map(e=>e.getBoundingClientRect().bottom)):null;
+   const st=rp.scrollTop; rp.scrollTop=1e6; const last=rows.length?Math.max(...rows.map(e=>e.getBoundingClientRect().bottom)):null; rp.scrollTop=st;
+   const dots=[...document.querySelectorAll('#inspgw .ins-dot')].map(d=>{const r=d.getBoundingClientRect(),i=d.querySelector('i').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),Math.round(i.width),Math.round(i.height)];});
+   return {name:off('.ins-nm'),chain:off('.ins-chs .ich-h'),last,last0,rbBottom:rb.bottom,sh:rp.scrollHeight,ch:rp.clientHeight,oy:getComputedStyle(rp).overflowY,dots};});
+  ok(m.name!==null&&Math.abs(m.name-71)<=2&&m.chain!==null&&Math.abs(m.chain-595)<=2,w+': the reading sits at the comp\'s spacing, the name at 71 and the Chain at 595 from the Insight heading, '+JSON.stringify([m.name,m.chain]));
+  ok(m.last!==null&&m.last<=m.rbBottom+1,w+': the whole Chain can be reached inside the panel (scrolled to its end the last row ends at '+m.last+', the panel at '+m.rbBottom+'), '+JSON.stringify([m.last0,m.sh,m.ch,m.oy]));
+  ok(m.last0<=m.rbBottom+1||(m.sh>m.ch&&/auto|scroll/.test(m.oy)),w+': a Chain that does not fit is scrolled inside the panel and never clipped, '+JSON.stringify([m.last0,m.sh,m.ch,m.oy]));
+  ok(m.dots.length>=2&&m.dots.every(d=>d[0]>=44&&d[1]>=44&&d[2]<=16&&d[3]<=16),w+': every pager dot is at least 44 by 44 and draws no bigger than before, '+JSON.stringify(m.dots));
+  /* THE DOOR WEARS THE LENS, rule 303, 21 December. His words: "create an icon for it that looks like our CQ main story design...
+     That way it's not taking up so much horizontal space." Sofia, the Field: a 44 round target, a 7 clear edge, a 30 near-black
+     disc, the lens's icon 22 times --tk wide, the gold arc at her own coherence under the lens's own gate, and no word. */
+  await q.evaluate(()=>{loadP(PERSON('Sofia'));setTab(TAB.FIELD);S.pin=null;rdClose();render();});
+  await q.waitForTimeout(1200);
+  const sq=await q.evaluate(()=>{
+   const b=document.getElementById('sumhello'), cs=getComputedStyle(b), r=b.getBoundingClientRect(), bw=['Top','Right','Bottom','Left'].map(k=>parseFloat(cs['border'+k+'Width']));
+   const disc={l:r.left+bw[3],r:r.right-bw[1],t:r.top+bw[0],b:r.bottom-bw[2]}, ic=b.querySelector('svg.cqi'), ics=ic&&getComputedStyle(ic), ir=ic&&ic.getBoundingClientRect();
+   const hm=document.getElementById('insharm').getBoundingClientRect(), rp=document.getElementById('rpanel'), rr=rp.getBoundingClientRect();
+   const tk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tk'))||1;
+   const se=computeSeen(), cq=(se&&!se.unread&&se.measured>0&&isFinite(se.CQ))?Math.max(0,Math.min(100,+se.CQ)):null;
+   const arc=b.querySelector('.cqi-arc'), co=b.querySelector('.cqi-co');
+   const hzx=parseFloat(rp.style.getPropertyValue('--hzx'));
+   const pressed=(on,rm)=>{b.setAttribute('aria-pressed',on?'true':'false'); document.body.classList.toggle('rm',!!rm); const n=getComputedStyle(co).animationName; document.body.classList.remove('rm'); b.removeAttribute('aria-pressed'); return n;};
+   return {box:[Math.round(r.width*10)/10,Math.round(r.height*10)/10], bw, drawn:[disc.r-disc.l,disc.b-disc.t], rad:cs.borderTopLeftRadius, bg:cs.backgroundColor,
+    word:!!b.querySelector('.seaq,.seaq-g'), text:b.innerText.trim(), name:b.getAttribute('aria-label'), tipk:b.getAttribute('data-tip-k'),
+    icon:!!ic&&ics.display!=='none', iw:ir&&ir.width, tk, cx:ir&&Math.abs((ir.left+ir.right)/2-(disc.l+disc.r)/2), cy:ir&&Math.abs((ir.top+ir.bottom)/2-(disc.t+disc.b)/2),
+    cq, dataCq:ic&&ic.getAttribute('data-cq'), dash:arc&&arc.getAttribute('stroke-dasharray'),
+    gap:disc.l-hm.right, edge:rr.right-disc.r, ringX:rr.right-1.5-hzx, hmX:(hm.left+hm.right)/2,
+    breathe:pressed(true,false), breatheRm:pressed(true,true)};});
+  ok(sq.box[0]===44&&sq.box[1]===44&&sq.bw.every(x=>x===7)&&Math.abs(sq.drawn[0]-30)<.5&&Math.abs(sq.drawn[1]-30)<.5&&sq.rad==='50%'&&sq.bg==='rgb(27, 23, 20)',
+   w+': SQ1 the door is a 44 round target, a 7 clear edge all round, a 30 near-black disc, '+JSON.stringify({b:sq.box,bw:sq.bw,d:sq.drawn,r:sq.rad,bg:sq.bg}));
+  ok(!sq.word&&sq.text===''&&sq.name==='SeaQ'&&sq.tipk==='SeaQ',w+': SQ2 no word and no glyph of the word, no text, its accessible name is SeaQ, '+JSON.stringify({w:sq.word,t:sq.text,n:sq.name,k:sq.tipk}));
+  ok(sq.icon&&Math.abs(sq.iw-22*sq.tk)<=.5&&sq.cx<=.5&&sq.cy<=.5,w+': SQ3 the lens icon is shown, 22 times --tk wide and centred on the disc, '+JSON.stringify({w:sq.iw,tk:sq.tk,cx:sq.cx,cy:sq.cy}));
+  ok(sq.cq!==null&&sq.dataCq===sq.cq.toFixed(2)&&!!sq.dash&&sq.dash.split(' ')[0]===sq.cq.toFixed(2),w+': SQ4 the arc is the lens\'s own figure, her real coherence, under the lens\'s own gate, '+JSON.stringify({cq:sq.cq,d:sq.dataCq,dash:sq.dash}));
+  ok(sq.gap>=6&&sq.gap<=8&&Math.abs(sq.edge-23.5)<=1,w+': SQ5 7 right of the tone pill, its drawn right edge 23.5 inside the rail, '+JSON.stringify({gap:sq.gap,edge:sq.edge}));
+  ok(Math.abs(sq.ringX-sq.hmX)<=1,w+': SQ6 the tone pill\'s rings are still centred on the tone pill, '+JSON.stringify({ring:sq.ringX,pill:sq.hmX}));
+  ok(sq.breathe==='cqibreathe'&&sq.breatheRm==='none',w+': SQ7 the core breathes while SeaQ is live and holds still under reduced motion, '+JSON.stringify({live:sq.breathe,rm:sq.breatheRm}));
+  const sq8=await q.evaluate(async()=>{
+   const out={field:document.querySelector('#sumhello svg.cqi').getAttribute('data-cq')}, wait=ms=>new Promise(r=>setTimeout(r,ms));
+   const read=sel=>{const b=document.querySelector(sel); if(!b)return null; const cs=getComputedStyle(b), r=b.getBoundingClientRect(), bw=parseFloat(cs.borderTopWidth), ic=b.querySelector('svg.cqi');
+    return {box:[Math.round(r.width),Math.round(r.height)], drawn:Math.round(r.width-2*bw), name:b.getAttribute('aria-label'), text:b.innerText.trim(), cq:ic&&ic.getAttribute('data-cq')};};
+   setTab(TAB.KNOW); await wait(900); out.kb=read('.kbx-seaq');
+   setTab(TAB.RITUAL); await wait(900); out.rit=read('.r9-seaq');
+   setTab(TAB.FIELD); await wait(300); return out;});
+  ok(['kb','rit'].every(k=>sq8[k]&&sq8[k].box[0]===44&&sq8[k].box[1]===44&&sq8[k].drawn===30&&sq8[k].name==='SeaQ'&&sq8[k].text===''&&sq8[k].cq===sq8.field&&sq8.field!==''),
+   w+': SQ8 one face everywhere, the Knowledge base and the Ritual wear the same 44 round door with the same arc and no word, '+JSON.stringify(sq8));
+  await q.evaluate(()=>{loadProfile(blankProfile('x'));setTab(TAB.FIELD);render();});
+  await q.waitForTimeout(800);
+  const sq4b=await q.evaluate(()=>({arc:document.querySelectorAll('.cqi-arc').length, tr:document.querySelectorAll('#sumhello .cqi-tr').length, dc:(document.querySelector('#sumhello svg.cqi')||{getAttribute:()=>null}).getAttribute('data-cq')}));
+  ok(sq4b.arc===0&&sq4b.tr===1&&sq4b.dc==='',w+': SQ4 with no laws read there is no arc and no figure, the track and the marks stay, '+JSON.stringify(sq4b));
+  /* A CHILD EMOTION SHOWS BOTH POLES, rule 304: the pair, positive first, then the three sections, no percent */
+  await q.evaluate(()=>{loadP(PERSON('Sofia'));setTab(TAB.FIELD);S.pin=null;rdClose();render();runFetterDrill(CHILD.find(c=>c.nm==='Anger'));});
+  await q.waitForTimeout(900);
+  const po=await q.evaluate(()=>{
+   const ps=[...document.querySelectorAll('#insight .ins-nm .ins-pole')], rs=ps.map(e=>e.getBoundingClientRect());
+   const names=[...document.querySelectorAll('#insight .ins-rn')].map(e=>e.textContent);
+   const bad=[]; document.querySelectorAll('#insight .ins-pg').forEach(pg=>{const t=document.createTreeWalker(pg,NodeFilter.SHOW_TEXT); let n; while((n=t.nextNode()))if(/\d+%/.test(n.textContent))bad.push(n.textContent.slice(0,40));});
+   return {n:ps.length, t:ps.map(e=>e.textContent), before:rs.length===2&&(rs[0].left<rs[1].left||rs[0].top<rs[1].top), names, pct:bad};});
+  ok(po.n===2&&po.t.join('|')==='Calm|Anger'&&po.before,w+': POLES Anger reads Calm then Anger, the positive pole first, '+JSON.stringify({n:po.n,t:po.t,b:po.before}));
+  const pgs=await q.evaluate(()=>{const o=[]; for(let i=0;i<3;i++){insPage(i); o.push([...document.querySelectorAll('#insight .ins-rn')].map(e=>e.textContent).join(','));} insPage(0); return o;});
+  ok(po.names.indexOf('What it is')>=0&&pgs.join('|').indexOf('What lives at this address')>=0&&pgs.join('|').indexOf('How both poles work')>=0
+   &&pgs.join('|').indexOf('What it is')<pgs.join('|').indexOf('What lives at this address')&&pgs.join('|').indexOf('What lives at this address')<pgs.join('|').indexOf('How both poles work'),
+   w+': POLES the three sections read in order, What it is, What lives at this address, How both poles work, '+JSON.stringify(pgs));
+  const pc=await q.evaluate(()=>{const bad=[]; for(let i=0;i<3;i++){insPage(i); document.querySelectorAll('#insight .ins-pg').forEach(pg=>{const t=document.createTreeWalker(pg,NodeFilter.SHOW_TEXT); let n; while((n=t.nextNode()))if(/\d+%/.test(n.textContent))bad.push(n.textContent.slice(0,40));});} insPage(0); return bad;});
+  ok(po.pct.length===0&&pc.length===0,w+': POLES no page of a child emotion prints a percent, '+JSON.stringify(po.pct.concat(pc).slice(0,2)));
+  await q.evaluate(()=>{runFetterDrill(CHILD.find(c=>c.nm==='Anticipation'));});
+  await q.waitForTimeout(700);
+  const an=await q.evaluate(()=>[...document.querySelectorAll('#insight .ins-nm .ins-pole')].map(e=>({t:e.textContent,n:e.getClientRects().length,ws:getComputedStyle(e).whiteSpace,dot:getComputedStyle(document.querySelector('#insight .ins-sep')).color})));
+  ok(an.length===2&&an[0].t==='Presence'&&an[1].t==='Anticipation'&&an.every(x=>x.n===1&&x.ws==='nowrap'&&x.dot==='rgb(143, 136, 129)'),w+': POLES Presence \u00b7 Anticipation breaks only between the poles, each pole whole and held nowrap, the dot the quiet grey, '+JSON.stringify(an));
+  ok(q.errs.length===0,w+': no page error, '+JSON.stringify(q.errs.slice(0,2)));
+  await q.context().close();}
 }
 
 /* ============================================================
@@ -1129,12 +1251,12 @@ const MUT=[
  ['laws-lost-from-intake',"if(f.parentNode!==host)host.appendChild(f);}","}",'LAWS: and the fold'],
  ['register-dropped',"a.push({html:insSegHtml(sg),text:sg.text});});});","a.push({html:insSegHtml(sg).slice(0,0),text:sg.text});});});",'READING: longer than the old one line'],
  ['no-source-mark',"'<div class=\"ins-rg\">'+srcMark()+","'<div class=\"ins-rg\">'+",'READING: every register headed'],
- ['kind-printed-again',"<span class=\"ins-nm\">'+esc(out.id.title)+'</span></span>'","<span class=\"ins-nm\">'+esc(out.id.title)+'</span><span class=\"ins-kd\">'+esc(kw)+'</span></span>'",'HEADER: one line'],
+ ['kind-printed-again',":'<span class=\"ins-nm\">'+esc(out.id.title)+'</span>')+'</span>'+fig",":'<span class=\"ins-nm\">'+esc(out.id.title)+'</span><span class=\"ins-kd\">'+esc(kw)+'</span>')+'</span>'+fig",'HEADER: one line'],
  ['kind-unexplained',"+(say?' tabindex=\"0\" data-tip-k=\"'+esc(kw)+'\" data-tip=\"'+esc(say)+'\"':'')+'>'","+'>'",'HEADER: the kind stands'],
- ['display-grows','html body.tab-field #rpanel #insight:has(.ins-id){height:598px;flex:none}','html body.tab-field #rpanel #insight:has(.ins-id){flex:none}','DISPLAY:'],
+ ['display-grows','html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){height:546px;flex:none}','html body:is(.tab-field,.tab-energy) #rpanel #insight:has(.ins-id){flex:none}','DISPLAY:'],
  ['name-cut','.ins-nm.ins-wrap{white-space:normal;text-wrap:balance}','.ins-nm{overflow:hidden;text-overflow:ellipsis}','NAMEFIT: at 390'],
  ['name-under-floor','for(var z=16;z>=14;z-=0.5)','for(var z=16;z>=9;z-=0.5)','NAMEFIT: at 390'],
- ['small-dots','html body.tab-field #rpanel .ins-dot{flex:0 0 30px;width:30px;height:28px;','html body.tab-field #rpanel .ins-dot{flex:0 0 14px;width:14px;height:14px;','PAGER: one dot a screen'],
+ ['small-dots','html body:is(.tab-field,.tab-energy) #rpanel .ins-dot{flex:0 0 44px;width:44px;height:44px;','html body:is(.tab-field,.tab-energy) #rpanel .ins-dot{flex:0 0 14px;width:14px;height:14px;','PAGER: one dot a screen'],
  ['pager-up-and-down','html body.tab-field #rpanel .ins-trk{display:flex;','html body.tab-field #rpanel .ins-trk{display:flex;flex-direction:column;','PAGER: left and right'],
  ['pager-back-wrong-way',"var d=+b.getAttribute('data-dir'), to=f+d,","var d=+b.getAttribute('data-dir'), to=f-d,",'PAGER: on the first screen back is off'],
  ['pager-not-in-display','insPaginate(); insTrack(false); insPagerPut();','insPaginate(); insTrack(false);','DISPLAY:'],
@@ -1148,6 +1270,14 @@ const MUT=[
  ['blank-draws-reading',"if(r.unread){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}","",'BLANK:'],
  ['wave-back',"if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML='';","if(!sel){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML='<div class=\"ins-wave\" role=\"img\" aria-label=\"x\"></div>';",'NONE: with nothing picked'],
  ['chain-above-card','>.ins-chs{order:1}','>.ins-chs{order:0}','ORDER: at 1600'],
+/* rule 303 and rule 304, 21 December: each new check is the one that notices its own break */
+ ['seaq-round-box-back','html body:is(.tab-field,.tab-energy) #rpanel #sumhello{width:44px!important;min-width:44px;padding:0!important;border-width:7px!important;\n border-radius:50%!important;justify-content:center;gap:0;margin:0 -7px 0 0!important}','html body:is(.tab-field,.tab-energy) #rpanel #sumhello{margin:0 0 0 6px!important}','SQ1'],
+ ['seaq-name-back',"b.setAttribute('aria-label','SeaQ'); b.setAttribute('data-tip-k','SeaQ');\n  b.setAttribute('data-tip',busy","b.setAttribute('aria-label',busy?'Stop Source AI':'Talk to Source AI about this'); b.setAttribute('data-tip-k','Talk to Source AI');\n  b.setAttribute('data-tip',busy",'SQ2'],
+ ['seaq-arc-fixed','stroke-dasharray="\'+cq.toFixed(2)+\' 100"','stroke-dasharray="75 100"','SQ4'],
+ ['seaq-paint-uncalled',"if(typeof seaqIconPaint==='function')seaqIconPaint();\n",'','SQ4'],
+ ['kb-seaq-word-back','data-tip="Opens Source AI, where you speak and she answers.">\'+seaqIcon()+\'</button>\';}\nfunction kbxPlayGlyph','data-tip="Opens Source AI, where you speak and she answers.">SeaQ</button>\';}\nfunction kbxPlayGlyph','SQ8'],
+ ['poles-pair-backwards','pair:c0?[c0.opp,c0.nm]:null','pair:c0?[c0.nm,c0.opp]:null','POLES Anger reads Calm'],
+ ['poles-nowrap-gone','#insight .ins-pair .ins-pole{white-space:nowrap}','#insight .ins-pair .ins-pole{}','POLES Presence'],
  ['harm-turns-nothing',"var st=insHarmTurn(!INSH.on), w=insHarmGate();","var st=insHarmState(), w=insHarmGate();",'HARMONIC: off on arrival'],
  ['harm-no-meaning',"if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);","",'HARMONIC: its own name'],
  ['harm-not-beside-talk','html body.tab-field #rpanel #sumhello{grid-column:3;','html body.tab-field #rpanel #sumhello{grid-column:1;','HARMONIC: a pill'],

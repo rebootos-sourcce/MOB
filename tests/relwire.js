@@ -117,22 +117,25 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  const r5=await ev(page,async()=>{
   const wait=ms=>new Promise(x=>setTimeout(x,ms)), out={};
   const run=()=>{__relSetup(4,1); RUN.idx=RUN.plan.length; RUN.pass=0; relCoolDown(); return RUN.id;};
-  /* skipped rest, skipped check */
-  var a=run(); out.exec=!!relHitSession(CURP,a);
-  var b=(RUN.settleAt&&(RUN.settleAt-=REL_REST_FLOOR_S*1000,relSecond()),document.getElementById('relrest')); out.restBtn=!!b; if(b)b.click(); await wait(80);
-  relAskSkip(); await wait(40);
+  /* the pauses between the steps are Chromium's: a run begun while the last one is still drawing dies in it
+     (headless shell and full Chrome alike), so each is let finish */
+  /* the rest turned off (the approved Rest has Done and no Skip), skipped check */
+  uiSet('restoff',true);
+  var a=run(); out.exec=!!relHitSession(CURP,a); out.restBtn=!relResting()&&!document.getElementById('relset'); await wait(400);
+  uiSet('restoff',false);
+  relAskSkip(); await wait(400);
   out.a=relHitSession(CURP,a); out.skipSaid=(document.getElementById('relsaid')||{}).textContent||'';
   /* the rest run out, the check answered */
-  var c=run(); RUN.settleAt=Date.now()-(REL_SETTLE_S*1000+50); relSecond(); await wait(40);
+  var c=run(); await wait(400); RUN.settleAt=Date.now()-(REL_SETTLE_S*1000+50); relSecond(); await wait(400);
   relAnswer(RV_ANSWERS[0]); out.c=relHitSession(CURP,c);
   /* left in the middle of the rest */
-  var d=run(); relClose(); out.d=relHitSession(CURP,d);
+  var d=run(); await wait(400); relClose(); await wait(400); out.d=relHitSession(CURP,d);
   /* a reload reads it back off the record, not off the run */
   out.v=validateProfile(JSON.parse(JSON.stringify(CURP))).ok;
   return out;});
  const c5=chk('r35');
- ok(r5.exec&&r5.restBtn,'each run is executed on the hit log and its card offers the rest, '+J({exec:r5.exec,btn:r5.restBtn}));
- c5(r5.a&&r5.a.cooldown==='skipped'&&r5.a.origin==='release','skipping the rest writes skipped, and where the session came from, '+J(r5.a&&{c:r5.a.cooldown,o:r5.a.origin}));
+ ok(r5.exec&&r5.restBtn,'each run is executed on the hit log and its card has no rest to sit, '+J({exec:r5.exec,btn:r5.restBtn}));
+ c5(r5.a&&r5.a.cooldown==='skipped'&&r5.a.origin==='release','turning the rest off writes skipped, and where the session came from, '+J(r5.a&&{c:r5.a.cooldown,o:r5.a.origin}));
  c5(r5.a&&r5.a.verify==='skipped','skipping the check writes skipped, '+J(r5.a&&r5.a.verify));
  c5(/No answer was recorded/.test(r5.skipSaid),'and the card no longer says nothing was recorded, which stopped being true, '+J(r5.skipSaid));
  c5(r5.c&&r5.c.cooldown==='full'&&r5.c.verify==='answered','the rest sat to its end writes full, an answer writes answered, '+J(r5.c&&{c:r5.c.cooldown,v:r5.c.verify}));
@@ -263,7 +266,7 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  const untipped=Object.keys(rc.tips).filter(w=>w!=='Shadow weight'&&!rc.tips[w]);
  c12(untipped.length===0,'Bank, Vault, Released, Recharged, Every address and Expression each carry their meaning as a tip, missing '+J(untipped));
  /* the readings about the person stay: the congratulations and the move */
- ok(/You released \d+ lines?/.test(rc.txt)&&/Release has about/.test(rc.txt),'and the readings about this run stay on the card');
+ ok(/You released \d+ lines?/.test(rc.txt)&&/We hope you feel lighter/.test(rc.txt)&&/Release has about/.test(rc.txt),'and the readings about this run stay on the card: the congratulation names its lines, its line of hope, and the move');
 
  console.log('\nR3.6 · What changed comes first, has Heavier, and is the session\'s one answer');
  /* The 3 December handoff's R06 and R09, the plan's R3.6 and R2.9. The
@@ -314,6 +317,9 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  const a39=await ev(page,async()=>{
   const wait=ms=>new Promise(x=>setTimeout(x,ms));
   uiSet('restoff',true);
+  /* the approved results show the baseline CQ before and after only when a person has answered the laws,
+     so the run is read on a person who has */
+  SI.forEach(function(l){CURP.laws[l.nm]=5; S.law[l.nm]=5;}); compute();
   __relSetup(4,2);
   var s0=ahsOf(ahsSc(compute())), n0=(CURP.history||[]).length;
   RUN.idx=RUN.plan.length; RUN.pass=0; relCoolDown(); relRender(); await wait(80);
