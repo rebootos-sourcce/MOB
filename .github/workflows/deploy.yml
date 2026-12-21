@@ -618,22 +618,16 @@ jobs:
           # person's name or a word of an earlier journal entry. Real
           # Chromium, under a minute.
           - { gate: voicesend, timeout: 20, command: node tests/voicesend.js }
+          # 21 December, rule 282: Snow is the only lighting and there is no cream.
+          # No lighting other than Snow can be selected or stored, and no cream
+          # hex or warm off-white background is in the shipped CSS (tests/snowonly.js).
+          - { gate: snowonly, timeout: 20, command: node tests/snowonly.js }
           # 21 December: no way past the door on an origin a stranger can
           # reach. The corner Skip is gone and ?dev=1 is read only on a file,
           # localhost and 127.0.0.1; served at atuned.world, a lookalike host
           # and the www name, neither opens the instrument or the graph editor.
           # Real Chromium, under a minute.
           - { gate: nodoor, timeout: 20, command: node tests/nodoor.js }
-          # PROMOTED 20 December from gates-report: the lighting menu on top of
-          # every surface at 1600 and 390 (tests/lightmenu.js, added 18 November).
-          # On 18 November, in Glass white, the bar's backdrop-filter made the
-          # open menu paint under the Dashboard. A header change on design-nav-1
-          # failed it 1217 times at phone width with every day gate green, and
-          # it never ran at night either, because the nightly build had been
-          # crashing since 8 December (first failing run 47950158793, last good
-          # nightly 6 December, run 47687786172). Here a header or menu change
-          # that covers the menus is red on its own pull request.
-          - { gate: lightmenu, timeout: 20, command: node tests/lightmenu.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -739,17 +733,10 @@ jobs:
           # circle stays at rest, no Source AI word, no open-mic bar, no
           # hover card, Commit holds still for 40s. New, so report only.
           - { gate: talksilence, timeout: 20, command: node tests/talksilence.js }
-          # 18 November: the eighth lighting, Glass blue (tests/glassblue.js).
-          # New, so report only first.
-          - { gate: glassblue, timeout: 20, command: node tests/glassblue.js }
           # 18 November: Source AI as a conversation, real Chromium
           # (tests/srcconvo.js), the owner's 17 November report that it
           # repeats itself. New, so report only first.
           - { gate: srcconvo, timeout: 20, command: node tests/srcconvo.js }
-          # 18 November: a control whose menu is open has no tooltip
-          # (tests/menutip.js, fix/sun-tooltip-menu-open). New, so report
-          # only first.
-          - { gate: menutip, timeout: 20, command: node tests/menutip.js }
           # 19 November: the ritual reminder pop-up, accounts-push
           # (tests/remind.js, ui/remind.js). New, so report only first.
           - { gate: remind, timeout: 20, command: node tests/remind.js }

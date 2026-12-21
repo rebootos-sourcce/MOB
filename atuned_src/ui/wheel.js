@@ -452,7 +452,7 @@ function solCore(r,base){
     inside reads as inside. A dark base goes under it first, because a wash
     over the wheel's own web would let the chords show through the sphere. */
  if(open>0){g.beginPath();g.arc(CX,CY,cr0,0,TAU);
-  g.fillStyle=rgba(LIGHT()?(COOL()?[247,250,254]:[250,249,245]):[16,17,25],0.90*open);g.fill();}
+  g.fillStyle=rgba(LIGHT()?[255,255,255]:[16,17,25],0.90*open);g.fill();}
  g.beginPath();g.arc(CX,CY,cr0,0,TAU);g.fillStyle=rgba(gc,1-open*0.62);g.fill();
  g.lineWidth=Math.max(1.2,cr0*.05);g.strokeStyle=rgba(mixc(gc,[0,0,0],.45),.9);g.stroke();
  coreInside(r,cr0);
@@ -1242,7 +1242,7 @@ function drawWheel0(r,L){
     collide gate, which holds every label inside it at every depth. */
  R_EDGE=(L===3)?R.dom:shellR;
  /* the halo a word inside the ring is stroked on, the stage's own ground */
- const halo=LIGHT()?(COOL()?'rgba(247,250,254,.88)':'rgba(250,250,247,.88)'):'rgba(16,16,16,.82)';
+ const halo=LIGHT()?'rgba(255,255,255,.88)':'rgba(16,16,16,.82)';
 
  /* --- chain chords, C and D --- */
  PUL.length=0;
@@ -1631,7 +1631,7 @@ function drawWheel0(r,L){
     is right: the ring sits on #101010 there and already read 5.51, which the
     Snow palette would have taken down. Lumen draws as it shipped. */
  /* the default domain is not lit on unread either, see the archetype ring */
- lay('domains',()=>{const rootP=S.theme==='lumen'?null:(stageLight()?PAL_LIGHT:PAL);
+ lay('domains',()=>{const rootP=(stageLight()?PAL_LIGHT:PAL);
  for(let d=0;d<19;d++){
   const a0=d*(TAU/19)-Math.PI/2,a1=a0+TAU/19,am=a0+TAU/38,rn=DOMAINS[d].r;
   const c=hx(rootP?rootP[ROOTSEAT[rn]]:ROOTCOL[rn]),sel=!r.unread&&S.doms.indexOf(d)>=0,v=r.unread?0:DOMAIN[d];

@@ -21,7 +21,6 @@ jobs:
           - { gate: talksilence, command: "node tests/talksilence.js" }
           - { gate: boot, command: "node tests/boot.js" }
           - { gate: honest, command: "node tests/honest.js" }
-          - { gate: glassblue, command: "node tests/glassblue.js" }
           - { gate: onboarding2, command: "node tests/onboarding2.js" }
           - { gate: plan-selfgrant, command: "node tests/plan-selfgrant.js" }
     steps:

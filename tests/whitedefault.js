@@ -24,7 +24,7 @@
 'use strict';
 const path=require('path');
 
-const SLATE='rgb(33, 39, 42)', DARK='rgb(16, 16, 16)';
+const SLATE='rgb(33, 39, 42)';
 
 async function whiteDefaultGate(browser,FILE,ok,booted){
  const cx=await browser.newContext({viewport:{width:1600,height:1000}});
@@ -34,11 +34,11 @@ async function whiteDefaultGate(browser,FILE,ok,booted){
  /* 1 and 2: a fresh device */
  const a=await pg.evaluate(()=>({theme:S.theme,snow:document.body.classList.contains('snow'),
   bg:getComputedStyle(document.body).getPropertyValue('--bg').trim(),
-  pressed:[...document.querySelectorAll('#themes button')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.title),
+  lightcls:['punch','glass','glasswhite','glassblue','flat','lumen'].filter(c=>document.body.classList.contains(c)),
   stored:(()=>{try{return localStorage.getItem('source.lighting');}catch(e){return 'threw';}})()}));
  ok(a.theme==='snow'&&a.snow,'a fresh device opens in Snow, S.theme '+a.theme+', body.snow '+a.snow);
  ok(a.bg==='#FFFFFF','and the page is pure white, --bg '+a.bg);
- ok(a.pressed.length===1&&a.pressed[0]==='Snow','and the lighting menu marks Snow, and only Snow, as on: '+JSON.stringify(a.pressed));
+ ok(a.lightcls.length===0&&a.theme==='snow','and Snow is the only lighting on the body, no other lighting class: '+JSON.stringify(a.lightcls));
  ok(a.stored===null,'the boot does not write the default down as a choice, source.lighting is '+JSON.stringify(a.stored));
 
  /* 3: the Field in Snow */
@@ -64,17 +64,17 @@ async function whiteDefaultGate(browser,FILE,ok,booted){
  const near=(p,q,t)=>p.every((v,i)=>Math.abs(v-q[i])<=t);
  ok(near(px,[33,39,42],6),'and on screen the window\'s corner is the slate within 6 of 255, '+JSON.stringify(px));
 
- /* 4: a choice is kept */
- await pg.evaluate(()=>{const b=[...document.querySelectorAll('#themes button')].filter(b=>b.title==='Dark')[0]; b.click();});
+ /* 4: RULE 282 re-pointed. This held 'a lighting a person chooses is kept
+    across a reload' by choosing Dark. Dark is gone, so the same press-and-
+    reload now stores a removed lighting and holds that it reads as Snow with
+    no error. */
+ await pg.evaluate(()=>{try{localStorage.setItem('source.lighting','dark');}catch(e){}});
  await pg.reload({waitUntil:'load'}); await booted(pg);
- const c=await pg.evaluate(()=>({theme:S.theme,snow:document.body.classList.contains('snow'),stored:localStorage.getItem('source.lighting')}));
- ok(c.theme==='dark'&&!c.snow&&c.stored==='dark','a lighting a person chooses is kept across a reload, '+JSON.stringify(c));
+ const c=await pg.evaluate(()=>({theme:S.theme,snow:document.body.classList.contains('snow'),bg:getComputedStyle(document.body).getPropertyValue('--bg').trim()}));
+ ok(c.theme==='snow'&&c.snow&&c.bg==='#FFFFFF','a stored lighting that was removed reads as Snow across a reload, '+JSON.stringify(c));
 
- /* 5: the other lightings' Field is untouched */
- await pg.evaluate(()=>{loadP(3);setTab(TAB.FIELD);render();});
- await pg.waitForTimeout(400);
- const d=await pg.evaluate(()=>getComputedStyle(document.getElementById('stage')).backgroundColor);
- ok(d===DARK,'Dark\'s Field keeps its own ground, '+d);
+ /* 5 RETIRED, rule 282: "the other lightings' Field is untouched" held Dark's
+    Field ground #101010. There is no other lighting. */
  await cx.close();}
 
 module.exports={whiteDefaultGate};
