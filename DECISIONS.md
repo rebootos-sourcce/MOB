@@ -5582,3 +5582,62 @@ His words, typed that day: "Get rid of the private. Can you put that privacy rul
 - **The pages stay true:** the Privacy page, its plain text copy `PRIVACY-POLICY.md` and the Consumer health data page say what you say or type to SeaQ in Talk is sent to OpenAI to write her reply, and the Reply counts the server keeps are back in the sections that list them. `tests/privacyswitch.js` fails if a page says one thing and the switch does the other.
 - **Gates:** each assertion that held 262 is kept and now runs against the held state by passing the switch off (`tests/srcmodel.js`, `tests/srcmodelpage.js`), and a PAUSED section holds the shipped state. Nothing was deleted.
 - **Still true and still his:** the beta fix for the voice path and speech recognition (`TASKS.md` PRV1) is unchanged.
+
+## 20 and 21 December: what he ruled, and what is still only a default
+
+Written so none of it has to be asked twice. "Typed" means he wrote it in the
+chat. "Spoken" means it was said on the voice call, which the team does not
+treat as final until he sees it in the software.
+
+**The Summary page and its arc (spoken, 21 December).** A person's first pass
+through the 21 laws gives a rough shape of their coherence: where it sits,
+how it touches them, and the different lenses on it (blueprint, numerology,
+the spiritual glyphs). Coming further in refines that shape and points toward
+growth. No CQ shows until all 21 laws are answered, in onboarding and in the
+questionnaire alike, and nothing runs live while they answer. Two gaps are
+named open: the cascade from parent to child is built (`cascadeTree`,
+`cascadeUp`) but no screen calls it yet, and nothing on the page yet says
+"come in further to refine". No wireframe is made: the page exists and he
+reviews it live.
+
+**One CQ formula (typed ruling, standing).** CQ is the 21 laws summed over
+210, times 100. DQ is the 112 addresses (108 somatic plus 4 field anchors)
+summed over 1120, times 100, never 100 minus CQ. SQ is a lever on CQ, never a
+divisor. PR #403 puts it on every surface and `tests/cqunified.js` holds it.
+Open: whether achievement stations should unlock on the rounded figure the
+ring shows (team default: yes), and what the rail's far end should read
+(today "Shadow", which Analytics also uses for DQ).
+
+**The voice sees the person's records (typed, 21 December).** Hold on #399
+lifted. CQ, laws, imprints, readings and recent entries go to the model, CQ
+only once all 21 laws are answered. The 20 December privacy pause on "OpenAI
+never receives user data" still stands as paused, not repealed.
+
+**The crisis door (typed, 21 December: "Keep it").** The wording is "Reach
+someone now". One button after a safety line, one row in the profile menu.
+Built in the safety train.
+
+**Undo and redo are removed (typed, 20 December).** PR #402, held in the
+safety train.
+
+**The AI must be a warm, curious friend (typed, 20 December).** It starts the
+talk itself, listens for negative impressions, pulls a thread, speaks parent to
+child from the records, never shows server text, and answers fast. His new
+instruction overrides the older "mechanical" voice rule for the AI's spoken
+voice only. The safety line, no diagnosing, no advice, no physiology claims and
+no claimed feelings stay. The plan is `TALKFIX_PLAN.md` (waves 1 to 3). Three
+defaults wait for him: one picked line to the model rather than full records,
+two quiet nudges at most, and the first tap counting as the start of the talk.
+
+**Practitioners (spoken, 21 December).** For the alpha anyone may be a
+practitioner. The client's yes is the gate. A typed name is always shown as
+"named by themselves" and never as verified.
+
+**The alpha (spoken, default).** Opens Monday 4 January 2027, ends Sunday 4
+April 2027, warning from Sunday 21 March. Records carry over from alpha to
+beta to release candidate and nobody loses their information. After the end
+date an alpha build stops starting releases, and each tester can still save
+and export their own record.
+
+**Waiting for the end of the day:** Stripe and the 50 cent test, and the
+private repo with its spending limit.
