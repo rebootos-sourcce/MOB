@@ -460,6 +460,39 @@ function chordOf(r){
   hz:chordMean(addr.map(function(x){return x.i;}),by).hz,
   sabs:rung(r.sabs), cxs:rung(r.cxs), hys:rung(r.hys), sups:rung(r.sups)};}
 
+/* THE STAGE READ. The Avatar's centre stage asks one function for everything it
+   draws, and this is it: chordOf, auricField, torusField (through chordOf),
+   charLit and addrField, folded into one object and nothing else. Added 21
+   December for BUILD_PLAN step 6 of the Avatar round 3. No arithmetic of its
+   own and no constant: every field is one of those five answered for r, so a
+   surface that draws from it can only disagree with the engine by dropping a
+   field. Derived from a compute() result every time and never stored. Unread
+   is null. Reads, never writes: compute() and CQ are not touched.
+
+     cq        r.CQ, 0 to 100, with answered and of from cqSuff: a stage that
+               must not show a number before all the laws are in asks answered
+     lit[k]    charLit(k, CQ/100), seat k root first: how lit the seat is, which
+               is also charSeatState's open for the seven
+     open[k]   auricField(r).seats[k].open, the seat's own openness, which the
+               aura's band colour strength reads
+     weights   the aura's share per seat, auricField(r).aura.weights, summing
+               to 1 (all zero when nothing is open); NOT a seat's charge
+     aura      auricField(r).aura, whole
+     torus     torusField of the seven seat weights and integrities
+     hz        ahsOf(ahsSc(r)).hz rounded, the Hz the right panel prints, null
+               without a signature. chordHz is chordOf(r).hz, the power
+               weighted mean of the 112 tones, a different number on purpose
+     addr      addrField(), the 112 in address order, and nodes its length */
+function stageRead(r){
+ if(!r||r.unread)return null;
+ var ch=chordOf(r), af=auricField(r), c=clamp((+r.CQ||0)/100,0,1), su=cqSuff(r),
+  sc=ahsSc(r), ah=sc?ahsOf(sc):null, ad=addrField(), lit=[], open=[], k;
+ for(k=0;k<7;k++){lit[k]=charLit(k,c); open[k]=af.seats[k].open;}
+ return {cq:+r.CQ, answered:su.answered, of:su.of, lit:lit, open:open,
+  weights:af.aura.weights, aura:ch.aura, torus:ch.torus, chord:ch,
+  hz:ah&&typeof ah.hz==='number'?Math.round(ah.hz):null, chordHz:ch.hz,
+  addr:ad, nodes:ad.length};}
+
 /* THE TORUS OSCILLATES, AND VITALITY SETS HOW. Round PE: "its oscillation, a
    breathing of radius and a slow wave along its height, has an amplitude and a
    rate driven directly by the Vitality reading", the one the left menu prints,

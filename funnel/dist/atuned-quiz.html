@@ -33529,6 +33529,19 @@ aura: auricField(r).aura, mode: CHORD_MODE, addr: addr,
 hz: chordMean(addr.map(function (x) { return x.i; }), by).hz,
 sabs: rung(r.sabs), cxs: rung(r.cxs), hys: rung(r.hys), sups: rung(r.sups) };
 }
+function stageRead(r) {
+if (!r || r.unread)
+return null;
+var ch = chordOf(r), af = auricField(r), c = clamp((+r.CQ || 0) / 100, 0, 1), su = cqSuff(r), sc = ahsSc(r), ah = sc ? ahsOf(sc) : null, ad = addrField(), lit = [], open = [], k;
+for (k = 0; k < 7; k++) {
+lit[k] = charLit(k, c);
+open[k] = af.seats[k].open;
+}
+return { cq: +r.CQ, answered: su.answered, of: su.of, lit: lit, open: open,
+weights: af.aura.weights, aura: ch.aura, torus: ch.torus, chord: ch,
+hz: ah && typeof ah.hz === 'number' ? Math.round(ah.hz) : null, chordHz: ch.hz,
+addr: ad, nodes: ad.length };
+}
 var CHAR_OSC_AMP0 = .004, CHAR_OSC_AMP1 = .086, CHAR_OSC_RATE0 = .06, CHAR_OSC_RATE1 = .32;
 var CHAR_OSC_WAVE = .45, CHAR_OSC_LEN = 1.7;
 function charOscillation(vit) {

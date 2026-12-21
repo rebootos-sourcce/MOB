@@ -157,6 +157,7 @@ ui/ritbank.js
 ui/ritweek.js
 ui/ritlaw.js
 ui/envfx.js
+ui/avstagefx.js
 ui/rit9.js
 ui/affirmui.js
 ui/cone.js

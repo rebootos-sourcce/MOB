@@ -888,6 +888,9 @@ jobs:
           # the Summary's four paragraphs and seven dots, the SeaQ pill's red ring and the
           # pop-up over the stage, the person's atmosphere on the stage, at 1920, 1440, 1180 and 390.
           - { gate: avatar2, timeout: 20, command: node tests/avatar2.js }
+          # ADDED 21 December, the Avatar round 3, step 7: the aura bands on the stage, each as
+          # thick as the seat's share of the aura, weakest against the body, none for a seat with none.
+          - { gate: avstagefx, timeout: 20, command: node tests/avstagefx.js }
           # ADDED 21 November, the Avatar module round: avatarBecoming, the one
           # read the Avatar page and the Discover card share, the Release and
           # Become panels, the potential slider, the Source AI corner and the

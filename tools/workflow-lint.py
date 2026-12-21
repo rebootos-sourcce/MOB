@@ -186,6 +186,9 @@ BROWSER = {
 # the Avatar, round 2, 20 December (tests/avatar2.js): the rail's pitch and rings, the
 # four-paragraph Summary, the SeaQ pill's red ring, the pop-up, the room. Wired the day it lands.
     'avatar2': ('node tests/avatar2.js', 20),
+# the Avatar round 3, 21 December, step 7 (tests/avstagefx.js): the aura bands on the stage, thickness
+# is the seat's share of the aura. Wired the day it lands.
+    'avstagefx': ('node tests/avstagefx.js', 20),
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),
