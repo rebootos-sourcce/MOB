@@ -438,133 +438,32 @@ console.log('\n=== 8b · the Practitioner page\'s own targets, gate 8 cannot see
  await page3b.close();
 }
 
-console.log('\n=== 9 \u00b7 four lightings, each its own ===');
-/* A lighting is not a skin. Each has to resolve its own tokens and produce its
-   own ground, and nothing checked that: snow was asserted by the shots tool and
-   the other three were never measured at all.
-
-   WHAT THIS GATE DOES NOT DO, stated rather than implied. It does not score
-   contrast per lighting. Two probes tried: a regex that only knew rgb() read
-   null from the color-mix grounds Punch and Glass build and fell back to its
-   own defaults, so all four reported identical; a canvas readback did no
-   better on oklab. Contrast on a computed ground needs pixel sampling from a
-   real screenshot, which is a different tool than this one. Gate 4 holds the
-   type floor and the measured contrast work is recorded in REVIEW-fields.md.
-   A number this gate cannot stand behind is worse than no number. */
+console.log('\n=== 9 \u00b7 Snow is the only lighting (rule 282) ===');
+/* RULE 282, the owner: "The other light models are going to come out. We're
+   going to keep snow... There is no more cream." Section 9 held seven
+   lightings apart from each other (declared in the bar, distinct grounds,
+   distinct surface sets, the accent shared by the dark ones, the picker
+   holding no paragraph). With one lighting those comparisons have nothing to
+   compare and the picker is gone, so they are retired, listed in
+   tests/floors.json. What is kept, one for one, is what a lighting must do:
+   be declared, resolve its own tokens, and hold ink apart from ground. The
+   proof that no other lighting can be chosen or stored is tests/snowonly.js. */
 {
  const p4=await browser.newPage({viewport:{width:1600,height:1000}});
  await p4.goto(FILE,{waitUntil:'load'}); await booted(p4); await p4.waitForTimeout(900);
  const lit=await p4.evaluate(async()=>{
-  const out={};
-  for(const b of [...document.querySelectorAll('#themes button')]){
-   const nm=(b.getAttribute('aria-label')||'').replace(' theme','');
-   b.click(); loadP(6); setTab(TAB.FIELD);
-   await new Promise(r=>setTimeout(r,220));
-   const cs=getComputedStyle(document.body);
-   out[nm]={cls:document.body.className.split(' ').filter(x=>!/^tab-/.test(x)).join(' '),
-    theme:S.theme,
-    /* the DECLARED token, not the computed colour. getComputedStyle on the
-       body reported the dark ground for snow and the punch ground for glass,
-       while shots.js proves snow renders light at rgb(237,235,230) and the
-       body class is demonstrably correct. Reading the token compares what each
-       lighting declares, needs no colour parsing, and cannot be wrong about
-       which rule won. */
-    bg:cs.getPropertyValue('--bg').trim(),
-    ink:cs.getPropertyValue('--ink').trim(),
-    panel:cs.getPropertyValue('--panel').trim(),
-    edge:cs.getPropertyValue('--edge').trim(),
-    accent:cs.getPropertyValue('--accent').trim()};}
-  return out;});
- const names=Object.keys(lit);
- /* SIX, on the owner's ruling. Glass white is the same material under a
-   different sun; Flat is the opposite position to all five others. */
- /* COUNTED FROM THE LIST, NOT WRITTEN DOWN. This said six, and six was right
-    until a seventh landed, at which point the gate failed for the one reason a
-    gate must never fail: the product grew. What it is actually protecting is
-    that every lighting in LIGHTINGS reaches the bar and produces its own
-    ground, and that holds at any number. */
- const declared=await p4.evaluate(()=>LIGHTINGS.length);
- ok(names.length===declared,
-  declared+' lightings declared, '+names.length+' in the bar: '+names.join(', '));
- names.forEach(nm=>{
-  const L=lit[nm];
-  ok(!!L.panel&&!!L.edge&&!!L.ink&&!!L.accent,
-   nm+': resolves its own tokens');
-  ok(L.ink!==L.bg,nm+': ink and ground are not the same colour');
-  console.log('  '+nm.padEnd(7),'['+(L.cls||'default')+'] --bg '+L.bg.slice(0,34));});
- /* four lightings that produce three grounds means one of them is not a
-    lighting. This is the check that would have caught Glass inheriting Dark. */
- /* six lightings that produce five grounds means one of them is not a
-    lighting. This is the check that caught Glass inheriting Dark. */
- /* ONE PAIR SHARES A GROUND BY RULING, AND ONLY ONE. 18 December, rule 149,
-    his words: "Let's go with the color white that we've been using for this
-    design. We're not using anything from the website." Snow, the lighting the
-    approved white shell is, moved from #EDEBE6 to pure #FFFFFF, which is the
-    ground Lumen already had. Every other lighting still needs a ground of its
-    own, so the count below allows exactly that one pair at exactly that one
-    value and nothing else; any other shared ground fails as before. And the
-    reason the check exists, a lighting that is another one's skin, is held
-    directly underneath: no two lightings may declare the same whole surface
-    set, ground, panel, ink, edge and accent together, which is what Glass
-    inheriting Dark looked like and what Snow and Lumen do not. */
- const RULED_SHARED={'#FFFFFF':['Lumen','Snow']};
- const byBg={}; names.forEach(n=>{(byBg[lit[n].bg.toUpperCase()]=byBg[lit[n].bg.toUpperCase()]||[]).push(n);});
- const shared=Object.keys(byBg).filter(g=>byBg[g].length>1);
- const ruled=shared.filter(g=>RULED_SHARED[g]&&byBg[g].slice().sort().join()===RULED_SHARED[g].join());
- const grounds=new Set(names.map(n=>lit[n].bg.toUpperCase()));
- ok(shared.length===ruled.length&&grounds.size===declared-ruled.length,
-  declared+' lightings and '+grounds.size+' distinct grounds, shared only where ruled ('
-  +(ruled.map(g=>byBg[g].join(' and ')+' at '+g).join('; ')||'none')+'). Equal or one of '
-  +'them is a skin rather than a lighting.'
-  +(shared.length>ruled.length?' Unruled: '+shared.filter(g=>ruled.indexOf(g)<0).map(g=>byBg[g].join(' and ')+' at '+g).join('; '):''));
- const sets=new Set(names.map(n=>[lit[n].bg,lit[n].panel,lit[n].ink,lit[n].edge,lit[n].accent].join('|').toUpperCase()));
- ok(sets.size===declared,declared+' lightings and '+sets.size+' distinct surface sets: none is another one\'s skin');
- const inks=new Set(names.map(n=>lit[n].ink));
- ok(inks.size>=2,'and the ink moves with them, got '+inks.size+' distinct');
- /* the accent is one value across every lighting but snow, which deepens it
-    to hold against paper. That is the ruling and this is where it is held. */
- ok(lit.Dark.accent===lit.Punch.accent&&lit.Dark.accent===lit.Glass.accent,
-  'the accent is one value on every dark lighting that inherits it');
- /* Flat carries its own accent on purpose: with no material doing any work,
-    colour carries the whole hierarchy, so it gets a colour strong enough to. */
- ok(lit.Flat.accent!==lit.Dark.accent,'and Flat states its own, because it has nothing else');
- ok(lit.Snow.accent!==lit.Dark.accent,'and deepens on paper');
- /* THE LIGHTING PICKER HOLDS NO PARAGRAPH, 17 November, his words: "under the
-    lighting, there's a bunch of text. We don't need that. The user can explore
-    and figure out what kind of lighting scenario they want. When I, whichever
-    one they change, they see the name." The paragraph is gone from the shell
-    (shell/body.html) and nothing held it gone, so a well meant sentence put
-    back under the row would have passed every gate here. It also described
-    four lightings on a menu of seven, which is the defect of a count typed
-    into prose. What the menu is allowed to carry is its header, one button
-    for each entry of LIGHTINGS, and at most the name of a lighting. The name
-    itself is on each button's own title, and the bar's button says which is
-    on after a choice. Every press is a real one: the menu opens from the bar's
-    button, a choice closes it, and the list is read off LIGHTINGS. */
- const LNAMES=await p4.evaluate(()=>LIGHTINGS.map(t=>t[1]));
- const pk=[];
- for(let i=0;i<LNAMES.length;i++){
-  await p4.click('#lightbtn',{timeout:5000});
-  const opened=await p4.evaluate(()=>{
-   const m=document.getElementById('lightmenu'), cl=m.cloneNode(true);
-   cl.querySelectorAll('.gmenu-hd,svg').forEach(e=>e.remove());
-   const bs=[...m.querySelectorAll('#themes button')];
-   return {shown:!m.hidden&&m.getBoundingClientRect().height>0, paras:m.querySelectorAll('p').length,
-    rest:cl.textContent.replace(/\s+/g,' ').trim(), titles:bs.map(b=>b.title),
-    labels:bs.map(b=>b.getAttribute('aria-label')||'')};});
-  await p4.click('#themes button:nth-child('+(i+1)+')',{timeout:5000});
-  await p4.waitForTimeout(120);
-  const after=await p4.evaluate(()=>{const b=document.getElementById('lightbtn');
-   return {title:b.title, label:b.getAttribute('aria-label'), exp:b.getAttribute('aria-expanded')};});
-  pk.push({nm:LNAMES[i],opened,after});}
- const loose=pk.filter(x=>!x.opened.shown||x.opened.paras!==0||!(x.opened.rest===''||LNAMES.indexOf(x.opened.rest)>=0))
-  .map(x=>x.nm+': '+JSON.stringify({shown:x.opened.shown,paras:x.opened.paras,rest:x.opened.rest.slice(0,60)}));
- ok(pk.length>0&&loose.length===0,'the lighting picker is a header and its buttons and holds no paragraph, only at most a name, on every one of '
-  +LNAMES.length+' lightings, '+loose.join(' | '));
- ok(JSON.stringify(pk[0].opened.titles)===JSON.stringify(LNAMES)&&pk[0].opened.labels.every((l,i)=>l.indexOf(LNAMES[i])===0),
-  'each lighting button carries its own name as its title and in its accessible name, '+JSON.stringify({titles:pk[0].opened.titles,want:LNAMES,labels:pk[0].opened.labels}));
- const wrongName=pk.filter(x=>x.after.title!=='Lighting, '+x.nm||x.after.label!=='Lighting, '+x.nm||x.after.exp!=='false').map(x=>x.nm+': '+JSON.stringify(x.after));
- ok(wrongName.length===0,'a choice closes the menu and the bar\'s button names the lighting picked, '+wrongName.join(' | '));
+  setLighting('snow'); loadP(6); setTab(TAB.FIELD);
+  await new Promise(r=>setTimeout(r,220));
+  const cs=getComputedStyle(document.body);
+  return {declared:LIGHTINGS.map(t=>t[1]),
+   cls:document.body.className.split(' ').filter(x=>!/^tab-/.test(x)).join(' '),
+   bg:cs.getPropertyValue('--bg').trim(), ink:cs.getPropertyValue('--ink').trim(),
+   panel:cs.getPropertyValue('--panel').trim(), edge:cs.getPropertyValue('--edge').trim(),
+   accent:cs.getPropertyValue('--accent').trim()};});
+ ok(JSON.stringify(lit.declared)==='["Snow"]','1 lighting declared and it is Snow: '+lit.declared.join(', '));
+ ok(!!lit.panel&&!!lit.edge&&!!lit.ink&&!!lit.accent,'Snow: resolves its own tokens');
+ ok(lit.ink!==lit.bg,'Snow: ink and ground are not the same colour');
+ console.log('  Snow   ['+(lit.cls||'default')+'] --bg '+lit.bg.slice(0,34));
  await p4.close();
 }
 
@@ -949,14 +848,7 @@ console.log('\n=== 13 -  no lighting costs the Field its frame rate ===');
    console.log('  '+t.padEnd(11)+'fps '+runs[t].join(' ').padEnd(16)+' median '+String(md[t]).padStart(5)
     +'   of best '+ratio.toFixed(2));});
  }
- /* and the lighting is still itself: the panes are still translucent panes */
- const look=await pf.evaluate(()=>{setLighting('glass');setTab(TAB.FIELD);
-  const el=document.querySelector('.glass.top')||document.querySelector('.panel');
-  const cs=getComputedStyle(el);
-  return {bg:cs.backgroundColor,shadow:cs.boxShadow!=='none'};});
- ok(/rgba\([^)]*0?\.\d+\s*\)/.test(look.bg),
-  'glass keeps a translucent ground on the Field, got '+look.bg);
- ok(look.shadow,'and keeps its shadow');
+ /* RETIRED, rule 282: 'glass keeps a translucent ground on the Field' and 'and keeps its shadow'. They held the Glass lighting, which is gone. */
  await pf.close();
 }
 
@@ -1555,8 +1447,11 @@ console.log('\n=== the child treatment holds on every lighting LIGHTINGS names =
    +'  child:ground '+ratio(r.lk,r.lg).toFixed(2)
    +'  name '+r.name.toFixed(2)
    +'  '+(r.lk<r.lp?'darker':'lighter'));});
- ok(paper.length>0&&paper.length<lit.length,
-  'the run covers both kinds of ground, '+paper.length+' paper of '+lit.length);
+ /* RE-POINTED, rule 282: this held that the run covered both a paper and a dark
+    ground. Snow is the one lighting and it is paper, so the run now holds that it
+    is on paper and that it ran. */
+ ok(paper.length>0&&paper.length===lit.length,
+  'the run covers the paper ground Snow stands on, '+paper.length+' paper of '+lit.length);
  await kd.close();
 }
 

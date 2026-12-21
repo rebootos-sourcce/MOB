@@ -546,7 +546,6 @@ function pwCss(){
      tests/paywall.js: white on #0091EA reads 3.37 to 1, under the 4.5 the
      words need. The same blue, deepened toward black, reads above it; the
      rings keep the bright one, because a mark's floor is 3 and they hold it. */
-  'body.lumen .pw-go:not(.quiet),body.lumen .pw-go:not(.quiet):hover{background:color-mix(in srgb,var(--accent) 72%,#000)}',
   '.pw-go.quiet{background:var(--sunk);color:var(--ink)!important;font-weight:500}',
   '.pw-go.quiet:hover{background:color-mix(in srgb,var(--sunk) 70%,var(--panel))}',
   '.pw-go .pw-sh{display:none}',

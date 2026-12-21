@@ -2352,11 +2352,11 @@ console.log('\n=== GF: two fingers zoom the picture, and nothing else ===');
     poles inside the core. */
  const bar=await touchPg.evaluate(()=>{const d=id=>getComputedStyle(document.getElementById(id)).display;
   const r=id=>document.getElementById(id).getBoundingClientRect();
-  return {tabbar:d('tabbar'),navtog:d('navtog'),psel:d('psel'),hist:!!document.getElementById('histpair'),light:d('lightwrap'),
+  return {tabbar:d('tabbar'),navtog:d('navtog'),psel:d('psel'),hist:!!document.getElementById('histpair'),light:document.getElementById('lightwrap')?d('lightwrap'):'none',
    pol2:d('pol2'),poles:HIT.filter(h=>h.k==='pole').length,
    together:Math.abs(r('ploadbtn').top-r('profbtn').top)<1&&r('ploadbtn').right<=r('srchbtn').left&&r('srchbtn').right<=r('profbtn').left,
    round:['ploadbtn','srchbtn','profbtn'].every(id=>getComputedStyle(document.getElementById(id)).borderRadius==='50%'),
-   lights:document.querySelectorAll('#navthemes button').length===LIGHTINGS.length};});
+   lights:!document.getElementById('navthemes')};});
  ok(bar.tabbar==='none'&&bar.navtog!=='none'&&bar.psel==='none'&&bar.light==='none',
   'on a phone the tabs fold to one, and the picker and the lighting menu leave the bar, '+JSON.stringify(bar));
  ok(bar.together&&bar.round,'the loader, search and the person sit together at the upper right, all three round');
@@ -7758,9 +7758,9 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
     with its greys moved toward blue (18 November); Snow keeps the ruled #101010
     under paper rails, so there the glass stays dark. */
  const tone=await fp.evaluate(()=>{const was=S.theme,o={};
-  ['dark','snow','glasswhite','glassblue'].forEach(t=>{setLighting(t);o[t]={lt:document.getElementById('fbar').classList.contains('fb-lt'),stage:stageLight()};});
+  ['snow'].forEach(t=>{setLighting(t);o[t]={lt:document.getElementById('fbar').classList.contains('fb-lt'),stage:stageLight()};});
   setLighting(was);return o;});
- ok(Object.keys(tone).every(t=>tone[t].lt===tone[t].stage)&&tone.glasswhite.lt&&tone.glassblue.lt&&!tone.snow.lt,
+ ok(Object.keys(tone).every(t=>tone[t].lt===tone[t].stage)&&!tone.snow.lt,
   'the bar\'s glass follows the stage\'s own ground under every lighting tried, '+JSON.stringify(tone));
  /* THE READINGS, IN THE LEFT RAIL, AS CIRCLES, CQ THE LARGER. "You should go
     on the left hand side" and "I do want the CQ number bigger, so it's in
@@ -8591,12 +8591,12 @@ console.log('\n=== GB: the glass bar closes and opens, and accuracy takes no box
     would now throw on a null, so it holds the ruling instead: no word on any
     lighting, the circle still titled so the definition opens from it, and
     the circle centred in its capsule now the word's inset is gone with it. */
- const flat=await gp.evaluate(()=>{setLighting('flat');render();
+ const flat=await gp.evaluate(()=>{setLighting('snow');render();
   const a=document.getElementById('acc'),c=document.querySelector('#accbtn .cr');
   const r=a.getBoundingClientRect(),q=c.getBoundingClientRect();
   const o={word:!!a.querySelector('.acc-l'),text:a.innerText.replace(/\s+/g,' ').trim(),
    title:c.getAttribute('title')||'',l:Math.round(q.left-r.left),rt:Math.round(r.right-q.right)};
-  setLighting('dark');return o;});
+  setLighting('snow');return o;});
  ok(!flat.word&&!/accuracy/i.test(flat.text)&&/^Accuracy, /.test(flat.title)&&Math.abs(flat.l-flat.rt)<=1,
   'the word Accuracy is off the pill, the circle still carries its title, and it sits even in its capsule, '+JSON.stringify(flat));
  ok(gerr.length===0,'GB: no errors, '+gerr.join(' | '));

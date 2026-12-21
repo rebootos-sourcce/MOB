@@ -352,7 +352,6 @@ function planTiersCss(){
  var st=document.createElement('style'); st.id='pt-css';
  st.textContent=[
   '.pt-same{padding:13px 15px 14px;border-bottom:1px solid var(--edge);background:var(--panel-2)}',
-  'body.punch .pt-same{border-bottom-color:transparent}',
   '.pt-sh{font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.06em;margin-bottom:6px}',
   /* THE MARKS. Each carrier is at least 44 tall, the tap floor, because on a
      phone the tap is the only way to its sentence. Ring, never fill: the
@@ -384,7 +383,6 @@ function planTiersCss(){
   '.pt-yn{font-size:18px!important;margin-bottom:2px!important}',
   '.pt-row{display:grid;grid-template-columns:minmax(0,1fr) 228px 168px;gap:20px;align-items:center;',
   ' padding:14px 15px;border-bottom:1px solid var(--edge)}',
-  'body.punch .pt-row{border-bottom-color:var(--panel)}',
   '.pt-row.on{box-shadow:inset 3px 0 0 var(--c)}',
   '.pt-nm{font-size:15px;font-weight:600;color:var(--ink)}',
   '.pt-d{margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--mid)}',

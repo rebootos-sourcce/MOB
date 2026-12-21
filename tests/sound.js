@@ -1298,7 +1298,8 @@ async function atmGate(browser,FILE,ok,booted){
  const fl=await fold('#lfold'), fb0=await fold('#fbar .fb-tog'), frr=await fold('#rfold');
  ok(fl.length===1&&fl[0]==='missing #lfold'&&fb0.length===1&&fb0[0]==='missing #fbar .fb-tog','the Field has no column fold and no bar fold left to sound (rules 3 and 138), '+fl.concat(fb0).join(', '));
  const fb=await fold('#lightbtn');
- ok(new Set(fb).size===2&&fb.every(k=>/^air-/.test(k)),'and a fold that is there, the lighting menu\'s, opens with air leaning up and shuts with air leaning down, '+fb.join(', '));
+ /* RE-POINTED, rule 282: the lighting menu was the one fold left to sound and it is gone with the other lightings. */
+ ok(fb.length===1&&fb[0]==='missing #lightbtn','and the lighting menu is gone, so there is no fold of its to sound (rule 282), '+fb.join(', '));
  /* the right column has no fold since 30 November ("Get rid of that right
     panel's ability to close"), so there is nothing to sound */
  ok(frr.length===1&&frr[0]==='missing #rfold','and the right column has no fold left to sound, '+frr.join(', '));

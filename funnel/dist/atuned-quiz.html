@@ -13,7 +13,7 @@
    app's own stylesheet. The funnel and the app have to look like one
    product, and a palette copied by hand is correct on the day it is copied
    and wrong afterwards. Change a value in head.html and run the tool.
-   86 tokens. */
+   87 tokens. */
 :root{
  /* THE SURFACE RAMP WAS NARROWER THAN A PRINTING TOLERANCE.
 
@@ -137,7 +137,7 @@
  --tap:44px;
  /* THE FRAME, 19 December, rule 272, his words: "Use 300 everywhere." At
     1440 by 900 every page is 24 + 300 + 16 + 760 + 16 + 300 + 24 across,
-    the header is 104 tall with its hairline at 104, and the band runs from
+    the header is 104 tall with its hairline at 104 (track at 13, rows 6 apart, 13 under row 2, rule 297), and the band runs from
     120 to 884. These are the only place those numbers are written: a page
     asks for --f-l, --f-c, --f-r and the gutters and never types a width,
     which is how the live app came to carry 302 / 1fr / 336 on one page,
@@ -196,7 +196,8 @@
  --f-c:round(max(calc(760 * var(--f-u)),calc(100vw - 80 * var(--f-u) - var(--f-l) - var(--f-r))),1px); /* the centre column, and only it grows, rule 280 */
  --f-r:round(calc(300 * var(--f-u) * var(--rk)),1px);           /* the right rail, Insight */
  --f-x:var(--f-o);                       /* the frame's left edge: the frame always fills the window, rule 280 */
- --f-hd:round(calc(104 * var(--f-v)),1px);          /* the header, to its hairline */
+ --f-hp:round(calc(13 * var(--f-v)),1px);           /* the header's pad: above the track = below row 2, rule 297 */
+ --f-hd:round(calc((2 * 13 + 78) * var(--f-v)),1px); /* 13 + track 40 + gap 6 + row-2 pill 32 + 13 = 104, the hairline */
  --f-top:round(calc(16 * var(--f-v)),1px);          /* the hairline to the band's top, 104 to 120 */
  --f-foot:round(calc(16 * var(--f-v)),1px);         /* the band's foot to the window's, 884 to 900 */
  --f-menu:round(calc(40 * var(--f-u) + var(--f-l)),1px);        /* the menu's track, on the centre's left edge, rule 183 and 272 */
@@ -2512,27 +2513,27 @@ b: 'Crown', ic: 'M12 12m-5 0a5 5 0 1010 0 5 5 0 10-10 0M12 2v3M12 19v3M2 12h3M19
 ];
 const ARCH_CREDIT = "Jung-derived, after Carol Pearson and Margaret Mark";
 const SI = [
-{ nm: 'Truth', b: 'Throat', ic: 'M12 3v11 M9 17a3 3 0 006 0 3 3 0 00-6 0' },
-{ nm: 'Transparency', b: 'Throat', ic: 'M4 4h16v16H4z M8 20L20 8' },
-{ nm: 'Justice', b: 'Throat', ic: 'M12 4v4 M4 8h16 M4 8l-2 5h4z M20 8l-2 5h4z' },
-{ nm: 'Unity', b: 'Crown', ic: 'M10 7a5 5 0 100 10 5 5 0 100-10 M14 7a5 5 0 110 10 5 5 0 110-10' },
-{ nm: 'Awareness', b: 'Crown', ic: 'M3 16h18 M7 16a5 5 0 0110 0' },
-{ nm: 'Nature', b: 'Crown', ic: 'M12 21V6 M12 13L7 9 M12 16l5-4 M12 10l4-3' },
-{ nm: 'Presence', b: '3rd Eye', ic: 'M12 11.4v1.2 M4 12a8 8 0 1116 0 8 8 0 01-16 0' },
-{ nm: 'Humility', b: '3rd Eye', ic: 'M4 11h16 M4 11a8 8 0 0016 0' },
-{ nm: 'Equanimity', b: '3rd Eye', ic: 'M3 10h18v4H3z M12 10v4' },
-{ nm: 'Compassion', b: 'Heart', ic: 'M12 19c-4-3-7-5-7-8a4 4 0 017-2 4 4 0 017 2c0 3-3 5-7 8' },
-{ nm: 'Forgiveness', b: 'Heart', ic: 'M9 9H7a4 4 0 000 6h2 M15 15h2a4 4 0 000-6h-2' },
-{ nm: 'Generosity', b: 'Heart', ic: 'M5 13a7 7 0 0014 0 M12 11V3 M9 6l3-3 3 3' },
-{ nm: 'Aesthetic Beauty', b: 'Heart', ic: 'M3 6h18v12H3z M3 18a12 12 0 0112-12' },
-{ nm: 'Courage', b: 'Solar', ic: 'M12 21V4 M8 8l4-4 4 4 M6 14h12' },
-{ nm: 'Duty', b: 'Solar', ic: 'M4 8h16 M7 8v12 M17 8v12' },
-{ nm: 'Responsibility', b: 'Solar', ic: 'M4 9h16v5H4z M9 14v5 M15 14v5 M9 19h6' },
-{ nm: 'Accountability', b: 'Solar', ic: 'M6 4v16 M18 4v16 M6 13h12 M9 8l2 2 4-4' },
-{ nm: 'Temperance', b: 'Sacral', ic: 'M5 5h6l-3 6z M13 19h6l-3-6z M11 10l2 4' },
-{ nm: 'Detachment', b: 'Sacral', ic: 'M3 12h5 M16 12h5 M10 7v10 M14 7v10' },
-{ nm: 'Non-Harm', b: 'Root', ic: 'M4 12a8 8 0 1116 0 8 8 0 01-16 0 M8 12h8' },
-{ nm: 'Patience', b: 'Root', ic: 'M7 4h10 M7 20h10 M7 4l5 8 5-8 M7 20l5-8 5 8' }
+{ nm: 'Truth', b: 'Throat', ic: 'M12 3v11 M9 17a3 3 0 006 0 3 3 0 00-6 0', meta: "a plumb line. it hangs where it hangs and no opinion moves it." },
+{ nm: 'Transparency', b: 'Throat', ic: 'M4 4h16v16H4z M8 20L20 8', meta: "a pane. the light crossing it is the proof there is nothing behind it." },
+{ nm: 'Justice', b: 'Throat', ic: 'M12 4v4 M4 8h16 M4 8l-2 5h4z M20 8l-2 5h4z', meta: "a beam balance, loaded on both arms, read at the fulcrum." },
+{ nm: 'Unity', b: 'Crown', ic: 'M10 7a5 5 0 100 10 5 5 0 100-10 M14 7a5 5 0 110 10 5 5 0 110-10', meta: "two rings that share their middle. neither is dissolved." },
+{ nm: 'Awareness', b: 'Crown', ic: 'M3 16h18 M7 16a5 5 0 0110 0', meta: "a horizon, and the arc of what is above it." },
+{ nm: 'Nature', b: 'Crown', ic: 'M12 21V6 M12 13L7 9 M12 16l5-4 M12 10l4-3', meta: "a branch. it divides by a rule it did not choose." },
+{ nm: 'Presence', b: '3rd Eye', ic: 'M12 11.4v1.2 M4 12a8 8 0 1116 0 8 8 0 01-16 0', meta: "one point, dead centre of the ring. nothing either side of now." },
+{ nm: 'Humility', b: '3rd Eye', ic: 'M4 11h16 M4 11a8 8 0 0016 0', meta: "a bowl. it holds because it sits below what it holds." },
+{ nm: 'Equanimity', b: '3rd Eye', ic: 'M3 10h18v4H3z M12 10v4', meta: "a level, and the bubble reading centre." },
+{ nm: 'Compassion', b: 'Heart', ic: 'M12 19c-4-3-7-5-7-8a4 4 0 017-2 4 4 0 017 2c0 3-3 5-7 8', meta: "two arcs leaning into each other, meeting under load." },
+{ nm: 'Forgiveness', b: 'Heart', ic: 'M9 9H7a4 4 0 000 6h2 M15 15h2a4 4 0 000-6h-2', meta: "a chain link opened. the load it carried is set down, not cut." },
+{ nm: 'Generosity', b: 'Heart', ic: 'M5 13a7 7 0 0014 0 M12 11V3 M9 6l3-3 3 3', meta: "a vessel, and what leaves it going up rather than out." },
+{ nm: 'Aesthetic Beauty', b: 'Heart', ic: 'M3 6h18v12H3z M3 18a12 12 0 0112-12', meta: "a frame and the arc that divides it where the eye already stopped." },
+{ nm: 'Courage', b: 'Solar', ic: 'M12 21V4 M8 8l4-4 4 4 M6 14h12', meta: "a spine under load, still upright." },
+{ nm: 'Duty', b: 'Solar', ic: 'M4 8h16 M7 8v12 M17 8v12', meta: "a yoke on two posts. it is carried because it was taken up." },
+{ nm: 'Responsibility', b: 'Solar', ic: 'M4 9h16v5H4z M9 14v5 M15 14v5 M9 19h6', meta: "a weight, and the hands under it." },
+{ nm: 'Accountability', b: 'Solar', ic: 'M6 4v16 M18 4v16 M6 13h12 M9 8l2 2 4-4', meta: "a tally, closed with the mark that says it was read." },
+{ nm: 'Temperance', b: 'Sacral', ic: 'M5 5h6l-3 6z M13 19h6l-3-6z M11 10l2 4', meta: "a measured pour. two vessels and exactly one measure between them." },
+{ nm: 'Detachment', b: 'Sacral', ic: 'M3 12h5 M16 12h5 M10 7v10 M14 7v10', meta: "a gap held open. both ends intact, neither pulling." },
+{ nm: 'Non-Harm', b: 'Root', ic: 'M4 12a8 8 0 1116 0 8 8 0 01-16 0 M8 12h8', meta: "a closed ring with the bar down. the hand is stopped, not raised." },
+{ nm: 'Patience', b: 'Root', ic: 'M7 4h10 M7 20h10 M7 4l5 8 5-8 M7 20l5-8 5 8', meta: "an hourglass. the only thing it needs is the thing it cannot hurry." }
 ];
 const SINAMES = SI.map(l => l.nm);
 const MASK_FACE = 'M12 5C14.31 5 16.57 7.02 16.57 11.02C16.57 14.72 14.39 19.8 12 19.8C9.61 19.8 7.43 14.72 7.43 11.02C7.43 7.02 9.69 5 12 5Z';
@@ -7068,6 +7069,13 @@ var UNPACK_BASE = {
 'the inversion': 'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
 'parts': 'Parts are the patterns or addresses registered directly under the one you picked, and a press on one opens it in Insight.',
 'mark for release': 'Marking sets a pattern or an address aside for a release, keeps your reading where it is, and starts nothing.',
+'avatar point root': 'Root is about safety, security, courage and bravery.',
+'avatar point sacral': 'Sacral is about fulfilling desires, motivation and drive.',
+'avatar point solar plexus': 'Solar plexus is about personal power.',
+'avatar point heart': 'Heart is about compassion and love.',
+'avatar point throat': 'Throat is about willpower.',
+'avatar point third eye': 'Third eye is about perception.',
+'avatar point crown': 'Crown is about your connection.',
 'harmonic': 'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
 'harmonic signature': 'Your harmonic signature is one sound made of the seven point notes, each as loud as that point is clear, and the number is where that sound centres, in hertz.',
 'previous milestone': 'A milestone is a moment your reading was saved, when you committed a story or ran a release, and this is how far the number moved since the one before it.',
@@ -10323,7 +10331,7 @@ return TAB.SUMMARY;
 };
 const TABHOME = TAB.STORY;
 const S = { dom: 0, doms: [0], arcs: [0, 1], roots: [], a1: 0, a2: 1, charge: {}, law: {},
-theme: 'dark', hover: null, pin: null, t: 0, replace: {},
+theme: 'snow', hover: null, pin: null, t: 0, replace: {},
 addr: {}, view: 3, who: 0, tab: TABHOME,
 zoom: 1, panx: 0, pany: 0, atom: null,
 rec: null,
@@ -13521,6 +13529,10 @@ var INS_UP = { sab: 'cx', cx: 'hy', hy: 'sup' };
 var INS_HEAD = ['What it is.', 'How it works.', 'The behaviour.', 'The mechanic.', 'The inversion.'];
 var INS_REG = ['what', 'how', 'behaviour', 'mechanic', 'inversion'];
 var INS_REG_NAME = ['What it is', 'How it works', 'The behaviour', 'The mechanic', 'The inversion'];
+var INS_FET_NAME = { what: 'What it is', how: 'What lives at this address', inversion: 'How both poles work' };
+function insRegNameFor(sel, j) { var k = INS_REG[j]; return sel && sel.kind === 'fet' && INS_FET_NAME[k] ? INS_FET_NAME[k] : INS_REG_NAME[j]; }
+function insHeadFor(sel, j) { return insRegNameFor(sel, j) + '.'; }
+var INS_BODYWORD = /\b(plexus|nerves?|ganglion|branches)\b/i;
 var INS_MAX = [70, 70, 70, 70, 90];
 var INS_BAN = /\b(should|must|need to|needs to|have to|has to)\b/i;
 var INS_SRC_WORDS = { SABDEF: 'the saboteur record', SABCARD: 'the saboteur card', HCX_LIB: 'the hyper complex record',
@@ -14203,79 +14215,49 @@ function insFetSabs(r, nm) {
 return insByW((r.sabs || []).filter(function (s) { return leaves(s).some(function (n) { return n.cf === nm; }); }));
 }
 function insFetHeld(c) { return insBySq(W.filter(function (n) { return n.cf === c.nm && n.sq >= 1; })); }
+function insFetBook(c, room) {
+var t = c.nm + ' \u00b7 ' + c.opp, h = null;
+for (var i = 0; i < HARM.length; i++)
+if (HARM[i].a === 'emotion' && HARM[i].t === t && HARM[i].d && insOk(HARM[i].d))
+h = HARM[i];
+if (!h)
+return null;
+for (var n = 12; n > 0; n--) {
+var q = insLead(h.d, n);
+if (insWords(q) <= room)
+return { t: t, d: q };
+}
+return null;
+}
 function insP1Fet(c, r, ev) {
-var cl = [];
+var cl = [], ax = c.opp + ' and ' + c.nm + ' are the two ends of one axis.';
+var bk = insFetBook(c, INS_MAX[0] - insWords(insHeadFor({ kind: 'fet' }, 0) + ' ' + ax + ' The record says:'));
+var axis = insClause(insSeg(ax, ['CHILD.' + c.nm + '.opp'], 'model'), 0);
+if (bk) {
+cl.push(axis);
+cl.push(insClause(insBook('The record says: ', bk.d, ['HARM.' + bk.t + '.d'], '.', true), 0));
+}
+else {
 cl.push(insClause(insSeg(c.nm + ' is a child emotion, one of the feelings the patterns run on.', ['CHILD.' + c.nm + '.nm'], 'model'), 0));
-cl.push(insClause(insSeg(c.opp + ' is its opposite.', ['CHILD.' + c.nm + '.opp'], 'model'), 0));
-cl.push(insClause(insSeg('The map points it ' + insAtPlace(c.addr) + ', in the ' + insSeat(c.seat) + ' point.', ['CHILD.' + c.nm + '.addr', 'CHILD.' + c.nm + '.seat'], 'model', { place: true }), 1));
+cl.push(axis);
+}
 insEvClauses(ev, 1).forEach(function (x) { cl.push(x); });
-return insPack(INS_HEAD[0], cl, INS_MAX[0]);
-}
-function insP4Fet(c, r, g) {
-var cl = [], all = W.filter(function (n) { return n.cf === c.nm; }), held = all.filter(function (n) { return n.sq >= SEAT_LOADED; });
-cl.push(insClause(insSeg('It is carried by ' + all.length + ' address' + (all.length === 1 ? '' : 'es') + ' on the map, and '
-+ (held.length ? held.length + ' of them ' + (held.length === 1 ? 'is' : 'are') + ' held.' : 'none of them is held.'), ['CHILD.' + c.nm + '.nm', 'model:cf'], 'mine'), 0));
-var sabs = insFetSabs(r, c.nm), tech = [{ nm: c.nm + ' held', kind: 'charge', v: S.charge[c.nm] || 0, src: 'S.charge.' + c.nm },
-{ nm: c.opp + ' installed', kind: 'installed', v: S.replace[c.nm] || 0, src: 'S.replace.' + c.nm }];
-if (sabs.length) {
-cl.push(insClause(insScopeSeg((sabs.length === 1 ? 'One saboteur runs on it: ' : sabs.length + ' saboteurs run on it: ') + insAnd(sabs.map(function (s) { return insBase(s); })) + '.', sabs.map(function (s) { return 'r.sabs:' + s.nm + '.w'; })), 0));
-sabs.forEach(function (s) { tech.push({ nm: insBase(s), kind: 'chain', v: s.w, src: 'r.sabs:' + s.nm + '.w' }); });
-}
-else
-cl.push(insClause(insSeg('No saboteur runs on it yet.', ['gap:sabs'], 'gap'), 0));
-insFetHeld(c).forEach(function (n) { tech.push({ nm: n.k, kind: 'weight', v: n.sq, src: 'NODES.' + n.i + '.k' }); });
-cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.', ['model:trace'], 'model'), 0));
-insStoriesSeg(g, insFetHeld(c).map(function (n) { return n.i; }), ' at addresses that carry it.').forEach(function (x) { cl.push(x); });
-var ts = insTech(tech);
-if (ts)
-cl.push(insClause(ts, 0));
-return insPack(INS_HEAD[3], cl, INS_MAX[3]);
+return insPack(insHeadFor({ kind: 'fet' }, 0), cl, INS_MAX[0]);
 }
 function insP2Fet(c, r, g, ev) {
-var cl = [], v = S.charge[c.nm] || 0, p = S.replace[c.nm] || 0, lv = insFetHeld(c);
+var cl = [], lv = insFetHeld(c), sabs = insFetSabs(r, c.nm);
+cl.push(insClause(insSeg('The map points it ' + insAtPlace(c.addr) + ', in the ' + insSeat(c.seat) + ' point.', ['CHILD.' + c.nm + '.addr', 'CHILD.' + c.nm + '.seat'], 'model', { place: true }), 0));
 if (lv.length)
 cl.push(insClause(insSeg('It is held most at ' + insAnd(lv.slice(0, 3).map(function (n) { return n.k; })) + '.', lv.slice(0, 3).map(function (n) { return 'NODES.' + n.i + '.k'; }), 'mine'), 0));
 else
 cl.push(insClause(insSeg('No address carrying it holds charge yet.', ['gap:charge'], 'gap'), 0));
-var lean = (v - p) * 5 > 0 ? 'It leans toward being held: more is held than installed.'
-: ((v - p) * 5 < 0 ? 'It leans toward ' + c.opp + ': more is installed than held.' : 'Held and installed sit level.');
-if (v > 0 || p > 0)
-cl.push(insClause(insSeg(lean, ['S.charge.' + c.nm, 'S.replace.' + c.nm], 'mine'), 1));
-var sabs = insFetSabs(r, c.nm);
 if (sabs.length)
-cl.push(insClause(insSeg('The patterns that run on it, ' + insAnd(sabs.slice(0, 2).map(function (s) { return insBase(s); }).concat(sabs.length > 2 ? ['others'] : []))
-+ ', draw on that charge.', sabs.slice(0, 2).map(function (s) { return 'r.sabs:' + s.nm; }), 'mine'), 2));
+cl.push(insClause(insScopeSeg((sabs.length === 1 ? 'The pattern that runs on it: ' : 'The patterns that run on it: ')
++ insAnd(sabs.map(function (s) { return insBase(s); })) + '.', sabs.map(function (s) { return 'r.sabs:' + s.nm + '.w'; })), 0));
+else
+cl.push(insClause(insSeg('No saboteur runs on it yet.', ['gap:sabs'], 'gap'), 0));
 insEvHow(ev).forEach(function (x) { cl.push(x); });
-return insPack(INS_HEAD[1], cl, INS_MAX[1]);
-}
-function insDistorted(list) {
-var seen = {}, out = [];
-list.forEach(function (n) { var d = n && n.d && insOk(n.d) ? insLow1(n.d) : ''; if (d && !seen[d]) {
-seen[d] = 1;
-out.push({ d: d, i: n.i });
-} });
-return out;
-}
-function insP3Fet(c, r, rel, safe, ev) {
-if (safe)
-return insSafeP3();
-var cl = [], ds = insDistorted(insFetHeld(c)).slice(0, 4);
-if (ds.length)
-cl.push(insClause(insSeg('Where it is held, it can show up as ' + (ds.length > 2 ? 'things like ' : '') + insAnd(ds.map(function (x) { return x.d; })) + '.', ds.map(function (x) { return 'NODES.' + x.i + '.d'; }), 'book'), 0));
-else
-cl.push(insClause(insSeg('No address carrying it holds charge yet, so there is nothing of it to see in a day.', ['gap:charge'], 'gap'), 0));
-if (ev && ev.length)
-insEvAsk(ev).forEach(function (x) { cl.push(x); });
-else if (ds.length)
-cl.push(insClause(insModelOnly(), 1));
-if (rel.ok) {
-var f = rel.first;
-cl.push(insClause(insSeg('A release at ' + f.k + ' is available.', ['NODES.' + f.i + '.k'], 'offer', { place: true }), 1));
-}
-else
-cl.push(insClause(insSeg('No address carrying it holds charge yet, so a release has nothing to open.', ['gap:release'], 'gap'), 2));
-cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.', ['model:door'], 'model'), 0));
-return insPack(INS_HEAD[2], cl, INS_MAX[2]);
+return insPack(insHeadFor({ kind: 'fet' }, 1), cl, INS_MAX[1]);
 }
 function insSabsAt(r, i) {
 return insByW((r.sabs || []).filter(function (s) { return leaves(s).some(function (n) { return n.i === i; }); }));
@@ -14778,6 +14760,24 @@ if (safe || !rel || !rel.ok)
 return [];
 return [insClause(insSeg(lead + ' ' + INS_INV_ROOM, ['model:release'], 'model'), 1)];
 }
+function insPolesFet(c, rel, safe) {
+var cl = [], v = S.charge[c.nm] || 0, p = S.replace[c.nm] || 0;
+cl.push(insClause(insSeg('Installed, ' + c.opp + ' is in place where ' + c.nm + ' sat.', ['CHILD.' + c.nm + '.opp', 'model:installed'], 'model'), 0));
+if (c.sub && c.sub.length) {
+c.sub.filter(function (f) { return f.val === 'wanted'; }).concat(c.sub.filter(function (f) { return f.val !== 'wanted'; })).forEach(function (f) {
+var t = f.nm + (f.val === 'wanted' ? ' is the form you want: it passes. ' : ' is the form that holds. ') + f.d;
+cl.push(insClause(insSeg(t, ['CHILD.' + c.nm + '.sub.' + f.nm + '.d'], 'model', { place: INS_BODYWORD.test(t) }), 0));
+});
+}
+else
+cl.push(insClause(insSeg('Held, ' + c.nm + ' builds charge at its address.', ['CHILD.' + c.nm + '.nm', 'model:held'], 'model'), 0));
+var lean = (v - p) * 5 > 0 ? 'It leans toward being held: more is held than installed.'
+: ((v - p) * 5 < 0 ? 'It leans toward ' + c.opp + ': more is installed than held.' : 'Held and installed sit level.');
+if (v > 0 || p > 0)
+cl.push(insClause(insSeg(lean, ['S.charge.' + c.nm, 'S.replace.' + c.nm], 'mine'), 0));
+insInvRoom('Where ' + c.nm + ' is held, a release may make room for ' + insLow1(c.opp) + '.', rel, safe).forEach(function (x) { cl.push(x); });
+return cl;
+}
 function insInvFet(c, rel, safe) {
 var cl = [insInvFetSeg(c, true)];
 if (safe)
@@ -14842,7 +14842,7 @@ at = hit.length ? insInvAt(f0, hit) : null;
 }
 else if (sel.kind === 'fet') {
 var c = CHILD.filter(function (x) { return x.nm === sel.nm; })[0];
-cl = c ? insInvFet(c, rel, safe) : insInvGap('No opposite is on file for this child emotion yet.');
+cl = c ? insPolesFet(c, rel, safe) : insInvGap('No opposite is on file for this child emotion yet.');
 at = insInvAt(c, ev);
 }
 else if (sel.kind === 'addr' || (sel.kind === 'atom' && sel.i != null)) {
@@ -14855,7 +14855,7 @@ else
 cl = insInvGap(insCap1(insKindNoun(sel.kind)) + ' has no opposite on file, so there is nothing to show here yet.');
 if (at && at.length && !cl.every(function (x) { return x.s.kind === 'gap'; }))
 at.forEach(function (x) { cl.push(x); });
-return insPack(INS_HEAD[4], cl, INS_MAX[4]);
+return insPack(insHeadFor(sel, 4), cl, INS_MAX[4]);
 }
 function insOwnIds(sel, r) {
 if (INS_LIST[sel.kind]) {
@@ -14900,7 +14900,7 @@ if (sel.kind === 'fet') {
 var c = CHILD.filter(function (x) { return x.nm === sel.nm; })[0];
 if (!c)
 return null;
-return [insP1Fet(c, r, ev), insP2Fet(c, r, g, ev), insP3Fet(c, r, rel, safe, ev), insP4Fet(c, r, g)];
+return [insP1Fet(c, r, ev), insP2Fet(c, r, g, ev), insSafeP3(), null];
 }
 if (sel.kind === 'addr') {
 var n = BY[sel.i];
@@ -14960,16 +14960,19 @@ if (ai >= 0)
 fig = fmtPct('archetype', archExpr(ai));
 }
 var title = insTitle(sel, r);
+var c0 = sel.kind === 'fet' ? CHILD.filter(function (x) { return x.nm === sel.nm; })[0] : null;
 var order = o.safe ? [2, 0, 1, 3, 4] : [0, 1, 2, 3, 4];
+if (sel.kind === 'fet')
+order = o.safe ? [2, 0, 1, 4] : [0, 1, 4];
 var pages = order.map(function (j, i) {
-return { key: insSelKey(sel) + '#' + INS_REG[j], sel: sel, title: title, reg: INS_REG[j], paras: [paras[j]],
-aria: 'Page ' + (i + 1) + ' of ' + order.length + ', ' + INS_REG_NAME[j] + ', ' + title,
-tip: 'Page ' + (i + 1) + ': ' + INS_REG_NAME[j] + ' of ' + title };
+return { key: insSelKey(sel) + '#' + INS_REG[j], sel: sel, title: title, reg: INS_REG[j], name: insRegNameFor(sel, j), paras: [paras[j]],
+aria: 'Page ' + (i + 1) + ' of ' + order.length + ', ' + insRegNameFor(sel, j) + ', ' + title,
+tip: 'Page ' + (i + 1) + ': ' + insRegNameFor(sel, j) + ' of ' + title };
 });
-var quoted = paras.some(function (p) { return p.segs.some(function (s) { return s.kind === 'quote'; }); });
+var quoted = paras.some(function (p) { return p && p.segs.some(function (s) { return s.kind === 'quote'; }); });
 var mode = quoted ? 'personal-and-energetic' : (insOwnIds(sel, r).length ? 'energetic-only' : 'canon-only');
 return { ok: true, safe: !!o.safe, id: { key: insSelKey(sel), title: title, kindWord: kindWord, fig: fig,
-over: !!(obj && obj.over) }, pages: pages, rel: insightRelease(sel, r, o), scope: k.sc, mode: mode };
+over: !!(obj && obj.over), pair: c0 ? [c0.opp, c0.nm] : null }, pages: pages, rel: insightRelease(sel, r, o), scope: k.sc, mode: mode };
 }
 function insightText(paras, speakOnly) {
 return paras.map(function (p) {
@@ -16480,7 +16483,7 @@ p.who.born.timeUnknown = !!o.who.born.timeUnknown;
 }
 }
 if (o.ui && typeof o.ui === 'object') {
-['quiet', 'model', 'tone', 'voice', 'harmonic', 'buzz', 'restoff', 'practitioner', 'sfx', 'sfxoff', 'onboarded', 'tutorialSeen', 'paidWelcomed', 'studio', 'qpgbin'].forEach(function (k) {
+['quiet', 'model', 'tone', 'voice', 'harmonic', 'buzz', 'restoff', 'practitioner', 'sfx', 'sfxoff', 'onboarded', 'tutorialSeen', 'paidWelcomed', 'studio', 'qpgbin', 'tonePicked'].forEach(function (k) {
 if (o.ui[k] !== undefined)
 p.ui[k] = !!o.ui[k];
 });
@@ -32668,7 +32671,7 @@ srcLineDeclined: srcLineDeclined, srcLineCanon: srcLineCanon, srcGoodLine: srcGo
 SRC_LINE_KIND: SRC_LINE_KIND, SRC_LINE_RULE: SRC_LINE_RULE, SRC_LINE_ALL: SRC_LINE_ALL,
 insightRead: insightRead, insightRelease: insightRelease, insightResolve: insightResolve,
 insKids: insKids, insMarkKey: insMarkKey, insMarkSel: insMarkSel, insMarkLive: insMarkLive, insightReleaseSet: insightReleaseSet,
-insightText: insightText, INS_HEAD: INS_HEAD, INS_MAX: INS_MAX, INS_LIST: INS_LIST, INS_REG: INS_REG, INS_REG_NAME: INS_REG_NAME, INS_INV_BAN: INS_INV_BAN,
+insightText: insightText, INS_HEAD: INS_HEAD, INS_MAX: INS_MAX, INS_LIST: INS_LIST, INS_REG: INS_REG, INS_REG_NAME: INS_REG_NAME, INS_FET_NAME: INS_FET_NAME, insHeadFor: insHeadFor, insRegNameFor: insRegNameFor, INS_INV_BAN: INS_INV_BAN,
 INS_WORD: INS_WORD, INS_CAP: INS_CAP, patFam: patFam, patSeat: patSeat, leaves: leaves,
 insTogether: insTogether, insightEvidence: insightEvidence, insightScope: insightScope, insightPatternCascade: insightPatternCascade,
 insightConversationContext: insightConversationContext, insightConversationAnswer: insightConversationAnswer,

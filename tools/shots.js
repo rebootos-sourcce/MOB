@@ -58,18 +58,7 @@ const TABS=[['discover',0],['imprints',15],['summary',1],['field',2],['energy',3
     so every shot above is already Snow and the one extra shot is the other
     lighting, Dark, taken through its own button the same honest way. The
     switch still has to change the body or the run fails. */
- const bg=()=>p.evaluate(()=>getComputedStyle(document.body).backgroundColor);
- const was=await p.evaluate(()=>S.theme), other=was==='snow'?'dark':'snow';
- const fromPx=await bg();
- const clicked=await p.evaluate(o=>{
-  const b=[...document.querySelectorAll("#themes button")].find(x=>new RegExp('^'+o,'i').test(x.getAttribute("aria-label")||x.textContent));
-  if(!b)return false; b.click(); return true;},other);
- if(!clicked){console.error('no '+other+' button found in #themes');process.exit(1);}
- await p.waitForTimeout(800);
- const toPx=await bg();
- if(fromPx===toPx){console.error('theme did not change: body stayed '+fromPx);process.exit(1);}
- await p.waitForTimeout(600);
- await p.screenshot({path:`${OUT}/${W}-${other}.png`});
- console.log('wrote '+(TABS.length+2)+' shots to '+OUT+'  '+was+' '+fromPx+' -> '+other+' '+toPx+(errs.length?'  JS ERRORS: '+errs.join(' | '):'  no JS errors'));
+ /* RULE 282: Snow is the only lighting, so there is no second lighting to switch to and no extra shot. */
+ console.log('wrote '+(TABS.length+1)+' shots to '+OUT+(errs.length?'  JS ERRORS: '+errs.join(' | '):'  no JS errors'));
  await b.close();
 })();

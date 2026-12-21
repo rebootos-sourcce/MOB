@@ -2008,7 +2008,6 @@ var AV_CSS=[
  '.avs-sb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:0 18px;border-radius:999px;border:1px solid transparent;background:none;color:var(--mid);font:inherit;font-size:15px;cursor:pointer}',
  '.avs-sb:hover{color:var(--ink)}',
  '.avs-sb.av-on{background:var(--panel-2);border-color:var(--edge-2);color:var(--ink)}',
- 'body.punch .avs-subs,body.punch .avs-sb.av-on{border-color:transparent}',
  /* the tags across the whole avatar, round LV, where the one line sat.
     Compact rows, one a seat, each a door back to that ring. */
  '.avh-tagsum{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 0}',
@@ -2020,7 +2019,6 @@ var AV_CSS=[
  '.avh-tsg-nm{font-weight:600;color:var(--c)}',
  '.avh-tsg-t{font-style:normal;color:var(--mid);padding:2px 8px;border-radius:999px;background:var(--panel-2)}',
  '.avh-tsg-more{color:var(--dim)}',
- 'body.punch .avh-tsg{border-color:transparent}',
  /* the hero */
  '.avh-orbit{fill:none;stroke:var(--edge-2);stroke-width:.3;stroke-dasharray:.5 1.5}',
  '.avh-halo{fill:none;stroke-width:.4;opacity:.7}',
@@ -2193,11 +2191,9 @@ var AV_CSS=[
  '.avs-ed .st-hl{border-color:color-mix(in srgb,var(--c) 55%,transparent)}',
  '.avs-ed:focus-within .st-hl{border-color:var(--c)}',
  '.avs-ed .st-ta:focus{border-color:transparent}',
- 'body.punch .avs-ed .st-hl{border-color:transparent;box-shadow:inset 3px 0 0 var(--c)}',
  '.avs-col .av-live .av-tags{margin:8px 0 0}',
  '.avs-col .av-live .av-p{font-size:14px;margin:8px 0 0}',
  '.avs-said{font-size:16px;line-height:1.6;color:var(--ink);margin:0;padding:12px 14px;border-radius:var(--r-s);background:var(--sunk);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}',
- 'body.punch .avs-said{border-color:transparent}',
  /* the tags. Each is two presses in one pill: the word finds its stories and
     the cross takes it off, and both are a full tap high. A replacement state
     wears the seat's colour, a pattern to release wears none. */
@@ -2206,7 +2202,6 @@ var AV_CSS=[
  '.avt-one{display:inline-flex;align-items:stretch;border-radius:999px;border:1px solid var(--edge-2);background:var(--sunk)}',
  '.avt-one.avt-emb{border-color:color-mix(in srgb,var(--c) 70%,transparent)}',
  '.avt-one.av-on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--sunk))}',
- 'body.punch .avt-one{border-color:transparent}',
  '.avt-t{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap);padding:0 2px 0 14px;background:none;border:0;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;border-radius:999px 0 0 999px}',
  '.avt-emb .avt-t{color:var(--c)}',
  '.avt-t b{font-family:var(--num);font-weight:500;font-size:13px;color:var(--mid);min-width:14px;text-align:center}',
@@ -2400,7 +2395,6 @@ var AV_CSS=[
  '.avp-sb.av-on{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}',
  '.avp-say{margin:0;font-size:14px;color:var(--mid)}',
  '.avp-say b{color:var(--ink);font-weight:600;margin-right:4px}',
- 'body.punch .avp-blk,body.punch .avp-read{border-color:transparent}',
  '@media (max-width:1100px){.avp{grid-template-columns:minmax(0,1fr)}.avp-fig{max-width:520px}}',
  '@media (max-width:600px){.avi{justify-content:flex-start}.avi-ed{grid-template-columns:minmax(0,1fr)}.avp-sl{font-size:17px}.avp-vl{font-size:16px}}'].join('\n');
 function avCss(){

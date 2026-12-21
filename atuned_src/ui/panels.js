@@ -716,163 +716,38 @@ if(typeof paintTabEdge==='function')paintTabEdge();
    the four depths are its presets now, behind its Depth circle. Their icons
    and their definitions went with them to ui/fieldbar.js, which loads before
    this file, so nothing here reaches forward for them. */
-/* The three themes were three text buttons and took more width than the
-   tab bar. A crescent for dark, a six point flake for snow, and for punch
-   a circle with one half solid. Punch is the one place a fill is the
-   message rather than a decoration: the theme is the absence of outlines,
-   so the icon says it by being half solid. */
-const THEMEICON={
- dark:'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z',
- snow:'M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 7l-2.6-2.6M12 7l2.6-2.6M12 17l-2.6 2.6M12 17l2.6 2.6',
- punch:'M12 4a8 8 0 0 1 0 16zM12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0',
- /* a pane at an angle with light coming off its edge. the one glyph that says
-    refraction rather than blur. */
- glass:'M5.5 7.2l9-3.2v12.8l-9 3.2zM14.5 4l4 2.4v11.2l-4 2.4M5.5 7.2L9.6 9.4',
- /* the same pane, lit from the front rather than from behind */
- glasswhite:'M5.5 7.2l9-3.2v12.8l-9 3.2zM14.5 4l4 2.4v11.2l-4 2.4M19 3l2.4 2.4M21 7.6l1.6-1.6',
- /* the same pane, lit from the front under a cool sky: the rays of Glass white
-    become a ring, one round mark standing still in the corner. Ring, not fill. */
- glassblue:'M5.5 7.2l9-3.2v12.8l-9 3.2zM14.5 4l4 2.4v11.2l-4 2.4M22 4.2a1.6 1.6 0 1 0-3.2 0a1.6 1.6 0 1 0 3.2 0',
- /* three flat planes, no bevel, no light. The mark is the position. */
- flat:'M3.5 5.5h7v7h-7zM13.5 5.5h7v4h-7zM13.5 12.5h7v6h-7zM3.5 15.5h7v3h-7z',
- /* a white field with a solid block set into it, which is the whole of Lumen:
-    the ground is paper and everything that carries reading is a black panel
-    standing on it. */
- lumen:'M3 3h18v18H3zM8 8h8v8H8z'};
-/* FOUR LIGHTINGS. Glass is the fourth, and it is the one aimed forward: the
-   direction the field is moving for 2027 and 2028 is holographic
-   skeuomorphism, which is refraction and real elevation rather than the blur
-   and white hairline everybody shipped in 2020. */
-/* ONE LIST AND ONE SETTER, because the settings surface shows the same four
-   and a second copy of a list of lightings is a list that will drift. */
-/* SIX, on the owner's ruling. Glass on white is the same material under a
-   different sun. Flat is the opposite position to all five others: no bevel,
-   no blur, no shadow, and colour doing the work a material was doing. */
-/* SEVEN. Lumen is the owner's, and it is the only two tone one: white chrome,
-   black panels, the text on top of the black. */
-/* EIGHT. Glass blue is Glass white with its neutral greys moved from warm
-   cream toward blue, and he chose it from the palette board on 18 November:
-   "Let's go with B. For the palette. And let's add that as a new light mode."
-   It is a lighting of its own and Glass white is not touched.
+/* SNOW IS THE ONLY LIGHTING, rule 282, his words: "The other light models are
+   going to come out. We're going to keep snow... There is no more cream."
+   Dark, Punch, Glass, Glass white, Glass blue, Flat and Lumen are gone, with
+   their rules, their menu and their branches. There is no picker: one lighting
+   is not a choice. A dark lighting comes later, designed from Snow, and will
+   come back as a second entry here and not as a revival of the old ones.
 
-   THE THIRD COLUMN IS WHAT THE ENTRY SAYS WHEN IT IS HOVERED OR HELD, one
-   short sentence a person can use to choose by. The bar's entries are marks
-   with no words, so a mark never stands alone: the name is the tooltip's
-   header and this is its body, through the one tooltip (ui/tip.js). Every
-   lighting has one, not only the new one, because a picker where seven marks
-   explain themselves and one does not is a picker with a hole in it. */
-const LIGHTINGS=[
- ['dark','Dark','Dark panels on a dark ground, with pale ink.'],
- ['snow','Snow','Pale panels around a dark stage, with dark ink.'],
- ['punch','Punch','Solid blocks of colour, with no outlines.'],
- ['glass','Glass','Dark frosted panels with a bright edge.'],
- ['glasswhite','Glass white','Pale frosted panels with a warm paper tint.'],
- ['glassblue','Glass blue','Pale frosted panels with a cool blue tint.'],
- ['flat','Flat','Plain flat planes, with no blur and no shadow.'],
- ['lumen','Lumen','A white frame with black panels and light text on them.']];
-/* GLASSWHITE_KIN, in ui/component.js, names the lightings whose body carries
-   the glasswhite class: Glass blue is Glass white with other neutrals, so
-   every rule and every canvas check that already reads glasswhite keeps
-   working on it, and the glassblue class only overrides colour. */
-/* THE LIGHTING A DEVICE OPENS IN IS SNOW, 18 December, rule 149, his words:
-   "Let's go with the color white that we've been using for this design.
-   We're not using anything from the website." Snow is that white page, so a
-   device that has never chosen a lighting opens in it. Every load opened in
-   Dark before this, because a choice was never kept: S.theme starts at
-   'dark' (engine/core.js) and nothing wrote the choice down. Now a choice
-   from the menu is a device fact in the browser's own store, source.lighting,
-   the same kind of fact as source.tab above and kept the same way: never in
-   the record, and a store that is blocked or throws costs the memory and
-   never the start up. A person who chose a lighting keeps it; the boot's own
-   call (ui/ui.js, the 'lighting' step) passes boot so it never writes the
-   default down as though it had been chosen. */
+   THE SETTING STAYS READABLE AND NEVER WRITABLE TO ANYTHING BUT SNOW. A device
+   that stored one of the removed lightings under source.lighting (LIGHT_KEY)
+   is read as Snow with no error, and the stale value is cleared the first time
+   it is seen, so the store never names a lighting that does not exist. */
+const LIGHTINGS=[['snow','Snow','Pale panels around a dark stage, with dark ink.']];
 var LIGHT_KEY='source.lighting', LIGHT_HOME='snow';
 function lightKnown(k){return LIGHTINGS.some(function(t){return t[0]===k;});}
 function lightRead(){
  try{
   if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return null;
-  var k=STORE.get(LIGHT_KEY); return lightKnown(k)?k:null;
+  var k=STORE.get(LIGHT_KEY);
+  if(k!=null&&k!==LIGHT_HOME){ try{ if(STORE.del)STORE.del(LIGHT_KEY); else if(STORE.remove)STORE.remove(LIGHT_KEY); else STORE.set(LIGHT_KEY,LIGHT_HOME); }catch(e){} }
+  return lightKnown(k)?k:null;
  }catch(e){ return null; }}
-function lightKeep(k){
- try{
-  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||!lightKnown(k))return;
-  STORE.set(LIGHT_KEY,k);
- }catch(e){}}
+function lightKeep(k){}
+/* ANY ARGUMENT IS SNOW. A caller that still names a removed lighting gets Snow,
+   silently. */
 function setLighting(k,boot){
- S.theme=k;
- if(!boot)lightKeep(k);
- ['snow','punch','glass','glasswhite','glassblue','flat','lumen'].forEach(function(c){
-  document.body.classList.toggle(c,k===c||(c==='glasswhite'&&GLASSWHITE_KIN.indexOf(k)>=0));});
- /* the bar's menu and the main menu's lighting on a phone, GF: one list, two
-    doors, one setter, so both say the same lighting is on */
- ['themes','navthemes'].forEach(function(id){var seg=$(id);
-  if(seg)seg.querySelectorAll('button').forEach(function(x,j){
-   x.setAttribute('aria-pressed',LIGHTINGS[j]&&LIGHTINGS[j][0]===k);});});
- /* the bar's button shows its icon only, round RB ("I just want the icon"),
-    so the lighting that is on is carried by its name for a screen reader and
-    its tooltip, and no longer printed beside the icon */
- var lb=$('lightbtn');
- if(lb){var e=LIGHTINGS.filter(function(t){return t[0]===k;})[0];
-  if(e){lb.setAttribute('aria-label','Lighting, '+e[1]); lb.title='Lighting, '+e[1];}}
+ S.theme=LIGHT_HOME;
+ document.body.classList.add('snow');
  rebuildSwatches(); render();
- /* THE AVATAR PAGE REPAINTS ONLY WHEN ASKED, and render() never asks: it is
-    drawn on setTab and on the intake's own presses (renderIntake, then
-    avRefresh). So a lighting changed while it was open left the ring and
-    the energy dials in the old lighting's seat colours, measured 21
-    November: in Snow the dials still carried Dark's hex and Radiance's
-    icon, drawn in Dark's pale ink, all but vanished on Snow's pale face.
-    avSig already keys on S.theme, so this only asks; it repaints when the
-    lighting moved and does nothing otherwise. */
+ /* THE AVATAR PAGE REPAINTS ONLY WHEN ASKED, and render() never asks, so the
+    ring and the energy dials are asked once here (avSig already keys on
+    S.theme, so this repaints only when something moved). */
  if(S.tab===TAB.INTAKE&&typeof avRefresh==='function')avRefresh();}
-LIGHTINGS.forEach(function(t,i){
- var b=document.createElement('button');b.type='button';
- b.setAttribute('aria-pressed',i===0);
- b.className='seg-i'; b.title=t[1]; b.setAttribute('aria-label',t[1]+' theme');
- /* the meaning, through the one tooltip: hover on a pointer, a held press on
-    a phone, where a tap still chooses the lighting (ui/tip.js, control()) */
- b.setAttribute('data-tip-t',t[1]); b.setAttribute('data-tip',t[2]);
- b.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">'
-  /* A MISSING ICON IS A MISSING ICON, NOT THE WORD UNDEFINED. Adding a seventh
-     lighting put the string "undefined" into a path attribute and the browser
-     logged a parse error on every boot, which the design gate caught. A
-     lighting with no mark now draws nothing and says so in the console once,
-     rather than shipping a broken path. */
-  +'<path d="'+(THEMEICON[t[0]]||'')+'"/></svg>';
- if(!THEMEICON[t[0]])b.setAttribute('data-noicon','1');
- b.addEventListener('click',function(){setLighting(t[0]);});
- $('themes').appendChild(b);
- /* THE SAME CHOICE IN THE MAIN MENU, GF. The mark and its name side by side,
-    because the menu has the width the bar's segmented row did not, and a
-    person choosing a lighting should not have to know which glyph is Lumen. */
- var nav=$('navthemes'); if(!nav)return;
- var n=document.createElement('button');n.type='button';
- n.setAttribute('aria-pressed',i===0);
- n.setAttribute('data-tip-t',t[1]); n.setAttribute('data-tip',t[2]);
- n.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="'
-  +(THEMEICON[t[0]]||'')+'"/></svg><span>'+esc(t[1])+'</span>';
- n.addEventListener('click',function(){setLighting(t[0]);});
- nav.appendChild(n);});
-/* ---- THE LIGHTING MENU ----
-   The three lighting buttons moved off the bar and into a menu on the owner's
-   ruling. The button names the lighting it is on, so the setting is still
-   readable at a glance without spending three navigation slots on it.
-
-   It closes on the backdrop, on escape and on a choice, and the choice closes
-   it because a person who has picked the lighting can see the result behind
-   the menu and does not need the menu any more. */
-(function(){
- var btn=$('lightbtn'), menu=$('lightmenu'); if(!btn||!menu)return;
- function shut(){menu.hidden=true; btn.setAttribute('aria-expanded','false');}
- function open(){menu.hidden=false; btn.setAttribute('aria-expanded','true');}
- btn.addEventListener('click',function(e){
-  e.stopPropagation(); if(menu.hidden)open(); else shut();});
- menu.addEventListener('click',function(e){
-  /* a lighting choice is the last thing this menu is for */
-  if(e.target.closest('button'))shut();
-  e.stopPropagation();});
- document.addEventListener('click',function(){if(!menu.hidden)shut();});
- document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'&&!menu.hidden){shut();btn.focus();}});})();
 /* ---- THE MAIN MENU ON A PHONE, GF in TASKS.md ----
    The folded bar opens and closes the tabs and the lighting under them, the
    class on .top is the whole state, and the head.html rules under the phone
@@ -881,14 +756,13 @@ LIGHTINGS.forEach(function(t,i){
    it for the reason the bar's own lighting menu does, the result is behind
    it. Escape closes it too, the same as every other menu here. */
 (function(){
- var top=document.querySelector('.top'), tog=$('navtog'), bar=$('tabbar'), lt=$('navthemes');
+ var top=document.querySelector('.top'), tog=$('navtog'), bar=$('tabbar');
  if(!top||!tog||!bar)return;
  function set(open){top.classList.toggle('navopen',open);
   tog.setAttribute('aria-expanded',open?'true':'false');}
  tog.addEventListener('click',function(){set(!top.classList.contains('navopen'));});
  bar.addEventListener('click',function(e){if(e.target.closest('[data-tabk]'))set(false);});
- if(lt)lt.addEventListener('click',function(e){if(e.target.closest('button'))set(false);});
- document.addEventListener('keydown',function(e){
+  document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&top.classList.contains('navopen')){set(false);tog.focus();}});})();
 /* ---- THE WORDMARK GOES HOME ----
    Home is where the app opens on the owner's ruling, and it is what clicking
