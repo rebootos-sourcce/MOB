@@ -75,7 +75,7 @@ const state = pg => pg.evaluate(() => ({
 }));
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 
   /* ---- a stranger, on the real address, with the flag ---- */
   for (const url of ['https://atuned.world/atuned.html?dev=1', 'https://www.atuned.world/atuned.html?dev=1&graph=1',
