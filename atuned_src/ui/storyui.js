@@ -1666,6 +1666,7 @@ function stImpsRender(){
  stImpsSwitch(STV.imps);
  stVaultCount();
  stRelPanel();
+ if(typeof impRoomPaint==='function')impRoomPaint();
  var sm=document.getElementById('impsmp');
  if(sm){ sm.innerHTML=typeof summaryPanelHtml==='function'?summaryPanelHtml():'';
   if(sm.innerHTML&&typeof summaryPanelWire==='function')summaryPanelWire(sm); }}
@@ -1673,7 +1674,7 @@ function stImpsRender(){
    sits in the document asserting a stale reading. The drill's column goes
    with it, since imp-sel is this page's alone. */
 function stImpsClear(){
- ['imp','impvault','impbar','strelqr','strel','impsmp'].forEach(function(id){
+ ['imp','imprail','impvault','impbar','strelqr','strel','impsmp'].forEach(function(id){
   var e=document.getElementById(id); if(e&&e.innerHTML)e.innerHTML='';});
  document.body.classList.remove('imp-sel');}
 
@@ -3904,7 +3905,15 @@ function srcChatCur(turn,heard,q,ask){
      weight registered and the guess at the place follow it exactly as
      before, through the same checks; any other turn keeps the word. */
   var own=srcPeerStanceNow(); own=own&&own.all(c.words)?own.line:''; ownLead=own;
-  var lead=own||(w?srcMirror(w):'');
+  /* NEVER THE TAPE RECORDER, 21 December, the owner's order "start warm
+     and friendly" (TALKFIX step 1.3). With no clause of his to say back, the
+     lead was srcMirror's 'You said “sad”.', a log line that asks nothing and
+     is what he heard whenever the written reply was late, held or refused.
+     It is a warm line from SRC_WARM_ASK now, or from SRC_WARM_HEARD where a
+     question does not belong (he asked to vent or pass, a place is about to
+     be said, or he already told a long story and "What happened?" would be
+     asking for it again). srcMirror is kept for the count line below. */
+  var lead=own||(w?srcWarmLead(said,quiet||fact):'');
   var line=((lead?lead+' ':'')+(fact?'It lands '+srcPlace(c.band)+'.':'')).trim();
   if(!srcVetSay(line,ctx,c.seat).ok)line=lead;
   /* the same word said again is said back with how often, and only when
@@ -3987,6 +3996,19 @@ var SRC_GOOD_SAID={};
    goes through the one check (srcLineOk, srcVetLine) and is dropped if it
    fails. No why, no feeling named, no claim. Fixed words, so the voice
    server may speak them (srcVoiceFixed). */
+/* THE DEVICE'S OWN WARM LEAD, 21 December (TALKFIX step 1.3). A short fixed
+   set, each one a few plain words a friend says first and, in the first
+   list, one open question about what he just said. No feeling is named, so
+   none can be one he did not name, and every line passes the one check as it
+   stands (tests/srcline.js holds both lists). They go round the lines least
+   recently said, so two turns running never get the same one, and they are
+   fixed words, so the voice keeps them on the device (srcVoiceFixed). */
+var SRC_WARM_ASK=['That sounds hard. What happened?','Oof. What’s going on?','I’m here. What happened?','That’s a lot. Want to tell me about it?'];
+var SRC_WARM_HEARD=['That sounds hard.','Oof.','I’m here.','That’s a lot.'];
+function srcWarmLead(said,noAsk){
+ var u=srcLatestUserTurn(), long=!!u&&String(u.t||'').split(/\s+/).filter(Boolean).length>8;
+ var pool=srcLineKeep(noAsk||long?SRC_WARM_HEARD:SRC_WARM_ASK,srcTalkCtx());
+ return pool.length?srcPick(pool,said||[]):'';}
 var SRC_CURIOUS_PAST=['What happened then?','What did you do next?','What happened right before that?'];
 var SRC_CURIOUS_NOW=['When did that start?','When was the last time?','What’s that like day to day?'];
 var SRC_CURIOUS=SRC_CURIOUS_PAST.concat(SRC_CURIOUS_NOW);
@@ -4201,7 +4223,7 @@ function srcChatNote(cur){
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
  generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false,
- reasons:{},routes:{}};
+ reasons:{},routes:{},quiet:[]};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
 var SRC_TIMING={active:null,samples:[],recognition:[],n:0};
@@ -4347,7 +4369,7 @@ function srcModelRouteCount(code){
  var k=allowed.indexOf(code)>=0?code:'route_ineligible';SRC_MODEL.routes[k]=(SRC_MODEL.routes[k]||0)+1;
 }
 /* voice is how each line the voice was asked for ended (stSrcSpeak, fin) */
-function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SRC_MODEL.recoveryReady,consent:srcModelConsentNow(),routes:Object.assign({},SRC_MODEL.routes),outcomes:Object.assign({},SRC_MODEL.reasons),voice:Object.assign({},SRC_VOICE.why),voiceRoute:Object.assign({},SRC_VOICE_ROUTE),nod:Object.assign({},typeof SRC_NOD!=='undefined'?SRC_NOD.why:{})};}
+function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SRC_MODEL.recoveryReady,consent:srcModelConsentNow(),routes:Object.assign({},SRC_MODEL.routes),quiet:SRC_MODEL.quiet.map(function(x){return {k:x.k,why:x.why};}),outcomes:Object.assign({},SRC_MODEL.reasons),voice:Object.assign({},SRC_VOICE.why),voiceRoute:Object.assign({},SRC_VOICE_ROUTE),nod:Object.assign({},typeof SRC_NOD!=='undefined'?SRC_NOD.why:{})};}
 /* A YES KEPT IN THE BROWSER IS NOT READ, ruling 262, 18 December. devGet
    ('srcModel') still holds a yes in every browser where someone pressed Send
    my words before the switch came off, and the switch was the only way to
@@ -4367,7 +4389,22 @@ function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.
 function srcModelCappedNow(){
  return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}
 function srcModelTell(k,line,why){
- if(SRC_MODEL.told[k])return; SRC_MODEL.told[k]=1; status(line,'fail',why);}
+ if(SRC_MODEL.told[k])return; SRC_MODEL.told[k]=1;
+ /* A FRIEND DOES NOT PRINT ITS PLUMBING, 21 December, the owner's order
+    "start warm and friendly" (TALKFIX step 1.2). A reply that timed out, was
+    refused, was held by the line check, or had no server to answer put a red
+    bar and the refuse beep under a conversation: "This reply is from this
+    device.", a log line in the middle of talk, and what he heard was already
+    the device's warm line. Those four are kept where whoever has to fix them
+    reads them, srcModelRouteSummary's quiet list, the outcome tally and the
+    console, and are not drawn or sounded. What a person can act on still
+    speaks: the month's replies used up (cap) and a turn too long for one
+    reply (long). The Talk test panel (ui/talktest.js) writes its own results
+    and never came through here. */
+ if(/^fail:/.test(k)||k==='held'||k==='off'||k==='provider'){
+  SRC_MODEL.quiet.push({k:k,line:line,why:why||''}); if(SRC_MODEL.quiet.length>20)SRC_MODEL.quiet.shift();
+  try{console.info('[talk] '+k+': '+line);}catch(e){} return;}
+ status(line,'fail',why);}
 /* A WRITTEN REPLY THAT DID NOT LAND SAYS WHICH WAY, 18 December: the class
    on the bar in one sentence, the server's own word behind it on hover and
    tap (srcModelFail, engine/srcmodel.js; srcfail: in engine/data/gloss.js).
@@ -4706,7 +4743,13 @@ function srcModelLand(ticket,mt,r){
  /* a reply that breaks the claims binding, or states something about the
     person its own citations do not carry, is held before anything else reads
     it: no repair, no echo pass, no voice. The device's own line stands. */
- var held=r.ok&&ticket.claims?srcClaimsVerdict(r.raw,ticket.claims,ticket.evidenceTurns,{verdicts:SRC_VERDICTS,past:srcPastEntries()}):'';
+ /* ONE BAD SENTENCE, NOT THE WHOLE REPLY, 21 December (srcClaimsTrim,
+    engine/qcheck.js): a sentence whose claim the citation does not carry is
+    cut out and the rest is read on, so a good question beside it is still
+    asked. The kept words go through every check below as the whole line. */
+ var trim=r.ok&&ticket.claims?srcClaimsTrim(r.raw,ticket.claims,ticket.evidenceTurns,{verdicts:SRC_VERDICTS,past:srcPastEntries()}):null;
+ var held=trim?trim.reason:'';
+ if(trim&&!held&&trim.text!==r.line)r.line=trim.text;
  if(held){srcModelReason(held);srcModelTell('held',SRC_MODEL_SAY.held);}
  var line=!held&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(row.mRecovery&&line){
@@ -6780,7 +6823,9 @@ function stVaultRows(){
  return Object.keys(by).map(function(id){return {n:BY[+id],lines:by[id],t:first[id]||''};})
   .sort(function(a,b){return String(b.t).localeCompare(String(a.t))||b.lines-a.lines;});}
 function stVaultCount(){
- var e=document.getElementById('stvn'); if(e){var n=stVaultRows().length; e.textContent=n?String(n):'\u2013';}}
+ var e=document.getElementById('stvn'); if(e){
+  /* THE PATTERNS RUN, NOT THE ADDRESS COUNT, rule 176: the vault's number is the total lines said across what was released */
+  var n=stVaultRows().reduce(function(a,v){return a+v.lines;},0); e.textContent=n?String(n):'\u2013';}}
 function stVaultPaint(hd,box){
  var rows=stVaultRows();
  hd.textContent='Released';
@@ -6964,6 +7009,14 @@ function stPaceFld(pre){
 /* the two sound cells, each behind the same gate that decides whether it can
    play at all, so a browser with no audio prints neither */
 function stToneCan(){return typeof accTog==='function'&&typeof bedCan==='function'&&bedCan();}
+/* AUDIO STARTS ON (owner rule 174), through the one preference and not a restyled button: the first time a
+   record reaches a page that carries the switch, and only if nobody has ever set its tone (uiSet marks
+   ui.tonePicked on every write of it), ui.tone reads on. Held in memory and saved with the next save of
+   anything, so opening a page writes nothing and a person's own choice is never overwritten. ui.qpgbin notes
+   it was offered. The Quick page and the Imprints Release plate both call this one function. */
+function stToneDefault(){
+ if(typeof CURP!=='undefined'&&CURP&&(!CURP.ui||(CURP.ui.qpgbin===undefined&&!CURP.ui.tonePicked))&&stToneCan()){
+  if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}}
 function stVoiceCan(){return typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan();}
 function stSoundFlds(pre){
  return (stToneCan()?stSwFld('tone','Audio','Binaural tone',pre+'tone',typeof relToneOn==='function'&&relToneOn()):'')
@@ -7071,6 +7124,48 @@ function stQrPanel(){
 addEventListener('click',function(e){
  var b=e.target&&e.target.closest?e.target.closest('#stqrlaunch'):null;
  if(b){ e.preventDefault(); stQrPanel(); }});
+/* ===========================================================================
+   THE RELEASE COLUMN, IMPRINTS ROUND 11 (rules 164, 165, 170, 173, 180, 182,
+   189, 193). Symmetrical: a Schedule box on top, rolled up until it is opened
+   (182), a hairline, then Release with the session's pattern count as a mark
+   and a number (165, 170), one card per pick with its share of that count on a
+   tinted chip and a red-edged circle to take it out (164, 170), the settings in
+   their own box, and the black Release now. Patterns is a fluid slider from 25
+   to 100 (180) that the session says as a total, divided across the picks the
+   way the Quick page divides its own (relDoseFor); Speed snaps to six hash
+   marks and prints none of their numbers (189, 193). The total and the
+   schedule live in STV, the session's own state, and nothing here is typed.
+   =========================================================================== */
+var IMP_SPEEDS=[0.5,0.75,1,1.25,1.5,2];
+function impRelTotal(){var t=Math.round(+STV.relTotal||100); return Math.max(25,Math.min(100,t));}
+function impShare(n,total){
+ n=Math.max(1,n|0);
+ /* 100 across the picks is what relOpen has always run (round of the plan's lanes); any other total divides the way the Quick page does */
+ return total===100?Math.max(1,Math.min(100,Math.round(100/n))):relDoseFor(n,total);}
+function impSnapPace(v){var b=IMP_SPEEDS[0]; IMP_SPEEDS.forEach(function(m){if(Math.abs(m-v)<Math.abs(b-v)||(Math.abs(m-v)===Math.abs(b-v)&&m>b))b=m;}); return b;}
+function impPaceTxt(v){return String(v).replace(/^0\./,'.')+'\u00d7';}
+function impPlain(k){return String(k).replace(/ \((Root|Sacral|Solar|Heart|Throat|3rd Eye|Crown)\)$/,'');}
+var IMP_DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function impSchedHtml(){
+ var open=!!STV.schedOpen, sc=STV.sched||{}, h='<div class="r11-sch" id="strsch" data-open="'+(open?1:0)+'">'
+  +'<button type="button" class="r11-schb" id="strschb" aria-expanded="'+open+'" title="Schedule ritual. Press to open it and pick a day and time.">'
+  +impIc('Cal')+'<span>Schedule ritual</span><span class="r11-chev">'+impIc('Chev')+'</span></button>';
+ if(open){
+  h+='<div class="r11-schp"><div class="r11-days" role="group" aria-label="Day">';
+  IMP_DAYS.forEach(function(d){h+='<button type="button" class="r11-day'+(sc.day===d?' on':'')+'" data-sday="'+d+'" aria-pressed="'+(sc.day===d)+'">'+d+'</button>';});
+  h+='</div><input type="time" class="r11-time" id="strstime" aria-label="Time" value="'+esc(sc.time||'')+'"></div>';}
+ return h+'</div><div class="r11-hr"></div>';}
+function impTotalMark(picks,total){
+ /* one arc per pick, in its own seat's colour: the pattern count as a mark and then the number (rule 170) */
+ var n=Math.max(1,picks.length), C=62.83, gap=3, arc=(C/n)-gap, g='';
+ picks.forEach(function(a,k){g+='<circle cx="13" cy="13" r="10" fill="none" stroke="'+(IMP_BRIGHT[a.b]||'#52D7A4')
+  +'" stroke-width="4" stroke-dasharray="'+Math.max(1,arc).toFixed(2)+' '+C+'" stroke-dashoffset="'+(-(k*C/n)).toFixed(2)+'" transform="rotate(-90 13 13)"/>';});
+ return '<svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="rgba(27,23,20,.08)" stroke-width="4"/>'
+  +(picks.length?g:'')+'</svg>'+total;}
+function impRingsHtml(a){
+ var col=(a&&typeof FLOW_MID!=='undefined'&&FLOW_MID[a.b])||'#2F6E92', R=[34,62,96,136,182,234], op=[.150,.128,.106,.084,.062,.040];
+ return '<svg class="r11-rings" aria-hidden="true" width="100%" height="100%"><svg x="100%" y="0" overflow="visible"><g transform="translate(-40 250)" fill="none" stroke="'+col+'" stroke-width="1">'
+  +R.map(function(r,i){return '<circle r="'+r+'" stroke-opacity="'+op[i].toFixed(3)+'"/>';}).join('')+'</g></svg></svg>';}
 function stRelPanel(){
  var e=document.getElementById('strel'); if(!e)return;
  /* QUICK RELEASE HAS ITS OWN CARD, 14 December, his words on the Imprints
@@ -7086,6 +7181,7 @@ function stRelPanel(){
     the rule Summary keeps, and #strelqr with it, so an empty red card
     never stands on another page. */
  if(S.tab!==TAB.IMPRINTS){ if(e.innerHTML)e.innerHTML=''; if(q&&q.innerHTML)q.innerHTML=''; return; }
+ stToneDefault();
  var M=stRelModel(), o='', draft=stReframeDraft();
  /* THE GRIP IS GONE, 27 November, and the rise with it. Beside the bank a
     Release that stood short under empty air was the dead zone the
@@ -7131,7 +7227,10 @@ function stRelPanel(){
     own card there is nothing in this frame to split, so the lockup that
     always named the column when Quick Release was absent names it always,
     and the hairline and eyebrow are gone rather than kept unused. */
- o+=stMark('r','Release','release','st-rlhd')
+ var r11T=impRelTotal(), r11N=M.sel.length, r11On=M.take.filter(function(a){return M.ask?ST_ASK.on[a.i]===true:true;});
+ o+=impSchedHtml()
+  +'<div class="r11-hd st-rlhd"><h3 class="r11-ttl">'+impIc('Rel')+'Release</h3>'
+  +'<span class="r11-cnt" title="'+r11T+' patterns this session'+(r11N>1?', divided across the '+r11N+' you picked':'')+'">'+impTotalMark(r11On,r11T)+'</span></div>'
   +'<div class="st-rlmid">';
  /* THE SENTENCE IS GONE, round of 29 October, his words: "get rid of the text
     that says nothing is held above the line yet." Run release still carries
@@ -7205,22 +7304,14 @@ function stRelPanel(){
    var tag=M.ask?'button':'div', attrs=M.ask
     ?(' type="button" class="st-rq" data-rq="'+a.i+'" data-addr="'+a.i+'" aria-pressed="'+on+'" aria-label="'+esc(nm)+'" title="'+esc(nm)+'"')
     :(' class="st-rq st-rq-set" data-addr="'+a.i+'" aria-pressed="true" title="'+esc(nm+'. Picked in your bank; it runs with this release.')+'"');
+   var bc=IMP_BRIGHT[a.b]||'#52D7A4', share=impShare(r11N,r11T);
    return '<li class="st-rq-wrap'+(why?' st-rq-av':'')+'"><'+tag+attrs+'>'
-    /* ONE MARK OPENS THE ROW, 13 December, the art direction pass on his
-       "the iconography and the symbols... everything has a different
-       language". The row opened on two symbols before the name: crNode's
-       seat medallion (a filled disc carrying the seat glyph and a weight
-       arc) and then this nerve mark, so the weight was drawn twice and the
-       seat said three times with its word and its colour beside it. The
-       bank pill the row comes from wears the nerve mark alone. So the
-       nerve mark takes the ring's slot, at the 24 of the check ring that
-       closes the row, and the row is bracketed by two rings of one size and
-       one stroke. The avatar's dashed mark still sits on .st-rq-ring. */
-    +'<span class="st-rq-ring">'+nerve5Html(a.sq)+'</span>'
-    +'<span class="st-rq-t"><span class="st-rq-lb">'+esc(a.k)+'</span>'
-    +'<span class="st-rq-pt" style="color:'+seatCol(a.b)+'">'+esc(a.b)+'</span></span>'
-    +'<svg class="st-rq-ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/>'
-    +(on?'<path d="M6.4 10.2l2.4 2.4 4.8-5"/>':'')+'</svg>'
+    +'<span class="st-rq-ring r11-sd" style="background:'+bc+'">'+impIc(impHubKey(a.b),'#1B1714',17)+'</span>'
+    +'<span class="st-rq-t"><span class="st-rq-lb">'+esc(impPlain(a.k))+'</span></span>'
+    +(M.ask?'<svg class="st-rq-ck" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/>'
+      +(on?'<path d="M6.4 10.2l2.4 2.4 4.8-5"/>':'')+'</svg>'
+     :'<span class="r11-pt" style="background:'+bc+'33" title="'+share+' of the '+r11T+' patterns">'+share+'</span>'
+      +'<span class="r11-x" role="button" tabindex="0" data-rm="'+a.i+'" title="Take it out. It stays in your bank." aria-label="Take '+esc(a.k)+' out of the release">'+impIc('Xr')+'</span>')
     +'</'+tag+'></li>';}).join('')
   +'</ul>';
  /* AFFIRM after a commit and never while typing, ui/affirmui.js */
@@ -7284,53 +7375,19 @@ function stRelPanel(){
      an example took the release options away with the panel. Nothing in it
      touches the record: pace, dose, Audio and Voice are run preferences
      (RUN, uiSet), and the run they set is refused by its own button. */
-  +('<div class="rel-fields st-fields" style="--fldn:'+(2+stSoundN())+'">'
-   /* PACE READ RUN SPEED ALREADY ON THE CARD, round LY, his words then:
-      "run speed instead of pace." This panel never got that update; round
-      of 29 October his words made it plain it still said Pace, so it now
-      reads what the card already reads, the two kept in step the way
-      Times said was kept in step with the card below.
-      RUN SPEED READS SPEED, 6 November, his words on this exact screen:
-      "get rid of the word run and just put speed." The field's id and
-      RUN.pace are untouched, only the label moved again. */
-   /* SYMBOL FIRST, WORD SECOND, CONTROL THIRD, 22 November, his words on
-      this row: "the speed patterns and audio. Can you give me a slightly
-      cleaner aesthetic for that?" The three were three different shapes: a
-      label pinned left over a 52px box, the same again, and a word centred
-      over a switch by a ::before trick, so no two captions started on the
-      same line and the switch sat lower than the boxes. Each is now one
-      .st-fld cell, the same width (a three column grid in the shell), a
-      ring icon and its word as one header, and the control under it in one
-      40px band, so the row reads as three equal settings. Ids, values and
-      the clamps below are untouched. The cells are stFld, stPaceFld and
-      stSoundFlds since 4 December, shared with Quick Release. */
-   +stPaceFld('str')
-   /* PATTERNS, round of 29 October, overriding the 17 October ruling below
-      kept for the record: his words then were that Times said is the
-      card's own word for the allowance's real unit, not Patterns, because
-      the field counts how often a line is said and not a pattern count.
-      His words today, looking at this exact panel, were to call it
-      Patterns anyway, so both this field and the card's own
-      (ui/release.js) now read Patterns; a mismatch between the two was
-      the thing the earlier rename existed to prevent, so both still
-      agree, only on the opposite word. */
-   +stFld('dose','Patterns','<input type="number" id="strdose" min="1" max="'+stDoseMax()+'" step="1" value="'+RUN.dose+'">')
-    /* title HERE, ON THE WRAPPER, 10 November: the standing-up switch now
-       hides its own visible label (head.html's own rule, same round) to
-       fit the one-line row his words asked for, the same move every pill
-       on this rail already makes (a name in title/aria-label, never
-       printed beside the control). accTog's button already carries the
-       name to a screen reader through its own aria-label; this is the
-       mouse's equivalent, since the hidden span can print no native
-       tooltip of its own once it is off screen. */
-    /* its header is printed here like the other two now, so accTog's own
-       label is hidden in the shell and the switch's aria-label names it */
-   /* VOICE, its own cell, 2 December: see THE BINAURAL TOGGLE MOVES INTO
-      THIS SAME ROW above for the reason it is here and not a new row, and
-      VOICE JOINS IT HERE for why. Same gate shape as Binaural's own
-      (relVoiceCan, not bedCan), same accTog/strtone pattern, its own id
-      so the two switches cannot collide. Both cells are stSoundFlds. */
-   +stSoundFlds('str')
+  +('<div class="rel-fields st-fields r11-set">'
+   +'<div class="r11-fr"><label class="r11-fl" for="strpace">'+impIc('Speed')+'Speed</label><span class="r11-vb" id="strpacev">'+impPaceTxt(impSnapPace(RUN.pace||1))+'</span></div>'
+   +'<div class="r11-sl" id="strpacew" style="--pr:'+((impSnapPace(RUN.pace||1)-0.5)/1.5).toFixed(4)+'">'
+   +'<input type="range" id="strpace" min="0.5" max="2" step="0.25" value="'+impSnapPace(RUN.pace||1)+'" aria-label="Speed">'
+   +IMP_SPEEDS.map(function(v){return '<i class="r11-tk'+(v===1?' one':'')+'" style="left:'+(((v-0.5)/1.5)*100).toFixed(2)+'%"></i>';}).join('')+'</div>'
+   +'<div class="r11-fr"><label class="r11-fl" for="strdose">'+impIc('Pat')+'Patterns</label><span class="r11-vb" id="strdosev">'+r11T+'</span></div>'
+   +'<div class="r11-sl" id="strdosew" style="--pr:'+((r11T-25)/75).toFixed(4)+'">'
+   +'<input type="range" id="strdose" min="25" max="100" step="1" value="'+r11T+'" aria-label="Patterns">'
+   +'</div>'
+   +'<div class="r11-tgs">'
+   +(stToneCan()?'<button type="button" class="ac-sw r11-tg'+(relToneOn()?' on':'')+'" id="strtone" role="switch" aria-checked="'+(!!relToneOn())+'" aria-label="Binaural tone" title="Audio. '+(relToneOn()?'On.':'Off.')+'">'+impIc('Aud')+'<span>Audio</span></button>':'')
+   +(stVoiceCan()?'<button type="button" class="ac-sw r11-tg'+(relVoiceWanted()?' on':'')+'" id="strvoice" role="switch" aria-checked="'+(!!relVoiceWanted())+'" aria-label="Voice narration" title="Voice. '+(relVoiceWanted()?'On.':'Off.')+'">'+impIc('Voi')+'<span>Voice</span></button>':'')
+   +'</div>'
   +'</div>')
   /* ENABLED ON A SELECTION, NOT ON A PRICE, so a spent allowance still
      reaches the card that refuses it and says why. */
@@ -7362,7 +7419,7 @@ function stRelPanel(){
      hover, tap and focus through data-tip and said through status() on a
      press (bound below), the unpack rule's own route. */
   +(showOnly()?'<button type="button" class="st-go st-show" id="strshow" aria-disabled="true" data-tip-k="Release" data-tip="'
-     +esc(showLine('release'))+'" aria-label="'+esc('Release. '+showLine('release'))+'">Release</button>':
+     +esc(showLine('release'))+'" aria-label="'+esc('Release. '+showLine('release'))+'">'+impIc('Rel')+'Release now</button>':
   /* RELEASE, not Run release, round of 29 October, his words: "change run
      release to just release." The card's own button (ui/release.js)
      renamed the same way, same reason the fields above stay matched. */
@@ -7372,8 +7429,12 @@ function stRelPanel(){
      the label, never a bare figure, the unpack rule. */
   '<button type="button" class="st-go" id="strun"'+(M.sel.length?' aria-label="Release, '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+'" title="Release the '+M.sel.length
-     +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>Release'
+     +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>'+impIc('Rel')+'Release now'
     +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
+ /* THE RINGS BEHIND THE PLATE, from the comp (imprints11): six hairline circles round a point 40 in from the
+    right edge and 250 down, radii 34 to 234, in the first pick's deep hub colour, their stroke opacity
+    stepping .150 down to .040. Under the content (z-index -1 inside the plate's own stacking context). */
+ o=impRingsHtml(M.take&&M.take[0])+o;
  e.innerHTML=o;
  /* the quick card is written whole or emptied, never left holding a stale
     panel, and #strelqr:empty (head.html) takes the empty host out of the
@@ -7408,12 +7469,31 @@ function stRelPanel(){
  /* the card's own clamps, so a value typed here cannot be one the card
     would refuse */
  var f;
- if((f=document.getElementById('strdose')))f.onchange=function(){
-  RUN.dose=Math.max(1,Math.min(stDoseMax(),Math.round(+this.value)||1)); this.value=RUN.dose;};
+ /* Patterns is the session's total (25 to 100); the run divides it across the picks (impShare) */
+ if((f=document.getElementById('strdose'))){
+  var dw=document.getElementById('strdosew'), dv=document.getElementById('strdosev');
+  f.oninput=function(){var t=Math.max(25,Math.min(100,Math.round(+this.value)||100)); if(dv)dv.textContent=t; if(dw)dw.style.setProperty('--pr',((t-25)/75).toFixed(4));};
+  f.onchange=function(){STV.relTotal=Math.max(25,Math.min(100,Math.round(+this.value)||100)); this.value=STV.relTotal; stRelPanel();};}
+ var sk=document.getElementById('strsch'), sb=document.getElementById('strschb');
+ if(sb)sb.onclick=function(){STV.schedOpen=!STV.schedOpen; stRelPanel();};
+ e.querySelectorAll('[data-sday]').forEach(function(b){b.onclick=function(){
+  STV.sched=STV.sched||{}; var d=b.getAttribute('data-sday'); STV.sched.day=(STV.sched.day===d)?null:d; stRelPanel();};});
+ var stm=document.getElementById('strstime');
+ if(stm)stm.onchange=function(){STV.sched=STV.sched||{}; STV.sched.time=this.value||null;};
+ e.querySelectorAll('[data-rm]').forEach(function(x){var go=function(ev){ev.preventDefault();ev.stopPropagation();
+  IMP_PICK[+x.getAttribute('data-rm')]=false; if(typeof impRender==='function')impRender(); stRelPanel();};
+  x.onclick=go; x.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' ')go(ev);};});
  /* Speed, Audio and Voice, through the one binder. Quick Release carried
     its own copy of the row until 13 December and reads these same values
     from this row now (ONE FIELD, NOT A SECOND RELEASE, ui/quickrelease.js) */
  stSoundBind(document,'str',stRelPanel);
+ /* Speed snaps to its six marks, never 0.78 (rule 189) */
+ if((f=document.getElementById('strpace'))){
+  var pw=document.getElementById('strpacew'), pv=document.getElementById('strpacev');
+  var paint=function(v){if(pv)pv.textContent=impPaceTxt(v); if(pw)pw.style.setProperty('--pr',((v-0.5)/1.5).toFixed(4));};
+  f.oninput=function(){paint(impSnapPace(+this.value||1));};
+  f.onchange=function(){var v=impSnapPace(+this.value||1); RUN.pace=v; RUN.speed=2.2/v; this.value=v; paint(v);
+   ['qrpace'].forEach(function(id){var x=document.getElementById(id); if(x)x.value=v;});};}
  var reframe=document.getElementById('srcdraftreframe');
  if(reframe)reframe.onclick=function(){
   var current=stReframeDraft();
@@ -7443,6 +7523,8 @@ function stRelPanel(){
   }
   RUN.speed=2.2/(RUN.pace||1);
   relOpen(ids,storyT?{story_t:storyT}:null);
+  /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */
+  if(RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length&&impRelTotal()!==100)RUN.dose=relDoseFor(RUN.plan.length,impRelTotal());
   var begin=document.getElementById('relgo'); if(begin)begin.click();};
 }
 
@@ -8448,6 +8530,31 @@ function srcWelcomeCut(){
  SRC_WELCOME_ACTIVE=0;SRC_WELCOME_ATTEMPT++;
  srcVoiceCut();return true;
 }
+/* THE GREETING SPEAKS ON THE FIRST TAP ANYWHERE ON DISCOVER, 21 December, the
+   owner's order "start warm and friendly" (TALKFIX step 1.1). It was spoken
+   only when the Talk circle was pressed, so a person who opened Discover and
+   tapped anything else heard nothing and met a screen that waited. A browser
+   will not play sound before one tap, so the opener is shown on arrival and
+   said on the first tap, which is the nearest to "it starts the talk" a page
+   may do. The tap itself runs first and this looks on the next turn of the
+   loop: a press of Talk has set ST_WANT_LISTEN by then and says its own
+   greeting through stMic, a tap that left Discover or opened a sheet is not
+   a tap on Discover, and a voice already playing, the safety door or the
+   voice server's own refusal (a file opened off disk, signed out) says
+   nothing and prints nothing, because a person who only tapped has asked for
+   no sound and must never be shown a failure for it (quiet). It leaves the
+   listener on until a greeting was really asked for, and once said it is the
+   conversation's one opener (SRC_OPENED), so a later press says SRC_BACK. */
+var SRC_TAP_ON=false;
+function srcFirstTap(){
+ setTimeout(function(){
+  if(SRC_OPENED||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
+  if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
+  if(typeof OB!=='undefined'&&OB.open)return;
+  if(SRC_VOICE.el||SRC_VOICE.pendingAbort)return;
+  var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return;
+  stSrcSpeak(null,{rest:true,quiet:true});},0);}
+if(typeof document!=='undefined'&&!SRC_TAP_ON){SRC_TAP_ON=true; document.addEventListener('click',srcFirstTap,true);}
 /* every line a press of Talk has spoken in this conversation, so the short
    lines are never the same one twice running; cleared with the entry */
 var SRC_SPOKEN=[];
@@ -8728,8 +8835,12 @@ function srcVoiceFailSay(r){
    never synthesised twice. */
 function srcVoiceRetry(send,current,signal){
  return function(t,s){
+  var t0=Date.now();
   return Promise.resolve(send(t,s)).then(function(r){
-   if(r&&!r.ok&&!r.late&&!r.cancelled&&(!r.status||r.status>=500)&&!(signal&&signal.aborted)&&current())return send(t,s);
+   /* NOT AFTER A SLOW FAILURE, 21 December: a second ask on top of a first
+      that already spent most of its six seconds doubled the dead air. Only a
+      failure that came back at once is asked again. */
+   if(r&&!r.ok&&!r.late&&!r.cancelled&&(!r.status||r.status>=500)&&!(signal&&signal.aborted)&&current()&&Date.now()-t0<2000)return send(t,s);
    return r;});};}
 /* THE FIXED LINES, 19 December. Words the app wrote with nothing of the
    person in them: the opener without a name, the short hellos,
@@ -8741,7 +8852,7 @@ var SRC_VOICE_FIXED=null;
 function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 function srcVoiceFixed(text){
  if(!SRC_VOICE_FIXED){
-  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,[SRC_OPEN,'Hey. '+SRC_OPEN],
+  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN],
    typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
   [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
@@ -8781,7 +8892,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var buffered=function(){
   if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted)||srcVoiceSafeHeld(ticket,o))return {ok:false,cancelled:true,status:0};
   srcVoiceRouteTag(ticket,'voiceBuffered');
-  return Promise.resolve(srcPeerVoiceRequest(text,style,current,srcVoiceRetry(function(t,s){return authVoice(t,s,undefined,signal);},function(){return !!o.force||current();},signal))).then(function(r){
+  return Promise.resolve(srcPeerVoiceRequest(text,style,current,srcVoiceRetry(function(t,s){return authVoice(t,s,undefined,signal,AUTH_VOICE_TALK_MS);},function(){return !!o.force||current();},signal))).then(function(r){
    if(keep&&r&&r.ok&&r.blob)srcVoiceKeepPut(text,style,r.blob);
    return r;
   });
@@ -9227,7 +9338,7 @@ function stHush(on){
      channel because the pill's look is the design thread's, and is taken
      down when the hold lifts, only if it is still the line on screen. Not
      under the safety door, which says its one line and nothing beside it. */
-  if(ST_WANT_LISTEN&&!stSafe()&&!stFailShown())status(ST_HUSH_SAY);
+  /* 21 December, owner: the text box at the bottom is gone. The hold is still on, the pill's own state is the design thread's, and nothing is written to the status bar for it. */
   if(ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;

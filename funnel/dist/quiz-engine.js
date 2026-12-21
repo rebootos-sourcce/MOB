@@ -2730,8 +2730,6 @@ function affArt(a) { return /^(a|e|i|o|u|hon)/i.test(a) ? 'an ' : 'a '; }
 const PEOPLE = [
 { nm: 'Sofia', age: 41, role: 'somatic practitioner · ICP', dom: 12, a1: 3, a2: 1,
 says: 'I hold the room for everyone. I have not been held in four years and I would not know how to ask.',
-jr: [{ ago: 0, text: 'My mother called this morning and I let it ring. I kept my voice small, the way I did when I was nine, and I felt ashamed. I am so tired of asking my family for permission to live my own life. Part of me is scared that if I leave, I will be the one who broke the family. I keep thinking about Thursday at work and what happens if they say no.' },
-{ ago: 2, text: 'I said yes before my mother finished the question and I was scared of letting her down. Nobody in my family asked me what I wanted and I was angry.' }],
 c: { Fear: 1.5, Anger: 1, Shame: 2, Disgust: 1, Apathy: 1, Shock: 1, Sad: 2.5, Surprise: 1, Anticipation: 2 },
 rep: { Anger: 8.6, Sad: 6, Fear: 5 },
 purpose: { soul: ['presence', 'service', 'truth'], ego: ['being held', 'financial safety for the practice', 'rest'],
@@ -2739,7 +2737,6 @@ sides: { partner: [], family: [], friends: ['call the one friend who does not ne
 coworkers: ['say no to one extra client this month'], alone: [] } } },
 { nm: 'Diane', age: 46, role: 'founder, second company · ICP', dom: 6, a1: 4, a2: 6,
 says: 'I work until the work is done and the work is never done. Rest feels like a moral failure.',
-jr: [{ ago: 0, text: 'My husband asked me to stop checking email at dinner and I was angry. I am so tired of the team needing me for every decision. I am scared the company will not survive if I rest.' }],
 c: { Fear: 6, Anger: 5, Shame: 5, Disgust: 3, Apathy: 2, Shock: 4, Sad: 3, Surprise: 3, Anticipation: 8 },
 rep: { Apathy: 9.2, Anticipation: 8.8 },
 purpose: { soul: ['freedom', 'mastery', 'meaning'], ego: ['the company surviving her', 'independence', 'her own health'],
@@ -2747,7 +2744,6 @@ sides: { partner: [], family: [], friends: [], community: [],
 coworkers: ['let someone else present without editing it first'], alone: ['one evening with no laptop open'] } } },
 { nm: 'Marcus', age: 44, role: 'creative director · ICP', dom: 1, a1: 1, a2: 6,
 says: 'I can see what is wrong with anything in four seconds. It has cost me two studios.',
-jr: [{ ago: 0, text: 'My dad would have called the draft sloppy and I heard him in my own voice. I was ashamed of how I spoke to the junior on my team. I am angry that the client changed the brief again.' }],
 c: { Fear: 2, Anger: 3.5, Shame: 2, Disgust: 4, Apathy: 1.5, Shock: 1.5, Sad: 1.5, Surprise: 1, Anticipation: 3 },
 rep: { Surprise: 8.9, Anticipation: 8.2 },
 purpose: { soul: ['honesty', 'craft', 'clarity'], ego: ['a studio that keeps its people', 'money enough to say no', 'a steady home life'],
@@ -24239,6 +24235,7 @@ function qcFind(norm, list) {
 var n = qcNorm(list);
 return list.filter(function (w, i) { return qcHas(norm, n[i]); });
 }
+var QC_WEIGHT = /^(?:(?:really|so|very|pretty) )?(?:hard|heavy|rough|tough|a lot)(?: (?:day|week|time|morning|night|one))?$/;
 var QC_READ = {}, QC_READ_N = 0;
 function qcRead(bare) {
 if (QC_READ.hasOwnProperty(bare))
@@ -24284,7 +24281,10 @@ var force = qcFind(nb, QC_FORCE);
 add(5, 'agency', !force.length, 'casts the person as pushed or told: ' + force.join(', '));
 var named = notSaid(qcFind(nb, qcCanon()));
 var charged = [];
+var wFrame = /\b(?:thats|that is|that sounds|it sounds|sounds)\b/.test(' ' + nb + ' ');
 qcRead(bare).forEach(function (w) {
+if (wFrame && QC_WEIGHT.test(normMap(w).s.trim()))
+return;
 if (w && !qcHas(said, w) && charged.indexOf(w) < 0)
 charged.push(w);
 });
@@ -24379,7 +24379,7 @@ return { ok: !fails.length, line: String(line || '').trim(), checks: keep, fails
 }
 var SRC_LINE_SELF = ['i feel', 'i felt', 'i am feeling', 'im feeling', 'i remember', 'i recall', 'i know how you feel',
 'i understand how you feel', 'i know what you mean', 'i know what that is like', 'i have been there', 'ive been there',
-'i went through', 'i am sorry', 'im sorry', 'so sorry', 'sorry to hear', 'sorry you', 'i am proud', 'im proud',
+'i went through', 'i am proud', 'im proud',
 'i am so happy', 'im so happy', 'i am glad', 'im glad', 'i love', 'i miss', 'my heart', 'it hurts me', 'breaks my heart',
 'i get nervous', 'i get scared', 'i was scared', 'i was nervous', 'i relate', 'me too', 'same here', 'i care about you',
 'i worry', 'im worried', 'i am worried'];
@@ -24740,6 +24740,7 @@ return 'invalid_schema';
 return TALK_TIER_REASON[talkRuleTier(n)] || 'safety_hold';
 }
 var SRC_CLAIMS_FRAME = ('you your yours yourself youre youve youd youll i me my mine myself im ive id ill ' +
+'feel feels feeling felt sound sounds sounded seem seems seemed ' +
 'said say says saying told tell telling asked ask asks asking mentioned mention wrote write shared share put earlier before ' +
 'a an the and or but so to of in on at for with from about as by that this these those it its ' +
 'was were is are am be been being have has had do does did there then just also when what how').split(' ');
@@ -24780,6 +24781,21 @@ else if (x.type === 'personal' && (!srcVetLine(x.text, { kind: 'model', text: t,
 bad = bad || 'unsupported_claim';
 });
 return bad;
+}
+function srcClaimsTrim(j, c, turns, o) {
+var v = srcClaimsVerdict(j, c, turns, o), text = j && typeof j.text === 'string' ? j.text : '';
+if (v !== 'unsupported_claim')
+return { reason: v, text: text };
+var bad = j.claims.filter(function (x) { return srcClaimsVerdict(Object.assign({}, j, { claims: [x] }), c, turns, o) === 'unsupported_claim'; })
+.map(function (x) { return normMap(String(x && x.text || '')).s.trim(); }).filter(Boolean);
+var kept = (text.match(/[^.!?]+[.!?]*\s*/g) || []).filter(function (x) {
+var n = normMap(x).s.trim();
+return n && !bad.some(function (b) { return n.indexOf(b) >= 0 || b.indexOf(n) >= 0; });
+}).join('').replace(/\s+/g, ' ').trim();
+var nk = ' ' + normMap(kept).s + ' ';
+if (!kept || !bad.length || kept === text.replace(/\s+/g, ' ').trim() || bad.some(function (b) { return nk.indexOf(' ' + b + ' ') >= 0; }))
+return { reason: 'unsupported_claim', text: '' };
+return { reason: '', text: kept };
 }
 function srcModelRepair(line, ctx) {
 var c = {};
@@ -30687,7 +30703,7 @@ srcModelConsent: srcModelConsent, srcModelDefaultGrant: srcModelDefaultGrant, SR
 srcModelKind: srcModelKind, srcModelLead: srcModelLead, SRC_MODEL_SOCIAL: SRC_MODEL_SOCIAL,
 srcModelAct: srcModelAct, srcTalkTurn: srcTalkTurn, srcTalkRecent: srcTalkRecent,
 srcConversationRoute: srcConversationRoute, srcClaimsOf: srcClaimsOf, srcRecoveryEvidence: srcRecoveryEvidence, SRC_TALK_RECENT_MAX: SRC_TALK_RECENT_MAX,
-SRC_TALK_RECOVERY_REVISION: SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION: SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict: srcClaimsVerdict, srcRecoveryEligible: srcRecoveryEligible, srcRecoveryAct: srcRecoveryAct,
+SRC_TALK_RECOVERY_REVISION: SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION: SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict: srcClaimsVerdict, srcClaimsTrim: srcClaimsTrim, srcRecoveryEligible: srcRecoveryEligible, srcRecoveryAct: srcRecoveryAct,
 SRC_IDENTITY: SRC_IDENTITY, srcIdentityPlan: srcIdentityPlan,
 srcVetLine: srcVetLine, srcLineClaims: srcLineClaims, srcLineReason: srcLineReason, srcModelRepair: srcModelRepair,
 TALK_RULES: TALK_RULES, talkRuleTier: talkRuleTier,

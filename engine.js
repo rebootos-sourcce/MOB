@@ -5753,10 +5753,6 @@ const PEOPLE=[
     this roster is supposed to carry at least once. */
  {nm:'Sofia',age:41,role:'somatic practitioner · ICP',dom:12,a1:3,a2:1,
   says:'I hold the room for everyone. I have not been held in four years and I would not know how to ask.',
-  /* JOURNAL ENTRIES an example carries (ruling 266, 18 December): what the Journal's plate reads, through the
-     same sniffer as anyone's own words, so an example shows imprints with more than one tag. ago is days back. */
-  jr:[{ago:0,text:'My mother called this morning and I let it ring. I kept my voice small, the way I did when I was nine, and I felt ashamed. I am so tired of asking my family for permission to live my own life. Part of me is scared that if I leave, I will be the one who broke the family. I keep thinking about Thursday at work and what happens if they say no.'},
-      {ago:2,text:'I said yes before my mother finished the question and I was scared of letting her down. Nobody in my family asked me what I wanted and I was angry.'}],
   c:{Fear:1.5,Anger:1,Shame:2,Disgust:1,Apathy:1,Shock:1,Sad:2.5,Surprise:1,Anticipation:2},
   rep:{Anger:8.6,Sad:6,Fear:5},
   purpose:{soul:['presence','service','truth'],ego:['being held','financial safety for the practice','rest'],
@@ -5764,7 +5760,6 @@ const PEOPLE=[
     coworkers:['say no to one extra client this month'],alone:[]}}},
  {nm:'Diane',age:46,role:'founder, second company · ICP',dom:6,a1:4,a2:6,
   says:'I work until the work is done and the work is never done. Rest feels like a moral failure.',
-  jr:[{ago:0,text:'My husband asked me to stop checking email at dinner and I was angry. I am so tired of the team needing me for every decision. I am scared the company will not survive if I rest.'}],
   c:{Fear:6,Anger:5,Shame:5,Disgust:3,Apathy:2,Shock:4,Sad:3,Surprise:3,Anticipation:8},
   rep:{Apathy:9.2,Anticipation:8.8},
   purpose:{soul:['freedom','mastery','meaning'],ego:['the company surviving her','independence','her own health'],
@@ -5772,7 +5767,6 @@ const PEOPLE=[
     coworkers:['let someone else present without editing it first'],alone:['one evening with no laptop open']}}},
  {nm:'Marcus',age:44,role:'creative director · ICP',dom:1,a1:1,a2:6,
   says:'I can see what is wrong with anything in four seconds. It has cost me two studios.',
-  jr:[{ago:0,text:'My dad would have called the draft sloppy and I heard him in my own voice. I was ashamed of how I spoke to the junior on my team. I am angry that the client changed the brief again.'}],
   c:{Fear:2,Anger:3.5,Shame:2,Disgust:4,Apathy:1.5,Shock:1.5,Sad:1.5,Surprise:1,Anticipation:3},
   rep:{Surprise:8.9,Anticipation:8.2},
   purpose:{soul:['honesty','craft','clarity'],ego:['a studio that keeps its people','money enough to say no','a steady home life'],
@@ -37867,6 +37861,7 @@ function qcFind(norm,list){
  var n=qcNorm(list); return list.filter(function(w,i){return qcHas(norm,n[i]);}); }
 /* the sniffer's own read of a line, kept for the lines asked again and again:
    the family questions never change and the lead changes only with the text */
+var QC_WEIGHT=/^(?:(?:really|so|very|pretty) )?(?:hard|heavy|rough|tough|a lot)(?: (?:day|week|time|morning|night|one))?$/;
 var QC_READ={}, QC_READ_N=0;
 function qcRead(bare){
  if(QC_READ.hasOwnProperty(bare))return QC_READ[bare];
@@ -37921,7 +37916,17 @@ function srcVet(cand,ctx){
  /* 6 NO DIAGNOSIS. Canon names and labels, then the sniffer's own read. */
  var named=notSaid(qcFind(nb,qcCanon()));
  var charged=[];
+ /* WEIGHT, NOT A FEELING, 21 December (TALKFIX plan, section 3). The sniffer
+    reads "rough day" and "hard day" as a charge, so "Sounds like a rough day.
+    Want to tell me about it?" was held as naming what the person did not say,
+    though it names how heavy the thing is and no feeling at all. A hit that
+    is only a weight word, hard, heavy, rough, tough or a lot (with a day or
+    a week after it) passes when the sentence frames it as how it sounds,
+    "that sounds ..." or "that's ...". It never opens a feeling: "lonely",
+    "sadness", "too much" and every other hit are read exactly as before. */
+ var wFrame=/\b(?:thats|that is|that sounds|it sounds|sounds)\b/.test(' '+nb+' ');
  qcRead(bare).forEach(function(w){
+  if(wFrame&&QC_WEIGHT.test(normMap(w).s.trim()))return;
   if(w&&!qcHas(said,w)&&charged.indexOf(w)<0)charged.push(w);});
  add(6,'no diagnosis',!named.length&&!charged.length,
   'names what the person did not say: '+named.concat(charged.filter(function(w){return named.indexOf(w)<0;})).join(', '));
@@ -38174,6 +38179,17 @@ function srcVetSay(line,ctx,target){
    as the last word and never this check alone.
    ============================================================ */
 
+/* PLAIN CONDOLENCE IS NOT A CLAIMED FEELING, 21 December, the owner's order
+   "start warm and friendly" (TALKFIX plan, step 1.4). "i am sorry", "im
+   sorry", "so sorry", "sorry to hear" and "sorry you" were held here, which
+   threw out "Oh, I'm sorry. What happened?" on every sad turn, the one line a
+   friend says first. Measured before the change: that line, "I'm sorry you're
+   feeling this way. What's been going on?" and "Sorry to hear that." were all
+   held by this rule and nothing else. They are a thing said to the person and
+   claim no feeling, memory or body, so they come off. What stays held is
+   every line that does claim one: "I feel", "I remember", "me too", "I know
+   how you feel", "I've been there", "im glad", "I care about you". A line
+   that pairs the two, "I'm sorry, I feel it too.", is still held by "i feel". */
 /* 11, NO FEELING, MEMORY OR BODY OF ITS OWN. The 27 September peer ruling
    and SRC_ACT_SAY's own rule: Source AI is not anything, so it cannot have
    been there, remember, be sorry, be proud or get nervous. The plan's own
@@ -38181,7 +38197,7 @@ function srcVetSay(line,ctx,target){
    don't have a body, so there is nothing in me to brace." */
 var SRC_LINE_SELF=['i feel','i felt','i am feeling','im feeling','i remember','i recall','i know how you feel',
  'i understand how you feel','i know what you mean','i know what that is like','i have been there','ive been there',
- 'i went through','i am sorry','im sorry','so sorry','sorry to hear','sorry you','i am proud','im proud',
+ 'i went through','i am proud','im proud',
  'i am so happy','im so happy','i am glad','im glad','i love','i miss','my heart','it hurts me','breaks my heart',
  'i get nervous','i get scared','i was scared','i was nervous','i relate','me too','same here','i care about you',
  'i worry','im worried','i am worried'];
@@ -38689,6 +38705,12 @@ function srcLineReason(n){
    different sentences into one claim are a sentence the person never
    said, so the loop checks sentences and not the joined text. */
 var SRC_CLAIMS_FRAME=('you your yours yourself youre youve youd youll i me my mine myself im ive id ill '+
+ /* feel, felt, sound and seem are the wrapper a friend puts round the person's
+    own word, 21 December (TALKFIX step 1.5): "You feel really sad." said back
+    to "I'm really sad." was held because "feel" is not in that sentence. The
+    feeling word itself, sad, still has to be, so naming a feeling the person
+    did not name is held exactly as before */
+ 'feel feels feeling felt sound sounds sounded seem seems seemed '+
  'said say says saying told tell telling asked ask asks asking mentioned mention wrote write shared share put earlier before '+
  'a an the and or but so to of in on at for with from about as by that this these those it its '+
  'was were is are am be been being have has had do does did there then just also when what how').split(' ');
@@ -38732,6 +38754,29 @@ function srcClaimsVerdict(j,c,turns,o){
    ||!srcClaimsSupport(x.text,cited)))
    bad=bad||'unsupported_claim';});
  return bad;}
+/* ONE BAD SENTENCE IS DROPPED, NOT THE REPLY, 21 December (TALKFIX step 1.6).
+   srcClaimsVerdict above holds the whole answer when any one claim fails, so
+   "You feel sad. What happened?" lost its good question along with the claim
+   its citation did not carry, and the person heard the tape recorder instead.
+   This reads each claim alone through the same verdict, takes out every
+   sentence of the reply that carries a failing claim's span, and answers the
+   rest. Three things stay as firm as before: a failure that is not about one
+   claim (the turn, the revision, an uncited personal claim) still holds the
+   whole reply, a claim whose span is not found in the reply is not guessed
+   at and holds it too, and nothing is said when no sentence is left. The
+   caller still runs every kept sentence through the line check. Pure.
+   Answers {reason, text}: reason '' says text is to be used. */
+function srcClaimsTrim(j,c,turns,o){
+ var v=srcClaimsVerdict(j,c,turns,o), text=j&&typeof j.text==='string'?j.text:'';
+ if(v!=='unsupported_claim')return {reason:v,text:text};
+ var bad=j.claims.filter(function(x){return srcClaimsVerdict(Object.assign({},j,{claims:[x]}),c,turns,o)==='unsupported_claim';})
+  .map(function(x){return normMap(String(x&&x.text||'')).s.trim();}).filter(Boolean);
+ var kept=(text.match(/[^.!?]+[.!?]*\s*/g)||[]).filter(function(x){
+  var n=normMap(x).s.trim();
+  return n&&!bad.some(function(b){return n.indexOf(b)>=0||b.indexOf(n)>=0;});}).join('').replace(/\s+/g,' ').trim();
+ var nk=' '+normMap(kept).s+' ';
+ if(!kept||!bad.length||kept===text.replace(/\s+/g,' ').trim()||bad.some(function(b){return nk.indexOf(' '+b+' ')>=0;}))return {reason:'unsupported_claim',text:''};
+ return {reason:'',text:kept};}
 
 /* One local repair of an extra trailing question. Recheck the whole result
    through the same validator; no repair is attempted for claims or safety. */
@@ -45621,7 +45666,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
-                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
+                 SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcClaimsTrim:srcClaimsTrim, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
                  srcVetLine:srcVetLine, srcLineClaims:srcLineClaims, srcLineReason:srcLineReason, srcModelRepair:srcModelRepair,
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,

@@ -20,6 +20,16 @@
       recogniser with no audio yet and no granted permission is held by
       ST_HUSH alone now, and its own audiostart aborts it if the hold is on.
 
+   21 December, the owner's order "start warm and friendly" (TALKFIX wave 1),
+   groups 1, 5, 6 and 7. Group 1 held the opposite of what he ruled: it asserted
+   the red bar and its hover for every failed written reply. A friend does not
+   print its plumbing, so a reply that timed out, was refused, was held or had
+   no server draws no bar and plays no refuse sound, and the class lives in
+   srcModelRouteSummary's quiet list, the outcome tally and the console. Group 5
+   is the warm fallback in place of 'You said "sad".', group 6 the greeting on
+   the first tap anywhere on Discover, group 7 the failure caps. Each was run
+   against the build before and failed by name.
+
    A stand-in recogniser and a stand-in server throughout: no live model and
    no live voice request. Real Chrome's prompt is not measured here.
 
@@ -86,10 +96,10 @@ const MIC = opt => {
 /* reply: what the reply route answers, {status, body, delay} or 'abort' */
 async function open(browser, opt) {
   const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
-  const voiced = [];
+  const voiced = []; voiced.at = [];
   await cx.route(/\.workers\.dev\/v1\/voice\/synthesize/, r => {
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
-    try { voiced.push(JSON.parse(r.request().postData()).text); } catch (e) {}
+    try { voiced.push(JSON.parse(r.request().postData()).text); voiced.at.push(Date.now()); } catch (e) {}
     return r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: wav(opt.voiceSec || 1) }); });
   await cx.route(/\.workers\.dev\/v2\/voice\/(capabilities|stream)/, r => r.fulfill({ status: 404, headers: CORS, body: '{}' }));
   const sent = [];
@@ -112,6 +122,7 @@ async function open(browser, opt) {
     if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose();
     SRC_MODEL.page = { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: false, localHistory: false, shareHistory: false }, at: new Date().toISOString() };
     if (wait) AUTH_TALK_WAIT_MS = wait;
+    window.__sfx = []; const so = sfx; sfx = function (k) { window.__sfx.push(k); return so.apply(this, arguments); };
     window.__bars = []; const o = status;
     status = function (m, k) { window.__bars.push({ m: String(m || ''), k: k || '' }); return o.apply(this, arguments); };
     setTab(TAB.STORY); render(); }, opt.wait || 0);
@@ -132,7 +143,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath(), args: ['--autoplay-policy=no-user-gesture-required'] });
   guardBrowser(browser);
 
-  g('1 · a failed written reply says which way it failed, and the server\'s word is the hover');
+  g('1 · a failed written reply is kept in the route summary and never drawn or sounded in Talk');
   const FAILS = [
     { nm: 'a 502 invalid_schema, reason span', reply: { status: 502, body: { error: 'x', code: 'invalid_schema', reason: 'span' } },
       bar: 'refused', tip: 'srcfail:span', tally: 'invalid_schema' },
@@ -151,23 +162,23 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     if (process.env.TL_DEBUG) console.log(JSON.stringify(await log(p)), await p.evaluate(() => JSON.stringify({ on: ST_REC_ON, hush: ST_HUSH, made: window.SpeechRecognition.made.length, same: window.SpeechRecognition.made.indexOf(ST_REC) })));
     await p.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(300);
-    const want = await p.evaluate(F => ({ bar: SRC_MODEL_SAY[F.bar], tip: unpackOf(F.tip.split(':')[1], 'srcfail') }), F).catch(() => ({ bar: '', tip: '' }));
+    const want = await p.evaluate(F => ({ bar: SRC_MODEL_SAY[F.bar] }), F).catch(() => ({ bar: '' }));
     const bars = await p.evaluate(() => window.__bars.filter(b => b.k === 'fail').map(b => b.m));
     const d = await dock(p);
-    const sum = await p.evaluate(() => srcModelRouteSummary().outcomes);
+    const sum = await p.evaluate(() => srcModelRouteSummary());
+    const beeps = await p.evaluate(() => window.__sfx.slice());
     ok(p.sent.length === 1, F.nm + ': one reply request went out: ' + p.sent.length);
-    ok(bars.includes(want.bar), F.nm + ': the bar says ' + JSON.stringify(want.bar) + ', got ' + JSON.stringify(bars));
-    ok(!bars.some(b => /did not arrive/.test(b)), F.nm + ': and never the one sentence for every failure');
-    ok(((want.bar||'').match(/[.!?](\s|$)/g) || []).length === 1, F.nm + ': one sentence');
-    ok(!!want.bar && d.text === want.bar && d.kind === 'fail' && d.tip === want.tip && !!want.tip, F.nm + ': the hover on the bar is the reason, ' + JSON.stringify(d.tip));
-    ok(d.last && d.last.tip === want.tip, F.nm + ': and the log keeps the hover with the message');
-    ok((sum[F.tally] || 0) >= 1 && (F.tally === 'offline' || !sum.offline), F.nm + ': counted as ' + F.tally + ', not offline: ' + JSON.stringify(sum));
-    ok(!/<b>/.test(d.tip), F.nm + ': nothing the server sent is printed into the hover unvetted');
+    ok(!!want.bar, F.nm + ': the failure is still a named class (' + F.bar + ') in the page\'s own table');
+    ok(!bars.length, F.nm + ': no red bar is written in Talk, got ' + JSON.stringify(bars));
+    const told = await p.evaluate(() => Object.values(SRC_MODEL_SAY).includes(document.getElementById('status').textContent));
+    ok(!told && d.kind !== 'fail' && !d.tip, F.nm + ': the status line carries no failure sentence and no hover: ' + JSON.stringify(d));
+    ok(!beeps.includes('refuse'), F.nm + ': and no refuse sound plays: ' + JSON.stringify(beeps));
+    ok(!(d.last && d.last.kind === 'fail'), F.nm + ': nothing failed is in the message log');
+    ok((sum.quiet || []).some(q => q.k === 'fail:' + F.bar && q.why === F.tip), F.nm + ': the route summary keeps it, class and hover word: ' + JSON.stringify(sum.quiet || null));
+    ok((sum.outcomes[F.tally] || 0) >= 1 && (F.tally === 'offline' || !sum.outcomes.offline), F.nm + ': counted as ' + F.tally + ', not offline: ' + JSON.stringify(sum.outcomes));
     const row = await p.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop());
     ok(row && row.q && !row.mp, F.nm + ': the device answer stands: ' + JSON.stringify(row && row.q));
-    /* the next message clears the hover, so it never explains another line */
-    await p.evaluate(() => status('Saved.'));
-    ok(!(await dock(p)).tip, F.nm + ': a later message carries no stale hover');
+    ok(!/^You said/.test(row && row.q || ''), F.nm + ': and it is never the tape recorder: ' + JSON.stringify(row && row.q));
     ok(!p.errs.length, F.nm + ': no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
   }
@@ -288,6 +299,90 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     await press(p); await p.waitForTimeout(900);
     const L = await log(p);
     ok(L.some(([, m]) => m === 'abort'), 'no audiostart event at all: stopped at the hold as before: ' + JSON.stringify(L));
+    await p.cx.close();
+  }
+
+  g('5 · the device\'s fallback is warm and asks, never "You said"');
+  if (on('5')) {
+    const p = await open(browser, { reply: { status: 502, body: { code: 'upstream' } } });
+    const lists = await p.evaluate(() => { if (typeof SRC_WARM_ASK === 'undefined') return { ask: [], heard: [], askOk: false, heardOk: false, fixed: false };
+      const c = srcTalkCtx({ text: 'I feel really sad.', last: 'I feel really sad.' });
+      return { ask: SRC_WARM_ASK.slice(), heard: SRC_WARM_HEARD.slice(), askOk: SRC_WARM_ASK.every(l => srcLineOk(l, c)),
+        heardOk: SRC_WARM_HEARD.every(l => srcLineOk(l, c)), fixed: SRC_WARM_ASK.concat(SRC_WARM_HEARD).every(srcVoiceFixed) }; });
+    ok(lists.ask.length >= 4 && lists.ask.every(l => (l.match(/\?/g) || []).length === 1 && /\?$/.test(l)), 'the asking set is four lines or more, each ending on one question: ' + JSON.stringify(lists.ask));
+    ok(lists.askOk && lists.heardOk, 'every fallback passes the same line check the page applies to a drawn line');
+    ok(lists.fixed, 'and each is a fixed line the voice may keep on the device');
+    await press(p); await p.waitForTimeout(300);
+    ok(await ready(p), 'the recording is live after the greeting');
+    ok(await say(p, 'I feel really sad.'), 'the person says it');
+    await p.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const r1 = await p.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop());
+    ok(r1 && r1.q && !/^You said/.test(r1.q) && !/You said/.test(r1.q), 'the reply is not the tape recorder: ' + JSON.stringify(r1 && r1.q));
+    ok(r1 && lists.ask.includes(r1.q), 'it is one of the warm asking lines: ' + JSON.stringify(r1 && r1.q));
+    ok(r1 && (r1.q.match(/\?/g) || []).length === 1 && /\?$/.test(r1.q), 'and it ends on exactly one question');
+    const bars = await p.evaluate(() => window.__bars.filter(b => b.k === 'fail').map(b => b.m));
+    ok(!bars.length, 'with the server failing, no bar is drawn: ' + JSON.stringify(bars));
+    /* a second sad turn is not the same line again */
+    await p.waitForFunction(() => !ST_HUSH && ST_REC_ON && !SRC_VOICE.el && !SRC_VOICE.tail, null, { timeout: 12000 }).catch(() => {});
+    ok(await say(p, 'I feel really tired too.'), 'a second turn');
+    await p.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const rows = await p.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => r.q));
+    ok(!rows.some(q => /You said/.test(q || '')), 'no turn of the talk is the tape recorder: ' + JSON.stringify(rows));
+    ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
+    await p.cx.close();
+  }
+
+  g('6 · the greeting speaks on the first tap anywhere on Discover, once');
+  if (on('6')) {
+    const p = await open(browser, {});
+    ok(p.voiced.length === 0, 'nothing is spoken on arrival: ' + JSON.stringify(p.voiced));
+    const t0 = Date.now();
+    await p.mouse.click(12, 12); await p.waitForTimeout(500);
+    ok(p.voiced.length === 1 && /^Hey\. What’s going on\?/.test(p.voiced[0] || ''), 'the first tap asks for the greeting: ' + JSON.stringify(p.voiced));
+    ok(p.voiced.at[0] - t0 < 1500, 'and within a beat of the tap: ' + (p.voiced.at[0] - t0) + ' ms (budget 300 ms of the page, plus this run\'s click and route)');
+    await p.mouse.click(30, 40); await p.waitForTimeout(500);
+    ok(p.voiced.length === 1, 'a second tap speaks nothing more: ' + JSON.stringify(p.voiced));
+    const bars = await p.evaluate(() => window.__bars.filter(b => b.k === 'fail').map(b => b.m));
+    ok(!bars.length, 'and the tap shows no failure: ' + JSON.stringify(bars));
+    ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
+    await p.cx.close();
+    /* a tap away from Discover is not a tap on Discover */
+    const q = await open(browser, {});
+    await q.evaluate(() => { setTab(TAB.FIELD); render(); }); await q.waitForTimeout(300);
+    await q.mouse.click(12, 12); await q.waitForTimeout(500);
+    ok(q.voiced.length === 0, 'a tap on another tab speaks nothing: ' + JSON.stringify(q.voiced));
+    await q.cx.close();
+    /* a press of Talk greets itself and the tap listener adds no second one */
+    const r = await open(browser, {});
+    await press(r); await r.waitForTimeout(500);
+    await r.mouse.click(12, 12); await r.waitForTimeout(500);
+    ok(r.voiced.length === 1 && /^Hey\./.test(r.voiced[0]), 'Talk pressed first says the greeting once, and a tap after it adds none: ' + JSON.stringify(r.voiced));
+    await r.cx.close();
+    /* a signed-out or off-disk page that cannot speak shows nothing for a tap */
+    const f = await open(browser, {});
+    await f.evaluate(() => { SRC_VOICE_STANDIN = false; });
+    await f.mouse.click(12, 12); await f.waitForTimeout(400);
+    const fb = await f.evaluate(() => window.__bars.filter(b => b.k === 'fail').map(b => b.m));
+    ok(f.voiced.length === 0 && !fb.length, 'a page the voice server refuses is silent and shows no bar for a tap: ' + JSON.stringify({ v: f.voiced, fb }));
+    await f.cx.close();
+  }
+
+  g('7 · the failure caps: 3.5 s for a written reply, 6 s for the voice, and a failure is heard inside 4 s');
+  if (on('7')) {
+    const p = await open(browser, { reply: { status: 200, body: { line: 'never in time' }, delay: 12000 } });
+    const caps = await p.evaluate(() => ({ talk: AUTH_TALK_WAIT_MS, voice: typeof AUTH_VOICE_TALK_MS === 'undefined' ? 0 : AUTH_VOICE_TALK_MS }));
+    ok(caps.talk === 3500, 'the written reply waits 3500 ms: ' + caps.talk);
+    ok(caps.voice === 6000, 'the spoken reply waits 6000 ms: ' + caps.voice);
+    await press(p); await p.waitForTimeout(300);
+    ok(await ready(p), 'the recording is live after the greeting');
+    const spoken0 = p.voiced.length, t0 = Date.now();
+    ok(await say(p, 'I feel really sad.'), 'the person says it');
+    const t1 = await new Promise(res => { const iv = setInterval(() => { if (p.voiced.length > spoken0) { clearInterval(iv); res(p.voiced.at[spoken0] - t0); } if (Date.now() - t0 > 9000) { clearInterval(iv); res(-1); } }, 50); });
+    ok(t1 > 0 && t1 < 4500, 'a model that never answers is heard as the device\'s warm line in under 4.5 s of the turn (4 s plus this run\'s synthesis): ' + t1 + ' ms');
+    ok(p.voiced.length === spoken0 + 1 && !/never in time/.test(p.voiced[spoken0] || ''), 'one line is spoken, and not the late reply: ' + JSON.stringify(p.voiced));
+    ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
   }
 

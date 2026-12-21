@@ -43,7 +43,7 @@ You must be 18 or older. You must be able to make an agreement where you live.
 
 ## 5. Your account
 
-You can use Atüned without an account. Press Guest at the door.
+You need an account to use Atüned. The quiz needs none.
 
 An account takes an email address and a password of 8 to 200 characters. Keep the password to yourself. One account is for one person. If you think someone else has your password, change it and write to us.
 
