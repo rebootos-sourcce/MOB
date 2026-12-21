@@ -1680,15 +1680,15 @@ ok(gm.both&&gm.after===1,'both poles clear the printed card, got '+gm.after);
 const relsix=await page.evaluate(()=>{
  loadP(0); setTab(TAB.FIELD); render();
  const ids=W.filter(n=>n.cf).sort((a,b)=>b.sq-a.sq).slice(0,3).map(n=>n.i);
- relPick(ids);
- const o={plan:RUN.plan.length, begin:!!document.getElementById('relgo'), lines:[]};
+ relOpen(ids);
+ /* 21 December: the set-up screen and its Release button (relgo) are retired; relOpen lands on the approved Welcome, whose Begin is relbegin */
+ const o={plan:RUN.plan.length, begin:!!document.getElementById('relbegin'), lines:[]};
  if(!o.begin){relClose(); return o;}
- document.getElementById('relgo').click();
  /* #346, 13 December: Release now lands on a held ready screen first, and
     its own Begin (relbegin) is the press into the opening */
  document.getElementById('relbegin').click();
- document.getElementById('relskip').click();
- clearInterval(RUN.timer);
+ /* the opening's Skip is retired with the set-up screen: the walker is put on its list directly */
+ clearInterval(RUN.timer); clearTimeout(RUN.timer); RUN.phase='run'; RUN.idx=0; RUN.pass=0; relRender();
  /* the half and the side moved from the static eyebrow to the carousel's own
     sticky row heading, round LY: the eyebrow read "Release, left channel"
     outside the list and the heading inside it read the same words, and his
@@ -6125,7 +6125,7 @@ console.log('\n=== a release can be ended from its opening ===');
   var bc=Object.assign({},S.charge), br=Object.assign({},S.replace);
   loadP(0); CHARGES.forEach(function(k){S.charge[k]=bc[k]; S.replace[k]=br[k];}); compute();
   var q=['Root','3rd Eye','Heart'].map(function(s){return NODES.filter(function(n){return n.cf&&n.b===s;})[0].i;});
-  relPick(q); document.getElementById('relgo').click(); await wait(300);
+  relPick(q); (document.getElementById('relgo')||{click:relBegin}).click(); await wait(300);
   const o={phase:RUN.phase, has:!!document.getElementById('relstop'), before:RUN.log.length};
   document.getElementById('relstop').click(); await wait(300);
   o.open=RUN.open; o.after=RUN.phase; o.hidden=getComputedStyle(document.getElementById('rel')).display;
@@ -6427,7 +6427,7 @@ console.log('\n=== the release panel quotes a price it then charges ===');
   const txt=e=>{const n=host.querySelector(e);return n?n.textContent.trim():'';};
   const out={left, addresses:RUN.queue.length, plan:(RUN.plan||[]).length,
    sub:txt('.rel-sub'), note:txt('.rel-note'),
-   begin:!!document.getElementById('relgo'),
+   begin:!!(document.getElementById('relgo')||document.getElementById('relbegin')),
    route:!!document.getElementById('relplan'),
    label:(document.getElementById('relplan')||{}).textContent||'',
    before:CURP.meter.unique.length};
@@ -6475,7 +6475,7 @@ console.log('\n=== the release panel quotes a price it then charges ===');
   const host=document.getElementById('rel');
   const txt=e=>{const n=host.querySelector(e);return n?n.textContent.trim():'';};
   const out={left, plan:(RUN.plan||[]).length, sub:txt('.rel-sub'), note:txt('.rel-note'),
-   begin:!!document.getElementById('relgo'), before:CURP.meter.unique.length};
+   begin:!!(document.getElementById('relgo')||document.getElementById('relbegin')), before:CURP.meter.unique.length};
   if(out.begin){RUN.phase='run'; RUN.idx=RUN.plan.length; relCoolDown();}
   out.spent=CURP.meter.unique.length-out.before;
   return out;},102);
@@ -7193,9 +7193,9 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  /* SILENCE IS THE DEFAULT, SO SILENCE IS THE CASE THAT MUST NEVER BREAK. Asked
     for by name in DESIGN-release.md: the run renders and completes with the
     tone off, and nothing audio is touched on the way. */
- await tp.click('#relgo'); await tp.waitForTimeout(150);
+ await tp.evaluate(()=>{var b=document.getElementById('relgo'); if(b)b.click(); else relBegin();}); await tp.waitForTimeout(150);
  await tp.click('#relbegin'); await tp.waitForTimeout(150);
- await tp.click('#relskip'); await tp.waitForTimeout(150);
+ await tp.evaluate(()=>{var b=document.getElementById('relskip'); if(b)b.click(); else if(RUN.phase==='opening'||RUN.phase==='run'){clearTimeout(RUN.timer);RUN.phase='run';RUN.idx=0;RUN.pass=0;relRender();}}); await tp.waitForTimeout(150);
  const quietRun=await tp.evaluate(()=>({phase:RUN.phase,
   node:(document.querySelector('#rel .rel-node')||{}).textContent||''}));
  /* a pass has been said before End, 2 October: End at the very first line,
@@ -7249,7 +7249,7 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  const s2=await sw();
  ok(s2&&s2.checked==='true','remembered across a reload, '+JSON.stringify(s2));
  /* BEGIN IS THE PRESS THAT OPENS THE CHANNEL, and the tone is the first seat's */
- await tp.click('#relgo'); await bedOnWait(null);
+ await tp.evaluate(()=>{var b=document.getElementById('relgo'); if(b)b.click(); else relBegin();}); await bedOnWait(null);
  await tp.evaluate(()=>clearInterval(RUN.timer));
  const want=await tp.evaluate(()=>RUN.queue.map(function(n){return {b:n.b,hz:releaseRegister(n,relRegisterMode()).hz,col:seatCol(n.b)};}));
  const b2=await bed(), s3=await sw();
@@ -7265,7 +7265,7 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
   'the ears themselves sit either side of it, '+[b3.left,b3.right].map(r3).join(' and '));
  /* THE CROSS, AT THE SAME ADDRESS: the beat moves and the pitch does not */
  await tp.click('#relbegin'); await tp.waitForTimeout(100);
- await tp.click('#relskip'); await tp.waitForTimeout(100);
+ await tp.evaluate(()=>{var b=document.getElementById('relskip'); if(b)b.click(); else if(RUN.phase==='opening'||RUN.phase==='run'){clearTimeout(RUN.timer);RUN.phase='run';RUN.idx=0;RUN.pass=0;relRender();}}); await tp.waitForTimeout(100);
  await tp.evaluate(()=>{ RUN.idx=RUN.plan.findIndex(function(k){var p=k.split(':');
   return +p[0]===RUN.queue[0].i&&/truth$/.test(p[1]);}); relRender(); });
  const b4=await lands(want[0].hz-ALPHA/2,want[0].hz+ALPHA/2);
@@ -7320,7 +7320,7 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  const rf=await tp.evaluate(()=>{ loadP(GORDON()); render();
   if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true;
   relPick(W.filter(function(n){return n.cf&&n.sq>=4;}).slice(0,2).map(function(n){return n.i;}));
-  var begin=!!document.getElementById('relgo');
+  var begin=!!(document.getElementById('relgo')||document.getElementById('relbegin'));
   RUN.phase='run'; RUN.idx=RUN.plan.length; var r=relCoolDown();
   var o={begin:begin, returned:r, phase:RUN.phase, bed:bedState().on}; relClose(); return o;});
  ok(!rf.begin&&rf.returned===false&&rf.phase==='pick'&&rf.bed===false,

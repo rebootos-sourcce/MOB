@@ -7442,7 +7442,7 @@ function stRelPanel(){
      does on the person's own profile, and the preview line is reachable on
      hover, tap and focus through data-tip and said through status() on a
      press (bound below), the unpack rule's own route. */
-  +(showOnly()?'<button type="button" class="st-go st-show" id="strshow" aria-disabled="true" data-tip-k="Release" data-tip="'
+  +(showOnly()?'<button type="button" class="st-go st-show" id="strshow" data-tip-k="Release" data-tip="'
      +esc(showLine('release'))+'" aria-label="'+esc('Release. '+showLine('release'))+'">'+impIc('Rel')+'Release now</button>':
   /* RELEASE, not Run release, round of 29 October, his words: "change run
      release to just release." The card's own button (ui/release.js)
@@ -7528,7 +7528,18 @@ function stRelPanel(){
   }});
  };
  var shw=document.getElementById('strshow');
- if(shw)shw.onclick=function(){status(showLine('release'));};
+ /* RELEASE NOW ON A WORKED EXAMPLE OPENS THE WELCOME, 21 December. It said the
+  preview line and opened nothing, so an example person never saw the pop-up.
+  relOpen stops on the Welcome for an example (nothing starts, Begin is refused
+  in words, relStart); with no pick it opens on the addresses the example
+  holds heaviest, the same default the live button's count reads. */
+ if(shw)shw.onclick=function(){
+  var ids=M.sel.map(function(n){return n.i;});
+  if(!ids.length)ids=(typeof W!=='undefined'?W:[]).filter(function(n){return n&&n.cf&&n.sq>0;})
+   .sort(function(a,b){return b.sq-a.sq;}).slice(0,3).map(function(n){return n.i;});
+  if(!ids.length){status(showLine('release'));return;}
+  RUN.speed=2.2/(RUN.pace||1);
+  relOpen(ids);};
  var go=document.getElementById('strun');
  if(go)go.onclick=function(){
   if(!M.sel.length)return;

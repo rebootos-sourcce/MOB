@@ -23,6 +23,7 @@ const native=[schema.match(/const LINES_PER_CH=\d+;/)[0],
  get(src,'relPlan',')):[];}'),get(src,'relMode','relRender();}'),
  get(src,'relReviewedDispose','\n}'),get(src,'relResting','!RUN.settled;}'),
  get(src,'relJournalOn','!!STORE;}'),get(src,'relJournalClear',"pid,'');}catch(e){}}"),
+ get(src,'relOrdered','return L.sort(by);}'),
  get(src,'relPick','RUN.open=true; relRender();}')].join('\n');
 const a=new Function(native+'\n'+[
  "var disposed=0, REL_REVIEWED_HOST={stop(){disposed++;}}, RUN={speed:2.2,dose:100,quickLimit:null}, CURP={meter:{unique:[]}}, left=100, BY={};",
@@ -81,7 +82,7 @@ const fence=new Function(fenceSource+'\n'+[
  "function clearTimeout(){events.push('timer-clear');} function relCur(){events.push('script-read');return null;}",
  "function status(t,k){events.push('status:'+k+':'+t);} function relClose(){events.push('close');RUN.open=false;RUN.phase='idle';}",
  "function relWelcome(){events.push('welcome-read');return [];}",
- "function relLvStart(){} function relLvStop(){} function relLvLine(){}",
+ "function relLvStart(){} function relListenOpen(){} function relLvStop(){} function relLvLine(){}",
  "return {RUN:RUN,events:events,begin:relBegin,step:relStep,advance:relAdvance,save:relCoolDown};"
 ].join('\n'))();
 const reset=(limit,phase='idle')=>{Object.assign(fence.RUN,{quickLimit:limit,open:true,phase,done:false,idx:0,pass:0,dose:25});fence.events.length=0;};
@@ -161,7 +162,7 @@ panel.flag(false);
 ok('no inline network event',!h.includes('onclick=')&&!h.includes('http'));
 ok('invalid ceiling resets to the allowed default',panel.limit(99)===25&&panel.limit(undefined)===25);
 ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(q,function(){return CURP;}'));
-ok('ordinary action retained, and a worked example never draws the live button',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=!!q&&typeof qrPanelHtml==='function';")&&story.includes('showOnly()?\'<button type="button" class="st-go st-show" id="strshow" aria-disabled="true"'));
+ok('ordinary action retained, and a worked example draws only the preview Release, which opens the Welcome (21 December)',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=!!q&&typeof qrPanelHtml==='function';")&&story.includes('showOnly()?\'<button type="button" class="st-go st-show" id="strshow"')&&story.includes('relOpen(ids)'));
 ok('the bar sits at the tap floor, mark, field and Go alike',/\.qr-mark,\.qr-go\{[^}]*width:var\(--tap\);height:var\(--tap\)/.test(sheet)&&/\.qr-panel \.qr-bar input\[type=text\]\{[^}]*height:var\(--tap\)/.test(sheet));
 /* FLAT RED, A DARKER FIELD, 13 December round 2: the block is a flat var(--root)
    fill, the same solid token the Bank/Vault pill uses, and the typing field

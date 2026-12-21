@@ -196,7 +196,9 @@ const CH=A.CHAN.map(c=>c[0]+c[2]);
 function secondRun(seat,dose,k,every){
  const pick=seats[seat].slice(0,6),profile=E.blankProfile('Synthetic second run'),cap=Math.min(E.meterBudget(profile).cap,25);
  const first=E.meterPlanWhole(profile,pick.map(n=>n.i),CH,cap,pick.map(n=>n.sq));
- const said=every?pick.flatMap(n=>first.filter(x=>+x.split(':')[0]===n.i).slice(0,k)):first.slice(0,k);
+ /* every===2: the first address has every RELEASE line said and no reframe, so the next plan can only hold its reframes alone. Since 13 December the planner keeps a reframe beside its release whenever the release has a line left, so a lone reframe is reached only this way (21 December: the sweep read 0 of them without it) */
+ const said=every===2?CH.filter(ch=>/limit$/.test(ch)).flatMap(ch=>Array.from({length:E.LINES_PER_CH},(_,l)=>E.meterKey(pick[0].i,ch,l)))
+  :every?pick.flatMap(n=>first.filter(x=>+x.split(':')[0]===n.i).slice(0,k)):first.slice(0,k);
  E.meterRun(profile,said);
  const run={id:'run-second-'+seat+'-'+dose+'-'+k+(every?'e':''),open:true,phase:'idle',quickLimit:25,dose,rerun:false,pick};
  run.plan=E.meterPlanWhole(profile,pick.map(n=>n.i),CH,Math.min(E.meterBudget(profile).cap,run.quickLimit),pick.map(n=>n.sq));
@@ -204,7 +206,7 @@ function secondRun(seat,dose,k,every){
 {
  const ST=Object.keys(seats),SECOND='I brace for it every time the house goes quiet and I feel abandoned';
  let n2=0,alone=0;
- const shapes=[[1,0],[2,0],[3,0],[4,0],[1,1],[2,1],[3,1]];
+ const shapes=[[1,0],[2,0],[3,0],[4,0],[1,1],[2,1],[3,1],[1,2]];
  const plan2=[];
  E.QR_CANON.map(s=>s.id).concat([null]).forEach((set,si)=>{for(const mode of ['text','audio'])for(const [k,ev] of shapes)
   plan2.push({set,mode,dose:100,k,ev,seat:ST[(si+k+ev)%ST.length]});});

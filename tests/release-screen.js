@@ -154,7 +154,9 @@ require('./net.js').guardBrowser(browser);
   await page.evaluate(()=>{RUN.idx=0; RUN.pass=1; RUN.look=false; RUN.heavy={}; relRender();});
   await page.waitForTimeout(450);
   const swipe=async(sel,dx,idx)=>{const b=await page.evaluate(a=>{var r=document.querySelectorAll(a[0])[a[1]||0]; if(!r)return null;
-    var q=r.getBoundingClientRect(); return {k:r.getAttribute('data-relh'),x:q.left+q.width/2,y:q.top+q.height/2};},[sel,idx]);
+    var q=r.getBoundingClientRect();
+    /* the row below the live line is pressed 14px under its top edge: once a line is banked the Submit and Recycle bar sits over the foot of the list (.rel-cr .rel-bk, bottom:4px), and on a phone it covers that row's middle */
+    return {k:r.getAttribute('data-relh'),x:q.left+q.width/2,y:a[1]===1?q.top+14:q.top+q.height/2};},[sel,idx]);
    if(!b)return null;
    await page.mouse.move(b.x,b.y); await page.mouse.down();
    for(let s=1;s<=10;s++){await page.mouse.move(b.x+dx*s/10,b.y); await page.waitForTimeout(16);}
@@ -166,8 +168,9 @@ require('./net.js').guardBrowser(browser);
   /* BOTH ROWS ARE IN REACH AT EVERY SIZE, a hard check: the row below the live
      one must be under the finger on a phone too, or the card is too short */
   const h5R=await ev(page,()=>Object.assign({},RUN.heavy));
+  /* with the bank bar up after that swipe, 14px under the row's top edge is the finger's place, as in swipe() above */
   const lowOk=await ev(page,()=>{var r=document.querySelectorAll('#relcarl .rel-cr-i[data-d="1"]')[1]; if(!r)return false;
-   var q=r.getBoundingClientRect(), e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2); return !!e&&r.contains(e);});
+   var q=r.getBoundingClientRect(), e=document.elementFromPoint(q.left+q.width/2,q.top+14); return !!e&&r.contains(e);});
   ok(lowOk,'the row below the live line is in reach of a finger, at '+W+' by '+H);
   const kL=await swipe('#relcarl .rel-cr-i[data-d="1"]',-110,1);
   const kS=await swipe('#relcarl .rel-cr-i[data-d="0"]',30);

@@ -535,6 +535,8 @@ jobs:
           # first time each tab is opened (tests/bootlazy.js).
           - { gate: bootlazy, timeout: 20, command: node tests/bootlazy.js }
           - { gate: collide, timeout: 20, command: node tests/collide.js }
+          # 21 December night (tests/relnight.js): both pop-ups, the 10:00 dial, a Quick run in the approved shell, the voice walking the whole run, no repeats, the engine's own order, no gaps at 1920 and 390.
+          - { gate: relnight, timeout: 30, command: node tests/relnight.js }
           - { gate: funnel, timeout: 20, command: node tests/funnel.js }
           - { gate: monitor, timeout: 20, command: node tools/monitor.js }
           - { gate: storage, timeout: 20, command: node tests/storage.js }
