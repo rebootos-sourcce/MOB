@@ -4697,6 +4697,106 @@ if (n >= C3_BAND[i].lo && n <= C3_BAND[i].hi)
 return C3_BAND[i];
 return C3_BAND[0];
 }
+var RELEASE_SAY = {
+"Fear": "I\u2019m afraid around {t}.",
+"Shame": "I\u2019m ashamed around {t}.",
+"Guilt": "I feel guilty around {t}.",
+"Control": "I\u2019m controlling around {t}.",
+"Insecurity": "I\u2019m insecure around {t}.",
+"Victimhood": "I\u2019m playing the victim around {t}.",
+"Entitlement (Root)": "I feel entitled around {t}.",
+"Possession": "I\u2019m possessive around {t}.",
+"Lethargy": "I\u2019m lethargic around {t}.",
+"Resistance": "I\u2019m resisting {t}.",
+"Compulsion": "I\u2019m compelled around {t}.",
+"Disconnection": "I\u2019m disconnected around {t}.",
+"Escapism": "I\u2019m escaping around {t}.",
+"Panic": "I\u2019m panicking around {t}.",
+"Addiction": "I\u2019m addicted to {t}.",
+"Envy": "I\u2019m envious around {t}.",
+"Jealousy": "I have jealousy around {t}.",
+"Co-Dependency": "I\u2019m codependent around {t}.",
+"Shame Of Desire": "I\u2019m ashamed of my desire around {t}.",
+"Hypersexuality": "I\u2019m hypersexual around {t}.",
+"Avoidance Of Pleasure": "I\u2019m avoiding pleasure around {t}.",
+"Manipulation Through Emotion": "I\u2019m manipulating through emotion around {t}.",
+"Oversensitivity": "I\u2019m oversensitive around {t}.",
+"Infatuation": "I\u2019m infatuated with {t}.",
+"Obsession": "I\u2019m obsessed with {t}.",
+"Guilt Of Pleasure": "I feel guilty for my pleasure around {t}.",
+"Need For Approval": "I need approval around {t}.",
+"Pride": "I\u2019m prideful around {t}.",
+"Arrogance": "I\u2019m arrogant around {t}.",
+"Competition": "I\u2019m competing around {t}.",
+"Anger": "I\u2019m angry about {t}.",
+"Judgment": "I\u2019m judging {t}.",
+"Entitlement": "I feel entitled around {t}.",
+"Rebellion": "I\u2019m rebelling against {t}.",
+"Perfectionism": "I\u2019m a perfectionist around {t}.",
+"Force": "I\u2019m forcing {t}.",
+"Rigidity": "I\u2019m rigid around {t}.",
+"Resentment (Solar)": "I\u2019m resentful about {t}.",
+"Unworthiness": "I feel unworthy around {t}.",
+"Anxiety": "I\u2019m anxious around {t}.",
+"Self-Judgment (Solar)": "I\u2019m judging myself around {t}.",
+"Need To Win": "I need to win around {t}.",
+"Superiority": "I feel superior around {t}.",
+"Hatred": "I hate {t}.",
+"Resentment (Heart)": "I\u2019m resentful about {t}.",
+"Self-Judgment (Heart)": "I\u2019m judging myself around {t}.",
+"Betrayal": "I feel betrayed around {t}.",
+"Separation": "I feel separate around {t}.",
+"Martyrdom": "I\u2019m playing the martyr around {t}.",
+"Longing": "I\u2019m longing for {t}.",
+"Closed Heart": "My heart is closed around {t}.",
+"Manipulative Kindness": "I\u2019m being kind to manipulate around {t}.",
+"Blame": "I\u2019m blaming {t}.",
+"False Love": "I\u2019m giving false love around {t}.",
+"Rejection": "I feel rejected around {t}.",
+"Avoidance Of Grief": "I\u2019m avoiding grief around {t}.",
+"Need To Be Needed": "I need to be needed around {t}.",
+"Deceit": "I\u2019m deceiving around {t}.",
+"Self-Silencing": "I\u2019m silencing myself around {t}.",
+"People Pleasing": "I\u2019m pleasing people around {t}.",
+"Lying": "I\u2019m lying around {t}.",
+"Interrupting": "I\u2019m interrupting around {t}.",
+"Comparison": "I\u2019m comparing myself around {t}.",
+"Excuse": "I\u2019m making excuses around {t}.",
+"Stage Performing": "I\u2019m performing around {t}.",
+"Speaking To Be Right": "I\u2019m speaking to be right around {t}.",
+"Manic Expression": "I\u2019m expressing manically around {t}.",
+"Talking To Avoid Feeling": "I\u2019m talking to avoid feeling around {t}.",
+"Spiritual Language To Manipulate": "I\u2019m using spiritual language to manipulate around {t}.",
+"Delusion": "I\u2019m deluded around {t}.",
+"Cynicism": "I\u2019m cynical around {t}.",
+"Distrust": "I\u2019m distrustful around {t}.",
+"Hypervigilance": "I\u2019m hypervigilant around {t}.",
+"Overanalysis": "I\u2019m overanalyzing {t}.",
+"Projection": "I\u2019m projecting around {t}.",
+"Paranoia": "I\u2019m paranoid around {t}.",
+"Doubt": "I\u2019m doubting {t}.",
+"Idealism": "I\u2019m idealizing {t}.",
+"Lack Of Discernment": "I\u2019m lacking discernment around {t}.",
+"Doubt Of God": "I doubt God around {t}.",
+"Hubris": "I\u2019m hubristic around {t}.",
+"Spiritual Pride": "I\u2019m spiritually proud around {t}.",
+"Nihilism": "I\u2019m nihilistic around {t}.",
+"Spiritual Escapism": "I\u2019m escaping into spirit around {t}.",
+"False Humility": "I\u2019m falsely humble around {t}.",
+"Seeking Validation": "I\u2019m seeking validation around {t}.",
+"Savior Complex": "I\u2019m playing the savior around {t}.",
+"Condemnation": "I\u2019m condemning {t}.",
+"Need To Be Special": "I need to be special around {t}.",
+"Unworthy Of God": "I feel unworthy of God around {t}.",
+"Denial Of Truth": "I\u2019m denying the truth around {t}.",
+"Rejection Of Spirit": "I\u2019m rejecting spirit around {t}.",
+"Fear Of God": "I fear God around {t}.",
+"Anger At God": "I\u2019m angry at God around {t}.",
+"Denial Of Light": "I\u2019m denying the light around {t}.",
+"Rejection Of Unity": "I\u2019m rejecting unity around {t}.",
+"Self-Exclusion": "I\u2019m excluding myself around {t}.",
+"Restless": "I\u2019m restless around {t}."
+};
 function qrCanonFreeze(o) {
 if (o && typeof o === 'object' && !Object.isFrozen(o)) {
 Object.keys(o).forEach(function (k) { qrCanonFreeze(o[k]); });
@@ -9167,10 +9267,13 @@ ends: next.ends, wasEnds: (pv.ends == null ? null : pv.ends) };
 }
 const TIER_KEYS = PLANS.filter(function (p) { return p.k !== 'gift'; }).map(function (p) { return p.k; });
 function planRank(k) { return TIER_KEYS.indexOf(k); }
+var PLAN_OWNER = false;
+function planOwnerSet(v) { PLAN_OWNER = (v === true); }
+function planOwnerOn() { return PLAN_OWNER; }
 function planSight(pl, gift, now) {
 var t = planOf(pl, now), at = planRank(t.k), sees = {}, locked = [];
 SIGHT.forEach(function (g) {
-var ok = !!gift || at >= planRank(g.need);
+var ok = !!gift || PLAN_OWNER || at >= planRank(g.need);
 sees[g.k] = ok;
 if (!ok && g.built !== false)
 locked.push(g);
@@ -13325,7 +13428,7 @@ qr: { runs: [], lines: 0 } },
 plan: { tier: 'free', status: '', granted: 0, carried: 0, base: null, since: null, until: null, ends: null },
 avatar: avatarBlank(), purpose: purposeBlank(),
 laws: {}, intake: { answers: {}, done: [], startedAt: null, completedAt: null,
-more: ixBlank() },
+more: ixBlank(), reads: [], rounds: [null, null, null] },
 work: {},
 gates: { verp: { aware: 0, detach: 0, intent: 0, ignore: 0, attach: 0, averse: 0 },
 lean: { benign: 0, malignant: 0 } },
@@ -14487,6 +14590,8 @@ p.intake.startedAt = o.intake.startedAt;
 if (typeof o.intake.completedAt === 'string')
 p.intake.completedAt = o.intake.completedAt;
 p.intake.more = ixValidate(errs, o.intake.more, 'intake.more');
+p.intake.reads = ixValidateReads(errs, o.intake.reads, 'intake.reads');
+p.intake.rounds = ixValidateRounds(errs, o.intake.rounds, 'intake.rounds');
 }
 if (o.who && typeof o.who === 'object') {
 ['first', 'middle', 'last', 'sex', 'sealed'].forEach(function (k) {
@@ -19920,7 +20025,8 @@ return sc;
 var IX_FLOOR = 3;
 var IX_TIE_MAX = 3;
 var IX_ARCH_FLOOR = IX_FLOOR * 3 / 10;
-function ixBlank() { return { arch: {}, axes: {}, acts: {} }; }
+var IX_BAGS3 = ['arch3', 'emo3'];
+function ixBlank() { return { arch: {}, axes: {}, acts: {}, arch3: {}, emo3: {} }; }
 function ixBlock(id) {
 for (var i = 0; i < IX_BLOCKS.length; i++)
 if (IX_BLOCKS[i].id === id)
@@ -19954,10 +20060,14 @@ p.intake = { answers: {}, done: [], startedAt: null, completedAt: null };
 var m = p.intake.more;
 if (!m || typeof m !== 'object' || Array.isArray(m))
 m = p.intake.more = ixBlank();
-['arch', 'axes', 'acts'].forEach(function (id) {
+['arch', 'axes', 'acts', 'arch3', 'emo3'].forEach(function (id) {
 if (!m[id] || typeof m[id] !== 'object' || Array.isArray(m[id]))
 m[id] = {};
 });
+if (!Array.isArray(p.intake.reads))
+p.intake.reads = [];
+if (!Array.isArray(p.intake.rounds) || p.intake.rounds.length !== 3)
+p.intake.rounds = [null, null, null];
 return p;
 }
 function ixGet(p, id, k) {
@@ -20066,8 +20176,29 @@ errs.push(path + ' is not an object');
 return out;
 }
 Object.keys(o).forEach(function (id) {
-if (!ixBlock(id))
+if (!ixBlock(id) && IX_BAGS3.indexOf(id) < 0)
 errs.push(path + ' names no block: ' + id);
+});
+IX_BAGS3.forEach(function (id) {
+var bag = o[id];
+if (bag === undefined || bag === null)
+return;
+if (typeof bag !== 'object' || Array.isArray(bag)) {
+errs.push(path + '.' + id + ' is not an object');
+return;
+}
+Object.keys(bag).forEach(function (k) {
+var kind = id === 'arch3' ? 'A' : 'E', pr = qzItemLens(k);
+if (!pr || pr.kind !== kind) {
+errs.push(path + '.' + id + ' names no question: ' + k);
+return;
+}
+if (bag[k] === null)
+return;
+var v = qzWhole(errs, path + '.' + id + '.' + k, bag[k]);
+if (v !== null)
+out[id][k] = v;
+});
 });
 IX_BLOCKS.forEach(function (b) {
 var bag = o[b.id];
@@ -20088,6 +20219,99 @@ var v = vRange(errs, path + '.' + b.id + '.' + k, bag[k], 0, 10);
 if (v !== null)
 out[b.id][k] = v;
 });
+});
+return out;
+}
+var QZ_LENS_LA = ['left', 'right', 'neutral'], QZ_LENS_E = ['body', 'act', 'stays'];
+function qzItem(id) {
+var m = /^([LAE])(\d\d)$/.exec(String(id));
+if (!m)
+return null;
+var n = +m[2], max = m[1] === 'L' ? 21 : m[1] === 'A' ? 12 : 9;
+return n >= 1 && n <= max ? { kind: m[1], n: n } : null;
+}
+function qzLensList(kind) { return kind === 'E' ? QZ_LENS_E : QZ_LENS_LA; }
+function qzItemLens(key) {
+var a = String(key).split('.');
+if (a.length !== 2)
+return null;
+var it = qzItem(a[0]);
+if (!it || qzLensList(it.kind).indexOf(a[1]) < 0)
+return null;
+return { item: a[0], kind: it.kind, n: it.n, lens: a[1] };
+}
+function qzLens(kind, index, round) {
+if (kind === 'E')
+return QZ_LENS_E[(round - 1) % 3];
+return QZ_LENS_LA[(index + round - 1) % 3];
+}
+function qzWhole(errs, path, v) {
+if (v === undefined || v === null)
+return null;
+if (!NUM(v) || v < 0 || v > 10 || v % 1 !== 0) {
+errs.push(path + ' is not a whole number from 0 to 10');
+return null;
+}
+return v;
+}
+var QZ_VIA = ['voice', 'tap', 'legacy'], QZ_READS_MAX = 2000;
+function ixValidateReads(errs, o, path) {
+var out = [];
+if (o === undefined || o === null)
+return out;
+if (!Array.isArray(o)) {
+errs.push(path + ' is not a list');
+return out;
+}
+if (o.length > QZ_READS_MAX) {
+errs.push(path + ' holds ' + o.length + ' readings, over ' + QZ_READS_MAX);
+return out;
+}
+o.forEach(function (r, i) {
+var at = path + '.' + i, n0 = errs.length;
+if (!r || typeof r !== 'object' || Array.isArray(r)) {
+errs.push(at + ' is not an object');
+return;
+}
+var it = qzItem(r.item);
+if (!it)
+errs.push(at + '.item names no question: ' + String(r.item));
+else if (qzLensList(it.kind).indexOf(r.lens) < 0)
+errs.push(at + '.lens is not a lens of ' + r.item + ': ' + String(r.lens));
+if (!(r.round === null || (NUM(r.round) && r.round >= 1 && r.round <= 3 && r.round % 1 === 0)))
+errs.push(at + '.round is not 1 to 3 or null');
+qzWhole(errs, at + '.v', r.v);
+if (r.v === undefined || r.v === null)
+errs.push(at + '.v is missing');
+if (typeof r.ver !== 'string')
+errs.push(at + '.ver is not text');
+if (!(r.at === null || typeof r.at === 'string'))
+errs.push(at + '.at is not text or null');
+if (QZ_VIA.indexOf(r.via) < 0)
+errs.push(at + '.via is not voice, tap or legacy');
+if (r.sup !== undefined && typeof r.sup !== 'boolean')
+errs.push(at + '.sup is not true or false');
+if (errs.length === n0)
+out.push({ item: r.item, ver: r.ver, lens: r.lens, round: r.round, v: r.v, at: r.at === undefined ? null : r.at, via: r.via, sup: r.sup === true });
+});
+return out;
+}
+function ixValidateRounds(errs, o, path) {
+var out = [null, null, null];
+if (o === undefined || o === null)
+return out;
+if (!Array.isArray(o) || o.length !== 3) {
+errs.push(path + ' is not a list of three');
+return out;
+}
+o.forEach(function (x, i) {
+if (x === null)
+return;
+if (typeof x !== 'string' || isNaN(Date.parse(x))) {
+errs.push(path + '.' + i + ' is not a time or null');
+return;
+}
+out[i] = x;
 });
 return out;
 }
@@ -30886,7 +31110,7 @@ iqList: iqList, iqScore: iqScore, iqApply: iqApply,
 IQ_STEM: IQ_STEM,
 IX_DRAFT: IX_DRAFT, IX_ARCH2: IX_ARCH2, IX_AXIS: IX_AXIS, IX_ACT: IX_ACT, IX_BLOCKS: IX_BLOCKS,
 IX_FLOOR: IX_FLOOR, IX_TIE_MAX: IX_TIE_MAX, IX_ARCH_FLOOR: IX_ARCH_FLOOR, ixBlank: ixBlank, ixFill: ixFill, ixGet: ixGet,
-ixSet: ixSet, ixRead: ixRead, ixSay: ixSay, ixValidate: ixValidate, ixName: ixName,
+ixSet: ixSet, ixRead: ixRead, ixSay: ixSay, ixValidate: ixValidate, planOwnerSet: planOwnerSet, planOwnerOn: planOwnerOn, ixValidateReads: ixValidateReads, ixValidateRounds: ixValidateRounds, qzLens: qzLens, qzItem: qzItem, qzItemLens: qzItemLens, ixName: ixName,
 unpackAll: unpackAll, unpackOf: unpackOf, unpackKey: unpackKey,
 compassPoleOf: compassPoleOf, compassPoleLines: compassPoleLines, POLE_MEANS: POLE_MEANS,
 HOME_POLES: HOME_POLES, compassOffAxis: compassOffAxis,

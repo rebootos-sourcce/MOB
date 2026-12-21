@@ -93,7 +93,10 @@ function authKeep(s){
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
  var txt=s?JSON.stringify(s):'';
  try{ STORE.set(AUTH_KEY,txt); return STORE.get(AUTH_KEY)===txt; }catch(e){ return false; }}
-function authForget(){ return authKeep(null); }
+function authForget(){
+ /* the owner's full access is for the session that earned it */
+ if(typeof planOwnerSet==='function')planOwnerSet(false);
+ return authKeep(null); }
 /* THE FUNNEL SESSION, beside the auth session and never inside the profile.
    The browser holds the one-time credential because it is the proof that this
    browser created the anonymous journey. The server stores only its hash. */
@@ -1130,6 +1133,7 @@ function authCheck(){
    /* after the server has said yes to this session, never before: a dead
       session asking for the test checkout would only earn a sign out */
    authPayTestGo();
+   authMvpaGo(r.body);
    profileSyncStart();
    return 'ok';}
   if(r.status===401){
@@ -1202,10 +1206,43 @@ function authPayTestGo(){
   try{ location.href=r.url; }
   catch(e){ status('Could not open the checkout page. Nothing has changed.','fail'); }});}
 AUTH_PAYTEST=authPayTestTake();
+/* THE OWNER'S ROUTE, atuned.html#mvpa, 21 December (quiz v3 slice 0c). Same
+   pattern as #paytest above and the same silence: nothing is drawn, no line is
+   said, so tests/nocaption.js has nothing to read. Signed in as the owner the
+   page opens full access for this visit; signed out, or signed in as anybody
+   else, nothing happens and nothing says the route exists.
+
+   WHO IS THE OWNER IS THE SERVER'S WORD AND ONLY THE SERVER'S. /v1/me
+   carries owner:true for an account in the Worker's OWNER_ACCOUNT_IDS and
+   carries no such field for anybody else (reboot-os index.js). This reads that
+   one answer and nothing the page holds: not the address, not the browser
+   store, not the record. A hash alone grants nothing, and a body that says
+   owner as text or as 1 is not true. Full access is page memory (engine
+   planOwnerSet), so a reload asks again and a sign out ends it. A later read
+   whose answer does not say owner:true takes it back, so a session that
+   changed hands does not keep it. */
+var AUTH_MVPA=false;
+function authMvpaTake(){
+ try{
+  if(String(location.hash||'')!=='#mvpa')return false;
+  history.replaceState(history.state,'',location.pathname+location.search); }
+ catch(e){ return false; }
+ return true;}
+function authMvpaGo(body){
+ if(typeof planOwnerSet!=='function')return;
+ var owner=!!body&&body.owner===true, was=planOwnerOn();
+ if(!owner){ if(was){ planOwnerSet(false); if(typeof render==='function')render(); } AUTH_MVPA=false; return; }
+ if(!AUTH_MVPA&&!was)return;
+ AUTH_MVPA=false;
+ if(was)return;
+ planOwnerSet(true);
+ if(typeof render==='function')render();}
+AUTH_MVPA=authMvpaTake();
 /* typed into the bar of a page already open, which fires no boot check, so
    the session is the one this visit already holds */
 if(typeof addEventListener==='function')
- addEventListener('hashchange',function(){ if(authPayTestTake()){ AUTH_PAYTEST=true; authPayTestGo(); } });
+ addEventListener('hashchange',function(){ if(authPayTestTake()){ AUTH_PAYTEST=true; authPayTestGo(); }
+  if(authMvpaTake()){ AUTH_MVPA=true; authPlanRead(); } });
 /* THE VOICE, one line of OpenAI audio from the reboot-os Worker's
    POST /v1/voice/synthesize, which asks OpenAI with a key that lives only
    on the server. D17 in QUESTIONS.md is why it goes this way round: a key in
@@ -1652,6 +1689,7 @@ function authPlanRead(){
    return {ok:false,took:'ended',status:401};
   }
   if(!r.ok||!r.body)return {ok:false, took:'unread', status:r.status};
+  authMvpaGo(r.body);
   var took=authPlanTake(r.body.billing);
   authPlanArm();
   return {ok:true, took:took};});}

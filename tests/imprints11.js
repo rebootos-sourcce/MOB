@@ -71,7 +71,26 @@ const booted=async p=>{try{await p.waitForFunction(
   ok(sv.group==='story'&&sv.on==='Story',T+'the page opens on Story in View by: '+sv.group+' '+sv.on);
   ok(sv.wantN>0&&sv.headN===sv.wantN&&sv.cloudN===sv.wantN,T+'Story shows one group per sentence of hers that reached a pattern ('+sv.wantN+'): '+sv.headN+' headings, '+sv.cloudN+' line sets');
   ok(sv.real.length>0&&sv.real.every(Boolean),T+'every heading is a sentence she wrote: '+JSON.stringify(sv.heads));
-  ok(sv.lines.every(g=>g.length>0&&g.every(l=>l.ok))&&sv.lines.reduce((a,g)=>a+g.length,0)===sv.want.reduce((a,b)=>a+b,0),T+'each line is "I\u2019m releasing <a real pattern> around this." and the counts match the engine\'s links: '+JSON.stringify(sv.lines.map(g=>g.length))+' vs '+JSON.stringify(sv.want));
+  /* ROUND 11c: each sentence shows only its own patterns (at most 3, chosen from what the engine landed at its hub),
+     in his natural wording, this and that alternating, and no two sentences carry the same set. The 11b check here
+     held four lines a sentence, the whole hub's landing, which repeated the same four under every sentence. */
+  const sv2=await pg.evaluate(()=>{
+   const groups=[...document.querySelectorAll('#imp .ip-sh + .ip-cloud')].map(c=>[...c.querySelectorAll('.ip-ql')].map(b=>({i:+b.dataset.imp,t:b.textContent.trim()})));
+   const flat=[].concat(...groups);
+   const land={}; ((CURP.story&&CURP.story.entries)||[]).forEach(e=>{const ps=storyPlace(parseStory(e.text,e.verdicts),e.placed); (ps.imprints||[]).forEach(im=>{land[im.node]=1;});});
+   const form=n=>{const f=RELEASE_SAY[n.k]; return (f||('I\u2019m releasing '+impPlain(n.k).toLowerCase().replace(/\bgod\b/g,'God')+' around {t}.'));};
+   return {groups:groups.map(g=>g.length), sets:groups.map(g=>g.map(x=>x.i).sort().join(',')), landed:flat.every(x=>land[x.i]),
+    tails:flat.map(x=>/ (this|that)\.$/.test(x.t)?RegExp.$1:''), words:flat.every(x=>{const n=BY[x.i]; const t=x.t.replace(/ (this|that)\.$/,' {t}.'); return !!n&&(t===form(n)||form(n).replace('{t}','this')===x.t||form(n).replace('{t}','that')===x.t);}),
+    adj:flat.map(x=>x.t), hasTable:typeof RELEASE_SAY==='object'&&RELEASE_SAY.Envy==='I\u2019m envious around {t}.'&&RELEASE_SAY.Addiction==='I\u2019m addicted to {t}.'&&RELEASE_SAY.Jealousy==='I have jealousy around {t}.'&&RELEASE_SAY.Shame==='I\u2019m ashamed around {t}.'&&RELEASE_SAY['Resentment (Solar)']==='I\u2019m resentful about {t}.'&&RELEASE_SAY.Control==='I\u2019m controlling around {t}.'&&RELEASE_SAY['Doubt Of God']==='I doubt God around {t}.',
+    god:(()=>{const n=BY[88]; return impSayLine(n,'this');})(), plain:impSayLine(BY[18],'that')};});
+  ok(sv2.groups.every(n=>n>=1&&n<=3)&&sv2.landed,T+'each sentence shows 1 to 3 patterns, every one the engine landed from that entry: '+JSON.stringify(sv2.groups));
+  ok(new Set(sv2.sets).size===sv2.sets.length,T+'no two sentences carry the same set of patterns: '+JSON.stringify(sv2.sets));
+  ok(sv2.tails.length>1&&sv2.tails.every((t,i)=>t===(i%2?'that':'this')),T+'"this" and "that" alternate down the list: '+sv2.tails);
+  ok(sv2.words&&sv2.hasTable,T+'every line is the engine table\'s phrase for its pattern, with the adjective forms (envious, addicted, ashamed, resentful, controlling, jealousy) in the table: '+JSON.stringify(sv2.adj));
+  ok(sv2.god==='I doubt God around this.'&&sv2.plain==='I\u2019m releasing lust around that.',T+'God keeps its capital and a pattern with no form reads "I\u2019m releasing <pattern> around that.": '+sv2.god+' | '+sv2.plain);
+  const pn=await pg.evaluate(()=>({cards:document.querySelectorAll('#strel .st-rq').length,picked:Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).length,go:(()=>{const g=document.getElementById('strun')||document.getElementById('strshow'); return !!g&&!g.disabled;})(),cnt:document.querySelector('.r11-cnt').textContent.trim(),rings:!!document.querySelector('#strel .r11-rings')}));
+  ok(pn.cards===3&&pn.picked===3&&pn.go===true&&pn.cnt==='100',T+'the Release panel is filled in Story view with the engine\'s own three picks and Release now stands in its place (a worked example shows it, the real run is held by tests/releasechain.js 9b): '+JSON.stringify(pn));
+  await pg.evaluate(()=>{for(const k in IMP_PICK)IMP_PICK[k]=false; impRender(); stRelPanel();});
   await pg.evaluate(()=>{document.querySelector('#imprail [data-ig="band"]').click();}); await pg.waitForTimeout(500);
 
   /* ---- the frame ---- */
@@ -247,6 +266,22 @@ const booted=async p=>{try{await p.waitForFunction(
  await pg.close();
  }
  ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
+ /* ---- QA-3: at a phone the page is one column, nothing runs off the right, Release now is reachable ---- */
+ {
+  const ph=await browser.newPage({viewport:{width:390,height:844}});
+  await ph.goto(FILE,{waitUntil:'load'}); await booted(ph);
+  await ph.evaluate(()=>{if(typeof obClose==='function')obClose();
+   const i=PEOPLE.findIndex(p=>/sofia/i.test(p.nm)); const s=document.getElementById('psel');
+   if(s&&i>=0){s.value=String(i); s.dispatchEvent(new Event('change',{bubbles:true}));}});
+  await ph.waitForTimeout(1000); await ph.evaluate(()=>{setTab(TAB.IMPRINTS);}); await ph.waitForTimeout(1500);
+  const q=await ph.evaluate(()=>{const r=s=>{const e=document.querySelector(s),b=e.getBoundingClientRect();return {l:b.left,r:b.right,t:b.top,w:b.width};};
+   const go=document.getElementById('strun')||document.getElementById('strshow'); go.scrollIntoView(); const g=go.getBoundingClientRect();
+   return {L:r('#imprl'),C:r('#impsl'),R:r('#impsr'),sw:document.documentElement.scrollWidth,iw:innerWidth,go:{l:g.left,r:g.right,h:g.height}};});
+  ok(q.L.w<=q.iw&&q.C.w<=q.iw&&q.R.w<=q.iw&&q.C.l<=24&&q.R.l<=24,'390: the three columns stack in one column inside the screen: '+JSON.stringify([q.L,q.C,q.R]));
+  ok(q.L.t<q.C.t&&q.C.t<q.R.t&&q.sw<=q.iw,'390: rail, then bank, then Release, with no sideways scroll: '+q.sw+' of '+q.iw);
+  ok(q.go.l>=0&&q.go.r<=q.iw&&q.go.h>=40,'390: Release now is on the screen and a full touch size: '+JSON.stringify(q.go));
+  await ph.close();
+ }
  await browser.close();
  console.log('\n'+PASS+' passed, '+FAIL+' failed');
  process.exit(FAIL?1:0);
