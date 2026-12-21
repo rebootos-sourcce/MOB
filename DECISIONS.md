@@ -5651,3 +5651,9 @@ arrows, the Ctrl+Z and Ctrl+Y chords, the undo sound and the receipt and hit
 log helpers only undo used. Failure restores (a refused save, an atomic
 import) are not undo and stay. A record saved earlier that carries an `undone`
 receipt or a `void` session still reads correctly.
+
+## 21 December: what he ruled in the last hours of the session
+
+- **Merge path.** Auto-merge is switched on for the repo (his checkbox, 21 December). A train gets auto-merge after its checks are queued, and the seats stop waiting on the live stamp between merges.
+- **Save it for beta (typed, 21 December, read by the team as the Field's Frames and Dial masks band and the mask names at 1600 wide).** The Masks button on the Field rail now draws the ring and fills the Insight panel on the Wheel (branch claude/mask-button-1). The Frames and Dial views still have no masks band, and the names on the ring do not show at 1600. Both wait for beta. If he meant something else by "it", he corrects this line.
+- **Start warm and friendly (typed, 21 December).** The warm friend talk fix, wave 1 of `TALKFIX_PLAN.md`, is the next build and is the last item of this thread. What comes after it is his call, not the thread's.
