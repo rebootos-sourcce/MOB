@@ -8561,7 +8561,21 @@ function srcWelcomeCut(){
    listener on until a greeting was really asked for, and once said it is the
    conversation's one opener (SRC_OPENED), so a later press says SRC_BACK. */
 var SRC_TAP_ON=false;
-function srcFirstTap(){
+/* A COMMIT, OR THE SAFETY DOOR, IS NOT A TAP ON DISCOVER, QA 21 December.
+   This listener is on the capture phase of every click, so a press of Commit
+   (#stapply) reached it too. tests/safepage.js went from 104 to 102 passed:
+   the commit emptied the box, stSafe read false for an ordinary entry, and
+   the greeting went out to /v1/voice/synthesize and wrote its store key as
+   the entry was saved. After a safety match the next tap could say the
+   greeting over the line that holds the door. A commit and the door are
+   decided here, on the click's own target and before the loop turn, and the
+   safety state is read both now and on the turn: a person who has the line
+   up is never greeted. */
+var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline';
+function srcFirstTap(e){
+ var t=e&&e.target;
+ if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
+ if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
   if(SRC_OPENED||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
