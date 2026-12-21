@@ -729,6 +729,7 @@ jobs:
           - { gate: copy, timeout: 20, command: node tests/copy.js }
           - { gate: reset, timeout: 20, command: node tests/reset.js }
           - { gate: landing, timeout: 20, command: node tests/landing.js }
+          - { gate: paytest, timeout: 20, command: node tests/paytest.js }
           - { gate: quit, timeout: 20, command: node tests/quit.js }
           - { gate: sync, timeout: 20, command: node tests/sync.js }
           - { gate: sniffpage, timeout: 20, command: node tests/sniffpage.js }

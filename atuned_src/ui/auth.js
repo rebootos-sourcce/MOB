@@ -1203,22 +1203,42 @@ function authPlanCheckout(tier,test){
    Taken off the address at load, the way reset= is above, so a reload or a
    shared address never opens a second checkout. The hash is matched whole,
    so #r= and #prac= links never come near it. */
-var AUTH_PAYTEST=false;
+/* 21 DECEMBER, "it did not work", and two real cases were swallowed. Opened
+   signed OUT, the hash was taken off at load and the request dropped for want
+   of a session, so a sign in afterwards did nothing; it now stays armed in page
+   memory and in this tab's sessionStorage (source.paytest, so a reload while
+   still signed out keeps it and a closed tab loses it) until it fires or is
+   refused, and authPlanRead fires it once the server has said yes to a session,
+   which covers a sign in made in this tab. And a 403 was silent, so an account
+   the server refuses could not tell why nothing happened: it says one line now,
+   with the email. That overrides the silence above for the 403 only, because
+   the hash is the secret and he was blocked; it is the team's pick, open to
+   correction (DECISIONS.md). Nothing is ever drawn without the hash. */
+var AUTH_PAYTEST=false, AUTH_PAYTEST_KEY='source.paytest';
+function authPayTestMark(on){
+ try{ if(on)sessionStorage.setItem(AUTH_PAYTEST_KEY,'1'); else sessionStorage.removeItem(AUTH_PAYTEST_KEY); }
+ catch(e){} }
 function authPayTestTake(){
  try{
   if(String(location.hash||'')!=='#paytest')return false;
   history.replaceState(history.state,'',location.pathname+location.search); }
  catch(e){ return false; }
+ authPayTestMark(true);
  return true;}
+/* the arming a reload of a still signed out tab carries over, read at load only */
+function authPayTestKept(){
+ try{ return sessionStorage.getItem(AUTH_PAYTEST_KEY)==='1'; }catch(e){ return false; }}
 function authPayTestGo(){
  if(!AUTH_PAYTEST)return;
- AUTH_PAYTEST=false;
- if(!authSession())return;
+ var s=authSession();
+ if(!s)return;
+ AUTH_PAYTEST=false; authPayTestMark(false);
  authPlanCheckout('one',true).then(function(r){
-  if(!r.ok){ if(r.status!==403)status(r.say,'fail'); return; }
+  if(!r.ok){
+   status(r.status===403?'The 50 cent test is not open for '+s.email+'.':r.say,'fail'); return; }
   try{ location.href=r.url; }
   catch(e){ status('Could not open the checkout page. Nothing has changed.','fail'); }});}
-AUTH_PAYTEST=authPayTestTake();
+AUTH_PAYTEST=authPayTestTake()||authPayTestKept();
 /* THE OWNER'S ROUTE, atuned.html#mvpa, 21 December (quiz v3 slice 0c). Same
    pattern as #paytest above and the same silence: nothing is drawn, no line is
    said, so tests/nocaption.js has nothing to read. Signed in as the owner the
@@ -1713,6 +1733,8 @@ function authPlanRead(){
   }
   if(!r.ok||!r.body)return {ok:false, took:'unread', status:r.status};
   authMvpaGo(r.body);
+  /* a sign in made after the link was opened: the server has just said yes */
+  authPayTestGo();
   var took=authPlanTake(r.body.billing);
   authPlanArm();
   return {ok:true, took:took};});}

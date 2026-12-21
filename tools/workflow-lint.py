@@ -110,6 +110,7 @@ BROWSER = {
     'storage':       ('node tests/storage.js', 20),
     'firstrelease':  ('node tests/firstrelease.js', 20),
     'landing':       ('node tests/landing.js', 20),
+    'paytest':       ('node tests/paytest.js', 20),
     'quit':          ('node tests/quit.js', 20),
     'voice':         ('node tests/voice.js', 20),
     'audiobook':     ('node tests/audiobook.js', 20),
