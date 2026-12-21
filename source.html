@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5098 e9c1af699 2026-12-21 14:42"><head><meta charset="utf-8">
+<html lang="en" data-build="v513 c9f20c24a 2026-12-21 15:09"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14806,6 +14806,11 @@ html body.tab-imprints .imps-rl .imps-swb{box-sizing:border-box;height:44px;min-
 /* a class a renderer writes and the sheet never named: the zoom readout's digits are one width each so the
    button does not breathe as the number changes (map.js writes .bm-fitv) */
 .bm-fitv{font-variant-numeric:tabular-nums}
+/* NO SCROLLBAR IN THE LEFT-HAND MENU, 21 December, owner report: "Why is there a scroll bar in that left-hand menu?
+   There should be none." The rail still scrolls (wheel, touch, keys) when its content is taller than the window;
+   only the bar is gone, on every page's left rail, the way the Field's has been. */
+html body #lpanel,html body #lpanel.panel.sc{scrollbar-width:none}
+html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollbar{display:none;width:0;height:0}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
@@ -148157,5 +148162,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011572490"></div>
+<div id="eof" hidden data-len="011572986"></div>
 </body></html>
