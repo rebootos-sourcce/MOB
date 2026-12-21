@@ -4811,7 +4811,11 @@ function srcModelLand(ticket,mt,r){
    srcModelReason('accepted');}
   else{
    srcModelReason('safety_hold'); srcModelTell('held',SRC_MODEL_SAY.held);
-   if(!ticket.tries&&ticket.retry&&srcModelAsk(row,row.mk,ticket.retry.turn,ticket.retry.plan,1))return;
+   /* NO SECOND MODEL CALL, 21 December, measured: a held reply was asked once
+      more, which put a whole second model wait (several seconds) in front of
+      the one neutral line that stands anyway when the second reply is held
+      too. The neutral line plays at once now. ticket.tries and retry are
+      still carried, nothing else reads them. */
    row.tq=row.q; row.q=SRC_FRIEND_NEUTRAL; row.mq=SRC_FRIEND_NEUTRAL; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
  srcTimingMark('lineChecked',ticket.timing);
@@ -8256,7 +8260,14 @@ function stMic(){
     said after, and repeats nothing. */
  var early=function(){
   if(rec!==ST_REC||ST_HUSH||!ST_WANT_LISTEN||!ST_REC_ON)return;
-  var v=String(ST_LIVE||'').trim(); if(!v||ST_EARLY_OPEN.test(v))return;
+  var v=String(ST_LIVE||'').trim(); if(!v)return;
+  /* A SENTENCE LEFT OPEN WAITS ONCE MORE, THEN GOES, 21 December: a person
+     who stopped on "the" or "and" was waited on for the browser's own final
+     and nothing else, which on a quiet room never came for seconds. The
+     first look waits ST_EARLY_OPEN_MS more for the words to carry on (any
+     new word clears ST_EARLY_AGAIN and starts over); the second takes it. */
+  if(ST_EARLY_OPEN.test(v)&&ST_EARLY_AGAIN!==v){ST_EARLY_AGAIN=v; ST_EARLY_T=setTimeout(early,ST_EARLY_OPEN_MS); return;}
+  ST_EARLY_AGAIN='';
   ST_LIVE_IDX.forEach(function(x){ST_REC_EARLY[x[0]]=x[1];});
   ST_LIVE=''; ST_LIVE_IDX=[];
   if(!srcMicDoor(v))return;
@@ -8294,7 +8305,7 @@ function stMic(){
   var turn=!!fin.trim();
   if(turn){var timing=srcTimingStart(endpoint);
    srcTimingMark('transcriptFinal',timing);var nod=srcNodSay(fin,timing);srcTurnCommit(fin,timing);srcNodAfter(nod);}
-  if(turn||live!==ST_LIVE){clearTimeout(ST_EARLY_T); ST_EARLY_T=live.trim()?setTimeout(early,ST_EARLY_MS):0;}
+  if(turn||live!==ST_LIVE){clearTimeout(ST_EARLY_T); ST_EARLY_AGAIN=''; ST_EARLY_T=live.trim()?setTimeout(early,ST_EARLY_MS):0;}
   if(!turn&&live!==ST_LIVE)stHeardArm(live); else if(turn){clearTimeout(ST_HEARD_T); ST_HEARD_LAST='';}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
@@ -8435,7 +8446,7 @@ var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, ta
    half second of the answer, which is the cost, and the code's own note
    (stSrcSpeak, "measured on real speakers") still stands: this number is
    measured on the stand-in and not on a laptop. */
-var SRC_TAIL_MS=500;
+var SRC_TAIL_MS=250;
 /* and a result that is Source AI's own words, for this long after its line
    ended, is its echo and not the person (srcEcho, engine/evidence.js) */
 var SRC_ECHO_MS=6000;
@@ -8905,7 +8916,11 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  // 18 December, speed: the device's own line on a recovery turn (the model
  // refused or late, kind talk, the line already through srcLineOk above)
  // streams too, so a refused turn is not also the slow one.
- var eligible=!!(ticket&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&row&&row.mRecovery&&
+ var eligible=!!(ticket&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&row&&
+  /* EVERY MODEL REPLY STREAMS, 21 December, measured: this also asked for
+     row.mRecovery, a flag only a recovery turn carries, so an ordinary
+     model reply was synthesised whole and nothing played until the last
+     byte was in. Sound starts on the first chunk for every reply now. */
   style.indexOf('peer')===0&&(o.kind==='model'&&row.mq===text||o.kind==='talk'&&!row.mq&&row.q===text));
  // The explicit welcome is also conversational audio, never a model claim.
  var welcome=!!(o.welcome&&o.rest&&!ticket&&!o.force&&!o.quiet&&!o.historyGrant&&style==='peer_brief');
@@ -9220,7 +9235,7 @@ var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
    a service that finalises sooner is never overtaken, its final is the turn
    exactly as before. ST_REC_EARLY maps a result index to the words already
    taken from it; ST_LIVE_IDX is which indices the open interim is made of. */
-var ST_EARLY_MS=1500, ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
+var ST_EARLY_MS=900, ST_EARLY_OPEN_MS=1600, ST_EARLY_AGAIN='', ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
 /* A SIGN THAT HE WAS HEARD, 350 ms AFTER THE WORDS STOP CHANGING, 20 December,
    CQ felt speed. Measured in tests/talkheard.js against the build from before
    this: from the last interim word the page showed nothing at all until the
