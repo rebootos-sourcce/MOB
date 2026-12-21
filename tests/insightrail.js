@@ -242,9 +242,10 @@ async function gate(browser,file,ok){
   document.body.classList.add('rm'); const rm=g(); document.body.classList.remove('rm');
   insHarmPaint();
   return {a,p,q,anim:{m,qq,rm}};});
- ok(press.a.pressed==='false'&&press.a.on===false&&press.p.pressed==='true'&&press.p.on===true&&press.p.iso===false&&/whole field/.test(press.p.say)
+ /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover. Listen plays the clicked selection's tones, so with a pick in the panel a press is iso and says what you picked, not the whole field. */
+ ok(press.a.pressed==='false'&&press.a.on===false&&press.p.pressed==='true'&&press.p.on===true&&press.p.iso===true&&/what you picked/.test(press.p.say)
   &&press.q.pressed==='false'&&press.q.on===false&&/off/.test(press.q.say),
-  'HARMONIC: off on arrival, a press turns it on to the whole field and says so, the next press is off and says so (13 December), '+JSON.stringify(press));
+  'HARMONIC: off on arrival, a press turns it on to what is picked and says so, the next press is off and says so (13 December), '+JSON.stringify(press));
  ok(press.anim.m!=='none'&&press.anim.qq==='none'&&press.anim.rm==='none',
   'HARMONIC: its two rings beat while the hum sounds, and is still under Quiet and reduced motion, '+JSON.stringify(press.anim));
  ok(/Nothing selected\./.test(none.sel)&&/Pick an address, a pattern or a row above to read it here\./.test(none.sel),

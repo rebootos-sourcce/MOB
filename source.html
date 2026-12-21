@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5148 6c0702a3d 2026-12-21 18:53"><head><meta charset="utf-8">
+<html lang="en" data-build="v562 57de3011a 2026-12-21 19:38"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13330,8 +13330,22 @@ body.tab-quick .mid .col{display:none}
    over 900, at most 1.2, and never past the window), so it is whole at 1920, 1440 and 1180. Under 1000 wide a
    zoomed card would be too small to read, so it is a column instead, below. #rel has no top padding here:
    the card's own margin is the comp's 130, and it is zoomed with the card. */
-#rel.rel.rel-qpop{background:rgba(27,23,20,.30);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;justify-content:center;padding-top:0}
-#rel.rel-qpop .qpop-card{position:relative;flex:none;margin-top:130px;width:798px;height:764px;border-radius:20px;overflow:hidden;isolation:isolate;
+/* THE POP-UP'S OPEN AND CLOSE, 21 December, owner ruling: the scrim fades in 240 ms, the card rises 12 px and scales .98 to 1 in 320 ms on the ease-out curve; closing runs back in 200 ms on the ease-in curve. rel-enter and rel-leave are set by relPopIn and relPopOut (ui/release.js); reduced motion keeps the opacity alone. */
+@keyframes relBdIn{from{background-color:rgba(0,0,0,0)}}
+@keyframes relBdOut{to{background-color:rgba(0,0,0,0)}}
+@keyframes relCardIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes relCardOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes relFadeIn{from{opacity:0}}
+@keyframes relFadeOut{to{opacity:0}}
+#rel.rel-enter{animation:relBdIn 240ms ease-out both}
+#rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relCardIn 320ms cubic-bezier(.22,1,.36,1) both}
+#rel.rel-leave{animation:relBdOut 200ms cubic-bezier(.4,0,1,1) both;pointer-events:none}
+#rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut 200ms cubic-bezier(.4,0,1,1) both}
+@media (prefers-reduced-motion:reduce){
+ #rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relFadeIn 320ms ease-out both}
+ #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relFadeOut 200ms ease-in both}}
+#rel.rel.rel-qpop{background:rgba(27,23,20,.30);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center;justify-content:center;padding:0}
+#rel.rel-qpop .qpop-card{position:relative;flex:none;margin:0;width:798px;height:764px;border-radius:20px;overflow:hidden;isolation:isolate;
  background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);
  color:#1B1714;text-align:left;font-family:inherit}
 .qpop-card .qpop-h{position:absolute;left:28px;top:33px;font-size:20px;line-height:26px;font-weight:500}
@@ -13342,12 +13356,11 @@ body.tab-quick .mid .col{display:none}
 .qpop-card .qpop-x{right:24px}
 .qpop-card .qpop-rb:focus-visible,.qpop-card .qpop-go:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
 .qpop-card .qpop-hello{position:absolute;left:0;right:0;top:104px;text-align:center;font-size:30px;line-height:38px;font-weight:500}
-.qpop-card .qpop-lead{position:absolute;left:0;right:0;top:156px;text-align:center;font-size:17px;line-height:24px;color:#57504A}
-.qpop-card .qpop-subj{position:absolute;left:80px;right:80px;top:184px;text-align:center;font-size:20px;line-height:28px;font-weight:600;max-height:84px;overflow:hidden}
-.qpop-card .qpop-subj span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-wrap:balance}
-.qpop-card .qpop-rows{position:absolute;left:79px;top:270px;width:690px;list-style:none;margin:0;padding:0}
+.qpop-card .qpop-lead{font-weight:400;color:#57504A}
+.qpop-card .qpop-subj{position:absolute;left:80px;right:80px;top:164px;text-align:center;font-size:20px;line-height:28px;font-weight:600;max-height:84px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;text-wrap:balance}
+.qpop-card .qpop-rows{position:absolute;left:0;right:0;top:270px;width:max-content;max-width:690px;list-style:none;margin:0 auto;padding:0}
 .qpop-card .qpop-rows li{display:flex;align-items:center;gap:14px;height:24px;margin-bottom:28px;font-size:17px;line-height:24px}
-.qpop-card .qpop-rows svg{flex:none}
+.qpop-card .qpop-rows svg{flex:none;width:36px;height:36px;margin:-6px 0;padding:8px;box-sizing:border-box;border-radius:50%;background:#fff;border:1px solid rgba(27,23,20,.10)}
 .qpop-card .qpop-ring{position:absolute;left:339px;top:524px;width:120px;height:120px}
 .qpop-card .qpop-ring svg{position:absolute;left:0;top:0}
 .qpop-card .qpop-ring b.long{font-size:22px}
@@ -13366,7 +13379,8 @@ body.tab-quick .mid .col{display:none}
  .qpop-card .qpop-hello{font-size:26px;line-height:34px;margin-top:6px}
  .qpop-card .qpop-subj{width:100%;max-height:none;margin:8px 0 0;font-size:18px;line-height:26px}
  .qpop-card .qpop-rows{width:100%;margin:20px 0 0}
- .qpop-card .qpop-rows li{height:auto;min-height:24px;align-items:flex-start;margin-bottom:16px}
+ .qpop-card .qpop-rows li{height:auto;min-height:36px;align-items:center;margin-bottom:16px}
+ .qpop-card .qpop-rows svg{margin:0}
  .qpop-card .qpop-ring{position:relative;margin:4px 0 20px;flex:none}
  .qpop-card .qpop-go{flex:none}
 }
@@ -69692,6 +69706,8 @@ function atmOnOver(e){
  ATM_PT.x=x; ATM_PT.y=y;
  if(!moved||e.buttons||sfxWhy())return;
  var hit=atmTarget(e.target); if(!hit||!hit.row.hover)return;
+ /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover */
+ if(hit.el.closest('[data-cnseat],[data-irsk],[data-irad]'))return;
  /* from one part of a control to another is not arriving */
  if(e.relatedTarget&&hit.el.contains(e.relatedTarget))return;
  var now=Date.now();
@@ -70092,8 +70108,10 @@ function sfxBloomRow(reading){
    dies away on its own. Its own try: a browser that cannot build the echo
    blooms dry rather than going silent. */
 function sfxBloomBus(ac,out){
- var B=ac.__sfxBloom;
- if(B&&B.out===out)return B.bus;
+ /* one bus per destination: a press blooms into sndOut and Listen into the
+    harmonic master, and each keeps its own echo rather than rebuilding it */
+ var Bs=ac.__sfxBloom||(ac.__sfxBloom=[]), B=Bs.filter(function(x){return x.out===out;})[0];
+ if(B)return B.bus;
  var bus=ac.createChannelMerger(2); bus.connect(out);
  try{
   var send=ac.createGain(), dl=ac.createDelay(1), lp=ac.createBiquadFilter(), fb=ac.createGain();
@@ -70101,17 +70119,17 @@ function sfxBloomBus(ac,out){
   fb.gain.value=BLOOM_ECHO_FB; send.gain.value=BLOOM_WET;
   bus.connect(send); send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(out);
  }catch(e){}
- ac.__sfxBloom={out:out,bus:bus}; return bus;}
+ Bs.push({out:out,bus:bus}); return bus;}
 /* RENDER ONE BLOOM onto any context, live or offline, through sfxRender so
    the notes are built by the one renderer, once per ear. out is where it ends,
    which live is sndOut and the gate's offline context is its own destination;
    this function never names the speakers. gain is the Field lift, as for a
    row. Returns the time the last part ends. */
-function sfxBloom(ac,out,row,t0,gain){
+function sfxBloom(ac,out,row,t0,gain,fade){
  var now=ac.currentTime, eL=ac.createGain(), eR=ac.createGain();
  SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){
   if(e.ac!==ac||e.end<=now)return false;
-  try{ e.g.forEach(function(g){g.gain.setTargetAtTime(0,now,BLOOM_FADE);}); }catch(x){}
+  try{ e.g.forEach(function(g){g.gain.setTargetAtTime(0,now,fade>0?fade:BLOOM_FADE);}); }catch(x){}
   SFX_BLOOM_RETIRED++; return false;});
  var bus=sfxBloomBus(ac,out);
  eL.connect(bus,0,0); eR.connect(bus,0,1);
@@ -70400,10 +70418,57 @@ function insHarmWeighField(sc,r){
   var p=PMBANDS.filter(function(x){return x.b===s.seat;})[0];
   if(p&&typeof s.weight==='number')byKey[p.k]=s.weight;});
  sc.carriers.forEach(function(c){ var wv=byKey[c.id]; c.w=(typeof wv==='number'&&wv>0)?wv:0; });}
+/* LISTEN PLAYS THE HARMONIC TONES, NOT THE HUM, 21 December. His words: "if I
+   click the listen, it should play the harmonic tones. Right now it's playing
+   the pulse." The Hz pill (#insharm) used to start the sustained hum above
+   (insHarmSet: a sine, its octave and its fifth, one oscillator voice per
+   tone). It now plays the selection's own register through the musical
+   voicing the presses use (sfxBloom, ui/sound.js): swell, strum, two ears 4 Hz
+   apart, one echo, soft 2nd and 3rd harmonic. The hertz are sonifyScope's, the
+   same carriers the pill's label counts, and nothing here invents a pitch.
+   A bloom is finite, so while Listen is on the chord is struck again as the
+   last one comes to the end of its hold. A new selection strikes at once and
+   the old chord fades under it on a ~120 ms curve (INSH_XFADE), and a stop is
+   the same curve to zero, so nothing is cut. The hover plays nothing: only a
+   press or Listen sounds a register. INSH.voices keeps one record per tone so
+   insHarmState still names what sounds. */
+var INSH_HOLD=2400, INSH_XFADE=0.04, INSH_STOP_TAU=0.05;
+function insBloomRow(sc){
+ var row=sfxBloomRow({members:sc.carriers.map(function(c){return {hz:c.hz,w:c.w};})});
+ if(!row)return null;
+ var hold=function(p){return Object.assign({},p,{h:INSH_HOLD});};
+ row.parts=row.parts.map(hold); row.partsR=row.partsR.map(hold);
+ return row;}
+function insBloomStrike(ac,fade){
+ var sc=INSH.scope; if(!sc||!INSH.on||!INSH.master)return;
+ var row=insBloomRow(sc);
+ if(!row)return;
+ /* out is the hum's own master, which feeds the person's volume and Source
+    AI's duck (insHarmDuck) and then sndOut, so Listen follows both as it
+    always did. The master's reverb send is closed: the bloom brings its own echo. */
+ if(INSH.wet)insHarmRamp(INSH.wet.gain,ac,0,0.001);
+ var end=sfxBloom(ac,INSH.master,row,ac.currentTime+0.005,1,fade);
+ INSH.struck={path:'bloom',hz:row.hz.slice(),at:Date.now()}; INSH.strikes=(INSH.strikes||0)+1;
+ clearTimeout(INSH.loop);
+ var next=BLOOM_ATTACK+BLOOM_STRUM*(row.notes.length-1)+INSH_HOLD;
+ INSH.loop=setTimeout(function(){ INSH.loop=null;
+  if(INSH.on&&INSH.scope===sc&&!insHarmGate()){ var a=sfxCtx(); if(a)insBloomStrike(a,INSH_XFADE); } },next);
+ if(typeof sfxNapLater==='function')sfxNapLater(Math.max(0,(end-ac.currentTime))*1000+20000);}
+function insBloomSet(ac,sc){
+ INSH.voices=sc.carriers.map(function(c){return {hz:c.hz,o:{frequency:{value:Math.fround(c.hz)}}};});
+ insBloomStrike(ac,INSH_XFADE);}
+function insBloomStop(){
+ clearTimeout(INSH.loop); INSH.loop=null;
+ var ac=INSH.ac||(typeof BED_AC!=='undefined'?BED_AC:null), had=false;
+ try{ SFX_BLOOM_LIVE.forEach(function(e){ if(ac&&e.ac===ac&&e.end>ac.currentTime){ had=true;
+   e.g.forEach(function(g){ insHarmRamp(g.gain,ac,0,INSH_STOP_TAU); }); }}); }catch(e){}
+ if(had)SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){return e.ac!==ac;});
+}
 function insHarmQuiet(){
  var ac=INSH.ac;
+ insBloomStop();
  if(ac&&INSH.voices.length){
-  INSH.voices.forEach(function(v){ insHarmRetire(v,INSH.retiring.length>=INSH_RETIRE_MAX); });
+  INSH.voices.forEach(function(v){ if(v.g)insHarmRetire(v,INSH.retiring.length>=INSH_RETIRE_MAX); });
   INSH.voices=[];
   /* the context is put to sleep once the last of it has faded, as the bed's is */
   if(typeof sfxNapLater==='function')sfxNapLater(INSH_FADE*8*1000+1500);}
@@ -70427,7 +70492,7 @@ function insHarmApply(){
  if(typeof relAudioVolume==='function')insHarmVolume(relAudioVolume('toneVolume'));
  if(INSH.scope&&INSH.scope.key===sc.key&&INSH.voices.length)return;
  INSH.scope=sc;
- insHarmSet(ac,sc.carriers);}
+ insBloomSet(ac,sc);}
 function insHarmTick(){
  if(INSH.timer===null)return;
  var ac=INSH.ac, why=insHarmGate();
@@ -70662,7 +70727,11 @@ function insHarmWhySay(w){
 function insHarmTurn(on){
  /* ON THE COMPASS A PRESS PLAYS THE STATION'S OWN SEAT TONE, the approved comp
     (round 3): the pick is a seat (csPaint) and the harmonic holds it from the press */
- INSH.on=!!on; INSH.iso=!!(on&&INSH.latest.sel&&INSH.latest.sel.kind==='seat'&&typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.COMPASS);
+ /* CHANGED 21 December, owner ruling: Listen plays the harmonic tones of what
+    he clicked. Turned on with something picked, it plays that pick's register
+    (the Compass seat case is the same rule now); with nothing picked, the
+    whole field, as before. */
+ INSH.on=!!on; INSH.iso=!!(on&&INSH.latest.sel);
  if(INSH.on){
   if(!INSH.seen){ INSH.seen=true; if(!INSH.latest.r&&typeof computeSeen==='function'){ try{ INSH.latest={sel:null,r:computeSeen()}; }catch(e){} } }
   if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);}
@@ -70680,7 +70749,7 @@ function insHarmPress(){
  var st=insHarmTurn(!INSH.on), w=insHarmGate();
  if(!INSH.on){ status('The harmonic is off.'); return st; }
  if(w&&w!=='no press yet'){ status(insHarmWhySay(w)||'The harmonic is silent for now.'); return st; }
- status('The harmonic plays your whole field. Pick something to hear only that.');
+ status(INSH.iso?'The harmonic plays what you picked.':'The harmonic plays your whole field. Pick something to hear only that.');
  return st;}
 try{
  document.addEventListener('click',function(e){
@@ -84102,7 +84171,7 @@ var BM_SON_AT=null,BM_SON_WIRE=null;
 function bmSonPress(e,r){
  if(BM.mode==='pain'||!r||!e||e.isTrusted!==true||typeof sfx!=='function')return false;
  return sfx('field',false,r);}
-function bmSonHover(pk,seat){var r=bmSonReading(pk,seat),key=r&&r.key||null,was=BM_SON_AT;BM_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
+function bmSonHover(pk,seat){var r=bmSonReading(pk,seat),key=r&&r.key||null;BM_SON_AT=key; /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover */}
 /* ---------- pressing, pointing, painting ---------- */
 function bmWire(){
  var sv=BM.sv;
@@ -108006,7 +108075,7 @@ function relChosenHtml(){
  if(bands)return bands.map(function(b){
   return '<span class="rel-ch rel-chs">'+relSeatMark(b,22)+'<b>'+esc(b)+'</b></span>';}).join(dot);
  var nm=(RUN.queue||[]).map(function(n){return String(n.k||'');}).filter(function(x,i,a){return x&&a.indexOf(x)===i;});
- var shown=nm.slice(0,3).map(function(x){return '<span class="rel-ch"><b>'+esc(x)+'</b></span>';});
+ var shown=nm.slice(0,3).map(function(x){return '<span class="rel-ch"><b>\u201C'+esc(x.replace(/^[\u201C"]+|[\u201D"]+$/g,''))+'\u201D</b></span>';});
  if(nm.length>3)shown.push('<span class="rel-ch"><b class="rel-more">and '+(nm.length-3)+' more</b></span>');
  return shown.join(dot);}
 function relHelloName(){
@@ -108025,8 +108094,7 @@ function relReadyHtml(head,t){
  var nm=relHelloName();
  return '<div class="rel-stage rel-ready">'
   +'<h2 class="rel-hello" id="relreadyh">Hello'+(nm?', '+esc(nm):'')+'.</h2>'
-  +'<div class="rel-youre">You\u2019re releasing</div>'
-  +'<div class="rel-chosen">'+relChosenHtml()+'</div>'
+  +'<div class="rel-line"><span class="rel-youre">Releasing</span><div class="rel-chosen">'+relChosenHtml()+'</div></div>'
   +'<ul class="rel-rd">'+relReadyRows().map(function(r){
     return '<li><svg viewBox="0 0 24 24" class="rel-ic" aria-hidden="true">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')
   +'</ul>'
@@ -110950,12 +111018,12 @@ function relIc(k){
    ============================================================ */
 function relPopCss(){return [
  /* THE POP-UP, 20 December, one sheet: the card is the comp's 798 by 764 and every part sits at its pixel (mockups/release.html, release_flow.html and release_welcome_*.html), read through #rel, the one scrim, so the pop-up reads the same on every lighting. It comes last on purpose: it re-skins what the sheet above built for the full screen. */
- '#rel.rel{background:rgba(17,20,22,.46);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;padding-top:120px}',
+ '#rel.rel{background:rgba(17,20,22,.46);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center;justify-content:center;padding:calc(24px + var(--keep-h,0px)) 16px}',
  /* ON A PHONE the Set up card (the idle one, kept for a rerun and a spent week) is not under a 120 pixel header band and it ends above the keep line, so its foot is never above the
     content it closes (the cost line sat under the action bar at 390, QA 20 December) */
- '@media (max-width:760px){#rel.rel:has(.rel-card[data-ph="setup"]){padding-top:12px}#rel.rel .rel-card.rel-fs[data-ph="setup"]{height:calc(100vh - 24px - var(--keep-h,0px))}}',
+ '@media (max-width:760px){#rel.rel:has(.rel-card[data-ph="setup"]){padding:12px 16px calc(12px + var(--keep-h,0px))}#rel.rel .rel-card.rel-fs[data-ph="setup"]{height:calc(100vh - 24px - var(--keep-h,0px))}}',
  'body.rel-on .app,body.rel-on #bgaura{visibility:visible}',
- '.rel-card.rel-fs,.rel-card.rel-fs.rel-running{--ink:#1B1714;--mid:#57504A;--dim:#6F675F;--bg:#EEF1F2;--sunk:#DDE6EA;--edge:rgba(27,23,20,.14);--accent:#2F6E92;--alarm:#D14743;--au:#00885C;--tap:44px;color:var(--ink);position:relative;inset:auto;width:min(798px,calc(100vw - 32px));height:min(764px,calc(100vh - 136px - var(--keep-h,0px)));max-height:none;padding:0;border:0;border-radius:20px;background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);overflow:hidden;font-family:var(--sans)}',
+ '.rel-card.rel-fs,.rel-card.rel-fs.rel-running{--ink:#1B1714;--mid:#57504A;--dim:#6F675F;--bg:#EEF1F2;--sunk:#DDE6EA;--edge:rgba(27,23,20,.14);--accent:#2F6E92;--alarm:#D14743;--au:#00885C;--tap:44px;color:var(--ink);position:relative;inset:auto;width:min(798px,calc(100vw - 32px));height:min(764px,calc(100vh - 48px - 2*var(--keep-h,0px)));max-height:none;padding:0;border:0;border-radius:20px;background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);overflow:hidden;font-family:var(--sans)}',
  '.rel-fs>.rel-far,.rel-fs::after{display:none}',
  '.rel-card .rel-top{grid-template-columns:1fr auto 1fr}',
  '.rel-card .rel-word,.rel-running .rel-word{visibility:visible;font-size:20px;font-weight:500;letter-spacing:0;color:var(--ink)}',
@@ -111034,7 +111102,8 @@ function relPopCss(){return [
  '.rel-card .rel-res>.rel-note#relendnote{margin:6px 0 0;padding:0;background:none;border:0;box-shadow:none;font-size:13px;font-weight:400;opacity:.7;text-align:center}',
  '.rel-ready.rel-stage{justify-content:flex-start}',
  '.rel-hello{font-weight:500;color:var(--ink)}',
- '.rel-youre{color:var(--mid)}',
+ '.rel-youre{color:var(--mid);font-weight:400}',
+ '.rel-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:8px}',
  '.rel-chosen{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600;color:var(--ink)}',
  '.rel-ch{display:inline-flex;align-items:center;gap:8px}',
  '.rel-ch b{font-weight:600}',
@@ -111134,12 +111203,13 @@ function relPopCss(){return [
  '.rel-card>.rel-pr .rel-prh,.rel-card>.rel-pr .rel-prh.ref{color:#1B1714}',
  '.rel-ready.rel-stage{padding-top:0;min-height:0}',
  '.rel-hello{font-size:30px;line-height:38px;margin:20px 0 0}',
- '.rel-youre{font-size:17px;line-height:24px;margin:14px 0 0}',
- '.rel-chosen{font-size:20px;line-height:28px;min-height:28px;margin-top:4px;gap:14px}',
+ '.rel-line{margin:26px 0 0;min-height:28px}',
+ '.rel-youre{font-size:20px;line-height:28px;margin:0}',
+ '.rel-chosen{font-size:20px;line-height:28px;min-height:28px;margin:0;gap:14px}',
  '.rel-chosen .rel-dt{margin:0}',
- '.rel-ready .rel-rd{margin:58px auto 0;gap:28px}',
- '.rel-ready .rel-rd li{font-size:17px;line-height:24px;column-gap:14px;grid-template-columns:24px minmax(0,1fr)}',
- '.rel-ready .rel-rd .rel-ic{width:24px;height:24px}',
+ '.rel-ready .rel-rd{margin:74px auto 0;gap:28px}',
+ '.rel-ready .rel-rd li{font-size:17px;line-height:24px;column-gap:14px;grid-template-columns:36px minmax(0,1fr)}',
+ '.rel-ready .rel-rd .rel-ic{width:36px;height:36px;margin:-6px 0;padding:8px;box-sizing:border-box;border-radius:50%;background:#fff;border:1px solid rgba(27,23,20,.10);stroke-width:1.5}',
  '.rel-wd{margin:74px auto 0}',
  '.rel-wd b{font-size:28px}',
  '.rel-card[data-ph="rest"] .rel-stage{padding-top:20px;min-height:0}',
@@ -111165,7 +111235,9 @@ function relPopCss(){return [
  '.rel-card .rel-ask{margin-top:320px}',
  '.rel-rl.rel-wait{opacity:.5}',
  '.rel-rh .rel-ic{display:block}',
- '.rel-card[data-ph="rest"] #relsc,.rel-card[data-ph="done"] #relsc,.rel-card[data-ph="welcome"] #relsc{height:604px;flex:none}',
+ '.rel-card[data-ph="rest"] #relsc,.rel-card[data-ph="done"] #relsc,.rel-card[data-ph="welcome"] #relsc{height:604px;flex:none;max-height:calc(100vh - 208px - 2*var(--keep-h,0px));overflow-y:auto;scrollbar-width:none}',
+ '.rel-card #relsc::-webkit-scrollbar{display:none}',
+ '@media(max-height:899px){.rel-card[data-ph="welcome"] #relsc{padding-bottom:84px;box-sizing:border-box}}',
  '.rel-sd svg circle{stroke-width:1.4}',
  '.rel-sd svg circle:first-child{stroke:rgba(27,23,20,.14)}',
  '.rel-sd{color:var(--ink)}',
@@ -112529,12 +112601,24 @@ function relReviewedSound(voiced,onHalt){
    opts, optional, {voice}: with it the session sounds (relReviewedSound), and
    speaks only when voice is true. Without it, silent, as every caller before
    4 December was. */
+/* THE POP-UP'S OPEN AND CLOSE (css in shell/head.html, rel-enter and rel-leave). In sets rel-enter only on the
+   frame the pop-up goes from hidden to shown, so a redraw inside it never replays the rise. Out lets the
+   200 ms close play, then hides and empties exactly as relRender always did. */
+function relPopIn(h){
+ var again=h.classList.contains('rel-leave'); clearTimeout(h._lv); h.classList.remove('rel-leave');
+ if(h.style.display!=='flex'||again){h.classList.add('rel-enter'); clearTimeout(h._en); h._en=setTimeout(function(){h.classList.remove('rel-enter');},420);}}
+function relPopHide(h){h.style.display='none';h.innerHTML='';h.classList.remove('rel-qpop','rel-leave','rel-enter');document.body.classList.remove('rel-on');}
+function relPopOut(h){
+ if(h.style.display!=='flex'||h.classList.contains('rel-leave')){if(h.style.display!=='flex')relPopHide(h);return;}
+ relReviewedUnview(); /* the surface is as good as gone the moment the close begins */
+ h.classList.remove('rel-enter'); h.classList.add('rel-leave');
+ h._lv=setTimeout(function(){if(RUN.open){h.classList.remove('rel-leave');return;}relPopHide(h);},210);}
 function relReviewedOpen(handle,onEnd,opts){
  var h=document.getElementById('rel');
  if(!h||!RUN.open||RUN.phase!=='idle'||RUN.quickLimit==null||REL_REVIEWED_HOST||!handle||!handle.ok)return null;
  var voiced=!!(opts&&opts.voice===true);
  relReviewedUnview(); relCss();
- h.style.display='flex'; h.classList.remove('rel-qpop'); document.body.classList.add('rel-on');
+ relPopIn(h); h.style.display='flex'; h.classList.remove('rel-qpop'); document.body.classList.add('rel-on');
  h.innerHTML=relQrShell(voiced);
  var surface=document.getElementById('relqr');
  /* an Audiobook pause the voice asked for is the same pause the button makes,
@@ -113033,8 +113117,8 @@ function relRender(){
  /* the tone first, so the switch below prints what is sounding now */
  relTone();
  var h=document.getElementById('rel'); if(!h)return;
- if(!RUN.open){h.style.display='none';h.innerHTML='';h.classList.remove('rel-qpop');document.body.classList.remove('rel-on');return;}
- h.style.display='flex'; h.classList.remove('rel-qpop');
+ if(!RUN.open){relPopOut(h);return;}
+ relPopIn(h); h.style.display='flex'; h.classList.remove('rel-qpop');
  /* NO FRAME, round QM: the app is out of the picture while the release is up,
     not dimmed behind it, and the compositor stops drawing a Field nobody can
     see. The onboarding stage does the same with body.ob-on. */
@@ -114733,7 +114817,7 @@ function qpgRender(){
    spare. Under 1000 wide the stylesheet makes it a column and the zoom is not used. */
 function qrPopZoom(){
  var W=window.innerWidth||1440, H=window.innerHeight||900;
- return Math.max(.3,Math.min(1.2,W/1440,H/900,(W-32)/798,(H-6)/894));}
+ return Math.max(.3,Math.min(1.2,W/1440,H/900,(W-32)/798,(H-48)/764));}
 function qrPopFit(){
  var c=document.querySelector('#rel .qpop-card'); if(c)c.style.zoom=qrPopZoom().toFixed(4);}
 if(typeof window!=='undefined')window.addEventListener('resize',qrPopFit);
@@ -114760,8 +114844,7 @@ function qrPopHtml(rq){
   +'<button type="button" class="qpop-rb qpop-bk" id="relqbook" title="Bookmark. It marks a line while the session runs." aria-label="Bookmark"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v17l-5-4-5 4z"/></svg></button>'
   +'<button type="button" class="qpop-rb qpop-x" id="relx" title="Close. Nothing is started or charged." aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.7 8.7l6.6 6.6M15.3 8.7l-6.6 6.6"/></svg></button>'
   +'<div class="qpop-hello">Hello'+(nm?', '+esc(nm):'')+'.</div>'
-  +'<div class="qpop-lead">You\u2019re releasing</div>'
-  +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span>\u201C'+esc(rq.text)+'\u201D</span></div>'
+  +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span class="qpop-lead">Releasing</span> <span class="qpop-q">\u201C'+esc(rq.text)+'\u201D</span></div>'
   +'<ol class="qpop-rows">'+rows.map(function(r){
     return '<li><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#1B1714" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')+'</ol>'
   +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+'>'+tm+'</b></div>'
@@ -122969,7 +123052,7 @@ function coneSonPaint(){
   if(a<=0)return;g.beginPath();g.arc(h.x,h.y,Math.min(12,h.r),0,Math.PI*2);
   g.strokeStyle=rgba(bc(h.m.seat),.75*a);g.lineWidth=1.6;g.stroke();});g.restore();
 }
-function coneSonHover(h){var r=coneSonReading(h),key=r&&r.key||null,was=CONE_SON_AT;CONE_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
+function coneSonHover(h){var r=coneSonReading(h),key=r&&r.key||null;CONE_SON_AT=key; /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover */}
 function coneHit(x,y){
  var best=null,bd=1e9;
  (CONE.hits||[]).forEach(function(h){
@@ -147017,7 +147100,7 @@ function fieldSonReading(h){
  if(h.k==='seat')return sonifyBand(h.b,sonifyMode());
  return (h.k==='node'||h.k==='anchor'||h.k==='atom')&&h.n?sonifyRegister({kind:'address',id:h.n.i},sonifyMode()):null;
 }
-function fieldSonHover(h){var r=fieldSonReading(h), key=r&&r.key||null, was=FIELD_SON_AT;FIELD_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
+function fieldSonHover(h){var r=fieldSonReading(h), key=r&&r.key||null;FIELD_SON_AT=key; /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover */}
 /* ============================================================
    THE RENDITIONS ANSWER THE WAY THE WHEEL DOES. BP8.
 
@@ -148651,5 +148734,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011604453"></div>
+<div id="eof" hidden data-len="011611179"></div>
 </body></html>

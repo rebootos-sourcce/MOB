@@ -232,10 +232,57 @@ function insHarmWeighField(sc,r){
   var p=PMBANDS.filter(function(x){return x.b===s.seat;})[0];
   if(p&&typeof s.weight==='number')byKey[p.k]=s.weight;});
  sc.carriers.forEach(function(c){ var wv=byKey[c.id]; c.w=(typeof wv==='number'&&wv>0)?wv:0; });}
+/* LISTEN PLAYS THE HARMONIC TONES, NOT THE HUM, 21 December. His words: "if I
+   click the listen, it should play the harmonic tones. Right now it's playing
+   the pulse." The Hz pill (#insharm) used to start the sustained hum above
+   (insHarmSet: a sine, its octave and its fifth, one oscillator voice per
+   tone). It now plays the selection's own register through the musical
+   voicing the presses use (sfxBloom, ui/sound.js): swell, strum, two ears 4 Hz
+   apart, one echo, soft 2nd and 3rd harmonic. The hertz are sonifyScope's, the
+   same carriers the pill's label counts, and nothing here invents a pitch.
+   A bloom is finite, so while Listen is on the chord is struck again as the
+   last one comes to the end of its hold. A new selection strikes at once and
+   the old chord fades under it on a ~120 ms curve (INSH_XFADE), and a stop is
+   the same curve to zero, so nothing is cut. The hover plays nothing: only a
+   press or Listen sounds a register. INSH.voices keeps one record per tone so
+   insHarmState still names what sounds. */
+var INSH_HOLD=2400, INSH_XFADE=0.04, INSH_STOP_TAU=0.05;
+function insBloomRow(sc){
+ var row=sfxBloomRow({members:sc.carriers.map(function(c){return {hz:c.hz,w:c.w};})});
+ if(!row)return null;
+ var hold=function(p){return Object.assign({},p,{h:INSH_HOLD});};
+ row.parts=row.parts.map(hold); row.partsR=row.partsR.map(hold);
+ return row;}
+function insBloomStrike(ac,fade){
+ var sc=INSH.scope; if(!sc||!INSH.on||!INSH.master)return;
+ var row=insBloomRow(sc);
+ if(!row)return;
+ /* out is the hum's own master, which feeds the person's volume and Source
+    AI's duck (insHarmDuck) and then sndOut, so Listen follows both as it
+    always did. The master's reverb send is closed: the bloom brings its own echo. */
+ if(INSH.wet)insHarmRamp(INSH.wet.gain,ac,0,0.001);
+ var end=sfxBloom(ac,INSH.master,row,ac.currentTime+0.005,1,fade);
+ INSH.struck={path:'bloom',hz:row.hz.slice(),at:Date.now()}; INSH.strikes=(INSH.strikes||0)+1;
+ clearTimeout(INSH.loop);
+ var next=BLOOM_ATTACK+BLOOM_STRUM*(row.notes.length-1)+INSH_HOLD;
+ INSH.loop=setTimeout(function(){ INSH.loop=null;
+  if(INSH.on&&INSH.scope===sc&&!insHarmGate()){ var a=sfxCtx(); if(a)insBloomStrike(a,INSH_XFADE); } },next);
+ if(typeof sfxNapLater==='function')sfxNapLater(Math.max(0,(end-ac.currentTime))*1000+20000);}
+function insBloomSet(ac,sc){
+ INSH.voices=sc.carriers.map(function(c){return {hz:c.hz,o:{frequency:{value:Math.fround(c.hz)}}};});
+ insBloomStrike(ac,INSH_XFADE);}
+function insBloomStop(){
+ clearTimeout(INSH.loop); INSH.loop=null;
+ var ac=INSH.ac||(typeof BED_AC!=='undefined'?BED_AC:null), had=false;
+ try{ SFX_BLOOM_LIVE.forEach(function(e){ if(ac&&e.ac===ac&&e.end>ac.currentTime){ had=true;
+   e.g.forEach(function(g){ insHarmRamp(g.gain,ac,0,INSH_STOP_TAU); }); }}); }catch(e){}
+ if(had)SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){return e.ac!==ac;});
+}
 function insHarmQuiet(){
  var ac=INSH.ac;
+ insBloomStop();
  if(ac&&INSH.voices.length){
-  INSH.voices.forEach(function(v){ insHarmRetire(v,INSH.retiring.length>=INSH_RETIRE_MAX); });
+  INSH.voices.forEach(function(v){ if(v.g)insHarmRetire(v,INSH.retiring.length>=INSH_RETIRE_MAX); });
   INSH.voices=[];
   /* the context is put to sleep once the last of it has faded, as the bed's is */
   if(typeof sfxNapLater==='function')sfxNapLater(INSH_FADE*8*1000+1500);}
@@ -259,7 +306,7 @@ function insHarmApply(){
  if(typeof relAudioVolume==='function')insHarmVolume(relAudioVolume('toneVolume'));
  if(INSH.scope&&INSH.scope.key===sc.key&&INSH.voices.length)return;
  INSH.scope=sc;
- insHarmSet(ac,sc.carriers);}
+ insBloomSet(ac,sc);}
 function insHarmTick(){
  if(INSH.timer===null)return;
  var ac=INSH.ac, why=insHarmGate();
@@ -494,7 +541,11 @@ function insHarmWhySay(w){
 function insHarmTurn(on){
  /* ON THE COMPASS A PRESS PLAYS THE STATION'S OWN SEAT TONE, the approved comp
     (round 3): the pick is a seat (csPaint) and the harmonic holds it from the press */
- INSH.on=!!on; INSH.iso=!!(on&&INSH.latest.sel&&INSH.latest.sel.kind==='seat'&&typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.COMPASS);
+ /* CHANGED 21 December, owner ruling: Listen plays the harmonic tones of what
+    he clicked. Turned on with something picked, it plays that pick's register
+    (the Compass seat case is the same rule now); with nothing picked, the
+    whole field, as before. */
+ INSH.on=!!on; INSH.iso=!!(on&&INSH.latest.sel);
  if(INSH.on){
   if(!INSH.seen){ INSH.seen=true; if(!INSH.latest.r&&typeof computeSeen==='function'){ try{ INSH.latest={sel:null,r:computeSeen()}; }catch(e){} } }
   if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);}
@@ -512,7 +563,7 @@ function insHarmPress(){
  var st=insHarmTurn(!INSH.on), w=insHarmGate();
  if(!INSH.on){ status('The harmonic is off.'); return st; }
  if(w&&w!=='no press yet'){ status(insHarmWhySay(w)||'The harmonic is silent for now.'); return st; }
- status('The harmonic plays your whole field. Pick something to hear only that.');
+ status(INSH.iso?'The harmonic plays what you picked.':'The harmonic plays your whole field. Pick something to hear only that.');
  return st;}
 try{
  document.addEventListener('click',function(e){

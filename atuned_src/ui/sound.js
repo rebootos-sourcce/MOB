@@ -1262,6 +1262,8 @@ function atmOnOver(e){
  ATM_PT.x=x; ATM_PT.y=y;
  if(!moved||e.buttons||sfxWhy())return;
  var hit=atmTarget(e.target); if(!hit||!hit.row.hover)return;
+ /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover */
+ if(hit.el.closest('[data-cnseat],[data-irsk],[data-irad]'))return;
  /* from one part of a control to another is not arriving */
  if(e.relatedTarget&&hit.el.contains(e.relatedTarget))return;
  var now=Date.now();
@@ -1662,8 +1664,10 @@ function sfxBloomRow(reading){
    dies away on its own. Its own try: a browser that cannot build the echo
    blooms dry rather than going silent. */
 function sfxBloomBus(ac,out){
- var B=ac.__sfxBloom;
- if(B&&B.out===out)return B.bus;
+ /* one bus per destination: a press blooms into sndOut and Listen into the
+    harmonic master, and each keeps its own echo rather than rebuilding it */
+ var Bs=ac.__sfxBloom||(ac.__sfxBloom=[]), B=Bs.filter(function(x){return x.out===out;})[0];
+ if(B)return B.bus;
  var bus=ac.createChannelMerger(2); bus.connect(out);
  try{
   var send=ac.createGain(), dl=ac.createDelay(1), lp=ac.createBiquadFilter(), fb=ac.createGain();
@@ -1671,17 +1675,17 @@ function sfxBloomBus(ac,out){
   fb.gain.value=BLOOM_ECHO_FB; send.gain.value=BLOOM_WET;
   bus.connect(send); send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(out);
  }catch(e){}
- ac.__sfxBloom={out:out,bus:bus}; return bus;}
+ Bs.push({out:out,bus:bus}); return bus;}
 /* RENDER ONE BLOOM onto any context, live or offline, through sfxRender so
    the notes are built by the one renderer, once per ear. out is where it ends,
    which live is sndOut and the gate's offline context is its own destination;
    this function never names the speakers. gain is the Field lift, as for a
    row. Returns the time the last part ends. */
-function sfxBloom(ac,out,row,t0,gain){
+function sfxBloom(ac,out,row,t0,gain,fade){
  var now=ac.currentTime, eL=ac.createGain(), eR=ac.createGain();
  SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){
   if(e.ac!==ac||e.end<=now)return false;
-  try{ e.g.forEach(function(g){g.gain.setTargetAtTime(0,now,BLOOM_FADE);}); }catch(x){}
+  try{ e.g.forEach(function(g){g.gain.setTargetAtTime(0,now,fade>0?fade:BLOOM_FADE);}); }catch(x){}
   SFX_BLOOM_RETIRED++; return false;});
  var bus=sfxBloomBus(ac,out);
  eL.connect(bus,0,0); eR.connect(bus,0,1);
