@@ -8313,7 +8313,7 @@ function axLine(ax){var c=AXC_BY[ax]||AXC_UN.filter(function(x){return x.un===ax
      bands climb in depth. No line tells a person what to do. The
      syntax is C3_STEM and one sentence, so relSplit and relRelTail
      in ui/release.js read it as they read his. No line ends weak:
-     every one ends on its identity clause.
+     every one ends on its trigger, one clause, no comma (C3_GEN_V 5).
    - The truth, C3_TRUTHRULE. Paired by position with the release,
      on the same state word ("in the same order, in the same
      intensity descriptor", round QM). The masculine side keeps his
@@ -8502,6 +8502,7 @@ const C3_CARDTH={
 /* part four, the identity implication, deepening band by band (C3_DIR.down:
    surface, emotion, identity, existential collapse). No state word of the
    same pole appears in one, so a side's emotional words stay one each. */
+/* No longer read by c3Gen or qrgen, 21 December, owner: never a comma and anything after it. Kept as a table. */
 const C3_IDENT={
  m:[['convinced it is mine to fix','convinced I must stay ready'],
     ['convinced I must carry it by myself','convinced I cannot put it down'],
@@ -8540,7 +8541,7 @@ const C3_GEN_TIP='SeaQ wrote this line from the card\'s own rules. Lines without
    the hash moves and this does not. Bump it with any change to a C3_ table,
    a printed card or the generator that changes a sentence, and re-pin the
    hash in that test in the same commit. */
-const C3_GEN_V=4;
+const C3_GEN_V=5;
 
 function c3Ent(e){return typeof e==='string'?{s:e,w:e}:e;}
 function c3Words(t){return String(t||'').toLowerCase().match(/[a-z]+/g)||[];}
@@ -8600,7 +8601,7 @@ function c3Gen(n,cd,pole,i){
  var body=bodies[h%bodies.length];
  var tg=[]; (C3_CARDTH[cd.key]||['overwhelm']).forEach(function(t){tg=tg.concat(C3_TRIG[t][pole]);});
  /* a stride of seven, so the lines either side of one never share its trigger */
- var trig=tg[(h*7)%tg.length], id=C3_IDENT[pole][bi];
+ var trig=tg[(h*7)%tg.length];
  /* NO MANUFACTURED DEGREE WORD, 14 December, his words: "do not manufacture
     levels with mildly, subtly, lightly... the adjective itself carries the
     charge." The arc already ran this way (BP3, "the ladder word IS the
@@ -8612,7 +8613,8 @@ function c3Gen(n,cd,pole,i){
     arc r is 0 and the frame is the band's, as it always was */
  var tru=P.t?P.t.s+'.'
   :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
- return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+', '+id[h%id.length]+'.',
+ /* ONE CLAUSE PER LINE, 21 December, his words: "There should never be a comma and anything after it." The identity tail (C3_IDENT) is no longer read. */
+ return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+'.',
   tru:C3_TRUTH+tru, track:null, src:'SeaQ, from the '+cd.nm, split:true,
   ai:true, gen:true, aitip:C3_GEN_TIP};}
 
@@ -49209,13 +49211,17 @@ function qrCompose(request,opts){
     pair[c.ks]={canon:true,state:ps,mod:null};
     return {tail:line,prov:{kind:'canon-rel',set:set.id,idx:idx,band:b,pole:p,
      parts:{mod:null,state:note[3],body:null,trig:note[4],trigFrom:note[4]?'canon':null,ident:null,frame:null}}};}}
-  var S=P.S[p][b], L=S.length, e=S[k%L], wrap=Math.floor(k/L), T=P.T[p];
+  /* THE STATE WALKS FROM A START THE ADDRESS PICKS, as the short word does below: with no degree word to tell them apart, six addresses on one seat must not all say one state on one pass. A side still never repeats a state before the pool comes round. */
+  var S=P.S[p][b], L=S.length, off=c3Seed(row.n)%L, e=S[(k+off)%L], wrap=Math.floor(k/L), T=P.T[p];
   var ids=C3_IDENT[p][b].filter(qrSideOk);
   var useSpan=b<=2&&P.spans.length>0&&k%3===0;
   /* the retry order, fixed: the next trigger, the other identity, the next
-     modifier, the other body. Eight tries, each the same every time. */
-  var TRY=[[0,0,0,0],[1,0,0,0],[0,1,0,0],[1,1,0,0],[0,0,1,0],[0,0,0,1],[0,0,1,1],[2,0,0,0]];
-  for(var a=0;a<TRY.length;a++){
+     modifier, the other body. Eighteen tries (six triggers by three bodies), each the same every time. With no degree word the trigger and the body are what tell a repeated state word apart. */
+  var xb=[]; C3_POLE[p==='f'?1:0].body.forEach(function(Bx){if(QR_EASING[Bx]&&c.bodies.indexOf(Bx)<0)xb.push(Bx);});
+  var TRY=[]; for(var bt=0;bt<c.bodies.length+xb.length;bt++)for(var tt=0;tt<6;tt++)TRY.push([tt,0,0,bt]);
+  /* THEN THE NEXT STATE WORD. With no degree word a state has only its triggers and bodies to tell it apart, and a run that spans several addresses can use them all up, so after the last try the line moves on to the pool's next state word, and the next, round the whole pool, rather than failing the run. */
+  for(var a0=0;a0<TRY.length*Math.max(3,L);a0++){
+   var a=a0%TRY.length; e=S[(k+off+Math.floor(a0/TRY.length))%L];
    var ts=TRY[a][0], is=TRY[a][1], ms=TRY[a][2], bs=TRY[a][3], trig, from;
    if(useSpan&&ts===0){trig=P.spans[Math.floor(k/3)%P.spans.length];from='you';}
    else{var tx=T[(h*7+ts)%T.length];trig=tx.s;from=tx.from;}
@@ -49226,7 +49232,8 @@ function qrCompose(request,opts){
       same word twice with the same modifier whenever the pool ran to 15 or
       19 words, because the repeat is L passes on and L+1 can be a multiple
       of four. */
-   var M=C3_MOD[b], mod=e.bare?'':M[(((h-wrap*L+wrap+ms)%M.length)+M.length)%M.length]+' ';
+   /* NO DEGREE WORD, the owner's 14 December ruling (see c3Gen): "do not manufacture levels with mildly, subtly, lightly...". C3_MOD kept as a table, no longer read. The said record is keyed on body and trigger now, so a word the pool brings round says a different place or trigger. */
+   var mod='';
    /* THE ANCHOR ALONE DID NOT HOLD. It assumes the first saying took no
       retry. Measured in Grief at a dose of a hundred, picks spread two to a
       seat: address 18's right side said "acutely powerless" at pass 60 on
@@ -49235,17 +49242,19 @@ function qrCompose(request,opts){
       side has said a word with is recorded, and a repeat that would say one
       of them again takes the next retry, or the run fails closed. */
    var sk=row.q.i+':'+row.q.side+'|'+b+'|'+e.w;
-   if(said[sk]&&said[sk].indexOf(mod)>=0)continue;
-   var body=c.bodies[(h+bs)%c.bodies.length];
+   /* the seat's own places first, then the pole's other places once those are used up */
+   var body=bs<c.bodies.length?c.bodies[(h+bs)%c.bodies.length]:xb[bs-c.bodies.length], tag=body+'|'+trig;
+   if(said[sk]&&said[sk].indexOf(tag)>=0)continue;
    /* A PERSON'S CLAUSE TAKES NO IDENTITY CLAUSE. "when my boss decides, as
       if I must keep quiet" is Source AI attaching a belief to a situation
       the person typed, which the rules contract does not let it do (3.2):
       the first cut only swapped "always" and "never" out. The three rule
       parts before it stay, so the line is still THE GENERATOR's shape. */
-   var ident=from==='you'?null:ids[ii];
-   var tail=mod+e.s+' in my '+body+' '+trig+(ident?', '+ident:'');
+   /* ONE CLAUSE PER LINE, 21 December, owner: never a comma and anything after it. No identity tail for anyone. */
+   var ident=null;
+   var tail=mod+e.s+' in my '+body+' '+trig;
    if(!fits(tail,false))continue;
-   take(tail);(said[sk]=said[sk]||[]).push(mod);pair[c.ks]={canon:false,state:e,mod:mod.trim()||null};
+   take(tail);(said[sk]=said[sk]||[]).push(tag);pair[c.ks]={canon:false,state:e,mod:mod.trim()||null};
    return {tail:tail,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
     parts:{mod:mod.trim()||null,state:e.s,stateW:e.w,stateFrom:e.from,body:body,trig:trig,trigFrom:from,ident:ident,frame:null}}};}
   return null;}
@@ -49308,7 +49317,7 @@ function qrCompose(request,opts){
       modifier release() would put on it; the frames below then say it as
       they say any paired one. "moving toward" stays first, so a run that
       composed before composes exactly as it did. */
-   var oS=P.S[p][b], oL=oS.length, oe=oS[k%oL], ow=Math.floor(k/oL), oM=C3_MOD[b];
+   var oS=P.S[p][b], oL=oS.length, oe=oS[(k+c3Seed(row.n)%oL)%oL], ow=Math.floor(k/oL), oM=C3_MOD[b];
    pr={canon:false,state:oe,mod:oe.bare?null:oM[(((h-ow*oL+ow)%oM.length)+oM.length)%oM.length]};}
   /* the paired release's own state, so release and truth match "in the same
      order, in the same intensity descriptor" (round QM). Retry: the next
@@ -49323,6 +49332,8 @@ function qrCompose(request,opts){
      every plain form, so the plain form is what a person hears first. */
   var F=QR_TFRAME[p][Math.min(b,3)], s=pr.state, pm=pr.mod&&!s.bare?pr.mod+' ':'';
   var rest=c.bodies.map(function(_,x){return c.bodies[(h+x)%c.bodies.length];}).concat([null]);
+  /* THEN THE POLE'S OTHER PLACES. The release lost its degree word (14 December), so the truth cannot borrow the release's modifier to tell one address from another; after every form by the seat's own bodies, and the bare one, it names another place the pole carries. */
+  C3_POLE[p==='f'?1:0].body.forEach(function(Bx){if(QR_EASING[Bx]&&c.bodies.indexOf(Bx)<0)rest.push(Bx);});
   var mods=pm?['',pm]:[''];
   for(var mi=0;mi<mods.length;mi++)for(var f=0;f<F.length;f++){
    var fr=F[(h+f)%F.length].replace('#',mods[mi]+s.s);
@@ -49333,6 +49344,14 @@ function qrCompose(request,opts){
     take(t2);
     return {tail:t2,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
      parts:{mod:mods[mi].trim()||null,state:s.s,body:Bd,trig:null,trigFrom:null,ident:null,frame:F[(h+f)%F.length]}}};}}
+  /* LAST, A TIME WORD. With no degree word on the release (14 December) a state said again at a deep band has only its frames and places to be told apart by, and the longest states leave no room for a place inside eight words. Each plain frame is tried once more with "now", "again" or "still" after it. */
+  var TW=['now','again','still'];
+  for(var wi=0;wi<TW.length;wi++)for(var f2=0;f2<F.length;f2++){
+   var t3=F[(h+f2)%F.length].replace('#',s.s)+' '+TW[wi];
+   if(qrWords(t3)>8||!fits(t3,true))continue;
+   take(t3);
+   return {tail:t3,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
+    parts:{mod:null,state:s.s,body:null,trig:null,trigFrom:null,ident:null,frame:F[(h+f2)%F.length]}}};}
   return null;}
  var i, got;
  for(i=0;i<rows.length;i++)if(rows[i].q.phase==='limit'){
@@ -49362,6 +49381,8 @@ function qrRuleCheck(row,pv,dose,mode,peak){
  if(pv.kind==='canon-embody')return truth&&(QR_EMBODY_SAY[pv.opposite]||[])[pv.idx]===true&&
   (QR_EMBODY[pv.opposite]||[])[pv.idx]===row.tail;
  if(pv.kind!=='composed')return false;
+ /* ONE CLAUSE, 21 December, owner: a composed release line never carries a comma and anything after it. */
+ if(!truth&&/,/.test(String(row.tail)))return false;
  var pt=pv.parts||{};
  if(pt.trigFrom==='you'&&(truth||pv.band>2||mode!=='text'||pt.ident))return false;
  /* a side never says the other pole's word: a state only the other pole's

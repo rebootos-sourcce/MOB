@@ -1175,7 +1175,7 @@ function relAdvance(){
  if(relQuickBlocked(true))return;
  if(RUN.phase==='opening'){
   RUN.line++;
-  if(RUN.line>=OPENING.length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;}
+  if(RUN.line>=OPENING.length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.fromOpen=true;}
   return relStep();}
  if(RUN.phase==='run'){
   var next=relListNext(RUN.idx,RUN.pass,RUN.dose);
@@ -3290,6 +3290,9 @@ function relPopCss(){return [
  '.rel-card[data-ph="run"] #relsc,.rel-card[data-ph="opening"] #relsc{position:absolute!important;left:0;top:0;width:100%;height:764px;padding:0!important;overflow:visible;pointer-events:none}',
  '.rel-card[data-ph="run"] #relsc>*,.rel-card[data-ph="opening"] #relsc>*{pointer-events:auto}',
  '.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{position:absolute;left:0;top:237px;width:798px;height:258px;margin:0;z-index:0}',
+ /* THE INTRO TAKES THE FIRST LIVE LINE'S SLOT, 21 December, his words: "that I'm letting go of, as you can see, is overlapping. That's a bug." The stage had no slot, so the centred intro sat on the pinned prompt. Same box, size and weight as a live line, so the list begins with no jump. */
+ '.rel-card[data-ph="opening"] .rel-stage{position:absolute;left:0;top:237px;width:798px;height:258px;min-height:0;margin:0;padding:0 139px;box-sizing:border-box;z-index:0}',
+ '.rel-card[data-ph="opening"] .rel-stage>.rel-speak{margin:0;font-size:24px;line-height:1.3334;font-weight:500;color:#1B1714;max-width:none;animation:relIn var(--t-element) var(--ease-out)}',
  '.rel-fs .rel-cr{--ch:258px;height:258px}',
  '.rel-card #relft{position:absolute;left:0;top:524px;width:100%;height:120px}',
  '.rel-card #relft::before{content:"";position:absolute;left:119px;top:-18px;width:560px;height:1px;background:rgba(27,23,20,.12)}',
@@ -3345,7 +3348,8 @@ function relPopCss(){return [
  '.rel-sd svg circle:first-child{stroke:rgba(27,23,20,.14)}',
  '.rel-sd{color:var(--ink)}',
  '@media(max-width:830px){.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{width:100%}.rel-cr .rel-cr-i{padding:8px 40px}}',
- '@media(max-width:830px),(max-height:899px){.rel-card #relft{top:auto;bottom:76px}.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{height:min(258px,calc(100% - 451px))}}'
+ '@media(max-width:830px){.rel-card[data-ph="opening"] .rel-stage{width:100%;padding:0 40px}}',
+ '@media(max-width:830px),(max-height:899px){.rel-card[data-ph="opening"] .rel-stage{height:min(258px,calc(100% - 451px))}.rel-card #relft{top:auto;bottom:76px}.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{height:min(258px,calc(100% - 451px))}}'
 ].join('\n');}
 function relCss(){
  if(document.getElementById('rel-cr-css'))return;
@@ -3584,7 +3588,7 @@ function relCss(){
   ' .rel-gi .rel-gi-t{font-size:18px}',
   ' .rel-cl .rel-cl-i[data-d="0"]{font-size:19px}}',
   '@media (prefers-reduced-motion:reduce){.rel-cr .rel-cr-i,.rel-gc .rel-gi,.rel-cl .rel-cl-i,.rel-sd #relsetd{transition:none}',
-  ' .rel-pr.in{animation:none}}',
+  ' .rel-pr.in,.rel-card[data-ph="opening"] .rel-stage>.rel-speak{animation:none}}',
   /* WHAT CHANGED. Five answers in one pressed group that wraps, so at 390 they
      fold onto two rows inside the card rather than running out of it. */
   '.rel-ask{margin:14px 0 8px;text-align:left}',
@@ -5299,7 +5303,7 @@ function relRender(){
    out=relShell({ph:'run',cls:'rel-running',col:c,foot:foot,
     rails:relRails(cts,ch[0],truth),
     pre:'<div id="relhd">'+plate+'</div>'
-     +'<div class="rel-pr in'+(pr.truth?' ref':'')+'" id="relpr" data-k="'+esc(pr.half)+'">'+prH+'</div>',
+     +'<div class="rel-pr'+(RUN.fromOpen?'':' in')+(pr.truth?' ref':'')+'" id="relpr" data-k="'+esc(pr.half)+'">'+prH+'</div>',
     body:'<div class="rel-mid">'+relCar(sp)+'</div><div id="relft">'+info+'</div>'});}
  } else if(relResting()){
   /* THE REST, on the screen the list ran on: his closing said on the column,

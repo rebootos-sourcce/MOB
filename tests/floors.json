@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 21 December, owner ruling on the Release lines (his words: \"There should never be a comma and anything after it\"; and the intro \"is overlapping. That's a bug.\"): release-screen 237 to 246 (the opening intro line overlaps none of the prompt, chips, address row or foot, at 1600 and 390; 244 passed, 2 failed on origin/trunk 89699876f source.html), relflagship 71 to 72 (no Release line carries a comma, every address, both poles, 50 positions; 10184 of 11200 do on trunk; C3_GEN_V 4 to 5 and the pin moved), quick-release-compose 2910 to 3312 (no composed release line carries a comma, red on trunk with 233 failures; the floor was also stale, 3312 read off a green run). Read off green runs on this tree.",
     "Added 21 December, owner ruling (Journal Today merged with Imprints, the marked core theme, Generate and Bank): journalmarks 66, a new gate, tests/journalmarks.js, M1 to M9. The sniffer reads pissed, really pissed and a little pissed as anger and weighs angry as ashamed (20); marksOf carries the degree word, its letters and the 0 to 10 the engine read; subjectOf returns the person's verbatim words a feeling is about (the two owner sentences give voice small and asking my family for permission to live); the generator takes the person's own 0 to 10 as its peak band; the Journal is one Today column of today's sentences with the feeling, degree word and subject marked in them, a pop-up (Feeling, How much 0 to 10, About), Generate and Bank; Quick release receives feeling, score and subject and the ready pop-up and closing card draw the colour bar. Read off a green run, 66 passed, 0 failed. Red first: against trunk's engine and page the new checks fail, 12 on the engine side before M3 crashes on the missing subjectOf, and 3 on the page side (today only, the Imprints plate gone, the marks drawn) before it crashes on the missing cards. journal3 stays 74 and quick-release-plan 89: their expectations of the Imprints heading, the second column and the exact transport call moved to the ruled values, each marked CHANGED 21 December.",
     "Raised 21 December: relnight 65 to 73, owner ruling on the Release pop-ups (his words: the quick release needs to be symmetrical and centred, not touching the bottom, Releasing and the quote on one line, the action lines prettier): at 1920 by 1080 the Quick pop-up and the Release Welcome are centred top to bottom within 2 px and clear of the bottom, read Releasing and the quote on one line with no You're, open with a transition (card and scrim), and the four lines each sit in an equal 36 px round chip. Old expectations moved to the ruled values, each marked CHANGED 21 December: release2 (Releasing in grey, centred instead of top 120, the Welcome line positions), quick-release-browser (centred instead of y130, Done closes once the 200 ms close has played) and relnight (the close is read after it has played). Read off a green run, 73 passed, 0 failed; release2 254 and quick-release-browser 136 unchanged. Red first: against trunk's build before it (ea1c14781) the new checks failed, 8 of them.",
     "Raised 21 December: navpour 110 to 114, NP18 (owner ruling 21 December, \"Let's hide the energetics tab for now. A lot of those tools are migrating into Avatar.\"): Play shows four sub-tabs and no Energetics, the four are evenly spaced and start at the Play pill's left edge as the five did, a request for Energetics (a link, voice command, search result) lands on the Avatar with the Energetics host hidden, it is never remembered as the tab to reopen, and its page is kept and still opens through setTabHeld. Red first: against the trunk build before the change 3 of NP18 fail (five sub-tabs with Energetics, setTab(TAB.ENERGETICS) opens it, tabRead returns 16); green on the new build, 114 passed, 0 failed.",
@@ -338,7 +339,7 @@
     "srcchat": 232,
     "source-alpha-flow": 64,
     "practitioner": 65,
-    "release-screen": 237,
+    "release-screen": 246,
     "release-percent": 8,
     "unpack": 832,
     "layer-observatory": 50,
@@ -433,7 +434,7 @@
     "grapheditor": 81,
     "whats-running-card": 31,
     "audiobook": 13,
-    "relflagship": 71,
+    "relflagship": 72,
     "protocol": 18,
     "relguards": 16,
     "relwire": 55,
@@ -444,7 +445,7 @@
     "quick-release-response": 56,
     "quick-release-lifecycle": 220,
     "quick-release-native-safety": 24,
-    "quick-release-compose": 2910,
+    "quick-release-compose": 3312,
     "quick-release-usage": 17,
     "quick-release-browser": 136,
     "insharm": 59,

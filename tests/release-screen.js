@@ -112,6 +112,13 @@ require('./net.js').guardBrowser(browser);
    ok(p2.moved===0,ph+': and it does not move when that part scrolls, moved '+p2.moved+'px'+(p2.scrolls?'':' (nothing to scroll)'));
    ok(/letting go of believing, perceiving, thinking, behaving, acting, and feeling/.test(p2.text||''),ph+': it is the six channel prompt: '+p2.text);}
   await page.evaluate(()=>{var sc=document.getElementById('relsc'); if(sc)sc.scrollTop=0;});
+  /* 2b. the intro line has its own slot: it touches neither the pinned prompt, the address row nor the foot. 21 December, owner: "is overlapping. That's a bug." */
+  {const o=await ev(page,()=>{relTicker(false); RUN.phase='opening'; RUN.line=0; RUN.idx=0; RUN.pass=0; RUN.paused=true; relRender();
+   const R=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {t:r.top,b:r.bottom,l:r.left,r:r.right};};
+   return {speak:R('#rel .rel-stage>.rel-speak'),pr:R('#relpr'),chips:R('#relpr .rel-chips'),hd:R('#relhd'),foot:R('#relft'),card:R('#rel .rel-card')};});
+   const hit=(a,b)=>!!(a&&b&&a.t<b.b&&a.b>b.t&&a.l<b.r&&a.r>b.l);
+   ok(!!o.speak&&!hit(o.speak,o.pr)&&!hit(o.speak,o.chips)&&!hit(o.speak,o.hd)&&!hit(o.speak,o.foot),'opening: the intro line overlaps none of the prompt, its chips, the address row or the foot: '+JSON.stringify(o.speak)+' vs '+JSON.stringify(o.pr));
+   ok(!!o.speak&&!!o.card&&o.speak.t>=o.card.t&&o.speak.b<=o.card.b+0.5&&o.speak.l>=o.card.l&&o.speak.r<=o.card.r+0.5,'opening: the intro line is inside the card');}
 
   try{
   /* 3. the reframe in his register, rung for rung with the release */

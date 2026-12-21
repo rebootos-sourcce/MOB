@@ -75,7 +75,8 @@ function validate(resp,prov,dose,mode,spans){
    const g=r.key.split(':')[0]+side(r.key)+':'+pv.band;(seg[g]=seg[g]||[]).push(pv.parts);
    if(E.qrOtherPole(pv.set,pv.pole).includes(pv.parts.stateW))bad.push('other pole word '+pv.parts.stateW);}});
  for(const g in seg){
-  const by={};seg[g].forEach(p=>{(by[p.stateW]=by[p.stateW]||[]).push(p.mod);});
+  /* CHANGED 21 December, owner ruling (14 December: no degree word; 21 December: one clause per line): a state said again on a side is told apart by its body and trigger now, not by a modifier. Still never the same pair twice. */
+  const by={};seg[g].forEach(p=>{(by[p.stateW]=by[p.stateW]||[]).push(p.body+'|'+p.trig);});
   for(const w in by)if(by[w].length>1&&(dose<100||new Set(by[w]).size!==by[w].length))bad.push('state repeats on a side '+g+' '+w);}
  return bad;}
 
@@ -142,6 +143,8 @@ for(const set of E.QR_CANON.map(s=>s.id))for(const seat of Object.keys(seats))fo
   if(!out){console.log('  at '+[set,seat,mode,dose].join(' '));continue;}
   const bound=A.bind(p.snapshot,run,profile,SCOPE,out.response);
   okq('every run binds through the real qrBindPassReview',bound.ok===true);
+  /* ONE CLAUSE, 21 December, owner: "There should never be a comma and anything after it." */
+  okq('no release line of a run carries a comma',out.response.lines.every(l=>!/limit/.test(l.key)||!/,/.test(String(l.tail||''))));
   if(!bound.ok)console.log('  '+bound.code+' at '+[set,seat,mode,dose].join(' '));
   const bad=validate(out.response,out.prov,dose,mode,out.mirror.spans);
   okq('every run keeps the whole run rules (unique, one sentence, pole, no state repeat on a side, canon once, installs paired)',bad.length===0);
