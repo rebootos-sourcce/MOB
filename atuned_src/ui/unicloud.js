@@ -485,6 +485,8 @@ function replyBusy(){
  try{
   if(typeof SRC_MODEL==='object'&&SRC_MODEL&&SRC_MODEL.pending)return true;
   if(typeof SRC_VOICE==='object'&&SRC_VOICE&&(SRC_VOICE.el||SRC_VOICE.pendingAbort||SRC_VOICE.pendingHistory))return true;
+  if(typeof SRC_TIMING==='object'&&SRC_TIMING&&SRC_TIMING.active)return true;
+  if(typeof ST_HUSH!=='undefined'&&ST_HUSH)return true;
  }catch(e){}
  return false;
 }
@@ -539,11 +541,17 @@ function resize(){
 
 function onWinResize(){ markRects(); readRects(performance.now()); resize(); }
 
+/* drawn and skipped frames, counted for tests/talkheard.js (the turn cap, 20
+   December CQ felt speed). replyBusy above is the one cap: it also reads the
+   turn's own clock, SRC_TIMING.active, and the held recording, ST_HUSH, so the
+   cloud eases off from the landing of his words and not only once a reply is
+   pending. */
+var drawnN=0, skippedN=0;
 function frame(now){
  if(!mounted||contextLost){ return; }
- if(now-lastDrawAt<BUSY_STEP_MS&&replyBusy()){ raf=requestAnimationFrame(frame); return; }
+ if(now-lastDrawAt<BUSY_STEP_MS&&replyBusy()){ skippedN++; raf=requestAnimationFrame(frame); return; }
  lastDrawAt=now;
- drawnFrames++;
+ drawnFrames++; drawnN++;
  if(prevDrawAt)gapMin=Math.min(gapMin,now-prevDrawAt);
  prevDrawAt=now;
  var want=hostEl();
@@ -701,6 +709,7 @@ window.UniCloud={
  debug:function(){
   return {mounted:mounted,frames:drawnFrames,gapMin:gapMin,busy:replyBusy(),compileFailed:compileFailed,contextLost:contextLost,
    usingHalfRes:usingHalfRes,energy:energyTarget,hue:hueCur,
+   drawn:drawnN,skipped:skippedN,
    pulses:pulseStart.slice(),core:coreUV.slice(),
    canvasSize:canvas?[canvas.width,canvas.height]:null};
  }

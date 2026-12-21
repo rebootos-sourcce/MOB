@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4768 112304453 2026-12-20 23:25"><head><meta charset="utf-8">
+<html lang="en" data-build="v4777 0c65acc82 2026-12-21 00:52"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14786,32 +14786,8 @@ html body.snow #lpanel{background:#FFFFFF!important}
        person chooses once, and a setting chosen once does not earn three
        permanent buttons in the bar where the work happens. The profile opens
        on the right, which is where it now lives. -->
-  <!-- Undo. It says what it will take back, because a control that says only
-       "undo" makes a person guess what they are about to get. Hidden when the
-       stack is empty rather than sitting there disabled. -->
-  <!-- BACK AND FORWARD. Ruled.
-
-       Undo without a way forward is half a control: take one step back, find
-       there is no way to return, and undo becomes something a person is
-       careful with rather than something they explore with, which is the
-       opposite of what it is for.
-
-       JUST THE ARROWS. Ruled 19 September, and it overrules the earlier
-       ruling that each one should print what it takes back. The label ran to
-       twenty characters and moved every time the stack moved, so the two
-       controls beside it shifted on the screen with every edit. The naming
-       did not go anywhere: it is the accessible name and the tooltip, both
-       still written on every repaint. -->
-  <div class="histpair" id="histpair" hidden>
-   <button class="vt undobtn" id="undobtn" type="button" hidden aria-label="Back">
-    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-     <path d="M4 10h10a5 5 0 0 1 0 10h-3"/><path d="M4 10l4-4M4 10l4 4"/></svg>
-   </button>
-   <button class="vt redobtn" id="redobtn" type="button" hidden
-    aria-label="Forward">
-    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-     <path d="M20 10H10a5 5 0 0 0 0 10h3"/><path d="M20 10l-4-4M20 10l-4 4"/></svg>
-   </button></div>
+  <!-- The back and forward arrows were here and are gone, on the owner's
+       ruling of 20 December: there is nothing to undo any more. -->
   <!-- THE RIGHT HAND END, in the order the owner ruled it: the lighting menu,
        then help, then the person. The three lighting buttons used to sit out
        in the bar as a permanent segmented control, which is a setting taking
@@ -31875,230 +31851,6 @@ function exprRead(){return EXPR.map(function(e){var f=exprFill(e.nm);
 try{window.__at&&window.__at('engine/expression.js');}catch(e){}
 
 /* ============================================================
-   UNDO. The largest gap in the product, named as such in the
-   brief since the rebuild.
-
-   Applying a story bakes charge into the nine axes. A release
-   empties addresses and installs their opposites. A drag writes
-   a value and saves it. None of it could be taken back, so the
-   instrument asked a person to commit and then gave them no way
-   to be wrong.
-
-   snapshot() was not the answer. It records a derived READING,
-   cq and dq and sq, which is what the record compares. You
-   cannot restore a field from it because the inputs are gone.
-   Undo has to capture the inputs: the nine charges, the nine
-   installed opposites, the twenty one laws, the soul, and since
-   25 September the releases each law has counted since it was
-   answered, which is what a release lifts the laws by.
-
-   UNLIMITED, on the owner's ruling. It was capped at twenty on
-   a memory argument and the argument does not survive the
-   arithmetic: one entry is nine charges, nine opposites, twenty
-   one laws, their release counts and a short soul, which is
-   about a kilobyte and a half written out. Ten thousand of them
-   is about fifteen megabytes and nobody performs ten thousand
-   irreversible acts in a session. A person who
-   cannot get back to where they started has no undo, they have
-   a grace period.
-   ============================================================ */
-const UNDO_MAX=0;                 /* 0 means no ceiling */
-/* A HISTORY BELONGS TO THE RECORD IT WAS TAKEN FROM, AND ONLY THAT RECORD MAY
-   TAKE IT BACK.
-
-   One stack for the whole app was a field leak, and it is the second of this
-   shape in the product. Reproduced in the full functional run: a story is
-   committed with James loaded, which pushes his nine charges onto the stack,
-   the commit handler then calls toYou() so the pointer moves to the person's
-   own record, and the undo arrow restores James's field into S. S.who is 0 by
-   then, and S.who===0 is the claim that S holds the person's own field, so
-   settle() in ui/panels.js calls saveYou() and pSave() and writes it through.
-   Measured at the release block of that same run, before the release had been
-   touched: 53.0 of James's charge sitting in PEOPLE[0].c and in the person's
-   own record, on a person who had entered nothing.
-
-   ui/release.js already ruled how this crossing is answered: refuse it, do not
-   repoint, because two attempts at repointing were each worse than the bug.
-   So this does not repoint and undoApply still does not touch S.who. Switching
-   record hides the arrows, because there is nothing to take back HERE, and
-   switching back brings that record's history with it. That is why the stacks
-   are keyed rather than cleared on a switch: clearing would spend a person's
-   whole history on one glance at a worked example, and this module's own
-   argument is that a person who cannot get back to where they started has a
-   grace period and not an undo.
-
-   Keyed by the record's id, not by S.who. S.who names a persona, and every one
-   of the person's own records is S.who 0, so keying on it would leave two of
-   their own profiles sharing one history and leaking into each other in exactly
-   the same way. With no record bound at all, which is what a headless run has,
-   there is one history under a key of its own. */
-function undoRec(){ return (typeof CURP!=='undefined'&&CURP&&CURP.id)?CURP.id:'_'; }
-var UNDO={};
-function undoList(){ var k=undoRec(); return UNDO[k]||(UNDO[k]=[]); }
-/* REDO. Undo without it is half a control.
-
-   Taking a step back and then finding there is no way forward makes undo
-   something a person is careful with rather than something they explore with,
-   which is the opposite of what it is for. The redo stack takes whatever undo
-   pops and holds it until the person either walks forward again or makes a
-   new change, at which point the branch they walked away from is gone. That
-   is the standard contract and it is the one people already have in their
-   hands. */
-var REDO={};
-function redoList(){ var k=undoRec(); return REDO[k]||(REDO[k]=[]); }
-
-/* the inputs, and nothing derived. everything else recomputes from these.
-   THE RELEASE LIFT IS AN INPUT NOW. Since 25 September a release lifts the
-   laws at its seat, and the count that does it lives on the record beside the
-   answers (p.work, engine/compute.js LIFT_R). Undoing a release that restored
-   the charge and left the count would leave CQ lifted by a release that, as far
-   as the field is concerned, never ran. The history is keyed by the record, so
-   the record's own work is the one taken and the one put back. */
-function undoState(){
- var c={},o={},l={};
- CHARGES.forEach(function(k){c[k]=S.charge[k];o[k]=S.replace[k]||0;});
- SINAMES.forEach(function(k){l[k]=S.law[k];});
- var wk=(typeof CURP!=='undefined'&&CURP&&CURP.work)?JSON.parse(JSON.stringify(CURP.work)):null;
- /* the stated type rides with the axes it wrote, so undoing a seed puts back
-    the empty field and takes the type off with it, and the card under the
-    select never claims a seed the axes no longer hold. P0-5. */
- var sd=(typeof CURP!=='undefined'&&CURP)?(CURP.seed?JSON.parse(JSON.stringify(CURP.seed)):null):undefined;
- /* AND THE NAMED ADDRESS LAYER IS AN INPUT TOO. Since 26 October a story
-    that names a body place adds weight at that address (S.addr, read by
-    compute beside the axis charge). This entry took the nine axes and not
-    the layer, so taking back a story put the axes back and left the words'
-    addresses carrying: measured on a blank profile, DQ 0 before the commit,
-    3.98 after, 0.204 after the undo, and 0.204 still after a reload because
-    the settle saves it to the record. Copied, because the layer is written
-    in place and a shared object would move with it. */
- /* AND THE RELEASE'S CREDIT IS AN INPUT, 4 December. A release writes the
-    record's meter (the lines it opened in meter.unique, the dated firsts,
-    relLines and truthLines) and then one history row in pSaveSnap, all after
-    the undoPush in ui/release.js. This entry took the work and neither of
-    those, so an undone release put the field and CQ back and left the lines
-    counted, the firsts dated and the row in the history: measured headless,
-    meter.unique ["1:limit","1:truth"] and one history row before the undo
-    and exactly the same after it, while engine/avatar.js already told a
-    person that undo restores meter.unique. The meter is copied deep because
-    meterRun writes into it in place. The history is copied shallow, because a
-    row is pushed whole and never written into afterwards, and copying the
-    array rather than its length is what lets redo put the row back. */
- var mt=(typeof CURP!=='undefined'&&CURP)?(CURP.meter?JSON.parse(JSON.stringify(CURP.meter)):null):undefined;
- var hs=(typeof CURP!=='undefined'&&CURP&&Array.isArray(CURP.history))?CURP.history.slice():undefined;
- /* AND WHICH RELEASE RECEIPTS WERE LIVE, 4 December (engine/capture.js).
-    The receipt ledger is its own key in the store, so the meter and the
-    history above coming back would have left an undone release's receipt on
-    the Timeline as a release that happened. The entry carries the ids that
-    were live when it was taken, and undoApply marks every later one undone,
-    and clears the mark on these, so redo brings the receipt back with the
-    meter. Ids only: a receipt is marked, never copied or deleted. */
- var rc=(typeof CURP!=='undefined'&&CURP&&CURP.id&&typeof rcptLive==='function')?rcptLive(CURP.id):undefined;
- /* AND WHERE THE RELEASE HIT LOG STOOD, 4 December, the Release flagship
-    (R3.4). Undo after a release put the field back and left the session on
-    the log, so its confirmed hits still counted for a release that, as far
-    as the field is concerned, never ran. The log is append only and is not
-    restored: its length is noted here, and undoPop marks every session
-    executed after it void (relHitVoid, engine/relhit.js), which redo
-    reverses. A number and not a copy, because the log only ever grows. The
-    meter, by contrast, IS restored, by the lines just above, since 4a784cab the
-    same morning; the hit log is the one release record that is kept and
-    marked rather than rolled back, because it is the person's own verdicts. */
- var rh=(typeof CURP!=='undefined'&&CURP&&CURP.relhit&&Array.isArray(CURP.relhit.log))?CURP.relhit.log.length:0;
- return {charge:c, replace:o, law:l, work:wk, seed:sd, meter:mt, history:hs, rcpt:rc, rh:rh,
-  addr:Object.assign({},S.addr||{}),
-  doms:S.doms.slice(), arcs:S.arcs.slice(), roots:S.roots.slice(),
-  dom:S.dom, a1:S.a1, a2:S.a2};}
-
-/* call BEFORE the mutation, with what the person is about to do, in their
-   words, because an undo control that says "undo" and nothing else makes a
-   person guess what they are about to get back. */
-function undoPush(label){
- var U=undoList();
- U.push({s:undoState(), nm:label||'the last change', t:new Date().toISOString()});
- if(UNDO_MAX>0){while(U.length>UNDO_MAX)U.shift();}
- /* a new change abandons the branch that was walked away from */
- REDO[undoRec()]=[];
- return U.length;}
-
-/* the depth of THIS record's history, which is how many steps back a person
-   can actually take from where they are standing. The arrows read it and hide
-   themselves on zero, so a control never offers a step it would refuse. */
-function undoDepth(){return undoList().length;}
-function undoPeek(){var U=undoList();return U.length?U[U.length-1].nm:null;}
-function redoDepth(){return redoList().length;}
-function redoPeek(){var R=redoList();return R.length?R[R.length-1].nm:null;}
-/* every record's history, because this is the reset and not a switch */
-function undoClear(){UNDO={};REDO={};}
-/* the two ends share one restore, because a state is a state whichever
-   direction it was reached from, and two copies of this would drift. */
-function undoApply(s){
- CHARGES.forEach(function(k){
-  S.charge[k]=(s.charge[k]!==undefined)?s.charge[k]:0;
-  S.replace[k]=(s.replace[k]!==undefined)?s.replace[k]:0;});
- SINAMES.forEach(function(k){if(s.law[k]!==undefined)S.law[k]=s.law[k];});
- /* an entry taken before the lift existed carries no work and leaves it alone */
- if(s.work!=null&&typeof CURP!=='undefined'&&CURP)CURP.work=JSON.parse(JSON.stringify(s.work));
- /* and an entry taken before the seed rode with it leaves the seed alone */
- if(s.seed!==undefined&&typeof CURP!=='undefined'&&CURP)CURP.seed=s.seed?JSON.parse(JSON.stringify(s.seed)):null;
- /* the meter and the history the same way: an entry taken before they rode
-    with it leaves them alone. A null meter is restored as null only if the
-    record had none, which schema.js fills on the next load. */
- if(s.meter!==undefined&&typeof CURP!=='undefined'&&CURP)CURP.meter=s.meter?JSON.parse(JSON.stringify(s.meter)):s.meter;
- if(Array.isArray(s.history)&&typeof CURP!=='undefined'&&CURP)CURP.history=s.history.slice();
- /* the receipts the same way: an entry taken before they rode with it leaves
-    the ledger alone */
- if(Array.isArray(s.rcpt)&&typeof CURP!=='undefined'&&CURP&&typeof rcptRestore==='function')rcptRestore(CURP.id,s.rcpt);
- /* and an entry taken before the address layer rode with it leaves the layer
-    alone, which is what undo did for every entry until this */
- if(s.addr&&typeof s.addr==='object')S.addr=Object.assign({},s.addr);
- S.doms=s.doms.slice(); S.arcs=s.arcs.slice(); S.roots=s.roots.slice();
- S.dom=s.dom; S.a1=s.a1; S.a2=s.a2;
- buildSoul();
- /* susceptibility is a function of the soul and is written by a pass, not by
-    compute, so restoring the soul without rerunning it leaves the field
-    attributing stories against the wrong profile. */
- suscAll();}
-/* walk forward again. Symmetrical with undoPop: it captures where it is
-   standing before it moves, so undo can bring it back. */
-function redoPop(){
- var R=redoList(); if(!R.length)return null;
- var e=R.pop();
- undoList().push({s:undoState(), nm:e.nm, t:e.t, voided:e.voided||[]});
- undoApply(e.s);
- return {nm:e.nm, t:e.t, unvoided:undoVoid(e.voided,false)};}
-/* the sessions undo took back, and redo puts back. Each goes through the hit
-   log's own writer, so a session already where it is going writes nothing,
-   and a write the log refuses (it is full) is reported, never hidden. */
-function undoVoid(sids,v){
- var done=[];
- if(typeof CURP==='undefined'||!CURP||typeof relHitVoid!=='function')return done;
- (sids||[]).forEach(function(sid){
-  var r=relHitVoid(CURP,sid,v);
-  if(r&&r.ok&&!r.noop)done.push(sid);});
- return done;}
-
-/* restore, and return what was undone so the host can say so. A failed undo
-   returns null rather than half applying: the state is replaced wholesale or
-   not at all. */
-function undoPop(){
- var U=undoList(); if(!U.length)return null;
- var e=U.pop();
- /* the sessions this step takes back: every one executed since the entry
-    was pushed, and any a redo of this same step put back */
- var sids=[];
- if(typeof CURP!=='undefined'&&CURP&&typeof relHitSince==='function'&&e.s&&typeof e.s.rh==='number')
-  sids=relHitSince(CURP,e.s.rh);
- (e.voided||[]).forEach(function(sid){if(sids.indexOf(sid)<0)sids.push(sid);});
- /* where it is standing goes onto the forward stack before it moves, under
-    the name of the change being taken back, so the forward control can say
-    what it will put back. */
- redoList().push({s:undoState(), nm:e.nm, t:e.t, voided:sids});
- undoApply(e.s);
- return {nm:e.nm, t:e.t, voided:undoVoid(sids,true)};}
-
-try{window.__at&&window.__at('engine/undo.js');}catch(e){}
-
-/* ============================================================
    COMPUTE. Everything downstream is a pure function of this.
    ============================================================ */
 /* the Domain Matrix. the root domain a person runs makes them 1.3x more
@@ -39262,7 +39014,7 @@ function loadProfile(p){
     after loadP(0), so the first record's field was gone for good.
 
     Same class as the undo leak closed at 88181e6 and the same answer, which
-    engine/undo.js argues at length: key the thing to the record it came from
+    engine/undo.js argued at length before it was removed: key the thing to the record it came from
     rather than repointing anything, because two attempts at repointing are
     already recorded as worse than the bug. */
  S.rec=p.id||null;
@@ -42799,7 +42551,8 @@ function relHitDecide(p,a,now){
 
    Each is one outcome line naming the session, appended, so the execute
    line stays the fact that the release ran and nothing is rewritten. void
-   is set by undo and cleared by redo (engine/undo.js). A void session keeps
+   was set by undo and cleared by redo until undo was removed on 20 December,
+   and an older record may still carry it. A void session keeps
    every line it had and counts for nothing: no hit, no session, and no new
    decision lands on it. The meter is not refunded and is not meant to be:
    the lines were said (meterRerun's comment, engine/schema.js).
@@ -42824,15 +42577,6 @@ function relHitOutcome(p,sid,f,now){
  if(!any)return {ok:true, noop:true};
  var ev=('o'+(log.length+1)+'_'+sid).slice(0,80);
  return rhAppend(p,Object.assign({ev:ev, kind:'outcome', sid:sid},line),now);}
-/* undo's and redo's one call. v true takes the session back, false puts it back. */
-function relHitVoid(p,sid,v,now){return relHitOutcome(p,sid,{void:v!==false},now);}
-/* the sessions executed after a point on the log, by sequence number, which is
-   what undo needs: the log's length is taken when the undo entry is pushed,
-   so every execute line after it belongs to what is being taken back */
-function relHitSince(p,seq){
- var R=rhOf(p); if(!R)return [];
- return R.log.filter(function(e){return e.kind==='execute'&&e.seq>(seq|0);}).map(function(e){return e.sid;});}
-
 /* ---------------- speech, as a phrase and as a path ---------------- */
 /* The phrase table turned into a lookup once, at load: each normalised phrase
    to the command it names, and the single words a phrase is built around.
@@ -60624,9 +60368,6 @@ if(typeof module!=='undefined'&&module.exports){
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
                  insTogether:insTogether, insightEvidence:insightEvidence, insightScope:insightScope, insightPatternCascade:insightPatternCascade,
                  insightConversationContext:insightConversationContext, insightConversationAnswer:insightConversationAnswer,
-  /* undo */     undoPush:undoPush, undoPop:undoPop, undoDepth:undoDepth,
-                 redoPop:redoPop, redoDepth:redoDepth, redoPeek:redoPeek,
-                  undoPeek:undoPeek, undoClear:undoClear, UNDO_MAX:UNDO_MAX,
   /* avatar */   avatarBlank:avatarBlank, avatarValid:avatarValid, avatarDue:avatarDue,
                  avatarStatus:avatarStatus, avatarPairId:avatarPairId, avatarEnsureIds:avatarEnsureIds,
                  avatarNewId:avatarNewId, avatarReview:avatarReview, avatarMoveSide:avatarMoveSide,
@@ -61075,7 +60816,7 @@ if(typeof module!=='undefined'&&module.exports){
                   meterHeavyWithdraw:meterHeavyWithdraw, meterHeavyDisp:meterHeavyDisp, meterHeavyBack:meterHeavyBack,
                   METER_FIELDS:METER_FIELDS, METER_RETIRED:METER_RETIRED, meterFieldsWhy:meterFieldsWhy,
                   meterSaidCheck:meterSaidCheck, meterLedgerCheck:meterLedgerCheck, relWritePart:relWritePart,
-                  relHitOutcome:relHitOutcome, relHitVoid:relHitVoid, relHitSince:relHitSince, RELHIT_COOL:RELHIT_COOL, RELHIT_VERIFY:RELHIT_VERIFY,
+                  relHitOutcome:relHitOutcome, RELHIT_COOL:RELHIT_COOL, RELHIT_VERIFY:RELHIT_VERIFY,
                   RV_METRIC:RV_METRIC, RV_ANSWERS:RV_ANSWERS, RV_SAY:RV_SAY,
   /* the codes, engine/codes.js and engine/data/codes.js: one fixed code per
      thing the engine names and the door every label goes through. The
@@ -64177,32 +63918,6 @@ function rcptWrite(p,r){
 function rcptOf(pid,withUndone){
  var L=rcptRead(); if(!L.ok)return [];
  return L.rows.filter(function(r){return r&&r.pid===pid&&(withUndone||!r.undone);});}
-/* the live receipt ids, for an undo entry to carry (engine/undo.js) */
-function rcptLive(pid){return rcptOf(pid,false).map(function(r){return r.id;});}
-
-/* UNDO AND REDO MOVE THE RECEIPTS WITH THE RELEASE. An undo entry carries the
-   ids that were live when it was taken. Putting that entry back marks every
-   receipt of this profile not in the list as undone, and clears the mark on
-   every one that is, so undo takes a release's receipt off the Timeline and
-   redo puts it back. A receipt is marked and never deleted: the run did
-   happen, and was taken back, and both are facts. */
-function rcptRestore(pid,live,now){
- if(!STORE_BOUND||!pid||!Array.isArray(live))return {ok:false, err:'NoStore'};
- var L=rcptRead(); if(!L.ok)return {ok:false, err:'UnreadableLedger'};
- var keep={}; live.forEach(function(id){keep[id]=1;});
- var t=capIso(now)?now:new Date().toISOString(), moved=0;
- L.rows.forEach(function(r){
-  if(!r||r.pid!==pid)return;
-  if(keep[r.id]&&r.undone){delete r.undone; moved++;}
-  else if(!keep[r.id]&&!r.undone){r.undone=t; moved++;}});
- if(!moved)return {ok:true, moved:0};
- var txt=JSON.stringify({v:RCPT_V, rows:L.rows});
- try{
-  STORE.set(RCPT_KEY,txt);
-  if(STORE.get(RCPT_KEY)!==txt)return {ok:false, err:'NotKept'};
- }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
- return {ok:true, moved:moved};}
-
 /* A DELETED PROFILE TAKES ITS RECEIPTS WITH IT. Records off a device mean a
    controller exists, and deletion obligations attach (CLAUDE.md); a person
    who deletes a profile is not leaving its release history behind under
@@ -64241,8 +63956,7 @@ function tlWeeks(p,now,off){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{RCPT_KEY:RCPT_KEY, tlOffset:tlOffset, tlWeekOf:tlWeekOf,
   tlCapture:tlCapture, tlValidate:tlValidate, tlWeeks:tlWeeks,
-  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptLive:rcptLive,
-  rcptRestore:rcptRestore, rcptForget:rcptForget});}
+  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptForget:rcptForget});}
 
 try{window.__at&&window.__at('engine/capture.js');}catch(e){}
 /* ============================================================
@@ -67262,9 +66976,7 @@ function buzz(pat){
 
      the envelope   under 10 ms of attack is a strike and reads as a
                     thing that happened. 60 ms and over is a swell
-                    and reads as a thing arriving. undo is kept
-                    played with its envelope reversed, a latch drawn
-                    back, which is the whole of the difference.
+                    and reads as a thing arriving.
      the pitch      still is a stop, as HALT is in the release. Up is
                     arriving, as it is in the release: only the mark
                     rises, by a semitone, the key turning home.
@@ -67341,7 +67053,7 @@ function buzz(pat){
    that ships thirty sounds, and it was also the cause of a defect report: the
    owner turned the switch on, pressed tabs and the Field on a worked example,
    and heard nothing, because the only moments that sounded were a Story
-   commit, a practice done, undo, a timer and a refusal. Measured in headless
+   commit, a practice done, a timer and a refusal. Measured in headless
    Chromium with a spy on the oscillators and the context running: a tab press
    started 0 oscillators, a Field press started 0, and a refused commit
    started 4. So three moments are added and each is one sound for one press:
@@ -67397,19 +67109,12 @@ var SFX=[
     imprints were read out of it or "Kept. Nothing here read as charge": the
     sound says the words were kept, and the screen says what was read. A sound
     that differed by what was read would be a reading by ear, and sound never
-    carries a reading here. Also redo, which keeps the same thing again. A
+    carries a reading here. A
     3000 hertz tick and a short struck body on B4, 150 ms. The commonest
     fitting, so the shortest and among the quietest. */
- {k:'kept', at:'a Story entry kept, and redo', max:200, ceil:0.12, gap:300, earn:true, buzz:[8],
+ {k:'kept', at:'a Story entry kept', max:200, ceil:0.12, gap:300, earn:true, buzz:[8],
   parts:[{w:'noise',bp:3000,q:1.4,at:0,a:1,r:16,pk:0.06},
    {w:'sine',f:494,p2:2.76,g2:0.12,at:2,a:3,r:140,pk:0.09,lp:2400}]},
- /* UNDO. The same latch drawn back: kept with its envelope reversed. A 60 ms
-    swell on the same body, cut short, and the tick at the end where the
-    latch catches. A person who has heard kept hears this as kept undone with
-    nothing to learn. */
- {k:'undo', at:'undo, taking back a commit', max:160, ceil:0.1, gap:180, buzz:[0,66,8],
-  parts:[{w:'sine',f:494,p2:2.76,g2:0.12,at:0,a:60,r:26,pk:0.07,lp:2400},
-   {w:'noise',bp:3000,q:1.4,at:66,a:1,r:14,pk:0.04}]},
  /* REFUSE. A valve shut against pressure. Two dull knocks on G4, level, with
     a hollow octave and the darkest filter in the family, 900 hertz. Still is
     a stop, as it is in the release's HALT. No tick: a refusal has no metal in
@@ -67733,8 +67438,8 @@ function sfxCtx(){
 /* THE MARKS ALREADY HEARD, per profile, as a set that only grows. It is
    refilled from the record at every press, so a mark earned with no sound of
    its own (the intake finished, a release run) is taken in quietly rather
-   than sounded later on a press that did not earn it. A mark undone and
-   redone is not new. */
+   than sounded later on a press that did not earn it. A mark that was
+   earned once is not new again. */
 var SFX_HEARD={id:null, keys:{}};
 function sfxMarksNow(){
  try{ if(typeof ladderRead!=='function'||!CURP)return [];
@@ -73976,6 +73681,8 @@ function replyBusy(){
  try{
   if(typeof SRC_MODEL==='object'&&SRC_MODEL&&SRC_MODEL.pending)return true;
   if(typeof SRC_VOICE==='object'&&SRC_VOICE&&(SRC_VOICE.el||SRC_VOICE.pendingAbort||SRC_VOICE.pendingHistory))return true;
+  if(typeof SRC_TIMING==='object'&&SRC_TIMING&&SRC_TIMING.active)return true;
+  if(typeof ST_HUSH!=='undefined'&&ST_HUSH)return true;
  }catch(e){}
  return false;
 }
@@ -74030,11 +73737,17 @@ function resize(){
 
 function onWinResize(){ markRects(); readRects(performance.now()); resize(); }
 
+/* drawn and skipped frames, counted for tests/talkheard.js (the turn cap, 20
+   December CQ felt speed). replyBusy above is the one cap: it also reads the
+   turn's own clock, SRC_TIMING.active, and the held recording, ST_HUSH, so the
+   cloud eases off from the landing of his words and not only once a reply is
+   pending. */
+var drawnN=0, skippedN=0;
 function frame(now){
  if(!mounted||contextLost){ return; }
- if(now-lastDrawAt<BUSY_STEP_MS&&replyBusy()){ raf=requestAnimationFrame(frame); return; }
+ if(now-lastDrawAt<BUSY_STEP_MS&&replyBusy()){ skippedN++; raf=requestAnimationFrame(frame); return; }
  lastDrawAt=now;
- drawnFrames++;
+ drawnFrames++; drawnN++;
  if(prevDrawAt)gapMin=Math.min(gapMin,now-prevDrawAt);
  prevDrawAt=now;
  var want=hostEl();
@@ -74192,6 +73905,7 @@ window.UniCloud={
  debug:function(){
   return {mounted:mounted,frames:drawnFrames,gapMin:gapMin,busy:replyBusy(),compileFailed:compileFailed,contextLost:contextLost,
    usingHalfRes:usingHalfRes,energy:energyTarget,hue:hueCur,
+   drawn:drawnN,skipped:skippedN,
    pulses:pulseStart.slice(),core:coreUV.slice(),
    canvasSize:canvas?[canvas.width,canvas.height]:null};
  }
@@ -76240,8 +75954,7 @@ function threadAt(x,y,semantic){
    DIRECTION IS WHAT THIS RECORD HAS DONE SINCE IT WAS OPENED, and nothing
    older. The mockup drifted its loads on a clock, so every address was
    always rising or falling. A real charge moves only when a story lands, a
-   release installs its opposite, a drag sets it, or an undo takes one of
-   those back. So an address is expanding when its last change went up,
+   release installs its opposite, a drag sets it. So an address is expanding when its last change went up,
    collapsing when it went down, and steady until it changes. The record
    keeps no per address history (its history rows carry the sums), so a
    direction older than this session is not a thing it can say, and this
@@ -86812,8 +86525,7 @@ function stRender(){
      CLEAR IS GONE, round of 29 October, the same line as the text field:
      "get rid of the text field, the arrow plus clear." Clear wrote ST_TEXT
      back to empty; there is no hand typed text to clear any more, only
-     turns landed by srcTurnCommit, and undo already carries the way back
-     past a turn that should not have landed (undoPush, engine/undo.js). */
+     turns landed by srcTurnCommit. */
   +'<div class="st-bar'+(STV.crisis&&!STV.chat?' st-bar-crx':'')+'">'
    /* the second door, at the foot, where the person finishes: see the crisis
       line above. */
@@ -87803,11 +87515,9 @@ function stCommit(){
     pulls every charge down on coherent language even when k is 0, so calling
     it here would still move the field on words the sniffer read as nothing
     in particular. The entry is kept; the field is not touched at all, and
-    undoPush only runs for the branch that can actually be undone. */
+    the write below only runs for the branch that found something. */
  if(again){k=last.imprints; bands=last.bands; kept=STV.lastFound;}
  if(k&&!again){
-  /* the field is about to change and until now there was no way back */
-  undoPush('committing the story');
   applyStory(ST_TEXT,vkept); applyStoryAddr(ST_TEXT,vkept,placed);
   var counterText=storyTextForCounters(ST_TEXT,vkept);
   verpApply(counterText); leanApply(counterText);
@@ -94134,6 +93844,7 @@ function stMic(){
   if(turn){var timing=srcTimingStart(endpoint);
    srcTimingMark('transcriptFinal',timing);var nod=srcNodSay(fin,timing);srcTurnCommit(fin,timing);srcNodAfter(nod);}
   if(turn||live!==ST_LIVE){clearTimeout(ST_EARLY_T); ST_EARLY_T=live.trim()?setTimeout(early,ST_EARLY_MS):0;}
+  if(!turn&&live!==ST_LIVE)stHeardArm(live); else if(turn){clearTimeout(ST_HEARD_T); ST_HEARD_LAST='';}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
      was a whole render of the page */
@@ -95016,6 +94727,40 @@ var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
    exactly as before. ST_REC_EARLY maps a result index to the words already
    taken from it; ST_LIVE_IDX is which indices the open interim is made of. */
 var ST_EARLY_MS=1500, ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
+/* A SIGN THAT HE WAS HEARD, 350 ms AFTER THE WORDS STOP CHANGING, 20 December,
+   CQ felt speed. Measured in tests/talkheard.js against the build from before
+   this: from the last interim word the page showed nothing at all until the
+   turn landed, 1500 ms on in the early path (ST_EARLY_MS) and later than that
+   when the service holds its final, and the audible nod (ui/srcnod.js) waits
+   on that same landing and is skipped altogether on a cold first turn, a turn
+   of one word and any turn inside the nod's gap. A person who has stopped
+   talking and sees and hears nothing for a second and a half says it again.
+   This is the status line's, because the pill's own look is the design
+   thread's (shell/head.html) and a status line moves no pixel of layout. It
+   is said once per set of words, never on a sentence left open (the same
+   ST_EARLY_OPEN test the early landing keeps, a person mid thought is not
+   being cut in on), never while a line plays or the recording is held, and
+   never on a safety turn, where the one thing said is the safety line. It
+   says nothing about what was understood. */
+/* A FAILURE ON THE BAR IS NEVER REPLACED BY THESE TWO LINES. tests/talkloop.js
+   caught it on the first push: a written reply that failed puts its reason
+   on the bar with a hover, the device's own answer is spoken straight after,
+   and the microphone-off line then took the bar and the hover with it. The
+   reason is the one thing on the bar a person may need to read. */
+function stFailShown(){
+ var e=document.getElementById('status'); return !!e&&!!e.textContent&&e.getAttribute('data-kind')==='fail';}
+var ST_HUSH_SAY='The microphone is off while Source AI speaks.';
+var ST_HEARD_MS=350, ST_HEARD_T=0, ST_HEARD_LAST='';
+function stHeardArm(live){
+ clearTimeout(ST_HEARD_T);
+ var v=String(live||'').trim(); if(!v||ST_HEARD_LAST===v)return;
+ var rec=ST_REC;
+ ST_HEARD_T=setTimeout(function(){
+  if(rec!==ST_REC||ST_HUSH||!ST_WANT_LISTEN||!ST_REC_ON||STV.typed)return;
+  if(String(ST_LIVE||'').trim()!==v||ST_EARLY_OPEN.test(v))return;
+  if(SRC_VOICE.el||SRC_NOD.el||srcSafe(v)||stSafe())return;
+  if(stFailShown())return;
+  ST_HEARD_LAST=v; status('Heard you.');},ST_HEARD_MS);}
 /* AND NEVER ON A SENTENCE LEFT OPEN. Words that end on "my", "the", "and",
    "with" and their like are a person mid thought, however long the pause,
    so those wait for the service's own final exactly as before. tests/
@@ -95112,7 +94857,15 @@ function srcMicDoor(v){
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
-  if(ST_HUSH)return; ST_HUSH=true; ST_LIVE=''; clearTimeout(ST_EARLY_T);
+  if(ST_HUSH)return; ST_HUSH=true; ST_LIVE=''; clearTimeout(ST_EARLY_T); clearTimeout(ST_HEARD_T);
+  /* THE MICROPHONE IS OFF FOR THE LENGTH OF HER LINE AND THE TAIL AFTER IT
+     (SRC_TAIL_MS), and until 20 December nothing said so: measured, a
+     sentence begun in that window was dropped while the page looked as if it
+     listened (CQ analysis T1). The line says why it is quiet, in the status
+     channel because the pill's look is the design thread's, and is taken
+     down when the hold lifts, only if it is still the line on screen. Not
+     under the safety door, which says its one line and nothing beside it. */
+  if(ST_WANT_LISTEN&&!stSafe()&&!stFailShown())status(ST_HUSH_SAY);
   if(ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;
@@ -95126,6 +94879,7 @@ function stHushLift(){
  SRC_VOICE.tail=0;
  if(!ST_HUSH)return;
  ST_HUSH=false;
+ {var he=document.getElementById('status'); if(he&&he.textContent===ST_HUSH_SAY)status('');}
  if(!ST_WANT_LISTEN||!ST_REC||ST_REC_ON)return;
  try{ stMicGo(); stRender(); }
  catch(err){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender();
@@ -97403,8 +97157,7 @@ function anaTmPaint(r,animate){
    /* the afterglow: a cell whose real figure came DOWN (not merely one whose
       pixels shrank on a resize, which this is never called for) keeps a
       thin outline at its old rectangle, its own colour, fading over 4
-      seconds, exactly the promise ui/sound.js's own undo/redo latch keeps
-      in sound: nothing is deleted, the record of where it was just fades */
+      seconds, nothing is deleted, the record of where it was just fades */
    items.forEach(function(it){
     var a=prev[it.nm]; if(!a||a.v==null||!(it.v<a.v-1e-9))return;
     var g=document.createElement('span');
@@ -98462,7 +98215,7 @@ try{window.__at&&window.__at('ui/avdials.js');}catch(e){}
                   the one piece of new copy, and it is a content decision that
                   is his to change. Each seat's example line was run through
                   readSeat before it went in and lands at its own seat.
-     the sniffer  the Story page's own commit, step for step: undoPush,
+     the sniffer  the Story page's own commit, step for step:
                   applyStory, verpApply, leanApply, saveYou, an entry in the
                   four keys the boundary allows, pSave, pSnap. So what is
                   written here is in the journal the same way a journal entry
@@ -101746,8 +101499,7 @@ function avMaskTip(m,ld,unread){
    Two writes, in order. The pair first, into the record, and a refused save
    takes it back out and stops, so nothing is sent to the journal on the back
    of a pair that was never kept. Then the journal, by the Story page's own
-   commit, storyui.js at the Commit button, step for step: undoPush before the
-   field moves, applyStory, verpApply, leanApply, saveYou so the charge
+   commit, storyui.js at the Commit button, step for step: applyStory, verpApply, leanApply, saveYou so the charge
    reaches the mirror, an entry in exactly the four keys the boundary allows,
    pSave and pSnap. A second copy of a commit sequence is a cost and it is
    named: the Story page and this must move together until the sequence is
@@ -101776,7 +101528,6 @@ function avSeatAdd(b){
   av.built=was.built; av.at=was.at; av.status=was.status; return;}
  var send=!old||old.notbe!==pr.notbe, p=parseStory(pr.notbe), k=p.imprints.length, msg;
  if(send&&k&&S.who===0){
-  undoPush('adding a story to your avatar');
   applyStory(pr.notbe); applyStoryAddr(pr.notbe); verpApply(pr.notbe); leanApply(pr.notbe);
   saveYou();
   CURP.story=CURP.story||{entries:[]};
@@ -105240,14 +104991,12 @@ function renderIntake(){
      audit. Choosing one over axes a story or a slider had moved replaced
      every axis with the type's preset, and the card then said nothing had
      moved it. Now it says what did not happen and why, writes nothing, and
-     the select goes back to what is held. Every write that does go ahead
-     can be undone. */
+     the select goes back to what is held. */
   var v=ty.value;
   if(v&&!seedEmpty(CURP)){
    ty.value=(CURP.seed&&CURP.seed.type)||'';
    status('Nothing was seeded from '+v+'. Your own entries already fill the axes, and a type only fills them while they are empty.','fail');
    return;}
-  undoPush(v?'choosing the Myers-Briggs type '+v:'taking the Myers-Briggs type off');
   if(v)seedApply(CURP,v); else seedClear(CURP);
   loadProfile(CURP); pSave(); statusSaved();
   syncCh(); syncSoul(); renderIntake(); render();};
@@ -107481,12 +107230,6 @@ function relCoolDown(){
  /* and the harmonic signature, AVF-39, for the same reason: the card says
     how far it moved across this write, so its before is read here */
  RUN.ahs0=relAhsOf(_pre); RUN.ahs1=null;
- /* the release empties addresses and installs their opposites. it is the
-    largest single write this product makes and it had no way back. */
- /* A refused durable save is not a new undoable change. Preserve both
-    record-scoped stacks until the existing record writer accepts the run. */
- var historyKey=undoRec(), undoBefore=undoList().slice(), redoBefore=redoList().slice();
- undoPush((RUN.rerun?'the rerun at ':'the release at ')+(RUN.queue.length?RUN.queue.length+' addresses':'no addresses'));
  var freed=0;
  RUN.queue.forEach(function(n){
   var w0=n.sq*10;                                   /* weights are 0 to 100 here */
@@ -107580,7 +107323,7 @@ function relCoolDown(){
      the answered laws at its address's seat by LIFT_R of what is left. Only
      new ground: the meter has just said which keys those are, so a rerun of
      ground already open is free and moves nothing, exactly as it spends
-     nothing. After undoPush above, so taking the release back takes this too. */
+     nothing. */
   RUN.lift=releaseWork(CURP,(RUN.meter&&RUN.meter.fresh)||[]);
   /* A first is a dated fact about the work. Recorded here because this is
      the one place that knows an address was opened for the first time, and
@@ -107632,9 +107375,6 @@ function relCoolDown(){
       loadProfile rebuilds S from the restored record, so the card keeps the
       run and the record and the reading both stay where they were. */
    loadProfile(CURP);
-   /* Undo and Redo are tentative too. Do not retain an entry for the
-      unsaved run or discard the branch that preceded it. */
-   UNDO[historyKey]=undoBefore; REDO[historyKey]=redoBefore;
    RUN.recordRestored=true;
   }catch(e){ RUN.recordRestored=false; }
  }
@@ -111323,13 +111063,11 @@ function qrSettleRun(runId,plan,dose,obs,profile){
  var b=meterBudget(CURP);
  if(!b.allow)return {ok:false,code:'authority'};
  var before=null; try{before=JSON.stringify(CURP);}catch(e){return {ok:false,code:'save-refused'};}
- var historyKey=undoRec(), undoBefore=undoList().slice(), redoBefore=redoList().slice();
  var reached={}; st.keys.forEach(function(k){reached[String(k).split(':')[0]]=1;});
  var queue=(RUN.queue||[]).filter(function(n){return reached[n.i];});
  /* CQ and DQ before the write, for the receipt below, read where relCoolDown
     reads its own: before the first relWrite moves anything */
  var pre=compute();
- undoPush('the Quick Release at '+queue.length+(queue.length===1?' address':' addresses'));
  queue.forEach(function(n){relWrite(queue,n,n.sq*10);});
  var r=qrSettle(CURP,runId,st.keys), ok=!!(r&&r.settled);
  if(ok){
@@ -111342,13 +111080,13 @@ function qrSettleRun(runId,plan,dose,obs,profile){
   Object.keys(seats).forEach(function(s0){meterFirst(CURP,'seat:'+s0,'first release at the '+String(s0).toLowerCase());});
   ok=pSaveSnap();}
  if(!ok){
-  /* relCoolDown's own restore: the record, the reading built from it, and
-     both undo stacks, so a refused save leaves nothing tentative behind */
+  /* relCoolDown's own restore: the record, the reading built from it, so
+     a refused save leaves nothing tentative behind */
   try{
    var prev=JSON.parse(before);
    Object.keys(CURP).forEach(function(k){delete CURP[k];});
    Object.keys(prev).forEach(function(k){CURP[k]=prev[k];});
-   loadProfile(CURP); UNDO[historyKey]=undoBefore; REDO[historyKey]=redoBefore;
+   loadProfile(CURP);
   }catch(e){}
   return {ok:false,code:'save-refused'};}
  var post=compute();
@@ -112475,8 +112213,8 @@ function ritStop(id){
 /* ritAgain is gone, round QN: its one caller was the Record list's Ended row,
    and History's Back in rotation (ui/accountability.js, acctRotate) is that
    choice now, one press and through the same writer. */
-/* DELETE, AND PUT IT BACK. Undo beats confirm, rule 5. The engine's undo
-   holds the field and not this list, so the one thing deleted last is held
+/* DELETE, AND PUT IT BACK. A put back beats a confirm, rule 5. The one
+   thing deleted last is held
    here until the next write, and the page offers it back in place. */
 function ritDelPlan(id){
  var today=ritToday0(), gone=null;
@@ -127598,10 +127336,6 @@ function helpSheet(){
  var k=densGet(); if(k)document.body.classList.add('dens-'+k);
  densPaint();})();
 
-/* ---- UNDO ----
-   The control names what it will take back and disappears when there is
-   nothing to take back, because a permanently disabled button is furniture
-   and a button labelled only "undo" makes a person guess. */
 /* ---- THE BOOT CLEARS ITSELF ----
 
    The fade is CSS and the removal is not: an element at opacity 0 still
@@ -128096,82 +127830,6 @@ function paintTabEdge(){
  addEventListener('load',paintTabEdge);
  if(typeof requestAnimationFrame==='function')
   requestAnimationFrame(function(){requestAnimationFrame(paintTabEdge);});})();
-function paintUndo(){
- var b=$('undobtn'), f=$('redobtn'), w=$('histpair');
- if(!b)return;
- var n=undoDepth(), what=undoPeek();
- var m=(typeof redoDepth==='function')?redoDepth():0;
- var fwd=(typeof redoPeek==='function')?redoPeek():null;
- b.hidden=(n===0);
- /* THE ARROW CARRIES IT, and the name goes where a name belongs. Ruled: just
-    the arrows. What the step will take back is still written, on every
-    repaint, as the accessible name and the tooltip, so a screen reader and a
-    hover both get the sentence the label used to print. */
- if(n){ var ub='Back. Takes back '+what+'. '+n+' step'+(n===1?'':'s')+' available.';
-  b.title=ub; b.setAttribute('aria-label',ub); }
- if(f){ f.hidden=(m===0);
-  if(m){ var rb='Forward. Puts back '+fwd+'. '+m+' step'+(m===1?'':'s')+' forward.';
-   f.title=rb; f.setAttribute('aria-label',rb); } }
- /* the pair only exists while there is history in either direction. Two
-    permanently disabled arrows in the bar are furniture, which is the same
-    reason the single control was hidden when the stack was empty. */
- if(w)w.hidden=(n===0&&m===0);}
-(function(){
- /* one settle for both directions. The field changed underneath everything,
-    so the whole surface repaints and the person is told what moved rather
-    than left to spot it. */
- function settle(msg){
-  syncCh(); if(typeof syncLw==='function')syncLw();
-  if(typeof syncSoul==='function')syncSoul();
-  /* AND IT SAYS WHETHER THE MOVE WAS SAVED. The save's answer was thrown
-     away and the line was always ok, so on a store that refused the write
-     the person read "Took back" and a reload brought the change back. */
-  saveYou(); var saved=(typeof pSave==='function')?pSave():true;
-  /* AND THE DEBOUNCED WRITE saveYou SET GOING IS THIS SAME WRITE, the defect
-     the Story commit already closed at its own pSave. persistNow is
-     saveProfile then pPersist, which pSave just did, so its timer could only
-     write the record again; on a refusing store it fired after this settle had
-     said so and put statusSaved's line over it, and the person heard refuse
-     twice for one refused Ctrl+Z, measured with a spy on sfx: settle's at the
-     press and persistNow's from the timer 3.3 s later, past refuse's own 1200
-     ms gap because render() on a loaded record ran that long in between. The
-     refusal kept is settle's, because it names the move that was not saved. */
-  if(typeof YOU_T!=='undefined'&&YOU_T){clearTimeout(YOU_T);YOU_T=null;}
-  render(); paintUndo();
-  if(saved){status(msg,'ok');return true;}
-  var st=(typeof saveState==='function')?saveState():{};
-  status(msg+(st.err==='NotARecord'?' Nothing saved on a worked example.'
-   :' Not saved. Storage is full or blocked, so a reload brings it back.'),'fail');
-  return false;}
- /* THE LATCH SOUNDS ONLY ON A MOVE THAT WAS KEPT. Both handlers played undo
-    and kept after settle whatever it answered, so on a store that refused the
-    write the press was heard as a success. Measured with a spy on sfx and a
-    setItem throwing QuotaExceededError: the first Ctrl+Z played refuse and
-    undo in the same millisecond, and a second one inside refuse's 1200 ms gap
-    played undo alone, so the refusal was not heard at all and the latch told
-    the person it had landed. A refused save is heard once, from status, as
-    refuse. */
- var b=$('undobtn');
- if(b)b.onclick=function(){
-  var u=undoPop();
-  if(!u){paintUndo();return;}
-  if(settle('Took back '+u.nm+'.')&&typeof sfx==='function')sfx('undo');};
- var f=$('redobtn');
- if(f)f.onclick=function(){
-  var u=(typeof redoPop==='function')?redoPop():null;
-  if(!u){paintUndo();return;}
-  if(settle('Put back '+u.nm+'.')&&typeof sfx==='function')sfx('kept');};
- /* the usual chords, because a person who wants either one reaches for them */
- addEventListener('keydown',function(e){
-  if(!(e.metaKey||e.ctrlKey))return;
-  var k=e.key.toLowerCase();
-  if(k!=='z'&&k!=='y')return;
-  var t=e.target&&e.target.tagName;
-  if(t==='INPUT'||t==='TEXTAREA')return;   /* let the field have its own */
-  var fwd=(k==='y')||(k==='z'&&e.shiftKey);
-  e.preventDefault();
-  var el=$(fwd?'redobtn':'undobtn');
-  if(el&&!el.hidden)el.onclick();});})();
 
 try{window.__at&&window.__at('ui/panels.js');}catch(e){}
 /* ============================================================
@@ -136591,8 +136249,8 @@ bindShowSay(function(what){ status(showLine(what)); });
    there on the way back through loadP(0).
 
    So the guard is the record's id and not the persona's index, which is the
-   ruling engine/undo.js already carries for the same failure on a different
-   route. Nothing repoints and S.who is not touched, because two attempts at
+   ruling engine/undo.js carried, before it was removed, for the same failure
+   on a different route. Nothing repoints and S.who is not touched, because two attempts at
    repointing are recorded in ui/release.js as each worse than the bug.
 
    It returns false rather than reporting through status(), because this fires
@@ -142097,7 +141755,26 @@ try{window.__at&&window.__at('ui/inforail.js');}catch(e){}
    phase in an attribute would reset to idle mid sentence. STK_SAY is read
    back on every render instead.
    ============================================================ */
-var STK_SAY={key:'', phase:'idle', seq:0, vseq:0, playing:false, line:'', live:'', rec:null, t:0};
+var STK_SAY={key:'', phase:'idle', seq:0, vseq:0, playing:false, line:'', live:'', rec:null, t:0, sentAt:0};
+/* WHAT THE PRESS SAYS WHILE THE VOICE IS BEING MADE, 20 December, CQ felt
+   speed. Measured against a stand-in server that holds the synthesis for
+   2 s: a press on the Field's pill wrote nothing to the status line for the
+   whole wait, and a second press in that window cut the request off with
+   nothing said either, which reads as the button not working and is what an
+   impatient thumb does next. The pill's own look (data-fsay) waits for the
+   design thread (shell/head.html is theirs), so the status channel carries
+   it until then. Both lines are said only for this talk, never under the
+   safety door (nothing escalates, Emmy's 17 October ruling), and the
+   "getting ready" line is taken down when the first audio plays, but only if
+   it is still the line on screen, so it never removes someone else's. */
+var FSAY_WAIT_SAY='Source AI is getting ready to speak.';
+var FSAY_BUSY_SAY='Still getting ready. Press again once it speaks to stop it.';
+/* a second press inside this long of a request going out, with no audio yet,
+   is the same press said twice and is told so; after it a press stops, and
+   says it stopped, so a request that never answers is never uncancellable */
+var FSAY_FLIGHT_MS=8000;
+function fieldSayStatusIs(msg){
+ var e=document.getElementById('status'); return !!e&&e.textContent===msg;}
 /* how long listening waits with nothing heard before it closes, quietly,
    because nothing failed. THE HARNESS SEAM: a gate sets window.STKSAY_WAIT_MS
    before the page loads to shorten it, read once here the way PW_PAY_SEAM is
@@ -142205,6 +141882,8 @@ function stkSaySpeak(line,listen){
     the hum down on its own fast curve and nothing here waits for it. */
  if(typeof insHarmDuck==='function')insHarmDuck(true);
  stkSayPaint();
+ STK_SAY.sentAt=performance.now();
+ if(STK_SAY.mode==='field'&&!stSafe())status(FSAY_WAIT_SAY);
  (function one(i){
   if(seq!==STK_SAY.seq)return;
   if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){ stkSayIdle(); return; }
@@ -142213,7 +141892,7 @@ function stkSaySpeak(line,listen){
      finished, so the microphone does not open under it */
   var vseq=SRC_VOICE.seq+1; STK_SAY.vseq=vseq;
   stSrcSpeak(lines[i],{kind:'reading',
-   onPlay:function(){ if(seq!==STK_SAY.seq)return; if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;} STK_SAY.playing=true; stkSayNote('spoke'); stkSayPaint(); },
+   onPlay:function(){ if(seq!==STK_SAY.seq)return; if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){stkSayIdle();return;} STK_SAY.playing=true; stkSayNote('spoke'); if(fieldSayStatusIs(FSAY_WAIT_SAY)||fieldSayStatusIs(FSAY_BUSY_SAY))status(''); stkSayPaint(); },
    onEnd:function(played){
     if(seq!==STK_SAY.seq)return;
     if(!fieldSayCurrent()||(STK_SAY.mode==='field'&&STK_SAY.fsel&&stSafe())){ stkSayIdle(); return; }
@@ -142229,7 +141908,13 @@ function stkSayListen(seq){
  try{ rec=new SR(); }catch(e){ stkSayIdle(); status('Recording could not start. Try again.','fail'); return; }
  rec.continuous=true; rec.interimResults=true; rec.lang='en-US';
  var done={};
- var wait=function(){ clearTimeout(STK_SAY.t); STK_SAY.t=setTimeout(function(){ if(seq===STK_SAY.seq)stkSayIdle(); },STK_SAY_WAIT); };
+ /* THE QUIET CLOSE SAYS SO, 20 December. After STK_SAY_WAIT with nothing
+    heard the microphone closed and the pill went idle with no word, which
+    on a surface with no visible pill state is a microphone that switched
+    itself off unexplained (measured: 12,000 ms, then nothing). Nothing
+    failed, so it is a plain line and not a refusal. */
+ var wait=function(){ clearTimeout(STK_SAY.t); STK_SAY.t=setTimeout(function(){ if(seq!==STK_SAY.seq)return;
+  stkSayIdle(); status('Nothing heard, so the microphone is off. Press to talk again.'); },STK_SAY_WAIT); };
  /* by index, never by text, the ST_REC_DONE rule: a browser that reports a
     final twice must not be answered twice */
  rec.onresult=function(e){ if(seq!==STK_SAY.seq)return;
@@ -142390,12 +142075,20 @@ function fieldSayPages(r){
  return out&&out.ok?insPagesOf(out):null;}
 /* sentences, packed under the voice server's 600 characters a request, and a
    sentence longer than that on its own split at its last space under it */
+/* THE FIRST CHUNK IS SHORT, 20 December. The first request used to carry
+   whole sentences up to the 560 the server takes, and a synthesis takes
+   longer the more it is asked to say, so the person waited for the whole
+   first page's worth of audio before hearing a word. The first chunk now
+   packs sentences only up to FIRST characters (one sentence is never cut
+   mid way to meet it), and the rest pack to the server's limit as before.
+   Later chunks are asked for after the one before has played, so a short
+   first chunk is the one place where shorter is faster to the first sound. */
 function fieldSayChunks(text){
- var out=[], cur='', MAX=560;
+ var out=[], cur='', MAX=560, FIRST=240;
  String(text).replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/).forEach(function(sn){
   while(sn.length>MAX){var at=sn.lastIndexOf(' ',MAX); if(at<1)at=MAX;
    if(cur){out.push(cur); cur='';} out.push(sn.slice(0,at)); sn=sn.slice(at).trim();}
-  if(cur&&(cur+' '+sn).length>MAX){out.push(cur); cur=sn;} else cur=cur?cur+' '+sn:sn;});
+  if(cur&&(cur+' '+sn).length>(out.length?MAX:FIRST)){out.push(cur); cur=sn;} else cur=cur?cur+' '+sn:sn;});
  if(cur)out.push(cur);
  return out;}
 /* what can be said back, said as a choice, and nothing offered that the
@@ -142450,7 +142143,10 @@ function fieldSayGo(n,lead){
    (showRefuse, before anything is spoken), no voice from this page. A press
    while it talks or listens stops it. */
 function fieldSayPress(){
- if(STK_SAY.phase!=='idle'){ stkSayIdle(); return; }
+ if(STK_SAY.phase!=='idle'){
+  if(STK_SAY.phase==='speak'&&!STK_SAY.playing&&performance.now()-STK_SAY.sentAt<FSAY_FLIGHT_MS){
+   status(FSAY_BUSY_SAY); return; }
+  stkSayIdle(); status('Stopped.'); return; }
  if(stSafe()){
   var w0=srcVoiceWhyNot(); if(w0){ status(w0,'fail'); return; }
   stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
@@ -142463,6 +142159,10 @@ function fieldSayPress(){
  if(typeof authVoice!=='function'){ status('Source AI cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
  if(why){ status(why,'fail'); return; }
+ /* said before the selection is drawn, not after: insDoor and insRefresh
+    redraw the panel, which took the status line from 94 to 106 ms in
+    tests/talkheard.js, and the press is exactly the moment nothing may wait */
+ status(FSAY_WAIT_SAY);
  if(!ab.on){ insDoor(ab.sel.kind,ab.sel.nm); insTake(); insRefresh(); }
  stkSayNote('field');
  stkSayJournalOff();
@@ -142537,6 +142237,7 @@ window.addEventListener('keydown',function(e){
      its class in a requestAnimationFrame), so a hide in this same turn is
      undone a frame later, and the second runs behind that one */
   TIP.hide(); requestAnimationFrame(function(){ TIP.hide(); }); }
+ status('Stopped.');
  if(tipOn)e.stopPropagation();},true);
 
 try{window.__at&&window.__at('ui/stksay.js');}catch(e){}
@@ -143131,12 +142832,11 @@ let DRAG=null, PAN=null;
    thumb landing on the wheel to scroll dragged the value underneath it
    and saveYou() wrote it. Reproduced at 390 wide: a touch on Denial Of
    Light and a 60px drag upward moved Anger from 8.0 to 10.0 and the page
-   did not move at all. There is no undo, so the charge is simply gone.
+   did not move at all, and the charge was simply gone.
 
    On a coarse pointer the drag does not arm. A tap still opens the
    address, which is the thing a finger is actually good at, and the
-   gesture reaches the page so the wheel stops being a dead zone.
-   This comes out when undo exists and not before. */
+   gesture reaches the page so the wheel stops being a dead zone. */
 const COARSE=(typeof matchMedia==='function')&&matchMedia('(pointer:coarse)').matches;
 /* A FINGER'S PRESS WAITS FOR ITS RELEASE. GF in TASKS.md, his words: "I want
    to be able to pinch zoom, and I can't, and the second that I put my fingers
@@ -143163,9 +142863,6 @@ cv.addEventListener('pointerdown',function(e){
   if(!h)return;}
  var touch=COARSE||e.pointerType==='touch'||e.pointerType==='pen';
  if(h.k==='node'&&h.n.cf&&!touch){
-  /* one push per drag, taken at the start, so a drag is one undo and not
-     forty. the move handler writes continuously. */
-  undoPush('setting '+h.n.cf.toLowerCase()+' by hand');
   DRAG={mode:'cf',cf:h.n.cf,y:y,s:S.charge[h.n.cf],node:h.n,moved:false};
   try{cv.setPointerCapture(e.pointerId);}catch(err){}
   return;}
@@ -143219,13 +142916,11 @@ function hitPress(h,e){
   if(h.k==='dom')runDomDrill(DOMAINS[h.j]);
   else runArchDrill(ARCH[h.j]);};
  if(h.k==='dom'){if(notYours('change the blueprint domain')){said();return;}
-  undoPush('changing the blueprint domain');
   if(e.shiftKey){var k=S.doms.indexOf(h.j);
    if(k>=0){if(S.doms.length>1)S.doms.splice(k,1);}else S.doms.push(h.j);}
   else S.doms=[h.j];
   buildSoul();syncSoul();saveYou();said();render();return;}
  if(h.k==='arch'){if(notYours('change the archetype')){said();return;}
-  undoPush('changing the archetype');
   if(e.shiftKey){var k2=S.arcs.indexOf(h.j);
    if(k2>=0){if(S.arcs.length>1)S.arcs.splice(k2,1);}else S.arcs.push(h.j);}
   else S.arcs=[h.j].concat(S.arcs.filter(function(z){return z!==h.j;}).slice(0,3));
@@ -144165,7 +143860,6 @@ function render(){
     route that moves CURP ends here, so the switch is met before anything is
     drawn, on every tab. One identity compare when nothing moved. */
  var stMoved=(typeof stOwn==='function')&&stOwn();
- if(typeof paintUndo==='function')paintUndo();
  probeForWho();
  /* THE READING A PERSON MAY SEE, not compute()'s own. Everything render hands
     down, the rails, the glass bar, the wheel and the Body, draws and lists
@@ -145076,5 +144770,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011008729"></div>
+<div id="eof" hidden data-len="010991151"></div>
 </body></html>

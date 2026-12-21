@@ -6,10 +6,10 @@
    S.addr is the layer a story that names a body place adds at that address,
    since 26 October (engine/sniff.js applyStoryAddr), and compute reads it
    beside the axis charge. Three paths swap S and none of them carried it:
-   undo, opening a worked example (loadP in ui/personas.js) and the
+   opening a worked example (loadP in ui/personas.js) and the
    practitioner roster's read of a client (pracRead in ui/practitioner.js).
+   (A fourth, undo, was a path until 20 December, when undo was removed.)
    Measured on 5 November, before the fix, with one story committed on You:
-     undo           DQ 0 before the commit, 3.98 after, 0.204 after the undo
      loadP(Derek)   DQ 26.221 and 20 loaded on a fresh page, 26.475 and 22
      pracRead       Derek 20 loaded on a fresh page, 22
    So the layer leaked into every one of them, and the example's scratch
@@ -17,9 +17,7 @@
 
    WHAT IT HOLDS, at 1600
      1  a fresh page: Derek read by the example and by the roster, the control
-     2  a story on You moves the layer, and the undo control takes it back
-        with the charge, to the DQ before the commit
-     3  redo puts it back, so there is a layer to leak below
+     2  a story on You moves the layer, so there is a layer to leak below
      4  the roster reads Derek exactly as the control did
      5  opening Derek reads exactly as the control did, on an empty layer, and
         saves none onto his record
@@ -60,14 +58,6 @@ async function addrLayerGate(browser,FILE,ok,booted){
  await p.waitForTimeout(200);
  const f1=await field(p);
  ok(f1.addr!==f0.addr&&f1.DQ>f0.DQ,'the story named places, so the layer moved, '+f0.addr+' to '+f1.addr);
- await p.evaluate(()=>document.getElementById('undobtn').onclick()); await p.waitForTimeout(120);
- const f2=await field(p);
- ok(f2.addr===f0.addr&&f2.rec===f0.addr&&Math.abs(f2.DQ-f0.DQ)<1e-6,
-  'undo takes the story\'s addresses back with its charge, live and on the record, '+JSON.stringify(f2)+' against DQ '+f0.DQ);
- /* 3 */
- await p.evaluate(()=>document.getElementById('redobtn').onclick()); await p.waitForTimeout(120);
- const f3=await field(p);
- ok(f3.addr===f1.addr&&Math.abs(f3.DQ-f1.DQ)<1e-6,'and redo puts them back, '+f3.addr);
  /* 4 */
  const client1=await asClient(p);
  ok(JSON.stringify(client1)===JSON.stringify(client0),

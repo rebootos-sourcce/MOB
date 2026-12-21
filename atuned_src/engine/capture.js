@@ -226,32 +226,6 @@ function rcptWrite(p,r){
 function rcptOf(pid,withUndone){
  var L=rcptRead(); if(!L.ok)return [];
  return L.rows.filter(function(r){return r&&r.pid===pid&&(withUndone||!r.undone);});}
-/* the live receipt ids, for an undo entry to carry (engine/undo.js) */
-function rcptLive(pid){return rcptOf(pid,false).map(function(r){return r.id;});}
-
-/* UNDO AND REDO MOVE THE RECEIPTS WITH THE RELEASE. An undo entry carries the
-   ids that were live when it was taken. Putting that entry back marks every
-   receipt of this profile not in the list as undone, and clears the mark on
-   every one that is, so undo takes a release's receipt off the Timeline and
-   redo puts it back. A receipt is marked and never deleted: the run did
-   happen, and was taken back, and both are facts. */
-function rcptRestore(pid,live,now){
- if(!STORE_BOUND||!pid||!Array.isArray(live))return {ok:false, err:'NoStore'};
- var L=rcptRead(); if(!L.ok)return {ok:false, err:'UnreadableLedger'};
- var keep={}; live.forEach(function(id){keep[id]=1;});
- var t=capIso(now)?now:new Date().toISOString(), moved=0;
- L.rows.forEach(function(r){
-  if(!r||r.pid!==pid)return;
-  if(keep[r.id]&&r.undone){delete r.undone; moved++;}
-  else if(!keep[r.id]&&!r.undone){r.undone=t; moved++;}});
- if(!moved)return {ok:true, moved:0};
- var txt=JSON.stringify({v:RCPT_V, rows:L.rows});
- try{
-  STORE.set(RCPT_KEY,txt);
-  if(STORE.get(RCPT_KEY)!==txt)return {ok:false, err:'NotKept'};
- }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
- return {ok:true, moved:moved};}
-
 /* A DELETED PROFILE TAKES ITS RECEIPTS WITH IT. Records off a device mean a
    controller exists, and deletion obligations attach (CLAUDE.md); a person
    who deletes a profile is not leaving its release history behind under
@@ -290,5 +264,4 @@ function tlWeeks(p,now,off){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{RCPT_KEY:RCPT_KEY, tlOffset:tlOffset, tlWeekOf:tlWeekOf,
   tlCapture:tlCapture, tlValidate:tlValidate, tlWeeks:tlWeeks,
-  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptLive:rcptLive,
-  rcptRestore:rcptRestore, rcptForget:rcptForget});}
+  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptForget:rcptForget});}

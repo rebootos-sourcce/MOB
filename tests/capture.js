@@ -51,11 +51,11 @@ bindMem();
 const ledger=()=>mem[E.RCPT_KEY]?JSON.parse(mem[E.RCPT_KEY]).rows:[];
 const SAID='My chest goes tight and my throat closes when my boss shouts at me. I feel afraid and ashamed.';
 
-/* the story, in stCommit's order: undo first, the four writers, the entry in
+/* the story, in stCommit's order: the four writers, the entry in
    stCommit's shape, the save. Answers the entry's moment and its count. */
 function commit(p,text){
  const parsed=E.parseStory(text), k=parsed.imprints.length;
- if(k){E.undoPush('committing the story');
+ if(k){
   E.applyStory(text); E.applyStoryAddr(text); E.verpApply(text); E.leanApply(text);}
  p.story=p.story||{entries:[]};
  const t=new Date().toISOString();
@@ -67,7 +67,6 @@ function release(p,n,entry){
  const pre=compute();
  const q=E.relQueueOf(n), cap=E.meterBudget(p).cap;
  const keys=E.meterPlan(p,q.map(x=>x.i),E.ONB_CHANS,cap);
- E.undoPush('the release at '+q.length+' addresses');
  const w0=q.map(x=>x.sq*10);
  q.forEach((x,j)=>E.relWrite(q,x,w0[j]));
  const m=E.meterRun(p,keys);
@@ -142,14 +141,6 @@ ok((rowE.a[hot.i]||0)<(before[hot.i]||0),
 ok(R.r.cq1>=R.r.cq0&&R.r.dq1<R.r.dq0,'the receipt carries the move: DQ '+R.r.dq0.toFixed(2)+' to '+R.r.dq1.toFixed(2)
  +', CQ '+R.r.cq0.toFixed(2)+' to '+R.r.cq1.toFixed(2)+', a release lowers the shadow and never lowers CQ');
 
-g('F · undo takes the receipt off the Timeline, redo puts it back');
-E.rcptRestore(p.id,[R.r.id]);                 /* the other tab's run is not this one's to undo */
-E.undoPop();
-ok(E.rcptOf(p.id).every(r=>r.id!==R.r.id),'the undone release\'s receipt is no longer live');
-ok(E.rcptOf(p.id,true).some(r=>r.id===R.r.id&&!!r.undone),'and it is marked undone, never deleted');
-E.redoPop();
-ok(E.rcptOf(p.id).some(r=>r.id===R.r.id&&!r.undone),'redo clears the mark');
-
 g('G · a missing week is missing, a closed week stays closed, the same week writes nothing');
 const now=new Date().toISOString(), off=E.tlOffset(now);
 ok(E.tlCapture(p,now,off).same===true,'the same field in the same week writes nothing');
@@ -211,8 +202,6 @@ const qa=qrSrc.indexOf("origin:'quick'"), qs=qrSrc.indexOf('ok=pSaveSnap();');
 ok(qa>0&&qs>0&&qa>qs,'Quick Release writes the same receipt, marked quick, after its own save');
 ok(/rcptWrite\(CURP,\{id:runId/.test(qrSrc),'keyed on the Quick Release run\'s own id');
 {const w=E.rcptWhy(Object.assign({},R.r,{origin:'quick'}));ok(w===null,'and the ledger takes a quick receipt: '+w);}
-const undoSrc=fs.readFileSync(path.join(__dirname,'..','atuned_src','engine','undo.js'),'utf8');
-ok(/rcptRestore\(CURP\.id,s\.rcpt\)/.test(undoSrc),'and undo carries the receipts with the meter');
 
 g('K · every refusal says why, one row a reason');
 {
@@ -240,12 +229,12 @@ g('K · every refusal says why, one row a reason');
  ok(E.rcptWrite(pq,q).err==='NotKept','a store that swallows the write is a refusal, not a receipt');
  let m2={}; E.bindStore(k=>m2[k]===undefined?null:m2[k],(k,v)=>{m2[k]=String(v);});
  m2[E.RCPT_KEY]=JSON.stringify({v:99,rows:[]});
- ok(!E.rcptRead().ok&&E.rcptForget('pq').err==='UnreadableLedger'&&E.rcptRestore('pq',[]).err==='UnreadableLedger',
-  'a ledger from another version is read as unreadable, and neither forget nor undo writes over it');
+ ok(!E.rcptRead().ok&&E.rcptForget('pq').err==='UnreadableLedger',
+  'a ledger from another version is read as unreadable, and forget does not write over it');
  ok(E.rcptOf('pq').length===0,'and nothing is listed off it');
  delete m2[E.RCPT_KEY];
- ok(E.rcptWrite(pq,q).ok&&E.rcptForget('nobody').gone===0&&E.rcptRestore('pq',['release_tablerow02']).moved===0,
-  'forgetting a profile with no receipts, or restoring what is already live, writes nothing');
+ ok(E.rcptWrite(pq,q).ok&&E.rcptForget('nobody').gone===0,
+  'forgetting a profile with no receipts writes nothing');
  ok(E.tlWeeks({id:'pq'}).length===0,'a record with no weeks lists none, and none are made up');
  bindMem();
 }

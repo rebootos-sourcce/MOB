@@ -920,13 +920,11 @@ function qrSettleRun(runId,plan,dose,obs,profile){
  var b=meterBudget(CURP);
  if(!b.allow)return {ok:false,code:'authority'};
  var before=null; try{before=JSON.stringify(CURP);}catch(e){return {ok:false,code:'save-refused'};}
- var historyKey=undoRec(), undoBefore=undoList().slice(), redoBefore=redoList().slice();
  var reached={}; st.keys.forEach(function(k){reached[String(k).split(':')[0]]=1;});
  var queue=(RUN.queue||[]).filter(function(n){return reached[n.i];});
  /* CQ and DQ before the write, for the receipt below, read where relCoolDown
     reads its own: before the first relWrite moves anything */
  var pre=compute();
- undoPush('the Quick Release at '+queue.length+(queue.length===1?' address':' addresses'));
  queue.forEach(function(n){relWrite(queue,n,n.sq*10);});
  var r=qrSettle(CURP,runId,st.keys), ok=!!(r&&r.settled);
  if(ok){
@@ -939,13 +937,13 @@ function qrSettleRun(runId,plan,dose,obs,profile){
   Object.keys(seats).forEach(function(s0){meterFirst(CURP,'seat:'+s0,'first release at the '+String(s0).toLowerCase());});
   ok=pSaveSnap();}
  if(!ok){
-  /* relCoolDown's own restore: the record, the reading built from it, and
-     both undo stacks, so a refused save leaves nothing tentative behind */
+  /* relCoolDown's own restore: the record, the reading built from it, so
+     a refused save leaves nothing tentative behind */
   try{
    var prev=JSON.parse(before);
    Object.keys(CURP).forEach(function(k){delete CURP[k];});
    Object.keys(prev).forEach(function(k){CURP[k]=prev[k];});
-   loadProfile(CURP); UNDO[historyKey]=undoBefore; REDO[historyKey]=redoBefore;
+   loadProfile(CURP);
   }catch(e){}
   return {ok:false,code:'save-refused'};}
  var post=compute();
