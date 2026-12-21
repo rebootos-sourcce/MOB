@@ -25907,7 +25907,11 @@ function validateProfile(o,ctx){
   /* QUIZ V3 ROUND 1, the reader (engine/intakemore.js). Missing is an older
      record and keeps the blank; nothing writes these yet. */
   p.intake.reads=ixValidateReads(errs,o.intake.reads,'intake.reads');
-  p.intake.rounds=ixValidateRounds(errs,o.intake.rounds,'intake.rounds');}
+  p.intake.rounds=ixValidateRounds(errs,o.intake.rounds,'intake.rounds');
+  /* THE VIEWS COME FROM THE READINGS, never the other way (engine/quizresult.js):
+     answers, the two round bags and p.laws are derived again on every load, so
+     a quiz record never has to carry a second truth that could disagree. */
+  if(p.intake.reads.length)qzViews(p);}
  /* who. strings only, and never trusted into the document by this file. */
  if(o.who&&typeof o.who==='object'){
   ['first','middle','last','sex','sealed'].forEach(function(k){
@@ -32146,6 +32150,126 @@ function ixValidateRounds(errs,o,path){
   if(typeof x!=='string'||isNaN(Date.parse(x))){errs.push(path+'.'+i+' is not a time or null'); return;}
   out[i]=x;});
  return out;}
+/* ============================================================
+   QUIZ V3 SLICE A4, READING THE READINGS, 21 December. The reads in
+   p.intake.reads are the only record of what a person tapped. Everything
+   below is derived from them and never stored beside them as a second truth:
+   the per law values, the CQ, the two result lines and the views the app's
+   older readers use. Pure, no host. The quiz page and the app both call
+   these, so the number on the quiz's reveal and the number in the app are
+   the same arithmetic over the same readings.
+   ============================================================ */
+/* THE LATEST LIVE READING PER ITEM AND LENS. A reading that was changed by
+   going back is sup and is skipped; of what is left the last one in the list
+   wins, because the list is add only and in the order they happened. */
+function qzLatest(reads){
+ var out={};
+ (Array.isArray(reads)?reads:[]).forEach(function(r){
+  if(!r||r.sup===true)return;
+  out[r.item+'.'+r.lens]=r;});
+ return out;}
+/* ONE LAW'S VALUE: the mean of the latest readings across the distinct lenses
+   present, the reversal applied at read (the raw number is what is stored, so
+   a scene that stops being reversed never has to be recovered from 10 minus a
+   number). null when no lens has been read. */
+function qzLawValue(latest,item){
+ var vals=[];
+ QZ_LENS_LA.forEach(function(ln){ var r=latest[item.id+'.'+ln]; if(r&&typeof r.v==='number')vals.push(item.rev?10-r.v:r.v); });
+ if(!vals.length)return null;
+ return vals.reduce(function(a,b){return a+b;},0)/vals.length;}
+function qzLaws(reads){
+ var latest=qzLatest(reads), out={};
+ QZ_ITEMS.forEach(function(it){
+  if(it.kind!=='L')return;
+  var v=qzLawValue(latest,it); if(v!==null)out[it.nm]=v;});
+ return out;}
+/* THE CQ, A WHOLE NUMBER, ONLY WHEN ALL 21 LAWS HAVE A READING: the sum of the
+   21 values over 210, times 100, the arithmetic cqSum holds in the app. No
+   adjusted figure, and no half answer: fewer than 21 is null, never a number
+   over what was asked so far. */
+function qzCQ(reads){
+ var laws=qzLaws(reads), n=0, sum=0;
+ Object.keys(laws).forEach(function(k){ n++; sum+=laws[k]; });
+ if(n<21)return null;
+ return Math.round(sum/210*100);}
+/* THE VIEWS THE OLDER READERS USE, rebuilt from the reads and never the other
+   way round: reads win. answers[li*3+lens] for the laws, the arch3 and emo3
+   bags for the other two, and p.laws derived. Idempotent, and it only writes
+   what a reading says. */
+function qzViews(p){
+ if(!p||!p.intake)return p;
+ var latest=qzLatest(p.intake.reads);
+ var more=p.intake.more&&typeof p.intake.more==='object'?p.intake.more:(p.intake.more=ixBlank());
+ more.arch3={}; more.emo3={};
+ Object.keys(latest).forEach(function(k){
+  var r=latest[k], it=qzItem(r.item); if(!it)return;
+  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=r.v;
+  else if(it.kind==='A')more.arch3[k]=r.v;
+  else more.emo3[k]=r.v;});
+ var laws=qzLaws(p.intake.reads);
+ Object.keys(laws).forEach(function(nm){ p.laws[nm]=laws[nm]; });
+ return p;}
+/* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
+   Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
+   reversal applied) leads the next by 1.0 or more; else the K line for the
+   single highest emotion answer; else nothing. Slot 2: the R2 lean when the
+   top archetype rating is 7 or more, at least 3 above the person's own mean of
+   the 12, and not tied; else the K line if slot 1 did not use it; else
+   R2_NONE. The emotions are read as a separate self report and are never
+   written to the body axes. */
+function qzSlots(reads){
+ var latest=qzLatest(reads), grp={left:[],right:[],neutral:[]}, arch=[], emo=[];
+ QZ_ITEMS.forEach(function(it){
+  if(it.kind==='L'){
+   QZ_LENS_LA.forEach(function(ln){ var r=latest[it.id+'.'+ln]; if(r)grp[ln].push(it.rev?10-r.v:r.v); });
+  }else if(it.kind==='A'){
+   QZ_LENS_LA.forEach(function(ln){ var r=latest[it.id+'.'+ln]; if(r)arch.push({nm:it.nm,v:r.v}); });
+  }else{
+   QZ_LENS_E.forEach(function(ln){ var r=latest[it.id+'.'+ln]; if(r)emo.push({nm:it.nm,v:r.v}); });}});
+ var mean=function(a){return a.reduce(function(x,y){return x+y;},0)/a.length;};
+ var top=function(list){
+  if(!list.length)return null;
+  var m=Math.max.apply(null,list.map(function(x){return x.v;}));
+  var hit=list.filter(function(x){return x.v===m;});
+  return hit.length===1?hit[0]:null;};
+ var kLine=null, e=top(emo); if(e&&('K_'+e.nm) in QZ_FIXED)kLine='K_'+e.nm;
+ var slot1=null, g=Object.keys(grp).filter(function(k){return grp[k].length>0;}).map(function(k){return {k:k,m:mean(grp[k])};});
+ g.sort(function(a,b){return b.m-a.m;});
+ if(g.length>=2&&g[0].m-g[1].m>=1.0)slot1={left:'R1_COST',right:'R1_UNSEEN',neutral:'R1_ORD'}[g[0].k];
+ else slot1=kLine;
+ var slot2=null, a=top(arch);
+ if(a&&arch.length===12&&a.v>=7&&a.v-mean(arch.map(function(x){return x.v;}))>=3&&('R2_'+a.nm) in QZ_FIXED)slot2='R2_'+a.nm;
+ else if(kLine&&slot1!==kLine)slot2=kLine;
+ else slot2='R2_NONE';
+ return {slot1:slot1, slot2:slot2};}
+/* A QUIZ RECORD INTO AN EXISTING ACCOUNT, atomic, in the way pImport is: the
+   inputs are never touched, a merged copy is built, run through the boundary,
+   and handed back only if it validated. Every reading of both is kept (a
+   reading is identified by its item, lens, round, time and number, so the
+   same reading arriving twice is one), a reading marked sup on either side
+   stays sup, the round stamps keep the earliest, and the views and p.laws are
+   derived again from the merged list. Nothing is clamped: a bad number is the
+   boundary's refusal, by name. The host moves CURP and says it through
+   status() from added and already. */
+function intakeMerge(account,quizRec){
+ if(!account||!quizRec||!account.intake||!quizRec.intake)return {ok:false,why:'no_record',errs:['there is nothing to merge']};
+ var a=JSON.parse(JSON.stringify(account)), q=quizRec.intake;
+ var seen={}, out=[], added=0, already=0;
+ var key=function(r){return [r.item,r.lens,r.round,r.at,r.v].join('|');};
+ (Array.isArray(a.intake.reads)?a.intake.reads:[]).forEach(function(r){ seen[key(r)]=r; out.push(r); });
+ (Array.isArray(q.reads)?q.reads:[]).forEach(function(r){
+  var k=key(r), have=seen[k];
+  if(have){ already++; if(r.sup===true)have.sup=true; return; }
+  var c=JSON.parse(JSON.stringify(r)); seen[k]=c; out.push(c); added++; });
+ a.intake.reads=out;
+ var ra=Array.isArray(a.intake.rounds)?a.intake.rounds:[null,null,null], rq=Array.isArray(q.rounds)?q.rounds:[null,null,null];
+ a.intake.rounds=[0,1,2].map(function(i){
+  var x=ra[i]||null, y=rq[i]||null; if(!x||!y)return x||y;
+  return Date.parse(x)<=Date.parse(y)?x:y;});
+ var res=validateProfile(a);
+ if(!res.ok)return {ok:false,why:'refused',errs:res.errs};
+ var merged=res.profile; qzViews(merged);
+ return {ok:true,profile:merged,added:added,already:already};}
 /* ============================================================
    THE SNIFFER. scanStory finds every hit, parseStory turns tags
    into imprints, applyStory is the only function that mutates.
@@ -46509,7 +46633,7 @@ if(typeof module!=='undefined'&&module.exports){
      drive the boundary and the read-out. */
                   IX_DRAFT:IX_DRAFT, IX_ARCH2:IX_ARCH2, IX_AXIS:IX_AXIS, IX_ACT:IX_ACT, IX_BLOCKS:IX_BLOCKS,
                   IX_FLOOR:IX_FLOOR, IX_TIE_MAX:IX_TIE_MAX, IX_ARCH_FLOOR:IX_ARCH_FLOOR, ixBlank:ixBlank, ixFill:ixFill, ixGet:ixGet,
-                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzItemLens:qzItemLens, ixName:ixName,
+                  ixSet:ixSet, ixRead:ixRead, ixSay:ixSay, ixValidate:ixValidate, QZ_ITEMS:QZ_ITEMS, QZ_FIXED:QZ_FIXED, qzVer:qzVer, qzItemById:qzItemById, planOwnerSet:planOwnerSet, planOwnerOn:planOwnerOn, ixValidateReads:ixValidateReads, ixValidateRounds:ixValidateRounds, qzLens:qzLens, qzItem:qzItem, qzLatest:qzLatest, qzLaws:qzLaws, qzCQ:qzCQ, qzViews:qzViews, qzSlots:qzSlots, intakeMerge:intakeMerge, qzItemLens:qzItemLens, ixName:ixName,
   /* the meaning table, round PO. Exported so the gate can assert every entry
      is one plain sentence, and so a tool can read the same table the page does. */
                   unpackAll:unpackAll, unpackOf:unpackOf, unpackKey:unpackKey,

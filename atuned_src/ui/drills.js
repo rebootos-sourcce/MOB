@@ -789,6 +789,7 @@ function runQDrill(q){
  if(q==='cq'){runCoreDrill();return;}
  if(q==='xyz'){runXYZDrill();return;}
  if(q==='flow'){runFlowDrill();return;}
+ if(q==='lean'){runLeanDrill();return;}
  /* ACTION, AS SIX ICONS, 2 December: each of the Field rail's six gate
     tiles (#actbar, ui/ui.js) carries its own door through the one real
     opener a single gate already has, stOpenVerp (ui/stdash.js), the same
@@ -963,6 +964,28 @@ function runFlowDrill(){
     +'carrying <b>'+stop.hot+'</b> address'+(stop.hot===1?'':'es')+'. Clear those and the '
     +'points above it open with them.'
    :'No point is holding enough to close the column.')+'</p>';
+ rdShell(h);}
+
+/* ORIENTATION, the Field rail's Positive and Negative rows. They were carriers with no
+   reading behind them (ui/ui.js said so), and a row that opens nothing is a dead control, so
+   each now opens this. Every figure is leanRead's own (engine/verp.js), the one the pair bar
+   prints; a field with nothing read says so and shows no split. */
+function runLeanDrill(){
+ var r=compute(), L=r.unread?{read:false}:leanRead(r), read=L.read!==false;
+ var h='<div class="pm-eye">Orientation</div>';
+ if(!read){
+  h+='<div class="ad-nm">not read yet</div>'
+   +'<p class="ad-p">'+(r.unread?'Nothing is read yet, so there is no split to show.'
+    :'Coherence is still filling, so there is no split to show.')+'</p>';
+ } else {
+  var lead=L.ben>L.mal?'Leans positive':L.mal>L.ben?'Leans negative':'Even';
+  var n=Math.round(L.cues||0), sh=function(v){var t=fmtPct('lean',v);return t==='\u2013'?'none':t;};
+  h+='<div class="ad-nm">'+lead+'</div>'
+   +'<p class="ad-p">What is held, split between positive and negative: <b>Positive '+sh(L.ben)
+   +'</b> and <b>Negative '+sh(L.mal)+'</b>.</p>'
+   +'<div class="pm-eye">Where it is read from</div><p class="ad-p">'
+   +(n?(r.malig!==null&&r.malig!==undefined?'Your coherence and ':'')+n+' cue'+(n===1?'':'s')+' in your stories.'
+      :'No story yet, so it is read from your coherence alone.')+'</p>';}
  rdShell(h);}
 
 /* BALANCE. which way the field discharges, and what it is built from. */

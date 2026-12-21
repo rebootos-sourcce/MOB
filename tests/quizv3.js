@@ -77,9 +77,32 @@ const URL = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || p
       await p.click('#qz3-stops .qz3-stop[data-v="' + ((i * 7 + 3) % 11) + '"]');
       await p.waitForTimeout(340);
     }
-    await p.waitForTimeout(300);
+    await p.waitForTimeout(1200);
     const end = await p.evaluate(() => ({ end: !document.getElementById('qz3-end').hidden, line: document.getElementById('qz3-endline').textContent, st: window.QZ3.state, store: localStorage.getItem('atuned_quiz_session_v3') }));
     ok(end.end && end.line === E.QZ_FIXED.CLOSE, 'the 42nd answer lands on the closing line');
+    const rv = await p.evaluate(() => ({ ticks: document.querySelectorAll('#qz3-ring .tk').length, cq: document.getElementById('qz3-cq').textContent, cqIn: document.getElementById('qz3-cq').classList.contains('in'), s1: document.getElementById('qz3-slot1').hidden ? '' : document.getElementById('qz3-slot1').textContent, s2: document.getElementById('qz3-slot2').hidden ? '' : document.getElementById('qz3-slot2').textContent, su: document.getElementById('qz3-signup').textContent, btn: document.getElementById('qz3-account').textContent, ready: document.getElementById('qz3-account').getAttribute('data-ready'), href: document.getElementById('qz3-account').href, btns: Array.from(document.querySelectorAll('#qz3-end .btn.primary')).filter(b => !b.hidden).length, unp: document.getElementById('qz3-cqunp').hidden }));
+    const live42 = end.st.reads.filter(r => !r.sup), wantCQ = E.qzCQ(live42), sl = E.qzSlots(live42);
+    ok(rv.ticks === 42, 'the ring is 42 ticks');
+    ok(rv.cq === String(wantCQ) && /^\d+$/.test(rv.cq) && rv.cqIn, 'the CQ is the engine\'s whole number, faded in once: ' + rv.cq + ' against ' + wantCQ);
+    ok(rv.unp === true, 'the unpacked line is not on the screen until the number is tapped');
+    await p.click('#qz3-cq');
+    ok((await p.textContent('#qz3-cqunp')) === E.QZ_FIXED.CQ_UNP, 'a tap on the number says it reads about three points either way');
+    ok(rv.su === E.QZ_FIXED.SIGNUP && rv.btn === 'Make an account' && rv.btns === 1, 'the sign up line and one primary button');
+    ok((!sl.slot1 || rv.s1 === E.QZ_FIXED[sl.slot1]) && (!sl.slot2 || rv.s2 === E.QZ_FIXED[sl.slot2]), 'the two slots are the engine\'s: ' + JSON.stringify(sl));
+    {const endText = await p.evaluate(() => document.getElementById('qz3-end').innerText);
+     const leak2 = names.filter(n => new RegExp('\\b' + n.replace(/-/g, '[- ]') + '\\b', 'i').test(endText));
+     ok(leak2.length === 0 && !/adjusted/i.test(endText), 'the reveal names no law, feeling or archetype and shows no adjusted figure: ' + leak2.join(', '));}
+    await p.waitForFunction(() => document.getElementById('qz3-account').getAttribute('data-ready') === '1', null, { timeout: 8000 });
+    {
+      const href = await p.getAttribute('#qz3-account', 'href');
+      const hash = href.split('#r=')[1];
+      ok(!!hash, 'the button carries the record in the address');
+      const bytes = E.linkUnwrap(hash), rec = JSON.parse(require('zlib').gunzipSync(Buffer.from(bytes)).toString('utf8'));
+      const vr2 = E.validateProfile(rec);
+      ok(vr2.ok && vr2.profile.intake.reads.length === 42, 'the record in the link passes the boundary with 42 readings: ' + JSON.stringify(vr2.errs));
+      ok(Object.keys(rec.laws || {}).every(k => rec.laws[k] === null), 'the quiz no longer writes p.laws into the record: every law is still empty in the link');
+      ok(vr2.ok && E.qzCQ(vr2.profile.intake.reads) === wantCQ && vr2.profile.laws.Truth !== undefined, 'the app side derives the same CQ and the laws from the readings');
+    }
     const beatSet = Array.from(new Set(seen.beats));
     ok(['B_LAWS', 'B_HALF', 'B_ARCH', 'B_EMO'].every(k => beatSet.includes(E.QZ_FIXED[k])), 'the four act beats were drawn on screen: ' + beatSet.length);
     ok(Math.max.apply(null, seen.trail) === 5, 'the trail is capped at five: ' + Math.max.apply(null, seen.trail));
