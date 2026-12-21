@@ -33529,6 +33529,34 @@ aura: auricField(r).aura, mode: CHORD_MODE, addr: addr,
 hz: chordMean(addr.map(function (x) { return x.i; }), by).hz,
 sabs: rung(r.sabs), cxs: rung(r.cxs), hys: rung(r.hys), sups: rung(r.sups) };
 }
+var BAND_MODEL = 1, BAND_T_PER_LEVEL = 12;
+function bandShares(res) {
+var open = [], known = [], sum = 0, unk = 0, k, v;
+for (k = 0; k < 7; k++) {
+v = res ? res[k] : null;
+if (typeof v !== 'number' || !isFinite(v)) {
+open[k] = null;
+known[k] = false;
+unk++;
+continue;
+}
+v = clamp(v, 0, 1);
+open[k] = 1 - v;
+known[k] = true;
+sum += open[k];
+}
+return { open: open, known: known, unknown: unk, complete: unk === 0, sum: sum, none: !(sum > 0),
+share: open.map(function (o) { return o === null ? null : (sum > 0 ? o / sum : 0); }) };
+}
+function bandStack(res, level) {
+var s = bandShares(res), T = BAND_T_PER_LEVEL * clamp(+level || 0, 0, 1);
+if (s.none)
+return { shares: s, T: T, insideOut: [], paintOrder: [] };
+var idx = [0, 1, 2, 3, 4, 5, 6].filter(function (k) { return s.known[k] && s.share[k] > 0; })
+.sort(function (a, b) { return s.open[a] - s.open[b] || b - a; });
+var io = idx.map(function (k) { return { k: k, share: s.share[k], t: T * s.share[k] }; });
+return { shares: s, T: T, insideOut: io, paintOrder: io.slice().reverse() };
+}
 function stageRead(r) {
 if (!r || r.unread)
 return null;
@@ -33537,7 +33565,9 @@ for (k = 0; k < 7; k++) {
 lit[k] = charLit(k, c);
 open[k] = af.seats[k].open;
 }
+var res = r.seats.map(function (x) { return x.ig === null || x.ig === undefined ? null : x.weight; });
 return { cq: +r.CQ, answered: su.answered, of: su.of, lit: lit, open: open,
+bands: bandStack(res, af.aura.level),
 weights: af.aura.weights, aura: ch.aura, torus: ch.torus, chord: ch,
 hz: ah && typeof ah.hz === 'number' ? Math.round(ah.hz) : null, chordHz: ch.hz,
 addr: ad, nodes: ad.length };

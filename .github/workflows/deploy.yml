@@ -616,6 +616,12 @@ jobs:
           # person's name or a word of an earlier journal entry. Real
           # Chromium, under a minute.
           - { gate: voicesend, timeout: 20, command: node tests/voicesend.js }
+          # 21 December: no way past the door on an origin a stranger can
+          # reach. The corner Skip is gone and ?dev=1 is read only on a file,
+          # localhost and 127.0.0.1; served at atuned.world, a lookalike host
+          # and the www name, neither opens the instrument or the graph editor.
+          # Real Chromium, under a minute.
+          - { gate: nodoor, timeout: 20, command: node tests/nodoor.js }
           # PROMOTED 20 December from gates-report: the lighting menu on top of
           # every surface at 1600 and 390 (tests/lightmenu.js, added 18 November).
           # On 18 November, in Glass white, the bar's backdrop-filter made the
@@ -890,7 +896,7 @@ jobs:
           - { gate: avatar2, timeout: 20, command: node tests/avatar2.js }
           # ADDED 21 December, the Avatar round 3, step 7: the aura bands on the stage, each as
           # thick as the seat's share of the aura, weakest against the body, none for a seat with none.
-          - { gate: avstagefx, timeout: 20, command: node tests/avstagefx.js }
+          - { gate: avr14, timeout: 20, command: node tests/avr14.js }
           # ADDED 21 November, the Avatar module round: avatarBecoming, the one
           # read the Avatar page and the Discover card share, the Release and
           # Become panels, the potential slider, the Source AI corner and the

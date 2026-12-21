@@ -1,0 +1,123 @@
+const {chromium}=require('playwright');const path=require('path');
+/* ============================================================
+   AVATAR R14, ITEM 1 (AU1): THE AURA BANDS ARE SHARES OF OPENNESS.
+   node tests/avr14.js
+   Real Chromium, from the repo root. ATUNED_FILE overrides source.html.
+   One block for each item; this is block 1. Rules 326 and 327: a band is its
+   seat's share of openness, o = 1 - resistance, p = o / sum(o), thickness
+   T x p with T = 12 x the aura's level, the weakest seat innermost, no minimum
+   width, a seat with no data no band, an unread profile no aura. Sofia comes
+   out near equal (13.8 to 14.6 percent) and that is held as the true answer.
+
+   Held headless (the engine functions, through the page) and on Sofia's stage
+   at 1920 by 1080 and 1440 by 900:
+     the maths   two seats at resistance .8 and .2 read .2 and .8, seven seats
+                 sum to 1, all closed is no aura, an unknown seat has no band
+                 and is never 0, a single dominant seat gets its exact share
+                 with no floor, a tie runs the lower seat outside
+     the engine  aura.weights and aura.level are untouched, and the stage read
+                 carries bandStack of the seat resistances
+     the edges   one band per seat with data, thickness = share x T x the
+                 figure's unit, the weakest innermost, the bands touching
+     the pixels  a row across the outer thigh read off the canvas: colours in
+                 order and each wide enough run as wide as its thickness; the
+                 dark Crown is drawn, dim
+     the stage   one aura (the old ring is hidden), the canvas under the figure,
+                 no press taken, gone off the Avatar
+   ============================================================ */
+const FILE=process.env.ATUNED_FILE||path.resolve('source.html');
+let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
+const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:20000});}catch(e){}};
+const wait=t=>new Promise(r=>setTimeout(r,t));
+const near=(a,b,t)=>Math.abs(a-b)<=t;
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
+ require('./net.js').guardBrowser(b);
+ for(const [W,H] of [[1920,1080],[1440,900]]){
+  console.log('\n=== '+W+' by '+H+' ===');
+  const ctx=await b.newContext({viewport:{width:W,height:H}});
+  await ctx.addInitScript(require('./seed.js').FULL_SIGHT);
+  const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
+  await p.goto('file://'+FILE+'?dev=1'); await booted(p); await wait(300);
+  const R=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
+   loadP(1); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.railOpen={}; AV.sig='';
+   setTab(TAB.INTAKE); renderAvatar(); await w(1500);
+   const L=AVSF.last, cv=document.getElementById('avsf'), st=document.getElementById('stage');
+   const r=computeSeen(), au=auricField(r).aura, sr=stageRead(r);
+   const out={L:L&&{edges:L.edges,scale:L.scale,dpr:L.dpr,unit:L.unit,T:L.T,level:L.level,shares:L.shares,lit:L.lit},
+    au:{w:au.weights,level:au.level}, bs:sr.bands, res:r.seats.map(s=>s.weight), unit:AVSF.UNIT,
+    old:getComputedStyle(document.querySelector('#stage .avf-aura')).display,
+    cv:!!cv, cvIn:!!(cv&&st.contains(cv)), cvPE:cv&&getComputedStyle(cv).pointerEvents,
+    cvBefore:!!(cv&&document.getElementById('iq')&&(cv.compareDocumentPosition(document.getElementById('iq'))&4))};
+   /* the maths, headless, through the page's own engine */
+   const t2=bandShares([.8,.2,null,null,null,null,null]);
+   const dom=bandStack([.99,.99,.99,0,.99,.99,.99],.9), eq=bandStack([.3,.3,.3,.3,.3,.3,.3],1);
+   out.m={two:t2.share.slice(0,2), twoUnk:t2.unknown, twoNull:t2.share.slice(2).every(x=>x===null), twoSum:t2.sum,
+    sum7:bandShares([.1,.2,.3,.4,.5,.6,.7]).share.reduce((a,x)=>a+x,0),
+    none:bandStack([1,1,1,1,1,1,1],.9).insideOut.length, noneFlag:bandShares([1,1,1,1,1,1,1]).none,
+    unkStack:bandStack([.2,.3,null,.1,.4,.5,.6],.9).insideOut.map(e=>e.k),
+    domMax:dom.insideOut.map(e=>e.t), domT:dom.T, eqOrder:eq.insideOut.map(e=>e.k), eqT:eq.insideOut.map(e=>e.t),
+    tStack:bandStack([.2,.8,.5,.5,.5,.5,.5],.5).T, level0:bandStack([.2,.3,.4,.5,.6,.7,.8],0).insideOut.map(e=>e.t),
+    names:[typeof BAND_MODEL,typeof BAND_T_PER_LEVEL,typeof bandShares,typeof bandStack]};
+   if(cv&&L){
+    const path=st.querySelector('svg.bm-ps .pm-vec path'), m=path.getScreenCTM(), sb=st.getBoundingClientRect();
+    const y=Math.round((m.f+70*m.d-sb.top)*L.dpr), X=cv.getContext('2d'), row=X.getImageData(0,y,cv.width,1).data;
+    const PAL=AVSF.ORDER.map(n=>{const v=parseInt(PAL_FIELD[n].slice(1),16);return [v>>16,v>>8&255,v&255];});
+    const runs=[]; let started=false, gap=0, last=-1, crown=0;
+    for(let x=0;x<cv.width/2;x++){const a=row[x*4+3];
+     if(a<20){ if(started){gap++; if(gap>=2)break;} continue;}
+     gap=0; started=true;
+     let bk=0,bd=1e9; PAL.forEach((c,k)=>{const d=Math.pow(row[x*4]-c[0],2)+Math.pow(row[x*4+1]-c[1],2)+Math.pow(row[x*4+2]-c[2],2); if(d<bd){bd=d;bk=k;}});
+     if(bk===6)crown+=a;
+     if(bk===last)runs[runs.length-1].n++; else{runs.push({k:bk,n:1,a:a}); last=bk;}}
+    out.runs=runs; out.rowY=y;
+    let x0=-1; for(let x=0;x<cv.width/2;x++){if(row[x*4+3]>=20){x0=x;break;}}
+    const eo=L.edges.slice().reverse(); let cum=0; out.centres=[];
+    eo.forEach(e=>{const c=Math.round(x0+(cum+e.t/2)*L.scale*L.dpr); cum+=e.t; let bk=0,bd=1e9;
+     PAL.forEach((q,k)=>{const d=Math.pow(row[c*4]-q[0],2)+Math.pow(row[c*4+1]-q[1],2)+Math.pow(row[c*4+2]-q[2],2); if(d<bd){bd=d;bk=k;}});
+     out.centres.push([e.k,bk]);});
+    /* the Crown's band: its alpha against the Root's, sampled mid-band */
+    const midA=k=>{let best=0; for(let x=0;x<cv.width/2;x++){const a=row[x*4+3]; if(a<20)continue; let bk=0,bd=1e9;PAL.forEach((c,q)=>{const d=Math.pow(row[x*4]-c[0],2)+Math.pow(row[x*4+1]-c[1],2)+Math.pow(row[x*4+2]-c[2],2); if(d<bd){bd=d;bk=q;}}); if(bk===k&&a>best)best=a;} return best;};
+    out.alphaRoot=midA(0); out.alphaCrown=midA(6);
+   }
+   AVSF.off(); out.afterOff=!!document.getElementById('avsf'); out.oldBack=getComputedStyle(document.querySelector('#stage .avf-aura')).display;
+   setTab(TAB.FIELD); await w(300); out.offTab=!!document.getElementById('avsf');
+   return out;});
+  const L=R.L, E=L&&L.edges||[], M=R.m;
+  /* the maths */
+  ok(M.names.join()==='number,number,function,function','bandShares, bandStack, BAND_MODEL and BAND_T_PER_LEVEL exist in the engine, '+M.names.join());
+  ok(near(M.two[0],.2,1e-12)&&near(M.two[1],.8,1e-12),'two seats at resistance .8 and .2 read shares .2 and .8, '+M.two.join());
+  ok(near(M.sum7,1,1e-12),'seven seats sum to one, '+M.sum7);
+  ok(M.none===0&&M.noneFlag===true,'all closed is no aura, no bands');
+  ok(M.twoUnk===5&&M.twoNull&&near(M.twoSum,1,1e-12),'a seat with no data has no share and is never read as 0, the shares run over the seats known');
+  ok(M.unkStack.join()==='6,5,4,1,0,3','a stack with one seat unknown has six bands and not the unknown one, weakest first, '+M.unkStack.join());
+  ok(M.domMax.length===7&&near(Math.max(...M.domMax),M.domT/1.06,1e-9)&&near(Math.min(...M.domMax),M.domT*.01/1.06,1e-9),'a single dominant seat is drawn at its exact share and the thin ones at theirs, with no floor, thinnest '+Math.min(...M.domMax).toFixed(4));
+  ok(M.eqOrder.join()==='6,5,4,3,2,1,0'&&M.eqT.every(t=>near(t,12/7,1e-9)),'equal seats are equal bands, the lower seat outside and the Crown innermost, '+M.eqOrder.join());
+  ok(near(M.tStack,6,1e-12)&&M.level0.length===7&&M.level0.every(t=>t===0),'T is 12 times the level, '+M.tStack+', and level 0 is thickness 0');
+  /* the engine, untouched and read */
+  ok(R.au.w.length===7&&near(R.au.w.reduce((a,x)=>a+x,0),1,1e-12)&&R.au.w[6]===0&&R.au.level>0.9&&R.au.level<0.93,'aura.weights and aura.level are as they were: Sofia\'s Crown 0, level '+R.au.level.toFixed(4));
+  ok(R.bs.insideOut.length===7&&near(R.bs.T,12*R.au.level,1e-12),'the stage read carries bandStack over the seven seats, T = 12 x level');
+  const sh=R.bs.insideOut.map(e=>e.share), mn=Math.min(...sh), mx=Math.max(...sh);
+  ok(near(mn,.138,.0015)&&near(mx,.146,.0015),'Sofia comes out near equal, '+(mn*100).toFixed(1)+' to '+(mx*100).toFixed(1)+' percent, and ships as it is');
+  const o=R.res.map(v=>1-v), so=o.reduce((a,x)=>a+x,0);
+  ok(R.bs.insideOut.every(e=>near(e.share,o[e.k]/so,1e-12)),'each share is (1 - resistance) over the sum, read off the seven seat weights');
+  ok(R.bs.insideOut.every((e,i)=>i===0||o[R.bs.insideOut[i-1].k]<=o[e.k]),'weakest innermost');
+  /* the edges as painted */
+  ok(!!L&&E.length===7,'seven bands are painted on Sofia, the dark Crown with the rest, '+E.length);
+  ok(E.every((e,i)=>e.k===R.bs.insideOut[i].k&&near(e.t,R.bs.insideOut[i].t*R.unit,1e-9)),'each painted band is its share times T in the figure\'s unit');
+  ok(E.length&&E[0].c0===0&&E.every((e,i)=>i===0||near(e.c0,E[i-1].c,1e-12)),'the bands touch, from the body out');
+  ok(E.length&&near(E.reduce((a,e)=>a+e.t,0),12*R.au.level*R.unit,1e-9),'together they are T deep, '+(E.reduce((a,e)=>a+e.t,0)).toFixed(3));
+  const wide=E.slice().reverse().filter(e=>e.t*L.scale*L.dpr>=2.5);
+  const runs=R.runs||[];
+  ok(runs.length>=4,'the pixel row reads the bands, '+runs.map(x=>x.k+':'+x.n).join(' '));
+  ok(R.centres&&R.centres.length===7&&R.centres.filter(c=>c[0]===c[1]).length>=6,'read at each band\'s centre from the outside in, the colour is that seat\'s (6 or 7 of 7 through the edge blur), '+JSON.stringify(R.centres));
+  ok(near(runs.reduce((a,x)=>a+x.n,0),E.reduce((a,e)=>a+e.t,0)*L.scale*L.dpr,E.length*1.3),'the whole run is T deep in pixels, '+runs.reduce((a,x)=>a+x.n,0)+' of '+(E.reduce((a,e)=>a+e.t,0)*L.scale*L.dpr).toFixed(1));
+  ok(R.alphaCrown>0&&R.alphaCrown<R.alphaRoot,'the dark Crown is drawn, dimmer than the lit Root, '+R.alphaCrown+' against '+R.alphaRoot);
+  ok(R.old==='none'&&R.oldBack!=='none','one aura: the old ring is hidden while the bands draw and back when they go');
+  ok(R.cv&&R.cvIn&&R.cvPE==='none'&&R.cvBefore,'the canvas is in the stage, under the figure, and takes no press');
+  ok(!R.afterOff&&!R.offTab,'and it is gone when told off and off the Avatar');
+  ok(errs.length===0,'no page error, '+errs.join(' | '));
+  await ctx.close();}
+ await b.close();
+ console.log('\n'+PASS+' passed, '+FAIL+' failed'); process.exit(FAIL?1:0);
+})();

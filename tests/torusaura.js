@@ -65,7 +65,7 @@ const f2=x=>x==null?'null':(+x).toFixed(2);
    still reachable. Each name is guarded, so a missing one reads as null and
    fails by name instead of throwing. */
 const NAMES=['torusField','torusIntensity','torusShapeAt','torusRadiusAt','auraAt','auricField','charSeatState',
- 'chordOf','stageRead','charLit','addrField','cqSuff','ahsSc','ahsOf','cqFigure','charOscAt','charOscillation','charSmooth','compute','S','PEOPLE','LAWSET','CHARGES','SINAMES','LAW_UNSET','buildSoul',
+ 'chordOf','stageRead','bandShares','bandStack','charLit','addrField','cqSuff','ahsSc','ahsOf','cqFigure','charOscAt','charOscillation','charSmooth','compute','S','PEOPLE','LAWSET','CHARGES','SINAMES','LAW_UNSET','buildSoul',
  'BANDS','CHAR_SEAT_LO','CHAR_SEAT_FULL','CHAR_SEAT_Y','CHAR_POLE_FEET','CHAR_POLE_CROWN','TORUS_BLOCK','TORUS_IG0',
  'TORUS_EPS','TORUS_RHO','TORUS_REACH_FLOOR','TORUS_V_FLOOR','TORUS_PULL','AURA_P','AURA_CROWN_B','AURA_R','AURA_TOP0'];
 const ctx={module:{exports:{}}}; vm.createContext(ctx);
@@ -244,6 +244,7 @@ if(typeof E.stageRead==='function'){
  ok(sr&&sr.addr.length===112&&sr.nodes===112&&JSON.stringify(sr.addr)===JSON.stringify(E.addrField()),'ST9: addr is addrField(), the 112 addresses, and nodes counts them');
  ok(sr&&sr.cq===r.CQ&&sr.answered===E.cqSuff(r).answered&&sr.answered===sr.of&&sr.cq===E.cqFigure(r),'ST10: cq is r.CQ, answered and of are cqSuff\'s, and Sofia has answered every law ('+(sr&&sr.answered)+' of '+(sr&&sr.of)+')');
  ok(sr&&sr.aura.weights[6]===0,'ST11: the Crown, dark, owns none of the aura');
+ ok(sr&&sr.bands&&JSON.stringify(sr.bands)===JSON.stringify(E.bandStack(r.seats.map(x=>x.ig==null?null:x.weight),E.auricField(r).aura.level))&&sr.bands.insideOut.length===7,'ST15: bands is bandStack over the seat resistances and the aura level, seven bands for Sofia');
  ok(E.stageRead(null)===null&&E.stageRead({unread:true})===null,'ST12: no reading, no stage read');
  /* it reads and writes nothing: the compute result is the same object before and after, and CQ does not move */
  const before=JSON.stringify([r.CQ,r.DQ,r.SQ]); E.stageRead(r); ok(JSON.stringify([r.CQ,r.DQ,r.SQ])===before,'ST13: reading it moves neither CQ, DQ nor SQ');

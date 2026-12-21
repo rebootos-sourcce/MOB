@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v288 d72397072 2026-12-21 06:29"><head><meta charset="utf-8">
+<html lang="en" data-build="v289 8e27fb6d5 2026-12-21 07:48"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -15254,9 +15254,13 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
     /* the sheet has gone and the start up is done: nothing left to decide */
     if(OK!==null&&!document.getElementById('boot')){TAKEN=true;
      removeEventListener('pointerdown',trap,true); removeEventListener('keydown',trap,true); return;}
-    /* the developer button on the sheet always means skip while it is there */
-    var dev=!!(e.target&&e.target.id==='devskip');
-    if(!dev&&!standing(e.timeStamp))return;
+    /* THE DEVELOPER BUTTON IS GONE, 21 December, on his word: "remove that
+       skip button". It sat in the corner of this sheet for every visitor on
+       atuned.world and a press on it opened the instrument with no account
+       and the graph editor with it. A press on the sheet now skips the
+       animation and nothing more; the door behind it is not this handler's
+       to open. */
+    if(!standing(e.timeStamp))return;
     TAKEN=true;
     /* click is a separate event and is sent whatever happened to the
        pointerdown before it, so the one click after the skip is eaten too,
@@ -15265,7 +15269,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
      e.stopPropagation();
      addEventListener('click',eat,{once:true,capture:true});
      setTimeout(function(){removeEventListener('click',eat,true);},700);}
-    var p={dev:dev};
+    var p={};
     if(ACT&&OK!==null)act(p); else HELD=p;
    }catch(x){}};
   addEventListener('pointerdown',trap,true);
@@ -15314,13 +15318,6 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 })();
 </script>
 <div id="boot" class="boot bx" aria-hidden="true">
- <!-- THE DEVELOPER SKIP. His words: "just put it as a developer button, on
-      the upper right hand corner. And if it's pressed, it's just skips."
-      .boot itself is pointer-events:none so a press anywhere else still
-      falls through to the skip gesture, decided in the block just above;
-      this one control opts itself back in to be pressable, and ui/login.js
-      reads the flag it sets. -->
- <button type="button" id="devskip" class="dev-skip">Skip</button>
  <!-- BOOT FIGURE BEGIN. Written by tools/bootgeo.js off engine.js. Do not edit by hand. -->
  <div class="bx-stage">
   <div class="bx-wash" style="background:radial-gradient(circle at 57.6% 34.9%, rgba(214,82,76,.20) 0, rgba(214,82,76,.07) 9%, rgba(214,82,76,0) 19%),radial-gradient(circle at 66.7% 47.1%, rgba(216,146,78,.20) 0, rgba(216,146,78,.07) 9%, rgba(216,146,78,0) 19%),radial-gradient(circle at 62.3% 61.6%, rgba(218,191,106,.20) 0, rgba(218,191,106,.07) 9%, rgba(218,191,106,0) 19%),radial-gradient(circle at 48.5% 66.9%, rgba(95,213,166,.20) 0, rgba(95,213,166,.07) 9%, rgba(95,213,166,0) 19%),radial-gradient(circle at 37.0% 60.9%, rgba(94,187,219,.20) 0, rgba(94,187,219,.07) 9%, rgba(94,187,219,0) 19%),radial-gradient(circle at 33.1% 50.0%, rgba(125,147,224,.20) 0, rgba(125,147,224,.07) 9%, rgba(125,147,224,0) 19%),radial-gradient(circle at 40.3% 36.1%, rgba(167,126,219,.20) 0, rgba(167,126,219,.07) 9%, rgba(167,126,219,0) 19%),radial-gradient(circle at 50% 50%, rgba(126,184,212,.16) 0, rgba(126,184,212,0) 12%)"></div>
@@ -62680,6 +62677,40 @@ function chordOf(r){
   hz:chordMean(addr.map(function(x){return x.i;}),by).hz,
   sabs:rung(r.sabs), cxs:rung(r.cxs), hys:rung(r.hys), sups:rung(r.sups)};}
 
+/* THE AURA BANDS, rules 326 and 327. Each seat's band is its share of openness:
+   o = 1 - resistance, p = o / sum(o), thickness = T x p, T = BAND_T_PER_LEVEL x
+   the aura's level. Seven seats normalised together, never seven separate
+   rings. The weakest seat, the least open, is innermost against the body; ties
+   run the lower seat outside. No minimum width: a thin share is drawn as thin
+   as it is, and a seat with no share draws nothing. A seat with no data (res
+   null, NaN or not a number) has no band and is never read as 0: the shares are
+   over the seats that are known. Nothing open at all is no aura. Sofia comes
+   out near equal, 13.8 to 14.6 percent each, and that is the true answer for
+   a person whose seats all carry little: it ships as it is.
+
+   res is seven numbers, root first, resistance 0 to 1 (seatRows()[k].weight,
+   or null where the seat's integrity is unmeasured). level is
+   auricField(r).aura.level. These are pure, read nothing and write nothing,
+   and are additive: aura.weights and aura.level are as they were. T is in the
+   units of the approved comp's own figure (496 high); the drawing scales it to
+   its figure. */
+var BAND_MODEL=1, BAND_T_PER_LEVEL=12;
+function bandShares(res){
+ var open=[], known=[], sum=0, unk=0, k, v;
+ for(k=0;k<7;k++){
+  v=res?res[k]:null;
+  if(typeof v!=='number'||!isFinite(v)){open[k]=null; known[k]=false; unk++; continue;}
+  v=clamp(v,0,1); open[k]=1-v; known[k]=true; sum+=open[k];}
+ return {open:open, known:known, unknown:unk, complete:unk===0, sum:sum, none:!(sum>0),
+  share:open.map(function(o){return o===null?null:(sum>0?o/sum:0);})};}
+function bandStack(res,level){
+ var s=bandShares(res), T=BAND_T_PER_LEVEL*clamp(+level||0,0,1);
+ if(s.none)return {shares:s, T:T, insideOut:[], paintOrder:[]};
+ var idx=[0,1,2,3,4,5,6].filter(function(k){return s.known[k]&&s.share[k]>0;})
+  .sort(function(a,b){return s.open[a]-s.open[b]||b-a;});
+ var io=idx.map(function(k){return {k:k, share:s.share[k], t:T*s.share[k]};});
+ return {shares:s, T:T, insideOut:io, paintOrder:io.slice().reverse()};}
+
 /* THE STAGE READ. The Avatar's centre stage asks one function for everything it
    draws, and this is it: chordOf, auricField, torusField (through chordOf),
    charLit and addrField, folded into one object and nothing else. Added 21
@@ -62702,13 +62733,17 @@ function chordOf(r){
      hz        ahsOf(ahsSc(r)).hz rounded, the Hz the right panel prints, null
                without a signature. chordHz is chordOf(r).hz, the power
                weighted mean of the 112 tones, a different number on purpose
+     bands     bandStack(resistance per seat, aura.level): the rule 326 aura bands,
+               a seat with no measured integrity left out
      addr      addrField(), the 112 in address order, and nodes its length */
 function stageRead(r){
  if(!r||r.unread)return null;
  var ch=chordOf(r), af=auricField(r), c=clamp((+r.CQ||0)/100,0,1), su=cqSuff(r),
   sc=ahsSc(r), ah=sc?ahsOf(sc):null, ad=addrField(), lit=[], open=[], k;
  for(k=0;k<7;k++){lit[k]=charLit(k,c); open[k]=af.seats[k].open;}
+ var res=r.seats.map(function(x){return x.ig===null||x.ig===undefined?null:x.weight;});
  return {cq:+r.CQ, answered:su.answered, of:su.of, lit:lit, open:open,
+  bands:bandStack(res,af.aura.level),
   weights:af.aura.weights, aura:ch.aura, torus:ch.torus, chord:ch,
   hz:ah&&typeof ah.hz==='number'?Math.round(ah.hz):null, chordHz:ch.hz,
   addr:ad, nodes:ad.length};}
@@ -119029,55 +119064,46 @@ function envStagePaint(r){
 
 try{window.__at&&window.__at('ui/envfx.js');}catch(e){}
 /* ============================================================
-   THE AVATAR STAGE'S AURA BANDS. Round 3 of the Avatar, 21 December, BUILD_PLAN
-   step 7. One namespaced module, AVSF, and nothing global but that name.
+   THE AVATAR STAGE'S AURA BANDS. Avatar round 3, 21 December, AU1. One
+   namespaced module, AVSF, and nothing global but that name.
 
-   THE OWNER'S RULING (the ChatGPT design session, accepted): the auric field is
-   bands that follow the body's silhouette, about half the radiance it had and
-   tightened to the body, "each band's thickness is its percent of total
-   weight". So a seat's band is as thick as that seat's share of the aura, which
-   is auricField(r).aura.weights through stageRead (engine/charfield.js), the
-   engine's own answer and not a number made here. The weakest seat sits
-   innermost, against the body, and the strongest outermost. A seat with no
-   share draws no band at all (Sofia's Crown is dark and has none). The bands
-   together are one fixed budget deep, BUDGET figure units, times the aura's
-   level, so a stronger aura is wider and a weaker one is thinner, and the
-   shares are always the shares: the thicknesses sum to BUDGET x level.
+   THE OWNER'S RULINGS (326 and 327): the auric field is bands that follow the
+   body's silhouette, and each band is its seat's share of openness: o = 1 -
+   resistance, p = o / sum(o), thickness T x p, T = 12 x the aura's level, taken
+   from bandStack (engine/charfield.js) through stageRead. The weakest seat is
+   innermost, against the body. No minimum width. A seat with no data has no
+   band, and a profile nobody has read has no aura. Sofia's seven come out near
+   equal, and that is drawn as it is. A dark seat (her Crown) keeps its full
+   share and is drawn dim, lit being charLit. The stage stays the Snow #21272A.
 
-   WEIGHT HERE IS THE SEAT'S SHARE OF THE AURA, aura.weights, and not a seat's
-   charge (seatRows weight). They are different numbers and must not be mixed.
+   WHAT IT DRAWS ON. The figure is the Body map's outline in the stage (#stage
+   svg.bm-ps), a closed path, so the bands are cut from that very path, placed
+   by its own screen matrix, edge to edge at any stage size. T is in the
+   comp's own figure (496 high); UNIT turns it into the stage figure's path
+   units. A canvas under the figure (#iq), pointer events off, called from
+   envStagePaint (ui/envfx.js), which every paint and resize already goes
+   through. The old one-ring aura (.avf-aura) is hidden while bands draw, so
+   there is one aura. Colours are PAL_FIELD, solid, tuned by alpha on the stage.
 
-   WHAT IT DRAWS ON. The figure on the stage is the Body map's outline, an SVG
-   path in the stage (#stage svg.bm-ps), so the bands are cut from that very
-   path, placed by its own screen matrix: whatever size the stage is, the band
-   is the figure's, edge to edge. A canvas under the figure (#iq), pointer
-   events off. Called from envStagePaint (ui/envfx.js), which every paint of the
-   page and every resize already goes through, so there is no loop of its own,
-   nothing runs while the page is still, and off the Avatar it removes itself.
-   Colours are PAL_FIELD, the product's seat set on the dark stage.
-
-   AVSF.bands is pure and is what the gate holds: it takes the aura and returns
-   the edges, inner to outer, in figure units. AVSF.last is what the last paint
-   used, for the gate to read against the pixels.
+   AVSF.bands is pure and is what the gate holds. AVSF.last is what the last
+   paint used.
    ============================================================ */
 var AVSF=(function(){
- var BUDGET=5.3125, ORDER=['Root','Sacral','Solar','Heart','Throat','3rd Eye','Crown'];
+ var UNIT=95.87/496, ORDER=['Root','Sacral','Solar','Heart','Throat','3rd Eye','Crown'];
  var K={cv:null, key:'', last:null};
- /* the edges, inner to outer. a is auricField(r).aura, or the stage read's own
-    weights and level. Thickness of seat k = weights[k] x BUDGET x level. A seat
-    with nothing is left out. Weakest first, ties to the lower seat, so the
-    order is the same every paint. */
- function bands(weights,level,budget){
-  var B=budget==null?BUDGET:budget, lv=Math.max(0,Math.min(1,+level||0)), w=weights||[], seats=[], cum=0, out=[], k;
-  for(k=0;k<7;k++)if(+w[k]>0)seats.push(k);
-  seats.sort(function(a,b){return w[a]-w[b]||a-b;});
-  seats.forEach(function(s){var t=w[s]*B*lv; out.push({k:s, c0:cum, c:cum+t, t:t}); cum+=t;});
+ /* the edges, inner to outer, in the stage figure's path units: bandStack's
+    own thickness t (the comp's units) times UNIT, touching from the body out */
+ function bands(stack){
+  var cum=0, out=[];
+  (stack&&stack.insideOut||[]).forEach(function(e){var t=e.t*UNIT; out.push({k:e.k, share:e.share, c0:cum, c:cum+t, t:t}); cum+=t;});
   return out;}
  function hex(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')';}
  function stage(){return document.getElementById('stage');}
  function on(){
   return typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.INTAKE&&document.body.classList.contains('avrender');}
+ function hideOld(h){var o=document.querySelector('#stage .avf-aura'); if(o)o.style.display=h?'none':'';}
  function off(){
+  hideOld(false);
   if(K.cv&&K.cv.parentNode)K.cv.parentNode.removeChild(K.cv);
   K.cv=null; K.key=''; K.last=null;}
  function mount(st){
@@ -119096,26 +119122,27 @@ var AVSF=(function(){
   var rd; try{rd=stageRead(r||computeSeen());}catch(e){rd=null;}
   var cv=mount(st), sr=st.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
   var w=Math.round(sr.width*dpr), h=Math.round(sr.height*dpr);
-  if(!rd||!(rd.aura.level>0)){
+  if(!rd||!rd.bands.insideOut.length){ hideOld(false);
    if(K.key!=='none'){cv.width=w; cv.height=h; K.key='none'; K.last={edges:[],scale:m.a,dpr:dpr};}
    return;}
   var d=path.getAttribute('d'), key=[w,h,m.a.toFixed(4),m.e.toFixed(1)-sr.left,m.f.toFixed(1)-sr.top,rd.aura.level.toFixed(5),
-   rd.weights.map(function(v){return v.toFixed(5);}).join(),rd.open.map(function(v){return v.toFixed(4);}).join(),d.length].join('|');
+   rd.bands.insideOut.map(function(e){return e.k+':'+e.t.toFixed(5);}).join(),rd.lit.map(function(v){return v.toFixed(4);}).join(),d.length].join('|');
   if(key===K.key)return; K.key=key;
   if(cv.width!==w||cv.height!==h){cv.width=w; cv.height=h;}
   var X=cv.getContext('2d'); X.setTransform(1,0,0,1,0,0); X.clearRect(0,0,w,h);
   var sil=new Path2D(), px=m.a*dpr;
   sil.addPath(new Path2D(d),new DOMMatrix([m.a*dpr,m.b*dpr,m.c*dpr,m.d*dpr,(m.e-sr.left)*dpr,(m.f-sr.top)*dpr]));
-  var edges=bands(rd.weights,rd.aura.level), O=document.createElement('canvas'); O.width=w; O.height=h;
+  hideOld(true);
+  var edges=bands(rd.bands), O=document.createElement('canvas'); O.width=w; O.height=h;
   var Q=O.getContext('2d');
   edges.forEach(function(e){
    Q.setTransform(1,0,0,1,0,0); Q.clearRect(0,0,w,h); Q.lineJoin='round';
    Q.globalCompositeOperation='source-over'; Q.lineWidth=e.c*2*px; Q.strokeStyle=hex(PAL_FIELD[ORDER[e.k]],1); Q.stroke(sil);
    Q.globalCompositeOperation='destination-out'; Q.lineWidth=e.c0*2*px; Q.stroke(sil); Q.fillStyle='#000'; Q.fill(sil);
    Q.globalCompositeOperation='source-over';
-   X.save(); X.globalAlpha=.30+.22*rd.open[e.k]; if('filter' in X)X.filter='blur('+(.7*dpr)+'px)'; X.drawImage(O,0,0); X.restore();});
-  K.last={edges:edges, scale:m.a, dpr:dpr, budget:BUDGET, level:rd.aura.level, weights:rd.weights.slice(), open:rd.open.slice()};}
- return {BUDGET:BUDGET, ORDER:ORDER, bands:bands, paint:paint, off:off, get last(){return K.last;}, get canvas(){return K.cv;}};
+   X.save(); X.globalAlpha=.34+.62*rd.lit[e.k]; if('filter' in X)X.filter='blur('+(.7*dpr)+'px)'; X.drawImage(O,0,0); X.restore();});
+  K.last={edges:edges, scale:m.a, dpr:dpr, unit:UNIT, T:rd.bands.T, level:rd.aura.level, shares:rd.bands.shares.share.slice(), lit:rd.lit.slice()};}
+ return {UNIT:UNIT, ORDER:ORDER, bands:bands, paint:paint, off:off, get last(){return K.last;}, get canvas(){return K.cv;}};
 })();
 
 try{window.__at&&window.__at('ui/avstagefx.js');}catch(e){}
@@ -129842,16 +129869,15 @@ var BOOT_FLOOR_AT=0;
     sheet, and a skip that came before this block existed is handed over the
     moment the start up finishes.
 
-    THE DEVELOPER BUTTON IS THE ONE PRESS IN THIS SHEET THAT MEANS SOMETHING
-    OF ITS OWN, round MH and MI, ui/login.js. Its press is stopped with every
-    other skip, so a listener on the button itself would never see it; the
-    capture says whether the press was on it, and the flag is set here. */
+    THE DEVELOPER BUTTON THAT USED TO BE THE ONE PRESS HERE WITH A MEANING OF
+    ITS OWN IS GONE, 21 December. This skip took p.dev from the capture and
+    set DEV_SKIP, which closed the door and opened the graph editor for any
+    stranger on atuned.world who pressed the corner. A skip is the animation
+    and nothing else now, so there is no flag to set and no door to close. */
  var skip=function(p){ if(gone)return;
   /* UNI, ADDED 11 November. Ahead of everything else a skip does, at any
      point in the 7 seconds, so she is never caught mid gaze or mid flare. */
   bootUniEnd();
-  if(p&&p.dev&&typeof DEV_SKIP!=='undefined'){ DEV_SKIP=true;
-   if(typeof loginClose==='function'&&typeof LOGIN!=='undefined'&&LOGIN.open)loginClose(); }
   el.style.transition='opacity .18s cubic-bezier(.4,0,1,1)';
   el.style.opacity='0'; lift(); setTimeout(clear,190); };
  if(typeof __bootPress==='function')__bootPress(skip,function(){try{retime();}catch(e){}},bootUni);
@@ -141626,11 +141652,15 @@ try{window.__at&&window.__at('ui/onboard.js');}catch(e){}
    email and takes no username anywhere, so a field it ignores was a
    question asked for nothing and an answer thrown away in silence.
 
-   Log in no longer lets anything through. A door that now checks
-   needs a way past it that does not, or a person with no network or
-   no account is locked out of an instrument that runs entirely on
-   their own device: Continue without an account is that way, and it
-   is exactly what pressing Log in used to do.
+   Log in no longer lets anything through, and there is no way past it
+   that does not check. This paragraph said a door that checks needs one,
+   or a person with no network or no account is locked out of an
+   instrument that runs on their own device, and Continue without an
+   account was that way. It went on 12 November, and on 21 December the
+   corner Skip went with it, on his word: every new person goes through
+   the funnel, the quiz and an account. The cost is named once: a new
+   person with no network cannot get in. A session already held still
+   walks straight in, offline too, because authSession reads the device.
 
    And a session that is already held skips the door, loginBoot
    below. A login screen shown to somebody who is signed in asks for
@@ -141655,24 +141685,28 @@ try{window.__at&&window.__at('ui/onboard.js');}catch(e){}
    the default is to show the door, his own words this round: "if
    it's not pressed, then it goes to the sequence." */
 var LOGIN={open:false,reset:false,busy:false,signup:false};
-/* THE DEVELOPER SKIP. His words: "have a switch for that loading
-   screen to turn onboarding tutorial off, so I can just bypass
-   straight to the dashboard, just put it as a developer button, on
-   the upper right hand corner. And if it's pressed, it's just skips."
-
-   Two doors to the same flag, so a person testing this by hand and a
-   gate testing it by script use the one switch: the button in the
-   boot sheet's own corner, and ?dev=1 on the file's own URL, which is
-   how the gate suite reaches the instrument without meeting the door
-   first, the same way a developer's own press would. Read once, at
-   load, because the boot sheet the button lives on is gone within a
-   second of the page settling and nothing after that should still be
-   asking the URL. This flag alone still means "skip the door and the
-   sequence entirely," unchanged, and every browser gate still reaches
-   the instrument through it. */
+/* THE DEVELOPER SKIP, LOCAL ONLY. It had two doors to one flag: the
+   Skip button in the boot sheet's corner and ?dev=1 on the address.
+   Both were open to every visitor on atuned.world, and the flag also
+   opens the graph editor (ui/grapheditor.js geOn), so a stranger who
+   pressed the corner, or typed ?dev=1, got past the account door and
+   into a developer tool. On 21 December he ruled the button removed.
+   The flag stays for one reason: the browser gates and tools/monitor.js
+   and tools/shots.js open the build from a file or a local server with
+   ?dev=1 to reach the instrument without meeting the door, and
+   hundreds of checks stand on that. So it is read only where a
+   stranger cannot be: a file opened off disk, or localhost and
+   127.0.0.1, which a stranger's browser never visits on its own. On
+   any other origin ?dev=1 is a query string that means nothing.
+   tests/nodoor.js holds both sides, served on a non local origin.
+   Read once, at load. */
 var DEV_SKIP=false;
 (function(){
- try{ DEV_SKIP=/(?:^|[?&])dev=1(?:&|$)/.test(location.search||''); }catch(e){}
+ try{
+  var pr=location.protocol, h=location.hostname;
+  var home=pr==='file:'||h==='localhost'||h==='127.0.0.1';
+  DEV_SKIP=home&&/(?:^|[?&])dev=1(?:&|$)/.test(location.search||'');
+ }catch(e){}
 })();
 /* A PASSWORD SUGGESTION IS A LOCAL ONE. Sixteen characters, one from
    each of four sets, the rest filled from all four combined and
@@ -142068,14 +142102,6 @@ function loginEnter(){
    status('This browser would not save. The first run will open again.','fail'); }
  if(typeof tabLandFirst==='function')try{ tabLandFirst(); }catch(e){}
  if(typeof render==='function')render();}
-/* THE BUTTON ITSELF ONLY NEEDS TO EXIST. ui/panels.js's own skip listener
-   sits on document with {capture:true} and stops every pointerdown from
-   ever reaching a listener registered on the button, on purpose, so a
-   press that skips the sheet can never also act on the tab strip under
-   it; a pointerdown handler wired here would never fire. What sets the
-   flag is that same listener in panels.js, reading e.target.id==='devskip'
-   for both a pointer press and a keyboard one, since it is the one place
-   already answering both. */
 
 try{window.__at&&window.__at('ui/login.js');}catch(e){}
 /* ============================================================
@@ -142090,11 +142116,12 @@ try{window.__at&&window.__at('ui/login.js');}catch(e){}
    a form and a remove button.
 
    DEVELOPER ONLY, by the door this product already has for that. DEV_SKIP
-   (ui/login.js) is set by dev=1 on the address or by the developer button
-   in the boot sheet's corner, and it is the one developer flag the gates
-   already reach the instrument through. The screen opens on dev=1&graph=1,
-   or from the console with geOpen(), and never for anybody without the
-   flag. No button for it is drawn on any surface, because every browser
+   (ui/login.js) is set by dev=1 on the address, and only on a file or on
+   localhost: until 21 December the boot sheet's corner button set it too,
+   on every origin, so a stranger on atuned.world could open this screen.
+   It is the one developer flag the gates already reach the instrument
+   through. The screen opens on dev=1&graph=1, or from the console with
+   geOpen(), and never for anybody without the flag. No button for it is drawn on any surface, because every browser
    gate runs with dev=1 and a button would sit in every screenshot they take.
 
    A WRITE REPORTS WHETHER IT LANDED. The new layer goes on the record and
@@ -146841,10 +146868,9 @@ step('opening surface',function(){var k=(typeof tabRead==='function')?tabRead():
    inside loginGo(). OB_AUTO's own September ruling, "let's turn off
    onboarding for now," is read by onboard.js's own automatic-open call and
    is left exactly as written for that; this step never called it, so
-   nothing here reads OB_AUTO. What this step reads is DEV_SKIP, and it is
-   read once the timer below fires rather than now, because the developer
-   button DEV_SKIP answers for lives on the boot sheet itself and has not
-   necessarily been pressed yet at the moment this line first runs.
+   nothing here reads OB_AUTO. What this step reads is DEV_SKIP, which is
+   now set only at load from ?dev=1 on a file or localhost, the corner
+   button having gone on 21 December.
 
    It is a step like the others, so a login that fails to open costs the
    login and not the instrument behind it.
@@ -146899,5 +146925,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011234713"></div>
+<div id="eof" hidden data-len="011236090"></div>
 </body></html>

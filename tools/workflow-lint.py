@@ -186,9 +186,9 @@ BROWSER = {
 # the Avatar, round 2, 20 December (tests/avatar2.js): the rail's pitch and rings, the
 # four-paragraph Summary, the SeaQ pill's red ring, the pop-up, the room. Wired the day it lands.
     'avatar2': ('node tests/avatar2.js', 20),
-# the Avatar round 3, 21 December, step 7 (tests/avstagefx.js): the aura bands on the stage, thickness
+# the Avatar round 3, 21 December, step 7 (tests/avr14.js): the aura bands on the stage, thickness
 # is the seat's share of the aura. Wired the day it lands.
-    'avstagefx': ('node tests/avstagefx.js', 20),
+    'avr14': ('node tests/avr14.js', 20),
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),
@@ -388,6 +388,10 @@ BROWSER = {
 # sent to the voice route carries the name or an earlier entry. Real Chromium,
 # in deploy.yml's gates-browser matrix in the same change.
     'voicesend':     ('node tests/voicesend.js', 20),
+# The owner's no skip ruling, 21 December (tests/nodoor.js): the corner Skip is
+# gone and ?dev=1 is read only locally. Real Chromium, in deploy.yml's
+# gates-browser matrix in the same change.
+    'nodoor':        ('node tests/nodoor.js', 20),
 # The performance pass, 20 December. atuned.world serves atuned-slim.html now,
 # so the guard and the render watch also run on that exact file, and the
 # cloud's frame cost has a real Chromium gate (tests/cloudperf.js). Same R2
