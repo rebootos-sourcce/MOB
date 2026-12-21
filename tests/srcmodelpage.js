@@ -1437,12 +1437,14 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
           valid:srcLineOk(row.q,srcTalkCtx())};
       },before);
       const sent=posts(st).slice(sentBefore);
-      checks.push({previous,result,pass:result.key==='say|dialogue'&&result.plan&&result.echo&&result.valid&&
-        /^I missed your request\.(?: What happened next\?)?$/.test(result.q)&&!result.mq&&!result.mp&&
+      /* 21 December, owner ruling (the friend door): the echo check is bypassed for a model reply, so a model line
+         that repeats the complaint or the last device line is the model's own reply and plays, once, no retry. */
+      checks.push({previous,result,pass:result.plan&&!result.echo&&result.valid&&result.mq&&!result.mp&&
+        result.q===(previous?prior.q:complaint)&&
         sent.length===1&&sent[0].body.act==='complain'&&sent[0].body.recent.length===0&&p.errs.length===0});
       await p.cx.close();
     }
-    ok(checks.length===2&&checks.every(x=>x.pass),'both negotiated echoes retain the locally vetted process repair, no retry or implicit history: '+JSON.stringify(checks));
+    ok(checks.length===2&&checks.every(x=>x.pass),'both negotiated echoes now play as the model\'s own reply, no retry or implicit history: '+JSON.stringify(checks));
   }
 
 
