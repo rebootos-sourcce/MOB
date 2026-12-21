@@ -1,5 +1,7 @@
 {
   "about": [
+    "Raised 21 December: imprints11 85 to 101, round 11b closing the gaps to the comp measured from imprints11.html opened at 1920: the bank holds pills 36 in and the first heading 32 down on a 44 row pitch with 10 under a heading and 22 above the next, the Field's room drawn behind the bank, six rings at the comp's radii and opacities in the lead pick's deep hub colour behind the Release plate, no dashed ring on a picked card's seat tile, Audio on by default in black through ui.tone. Run on origin/trunk's source.html the new checks read 89 passed, 12 failed.",
+    "Restored 21 December: floors and expected_red_max entries a trunk merge dropped (golden floor 156; expected_red_max engine, relwire, storage, alpha-journey, anatomy, relguards), values from e639dba0.",
     "Added 21 December: nodoor 37, for tests/nodoor.js, the owner's no skip ruling: the boot sheet's corner Skip is gone and ?dev=1 is read only on a file, localhost and 127.0.0.1 (DEV_SKIP, ui/login.js), so served at atuned.world, www.atuned.world and two lookalike hosts neither a press on the corner nor ?dev=1 passes the door or opens the graph editor, while a file and a local address with ?dev=1 still reach the instrument. Read off a green local run, 37 passed, 0 failed. Against the build before it (origin/main at 611821189) the same file fails the non local checks by name.",
     "Raised 21 December: talkloop 96 to 124, srcline 191 to 245, srcmodelpage 288 to 294 and srcconvo 135 to 145 (srcconvo gained no check here, its floor was already 10 under the count and the gate said so), the warm talk, wave 1 (the owner's order, 'Start warm and friendly'). srcline gains the WARM section: the ten warm sample lines held on main (two now pass: plain I'm sorry and a rough day, the other eight are asserted still held by their own rule), the device's warm fallbacks, the feel, felt, sound and seem wrapper words, and srcClaimsTrim dropping one bad sentence and not the reply. talkloop's group 1 now holds that a failed written reply draws no bar and plays no refuse sound and is kept in the route summary, and groups 5 (the warm fallback, never You said), 6 (the greeting on the first tap anywhere on Discover) and 7 (the 3.5 s and 6 s caps) are new. srcmodelpage reads the two bars it used to assert as the route summary's quiet list, and the app-wait check reads 3.5 s and 6 s. Read off local runs on this change: srcline 245 passed, 0 failed; talkloop 124 passed, 0 failed. Known bad first: against main's engine.js the new srcline section fails 18 checks by name and then stops on the missing srcClaimsTrim, and against main's source.html talkloop groups 1, 5, 6 and 7 fail 39 checks by name. Nothing was lowered and nothing was let off.",
     "Raised 21 December: funnel 326 to 338, read off a green local run (338 passed, 0 failed). Twelve checks, six at each width, hold the owner's ruling that a person who has only done the quiz sees a score and a summary and not the laws: the result screen names no law (read off QSI), draws no per-law icon, carries no law list or lowest-law line, states no bare 112, has the account invitation, and its download carries no per-law answers. On the build before the fix the same file fails all of them at both widths. Nothing was lowered and nothing was let off.",
@@ -262,7 +264,13 @@
     "Raised 21 December: navpour 90 to 110 and bodyrail 190 to 194 on the combined pages branch, read off green runs on this tree (navpour 110 passed, 0 failed; bodyrail 194 passed, 0 failed). Nothing was lowered and nothing was let off."
   ],
   "expected_red_max": {
-    "golden": 156
+    "golden": 156,
+    "engine": 0,
+    "relwire": 0,
+    "storage": 0,
+    "alpha-journey": 0,
+    "anatomy": 1,
+    "relguards": 2
   },
   "floors": {
     "engine": 9236,
@@ -365,7 +373,7 @@
     "dashavatar": 68,
     "relvoice": 70,
     "kbrail": 155,
-    "imprints11": 85,
+    "imprints11": 101,
     "release2": 254,
     "pracshare": 22,
     "nocaption": 38,
@@ -399,7 +407,8 @@
     "chordfunc": 22,
     "sync": 29,
     "voicesayback": 35,
-    "talkheard": 29
+    "talkheard": 29,
+    "golden": 156
   },
   "no_count": {
     "monitor": "all surfaces render",

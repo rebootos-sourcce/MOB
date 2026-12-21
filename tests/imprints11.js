@@ -68,7 +68,7 @@ const booted=async p=>{try{await p.waitForFunction(
   ok(fr.L&&Math.abs(fr.L.w-fr.track)<=1&&Math.abs(fr.R.w-fr.track)<=1,T+'both rails are the Field\'s track ('+fr.track+'): '+fr.L.w+' and '+fr.R.w);
   ok(fr.L&&Math.abs(fr.C.l-fr.L.r-fr.gap)<=1&&Math.abs(fr.R.l-fr.C.r-fr.gap)<=1,T+'16 between the three: '+(fr.C.l-fr.L.r)+' and '+(fr.R.l-fr.C.r));
   ok(fr.L&&fr.C.w>fr.L.w*2&&Math.abs(fr.L.t-fr.C.t)<=10,T+'the bank is the wide centre');
-  ok(/rgb\((3\d|2\d|1\d), ?(3\d|2\d|1\d), ?(4\d|3\d|2\d)\)|gradient/.test(fr.cbg),T+'the bank stands in the Field\'s dark room: '+fr.cbg);
+  ok(/rgb\((3\d|2\d|1\d), ?(3\d|2\d|1\d), ?(4\d|3\d|2\d)\)|gradient|url\("data:image\/png/.test(fr.cbg),T+'the bank stands in the Field\'s dark room: '+fr.cbg);
   ok(fr.sw,T+'nothing scrolls sideways');
 
   }catch(e){FAIL++;console.log('  FAIL '+T+'a check threw (the page is not round 11): '+String(e.message).split('\n')[0]);}
@@ -192,7 +192,37 @@ const booted=async p=>{try{await p.waitForFunction(
   ok(dv.tot===50&&dv.cnt==='50'&&dv.shares.length===2&&dv.shares.every(s=>s===dv.want),T+'Patterns 50 over two picks says '+dv.want+' each, the run\'s own division: '+JSON.stringify(dv));
   await pg.evaluate(()=>{STV.relTotal=100; for(const k in IMP_PICK)IMP_PICK[k]=false; impRender(); stRelPanel(); RUN.pace=1;});
   }catch(e){FAIL++;console.log('  FAIL '+T+'the page is not the round 11 page, a check threw: '+String(e.message).split('\n')[0]);}
-  await pg.close();
+  try{
+  /* ---- round 11b: the gaps to the comp, measured from imprints11.html opened at 1920 ---- */
+  await pg.evaluate(()=>{for(const k in IMP_PICK)IMP_PICK[k]=false; impRender(); stRelPanel();
+   const heart=[...document.querySelectorAll('#imp .ip')].filter(e=>/^(Hatred|Resentment \(Heart\)|Rejection)/.test(e.textContent.trim()));
+   heart.forEach(e=>e.click());}); await pg.waitForTimeout(500);
+  const g=await pg.evaluate(()=>{
+   const L=document.getElementById('impsl'), lb=L.getBoundingClientRect(), cs=getComputedStyle(L);
+   const hs=[...document.querySelectorAll('#imp .ip-bh')], cl=[...document.querySelectorAll('#imp .ip-cloud')];
+   const hb=hs.map(e=>e.getBoundingClientRect()), cb=cl.map(e=>e.getBoundingClientRect());
+   const rows=[...cl[0].querySelectorAll('.ip')].map(e=>Math.round(e.getBoundingClientRect().top)), tops=[...new Set(rows)];
+   const ip=cl[0].querySelector('.ip'), ics=getComputedStyle(ip);
+   const rg=[...document.querySelectorAll('#strel .r11-rings circle')];
+   const sv=document.querySelector('#strel .r11-rings'), li=document.querySelector('#strel .st-rq-wrap'); li.classList.add('st-rq-av');
+   const dash=getComputedStyle(li.querySelector('.r11-sd'),'::after').content;
+   const tg=document.getElementById('strtone'), bg=getComputedStyle(tg).backgroundColor;
+   return {padL:cl[0].getBoundingClientRect().left-lb.left, padT:hb[0].top-lb.top, h:ics.height, fs:ics.fontSize, fw:ics.fontWeight,
+    pitch:tops.length>1?tops[1]-tops[0]:0, hc:cb[0].top-(hb[0].top+hb[0].height), gap:hb[1].top-cb[0].bottom, rowGap:ics.gap,
+    env:cs.getPropertyValue('--impenv').trim().slice(0,22), bgi:cs.backgroundImage.slice(0,20),
+    rings:rg.length, rr:rg.map(c=>+c.getAttribute('r')), ro:rg.map(c=>+(+c.getAttribute('stroke-opacity')).toFixed(3)),
+    rcol:rg[0]&&getComputedStyle(rg[0]).stroke, rz:sv&&getComputedStyle(sv).zIndex,
+    dash, tone:CURP.ui.tone, tgOn:tg.getAttribute('aria-checked'), bg};});
+  ok(Math.abs(g.padL-36)<=1&&Math.abs(g.padT-32)<=1,T+'the bank holds its pills 36 in from the side and its first heading 32 down, as the comp does: '+g.padL+' and '+g.padT);
+  ok(g.h==='36px'&&g.fs==='15px'&&g.fw==='600'&&g.rowGap==='8px',T+'pills are 36 high, 15 at 600, 8 apart: '+[g.h,g.fs,g.fw,g.rowGap]);
+  ok(g.pitch===44&&g.hc===10&&g.gap===22,T+'rows sit on a 44 pitch, 10 under a heading and 22 above the next, as the comp does: '+[g.pitch,g.hc,g.gap]);
+  ok(/^url\("?data:image\/png/.test(g.env)&&/url/.test(g.bgi),T+'the room behind the bank is the Field\'s renderer drawn at the bank\'s size: '+g.env);
+  ok(g.rings===6&&g.rr.join()==='34,62,96,136,182,234'&&g.ro.join()==='0.15,0.128,0.106,0.084,0.062,0.04',T+'six rings behind the Release plate at the comp\'s radii and opacities: '+g.rr+' | '+g.ro);
+  ok(g.rcol==='rgb(0, 136, 92)'&&g.rz==='-1',T+'in the lead pick\'s deep hub colour and under the content: '+g.rcol+' '+g.rz);
+  ok(g.dash==='none',T+'a picked card\'s seat tile has no dashed ring: '+g.dash);
+  ok(g.tone===true&&g.tgOn==='true'&&g.bg==='rgb(27, 23, 20)',T+'Audio is on by default, in black, through the tone preference: '+[g.tone,g.tgOn,g.bg]);
+  }catch(e){FAIL++;console.log('  FAIL '+T+'a round 11b check threw: '+String(e.message).split('\n')[0]);}
+ await pg.close();
  }
  ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
  await browser.close();
