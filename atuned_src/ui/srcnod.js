@@ -60,7 +60,12 @@ var SRC_NOD_KEY='source.ack2.';
 var SRC_NOD_ECHO_MS=1500;
 /* no second acknowledgement inside this long after one: two turns in quick
    succession are one moment, and "Okay. Got it." is chatter */
-var SRC_NOD_GAP_MS=4000;
+/* 20000, was 4000, 21 December: at 4 s a clip played on nearly every turn of a
+   spoken conversation and was followed by the reply's own wait, so the owner
+   heard "Okay." then dead air, every time. Now one nod, then none for twenty
+   seconds, so it marks a long silence and not every turn. It never starts while the
+   reply is speaking, srcNodWhyNot's 'busy'. */
+var SRC_NOD_GAP_MS=20000;
 var SRC_NOD={voice:'', clips:null, loading:0, el:null, said:'', at:0, endAt:0, last:-1, log:[], why:{}};
 function srcNodVoice(){
  var v=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';

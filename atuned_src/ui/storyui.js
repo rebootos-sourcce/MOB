@@ -4694,6 +4694,37 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
 var SRC_FRIEND_NEUTRAL='Tell me more.';
+/* THE HINT IS A TOPIC, NOT A SENTENCE, 21 December. The owner's recording of
+   a spoken conversation: on 3 of 7 turns the model was handed the app's own
+   line, "What did you do?", and said it, including straight after the
+   person said "You are not listening to me." A sentence in the hint is a
+   script the model reads out; the server now reads the hint as what has not
+   been told yet and lets the model ask about it in its own words. So this
+   sends two or three words naming the gap, the dimension srcNext picks from
+   what the conversation has not covered (pushed to SRC_DK so the next turn
+   moves on), with the last person named in front when there is one. The
+   scripted questions still play when the model fails, srcModelLand's own
+   fallback, and are not touched here. A person who is cross with Source AI,
+   says it is not listening, or asks it to stop asking gets no hint at all:
+   nothing is "not told yet" for someone who has just refused the question. */
+var SRC_TOPIC_UPSET=/\b(not listening|aren'?t listening|don'?t listen|never listen|not (even )?hearing|stop (asking|with the questions)|(don'?t|do not|quit|no need to) ask|no more questions|too many questions|quit (it|asking)|stop it)\b/i;
+var SRC_TOPIC_OF={trigger:'how it started',behaviour:'what they did next',goal:'what they wanted'};
+function srcModelTopic(cur,plan,text,turn,who){
+ if(cur.hintTopic!==undefined)return cur.hintTopic;
+ var t=String(text||''), act=plan&&plan.act||'', topic='';
+ var upset=act==='complain'||act==='correct'||SRC_TOPIC_UPSET.test(t.replace(/[‘’]/g,"'"))||
+  (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t})));
+ if(!upset){
+  var conv=srcConvText(), ready=null;
+  try{ready=turn&&turn.seat?srcPlaceReady(srcLedgerNow(),conv,turn.seat,{passed:SRC_PASSED}):null;}catch(e){}
+  if(ready&&ready.ok)topic='where they feel it in their body';
+  else{
+   var k=srcNext(srcDims(conv),SRC_DK,['trigger','behaviour','goal']);
+   if(k){SRC_DK.push(k); topic=SRC_TOPIC_OF[k]||'';
+    var sp=srcSpot(t)||srcSpot(conv);
+    if(topic&&sp&&sp.kind==='who')topic=sp.words.toLowerCase()+': '+topic;}}}
+ cur.hintTopic=topic?srcModelStrip(topic,who).text:'';
+ return cur.hintTopic;}
 function srcModelAsk(cur,kind,turn,plan,tries){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
@@ -4729,7 +4760,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
     question for this turn, name and numbers stripped like the person's words,
     is what it found worth asking about. The model is told to aim at it where
     it fits; the canned question itself plays only if the model fails. */
- ticket.hint=(cur.sniff||cur.ask)?srcModelStrip(String(cur.sniff||cur.ask),who).text:'';
+ ticket.hint=srcModelTopic(cur,plan,sent.text,turn,who);
  ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
  ticket.scopeSession=!!(useV2&&session);
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
