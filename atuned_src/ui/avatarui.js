@@ -2763,10 +2763,10 @@ function avdyP1(r){
   else run+='.';
   slots.push({pri:1,req:1,v:[run]});}
  var soul=(pu.soul||[]).slice(0,3), ego=(pu.ego||[]).slice(0,3);
- if(soul.length&&ego.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for.']});
+ if(soul.length&&ego.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego.slice(0,2)))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(ego[0])+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for.']});
  else if(soul.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for.']});
  if(sp&&sp.chinese)slots.push({pri:5,v:['Your Chinese year is the '+avdyBold((sp.celem?sp.celem+' ':'')+sp.chinese)+'.']});
- if(sp&&sp.sun)slots.push({pri:4,v:['The birth part is symbolic. Nothing in your body was measured for it.']});
+ if(sp&&sp.sun)slots.push({pri:4,v:['The birth part is symbolic. Nothing in your body was measured for it.','The birth part is symbolic.']});
  return avdyFit(slots);}
 function avdyP2(r){
  var top=avsLoud(r), slots=[], rows=(typeof avRows==='function')?avRows():[];
