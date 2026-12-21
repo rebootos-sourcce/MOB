@@ -99,6 +99,7 @@
    ============================================================ */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
+const { walkOld } = require('./lib/quizdrive.js');
 
 const DIR = path.resolve(__dirname, '..', 'funnel');
 /* the pages come off the directory rather than out of a list here, so a page
@@ -295,25 +296,11 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
        birth data takes, which is also the one this gate can finish in a
        few seconds rather than wait 2.5s x 6 interstitials for. */
     const t0 = Date.now();
-    let steps = 0;
-    for (;;) {
-      const step = await page.evaluate(() => {
-        const s = STEPS[state.screen];
-        return s ? { type: s.type, qIndex: s.qIndex } : null;
-      });
-      if (!step) { ok(false, '@' + w + ': the walk fell off the end of STEPS at step ' + steps); break; }
-      if (step.type === 'results') break;
-      steps++;
-      if (steps > shape.total + 20) { ok(false, '@' + w + ': the walk did not reach results in ' + steps + ' steps'); break; }
-      if (step.type === 'q') {
-        await page.click('.scale-stop[data-i="' + step.qIndex + '"][data-v="7"]');
-        await page.click('#quizNextBtn');
-      } else if (step.type === 'interstitial') {
-        await page.evaluate(() => { const s = STEPS[state.screen]; document.getElementById('int-' + s.afterBlock).click(); });
-      } else if (step.type === 'intake') {
-        await page.click('#intake-skip');
-      }
-    }
+    /* the walk is tests/lib/quizdrive.js, the one place the intake skip lives */
+    const dw = await walkOld(page, { value: () => 7, maxSteps: shape.total + 20 });
+    const steps = dw.steps;
+    if (dw.fell) ok(false, '@' + w + ': the walk fell off the end of STEPS at step ' + steps);
+    else if (!dw.reached && steps > shape.total + 20) ok(false, '@' + w + ': the walk did not reach results in ' + steps + ' steps');
     const tWalk = Date.now() - t0;
     console.log('  walked ' + steps + ' steps to results in ' + tWalk + 'ms');
 
@@ -561,13 +548,7 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
     await qpage.goto('file://' + path.join(DIR, 'quiz.html'), { waitUntil: 'load' });
     await qpage.evaluate(() => { state.autoAdvance = false; });
     await qpage.click('#introStart');
-    for (;;) {
-      const step = await qpage.evaluate(() => { const s = STEPS[state.screen]; return s ? { type: s.type, qIndex: s.qIndex } : null; });
-      if (!step || step.type === 'results') break;
-      if (step.type === 'q') { await qpage.click('.scale-stop[data-i="' + step.qIndex + '"][data-v="7"]'); await qpage.click('#quizNextBtn'); }
-      else if (step.type === 'interstitial') await qpage.evaluate(() => { const s = STEPS[state.screen]; document.getElementById('int-' + s.afterBlock).click(); });
-      else if (step.type === 'intake') await qpage.click('#intake-skip');
-    }
+    await walkOld(qpage, { value: () => 7 });
     await qpage.waitForFunction(() => document.getElementById('toapp-record').getAttribute('data-ready') === '1', null, { timeout: 8000 });
     const link = await qpage.getAttribute('#toapp-record', 'href');
     await qctx.close();

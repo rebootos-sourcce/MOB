@@ -48,7 +48,7 @@ var AVSF=(function(){
   var iq=document.getElementById('iq'); st.insertBefore(cv,iq&&iq.parentNode===st?iq:st.firstChild);
   return K.cv=cv;}
  function paint(r){
-  var st=stage(); if(!st||!on()){off();return;}
+  var st=stage(); if(!st||!on()||(typeof avLayOn==='function'&&!avLayOn('aura'))){off();return;}
   var path=st.querySelector('svg.bm-ps .pm-vec path'), m=path&&path.getScreenCTM&&path.getScreenCTM();
   if(!path||!m||!path.getClientRects().length){
    /* the figure is written a moment after the page's own paint: ask again once */

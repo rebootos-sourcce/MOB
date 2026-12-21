@@ -27,8 +27,13 @@ const QE=path.join(ROOT,'funnel','dist','quiz-engine.js');
 ok(fs.existsSync(QE),'funnel/dist/quiz-engine.js is built');
 if(!fs.existsSync(QE)){console.log('\nquizengine: '+pass+' passed, '+fail+' failed');process.exit(1);}
 const full=require(path.join(ROOT,'engine.js')), slim=require(QE);
-const fk=Object.keys(full).sort(), sk=Object.keys(slim).sort();
-ok(fk.join()===sk.join(),'the two engines export the same '+fk.length+' names'+(fk.join()===sk.join()?'':' ('+fk.filter(k=>!sk.includes(k)).join(',')+' missing, '+sk.filter(k=>!fk.includes(k)).join(',')+' extra)'));
+/* A2, 21 December: the quiz engine is cut to funnel/quiz-keep.txt and what those
+   roots reach (tools/quizshake.py), so it no longer exports the whole engine's
+   names. What it holds is that every name it does export is the same value, or
+   a function of the same arity, and that the functions the quiz calls give the
+   same answers on a corpus. tests/quizsize.js holds the size and the roots. */
+const fk=Object.keys(slim).sort();
+ok(fk.length>20&&fk.every(k=>k in full),'every one of the '+fk.length+' names the quiz engine exports is in the whole engine');
 let data=0, diff=[];
 fk.forEach(k=>{
  const a=full[k], b=slim[k];
@@ -39,14 +44,19 @@ fk.forEach(k=>{
  if(x!==y)diff.push(k+' value');
 });
 ok(diff.length===0,'every export has the same type, every function the same arity and every one of '+data+' data exports the same value'+(diff.length?': '+diff.slice(0,6).join(', '):''));
-const corpus=['I felt calm','my boss shouted at me and my chest went tight, I felt my throat close','I am not sad but I was sad once','my mother was always angry and I was afraid of her',''];
-corpus.forEach(t=>{
- ok(JSON.stringify(full.parseStory(t))===JSON.stringify(slim.parseStory(t)),'parseStory reads the same: '+JSON.stringify(t.slice(0,30)));
-});
+const people=[['2000-03-14',1],['1985-11-02',2],['1992-07-30',3]];
+people.forEach(([d,i])=>{
+ const y=+d.slice(0,4),m=+d.slice(5,7),dd=+d.slice(8);
+ ['sunSign','moonSign','risingSign','chineseYear','lifePath','chineseElement'].forEach(f=>{
+  let a,b; try{a=JSON.stringify(full[f](y,m,dd,12,0,0,0));b=JSON.stringify(slim[f](y,m,dd,12,0,0,0));}catch(e){a=b='threw';}
+  ok(a===b,f+' reads the same for '+d);});});
+['Anna Lee','Jo'].forEach(n=>ok(JSON.stringify(full.numerology(n))===JSON.stringify(slim.numerology(n)),'numerology reads the same: '+n));
+{const a=full.blankProfile('x'),b=slim.blankProfile('x'); delete a.id;delete b.id; ['created','updated','t','at'].forEach(k=>{delete a[k];delete b[k];});
+ ok(JSON.stringify(a)===JSON.stringify(b),'blankProfile builds the same record');}
 ['quizStatements','FUNNELQUIZ','quizScore','quizRecord'].forEach(k=>{ if(k in full)ok(JSON.stringify(full[k])===JSON.stringify(slim[k])||typeof full[k]==='function','the quiz export '+k+' is unchanged'); });
 const src=fs.readFileSync(QE,'utf8'), whole=fs.readFileSync(path.join(ROOT,'engine.js'),'utf8');
 ok(!/RECDEPTH_SCOPED\s*=/.test(src)&&!/var RECDEPTH\s*=/.test(src),'the draft depth tables are not in the quiz engine');
-ok(src.length*2<whole.length,'the quiz engine is under half the size of engine.js ('+src.length.toLocaleString()+' against '+whole.length.toLocaleString()+' bytes)');
+ok(src.length*5<whole.length,'the quiz engine is under a fifth of the size of engine.js ('+src.length.toLocaleString()+' against '+whole.length.toLocaleString()+' bytes)');
 const quiz=fs.readFileSync(path.join(ROOT,'funnel','dist','atuned-quiz.html'),'utf8');
 ok(quiz.includes('/* engine.js, inlined by BUILD-single.sh */\n'+src+'\n</script>'),'atuned-quiz.html carries exactly funnel/dist/quiz-engine.js');
 let named=[];

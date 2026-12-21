@@ -3,7 +3,15 @@ const {chromium}=require('playwright');const path=require('path');
    AVATAR R14, ITEM 1 (AU1): THE AURA BANDS ARE SHARES OF OPENNESS.
    node tests/avr14.js
    Real Chromium, from the repo root. ATUNED_FILE overrides source.html.
-   One block for each item; this is block 1. Rules 326 and 327: a band is its
+   One block for each item; this is block 1 (AU1). Block 2 (DR1, the daily
+   reading, rules 317, 318 and 326) is held below the aura: Whole's Running
+   page is a date for its title and four paragraphs, top down, the sky and the
+   psycho-spiritual layer, how the seats and laws stack, the body and the
+   fetters, one grounded action; 45 to 65 words each, every one carrying a name
+   the engine reads (found here through the page's own lookups, not through the
+   composer), no figure and no percent anywhere in the panel, fitting the plate
+   at 1920 with no scroll, a different profile reading differently.
+   Block 1 follows. Rules 326 and 327: a band is its
    seat's share of openness, o = 1 - resistance, p = o / sum(o), thickness
    T x p with T = 12 x the aura's level, the weakest seat innermost, no minimum
    width, a seat with no data no band, an unread profile no aura. Sofia comes
@@ -117,6 +125,109 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   ok(R.cv&&R.cvIn&&R.cvPE==='none'&&R.cvBefore,'the canvas is in the stage, under the figure, and takes no press');
   ok(!R.afterOff&&!R.offTab,'and it is gone when told off and off the Avatar');
   ok(errs.length===0,'no page error, '+errs.join(' | '));
+  await ctx.close();}
+ /* ---- BLOCK 2, DR1: THE DAILY READING ---- */
+
+ {const ctx=await b.newContext({viewport:{width:1920,height:1080}});
+  await ctx.addInitScript(require('./seed.js').FULL_SIGHT);
+  const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
+  await p.goto('file://'+FILE+'?dev=1'); await booted(p); await wait(300);
+  console.log('\n=== DR1, the daily reading, 1920 by 1080 ===');
+  const rd=async i=>p.evaluate(async i=>{const w=t=>new Promise(r=>setTimeout(r,t));
+   loadP(i); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.railOpen={}; AV.sig=''; AVS.pg=0;
+   setTab(TAB.INTAKE); renderAvatar(); await w(400);
+   const q=s=>[...document.querySelectorAll(s)], tx=e=>e.textContent.replace(/\s+/g,' ').trim();
+   const r=computeSeen(), N=n=>String(n||'').toLowerCase();
+   const top=avsLoud(r), root=(DOMAINS[S.doms[0]]||{}).r, arch=(ARCH[r.pi]||{}).nm;
+   const lf=top?leaves(top).filter(n=>n&&n.i!=null&&n.cf).sort((a,b)=>Math.max(b.sq||0,b.jq||0)-Math.max(a.sq||0,a.jq||0))[0]:null;
+   const held=W.filter(n=>n.sq>=4).sort((a,b)=>b.sq-a.sq)[0];
+   const sr=seatRows().filter(x=>x.ig!=null).sort((a,b)=>a.ig-b.ig);
+   const seatNm=b=>AV_OF[b]?AV_OF[b].nm:b;
+   const rc=r.darkB?ritFor({darkB:r.darkB,DQ:r.DQ}):null;
+   const dn=new Date(), today=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dn.getDay()]+' '+dn.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][dn.getMonth()];
+   const rdEl=document.getElementById('insrd'), pg=document.getElementById('inspgw');
+   const ps=q('#insight .avs-rd>.avs-p:not(.avs-close)');
+   return {who:PEOPLE[i].nm,today,title:tx(q('#insight .avs-nm')[0]),
+    paras:ps.map(tx),days:ps.map(e=>e.dataset.day),src:ps.map(e=>e.dataset.src),icons:q('#insight .avs-rd>.avs-p svg, #insight .avs-rd>.avs-p img').length,close:q('#insight .avs-close').length,
+    panel:q('#insight .avs-rd').map(tx).join(' '),
+    names:{sky:[root,arch].filter(Boolean),stack:[top&&top.nm,r.weakL&&r.weakL.nm].filter(Boolean),
+     body:held?[avTagNm(held.k)]:(lf?[avTagNm(lf.k)]:[]),action:[rc&&rc.called&&rc.called.nm, r.darkB&&seatNm(r.darkB)].filter(Boolean),
+     weak:sr.length>1?seatNm(sr[0].seat):null,strong:sr.length>1?seatNm(sr[sr.length-1].seat):null},
+    fit:{sh:rdEl.scrollHeight,ch:rdEl.clientHeight,lastBottom:ps.length?ps[ps.length-1].getBoundingClientRect().bottom:0,
+     closeBottom:q('#insight .avs-close').length?q('#insight .avs-close')[0].getBoundingClientRect().bottom:0,pagerTop:pg?pg.getBoundingClientRect().top:0,pg:!!pg}};},i);
+  const words=t=>t.split(/\s+/).filter(Boolean).length;
+  const S1=await rd(1), S5=await rd(5), S9=await rd(9);
+  [S1,S5].forEach(x=>{
+   ok(x.title===x.today,x.who+': the title is today\'s date, '+x.title);
+   ok(x.days.join()==='sky,stack,body,action',x.who+': exactly four paragraphs, in order sky, stack, body, action, '+x.days.join());
+   ok(x.paras.length===4&&x.paras.every(t=>words(t)>=45&&words(t)<=65),x.who+': each is 45 to 65 words, '+x.paras.map(words).join(','));
+   ok(x.src.every(s=>s&&s.length>5),x.who+': each names the engine reads it came from, '+x.src.join(' | '));
+   const has=(t,n)=>t.toLowerCase().indexOf(String(n).toLowerCase())>=0;
+   ok(x.names.sky.length===2&&x.names.sky.every(n=>has(x.paras[0],n)),x.who+': one carries the running root and archetype, '+x.names.sky.join(','));
+   ok(x.names.stack.length>=1&&x.names.stack.every(n=>has(x.paras[1],n)),x.who+': two carries the loudest pattern and the law furthest shut, '+x.names.stack.join(','));
+   ok(x.names.weak&&has(x.paras[1],x.names.weak)&&has(x.paras[1],x.names.strong),x.who+': two names the weakest and strongest point, '+x.names.weak+' / '+x.names.strong);
+   ok(x.names.body.length===1&&has(x.paras[2],x.names.body[0]),x.who+': three names the fetter the engine reads, '+x.names.body.join());
+   ok(x.names.action.length===2&&x.names.action.every(n=>has(x.paras[3],n)),x.who+': four names the point and the practice the engine calls for, '+x.names.action.join(','));
+   ok(!/\d|%/.test(x.paras.join(' ')+' '+x.panel),x.who+': no figure and no percent in the reading');
+   ok(x.icons===0,x.who+': no icon in the reading, '+x.icons);
+   ok(!/\u2014/.test(x.panel),x.who+': no em dash');
+   ok(x.fit.sh<=x.fit.ch+1&&x.close===0&&x.fit.lastBottom<=x.fit.pagerTop-2&&x.fit.pg,x.who+': it fits the plate at 1920 with no scroll and clears the pager dots, '+JSON.stringify(x.fit));});
+  ok(S1.paras.join('|')!==S5.paras.join('|')&&S5.paras.join('|')!==S9.paras.join('|')&&S1.paras.join('|')!==S9.paras.join('|'),'three profiles read three different readings');
+  ok(S9.days.length>=3,'a profile with less to read still stands on what the engine has: '+S9.who+' '+S9.days.join());
+  console.log('  Sofia: '+S1.title+'\n    '+S1.paras.join('\n    ')); console.log('  Derek:\n    '+S5.paras.join('\n    '));
+  ok(errs.length===0,'no page error, '+errs.join(' | '));
+  await ctx.close();}
+
+ /* ============================================================
+    BLOCK 4, ITEM EN1 (rule 320): ENERGY AND AURIC MOVE TO THE AVATAR'S RAIL, OFF THE BODY. 1920 by 1080, Sofia, full sight.
+    The rail holds an Energy and an Auric switch under a pinstripe, both pressed until switched off, each driving its stage
+    layer (the lens's torus scene, the aura bands of AVSF); the Energy body is the small switch under Energy and starts off.
+    The Body's views row holds Nerve paths alone and BMOVL has no ebody, aura or torus.
+    ============================================================ */
+ {console.log('\n=== block 4, EN1, 1920 by 1080 ===');
+  const ctx=await b.newContext({viewport:{width:1920,height:1080}});
+  await ctx.addInitScript(require('./seed.js').FULL_SIGHT);
+  const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e.message)));
+  await p.goto('file://'+FILE+'?dev=1'); await booted(p); await wait(300);
+  const E=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
+   try{localStorage.removeItem('atuned-avatar-layers-2');}catch(e){}
+   AVF.ov=null; loadP(1); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.railOpen={}; AV.sig='';
+   setTab(TAB.INTAKE); renderAvatar(); await w(1800);
+   const R=e=>{if(!e)return {x:0,y:0,w:0,h:0,b:0};const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height,b:r.bottom};};
+   const rail=document.getElementById('avrail'), q=k=>rail.querySelector('[data-avlay="'+k+'"]');
+   const info=k=>{const e=q(k);return e?{t:e.textContent.trim(),p:e.getAttribute('aria-pressed'),tag:e.tagName,r:R(e)}:null;};
+   const o={tor:info('torus')||{t:'',p:null,tag:'',r:R(null)},aur:info('aura')||{t:'',p:null,tag:'',r:R(null)},eb:info('ebody')||{t:'',p:null,tag:'',r:R(null)},all:[...rail.querySelectorAll('[data-avlay]')].map(e=>e.getAttribute('data-avlay'))};
+   const tiles=R(rail.querySelector('.avr-tiles')), lays=R(rail.querySelector('.avr-lays')), seats=R(rail.querySelector('.avr-seats'));
+   o.order=[tiles.b<=lays.y+1, lays.b<=seats.y+1];
+   o.pin=rail.querySelector('.avr-lays')?getComputedStyle(rail.querySelector('.avr-lays')).borderTopWidth:'none';
+   const state=()=>({bands:!!document.getElementById('avsf'),sc:!!AVF.sc,tor:!!(AVF.sc&&AVF.sc.ov&&AVF.sc.ov.torus),cloud:!!(AVF.sc&&AVF.sc.ov&&AVF.sc.ov.cloud),want:avFigWant().join()});
+   o.s0=state();
+   if(q('aura'))q('aura').click(); await w(500); o.aurOff={s:state(),p:q('aura')?q('aura').getAttribute('aria-pressed'):null};
+   if(q('aura'))q('aura').click(); await w(900); o.aurOn={s:state(),p:q('aura')?q('aura').getAttribute('aria-pressed'):null};
+   if(q('torus'))q('torus').click(); await w(500); o.torOff={s:state(),p:q('torus')?q('torus').getAttribute('aria-pressed'):null};
+   if(q('torus'))q('torus').click(); await w(900); o.torOn={s:state(),p:q('torus')?q('torus').getAttribute('aria-pressed'):null};
+   if(q('ebody'))q('ebody').click(); await w(600); o.ebOn={s:state(),p:q('ebody')?q('ebody').getAttribute('aria-pressed'):null};
+   if(q('ebody'))q('ebody').click(); await w(300);
+   /* the Body page */
+   setTab(TAB.ENERGY); render(); await w(1800);
+   o.body={views:[...document.querySelectorAll('#bmview .fb-b')].map(e=>e.querySelector('.fb-nm').textContent.trim()),gone:['ebody','aura','torus'].map(k=>typeof BMOVL[k]),soon:document.querySelectorAll('#bmlrail [data-bmsoon]').length};
+   return o;});
+  ok(E.tor&&E.aur&&E.eb&&E.tor.tag==='BUTTON'&&E.aur.tag==='BUTTON'&&E.eb.tag==='BUTTON','EN1: the Avatar rail has Energy, Auric and Energy body as buttons, '+JSON.stringify(E.all));
+  ok(E.tor.t==='Energy'&&E.aur.t==='Auric'&&E.eb.t==='Energy body','EN1: they read Energy, Auric and Energy body, '+JSON.stringify([E.tor.t,E.aur.t,E.eb.t]));
+  ok(E.tor.p==='true'&&E.aur.p==='true','EN1: Energy and Auric are pressed by default, aria-pressed '+E.tor.p+' and '+E.aur.p);
+  ok(E.eb.p==='false','EN1: the Energy body starts off, '+E.eb.p);
+  ok(E.order.every(Boolean)&&E.pin==='1px','EN1: the layers stand under the rail head and over the seats, under a one pixel pinstripe, '+JSON.stringify([E.order,E.pin]));
+  ok(E.tor.r.h>=44&&E.aur.r.h>=44&&E.eb.r.h>=44&&E.tor.r.w>=44,'EN1: every switch is a 44 target, '+JSON.stringify([E.tor.r.h,E.aur.r.h,E.eb.r.h]));
+  ok(near(E.eb.r.x,E.tor.r.x,1)&&E.eb.r.y>E.tor.r.b&&E.eb.r.w<=E.tor.r.w,'EN1: the Energy body is the small switch under Energy, '+JSON.stringify([E.eb.r,E.tor.r]));
+  ok(E.s0.bands&&E.s0.tor&&E.s0.want.indexOf('torus')>=0,'EN1: at rest the stage draws the aura bands and the torus, '+JSON.stringify(E.s0));
+  ok(E.aurOff.p==='false'&&!E.aurOff.s.bands&&E.aurOff.s.tor,'EN1: Auric off takes the aura bands off the stage and leaves the torus, '+JSON.stringify(E.aurOff));
+  ok(E.aurOn.p==='true'&&E.aurOn.s.bands,'EN1: Auric on brings the bands back, '+JSON.stringify(E.aurOn));
+  ok(E.torOff.p==='false'&&!E.torOff.s.tor&&E.torOff.s.bands,'EN1: Energy off takes the torus off the stage and leaves the aura, '+JSON.stringify(E.torOff));
+  ok(E.torOn.p==='true'&&E.torOn.s.tor,'EN1: Energy on brings the torus back, '+JSON.stringify(E.torOn));
+  ok(E.ebOn.p==='true'&&E.ebOn.s.cloud,'EN1: the Energy body switch draws the point cloud, '+JSON.stringify(E.ebOn));
+  ok(E.body.views.join('|')==='Nerve paths'&&E.body.soon===0,'EN1: the Body\'s views row holds exactly one key, Nerve paths, '+JSON.stringify(E.body.views));
+  ok(E.body.gone.every(t=>t==='undefined'),'EN1: BMOVL has no ebody, aura or torus key, the AV_LAYERS keys are the only home, '+JSON.stringify(E.body.gone));
+  ok(errs.length===0,'EN1: no page error, '+errs.join(' | '));
   await ctx.close();}
  await b.close();
  console.log('\n'+PASS+' passed, '+FAIL+' failed'); process.exit(FAIL?1:0);
