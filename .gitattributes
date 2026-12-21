@@ -1,0 +1,19 @@
+# Generated build products. They are rebuilt from atuned_src/ and funnel/ by
+# BUILD-engine.sh, BUILD.sh and funnel/BUILD-single.sh, and tools/products.js
+# fails when a committed copy is not what its source builds.
+#
+# merge=regen  a merge never stops on these files. The driver is defined in
+#              each clone's own .git/config by tools/merge-main.sh
+#              (merge.regen.driver 'cp %B %A': take the other side, main's copy),
+#              and the files are then rebuilt from the merged source. In a
+#              clone where the driver is not defined, git ignores this
+#              attribute and merges as it always did.
+# -diff        nothing here reads a diff of a generated file; a one line change
+#              in source is a 10 MB line in source.html.
+# linguist-generated  GitHub collapses them in a pull request's file list.
+/engine.js                  merge=regen -diff linguist-generated=true
+/source.html                merge=regen -diff linguist-generated=true
+/atuned-packed.html         merge=regen -diff linguist-generated=true
+/funnel/tokens.css          merge=regen -diff linguist-generated=true
+/funnel/dist/*.html         merge=regen -diff linguist-generated=true
+/funnel/dist/quiz-engine.js merge=regen -diff linguist-generated=true
