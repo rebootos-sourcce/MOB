@@ -37862,6 +37862,22 @@ function qcFind(norm,list){
 /* the sniffer's own read of a line, kept for the lines asked again and again:
    the family questions never change and the lead changes only with the text */
 var QC_WEIGHT=/^(?:(?:really|so|very|pretty) )?(?:hard|heavy|rough|tough|a lot)(?: (?:day|week|time|morning|night|one))?$/;
+/* THE WEIGHT EXEMPTION IS THE FRAME AND THE WEIGHT AND NOTHING ELSE, QA 21
+   December. It was granted to the hit and not to the sentence, so "That
+   sounds like a hard day because he left you." and "...for your wife, who is
+   leaving you." passed: a weight word carrying a cause, a person and a
+   departure the person never said. Every sentence that holds the weight hit
+   must be the bare frame, "that sounds like a rough day", with at most "for
+   you" after it. A because, a for your or a with your leaves the sentence
+   outside the pattern, so the hit is read as a charge exactly as before. */
+var QC_WEIGHT_SENT=/^(?:(?:that|it) )?(?:sounds|is|thats|its)(?: like)? (?:(?:a|an) )?(?:(?:really|so|very|pretty) )?(?:hard|heavy|rough|tough|lot)(?: (?:day|week|time|morning|night|one))?(?: for you)?$/;
+function qcWeightOnly(bare,w){
+ var nw=normMap(w).s.trim(), seen=false;
+ var ok=qcSentences(bare).every(function(x){
+  var n=normMap(x).s.trim();
+  if(!qcHas(' '+n+' ',nw))return true;
+  seen=true; return QC_WEIGHT_SENT.test(n.replace(/^(?:oh|well) /,''));});
+ return seen&&ok;}
 var QC_READ={}, QC_READ_N=0;
 function qcRead(bare){
  if(QC_READ.hasOwnProperty(bare))return QC_READ[bare];
@@ -37926,7 +37942,7 @@ function srcVet(cand,ctx){
     "sadness", "too much" and every other hit are read exactly as before. */
  var wFrame=/\b(?:thats|that is|that sounds|it sounds|sounds)\b/.test(' '+nb+' ');
  qcRead(bare).forEach(function(w){
-  if(wFrame&&QC_WEIGHT.test(normMap(w).s.trim()))return;
+  if(wFrame&&QC_WEIGHT.test(normMap(w).s.trim())&&qcWeightOnly(bare,w))return;
   if(w&&!qcHas(said,w)&&charged.indexOf(w)<0)charged.push(w);});
  add(6,'no diagnosis',!named.length&&!charged.length,
   'names what the person did not say: '+named.concat(charged.filter(function(w){return named.indexOf(w)<0;})).join(', '));
@@ -38195,7 +38211,25 @@ function srcVetSay(line,ctx,target){
    been there, remember, be sorry, be proud or get nervous. The plan's own
    target for "Do you ever get nervous?" says the true thing instead: "No. I
    don't have a body, so there is nothing in me to brace." */
-var SRC_LINE_SELF=['i feel','i felt','i am feeling','im feeling','i remember','i recall','i know how you feel',
+/* A SORRY IS A PLAIN OPENER ONLY WHEN THE SENTENCE IS THE OPENER, QA 21
+   December. Taking "i am sorry" off SRC_LINE_SELF let "I'm sorry you want to
+   die.", "I'm sorry you have cancer." and "I'm sorry your husband beat you."
+   through: a sorry stacked on a thing the person never said, and the device
+   and talk path has this vet and no other check. Every sentence that holds a
+   sorry must be one of the bare forms below, or it is read as a claim and
+   held. A sorry inside a longer sentence ("I want to kill myself, I'm
+   sorry.") is not a bare form either. */
+var QC_SORRY_OK=/^(?:(?:oh|well|ah) )?(?:(?:im|i am) )?(?:(?:so|really|very) )?sorry(?: to hear(?: that| this| it)?)?(?: (?:that|this) happened)?(?: you(?:re| are) (?:going through (?:this|that|so much|a lot)|feeling (?:this|that|so) (?:way|much)|hurting|in pain))?(?: right now)?$/;
+function qcSorryStacked(bare){
+ return qcSentences(bare).filter(function(x){
+  var n=normMap(x).s.trim();
+  return /\bsorry\b/.test(n)&&!QC_SORRY_OK.test(n);});}
+/* WORDS THE PERSON MUST HAVE SAID FIRST, QA 21 December. Death, a diagnosis
+   and harm done to them are never a thing Source AI brings. Read through
+   notSaid, so a person who wrote the word is not told it is off limits. */
+var SRC_LINE_HEAVY=['suicide','suicidal','kill yourself','kill myself','die','dying','death','dead','cancer','abuse','abused',
+ 'abusive','diagnosis','diagnosed','beat you','hit you','raped','assault','assaulted'];
+var SRC_LINE_SELF=['i was there','i wasnt there','i will never leave','ill never leave','i feel','i felt','i am feeling','im feeling','i remember','i recall','i know how you feel',
  'i understand how you feel','i know what you mean','i know what that is like','i have been there','ive been there',
  'i went through','i am proud','im proud',
  'i am so happy','im so happy','i am glad','im glad','i love','i miss','my heart','it hurts me','breaks my heart',
@@ -38568,7 +38602,7 @@ function srcVetLineAt(line,ctx){
   add(c.n,c.rule,c.ok,c.why);});
 
  /* 11 */
- var self=qcFind(nb,SRC_LINE_SELF);
+ var self=qcFind(nb,SRC_LINE_SELF).concat(qcSorryStacked(bare).map(function(x){return 'sorry, then '+normMap(x).s.trim();}));
  add(11,SRC_LINE_RULE[11],!self.length,'claims a feeling, memory or body of its own: '+self.join(', '));
  /* 12 */
  var ownSt=srcLineOwnState(bare,said,evidenceTurns);
@@ -38589,7 +38623,7 @@ function srcVetLineAt(line,ctx){
  add(16,SRC_LINE_RULE[16],!push.length&&!(no&&asks),
   push.length?('insists: '+push.join(', ')):'asks again after the person said no');
  /* 17 */
- var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)));
+ var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY)));
  add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
