@@ -177,6 +177,19 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
   const tgt = await p.evaluate(() => { const r = SRC_CHAT.filter(x => x.w === 'src').pop(); return (r && (r.sniff || r.ask)) || ''; });
   ok(tgt.length > 0, '2 the sniffer found a target for the turn: ' + JSON.stringify(tgt));
   ok(p.bodies.some(b => typeof b.hint === 'string' && b.hint.length > 0), '2 and it was passed in the model request: ' + JSON.stringify(p.bodies.map(b => b.hint)));
+  /* 21 December, red first: the hint is a TOPIC the server lets the model ask about in its own words, never the
+     app's sentence (the recording had "What did you do?" read out after "You are not listening to me"). */
+  ok(p.bodies.every(b => !b.hint || (!/\?/.test(b.hint) && b.hint.split(/\s+/).length <= 8)), 'hint is a short topic, no question: ' + JSON.stringify(p.bodies.map(b => b.hint)));
+  ok(p.bodies.length >= 2 && p.bodies[0].hint !== p.bodies[1].hint, 'and the second turn moves to a different topic: ' + JSON.stringify(p.bodies.map(b => b.hint)));
+  const nb = p.bodies.length;
+  await p.waitForFunction(() => !ST_HUSH && ST_REC_ON && !SRC_VOICE.el && !SRC_VOICE.tail, null, { timeout: 12000 }).catch(() => {});
+  ok(await say(p, 'You are not listening to me'), 'the person says it is not listening');
+  await p.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(300);
+  ok(p.bodies.length > nb && !p.bodies.slice(nb).some(b => b.hint), 'no hint on a not-listening turn: ' + JSON.stringify(p.bodies.slice(nb).map(b => b.hint)));
+  const nods = await p.evaluate(() => (SRC_NOD.log || []).length);
+  ok(nods <= 1, 'the nod does not play every turn, at most once inside the gap: ' + nods);
+  ok(await p.evaluate(() => SRC_NOD_GAP_MS >= 20000), 'and its gap is long');
   ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
   await p.cx.close();
   /* 21 December, the owner's rule is that the model answers every normal turn, and a long paragraph was

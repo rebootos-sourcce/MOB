@@ -4699,6 +4699,37 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
 var SRC_FRIEND_NEUTRAL='Tell me more.';
+/* THE HINT IS A TOPIC, NOT A SENTENCE, 21 December. The owner's recording of
+   a spoken conversation: on 3 of 7 turns the model was handed the app's own
+   line, "What did you do?", and said it, including straight after the
+   person said "You are not listening to me." A sentence in the hint is a
+   script the model reads out; the server now reads the hint as what has not
+   been told yet and lets the model ask about it in its own words. So this
+   sends two or three words naming the gap, the dimension srcNext picks from
+   what the conversation has not covered (pushed to SRC_DK so the next turn
+   moves on), with the last person named in front when there is one. The
+   scripted questions still play when the model fails, srcModelLand's own
+   fallback, and are not touched here. A person who is cross with Source AI,
+   says it is not listening, or asks it to stop asking gets no hint at all:
+   nothing is "not told yet" for someone who has just refused the question. */
+var SRC_TOPIC_UPSET=/\b(not listening|aren'?t listening|don'?t listen|never listen|not (even )?hearing|stop (asking|with the questions)|(don'?t|do not|quit|no need to) ask|no more questions|too many questions|quit (it|asking)|stop it)\b/i;
+var SRC_TOPIC_OF={trigger:'how it started',behaviour:'what they did next',goal:'what they wanted'};
+function srcModelTopic(cur,plan,text,turn,who){
+ if(cur.hintTopic!==undefined)return cur.hintTopic;
+ var t=String(text||''), act=plan&&plan.act||'', topic='';
+ var upset=act==='complain'||act==='correct'||SRC_TOPIC_UPSET.test(t.replace(/[‘’]/g,"'"))||
+  (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t})));
+ if(!upset){
+  var conv=srcConvText(), ready=null;
+  try{ready=turn&&turn.seat?srcPlaceReady(srcLedgerNow(),conv,turn.seat,{passed:SRC_PASSED}):null;}catch(e){}
+  if(ready&&ready.ok)topic='where they feel it in their body';
+  else{
+   var k=srcNext(srcDims(conv),SRC_DK,['trigger','behaviour','goal']);
+   if(k){SRC_DK.push(k); topic=SRC_TOPIC_OF[k]||'';
+    var sp=srcSpot(t)||srcSpot(conv);
+    if(topic&&sp&&sp.kind==='who')topic=sp.words.toLowerCase()+': '+topic;}}}
+ cur.hintTopic=topic?srcModelStrip(topic,who).text:'';
+ return cur.hintTopic;}
 function srcModelAsk(cur,kind,turn,plan,tries){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
@@ -4734,7 +4765,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
     question for this turn, name and numbers stripped like the person's words,
     is what it found worth asking about. The model is told to aim at it where
     it fits; the canned question itself plays only if the model fails. */
- ticket.hint=(cur.sniff||cur.ask)?srcModelStrip(String(cur.sniff||cur.ask),who).text:'';
+ ticket.hint=srcModelTopic(cur,plan,sent.text,turn,who);
  ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
  ticket.scopeSession=!!(useV2&&session);
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
@@ -5951,7 +5982,19 @@ function srcTurnCommit(v,timing){
     reported. SrcFace.plan is the face's own count of the hits it would
     light, so a turn it would light nothing for does not start one. */
  if(window.SrcFace&&typeof window.SrcFace.read==='function')
-  srcTimingWork('faceMs',function(){window.SrcFace.read(v,{onlyHits:true});});
+  srcTimingWork('faceMs',function(){window.SrcFace.read(v,{onlyHits:true,fast:true});});
+ return true;}
+/* WORDS THAT BELONG TO THE TURN JUST TAKEN, 21 December: joined onto its row
+   and onto the entry, with no new turn, so the reply already asked for is not
+   cancelled (srcTurnCommit invalidates the model on every turn). False when
+   the last thing on the thread is not his own row, which means a reply has
+   landed and these words are a new turn after all. */
+function srcTurnJoin(v){
+ v=String(v||'').trim(); var row=SRC_CHAT[SRC_CHAT.length-1];
+ if(!v||!row||row.w!=='me'||row.scope||row.b!==ST_TEXT.length)return false;
+ ST_TEXT=ST_TEXT+' '+v; row.b=ST_TEXT.length; row.t=row.t+' '+v;
+ var ta=document.getElementById('sttext'); if(ta&&ta.value!==ST_TEXT)ta.value=ST_TEXT;
+ ST_PARSED=parseStory(ST_TEXT); stRefresh(); if(STV.draftT)stDraftSave();
  return true;}
 /* SEND, the typed door onto srcTurnCommit. */
 function srcChatSend(){
@@ -8273,9 +8316,18 @@ function stMic(){
      new word clears ST_EARLY_AGAIN and starts over); the second takes it. */
   if(ST_EARLY_OPEN.test(v)&&ST_EARLY_AGAIN!==v){ST_EARLY_AGAIN=v; ST_EARLY_T=setTimeout(early,ST_EARLY_OPEN_MS); return;}
   ST_EARLY_AGAIN='';
+  /* WORDS AFTER A TAKE ARE NOT A SECOND TURN, 21 December: this fired again
+     for the two words a person said after the take ("boss today" after "my
+     father called me in again"), filed them as a new turn, and srcTurnCommit
+     cancelled the reply that was already on its way. Measured: the model was
+     asked twice and the second answer began about 3 s after the first would
+     have. Every index in the open interim already has a take, so these words
+     are only the tail of that sentence. */
+  var stray=ST_LIVE_IDX.length>0&&ST_LIVE_IDX.every(function(x){return ST_REC_EARLY[x[0]]!=null;});
   ST_LIVE_IDX.forEach(function(x){ST_REC_EARLY[x[0]]=x[1];});
   ST_LIVE=''; ST_LIVE_IDX=[];
   if(!srcMicDoor(v))return;
+  if(stray&&(v.split(/\s+/).length<=SRC_LEFTOVER_MAX||srcTurnJoin(v)))return;
   var endpoint=speechEndEvent; speechEndEvent=null;
   var timing=srcTimingStart(endpoint); if(timing)timing.early=1;
   /* THE ACKNOWLEDGEMENT GOES FIRST, 19 December, speed: it used to wait for
@@ -8284,14 +8336,18 @@ function stMic(){
      themselves, so it needs nothing the save makes; srcNodAfter stops it if
      the turn just made turned out to be a quiet or safety turn. */
   srcTimingMark('transcriptFinal',timing); var nod=srcNodSay(v,timing); srcTurnCommit(v,timing); srcNodAfter(nod); stRenderKeep();};
- ST_REC.onresult=function(e){var fin='',live='',liveIdx=[];
+ ST_REC.onresult=function(e){var fin='',live='',liveIdx=[],late='';
   if(rec!==ST_REC||ST_HUSH)return;
   ST_MIC_HEARD=true;
   var hidAt=maskedRuns(ST_TEXT).length;
   for(var i=e.resultIndex;i<e.results.length;i++){
    var t=e.results[i][0].transcript, took=ST_REC_EARLY[i];
    if(took!=null){var ws=String(t||'').trim().split(/\s+/).filter(Boolean), rest=ws.slice(took).join(' ');
-    if(e.results[i].isFinal){ if(ST_REC_DONE[i])continue; ST_REC_DONE[i]=1; if(rest)fin+=(fin?' ':'')+rest; }
+    if(e.results[i].isFinal){ if(ST_REC_DONE[i])continue; ST_REC_DONE[i]=1;
+     /* the same defect through the final: two words the browser settled on
+        after the take are dropped, longer ones joined to the turn and never
+        a second one (srcTurnJoin) */
+     if(rest&&rest.split(/\s+/).length>SRC_LEFTOVER_MAX)late+=(late?' ':'')+rest; }
     else if(rest){ live+=(live?' ':'')+rest; liveIdx.push([i,ws.length]); }
     continue;}
    if(e.results[i].isFinal){ if(ST_REC_DONE[i])continue; ST_REC_DONE[i]=1; fin+=t; }
@@ -8300,6 +8356,7 @@ function stMic(){
      person (srcNodHeard, ui/srcnod.js) */
   if(fin.trim()&&srcNodHeard(fin))fin='';
   if(live.trim()&&srcNodHeard(live)){live='';liveIdx=[];}
+  if(late.trim()&&!srcNodHeard(late)&&srcMicDoor(late)&&!srcTurnJoin(late))fin+=(fin?' ':'')+late;
   ST_LIVE_IDX=liveIdx;
   /* THE DOOR, 18 November: a result that is no words, or is Source AI's own
      line said back, is not a turn. It is marked done above so the browser's
@@ -8725,10 +8782,26 @@ function srcApplyPeerCadence(audio,ticket,text,o){
    never collect the entire response or start a second synthesis on failure.
    All exits abort the reader/transport once. MediaSource is feature tested
    before the billable call. Test dependencies replace only the media host. */
+/* THE SILENCE AT THE HEAD OF A VOICE CLIP IS NOT PLAYED, 21 December. The
+   service pads a clip with up to a second of digital silence before the first
+   word (srcnod.js measured 0.05 to 1.0 s on twelve clips), and the reply
+   played every millisecond of it: dead air on the one stretch of the gap this
+   page could take back. The clip is decoded off line (sndClipLead, ui/
+   sound.js, the same read the nod's clips get) and the element moved to its
+   first sound; only forward, only while this element is still the voice, and
+   never past one second. */
+function srcVoiceSkipLead(a,buf){
+ if(typeof sndClipLead!=='function'||!buf)return;
+ Promise.resolve(sndClipLead(buf)).then(function(m){
+  if(!m||!m.sound||!(m.lead>=0.08)||SRC_VOICE.el!==a)return;
+  var lead=Math.min(m.lead,1);
+  try{if(a.currentTime<lead)a.currentTime=lead;}catch(e){}
+ }).catch(function(){});}
 function srcVoiceStreamMedia(result,deps){
  deps=deps||{};
  var ms=(deps.makeSource||function(){return new MediaSource();})();
  var url=(deps.makeUrl||function(x){return URL.createObjectURL(x);})(ms);
+ var head=[],headN=0,out=null;
  var reader=null,sb=null,closed=false,started=false,complete=false,total=0,fail=null,waiter=null,transportClosed=false;
  // a line asked to be kept for a repeat is handed back whole, only once it is complete
  var kept=typeof result.keep==='function'?[]:null;
@@ -8771,11 +8844,16 @@ function srcVoiceStreamMedia(result,deps){
     total+=part.value.byteLength;if(total>4*1024*1024)throw Error('audio stream too large');
     if(kept&&part.value.byteLength)kept.push(part.value);
     if(part.value.byteLength)await append(part.value);
+    /* the head of the clip, once enough of it is in to decode, goes to the
+       one who wants to skip its silence (srcVoiceSkipLead) */
+    if(head){head.push(part.value);headN+=part.value.byteLength;
+     if(headN>=24000){var h=head;head=null;
+      if(typeof out.lead==='function')try{var u=new Uint8Array(headN),o=0;h.forEach(function(c){u.set(c,o);o+=c.byteLength;});out.lead(u.buffer);}catch(e){}}}
    }
   }catch(e){failure();}
   finally{if(reader){try{reader.releaseLock();}catch(e){}reader=null;}if(complete)closeTransport();}
  }
- return {url:url,close:close,start:function(onFailure){
+ return out={url:url,close:close,start:function(onFailure){
   if(closed)return;fail=onFailure;
   if(ms.readyState==='open')void open();else ms.addEventListener('sourceopen',open);
  }};
@@ -9130,12 +9208,19 @@ function stSrcSpeak(line,o){
   if(!o.force&&ST_LISTEN&&ST_LIVE&&String(ST_LIVE).trim()){drop('talkedOver');return;}
   /* a line the device speaks lets the acknowledgement finish first (below),
      so "Yeah." is heard whole and the say-back follows it */
-  srcVoiceStop();
+  /* THE NOD IS NOT CUT, 21 December: a reply that arrived while "Okay." was
+     still playing stopped it mid word, which is the clipped sound the owner
+     heard as robotic. It plays out and the reply starts at its end (nodWait
+     below), a second at most. */
+  var nodEl=SRC_NOD.el&&!SRC_NOD.el.ended&&!SRC_NOD.el.paused?SRC_NOD.el:null;
+  srcVoiceStop(!!nodEl);
   /* A successful synthesis can still fail during local media setup.
      Release the previous hold and any newly allocated URL; a voice error
      must not strand the microphone or the caller's completion callback. */
   var url='', a, media=null;
-  try{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=new Audio(url);}
+  try{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=new Audio(url);
+   if(media)media.lead=function(buf){srcVoiceSkipLead(a,buf);};
+   else if(r.blob&&r.blob.size<=600000&&r.blob.arrayBuffer)r.blob.arrayBuffer().then(function(buf){srcVoiceSkipLead(a,buf);},function(){});}
   catch(e){
    try{if(media)media.close();else if(r.close)r.close();if(url)URL.revokeObjectURL(url);}catch(ignore){}
    stHush(false);
@@ -9195,7 +9280,13 @@ function stSrcSpeak(line,o){
   stHush(true);
   if(media)media.start(function(){if(SRC_VOICE.el===a&&a.onerror)a.onerror();});
   if(SRC_VOICE.el!==a)return;
-  start();
+  if(nodEl&&!nodEl.ended){
+   var begun=false, begin=function(){ if(begun)return; begun=true; clearTimeout(nodT);
+    ['ended','pause','error'].forEach(function(k){nodEl.removeEventListener(k,begin);});
+    if(SRC_VOICE.el===a&&seq===SRC_VOICE.seq)start(); };
+   var nodT=setTimeout(begin,1200);
+   ['ended','pause','error'].forEach(function(k){nodEl.addEventListener(k,begin);});
+  } else start();
   function start(){
   var pl;
   try{pl=a.play();}
@@ -9240,7 +9331,12 @@ var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
    a service that finalises sooner is never overtaken, its final is the turn
    exactly as before. ST_REC_EARLY maps a result index to the words already
    taken from it; ST_LIVE_IDX is which indices the open interim is made of. */
-var ST_EARLY_MS=900, ST_EARLY_OPEN_MS=1600, ST_EARLY_AGAIN='', ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
+/* 21 December, CQ speech to speech gap: 650 and 700, were 900 and 1600. The
+   technical director measured 3 to 5 s from the end of his sentence to the
+   first sound and 5 to 7 on a sentence left open. The unchanged words wait is
+   only safe this short because words after a take no longer restart the
+   reply (srcTurnJoin, SRC_LEFTOVER_MAX). */
+var ST_EARLY_MS=650, ST_EARLY_OPEN_MS=700, SRC_LEFTOVER_MAX=2, ST_EARLY_AGAIN='', ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
 /* A SIGN THAT HE WAS HEARD, 350 ms AFTER THE WORDS STOP CHANGING, 20 December,
    CQ felt speed. Measured in tests/talkheard.js against the build from before
    this: from the last interim word the page showed nothing at all until the
@@ -9280,7 +9376,7 @@ function stHeardArm(live){
    so those wait for the service's own final exactly as before. tests/
    srcconvo.js, group 3, holds the case: "I was thinking about what
    happened with my", a pause of 1.2 seconds, then "boss", one turn. */
-var ST_EARLY_OPEN=/\b(?:a|an|the|my|your|his|her|our|their|its|this|that|and|but|or|so|to|of|in|on|at|with|for|from|about|because|if|when|than|i|is|was|were|am|are|be|just|really|very|like|um|uh)$/i;
+var ST_EARLY_OPEN=/\b(?:a|an|the|my|your|his|her|our|their|its|and|but|or|to|of|in|on|at|with|for|from|about|because|if|when|than|i|were|am|are|be|just|really|very|like|um|uh)$/i;
 /* NEVER STOP A RECOGNISER STILL WAITING ON PERMISSION, 18 December. The first
    press starts the recogniser and asks for the greeting in the same breath;
    the greeting's audio came back 0.1 to 0.2 seconds later and stHush aborted
