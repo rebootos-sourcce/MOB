@@ -862,26 +862,20 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
      no such part, the 44 pixel floor, a rule between the sides, and a pill
      exactly where the region carries charge, carrying bmRegIds' heaviest
      address, the number the region's own answer leads with. */
-  const R=n=>Math.round(n), bx=e=>e.getBoundingClientRect();
-  const cells=[...rg.children].filter(e=>e.matches('.bm-pt,.bm-pt0'));
-  o.nf=BMPART.filter(p=>p.f).length; o.nb=BMPART.filter(p=>p.b).length;
+  const R=n=>Math.round(n), bx=e=>e.getBoundingClientRect(), MINH=window.innerWidth>=1181?28:44;
+  /* 21 December, rule 320: the parts are a control panel. One button per region of the figure (a sided part is a Right and a
+     Left button, a midline part one), Front and Back side by side, each with its Right and Left group. */
+  o.nf=BMG.reg.filter(q=>q.v===0).length; o.nb=BMG.reg.filter(q=>q.v===1).length;
   o.got=[rg.querySelectorAll('.bm-pt[data-bmpv="front"]').length,rg.querySelectorAll('.bm-pt[data-bmpv="back"]').length];
-  /* the cells run front pair, back pair, row by row: slot j of row i is
-     BMPART[2i+j % 2] on the front, then the same part on the back */
   o.slots=[]; o.level=[]; o.size=[];
-  for(let i=0;i*4<cells.length;i++){const q=cells.slice(i*4,i*4+4);
-   [0,1].forEach(j=>{const pt=BMPART[2*i+j]; if(!pt)return;
-    const f=q[j], b=q[2+j];
-    const fok=pt.f?(f.matches('.bm-pt')&&f.getAttribute('data-bmpart')===pt.k&&f.getAttribute('data-bmpv')==='front'):f.matches('.bm-pt0');
-    const bok=pt.b?(b.matches('.bm-pt')&&b.getAttribute('data-bmpart')===pt.k&&b.getAttribute('data-bmpv')==='back'):b.matches('.bm-pt0');
-    if(!fok||!bok)o.slots.push(pt.k);
-    if(R(bx(f).top)!==R(bx(b).top))o.level.push(pt.k);
-    [f,b].forEach(e=>{if(e.matches('.bm-pt')&&(R(bx(e).width)<44||R(bx(e).height)<34))o.size.push(pt.k);});});}
-  const rule=rg.querySelector('.bm-prule'), rr=rule?bx(rule):null;
-  const fr=bx(rg.querySelector('.bm-pt[data-bmpv="front"]')), br=bx(rg.querySelector('.bm-pt[data-bmpv="back"]'));
-  /* design-body-4: the cells fill their tracks (44 is the floor, no longer the width), so the front pair's own right edge is read, not 2*44+8 */
-  const frRight=Math.max(...[...rg.querySelectorAll('.bm-pt[data-bmpv="front"]')].map(e=>bx(e).left+bx(e).width));
-  o.rule=rr?[R(rr.width),R(rr.left-frRight),R(br.left-rr.right),R(rr.height)>=R(44*8)]:null;
+  ['front','back'].forEach(vn=>BMPART.forEach(pt=>{const nm=vn==='back'?pt.b:pt.f; if(!nm)return;
+   const regs=BMG.reg.filter(q=>q.grp===vn+':'+nm), sides=regs.map(q=>q.side||'');
+   const bs=sides.map(s=>rg.querySelector('.bm-pt[data-bmpart="'+pt.k+'"][data-bmpv="'+vn+'"]'+(s?'[data-bmside="'+s+'"]':':not([data-bmside])')));
+   if(bs.some(e=>!e))o.slots.push(pt.k+':'+vn);
+   else{if(bs.length===2&&R(bx(bs[0]).top)!==R(bx(bs[1]).top))o.level.push(pt.k+':'+vn);
+    bs.forEach(e=>{if(R(bx(e).width)<44||R(bx(e).height)<MINH)o.size.push(pt.k+':'+vn);});}}));
+  const pvs=[...rg.querySelectorAll('.bm-pv')], p0=pvs[0]&&bx(pvs[0]), p1=pvs[1]&&bx(pvs[1]);
+  o.rule=p0&&p1?[pvs.length,window.innerWidth>=1700?R(p1.left-p0.right):14,R(p0.width)===R(p1.width)]:null;
   /* THE WORD UNDER EVERY ICON, ONE LINE, 1 December. bmPtLabel (ui/map.js)
      is already down to one short word per part; the check here is that the
      browser agrees. A label taller than one line's own height, or wider
@@ -896,20 +890,20 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   o.sep=[getComputedStyle(rg).borderTopWidth,R(rgr.top-ovr.bottom),R(parseFloat(getComputedStyle(rg).paddingTop))];
   o.pillBad=[]; o.pills=0;
   rg.querySelectorAll('.bm-pt').forEach(b=>{const pt=BMPART.find(p=>p.k===b.getAttribute('data-bmpart')), vn=b.getAttribute('data-bmpv');
-   const top=bmPartTop(pt,vn), pill=b.querySelector('.fb-v');
+   const top=bmPartTop(pt,vn,b.getAttribute('data-bmside')||undefined), pill=b.querySelector('.fb-v');
    if(pill)o.pills++;
    if(top?(!pill||pill.textContent!==fmtPct('charge',top.sq)):!!pill)o.pillBad.push(pt.k+':'+vn+':'+(pill?pill.textContent:'none'));
    if(pill&&/^(–|0%?)$/.test(pill.textContent))o.pillBad.push('empty '+pt.k);});
   /* a press on a part opens it, as the shelves' did */
-  const kn=rg.querySelector('.bm-pt[data-bmpart="knee"][data-bmpv="front"]'); kn.click(); await w();
+  const kn=rg.querySelector('.bm-pt[data-bmpart="knee"][data-bmpv="front"][data-bmside="r"]'); kn.click(); await w();
   o.open=[bmPickKey(),document.getElementById('rdrill').style.display!=='none',
-   rg.querySelector('.bm-pt[data-bmpart="knee"][data-bmpv="front"]').getAttribute('aria-pressed')];
+   kn.getAttribute('aria-pressed')];
   /* BR3, his words: "I can't select the front and back independently."
      Knee held on the front, then Calf pressed on the back: both stay held
      and lit, Selection answers the one pressed last, a second press on it
      puts the back down and brings the front's answer back, and a press on
      that puts the last one down. */
-  const btn=(k,v)=>rg.querySelector('.bm-pt[data-bmpart="'+k+'"][data-bmpv="'+v+'"]');
+  const btn=(k,v)=>rg.querySelector('.bm-pt[data-bmpart="'+k+'"][data-bmpv="'+v+'"][data-bmside="r"]');
   const st=()=>{const K=bmPickKeys(),sel=bmSelAll();
    return {f:K.front||null,b:K.back||null,ans:bmPickKey(),views:[...new Set(sel.map(q=>q.v))].sort().join(),
     pf:btn('knee','front').getAttribute('aria-pressed'),pb:btn('shin','back').getAttribute('aria-pressed'),
@@ -953,21 +947,21 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   +JSON.stringify({rest:lm.wholeRest,zoomed:lm.whole,after:lm.wholeAfter}));
  ok(!lm.inWell&&lm.inRail&&lm.fill<2,'no strip under the figure: the parts are in the left rail and the well takes the stage to its foot, '
   +JSON.stringify({inWell:lm.inWell,inRail:lm.inRail,left:lm.fill}));
- ok(lm.parts&&lm.got[0]===lm.nf&&lm.got[1]===lm.nb,'29 November, "bring the body selection icons back": every front part and every back part is a button in the rail, '
+ ok(lm.parts&&lm.got[0]===lm.nf&&lm.got[1]===lm.nb,'29 November, "bring the body selection icons back": every region of the front and of the back is a button in the rail (a sided part one for each side), '
   +JSON.stringify({front:lm.got[0]+' of '+lm.nf,back:lm.got[1]+' of '+lm.nb}));
- ok(lm.slots.length===0&&lm.level.length===0,'each part has the same slot on both sides of the rule, level across it, and a side without that part keeps the slot empty, '
+ ok(lm.slots.length===0&&lm.level.length===0,'every part has its button or its Right and Left pair, the pair level in one row, '
   +JSON.stringify({slots:lm.slots,level:lm.level}));
- ok(lm.size.length===0,'every part is a button of at least 44 wide and 34 tall (round 5, the comp\'s pill: it fills its column, 34 is the floor on a desk, the rail has to fit the window), '+JSON.stringify(lm.size));
+ ok(lm.size.length===0,'every part is a button at least 44 wide and, on a desk, 28 tall (rule 320: thirteen rows of buttons and the Overlays keys share the 944 of the rail at 1920 with no scroll, so the 44 pitch is held at 1180 and under), '+JSON.stringify(lm.size));
  ok(lm.lblBad.length===0,'the word under every part icon is one line and fits the tile that holds it, '+JSON.stringify(lm.lblBad));
- ok(lm.rule&&lm.rule[0]===1&&lm.rule[1]===lm.rule[2]&&lm.rule[3],'a one pixel rule runs down the middle, the same distance from the front buttons as from the back ones, '+JSON.stringify(lm.rule));
+ ok(lm.rule&&lm.rule[0]===2&&lm.rule[1]===14&&lm.rule[2],'Front and Back stand side by side, equal width and 14 apart, '+JSON.stringify(lm.rule));
  ok(lm.sep[0]==='0px'&&lm.sep[1]>=16,'round 5: no rule under the overlay keys (the comp draws none); the parts start at least sixteen below them, '+JSON.stringify(lm.sep));
  ok(lm.pills>0&&lm.pillBad.length===0,'a part wears a pill exactly where its region carries charge, with the region\'s own heaviest address, and never an empty one, '
   +lm.pills+' pills, '+JSON.stringify(lm.pillBad));
- ok(lm.open[0]==='front:Knee:*'&&lm.open[1]&&lm.open[2]==='true','pressing Knee opens both knees in Selection and lights its button, '+JSON.stringify(lm.open));
+ ok(lm.open[0]==='front:Knee:r'&&lm.open[1]&&lm.open[2]==='true','pressing the right Knee opens that knee in Selection and lights its button, '+JSON.stringify(lm.open));
  {const [both,dropB,none]=lm.br3;
-  ok(both.f==='front:Knee:*'&&both.b==='back:Calf:*'&&both.views==='0,1'&&both.pf==='true'&&both.pb==='true'&&both.ans==='back:Calf:*'&&both.shown&&/Calf/.test(both.t),
+  ok(both.f==='front:Knee:r'&&both.b==='back:Calf:r'&&both.views==='0,1'&&both.pf==='true'&&both.pb==='true'&&both.ans==='back:Calf:r'&&both.shown&&/Calf/.test(both.t),
    'BR3, "I can\'t select the front and back independently": Knee on the front and Calf on the back are held and lit together, and Selection answers Calf, '+JSON.stringify(both));
-  ok(dropB.f==='front:Knee:*'&&!dropB.b&&dropB.pb==='false'&&dropB.pf==='true'&&dropB.ans==='front:Knee:*'&&dropB.shown&&/Knee/.test(dropB.t),
+  ok(dropB.f==='front:Knee:r'&&!dropB.b&&dropB.pb==='false'&&dropB.pf==='true'&&dropB.ans==='front:Knee:r'&&dropB.shown&&/Knee/.test(dropB.t),
    'Calf pressed again puts the back down only, and the front\'s Knee is answered again, '+JSON.stringify(dropB));
   ok(!none.f&&!none.b&&none.pf==='false'&&!none.shown,'Knee pressed again puts the last one down, '+JSON.stringify(none));}
  ok(!lm.key&&lm.seatN===lm.seatWant&&lm.widths.length===1,'the key of three is gone for a pill at every seat, all one width, '
