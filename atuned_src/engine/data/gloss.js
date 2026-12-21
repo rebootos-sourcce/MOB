@@ -260,7 +260,7 @@ var UNPACK_BASE={
     on a surface to move. "Source AI" is not an older internal name, it is his
     own name for the voice and the mark (srcMark, ui/storyui.js), and renaming
     it would be a ruling of his, not a display sweep. */
- 'seekq':'SeekQ is how Source AI reads you, saying only what your own words back up and never bringing back a guess you said no to.',
+ 'seekq':'SeekQ is how SeaQ reads you, saying only what your own words back up and never bringing back a guess you said no to.',
  /* UP AND DOWN ON THE RELEASE, 1 December. The caption under the release's
     row said these two in print; he struck it, so they are reached here, on
     hover and tap, beside CQ and DQ, which already were. */
@@ -496,7 +496,7 @@ var UNPACK_BASE={
  /* THE TALK TEST PANEL, 18 December (ui/talktest.js): three fixed sentences
     sent to the written reply model, each with one more layer on, so a fault
     can be pinned to the layer that adds it. The tt family is its result rows. */
- 'talk test':'Talk test sends one fixed sentence to the model behind Source AI and plays the answer, so you can hear it is working.',
+ 'talk test':'Talk test sends one fixed sentence to the model behind SeaQ and plays the answer, so you can hear it is working.',
  'plain model':'Plain model asks the model hello, can you hear me, with no rules and no checks around it.',
  'with rules':'With rules asks the same hello under the safety rules alone, with no claims check.',
  'full route':'Full route sends I feel tight in my chest when she goes quiet through the same path Talk uses, every check on.',

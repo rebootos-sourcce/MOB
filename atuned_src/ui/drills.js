@@ -1393,7 +1393,7 @@ function kbGap(){
    from: the house tip says "from your words and your reading", and a
    definition of Scarcity is written from neither, so printing that tip here
    would be the mark telling a person something false about itself. */
-var KB_SAID_TIP='Source AI wrote this line from what the instrument holds about this one thing. It is not quoted from the book.';
+var KB_SAID_TIP='SeaQ wrote this line from what the instrument holds about this one thing. It is not quoted from the book.';
 function kbSaid(t,composed){
  if(!(typeof kbAnsOn==='function'&&kbAnsOn()))return '';
  if(!t)return kbGap();

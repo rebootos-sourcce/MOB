@@ -63,7 +63,7 @@ var STK_SAY={key:'', phase:'idle', seq:0, vseq:0, playing:false, line:'', live:'
    safety door (nothing escalates, Emmy's 17 October ruling), and the
    "getting ready" line is taken down when the first audio plays, but only if
    it is still the line on screen, so it never removes someone else's. */
-var FSAY_WAIT_SAY='Source AI is getting ready to speak.';
+var FSAY_WAIT_SAY='SeaQ is getting ready to speak.';
 var FSAY_BUSY_SAY='Still getting ready. Press again once it speaks to stop it.';
 /* a second press inside this long of a request going out, with no audio yet,
    is the same press said twice and is told so; after it a press stops, and
@@ -452,7 +452,7 @@ function fieldSayPress(){
  if(!r){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
  var ab=fieldSayAbout(r);
  if(!ab){ status('Pick an address or a pattern first.','fail'); return; }
- if(typeof authVoice!=='function'){ status('Source AI cannot speak in this build.','fail'); return; }
+ if(typeof authVoice!=='function'){ status('SeaQ cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
  if(why){ status(why,'fail'); return; }
  /* said before the selection is drawn, not after: insDoor and insRefresh
@@ -499,12 +499,12 @@ function fieldSayHelloPaint(){
  document.querySelectorAll('.sum-hello').forEach(function(b){
   if(!fieldSayIsRailButton(b)){ if(b.hasAttribute('data-fsay')){ b.removeAttribute('data-fsay'); b.removeAttribute('aria-pressed');
     b.setAttribute('aria-label','SeaQ'); b.setAttribute('data-tip-k','SeaQ');
-    b.setAttribute('data-tip','Opens Source AI on Discover, where you speak and she answers.'); }
+    b.setAttribute('data-tip','Opens SeaQ on Discover, where you speak and she answers.'); }
    return; }
   b.setAttribute('data-fsay',busy?(STK_SAY.phase==='listen'?'listen':'speak'):'idle');
   b.setAttribute('aria-pressed',String(live));
   b.setAttribute('aria-label','SeaQ'); b.setAttribute('data-tip-k','SeaQ');
-  b.setAttribute('data-tip',busy?'Stop.':'Source AI reads this aloud, then listens.');});}
+  b.setAttribute('data-tip',busy?'Stop.':'SeaQ reads this aloud, then listens.');});}
 function fieldSayLeave(){
  fieldSayHold(); fieldSayHelloPaint();}
 

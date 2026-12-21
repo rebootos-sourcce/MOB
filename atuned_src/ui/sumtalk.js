@@ -109,20 +109,20 @@ function sumTalkBtn(r){
  sumTalkSync();
  var st=sumTalkState(r||computeSeen());
  /* the symbol first, its meaning on hover and tap in one short sentence */
- var L={idle:['Talk to Source AI','Talk with Source AI about this reading.'],
-  speak:['Stop Source AI','Stop.'],
+ var L={idle:['Talk to SeaQ','Talk with SeaQ about this reading.'],
+  speak:['Stop SeaQ','Stop.'],
   listen:['Listening. Press to stop.','Stop.'],
-  unread:['Talk to Source AI','Nothing read yet. Record a story, then press this again.'],
-  show:['Talk to Source AI','A worked example shows every reading and runs nothing.'],
-  off:['Talk to Source AI',srcVoiceWhyNot()||'Source AI cannot speak in this build.'],
-  limit:['Talk to Source AI','The voice has reached today\'s limit.']}[st];
+  unread:['Talk to SeaQ','Nothing read yet. Record a story, then press this again.'],
+  show:['Talk to SeaQ','A worked example shows every reading and runs nothing.'],
+  off:['Talk to SeaQ',srcVoiceWhyNot()||'SeaQ cannot speak in this build.'],
+  limit:['Talk to SeaQ','The voice has reached today\'s limit.']}[st];
  var grey=st==='unread'||st==='show'||st==='off'||st==='limit';
  /* pressed only once the voice is really playing, or the microphone really
     open: a control never claims the voice started before it has */
  var on=(st==='speak'&&SUM_TALK.playing)||st==='listen';
  return '<button type="button" class="sum-talk" id="sumtalkb" data-talk="'+st+'"'+(grey?' aria-disabled="true"':'')
-  +' aria-pressed="'+on+'" aria-label="'+esc(L[0])+'" data-tip-k="Source AI" data-tip="'+esc(L[1])+'">'
-  +SUM_TALK_SVG+'<span>Source AI</span></button>';}
+  +' aria-pressed="'+on+'" aria-label="'+esc(L[0])+'" data-tip-k="SeaQ" data-tip="'+esc(L[1])+'">'
+  +SUM_TALK_SVG+'<span>SeaQ</span></button>';}
 /* Source AI's rows wear her mark and her colour (the 15 November ruling), the
    person's are upright and in the ink, and what is being heard shows plain */
 function sumTalkPanel(){
@@ -185,7 +185,7 @@ function sumTalkPress(){
  var r=computeSeen();
  if(r.unread){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
  if(showRefuse('talk'))return;
- if(typeof authVoice!=='function'){ status('Source AI cannot speak in this build.','fail'); return; }
+ if(typeof authVoice!=='function'){ status('SeaQ cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
  if(why){ status(why,'fail'); return; }
  /* one recogniser on the page: the well's and the Journal's Talk stop through
@@ -219,7 +219,7 @@ function sumTalkSpeak(line,listen){
    if(listen&&vseq===SRC_VOICE.seq&&stkSayCanHear())sumTalkListen(seq); else sumTalkIdle(); }});}
 function sumTalkListen(seq){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec;
- try{ rec=new SR(); }catch(e){ sumTalkIdle(); status('Recording could not start. Press Source AI to try again.','fail'); return; }
+ try{ rec=new SR(); }catch(e){ sumTalkIdle(); status('Recording could not start. Press SeaQ to try again.','fail'); return; }
  rec.continuous=true; rec.interimResults=true; rec.lang='en-US';
  var done={};
  var wait=function(){ clearTimeout(SUM_TALK.t); SUM_TALK.t=setTimeout(function(){ if(seq===SUM_TALK.seq)sumTalkIdle(); },STK_SAY_WAIT); };
@@ -235,13 +235,13 @@ function sumTalkListen(seq){
   SUM_TALK.live=live; sumTalkPaint();};
  rec.onerror=function(e){ if(seq!==SUM_TALK.seq)return; var code=(e&&e.error)||'unknown';
   if(code==='no-speech'||code==='aborted')return;
-  sumTalkIdle(); stMicSay(code,'Source AI');};
+  sumTalkIdle(); stMicSay(code,'SeaQ');};
  /* the browser ends a continuous recording on its own; while the button
     still says Listening that end is the browser's, so it starts again */
  rec.onend=function(){ if(seq!==SUM_TALK.seq||SUM_TALK.rec!==rec)return;
   try{ rec.start(); }catch(e){ sumTalkIdle(); }};
  SUM_TALK.phase='listen'; SUM_TALK.live=''; SUM_TALK.rec=rec;
- try{ rec.start(); }catch(e){ SUM_TALK.rec=null; sumTalkIdle(); status('Recording could not start. Press Source AI to try again.','fail'); return; }
+ try{ rec.start(); }catch(e){ SUM_TALK.rec=null; sumTalkIdle(); status('Recording could not start. Press SeaQ to try again.','fail'); return; }
  wait(); sumTalkPaint();}
 /* WHAT WAS HEARD. Stop is the whole utterance (stkSayIntent, the one matcher
    the well uses), anything else is answered from the closed set, and every

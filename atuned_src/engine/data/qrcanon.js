@@ -302,5 +302,5 @@ const QR_CUE={
  anger:['stuck'],
  unworthiness:['not good enough']};
 /* what the mark says on hover and tap, one sentence each */
-const QR_GEN_TIP='Source AI wrote this line from the Quick Release rules. Lines without the mark are from the Quick Release set.';
-const QR_GEN_TIP_YOU='Source AI wrote this line from the Quick Release rules, around words you typed.';
+const QR_GEN_TIP='SeaQ wrote this line from the Quick Release rules. Lines without the mark are from the Quick Release set.';
+const QR_GEN_TIP_YOU='SeaQ wrote this line from the Quick Release rules, around words you typed.';
