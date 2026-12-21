@@ -144,7 +144,13 @@ const FB_LAYERS=[
  {k:'archetypes',g:'run',nm:'Archetypes',ic:fbFlay('archetypes'),
   tip:'The twelve archetypes, each set at the assemblage point it runs through.'},
  {k:'domains',g:'before',nm:'Domains',ic:fbFlay('domains'),
-  tip:'The nineteen blueprint domains: what you were born with, before any of it.'}];
+  tip:'The nineteen blueprint domains: what you were born with, before any of it.'},
+ /* MASKS, ON THE LAYER ROW ONLY, 21 December: FB_OFFBAR keeps it off the
+    glass bar, so the bar's circles are the ones he has already ruled on.
+    The word, the mark and the words of meaning are the Body's own
+    (BMOVL.masks, ui/map.js) and this row's, so one concept keeps one mark. */
+ {k:'masks',g:'before',nm:'Masks',ic:'M4 7.5h16v4.5a8 8 0 01-16 0zM8.2 11.4h2.6M13.2 11.4h2.6',
+  tip:'A mask is a way of showing up that you grow into, such as Child or Teen. Each arc is one mask at its weight.'}];
 var FB_BYK={}; FB_LAYERS.forEach(function(l){FB_BYK[l.k]=l;});
 /* three clusters, kept apart by space alone. The names are for the folded
    panel and for a screen reader; the full row shows no words. */
@@ -280,7 +286,7 @@ var FB=null, FB_PANEL=null, FB_MENU=null, FB_FOLD=null, FB_SAY=null, FB_ZOOM=nul
    key, the tooltip and FB_BYK all stay, so a press anywhere else that names
    the layer still has its words. Whether he also wants the two drawn off
    the picture is not in his words, and is asked on the round's report. */
-const FB_OFFBAR={seats:1,stories:1};
+const FB_OFFBAR={seats:1,stories:1,masks:1};
 function fbCluster(g,label){
  var c=document.createElement('div'); c.className='fb-grp';
  c.setAttribute('role','group'); c.setAttribute('aria-label',g.nm);
@@ -292,7 +298,7 @@ function fbCluster(g,label){
 /* A PINNED THING WHOSE LAYER HAS GONE OFF IS LET GO, or the rest of the web
    would stay dimmed around something no longer drawn */
 const FB_PINK={node:'addresses',seat:'seats',law:'laws',gate:'gates',atom:'stories',fet:'fetters',
- sab:'saboteurs',cx:'complexes',hy:'hyper',sup:'character',arch:'archetypes',dom:'domains'};
+ sab:'saboteurs',cx:'complexes',hy:'hyper',sup:'character',arch:'archetypes',dom:'domains',mk:'masks'};
 function fbUnpin(){var p=S.pin;if(!p)return;
  var k=FB_PINK[p.kind]||(p.sq!==undefined&&p.b?'addresses':null);
  if(k&&!layerOn(k))S.pin=null;}
@@ -469,18 +475,15 @@ function fbEnter(){
    Pressed means the layer is drawn. A rung the plan cannot see is locked
    exactly as the bar's circle is (ui/lock.js).
 
-   MASKS IS PRESENT AND INERT, rule 131, his words: "Keep the mask button. I
-   don't think masks are wired up, so I may end up removing that, but keep
-   the mask button there for now." There is no Masks layer on the Field: the
-   masks are drawn on the Body's figure (bmDrawMasks, ui/map.js), and a
-   press here that turned them on there would change nothing a person could
-   see on this screen, rule 128. So it is aria-disabled, never pressed, and
-   says so on hover and on a held press. data-lb and not data-fb, because
+   MASKS WAS HELD INERT UNDER RULE 131 AND IS LIVE NOW, 21 December. His
+   words then: "keep the mask button there for now", because no Masks layer
+   existed on the Field. He reads an inert last button as a bug: "no masks
+   drawn on the field, nothing in the Insight panel". The wheel draws the
+   masks ring again (ui/wheel.js, lay('masks')), so it is a layer like the
+   other five and a press is fbToggle. data-lb and not data-fb, because
    every gate that reaches for the bar's circles by [data-fb] must still
    find the bar's. ---- */
-const LB_KEYS=['fetters','saboteurs','complexes','hyper','character'];
-const LB_MASKS={nm:'Masks',ic:'M4 7.5h16v4.5a8 8 0 01-16 0zM8.2 11.4h2.6M13.2 11.4h2.6',
- tip:'A mask is a way of showing up that you grow into, such as Child or Teen. Masks are drawn on the Body, not yet on the Field.'};
+const LB_KEYS=['fetters','saboteurs','complexes','hyper','character','masks'];
 var LB_ROW=null;
 function lbButton(k,l){
  var b=document.createElement('button'); b.type='button'; b.className='lb';
@@ -495,13 +498,11 @@ function lbButton(k,l){
   var b=lbButton(k,l); b.setAttribute('aria-pressed','true');
   b.addEventListener('click',function(){fbToggle(k);});
   LB_ROW.appendChild(b);});
- var m=lbButton('masks',LB_MASKS); m.setAttribute('aria-disabled','true');
- LB_ROW.appendChild(m);
  en.parentNode.insertBefore(LB_ROW,en.nextSibling);})();
 function lbPaint(on){
  if(!LB_ROW)return;
  LB_ROW.querySelectorAll('[data-lb]').forEach(function(b){
-  var k=b.getAttribute('data-lb'); if(k==='masks')return;
+  var k=b.getAttribute('data-lb');
   b.setAttribute('aria-pressed',String(!!on[k]));
   var lg=lockFor(k); if(lg)lockApply(b,lg,{corner:true}); else lockClear(b);});}
 
