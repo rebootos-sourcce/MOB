@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v513 c9f20c24a 2026-12-21 15:09"><head><meta charset="utf-8">
+<html lang="en" data-build="v5105 53656f0ba 2026-12-21 15:27"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -92068,7 +92068,7 @@ function srcRecognitionEvent(rec,event){
  t.seen[event]=true;SRC_TIMING.recognition.push({event:event,ms:now-t.at});
  if(SRC_TIMING.recognition.length>80)SRC_TIMING.recognition.shift();
 }
-var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio"];
+var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio","responseHeaders","lineChecked","textShown"];
 var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
 /* WHICH DOOR AND WHICH START, R04 P0-02. The baseline asks for typed and
    spoken, warm and cold, and every sample this ring held was spoken: the one
@@ -92096,6 +92096,7 @@ function srcTimingMark(name,sample){
   var clean={};
   SRC_TIMING_MARKS.concat(SRC_TIMING_WORK,SRC_TIMING_TAGS).forEach(function(k){if(srcTimingValid(a[k]))clean[k]=a[k];});
   SRC_TIMING.samples.push(clean);
+  if(typeof talkTimingFiled==='function')talkTimingFiled(clean);
   if(SRC_TIMING.samples.length>40)SRC_TIMING.samples.shift();
   SRC_TIMING.active=null;
  }
@@ -92604,12 +92605,14 @@ function srcModelLand(ticket,mt,r){
    if(!ticket.tries&&ticket.retry&&srcModelAsk(row,row.mk,ticket.retry.turn,ticket.retry.plan,1))return;
    row.tq=row.q; row.q=SRC_FRIEND_NEUTRAL; row.mq=SRC_FRIEND_NEUTRAL; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
+ srcTimingMark('lineChecked',ticket.timing);
  if(row.q)srcTimingMark('approvedText',ticket.timing);
  // The guided log records only a local fallback actually delivered, never a
  // suggested question displaced by the negotiated autonomous reply.
  if(row.mRecovery&&!row.mq&&row.mGuide&&row.ask&&row.q.indexOf(row.ask)>=0)
   srcLog(row.mGuide.why,row.mGuide.seat);
  srcPaint();
+ srcTimingMark('textShown',ticket.timing);
  /* spoken now, the line on the screen, where the offline line would have
     been spoken the moment the row was noted */
  var t2=ST_WANT_LISTEN&&!STV.typed?srcPeerVoiceTicket(row):null;
@@ -132348,6 +132351,12 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
   if(token)h.Authorization='Bearer '+token;
   if(extraHeaders)Object.keys(extraHeaders).forEach(function(k){h[k]=extraHeaders[k];});
   var req;
+  /* THE TALK TIMING READOUT'S HEADERS STAMP (ui/talktiming.js), 21 December.
+     The sample is taken here, at dispatch, and handed back when the headers
+     arrive, so a superseded turn's late answer stamps its own sample and is
+     refused by srcTimingMark once it is no longer the active one, instead of
+     landing a stamp in the newer turn's row ahead of that turn's own request. */
+  var tsamp=/\/talk\/reply$/.test(path)&&typeof SRC_TIMING!=='undefined'?SRC_TIMING.active:null;
   /* credentials omit: the session is the bearer header and nothing else, so no
      cookie of any host's is ever sent along with it. */
   try{ req=fetch((base===undefined?AUTH_API:base)+path,{method:method, headers:h,
@@ -132358,6 +132367,7 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
      in front of the Worker is HTML with a real status, and res.json() on it
      would throw away the status along with the page. */
   req.then(function(res){
+    if(tsamp)srcTimingMark('responseHeaders',tsamp);
     if(blob&&res.ok)return res.blob().then(function(b){ return {ok:true, status:res.status, body:b}; },
      function(){ return {ok:false, status:res.status, body:null}; });
     return res.text().then(function(t){
@@ -132894,12 +132904,15 @@ function authMvpaTake(){
 function authMvpaGo(body){
  if(typeof planOwnerSet!=='function')return;
  var owner=!!body&&body.owner===true, was=planOwnerOn();
- if(!owner){ if(was){ planOwnerSet(false); if(typeof render==='function')render(); } AUTH_MVPA=false; return; }
+ if(!owner){ if(was){ planOwnerSet(false); if(typeof render==='function')render(); if(typeof talkTimingSync==='function')talkTimingSync(); } AUTH_MVPA=false; return; }
  if(!AUTH_MVPA&&!was)return;
  AUTH_MVPA=false;
  if(was)return;
  planOwnerSet(true);
- if(typeof render==='function')render();}
+ if(typeof render==='function')render();
+ /* the owner's timing readout (ui/talktiming.js) opens with the route and
+    closes with it, on the server's word like everything else here */
+ if(typeof talkTimingSync==='function')talkTimingSync();}
 AUTH_MVPA=authMvpaTake();
 /* typed into the bar of a page already open, which fires no boot check, so
    the session is the one this visit already holds */
@@ -135380,6 +135393,130 @@ function ttSpeak(k,r){
  r.voice=said?'playing':'not spoken'; ttDraw();}
 
 try{window.__at&&window.__at('ui/talktest.js');}catch(e){}
+/* ============================================================
+   THE TALK TIMING READOUT. 21 December, the owner's order: it takes seven
+   seconds from the end of a sentence to an answer and nobody could say which
+   stage the seconds were in. "Run your tests ... reverse engineer all the
+   steps and identify where the issues are."
+
+   WHAT IT IS. A table, one row per Talk turn, one column per stage, each cell
+   the milliseconds since the stage before it, and one line above it that says
+   the number he feels: from the moment he finished, to the moment he heard the
+   answer. Nine stamps a turn, all performance.now() on this page:
+
+     speech ended   the recogniser's speech end event when it reported one,
+                    else its final result (the same silence timer fires it)
+     request sent   srcModelAsk handed the turn to the network
+     headers        the response status line arrived (ui/auth.js authCall)
+     reply taken    the reply body was read and parsed (srcModelLand)
+     line checked   the friend door's cut and srcLineOk finished
+     text shown     srcPaint had drawn the line
+     voice started  the first sound of the spoken reply
+     voice ended    the last sound
+     mic re-armed   the recogniser was started again (stMicGo)
+
+   IT DOES NOT TAKE ITS OWN STAMPS. srcTimingMark (ui/storyui.js) has stamped
+   the turn since 12 December, for the latency baseline, and filed it once the
+   turn is over. This file lists three more marks on that same ring (headers,
+   line checked, text shown) and reads the filed sample through the one call
+   srcTimingMark makes, talkTimingFiled. A second stopwatch beside the first
+   would disagree with it, which is a measurement tool lying, the failure this
+   repository has already been bitten by twice.
+
+   WHO SEES IT. Nobody, unless the address carries ?timing=1 or the owner's
+   route (#mvpa, ui/auth.js authMvpaGo, the server's word that this is the
+   owner) has switched full access on for this visit. Without either, no
+   element is created, nothing is drawn and nothing is read off the page. It
+   makes no request and holds only numbers: no words, no audio, no code of the
+   device, no account. The engine is untouched, this is the host's half.
+
+   THE LAST TWENTY TURNS live in memory and in sessionStorage, so a reload
+   during a test keeps the table. Storage can throw (a private window, blocked
+   site data), so every read and write is inside a try, and a page that cannot
+   keep them still shows them.
+
+   A DEV DRILL, NOT A SURFACE. The labels are the stage names and nothing else:
+   no sentence says how a number was made or what to do about it, which is
+   what tests/nocaption.js holds for every surface a person reads.
+   ============================================================ */
+var TALKT_KEY='source.talktiming', TALKT_MAX=20;
+/* the nine stamps in the order a turn passes them, each with the short name the
+   table prints. speech ended is read as one of two sources by talktStamps */
+var TALKT_NAMES=['speech ended','request sent','headers','reply taken','line checked','text shown','voice started','voice ended','mic re-armed'];
+function talktNum(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0;}
+function talktRowOk(r){
+ return !!r&&Array.isArray(r.t)&&r.t.length===TALKT_NAMES.length&&r.t.every(function(v){return v===null||talktNum(v);});}
+function talktLoad(){
+ try{
+  var a=JSON.parse(sessionStorage.getItem(TALKT_KEY)||'[]');
+  return Array.isArray(a)?a.filter(talktRowOk).slice(-TALKT_MAX):[];
+ }catch(e){return [];}}
+var TALKT_ROWS=talktLoad();
+function talktSave(){try{sessionStorage.setItem(TALKT_KEY,JSON.stringify(TALKT_ROWS));}catch(e){}}
+/* a filed sample, as the nine stamps. A stamp the turn never reached is null,
+   which is how a typed turn (never spoken) and a device line (no request) read
+   as shorter rows and not as zeros */
+function talktStamps(s){
+ var ended=talktNum(s.speechEndEvent)?s.speechEndEvent:s.finalEvent;
+ return [ended,s.modelDispatch,s.responseHeaders,s.modelResult,s.lineChecked,s.textShown,s.firstAudio,s.audioEnd,s.listeningReady]
+  .map(function(v){return talktNum(v)?Math.round(v*10)/10:null;});}
+function talkTimingFiled(sample){
+ if(!sample)return;
+ TALKT_ROWS.push({t:talktStamps(sample),typed:sample.typed?1:0});
+ while(TALKT_ROWS.length>TALKT_MAX)TALKT_ROWS.shift();
+ talktSave();
+ talkTimingSync();}
+function talkTimingRows(){return TALKT_ROWS.slice();}
+/* THE FLAG. The address, read each time and never remembered, so removing it
+   removes the panel on the next sync; or the owner's route, which is page
+   memory and ends with the visit */
+function talkTimingOn(){
+ try{
+  if(/[?&]timing=1(?:&|$)/.test(String(location.search||'')))return true;
+  return typeof planOwnerOn==='function'&&planOwnerOn()===true;
+ }catch(e){return false;}}
+/* the one number he feels, from the last turn that was heard */
+function talkTimingSummary(){
+ for(var i=TALKT_ROWS.length-1;i>=0;i--){
+  var t=TALKT_ROWS[i].t;
+  if(t[0]!==null&&t[6]!==null&&t[6]>=t[0])return 'You finished -> heard answer: '+((t[6]-t[0])/1000).toFixed(1)+' s';
+ }
+ return 'You finished -> heard answer: none yet';}
+/* the cell for stage k: milliseconds since the nearest stamp before it, blank
+   where the turn never got there */
+function talktCell(t,k){
+ if(t[k]===null)return '';
+ for(var j=k-1;j>=0;j--)if(t[j]!==null)return String(Math.round(t[k]-t[j]));
+ return '';}
+function talktEsc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function talkTimingHtml(){
+ var h='<div style="font-weight:700;margin-bottom:6px">'+talktEsc(talkTimingSummary())+'</div>'
+  +'<table style="border-collapse:collapse;width:100%"><thead><tr><th style="text-align:left;padding:2px 6px">#</th>';
+ for(var k=1;k<TALKT_NAMES.length;k++)h+='<th style="text-align:right;padding:2px 6px;font-weight:500">'+talktEsc(TALKT_NAMES[k])+'</th>';
+ h+='</tr></thead><tbody>';
+ TALKT_ROWS.forEach(function(r,i){
+  h+='<tr><td style="padding:2px 6px">'+(i+1)+(r.typed?' typed':'')+'</td>';
+  for(var k=1;k<TALKT_NAMES.length;k++)h+='<td style="text-align:right;padding:2px 6px">'+talktCell(r.t,k)+'</td>';
+  h+='</tr>';});
+ return h+'</tbody></table>';}
+/* the panel is made the first time it is wanted and removed when it is not, so
+   a page without the flag never holds the element at all */
+function talkTimingSync(){
+ if(typeof document==='undefined'||!document.body)return;
+ var el=document.getElementById('talktiming');
+ if(!talkTimingOn()){if(el&&el.parentNode)el.parentNode.removeChild(el);return;}
+ if(!el){
+  el=document.createElement('div'); el.id='talktiming';
+  el.setAttribute('data-dev','talk timing');
+  el.style.cssText='position:fixed;right:12px;bottom:12px;z-index:99999;max-width:min(94vw,760px);max-height:46vh;overflow:auto;'
+   +'background:rgba(18,18,20,.94);color:#ececec;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:8px;';
+  document.body.appendChild(el);}
+ el.innerHTML=talkTimingHtml();}
+if(typeof document!=='undefined'){
+ if(document.body)talkTimingSync();
+ else if(typeof addEventListener==='function')addEventListener('DOMContentLoaded',talkTimingSync);}
+
+try{window.__at&&window.__at('ui/talktiming.js');}catch(e){}
 /* ============================================================
    THE PAYWALL. Mockup five, flat cards, second cut, built into the app.
 
@@ -148162,5 +148299,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011572986"></div>
+<div id="eof" hidden data-len="011581245"></div>
 </body></html>
