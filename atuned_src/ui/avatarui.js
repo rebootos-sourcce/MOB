@@ -2870,9 +2870,9 @@ function avsRead(st){
  if(!whole){
   var o=avsSegs({kind:'seat',nm:st.seat},r);
   if(!o)return {pages:[], close:''};
-  var four=['what','how','behaviour','mechanic'].map(function(g){return avsClean(avsReg(o,g));}).filter(Boolean);
-  var hm=avsReg(o,'how').filter(function(s){return s.kind==='mine';})[0];
-  return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:hm?hm.text:''};}
+  /* SD1: the mechanic keeps its first three sentences, so the four registers and seven cards fit the plate at 1920; the SeaQ closing line (it carried an icon) is not on a point's page, Insight is text */
+  var four=['what','how','behaviour','mechanic'].map(function(g){var sg=avsReg(o,g); return avsClean(g==='mechanic'?sg.filter(function(s){return s&&s.text&&s.speak!==false&&s.kind!=='gap';}).slice(0,3):sg);}).filter(Boolean);
+  return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:''};}
  var day=avsDaily(r);
  /* the closing line is not on this page: four paragraphs fill the plate at 1920 and a fifth line would run under the dots */
  P.push({k:'running',paras:day.map(function(d){return d.h;}),day:day,title:avdyTitle()});
@@ -2884,6 +2884,49 @@ function avsRead(st){
  P.push({k:'blueprint',paras:[parts[0]]});
  P.forEach(function(p,i){p.nm=AVS_PAGES[i][1]; p.tip=AVS_PAGES[i][2];});
  return {pages:P, close:close};}
+/* THE SEAT VIEW'S CARDS, SD1. What is asked of a point, as it stands: the goals
+   (the lines of the avatar the person stated, whose seat the engine resolves),
+   the challenges the Ritual page holds there (ritChallenge) and the laws seated
+   at the point with where each stands. Real records only, nothing made up for a
+   seat that has none: such a seat has no cards and no heading. Two lines each, a
+   name and one line under it; a seat colour dot only where something is off (a
+   goal not passing, a shut law). The first seven. */
+var AVS_CARD_MAX=7;
+function avsCards(b){
+ var out=[];
+ try{(typeof avRows==='function'?avRows():[]).forEach(function(x){
+  if(avSeatOf(x)!==b||!x.pair)return;
+  var ok=!!(x.gap&&x.gap.clear), nm=String(x.pair.be||'').replace(/\.$/,'');
+  out.push({kind:'Goal',nm:nm,sub:ok?'Passing':'Not passing yet',off:!ok,full:'This is a line of the avatar you stated. '+(ok?'It is passing.':'It is not passing yet.')});});}catch(e){}
+ try{if(typeof ritChallenge==='function')ritChallenge({}).forEach(function(c){
+  if(c.b!==b)return;
+  out.push({kind:'Challenge',nm:c.nm,sub:c.act,off:false,full:c.act+(c.who?' This works '+c.who+'.':'')});});}catch(e){}
+ try{if(typeof SI!=='undefined')SI.forEach(function(l){
+  if(l.b!==b)return;
+  var rd=typeof insLawRead==='function'?insLawRead(l.nm):true, w=rd?insLawWord(S.law[l.nm]):'not read yet';
+  out.push({kind:'Law',nm:l.nm,sub:w.charAt(0).toUpperCase()+w.slice(1),off:w==='shut',full:'The law of '+String(l.nm).toLowerCase()+' is seated at this point. '+(rd?'It reads '+w+'.':'It is not read yet.')});});}catch(e){}
+ return out.slice(0,AVS_CARD_MAX);}
+function avsCardsHTML(b){
+ var C=avsCards(b); AVS.cards=C;
+ if(!C.length)return '';
+ return '<div class="avs-cards" role="list" aria-label="Challenges and goals">'+C.map(function(c,i){
+  return '<button type="button" class="avs-card" role="listitem" data-avcard="'+i+'">'
+   +'<span class="avs-cn">'+(c.off?'<i class="avs-od" style="background:'+seatCol(b)+'"></i>':'')+esc(c.nm)+'</span>'
+   +'<span class="avs-cs">'+esc(c.sub)+'</span></button>';}).join('')+'</div>';}
+function avsCardOpen(i){
+ var c=(AVS.cards||[])[i], stg=document.getElementById('stage'); if(!c||!stg||document.getElementById('avcardpop'))return;
+ var d=document.createElement('div'); d.id='avcardpop'; d.className='avq-scrim'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label',c.nm);
+ d.innerHTML='<div class="avq-card"><div class="avq-hd"><b>'+esc(c.kind)+'</b></div><p class="avq-q">'+esc(c.nm)+'</p><p class="avs-cf">'+esc(c.full)+'</p>'
+  +'<div class="avq-act"><button type="button" class="btn pri" data-avcardx>Close</button></div></div>';
+ stg.appendChild(d); AVS.cardAt=i;
+ d.onclick=function(e){if(e.target===d||(e.target.closest&&e.target.closest('[data-avcardx]')))avsCardClose();};
+ var x=d.querySelector('[data-avcardx]'); if(x)x.focus();}
+function avsCardClose(){
+ var d=document.getElementById('avcardpop'); if(d&&d.parentNode)d.parentNode.removeChild(d);
+ var i=AVS.cardAt; AVS.cardAt=null;
+ var b=i!=null?document.querySelector('#insight [data-avcard="'+i+'"]'):null; if(b)try{b.focus();}catch(e){}}
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&document.getElementById('avcardpop')){e.stopPropagation(); avsCardClose();}},true);
 function avsPagerHTML(pages){
  if(pages.length<2)return '';
  return '<div class="ins-pager avs-pager" role="group" aria-label="Pages of this reading"><div class="ins-trk">'
@@ -2905,6 +2948,7 @@ function avsSumHTML(st){
  if(pg.title)head=head.replace('>'+esc(nm)+'</span></span>','>'+esc(pg.title)+'</span></span>');
  var body=pg.paras.map(function(t,i){var d=pg.day&&pg.day[i];
   return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>';}).join('');
+ if(!whole&&AVS.pg===0)body+=avsCardsHTML(st.seat);
  var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
  var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
  return head+'<div class="ins-rd avs-rd" id="insrd" data-avspage="'+pg.k+'">'+body+foot+'</div><div class="ins-pgw" id="inspgw">'+avsPagerHTML(rd.pages)+'</div>';}
@@ -2920,6 +2964,7 @@ function avsPanePaint(){
  var st=avState();
  host.innerHTML=avsSumHTML(st);
  host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avsPanePaint();};});
+ host.querySelectorAll('[data-avcard]').forEach(function(b){b.onclick=function(){avsCardOpen(+b.dataset.avcard);};});
  avsMore();
  avqRing(st);
  return true;}
