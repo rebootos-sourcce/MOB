@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5106 fcf6b9901 2026-12-21 16:26"><head><meta charset="utf-8">
+<html lang="en" data-build="v519 9294f4bed 2026-12-21 16:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3500,16 +3500,6 @@ button.ich-b:hover{background:var(--panel-2)}
     under the glyph above, one full row up, to the top of this one */
  .ich-w .ich-r+.ich-r::before{top:-55px;height:44px}}
 .ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
-/* the row above the patterns: the symbols side by side, parent at the left,
-   each as wide as its name. Even thirds cut "Imperium" short at a phone's
-   width, so the approved display set them in a row that wraps. */
-.ich-up{display:flex;flex-wrap:wrap;column-gap:12px}
-.ich-c{display:flex;align-items:center;gap:8px;min-width:0;min-height:var(--tap);font-size:13px;line-height:1.3;
- color:var(--ink);cursor:help;border-radius:var(--r-xs)}
-.ich-c:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.ich-c .ich-nm{padding:0}
-.ich-up .ich-c{flex:0 0 auto;gap:6px}
-.ich-up .ich-c .ich-g{flex-basis:18px;width:18px;height:18px}
 .ich-k{flex:0 1 auto;display:flex;align-items:center;justify-content:flex-end;text-align:right;min-width:var(--tap);min-height:var(--tap);
  padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
 /* THE ROW'S OWN PERCENT, 5 December, requirement 3 of the unify brief: a
@@ -144926,7 +144916,7 @@ try{window.__at&&window.__at('ui/insightui.js');}catch(e){}
    Wisdom school's) works the same with no second wiring.
 
    THE CHAIN. One line, parent above child: the domain, archetype and mask
-   in one row of symbols (irChip, below says why), then super complex, hyper
+   as rungs with no weight (they hold none), then super complex, hyper
    complex, complex, saboteur and the address. Read off
    the graph every trace surface reads (tsCurrentGraph, the same
    traceFromRecord chGraph builds the Character page's trace card from,
@@ -145135,7 +145125,7 @@ function irChainHtml(r){
   return lk&&typeof lockPanelHtml==='function'?irChainHd()+lockPanelHtml(lk,{brief:true}):'';}
  var L=stkLineage(sel,r), selKey=sel?(sel.kind==='addr'?'addr:'+sel.i:sel.kind+':'+sel.nm):'';
  var line=tsChainLine(g,'pattern:'+i0,irPick(r,L,g));
- var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)], above=[], locked='';
+ var rungs=[irRung('pattern',i0,BY[i0].k,r,selKey)], locked='';
  for(var j=0;j<line.length;j++){
   var pt=line[j].pt, k=IR_KIND[pt.type];
   /* a level the plan cannot see ends the line there, and the chain never
@@ -145146,28 +145136,15 @@ function irChainHtml(r){
      same one the stack drew (lockPanelHtml, ui/lock.js). */
   if(k&&typeof lockSees==='function'&&!lockSees(k)){locked=k; break;}
   var label=(pt.card&&pt.card.label!=null)?String(pt.card.label):String(pt.id);
-  if(IR_ABOVE.indexOf(pt.type)>=0)above.push(irChip(pt.type,label,r));
-  else if(pt.type!=='character')rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
+  /* CHANGED 21 December, owner report: Insight chain and liquid dots. The domain, the archetype and the mask were drawn as
+     chips in one flex row (irChip); that li carried the Chain's row class, so the comp's grid (36 disc, kind over name,
+     weight column) took the three chips for its cells and "Dissolution" broke one letter a line down a 0 wide column.
+     They are rungs now, the same row as every other level: disc, kind over name, and no weight, because none is held. */
+  if(pt.type!=='character')rungs.push(irRung(pt.type,pt.id,label,r,selKey));}
  return irChainHd()
   +(locked&&typeof lockPanelHtml==='function'?lockPanelHtml(locked,{brief:true}):'')
   +'<ol class="ich" aria-label="Chain, parent first">'
-  +(above.length?'<li class="ich-r ich-up">'+above.reverse().join('')+'</li>':'')
   +rungs.reverse().join('')+'</ol>';}
-/* ABOVE THE PATTERNS, ONE ROW OF SYMBOLS. The domain, the archetype and the
-   mask are each one name and press nowhere, so they stand side by side in
-   one row, parent at the left, the symbol and the name, the kind on hover
-   and tap: symbol first, his 16 November ruling. Nine rows a tap tall put
-   the stack 867 pixels under the reading, measured, past the 800 the
-   Insight gate holds so the stack stays a short scroll away; this row, and
-   leaving out the character rung, which is you on every chain and says
-   nothing a line can tell apart, bring it back under. */
-var IR_ABOVE=['domain','archetype','mask'];
-function irChip(type,label,r){
- var word=IR_WORD[type], col=type==='mask'?insColFor({kind:'mask',nm:label},r)
-  :type==='archetype'?insColFor({kind:'arch',nm:label},r):'var(--accent)';
- return '<span class="ich-c" style="--c:'+col+'"'+(unpAttr(word,null,label+', '+word)||' tabindex="0"')
-  +' aria-label="'+esc(label+', '+word)+'"><span class="ich-g" aria-hidden="true">'+svgI('<path d="'+INS_PLAINGLYPH+'"/>')+'</span>'
-  +'<span class="ich-nm">'+esc(label)+'</span></span>';}
 /* RELEASE AT THE FOOT OF THE CHAIN, AND THE PAGER UNDER IT, 30 November (THE
    DISPLAY, ui/insightui.js). Release stood inside the reading, under its
    dots, mid panel; it is the last thing the Chain leads to now, the address
@@ -145654,12 +145631,6 @@ function fieldSayGo(n,lead){
  if(INS_OUT&&typeof insPage==='function')insPage(n);
  var more=!!(STK_SAY.fqueue&&STK_SAY.fqueue.length)||n+1<pages.length;
  stkSaySpeak(fieldSayChunks(said+' '+fieldSayOffer(r,more)),true);}
-/* the Avatar's questions face, the one Refine CQ opens (avRailClick, ui/avatarui.js) */
-function fieldSayCq(){
- if(typeof AV!=='undefined'){ AV.sub='becoming'; AV.face='iq'; AV.drill=null; }
- setTab(TAB.INTAKE);
- if(typeof renderAvatar==='function')renderAvatar();
- status('');}
 /* THE PRESS, its refusals in order: the safety door first and never
    refused, nothing read, nothing to talk about, a worked example
    (showRefuse, before anything is spoken), no voice from this page. A press
@@ -145673,16 +145644,7 @@ function fieldSayPress(){
   var w0=srcVoiceWhyNot(); if(w0){ status(w0,'fail'); return; }
   stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
   stkSaySpeak(srcSayNow(),false); return; }
- /* THE CQ MARK ON A WORKED EXAMPLE OPENS THE CQ QUESTIONS, 22 December, the
-    owner: "Check to see if CQ works on the Insight panel. So far it doesn't.
-    I click it, I get a little pop-up that says it doesn't work." The ring in
-    the rail's upper right wears the gold CQ arc (seaqIcon, ui/inforail.js), and
-    here it is also the talk door, which showRefuse('talk') refuses on a worked
-    example, so every profile he reviews on answered the CQ mark with "Open
-    your own profile to run it". The voice stays refused there, since it would
-    read a pattern aloud as if it were a person's own, but the CQ face the mark
-    is drawn for only reads, so a press on an example opens it. */
- if(showOnly()){ fieldSayCq(); return; }
+ if(showRefuse('talk'))return;
  var r=fieldSayRead();
  if(!r){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
  var ab=fieldSayAbout(r);
@@ -148314,5 +148276,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011582231"></div>
+<div id="eof" hidden data-len="011579813"></div>
 </body></html>
