@@ -58,11 +58,11 @@ const stub = http.createServer((req, res) => {
     seen.push({ k, body });
     if (k === 'GET /v1/me') return send(200, { account: ACC, consent: { share: false, at: null, v: 1 }, records: DB.size, entitlement: null, billing: null });
     if (k === 'GET /v1/sync') {
-      if (refuse) return send(refuse[0], { error: refuse[1] });
+      if (refuse) return send(refuse[0], refuse[2] ? { error: refuse[1], code: refuse[2] } : { error: refuse[1] });
       return send(200, { records: [...DB.entries()].map(([id, r]) => ({ kind: 'state', id, version: r.version, body: r.body, deleted: r.deleted, updated_at: 1 })), at: 1, more: false, cursor: null });
     }
     if (k === 'PUT /v1/sync') {
-      if (refuse) return send(refuse[0], { error: refuse[1] });
+      if (refuse) return send(refuse[0], refuse[2] ? { error: refuse[1], code: refuse[2] } : { error: refuse[1] });
       const kept = [], stale = [];
       (body && body.records || []).forEach(r => {
         const had = DB.get(r.id);
@@ -249,6 +249,22 @@ const puts = () => seen.filter(s => s.k === 'PUT /v1/sync');
   await B.pg.evaluate(() => __settle()); await B.pg.waitForTimeout(300);
   const again = DB.get('atuned.primary-profile');
   ok(again.deleted === false && again.version > row.version, '6. and on again writes past the removed row, version ' + again.version);
+
+  /* ---- 7 · A SERVER WITH SYNC SWITCHED OFF SAYS SO, AND THE APP DOES NOT CLAIM OTHERWISE ----
+     20 December hardening pass. The deployed server answers 503 sync_off to every read and write
+     while this build shipped the flag on: Turn on read "Kept on your account. Not synced. ..." and a
+     timer asked again every thirty seconds. Fails on the build from before the pass. */
+  await B.pg.evaluate(() => { profileSyncStop(); syncConsentDrop(); __pane(); });
+  refuse = [503, 'profile sync is not enabled in this release; nothing was read or stored', 'sync_off'];
+  const putsAt7 = puts().length;
+  await B.pg.click('#acsync');
+  await B.pg.waitForTimeout(600);
+  const r7 = await B.pg.evaluate(() => ({ c: syncConsented(), said: __said(), t: PROFILE_SYNC_TIMER, pane: __pane() }));
+  ok(!/Kept on your account/.test(r7.said), '7. a server with sync off is never told back as kept, got ' + JSON.stringify(r7.said));
+  ok(/does not keep a copy on your account yet/.test(r7.said), '7. it says this release keeps no copy on the account, got ' + JSON.stringify(r7.said));
+  ok(!r7.c && r7.t === null, '7. the yes is not held and no thirty second timer is left running');
+  ok(puts().length === putsAt7, '7. and nothing was sent');
+  refuse = null;
 
   ok(!A.errs.length && !B.errs.length, 'no page errors, ' + JSON.stringify(A.errs.concat(B.errs)));
   ok(!real.length, 'the real server was never reached, ' + real.length + ' requests refused');

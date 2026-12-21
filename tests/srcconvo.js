@@ -604,7 +604,22 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
       authKeep(sessionA); srcChangeHistory(null);
       record.story.entries=[{t:'2026-11-28T12:00:00Z',text:'I feel afraid.',bands:{root:1},ob:{yes:[1],no:[]}}];
       ST_TEXT='I feel afraid.'; const row={w:'me',t:ST_TEXT,a:0,b:ST_TEXT.length}; SRC_CHAT=[row]; SRC_VERDICTS=[];
-      check('no access before opt-in',srcHistoryEntries().length===0);
+      /* RULING 262 IS PAUSED (SRC_TALK_MODEL_ENABLED, engine/srcmodel.js): with no saved
+         answer the past-entries switch reads as yes, and with the switch back on it reads as
+         no. The expectation follows the switch, so both states are held and neither is
+         assumed. tests/privacyswitch.js is the check that the two sides agree. */
+      const paused=SRC_TALK_MODEL_ENABLED===true;
+      check('no saved answer: past entries follow the ruling switch',srcPastOn()===paused);
+      check('no saved answer: entries are read only when the switch says so',srcHistoryEntries().length===(paused?1:0));
+      const defGrant=SRC_HISTORY_GRANT;
+      authKeep(sessionB);
+      check('default grant is revoked by an account replacement',!srcHistoryAllowed(defGrant));
+      check('default grant is renewed afresh, never revived',paused?(SRC_HISTORY_GRANT!==defGrant&&srcHistoryEntries().length===1):srcHistoryEntries().length===0);
+      authKeep(sessionA);
+      /* the person's own no is a no whichever way the switch sits, and is never overridden */
+      srcPastSet(false,true);
+      check('own no: past entries off',srcPastOn()===false);
+      check('own no: no access before opt-in',srcHistoryEntries().length===0);
       srcChangeHistory(record); const grant=SRC_HISTORY_GRANT;
       check('local grant reads actual record',srcHistoryAllowed(grant)&&srcHistoryEntries()===record.story.entries);
       check('finalized turn connects confirmed graph address',/confirmed/.test(srcHistoryLine(row)));

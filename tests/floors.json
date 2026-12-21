@@ -1,6 +1,7 @@
 {
   "about": [
     "Raised 21 December: navpour 58 to 78, insightrail 79 to 98 and release2 244 to 254 (the worked example opens the Welcome) and quick-release-browser 98 to 138, QA round 3 on the combined design update. navpour: NP13 (the 7 per cent type factor applied evenly on the Body, Compass and Ritual, the Field CQ label's ink, no #popbtn; 3 checks at each of 2 widths) and NP1a to NP1g (rule 297, the header's 13 above the track, 6 between the rows, 13 under row 2, the hairline at 104; 7 at each of 2 widths); read off a green run, 78 passed, 0 failed. insightrail: the reading at the comp's spacing and every pager dot a 44 by 44 target, at 1920 and 1440. quick-release-browser: the Quick pop-up fits and Begin is reachable at 1920, 1440, 1180 and 390, Patterns 100 is what the run says and the dial the real time, and opening Quick keeps the saved tone (QA3 section, 10 checks at each of 4 widths less the width-specific ones). Each was proved red on b3cca3e's source.html first. Nothing was lowered and nothing was let off.",
+    "Raised 20 December: lightmenu 5476 to 5780, read off CI on 99cef3a6 (5780 passed, 0 failed), the run that moved it into gates-browser (PR #400). Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 56 to 58, NP11 (Quick's keyboard ring is Quick's own width) and NP12 (a section pressed 160 to 300 ms into a pour leaves no tab faded), asked for by QA round 2 and proved red on its revert copy (ring 472 against 88; tabs left at opacity 0). Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 50 to 56, read off CI run on 3e80d05 (56 passed): NP9 (a repaint with nothing changed reads no layout) and NP10 (the Pour draws nothing below desktop, at 1180, 900, 390 and after a 1920 to 1000 shrink), both proved red on the build before their fix. Nothing was lowered and nothing was let off.",
     "Raised 20 December: srcmodel 213 to 230 and srcmodelpage 273 to 288, ruling 262 paused for the MVP: each held assertion is kept and run with the switch passed off, and a paused block sits beside it (srcmodel 17 more, srcmodelpage 15 more, the PAUSED section). Both read off CI's own logs on this branch, 230 passed, 0 failed and 288 passed, 0 failed.",
@@ -248,6 +249,9 @@
     "engine": 9236,
     "funnel-package": 44,
     "boot": 29,
+    "bootslim": 29,
+    "cloudperf": 14,
+    "bootlazy": 18,
     "collide": 699,
     "funnel": 326,
     "records": 50,
@@ -314,7 +318,7 @@
     "anatomy": 54,
     "avatarpurpose": 55,
     "ownbirth": 24,
-    "lightmenu": 5476,
+    "lightmenu": 5780,
     "insightread": 368,
     "source-insight-conversation": 24,
     "insightrail": 98,
@@ -370,6 +374,7 @@
     "voicesayback": 35
   },
   "no_count": {
-    "monitor": "all surfaces render"
+    "monitor": "all surfaces render",
+    "monitorslim": "all surfaces render"
   }
 }
