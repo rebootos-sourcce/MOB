@@ -234,7 +234,8 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
     await p.waitForTimeout(150);
     /* a result a late echo hands in, in the tail */
     const mid = await p.evaluate(() => { const was = SRC_CHAT.length; __mic.force('my boss called me in again today'); return { hush: ST_HUSH, live: __mic.live(), rows: SRC_CHAT.length - was }; });
-    ok(tail >= 300 && tail <= 1000, 'the tail is a stated number of milliseconds, read off the page: ' + tail);
+    /* 21 December: the tail went from 500 to 250 ms (measured speed work), so the floor is 200 */
+    ok(tail >= 200 && tail <= 1000, 'the tail is a stated number of milliseconds, read off the page: ' + tail);
     ok(during.hush && !during.live, 'while the greeting plays the recording is held: ' + JSON.stringify(during));
     ok(mid.hush && !mid.live && mid.rows === 0, '150 ms after it ended the recording is still off, and a result handed in then is dropped: ' + JSON.stringify(mid));
     await p.waitForTimeout(tail + 300);

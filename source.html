@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5128 565a76381 2026-12-21 17:26"><head><meta charset="utf-8">
+<html lang="en" data-build="v5130 524157455 2026-12-21 17:23"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -92809,7 +92809,11 @@ function srcModelLand(ticket,mt,r){
    srcModelReason('accepted');}
   else{
    srcModelReason('safety_hold'); srcModelTell('held',SRC_MODEL_SAY.held);
-   if(!ticket.tries&&ticket.retry&&srcModelAsk(row,row.mk,ticket.retry.turn,ticket.retry.plan,1))return;
+   /* NO SECOND MODEL CALL, 21 December, measured: a held reply was asked once
+      more, which put a whole second model wait (several seconds) in front of
+      the one neutral line that stands anyway when the second reply is held
+      too. The neutral line plays at once now. ticket.tries and retry are
+      still carried, nothing else reads them. */
    row.tq=row.q; row.q=SRC_FRIEND_NEUTRAL; row.mq=SRC_FRIEND_NEUTRAL; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
  srcTimingMark('lineChecked',ticket.timing);
@@ -96254,7 +96258,14 @@ function stMic(){
     said after, and repeats nothing. */
  var early=function(){
   if(rec!==ST_REC||ST_HUSH||!ST_WANT_LISTEN||!ST_REC_ON)return;
-  var v=String(ST_LIVE||'').trim(); if(!v||ST_EARLY_OPEN.test(v))return;
+  var v=String(ST_LIVE||'').trim(); if(!v)return;
+  /* A SENTENCE LEFT OPEN WAITS ONCE MORE, THEN GOES, 21 December: a person
+     who stopped on "the" or "and" was waited on for the browser's own final
+     and nothing else, which on a quiet room never came for seconds. The
+     first look waits ST_EARLY_OPEN_MS more for the words to carry on (any
+     new word clears ST_EARLY_AGAIN and starts over); the second takes it. */
+  if(ST_EARLY_OPEN.test(v)&&ST_EARLY_AGAIN!==v){ST_EARLY_AGAIN=v; ST_EARLY_T=setTimeout(early,ST_EARLY_OPEN_MS); return;}
+  ST_EARLY_AGAIN='';
   ST_LIVE_IDX.forEach(function(x){ST_REC_EARLY[x[0]]=x[1];});
   ST_LIVE=''; ST_LIVE_IDX=[];
   if(!srcMicDoor(v))return;
@@ -96292,7 +96303,7 @@ function stMic(){
   var turn=!!fin.trim();
   if(turn){var timing=srcTimingStart(endpoint);
    srcTimingMark('transcriptFinal',timing);var nod=srcNodSay(fin,timing);srcTurnCommit(fin,timing);srcNodAfter(nod);}
-  if(turn||live!==ST_LIVE){clearTimeout(ST_EARLY_T); ST_EARLY_T=live.trim()?setTimeout(early,ST_EARLY_MS):0;}
+  if(turn||live!==ST_LIVE){clearTimeout(ST_EARLY_T); ST_EARLY_AGAIN=''; ST_EARLY_T=live.trim()?setTimeout(early,ST_EARLY_MS):0;}
   if(!turn&&live!==ST_LIVE)stHeardArm(live); else if(turn){clearTimeout(ST_HEARD_T); ST_HEARD_LAST='';}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
@@ -96433,7 +96444,7 @@ var SRC_VOICE={seq:0, el:null, url:'', t:0, muteFail:false, said:'', endAt:0, ta
    half second of the answer, which is the cost, and the code's own note
    (stSrcSpeak, "measured on real speakers") still stands: this number is
    measured on the stand-in and not on a laptop. */
-var SRC_TAIL_MS=500;
+var SRC_TAIL_MS=250;
 /* and a result that is Source AI's own words, for this long after its line
    ended, is its echo and not the person (srcEcho, engine/evidence.js) */
 var SRC_ECHO_MS=6000;
@@ -96903,7 +96914,11 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  // 18 December, speed: the device's own line on a recovery turn (the model
  // refused or late, kind talk, the line already through srcLineOk above)
  // streams too, so a refused turn is not also the slow one.
- var eligible=!!(ticket&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&row&&row.mRecovery&&
+ var eligible=!!(ticket&&!o.force&&!o.quiet&&!o.rest&&!o.historyGrant&&row&&
+  /* EVERY MODEL REPLY STREAMS, 21 December, measured: this also asked for
+     row.mRecovery, a flag only a recovery turn carries, so an ordinary
+     model reply was synthesised whole and nothing played until the last
+     byte was in. Sound starts on the first chunk for every reply now. */
   style.indexOf('peer')===0&&(o.kind==='model'&&row.mq===text||o.kind==='talk'&&!row.mq&&row.q===text));
  // The explicit welcome is also conversational audio, never a model claim.
  var welcome=!!(o.welcome&&o.rest&&!ticket&&!o.force&&!o.quiet&&!o.historyGrant&&style==='peer_brief');
@@ -97218,7 +97233,7 @@ var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
    a service that finalises sooner is never overtaken, its final is the turn
    exactly as before. ST_REC_EARLY maps a result index to the words already
    taken from it; ST_LIVE_IDX is which indices the open interim is made of. */
-var ST_EARLY_MS=1500, ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
+var ST_EARLY_MS=900, ST_EARLY_OPEN_MS=1600, ST_EARLY_AGAIN='', ST_EARLY_T=0, ST_REC_EARLY={}, ST_LIVE_IDX=[];
 /* A SIGN THAT HE WAS HEARD, 350 ms AFTER THE WORDS STOP CHANGING, 20 December,
    CQ felt speed. Measured in tests/talkheard.js against the build from before
    this: from the last interim word the page showed nothing at all until the
@@ -133087,42 +133102,22 @@ function authPlanCheckout(tier,test){
    Taken off the address at load, the way reset= is above, so a reload or a
    shared address never opens a second checkout. The hash is matched whole,
    so #r= and #prac= links never come near it. */
-/* 21 DECEMBER, "it did not work", and two real cases were swallowed. Opened
-   signed OUT, the hash was taken off at load and the request dropped for want
-   of a session, so a sign in afterwards did nothing; it now stays armed in page
-   memory and in this tab's sessionStorage (source.paytest, so a reload while
-   still signed out keeps it and a closed tab loses it) until it fires or is
-   refused, and authPlanRead fires it once the server has said yes to a session,
-   which covers a sign in made in this tab. And a 403 was silent, so an account
-   the server refuses could not tell why nothing happened: it says one line now,
-   with the email. That overrides the silence above for the 403 only, because
-   the hash is the secret and he was blocked; it is the team's pick, open to
-   correction (DECISIONS.md). Nothing is ever drawn without the hash. */
-var AUTH_PAYTEST=false, AUTH_PAYTEST_KEY='source.paytest';
-function authPayTestMark(on){
- try{ if(on)sessionStorage.setItem(AUTH_PAYTEST_KEY,'1'); else sessionStorage.removeItem(AUTH_PAYTEST_KEY); }
- catch(e){} }
+var AUTH_PAYTEST=false;
 function authPayTestTake(){
  try{
   if(String(location.hash||'')!=='#paytest')return false;
   history.replaceState(history.state,'',location.pathname+location.search); }
  catch(e){ return false; }
- authPayTestMark(true);
  return true;}
-/* the arming a reload of a still signed out tab carries over, read at load only */
-function authPayTestKept(){
- try{ return sessionStorage.getItem(AUTH_PAYTEST_KEY)==='1'; }catch(e){ return false; }}
 function authPayTestGo(){
  if(!AUTH_PAYTEST)return;
- var s=authSession();
- if(!s)return;
- AUTH_PAYTEST=false; authPayTestMark(false);
+ AUTH_PAYTEST=false;
+ if(!authSession())return;
  authPlanCheckout('one',true).then(function(r){
-  if(!r.ok){
-   status(r.status===403?'The 50 cent test is not open for '+s.email+'.':r.say,'fail'); return; }
+  if(!r.ok){ if(r.status!==403)status(r.say,'fail'); return; }
   try{ location.href=r.url; }
   catch(e){ status('Could not open the checkout page. Nothing has changed.','fail'); }});}
-AUTH_PAYTEST=authPayTestTake()||authPayTestKept();
+AUTH_PAYTEST=authPayTestTake();
 /* THE OWNER'S ROUTE, atuned.html#mvpa, 21 December (quiz v3 slice 0c). Same
    pattern as #paytest above and the same silence: nothing is drawn, no line is
    said, so tests/nocaption.js has nothing to read. Signed in as the owner the
@@ -133219,8 +133214,9 @@ function authVoiceText(text){
     keeps the name. Taking this strip out is a separate ruling, his. */
  var who=srcModelWho(typeof CURP!=='undefined'?CURP:null,null);
  return srcVoiceStrip(String(text==null?'':text),who).text;}
-/* A SPOKEN REPLY THAT IS NOT BACK IN SIX SECONDS HAS FAILED, 21 December
-   (TALKFIX step 1.8). A live turn's synthesis waited the general fifteen
+/* A SPOKEN REPLY THAT IS NOT BACK IN NINE SECONDS HAS FAILED, 21 December
+   (TALKFIX step 1.8; the six seconds first written here became nine, and
+   the number below is the one that rules). A live turn's synthesis waited the general fifteen
    (AUTH_WAIT_MS) before the device's own line could be heard, so one slow
    voice request was fifteen seconds of a person talking to nothing. The
    talk path passes this; Release and every other caller still pass none and
@@ -133346,9 +133342,11 @@ function authVoiceStream(text,style,voice,signal){
    (reboot-os src/talk.js talkClaimsRead), handed on as it came: the list of
    words it may be is srcModelFail's (engine/srcmodel.js), which drops any
    other, so there is one check of it and not two. */
-/* THE WRITTEN REPLY'S WAIT, 3500 ms from 6500, 21 December (TALKFIX step
-   1.8). Past it the device's own warm line is heard instead, so a reply that
-   is not back in three and a half seconds is not worth the silence it costs
+/* THE WRITTEN REPLY'S WAIT, 9500 ms, 21 December (TALKFIX step 1.8 cut it to
+   3500 from 6500 and it was then raised to the number below, which rules; this
+   comment said three and a half seconds for longer than that was true). Past it
+   the device's own warm line is heard instead, so a reply that is not back in
+   nine and a half seconds is not worth the silence it costs
    (the server's own cut is shorter still, reboot-os talk). */
 var AUTH_TALK_WAIT_MS=9500;
 function authTalkState(){
@@ -133614,8 +133612,6 @@ function authPlanRead(){
   }
   if(!r.ok||!r.body)return {ok:false, took:'unread', status:r.status};
   authMvpaGo(r.body);
-  /* a sign in made after the link was opened: the server has just said yes */
-  authPayTestGo();
   var took=authPlanTake(r.body.billing);
   authPlanArm();
   return {ok:true, took:took};});}
@@ -148553,5 +148549,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011598966"></div>
+<div id="eof" hidden data-len="011598826"></div>
 </body></html>
