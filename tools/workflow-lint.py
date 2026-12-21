@@ -349,6 +349,9 @@ BROWSER = {
     'storycq':       ('node tests/storycq.js', 20),
 # One coherence formula on every surface, 20 December (tests/cqunified.js).
 # Real Chromium, in deploy.yml's gates-browser matrix, same R2 rule as navpour.
+# The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js).
+# Real Chromium, in deploy.yml's gates-browser matrix in the same change.
+    'journal3':      ('node tests/journal3.js', 20),
     'cqunified':     ('node tests/cqunified.js', 20),
 # Compass and Achievements Phase 2, 6 December (ca-40): the Achievements page
 # in a real browser. Wired into deploy.yml's gates-browser matrix in the same

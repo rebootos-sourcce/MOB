@@ -803,7 +803,7 @@ var LCOL_BESIDE='(min-width:1181px)';
    tab changes, and a reload shuts it again; remembering it across loads would
    break "first thing seen every time". What this replaced is below, at the
    OVERRIDDEN note in colShut. */
-var LCOLS_OPEN=false;
+var LCOLS_OPEN=true;
 function colKey(){
  if(typeof TAB==='undefined'||!S)return 'lcol';
  if(S.tab===TAB.COMPASS)return 'lcolc';
@@ -1201,6 +1201,7 @@ function render(){
  railTop(r);
  if(typeof glowApply==='function')glowApply(r);
  if(typeof envStagePaint==='function')envStagePaint(r);
+ if(typeof impRoomPaint==='function')impRoomPaint(r);
  /* the screen guide's circle follows the screen on show, ui/guide.js */
  if(typeof guidePaint==='function')guidePaint();
  /* benign against malignant, as percentages of one field */

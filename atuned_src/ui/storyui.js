@@ -420,7 +420,7 @@ function stRender(){
  var out='<div class="st-flow'+(STV.dash?'':' st-simple')+'" id="stflow" data-focus="'+STV.focus+'">'
   /* ---- the write column: the journal, with Source AI inside it ---- */
   +'<div class="st-colw">'
-  +'<div class="st-pan st-jr'+(STV.chat?' st-chat':'')+(heroRest?' st-rest':'')+'" id="stjr">'
+  +'<div class="st-pan st-jr'+(STV.chat?' st-chat':'')+(heroRest?' st-rest':'')+(STV.dash&&STV.typed?' j3-page':'')+'" id="stjr">'
   /* SPEAK BECAME RECORD, AND IT CARRIES ITS STATE.
 
      Speak is what you do, record is what the control does, and the ruling
@@ -524,6 +524,11 @@ function stRender(){
     +'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">'
     +'<rect x="2" y="5.5" width="20" height="13" rx="2.6"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg>'
     +'</button>')
+   /* JOURNAL ROUND 3: the Talk button beside the keyboard, top right of the column (the approved comp).
+      The keyboard turns the column into the journal page; Talk brings CQ back and listens. */
+   +(STV.dash&&!STV.novoice&&!STV.crisis?'<button type="button" class="j3-talk'+(STV.typed?'':' on')+'" id="j3talk" aria-label="'
+    +(STV.typed?'Talk. CQ comes back and listens.':'Talk to CQ')+'" title="'+(STV.typed?'Talk. CQ comes back and listens.':'Talk. CQ listens for what you carry.')+'">'
+    +'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 8v8M12 6v12M16 8v8M20 10v4"/></svg></button>':'')
    /* THE DASHBOARD DOOR MOVES INTO THE LEFT CLUSTER, 1 December. His words:
       "the mini dashboard icon to the right of source, we're going to move
       that to the left." It was a sibling of .st-hdbtns, pushed right by
@@ -630,8 +635,8 @@ function stRender(){
      is not lost: the profile picker names a worked example as one ("Marcus,
      example") on every page, and an example still refuses every write
      through showRefuse, which says why in status() at the press. */
-  +(show?'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
-    +'<span class="st-dot" aria-hidden="true"></span>'+stHelloHtml()+'</div>'
+  +(show&&!(STV.dash&&STV.typed)?(STV.dash?'':stTalkBtn())+'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
+    +stHelloHtml()+'</div>'
    /* THE TEXT SCREEN HOLDS SOURCE AI'S LINE, 17 November, his words, on the
       reply printed loose under the face: "The text that pops up on the
       screen doesn't belong on the screen. It belongs on the text screen."
@@ -647,7 +652,7 @@ function stRender(){
       source AI." The 16 November ruling above kept her there; this overrides
       it. The host for the reply and the verdict rows stays, because that is
       the text; the face does not. */
-   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):'<div class="st-glow">'
+   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):stTalkBtn()+'<div class="st-glow">'
   /* UNI IS THE CHARACTER, AND SHE STANDS ON TOP, 8 November. His words,
      direct: "swap the character in the text field, put the character on
      top." She used to sit under the question, #stsrc, which put the
@@ -664,7 +669,6 @@ function stRender(){
      that would be destroyed and rebuilt on every key. uniMount is called
      once, after this whole panel lands, at the foot of stRender. */
   +'<div class="st-uni" id="stuni" aria-hidden="true"></div>'
-  +'<span class="st-dot" aria-hidden="true"></span>'
   +stHelloHtml()
   +'<div class="st-pe" id="stsrc" aria-label="Question"></div>'
   /* WHAT YOU ARE SAYING, WHILE YOU ARE SAYING IT, round of 29 October. His
@@ -791,12 +795,17 @@ function stRender(){
      exactly this before tonight (14 November). What changes alongside it,
      so the box is not merely emptier but the real diagnostic view he
      asked for, is in srcPaint: see dashTB there. */
+  +(STV.dash&&STV.typed?'<p class="j3-q">What stayed with you today?</p>':'')
   +((!STV.chat||STV.typed)?'<div class="st-ed'+(STV.typed?' open':'')+(dashTB?' dash':'')+'"><div class="st-hl" id="sthl" aria-hidden="true"></div>'
     /* inputmode and enterkeyhint name the phone's keyboard outright, the
        text one with a return key, since a textarea is where a newline
        belongs; autocapitalize because a story is sentences */
     +'<textarea id="sttext" class="st-ta" spellcheck="false" aria-label="The day" inputmode="text" enterkeyhint="enter" autocapitalize="sentences" '
     +'placeholder="What happened. Write it the way you would say it out loud.">'+esc(ST_TEXT)+'</textarea></div>':'')
+  /* ONE LINE TO WRITE ON, THE JOURNAL'S OWN (round 3): type and press Enter, or speak. Only in the journal page, never beside CQ. */
+  +(STV.dash&&STV.typed?'<div class="j3-in"><input id="j3line" type="text" autocomplete="off" enterkeyhint="send" placeholder="Write a line and press Enter" aria-label="Write a line and press Enter">'
+    +'<button type="button" class="j3-b mic" id="j3mic" aria-label="Speak it instead" title="Speak it instead. Press again to stop."><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 9v6M12 6v12M17 9v6"/></svg></button>'
+    +'<button type="button" class="j3-b go" id="j3go" aria-label="Add it to your journal" title="Add it to your journal (Enter)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a3 3 0 01-3 3H5"/><path d="M9 11l-4 4 4 4"/></svg></button></div>':'')
   /* WORDS DICTATION HID BEHIND STARS, said under the box they are in, round
      QR. His own story arrived with whole words turned to stars by the speech
      service and nothing on the page said so. The sentence and the rule are
@@ -990,8 +999,8 @@ function stRender(){
    /* AND NOT ON A WORKED EXAMPLE, 27 November. The Journal lands on this
       view now, where the Simple bar's !show guard used to be the only one a
       person met, so an example offered Bank and refused it at the press. */
-   +(STV.chat&&STV.dash&&!show?'<div class="st-lsbankrow"><button type="button" class="btn pri st-lsbank" id="stapply"'+(p?'':' disabled')+'>'
-    +'Bank'+(p&&p.imprints.length?' '+p.imprints.length:'')+'</button></div>':'')
+   +(STV.chat&&STV.dash?'<div class="st-lsbankrow"><button type="button" class="btn pri st-lsbank" id="stapply"'+(p&&!show?'':' disabled')+(show?' title="An example cannot be banked."':'')+'>'
+    +'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M6 7v11a1 1 0 001 1h10a1 1 0 001-1V7M9 11h6"/></svg><span>Bank</span></button></div>':'')
    +'</div>'
   +'</div>'
   /* THE RELEASE COLUMN LEFT THE JOURNAL, 27 November, for the Imprints
@@ -1018,7 +1027,9 @@ function stRender(){
      at every letter. One hidden line carries only the question, the "Cool."
      or the opener, and srcPaint writes it only when it changes. */
   +'<p class="src-say" id="srcsay" aria-live="polite"></p>';
+ if(typeof j3Unmount==='function')j3Unmount();
  h.innerHTML=out;
+ if(STV.dash&&typeof j3Mount==='function')j3Mount();
  /* THE LANES AND THE BARS OUTLIVE A RENDER. This emptied both, so every
     arrival at the tab and every redraw of the page faded all seven lanes in
     and grew every bar again from the floor: motion that said a word had
@@ -1110,8 +1121,18 @@ function stRender(){
      nothing here: SrcFace.voice already follows the audio element. */
   if(window.SrcFace&&typeof SrcFace.listen==='function') SrcFace.listen(function(){ return !!ST_LISTEN; });
   glow.setAttribute('aria-label',ST_LISTEN?'Listening. Press to stop talking to Source AI.':'Press to talk to Source AI.');
-  glow.onclick=stMic;
+  glow.onclick=function(){ stMic(); };
   glow.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); stMic(); } };}
+ /* THE TALK BUTTON, 21 December, rules 177, 187 and 319 (comp cq_cq_F_sofia, round 11). His words: "Where's
+    my redesign of this button in the upper right-hand corner?" The red record dot is off the dial (the .st-dot
+    markup and its placing are gone); this round white button in the room's upper right carries the voice-wave
+    icon and, pressed, is a black circle with the icon red. It is no second voice path: one tap runs the same
+    stMic() the circle's tap runs, and a tap while talking stops it. */
+ var tk=document.getElementById('strtalk');
+ if(tk){
+  tk.classList.toggle('on',ST_LISTEN); tk.setAttribute('aria-pressed',ST_LISTEN?'true':'false');
+  tk.setAttribute('aria-label',ST_LISTEN?'Talking. Tap to stop talking to Source AI.':'Talk to Source AI');
+  tk.onclick=function(){ stMic(); }; }
  var ty=document.getElementById('sttype');
  /* #sttype STAYS A PLAIN TOGGLE, 1 December. Pressing Chat from inside the
     open box used to be #stmic's own job (now gone); #sttype keeps doing
@@ -1338,6 +1359,12 @@ function stHeroPlaceSoon(){
  if(typeof requestAnimationFrame!=='function'){ stHeroPlace(); return; }
  if(ST_HERO_RAF)return;
  ST_HERO_RAF=requestAnimationFrame(function(){ ST_HERO_RAF=0; stHeroPlace(); });}
+function stTalkBtn(){
+ return '<button type="button" class="st-rtalk'+(ST_LISTEN?' on':'')+'" id="strtalk" aria-pressed="'+(ST_LISTEN?'true':'false')
+  +'" aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to Source AI.':'Talk to Source AI')+'">'
+  +'<svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
+  +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
+  +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'; }
 function stHeroPlace(){
  if(typeof document==='undefined')return;
  var flow=document.getElementById('stflow'), jr=document.getElementById('stjr'),
@@ -1654,6 +1681,7 @@ function stImpsRender(){
  stImpsSwitch(STV.imps);
  stVaultCount();
  stRelPanel();
+ if(typeof impRoomPaint==='function')impRoomPaint();
  var sm=document.getElementById('impsmp');
  if(sm){ sm.innerHTML=typeof summaryPanelHtml==='function'?summaryPanelHtml():'';
   if(sm.innerHTML&&typeof summaryPanelWire==='function')summaryPanelWire(sm); }}
@@ -2106,7 +2134,7 @@ function stRefresh(){
   var apn=(ST_PARSED&&ST_PARSED.imprints.length)||0;
   /* THE BANK'S BUTTON IS A WORD AND NOTHING ELSE, so its whole contents
      are that word and the count and there is no child to lose. */
-  if(ap.classList.contains('st-lsbank')){ap.textContent='Bank'+(apn?' '+apn:'');}
+  if(ap.classList.contains('st-lsbank')){ap.setAttribute('aria-label','Bank'+(apn?', '+apn+' imprints':''));}
   /* THE ARROW AND THE BADGE SURVIVED NO KEYSTROKE, 13 November. This read
      ap.textContent='Commit'+count for both buttons, and textContent
      replaces every child node, so each character typed threw away the
@@ -6736,6 +6764,7 @@ function stSvg(d){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'
 var ST_SEEN={};
 function stListPaint(){
  var hd=document.getElementById('stlshd'), box=document.getElementById('stimps'); if(!hd||!box)return;
+ if(STV.dash&&typeof j3Plate==='function'){j3Plate(hd,box);return;}
  if(STV.list==='vault'){stVaultPaint(hd,box);return;}
  /* the person's own draft is not read onto a worked example's page */
  var p=showOnly()?null:ST_PARSED,n=p?p.imprints.length:0,o='';
@@ -6995,6 +7024,14 @@ function stPaceFld(pre){
 /* the two sound cells, each behind the same gate that decides whether it can
    play at all, so a browser with no audio prints neither */
 function stToneCan(){return typeof accTog==='function'&&typeof bedCan==='function'&&bedCan();}
+/* AUDIO STARTS ON (owner rule 174), through the one preference and not a restyled button: the first time a
+   record reaches a page that carries the switch, and only if nobody has ever set its tone (uiSet marks
+   ui.tonePicked on every write of it), ui.tone reads on. Held in memory and saved with the next save of
+   anything, so opening a page writes nothing and a person's own choice is never overwritten. ui.qpgbin notes
+   it was offered. The Quick page and the Imprints Release plate both call this one function. */
+function stToneDefault(){
+ if(typeof CURP!=='undefined'&&CURP&&(!CURP.ui||(CURP.ui.qpgbin===undefined&&!CURP.ui.tonePicked))&&stToneCan()){
+  if(!CURP.ui)CURP.ui={}; CURP.ui.tone=true; CURP.ui.qpgbin=true;}}
 function stVoiceCan(){return typeof accTog==='function'&&typeof relVoiceCan==='function'&&relVoiceCan();}
 function stSoundFlds(pre){
  return (stToneCan()?stSwFld('tone','Audio','Binaural tone',pre+'tone',typeof relToneOn==='function'&&relToneOn()):'')
@@ -7140,6 +7177,10 @@ function impTotalMark(picks,total){
   +'" stroke-width="4" stroke-dasharray="'+Math.max(1,arc).toFixed(2)+' '+C+'" stroke-dashoffset="'+(-(k*C/n)).toFixed(2)+'" transform="rotate(-90 13 13)"/>';});
  return '<svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="rgba(27,23,20,.08)" stroke-width="4"/>'
   +(picks.length?g:'')+'</svg>'+total;}
+function impRingsHtml(a){
+ var col=(a&&typeof FLOW_MID!=='undefined'&&FLOW_MID[a.b])||'#2F6E92', R=[34,62,96,136,182,234], op=[.150,.128,.106,.084,.062,.040];
+ return '<svg class="r11-rings" aria-hidden="true" width="100%" height="100%"><svg x="100%" y="0" overflow="visible"><g transform="translate(-40 250)" fill="none" stroke="'+col+'" stroke-width="1">'
+  +R.map(function(r,i){return '<circle r="'+r+'" stroke-opacity="'+op[i].toFixed(3)+'"/>';}).join('')+'</g></svg></svg>';}
 function stRelPanel(){
  var e=document.getElementById('strel'); if(!e)return;
  /* QUICK RELEASE HAS ITS OWN CARD, 14 December, his words on the Imprints
@@ -7155,6 +7196,7 @@ function stRelPanel(){
     the rule Summary keeps, and #strelqr with it, so an empty red card
     never stands on another page. */
  if(S.tab!==TAB.IMPRINTS){ if(e.innerHTML)e.innerHTML=''; if(q&&q.innerHTML)q.innerHTML=''; return; }
+ stToneDefault();
  var M=stRelModel(), o='', draft=stReframeDraft();
  /* THE GRIP IS GONE, 27 November, and the rise with it. Beside the bank a
     Release that stood short under empty air was the dead zone the
@@ -7404,6 +7446,10 @@ function stRelPanel(){
      +(M.sel.length===1?' address':' addresses')+'" title="Release the '+M.sel.length
      +(M.sel.length===1?' address':' addresses')+' ticked above"':' disabled')+'>'+impIc('Rel')+'Release now'
     +(M.sel.length?'<b class="st-gon" aria-hidden="true">'+M.sel.length+'</b>':'')+'</button>')+'</div>';
+ /* THE RINGS BEHIND THE PLATE, from the comp (imprints11): six hairline circles round a point 40 in from the
+    right edge and 250 down, radii 34 to 234, in the first pick's deep hub colour, their stroke opacity
+    stepping .150 down to .040. Under the content (z-index -1 inside the plate's own stacking context). */
+ o=impRingsHtml(M.take&&M.take[0])+o;
  e.innerHTML=o;
  /* the quick card is written whole or emptied, never left holding a stale
     panel, and #strelqr:empty (head.html) takes the empty host out of the
@@ -7807,6 +7853,25 @@ function stHLHtml(txt){
  if(!p)return esc(txt);
  var marks=(STR.t===txt&&STR.marks.length)?STR.marks:stMarks(txt,p);
  if(!marks.length)return esc(txt);
+ /* JOURNAL ROUND 3: on the Journal's page each captured sentence is underlined whole, in its seat's colour
+    (ui/journal3.js, j3Captures). A boundary that falls inside a mark is not drawn, so no tag ever crosses one. */
+ var ev=[];
+ if(STV.dash&&typeof j3Captures==='function'){
+  var vis=marks.map(function(m){var b=m.neg?m.negFrom:m.oth?m.whoFrom:null; return [(b!=null)?Math.min(b,m.s):m.s,m.e];});
+  var inside=function(x){return vis.some(function(v){return x>v[0]&&x<v[1];});};
+  j3Captures().forEach(function(c){
+   if(!c.src.real||inside(c.s)||inside(c.e))return;
+   ev.push({at:c.s,o:1,col:j3Col(c.r.band),id:c.id}); ev.push({at:c.e,o:0,col:'',id:c.id});});}
+ var evDone={};
+ var esc2=function(a,b){
+  if(!ev.length)return esc(txt.slice(a,b));
+  var here=ev.filter(function(e,i){return e.at>=a&&e.at<=b&&!evDone[i+':'+e.o];});
+  here.forEach(function(e){evDone[ev.indexOf(e)+':'+e.o]=1;});
+  here.sort(function(x,y){return x.at-y.at||x.o-y.o;});
+  var r='',at=a;
+  here.forEach(function(e){ r+=esc(txt.slice(at,e.at)); at=e.at;
+   r+=e.o?'<span class="j3-u" style="--c:'+e.col+'">':'</span>';});
+  return r+esc(txt.slice(at,b));};
  var out='',last=0;
  marks.forEach(function(m){
   /* marksOf returns one mark per stretch of text, already sorted and already
@@ -7816,7 +7881,7 @@ function stHLHtml(txt){
      else runs back over who it is about, S2, so the reason is on the letters */
   var back=m.neg?m.negFrom:m.oth?m.whoFrom:null;
   var from=(back!=null&&back>=last)?back:m.s;
-  out+=esc(txt.slice(last,from))
+  out+=esc2(last,from)
    /* A HIT CARRIES A SEAT KEY, NOT A BAND NAME. LEX stores 'throat' and
       seatCol wants 'Throat', so every word used to resolve to the same
       fallback and six fetters across four seats came out in one colour, which
@@ -7831,7 +7896,7 @@ function stHLHtml(txt){
    +(m.coh?' data-coh="1"':'')
    +'>'+esc(txt.slice(from,m.e))+'</mark>';
   last=m.e;});
- return out+esc(txt.slice(last));}
+ return out+esc2(last,txt.length);}
 function stPaintHL(){
  var hl=document.getElementById('sthl'); if(!hl)return;
  /* the trailing newline keeps the last line's height when the text ends on
@@ -9288,7 +9353,7 @@ function stHush(on){
      channel because the pill's look is the design thread's, and is taken
      down when the hold lifts, only if it is still the line on screen. Not
      under the safety door, which says its one line and nothing beside it. */
-  if(ST_WANT_LISTEN&&!stSafe()&&!stFailShown())status(ST_HUSH_SAY);
+  /* 21 December, owner: the text box at the bottom is gone. The hold is still on, the pill's own state is the design thread's, and nothing is written to the status bar for it. */
   if(ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;
