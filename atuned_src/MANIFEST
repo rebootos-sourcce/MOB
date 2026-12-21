@@ -182,6 +182,7 @@ ui/auth.js
 ui/plans.js
 ui/account.js
 ui/talktest.js
+ui/talktiming.js
 ui/paywall.js
 ui/practitioner.js
 ui/praclive.js
