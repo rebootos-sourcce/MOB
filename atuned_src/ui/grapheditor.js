@@ -10,11 +10,12 @@
    a form and a remove button.
 
    DEVELOPER ONLY, by the door this product already has for that. DEV_SKIP
-   (ui/login.js) is set by dev=1 on the address or by the developer button
-   in the boot sheet's corner, and it is the one developer flag the gates
-   already reach the instrument through. The screen opens on dev=1&graph=1,
-   or from the console with geOpen(), and never for anybody without the
-   flag. No button for it is drawn on any surface, because every browser
+   (ui/login.js) is set by dev=1 on the address, and only on a file or on
+   localhost: until 21 December the boot sheet's corner button set it too,
+   on every origin, so a stranger on atuned.world could open this screen.
+   It is the one developer flag the gates already reach the instrument
+   through. The screen opens on dev=1&graph=1, or from the console with
+   geOpen(), and never for anybody without the flag. No button for it is drawn on any surface, because every browser
    gate runs with dev=1 and a button would sit in every screenshot they take.
 
    A WRITE REPORTS WHETHER IT LANDED. The new layer goes on the record and

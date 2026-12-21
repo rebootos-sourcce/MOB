@@ -673,6 +673,10 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
   if(sel('12')) console.log('\n=== 12. local voice setup failure releases the hold and completes the caller ===');
   if(sel('12')){
     const p=await open(browser,1600,1000);
+    /* 21 December: the failure counted here is the voice setup's own. A written reply that fails no longer puts a red bar
+       up (srcModelTell), and that bar used to hold the line "The microphone is off while Source AI speaks." back (stHush
+       writes it only while no failure is showing, stFailShown), so with no bar it is written and then cleared in the
+       window. Both are the hold's own status, not a failure report, and are read out of the count. */
     await fast(p); await talk(p);
     for(const kind of ['url','audio','play','quietAudio']){
       const result=await p.evaluate(async kind=>{
@@ -697,7 +701,7 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
         }finally{URL.createObjectURL=original.create;URL.revokeObjectURL=original.revoke;window.Audio=original.audio;status=original.status;}
       },kind);
       ok(result.result==='completed'&&JSON.stringify(result.ends)==='[false]'&&result.empty&&!result.held&&result.live&&
-        result.reports.length===(kind==='quietAudio'?0:1)&&voiceSetupUrls(result.previous,result.allocated,result.revoked,kind==='url'?0:1),
+        result.reports.filter(m=>m&&!/^The microphone is off while/.test(m)).length===(kind==='quietAudio'?0:1)&&voiceSetupUrls(result.previous,result.allocated,result.revoked,kind==='url'?0:1),
         kind+': one failed completion, no retained URL or microphone hold: '+JSON.stringify(result));
     }
     for(const kind of ['throw','reject','quietReject','mutedReject','staleReject']){

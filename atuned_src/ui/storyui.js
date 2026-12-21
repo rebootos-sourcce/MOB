@@ -3893,7 +3893,15 @@ function srcChatCur(turn,heard,q,ask){
      weight registered and the guess at the place follow it exactly as
      before, through the same checks; any other turn keeps the word. */
   var own=srcPeerStanceNow(); own=own&&own.all(c.words)?own.line:''; ownLead=own;
-  var lead=own||(w?srcMirror(w):'');
+  /* NEVER THE TAPE RECORDER, 21 December, the owner's order "start warm
+     and friendly" (TALKFIX step 1.3). With no clause of his to say back, the
+     lead was srcMirror's 'You said “sad”.', a log line that asks nothing and
+     is what he heard whenever the written reply was late, held or refused.
+     It is a warm line from SRC_WARM_ASK now, or from SRC_WARM_HEARD where a
+     question does not belong (he asked to vent or pass, a place is about to
+     be said, or he already told a long story and "What happened?" would be
+     asking for it again). srcMirror is kept for the count line below. */
+  var lead=own||(w?srcWarmLead(said,quiet||fact):'');
   var line=((lead?lead+' ':'')+(fact?'It lands '+srcPlace(c.band)+'.':'')).trim();
   if(!srcVetSay(line,ctx,c.seat).ok)line=lead;
   /* the same word said again is said back with how often, and only when
@@ -3976,6 +3984,19 @@ var SRC_GOOD_SAID={};
    goes through the one check (srcLineOk, srcVetLine) and is dropped if it
    fails. No why, no feeling named, no claim. Fixed words, so the voice
    server may speak them (srcVoiceFixed). */
+/* THE DEVICE'S OWN WARM LEAD, 21 December (TALKFIX step 1.3). A short fixed
+   set, each one a few plain words a friend says first and, in the first
+   list, one open question about what he just said. No feeling is named, so
+   none can be one he did not name, and every line passes the one check as it
+   stands (tests/srcline.js holds both lists). They go round the lines least
+   recently said, so two turns running never get the same one, and they are
+   fixed words, so the voice keeps them on the device (srcVoiceFixed). */
+var SRC_WARM_ASK=['That sounds hard. What happened?','Oof. What’s going on?','I’m here. What happened?','That’s a lot. Want to tell me about it?'];
+var SRC_WARM_HEARD=['That sounds hard.','Oof.','I’m here.','That’s a lot.'];
+function srcWarmLead(said,noAsk){
+ var u=srcLatestUserTurn(), long=!!u&&String(u.t||'').split(/\s+/).filter(Boolean).length>8;
+ var pool=srcLineKeep(noAsk||long?SRC_WARM_HEARD:SRC_WARM_ASK,srcTalkCtx());
+ return pool.length?srcPick(pool,said||[]):'';}
 var SRC_CURIOUS_PAST=['What happened then?','What did you do next?','What happened right before that?'];
 var SRC_CURIOUS_NOW=['When did that start?','When was the last time?','What’s that like day to day?'];
 var SRC_CURIOUS=SRC_CURIOUS_PAST.concat(SRC_CURIOUS_NOW);
@@ -4190,7 +4211,7 @@ function srcChatNote(cur){
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
  generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false,
- reasons:{},routes:{}};
+ reasons:{},routes:{},quiet:[]};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
 var SRC_TIMING={active:null,samples:[],recognition:[],n:0};
@@ -4336,7 +4357,7 @@ function srcModelRouteCount(code){
  var k=allowed.indexOf(code)>=0?code:'route_ineligible';SRC_MODEL.routes[k]=(SRC_MODEL.routes[k]||0)+1;
 }
 /* voice is how each line the voice was asked for ended (stSrcSpeak, fin) */
-function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SRC_MODEL.recoveryReady,consent:srcModelConsentNow(),routes:Object.assign({},SRC_MODEL.routes),outcomes:Object.assign({},SRC_MODEL.reasons),voice:Object.assign({},SRC_VOICE.why),voiceRoute:Object.assign({},SRC_VOICE_ROUTE),nod:Object.assign({},typeof SRC_NOD!=='undefined'?SRC_NOD.why:{})};}
+function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SRC_MODEL.recoveryReady,consent:srcModelConsentNow(),routes:Object.assign({},SRC_MODEL.routes),quiet:SRC_MODEL.quiet.map(function(x){return {k:x.k,why:x.why};}),outcomes:Object.assign({},SRC_MODEL.reasons),voice:Object.assign({},SRC_VOICE.why),voiceRoute:Object.assign({},SRC_VOICE_ROUTE),nod:Object.assign({},typeof SRC_NOD!=='undefined'?SRC_NOD.why:{})};}
 /* A YES KEPT IN THE BROWSER IS NOT READ, ruling 262, 18 December. devGet
    ('srcModel') still holds a yes in every browser where someone pressed Send
    my words before the switch came off, and the switch was the only way to
@@ -4356,7 +4377,22 @@ function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.
 function srcModelCappedNow(){
  return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}
 function srcModelTell(k,line,why){
- if(SRC_MODEL.told[k])return; SRC_MODEL.told[k]=1; status(line,'fail',why);}
+ if(SRC_MODEL.told[k])return; SRC_MODEL.told[k]=1;
+ /* A FRIEND DOES NOT PRINT ITS PLUMBING, 21 December, the owner's order
+    "start warm and friendly" (TALKFIX step 1.2). A reply that timed out, was
+    refused, was held by the line check, or had no server to answer put a red
+    bar and the refuse beep under a conversation: "This reply is from this
+    device.", a log line in the middle of talk, and what he heard was already
+    the device's warm line. Those four are kept where whoever has to fix them
+    reads them, srcModelRouteSummary's quiet list, the outcome tally and the
+    console, and are not drawn or sounded. What a person can act on still
+    speaks: the month's replies used up (cap) and a turn too long for one
+    reply (long). The Talk test panel (ui/talktest.js) writes its own results
+    and never came through here. */
+ if(/^fail:/.test(k)||k==='held'||k==='off'||k==='provider'){
+  SRC_MODEL.quiet.push({k:k,line:line,why:why||''}); if(SRC_MODEL.quiet.length>20)SRC_MODEL.quiet.shift();
+  try{console.info('[talk] '+k+': '+line);}catch(e){} return;}
+ status(line,'fail',why);}
 /* A WRITTEN REPLY THAT DID NOT LAND SAYS WHICH WAY, 18 December: the class
    on the bar in one sentence, the server's own word behind it on hover and
    tap (srcModelFail, engine/srcmodel.js; srcfail: in engine/data/gloss.js).
@@ -4695,7 +4731,13 @@ function srcModelLand(ticket,mt,r){
  /* a reply that breaks the claims binding, or states something about the
     person its own citations do not carry, is held before anything else reads
     it: no repair, no echo pass, no voice. The device's own line stands. */
- var held=r.ok&&ticket.claims?srcClaimsVerdict(r.raw,ticket.claims,ticket.evidenceTurns,{verdicts:SRC_VERDICTS,past:srcPastEntries()}):'';
+ /* ONE BAD SENTENCE, NOT THE WHOLE REPLY, 21 December (srcClaimsTrim,
+    engine/qcheck.js): a sentence whose claim the citation does not carry is
+    cut out and the rest is read on, so a good question beside it is still
+    asked. The kept words go through every check below as the whole line. */
+ var trim=r.ok&&ticket.claims?srcClaimsTrim(r.raw,ticket.claims,ticket.evidenceTurns,{verdicts:SRC_VERDICTS,past:srcPastEntries()}):null;
+ var held=trim?trim.reason:'';
+ if(trim&&!held&&trim.text!==r.line)r.line=trim.text;
  if(held){srcModelReason(held);srcModelTell('held',SRC_MODEL_SAY.held);}
  var line=!held&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(row.mRecovery&&line){
@@ -8456,6 +8498,31 @@ function srcWelcomeCut(){
  SRC_WELCOME_ACTIVE=0;SRC_WELCOME_ATTEMPT++;
  srcVoiceCut();return true;
 }
+/* THE GREETING SPEAKS ON THE FIRST TAP ANYWHERE ON DISCOVER, 21 December, the
+   owner's order "start warm and friendly" (TALKFIX step 1.1). It was spoken
+   only when the Talk circle was pressed, so a person who opened Discover and
+   tapped anything else heard nothing and met a screen that waited. A browser
+   will not play sound before one tap, so the opener is shown on arrival and
+   said on the first tap, which is the nearest to "it starts the talk" a page
+   may do. The tap itself runs first and this looks on the next turn of the
+   loop: a press of Talk has set ST_WANT_LISTEN by then and says its own
+   greeting through stMic, a tap that left Discover or opened a sheet is not
+   a tap on Discover, and a voice already playing, the safety door or the
+   voice server's own refusal (a file opened off disk, signed out) says
+   nothing and prints nothing, because a person who only tapped has asked for
+   no sound and must never be shown a failure for it (quiet). It leaves the
+   listener on until a greeting was really asked for, and once said it is the
+   conversation's one opener (SRC_OPENED), so a later press says SRC_BACK. */
+var SRC_TAP_ON=false;
+function srcFirstTap(){
+ setTimeout(function(){
+  if(SRC_OPENED||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
+  if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
+  if(typeof OB!=='undefined'&&OB.open)return;
+  if(SRC_VOICE.el||SRC_VOICE.pendingAbort)return;
+  var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return;
+  stSrcSpeak(null,{rest:true,quiet:true});},0);}
+if(typeof document!=='undefined'&&!SRC_TAP_ON){SRC_TAP_ON=true; document.addEventListener('click',srcFirstTap,true);}
 /* every line a press of Talk has spoken in this conversation, so the short
    lines are never the same one twice running; cleared with the entry */
 var SRC_SPOKEN=[];
@@ -8736,8 +8803,12 @@ function srcVoiceFailSay(r){
    never synthesised twice. */
 function srcVoiceRetry(send,current,signal){
  return function(t,s){
+  var t0=Date.now();
   return Promise.resolve(send(t,s)).then(function(r){
-   if(r&&!r.ok&&!r.late&&!r.cancelled&&(!r.status||r.status>=500)&&!(signal&&signal.aborted)&&current())return send(t,s);
+   /* NOT AFTER A SLOW FAILURE, 21 December: a second ask on top of a first
+      that already spent most of its six seconds doubled the dead air. Only a
+      failure that came back at once is asked again. */
+   if(r&&!r.ok&&!r.late&&!r.cancelled&&(!r.status||r.status>=500)&&!(signal&&signal.aborted)&&current()&&Date.now()-t0<2000)return send(t,s);
    return r;});};}
 /* THE FIXED LINES, 19 December. Words the app wrote with nothing of the
    person in them: the opener without a name, the short hellos,
@@ -8749,7 +8820,7 @@ var SRC_VOICE_FIXED=null;
 function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 function srcVoiceFixed(text){
  if(!SRC_VOICE_FIXED){
-  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,[SRC_OPEN,'Hey. '+SRC_OPEN],
+  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN],
    typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
   [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
@@ -8789,7 +8860,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var buffered=function(){
   if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted)||srcVoiceSafeHeld(ticket,o))return {ok:false,cancelled:true,status:0};
   srcVoiceRouteTag(ticket,'voiceBuffered');
-  return Promise.resolve(srcPeerVoiceRequest(text,style,current,srcVoiceRetry(function(t,s){return authVoice(t,s,undefined,signal);},function(){return !!o.force||current();},signal))).then(function(r){
+  return Promise.resolve(srcPeerVoiceRequest(text,style,current,srcVoiceRetry(function(t,s){return authVoice(t,s,undefined,signal,AUTH_VOICE_TALK_MS);},function(){return !!o.force||current();},signal))).then(function(r){
    if(keep&&r&&r.ok&&r.blob)srcVoiceKeepPut(text,style,r.blob);
    return r;
   });

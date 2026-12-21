@@ -26215,6 +26215,7 @@ function qcFind(norm, list) {
 var n = qcNorm(list);
 return list.filter(function (w, i) { return qcHas(norm, n[i]); });
 }
+var QC_WEIGHT = /^(?:(?:really|so|very|pretty) )?(?:hard|heavy|rough|tough|a lot)(?: (?:day|week|time|morning|night|one))?$/;
 var QC_READ = {}, QC_READ_N = 0;
 function qcRead(bare) {
 if (QC_READ.hasOwnProperty(bare))
@@ -26260,7 +26261,10 @@ var force = qcFind(nb, QC_FORCE);
 add(5, 'agency', !force.length, 'casts the person as pushed or told: ' + force.join(', '));
 var named = notSaid(qcFind(nb, qcCanon()));
 var charged = [];
+var wFrame = /\b(?:thats|that is|that sounds|it sounds|sounds)\b/.test(' ' + nb + ' ');
 qcRead(bare).forEach(function (w) {
+if (wFrame && QC_WEIGHT.test(normMap(w).s.trim()))
+return;
 if (w && !qcHas(said, w) && charged.indexOf(w) < 0)
 charged.push(w);
 });
@@ -26355,7 +26359,7 @@ return { ok: !fails.length, line: String(line || '').trim(), checks: keep, fails
 }
 var SRC_LINE_SELF = ['i feel', 'i felt', 'i am feeling', 'im feeling', 'i remember', 'i recall', 'i know how you feel',
 'i understand how you feel', 'i know what you mean', 'i know what that is like', 'i have been there', 'ive been there',
-'i went through', 'i am sorry', 'im sorry', 'so sorry', 'sorry to hear', 'sorry you', 'i am proud', 'im proud',
+'i went through', 'i am proud', 'im proud',
 'i am so happy', 'im so happy', 'i am glad', 'im glad', 'i love', 'i miss', 'my heart', 'it hurts me', 'breaks my heart',
 'i get nervous', 'i get scared', 'i was scared', 'i was nervous', 'i relate', 'me too', 'same here', 'i care about you',
 'i worry', 'im worried', 'i am worried'];
@@ -26716,6 +26720,7 @@ return 'invalid_schema';
 return TALK_TIER_REASON[talkRuleTier(n)] || 'safety_hold';
 }
 var SRC_CLAIMS_FRAME = ('you your yours yourself youre youve youd youll i me my mine myself im ive id ill ' +
+'feel feels feeling felt sound sounds sounded seem seems seemed ' +
 'said say says saying told tell telling asked ask asks asking mentioned mention wrote write shared share put earlier before ' +
 'a an the and or but so to of in on at for with from about as by that this these those it its ' +
 'was were is are am be been being have has had do does did there then just also when what how').split(' ');
@@ -26756,6 +26761,21 @@ else if (x.type === 'personal' && (!srcVetLine(x.text, { kind: 'model', text: t,
 bad = bad || 'unsupported_claim';
 });
 return bad;
+}
+function srcClaimsTrim(j, c, turns, o) {
+var v = srcClaimsVerdict(j, c, turns, o), text = j && typeof j.text === 'string' ? j.text : '';
+if (v !== 'unsupported_claim')
+return { reason: v, text: text };
+var bad = j.claims.filter(function (x) { return srcClaimsVerdict(Object.assign({}, j, { claims: [x] }), c, turns, o) === 'unsupported_claim'; })
+.map(function (x) { return normMap(String(x && x.text || '')).s.trim(); }).filter(Boolean);
+var kept = (text.match(/[^.!?]+[.!?]*\s*/g) || []).filter(function (x) {
+var n = normMap(x).s.trim();
+return n && !bad.some(function (b) { return n.indexOf(b) >= 0 || b.indexOf(n) >= 0; });
+}).join('').replace(/\s+/g, ' ').trim();
+var nk = ' ' + normMap(kept).s + ' ';
+if (!kept || !bad.length || kept === text.replace(/\s+/g, ' ').trim() || bad.some(function (b) { return nk.indexOf(' ' + b + ' ') >= 0; }))
+return { reason: 'unsupported_claim', text: '' };
+return { reason: '', text: kept };
 }
 function srcModelRepair(line, ctx) {
 var c = {};
@@ -32663,7 +32683,7 @@ srcModelConsent: srcModelConsent, srcModelDefaultGrant: srcModelDefaultGrant, SR
 srcModelKind: srcModelKind, srcModelLead: srcModelLead, SRC_MODEL_SOCIAL: SRC_MODEL_SOCIAL,
 srcModelAct: srcModelAct, srcTalkTurn: srcTalkTurn, srcTalkRecent: srcTalkRecent,
 srcConversationRoute: srcConversationRoute, srcClaimsOf: srcClaimsOf, srcRecoveryEvidence: srcRecoveryEvidence, SRC_TALK_RECENT_MAX: SRC_TALK_RECENT_MAX,
-SRC_TALK_RECOVERY_REVISION: SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION: SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict: srcClaimsVerdict, srcRecoveryEligible: srcRecoveryEligible, srcRecoveryAct: srcRecoveryAct,
+SRC_TALK_RECOVERY_REVISION: SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION: SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict: srcClaimsVerdict, srcClaimsTrim: srcClaimsTrim, srcRecoveryEligible: srcRecoveryEligible, srcRecoveryAct: srcRecoveryAct,
 SRC_IDENTITY: SRC_IDENTITY, srcIdentityPlan: srcIdentityPlan,
 srcVetLine: srcVetLine, srcLineClaims: srcLineClaims, srcLineReason: srcLineReason, srcModelRepair: srcModelRepair,
 TALK_RULES: TALK_RULES, talkRuleTier: talkRuleTier,
@@ -37105,50 +37125,26 @@ function reflectCopy(r){
   'to run a little flattering of itself. This product does not correct for that yet -- the number above is exactly what your 21 answers add up to, '+
   'nothing added and nothing taken away.</p>';
 
+ /* NO LAW IS NAMED HERE, 21 December. This paragraph printed the lowest
+   scoring law and its seat. The owner's ruling: a person who has only done the
+   quiz sees the score and a summary of what it means, and the laws wait behind
+   the account. The archetype is not a law and stays. */
  var p2;
- if(r.lowest && r.top){
-  p2 = '<p><b>What it’s pointing at.</b> Your lowest-scoring law on this run was <b>'+r.lowest.law.nm+'</b>, seated at the '+r.lowest.law.b+
-   ', and your highest-scoring archetype was <b>'+r.top.arch.nm+'</b>, seated at the '+r.top.arch.b+'. In the canon’s own words, '+r.top.arch.nm+' '+
+ if(r.top){
+  p2 = '<p><b>What it’s pointing at.</b> Your highest-scoring archetype on this run was <b>'+r.top.arch.nm+'</b>, seated at the '+r.top.arch.b+'. In the canon’s own words, '+r.top.arch.nm+' '+
    r.top.arch.v+': “'+r.top.arch.d+'” This is one self-report, on one day, on 59 questions -- not a diagnosis, and not a claim about who you are overall.</p>';
  } else {
-  p2 = '<p><b>What it’s pointing at.</b> Not enough of the 21 integrity laws or 12 archetypes were answered (versus marked "does not apply") '+
-   'on this run to name a real lowest law or top archetype honestly. Answer more of the scale questions to get this part of the reading.</p>';
+  p2 = '<p><b>What it’s pointing at.</b> Not enough archetype questions were answered (versus marked "does not apply") '+
+   'on this run to name a top one honestly. Answer more of the scale questions to get this part of the reading.</p>';
  }
 
- var p3 = '<p><b>What you can do.</b> In the real app, your first 100 patterns are ready. They are based on where you started. '+
-  'Use them to explore, release, and learn what changes. That unlocks 25 of a real 112-address pattern system in the full product; this '+
-  'standalone page only computes the numbers above, it doesn’t issue that gift itself.</p>';
+ /* THE NEXT STAGE, 21 December: the score is the first stage and the account
+    is the second, where the laws behind the score open. The old text said
+    "112-address" bare and "nothing leaves this browser", which the accounts
+    product no longer is. */
+ var p3 = '<p><b>The next stage.</b> Your score is the first stage. Create your account to open the laws behind it and the rest of your reading.</p>';
 
  return p1+p2+p3;
-}
-
-function bodyMapTile(r){
- var bySeat = {};
- SEAT_ORDER.forEach(function(s){ bySeat[s] = []; });
- r.lawScores.forEach(function(s){
-  bySeat[s.law.b].push(s);
- });
- var rows = SEAT_ORDER.map(function(seat){
-  var icons = bySeat[seat].map(function(s){
-   var bright = s.answered ? (0.25 + 0.075*s.corrected) : 0.18;
-   var color = 'var('+SEAT_COLOR[seat]+')';
-   /* NO FRACTIONS, 18 November (NO-FRACTIONS-AUDIT.md, finding F20): this
-      read "Unity -- 7/10". s.raw is the 0 to 10 answer, so *10 is its own
-      percent; not run through fmtPct, because a real answer of 0 here means
-      the person said 0, not "not read yet", and fmtPct's dash is for the
-      second case, not the first (the "not answered" branch beside it already
-      says the first case in words). */
-   return '<div class="lawicon" title="'+s.law.nm+(s.answered?', '+(s.raw*10)+'%':' -- not answered')+'" '+
-    'style="background:'+color+';opacity:'+bright.toFixed(2)+'">'+
-    '<svg viewBox="0 0 24 24" fill="none" stroke="'+ (s.answered?'var(--on-accent)':'#00000055') +'" stroke-width="1.6">'+icInner(s.law.ic)+'</svg></div>';
-  }).join('');
-  return '<div class="seatrow"><div class="seatname">'+seat+'</div><div class="lawicons">'+icons+'</div></div>';
- }).join('');
- var caption = r.lowest
-  ? 'Lowest right now: <b>'+r.lowest.law.nm+'</b>, at the '+r.lowest.law.b+'. Per-law "effects" text does not exist in canon yet, so none is shown here -- only the real score and real point.'
-  : 'No answered laws yet to name a lowest one honestly.';
- return '<div class="tile"><h3>21 Laws, by body point</h3><div class="cap">'+caption+'</div>'+
-  '<div class="bodymap"><div style="flex:1">'+rows+'</div></div></div>';
 }
 
 function medallionTile(r){
@@ -37192,11 +37188,8 @@ function celestialTile(r){
 }
 
 function ctaTile(r){
- return '<div class="tile cta"><h3>Your first 100 patterns are ready.</h3>'+
-  '<p>They are based on where you started. Use them to explore, release, and learn what changes. Creating your account carries this '+
-  'exact reading in -- the 12 archetypes and the 20 saboteurs above seed the real app’s own tables, honestly, as a starting point your '+
-  'own words then move. It is a real local profile on this device, the same as every other profile the app keeps -- there is no account '+
-  'sync yet, so nothing leaves this browser.</p>'+
+ return '<div class="tile cta"><h3>Create your account.</h3>'+
+  '<p>Your score comes with you. Signing in opens the laws behind it.</p>'+
   '<div class="cta-actions">'+
    '<a class="btn primary" id="toapp-record" href="atuned.html" aria-disabled="true">Create your account</a>'+
    '<button class="btn ghost" id="dl-json">Download as JSON</button>'+
@@ -37206,52 +37199,26 @@ function ctaTile(r){
   '</div><p class="note" id="recnote"></p></div>';
 }
 
-function gateReadoutRows(r){
- return r.gatesByPair.map(function(p){
-  var hv = p.higher.answered ? p.higher.raw : '--';
-  var lv = p.lower.answered ? p.lower.raw : '--';
-  return '<tr><td>'+p.axis[0]+' vs '+p.axis[1]+'</td>'+
-   '<td class="mono">'+p.higher.gate.nm+': '+hv+' / 10</td>'+
-   '<td class="mono">'+p.lower.gate.nm+': '+lv+' / 10</td></tr>';
- }).join('');
-}
-
 function fullReadingPanel(r){
- var lawRows = r.lawScores.map(function(s){
-  return '<tr><td>'+s.law.nm+(s.law.rev?' <span style="color:var(--bad);font-size:11px">(reverse)</span>':'')+'</td><td>'+s.law.b+'</td>'+
-   '<td class="mono">'+(s.answered?s.raw:'--')+'</td><td class="mono">'+s.corrected+'</td></tr>';
- }).join('');
  var archRows = r.archScores.map(function(s){
   return '<tr><td>'+s.arch.nm+'</td><td>'+s.arch.b+'</td><td class="mono">'+(s.answered?s.raw:'--')+'</td></tr>';
  }).join('');
  var sabRows = r.sabScores.map(function(s){
   return '<tr><td>'+s.sab.nm+'</td><td class="mono">'+(s.answered?s.raw:'--')+'</td></tr>';
  }).join('');
- var lawAvgAnswered = r.lawScores.filter(function(s){return s.answered;});
- var lawAvg = lawAvgAnswered.length ? (lawAvgAnswered.reduce(function(a,s){return a+s.corrected;},0)/lawAvgAnswered.length).toFixed(2) : '--';
  var archAvgAnswered = r.archScores.filter(function(s){return s.answered;});
  var archAvg = archAvgAnswered.length ? (archAvgAnswered.reduce(function(a,s){return a+s.v;},0)/archAvgAnswered.length).toFixed(2) : '--';
- var gateAll = r.gatesByPair.reduce(function(acc,p){return acc.concat([p.higher,p.lower]);},[]);
- var gateAnswered = gateAll.filter(function(g){return g.answered;});
- var gateAvg = gateAnswered.length ? (gateAnswered.reduce(function(a,g){return a+g.raw;},0)/gateAnswered.length).toFixed(2) : '--';
-
  var hdLine = 'Human Design Type and Authority: <b>Not computed</b>. The real engine’s own reason, verbatim in spirit from '+
   '<code>atuned_src/engine/birth.js</code>: type and authority need the full bodygraph, which is not built here. A plausible-looking type is '+
   'exactly the kind of guess this product refuses to print.';
 
  return '<div class="full-panel" id="fullPanel">'+
   '<h4>The math, in full</h4>'+
-  '<p class="honest">raw = sum of 21 Law-of-Integrity answers (does-not-apply counted as 0, reverse-scored laws corrected to 10 minus the raw answer before summing) / 210 &times; 100, rounded. This is the number shown above, and the one the app computes from this same record. Nothing is added to it and nothing is taken off.</p>'+
+  '<p class="honest">The number shown above is the one the app computes from this same record. Nothing is added to it and nothing is taken off. The laws behind it open once you sign in.</p>'+
   '<table><tr><th>Figure</th><th>Value</th></tr>'+
   '<tr><td>CQ (shown above)</td><td class="mono">'+r.rawCQ+'</td></tr>'+
   '<tr><td>Integrity questions answered</td><td class="mono">'+r.answered21+' / 21</td></tr>'+
-  '<tr><td>Mean corrected law score</td><td class="mono">'+lawAvg+' / 10</td></tr>'+
-  '<tr><td>Mean archetype score</td><td class="mono">'+archAvg+' / 10</td></tr>'+
-  '<tr><td>Mean Law-of-Action score</td><td class="mono">'+gateAvg+' / 10</td></tr></table>'+
-  '<h4>21 Laws of Integrity, every raw answer</h4>'+
-  '<table><tr><th>Law</th><th>Point</th><th>Raw</th><th>Corrected</th></tr>'+lawRows+'</table>'+
-  '<h4>6 Laws of Action, the 3 gates as raw comparisons</h4>'+
-  '<table><tr><th>Axis</th><th>Higher pole</th><th>Lower pole</th></tr>'+gateReadoutRows(r)+'</table>'+
+  '<tr><td>Mean archetype score</td><td class="mono">'+archAvg+' / 10</td></tr></table>'+
   '<h4>12 Archetypes, every raw answer</h4>'+
   '<table><tr><th>Archetype</th><th>Point</th><th>Raw</th></tr>'+archRows+'</table>'+
   '<h4>20 Saboteurs, every raw answer <span style="font-size:11px;color:var(--dim);font-weight:400">self-inferred, not the engine’s story-derived detection</span></h4>'+
@@ -37268,7 +37235,7 @@ function fullReadingPanel(r){
   '<p class="honest" style="margin-top:10px">'+hdLine+'</p>'+
   '<h4>Saboteurs / Fetters</h4>'+
   '<p class="honest">The 20 saboteur scores above are self-inferred, from direct self-report on the same register as every other question here -- '+
-  'not computed. The engine’s own real saboteur detection derives addresses bottom-up from the full 112-address fetter battery, which this '+
+  'not computed. The engine’s own real saboteur detection derives addresses bottom-up from the full address-level fetter battery, which this '+
   '59-question quiz still does not collect. The two are a different register and this page does not conflate them.</p>'+
   '<h4>Narrative</h4>'+
   '<p class="honest">Source AI narrative read: planned, not implemented in this standalone draft.</p>'+
@@ -37290,7 +37257,6 @@ function resultsHTML(r){
  '</div>'+
  '<div class="dash-grid">'+
   celestialTile(r)+
-  bodyMapTile(r)+
   medallionTile(r)+
   sabTile(r)+
   ctaTile(r)+
@@ -37298,7 +37264,7 @@ function resultsHTML(r){
  '<div class="gap-note"><span class="gtag">Honest gap -- Saboteurs</span>'+
   'The twenty saboteur scores above are self-inferred -- your own answer on the same 0-10 register as everything else here, mapped to twenty real '+
   'named saboteurs, ten of them the engine’s own Positive Intelligence set. They are not the engine’s own real saboteur detection, which derives '+
-  'addresses bottom-up from a full 112-address fetter battery this 59-question quiz does not collect. The two are a different register; this page '+
+  'addresses bottom-up from a full address-level fetter battery this 59-question quiz does not collect. The two are a different register; this page '+
   'keeps them separate rather than presenting one as the other.</div>'+
  '<button class="full-toggle" id="fullToggle"><span>See the full reading</span><span>+</span></button>'+
  fullReadingPanel(r);
@@ -37400,15 +37366,13 @@ function wireResultsInteractions(r){
  function payload(){
   return {
    cq:r.rawCQ, answered21of21:r.answered21,
-   lowestLaw: r.lowest ? r.lowest.law.nm : null,
    topArchetype: r.top ? r.top.arch.nm : null,
    topSelfInferredSaboteur: r.topSab ? r.topSab.sab.nm : null,
    sunSign: r.sun?r.sun.nm:null, moonSign: r.moon?r.moon.nm:null, moonApproximate: r.moonApprox,
    risingSign: r.rising?r.rising.nm:null,
    chineseYear: r.cyear, chineseElement: r.celem, chineseAnimal: r.canimal,
    lifePath: r.lifePath, expressionNumber: r.expr,
-   humanDesignType: 'NOT COMPUTED', humanDesignAuthority: 'NOT COMPUTED',
-   rawAnswers: state.answers
+   humanDesignType: 'NOT COMPUTED', humanDesignAuthority: 'NOT COMPUTED'
   };
  }
  document.getElementById('dl-json').addEventListener('click', function(){
