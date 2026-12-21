@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v4773 09ebc2061 2026-12-21 03:23"><head><meta charset="utf-8">
+<html lang="en" data-build="v4784 611821189 2026-12-21 04:55"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14197,9 +14197,13 @@ html body.snow #lpanel{background:#FFFFFF!important}
     /* the sheet has gone and the start up is done: nothing left to decide */
     if(OK!==null&&!document.getElementById('boot')){TAKEN=true;
      removeEventListener('pointerdown',trap,true); removeEventListener('keydown',trap,true); return;}
-    /* the developer button on the sheet always means skip while it is there */
-    var dev=!!(e.target&&e.target.id==='devskip');
-    if(!dev&&!standing(e.timeStamp))return;
+    /* THE DEVELOPER BUTTON IS GONE, 21 December, on his word: "remove that
+       skip button". It sat in the corner of this sheet for every visitor on
+       atuned.world and a press on it opened the instrument with no account
+       and the graph editor with it. A press on the sheet now skips the
+       animation and nothing more; the door behind it is not this handler's
+       to open. */
+    if(!standing(e.timeStamp))return;
     TAKEN=true;
     /* click is a separate event and is sent whatever happened to the
        pointerdown before it, so the one click after the skip is eaten too,
@@ -14208,7 +14212,7 @@ html body.snow #lpanel{background:#FFFFFF!important}
      e.stopPropagation();
      addEventListener('click',eat,{once:true,capture:true});
      setTimeout(function(){removeEventListener('click',eat,true);},700);}
-    var p={dev:dev};
+    var p={};
     if(ACT&&OK!==null)act(p); else HELD=p;
    }catch(x){}};
   addEventListener('pointerdown',trap,true);
@@ -14257,13 +14261,6 @@ html body.snow #lpanel{background:#FFFFFF!important}
 })();
 </script>
 <div id="boot" class="boot bx" aria-hidden="true">
- <!-- THE DEVELOPER SKIP. His words: "just put it as a developer button, on
-      the upper right hand corner. And if it's pressed, it's just skips."
-      .boot itself is pointer-events:none so a press anywhere else still
-      falls through to the skip gesture, decided in the block just above;
-      this one control opts itself back in to be pressable, and ui/login.js
-      reads the flag it sets. -->
- <button type="button" id="devskip" class="dev-skip">Skip</button>
  <!-- BOOT FIGURE BEGIN. Written by tools/bootgeo.js off engine.js. Do not edit by hand. -->
  <div class="bx-stage">
   <div class="bx-wash" style="background:radial-gradient(circle at 57.6% 34.9%, rgba(214,82,76,.20) 0, rgba(214,82,76,.07) 9%, rgba(214,82,76,0) 19%),radial-gradient(circle at 66.7% 47.1%, rgba(216,146,78,.20) 0, rgba(216,146,78,.07) 9%, rgba(216,146,78,0) 19%),radial-gradient(circle at 62.3% 61.6%, rgba(218,191,106,.20) 0, rgba(218,191,106,.07) 9%, rgba(218,191,106,0) 19%),radial-gradient(circle at 48.5% 66.9%, rgba(95,213,166,.20) 0, rgba(95,213,166,.07) 9%, rgba(95,213,166,0) 19%),radial-gradient(circle at 37.0% 60.9%, rgba(94,187,219,.20) 0, rgba(94,187,219,.07) 9%, rgba(94,187,219,0) 19%),radial-gradient(circle at 33.1% 50.0%, rgba(125,147,224,.20) 0, rgba(125,147,224,.07) 9%, rgba(125,147,224,0) 19%),radial-gradient(circle at 40.3% 36.1%, rgba(167,126,219,.20) 0, rgba(167,126,219,.07) 9%, rgba(167,126,219,0) 19%),radial-gradient(circle at 50% 50%, rgba(126,184,212,.16) 0, rgba(126,184,212,0) 12%)"></div>
@@ -127820,16 +127817,15 @@ var BOOT_FLOOR_AT=0;
     sheet, and a skip that came before this block existed is handed over the
     moment the start up finishes.
 
-    THE DEVELOPER BUTTON IS THE ONE PRESS IN THIS SHEET THAT MEANS SOMETHING
-    OF ITS OWN, round MH and MI, ui/login.js. Its press is stopped with every
-    other skip, so a listener on the button itself would never see it; the
-    capture says whether the press was on it, and the flag is set here. */
+    THE DEVELOPER BUTTON THAT USED TO BE THE ONE PRESS HERE WITH A MEANING OF
+    ITS OWN IS GONE, 21 December. This skip took p.dev from the capture and
+    set DEV_SKIP, which closed the door and opened the graph editor for any
+    stranger on atuned.world who pressed the corner. A skip is the animation
+    and nothing else now, so there is no flag to set and no door to close. */
  var skip=function(p){ if(gone)return;
   /* UNI, ADDED 11 November. Ahead of everything else a skip does, at any
      point in the 7 seconds, so she is never caught mid gaze or mid flare. */
   bootUniEnd();
-  if(p&&p.dev&&typeof DEV_SKIP!=='undefined'){ DEV_SKIP=true;
-   if(typeof loginClose==='function'&&typeof LOGIN!=='undefined'&&LOGIN.open)loginClose(); }
   el.style.transition='opacity .18s cubic-bezier(.4,0,1,1)';
   el.style.opacity='0'; lift(); setTimeout(clear,190); };
  if(typeof __bootPress==='function')__bootPress(skip,function(){try{retime();}catch(e){}},bootUni);
@@ -139587,11 +139583,15 @@ try{window.__at&&window.__at('ui/onboard.js');}catch(e){}
    email and takes no username anywhere, so a field it ignores was a
    question asked for nothing and an answer thrown away in silence.
 
-   Log in no longer lets anything through. A door that now checks
-   needs a way past it that does not, or a person with no network or
-   no account is locked out of an instrument that runs entirely on
-   their own device: Continue without an account is that way, and it
-   is exactly what pressing Log in used to do.
+   Log in no longer lets anything through, and there is no way past it
+   that does not check. This paragraph said a door that checks needs one,
+   or a person with no network or no account is locked out of an
+   instrument that runs on their own device, and Continue without an
+   account was that way. It went on 12 November, and on 21 December the
+   corner Skip went with it, on his word: every new person goes through
+   the funnel, the quiz and an account. The cost is named once: a new
+   person with no network cannot get in. A session already held still
+   walks straight in, offline too, because authSession reads the device.
 
    And a session that is already held skips the door, loginBoot
    below. A login screen shown to somebody who is signed in asks for
@@ -139616,24 +139616,28 @@ try{window.__at&&window.__at('ui/onboard.js');}catch(e){}
    the default is to show the door, his own words this round: "if
    it's not pressed, then it goes to the sequence." */
 var LOGIN={open:false,reset:false,busy:false,signup:false};
-/* THE DEVELOPER SKIP. His words: "have a switch for that loading
-   screen to turn onboarding tutorial off, so I can just bypass
-   straight to the dashboard, just put it as a developer button, on
-   the upper right hand corner. And if it's pressed, it's just skips."
-
-   Two doors to the same flag, so a person testing this by hand and a
-   gate testing it by script use the one switch: the button in the
-   boot sheet's own corner, and ?dev=1 on the file's own URL, which is
-   how the gate suite reaches the instrument without meeting the door
-   first, the same way a developer's own press would. Read once, at
-   load, because the boot sheet the button lives on is gone within a
-   second of the page settling and nothing after that should still be
-   asking the URL. This flag alone still means "skip the door and the
-   sequence entirely," unchanged, and every browser gate still reaches
-   the instrument through it. */
+/* THE DEVELOPER SKIP, LOCAL ONLY. It had two doors to one flag: the
+   Skip button in the boot sheet's corner and ?dev=1 on the address.
+   Both were open to every visitor on atuned.world, and the flag also
+   opens the graph editor (ui/grapheditor.js geOn), so a stranger who
+   pressed the corner, or typed ?dev=1, got past the account door and
+   into a developer tool. On 21 December he ruled the button removed.
+   The flag stays for one reason: the browser gates and tools/monitor.js
+   and tools/shots.js open the build from a file or a local server with
+   ?dev=1 to reach the instrument without meeting the door, and
+   hundreds of checks stand on that. So it is read only where a
+   stranger cannot be: a file opened off disk, or localhost and
+   127.0.0.1, which a stranger's browser never visits on its own. On
+   any other origin ?dev=1 is a query string that means nothing.
+   tests/nodoor.js holds both sides, served on a non local origin.
+   Read once, at load. */
 var DEV_SKIP=false;
 (function(){
- try{ DEV_SKIP=/(?:^|[?&])dev=1(?:&|$)/.test(location.search||''); }catch(e){}
+ try{
+  var pr=location.protocol, h=location.hostname;
+  var home=pr==='file:'||h==='localhost'||h==='127.0.0.1';
+  DEV_SKIP=home&&/(?:^|[?&])dev=1(?:&|$)/.test(location.search||'');
+ }catch(e){}
 })();
 /* A PASSWORD SUGGESTION IS A LOCAL ONE. Sixteen characters, one from
    each of four sets, the rest filled from all four combined and
@@ -140029,14 +140033,6 @@ function loginEnter(){
    status('This browser would not save. The first run will open again.','fail'); }
  if(typeof tabLandFirst==='function')try{ tabLandFirst(); }catch(e){}
  if(typeof render==='function')render();}
-/* THE BUTTON ITSELF ONLY NEEDS TO EXIST. ui/panels.js's own skip listener
-   sits on document with {capture:true} and stops every pointerdown from
-   ever reaching a listener registered on the button, on purpose, so a
-   press that skips the sheet can never also act on the tab strip under
-   it; a pointerdown handler wired here would never fire. What sets the
-   flag is that same listener in panels.js, reading e.target.id==='devskip'
-   for both a pointer press and a keyboard one, since it is the one place
-   already answering both. */
 
 try{window.__at&&window.__at('ui/login.js');}catch(e){}
 /* ============================================================
@@ -140051,11 +140047,12 @@ try{window.__at&&window.__at('ui/login.js');}catch(e){}
    a form and a remove button.
 
    DEVELOPER ONLY, by the door this product already has for that. DEV_SKIP
-   (ui/login.js) is set by dev=1 on the address or by the developer button
-   in the boot sheet's corner, and it is the one developer flag the gates
-   already reach the instrument through. The screen opens on dev=1&graph=1,
-   or from the console with geOpen(), and never for anybody without the
-   flag. No button for it is drawn on any surface, because every browser
+   (ui/login.js) is set by dev=1 on the address, and only on a file or on
+   localhost: until 21 December the boot sheet's corner button set it too,
+   on every origin, so a stranger on atuned.world could open this screen.
+   It is the one developer flag the gates already reach the instrument
+   through. The screen opens on dev=1&graph=1, or from the console with
+   geOpen(), and never for anybody without the flag. No button for it is drawn on any surface, because every browser
    gate runs with dev=1 and a button would sit in every screenshot they take.
 
    A WRITE REPORTS WHETHER IT LANDED. The new layer goes on the record and
@@ -144737,10 +144734,9 @@ step('opening surface',function(){var k=(typeof tabRead==='function')?tabRead():
    inside loginGo(). OB_AUTO's own September ruling, "let's turn off
    onboarding for now," is read by onboard.js's own automatic-open call and
    is left exactly as written for that; this step never called it, so
-   nothing here reads OB_AUTO. What this step reads is DEV_SKIP, and it is
-   read once the timer below fires rather than now, because the developer
-   button DEV_SKIP answers for lives on the boot sheet itself and has not
-   necessarily been pressed yet at the moment this line first runs.
+   nothing here reads OB_AUTO. What this step reads is DEV_SKIP, which is
+   now set only at load from ?dev=1 on a file or localhost, the corner
+   button having gone on 21 December.
 
    It is a step like the others, so a login that fails to open costs the
    login and not the instrument behind it.
@@ -144795,5 +144791,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="010993202"></div>
+<div id="eof" hidden data-len="010992855"></div>
 </body></html>

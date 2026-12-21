@@ -2189,16 +2189,15 @@ var BOOT_FLOOR_AT=0;
     sheet, and a skip that came before this block existed is handed over the
     moment the start up finishes.
 
-    THE DEVELOPER BUTTON IS THE ONE PRESS IN THIS SHEET THAT MEANS SOMETHING
-    OF ITS OWN, round MH and MI, ui/login.js. Its press is stopped with every
-    other skip, so a listener on the button itself would never see it; the
-    capture says whether the press was on it, and the flag is set here. */
+    THE DEVELOPER BUTTON THAT USED TO BE THE ONE PRESS HERE WITH A MEANING OF
+    ITS OWN IS GONE, 21 December. This skip took p.dev from the capture and
+    set DEV_SKIP, which closed the door and opened the graph editor for any
+    stranger on atuned.world who pressed the corner. A skip is the animation
+    and nothing else now, so there is no flag to set and no door to close. */
  var skip=function(p){ if(gone)return;
   /* UNI, ADDED 11 November. Ahead of everything else a skip does, at any
      point in the 7 seconds, so she is never caught mid gaze or mid flare. */
   bootUniEnd();
-  if(p&&p.dev&&typeof DEV_SKIP!=='undefined'){ DEV_SKIP=true;
-   if(typeof loginClose==='function'&&typeof LOGIN!=='undefined'&&LOGIN.open)loginClose(); }
   el.style.transition='opacity .18s cubic-bezier(.4,0,1,1)';
   el.style.opacity='0'; lift(); setTimeout(clear,190); };
  if(typeof __bootPress==='function')__bootPress(skip,function(){try{retime();}catch(e){}},bootUni);

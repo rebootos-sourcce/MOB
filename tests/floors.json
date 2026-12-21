@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 21 December: nodoor 37, for tests/nodoor.js, the owner's no skip ruling: the boot sheet's corner Skip is gone and ?dev=1 is read only on a file, localhost and 127.0.0.1 (DEV_SKIP, ui/login.js), so served at atuned.world, www.atuned.world and two lookalike hosts neither a press on the corner nor ?dev=1 passes the door or opens the graph editor, while a file and a local address with ?dev=1 still reach the instrument. Read off a green local run, 37 passed, 0 failed. Against the build before it (origin/main at 611821189) the same file fails the non local checks by name.",
     "Added 20 December: cqunified 296, for tests/cqunified.js (the coherence audit, one formula on every surface). Read off its first local run: 23 profiles (blank, every law at 10, every charge at 10, the middle, one law, seven at 8, three at 6 and the whole roster) put through cqSum, the history row, the practitioner share, the achievements read, the percent registry and cqFigure and cqText, each equal to compute(), DQ equal to the 112 weights over 1120; then the six surfaces that printed a partial figure, the rail end that said DQ over 100 less CQ, and the funnel's seven laws at 8, in a real browser at 1600. On origin/main at 08e05eaf9 it fails (cqFigure is absent, the rail end is named DQ, the funnel throws on quizCQ).",
     "Raised 20 December: lightmenu 5476 to 5780, read off CI on 99cef3a6 (5780 passed, 0 failed), the run that moved it into gates-browser (PR #400). Nothing was lowered and nothing was let off.",
     "Raised 20 December: navpour 56 to 58, NP11 (Quick's keyboard ring is Quick's own width) and NP12 (a section pressed 160 to 300 ms into a pour leaves no tab faded), asked for by QA round 2 and proved red on its revert copy (ring 472 against 88; tabs left at opacity 0). Nothing was lowered and nothing was let off.",
@@ -310,6 +311,7 @@
     "safepage": 104,
     "srcline": 191,
     "privacyswitch": 29,
+    "nodoor": 37,
     "srclinepage": 25,
     "allowance": 86,
     "money": 71,

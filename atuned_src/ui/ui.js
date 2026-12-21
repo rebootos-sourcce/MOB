@@ -2033,10 +2033,9 @@ step('opening surface',function(){var k=(typeof tabRead==='function')?tabRead():
    inside loginGo(). OB_AUTO's own September ruling, "let's turn off
    onboarding for now," is read by onboard.js's own automatic-open call and
    is left exactly as written for that; this step never called it, so
-   nothing here reads OB_AUTO. What this step reads is DEV_SKIP, and it is
-   read once the timer below fires rather than now, because the developer
-   button DEV_SKIP answers for lives on the boot sheet itself and has not
-   necessarily been pressed yet at the moment this line first runs.
+   nothing here reads OB_AUTO. What this step reads is DEV_SKIP, which is
+   now set only at load from ?dev=1 on a file or localhost, the corner
+   button having gone on 21 December.
 
    It is a step like the others, so a login that fails to open costs the
    login and not the instrument behind it.

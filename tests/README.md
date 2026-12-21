@@ -97,6 +97,21 @@ record, and an answered record is not asked again. It first runs the door
 check on a copy whose `vfBlocked` cannot see a dialog, and that copy must
 fail. Read the counts off the run.
 
+## No way past the door
+
+    NODE_PATH=/usr/local/lib/node_modules_global node tests/nodoor.js
+    ATUNED_FILE=old-build.html ... node tests/nodoor.js           shows it red
+
+The owner ruled the skip out on 21 December. The boot sheet's corner Skip
+(`#devskip`) is gone, and `?dev=1` is read only on a file, `localhost` and
+`127.0.0.1` (`DEV_SKIP`, `ui/login.js`), because the browser gates, `tools/monitor.js`
+and `tools/shots.js` reach the instrument through it. The graph editor opens on
+the same flag, so it closed with the door. `tests/nodoor.js` serves the build at
+`atuned.world`, `www.atuned.world` and two hosts that only contain the word
+localhost, with every other request refused, and holds that no button, no flag
+and no corner press passes the door or opens the graph editor there, and that a
+file and a local address with `?dev=1` still reach the instrument.
+
 ## The record in a link
 
 The quiz can open the app with the reading packed into the address after

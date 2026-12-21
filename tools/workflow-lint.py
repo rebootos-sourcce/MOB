@@ -365,6 +365,10 @@ BROWSER = {
 # sent to the voice route carries the name or an earlier entry. Real Chromium,
 # in deploy.yml's gates-browser matrix in the same change.
     'voicesend':     ('node tests/voicesend.js', 20),
+# The owner's no skip ruling, 21 December (tests/nodoor.js): the corner Skip is
+# gone and ?dev=1 is read only locally. Real Chromium, in deploy.yml's
+# gates-browser matrix in the same change.
+    'nodoor':        ('node tests/nodoor.js', 20),
 # The performance pass, 20 December. atuned.world serves atuned-slim.html now,
 # so the guard and the render watch also run on that exact file, and the
 # cloud's frame cost has a real Chromium gate (tests/cloudperf.js). Same R2
