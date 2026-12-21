@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v487 3979367cc 2026-12-21 12:59"><head><meta charset="utf-8">
+<html lang="en" data-build="v5078 3135f55b3 2026-12-21 13:12"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -133007,7 +133007,7 @@ function authVoiceText(text){
    voice request was fifteen seconds of a person talking to nothing. The
    talk path passes this; Release and every other caller still pass none and
    keep the general wait, because a long reading takes longer than a reply. */
-var AUTH_VOICE_TALK_MS=6000;
+var AUTH_VOICE_TALK_MS=9000;
 function authVoice(text,style,voice,signal,wait){
  text=authVoiceText(text);
  // The UI offers four allowlisted OpenAI voices. Send only the name, not a model or key.
@@ -133132,7 +133132,7 @@ function authVoiceStream(text,style,voice,signal){
    1.8). Past it the device's own warm line is heard instead, so a reply that
    is not back in three and a half seconds is not worth the silence it costs
    (the server's own cut is shorter still, reboot-os talk). */
-var AUTH_TALK_WAIT_MS=3500;
+var AUTH_TALK_WAIT_MS=9500;
 function authTalkState(){
  return authCall('GET','/v2/talk/capabilities',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
   if(r.status===404)return authCall('GET','/v1/talk',null,null,false,undefined,undefined,AUTH_TALK_WAIT_MS)
@@ -148197,5 +148197,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011570934"></div>
+<div id="eof" hidden data-len="011570935"></div>
 </body></html>
