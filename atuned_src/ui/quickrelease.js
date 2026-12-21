@@ -1258,9 +1258,13 @@ function qpgDose(i){
    door sorts by (relRerunPick). Never an empty plan from a sentence. */
 function qpgIds(text){
  var f=qrFoundFromText(text).map(function(n){return n.i;});
+ /* words that name an address are the person asking for it, today or not */
  if(f.length)return f;
- return Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;})
-  .sort(function(a,b){return b.sq-a.sq;}).slice(0,3).map(function(n){return n.i;});}
+ /* words that name none: the heaviest addresses this record carries that have
+    not been released today (relDayFresh), so asking twice in a day never serves
+    the same three twice. When everything heavy is done for today, none. */
+ return relDayFresh(Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;})
+  .sort(function(a,b){return b.sq-a.sq;})).slice(0,3).map(function(n){return n.i;});}
 function qpgGenerate(){
  var box=document.getElementById('qpg-text'); if(!box)return;
  QPG.text=box.value;
@@ -1269,7 +1273,7 @@ function qpgGenerate(){
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
  var ids=qpgIds(t);
- if(!ids.length){status('Nothing on this record is open to release yet.','fail'); return;}
+ if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'Nothing on this record is open to release yet.','fail'); return;}
  if(typeof sfx==='function')sfx('tap');
  if(typeof showOnly==='function'&&showOnly()){
   /* A WORKED EXAMPLE SHOWS THE POP-UP AND RUNS NOTHING (the 16 October
@@ -1282,6 +1286,8 @@ function qpgGenerate(){
   RUN.qrReady=Object.freeze({text:t,ids:ids.slice(),limit:undefined,going:false,total:QPG.total});
   relRender();
  } else if(!qrReady(box.value,ids,undefined,QPG.total))return;
+ /* Voice on opens the microphone with the pop-up, so Begin can be said (relListenOpen) */
+ if(RUN.open&&typeof relListenOpen==='function')relListenOpen();
  /* the press is over: focus goes to Begin, so no hint from this button stays up over the pop-up */
  var go=document.getElementById('relqrgo'); if(go)go.focus();}
 function qpgRender(){
@@ -1352,7 +1358,7 @@ function qrPopHtml(rq){
   ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
   ['say','Say each line lightly or think it through, but follow along.']];
  if(relRestOn())rows.push(['rest','Then rest for '+Math.round(REL_SETTLE_S/60)+' minutes as the tension continues to release on its own.']);
- var tk='', i, a, c, s, big, tm=relMMSS(relSecFrom(null));
+ var tk='', i, a, c, s, big, tm=relMMSS(relNomSec(null));
  for(i=0;i<60;i++){a=i*Math.PI/30; c=Math.cos(a); s=Math.sin(a); big=i%5===0;
   tk+='<line x1="'+(60+52*s).toFixed(2)+'" y1="'+(60-52*c).toFixed(2)+'" x2="'+(60+(big?59:55.5)*s).toFixed(2)+'" y2="'+(60-(big?59:55.5)*c).toFixed(2)
    +'" stroke="#1B1714" stroke-opacity="'+(big?.38:.18)+'"/>';}

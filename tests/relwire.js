@@ -393,7 +393,8 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
  ok(si.read>0,'and the Insight reading has words in it, '+si.read);
  /* SR2, a guard that was already true: the picks are what the release runs */
  ok(!!si.pair&&J(si.take)===J(si.pair.slice().sort()),'both picks are what the release beside the bank would run, '+J(si.take));
- ok(si.sr3&&si.sr3.type==='number'&&+si.sr3.v===1,'the release beside the bank has a typed speed field that opens on one, '+J(si.sr3));
+ /* Imprints round 11 (rule 197) re-ruled the typed field into the hash-mark Speed slider (gate imprints11), so the expectation reads the ruled control: a range that opens on one. */
+ ok(si.sr3&&si.sr3.type==='range'&&+si.sr3.v===1,'the release beside the bank has a speed slider that opens on one, '+J(si.sr3));
  ok(si.back&&si.back.kind==='addr'&&si.back.i===si.pair[0],'taking one out reads the one still lit, '+J(si.back));
  ok(si.none==null,'and taking the last out puts the reading down, '+J(si.none));
 

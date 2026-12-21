@@ -347,7 +347,11 @@ for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(cons
     });
    }
    list.scrollTop=saved;
-   return {ok:a.height>0&&b.height>0&&a.bottom<=b.top+1&&getComputedStyle(list).overflowY==='auto'&&bad.length===0&&
+   /* Imprints round 11 (rule 197) took the footer's Detail button and counts
+      off: with nothing released the bar is an empty span and has no height, so
+      there is nothing for the list to run into. A footer that is drawn still
+      has to sit below the list. */
+   return {ok:a.height>0&&(b.height>0?a.bottom<=b.top+1:a.bottom<=innerHeight+1)&&getComputedStyle(list).overflowY==='auto'&&bad.length===0&&
      (!list.querySelector('button[data-imp]')||tested>0),
     tested,bad,listBottom:a.bottom,footerTop:b.top};
   });
