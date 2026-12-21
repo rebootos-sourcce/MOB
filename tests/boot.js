@@ -68,9 +68,14 @@ const packOut=path.join(TMP,'packed.html');
 execFileSync('node',[path.join(ROOT,'tools','pack.js'),path.relative(ROOT,FILE),path.relative(ROOT,packOut)],
  {cwd:ROOT,stdio:'pipe'});
 const packed=fs.readFileSync(packOut);
-const CHECK="try{window.__at&&window.__at('engine/read.js');}catch(e){}";
 const src=raw.toString('utf8');
-if(src.indexOf(CHECK)<0){console.log('  FAIL the engine/read.js checkpoint is not in the build, so the known bad case cannot be made');process.exit(1);}
+/* The checkpoint is found by shape and not by its exact bytes: the delivery
+   build (atuned-slim.html, the file atuned.world serves since 20 December)
+   is reprinted by the TypeScript compiler, which spreads this one statement
+   over four lines. The same gate runs on both files, so the statement as the
+   file carries it is what the known bad cases are cut at. */
+const CHECK=(/try\s*\{\s*window\.__at\s*&&\s*window\.__at\('engine\/read\.js'\);?\s*\}\s*catch\s*\(e\)\s*\{\s*\}/.exec(src)||[''])[0];
+if(!CHECK){console.log('  FAIL the engine/read.js checkpoint is not in the build, so the known bad case cannot be made');process.exit(1);}
 const ownFatal=Buffer.from(src.replace(CHECK,CHECK+'\nnull.probeOwnFatal;'),'utf8');
 const ownFatalOut=path.join(TMP,'own-fatal.html');
 fs.writeFileSync(ownFatalOut,ownFatal);

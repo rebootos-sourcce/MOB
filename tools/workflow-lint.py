@@ -320,6 +320,9 @@ BROWSER = {
 # The Field background answering to coherence, 6 December (the board's own
 # 14 November ask). Real Chromium gate, same R2 registry rule as achclimb.
     'fieldwash':     ('node tests/fieldwash.js', 20),
+# The header and its Pour, 20 December (tests/navpour.js). Real Chromium, in
+# deploy.yml's gates-browser matrix, same R2 rule as fieldwash.
+    'navpour':       ('node tests/navpour.js', 20),
 # Compass and Achievements Phase 2, 6 December (ca-40): the Achievements page
 # in a real browser. Wired into deploy.yml's gates-browser matrix in the same
 # change, so R2 does not fail on the next build (achclimb's two step miss).
@@ -358,6 +361,14 @@ BROWSER = {
 # sent to the voice route carries the name or an earlier entry. Real Chromium,
 # in deploy.yml's gates-browser matrix in the same change.
     'voicesend':     ('node tests/voicesend.js', 20),
+# The performance pass, 20 December. atuned.world serves atuned-slim.html now,
+# so the guard and the render watch also run on that exact file, and the
+# cloud's frame cost has a real Chromium gate (tests/cloudperf.js). Same R2
+# rule as voicesend: in deploy.yml's gates-browser matrix and here.
+    'bootslim':      ('ATUNED_FILE=atuned-slim.html node tests/boot.js', 20),
+    'monitorslim':   ('node tools/monitor.js atuned-slim.html', 20),
+    'cloudperf':     ('node tests/cloudperf.js', 20),
+    'bootlazy':      ('node tests/bootlazy.js', 20),
 # Record sync turned on behind the person's own yes, 11 December
 # (tests/sync.js): real Chromium, the two-device conflict and consent cases.
 # Added to deploy.yml's gates-report matrix and not here at first, the same
@@ -416,7 +427,7 @@ STAGE_LINES = [
     'cp funnel/dist/atuned-quiz.html deploy/',
     'cp funnel/dist/atuned-about.html deploy/',
     'cp funnel/dist/atuned-buy.html deploy/',
-    'cp source.html deploy/atuned.html',
+    'cp atuned-slim.html deploy/atuned.html',
     'cp funnel/dist/atuned-funnel.html deploy/index.html',
 ]
 FAQ_LINE = 'cp funnel/dist/atuned-faq.html deploy/'

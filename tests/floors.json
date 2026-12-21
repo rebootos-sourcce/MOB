@@ -1,5 +1,7 @@
 {
   "about": [
+    "Raised 20 December: navpour 56 to 58, NP11 (Quick's keyboard ring is Quick's own width) and NP12 (a section pressed 160 to 300 ms into a pour leaves no tab faded), asked for by QA round 2 and proved red on its revert copy (ring 472 against 88; tabs left at opacity 0). Nothing was lowered and nothing was let off.",
+    "Raised 20 December: navpour 50 to 56, read off CI run on 3e80d05 (56 passed): NP9 (a repaint with nothing changed reads no layout) and NP10 (the Pour draws nothing below desktop, at 1180, 900, 390 and after a 1920 to 1000 shrink), both proved red on the build before their fix. Nothing was lowered and nothing was let off.",
     "Raised 20 December: srcmodel 213 to 230 and srcmodelpage 273 to 288, ruling 262 paused for the MVP: each held assertion is kept and run with the switch passed off, and a paused block sits beside it (srcmodel 17 more, srcmodelpage 15 more, the PAUSED section). Both read off CI's own logs on this branch, 230 passed, 0 failed and 288 passed, 0 failed.",
     "Raised 20 December: voicesend 13 to 17, ruling 262 paused for the MVP (tests/voicesend.js): the HISTORY section now runs the held ruling with the page's switch off and a paused block beside it, four checks more, read off a green run, 17 passed, 0 failed, and off CI's own log.",
     "Added 20 December: talkheard 29, for tests/talkheard.js, CQ phase 1 felt speed: a Heard you. line 350 ms after his last interim word (read from his last word, not from the turn landing as talkack does), the status line saying the microphone is off while her line plays and taking only its own line down, the Field pill answering a press inside 100 ms, a second press in flight ignored and announced, Stopped. said on a stop, the quiet close announced, the first Field chunk held to 240 characters, and the cloud skipping frames while a turn is live. Read off a local run: 29 passed, 0 failed. Against the build before it (origin/main at 08e05eaf9) it fails 15 checks by name.",
@@ -245,6 +247,9 @@
     "engine": 9236,
     "funnel-package": 44,
     "boot": 29,
+    "bootslim": 29,
+    "cloudperf": 14,
+    "bootlazy": 18,
     "collide": 699,
     "funnel": 326,
     "records": 50,
@@ -291,6 +296,7 @@
     "cohortlive": 25,
     "voicesend": 17,
     "fieldwash": 18,
+    "navpour": 58,
     "achievements": 39,
     "personas-tier": 44,
     "examples-showonly": 935,
@@ -366,6 +372,7 @@
     "talkheard": 29
   },
   "no_count": {
-    "monitor": "all surfaces render"
+    "monitor": "all surfaces render",
+    "monitorslim": "all surfaces render"
   }
 }
