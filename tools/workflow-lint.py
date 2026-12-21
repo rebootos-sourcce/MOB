@@ -338,6 +338,10 @@ BROWSER = {
 # The Body page's rails and centre, 20 December (tests/bodyrail.js). Real Chromium,
 # in deploy.yml's gates-browser matrix, same R2 rule as navpour.
     'bodyrail':      ('node tests/bodyrail.js', 20),
+# The Story page without the purple fog and the person's room inside CQ, 21
+# December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
+# gates-browser matrix in the same change, same R2 rule as navpour.
+    'storycq':       ('node tests/storycq.js', 20),
 # One coherence formula on every surface, 20 December (tests/cqunified.js).
 # Real Chromium, in deploy.yml's gates-browser matrix, same R2 rule as navpour.
     'cqunified':     ('node tests/cqunified.js', 20),

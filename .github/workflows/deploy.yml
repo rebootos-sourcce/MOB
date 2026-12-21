@@ -552,6 +552,9 @@ jobs:
           - { gate: navpour, timeout: 20, command: node tests/navpour.js }
           # 20 December, design-body-4: the Body page's rails and centre (tests/bodyrail.js).
           - { gate: bodyrail, timeout: 20, command: node tests/bodyrail.js }
+          # The Story page without the purple fog and the person's room inside CQ, 21 December,
+          # rule 298 (tests/storycq.js, B1 to B18). Real Chromium, about four minutes.
+          - { gate: storycq, timeout: 20, command: node tests/storycq.js }
           - { gate: achievements, timeout: 20, command: node tests/achievements.js }
           # wire-auric-field, 11 December: the painted aura follows auricField().
           # Red on main until the wiring PR lands; merge this with or after it.

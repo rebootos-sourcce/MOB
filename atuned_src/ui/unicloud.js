@@ -83,8 +83,10 @@
    "I want to see it blending" is answered literally: this is paint over
    paint, not a second background competing with the first.
 
-   WHERE IT LIVES. The Journal, both views: the hero paints it on #stage,
-   and since 21 November the Dashboard paints it in #stjr, the dark well
+   WHERE IT LIVES. The Journal's Full view only, since 20 December (rule 298: the owner
+   asked for the purple fog round the Story circle to come out, so it no longer mounts
+   on the Story hero). Before that the hero painted it on #stage, and since 21 November
+   the Dashboard paints it in #stjr, the dark well
    round her circle, masked soft so it never meets the panel's edge, as
    the cloud round the raised surface he asked for ("a ring inside of a
    raised surface with this kind of cloudy pattern around it", since made
@@ -687,7 +689,8 @@ function unmount(){
 function syncToTab(){
  markRects();
  var c=document.body.classList;
- var want=c.contains('tab-story');
+ /* rule 298: not on the Story hero; the Journal's well keeps it */
+ var want=c.contains('tab-story')&&c.contains('st-full');
  if(want&&!mounted)mount();
  else if(!want&&mounted)unmount();
 }
