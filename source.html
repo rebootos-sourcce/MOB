@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v355 25ce85a6f 2026-12-21 08:36"><head><meta charset="utf-8">
+<html lang="en" data-build="v356 4bb772a57 2026-12-21 08:48"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -15176,6 +15176,18 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .st-rq-av .r11-sd::after{content:none}
 #strel .r11-rings{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
 #strel .st-go .st-gon{display:none}
+/* STACKED AT 1180 AND UNDER, QA-3 (night QA, 390 by 844): the three-column grid above is declared after the phone rule
+   (the stacked flex column at the top of this page's section) and won it, so the rail filled the screen and the bank and
+   Release ran off the right edge. At the phone width the page is one column again, in reading order: the switch and
+   View by, the bank, then Release with Release now reachable; nothing scrolls sideways. */
+@media (max-width:1180px){
+ body.tab-imprints #imps{display:flex!important;flex-direction:column;grid-template-columns:none;gap:12px;padding:12px 16px;overflow:visible;min-width:0;max-width:100%}
+ body.tab-imprints .imps-rl{flex:0 0 auto;overflow:visible;padding:0;width:100%;min-width:0}
+ body.tab-imprints .imps-l{flex:0 0 auto;width:100%;min-width:0;min-height:320px;max-height:none;padding:24px 16px 0}
+ body.tab-imprints .imps-r{flex:0 0 auto;width:100%;min-width:0}
+ body.tab-imprints #strel.st-rl{flex:0 0 auto;min-height:0}
+ body.tab-imprints #imp .ip{max-width:100%;white-space:normal;height:auto;min-height:36px;padding-top:6px;padding-bottom:6px}
+}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
@@ -147619,5 +147631,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011428556"></div>
+<div id="eof" hidden data-len="011429667"></div>
 </body></html>

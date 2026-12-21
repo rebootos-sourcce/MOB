@@ -266,6 +266,22 @@ const booted=async p=>{try{await p.waitForFunction(
  await pg.close();
  }
  ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
+ /* ---- QA-3: at a phone the page is one column, nothing runs off the right, Release now is reachable ---- */
+ {
+  const ph=await browser.newPage({viewport:{width:390,height:844}});
+  await ph.goto(FILE,{waitUntil:'load'}); await booted(ph);
+  await ph.evaluate(()=>{if(typeof obClose==='function')obClose();
+   const i=PEOPLE.findIndex(p=>/sofia/i.test(p.nm)); const s=document.getElementById('psel');
+   if(s&&i>=0){s.value=String(i); s.dispatchEvent(new Event('change',{bubbles:true}));}});
+  await ph.waitForTimeout(1000); await ph.evaluate(()=>{setTab(TAB.IMPRINTS);}); await ph.waitForTimeout(1500);
+  const q=await ph.evaluate(()=>{const r=s=>{const e=document.querySelector(s),b=e.getBoundingClientRect();return {l:b.left,r:b.right,t:b.top,w:b.width};};
+   const go=document.getElementById('strun')||document.getElementById('strshow'); go.scrollIntoView(); const g=go.getBoundingClientRect();
+   return {L:r('#imprl'),C:r('#impsl'),R:r('#impsr'),sw:document.documentElement.scrollWidth,iw:innerWidth,go:{l:g.left,r:g.right,h:g.height}};});
+  ok(q.L.w<=q.iw&&q.C.w<=q.iw&&q.R.w<=q.iw&&q.C.l<=24&&q.R.l<=24,'390: the three columns stack in one column inside the screen: '+JSON.stringify([q.L,q.C,q.R]));
+  ok(q.L.t<q.C.t&&q.C.t<q.R.t&&q.sw<=q.iw,'390: rail, then bank, then Release, with no sideways scroll: '+q.sw+' of '+q.iw);
+  ok(q.go.l>=0&&q.go.r<=q.iw&&q.go.h>=40,'390: Release now is on the screen and a full touch size: '+JSON.stringify(q.go));
+  await ph.close();
+ }
  await browser.close();
  console.log('\n'+PASS+' passed, '+FAIL+' failed');
  process.exit(FAIL?1:0);
