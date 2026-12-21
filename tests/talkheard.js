@@ -227,6 +227,8 @@ const stat = (p, re) => p.evaluate(src => window.__st.filter(s => new RegExp(src
        about the code and not about this machine. */
     const cx = await browser.newContext({ viewport: { width: 390, height: 600 } });
     await cx.route(/\.workers\.dev\//, r => r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: CORS }) : r.fulfill({ status: 404, headers: CORS, body: '{}' }));
+    /* A REAL GPU'S RENDERER STRING, because the cloud is no longer mounted on a software renderer (the CI runner is SwiftShader), and this section measures the cap on a cloud that is drawing. */
+    await cx.addInitScript(() => { const gp = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (q) { if (q === 0x9246) return 'ANGLE (Intel, Mesa Intel(R) UHD Graphics 620 (CML GT2), OpenGL 4.6)'; return gp.call(this, q); }; });
     await cx.addInitScript(() => { let clock = 0; window.requestAnimationFrame = cb => setTimeout(() => { if (!clock) clock = performance.now(); clock += 8; cb(clock); }, 0); });
     const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
     await p.goto(FILE, { waitUntil: 'load' });
