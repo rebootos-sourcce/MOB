@@ -855,8 +855,7 @@ function stRender(){
      CLEAR IS GONE, round of 29 October, the same line as the text field:
      "get rid of the text field, the arrow plus clear." Clear wrote ST_TEXT
      back to empty; there is no hand typed text to clear any more, only
-     turns landed by srcTurnCommit, and undo already carries the way back
-     past a turn that should not have landed (undoPush, engine/undo.js). */
+     turns landed by srcTurnCommit. */
   +'<div class="st-bar'+(STV.crisis&&!STV.chat?' st-bar-crx':'')+'">'
    /* the second door, at the foot, where the person finishes: see the crisis
       line above. */
@@ -1846,11 +1845,9 @@ function stCommit(){
     pulls every charge down on coherent language even when k is 0, so calling
     it here would still move the field on words the sniffer read as nothing
     in particular. The entry is kept; the field is not touched at all, and
-    undoPush only runs for the branch that can actually be undone. */
+    the write below only runs for the branch that found something. */
  if(again){k=last.imprints; bands=last.bands; kept=STV.lastFound;}
  if(k&&!again){
-  /* the field is about to change and until now there was no way back */
-  undoPush('committing the story');
   applyStory(ST_TEXT,vkept); applyStoryAddr(ST_TEXT,vkept,placed);
   var counterText=storyTextForCounters(ST_TEXT,vkept);
   verpApply(counterText); leanApply(counterText);

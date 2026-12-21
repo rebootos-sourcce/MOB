@@ -853,8 +853,8 @@ function ritStop(id){
 /* ritAgain is gone, round QN: its one caller was the Record list's Ended row,
    and History's Back in rotation (ui/accountability.js, acctRotate) is that
    choice now, one press and through the same writer. */
-/* DELETE, AND PUT IT BACK. Undo beats confirm, rule 5. The engine's undo
-   holds the field and not this list, so the one thing deleted last is held
+/* DELETE, AND PUT IT BACK. A put back beats a confirm, rule 5. The one
+   thing deleted last is held
    here until the next write, and the page offers it back in place. */
 function ritDelPlan(id){
  var today=ritToday0(), gone=null;

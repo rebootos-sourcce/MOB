@@ -278,34 +278,17 @@ try{
  ok(J(p.meter.unique)===J(fresh().meter.unique),'and none of it opened ground or priced anything');
 }catch(e){F++; console.log('  FAIL  the group threw, which on a build without this work is the defect: '+e.message);}
 
-g('R1.3(d), R2.8 and R3.4 · undo marks the session void, and the session keeps its outcome');
-/* On main undo put the field back and left the session on the hit log, so a
-   hit confirmed on a release that was then taken back still counted. Fails
-   on main: one hit after the undo. */
+g('R1.3(d), R2.8 and R3.4 · the session keeps its outcome');
+/* This group was "undo marks the session void" until 20 December, when undo
+   was removed. The outcome half stays: how a session ended is written on the
+   session itself. */
 try{
- E.undoClear();
- const p=E.pNew('flagship undo');
+ const p=E.pNew('flagship outcome');
  E.meterRun(p,CH.map(c=>K(c,0)),NOW);
- E.undoPush('the release at 1 address');
- const u0=p.meter.unique.length;
  const x=E.relHitExecute(p,SID,[{fam:'sab',nm:'Avoider'}],NOW);
  const pat=E.relHitPat('sab','Avoider');
  E.relHitDecide(p,{ev:'ev_flagship_1',sid:SID,pat:pat,cmd:'hit'},NOW);
  ok(x.ok&&E.relHitCount(p).hits===1,'a release ran and its pattern was confirmed');
- const u=E.undoPop();
- const c=E.relHitCount(p);
- ok(c.hits===0&&c.sessions===0,'undo takes the session back: no hit and no session count, '+J(c));
- ok(u&&J(u.voided)===J([SID])&&E.relHitSession(p,SID)&&E.relHitSession(p,SID).void===true,'and says which session it voided, '+J(u));
- /* the meter is what undo restores since 4a784cab (the same morning): the
-    lines this release opened go back with it. The hit log is not rolled back,
-    it is marked, because its lines are the person's own verdicts. */
- ok(p.meter.unique.length===u0&&E.relHitSession(p,SID)!==null,'the meter goes back to the push, and the session stays on the log, marked');
- ok(E.relHitDecide(p,{ev:'ev_flagship_2',sid:SID,pat:pat,cmd:'reject'},NOW).ok===false,'nothing is decided on an undone release');
- const r=E.redoPop();
- ok(r&&J(r.unvoided)===J([SID])&&E.relHitCount(p).hits===1,'redo puts it back, '+J(r));
- const u2=E.undoPop();
- ok(u2&&J(u2.voided)===J([SID])&&E.relHitCount(p).hits===0,'and undo after redo takes it back again, '+J(u2));
- E.redoPop();
  const o=has('relHitOutcome')?E.relHitOutcome(p,SID,{cooldown:'skipped',verify:'answered',origin:'release'},NOW):null;
  const s=E.relHitSession(p,SID);
  ok(o&&o.ok&&s.cooldown==='skipped'&&s.verify==='answered'&&s.origin==='release','the rest and the check are recorded on the session, '+J(s));
@@ -313,10 +296,9 @@ try{
  ok(o&&E.relHitOutcome(p,SID,{cooldown:'sideways'},NOW).ok===false,'an outcome that is not one of the named ones is refused');
  ok(o&&E.relHitOutcome(p,SID2,{cooldown:'full'},NOW).ok===false,'an outcome for a release never executed is refused');
  const v=val(p);
- ok(v.ok&&J(E.relHitSession(v.profile,SID))===J(s)&&E.relHitCount(v.profile).hits===1,'the outcome and the void history survive the boundary, '+J(v.ok||v.errs));
+ ok(v.ok&&J(E.relHitSession(v.profile,SID))===J(s)&&E.relHitCount(v.profile).hits===1,'the outcome survives the boundary, '+J(v.ok||v.errs));
  const bad=clone(p); bad.relhit.log.find(e=>e.kind==='outcome').cooldown='maybe';
  ok(!val(bad).ok&&val(bad).errs.some(e=>/cooldown is not null, full, left or skipped/.test(e)),'a malformed outcome line is refused by name');
- E.undoClear();
 }catch(e){F++; console.log('  FAIL  the group threw, which on a build without this work is the defect: '+e.message);}
 
 g('the ledger on a worked example, a legacy mark coming off, and a capped history');

@@ -348,7 +348,8 @@ function relHitDecide(p,a,now){
 
    Each is one outcome line naming the session, appended, so the execute
    line stays the fact that the release ran and nothing is rewritten. void
-   is set by undo and cleared by redo (engine/undo.js). A void session keeps
+   was set by undo and cleared by redo until undo was removed on 20 December,
+   and an older record may still carry it. A void session keeps
    every line it had and counts for nothing: no hit, no session, and no new
    decision lands on it. The meter is not refunded and is not meant to be:
    the lines were said (meterRerun's comment, engine/schema.js).
@@ -373,15 +374,6 @@ function relHitOutcome(p,sid,f,now){
  if(!any)return {ok:true, noop:true};
  var ev=('o'+(log.length+1)+'_'+sid).slice(0,80);
  return rhAppend(p,Object.assign({ev:ev, kind:'outcome', sid:sid},line),now);}
-/* undo's and redo's one call. v true takes the session back, false puts it back. */
-function relHitVoid(p,sid,v,now){return relHitOutcome(p,sid,{void:v!==false},now);}
-/* the sessions executed after a point on the log, by sequence number, which is
-   what undo needs: the log's length is taken when the undo entry is pushed,
-   so every execute line after it belongs to what is being taken back */
-function relHitSince(p,seq){
- var R=rhOf(p); if(!R)return [];
- return R.log.filter(function(e){return e.kind==='execute'&&e.seq>(seq|0);}).map(function(e){return e.sid;});}
-
 /* ---------------- speech, as a phrase and as a path ---------------- */
 /* The phrase table turned into a lookup once, at load: each normalised phrase
    to the command it names, and the single words a phrase is built around.

@@ -324,9 +324,7 @@ function buzz(pat){
 
      the envelope   under 10 ms of attack is a strike and reads as a
                     thing that happened. 60 ms and over is a swell
-                    and reads as a thing arriving. undo is kept
-                    played with its envelope reversed, a latch drawn
-                    back, which is the whole of the difference.
+                    and reads as a thing arriving.
      the pitch      still is a stop, as HALT is in the release. Up is
                     arriving, as it is in the release: only the mark
                     rises, by a semitone, the key turning home.
@@ -403,7 +401,7 @@ function buzz(pat){
    that ships thirty sounds, and it was also the cause of a defect report: the
    owner turned the switch on, pressed tabs and the Field on a worked example,
    and heard nothing, because the only moments that sounded were a Story
-   commit, a practice done, undo, a timer and a refusal. Measured in headless
+   commit, a practice done, a timer and a refusal. Measured in headless
    Chromium with a spy on the oscillators and the context running: a tab press
    started 0 oscillators, a Field press started 0, and a refused commit
    started 4. So three moments are added and each is one sound for one press:
@@ -459,19 +457,12 @@ var SFX=[
     imprints were read out of it or "Kept. Nothing here read as charge": the
     sound says the words were kept, and the screen says what was read. A sound
     that differed by what was read would be a reading by ear, and sound never
-    carries a reading here. Also redo, which keeps the same thing again. A
+    carries a reading here. A
     3000 hertz tick and a short struck body on B4, 150 ms. The commonest
     fitting, so the shortest and among the quietest. */
- {k:'kept', at:'a Story entry kept, and redo', max:200, ceil:0.12, gap:300, earn:true, buzz:[8],
+ {k:'kept', at:'a Story entry kept', max:200, ceil:0.12, gap:300, earn:true, buzz:[8],
   parts:[{w:'noise',bp:3000,q:1.4,at:0,a:1,r:16,pk:0.06},
    {w:'sine',f:494,p2:2.76,g2:0.12,at:2,a:3,r:140,pk:0.09,lp:2400}]},
- /* UNDO. The same latch drawn back: kept with its envelope reversed. A 60 ms
-    swell on the same body, cut short, and the tick at the end where the
-    latch catches. A person who has heard kept hears this as kept undone with
-    nothing to learn. */
- {k:'undo', at:'undo, taking back a commit', max:160, ceil:0.1, gap:180, buzz:[0,66,8],
-  parts:[{w:'sine',f:494,p2:2.76,g2:0.12,at:0,a:60,r:26,pk:0.07,lp:2400},
-   {w:'noise',bp:3000,q:1.4,at:66,a:1,r:14,pk:0.04}]},
  /* REFUSE. A valve shut against pressure. Two dull knocks on G4, level, with
     a hollow octave and the darkest filter in the family, 900 hertz. Still is
     a stop, as it is in the release's HALT. No tick: a refusal has no metal in
@@ -795,8 +786,8 @@ function sfxCtx(){
 /* THE MARKS ALREADY HEARD, per profile, as a set that only grows. It is
    refilled from the record at every press, so a mark earned with no sound of
    its own (the intake finished, a release run) is taken in quietly rather
-   than sounded later on a press that did not earn it. A mark undone and
-   redone is not new. */
+   than sounded later on a press that did not earn it. A mark that was
+   earned once is not new again. */
 var SFX_HEARD={id:null, keys:{}};
 function sfxMarksNow(){
  try{ if(typeof ladderRead!=='function'||!CURP)return [];

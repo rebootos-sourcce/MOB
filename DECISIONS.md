@@ -5641,3 +5641,13 @@ and export their own record.
 
 **Waiting for the end of the day:** Stripe and the 50 cent test, and the
 private repo with its spending limit.
+## Undo and redo are removed, 20 December
+
+His words: "Get rid of undo. I'm not having that anymore. There's nothing to
+undo anymore. Remove that from the code. It's now junk." This closes round JZ
+(27 September, "let's hide undo redo it's not really necessary"), which hid the
+arrows and left the engine behind them. Both are gone now: the stack, the
+arrows, the Ctrl+Z and Ctrl+Y chords, the undo sound and the receipt and hit
+log helpers only undo used. Failure restores (a refused save, an atomic
+import) are not undo and stay. A record saved earlier that carries an `undone`
+receipt or a `void` session still reads correctly.

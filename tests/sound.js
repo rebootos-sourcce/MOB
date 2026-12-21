@@ -143,7 +143,7 @@ async function soundGate(browser,FILE,ok,booted){
   +'% high, 100 Hz '+(T.self.lo.lo*100).toFixed(0)+'% low');
  /* SIX BECAME NINE on 2 October: the owner pressed tabs and the Field with the
     switch on and heard nothing, and asked for a sound on each, so tap, field
-    and begin joined kept, undo, refuse, mark, done and time. The bound is
+    and begin joined kept, refuse, mark, done and time (undo, also on that list, was removed on 20 December). The bound is
     still a bound, because a family a person cannot learn is the other way to
     be unheard. NINE BECAME TEN the same day, spark, for the tension lines
     on the Field and on the Body zoomed in. Ten is the top of this bound, so
@@ -181,9 +181,9 @@ async function soundGate(browser,FILE,ok,booted){
  /* the broken engine: the press check taken out */
  const preBite=await pg.evaluate(()=>{
   var keep=window.sfxGestured; window.sfxGestured=function(){return true;};
-  var n0=window.__nodes, r=sfx('undo'); window.sfxGestured=keep;
+  var n0=window.__nodes, r=sfx('kept'); window.sfxGestured=keep;
   return {r:r, made:window.__nodes-n0};});
- ok(preBite.r==='undo'&&preBite.made>0,'and with the press check taken out the same call does make sound, '
+ ok(preBite.r==='kept'&&preBite.made>0,'and with the press check taken out the same call does make sound, '
   +preBite.made+' nodes, so the zero above is a reading');
 
  /* a real press, on an inert patch laid over the page for the purpose */
@@ -448,11 +448,11 @@ async function soundGate(browser,FILE,ok,booted){
   var o={};
   CURP.ui.sfxoff=true; CURP.ui.quiet=false;
   var n0=window.__nodes;
-  o.off={why:sfxWhy(), r:[sfx('kept'),sfx('undo'),sfx('refuse'),sfx('mark'),sfx('done'),sfx('time')]};
+  o.off={why:sfxWhy(), r:[sfx('kept'),sfx('refuse'),sfx('mark'),sfx('done'),sfx('time')]};
   status('A refusal with the switch off.','fail');
   o.off.made=window.__nodes-n0;
   CURP.ui.sfxoff=false; CURP.ui.quiet=true; n0=window.__nodes;
-  o.quiet={why:sfxWhy(), r:[sfx('kept'),sfx('undo'),sfx('refuse'),sfx('mark'),sfx('done'),sfx('time')]};
+  o.quiet={why:sfxWhy(), r:[sfx('kept'),sfx('refuse'),sfx('mark'),sfx('done'),sfx('time')]};
   o.quiet.made=window.__nodes-n0;
   /* ROUND OJ, SOUND IS ON BY DEFAULT: a profile that never said anything, and
      one carrying the old blank's sfx:false, are both open; only sfxoff shuts it */
@@ -493,7 +493,7 @@ async function soundGate(browser,FILE,ok,booted){
  await pg.waitForTimeout(1300);
  const rate=await pg.evaluate(()=>{
   var a=[]; for(var i=0;i<20;i++)a.push(sfx('kept'));
-  var b=['undo','refuse','done','time','mark'].map(function(k){return sfx(k);});
+  var b=['refuse','done','time','mark'].map(function(k){return sfx(k);});
   return {same:a.filter(Boolean).length, burst:a.concat(b).filter(Boolean).length, cap:SFX_BURST};});
  ok(rate.same===1,'twenty of the same in a loop sound once, '+rate.same);
  ok(rate.burst<=rate.cap,'and no more than '+rate.cap+' of any kind sound inside one second, '+rate.burst);
@@ -529,54 +529,9 @@ async function soundGate(browser,FILE,ok,booted){
  const hooks=await pg.evaluate(()=>({
   status:/sfx\('refuse'\)/.test(status.toString()),
   commit:/sfx\('kept'\)/.test(stCommit.toString()),
-  undo:/sfx\('undo'\)/.test(String((document.getElementById('undobtn')||{}).onclick)),
-  redo:/sfx\('kept'\)/.test(String((document.getElementById('redobtn')||{}).onclick)),
   done:/sfx\('done'\)/.test(ritLog.toString()),
   time:/sfx\('time'\)/.test(ritTimer.toString())}));
  ok(Object.values(hooks).every(Boolean),'every hook point calls the engine by name, '+JSON.stringify(hooks));
- /* undo, through its own button, after a commit that moved the field */
- await pg.waitForTimeout(400);
- const c3=await commit('My stomach knots when my father calls. I was always afraid of him as a kid.');
- await pg.waitForTimeout(400);
- /* through the chord and not the arrow: the arrow sits in a bar the Story
-    surface does not show, and the chord asks only that it is not hidden */
- const ub=await pg.evaluate(()=>{const b=document.getElementById('undobtn');
-  if(document.activeElement)document.activeElement.blur();
-  return {live:!!(b&&!b.hidden), p:SFX_PLAYED, t:SFX_LAST.undo||0, depth:undoDepth()};});
- ok(ub.live,'a commit that moved the field leaves something to take back, '+JSON.stringify(ub)+', '+c3.which.join());
- if(ub.live){
-  await pg.keyboard.press('Control+z'); await pg.waitForTimeout(80);
-  const ua=await pg.evaluate(b=>({played:SFX_PLAYED-b.p, undo:(SFX_LAST.undo||0)>b.t, depth:undoDepth(),
-   line:(document.getElementById('status')||{}).textContent}),ub);
-  ok(ua.played===1&&ua.undo&&ua.depth===ub.depth-1,'Ctrl+Z takes it back and sounds undo, '+JSON.stringify(ua));}
-
- /* AND ON A STORE THAT REFUSES, the chord is heard as the refusal and never
-    as the latch. Both handlers played undo and kept after settle whatever the
-    save answered: the first refused Ctrl+Z played refuse and undo in the same
-    millisecond, and a second inside refuse's gap played undo alone, so the
-    person heard a success on a move a reload brings back. setItem throws the
-    way a full disk does, and is put back before the debounced write fires. */
- await pg.waitForTimeout(400);
- await commit('My chest locks when my brother shouts and I go quiet for hours.');
- await pg.waitForTimeout(1600);
- const refusedChord=async(key,want)=>{
-  const b=await pg.evaluate(()=>{ if(document.activeElement)document.activeElement.blur();
-   window.__setItem=Storage.prototype.setItem;
-   Storage.prototype.setItem=function(){ throw new DOMException('The quota has been exceeded.','QuotaExceededError'); };
-   return {p:SFX_PLAYED, last:Object.assign({},SFX_LAST), u:undoDepth(), r:redoDepth()}; });
-  await pg.keyboard.press(key); await pg.waitForTimeout(80);
-  return pg.evaluate(b=>{ Storage.prototype.setItem=window.__setItem;
-   return {played:SFX_PLAYED-b.p, which:Object.keys(SFX_LAST).filter(k=>SFX_LAST[k]!==b.last[k]),
-    moved:undoDepth()!==b.u||redoDepth()!==b.r, err:saveState().err,
-    line:(document.getElementById('status')||{}).textContent}; },b);};
- const ru=await refusedChord('Control+z');
- ok(ru.moved&&ru.err==='QuotaExceededError'&&ru.played===1&&ru.which.join()==='refuse'&&/Not saved/.test(ru.line),
-  'Ctrl+Z on a store that refuses the write sounds refuse and not undo, '+JSON.stringify(ru));
- await pg.waitForTimeout(1600);
- const rr=await refusedChord('Control+y');
- ok(rr.moved&&rr.err==='QuotaExceededError'&&rr.played===1&&rr.which.join()==='refuse'&&/Not saved/.test(rr.line),
-  'and Ctrl+Y on the same store sounds refuse and not kept, '+JSON.stringify(rr));
- await pg.evaluate(()=>{ if(typeof pSave==='function')pSave(); });
 
  /* ---------- 6. a silent release stays silent, with the fittings on ---------- */
  await pg.waitForTimeout(1600);
@@ -601,7 +556,7 @@ async function soundGate(browser,FILE,ok,booted){
   window.relRender=function(){ orig();
    var p=RUN.phase, inRun=p==='welcome'||p==='opening'||p==='run'||(p==='done'&&RUN.cool<COOLING.length);
    if(inRun&&probes.filter(q=>q.ph===p+(p==='done'?' cooldown':'')).length<3){
-    var a=sfx(['kept','undo','done','mark','time'][probes.length%5]);
+    var a=sfx(['kept','done','mark','time'][probes.length%4]);
     status('A refusal inside the run.','fail');
     /* the atmosphere is silent in the room too, round OU: a click, a tick, an
        overlay, an air swell and the room under a zoom, by the player itself.

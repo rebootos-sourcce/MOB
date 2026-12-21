@@ -218,7 +218,7 @@ sound echoes something the screen already shows.
 | Event | Sound | Measured | Rule |
 |---|---|---|---|
 `;
- const fitRule={kept:'replaced by mark when the press earns a mark for the first time',undo:'kept with its envelope reversed, a latch drawn back',
+ const fitRule={kept:'replaced by mark when the press earns a mark for the first time',
   refuse:'played inside status for every refusal, so no call site can miss one',mark:'the one fitting that rises; replaces kept or done for that press',
   done:'the heaviest thing a person does outside a release',time:'the one sound with no press in front of it; a person timing a practice may have their eyes shut',
   tap:'the bar\'s own tabs; takes the atmosphere\'s click for that press',field:'the Field press, with its lift above',begin:'one of the two sounds that play inside a release, once per run',
