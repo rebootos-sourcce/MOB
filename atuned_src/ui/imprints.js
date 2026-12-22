@@ -483,6 +483,7 @@ function impRender(){
      +' and nothing reaches the line yet. An address shows here once it does.</div>'
    : '<div class="ip-none">You have not written anything yet. '
      +'Whatever you write gets pulled apart and collected here.</div>';
+  h+=impLightHtml();
   host.innerHTML=h;
   impRailPaint(IX,live);
   /* THE FOOT BAR IS #impbar NOW, 2 December, not part of what scrolls here;
@@ -598,6 +599,7 @@ function impRender(){
  /* HS sweep: "click a pill to select" told a person how to use the panel.
     The pills are buttons and the two controls beside this are disabled until
     one is pressed, so the empty half of this slot says nothing. */
+ h+=impLightHtml();
  host.innerHTML=h;
  impRailPaint(IX,live);
  /* THE BAR IS #impbar NOW, 2 December, a real fix and not a padding guess
