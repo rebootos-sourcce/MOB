@@ -10,6 +10,15 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## No pop-ups at the bottom of the screen (22 December)
+
+His words: "The very bottom of the screen, you have these pop-up messages like keep log, still listening, heard you, shit like that. I don't want any pop ups there. So find a solution, get rid of it."
+
+- The message dock with Keep and Log is gone. This overrides the 2 October bottom message dock.
+- Listening, thinking, heard and speaking are a ring on the Talk button and the orb, still under reduced motion, and said in the hidden live region.
+- A routine note shows nothing. Every message is still in the log, opened from the profile menu.
+- A failure or refusal puts a small mark on its control; the words open on tap.
+- The storage notice and the ritual reminder moved under the top bar. tests/nobar.js holds it.
 ## The Body is one figure and seven glowing seats (22 December)
 
 His words, on the glow mock: "All right, the open close. This is good. Let's
@@ -5628,3 +5637,30 @@ set it to openai and deploy.
 
 The owner, on the cone mock: "having it look like a nebula behind, that's super dope. Do not have it bleed out into the white." And: "our nebula should be in the background of our current 2D one. I definitely requested that too." Built on the current flat design in `ui/srcface.js` (`nebBuild`, `nebLay`): the room's own renderer in the person's CQ colour, made once and then only turned. Nothing outside the disc is touched. `tests/storycq.js` B20 holds it.
 The pale light each beat threw past the disc at a high CQ is out too, on the same words: "I don't want it to bleed outside of the ring."
+
+## 22 December: a release line never names a body place
+
+The owner, verbatim: "The software shouldn't identify the body place unless the person identifies the body place ...
+my shoulders always tense up when I'm around my boss ... I'm letting go of believing I tense up around my boss. But I
+wouldn't say tense up in my shoulders and around my boss, because my body already uses intention and understands the
+location ... you don't need to print out the location. Just by saying the statement of what you're releasing, it
+intuitively knows the location. It's neurosomatic."
+
+Corrected the same day. The first reading stripped the place even when the person had said it. His words: "It's not
+that we don't want them mentioning it. We want the user to identify the location first. We don't want the software to
+tell them. It's self-reporting. And then we just guide them." So a release or install line names a body place only if
+the person named it, in the story being released or in their stored answer to where they feel it (`entry.placed`), in
+their words. Otherwise no line names one. Held by `storyPlaces` (`engine/data/cards.js`, `tests/releaseplace.js`).
+The fixed lines in `cards.js` that named a body part for everyone are reworded; "nervous system", "body" as a whole,
+"at this address" and the protocol steps stay, since they say nothing about where this person feels it. The server
+writer (Reboot-OS) reads the story only, so it follows the story's places.
+
+And the second source, his words: "once you've pulled enough threads, you can tell the user what the location is,
+right? ... you don't have to like tell them right away. Ask them a question or two to triangulate, and then once you've
+got a location, be like, oh, your upper left shoulder, you're carrying too much responsibility. Here are the patterns."
+So CQ may name a place after at least two questions on a thread, never on the first turn or from one sentence.
+
+## 22 December: six written releases a day per account stays
+
+His words: "we'll keep the limit until somebody hits it and we need to react to it. Right now for the alpha, we don't
+need to give full unlimited." No code change.

@@ -194,16 +194,11 @@ const covered = (pg, scope) => pg.evaluate(scope => {
 /* nothing else on top: the message dock, a tooltip and a focused control's tip
    are their own overlays, raised by the setup and not by the line */
 const calm = async pg => { await pg.mouse.move(2, 2);
-  await pg.evaluate(() => { if (typeof msgHide === 'function') msgHide(); if (typeof TIP !== 'undefined' && TIP.hide) TIP.hide();
+  await pg.evaluate(() => { if (typeof msgHide === 'function') msgHide(); if (typeof fmClear === 'function') fmClear(); if (typeof TIP !== 'undefined' && TIP.hide) TIP.hide();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
   await settle(pg, 200); };
 const lineUp = pg => pg.evaluate(() => { const l = document.getElementById('keepline');
   if (!l || l.hidden) return 0; const r = l.getBoundingClientRect(); return getComputedStyle(l).display === 'none' ? 0 : r.height; });
-/* the room kept under the instrument: how far the app (on a wide screen) or
-   the scrolling body (on a narrow one) stops short of the foot of the screen */
-const reserved = pg => pg.evaluate(() => { const a = document.querySelector('.app');
-  const fixed = a && getComputedStyle(a).position === 'fixed';
-  return Math.round(innerHeight - (fixed ? a.getBoundingClientRect().bottom : document.body.getBoundingClientRect().bottom)); });
 /* the journal page is named Discover since 23 October; the integer is still TAB.STORY */
 const TABS = [['STORY', 'Discover'], ['INTAKE', 'Avatar'], ['FIELD', 'Field'], ['SETTINGS', 'Account']];
 const SIZES = [[1600, 1000], [1600, 700], [390, 844], [390, 600]];
@@ -457,16 +452,17 @@ require('./net.js').guardBrowser(browser);
           + c.n + ' visible controls takes a press at its centre' + (c.bad.length ? ': ' + c.bad.join('; ') : ''));
       }
     }
-    /* and Dismiss gives the room back */
+    /* and it stands under the bar, never at the foot (22 December, the owner:
+       no pop-ups there); Dismiss takes it away */
     await calm(pg);
-    const up = await lineUp(pg), room = await reserved(pg);
-    ok(up > 0 && room >= up, size + ': while the line is up, the room under the instrument is kept, '
-      + room + 'px for a ' + Math.round(up) + 'px line');
+    const at = await pg.evaluate(() => { const l = document.getElementById('keepline'), r = l.getBoundingClientRect(),
+      t = document.querySelector('.app>.top').getBoundingClientRect();
+      return { pos: getComputedStyle(l).position, gap: r.top - t.bottom, low: r.bottom > innerHeight / 2 }; });
+    ok(at.pos !== 'fixed' && at.gap >= 0 && !at.low, size + ': the line stands in the flow under the top bar, ' + JSON.stringify(at));
     const kx = await pg.$('#keepx');
     if (kx && await kx.isVisible()) await kx.click();
     await settle(pg, 300);
-    const gone = await lineUp(pg), back = await reserved(pg);
-    ok(gone === 0 && back === 0, size + ': Dismiss takes the line away and gives the room back, ' + back + 'px kept');
+    ok(await lineUp(pg) === 0, size + ': Dismiss takes the line away');
     ok(errs.length === 0, 'nothing threw: ' + errs.slice(0, 2).join(' | '));
     await cx.close();
   }

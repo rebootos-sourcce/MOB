@@ -236,19 +236,19 @@ const AXCARD=[
  {ax:'Disgust', num:'04', cop:'Acceptance', addr:'Sacral and dermis, front to back',
   track:'Things are not as they should be.',
   rel:'in rejection. I am letting go of the recoil at this address. I am letting go of the standard that makes reality wrong.',
-  inst:'What is here is what is here. I can be present with what is present without contracting. I can engage without rejection. The dermis is warm and open.'},
+  inst:'What is here is what is here. I can be present with what is present without contracting. I can engage without rejection. I am warm and open.'},
  {ax:'Apathy', num:'07', cop:'Joy', addr:'Shoulder girdle and throat',
   track:'What is the point.',
   rel:'in apathy. I am letting go of the collapsed will at this address. I am letting go of the question that assumes the answer is nothing.',
-  inst:'My will is active and available. My shoulders are open and lifted. My throat is clear. The point is here. It has always been here. I can feel it moving through me right now.'},
+  inst:'My will is active and available. I am open and upright. My voice is clear. The point is here. It has always been here. I can feel it moving through me right now.'},
  {ax:'Shock', num:'08', cop:'Anticipation', addr:'Dermis, the full skin surface',
   track:'This should not be happening.',
   rel:'in shock. I am letting go of the bracing at the surface. I am letting go of the record that says reality must always be a threat.',
-  inst:'My skin is warm. The surface is open. What is happening can be met without recoil. I am ready for what comes. My nervous system can be curious rather than alarmed.'},
+  inst:'I am warm. I am open. What is happening can be met without recoil. I am ready for what comes. My nervous system can be curious rather than alarmed.'},
  {ax:'Sad', num:'09', cop:'Happy', addr:'Inferior anterior cardiac nerves',
   track:'I cannot have what I want.',
-  rel:'in sadness. I am letting go of the weight at the inferior heart. I am letting go of the old flags that were never updated. I am letting go of the version of the future that was set in stone at an earlier age.',
-  inst:'What I have is real. What is here now is enough to work with. The cardiac plexus at the top of my heart is open. Joy is available. I can feel what is good in what is present right now.'},
+  rel:'in sadness. I am letting go of the weight at this address. I am letting go of the old flags that were never updated. I am letting go of the version of the future that was set in stone at an earlier age.',
+  inst:'What I have is real. What is here now is enough to work with. Joy is available. I can feel what is good in what is present right now.'},
  /* SURPRISE, THE TENTH, 29 November. Surprise is a real axis (CODE_EMOTION,
     the intake, affirm.js, CHILD with its opposite Readiness at the upper
     chest and back) and no card covered it, so Panic, Oversensitivity and
@@ -263,18 +263,18 @@ const AXCARD=[
     the printed deck runs 01 to 09. */
  {ax:'Surprise', num:'10', cop:'Readiness', addr:'Upper chest and back', ai:true,
   track:'I did not see this coming.',
-  rel:'startled. I am letting go of the brace across the upper chest and back. I am letting go of the rule that I must see everything before it arrives.',
-  inst:'My shoulders drop. My breath reaches the top of my chest. What arrives can land without a brace. The upper back is steady. I am ready for what I did not plan.'},
+  rel:'startled. I am letting go of the brace at this address. I am letting go of the rule that I must see everything before it arrives.',
+  inst:'I am at ease. My breath is full. What arrives can land without a brace. I am steady. I am ready for what I did not plan.'},
  /* unmatched: no axis in the engine sits at these two addresses under these
     names. kept, marked, and never merged into a neighbour. */
  {ax:null, un:'Receiving blocked', num:'05', cop:'Gratitude', addr:'Inferior anterior heart',
   track:'I am too small to be seen.',
   rel:'closed to receiving. I am letting go of the smallness at this address. I am letting go of the belief that what is present cannot be for me.',
-  inst:'I am large enough to receive what is present. What is here is here for me. I can take in what is offered without diminishing it or deflecting it. The heart is open to receive.'},
+  inst:'I am large enough to receive what is present. What is here is here for me. I can take in what is offered without diminishing it or deflecting it. I am open to receive.'},
  {ax:null, un:'Grief', num:'06', cop:'Renewal', addr:'Centre chest, bilateral, lung influence',
   track:'I cannot move forward.',
   rel:'in grief. I am letting go of the weight at this address. I am letting go of the hold on what was or what never came to be.',
-  inst:'I can move forward from here. What was, was. What is, is. The loss is real and the life continues. My chest can expand fully. I can breathe the present moment.'}];
+  inst:'I can move forward from here. What was, was. What is, is. The loss is real and the life continues. I have room to expand fully. I can breathe the present moment.'}];
 
 /* how the protocol is run, the owner's five steps plus the bilateral note */
 const CARD_STEP=[
@@ -569,7 +569,7 @@ const C3_SHORT={
     {s:'strong without force',w:'strong'},{s:'free to rest',w:'free'},'patient','direct',
     'upright','present',{s:'sure of my footing',w:'footing'},'able','enough','composed'],
  f:['safe','supported','grounded','held','here','whole','enough',{s:'at rest',w:'rest'},
-    'welcome',{s:'breathing freely',w:'breathing'},{s:'home in my body',w:'home'},
+    'welcome',{s:'breathing freely',w:'breathing'},{s:'home in myself',w:'home'},
     'connected',{s:'cared for',w:'cared'},'loved','received','steady']};
 /* what the mark on a generated line says on hover and tap */
 const C3_GEN_TIP='SeaQ wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
@@ -582,7 +582,28 @@ const C3_GEN_TIP='SeaQ wrote this line from the card\'s own rules. Lines without
    the hash moves and this does not. Bump it with any change to a C3_ table,
    a printed card or the generator that changes a sentence, and re-pin the
    hash in that test in the same commit. */
-const C3_GEN_V=5;
+const C3_GEN_V=6;
+
+/* THE PERSON NAMES THE PLACE, NEVER THE SOFTWARE, 22 December, owner: "We want the user to identify the location
+   first. We don't want the software to tell them. It's self-reporting. And then we just guide them." The places
+   are read off their own story and their own answers to "Where do you feel it?" (entry.placed), in their words.
+   Matched as a phrase, never a bare word, so "back to work", "the head of the team" and "has my back" name none. */
+function storyPlaces(text,placed){
+ var t=String(text||'').toLowerCase().replace(/pain in the neck/g,''), found=[], out=[];
+ var SIDE='(?:(?:lower|upper|left|right) )?';
+ var FELT='(?:lower back|upper back|solar plexus|shoulders?|chest|stomach|belly|abdomen|jaw|neck|throat|gut|spine|hips|pelvis|lungs|ribs|diaphragm|forehead|scalp)';
+ var IDIOM='(?:head|back|heart|hands|face|arms|legs|feet|knees|eyes|skin)';
+ var NOT='(?! (?:of|says?|tells?|told|feeling|instinct)\\b)';
+ [ '\\bmy (?:(?:own|whole|poor|tight|tense) )?('+SIDE+FELT+')\\b'+NOT,
+   '\\b(?:in|into|across|down|through|around) (?:the|a) (?:(?:tight|tense) )?('+SIDE+FELT+')\\b'+NOT,
+   '\\b(?:tight|tense|clenched|knotted|aching|hunched) ('+SIDE+FELT+')\\b',
+   '\\b(?:in|across|through) my (?:whole )?('+SIDE+'(?!hands\\b|eyes\\b|face\\b)'+IDIOM+')\\b(?! of\\b)',
+   '\\bmy ('+IDIOM+') (?:(?:is|goes|go|gets|get|feels|feel) )?(?:tight|heavy|numb|tense|hurt|ach|clench|pound|rac|shak|trembl|sink|churn|burn|freez|lock)'
+ ].forEach(function(p){var re=new RegExp(p,'g'), m; while((m=re.exec(t)))found.push({at:m.index,w:m[1]});});
+ found.sort(function(a,b){return a.at-b.at;});
+ (placed||[]).forEach(function(r){if(r&&typeof r.w==='string'&&r.w)found.push({w:r.w.toLowerCase()});});
+ found.forEach(function(f){if(out.indexOf(f.w)<0)out.push(f.w);});
+ return out;}
 
 function c3Ent(e){return typeof e==='string'?{s:e,w:e}:e;}
 function c3Words(t){return String(t||'').toLowerCase().match(/[a-z]+/g)||[];}
@@ -635,11 +656,12 @@ function c3AxOf(a){
  return {key:'ax:'+(a.ax||a.un), nm:'letting go card, axis '+a.num, v:1, ax:a.ax,
   txt:a.rel+' '+a.inst};}
 /* one generated pair at one position, or null. Pure. */
-function c3Gen(n,cd,pole,i){
+function c3Gen(n,cd,pole,i,places){
  var P=c3Plan(cd,pole)[i]; if(!P||!n)return null;
  var h=c3Seed(n)+i, e=P.e, bi=P.b;
  var bodies=(C3_SEATBODY[n.b]||{})[pole]||C3_POLE[pole==='f'?1:0].body.slice(0,2);
- var body=bodies[h%bodies.length];
+ /* only a place the person named (storyPlaces); the seat's own list is never said */
+ var body=places&&places.length?places[h%places.length]:null;
  var tg=[]; (C3_CARDTH[cd.key]||['overwhelm']).forEach(function(t){tg=tg.concat(C3_TRIG[t][pole]);});
  /* a stride of seven, so the lines either side of one never share its trigger */
  var trig=tg[(h*7)%tg.length];
@@ -653,9 +675,10 @@ function c3Gen(n,cd,pole,i){
  /* the truth's frame steps by r, the place in an arc word's run; off the
     arc r is 0 and the frame is the band's, as it always was */
  var tru=P.t?P.t.s+'.'
-  :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
+  :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'.'+(body&&C3_EASE[body]?' My '+body+' '+C3_EASE[body]+'.':'');
  /* ONE CLAUSE PER LINE, 21 December, his words: "There should never be a comma and anything after it." The identity tail (C3_IDENT) is no longer read. */
- return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+'.',
+ /* A BODY PLACE ONLY WHEN THE PERSON NAMED IT, 22 December, owner: storyPlaces. */
+ return {rel:C3_STEM+mod+e.s+(body?' in my '+body:'')+' '+trig+'.',
   tru:C3_TRUTH+tru, track:null, src:'SeaQ, from the '+cd.nm, split:true,
   ai:true, gen:true, aitip:C3_GEN_TIP};}
 
@@ -665,7 +688,7 @@ function c3Gen(n,cd,pole,i){
    a constructed one. It was written inside the games, which made the
    release, the one surface that spends allowance, the only surface that
    could not say what it was running. Pure: an address in, sentences out. */
-function addrLine(n,pole,i){
+function addrLine(n,pole,i,places){
  if(!n)return null;
  var ax=n.cf, p=(pole==='f')?'f':'m';
  var d=cardDepth(ax,p), j=Math.abs(i|0)%C3_SIDE, g, top;
@@ -676,7 +699,7 @@ function addrLine(n,pole,i){
      (THE ARC, above), where the fall is generated above him. top is a whole
      number of printed cards from zero, so the fallback is still j%d. */
   top=c3Top(d,ax);
-  if((j<top||j>=top+d)&&(g=c3Gen(n,c3CardOf(CARD_BY[ax],p),p,j)))return g;
+  if((j<top||j>=top+d)&&(g=c3Gen(n,c3CardOf(CARD_BY[ax],p),p,j,places)))return g;
   var l=cardLine(ax,p,j%d);
   /* split: the printed cards say different things on the two sides, so both
      sides have to be run. */
@@ -686,7 +709,7 @@ function addrLine(n,pole,i){
  /* the axes card's one statement is the top position, both sides, which on
     an arc is the peak at 29 with the fall generated above it; every other
     position is generated, so a dose no longer says it alone */
- if(a&&j!==c3Top(1,ax)&&(g=c3Gen(n,c3AxOf(a),p,j)))return g;
+ if(a&&j!==c3Top(1,ax)&&(g=c3Gen(n,c3AxOf(a),p,j,places)))return g;
  /* the axes card is one statement run bilaterally, and its install is written
     out on the card. Synthesising a truth from the coherent pole produced
     "that I am worth", which is not a sentence the owner wrote or would. */
@@ -712,8 +735,8 @@ function addrLine(n,pole,i){
    right side is the masculine pole and the left the feminine, which is how
    the printed cards label the same split. The line index is the position on
    the card, so a rerun of the same key is the same sentence. */
-function relLine(n,chan,line){
- var c=String(chan||''), L=addrLine(n,c.charAt(0)==='L'?'f':'m',line);
+function relLine(n,chan,line,places){
+ var c=String(chan||''), L=addrLine(n,c.charAt(0)==='L'?'f':'m',line,places);
  if(!L)return null;
  var truth=/truth$/.test(c);
  return {text:truth?L.tru:L.rel, truth:truth, src:L.src, ai:!!L.ai,
@@ -781,7 +804,7 @@ var RELEASE_SAY={
  "Separation":"I feel separate around {t}.",
  "Martyrdom":"I\u2019m playing the martyr around {t}.",
  "Longing":"I\u2019m longing for {t}.",
- "Closed Heart":"My heart is closed around {t}.",
+ "Closed Heart":"I\u2019m closed around {t}.",
  "Manipulative Kindness":"I\u2019m being kind to manipulate around {t}.",
  "Blame":"I\u2019m blaming {t}.",
  "False Love":"I\u2019m giving false love around {t}.",

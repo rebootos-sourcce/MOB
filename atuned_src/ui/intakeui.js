@@ -1791,13 +1791,13 @@ function renderIntake(){
      see while the rail beside it goes on reading unresolved. Only after a
      save that worked: a failed save already has its own sentence. */
   if(statusSaved()&&k==='zone'&&v&&!zoneOffsets(v,2000,1,1,12))
-   status('Saved. '+v+' is not a time zone this browser can read.');
+   status('Saved. '+v+' is not a time zone this browser can read.','warn');
   renderSpirit&&renderSpirit(); iqWhoRefresh(host);};});
  /* SEAL. It writes, so it reports through the status region, and claims
     nothing it did not get. It stamps the profile and puts the form away. */
  var sl=document.getElementById('iqseal');
  if(sl)sl.onclick=function(){
-  if(!iqSealable(CURP.who)){status('Enter a name or a date of birth first.');return;}
+  if(!iqSealable(CURP.who)){status('Enter a name or a date of birth first.','warn');return;}
   CURP.who.sealed=new Date().toISOString();
   pSave();
   if(statusSaved()){IQ_WHO=false; IQ_FOCUS='#iqwho'; renderIntake();}

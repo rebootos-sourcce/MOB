@@ -230,14 +230,6 @@ function tutBusy(){
   var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return true;
   if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort))return true;
   if(!document.getElementById('strtalk')&&!document.querySelector('.st-qrl'))return true;
-  /* THE STATUS DOCK SITS AT THE BOTTOM FOR THREE SECONDS, and the quiz link's
-     own message ("Loaded Web reading from the link...") lands in it on the
-     same boot: on a phone it covered the card's Skip and Next in the first
-     screenshot. The card lets it fade, for at most ten tries (six seconds),
-     and then opens anyway, since a person who held it with Keep would
-     otherwise never be shown the card at all. */
-  var dk=document.getElementById('msgdock');
-  if(dk&&TUT.tries<10&&getComputedStyle(dk).display!=='none')return true;
  }catch(e){ return true; }
  return false;}
 function tutTry(){

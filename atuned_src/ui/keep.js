@@ -179,39 +179,18 @@ function keepFile(){
  if(KEEP.line==='save')keepHide();
  return true;}
 
-/* THE LINE. One at a time, fixed to the bottom on the message dock's layer
-   (94), so it never covers the first run or the door. It holds until it is
-   dismissed or answered. The words are a polite live region.
-
-   AND IT STANDS IN ROOM OF ITS OWN. It first reserved nothing under itself,
-   and a review measured controls at the foot of a page that could not scroll
-   further sitting under it: a press there landed on the storage notice. So while it shows, the instrument stops short of it by its
-   own height (--keep-h, measured, keepPlace) and nothing is ever under it.
-   Which box stops short is read off the layout and never off a breakpoint:
-   where .app is fixed (a wide screen) .app takes the room off its foot, and
-   where .app is in the flow (a narrow one) body is the box that scrolls, so
-   body takes it, and a page scrolled to its end ends above the line. The
-   other things fixed to the foot, the dock, its log, the Field's tool sheet
-   and the phone's tip sheet, stand on top of the room instead of under the
-   line, so the line never moves and the room never jumps.
-
-   AND IT STEPS ASIDE FOR THE CRISIS LINES WHEN THEY EXIST. They are parked
-   until the MVP beta, so nothing carries the id #srcsafe today and the last
-   rule below is inert. It is here so the belt is already in place the day
-   they land: a z-index on their controls cannot lift them over this line,
-   because .app is fixed at z-index 1 and nothing inside it climbs out. While
-   #srcsafe is in the document the line is not drawn and its room goes with
-   it. A storage notice is not what a person reading those lines needs to
-   see. */
+/* THE LINE. One at a time, under the top bar and in the page's own flow since
+   22 December (the owner: nothing pops up at the bottom). It covers nothing
+   because it floats over nothing. It holds until it is dismissed or answered.
+   The words are a polite live region. A rule below keeps it out of the way of
+   #srcsafe. */
 function keepCss(){
  if(document.getElementById('keep-css'))return;
  var st=document.createElement('style'); st.id='keep-css';
  st.textContent=[
-  '.keepline{position:fixed;left:12px;right:12px;margin:0 auto;width:max-content;',
-  ' max-width:min(620px,calc(100vw - 24px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:94;',
+  '.keepline{flex:0 0 auto;align-self:center;box-sizing:border-box;max-width:min(620px,100%);',
   ' display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 4px 4px 16px;',
-  ' border-radius:var(--r);background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);',
-  ' box-shadow:0 12px 32px rgba(0,0,0,.34)}',
+  ' border-radius:var(--r);background:var(--panel);color:var(--ink);border:1px solid var(--edge-2)}',
   '.keepline[hidden]{display:none}',
   '.keep-t{flex:1 1 280px;min-width:0;margin:0;padding:4px 0;font-family:var(--sans);font-size:16px;',
   ' line-height:1.45;color:var(--ink)}',
@@ -219,22 +198,8 @@ function keepCss(){
   '.keepline .sh-impmsg{flex:1 1 100%;margin:0 12px 6px 0}',
   '.sh-imp .keep-n{margin:0 0 10px;color:var(--ink)}',
   '.sh-imp .keep-n+.sh-act{margin:0 0 14px}',
-  'html.keep-fix .app{bottom:var(--keep-h)}',
-  'html.keep-flow body{height:calc(100% - var(--keep-h))}',
-  'html.keep-on .msgdock,html.keep-on .msglog,html.keep-on #fbpanel.sheet,',
-  'html.keep-on body.tip-sheet .tip{bottom:calc(var(--keep-h) + 4px)}',
   'html:has(#srcsafe) #keepline{display:none}'].join('\n');
  document.head.appendChild(st);}
-/* the room: the line's own height, the 14 pixels it stands off the foot and
-   6 more of air, plus the phone's safe area. Measured off the line as drawn,
-   so a line the crisis belt has taken off the page keeps no room at all. */
-function keepPlace(){
- var root=document.documentElement, l=document.getElementById('keepline'), h=0;
- if(l&&!l.hidden)h=l.getBoundingClientRect().height;
- if(!h){ root.classList.remove('keep-on','keep-fix','keep-flow'); root.style.removeProperty('--keep-h'); return; }
- var app=document.querySelector('.app'), fixed=!!app&&getComputedStyle(app).position==='fixed';
- root.style.setProperty('--keep-h','calc('+Math.ceil(h+20)+'px + env(safe-area-inset-bottom,0px))');
- root.classList.add('keep-on'); root.classList.toggle('keep-fix',fixed); root.classList.toggle('keep-flow',!fixed);}
 function keepEl(){
  var el=document.getElementById('keepline'); if(el)return el;
  if(!document.body)return null;
@@ -242,12 +207,8 @@ function keepEl(){
  el=document.createElement('div'); el.id='keepline'; el.className='keepline'; el.hidden=true;
  el.innerHTML='<p class="keep-t" id="keeplinet" role="status" aria-live="polite"></p>'
   +'<div class="keep-a" id="keeplinea"></div>';
- document.body.appendChild(el);
- /* the line changes height as its words wrap, as it is shown and hidden, and
-    as the crisis belt takes it off the page and puts it back; the window
-    changes which box takes the room */
- try{ if(typeof ResizeObserver==='function')new ResizeObserver(keepPlace).observe(el); }catch(e){}
- window.addEventListener('resize',keepPlace);
+ var top=document.querySelector('.app>.top');
+ if(top)top.parentNode.insertBefore(el,top.nextSibling); else document.body.appendChild(el);
  return el;}
 function keepShow(kind){
  var el=keepEl(); if(!el)return;
@@ -264,7 +225,6 @@ function keepShow(kind){
  if(lost){ var m=document.createElement('p'); m.id='kpimpmsg'; m.className='sh-p sh-impmsg'; el.appendChild(m); }
  el.hidden=false;
  t.textContent=lost?KEEP_SAY_LOST:KEEP_SAY_SAVE;
- keepPlace();
  /* the one importer, under this line's own ids, so a restore here is the
     same boundary and the same failure words as the account area's */
  if(lost)recordImportWire('kp');
@@ -276,7 +236,6 @@ function keepHide(){
  el.hidden=true; KEEP.line=null;
  var t=$('keeplinet'), a=$('keeplinea'), m=$('kpimpmsg');
  if(t)t.textContent=''; if(a)a.innerHTML=''; if(m)m.remove();
- keepPlace();
  if(had&&document.body)document.body.focus();}
 
 /* THE ACCOUNT AREA'S HALF, drawn inside recordImportHtml so it sits beside

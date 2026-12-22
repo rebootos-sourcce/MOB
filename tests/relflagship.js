@@ -84,7 +84,7 @@ g('R2.1 · the generator has a version, and a sentence cannot move without it');
    on any band, every axis, not only the arc; the identity clause (C3_IDENT)
    dropped "as if" for a direct claim, his P0 on the generator's own rules */
 /* v5, 21 December: one clause per line, the identity tail dropped (C3_IDENT no longer read) */
-const GEN_PIN={v:5, hash:'ad6d512711404b54a70a4c0775b31857f44075f0da0b3864a3812377f8de1c8c'}; /* CHANGED 21 December, owner ruling: one clause per line, never a comma tail */
+const GEN_PIN={v:6, hash:'a4ec634cd6626060e9e1b7985c5f20e3fe645a7ab3faa05098435d1f68c7b562'};
 function genHash(){
  const h=crypto.createHash('sha256');
  E.NODES.forEach(n=>CH.forEach(ch=>{for(let i=0;i<E.LINES_PER_CH;i++){

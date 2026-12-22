@@ -733,6 +733,9 @@ function relPick(nodeIds,from){
  /* and a ready screen is this pick's or nobody's (qrReady, ui/quickrelease.js) */
  RUN.qrReady=null; RUN.qrMarks=null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
+ /* the body places the person named in the story this run releases, and no others */
+ var said=(from&&from.entry)||(((typeof CURP!=='undefined'&&CURP&&CURP.story&&CURP.story.entries)||[]).filter(function(x){return x.t===RUN.storyT;})[0])||null;
+ RUN.places=said&&typeof storyPlaces==='function'?storyPlaces(said.text,said.placed):[];
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
     shows an already-released entry's addresses again. Keyed to the entry
@@ -779,7 +782,7 @@ function relOpen(nodeIds,from){
 /* the head statement, which is relLine's sentence for this key, the printed
    card first, and on the release side it opens on his six channels. */
 function relHead(at){
- var L=(typeof relLine==='function')?relLine(at.n,at.ch[0]+at.ch[2],at.line):null;
+ var L=(typeof relLine==='function')?relLine(at.n,at.ch[0]+at.ch[2],at.line,RUN.places):null;
  var truth=at.ch[2]==='truth';
  if(!L)return {text:truth?REL_KNOW+String(relOpp(at.n)||at.n.k).toLowerCase()+'.':C3_STEM+String(at.n.k).toLowerCase()+'.',truth:truth};
  /* the reframe half in his register, see THE REFRAME, IN HIS WORDS */
@@ -5562,7 +5565,7 @@ function relRender(){
    relClose(); status('Release ended. Nothing was released and nothing was charged.'); return;}
   relCancel();};
  if((b=document.getElementById('relqbook')))b.onclick=function(){
-  status('A bookmark marks a line while the session runs. Press Begin first.');};
+  status('A bookmark marks a line while the session runs. Press Begin first.','warn');};
  /* the same call the profile button makes, which is the one route to that
     surface and goes through setTab so the folded surface ruling holds. */
  /* ROUND NZ. This went to Settings and landed on whichever section was last
