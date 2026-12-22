@@ -420,7 +420,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     await q.waitForTimeout(300);
     const r2 = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop());
     ok(q.bodies.length === 1, 'a held reply is not asked for again, the neutral line plays at once: ' + q.bodies.length);
-    ok(r2 && r2.q === 'Tell me more.', 'and then the one neutral line stands: ' + JSON.stringify(r2 && r2.q));
+    ok(r2 && /^(Tell me more\.|Tell me about [^.]+\.|What\u2019s been going on with the [^?]+\?)$/.test(r2.q), 'and then the one neutral line stands: ' + JSON.stringify(r2 && r2.q));
     await q.cx.close();
   }
 

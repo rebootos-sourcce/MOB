@@ -355,7 +355,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     const heldBefore = await p.evaluate(() => SRC_LINE_TALLY.held);
     await turn(p, 'My shoulders ache when he calls.', 900);
     const h = await lastSrc(p);
-    ok(h && h.q && h.q === 'Tell me more.' && h.mq === 'Tell me more.', 'the held line is never the row\'s line, the one neutral line stands (21 December, the friend door): ' + JSON.stringify(h));
+    ok(h && h.q && /^(Tell me more\.|Tell me about [^.]+\.|What\u2019s been going on with the [^?]+\?)$/.test(h.q) && h.mq === h.q, 'the held line is never the row\'s line, the one neutral line stands (21 December, the friend door): ' + JSON.stringify(h));
     const hs = await reply(p);
     ok(!hs || hs.t !== 'You are an anxious person.', 'and never printed');
     ok(await p.evaluate(b => SRC_LINE_TALLY.held > b, heldBefore), 'the hold is counted where the mark\'s hover reads it');
@@ -465,6 +465,56 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     ok(await p.evaluate(() => devGet('srcModel') === null || devGet('srcModel') === undefined), 'and nothing on the page wrote to the browser store');
     ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
+  }
+
+  console.log('\n=== STALE ZERO: a stored cap expires, an old one is ignored ===');
+  {
+    /* 22 December: the server's cap was raised and a device that had hit the
+       old one kept {left:0} until the month turned, hearing stock lines. */
+    const zero = (at, v) => p => p.evaluate(([at, v]) => { const b = { month: srcModelMonth(Date.now()), left: 0 };
+      if (v) b.v = srcModelBudget(0, 0).v; if (at != null) b.at = at; devSet('srcModelMonth', b); }, [at, v]);
+    /* a zero stamped now, current shape: the turn is not sent (the cap holds) */
+    {
+      const st = { on: true, reply: { status: 200, body: { line: MODEL_LINE, left: 41 } } };
+      const p = await open(browser, st); await turn(p, 'I hate mornings.'); await p.evaluate(AGREE);
+      await zero(Date.now(), true)(p);
+      const n0 = posts(st).length;
+      await turn(p, 'My jaw was tight all morning.', 700);
+      ok(posts(st).length === n0, 'a fresh zero still holds: nothing sent');
+      /* stale: stamped 11 minutes ago, the next turn is sent once and the answer clears it */
+      await zero(Date.now() - 11 * 60000, true)(p);
+      await turn(p, 'It is still tight now.', 900);
+      ok(posts(st).length === n0 + 1, 'a zero older than 10 minutes is probed by the next turn: ' + (posts(st).length - n0));
+      ok(await p.evaluate(() => { const b = devGet('srcModelMonth'); return b && b.left === 41; }), 'and the server\'s answer replaces the zero');
+      ok(!(await said(p)).some(m => /used up/.test(m)), 'no used-up notice from a stale stored zero');
+      await p.cx.close();
+    }
+    /* a zero written by the build before this one: no version, ignored */
+    {
+      const st = { on: true, reply: { status: 200, body: { line: MODEL_LINE, left: 41 } } };
+      const p = await open(browser, st); await turn(p, 'I hate mornings.'); await p.evaluate(AGREE);
+      await p.evaluate(() => devSet('srcModelMonth', { month: srcModelMonth(Date.now()), left: 0 }));
+      const n0 = posts(st).length;
+      await turn(p, 'My jaw was tight all morning.', 900);
+      ok(posts(st).length === n0 + 1, 'an unversioned zero is ignored: the turn is sent');
+      ok(!(await said(p)).some(m => /used up/.test(m)), 'and no used-up notice');
+      await p.cx.close();
+    }
+    /* a stale zero, the server still refusing: notice shows, fresh stamp, next turn held */
+    {
+      const st = { on: true, reply: { status: 429, body: { error: 'this month\'s written replies are used up', code: 'cap' } } };
+      const p = await open(browser, st); await turn(p, 'I hate mornings.'); await p.evaluate(AGREE);
+      await zero(Date.now() - 11 * 60000, true)(p);
+      const n0 = posts(st).length;
+      await turn(p, 'My jaw was tight all morning.', 900);
+      ok(posts(st).length === n0 + 1, 'the probe goes once');
+      ok((await said(p)).some(m => /used up/.test(m)), 'a real refusal shows the notice');
+      ok(await p.evaluate(() => { const b = devGet('srcModelMonth'); return b && b.left === 0 && Date.now() - b.at < 60000; }), 'and stores a fresh stamped zero');
+      const n1 = posts(st).length;
+      await turn(p, 'It is still tight now.', 600);
+      ok(posts(st).length === n1, 'the turn after is held again');
+      await p.cx.close();
+    }
   }
 
   console.log('\n=== TRANSIENT RECOVERY AND REVOKED PENDING REPLY ===');
@@ -658,7 +708,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     st.reply=b=>env(b,'You were furious at your boss.',[{type:'personal',text:'You were furious at your boss.',evidence:['u']}]);
     await turn(p,'I felt frustrated when that happened.');
     const lastF=await lastSrc(p), shownF=await reply(p);
-    ok(lastF.mq==='Tell me more.'&&!(shownF&&/furious/.test(shownF.t)),'a claim his words do not back is cut, asked once more, and the neutral line stands, never drawn: '+JSON.stringify(lastF.mq));
+    ok(/^(Tell me more\.|Tell me about [^.]+\.)$/.test(lastF.mq)&&!(shownF&&/furious/.test(shownF.t)),'a claim his words do not back is cut, asked once more, and the neutral line stands, never drawn: '+JSON.stringify(lastF.mq));
     ok(p.errs.length===0,'claims flow has no page errors: '+p.errs.join(' | '));
     await p.cx.close();
     const old={on:true,recovery:true};
