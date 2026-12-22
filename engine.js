@@ -17057,7 +17057,17 @@ const TABDEF=[
     tab." The instruments are Play. The app opened on the Field and Play was
     the section pressed at start until 23 October; it opens on Discover now,
     see TABHOME. */
- {k:TAB.FIELD,   id:'cv',    nm:'Field',     cls:'tab-field',   sec:'play'},
+ /* THE AVATAR STANDS FIRST ON THE PLAY STRIP, 22 December, his words: "Under
+    the play menu, when I click play, I want the avatar left of the field, but
+    I want it to start on the field... far left on that primary menu." Order
+    and landing are two facts. secGo opens a section's first entry the first
+    time, so putting the Avatar first alone would have opened the Avatar; the
+    Field carries home:true and secGo reads that before it reads position. */
+ /* TAB.INTAKE is the Avatar and keeps that name. The integer's own name is
+    history, from when this surface was the intake; the door called Intake
+    below is a different tab, TAB.QUESTIONS. Two integers, one word each. */
+ {k:TAB.INTAKE,  id:'iq',    nm:'Avatar',    cls:'tab-intake',  sec:'play'},
+ {k:TAB.FIELD,   id:'cv',    nm:'Field',     cls:'tab-field',   sec:'play', home:true},
  /* BODY, BETWEEN FIELD AND COMPASS, round OG, reversing round OD. OD moved
     this surface to Discover and called it Intake on a misreading of his
     word. Round OG, his words: "Body is missing from this current build. So
@@ -17119,10 +17129,6 @@ const TABDEF=[
     moved on again on 17 November, to Embody, and the Avatar stayed: "We're
     going to keep avatar there under play, but we're going to move summary,
     intake, and analytics under embody." */
- /* TAB.INTAKE is the Avatar and keeps that name. The integer's own name is
-    history, from when this surface was the intake; the door called Intake
-    below is a different tab, TAB.QUESTIONS. Two integers, one word each. */
- {k:TAB.INTAKE,  id:'iq',    nm:'Avatar',    cls:'tab-intake',  sec:'play'},
  /* ENERGETICS, TO THE RIGHT OF THE AVATAR, 30 November, his words on the
     round 2 Compass: "it looks like you've gotten rid of that extra tab.
     That's good... let's go ahead and lock these in." The extra tab was the

@@ -674,7 +674,11 @@ function secAlign(){
  top.style.setProperty('--secx',x+'px');}
 function secGo(sec){
  var k=SEC_LAST[sec];
- if(k===undefined){var f=TABDEF.filter(function(T){return T.sec===sec;})[0]; if(!f)return; k=f.k;}
+ /* A SECTION'S DOOR IS ITS home ENTRY WHEN IT NAMES ONE, 22 December: Play
+    lists the Avatar first on its strip but opens on the Field. Position
+    alone decided this until the strip's order and its landing parted. */
+ if(k===undefined){var inSec=TABDEF.filter(function(T){return T.sec===sec;}),
+  f=inSec.filter(function(T){return T.home;})[0]||inSec[0]; if(!f)return; k=f.k;}
  setTab(k);}
 (function(){
  var sb=$('secbar'); if(!sb)return;
