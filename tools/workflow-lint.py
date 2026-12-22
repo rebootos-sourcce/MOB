@@ -372,6 +372,8 @@ BROWSER = {
 # The Body page's rails and centre, 20 December (tests/bodyrail.js). Real Chromium,
 # in deploy.yml's gates-browser matrix, same R2 rule as navpour.
     'bodyrail':      ('node tests/bodyrail.js', 20),
+# The glowing seats on the Body page, 22 December (tests/bodyglow.js).
+    'bodyglow':      ('node tests/bodyglow.js', 20),
 # The Story page without the purple fog and the person's room inside CQ, 21
 # December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as navpour.

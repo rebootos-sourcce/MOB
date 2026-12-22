@@ -5632,3 +5632,23 @@ where it left off. The reading is not lost: Summary holds it.
 The owner picked a voice on ElevenLabs, set it on the server, heard a test line and said:
 "That's the voice." The server reads VOICE_PROVIDER=elevenlabs from Cloudflare. To go back,
 set it to openai and deploy.
+
+## 22 December: a release line never names a body place
+
+The owner, verbatim: "The software shouldn't identify the body place unless the person identifies the body place ...
+my shoulders always tense up when I'm around my boss ... I'm letting go of believing I tense up around my boss. But I
+wouldn't say tense up in my shoulders and around my boss, because my body already uses intention and understands the
+location ... you don't need to print out the location. Just by saying the statement of what you're releasing, it
+intuitively knows the location. It's neurosomatic."
+
+His own example names the shoulders in the story and still leaves them out of the line. So a numbered release or reframe
+line never names a body place, even when the story did. Say what happens, not where. Body places stay in the map and
+somatic fields. Held on the written release by rule 6 of the prompt (Reboot-OS `release-writer.js`) and a `body` check
+in the ladder gate, both copies; on the app's own cards, "in my <body place>" is gone from the generated release lines.
+Still naming a body place, not changed: the generated reframe's second sentence ("My shoulders drop."), the short reframe
+and some printed install lines in `engine/data/cards.js`.
+
+## 22 December: six written releases a day per account stays
+
+His words: "we'll keep the limit until somebody hits it and we need to react to it. Right now for the alpha, we don't
+need to give full unlimited." No code change.
