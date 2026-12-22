@@ -621,6 +621,8 @@ jobs:
           - { gate: talkheard, timeout: 20, command: node tests/talkheard.js }
           # the speech to speech gap's own part, 21 December (tests/talkturn.js)
           - { gate: talkturn, timeout: 20, command: node tests/talkturn.js }
+          # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js headless, tests/hub.js real Chromium)
+          - { gate: hub, timeout: 20, command: node tests/hub.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did
@@ -867,6 +869,10 @@ jobs:
           # unnested six-level stack's own real-Chromium walk. Both orphaned
           # the same way avatarpurpose was.
           - { gate: insightread, timeout: 20, command: node tests/insightread.js }
+          # ADDED 22 December, polarity and the angle (tests/sniffrecall.js): happy lines heard as light and not as weight, mixed lines keeping both sides, every loss line still weighing, srcAngle never repeating twice running.
+          - { gate: sniffrecall, timeout: 20, command: node tests/sniffrecall.js }
+          # the hub's ears, 22 December, headless (tests/hubintent.js); its browser half is gate hub
+          - { gate: hubintent, timeout: 20, command: node tests/hubintent.js }
           # ADDED 20 December, the Compass page round 3, one to one with its comp (tests/compass.js).
           - { gate: compass, timeout: 20, command: node tests/compass.js }
           # ADDED 21 December, night QA of the phone and the stuck tooltip (tests/phone390.js).

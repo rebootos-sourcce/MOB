@@ -5460,3 +5460,18 @@ only. A returning device still keeps where it left off (`tabKeep`). The `#r=`
 record is applied before the decision, and a later sign in that loads a
 record does not call `tabLandFirst`, so nobody is moved off where they are.
 `tests/landing.js` holds it.
+
+**22 December, the owner (mayday): the intelligence must know the person and talk about them.** His words: "Why is the intelligence not hooked up to my data? Why can it not communicate to me about me? Not hooked to my avatar system?" Ruling 262 stays paused for the MVP. Every written reply now carries a person brief, built fresh each turn on the device (`srcPersonBrief`, engine/srcmodel.js; gathered in `srcPersonBriefNow`, ui/storyui.js), at most 1,200 characters, in the server's top level `brief` field and only where the server's capabilities name it. It covers CQ and its band, lowest laws, heaviest feelings and the places they sit, the avatar's becoming, the mask only when really picked, what the avatar releases first, the last release, the streak, today's ritual, root, domain and archetypes, one change this week, and the seat the last entry landed at (only while Use my past entries is on). Never journal text, never the name (srcModelStrip). One remembered thing per reply, not the same thing twice running unless he asks. A reply's number or weekday must be in the brief or his words, else the line is held (`srcBriefGround`). Privacy page, policy and Account copy say so. His first name is NOT sent: "the name you enter never leaves this device" is a separate standing promise, and this ruling did not name it.
+
+**22 December, later, the owner, asked whether recent journal text may go to the model: "Any context."** The person brief now also carries short excerpts of the last three entries, newest first, about 200 characters each, name taken out, trimmed first when the 1,200 character total is tight, and only while Use my past entries is on (his no keeps them home). The Privacy page, policy and Account copy say so plainly. The avatar is spoken of in the third person in the brief ("their avatar is releasing ...").
+
+## The hub: CQ runs the product, and a yes starts a release. Ruled 22 December.
+
+His words: "If I never went to any other screen, I could run a release from here, a quick release... from my story dashboard I should be able to control everything in the entire system." And on the start: "when you're ready, let's start on your yes."
+
+- CQ never acts by itself. A fixed list of requests is matched in the person's own words (`engine/hubintent.js`, no model), the app runs the action (`ui/hub.js`), and CQ says a short fixed line about what happened. Spoken and typed requests go through the same door.
+- Reads and moves need no confirmation: show a surface, name the heaviest, say how the avatar stands, say what changed, read today's practice.
+- Two confirmations only. "Start?" runs a release on a clear yes in the very next turn (yes, yeah, ready, I am ready, okay, go, begin, start). There is no separate Begin step. Silence or any other turn means no. "Keep this?" saves, and is not built yet.
+- A worked example is shown the screen and never written.
+- CQ speaks of the avatar in the third person: "the avatar", not "your avatar".
+- The quick release stopping at its ready screen until the yes is the team's pick, flagged here.

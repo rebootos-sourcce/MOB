@@ -71,6 +71,7 @@ engine/intake.js
 engine/intakemore.js
 engine/quizresult.js
 engine/sniff.js
+engine/light.js
 engine/source_identity.js
 engine/sourceai.js
 engine/voice_sniffer.js
@@ -121,6 +122,7 @@ engine/affirmgen.js
 engine/capture.js
 engine/achieve.js
 engine/relex.js
+engine/hubintent.js
 engine/data/funnelquiz.js
 ui/component.js
 ui/sound.js
@@ -138,6 +140,7 @@ ui/mapshelf.js
 ui/chcloud.js
 ui/character.js
 ui/imprints.js
+ui/lightui.js
 ui/storyui.js
 ui/srcnod.js
 ui/stdash.js
@@ -154,6 +157,7 @@ ui/intakeui.js
 ui/release.js
 ui/quickrelease.js
 ui/ritual.js
+ui/hub.js
 ui/accountability.js
 ui/ritstage.js
 ui/ritcal.js

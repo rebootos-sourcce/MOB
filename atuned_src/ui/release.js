@@ -2081,6 +2081,8 @@ function relLvStart(){
 /* ONE FINAL. Room noise and the narrator's echo are answered with nothing;
    a faint word says so; pause pauses; heavy or hit marks one line, once. */
 function relLvHeard(text,conf){
+ /* the hub's question, "Start?", is answered here when Voice is on (ui/hub.js) */
+ if(typeof hubRelHeard==='function'&&hubRelHeard(text,conf))return;
  var c=REL_LV.cur, p=REL_LV.prev;
  var h=relLineHear(text,conf,[c&&c.text,p&&p.text]);
  /* NOT A MARK, MAYBE A DIRECTION. heavy, hit, pause and stop are the engine's
