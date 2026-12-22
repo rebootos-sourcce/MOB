@@ -139,6 +139,45 @@ async function payloadFromQuiz(browser) {
     await cx.close();
   }
 
+  console.log('\n=== Play: the Avatar stands first on the strip, and a press on Play still opens the Field ===');
+  {
+    /* RULED 22 DECEMBER, his words: "Under the play menu, when I click play,
+       I want the avatar left of the field, but I want it to start on the
+       field... I want it far left on that primary menu." Two facts that look
+       like one: the strip's order, and the surface a first press opens. secGo
+       sends a first press to the section's first TABDEF entry, so moving the
+       Avatar to the front without naming the Field as the door would have
+       opened the Avatar. Both the data order and the buttons a person sees
+       are read, since the markup is written by hand and can drift from TABDEF. */
+    const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+    const pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+    await pg.goto('file://' + SRC + '?dev=1', { waitUntil: 'load' }); await booted(pg);
+    const o = await pg.evaluate(() => ({
+      data: TABDEF.filter(t => t.sec === 'play').map(t => t.k),
+      bar: [...document.querySelectorAll('.tabgrp[data-sec="play"] .tabtop')].map(b => +b.getAttribute('data-tabk')),
+      avatar: TAB.INTAKE, field: TAB.FIELD,
+    }));
+    ok(o.data[0] === o.avatar && o.data[1] === o.field, 'TABDEF puts the Avatar first in Play, then the Field: ' + o.data.join(','));
+    ok(o.bar[0] === o.avatar && o.bar[1] === o.field, 'and the buttons stand in that order, Avatar far left: ' + o.bar.join(','));
+    await settle(pg); await pg.click('#secbar .secb[data-sec="play"]'); await pg.waitForTimeout(400);
+    const s = await state(pg);
+    ok(s.tab === o.field && s.sec === 'play', 'a first press on Play opens the Field, not the Avatar: tab ' + s.tab + ', pressed ' + s.sec);
+    ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
+    await cx.close();
+  }
+
+  console.log('\n=== one word for the imprints: nothing a person reads says Bank or Impressions for them ===');
+  {
+    /* RULED 22 DECEMBER, his words: "change the bank icon to imprint. Or
+       imprints." The Journal's bank button and the Summary panel's heading
+       each had their own word for the same held things. Only the name a
+       person reads moves; ids, classes and the engine's bank names stay. */
+    const html = fs.readFileSync(SRC, 'utf8');
+    ok(!/class="smp-imphd">Impressions</.test(html), 'the Summary panel heading does not say Impressions');
+    ok(!/<span>Bank<\/span><\/button>'/.test(html), 'the Journal\'s bank button does not say Bank');
+    ok(/'Imprints'\+\(apn\?/.test(html), 'and its spoken name is Imprints');
+  }
+
   console.log('\n=== the funnel hands over a record: Summary, with the reading on it, once ===');
   {
     const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
@@ -180,20 +219,56 @@ async function payloadFromQuiz(browser) {
     await cx.close();
   }
 
-  console.log('\n=== the first run closing lands on Summary, once ===');
+  console.log('\n=== a first arrival with no reading lands on the journal and keeps its first landing ===');
   {
+    /* RULED 21 DECEMBER, his words: "if people come in, and they don't take
+       the quiz, they're dropped off at the journal." A first arrival with
+       nothing measured has no reading for Summary to show, and the owner saw
+       exactly that empty page after his first sign in. So the landing goes
+       to Discover and leaves source.landed unset, which keeps the one
+       Summary landing for the day the person does have a reading. */
     const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
     const pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('file://' + SRC + '?dev=1', { waitUntil: 'load' }); await booted(pg);
-    /* from somewhere else, so the landing is the first run's doing */
     await pg.evaluate(() => setTab(TAB.COMPASS));
-    /* the first run opened and finished, the way its own Done does */
     await pg.evaluate(() => { obOpen(); });
     await pg.waitForSelector('#ob', { state: 'attached', timeout: 8000 });
     await pg.evaluate(() => { obClose('done'); });
     await pg.waitForTimeout(500);
     let s = await state(pg);
-    ok(s.tab === s.summary, 'closing the first run lands on Summary, ' + s.tab);
+    const un = await pg.evaluate(() => !!compute().unread);
+    ok(un, 'this person has no reading');
+    ok(s.tab === s.discover, 'the first run closing with no reading lands on the journal, not an empty Summary, ' + s.tab);
+    ok(s.landed === null, 'and the first landing is not spent, landed ' + s.landed);
+    await pg.evaluate(() => setTab(TAB.COMPASS));
+    await pg.goto('about:blank'); await pg.goto('file://' + SRC + '?dev=1#r=' + payload, { waitUntil: 'load' }); await booted(pg);
+    await pg.waitForTimeout(800);
+    s = await state(pg);
+    ok(s.tab === s.summary && s.landed === '1', 'the same person later with a quiz record lands on Summary once and spends it, tab ' + s.tab + ', landed ' + s.landed);
+    ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
+    await cx.close();
+  }
+
+  console.log('\n=== the first run closing with a reading lands on Summary, once ===');
+  {
+    const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+    const pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+    await pg.goto('file://' + SRC + '?dev=1', { waitUntil: 'load' }); await booted(pg);
+    /* a person with a reading, the way a quiz record makes one: the link
+       loads it, then the first landing is put back unspent so the close
+       below is the first arrival that is being measured */
+    await pg.goto('about:blank'); await pg.goto('file://' + SRC + '?dev=1#r=' + payload, { waitUntil: 'load' }); await booted(pg);
+    await pg.waitForTimeout(800);
+    await pg.evaluate(() => { STORE.set('source.landed', ''); });
+    const un = await pg.evaluate(() => !!compute().unread);
+    ok(!un, 'this person has a reading');
+    await pg.evaluate(() => setTab(TAB.COMPASS));
+    await pg.evaluate(() => { obOpen(); });
+    await pg.waitForSelector('#ob', { state: 'attached', timeout: 8000 });
+    await pg.evaluate(() => { obClose('done'); });
+    await pg.waitForTimeout(500);
+    let s = await state(pg);
+    ok(s.tab === s.summary, 'closing the first run with a reading lands on Summary, ' + s.tab);
     await pg.evaluate(() => setTab(TAB.STORY));
     await pg.evaluate(() => { obOpen(); }); await pg.waitForTimeout(200);
     await pg.evaluate(() => { obClose('done'); }); await pg.waitForTimeout(500);

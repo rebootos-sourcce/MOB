@@ -203,6 +203,10 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      }finally{RUN.dose=priorDose;relClose();}
     });
     ok(passReview.ok,tag+'v2 exact full-pass structural review and rejection controls '+JSON.stringify(passReview));
+    /* 22 December, owner ruling: "I am releasing", guided opening. The Quick release's lines and its prompt row say "I am releasing", never "letting go of". */
+    const qrStem=await p.evaluate(()=>{const at=relAt(0);const row=document.createElement('div');row.innerHTML=relPrHtml(at,relPrompt(at));
+     return {stem:C3_STEM,prompt:row.textContent,head:relStepAt(at,0).text};});
+    ok(/^I am releasing believing, perceiving, thinking, behaving, acting, and feeling that I am $/.test(qrStem.stem)&&/^I am releasing/.test(qrStem.prompt)&&/^I am releasing/.test(qrStem.head)&&!/letting go/i.test(qrStem.stem+qrStem.prompt+qrStem.head),tag+'the Quick release stem and prompt say "I am releasing" and "letting go of" appears nowhere: '+JSON.stringify(qrStem));
     // Exercise the native walker through its explicit reviewed-step seam.
     // The personalized launch remains closed; no actual provider is used.
     const fullPass=await p.evaluate(async()=>{
@@ -493,6 +497,8 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
       relRender();await settle();
       check(!!document.querySelector('#rel .rel-qrend'),'ended card redrawn away');
       done.click();
+      /* CHANGED 21 December, owner ruling: the card closes with a 200 ms transition, so it is hidden once that has played */
+      await new Promise(r=>setTimeout(r,320));
       check(!RUN.open&&getComputedStyle(rel).display==='none'&&!document.body.classList.contains('rel-on'),'Done did not close');
       j.cancel();
 
@@ -1000,7 +1006,8 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     ok(inside(r.card),tag+'the Quick pop-up card is inside the window '+JSON.stringify([r.card,r.W,r.H]));
     ok(r.go&&r.go.w>=44&&r.go.h>=30&&inside(r.go),tag+'Begin is inside the window and big enough to press '+JSON.stringify(r.go));
     ok(r.sw<=r.W,tag+'no sideways scroll '+r.sw);
-    if(w===1440)ok(r.card&&Math.abs(r.card.y-130)<=2,tag+'the card is at the comp\'s y130 '+(r.card&&r.card.y));
+    /* CHANGED 21 December, owner ruling: the pop-up is centred on the screen, not locked at y130 */
+    if(w===1440)ok(r.card&&Math.abs((r.card.y+r.card.h/2)-r.H/2)<=2,tag+'the card is centred top to bottom '+(r.card&&[r.card.y,r.card.h,r.H]));
     if(w===1920)ok(r.card&&Math.abs(r.card.w-798*1.2)<=3,tag+'the card scales with the frame, 798 times 1.2 '+(r.card&&r.card.w));
     ok(r.n>0&&r.dose===r.want&&r.dose*r.n<=100&&r.dose*r.n>=Math.min(100,r.n)&&r.dose<=100,tag+'Patterns 100 is what the run says: the dose is the real share of 100 over '+r.n+' lanes, '+r.dose);
     ok(r.time===r.real&&/^\d+:\d\d$/.test(r.time),tag+'the dial reads the real time for that run, '+r.time+' against '+r.real);

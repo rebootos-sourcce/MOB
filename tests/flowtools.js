@@ -539,7 +539,7 @@ async function flowGate(browser,FILE,ok,booted){
    /* a pole is a target only where a reading places it (conePlan) */
    for(let a=0;a<63;a++)CURP.intake.answers[a]=5; iqApply(CURP); syncLw();
    CHARGES.forEach(c=>{S.charge[c]=7;});
-   CONE.top=true; CONE.shells=false; setTab(TAB.ENERGETICS); await wait(500);
+   CONE.top=true; CONE.shells=false; /* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB.ENERGETICS); await wait(500);
    const i=MIRROR.findIndex(m=>m.k==='PE');
    const hit=(CONE.hits||[]).find(h=>h.m===MIRROR[i]); if(!hit)return {noRow:true};
    {const b=CONE.cv.getBoundingClientRect(), at={clientX:b.left+hit.x,clientY:b.top+hit.y,pointerId:1,bubbles:true};

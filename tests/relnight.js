@@ -136,6 +136,41 @@ const OWN_INIT = () => { window.OWN = function () { loadP(0); CHARGES.forEach(fu
     ok(!q.err && q.card && q.ph === 'ready' && q.go, 'the Quick page opens its own Welcome with Begin, ' + J(q.err || [q.card, q.ph, q.go]));
     ok(!q.stop && q.ring === q.expect && /^\d+:\d\d$/.test(q.ring), 'with no End session link and the dial on the real time, ' + J([q.ring, q.expect, q.n]));
     ok(/chest tightens/.test(q.subj || ''), 'and what the person typed is what it says they are releasing, ' + J(q.subj));
+    /* 21 December, owner ruling: the pop-up is centred on the screen and never touches the bottom, it opens with a transition,
+       and it reads Releasing and the quote on one line, with no "You're" */
+    const qp = await ev(page, () => {
+      var c = document.querySelector('#rel .qpop-card'), r = c.getBoundingClientRect(), cs = getComputedStyle(c);
+      var l = document.querySelector('#rel .qpop-lead'), qq = document.querySelector('#rel .qpop-q');
+      var lr = l && l.getBoundingClientRect(), qr = qq && qq.getBoundingClientRect();
+      var rows = document.querySelectorAll('#rel .qpop-rows li svg'), bd = getComputedStyle(document.getElementById('rel'));
+      return { top: r.top, bottom: r.bottom, H: innerHeight, cx: r.left + r.width / 2, W: innerWidth, anim: cs.animationName, dur: cs.animationDuration, bdAnim: bd.animationName,
+        lead: l && l.textContent, same: !!(lr && qr && Math.abs(lr.top - qr.top) < 2 && Math.abs(lr.bottom - qr.bottom) < 3 && qr.left > lr.right - 1),
+        all: document.querySelector('#rel .qpop-subj').textContent, chips: [].map.call(rows, e => Math.round(e.getBoundingClientRect().width / (parseFloat(c.style.zoom) || 1))) };
+    });
+    await page.waitForTimeout(500);
+    const qg = await ev(page, () => { var c = document.querySelector('#rel .qpop-card'), r = c.getBoundingClientRect(), z = parseFloat(c.style.zoom) || 1;
+      return { top: r.top, bottom: r.bottom, cx: r.left + r.width / 2, chips: [].map.call(document.querySelectorAll('#rel .qpop-rows li svg'), e => Math.round(e.getBoundingClientRect().width / z)) }; });
+    Object.assign(qp, qg);
+    ok(Math.abs((qp.top + qp.bottom) / 2 - qp.H / 2) <= 2 && Math.abs(qp.cx - qp.W / 2) <= 2, 'the Quick pop-up is centred on the screen, equal above and below, ' + J([qp.top, qp.bottom, qp.H]));
+    ok(qp.bottom <= qp.H - 24 && qp.top >= 24, 'and does not touch the bottom or the top, ' + J([qp.top, qp.bottom, qp.H]));
+    ok(qp.lead === 'Releasing' && qp.same && !/You.re/.test(qp.all) && /^Releasing .?My chest/.test(qp.all), 'it reads Releasing and the quote on one line, no You\u2019re, ' + J([qp.lead, qp.same, qp.all]));
+    ok(qp.anim !== 'none' && parseFloat(qp.dur) >= .3 && qp.bdAnim !== 'none', 'it opens with a transition, the card rising and the scrim fading in, ' + J([qp.anim, qp.dur, qp.bdAnim]));
+    ok(qp.chips.length === 4 && qp.chips.every(x => x === 36), 'the four action lines each sit in an equal round chip, ' + J(qp.chips));
+    await ev(page, () => relClose());
+    const wp = await ev(page, () => {
+      var i = PEOPLE.findIndex(p => /Sofia/.test(p.nm)); loadP(i); setTab(TAB.IMPRINTS); render(); document.getElementById('strshow').click();
+      var c = document.querySelector('#rel .rel-card'), r = c.getBoundingClientRect(), cs = getComputedStyle(c);
+      var l = document.querySelector('#rel .rel-youre'), qq = document.querySelector('#rel .rel-chosen b');
+      var lr = l.getBoundingClientRect(), qr = qq.getBoundingClientRect(), t = document.querySelector('#rel .rel-line').textContent;
+      return { top: r.top, bottom: r.bottom, H: innerHeight, cx: r.left + r.width / 2, W: innerWidth, anim: cs.animationName, dur: cs.animationDuration,
+        lead: l.textContent, same: Math.abs(lr.top - qr.top) < 3 && Math.abs(lr.bottom - qr.bottom) < 4 && qr.left > lr.right - 1, all: t };
+    });
+    await page.waitForTimeout(500);
+    Object.assign(wp, await ev(page, () => { var r = document.querySelector('#rel .rel-card').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, cx: r.left + r.width / 2 }; }));
+    ok(Math.abs((wp.top + wp.bottom) / 2 - wp.H / 2) <= 2 && Math.abs(wp.cx - wp.W / 2) <= 2 && wp.bottom <= wp.H - 24, 'the Release Welcome is centred the same way and clear of the bottom, ' + J([wp.top, wp.bottom, wp.H]));
+    ok(wp.lead === 'Releasing' && wp.same && !/You.re/.test(wp.all), 'and reads Releasing and what is chosen on one line, ' + J([wp.lead, wp.same, wp.all]));
+    ok(wp.anim !== 'none' && parseFloat(wp.dur) >= .3, 'and opens with a transition, ' + J([wp.anim, wp.dur]));
+    await ev(page, () => relClose());
     ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
     await page.close();
   }
@@ -162,7 +197,7 @@ const OWN_INIT = () => { window.OWN = function () { loadP(0); CHARGES.forEach(fu
     });
     ok(!r.err && r.ph === 'run' && r.dots === 5 && r.on === 1 && r.word === 'Release', 'five step dots, the first run step lit, the word Release, ' + J(r.err || [r.ph, r.dots, r.on, r.word]));
     ok(r.rails === 4 && r.addr, 'the two rails of two lanes and the address row, ' + J([r.rails, r.addr]));
-    ok(r.prompt === 'I am letting go of' && r.chips === 6 && r.clear, 'the prompt is pinned above the list and never over it, ' + J([r.prompt, r.chips, r.clear]));
+    ok(r.prompt === 'I am releasing' && r.chips === 6 && r.clear, 'the prompt is pinned above the list and never over it, ' + J([r.prompt, r.chips, r.clear])); /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
     ok(r.dial && r.end && !r.oldWord, 'the dial with elapsed and left, End session, and not the old Quick Release card, ' + J([r.dial, r.end, r.oldWord]));
     ok(r.left === r.want, 'the left time opens on the whole run, ' + J([r.left, r.want]));
     ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
@@ -202,10 +237,12 @@ const OWN_INIT = () => { window.OWN = function () { loadP(0); CHARGES.forEach(fu
     await page.waitForFunction(() => RUN.phase === 'done', null, { timeout: 120000 }).catch(() => { });
     const g = await ev(page, () => ({ phase: RUN.phase, said: window.__said.slice(), plan: RUN.plan.length, limits: RUN.plan.filter(k => /limit$/.test(String(k).split(':')[1] || '')).length, dose: RUN.dose, saved: RUN.saved }));
     ok(g.phase === 'done' && g.saved === true, 'the run reaches its rest by itself and is on the record, ' + J([g.phase, g.saved]));
-    const heads = g.said.filter(t => /^I am letting go of/.test(t)).length;
+    const heads = g.said.filter(t => /^I am releasing/.test(t)).length; /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
     ok(heads >= g.limits && g.limits > 0, 'the voice said the head of every release block, ' + J([heads, g.limits]));
     await ev(page, () => { relSecond(); });
     await say('done');
+    /* CHANGED 21 December, owner ruling: the card closes with a 200 ms transition, so it is hidden once that has played */
+    await page.waitForTimeout(400);
     const h = await ev(page, () => ({ open: RUN.open, shown: getComputedStyle(document.getElementById('rel')).display, trusted: window.__trusted }));
     ok(h.open === false && h.shown === 'none', 'done leaves the rest, and the card closes, ' + J(h));
     ok(h.trusted === 0, 'and not one real touch reached the screen from the Welcome to the close, ' + h.trusted);

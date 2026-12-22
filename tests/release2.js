@@ -92,7 +92,8 @@ const LINES=['Find a place calm and quiet.',
     begin:br&&{w:br.width,h:br.height,cx:br.left+br.width/2,cardcx:cr.left+cr.width/2,bg:getComputedStyle(b).backgroundColor,t:b.textContent.trim()},
     rd:(function(){var l=q('.rel-rd'), r=l.getBoundingClientRect(); return {cx:r.left+r.width/2,cardcx:cr.left+cr.width/2};})()};});
   ok(s2.hello==='Hello, Sofia.'&&s2.hs==='30px','Hello, the name, 30 px: '+JSON.stringify([s2.hello,s2.hs]));
-  ok(s2.youre==='You\u2019re releasing'&&/^rgb\((8\d|9\d|1\d\d), /.test(s2.yc||''),'"You\u2019re releasing" in grey: '+JSON.stringify([s2.youre,s2.yc]));
+  /* CHANGED 21 December, owner ruling: Releasing and the quote on one line */
+  ok(s2.youre==='Releasing'&&/^rgb\((8\d|9\d|1\d\d), /.test(s2.yc||''),'"Releasing" in grey: '+JSON.stringify([s2.youre,s2.yc]));
   ok(s2.cw==='20px 600','what was chosen is 20 px, weight 600: '+s2.cw);
   ok(JSON.stringify(s2.lines)===JSON.stringify(LINES)&&s2.icons===4,'his four lines, word for word, each with its mark: '+JSON.stringify(s2.lines));
   ok(Math.abs(s2.rd.cx-s2.rd.cardcx)<2,'the block of lines is centred, not the box: '+JSON.stringify(s2.rd));
@@ -155,7 +156,7 @@ const LINES=['Find a place calm and quiet.',
     rails:[].slice.call(document.querySelectorAll('#rel .rel-rh b')).map(function(e){return e.textContent;}),
     addr:(document.querySelector('#rel .rel-addr')||{}).textContent, q:!!document.querySelector('#rel .rel-addr .rel-q[data-tip]'),
     clock:[(document.getElementById('relel')||{}).textContent,(document.getElementById('relleft')||{}).textContent]};});
-  ok(r5.h==='I am letting go of'&&r5.hs==='16px 700','the prompt, "I am letting go of", 16 px bold (700 in the comp): '+JSON.stringify([r5.h,r5.hs]));
+  ok(r5.h==='I am releasing'&&r5.hs==='16px 700','the prompt, "I am releasing", 16 px bold (700 in the comp): '+JSON.stringify([r5.h,r5.hs])); /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
   ok(r5.six===6&&r5.on.length===1&&r5.on[0]==='thinking'&&r5.onBg==='rgb(209, 71, 67)','six words and the one being read is lit by a red drop, #D14743: '+JSON.stringify([r5.six,r5.on,r5.onBg]));
   ok(r5.ink==='rgb(27, 23, 20)'&&r5.grey!==r5.ink,'the words before it are ink, the ones after grey: '+JSON.stringify([r5.ink,r5.grey]));
   ok(r5.pinH==='1px'&&parseFloat(r5.pinW)<=600,'the pin line under the prompt is 1 px and no wider than 560: '+JSON.stringify([r5.pinH,r5.pinW]));
@@ -220,7 +221,8 @@ const LINES=['Find a place calm and quiet.',
   /* 10. the approved size, centred */
   const g=seen.welcome.card;
   ok(Math.abs(g.h-764)<1&&Math.abs(g.w-798)<1&&Math.abs(g.cx-W/2)<1,'the card is the comp\'s 798 by 764 and centred, at any window size: '+JSON.stringify([g.w,g.h,g.cx]));
-  ok(Math.abs(g.top-120)<1,'and starts 120 from the top, where the comp puts it: '+g.top);
+  /* CHANGED 21 December, owner ruling: the pop-up is centred on the screen, not locked 120 from the top */
+  ok(Math.abs(g.top-(H-g.h)/2)<2,'and is centred top to bottom, equal space above and below: '+g.top+' in '+H);
 
   /* 12. the comp's own pixels: [x, y, w, h] read off release_flow.html's .pop2, 2 px of play for text boxes */
   const near=(a,w)=>a&&w.every((v,i)=>v==null||Math.abs(a[i]-v)<=2.5);
@@ -228,7 +230,7 @@ const LINES=['Find a place calm and quiet.',
   ['welcome','release','reframe','rest','results'].forEach(k=>{
    chk(k,'.rel-word',[28,33,null,26]); chk(k,'.rel-rail',[324,32,150,28]); chk(k,'#relbook',[674,24,44,44]); chk(k,'#relx',[730,24,44,44]);
    chk(k,'#relfoot button',[299,688,200,48]); if(k!=='welcome')chk(k,'#relrlrel .rel-rh b',[null,112,null,16]);});
-  chk('welcome','.rel-hello',[null,104,null,38]); chk('welcome','.rel-youre',[null,156,null,24]); chk('welcome','.rel-chosen',[null,184,null,28]);
+  chk('welcome','.rel-hello',[null,104,null,38]); /* CHANGED 21 December, owner ruling: Releasing and the quote on one line */ chk('welcome','.rel-youre',[null,168,null,28]); chk('welcome','.rel-chosen',[null,168,null,28]);
   [270,322,374,426].forEach((y,i)=>chk('welcome','.rel-rd li:nth-child('+(i+1)+')',[null,y,null,24])); chk('welcome','.rel-wd',[339,524,120,120]);
   ['release','reframe'].forEach(k=>{
    chk(k,'.rel-prh',[null,166,null,20]); chk(k,'.rel-chips',[null,200,null,24]); chk(k,'.rel-addr',[null,84,null,30]);

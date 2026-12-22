@@ -97,6 +97,8 @@ var UNPACK_BASE={
  'seat:sacral':'Sacral is the point in the lower belly, and it holds what you want.',
  'seat:solar':'Solar is the point at the diaphragm, and it holds what you carry.',
  'seat:heart':'Heart is the point in the middle of the chest, and it holds what you give.',
+ 'light:bead':'A good thing you said, such as joy or a laugh, kept apart from the weight and never offered for release.',
+ 'light:over':'A good thing you said that ran past enough, marked as light and not counted as weight.',
  'seat:throat':'Throat is the point at the neck, and it holds what you say.',
  'seat:3rd eye':'The 3rd Eye is the point in the forehead, and it holds what you see.',
  'seat:crown':'Crown is the point at the top of the head, and it holds what you belong to.',
@@ -155,6 +157,13 @@ var UNPACK_BASE={
  'journal':'The journal is where you write or say what happened, in your own words.',
  'imprint':'An imprint is a piece of what you wrote that lands as charge at one exact place in your body.',
  'release':'Release is stored charge leaving your body through the nerves.',
+ /* CQ'S KEYBOARD AND ITS THREE CAN DO SYMBOLS, 22 December (ui/storyui.js
+    stKeyBtn, stQrLaunch). Each says what a press does and that saying it works
+    the same, so nothing is printed beside the symbol. */
+ 'type to cq':'Type a line to CQ instead of speaking, which works the same as saying it.',
+ 'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
+ 'cq release':'Ask CQ for a quick release, by typing or by saying it.',
+ 'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
 
  /* THE CHAIN OF PATTERNS */
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',

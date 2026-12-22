@@ -231,7 +231,7 @@ async function typeInGate(browser,FILE,ok,booted){
       the imprints card's Bank button. Round 3 (21 December, rule 7 and the approved comp): the button says Bank with
       its mark and no count in its word; the count stays in its name, read off the run */
    const want=s3.send&&s3.send.bank
-    ?{arrow:1,word:false,badge:null,name:'Bank'+(s3.imprints?', '+s3.imprints+' imprints':''),bank:true,text:'Bank'}
+    ?{arrow:1,word:false,badge:null,name:'Imprints'+(s3.imprints?', '+s3.imprints+' to add':''),bank:true,text:'Imprints'}
     :s3.imprints
     ?{arrow:1,word:false,badge:String(s3.imprints),name:'Commit, '+s3.imprints+' imprints',bank:false,text:String(s3.imprints)}
     :{arrow:1,word:false,badge:null,name:'Commit',bank:false,text:''};

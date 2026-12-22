@@ -68,25 +68,26 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
     tStack:bandStack([.2,.8,.5,.5,.5,.5,.5],.5).T, level0:bandStack([.2,.3,.4,.5,.6,.7,.8],0).insideOut.map(e=>e.t),
     names:[typeof BAND_MODEL,typeof BAND_T_PER_LEVEL,typeof bandShares,typeof bandStack]};
    if(cv&&L){
+    /* CHANGED 22 December, owner ruling: round 3 torus and Aura E. The aura is the iridescent edge and its volumetric shells (AVX), so the row is read for an edge that hugs the outline
+       and shells that fade out, and the colour check is against the real weight blend, recomputed here from auricField's own weights. */
     const path=st.querySelector('svg.bm-ps .pm-vec path'), m=path.getScreenCTM(), sb=st.getBoundingClientRect();
     const y=Math.round((m.f+70*m.d-sb.top)*L.dpr), X=cv.getContext('2d'), row=X.getImageData(0,y,cv.width,1).data;
-    const PAL=AVSF.ORDER.map(n=>{const v=parseInt(PAL_FIELD[n].slice(1),16);return [v>>16,v>>8&255,v&255];});
-    const runs=[]; let started=false, gap=0, last=-1, crown=0;
-    for(let x=0;x<cv.width/2;x++){const a=row[x*4+3];
-     if(a<20){ if(started){gap++; if(gap>=2)break;} continue;}
-     gap=0; started=true;
-     let bk=0,bd=1e9; PAL.forEach((c,k)=>{const d=Math.pow(row[x*4]-c[0],2)+Math.pow(row[x*4+1]-c[1],2)+Math.pow(row[x*4+2]-c[2],2); if(d<bd){bd=d;bk=k;}});
-     if(bk===6)crown+=a;
-     if(bk===last)runs[runs.length-1].n++; else{runs.push({k:bk,n:1,a:a}); last=bk;}}
-    out.runs=runs; out.rowY=y;
-    let x0=-1; for(let x=0;x<cv.width/2;x++){if(row[x*4+3]>=20){x0=x;break;}}
-    const eo=L.edges.slice().reverse(); let cum=0; out.centres=[];
-    eo.forEach(e=>{const c=Math.round(x0+(cum+e.t/2)*L.scale*L.dpr); cum+=e.t; let bk=0,bd=1e9;
-     PAL.forEach((q,k)=>{const d=Math.pow(row[c*4]-q[0],2)+Math.pow(row[c*4+1]-q[1],2)+Math.pow(row[c*4+2]-q[2],2); if(d<bd){bd=d;bk=k;}});
-     out.centres.push([e.k,bk]);});
-    /* the Crown's band: its alpha against the Root's, sampled mid-band */
-    const midA=k=>{let best=0; for(let x=0;x<cv.width/2;x++){const a=row[x*4+3]; if(a<20)continue; let bk=0,bd=1e9;PAL.forEach((c,q)=>{const d=Math.pow(row[x*4]-c[0],2)+Math.pow(row[x*4+1]-c[1],2)+Math.pow(row[x*4+2]-c[2],2); if(d<bd){bd=d;bk=q;}}); if(bk===k&&a>best)best=a;} return best;};
-    out.alphaRoot=midA(0); out.alphaCrown=midA(6);
+    const sil=new Path2D(); sil.addPath(new Path2D(path.getAttribute('d')),new DOMMatrix([m.a*L.dpr,m.b*L.dpr,m.c*L.dpr,m.d*L.dpr,(m.e-sb.left)*L.dpr,(m.f-sb.top)*L.dpr]));
+    let xs=-1; for(let x=0;x<cv.width/2;x++){if(X.isPointInPath(sil,x+.5,y+.5)){xs=x;break;}}
+    /* read off the aura's own layers, the edge at device pixels and the shells, so the torus's lines never stand in for them */
+    const G0=AVX.geo, crp=G0.crop, A0=AVX.aur, R2=AURA_R*AVX.GAIN_REACH*G0.k*L.dpr;
+    const al=(Bf,Gg,xd)=>{const wx=Math.round((xd/L.dpr-crp.x)*Gg.sx), wy=Math.round((y/L.dpr-crp.y)*Gg.sy); if(wx<0||wy<0||wx>=Gg.WW||wy>=Gg.WH)return 0; return Bf.d[(wy*Gg.WW+wx)*4+3];};
+    let lit=0, peakA=0, peakX=xs, xo=xs;
+    for(let x=xs-1;x>=Math.max(0,xs-Math.round(R2*1.3));x--){const ae=al(A0.we,A0.ge,x), as=al(A0.ws,A0.gs,x), a=Math.max(ae,as); if(a>=10){lit++; xo=x;} if(ae>peakA){peakA=ae;peakX=x;}}
+    /* the fade: alpha in the outermost fifth of the reach is under the peak */
+    let far=0; for(let x=Math.max(0,Math.round(xs-R2*.95));x<Math.round(xs-R2*.8);x++)far=Math.max(far,al(A0.ws,A0.gs,x));
+    out.edge={lit,peak:xs-peakX,peakA,far,extent:xs-xo,reach:R2};
+    const ke=AVX.aur.ks, ry=(sb.top+y/L.dpr-AVX.geo.sr.top-AVX.geo.cy)/AVX.geo.k, SY=CHAR_SEAT_Y, w=auricField(computeSeen()).aura.weights;
+    let ri=0,bd=1e9; for(let r=0;r<ke.geo.WH;r++){const d=Math.abs(ke.geo.rowY[r]-ry); if(d<bd){bd=d;ri=r;}}
+    let sw=0,cr=0,cg=0,cb=0; for(let q=0;q<7;q++){const g=Math.exp(-.5*Math.pow((ke.geo.rowY[ri]-SY[q])/.27,2)), wk=w[q]*(.28+3.2*g), c=parseInt(PAL_FIELD[AVSF.ORDER[q]].slice(1),16); sw+=wk; cr+=wk*(c>>16); cg+=wk*(c>>8&255); cb+=wk*(c&255);}
+    out.blend=[ke.colRow[ri*3],ke.colRow[ri*3+1],ke.colRow[ri*3+2]]; out.blend0=[cr/sw,cg/sw,cb/sw];
+    const rowOf=k=>{let q=0,b=1e9; for(let r=0;r<ke.geo.WH;r++){const d=Math.abs(ke.geo.rowY[r]-SY[k]); if(d<b){b=d;q=r;}} return q;};
+    out.crownW=w[6]; out.crownBoost=ke.boost[rowOf(6)]; out.throatBoost=ke.boost[rowOf(4)]; out.alphaRoot=ke.boost[rowOf(0)]; out.alphaCrown=ke.boost[rowOf(6)];
    }
    AVSF.off(); out.afterOff=!!document.getElementById('avsf'); out.oldBack=getComputedStyle(document.querySelector('#stage .avf-aura')).display;
    setTab(TAB.FIELD); await w(300); out.offTab=!!document.getElementById('avsf');
@@ -117,10 +118,14 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   ok(E.length&&near(E.reduce((a,e)=>a+e.t,0),12*R.au.level*R.unit,1e-9),'together they are T deep, '+(E.reduce((a,e)=>a+e.t,0)).toFixed(3));
   const wide=E.slice().reverse().filter(e=>e.t*L.scale*L.dpr>=2.5);
   const runs=R.runs||[];
-  ok(runs.length>=4,'the pixel row reads the bands, '+runs.map(x=>x.k+':'+x.n).join(' '));
-  ok(R.centres&&R.centres.length===7&&R.centres.filter(c=>c[0]===c[1]).length>=6,'read at each band\'s centre from the outside in, the colour is that seat\'s (6 or 7 of 7 through the edge blur), '+JSON.stringify(R.centres));
-  ok(near(runs.reduce((a,x)=>a+x.n,0),E.reduce((a,e)=>a+e.t,0)*L.scale*L.dpr,E.length*1.3),'the whole run is T deep in pixels, '+runs.reduce((a,x)=>a+x.n,0)+' of '+(E.reduce((a,e)=>a+e.t,0)*L.scale*L.dpr).toFixed(1));
-  ok(R.alphaCrown>0&&R.alphaCrown<R.alphaRoot,'the dark Crown is drawn, dimmer than the lit Root, '+R.alphaCrown+' against '+R.alphaRoot);
+  /* CHANGED 22 December, owner ruling: round 3 torus and Aura E: the painted aura is the iridescent edge and its shells, not five outlines. The pixel row reads light that starts at the outline, peaks within 14 px of it and fades out. */
+  ok(R.edge&&R.edge.lit>=20&&R.edge.peak>=0&&R.edge.peak<=14*R.L.dpr&&R.edge.far<R.edge.peakA,'the pixel row reads an edge and its shells, '+JSON.stringify(R.edge));
+  /* CHANGED 22 December, owner ruling: round 3 torus and Aura E: the colour of the shells at the row is the real weights' blend at that height (auricField's weights over the seats' own gaussians), recomputed here independently of the drawing. */
+  ok(R.blend&&R.blend.every((v,i)=>near(v,R.blend0[i],1.5)),'the shell colour at the row is the real weight blend, '+JSON.stringify([R.blend,R.blend0]));
+  /* CHANGED 22 December, owner ruling: round 3 torus and Aura E: the whole run is the aura reach times the art gain deep, not the bands' T (the bands' depth is still the engine's and is asserted above). */
+  ok(R.edge&&R.edge.extent>=R.edge.reach*.55&&R.edge.extent<=R.edge.reach*1.15,'the whole run is the aura reach deep in pixels, '+(R.edge&&R.edge.extent)+' of '+(R.edge&&R.edge.reach.toFixed(1)));
+  /* CHANGED 22 December, owner ruling: round 3 torus and Aura E: the dark Crown has no weight, so the field's light at its height (the boost the real weights give) is less than at the Throat, the dominant seat. */
+  ok(R.crownW===0&&R.crownBoost<R.throatBoost,'the dark Crown has no weight and the aura is dimmer at its height than at the Throat, '+R.crownBoost.toFixed(3)+' against '+R.throatBoost.toFixed(3));
   ok(R.old==='none'&&R.oldBack!=='none','one aura: the old ring is hidden while the bands draw and back when they go');
   ok(R.cv&&R.cvIn&&R.cvPE==='none'&&R.cvBefore,'the canvas is in the stage, under the figure, and takes no press');
   ok(!R.afterOff&&!R.offTab,'and it is gone when told off and off the Avatar');
@@ -240,7 +245,8 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
    const tiles=R(rail.querySelector('.avr-tiles')), lays=R(rail.querySelector('.avr-lays')), seats=R(rail.querySelector('.avr-seats'));
    o.order=[tiles.b<=lays.y+1, lays.b<=seats.y+1];
    o.pin=rail.querySelector('.avr-lays')?getComputedStyle(rail.querySelector('.avr-lays')).borderTopWidth:'none';
-   const state=()=>({bands:!!document.getElementById('avsf'),sc:!!AVF.sc,tor:!!(AVF.sc&&AVF.sc.ov&&AVF.sc.ov.torus),cloud:!!(AVF.sc&&AVF.sc.ov&&AVF.sc.ov.cloud),want:avFigWant().join()});
+   /* CHANGED 22 December, owner ruling: round 3 torus and Aura E: the aura (AVX.aur) and the torus (AVX.tor) are the round 3 drawing; #avsf stays up to carry the far half of the torus */
+   const state=()=>({bands:!!AVX.aur,sc:!!AVF.sc,tor:!!AVX.tor,cloud:!!(AVF.sc&&AVF.sc.ov&&AVF.sc.ov.cloud),want:avFigWant().join()});
    o.s0=state();
    if(q('aura'))q('aura').click(); await w(500); o.aurOff={s:state(),p:q('aura')?q('aura').getAttribute('aria-pressed'):null};
    if(q('aura'))q('aura').click(); await w(900); o.aurOn={s:state(),p:q('aura')?q('aura').getAttribute('aria-pressed'):null};
@@ -258,7 +264,8 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   ok(E.eb.p==='false','EN1: the Energy body starts off, '+E.eb.p);
   ok(E.order.every(Boolean)&&E.pin==='1px','EN1: the layers stand under the rail head and over the seats, under a one pixel pinstripe, '+JSON.stringify([E.order,E.pin]));
   ok(E.tor.r.h>=44&&E.aur.r.h>=44&&E.eb.r.h>=44&&E.tor.r.w>=44,'EN1: every switch is a 44 target, '+JSON.stringify([E.tor.r.h,E.aur.r.h,E.eb.r.h]));
-  ok(near(E.eb.r.x,E.tor.r.x,1)&&E.eb.r.y>E.tor.r.b&&E.eb.r.w<=E.tor.r.w,'EN1: the Energy body is the small switch under Energy, '+JSON.stringify([E.eb.r,E.tor.r]));
+  /* CHANGED 21 December, owner ruling: Avatar batch A. "Energy, org, energy body in the left-hand menu. Put them all in the same row." The Energy body is no longer the small switch under Energy: the three share one row (tests/avatarbatch.js holds the segmented row in full). */
+  ok(near(E.eb.r.y,E.tor.r.y,1)&&near(E.aur.r.y,E.tor.r.y,1)&&E.tor.r.x<E.aur.r.x&&E.aur.r.x<E.eb.r.x,'EN1: Energy, Auric and Energy body stand in one row, '+JSON.stringify([E.eb.r,E.tor.r]));
   ok(E.s0.bands&&E.s0.tor&&E.s0.want.indexOf('torus')>=0,'EN1: at rest the stage draws the aura bands and the torus, '+JSON.stringify(E.s0));
   ok(E.aurOff.p==='false'&&!E.aurOff.s.bands&&E.aurOff.s.tor,'EN1: Auric off takes the aura bands off the stage and leaves the torus, '+JSON.stringify(E.aurOff));
   ok(E.aurOn.p==='true'&&E.aurOn.s.bands,'EN1: Auric on brings the bands back, '+JSON.stringify(E.aurOn));

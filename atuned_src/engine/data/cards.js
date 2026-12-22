@@ -51,7 +51,7 @@
    Every line in the release, the games and the knowledge cards is built on
    this list through C3_STEM. Nothing else may spell the channels out. */
 const C3_VERB=['believing','perceiving','thinking','behaving','acting','feeling'];
-const C3_STEM='I am letting go of '+C3_VERB.join(', ').replace(/, ([^,]*)$/,', and $1')
+const C3_STEM='I am releasing '+C3_VERB.join(', ').replace(/, ([^,]*)$/,', and $1')
  +' that I am ';
 const C3_TRUTH='I now embody the truth that I am ';
 
@@ -354,7 +354,7 @@ function axLine(ax){var c=AXC_BY[ax]||AXC_UN.filter(function(x){return x.un===ax
      bands climb in depth. No line tells a person what to do. The
      syntax is C3_STEM and one sentence, so relSplit and relRelTail
      in ui/release.js read it as they read his. No line ends weak:
-     every one ends on its identity clause.
+     every one ends on its trigger, one clause, no comma (C3_GEN_V 5).
    - The truth, C3_TRUTHRULE. Paired by position with the release,
      on the same state word ("in the same order, in the same
      intensity descriptor", round QM). The masculine side keeps his
@@ -543,6 +543,7 @@ const C3_CARDTH={
 /* part four, the identity implication, deepening band by band (C3_DIR.down:
    surface, emotion, identity, existential collapse). No state word of the
    same pole appears in one, so a side's emotional words stay one each. */
+/* No longer read by c3Gen or qrgen, 21 December, owner: never a comma and anything after it. Kept as a table. */
 const C3_IDENT={
  m:[['convinced it is mine to fix','convinced I must stay ready'],
     ['convinced I must carry it by myself','convinced I cannot put it down'],
@@ -581,7 +582,7 @@ const C3_GEN_TIP='SeaQ wrote this line from the card\'s own rules. Lines without
    the hash moves and this does not. Bump it with any change to a C3_ table,
    a printed card or the generator that changes a sentence, and re-pin the
    hash in that test in the same commit. */
-const C3_GEN_V=4;
+const C3_GEN_V=5;
 
 function c3Ent(e){return typeof e==='string'?{s:e,w:e}:e;}
 function c3Words(t){return String(t||'').toLowerCase().match(/[a-z]+/g)||[];}
@@ -641,7 +642,7 @@ function c3Gen(n,cd,pole,i){
  var body=bodies[h%bodies.length];
  var tg=[]; (C3_CARDTH[cd.key]||['overwhelm']).forEach(function(t){tg=tg.concat(C3_TRIG[t][pole]);});
  /* a stride of seven, so the lines either side of one never share its trigger */
- var trig=tg[(h*7)%tg.length], id=C3_IDENT[pole][bi];
+ var trig=tg[(h*7)%tg.length];
  /* NO MANUFACTURED DEGREE WORD, 14 December, his words: "do not manufacture
     levels with mildly, subtly, lightly... the adjective itself carries the
     charge." The arc already ran this way (BP3, "the ladder word IS the
@@ -653,7 +654,8 @@ function c3Gen(n,cd,pole,i){
     arc r is 0 and the frame is the band's, as it always was */
  var tru=P.t?P.t.s+'.'
   :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
- return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+', '+id[h%id.length]+'.',
+ /* ONE CLAUSE PER LINE, 21 December, his words: "There should never be a comma and anything after it." The identity tail (C3_IDENT) is no longer read. */
+ return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+'.',
   tru:C3_TRUTH+tru, track:null, src:'SeaQ, from the '+cd.nm, split:true,
   ai:true, gen:true, aitip:C3_GEN_TIP};}
 

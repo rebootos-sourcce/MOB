@@ -182,11 +182,19 @@ async function open(browser){
   /* 19 December, Field round 14: the comp draws the Field's reading with no
      Source AI mark beside its section names, so the mark is read where the
      same reading still draws it, the Summary */
-  await pg.evaluate(()=>{loadP(1); setTab(TAB.SUMMARY); const s=computeSeen(); const p=(s.hys||[])[0]||(s.sabs||[])[0]; if(p){S.pin=p; runDrill(p);} render();});
+  /* 21 December: that setup draws no visible mark. The Summary's only one on a loaded profile is
+     the Insight rail's, which Field round 14 hides on every tab (head.html, .ins-rg .src-mk), and
+     a SeaQ reading needs a pinned tree and a press. So this failed on 7fb1677bf, before the talk
+     change, with the same 22 and 1, measured by running this file on that commit's own
+     source.html. The Summary's Talk panel (sumTalkPanel) is the live place a mark is drawn on it:
+     one line that passes the check and one the check holds, so the mark is read where it is
+     visible, and the held line is shown to draw nothing. */
+  await pg.evaluate(()=>{loadP(1); setTab(TAB.SUMMARY); render(); SUM_TALK.turns=[{w:'src',t:'I hear you.'},{w:'src',t:'You will be fine.'}]; sumTalkPaint();});
   await pg.waitForTimeout(400);
   const mk=await pg.$$('.src-mk');
   let vis=null; for(const m of mk){const b=await m.boundingBox(); if(b&&b.width>0){vis=m; break;}}
   ok(!!vis,'a mark is on screen');
+  ok(!(await pg.evaluate(()=>/will be fine/.test(document.body.innerText))),'and the held line beside it is not printed');
   if(vis){await vis.hover(); await pg.waitForTimeout(500);
    const t=await pg.evaluate(()=>{const e=document.getElementById('tip'); return e?e.textContent:'';});
    const want=await pg.evaluate(()=>SRC_LINE_TALLY.checked);

@@ -1808,7 +1808,7 @@ function radialTxt(s,ang,rad,size,c,a,w,inward){
  g.save();g.translate(CX+Math.cos(ang)*rad,CY+Math.sin(ang)*rad);
  let rot=ang,left=Math.cos(ang)<0;if(left)rot+=Math.PI;
  g.textAlign=(left!==!!inward)?'right':'left';
- g.rotate(rot);g.font=(w||400)+' '+size+"px Onest, system-ui, sans-serif";
+ g.rotate(rot);g.font=(w||450)+' '+size+"px Onest, system-ui, sans-serif";
  g.textBaseline='middle';
  if(TXT_A>0.004){g.globalAlpha*=TXT_A;g.fillStyle=rgba(c,a);g.fillText(s,0,0);}
  /* the axis aligned box the rotated run actually occupies */
@@ -1840,7 +1840,7 @@ function radialTxt(s,ang,rad,size,c,a,w,inward){
    the ring sits over marks in its own seat's hue and without it the word
    and the mark under it are the same colour. */
 function arcTxt(s,am,rad,size,c,a,w,span,halo){
- g.save();g.font=(w||400)+' '+size+"px Onest, system-ui, sans-serif";
+ g.save();g.font=(w||450)+' '+size+"px Onest, system-ui, sans-serif";
  const tw=g.measureText(s).width, need=tw/Math.max(1,rad);
  if(span&&need>span){g.restore();return false;}
  const low=Math.sin(am)>0.25, dir=low?-1:1, rr=rad;
@@ -1865,7 +1865,7 @@ function arcTxt(s,am,rad,size,c,a,w,span,halo){
  g.restore();return {a0:Math.min(am-need/2,am+need/2),a1:Math.max(am-need/2,am+need/2),
   r0:rr-size*0.6,r1:rr+size*0.6};}
 function txt(s,x,y,size,c,a,w,fam){if(TXT_A<=0.004)return;g.save();
- g.font=(w||400)+' '+size+'px '+(fam||'Onest, system-ui, sans-serif');
+ g.font=(w||450)+' '+size+'px '+(fam||'Onest, system-ui, sans-serif');
  g.textAlign='center';g.textBaseline='middle';g.fillStyle=rgba(c,a*TXT_A);g.fillText(s,x,y);g.restore();}
 function roundRect(x,y,w,h,r){
  if(g.roundRect){g.beginPath();g.roundRect(x,y,w,h,r);return;}

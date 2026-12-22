@@ -33,7 +33,12 @@ var LEX={
     and none of the verbs they use about what happened. "He shouted at me and I
     slammed the door" read as nothing at all. */
  shouted:['solar',24],yelled:['solar',24],screamed:['solar',26],
- slammed:['solar',22],snapped:['solar',22],'lashed out':['solar',26],
+ slammed:['solar',22],snapped:['solar',22],
+ /* THE BLIND SET, 22 December: a line that says a thing was done to them, or that they
+    wanted to scream and did not, read as nothing at all. Let go is the job, and
+    bittersweet is a heart that holds both, so it weighs lightly, 14. */
+ 'got let go':['solar',24],'was let go':['solar',24],'wanted to scream':['solar',22],
+ bittersweet:['heart',14],'lashed out':['solar',26],
  'blew up':['solar',26],'lost it':['solar',24],'saw red':['solar',26],
  /* and what being unheard looks like from the outside, at the throat */
  'talked over':['throat',22],interrupted:['throat',20],'shut me down':['throat',24],
@@ -139,7 +144,7 @@ var LEX={
     left alone for a ruling: detached, disconnected and hollow at the crown,
     unheard, voiceless, choked, tense and tensed at the throat, nervous and
     anxious at the root. Key order is unchanged. */
- angry:['solar',18],furious:['solar',24],hate:['solar',22],ashamed:['solar',20,'Shame'],humiliated:['solar',24,'Shame'],
+ angry:['solar',20],furious:['solar',24],hate:['solar',22],ashamed:['solar',20,'Shame'],humiliated:['solar',24,'Shame'],
  defensive:['solar',16],blamed:['solar',18],stupid:['solar',20,'Shame'],worthless:['solar',26,'Shame'],
  embarrassed:['solar',16,'Shame'],guilty:['solar',18,'Shame'],
  /* heart */
@@ -839,7 +844,7 @@ var LEXSYN={
   'beat me','beats me','beat me up','slapped me','punched me','kicked me',
   'threatened me','threatens me','in danger'],
  /* anger, at the solar plexus */
- angry:['annoyed','irritated','frustrated','frustrating','frustration','pissed off',
+ angry:['annoyed','irritated','frustrated','frustrating','frustration','pissed off','pissed',
   'mad at','so mad','really mad','got mad','mad with','lost my temper','losing my temper'],
  furious:['enraged','outraged','incensed','fuming','irate','raging'],
  shouted:['shouting','shouts at','screamed at','screams at','yells at','swore at','swears at',
@@ -1013,6 +1018,120 @@ var LEXKIN=['mum','mom','mother','dad','father','husband','wife','son','daughter
  'sister','grandmother','grandfather','grandma','grandpa','nan','gran','partner','baby',
  'best friend','boyfriend','girlfriend','fiance','fiancee','ex'];
 var LEXKIN_FRAMES={died:['my K passed'], loss:['lost my K'], grieving:['miss my K','missing my K']};
+
+/* THE LIGHT, 22 December, owner ruling: "CQ is curious... looking for jouissance,
+   building up a full picture of BOTH charges." The lexicon only ever knew weight.
+   Measured on 22 happy lines: 10 raised a charge that is not there ("My daughter
+   passed her test, I'm so proud" read as a death, "I was so happy I cried" as
+   sadness, "I hugged her and we laughed" as shame) and only 2 were heard as good.
+   happy, joy and alive read as nothing at all, because the only good words the
+   table carries are the coherent ones (calm, grateful), which lower every charge
+   a little and place nothing.
+
+   So a catch now has a polarity. LEXLIGHT is a closed list of words that say
+   something good happened or is happening, kept APART from LEX on purpose:
+   applyStory adds every imprint to the load, so a good word filed beside the
+   weight words would count as pain. The value is the weight axis the word
+   answers, by CHILD's own good ends (Fear/Safety, Anger/Calm, Shame/Worth,
+   Disgust/Acceptance, Apathy/Joy, Shock/Groundedness, Sad/Happy, Surprise/
+   Readiness, Anticipation/Presence), and only where the word itself names that
+   end: proud is Worth so Shame, alive is the opposite of flat so Apathy, happy
+   is Happy so Sad. Everything else is null, because "grateful" does not say
+   which charge it answers and guessing would be the instrument choosing.
+   Keys are the scanner's own normalised form (no apostrophes, no punctuation). */
+var LEXLIGHT={
+ happy:'Sad',happier:'Sad',happiest:'Sad',happiness:'Sad',
+ joy:'Apathy',joyful:'Apathy',joyous:'Apathy',alive:'Apathy',
+ proud:'Shame',pride:'Shame',
+ safe:'Fear',safety:'Fear',calm:'Anger',calmer:'Anger',peaceful:'Anger','at peace':'Anger',
+ accepted:'Disgust',acceptance:'Disgust',
+ grounded:'Shock',
+ fun:null,love:null,loved:null,loving:null,'in love':null,lovely:null,
+ excited:null,exciting:null,excitement:null,thrilled:null,delighted:null,delight:null,
+ elated:null,ecstatic:null,cheerful:null,glad:null,pleased:null,chuffed:null,stoked:null,
+ grateful:null,thankful:null,blessed:null,relieved:null,relief:null,
+ amazing:null,wonderful:null,fantastic:null,brilliant:null,'so good':null,'best day':null,
+ 'best night':null,'best part':null,'over the moon':null,buzzing:null,hopeful:null,
+ 'cant wait':null,'looking forward':null,
+ smiling:null,smiled:null,grinning:null,grinned:null,'cant stop smiling':null,
+ 'couldnt stop smiling':null,'cant stop laughing':null,'couldnt stop laughing':null,
+ 'could not stop smiling':null,'could not stop laughing':null,'cannot stop smiling':null,
+ 'cannot stop laughing':null,'felt light':null,'feel light':null,'feeling light':null,
+ 'felt warm':null,'feel warm':null,'feeling warm':null,warmth:null,
+ proposed:null,'said yes':null,promoted:null,promotion:null,won:null,winning:null,
+ laughed:null,laughing:null,laughter:null,giggled:null,'laughed with':null,
+ danced:null,dancing:null,sang:null,singing:null,celebrated:null,celebrating:null,
+ hugged:null,cuddled:null,cheered:null,
+ /* THE BLIND SET, 22 December, 15 happy lines said by someone who had not seen
+    the table: it heard 8. Each row is a thing a person says and the table did not
+    know, and each is a phrase, never the bare word, because free, full, keys and
+    magic each mean something else alone. "not stopped grinning" is the good thing
+    itself, and LIGHT_NEG would have struck its grinning for the not before it. */
+ 'not stopped grinning':null,'not stopped smiling':null,'not stopped laughing':null,
+ 'never stopped smiling':null,'never stopped grinning':null,'never stopped laughing':null,
+ 'holiday of my life':null,'day of my life':null,'night of my life':null,'time of my life':null,
+ 'week of my life':null,'summer of my life':null,
+ 'i feel free':null,'i felt free':null,'feel so free':null,'felt so free':null,'feeling free':null,
+ 'never felt so awake':'Apathy','never felt so alive':'Apathy','never felt more alive':'Apathy',
+ 'never felt so good':null,'never felt this good':null,
+ 'pure magic':null,levitating:null,'ten feet tall':null,'ten foot tall':null,
+ 'on top of the world':null,'walking on air':null,'on cloud nine':null,
+ 'got the keys':null,cartwheels:null,'did cartwheels':null,
+ 'heart was full':null,'heart is full':null,'heart felt full':null,'my heart is bursting':null};
+/* WORDS THAT MEAN TWO THINGS, and that were read as weight whatever sat beside
+   them. "crying", "shaking", "pounding" are as often joy as fear. A good word in
+   the SAME SENTENCE turns exactly these to light, and nothing else: a plain weight
+   word beside a good word stays weight, so "proud of her and so alone" keeps both
+   sides and "Loved the trip. Then the bills." keeps the bills. */
+var LIGHT_DOUBLE=['cry','cried','crying','cries','tears','teary','wept','sobbed','shaking','shaky',
+ 'trembling','shivering','pounding','racing','heart racing','heart pounding','breathless','cant breathe',
+ 'couldnt breathe','smashed','killed','screamed','screaming','insane','mad','crazy','overwhelmed',
+ 'speechless','butterflies','goosebumps'];
+/* A GOOD WORD DOES NOT TURN A LATER GRIEF. "Thrilled, and then I cried" put the
+   cry into light because the thrill sat in the same sentence, and the cry is the
+   thing that happened next. Found by the blind set, whose worst fault it was: the
+   instrument heard the thrill and lost the person crying in the toilets. A word
+   that turns the sentence (then, but, until, because) before a double meaning word
+   leaves that word as weight. "I was so happy I cried" has none and stays light. */
+var LIGHT_TURN=['then','but','because','until','though','although','yet','however','afterwards','later'];
+/* WHOSE LAUGH. "He was laughing when he told me he'd been seeing her" is not a good
+   thing said: the laugh is his and the sentence is about what he did. Only a laugh
+   that is the writer's own, or "laughed with", is light. A third person subject a
+   few words before a laugh word, and a betrayal word in the same sentence, drops it. */
+var LIGHT_LAUGH=['laughing','laughed','laughter','giggled','smiling','smiled','grinning','grinned'];
+var LIGHT_THIRD=['he','she','they','hes','shes','theyre','him','her','them'];
+var LIGHT_BETRAY=['affair','lies','lied','lying','liar','cheated','cheating','betrayed','betrayal',
+ 'seeing her','seeing him','seeing someone','been seeing','mocking','mocked','cruel','humiliated'];
+/* a loss in the sentence always wins: nothing turns to light beside one of these */
+var LIGHT_LOSS=['died','death','dead','funeral','grief','grieving','mourning','buried','bereaved',
+ 'miscarriage','stillborn','widowed','passed away','lost my'];
+/* "my mum passed before my exam" is a loss and "my daughter passed her test" is
+   not. passed is grief only with away, or with nothing taking it as an object.
+   A test word straight after it, through at most two small words, makes it light. */
+var LIGHT_TEST=['test','exam','exams','class','course','interview','audition','assessment','driving',
+ 'licence','license','degree','finals','quiz','trial','inspection','round'];
+var LIGHT_SMALL=['her','his','my','their','our','your','the','a','an','that','this','final','big','driving'];
+/* the words that put an object after passed, so it is not about a death */
+var LIGHT_OBJ=['the','her','his','my','their','our','your','a','an','me','him','us','them','it','that','this','some'];
+/* said with these straight before it, a good word is not a good thing said */
+var LIGHT_NEG=['not','no','never','wasnt','isnt','arent','werent','dont','didnt','cant','cannot',
+ 'hardly','barely','without','nothing','hadnt','havent','wish','wished','miss','missed','missing','used'];
+/* jouissance, in this code's own sense (jq): a good thing overdone */
+var LIGHT_OVER=['couldnt stop','could not stop','cant stop','too much','couldnt get enough','cant get enough',
+ /* the blind set's "drunk on him, shaking, delirious" and "I could have burst" were
+    heard as light and never as too much of it */
+ 'drunk on','high on','delirious','burst','could have burst','about to burst'];
+/* burst, then one of these, is a thing breaking open and not a thing overdone:
+   "burst into tears" is weight and "burst out laughing" is only a laugh */
+var LIGHT_BURST_NOT=['out','into','open','through','in','a','the'];
+/* EMPTY IS A ROOM BEFORE IT IS A FEELING. "did cartwheels in the empty living room"
+   read the sacral numbness, 18, and raised weight on the happiest line in the blind
+   set. Empty before a place or a vessel is a thing that holds nothing, and a person
+   who is empty says "I feel empty" or "so empty", with nothing after it. */
+var EMPTY_PLACE=['room','rooms','living','house','houses','hallway','hall','flat','apartment','kitchen',
+ 'bedroom','street','streets','car','building','office','shelves','shelf','bottle','glass','seats','stands',
+ 'field','beach','road','lot','box','cupboard','fridge','garden','stadium','church'];
+var LIGHT_OVER_NOT=['smiling','laughing','grinning','smile','laugh','grin','dancing','singing'];
 
 /* THE INHERITANCE. TASKS.md round RA (3 October) and TA8, restated 8
    November in his own words: "Between the ego and the archetypes is the

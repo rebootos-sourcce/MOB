@@ -131,7 +131,8 @@ async function gate(browser,file,ok){
   'FIELD: after a press the field hum is the charged seats, one voice each, on the shared running context, '+JSON.stringify({got:s1.hz,want:wantField,audio:s1.audio,ctx:s1.ctx}));
  await pg.evaluate(()=>window.__tap());
  const mField=await meter(800);
- ok(mField.rms>0.0004&&mField.pk<=0.0201,'FIELD: audible but very quiet, rms '+mField.rms.toFixed(5)+' peak '+mField.pk.toFixed(5)+' under the 0.02 ceiling');
+ /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover. Listen is the bloom (sfxBloom) now, not the hum's oscillators. */
+ ok(mField.rms>0.0004&&mField.pk<=0.1,'FIELD: audible and soft, rms '+mField.rms.toFixed(5)+' peak '+mField.pk.toFixed(5)+' under the bloom\'s 0.1 ceiling (and far under -1 dBFS)');
 
  /* SAME: the same focus again restarts nothing */
  const o0=(await cnt()).osc;
@@ -167,13 +168,17 @@ async function gate(browser,file,ok){
  ok(offd.pressed==='false'&&offd.st.voices===0&&offd.st.audio==='off'&&/off/.test(offd.say),'OFF: pressed again it is off, nothing sounding, and says so, '+JSON.stringify({a:offd.st.audio,v:offd.st.voices,say:offd.say}));
  await pg.click('#insharm'); await pg.waitForTimeout(3500);
  const back=await pg.evaluate(()=>({st:insHarmState(),pressed:document.getElementById('insharm').getAttribute('aria-pressed')}));
- ok(!back.st.iso&&back.pressed==='true'&&back.st.kind==='field'&&back.st.key===s1.key&&back.st.audio==='playing',
-  'ON: pressed on with a parent still picked, it starts on the whole field, '+JSON.stringify({kind:back.st.kind,p:back.pressed,a:back.st.audio}));
+ /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover. Listen plays what was clicked, so on with a parent still picked it plays that parent's own tones, not the whole field. */
+ ok(back.st.iso&&back.pressed==='true'&&back.st.kind==='group'&&JSON.stringify(back.st.hz)===JSON.stringify(wantP)&&back.st.audio==='playing',
+  'ON: pressed on with a parent still picked, it plays that parent\'s own tones, '+JSON.stringify({kind:back.st.kind,p:back.pressed,a:back.st.audio}));
  await pg.evaluate(()=>{ insHarmFollow(null,window.__r); insHarmIsolate(true); }); await pg.waitForTimeout(3500);
  await pg.evaluate(()=>{window.__rec=true;});
  /* SCOPE: a change crossfades */
+ const rb0=await pg.evaluate(()=>SFX_BLOOM_RETIRED);
  const k=await pg.evaluate(s=>{ insHarmFollow(s,window.__r); return insHarmState(); },S.addr);
- ok(k.kind==='address'&&k.voices===1&&k.retiring>=1,'SCOPE: an address crossfades in at once, its one voice up and the field voices retiring, '+JSON.stringify({kind:k.kind,v:k.voices,ret:k.retiring}));
+ const rb1=await pg.evaluate(()=>SFX_BLOOM_RETIRED);
+ /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover. Listen is the bloom (sfxBloom) now, not the hum's oscillators. */
+ ok(k.kind==='address'&&k.voices===1&&rb1>rb0,'SCOPE: an address crossfades in at once, its one tone up and the field chord retired on the crossfade, '+JSON.stringify({kind:k.kind,v:k.voices,retired:rb1-rb0}));
  const mx=await meter(2400);
  await pg.waitForTimeout(1500);
  const k2=await st();
@@ -194,13 +199,18 @@ async function gate(browser,file,ok){
  const oa=(await cnt()).osc, sf=await st();
  await pg.evaluate(s=>insHarmFollow(s,window.__r),share); await pg.waitForTimeout(100);
  const ob=(await cnt()).osc;
- ok(share&&sf.hz.length>=1&&ob===oa,'SCOPE: moving from the field to one of its own seats creates no oscillator, the shared tone is kept, '+(ob-oa));
+ /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover. Listen is the bloom (sfxBloom) now, not the hum's oscillators. */
+ const sf2=await st();
+ ok(share&&sf.hz.length>=1&&sf2.hz.length===1&&sf.hz.indexOf(sf2.hz[0])>=0,'SCOPE: moving from the field to one of its own seats sounds that seat\'s tone, the same hertz the field held, '+JSON.stringify({field:sf.hz,seat:sf2.hz}));
 
  /* CLICKS: no one-step gain, and the output never steps more than a sine this quiet can */
  const steps=await pg.evaluate(()=>window.__steps.slice());
- ok(steps.length===0,'CLICKS: no gain was ever set to a non zero value in one step, linear ramps or by .value, '+JSON.stringify(steps.slice(0,5)));
- const maxStep=2*Math.PI*1200/44100*0.02;
- ok(mx.step<=maxStep*1.5,'CLICKS: through a crossfade the output never stepped more than a quiet sine can, '+mx.step.toFixed(5)+' against '+(maxStep*1.5).toFixed(5));
+ /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover. Listen is the bloom (sfxBloom) now, not the hum's oscillators. */
+ /* a bloom's envelope is a linear ramp up from zero and a hold at the value the ramp reached, so a setValueAtTime of a non zero value is a step only when no ramp arrived there first */
+ const stepBad=steps.filter((x,i)=>/^value=/.test(x)||(/^setValueAtTime/.test(x)&&steps.slice(0,i).indexOf('linearRamp '+x.split(' ')[1])<0));
+ ok(stepBad.length===0,'CLICKS: no gain was ever set to a non zero value in one step, only ramped to and held, '+JSON.stringify(stepBad.slice(0,5)));
+ const maxStep=2*Math.PI*3000/44100*Math.max(mx.pk,0.001);
+ ok(mx.step<=maxStep*1.5&&mx.pk<0.891,'CLICKS: through a crossfade the output never stepped more than a sine at the loudest partial can, and peaked under -1 dBFS, '+mx.step.toFixed(5)+' against '+(maxStep*1.5).toFixed(5)+', peak '+mx.pk.toFixed(4));
 
  /* CLEAR: clearing the focus is the field hum again */
  await pg.evaluate(()=>insHarmFollow(null,window.__r)); await pg.waitForTimeout(3500);
@@ -244,10 +254,19 @@ async function gate(browser,file,ok){
  q=await st(); ok(q.audio==='playing','GATES: and releases it when the bed ends');
 
  /* VOLUME */
- const mFull=await meter(500);
+ /* 22 December: this read ONE 500 ms window at full and ONE at half, 800 ms apart, and the ratio sat at 0.394 against
+    its 0.4 floor once in five runs. The measure was the noise, not the volume: the hum is still settling (the
+    overtones ease to their rest weights over seconds) and the meter reads only a 46 ms analyser window every
+    30 ms, so the later window is lower for a reason that has nothing to do with the volume, and its sampled phase
+    moves the reading. Now bracketed: full, half, full again, each over 1200 ms, and the half is held against
+    the mean of the two fulls, which cancels a steady settle exactly. The floor and the ceiling are untouched. */
+ const mFull1=await meter(1200);
  await pg.evaluate(()=>{ relAudioSet('toneVolume',0.5); bedVolume(0.5); }); await pg.waitForTimeout(800);
- const mHalf=await meter(500);
- ok(mHalf.rms<mFull.rms*0.6&&mHalf.rms>mFull.rms*0.4,'VOLUME: the acoustic volume multiplies it, '+mFull.rms.toFixed(5)+' to '+mHalf.rms.toFixed(5));
+ const mHalf=await meter(1200);
+ await pg.evaluate(()=>{ relAudioSet('toneVolume',1); bedVolume(1); }); await pg.waitForTimeout(800);
+ const mFull2=await meter(1200);
+ const mFull={rms:(mFull1.rms+mFull2.rms)/2};
+ ok(mHalf.rms<mFull.rms*0.6&&mHalf.rms>mFull.rms*0.4,'VOLUME: the acoustic volume multiplies it, '+mFull1.rms.toFixed(5)+' and '+mFull2.rms.toFixed(5)+' to '+mHalf.rms.toFixed(5)+', ratio '+(mHalf.rms/mFull.rms).toFixed(3));
  await pg.evaluate(()=>{ relAudioSet('toneVolume',0); bedVolume(0); }); await pg.waitForTimeout(800);
  ok((await meter(400)).rms<0.00002,'VOLUME: at zero it is silent');
  await pg.evaluate(()=>{ relAudioSet('toneVolume',1); bedVolume(1); }); await pg.waitForTimeout(800);
@@ -296,7 +315,13 @@ async function gate(browser,file,ok){
   'PROFILE: then to Lance 100, his own field sounds with no reload, '+JSON.stringify({got:pf2.hz,want:want2,a:pf2.audio}));
  await pg.selectOption('#psel',String(await pg.evaluate(()=>PERSON('Lance 15')))); await pg.waitForTimeout(3500);
  const pf3=await st();
- ok(pf3.audio==='playing'&&JSON.stringify(pf3.hz)===JSON.stringify(wantField)&&pf3.retiring===0,'PROFILE: and back to Lance 15, his seven again, '+JSON.stringify(pf3.hz));
+ /* CHANGED 22 December, owners' rulings of 20 and 21 December (edc5192c1, the default reading: a person's page opens with
+    its heaviest item picked, here the saboteur Control Freak; 4f94220d6, Listen plays what is picked and the whole field
+    only when nothing is). Coming back to Lance 15 therefore sounds his default pick's own tones, not the seven of the whole
+    field, which no longer sound unless nothing is picked. What the check holds is unchanged in kind: the tones are the
+    engine's own scope for Lance 15's reading, none are left over from Lance 100, and none are still retiring. */
+ const want3=await pg.evaluate(()=>sonifyScope(INSH.latest.sel,INSH.latest.r,sonifyMode()).carriers.map(c=>c.hz));
+ ok(pf3.audio==='playing'&&want3.length>0&&JSON.stringify(pf3.hz)===JSON.stringify(want3.map(Math.fround))&&JSON.stringify(pf3.hz)!==JSON.stringify(pf2.hz)&&pf3.retiring===0,'PROFILE: and back to Lance 15, his own default pick sounds, '+JSON.stringify({got:pf3.hz,want:want3,k:pf3.kind}));
 
  /* TABS, 13 December, his words, a P1: "when you go from screen to screen,
     it remains active." Measured on the build before this: the field's voices
@@ -311,7 +336,7 @@ async function gate(browser,file,ok){
   if(await pg.evaluate(()=>document.getElementById('insharm').getAttribute('aria-pressed'))!=='true')await pg.click('#insharm');
   await pg.waitForTimeout(1500);
   const before=await st();
-  await pg.evaluate(t=>setTab(TAB[t]),t); await pg.waitForTimeout(4000);
+  await pg.evaluate(t=>/* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB[t]),t); await pg.waitForTimeout(4000);
   const s=await st(), m=await meter(300);
   away.push({t,before:before.audio,a:s.audio,v:s.voices,rms:+m.rms.toFixed(6),
    pressed:await pg.evaluate(()=>document.getElementById('insharm').getAttribute('aria-pressed')),shown:await vis()});}
@@ -326,6 +351,101 @@ async function gate(browser,file,ok){
  await pg.evaluate(()=>setTab(TAB.FIELD)); await pg.waitForTimeout(4000);
  ok((await st()).audio==='off','TABS: and moving back to the Field it is off again');
 
+
+ /* LISTEN, 21 December, owner ruling, his words: "whoever had wired in the
+    musical tones did it on mouse hover over in the field. If I click on any of
+    the dots or click on any of the chains or click on anything that gives off
+    a harmonic register, in the right-hand rail, if I click the listen, it
+    should play the harmonic tones. Right now it's playing the pulse." Read off
+    the synth paths themselves: sfxBloom is the musical voicing, insHarmVoice the
+    old hum, sonifyFitting the pulse. A hover starts none of them; a click
+    selects and Listen then strikes the bloom with the selection's own
+    carriers; a second press stops it; a new selection swaps the chord. */
+ await pg.evaluate(()=>{
+  window.__L={bloom:[],hum:0,pulse:0,reg:0,field:0};
+  const sf=window.sfx; window.sfx=function(n){ if(n==='field'||n==='hover')window.__L.field++; return sf.apply(this,arguments); };
+  const b=window.sfxBloom; window.sfxBloom=function(ac,out,row){ window.__L.bloom.push(row.hz.slice()); return b.apply(this,arguments); };
+  const h=window.insHarmVoice; window.insHarmVoice=function(){ window.__L.hum++; return h.apply(this,arguments); };
+  const p=window.sonifyFitting; window.sonifyFitting=function(){ window.__L.pulse++; return p.apply(this,arguments); };
+  const a=window.atmPlay; window.atmPlay=function(k,o){ if(o&&o.registers)window.__L.reg++; return a.apply(this,arguments); };
+  window.__Lz=()=>({bloom:window.__L.bloom.length,hum:window.__L.hum,pulse:window.__L.pulse,field:window.__L.field,reg:window.__L.reg,ticks:ATM_PLAYED});
+  loadP(PERSON('Lance 15')); setTab(TAB.FIELD); rdClose(); render(); insHarmFollow(null,computeSeen()); });
+ await pg.waitForTimeout(600);
+ const off0=await st();
+ ok(off0.audio==='off','LISTEN: the Field opens with Listen off, '+off0.audio);
+ /* HOVER: a real mouse swept over the Field, and over every Chain row, starts no tone and no sound at all */
+ const h0=await pg.evaluate(()=>window.__Lz());
+ const box=await pg.evaluate(()=>{const c=document.getElementById('cv')||document.querySelector('canvas'); const r=c.getBoundingClientRect(); return {x:r.left,y:r.top,w:r.width,h:r.height};});
+ for(let j=0;j<14;j++)for(let i=0;i<24;i++){ await pg.mouse.move(box.x+box.w*(i+.5)/24,box.y+box.h*(j+.5)/14); }
+ await pg.waitForTimeout(300);
+ const hm=await pg.evaluate(()=>window.__Lz());
+ const rows=await pg.$$('#inspath .ich-b[data-irsk], #inspath [data-irad]');
+ for(const r of rows.slice(0,6)){ try{ await r.hover(); await pg.waitForTimeout(120);}catch(e){} }
+ const h1=await pg.evaluate(()=>window.__Lz());
+ ok(h1.bloom===h0.bloom&&h1.hum===h0.hum&&h1.field===h0.field&&h1.reg===h0.reg&&hm.field===h0.field&&hm.reg===h0.reg&&hm.bloom===h0.bloom&&h1.ticks===hm.ticks,
+  'HOVER: sweeping the mouse over the Field and the Chain rows starts no tone and no sound, '+JSON.stringify({before:h0,after:h1,rows:rows.length}));
+ /* CLICK: a real press on a dot makes it the selection; the pill names that selection's register */
+ const dot=await pg.evaluate(b=>{ for(let j=0;j<40;j++)for(let i=0;i<60;i++){ const x=b.x+b.w*(i+.5)/60, y=b.y+b.h*(j+.5)/40;
+   const h=hitTest(x-b.x,y-b.y); if(h&&h.k==='node'&&h.n&&sonifyScope({kind:'addr',i:h.n.i},computeSeen(),sonifyMode()).carriers.length)return {x,y,i:h.n.i}; } return null; },box);
+ ok(!!dot,'CLICK: the Field has a dot with a register to press, '+JSON.stringify(dot));
+ const eqHz=(a,b)=>!!a&&JSON.stringify(a.map(Math.fround).sort((x,y)=>x-y))===JSON.stringify(b.map(Math.fround).sort((x,y)=>x-y));
+ if(dot){
+  await pg.mouse.click(dot.x,dot.y); await pg.waitForTimeout(500);
+  const sel=await pg.evaluate(()=>({sel:INSH.latest.sel,label:(document.getElementById('inshz')||{}).textContent,
+   want:INSH.latest.sel?sonifyScope(INSH.latest.sel,computeSeen(),sonifyMode()).carriers.map(c=>Math.round(c.hz)):[]}));
+  ok(sel.sel&&sel.want.length>0&&sel.label===(sel.want.length===1?sel.want[0]+' Hz':sel.want.length+' tones'),
+   'CLICK: pressing a dot makes it the selection and the Listen pill reads its register, '+JSON.stringify(sel));
+  /* LISTEN: Listen plays the bloom of exactly that selection, not the hum and not the pulse */
+  await pg.evaluate(()=>{window.__L.bloom=[];window.__L.hum=0;window.__L.pulse=0;});
+  const l0=await pg.evaluate(()=>window.__Lz());
+  await pg.click('#insharm'); await pg.waitForTimeout(700);
+  const l1=await pg.evaluate(()=>({z:window.__Lz(),last:window.__L.bloom.slice(-1)[0]||null,want:sonifyScope(INSH.latest.sel,computeSeen(),sonifyMode()).carriers.map(c=>c.hz),a:insHarmState().audio}));
+  ok(l1.z.bloom>l0.bloom&&eqHz(l1.last,l1.want)&&l1.z.hum===0&&l1.z.pulse===0&&l1.a==='playing',
+   'LISTEN: Listen strikes the harmonic bloom of the selection, its own frequencies, no hum voice and no pulse, '+JSON.stringify({z:l1.z,last:l1.last,want:l1.want,a:l1.a}));
+  await pg.evaluate(()=>window.__tap());
+  const mL=await meter(1200);
+  ok(mL.rms>0.0004&&mL.pk<0.891&&mL.pk<=0.1,'LISTEN: audible, and the peak is '+mL.pk.toFixed(4)+', far under -1 dBFS');
+  /* it keeps sounding: the chord is struck again as the last one ends its hold */
+  const n0=await pg.evaluate(()=>window.__L.bloom.length); await pg.waitForTimeout(3600);
+  ok(await pg.evaluate(n=>window.__L.bloom.length>n,n0),'LISTEN: it sustains, the chord is struck again before it dies away');
+  /* SWITCH: a new selection while playing swaps the tones, the old retired on a short crossfade */
+  const other=await pg.evaluate(()=>{ const r=computeSeen(), cur=INSH.latest.sel, ch=Math.round(sonifyScope(cur,r,sonifyMode()).carriers[0].hz);
+   for(const n of NODES){ if(n.i>=100||(cur&&cur.i===n.i))continue;
+    const sc=sonifyScope({kind:'addr',i:n.i},r,sonifyMode()); if(sc.carriers.length===1&&Math.round(sc.carriers[0].hz)!==ch)return {kind:'addr',i:n.i}; } return null; });
+  const rs0=await pg.evaluate(()=>SFX_BLOOM_RETIRED);
+  await pg.evaluate(o=>insHarmFollow(o,window.__r),other); await pg.waitForTimeout(500);
+  const sw=await pg.evaluate(()=>({last:window.__L.bloom.slice(-1)[0],want:sonifyScope(INSH.latest.sel,computeSeen(),sonifyMode()).carriers.map(c=>c.hz),ret:SFX_BLOOM_RETIRED,hum:window.__L.hum}));
+  ok(other&&eqHz(sw.last,sw.want)&&sw.ret>rs0&&sw.hum===0,'SWITCH: changing the selection while playing strikes the new tones and retires the old chord, '+JSON.stringify({last:sw.last,want:sw.want,retired:sw.ret-rs0}));
+  const mS=await meter(700);
+  ok(mS.pk<0.891&&mS.step<=2*Math.PI*3000/44100*Math.max(mS.pk,0.001)*1.5,'SWITCH: the swap does not click or clip, step '+mS.step.toFixed(5)+', peak '+mS.pk.toFixed(4));
+  /* STOP: pressed again it stops, smoothly, and says so */
+  await pg.click('#insharm'); await pg.waitForTimeout(2200);
+  const sp=await st(), mSt=await meter(500), live=await pg.evaluate(()=>({loop:INSH.loop,n:window.__L.bloom.length}));
+  await pg.waitForTimeout(3600);
+  const live2=await pg.evaluate(()=>window.__L.bloom.length);
+  ok(sp.audio==='off'&&sp.voices===0&&mSt.rms<0.0003&&!live.loop&&live2===live.n,'STOP: a second press stops it, the output falls silent and nothing is struck again, '+JSON.stringify({a:sp.audio,rms:mSt.rms,loop:live.loop,n:[live.n,live2]}));
+  /* LEAVE: leaving the page stops it */
+  await pg.click('#insharm'); await pg.waitForTimeout(900);
+  const onAgain=(await st()).audio;
+  await pg.evaluate(()=>setTabHeld(TAB.STORY)); await pg.waitForTimeout(2200);
+  const lv=await st(), mLv=await meter(400), n3=await pg.evaluate(()=>window.__L.bloom.length);
+  await pg.waitForTimeout(3600);
+  ok(onAgain==='playing'&&lv.audio==='off'&&mLv.rms<0.0003&&(await pg.evaluate(()=>window.__L.bloom.length))===n3,'LEAVE: leaving the page stops Listen and nothing is struck after, '+JSON.stringify({on:onAgain,a:lv.audio,rms:mLv.rms}));
+  await pg.evaluate(()=>setTab(TAB.FIELD)); await pg.waitForTimeout(500);
+ }
+ /* PROFILES: the same press, select, listen, stop on the worked examples and on a second roster profile */
+ for(const nm of ['Sofia','Ana','Lance 100']){
+  const ix=await pg.evaluate(n=>{ for(var i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm===n)return i; return -1; },nm);
+  if(ix<0){ ok(false,'PROFILE LISTEN: '+nm+' is in the roster'); continue; }
+  await pg.evaluate(i=>{ loadP(i); setTab(TAB.FIELD); render(); },ix); await pg.waitForTimeout(500);
+  const pick=await pg.evaluate(()=>{ const r=computeSeen(); for(const n of NODES){ if(n.i>=100)continue; const sc=sonifyScope({kind:'addr',i:n.i},r,sonifyMode()); if(sc.carriers.length)return {kind:'addr',i:n.i}; } return null; });
+  if(!pick){ ok(false,'PROFILE LISTEN: '+nm+' has an address with a register'); continue; }
+  await pg.evaluate(p=>{ window.__L.bloom=[]; insHarmFollow(p,computeSeen()); },pick);
+  if(!(await pg.evaluate(()=>INSH.on)))await pg.click('#insharm'); await pg.waitForTimeout(700);
+  const r1=await pg.evaluate(()=>({last:window.__L.bloom.slice(-1)[0]||null,want:sonifyScope(INSH.latest.sel,computeSeen(),sonifyMode()).carriers.map(c=>c.hz),hum:window.__L.hum,a:insHarmState().audio}));
+  await pg.click('#insharm'); await pg.waitForTimeout(1800); const r2=await st();
+  ok(eqHz(r1.last,r1.want)&&r1.a==='playing'&&r1.hum===0&&r2.audio==='off','PROFILE LISTEN: '+nm+' select, Listen plays that selection\'s bloom, a second press stops, '+JSON.stringify({last:r1.last,want:r1.want,a:r1.a,after:r2.audio}));
+ }
  /* ONE */
  const cf=await cnt();
  ok(cf.ctx===1,'ONE: one AudioContext for the whole page, '+cf.ctx);

@@ -259,7 +259,7 @@ async function lockGate(browser,FILE,ok,booted){
   /* ---- 6 · ENERGETICS, REGISTERS ---- */
   /* the Registers left the Compass for Energetics on 30 November, and their
      key is in that door's left rail, #enviews, beside Top */
-  await pg.evaluate(()=>{CONE.clSel=null;CONE.shells=true;CONE.top=false;setTab(TAB.ENERGETICS);coneOpen(true);}); await pg.waitForTimeout(700);
+  await pg.evaluate(()=>{CONE.clSel=null;CONE.shells=true;CONE.top=false;/* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB.ENERGETICS);coneOpen(true);}); await pg.waitForTimeout(700);
   const cn=await pg.evaluate(()=>{const e=document.querySelector('#enviews [data-env="shells"]'),r=e.getBoundingClientRect();
    return {lock:e.getAttribute('data-lock'),dis:e.getAttribute('aria-disabled'),pr:e.getAttribute('aria-pressed'),mark:!!e.querySelector('.lk-mk'),
     w:r.width,h:r.height,tip:e.getAttribute('data-tip')||'',shells:CONE.shells,
@@ -370,7 +370,7 @@ async function lockGate(browser,FILE,ok,booted){
    ok(v.kinds===wantKinds,tag+'on tier '+tier+' the wheel holds targets for exactly '+(wantKinds||'none')+', got '+(v.kinds||'none'));
    for(const [k,lk] of Object.entries(BAR))
     ok((v.vis.indexOf(lk)>=0)===seen(tier,k),tag+'on tier '+tier+' '+lk+' is '+(seen(tier,k)?'drawn':'not drawn'));
-   await pg.evaluate(()=>{setTab(TAB.ENERGETICS);CONE.shells=false;coneOpen(true);}); await pg.waitForTimeout(500);
+   await pg.evaluate(()=>{/* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB.ENERGETICS);CONE.shells=false;coneOpen(true);}); await pg.waitForTimeout(500);
    const rg=await pg.evaluate(()=>document.querySelector('#enviews [data-env="shells"]').getAttribute('data-lock'));
    ok((rg===null)===seen(tier,'reg'),tag+'on tier '+tier+' the Registers are '+(seen(tier,'reg')?'open':'locked')+', SIGHT says '+need('reg'));
    await pg.evaluate(()=>{setTab(TAB.MASKS);render();}); await pg.waitForTimeout(600);

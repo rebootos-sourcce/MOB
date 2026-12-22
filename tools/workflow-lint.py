@@ -110,6 +110,7 @@ BROWSER = {
     'storage':       ('node tests/storage.js', 20),
     'firstrelease':  ('node tests/firstrelease.js', 20),
     'landing':       ('node tests/landing.js', 20),
+    'paytest':       ('node tests/paytest.js', 20),
     'quit':          ('node tests/quit.js', 20),
     'voice':         ('node tests/voice.js', 20),
     'audiobook':     ('node tests/audiobook.js', 20),
@@ -151,15 +152,19 @@ BROWSER = {
 # (tests/ownbirth.js). Real Chromium gate, wired the same day it was written.
     'ownbirth': ('node tests/ownbirth.js', 20),
     'insightread': ('node tests/insightread.js', 20),
+    'sniffrecall': ('node tests/sniffrecall.js', 20),
     'compass': ('node tests/compass.js', 20),
     'phone390': ('node tests/phone390.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
+    'insight2': ('node tests/insight2.js', 20),
 # the Field finished against the approved comp, 22 December (tests/fieldnight.js): the layer
 # row's black on state, no dead row on the left rail, one check per comp difference fixed.
     'fieldnight': ('node tests/fieldnight.js', 20),
     'insharm': ('node tests/insharm.js', 20),
     'harmtonepage': ('node tests/harmtonepage.js', 20),
+    'harmbloom': ('node tests/harmbloom.js', 20),
+    'profchip': ('node tests/profchip.js', 20),
 # the Talk test panel in the profile menu, 18 December (tests/talktest.js).
 # Real Chromium, wired into deploy.yml's gates-browser matrix the same change.
     'talktest': ('node tests/talktest.js', 20),
@@ -194,6 +199,11 @@ BROWSER = {
 # the Avatar round 3, 21 December, step 7 (tests/avr14.js): the aura bands on the stage, thickness
 # is the seat's share of the aura. Wired the day it lands.
     'avr14': ('node tests/avr14.js', 20),
+# Avatar batch A, 21 December (tests/avatarbatch.js): Boundary swaps the centre only, the layer row, the right panel
+# follows Whole and a point, the chakra tags, the motion tokens. Wired the day it lands.
+    'avatarbatch': ('node tests/avatarbatch.js', 20),
+# Avatar batch B, 21 December (tests/avfield.js): the torus convection and the soft double width Auric field. Wired the day it lands.
+    'avfield': ('node tests/avfield.js', 20),
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),
@@ -258,6 +268,14 @@ BROWSER = {
 # the first sign of being heard, from his last word and from the press, and
 # the cloud's half rate during a turn, 20 December (tests/talkheard.js).
     'talkheard': ('node tests/talkheard.js', 20),
+    'talkturn': ('node tests/talkturn.js', 20),
+# the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js, tests/hub.js).
+    'hubintent': ('node tests/hubintent.js', 20),
+# the person brief in the model request (tests/personbrief.js) and Listen kept sounding with the screen off
+# (tests/listenkeep.js), both 22 December, registered 22 December after the CQ TDD found them unwired.
+    'personbrief': ('node tests/personbrief.js', 20),
+    'listenkeep': ('node tests/listenkeep.js', 20),
+    'hub': ('node tests/hub.js', 20),
 # the ritual reminder pop-up, accounts-push, 19 November (tests/remind.js).
 # Report only until three green runs.
     'remind': ('node tests/remind.js', 20),
@@ -317,6 +335,7 @@ BROWSER = {
 # recognisable from the bank to the results. Report only until three green runs.
     'relsignals':    ('node tests/relsignals.js', 20),
     'relnight':      ('node tests/relnight.js', 30),
+    'cqdoor':        ('node tests/cqdoor.js', 20),
 # Quick Release's own sweep and browser checks, moved from tools/ on 4 December
 # (Release plan R3.0). Report only until three green runs.
     'quick-release-compose': ('node tests/quick-release-compose.js', 30),
@@ -348,6 +367,8 @@ BROWSER = {
 # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js).
 # Real Chromium, in deploy.yml's gates-browser matrix in the same change.
     'journal3':      ('node tests/journal3.js', 20),
+# The Journal's marks, 21 December, owner ruling (tests/journalmarks.js). Real Chromium, in deploy.yml's gates-browser matrix in the same change.
+    'journalmarks':  ('node tests/journalmarks.js', 20),
     'cqunified':     ('node tests/cqunified.js', 20),
 # Compass and Achievements Phase 2, 6 December (ca-40): the Achievements page
 # in a real browser. Wired into deploy.yml's gates-browser matrix in the same
@@ -366,6 +387,12 @@ BROWSER = {
 # The Talk loop's four defects, 18 December (tests/talkloop.js). Real
 # Chromium, in deploy.yml's gates-browser matrix, same R2 rule as talklong.
     'talkloop':      ('node tests/talkloop.js', 20),
+# The story loop, 21 December (tests/storyloop.js). Real Chromium, in
+# deploy.yml's gates-browser matrix, same R2 rule as talkloop.
+    'storyloop':     ('node tests/storyloop.js', 20),
+# The Talk turn timing readout, 21 December (tests/talktiming.js). Real
+# Chromium, in deploy.yml's gates-browser matrix, same R2 rule as talkloop.
+    'talktiming':    ('node tests/talktiming.js', 20),
 # The first sound is local, 18 December (tests/talkack.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as talkloop.
     'talkack':       ('node tests/talkack.js', 20),

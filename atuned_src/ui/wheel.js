@@ -582,7 +582,7 @@ function solCore(r,base){
       every hit target on the surface went with it: 136 at zoom 1 and zero at
       2.3, 3.3 and 4.3. The functional gate caught it. */
    g.fillStyle=rgba(INK(),.5);
-   g.font='400 '+sm.toFixed(1)+'px Onest, system-ui, sans-serif';
+   g.font='450 '+sm.toFixed(1)+'px Onest, system-ui, sans-serif';
    /* the line "of 100" under the figure is gone: a count against a total.
       Round J13. */}
   g.restore();}

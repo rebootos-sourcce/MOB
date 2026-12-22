@@ -51,8 +51,14 @@
 
 /* The server's own bound, src/talk.js TALK_MAX_CHARS, mirrored so a turn it
    will refuse is never sent. A spoken turn is a few sentences; a turn past
-   this is answered offline, which is what it would have been anyway. */
-var SRC_MODEL_MAX_TURN=600;
+   this is answered offline, which is what it would have been anyway.
+   1500 since 22 December, was 600: a person telling a story runs past 600
+   characters in one breath and every such turn got the device's canned line.
+   SRC_MODEL_WIRE is what is actually sent: it is the cap until the server
+   refuses a turn over 600 (its old bound), then 600, and a longer turn is
+   cut at a word to it so the model still answers from the start of it. */
+var SRC_MODEL_MAX_TURN=1500;
+var SRC_MODEL_WIRE=1500;
 /* and the longest reply the app will draw, src/talk.js TALK_MAX_REPLY */
 var SRC_MODEL_MAX_REPLY=280;
 /* WHAT A REMOVED DETAIL BECOMES. One placeholder per kind, in brackets, so
@@ -260,10 +266,24 @@ function srcModelMonth(ms){var d=new Date(ms); return d.getUTCFullYear()*12+d.ge
    device that has spent its month stops asking and says why, instead of
    sending a turn every time only to be refused. A new month is a new
    budget: what the device remembers about last month says nothing. */
-function srcModelCapped(b,month){
- return !!b&&b.month===month&&typeof b.left==='number'&&b.left<=0;}
-function srcModelBudget(month,left){
- return {month:month, left:Math.max(0,Math.floor(+left||0))};}
+/* A STORED ZERO EXPIRES, AND ONE FROM BEFORE THIS BUILD IS NOT READ. The
+   device used to keep {month, left:0} until the month turned and never ask
+   the server again, so when the server's cap was raised (300 to 1200 per
+   device) everyone who had already hit the old one heard the stock lines
+   until 1 January, which is the robotic voice the owner reported. A zero
+   now holds for ten minutes (SRC_MODEL_ZERO_MS, stamped in `at`), then the
+   next turn is sent as the one probe: refused, it stores a fresh zero with
+   a new stamp; answered, the answer's own count replaces it. `v` is the
+   shape's version, so a zero written before the stamp existed carries no
+   `v` and is ignored outright. `now` is optional so a caller that only
+   asks about the month still gets the month's answer. */
+var SRC_MODEL_BUDGET_V=2, SRC_MODEL_ZERO_MS=600000;
+function srcModelCapped(b,month,now){
+ if(!b||b.v!==SRC_MODEL_BUDGET_V||b.month!==month||typeof b.left!=='number'||b.left>0)return false;
+ if(now==null)return true;
+ return typeof b.at==='number'&&now-b.at>=0&&now-b.at<SRC_MODEL_ZERO_MS;}
+function srcModelBudget(month,left,at){
+ return {v:SRC_MODEL_BUDGET_V, month:month, left:Math.max(0,Math.floor(+left||0)), at:at==null?0:+at};}
 
 /* A YES IS A YES TO A NAMED COMPANY. The consent sentence names who receives
    the words (the server says, GET /v1/talk), and if the owner later moves to
@@ -330,6 +350,123 @@ function srcModelConsent(stored,by,enabled){
    its own). Answers true only on an unambiguous yes to both. */
 function srcModelConsentSession(stored,by,enabled){
  return srcModelConsent(stored,by,enabled)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
+
+/* THE PERSON BRIEF, 22 December, the owner (mayday): "Why is the intelligence
+   not hooked up to my data? Why can it not communicate to me about me?" The
+   model was handed the turn and a few lines and nothing of the person, so it
+   could only ask. This builds the brief the server's top level `brief` field
+   takes (reboot-os talk.js, a string of at most SRC_BRIEF_MAX characters),
+   rebuilt on every turn from what the page hands in, plain sentences and no
+   record, no journal text and no name: every string goes through
+   srcModelStrip first, the same strip the turn gets, so a name, an email, a
+   long number or an id shape is a bracket before it leaves.
+
+   o holds words the page already reads where it reads them, each optional:
+     cq (a whole number once every law is in, else null), band, laws (the
+     lowest, by name), feelings (heaviest first), places (seats, plain),
+     becoming, mask (a real pick only), releasing (avWhySay's sentence),
+     lastRelease, practice (the streak and today), ritual, stack, topic
+     (what the last entry was about, never its words), change (one this week).
+   The order below is the order they are kept in when the brief must be cut:
+   the tail goes first, so the CQ and the lowest laws are the last to leave.
+
+   skip is the list of keys the last reply already used. One remembered thing
+   per reply, ruled 22 December, never the same thing two turns running
+   unless he asks: a key in skip is left out, and the page passes none on a
+   turn where the person's own words name it again. srcBriefSaid reads which
+   keys a reply used, off the words each part carries, so the next turn can
+   skip them. Answers {text, parts:[{k,w,t}], chars} or null when nothing is
+   known, which is a blank profile: nothing is sent, and a blank profile is
+   never described. Pure. */
+var SRC_BRIEF_MAX=1200;
+/* a part cut at the last whole sentence that fits, else at a word, else not
+   at all: a half sentence is never sent as if it were a whole one */
+function srcModelFit(t,max){
+ t=String(t==null?'':t).replace(/\s+/g,' ').trim();
+ if(t.length<=max)return t;
+ var cut=t.slice(0,max), i=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('! '),cut.lastIndexOf('? '));
+ if(i>0)return cut.slice(0,i+1);
+ i=cut.lastIndexOf(' ');
+ return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
+var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
+var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','stack','change','topic'];
+/* 'recent' (the excerpts) is appended after these, below */
+function srcBriefList(a){
+ var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
+ return o.length<2?o.join(''):o.slice(0,-1).join(', ')+' and '+o[o.length-1];}
+/* an entry excerpt, cut at a word, no ellipsis, whitespace folded */
+function srcBriefCut(t,max){
+ t=String(t==null?'':t).replace(/\s+/g,' ').trim();
+ if(t.length<=max)return t;
+ var c=t.slice(0,max),i=c.lastIndexOf(' ');
+ return (i>0?c.slice(0,i):c).replace(/[\s,;:.]+$/,'');}
+function srcPersonBrief(o,who,skip){
+ o=o||{}; skip=Array.isArray(skip)?skip:[];
+ var cl=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text,max||200);};
+ var list=function(a,n){return (Array.isArray(a)?a:[]).map(function(x){return cl(x,60);}).filter(Boolean).slice(0,n);};
+ var laws=list(o.laws,3), feel=list(o.feelings,3), places=list(o.places,2), P={};
+ var band=cl(o.band,40);
+ if(typeof o.cq==='number'&&isFinite(o.cq)&&o.cq>=0&&o.cq<=100)
+  P.cq={w:[band].filter(Boolean),t:'Their CQ is '+Math.round(o.cq)+' of 100'+(band?', the band called '+band:'')+'.'};
+ else if(o.cq===null&&o.answering)P.cq={w:[],t:'They have not answered every law yet, so there is no CQ figure to speak of.'};
+ if(laws.length)P.laws={w:laws,t:'Lowest laws: '+laws.join(', ')+'.'};
+ if(feel.length||places.length)P.feel={w:feel.concat(places),
+  t:(feel.length?'Heaviest feelings: '+feel.join(', then ')+(places.length?', mostly at '+srcBriefList(places):''):'Most of the charge sits at '+srcBriefList(places))+'.'};
+ var be=cl(o.becoming,100).replace(/[.\s]+$/,''); if(be)P.avatar={w:[be],t:'Avatar: becoming '+be+'.'};
+ var mk=cl(o.mask,40); if(mk)P.mask={w:[mk],t:'The mask they wear most is '+mk+'.'};
+ var rl=cl(o.releasing,200); if(rl)P.rel={w:[],t:rl.replace(/^First, because /,'Their avatar releases first because ').replace(/\byour\b/g,'their').replace(/\byou tagged\b/g,'they tagged').replace(/\bwho you are\b/g,'who they are').replace(/[.\s]*$/,'.')};
+ var ls=cl(o.lastRelease,80); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
+ var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
+ var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
+ var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
+ var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
+ var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
+ /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
+    newest first, about 200 characters each, name taken out like everything
+    else, a held (safety) entry never. They go last and shrink first: when the
+    rest leaves less than the three need, each excerpt is cut shorter, then
+    the oldest drops, so the figures above them are never the cost. The page
+    hands none when the person said no to past entries. */
+ var ex=(Array.isArray(o.excerpts)?o.excerpts:[]).filter(function(t){
+   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
+ var parts=[], used=SRC_BRIEF_LEAD.length;
+ SRC_BRIEF_ORDER.forEach(function(k){
+  if(!P[k]||skip.indexOf(k)>=0)return;
+  var t=P[k].t;
+  if(used+1+t.length>SRC_BRIEF_MAX)return;
+  used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
+ if(ex.length&&skip.indexOf('recent')<0){
+  var head=' Their latest entries, newest first, in their own words: ', left=SRC_BRIEF_MAX-used-head.length-1;
+  for(var n=ex.length;n>0;n--){
+   var each=Math.min(200,Math.floor((left-(n-1)*3)/n)-2);
+   if(each<40)continue;
+   var q=ex.slice(0,n).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,each)+'\u201d';}).filter(function(x){return x.length>2;});
+   if(!q.length)break;
+   var tx=head.trim()+' '+q.join(' ');
+   parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
+ if(!parts.length)return null;
+ return {text:SRC_BRIEF_LEAD+' '+parts.map(function(x){return x.t;}).join(' '), parts:parts, chars:used};}
+/* which parts a reply used: a part is used when the reply says one of its own
+   words (a law, a feeling, a mask, a topic). A part with no words of its own
+   (the CQ, the practice) is read by its figure or its leading noun. */
+function srcBriefSaid(line,brief){
+ var l=' '+String(line==null?'':line).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ')+' ';
+ var lead={cq:'cq',practice:'practice',stack:'archetype',change:'this week',rel:'releasing'};
+ return ((brief&&brief.parts)||[]).filter(function(x){
+  var hit=x.w.some(function(w){var n=w.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ').trim(); return n&&l.indexOf(' '+n+' ')>=0;});
+  return hit||(lead[x.k]&&l.indexOf(' '+lead[x.k]+' ')>=0);}).map(function(x){return x.k;});}
+/* A NUMBER OR A DAY THE REPLY SAYS MUST BE IN THE BRIEF OR IN THE PERSON'S OWN
+   WORDS, 22 December. A model told a person's CQ and last release will round,
+   guess a weekday or invent a count; "You let go of shame on Tuesday" is true
+   only if Tuesday is in what it was shown. Every digit run and every weekday
+   name in the reply is looked up in the brief and the turn text; one that is in
+   neither holds the line. Pure; true when the line may stand. */
+var SRC_DAYS=/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|yesterday|last (?:week|month|night))\b/gi;
+function srcBriefGround(line,brief,said){
+ var l=String(line==null?'':line), src=(String(brief||'')+' '+String(said||'')).toLowerCase();
+ var nums=l.match(/\d+/g)||[], days=(l.match(SRC_DAYS)||[]).map(function(x){return x.toLowerCase();});
+ return nums.every(function(n){return new RegExp('(^|\\D)'+n+'(\\D|$)').test(src);})&&
+  days.every(function(d){return src.indexOf(d)>=0;});}
 
 /* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
    answer in come off; a dash used as punctuation becomes a comma, since this

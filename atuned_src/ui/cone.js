@@ -964,7 +964,7 @@ function coneSonPaint(){
   if(a<=0)return;g.beginPath();g.arc(h.x,h.y,Math.min(12,h.r),0,Math.PI*2);
   g.strokeStyle=rgba(bc(h.m.seat),.75*a);g.lineWidth=1.6;g.stroke();});g.restore();
 }
-function coneSonHover(h){var r=coneSonReading(h),key=r&&r.key||null,was=CONE_SON_AT;CONE_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
+function coneSonHover(h){var r=coneSonReading(h),key=r&&r.key||null;CONE_SON_AT=key; /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover */}
 function coneHit(x,y){
  var best=null,bd=1e9;
  (CONE.hits||[]).forEach(function(h){

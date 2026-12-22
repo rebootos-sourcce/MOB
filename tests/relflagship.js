@@ -83,7 +83,8 @@ g('R2.1 · the generator has a version, and a sentence cannot move without it');
 /* v4, 14 December: no manufactured degree word (mildly, subtly, lightly...)
    on any band, every axis, not only the arc; the identity clause (C3_IDENT)
    dropped "as if" for a direct claim, his P0 on the generator's own rules */
-const GEN_PIN={v:4, hash:'96dd90031ac0c86cb1fbefa44713bff7d3349f06695fcc0fdbf30f0f04990921'};
+/* v5, 21 December: one clause per line, the identity tail dropped (C3_IDENT no longer read) */
+const GEN_PIN={v:5, hash:'ad6d512711404b54a70a4c0775b31857f44075f0da0b3864a3812377f8de1c8c'}; /* CHANGED 21 December, owner ruling: one clause per line, never a comma tail */
 function genHash(){
  const h=crypto.createHash('sha256');
  E.NODES.forEach(n=>CH.forEach(ch=>{for(let i=0;i<E.LINES_PER_CH;i++){
@@ -91,6 +92,10 @@ function genHash(){
  return h.digest('hex');}
 try{
  ok(Number.isSafeInteger(E.C3_GEN_V)&&E.C3_GEN_V>=1,'C3_GEN_V is a whole version number, got '+E.C3_GEN_V);
+ {/* ONE CLAUSE, 21 December, owner: never a comma and anything after it, every address, both poles, every position */
+  let commas=0,seen=0;
+  E.NODES.forEach(n=>['Llimit','Rlimit'].forEach(ch=>{for(let i=0;i<E.LINES_PER_CH;i++){const L=E.relLine(n,ch,i); if(!L||!L.text)continue; seen++; if(/,/.test(L.text.slice(E.C3_STEM.length)))commas++;}}));
+  ok(seen>5000&&commas===0,'no release line carries a comma, '+commas+' of '+seen+' do');}
  const h0=genHash();
  if(E.C3_GEN_V===GEN_PIN.v)
   ok(h0===GEN_PIN.hash,'the sentences relLine says are the ones pinned at version '+GEN_PIN.v
@@ -100,9 +105,10 @@ try{
     C3_MOD until v4, 14 December: the degree word it held is no longer read
     by the generator at all (his P0, no manufactured mildly/subtly/lightly),
     so mutating it can no longer move the hash and the check needs a table
-    the generator still reads. C3_IDENT is that table now. */
- const was=E.C3_IDENT.m[0][0]; E.C3_IDENT.m[0][0]='plainly different';
- const h1=genHash(); E.C3_IDENT.m[0][0]=was;
+    the generator still reads. C3_IDENT was that table until v5, 21 December
+    (the identity tail is dropped too); C3_TRIG is read by every line. */
+ const was=E.C3_TRIG.scarcity.m[0]; E.C3_TRIG.scarcity.m[0]='when plainly different';
+ const h1=genHash(); E.C3_TRIG.scarcity.m[0]=was;
  ok(h1!==h0&&genHash()===h0,'known bad: one changed word moves the hash, and putting it back restores it');
 }catch(e){F++; console.log('  FAIL  the group threw, which on a build without this work is the defect: '+e.message);}
 

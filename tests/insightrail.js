@@ -242,9 +242,10 @@ async function gate(browser,file,ok){
   document.body.classList.add('rm'); const rm=g(); document.body.classList.remove('rm');
   insHarmPaint();
   return {a,p,q,anim:{m,qq,rm}};});
- ok(press.a.pressed==='false'&&press.a.on===false&&press.p.pressed==='true'&&press.p.on===true&&press.p.iso===false&&/whole field/.test(press.p.say)
+ /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover. Listen plays the clicked selection's tones, so with a pick in the panel a press is iso and says what you picked, not the whole field. */
+ ok(press.a.pressed==='false'&&press.a.on===false&&press.p.pressed==='true'&&press.p.on===true&&press.p.iso===true&&/what you picked/.test(press.p.say)
   &&press.q.pressed==='false'&&press.q.on===false&&/off/.test(press.q.say),
-  'HARMONIC: off on arrival, a press turns it on to the whole field and says so, the next press is off and says so (13 December), '+JSON.stringify(press));
+  'HARMONIC: off on arrival, a press turns it on to what is picked and says so, the next press is off and says so (13 December), '+JSON.stringify(press));
  ok(press.anim.m!=='none'&&press.anim.qq==='none'&&press.anim.rm==='none',
   'HARMONIC: its two rings beat while the hum sounds, and is still under Quiet and reduced motion, '+JSON.stringify(press.anim));
  ok(/Nothing selected\./.test(none.sel)&&/Pick an address, a pattern or a row above to read it here\./.test(none.sel),
@@ -363,6 +364,11 @@ async function gate(browser,file,ok){
    S.pin=null; rdClose(); try{fn();}catch(e){out.push({nm,err:String(e.message)});return;}
    const card=document.getElementById('rdrill'), ins=document.getElementById('insight');
    const shown=card&&card.style.display!=='none'&&card.innerText.trim().length>0;
+   /* CHANGED 22 December, owner ruling: two-sided Insight, positive first, on an archetype press too. An archetype whose
+      paired saboteur is running draws the pair, itself open, not a paged register */
+   if(nm==='archetype'&&insPairOf({kind:'arch',nm:ARCH[0].nm},r,insCtx())){
+    const q=ins.querySelector('.ins2-pos[aria-pressed=true] .ins2-nm');
+    out.push({nm,shown,nm2:(q&&q.textContent===ARCH[0].nm)?q.textContent:'',none:false,paras:ins.querySelector('.ins2-lead')?1:0});return;}
    out.push({nm,shown,nm2:(ins.querySelector('.ins-nm')||{}).textContent||'',
     none:!!ins.querySelector('.ins-none'),paras:ins.querySelectorAll('.ins-pg[data-on] .ins-p').length});});
   S.pin=null; rdClose();
@@ -442,7 +448,10 @@ async function gate(browser,file,ok){
  ok(swipe.got===swipe.want,'PAGER: a swipe left pages forward a screen, a swipe right pages back, a scroll does neither, '+JSON.stringify(swipe));
  const reset=await pg.evaluate(()=>{
   const r=computeSeen(); insPage(2);
-  S.pin=r.sabs[1];runDrill(S.pin);render();
+  /* CHANGED 22 December, owner ruling: two-sided Insight, positive first. A paired saboteur has no paged reading, so
+     the second selection is one that still pages: an unpaired saboteur, else a complex */
+  const before=insSelNow().nm;
+  S.pin=r.sabs.filter(s=>s.nm!==before&&!insPairOf({kind:'sab',nm:s.nm},r,insCtx()))[0]||r.cxs[0];runDrill(S.pin);render();
   return [...document.querySelectorAll('#inspgw .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');});
  ok(reset===0,'PAGER: a new selection starts at the first page, '+reset);
 
@@ -590,7 +599,8 @@ async function gate(browser,file,ok){
    head:hd&&hd.textContent.trim(),tip:hd&&hd.getAttribute('data-tip'),gloss:unpackOf('parts'),
    mk:rows.map(x=>{const b=x.querySelector('.ich-mk'); if(!b)return 'none'; const q=b.getBoundingClientRect(); return b.tagName+':'+Math.round(q.width)+'x'+Math.round(q.height);}),
    graph:gk.join('|'), kids:kids.map(k=>k.key).sort().join('|'), above:!!hd&&!!ch&&hd.getBoundingClientRect().top<ch.getBoundingClientRect().top,
-   chainMk:[...document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r:not(.ich-up)')].map(x=>!!x.querySelector('.ich-mk')).join()};});
+   /* CHANGED 21 December, owner report: Insight chain and liquid dots. The domain, archetype and mask are rows now and hold nothing to release, so they carry no mark, as the chips before them carried none. */
+   chainMk:[...document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r')].filter(x=>!/^(domain|archetype|mask)$/.test((x.querySelector('.ich-k')||{}).textContent)).map(x=>!!x.querySelector('.ich-mk')).join()};});
  ok(PARTS.n>=2&&PARTS.rows===Math.min(5,PARTS.n)&&PARTS.names.join('|')===PARTS.want.join('|')&&PARTS.head==='Parts'&&PARTS.tip===PARTS.gloss&&PARTS.above,
   'PARTS: the registered parts of the selection stand above the Chain under their own heading, heaviest first, its meaning on hover, '+JSON.stringify({n:PARTS.n,rows:PARTS.rows,names:PARTS.names,head:PARTS.head,above:PARTS.above}));
  ok(PARTS.graph===PARTS.kids&&PARTS.kids.length>0,'PARTS: they are the graph\'s own children of the selection, never inferred, '+JSON.stringify({graph:PARTS.graph,kids:PARTS.kids}));
@@ -849,7 +859,7 @@ async function gate(browser,file,ok){
     const play=[TAB.FIELD,TAB.ENERGY,TAB.COMPASS,TAB.INTAKE,TAB.ENERGETICS].indexOf(TABREAL(t.k))>=0;
     return play?(!!k[0]&&k[0].id==='insharm'&&k[1]===h):(!!k[0]&&k[0]===h&&!vis(document.getElementById('insharm')));})():null,
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
-    bare:rungs.filter(r=>r.classList.contains('ich-up')?[...r.querySelectorAll('.ich-c')].some(c=>!c.getAttribute('data-tip')):!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length,
+    bare:rungs.filter(r=>!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length, /* CHANGED 21 December, owner report: Insight chain and liquid dots */
     head:!!document.querySelector('#inspath .ich-h[data-tip]'),
     seaq:vis(document.querySelector('#flowside .sum-hello')), youShown:vis(you), plate:!!document.querySelector('#insight .cp'),avs:!!document.querySelector('#insight .avs-id'),
     sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')});
@@ -943,13 +953,32 @@ async function gate(browser,file,ok){
   setTab(TAB.FIELD); const r=computeSeen(); S.pin=r.cxs[2]; runDrill(S.pin); render(); await new Promise(z=>setTimeout(z,60));
   const rows=[...document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r')];
   const sel=rows.filter(x=>x.classList.contains('sel')).map(x=>x.querySelector('.ich-nm').textContent);
-  const up=[...document.querySelectorAll('#inspath .ich-up .ich-c')].map(c=>c.getAttribute('aria-label'));
+  const up=rows.filter(x=>/^(domain|archetype|mask)$/.test((x.querySelector('.ich-k')||{}).textContent)).map(x=>x.querySelector('.ich-nm').textContent); /* CHANGED 21 December, owner report: Insight chain and liquid dots */
   const kinds=rows.filter(x=>x.querySelector('.ich-k')).map(x=>x.querySelector('.ich-k').textContent);
   const pin=S.pin.nm; S.pin=null; rdClose(); render();
   return {pin,sel,kinds,up};});
  ok(follow.sel.length===1&&follow.sel[0]===follow.pin&&follow.kinds[follow.kinds.length-1]==='address'
   &&follow.kinds.indexOf('saboteur')>follow.kinds.indexOf('complex')&&follow.up.length===3,
   'EVERYWHERE: the Chain follows the selection, parent above child, ending on its address, '+JSON.stringify(follow));
+ /* OWNER REPORT 21 December: the Chain's domain, archetype and mask drew as chips in one row inside a Chain row, so the comp's
+    grid broke "Dissolution" one letter a line and put "Preteen" in the Weight column; and the liquid dots were reported gone.
+    Ana (a super complex with all three above it) on the Field and the Body: every row is a row, no name wraps by letter, and
+    the reading's liquid dots stand on each Play page that reads (the Compass draws its own pager, the Avatar its own dots). */
+ for(const [tn,tab] of [['Field','FIELD'],['Body','ENERGY']]){
+  const ch=await pg.evaluate(async(tab)=>{
+   loadP(PERSON('Ana')); setTab(TAB[tab]); S.pin=null; rdClose(); render(); await new Promise(z=>setTimeout(z,300));
+   const r=computeSeen(); S.pin=r.sups[0]; runDrill(S.pin); render(); await new Promise(z=>setTimeout(z,400));
+   const rows=[...document.querySelectorAll('#inspath .ich:not(.ich-parts) .ich-r')];
+   const bad=rows.filter(x=>{const n=x.querySelector('.ich-nm'),k=x.querySelector('.ich-k'),g=x.querySelector('.ich-g svg');
+    if(!n||!k||!g)return true; const t=n.textContent.trim(); if(t.length<=3)return false;
+    const cs=getComputedStyle(n), one=parseFloat(cs.fontSize); return n.getBoundingClientRect().width<one*2||n.getBoundingClientRect().height>one*1.35*4;}).map(x=>x.textContent.slice(0,30));
+   const dots=document.querySelectorAll('#rpanel .ins-dot').length, pgw=document.querySelector('#rpanel .ins-pgw'), pgwh=pgw?pgw.getBoundingClientRect().height:0;
+   const kinds=rows.map(x=>(x.querySelector('.ich-k')||{}).textContent);
+   S.pin=null; rdClose(); render();
+   return {n:rows.length,bad,dots,pgwh,kinds};},tab);
+  ok(ch.n>=8&&ch.bad.length===0&&ch.kinds.slice(0,3).join()==='domain,archetype,mask',
+   'CHAIN ROWS: on the '+tn+' every Chain row has its disc, kind and name, none wraps a letter to a line, the domain, archetype and mask lead, '+JSON.stringify(ch));
+  ok(ch.dots>=2&&ch.pgwh>=40,'LIQUID DOTS: the reading on the '+tn+' carries its paging dots under the text, '+JSON.stringify({dots:ch.dots,pgwh:ch.pgwh}));}
  const laws=await pg.evaluate(()=>({n:document.querySelectorAll('#laws .nf').length,all:!!document.getElementById('allLaw'),
   inRail:!!document.querySelector('#rpanel #laws,#rpanel #allLaw'),hand:!!document.querySelector('#iqhand')}));
  ok(laws.n===21&&laws.all&&!laws.inRail&&laws.hand,'LAWS: the 21 law boxes and the all slider moved to the Intake fold, not lost, '+JSON.stringify(laws));
@@ -1029,6 +1058,11 @@ async function gate(browser,file,ok){
     const lv=leaves(o); if(!lv.length||lv[0].b===heavy(o))return;
     rootFirst+=lv[0].b==='Root'?1:0;
     S.pin=o; runDrill(o); render();
+    /* CHANGED 22 December, owner ruling: two-sided Insight, positive first. A paired saboteur wears the ARCH18 pair
+       table's seat on the pair (brief call b), not a ring at its charge's seat */
+    const pb=document.querySelector('#insight .ins2');
+    if(pb){const pr=insPairOf({kind:'sab',nm:o.nm},computeSeen(),insCtx()), pg2=varOf(pb.getAttribute('style'),'--c');
+     if(!pr||pg2!==String(seatCol(pr.seat)).toLowerCase())bad.push(p.nm+' pair '+o.nm+' painted '+pg2); return;}
     const id=document.querySelector('#insight .ins-id');
     const got=id?varOf(id.getAttribute('style'),'--c'):'';
     rings++; if(!fits(got,o))bad.push(p.nm+' ring '+o.nm+' painted '+got+' charge in '+heavy(o));});});
@@ -1243,7 +1277,7 @@ async function gate(browser,file,ok){
   const rows=await q.evaluate(async()=>{
    loadP(PERSON('Lance 15')); const out={};
    for(const k of ['FIELD','ENERGY','COMPASS','INTAKE','ENERGETICS','SUMMARY','ANALYTICS','ACHIEVE','QUESTIONS','GAMES']){
-    setTab(TAB[k]); S.pin=null; rdClose(); render(); await new Promise(r=>setTimeout(r,300));
+    /* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB[k]); S.pin=null; rdClose(); render(); await new Promise(r=>setTimeout(r,300));
     const rp=document.getElementById('rpanel'), hd=rp.querySelector(':scope>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd');
     const sp=hd&&hd.querySelector('span'), hello=document.getElementById('sumhello'), lens=hello&&hello.querySelector('svg.cqi');
     const box=e=>{if(!e)return null; const r=e.getBoundingClientRect(); return r.width>0&&r.height>0?[Math.round(r.width),Math.round(r.height)]:null;};
@@ -1290,7 +1324,7 @@ const MUT=[
  ['dots-dead','function insPage(n){\n if(!INS_OUT)return;','function insPage(n){\n return;','PAGER: the first page is current'],
  ['no-arrow-keys',"if(e.key==='ArrowRight'){e.preventDefault(); insLat(1);}","",'PAGER: the arrow keys'],
  ['no-swipe','Math.abs(dx)>40&&','Math.abs(dx)>4000&&','PAGER: a swipe left'],
- ['page-kept-across-selections','if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}','INS_KEY=out.id.key;','PAGER: a new selection starts'],
+ ['page-kept-across-selections',"if(out.id.key!==INS_KEY){INS_SIDE='pos'; INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}",'INS_KEY=out.id.key;','PAGER: a new selection starts'],
  ['borrowed-text-in-card',"+'<div class=\"pm-eye\">Addresses</div><div class=\"ad-rows\">'\n  +lv.slice(0,8)","+'<div class=\"pm-eye\">Made of</div><div class=\"ad-rows\">'\n  +lv.slice(0,8)",'CARD: the Selection card holds none'],
  ['decimal-in-identity',"if(obj)fig=fmtPct('chain',obj.w);","if(obj)fig=obj.w.toFixed(1)+'%';",'HEADER: one line'],
  ['decimal-in-chain',"(o?fmtPct('chain',o.w):'');","(o?o.w.toFixed(1)+'%':'');",'PERCENT:'],

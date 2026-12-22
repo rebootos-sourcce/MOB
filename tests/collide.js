@@ -178,7 +178,7 @@ for(const w of [[1680,1020],[1280,800],[390,844]]){
  await p.setViewportSize({width:w[0],height:w[1]});await p.waitForTimeout(160);
  const res=await p.evaluate(()=>{
   /* Energetics' since 30 November: Top left the Compass for its own door */
-  loadP(0);CONE.top=true;CONE.shells=false;setTab(TAB.ENERGETICS);render();
+  loadP(0);CONE.top=true;CONE.shells=false;/* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB.ENERGETICS);render();
   CONE.layers=true;coneOpen(true);
   const said=[],box=[];const g=CONE.g,ft=g.fillText,tx=g.translate,sc=g.scale;let at=null;
   g.fillText=function(s){said.push(String(s));return ft.apply(this,arguments);};
@@ -334,6 +334,11 @@ for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(cons
    const list=document.getElementById('imp'), footHost=document.getElementById('impbar'),
     foot=footHost&&footHost.querySelector(':scope > .ip-bar');
    if(!list||!foot||list.parentElement!==footHost.parentElement)return {ok:false,reason:'missing sibling list/footer'};
+   /* 22 December: at 390 the page is one stacked column (QA-3) and the BODY scrolls, so the bank starts below the fold and
+      its first pill sits under the bottom edge of an unscrolled window (measured: list top 823 of 844, 0 pills tested).
+      A person reaches it by scrolling, so the check scrolls the page to the list first and then asks the same question
+      of the same elements. Nothing in the assertion below is loosened. */
+   list.scrollIntoView({block:'start'});
    const a=list.getBoundingClientRect(),b=foot.getBoundingClientRect();
    const saved=list.scrollTop, max=list.scrollHeight-list.clientHeight, bad=[];
    let tested=0;

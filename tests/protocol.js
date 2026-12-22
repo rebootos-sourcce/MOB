@@ -42,7 +42,7 @@ async function protocolGate(browser,FILE,ok,booted){
     o.inside=r.top>=document.getElementById('rel').firstElementChild.getBoundingClientRect().top&&r.right<=innerWidth; }
    o.u0=CURP.meter.unique.length; o.l0=CURP.meter.lines; o.c0=JSON.stringify(S.charge);
    o.phase=RUN.phase;
-   if(x)x.click(); await wait(150);
+   if(x)x.click(); await wait(400); /* CHANGED 21 December: the close plays 200 ms first */
    o.open=RUN.open; o.after=RUN.phase; o.hidden=getComputedStyle(document.getElementById('rel')).display;
    o.u1=CURP.meter.unique.length; o.l1=CURP.meter.lines; o.c1=JSON.stringify(S.charge);
    o.said=(document.getElementById('status')||{}).textContent;
@@ -129,6 +129,8 @@ if(require.main===module){
   try{ await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:12000}); }catch(e){}
   try{ await p.waitForTimeout(600);
    await p.evaluate(()=>{ if(typeof OB!=='undefined'&&OB.open&&typeof obClose==='function')obClose(); });
+   /* 21 December: the pop-up's open transition (head.html, rel-enter) is held still here so its card is measured where it settles; relnight proves the transition itself */
+   await p.addStyleTag({content:'#rel.rel,#rel.rel *{animation:none!important}'});
    await p.waitForTimeout(120); }catch(e){}};
  (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});

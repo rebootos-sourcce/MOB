@@ -159,13 +159,15 @@ const booted=async p=>{try{await p.waitForFunction(
   /* ---- the bank ---- */
   const bk=await pg.evaluate(()=>{
    const pill=(b)=>{const e=[...document.querySelectorAll('#imp .ip')].find(x=>BY[+x.dataset.imp]&&BY[+x.dataset.imp].b===b); if(!e)return null; const c=getComputedStyle(e);
-    return {bg:c.backgroundColor,fg:c.color,h:e.getBoundingClientRect().height,ring:!!e.querySelector('svg.mt')};};
+    return {bg:c.backgroundColor,fg:c.color,h:e.clientHeight,ring:!!e.querySelector('svg.mt')};};
    const hd=[...document.querySelectorAll('#imp .ip-bh')].map(e=>({t:e.firstElementChild?e.textContent.trim():'',svg:!!e.querySelector('svg'),
     jc:getComputedStyle(e).justifyContent}));
    return {Root:pill('Root'),Sacral:pill('Sacral'),Solar:pill('Solar'),Heart:pill('Heart'),Throat:pill('Throat'),Crown:pill('Crown'),hd};});
   ok(bk.Root&&bk.Root.bg==='rgb(200, 58, 55)'&&bk.Root.fg==='rgb(255, 255, 255)',T+'Root pills are #C83A37 with white text: '+JSON.stringify(bk.Root));
   ok(bk.Crown&&bk.Crown.bg==='rgb(132, 86, 200)'&&bk.Crown.fg==='rgb(255, 255, 255)',T+'Crown pills are #8456C8 with white text: '+JSON.stringify(bk.Crown));
   ok(bk.Solar&&bk.Solar.bg==='rgb(222, 190, 89)'&&bk.Solar.fg==='rgb(27, 23, 20)'&&bk.Heart.bg==='rgb(82, 215, 164)'&&bk.Sacral.bg==='rgb(220, 144, 68)'&&bk.Throat.bg==='rgb(73, 189, 226)'&&bk.Heart.fg==='rgb(27, 23, 20)',T+'the other seats are flat bright with dark ink');
+  /* 22 December: the painted pill is 36 (clientHeight, the padding box); the box is 44 with a 4px transparent border each side
+     so the tap floor holds (e016558ed, design.js section 8). The comp's 36 is unchanged, the test measures paint, not the hit box. */
   ok(['Root','Sacral','Solar','Heart','Throat','Crown'].every(k=>bk[k]&&Math.round(bk[k].h)===36&&bk[k].ring),T+'every pill is 36 high with its ring meter');
   ok(bk.hd.length>=6&&bk.hd.every(h=>h.svg&&/start/.test(h.jc)),T+'every seat heading carries its icon, left aligned: '+JSON.stringify(bk.hd.slice(0,2)));
 
@@ -245,7 +247,7 @@ const booted=async p=>{try{await p.waitForFunction(
    const sv=document.querySelector('#strel .r11-rings'), li=document.querySelector('#strel .st-rq-wrap'); li.classList.add('st-rq-av');
    const dash=getComputedStyle(li.querySelector('.r11-sd'),'::after').content;
    const tg=document.getElementById('strtone'), bg=getComputedStyle(tg).backgroundColor;
-   return {padL:cl[0].getBoundingClientRect().left-lb.left, padT:hb[0].top-lb.top, h:ics.height, fs:ics.fontSize, fw:ics.fontWeight,
+   return {padL:cl[0].getBoundingClientRect().left-lb.left, padT:hb[0].top-lb.top, h:ip.clientHeight+'px', fs:ics.fontSize, fw:ics.fontWeight,
     pitch:tops.length>1?tops[1]-tops[0]:0, hc:cb[0].top-(hb[0].top+hb[0].height), gap:hb[1].top-cb[0].bottom, rowGap:ics.gap,
     env:cs.getPropertyValue('--impenv').trim().slice(0,22), bgi:cs.backgroundImage.slice(0,20),
     rings:rg.length, rr:rg.map(c=>+c.getAttribute('r')), ro:rg.map(c=>+(+c.getAttribute('stroke-opacity')).toFixed(3)),

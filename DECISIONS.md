@@ -5440,3 +5440,38 @@ rotation, streaming by sentence, records on the device) are not built.
 - **An account without the quiz, typed:** "They can create an account without passing the quiz. They still have to go through the 21 questions and the diagnostic, etc. If they didn't answer it in the quiz, it still shows up within their needing to have done." So Create account works at the door with no quiz, and whatever the quiz did not answer (the 21 laws, the diagnostic) is asked inside the app.
 - **No spoken answers in the alpha, typed:** "No spoken answers... I don't give a fuck about Google. We're trying to stand up a product." Answers are tapped, not spoken, in the quiz and the alpha.
 - **CQ asks the quiz, typed:** one question at a time from CQ, answered 0 to 10, then an archetype stage that finds which of the 12 a person is closest to, to start the frame from that lens. All 21 law answers stay. Plan: `QUIZ_CQ_PLAN.md`, 11 slices. The existing law and archetype questions are inventoried first and Opus rewrites both once he has read the inventory.
+
+- **21 December, owner: the talk AI is a normal conversation, the rules that dropped ordinary friend replies are cut; safety door, self-claims, advice, promises, asking after a no and the heavy-word list stay. No excuses: when the owner asks what the problem is, name it with evidence first.** Evidence: the app's own line check blocked 9 of 19 ordinary friend replies ("That sounds frustrating." as an unsaid feeling word, "You're angry at your sister." as a label though he said "I am angry", "Oh no, I'm sorry." as a feeling of its own) and threw each away for a canned device line. A model reply now meets the friend kind only (rules 11, 13, 14, 16, 17), one retry, then the neutral line "Tell me more." The sniffer keeps choosing what to ask about and its target rides to the model as a hint.
+
+## The 50 cent test link keeps its request across a sign in, and says why a 403 did nothing
+
+Team's pick, 21 December, open to correction, shipped and flagged rather than asked. The owner opened `atuned.html#paytest` and "it did not work". Two real cases were silent. Opened signed out, the hash was taken off at load and the request dropped, so a sign in afterwards did nothing; it now stays armed in page memory and in the tab's sessionStorage (`source.paytest`) and fires once, when the server confirms a session, including right after a sign in in the same tab. Opened as an account the server refuses (403), nothing happened and nothing said why; it now says one line, "The 50 cent test is not open for the signed in email." That overrides the earlier silence ruling for the 403 only, because the hash is the secret and he was blocked. Nothing is ever drawn without the hash. `tests/paytest.js` holds it.
+
+## A first arrival with no reading lands on the journal, 21 December
+
+His words: "if people come in, and they don't take the quiz, they're dropped
+off at the journal." After his first sign in he was dropped on an empty
+Summary having answered nothing. `tabLandFirst` (ui/panels.js) now asks
+`compute().unread`: no reading lands on Discover (TAB.STORY, the journal) and
+does not spend `source.landed`; a reading (quiz record, `#r=` link, loaded
+profile with charge) keeps Summary once, flag spent. OVERRIDDEN, in one
+clause: the 9 October first-arrival ruling, for a person with no reading
+only. A returning device still keeps where it left off (`tabKeep`). The `#r=`
+record is applied before the decision, and a later sign in that loads a
+record does not call `tabLandFirst`, so nobody is moved off where they are.
+`tests/landing.js` holds it.
+
+**22 December, the owner (mayday): the intelligence must know the person and talk about them.** His words: "Why is the intelligence not hooked up to my data? Why can it not communicate to me about me? Not hooked to my avatar system?" Ruling 262 stays paused for the MVP. Every written reply now carries a person brief, built fresh each turn on the device (`srcPersonBrief`, engine/srcmodel.js; gathered in `srcPersonBriefNow`, ui/storyui.js), at most 1,200 characters, in the server's top level `brief` field and only where the server's capabilities name it. It covers CQ and its band, lowest laws, heaviest feelings and the places they sit, the avatar's becoming, the mask only when really picked, what the avatar releases first, the last release, the streak, today's ritual, root, domain and archetypes, one change this week, and the seat the last entry landed at (only while Use my past entries is on). Never journal text, never the name (srcModelStrip). One remembered thing per reply, not the same thing twice running unless he asks. A reply's number or weekday must be in the brief or his words, else the line is held (`srcBriefGround`). Privacy page, policy and Account copy say so. His first name is NOT sent: "the name you enter never leaves this device" is a separate standing promise, and this ruling did not name it.
+
+**22 December, later, the owner, asked whether recent journal text may go to the model: "Any context."** The person brief now also carries short excerpts of the last three entries, newest first, about 200 characters each, name taken out, trimmed first when the 1,200 character total is tight, and only while Use my past entries is on (his no keeps them home). The Privacy page, policy and Account copy say so plainly. The avatar is spoken of in the third person in the brief ("their avatar is releasing ...").
+
+## The hub: CQ runs the product, and a yes starts a release. Ruled 22 December.
+
+His words: "If I never went to any other screen, I could run a release from here, a quick release... from my story dashboard I should be able to control everything in the entire system." And on the start: "when you're ready, let's start on your yes."
+
+- CQ never acts by itself. A fixed list of requests is matched in the person's own words (`engine/hubintent.js`, no model), the app runs the action (`ui/hub.js`), and CQ says a short fixed line about what happened. Spoken and typed requests go through the same door.
+- Reads and moves need no confirmation: show a surface, name the heaviest, say how the avatar stands, say what changed, read today's practice.
+- Two confirmations only. "Start?" runs a release on a clear yes in the very next turn (yes, yeah, ready, I am ready, okay, go, begin, start). There is no separate Begin step. Silence or any other turn means no. "Keep this?" saves, and is not built yet.
+- A worked example is shown the screen and never written.
+- CQ speaks of the avatar in the third person: "the avatar", not "your avatar".
+- The quick release stopping at its ready screen until the yes is the team's pick, flagged here.

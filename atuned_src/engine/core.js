@@ -408,7 +408,17 @@ const TABDEF=[
     tab." The instruments are Play. The app opened on the Field and Play was
     the section pressed at start until 23 October; it opens on Discover now,
     see TABHOME. */
- {k:TAB.FIELD,   id:'cv',    nm:'Field',     cls:'tab-field',   sec:'play'},
+ /* THE AVATAR STANDS FIRST ON THE PLAY STRIP, 22 December, his words: "Under
+    the play menu, when I click play, I want the avatar left of the field, but
+    I want it to start on the field... far left on that primary menu." Order
+    and landing are two facts. secGo opens a section's first entry the first
+    time, so putting the Avatar first alone would have opened the Avatar; the
+    Field carries home:true and secGo reads that before it reads position. */
+ /* TAB.INTAKE is the Avatar and keeps that name. The integer's own name is
+    history, from when this surface was the intake; the door called Intake
+    below is a different tab, TAB.QUESTIONS. Two integers, one word each. */
+ {k:TAB.INTAKE,  id:'iq',    nm:'Avatar',    cls:'tab-intake',  sec:'play'},
+ {k:TAB.FIELD,   id:'cv',    nm:'Field',     cls:'tab-field',   sec:'play', home:true},
  /* BODY, BETWEEN FIELD AND COMPASS, round OG, reversing round OD. OD moved
     this surface to Discover and called it Intake on a misreading of his
     word. Round OG, his words: "Body is missing from this current build. So
@@ -470,10 +480,6 @@ const TABDEF=[
     moved on again on 17 November, to Embody, and the Avatar stayed: "We're
     going to keep avatar there under play, but we're going to move summary,
     intake, and analytics under embody." */
- /* TAB.INTAKE is the Avatar and keeps that name. The integer's own name is
-    history, from when this surface was the intake; the door called Intake
-    below is a different tab, TAB.QUESTIONS. Two integers, one word each. */
- {k:TAB.INTAKE,  id:'iq',    nm:'Avatar',    cls:'tab-intake',  sec:'play'},
  /* ENERGETICS, TO THE RIGHT OF THE AVATAR, 30 November, his words on the
     round 2 Compass: "it looks like you've gotten rid of that extra tab.
     That's good... let's go ahead and lock these in." The extra tab was the
@@ -482,7 +488,6 @@ const TABDEF=[
     door: the same renderer, ui/cone.js, drawn into its own host #cnen, so a
     number on it cannot disagree with the climb's. A playground and marked
     as one, on purpose. */
- {k:TAB.ENERGETICS, id:'cnen', nm:'Energetics', cls:'tab-energetics', sec:'play'},
  /* "Flow is ritual and accountability." The Ritual tab carries both the
     building of a ritual and the accountability for keeping it, so the whole
     tab moves and nothing is split. */
@@ -601,6 +606,18 @@ TABEXTRA[TAB.GAMES]={k:TAB.GAMES,id:'games',nm:'Games',cls:'tab-games'};
    is this line moved into TABDEF with that .sec, and its button restored in
    shell/body.html's Play group. */
 TABEXTRA[TAB.MASKS]={k:TAB.MASKS,id:'masksview',nm:'Character',cls:'tab-masksview',held:'play'};
+/* ENERGETICS IS HELD OFF THE BAR, 21 December. His words: "Let's hide the
+   energetics tab for now. A lot of those tools are migrating into Avatar."
+   Hidden and nothing more: integer 16, the host #cnen, the renderer in
+   ui/cone.js and the data all stay. Its entry left TABDEF for here with
+   .held, as Character's did, so the bar has no door and no button for it,
+   and tabKeepable never stores it. Unlike Character, setTab does not open
+   it: a deep link, a voice command, a search result or an in-app link that
+   asks for TAB.ENERGETICS lands on the Avatar (TAB.INTAKE). The page's own
+   code and its gates open it through setTabHeld (ui/panels.js). Putting it
+   back is this line moved into TABDEF with sec:'play', its button restored
+   in shell/body.html's Play group, and the redirect in setTab removed. */
+TABEXTRA[TAB.ENERGETICS]={k:TAB.ENERGETICS,id:'cnen',nm:'Energetics',cls:'tab-energetics',held:'play'};
 /* whether a tab has a door on the bar now. A folded tab answers for its
    carrier; a held or doorless one answers false. */
 const tabOnBar=function(k){var r=TABREAL(k);

@@ -133,7 +133,10 @@ const SPY = () => {
       while (!(RUN.phase === 'done' && RUN.cool >= COOLING.length) && Date.now() - t0 < 120000)
         await new Promise(r => setTimeout(r, 50));
       const out = { go: true, done: RUN.phase === 'done' && RUN.cool >= COOLING.length, row, wantedOn, canNow, onNow,
-        status: (document.getElementById('status') || {}).textContent || '', lost: RUN.studioLost, audios, ss: window.__ssTouch,
+        /* 22 December, a82ee74eb: the guided opening made a whole run longer than the status line's life (MSG_SHOW_MS
+           then MSG_FADE_MS), so by the time the run is done the line has faded and the DOM reads empty although it
+           was said. The message log is the record of every line the status bar showed, so the check reads that. */
+        status: MSG_LOG.map(m => m.msg).join(' | '), lost: RUN.studioLost, audios, ss: window.__ssTouch,
         devStored: (typeof STORE_BOUND !== 'undefined' && STORE_BOUND) ? STORE.get('source.voicedev') : null,
         lines: (RUN.plan || []).length };
       relClose();

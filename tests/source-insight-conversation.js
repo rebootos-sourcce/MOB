@@ -126,7 +126,7 @@ async function main(){
     ok(!ring,'Ritual: the new Ritual page draws no Talk ring, so there is nothing to press and nothing is said');
     await pg.evaluate(()=>{setTab(TAB.FIELD);render();});await idle();
     continue;}
-   const want=await pg.evaluate(tab=>{setTab(TAB[tab]);S.pin=null;insClear();render();
+   const want=await pg.evaluate(tab=>{/* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB[tab]);S.pin=null;insClear();render();
     const r=readSeenOf(CURP), h=insByW(r.sabs||[])[0];
     return {key:h?'sab:'+h.nm:'',before:insSelNow()===null&&!document.querySelector('#insight .ins-id')};},tab);
    const start=sent.length;

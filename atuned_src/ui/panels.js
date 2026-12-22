@@ -179,9 +179,27 @@ function tabLandFirst(){
  try{
   if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
   if(STORE.get(TAB_LANDED_KEY))return false;
+  /* A FIRST ARRIVAL WITH NO READING GOES TO THE JOURNAL AND KEEPS ITS FIRST
+     LANDING, 21 December, his words: "if people come in, and they don't take
+     the quiz, they're dropped off at the journal." Summary on a person who
+     entered nothing is an empty page, which is what he saw after his first
+     sign in, and spending the flag there would also take the one Summary
+     landing from the day they do have a reading. The record from a #r= link
+     is loaded before this runs (recordLinkBoot pImports first), so a person
+     with a quiz record reads as measured here. A sign in that loads a record
+     later does not call this, so nobody is moved off where they are. */
+  var seen=true; try{ seen=!compute().unread; }catch(e){}
+  if(!seen){ setTab(TAB.STORY); return false; }
   STORE.set(TAB_LANDED_KEY,'1');
  }catch(e){ return false; }
  setTab(TAB.SUMMARY); return true;}
+/* ENERGETICS IS HIDDEN, 21 December (TABEXTRA, engine/core.js). A request for
+   it from anywhere a person can reach, a link, a voice command, a search
+   result, lands on the Avatar, where its tools are moving. setTabHeld is the
+   one door that still opens the page itself, for its own code and its gates;
+   nothing a person presses calls it. */
+var TAB_HELD_OPEN=false;
+function setTabHeld(i){TAB_HELD_OPEN=true; try{setTab(i);}finally{TAB_HELD_OPEN=false;}}
 function setTab(i){
  /* A FOLDED SURFACE RESOLVES TO ITS PARENT. Analytics and Games came off the
     bar and their hosts moved inside Summary and Knowledge, so an integer that
@@ -196,6 +214,7 @@ function setTab(i){
     the mini view (the bar's listener, below). */
  if(i===TAB.REFLECT&&typeof STV!=='undefined')STV.dash=true;
  i=TABREAL(i);
+ if(i===TAB.ENERGETICS&&!TAB_HELD_OPEN)i=TAB.INTAKE;
  /* A PLAYING HARMONIC SIGNATURE ENDS WITH ITS PAGE, AVF-17 (ui/avharm.js):
     moving to another tab is one of the things that ramps it to zero, and
     nothing starts it again but Play */
@@ -655,7 +674,11 @@ function secAlign(){
  top.style.setProperty('--secx',x+'px');}
 function secGo(sec){
  var k=SEC_LAST[sec];
- if(k===undefined){var f=TABDEF.filter(function(T){return T.sec===sec;})[0]; if(!f)return; k=f.k;}
+ /* A SECTION'S DOOR IS ITS home ENTRY WHEN IT NAMES ONE, 22 December: Play
+    lists the Avatar first on its strip but opens on the Field. Position
+    alone decided this until the strip's order and its landing parted. */
+ if(k===undefined){var inSec=TABDEF.filter(function(T){return T.sec===sec;}),
+  f=inSec.filter(function(T){return T.home;})[0]||inSec[0]; if(!f)return; k=f.k;}
  setTab(k);}
 (function(){
  var sb=$('secbar'); if(!sb)return;

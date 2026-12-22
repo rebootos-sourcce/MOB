@@ -393,7 +393,7 @@ function planTiersCss(){
   '.pt-bar i{display:block;height:100%;border-radius:3px;background:color-mix(in srgb,var(--c) 70%,var(--mid))}',
   '.pt-pr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:9px}',
   '.pt-pr span{font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.06em}',
-  '.pt-pr b{font-size:13.5px;font-weight:400;color:var(--ink);text-align:right}',
+  '.pt-pr b{font-size:13.5px;font-weight:var(--w-text);color:var(--ink);text-align:right}',
   '.pt-go{display:flex;justify-content:flex-end}',
   '.pt-go .btn{min-height:var(--tap);white-space:nowrap}',
   '.pt-now{font-size:13px;color:var(--ink);padding:0 4px}',

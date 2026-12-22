@@ -90,6 +90,31 @@ var REL_WELCOME=['Sit down. Put both feet on the floor.',
  'Take one deep breath. Feel what your body is doing mechanically.',
  'Keep your awareness inside your body.'];
 var OPENING=['Each line names one pattern. Repeat it in thought as it lands.'];
+/* THE GUIDED OPENING, 22 December, his words: "before that text shows up and
+   before the prompt shows up, the voice comes in, or the text comes in as
+   well, and says, okay, username, when you're ready, take a deep breath,
+   exhale, move your awareness towards the top of, inside the top of your
+   chest. To follow along and feel what comes up as you release. When you're
+   ready, let's begin." Three lines said before the prompt row and before
+   OPENING's own line. They are the first lines of the opening phase
+   (RUN.line 0 to 2), so the walker, Pause, End, Back and Next, the journal
+   and the voice all treat them as the opening already is. The name is the
+   person's first name off the profile and is dropped, with its comma, when
+   there is none. The prompt row is not drawn while one shows, the clock does
+   not run (relElapsed), and the list's time left is the whole run until the
+   first address (relNomSec). */
+function relFirstName(){
+ var n=relHelloName(); return n?String(n).split(/\s+/)[0]:'';}
+function relGuided(){
+ var nm=relFirstName();
+ return ['Okay, '+(nm?nm+'. ':'')+'When you\'re ready, take a deep breath, and exhale.',
+  'Move your awareness inside the top of your chest, to follow along and feel what comes up as you release.',
+  'When you\'re ready, let\'s begin.'].map(function(t,i){return i===0&&!nm?t.replace('Okay, When','Okay. When'):t;});}
+function relOpenAll(){return relGuided().concat(OPENING);}
+function relGuidedN(){return 3;}
+function relOpenStep(i){var a=relOpenAll();return {kind:'open',text:a[Math.min(i,a.length-1)],guided:i<relGuidedN()};}
+function relGuidedNow(){return RUN.phase==='opening'&&RUN.line<relGuidedN();}
+var REL_GX_MS=220;
 /* the book's end state, 2705, and its one sensation line that names a place,
    2355 to 2358. The fourth is his, 27 September: "keep your awareness inside
    your body ... wait for two minutes", and it hands over to the clock that
@@ -178,7 +203,7 @@ function relChosenHtml(){
  if(bands)return bands.map(function(b){
   return '<span class="rel-ch rel-chs">'+relSeatMark(b,22)+'<b>'+esc(b)+'</b></span>';}).join(dot);
  var nm=(RUN.queue||[]).map(function(n){return String(n.k||'');}).filter(function(x,i,a){return x&&a.indexOf(x)===i;});
- var shown=nm.slice(0,3).map(function(x){return '<span class="rel-ch"><b>'+esc(x)+'</b></span>';});
+ var shown=nm.slice(0,3).map(function(x){return '<span class="rel-ch"><b>\u201C'+esc(x.replace(/^[\u201C"]+|[\u201D"]+$/g,''))+'\u201D</b></span>';});
  if(nm.length>3)shown.push('<span class="rel-ch"><b class="rel-more">and '+(nm.length-3)+' more</b></span>');
  return shown.join(dot);}
 function relHelloName(){
@@ -197,8 +222,7 @@ function relReadyHtml(head,t){
  var nm=relHelloName();
  return '<div class="rel-stage rel-ready">'
   +'<h2 class="rel-hello" id="relreadyh">Hello'+(nm?', '+esc(nm):'')+'.</h2>'
-  +'<div class="rel-youre">You\u2019re releasing</div>'
-  +'<div class="rel-chosen">'+relChosenHtml()+'</div>'
+  +'<div class="rel-line"><span class="rel-youre">Releasing</span><div class="rel-chosen">'+relChosenHtml()+'</div></div>'
   +'<ul class="rel-rd">'+relReadyRows().map(function(r){
     return '<li><svg viewBox="0 0 24 24" class="rel-ic" aria-hidden="true">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')
   +'</ul>'
@@ -705,7 +729,7 @@ function relPick(nodeIds,from){
  /* a token is this run's or nobody's: a new pick never inherits one */
  RUN.qrAuth=null;
  /* and a ready screen is this pick's or nobody's (qrReady, ui/quickrelease.js) */
- RUN.qrReady=null;
+ RUN.qrReady=null; RUN.qrMarks=null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
@@ -872,7 +896,7 @@ function relCur(reviewedStep){
  if(RUN.phase==='welcome'){var w=relWelcome();
   return {kind:'welcome',text:w[Math.min(RUN.line,w.length-1)]};}
  if(RUN.phase==='opening')
-  return {kind:'open',text:OPENING[Math.min(RUN.line,OPENING.length-1)]};
+  return relOpenStep(RUN.line);
  if(RUN.phase==='run')return arguments.length?relStepAt(relAt(RUN.idx),RUN.pass,reviewedStep):relStepAt(relAt(RUN.idx),RUN.pass);
  if(RUN.phase==='done'&&RUN.open)
   return {kind:'cool',text:COOLING[Math.min(RUN.cool,COOLING.length-1)]};
@@ -922,6 +946,7 @@ function relSpace(){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,RUN.pace);}
 function relWords(t){return String(t||'').trim().split(/\s+/).length;}
 function relSec(st){
  if(!st)return 0;
+ if(st.guided)return Math.max(3.5,relWords(st.text)*0.3);
  var per=RUN.spokeW>=20?RUN.spokeMs/RUN.spokeW/1000:REL_WORD_S/Math.max(0.5,RUN.pace);
  var s=relWords(st.text)*per+REL_GAP_S;
  if(st.kind==='head')s+=REL_HEAD_S;
@@ -943,7 +968,7 @@ function relSecFrom(from,reviewedStep){
     the clock, so a run's length starts at the opening line */
  var f=from||{phase:'opening',line:0,idx:0,pass:0}, s=0, i;
  if(f.phase==='welcome'||f.phase==='opening')
-  for(i=(f.phase==='opening'?f.line:0);i<OPENING.length;i++)s+=relSec({kind:'open',text:OPENING[i]});
+  for(i=(f.phase==='opening'?f.line:0);i<relOpenAll().length;i++)s+=relSec(relOpenStep(i));
  if(f.phase==='welcome'||f.phase==='opening'||f.phase==='run'){
   var i0=f.phase==='run'?f.idx:0, p0=f.phase==='run'?f.pass:0;
   for(i=i0;i<(RUN.plan||[]).length;i++){
@@ -1160,7 +1185,7 @@ function relStep(){
 function relSoon(reviewedStep){
  var reviewed=arguments.length>0;
  if(RUN.phase==='opening'){
-  if(RUN.line+1<OPENING.length)return {kind:'open',text:OPENING[RUN.line+1]};
+  if(RUN.line+1<relOpenAll().length)return relOpenStep(RUN.line+1);
   return reviewed?relStepAt(relAt(0),0,reviewedStep):relStepAt(relAt(0),0);
  }
  if(RUN.phase==='run'){
@@ -1172,11 +1197,20 @@ function relSoon(reviewedStep){
 function relListNext(idx,pass,dose){
  pass++;if(pass>=dose){pass=0;idx++;}
  return {idx:idx,pass:pass};}
-function relAdvance(){
+function relAdvance(leaving){
  if(relQuickBlocked(true))return;
  if(RUN.phase==='opening'){
+  /* a guided line eases out before the next one eases in (animation: an exit is a beat, not a cut) */
+  if(leaving!==true&&relGuidedNow()){
+   var gx=document.querySelector('.rel-card[data-ph="opening"] .rel-speak');
+   if(gx&&!gx.classList.contains('rel-gx')){
+    var gt=RUN.tok; gx.classList.add('rel-gx'); clearTimeout(RUN.timer);
+    RUN.timer=setTimeout(function(){if(gt!==RUN.tok||RUN.paused||!RUN.open)return; relAdvance(true);},REL_GX_MS);
+    return;}}
   RUN.line++;
-  if(RUN.line>=OPENING.length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;}
+  /* the guided lines are over: the clock starts here, not before */
+  if(RUN.line===relGuidedN()){RUN.t0=Date.now();RUN.pauseAt=0;RUN.pausedMs=0;}
+  if(RUN.line>=relOpenAll().length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.fromOpen=true;}
   return relStep();}
  if(RUN.phase==='run'){
   var next=relListNext(RUN.idx,RUN.pass,RUN.dose);
@@ -1423,7 +1457,7 @@ function relRunDialSync(){
    is where the summary appears.
    ============================================================ */
 function relElapsed(){
- if(!RUN.t0)return 0;
+ if(!RUN.t0||relGuidedNow())return 0;
  var end=RUN.tEnd||(RUN.paused&&RUN.pauseAt?RUN.pauseAt:Date.now());
  return Math.max(0,(end-RUN.t0-(RUN.pausedMs||0))/1000);}
 function relSettleLeft(){
@@ -2047,6 +2081,8 @@ function relLvStart(){
 /* ONE FINAL. Room noise and the narrator's echo are answered with nothing;
    a faint word says so; pause pauses; heavy or hit marks one line, once. */
 function relLvHeard(text,conf){
+ /* the hub's question, "Start?", is answered here when Voice is on (ui/hub.js) */
+ if(typeof hubRelHeard==='function'&&hubRelHeard(text,conf))return;
  var c=REL_LV.cur, p=REL_LV.prev;
  var h=relLineHear(text,conf,[c&&c.text,p&&p.text]);
  /* NOT A MARK, MAYBE A DIRECTION. heavy, hit, pause and stop are the engine's
@@ -2732,7 +2768,7 @@ function relTone(){
  if(RUN.phase==='welcome'||RUN.phase==='opening'){fade=0;
   if(RUN.phase==='welcome'){var w=relWelcome();
    for(i=RUN.line;i<w.length;i++)fade+=relSec({kind:'welcome',text:w[i]});}
-  for(i=(RUN.phase==='opening'?RUN.line:0);i<OPENING.length;i++)fade+=relSec({kind:'open',text:OPENING[i]});}
+  for(i=(RUN.phase==='opening'?RUN.line:0);i<relOpenAll().length;i++)fade+=relSec(relOpenStep(i));}
  bedFollow(hz, at.ch[2]==='truth'?BED_ALPHA:BED_THETA, fade, RUN.speed*REL_GLIDE);
  bedVolume(relAudioVolume('toneVolume'));}
 /* THE SWITCH, and it is the account page's own switch, so one control has one
@@ -3122,12 +3158,12 @@ function relIc(k){
    ============================================================ */
 function relPopCss(){return [
  /* THE POP-UP, 20 December, one sheet: the card is the comp's 798 by 764 and every part sits at its pixel (mockups/release.html, release_flow.html and release_welcome_*.html), read through #rel, the one scrim, so the pop-up reads the same on every lighting. It comes last on purpose: it re-skins what the sheet above built for the full screen. */
- '#rel.rel{background:rgba(17,20,22,.46);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;padding-top:120px}',
+ '#rel.rel{background:rgba(17,20,22,.46);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center;justify-content:center;padding:calc(24px + var(--keep-h,0px)) 16px}',
  /* ON A PHONE the Set up card (the idle one, kept for a rerun and a spent week) is not under a 120 pixel header band and it ends above the keep line, so its foot is never above the
     content it closes (the cost line sat under the action bar at 390, QA 20 December) */
- '@media (max-width:760px){#rel.rel:has(.rel-card[data-ph="setup"]){padding-top:12px}#rel.rel .rel-card.rel-fs[data-ph="setup"]{height:calc(100vh - 24px - var(--keep-h,0px))}}',
+ '@media (max-width:760px){#rel.rel:has(.rel-card[data-ph="setup"]){padding:12px 16px calc(12px + var(--keep-h,0px))}#rel.rel .rel-card.rel-fs[data-ph="setup"]{height:calc(100vh - 24px - var(--keep-h,0px))}}',
  'body.rel-on .app,body.rel-on #bgaura{visibility:visible}',
- '.rel-card.rel-fs,.rel-card.rel-fs.rel-running{--ink:#1B1714;--mid:#57504A;--dim:#6F675F;--bg:#EEF1F2;--sunk:#DDE6EA;--edge:rgba(27,23,20,.14);--accent:#2F6E92;--alarm:#D14743;--au:#00885C;--tap:44px;color:var(--ink);position:relative;inset:auto;width:min(798px,calc(100vw - 32px));height:min(764px,calc(100vh - 136px - var(--keep-h,0px)));max-height:none;padding:0;border:0;border-radius:20px;background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);overflow:hidden;font-family:var(--sans)}',
+ '.rel-card.rel-fs,.rel-card.rel-fs.rel-running{--ink:#1B1714;--mid:#57504A;--dim:#6F675F;--bg:#EEF1F2;--sunk:#DDE6EA;--edge:rgba(27,23,20,.14);--accent:#2F6E92;--alarm:#D14743;--au:#00885C;--tap:44px;color:var(--ink);position:relative;inset:auto;width:min(798px,calc(100vw - 32px));height:min(764px,calc(100vh - 48px - 2*var(--keep-h,0px)));max-height:none;padding:0;border:0;border-radius:20px;background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);overflow:hidden;font-family:var(--sans)}',
  '.rel-fs>.rel-far,.rel-fs::after{display:none}',
  '.rel-card .rel-top{grid-template-columns:1fr auto 1fr}',
  '.rel-card .rel-word,.rel-running .rel-word{visibility:visible;font-size:20px;font-weight:500;letter-spacing:0;color:var(--ink)}',
@@ -3175,7 +3211,7 @@ function relPopCss(){return [
  '.rel-card>.rel-pr .rel-chip.ref.on{background:var(--au);color:#fff}',
  '.rel-dt{display:inline-block;width:6px;height:6px;border-radius:50%;background:#B9B3AD;margin:0 9px;flex:none}',
  '.rel-card>.rel-pr .rel-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;display:block;min-height:0}',
- '.rel-cr .rel-cr-i{grid-template-columns:1fr;min-height:44px;font-size:16px;font-weight:400;color:#9A948E;line-height:1.5}',
+ '.rel-cr .rel-cr-i{grid-template-columns:1fr;min-height:44px;font-size:16px;font-weight:var(--w-text);color:#9A948E;line-height:1.5}',
  '.rel-cr .rel-cr-i[data-d="2"]{opacity:.28}',
  '.rel-cr .rel-cr-n,.rel-cr .rel-cr-hv{display:none!important}',
  '.rel-cr .rel-cr-i[aria-pressed="true"] .rel-cr-t{color:var(--ink)}',
@@ -3203,10 +3239,11 @@ function relPopCss(){return [
  '.rel-card .rel-act1,.rel-card .rel-foot .btn.pri{width:200px;height:48px;min-height:48px;border-radius:999px;background:var(--ink);color:#fff;border:0;font-size:16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}',
  '.rel-card .rel-act1:hover{background:#000}',
  '.rel-card .rel-act1 .rel-ic{width:18px;height:18px}',
- '.rel-card .rel-res>.rel-note#relendnote{margin:6px 0 0;padding:0;background:none;border:0;box-shadow:none;font-size:13px;font-weight:400;opacity:.7;text-align:center}',
+ '.rel-card .rel-res>.rel-note#relendnote{margin:6px 0 0;padding:0;background:none;border:0;box-shadow:none;font-size:13px;font-weight:var(--w-text);opacity:.7;text-align:center}',
  '.rel-ready.rel-stage{justify-content:flex-start}',
  '.rel-hello{font-weight:500;color:var(--ink)}',
- '.rel-youre{color:var(--mid)}',
+ '.rel-youre{color:var(--mid);font-weight:var(--w-text)}',
+ '.rel-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:8px}',
  '.rel-chosen{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600;color:var(--ink)}',
  '.rel-ch{display:inline-flex;align-items:center;gap:8px}',
  '.rel-ch b{font-weight:600}',
@@ -3290,6 +3327,10 @@ function relPopCss(){return [
  '.rel-card[data-ph="run"] #relsc,.rel-card[data-ph="opening"] #relsc{position:absolute!important;left:0;top:0;width:100%;height:764px;padding:0!important;overflow:visible;pointer-events:none}',
  '.rel-card[data-ph="run"] #relsc>*,.rel-card[data-ph="opening"] #relsc>*{pointer-events:auto}',
  '.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{position:absolute;left:0;top:237px;width:798px;height:258px;margin:0;z-index:0}',
+ /* THE INTRO TAKES THE FIRST LIVE LINE'S SLOT, 21 December, his words: "that I'm letting go of, as you can see, is overlapping. That's a bug." The stage had no slot, so the centred intro sat on the pinned prompt. Same box, size and weight as a live line, so the list begins with no jump. */
+ '.rel-card[data-ph="opening"] .rel-stage{position:absolute;left:0;top:237px;width:798px;height:258px;min-height:0;margin:0;padding:0 139px;box-sizing:border-box;z-index:0}',
+ '.rel-card[data-ph="opening"] .rel-stage>.rel-speak.rel-gx{opacity:0;transition:opacity var(--t-element) var(--ease-in)}',
+ '.rel-card[data-ph="opening"] .rel-stage>.rel-speak{margin:0;font-size:24px;line-height:1.3334;font-weight:500;color:#1B1714;max-width:none;animation:relIn var(--t-element) var(--ease-out)}',
  '.rel-fs .rel-cr{--ch:258px;height:258px}',
  '.rel-card #relft{position:absolute;left:0;top:524px;width:100%;height:120px}',
  '.rel-card #relft::before{content:"";position:absolute;left:119px;top:-18px;width:560px;height:1px;background:rgba(27,23,20,.12)}',
@@ -3306,12 +3347,13 @@ function relPopCss(){return [
  '.rel-card>.rel-pr .rel-prh,.rel-card>.rel-pr .rel-prh.ref{color:#1B1714}',
  '.rel-ready.rel-stage{padding-top:0;min-height:0}',
  '.rel-hello{font-size:30px;line-height:38px;margin:20px 0 0}',
- '.rel-youre{font-size:17px;line-height:24px;margin:14px 0 0}',
- '.rel-chosen{font-size:20px;line-height:28px;min-height:28px;margin-top:4px;gap:14px}',
+ '.rel-line{margin:26px 0 0;min-height:28px}',
+ '.rel-youre{font-size:20px;line-height:28px;margin:0}',
+ '.rel-chosen{font-size:20px;line-height:28px;min-height:28px;margin:0;gap:14px}',
  '.rel-chosen .rel-dt{margin:0}',
- '.rel-ready .rel-rd{margin:58px auto 0;gap:28px}',
- '.rel-ready .rel-rd li{font-size:17px;line-height:24px;column-gap:14px;grid-template-columns:24px minmax(0,1fr)}',
- '.rel-ready .rel-rd .rel-ic{width:24px;height:24px}',
+ '.rel-ready .rel-rd{margin:74px auto 0;gap:28px}',
+ '.rel-ready .rel-rd li{font-size:17px;line-height:24px;column-gap:14px;grid-template-columns:36px minmax(0,1fr)}',
+ '.rel-ready .rel-rd .rel-ic{width:36px;height:36px;margin:-6px 0;padding:8px;box-sizing:border-box;border-radius:50%;background:#fff;border:1px solid rgba(27,23,20,.10);stroke-width:1.5}',
  '.rel-wd{margin:74px auto 0}',
  '.rel-wd b{font-size:28px}',
  '.rel-card[data-ph="rest"] .rel-stage{padding-top:20px;min-height:0}',
@@ -3337,12 +3379,15 @@ function relPopCss(){return [
  '.rel-card .rel-ask{margin-top:320px}',
  '.rel-rl.rel-wait{opacity:.5}',
  '.rel-rh .rel-ic{display:block}',
- '.rel-card[data-ph="rest"] #relsc,.rel-card[data-ph="done"] #relsc,.rel-card[data-ph="welcome"] #relsc{height:604px;flex:none}',
+ '.rel-card[data-ph="rest"] #relsc,.rel-card[data-ph="done"] #relsc,.rel-card[data-ph="welcome"] #relsc{height:604px;flex:none;max-height:calc(100vh - 208px - 2*var(--keep-h,0px));overflow-y:auto;scrollbar-width:none}',
+ '.rel-card #relsc::-webkit-scrollbar{display:none}',
+ '@media(max-height:899px){.rel-card[data-ph="welcome"] #relsc{padding-bottom:84px;box-sizing:border-box}}',
  '.rel-sd svg circle{stroke-width:1.4}',
  '.rel-sd svg circle:first-child{stroke:rgba(27,23,20,.14)}',
  '.rel-sd{color:var(--ink)}',
  '@media(max-width:830px){.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{width:100%}.rel-cr .rel-cr-i{padding:8px 40px}}',
- '@media(max-width:830px),(max-height:899px){.rel-card #relft{top:auto;bottom:76px}.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{height:min(258px,calc(100% - 451px))}}'
+ '@media(max-width:830px){.rel-card[data-ph="opening"] .rel-stage{width:100%;padding:0 40px}}',
+ '@media(max-width:830px),(max-height:899px){.rel-card[data-ph="opening"] .rel-stage{height:min(258px,calc(100% - 451px))}.rel-card #relft{top:auto;bottom:76px}.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{height:min(258px,calc(100% - 451px))}}'
 ].join('\n');}
 function relCss(){
  if(document.getElementById('rel-cr-css'))return;
@@ -3396,7 +3441,7 @@ function relCss(){
   '.rel-cr .rel-cr-pad{height:calc(var(--ch) / 2 - 26px)}',
   '.rel-cr .rel-cr-h{position:sticky;top:0;z-index:1;padding:6px 12px;background:var(--bg);',
   ' font-size:11.5px;font-weight:600;color:var(--dim);text-align:center}',
-  '.rel-cr .rel-cr-h em{font-style:normal;font-weight:400}',
+  '.rel-cr .rel-cr-h em{font-style:normal;font-weight:var(--w-text)}',
   /* NO ROW CHANGES SIZE WHEN THE MARK MOVES. The first cut set the live row
      at 17 pixels against 15. At 390 the row it left wrapped one line fewer,
      above where a person reading ahead was looking, and the browser moved the
@@ -3406,7 +3451,7 @@ function relCss(){
   '.rel-cr .rel-cr-i{display:grid;grid-template-columns:60px 1fr 60px;gap:8px;align-items:center;width:100%;',
   ' min-height:52px;padding:8px 4px;border:0;border-radius:var(--r-s);background:transparent;',
   ' color:color-mix(in oklab,var(--c,var(--ink)) 80%,var(--ink));',
-  ' font:inherit;font-size:20px;line-height:1.45;font-weight:300;letter-spacing:-.005em;text-align:center;cursor:pointer;',
+  ' font:inherit;font-size:20px;line-height:1.45;font-weight:var(--w-light);letter-spacing:-.005em;text-align:center;cursor:pointer;',
   ' opacity:.05;transform:scale(.88);',
   /* THE STEP LANDS WITH THE GLIDE. The rows changed ink on the element
      duration, 220, while the list glided on the surface duration, 320, so
@@ -3482,7 +3527,7 @@ function relCss(){
      release to reframe and back, and arrives on the element duration. */
   '.rel-pr{margin:2px auto 10px;max-width:540px;min-height:4.4em;text-align:center}',
   '.rel-pr span{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--dim);margin-bottom:4px}',
-  '.rel-pr b{display:block;font-size:18px;line-height:1.5;font-weight:400;color:var(--ink);text-wrap:balance}',
+  '.rel-pr b{display:block;font-size:18px;line-height:1.5;font-weight:var(--w-text);color:var(--ink);text-wrap:balance}',
   '.rel-pr.in{animation:relIn var(--t-element) var(--ease-out)}',
   '@keyframes relIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}',
   /* ============================================================
@@ -3510,7 +3555,7 @@ function relCss(){
   '.rel-gc .rel-gi[data-d="2"]{opacity:.16;transform:scale(.91)}',
 
   '.rel-gc .rel-gi:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}',
-  '.rel-gi .rel-gi-t{font-size:20px;line-height:1.4;font-weight:300;max-width:520px;text-wrap:balance;',
+  '.rel-gi .rel-gi-t{font-size:20px;line-height:1.4;font-weight:var(--w-light);max-width:520px;text-wrap:balance;',
   ' display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
   '.rel-gi .rel-gi-s{font-size:12.5px;color:var(--dim);max-width:460px;line-height:1.45}',
   /* the names wrap as words, never as a clipped run: at 390 five addresses
@@ -3552,7 +3597,7 @@ function relCss(){
      still. Reduced motion takes the place and not the ease.
      ============================================================ */
   '.rel-cl{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0 6px;min-height:150px;justify-content:center}',
-  '.rel-cl .rel-cl-i{max-width:520px;font-size:15px;line-height:1.5;font-weight:300;color:var(--ink);opacity:.05;transform:scale(.9);',
+  '.rel-cl .rel-cl-i{max-width:520px;font-size:15px;line-height:1.5;font-weight:var(--w-light);color:var(--ink);opacity:.05;transform:scale(.9);',
   ' transition:opacity var(--t-element) var(--ease-out),transform var(--t-element) var(--ease-out)}',
   '.rel-cl .rel-cl-i[data-d="0"]{opacity:1;transform:none;font-size:22px}',
   '.rel-cl .rel-cl-i[data-d="1"]{opacity:.46;transform:scale(.95)}',
@@ -3581,7 +3626,7 @@ function relCss(){
   ' .rel-gi .rel-gi-t{font-size:18px}',
   ' .rel-cl .rel-cl-i[data-d="0"]{font-size:19px}}',
   '@media (prefers-reduced-motion:reduce){.rel-cr .rel-cr-i,.rel-gc .rel-gi,.rel-cl .rel-cl-i,.rel-sd #relsetd{transition:none}',
-  ' .rel-pr.in{animation:none}}',
+  ' .rel-pr.in,.rel-card[data-ph="opening"] .rel-stage>.rel-speak{animation:none}}',
   /* WHAT CHANGED. Five answers in one pressed group that wraps, so at 390 they
      fold onto two rows inside the card rather than running out of it. */
   '.rel-ask{margin:14px 0 8px;text-align:left}',
@@ -3683,7 +3728,7 @@ function relCss(){
   ' padding:12px 24px calc(20px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 62%,transparent)}',
   '.rel-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:min(52vh,500px)}',
   '.rel-fs .rel-human,.rel-fs .rel-stage>.rel-speak{font-size:clamp(22px,2.1vw,30px);line-height:1.5;margin:22px auto;',
-  ' min-height:0;max-width:680px;color:var(--ink);font-weight:300;text-wrap:balance}',
+  ' min-height:0;max-width:680px;color:var(--ink);font-weight:var(--w-light);text-wrap:balance}',
   '.rel-ready .rel-rd{list-style:none;padding:0;display:flex;flex-direction:column}',
   '.rel-ready .rel-rd li{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;column-gap:16px;',
   ' font-size:18px;line-height:1.45;color:var(--ink);text-align:left}',
@@ -3728,7 +3773,7 @@ function relCss(){
   '.rel-lr-m{display:flex;flex-direction:column;gap:3px;width:100%}',
   '.rel-lr-L .rel-lr-m{align-items:flex-end}.rel-lr-R .rel-lr-m{align-items:flex-start}',
   '.rel-lr-l{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--dim)}',
-  '.rel-lr-n{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:26px;font-weight:400;line-height:1.1;color:var(--ink)}',
+  '.rel-lr-n{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:26px;font-weight:var(--w-text);line-height:1.1;color:var(--ink)}',
   /* the bars grow outward from the list, so the two sides open like a pair */
   '.rel-lr-b{display:block;width:100%;height:3px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--ink) 10%,transparent)}',
   '.rel-lr-b i{display:block;height:100%;background:var(--accent);transform:scaleX(var(--p,0));',
@@ -3783,7 +3828,7 @@ function relCss(){
   '.rel-lrw .rel-lr{opacity:1}',
   '.rel-rs-f{display:flex;flex-direction:column;align-items:center;gap:2px}',
   '.rel-rs-l{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--dim)}',
-  '.rel-rs-n{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:34px;font-weight:400;line-height:1.1;color:var(--ink)}',
+  '.rel-rs-n{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:34px;font-weight:var(--w-text);line-height:1.1;color:var(--ink)}',
   '.rel-rs-u{font-size:13px;color:var(--mid)}.rel-rs-w{font-size:12px;color:var(--dim)}',
   '.rel-seats{display:flex;flex-direction:column;gap:6px;max-width:440px;margin:14px auto 0}',
   '.rel-seat{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;padding:9px 14px;text-align:left;',
@@ -3792,7 +3837,7 @@ function relCss(){
   '.rel-seat-w{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--ink)}.rel-seat-w i{font-style:normal;color:var(--dim)}',
   '.rel-seat-p{grid-column:1/-1;font-size:12px;color:var(--dim)}',
   '.rel-why{max-width:560px;margin:12px auto}.rel-why .rel-gi-a{justify-content:center;margin-top:6px}',
-  '.rel-why-t{font-size:16px;line-height:1.5;font-weight:300;color:var(--ink);text-wrap:balance}',
+  '.rel-why-t{font-size:16px;line-height:1.5;font-weight:var(--w-light);color:var(--ink);text-wrap:balance}',
   '.rel-why-t em{display:block;margin-top:2px;font-style:normal;font-size:12px;color:var(--dim)}',
   '.rel-res .rel-ask{width:100%;text-align:center}.rel-res .rel-ask .seg{justify-content:center}',
   '.rel-res .rel-ask .rel-act{justify-content:center}',
@@ -4701,12 +4746,24 @@ function relReviewedSound(voiced,onHalt){
    opts, optional, {voice}: with it the session sounds (relReviewedSound), and
    speaks only when voice is true. Without it, silent, as every caller before
    4 December was. */
+/* THE POP-UP'S OPEN AND CLOSE (css in shell/head.html, rel-enter and rel-leave). In sets rel-enter only on the
+   frame the pop-up goes from hidden to shown, so a redraw inside it never replays the rise. Out lets the
+   200 ms close play, then hides and empties exactly as relRender always did. */
+function relPopIn(h){
+ var again=h.classList.contains('rel-leave'); clearTimeout(h._lv); h.classList.remove('rel-leave');
+ if(h.style.display!=='flex'||again){h.classList.add('rel-enter'); clearTimeout(h._en); h._en=setTimeout(function(){h.classList.remove('rel-enter');},420);}}
+function relPopHide(h){h.style.display='none';h.innerHTML='';h.classList.remove('rel-qpop','rel-leave','rel-enter');document.body.classList.remove('rel-on');}
+function relPopOut(h){
+ if(h.style.display!=='flex'||h.classList.contains('rel-leave')){if(h.style.display!=='flex')relPopHide(h);return;}
+ relReviewedUnview(); /* the surface is as good as gone the moment the close begins */
+ h.classList.remove('rel-enter'); h.classList.add('rel-leave');
+ h._lv=setTimeout(function(){if(RUN.open){h.classList.remove('rel-leave');return;}relPopHide(h);},210);}
 function relReviewedOpen(handle,onEnd,opts){
  var h=document.getElementById('rel');
  if(!h||!RUN.open||RUN.phase!=='idle'||RUN.quickLimit==null||REL_REVIEWED_HOST||!handle||!handle.ok)return null;
  var voiced=!!(opts&&opts.voice===true);
  relReviewedUnview(); relCss();
- h.style.display='flex'; h.classList.remove('rel-qpop'); document.body.classList.add('rel-on');
+ relPopIn(h); h.style.display='flex'; h.classList.remove('rel-qpop'); document.body.classList.add('rel-on');
  h.innerHTML=relQrShell(voiced);
  var surface=document.getElementById('relqr');
  /* an Audiobook pause the voice asked for is the same pause the button makes,
@@ -4999,7 +5056,7 @@ function relResults(){
   +'You released '+(t.said+t.put)+(t.said+t.put===1?' line.':' lines.')+'</div>'
   +'<div class="rel-hope">We hope you feel lighter and brighter today!</div>'
   /* ENDED EARLY, said under the hero in one quiet line, real counts only; a finished run prints nothing here */
-  +relEndNote();
+  +relEndNote()+(typeof qrMarkClosing==='function'?qrMarkClosing():'');
  if((RUN.log||[]).length)out+='<div class="rel-rel"><div class="rel-relh">Released</div>'
   +RUN.log.map(function(x){
    return '<div class="rel-relr" style="--c:'+esc(seatCol(x.band))+'"><span class="rel-seatd rel-seatd-s" aria-hidden="true">'+relSeatMark(x.band,16)+'</span>'
@@ -5161,7 +5218,7 @@ function relChipsHtml(at,pr){
  return REL_SIX.map(function(w,i){
   return (i?'<i class="rel-dt" aria-hidden="true"></i>':'')+'<span class="rel-chip'+(i===lit?' on':(lit>=0&&i>lit?' next':''))+'">'+esc(w)+'</span>';}).join('');}
 function relPrHtml(at,pr){
- return '<span class="rel-prh" aria-hidden="true">'+(pr.truth?'And now, reframe.':'I am letting go of')+'</span>'
+ return '<span class="rel-prh" aria-hidden="true">'+(pr.truth?'And now, reframe.':'I am releasing')+'</span>'
   +'<div class="rel-chips" aria-hidden="true">'+relChipsHtml(at,pr)+'</div>'
   +'<b class="rel-sr">'+esc(pr.text)+'</b><span class="rel-sr">'+esc(pr.half)+'</span>';}
 function relChipSync(at,pr){
@@ -5205,8 +5262,8 @@ function relRender(){
  /* the tone first, so the switch below prints what is sounding now */
  relTone();
  var h=document.getElementById('rel'); if(!h)return;
- if(!RUN.open){h.style.display='none';h.innerHTML='';h.classList.remove('rel-qpop');document.body.classList.remove('rel-on');return;}
- h.style.display='flex'; h.classList.remove('rel-qpop');
+ if(!RUN.open){relPopOut(h);return;}
+ relPopIn(h); h.style.display='flex'; h.classList.remove('rel-qpop');
  /* NO FRAME, round QM: the app is out of the picture while the release is up,
     not dimmed behind it, and the compositor stops drawing a Field nobody can
     see. The onboarding stage does the same with body.ob-on. */
@@ -5245,7 +5302,7 @@ function relRender(){
   out=relShell({ph:'opening',col:col0,foot:endBtn,
    rails:relRails(cts0,null,false),
    pre:'<div id="relhd">'+relAddrRow(at1,sq1)+'</div>'
-    +'<div class="rel-pr in" id="relpr" data-k="'+esc(pr0.half)+'">'+relPrHtml(at1,pr0)+'</div>',
+    +(relGuidedNow()?'':'<div class="rel-pr in" id="relpr" data-k="'+esc(pr0.half)+'">'+relPrHtml(at1,pr0)+'</div>'),
    body:'<div class="rel-stage"><div class="rel-speak">'+esc(st.text)+'</div></div>'
     +'<div id="relft">'+relRunDial()+'</div>'});
  } else if(RUN.phase==='run'){
@@ -5284,7 +5341,7 @@ function relRender(){
    out=relShell({ph:'run',cls:'rel-running',col:c,foot:foot,
     rails:relRails(cts,ch[0],truth),
     pre:'<div id="relhd">'+plate+'</div>'
-     +'<div class="rel-pr in'+(pr.truth?' ref':'')+'" id="relpr" data-k="'+esc(pr.half)+'">'+prH+'</div>',
+     +'<div class="rel-pr'+(RUN.fromOpen?'':' in')+(pr.truth?' ref':'')+'" id="relpr" data-k="'+esc(pr.half)+'">'+prH+'</div>',
     body:'<div class="rel-mid">'+relCar(sp)+'</div><div id="relft">'+info+'</div>'});}
  } else if(relResting()){
   /* THE REST, on the screen the list ran on: his closing said on the column,
@@ -5445,7 +5502,7 @@ function relRender(){
  if((b=document.getElementById('relqrgo')))b.onclick=function(){
   var r=RUN.qrReady; if(!r||r.going||typeof qrGo!=='function')return;
   if(typeof sfx==='function')sfx('begin',true);
-  qrGo(r.text,r.ids,r.limit,r.total);};
+  qrGo(r.text,r.ids,r.limit,r.total,r.marks);};
  /* RERUN THESE, the empty card's first press: the rerun plan for what is
     picked, or for the heaviest addresses already opened when nothing picked
     is (relRerunPick), and the run begins on the same press. relMode narrows

@@ -1024,6 +1024,94 @@ function srcNext(dims,asked,askable){
  return pool.slice().sort(function(x,y){return a.lastIndexOf(x)-a.lastIndexOf(y);})[0];}
 
 /* ============================================================
+   THE ANGLE, 22 December, owner ruling: "CQ is curious, pulls threads, asks
+   from multiple angles, tease out the different ways people describe things
+   through experiences and through overjoyous ones, also looking for
+   jouissance, building a full picture of BOTH charges." srcNext picks which
+   of three dimensions is still open, in one fixed order, so every story got
+   the same three questions and no question about the good. srcAngle picks the
+   SIDE to come at a detail from, over all nine open dimensions, and never the
+   side it came from last.
+
+   WHAT IT RETURNS. {angle, dim, topic} or null. The topic is a few words the
+   server turns into a question in its own voice, the way srcModelTopic's hint
+   already is, never a sentence to read out. null means ask nothing:
+     the reply before this one asked, or they passed, or they are upset, or
+     the text is the safety door.
+   THE ORDER. The angles whose dimension is open, in srcDims's own order, then
+   contrast, which fits any story. A side already used is last in the line, the
+   one used longest ago first, so every fitting side is used before one repeats,
+   and the last side used is never picked while another is left.
+   WHAT JUMPS THE LINE. A light word caught: joy first, because a person who
+   lit up is asked what made it good and not hunted for a problem in it. A
+   good thing overdone (over): contrast, what came after. Three weights and no
+   light: the opposite or the joy, so the talk is not one colour.
+   WHAT IS OFF THE TABLE. After a loss in this talk, joy and opposite: asking
+   when it was easy to someone who has just lost someone is the failure the
+   gate holds. Body waits for srcPlaceReady's yes (o.bodyReady), family until
+   they have said a family word.
+   asked is the angle names used so far, in order. Pure; reads the text. */
+var SRC_ANGLE_DIM={moment:['trigger','behaviour'],person:['contact'],body:['body'],first:['belief'],
+ family:['belief'],opposite:['goal'],repeat:['prediction'],joy:['feeling'],words:['meaning'],contrast:[]};
+var SRC_ANGLE_ORDER=['moment','person','joy','body','repeat','first','family','words','opposite','contrast'];
+var SRC_ANGLE_TOPIC={
+ moment:['how it started','what they did next'],
+ person:['who was there','what {who} did'],
+ body:['where they felt it'],
+ first:['the first time'],
+ family:['who else in the family does it'],
+ opposite:['when it was the other way'],
+ repeat:['where else it happens'],
+ joy:['the best part','when they last felt fully alive'],
+ words:['another word for {word}'],
+ contrast:['just before','what came after']};
+function srcAngleLoss(text,hits){
+ var src=normMap(text).s;
+ if(LIGHT_LOSS.some(function(w){return src.indexOf(' '+w+' ')>=0;}))return true;
+ return hits.some(function(h){return /^my \w+ passed$/.test(h.t)||/^(lost my|miss my|missing my) /.test(h.t);});}
+function srcAngle(text,asked,o){
+ o=o||{}; var t=String(text||'');
+ if(!t.trim()||o.prevAsked||o.upset||o.passed||srcSafe(t))return null;
+ var dims=srcDims(t), p=parseStory(t), light=p.light||[], src=normMap(t).s;
+ var weights=p.hits.filter(function(h){return h.band&&h.band!=='coherent';}).length;
+ var loss=srcAngleLoss(t,p.hits), a=(asked||[]).filter(function(k){return SRC_ANGLE_DIM[k]!==undefined;});
+ var family=LEXKIN.some(function(k){return src.indexOf(' '+k+' ')>=0;})||/ (family|parents|siblings) /.test(src);
+ var sp=srcSpot(t), who=o.who||(sp&&sp.kind==='who'?sp.words.toLowerCase():'');
+ var word=o.word||(light[0]&&light[0].t)||((p.hits.filter(function(h){return h.kind==='word';})[0]||{}).t)||'';
+ function fits(k){
+  if(loss&&(k==='joy'||k==='opposite'))return false;
+  if(k==='body'&&!o.bodyReady)return false;
+  if(k==='family'&&!family)return false;
+  if(k==='words'&&!word)return false;
+  return true;}
+ var openDims=dims.open.length?dims.open:SRC_DIM_ORDER;
+ var pool=SRC_ANGLE_ORDER.filter(function(k){
+  if(!fits(k))return false;
+  var d=SRC_ANGLE_DIM[k];
+  return !d.length||d.some(function(x){return openDims.indexOf(x)>=0;});});
+ if(!pool.length)pool=SRC_ANGLE_ORDER.filter(fits);
+ var jump=[];
+ if(light.length)jump.push(light.some(function(i){return i.over;})?'contrast':'joy');
+ else if(weights>=3)jump.push('opposite','joy');
+ var last=a[a.length-1];
+ var fresh=pool.filter(function(k){return a.indexOf(k)<0;});
+ var stale=pool.filter(function(k){return a.indexOf(k)>=0;})
+  .sort(function(x,y){return a.lastIndexOf(x)-a.lastIndexOf(y);});
+ var line=jump.filter(function(k){return pool.indexOf(k)>=0||k==='contrast'&&fits(k);})
+  .concat(fresh,stale);
+ var seen={}, pick=null;
+ for(var i=0;i<line.length;i++){
+  var k=line[i]; if(seen[k])continue; seen[k]=1;
+  if(k===last&&line.some(function(x){return x!==last;}))continue;
+  if(k===last)continue;
+  pick=k;break;}
+ if(!pick)return null;
+ var uses=a.filter(function(k){return k===pick;}).length, tp=SRC_ANGLE_TOPIC[pick];
+ var ok=tp.filter(function(x){return (x.indexOf('{who}')<0||who)&&(x.indexOf('{word}')<0||word);});
+ var topic=(ok[uses%ok.length]||tp[0]).replace('{who}',who).replace('{word}',word);
+ return {angle:pick, dim:SRC_ANGLE_DIM[pick][0]||null, topic:topic};}
+
+/* ============================================================
    WHAT SOURCE AI ASKED, KEPT WITH THE ENTRY, 20.H5. Every Source AI state
    was page memory and went at commit, so nothing could ever say what was
    asked about which entry, or whether the person moved on from it.

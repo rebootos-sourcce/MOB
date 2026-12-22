@@ -30,7 +30,7 @@
    An example profile cannot write (showOnly), so its captures are read from the entries
    its own row carries (PEOPLE[...].jr, engine/data/people.js), through the same sniffer.
    ============================================================ */
-var JR3={out:{},cache:{},fold:{'st-integrity':true},line:''};
+var JR3={out:{},cache:{},fold:{'st-integrity':true},line:'',mk:{},pop:null};
 /* the words a sentence can name, and what each files under. Tag, then the words. */
 var J3_TAGS=[
  ['Mother',['mother','mom','mum','mama','mommy','mummy']],
@@ -63,6 +63,29 @@ function j3Col(band){
 /* white lettering on the dark seats, ink on the light ones (the comp's rule: Root and Crown) */
 function j3Light(band){return band==='Root'||band==='Crown'||band==='3rd Eye';}
 function j3Cap(s){s=String(s||'').trim();return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+/* THE FEELINGS A PERSON CAN MARK, 21 December, owner ruling (Journal Today merged with Imprints). A charge
+   the sniffer reads, the plain word for it, and the seat it files at. The word is the one the mock-up's
+   chips carry: Ashamed, Scared, Angry, Tired, Sad. The seat is PATHSEAT's own, so a feeling the person
+   picks by hand lands where the engine would have put the word. */
+var J3_FEEL=[['shame','Ashamed'],['fear','Scared'],['anger','Angry'],['apathy','Tired'],['sadness','Sad'],
+ ['anxiety','Anxious'],['silence','Unheard'],['doubt','Doubtful'],['separation','Disconnected'],['disgust','Disgusted']];
+var J3_CH2F={grief:'sadness',sad:'sadness',guilt:'shame',pride:'shame'};
+var J3_FET2CH={Shame:'shame',Fear:'fear',Anger:'anger',Apathy:'apathy',Sad:'sadness',Anticipation:'anxiety',Disgust:'disgust'};
+function j3FeelLabel(ch){ for(var i=0;i<J3_FEEL.length;i++)if(J3_FEEL[i][0]===ch)return J3_FEEL[i][1]; return ''; }
+function j3FeelBand(ch){ var k=typeof PATHSEAT!=='undefined'?PATHSEAT[ch]:null; return k&&typeof K2BAND!=='undefined'?K2BAND[k]:null; }
+/* every mark of one sentence that names a feeling: the feeling, the 0 to 10 the engine read (marksOf's score,
+   null when the word carried none), the words it is about (subjectOf, verbatim) and where each sits in
+   the sentence. A mark that names no feeling (a pattern phrase like "keep thinking about") is not here. */
+function j3Marks1(sent,mk){
+ var out=[];
+ mk.forEach(function(m){
+  var ch=m.charge||J3_FET2CH[m.fet]||null; if(J3_CH2F[ch])ch=J3_CH2F[ch];
+  if(!ch||!j3FeelLabel(ch))return;
+  var sj=null; try{ sj=(typeof subjectOf==='function')?subjectOf(sent,m):null; }catch(e){ sj=null; }
+  out.push({charge:ch, feeling:j3FeelLabel(ch), band:m.bn||j3FeelBand(ch), word:sent.slice(m.s,m.e), s:m.s, e:m.e,
+   mod:m.modw||null, ms:(m.modS!=null?m.modS:null), me:(m.modE!=null?m.modE:null),
+   score:(m.score==null?null:m.score), subject:sj?{s:sj.s,e:sj.e,text:sj.text}:null});});
+ return out;}
 /* one sentence read alone. Cached by its text, because every keystroke repaints the plate. */
 function j3Read(sent){
  if(JR3.cache[sent])return JR3.cache[sent];
@@ -81,7 +104,7 @@ function j3Read(sent){
   try{ if(typeof sniffLaws==='function')sniffLaws(sent).forEach(function(x){laws[x.law]=1;}); }catch(e){}
   mk.forEach(function(m){ if(m.originCat)pats[m.originCat]=1; });
   var seats={}; mk.forEach(function(m){seats[m.bn]=1;});
-  out={ok:true, band:top.bn, emo:emo, words:words, cap:j3Cap(words[0]), tags:j3Tags(sent),
+  out={ok:true, marks:j3Marks1(sent,mk), band:top.bn, emo:emo, words:words, cap:j3Cap(words[0]), tags:j3Tags(sent),
    seats:Object.keys(seats), gates:Object.keys(gates), laws:Object.keys(laws), pats:Object.keys(pats)};}
  JR3.cache[sent]=out; return out;}
 /* the day a group is filed under, from how many days ago the entry was */
@@ -119,28 +142,192 @@ function j3Counts(caps){
 var J3_CNT=null;
 function j3Count(kind,key){ if(!J3_CNT)J3_CNT=j3Counts(j3Captures()); return (J3_CNT[kind]&&J3_CNT[kind][key])||0; }
 var J3_CLOSE='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-/* THE PLATE. Paints the list into the imprints box (#stimps), through stListPaint. */
+/* THE TODAY COLUMN, 21 December, owner ruling: "merge the today with the imprint. So imprints will just be
+   today ... it should also capture the story, kind of core theme, like highlight, bold. Voice small and
+   ashamed. Tired of asking family permission to live." One column, today's sentences only, painted into the
+   imprints box (#stimps) through stListPaint. In each sentence, in the seat's colour: the feeling bold on an
+   underline band, the degree word bold with a dotted underline fused to it, and what it is about (the
+   person's own words, verbatim) semibold on a soft wash. Tap a marked word and one pop-up opens with
+   Feeling, How much (0 to 10) and About. Nothing here is typed by us: the feeling, the number and the words
+   are the engine's reading (marksOf, subjectOf) until the person changes them, and then theirs win. */
+function j3Today(){ return j3Captures().filter(function(p){return !p.ago;}).sort(function(a,b){return a.s-b.s;}); }
+/* what the person has set on one mark of one sentence. key is 'm0','m1'... or 'h' for a feeling put on by hand */
+function j3Ed(sent,key){ var e=JR3.mk[sent]; return (e&&e[key])||null; }
+function j3EdSet(sent,key,field,val){
+ var e=JR3.mk[sent]||(JR3.mk[sent]={}), k=e[key]||(e[key]={}); k[field]=val; }
+function j3Has(o,f){ return !!o&&Object.prototype.hasOwnProperty.call(o,f); }
+/* THE MARKS OF A CARD AS THEY STAND NOW: the engine's reading, each field overridden by what the person set.
+   The number is the engine's score rounded to a whole step (what the row shows selected), or blank: never a
+   default (rule 6). */
+function j3Eff(p){
+ var out=[], r=p.r;
+ (r.marks||[]).forEach(function(m,i){
+  var ed=j3Ed(p.text,'m'+i), ch=j3Has(ed,'charge')?ed.charge:m.charge;
+  var score=j3Has(ed,'score')?ed.score:(m.score==null?null:Math.round(m.score));
+  var subj=j3Has(ed,'subject')?ed.subject:(m.subject?m.subject.text:'');
+  var edited=!!ed&&(j3Has(ed,'charge')||j3Has(ed,'score')||j3Has(ed,'subject'));
+  out.push({key:'m'+i, idx:i, charge:ch, feeling:j3FeelLabel(ch), band:j3Has(ed,'charge')?j3FeelBand(ch):(m.band||j3FeelBand(ch)),
+   score:score, subject:subj, m:m, hand:false, edited:edited, chargeSet:j3Has(ed,'charge'), subjSet:j3Has(ed,'subject')});});
+ var h=j3Ed(p.text,'h');
+ if(h&&h.charge)out.push({key:'h', idx:-1, charge:h.charge, feeling:j3FeelLabel(h.charge), band:j3FeelBand(h.charge), score:j3Has(h,'score')?h.score:null,
+   subject:j3Has(h,'subject')?h.subject:'', m:null, hand:true, edited:true, chargeSet:true, subjSet:true});
+ return out;}
+/* the sentence with its marks drawn in it. Each letter is plain, about (1), the degree word (2) or the feeling (3);
+   a higher one wins where two meet. The About words are marked where the person's own words (or what they typed
+   that is also in the sentence) stand. */
+function j3Paint(p,marks){
+ var t=p.text, n=t.length, cls=new Array(n), who=new Array(n), i, k;
+ for(i=0;i<n;i++){cls[i]=0;who[i]=-1;}
+ function put(a,b,c,w){ for(var x=Math.max(0,a);x<Math.min(n,b);x++){ if(c>=cls[x]){cls[x]=c;who[x]=w;} } }
+ marks.forEach(function(m,mi){
+  var sj=m.subject, at=-1;
+  if(sj){
+   if(!m.subjSet&&m.m&&m.m.subject){ put(m.m.subject.s,m.m.subject.e,1,mi); }
+   else { at=t.toLowerCase().indexOf(String(sj).toLowerCase()); if(at>=0)put(at,at+sj.length,1,mi); } } });
+ marks.forEach(function(m,mi){
+  if(!m.m)return;
+  if(m.m.ms!=null){ put(m.m.ms,m.m.me,2,mi);
+   /* fused: the space between the degree word and the feeling carries the dotted line across */
+   if(/^\s+$/.test(t.slice(m.m.me,m.m.s)))put(m.m.me,m.m.s,2,mi); }
+  put(m.m.s,m.m.e,3,mi); });
+ var o='', a=0;
+ while(a<n){
+  var b=a; while(b<n&&cls[b]===cls[a]&&who[b]===who[a])b++;
+  var seg=esc(t.slice(a,b)), c=cls[a], w=who[a];
+  if(c&&w>=0){
+   var mk=marks[w], col=j3Col(mk.band);
+   var kind=c===3?'fl':c===2?'md':'sj';
+   o+='<span class="j3-w j3-'+kind+'" role="button" tabindex="0" data-mk="'+esc(mk.key)+'" style="--c:'+esc(col)+'">'+seg+'</span>';
+  } else o+=seg;
+  a=b; }
+ return o;}
+function j3CardHtml(p){
+ var marks=j3Eff(p), isNew=!ST_SEEN[p.id];
+ var o='<div class="j3-card'+(isNew?' new':'')+'" data-j3="'+esc(p.id)+'">';
+ o+='<p class="j3-tx">'+j3Paint(p,marks)+'</p><div class="j3-meta2">';
+ marks.forEach(function(m){
+  var col=j3Col(m.band);
+  o+='<span class="j3-fc'+(j3Light(m.band)?' lt':'')+'" role="button" tabindex="0" data-mk="'+esc(m.key)+'" style="--c:'+esc(col)+'" title="'+esc(m.feeling)+(m.score!=null?', '+m.score+' out of 10':'')+'">'
+   +'<i></i>'+esc(m.feeling)+(m.score!=null?'<b>'+m.score+'</b>':'')+'</span>';});
+ if(!marks.length)o+='<span class="j3-nofc">no feeling marked</span>';
+ p.r.tags.forEach(function(t){ o+='<span class="j3-tag" title="What it is about: '+esc(t)+'.">'+esc(t)+'</span>'; });
+ o+='<span class="j3-sp"></span>';
+ if(!marks.length)o+='<span class="j3-plus" role="button" tabindex="0" data-mk="h" aria-label="Mark a feeling" title="Mark a feeling">+</span>';
+ o+='<span class="j3-kill" role="button" tabindex="0" aria-label="Throw out this sentence" title="Throw it out. It will not be banked.">'+J3_CLOSE+'</span>';
+ return o+'</div></div>';}
+var J3_EMPTY='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></svg>';
+/* THE PLATE. Paints today's cards into the imprints box (#stimps), through stListPaint. */
 function j3Plate(hd,box){
  var caps=j3Captures(); J3_CNT=j3Counts(caps);
  hd.textContent='';
- if(!caps.length){
-  box.innerHTML='<p class="j3-none">'+(showOnly()?'Nothing written on this example.':'What you write or say is gathered here before it is banked.')+'</p>';
-  ST_SEEN={}; return; }
- var o='', day=null, seen={};
- caps.sort(function(a,b){return a.ago-b.ago;});
- caps.forEach(function(p){
-  var dn=j3DayName(p.ago);
-  if(dn!==day){ o+='<div class="j3-day">'+esc(dn)+'</div>'; day=dn; }
-  var col=j3Col(p.r.band), emo=p.r.emo, ic=j3Ic(emo&&JR3_IC[emo]?emo:p.r.band,19), isNew=!ST_SEEN[p.id]; seen[p.id]=1;
-  var tip=(emo?emo+', held in the '+p.r.band:'Held in the '+p.r.band)+'. CQ heard it in: \u201C'+p.text+'\u201D';
-  o+='<div class="j3-cap'+(isNew?' new':'')+'" data-j3="'+esc(p.id)+'" title="'+esc(tip)+'">'
-   +'<div class="j3-chip'+(j3Light(p.r.band)?' lt':'')+'" style="background:'+col+'">'
-   +'<span class="j3-dk">'+ic+'</span><span class="j3-ph">'+esc(p.r.cap)+'</span>'
-   +'<span class="j3-kill" role="button" tabindex="0" aria-label="Throw out: '+esc(p.r.cap)+'" title="Throw it out. It will not be banked.">'+J3_CLOSE+'</span></div>'
-   +(p.r.tags.length?'<div class="j3-meta">'+p.r.tags.map(function(t){
-     return '<span class="j3-tag" title="What it is about: '+esc(t)+'.">'+esc(t)+'</span>';}).join('')+'</div>':'')
-   +'</div>';});
- ST_SEEN=seen; box.innerHTML=o;}
+ var today=j3Today();
+ if(!today.length){
+  box.innerHTML='<div class="j3-none"><span class="j3-ng" aria-hidden="true">'+J3_EMPTY+'</span><span>Nothing said yet.</span></div>';
+  ST_SEEN={}; j3DockSync(today); return; }
+ var o='', seen={};
+ today.forEach(function(p){ o+=j3CardHtml(p); seen[p.id]=1; });
+ ST_SEEN=seen; box.innerHTML=o; j3DockSync(today);}
+/* Generate (and Bank, which stfull's own gate keeps) wait for a feeling: one card with one marked, at 40% till then */
+function j3DockSync(today){
+ var g=document.getElementById('j3gen'); if(!g)return;
+ var has=(today||j3Today()).some(function(p){return j3Eff(p).length>0;});
+ g.disabled=!has; g.setAttribute('aria-disabled',String(!has)); }
+/* EVERY MARK ON TODAY'S CARDS THAT NAMES A FEELING, as the person has it now, and the words that stand for them.
+   The words are the person's own, letter for letter, wherever they can be: from the degree word or the feeling
+   to the end of what it is about when the two sit together in the sentence ("really tired of asking my family
+   for permission to live"), or the subject's own stretch to the feeling's end ("voice small and feel ashamed").
+   When the person changed the feeling or the About, or the stretch is long (over sixty letters), it is the feeling's name and the
+   About words joined by a dash. Never a sentence of ours. */
+function j3MarkWords(p,m){
+ var t=p.text, f=m.m;
+ var sj=(!m.subjSet&&f&&f.subject)?f.subject:null;
+ if(f&&!m.chargeSet&&(!m.subject||sj)){
+  var a=(f.ms!=null?f.ms:f.s), b=f.e;
+  if(sj){ if(sj.s>=f.e)b=sj.e; else if(sj.e<=a)a=sj.s; }
+  var w=t.slice(a,b).replace(/[\s.!?;:,]+$/,'');
+  if(w&&w.length<=60)return w; }
+ var name=(f&&!m.chargeSet?(f.ms!=null?t.slice(f.ms,f.e):f.word):m.feeling.toLowerCase());
+ return name+(m.subject?' \u2014 '+m.subject:'');}
+function j3Marks(){
+ var items=[], texts=[];
+ j3Today().forEach(function(p){
+  var parts=[];
+  j3Eff(p).forEach(function(m){
+   if(!m.feeling)return;
+   items.push({feeling:m.feeling, score:m.score, subject:m.subject||'', band:m.band||''});
+   parts.push(j3MarkWords(p,m)); });
+  if(parts.length)texts.push(parts.join('; ')); });
+ return {marks:items, text:texts.join('; ')};}
+/* GENERATE. Opens the centred Quick release pop-up (qpgRun, ui/quickrelease.js) on the bold words, the feeling,
+   the person's own 0 to 10 and what it is about riding with them. Bank (stCommit) puts the same marks on the Quick
+   page for later (j3BankApply). */
+function j3Generate(){
+ var mk=j3Marks(); if(!mk.marks.length||!mk.text)return false;
+ if(typeof qpgRun!=='function')return false;
+ QPG.text=mk.text; QPG.marks=mk.marks; QPG.marksText=mk.text;
+ qpgRun(mk.text,mk.marks,null); return true;}
+/* BANK: what stCommit carried off the Journal is held for the Quick page, where it prefills the box and the
+   press that follows carries the score. Held in this session only. */
+function j3BankMarks(){ return j3Marks(); }
+function j3BankApply(mk){
+ if(!mk||!mk.marks.length||!mk.text||typeof QPG==='undefined')return;
+ QPG.text=mk.text; QPG.marks=mk.marks; QPG.marksText=mk.text;
+ var box=document.getElementById('qpg-text'); if(box)box.value=mk.text; }
+
+/* THE POP-UP. One, for the mark tapped: Feeling (chips), How much (0 to 10, the engine's own prefilled and blank
+   when it has none), About (editable, the verbatim words prefilled). A change applies on the tap or the key,
+   with nothing to confirm; Esc or a tap outside closes it. */
+function j3PopClose(){
+ var el=document.getElementById('j3pop'); if(el)el.remove();
+ JR3.pop=null; document.removeEventListener('mousedown',j3PopOut,true); document.removeEventListener('keydown',j3PopKey,true); }
+function j3PopOut(e){ var el=document.getElementById('j3pop'); if(el&&!el.contains(e.target)&&!(e.target.closest&&e.target.closest('.j3-w,.j3-fc,.j3-plus')))j3PopClose(); }
+function j3PopKey(e){ if(e.key==='Escape'){ e.preventDefault(); j3PopClose(); } }
+function j3PopFind(){
+ var pp=JR3.pop; if(!pp)return null;
+ var card=j3Today().filter(function(c){return c.text===pp.text;})[0]; if(!card)return null;
+ var marks=j3Eff(card), m=marks.filter(function(x){return x.key===pp.key;})[0]||null;
+ return {card:card,mark:m}; }
+function j3PopHtml(f){
+ var m=f.mark||{charge:'',score:null,subject:'',key:JR3.pop.key};
+ var o='<div class="j3-pl">Feeling</div><div class="j3-chips">';
+ J3_FEEL.forEach(function(x){ o+='<button type="button" class="j3-ch'+(m.charge===x[0]?' on':'')+'" data-f="'+x[0]+'" aria-pressed="'+(m.charge===x[0])+'">'+esc(x[1])+'</button>'; });
+ o+='</div><div class="j3-pl">How much</div><div class="j3-nums" role="group" aria-label="How much, 0 to 10">';
+ for(var i=0;i<=10;i++)o+='<button type="button" class="j3-nb'+(m.score===i?' on':'')+'" data-n="'+i+'" aria-pressed="'+(m.score===i)+'">'+i+'</button>';
+ o+='</div><div class="j3-pl">About</div><input type="text" class="j3-ab" maxlength="160" autocomplete="off" aria-label="About" value="'+esc(m.subject||'')+'">';
+ return o;}
+function j3PopOpen(card,key,anchor){
+ j3PopClose();
+ JR3.pop={text:card.text,key:key};
+ var f=j3PopFind(); if(!f)return;
+ var el=document.createElement('div'); el.id='j3pop'; el.className='j3-pop'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Mark');
+ el.innerHTML=j3PopHtml(f);
+ document.body.appendChild(el);
+ var r=anchor.getBoundingClientRect(), W=window.innerWidth, H=window.innerHeight, w=el.offsetWidth, h=el.offsetHeight;
+ var col=document.getElementById('rpanel'), cr=col?col.getBoundingClientRect():{left:0,right:W};
+ var x=Math.max(Math.max(12,cr.left+8),Math.min(Math.min(W-w-12,cr.right-w-8),r.left)), y=r.bottom+8; if(y+h>H-12)y=Math.max(12,r.top-h-8);
+ el.style.left=x+'px'; el.style.top=y+'px';
+ el.addEventListener('click',function(e){
+  var c=e.target.closest&&e.target.closest('.j3-ch'), nb=e.target.closest&&e.target.closest('.j3-nb');
+  var pp=JR3.pop; if(!pp)return;
+  if(c){ j3EdSet(pp.text,pp.key,'charge',c.getAttribute('data-f')); j3PopRefresh(false); }
+  else if(nb){ var v=+nb.getAttribute('data-n'), cur=j3PopFind(), was=cur&&cur.mark&&cur.mark.score;
+   j3EdSet(pp.text,pp.key,'score',was===v?null:v); j3PopRefresh(false); } });
+ el.querySelector('.j3-ab').addEventListener('input',function(){
+  var pp=JR3.pop; if(!pp)return;
+  if(pp.key==='h'&&!(j3Ed(pp.text,'h')||{}).charge)return;
+  j3EdSet(pp.text,pp.key,'subject',this.value); j3PopRefresh(true); });
+ document.addEventListener('mousedown',j3PopOut,true); document.addEventListener('keydown',j3PopKey,true);
+ var ch=el.querySelector('.j3-ch.on')||el.querySelector('.j3-ch'); if(ch)ch.focus(); }
+/* a change repaints the cards, and the pop-up's own rows follow it, keeping the About box's caret where it was */
+function j3PopRefresh(keepAbout){
+ if(typeof stListPaint==='function')stListPaint();
+ j3RailRefresh();
+ var el=document.getElementById('j3pop'), f=j3PopFind(); if(!el)return;
+ if(!f||(!f.mark&&JR3.pop.key!=='h')){ j3PopClose(); return; }
+ var m=f.mark||{charge:'',score:null};
+ el.querySelectorAll('.j3-ch').forEach(function(b){ var on=b.getAttribute('data-f')===m.charge; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+ el.querySelectorAll('.j3-nb').forEach(function(b){ var on=+b.getAttribute('data-n')===m.score&&m.score!=null; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+ var ab=el.querySelector('.j3-ab'); if(ab&&!keepAbout)ab.value=m.subject||''; }
 /* the rail's pills follow the captures, so any repaint of the plate repaints them */
 function j3RailRefresh(){ if(typeof stDashLeft==='function'&&document.getElementById('stleft')&&STV.dash)stDashLeft(); }
 /* THROWING ONE OUT. On a person's own page the sentence leaves the entry, so what is not banked is
@@ -172,13 +359,20 @@ function j3Wire(){
  var host=document.getElementById('j3host');
  if(host&&!host.dataset.on){ host.dataset.on='1';
   host.addEventListener('click',function(e){
-   var k=e.target&&e.target.closest?e.target.closest('.j3-kill'):null; if(!k)return;
-   var cap=k.closest('.j3-cap'); if(!cap)return;
-   var id=cap.getAttribute('data-j3'); cap.classList.add('gone');
-   setTimeout(function(){j3Throw(id);},230);});
+   var t=e.target&&e.target.closest?e.target:null; if(!t)return;
+   var k=t.closest('.j3-kill');
+   if(k){
+    var cap=k.closest('.j3-card'); if(!cap)return;
+    var id=cap.getAttribute('data-j3'); cap.classList.add('gone'); j3PopClose();
+    setTimeout(function(){j3Throw(id);},230); return; }
+   var w=t.closest('.j3-w,.j3-fc,.j3-plus'); if(w){
+    var cd=w.closest('.j3-card'); if(!cd)return;
+    var pid=cd.getAttribute('data-j3'), card=j3Today().filter(function(c){return c.id===pid;})[0]; if(!card)return;
+    j3PopOpen(card,w.getAttribute('data-mk'),w); return; }
+   if(t.closest('#j3gen')){ j3Generate(); } });
   host.addEventListener('keydown',function(e){
    if(e.key!=='Enter'&&e.key!==' ')return;
-   var k=e.target&&e.target.closest?e.target.closest('.j3-kill'):null; if(!k)return;
+   var k=e.target&&e.target.closest?e.target.closest('.j3-kill,.j3-w,.j3-fc,.j3-plus'):null; if(!k)return;
    e.preventDefault(); k.click();}); }
  var inp=document.getElementById('j3line');
  if(inp){
@@ -200,7 +394,7 @@ function j3Mount(){
  if(!h||!c)return;
  h.innerHTML=''; 
  var hd=document.createElement('div'); hd.className='j3-hd';
- hd.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#9A5BA8" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="7" r="2.6"/><circle cx="16.5" cy="7" r="2.6"/><circle cx="12" cy="16" r="2.6"/></svg><span>Imprints</span>';
+ hd.innerHTML='<span>Today</span>';
  h.appendChild(hd); h.appendChild(c); j3Wire(); }
 /* the rail's fold: a section's heading shuts and opens it */
 addEventListener('click',function(e){

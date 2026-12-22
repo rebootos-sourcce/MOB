@@ -472,10 +472,14 @@ function accDisplay(){
     is owed the reason before they go looking. A browser with no Web Audio
     gets no switch, because a control that cannot act is not offered. */
  h+=accGroup('Sound',
-   (typeof bedCan==='function'&&bedCan())
+   ((typeof bedCan==='function'&&bedCan())
     ? accTog('Sound effects','acsfx',sfxIsOn(),
        'a soft click when you press something and a faint tick when the mouse reaches a button. A tone when an overlay goes on or off, and a breath of air when a panel opens or shuts. A low hum while you zoom into the Field, louder the closer you go. A short sound when something is kept, done or refused, when a release starts and ends, and when a timer ends. A crackle when the pointer meets a line on the Field, or on the Body zoomed in')
-    : accStub('Sound effects','this browser has no audio'),
+    : accStub('Sound effects','this browser has no audio'))
+  +((typeof bedCan==='function'&&bedCan())
+    ? accTog('Pulse tones','acpulse',sfxPulseOn(),
+       'on: the notes of an address, a stack level or a pattern are short pulses. Off: each note swells slowly, the notes of a pattern arrive one after another and ring together, and the sound fades long and soft')
+    : ''),
    'Quiet turns them off too. A release has its own sound switches.');
  return h;}
 
@@ -576,7 +580,8 @@ function accPrivacy(){
    +'What you answered is not sent. A sign in sends your email and password and '
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply, with your name taken out '
-   +'first. Feedback, dictation, the voice that reads '
+   +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
+   +'and short excerpts of your last three entries while Use my past entries is on. OpenAI keeps it for up to its stated retention. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row
@@ -840,6 +845,8 @@ function accWire(){
     because what a person hears is the state and not the write. */
  if(sx)sx.onclick=function(){var want=!sfxIsOn();
   sfxSwitch(want); if(want&&typeof sfx==='function')sfx('kept'); renderAccount();};
+ var pu=$('acpulse');
+ if(pu)pu.onclick=function(){sfxPulseSwitch(!sfxPulseOn()); renderAccount();};
  var pr=$('acprac');
  /* a device setting and not a profile write: see pracOn in ui/practitioner.js */
  if(pr)pr.onclick=function(){pracSwitch(!pracOn()); renderAccount();};
@@ -924,7 +931,10 @@ function profMenu(){
     var it=[].slice.call(x.querySelectorAll('[role^=menuitem]')), i=it.indexOf(document.activeElement);
     i=e.key==='ArrowDown'?(i+1)%it.length:(i-1+it.length)%it.length; it[i].focus(); e.preventDefault();}});}
  if(!m.hidden){profMenuShut(); return;}
- var who=capName((typeof CURP!=='undefined'&&CURP&&CURP.name)||'Profile');
+ /* the same name the bar's chip prints, so the menu header never says You
+    over a chip that says Lance (pselOwnName, ui/personas.js) */
+ var cn=(typeof CURP!=='undefined'&&CURP&&typeof CURP.name==='string')?CURP.name.trim():'';
+ var who=(cn&&cn!=='You')?capName(cn):(typeof pselOwnName==='function'?pselOwnName():'Profile');
  var ses=(typeof authSession==='function')?authSession():null;
  var sfxOn=sfxIsOn();
  m.innerHTML='<div class="pm-who">'+esc(who)+(ses?'<span>'+esc(ses.email)+'</span>':'')+'</div>'

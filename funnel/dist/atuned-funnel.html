@@ -13,7 +13,7 @@
    app's own stylesheet. The funnel and the app have to look like one
    product, and a palette copied by hand is correct on the day it is copied
    and wrong afterwards. Change a value in head.html and run the tool.
-   87 tokens. */
+   95 tokens. */
 :root{
  /* THE SURFACE RAMP WAS NARROWER THAN A PRINTING TOLERANCE.
 
@@ -130,6 +130,10 @@
     figures are a feature of Onest and every column in
     the sheet already asks for them with font-variant-numeric. */
  --num:'Onest',system-ui,-apple-system,sans-serif;
+ /* A SMIDGE THICKER, 21 December, his words: "if they're thin or light, it feels like they need to be a tiny
+    smidge thicker." The three small weights live here: light was 300 and 350, text was 400, and the menus
+    (top nav, sub tabs, left menu rows) were 500. */
+ --w-light:400; --w-text:450; --w-nav:550;
  --r:16px; --r-s:11px; --r-xs:8px;
  /* Minimum touch target. 69 of the interactive elements measured under 44px,
     which is the floor a finger needs. The number lives here so it cannot
@@ -240,6 +244,12 @@
  --t-surface:320ms;
  /* a whole tab. the longest thing the product is allowed to take. */
  --t-context:420ms;
+ /* THE AVATAR'S DROPDOWNS AND PANEL SWITCHES, batch A, 21 December, owner: "same interaction styles across our site...
+    ease in and out". The Quick release pop-up's own timing (relCardIn out, relCardOut in: 57de3011a) named once, so the
+    rail's rows, the Insight plate and the centre panel move on the one system. Opens use the house out curve, shuts the
+    house in curve; reduced motion keeps the opacity and drops the travel. */
+ --m-open:280ms; --m-close:200ms; --m-panel:var(--t-element);
+ --m-ease-open:var(--ease-out); --m-ease-close:var(--ease-in);
  /* A READING ARRIVING. The wheel's own entrance numbers, ENTER_SPAN and
     ENTER_STAGGER in ui/wheel.js, on the wheel's own curve, a cubic out, so a
     band on either rail fills on the same beat the wheel assembles on and the

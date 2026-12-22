@@ -37,7 +37,8 @@ const booted = async p => {
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 const TALK = /\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/(?:capabilities|reply))$/;
-const MODEL_LINE = 'That sounds like a lot to carry at once.';
+/* not "That sounds like...": srcStockCut cuts that whole first sentence since 22 December */
+const MODEL_LINE = 'That is a lot to carry at once.';
 const LONG = 'I was scared and angry all day and could not settle down and my chest stayed tight. '.repeat(10);
 
 async function open(browser) {

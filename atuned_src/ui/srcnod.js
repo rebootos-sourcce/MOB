@@ -56,17 +56,22 @@
 var SRC_NOD_LINES=SRC_HEARD;
 /* ack1 held three clips by position, so a list that changed under it would
    have played "Got it." for "I see."; ack2 carries each clip's own words */
-var SRC_NOD_KEY='source.ack2.';
+var SRC_NOD_KEY='source.ack3.';
 var SRC_NOD_ECHO_MS=1500;
 /* no second acknowledgement inside this long after one: two turns in quick
    succession are one moment, and "Okay. Got it." is chatter */
-var SRC_NOD_GAP_MS=4000;
+/* 20000, was 4000, 21 December: at 4 s a clip played on nearly every turn of a
+   spoken conversation and was followed by the reply's own wait, so the owner
+   heard "Okay." then dead air, every time. Now one nod, then none for twenty
+   seconds, so it marks a long silence and not every turn. It never starts while the
+   reply is speaking, srcNodWhyNot's 'busy'. */
+var SRC_NOD_GAP_MS=20000;
 var SRC_NOD={voice:'', clips:null, loading:0, el:null, said:'', at:0, endAt:0, last:-1, log:[], why:{}};
 function srcNodVoice(){
  var v=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  return ['marin','cedar','coral','sage'].indexOf(v)>=0?v:'marin';}
 function srcNodRead(v){
- try{localStorage.removeItem('source.ack1.'+v);}catch(e){}
+ try{localStorage.removeItem('source.ack1.'+v);localStorage.removeItem('source.ack2.'+v);}catch(e){}
  try{var o=JSON.parse(localStorage.getItem(SRC_NOD_KEY+v)||'null');
   if(o&&Array.isArray(o.c)&&o.c.length===SRC_NOD_LINES.length&&
    o.c.every(function(x,i){return !x||x.t===SRC_NOD_LINES[i];}))return o.c;}catch(e){}
@@ -143,6 +148,19 @@ function srcNodHeard(t){
 /* '' when an acknowledgement may be said for this spoken turn, else why
    not, as a stable code. Read after the turn has landed, so venting, Move
    on and the safety door already reflect it. */
+/* ONLY AFTER A LONG TURN, 22 December. One turn in three (21 December) was
+   still a beat on a schedule, and the owner's second recording heard a canned
+   "Okay." after short answers where a person says nothing. A nod now marks a
+   long stretch of telling: speech over 8 seconds or over 25 words. Never right
+   after he asked a question, where the next sound he expects is the answer. */
+function srcNodAskedQ(t){
+ return /[?]/.test(t)||/^(?:what|why|how|when|where|who|whom|whose|which|can|could|do|does|did|will|would|should|shall|may|might|isn't|aren't|don't|doesn't|have|has|am|are|is)\b/i.test(String(t||'').trim());}
+var SRC_NOD_LONG_MS=8000, SRC_NOD_LONG_WORDS=25;
+function srcNodTurnOk(t,ms){
+ if(srcNodAskedQ(t))return false;
+ var w=String(t||'').trim().split(/\s+/).filter(Boolean).length;
+ if(ms===undefined)ms=SRC_SPEECH_MS;
+ return w>SRC_NOD_LONG_WORDS||ms>SRC_NOD_LONG_MS;}
 function srcNodWhyNot(v){
  var t=String(v||'').trim();
  if(srcSafe(t)||stSafe())return 'safe';
@@ -154,6 +172,7 @@ function srcNodWhyNot(v){
  if(normMap(t).s.trim().split(' ').filter(Boolean).length<2)return 'short';
  if(SRC_VOICE.el||ST_HUSH||SRC_NOD.el)return 'busy';
  if(SRC_NOD.at&&performance.now()-SRC_NOD.at<SRC_NOD_GAP_MS)return 'recent';
+ if(!srcNodTurnOk(t))return srcNodAskedQ(t)?'question':'turn';
  if(srcVoiceWhyNot()||typeof authVoice!=='function')return 'origin';
  if(!SRC_NOD.clips||SRC_NOD.voice!==srcNodVoice())return 'cold';
  return '';}

@@ -3313,7 +3313,7 @@ var BM_SON_AT=null,BM_SON_WIRE=null;
 function bmSonPress(e,r){
  if(BM.mode==='pain'||!r||!e||e.isTrusted!==true||typeof sfx!=='function')return false;
  return sfx('field',false,r);}
-function bmSonHover(pk,seat){var r=bmSonReading(pk,seat),key=r&&r.key||null,was=BM_SON_AT;BM_SON_AT=key;if(key&&key!==was)sonifyPoint(r);}
+function bmSonHover(pk,seat){var r=bmSonReading(pk,seat),key=r&&r.key||null;BM_SON_AT=key; /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover */}
 /* ---------- pressing, pointing, painting ---------- */
 function bmWire(){
  var sv=BM.sv;

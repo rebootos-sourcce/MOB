@@ -174,6 +174,10 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     figures are a feature of Onest and every column in
     the sheet already asks for them with font-variant-numeric. */
  --num:'Onest',system-ui,-apple-system,sans-serif;
+ /* A SMIDGE THICKER, 21 December, his words: "if they're thin or light, it feels like they need to be a tiny
+    smidge thicker." The three small weights live here: light was 300 and 350, text was 400, and the menus
+    (top nav, sub tabs, left menu rows) were 500. */
+ --w-light:400; --w-text:450; --w-nav:550;
  --r:16px; --r-s:11px; --r-xs:8px;
  /* Minimum touch target. 69 of the interactive elements measured under 44px,
     which is the floor a finger needs. The number lives here so it cannot
@@ -284,6 +288,12 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
  --t-surface:320ms;
  /* a whole tab. the longest thing the product is allowed to take. */
  --t-context:420ms;
+ /* THE AVATAR'S DROPDOWNS AND PANEL SWITCHES, batch A, 21 December, owner: "same interaction styles across our site...
+    ease in and out". The Quick release pop-up's own timing (relCardIn out, relCardOut in: 57de3011a) named once, so the
+    rail's rows, the Insight plate and the centre panel move on the one system. Opens use the house out curve, shuts the
+    house in curve; reduced motion keeps the opacity and drops the travel. */
+ --m-open:280ms; --m-close:200ms; --m-panel:var(--t-element);
+ --m-ease-open:var(--ease-out); --m-ease-close:var(--ease-in);
  /* A READING ARRIVING. The wheel's own entrance numbers, ENTER_SPAN and
     ENTER_STAGGER in ui/wheel.js, on the wheel's own curve, a cubic out, so a
     band on either rail fills on the same beat the wheel assembles on and the
@@ -486,7 +496,7 @@ body.snow{
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
- font-family:var(--sans);font-weight:400;font-size:16px;line-height:1.65;
+ font-family:var(--sans);font-weight:var(--w-text);font-size:16px;line-height:1.65;
  -webkit-font-smoothing:antialiased;overflow:hidden;
  transition: background var(--t-surface) var(--ease-out), color var(--t-surface) var(--ease-out)}
 /* The wash is decoration. Without pointer-events:none it took every click
@@ -619,7 +629,7 @@ body.rm .msgdock{transition:none}
 .rmd-sym:focus-visible{border-color:var(--gold)}
 .rmd-txt{min-width:0}
 .rmd-h{margin:0;font:500 15px/1.3 var(--sans);color:var(--ink)}
-.rmd-b{margin:4px 0 0;font:400 13px/1.4 var(--sans);color:var(--mid)}
+.rmd-b{margin:4px 0 0;font:var(--w-text) 13px/1.4 var(--sans);color:var(--mid)}
 .rmd-go{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .rmd-go .btn{min-height:var(--tap);margin:0}
 @keyframes rmdIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -784,7 +794,7 @@ body.tab-story:has(#stflow.st-simple) .msgdock{
 /* ---------- buttons ---------- */
 .vt{background:transparent;border:1px solid var(--edge);border-radius:var(--r-s);
  min-height:var(--tap);padding:8px 14px;cursor:pointer;color:var(--mid);font-family:var(--sans);
- font-size:14px;font-weight:400;transition:all var(--t-micro) var(--ease-out);white-space:nowrap;flex:0 0 auto;
+ font-size:14px;font-weight:var(--w-text);transition:all var(--t-micro) var(--ease-out);white-space:nowrap;flex:0 0 auto;
  display:flex;align-items:center;gap:10px;line-height:1.3}
 .vt:hover{background:var(--panel-2);border-color:var(--edge-2);color:var(--ink)}
 /* A SELECTED MENU ITEM CHANGES ITS TEXT, NOT ITS GROUND. Ruled.
@@ -836,11 +846,11 @@ body.tab-story:has(#stflow.st-simple) .msgdock{
    The boxes come off. What is left is the word, the underline under the one
    you are on, and one hairline under the whole strip, which is the shape a
    tab strip has had since tabs were paper. */
-.tabtop{font-weight:350;letter-spacing:.012em;font-size:12px;
+.tabtop{font-weight:var(--w-light);letter-spacing:.012em;font-size:12px;
  background:transparent;border-color:transparent;border-radius:0;
  padding-left:11px;padding-right:11px}
 .tabtop:hover{background:transparent;color:var(--ink)}
-.tabtop[aria-pressed=true]{font-weight:500;letter-spacing:0}
+.tabtop[aria-pressed=true]{font-weight:var(--w-nav);letter-spacing:0}
 /* THE TAB ICONS AND THE FOLD, round JZ. The icon takes the tab's own colour,
    so the pressed tab's accent reaches it with no second rule. Folded, the
    name leaves the eye and stays in the accessibility tree, clipped rather
@@ -885,7 +895,7 @@ body.tab-story:has(#stflow.st-simple) .msgdock{
  background:var(--edge)}
 .secb{display:inline-flex;align-items:center;gap:7px;min-height:var(--tap);padding:0 12px;
  background:transparent;border:0;border-radius:var(--r-s);
- font-family:var(--sans);font-size:15px;font-weight:400;letter-spacing:.01em;color:var(--dim);
+ font-family:var(--sans);font-size:15px;font-weight:var(--w-text);letter-spacing:.01em;color:var(--dim);
  cursor:pointer;white-space:nowrap;max-width:10em;overflow:hidden;
  transition:color var(--t-micro) var(--ease-out),max-width var(--t-element) var(--ease-out),
   padding var(--t-element) var(--ease-out),opacity var(--t-element) var(--ease-out)}
@@ -1103,7 +1113,7 @@ body.snow{
 #tabbar[data-end="1"]{mask-image:none;-webkit-mask-image:none}
 .seg{display:flex;gap:3px;padding:3px;border-radius:var(--r-s);background:var(--sunk);flex:0 0 auto}
 .seg button{background:transparent;border:0;border-radius:var(--r-xs);min-height:var(--tap);padding:7px 13px;
- font-family:var(--sans);font-size:13.5px;font-weight:400;color:var(--dim);cursor:pointer;transition:all var(--t-micro) var(--ease-out)}
+ font-family:var(--sans);font-size:13.5px;font-weight:var(--w-text);color:var(--dim);cursor:pointer;transition:all var(--t-micro) var(--ease-out)}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--gold);color:var(--on-accent);font-weight:500}
 /* the theme switch. icons, so it takes a third of the width it took. */
@@ -1135,7 +1145,7 @@ body.snow{
 .gmenu[hidden]{display:none}
 
 
-.gmenu-hd{font-family:var(--num);font-size:11px;font-weight:400;color:var(--dim);
+.gmenu-hd{font-family:var(--num);font-size:11px;font-weight:var(--w-text);color:var(--dim);
  margin-bottom:8px}
 .gmenu .seg{width:100%;justify-content:space-between}
 .gmenu .seg button{flex:1 1 0;justify-content:center}
@@ -1143,7 +1153,7 @@ body.snow{
 
 
 .btn{background:var(--panel-2);border:1px solid var(--edge);color:var(--ink);border-radius:999px;
- min-height:var(--tap);padding:9px 17px;font-size:14px;font-family:var(--sans);font-weight:400;cursor:pointer;transition:all var(--t-micro) var(--ease-out)}
+ min-height:var(--tap);padding:9px 17px;font-size:14px;font-family:var(--sans);font-weight:var(--w-text);cursor:pointer;transition:all var(--t-micro) var(--ease-out)}
 .btn:hover{background:var(--sunk);border-color:var(--edge-2)}
 .btn:disabled{opacity:.4;cursor:default}
 .btn.pri{background:var(--gold);color:var(--on-accent);border-color:var(--gold);font-weight:500}
@@ -1310,13 +1320,13 @@ body.tab-field #lpanel.panel.sc::after{display:none}
    "nothing held, 15 installed" is not printed back as a title. */
 .ip-bh em.plain{text-transform:none}
 .tier1{font-size:11px;font-weight:600;color:var(--gold);margin-bottom:9px;line-height:1.45}
-.tier1 span{display:block;color:var(--dim);font-weight:400;font-size:13px;margin-top:3px}
+.tier1 span{display:block;color:var(--dim);font-weight:var(--w-text);font-size:13px;margin-top:3px}
 /* the second archetype grid's heading. It was an inline margin, lifted into a
    class so the phone rule below can set the two archetype groups apart */
 .ar-sec{margin-top:16px}
 /* reading text. 16px floor, 50 to 75 character measure. */
 .body,.ad-p,.sum-p,.iq-note{font-size:16px;line-height:1.7;color:var(--mid);
- max-width:68ch;margin:0 0 14px;font-weight:400}
+ max-width:68ch;margin:0 0 14px;font-weight:var(--w-text)}
 .body b,.ad-p b,.sum-p b{color:var(--ink);font-weight:600}
 .n,.num{font-family:var(--num);font-weight:500;font-variant-numeric:tabular-nums;color:var(--ink)}
 
@@ -1522,7 +1532,7 @@ body.tab-field #lpanel.panel.sc::after{display:none}
 .s-chip-g svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;
  stroke-linecap:round;stroke-linejoin:round}
 .s-uni{font-size:26px;line-height:1}
-.s-num-g{font-family:var(--num);font-size:25px;font-weight:300;line-height:1}
+.s-num-g{font-family:var(--num);font-size:25px;font-weight:var(--w-light);line-height:1}
 .s-chip-l{font-size:12.5px;color:var(--ink);white-space:nowrap}
 .s-chip-v{font-family:var(--num);font-size:11px;color:var(--dim)}
 .s-agree{display:flex;flex-direction:column;gap:5px;margin-top:16px}
@@ -1540,7 +1550,7 @@ body.tab-field #lpanel.panel.sc::after{display:none}
  border-radius:var(--r-xs);padding:9px 10px;cursor:pointer;text-align:left;
  min-height:var(--tap);transition:all var(--t-micro) var(--ease-out);min-width:0}
 .s-nrow:hover{background:var(--panel-2)}
-.s-nv{font-family:var(--num);font-size:27px;font-weight:300;line-height:1;color:var(--accent);
+.s-nv{font-family:var(--num);font-size:27px;font-weight:var(--w-light);line-height:1;color:var(--accent);
  font-variant-numeric:tabular-nums;flex:0 0 auto;min-width:36px;text-align:center}
 .s-nv.sm{font-size:20px;min-width:28px}
 .s-nrow.master .s-nv{color:var(--alarm)}
@@ -1554,14 +1564,14 @@ body.tab-field #lpanel.panel.sc::after{display:none}
 
 
 
-.crlab{font-size:14.5px;font-weight:400;margin-left:11px;color:var(--ink)}
+.crlab{font-size:14.5px;font-weight:var(--w-text);margin-left:11px;color:var(--ink)}
 .crrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .crline{display:flex;align-items:center;gap:0;margin-bottom:8px}
 
 /* ---------- verdict / finding ---------- */
 .verdict{border-left:3px solid var(--gold);padding:13px 17px;background:rgba(223,204,126,.06);
  border-radius:0 var(--r-s) var(--r-s) 0;margin:12px 0}
-.verdict p{font-size:14.5px;line-height:1.75;color:var(--mid);margin:0 0 9px;max-width:78ch;font-weight:300}
+.verdict p{font-size:14.5px;line-height:1.75;color:var(--mid);margin:0 0 9px;max-width:78ch;font-weight:var(--w-light)}
 .verdict p:last-child{margin:0}
 .verdict b{color:var(--ink);font-weight:600}
 
@@ -1846,7 +1856,7 @@ body.tab-field .lb-row{display:grid}
  transition:background-color var(--t-element) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
 .lb svg{position:relative;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
  stroke-linecap:round;stroke-linejoin:round;transition:color var(--t-element) var(--ease-out)}
-.lb svg.lg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:opacity 200ms cubic-bezier(.4,0,.2,1)}
+.lb svg.lg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:opacity var(--t-element) var(--ease-out)}
 .lb[aria-pressed="true"] svg.lg.off,.lb[aria-pressed="false"] svg.lg.on{opacity:0}
 @media (hover:hover){.lb:hover::before{border-color:var(--lb-edge-hi)}}
 .lb[aria-pressed="true"]{color:var(--lb-face)}
@@ -2548,7 +2558,7 @@ body.quiet .rel-fs>.rel-far,body.rm .rel-fs>.rel-far{animation:none;transition:n
    which follows the ground, and so does this. Punch keeps its solid fill. */
 body #acc .cr .v{background:color-mix(in srgb,var(--c) 30%,var(--fb-pillbg))}
 body:not(.tab-field) .acc{display:none}
-.acc-n{font-family:var(--num);font-size:34px;font-weight:400;line-height:1;color:var(--gold)}
+.acc-n{font-family:var(--num);font-size:34px;font-weight:var(--w-text);line-height:1;color:var(--gold)}
 .acc-n small{font-size:16px;opacity:.6;margin-left:2px}
 .acc-n em{font-style:normal;font-size:15px;opacity:.55;margin-left:7px}
 .acc-l{display:flex;flex-direction:column;align-items:flex-end;gap:2px;
@@ -2618,7 +2628,7 @@ body:not(.tab-field) .pol2{display:none}
  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 36px rgba(0,0,0,.32)}
 .pmenu[hidden]{display:none}
 .pm-who{padding:8px 10px 6px;font-size:14px;font-weight:600}
-.pm-who span{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.pm-who span{display:block;margin-top:2px;font-size:12px;font-weight:var(--w-text);color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .pm-it{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:0 10px;border:0;
  border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
 .pm-it:hover,.pm-it:focus-visible{background:color-mix(in srgb,var(--c,var(--accent)) 14%,transparent);outline:none}
@@ -2984,8 +2994,10 @@ body.lshut .lfold .lf-ch{transform:rotate(180deg)}
    pixel track. The id in :has outweighs every fold state, wherever it sits.
    The fold controls live inside the rails, so they go with them and the
    saved fold state returns untouched with Becoming. */
-body.tab-intake:has(#avbody .avp) .mid{grid-template-columns:minmax(0,1fr)}
-body.tab-intake:has(#avbody .avp) .mid>.col{display:none}
+/* CHANGED 21 December, owner ruling, Avatar batch A: "When I click on boundary, the center panel should switch to
+   boundary. This shouldn't change the entire page." The two rules that took both rails off while Boundary was drawn
+   (body.tab-intake:has(#avbody .avp) .mid and its .col) are gone: Boundary is the centre panel's view and the left menu,
+   the right rail and the top nav stand as they are. */
 /* THE WISDOM SCHOOL HAS NO SIDE COLUMNS EITHER, 21 November, his words on
    the table of laws: "Get rid of the left rail. Keep the right rail, but
    turn that into a summary." Round RB had already ruled both columns shut
@@ -3110,7 +3122,7 @@ body.tab-know:has(#know) .mid>.col{display:none}
    and --bg goes light in snow, which would have printed light on light. */
 .rootb{min-height:var(--tap);display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;
  padding:8px 2px 6px;border-radius:var(--r-xs);border:1.5px solid var(--edge);
- background:transparent;font-family:var(--sans);font-size:11.5px;font-weight:400;
+ background:transparent;font-family:var(--sans);font-size:11.5px;font-weight:var(--w-text);
  line-height:1.15;text-align:center;cursor:pointer;transition:all var(--t-micro) var(--ease-out);
  color:var(--rc,var(--mid))}
 .rootb:hover{border-color:var(--rc,var(--edge-2))}
@@ -3161,7 +3173,7 @@ body.snow .rootb[aria-pressed=true]{color:#FFFFFF}
 .iq-hand .bulk{margin-top:8px}
 .nf{display:flex;align-items:center;gap:10px;margin-bottom:7px;min-height:var(--tap)}
 .nf label{flex:1 1 auto;font-size:14px;color:var(--mid);overflow:hidden;
- text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+ text-overflow:ellipsis;white-space:nowrap;font-weight:var(--w-text)}
 .nf i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
 .nf i.nf-g{width:16px;height:16px;border-radius:0;display:grid;place-items:center}
 .nf i.nf-g svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;
@@ -3404,6 +3416,32 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 .ins-audio:empty{display:none}
 #insight{display:flex;flex-direction:column;gap:12px}
 #insight:empty{display:none}
+/* BOTH CHARGES (ui/insightui.js, insPairOf): the archetype left, the saboteur right, a lean bar with no number, the
+   open side's words under it. The approved mock of 22 December; the seat colour is --c. */
+#insight .ins2{padding:4px 0 26px;color:#1B1714}
+#insight .ins2-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+#insight .ins2 button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;min-height:44px;padding:12px 10px 10px;border-radius:14px 14px 0 0;border-bottom:3px solid transparent;transition:background-color var(--m-panel) var(--m-ease-open),border-color var(--m-panel) var(--m-ease-open)}
+#insight .ins2 button:focus-visible{outline:2px solid var(--c);outline-offset:-2px}
+#insight .ins2 button.ins2-neg{align-items:flex-end;text-align:right}
+#insight .ins2 button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 11%,#fff);border-bottom-color:var(--c)}
+#insight .ins2-disc{box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.6px solid var(--c)}
+#insight .ins2-disc svg{width:24px;height:24px;fill:none;stroke:var(--c);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#insight .ins2-pos .ins2-disc{background:var(--c)}
+#insight .ins2-pos .ins2-disc svg{stroke:#fff}
+#insight .ins2-kd{font-size:13px;line-height:1;color:#4d453e}
+#insight .ins2-nm{font-size:19px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
+#insight .ins2-lean{position:relative;height:26px;margin:12px 10px 14px}
+#insight .ins2-lean i{position:absolute;display:block}
+#insight .ins2-trk{left:0;right:0;top:9px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--c) 16%,#fff)}
+#insight .ins2-fill{top:9px;height:8px;background:var(--c)}
+#insight .ins2-mid{left:50%;top:4px;width:2px;height:18px;margin-left:-1px;background:#1B1714;opacity:.45}
+#insight .ins2-mk{top:2px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:5px solid var(--c);box-sizing:border-box;box-shadow:0 1px 5px rgba(0,0,0,.22)}
+#insight .ins2-txt p{margin:0 0 10px;font-size:15.5px;line-height:1.55;font-weight:var(--w-text);text-wrap:pretty}
+#insight .ins2-txt p.ins2-lead{font-size:19px;font-weight:600;line-height:1.35}
+#insight .ins2-txt.ins2-in{animation:ins2In var(--m-panel) var(--m-ease-open) both}
+@keyframes ins2In{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#insight .ins2 button,#insight .ins2-txt.ins2-in{transition:none;animation:none}}
+body.rm #insight .ins2 button,body.quiet #insight .ins2 button,body.rm #insight .ins2-txt.ins2-in,body.quiet #insight .ins2-txt.ins2-in{transition:none;animation:none}
 /* THE DISPLAY, 30 November (ui/insightui.js says it in his words). A fixed
    screen, its height the display's and never the words': 600 on a 1000 tall
    desktop, 506 on a phone, 504 at the least. A faint wash of the accent
@@ -3500,16 +3538,6 @@ button.ich-b:hover{background:var(--panel-2)}
     under the glyph above, one full row up, to the top of this one */
  .ich-w .ich-r+.ich-r::before{top:-55px;height:44px}}
 .ich-r.sel .ich-b{background:color-mix(in srgb,var(--c,var(--accent)) 16%,transparent)}
-/* the row above the patterns: the symbols side by side, parent at the left,
-   each as wide as its name. Even thirds cut "Imperium" short at a phone's
-   width, so the approved display set them in a row that wraps. */
-.ich-up{display:flex;flex-wrap:wrap;column-gap:12px}
-.ich-c{display:flex;align-items:center;gap:8px;min-width:0;min-height:var(--tap);font-size:13px;line-height:1.3;
- color:var(--ink);cursor:help;border-radius:var(--r-xs)}
-.ich-c:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.ich-c .ich-nm{padding:0}
-.ich-up .ich-c{flex:0 0 auto;gap:6px}
-.ich-up .ich-c .ich-g{flex-basis:18px;width:18px;height:18px}
 .ich-k{flex:0 1 auto;display:flex;align-items:center;justify-content:flex-end;text-align:right;min-width:var(--tap);min-height:var(--tap);
  padding:0 2px;font-size:11px;color:var(--mid);cursor:help;border-radius:var(--r-xs)}
 /* THE ROW'S OWN PERCENT, 5 December, requirement 3 of the unify brief: a
@@ -3815,7 +3843,7 @@ body.rm .ins-dot i,body.rm .ins-pb{transition:none}
 .rec-next b{font-size:15px;font-weight:600;color:var(--ink)}
 .rec-nl{font-family:var(--num);font-size:13px;color:var(--gold)}
 .rec-ns{flex:1 0 100%;font-size:12px;color:var(--dim);line-height:1.5}
-.rec-big{font-family:var(--num);font-size:34px;font-weight:400;line-height:1.1;color:var(--gold);
+.rec-big{font-family:var(--num);font-size:34px;font-weight:var(--w-text);line-height:1.1;color:var(--gold);
  font-variant-numeric:tabular-nums}
 .rec-hd,.rec-row{display:grid;grid-template-columns:minmax(0,1.5fr) 64px 64px 72px;gap:8px;
  align-items:baseline;padding:6px 6px;font-size:13px}
@@ -4156,7 +4184,7 @@ body.rm .ins-dot i,body.rm .ins-pb{transition:none}
  font-family:var(--sans);font-size:12.5px;cursor:pointer;min-height:34px}
 .gm-chip.on{background:var(--gold);color:var(--on-accent)}
 .gm-meter{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.gm-clock{font-family:var(--num);font-size:26px;font-weight:400;color:var(--ink);
+.gm-clock{font-family:var(--num);font-size:26px;font-weight:var(--w-text);color:var(--ink);
  font-variant-numeric:tabular-nums;line-height:1}
 .gm-of{font-size:12px;color:var(--dim);font-family:var(--num)}
 .gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:6px 0 14px}
@@ -4600,7 +4628,7 @@ body:not(.tab-field) .keylo{display:none}
 .bmbar{height:8px;background:var(--sunk);border-radius:4px;overflow:hidden}
 .bmbar i{display:block;height:100%;border-radius:4px;transition: width var(--t-context) var(--ease-out)}
 .bmv{text-align:right;font-size:13.5px;font-family:var(--num);font-weight:500;font-variant-numeric:tabular-nums}
-.bmnote{font-size:12.5px;color:var(--dim);line-height:1.55;margin-top:5px;font-weight:300}
+.bmnote{font-size:12.5px;color:var(--dim);line-height:1.55;margin-top:5px;font-weight:var(--w-light)}
 
 /* ---------- select ---------- */
 /* SMALLER, ROUND RB. His words: "shrink down the size of that button. right
@@ -4616,7 +4644,7 @@ body:not(.tab-field) .keylo{display:none}
    same target whatever the word inside it is. */
 select#psel{background:var(--panel-2);color:var(--ink);border:1px solid var(--edge);
  min-height:var(--tap);border-radius:var(--r-s);padding:8px 8px;font-family:var(--sans);font-size:13px;
- font-weight:400;cursor:pointer;max-width:262px;field-sizing:content}
+ font-weight:var(--w-text);cursor:pointer;max-width:262px;field-sizing:content}
 select#psel option{background:var(--panel);color:var(--ink);padding:5px}
 select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
  font-size:12.5px;font-weight:600}
@@ -4632,13 +4660,13 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
  border:1px solid var(--edge);box-shadow:var(--shadow)}
 .pm-lb{background:transparent;border:1px solid var(--edge);color:var(--mid);
  border-radius:var(--r-xs);padding:8px 14px;font-family:var(--sans);font-size:13.5px;
- font-weight:400;cursor:pointer;transition:all var(--t-micro) var(--ease-out);
+ font-weight:var(--w-text);cursor:pointer;transition:all var(--t-micro) var(--ease-out);
  min-height:var(--tap);display:inline-flex;align-items:center}
 .pm-lb:hover{background:var(--panel-2);color:var(--ink)}
 .pm-lb.on{background:var(--gold);border-color:var(--gold);color:var(--on-accent);font-weight:500}
 /* the count each layer holds, so a layer with nothing in it says so before it
    is opened rather than after. An empty layer stays reachable and reads back. */
-.pm-lb b{font-family:var(--num);font-weight:400;font-size:11.5px;margin-left:7px;
+.pm-lb b{font-family:var(--num);font-weight:var(--w-text);font-size:11.5px;margin-left:7px;
  opacity:.66;font-variant-numeric:tabular-nums}
 .pm-lb.empty{opacity:.42}
 .pm-lb.empty:hover{opacity:.72}
@@ -4744,7 +4772,7 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
    The tile is 44 wide and every word fits inside that at this size, letter
    spacing and weight included: measured per word, not assumed. */
 .bm-ptnm{display:block;max-width:100%;overflow:hidden;white-space:nowrap;
- font-size:11px;font-weight:400;letter-spacing:-.65px;line-height:12px;color:var(--ink)}
+ font-size:11px;font-weight:var(--w-text);letter-spacing:-.65px;line-height:12px;color:var(--ink)}
 .bm-pt:hover{color:var(--ink);border-color:var(--mid)}
 /* the press the overlay keys above it give, so one rail presses one way */
 .bm-pt:active{transform:scale(.95)}
@@ -4780,14 +4808,14 @@ body.snow .pm-art{filter:invert(1) brightness(.32);opacity:.82}
 .pm-seatn{font-family:var(--sans);font-size:1.6px;font-weight:500;pointer-events:none}
 /* the count takes its seat's colour, not --dim: the well stays dark under Snow
    and --dim goes dark with the theme, which left the numbers unreadable there */
-.pm-seatc{font-weight:400;opacity:.72}
+.pm-seatc{font-weight:var(--w-text);opacity:.72}
 .pm-gv{opacity:.55}
 .pm-gs{font-family:var(--num);font-size:1.15px;fill:var(--ink);opacity:.6}
 
 /* ---------- energy shelf. lives in the right rail. ---------- */
 .pm-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
  padding-bottom:13px;border-bottom:1px solid var(--edge)}
-.pm-big{font-family:var(--num);font-size:42px;font-weight:400;line-height:1;
+.pm-big{font-family:var(--num);font-size:42px;font-weight:var(--w-text);line-height:1;
  letter-spacing:0;color:var(--gold);font-variant-numeric:tabular-nums}
 .pm-big small{font-size:18px;opacity:.55;margin-left:2px}
 .pm-side{text-align:right}
@@ -4806,7 +4834,7 @@ body.snow .pm-art{filter:invert(1) brightness(.32);opacity:.82}
 .pm-dm{font-size:13px;color:var(--dim);line-height:1.65}
 .pm-dm b{color:var(--ink);font-weight:500}
 .pm-pat{font-size:14px;line-height:1.7;color:var(--mid);border-left:3px solid var(--gold);
- padding-left:11px;margin:6px 0 0;font-weight:300}
+ padding-left:11px;margin:6px 0 0;font-weight:var(--w-light)}
 .pm-rows{margin-top:10px}
 .pm-r{display:flex;gap:10px;align-items:baseline;font-size:13px;padding:4px 6px;
  color:var(--mid);cursor:pointer;border-radius:var(--r-xs)}
@@ -4819,7 +4847,7 @@ body.snow .pm-art{filter:invert(1) brightness(.32);opacity:.82}
  font-variant-numeric:tabular-nums}
 .pm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pm-chip{font-size:12.5px;background:var(--sunk);border-radius:var(--r-xs);padding:4px 9px;
- color:var(--mid);font-weight:400}
+ color:var(--mid);font-weight:var(--w-text)}
 .pm-chip.over{background:var(--alarm-soft);color:var(--alarm)}
 .pm-more{font-size:12.5px;color:var(--dim);padding:5px 6px}
 /* the layer list. in the original these classes were emitted and never styled. */
@@ -6097,7 +6125,7 @@ body.tab-story.st-full #stsrc:empty{display:none}
    body in the mid ink the ritual page's own example note uses: not the fail
    colour, not a box, not a badge, because it is a person being told what a
    press would do and not an error. */
-.show-note{color:var(--mid);font-size:14px;line-height:1.6;margin:10px 0;max-width:56ch;font-weight:400}
+.show-note{color:var(--mid);font-size:14px;line-height:1.6;margin:10px 0;max-width:56ch;font-weight:var(--w-text)}
 /* the Release a worked example shows in place of the live one, 13 December
    (stRelPanel): the disabled button's own look, kept pressable so a tap can
    say why through status() */
@@ -6128,9 +6156,9 @@ body.tab-story.st-full #stsrc:empty{display:none}
    own space-between keeps two groups, the name and the controls, not three
    items spread evenly with Dashboard stranded in the middle */
 .st-hdbtns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.st-mk-j h3{font-weight:300;letter-spacing:.005em}
+.st-mk-j h3{font-weight:var(--w-light);letter-spacing:.005em}
 .st-mk-i h3{font-weight:700;letter-spacing:-.03em}
-.st-mk-r h3{font-weight:400;letter-spacing:.11em}
+.st-mk-r h3{font-weight:var(--w-text);letter-spacing:.11em}
 .st-mk-r svg{stroke:var(--glow,var(--accent))}
 /* ---- the instrument's panel: the name, the view icons, the sort ---- */
 /* CENTRED, NOT FLUSH TO ONE EDGE, 10 November, his words, looking at the
@@ -6162,7 +6190,7 @@ body.tab-story.st-full #stsrc:empty{display:none}
    precision control on the Full view's own chart, not a thumb target in
    the Journal's main flow, and he saw it full size and asked for smaller
    regardless. */
-.st-chd .st-ico{min-height:22px;min-width:22px;gap:3px}
+.st-chd .st-ico{min-height:var(--tap);min-width:var(--tap);gap:3px}
 .st-chd .st-ico svg{width:9px;height:9px}
 /* ---- the list panel's own icon row: the bank and the archive, round of
    29 October. A sibling of #stlshd and never inside it, because
@@ -6728,7 +6756,7 @@ body.st-full #stdash{display:none}
    parent and inherited, which is the only way to keep them from parting.
    ============================================================ */
 .st-ed{position:relative;flex:1 1 auto;min-height:260px;display:flex;
- font-family:var(--sans);font-size:16px;line-height:1.75;font-weight:300;
+ font-family:var(--sans);font-size:16px;line-height:1.75;font-weight:var(--w-light);
  letter-spacing:normal}
 .st-ta,.st-hl{
  flex:1 1 auto;min-height:260px;
@@ -7449,7 +7477,7 @@ body.tab-summary:not(.lshut) #sumstack{display:block}
 .ss-g{font-size:18px;line-height:20px;color:var(--mid)}
 .ss-k{font-size:13px;color:var(--dim)}
 .ss-v{font-size:15px;font-weight:500;color:var(--ink);text-align:right;min-width:0;overflow-wrap:anywhere}
-.ss-x{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+.ss-x{display:block;font-size:12px;font-weight:var(--w-text);color:var(--dim)}
 .ss-f{font-style:normal;font-variant-numeric:tabular-nums;margin-left:6px}
 .ss-miss{grid-column:2/4;font-size:12px;color:var(--dim)}
 /* ONE CENTRED COLUMN, so the space either side of the Reading is equal and a
@@ -7699,7 +7727,7 @@ body.quiet .st-glow::before,body.rm .st-glow::before{animation:none;opacity:.16;
 .src-ask{display:flex;align-items:flex-start;gap:10px}
 .src-ask .src-open{flex:1 1 auto;min-width:0}
 .src-acts{display:flex;gap:6px;flex:0 0 auto;margin-left:auto}
-.src-open{font-size:22px;line-height:1.3;color:var(--ink);font-weight:400;margin:4px 0 2px;max-width:44ch;
+.src-open{font-size:22px;line-height:1.3;color:var(--ink);font-weight:var(--w-text);margin:4px 0 2px;max-width:44ch;
  transition:font-size var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out)}
 .src-open.quiet{font-size:15px;color:var(--mid)}
 .src-q{font-size:20px;line-height:1.35;color:var(--ink);margin:4px 0 2px;max-width:48ch}
@@ -7897,7 +7925,7 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
    two a real two-sided conversation needs: which side it sits on, and
    its fill. */
 .src-bub{max-width:82%;border-radius:var(--r-s);padding:10px 14px;
- font-family:var(--sans);font-size:16px;line-height:1.6;font-weight:400}
+ font-family:var(--sans);font-size:16px;line-height:1.6;font-weight:var(--w-text)}
 .src-bub-src{background:var(--sunk);border:1px solid var(--edge);color:var(--ink)}
 .src-wait{display:inline-flex;align-items:center;gap:6px;min-height:24px}
 .src-wait span{width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.35;animation:src-wait-pulse 1.2s ease-in-out infinite}
@@ -7935,9 +7963,9 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
    a bare <mark>, which otherwise wins over color alone */
 .src-f{background:none;font-weight:700;color:var(--c)}
 .src-f.mod{font-style:italic}
-.src-f.neg{font-weight:400;font-style:normal;color:var(--dim);text-decoration:line-through;
+.src-f.neg{font-weight:var(--w-text);font-style:normal;color:var(--dim);text-decoration:line-through;
  text-decoration-color:color-mix(in srgb,var(--c) 70%,transparent)}
-.src-f.oth{font-weight:400;color:var(--dim);text-decoration:underline dotted}
+.src-f.oth{font-weight:var(--w-text);color:var(--dim);text-decoration:underline dotted}
 /* ON THE FILLED BUBBLE, THE COLOUR IS BLENDED TOWARD on-accent, never raw.
    The person's own bubble is a solid accent fill; a seat colour picked to
    read against the sunk ground elsewhere in the product is not chosen
@@ -7973,7 +8001,7 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
 .ip-g.on{background:var(--gold);border-color:var(--gold);color:var(--on-accent);font-weight:500}
 .ip-bh{margin:16px 0 8px;display:flex;justify-content:space-between;align-items:baseline;
  gap:10px;border-bottom:1px solid var(--edge);padding-bottom:5px;color:var(--c)}
-.ip-bh em{font-style:normal;color:var(--dim);font-weight:400;font-size:12px}
+.ip-bh em{font-style:normal;color:var(--dim);font-weight:var(--w-text);font-size:12px}
 /* the seat a pick sits in, lit with it (impRender, D17's "chakra"): the rule
    under its name takes the seat's own colour, the one change, so the heading
    still reads as a heading and nothing moves on the page */
@@ -7998,8 +8026,8 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
    seat on all seven: the worst case is stated in the commit. */
 .ip-kn{font-family:var(--sans);font-size:13.5px;font-weight:500;
  color:color-mix(in srgb,var(--c) 46%,var(--ink))}
-.ip-ka{flex:1 1 auto;font-size:12.5px;color:var(--mid);font-weight:300}
-.ip-kr b{font-weight:400;font-family:var(--num);font-size:12.5px;
+.ip-ka{flex:1 1 auto;font-size:12.5px;color:var(--mid);font-weight:var(--w-light)}
+.ip-kr b{font-weight:var(--w-text);font-family:var(--num);font-size:12.5px;
  color:color-mix(in srgb,var(--c) 46%,var(--ink));font-variant-numeric:tabular-nums}
 /* the figure beside its one word label. The heading used to carry three
    counts inside one string with two commas in it, which the voice gate
@@ -8018,7 +8046,7 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
 .ip-ns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ip-nc{display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);
  border-radius:999px;padding:4px 10px}
-.ip-none{font-size:14px;color:var(--dim);line-height:1.7;padding:18px 0;font-weight:300}
+.ip-none{font-size:14px;color:var(--dim);line-height:1.7;padding:18px 0;font-weight:var(--w-light)}
 .ip-foot{font-size:12.5px;color:var(--dim);margin-top:16px;padding-top:11px;
  border-top:1px solid var(--edge);line-height:1.6}
 .ip-bar{display:flex;gap:10px;align-items:center;margin-top:11px}
@@ -8058,7 +8086,7 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
  stroke-linecap:round;stroke-linejoin:round}
 .nv5[data-nv="open"]{color:var(--mid)}
 .nv5[data-nv="blocked"]{color:var(--alarm)}
-.ip b{font-weight:400;opacity:.66;font-family:var(--num);font-size:.84em;color:var(--c)}
+.ip b{font-weight:var(--w-text);opacity:.66;font-family:var(--num);font-size:.84em;color:var(--c)}
 .ip:hover{border-color:color-mix(in srgb,var(--c) 70%,transparent);
  background:color-mix(in srgb,var(--c) 26%,transparent)}
 .ip.on{box-shadow:0 0 0 2px var(--gold)}
@@ -8116,10 +8144,10 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
 .sum-wrap,.ana-wrap{width:100%;padding:6px;text-align:left}
 .sum-hero{display:flex;gap:22px;align-items:center;padding:20px 22px;border-radius:var(--r);
  background:var(--panel-2);border:1px solid var(--edge);margin-bottom:14px;flex-wrap:wrap}
-.sum-cq b{display:block;font-family:var(--num);font-size:48px;font-weight:400;line-height:1;
+.sum-cq b{display:block;font-family:var(--num);font-size:48px;font-weight:var(--w-text);line-height:1;
  color:var(--gold);font-variant-numeric:tabular-nums}
 .sum-cq span{font-size:11px;font-weight:600;color:var(--dim);display:block;margin-top:5px}
-.sum-line{flex:1 1 320px;font-size:16px;line-height:1.7;color:var(--mid);font-weight:300}
+.sum-line{flex:1 1 320px;font-size:16px;line-height:1.7;color:var(--mid);font-weight:var(--w-light)}
 .sum-line b{color:var(--ink);font-weight:600}
 .sum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(282px,1fr));gap:10px}
 .sum-card{border:1px solid var(--edge);border-radius:var(--r);padding:16px 18px;background:var(--panel-2)}
@@ -8129,7 +8157,7 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
 .sum-l{border:1px solid var(--edge);border-radius:var(--r-s);padding:14px 16px;background:var(--panel-2)}
 .sum-lt{margin-bottom:7px;color:var(--gold)}
 .sum-la{font-size:18px;font-weight:600;margin-bottom:4px;letter-spacing:0}
-.sum-lb{font-size:13.5px;line-height:1.6;color:var(--mid);font-weight:300}
+.sum-lb{font-size:13.5px;line-height:1.6;color:var(--mid);font-weight:var(--w-light)}
 .sum-lc{font-size:12.5px;color:var(--dim);margin-top:8px}
 .sum-ai{margin-top:20px;padding:18px 20px;border-radius:var(--r);border:1px solid var(--edge);
  background:var(--panel-2);max-width:78ch}
@@ -8269,7 +8297,7 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
 .ana-kv{display:flex;flex-wrap:wrap;gap:8px 14px;margin:4px 0 12px}
 .ana-kv>div{display:flex;flex-direction:column;gap:4px;min-width:44px}
 .ana-kv span{font-size:11px;font-weight:600;color:var(--dim)}
-.ana-kv b{font-family:var(--num);font-size:20px;font-weight:400;color:var(--ink);line-height:1.2}
+.ana-kv b{font-family:var(--num);font-size:20px;font-weight:var(--w-text);color:var(--ink);line-height:1.2}
 .ana-bars{display:flex;flex-direction:column;gap:2px;margin-top:6px}
 .ana-bar{display:grid;grid-template-columns:minmax(76px,30%) 1fr auto;gap:10px;align-items:center;width:100%;
  min-height:var(--tap);padding:4px 6px;border:0;background:none;border-radius:var(--r-xs);text-align:left;font-size:13.5px}
@@ -8280,7 +8308,7 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
 .ana-dls{display:flex;flex-direction:column;gap:2px;margin:6px 0 10px}
 .ana-dl{display:grid;grid-template-columns:1fr auto minmax(86px,auto);gap:10px;align-items:baseline;
  padding:5px 6px;border-bottom:1px solid var(--edge);font-size:13.5px;color:var(--mid)}
-.ana-dl b{font-family:var(--num);font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums}
+.ana-dl b{font-family:var(--num);font-weight:var(--w-text);color:var(--ink);font-variant-numeric:tabular-nums}
 .ana-dl em{font-style:normal;font-size:12px;color:var(--dim);text-align:right}
 
 /* ============================================================
@@ -8469,7 +8497,7 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
    which reads a class only off a selector that names it, finds it. */
 .gate-r{}
 .ad-q{font-size:14px;line-height:1.7;color:var(--dim);font-style:italic;
- border-left:3px solid var(--gold);padding-left:12px;margin:8px 0;font-weight:300}
+ border-left:3px solid var(--gold);padding-left:12px;margin:8px 0;font-weight:var(--w-light)}
 /* THE CAPTURED STORY, SENTENCE BY SENTENCE, 13 December. The Story door on the
    Imprints bank quotes the clauses a person said out loud, under the gold left
    edge .ad-q already uses for their own words, each sentence a quiet italic
@@ -8485,7 +8513,7 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
 .ip-says{margin:8px 0 2px;border-left:3px solid var(--gold);padding-left:12px;
  display:flex;flex-direction:column;gap:9px}
 .ip-say{font-size:14px;line-height:1.75;color:var(--dim);font-style:italic;
- font-weight:300;margin:0}
+ font-weight:var(--w-light);margin:0}
 .ip-reg{background:none;color:var(--c,var(--gold));font-style:normal;font-weight:500;
  border-bottom:1.5px solid var(--c,var(--gold));padding-bottom:1px;cursor:help}
 /* THE SABOTEUR CARD'S QUIET END, round SB. Connected is the engine's own map
@@ -8514,7 +8542,7 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
  border-radius:var(--r-s);background:var(--panel-2);border:1px solid var(--edge)}
 
 .iq-sl-l{flex:1 1 auto;min-width:0}
-.iq-sl-nm{font-size:17px;font-weight:400;color:var(--ink);margin-top:5px;letter-spacing:.01em}
+.iq-sl-nm{font-size:17px;font-weight:var(--w-text);color:var(--ink);margin-top:5px;letter-spacing:.01em}
 .iq-sl-bt{font-size:12.5px;color:var(--dim);margin-top:3px}
 .iq-sl-gap{font-size:12.5px;color:var(--sacral);margin-top:4px}
 .iq-seal-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
@@ -8547,7 +8575,7 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
 
 .iq-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:15px 17px;
  border-radius:var(--r-s);background:var(--panel-2);border:1px solid var(--edge)}
-.iq-cq b{display:block;font-family:var(--num);font-size:38px;font-weight:400;line-height:1;
+.iq-cq b{display:block;font-family:var(--num);font-size:38px;font-weight:var(--w-text);line-height:1;
  color:var(--gold);font-variant-numeric:tabular-nums}
 .iq-cq span{font-size:11px;font-weight:600;color:var(--dim);display:block;margin-top:4px}
 .iq-pr{flex:1 1 200px}
@@ -8623,7 +8651,7 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
  background:color-mix(in srgb,var(--c) 19%,var(--panel-2));
  border:1px solid color-mix(in srgb,var(--c) 40%,var(--edge))}
 
-.iq-qt{font-size:13.5px;line-height:1.55;color:var(--mid);margin:0 5px 9px;font-weight:300}
+.iq-qt{font-size:13.5px;line-height:1.55;color:var(--mid);margin:0 5px 9px;font-weight:var(--w-light)}
 .iq-qt em{display:block;margin-bottom:5px;color:var(--c);font-style:normal}
 /* six across, two rows, and the ten is wide because it is the anchor the note
    above defines. Every cell clears the 44px tap floor at the narrowest
@@ -8670,7 +8698,7 @@ body.snow .rel{background:rgba(238,241,242,.82)}
 .rel-card{width:min(560px,93vw);max-height:88vh;overflow-y:auto;padding:30px 32px;
  border-radius:var(--r);background:var(--panel);border:1px solid var(--edge);
  box-shadow:0 26px 64px rgba(0,0,0,.5);text-align:center}
-.rel-speak{font-size:22px;line-height:1.6;margin:22px 0;min-height:70px;color:var(--ink);font-weight:300}
+.rel-speak{font-size:22px;line-height:1.6;margin:22px 0;min-height:70px;color:var(--ink);font-weight:var(--w-light)}
 .rel-node{font-size:30px;font-weight:600;margin:14px 0 5px;letter-spacing:0}
 .rel-sub{font-size:13.5px;color:var(--dim);margin-bottom:17px}
 .rel-side{display:flex;justify-content:center;margin:17px 0}
@@ -8680,7 +8708,7 @@ body.snow .rel{background:rgba(238,241,242,.82)}
    is held at five lines, the median line at 390 wide when this was measured
    on 26 September, because the longest line is more than twice the shortest
    and without it Pause and Stop moved under a finger on every line. */
-.rel-line{font-size:16px;line-height:1.6;color:var(--ink);font-weight:300;margin:6px 0 4px;
+.rel-line{font-size:16px;line-height:1.6;color:var(--ink);font-weight:var(--w-light);margin:6px 0 4px;
  min-height:8em}
 .rel-line.tru{color:var(--mid)}
 .rel-side span{font-family:var(--num);font-size:12.5px;padding:7px 22px;
@@ -8705,7 +8733,7 @@ body.snow .rel{background:rgba(238,241,242,.82)}
 .rel-row.cleared{background:rgba(104,203,164,.12);color:var(--ink)}
 .rel-row em{font-style:normal;font-size:12px;color:var(--heart)}
 .rel-row b{font-weight:500;color:var(--gold);font-family:var(--num);font-variant-numeric:tabular-nums}
-.rel-note{font-size:13.5px;color:var(--dim);line-height:1.7;margin:13px 0 19px;text-align:left;font-weight:300}
+.rel-note{font-size:13.5px;color:var(--dim);line-height:1.7;margin:13px 0 19px;text-align:left;font-weight:var(--w-light)}
 .rel-act{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 /* PAUSE AND END, LOWER RIGHT, AND STUCK THERE, round LY: "pause and end need
    to go on the lower right." The first cut moved them later in the card's
@@ -8737,7 +8765,7 @@ body.snow .rel{background:rgba(238,241,242,.82)}
 .rel-plate .rel-sub{display:block;margin:0}
 /* a pass is four or five words and is read at a glance, so it is set larger
    than the head statement it repeats */
-.rel-line.pass{font-size:22px;font-weight:400}
+.rel-line.pass{font-size:22px;font-weight:var(--w-text)}
 .rel-clock{display:flex;align-items:center;justify-content:center;gap:22px;margin:16px 0 18px}
 .rel-dial{display:block;flex:none}
 .rel-fig{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
@@ -8778,7 +8806,7 @@ body.snow .rel{background:rgba(238,241,242,.82)}
 .rit-how{margin-top:9px;max-height:250px;overflow-y:auto}
 .rit-step{margin-bottom:13px}
 .rit-step b{font-size:15px;font-weight:600;display:block;margin-bottom:5px}
-.rit-step p{font-size:14px;line-height:1.7;color:var(--mid);margin:0;font-weight:300}
+.rit-step p{font-size:14px;line-height:1.7;color:var(--mid);margin:0;font-weight:var(--w-light)}
 /* TODAY'S RITUAL, READ BACK. The plan sits above the builder, because a plan
    already made is what the surface is for and making another is the second
    thing a person wants from it. Left edge in the seat colour of the accent,
@@ -8925,7 +8953,7 @@ body.snow{--tip-bg:#EEF1F2;--tip-edge:rgba(20,23,28,.18);--tip-shadow:0 10px 24p
  font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .tip-n dt{color:var(--dim);margin:0}
 .tip-n dd{color:var(--ink);margin:0;font-weight:500}
-.tip-n dd i{font-style:normal;color:var(--dim);font-weight:400}
+.tip-n dd i{font-style:normal;color:var(--dim);font-weight:var(--w-text)}
 .tip-a{margin:9px 0 0;font-size:12px;line-height:1.4;font-weight:500;color:var(--accent)}
 /* A LONG DEFINITION SCROLLS, and the cut is masked so it never reads as the
    end of the sentence. The mask is on the body, not on the panel, because a
@@ -9190,7 +9218,7 @@ body.quiet .av-pulse,body.rm .av-pulse{animation:none}
 .av-pn{font-size:21px;font-weight:600;color:var(--ink);line-height:1.2}
 .av-pa{font-size:14px;color:var(--dim);margin:2px 0 0}
 .av-pp{font-family:var(--num);font-size:26px;font-weight:500;color:var(--ink);text-align:right;line-height:1}
-.av-pp small{display:block;font-family:var(--sans);font-size:12px;font-weight:400;color:var(--dim);margin-top:3px}
+.av-pp small{display:block;font-family:var(--sans);font-size:12px;font-weight:var(--w-text);color:var(--dim);margin-top:3px}
 .av-pl{font-size:13px;color:var(--dim);margin:12px 0 3px}
 .av-pv{font-size:17px;line-height:1.5;color:var(--ink);margin:0}
 .av-pq{color:var(--mid)}
@@ -9207,7 +9235,7 @@ body.quiet .av-pulse,body.rm .av-pulse{animation:none}
 .av-jr-m{font-size:12px;color:var(--dim);margin:4px 0 0}
 .av-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
 .av-go{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
-.av-go small{font-size:12px;font-weight:400;opacity:.8}
+.av-go small{font-size:12px;font-weight:var(--w-text);opacity:.8}
 .av-form .pm-eye{margin-bottom:6px}
 .av-live{min-height:1px}
 .av-pairs{display:flex;flex-direction:column;gap:6px}
@@ -9401,7 +9429,7 @@ body.tab-imprints:not(.imp-sel) #rcol{display:none}
 #imps .ip-nc{background:none;padding:0}
 #imps .ip-nc .pm-eye,#imps .ip-bh,#imps .ip-bh em{font-size:11.5px}
 #imps .ip-g{font-size:14px;padding:0 14px}
-#imps .ip-g.on{font-weight:400}
+#imps .ip-g.on{font-weight:var(--w-text)}
 #imps .st-rq-lb{font-size:14px}
 .imps-l,.imps-r{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
 .imps-l{border-radius:var(--r-s);padding:14px 16px;background:var(--sunk);
@@ -9888,7 +9916,7 @@ body.tab-ritual:not(.lshut) #rit .rv-addx{display:none}
 .acs svg{width:24px;height:24px;flex:0 0 auto;fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .acs-miss svg{stroke:var(--mid)}
 .acs b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
-.acs small{font-size:12.5px;font-weight:400;color:var(--mid)}
+.acs small{font-size:12.5px;font-weight:var(--w-text);color:var(--mid)}
 .acs:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* HISTORY, SITTING WHERE THE FOLD CONTROL USED TO, round SW: "Move History
    to the right-hand side of that menu, with the close, exactly where the
@@ -11610,7 +11638,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
  letter-spacing:.14em;color:var(--accent)}
 .obx .obx-eye.plain{letter-spacing:.04em}
 .obx .obx-eye::before{content:'';flex:0 0 32px;height:1px;background:currentColor;opacity:.7}
-.obx .ob-h{margin:0 0 26px;font-size:clamp(40px,4.2vw,66px);line-height:1.04;font-weight:300;
+.obx .ob-h{margin:0 0 26px;font-size:clamp(40px,4.2vw,66px);line-height:1.04;font-weight:var(--w-light);
  letter-spacing:-.035em;color:var(--ink);text-wrap:balance;outline:none}
 .obx-wl{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .03em .14em;margin:0 -.03em -.14em}
 .obx-w{display:inline-block}
@@ -11910,7 +11938,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 .s-ig-f{display:flex;align-items:baseline;justify-content:space-between;
  margin-top:8px;font-size:12px;color:var(--dim)}
 .s-ig-f b{color:var(--ink);font-weight:600}
-.s-gl-s{display:block;font-style:normal;font-size:11px;font-weight:400;
+.s-gl-s{display:block;font-style:normal;font-size:11px;font-weight:var(--w-text);
  color:var(--dim);letter-spacing:.01em;margin-top:1px}
 .ad-gl{width:14px;height:14px;flex:0 0 14px;display:inline-block;
  vertical-align:-2px;margin-right:6px;opacity:.82}
@@ -12104,7 +12132,7 @@ body.booted{--boot-done:1}
    a reading. Everything under it is a row. */
 .ld{margin-top:18px;padding-top:16px;border-top:1px solid var(--edge)}
 .ld-streak{display:flex;align-items:baseline;gap:9px;margin:8px 0 2px}
-.ld-n{font-family:var(--num);font-size:42px;font-weight:300;line-height:1;
+.ld-n{font-family:var(--num);font-size:42px;font-weight:var(--w-light);line-height:1;
  color:var(--dim);font-variant-numeric:tabular-nums}
 .ld-streak.live .ld-n{color:var(--ink)}
 .ld-u{font-family:var(--sans);font-size:13px;color:var(--dim)}
@@ -12196,7 +12224,7 @@ body.tab-settings .mid .col{display:none}
 .ac-ixb{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);
  padding:10px 12px;background:transparent;border:1px solid transparent;
  border-radius:var(--r-s);color:var(--mid);font-family:var(--sans);font-size:14px;
- font-weight:400;text-align:left;cursor:pointer;
+ font-weight:var(--w-text);text-align:left;cursor:pointer;
  transition:background var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
 .ac-ixb:hover{background:var(--panel-2);color:var(--ink)}
 .ac-ixb.on{background:var(--panel-2);color:var(--ink);
@@ -12206,7 +12234,7 @@ body.tab-settings .mid .col{display:none}
 .ac-gl svg{width:var(--icon-nav);height:var(--icon-nav);fill:none;stroke:currentColor;stroke-width:1.5;
  stroke-linecap:round;stroke-linejoin:round}
 .ac-pane{min-width:0;display:flex;flex-direction:column;gap:14px}
-.ac-ph{font-size:20px;font-weight:400;color:var(--ink);letter-spacing:.005em;
+.ac-ph{font-size:20px;font-weight:var(--w-text);color:var(--ink);letter-spacing:.005em;
  padding-bottom:10px;border-bottom:1px solid var(--edge)}
 
 .ac-lead{margin:0;font-size:14.5px;line-height:1.7;color:var(--ink);
@@ -12224,7 +12252,7 @@ body.tab-settings .mid .col{display:none}
  min-height:56px;padding:9px 15px;border-bottom:1px solid var(--edge)}
 .ac-row:last-child{border-bottom:0}
 
-.ac-rl{font-size:14px;color:var(--ink);font-weight:400;min-width:0}
+.ac-rl{font-size:14px;color:var(--ink);font-weight:var(--w-text);min-width:0}
 .ac-rl em{display:block;font-style:normal;font-size:12.5px;color:var(--dim);margin-top:3px}
 .ac-rv{font-size:13.5px;color:var(--mid);text-align:right;min-width:0}
 .ac-rv.num{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -12289,7 +12317,7 @@ body.tab-settings .mid .col{display:none}
 .ob-lens{font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.06em;
  margin-top:6px;padding-top:11px;border-top:1px solid var(--edge)}
 .ob-qs .ob-lens:first-child{margin-top:0;padding-top:0;border-top:0}
-.ob-qt{font-size:14px;line-height:1.5;color:var(--ink);margin-bottom:7px;font-weight:300}
+.ob-qt{font-size:14px;line-height:1.5;color:var(--ink);margin-bottom:7px;font-weight:var(--w-light)}
 .ob-as{display:flex;gap:5px;flex-wrap:wrap}
 .ob-a{min-height:var(--tap);padding:8px 13px;border-radius:var(--r-xs);
  border:1px solid var(--edge);background:var(--sunk);color:var(--mid);
@@ -12302,7 +12330,7 @@ body.tab-settings .mid .col{display:none}
  letter-spacing:.06em;margin-bottom:6px}
 /* a field whose label is a question reads as one, in the same voice as the
    questions with buttons beside it (ui/valuefelt.js, the middle of three) */
-.ob-f label.ob-qt{font-size:14px;font-weight:300;color:var(--ink);letter-spacing:0;margin-bottom:7px}
+.ob-f label.ob-qt{font-size:14px;font-weight:var(--w-light);color:var(--ink);letter-spacing:0;margin-bottom:7px}
 /* SAID BEFORE THEY TYPE. Always these words, and never below the field. */
 .ob-warn{margin:0 0 8px;font-size:12.5px;color:var(--sacral);line-height:1.5}
 .ob-f textarea{width:100%;background:var(--sunk);border:1px solid var(--edge);
@@ -12420,7 +12448,7 @@ body.tab-settings .mid .col{display:none}
  .top.navopen #tabbar .tabgrp:first-child .tabgrp-hd{padding-top:0}
  /* the folded bar names the section, quietly, then the surface */
  .top .navtog .navsec{display:flex;align-items:baseline;gap:9px}
- .top .navtog #navsec{color:var(--dim);font-weight:400;font-size:13px}
+ .top .navtog #navsec{color:var(--dim);font-weight:var(--w-text);font-size:13px}
  /* empty on a section that is its own door, Discover since 23 October, whose
     word is in the surface's slot (secPaint, ui/panels.js); an empty item
     would still take the row's gap */
@@ -12946,7 +12974,7 @@ body.rm .cp-pyr .cp-st.sel .ring,body.quiet .cp-pyr .cp-st.sel .ring{animation:n
 .cl-st.shut .cl-pill rect{stroke:var(--mid);stroke-opacity:.35}
 .cl-st.shut .cl-pill text{fill:var(--mid)}
 .cl-lb{font-size:11.5px;fill:var(--ink)!important;font-weight:500}
-.cl-lb.sm{font-size:11px;fill:var(--mid)!important;font-weight:400}
+.cl-lb.sm{font-size:11px;fill:var(--mid)!important;font-weight:var(--w-text)}
 .cl-st:hover .cl-n,.cl-st:focus-visible .cl-n,.cl-st.sel .cl-n{stroke-width:2.6;filter:drop-shadow(0 0 6px var(--c))}
 .cl-st.sel .cl-lb{fill:var(--c)!important}
 .cl-l.got .cl-n{stroke-width:2.4}
@@ -13210,7 +13238,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
  /* one look for where you are, and no square box on hover (field defects
     3 and 4): the sky pill, and the underline goes */
  html>body .app>.top .tabtop:hover{background:transparent;border-color:transparent;color:var(--ink)}
- html>body .app>.top .tabtop[aria-pressed=true]{background:var(--nav-pill);color:var(--nav-on);font-weight:500}
+ html>body .app>.top .tabtop[aria-pressed=true]{background:var(--nav-pill);color:var(--nav-on);font-weight:var(--w-nav)}
  html>body .app>.top .tabtop[aria-pressed=true]::after{display:none}
  html>body .app>.top .tabtop[aria-pressed=true] svg{stroke:var(--nav-on)}
  /* THE RIGHT HAND END, on the menu's row: the person pill, then the
@@ -13257,10 +13285,10 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
  html>body .app>.top.navgoo #tabbar{right:auto;width:max-content;padding-left:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
  html>body .app>.top.navgoo .secb,html>body .app>.top.navgoo .qkb,html>body .app>.top.navgoo .tabtop,
  html>body .app>.top.navgoo .secb[aria-pressed=true],html>body .app>.top.navgoo .tabtop[aria-pressed=true]{
-  background:transparent;color:var(--mid);font-weight:500}
+  background:transparent;color:var(--mid);font-weight:var(--w-nav)}
  /* THE COMP'S WORDS, rule 284: .t-data 13 over 18, weight 500, 8 between mark and word, 12 in and 14 out */
  html>body .app>.top.navgoo .secb .sn,html>body .app>.top.navgoo .qkb .sn,html>body .app>.top.navgoo .tabtop[data-tabk] .n{
-  color:inherit;font-size:13px;line-height:18px;font-weight:500;letter-spacing:0}
+  color:inherit;font-size:13px;line-height:18px;font-weight:var(--w-nav);letter-spacing:0}
  html>body .app>.top.navgoo .secb,html>body .app>.top.navgoo .qkb,html>body .app>.top.navgoo .tabtop{
   gap:8px;padding:0 14px 0 12px;font-size:13px;letter-spacing:0}
  html>body .app>.top.navgoo .secb:hover,html>body .app>.top.navgoo .qkb:hover,
@@ -13288,7 +13316,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
    rule, where the comp fills a brush glyph. */
 .qkb{display:inline-flex;align-items:center;gap:7px;min-height:var(--tap);padding:0 12px;
  background:transparent;border:0;border-radius:var(--r-s);font-family:var(--sans);font-size:15px;
- font-weight:400;letter-spacing:.01em;color:var(--dim);cursor:pointer;white-space:nowrap}
+ font-weight:var(--w-text);letter-spacing:.01em;color:var(--dim);cursor:pointer;white-space:nowrap}
 .qkb:hover{color:var(--ink)}
 .qkb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .qkb svg{width:var(--icon-sec);height:var(--icon-sec);fill:none;stroke:var(--solar);stroke-width:1.6;
@@ -13340,8 +13368,22 @@ body.tab-quick .mid .col{display:none}
    over 900, at most 1.2, and never past the window), so it is whole at 1920, 1440 and 1180. Under 1000 wide a
    zoomed card would be too small to read, so it is a column instead, below. #rel has no top padding here:
    the card's own margin is the comp's 130, and it is zoomed with the card. */
-#rel.rel.rel-qpop{background:rgba(27,23,20,.30);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:flex-start;justify-content:center;padding-top:0}
-#rel.rel-qpop .qpop-card{position:relative;flex:none;margin-top:130px;width:798px;height:764px;border-radius:20px;overflow:hidden;isolation:isolate;
+/* THE POP-UP'S OPEN AND CLOSE, 21 December, owner ruling: the scrim fades in 240 ms, the card rises 12 px and scales .98 to 1 in 320 ms on the ease-out curve; closing runs back in 200 ms on the ease-in curve. rel-enter and rel-leave are set by relPopIn and relPopOut (ui/release.js); reduced motion keeps the opacity alone. */
+@keyframes relBdIn{from{background-color:rgba(0,0,0,0)}}
+@keyframes relBdOut{to{background-color:rgba(0,0,0,0)}}
+@keyframes relCardIn{from{opacity:0;transform:translateY(12px) scale(.98)}}
+@keyframes relCardOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes relFadeIn{from{opacity:0}}
+@keyframes relFadeOut{to{opacity:0}}
+#rel.rel-enter{animation:relBdIn 240ms ease-out both}
+#rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relCardIn 320ms cubic-bezier(.22,1,.36,1) both}
+#rel.rel-leave{animation:relBdOut 200ms cubic-bezier(.4,0,1,1) both;pointer-events:none}
+#rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut 200ms cubic-bezier(.4,0,1,1) both}
+@media (prefers-reduced-motion:reduce){
+ #rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relFadeIn 320ms ease-out both}
+ #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relFadeOut 200ms ease-in both}}
+#rel.rel.rel-qpop{background:rgba(27,23,20,.30);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center;justify-content:center;padding:0}
+#rel.rel-qpop .qpop-card{position:relative;flex:none;margin:0;width:798px;height:764px;border-radius:20px;overflow:hidden;isolation:isolate;
  background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);
  color:#1B1714;text-align:left;font-family:inherit}
 .qpop-card .qpop-h{position:absolute;left:28px;top:33px;font-size:20px;line-height:26px;font-weight:500}
@@ -13352,18 +13394,25 @@ body.tab-quick .mid .col{display:none}
 .qpop-card .qpop-x{right:24px}
 .qpop-card .qpop-rb:focus-visible,.qpop-card .qpop-go:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
 .qpop-card .qpop-hello{position:absolute;left:0;right:0;top:104px;text-align:center;font-size:30px;line-height:38px;font-weight:500}
-.qpop-card .qpop-lead{position:absolute;left:0;right:0;top:156px;text-align:center;font-size:17px;line-height:24px;color:#57504A}
-.qpop-card .qpop-subj{position:absolute;left:80px;right:80px;top:184px;text-align:center;font-size:20px;line-height:28px;font-weight:600;max-height:84px;overflow:hidden}
-.qpop-card .qpop-subj span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-wrap:balance}
-.qpop-card .qpop-rows{position:absolute;left:79px;top:270px;width:690px;list-style:none;margin:0;padding:0}
+.qpop-card .qpop-lead{font-weight:var(--w-text);color:#57504A}
+.qpop-card .qpop-subj{position:absolute;left:80px;right:80px;top:164px;text-align:center;font-size:20px;line-height:28px;font-weight:600;max-height:84px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;text-wrap:balance}
+.qpop-card .qpop-rows{position:absolute;left:0;right:0;top:270px;width:max-content;max-width:690px;list-style:none;margin:0 auto;padding:0}
 .qpop-card .qpop-rows li{display:flex;align-items:center;gap:14px;height:24px;margin-bottom:28px;font-size:17px;line-height:24px}
-.qpop-card .qpop-rows svg{flex:none}
+.qpop-card .qpop-rows svg{flex:none;width:36px;height:36px;margin:-6px 0;padding:8px;box-sizing:border-box;border-radius:50%;background:#fff;border:1px solid rgba(27,23,20,.10)}
 .qpop-card .qpop-ring{position:absolute;left:339px;top:524px;width:120px;height:120px}
 .qpop-card .qpop-ring svg{position:absolute;left:0;top:0}
 .qpop-card .qpop-ring b.long{font-size:22px}
 .qpop-card .qpop-ring b{position:absolute;left:0;right:0;top:43px;text-align:center;font-size:28px;line-height:34px;font-weight:500;font-variant-numeric:tabular-nums}
 .qpop-card .qpop-go{position:absolute;left:299px;bottom:28px;width:200px;height:48px;border-radius:999px;border:0;background:#1B1714;color:#FFFFFF;font:inherit;font-size:16px;font-weight:500;cursor:pointer}
 .qpop-card .qpop-go:disabled{opacity:.6;cursor:default}
+/* the person's own 0 to 10, a bar in the feeling's seat colour and the number beside it (qrMarkBar, ui/quickrelease.js) */
+.mk-bar{display:flex;align-items:center;gap:10px;width:240px;height:14px}
+.mk-bar i{position:relative;flex:1 1 auto;height:8px;border-radius:999px;background:rgba(27,23,20,.10);overflow:hidden}
+.mk-bar i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:999px;background:var(--c)}
+.mk-bar b{flex:none;min-width:18px;font-size:14px;line-height:14px;font-weight:600;font-variant-numeric:tabular-nums;color:#1B1714}
+.qpop-card .mk-bar{position:absolute;left:279px;top:250px}
+.rel-mk{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px auto 4px;max-width:560px}
+.rel-mkq{font-size:17px;line-height:24px;font-weight:600;text-align:center;color:#1B1714;overflow-wrap:anywhere}
 @media (max-width:1000px){
  #rel.rel-qpop .qpop-card{zoom:1!important;margin-top:12px!important;width:calc(100vw - 24px);height:auto;max-height:calc(100vh - 24px);overflow-y:auto;
   padding:76px 20px 24px;display:flex;flex-direction:column;align-items:center}
@@ -13375,8 +13424,10 @@ body.tab-quick .mid .col{display:none}
  .qpop-card .qpop-hello,.qpop-card .qpop-lead,.qpop-card .qpop-subj,.qpop-card .qpop-rows,.qpop-card .qpop-ring,.qpop-card .qpop-go{position:static}
  .qpop-card .qpop-hello{font-size:26px;line-height:34px;margin-top:6px}
  .qpop-card .qpop-subj{width:100%;max-height:none;margin:8px 0 0;font-size:18px;line-height:26px}
+ .qpop-card .mk-bar{position:static;margin:10px 0 0}
  .qpop-card .qpop-rows{width:100%;margin:20px 0 0}
- .qpop-card .qpop-rows li{height:auto;min-height:24px;align-items:flex-start;margin-bottom:16px}
+ .qpop-card .qpop-rows li{height:auto;min-height:36px;align-items:center;margin-bottom:16px}
+ .qpop-card .qpop-rows svg{margin:0}
  .qpop-card .qpop-ring{position:relative;margin:4px 0 20px;flex:none}
  .qpop-card .qpop-go{flex:none}
 }
@@ -13387,7 +13438,7 @@ svg.gl path{stroke:none}
    section's word at 600 as before (the header block below) */
 @media (min-width:1181px){
  html>body .app>.top .secb .sn,html>body .app>.top .qkb .sn,html>body .app>.top .tabtop .n{font-size:16px}
- html>body .app>.top .tabtop:not([aria-pressed=true]) .n{font-weight:400}
+ html>body .app>.top .tabtop:not([aria-pressed=true]) .n{font-weight:var(--w-text)}
 }
 /* the phone's bar has no first tier on show (.top .secbar is hidden there),
    so Quick goes with it and the phone menu is as it was */
@@ -13496,7 +13547,7 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-rg{margin:0;gap:0}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-rg .src-mk{display:none}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-rn{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-p{margin:0;font-size:17px!important;line-height:24px!important;font-weight:400;color:#1B1714!important;text-wrap:pretty}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-p{margin:0;font-size:17px!important;line-height:24px!important;font-weight:var(--w-text);color:#1B1714!important;text-wrap:pretty}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ins-p *{color:inherit}
 /* RULE 322: the reading is text. No icon, no ring, no mark inside it; the header door and the Chain keep theirs. */
 html body:is(.tab-field,.tab-energy,.tab-intake) #rpanel #insight :is(.ins-kl,.ins-id,.ins-rd,.ins-scr) :is(svg,img,.ins-ring){display:none!important}
@@ -13562,9 +13613,9 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel .ich-pc{grid-area:pc;justify-self:end;padding:0;font-size:20px!important;line-height:26px;font-weight:500!important;color:#1B1714!important;font-variant-numeric:tabular-nums}
 /* nothing selected: a hairline, then the sentence; and with a reading on
    the plate the second card is not drawn (FIELD_DEFECTS 15, 19) */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #rdrill-none{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(27,23,20,.10);font-size:13px;line-height:20px;color:#57504A;font-weight:400}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #rdrill-none{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(27,23,20,.10);font-size:13px;line-height:20px;color:#57504A;font-weight:var(--w-text)}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #rdrill-none b{color:#1B1714;font-weight:600}
-html body:is(.tab-field,.tab-energy,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight .ins-id) .lsec[data-sec=sel]{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight :is(.ins-id,.ins2)) .lsec[data-sec=sel]{display:none!important}
 }
 /* ============================================================
    THE FIELD'S WINDOW, round 14 as approved (FIELD_DEFECTS 30, 42, 44, 45).
@@ -13755,7 +13806,7 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{width:auto!important}
 /* 3. THE READING, per the comp: the kind line over the name over the labelled registers, the dots, a
    hairline, then Chain and Weight. "Nothing selected" is not drawn while a reading is. */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight .ins-id) #rdrill-none{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight :is(.ins-id,.ins2)) #rdrill-none{display:none!important}
 /* 6. THE BODY'S PLATE RUNS TO THE FOOT OF ITS WINDOW AS THE FIELD'S DOES: the same calc, so both are the band's height */
 /* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field and the Body only. */
 html body:is(.tab-field,.tab-energy,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
@@ -13799,20 +13850,20 @@ html body.tab-field #fdock{flex:1 0 auto;display:flex;flex-direction:column;marg
 html body.tab-field #frows{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;margin:0}
 html body.tab-field .fr-s{padding:13px 0 0;border-top:1px solid #ECEAE7;display:block}
 html body.tab-field .fr-s:first-child{border-top:0;padding-top:12px}
-html body.tab-field .fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F;margin:0 0 8px}
-html body.tab-field .fr-r{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:-12px 0 -4px;padding:12px 0;font:500 13px/18px var(--sans,inherit);color:#57504A}
-html body.tab-field .fr-s>.fr-r:last-child,html body.tab-field .fr-fl>.fr-flr{margin-bottom:-12px}
+html body.tab-field .fr-h,html body.st-full #stleft h2.fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F;margin:0 0 8px}
+html body.tab-field .fr-r,html body.st-full #stleft .st-pl.fr-r{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:-12px 0 -4px;padding:12px 0;font:var(--w-nav) 13px/18px var(--sans,inherit);color:#57504A}
+html body.tab-field .fr-s>.fr-r:last-child,html body.tab-field .fr-fl>.fr-flr,html body.st-full #stleft .st-pl-row>.st-pl.fr-r:last-child{margin-bottom:-12px}
 html body.tab-field button.fr-r:hover{background:none}
-html body.tab-field button.fr-r:hover .fr-n{color:#1B1714}
-html body.tab-field .fr-i{width:20px;height:20px}
-html body.tab-field .fr-i svg{width:20px;height:20px}
-html body.tab-field .fr-n{flex:none;overflow:visible;width:auto}
+html body.tab-field button.fr-r:hover .fr-n,html body.st-full #stleft .st-pl.fr-r:hover .fr-n{color:#1B1714}
+html body.tab-field .fr-i,html body.st-full #stleft .st-pl.fr-r .fr-i{width:20px;height:20px}
+html body.tab-field .fr-i svg,html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:20px;height:20px}
+html body.tab-field .fr-n,html body.st-full #stleft .st-pl.fr-r .fr-n{flex:none;overflow:visible;width:auto}
 /* the comp's CQ row is the lit one: its word in ink, DQ and the rest in the mid grey */
 html body.tab-field .fr-r[data-q=cq][data-tip-k=CQ] .fr-n{color:#1B1714}
 html body.tab-field .fr-r.lit .fr-n{color:#1B1714}
 html body.tab-field .fr-b{position:absolute;left:116px;top:21px;width:calc(100% - 168px);height:3px;border-radius:1.5px;background:#EDEBE9}
 html body.tab-field .fr-b i{border-radius:1.5px}
-html body.tab-field .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
+html body.tab-field .fr-v,html body.st-full #stleft .st-pl.fr-r .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
  font:600 15px/20px var(--sans,inherit);font-variant-numeric:tabular-nums;color:#1B1714}
 html body.tab-field .fr-fl .fr-flr .fr-n{width:auto;color:#57504A}
 html body.tab-field .fr-fl{padding-top:13px}
@@ -13942,6 +13993,10 @@ html body.tab-field #lpanel #spirit .sp-sysrow{margin-left:-3px;margin-right:-3p
 :is(#lpanel,#rpanel,.top) .ins-rg{font-size:calc(12px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .ins-p{font-size:calc(14px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins-p{font-size:calc(17px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins2-kd{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins2-nm{font-size:calc(19px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins2-txt p{font-size:calc(15.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins2-txt p.ins2-lead{font-size:calc(19px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .ins-pb svg{width:calc(22px * var(--tk));height:calc(22px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .cone-p{font-size:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .cn-sb{font-size:calc(12px * var(--tk))}
@@ -14043,6 +14098,10 @@ html body.tab-field #lpanel > .lsec[data-sec="energetics"] > .lsec-hd > span:not
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-r{font-size:calc(13px * var(--tk))}
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+html body.st-full #stleft h2.fr-h{font-size:calc(11px * var(--tk))}
+html body.st-full #stleft .st-pl.fr-r{font-size:calc(13px * var(--tk))}
+html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+html body.st-full #stleft .st-pl.fr-r .fr-v{font-size:calc(14px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #insharm:not(#_){font-size:calc(11px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #sumhello:not(#_){font-size:calc(11px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ihz-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
@@ -14144,7 +14203,7 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-sec{flex:none}
 .cp-lab{display:flex;align-items:center;gap:8px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A}
 .cp-lab .r{margin-left:auto}
-.cp-p,.cp-line{margin-top:4px;font-size:17px;line-height:24px;font-weight:400;text-wrap:pretty}
+.cp-p,.cp-line{margin-top:4px;font-size:17px;line-height:24px;font-weight:var(--w-text);text-wrap:pretty}
 .cp-trk{margin-left:auto;display:grid;grid-template-columns:repeat(3,1fr);width:calc(168px * var(--tk));height:calc(26px * var(--tk));padding:2px;border-radius:999px;background:rgba(27,23,20,.06);box-sizing:border-box}
 .cp-trk b{display:grid;place-items:center;border-radius:999px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:0;color:#6F675F}
 .cp-trk b.on{background:#FFFFFF;color:#1B1714;box-shadow:inset 0 0 0 1px #D3CFCA}
@@ -14206,7 +14265,7 @@ html body.tab-intake #lpanel>.lsec>.lsec-hd{color:#4E4C48!important;font-size:12
 html body.tab-intake #lpanel>.lsec>.lsec-hd svg{color:#4E4C48!important;stroke:currentColor}
 /* the question card is the plate itself: no card inside it */
 html body.tab-intake #rpanel .avai{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
-html body.tab-intake #rpanel .avai-q,html body.tab-intake #rpanel .avai-q.src-ai{font:400 17px/25px var(--sans,inherit)!important;font-style:normal!important;color:#1B1714!important}
+html body.tab-intake #rpanel .avai-q,html body.tab-intake #rpanel .avai-q.src-ai{font:var(--w-text) 17px/25px var(--sans,inherit)!important;font-style:normal!important;color:#1B1714!important}
 html body.tab-intake #rpanel .avai-in{background:#FFFFFF!important;border:1px solid rgba(27,23,20,.10)!important;border-radius:10px!important}
 /* buttons: the Field's two kinds, ink for the one action, white for the rest */
 html body.tab-intake #rpanel .avai-act .btn.pri{background-color:#1B1714!important;border-color:#1B1714!important;color:#FFFFFF!important;font:500 15px/20px var(--sans,inherit)!important}
@@ -14237,7 +14296,7 @@ html body.tab-intake #lfold{display:none!important}
 .avr-tile:focus-visible,.avr-r:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
 .avr-seats{display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
 /* THE LAYERS, rule 320: under the pinstripe below the head, Energy and Auric side by side, the Energy body a small switch under Energy */
-.avr-lays{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid rgba(27,23,20,.10);padding:12px 0}
+.avr-lays{display:block;border-top:1px solid rgba(27,23,20,.10);padding:12px 0}
 .avr-lays-main{display:contents}
 .avr-lay{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;min-height:44px;margin:0;padding:0 6px;border:0;border-radius:12px;background:#FFFFFF;
  box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;cursor:pointer;font:500 13px/16px var(--sans,inherit)}
@@ -14259,6 +14318,49 @@ html body.tab-intake #lfold{display:none!important}
 .avr-v{display:flex;align-items:center;justify-content:center;width:16px;height:16px;color:#57504A}
 .avr-v svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .avr-open>.avr-r .avr-v svg{transform:rotate(180deg)}
+/* BATCH A, 21 December: one segmented row of three, Energy, Auric, Energy body, on the site's own .seg track */
+.avr-seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:3px;width:100%;box-sizing:border-box}
+.avr-seg .avr-lay{width:auto;min-width:0;height:44px;min-height:44px;padding:0 2px;gap:4px;border-radius:var(--r-xs,9px);background:transparent;box-shadow:none;color:#1B1714;font-weight:500;
+ font-size:12px;line-height:16px;transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
+.avr-seg .avr-lay svg{width:16px;height:16px}
+.avr-seg .avr-lay span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avr-seg .avr-lay:hover:not(.avr-on){background:rgba(27,23,20,.06);box-shadow:none}
+.avr-seg .avr-lay.avr-on,.avr-seg .avr-lay.avr-on:hover{background:#1B1714;color:#FFFFFF;box-shadow:none}
+/* BOUNDARY STANDS ON THE PANEL, not the dark stage ground: its ink is the panel's dark ink (measured, #1B1714 on the
+   slate ground, the title and the figure's names unreadable), the reading surface the 11 December note above names. The
+   ground eases into it (--m-panel). The ease is on this rule only: a transition on every intake stage made the figure
+   lens read the ground mid-fade and paint a black disc behind the figure (measured). */
+body.snow.tab-intake .stage:has(#avbody .avp){background-color:var(--panel);transition:background-color var(--m-panel) var(--m-ease-open)}
+/* a seat's own tags wear the seat's FLOW_MID colour (--c is set by avRailPill from insFlowSw); Whole's stay neutral */
+.avr-p.avr-pc{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#FFFFFF);color:color-mix(in srgb,var(--c) 62%,#1B1714)}
+/* the dropdown opens and shuts on the tokens: height, padding and opacity, the chevron turning with it */
+.avr-bd.avr-in{overflow:hidden;animation:avrOpen var(--m-open) var(--m-ease-open) both}
+.avr-bd.avr-out{overflow:hidden;animation:avrClose var(--m-close) var(--m-ease-close) both}
+@keyframes avrOpen{from{height:0;padding-top:0;padding-bottom:0;opacity:0}to{height:var(--avr-h);opacity:1}}
+@keyframes avrClose{from{height:var(--avr-h);opacity:1}to{height:0;padding-top:0;padding-bottom:0;opacity:0}}
+.avr-flip-o>.avr-r .avr-v svg{animation:avrChevO var(--m-open) var(--m-ease-open) both}
+.avr-flip-c>.avr-r .avr-v svg{animation:avrChevC var(--m-close) var(--m-ease-close) both}
+@keyframes avrChevO{from{transform:rotate(0)}to{transform:rotate(180deg)}}
+@keyframes avrChevC{from{transform:rotate(180deg)}to{transform:rotate(0)}}
+/* the Insight plate crossfades on a change of selection, and the centre panel fades in on a swap */
+html body.tab-intake #rpanel #insight:has(.avs-id){position:relative}
+#insight.avs-xf>.avs-xo{position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:none;overflow:hidden;animation:avsOut var(--m-panel) var(--m-ease-close) both}
+#insight.avs-xf>:not(.avs-xo){animation:avsIn var(--m-panel) var(--m-ease-open) both}
+#avbody>.av.avs-cin{animation:avsIn var(--m-panel) var(--m-ease-open) both}
+@keyframes avsIn{from{opacity:0}to{opacity:1}}
+@keyframes avsOut{from{opacity:1}to{opacity:0}}
+@keyframes avrOpenR{from{opacity:0}to{opacity:1}}
+@keyframes avrCloseR{from{opacity:1}to{opacity:0}}
+/* REDUCED MOTION, owner brief: opacity only. The sheet's standing rule further down (*{animation:none!important}) stills
+   everything, so the three fades the brief keeps are named here with !important to outweigh it; the height, the padding
+   and the chevron's turn stay stilled. */
+@media (prefers-reduced-motion:reduce){
+ .avr-bd.avr-in{animation:avrOpenR var(--m-open) var(--m-ease-open) both!important}
+ .avr-bd.avr-out{animation:avrCloseR var(--m-close) var(--m-ease-close) both!important}
+ .avr-flip-o>.avr-r .avr-v svg,.avr-flip-c>.avr-r .avr-v svg{animation:none!important}
+ #insight.avs-xf>.avs-xo{animation:avsOut var(--m-panel) var(--m-ease-close) both!important}
+ #insight.avs-xf>:not(.avs-xo){animation:avsIn var(--m-panel) var(--m-ease-open) both!important}
+ #avbody>.av.avs-cin{animation:avsIn var(--m-panel) var(--m-ease-open) both!important}}
 .avr-pills{display:flex;flex-wrap:wrap;gap:6px}
 .avr-p{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border:1px solid #D3CFCA;border-radius:999px;background:#FFFFFF;color:#1B1714;
  font:500 12px/16px var(--sans,inherit);white-space:nowrap}
@@ -14310,6 +14412,15 @@ html body.tab-intake .avr-tiles{flex:none;gap:calc(8px*var(--tk,1));padding:0 0 
 html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
 html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
 html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid rgba(27,23,20,.10)}
+html body.tab-intake #avrail[data-avmode="purpose"] .avr-lays,html body.tab-intake #avrail[data-avmode="purpose"] .avr-seats,
+html body.tab-intake #avrail[data-avmode="iq"] .avr-lays,html body.tab-intake #avrail[data-avmode="iq"] .avr-seats{display:none!important}
+/* 22 December, owner ruling: Avatar modes. The Boundary fields live in the left rail under the three tiles and scroll there. */
+html body.tab-intake .avr-bnd{flex:1 1 auto;min-height:0;overflow-y:auto;border-top:1px solid rgba(27,23,20,.10);padding:12px 2px 12px 0}
+.avr-bnd .avp-col{gap:12px}
+.avr-bnd .avp-in{min-height:40px}
+html body.tab-intake #iq:has(.avp){overflow:hidden}
+html body.tab-intake #iq:has(.avp) #avbody,html body.tab-intake #iq:has(.avp) #avbody>.av{height:100%;flex:1 1 auto;min-height:0}
+.avcq{position:absolute;left:16px;top:16px;bottom:16px;width:340px;overflow-y:auto;z-index:3;padding:12px;border-radius:var(--r);background:var(--panel)}
 html body.tab-intake .avr-g{flex:1 1 0;min-height:calc(48px*var(--tk,1));border-bottom:1px solid rgba(27,23,20,.10)}
 html body.tab-intake .avr-g:last-child{border-bottom:0}
 html body.tab-intake .avr-r{flex:1 1 auto;height:auto;min-height:calc(44px*var(--tk,1));grid-template-columns:calc(30px*var(--tk,1)) minmax(0,1fr) calc(16px*var(--tk,1));column-gap:calc(14px*var(--tk,1));
@@ -14343,7 +14454,7 @@ html body.tab-intake #rpanel .avs-cn,html body.tab-intake #rpanel .avs-cs{displa
 html body.tab-intake #rpanel .avs-cn{font-size:15px;font-weight:600}
 html body.tab-intake #rpanel .avs-cs{font-size:14px;color:#5b6573}
 html body.tab-intake #rpanel .avs-od{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:baseline}
-#avcardpop .avs-cf{margin:0 0 18px;font:400 17px/24px var(--sans,inherit);color:#1B1714}
+#avcardpop .avs-cf{margin:0 0 18px;font:var(--w-text) 17px/24px var(--sans,inherit);color:#1B1714}
 #avcardpop,#avcardpop *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html body.tab-intake #rpanel .avs-p .s-w{color:var(--c)}
 html body.tab-intake #rpanel .avs-close{display:flex;gap:8px;align-items:flex-start;padding-top:9px;border-top:1px solid rgba(27,23,20,.10)}
@@ -14366,8 +14477,8 @@ body.quiet #sumhello[data-avq=wait]::after,body.rm #sumhello[data-avq=wait]::aft
 .avq-hd{display:flex;align-items:center;gap:8px;padding-right:44px;font:600 13px/18px var(--sans,inherit)}
 .avq-half{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-weight:500;color:#57504A}
 .avq-half svg{width:16px;height:16px;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.avq-q{margin:18px 0 16px;font:400 22px/30px var(--sans,inherit);color:#1B1714}
-.avq-in{display:block;width:100%;box-sizing:border-box;min-height:96px;padding:12px 14px;border:1px solid rgba(27,23,20,.14);border-radius:10px;background:#FFFFFF;color:#1B1714;font:400 16px/24px var(--sans,inherit);resize:none}
+.avq-q{margin:18px 0 16px;font:var(--w-text) 22px/30px var(--sans,inherit);color:#1B1714}
+.avq-in{display:block;width:100%;box-sizing:border-box;min-height:96px;padding:12px 14px;border:1px solid rgba(27,23,20,.14);border-radius:10px;background:#FFFFFF;color:#1B1714;font:var(--w-text) 16px/24px var(--sans,inherit);resize:none}
 .avq-act{display:flex;align-items:center;gap:8px;margin-top:16px}
 .avq-act .btn{height:44px;margin:0;padding:0 20px;border-radius:999px;font:500 15px/20px var(--sans,inherit);background:#FFFFFF;border:1px solid #D3CFCA;color:#1B1714;box-shadow:none}
 .avq-act .btn.pri{background:#1B1714;border-color:#1B1714;color:#FFFFFF}
@@ -14489,7 +14600,7 @@ html body.tab-energy #bmregs .bm-pt{flex-direction:row;gap:0;padding:0 1px;borde
  box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1)}
 html body.tab-energy #bmregs .bm-pt svg{display:none!important}
 /* under 1700 the two panels stand one above the other, each the rail's full width, so a word keeps its room (Sacrum clipped three across at 1440); the rail scrolls there as it always has */
-@media (max-width:1699px){html body.tab-energy #bmregs.bm-parts{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:18px}html body.tab-energy #bmregs .bm-pv{grid-template-rows:auto repeat(var(--bm-mr,2),minmax(36px,auto)) auto repeat(var(--bm-sr,10),minmax(36px,auto))}html body.tab-energy #bmregs .bm-pv+.bm-pv::before{display:none}}
+@media (max-width:1699px){html body.tab-energy #bmregs.bm-parts{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:18px}html body.tab-energy #bmregs .bm-pv{grid-template-rows:auto repeat(var(--bm-mr,2),minmax(44px,auto)) auto repeat(var(--bm-sr,10),minmax(44px,auto))}html body.tab-energy #bmregs .bm-pv+.bm-pv::before{display:none}}
 @media (max-width:1180px){html body.tab-energy #bmregs.bm-parts{max-width:none}html body.tab-energy #bmregs .bm-pv{grid-template-rows:auto repeat(var(--bm-mr,2),minmax(44px,1fr)) auto repeat(var(--bm-sr,10),minmax(44px,1fr))}}
 /* NIGHT QA, 21 December: the phone. Phone rules only (the 1920 pages are drawn as approved).
    QA-1 the Compass's 21 stations had no height below the desktop's fixed column, so the
@@ -14589,7 +14700,12 @@ html body.tab-energy .bm-mk .bm-whole{display:none}
 body.tab-story.st-full #j3host{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 body.tab-story.st-full #rpanel>*:not(#j3host){display:none!important}
 body.tab-story.st-full #rpanel{background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6;border:0;border-radius:20px;padding:0;overflow:hidden}
-.j3-hd{display:flex;align-items:center;gap:10px;padding:20px 20px 0;font-size:20px;line-height:26px;font-weight:500;color:#1B1714;flex:none}
+/* MARKER CLASSES, 22 December. A script sets each and a gate or a selector in
+   another file reads it, so each has a rule that declares what it is and paints nothing. */
+.oi{--mark:icon}
+.avs-big{--mark:figure}
+body.avpn-fig{--mark:figure-pane}
+.j3-hd{display:flex;align-items:center;gap:10px;padding:20px 22px 0;font-size:13px;line-height:18px;font-weight:500;color:#6F675F;flex:none}
 body.tab-story.st-full .st-colb{display:flex;flex:1 1 auto;min-height:0;padding:16px 16px 20px;gap:12px;grid-column:auto}
 body.tab-story.st-full .st-colb .st-pan.st-ls{background:none;border:0;box-shadow:none;padding:0;gap:12px;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 body.tab-story.st-full .st-colb .st-ls-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
@@ -14603,7 +14719,7 @@ body.tab-story.st-full .st-colb .st-lsbank{width:100%;height:56px;border-radius:
 body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 .j3-day{padding-left:4px;font-size:13px;line-height:18px;font-weight:500;color:#6F675F}
 .j3-day:not(:first-child){margin-top:8px}
-.j3-none{padding:6px 4px;font-size:13px;line-height:19px;color:#6F675F}
+.j3-none{display:flex;align-items:center;gap:12px;padding:18px 6px;font-size:14px;line-height:20px;color:#6F675F}
 .j3-cap{position:relative;flex:none;padding:0 0 2px}
 .j3-chip{position:relative;display:flex;align-items:center;gap:8px;min-height:38px;padding:5px 34px 5px 5px;border-radius:10px;box-sizing:border-box;color:#1B1714}
 .j3-chip.lt{color:#FFFFFF}
@@ -14622,38 +14738,105 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 @keyframes j3tag{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-cap.new .j3-chip,.j3-cap.new .j3-tag{animation:none}}
 body.rm .j3-cap.new .j3-chip,body.rm .j3-cap.new .j3-tag{animation:none}
+/* the story-capture column, beside the centre in both modes (21 December owner ruling); plate styling, snow, no scrollbar */
+.j3-cols{display:none}
+body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;min-height:0;grid-column:2;grid-row:1;border-radius:20px;overflow:hidden;
+ background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6}
+.j3-cs{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 20px}
+.j3-cs::-webkit-scrollbar{display:none}
+.j3-sent{flex:none;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
+.j3-st{margin:0;font-size:14px;line-height:20px;color:#1B1714;overflow-wrap:anywhere}
+.j3-sent .j3-meta{padding:0 2px}
+.j3-sent .j3-chip{padding-right:12px}
+/* =====  THE TODAY COLUMN, 21 December, owner ruling: Today merged with Imprints, the marked core theme in the sentence.  ===== */
+body.tab-story.st-full:not(.rshut){--rtrack:clamp(380px,29.5vw,560px)}
+body.tab-story.st-full .st-colb .st-lsb{gap:12px}
+.j3-card{flex:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 12px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
+.j3-card.new{animation:j3card .35s ease both}
+@keyframes j3card{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.j3-card.new{animation:none}}
+body.rm .j3-card.new{animation:none}
+.j3-card.gone{opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s}
+.j3-tx{margin:0;font-size:17px;line-height:27px;font-weight:var(--w-text);color:#1B1714;overflow-wrap:anywhere}
+.j3-w{cursor:pointer;border-radius:3px;outline:none}
+.j3-w:focus-visible,.j3-fc:focus-visible,.j3-plus:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+.j3-fl{font-weight:700;background:linear-gradient(transparent 58%,color-mix(in srgb,var(--c) 72%,transparent) 58%)}
+.j3-md{font-weight:700;border-bottom:2px dotted var(--c)}
+.j3-sj{font-weight:600;background:color-mix(in srgb,var(--c) 22%,transparent);padding:1px 2px;margin:0 -2px;border-radius:4px}
+.j3-w:hover{filter:saturate(1.25) brightness(.97)}
+.j3-meta2{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.j3-meta2 .j3-tag{height:24px;padding:0 10px;font-size:12.5px;line-height:16px;background:#FFFFFF}
+.j3-sp{flex:1 1 auto}
+.j3-fc{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px 0 9px;border-radius:999px;background:var(--c);color:#1B1714;font-size:13px;line-height:18px;font-weight:600;cursor:pointer}
+.j3-fc.lt{color:#FFFFFF}
+.j3-fc i{width:8px;height:8px;border-radius:50%;background:rgba(27,23,20,.55)}
+.j3-fc.lt i{background:rgba(255,255,255,.85)}
+.j3-fc b{margin-left:2px;padding:0 6px;border-radius:9px;background:rgba(255,255,255,.6);color:#1B1714;font-size:12px;line-height:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.j3-nofc{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;box-shadow:inset 0 0 0 1px #E3E0DC;font-size:12.5px;line-height:16px;color:#8A827A}
+.j3-plus{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:20px;color:#6F675F;cursor:pointer;box-shadow:inset 0 0 0 1px #D3CFCA}
+.j3-plus:hover{background:#EEF1F2;color:#1B1714}
+.j3-card .j3-kill{position:static;margin:0;flex:none}
+.j3-ng{flex:none;width:44px;height:44px;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3CFCA;display:flex;align-items:center;justify-content:center;color:#1B1714}
+body.tab-story.st-full .st-colb .st-lsbankrow{display:flex;gap:12px;padding:0}
+body.tab-story.st-full .st-colb .st-lsbank{flex:1 1 0;width:auto;background:#FFFFFF;color:#1B1714;box-shadow:inset 0 0 0 1.5px #1B1714}
+body.tab-story.st-full .st-colb .st-lsbank:disabled,body.tab-story.st-full .st-colb .st-lsbankrow .st-lsbank.btn.pri:disabled{opacity:.4;background:#FFFFFF;color:#1B1714}
+body.tab-story.st-full .st-colb .j3-gen{flex:2 1 0;height:56px;border-radius:14px;border:0;background:#1B1714;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font:500 18px/24px 'Onest',var(--sans),sans-serif;cursor:pointer}
+body.tab-story.st-full .st-colb .j3-gen:disabled{opacity:.4;cursor:default}
+.j3-pop{position:fixed;z-index:9000;width:340px;box-sizing:border-box;padding:14px 16px 16px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px #E3E0DC,0 12px 36px rgba(27,23,20,.18);color:#1B1714;font-family:'Onest',var(--sans),sans-serif;animation:j3pop .15s ease-out both}
+@keyframes j3pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.j3-pop{animation:none}}
+.j3-pl{margin:12px 0 7px;font-size:11.5px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6F675F}
+.j3-pl:first-child{margin-top:0}
+.j3-chips{display:flex;flex-wrap:wrap;gap:6px}
+.j3-ch{height:30px;padding:0 13px;border-radius:999px;border:0;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3CFCA;font:500 14px/20px 'Onest',var(--sans),sans-serif;color:#1B1714;cursor:pointer}
+.j3-ch.on,.j3-nb.on{background:#1B1714;color:#FFFFFF;box-shadow:none}
+.j3-nums{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
+.j3-nb{height:32px;padding:0;border-radius:8px;border:0;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3CFCA;font:500 13.5px/20px 'Onest',var(--sans),sans-serif;font-variant-numeric:tabular-nums;color:#1B1714;cursor:pointer}
+.j3-ch:focus-visible,.j3-nb:focus-visible,.j3-ab:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+.j3-ab{width:100%;box-sizing:border-box;height:40px;padding:0 12px;border-radius:10px;border:0;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3CFCA;font:var(--w-text) 15px/20px 'Onest',var(--sans),sans-serif;color:#1B1714}
+body.tab-story.st-full #stjr .j3-talk.listen svg{color:var(--alarm);stroke:var(--alarm)}
 /* the left rail: the Field's marks, the word under each, a count pill on the lower right */
-body.tab-story.st-full #stleft .st-en{background:none;border:0;border-radius:0;padding:0 0 10px;margin:0 0 10px;overflow:visible;border-bottom:1px solid #E5E1DD}
-body.tab-story.st-full #stleft .st-en:last-of-type{border-bottom:0}
-body.tab-story.st-full #stleft h2.rblk{display:flex;align-items:center;justify-content:space-between;margin:0;padding:4px 2px 6px;font:500 14px/20px 'Onest',var(--sans),sans-serif;color:#6F675F;cursor:pointer;text-transform:none;letter-spacing:0}
+/* CHANGED 22 December, owner ruling: Discover menu stacked like Field. "That left-hand menu, I want to make
+   stacked like the field." The sections, headings and rows carry the Field's .fr-* classes and are drawn by the
+   Field's own rules (THE FIELD'S LEFT RAIL AS ROWS, below); what is here only takes the old tile off them and
+   holds the row on a phone, where the Field has dials instead. */
+body.tab-story.st-full #stleft .st-en{background:none;border:0;border-radius:0;margin:0;overflow:visible;padding:13px 0 0;border-top:1px solid #ECEAE7}
+body.tab-story.st-full #stleft .st-en:first-child{border-top:0;padding-top:12px}
+body.tab-story.st-full #stleft h2.rblk{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;cursor:pointer;text-transform:none}
 body.tab-story.st-full #stleft h2.rblk .j3-cv{display:flex;color:#8A827A}
 body.tab-story.st-full #stleft .st-en.j3shut h2.rblk .j3-cv svg{transform:rotate(-90deg)}
 body.tab-story.st-full #stleft .st-en.j3shut .st-pl-row{display:none}
-body #stleft .st-pl-row.j3g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0}
-body #stleft .st-pl-row.j3g6{grid-template-columns:repeat(3,minmax(0,1fr))}
-body #stleft .st-pl-row.j3g2{grid-template-columns:repeat(4,minmax(0,1fr))}
-body #stleft .st-pl-row.j3g21{grid-template-columns:repeat(4,minmax(0,1fr))}
-body #stleft .st-pl.j3t{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:auto;height:auto;aspect-ratio:auto;min-height:calc(56px*var(--rk));
- padding:7px 0 0;border:0;border-radius:10px;background:none;clip-path:none;box-shadow:none;transform:none;filter:none;
- font:500 11.5px/13px 'Onest',var(--sans),sans-serif;color:#1B1714;text-align:center;cursor:pointer}
+body #stleft .st-pl-row.j3g{display:block;padding:0}
+body #stleft .st-pl.j3t{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;height:44px;min-height:0;aspect-ratio:auto;margin:0;
+ padding:0;border:0;border-radius:6px;background:none;clip-path:none;box-shadow:none;transform:none;filter:none;text-align:left;cursor:pointer;color:#57504A}
 body #stleft .st-pl.j3t::before,body #stleft .st-pl.j3t::after{display:none}
-body #stleft .st-pl.j3t:hover{background:#EEF1F2}
-body #stleft .st-pl.j3t .ico{position:relative;display:flex}
-body #stleft .st-pl.j3t .ico svg{display:block;width:calc(26px*var(--rk));height:calc(26px*var(--rk));fill:initial;stroke:none;opacity:1;overflow:visible;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+body #stleft .st-pl-row .st-pl.j3t:hover{background:none}
+body #stleft .st-pl.j3t .ico{position:relative;flex:none}
+body #stleft .st-pl.j3t .ico svg{display:block;width:20px;height:20px;fill:initial;stroke:none;opacity:1;overflow:visible;transform:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
 body #stleft .st-pl.j3t:hover .ico svg{transform:translateY(-1px) scale(1.06)}
-body #stleft .st-pl.j3t .j3-lb{display:block;max-width:100%;overflow-wrap:anywhere}
+body #stleft .st-pl.j3t.lit{color:#1B1714}
 body #stleft .st-pl.j3t.dim{color:#A49B92}
 body #stleft .st-pl.j3t.dim .ico svg{opacity:.34;filter:grayscale(1)}
 body #stleft .st-pl.j3t.dim .j3-dk{opacity:.5}
-body #stleft .st-pl.j3t .j3-dk.big{width:calc(30px*var(--rk));height:calc(30px*var(--rk))}
-body #stleft .st-pl.j3t .j3-dk.big svg{width:calc(18px*var(--rk));height:calc(18px*var(--rk))}
-body #stleft .st-pl.j3t .cp{position:absolute;right:-11px;bottom:-5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#1B1714;color:#FFFFFF;border:1.5px solid #FFFFFF;
- font:600 10.5px/14px 'Onest',var(--sans),sans-serif;font-style:normal;text-align:center;font-variant-numeric:tabular-nums}
-body #stleft .st-pl.j3t:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+body #stleft .st-pl.j3t .j3-dk.big{width:20px;height:20px}
+body #stleft .st-pl.j3t .j3-dk.big svg{width:12px;height:12px}
+body #stleft .st-pl.j3t .fr-v{margin-left:auto}
+body #stleft .st-pl.j3t .cp{display:block;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#1B1714;color:#FFFFFF;
+ font:600 10.5px/17px 'Onest',var(--sans),sans-serif;font-style:normal;text-align:center;font-variant-numeric:tabular-nums}
+body #stleft .st-pl.j3t:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
+@media (min-width:901px){
+body.tab-story.st-full:not(.lshut) #lpanel{padding:18px 16px 18px 0}
+body.tab-story.st-full #stleft{padding:0}
+body.tab-story.st-full #stleft .st-en:not(.j3shut){padding-bottom:13px}
+body.tab-story.st-full #stleft h2.rblk{padding-right:0}
+/* the fold button sits on the first heading's own line, clear of the first row's badge */
+body.tab-story.st-full:not(.lshut) #lfold{top:15px;right:16px}
+body.tab-story.st-full #stleft .st-en:first-child h2.rblk{padding-right:40px}
+}
 /* the room: white, CQ in the middle, the dial dark */
 body.tab-story.st-full #stage{background:#FFFFFF;border:1px solid #E3E0DC;border-radius:20px;box-shadow:none}
 body.tab-story.st-full #stage::before{display:none}
-body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);column-gap:12px}
 body.tab-story.st-full .st-colw{grid-column:1;flex:1 1 auto}
 body.tab-story.st-full #stjr{position:relative;background:#FFFFFF;border:0;box-shadow:none;border-radius:20px;padding:0;color:#1B1714;justify-content:center;align-items:center}
 body.tab-story.st-full #stjr>#unicloud{display:none}
@@ -14667,7 +14850,6 @@ body.tab-story.st-full #stjr #sttype,body.tab-story.st-full #stjr .j3-talk{posit
 body.tab-story.st-full #stjr #sttype svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.tab-story.st-full #stjr #sttype[aria-expanded="true"],body.tab-story.st-full #stjr .j3-talk.on{background:#1B1714;border-color:#1B1714;color:#FFFFFF}
 body.tab-story.st-full #stjr .j3-talk svg{stroke:currentColor}
-body.tab-story.st-full #stjr .st-pe#stsrc{display:none}
 body.tab-story.st-full #stjr .st-dot{display:none}
 body.tab-story.st-full #stuni .canvas-wrap::before,body.tab-story.st-full #stuni .canvas-wrap::after{display:none}
 body.tab-story.st-full #stuni .canvas-wrap #srcface{inset:0;width:100%;height:100%}
@@ -14682,7 +14864,7 @@ body.tab-story.st-full #stjr.j3-page{justify-content:flex-start;align-items:stre
 .j3-q{margin:0 0 14px;font-size:15px;line-height:22px;color:#8A827A}
 body.tab-story.st-full #stjr.j3-page .st-ed,body.tab-story.st-full #stjr.j3-page .st-ed.dash,body.tab-story.st-full #stjr.j3-page .st-ed.dash.open{position:relative;flex:1 1 0;min-height:0;height:auto;background:none;border:0;box-shadow:none}
 body.tab-story.st-full #stjr.j3-page .st-ta,body.tab-story.st-full #stjr.j3-page .st-hl,body.tab-story.st-full #stjr.j3-page .st-ed.dash .st-ta,body.tab-story.st-full #stjr.j3-page .st-ed.dash .st-hl{
- min-height:0;height:100%;padding:0;border:0;background:transparent;font:400 18px/31px 'Onest',var(--sans),sans-serif;letter-spacing:0;scrollbar-width:none}
+ min-height:0;height:100%;padding:0;border:0;background:transparent;font:var(--w-text) 18px/31px 'Onest',var(--sans),sans-serif;letter-spacing:0;scrollbar-width:none}
 body.tab-story.st-full #stjr.j3-page .st-hl{color:#1B1714}
 body.tab-story.st-full #stjr.j3-page .st-ta{caret-color:#1B1714}
 body.tab-story.st-full #stjr.j3-page .st-ta::-webkit-scrollbar{display:none}
@@ -14690,7 +14872,7 @@ body.tab-story.st-full #stjr.j3-page .st-f{background:none;box-shadow:none;color
 .j3-u{background-image:linear-gradient(var(--c),var(--c));background-repeat:no-repeat;background-position:0 100%;background-size:100% 2px;padding-bottom:2px}
 .j3-in{flex:none;margin-top:12px;height:52px;border-radius:14px;background:linear-gradient(180deg,#EEF1F2 0%,#E6ECEF 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6;display:flex;align-items:center;gap:8px;padding:0 6px 0 16px;box-sizing:border-box}
 .j3-in:focus-within{box-shadow:inset 0 0 0 1.5px #2F6E92}
-.j3-in input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:400 16px/22px 'Onest',var(--sans),sans-serif;color:#1B1714}
+.j3-in input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:var(--w-text) 16px/22px 'Onest',var(--sans),sans-serif;color:#1B1714}
 .j3-in input::placeholder{color:#8A827A}
 .j3-b{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#1B1714;padding:0}
 .j3-b.go{background:#1B1714;color:#FFFFFF}
@@ -14722,7 +14904,7 @@ body.tab-imprints #imps{display:grid!important;grid-template-columns:var(--f-l) 
 .ir-views{display:flex;flex-direction:column;gap:4px}
 .ir-chain{position:relative;display:flex;flex-direction:column;gap:4px}
 .ir-chain:before{content:'';position:absolute;left:21px;top:18px;bottom:18px;width:1px;background:#B9B3AD}
-.ir-row{display:flex;align-items:center;gap:12px;height:36px;padding:0 10px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:16px;line-height:20px;font-weight:400;color:#1B1714;text-align:left;cursor:pointer;position:relative;min-width:0;box-sizing:border-box}
+.ir-row{display:flex;align-items:center;gap:12px;height:36px;padding:0 10px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:16px;line-height:20px;font-weight:var(--w-text);color:#1B1714;text-align:left;cursor:pointer;position:relative;min-width:0;box-sizing:border-box}
 .ir-row:hover{background:#F1F5F7}
 .ir-row.on{background:#E3ECF0;font-weight:600}
 .ir-row:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
@@ -14747,7 +14929,7 @@ body.tab-imprints #impbar .ip-bar{display:none}
 body.tab-imprints #imp .ip-bh{display:flex;justify-content:flex-start;align-items:center;gap:8px;height:20px;margin:22px 0 10px;padding:0;border:0;background:transparent;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.03em;color:var(--bc,#C9D2D6)}
 body.tab-imprints #imp .ip-bh:first-child,body.tab-imprints #imp .ip-hd+.ip-bh{margin-top:0}
 body.tab-imprints #imp .ip-bh .ip-bi{display:flex;flex:none}
-body.tab-imprints #imp .ip-bh em.plain{color:#9BA6AB;font-style:normal;font-weight:400;letter-spacing:0;margin-left:6px}
+body.tab-imprints #imp .ip-bh em.plain{color:#9BA6AB;font-style:normal;font-weight:var(--w-text);letter-spacing:0;margin-left:6px}
 body.tab-imprints #imp .ip-cloud{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0}
 body.tab-imprints #imp .ip{height:36px;min-height:0;border-radius:10px;display:inline-flex;align-items:center;gap:8px;padding:0 12px 0 14px;border:0;font:inherit;font-size:15px;line-height:20px;font-weight:600;
  background:var(--pc,#52D7A4);color:var(--pk,#1B1714);box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.14);white-space:nowrap;cursor:pointer;position:relative}
@@ -14755,9 +14937,11 @@ body.tab-imprints #imp .ip:before{content:none}
 body.tab-imprints #imp .ip b{display:none}
 body.tab-imprints #imp .ip .mt{display:block;flex:none}
 body.tab-imprints #imp .ip.on{background:#FFFFFF;color:#1B1714;box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.10)}
+/* a child pattern keeps its mark in the flat pills: the seat colour pressed darker, never when selected or pending */
+body.tab-imprints #imp .ip.kid:not(.on):not(.ghost){background:color-mix(in srgb,var(--pc,#52D7A4) 78%,#000)}
 body.tab-imprints #imp .ip.ghost{background:transparent;color:#E8EDEF;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
 body.tab-imprints #imp .ip.conn{outline:0}
-body.tab-imprints #imp .ip-sh{margin:22px 0 10px;font-size:15px;line-height:22px;font-weight:400;color:#E8EDEF}
+body.tab-imprints #imp .ip-sh{margin:22px 0 10px;font-size:15px;line-height:22px;font-weight:var(--w-text);color:#E8EDEF}
 body.tab-imprints #imp .ip-hd+.ip-sh,body.tab-imprints #imp .ip-sh:first-child{margin-top:0}
 body.tab-imprints #imp .ip-sh .ip-reg{font-weight:600;color:#FFFFFF;text-decoration:underline;text-decoration-color:var(--c,#E8EDEF);text-decoration-thickness:2px;text-underline-offset:3px}
 body.tab-imprints #imp .ip-none,body.tab-imprints #imp .ip-say,body.tab-imprints #imp .ad-q{color:#C9D2D6}
@@ -14843,6 +15027,11 @@ html body.tab-imprints .imps-rl .imps-swb{box-sizing:border-box;height:44px;min-
 /* a class a renderer writes and the sheet never named: the zoom readout's digits are one width each so the
    button does not breathe as the number changes (map.js writes .bm-fitv) */
 .bm-fitv{font-variant-numeric:tabular-nums}
+/* NO SCROLLBAR IN THE LEFT-HAND MENU, 21 December, owner report: "Why is there a scroll bar in that left-hand menu?
+   There should be none." The rail still scrolls (wheel, touch, keys) when its content is taller than the window;
+   only the bar is gone, on every page's left rail, the way the Field's has been. */
+html body #lpanel,html body #lpanel.panel.sc{scrollbar-width:none}
+html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollbar{display:none;width:0;height:0}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333

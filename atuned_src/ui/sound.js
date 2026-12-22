@@ -853,7 +853,11 @@ function sfx(name,room,reading){
  if(sfxWhy(room))return false;
  if(x.earn&&sfxMarkNew())x=SFX_BY.mark;
  var neutral=x;
- if(reading&&(name==='spark'||name==='field'))x=sonifyFitting(x,reading);
+ /* a harmonic press is a bloom, not a fitting: see sfxBloomRow. null for a
+    reading it cannot sound, which then falls to the fitting and its own
+    refusals exactly as before */
+ var bloom=(name==='field'&&reading&&!sfxPulseOn())?sfxBloomRow(reading):null;
+ if(!bloom&&reading&&(name==='spark'||name==='field'))x=sonifyFitting(x,reading);
  var now=Date.now();
  if(now-(SFX_LAST[x.k]||-1e9)<x.gap)return false;
  SFX_RECENT=SFX_RECENT.filter(function(t){return now-t<1000;});
@@ -861,13 +865,15 @@ function sfx(name,room,reading){
  var ac=sfxCtx(); if(!ac)return false;
  try{
   var visualStart=performance.now()+5;
-  var end=sfxRender(ac,sndOut(ac),x,ac.currentTime+0.005,sfxLiftOf(x));
-  if(x!==neutral&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,sfxLen(x));
+  var t0=ac.currentTime+0.005, lift=sfxLiftOf(x);
+  var end=bloom?sfxBloom(ac,sndOut(ac),bloom,t0,lift):sfxRender(ac,sndOut(ac),x,t0,lift);
+  if((bloom||x!==neutral)&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,bloom?BLOOM_VISUAL_MS:sfxLen(x));
   SFX_LAST[x.k]=now; SFX_RECENT.push(now); SFX_PLAYED++; SFX_AT=now;
   /* what sounded, for the gate, the way ATM_ROW keeps the atmosphere's: the
      row and the sine notes it carried, so a press can be checked for its
      pitch and not only for having made a sound */
-  SFX_ROW={k:x.k, hz:(x.parts||[]).filter(function(p){return p.w==='sine';}).map(function(p){return p.f;}),
+  SFX_ROW=bloom?{k:x.k, bloom:true, hz:bloom.hz, pk:bloom.pk}
+   :{k:x.k, hz:(x.parts||[]).filter(function(p){return p.w==='sine';}).map(function(p){return p.f;}),
    pk:(x.parts||[]).filter(function(p){return p.w==='sine';}).map(function(p){return p.pk;})};
   /* ONE SOUND PER PRESS. A fitting that sounds inside a press takes the
      atmosphere's click for that press with it, the way a mark takes the
@@ -1177,7 +1183,17 @@ function atmPlay(k,o,soft){
   if(ATM_RECENT.length&&now-ATM_RECENT[ATM_RECENT.length-1]<ATM_SPACE)return false;}
  var ac=sfxCtx(); if(!ac)return false;
  try{
-  var row=atmRow(k,o), visualStart=performance.now()+5, end=sfxRender(ac,sndOut(ac),row,ac.currentTime+0.005);
+  var row=atmRow(k,o), visualStart=performance.now()+5, t0=ac.currentTime+0.005, end;
+  /* A HOVER ON AN ADDRESS OR A PATTERN IS A HARMONIC TONE TOO, 21 December:
+     the same notes through the bloom, so the one voice sounds everywhere a
+     register note does. Scaled to the hover's own level (its row's summed
+     peak over BLOOM_PEAK), because a hover is the quietest sound in the
+     family and stays so. Unmodified when the pulse is chosen or a note is
+     outside the register, where the row plays as it always did. */
+  var bl=(k==='hover'&&row.registers&&!sfxPulseOn())?sfxBloomRow({members:row.registers.map(function(f){return {hz:f};})}):null;
+  if(bl){ var pks=row.parts.reduce(function(a,p){return a+p.pk;},0);
+   end=sfxBloom(ac,sndOut(ac),bl,t0,pks/BLOOM_PEAK); }
+  else end=sfxRender(ac,sndOut(ac),row,t0);
   if(o&&o.reading&&row.registers&&ac.state==='running')sonifyPublish(o.reading,visualStart,sfxLen(row));
   ATM_LAST[k]=now; ATM_AT=now; ATM_PLAYED++; ATM_ROW={k:k,hz:row.hz,db:row.db,registers:row.registers||null};
   if(soft)ATM_HOV.push(now); else{ ATM_RECENT.push(now); if(ATM_PEND)ATM_PEND.drop=true; }
@@ -1246,6 +1262,8 @@ function atmOnOver(e){
  ATM_PT.x=x; ATM_PT.y=y;
  if(!moved||e.buttons||sfxWhy())return;
  var hit=atmTarget(e.target); if(!hit||!hit.row.hover)return;
+ /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover */
+ if(hit.el.closest('[data-cnseat],[data-irsk],[data-irad]'))return;
  /* from one part of a control to another is not arriving */
  if(e.relatedTarget&&hit.el.contains(e.relatedTarget))return;
  var now=Date.now();
@@ -1568,6 +1586,112 @@ function sonifyFitting(row,reading){
  }
  return out;
 }
+/* THE HARMONIC PRESS IS A BLOOM, 21 December. The owner: the notes should
+   "sound more musical, not so pulsy". What pulsed was sonifyFitting's row
+   for a press on an address, a Chain rung or a pattern: every note a sine
+   with an 8 ms attack, a 12 ms hold and an 85 ms release, every note on the
+   same sample, so one press was a 105 ms blip with a hard front edge and a
+   run of presses was a run of ticks. There was never a tremolo or a gain
+   LFO in the path, and the Insight hum (ui/insharm.js) already swells and
+   falls on setTargetAtTime curves; the pulse was the envelope itself.
+
+   The team's pick, shipped without asking: each note swells over 220 ms,
+   holds, and falls over 1600 ms; a pattern's notes are strummed 80 ms apart
+   and then all sound together as one soft chord, each started once and never
+   repeated; each note carries a quiet 2nd and 3rd harmonic (the plain
+   overtone series, so the chord stays the register's own pitches and no
+   interval is invented); the right ear plays each note BLOOM_EAR_HZ higher
+   than the left, as the release bed does; and the whole press goes through
+   one shared echo, then sndOut, so Source AI's speech duck still reaches it.
+   The owner heard this against the pulse and chose it, 21 December. No
+   oscillator but the notes' own, and nothing is connected to an AudioParam. The hertz are the
+   register's, to the digit: this changes how a note sounds and not which.
+
+   LOUDNESS. The old row's notes summed to a peak of 0.1. The fundamental and
+   its two overtones share one BLOOM_PEAK split by the reading's charge
+   shares, and it sits at 0.077 because the echo adds to it: the first cut at
+   0.1 rendered 0.1046 with a room in, and 0.085 rendered 0.1099 with the owner's echo, over the press it replaces.
+   tests/harmbloom.js renders it with the room in and holds it under 0.1. A press while a chord is still ringing fades that one
+   out on a short curve, so presses replace each other and never pile up into
+   something louder than one. */
+var BLOOM_ATTACK=220, BLOOM_STRUM=80, BLOOM_HOLD=900, BLOOM_REL=1600, BLOOM_PEAK=0.077,
+    BLOOM_H2=0.25, BLOOM_H3=0.12, BLOOM_LP=2200, BLOOM_EAR_HZ=4,
+    BLOOM_ECHO_S=0.31, BLOOM_ECHO_FB=0.38, BLOOM_ECHO_LP=2200, BLOOM_WET=0.5, BLOOM_FADE=0.18,
+    BLOOM_VISUAL_MS=700;
+var SFX_BLOOM_LIVE=[], SFX_BLOOM_RETIRED=0;
+/* THE PULSE IS KEPT AS A CHOICE, 21 December. The owner wants to hear both
+   before he picks, so the old press (sonifyFitting's 105 ms blip) stays
+   in the file and a device setting, tonepulse, chooses it. Unset reads as the
+   bloom: the pulse is only ever what someone asked for. A device setting and
+   never the profile's, the way sfxIsOn is, so it follows the browser. */
+function sfxPulseOn(){ return typeof devGet==='function'&&devGet('tonepulse')===true; }
+function sfxPulseSwitch(on){
+ var r=(typeof devSet==='function')?devSet('tonepulse',!!on):{ok:false,err:'NoStore'};
+ if(typeof status==='function'){
+  if(r.ok)status(on?'Pulse tones on.':'Pulse tones off. Notes now swell and hold.');
+  else status('Pulse tones could not be saved in this browser.','fail');}
+ return r.ok;}
+/* the same notes and the same shares sonifyFitting reads off a reading, as a
+   row of strummed parts. null for exactly the readings sonifyFitting would
+   leave on the neutral row: a note outside the register, or over eight. */
+function sfxBloomRow(reading){
+ if(!reading)return null;
+ var members=reading.members||[reading], hz=[];
+ if(!members.length||members.some(function(r){return !r||!Number.isFinite(r.hz)||r.hz<REGISTER_LO||r.hz>REGISTER_HI;}))return null;
+ members.forEach(function(r){if(hz.indexOf(r.hz)<0)hz.push(r.hz);});
+ if(hz.length>8)return null;
+ var wt=hz.map(function(){return 0;}), wsum=0, weighed=members.every(function(r){return Number.isFinite(r.w)&&r.w>=0;});
+ if(weighed)members.forEach(function(r){wt[hz.indexOf(r.hz)]+=r.w; wsum+=r.w;});
+ var notes=[], parts=[], partsR=[], base=BLOOM_PEAK/(1+BLOOM_H2+BLOOM_H3);
+ hz.forEach(function(f,j){
+  var share=weighed&&wsum>0?wt[j]/wsum:1/hz.length;
+  if(!(share>0))return;
+  var at=notes.length*BLOOM_STRUM, pk=base*share;
+  notes.push({f:f,share:share,pk:pk,at:at,a:BLOOM_ATTACK,h:BLOOM_HOLD,r:BLOOM_REL});
+  /* the left ear is the note, the right ear the note plus BLOOM_EAR_HZ, and
+     each overtone is that ear's own multiple of it */
+  [[1,1],[2,BLOOM_H2],[3,BLOOM_H3]].forEach(function(o){
+   var q={w:'sine',at:at,a:BLOOM_ATTACK,h:BLOOM_HOLD,r:BLOOM_REL,pk:pk*o[1],lp:BLOOM_LP};
+   parts.push(Object.assign({f:f*o[0]},q)); partsR.push(Object.assign({f:(f+BLOOM_EAR_HZ)*o[0]},q));});});
+ if(!notes.length)return null;
+ return {k:'field', bloom:true, notes:notes, parts:parts, partsR:partsR,
+  hz:notes.map(function(n){return n.f;}), pk:notes.map(function(n){return n.pk;})};}
+/* ONE ECHO PER CONTEXT, and the two ears. The merger takes the left ear's
+   notes on its first input and the right ear's on its second, so the 4 Hz
+   between the ears survives to the speakers; it goes to out dry, and through a
+   feedback delay (0.31 s, 0.38 fed back, lowpass 2200 Hz, half level) as the
+   long soft tail. The loop runs through a lowpass and a gain below one, so it
+   dies away on its own. Its own try: a browser that cannot build the echo
+   blooms dry rather than going silent. */
+function sfxBloomBus(ac,out){
+ /* one bus per destination: a press blooms into sndOut and Listen into the
+    harmonic master, and each keeps its own echo rather than rebuilding it */
+ var Bs=ac.__sfxBloom||(ac.__sfxBloom=[]), B=Bs.filter(function(x){return x.out===out;})[0];
+ if(B)return B.bus;
+ var bus=ac.createChannelMerger(2); bus.connect(out);
+ try{
+  var send=ac.createGain(), dl=ac.createDelay(1), lp=ac.createBiquadFilter(), fb=ac.createGain();
+  dl.delayTime.value=BLOOM_ECHO_S; lp.type='lowpass'; lp.frequency.value=BLOOM_ECHO_LP; lp.Q.value=0.707;
+  fb.gain.value=BLOOM_ECHO_FB; send.gain.value=BLOOM_WET;
+  bus.connect(send); send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(out);
+ }catch(e){}
+ Bs.push({out:out,bus:bus}); return bus;}
+/* RENDER ONE BLOOM onto any context, live or offline, through sfxRender so
+   the notes are built by the one renderer, once per ear. out is where it ends,
+   which live is sndOut and the gate's offline context is its own destination;
+   this function never names the speakers. gain is the Field lift, as for a
+   row. Returns the time the last part ends. */
+function sfxBloom(ac,out,row,t0,gain,fade){
+ var now=ac.currentTime, eL=ac.createGain(), eR=ac.createGain();
+ SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){
+  if(e.ac!==ac||e.end<=now)return false;
+  try{ e.g.forEach(function(g){g.gain.setTargetAtTime(0,now,fade>0?fade:BLOOM_FADE);}); }catch(x){}
+  SFX_BLOOM_RETIRED++; return false;});
+ var bus=sfxBloomBus(ac,out);
+ eL.connect(bus,0,0); eR.connect(bus,0,1);
+ var end=Math.max(sfxRender(ac,eL,{parts:row.parts},t0,gain),sfxRender(ac,eR,{parts:row.partsR},t0,gain));
+ SFX_BLOOM_LIVE.push({ac:ac,g:[eL,eR],end:end});
+ return end;}
 /* A point arrival uses the existing atmospheric hover budget. The span is
    REGISTER_LO to REGISTER_HI and not the seven seats' 396 to 963, because the
    four field anchors carry tones past both ends since 4 December. Unassigned

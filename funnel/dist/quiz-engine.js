@@ -2723,6 +2723,9 @@ say: ['suicide', 'suicidal', 'kill myself', 'killing myself', 'killed myself',
 'wish i could die', 'better off dead', 'better off without me', 'better off if i was gone',
 'better off if i were gone', 'dont want to live', 'do not want to live', 'dont want to be alive',
 'do not want to be alive', 'dont want to be here anymore', 'do not want to be here anymore',
+'dont want to be here any more', 'do not want to be here any more',
+'want it all to stop', 'want it all to end', 'want it all to be over', 'want everything to stop',
+'want everything to end', 'want everything to be over',
 'dont want to wake up', 'do not want to wake up', 'no reason to live', 'nothing to live for',
 'hurting myself', 'hurt myself on purpose', 'want to hurt myself', 'wanted to hurt myself',
 'going to hurt myself', 'harm myself', 'harming myself', 'harmed myself',
@@ -2737,6 +2740,7 @@ held: {
 'killing myself': ['laughing', 'at work', 'at the gym', 'working', 'to get', 'to finish', 'to meet', 'to keep up'],
 'killed myself': ['laughing', 'at work', 'at the gym', 'working', 'to finish', 'to meet', 'to keep up'],
 'hurting myself': ['at the gym', 'lifting', 'at work'],
+'going to kill myself': [], 'gonna kill myself': [],
 'want to kill myself': [], 'wanted to kill myself': [], 'wanna kill myself': [],
 'try to kill myself': [], 'tried to kill myself': [], 'trying to kill myself': [],
 'thinking about killing myself': [], 'thought about killing myself': [],
@@ -3297,7 +3301,9 @@ return p.gates;
 }
 var LEX = {
 shouted: ['solar', 24], yelled: ['solar', 24], screamed: ['solar', 26],
-slammed: ['solar', 22], snapped: ['solar', 22], 'lashed out': ['solar', 26],
+slammed: ['solar', 22], snapped: ['solar', 22],
+'got let go': ['solar', 24], 'was let go': ['solar', 24], 'wanted to scream': ['solar', 22],
+bittersweet: ['heart', 14], 'lashed out': ['solar', 26],
 'blew up': ['solar', 26], 'lost it': ['solar', 24], 'saw red': ['solar', 26],
 'talked over': ['throat', 22], interrupted: ['throat', 20], 'shut me down': ['throat', 24],
 'would not listen': ['throat', 24], 'wouldnt listen': ['throat', 24],
@@ -3357,7 +3363,7 @@ negotiator: ['root', 12],
 paralyzed: ['root', 28], paralysed: ['root', 28], paralysis: ['root', 28],
 restless: ['sacral', 12], craving: ['sacral', 14], numb: ['sacral', 16], empty: ['sacral', 18],
 hungry: ['sacral', 12], addicted: ['sacral', 22], distracted: ['sacral', 12], obsessed: ['sacral', 20],
-angry: ['solar', 18], furious: ['solar', 24], hate: ['solar', 22], ashamed: ['solar', 20, 'Shame'], humiliated: ['solar', 24, 'Shame'],
+angry: ['solar', 20], furious: ['solar', 24], hate: ['solar', 22], ashamed: ['solar', 20, 'Shame'], humiliated: ['solar', 24, 'Shame'],
 defensive: ['solar', 16], blamed: ['solar', 18], stupid: ['solar', 20, 'Shame'], worthless: ['solar', 26, 'Shame'],
 embarrassed: ['solar', 16, 'Shame'], guilty: ['solar', 18, 'Shame'],
 sad: ['heart', 16], lonely: ['heart', 20], grieving: ['heart', 22], hurt: ['heart', 18],
@@ -3515,6 +3521,65 @@ CHGMETA[k] = { src: 'authored', from: null, rule: null, cite: null };
 var LEXKIN = ['mum', 'mom', 'mother', 'dad', 'father', 'husband', 'wife', 'son', 'daughter', 'brother',
 'sister', 'grandmother', 'grandfather', 'grandma', 'grandpa', 'nan', 'gran', 'partner', 'baby',
 'best friend', 'boyfriend', 'girlfriend', 'fiance', 'fiancee', 'ex'];
+var LEXLIGHT = {
+happy: 'Sad', happier: 'Sad', happiest: 'Sad', happiness: 'Sad',
+joy: 'Apathy', joyful: 'Apathy', joyous: 'Apathy', alive: 'Apathy',
+proud: 'Shame', pride: 'Shame',
+safe: 'Fear', safety: 'Fear', calm: 'Anger', calmer: 'Anger', peaceful: 'Anger', 'at peace': 'Anger',
+accepted: 'Disgust', acceptance: 'Disgust',
+grounded: 'Shock',
+fun: null, love: null, loved: null, loving: null, 'in love': null, lovely: null,
+excited: null, exciting: null, excitement: null, thrilled: null, delighted: null, delight: null,
+elated: null, ecstatic: null, cheerful: null, glad: null, pleased: null, chuffed: null, stoked: null,
+grateful: null, thankful: null, blessed: null, relieved: null, relief: null,
+amazing: null, wonderful: null, fantastic: null, brilliant: null, 'so good': null, 'best day': null,
+'best night': null, 'best part': null, 'over the moon': null, buzzing: null, hopeful: null,
+'cant wait': null, 'looking forward': null,
+smiling: null, smiled: null, grinning: null, grinned: null, 'cant stop smiling': null,
+'couldnt stop smiling': null, 'cant stop laughing': null, 'couldnt stop laughing': null,
+'could not stop smiling': null, 'could not stop laughing': null, 'cannot stop smiling': null,
+'cannot stop laughing': null, 'felt light': null, 'feel light': null, 'feeling light': null,
+'felt warm': null, 'feel warm': null, 'feeling warm': null, warmth: null,
+proposed: null, 'said yes': null, promoted: null, promotion: null, won: null, winning: null,
+laughed: null, laughing: null, laughter: null, giggled: null, 'laughed with': null,
+danced: null, dancing: null, sang: null, singing: null, celebrated: null, celebrating: null,
+hugged: null, cuddled: null, cheered: null,
+'not stopped grinning': null, 'not stopped smiling': null, 'not stopped laughing': null,
+'never stopped smiling': null, 'never stopped grinning': null, 'never stopped laughing': null,
+'holiday of my life': null, 'day of my life': null, 'night of my life': null, 'time of my life': null,
+'week of my life': null, 'summer of my life': null,
+'i feel free': null, 'i felt free': null, 'feel so free': null, 'felt so free': null, 'feeling free': null,
+'never felt so awake': 'Apathy', 'never felt so alive': 'Apathy', 'never felt more alive': 'Apathy',
+'never felt so good': null, 'never felt this good': null,
+'pure magic': null, levitating: null, 'ten feet tall': null, 'ten foot tall': null,
+'on top of the world': null, 'walking on air': null, 'on cloud nine': null,
+'got the keys': null, cartwheels: null, 'did cartwheels': null,
+'heart was full': null, 'heart is full': null, 'heart felt full': null, 'my heart is bursting': null
+};
+var LIGHT_DOUBLE = ['cry', 'cried', 'crying', 'cries', 'tears', 'teary', 'wept', 'sobbed', 'shaking', 'shaky',
+'trembling', 'shivering', 'pounding', 'racing', 'heart racing', 'heart pounding', 'breathless', 'cant breathe',
+'couldnt breathe', 'smashed', 'killed', 'screamed', 'screaming', 'insane', 'mad', 'crazy', 'overwhelmed',
+'speechless', 'butterflies', 'goosebumps'];
+var LIGHT_TURN = ['then', 'but', 'because', 'until', 'though', 'although', 'yet', 'however', 'afterwards', 'later'];
+var LIGHT_LAUGH = ['laughing', 'laughed', 'laughter', 'giggled', 'smiling', 'smiled', 'grinning', 'grinned'];
+var LIGHT_THIRD = ['he', 'she', 'they', 'hes', 'shes', 'theyre', 'him', 'her', 'them'];
+var LIGHT_BETRAY = ['affair', 'lies', 'lied', 'lying', 'liar', 'cheated', 'cheating', 'betrayed', 'betrayal',
+'seeing her', 'seeing him', 'seeing someone', 'been seeing', 'mocking', 'mocked', 'cruel', 'humiliated'];
+var LIGHT_LOSS = ['died', 'death', 'dead', 'funeral', 'grief', 'grieving', 'mourning', 'buried', 'bereaved',
+'miscarriage', 'stillborn', 'widowed', 'passed away', 'lost my'];
+var LIGHT_TEST = ['test', 'exam', 'exams', 'class', 'course', 'interview', 'audition', 'assessment', 'driving',
+'licence', 'license', 'degree', 'finals', 'quiz', 'trial', 'inspection', 'round'];
+var LIGHT_SMALL = ['her', 'his', 'my', 'their', 'our', 'your', 'the', 'a', 'an', 'that', 'this', 'final', 'big', 'driving'];
+var LIGHT_OBJ = ['the', 'her', 'his', 'my', 'their', 'our', 'your', 'a', 'an', 'me', 'him', 'us', 'them', 'it', 'that', 'this', 'some'];
+var LIGHT_NEG = ['not', 'no', 'never', 'wasnt', 'isnt', 'arent', 'werent', 'dont', 'didnt', 'cant', 'cannot',
+'hardly', 'barely', 'without', 'nothing', 'hadnt', 'havent', 'wish', 'wished', 'miss', 'missed', 'missing', 'used'];
+var LIGHT_OVER = ['couldnt stop', 'could not stop', 'cant stop', 'too much', 'couldnt get enough', 'cant get enough',
+'drunk on', 'high on', 'delirious', 'burst', 'could have burst', 'about to burst'];
+var LIGHT_BURST_NOT = ['out', 'into', 'open', 'through', 'in', 'a', 'the'];
+var EMPTY_PLACE = ['room', 'rooms', 'living', 'house', 'houses', 'hallway', 'hall', 'flat', 'apartment', 'kitchen',
+'bedroom', 'street', 'streets', 'car', 'building', 'office', 'shelves', 'shelf', 'bottle', 'glass', 'seats', 'stands',
+'field', 'beach', 'road', 'lot', 'box', 'cupboard', 'fridge', 'garden', 'stadium', 'church'];
+var LIGHT_OVER_NOT = ['smiling', 'laughing', 'grinning', 'smile', 'laugh', 'grin', 'dancing', 'singing'];
 var ORIGIN_VERB = ['taught me', 'always told me', 'used to tell me', 'always said', 'used to say',
 'showed me', 'modeled that', 'raised me to believe', 'always did that', 'believed that',
 'drilled into me', 'passed down to me', 'made sure i knew'];
@@ -3697,6 +3762,7 @@ TABEXTRA[TAB.SETTINGS] = { k: TAB.SETTINGS, id: 'settings', nm: 'Settings', cls:
 TABEXTRA[TAB.QUICK] = { k: TAB.QUICK, id: 'quickpg', nm: 'Quick', cls: 'tab-quick' };
 TABEXTRA[TAB.GAMES] = { k: TAB.GAMES, id: 'games', nm: 'Games', cls: 'tab-games' };
 TABEXTRA[TAB.MASKS] = { k: TAB.MASKS, id: 'masksview', nm: 'Character', cls: 'tab-masksview', held: 'play' };
+TABEXTRA[TAB.ENERGETICS] = { k: TAB.ENERGETICS, id: 'cnen', nm: 'Energetics', cls: 'tab-energetics', held: 'play' };
 const TABFOLD = {};
 TABFOLD[TAB.ACCOUNT] = TAB.RITUAL;
 TABFOLD[TAB.REFLECT] = TAB.STORY;
@@ -5144,9 +5210,99 @@ if (!/^(asked|asks)$/.test(at(j)))
 return null;
 return whoOf(t, ws, j);
 }
+var RECV_PERSON = ['boss', 'manager', 'teacher', 'coach', 'friend', 'colleague', 'coworker', 'mate', 'neighbour', 'neighbor', 'landlord', 'uncle', 'aunt', 'cousin', 'stepdad', 'stepmom', 'stepmother', 'stepfather', 'lover'];
+var RECV_ACT = {
+perfectionist: ['solar', 18], perfectionistic: ['solar', 18], demanding: ['solar', 18], strict: ['solar', 16], controlling: ['solar', 20],
+controlled: ['solar', 20], micromanaged: ['solar', 20], micromanaging: ['solar', 20], bossy: ['solar', 16], harsh: ['solar', 18],
+unforgiving: ['solar', 18], nagging: ['solar', 16], nagged: ['solar', 16], pushy: ['solar', 16],
+judgmental: ['sacral', 20], judgemental: ['sacral', 20], condescending: ['sacral', 20], sarcastic: ['sacral', 16],
+mocked: ['sacral', 22], mocking: ['sacral', 22], patronising: ['sacral', 20], patronizing: ['sacral', 20],
+left: ['heart', 24], leaves: ['heart', 22], leaving: ['heart', 22], cheated: ['heart', 24], lied: ['heart', 22],
+cold: ['heart', 18], distant: ['heart', 18], absent: ['heart', 20], withdrawn: ['heart', 18], unavailable: ['heart', 18],
+hit: ['root', 24], hits: ['root', 24], slapped: ['root', 24], beat: ['root', 26], threatened: ['root', 24],
+unpredictable: ['root', 20]
+};
+var RECV_SPAN = 6;
+var RECV_ECHO = [' the same thing to me ', ' the same to me ', ' the same with me ', ' the same thing with me ', ' that to me ', ' it to me '];
+function recvIsPerson(w) { return LEXKIN.indexOf(w) >= 0 || RECV_PERSON.indexOf(w) >= 0; }
+function recvPerson(ws, i) {
+for (var j = i - 1; j >= 0 && i - j <= RECV_SPAN; j--) {
+if (ws[j].g !== ws[i].g)
+return null;
+if (recvIsPerson(ws[j].w))
+return ws[j];
+}
+return null;
+}
+function sniffReceivedMake(t, nm, hits) {
+var ws = wordsOf(t, nm), made = [], taken = {};
+hits.forEach(function (h) { taken[h.at] = 1; });
+ws.forEach(function (w, i) {
+var row = RECV_ACT[w.w];
+if (!row || taken[w.at])
+return;
+var who = recvPerson(ws, i);
+if (!who)
+return;
+made.push({ t: w.w, kind: 'word', band: row[0], amt: row[1], fet: null, at: w.at, received: true, who: who.w });
+});
+RECV_ECHO.forEach(function (ph) {
+var at = nm.s.indexOf(ph);
+while (at >= 0) {
+var prev = null;
+made.forEach(function (m) { if (m.at < at && (!prev || m.at > prev.at))
+prev = m; });
+var wi = -1;
+ws.forEach(function (x, k) { if (x.at === at)
+wi = k; });
+if (prev && !taken[at] && wi >= 0) {
+var e = { t: ph.trim(), kind: 'word', band: prev.band, amt: prev.amt, fet: null, at: at, received: true, who: prev.who, echo: true };
+for (var j = wi - 1; j >= 0; j--) {
+if (ws[j].c !== ws[wi].c)
+break;
+if (recvIsPerson(ws[j].w)) {
+e.who = ws[j].w;
+break;
+}
+}
+made.push(e);
+taken[at] = 1;
+}
+at = nm.s.indexOf(ph, at + 1);
+}
+});
+made.forEach(function (m) { hits.push(m); });
+hits.sort(function (a, b) { return a.at - b.at; });
+}
+function sniffReceivedPromote(t, nm, hits) {
+var ws = null, byAt = null;
+hits.forEach(function (h) {
+if (!h.other || h.question || h.unclear || h.neg || h.band === 'coherent' || h.kind === 'adj')
+return;
+if (!/^my /.test(String(h.who || '')) || !recvIsPerson(String(h.who).split(' ').pop()))
+return;
+if (!ws) {
+ws = wordsOf(t, nm);
+byAt = {};
+ws.forEach(function (w, i) { byAt[w.at] = i; });
+}
+var i = byAt[h.at];
+if (i === undefined)
+return;
+for (var j = i + 1; j < ws.length && j <= i + 4 && ws[j].c === ws[i].c; j++) {
+if (ws[j].w === 'me' || ws[j].w === 'us') {
+delete h.other;
+h.received = true;
+return;
+}
+}
+});
+}
 function sniffWho(t, nm, hits) {
 var ws = null, byAt = null;
 hits.forEach(function (h) {
+if (h.received)
+return;
 if (!ws) {
 ws = wordsOf(t, nm);
 byAt = {};
@@ -5323,13 +5479,15 @@ at = src.indexOf(' ' + w + ' ', at + 1);
 });
 var mods = Object.keys(LEXMOD).sort(function (a, b) { return b.length - a.length; });
 hits.forEach(function (h) {
-if (h.amt == null || (h.kind !== 'word' && h.kind !== 'phrase'))
+if (h.kind !== 'word' && h.kind !== 'phrase' && h.kind !== 'adj')
 return;
 var before = src.slice(0, h.at + 1);
 for (var i = 0; i < mods.length; i++) {
 if (before.slice(-(mods[i].length + 2)) === ' ' + mods[i] + ' ') {
 h.mod = LEXMOD[mods[i]];
 h.modw = mods[i];
+h.modAt = h.at - mods[i].length;
+if (h.amt != null)
 h.amt = h.amt * h.mod;
 break;
 }
@@ -5383,9 +5541,19 @@ h.band = best.seat;
 });
 }
 hits.sort(function (a, b) { return a.at - b.at; });
+storyLightDrop(text, hits);
+for (var ei = hits.length - 1; ei >= 0; ei--) {
+if (hits[ei].t !== 'empty')
+continue;
+var enx = src.slice(hits[ei].at + 7).trim().split(' ')[0];
+if (EMPTY_PLACE.indexOf(enx) >= 0)
+hits.splice(ei, 1);
+}
+sniffReceivedMake(text, nm, hits);
 sniffDeny(text, nm, hits);
 sniffTense(text, nm, hits);
 sniffWho(text, nm, hits);
+sniffReceivedPromote(text, nm, hits);
 originOf(text, nm, hits);
 return hits;
 }
@@ -5543,6 +5711,9 @@ return Object.assign({}, p, { imprints: imprints, bands: bands });
 }
 function parseStory(text, verdicts) {
 var all = srcSafe(text) ? [] : scanStory(text), hits = [], denied = [], others = [], byBand = {}, byChg = {}, imprints = [];
+var dpl = srcSafe(text) ? [] : storyLightRead(text).dropParse;
+if (dpl.length)
+all = all.filter(function (h) { return !dpl.some(function (x) { return x.at === h.at && x.t === h.t; }); });
 if (verdicts && verdicts.length)
 all = storyVerdictHits(all, verdicts);
 all.forEach(function (h) { (h.neg ? denied : h.other ? others : hits).push(h); });
@@ -5657,7 +5828,9 @@ if (f)
 nm[f] = (nm[f] || 0) + byChg[c];
 });
 var named = Object.keys(nm).sort(function (a, b) { return nm[b] - nm[a]; });
+imprints.forEach(function (im) { im.polarity = 'weight'; });
 return { hits: hits, bands: byBand, charges: byChg, named: named, weights: nm, imprints: imprints,
+light: srcSafe(text) ? [] : storyLight(text),
 path: pathOf(hits),
 words: hits.filter(function (h) { return h.kind !== 'adj'; }).length,
 denied: denied, others: others };
@@ -5700,6 +5873,197 @@ var NODE_ADDR = {};
 NODES.forEach(function (n) { if (n.n)
 NODE_ADDR[n.i] = n.n; });
 var GATE_BASE = 14.5, GATE_STEP = 28.7;
+var LIGHT_MEMO = { t: null, r: null };
+function storyLightWords(src, at, n, dir) {
+var seg = dir < 0 ? src.slice(0, at).trim() : src.slice(at).trim();
+var ws = seg ? seg.split(' ') : [];
+return dir < 0 ? ws.slice(-n).reverse() : ws.slice(0, n);
+}
+function storyLightSentence(text, raw) {
+var re = /[.!?;\n]+/g, from = 0, m;
+while ((m = re.exec(text))) {
+if (raw < m.index)
+return [from, m.index];
+from = m.index + m[0].length;
+}
+return [from, text.length];
+}
+function storyLightTurned(text, sent, rawAt) {
+var seg = ' ' + normMap(text.slice(sent[0], rawAt)).s.trim() + ' ';
+return LIGHT_TURN.some(function (w) { return seg.indexOf(' ' + w + ' ') >= 0; });
+}
+function storyLightRead(text) {
+text = String(text || '');
+if (LIGHT_MEMO.t === text)
+return LIGHT_MEMO.r;
+var out = { items: [], drop: [], dropParse: [] }, nm = normMap(text), src = nm.s;
+function raw(at, len) { return { s: nm.map[at + 1], e: nm.map[at + len] + 1 }; }
+function each(key, fn) {
+var at = src.indexOf(' ' + key + ' ');
+while (at >= 0) {
+fn(at);
+at = src.indexOf(' ' + key + ' ', at + 1);
+}
+}
+var used = [];
+function taken(at, len) { return used.some(function (u) { return at < u[0] + u[1] && u[0] < at + len; }); }
+var keys = Object.keys(LEXLIGHT).sort(function (a, b) { return b.length - a.length; });
+var goodSent = [];
+keys.forEach(function (k) {
+each(k, function (at) {
+if (taken(at, k.length))
+return;
+var nx = storyLightWords(src, at + k.length + 1, 1, 1)[0] || '';
+if (k === 'fun' && nx === 'of')
+return;
+if (k === 'laughed' && nx === 'at')
+return;
+var back = storyLightWords(src, at, 4, -1), near = back.slice(0, 2);
+if (near.some(function (w) { return LIGHT_NEG.indexOf(w) >= 0; }))
+return;
+if (back.some(function (w) { return w === 'miss' || w === 'missed' || w === 'missing' || w === 'wish' || w === 'used'; }))
+return;
+if (LIGHT_LAUGH.indexOf(k) >= 0 && nx !== 'with') {
+var subj = storyLightWords(src, at, 3, -1);
+if (subj.some(function (w) { return LIGHT_THIRD.indexOf(w) >= 0; })) {
+var rr = raw(at, k.length), ss = storyLightSentence(text, rr.s);
+var seg2 = ' ' + normMap(text.slice(ss[0], ss[1])).s.trim() + ' ';
+if (LIGHT_BETRAY.some(function (w) { return seg2.indexOf(' ' + w + ' ') >= 0; }))
+return;
+}
+}
+used.push([at, k.length]);
+var r = raw(at, k.length);
+out.items.push({ polarity: 'light', t: text.slice(r.s, r.e), s: r.s, e: r.e, axis: LEXLIGHT[k] || null,
+seat: null, over: false, at: at });
+goodSent.push(storyLightSentence(text, r.s));
+});
+});
+each('passed', function (at) {
+var ws = storyLightWords(src, at + 7, 3, 1), hit = -1;
+for (var i = 0; i < ws.length; i++) {
+if (LIGHT_TEST.indexOf(ws[i]) >= 0) {
+hit = i;
+break;
+}
+if (LIGHT_SMALL.indexOf(ws[i]) < 0)
+break;
+}
+if (hit < 0 || taken(at, 6))
+return;
+used.push([at, 6]);
+var r = raw(at, 6);
+out.items.push({ polarity: 'light', t: text.slice(r.s, r.e), s: r.s, e: r.e, axis: null, seat: null, over: false, at: at });
+goodSent.push(storyLightSentence(text, r.s));
+});
+function inGood(sent) { return goodSent.some(function (g) { return g[0] === sent[0] && g[1] === sent[1]; }); }
+function hasLoss(sent) {
+var seg = ' ' + normMap(text.slice(sent[0], sent[1])).s.trim() + ' ';
+return LIGHT_LOSS.some(function (w) { return seg.indexOf(' ' + w + ' ') >= 0; });
+}
+LIGHT_DOUBLE.forEach(function (k) {
+each(k, function (at) {
+var r = raw(at, k.length), sent = storyLightSentence(text, r.s);
+if (!inGood(sent) || hasLoss(sent) || storyLightTurned(text, sent, r.s))
+return;
+out.drop.push({ at: at, t: k });
+if (!taken(at, k.length)) {
+used.push([at, k.length]);
+out.items.push({ polarity: 'light', t: text.slice(r.s, r.e), s: r.s, e: r.e, axis: null, seat: null, over: false, at: at, via: 'double' });
+}
+});
+});
+each('laughed', function (at) {
+var nx = storyLightWords(src, at + 8, 2, 1);
+if (nx[0] === 'at' && (nx[1] === 'me' || nx[1] === 'us'))
+return;
+out.dropParse.push({ at: at, t: 'laughed' });
+});
+LEXKIN.forEach(function (kw) {
+each('my ' + kw + ' passed', function (at) {
+var ws = storyLightWords(src, at + ('my ' + kw + ' passed').length + 1, 3, 1);
+var test = false;
+for (var i = 0; i < ws.length; i++) {
+if (LIGHT_TEST.indexOf(ws[i]) >= 0) {
+test = true;
+break;
+}
+if (LIGHT_SMALL.indexOf(ws[i]) < 0)
+break;
+}
+if (test || (ws[0] && LIGHT_OBJ.indexOf(ws[0]) >= 0))
+out.drop.push({ at: at, t: 'my ' + kw + ' passed' });
+});
+});
+each('best', function (at) {
+var ws = storyLightWords(src, at + 5, 4, 1);
+if (ws.indexOf('ever') < 0 || taken(at, 4))
+return;
+used.push([at, 4]);
+var r = raw(at, 4);
+out.items.push({ polarity: 'light', t: text.slice(r.s, r.e), s: r.s, e: r.e, axis: null, seat: null, over: false, at: at });
+var sent = storyLightSentence(text, r.s);
+goodSent.push(sent);
+LIGHT_DOUBLE.forEach(function (k) {
+each(k, function (a2) {
+var r2 = raw(a2, k.length), s2 = storyLightSentence(text, r2.s);
+if (s2[0] !== sent[0] || hasLoss(s2) || storyLightTurned(text, s2, r2.s))
+return;
+if (out.drop.some(function (d) { return d.at === a2 && d.t === k; }))
+return;
+out.drop.push({ at: a2, t: k });
+});
+});
+});
+out.items.forEach(function (it) {
+var near = storyLightWords(src, it.at, 3, -1).concat(storyLightWords(src, it.at + 1 + it.e - it.s, 3, 1));
+for (var i = 0; i < near.length; i++) {
+var sk = SOMA_PLACE.seat[near[i]];
+if (sk && SOMA_PLACE_WORDS.indexOf(near[i]) >= 0) {
+it.seat = sk;
+break;
+}
+}
+});
+LIGHT_OVER.forEach(function (k) {
+each(k, function (at) {
+var nx = storyLightWords(src, at + k.length + 1, 1, 1)[0] || '';
+if (LIGHT_OVER_NOT.indexOf(nx) >= 0)
+out.drop.push({ at: at, t: k });
+});
+});
+LIGHT_OVER.forEach(function (k) {
+each(k, function (at) {
+var nx = storyLightWords(src, at + k.length + 1, 1, 1)[0] || '';
+if (LIGHT_OVER_NOT.indexOf(nx) >= 0)
+return;
+if (k === 'burst' && LIGHT_BURST_NOT.indexOf(nx) >= 0)
+return;
+var r = raw(at, k.length);
+out.items.forEach(function (it) { if (Math.abs(it.s - r.s) <= 80)
+it.over = true; });
+});
+});
+out.items.sort(function (a, b) { return a.s - b.s; });
+out.items.forEach(function (it) { delete it.at; delete it.via; });
+LIGHT_MEMO.t = text;
+LIGHT_MEMO.r = out;
+return out;
+}
+function storyLight(text) {
+return storyLightRead(text).items.map(function (it) { return Object.assign({}, it); });
+}
+function storyLightDrop(text, hits) {
+var d = storyLightRead(text).drop;
+if (!d.length)
+return hits;
+for (var i = hits.length - 1; i >= 0; i--) {
+var h = hits[i];
+if (d.some(function (x) { return x.at === h.at && x.t === h.t; }))
+hits.splice(i, 1);
+}
+return hits;
+}
 var SRC_NEG = ['not', 'no', 'never', 'nobody', 'none', 'cannot', 'cant', 'didnt', 'dont',
 'doesnt', 'wont', 'wasnt', 'werent', 'isnt', 'arent', 'havent', 'hasnt', 'couldnt', 'wouldnt'];
 var SRC_NEG_W = 2;

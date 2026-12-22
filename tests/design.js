@@ -150,7 +150,9 @@ TABN[16]='Energetics';
 /* 12 is the practitioner sketch, LL, swept with its door shut, because setTab
    still opens it and a surface whose door is shut is still a surface */
 for(const i of [0,1,2,3,4,6,7,8,11,12,16]){
- await page.evaluate(n=>setTab(n),i);
+ /* CHANGED 21 December, owner ruling: Energetics is held off the bar and setTab
+    sends it to the Avatar, so the sweep opens it the way its own code does. */
+ await page.evaluate(n=>(n===16?setTabHeld:setTab)(n),i);
  await page.waitForTimeout(260);
  const vis=await page.evaluate(()=>{
   const ids=['story','sum','cv','emap','ana','know','games','cone','cnen','masksview','prac'];
@@ -1206,7 +1208,7 @@ console.log('\n=== a sentence in a label class carries plain ===');
      [['runCoreDrill',[[]]],['runXYZDrill',[[]]],['runFlowDrill',[[]]],
       ['runBalDrill',[[]]],['runRecogniseDrill',[[]]],['runAvatarDrill',[[]]],
       ['runPurposeDrill',[[]]],['runAgeDrill',[[]]],['runCompassDrill',[[]]],
-      ['runAccDrill',[[]]],
+      ['runAccDrill',[[]]],['runLeanDrill',[[]]],
       ['runQDrill',[['cq'],['dq'],['sq'],['pole'],['xyz'],['flow']]],
       ['runPoleDrill',[['up'],['dn']]]
      ].forEach(p=>p[1].forEach(a=>fire(p[0],a)));
@@ -1401,7 +1403,7 @@ console.log('\n=== the child treatment holds on every lighting LIGHTINGS names =
     await new Promise(r=>setTimeout(r,60));
    for(let i=0,was='';i<25;i++){const now=getComputedStyle(document.body).backgroundColor;
     if(now===was)break; was=now; await new Promise(r=>setTimeout(r,120));}
-   const kid=document.querySelector('#imp .ip.kid');
+   const kid=[...document.querySelectorAll('#imp .ip.kid')].find(e=>!e.classList.contains('on')&&!e.classList.contains('ghost'));
    if(!kid){out.push({L,err:'no child pill'});continue;}
    const seat=(kid.getAttribute('style')||'').match(/--c:([^;]+)/)[1];
    const plain=[...document.querySelectorAll('#imp .ip')].filter(e=>
@@ -1612,7 +1614,7 @@ console.log('\n=== the release runs to its end in silence, and says what it spea
     const k=[RUN.phase,RUN.idx,RUN.pass,RUN.line,RUN.cool].join('/');
     const S0=window.__relSeen, last=S0[S0.length-1];
     if(!last||last.k!==k)S0.push({k:k,ph:RUN.phase,idx:RUN.idx,pass:RUN.pass,cool:RUN.cool,
-     key:(RUN.plan||[])[RUN.idx]||'',text:el?el.textContent:'',
+     key:(RUN.plan||[])[RUN.idx]||'',text:(el&&!el.querySelector('.rel-youre'))?el.textContent:'', /* the title card (Releasing, the chosen line) is a heading, not a spoken line */
      eye:(document.querySelector('#rel .pm-eye')||{}).textContent||''});};}
   window.__relSeen=[];
   const spoken=[];
@@ -1646,7 +1648,8 @@ console.log('\n=== the release runs to its end in silence, and says what it spea
   const msRun=Date.now()-t0;
   if(RUN.settleAt){RUN.settleAt-=REL_SETTLE_S*1000; relSecond(); await new Promise(r=>setTimeout(r,250));}
   const out={go:true,setup:setup,plan:plan,dose:dose,lpc:LINES_PER_CH,limitMs:limitMs,
-   seen:window.__relSeen.slice(),spoken:spoken,opening:OPENING.slice(),cooling:COOLING.slice(),
+   seen:window.__relSeen.slice(),spoken:spoken,opening:relOpenAll(),cooling:COOLING.slice(), /* CHANGED 22 December, owner ruling: "I am releasing", guided opening: the opening is the three guided lines and then the intro */
+   
    stem:C3_STEM,phase:RUN.phase,cool:RUN.cool,ms:msRun,
    eye:(document.querySelector('#rel .rel-hero, #rel .pm-eye')||{}).textContent||'',
    spent:(CURP.meter.unique||[]).length-before,bed:bedState()};
@@ -1701,7 +1704,7 @@ console.log('\n=== the release runs to its end in silence, and says what it spea
   if(said!==shown)console.log('  shown '+shown.slice(0,900)+'\n  said  '+said.slice(0,900));
   ok(v.spoken.length>0&&said===shown,'with the voice on every line shown is the line spoken, '
    +v.spoken.length+' utterances, first "'+v.spoken[0]+'"');
-  ok(v.spoken.some(t=>t.indexOf('I am letting go of believing, perceiving, thinking, behaving, acting, and feeling')===0),
+  ok(v.spoken.some(t=>t.indexOf('I am releasing believing, perceiving, thinking, behaving, acting, and feeling')===0), /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
    'and the voice says the six channel statement');
   ok(v.phase==='done'&&v.spent===v.plan.length,'and the spoken run completes and charges its plan, '
    +v.phase+' '+v.spent+' of '+v.plan.length);

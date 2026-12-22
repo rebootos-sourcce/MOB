@@ -90,6 +90,9 @@ function authKeep(s){
     Do not carry it into sign-in, sign-out or a replacement session. */
  if(changed&&typeof srcChangeHistory==='function')srcChangeHistory(null);
  if(typeof studioScopeSync==='function')studioScopeSync();
+ /* the bar's own entry reads the address while the record has no name
+    (pselOwnName), so it is rewritten whenever the session changes hands */
+ if(changed&&typeof pselOwnSync==='function')pselOwnSync();
  if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
  var txt=s?JSON.stringify(s):'';
  try{ STORE.set(AUTH_KEY,txt); return STORE.get(AUTH_KEY)===txt; }catch(e){ return false; }}
@@ -685,6 +688,12 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
   if(token)h.Authorization='Bearer '+token;
   if(extraHeaders)Object.keys(extraHeaders).forEach(function(k){h[k]=extraHeaders[k];});
   var req;
+  /* THE TALK TIMING READOUT'S HEADERS STAMP (ui/talktiming.js), 21 December.
+     The sample is taken here, at dispatch, and handed back when the headers
+     arrive, so a superseded turn's late answer stamps its own sample and is
+     refused by srcTimingMark once it is no longer the active one, instead of
+     landing a stamp in the newer turn's row ahead of that turn's own request. */
+  var tsamp=/\/talk\/reply$/.test(path)&&typeof SRC_TIMING!=='undefined'?SRC_TIMING.active:null;
   /* credentials omit: the session is the bearer header and nothing else, so no
      cookie of any host's is ever sent along with it. */
   try{ req=fetch((base===undefined?AUTH_API:base)+path,{method:method, headers:h,
@@ -695,6 +704,7 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
      in front of the Worker is HTML with a real status, and res.json() on it
      would throw away the status along with the page. */
   req.then(function(res){
+    if(tsamp)srcTimingMark('responseHeaders',tsamp);
     if(blob&&res.ok)return res.blob().then(function(b){ return {ok:true, status:res.status, body:b}; },
      function(){ return {ok:false, status:res.status, body:null}; });
     return res.text().then(function(t){
@@ -1101,6 +1111,9 @@ function authCheck(){
     else happens, so a reload never replays it */
  var back=authBillingBack();
  var s=authSession();
+ /* a held session names the chip before the server answers, so an offline
+    open and a slow answer both read the person and not the word Profile */
+ if(s&&typeof pselOwnSync==='function')pselOwnSync();
  if(!s){
   /* a browser that would not hold the session has lost it across the trip to
      Stripe, and the payment still happened, so it says where the plan is */
@@ -1190,22 +1203,42 @@ function authPlanCheckout(tier,test){
    Taken off the address at load, the way reset= is above, so a reload or a
    shared address never opens a second checkout. The hash is matched whole,
    so #r= and #prac= links never come near it. */
-var AUTH_PAYTEST=false;
+/* 21 DECEMBER, "it did not work", and two real cases were swallowed. Opened
+   signed OUT, the hash was taken off at load and the request dropped for want
+   of a session, so a sign in afterwards did nothing; it now stays armed in page
+   memory and in this tab's sessionStorage (source.paytest, so a reload while
+   still signed out keeps it and a closed tab loses it) until it fires or is
+   refused, and authPlanRead fires it once the server has said yes to a session,
+   which covers a sign in made in this tab. And a 403 was silent, so an account
+   the server refuses could not tell why nothing happened: it says one line now,
+   with the email. That overrides the silence above for the 403 only, because
+   the hash is the secret and he was blocked; it is the team's pick, open to
+   correction (DECISIONS.md). Nothing is ever drawn without the hash. */
+var AUTH_PAYTEST=false, AUTH_PAYTEST_KEY='source.paytest';
+function authPayTestMark(on){
+ try{ if(on)sessionStorage.setItem(AUTH_PAYTEST_KEY,'1'); else sessionStorage.removeItem(AUTH_PAYTEST_KEY); }
+ catch(e){} }
 function authPayTestTake(){
  try{
   if(String(location.hash||'')!=='#paytest')return false;
   history.replaceState(history.state,'',location.pathname+location.search); }
  catch(e){ return false; }
+ authPayTestMark(true);
  return true;}
+/* the arming a reload of a still signed out tab carries over, read at load only */
+function authPayTestKept(){
+ try{ return sessionStorage.getItem(AUTH_PAYTEST_KEY)==='1'; }catch(e){ return false; }}
 function authPayTestGo(){
  if(!AUTH_PAYTEST)return;
- AUTH_PAYTEST=false;
- if(!authSession())return;
+ var s=authSession();
+ if(!s)return;
+ AUTH_PAYTEST=false; authPayTestMark(false);
  authPlanCheckout('one',true).then(function(r){
-  if(!r.ok){ if(r.status!==403)status(r.say,'fail'); return; }
+  if(!r.ok){
+   status(r.status===403?'The 50 cent test is not open for '+s.email+'.':r.say,'fail'); return; }
   try{ location.href=r.url; }
   catch(e){ status('Could not open the checkout page. Nothing has changed.','fail'); }});}
-AUTH_PAYTEST=authPayTestTake();
+AUTH_PAYTEST=authPayTestTake()||authPayTestKept();
 /* THE OWNER'S ROUTE, atuned.html#mvpa, 21 December (quiz v3 slice 0c). Same
    pattern as #paytest above and the same silence: nothing is drawn, no line is
    said, so tests/nocaption.js has nothing to read. Signed in as the owner the
@@ -1231,12 +1264,15 @@ function authMvpaTake(){
 function authMvpaGo(body){
  if(typeof planOwnerSet!=='function')return;
  var owner=!!body&&body.owner===true, was=planOwnerOn();
- if(!owner){ if(was){ planOwnerSet(false); if(typeof render==='function')render(); } AUTH_MVPA=false; return; }
+ if(!owner){ if(was){ planOwnerSet(false); if(typeof render==='function')render(); if(typeof talkTimingSync==='function')talkTimingSync(); } AUTH_MVPA=false; return; }
  if(!AUTH_MVPA&&!was)return;
  AUTH_MVPA=false;
  if(was)return;
  planOwnerSet(true);
- if(typeof render==='function')render();}
+ if(typeof render==='function')render();
+ /* the owner's timing readout (ui/talktiming.js) opens with the route and
+    closes with it, on the server's word like everything else here */
+ if(typeof talkTimingSync==='function')talkTimingSync();}
 AUTH_MVPA=authMvpaTake();
 /* typed into the bar of a page already open, which fires no boot check, so
    the session is the one this visit already holds */
@@ -1299,8 +1335,9 @@ function authVoiceText(text){
     keeps the name. Taking this strip out is a separate ruling, his. */
  var who=srcModelWho(typeof CURP!=='undefined'?CURP:null,null);
  return srcVoiceStrip(String(text==null?'':text),who).text;}
-/* A SPOKEN REPLY THAT IS NOT BACK IN SIX SECONDS HAS FAILED, 21 December
-   (TALKFIX step 1.8). A live turn's synthesis waited the general fifteen
+/* A SPOKEN REPLY THAT IS NOT BACK IN NINE SECONDS HAS FAILED, 21 December
+   (TALKFIX step 1.8; the six seconds first written here became nine, and
+   the number below is the one that rules). A live turn's synthesis waited the general fifteen
    (AUTH_WAIT_MS) before the device's own line could be heard, so one slow
    voice request was fifteen seconds of a person talking to nothing. The
    talk path passes this; Release and every other caller still pass none and
@@ -1400,11 +1437,17 @@ function authVoiceStream(text,style,voice,signal){
    key to the model lives only on the server, so this side holds nothing but
    the voice's own random device code.
 
-   NO SESSION, EVEN WHEN SIGNED IN. The plan's term is that no account id
-   travels with a turn, and a bearer header would let the server join the
-   words to an account. authCall sends Authorization only when handed a
-   token, so the null below is the whole of that promise, the feedback
-   sender's rule (authFeedback) for the same reason.
+   THE SESSION TRAVELS WHEN THERE IS ONE, 22 December. This said "no session,
+   even when signed in" and handed authCall a null, so the server could never
+   tell the owner's turn from a stranger's: Reboot-OS PR #167 skips the talk
+   ceilings for an account in OWNER_ACCOUNT_IDS, and it reads that account off
+   the bearer session the route verifies, which a written turn never carried.
+   The owner's own testing stayed capped. authTalkToken below hands the stored
+   token to authCall exactly as every other signed in call does, and nothing
+   when signed out. The server uses it for the one yes or no of the owner flag
+   and keeps neither the account nor the words (src/talk.js); no account field
+   is added to the body, and the token is never in an address or a log line.
+   tests/talkowner.js holds it. The feedback sender keeps its null (authFeedback).
 
    WHAT IS SENT IS WHAT THE CALLER HANDS IN, and the caller (srcModelAsk, ui/
    storyui.js) hands in one turn with the name already taken out by
@@ -1426,9 +1469,11 @@ function authVoiceStream(text,style,voice,signal){
    (reboot-os src/talk.js talkClaimsRead), handed on as it came: the list of
    words it may be is srcModelFail's (engine/srcmodel.js), which drops any
    other, so there is one check of it and not two. */
-/* THE WRITTEN REPLY'S WAIT, 3500 ms from 6500, 21 December (TALKFIX step
-   1.8). Past it the device's own warm line is heard instead, so a reply that
-   is not back in three and a half seconds is not worth the silence it costs
+/* THE WRITTEN REPLY'S WAIT, 9500 ms, 21 December (TALKFIX step 1.8 cut it to
+   3500 from 6500 and it was then raised to the number below, which rules; this
+   comment said three and a half seconds for longer than that was true). Past it
+   the device's own warm line is heard instead, so a reply that is not back in
+   nine and a half seconds is not worth the silence it costs
    (the server's own cut is shorter still, reboot-os talk). */
 var AUTH_TALK_WAIT_MS=9500;
 function authTalkState(){
@@ -1449,7 +1494,12 @@ function authTalkState(){
    model:typeof b.model==='string'?b.model:'',
    v2ready:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version),
    recoveryReady:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version&&b.conversationRevision===SRC_TALK_RECOVERY_REVISION),
-   claimsReady:b.claimsRevision===SRC_TALK_CLAIMS_REVISION};
+   claimsReady:b.claimsRevision===SRC_TALK_CLAIMS_REVISION,
+   /* THE BRIEF FIELD, 22 December: a server that can take the person brief
+      says so in its capabilities, as a flag, a limit or a revision. An older
+      server says none and is never sent the field, so no turn is refused for
+      carrying one (the server refuses fields it does not know). */
+   briefReady:b.brief===true||(typeof b.briefMax==='number'&&b.briefMax>=SRC_BRIEF_MAX)||(typeof b.briefRevision==='string'&&!!b.briefRevision)};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
@@ -1468,10 +1518,12 @@ function authTalkStateV1(r){
 /* kind is one of the three engine/srcmodel.js names (srcModelKind), which
    picks one of the server's own fixed instructions and shapes nothing else;
    a server from before it ignores the field and answers as a said back turn */
-function authTalk(text,kind,abortSignal,provider){
+function authTalkToken(){ var s=authSession(); return s&&s.token?s.token:null; }
+function authTalk(text,kind,abortSignal,provider,brief){
  var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
   provider:String(provider||''), consentVersion:2};
- return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+ if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
+ return authCall('POST','/v1/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
   return {ok:false, status:r.status, reason:j&&typeof j.reason==='string'?j.reason:'', code:r.cancelled?'cancelled':r.late?'timeout':
@@ -1488,13 +1540,23 @@ function authTalk(text,kind,abortSignal,provider){
    recovery-1. The answer's own claims fields are handed back whole as raw, and
    srcClaimsVerdict (engine/qcheck.js) is the one place that reads them, so
    there is not a second, looser check of the same envelope here. */
-function authTalk2(text,act,recent,abortSignal,provider,revision,claims){
+function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk,brief){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
  if(revision)b.conversationRevision=revision;
+ /* the sniffer's target, 21 December: what the person's story points at this
+    turn, so the model's one open question is aimed at it. A hint, never a
+    script: the server tells the model to use it only where it fits. */
+ if(typeof hint==='string'&&hint.trim())b.hint=hint.trim().slice(0,160);
+ /* ask:false, 22 December: the reply before this one was a question, so this
+    one reacts and stops. An older server does not know the field and ignores it. */
+ if(noAsk===true)b.ask=false;
+ /* the person brief, 22 December: one string, built fresh this turn by
+    srcPersonBrief and sent only when the page found the server names it */
+ if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
  if(revision&&claims)Object.assign(b,claims);
- return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+ return authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   // Recovery-1 already promises these response fields. The echoed act is
   // transport consistency, not a judgment of what the reply actually does.
@@ -1690,6 +1752,8 @@ function authPlanRead(){
   }
   if(!r.ok||!r.body)return {ok:false, took:'unread', status:r.status};
   authMvpaGo(r.body);
+  /* a sign in made after the link was opened: the server has just said yes */
+  authPayTestGo();
   var took=authPlanTake(r.body.billing);
   authPlanArm();
   return {ok:true, took:took};});}

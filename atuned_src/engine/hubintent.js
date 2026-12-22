@@ -1,0 +1,197 @@
+/* ============================================================
+   THE HUB'S EARS, 22 December. The owner's vision, his words: "If I never
+   went to any other screen, I could run a release from here, a quick
+   release... from my story dashboard I should be able to control
+   everything in the entire system." CQ is the hub, and CQ never acts by
+   itself. This file is the only thing that decides what a person's words
+   ask for: a fixed list of intents, matched by a deterministic rule, with
+   no model in the path. ui/hub.js runs the action; CQ then speaks a canned
+   line about what happened.
+
+   WHY A MATCHER AND NOT THE MODEL. The model's reply took 1.7 to 2.0
+   seconds on its own (ui/srcnod.js measured it) and a model that decides
+   to act is a model that can act on a sentence it misread. A fixed list
+   answers at once, answers the same way every time, and cannot do a thing
+   that is not on the list. The words that reach it are the ones that
+   already passed the door (srcMicDoor), so a safety sentence never gets
+   here.
+
+   WHY IT IS STRICT. A person tells Source AI a story in the same breath
+   they might ask it for something, and a story that happens to contain the
+   word release must stay a story. So every pattern is anchored at the
+   start of the turn once the fillers are stripped ("can you", "let us",
+   "I want to"), a turn over sixteen words is never a command, and a
+   sentence that goes on to say what is wrong with a thing ("quick release
+   is broken") is not a request for it. The cost is that an odd phrasing
+   falls through to the ordinary conversation, which is the safe way to
+   miss.
+
+   THE YES IS NOT AN INTENT UNTIL SOMETHING IS STAGED. ctx.staged says a
+   release is waiting for its Begin. Only then is a bare yes, go or begin
+   read as the answer, and the intent is named confirm. With nothing
+   staged those words are ordinary speech and return null, so a stray "go"
+   in a story can never start anything.
+
+   SIX MORE, 22 December, the owner's own list: "What are my releases? Tell
+   me something from the knowledge base. Create a new affirmation. Run an
+   audiobook. Let me tell you a story." releases, know, aff, audio and story
+   are asked the same strict way, and storyend is the one phrase that is read
+   while a story is being told. A STORY TURN IS NEVER MATCHED. ctx.story says
+   the person is telling one, and from then until they stop the only thing
+   this file answers is the end of it, so "release my anger" said inside a
+   story stays story text and cannot open a release. The audio check runs
+   before the quick release one on purpose: "do a release in audio mode" would
+   otherwise be read as a plain quick release and the audio dropped.
+
+   No browser. hostfree.py holds it.
+   ============================================================ */
+var HUB_MAX_WORDS=16;
+/* the words a person puts in front of a request, taken off until none is left */
+var HUB_FILLER=/^(?:hey|ok|okay|so|um|uh|well|and|then|now|please|cq|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
+/* the surfaces a person may ask to be shown, by the word they use. The value
+   is a name ui/hub.js turns into TAB, so this file never reads the host. */
+var HUB_SURFACE={body:'body','body map':'body',field:'field',compass:'compass',ritual:'ritual',rituals:'ritual',
+ practice:'ritual',practices:'ritual',avatar:'avatar',summary:'summary',story:'story',dashboard:'story',home:'story',
+ imprint:'imprints',imprints:'imprints',masks:'masks'};
+function hubNorm(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'")
+  .replace(/\b(what|how|who|where|that|there|it|let)'s\b/g,function(m,w){return w==='let'?'let us':w+' is';})
+  .replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+ var again=true;
+ while(again){again=false; var m=HUB_FILLER.exec(t); if(m){t=t.slice(m[0].length); again=true;}}
+ return t;}
+/* THE YES STARTS IT, ruled 22 December, his words: "when you're ready, let's
+   start on your yes." There is no separate Begin step: a clear yes while a
+   release is staged runs it. Ready, I am ready and a bare okay are yeses here
+   and only here, because a release is waiting on them. */
+var HUB_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|ready|i am ready|i'm ready|im ready|go|begin|start|go ahead|do it|start it|begin it|go on)(?: (?:please|now|begin|start|go|do it|ready))?$/;
+var HUB_NO=/^(?:no|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
+var HUB_QR1=/^(?:(?:do|run|start|begin|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?quick release\b\s*(.*)$/;
+var HUB_QR2=/^(?:do|run|start|begin|open|make|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;
+var HUB_QR_NOT=/^(?:is|was|isn't|doesn't|does|did|won't|keeps|has|had|didn't|never|always|broke|broken)\b/;
+var HUB_AVATAR=/^(?:how is|how are|what is|tell me about|check on|check in on|update me on|give me an update on|where is|status of)\s+my avatar(?:\s+(?:doing|going|today|now|right now|at))*$/;
+var HUB_HEAVY=[
+ /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top)(?:\s+(?:thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
+ /^(?:what is|which is)\s+(?:weighing|sitting|pressing|heaviest)(?:\s+(?:on me|in me|on|for me))?(?:\s+(?:the )?(?:most|heaviest|hardest))?(?:\s+(?:right now|now|today))?$/,
+ /^(?:what is|which is)\s+(?:carrying|holding)\s+the\s+most(?:\s+charge)?(?:\s+(?:right now|now|today|in me))?$/,
+ /^(?:what is|which is)\s+(?:my\s+)?(?:most|heaviest)\s+(?:charged|loaded|weight|load)(?:\s+(?:thing|one|pattern|address))?$/];
+var HUB_CHANGED=[
+ /^(?:what|anything)\s+(?:has\s+|have\s+)?(?:changed|moved|shifted|is new|is different|is going on)(?:\s+(?:for me|with me|in me|on me))?(?:\s+(?:this|over the|in the|the|since)\s+(?:past\s+|last\s+)?(?:week|few days|days|month|lately))?$/,
+ /^(?:what is|anything)\s+new(?:\s+(?:this|over the|in the|the)\s+(?:past\s+)?(?:week|few days|days|month))?$/,
+ /^(?:how was|how is|how has)\s+(?:my|the)\s+(?:week|month|few days)(?:\s+(?:been|gone|going))?$/,
+ /^(?:catch me up|bring me up to date|update me|give me an update|what did i miss|what have i missed)(?:\s+(?:on this week|this week|on the week))?$/];
+var HUB_SHOW=/^(?:show|take|bring up|bring|open|go to|pull up|switch to|jump to|let me see|can i see|i want to see|see)(?:\s+me)?(?:\s+to)?\s+(?:the |my )?(body map|body|field|compass|rituals?|practices?|avatar|summary|story|dashboard|home|imprints?|masks)(?:\s+(?:page|tab|screen|view))?$/;
+var HUB_RITUAL=[
+ /^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
+ /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
+ /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/];
+
+/* WHAT ARE MY RELEASES. Reads the receipts, writes nothing. */
+var HUB_REL=[
+ /^(?:what are|what is|which are|show me|tell me|tell me about|read me|read out|list|name|give me|say)\s+(?:my |the )?(?:last |latest |recent |most recent |past |previous )?(?:one |two |few |couple of )?releases?(?:\s+(?:so far|lately|recently|this week|today|again|please))?$/,
+ /^(?:my|the)\s+(?:last |latest |recent |most recent )?releases?$/,
+ /^(?:what|which)\s+(?:have i|did i|have we)\s+(?:released|let go of|let go|put down|dropped)(?:\s+(?:so far|lately|recently|this week|today|before))?$/,
+ /^(?:how are|how is)\s+my\s+releases?(?:\s+(?:going|doing|been))?$/,
+ /^(?:what|anything)\s+(?:did i|have i)\s+(?:release|let go)(?:\s+(?:of\s+)?(?:lately|recently|today|this week|last))?$/,
+ /^when\s+(?:was|is)\s+my\s+(?:last|latest|most recent)\s+release$/,
+ /^(?:tell me|show me|read me)\s+what\s+i\s+(?:released|let go of|have let go of|have released)(?:\s+(?:lately|recently|so far))?$/];
+/* TELL ME SOMETHING FROM THE KNOWLEDGE BASE. The Wisdom school is the name a
+   person reads, and the old name is still the one they say. The one capture
+   is an optional topic ("about courage"). */
+var HUB_KBW='(?:the |my )?(?:knowledge base|knowledge|wisdom school|wisdom)';
+var HUB_KNOW=[
+ new RegExp('^(?:tell|give|show|read|teach|share)(?:\\s+me)?\\s+(?:something|a thing|one thing|a card|a law|a lesson|a fact|an idea|one)\\s+(?:from|out of|in|off)\\s+'+HUB_KBW+'(?:\\s+(?:about|on)\\s+(.+))?$'),
+ new RegExp('^(?:tell|give|show|read|teach)\\s+me\\s+(?:something|a thing|a card|a law|one thing)\\s+(?:about|on)\\s+(.+?)\\s+from\\s+'+HUB_KBW+'$'),
+ new RegExp('^(?:what does|what do)\\s+'+HUB_KBW+'\\s+(?:say|have|teach)(?:\\s+(?:about|on)\\s+(.+))?$'),
+ /^(?:teach me|educate me)(?:\s+something)?(?:\s+(?:about|on)\s+(.+))?$/,
+ /^(?:give me|pull|draw|pick|open)\s+(?:me\s+)?(?:a|one)\s+(?:wisdom|knowledge|wisdom school|knowledge base)\s+(?:card|lesson|law)()$/];
+/* CREATE A NEW AFFIRMATION. The capture is the theme, "about courage". */
+var HUB_AFF=[
+ /^(?:(?:create|make|write|give|compose|get|build|do|start)\s+(?:me\s+)?)?(?:a\s+|an\s+|one\s+|another\s+)?(?:new\s+|fresh\s+|another\s+|more\s+)?affirmations?\b\s*(.*)$/,
+ /^(?:i need|i want|i would like)\s+(?:a|an|one)\s+(?:new\s+)?affirmation\b\s*(.*)$/];
+var HUB_AFF_NOT=/^(?:is|are|was|were|isn't|aren't|doesn't|don't|does|did|do|won't|keep|keeps|feel|feels|sound|sounds|never|always|broke|broken|suck|sucks)\b/;
+/* RUN AN AUDIOBOOK. The only audiobook in the product is a release read
+   aloud, so the capture is the story it is about, the way quick release's is. */
+var HUB_AB=[
+ /^(?:(?:do|run|start|begin|play|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?(?:audiobook|audio book)(?:\s+release)?\b\s*(.*)$/,
+ /^(?:read|play|say)\s+(?:me\s+)?(?:a |my |the )?(?:quick )?releases?\s+(?:aloud|out loud|to me)\b\s*(.*)$/,
+ /^(?:(?:do|run|start|begin|use|switch to|turn on|go to|give me|make)\s+(?:me\s+)?(?:the\s+|an\s+|a\s+)?)?audio\s+(?:mode|release)\b\s*(.*)$/,
+ /^(?:do|run|start|make|give me|get me)\s+(?:me\s+)?(?:a |the |my )?(?:quick )?release\s+(?:as an audiobook|as an audio book|in audio(?: mode)?|with audio|with the voice|out loud|aloud)\b\s*(.*)$/];
+/* LET ME TELL YOU A STORY, and the one phrase that ends it */
+var HUB_STORY=[
+ /^(?:let me|can i|could i|may i)\s+tell you\s+(?:a story|something|about something|about my day|what happened|a thing|about it)$/,
+ /^tell you\s+(?:a story|something|what happened|about my day|about it)$/,
+ /^(?:i have|i got|i've got|ive got)\s+(?:a story|something to tell you|something to say|something to share|something on my mind)(?:\s+for you)?$/,
+ /^(?:can|could|may) i\s+(?:talk|vent|share|talk to you|vent to you|share something|talk to someone)$/,
+ /^(?:story time|here is a story|here is something)$/];
+var HUB_STORYEND=/^(?:stop|that is all|that is it|that is everything|i am done|i'm done|im done|i am finished|i'm finished|done|finished|all done|end|enough|that will do|that is enough|stop talking|stop the story|end the story|i am done talking|i'm done talking|i am through)(?: (?:now|talking|here|for now|please|there))?$/;
+/* WHAT CAN YOU DO, and the one follow up. The finding that added them (UX
+   review of 0c1ac6dd9, 22 December): nothing on the page said what CQ could run
+   and "what can you do" matched no command, so it went to the model as a
+   story. A plea ("help me", "I need help") is deliberately NOT here: that
+   belongs to the safety door, which runs before this file, and a matcher must
+   never be the thing that answers it with a menu. MORE is only read while the
+   menu was the last thing said (ctx.helped), so a stray "more" in a story is
+   never a request. */
+var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|help|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
+var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|what else can i say|anything else|what more|go on|keep going)$/;
+/* BACK TO CQ from wherever the person is. "take me home" is already a show
+   (HUB_SURFACE.home), the same destination, so it is read there first. */
+var HUB_BACK=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
+/* ctx is {staged:boolean, story:boolean, helped:boolean}. Returns null for anything that is not a request on
+   the list, or {intent, arg}. arg is the story a quick release names, the
+   surface a show names, and nothing else. */
+function hubIntent(text,ctx){
+ ctx=ctx||{};
+ var t=hubNorm(text); if(!t)return null;
+ if(t.split(' ').length>HUB_MAX_WORDS)return null;
+ /* A STORY IS BEING TOLD: only its end is a request, everything else is the story */
+ if(ctx.story)return HUB_STORYEND.test(t)?{intent:'storyend',arg:''}:null;
+ if(ctx.staged){
+  if(HUB_YES.test(t))return {intent:'confirm',arg:''};
+  if(HUB_NO.test(t))return {intent:'decline',arg:''};}
+ var i,m;
+ if(ctx.helped&&HUB_MORE.test(t))return {intent:'more',arg:''};
+ for(i=0;i<HUB_AB.length;i++){m=HUB_AB[i].exec(t); if(m){
+  var ab=String(m[1]||'').trim();
+  if(HUB_QR_NOT.test(ab))return null;
+  ab=ab.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
+  return {intent:'audio',arg:ab};}}
+ m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
+ if(m){
+  var rest=String(m[1]||'').trim();
+  if(HUB_QR_NOT.test(rest))return null;
+  rest=rest.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'')
+   .replace(/\s+(?:please|now|today)$/,'').trim();
+  return {intent:'qr',arg:rest};}
+ if(HUB_AVATAR.test(t))return {intent:'avatar',arg:''};
+ for(i=0;i<HUB_HEAVY.length;i++)if(HUB_HEAVY[i].test(t))return {intent:'heaviest',arg:''};
+ for(i=0;i<HUB_CHANGED.length;i++)if(HUB_CHANGED[i].test(t))return {intent:'changed',arg:''};
+ var s=HUB_SHOW.exec(t);
+ if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
+ if(HUB_BACK.test(t))return {intent:'back',arg:''};
+ if(HUB_HELP.test(t))return {intent:'help',arg:''};
+ for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
+ for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};
+ for(i=0;i<HUB_KNOW.length;i++){m=HUB_KNOW[i].exec(t); if(m)return {intent:'know',arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}
+ for(i=0;i<HUB_AFF.length;i++){m=HUB_AFF[i].exec(t); if(m){
+  var th=String(m[1]||'').trim();
+  if(HUB_AFF_NOT.test(th))return null;
+  th=th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
+  return {intent:'aff',arg:th};}}
+ for(i=0;i<HUB_STORY.length;i++)if(HUB_STORY[i].test(t))return {intent:'story',arg:''};
+ return null;}
+/* the feeling names a staged release is about, said as a person would: "fear",
+   "fear and shame", "fear, shame and guilt". names is a list of strings. */
+function hubJoin(names){
+ var a=[]; (names||[]).forEach(function(n){n=String(n||'').trim().toLowerCase(); if(n&&a.indexOf(n)<0)a.push(n);});
+ if(a.length<2)return a.join('');
+ return a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+/* the words of a story hint that can find an entry: the content words, with
+   the filler a person says around a story ("the boss thing") taken out */
+var HUB_STOP=/^(?:the|a|an|my|that|this|thing|things|story|stories|one|issue|stuff|situation|whole|with|and|about|on|of|it|me|i|from|at|in|to|is|was|there|thing)$/;
+function hubWords(hint){
+ return String(hint||'').toLowerCase().replace(/[^a-z0-9' ]+/g,' ').split(/\s+/)
+  .filter(function(w){return w.length>1&&!HUB_STOP.test(w);});}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE});}
