@@ -5594,3 +5594,7 @@ where it left off. The reading is not lost: Summary holds it.
 The owner picked a voice on ElevenLabs, set it on the server, heard a test line and said:
 "That's the voice." The server reads VOICE_PROVIDER=elevenlabs from Cloudflare. To go back,
 set it to openai and deploy.
+
+## The nebula sits behind the rings, inside the disc. Ruled 22 December.
+
+The owner, on the cone mock: "having it look like a nebula behind, that's super dope. Do not have it bleed out into the white." And: "our nebula should be in the background of our current 2D one. I definitely requested that too." Built on the current flat design in `ui/srcface.js` (`nebBuild`, `nebLay`): the room's own renderer in the person's CQ colour, made once and then only turned. Nothing outside the disc is touched. `tests/storycq.js` B20 holds it.
