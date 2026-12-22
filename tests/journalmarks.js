@@ -125,7 +125,10 @@ const say = async (p, t) => { await p.fill('#j3line', t); await p.press('#j3line
   const cs = await cards(p);
   ok(cs.length >= 4 && cs.every(c => today.indexOf(c.text.replace(/\.$/, '')) >= 0 || today.indexOf(c.text) >= 0), 'M5: the column holds today\'s sentences, ' + cs.length + ' of them, each in an entry from today');
   ok(cs.every(c => older.indexOf(c.text) < 0) && !(await p.evaluate(() => /Saturday|Yesterday/.test(document.getElementById('j3host').innerText))), 'M5: no sentence from an earlier day and no day heading in the column');
-  const gone = await p.evaluate(() => ({ cols: !!document.getElementById('j3cols'), chip: document.querySelectorAll('#j3host .j3-chip,#j3host .j3-cap').length, word: /Imprints/.test(document.getElementById('j3host').innerText), head: document.querySelector('#j3host .j3-hd').textContent.trim(),
+  const gone = await p.evaluate(() => ({ cols: !!document.getElementById('j3cols'), chip: document.querySelectorAll('#j3host .j3-chip,#j3host .j3-cap').length, /* CHANGED 22 December, owner ruling ("change the bank icon to imprint. Or imprints"): the foot's Bank button
+     now reads Imprints (c0f266e09). The word is still refused everywhere else in the column: a plate, a heading, a row */
+    word: (() => { const host = document.getElementById('j3host'), w = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+      for (let t; (t = w.nextNode());) { const el = t.parentElement; if (/Imprints/i.test(t.textContent) && el.offsetParent && !el.closest('#stapply')) return true; } return false; })(), head: document.querySelector('#j3host .j3-hd').textContent.trim(),
     stage: document.getElementById('stjr').getBoundingClientRect().width, sw: document.documentElement.scrollWidth, iw: innerWidth }));
   ok(!gone.cols && gone.chip === 0 && !gone.word && gone.head === 'Today', 'M5: the story-capture column and the Imprints plate are gone from the Journal, one column headed Today, ' + JSON.stringify(gone));
   ok(gone.sw <= gone.iw, 'M5: at 1920 the page does not scroll sideways, ' + gone.sw + ' against ' + gone.iw);
