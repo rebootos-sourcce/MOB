@@ -27,7 +27,10 @@
 const path=require('path');
 const E=require(path.resolve(process.env.ENGINE||'engine.js'));
 const {srcModelAct,srcTalkTurn,srcTalkRecent,srcModelConsentSession,srcModelConsent,
- srcModelStrip,srcModelWho,SRC_TALK_RECENT_MAX,SRC_MODEL_SOCIAL,srcConversationRoute,srcRecoveryEvidence,srcModelTake,SRC_TALK_RECOVERY_REVISION}=E;
+ srcModelStrip,srcModelWho,SRC_TALK_RECENT_MAX,SRC_MODEL_MAX_TURN,SRC_MODEL_SOCIAL,srcConversationRoute,srcRecoveryEvidence,srcModelTake,SRC_TALK_RECOVERY_REVISION}=E;
+/* 22 December, commit 782833b9c: the per-turn cap went 600 to 1500 so a long story reaches the model, so
+   these four oversize checks use the exported cap plus one instead of a typed 601 (which now fits). */
+const OVER=SRC_MODEL_MAX_TURN+1;
 let P=0,F=0;
 const g=n=>console.log('\n'+n);
 const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL  '+m);}};
@@ -128,18 +131,18 @@ ok(route({move:'ask',text:'I am frustrated.'}).act==='say','suggested legacy ask
 ok(route({text:'Explain what that means.'}).act==='explain','explicit depth request');
 ok(route({text:"I'm not sure."}).act==='uncertain','uncertainty');
 ok(route().revision===SRC_TALK_RECOVERY_REVISION,'negotiated revision');
-for(const o of [{consent:'no'},{on:false},{example:true},{safe:true},{capped:true},{move:'vent'},{move:'pass'},{quiet:true},{intent:'vent'},{act:'listen_pause'},{text:'x'.repeat(601)}])
+for(const o of [{consent:'no'},{on:false},{example:true},{safe:true},{capped:true},{move:'vent'},{move:'pass'},{quiet:true},{intent:'vent'},{act:'listen_pause'},{text:'x'.repeat(OVER)}])
  ok(!route(o).modelEligible,'local boundary retained '+JSON.stringify(o));
 const u1={w:'me',t:'Same words.',a:0},u2={w:'me',t:'Same words.',a:30},u3={w:'me',t:'new topic',a:90};
-const mixed=[u1,{w:'src',q:'A reply.'},u2,{w:'src',q:'local history',historyGrant:{}},{w:'src',q:'pending',mp:true},{w:'src',q:'x'.repeat(601)},u3,cur];
+const mixed=[u1,{w:'src',q:'A reply.'},u2,{w:'src',q:'local history',historyGrant:{}},{w:'src',q:'pending',mp:true},{w:'src',q:'x'.repeat(OVER)},u3,cur];
 const exact=srcTalkRecent(mixed,cur,WHO,8,u3,0);
 ok(exact.filter(x=>x.text==='Same words.').length===2,'earlier repeated utterances remain');
-ok(!exact.some(x=>x.text==='new topic'||x.text==='local history'||x.text==='pending'||x.text.length>600),'no current turn, local-history line, pending text or oversized row');
+ok(!exact.some(x=>x.text==='new topic'||x.text==='local history'||x.text==='pending'||x.text.length>SRC_MODEL_MAX_TURN),'no current turn, local-history line, pending text or oversized row');
 ok(srcTalkRecent(mixed,cur,WHO,8,u3,90).length===0,'new topic sends no old context');
 ok(srcTalkRecent(mixed,cur,WHO,8,u3,30).filter(x=>x.text==='Same words.').length===1,'topic scope excludes earlier segment');
 ok(srcTalkRecent(mixed,cur,WHO,8,{},0).length===0,'stale current identity fails closed');
 ok(srcModelTake('a'.repeat(281))===''&&srcModelTake('a'.repeat(281),true).length===281,'legacy and recovery reply caps separate');
-ok(srcModelTake('a'.repeat(601),true)==='','recovery cap aligned with TTS');
+ok(srcModelTake('a'.repeat(OVER),true)==='','recovery cap aligned with TTS');
 
 
 g('=== CR-04 negotiated history pairs and correction-scoped evidence ===');
@@ -152,7 +155,7 @@ g('=== CR-04 negotiated history pairs and correction-scoped evidence ===');
  ok(srcTalkRecent(tail,cur,WHO,1,correction,0,false)[0].speaker==='me','legacy truncation remains unchanged');
  const pair=srcTalkRecent(tail,cur,WHO,2,correction,0,true);
  ok(pair.length===2&&pair[0].speaker==='them'&&pair[1].speaker==='me','negotiated window retains chronological roles');
- const gap=[earlier,reply,{w:'me',t:'x'.repeat(601)},{w:'src',q:'Reply to a missing turn.'},correction,cur];
+ const gap=[earlier,reply,{w:'me',t:'x'.repeat(OVER)},{w:'src',q:'Reply to a missing turn.'},correction,cur];
  ok(srcTalkRecent(gap,cur,WHO,8,correction,0,true).length===0,'a nonsendable user is a hard context gap');
  const privateReply=[earlier,{w:'src',q:'Private history',mHistory:true},correction,cur];
  ok(JSON.stringify(srcTalkRecent(privateReply,cur,WHO,8,correction,0,true))===JSON.stringify([{speaker:'them',text:earlier.t}]),'local history assistant stays private');
