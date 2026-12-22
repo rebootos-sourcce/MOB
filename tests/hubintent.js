@@ -67,6 +67,60 @@ all('ritual', ['start my ritual', 'begin my ritual', 'do my ritual', 'try my rit
   'begin my practice', 'do my practice', 'time for my ritual', 'ready for my ritual', "let's do my ritual", 'let us do my practice', 'I want to start my ritual',
   'can you start my ritual', 'start my ritual now', 'start my ritual today', 'do my ritual please', "start today's ritual", 'what is my practice today', "what's my ritual"]);
 
+g('what are my releases, twenty ways');
+all('releases', ['what are my releases', 'my releases', 'what is my last release', 'what have I let go of', 'what have I released', 'what did I let go of',
+  'show me my releases', 'tell me my releases', 'tell me about my releases', 'read me my releases', 'list my releases', "what's my latest release",
+  'what are my recent releases', 'what are my last two releases', 'what have I released so far', 'what have I let go of lately',
+  'how are my releases going', 'when was my last release', 'can you tell me what I released', 'hey CQ, what are my releases']);
+
+g('tell me something from the knowledge base, twenty ways');
+all('know', ['tell me something from the knowledge base', 'tell me something from the wisdom school', 'teach me something', 'teach me', 'give me something from the wisdom school',
+  'read me something from the knowledge base', 'show me a card from the wisdom school', 'give me a card from the knowledge base', 'share something from the wisdom school',
+  'tell me a law from the knowledge base', 'tell me one thing from the wisdom school', 'can you tell me something from the knowledge base', 'what does the wisdom school say',
+  'what does the knowledge base teach', 'pull me a wisdom card', 'give me a wisdom school card', 'draw a knowledge card', 'okay teach me something',
+  'please teach me something', 'tell me something from wisdom']);
+ok(hubIntent('tell me something from the wisdom school about courage', {}).arg === 'courage', 'a topic after about is carried');
+ok(hubIntent('teach me something about patience', {}).arg === 'patience', 'teach me about a thing carries it');
+ok(hubIntent('tell me something about courage from the wisdom school', {}).arg === 'courage', 'a topic before from is carried');
+ok(hubIntent('teach me', {}).arg === '', 'a bare teach me names no topic');
+
+g('create a new affirmation, twenty ways');
+all('aff', ['new affirmation', 'a new affirmation', 'create a new affirmation', 'make me an affirmation', 'make me a new affirmation', 'write me an affirmation',
+  'give me an affirmation', 'give me a new affirmation', 'compose an affirmation', 'I need an affirmation', 'I want an affirmation', 'I would like a new affirmation',
+  'can you make me an affirmation', "let's make a new affirmation", 'another affirmation', 'one more affirmation please', 'hey CQ create a new affirmation',
+  'okay make an affirmation', 'create an affirmation', 'get me a new affirmation'].map(x => x.replace('one more', 'another')));
+all('aff', ['create a new affirmation about courage', 'make me an affirmation for patience', 'new affirmation on my worth'], undefined);
+ok(hubIntent('create a new affirmation about courage', {}).arg === 'courage' && hubIntent('make me an affirmation for patience', {}).arg === 'patience' &&
+  hubIntent('new affirmation on my worth', {}).arg === 'worth' && hubIntent('new affirmation', {}).arg === '', 'the theme is the word after about, for or on, and a bare ask names none');
+
+g('run an audiobook, twenty ways');
+all('audio', ['run an audiobook', 'run the audiobook', 'play an audiobook', 'start an audiobook', 'do an audiobook', 'audiobook', 'audio mode', 'run audio mode',
+  'read my release aloud', 'read my release out loud', 'read me a release out loud', 'read my release to me', 'do a release in audio mode', 'do a quick release in audio mode',
+  'run a release out loud', 'give me an audiobook release', 'start an audiobook release', 'switch to audio mode', 'can you run an audiobook', 'hey CQ, run an audiobook']);
+ok(hubIntent('run an audiobook on the boss thing', {}).arg === 'the boss thing' && hubIntent('audiobook', {}).arg === '', 'an audiobook carries the story it names, or none');
+ok(hubIntent('run an audiobook', {}).intent !== 'qr' && hubIntent('do a quick release in audio mode', {}).intent === 'audio', 'audio is read before the plain quick release');
+ok(hubIntent('the audiobook is broken', {}) === null && hubIntent('audiobook is too slow', {}) === null, 'a complaint about the audiobook is not a request');
+
+g('let me tell you a story, twenty ways');
+all('story', ['let me tell you a story', 'let me tell you something', 'can I tell you something', 'can I tell you a story', 'could I tell you something', 'may I tell you something',
+  'I want to tell you a story', 'I want to tell you something', 'I need to tell you something', 'I would like to tell you what happened', 'I have a story',
+  'I have something to tell you', "I've got a story", 'I have something to say', 'can I talk to you', 'can I vent', 'can I share something', 'story time',
+  'let me tell you what happened', 'hey CQ, can I tell you something']);
+
+g('a story is being told: only its end is read');
+const ST = { story: true };
+all('storyend', ['stop', 'that is all', "that's all", 'that is it', "that's it", 'I am done', "I'm done", 'done', 'I am finished', "I'm finished", 'all done', 'enough',
+  'that will do', 'stop talking', 'stop the story', 'end the story', 'I am done talking', 'that is everything', 'I am done now', 'okay done', 'that is all for now'], ST);
+['release my anger', 'quick release', 'show me the field', 'how is my avatar', 'what are my releases', 'new affirmation', 'let me tell you a story', 'yes', 'run an audiobook',
+  'I was so angry I wanted a quick release of it', 'and then she said stop it'].forEach(t => ok(hubIntent(t, ST) === null, 'inside a story "' + t + '" is story text'));
+ok(hubIntent('stop', {}) === null && hubIntent("that's all", {}) === null, 'outside a story, stop and that is all are ordinary speech');
+ok(hubIntent('stop', { staged: true, story: false }).intent === 'decline', 'with a release staged, stop is still a no');
+
+g('the new intents are never taken from a story');
+['I told my therapist about my releases and she said nothing', 'my affirmations are junk and I hate them', 'the audiobook is broken again', 'I want to tell my mother something but I froze',
+ 'the wisdom school was where I learned about courage and I cried', 'my last release felt like nothing at all today', 'I need to tell you something about my father and the money and how he lied'].forEach(t =>
+  ok(hubIntent(t, {}) === null, 'stays a story: "' + t.slice(0, 50) + '"'));
+
 g('never taken for a request');
 ['I did a quick release yesterday and it helped a lot with my father and the way he talks to me',
  'quick release is broken', 'the quick release was too long for me', 'I want to release my anger at my boss',

@@ -70,7 +70,7 @@ async function open(browser) {
     SRC_MODEL.page = { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: false, localHistory: false, shareHistory: false }, at: new Date().toISOString() };
     /* what CQ says is read at the one place every spoken line goes through */
     window.__said = [];
-    const sp = stSrcSpeak; stSrcSpeak = function (line, o) { if (o && o.kind === 'reading' && line) window.__said.push(String(line)); return sp.apply(this, arguments); };
+    const sp = stSrcSpeak; stSrcSpeak = function (line, o) { if (o && (o.kind === 'reading' || o.kind === 'define' || o.kind === 'card') && line) window.__said.push(String(line)); return sp.apply(this, arguments); };
     /* a record that has written about a boss, so "the boss thing" has a story to find */
     CURP.story = CURP.story || { entries: [] };
     CURP.story.entries.push({ t: new Date().toISOString(), text: 'My boss humiliated me in front of the whole team and I was furious and ashamed.' });
@@ -246,6 +246,190 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     ok(before === after, 'the record and the store are exactly as they were' + (before === after ? '' : ' ' + before.slice(0,200) + ' => ' + after.slice(0,200) + ' ' + [0, 1, 2, 3].filter(i => JSON.parse(before)[i] !== JSON.parse(after)[i] && JSON.stringify(JSON.parse(before)[i]) !== JSON.stringify(JSON.parse(after)[i])).join()));
     await say(p, 'yes');
     ok(!(await rel(p)).going, 'a yes starts nothing (it is ordinary speech to the story, as the product always had it)');
+    await p.cx.close();
+  }
+
+  g('WHAT ARE MY RELEASES · the receipts, said in plain words, nothing written');
+  {
+    const p = await start(browser);
+    await say(p, 'what are my releases');
+    let s = await said(p);
+    ok(s.length === 1 && s[0] === "Nothing's waiting.", 'with no receipt the empty line is said: ' + JSON.stringify(s));
+    await p.evaluate(() => {
+      const mk = (id, days, addr, halted) => ({ id: 'release_hubtest' + id, pid: CURP.id, t: new Date(Date.now() - days * 86400000).toISOString(), origin: 'quick',
+        addr, lines: 40, said: 3, put: 2, fresh: 1, halted, cq0: null, cq1: null, dq0: null, dq1: null, entry: null });
+      window.__w = [rcptWrite(CURP, mk('a', 1, [1, 2], false)), rcptWrite(CURP, mk('b', 0, [3], true))].map(r => r.ok);
+      window.__said.length = 0; });
+    const before = await p.evaluate(() => [window.__w.join(), STORE.get(RCPT_KEY), JSON.stringify(CURP.practice || null)]);
+    await say(p, 'what are my releases');
+    s = await said(p);
+    ok(before[0] === 'true,true', 'two receipts were written for the test: ' + before[0]);
+    ok(s.length === 1 && /^Your last release was .+, today, stopped early\. Before that, .+, yesterday\.$/.test(s[0]), 'the last two are said, what and when: ' + JSON.stringify(s));
+    ok(!/\d/.test(s[0] || ''), 'and no number is said');
+    const after = await p.evaluate(() => [window.__w.join(), STORE.get(RCPT_KEY), JSON.stringify(CURP.practice || null)]);
+    ok(JSON.stringify(before) === JSON.stringify(after), 'asking writes nothing');
+    ok(p.asks.length === 0 && (await turns(p)).length === 0, 'no model and no story turn');
+    await p.evaluate(() => { showMark(CURP); }); await p.waitForTimeout(2000); await p.evaluate(() => { window.__said.length = 0; });
+    await say(p, 'my releases');
+    s = await said(p);
+    ok(s.length === 1 && /^That's .+'s record\. Nothing's waiting\.$/.test(s[0]), 'a loaded example is answered by name, read only: ' + JSON.stringify(s));
+    ok(p.errs.length === 0, 'no page error: ' + JSON.stringify(p.errs));
+    await p.cx.close();
+  }
+
+  g('THE KNOWLEDGE BASE · one real card, vetted as a definition');
+  {
+    const p = await start(browser);
+    const held = await p.evaluate(() => HARM.filter(e => !srcLineOk(hubCardText(e), { kind: 'define' })).map(e => e.c));
+    ok(held.length <= 12, 'the define check holds few cards, and a held one is skipped, never said: ' + held.join());
+    await p.evaluate(() => { Math.random = () => 0.9; window.__said.length = 0; });
+    await say(p, 'tell me something from the knowledge base');
+    let s = await said(p);
+    const real = await p.evaluate(l => { const m = /^From the wisdom school\. (.+)$/.exec(l || ''); if (!m) return false;
+      const body = m[1].replace(/^[^.]+\.\s*/, ''); return HARM.some(e => String(e.d).replace(/\s+/g, ' ').indexOf(body.replace(/\s+/g, ' ').trim()) === 0); }, s[0]);
+    ok(s.length === 1 && real, 'one card is said and its sentences are the card\'s own, none invented: ' + JSON.stringify(s));
+    ok(s[0].length < 260, 'and it is short: ' + (s[0] || '').length);
+    await p.evaluate(() => { window.__said.length = 0; });
+    await say(p, 'tell me something from the wisdom school about courage');
+    s = await said(p);
+    ok(/^From the wisdom school\. Courage\. Not the absence of fear\./.test(s[0] || ''), 'a topic finds its own card: ' + JSON.stringify(s));
+    await p.evaluate(() => { window.__said.length = 0; });
+    await say(p, 'teach me something about zebras');
+    s = await said(p);
+    ok(/^I can not find that in the wisdom school\. Nothing has changed\.$/.test(s[0] || ''), 'a topic with no card says so: ' + JSON.stringify(s));
+    ok(p.asks.length === 0 && (await turns(p)).length === 0, 'no model and no story turn');
+    await p.cx.close();
+  }
+
+  g('A NEW AFFIRMATION · composed, named, and written only on a yes that merges');
+  {
+    const p = await start(browser);
+    const st = await p.evaluate(() => ({ bound: typeof STORE_BOUND !== 'undefined' && STORE_BOUND, own: ritOwn() }));
+    await p.evaluate(() => {
+      const r = [affCompose('calm', null).lines[0]].map(l => ({ b: l.b, core: l.core, tail: l.tail || '', src: null, composed: true }));
+      const w = affKeptWrite(CURP.practice, r); CURP.practice = w.P; window.__old = r[0].core; pSave(); window.__said.length = 0; });
+    await say(p, 'create a new affirmation about courage');
+    let s = await said(p);
+    ok(s.length === 1 && /^I .+\. Keep this\?$/.test(s[0]), 'CQ says one line and asks: ' + JSON.stringify(s) + JSON.stringify(st));
+    const armed = await p.evaluate(() => ({ k: HUB.armed && HUB.armed.kind, kept: affKept().rows.length }));
+    ok(armed.k === 'aff' && armed.kept === 1, 'it is armed and nothing is written yet: ' + JSON.stringify(armed));
+    await say(p, 'yes');
+    s = await said(p);
+    const kept = await p.evaluate(() => affKept().rows.map(r => r.core));
+    ok(s[1] === "It's in your ritual." && kept.length === 2 && kept[0] === (kept[0] && kept.find(c => c) ) , 'the yes saves it and says so: ' + JSON.stringify([s, kept]));
+    const oldStill = await p.evaluate(() => affKept().rows.some(r => r.core === window.__old));
+    ok(oldStill, 'the line that was kept before is still kept (the whole set is merged, not replaced)');
+    ok(await p.evaluate(() => S.tab === TABREAL(TAB.STORY)), 'and the page did not jump to the Ritual');
+    await p.evaluate(() => { window.__said.length = 0; });
+    await say(p, 'new affirmation about patience');
+    await say(p, 'my father called me in again');
+    await say(p, 'yes');
+    ok((await p.evaluate(() => affKept().rows.length)) === 2, 'a different turn between the line and the yes drops it: nothing written');
+    await say(p, 'new affirmation about worth'); await say(p, 'no');
+    s = await said(p);
+    ok(s[s.length - 1] === 'Okay. Nothing saved.' && (await p.evaluate(() => affKept().rows.length)) === 2, 'a no saves nothing: ' + JSON.stringify(s.slice(-1)));
+    await p.evaluate(() => { window.__said.length = 0; });
+    await say(p, 'make me an affirmation about fear');
+    s = await said(p);
+    ok(/^That is what you release\. Ask me for safety\.$/.test(s[0] || '') && (await p.evaluate(() => HUB.armed === null)), 'a held pattern is not swapped silently, its opposite is offered: ' + JSON.stringify(s));
+    await p.evaluate(() => { window.__said.length = 0; });
+    await say(p, 'make me an affirmation about i keep failing at everything');
+    s = await said(p);
+    ok(/Nothing has changed\.$/.test(s[0] || '') && (await p.evaluate(() => HUB.armed === null)), 'the person\'s own sentence is refused honestly, never made into a line: ' + JSON.stringify(s));
+    ok(p.errs.length === 0, 'no page error: ' + JSON.stringify(p.errs));
+    await p.cx.close();
+  }
+  {
+    const p = await start(browser);
+    await say(p, 'quick release on the boss thing'); await say(p, 'no');
+    await say(p, 'quick release on the boss thing');
+    ok((await rel(p)).staged, 'a request spoken straight after a no is heard, not swallowed as a second hearing of it');
+    await p.cx.close();
+  }
+  {
+    const p = await start(browser);
+    await p.evaluate(() => { showMark(CURP); }); await p.waitForTimeout(2000);
+    const before = await p.evaluate(() => JSON.stringify([CURP.practice || null, localStorage.getItem('source.profiles')]));
+    await say(p, 'new affirmation about calm');
+    const s = await said(p);
+    ok(/^That's .+'s record\. Switch to yours first\.$/.test(s[0] || '') && (await p.evaluate(() => HUB.armed === null)), 'a worked example is refused by name and nothing is armed: ' + JSON.stringify(s));
+    ok(before === await p.evaluate(() => JSON.stringify([CURP.practice || null, localStorage.getItem('source.profiles')])), 'and the record is exactly as it was');
+    await say(p, 'yes');
+    ok(await p.evaluate(() => !JSON.stringify(CURP.practice || null).includes('aff-kept')), 'a yes writes no affirmation to it');
+    await p.cx.close();
+  }
+
+  g('AN AUDIOBOOK · staged like a quick release, the yes turns the voice on, the words stay on the screen');
+  {
+    const p = await start(browser);
+    await p.evaluate(() => { relVoiceCan = () => true; });
+    await say(p, 'run an audiobook on the boss thing');
+    let r = await rel(p), s = await said(p);
+    ok(r.open && r.staged && /^I'll read, you repeat\. That's .+\. Your own words stay on the screen\. Start\?$/.test(s[0] || ''), 'CQ names it, says the words stay on the screen, and asks: ' + JSON.stringify([r.staged, s]));
+    ok(await p.evaluate(() => HUB.armed.kind === 'audio'), 'it is armed as an audiobook');
+    const v0 = await p.evaluate(() => relVoiceWanted());
+    await say(p, 'yes');
+    r = await rel(p); s = await said(p);
+    ok(s[1] === 'Starting.' && (r.going || r.phase !== 'idle' || !r.staged), 'the yes starts it: ' + JSON.stringify([r, s]));
+    ok(await p.evaluate(() => relVoiceOn()), 'in audio mode, which the yes turned on (it was ' + v0 + ')');
+    ok(p.errs.length === 0, 'no page error: ' + JSON.stringify(p.errs));
+    await p.cx.close();
+  }
+  {
+    const p = await start(browser);
+    await p.evaluate(() => { relVoiceCan = () => true; relAudioSet('voice', false); });
+    await say(p, 'run an audiobook on the boss thing'); await say(p, 'no');
+    ok(!(await rel(p)).going && !(await p.evaluate(() => relVoiceWanted())), 'a no starts nothing and leaves the voice setting as it was');
+    await p.evaluate(() => { relClose && relClose(); window.__said.length = 0; relVoiceCan = () => false; });
+    await say(p, 'run an audiobook');
+    const r = await rel(p), s = await said(p);
+    ok(!r.open && /^Voice is down, so I can not read it aloud\. Nothing has changed\.$/.test(s[0] || '') && (await p.evaluate(() => HUB.armed === null)), 'with the voice down it says so and stages nothing: ' + JSON.stringify([r.open, s]));
+    await p.cx.close();
+  }
+
+  g('LET ME TELL YOU A STORY · the matcher is off for the story, on for its end');
+  {
+    const p = await start(browser);
+    await say(p, 'let me tell you a story');
+    let s = await said(p);
+    ok(s[0] === "Go ahead. I'm listening." && (await p.evaluate(() => !!HUB.story)), 'CQ invites and listens: ' + JSON.stringify(s));
+    await say(p, 'I was so afraid and I wanted to release my anger at my boss');
+    await say(p, 'quick release');
+    await say(p, 'show me the field');
+    const r = await rel(p), t = await turns(p);
+    ok(!r.open && r.tab !== undefined && (await p.evaluate(() => S.tab === TABREAL(TAB.STORY))), 'story words are never read as commands: ' + JSON.stringify(r));
+    ok(t.length >= 2 && t.some(x => /release my anger/.test(x)), 'they are filed as story turns: ' + JSON.stringify(t));
+    const n0 = await p.evaluate(() => (CURP.story.entries || []).length);
+    await p.evaluate(() => { window.__said.length = 0; });
+    await say(p, "that's all");
+    s = await said(p);
+    ok(/^Okay\. That's your story(, about .+)?\. Keep this\?$/.test(s[0] || '') && (await p.evaluate(() => HUB.story === null && HUB.armed && HUB.armed.kind === 'story')), 'stop is heard, ends the story and asks to keep it by what it reached: ' + JSON.stringify(s));
+    ok((await p.evaluate(() => (CURP.story.entries || []).length)) === n0, 'nothing is saved before the yes');
+    await say(p, 'yes');
+    s = await said(p);
+    ok(s[1] === 'Saved.' && (await p.evaluate(() => (CURP.story.entries || []).length)) === n0 + 1, 'a yes saves the entry through the Story\'s own commit: ' + JSON.stringify(s));
+    await p.cx.close();
+  }
+  {
+    const p = await start(browser);
+    await say(p, 'can I tell you something');
+    await say(p, 'my father called me in again and I froze');
+    await say(p, 'stop');
+    const n0 = await p.evaluate(() => (CURP.story.entries || []).length);
+    await say(p, 'no');
+    const s = await said(p);
+    ok(s[s.length - 1] === 'Okay. Nothing saved.' && (await p.evaluate(() => (CURP.story.entries || []).length)) === n0, 'a no saves nothing: ' + JSON.stringify(s.slice(-1)));
+    await say(p, 'yes');
+    ok((await p.evaluate(() => (CURP.story.entries || []).length)) === n0, 'and a yes after it saves nothing');
+    await p.cx.close();
+  }
+  {
+    const p = await start(browser);
+    await say(p, 'let me tell you a story'); await say(p, 'my father called me in again and I froze');
+    await say(p, 'and he looked at me'); await say(p, 'stop'); await say(p, 'and then he left');
+    await say(p, 'yes');
+    ok(await p.evaluate(() => HUB.armed === null), 'a different turn between the question and the yes drops it');
+    ok(p.errs.length === 0, 'no page error: ' + JSON.stringify(p.errs));
     await p.cx.close();
   }
 

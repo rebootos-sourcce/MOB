@@ -51325,6 +51325,17 @@ if(typeof module!=='undefined'&&module.exports){
    staged those words are ordinary speech and return null, so a stray "go"
    in a story can never start anything.
 
+   SIX MORE, 22 December, the owner's own list: "What are my releases? Tell
+   me something from the knowledge base. Create a new affirmation. Run an
+   audiobook. Let me tell you a story." releases, know, aff, audio and story
+   are asked the same strict way, and storyend is the one phrase that is read
+   while a story is being told. A STORY TURN IS NEVER MATCHED. ctx.story says
+   the person is telling one, and from then until they stop the only thing
+   this file answers is the end of it, so "release my anger" said inside a
+   story stays story text and cannot open a release. The audio check runs
+   before the quick release one on purpose: "do a release in audio mode" would
+   otherwise be read as a plain quick release and the audio dropped.
+
    No browser. hostfree.py holds it.
    ============================================================ */
 var HUB_MAX_WORDS=16;
@@ -51367,17 +51378,65 @@ var HUB_RITUAL=[
  /^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/];
-/* ctx is {staged:boolean}. Returns null for anything that is not a request on
+
+/* WHAT ARE MY RELEASES. Reads the receipts, writes nothing. */
+var HUB_REL=[
+ /^(?:what are|what is|which are|show me|tell me|tell me about|read me|read out|list|name|give me|say)\s+(?:my |the )?(?:last |latest |recent |most recent |past |previous )?(?:one |two |few |couple of )?releases?(?:\s+(?:so far|lately|recently|this week|today|again|please))?$/,
+ /^(?:my|the)\s+(?:last |latest |recent |most recent )?releases?$/,
+ /^(?:what|which)\s+(?:have i|did i|have we)\s+(?:released|let go of|let go|put down|dropped)(?:\s+(?:so far|lately|recently|this week|today|before))?$/,
+ /^(?:how are|how is)\s+my\s+releases?(?:\s+(?:going|doing|been))?$/,
+ /^(?:what|anything)\s+(?:did i|have i)\s+(?:release|let go)(?:\s+(?:of\s+)?(?:lately|recently|today|this week|last))?$/,
+ /^when\s+(?:was|is)\s+my\s+(?:last|latest|most recent)\s+release$/,
+ /^(?:tell me|show me|read me)\s+what\s+i\s+(?:released|let go of|have let go of|have released)(?:\s+(?:lately|recently|so far))?$/];
+/* TELL ME SOMETHING FROM THE KNOWLEDGE BASE. The Wisdom school is the name a
+   person reads, and the old name is still the one they say. The one capture
+   is an optional topic ("about courage"). */
+var HUB_KBW='(?:the |my )?(?:knowledge base|knowledge|wisdom school|wisdom)';
+var HUB_KNOW=[
+ new RegExp('^(?:tell|give|show|read|teach|share)(?:\\s+me)?\\s+(?:something|a thing|one thing|a card|a law|a lesson|a fact|an idea|one)\\s+(?:from|out of|in|off)\\s+'+HUB_KBW+'(?:\\s+(?:about|on)\\s+(.+))?$'),
+ new RegExp('^(?:tell|give|show|read|teach)\\s+me\\s+(?:something|a thing|a card|a law|one thing)\\s+(?:about|on)\\s+(.+?)\\s+from\\s+'+HUB_KBW+'$'),
+ new RegExp('^(?:what does|what do)\\s+'+HUB_KBW+'\\s+(?:say|have|teach)(?:\\s+(?:about|on)\\s+(.+))?$'),
+ /^(?:teach me|educate me)(?:\s+something)?(?:\s+(?:about|on)\s+(.+))?$/,
+ /^(?:give me|pull|draw|pick|open)\s+(?:me\s+)?(?:a|one)\s+(?:wisdom|knowledge|wisdom school|knowledge base)\s+(?:card|lesson|law)()$/];
+/* CREATE A NEW AFFIRMATION. The capture is the theme, "about courage". */
+var HUB_AFF=[
+ /^(?:(?:create|make|write|give|compose|get|build|do|start)\s+(?:me\s+)?)?(?:a\s+|an\s+|one\s+|another\s+)?(?:new\s+|fresh\s+|another\s+|more\s+)?affirmations?\b\s*(.*)$/,
+ /^(?:i need|i want|i would like)\s+(?:a|an|one)\s+(?:new\s+)?affirmation\b\s*(.*)$/];
+var HUB_AFF_NOT=/^(?:is|are|was|were|isn't|aren't|doesn't|don't|does|did|do|won't|keep|keeps|feel|feels|sound|sounds|never|always|broke|broken|suck|sucks)\b/;
+/* RUN AN AUDIOBOOK. The only audiobook in the product is a release read
+   aloud, so the capture is the story it is about, the way quick release's is. */
+var HUB_AB=[
+ /^(?:(?:do|run|start|begin|play|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?(?:audiobook|audio book)(?:\s+release)?\b\s*(.*)$/,
+ /^(?:read|play|say)\s+(?:me\s+)?(?:a |my |the )?(?:quick )?releases?\s+(?:aloud|out loud|to me)\b\s*(.*)$/,
+ /^(?:(?:do|run|start|begin|use|switch to|turn on|go to|give me|make)\s+(?:me\s+)?(?:the\s+|an\s+|a\s+)?)?audio\s+(?:mode|release)\b\s*(.*)$/,
+ /^(?:do|run|start|make|give me|get me)\s+(?:me\s+)?(?:a |the |my )?(?:quick )?release\s+(?:as an audiobook|as an audio book|in audio(?: mode)?|with audio|with the voice|out loud|aloud)\b\s*(.*)$/];
+/* LET ME TELL YOU A STORY, and the one phrase that ends it */
+var HUB_STORY=[
+ /^(?:let me|can i|could i|may i)\s+tell you\s+(?:a story|something|about something|about my day|what happened|a thing|about it)$/,
+ /^tell you\s+(?:a story|something|what happened|about my day|about it)$/,
+ /^(?:i have|i got|i've got|ive got)\s+(?:a story|something to tell you|something to say|something to share|something on my mind)(?:\s+for you)?$/,
+ /^(?:can|could|may) i\s+(?:talk|vent|share|talk to you|vent to you|share something|talk to someone)$/,
+ /^(?:story time|here is a story|here is something)$/];
+var HUB_STORYEND=/^(?:stop|that is all|that is it|that is everything|i am done|i'm done|im done|i am finished|i'm finished|done|finished|all done|end|enough|that will do|that is enough|stop talking|stop the story|end the story|i am done talking|i'm done talking|i am through)(?: (?:now|talking|here|for now|please|there))?$/;
+/* ctx is {staged:boolean, story:boolean}. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. */
 function hubIntent(text,ctx){
  ctx=ctx||{};
  var t=hubNorm(text); if(!t)return null;
  if(t.split(' ').length>HUB_MAX_WORDS)return null;
+ /* A STORY IS BEING TOLD: only its end is a request, everything else is the story */
+ if(ctx.story)return HUB_STORYEND.test(t)?{intent:'storyend',arg:''}:null;
  if(ctx.staged){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
- var m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
+ var i,m;
+ for(i=0;i<HUB_AB.length;i++){m=HUB_AB[i].exec(t); if(m){
+  var ab=String(m[1]||'').trim();
+  if(HUB_QR_NOT.test(ab))return null;
+  ab=ab.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
+  return {intent:'audio',arg:ab};}}
+ m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
  if(m){
   var rest=String(m[1]||'').trim();
   if(HUB_QR_NOT.test(rest))return null;
@@ -51385,12 +51444,19 @@ function hubIntent(text,ctx){
    .replace(/\s+(?:please|now|today)$/,'').trim();
   return {intent:'qr',arg:rest};}
  if(HUB_AVATAR.test(t))return {intent:'avatar',arg:''};
- var i;
  for(i=0;i<HUB_HEAVY.length;i++)if(HUB_HEAVY[i].test(t))return {intent:'heaviest',arg:''};
  for(i=0;i<HUB_CHANGED.length;i++)if(HUB_CHANGED[i].test(t))return {intent:'changed',arg:''};
  var s=HUB_SHOW.exec(t);
  if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
  for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
+ for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};
+ for(i=0;i<HUB_KNOW.length;i++){m=HUB_KNOW[i].exec(t); if(m)return {intent:'know',arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}
+ for(i=0;i<HUB_AFF.length;i++){m=HUB_AFF[i].exec(t); if(m){
+  var th=String(m[1]||'').trim();
+  if(HUB_AFF_NOT.test(th))return null;
+  th=th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
+  return {intent:'aff',arg:th};}}
+ for(i=0;i<HUB_STORY.length;i++)if(HUB_STORY[i].test(t))return {intent:'story',arg:''};
  return null;}
 /* the feeling names a staged release is about, said as a person would: "fear",
    "fear and shame", "fear, shame and guilt". names is a list of strings. */
