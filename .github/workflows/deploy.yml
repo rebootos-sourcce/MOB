@@ -567,6 +567,8 @@ jobs:
           - { gate: navpour, timeout: 20, command: node tests/navpour.js }
           # 20 December, design-body-4: the Body page's rails and centre (tests/bodyrail.js).
           - { gate: bodyrail, timeout: 20, command: node tests/bodyrail.js }
+          # 22 December, the owner's glow mock: one figure, seven seats whose glow reads the five states (tests/bodyglow.js).
+          - { gate: bodyglow, timeout: 20, command: node tests/bodyglow.js }
           # The Story page without the purple fog and the person's room inside CQ, 21 December,
           # rule 298 (tests/storycq.js, B1 to B18). Real Chromium, about four minutes.
           - { gate: storycq, timeout: 20, command: node tests/storycq.js }

@@ -123,7 +123,7 @@ const CHAINGLYPH={
 var NV5R=7.2;
 const NERVE5GLYPH={
  open:chainRing(12,12,NV5R),
- impaired:chainRing(12,12,NV5R)+'M4.8 12h4.8',
+ impaired:chainRing(12,12,NV5R)+'M4.8 12h3.3',
  moderate:chainRing(12,12,NV5R)+'M4.8 12H12',
  heavy:chainRing(12,12,NV5R)+'M4.8 12h14.4',
  blocked:chainRing(12,12,NV5R)+'M6.9 6.9l10.2 10.2M17.1 6.9L6.9 17.1'};
