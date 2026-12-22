@@ -1646,7 +1646,8 @@ console.log('\n=== the release runs to its end in silence, and says what it spea
   const msRun=Date.now()-t0;
   if(RUN.settleAt){RUN.settleAt-=REL_SETTLE_S*1000; relSecond(); await new Promise(r=>setTimeout(r,250));}
   const out={go:true,setup:setup,plan:plan,dose:dose,lpc:LINES_PER_CH,limitMs:limitMs,
-   seen:window.__relSeen.slice(),spoken:spoken,opening:OPENING.slice(),cooling:COOLING.slice(),
+   seen:window.__relSeen.slice(),spoken:spoken,opening:relOpenAll(),cooling:COOLING.slice(), /* CHANGED 22 December, owner ruling: "I am releasing", guided opening: the opening is the three guided lines and then the intro */
+   
    stem:C3_STEM,phase:RUN.phase,cool:RUN.cool,ms:msRun,
    eye:(document.querySelector('#rel .rel-hero, #rel .pm-eye')||{}).textContent||'',
    spent:(CURP.meter.unique||[]).length-before,bed:bedState()};
