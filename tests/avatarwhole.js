@@ -223,7 +223,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const o={one:at('one'), two:at('two'), three:at('three'), four:at('four')};
   o.sc0=!!AVF.sc;
   at('two'); document.querySelector('#avrail [data-avlay="torus"]').click(); await w(900);
-  o.sc1=!!AVF.sc; o.torusOn=AVF.sc&&AVF.sc.ov.torus; o.lit=L(AVF.sc&&AVF.sc.cv);
+  o.sc1=!!AVF.sc; o.torusOn=AVF.sc&&AVF.sc.ov.torus; /* CHANGED 22 December, owner ruling: round 3 torus and Aura E: the torus is AVX's, lit pixels on the two stage canvases, #avsf behind the figure and #avnf in front */
+  o.lit=L(document.getElementById('avsf'))+L(document.getElementById('avnf'));
   /* locked by a lapsed plan, the switch reads off and nothing is drawn */
   CURP.plan={tier:'one',status:'active'}; AV.sig=''; renderAvatar(); await w(60);
   o.lapsed=!AVF.sc&&document.querySelector('#avrail [data-avlay="torus"]').getAttribute('aria-pressed')==='false';

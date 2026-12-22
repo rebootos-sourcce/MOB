@@ -1044,7 +1044,7 @@ function avFigScene(st){
   if(AVF.sc){if(AVF.sc.cv&&AVF.sc.cv.parentNode)AVF.sc.cv.parentNode.removeChild(AVF.sc.cv); AVF.sc=null;}
   if(aura)aura.style.opacity='0'; return;}
  if(!AVF.sc)AVF.sc=new CHC.Scene(el.querySelector('.avf-ov'),{fit:avFigFit, small:true});
- var sc=AVF.sc;
+ var sc=AVF.sc; sc.ext=true;   /* the Energy layer's torus is AVX's (ui/avstagefx.js), round 3 */
  sc.ov={cloud:want.indexOf('ebody')>=0, torus:want.indexOf('torus')>=0, heat:false};
  AVF.aura=want.indexOf('aura')>=0;
  if(typeof chData==='function')sc.feed(chData(st.r));
