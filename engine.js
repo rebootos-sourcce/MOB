@@ -25808,7 +25808,8 @@ function vEntryPlaced(errs,path,x){
   if(!K2BAND[r.seat])errs.push(rp+'.seat names no point: '+r.seat);
   else if(seen[r.seat])errs.push(rp+' repeats '+r.seat);
   if(!K2BAND[r.at])errs.push(rp+'.at names no point: '+r.at);
-  else if(r.at===r.seat)errs.push(rp+'.at is the point it was read at, which moves nothing: '+r.at);
+  /* at may be the seat itself since 22 December: a place CQ named and the person agreed to moves nothing and is
+    kept for their release lines (storyPlaces). */
   var w=vStr(errs,rp+'.w',r.w);
   if(w!==null&&!w.trim())errs.push(rp+'.w is empty');
   if(errs.length>b0)return;
@@ -36309,6 +36310,37 @@ function srcPlaceReady(L,text,target,o){
  var back=c.mentions>=2||c.earlier>0||c.state==='confirmed'||c.state==='supported';
  if(!back)return {ok:false, why:'the feeling has not come back yet'};
  return {ok:true, why:n+' things said, and the feeling came back'};}
+/* OR CQ TELLS THEM, ONCE IT HAS PULLED ENOUGH THREADS, 22 December, owner: "Ask them a question or two to
+   triangulate, and then once you've got a location, be like, oh, your upper left shoulder, you're carrying too much
+   responsibility. Here are the patterns." Two answered questions is the team's pick, so never on the first turn and
+   never from one sentence. The place is the seat of the heaviest named feeling in the engine's own reading of their
+   words, said in that seat's own word off C3_SEATBODY, with no side, because the reading holds none. Nothing when the
+   person already named a place: theirs is the answer. turns is their turns on this thread, asked the questions
+   answered on it. */
+var SRC_TELL_ASKS=2;
+var SRC_SEAT_NOUN={Root:'lower back',Sacral:'lower belly',Solar:'solar plexus',Heart:'chest',Throat:'throat',
+ '3rd Eye':'forehead',Crown:'scalp'};
+var SRC_TOLD_LINES={};
+function srcPlaceTell(text,turns,asked){
+ var t=String(text||'');
+ if(turns<=SRC_TELL_ASKS||asked<SRC_TELL_ASKS||srcPicture(t)<SRC_PICTURE||srcSafe(t))return null;
+ if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
+ var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
+ if(!ims.length)return null;
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[];
+ ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
+  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0)names.push(n);});
+ var w=SRC_SEAT_NOUN[top.band];
+ var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+ var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
+ SRC_TOLD_LINES[line]=1;
+ return {seat:B2K[top.band], w:w, line:line};}
+/* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
+function srcPlaceAgreed(answer){
+ var t=String(answer||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();
+ if(/\b(no|not|but|don't|doesn't|isn't|maybe)\b/.test(t))return false;
+ return /^(yes|yeah|yep|yea|it does|that fits|that does|that's it|exactly|right|correct|i think so)\b/.test(t);}
+
 /* WHAT THE ANSWERS MOVE, 5 December, the entry's placed (storyPlace, engine/
    sniff.js; vEntryPlaced, engine/schema.js). answers is each body question
    Source AI asked and the person's next turn under it, as {seat, text}: the
@@ -40910,13 +40942,25 @@ function srcBriefGround(line,brief,said){
    paragraph, longer than a reply, or carrying back one of the brackets the
    strip put in, which would print "[name]" at a person. Nothing else in the
    words is changed: whether they may be shown is srcVetLine's to say. */
+/* CQ NEVER RECOMMENDS A DOCTOR, 22 December, the owner: "No, I do not want CQ ever recommending seeing a doctor.
+   Ever." A sentence of the model's that recommends one, or a therapist or any medical help, is dropped. A mention of
+   the person's own doctor stays. The safety line is not a model reply and never passes here. */
+var NODOC_WHO='\\b(?:doctor|physician|gp|clinician|therapist|therapy|counsell?or|counsell?ing|psychologist|psychiatrist|medical|health ?care|professional)\\b';
+var NODOC=new RegExp([
+ '(?:^|[,;:] *|\\b(?:please|should|could|might|may want to|need to|ought to|consider|try|recommend(?:ed)?|suggest|worth|help to|make sure(?: to| you)?|be sure to|why not|can you|have you (?:thought about|considered))\\s+(?:you\\s+)?)(?:see(?:ing)?|talk(?:ing)? (?:to|with)|speak(?:ing)? (?:to|with)|consult(?:ing)?|visit(?:ing)?|seek(?:ing)?|get(?:ting)?|book(?:ing)?|call(?:ing)?|check(?:ing)? (?:in )?with|reach(?:ing)? out to)\\b[^.?!]{0,60}?'+NODOC_WHO,
+ '\\bget(?:ting)? (?:it|that|this) (?:checked|looked at|seen to)\\b',
+ NODOC_WHO+'[^.?!]{0,30}\\b(?:can|could|may|might|would) help\\b'].join('|'),'i');
+function srcNoDoctor(line){
+ var s=String(line||'');
+ if(!NODOC.test(s)&&!new RegExp(NODOC_WHO+'|checked|looked at','i').test(s))return s;
+ return (s.match(/[^.!?]+[.!?]*\s*/g)||[]).filter(function(x){return !NODOC.test(x.trim());}).join('').trim();}
 function srcModelTake(raw,recovery){
  var s=typeof raw==='string'?raw.trim():'';
  var q=s.match(/^["“‘'](.*)["”’']$/);
  if(q)s=q[1].trim();
  s=s.replace(/\s*[\u2014\u2013]\s*/g,', ').replace(/\s+-\s+/g,', ');
  if(!s||/[\r\n]/.test(s)||s.length>(recovery?SRC_MODEL_MAX_TURN:SRC_MODEL_MAX_REPLY)||/\[[a-z]+\]/i.test(s))return '';
- return s;}
+ return srcNoDoctor(s);}
 
 /* A narrow dialogue guard for negotiated recovery, not a semantic judge.
    A question is not answered by playing it back. Preserve deliberate
@@ -47591,7 +47635,7 @@ if(typeof module!=='undefined'&&module.exports){
                   cardLine:cardLine, cardDepth:cardDepth, axLine:axLine, addrLine:addrLine, relLine:relLine, c3Band:c3Band,
                   C3_SIDE:C3_SIDE, C3_MOD:C3_MOD, C3_STATE:C3_STATE, C3_SEATBODY:C3_SEATBODY, C3_EASE:C3_EASE,
                   C3_TRIG:C3_TRIG, C3_CARDTH:C3_CARDTH, C3_IDENT:C3_IDENT, C3_TFRAME:C3_TFRAME, C3_SHORT:C3_SHORT,
-                  C3_GEN_TIP:C3_GEN_TIP, storyPlaces:storyPlaces, c3Ent:c3Ent, c3Plan:c3Plan, c3Gen:c3Gen, c3Arc:c3Arc, c3Top:c3Top, c3CardOf:c3CardOf, c3AxOf:c3AxOf,
+                  C3_GEN_TIP:C3_GEN_TIP, storyPlaces:storyPlaces, srcPlaceTell:srcPlaceTell, srcPlaceAgreed:srcPlaceAgreed, c3Ent:c3Ent, c3Plan:c3Plan, c3Gen:c3Gen, c3Arc:c3Arc, c3Top:c3Top, c3CardOf:c3CardOf, c3AxOf:c3AxOf,
                   HARM_AX:HARM_AX, HARM_FILM:HARM_FILM, KB_RENAME:KB_RENAME, KB_KEY:KB_KEY, INFER_NOUN:INFER_NOUN,
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,

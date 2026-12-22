@@ -5658,7 +5658,17 @@ writer (Reboot-OS) reads the story only, so it follows the story's places.
 And the second source, his words: "once you've pulled enough threads, you can tell the user what the location is,
 right? ... you don't have to like tell them right away. Ask them a question or two to triangulate, and then once you've
 got a location, be like, oh, your upper left shoulder, you're carrying too much responsibility. Here are the patterns."
-So CQ may name a place after at least two questions on a thread, never on the first turn or from one sentence.
+So CQ may name a place after two answered questions on a thread (team pick), never on the first turn or from one
+sentence. The place comes from the engine's reading of their words (the seat of the heaviest named feeling), with no
+left or right, followed by what they carry, the patterns there and "Does that fit?" (team pick). A yes lets their
+release lines use it (stored as `entry.placed`, with `at` equal to `seat`); anything else drops it.
+
+## 22 December: CQ never recommends a doctor
+
+Asked whether CQ should say once per new pain to see a doctor, he first said "Yes, say it once", then superseded it
+the same day: "No, I do not want CQ ever recommending seeing a doctor. Ever." No fixed line does, the talk prompt says
+not to (Reboot-OS `talk.js`), and a model sentence that recommends a doctor, a therapist or medical help is dropped on
+both sides (`srcNoDoctor`, `talkNoDoctor`). A mention of the person's own doctor stays. The safety line is unchanged.
 
 ## 22 December: six written releases a day per account stays
 

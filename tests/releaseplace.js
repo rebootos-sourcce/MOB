@@ -16,4 +16,20 @@ const some=lines(E.storyPlaces(story)), none=lines([]);
 ok(some.length>1000,'lines were built: '+some.length);
 ok(JSON.stringify(parts(some))==='["shoulders"]','shoulders and no other part: '+parts(some));
 ok(parts(none).length===0,'no place named, none said: '+parts(none));
+/* CQ names a place only after two answered questions on the thread, and only from the address reading (owner, 22 December). */
+const conv='My boss shouted at me today.\nI was furious with him.\nI am still angry and I keep replaying it.';
+const told=E.srcPlaceTell(conv,3,2);
+ok(!!told&&/^I think it sits in your [a-z ]+\. You are carrying [a-z ]+ there\. The patterns I find there: .+\. Does that fit\?$/.test(told.line),'after two questions it names the place and the patterns: '+(told&&told.line));
+ok(!E.srcPlaceTell('I am furious with my boss.',1,0),'never on the first turn');
+ok(!E.srcPlaceTell(conv,3,1),'one question is not enough');
+ok(!E.srcPlaceTell('I am furious.',3,2),'never from a single sentence');
+ok(!E.srcPlaceTell(conv+' My jaw is tight.',3,2),'a person who named a place is not told one');
+ok(!!told&&!/\b(left|right)\b/.test(told.line),'no side the reading does not have');
+ok(E.srcPlaceAgreed('Yes, that fits.')&&E.srcPlaceAgreed('yeah'),'a yes agrees');
+ok(!E.srcPlaceAgreed('No.')&&!E.srcPlaceAgreed('Not really')&&!E.srcPlaceAgreed('yes and no')&&!E.srcPlaceAgreed('I went home'),'anything else drops it');
+ok(!!told&&parts(lines([told.w])).every(x=>x===told.w),'an agreed place is the only one the lines say');
+/* CQ never recommends a doctor (owner, 22 December). */
+ok(E.srcModelTake('That sounds sore. You should see a doctor.')==='That sounds sore.','a doctor recommendation is dropped');
+ok(E.srcModelTake('If it gets worse, see a doctor. When did it start?')==='When did it start?','the conditional one too');
+ok(E.srcModelTake('Your doctor said to rest, how did that land?')==='Your doctor said to rest, how did that land?','a mention of their own doctor stays');
 console.log('\n'+P+' passed, '+F+' failed'); process.exit(F?1:0);
