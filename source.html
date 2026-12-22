@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5267 fd8d99f92 2026-12-22 15:23"><head><meta charset="utf-8">
+<html lang="en" data-build="v678 fd8d99f92 2026-12-22 15:15"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -277,6 +277,7 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     in   for a thing leaving. it does not need to be watched out.
     land for a thing that lands. one overshoot, no ring. */
  --ease-out:cubic-bezier(.22,1,.36,1);
+ --ease-move:cubic-bezier(.4,0,.2,1);
  --ease-in:cubic-bezier(.4,0,1,1);
  --ease-land:cubic-bezier(.34,1.56,.64,1);
  /* hover, press, focus. below about 100ms a change reads as a jump with no
@@ -12116,7 +12117,7 @@ body.booted{--boot-done:1}
    class is removed and the layout read before it is put back. */
 @keyframes tabIn{from{opacity:0;transform:translateY(6px)}
  to{opacity:1;transform:none}}
-.tabin{animation:tabIn var(--t-context) var(--ease-out) both}
+.tabin{animation:tabIn var(--m-open) var(--m-ease-open) both}
 /* PAINT TO SELECT. A region is nearly invisible until it is pointed at, which
    is what makes the figure a surface to paint on rather than a diagram with
    nine boxes drawn on it. The selected one holds a low wash so the person can
@@ -13279,9 +13280,8 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
   width:100%;height:calc(var(--f-hd) + 1px);pointer-events:none}
  .navgoo-svg .ng-track{fill:var(--nav-track)}
  .navgoo-svg .ng-pill,.navgoo-svg .ng-chip,.navgoo-svg .ng-fa,.navgoo-svg .ng-fb,.navgoo-svg .ng-drop,
- .navgoo-svg .ng-shelf{fill:var(--nav-pill)}
- .navgoo-svg .ng-spine{stroke:var(--nav-pill)}
- html>body .app>.top.navgoo .secbar{background:transparent}
+ .navgoo-svg .ng-shelf,.navgoo-svg .ng-neck{fill:var(--nav-pill)}
+  html>body .app>.top.navgoo .secbar{background:transparent}
  html>body .app>.top.navgoo #tabbar{right:auto;width:max-content;padding-left:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
  html>body .app>.top.navgoo .secb,html>body .app>.top.navgoo .qkb,html>body .app>.top.navgoo .tabtop,
  html>body .app>.top.navgoo .secb[aria-pressed=true],html>body .app>.top.navgoo .tabtop[aria-pressed=true]{
@@ -13375,10 +13375,10 @@ body.tab-quick .mid .col{display:none}
 @keyframes relCardOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
 @keyframes relFadeIn{from{opacity:0}}
 @keyframes relFadeOut{to{opacity:0}}
-#rel.rel-enter{animation:relBdIn 240ms ease-out both}
-#rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relCardIn 320ms cubic-bezier(.22,1,.36,1) both}
-#rel.rel-leave{animation:relBdOut 200ms cubic-bezier(.4,0,1,1) both;pointer-events:none}
-#rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut 200ms cubic-bezier(.4,0,1,1) both}
+#rel.rel-enter{animation:relBdIn var(--m-panel) var(--m-ease-open) both}
+#rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relCardIn var(--t-surface) var(--m-ease-open) both}
+#rel.rel-leave{animation:relBdOut var(--m-close) var(--m-ease-close) both;pointer-events:none}
+#rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut var(--m-close) var(--m-ease-close) both}
 @media (prefers-reduced-motion:reduce){
  #rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relFadeIn 320ms ease-out both}
  #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relFadeOut 200ms ease-in both}}
@@ -14738,7 +14738,7 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 .j3-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);font-size:12px;line-height:16px;font-weight:500;color:#57504A}
 .j3-cap.new .j3-chip{animation:j3in .8s cubic-bezier(.65,0,.35,1) both}
 .j3-cap.new .j3-tag{animation:j3tag .3s ease .6s both}
-.j3-cap.gone{opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s}
+.j3-cap.gone{opacity:0;transform:translateX(24px);transition:opacity var(--m-panel) var(--m-ease-close),transform var(--m-panel) var(--m-ease-close)}
 @keyframes j3in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes j3tag{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-cap.new .j3-chip,.j3-cap.new .j3-tag{animation:none}}
@@ -14757,11 +14757,11 @@ body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;m
 body.tab-story.st-full:not(.rshut){--rtrack:clamp(380px,29.5vw,560px)}
 body.tab-story.st-full .st-colb .st-lsb{gap:12px}
 .j3-card{flex:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 12px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
-.j3-card.new{animation:j3card .35s ease both}
+.j3-card.new{animation:j3card var(--m-open) var(--m-ease-open) both}
 @keyframes j3card{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-card.new{animation:none}}
 body.rm .j3-card.new{animation:none}
-.j3-card.gone{opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s}
+.j3-card.gone{opacity:0;transform:translateX(24px);transition:opacity var(--m-panel) var(--m-ease-close),transform var(--m-panel) var(--m-ease-close)}
 .j3-tx{margin:0;font-size:17px;line-height:27px;font-weight:var(--w-text);color:#1B1714;overflow-wrap:anywhere}
 .j3-w{cursor:pointer;border-radius:3px;outline:none}
 .j3-w:focus-visible,.j3-fc:focus-visible,.j3-plus:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
@@ -14787,7 +14787,7 @@ body.tab-story.st-full .st-colb .st-lsbank{flex:1 1 0;width:auto;background:#FFF
 body.tab-story.st-full .st-colb .st-lsbank:disabled,body.tab-story.st-full .st-colb .st-lsbankrow .st-lsbank.btn.pri:disabled{opacity:.4;background:#FFFFFF;color:#1B1714}
 body.tab-story.st-full .st-colb .j3-gen{flex:2 1 0;height:56px;border-radius:14px;border:0;background:#1B1714;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font:500 18px/24px 'Onest',var(--sans),sans-serif;cursor:pointer}
 body.tab-story.st-full .st-colb .j3-gen:disabled{opacity:.4;cursor:default}
-.j3-pop{position:fixed;z-index:9000;width:340px;box-sizing:border-box;padding:14px 16px 16px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px #E3E0DC,0 12px 36px rgba(27,23,20,.18);color:#1B1714;font-family:'Onest',var(--sans),sans-serif;animation:j3pop .15s ease-out both}
+.j3-pop{position:fixed;z-index:9000;width:340px;box-sizing:border-box;padding:14px 16px 16px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px #E3E0DC,0 12px 36px rgba(27,23,20,.18);color:#1B1714;font-family:'Onest',var(--sans),sans-serif;animation:j3pop var(--m-panel) var(--m-ease-open) both}
 @keyframes j3pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-pop{animation:none}}
 .j3-pl{margin:12px 0 7px;font-size:11.5px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6F675F}
@@ -14959,7 +14959,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .r11-sch{background:rgba(255,255,255,.72);border:1px solid rgba(27,23,20,.08);border-radius:14px;box-sizing:border-box}
 #strel .r11-schb{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 12px;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#1B1714;cursor:pointer;border-radius:14px;text-align:left}
 #strel .r11-schb svg{flex:none}
-#strel .r11-chev{margin-left:auto;display:flex;transition:transform 200ms cubic-bezier(.4,0,.2,1)}
+#strel .r11-chev{margin-left:auto;display:flex;transition:transform var(--m-panel) var(--m-ease-open)}
 #strel .r11-sch[data-open="1"] .r11-chev{transform:rotate(180deg)}
 #strel .r11-schp{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
 #strel .r11-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -56347,7 +56347,7 @@ function srcModelFit(t,max){
  i=cut.lastIndexOf(' ');
  return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
 var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','thread','stack','change','topic'];
+var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','stack','change','topic'];
 /* 'recent' (the excerpts) is appended after these, below */
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -56378,10 +56378,6 @@ function srcPersonBrief(o,who,skip){
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
  var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
- /* THE OPEN THREAD, 22 December (engine/threads.js): one phrase, the one the
-    next offer would name, cut with the same strip as the rest. It sits ahead
-    of the stack, the week and the topic, so the cut takes those first. */
- var th=cl(o.thread,60); if(th)P.thread={w:[th],t:'Open thread: '+th+'.'};
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything
@@ -61156,11 +61152,6 @@ function profDelete(id){
     it, so a refused delete keeps both. kept is how many receipts the store
     would not let go, 0 when they all went, so a host can say so. */
  var rf=(typeof rcptForget==='function')?rcptForget(p.id):{ok:true,gone:0};
- /* AND ITS THREADS, 22 December (engine/threads.js): where a person left off
-    is theirs and leaves with the profile. A failed forget is not fatal to the
-    delete, the profile is already gone, and the threads are only ever offered
-    for a profile that is on the list. */
- if(typeof thrForget==='function')thrForget(p.id);
  return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}
 
 try{window.__at&&window.__at('engine/profiles.js');}catch(e){}
@@ -67475,20 +67466,6 @@ var HUB_STORY=[
  /^(?:can|could|may) i\s+(?:talk|vent|share|talk to you|vent to you|share something|talk to someone)$/,
  /^(?:story time|here is a story|here is something)$/];
 var HUB_STORYEND=/^(?:stop|that is all|that is it|that is everything|i am done|i'm done|im done|i am finished|i'm finished|done|finished|all done|end|enough|that will do|that is enough|stop talking|stop the story|end the story|i am done talking|i'm done talking|i am through)(?: (?:now|talking|here|for now|please|there))?$/;
-/* WHAT WERE WE ON, 22 December (engine/threads.js): the person asks where they
-   left off, and CQ answers from the ledger of open threads. Anchored and short
-   like every other request here, and the words are the ones tests/threads.js
-   holds, so a story that happens to carry "where were we" inside a long
-   sentence is never taken for it. "What are we talking about" is NOT here,
-   on purpose: it is what a person says back to the old opener, and
-   tests/srcconvo.js 1b caught the first cut of this list taking it for a
-   request and dropping the turn. Only the past tense asks where we left off. */
-var HUB_THREAD=[
- /^(?:what|where)\s+(?:were|was)\s+(?:we|i)\s+(?:on|at|up to|talking about|doing)(?:\s+(?:last time|before|yesterday|the other day|again))?$/,
- /^where\s+(?:did|do)\s+we\s+(?:leave off|leave it|stop|get to|finish)(?:\s+(?:last time|before|yesterday))?$/,
- /^(?:what|which)\s+(?:did we|have we|is|are)\s+(?:leave\s+)?open$/,
- /^where\s+(?:were|are)\s+we$/,
- /^(?:pick up|take me back to|go back to)\s+where\s+we\s+(?:left off|were|stopped)$/];
 /* WHAT CAN YOU DO, and the one follow up. The finding that added them (UX
    review of 0c1ac6dd9, 22 December): nothing on the page said what CQ could run
    and "what can you do" matched no command, so it went to the model as a
@@ -67535,7 +67512,6 @@ function hubIntent(text,ctx){
  if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
  if(HUB_BACK.test(t))return {intent:'back',arg:''};
  if(HUB_HELP.test(t))return {intent:'help',arg:''};
- for(i=0;i<HUB_THREAD.length;i++)if(HUB_THREAD[i].test(t))return {intent:'thread',arg:''};
  for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
  for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};
  for(i=0;i<HUB_KNOW.length;i++){m=HUB_KNOW[i].exec(t); if(m)return {intent:'know',arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}
@@ -67562,189 +67538,6 @@ if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE});}
 
 try{window.__at&&window.__at('engine/hubintent.js');}catch(e){}
-/* ============================================================
-   THE THREADS LEDGER, 22 December. The owner, on CQ remembering where a
-   person left off: "picking up the thread is good." The hub spec (docs/
-   cq-hub/FINAL-CQ-HUB-SPEC.md section 2, Memory) and the curiosity
-   addendum (section 4, Threads) are the source.
-
-   A thread is ONE SHORT PLAIN PHRASE the person said, or CQ named and the
-   person said yes to ("the boss thing"), with when it was opened, the angle
-   last used on it, and whether it was left open. It lives in the browser
-   store under source.profiles.threads, one object keyed by profile id, and
-   not on the record: the record's shape does not move, no schema bump, and a
-   record exported or sent to a practitioner carries none of it. It leaves
-   the device in exactly one way, as one line of the person brief ("Open
-   thread: the boss thing", engine/srcmodel.js), which is rebuilt every turn
-   and name-stripped like every other part of it.
-
-   WHY A PHRASE AND NOT A QUOTE. The ledger is the person's memory of where
-   they were, not a copy of what they said. A sentence from a story can
-   carry a name, a place, a number, and a thing they only told a machine
-   because it was theirs; a phrase of three or four plain words cannot. So a
-   row refuses a digit run, an at sign and anything past 48 characters, and
-   the page strips a name from the phrase before it is ever offered here.
-
-   THE RULES THE OWNER WOULD NOT WANT BROKEN, each one held by tests/threads.js:
-     twelve rows at most, three kept from any one turn, newest first, one row
-     per phrase whatever its case; thirty days and a row is gone; one offer a
-     day, and an offer that was only asked about is not spent until it is
-     said (thrOffered); a no closes the offer for seven days; never a thread
-     about a loss unless the person raised it; and never in the first twenty
-     seconds of a mic open if the person has started talking, because the
-     person who opens their mouth first has something to say and a question
-     about last week talks over it. The offer is one question. It replaces
-     the conversation's first line and never adds a second opener, which
-     tests/srcconvo.js section 5 still holds.
-   A WORKED EXAMPLE NEVER WRITES. The caller says whether the record is the
-   person's own (o.own), as thrRecord, thrDecline and thrOffered all take it:
-   a demonstration is read and never marked, the same ruling as avOwn.
-
-   The store is the bound one (bindStore), so this file names no browser, and
-   every write is read back before it claims success, the way devSet does: a
-   store that swallows a write is a refusal here, never a quiet "saved".
-   No browser. hostfree.py holds it.
-   ============================================================ */
-var THR_KEY=PKEY+'.threads';
-var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PHRASE=48;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss}], offered:'yyyy-mm-dd'|'', no:ms|0}}}.
-   Anything that is not that shape reads as empty rather than trusted. */
-function thrReadAll(){
- try{
-  var t=STORE.get(THR_KEY), o=t?JSON.parse(t):null;
-  if(o&&typeof o==='object'&&!Array.isArray(o)&&o.by&&typeof o.by==='object'&&!Array.isArray(o.by))return o;
- }catch(e){}
- return {by:{}};}
-function thrWriteAll(all){
- if(!STORE_BOUND)return {ok:false,err:'NoStore'};
- var txt=JSON.stringify(all);
- try{
-  STORE.set(THR_KEY,txt);
-  if(STORE.get(THR_KEY)!==txt)return {ok:false,err:'NotKept'};
- }catch(e){return {ok:false,err:(e&&e.name)||'error'};}
- return {ok:true};}
-function thrMs(now){var n=typeof now==='number'?now:Date.parse(now); return isFinite(n)?n:Date.now();}
-function thrState(all,pid){
- var s=all.by[pid];
- if(!s||typeof s!=='object'||Array.isArray(s))s={rows:[],offered:'',no:0};
- if(!Array.isArray(s.rows))s.rows=[];
- s.rows=s.rows.filter(function(r){return r&&typeof r.p==='string'&&r.p&&isFinite(r.t);});
- return s;}
-/* a row is live for thirty days from the last time it was said */
-function thrFresh(r,now){return now-r.t<=THR_DAYS*864e5;}
-/* the phrase as kept: spaces folded, edge punctuation off, cut at a word. Empty
-   means it is not a thread: a digit run (a phone number, an id), an at sign,
-   or nothing. */
-function thrClean(p){
- p=String(p==null?'':p).replace(/\s+/g,' ').replace(/^[\s"'\u2018\u2019\u201c\u201d.,;:!?-]+|[\s"'\u2018\u2019\u201c\u201d.,;:!?-]+$/g,'');
- if(!p||/\d{3,}|@/.test(p))return '';
- if(p.length>THR_PHRASE){var c=p.slice(0,THR_PHRASE), i=c.lastIndexOf(' '); p=(i>8?c.slice(0,i):c).replace(/[\s,;:.]+$/,'');}
- return p;}
-/* A THREAD OUT OF WHAT SRCSPOT FOUND, so the page has one place that says how
-   a caught word becomes a phrase. A person ("my boss") becomes "the boss
-   thing"; a thing they did ("I froze") becomes "the part where you froze".
-   Anything else is no thread, because a phrase the app made up from nothing
-   would be CQ naming something the person never said. */
-function thrFromSpot(sp){
- if(!sp||!sp.words)return '';
- var w=String(sp.words).toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
- if(sp.kind==='who'){
-  w=w.replace(/^(?:my|his|her|their|our|your)\s+/,'');
-  return w?'the '+w+' thing':'';}
- if(sp.kind==='did'){
-  w=w.replace(/^i\s+(?:just\s+|then\s+)?/,'');
-  return w?'the part where you '+w:'';}
- return '';}
-/* THE WRITE. items is [{p,a,loss}], newest first as the caller sees them. Rows
-   past three in one turn are dropped, a phrase already in the ledger moves to
-   the front with the new angle and the new time, expired rows go, and the
-   whole is cut to twelve. o.own false is a worked example: nothing is
-   written and the answer says why. */
-function thrRecord(pid,items,o){
- o=o||{};
- if(!pid)return {ok:false,err:'NoProfile'};
- if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={};
- (Array.isArray(items)?items:[]).forEach(function(it){
-  if(take.length>=THR_TURN||!it)return;
-  var p=thrClean(it.p), k=p.toLowerCase(); if(!p||seen[k])return; seen[k]=1;
-  take.push({p:p,t:now,a:String(it.a||'').slice(0,16),open:it.open!==false,loss:!!it.loss});});
- if(!take.length)return {ok:false,err:'Nothing'};
- /* one row per phrase: the older copy is the one that goes, and a loss flag
-    once set stays set, so saying the phrase again cannot make a loss offerable */
- var kept=s.rows.filter(function(r){return thrFresh(r,now)&&!seen[r.p.toLowerCase()];});
- s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
- s.rows=take.concat(kept).slice(0,THR_MAX);
- all.by[pid]=s;
- var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length}:w;}
-/* the live rows, newest first. Never writes. */
-function thrLive(pid,now){
- if(!pid)return [];
- var n=thrMs(now), s=thrState(thrReadAll(),pid);
- return s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false;});}
-function thrDay(now,off){return new Date(now-(off||0)*6e4).toISOString().slice(0,10);}
-/* THE OFFER. One row or null, and the line CQ says. ctx is {said, micMs,
-   raised, off}: said is whether the person has begun to talk or type, micMs
-   how long the mic has been open, raised whether the person themselves
-   brought a loss thread up, off the minutes to add to UTC for the person's
-   own day. Asking is free: nothing here writes, so a screen that draws the
-   line twice has not spent it. thrOffered spends it, when it is said. */
-function thrOffer(pid,now,ctx){
- ctx=ctx||{};
- if(!pid)return null;
- var n=thrMs(now), s=thrState(thrReadAll(),pid);
- if(s.no&&n-s.no<THR_NO_DAYS*864e5)return null;
- if(s.offered&&s.offered===thrDay(n,ctx.off))return null;
- if(ctx.said&&(typeof ctx.micMs!=='number'||ctx.micMs<THR_MIC_MS))return null;
- var rows=s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&(!r.loss||ctx.raised);});
- if(!rows.length)return null;
- return {row:rows[0], line:'Last time you were on '+rows[0].p+'. Want to pick that up?'};}
-/* a small write to the profile's own state, refused on a worked example */
-function thrTouch(pid,o,f){
- o=o||{};
- if(!pid)return {ok:false,err:'NoProfile'};
- if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var all=thrReadAll(), s=thrState(all,pid); f(s); all.by[pid]=s; return thrWriteAll(all);}
-function thrOffered(pid,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.offered=thrDay(n,0);});}
-function thrDecline(pid,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.no=n; s.offered=thrDay(n,0);});}
-/* a yes: the row is said again, so it is the freshest and keeps its angle. It
-   does not close the offer, a person who said yes today may be offered the
-   next thread tomorrow. */
-function thrAccept(pid,phrase,now,own){
- var n=thrMs(now), k=String(phrase||'').toLowerCase();
- return thrTouch(pid,{own:own},function(s){
-  s.no=0;
-  s.rows.forEach(function(r){if(r.p.toLowerCase()===k){r.t=n; r.open=true;}});
-  s.rows.sort(function(a,b){return b.t-a.t;});});}
-/* A YES AND A NO TO THE OFFER. Strict, and short: a long turn is a story that
-   happens to start with the word, and a story is never an answer. */
-var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
-var THR_NO=/^(?:no|nope|nah|not now|not today|no thanks|no thank you|not really|later|maybe later|not right now|another time)$/;
-function thrAnswer(text){
- var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\blet's\b/g,'let us').replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
- if(!t||t.split(' ').length>5)return '';
- return THR_YES.test(t)?'yes':THR_NO.test(t)?'no':'';}
-/* A PROFILE DELETED TAKES ITS THREADS WITH IT, the same obligation rcptForget
-   meets for receipts (engine/capture.js): a person who deletes a profile is
-   not leaving where they were behind under another key. */
-function thrForget(pid){
- if(!STORE_BOUND||!pid)return {ok:false,err:'NoStore'};
- var all=thrReadAll();
- if(!all.by[pid])return {ok:true,gone:0};
- var gone=thrState(all,pid).rows.length; delete all.by[pid];
- var w=thrWriteAll(all); return w.ok?{ok:true,gone:gone}:w;}
-/* WHAT WERE WE ON. Answered from the ledger, and a person who asks is told
-   even a loss thread, because they raised it. Only the newest is named, so
-   the answer is a sentence and not a list. */
-function thrWhere(pid,now){
- var rows=thrLive(pid,now);
- if(!rows.length)return {row:null,line:'Nothing is open right now.'};
- return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
-if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean});}
-
-try{window.__at&&window.__at('engine/threads.js');}catch(e){}
 
 /* ============================================================
    THE COMBINED PILL AND RING.
@@ -92065,63 +91858,6 @@ function srcOpen(){
  var w=(typeof CURP!=='undefined'&&CURP&&CURP.who)||{};
  var f=capName(String(w.first||'').trim().split(/\s+/)[0]);
  return 'Hey'+(f?', '+f:'')+'. '+SRC_OPEN;}
-/* THE FIRST LINE MAY BE A THREAD, 22 December, the owner: "picking up the
-   thread is good." engine/threads.js keeps where a person left off, as one
-   plain phrase each. At the conversation's first line, once a day, CQ may
-   say "Last time you were on the boss thing. Want to pick that up?" in
-   place of the opener and never beside it: it is the one first line, so
-   tests/srcconvo.js section 5 (the opener is said once) still counts one.
-   srcThrOffer only asks: it writes nothing, so a screen that draws the line
-   on every render has spent nothing. The offer is spent when the voice has
-   played it (srcSpeak, thrOffered), and a yes or a no to it is read by
-   srcModelTopic on the next turn. Held back when: the safety door is up,
-   the record is a worked example (it never has a ledger), the person has
-   already begun, or the mic has been open under twenty seconds with them
-   talking (thrOffer). The line goes through srcLineOk like every line CQ
-   says, and a line the check holds is simply not offered. */
-var SRC_THR={pending:null,awaiting:null,active:''};
-/* THE OFFER IS READ ON THE FRIEND DOOR, which holds a line for what a friend
-   must never do (a feeling, memory or body of its own, advice about another
-   person, a promise, pressing after a no, a pattern the person did not name)
-   and not on the talk kind, whose point 7 reads "last time" as a claim of a
-   pattern about no claim in the ledger. The offer is a fact from this device's
-   own ledger, not a pattern the app is asserting, so it is checked as what it
-   is, and srcSpeak is told so below (thrLine) so the same line is not held a
-   second time under the stricter reading. */
-var SRC_THR_CTX={kind:'friend',text:'',last:''};
-function srcThrOffer(){
- if(typeof thrOffer!=='function'||typeof CURP==='undefined'||!CURP)return null;
- /* said and not yet answered: the screen keeps the line that was said, not
-    the opener it would otherwise fall back to once SRC_OPENED is set */
- if(SRC_THR.awaiting&&SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
- if(SRC_OPENED)return null;
- try{
-  if(typeof avOwn==='function'&&!avOwn())return null;
-  if(stSafe())return null;
-  if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
-  var said=SRC_CHAT.some(function(r){return r.w==='me';})||!!STV.typed;
-  var mic=ST_LISTEN?Math.max(0,performance.now()-ST_LISTEN_T0):1e9;
-  var o=thrOffer(CURP.id,Date.now(),{said:said,micMs:mic,off:-new Date().getTimezoneOffset()});
-  if(!o)return null;
-  var say='Hey. '+o.line;
-  if(!srcLineOk(say,SRC_THR_CTX))return null;
-  SRC_THR.pending={pid:CURP.id,row:o.row,say:say};
-  return SRC_THR.pending;
- }catch(e){return null;}}
-/* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
-   phrase is the person's own word for it (srcSpot, thrFromSpot) or the thread
-   they said yes to, never one the app made up, and a worked example writes
-   nothing. loss is read off the talk so far, so a thread that was about a
-   loss is never offered cold. Every failure is swallowed on purpose: the
-   ledger may never cost a person their turn. */
-function srcThrRecord(conv,text,angle,who){
- try{
-  if(typeof thrRecord!=='function'||typeof CURP==='undefined'||!CURP||(typeof avOwn==='function'&&!avOwn()))return;
-  var p=thrFromSpot(srcSpot(text)||srcSpot(conv))||SRC_THR.active; if(!p)return;
-  p=srcModelStrip(p,who).text;
-  var loss=false; try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
-  thrRecord(CURP.id,[{p:p,a:angle,loss:loss}],{now:Date.now(),own:true});
- }catch(e){}}
 /* SIMPLE, STRAIGHTFORWARD, DEEP. His three words for what the page should
    ask. Each is a physical event a person can answer from memory, the shape
    funnel/questions.js already proved works in this product, and none of them
@@ -92164,8 +91900,7 @@ function srcThrRecord(conv,text,angle,who){
 var SRC_QI=-1;
 function srcQuestion(){
  if(SRC_DQ)return SRC_DQ;
- if(SRC_QI<0){var th=srcThrOffer(); return th?th.say:srcOpen();}
- return SRC_JOG[SRC_QI%SRC_JOG.length];}
+ return SRC_QI<0?srcOpen():SRC_JOG[SRC_QI%SRC_JOG.length];}
 function srcNextQ(){
  SRC_DQ='';
  SRC_QI=SRC_QI<0?Math.floor(Date.now()/864e5)%SRC_JOG.length:(SRC_QI+1)%SRC_JOG.length;
@@ -92623,7 +92358,7 @@ function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=f
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';srcVoiceReconcilePeer();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -94544,7 +94279,6 @@ function srcPersonBriefNow(who,userText){
  T(function(){var t=sumTalkStack();if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160;})[0];if(c)o.change=c.text;});
  T(function(){o.excerpts=srcHistoryEntries().slice(-3).reverse().map(function(e){return e&&e.text;}).filter(Boolean);});
- T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th)o.thread=th.p;});
  T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;
   if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
  /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
@@ -94571,19 +94305,6 @@ var SRC_TOPIC_OF={trigger:'how it started',behaviour:'what they did next',goal:'
 function srcModelTopic(cur,plan,text,turn,who){
  if(cur.hintTopic!==undefined)return cur.hintTopic;
  var t=String(text||''), act=plan&&plan.act||'', topic='';
- /* THE ANSWER TO THE OFFER, 22 December (engine/threads.js). A yes opens this
-    turn with the thread as the topic, so the model asks about the thread and
-    not about whatever the next angle would have been; a no closes the offer
-    for seven days (thrDecline) and the turn is an ordinary one with no hint;
-    anything else is the person moving on, which is neither. The turn is
-    answered here once: awaiting is cleared on any turn. */
- if(SRC_THR.awaiting){
-  var aw=SRC_THR.awaiting, ans=typeof thrAnswer==='function'?thrAnswer(t):''; SRC_THR.awaiting=null;
-  try{
-   if(ans==='yes'){thrAccept(aw.pid,aw.row.p,Date.now(),true); SRC_THR.active=aw.row.p;
-    cur.hintTopic=srcModelStrip(aw.row.p,who).text; return cur.hintTopic;}
-   if(ans==='no'){thrDecline(aw.pid,Date.now(),true); cur.hintTopic=''; return '';}
-  }catch(e){}}
  /* A TOPIC IS NOT SPENT ON A TURN THAT ASKS NOTHING, 22 December: when the
     reply before this one asked, the request carries ask:false (srcPrevAsked)
     and the model reacts and stops, so the dimension picked below was pushed
@@ -94605,7 +94326,7 @@ function srcModelTopic(cur,plan,text,turn,who){
       came from, and goes to the joy when something good was said. The angles
       asked are kept in SRC_DK as 'a:name', which srcNext's own novelty ignores. */
    var ang=srcAngle(conv,SRC_DK.filter(function(x){return String(x).indexOf('a:')===0;}).map(function(x){return x.slice(2);}),{passed:SRC_PASSED});
-   if(ang){SRC_DK.push('a:'+ang.angle); topic=ang.topic; srcThrRecord(conv,t,ang.angle,who);
+   if(ang){SRC_DK.push('a:'+ang.angle); topic=ang.topic;
     var sp=srcSpot(t)||srcSpot(conv);
     if(topic&&ang.angle!=='person'&&sp&&sp.kind==='who')topic=sp.words.toLowerCase()+': '+topic;}}}
  cur.hintTopic=topic?srcModelStrip(topic,who).text:'';
@@ -98541,7 +98262,7 @@ function srcVoiceWhyNot(){
    personality (DECISIONS.md): the welcome greets the person before it asks. */
 /* CASUAL, 19 December (DECISIONS.md): the opener greets on its own now,
    "Hey. What's going on?", so nothing is put in front of it. */
-function srcWelcomeLine(){var th=srcThrOffer(); return th?th.say:srcOpen();}
+function srcWelcomeLine(){return srcOpen();}
 function srcSayNow(){
  /* the safe line, while it stands in the reply's place: the line spoken is
     the line on screen, so pressing Talk never reads an earlier question.
@@ -99103,27 +98824,22 @@ function stSrcSpeak(line,o){
     read: under it, or with force (the crisis line, srcPaint), the line is
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
- var thrLine=(line==null&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
- if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
+ if(!o.force&&!stSafe()&&!srcLineOk(text,o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
   o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false,'held'); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice
     running */
- var offerSaid=(line==null&&!stSafe()&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
- var opener=(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||offerSaid));
+ var opener=(line==null&&!stSafe()&&text.indexOf(SRC_OPEN)>=0);
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
   SRC_WELCOME_ME=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
   var attempt=++SRC_WELCOME_ATTEMPT;SRC_WELCOME_ACTIVE=attempt;SRC_OPENED=true;SRC_WELCOME_HEARD=false;
   var f0=fin;fin=function(played,why){
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
-   /* the offer is spent when it was heard, never when it was only drawn */
-   if(played&&offerSaid){try{thrOffered(CURP.id,Date.now(),true);}catch(e){}}
    f0(played,why);
   };
   o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});
-  if(offerSaid)SRC_THR.awaiting=SRC_THR.pending;
  }
  /* a conversational line that is not one of the fixed lines is the device's
     to speak (never under the safety door, whose lines are the app's own); the named opener is sent without the name, which never leaves
@@ -119512,7 +119228,7 @@ function hubQuick(hint,audio){
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'That did not open. Nothing has changed.';
  if(showOnly())return 'This is a worked example. I can show you the screen, but nothing runs.';
- HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:audio?'audio':'qr',hint:hint||''};
+ HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:audio?'audio':'qr'};
  var n=hubNames(q.ids);
  if(audio)return 'I\'ll read, you repeat. '+(hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+n+'. Your own words stay on the screen. Start?';
  return (hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+n+'. Start?';}
@@ -119716,17 +119432,7 @@ function hubRelHeard(text,conf){
 function hubAnswer(intent,armed){
  var k=armed&&armed.kind, line;
  if(intent==='confirm')line=k==='audio'?hubBeginAudio():k==='aff'?hubAffKeep(armed):k==='story'?hubStoryKeep():hubBegin();
- else{
-  line=(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
-  /* LEFT MID RELEASE IS A THREAD, 22 December (engine/threads.js): a person
-     who named what they wanted to release ("the boss thing") and then said no
-     has told CQ where they are. The phrase is theirs, with "my" turned to
-     "your" so the offer reads as CQ speaking to them, and a worked example
-     writes nothing. */
-  if((k==='qr'||k==='audio')&&armed.hint&&typeof thrRecord==='function'&&!showOnly()){
-   try{var ph=srcModelStrip(armed.hint.replace(/\bmy\b/gi,'your'),srcModelWho(CURP,authSession())).text, ls=false;
-    try{ls=!!srcAngleLoss(armed.hint,parseStory(armed.hint).hits);}catch(e2){}
-    thrRecord(CURP.id,[{p:ph,a:'',loss:ls}],{now:Date.now(),own:true});}catch(e){}}}
+ else line=(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
  HUB.done={intent:intent,at:Date.now()};
  hubSay(line);
  hubCardPaint();}
@@ -119770,7 +119476,6 @@ function hubTry(v){
   else if(it.intent==='help'){line=hubHelp(); HUB.helped={at:Date.now()};}
   else if(it.intent==='more')line=hubMore();
   else if(it.intent==='back')line=hubBack();
-  else if(it.intent==='thread')line=hubThread();
  }catch(e){HUB.armed=null; line='That did not work. Nothing has changed.';}
  if(!line){hubCardPaint(); return false;}
  /* a line the check holds is not said, and a request that was answered with
@@ -119784,9 +119489,6 @@ function hubTry(v){
 /* WHAT CAN YOU DO. Three things, named in the order the symbols sit, and a
    pointer to the rest. The words are fixed, so the same vetted line is said
    every time. */
-/* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
-   the person asked, and an honest nothing when there is none. Reads only. */
-function hubThread(){return thrWhere(CURP.id,Date.now()).line;}
 function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Say more for the rest.';}
 function hubMore(){return 'I can also show your body, field or compass, name what is heaviest, say what changed, read your releases, make an affirmation, teach you from the wisdom school, run an audiobook, or hear a story.';}
 /* GO BACK TO CQ. setTab is the whole of it: the conversation (SRC_CHAT), the
@@ -132163,10 +131865,10 @@ function kbtCss(){
  '.kbx-sh{display:flex;align-items:center;gap:10px;height:30px;padding:0 8px 0 13px;border-radius:8px;font-size:13px;line-height:18px;font-weight:500}',
  '.kbx-sh b{width:8px;height:8px;border-radius:50%;flex:none}',
  '.kbx-sh span{flex:1}',
- '.kbx-cv{margin-left:auto;flex:none;fill:none;stroke:#8A827A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,.7,.2,1);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%)}',
+ '.kbx-cv{margin-left:auto;flex:none;fill:none;stroke:#8A827A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--m-open) var(--m-ease-open);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%)}',
  '.kbx-sh:hover span{color:'+KBX_BLUE+'}',
  '.kbx-s.open .kbx-sh{font-weight:600}.kbx-s.open .kbx-cv{transform:rotate(90deg)}',
- '.kbx-sb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.3,.7,.2,1)}',
+ '.kbx-sb{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--m-open) var(--m-ease-open)}',
  '.kbx-s.open .kbx-sb{grid-template-rows:1fr}',
  '.kbx-sbi{overflow:hidden;min-height:0}',
  '.kbx-g{display:grid;grid-template-columns:1fr;padding:4px 0 8px}',
@@ -134930,7 +134632,10 @@ var NavPour=(function(){
    var lo=0,hi=1,u=t;
    for(var i=0;i<26;i++){u=(lo+hi)/2; if(B(x1,x2,u)<t)lo=u; else hi=u;}
    return B(y1,y2,u);};}
- var E={move:bez(.4,0,.2,1),out:bez(.22,1,.36,1),inn:bez(.4,0,1,1),land:bez(.34,1.56,.64,1),
+ /* the four curves are the sheet's own tokens (shell/head.html), read once */
+ function tok(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).match(/-?[\d.]+/g);
+  return v&&v.length===4?bez(+v[0],+v[1],+v[2],+v[3]):function(t){return cl01(t);};}
+ var E={move:tok('--ease-move'),out:tok('--ease-out'),inn:tok('--ease-in'),land:tok('--ease-land'),
   lin:function(t){return Math.max(0,Math.min(1,t));}};
  function seg(e,t0,t1,f){return f(Math.max(0,Math.min(1,(e-t0)/(t1-t0))));}
  function lerp(a,b,u){return a+(b-a)*u;}
@@ -134949,56 +134654,58 @@ var NavPour=(function(){
    +'<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs>'
    +'<rect class="ng-track" x="0" y="'+TY+'" width="0" height="40" rx="20"/>'
    +'<g filter="url(#navgooF)">'
-   +'<rect class="ng-pill" x="0" y="'+PY+'" width="0" height="32" rx="16"/>'
-   +'<ellipse class="ng-fa" cx="0" cy="'+(PY+30)+'" rx="0" ry="0"/><path class="ng-shelf" d=""/>'
-   +'<path class="ng-spine" d="" fill="none" stroke-width="12" stroke-linecap="round"/>'
-   +'<ellipse class="ng-fb" cx="0" cy="'+(CT+2)+'" rx="0" ry="0"/><circle class="ng-drop" cx="0" cy="'+(CT-6)+'" r="0"/>'
-   +'<rect class="ng-chip" x="0" y="'+CT+'" width="0" height="32" rx="16"/></g>';
+   +capsule('ng-pill')+dot('ng-fa')+'<path class="ng-shelf" d=""/><path class="ng-neck" d="'+neckPath()+'"/>'
+   +dot('ng-fb')+dot('ng-drop')+capsule('ng-chip')+'</g>';
   top.insertBefore(svg,top.firstChild);
-  ['track','pill','fa','shelf','spine','fb','drop','chip'].forEach(function(k){el[k]=svg.querySelector('.ng-'+k);});
+  ['track','pill','fa','shelf','neck','fb','drop','chip'].forEach(function(k){el[k]=svg.querySelector('.ng-'+k);});
+  drawNeck(0,0);capDraw(el.pill,0,0,0,0);capDraw(el.chip,0,0,0,0);
   return true;}
- function drawNeck(a,b,n){
-  if(n<=0.001){el.fa.setAttribute('rx',0);el.fa.setAttribute('ry',0);el.fb.setAttribute('rx',0);el.fb.setAttribute('ry',0);
-   el.shelf.setAttribute('d','');el.spine.setAttribute('d','');el.drop.setAttribute('r',0);return;}
+ /* EVERY MOVING SHAPE MOVES BY TRANSFORM, 22 December (owner: the header's
+    motion was not smooth). Each shape is drawn once, at one size, and a frame
+    writes only transform (and opacity on the words). A pill is two round caps
+    and a middle: under the goo their union is the same capsule. */
+ function capsule(c){return '<g class="'+c+'"><circle r="16"/><circle r="16"/><rect x="0" y="-16" width="1" height="32"/></g>';}
+ function dot(c){return '<circle class="'+c+'" r="10" transform="scale(0)"/>';}
+ function tf(e,x,y,sx,sy){e.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') scale('+sx.toFixed(4)+' '+(sy==null?sx:sy).toFixed(4)+')');}
+ function capDraw(g,x,cy,w,h){var k=g.children,sx=Math.min(w,h)/32,sy=h/32;
+  if(!(w>0&&h>0)){[].forEach.call(k,function(c){c.setAttribute('transform','scale(0)');});return;}
+  tf(k[0],x+16*sx,cy,sx,sy);tf(k[1],x+w-16*sx,cy,sx,sy);tf(k[2],x+16*sx,cy,Math.max(0,w-32*sx),sy);}
+ /* the neck is always upright (its two ends share a centre), so it is one path
+    at full length, about x 0, and it grows by scaling down from its head */
+ function neckPath(){var L=[],R=[],K=36;
+  for(var i=0;i<=K;i++){var u=i/K,v=1-u,y=v*v*v*N0+3*v*v*u*(N0+10*NK)+3*v*u*u*(N1-10*NK)+u*u*u*N1,
+   th=12+10*(Math.pow(1-u,2.5)+Math.pow(u,2.5));
+   L.push((-th/2).toFixed(2)+' '+y.toFixed(2));R.unshift((th/2).toFixed(2)+' '+y.toFixed(2));}
+  return 'M'+L.join('L')+'L'+R.join('L')+'Z';}
+ var shelfD='';
+ function setShelf(d){if(d!==shelfD){shelfD=d;el.shelf.setAttribute('d',d);}}
+ function drawNeck(a,n){
+  if(n<=0.001){[el.fa,el.fb,el.drop,el.neck].forEach(function(e){e.setAttribute('transform','scale(0)');});setShelf('');return;}
+  setShelf('');
   var uA=cl01(n/.25),uS=cl01((n-.15)/.7),uB=cl01((n-.8)/.2);
-  function B3(u){var v=1-u,d=Math.min(18,Math.abs(b-a)*.5+8);
-   var p1=N0+d*1.25*NK,p2=N1-d*1.25*NK;
-   return [v*v*v*a+3*v*v*u*a+3*v*u*u*b+u*u*u*b, v*v*v*N0+3*v*v*u*p1+3*v*u*u*p2+u*u*u*N1];}
-  var L=[],R=[],M=[],K=36,tip=B3(uS);
-  for(var i=0;i<=K;i++){
-   var u=uS*i/K,q=B3(u),q2=B3(Math.min(1,u+.004)),q1=B3(Math.max(0,u-.004));
-   var tx=q2[0]-q1[0],ty=q2[1]-q1[1],tl=Math.hypot(tx,ty)||1,nx=-ty/tl,ny=tx/tl;
-   var th=12+10*(Math.pow(1-u,2.5)*uA+Math.pow(u,2.5)*uB);
-   L.push((q[0]+nx*th/2).toFixed(2)+' '+(q[1]+ny*th/2).toFixed(2));
-   R.unshift((q[0]-nx*th/2).toFixed(2)+' '+(q[1]-ny*th/2).toFixed(2));
-   M.push(q[0].toFixed(2)+' '+q[1].toFixed(2));}
-  el.shelf.setAttribute('d',uS>0?'M'+L.join('L')+'L'+R.join('L')+'Z':'');
-  el.spine.setAttribute('d',uS>0?'M'+M.join('L'):'');
-  var ra=(9*Math.sqrt(uA)).toFixed(2),rb=(8*uB).toFixed(2);
-  el.fa.setAttribute('cx',a.toFixed(2));el.fa.setAttribute('rx',ra);el.fa.setAttribute('ry',ra);
-  el.fb.setAttribute('cx',b.toFixed(2));el.fb.setAttribute('rx',rb);el.fb.setAttribute('ry',rb);
-  if(n<.999&&uS>0){el.drop.setAttribute('cx',tip[0].toFixed(2));el.drop.setAttribute('cy',tip[1].toFixed(2));
-   el.drop.setAttribute('r',(8+2.5*Math.sin(Math.PI*uS)-3*uB).toFixed(2));}
-  else el.drop.setAttribute('r',0);}
+  if(uS>0)el.neck.setAttribute('transform','translate('+a.toFixed(2)+' '+(N0*(1-uS)).toFixed(2)+') scale(1 '+uS.toFixed(4)+')');
+  else el.neck.setAttribute('transform','scale(0)');
+  tf(el.fa,a,PY+30,.9*Math.sqrt(uA));
+  tf(el.fb,a,CT+2,.8*uB);
+  if(n<.999&&uS>0){var v=1-uS,ty=v*v*v*N0+3*v*v*uS*(N0+10*NK)+3*v*uS*uS*(N1-10*NK)+uS*uS*uS*N1;
+   tf(el.drop,a,ty,(8+2.5*Math.sin(Math.PI*uS)-3*uB)/10);}
+  else el.drop.setAttribute('transform','scale(0)');}
  /* one frame. P: px,pw,ph the section pill; n the neck's drawn length; k the
-    tab pill's opening; cl,cr its edges; ch its height; b where the neck lands */
+    tab pill's opening; cl,cr its edges; ch its height */
  function draw(P){
-  if(!(P.pw>0)){el.pill.setAttribute('width',0);el.chip.setAttribute('width',0);drawNeck(0,0,0);return;}
-  var py=PY+(32-P.ph)/2;
-  el.pill.setAttribute('x',P.px.toFixed(2));el.pill.setAttribute('width',P.pw.toFixed(2));
-  el.pill.setAttribute('y',py.toFixed(2));el.pill.setAttribute('height',P.ph.toFixed(2));el.pill.setAttribute('rx',(P.ph/2).toFixed(2));
-  var a=P.c!=null?P.c:P.px+P.pw/2,b=P.b!=null?P.b:a;
+  if(!(P.pw>0)){capDraw(el.pill,0,0,0,0);capDraw(el.chip,0,0,0,0);drawNeck(0,0);return;}
+  capDraw(el.pill,P.px,PY+16,P.pw,P.ph);
+  var a=P.px+P.pw/2;
   var chipOn=P.k>0.001&&P.cr>P.cl;
-  if(P.rest&&chipOn){b=a;
+  if(P.rest&&chipOn){
    /* at rest the neck is the comp's static one: 18 wide, y 39 to 65 */
-   drawNeck(a,b,0);
-   el.shelf.setAttribute('d','M'+(a-9)+' '+(PY+22)+'L'+(a+9)+' '+(PY+22)+'L'+(a+9)+' '+(CT+6)+'L'+(a-9)+' '+(CT+6)+'Z');
-  }else drawNeck(a,b,chipOn?P.n:0);
+   drawNeck(a,0);
+   setShelf('M'+(a-9)+' '+(PY+22)+'L'+(a+9)+' '+(PY+22)+'L'+(a+9)+' '+(CT+6)+'L'+(a-9)+' '+(CT+6)+'Z');
+  }else drawNeck(a,chipOn?P.n:0);
   if(chipOn){
-   var cc=(P.cl+P.cr)/2,cw=18+(P.cr-P.cl-18)*P.k,ch=Math.min(P.ch,18+(P.ch-18)*Math.min(1,P.k*1.15));
-   el.chip.setAttribute('x',(cc-cw/2).toFixed(2));el.chip.setAttribute('width',Math.max(0,cw).toFixed(2));
-   el.chip.setAttribute('y',(CC-ch/2).toFixed(2));el.chip.setAttribute('height',ch.toFixed(2));el.chip.setAttribute('rx',(ch/2).toFixed(2));
-  }else el.chip.setAttribute('width',0);}
+   var cc=(P.cl+P.cr)/2,cw=Math.max(0,18+(P.cr-P.cl-18)*P.k),ch=Math.min(P.ch,18+(P.ch-18)*Math.min(1,P.k*1.15));
+   capDraw(el.chip,cc-cw/2,CC,cw,ch);
+  }else capDraw(el.chip,0,0,0,0);}
 
  /* ---- what is lit, and where ---- */
  function rel(e){var r=e.getBoundingClientRect(),t=top.getBoundingClientRect();return {x:r.left-t.left,w:r.width};}
@@ -135069,10 +134776,14 @@ var NavPour=(function(){
   if(e>=160&&!a.lit){a.lit=true;litTabOnly(B);}}
  function frame(){
   if(!anim)return false;
-  var e=now()-anim.t0;
+  var e=anim.t0===null?0:now()-anim.t0;
   if(anim.kind==='sec')secFrame(e,anim);else tabFrame(e,anim);
-  if(e>=anim.end){settle(anim.B);return false;}
+  if(e>=anim.end){settle(measure());return false;}
   return true;}
+ /* THE CLOCK STARTS ON THE SECOND FRAME. The press that starts a pour also
+    renders the whole new page, 150 to 300 ms of it; a clock started at the
+    press had drained and half travelled before anything reached the screen */
+ function start(a){requestAnimationFrame(function(){requestAnimationFrame(function(){if(anim===a)a.t0=now();});});}
  function loop(){
   if(looping)return; looping=true;
   (function f(){if(document.hidden){looping=false;if(anim)settle(anim.B);return;}
@@ -135109,6 +134820,11 @@ var NavPour=(function(){
  function sync(){
   if(!on)return;
   if(same())return;
+  /* A SECOND REPAINT OF THE SAME PRESS LETS THE POUR RUN. Discover's render
+     calls tabLitPaint again inside setTab, and settling there ended the pour
+     before its first frame: that door never poured at all */
+  if(anim&&anim.B.secEl&&anim.B.tabEl&&anim.B.secEl.getAttribute('aria-pressed')==='true'
+   &&anim.B.tabEl.getAttribute('aria-pressed')==='true'&&top.getAttribute('data-sec')===anim.B.sec)return;
   if(anim){var d=anim.B;settle(d);}
   var B=measure();
   if(!cur){settle(B);return;}
@@ -135117,14 +134833,14 @@ var NavPour=(function(){
   if(RM.matches||!B.sec||!A.sec){settle(B);return;}
   if(B.sec===A.sec){
    if(!B.has||!A.has){settle(B);return;}
-   anim={kind:'tab',t0:now(),A:A,B:B,end:440,lit:false};
-   cur=B;killGhost();loop();return;}
+   anim={kind:'tab',t0:null,A:A,B:B,end:440,lit:false};
+   cur=B;killGhost();start(anim);loop();return;}
   var dir=(B.px+B.pw/2)>=(A.px+A.pw/2)?1:-1;
-  anim={kind:'sec',t0:now(),A:A,B:B,dir:dir,end:820+30*Math.max(0,rowTabs().length-1),swapped:false,lit:false};
+  anim={kind:'sec',t0:null,A:A,B:B,dir:dir,end:820+30*Math.max(0,rowTabs().length-1),swapped:false,lit:false};
   cur=B;
   bar.style.opacity=0;setRow(B.row+28*dir);track();
   if(!A.has&&ghost)killGhost();
-  frame();loop();}
+  frame();start(anim);loop();}
  function relayout(){
   if(!on||anim)return;
   settle(measure());}
@@ -144764,7 +144480,7 @@ function railOpened(){
   if(c.classList.contains('lfold')||c.classList.contains('st-lrail')||!c.offsetParent)return; kids.push(c);});
  kids.forEach(function(c,i){if(!c.animate)return;
   c.animate([{opacity:0,transform:'translateX(-10px)'},{opacity:1,transform:'none'}],
-   {duration:260,delay:Math.min(i,6)*40,easing:RM_OUT,fill:'backwards'});});}
+   {duration:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-open'))||280,delay:Math.min(i,6)*40,easing:RM_OUT,fill:'backwards'});});}
 function railSection(sec,opening){
  if(!opening||rbStill()||!sec)return;
  var items=rmVisible('.sp-row,.sp-hd,.tier1,.ib,.rootb,.sp-map',sec).filter(function(it){return it.el.offsetParent;});
@@ -152240,5 +151956,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011871398"></div>
+<div id="eof" hidden data-len="011853715"></div>
 </body></html>
