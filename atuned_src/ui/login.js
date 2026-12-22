@@ -445,7 +445,7 @@ function loginBoot(){
    the tutorial on its own first frame without writing a word (obClose,
    ui/onboard.js: 'skip' on step 0 before anything is picked). Reused, not
    reinvented: mark the profile onboarded the same guarded way, save it and
-   report a save failure the same way, land once on Summary via
+   report a save failure the same way, land once on Story via
    tabLandFirst (ui/panels.js, idempotent and independent of the sheet), and
    render. No journey log line is written here: obClose's own two lines
    ('tutorial_started' and 'software_entered') are written only through

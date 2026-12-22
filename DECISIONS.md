@@ -5475,3 +5475,37 @@ His words: "If I never went to any other screen, I could run a release from here
 - A worked example is shown the screen and never written.
 - CQ speaks of the avatar in the third person: "the avatar", not "your avatar".
 - The quick release stopping at its ready screen until the yes is the team's pick, flagged here.
+
+## Every first arrival lands on Story, with a three step tutorial card. Ruled 22 December.
+
+His words: "Everyone lands on the Story page after their login, their first
+login. They are taken straight to the Story page. There should be a pop-up
+with the tutorial, letting the user know what they are supposed to do." The
+flow he gave: funnel, the quiz, the funnel's summary page, then the first
+login into the software, which lands on Story. OVERRIDDEN, in one clause: the
+9 October first-arrival ruling (Summary once) and the 21 December split above
+it (Summary with a reading, the journal without one). `tabLandFirst`
+(ui/panels.js) now sends every first arrival to `TAB.STORY` and spends
+`source.landed`, with a reading or without. A returning device still keeps
+where it left off. The reading is not lost: Summary holds it.
+
+- The card is `ui/firstrun.js`: at most three steps, symbol first, a header of
+  a few words, one short sentence, the real marks the Story page draws (ring,
+  not fill), a meaning on hover and focus from `gloss.js`, a Skip and a Next
+  of 44 px, Escape closes. No backdrop, placed clear of Talk, the keyboard
+  circle, the three symbols and the lens, so it never blocks the microphone.
+- It never sits over CQ's first hello: its own taps are on the greeting's skip
+  list and the open card holds the greeting back; the first tap after it
+  closes greets, once.
+- `source.tutorial.seen` (the browser's store, never the record) is written on
+  any close and read before anything is armed. Never again after done or
+  skipped. A worked example is never shown it.
+- Replay: "show me around", "tutorial" and "help", said or typed through the
+  hub (intent `tour`). "What can you do" is still the one line; a bare "help"
+  moved from that menu to the tour.
+- Team's pick, flagged for him to catch live: the three steps are talk or
+  type, tap your avatar, release and ritual; under `dev=1` the card is only
+  armed with `tour=1` so older gates are not blocked by it.
+- `CLAUDE.md`'s paragraph "The app opens on Discover, ruled 23 October" still
+  describes the Summary landing. It needs the owner approved edit, which this
+  change did not make.

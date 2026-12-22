@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 22 December: firstrun 139, a new gate, tests/firstrun.js, owner ruling 22 December (his words: Everyone lands on the Story page after their login, their first login. They are taken straight to the Story page. There should be a pop-up with the tutorial). Real Chromium at 1600 and 390: a first arrival lands on Story, a three step card opens once (symbol, a few word header, one sentence, the real marks, a gloss meaning on each, Skip and Next 44 px), clears Talk, the keyboard, the symbol row and the lens on every step, says nothing over CQ's hello, closes by Done, Skip, Escape or a press on what it teaches, writes source.tutorial.seen and never opens again, replays by show me around, tutorial and help, is never shown on an example, and draws with no transition under reduced motion. Read off a green run, 139 passed. Red on trunk fd8d99f92: it lands on Summary and no card exists. hubintent 190 to 438 is the count read off a green run on this tree (the floor was stale), with a new tour group: bare help moved from the menu to the tour, its expectation changed in the file and marked CHANGED 22 December, what can you do is unchanged. landing.js keeps every assertion, retargeted from Summary to Story and marked CHANGED 22 December.",
     "Added 22 December: insight2 31, a new gate, tests/insight2.js, owner ruling: two-sided Insight, positive first (his words: the insight panel needs to have both charges, showing the opposites on both sides at the same time; starting off with a negative charge is too psychologically heavy). On the old build it fails 4 and passes 5.",
     "22 December follow up: insight2 31 to 37, an archetype press opens the pair, the voice reads the open side, the block text takes the rail scale at 1920 (name and lead 19 to 19 times 1.07). On 802c94764 the new checks fail.",
     "Added 22 December: personbrief 26 and listenkeep 16, two gates that existed and ran in no workflow (tests/personbrief.js, the brief that travels in the model request; tests/listenkeep.js, Listen kept sounding with the screen off, stubbing what a lock does since it cannot lock a phone). Read off two green runs each on this tree, 26 passed, 0 failed and 16 passed, 0 failed. Nothing was lowered.",
@@ -485,8 +486,9 @@
     "voicesayback": 35,
     "talkheard": 29,
     "talkturn": 17,
-    "hubintent": 190,
+    "hubintent": 438,
     "hub": 41,
+    "firstrun": 139,
     "golden": 156
   },
   "no_count": {

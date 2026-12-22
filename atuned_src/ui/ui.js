@@ -2022,8 +2022,8 @@ step('practitioner door',function(){pracPaint();});
    app opens on Discover" (engine/core.js). It was the Field from 19 September,
    and the note above says why this step and the default on S must name the
    same surface: they both read TABHOME now. The first arrival from the funnel
-   or the first run is still sent to Summary, once, by tabLandFirst in
-   ui/panels.js, which says why. */
+   or the first run is sent to Story, once, by tabLandFirst in
+   ui/panels.js, which says why (Summary until 22 December). */
 /* A RELEASE A RELOAD CUT OFF IS SETTLED AS END, 5 December (relResume,
    ui/release.js). After the stored record, because it is that record's own
    run and is settled only on it, and before the opening surface, so the

@@ -387,6 +387,7 @@ function hubTry(v){
   else if(it.intent==='ritual')line=hubRitual();
   else if(it.intent==='help'){line=hubHelp(); HUB.helped={at:Date.now()};}
   else if(it.intent==='more')line=hubMore();
+  else if(it.intent==='tour')line=hubTour();
   else if(it.intent==='back')line=hubBack();
  }catch(e){HUB.armed=null; line='That did not work. Nothing has changed.';}
  if(!line){hubCardPaint(); return false;}
@@ -402,6 +403,15 @@ function hubTry(v){
    pointer to the rest. The words are fixed, so the same vetted line is said
    every time. */
 function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Say more for the rest.';}
+/* SHOW ME AROUND opens the first arrival's card again (ui/firstrun.js), from
+   any page: the Story page is where its symbols are, so it goes there first.
+   A worked example is never shown it, and a card that is already open is not
+   opened twice. */
+function hubTour(){
+ if(typeof showOnly==='function'&&showOnly())return 'The tour is on your own profile.';
+ if(typeof tutOpen!=='function')return '';
+ if(S.tab!==TABREAL(TAB.STORY))setTab(TAB.STORY);
+ return tutOpen(true)?'Here is the tour.':'That did not open. Nothing has changed.';}
 function hubMore(){return 'I can also show your body, field or compass, name what is heaviest, say what changed, read your releases, make an affirmation, teach you from the wisdom school, run an audiobook, or hear a story.';}
 /* GO BACK TO CQ. setTab is the whole of it: the conversation (SRC_CHAT), the
    open entry (ST_TEXT) and the draft live in their own globals and are not

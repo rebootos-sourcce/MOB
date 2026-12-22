@@ -8858,13 +8858,19 @@ var SRC_TAP_ON=false;
    decided here, on the click's own target and before the loop turn, and the
    safety state is read both now and on the turn: a person who has the line
    up is never greeted. */
-var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline';
+/* THE FIRST ARRIVAL'S CARD IS NOT A TAP ON DISCOVER, 22 December. Its Skip, Next
+   and Escape would each have been the first tap and greeted over the card
+   that was still being read (ui/firstrun.js). The card's own presses are
+   skipped here and the card open at all holds the greeting back, so the
+   first tap after it closes is the one that says hello, once. */
+var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline,#ftut';
 function srcFirstTap(e){
  var t=e&&e.target;
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
  if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
   if(SRC_OPENED||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
+  if(typeof tutOpenNow==='function'&&tutOpenNow())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
   if(typeof OB!=='undefined'&&OB.open)return;
   if(SRC_VOICE.el||SRC_VOICE.pendingAbort)return;

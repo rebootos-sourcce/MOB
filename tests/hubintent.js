@@ -108,9 +108,24 @@ all('story', ['let me tell you a story', 'let me tell you something', 'can I tel
   'let me tell you what happened', 'hey CQ, can I tell you something']);
 
 g('what can you do, and more');
-all('help', ['what can you do', 'What can you do?', 'what can I say', 'what can I ask', 'what can I ask you', 'what can I do here', 'what do you do', 'help', 'Help.',
+all('help', ['what can you do', 'What can you do?', 'what can I say', 'what can I ask', 'what can I ask you', 'what can I do here', 'what do you do',
   'hey CQ, what can you do', 'okay what can you do', 'what are my options', 'how do I use you', 'how do you work', 'show me what you can do', 'tell me what you can do',
   'what can you do for me', 'what can you do please', 'cq what can I say', 'what can I ask for']);
+/* CHANGED 22 December, owner ruling: the first arrival gets a short tutorial
+   and "show me around", "tutorial" and "help" replay it, while "what can you
+   do" still answers in one line. A bare "help" and "Help." were in the list
+   above and now belong here: the menu is still one sentence away through
+   "what can you do", and the safety door still runs before this file, so a
+   plea ("help me", "I need help") stays null below. */
+g('show me around, the tutorial again');
+all('tour', ['show me around', 'Show me around.', 'tutorial', 'Tutorial.', 'the tutorial', 'help', 'Help.', 'give me a tour', 'take the tour', 'take me on a tour',
+  'hey CQ, show me around', 'can you show me around', 'start the tutorial', 'show me the tutorial', 'replay the tutorial', 'run the tutorial again',
+  'tutorial please', 'please show me around', 'let us do the tutorial', 'how does this work']);
+ok(hubIntent('what can you do', {}).intent === 'help', 'what can you do is still the one line, not the tutorial');
+['show me around the park with my dad', 'the tutorial was confusing and I felt stupid', 'I need help', 'help me please'].forEach(t =>
+  ok(hubIntent(t, {}) === null, 'a story or a plea is never the tour: "' + t + '"'));
+ok(hubIntent('tutorial', { staged: true }).intent === 'tour', 'with a release staged the tour is still a request, it is not a yes');
+ok(hubIntent('help', { story: true }) === null, 'inside a story, help is story text');
 const H = { helped: true };
 all('more', ['more', 'More.', 'tell me more', 'what else', 'what else can you do', 'anything else', 'go on', 'keep going', 'and what else', 'more please', 'what more'], H);
 ['more', 'what else', 'go on', 'anything else'].forEach(t => ok(hubIntent(t, {}) === null, 'with no menu just said, "' + t + '" is not an intent'));

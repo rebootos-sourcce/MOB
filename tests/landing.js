@@ -51,6 +51,19 @@
    press went back to Summary), and passes the memory and every first
    landing, which did not change.
 
+   CHANGED 22 DECEMBER, his words: "Everyone lands on the Story page after
+   their login, their first login. They are taken straight to the Story
+   page. There should be a pop-up with the tutorial." This REVERSES the 9
+   October first-arrival ruling above for every first arrival: the quiz
+   link, the funnel link, the first run closing and the first sign in all
+   land on Discover's Journal (TAB.STORY, the Story page, which is TABHOME),
+   once per device, and spend source.landed. Summary is no longer a landing,
+   so the expectations that said Summary now say Story. Every assertion is
+   kept and retargeted, none is dropped: where a check used the landing as
+   proof that it moved a person, it now starts the person somewhere that is
+   not Story, so the move is still proved and is not the cold open passing
+   for it. The tutorial on that landing is tests/firstrun.js.
+
    No count is typed into this file. Read the counts off the run.
    ============================================================ */
 const fs = require('fs'), path = require('path');
@@ -178,21 +191,25 @@ async function payloadFromQuiz(browser) {
     ok(/'Imprints'\+\(apn\?/.test(html), 'and its spoken name is Imprints');
   }
 
-  console.log('\n=== the funnel hands over a record: Summary, with the reading on it, once ===');
+  console.log('\n=== the funnel hands over a record: Story, with the reading kept, once ===');
   {
     const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
     const pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('file://' + SRC + '?dev=1#r=' + payload, { waitUntil: 'load' }); await booted(pg);
     await pg.waitForTimeout(800);
     let s = await state(pg);
-    ok(s.tab === s.summary, 'the first arrival from the funnel lands on Summary, ' + s.tab);
+    /* CHANGED 22 December: Story, not Summary (see the header). */
+    ok(s.tab === s.discover && s.sec === 'discover', 'the first arrival from the funnel lands on Story, with Discover pressed, ' + s.tab);
     ok(s.landed === '1', 'and the device is marked as landed');
+    /* the reading the quiz handed over is still whole, and Summary still shows
+       it when a person goes there: this was the Summary landing's own check */
+    await pg.evaluate(() => setTab(TAB.SUMMARY)); await pg.waitForTimeout(300);
     const read = await pg.evaluate(() => { const b = document.getElementById('sumbody'); return { len: b ? b.innerText.length : 0, cq: Math.round(compute().CQ), unread: compute().unread }; });
     ok(!read.unread && read.len > 60, 'Summary is showing the reading, not an empty page: ' + read.len + ' characters, coherence ' + read.cq);
     /* and the journal is a press away, on the bar a person sees */
     await settle(pg); await pg.click('#secbar .secb[data-sec="discover"]'); await pg.waitForTimeout(400);
     s = await state(pg);
-    ok(s.tab === s.discover && s.sec === 'discover', 'from there a press on Discover opens the journal page, ' + s.tab);
+    ok(s.tab === s.discover && s.sec === 'discover', 'from Summary a press on Discover opens the journal page, ' + s.tab);
     await pg.evaluate(() => setTab(TAB.FIELD));
     await pg.reload({ waitUntil: 'load' }); await booted(pg);
     s = await state(pg);
@@ -200,12 +217,12 @@ async function payloadFromQuiz(browser) {
     await pg.goto('about:blank'); await pg.goto('file://' + SRC + '?dev=1#r=' + payload, { waitUntil: 'load' }); await booted(pg);
     await pg.waitForTimeout(800);
     s = await state(pg);
-    ok(s.tab === s.field, 'a second link does not pull the person back to Summary, ' + s.tab);
+    ok(s.tab === s.field, 'a second link does not pull the person back to Story, ' + s.tab);
     ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
     await cx.close();
   }
 
-  console.log('\n=== a device that remembers another surface is brought to Summary by its first link, once ===');
+  console.log('\n=== a device that remembers another surface is brought to Story by its first link, once ===');
   {
     const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
     const pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
@@ -214,19 +231,22 @@ async function payloadFromQuiz(browser) {
     await pg.goto('about:blank'); await pg.goto('file://' + SRC + '?dev=1#r=' + payload, { waitUntil: 'load' }); await booted(pg);
     await pg.waitForTimeout(800);
     const s = await state(pg);
-    ok(s.tab === s.summary && s.landed === '1', 'the first link moves the person from Compass to Summary and marks the device, tab ' + s.tab + ', landed ' + s.landed);
+    ok(s.tab === s.discover && s.landed === '1', 'the first link moves the person from Compass to Story and marks the device, tab ' + s.tab + ', landed ' + s.landed);
     ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
     await cx.close();
   }
 
-  console.log('\n=== a first arrival with no reading lands on the journal and keeps its first landing ===');
+  console.log('\n=== a first arrival with no reading lands on Story, and the first landing is spent there ===');
   {
     /* RULED 21 DECEMBER, his words: "if people come in, and they don't take
        the quiz, they're dropped off at the journal." A first arrival with
        nothing measured has no reading for Summary to show, and the owner saw
        exactly that empty page after his first sign in. So the landing goes
        to Discover and leaves source.landed unset, which keeps the one
-       Summary landing for the day the person does have a reading. */
+       Summary landing for the day the person does have a reading.
+       CHANGED 22 December: there is no Summary landing to keep. Every first
+       arrival lands on Story and spends the landing, with a reading or
+       without, so the later quiz link no longer pulls anyone anywhere. */
     const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
     const pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('file://' + SRC + '?dev=1', { waitUntil: 'load' }); await booted(pg);
@@ -239,17 +259,17 @@ async function payloadFromQuiz(browser) {
     const un = await pg.evaluate(() => !!compute().unread);
     ok(un, 'this person has no reading');
     ok(s.tab === s.discover, 'the first run closing with no reading lands on the journal, not an empty Summary, ' + s.tab);
-    ok(s.landed === null, 'and the first landing is not spent, landed ' + s.landed);
+    ok(s.landed === '1', 'and the first landing is spent, landed ' + s.landed);
     await pg.evaluate(() => setTab(TAB.COMPASS));
     await pg.goto('about:blank'); await pg.goto('file://' + SRC + '?dev=1#r=' + payload, { waitUntil: 'load' }); await booted(pg);
     await pg.waitForTimeout(800);
     s = await state(pg);
-    ok(s.tab === s.summary && s.landed === '1', 'the same person later with a quiz record lands on Summary once and spends it, tab ' + s.tab + ', landed ' + s.landed);
+    ok(s.tab === s.compass && s.landed === '1', 'the same person later with a quiz record is not pulled off where they were, tab ' + s.tab + ', landed ' + s.landed);
     ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
     await cx.close();
   }
 
-  console.log('\n=== the first run closing with a reading lands on Summary, once ===');
+  console.log('\n=== the first run closing with a reading lands on Story, once ===');
   {
     const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
     const pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
@@ -268,12 +288,15 @@ async function payloadFromQuiz(browser) {
     await pg.evaluate(() => { obClose('done'); });
     await pg.waitForTimeout(500);
     let s = await state(pg);
-    ok(s.tab === s.summary, 'closing the first run with a reading lands on Summary, ' + s.tab);
-    await pg.evaluate(() => setTab(TAB.STORY));
+    ok(s.tab === s.discover, 'closing the first run with a reading lands on Story, ' + s.tab);
+    /* CHANGED 22 December: the second close used to start from Discover and
+       expect Discover, which a Story landing would pass by itself. It starts
+       on Compass now, so staying there proves the landing is spent. */
+    await pg.evaluate(() => setTab(TAB.COMPASS));
     await pg.evaluate(() => { obOpen(); }); await pg.waitForTimeout(200);
     await pg.evaluate(() => { obClose('done'); }); await pg.waitForTimeout(500);
     s = await state(pg);
-    ok(s.tab === s.discover, 'and the next close leaves the person where they were, on Discover, ' + s.tab);
+    ok(s.tab === s.compass, 'and the next close leaves the person where they were, on Compass, ' + s.tab);
     ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
     await cx.close();
   }
