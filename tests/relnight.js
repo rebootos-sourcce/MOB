@@ -197,7 +197,7 @@ const OWN_INIT = () => { window.OWN = function () { loadP(0); CHARGES.forEach(fu
     });
     ok(!r.err && r.ph === 'run' && r.dots === 5 && r.on === 1 && r.word === 'Release', 'five step dots, the first run step lit, the word Release, ' + J(r.err || [r.ph, r.dots, r.on, r.word]));
     ok(r.rails === 4 && r.addr, 'the two rails of two lanes and the address row, ' + J([r.rails, r.addr]));
-    ok(r.prompt === 'I am letting go of' && r.chips === 6 && r.clear, 'the prompt is pinned above the list and never over it, ' + J([r.prompt, r.chips, r.clear]));
+    ok(r.prompt === 'I am releasing' && r.chips === 6 && r.clear, 'the prompt is pinned above the list and never over it, ' + J([r.prompt, r.chips, r.clear])); /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
     ok(r.dial && r.end && !r.oldWord, 'the dial with elapsed and left, End session, and not the old Quick Release card, ' + J([r.dial, r.end, r.oldWord]));
     ok(r.left === r.want, 'the left time opens on the whole run, ' + J([r.left, r.want]));
     ok(errs.length === 0, 'no page error' + (errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''));
@@ -237,7 +237,7 @@ const OWN_INIT = () => { window.OWN = function () { loadP(0); CHARGES.forEach(fu
     await page.waitForFunction(() => RUN.phase === 'done', null, { timeout: 120000 }).catch(() => { });
     const g = await ev(page, () => ({ phase: RUN.phase, said: window.__said.slice(), plan: RUN.plan.length, limits: RUN.plan.filter(k => /limit$/.test(String(k).split(':')[1] || '')).length, dose: RUN.dose, saved: RUN.saved }));
     ok(g.phase === 'done' && g.saved === true, 'the run reaches its rest by itself and is on the record, ' + J([g.phase, g.saved]));
-    const heads = g.said.filter(t => /^I am letting go of/.test(t)).length;
+    const heads = g.said.filter(t => /^I am releasing/.test(t)).length; /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
     ok(heads >= g.limits && g.limits > 0, 'the voice said the head of every release block, ' + J([heads, g.limits]));
     await ev(page, () => { relSecond(); });
     await say('done');

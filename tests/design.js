@@ -1646,7 +1646,8 @@ console.log('\n=== the release runs to its end in silence, and says what it spea
   const msRun=Date.now()-t0;
   if(RUN.settleAt){RUN.settleAt-=REL_SETTLE_S*1000; relSecond(); await new Promise(r=>setTimeout(r,250));}
   const out={go:true,setup:setup,plan:plan,dose:dose,lpc:LINES_PER_CH,limitMs:limitMs,
-   seen:window.__relSeen.slice(),spoken:spoken,opening:OPENING.slice(),cooling:COOLING.slice(),
+   seen:window.__relSeen.slice(),spoken:spoken,opening:relOpenAll(),cooling:COOLING.slice(), /* CHANGED 22 December, owner ruling: "I am releasing", guided opening: the opening is the three guided lines and then the intro */
+   
    stem:C3_STEM,phase:RUN.phase,cool:RUN.cool,ms:msRun,
    eye:(document.querySelector('#rel .rel-hero, #rel .pm-eye')||{}).textContent||'',
    spent:(CURP.meter.unique||[]).length-before,bed:bedState()};
@@ -1701,7 +1702,7 @@ console.log('\n=== the release runs to its end in silence, and says what it spea
   if(said!==shown)console.log('  shown '+shown.slice(0,900)+'\n  said  '+said.slice(0,900));
   ok(v.spoken.length>0&&said===shown,'with the voice on every line shown is the line spoken, '
    +v.spoken.length+' utterances, first "'+v.spoken[0]+'"');
-  ok(v.spoken.some(t=>t.indexOf('I am letting go of believing, perceiving, thinking, behaving, acting, and feeling')===0),
+  ok(v.spoken.some(t=>t.indexOf('I am releasing believing, perceiving, thinking, behaving, acting, and feeling')===0), /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
    'and the voice says the six channel statement');
   ok(v.phase==='done'&&v.spent===v.plan.length,'and the spoken run completes and charges its plan, '
    +v.phase+' '+v.spent+' of '+v.plan.length);

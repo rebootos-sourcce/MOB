@@ -1662,7 +1662,7 @@ ok(gm.uniq===24,'and never the same address twice, got '+gm.uniq+' distinct');
 /* THE SIX CHANNELS, RULED 26 SEPTEMBER, all six in one sentence. This
    accepted either of two nine word rosters, which is how two lists for one
    slot went unnoticed: the gate was written to pass on both. One stem now. */
-const SIXSTEM='I am letting go of believing, perceiving, thinking, behaving, acting, and feeling that I am ';
+const SIXSTEM='I am releasing believing, perceiving, thinking, behaving, acting, and feeling that I am '; /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
 ok(gm.said.indexOf(SIXSTEM)===0,'a turned card speaks the six channels: '+gm.said);
 ok(/^I now embody the truth that I am /.test(gm.truth),
   'and the embodied truth paired to it: '+gm.truth);
