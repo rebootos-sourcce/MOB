@@ -204,6 +204,11 @@ ok(!srcModelCapped(null,m),'a device that never asked is capped');
 ok(!srcModelCapped(srcModelBudget(m,5),m),'5 left reads as capped');
 ok(srcModelCapped(srcModelBudget(m,0),m),'0 left does not read as capped');
 ok(!srcModelCapped(srcModelBudget(m,0),m+1),'last month\'s cap holds into the new month');
+const T0=1e12;
+ok(srcModelCapped(srcModelBudget(m,0,T0),m,T0+599999),'a zero holds inside ten minutes');
+ok(!srcModelCapped(srcModelBudget(m,0,T0),m,T0+600000),'a zero older than ten minutes is not a cap');
+ok(!srcModelCapped({month:m,left:0},m,T0)&&!srcModelCapped({month:m,left:0},m),'a zero with no version is ignored');
+ok(!srcModelCapped(srcModelBudget(m,0),m,T0),'a zero with no stamp is expired when time is asked');
 ok(srcModelBudget(m,-3).left===0&&srcModelBudget(m,'x').left===0,'a nonsense count is not 0');
 
 g('TAKE');

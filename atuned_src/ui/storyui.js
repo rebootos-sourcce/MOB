@@ -4271,7 +4271,7 @@ function srcChatNote(cur){
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
- generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false,
+ generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false, briefReady:false,
  reasons:{},routes:{},quiet:[]};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
@@ -4441,7 +4441,7 @@ function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SR
 function srcModelStored(){return SRC_MODEL.page||srcModelDefaultGrant(SRC_MODEL.by)||null;}
 function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
 function srcModelCappedNow(){
- return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}
+ return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()),Date.now());}
 function srcModelTell(k,line,why){
  if(SRC_MODEL.told[k])return; SRC_MODEL.told[k]=1;
  /* A FRIEND DOES NOT PRINT ITS PLUMBING, 21 December, the owner's order
@@ -4508,7 +4508,7 @@ function srcModelProbe(force){
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
   SRC_MODEL.v2ready=!!r.v2ready;
-   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;
+   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.briefReady=!!r.briefReady;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -4708,6 +4708,58 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
 var SRC_FRIEND_NEUTRAL='Tell me more.';
+/* THE NEUTRAL LINE, FROM WHAT IS KNOWN, 22 December (AI director). "Tell me
+   more." was the line every held reply fell back to, and a person whose reply
+   was held heard the same four words the model had just been refused for. When
+   the brief names a heaviest feeling, or the sniffer's hint names a topic with
+   no name in it, the line is built from that and still read through the same
+   door (srcLineOk); with neither, or if the built line does not pass, it is
+   the old one. */
+function srcFriendNeutral(ticket,ctx){
+ var f=ticket&&ticket.brief&&ticket.brief.parts.filter(function(x){return x.k==='feel';})[0], w=f&&f.w&&f.w[0];
+ var h=ticket&&ticket.hint, line='';
+ if(w)line='What\u2019s been going on with the '+w.toLowerCase()+'?';
+ else if(h&&h.indexOf(':')<0&&h.indexOf('[')<0)line='Tell me about '+h+'.';
+ return line&&srcLineOk(line,ctx)?line:SRC_FRIEND_NEUTRAL;}
+/* WHAT THE MODEL KNOWS OF THE PERSON, 22 December, the owner (mayday). Read
+   where the rest of the app reads each thing, one place each, every read in its
+   own try so one that fails drops its sentence and never the turn. Nothing is
+   built for a blank profile (r.unread) or the safety door; a worked example
+   is read and never written, so a demonstration can be talked with. And the entries' topic only while srcHistoryEntries answers,
+   which is empty on the person's own no to past entries. Words only reach the
+   server through srcPersonBrief (engine/srcmodel.js), name taken out. */
+var SRC_BRIEF_LAST=null, SRC_BRIEF_USED=[];
+function srcPersonBriefNow(who,userText){
+ var r=null,o={};
+ try{r=compute();}catch(e){return null;}
+ if(!r||r.unread||(typeof stSafe==='function'&&stSafe()))return null;
+ var T=function(f){try{f();}catch(e){}}, seat=function(b){return (typeof AV_THE==='object'&&AV_THE[b])||'';};
+ T(function(){var v=cqFigure(r);o.cq=v;o.answering=v===null;if(v!==null&&r.tier)o.band=r.tier;});
+ T(function(){o.laws=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(a)-lawNow(b);}).slice(0,3);});
+ T(function(){o.feelings=Object.keys(S.charge||{}).filter(function(k){return S.charge[k]>0;}).sort(function(a,b){return S.charge[b]-S.charge[a];}).slice(0,3);});
+ T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0;}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
+ T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
+ /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
+ T(function(){var v=CURP.ui&&CURP.ui.chmask;if(MASKS_READ.some(function(m){return m.nm===v;}))o.mask=v;});
+ T(function(){var q=avQueueAll()[0];if(q)o.releasing=avWhySay(avWhyNow(q));});
+ T(function(){var rows=(rcptRead().rows||[]).filter(function(x){return x&&!x.undone&&x.t;}),x=rows[rows.length-1];
+  if(!x)return; var d=Math.floor((Date.now()-new Date(x.t).getTime())/864e5), n=BY[x.addr];
+  var when=d<=0?'today':d===1?'yesterday':d<7?new Date(x.t).toLocaleDateString('en-US',{weekday:'long'}):'more than a week ago';
+  o.lastRelease=when+(n&&n.k?', '+avTagNm(n.k).toLowerCase():'');});
+ T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
+  o.practice=(k.run===1?'one day so far':k.run+' days running')+', today '+(k.last===k.today?'done':'not done');});
+ T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
+ T(function(){var t=sumTalkStack();if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
+ T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160;})[0];if(c)o.change=c.text;});
+ T(function(){o.excerpts=srcHistoryEntries().slice(-3).reverse().map(function(e){return e&&e.text;}).filter(Boolean);});
+ T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;
+  if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
+ /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
+ var skip=SRC_BRIEF_USED.slice(), prev=SRC_BRIEF_LAST;
+ SRC_BRIEF_LAST=srcPersonBrief(o,who,[]);
+ if(skip.length&&prev){var again=srcBriefSaid(userText,prev)||[];skip=skip.filter(function(k){return again.indexOf(k)<0;});
+  if(/\b(again|remind me|what do you know|you said)\b/i.test(String(userText||'')))skip=[];}
+ return skip.length?srcPersonBrief(o,who,skip):SRC_BRIEF_LAST;}
 /* THE HINT IS A TOPIC, NOT A SENTENCE, 21 December. The owner's recording of
    a spoken conversation: on 3 of 7 turns the model was handed the app's own
    line, "What did you do?", and said it, including straight after the
@@ -4849,10 +4901,16 @@ function srcModelAsk(cur,kind,turn,plan,tries){
      local counters, so it is unique for as long as an answer could still
      land and says nothing about who asked. */
   if(SRC_MODEL.claimsReady)ticket.claims={claimsRevision:SRC_TALK_CLAIMS_REVISION,turnId:'turn-'+mt+'-'+ticket.generation,evidence:evidence.ids};}
+ /* THE PERSON BRIEF, only on a server that names it, under the session yes,
+    rebuilt this turn. None on a blank profile, an example or the safety door. */
+ ticket.brief=null;
+ if(SRC_MODEL.briefReady&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by)){
+  try{ticket.brief=srcPersonBriefNow(who,sent.text);}catch(e){ticket.brief=null;}}
+ ticket.briefText=ticket.brief?ticket.brief.text:'';
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcPrevAsked(cur)):
-  authTalk(sent.text,kind,controller.signal,ticket.by);
+  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcPrevAsked(cur),ticket.briefText):
+  authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
  if(recovery&&useV2&&ST_WANT_LISTEN&&!STV.typed&&!srcVoiceWhyNot())
@@ -4884,8 +4942,8 @@ function srcModelLand(ticket,mt,r){
     old bound: later turns are cut to it before they go (srcModelAsk) */
  if(!r.ok&&SRC_MODEL_WIRE>600&&String(ticket.sent||'').length>600&&!/^(?:cap|off|provider-changed|cancelled|timeout|net)$/.test(r.code||''))SRC_MODEL_WIRE=600;
  if(!r.ok)srcModelReason(r.code==='invalid_schema'?'invalid_schema':r.code==='cap'?'cap':fail.k);
- if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
- if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
+ if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left,Date.now()));
+ if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0,Date.now())); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
  else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false;SRC_MODEL.state='configured-off';srcModelTell('off',SRC_MODEL_SAY.off);}
  else if(!r.ok&&r.code==='provider-changed'){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
@@ -4908,10 +4966,16 @@ function srcModelLand(ticket,mt,r){
  var line=r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(r.ok&&!line){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
  var fctx=srcTalkCtx({kind:'friend'});
+ /* the brief is what the model was shown, so it is what a true personal line
+    may rest on: "You let go of shame on Tuesday" was cut by srcFriendCut and
+    turned into the neutral line because Tuesday and shame were in no entry.
+    A number or a day in neither the brief nor his words still holds it. */
+ if(ticket.briefText)fctx.text+='\n'+ticket.briefText;
  if(line&&current){
   var kept=srcFriendCut(srcStockCut(line),fctx.text);
-  if(kept&&!stSafe()&&srcLineOk(kept,fctx)){
+  if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,'',fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
+   if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
    srcModelReason('accepted');}
   else{
    srcModelReason('safety_hold'); srcModelTell('held',SRC_MODEL_SAY.held);
@@ -4920,7 +4984,7 @@ function srcModelLand(ticket,mt,r){
       the one neutral line that stands anyway when the second reply is held
       too. The neutral line plays at once now. ticket.tries and retry are
       still carried, nothing else reads them. */
-   row.tq=row.q; row.q=SRC_FRIEND_NEUTRAL; row.mq=SRC_FRIEND_NEUTRAL; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
+   row.tq=row.q; var nl=srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
  srcTimingMark('lineChecked',ticket.timing);
  if(row.q)srcTimingMark('approvedText',ticket.timing);
@@ -6105,6 +6169,8 @@ function srcTurnTail(v){
 /* SEND, the typed door onto srcTurnCommit. */
 function srcChatSend(){
  var cin=document.getElementById('stcin'), v=String(cin?cin.value:SRC_CDRAFT).trim();
+ /* the hub answers a typed request through the same door as a spoken one */
+ if(v&&!srcSafe(v)&&typeof hubTry==='function'&&hubTry(v)){SRC_CDRAFT=''; SRC_CPRESS=false; if(cin){cin.value=''; cin.focus();} return true;}
  if(v&&!srcSafe(v))srcModelActivate();
  if(!srcTurnCommit(v))return false;
  SRC_CDRAFT=''; SRC_CPRESS=false; if(cin){cin.value=''; cin.focus();}
@@ -9584,6 +9650,9 @@ function srcMicDoor(v){
  var me='';
  for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='me'){me=SRC_CHAT[i].t||'';break;}
  if(line&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me))return false;
+ /* THE HUB, 22 December (ui/hub.js): a request on its fixed list is answered
+    there and is not a turn, so it never reaches the entry or the model */
+ if(typeof hubTry==='function'&&hubTry(t))return false;
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
