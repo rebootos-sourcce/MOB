@@ -910,7 +910,7 @@ function ritCalCss(){
   '.rv-aft{display:flex;flex-direction:column;gap:3px;flex:1 1 auto;min-width:0;padding:9px 12px 9px 2px}',
   '.rv-afq{font-size:15.5px;line-height:1.45;color:var(--ink)}',
   '.rv-chn{font-size:14px;font-weight:600;color:var(--c)}',
-  '.rv-chn small{font-weight:400;color:var(--mid);font-size:13px}',
+  '.rv-chn small{font-weight:var(--w-text);color:var(--mid);font-size:13px}',
   '.rv-ch1 .rv-afq{font-size:15px}',
   /* THE WEEK, SV16. Seven day columns, and each day is a column a person reads
      down: the weekday and the date, then that day's rituals. Under 640 of
@@ -1006,10 +1006,10 @@ function ritCalCss(){
      reach a sheet, so the same frame and its tap floor are given here */
   '.rv-shb .rb2{position:relative;display:block;width:100%;min-width:0;min-height:var(--tap);padding:6px 2px 8px;white-space:nowrap;text-align:left}',
   '.rv-shk{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;font-size:14.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}',
-  '.rv-shk span{font-weight:400;color:var(--mid)}',
+  '.rv-shk span{font-weight:var(--w-text);color:var(--mid)}',
   '.rv-sh .rv-step{margin:0}',
   '.rv-sh .rv-step b{display:block;font-size:14.5px;color:var(--ink)}',
-  '.rv-sh .rv-step b small{font-weight:400;color:var(--mid)}',
+  '.rv-sh .rv-step b small{font-weight:var(--w-text);color:var(--mid)}',
   '.rv-sh .rv-step p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--mid)}',
   '.rv-sh .rv-step p.rv-shd{color:var(--ink)}',
   '.rv-sha{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}',

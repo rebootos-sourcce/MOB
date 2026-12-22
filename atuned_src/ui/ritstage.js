@@ -632,7 +632,7 @@ function ritStageCss(){
      (.rv-tgi) went with it, said in words now. */
   '.rv-pc{display:inline-flex;align-items:baseline;justify-content:flex-end;gap:5px;flex:0 0 auto;min-width:44px;min-height:44px;margin-right:8px;padding:0 4px;cursor:help;border-radius:12px;line-height:44px;white-space:nowrap}',
   '.rv-pc b{font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}',
-  '.rv-pc b small{font-size:13px;font-weight:400;color:var(--mid)}',
+  '.rv-pc b small{font-size:13px;font-weight:var(--w-text);color:var(--mid)}',
   '.rv-pc span{font-size:13px;color:var(--mid)}',
   /* under 640 of stage, a phone, the figure and the timer take their own line
      under the name: measured at 390, beside the name they left it about 70
@@ -654,7 +654,7 @@ function ritStageCss(){
   '.rv-c-av .rv-cy svg{width:46px;height:46px}',
   '.rv-c-av .rv-avfig{display:flex;align-items:baseline;gap:6px;min-width:0}',
   '.rv-c-av .rv-avfig b{font-size:20px;font-weight:600;color:var(--k);font-variant-numeric:tabular-nums}',
-  '.rv-c-av .rv-avfig small{font-size:13px;font-weight:400;color:var(--mid)}',
+  '.rv-c-av .rv-avfig small{font-size:13px;font-weight:var(--w-text);color:var(--mid)}',
   '.rv-c-av .rv-avfig span{font-size:13px;color:var(--mid)}',
   /* SEVEN TILES, FOUR OVER THREE, SV24. Seven at 84 pixels did not fit the
      rail's card in one row and broke three, three and one. A quarter of the
