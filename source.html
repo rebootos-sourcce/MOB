@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5254 1508342a8 2026-12-22 11:59"><head><meta charset="utf-8">
+<html lang="en" data-build="v5252 802c9476 2026-12-22 11:56"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -1856,7 +1856,7 @@ body.tab-field .lb-row{display:grid}
  transition:background-color var(--t-element) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
 .lb svg{position:relative;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
  stroke-linecap:round;stroke-linejoin:round;transition:color var(--t-element) var(--ease-out)}
-.lb svg.lg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:opacity var(--t-element) var(--ease-out)}
+.lb svg.lg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transition:opacity 200ms cubic-bezier(.4,0,.2,1)}
 .lb[aria-pressed="true"] svg.lg.off,.lb[aria-pressed="false"] svg.lg.on{opacity:0}
 @media (hover:hover){.lb:hover::before{border-color:var(--lb-edge-hi)}}
 .lb[aria-pressed="true"]{color:var(--lb-face)}
@@ -6190,7 +6190,7 @@ body.tab-story.st-full #stsrc:empty{display:none}
    precision control on the Full view's own chart, not a thumb target in
    the Journal's main flow, and he saw it full size and asked for smaller
    regardless. */
-.st-chd .st-ico{min-height:var(--tap);min-width:var(--tap);gap:3px}
+.st-chd .st-ico{min-height:22px;min-width:22px;gap:3px}
 .st-chd .st-ico svg{width:9px;height:9px}
 /* ---- the list panel's own icon row: the bank and the archive, round of
    29 October. A sibling of #stlshd and never inside it, because
@@ -14596,7 +14596,7 @@ html body.tab-energy #bmregs .bm-pt{flex-direction:row;gap:0;padding:0 1px;borde
  box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1)}
 html body.tab-energy #bmregs .bm-pt svg{display:none!important}
 /* under 1700 the two panels stand one above the other, each the rail's full width, so a word keeps its room (Sacrum clipped three across at 1440); the rail scrolls there as it always has */
-@media (max-width:1699px){html body.tab-energy #bmregs.bm-parts{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:18px}html body.tab-energy #bmregs .bm-pv{grid-template-rows:auto repeat(2,minmax(44px,auto)) auto repeat(10,minmax(44px,auto))}html body.tab-energy #bmregs .bm-pv+.bm-pv::before{display:none}}
+@media (max-width:1699px){html body.tab-energy #bmregs.bm-parts{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:18px}html body.tab-energy #bmregs .bm-pv{grid-template-rows:auto repeat(2,minmax(36px,auto)) auto repeat(10,minmax(36px,auto))}html body.tab-energy #bmregs .bm-pv+.bm-pv::before{display:none}}
 @media (max-width:1180px){html body.tab-energy #bmregs.bm-parts{max-width:none}html body.tab-energy #bmregs .bm-pv{grid-template-rows:auto repeat(2,minmax(44px,1fr)) auto repeat(10,minmax(44px,1fr))}}
 /* NIGHT QA, 21 December: the phone. Phone rules only (the 1920 pages are drawn as approved).
    QA-1 the Compass's 21 stations had no height below the desktop's fixed column, so the
@@ -14659,12 +14659,7 @@ html body.tab-energy .bm-mk .bm-whole{display:none}
 body.tab-story.st-full #j3host{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 body.tab-story.st-full #rpanel>*:not(#j3host){display:none!important}
 body.tab-story.st-full #rpanel{background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6;border:0;border-radius:20px;padding:0;overflow:hidden}
-/* MARKER CLASSES, 22 December. A script sets each and a gate or a selector in
-   another file reads it, so each has a rule that declares what it is and paints nothing. */
-.oi{--mark:icon}
-.avs-big{--mark:figure}
-body.avpn-fig{--mark:figure-pane}
-.j3-hd{display:flex;align-items:center;gap:10px;padding:20px 22px 0;font-size:13px;line-height:18px;font-weight:500;color:#6F675F;flex:none}
+.j3-hd{display:flex;align-items:center;gap:10px;padding:20px 20px 0;font-size:20px;line-height:26px;font-weight:500;color:#1B1714;flex:none}
 body.tab-story.st-full .st-colb{display:flex;flex:1 1 auto;min-height:0;padding:16px 16px 20px;gap:12px;grid-column:auto}
 body.tab-story.st-full .st-colb .st-pan.st-ls{background:none;border:0;box-shadow:none;padding:0;gap:12px;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 body.tab-story.st-full .st-colb .st-ls-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
@@ -14678,7 +14673,7 @@ body.tab-story.st-full .st-colb .st-lsbank{width:100%;height:56px;border-radius:
 body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 .j3-day{padding-left:4px;font-size:13px;line-height:18px;font-weight:500;color:#6F675F}
 .j3-day:not(:first-child){margin-top:8px}
-.j3-none{display:flex;align-items:center;gap:12px;padding:18px 6px;font-size:14px;line-height:20px;color:#6F675F}
+.j3-none{padding:6px 4px;font-size:13px;line-height:19px;color:#6F675F}
 .j3-cap{position:relative;flex:none;padding:0 0 2px}
 .j3-chip{position:relative;display:flex;align-items:center;gap:8px;min-height:38px;padding:5px 34px 5px 5px;border-radius:10px;box-sizing:border-box;color:#1B1714}
 .j3-chip.lt{color:#FFFFFF}
@@ -14709,6 +14704,7 @@ body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;m
 .j3-sent .j3-chip{padding-right:12px}
 /* =====  THE TODAY COLUMN, 21 December, owner ruling: Today merged with Imprints, the marked core theme in the sentence.  ===== */
 body.tab-story.st-full:not(.rshut){--rtrack:clamp(380px,29.5vw,560px)}
+.j3-hd{padding:20px 22px 0;font-size:13px;line-height:18px;font-weight:500;color:#6F675F}
 body.tab-story.st-full .st-colb .st-lsb{gap:12px}
 .j3-card{flex:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 12px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
 .j3-card.new{animation:j3card .35s ease both}
@@ -14735,6 +14731,7 @@ body.rm .j3-card.new{animation:none}
 .j3-plus{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:20px;color:#6F675F;cursor:pointer;box-shadow:inset 0 0 0 1px #D3CFCA}
 .j3-plus:hover{background:#EEF1F2;color:#1B1714}
 .j3-card .j3-kill{position:static;margin:0;flex:none}
+.j3-none{display:flex;align-items:center;gap:12px;padding:18px 6px;font-size:14px;line-height:20px;color:#6F675F}
 .j3-ng{flex:none;width:44px;height:44px;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3CFCA;display:flex;align-items:center;justify-content:center;color:#1B1714}
 body.tab-story.st-full .st-colb .st-lsbankrow{display:flex;gap:12px;padding:0}
 body.tab-story.st-full .st-colb .st-lsbank{flex:1 1 0;width:auto;background:#FFFFFF;color:#1B1714;box-shadow:inset 0 0 0 1.5px #1B1714}
@@ -14896,8 +14893,6 @@ body.tab-imprints #imp .ip:before{content:none}
 body.tab-imprints #imp .ip b{display:none}
 body.tab-imprints #imp .ip .mt{display:block;flex:none}
 body.tab-imprints #imp .ip.on{background:#FFFFFF;color:#1B1714;box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.10)}
-/* a child pattern keeps its mark in the flat pills: the seat colour pressed darker, never when selected or pending */
-body.tab-imprints #imp .ip.kid:not(.on):not(.ghost){background:color-mix(in srgb,var(--pc,#52D7A4) 78%,#000)}
 body.tab-imprints #imp .ip.ghost{background:transparent;color:#E8EDEF;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
 body.tab-imprints #imp .ip.conn{outline:0}
 body.tab-imprints #imp .ip-sh{margin:22px 0 10px;font-size:15px;line-height:22px;font-weight:var(--w-text);color:#E8EDEF}
@@ -26989,10 +26984,10 @@ var UNPACK_BASE={
  /* CQ'S KEYBOARD AND ITS THREE CAN DO SYMBOLS, 22 December (ui/storyui.js
     stKeyBtn, stQrLaunch). Each says what a press does and that saying it works
     the same, so nothing is printed beside the symbol. */
- 'type to cq':'Type a line to CQ instead of speaking, which works the same as saying it.',
- 'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
- 'cq release':'Ask CQ for a quick release, by typing or by saying it.',
- 'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
+ 'type to cq':'Type a line to CQ instead of speaking. It works the same as saying it.',
+ 'cq avatar':'Ask CQ how your avatar is doing. Saying it works the same.',
+ 'cq release':'Ask CQ for a quick release. Saying it works the same.',
+ 'cq ritual':'Ask CQ for today\'s ritual. Saying it works the same.',
 
  /* THE CHAIN OF PATTERNS */
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
@@ -151870,5 +151865,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011844936"></div>
+<div id="eof" hidden data-len="011844600"></div>
 </body></html>
