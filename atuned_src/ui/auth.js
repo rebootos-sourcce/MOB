@@ -1697,6 +1697,24 @@ function authTalkProbe(test){
   undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
   return {http:r.late?0:(r.status||0), ms:Date.now()-t0, body:(r.body&&typeof r.body==='object')?r.body:{},
    late:!!r.late};});}
+/* THE WRITTEN RELEASE, 22 December (ui/relwrite.js, engine/relwrite.js). The one route that carries a story
+   off the device on purpose, on a press of Release, after the owner's "Oh, sure" to a model on the server
+   writing the release (DECISIONS.md, 22 December). Unlike the talk routes above it IS signed in: the daily
+   cap of releases is per account, so the bearer header rides, and a signed out person is answered on the
+   device without a request (relwWhy). The body is relwBody's four keys and nothing else, because the server
+   refuses any other. The wait is long on purpose: the server gives the model thirty seconds, once, and one
+   retry when its own check fails, so a good answer can take a minute. Resolves, never rejects:
+   {ok:true, body} or {ok:false, status, code}, code being the server's own word ('cap', 'off', 'bad',
+   'invalid', 'upstream') or 'net', 'timeout', 'cancelled', 'signedout' for the ones it never sent. */
+var AUTH_RELEASE_WAIT_MS=85000;
+function authReleaseWrite(body,abortSignal){
+ var s=authSession();
+ if(!s||!s.token)return Promise.resolve({ok:false,status:0,code:'signedout'});
+ return authCall('POST','/v1/release/write',body,s.token,false,undefined,undefined,AUTH_RELEASE_WAIT_MS,abortSignal).then(function(r){
+  var j=r&&r.body;
+  if(r.ok&&j&&j.release&&j.reframe)return {ok:true,body:j};
+  return {ok:false,status:r.status,code:r.cancelled?'cancelled':r.late?'timeout':
+   (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':r.status===401?'signedout':r.status?'upstream':'net'};});}
 /* MANAGE BILLING, the second half of the same seam. The server asks Stripe for a Customer
    Portal session for this account's own customer and hands back its URL, and that page is
    where a plan is moved, a card replaced or a plan stopped. Nothing is sent but the session:

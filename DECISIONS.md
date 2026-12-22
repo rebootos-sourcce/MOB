@@ -19,6 +19,54 @@ His words, ruled 22 December: "CQ needs to be curious about a person's thread. A
 - A reply that only listens happens when the person needs it, not on a fixed count. This supersedes the CQ intelligence review's "two questions, then one reply that only listens" pick.
 - Built on this ruling so far (review steps 1 to 3): honest timing stamps (tests/talklag.js), the silence trim on short clips, the nod wait cap and the warm voice route, and one pinned thread per story with the story so far in the person brief (tests/threads.js, tests/threadpin.js, tests/personbrief.js). The planner that picks the move is a later step and carries this rule.
 
+## A model on our server writes the release from a person's story (22 December)
+
+His words, asked "May a model on our server write the release from a person's
+story? That sends the story off the device, which the Privacy page has to say":
+"Oh, sure." The answer is yes.
+
+- Extends the 21 December typed ruling ("The voice sees the person's records",
+  below), which lifted the hold on what goes to the model and left the 20
+  December pause on ruling 262 standing as paused, not repealed. A story sent to
+  be released is now a second thing that leaves, on a press of Release, signed
+  in, and nothing else is widened.
+- What leaves: the story as saved, the names of the body places and the patterns
+  picked, and the sign in key (the daily count is per account). Not the name, the
+  email, the answers, the birth details or any other entry.
+- What the server keeps: nothing of the story or the release, and nothing in its
+  log. Only the day's count, under a scrambled account code. Six written releases
+  a day for each account, the owner's account exempt.
+- The model is the server's `TALK_MODEL`, never named in code. The reply is held
+  to the narrative seat's ladder gate on the server (50 lines a channel, unique
+  openers, no near copies, rungs in block order, the reframe mirroring the
+  release, a long line 50), sent back once with the failed checks, and refused
+  with a 422 if it still fails.
+- The page checks every line again as a SeaQ card (`srcLineOk`) before it is drawn
+  or spoken, in both shapes the line is said in. A held line is replaced by the
+  engine's own card at that rung and the person is told how many, never silently.
+  The eight word limit on a reframe is raised only for these written lines, which
+  are composed in `ui/relwrite.js` and never go through `relRefTail`; the engine's
+  own tables keep it.
+- On a worked example, signed out, offline, past the day's count or after a
+  refused answer, nothing about the release changes: the engine's cards run, and
+  a status line says so.
+- The written release is a card held for the visit, keyed by the story. It is
+  not on the record, not in the browser store (a deleted profile would strand
+  personal text there) and never over the person's own entry.
+- Privacy copy updated in the same change, every place it is said: the Privacy
+  page and its policy text, the consumer health data page, the FAQ, the About
+  page, and the in-app What is sent group and profile sheet.
+- Held by `tests/releasewrite.js` and `tests/release-ladder.js` here, and the
+  server's `test/release-writer.test.mjs`.
+- **Not run on a live model.** The prompt (`RELEASE-PROMPT.md`) has only been
+  held to its gate with stubbed answers. The first real release needs his eyes
+  before anyone else's.
+- **Open, named:** a written run is one address, the heaviest the story found, so
+  the story's other addresses stay charged and unreleased. Whether a written
+  release should release all of them is his call. The seven opening sections
+  (core story, belief, mechanic, distortion, map, fetters) come back from the
+  server and are held on the card, and nothing draws them yet.
+
 ## Awareness and Vitality never reach zero from charge (22 December)
 
 His words: "I don't think awareness should ever reach zero. I don't think any
