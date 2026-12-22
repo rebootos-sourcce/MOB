@@ -334,6 +334,11 @@ for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(cons
    const list=document.getElementById('imp'), footHost=document.getElementById('impbar'),
     foot=footHost&&footHost.querySelector(':scope > .ip-bar');
    if(!list||!foot||list.parentElement!==footHost.parentElement)return {ok:false,reason:'missing sibling list/footer'};
+   /* 22 December: at 390 the page is one stacked column (QA-3) and the BODY scrolls, so the bank starts below the fold and
+      its first pill sits under the bottom edge of an unscrolled window (measured: list top 823 of 844, 0 pills tested).
+      A person reaches it by scrolling, so the check scrolls the page to the list first and then asks the same question
+      of the same elements. Nothing in the assertion below is loosened. */
+   list.scrollIntoView({block:'start'});
    const a=list.getBoundingClientRect(),b=foot.getBoundingClientRect();
    const saved=list.scrollTop, max=list.scrollHeight-list.clientHeight, bad=[];
    let tested=0;
