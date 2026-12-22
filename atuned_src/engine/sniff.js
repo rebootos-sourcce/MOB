@@ -1126,6 +1126,9 @@ function scanStoryRaw(text){
    h.place=best.w; h.placeAt=best.at;
    if(best.seat!==h.band){h.was=h.band; h.band=best.seat;}});}
  hits.sort(function(a,b){return a.at-b.at;});
+ /* WHAT WAS NEVER WEIGHT, 22 December: a double meaning word beside a good word,
+    a bare laughed, "my daughter passed her test". engine/light.js says which. */
+ storyLightDrop(text,hits);
  sniffReceivedMake(text,nm,hits);
  /* A WORD SAID WITH A NO, S1, see sniffDeny above. The scanner says what is
     around a word, the way it already says the degree word and the place
@@ -1407,6 +1410,9 @@ function parseStory(text,verdicts){
  var all=srcSafe(text)?[]:scanStory(text), hits=[], denied=[], others=[], byBand={}, byChg={}, imprints=[];
  /* AND A HIT ABOUT SOMEONE ELSE GOES TO others, S2, by the same rule: kept,
     listed, and counted nowhere. A denied hit is never also in others. */
+ /* a bare laughed is a laugh, 22 December (engine/light.js), and stops being weight here */
+ var dpl=srcSafe(text)?[]:storyLightRead(text).dropParse;
+ if(dpl.length)all=all.filter(function(h){return !dpl.some(function(x){return x.at===h.at&&x.t===h.t;});});
  if(verdicts&&verdicts.length)all=storyVerdictHits(all,verdicts);
  all.forEach(function(h){(h.neg?denied:h.other?others:hits).push(h);});
  hits.forEach(function(h){
@@ -1583,7 +1589,13 @@ function parseStory(text,verdicts){
  var nm={}; Object.keys(byChg).forEach(function(c){
   var f=CHG2FET[c]; if(f) nm[f]=(nm[f]||0)+byChg[c];});
  var named=Object.keys(nm).sort(function(a,b){return nm[b]-nm[a];});
+ /* POLARITY, 22 December. Every imprint is weight. What was heard as good is a
+    separate list, never inside imprints: applyStory adds every imprint to the
+    load, so a good word in there would be counted as pain. Safe text reads
+    no light, as it reads nothing else. */
+ imprints.forEach(function(im){im.polarity='weight';});
  return {hits:hits, bands:byBand, charges:byChg, named:named, weights:nm, imprints:imprints,
+  light:srcSafe(text)?[]:storyLight(text),
   path:pathOf(hits),
   words:hits.filter(function(h){return h.kind!=='adj';}).length,
   denied:denied, others:others};}
@@ -2317,7 +2329,8 @@ function lexCanonJSON(v){
   return JSON.stringify(k)+':'+lexCanonJSON(v[k]);}).join(',')+'}';
  return JSON.stringify(v===undefined?null:v);}
 function lexVersion(){
- var s=[LEX,ADJ2CHG,PHRASES,LEXMOD,SOMA_PLACE.sense,SOMA_PLACE.seat,SOMA_PLACE_WORDS,LEXPLAIN]
+ var s=[LEX,ADJ2CHG,PHRASES,LEXMOD,SOMA_PLACE.sense,SOMA_PLACE.seat,SOMA_PLACE_WORDS,LEXPLAIN,
+  LEXLIGHT,LIGHT_DOUBLE,LIGHT_LOSS,LIGHT_TEST,LIGHT_SMALL,LIGHT_OBJ,LIGHT_NEG,LIGHT_OVER,LIGHT_OVER_NOT]
   .map(lexCanonJSON).join('|');
  var h=0x811c9dc5;
  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0;}

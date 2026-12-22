@@ -97,6 +97,8 @@ var UNPACK_BASE={
  'seat:sacral':'Sacral is the point in the lower belly, and it holds what you want.',
  'seat:solar':'Solar is the point at the diaphragm, and it holds what you carry.',
  'seat:heart':'Heart is the point in the middle of the chest, and it holds what you give.',
+ 'light:bead':'A good thing you said, such as joy or a laugh, kept apart from the weight and never offered for release.',
+ 'light:over':'A good thing you said that ran past enough, marked as light and not counted as weight.',
  'seat:throat':'Throat is the point at the neck, and it holds what you say.',
  'seat:3rd eye':'The 3rd Eye is the point in the forehead, and it holds what you see.',
  'seat:crown':'Crown is the point at the top of the head, and it holds what you belong to.',

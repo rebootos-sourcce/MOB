@@ -4739,12 +4739,17 @@ function srcModelTopic(cur,plan,text,turn,who){
  if(!upset){
   var conv=srcConvText(), ready=null;
   try{ready=turn&&turn.seat?srcPlaceReady(srcLedgerNow(),conv,turn.seat,{passed:SRC_PASSED}):null;}catch(e){}
-  if(ready&&ready.ok)topic='where they feel it in their body';
+  if(ready&&ready.ok){topic='where they feel it in their body'; SRC_DK.push('a:body');}
   else{
-   var k=srcNext(srcDims(conv),SRC_DK,['trigger','behaviour','goal']);
-   if(k){SRC_DK.push(k); topic=SRC_TOPIC_OF[k]||'';
+   /* THE ANGLE, 22 December (engine/sourceai.js srcAngle): srcNext offered three
+      dimensions in one fixed order, so every story got the same three topics
+      and none about the good. srcAngle reads all nine, never repeats the side it
+      came from, and goes to the joy when something good was said. The angles
+      asked are kept in SRC_DK as 'a:name', which srcNext's own novelty ignores. */
+   var ang=srcAngle(conv,SRC_DK.filter(function(x){return String(x).indexOf('a:')===0;}).map(function(x){return x.slice(2);}),{passed:SRC_PASSED});
+   if(ang){SRC_DK.push('a:'+ang.angle); topic=ang.topic;
     var sp=srcSpot(t)||srcSpot(conv);
-    if(topic&&sp&&sp.kind==='who')topic=sp.words.toLowerCase()+': '+topic;}}}
+    if(topic&&ang.angle!=='person'&&sp&&sp.kind==='who')topic=sp.words.toLowerCase()+': '+topic;}}}
  cur.hintTopic=topic?srcModelStrip(topic,who).text:'';
  return cur.hintTopic;}
 /* THE STOCK OPENER IS CUT IN CODE, 22 December. The owner's second recording

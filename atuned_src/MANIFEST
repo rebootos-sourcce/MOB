@@ -71,6 +71,7 @@ engine/intake.js
 engine/intakemore.js
 engine/quizresult.js
 engine/sniff.js
+engine/light.js
 engine/source_identity.js
 engine/sourceai.js
 engine/voice_sniffer.js
@@ -138,6 +139,7 @@ ui/mapshelf.js
 ui/chcloud.js
 ui/character.js
 ui/imprints.js
+ui/lightui.js
 ui/storyui.js
 ui/srcnod.js
 ui/stdash.js
