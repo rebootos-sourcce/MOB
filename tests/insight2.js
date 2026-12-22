@@ -53,8 +53,8 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
   ok(a.lean&&Math.abs(a.lean.mk-lean*100)<0.01,sab+': the marker is saboteur/(saboteur+archetype), '+(a.lean&&a.lean.mk)+' against '+lean*100);
   ok(a.lean&&(lean>0.5)===(a.lean.mk0.x+a.lean.mk0.w/2>a.lean.mid.x+a.lean.mid.w/2),sab+': the marker sits on the side the figures say');
   ok(a.lean&&!/\d/.test(a.lean.txt+a.lean.aria),sab+': no number on the bar, '+(a.lean&&a.lean.aria));
-  ok(Math.abs(a.pos.y-a.neg.y)<1&&a.pos.x<a.neg.x&&a.pos.h>=44&&Math.round(a.disc.w)===44&&Math.round(a.lean.mk0.w)===22&&a.nmPx===19&&a.leadPx===19&&!a.cut,
-   sab+': the comp measures, two columns on one line, 44 disc, 22 marker, 19 name and lead, '+JSON.stringify([a.pos,a.neg,a.nmPx,a.leadPx,a.cut]));
+  ok(Math.abs(a.pos.y-a.neg.y)<1&&a.pos.x<a.neg.x&&a.pos.h>=44&&Math.round(a.disc.w)===44&&Math.round(a.lean.mk0.w)===22&&Math.abs(a.nmPx-19*1.07)<0.01&&Math.abs(a.leadPx-19*1.07)<0.01&&!a.cut,
+   sab+': the comp measures, two columns on one line, 44 disc, 22 marker, 19 name and lead at the rail scale, '+JSON.stringify([a.pos,a.neg,a.nmPx,a.leadPx,a.cut]));
   ok(a.parts>0&&a.chain>0&&a.rel&&a.under,sab+': Parts, Chain and Release stand underneath, '+JSON.stringify([a.parts,a.chain,a.rel,a.under]));
   await pg.click('#insight .ins2-neg'); const b=await read();
   const card0=e.card.split('Reflection:')[0].trim();
@@ -79,6 +79,22 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
  console.log('  two archetypes: '+JSON.stringify(all.two.map(o=>o.sab+'>'+o.got))+'  unpaired: '+JSON.stringify(all.none.map(o=>o.sab)));
  ok(all.two.length>0&&all.two.every(o=>o.got===o.want),'two archetypes: the higher real expression is the one shown, '+JSON.stringify(all.two));
  ok(all.none.length>0&&all.none.every(o=>o.got===null&&o.paged),'unpaired: single sided, the paged reading as before, '+JSON.stringify(all.none));
+ /* 22 December follow up: an archetype press opens the same panel, the voice reads the open side, the text takes the rail scale */
+ await pg.evaluate(()=>{for(let i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm==='Lance 15'){loadP(i);break;} setTab(TAB.FIELD); pick('Victim'); hitPress({k:'arch',j:ARCH.findIndex(a=>a.nm==='Warrior')},{shiftKey:false});});
+ await pg.waitForTimeout(100);
+ const w=await read();
+ ok(w.pair&&w.names.join()==='Warrior,Micromanager'&&w.pressed==='true,false','a Warrior press opens the pair, the archetype open, '+JSON.stringify([w.names,w.pressed,w.name]));
+ const scale=await pg.evaluate(()=>['.ins2-kd','.ins2-nm','.ins2-txt p.ins2-lead','.ins2-txt p:not(.ins2-lead)'].map(q=>{const e=document.querySelector('#insight '+q);return e?parseFloat(getComputedStyle(e).fontSize):0;}));
+ ok([13,19,19,15.5].every((px,i)=>Math.abs(scale[i]-px*1.07)<0.01),'the block text takes the rail scale at 1920, '+JSON.stringify(scale));
+ const say=()=>pg.evaluate(()=>{const keep=[stkSaySpeak,fieldSayRead],got=[]; stkSaySpeak=c=>got.push(c.join(' ')); fieldSayRead=()=>computeSeen();
+  STK_SAY.fsel=insSelNow(); STK_SAY.mode=''; fieldSayGo(0,true); stkSaySpeak=keep[0]; fieldSayRead=keep[1]; STK_SAY.fsel=null;
+  return {said:got.join(' ').replace(/\s+/g,' '),shown:[...document.querySelectorAll('#insight .ins2-txt p')].map(p=>p.textContent).join(' ').replace(/\s+/g,' ')};});
+ for(const [from,go] of [['an archetype press',null],['a saboteur press','Micromanager']]){
+  if(go)await pg.evaluate(n=>pick(n),go);
+  for(const side of ['pos','neg']){
+   if((await read()).pair)await pg.click('#insight .ins2-'+side);
+   const v=await say();
+   ok(v.shown&&v.said.startsWith(v.shown),from+': the voice reads the open '+side+' side, said "'+v.said.slice(0,80)+'"');}}
  const safe=await pg.evaluate(()=>{for(let i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm==='Lance 15'){loadP(i);break;} setTab(TAB.FIELD);
   const real=insCtx; insCtx=function(){const c=real();c.safe=true;return c;};
   pick('Victim'); const out={pair:!!document.querySelector('#insight .ins2'),paged:!!document.querySelector('#insight #insrd .ins-pg')};

@@ -553,32 +553,41 @@ function insFit(){
 
 /* BOTH CHARGES, 22 December, owner: "the insight panel needs to have both charges... showing the opposites on both sides
    at the same time", positive first, "because ... that's too psychologically heavy for people". A saboteur ARCH18 pairs
-   with an archetype draws the two side by side, the archetype open, and a tap swaps the detail; Parts and Chain stand
+   with an archetype draws the two side by side, from a press on either, the archetype open, and a tap swaps the detail; Parts and Chain stand
    under it as before. THE PAIR RULE: the ARCH18 rows naming this saboteur whose archetype ARCH holds (Outlaw is Rebel);
-   two or more, the higher archExpr, a tie to the earlier row. No row, the safety check on, or a text missing: the reading
+   two or more, the higher archExpr, a tie to the earlier row. An
+   archetype press takes its own row, and pairs only when that saboteur is running. No row, the safety check on, or a text missing: the reading
    as before. The pair's seat (colour) is ARCH18's. THE LEAN weighs the pair: saboteur weight over saboteur weight plus
    archetype expression, both engine figures, no number drawn, and no bar when either is missing. */
 var INS_SIDE='pos';
 function insPairOf(sel,r,ctx){
- if(!sel||sel.kind!=='sab'||(ctx&&ctx.safe))return null;
- var o=insFind(r,'sab',sel.nm); if(!o)return null;
- var key=KB_KEY(sel.nm), best=null;
+ if(!sel||(sel.kind!=='sab'&&sel.kind!=='arch')||(ctx&&ctx.safe)||!r)return null;
+ var arch=sel.kind==='arch', best=null;
  ARCH18.forEach(function(row){
-  if(KB_KEY(row[1])!==key)return;
-  var nm=row[0]==='Outlaw'?'Rebel':row[0], i=ARCH.map(function(a){return a.nm;}).indexOf(nm); if(i<0)return;
+  var nm=row[0]==='Outlaw'?'Rebel':row[0], key=KB_KEY(row[1]);
+  if(arch?nm!==sel.nm:key!==KB_KEY(sel.nm))return;
+  var o=arch?(r.sabs||[]).filter(function(x){return KB_KEY(x.nm)===key;})[0]:insFind(r,'sab',sel.nm); if(!o)return;
+  var i=ARCH.map(function(a){return a.nm;}).indexOf(nm); if(i<0)return;
   var ex=archExpr(i);
-  if(!best||(typeof ex==='number'&&!(best.ex>=ex)))best={i:i,nm:nm,sab:o.nm,seat:row[2],ex:ex,impact:AV_IMPACT[row[1]]};});
- var card=SABCARD[key];
- if(!best||!card||!card.h||!best.impact||!AV_DEF[best.nm])return null;
+  if(!best||(typeof ex==='number'&&!(best.ex>=ex)))best={i:i,nm:nm,key:key,sab:o.nm,w:o.w,seat:row[2],ex:ex,impact:AV_IMPACT[row[1]]};});
+ var card=best&&SABCARD[best.key];
+ if(!card||!card.h||!best.impact||!AV_DEF[best.nm])return null;
  best.card=card.h;
- var w=typeof o.w==='number'?o.w/10:NaN;
+ var w=typeof best.w==='number'?best.w/10:NaN;
  best.lean=isFinite(w)&&typeof best.ex==='number'&&isFinite(best.ex)&&w+best.ex>0?w/(w+best.ex):null;
  return best;}
-function insPairText(p,side){
+/* the open side's words, the lead first: what the panel draws is what the voice says (ui/stksay.js) */
+function insPairWords(p,side){
  var def=AV_DEF[p.nm], cut=def.indexOf('. ')+1;
  var lead=side==='neg'?p.impact:def.slice(0,cut);
  var body=side==='neg'?p.card.split(/(?=Reflection:)/):[def.slice(cut),ARCH[p.i].d];
- return '<p class="ins2-lead">'+esc(lead)+'</p>'+body.map(function(t){return '<p>'+esc(t.trim())+'</p>';}).join('');}
+ return [lead].concat(body).map(function(t){return String(t).trim();});}
+function insPairText(p,side){
+ return insPairWords(p,side).map(function(t,i){return (i?'<p>':'<p class="ins2-lead">')+esc(t)+'</p>';}).join('');}
+/* the open side as one page of the voice's own shape, or null where the panel pages a reading */
+function insPairPages(sel,r){
+ var p=insPairOf(sel,r,insCtx()); if(!p)return null;
+ return [{reg:'pair',paras:[{h:'',segs:[{text:insPairWords(p,INS_SIDE).join(' '),speak:true}]}]}];}
 var INS_PAIR=null;
 function insPairHtml(p){
  INS_PAIR=p;

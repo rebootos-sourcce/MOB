@@ -367,7 +367,10 @@ function fieldSayAbout(r){
    sentence up to What it is: read off out.pages raw, the voice said that
    sentence on a different page from the one the screen showed it on */
 function fieldSayPages(r){
- var out=r&&fieldSayCurrent()&&STK_SAY.fsel?insightRead(STK_SAY.fsel,r,fieldSayGraph(r),insCtx()):null;
+ if(!r||!fieldSayCurrent()||!STK_SAY.fsel)return null;
+ /* both charges: the side that is open is the reading (insPairPages, ui/insightui.js) */
+ var pair=insPairPages(STK_SAY.fsel,r); if(pair)return pair;
+ var out=insightRead(STK_SAY.fsel,r,fieldSayGraph(r),insCtx());
  return out&&out.ok?insPagesOf(out):null;}
 /* sentences, packed under the voice server's 600 characters a request, and a
    sentence longer than that on its own split at its last space under it */

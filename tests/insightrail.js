@@ -364,6 +364,11 @@ async function gate(browser,file,ok){
    S.pin=null; rdClose(); try{fn();}catch(e){out.push({nm,err:String(e.message)});return;}
    const card=document.getElementById('rdrill'), ins=document.getElementById('insight');
    const shown=card&&card.style.display!=='none'&&card.innerText.trim().length>0;
+   /* CHANGED 22 December, owner ruling: two-sided Insight, positive first, on an archetype press too. An archetype whose
+      paired saboteur is running draws the pair, itself open, not a paged register */
+   if(nm==='archetype'&&insPairOf({kind:'arch',nm:ARCH[0].nm},r,insCtx())){
+    const q=ins.querySelector('.ins2-pos[aria-pressed=true] .ins2-nm');
+    out.push({nm,shown,nm2:(q&&q.textContent===ARCH[0].nm)?q.textContent:'',none:false,paras:ins.querySelector('.ins2-lead')?1:0});return;}
    out.push({nm,shown,nm2:(ins.querySelector('.ins-nm')||{}).textContent||'',
     none:!!ins.querySelector('.ins-none'),paras:ins.querySelectorAll('.ins-pg[data-on] .ins-p').length});});
   S.pin=null; rdClose();
