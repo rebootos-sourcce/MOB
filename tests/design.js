@@ -1701,7 +1701,7 @@ console.log('\n=== the release runs to its end in silence, and says what it spea
   if(said!==shown)console.log('  shown '+shown.slice(0,900)+'\n  said  '+said.slice(0,900));
   ok(v.spoken.length>0&&said===shown,'with the voice on every line shown is the line spoken, '
    +v.spoken.length+' utterances, first "'+v.spoken[0]+'"');
-  ok(v.spoken.some(t=>t.indexOf('I am letting go of believing, perceiving, thinking, behaving, acting, and feeling')===0),
+  ok(v.spoken.some(t=>t.indexOf('I am releasing believing, perceiving, thinking, behaving, acting, and feeling')===0), /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
    'and the voice says the six channel statement');
   ok(v.phase==='done'&&v.spent===v.plan.length,'and the spoken run completes and charges its plan, '
    +v.phase+' '+v.spent+' of '+v.plan.length);

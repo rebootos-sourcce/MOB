@@ -98,7 +98,7 @@ function qrBindResponse(snapshot,run,profile,scope,response){
   if(!qrExactObject(row,['key','tail'])||row.key!==snapshot.keys[i])return qrFail('key');
   var t=qrPlain(row.tail,160);
   var normalized=t&&t.normalize('NFKC');
-  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i.test(normalized))
+  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go|i['’]m releasing)(?:\s|$)/i.test(normalized))
    return qrFail('tail');
   if(srcSafe(t)||srcSafe('I am '+t)||srcSafe(normalized)||srcSafe('I am '+normalized))return qrFail('safety-route');
   normalized=normalized.toLowerCase().replace(/\s+/g,' ');
@@ -423,7 +423,7 @@ function qrBindPassReview(s,run,profile,scope,response){
   if(!qrExactObject(r,['key','pass','line','tail'])||r.key!==step.key||
      r.pass!==step.pass||r.line!==step.line)return qrFail('coordinate');
   var t=qrPlain(r.tail,160),normalized=t&&t.normalize('NFKC');
-  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i.test(normalized))return qrFail('tail');
+  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go|i['’]m releasing)(?:\s|$)/i.test(normalized))return qrFail('tail');
   if(srcSafe(t)||srcSafe('I am '+t)||srcSafe(normalized)||srcSafe('I am '+normalized))return qrFail('safety-route');
   var folded=normalized.toLowerCase().replace(/\s+/g,' ');
   if(seen.has(folded))return qrFail('duplicate');

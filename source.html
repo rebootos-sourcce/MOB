@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5172 26ea6311 2026-12-22 01:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v586 b2a4f1f17 2026-12-22 02:11"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -25021,7 +25021,7 @@ try{window.__at&&window.__at('engine/data/kbsay.js');}catch(e){}
    Every line in the release, the games and the knowledge cards is built on
    this list through C3_STEM. Nothing else may spell the channels out. */
 const C3_VERB=['believing','perceiving','thinking','behaving','acting','feeling'];
-const C3_STEM='I am letting go of '+C3_VERB.join(', ').replace(/, ([^,]*)$/,', and $1')
+const C3_STEM='I am releasing '+C3_VERB.join(', ').replace(/, ([^,]*)$/,', and $1')
  +' that I am ';
 const C3_TRUTH='I now embody the truth that I am ';
 
@@ -64338,7 +64338,7 @@ var QR_CUT=['and','but','so','because'];
    trigger would put an identity claim into the line, and "I know" is a stem
    the binder refuses outright */
 var QR_SELF=['am','m','was','feel','felt','be','know'];
-var QR_STEMRE=/(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i;
+var QR_STEMRE=/(?:^|\s)(?:i am|i know|i['’]m letting go|i['’]m releasing)(?:\s|$)/i;
 /* the binder's own tests, qrBindPassReview and qrBindResponse, run here first */
 var QR_PUNCT=/[<>{}\[\]!?;.:]/;
 var QR_URL=/https?\/|www\./;
@@ -86360,7 +86360,18 @@ var CHC=(function(){
  function newS(n){return {X:new Float32Array(n),Y:new Float32Array(n),Z:new Float32Array(n),OY:new Float32Array(n)};}
  /* a torus, at its present size. Coherence sets the size, the sag and the roughness. */
  function mkT(id,Rmax,b0,M,P){return {id:id,Rmax:Rmax,b0:b0,cy0:-.02,M:M,P:P};}
- function tEff(sc,T){var c=sc.c,cw=sstep(0,.95,c);T.Rm=T.Rmax*(.55+.45*cw);T.b=T.b0*(.6+.4*cw);T.cy=T.cy0+(1-cw)*.18;T.A=T.Rm-RHOMIN;T.wch=.1*T.Rm/1.12;
+ /* A HOST THAT PLACES THE FIGURE (the Avatar's lens) SAYS WHERE THE SOLES ARE, in
+    the scene's own height units (L.feetY, avFigFit), because that figure's legs
+    run to 1.81 where this file's own twenty segment figure stops at .97, and a
+    tube sized for the short one ended at the thighs. His words, 21 December:
+    "convecting through the feet, through the top of the crown." So the tube runs
+    from a little above the crown to a little below the soles, its size still
+    the coherence's. The Character page, with no such host, is as it was. */
+ var CONV_TOP=-1.35, CONV_FOOT_PAD=.18;
+ function tEff(sc,T){var c=sc.c,cw=sstep(0,.95,c);T.Rm=T.Rmax*(.55+.45*cw);
+  if(sc.Lo&&typeof sc.Lo.feetY==='number'){var yb=sc.Lo.feetY+CONV_FOOT_PAD,hf=(yb-CONV_TOP)/2;T.b=hf*(.6+.4*cw);T.cy=(yb+CONV_TOP)/2+(1-cw)*.18;}
+  else{T.b=T.b0*(.6+.4*cw);T.cy=T.cy0+(1-cw)*.18;}
+T.A=T.Rm-RHOMIN;T.wch=.1*T.Rm/1.12;
   /* fc is how complete the field is. Its floor of .12 is now itself faded in
      over the first five points of coherence, so at nothing the field is gone
      and the figure is the dim silhouette alone, which is what the page and
@@ -86435,6 +86446,71 @@ var CHC=(function(){
     proj(V,H.px[hi(y)]+(rho+out)*Math.cos(azz),ya,H.pz[hi(y)]+(rho+out)*Math.sin(azz),S,0);
     var x=S.X[0],yy=S.Y[0],b=L*Math.pow(1-u,1.1)*(.35+.65*depthF(S.Z[0]))*foc*(.3+.7*c);if(b<.04)continue;
     DB.add(cx+x*k0,cy+yy*k0,air.binAt(x,yy),lvl(b*1.25),.6+.9*(1-u));}}}
+ /* ---------- THE CONVECTION, Avatar batch B, 21 December ----------
+    His words: "the torus field doesn't look like a torus field... should be
+    convecting through the feet, through the top of the crown, and cycling.
+    Right now, it's just acting like a blob."
+
+    The meridians stand still as a shape; this is what moves in them. Along
+    each of a few meridians a handful of lights travel the tube's own profile,
+    which is the loop the engine already bends by the seats: up the narrow
+    channel that hugs the body's axis from below the feet, out through the
+    crown, down the broad outer wall, and back in under the feet, round and
+    round. fr.Tv is the profile's clock (loopFrame), indexed from the outer
+    wall climbing to the crown and the inner channel falling to the feet, so
+    the lights run it backwards: clock value falls as they go, which is the
+    channel rising and the wall falling.
+
+    NOTHING IN IT IS INVENTED. The speed is torusField's V (the chain's one
+    current, slowed by a blocked seat, the engine's), one loop in CONV_PERIOD
+    seconds at V = 1; a light's brightness is the same op the meridian under
+    it is drawn with (lit, dimmed where the seat is shut) and the field's own
+    completeness T.fc; its colour is the air's, the palette the torus already
+    wears. Each light drags a short tail that fades to nothing, so it reads as
+    a flow and never a bead.
+
+    UNDER REDUCED MOTION nothing moves: no light is drawn, the same meridians
+    carry their loop as a dim line with arrowheads pointing the way the flow
+    goes. sc.flow is what was drawn, kept for the gate. */
+ var CONV_PERIOD=6.5, CONV_M=10, CONV_K=6, CONV_TAIL=10, CONV_TL=.15, CONV_PATH_M=5, CONV_ARROWS=4;
+ var _cv=[0,0,0,0],_cw=[0,0,0,0];
+ function convAt(S,Tv,NV,tv,o){var lo=0,h=NV-1,mid;
+  while(lo<h){mid=(lo+h+1)>>1;if(Tv[mid]<=tv)lo=mid;else h=mid-1;}
+  var v2=lo+1===NV?0:lo+1,d=Tv[lo+1]-Tv[lo],f=d>1e-9?(tv-Tv[lo])/d:0;if(f<0)f=0;else if(f>1)f=1;
+  o[0]=S.X[lo]+(S.X[v2]-S.X[lo])*f;o[1]=S.Y[lo]+(S.Y[v2]-S.Y[lo])*f;o[2]=S.Z[lo]+(S.Z[v2]-S.Z[lo])*f;o[3]=S.OY[lo]+(S.OY[v2]-S.OY[lo])*f;return lo;}
+ function drawConvection(sc,T,fr,o){var H=sc.HT,S=sc.mem.S,air=sc.air,k=sc.k,cx=sc.cx,cy=sc.cy,LB=o.LB,DB=o.DB,NV=fr.NV,Tv=fr.Tv,top=fr.top,f=T.fc;
+  var F=sc.flow||(sc.flow={y:new Float32Array(CONV_M*CONV_K),side:new Int8Array(CONV_M*CONV_K),tv:new Float32Array(CONV_M*CONV_K),n:0});
+  var V=sc.ss.tor.V,still=!!sc._still,rate=V/CONV_PERIOD;
+  F.rate=rate;F.period=1/rate;F.V=V;F.still=still;F.yTop=T.cy-T.b;F.yBot=T.cy+T.b;F.n=0;F.segs=0;F.arrows=0;F.fc=f;
+  if(f<.02)return;
+  if(still){
+   /* the path, dim, and which way it goes */
+   for(var m=0;m<CONV_PATH_M;m++){var phi=6.2832*m/CONV_PATH_M+T.id*.37;evalM(sc,T,fr,phi,m,S);
+    for(var v=0;v<NV;v++){var v2=v+1===NV?0:v+1,q=hi((S.OY[v]+S.OY[v2])*.5),b=(H.op[q]+.06*H.lit[q])*f*depthF((S.Z[v]+S.Z[v2])*.5)*.8;if(b<.04)continue;
+     LB.add(cx+S.X[v]*k,cy+S.Y[v]*k,cx+S.X[v2]*k,cy+S.Y[v2]*k,air.binAt((S.X[v]+S.X[v2])*.5,(S.Y[v]+S.Y[v2])*.5),lvl(b));F.segs++;}
+    for(var a=0;a<CONV_ARROWS*2;a++){var tv=(a+.5)/(CONV_ARROWS*2),fw=tv-.012<0?tv-.012+1:tv-.012;
+     var vi=convAt(S,Tv,NV,tv,_cv);convAt(S,Tv,NV,fw,_cw);
+     var dx=(_cw[0]-_cv[0])*k,dy=(_cw[1]-_cv[1])*k,L=Math.hypot(dx,dy);if(L<1e-4)continue;dx/=L;dy/=L;
+     var q2=hi(_cv[3]),bb=(H.op[q2]+.06*H.lit[q2])*f*depthF(_cv[2])*1.1;if(bb<.05)continue;
+     var px=cx+_cv[0]*k,py=cy+_cv[1]*k,ca=.8,sa=.6,al=7,bin=air.binAt(_cv[0],_cv[1]);
+     /* the arrowhead's tip is where the flow is going: two arms back from it */
+     var tx=px+dx*al*.5,ty=py+dy*al*.5;
+     LB.add(tx,ty,tx-al*(dx*ca-dy*sa),ty-al*(dy*ca+dx*sa),bin,lvl(bb));
+     LB.add(tx,ty,tx-al*(dx*ca+dy*sa),ty-al*(dy*ca-dx*sa),bin,lvl(bb));F.arrows++;}}
+   return;}
+  var M=Math.max(4,Math.round(CONV_M*sc.qk)),ph=sc.acc('conv'+T.id,rate),idx=0;
+  for(var mm=0;mm<M;mm++){var phi2=6.2832*(mm+.5*hash(mm,T.id+60))/M+T.id*.37;evalM(sc,T,fr,phi2,mm,S);
+   for(var kk=0;kk<CONV_K;kk++){var u=frac(ph+kk/CONV_K+.22*hash(mm*9+kk,61)),tv0=1-u;if(tv0>=1)tv0=0;
+    var head=convAt(S,Tv,NV,tv0,_cv),q3=hi(_cv[3]),op=H.op[q3]+.06*H.lit[q3],rising=head>=top;
+    F.y[idx]=_cv[3];F.side[idx]=rising?1:-1;F.tv[idx]=tv0;idx++;
+    var px0=_cv[0],py0=_cv[1],pz0=_cv[2];
+    var bh=op*f*depthF(pz0)*2.1;
+    if(bh>=.04)DB.add(cx+px0*k,cy+py0*k,air.binAt(px0,py0),lvl(bh*1.15),1.25);
+    for(var j=1;j<=CONV_TAIL;j++){var tj=tv0+j*CONV_TL/CONV_TAIL,t1=tv0+(j-1)*CONV_TL/CONV_TAIL;if(tj>=1)tj-=1;if(t1>=1)t1-=1;
+     convAt(S,Tv,NV,t1,_cw);var bx=_cw[0],by=_cw[1];convAt(S,Tv,NV,tj,_cv);
+     var tf=1-j/(CONV_TAIL+1),bt=op*f*depthF(_cv[2])*2.1*tf;if(bt<.04)continue;
+     LB.add(cx+bx*k,cy+by*k,cx+_cv[0]*k,cy+_cv[1]*k,air.binAt(bx,by),lvl(bt));F.segs++;}}}
+  F.n=idx;}
  /* the markers, drawn over everything, crisp. Rings, not fills. */
  function overlayTorus(sc){var g=sc.g,d=sc.dpr,t=sc.t;g.globalCompositeOperation='source-over';
   if(sc.sel>=0&&sc.leakPos){var st=sc.ss.st;for(var r=0;r<st.leaks.length;r++){var k=st.leaks[r],p=sc.leakPos[k];if(!p)continue;var on=k===sc.sel,col=SEATC[k],pl=.5+.5*Math.sin(t*3.2);
@@ -86834,9 +86910,9 @@ var CHC=(function(){
    var T=this.mem.T,fr,LB=this.mem.LB,LB2=this.mem.LB2,DB=this.mem.DB;LB.reset();LB2.reset();DB.reset();
    tEff(this,T);fr=loopFrame(this,T);
    drawMeridians(this,T,fr,{M:Math.max(6,Math.round(T.M*this.qk)),P:2,gain:.62,inner:.4,LB:LB,DB:DB,jit:true});drawRays(this,T,fr,{gain:.8,LB:LB,DB:DB,NR:Math.round(40*this.qk)});
-   drawSeatRings(this,T,fr,{LB2:LB2,DB:DB,gain:1.05});drawLeaks(this,T,DB);
+   drawSeatRings(this,T,fr,{LB2:LB2,DB:DB,gain:1.05});drawLeaks(this,T,DB);drawConvection(this,T,fr,{LB:LB,DB:DB});
    LB.flush(g,d,COLQ,AQ,LWQ,.9);LB2.flush(g,d,COLQ,AQ,LWQ,1.5);DB.flush(g,d,COLQ,AQ,SQ5,this.mobile?2:2.3);}
-  else{this.leakPos={};this.mem.DB.reset();}
+  else{this.leakPos={};this.mem.DB.reset();if(this.flow){this.flow.n=0;this.flow.segs=0;this.flow.arrows=0;}}
   if(this.ov.cloud)drawAddrs(this);
   g.globalAlpha=1;
   if(this.qk>.4)this.bloom();
@@ -102506,7 +102582,12 @@ function avFigEl(){
    torus bends at the same seven heights the points stand at */
 function avFigFit(w,h){
  var z=(h-BM_FIT_PAD)/BM_FIT_H, G=CHAR_SEAT_Y, b=(PMYP.root-PMYP.crown)/(G[0]-G[6]), a=PMYP.root-G[0]*b;
- return {cx:w/2, cy:(a-BM_FIT_Y)*z+h/2, k:b*z};}
+ /* feetY is where the soles stand in the scene's own height units: the Body's
+    outline runs from world 2.04 to 97.91 (measured on the page's own figure
+    path), and the scene maps world = a + y x b, so the torus can be drawn
+    through the feet of this figure and not through the thighs (batch B). */
+ return {cx:w/2, cy:(a-BM_FIT_Y)*z+h/2, k:b*z, feetY:(AV_FEET_W-a)/b};}
+var AV_FEET_W=97.91;
 function avFigPts(st){
  var r=st.r, unread=!r||!!r.unread, seats=(!unread&&r.seats)||[];
  return PMBANDS.map(function(b){
@@ -108636,6 +108717,31 @@ var REL_WELCOME=['Sit down. Put both feet on the floor.',
  'Take one deep breath. Feel what your body is doing mechanically.',
  'Keep your awareness inside your body.'];
 var OPENING=['Each line names one pattern. Repeat it in thought as it lands.'];
+/* THE GUIDED OPENING, 22 December, his words: "before that text shows up and
+   before the prompt shows up, the voice comes in, or the text comes in as
+   well, and says, okay, username, when you're ready, take a deep breath,
+   exhale, move your awareness towards the top of, inside the top of your
+   chest. To follow along and feel what comes up as you release. When you're
+   ready, let's begin." Three lines said before the prompt row and before
+   OPENING's own line. They are the first lines of the opening phase
+   (RUN.line 0 to 2), so the walker, Pause, End, Back and Next, the journal
+   and the voice all treat them as the opening already is. The name is the
+   person's first name off the profile and is dropped, with its comma, when
+   there is none. The prompt row is not drawn while one shows, the clock does
+   not run (relElapsed), and the list's time left is the whole run until the
+   first address (relNomSec). */
+function relFirstName(){
+ var n=relHelloName(); return n?String(n).split(/\s+/)[0]:'';}
+function relGuided(){
+ var nm=relFirstName();
+ return ['Okay, '+(nm?nm+'. ':'')+'When you\'re ready, take a deep breath, and exhale.',
+  'Move your awareness inside the top of your chest, to follow along and feel what comes up as you release.',
+  'When you\'re ready, let\'s begin.'].map(function(t,i){return i===0&&!nm?t.replace('Okay, When','Okay. When'):t;});}
+function relOpenAll(){return relGuided().concat(OPENING);}
+function relGuidedN(){return 3;}
+function relOpenStep(i){var a=relOpenAll();return {kind:'open',text:a[Math.min(i,a.length-1)],guided:i<relGuidedN()};}
+function relGuidedNow(){return RUN.phase==='opening'&&RUN.line<relGuidedN();}
+var REL_GX_MS=220;
 /* the book's end state, 2705, and its one sensation line that names a place,
    2355 to 2358. The fourth is his, 27 September: "keep your awareness inside
    your body ... wait for two minutes", and it hands over to the clock that
@@ -109417,7 +109523,7 @@ function relCur(reviewedStep){
  if(RUN.phase==='welcome'){var w=relWelcome();
   return {kind:'welcome',text:w[Math.min(RUN.line,w.length-1)]};}
  if(RUN.phase==='opening')
-  return {kind:'open',text:OPENING[Math.min(RUN.line,OPENING.length-1)]};
+  return relOpenStep(RUN.line);
  if(RUN.phase==='run')return arguments.length?relStepAt(relAt(RUN.idx),RUN.pass,reviewedStep):relStepAt(relAt(RUN.idx),RUN.pass);
  if(RUN.phase==='done'&&RUN.open)
   return {kind:'cool',text:COOLING[Math.min(RUN.cool,COOLING.length-1)]};
@@ -109467,6 +109573,7 @@ function relSpace(){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,RUN.pace);}
 function relWords(t){return String(t||'').trim().split(/\s+/).length;}
 function relSec(st){
  if(!st)return 0;
+ if(st.guided)return Math.max(3.5,relWords(st.text)*0.3);
  var per=RUN.spokeW>=20?RUN.spokeMs/RUN.spokeW/1000:REL_WORD_S/Math.max(0.5,RUN.pace);
  var s=relWords(st.text)*per+REL_GAP_S;
  if(st.kind==='head')s+=REL_HEAD_S;
@@ -109488,7 +109595,7 @@ function relSecFrom(from,reviewedStep){
     the clock, so a run's length starts at the opening line */
  var f=from||{phase:'opening',line:0,idx:0,pass:0}, s=0, i;
  if(f.phase==='welcome'||f.phase==='opening')
-  for(i=(f.phase==='opening'?f.line:0);i<OPENING.length;i++)s+=relSec({kind:'open',text:OPENING[i]});
+  for(i=(f.phase==='opening'?f.line:0);i<relOpenAll().length;i++)s+=relSec(relOpenStep(i));
  if(f.phase==='welcome'||f.phase==='opening'||f.phase==='run'){
   var i0=f.phase==='run'?f.idx:0, p0=f.phase==='run'?f.pass:0;
   for(i=i0;i<(RUN.plan||[]).length;i++){
@@ -109705,7 +109812,7 @@ function relStep(){
 function relSoon(reviewedStep){
  var reviewed=arguments.length>0;
  if(RUN.phase==='opening'){
-  if(RUN.line+1<OPENING.length)return {kind:'open',text:OPENING[RUN.line+1]};
+  if(RUN.line+1<relOpenAll().length)return relOpenStep(RUN.line+1);
   return reviewed?relStepAt(relAt(0),0,reviewedStep):relStepAt(relAt(0),0);
  }
  if(RUN.phase==='run'){
@@ -109717,11 +109824,20 @@ function relSoon(reviewedStep){
 function relListNext(idx,pass,dose){
  pass++;if(pass>=dose){pass=0;idx++;}
  return {idx:idx,pass:pass};}
-function relAdvance(){
+function relAdvance(leaving){
  if(relQuickBlocked(true))return;
  if(RUN.phase==='opening'){
+  /* a guided line eases out before the next one eases in (animation: an exit is a beat, not a cut) */
+  if(leaving!==true&&relGuidedNow()){
+   var gx=document.querySelector('.rel-card[data-ph="opening"] .rel-speak');
+   if(gx&&!gx.classList.contains('rel-gx')){
+    var gt=RUN.tok; gx.classList.add('rel-gx'); clearTimeout(RUN.timer);
+    RUN.timer=setTimeout(function(){if(gt!==RUN.tok||RUN.paused||!RUN.open)return; relAdvance(true);},REL_GX_MS);
+    return;}}
   RUN.line++;
-  if(RUN.line>=OPENING.length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.fromOpen=true;}
+  /* the guided lines are over: the clock starts here, not before */
+  if(RUN.line===relGuidedN()){RUN.t0=Date.now();RUN.pauseAt=0;RUN.pausedMs=0;}
+  if(RUN.line>=relOpenAll().length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.fromOpen=true;}
   return relStep();}
  if(RUN.phase==='run'){
   var next=relListNext(RUN.idx,RUN.pass,RUN.dose);
@@ -109968,7 +110084,7 @@ function relRunDialSync(){
    is where the summary appears.
    ============================================================ */
 function relElapsed(){
- if(!RUN.t0)return 0;
+ if(!RUN.t0||relGuidedNow())return 0;
  var end=RUN.tEnd||(RUN.paused&&RUN.pauseAt?RUN.pauseAt:Date.now());
  return Math.max(0,(end-RUN.t0-(RUN.pausedMs||0))/1000);}
 function relSettleLeft(){
@@ -111277,7 +111393,7 @@ function relTone(){
  if(RUN.phase==='welcome'||RUN.phase==='opening'){fade=0;
   if(RUN.phase==='welcome'){var w=relWelcome();
    for(i=RUN.line;i<w.length;i++)fade+=relSec({kind:'welcome',text:w[i]});}
-  for(i=(RUN.phase==='opening'?RUN.line:0);i<OPENING.length;i++)fade+=relSec({kind:'open',text:OPENING[i]});}
+  for(i=(RUN.phase==='opening'?RUN.line:0);i<relOpenAll().length;i++)fade+=relSec(relOpenStep(i));}
  bedFollow(hz, at.ch[2]==='truth'?BED_ALPHA:BED_THETA, fade, RUN.speed*REL_GLIDE);
  bedVolume(relAudioVolume('toneVolume'));}
 /* THE SWITCH, and it is the account page's own switch, so one control has one
@@ -111838,6 +111954,7 @@ function relPopCss(){return [
  '.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{position:absolute;left:0;top:237px;width:798px;height:258px;margin:0;z-index:0}',
  /* THE INTRO TAKES THE FIRST LIVE LINE'S SLOT, 21 December, his words: "that I'm letting go of, as you can see, is overlapping. That's a bug." The stage had no slot, so the centred intro sat on the pinned prompt. Same box, size and weight as a live line, so the list begins with no jump. */
  '.rel-card[data-ph="opening"] .rel-stage{position:absolute;left:0;top:237px;width:798px;height:258px;min-height:0;margin:0;padding:0 139px;box-sizing:border-box;z-index:0}',
+ '.rel-card[data-ph="opening"] .rel-stage>.rel-speak.rel-gx{opacity:0;transition:opacity var(--t-element) var(--ease-in)}',
  '.rel-card[data-ph="opening"] .rel-stage>.rel-speak{margin:0;font-size:24px;line-height:1.3334;font-weight:500;color:#1B1714;max-width:none;animation:relIn var(--t-element) var(--ease-out)}',
  '.rel-fs .rel-cr{--ch:258px;height:258px}',
  '.rel-card #relft{position:absolute;left:0;top:524px;width:100%;height:120px}',
@@ -113726,7 +113843,7 @@ function relChipsHtml(at,pr){
  return REL_SIX.map(function(w,i){
   return (i?'<i class="rel-dt" aria-hidden="true"></i>':'')+'<span class="rel-chip'+(i===lit?' on':(lit>=0&&i>lit?' next':''))+'">'+esc(w)+'</span>';}).join('');}
 function relPrHtml(at,pr){
- return '<span class="rel-prh" aria-hidden="true">'+(pr.truth?'And now, reframe.':'I am letting go of')+'</span>'
+ return '<span class="rel-prh" aria-hidden="true">'+(pr.truth?'And now, reframe.':'I am releasing')+'</span>'
   +'<div class="rel-chips" aria-hidden="true">'+relChipsHtml(at,pr)+'</div>'
   +'<b class="rel-sr">'+esc(pr.text)+'</b><span class="rel-sr">'+esc(pr.half)+'</span>';}
 function relChipSync(at,pr){
@@ -113810,7 +113927,7 @@ function relRender(){
   out=relShell({ph:'opening',col:col0,foot:endBtn,
    rails:relRails(cts0,null,false),
    pre:'<div id="relhd">'+relAddrRow(at1,sq1)+'</div>'
-    +'<div class="rel-pr in" id="relpr" data-k="'+esc(pr0.half)+'">'+relPrHtml(at1,pr0)+'</div>',
+    +(relGuidedNow()?'':'<div class="rel-pr in" id="relpr" data-k="'+esc(pr0.half)+'">'+relPrHtml(at1,pr0)+'</div>'),
    body:'<div class="rel-stage"><div class="rel-speak">'+esc(st.text)+'</div></div>'
     +'<div id="relft">'+relRunDial()+'</div>'});
  } else if(RUN.phase==='run'){
@@ -114227,7 +114344,7 @@ function qrBindResponse(snapshot,run,profile,scope,response){
   if(!qrExactObject(row,['key','tail'])||row.key!==snapshot.keys[i])return qrFail('key');
   var t=qrPlain(row.tail,160);
   var normalized=t&&t.normalize('NFKC');
-  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i.test(normalized))
+  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go|i['’]m releasing)(?:\s|$)/i.test(normalized))
    return qrFail('tail');
   if(srcSafe(t)||srcSafe('I am '+t)||srcSafe(normalized)||srcSafe('I am '+normalized))return qrFail('safety-route');
   normalized=normalized.toLowerCase().replace(/\s+/g,' ');
@@ -114552,7 +114669,7 @@ function qrBindPassReview(s,run,profile,scope,response){
   if(!qrExactObject(r,['key','pass','line','tail'])||r.key!==step.key||
      r.pass!==step.pass||r.line!==step.line)return qrFail('coordinate');
   var t=qrPlain(r.tail,160),normalized=t&&t.normalize('NFKC');
-  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i.test(normalized))return qrFail('tail');
+  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go|i['’]m releasing)(?:\s|$)/i.test(normalized))return qrFail('tail');
   if(srcSafe(t)||srcSafe('I am '+t)||srcSafe(normalized)||srcSafe('I am '+normalized))return qrFail('safety-route');
   var folded=normalized.toLowerCase().replace(/\s+/g,' ');
   if(seen.has(folded))return qrFail('duplicate');
@@ -121489,8 +121606,14 @@ try{window.__at&&window.__at('ui/envfx.js');}catch(e){}
    paint used.
    ============================================================ */
 var AVSF=(function(){
- var UNIT=95.87/496, ORDER=['Root','Sacral','Solar','Heart','Throat','3rd Eye','Crown'];
- var K={cv:null, key:'', last:null};
+/* AVATAR BATCH B, 21 December, his words: "Let's change the look of the org
+    field. Right now it's too tight around the body. Let's double its width and
+    then give it a soft blur... the dominant is what's glowing the most." WIDTH
+    is the doubling, and it is in the drawing's unit only: bandStack's T and the
+    shares are the engine's, rules 326 and 327, untouched. UNIT0 is the old unit
+    and the gate measures the new extent against it. */
+ var UNIT0=95.87/496, WIDTH=2, UNIT=UNIT0*WIDTH, ORDER=['Root','Sacral','Solar','Heart','Throat','3rd Eye','Crown'];
+ var K={cv:null, key:'', last:null, soft:true};
  /* the edges, inner to outer, in the stage figure's path units: bandStack's
     own thickness t (the comp's units) times UNIT, touching from the body out */
  function bands(stack){
@@ -121526,7 +121649,7 @@ var AVSF=(function(){
    if(K.key!=='none'){cv.width=w; cv.height=h; K.key='none'; K.last={edges:[],scale:m.a,dpr:dpr};}
    return;}
   var d=path.getAttribute('d'), key=[w,h,m.a.toFixed(4),m.e.toFixed(1)-sr.left,m.f.toFixed(1)-sr.top,rd.aura.level.toFixed(5),
-   rd.bands.insideOut.map(function(e){return e.k+':'+e.t.toFixed(5);}).join(),rd.lit.map(function(v){return v.toFixed(4);}).join(),d.length].join('|');
+   rd.bands.insideOut.map(function(e){return e.k+':'+e.t.toFixed(5);}).join(),rd.lit.map(function(v){return v.toFixed(4);}).join(),(rd.weights||[]).map(function(v){return v.toFixed(4);}).join(),K.soft?1:0,d.length].join('|');
   if(key===K.key)return; K.key=key;
   if(cv.width!==w||cv.height!==h){cv.width=w; cv.height=h;}
   var X=cv.getContext('2d'); X.setTransform(1,0,0,1,0,0); X.clearRect(0,0,w,h);
@@ -121535,14 +121658,35 @@ var AVSF=(function(){
   hideOld(true);
   var edges=bands(rd.bands), O=document.createElement('canvas'); O.width=w; O.height=h;
   var Q=O.getContext('2d');
+  /* THE GLOW IS THE REAL WEIGHT. weights is auricField's own: the seat's open to
+     the fourth, crown-ward boosted, over the sum, so the dominant seat is the
+     largest. Each band's own light is its weight over the largest, and its halo
+     is that squared, so the dominant seat glows most and the others in
+     proportion, and a seat with no weight (Sofia's dark Crown) has no halo at
+     all. The band's own alpha still rides charLit, the dark seat dimmer. */
+  var wts=rd.weights||[], wmax=Math.max.apply(null,wts.concat([0])), Tpx=edges.length?edges[edges.length-1].c*px:0;
+  var blurCore=K.soft?Math.max(1.2*dpr,.04*Tpx):.7*dpr, blurHalo=Math.max(3*dpr,.22*Tpx), glow=[], core=[], halo=[];
   edges.forEach(function(e){
+   var wn=wmax>0?clamp((wts[e.k]||0)/wmax,0,1):0, lit=rd.lit[e.k];
+   glow[e.k]=wn; core[e.k]=clamp((.3+.5*lit)*(.45+.55*wn),0,1); halo[e.k]=clamp(.5*wn*wn*(.35+.65*lit),0,1);});
+  /* one band, alone, cut from the outline: its stroke minus the body and the bands inside it */
+  function cut(e){
    Q.setTransform(1,0,0,1,0,0); Q.clearRect(0,0,w,h); Q.lineJoin='round';
    Q.globalCompositeOperation='source-over'; Q.lineWidth=e.c*2*px; Q.strokeStyle=hex(PAL_FIELD[ORDER[e.k]],1); Q.stroke(sil);
-   Q.globalCompositeOperation='destination-out'; Q.lineWidth=e.c0*2*px; Q.stroke(sil); Q.fillStyle='#000'; Q.fill(sil);
-   Q.globalCompositeOperation='source-over';
-   X.save(); X.globalAlpha=.34+.62*rd.lit[e.k]; if('filter' in X)X.filter='blur('+(.7*dpr)+'px)'; X.drawImage(O,0,0); X.restore();});
-  K.last={edges:edges, scale:m.a, dpr:dpr, unit:UNIT, T:rd.bands.T, level:rd.aura.level, shares:rd.bands.shares.share.slice(), lit:rd.lit.slice()};}
- return {UNIT:UNIT, ORDER:ORDER, bands:bands, paint:paint, off:off, get last(){return K.last;}, get canvas(){return K.cv;}};
+   /* the innermost band has c0 = 0, and a canvas ignores a line width of 0 and keeps the last one, which erased the
+      whole band: it is cut by the body's fill alone */
+   Q.globalCompositeOperation='destination-out'; if(e.c0>0){Q.lineWidth=e.c0*2*px; Q.stroke(sil);} Q.fillStyle='#000'; Q.fill(sil);
+   Q.globalCompositeOperation='source-over';}
+  /* the halos first, wide and soft, all seven, so no halo lies over another band's own light */
+  edges.forEach(function(e){
+   if(!K.soft||halo[e.k]<=.004)return; cut(e);
+   X.save(); X.globalAlpha=halo[e.k]; if('filter' in X)X.filter='blur('+blurHalo.toFixed(2)+'px)'; X.drawImage(O,0,0); X.restore();});
+  edges.forEach(function(e){
+   cut(e);
+   X.save(); X.globalAlpha=core[e.k]; if('filter' in X)X.filter='blur('+blurCore.toFixed(2)+'px)'; X.drawImage(O,0,0); X.restore();});
+  K.last={edges:edges, scale:m.a, dpr:dpr, unit:UNIT, unit0:UNIT0, width:WIDTH, T:rd.bands.T, level:rd.aura.level, shares:rd.bands.shares.share.slice(), lit:rd.lit.slice(),
+   weights:wts.slice(), glow:glow, core:core, halo:halo, blurCore:blurCore, blurHalo:blurHalo, blurred:('filter' in X)};}
+ return {set soft(v){K.soft=!!v;}, get soft(){return K.soft;}, UNIT:UNIT, UNIT0:UNIT0, WIDTH:WIDTH, ORDER:ORDER, bands:bands, paint:paint, off:off, get last(){return K.last;}, get canvas(){return K.cv;}};
 })();
 
 try{window.__at&&window.__at('ui/avstagefx.js');}catch(e){}
@@ -149431,5 +149575,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011666984"></div>
+<div id="eof" hidden data-len="011677804"></div>
 </body></html>

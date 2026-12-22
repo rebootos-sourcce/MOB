@@ -203,6 +203,10 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      }finally{RUN.dose=priorDose;relClose();}
     });
     ok(passReview.ok,tag+'v2 exact full-pass structural review and rejection controls '+JSON.stringify(passReview));
+    /* 22 December, owner ruling: "I am releasing", guided opening. The Quick release's lines and its prompt row say "I am releasing", never "letting go of". */
+    const qrStem=await p.evaluate(()=>{const at=relAt(0);const row=document.createElement('div');row.innerHTML=relPrHtml(at,relPrompt(at));
+     return {stem:C3_STEM,prompt:row.textContent,head:relStepAt(at,0).text};});
+    ok(/^I am releasing believing, perceiving, thinking, behaving, acting, and feeling that I am $/.test(qrStem.stem)&&/^I am releasing/.test(qrStem.prompt)&&/^I am releasing/.test(qrStem.head)&&!/letting go/i.test(qrStem.stem+qrStem.prompt+qrStem.head),tag+'the Quick release stem and prompt say "I am releasing" and "letting go of" appears nowhere: '+JSON.stringify(qrStem));
     // Exercise the native walker through its explicit reviewed-step seam.
     // The personalized launch remains closed; no actual provider is used.
     const fullPass=await p.evaluate(async()=>{

@@ -90,6 +90,31 @@ var REL_WELCOME=['Sit down. Put both feet on the floor.',
  'Take one deep breath. Feel what your body is doing mechanically.',
  'Keep your awareness inside your body.'];
 var OPENING=['Each line names one pattern. Repeat it in thought as it lands.'];
+/* THE GUIDED OPENING, 22 December, his words: "before that text shows up and
+   before the prompt shows up, the voice comes in, or the text comes in as
+   well, and says, okay, username, when you're ready, take a deep breath,
+   exhale, move your awareness towards the top of, inside the top of your
+   chest. To follow along and feel what comes up as you release. When you're
+   ready, let's begin." Three lines said before the prompt row and before
+   OPENING's own line. They are the first lines of the opening phase
+   (RUN.line 0 to 2), so the walker, Pause, End, Back and Next, the journal
+   and the voice all treat them as the opening already is. The name is the
+   person's first name off the profile and is dropped, with its comma, when
+   there is none. The prompt row is not drawn while one shows, the clock does
+   not run (relElapsed), and the list's time left is the whole run until the
+   first address (relNomSec). */
+function relFirstName(){
+ var n=relHelloName(); return n?String(n).split(/\s+/)[0]:'';}
+function relGuided(){
+ var nm=relFirstName();
+ return ['Okay, '+(nm?nm+'. ':'')+'When you\'re ready, take a deep breath, and exhale.',
+  'Move your awareness inside the top of your chest, to follow along and feel what comes up as you release.',
+  'When you\'re ready, let\'s begin.'].map(function(t,i){return i===0&&!nm?t.replace('Okay, When','Okay. When'):t;});}
+function relOpenAll(){return relGuided().concat(OPENING);}
+function relGuidedN(){return 3;}
+function relOpenStep(i){var a=relOpenAll();return {kind:'open',text:a[Math.min(i,a.length-1)],guided:i<relGuidedN()};}
+function relGuidedNow(){return RUN.phase==='opening'&&RUN.line<relGuidedN();}
+var REL_GX_MS=220;
 /* the book's end state, 2705, and its one sensation line that names a place,
    2355 to 2358. The fourth is his, 27 September: "keep your awareness inside
    your body ... wait for two minutes", and it hands over to the clock that
@@ -871,7 +896,7 @@ function relCur(reviewedStep){
  if(RUN.phase==='welcome'){var w=relWelcome();
   return {kind:'welcome',text:w[Math.min(RUN.line,w.length-1)]};}
  if(RUN.phase==='opening')
-  return {kind:'open',text:OPENING[Math.min(RUN.line,OPENING.length-1)]};
+  return relOpenStep(RUN.line);
  if(RUN.phase==='run')return arguments.length?relStepAt(relAt(RUN.idx),RUN.pass,reviewedStep):relStepAt(relAt(RUN.idx),RUN.pass);
  if(RUN.phase==='done'&&RUN.open)
   return {kind:'cool',text:COOLING[Math.min(RUN.cool,COOLING.length-1)]};
@@ -921,6 +946,7 @@ function relSpace(){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,RUN.pace);}
 function relWords(t){return String(t||'').trim().split(/\s+/).length;}
 function relSec(st){
  if(!st)return 0;
+ if(st.guided)return Math.max(3.5,relWords(st.text)*0.3);
  var per=RUN.spokeW>=20?RUN.spokeMs/RUN.spokeW/1000:REL_WORD_S/Math.max(0.5,RUN.pace);
  var s=relWords(st.text)*per+REL_GAP_S;
  if(st.kind==='head')s+=REL_HEAD_S;
@@ -942,7 +968,7 @@ function relSecFrom(from,reviewedStep){
     the clock, so a run's length starts at the opening line */
  var f=from||{phase:'opening',line:0,idx:0,pass:0}, s=0, i;
  if(f.phase==='welcome'||f.phase==='opening')
-  for(i=(f.phase==='opening'?f.line:0);i<OPENING.length;i++)s+=relSec({kind:'open',text:OPENING[i]});
+  for(i=(f.phase==='opening'?f.line:0);i<relOpenAll().length;i++)s+=relSec(relOpenStep(i));
  if(f.phase==='welcome'||f.phase==='opening'||f.phase==='run'){
   var i0=f.phase==='run'?f.idx:0, p0=f.phase==='run'?f.pass:0;
   for(i=i0;i<(RUN.plan||[]).length;i++){
@@ -1159,7 +1185,7 @@ function relStep(){
 function relSoon(reviewedStep){
  var reviewed=arguments.length>0;
  if(RUN.phase==='opening'){
-  if(RUN.line+1<OPENING.length)return {kind:'open',text:OPENING[RUN.line+1]};
+  if(RUN.line+1<relOpenAll().length)return relOpenStep(RUN.line+1);
   return reviewed?relStepAt(relAt(0),0,reviewedStep):relStepAt(relAt(0),0);
  }
  if(RUN.phase==='run'){
@@ -1171,11 +1197,20 @@ function relSoon(reviewedStep){
 function relListNext(idx,pass,dose){
  pass++;if(pass>=dose){pass=0;idx++;}
  return {idx:idx,pass:pass};}
-function relAdvance(){
+function relAdvance(leaving){
  if(relQuickBlocked(true))return;
  if(RUN.phase==='opening'){
+  /* a guided line eases out before the next one eases in (animation: an exit is a beat, not a cut) */
+  if(leaving!==true&&relGuidedNow()){
+   var gx=document.querySelector('.rel-card[data-ph="opening"] .rel-speak');
+   if(gx&&!gx.classList.contains('rel-gx')){
+    var gt=RUN.tok; gx.classList.add('rel-gx'); clearTimeout(RUN.timer);
+    RUN.timer=setTimeout(function(){if(gt!==RUN.tok||RUN.paused||!RUN.open)return; relAdvance(true);},REL_GX_MS);
+    return;}}
   RUN.line++;
-  if(RUN.line>=OPENING.length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.fromOpen=true;}
+  /* the guided lines are over: the clock starts here, not before */
+  if(RUN.line===relGuidedN()){RUN.t0=Date.now();RUN.pauseAt=0;RUN.pausedMs=0;}
+  if(RUN.line>=relOpenAll().length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.fromOpen=true;}
   return relStep();}
  if(RUN.phase==='run'){
   var next=relListNext(RUN.idx,RUN.pass,RUN.dose);
@@ -1422,7 +1457,7 @@ function relRunDialSync(){
    is where the summary appears.
    ============================================================ */
 function relElapsed(){
- if(!RUN.t0)return 0;
+ if(!RUN.t0||relGuidedNow())return 0;
  var end=RUN.tEnd||(RUN.paused&&RUN.pauseAt?RUN.pauseAt:Date.now());
  return Math.max(0,(end-RUN.t0-(RUN.pausedMs||0))/1000);}
 function relSettleLeft(){
@@ -2731,7 +2766,7 @@ function relTone(){
  if(RUN.phase==='welcome'||RUN.phase==='opening'){fade=0;
   if(RUN.phase==='welcome'){var w=relWelcome();
    for(i=RUN.line;i<w.length;i++)fade+=relSec({kind:'welcome',text:w[i]});}
-  for(i=(RUN.phase==='opening'?RUN.line:0);i<OPENING.length;i++)fade+=relSec({kind:'open',text:OPENING[i]});}
+  for(i=(RUN.phase==='opening'?RUN.line:0);i<relOpenAll().length;i++)fade+=relSec(relOpenStep(i));}
  bedFollow(hz, at.ch[2]==='truth'?BED_ALPHA:BED_THETA, fade, RUN.speed*REL_GLIDE);
  bedVolume(relAudioVolume('toneVolume'));}
 /* THE SWITCH, and it is the account page's own switch, so one control has one
@@ -3292,6 +3327,7 @@ function relPopCss(){return [
  '.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{position:absolute;left:0;top:237px;width:798px;height:258px;margin:0;z-index:0}',
  /* THE INTRO TAKES THE FIRST LIVE LINE'S SLOT, 21 December, his words: "that I'm letting go of, as you can see, is overlapping. That's a bug." The stage had no slot, so the centred intro sat on the pinned prompt. Same box, size and weight as a live line, so the list begins with no jump. */
  '.rel-card[data-ph="opening"] .rel-stage{position:absolute;left:0;top:237px;width:798px;height:258px;min-height:0;margin:0;padding:0 139px;box-sizing:border-box;z-index:0}',
+ '.rel-card[data-ph="opening"] .rel-stage>.rel-speak.rel-gx{opacity:0;transition:opacity var(--t-element) var(--ease-in)}',
  '.rel-card[data-ph="opening"] .rel-stage>.rel-speak{margin:0;font-size:24px;line-height:1.3334;font-weight:500;color:#1B1714;max-width:none;animation:relIn var(--t-element) var(--ease-out)}',
  '.rel-fs .rel-cr{--ch:258px;height:258px}',
  '.rel-card #relft{position:absolute;left:0;top:524px;width:100%;height:120px}',
@@ -5180,7 +5216,7 @@ function relChipsHtml(at,pr){
  return REL_SIX.map(function(w,i){
   return (i?'<i class="rel-dt" aria-hidden="true"></i>':'')+'<span class="rel-chip'+(i===lit?' on':(lit>=0&&i>lit?' next':''))+'">'+esc(w)+'</span>';}).join('');}
 function relPrHtml(at,pr){
- return '<span class="rel-prh" aria-hidden="true">'+(pr.truth?'And now, reframe.':'I am letting go of')+'</span>'
+ return '<span class="rel-prh" aria-hidden="true">'+(pr.truth?'And now, reframe.':'I am releasing')+'</span>'
   +'<div class="rel-chips" aria-hidden="true">'+relChipsHtml(at,pr)+'</div>'
   +'<b class="rel-sr">'+esc(pr.text)+'</b><span class="rel-sr">'+esc(pr.half)+'</span>';}
 function relChipSync(at,pr){
@@ -5264,7 +5300,7 @@ function relRender(){
   out=relShell({ph:'opening',col:col0,foot:endBtn,
    rails:relRails(cts0,null,false),
    pre:'<div id="relhd">'+relAddrRow(at1,sq1)+'</div>'
-    +'<div class="rel-pr in" id="relpr" data-k="'+esc(pr0.half)+'">'+relPrHtml(at1,pr0)+'</div>',
+    +(relGuidedNow()?'':'<div class="rel-pr in" id="relpr" data-k="'+esc(pr0.half)+'">'+relPrHtml(at1,pr0)+'</div>'),
    body:'<div class="rel-stage"><div class="rel-speak">'+esc(st.text)+'</div></div>'
     +'<div id="relft">'+relRunDial()+'</div>'});
  } else if(RUN.phase==='run'){

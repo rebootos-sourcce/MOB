@@ -2206,7 +2206,7 @@ g('20 \u00b7 the pattern catalog');
     because a test that reads the list it checks passes on any list. */
  const SIX=['believing','perceiving','thinking','behaving','acting','feeling'];
  ok(C3_VERB.join()===SIX.join(),'the channels are his six, in his order, got '+C3_VERB.join(', '));
- ok(C3_STEM==='I am letting go of believing, perceiving, thinking, behaving, acting, '
+ ok(C3_STEM==='I am releasing believing, perceiving, thinking, behaving, acting, ' /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
    +'and feeling that I am ','the release stem carries the six and nothing else');
  ok(C3_TRUTH==='I now embody the truth that I am ','the truth stem is verbatim');
  /* one list and one stem. The second roster and its stem were retired rather
@@ -2312,7 +2312,7 @@ g('20 \u00b7 the pattern catalog');
   if(!n)return;
   ['Rlimit','Llimit'].forEach(ch=>{
    const L=relLine(n,ch,0);
-   ok(L&&!L.truth&&L.text.indexOf('I am letting go of believing, perceiving, thinking, '
+   ok(L&&!L.truth&&L.text.indexOf('I am releasing believing, perceiving, thinking, ' /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
      +'behaving, acting, and feeling that I am ')===0,
     'a '+ch+' line at '+what+' runs all six channels: '+(L&&L.text));});
   ['Rtruth','Ltruth'].forEach(ch=>{

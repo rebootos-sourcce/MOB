@@ -156,7 +156,7 @@ const LINES=['Find a place calm and quiet.',
     rails:[].slice.call(document.querySelectorAll('#rel .rel-rh b')).map(function(e){return e.textContent;}),
     addr:(document.querySelector('#rel .rel-addr')||{}).textContent, q:!!document.querySelector('#rel .rel-addr .rel-q[data-tip]'),
     clock:[(document.getElementById('relel')||{}).textContent,(document.getElementById('relleft')||{}).textContent]};});
-  ok(r5.h==='I am letting go of'&&r5.hs==='16px 700','the prompt, "I am letting go of", 16 px bold (700 in the comp): '+JSON.stringify([r5.h,r5.hs]));
+  ok(r5.h==='I am releasing'&&r5.hs==='16px 700','the prompt, "I am releasing", 16 px bold (700 in the comp): '+JSON.stringify([r5.h,r5.hs])); /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
   ok(r5.six===6&&r5.on.length===1&&r5.on[0]==='thinking'&&r5.onBg==='rgb(209, 71, 67)','six words and the one being read is lit by a red drop, #D14743: '+JSON.stringify([r5.six,r5.on,r5.onBg]));
   ok(r5.ink==='rgb(27, 23, 20)'&&r5.grey!==r5.ink,'the words before it are ink, the ones after grey: '+JSON.stringify([r5.ink,r5.grey]));
   ok(r5.pinH==='1px'&&parseFloat(r5.pinW)<=600,'the pin line under the prompt is 1 px and no wider than 560: '+JSON.stringify([r5.pinH,r5.pinW]));

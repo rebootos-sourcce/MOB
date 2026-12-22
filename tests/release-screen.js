@@ -101,7 +101,7 @@ require('./net.js').guardBrowser(browser);
 
   /* 2. the prompt is pinned, on the opening and on the list */
   for(const ph of ['opening','run']){
-   const p2=await ev(page,ph=>{relTicker(false); RUN.phase=ph; RUN.line=0; RUN.idx=0; RUN.pass=1; RUN.paused=true; relRender();
+   const p2=await ev(page,ph=>{relTicker(false); RUN.phase=ph; RUN.line=ph==='opening'&&typeof relGuidedN==='function'?relGuidedN():0; /* CHANGED 22 December, owner ruling: the guided opening comes first and has no prompt row, so the opening is measured on the intro line after it */ RUN.idx=0; RUN.pass=1; RUN.paused=true; relRender();
     var pr=document.getElementById('relpr'), sc=document.getElementById('relsc');
     if(!pr||!sc)return {pr:!!pr,sc:!!sc};
     var y0=pr.getBoundingClientRect().top; sc.scrollTop=sc.scrollHeight;
@@ -110,15 +110,52 @@ require('./net.js').guardBrowser(browser);
      text:pr.textContent};},ph);
    ok(p2.pr&&p2.sc&&!p2.inside,ph+': the prompt is outside the part that scrolls: '+JSON.stringify(p2));
    ok(p2.moved===0,ph+': and it does not move when that part scrolls, moved '+p2.moved+'px'+(p2.scrolls?'':' (nothing to scroll)'));
-   ok(/letting go of believing, perceiving, thinking, behaving, acting, and feeling/.test(p2.text||''),ph+': it is the six channel prompt: '+p2.text);}
+   ok(/I am releasing believing, perceiving, thinking, behaving, acting, and feeling/.test(p2.text||'')&&!/letting go/.test(p2.text||''),ph+': it is the six channel prompt, "I am releasing": '+p2.text);} /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
   await page.evaluate(()=>{var sc=document.getElementById('relsc'); if(sc)sc.scrollTop=0;});
   /* 2b. the intro line has its own slot: it touches neither the pinned prompt, the address row nor the foot. 21 December, owner: "is overlapping. That's a bug." */
-  {const o=await ev(page,()=>{relTicker(false); RUN.phase='opening'; RUN.line=0; RUN.idx=0; RUN.pass=0; RUN.paused=true; relRender();
+  {const o=await ev(page,()=>{relTicker(false); RUN.phase='opening'; RUN.line=typeof relGuidedN==='function'?relGuidedN():0; RUN.idx=0; RUN.pass=0; RUN.paused=true; relRender();
    const R=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {t:r.top,b:r.bottom,l:r.left,r:r.right};};
    return {speak:R('#rel .rel-stage>.rel-speak'),pr:R('#relpr'),chips:R('#relpr .rel-chips'),hd:R('#relhd'),foot:R('#relft'),card:R('#rel .rel-card')};});
    const hit=(a,b)=>!!(a&&b&&a.t<b.b&&a.b>b.t&&a.l<b.r&&a.r>b.l);
    ok(!!o.speak&&!hit(o.speak,o.pr)&&!hit(o.speak,o.chips)&&!hit(o.speak,o.hd)&&!hit(o.speak,o.foot),'opening: the intro line overlaps none of the prompt, its chips, the address row or the foot: '+JSON.stringify(o.speak)+' vs '+JSON.stringify(o.pr));
    ok(!!o.speak&&!!o.card&&o.speak.t>=o.card.t&&o.speak.b<=o.card.b+0.5&&o.speak.l>=o.card.l&&o.speak.r<=o.card.r+0.5,'opening: the intro line is inside the card');}
+
+  /* 2c. THE GUIDED OPENING, 22 December, owner ruling: after Begin and before the prompt row, three lines with the person's first name, in order; the prompt row is absent while one shows; the clock holds; then the row and the intro follow. */
+  {const g=await ev(page,()=>{
+    var out={steps:[],nm:(typeof relFirstName==='function'?relFirstName():null)};
+    relTicker(false); RUN.paused=true; RUN.phase='opening'; RUN.idx=0; RUN.pass=0; RUN.t0=Date.now()-90000; RUN.pauseAt=0; RUN.pausedMs=0;
+    var N=typeof relGuidedN==='function'?relGuidedN():0;
+    for(var i=0;i<N+1;i++){RUN.line=i; relRender();
+     var sp=document.querySelector('#rel .rel-stage>.rel-speak');
+     out.steps.push({i:i,text:sp?sp.textContent:null,row:!!document.getElementById('relpr'),el:relElapsed(),left:relNomSec({phase:'opening',idx:0,pass:0})});}
+    out.total=relNomSec(null);
+    out.said=typeof relGuided==='function'?relGuided():null;
+    out.attrs=Array.prototype.map.call(document.querySelectorAll('#rel [aria-label]'),function(e){return e.getAttribute('aria-label');}).join('|');
+    return out;});
+   const nm=g.nm, T=g.steps||[];
+   ok(T.length===4&&T[0].text===('Okay, '+(nm?nm+'. ':'')+'When you\'re ready, take a deep breath, and exhale.').replace('Okay, When','Okay. When'),'guided opening, first line, with the real first name ('+nm+'): '+JSON.stringify(T[0]&&T[0].text));
+   ok(T.length===4&&T[1].text==='Move your awareness inside the top of your chest, to follow along and feel what comes up as you release.'&&T[2].text==='When you\'re ready, let\'s begin.','guided opening, second and third lines, in order: '+JSON.stringify(T.map(t=>t.text)));
+   ok(T.length===4&&T.slice(0,3).every(t=>t.row===false),'the prompt row is absent while a guided line shows: '+JSON.stringify(T.map(t=>t.row)));
+   ok(T.length===4&&T[3].row===true&&/^Each line names one pattern/.test(T[3].text||''),'then the prompt row and the existing intro follow: '+JSON.stringify(T[3]));
+   ok(T.length===4&&T.slice(0,3).every(t=>t.el===0)&&T[3].el>=89,'the session clock holds at 0:00 through the guided lines and runs after them: '+JSON.stringify(T.map(t=>t.el)));
+   ok(T.length===4&&T.slice(0,4).every(t=>t.left===g.total),'the time left does not count down through the opening: '+JSON.stringify([T.map(t=>t.left),g.total]));
+   ok(!/letting go/i.test(g.attrs||''),'no aria label says "letting go": '+g.attrs);}
+  /* 2d. the real order through Begin: the first thing a started run shows is the guided line, not the prompt */
+  {const b=await ev(page,()=>{relTicker(false); clearTimeout(RUN.timer); RUN.tok++; RUN.phase='welcome'; RUN.line=0; RUN.paused=false; RUN.t0=0; relRender();
+    var begin=document.getElementById('relbegin'); if(!begin)return {nobegin:true};
+    begin.click(); clearTimeout(RUN.timer); RUN.tok++;
+    var sp=document.querySelector('#rel .rel-stage>.rel-speak');
+    var r={phase:RUN.phase,line:RUN.line,text:sp?sp.textContent:null,row:!!document.getElementById('relpr'),el:relElapsed(),kind:relCur().kind,guided:relCur().guided};
+    RUN.paused=true; return r;});
+   ok(!b.nobegin&&b.phase==='opening'&&b.line===0&&b.guided===true&&/^Okay[,.]/.test(b.text||'')&&b.row===false&&b.el===0,'Begin lands on the first guided line, no prompt row, clock at 0: '+JSON.stringify(b));}
+  /* 2e. "letting go of" is nowhere in what the Release shows or says as its prompt */
+  {const l=await ev(page,()=>{var all=[];
+    RUN.paused=true; RUN.phase='run'; RUN.idx=0; RUN.pass=0; RUN.line=0; relRender();
+    all.push(document.getElementById('relpr')?document.getElementById('relpr').textContent:'');
+    for(var i=0;i<(RUN.plan||[]).length;i++)for(var p=0;p<RUN.dose;p++){var st=relStepAt(relAt(i),p); if(st)all.push(st.text);}
+    return {bad:all.filter(function(t){return /letting go/i.test(t);}).length,n:all.length,sample:all[0]};});
+   ok(l.bad===0&&l.n>4&&/I am releasing/.test(l.sample||''),'"letting go of" appears in no release line or prompt, and the prompt says "I am releasing": '+JSON.stringify(l));}
+  await page.evaluate(()=>{RUN.phase='run'; RUN.line=0; relRender();});
 
   try{
   /* 3. the reframe in his register, rung for rung with the release */
@@ -134,8 +171,8 @@ require('./net.js').guardBrowser(browser);
   ok(r3.ref.filter(l=>l.p>0).every(l=>l.t.indexOf(r3.entries[1][(l.p-1)%r3.entries[1].length])===0),
    'a reframe pass opens on REF_ENTRY at the same rung index a release pass uses');
   ok(r3.rel.filter(l=>l.p>0).every(l=>l.t.indexOf(r3.entries[0][(l.p-1)%r3.entries[0].length])===0)
-   &&r3.rel.filter(l=>l.p===0).every(l=>/^I am letting go of believing/.test(l.t)),'and the release side keeps its own: six channels on the head, REL_ENTRY on the passes');
-  ok(r3.prompts.Reframe==='I know'&&/^I am letting go of/.test(r3.prompts.Release||''),'the reframe prompt is "I know", the release prompt the six channels: '+JSON.stringify(r3.prompts));
+   &&r3.rel.filter(l=>l.p===0).every(l=>/^I am releasing believing/.test(l.t)) /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */,'and the release side keeps its own: six channels on the head, REL_ENTRY on the passes');
+  ok(r3.prompts.Reframe==='I know'&&/^I am releasing/.test(r3.prompts.Release||'') /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */,'the reframe prompt is "I know", the release prompt the six channels: '+JSON.stringify(r3.prompts));
   const shown=await ev(page,()=>{var i=RUN.plan.findIndex(function(k){return /truth/.test(k);});
    RUN.phase='run'; RUN.idx=i; RUN.pass=2; RUN.look=false; relRender();
    return {line:(document.querySelector('#rel .rel-line')||{}).textContent||'',
