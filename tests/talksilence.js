@@ -415,7 +415,7 @@ const lostOk = p => !(p.lost || []).length;
     await p.waitForTimeout(300);
 
     /* 3. the bar, early, while it used to be up */
-    const bar1 = await p.evaluate(() => ({ on: document.getElementById('msgdock').classList.contains('on'), text: document.getElementById('status').textContent, log: MSG_LOG.length }));
+    const bar1 = await p.evaluate(() => ({ on: !!document.getElementById('msgdock'), text: document.getElementById('status').textContent, log: MSG_LOG.length }));
     ok(!bar1.on && bar1.text === '' && bar1.log === log0, 'no bar a moment after Talk: the dock is shut, #status is empty and nothing is logged: ' + JSON.stringify(bar1));
     const say1 = await p.evaluate(() => { const e = document.getElementById('micsay'); const r = e ? e.getBoundingClientRect() : { width: 999, height: 999 };
       return { text: e ? e.textContent : null, live: e ? e.getAttribute('aria-live') : null, role: e ? e.getAttribute('role') : null, w: Math.round(r.width), h: Math.round(r.height) }; });
@@ -448,7 +448,7 @@ const lostOk = p => !(p.lost || []).length;
     await shot(p, 'talk-silent-1600.png');
 
     /* 2 and 3, late, when the bar would have gone and the caption would still be up */
-    const late = await p.evaluate(() => ({ cap: (document.getElementById('stlivecap') || {}).textContent, has: !!document.getElementById('stlivecap'), on: document.getElementById('msgdock').classList.contains('on'), text: document.getElementById('status').textContent, log: MSG_LOG.length }));
+    const late = await p.evaluate(() => ({ cap: (document.getElementById('stlivecap') || {}).textContent, has: !!document.getElementById('stlivecap'), on: !!document.getElementById('msgdock'), text: document.getElementById('status').textContent, log: MSG_LOG.length }));
     ok(late.has && late.cap === '', 'the caption holds its place and has nothing in it: ' + JSON.stringify(late));
     ok(!late.on && late.text === '' && late.log === log0, 'the dock never opened and nothing was logged in nine seconds');
     ok((await p.evaluate(SEEN)).length === 0, 'no visible word Listening or Press again to stop anywhere on the page: ' + JSON.stringify(await p.evaluate(SEEN)));
@@ -499,7 +499,7 @@ const lostOk = p => !(p.lost || []).length;
 
     /* Talk again closes the microphone and the region says so */
     await pressTalk(p); await p.waitForTimeout(500);
-    const cl = await p.evaluate(() => ({ text: (document.getElementById('micsay') || {}).textContent, listen: ST_LISTEN, on: document.getElementById('msgdock').classList.contains('on') }));
+    const cl = await p.evaluate(() => ({ text: (document.getElementById('micsay') || {}).textContent, listen: ST_LISTEN, on: !!document.getElementById('msgdock') }));
     ok(cl.text === 'Microphone closed.' && !cl.listen && !cl.on, 'pressing Talk again closes it and the hidden region says so, still with no bar: ' + JSON.stringify(cl));
     ok(!p.errs.length && lostOk(p), 'no page errors, and every stand-in result reached a live recogniser: ' + p.errs.join(' | ') + JSON.stringify(p.lost || []));
     await p.cx.close();
@@ -600,12 +600,12 @@ const lostOk = p => !(p.lost || []).length;
     await r.evaluate(() => stMic());
     await r.waitForFunction(() => __mic.live() && !ST_HUSH, null, { timeout: 8000 }).catch(() => {});
     await r.waitForTimeout(300);
-    const d0 = await r.evaluate(() => ({ on: document.getElementById('msgdock').classList.contains('on'), log: MSG_LOG.length }));
+    const d0 = await r.evaluate(() => ({ on: !!document.getElementById('msgdock'), log: MSG_LOG.length }));
     ok(!d0.on, 'Talk alone opens no dock: ' + JSON.stringify(d0));
     await r.evaluate(() => __mic.err('audio-capture')); await r.waitForTimeout(400);
-    const d1 = await r.evaluate(() => ({ on: document.getElementById('msgdock').classList.contains('on'), text: document.getElementById('status').textContent, kind: document.getElementById('status').getAttribute('data-kind'),
+    const d1 = await r.evaluate(() => ({ on: !!document.getElementById('failmark'), text: document.getElementById('status').textContent, kind: document.getElementById('status').getAttribute('data-kind'),
       keep: !!document.getElementById('msgkeep'), last: MSG_LOG[MSG_LOG.length - 1] }));
-    ok(d1.on && /No microphone was found/.test(d1.text) && d1.kind === 'fail' && d1.last && d1.last.kind === 'fail', 'a microphone that is not there is still said, in the dock, as a failure, and logged: ' + JSON.stringify({ on: d1.on, text: d1.text, kind: d1.kind }));
+    ok(d1.on && /No microphone was found/.test(d1.text) && d1.kind === 'fail' && d1.last && d1.last.kind === 'fail', 'a microphone that is not there is still said as a failure, marked on its control, and logged: ' + JSON.stringify({ on: d1.on, text: d1.text, kind: d1.kind }));
     ok((await r.evaluate(() => (document.getElementById('micsay') || {}).textContent)) === 'Microphone closed.', 'and the hidden region says the microphone closed');
     await r.cx.close();
   }

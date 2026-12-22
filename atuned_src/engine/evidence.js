@@ -987,6 +987,8 @@ function srcNoise(text){
     before normMap, the same order stMicNoise uses, so a real word that
     happens to use an asterisk never reaches the strip at all. */
  if(t.indexOf('*')>=0)return false;
+ /* a number on its own answers CQ's "How many lines?" (ui/hub.js) */
+ if(/^\s*\d{1,4}[.!]?\s*$/.test(t))return false;
  var s=normMap(t).s.trim();
  if(!s)return true;
  if(SRC_NOISE_YES.test(s))return false;
@@ -1015,6 +1017,10 @@ function srcEcho(text,line,mine){
  var a=normMap(String(text||'')).s.trim(), b=normMap(String(line||'')).s.trim(), m=normMap(String(mine||'')).s.trim();
  if(!a||!b)return false;
  var aw=a.split(' '), bw=b.split(' ');
+ /* PICKING ONE OF THE CHOICES IS AN ANSWER, 22 December: "keep going, or
+    talk about your boss?" then "your boss" was dropped as her echo. A part
+    (under three fifths) of an either or question said back is his. */
+ if(aw.length<bw.length*0.6&&(String(line||'').match(/[^.!?]*\bor\b[^.!?]*\?/gi)||[]).some(function(q){return (' '+normMap(q).s.trim()+' ').indexOf(' '+a+' ')>=0;}))return false;
  if(aw.length>=2&&(' '+b+' ').indexOf(' '+a+' ')>=0&&!(m&&(' '+m+' ').indexOf(' '+a+' ')>=0))return true;
  if(aw.length<3)return false;
  /* A WORD IS MATCHED NO MORE TIMES THAN THE LINE SAYS IT, 4 December. This

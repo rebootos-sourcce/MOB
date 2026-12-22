@@ -586,7 +586,7 @@ function ritPlanOnce(q,days,msg){
  if(!days.length){status('That day has gone, so it cannot be set. Nothing changed.','fail'); return false;}
  var k=ritKey(q.steps), cur=ritPlans().filter(function(p){return ritKey(p.steps)===k&&ritActive(p,today);})[0];
  if(cur){var add=days.filter(function(d){return !ritCovers(cur,d);});
-  if(!add.length){status(ritName(q.steps)+' is already set on '+(days.length===1?'that day':'those days')+'. Nothing changed.'); return false;}
+  if(!add.length){status(ritName(q.steps)+' is already set on '+(days.length===1?'that day':'those days')+'. Nothing changed.','warn'); return false;}
   return ritWrite(function(plans){
    var p=plans.filter(function(x){return x.id===cur.id;})[0]; if(!p)throw new Error('gone');
    p.ex=(p.ex||[]).concat(add.filter(function(d){return (p.ex||[]).indexOf(d)<0;})).sort(function(a,b){return a-b;});
@@ -626,7 +626,7 @@ function ritSchedStop(id,msg){
 function ritSchedOnce(id,d,nm){
  var today=ritToday0(), r=ritSchedOf(id); if(!r)return false;
  if(d<today){status('That day has gone, so it cannot be set. Nothing changed.','fail'); return false;}
- if(ritSchedCovers(r,d)){status(nm+' is already set on that day. Nothing changed.'); return false;}
+ if(ritSchedCovers(r,d)){status(nm+' is already set on that day. Nothing changed.','warn'); return false;}
  return ritSchedWrite(function(rows){
   var x=rows.filter(function(y){return y.id===id;})[0]; if(!x)throw new Error('gone');
   x.ex=(x.ex||[]).concat([d]).sort(function(a,b){return a-b;});

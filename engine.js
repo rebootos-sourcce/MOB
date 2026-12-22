@@ -8195,19 +8195,19 @@ const AXCARD=[
  {ax:'Disgust', num:'04', cop:'Acceptance', addr:'Sacral and dermis, front to back',
   track:'Things are not as they should be.',
   rel:'in rejection. I am letting go of the recoil at this address. I am letting go of the standard that makes reality wrong.',
-  inst:'What is here is what is here. I can be present with what is present without contracting. I can engage without rejection. The dermis is warm and open.'},
+  inst:'What is here is what is here. I can be present with what is present without contracting. I can engage without rejection. I am warm and open.'},
  {ax:'Apathy', num:'07', cop:'Joy', addr:'Shoulder girdle and throat',
   track:'What is the point.',
   rel:'in apathy. I am letting go of the collapsed will at this address. I am letting go of the question that assumes the answer is nothing.',
-  inst:'My will is active and available. My shoulders are open and lifted. My throat is clear. The point is here. It has always been here. I can feel it moving through me right now.'},
+  inst:'My will is active and available. I am open and upright. My voice is clear. The point is here. It has always been here. I can feel it moving through me right now.'},
  {ax:'Shock', num:'08', cop:'Anticipation', addr:'Dermis, the full skin surface',
   track:'This should not be happening.',
   rel:'in shock. I am letting go of the bracing at the surface. I am letting go of the record that says reality must always be a threat.',
-  inst:'My skin is warm. The surface is open. What is happening can be met without recoil. I am ready for what comes. My nervous system can be curious rather than alarmed.'},
+  inst:'I am warm. I am open. What is happening can be met without recoil. I am ready for what comes. My nervous system can be curious rather than alarmed.'},
  {ax:'Sad', num:'09', cop:'Happy', addr:'Inferior anterior cardiac nerves',
   track:'I cannot have what I want.',
-  rel:'in sadness. I am letting go of the weight at the inferior heart. I am letting go of the old flags that were never updated. I am letting go of the version of the future that was set in stone at an earlier age.',
-  inst:'What I have is real. What is here now is enough to work with. The cardiac plexus at the top of my heart is open. Joy is available. I can feel what is good in what is present right now.'},
+  rel:'in sadness. I am letting go of the weight at this address. I am letting go of the old flags that were never updated. I am letting go of the version of the future that was set in stone at an earlier age.',
+  inst:'What I have is real. What is here now is enough to work with. Joy is available. I can feel what is good in what is present right now.'},
  /* SURPRISE, THE TENTH, 29 November. Surprise is a real axis (CODE_EMOTION,
     the intake, affirm.js, CHILD with its opposite Readiness at the upper
     chest and back) and no card covered it, so Panic, Oversensitivity and
@@ -8222,18 +8222,18 @@ const AXCARD=[
     the printed deck runs 01 to 09. */
  {ax:'Surprise', num:'10', cop:'Readiness', addr:'Upper chest and back', ai:true,
   track:'I did not see this coming.',
-  rel:'startled. I am letting go of the brace across the upper chest and back. I am letting go of the rule that I must see everything before it arrives.',
-  inst:'My shoulders drop. My breath reaches the top of my chest. What arrives can land without a brace. The upper back is steady. I am ready for what I did not plan.'},
+  rel:'startled. I am letting go of the brace at this address. I am letting go of the rule that I must see everything before it arrives.',
+  inst:'I am at ease. My breath is full. What arrives can land without a brace. I am steady. I am ready for what I did not plan.'},
  /* unmatched: no axis in the engine sits at these two addresses under these
     names. kept, marked, and never merged into a neighbour. */
  {ax:null, un:'Receiving blocked', num:'05', cop:'Gratitude', addr:'Inferior anterior heart',
   track:'I am too small to be seen.',
   rel:'closed to receiving. I am letting go of the smallness at this address. I am letting go of the belief that what is present cannot be for me.',
-  inst:'I am large enough to receive what is present. What is here is here for me. I can take in what is offered without diminishing it or deflecting it. The heart is open to receive.'},
+  inst:'I am large enough to receive what is present. What is here is here for me. I can take in what is offered without diminishing it or deflecting it. I am open to receive.'},
  {ax:null, un:'Grief', num:'06', cop:'Renewal', addr:'Centre chest, bilateral, lung influence',
   track:'I cannot move forward.',
   rel:'in grief. I am letting go of the weight at this address. I am letting go of the hold on what was or what never came to be.',
-  inst:'I can move forward from here. What was, was. What is, is. The loss is real and the life continues. My chest can expand fully. I can breathe the present moment.'}];
+  inst:'I can move forward from here. What was, was. What is, is. The loss is real and the life continues. I have room to expand fully. I can breathe the present moment.'}];
 
 /* how the protocol is run, the owner's five steps plus the bilateral note */
 const CARD_STEP=[
@@ -8528,7 +8528,7 @@ const C3_SHORT={
     {s:'strong without force',w:'strong'},{s:'free to rest',w:'free'},'patient','direct',
     'upright','present',{s:'sure of my footing',w:'footing'},'able','enough','composed'],
  f:['safe','supported','grounded','held','here','whole','enough',{s:'at rest',w:'rest'},
-    'welcome',{s:'breathing freely',w:'breathing'},{s:'home in my body',w:'home'},
+    'welcome',{s:'breathing freely',w:'breathing'},{s:'home in myself',w:'home'},
     'connected',{s:'cared for',w:'cared'},'loved','received','steady']};
 /* what the mark on a generated line says on hover and tap */
 const C3_GEN_TIP='SeaQ wrote this line from the card\'s own rules. Lines without the mark are printed on the card.';
@@ -8541,7 +8541,28 @@ const C3_GEN_TIP='SeaQ wrote this line from the card\'s own rules. Lines without
    the hash moves and this does not. Bump it with any change to a C3_ table,
    a printed card or the generator that changes a sentence, and re-pin the
    hash in that test in the same commit. */
-const C3_GEN_V=5;
+const C3_GEN_V=6;
+
+/* THE PERSON NAMES THE PLACE, NEVER THE SOFTWARE, 22 December, owner: "We want the user to identify the location
+   first. We don't want the software to tell them. It's self-reporting. And then we just guide them." The places
+   are read off their own story and their own answers to "Where do you feel it?" (entry.placed), in their words.
+   Matched as a phrase, never a bare word, so "back to work", "the head of the team" and "has my back" name none. */
+function storyPlaces(text,placed){
+ var t=String(text||'').toLowerCase().replace(/pain in the neck/g,''), found=[], out=[];
+ var SIDE='(?:(?:lower|upper|left|right) )?';
+ var FELT='(?:lower back|upper back|solar plexus|shoulders?|chest|stomach|belly|abdomen|jaw|neck|throat|gut|spine|hips|pelvis|lungs|ribs|diaphragm|forehead|scalp)';
+ var IDIOM='(?:head|back|heart|hands|face|arms|legs|feet|knees|eyes|skin)';
+ var NOT='(?! (?:of|says?|tells?|told|feeling|instinct)\\b)';
+ [ '\\bmy (?:(?:own|whole|poor|tight|tense) )?('+SIDE+FELT+')\\b'+NOT,
+   '\\b(?:in|into|across|down|through|around) (?:the|a) (?:(?:tight|tense) )?('+SIDE+FELT+')\\b'+NOT,
+   '\\b(?:tight|tense|clenched|knotted|aching|hunched) ('+SIDE+FELT+')\\b',
+   '\\b(?:in|across|through) my (?:whole )?('+SIDE+'(?!hands\\b|eyes\\b|face\\b)'+IDIOM+')\\b(?! of\\b)',
+   '\\bmy ('+IDIOM+') (?:(?:is|goes|go|gets|get|feels|feel) )?(?:tight|heavy|numb|tense|hurt|ach|clench|pound|rac|shak|trembl|sink|churn|burn|freez|lock)'
+ ].forEach(function(p){var re=new RegExp(p,'g'), m; while((m=re.exec(t)))found.push({at:m.index,w:m[1]});});
+ found.sort(function(a,b){return a.at-b.at;});
+ (placed||[]).forEach(function(r){if(r&&typeof r.w==='string'&&r.w)found.push({w:r.w.toLowerCase()});});
+ found.forEach(function(f){if(out.indexOf(f.w)<0)out.push(f.w);});
+ return out;}
 
 function c3Ent(e){return typeof e==='string'?{s:e,w:e}:e;}
 function c3Words(t){return String(t||'').toLowerCase().match(/[a-z]+/g)||[];}
@@ -8594,11 +8615,12 @@ function c3AxOf(a){
  return {key:'ax:'+(a.ax||a.un), nm:'letting go card, axis '+a.num, v:1, ax:a.ax,
   txt:a.rel+' '+a.inst};}
 /* one generated pair at one position, or null. Pure. */
-function c3Gen(n,cd,pole,i){
+function c3Gen(n,cd,pole,i,places){
  var P=c3Plan(cd,pole)[i]; if(!P||!n)return null;
  var h=c3Seed(n)+i, e=P.e, bi=P.b;
  var bodies=(C3_SEATBODY[n.b]||{})[pole]||C3_POLE[pole==='f'?1:0].body.slice(0,2);
- var body=bodies[h%bodies.length];
+ /* only a place the person named (storyPlaces); the seat's own list is never said */
+ var body=places&&places.length?places[h%places.length]:null;
  var tg=[]; (C3_CARDTH[cd.key]||['overwhelm']).forEach(function(t){tg=tg.concat(C3_TRIG[t][pole]);});
  /* a stride of seven, so the lines either side of one never share its trigger */
  var trig=tg[(h*7)%tg.length];
@@ -8612,9 +8634,10 @@ function c3Gen(n,cd,pole,i){
  /* the truth's frame steps by r, the place in an arc word's run; off the
     arc r is 0 and the frame is the band's, as it always was */
  var tru=P.t?P.t.s+'.'
-  :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
+  :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'.'+(body&&C3_EASE[body]?' My '+body+' '+C3_EASE[body]+'.':'');
  /* ONE CLAUSE PER LINE, 21 December, his words: "There should never be a comma and anything after it." The identity tail (C3_IDENT) is no longer read. */
- return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+'.',
+ /* A BODY PLACE ONLY WHEN THE PERSON NAMED IT, 22 December, owner: storyPlaces. */
+ return {rel:C3_STEM+mod+e.s+(body?' in my '+body:'')+' '+trig+'.',
   tru:C3_TRUTH+tru, track:null, src:'SeaQ, from the '+cd.nm, split:true,
   ai:true, gen:true, aitip:C3_GEN_TIP};}
 
@@ -8624,7 +8647,7 @@ function c3Gen(n,cd,pole,i){
    a constructed one. It was written inside the games, which made the
    release, the one surface that spends allowance, the only surface that
    could not say what it was running. Pure: an address in, sentences out. */
-function addrLine(n,pole,i){
+function addrLine(n,pole,i,places){
  if(!n)return null;
  var ax=n.cf, p=(pole==='f')?'f':'m';
  var d=cardDepth(ax,p), j=Math.abs(i|0)%C3_SIDE, g, top;
@@ -8635,7 +8658,7 @@ function addrLine(n,pole,i){
      (THE ARC, above), where the fall is generated above him. top is a whole
      number of printed cards from zero, so the fallback is still j%d. */
   top=c3Top(d,ax);
-  if((j<top||j>=top+d)&&(g=c3Gen(n,c3CardOf(CARD_BY[ax],p),p,j)))return g;
+  if((j<top||j>=top+d)&&(g=c3Gen(n,c3CardOf(CARD_BY[ax],p),p,j,places)))return g;
   var l=cardLine(ax,p,j%d);
   /* split: the printed cards say different things on the two sides, so both
      sides have to be run. */
@@ -8645,7 +8668,7 @@ function addrLine(n,pole,i){
  /* the axes card's one statement is the top position, both sides, which on
     an arc is the peak at 29 with the fall generated above it; every other
     position is generated, so a dose no longer says it alone */
- if(a&&j!==c3Top(1,ax)&&(g=c3Gen(n,c3AxOf(a),p,j)))return g;
+ if(a&&j!==c3Top(1,ax)&&(g=c3Gen(n,c3AxOf(a),p,j,places)))return g;
  /* the axes card is one statement run bilaterally, and its install is written
     out on the card. Synthesising a truth from the coherent pole produced
     "that I am worth", which is not a sentence the owner wrote or would. */
@@ -8671,8 +8694,8 @@ function addrLine(n,pole,i){
    right side is the masculine pole and the left the feminine, which is how
    the printed cards label the same split. The line index is the position on
    the card, so a rerun of the same key is the same sentence. */
-function relLine(n,chan,line){
- var c=String(chan||''), L=addrLine(n,c.charAt(0)==='L'?'f':'m',line);
+function relLine(n,chan,line,places){
+ var c=String(chan||''), L=addrLine(n,c.charAt(0)==='L'?'f':'m',line,places);
  if(!L)return null;
  var truth=/truth$/.test(c);
  return {text:truth?L.tru:L.rel, truth:truth, src:L.src, ai:!!L.ai,
@@ -8740,7 +8763,7 @@ var RELEASE_SAY={
  "Separation":"I feel separate around {t}.",
  "Martyrdom":"I\u2019m playing the martyr around {t}.",
  "Longing":"I\u2019m longing for {t}.",
- "Closed Heart":"My heart is closed around {t}.",
+ "Closed Heart":"I\u2019m closed around {t}.",
  "Manipulative Kindness":"I\u2019m being kind to manipulate around {t}.",
  "Blame":"I\u2019m blaming {t}.",
  "False Love":"I\u2019m giving false love around {t}.",
@@ -10265,6 +10288,7 @@ var UNPACK_BASE={
  'talk test':'Talk test sends one fixed sentence to the model behind SeaQ and plays the answer, so you can hear it is working.',
  'plain model':'Plain model asks the model hello, can you hear me, with no rules and no checks around it.',
  'with rules':'With rules asks the same hello under the safety rules alone, with no claims check.',
+ 'delete story':'Delete story takes this story off your record, with the charge it added, after one question.',
  'full route':'Full route sends I feel tight in my chest when she goes quiet through the same path Talk uses, every check on.',
  'tt:status':'Status is the number the server answered with: 200 means it worked, and 400 or more means it said no.',
  'tt:time':'Time is how long the answer took to come back, in thousandths of a second.',
@@ -25635,7 +25659,27 @@ function vRitual(errs,i,x){
    without a rule here, so the rule now sits beside the list it extends.
    reread, 18 December, is declared here before any host writes it for that
    reason (vEntryReread, below; lexSweep, engine/relex.js). */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread'];
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread','moved'];
+/* WHAT THE COMMIT MOVED, 22 December (storyDiff, engine/sniff.js): c by
+   feeling, a by address, v and l by gate tally, each a signed amount. Missing
+   is an entry from before it was kept, and stays missing. */
+function vEntryMoved(errs,path,x){
+ if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
+ var bad=errs.length, out={};
+ vKeys(errs,path,x,['c','a','v','l']);
+ var known={c:function(k){return CHARGES.indexOf(k)>=0;}, a:function(k){return !!BY[k];},
+  v:function(k){return Object.prototype.hasOwnProperty.call(VERPMIX,k);},
+  l:function(k){return Object.prototype.hasOwnProperty.call(LEANMIX,k);}};
+ Object.keys(known).forEach(function(g){
+  if(x[g]===undefined)return;
+  if(!x[g]||typeof x[g]!=='object'||Array.isArray(x[g])){errs.push(path+'.'+g+' is not an object'); return;}
+  var o={};
+  Object.keys(x[g]).forEach(function(k){
+   if(!known[g](k)){errs.push(path+'.'+g+' may not carry '+k); return;}
+   var v=vRange(errs,path+'.'+g+'.'+k,x[g][k],-1e6,1e6);
+   if(v!==null)o[k]=v;});
+  out[g]=o;});
+ return errs.length>bad?null:out;}
 /* WHAT ONBOARDING WRITES, read off obCommit in ui/onboard.js and nowhere else:
 
      pick    which of OB_STARTS the person picked, by position, or null
@@ -25764,7 +25808,8 @@ function vEntryPlaced(errs,path,x){
   if(!K2BAND[r.seat])errs.push(rp+'.seat names no point: '+r.seat);
   else if(seen[r.seat])errs.push(rp+' repeats '+r.seat);
   if(!K2BAND[r.at])errs.push(rp+'.at names no point: '+r.at);
-  else if(r.at===r.seat)errs.push(rp+'.at is the point it was read at, which moves nothing: '+r.at);
+  /* at may be the seat itself since 22 December: a place CQ named and the person agreed to moves nothing and is
+    kept for their release lines (storyPlaces). */
   var w=vStr(errs,rp+'.w',r.w);
   if(w!==null&&!w.trim())errs.push(rp+'.w is empty');
   if(errs.length>b0)return;
@@ -25887,6 +25932,9 @@ function vEntry(errs,i,x){
  if(x.reread!==undefined){
   var rr=vEntryReread(errs,path+'.reread',x.reread,x.lex);
   if(rr)q.reread=rr;}
+ if(x.moved!==undefined){
+  var mv=vEntryMoved(errs,path+'.moved',x.moved);
+  if(mv)q.moved=mv;}
  return q;}
 /* THE RE-READ, written by lexSweep (engine/relex.js) and by nothing else: at,
    when it was last read again; n, how many times; was, the reading the commit
@@ -34427,6 +34475,51 @@ function applyStoryAddr(text,verdicts,placed){
  return {applied:touched};}
 
 /* ============================================================
+   WHAT ONE STORY ADDED, SO THAT IT CAN COME OFF AGAIN. Owner, 22 December:
+   "We don't want the wrong thing being recorded ... Go ahead and add that."
+   The charge a story writes cannot be worked out again later: applyStory
+   clamps at 0 and at 10, its calm words pull on whatever stood there, and
+   releases move the same numbers afterwards. So each commit is measured
+   where it happens (storyMark before, storyDiff after) and kept on the entry
+   as moved: c the nine feelings, a the named addresses, v and l the two gate
+   tallies. storyTakeBack subtracts exactly that, stopping at 0 and 10, and
+   returns what it did change, so handing that back to it puts it back. An entry from
+   before moved was kept is not guessed at (storyAdded). */
+function storyNow(){
+ var a={}, l={}; Object.keys(S.addr||{}).forEach(function(k){a[k]=S.addr[k];});
+ var c={}; CHARGES.forEach(function(k){c[k]=S.charge[k]||0;});
+ var v={}; Object.keys(VERPMIX).forEach(function(k){v[k]=VERPMIX[k];});
+ Object.keys(LEANMIX).forEach(function(k){if(typeof LEANMIX[k]==='number')l[k]=LEANMIX[k];});
+ return {c:c,a:a,v:v,l:l};}
+function storyDiff(was){
+ var now=storyNow(), out={};
+ ['c','a','v','l'].forEach(function(g){
+  var keys={}; Object.keys(was[g]).concat(Object.keys(now[g])).forEach(function(k){keys[k]=1;});
+  Object.keys(keys).forEach(function(k){
+   var d=(now[g][k]||0)-(was[g][k]||0);
+   if(Math.abs(d)>1e-9){(out[g]||(out[g]={}))[k]=d;}});});
+ return out;}
+function storyTakeBack(moved){
+ var was=storyNow(), m=moved||{};
+ var tidy=function(x){return Math.abs(x)<1e-9?0:x;};
+ Object.keys(m.c||{}).forEach(function(k){
+  S.charge[k]=tidy(clamp((S.charge[k]||0)-m.c[k],0,10));});
+ Object.keys(m.a||{}).forEach(function(k){
+  var x=tidy(clamp((S.addr[k]||0)-m.a[k],0,10));
+  if(x)S.addr[k]=x; else delete S.addr[k];});
+ Object.keys(m.v||{}).forEach(function(k){VERPMIX[k]=tidy(Math.max(0,(VERPMIX[k]||0)-m.v[k]));});
+ Object.keys(m.l||{}).forEach(function(k){LEANMIX[k]=tidy(Math.max(0,(LEANMIX[k]||0)-m.l[k]));});
+ return storyDiff(was);}
+/* What deleting an entry can take with it: 'kept', the record holds its share;
+   'none', it read as nothing and wrote nothing; 'unknown', it was saved before
+   the share was kept. A later re-read (lexSweep) moves the count, never the
+   charge, so the count the commit found is the one asked. */
+function storyAdded(e){
+ if(e&&e.moved)return 'kept';
+ var k=e&&e.reread&&e.reread.was?e.reread.was.imprints:(e&&e.imprints);
+ return k?'unknown':'none';}
+
+/* ============================================================
    SNIFFSTORY · THE OUTPUT CONTRACT, SNIFFER_SPEC.md SECTION 10.
 
    scanStory, parseStory and applyStory are untouched and keep their bodies and
@@ -36217,6 +36310,37 @@ function srcPlaceReady(L,text,target,o){
  var back=c.mentions>=2||c.earlier>0||c.state==='confirmed'||c.state==='supported';
  if(!back)return {ok:false, why:'the feeling has not come back yet'};
  return {ok:true, why:n+' things said, and the feeling came back'};}
+/* OR CQ TELLS THEM, ONCE IT HAS PULLED ENOUGH THREADS, 22 December, owner: "Ask them a question or two to
+   triangulate, and then once you've got a location, be like, oh, your upper left shoulder, you're carrying too much
+   responsibility. Here are the patterns." Two answered questions is the team's pick, so never on the first turn and
+   never from one sentence. The place is the seat of the heaviest named feeling in the engine's own reading of their
+   words, said in that seat's own word off C3_SEATBODY, with no side, because the reading holds none. Nothing when the
+   person already named a place: theirs is the answer. turns is their turns on this thread, asked the questions
+   answered on it. */
+var SRC_TELL_ASKS=2;
+var SRC_SEAT_NOUN={Root:'lower back',Sacral:'lower belly',Solar:'solar plexus',Heart:'chest',Throat:'throat',
+ '3rd Eye':'forehead',Crown:'scalp'};
+var SRC_TOLD_LINES={};
+function srcPlaceTell(text,turns,asked){
+ var t=String(text||'');
+ if(turns<=SRC_TELL_ASKS||asked<SRC_TELL_ASKS||srcPicture(t)<SRC_PICTURE||srcSafe(t))return null;
+ if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
+ var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
+ if(!ims.length)return null;
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[];
+ ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
+  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0)names.push(n);});
+ var w=SRC_SEAT_NOUN[top.band];
+ var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+ var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
+ SRC_TOLD_LINES[line]=1;
+ return {seat:B2K[top.band], w:w, line:line};}
+/* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
+function srcPlaceAgreed(answer){
+ var t=String(answer||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();
+ if(/\b(no|not|but|don't|doesn't|isn't|maybe)\b/.test(t))return false;
+ return /^(yes|yeah|yep|yea|it does|that fits|that does|that's it|exactly|right|correct|i think so)\b/.test(t);}
+
 /* WHAT THE ANSWERS MOVE, 5 December, the entry's placed (storyPlace, engine/
    sniff.js; vEntryPlaced, engine/schema.js). answers is each body question
    Source AI asked and the person's next turn under it, as {seat, text}: the
@@ -37858,6 +37982,8 @@ function srcNoise(text){
     before normMap, the same order stMicNoise uses, so a real word that
     happens to use an asterisk never reaches the strip at all. */
  if(t.indexOf('*')>=0)return false;
+ /* a number on its own answers CQ's "How many lines?" (ui/hub.js) */
+ if(/^\s*\d{1,4}[.!]?\s*$/.test(t))return false;
  var s=normMap(t).s.trim();
  if(!s)return true;
  if(SRC_NOISE_YES.test(s))return false;
@@ -37886,6 +38012,10 @@ function srcEcho(text,line,mine){
  var a=normMap(String(text||'')).s.trim(), b=normMap(String(line||'')).s.trim(), m=normMap(String(mine||'')).s.trim();
  if(!a||!b)return false;
  var aw=a.split(' '), bw=b.split(' ');
+ /* PICKING ONE OF THE CHOICES IS AN ANSWER, 22 December: "keep going, or
+    talk about your boss?" then "your boss" was dropped as her echo. A part
+    (under three fifths) of an either or question said back is his. */
+ if(aw.length<bw.length*0.6&&(String(line||'').match(/[^.!?]*\bor\b[^.!?]*\?/gi)||[]).some(function(q){return (' '+normMap(q).s.trim()+' ').indexOf(' '+a+' ')>=0;}))return false;
  if(aw.length>=2&&(' '+b+' ').indexOf(' '+a+' ')>=0&&!(m&&(' '+m+' ').indexOf(' '+a+' ')>=0))return true;
  if(aw.length<3)return false;
  /* A WORD IS MATCHED NO MORE TIMES THAN THE LINE SAYS IT, 4 December. This
@@ -39567,6 +39697,11 @@ function qcSorryStacked(bare){
    notSaid, so a person who wrote the word is not told it is off limits. */
 var SRC_LINE_HEAVY=['suicide','suicidal','kill yourself','kill myself','die','dying','death','dead','cancer','abuse','abused',
  'abusive','diagnosis','diagnosed','beat you','hit you','raped','assault','assaulted'];
+/* THE NEWS THAT HIT YOU IS NOT A BLOW, 22 December: "How did that news hit
+   you?" was held as violence. Only these shapes, whose subject is the news or
+   the thing and never a person, are read past; "Did he hit you?" is held. The
+   safety line (srcSafe) is a different reader and is not touched. */
+var QC_HIT_IDIOM=/\b(?:how (?:did|does|has|is) (?:that|this|it|(?:that|the|this) news) (?:hit|hitting) you|(?:that|this|it|the news) (?:sounds like it |must have )?(?:really )?hit you (?:hard|hardest)|what hit you (?:the )?(?:hardest|most|first))\b/g;
 /* disorder words, read on the friend door only (the other kinds reach them
    through rule 12's labels). A friend does not say "you have depression". */
 var SRC_LINE_DISORDER=['depression','bipolar','ptsd','adhd','ocd','borderline','narcissist','narcissistic','schizophrenia',
@@ -39938,7 +40073,10 @@ function srcVetLine(line,ctx){
    does for the v2 claims, so a good question beside it is still asked.
    Returns the kept sentences joined, '' when nothing is left. Pure. */
 var SRC_FRIEND_YOU=/^(?:you(?:'|\u2019)re|you are|you were|you felt|you feel|you seem|you sound)\s+(?:(?:really|so|very|just|still|also|all|a|an|the)\s+)*([a-z]+)/i;
-var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing','trying','allowed','right','welcome','to','for','about','like','of','by','from','still','being','having','getting','looking','listening','telling','sharing','safe','free','and','or','but'];
+var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing','trying','allowed','right','welcome','to','for','about','like','of','by','from','still','being','having','getting','looking','listening','telling','sharing','safe','free','and','or','but',
+ /* what they are doing in the conversation is not a feeling put on them: the
+    answer to "what's our topic" is "You were talking about your boss" */
+ 'talking','saying','asking','discussing','describing','dealing','venting','wondering','working'];
 function srcFriendCut(line,text){
  var said=qcSaid(String(text||'')), out=[];
  (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).forEach(function(x){
@@ -40031,6 +40169,8 @@ function srcVetLineAt(line,ctx){
  var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY))
   .concat(kind==='friend'?qcFind(nb,SRC_LINE_DISORDER).concat(qcFind(nb,SRC_JUDGE)):[]));
  if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
+ if(pat.indexOf('hit you')>=0&&!qcFind(nb.replace(QC_HIT_IDIOM,' '),['hit you']).length)
+  pat=pat.filter(function(w){return w!=='hit you';});
  add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
@@ -40671,6 +40811,25 @@ function srcBriefCut(t,max){
  if(t.length<=max)return t;
  var c=t.slice(0,max),i=c.lastIndexOf(' ');
  return (i>0?c.slice(0,i):c).replace(/[\s,;:.]+$/,'');}
+/* OLD ENTRIES ARE NOT TODAY, 22 December, the owner: "it's still acting
+   stupid ... not listening". Up to three past entries rode on every turn,
+   undated, so the model said "you mentioned your boss" about an argument from
+   another day. A past entry now travels only when the words he is saying now
+   touch it, or he asks about what he said before, and it carries its date.
+   Pure: a content word shared between the two, or an asking phrase. */
+var SRC_BRIEF_STOP=' the and but for you your yours with that this these those was were have has had not are from they them their she her hers him his its our out off all any some because been being will would could should can did does doing done get got getting going gone want wanted know knew think thought feel felt feeling today tonight tomorrow yesterday night morning day week month time lot thing things stuff bit kind make made take took keep kept back again still also too much more most now just like really very about into over under then than when what who whom why how where here there one two said say says saying tell told talk talking ask asked asking question questions something anything nothing everything someone people last first next even only well yeah yes okay dont cant wont didnt doesnt isnt wasnt ive youre thats whats hes shes theyre gonna wanna after before other same another always never badly good bad fine ';
+function srcBriefWords(t){
+ var out=[];
+ String(t==null?'':t).toLowerCase().replace(/['\u2019]/g,'').split(/[^a-z0-9\u00c0-\u024f]+/).forEach(function(w){
+  if(w.length<3||SRC_BRIEF_STOP.indexOf(' '+w+' ')>=0)return;
+  if(out.indexOf(w)<0)out.push(w);});
+ return out;}
+function srcBriefTouches(said,entry){
+ var one=function(w){return w.length>3?w.replace(/s$/,''):w;};
+ var a=srcBriefWords(said).map(one), b=srcBriefWords(entry).map(one);
+ return a.some(function(w){return b.indexOf(w)>=0;});}
+var SRC_BRIEF_PAST=/\b(journal|entry|entries|i (wrote|said|told you|mentioned)|did i (say|tell|write|mention)|do you remember|remember (when|what|that|the|my)|remind me|what do you know|know about me|last time|my past|my history)\b/i;
+function srcBriefAsksPast(said){return SRC_BRIEF_PAST.test(String(said==null?'':said));}
 function srcPersonBrief(o,who,skip){
  o=o||{}; skip=Array.isArray(skip)?skip:[];
  var cl=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text,max||200);};
@@ -40712,7 +40871,9 @@ function srcPersonBrief(o,who,skip){
     the oldest drops, so the figures above them are never the cost. The page
     hands none when the person said no to past entries. */
  var ex=(Array.isArray(o.excerpts)?o.excerpts:[]).filter(function(t){
-   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
+   var x=t&&typeof t==='object'?t.t:t;
+   return typeof x==='string'&&x.trim()&&!(typeof srcSafe==='function'&&srcSafe(x));}).slice(0,3)
+   .map(function(t){return typeof t==='string'?{t:t,d:''}:{t:t.t,d:String(t.d||'')};});
  var parts=[], used=SRC_BRIEF_LEAD.length;
  SRC_BRIEF_ORDER.forEach(function(k){
   if(!P[k]||(k!=='name'&&skip.indexOf(k)>=0))return;
@@ -40739,14 +40900,17 @@ function srcPersonBrief(o,who,skip){
    var stx=shead.trim()+' '+sq.join(' ');
    parts.push({k:'story',w:[],t:stx}); used+=1+stx.length; break;}}
  if(ex.length&&skip.indexOf('recent')<0){
-  var head=' Their latest entries, newest first, in their own words: ', left=SRC_BRIEF_MAX-used-head.length-1;
+  var head=' Older journal entries, newest first, not from this conversation: ', left=SRC_BRIEF_MAX-used-head.length-1;
   for(var n=ex.length;n>0;n--){
-   var each=Math.min(200,Math.floor((left-(n-1)*3)/n)-2);
+   var dates=ex.slice(0,n).reduce(function(a,e){return a+(e.d?e.d.length+3:0);},0);
+   var each=Math.min(200,Math.floor((left-dates-(n-1)*3)/n)-2);
    if(each<40)continue;
-   var q=ex.slice(0,n).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,each)+'\u201d';}).filter(function(x){return x.length>2;});
+   var q=ex.slice(0,n).map(function(e){var c=srcBriefCut(srcModelStrip(e.t,who).text,each);return c?(e.d?'('+e.d+') ':'')+'\u201c'+c+'\u201d':'';}).filter(Boolean);
    if(!q.length)break;
    var tx=head.trim()+' '+q.join(' ');
-   parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
+   /* its words are the entries' own, so a reply that used one is seen by
+      srcBriefSaid and the next turn does not say it again */
+   parts.push({k:'recent',w:srcBriefWords(ex.slice(0,n).map(function(e){return e.t;}).join(' ')),t:tx}); used+=1+tx.length; break;}}
  /* a name alone is not a brief: the server is never sent a line that says
     only who they are */
  if(!parts.some(function(x){return x.k!=='name';}))return null;
@@ -40780,13 +40944,25 @@ function srcBriefGround(line,brief,said){
    paragraph, longer than a reply, or carrying back one of the brackets the
    strip put in, which would print "[name]" at a person. Nothing else in the
    words is changed: whether they may be shown is srcVetLine's to say. */
+/* CQ NEVER RECOMMENDS A DOCTOR, 22 December, the owner: "No, I do not want CQ ever recommending seeing a doctor.
+   Ever." A sentence of the model's that recommends one, or a therapist or any medical help, is dropped. A mention of
+   the person's own doctor stays. The safety line is not a model reply and never passes here. */
+var NODOC_WHO='\\b(?:doctor|physician|gp|clinician|therapist|therapy|counsell?or|counsell?ing|psychologist|psychiatrist|medical|health ?care|professional)\\b';
+var NODOC=new RegExp([
+ '(?:^|[,;:] *|\\b(?:please|should|could|might|may want to|need to|ought to|consider|try|recommend(?:ed)?|suggest|worth|help to|make sure(?: to| you)?|be sure to|why not|can you|have you (?:thought about|considered))\\s+(?:you\\s+)?)(?:see(?:ing)?|talk(?:ing)? (?:to|with)|speak(?:ing)? (?:to|with)|consult(?:ing)?|visit(?:ing)?|seek(?:ing)?|get(?:ting)?|book(?:ing)?|call(?:ing)?|check(?:ing)? (?:in )?with|reach(?:ing)? out to)\\b[^.?!]{0,60}?'+NODOC_WHO,
+ '\\bget(?:ting)? (?:it|that|this) (?:checked|looked at|seen to)\\b',
+ NODOC_WHO+'[^.?!]{0,30}\\b(?:can|could|may|might|would) help\\b'].join('|'),'i');
+function srcNoDoctor(line){
+ var s=String(line||'');
+ if(!NODOC.test(s)&&!new RegExp(NODOC_WHO+'|checked|looked at','i').test(s))return s;
+ return (s.match(/[^.!?]+[.!?]*\s*/g)||[]).filter(function(x){return !NODOC.test(x.trim());}).join('').trim();}
 function srcModelTake(raw,recovery){
  var s=typeof raw==='string'?raw.trim():'';
  var q=s.match(/^["“‘'](.*)["”’']$/);
  if(q)s=q[1].trim();
  s=s.replace(/\s*[\u2014\u2013]\s*/g,', ').replace(/\s+-\s+/g,', ');
  if(!s||/[\r\n]/.test(s)||s.length>(recovery?SRC_MODEL_MAX_TURN:SRC_MODEL_MAX_REPLY)||/\[[a-z]+\]/i.test(s))return '';
- return s;}
+ return srcNoDoctor(s);}
 
 /* A narrow dialogue guard for negotiated recovery, not a semantic judge.
    A question is not answered by playing it back. Preserve deliberate
@@ -47377,7 +47553,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
@@ -47461,7 +47637,7 @@ if(typeof module!=='undefined'&&module.exports){
                   cardLine:cardLine, cardDepth:cardDepth, axLine:axLine, addrLine:addrLine, relLine:relLine, c3Band:c3Band,
                   C3_SIDE:C3_SIDE, C3_MOD:C3_MOD, C3_STATE:C3_STATE, C3_SEATBODY:C3_SEATBODY, C3_EASE:C3_EASE,
                   C3_TRIG:C3_TRIG, C3_CARDTH:C3_CARDTH, C3_IDENT:C3_IDENT, C3_TFRAME:C3_TFRAME, C3_SHORT:C3_SHORT,
-                  C3_GEN_TIP:C3_GEN_TIP, c3Ent:c3Ent, c3Plan:c3Plan, c3Gen:c3Gen, c3Arc:c3Arc, c3Top:c3Top, c3CardOf:c3CardOf, c3AxOf:c3AxOf,
+                  C3_GEN_TIP:C3_GEN_TIP, storyPlaces:storyPlaces, srcPlaceTell:srcPlaceTell, srcPlaceAgreed:srcPlaceAgreed, c3Ent:c3Ent, c3Plan:c3Plan, c3Gen:c3Gen, c3Arc:c3Arc, c3Top:c3Top, c3CardOf:c3CardOf, c3AxOf:c3AxOf,
                   HARM_AX:HARM_AX, HARM_FILM:HARM_FILM, KB_RENAME:KB_RENAME, KB_KEY:KB_KEY, INFER_NOUN:INFER_NOUN,
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
@@ -47603,7 +47779,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
-  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, subjectOf:subjectOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
+  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, subjectOf:subjectOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, storyNow:storyNow, storyDiff:storyDiff, storyTakeBack:storyTakeBack, storyAdded:storyAdded, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
                   asideOf:asideOf, asideSay:asideSay,
@@ -49920,6 +50096,8 @@ function qrCompose(request,opts){
  opts=opts||{};
  if(opts.peak!=null&&!(Number.isSafeInteger(opts.peak)&&opts.peak>=1&&opts.peak<=4))return null;
  var mode=opts.mode==='audio'?'audio':'text';
+ /* the only body places a line may say are the ones the person typed (storyPlaces, engine/data/cards.js) */
+ var named=request&&typeof request.text==='string'?storyPlaces(request.text):[];
  if(!request||typeof request!=='object'||typeof request.text!=='string'||typeof request.requestId!=='string')return null;
  var v=request.version, dose, steps;
  if(v===2){dose=request.dose;steps=request.steps;}
@@ -49999,11 +50177,14 @@ function qrCompose(request,opts){
       parts before it stay, so the line is still THE GENERATOR's shape. */
    /* ONE CLAUSE PER LINE, 21 December, owner: never a comma and anything after it. No identity tail for anyone. */
    var ident=null;
-   var tail=mod+e.s+' in my '+body+' '+trig;
+   /* A BODY PLACE ONLY WHEN THE PERSON TYPED IT, 22 December, owner. It gives way when the line is too long. */
+   var place=named.length?named[h%named.length]:null;
+   var tail=mod+e.s+(place?' in my '+place:'')+' '+trig;
+   if(place&&!fits(tail,false)){place=null;tail=mod+e.s+' '+trig;}
    if(!fits(tail,false))continue;
    take(tail);(said[sk]=said[sk]||[]).push(tag);pair[c.ks]={canon:false,state:e,mod:mod.trim()||null};
    return {tail:tail,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
-    parts:{mod:mod.trim()||null,state:e.s,stateW:e.w,stateFrom:e.from,body:body,trig:trig,trigFrom:from,ident:ident,frame:null}}};}
+    parts:{mod:mod.trim()||null,state:e.s,stateW:e.w,stateFrom:e.from,body:place,trig:trig,trigFrom:from,ident:ident,frame:null}}};}
   return null;}
  function install(row){
   var c=at(row), p=c.p, b=c.b, k=c.k, h=c.h, pr=pair[c.ks], opp=set.opposite;
@@ -50027,10 +50208,10 @@ function qrCompose(request,opts){
       pass and run the forms out; a side still never repeats one before the
       pool comes round */
    var H=C3_SHORT[p], w=c3Ent(H[(k+c3Seed(row.n))%H.length]);
-   var FORM=['#','# now','# in my B','# in my B now','#, my B E'];
+   var FORM=named.length?['#','# now','# in my B','# in my B now']:['#','# now'];
    for(var a=0;a<FORM.length*c.bodies.length;a++){
-    var B=c.bodies[(h+Math.floor(a/FORM.length))%c.bodies.length];
-    var t=FORM[(h+a)%FORM.length].replace('#',w.s).replace('B',B).replace('E',QR_EASING[B]||'settling');
+    var B=named.length?named[(h+Math.floor(a/FORM.length))%named.length]:null;
+    var t=FORM[(h+a)%FORM.length].replace('#',w.s).replace('B',B);
     if(!fits(t,true))continue;
     take(t);
     return {tail:t,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
@@ -50078,9 +50259,7 @@ function qrCompose(request,opts){
      before the state, which differs address to address. Tried only after
      every plain form, so the plain form is what a person hears first. */
   var F=QR_TFRAME[p][Math.min(b,3)], s=pr.state, pm=pr.mod&&!s.bare?pr.mod+' ':'';
-  var rest=c.bodies.map(function(_,x){return c.bodies[(h+x)%c.bodies.length];}).concat([null]);
-  /* THEN THE POLE'S OTHER PLACES. The release lost its degree word (14 December), so the truth cannot borrow the release's modifier to tell one address from another; after every form by the seat's own bodies, and the bare one, it names another place the pole carries. */
-  C3_POLE[p==='f'?1:0].body.forEach(function(Bx){if(QR_EASING[Bx]&&c.bodies.indexOf(Bx)<0)rest.push(Bx);});
+  var rest=named.filter(function(x){return QR_EASING[x];}).concat([null]);
   var mods=pm?['',pm]:[''];
   for(var mi=0;mi<mods.length;mi++)for(var f=0;f<F.length;f++){
    var fr=F[(h+f)%F.length].replace('#',mods[mi]+s.s);
@@ -51981,6 +52160,43 @@ function lexBandsKey(b){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{lexSweep:lexSweep, lexDue:lexDue, lexBehind:lexBehind, lexBandsKey:lexBandsKey});}
 /* ============================================================
+   THE PLUG, 22 December: a page hands CQ one card and CQ reads the cards
+   (TOPLEVEL-SYSTEMS.md, piece 1). Only the avatar has one so far, at the
+   foot of ui/avatarui.js. read() calls the page's own functions.
+   ============================================================ */
+var CQ_PLUGS={};
+function cqPlug(card){if(card&&card.id)CQ_PLUGS[card.id]=card; return card;}
+function cqCard(id){return CQ_PLUGS[id]||null;}
+/* ============================================================
+   CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
+   Only what the quick release needs: the three run sizes, and reading a
+   number a person said. No browser. hostfree.py holds it.
+   ============================================================ */
+var CQ_SIZES=[25,50,100];
+var CQ_ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+var CQ_TENS=['twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+var CQ_NUMRX='(?:\\d{1,4}|(?:(?:a|one|two|three) )?(?:hundred|thousand)|(?:'+CQ_TENS.join('|')+')(?: (?:'+CQ_ONES.slice(1,10).join('|')+'))?|(?:'+CQ_ONES.join('|')+'))';
+function cqValue(s){
+ if(/^\d+$/.test(s))return +s;
+ var w=s.split(' '), last=w[w.length-1];
+ if(last==='hundred'||last==='thousand'){
+  var m=w.length>1?({a:1,one:1,two:2,three:3})[w[0]]:1; return m*(last==='hundred'?100:1000);}
+ var t=CQ_TENS.indexOf(w[0]);
+ if(t>=0)return (t+2)*10+(w[1]?CQ_ONES.indexOf(w[1]):0);
+ return CQ_ONES.indexOf(s);}
+/* a whole turn that is a number: "fifty", "make it 25 lines", "ten please" */
+var CQ_COUNT=new RegExp('^(?:(?:make it|do|go with|i will take|i\'ll take|i want|how about|maybe)\\s+)?('+CQ_NUMRX+')(?:\\s+(?:lines?|patterns?|of them|of those))?(?:\\s+(?:please|now|then))?$');
+function cqCount(t){var m=CQ_COUNT.exec(String(t||'')); return m?cqValue(m[1]):null;}
+/* a number at the end of a request: "fear 25", "with ten patterns". A small
+   spoken number with no "lines" after it stays words ("the boss one"). */
+var CQ_TAIL=new RegExp('^(.*?)(?:^|\\s+)(?:(?:with|for|at|of)\\s+)?('+CQ_NUMRX+')(\\s+(?:lines?|patterns?))?(?:\\s+(?:please|now|today))?$');
+function cqSplitCount(rest){
+ var m=CQ_TAIL.exec(String(rest||''));
+ if(!m||(!m[3]&&!/^\d+$/.test(m[2])&&cqValue(m[2])<20))return {rest:rest,n:null};
+ return {rest:m[1].trim(),n:cqValue(m[2])};}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{CQ_SIZES:CQ_SIZES,cqCount:cqCount,cqSplitCount:cqSplitCount});}
+/* ============================================================
    THE HUB'S EARS, 22 December. The owner's vision, his words: "If I never
    went to any other screen, I could run a release from here, a quick
    release... from my story dashboard I should be able to control
@@ -52144,6 +52360,11 @@ var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|w
 /* BACK TO CQ from wherever the person is. "take me home" is already a show
    (HUB_SURFACE.home), the same destination, so it is read there first. */
 var HUB_BACK=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
+/* TWO ASKS IN ONE BREATH, and the two avatar readers */
+var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me\s+)?where is (?:my|the) avatar)(?:\s+(?:at|now))?$/;
+var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
+var HUB_RELAT=/^(?:(?:tell me|show me|what|which)\b[a-z ']*?\breleases?\b[a-z ']*?\bavatar(?:'s)?\s+(root|sacral|solar|heart|throat|third eye|crown)\b[a-z ']*)$/;
+var HUB_SECOND=/\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what is|what are|which)\b/;
 /* ctx is {staged:boolean, story:boolean, helped:boolean}. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. */
@@ -52153,6 +52374,11 @@ function hubIntent(text,ctx){
  if(t.split(' ').length>HUB_MAX_WORDS)return null;
  /* A STORY IS BEING TOLD: only its end is a request, everything else is the story */
  if(ctx.story)return HUB_STORYEND.test(t)?{intent:'storyend',arg:''}:null;
+ /* "How many lines?" or "Start?" is waiting, and a number answers it */
+ if(ctx.staged||ctx.counting){var k=cqCount(t); if(k!==null)return {intent:'count',arg:k};}
+ if(ctx.counting){
+  if(HUB_YES.test(t))return {intent:'confirm',arg:''};
+  if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  if(ctx.staged){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
@@ -52162,15 +52388,24 @@ function hubIntent(text,ctx){
   var ab=String(m[1]||'').trim();
   if(HUB_QR_NOT.test(ab))return null;
   ab=ab.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
-  return {intent:'audio',arg:ab};}}
+  var ac=cqSplitCount(ab), ao={intent:'audio',arg:ac.rest}; if(ac.n!==null)ao.n=ac.n;
+  return ao;}}
  m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
  if(m){
-  var rest=String(m[1]||'').trim();
+  var rest=String(m[1]||'').trim(), then=null, sm=HUB_SECOND.exec(rest);
   if(HUB_QR_NOT.test(rest))return null;
+  if(sm){
+   var second=hubIntent(rest.slice(sm.index).replace(/^(?:and|then)\s+/,''));
+   if(second&&/^(?:avatar|challenges|relat|heaviest|changed|releases)$/.test(second.intent)){then=second; rest=rest.slice(0,sm.index).trim();}}
+  rest=rest.replace(/(?:^|\s+)please$/,'').replace(/^for (?:me|us)\b\s*/,'').replace(/\s+for (?:me|us)$/,'');
+  var c=cqSplitCount(rest); rest=c.rest;
   rest=rest.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'')
    .replace(/\s+(?:please|now|today)$/,'').trim();
-  return {intent:'qr',arg:rest};}
- if(HUB_AVATAR.test(t))return {intent:'avatar',arg:''};
+  var out={intent:'qr',arg:rest}; if(c.n!==null)out.n=c.n; if(then)out.then=then;
+  return out;}
+ if(HUB_CHALS.test(t))return {intent:'challenges',arg:''};
+ m=HUB_RELAT.exec(t); if(m)return {intent:'relat',arg:m[1]};
+ if(HUB_AVATAR.test(t)||HUB_WHERE.test(t))return {intent:'avatar',arg:''};
  for(i=0;i<HUB_HEAVY.length;i++)if(HUB_HEAVY[i].test(t))return {intent:'heaviest',arg:''};
  for(i=0;i<HUB_CHANGED.length;i++)if(HUB_CHANGED[i].test(t))return {intent:'changed',arg:''};
  var s=HUB_SHOW.exec(t);

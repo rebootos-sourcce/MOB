@@ -123,6 +123,8 @@ engine/affirmgen.js
 engine/capture.js
 engine/achieve.js
 engine/relex.js
+engine/cqplug.js
+engine/cqflow.js
 engine/hubintent.js
 engine/threads.js
 engine/data/funnelquiz.js
@@ -139,6 +141,7 @@ ui/wheel.js
 ui/rings.js
 ui/fieldbar.js
 ui/map.js
+ui/bodyseats.js
 ui/mapshelf.js
 ui/chcloud.js
 ui/character.js

@@ -102,7 +102,10 @@ function introStart(){
    if(ac.state!=='running')return;
    var at=Math.max(from,INTRO.t); if(at>=buf.duration)return;
    src=ac.createBufferSource(); gain=ac.createGain(); src.buffer=buf; src.connect(gain); gain.connect(ac.destination);
-   src.start(0,at); t0=ac.currentTime-at; INTRO.sound=true; };
+   src.start(0,at); t0=ac.currentTime-at; INTRO.sound=true;
+   /* the shared context's idle nap (ui/sound.js) must not fall inside the
+      film; it is set again as the film's own sound runs out */
+   try{ clearTimeout(SFX_NAP); sfxNapLater((buf.duration-at+5)*1000); }catch(e){} };
   decode().then(function(){ go(); try{ if(ac.state!=='running'){var r=ac.resume(); if(r&&r.then)r.then(go,function(){});} }catch(e){} },function(){}); }
 
  /* ---- the clock: the audio's when it is running, the wall's when not ---- */

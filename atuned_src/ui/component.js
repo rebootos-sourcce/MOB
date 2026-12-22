@@ -123,7 +123,7 @@ const CHAINGLYPH={
 var NV5R=7.2;
 const NERVE5GLYPH={
  open:chainRing(12,12,NV5R),
- impaired:chainRing(12,12,NV5R)+'M4.8 12h4.8',
+ impaired:chainRing(12,12,NV5R)+'M4.8 12h3.3',
  moderate:chainRing(12,12,NV5R)+'M4.8 12H12',
  heavy:chainRing(12,12,NV5R)+'M4.8 12h14.4',
  blocked:chainRing(12,12,NV5R)+'M6.9 6.9l10.2 10.2M17.1 6.9L6.9 17.1'};
@@ -1531,55 +1531,114 @@ function nodeCol(n){const base=bc(n.b),ld=clamp(n.disp/10,0,1);
    Every surface reports through here so the wording, the timing and the
    announcement behave the same way wherever they come from.
 
-   THE MESSAGE DOCK, 2 October. A message printed in a line under the secondary
-   navigation, which the owner had already asked to move: "it popped that up in
-   a command line just underneath this secondary navigation, which I asked
-   earlier to move command output errors down to a bottom navigation. Have it
-   spit out that information to a log, and maybe have that only show for three
-   seconds unless the person presses a button to keep it up longer." So every
-   message, a confirmation or a failure, shows in the dock at the bottom for
-   three seconds and fades, unless Keep is pressed or the words are tapped. A
-   failure used to hold on screen until something replaced it, which was the
-   rule that a refusal must not vanish. It still must not, and it does not:
-   every message is in MSG_LOG, the last fifty of this session, behind the Log
-   button and the profile menu, and a failure raises the red count on Log until
-   the log has been opened. The failure is reported twice, in the dock and in
-   the log, and swallowed by neither.
-
-   #status is still the one region with role=status, so a screen reader hears
-   the message when it is written whether or not anyone is looking at the dock,
-   and the text sits in it until the fade has finished. */
-var _stT=null, _stF=null, MSG_LOG=[], MSG_MAX=50, MSG_SHOW_MS=3000, MSG_FADE_MS=260,
- MSG_KEPT=false, MSG_UNSEEN=0;
-function msgPaint(){
- var d=document.getElementById('msgdock'), k=document.getElementById('msgkeep'),
-  b=document.getElementById('msgbadge');
- if(d){ d.classList.add('on'); d.classList.remove('out'); }
- if(k){ k.setAttribute('aria-pressed',String(MSG_KEPT)); k.textContent=MSG_KEPT?'Dismiss':'Keep'; }
- if(b){ b.hidden=!MSG_UNSEEN; b.textContent=MSG_UNSEEN>9?'9+':String(MSG_UNSEEN); }}
+   NO BOTTOM BAR, 22 December, the owner: "you have these pop-up messages like
+   keep log, still listening, heard you... I don't want any pop-ups there." So
+   the dock, its Keep and Log buttons and every bottom toast are gone. #status
+   is visually hidden and is still the one region with role=status, so a screen
+   reader hears every message. A routine note shows nothing. Every message is
+   in MSG_LOG, the last fifty of this session, opened from the profile menu.
+   A failure or a refusal (kind fail or warn) puts a small mark on the control
+   it belongs to, and the words are on a tap or a hover of that mark. A
+   listening, thinking, heard or speaking state is shown by the Talk button and
+   the orb (voiceState below). */
+var _stT=null, MSG_LOG=[], MSG_MAX=50, MSG_HOLD_MS=3260;
 function msgTip(e,tip){
- if(tip){ e.setAttribute('data-tip',tip); e.setAttribute('data-tip-k','Why'); e.tabIndex=0; }
- else{ e.removeAttribute('data-tip'); e.removeAttribute('data-tip-k'); e.removeAttribute('tabindex'); }}
+ if(tip){ e.setAttribute('data-tip',tip); e.setAttribute('data-tip-k','Why'); }
+ else{ e.removeAttribute('data-tip'); e.removeAttribute('data-tip-k'); }}
 function msgHide(){
- clearTimeout(_stT); clearTimeout(_stF); MSG_KEPT=false;
- var d=document.getElementById('msgdock'), e=document.getElementById('status');
- if(e){ e.textContent=''; e.removeAttribute('data-kind'); msgTip(e,''); }
- if(d){ d.classList.remove('on'); d.classList.remove('out'); }}
-/* three seconds on screen, then the fade, then the words are cleared, unless
-   the person has taken hold of it. Keep is per message: a new message replaces
-   the kept one and starts its own three seconds, because a kept message that
-   silently held back every later one would be the failure this file forbids. */
-function msgArm(){
- clearTimeout(_stT); clearTimeout(_stF);
- if(MSG_KEPT)return;
- _stT=setTimeout(function(){
-  var d=document.getElementById('msgdock'); if(d)d.classList.add('out');
-  _stF=setTimeout(msgHide,MSG_FADE_MS);},MSG_SHOW_MS);}
-function msgKeep(){
- var d=document.getElementById('msgdock'); if(!d||!d.classList.contains('on'))return;
- MSG_KEPT=!MSG_KEPT;
- if(!MSG_KEPT){ msgHide(); return; }
- clearTimeout(_stT); clearTimeout(_stF); msgPaint();}
+ clearTimeout(_stT);
+ var e=document.getElementById('status');
+ if(e){ e.textContent=''; e.removeAttribute('data-kind'); msgTip(e,''); }}
+/* ---- the failure mark ----
+   It belongs to the control the person last pressed. A failure nobody pressed
+   for, or whose control has left the screen, sits on the profile button, which
+   is where the message log is. */
+var FM={on:false, el:null, sel:'', msg:'', tip:'', t:null}, CTL={el:null, sel:'', at:0}, CTL_MS=20000;
+function fmSeen(e){
+ if(!e||!e.isConnected)return false;
+ var r=e.getBoundingClientRect(); if(r.width<1||r.height<1)return false;
+ if(r.bottom<=0||r.right<=0||r.top>=innerHeight||r.left>=innerWidth)return false;
+ return getComputedStyle(e).visibility!=='hidden';}
+function fmAnchor(){
+ var e=FM.el;
+ if(!fmSeen(e)&&FM.sel)e=document.querySelector(FM.sel);
+ return fmSeen(e)?e:document.getElementById('profbtn');}
+function fmPlace(){
+ var m=document.getElementById('failmark'), c=document.getElementById('failcard'), a=fmAnchor();
+ if(!FM.on||!m)return;
+ if(!a||!fmSeen(a)){ m.style.visibility='hidden'; return; }
+ var r=a.getBoundingClientRect(), x=Math.max(0,Math.min(innerWidth-44,r.right-22)), y=Math.max(0,Math.min(innerHeight-44,r.top-22));
+ m.style.visibility=''; m.style.left=x+'px'; m.style.top=y+'px';
+ a.setAttribute('data-failed','1');
+ if(c&&!c.hidden){
+  var cr=c.getBoundingClientRect(), cx=Math.max(8,Math.min(innerWidth-cr.width-8,x+44-cr.width)), cy=y+44;
+  if(cy+cr.height>innerHeight-8)cy=Math.max(8,y-cr.height);
+  c.style.left=cx+'px'; c.style.top=cy+'px'; }}
+function fmUnmark(){ [].forEach.call(document.querySelectorAll('[data-failed]'),function(e){ e.removeAttribute('data-failed'); }); }
+function fmClear(){
+ FM.on=false; FM.el=null; FM.sel=''; clearInterval(FM.t); fmUnmark();
+ var m=document.getElementById('failmark'), c=document.getElementById('failcard');
+ if(m)m.remove(); if(c)c.remove();}
+function fmOpen(on){
+ var c=document.getElementById('failcard'), m=document.getElementById('failmark'); if(!c||!m)return;
+ c.hidden=!on; m.setAttribute('aria-expanded',on?'true':'false'); if(on)fmPlace();}
+function fmShow(msg,tip){
+ fmClear();
+ var recent=CTL.at&&Date.now()-CTL.at<CTL_MS;
+ FM.on=true; FM.el=recent?CTL.el:null; FM.sel=recent?CTL.sel:''; FM.msg=msg; FM.tip=tip;
+ var m=document.createElement('button'), c=document.createElement('div');
+ m.type='button'; m.id='failmark'; m.setAttribute('aria-label','Failed. '+msg);
+ m.setAttribute('aria-expanded','false'); m.innerHTML='<i aria-hidden="true">!</i>';
+ c.id='failcard'; c.setAttribute('role','note'); c.hidden=true;
+ c.textContent=msg;
+ if(tip){ var w=document.createElement('small'); w.textContent=tip; c.appendChild(w); }
+ /* a tap pins the words open and a second tap shuts them; a mouse may hover */
+ var pin=false;
+ m.addEventListener('click',function(){ pin=!pin||c.hidden; fmOpen(pin); });
+ m.addEventListener('pointerenter',function(ev){ if(ev.pointerType==='mouse')fmOpen(true); });
+ m.addEventListener('pointerleave',function(ev){ if(ev.pointerType==='mouse'&&!pin)fmOpen(false); });
+ document.body.appendChild(m); document.body.appendChild(c);
+ fmPlace(); FM.t=setInterval(fmPlace,250);}
+(function(){
+ function note(ev){
+  var t=ev.target; if(!t||!t.closest)return;
+  if(t.closest('#failmark,#failcard'))return;
+  if(FM.on)fmOpen(false);
+  if(ev.type==='keydown'&&ev.key!=='Enter'&&ev.key!==' ')return;
+  var c=t.closest('button,a[href],input,select,textarea,label,[role=button],[role=tab],[role=switch]');
+  if(!c||c.closest('#msglog'))return;
+  /* pressing the marked control again is a new try */
+  if(FM.on&&c.hasAttribute('data-failed'))fmClear();
+  CTL.el=c; CTL.sel=c.id?'#'+CSS.escape(c.id):''; CTL.at=Date.now();}
+ ['pointerdown','keydown','click'].forEach(function(k){ document.addEventListener(k,note,true); });
+ document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'&&FM.on)fmOpen(false); });
+}());
+/* ---- the voice states on the Talk button and the orb ----
+   Listening, thinking, heard, speaking. Drawn as a ring on the control
+   (shell/head.html, [data-voice]), still under reduced motion, named on hover,
+   and said in the hidden live region when SeaQ starts to think or to speak. */
+var VOICE_HEARD_UNTIL=0, VOICE_WAS='';
+var VOICE_SAY={listening:'Listening.',thinking:'SeaQ is thinking.',heard:'Heard you.',speaking:'SeaQ is speaking.'};
+function voiceState(){
+ if((typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)||(typeof ST_HUSH!=='undefined'&&ST_HUSH)
+   ||(typeof STK_SAY!=='undefined'&&STK_SAY.playing))return 'speaking';
+ var last=typeof SRC_CHAT!=='undefined'&&SRC_CHAT[SRC_CHAT.length-1];
+ if(last&&last.mp)return 'thinking';
+ if(Date.now()<VOICE_HEARD_UNTIL)return 'heard';
+ return (typeof ST_LISTEN!=='undefined'&&ST_LISTEN)?'listening':'';}
+function voicePaint(){
+ var s=voiceState(), hover=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+ [].forEach.call(document.querySelectorAll('#strtalk,#j3talk,.st-glow'),function(e){
+  if((e.getAttribute('data-voice')||'')===s)return;
+  if(s)e.setAttribute('data-voice',s); else e.removeAttribute('data-voice');
+  if(hover&&e.tagName==='BUTTON'){ if(s)e.title=VOICE_SAY[s]; else e.removeAttribute('title'); }});
+ /* speaking is heard, so only thinking is said, and the microphone's own line
+    comes back when it is over */
+ if(s!==VOICE_WAS&&typeof micSay==='function'){
+  if(s==='thinking')micSay(VOICE_SAY[s]);
+  else if(VOICE_WAS==='thinking')micSay(typeof ST_LISTEN!=='undefined'&&ST_LISTEN?'Microphone open.':'Microphone closed.'); }
+ VOICE_WAS=s;}
+setInterval(voicePaint,150);
 /* why is optional, a term in the meaning table (engine/data/gloss.js, through
    unpackOf), and it is the bar's hover and tap: the detail behind a failure a
    person may want and is never made to read, 18 December, first for the
@@ -1587,7 +1646,7 @@ function msgKeep(){
    it, so a hover never outlives the message it explained. */
 function status(msg,kind,why){
  var e=document.getElementById('status'); if(!e)return;
- clearTimeout(_stT); clearTimeout(_stF); MSG_KEPT=false;
+ clearTimeout(_stT);
  e.textContent=msg||'';
  var tip=msg&&why&&typeof unpackOf==='function'?unpackOf(why):'';
  msgTip(e,tip);
@@ -1595,11 +1654,13 @@ function status(msg,kind,why){
     its call sites. ui/sound.js: off until turned on */
  if(kind==='fail'&&typeof sfx==='function')sfx('refuse');
  if(kind)e.setAttribute('data-kind',kind); else e.removeAttribute('data-kind');
- if(!msg){ msgHide(); return; }
+ if(!msg){ msgHide(); fmClear(); return; }
  MSG_LOG.push({t:Date.now(), msg:String(msg), kind:kind||'', tip:tip});
  if(MSG_LOG.length>MSG_MAX)MSG_LOG.shift();
- if(kind==='fail')MSG_UNSEEN++;
- msgPaint(); msgArm();
+ if(kind==='fail'||kind==='warn')fmShow(String(msg),tip);
+ else if(kind==='ok'||msg==='Saved.')fmClear();
+ /* the words leave the hidden region after the same hold they always had */
+ _stT=setTimeout(msgHide,MSG_HOLD_MS);
  if(typeof msgLogOpen==='function'&&msgLogIsOpen())msgLogDraw();}
 /* THE LOG SHEET. Last fifty, oldest first so the newest is at the bottom the
    way a log reads, drawn fresh each time it opens and again while it is open
@@ -1624,26 +1685,14 @@ function msgLogDraw(){
  var bd=document.getElementById('msglogb'); if(bd)bd.scrollTop=bd.scrollHeight;}
 function msgLogOpen(){
  var l=document.getElementById('msglog'); if(!l)return;
- MSG_UNSEEN=0; msgPaint();
- /* the dock steps aside while the log is up, and the log's own list holds
-    the message that was in it */
- var d=document.getElementById('msgdock'); if(d)d.classList.remove('on');
- clearTimeout(_stT); clearTimeout(_stF);
- var e=document.getElementById('status'); if(e){ e.textContent=''; e.removeAttribute('data-kind'); msgTip(e,''); }
+ fmClear(); msgHide();
  l.hidden=false; msgLogDraw();
  var x=document.getElementById('msglogx'); if(x)x.focus();}
 function msgLogShut(){
  var l=document.getElementById('msglog'); if(!l)return;
  l.hidden=true; l.innerHTML='';
- var b=document.getElementById('msglogbtn'); if(b&&b.offsetParent)b.focus();}
-/* wired once. The words are a button for a pointer, because Keep is a small
-   target and the owner said a tap on the message is enough. */
+ var b=document.getElementById('profbtn'); if(b&&b.offsetParent)b.focus();}
 (function(){
- var k=document.getElementById('msgkeep'), b=document.getElementById('msglogbtn'),
-  e=document.getElementById('status');
- if(k)k.addEventListener('click',msgKeep);
- if(e)e.addEventListener('click',function(){ if(!MSG_KEPT)msgKeep(); });
- if(b)b.addEventListener('click',msgLogOpen);
  document.addEventListener('keydown',function(ev){
   if(ev.key==='Escape'&&msgLogIsOpen()){ msgLogShut(); ev.stopPropagation(); }},true);
 }());

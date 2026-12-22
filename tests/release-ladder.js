@@ -28,7 +28,41 @@ const opener=t=>words(t)[0]||'';
 const jac=(a,b)=>{const A=new Set(a),B=new Set(b);let i=0;A.forEach(x=>{if(B.has(x))i++;});return i/(A.size+B.size-i);};
 const STOP=new Set('a an and are as at be been but by can do for from had has have how i if in into is it its me more my myself no not of on or so than that the their them there they this to was what when which who will with without am any all every'.split(' '));
 const content=t=>words(t).filter(w=>w.length>3&&!STOP.has(w));
-function check(d){
+/* a numbered line names a body place only when the story did (the owner, 22 December: "We want the user to identify
+   the location first. We don't want the software to tell them."). Matched as a phrase, never a bare word, so "back to work",
+   "the head of the team" and "the heart of it" pass. FELT parts are rarely anything but a place; IDIOM parts
+   ("has my back", "in my hands") count only inside something or doing something a body does. */
+const FELT='(?:shoulders?|chest|stomach|belly|abdomen|jaw|neck|throat|gut|spine|hips|pelvis|lungs|ribs|diaphragm|forehead|solar plexus)';
+const IDIOM='(?:head|back|heart|hands?|face|arms|legs|feet|knees|eyes|skin)';
+const SIDE='(?:(?:own|whole|lower|upper|left|right|tight|tense) )?';
+const DOES='(?:tighten|clench|knot|ach|pound|rac|shak|trembl|sink|churn|burn|freez|lock)(?:e|es|s|ed|ing)?';
+const PLACE=new RegExp('\\b(?:'+[
+ 'my '+SIDE+FELT,
+ '(?:in|into|across|down|through|around) (?:the|a) '+SIDE+FELT,
+ '(?:tight|tense|clenched|knotted|aching|heavy|hunched) '+FELT,
+ '(?:in|across|through) my (?:(?:whole|lower|upper|left|right) )?(?!hands\\b|eyes\\b|face\\b)'+IDIOM+'(?! of\\b)',
+ '(?:my )?(?:'+FELT+'|'+IDIOM+') (?:(?:goes|go|going|gets|get|getting|feels|feel) )?(?:tight|heavy|numb|tense)',
+ '(?:my )(?:'+IDIOM+') '+DOES].join('|')+')\\b','i');
+/* the places the person named themselves, the page's storyPlaces (MOB engine/data/cards.js) */
+function storyPlaces(text){
+ var t=String(text||'').toLowerCase().replace(/pain in the neck/g,''), found=[], out=[];
+ var SIDE='(?:(?:lower|upper|left|right) )?';
+ var FELT='(?:lower back|upper back|solar plexus|shoulders?|chest|stomach|belly|abdomen|jaw|neck|throat|gut|spine|hips|pelvis|lungs|ribs|diaphragm|forehead|scalp)';
+ var IDIOM='(?:head|back|heart|hands|face|arms|legs|feet|knees|eyes|skin)';
+ var NOT='(?! (?:of|says?|tells?|told|feeling|instinct)\\b)';
+ [ '\\bmy (?:(?:own|whole|poor|tight|tense) )?('+SIDE+FELT+')\\b'+NOT,
+   '\\b(?:in|into|across|down|through|around) (?:the|a) (?:(?:tight|tense) )?('+SIDE+FELT+')\\b'+NOT,
+   '\\b(?:tight|tense|clenched|knotted|aching|hunched) ('+SIDE+FELT+')\\b',
+   '\\b(?:in|across|through) my (?:whole )?('+SIDE+'(?!hands\\b|eyes\\b|face\\b)'+IDIOM+')\\b(?! of\\b)',
+   '\\bmy ('+IDIOM+') (?:(?:is|goes|go|gets|get|feels|feel) )?(?:tight|heavy|numb|tense|hurt|ach|clench|pound|rac|shak|trembl|sink|churn|burn|freez|lock)'
+ ].forEach(function(p){var re=new RegExp(p,'g'), m; while((m=re.exec(t)))found.push({at:m.index,w:m[1]});});
+ found.sort(function(a,b){return a.at-b.at;});
+ found.forEach(function(f){if(out.indexOf(f.w)<0)out.push(f.w);});
+ return out;}
+
+function check(d,story){
+ const said=storyPlaces(story), own=said.length?new RegExp('\\b(?:'+said.join('|')+')\\b','gi'):null;
+ const places=t=>PLACE.test(own?String(t).replace(own,'it'):t);
  const bad=[],no=(r,m)=>bad.push(r+': '+m);
  ['title','core','belief','mechanic','distortion','somatic','fetters','note'].forEach(k=>{if(!d[k])no('sections','no '+k);});
  if(d.mechanic&&(d.mechanic.match(/→/g)||[]).length<4)no('sections','the root mechanic is not a chain');
@@ -50,6 +84,8 @@ function check(d){
    L.slice(0,N-1).forEach((t,i)=>{if(content(t).some(w=>lw.has(w.slice(0,5))))hit.add(Math.floor(i/10));});
    if(hit.size<3)no('synthesis',c+' line 50 gathers '+hit.size+' of the five blocks');}
  });
+ CH.forEach(c=>{(d[c]||[]).forEach((t,i)=>{if(places(t))no('body',c+' '+(i+1)+' names a body place the story did not: '+t);});
+  ((d.about&&d.about[c])||[]).forEach((t,i)=>{if(places(t))no('body','about '+c+' '+(i+1)+' names a body place the story did not: '+t);});});
  /* the rungs. left: each block of ten opens on its own family. right: things done, not feelings. */
  const rL=d.rL||[],rR=d.rR||[];
  FAMILY.forEach((f,b)=>{const s=rL.slice(b*10,b*10+10).filter(t=>f.indexOf(opener(t))>=0).length,m=Math.min(10,rL.slice(b*10,b*10+10).length);
@@ -101,6 +137,9 @@ function selfTest(){
  d=clone(good);d.about.tL[3]='other';ok(rule(d,'mirror'),'a reframe about another subject than its release fails by mirror');
  d=clone(good);d.rL[7]=d.rL[7]+' \u2014 more';ok(rule(d,'dash'),'an em dash fails by dash');
  d=clone(good);delete d.belief;ok(rule(d,'sections'),'a missing section fails by sections');
+ d=clone(good);d.rR[2]+=' tensing in my shoulders';ok(rule(d,'body'),'a line that names a body place fails by body');
+ d=clone(good);d.about.rL[2]=d.about.tL[2]='my chest';ok(rule(d,'body'),'a subject that names a body place fails by body');
+ d=clone(good);d.rL[2]+=' back to work, head of it, in my hands';ok(!rule(d,'body'),'an idiom with a body word in it is not a body place');
  console.log('\n'+P+' passed, '+F+' failed');
  return F===0;}
 module.exports.made=made;

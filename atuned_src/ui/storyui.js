@@ -1839,7 +1839,29 @@ function stPlaceAnswers(){
   if(r.w==='me'&&pend&&srcPeerRowMatches(r,ST_TEXT))out.push({seat:pend, text:r.t});
   pend=null;});
  return out;}
-function stPlacedNow(){return srcSafe(ST_TEXT||'')?[]:srcPlaceMoves(stPlaceAnswers());}
+/* the place CQ named in this conversation (key place|seat|word), and whether their next turn agreed */
+function stPlaceTold(){
+ var out=null;
+ SRC_CHAT.forEach(function(r){
+  if(r.w==='src'){var p=String(r.key||'').split('|'); if(p[0]==='place')out={seat:p[1],w:p[2],row:r,answer:null};}
+  else if(out&&out.answer===null)out.answer=srcPeerRowMatches(r,ST_TEXT)?r.t:'';});
+ return out;}
+/* the row that tells them, or null. Never twice: a no, or anything but a yes, drops it for the conversation */
+function stPlaceTellNow(){
+ var told=stPlaceTold();
+ if(told)return told.answer===null?told.row:null;
+ var turns=0, asked=0, pend=false;
+ SRC_CHAT.forEach(function(r){
+  if(r.w==='me'){if(r.a>=SRC_FROM){turns++; if(pend)asked++;} pend=false;}
+  else pend=/\?/.test(r.q||'');});
+ var tell=SRC_PASSED?null:srcPlaceTell(ST_TEXT.slice(SRC_FROM),turns,asked);
+ return tell?{key:'place|'+tell.seat+'|'+tell.w, q:tell.line, w:'src'}:null;}
+function stPlacedNow(){
+ if(srcSafe(ST_TEXT||''))return [];
+ var out=srcPlaceMoves(stPlaceAnswers()), told=stPlaceTold();
+ if(told&&srcPlaceAgreed(told.answer)&&!out.some(function(x){return x.seat===told.seat;}))
+  out.push({seat:told.seat, at:told.seat, w:told.w});
+ return out;}
 
 /* THE REAL COMMIT, FACTORED OUT OF THE APPLY BUTTON'S OWN ONCLICK, round NF,
    so the Day One Tutorial can write a person's first entry through the exact
@@ -1913,10 +1935,13 @@ function stCommit(){
     in particular. The entry is kept; the field is not touched at all, and
     the write below only runs for the branch that found something. */
  if(again){k=last.imprints; bands=last.bands; kept=STV.lastFound;}
+ var moved=null;
  if(k&&!again){
+  var before=storyNow();
   applyStory(ST_TEXT,vkept); applyStoryAddr(ST_TEXT,vkept,placed);
   var counterText=storyTextForCounters(ST_TEXT,vkept);
   verpApply(counterText); leanApply(counterText);
+  moved=storyDiff(before);
   /* THE CHARGE HAS TO REACH THE MIRROR, OR THE NEXT VISIT TAKES IT BACK OUT.
      applyStory writes S and pSave writes the record, and neither writes
      PEOPLE[0], which is the table loadP(0) reads the person's field back out
@@ -1938,6 +1963,8 @@ function stCommit(){
      each, and what the person did next. Never the words of a question. */
   var ent={t:new Date().toISOString(),text:ST_TEXT,
    imprints:k,bands:bands,lex:LEX_VERSION};
+  /* what it moved, so deleting it can take exactly that back */
+  if(moved)ent.moved=moved;
   var asked=srcAsked(SRC_LOG,ST_TEXT.length);
   if(asked.length)ent.asked=asked;
   /* verdicts, what the person answered in the Journal, SK1: a seat key and
@@ -2634,6 +2661,8 @@ function srcLineOk(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).trim(); if(!s)return false;
  if(srcLineSafeSay(s))return true;
+ /* the one line that names a place, composed by the engine under its own rule (srcPlaceTell) */
+ if(SRC_TOLD_LINES[s]===1)return true;
  var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',
   (ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L'+srcLedgerSig(ctx.ledger):'')].join('\u0000');
  // Distinct turn boundaries must not reuse a cached joined-text verdict.
@@ -2882,7 +2911,7 @@ function srcAskBuild(turn,heard){
     and the feeling come back. Before that the body family is not offered at
     all; after it, it goes first, until the person says where. */
  var cands=srcFamilyCands(lead,turn.seat);
- var ready=srcPlaceReady(L,srcConvText(),turn.seat,{passed:SRC_PASSED});
+ var ready=srcPlaceReady(L,srcConvText(),turn.seat,{passed:SRC_PASSED||!!stPlaceTold()});
  SRC_PLACE_READY=ready;
  cands=ready.ok?cands.filter(function(c){return c.family==='body';}).slice(0,1)
    .concat(cands.filter(function(c){return c.family!=='body';}))
@@ -3456,7 +3485,7 @@ function srcPaint(){
     defect this gate exists for, and with Talk on speak a reply to each.
     Typed words there become a turn when the next spoken one lands, which
     syncs first (srcTurnCommit), or at Commit. */
- if(STV.chat&&turn.move!=='safe'){cur=srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+ if(STV.chat&&turn.move!=='safe'){cur=(turn.move==='ask'&&stPlaceTellNow())||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
   // All consumers must read the accepted row, not the discarded fallback.
   if(!fresh&&SRC_CHAT.length&&(SRC_CHAT[SRC_CHAT.length-1].mRecovery||SRC_CHAT[SRC_CHAT.length-1].mStartup))cur=SRC_CHAT[SRC_CHAT.length-1];
   srcVoiceReconcilePeer();
@@ -3495,7 +3524,7 @@ function srcPaint(){
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
-  var toModel=fresh&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  var toModel=fresh&&!/^place\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
@@ -4888,9 +4917,12 @@ function srcPersonBriefNow(who,userText,story){
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
  T(function(){var t=sumTalkStack();if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160;})[0];if(c)o.change=c.text;});
- T(function(){o.excerpts=srcHistoryEntries().slice(-3).reverse().map(function(e){return e&&e.text;}).filter(Boolean);});
- T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th)o.thread=th.p;});
- T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;
+ /* the past only when his words now touch it or he asks for it (srcBriefTouches) */
+ var past=srcBriefAsksPast(userText), near=function(t){return past||srcBriefTouches(userText,t);};
+ T(function(){o.excerpts=srcHistoryEntries().filter(function(e){return e&&e.text&&near(e.text);}).slice(-3).reverse().map(function(e){
+  var d=new Date(e.t); return {t:e.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});});
+ T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p))o.thread=th.p;});
+ T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;if(!l||!near(l.text))return;
   if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
  /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
  var skip=SRC_BRIEF_USED.slice(), prev=SRC_BRIEF_LAST;
@@ -4932,18 +4964,18 @@ function srcModelTopic(cur,plan,text,turn,who){
    if(ans==='no'){thrDecline(aw.pid,Date.now(),true); cur.hintTopic=''; return '';}
   }catch(e){}}
  /* A TOPIC IS NOT SPENT ON A TURN THAT ASKS NOTHING, 22 December: when the
-    reply before this one asked, the request carries ask:false (srcPrevAsked)
+    reply before this one asked, the request carries ask:false (srcNoAsk)
     and the model reacts and stops, so the dimension picked below was pushed
     to SRC_DK and never put to anyone, and a later turn then reported it as
     covered. No pick, no push, no hint. Once srcNext has nothing left the
     hint is empty too, so the server is never told "not told yet" about a
     thing the person already told. */
- if(srcPrevAsked(cur)){cur.hintTopic='';return '';}
+ if(srcNoAsk(cur)){cur.hintTopic='';return '';}
  var upset=act==='complain'||act==='correct'||SRC_TOPIC_UPSET.test(t.replace(/[‘’]/g,"'"))||
   (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t})));
  if(!upset){
   var conv=srcConvText(), ready=null;
-  try{ready=turn&&turn.seat?srcPlaceReady(srcLedgerNow(),conv,turn.seat,{passed:SRC_PASSED}):null;}catch(e){}
+  try{ready=turn&&turn.seat?srcPlaceReady(srcLedgerNow(),conv,turn.seat,{passed:SRC_PASSED||!!stPlaceTold()}):null;}catch(e){}
   if(ready&&ready.ok){topic='where they feel it in their body'; SRC_DK.push('a:body');}
   else{
    /* THE ANGLE, 22 December (engine/sourceai.js srcAngle): srcNext offered three
@@ -4980,18 +5012,28 @@ function srcStockCut(line){
  var rest=t.slice(m[0].length).trim();
  if(!rest)return 'Go on.';
  return rest.charAt(0).toUpperCase()+rest.slice(1);}
-/* whether the reply before this one asked the person something, so the next
-   request tells the server to react and stop (ask:false) instead of closing
-   with a second question. Read off the thread, never off the model. */
-function srcPrevAsked(cur){
- for(var i=SRC_CHAT.length-1;i>=0;i--){var r=SRC_CHAT[i];
+/* WHEN THE TURN ASKS NOTHING (ask:false to the server). Until 22 December any
+   reply ending in "?" sent it, so most turns were told "do not ask a question",
+   the one where he said "Ask me questions that go deep" among them. Now: what
+   he last said about questions decides (stop, or ask me), and with nothing
+   said it takes two asking replies in a row. One question at a time is the
+   server's own line and is unchanged. Read off the thread, never off the model. */
+var SRC_STOP_ASK=/\b(stop (asking|with the questions|the questions)|(don'?t|do not|quit|no need to) ask(ing)? (me|questions|any|anything)|no more questions|too many questions)\b/i;
+var SRC_WANT_ASK=/\b(ask me\b|ask (some |more |better |deeper )?questions|ask better|keep asking|ask away|questions that go deep)/i;
+function srcNoAsk(cur){
+ for(var j=SRC_CHAT.length-1;j>=0;j--){var m=SRC_CHAT[j];
+  if(m.w!=='me')continue;
+  var t=String(m.t||'').replace(/[\u2018\u2019]/g,"'");
+  if(SRC_STOP_ASK.test(t))return true;
+  if(SRC_WANT_ASK.test(t))return false;}
+ var run=0;
+ for(var i=SRC_CHAT.length-1;i>=0&&run<2;i--){var r=SRC_CHAT[i];
   if(r.w!=='src'||r===cur)continue;
-  /* the greeting is a question too, but it answers nobody: his first story
-     is the answer it asked for, and the reply to it still gets its one
-     question, so a src row with no turn of his before it does not count */
-  if(!SRC_CHAT.slice(0,i).some(function(x){return x.w==='me';}))return false;
-  return /\?["'\u201d\u2019)]*\s*$/.test(String(r.q||''));}
- return false;}
+  /* the greeting is a question too, but it answers nobody */
+  if(!SRC_CHAT.slice(0,i).some(function(x){return x.w==='me';}))break;
+  if(!/\?["'\u201d\u2019)]*\s*$/.test(String(r.q||'')))break;
+  run++;}
+ return run>=2;}
 function srcModelAsk(cur,kind,turn,plan,tries){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
@@ -5062,7 +5104,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.briefText=ticket.brief?ticket.brief.text:'';
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcPrevAsked(cur),ticket.briefText):
+  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -6316,10 +6358,22 @@ function srcTurnTail(v){
  var was=srcSafe(ST_TEXT), short=v.split(/\s+/).length<=SRC_LEFTOVER_MAX;
  if(srcTurnJoin(v)){
   if(!was&&srcSafe(ST_TEXT)){srcModelInvalidate(); stRenderKeep();}
+  else srcTurnReask(v.split(/\s+/).length);
   return true;}
  /* the join refused, so a reply has landed: two stray words are still only
     noise, unless they are, or complete, the safety sentence */
  return short&&!srcSafe(v)&&!srcSafe(ST_TEXT+' '+v);}
+/* HALF A SENTENCE IS NOT ANSWERED, 22 December (technical director): a pause
+   split it, the first half had already gone to the model, and the rest was
+   saved and never sent. More than a stray word added to a turn still waiting
+   on its reply cancels that request and asks again with all of it. */
+function srcTurnReask(words){
+ var tk=SRC_MODEL.ticket, row=SRC_CHAT[SRC_CHAT.length-1];
+ if(!SRC_MODEL.pending||!tk||!row||row.w!=='src'||!row.mp||tk.key!==row.key||!tk.retry)return false;
+ row.mTail=(row.mTail||0)+words;
+ if(row.mTail<=SRC_LEFTOVER_MAX)return false;
+ srcModelInvalidate(); row.mCancelled=false; row.mTail=0;
+ return srcModelAsk(row,row.mk,tk.retry.turn,tk.retry.plan);}
 /* SEND, the typed door onto srcTurnCommit. */
 function srcChatSend(){
  var cin=document.getElementById('stcin'), v=String(cin?cin.value:SRC_CDRAFT).trim();
@@ -7911,9 +7965,11 @@ function stRelPanel(){
      addresses: not a bank pick, not a draft still being typed, not the three
      heaviest held, none of which came from one entry */
   var ids=M.sel.map(function(n){return n.i;}), storyT=M.fromLast?STV.lastT:null;
+  var draft=null;
   if(!M.bank){
    var entries=(CURP&&CURP.story&&CURP.story.entries)||[];
    var entry=M.fromLast?entries.find(function(item){return item.t===storyT;}):{text:ST_TEXT,verdicts:SRC_VERDICTS,placed:stPlacedNow()};
+   if(!M.fromLast)draft=entry;
    if(!srcStoryReleaseIntegrity(entry,ids).ok){
     stRelPanel();
     status('The reading changed. Review the current Release selection.', 'fail');
@@ -7928,7 +7984,7 @@ function stRelPanel(){
      other addresses stay charged and unreleased, because the lines said are not about them. */
   var start=function(card){
    var lead=card?relOrdered(ids.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;}))[0]:null;
-   relOpen(card&&lead?[lead.i]:ids,storyT?{story_t:storyT}:null);
+   relOpen(card&&lead?[lead.i]:ids,storyT?{story_t:storyT}:draft?{entry:draft}:null);
    if(card&&lead&&RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length){
     RUN.relw=card; RUN.dose=relwDose(impRelTotal());}
    /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */
@@ -8650,13 +8706,17 @@ function stMic(){
  ST_REC.onaudiostart=function(){srcRecognitionEvent(rec,'audioCaptureStart');
   /* the hold stHush could not apply while permission was still being asked */
   if(rec!==ST_REC)return; ST_REC_AUDIO=true; if(ST_HUSH&&ST_REC_ON)stHushStop();};
- ST_REC.onspeechstart=function(){if(rec===ST_REC){speechEndEvent=null;if(!SRC_SPEECH_AT){SRC_SPEECH_AT=performance.now();SRC_SPEECH_MS=0;}}};
+ ST_REC.onsoundstart=function(){if(rec===ST_REC&&!ST_HUSH)ST_MIC_HEARD=true;};
+ ST_REC.onspeechstart=function(){if(rec===ST_REC){if(!ST_HUSH)ST_MIC_HEARD=true;speechEndEvent=null;if(!SRC_SPEECH_AT){SRC_SPEECH_AT=performance.now();SRC_SPEECH_MS=0;}}};
  ST_REC.onspeechend=function(){if(rec===ST_REC&&!ST_HUSH){speechEndEvent=performance.now();if(SRC_SPEECH_AT)SRC_SPEECH_MS=speechEndEvent-SRC_SPEECH_AT;}};
  /* THE APP'S OWN END OF A SENTENCE, 18 December, see ST_EARLY_MS: words
     the service has held as an interim, unchanged, for that long land as the
     turn without waiting on its final. Each index it took is kept with how
     many words it took (ST_REC_EARLY), so the late final adds only the words
     said after, and repeats nothing. */
+ /* words a restarted recogniser still had open: its new results start after
+    them, so they are carried (ST_CARRY) and go in front of what comes next */
+ var carry='', carryStray=false;
  var early=function(){
   if(rec!==ST_REC||ST_HUSH||!ST_WANT_LISTEN||!ST_REC_ON)return;
   var v=String(ST_LIVE||'').trim(); if(!v)return;
@@ -8674,7 +8734,8 @@ function stMic(){
      asked twice and the second answer began about 3 s after the first would
      have. Every index in the open interim already has a take, so these words
      are only the tail of that sentence. */
-  var stray=ST_LIVE_IDX.length>0&&ST_LIVE_IDX.every(function(x){return ST_REC_EARLY[x[0]]!=null;});
+  var stray=carryStray||(ST_LIVE_IDX.length>0&&ST_LIVE_IDX.every(function(x){return ST_REC_EARLY[x[0]]!=null;}));
+  carry=''; carryStray=false;
   ST_LIVE_IDX.forEach(function(x){ST_REC_EARLY[x[0]]=x[1];});
   ST_LIVE=''; ST_LIVE_IDX=[];
   if(!srcMicDoor(v))return;
@@ -8709,6 +8770,8 @@ function stMic(){
   if(live.trim()&&srcNodHeard(live)){live='';liveIdx=[];}
   if(late.trim()&&!srcNodHeard(late)&&srcMicDoor(late)&&!srcTurnTail(late))fin+=(fin?' ':'')+late;
   ST_LIVE_IDX=liveIdx;
+  if(carry&&fin.trim()){fin=carry+' '+fin.trim(); carry=''; carryStray=false;}
+  else if(carry&&live.trim())live=carry+' '+live.trim();
   if(live.trim()&&live!==ST_LIVE)ST_LAST_WORD_AT=performance.now();
   /* THE DOOR, 18 November: a result that is no words, or is Source AI's own
      line said back, is not a turn. It is marked done above so the browser's
@@ -8759,9 +8822,14 @@ function stMic(){
     the focus on nothing: measured, focusin on sttext, then this stRender,
     then focusout. The node is new after a render, so the focus and the caret
     are put back on the new one. */
- ST_REC.onend=function(){ if(rec!==ST_REC)return; speechEndEvent=null;ST_LIVE=''; ST_REC_ON=false; clearTimeout(ST_EARLY_T);
+ ST_REC.onend=function(){ if(rec!==ST_REC)return; speechEndEvent=null;
+  var open=ST_WANT_LISTEN&&!ST_HUSH?String(ST_LIVE||'').trim():'';
+  var openStray=ST_LIVE_IDX.length>0&&ST_LIVE_IDX.every(function(x){return ST_REC_EARLY[x[0]]!=null;});
+  ST_LIVE=''; ST_REC_ON=false; clearTimeout(ST_EARLY_T);
   if(ST_WANT_LISTEN&&ST_HUSH){ stRender(); return; }
-  if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm(); stRender(); return; }catch(err){} }
+  if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm();
+   if(open){ carry=open; carryStray=openStray; ST_LIVE=open; ST_EARLY_T=setTimeout(early,ST_EARLY_MS+ST_EARLY_OPEN_MS); }
+   stRender(); return; }catch(err){} }
   ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm();
   stRenderKeep();};
  ST_REC.onerror=function(e){var code=(e&&e.error)||'unknown';
@@ -8795,7 +8863,7 @@ function stMic(){
     a blank, never-greeted record and parked her the instant the render below
     ran, mid press, which is the one moment she should be on screen. */
  ST_HELLO_ON=true;
- ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentArm();
+ ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentDisarm(); stMicSilentArm();
  srcModelActivate();
  if(typeof authVoiceWarm==='function')try{Promise.resolve(authVoiceWarm()).catch(function(){});}catch(ignore){}
  stRender();
@@ -9786,7 +9854,7 @@ function stHeardArm(live){
   if(String(ST_LIVE||'').trim()!==v||ST_EARLY_OPEN.test(v))return;
   if(SRC_VOICE.el||SRC_NOD.el||srcSafe(v)||stSafe())return;
   if(stFailShown())return;
-  ST_HEARD_LAST=v; status('Heard you.');},ST_HEARD_MS);}
+  ST_HEARD_LAST=v; VOICE_HEARD_UNTIL=Date.now()+900; status('Heard you.');},ST_HEARD_MS);}
 /* AND NEVER ON A SENTENCE LEFT OPEN. Words that end on "my", "the", "and",
    "with" and their like are a person mid thought, however long the pause,
    so those wait for the service's own final exactly as before. tests/
@@ -9839,16 +9907,24 @@ function stMicPermRead(){
    that cycle and inside the 18 November silent window ("When I click on
    talk and I haven't said anything... there should be no text on that
    screen"), which tests/talksilence.js holds for nine seconds. */
+/* IT COUNTS THE TIME THE MICROPHONE IS OPEN AND HEARS NOTHING AT ALL, 22
+   December. One timer from the press warned while the permission prompt was
+   up and through her own long line, and each browser restart re-armed it, so
+   a muted or wrong microphone never reached it. Time under a prompt, a hold
+   or a playing line is not counted, restarts keep the count, and any sound,
+   speech or word ends the watch. */
 var ST_MIC_HEARD=false, ST_MIC_SILENT_T=0, ST_MIC_SILENT_MS=15000;
 function stMicSilentArm(){
- ST_MIC_HEARD=false; clearTimeout(ST_MIC_SILENT_T);
- ST_MIC_SILENT_T=setTimeout(function(){
-  if(ST_LISTEN&&!ST_MIC_HEARD)
-   status('Still listening, nothing heard yet. If your browser asked to set up '
-    +'speech recognition (a one-time download), finish that first, then press '
-    +'Talk again. Typing works now.','fail');
- },ST_MIC_SILENT_MS);}
-function stMicSilentDisarm(){ clearTimeout(ST_MIC_SILENT_T); ST_MIC_SILENT_T=0; }
+ if(ST_MIC_SILENT_T)return;
+ var open=0; ST_MIC_HEARD=false;
+ ST_MIC_SILENT_T=setInterval(function(){
+  if(!ST_LISTEN||ST_MIC_HEARD||ST_HUSH||SRC_VOICE.el||ST_MIC_PERM==='prompt')return;
+  if((open+=500)<ST_MIC_SILENT_MS)return;
+  ST_MIC_HEARD=true;
+  status('Still listening, nothing heard yet. If your browser asked to set up '
+  +'speech recognition (a one-time download), finish that first, then press '
+  +'Talk again. Typing works now.','fail');},500);}
+function stMicSilentDisarm(){ clearInterval(ST_MIC_SILENT_T); ST_MIC_SILENT_T=0; }
 /* A RENDER FROM THE RECOGNISER KEEPS THE BOX'S FOCUS. stRender writes the
    whole Journal, so #sttext is a new node after it and the focus and caret
    stay with the old one. Lifted out of ST_REC.onend, where it went in on 3
@@ -9879,7 +9955,10 @@ function srcMicDoor(v){
     line says it back, and their saying it again is theirs (srcEcho) */
  var me='';
  for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='me'){me=SRC_CHAT[i].t||'';break;}
- if(line&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me))return false;
+ /* words that began well after her line ended (the hold, and as much again)
+    are his, whatever they repeat, 22 December */
+ var late=SRC_VOICE.endAt&&SRC_SPEECH_AT>SRC_VOICE.endAt+SRC_TAIL_MS*2;
+ if(line&&!late&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me))return false;
  /* THE HUB, 22 December (ui/hub.js): a request on its fixed list is answered
     there and is not a turn, so it never reaches the entry or the model */
  if(typeof hubTry==='function'&&hubTry(t))return false;

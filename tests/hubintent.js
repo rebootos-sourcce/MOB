@@ -169,6 +169,22 @@ ok(hubIntent(null, {}) === null && hubIntent(undefined, {}) === null, 'no text i
 ok(E.hubJoin(['Fear', 'Shame', 'Guilt']) === 'fear, shame and guilt' && E.hubJoin(['Fear', 'fear']) === 'fear' && E.hubJoin(['Anger', 'Pride']) === 'anger and pride', 'names are said the way a person says them');
 ok(JSON.stringify(E.hubWords('the boss thing')) === '["boss"]', 'the filler around a story is taken out of its hint');
 
+g('a number, two asks, the avatar readers (piece 1)');
+const eq = (t, ctx, want) => { const r = hubIntent(t, ctx); ok(JSON.stringify(r) === JSON.stringify(want), '"' + t + '" got ' + JSON.stringify(r)); };
+['run a release for me', 'run a quick release for me', 'do a quick release for me please'].forEach(t => eq(t, {}, { intent: 'qr', arg: '' }));
+eq('run a quick release with ten patterns', {}, { intent: 'qr', arg: '', n: 10 });
+eq('do a quick release with fifty lines', {}, { intent: 'qr', arg: '', n: 50 });
+eq('quick release on my anger 25', {}, { intent: 'qr', arg: 'my anger', n: 25 });
+eq('quick release on the boss one', {}, { intent: 'qr', arg: 'the boss one' });
+eq('Run a quick release, tell me where my avatar is', {}, { intent: 'qr', arg: '', then: { intent: 'avatar', arg: '' } });
+all('avatar', ['tell me where my avatar is', 'where is my avatar', 'where is the avatar']);
+[['ten', 10], ['25', 25], ['twenty five', 25], ['fifty lines please', 50], ['a hundred', 100], ['make it one hundred', 100], ['two hundred', 200]].forEach(([t, v]) => {
+  eq(t, { counting: true }, { intent: 'count', arg: v }); eq(t, { staged: true }, { intent: 'count', arg: v }); ok(hubIntent(t, {}) === null, 'with nothing waiting "' + t + '" is ordinary speech'); });
+all('decline', ['no', 'stop', 'never mind'], { counting: true });
+all('challenges', ['what challenges are on my avatar', 'what are my challenges for my avatar', "tell me what's on my challenges for my avatar", 'my avatar challenges']);
+all('relat', ['what release protocol do I have for my avatar root', "what release have I got for my avatar's root", 'what release protocol I have got for my avatar root'], {}, 'root');
+ok(hubIntent('the avatar movie was a challenge for me and I cried', {}) === null, 'a story with avatar and challenge stays a story');
+
 g('what were we on');
 all('thread', ['what were we on', 'where did we leave off', 'where were we', 'what were we talking about', 'what did we leave open']);
 ['what are we talking about', 'I was at work and where were we going to eat', 'what were we on about the boss and then he shouted and I left the room'].forEach(t => ok(hubIntent(t, {}) === null, 'not a request: ' + t));

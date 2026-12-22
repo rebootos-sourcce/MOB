@@ -459,9 +459,10 @@ function avWhySay(w){
    carries charge, in the order the instruction sets. This is what the page
    shows a person their tags did, and what one press runs. */
 var AV_FIRST=6;
-function avQueueAll(){
+function avQueueAll(every){
  var M=avMarksNow();
- return avatarRank(W.filter(function(n){return n.sq>0&&n.cf&&avatarPull(n,M)>0;}),M).slice(0,AV_FIRST);}
+ var r=avatarRank(W.filter(function(n){return n.sq>0&&n.cf&&avatarPull(n,M)>0;}),M);
+ return every?r:r.slice(0,AV_FIRST);}
 function avMinutes(q){
  if(!q.length||!CURP||typeof meterPlanWhole!=='function'||typeof relBudget!=='function')return null;
  var cap=relBudget(); if(cap<=0)return 0;
@@ -3752,13 +3753,15 @@ function avSeatAdd(b){
   av.built=was.built; av.at=was.at; av.status=was.status; return;}
  var send=!old||old.notbe!==pr.notbe, p=parseStory(pr.notbe), k=p.imprints.length, msg;
  if(send&&k&&S.who===0){
+  var before=storyNow();
   applyStory(pr.notbe); applyStoryAddr(pr.notbe); verpApply(pr.notbe); leanApply(pr.notbe);
+  var moved=storyDiff(before);
   saveYou();
   CURP.story=CURP.story||{entries:[]};
   /* stamped with the lexicon that read it, 19.B6, the same as the Story's
      own commit, because this is a story entry written by a second door */
   CURP.story.entries.push({t:new Date().toISOString(), text:pr.notbe, imprints:k, bands:p.bands,
-   lex:LEX_VERSION});
+   lex:LEX_VERSION, moved:moved});
   /* one write for the entry and its snapshot, the way the Story's own
      commit makes it (pSaveSnap, engine/schema.js), not two that can half land */
   pSaveSnap();
@@ -4146,3 +4149,31 @@ function avPanePaint(){
    /* the figure's loop stops on a host with no box, so a pane that shows
       it again hands the renderer back, the same wake a skipped repaint uses */
    if(AV.pane==='fig')avFigWake();};}});}
+/* THE AVATAR'S CARD FOR CQ (engine/cqplug.js). The avatar is spoken of in the
+   third person, and a challenge is "taken on" only when the person took it. */
+function avCqWhy(n){
+ return avWhySay(avWhyNow(n))
+  .replace(/^First, because (.)/,function(m,c){return 'That is because '+c;})
+  .replace(/\byou tagged\b/,'it was tagged').replace(/\byour avatar\b/g,'the avatar').replace(/\bwho you are releasing\b/,'the person being released');}
+function avCqChals(){
+ var taken=[], done=[], today=pracDay(Date.now()), rows=typeof chalRows==='function'?chalRows(CURP):[];
+ BANDS.forEach(function(b){avSeatChals(b).forEach(function(c){taken.push(c.nm);});});
+ var all=typeof ritChallenge==='function'?ritChallenge({}):[];
+ all.forEach(function(c){
+  var row=rows.filter(function(r){return r.id==='ch:'+c.id;})[0];
+  if(row&&row.did.indexOf(today)>=0&&taken.indexOf(c.nm)>=0)done.push(c.nm);});
+ if(taken.length)return {set:true,value:taken,say:'Taken on: '+hubJoin(taken)+'. '+(done.length?'Done today: '+hubJoin(done)+'.':'None done today.')};
+ var sug=all.slice(0,3).map(function(c){return c.nm;});
+ if(!sug.length)return {set:false,value:[],say:'No challenge is set up yet.'};
+ return {set:false,value:sug,say:'You have taken on no challenge yet. Suggested: '+hubJoin(sug)+'.'};}
+function avCqRelease(seat){
+ var b=BANDS.filter(function(x){return x.toLowerCase().replace('3rd','third')===seat;})[0];
+ var at='the '+(seat==='solar'?'solar plexus':seat);
+ var n=avQueueAll(true).filter(function(x){return x.b===b;})[0];
+ if(!n)return {set:false,value:null,say:'Nothing is queued for the avatar at '+at+'.'};
+ var last=(typeof rcptOf==='function'?rcptOf(CURP.id,false):[]).filter(function(r){return r.t&&(r.addr||[]).indexOf(n.i)>=0;})
+  .sort(function(a,c){return Date.parse(a.t)-Date.parse(c.t);}).pop();
+ return {set:true,value:n.i,say:'At '+at+', the avatar is releasing '+String(n.k).toLowerCase()+'. '+avCqWhy(n)
+  +' '+(last?'Last released '+hubWhen(last.t,Date.now())+'.':'Not released yet.')};}
+cqPlug({id:'avatar',names:['my avatar','the avatar'],what:'Who is being released, and who is becoming.',
+ read:{challenges:avCqChals,release:avCqRelease},empty:'The avatar is not set up yet.'});

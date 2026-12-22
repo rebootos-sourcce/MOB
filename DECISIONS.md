@@ -10,6 +10,44 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## No pop-ups at the bottom of the screen (22 December)
+
+His words: "The very bottom of the screen, you have these pop-up messages like keep log, still listening, heard you, shit like that. I don't want any pop ups there. So find a solution, get rid of it."
+
+- The message dock with Keep and Log is gone. This overrides the 2 October bottom message dock.
+- Listening, thinking, heard and speaking are a ring on the Talk button and the orb, still under reduced motion, and said in the hidden live region.
+- A routine note shows nothing. Every message is still in the log, opened from the profile menu.
+- A failure or refusal puts a small mark on its control; the words open on tap.
+- The storage notice and the ritual reminder moved under the top bar. tests/nobar.js holds it.
+## The Body is one figure and seven glowing seats (22 December)
+
+His words, on the glow mock: "All right, the open close. This is good. Let's
+run with it. We'll make our tweaks to it later."
+
+- Built: one figure, dead centre, 85 percent black body on the CQ atmosphere;
+  seven seats on the spine whose glow reads open, mildly, moderately, heavily
+  impaired and blocked from the seat's own pass (`ui/bodyseats.js`); only an
+  open seat breathes; a mark only when impaired; 44 px targets; Front | Back
+  heads the left rail and turns figure and list; Nodes and Charge are one key;
+  the dashed limb rings are gone; Nadis and Meridians are new keys, off.
+- Supersedes the 21 December two-figure Body with seat pills, the eye under
+  the figure and the Charge key. Held by `tests/bodyglow.js`.
+- Team's picks, flagged: the Pain key was not in the picture and is kept, last
+  in the list; saboteurs and masks now open off, as the picture shows.
+- Open: the new reading icons and the stack layer drawing are not in this
+  build (another thread).
+
+## A saved story can be deleted, and its charge comes off with it (22 December)
+
+The owner: "We don't want the wrong thing being recorded, so you're right. Go ahead and add that."
+
+- The Journal's right column lists the person's saved stories under Today, newest first, each with a delete mark (44 px), one confirm step naming what goes, then "Deleted. Put back", the ritual's pattern. There is no history stack.
+- Each commit now keeps on the entry what it moved (`moved`: nine feelings, named addresses, two gate tallies), measured at the commit. Delete subtracts exactly that, stopping at 0 and 10. A record without it still loads.
+- An entry saved before this keeps its charge when deleted, and the confirm step says so. Nothing is worked out again from the words.
+- Releases already run, their receipts, the meter, the hit log, history snapshots and sealed daily summaries stay. Summaries count words and never quote them.
+- The team's pick, open to a ruling: where a release has lowered a feeling since, the whole added amount still comes off, floored at 0, so it can take a little of what other stories added. Taking it exactly would need each release to reduce every earlier entry's `moved` in proportion.
+- `tests/storydelete.js` holds it.
+
 ## CQ pulls a thread one question at a time, without judgment (22 December)
 
 His words, ruled 22 December: "CQ needs to be curious about a person's thread. A thread is a pattern, and sometimes we want to pick on those patterns and see how far that thread goes. CQ should only ask one question at a time, if possible. Maybe a secondary question, but we do not want to tax somebody with too many questions. When you ask me four questions at a time I get overloaded because my brain cannot hold all those questions while pondering the first one. We are not trying to overload a person with friction. We are trying to have a normal conversation. And if we see threads, just like a really good friend, we pull on it without judgment."
@@ -5594,3 +5632,53 @@ where it left off. The reading is not lost: Summary holds it.
 The owner picked a voice on ElevenLabs, set it on the server, heard a test line and said:
 "That's the voice." The server reads VOICE_PROVIDER=elevenlabs from Cloudflare. To go back,
 set it to openai and deploy.
+
+## The nebula sits behind the rings, inside the disc. Ruled 22 December.
+
+The owner, on the cone mock: "having it look like a nebula behind, that's super dope. Do not have it bleed out into the white." And: "our nebula should be in the background of our current 2D one. I definitely requested that too." Built on the current flat design in `ui/srcface.js` (`nebBuild`, `nebLay`): the room's own renderer in the person's CQ colour, made once and then only turned. Nothing outside the disc is touched. `tests/storycq.js` B20 holds it.
+The pale light each beat threw past the disc at a high CQ is out too, on the same words: "I don't want it to bleed outside of the ring."
+
+## 22 December: a release line never names a body place
+
+The owner, verbatim: "The software shouldn't identify the body place unless the person identifies the body place ...
+my shoulders always tense up when I'm around my boss ... I'm letting go of believing I tense up around my boss. But I
+wouldn't say tense up in my shoulders and around my boss, because my body already uses intention and understands the
+location ... you don't need to print out the location. Just by saying the statement of what you're releasing, it
+intuitively knows the location. It's neurosomatic."
+
+Corrected the same day. The first reading stripped the place even when the person had said it. His words: "It's not
+that we don't want them mentioning it. We want the user to identify the location first. We don't want the software to
+tell them. It's self-reporting. And then we just guide them." So a release or install line names a body place only if
+the person named it, in the story being released or in their stored answer to where they feel it (`entry.placed`), in
+their words. Otherwise no line names one. Held by `storyPlaces` (`engine/data/cards.js`, `tests/releaseplace.js`).
+The fixed lines in `cards.js` that named a body part for everyone are reworded; "nervous system", "body" as a whole,
+"at this address" and the protocol steps stay, since they say nothing about where this person feels it. The server
+writer (Reboot-OS) reads the story only, so it follows the story's places.
+
+And the second source, his words: "once you've pulled enough threads, you can tell the user what the location is,
+right? ... you don't have to like tell them right away. Ask them a question or two to triangulate, and then once you've
+got a location, be like, oh, your upper left shoulder, you're carrying too much responsibility. Here are the patterns."
+So CQ may name a place after two answered questions on a thread (team pick), never on the first turn or from one
+sentence. The place comes from the engine's reading of their words (the seat of the heaviest named feeling), with no
+left or right, followed by what they carry, the patterns there and "Does that fit?" (team pick). A yes lets their
+release lines use it (stored as `entry.placed`, with `at` equal to `seat`); anything else drops it.
+
+## 22 December: CQ never recommends a doctor
+
+Asked whether CQ should say once per new pain to see a doctor, he first said "Yes, say it once", then superseded it
+the same day: "No, I do not want CQ ever recommending seeing a doctor. Ever." No fixed line does, the talk prompt says
+not to (Reboot-OS `talk.js`), and a model sentence that recommends a doctor, a therapist or medical help is dropped on
+both sides (`srcNoDoctor`, `talkNoDoctor`). A mention of the person's own doctor stays. The safety line is unchanged.
+
+## 22 December: six written releases a day per account stays
+
+His words: "we'll keep the limit until somebody hits it and we need to react to it. Right now for the alpha, we don't
+need to give full unlimited." No code change.
+
+## 22 December: the dome over the seed of life goes in, without the black ring or the highlight
+
+The owner, on the eye light mock: "That black ring just needs to be a bit more transparent. Or if not transparent, just more like the edges of the left and right sides. And then the highlight. Let's turn that off. Drop the nebula intensity down by 30%. And then build it in." Read as the dark ring round the centre piece: the Story page has no side panels, so the left and right sides are the dome's own softer edges. `domeLay` and `NEB_K` in `ui/srcface.js`; `tests/storycq.js` B21 holds it. The seed of life stays flat and unchanged.
+
+## 22 December: the seed of life draws over the centre circle, and the circle is flat
+
+The owner: "MOVE the flower of life over the dome, i want the animation of the circle, but not the shading or highlight." Replaces the shaded dome above. The circle is one flat tint laid under the seed of life; it keeps its breath and its swell, and has no shade, edge or highlight. The nebula and the big disc are unchanged. `domeLay` in `ui/srcface.js`; `tests/storycq.js` B21 holds it.

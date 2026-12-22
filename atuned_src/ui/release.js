@@ -733,6 +733,9 @@ function relPick(nodeIds,from){
  /* and a ready screen is this pick's or nobody's (qrReady, ui/quickrelease.js) */
  RUN.qrReady=null; RUN.qrMarks=null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
+ /* the body places the person named in the story this run releases, and no others */
+ var said=(from&&from.entry)||(((typeof CURP!=='undefined'&&CURP&&CURP.story&&CURP.story.entries)||[]).filter(function(x){return x.t===RUN.storyT;})[0])||null;
+ RUN.places=said&&typeof storyPlaces==='function'?storyPlaces(said.text,said.placed):[];
  /* BUG #164: a release run against the entry the Story page's own panel is
     still offering closes that offer, so coming back to a blank page never
     shows an already-released entry's addresses again. Keyed to the entry
@@ -779,7 +782,7 @@ function relOpen(nodeIds,from){
 /* the head statement, which is relLine's sentence for this key, the printed
    card first, and on the release side it opens on his six channels. */
 function relHead(at){
- var L=(typeof relLine==='function')?relLine(at.n,at.ch[0]+at.ch[2],at.line):null;
+ var L=(typeof relLine==='function')?relLine(at.n,at.ch[0]+at.ch[2],at.line,RUN.places):null;
  var truth=at.ch[2]==='truth';
  if(!L)return {text:truth?REL_KNOW+String(relOpp(at.n)||at.n.k).toLowerCase()+'.':C3_STEM+String(at.n.k).toLowerCase()+'.',truth:truth};
  /* the reframe half in his register, see THE REFRAME, IN HIS WORDS */
@@ -2747,7 +2750,7 @@ function relFlushPicks(queue,share){
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
-function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
+function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof hubRestDone==='function')hubRestDone();}
 /* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
 document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!RUN.open||e.defaultPrevented)return;
@@ -4927,8 +4930,11 @@ function relReviewedEnded(v){
  if(sc&&!sc.querySelector('.rel-qrend'))sc.insertAdjacentHTML('afterbegin','<div class="rel-qrend" role="status">'+esc(say)+'</div>');
  if(v.onEnd){
   var end=v.onEnd; v.onEnd=null;
+  var rid=RUN.id;
   Promise.resolve().then(function(){return end(ph);}).then(function(t){
-   var box=sc&&sc.querySelector('.rel-qrend'); if(box&&t)box.textContent=lead+' '+t;},
+   var box=sc&&sc.querySelector('.rel-qrend'); if(box&&t)box.textContent=lead+' '+t;
+   /* a run CQ started is told to CQ, after the save (ui/hub.js) */
+   if(typeof hubRunEnd==='function')hubRunEnd({id:rid,ph:ph,reach:(st&&st.reach)||0,rest:!!rest});},
    function(){var box=sc&&sc.querySelector('.rel-qrend'); if(box)box.textContent=lead+' The save could not be confirmed.';});}
  /* THE REST, 13 December: a walk that reached a line rests as the ordinary
     run does. Said only on a finish, and only the product's own sentence. */
@@ -4939,7 +4945,7 @@ function relReviewedEnded(v){
   RUN.settleAt=Date.now();
   sc.insertAdjacentHTML('beforeend','<div class="rel-stage rel-qrrest" id="relqrrest">'
    +'<div class="rel-cl"><div class="rel-cl-i" data-d="0">'+esc(REL_REST)+'</div></div>'+relSettle()+'</div>');
-  if(ph==='complete'&&v.voiced)relSay({kind:'cool',text:REL_REST},function(){},function(){});
+  if(ph==='complete'&&v.voiced&&!(typeof hubRunMine==='function'&&hubRunMine()))relSay({kind:'cool',text:REL_REST},function(){},function(){});
   v.rest=setInterval(function(){relReviewedRestTick(v);},1000);}
  if(f){f.innerHTML=(rest?relRestSkipHtml('relqrskip'):'')+'<button class="btn" id="relqrdone" type="button">Done</button>';
   var d=document.getElementById('relqrdone'); d.onclick=function(){relReviewedRestStop(v);relClose();};
@@ -4955,7 +4961,8 @@ function relReviewedRestEnd(v,full){
  if(!full)relHush();
  var box=document.getElementById('relqrrest'); if(box)box.remove();
  var k=document.getElementById('relqrskip'); if(k)k.remove();
- if(full&&typeof sfx==='function')sfx('done',true);}
+ if(full&&typeof sfx==='function')sfx('done',true);
+ if(typeof hubRestDone==='function')hubRestDone();}
 
 /* the bookmarked lines on the results, in the order the run said them */
 function relBooksHtml(){
@@ -5562,7 +5569,7 @@ function relRender(){
    relClose(); status('Release ended. Nothing was released and nothing was charged.'); return;}
   relCancel();};
  if((b=document.getElementById('relqbook')))b.onclick=function(){
-  status('A bookmark marks a line while the session runs. Press Begin first.');};
+  status('A bookmark marks a line while the session runs. Press Begin first.','warn');};
  /* the same call the profile button makes, which is the one route to that
     surface and goes through setTab so the folded surface ruling holds. */
  /* ROUND NZ. This went to Settings and landed on whichever section was last

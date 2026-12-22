@@ -214,7 +214,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     ok(await say(q, 'It makes me feel small and angry, I am so tired of it'), 'a: second turn, after a question');
     await q.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
     await q.waitForTimeout(300);
-    ok(q.bodies.length > 1 && q.bodies[1].ask === false, 'a: after a reply that asked, the next request says ask:false: ' + JSON.stringify(q.bodies.map(b => b.ask)));
+    ok(q.bodies.length > 1 && q.bodies[1].ask === undefined, 'a: after one reply that asked, the next turn may still ask: ' + JSON.stringify(q.bodies.map(b => b.ask)));
     const a2 = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop().q);
     ok(a2 === 'He sounds proud of you.', 'a: "That must be a relief." is cut: ' + JSON.stringify(a2));
     await q.waitForFunction(() => !ST_HUSH && ST_REC_ON && !SRC_VOICE.el && !SRC_VOICE.tail, null, { timeout: 12000 }).catch(() => {});

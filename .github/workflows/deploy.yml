@@ -567,6 +567,8 @@ jobs:
           - { gate: navpour, timeout: 20, command: node tests/navpour.js }
           # 20 December, design-body-4: the Body page's rails and centre (tests/bodyrail.js).
           - { gate: bodyrail, timeout: 20, command: node tests/bodyrail.js }
+          # 22 December, the owner's glow mock: one figure, seven seats whose glow reads the five states (tests/bodyglow.js).
+          - { gate: bodyglow, timeout: 20, command: node tests/bodyglow.js }
           # The Story page without the purple fog and the person's room inside CQ, 21 December,
           # rule 298 (tests/storycq.js, B1 to B18). Real Chromium, about four minutes.
           - { gate: storycq, timeout: 20, command: node tests/storycq.js }
@@ -574,6 +576,8 @@ jobs:
           - { gate: journal3, timeout: 20, command: node tests/journal3.js }
           # The Journal's marks, 21 December, owner ruling: Today merged with Imprints, the marked core theme, Generate and Bank (tests/journalmarks.js, M1 to M9). Real Chromium.
           - { gate: journalmarks, timeout: 20, command: node tests/journalmarks.js }
+          # Deleting one saved story, 22 December, owner ruling (tests/storydelete.js, D1 to D9). Real Chromium.
+          - { gate: storydelete, timeout: 20, command: node tests/storydelete.js }
           - { gate: achievements, timeout: 20, command: node tests/achievements.js }
           # wire-auric-field, 11 December: the painted aura follows auricField().
           # Red on main until the wiring PR lands; merge this with or after it.
@@ -881,9 +885,12 @@ jobs:
           - { gate: hubintent, timeout: 20, command: node tests/hubintent.js }
           # ADDED 22 December, registered after the CQ TDD found both unwired: the person brief in the model request (tests/personbrief.js), and Listen kept sounding with the screen off (tests/listenkeep.js, which cannot lock a real phone).
           - { gate: personbrief, timeout: 20, command: node tests/personbrief.js }
+          # ADDED 22 December, CQ listening (tests/listening.js): old entries, asking, split sentences, echo, restarts, the silent mic.
+          - { gate: listening, timeout: 20, command: node tests/listening.js }
           # ADDED 22 December, the written release (owner: "Oh, sure"): the page's half against a stubbed server (tests/releasewrite.js) and the ladder gate it is held to (tests/release-ladder.js).
           - { gate: releasewrite, timeout: 40, command: node tests/releasewrite.js }
           - { gate: release-ladder, timeout: 20, command: node tests/release-ladder.js }
+          - { gate: releaseplace, timeout: 20, command: node tests/releaseplace.js }
           - { gate: listenkeep, timeout: 20, command: node tests/listenkeep.js }
           # ADDED 22 December, the threads ledger (tests/threads.js): where a person left off, offered once a day, never about a loss, closed seven days by a no, cleared with the profile.
           - { gate: threads, timeout: 20, command: node tests/threads.js }

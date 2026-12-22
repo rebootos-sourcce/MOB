@@ -292,6 +292,8 @@ function qrCompose(request,opts){
  opts=opts||{};
  if(opts.peak!=null&&!(Number.isSafeInteger(opts.peak)&&opts.peak>=1&&opts.peak<=4))return null;
  var mode=opts.mode==='audio'?'audio':'text';
+ /* the only body places a line may say are the ones the person typed (storyPlaces, engine/data/cards.js) */
+ var named=request&&typeof request.text==='string'?storyPlaces(request.text):[];
  if(!request||typeof request!=='object'||typeof request.text!=='string'||typeof request.requestId!=='string')return null;
  var v=request.version, dose, steps;
  if(v===2){dose=request.dose;steps=request.steps;}
@@ -371,11 +373,14 @@ function qrCompose(request,opts){
       parts before it stay, so the line is still THE GENERATOR's shape. */
    /* ONE CLAUSE PER LINE, 21 December, owner: never a comma and anything after it. No identity tail for anyone. */
    var ident=null;
-   var tail=mod+e.s+' in my '+body+' '+trig;
+   /* A BODY PLACE ONLY WHEN THE PERSON TYPED IT, 22 December, owner. It gives way when the line is too long. */
+   var place=named.length?named[h%named.length]:null;
+   var tail=mod+e.s+(place?' in my '+place:'')+' '+trig;
+   if(place&&!fits(tail,false)){place=null;tail=mod+e.s+' '+trig;}
    if(!fits(tail,false))continue;
    take(tail);(said[sk]=said[sk]||[]).push(tag);pair[c.ks]={canon:false,state:e,mod:mod.trim()||null};
    return {tail:tail,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
-    parts:{mod:mod.trim()||null,state:e.s,stateW:e.w,stateFrom:e.from,body:body,trig:trig,trigFrom:from,ident:ident,frame:null}}};}
+    parts:{mod:mod.trim()||null,state:e.s,stateW:e.w,stateFrom:e.from,body:place,trig:trig,trigFrom:from,ident:ident,frame:null}}};}
   return null;}
  function install(row){
   var c=at(row), p=c.p, b=c.b, k=c.k, h=c.h, pr=pair[c.ks], opp=set.opposite;
@@ -399,10 +404,10 @@ function qrCompose(request,opts){
       pass and run the forms out; a side still never repeats one before the
       pool comes round */
    var H=C3_SHORT[p], w=c3Ent(H[(k+c3Seed(row.n))%H.length]);
-   var FORM=['#','# now','# in my B','# in my B now','#, my B E'];
+   var FORM=named.length?['#','# now','# in my B','# in my B now']:['#','# now'];
    for(var a=0;a<FORM.length*c.bodies.length;a++){
-    var B=c.bodies[(h+Math.floor(a/FORM.length))%c.bodies.length];
-    var t=FORM[(h+a)%FORM.length].replace('#',w.s).replace('B',B).replace('E',QR_EASING[B]||'settling');
+    var B=named.length?named[(h+Math.floor(a/FORM.length))%named.length]:null;
+    var t=FORM[(h+a)%FORM.length].replace('#',w.s).replace('B',B);
     if(!fits(t,true))continue;
     take(t);
     return {tail:t,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
@@ -450,9 +455,7 @@ function qrCompose(request,opts){
      before the state, which differs address to address. Tried only after
      every plain form, so the plain form is what a person hears first. */
   var F=QR_TFRAME[p][Math.min(b,3)], s=pr.state, pm=pr.mod&&!s.bare?pr.mod+' ':'';
-  var rest=c.bodies.map(function(_,x){return c.bodies[(h+x)%c.bodies.length];}).concat([null]);
-  /* THEN THE POLE'S OTHER PLACES. The release lost its degree word (14 December), so the truth cannot borrow the release's modifier to tell one address from another; after every form by the seat's own bodies, and the bare one, it names another place the pole carries. */
-  C3_POLE[p==='f'?1:0].body.forEach(function(Bx){if(QR_EASING[Bx]&&c.bodies.indexOf(Bx)<0)rest.push(Bx);});
+  var rest=named.filter(function(x){return QR_EASING[x];}).concat([null]);
   var mods=pm?['',pm]:[''];
   for(var mi=0;mi<mods.length;mi++)for(var f=0;f<F.length;f++){
    var fr=F[(h+f)%F.length].replace('#',mods[mi]+s.s);

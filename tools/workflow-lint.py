@@ -277,9 +277,12 @@ BROWSER = {
 # the person brief in the model request (tests/personbrief.js) and Listen kept sounding with the screen off
 # (tests/listenkeep.js), both 22 December, registered 22 December after the CQ TDD found them unwired.
     'personbrief': ('node tests/personbrief.js', 20),
+# CQ listening, 22 December (tests/listening.js).
+    'listening': ('node tests/listening.js', 20),
 # the written release, 22 December: the page's half and the ladder gate (tests/releasewrite.js, tests/release-ladder.js).
     'releasewrite': ('node tests/releasewrite.js', 40),
     'release-ladder': ('node tests/release-ladder.js', 20),
+    'releaseplace': ('node tests/releaseplace.js', 20),
 # the threads ledger, 22 December (tests/threads.js): where a person left off, offered once a day.
     'threads': ('node tests/threads.js', 20),
     'listenkeep': ('node tests/listenkeep.js', 20),
@@ -370,6 +373,8 @@ BROWSER = {
 # The Body page's rails and centre, 20 December (tests/bodyrail.js). Real Chromium,
 # in deploy.yml's gates-browser matrix, same R2 rule as navpour.
     'bodyrail':      ('node tests/bodyrail.js', 20),
+# The glowing seats on the Body page, 22 December (tests/bodyglow.js).
+    'bodyglow':      ('node tests/bodyglow.js', 20),
 # The Story page without the purple fog and the person's room inside CQ, 21
 # December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as navpour.
@@ -381,6 +386,8 @@ BROWSER = {
     'journal3':      ('node tests/journal3.js', 20),
 # The Journal's marks, 21 December, owner ruling (tests/journalmarks.js). Real Chromium, in deploy.yml's gates-browser matrix in the same change.
     'journalmarks':  ('node tests/journalmarks.js', 20),
+# Deleting one saved story, 22 December, owner ruling (tests/storydelete.js).
+    'storydelete':   ('node tests/storydelete.js', 20),
     'cqunified':     ('node tests/cqunified.js', 20),
 # Compass and Achievements Phase 2, 6 December (ca-40): the Achievements page
 # in a real browser. Wired into deploy.yml's gates-browser matrix in the same
