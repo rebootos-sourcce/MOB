@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5278 6add20b87 2026-12-22 16:31"><head><meta charset="utf-8">
+<html lang="en" data-build="v5285 aee4aef18 2026-12-22 16:42"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -26936,6 +26936,9 @@ var UNPACK_BASE={
  'design':'Design means Human Design, a modern system that turns the sun at your birth, and the sun 88 degrees of its path earlier, into gates and lines.',
  'overlap':'An overlap is where two of the four systems point at the same thing, such as both naming fire.',
 
+ /* THE ACCOUNT ID, 22 December: the code our server knows this account by */
+ 'account id':'Your account id is the code our server knows this account by. Copy it when the person who runs Atüned asks for it.',
+
  /* THE SIGNS, AND WHERE THEY COME FROM */
  'sun sign':'Your sun sign is the sign the sun stood in on the day you were born.',
  'moon sign':'Your moon sign is the sign the moon stood in when you were born, so it needs your birth time to be right.',
@@ -27036,6 +27039,7 @@ var UNPACK_BASE={
     stKeyBtn, stQrLaunch). Each says what a press does and that saying it works
     the same, so nothing is printed beside the symbol. */
  'type to cq':'Type a line to CQ instead of speaking, which works the same as saying it.',
+ 'cq talk':'Talk to CQ. Press it, then say what is on your mind.',
  'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
@@ -56357,7 +56361,7 @@ function srcModelFit(t,max){
  i=cut.lastIndexOf(' ');
  return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
 var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','thread','stack','change','topic'];
+var SRC_BRIEF_ORDER=['name','cq','laws','feel','avatar','mask','rel','last','practice','ritual','thread','stack','change','topic'];
 /* 'recent' (the excerpts) is appended after these, below */
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -56374,6 +56378,15 @@ function srcPersonBrief(o,who,skip){
  var list=function(a,n){return (Array.isArray(a)?a:[]).map(function(x){return cl(x,60);}).filter(Boolean).slice(0,n);};
  var laws=list(o.laws,3), feel=list(o.feelings,3), places=list(o.places,2), P={};
  var band=cl(o.band,40);
+ /* THE FIRST NAME, 22 December, the owner: "The AI should know my fucking name.
+    It is the brain of the entire system." One token, letters only, so a
+    surname, an email or an id typed into the name field never rides along,
+    and the line itself asks for sparing use because the model's own habit is
+    to open every reply with it. Never dropped by skip: it is not a thing a
+    reply "used", it is who is speaking. Omitted when no name is set. */
+ var fn=String(o.first==null?'':o.first).trim().split(/[^\p{L}\p{M}'\u2019-]+/u)[0].replace(/^['\u2019-]+|['\u2019-]+$/g,'');
+ if(fn&&[...fn].length>=2&&[...fn].length<=30&&!/@/.test(String(o.first))&&SRC_MODEL_NOT_NAMES.indexOf(fn.toLowerCase())<0)
+  P.name={w:[],t:'Their name is '+fn+'. Use it rarely, about once a conversation, never in every reply.'};
  if(typeof o.cq==='number'&&isFinite(o.cq)&&o.cq>=0&&o.cq<=100)
   P.cq={w:[band].filter(Boolean),t:'Their CQ is '+Math.round(o.cq)+' of 100'+(band?', the band called '+band:'')+'.'};
  else if(o.cq===null&&o.answering)P.cq={w:[],t:'They have not answered every law yet, so there is no CQ figure to speak of.'};
@@ -56403,7 +56416,7 @@ function srcPersonBrief(o,who,skip){
    return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
  var parts=[], used=SRC_BRIEF_LEAD.length;
  SRC_BRIEF_ORDER.forEach(function(k){
-  if(!P[k]||skip.indexOf(k)>=0)return;
+  if(!P[k]||(k!=='name'&&skip.indexOf(k)>=0))return;
   var t=P[k].t;
   if(used+1+t.length>SRC_BRIEF_MAX)return;
   used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
@@ -56416,7 +56429,9 @@ function srcPersonBrief(o,who,skip){
    if(!q.length)break;
    var tx=head.trim()+' '+q.join(' ');
    parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
- if(!parts.length)return null;
+ /* a name alone is not a brief: the server is never sent a line that says
+    only who they are */
+ if(!parts.some(function(x){return x.k!=='name';}))return null;
  return {text:SRC_BRIEF_LEAD+' '+parts.map(function(x){return x.t;}).join(' '), parts:parts, chars:used};}
 /* which parts a reply used: a part is used when the reply says one of its own
    words (a law, a feeling, a mask, a topic). A part with no words of its own
@@ -67507,7 +67522,17 @@ var HUB_THREAD=[
    never be the thing that answers it with a menu. MORE is only read while the
    menu was the last thing said (ctx.helped), so a stray "more" in a story is
    never a request. */
-var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|help|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
+var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
+/* THE TOUR, 22 December, the owner's first arrival ruling: the tutorial on the
+   Story page opens by itself once and these words open it again from anywhere.
+   A bare "help" moved here from the menu above: the menu is one sentence away
+   through "what can you do", and a plea ("help me", "I need help") is still
+   not matched by anything in this file, since each pattern is anchored whole. */
+var HUB_TOUR=[
+ /^(?:show|take)(?: me)? (?:around|on a tour|through)(?: the (?:app|software|place|page|screen))?$/,
+ /^(?:give me|take|do|start|begin|run|replay|play|show me|show|open|redo|restart|see|watch|run through)(?: me)?(?: on)? (?:a |the |that |this )?(?:tour|tutorial|walkthrough|walk through|intro)(?: again)?$/,
+ /^(?:the )?(?:tour|tutorial|walkthrough|intro)(?: again| please)?$/,
+ /^(?:help|how does this work|how does it work|where do i start|how do i start)$/];
 var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|what else can i say|anything else|what more|go on|keep going)$/;
 /* BACK TO CQ from wherever the person is. "take me home" is already a show
    (HUB_SURFACE.home), the same destination, so it is read there first. */
@@ -67545,6 +67570,7 @@ function hubIntent(text,ctx){
  if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
  if(HUB_BACK.test(t))return {intent:'back',arg:''};
  if(HUB_HELP.test(t))return {intent:'help',arg:''};
+ for(i=0;i<HUB_TOUR.length;i++)if(HUB_TOUR[i].test(t))return {intent:'tour',arg:''};
  for(i=0;i<HUB_THREAD.length;i++)if(HUB_THREAD[i].test(t))return {intent:'thread',arg:''};
  for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
  for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};
@@ -94536,6 +94562,9 @@ function srcPersonBriefNow(who,userText){
  try{r=compute();}catch(e){return null;}
  if(!r||r.unread||(typeof stSafe==='function'&&stSafe()))return null;
  var T=function(f){try{f();}catch(e){}}, seat=function(b){return (typeof AV_THE==='object'&&AV_THE[b])||'';};
+ /* the first token of the profile's own name only (srcPersonBrief reads one
+    token again, defensively), never who.last, an email or the account */
+ T(function(){var all=String(CURP.name==null?'':CURP.name).trim(),f=all.split(/\s+/)[0];if(f&&SRC_MODEL_NOT_NAMES.indexOf(all.toLowerCase())<0)o.first=f;});
  T(function(){var v=cqFigure(r);o.cq=v;o.answering=v===null;if(v!==null&&r.tier)o.band=r.tier;});
  T(function(){o.laws=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(a)-lawNow(b);}).slice(0,3);});
  T(function(){o.feelings=Object.keys(S.charge||{}).filter(function(k){return S.charge[k]>0;}).sort(function(a,b){return S.charge[b]-S.charge[a];}).slice(0,3);});
@@ -98639,13 +98668,19 @@ var SRC_TAP_ON=false;
    decided here, on the click's own target and before the loop turn, and the
    safety state is read both now and on the turn: a person who has the line
    up is never greeted. */
-var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline';
+/* THE FIRST ARRIVAL'S CARD IS NOT A TAP ON DISCOVER, 22 December. Its Skip, Next
+   and Escape would each have been the first tap and greeted over the card
+   that was still being read (ui/firstrun.js). The card's own presses are
+   skipped here and the card open at all holds the greeting back, so the
+   first tap after it closes is the one that says hello, once. */
+var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline,#ftut';
 function srcFirstTap(e){
  var t=e&&e.target;
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
  if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
   if(SRC_OPENED||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
+  if(typeof tutOpenNow==='function'&&tutOpenNow())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
   if(typeof OB!=='undefined'&&OB.open)return;
   if(SRC_VOICE.el||SRC_VOICE.pendingAbort)return;
@@ -112813,20 +112848,6 @@ function relCoolDown(){
  if(!RUN.saved&&typeof status==='function')
   status('This browser would not save. The release is on this card and not on your record, so a reload loses it.'
    +(RUN.recordRestored===false?' Reload before continuing because this reading could not be restored in memory.':''),'fail');
- /* WHAT WAS RUN LEAVES THE PLATE, 22 December. The owner: "When I complete a
-    release and come back to my Imprints page, the items that I just ran do not
-    flush from my right panel, which makes me think they are not being shown as
-    completed." The plate's cards are the bank's own picks (IMP_PICK, the one
-    list stRelModel reads), and nothing ever took an address out of it once it
-    had run, so a finished full release or Quick Release (both settle here)
-    came back to the same cards, Release still lit, offering to run them again.
-    Measured before this: three picks, a run to its end, a close, and three
-    picks still on the plate. Only an address whose every key was reached
-    leaves it, read off the same share the write used: an End that stopped
-    partway through an address keeps it, because it was released only partway.
-    Only after the record kept the run: a refused save leaves the plate as it
-    was, since the run is not on the record and the picks are still open. */
- if(RUN.saved&&typeof relFlushPicks==='function')relFlushPicks(RUN.queue,share);
  /* The server must not count a release the local record failed to keep. */
  if(RUN.saved&&RUN.first&&!RUN.rerun&&RUN.queue.length&&typeof authFunnelCheckpoint==='function')
   authFunnelCheckpoint({firstReleaseId:RUN.id});
@@ -112992,22 +113013,6 @@ function relResume(){
    +(RUN.rerun?'.':', and you were charged only for those.'));}
  return !!RUN.saved;}
 /* a card closed while its rest is still running is a rest left (relOutcome) */
-/* The picks a settled run has finished, taken off the Imprints plate (see WHAT
-   WAS RUN LEAVES THE PLATE in relCoolDown). share is relShare's: per address,
-   the release keys and the reframe keys reached over those in the plan. An
-   address with no entry in it was not in the plan and is left. Repainted here,
-   because the plate is drawn from IMP_PICK and the close that follows redraws
-   the page the run was opened from, which is not always this one. */
-function relFlushPicks(queue,share){
- if(typeof IMP_PICK==='undefined'||!IMP_PICK)return;
- var gone=0;
- (queue||[]).forEach(function(n){
-  var s=share&&share[n.i];
-  if(!s||s.lim.r!==s.lim.of||s.tru.r!==s.tru.of)return;
-  if(IMP_PICK[n.i]){delete IMP_PICK[n.i]; gone++;}});
- if(!gone)return;
- if(typeof impRender==='function')impRender();
- if(typeof stRelPanel==='function')stRelPanel();}
 function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
 /* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
 document.addEventListener('keydown',function(e){
@@ -116881,14 +116886,6 @@ function qrSettleRun(runId,plan,dose,obs,profile){
   cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:null}):null;
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
- /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
-    is the Quick Release's own copy of relCoolDown's, so the flush that one
-    does (relFlushPicks, WHAT WAS RUN LEAVES THE PLATE) is done here as well,
-    over the same share of keys: a Quick Release run to its end came back to
-    the Imprints page with every address it had just said still on the plate.
-    After the save and the receipt, so a refused save, which returned above,
-    leaves the picks where they were. */
- if(typeof relFlushPicks==='function')relFlushPicks(queue,relShare(plan,st.keys));
  return {ok:true,status:'committed',added:r.added};}
 /* openUsage for qrAuthorizedTextJourney: reserve against the allowance,
    generate on the device, and hand back complete and cancel for the run.
@@ -119818,6 +119815,7 @@ function hubTry(v){
   else if(it.intent==='ritual')line=hubRitual();
   else if(it.intent==='help'){line=hubHelp(); HUB.helped={at:Date.now()};}
   else if(it.intent==='more')line=hubMore();
+  else if(it.intent==='tour')line=hubTour();
   else if(it.intent==='back')line=hubBack();
   else if(it.intent==='thread')line=hubThread();
  }catch(e){HUB.armed=null; line='That did not work. Nothing has changed.';}
@@ -119837,6 +119835,15 @@ function hubTry(v){
    the person asked, and an honest nothing when there is none. Reads only. */
 function hubThread(){return thrWhere(CURP.id,Date.now()).line;}
 function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Say more for the rest.';}
+/* SHOW ME AROUND opens the first arrival's card again (ui/firstrun.js), from
+   any page: the Story page is where its symbols are, so it goes there first.
+   A worked example is never shown it, and a card that is already open is not
+   opened twice. */
+function hubTour(){
+ if(typeof showOnly==='function'&&showOnly())return 'The tour is on your own profile.';
+ if(typeof tutOpen!=='function')return '';
+ if(S.tab!==TABREAL(TAB.STORY))setTab(TAB.STORY);
+ return tutOpen(true)?'Here is the tour.':'That did not open. Nothing has changed.';}
 function hubMore(){return 'I can also show your body, field or compass, name what is heaviest, say what changed, read your releases, make an affirmation, teach you from the wisdom school, run an audiobook, or hear a story.';}
 /* GO BACK TO CQ. setTab is the whole of it: the conversation (SRC_CHAT), the
    open entry (ST_TEXT) and the draft live in their own globals and are not
@@ -132990,20 +132997,24 @@ function tabLandFirst(){
  try{
   if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
   if(STORE.get(TAB_LANDED_KEY))return false;
-  /* A FIRST ARRIVAL WITH NO READING GOES TO THE JOURNAL AND KEEPS ITS FIRST
-     LANDING, 21 December, his words: "if people come in, and they don't take
-     the quiz, they're dropped off at the journal." Summary on a person who
-     entered nothing is an empty page, which is what he saw after his first
-     sign in, and spending the flag there would also take the one Summary
-     landing from the day they do have a reading. The record from a #r= link
-     is loaded before this runs (recordLinkBoot pImports first), so a person
-     with a quiz record reads as measured here. A sign in that loads a record
-     later does not call this, so nobody is moved off where they are. */
-  var seen=true; try{ seen=!compute().unread; }catch(e){}
-  if(!seen){ setTab(TAB.STORY); return false; }
+  /* A sign in that loads a record later does not call this, so nobody is
+     moved off where they are. The record from a #r= link is loaded before
+     this runs (recordLinkBoot pImports first). */
+  /* EVERY FIRST ARRIVAL LANDS ON STORY, 22 December, reversing the 9
+     October Summary landing and the 21 December split above it. His words:
+     "Everyone lands on the Story page after their login, their first login.
+     They are taken straight to the Story page. There should be a pop-up with
+     the tutorial, letting the user know what they are supposed to do." The
+     quiz link, the funnel link, the first run closing and the first sign in
+     all come through here, with a reading or without one, and all spend the
+     landing, so a later link never pulls a person off where they went. The
+     reading is not lost: Summary is a press away and holds it. The card that
+     says what to do is tutArm (ui/firstrun.js), armed here and only here. */
   STORE.set(TAB_LANDED_KEY,'1');
  }catch(e){ return false; }
- setTab(TAB.SUMMARY); return true;}
+ setTab(TAB.STORY);
+ try{ if(typeof tutArm==='function')tutArm(); }catch(e){}
+ return true;}
 /* ENERGETICS IS HIDDEN, 21 December (TABEXTRA, engine/core.js). A request for
    it from anywhere a person can reach, a link, a voice command, a search
    result, lands on the Avatar, where its tools are moving. setTabHeld is the
@@ -134182,8 +134193,8 @@ function profileSheet(){
   +'<div class="sh-sec"><div class="pm-eye">Your record</div>'
   /* "Nothing has left this device" was false once a first visit had sent its
      random code and topic (ui/auth.js authFunnelStart, authFunnelCheckpoint) */
-  +'<p class="sh-p">Your record is held in this browser. Your stories are not sent to us, '
-  +'and the name you enter never leaves this device.</p>'
+  +'<p class="sh-p">Your record is held in this browser. Your stories are not sent to us. '
+  +'Your first name goes to CQ so it can say it.</p>'
   +'<div class="sh-row"><span>Snapshots on file</span><b>'+((CURP&&CURP.history&&CURP.history.length)||0)+'</b></div>'
   +'<div class="sh-row"><span>Storage</span><b>'+(STORE_BOUND?'writing':'blocked')+'</b></div>'
   /* THE BOUNDARY GETS ITS FIRST CALLER. validateProfile and pImport were built
@@ -136834,7 +136845,10 @@ function authVoiceText(text){
     PURPOSE. The pause (SRC_TALK_MODEL_ENABLED, engine/srcmodel.js) lets a
     written reply and the earlier-entry sentence through, but the name is a
     different thing: the Settings page, the record sheet and the Privacy page
-    all promise "the name you enter never leaves this device" (tests/copy.js
+    all promised "the name you enter never leaves this device" until 22
+    December, when the owner ruled the first name goes to CQ and those pages
+    were reworded; the voice is still outside it, and still never gets the
+    name (tests/copy.js
     holds the sentence), and a greeting that said "Hey, Lance." to OpenAI's
     speech would make every one of them false the day the pause shipped. The
     spoken opener loses nothing it needs, "Hey." reads fine, and the screen
@@ -138003,6 +138017,38 @@ function accGroup(title,rows,foot,say){
  return '<div class="ac-grp">'+(title?'<div class="ac-gh">'+esc(title)+'</div>':'')
   +rows+(foot?'<div class="ac-gf" data-say="'+(say||'disclosure')+'">'+foot+'</div>':'')+'</div>';}
 
+/* THE ACCOUNT ID, 22 December. The owner reads it off here and pastes it into
+   OWNER_ACCOUNT_IDS on the server, which until now meant opening the browser's
+   storage by hand. Signed in only, and only when the session carries one (an
+   older sign in kept none). A symbol and a hover, no caption under it: the
+   meaning is gloss.js's 'account id'. The id is a code and not a secret
+   (the sign in key is the secret and is never drawn), but it names the
+   account, so it is drawn once, here, and sent nowhere by this row. */
+function accIdRow(ses){
+ var id=ses&&typeof ses.accountId==='string'?ses.accountId:'';
+ if(!id)return '';
+ return '<div class="ac-row"><span class="ac-rl">'+unp('account id','Account id')+'</span>'
+  +'<span class="ac-rv" data-say="value" style="display:flex;align-items:center;justify-content:flex-end;gap:8px">'
+  +'<code id="acid" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:var(--ink);word-break:break-all;user-select:all">'+esc(id)+'</code>'
+  +'<button class="btn" id="acidcopy" type="button" aria-label="Copy account id"'+unpAttr('account id',null,'Copy account id')+'>'
+  +'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'
+  +'<rect x="8.5" y="8.5" width="11" height="11" rx="2.4"/><path d="M15.5 8.5v-2a2 2 0 00-2-2h-7a2 2 0 00-2 2v7a2 2 0 002 2h2"/></svg></button></span></div>';}
+/* writeText answers later, so the line waits for it, the same rule as Export.
+   With no clipboard, or one that refuses, the id is selected where it stands
+   and the copy command is tried on that selection; if that fails too the
+   status says it is selected, never that it is copied. */
+function accIdCopy(){
+ var ses=typeof authSession==='function'?authSession():null, id=ses&&ses.accountId;
+ if(!id)return;
+ new Promise(function(res){res(navigator.clipboard.writeText(id));}).then(
+  function(){status('Account id copied to the clipboard.','ok');},
+  function(){
+   var el=document.getElementById('acid'), done=false;
+   try{if(el){var r=document.createRange();r.selectNodeContents(el);var g=window.getSelection();g.removeAllRanges();g.addRange(r);}
+    done=!!(el&&document.execCommand&&document.execCommand('copy'));}catch(e){done=false;}
+   if(done)status('Account id copied.','ok');
+   else status(el?'Account id selected. Press Ctrl+C to copy it.':'Could not reach the clipboard. Nothing was copied.',el?undefined:'fail');});}
+
 /* ---------- 4.1 account ---------- */
 function accAccount(){
  var w=(CURP&&CURP.who)||{}, bn=w.born||{};
@@ -138044,6 +138090,7 @@ function accAccount(){
    ACC_GONE.map(function(l){return '<p>'+esc(l)+'</p>';}).join(''))+'</div>':'')
   +(ses?accGroup('Sign in',
    accRow('Signed in as',ses.email)
+   +accIdRow(ses)
    +accAct('Sign out of this browser','acout',{btn:'Sign out'})
    +accAct('Delete this account','acdelacc',{btn:'Delete',danger:true}),
    /* TRUE ONLY WITHOUT THE YES, 21 November. Signing in still copies nothing
@@ -138447,7 +138494,9 @@ function accPrivacy(){
    ACC_HELD.map(function(x){return accRow(x[0],x[1]);}).join(''),
    /* "Held in this browser and nowhere else" was false twice: the plan row is
       read off the server, and the topic picked on a first visit is sent there.
-      The name half is DECISIONS.md, "The name never leaves". */
+      The name half was DECISIONS.md, "The name never leaves", until 22
+      December, when the owner ruled the first name goes to CQ (DECISIONS.md,
+      "The first name goes to CQ"). The sync still never sends it. */
    /* and since 21 November, a person who turned on Keep my record on my
       account has a copy of the record on our server, so the first half of
       this sentence is said only to somebody for whom it is still true. The
@@ -138455,10 +138504,10 @@ function accPrivacy(){
       sentence is main's own later copy pass and is true regardless of sync,
       so it stays on both branches of the condition rather than only one. */
    (accSynced()?'Held in this browser, and a copy without your name is kept on your account, '
-     +'because you turned that on under Account. The name you enter never leaves this device.'
-    :'Held in this browser. Your stories are not sent to us, and the name you '
-     +'enter never leaves this device.')
-   +' Your profile name is not sent as a separate field. '
+     +'because you turned that on under Account. Your first name goes to CQ so it can say it.'
+    :'Held in this browser. Your stories are not sent to us. Your first '
+     +'name goes to CQ so it can say it.')
+   +' The rest of your profile name is not sent as a separate field. '
    +'Text you send for speech or Help can itself contain identifying details.');
  /* WHAT IS SENT, read off ui/auth.js on 9 October and held by tests/copy.js,
     which also fails on any key the walk sends that its SENDS table does not
@@ -138710,6 +138759,7 @@ function accWire(){
  if(si)si.onsubmit=function(e){ e.preventDefault(); accEnter('signin'); };
  var an=$('acnew'); if(an)an.onclick=function(){ accEnter('signup'); };
  var ao=$('acout'); if(ao)ao.onclick=function(){ accSignOut(); };
+ var ci=$('acidcopy'); if(ci)ci.onclick=function(){ accIdCopy(); };
  var dz=$('acdelacc'); if(dz)dz.onclick=function(){ accAccountDelete(); };
  var sy=$('acsync'); if(sy)sy.onclick=function(){ accSyncPress(); };
  var ap=$('acpast'); if(ap)ap.onclick=function(){ if(typeof srcPastSet!=='function')return; srcPastSet(!srcPastOn()); renderAccount(); };
@@ -145811,8 +145861,9 @@ function obClose(how){
  }catch(e){
   if(typeof status==='function')
    status('This browser would not save. The first run will open again.','fail'); }
- /* THE FIRST RUN ENDED, so the first landing is the person's own reading on
-    Summary, once per device. See tabLandFirst in ui/panels.js. */
+ /* THE FIRST RUN ENDED, so the first landing is the Story page, once per
+    device, with the tutorial card on it (22 December, was Summary). See
+    tabLandFirst in ui/panels.js. */
  if(!keep&&typeof tabLandFirst==='function'){ try{ tabLandFirst(); }catch(e){} }
  if(typeof render==='function')render();
  /* the place is Discover since 23 October, his words: "we're removing the
@@ -147435,7 +147486,7 @@ function loginBoot(){
    the tutorial on its own first frame without writing a word (obClose,
    ui/onboard.js: 'skip' on step 0 before anything is picked). Reused, not
    reinvented: mark the profile onboarded the same guarded way, save it and
-   report a save failure the same way, land once on Summary via
+   report a save failure the same way, land once on Story via
    tabLandFirst (ui/panels.js, idempotent and independent of the sheet), and
    render. No journey log line is written here: obClose's own two lines
    ('tutorial_started' and 'software_entered') are written only through
@@ -147955,6 +148006,256 @@ function srcIntroLeave(){
  setTimeout(function(){ elapsed=true; finish(); },SRC_INTRO_T.out);}
 
 try{window.__at&&window.__at('ui/srcintro.js');}catch(e){}
+/* ============================================================
+   THE FIRST ARRIVAL'S TUTORIAL, 22 December. His words: "Everyone lands on
+   the Story page after their login, their first login. They are taken
+   straight to the Story page. There should be a pop-up with the tutorial,
+   letting the user know what they are supposed to do."
+
+   WHAT IT IS. A small card with at most three steps, one at a time. Symbol
+   first, a header of a few words second, one short sentence third (his 16
+   November order). The symbols are the real ones the Story page draws, ring
+   and never fill, so a person learns the marks they will then press. Each
+   symbol carries its meaning on hover, tap and focus from gloss.js and
+   nothing is printed beside it. A Skip and a Next, both 44 px, and Escape.
+
+   NOT THE ARRIVE SHEET (ui/onboard.js) AND NOT THE SCREEN GUIDES
+   (ui/guide.js). The arrive sheet is a full stage that covers the page and
+   writes an entry; the guides are a ringed overlay a person asks for on any
+   screen. This is neither: it is three lines said once, to a person who has
+   just been put on the Story page and has not yet touched it.
+
+   IT NEVER COVERS WHAT IT IS TEACHING. There is no backdrop, and the card is
+   placed (tutPlace) in the first spot that clears the Talk circle, the
+   keyboard circle, the three symbols under the lens and the lens itself: under
+   the symbols on a phone, in the gutter beside the lens on a wide screen. The
+   lens is taken as a disc of half the shorter side of its canvas, which is
+   wider than what is drawn, so the rule errs on the side of space. A press on
+   Talk, the keyboard or one of the three symbols closes the card as done,
+   because the person has found the thing the card was about to point at.
+
+   IT NEVER SITS OVER CQ'S FIRST HELLO. The hello is said on the first tap
+   anywhere on Discover (srcFirstTap, ui/storyui.js). The card's own taps are
+   on its skip list there and the guard also asks tutOpenNow, so Skip, Next and
+   Escape say nothing, and the first tap after the card closes is the one that
+   greets, once, as the conversation's one opener (tests/srcconvo.js section
+   5 holds the once). A card that opens while CQ is already talking is held
+   back until she stops.
+
+   WHEN IT OPENS. Only from the one first landing, tabLandFirst (ui/panels.js),
+   which arms it. It waits, a few hundred ms at a time, for the sign in door,
+   the arrive sheet, a safety line and any sheet to be gone, and for the page
+   to have booted, and gives up after a minute rather than opening over
+   whatever the person moved on to. It is never shown on a worked example
+   (showOnly) and, like srcIntro, never under DEV_SKIP unless the address
+   carries tour=1, which is the gate's way in and nothing a person meets.
+
+   ONCE. source.tutorial.seen is written when the card closes by any route,
+   Done, Skip, Escape or a press on what it was teaching, and is read before
+   anything is armed. It is the browser's own store, never the record. A store
+   that will not hold it cannot remember, so the card is simply not armed on a
+   device that was never marked as landed either.
+
+   REPLAY. "Show me around", "tutorial" or "help", said or typed through the
+   hub (engine/hubintent.js intent tour, hubTour in ui/hub.js), open it again
+   from any page. "What can you do" is still the one line. A replay writes
+   nothing new.
+
+   MOTION. The card fades in over a short transition and the step change is a
+   cut. Reduced motion, as rbStill reads it and as the media query says, is no
+   transition at all.
+   ============================================================ */
+var TUT_KEY='source.tutorial.seen';
+var TUT={open:false,step:0,armed:false,tries:0,t:0,h:null,from:null};
+/* the marks are the Story page's own, copied by value from stTalkBtn, stKeyBtn
+   and stQrLaunch (ui/storyui.js), and tests/firstrun.js compares them with the
+   live buttons so a change there that is not made here fails a gate */
+var TUT_SVG={
+ talk:'<svg viewBox="0 0 16 8" width="22" height="11" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
+  +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
+  +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg>',
+ key:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
+  +'<rect x="2" y="5.5" width="20" height="13" rx="2.6"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg>',
+ avatar:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
+  +'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>',
+ release:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
+  +'<path d="M7 17a5 5 0 0110 0"/><path d="M9 12.5V8M12 11.5V6M15 12.5V8"/></svg>',
+ ritual:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
+  +'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/></svg>'};
+/* each step: its symbols (mark, gloss key, name), a header of a few words and
+   one plain sentence. The steps are the owner's own three: talk or type, tap
+   the avatar, release and ritual */
+var TUT_STEPS=[
+ {h:'Talk or type',s:'Say it or type it, and CQ hears both the same.',
+  sy:[['talk','cq talk','Talk'],['key','type to cq','Type']]},
+ {h:'Tap your avatar',s:'Tap the person to hear how your avatar is doing.',
+  sy:[['avatar','cq avatar','Avatar']]},
+ {h:'Release and ritual',s:'The arc starts a release and the dial starts today\u2019s ritual.',
+  sy:[['release','cq release','Release'],['ritual','cq ritual','Ritual']]}];
+function tutSeen(){
+ try{ return !!(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&STORE.get(TUT_KEY)); }catch(e){ return false; }}
+function tutOpenNow(){ return !!TUT.open; }
+function tutEsc(t){ return typeof esc==='function'?esc(t):String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+function tutHtml(){
+ var st=TUT_STEPS[TUT.step], last=TUT.step===TUT_STEPS.length-1, i;
+ var sy=st.sy.map(function(x){
+  var tip=typeof unpAttr==='function'?unpAttr(x[1],null,x[2]):'';
+  return '<span class="ftut-sym" role="img" aria-label="'+tutEsc(x[2])+'"'+tip+'>'+TUT_SVG[x[0]]+'</span>'; }).join('');
+ var dots=''; for(i=0;i<TUT_STEPS.length;i++)dots+='<i class="ftut-dot'+(i===TUT.step?' on':'')+'"></i>';
+ return '<div class="ftut-sy">'+sy+'</div>'
+  +'<h2 class="ftut-h" id="ftuth">'+tutEsc(st.h)+'</h2>'
+  +'<p class="ftut-p">'+tutEsc(st.s)+'</p>'
+  +'<div class="ftut-ft"><span class="ftut-dots" aria-hidden="true">'+dots+'</span>'
+  +'<button type="button" class="btn ftut-b" id="ftutskip">Skip</button>'
+  +'<button type="button" class="btn pri ftut-b" id="ftutnext">'+(last?'Done':'Next')+'</button></div>';}
+/* THE FIRST SPOT THAT CLEARS EVERYTHING THE CARD IS ABOUT. The rectangles are
+   the Talk circle, the keyboard circle and the row of three symbols; the
+   lens is a disc. A candidate is a left and top; the first that is inside the
+   window and touches none of them wins, and a window with no such spot gets
+   the bottom edge, which is the one place that is at least out of the way of
+   Talk. */
+function tutBlocks(){
+ var rs=[];
+ ['strtalk','stkey'].forEach(function(id){ var e=document.getElementById(id); if(e)rs.push(e.getBoundingClientRect()); });
+ var q=document.querySelector('.st-qrl'); if(q)rs.push(q.getBoundingClientRect());
+ var f=document.getElementById('srcface'), disc=null;
+ if(f){ var r=f.getBoundingClientRect(); disc={x:r.left+r.width/2,y:r.top+r.height/2,r:Math.min(r.width,r.height)/2}; }
+ return {rs:rs,disc:disc};}
+function tutHits(c,w,h,b){
+ var i, r;
+ for(i=0;i<b.rs.length;i++){ r=b.rs[i];
+  if(c.left<r.right+8&&c.left+w>r.left-8&&c.top<r.bottom+8&&c.top+h>r.top-8)return true; }
+ if(b.disc){ var nx=Math.max(c.left,Math.min(b.disc.x,c.left+w)), ny=Math.max(c.top,Math.min(b.disc.y,c.top+h));
+  if(Math.hypot(nx-b.disc.x,ny-b.disc.y)<b.disc.r+8)return true; }
+ return false;}
+function tutPlace(){
+ var el=TUT.h; if(!el)return;
+ var vw=document.documentElement.clientWidth, vh=window.innerHeight, m=12;
+ var w=Math.min(340,vw-2*m); el.style.width=w+'px';
+ var h=el.offsetHeight, b=tutBlocks(), cands=[], q=document.querySelector('.st-qrl');
+ if(q){ var qr=q.getBoundingClientRect(); cands.push({left:(vw-w)/2,top:qr.bottom+10}); }
+ if(b.disc){ cands.push({left:Math.max(m,(b.disc.x-b.disc.r-w)/2),top:b.disc.y-h/2});
+  cands.push({left:Math.min(vw-w-m,(b.disc.x+b.disc.r+vw-w)/2),top:b.disc.y-h/2}); }
+ var pick=null;
+ cands.forEach(function(c){ if(pick)return;
+  if(c.left>=m-0.5&&c.left+w<=vw-m+0.5&&c.top>=m&&c.top+h<=vh-m&&!tutHits(c,w,h,b))pick=c; });
+ if(!pick)pick={left:(vw-w)/2,top:Math.max(m,vh-h-m)};
+ el.style.left=Math.round(pick.left)+'px'; el.style.top=Math.round(pick.top)+'px';}
+function tutPaint(){
+ if(!TUT.h)return;
+ TUT.h.innerHTML=tutHtml(); tutPlace();
+ var n=document.getElementById('ftutnext'); if(n)n.focus({preventScroll:true});}
+function tutCss(){
+ if(typeof document==='undefined'||document.getElementById('ftut-css'))return;
+ var st=document.createElement('style'); st.id='ftut-css';
+ st.textContent=[
+  '.ftut{position:fixed;z-index:60;box-sizing:border-box;padding:14px 16px;border-radius:22px;background:var(--bg);color:var(--ink);',
+  ' border:1px solid var(--edge-2);box-shadow:0 8px 28px rgba(0,0,0,.14);display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:6px;',
+  ' opacity:0;transition:opacity var(--t-element) var(--ease-out)}',
+  '.ftut.in{opacity:1}',
+  '.ftut:focus{outline:none}',
+  '.ftut-sy{display:flex;gap:8px;flex:0 0 auto}',
+  '.ftut-sym{box-sizing:border-box;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;',
+  ' border:1px solid var(--edge-2);color:var(--mid);background:transparent}',
+  '.ftut-sym:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+  '.ftut-sym svg rect{fill:currentColor}',
+  '.ftut-sym svg[fill="none"] rect{fill:none}',
+  '.ftut-h{flex:1 1 0;min-width:0;margin:0;font-size:16px;font-weight:600;line-height:1.25;color:var(--ink)}',
+  '.ftut-p{flex:1 1 100%;margin:0;font-size:14px;line-height:1.4;color:var(--mid)}',
+  '.ftut-ft{flex:1 1 100%;display:flex;align-items:center;gap:8px;margin-top:4px}',
+  '.ftut-dots{display:inline-flex;gap:6px;margin-right:auto}',
+  '.ftut-dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--edge-2);box-sizing:border-box}',
+  '.ftut-dot.on{border-color:var(--ink);background:var(--ink)}',
+  '.ftut-b{min-width:var(--tap);min-height:var(--tap);margin:0;padding:0 20px}',
+  '@media (prefers-reduced-motion:reduce){.ftut{transition:none}}'
+ ].join('\n');
+ document.head.appendChild(st);}
+function tutKey(e){
+ if(!TUT.open)return;
+ if(e.key==='Escape'){ e.preventDefault(); tutClose('escape'); } }
+/* a press on what the card was teaching is the lesson learned: it closes as
+   done, in the capture phase so it is gone before the press speaks */
+function tutPress(e){
+ if(!TUT.open)return;
+ var t=e.target&&e.target.closest?e.target:null; if(!t)return;
+ if(t.closest('#ftut')){
+  var b=t.closest('button'); if(!b)return;
+  if(b.id==='ftutskip'){ tutClose('skip'); }
+  else if(b.id==='ftutnext'){
+   if(TUT.step>=TUT_STEPS.length-1)tutClose('done');
+   else{ TUT.step++; tutPaint(); } }
+  return; }
+ if(t.closest('#strtalk,#stkey,.st-qrl-btn'))tutClose('used');}
+function tutOpen(force){
+ if(typeof document==='undefined'||TUT.open)return TUT.open;
+ if(typeof showOnly==='function'&&showOnly())return false;
+ if(!force&&tutSeen())return false;
+ tutCss();
+ var h=document.createElement('div');
+ h.id='ftut'; h.className='ftut'; h.setAttribute('role','dialog'); h.setAttribute('aria-modal','false');
+ h.setAttribute('aria-labelledby','ftuth'); h.tabIndex=-1;
+ TUT.h=h; TUT.step=0; TUT.open=true; TUT.from=document.activeElement;
+ document.body.appendChild(h);
+ tutPaint();
+ var still=typeof rbStill==='function'&&rbStill();
+ if(still)h.classList.add('in'); else requestAnimationFrame(function(){ if(TUT.h===h)h.classList.add('in'); });
+ addEventListener('keydown',tutKey,true);
+ document.addEventListener('click',tutPress,true);
+ addEventListener('resize',tutPlace);
+ /* the stage moves under a card when the Talk circle's caption grows or the
+    lens is placed late, so the spot is asked again a moment after it opens */
+ TUT.t=setTimeout(tutPlace,400);
+ return true;}
+function tutClose(how){
+ if(!TUT.open)return false;
+ TUT.open=false; clearTimeout(TUT.t);
+ removeEventListener('keydown',tutKey,true);
+ document.removeEventListener('click',tutPress,true);
+ removeEventListener('resize',tutPlace);
+ var h=TUT.h; TUT.h=null; if(h&&h.parentNode)h.parentNode.removeChild(h);
+ try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(TUT_KEY,'1'); }catch(e){}
+ /* focus goes back to where it was, unless that was a control the card's own
+    press removed, and a press on Talk keeps the focus it just took */
+ try{ if(how!=='used'&&TUT.from&&TUT.from.focus&&document.contains(TUT.from))TUT.from.focus({preventScroll:true}); }catch(e){}
+ TUT.from=null;
+ return true;}
+/* ARMED BY THE FIRST LANDING, OPENED WHEN NOTHING IS IN THE WAY. A try every
+   600 ms for a minute: the sign in door, the arrive sheet, a safety line, any
+   sheet, CQ talking, an unbooted page and a page that is not the Story page
+   each hold it back, and a page that never clears gives it up. */
+function tutArm(){
+ if(typeof document==='undefined'||TUT.armed||TUT.open||tutSeen())return false;
+ if(typeof DEV_SKIP!=='undefined'&&DEV_SKIP&&!/(?:^|[?&])tour=1(?:&|$)/.test(location.search||''))return false;
+ TUT.armed=true; TUT.tries=0; tutTry(); return true;}
+function tutBusy(){
+ try{
+  if(typeof isBooted==='function'&&!isBooted())return true;
+  if(typeof CURP==='undefined'||!CURP)return true;
+  if(typeof LOGIN!=='undefined'&&LOGIN.open)return true;
+  if(typeof OB!=='undefined'&&OB.open)return true;
+  if(typeof stSafe==='function'&&stSafe())return true;
+  if(typeof S==='undefined'||S.tab!==TABREAL(TAB.STORY))return true;
+  var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return true;
+  if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort))return true;
+  if(!document.getElementById('strtalk')&&!document.querySelector('.st-qrl'))return true;
+  /* THE STATUS DOCK SITS AT THE BOTTOM FOR THREE SECONDS, and the quiz link's
+     own message ("Loaded Web reading from the link...") lands in it on the
+     same boot: on a phone it covered the card's Skip and Next in the first
+     screenshot. The card lets it fade, for at most ten tries (six seconds),
+     and then opens anyway, since a person who held it with Keep would
+     otherwise never be shown the card at all. */
+  var dk=document.getElementById('msgdock');
+  if(dk&&TUT.tries<10&&getComputedStyle(dk).display!=='none')return true;
+ }catch(e){ return true; }
+ return false;}
+function tutTry(){
+ if(!TUT.armed)return;
+ if(tutSeen()||(typeof showOnly==='function'&&showOnly())){ TUT.armed=false; return; }
+ if(!tutBusy()){ TUT.armed=false; tutOpen(false); return; }
+ if(++TUT.tries>100){ TUT.armed=false; return; }
+ setTimeout(tutTry,600);}
+
+try{window.__at&&window.__at('ui/firstrun.js');}catch(e){}
 /* ============================================================
    VALUE FELT AFTER SESSION ONE, THE HOST HALF. engine/valuefelt.js says
    what is asked, when, and how it is kept. This file only asks.
@@ -152308,8 +152609,8 @@ step('practitioner door',function(){pracPaint();});
    app opens on Discover" (engine/core.js). It was the Field from 19 September,
    and the note above says why this step and the default on S must name the
    same surface: they both read TABHOME now. The first arrival from the funnel
-   or the first run is still sent to Summary, once, by tabLandFirst in
-   ui/panels.js, which says why. */
+   or the first run is sent to Story, once, by tabLandFirst in
+   ui/panels.js, which says why (Summary until 22 December). */
 /* A RELEASE A RELOAD CUT OFF IS SETTLED AS END, 5 December (relResume,
    ui/release.js). After the stored record, because it is that record's own
    run and is settled only on it, and before the opening surface, so the
@@ -152387,5 +152688,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011881079"></div>
+<div id="eof" hidden data-len="011900791"></div>
 </body></html>

@@ -714,8 +714,9 @@ function obClose(how){
  }catch(e){
   if(typeof status==='function')
    status('This browser would not save. The first run will open again.','fail'); }
- /* THE FIRST RUN ENDED, so the first landing is the person's own reading on
-    Summary, once per device. See tabLandFirst in ui/panels.js. */
+ /* THE FIRST RUN ENDED, so the first landing is the Story page, once per
+    device, with the tutorial card on it (22 December, was Summary). See
+    tabLandFirst in ui/panels.js. */
  if(!keep&&typeof tabLandFirst==='function'){ try{ tabLandFirst(); }catch(e){} }
  if(typeof render==='function')render();
  /* the place is Discover since 23 October, his words: "we're removing the

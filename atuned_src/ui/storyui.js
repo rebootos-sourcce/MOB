@@ -4827,6 +4827,9 @@ function srcPersonBriefNow(who,userText){
  try{r=compute();}catch(e){return null;}
  if(!r||r.unread||(typeof stSafe==='function'&&stSafe()))return null;
  var T=function(f){try{f();}catch(e){}}, seat=function(b){return (typeof AV_THE==='object'&&AV_THE[b])||'';};
+ /* the first token of the profile's own name only (srcPersonBrief reads one
+    token again, defensively), never who.last, an email or the account */
+ T(function(){var all=String(CURP.name==null?'':CURP.name).trim(),f=all.split(/\s+/)[0];if(f&&SRC_MODEL_NOT_NAMES.indexOf(all.toLowerCase())<0)o.first=f;});
  T(function(){var v=cqFigure(r);o.cq=v;o.answering=v===null;if(v!==null&&r.tier)o.band=r.tier;});
  T(function(){o.laws=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(a)-lawNow(b);}).slice(0,3);});
  T(function(){o.feelings=Object.keys(S.charge||{}).filter(function(k){return S.charge[k]>0;}).sort(function(a,b){return S.charge[b]-S.charge[a];}).slice(0,3);});
@@ -8930,13 +8933,19 @@ var SRC_TAP_ON=false;
    decided here, on the click's own target and before the loop turn, and the
    safety state is read both now and on the turn: a person who has the line
    up is never greeted. */
-var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline';
+/* THE FIRST ARRIVAL'S CARD IS NOT A TAP ON DISCOVER, 22 December. Its Skip, Next
+   and Escape would each have been the first tap and greeted over the card
+   that was still being read (ui/firstrun.js). The card's own presses are
+   skipped here and the card open at all holds the greeting back, so the
+   first tap after it closes is the one that says hello, once. */
+var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline,#ftut';
 function srcFirstTap(e){
  var t=e&&e.target;
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
  if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
   if(SRC_OPENED||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
+  if(typeof tutOpenNow==='function'&&tutOpenNow())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
   if(typeof OB!=='undefined'&&OB.open)return;
   if(SRC_VOICE.el||SRC_VOICE.pendingAbort)return;
