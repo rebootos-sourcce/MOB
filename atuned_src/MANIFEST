@@ -127,6 +127,7 @@ engine/data/funnelquiz.js
 ui/component.js
 ui/sound.js
 ui/insharm.js
+ui/keepalive.js
 ui/uni.js
 ui/srcface.js
 ui/unicloud.js

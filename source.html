@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5224 c0530eb65 2026-12-22 05:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v5228 cb612e53 2026-12-22 06:13"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13820,20 +13820,20 @@ html body.tab-field #fdock{flex:1 0 auto;display:flex;flex-direction:column;marg
 html body.tab-field #frows{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;margin:0}
 html body.tab-field .fr-s{padding:13px 0 0;border-top:1px solid #ECEAE7;display:block}
 html body.tab-field .fr-s:first-child{border-top:0;padding-top:12px}
-html body.tab-field .fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F;margin:0 0 8px}
-html body.tab-field .fr-r{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:-12px 0 -4px;padding:12px 0;font:500 13px/18px var(--sans,inherit);color:#57504A}
-html body.tab-field .fr-s>.fr-r:last-child,html body.tab-field .fr-fl>.fr-flr{margin-bottom:-12px}
+html body.tab-field .fr-h,html body.st-full #stleft h2.fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F;margin:0 0 8px}
+html body.tab-field .fr-r,html body.st-full #stleft .st-pl.fr-r{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:-12px 0 -4px;padding:12px 0;font:500 13px/18px var(--sans,inherit);color:#57504A}
+html body.tab-field .fr-s>.fr-r:last-child,html body.tab-field .fr-fl>.fr-flr,html body.st-full #stleft .st-pl-row>.st-pl.fr-r:last-child{margin-bottom:-12px}
 html body.tab-field button.fr-r:hover{background:none}
-html body.tab-field button.fr-r:hover .fr-n{color:#1B1714}
-html body.tab-field .fr-i{width:20px;height:20px}
-html body.tab-field .fr-i svg{width:20px;height:20px}
-html body.tab-field .fr-n{flex:none;overflow:visible;width:auto}
+html body.tab-field button.fr-r:hover .fr-n,html body.st-full #stleft .st-pl.fr-r:hover .fr-n{color:#1B1714}
+html body.tab-field .fr-i,html body.st-full #stleft .st-pl.fr-r .fr-i{width:20px;height:20px}
+html body.tab-field .fr-i svg,html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:20px;height:20px}
+html body.tab-field .fr-n,html body.st-full #stleft .st-pl.fr-r .fr-n{flex:none;overflow:visible;width:auto}
 /* the comp's CQ row is the lit one: its word in ink, DQ and the rest in the mid grey */
 html body.tab-field .fr-r[data-q=cq][data-tip-k=CQ] .fr-n{color:#1B1714}
 html body.tab-field .fr-r.lit .fr-n{color:#1B1714}
 html body.tab-field .fr-b{position:absolute;left:116px;top:21px;width:calc(100% - 168px);height:3px;border-radius:1.5px;background:#EDEBE9}
 html body.tab-field .fr-b i{border-radius:1.5px}
-html body.tab-field .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
+html body.tab-field .fr-v,html body.st-full #stleft .st-pl.fr-r .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
  font:600 15px/20px var(--sans,inherit);font-variant-numeric:tabular-nums;color:#1B1714}
 html body.tab-field .fr-fl .fr-flr .fr-n{width:auto;color:#57504A}
 html body.tab-field .fr-fl{padding-top:13px}
@@ -14064,6 +14064,10 @@ html body.tab-field #lpanel > .lsec[data-sec="energetics"] > .lsec-hd > span:not
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-r{font-size:calc(13px * var(--tk))}
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+html body.st-full #stleft h2.fr-h{font-size:calc(11px * var(--tk))}
+html body.st-full #stleft .st-pl.fr-r{font-size:calc(13px * var(--tk))}
+html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+html body.st-full #stleft .st-pl.fr-r .fr-v{font-size:calc(14px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #insharm:not(#_){font-size:calc(11px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #sumhello:not(#_){font-size:calc(11px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ihz-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
@@ -14718,33 +14722,43 @@ body.tab-story.st-full .st-colb .j3-gen:disabled{opacity:.4;cursor:default}
 .j3-ab{width:100%;box-sizing:border-box;height:40px;padding:0 12px;border-radius:10px;border:0;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3CFCA;font:400 15px/20px 'Onest',var(--sans),sans-serif;color:#1B1714}
 body.tab-story.st-full #stjr .j3-talk.listen svg{color:var(--alarm);stroke:var(--alarm)}
 /* the left rail: the Field's marks, the word under each, a count pill on the lower right */
-body.tab-story.st-full #stleft .st-en{background:none;border:0;border-radius:0;padding:0 0 10px;margin:0 0 10px;overflow:visible;border-bottom:1px solid #E5E1DD}
-body.tab-story.st-full #stleft .st-en:last-of-type{border-bottom:0}
-body.tab-story.st-full #stleft h2.rblk{display:flex;align-items:center;justify-content:space-between;margin:0;padding:4px 2px 6px;font:500 14px/20px 'Onest',var(--sans),sans-serif;color:#6F675F;cursor:pointer;text-transform:none;letter-spacing:0}
+/* CHANGED 22 December, owner ruling: Discover menu stacked like Field. "That left-hand menu, I want to make
+   stacked like the field." The sections, headings and rows carry the Field's .fr-* classes and are drawn by the
+   Field's own rules (THE FIELD'S LEFT RAIL AS ROWS, below); what is here only takes the old tile off them and
+   holds the row on a phone, where the Field has dials instead. */
+body.tab-story.st-full #stleft .st-en{background:none;border:0;border-radius:0;margin:0;overflow:visible;padding:13px 0 0;border-top:1px solid #ECEAE7}
+body.tab-story.st-full #stleft .st-en:first-child{border-top:0;padding-top:12px}
+body.tab-story.st-full #stleft h2.rblk{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;cursor:pointer;text-transform:none}
 body.tab-story.st-full #stleft h2.rblk .j3-cv{display:flex;color:#8A827A}
 body.tab-story.st-full #stleft .st-en.j3shut h2.rblk .j3-cv svg{transform:rotate(-90deg)}
 body.tab-story.st-full #stleft .st-en.j3shut .st-pl-row{display:none}
-body #stleft .st-pl-row.j3g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0}
-body #stleft .st-pl-row.j3g6{grid-template-columns:repeat(3,minmax(0,1fr))}
-body #stleft .st-pl-row.j3g2{grid-template-columns:repeat(4,minmax(0,1fr))}
-body #stleft .st-pl-row.j3g21{grid-template-columns:repeat(4,minmax(0,1fr))}
-body #stleft .st-pl.j3t{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:auto;height:auto;aspect-ratio:auto;min-height:calc(56px*var(--rk));
- padding:7px 0 0;border:0;border-radius:10px;background:none;clip-path:none;box-shadow:none;transform:none;filter:none;
- font:500 11.5px/13px 'Onest',var(--sans),sans-serif;color:#1B1714;text-align:center;cursor:pointer}
+body #stleft .st-pl-row.j3g{display:block;padding:0}
+body #stleft .st-pl.j3t{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;height:44px;min-height:0;aspect-ratio:auto;margin:0;
+ padding:0;border:0;border-radius:6px;background:none;clip-path:none;box-shadow:none;transform:none;filter:none;text-align:left;cursor:pointer;color:#57504A}
 body #stleft .st-pl.j3t::before,body #stleft .st-pl.j3t::after{display:none}
-body #stleft .st-pl.j3t:hover{background:#EEF1F2}
-body #stleft .st-pl.j3t .ico{position:relative;display:flex}
-body #stleft .st-pl.j3t .ico svg{display:block;width:calc(26px*var(--rk));height:calc(26px*var(--rk));fill:initial;stroke:none;opacity:1;overflow:visible;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+body #stleft .st-pl-row .st-pl.j3t:hover{background:none}
+body #stleft .st-pl.j3t .ico{position:relative;flex:none}
+body #stleft .st-pl.j3t .ico svg{display:block;width:20px;height:20px;fill:initial;stroke:none;opacity:1;overflow:visible;transform:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
 body #stleft .st-pl.j3t:hover .ico svg{transform:translateY(-1px) scale(1.06)}
-body #stleft .st-pl.j3t .j3-lb{display:block;max-width:100%;overflow-wrap:anywhere}
+body #stleft .st-pl.j3t.lit{color:#1B1714}
 body #stleft .st-pl.j3t.dim{color:#A49B92}
 body #stleft .st-pl.j3t.dim .ico svg{opacity:.34;filter:grayscale(1)}
 body #stleft .st-pl.j3t.dim .j3-dk{opacity:.5}
-body #stleft .st-pl.j3t .j3-dk.big{width:calc(30px*var(--rk));height:calc(30px*var(--rk))}
-body #stleft .st-pl.j3t .j3-dk.big svg{width:calc(18px*var(--rk));height:calc(18px*var(--rk))}
-body #stleft .st-pl.j3t .cp{position:absolute;right:-11px;bottom:-5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#1B1714;color:#FFFFFF;border:1.5px solid #FFFFFF;
- font:600 10.5px/14px 'Onest',var(--sans),sans-serif;font-style:normal;text-align:center;font-variant-numeric:tabular-nums}
-body #stleft .st-pl.j3t:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+body #stleft .st-pl.j3t .j3-dk.big{width:20px;height:20px}
+body #stleft .st-pl.j3t .j3-dk.big svg{width:12px;height:12px}
+body #stleft .st-pl.j3t .fr-v{margin-left:auto}
+body #stleft .st-pl.j3t .cp{display:block;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#1B1714;color:#FFFFFF;
+ font:600 10.5px/17px 'Onest',var(--sans),sans-serif;font-style:normal;text-align:center;font-variant-numeric:tabular-nums}
+body #stleft .st-pl.j3t:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
+@media (min-width:901px){
+body.tab-story.st-full:not(.lshut) #lpanel{padding:18px 16px 18px 0}
+body.tab-story.st-full #stleft{padding:0}
+body.tab-story.st-full #stleft .st-en:not(.j3shut){padding-bottom:13px}
+body.tab-story.st-full #stleft h2.rblk{padding-right:0}
+/* the fold button sits on the first heading's own line, clear of the first row's badge */
+body.tab-story.st-full:not(.lshut) #lfold{top:15px;right:16px}
+body.tab-story.st-full #stleft .st-en:first-child h2.rblk{padding-right:40px}
+}
 /* the room: white, CQ in the middle, the dial dark */
 body.tab-story.st-full #stage{background:#FFFFFF;border:1px solid #E3E0DC;border-radius:20px;box-shadow:none}
 body.tab-story.st-full #stage::before{display:none}
@@ -71773,6 +71787,155 @@ try{
 
 try{window.__at&&window.__at('ui/insharm.js');}catch(e){}
 /* ============================================================
+   LISTEN KEEPS SOUNDING WITH THE SCREEN OFF, 22 December. The owner's words:
+   "If someone has the Listen button on, but their phone screen goes off,
+   there is an interrupt. It either kills the music sometimes or interrupts
+   it. I would like it to keep going because I am about to meditate."
+
+   The defect: every Listen sound is Web Audio (the Insight hum in
+   ui/insharm.js, the signature in ui/avharm.js, the release bed in
+   ui/sound.js), and a phone treats a page whose only sound is a Web Audio
+   context as not playing media. When the screen locks, iOS Safari suspends
+   or interrupts that context, and Chrome on Android throttles the page, so
+   the tone dies or stutters. Nothing in our own code stopped it: no handler
+   here listens for the page going hidden and ends a sound, which is the
+   reading the report first suggested and is not the cause.
+
+   The fix is two things a phone does recognise, both added beside what
+   plays and neither changing what is heard:
+     1. A silent MediaStream element. The context feeds a zero gain
+        oscillator into a MediaStreamDestination and an Audio element plays
+        that stream. An audible element is what holds the system's audio
+        session open, and an element playing digital silence counts, so
+        nothing is added to the sound itself. It runs only while something
+        Listen owns is sounding (kaLive) and is released a few seconds after.
+     2. navigator.mediaSession, so the lock screen and the notification show
+        a title with play, pause and stop, and the system files the page as
+        media.
+   And the context is woken: on the page becoming visible, on the context
+   reporting suspended or interrupted, and on a one second tick while Listen
+   is live, because iOS gives no event when a phone call ends.
+
+   NOT a wake lock. The screen going dark is the point: he wants the sound to
+   continue, not the screen to stay lit. A person's own pause (the lock
+   screen's pause button) is held and is not undone by the retry; a pause the
+   system made is retried until it takes, which is how a call ending resumes.
+   Nothing here runs, holds or draws anything when Listen is not sounding.
+   ============================================================ */
+var KA={el:null, dst:null, osc:null, ac:null, tick:null, idle:0, paused:false, ms:false, back:false, since:0};
+var KA_IDLE_MS=4000, KA_TICK_MS=1000, KA_HELD_MS=1800000;
+/* what Listen owns that is sounding or is about to. The release run in its
+   Listen mode counts for the whole run and not only while a line plays: the
+   gaps between spoken lines are silent, and a phone that sees no audio for a
+   few seconds behind a lock drops the session, which is the cut the owner
+   heard between lines. */
+function kaLive(){
+ try{
+  if(typeof insHarmLive==='function'&&insHarmLive())return true;
+  if(typeof sndHarmLive==='function'&&sndHarmLive())return true;
+  if(typeof BED!=='undefined'&&BED)return true;
+  if(typeof STUDIO!=='undefined'&&STUDIO.el&&!STUDIO.el.paused)return true;
+  if(typeof RUN!=='undefined'&&RUN&&RUN.open&&RUN.phase==='run'&&!RUN.paused&&typeof relListenMode==='function'&&relListenMode())return true;
+ }catch(e){}
+ return false;}
+function kaTitle(){
+ try{ if(typeof RUN!=='undefined'&&RUN&&RUN.open&&RUN.phase==='run')return 'Atuned release'; }catch(e){}
+ return 'Atuned listen';}
+function kaWake(){
+ var ac=(typeof BED_AC!=='undefined')?BED_AC:null;
+ if(KA.paused||!ac)return;
+ if(ac.state==='suspended'||ac.state==='interrupted'){
+  try{ var r=ac.resume(); if(r&&r.catch)r.catch(function(){}); }catch(e){}}
+ if(KA.el&&KA.el.paused){
+  try{ var p=KA.el.play(); if(p&&p.catch)p.catch(function(){}); }catch(e){}}}
+/* a person's pause or stop from the lock screen. Held until they press play,
+   and let go after half an hour so a forgotten pause is not a media card on a
+   lock screen for ever. A pause turns the Insight hum off and remembers it
+   was on, because its own loop (insBloomStrike) wakes the context every few
+   seconds and would undo a bare suspend, which the first cut of this did. */
+function kaHold(stop){
+ KA.paused=true; KA.since=Date.now();
+ if(stop){
+  try{ if(typeof insHarmTurn==='function'&&typeof INSH!=='undefined'&&INSH.on)insHarmTurn(false); }catch(e){}
+  try{ if(typeof avhStop==='function')avhStop('stop'); }catch(e){}
+  KA.paused=false; KA.back=false; kaDrop(); return;}
+ try{ KA.back=!!(typeof INSH!=='undefined'&&INSH.on); if(KA.back)insHarmTurn(false); }catch(e){}
+ try{ if(KA.el)KA.el.pause(); }catch(e){}
+ try{ var r=BED_AC&&BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}}
+function kaPlay(){
+ KA.paused=false;
+ try{ if(KA.back&&typeof insHarmTurn==='function')insHarmTurn(true); }catch(e){}
+ KA.back=false; kaCheck();}
+function kaMedia(on){
+ var ms=null; try{ ms=navigator.mediaSession; }catch(e){}
+ if(!ms)return;
+ try{
+  if(on){
+   if(typeof MediaMetadata==='function')ms.metadata=new MediaMetadata({title:kaTitle(),artist:'Atuned'});
+   if(!KA.ms){ KA.ms=true;
+    [['play',kaPlay],['pause',function(){kaHold(false);}],['stop',function(){kaHold(true);}]].forEach(function(a){
+     try{ ms.setActionHandler(a[0],a[1]); }catch(e){}});}
+   ms.playbackState=KA.paused?'paused':'playing';
+  }else{
+   ms.metadata=null; ms.playbackState='none';
+   if(KA.ms){ KA.ms=false;
+    ['play','pause','stop'].forEach(function(a){ try{ ms.setActionHandler(a,null); }catch(e){}});}}
+ }catch(e){}}
+function kaEnsure(){
+ var ac=(typeof BED_AC!=='undefined')?BED_AC:null;
+ if(!ac)return false;
+ if(KA.el&&KA.ac===ac)return true;
+ kaDrop(true);
+ try{
+  /* the system's category for a page that is a player and not a sound effect
+     (also set in sfxCtx, which a Listen that opened through bedCtx skips) */
+  try{ if(navigator.audioSession)navigator.audioSession.type='playback'; }catch(e){}
+  if(typeof ac.createMediaStreamDestination!=='function'||typeof Audio!=='function')return false;
+  var dst=ac.createMediaStreamDestination(), osc=ac.createOscillator(), z=ac.createGain();
+  z.gain.value=0; osc.connect(z); z.connect(dst); osc.start();
+  var el=new Audio(); el.srcObject=dst.stream; el.setAttribute('playsinline','');
+  /* iOS reports a call or an alarm as 'interrupted' and says nothing when it
+     ends, so the wake runs on every change and the tick covers the silence */
+  if(!ac.__kaState&&typeof ac.addEventListener==='function'){ ac.__kaState=true; ac.addEventListener('statechange',kaWake); }
+  KA.el=el; KA.dst=dst; KA.osc=osc; KA.ac=ac;
+  var p=el.play(); if(p&&p.catch)p.catch(function(){});
+  return true;
+ }catch(e){ kaDrop(true); return false; }}
+function kaDrop(keepTick){
+ try{ if(KA.el){ KA.el.pause(); KA.el.srcObject=null; } }catch(e){}
+ try{ if(KA.osc)KA.osc.stop(); }catch(e){}
+ try{ if(KA.osc)KA.osc.disconnect(); }catch(e){}
+ KA.el=null; KA.dst=null; KA.osc=null; KA.ac=null;
+ if(!keepTick){ if(KA.tick!==null){ clearInterval(KA.tick); KA.tick=null; } KA.idle=0; kaMedia(false); }}
+function kaCheck(){
+ if(KA.paused){
+  if(Date.now()-KA.since>KA_HELD_MS){ KA.paused=false; KA.back=false; kaDrop(); return false; }
+  kaMedia(true); return true;}
+ if(kaLive()){
+  KA.idle=0;
+  if(!KA.paused)kaEnsure(); kaMedia(true); kaWake();
+  return true;}
+ if(!KA.el&&KA.tick===null)return false;
+ KA.idle+=KA_TICK_MS;
+ if(KA.idle>=KA_IDLE_MS){ KA.paused=false; kaDrop(); }
+ return false;}
+/* called from where a Listen sound gets its context, inside the person's
+   press, which is the one place an iOS element may start. The sound itself
+   is set after the context is handed out, so the check is repeated for a
+   moment and the tick takes over. */
+function kaTouch(){
+ if(KA.tick===null)KA.tick=setInterval(kaCheck,KA_TICK_MS);
+ kaCheck(); setTimeout(kaCheck,0); setTimeout(kaCheck,150);}
+try{
+ document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible')kaWake(); });
+ addEventListener('pageshow',kaWake);
+ /* a press anywhere starts the check, so a Listen that started from code
+    inside the press still finds the element allowed */
+ document.addEventListener('click',function(e){ if(e&&e.isTrusted!==false)kaTouch(); },true);
+}catch(e){}
+
+try{window.__at&&window.__at('ui/keepalive.js');}catch(e){}
+/* ============================================================
    UNI, as a real build component. Round TE, 8 November, his own words,
    asked directly after her engine bug was fixed earlier tonight: "thing
    for Uni. Review this. With the team. Strategize your plan." A four-pass
@@ -99210,9 +99373,12 @@ function stPillRow(id,items){
    var n=it.n!=null?it.n:(it.ck&&typeof j3Count==='function'?j3Count(it.ck[0],it.ck[1]):0), lab=it.lab||it.b||it.k||'';
    var ic=(typeof JR3_IC!=='undefined'&&JR3_IC[lab])?(typeof j3Ic==='function'?(it.k==='psy'?'<span class="j3-dk big">'+j3Ic(lab,18)+'</span>':j3Ic(lab,26)):''):(it.ic?'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" style="--c:'+it.c+'">'+it.ic+'</svg>':'');
    var tt=it.title+(n>0&&it.ck?'. In '+n+' of what you wrote.':'');
-   return '<button type="button" class="st-pl j3t'+(n>0?'':' dim')+'" data-seat="'+esc(it.b||it.k||'')+'" data-stdrill="'+esc((it.k||'')+'|'+(it.b||''))+'" style="--c:'+it.c+'" '
+   /* CHANGED 22 December, owner ruling: Discover menu stacked like Field. Each item is the Field's row (frRow,
+      ui/component.js, and the .fr-* rules): icon, name, and in the value slot its count badge. No bar: this
+      menu shows no measured share of its own (rules 6 and 7). st-pl stays, so every door stays wired. */
+   return '<button type="button" class="st-pl j3t fr-r'+(n>0?' lit':' dim')+'" data-seat="'+esc(it.b||it.k||'')+'" data-stdrill="'+esc((it.k||'')+'|'+(it.b||''))+'" style="--c:'+it.c+'" '
     +'aria-label="'+esc(tt)+'" title="'+esc(tt)+'">'
-    +'<span class="ico">'+ic+(n>0?'<i class="cp">'+n+'</i>':'')+'</span><span class="j3-lb">'+esc(lab)+'</span></button>';}).join('')
+    +'<span class="ico fr-i">'+ic+'</span><span class="j3-lb fr-n">'+esc(lab)+'</span><span class="fr-v">'+(n>0?'<i class="cp">'+n+'</i>':'')+'</span></button>';}).join('')
   +'</div>';}
 addEventListener('click',function(e){
  var t=e.target&&e.target.closest?e.target.closest('#stleft [data-stdrill]'):null;
@@ -99265,8 +99431,8 @@ function stDashLeft(){
     real prior committed entries landed per seat; stBright blends it with
     today's words, 65/35, below. */
  var rec=stSeatRecur();
- var o='<section class="st-en" id="st-energy" aria-labelledby="st-energy-h"'+'>'
-  +'<h2 class="rblk" id="st-energy-h">Energy</h2>';
+ var o='<section class="st-en fr-s" id="st-energy" aria-labelledby="st-energy-h"'+'>'
+  +'<h2 class="rblk fr-h" id="st-energy-h">Energy</h2>';
  /* UNLIT, NOT TEXT, WITH NO STORY, 13 November, his words: "when nothing
     is loaded, I don't want to see this much text. I just want to see the
     icons and the panels unlit." This still keeps the rule above it drew
@@ -99335,8 +99501,8 @@ function stDashChildEmotions(p){
     stay (an id is identity, never renamed for a label change, the same
     rule TAB integers keep), the nine feelings underneath are still CHILD's
     own nine, only the word a person reads changes. */
- var o='<section class="st-en st-ce" id="st-childem" aria-labelledby="st-childem-h"'+'>'
-  +'<h2 class="rblk" id="st-childem-h">Emotions</h2>';
+ var o='<section class="st-en st-ce fr-s" id="st-childem" aria-labelledby="st-childem-h"'+'>'
+  +'<h2 class="rblk fr-h" id="st-childem-h">Emotions</h2>';
  if(typeof CHG2FET==='undefined'){
   o+='<p class="st-none" id="st-childem-none">Nothing read yet, so no feeling holds anything from this story.</p>';
   o+='</section>';
@@ -99390,8 +99556,8 @@ function stDashChildEmotions(p){
    nothing parsed a second way, no new category: the only thing that
    changed is which text gets read. */
 function stDashPatterns(){
- var o='<section class="st-en st-pat" id="st-patterns" aria-labelledby="st-patterns-h"'+'>'
-  +'<h2 class="rblk" id="st-patterns-h">Patterns</h2>';
+ var o='<section class="st-en st-pat fr-s" id="st-patterns" aria-labelledby="st-patterns-h"'+'>'
+  +'<h2 class="rblk fr-h" id="st-patterns-h">Patterns</h2>';
  var r=(typeof computeSeen==='function')?computeSeen():null;
  var w=(typeof originWhole==='function')?originWhole(CURP):{count:{parental:0,ancestral:0},hits:[]};
  var n=w.count, rec=stSeatRecur();
@@ -99468,9 +99634,9 @@ function stOpenPattern(cat){
    here rather than guessed at. */
 function stDashIntegrity(p){
  if(typeof SI==='undefined')return '';
- var o='<section class="st-en st-law" id="st-integrity" aria-labelledby="st-integrity-h"'
+ var o='<section class="st-en st-law fr-s" id="st-integrity" aria-labelledby="st-integrity-h"'
   +'>'
-  +'<h2 class="rblk" id="st-integrity-h">Integrity</h2>';
+  +'<h2 class="rblk fr-h" id="st-integrity-h">Integrity</h2>';
  /* NOTHING OFF AN ENTRY srcSafe STOPS, the same rule every other reader of
     ST_TEXT already follows (stFound, ui/storyui.js:1059; verpApply,
     engine/verp.js:387; srcTurn, engine/sourceai.js:219): a tile lighting
@@ -99514,13 +99680,13 @@ function stDashIntegrity(p){
    draws all six, the quiet ones dim rather than missing. */
 function stDashVerp(p){
  if(typeof VERP==='undefined'||typeof verpScan!=='function')return '';
- var o='<section class="st-en st-verp" id="st-verp" aria-labelledby="st-verp-h"'
+ var o='<section class="st-en st-verp fr-s" id="st-verp" aria-labelledby="st-verp-h"'
   +'>'
   /* "ACTION", NOT "LAWS OF ACTION", 10 November, his words: "change word
      laws of actions to action." The id keeps its own name (st-verp-h,
      identity, never renamed for a label alone); only the word a person
      reads shortens. */
-  +'<h2 class="rblk" id="st-verp-h">Action</h2>';
+  +'<h2 class="rblk fr-h" id="st-verp-h">Action</h2>';
  var s=p?verpScan(ST_TEXT):{hits:{}};
  /* VERP HAS NO SEAT TO READ srcPrior OFF EITHER, but it has its own real
     running total: VERPMIX (engine/verp.js) already adds every commit's
@@ -99587,8 +99753,8 @@ function stDashPsycheStack(){
  var r=computeSeen();
  var TIER={sab:PAL.Throat,cx:PAL.Solar,hy:PAL.Sacral,sup:PAL.Root};
  var KIND=[['sab','Saboteurs',r.sabs],['cx','Complexes',r.cxs],['hy','Hyper complexes',r.hys],['sup','Super complexes',r.sups]];
- var o='<section class="st-en st-ps" id="st-psyche" aria-labelledby="st-psyche-h">'
-  +'<h2 class="rblk" id="st-psyche-h">Psyche</h2>';
+ var o='<section class="st-en st-ps fr-s" id="st-psyche" aria-labelledby="st-psyche-h">'
+  +'<h2 class="rblk fr-h" id="st-psyche-h">Psyche</h2>';
  /* ALWAYS THE PILLS, NEVER TEXT, 9 November and again 13 November. This
     used to fall back to a whole sentence the moment every tier was
     empty, which is the one section on this rail that did not hold the
@@ -99681,7 +99847,7 @@ function stDashCompass(){
     28 October ruling retired. unpackOf reads the one table every other CQ
     and DQ tooltip already reads. Not drawn on the rail since 10 November
     (see stDashLeft), kept right for whichever screen calls it next. */
- var o='<section class="st-en st-cps" id="st-compass" aria-label="Compass">'
+ var o='<section class="st-en st-cps fr-s" id="st-compass" aria-label="Compass">'
   +'<p class="st-cps-top" title="'+esc(unpackOf('cq'))+'">CQ '+(r.unread?PCT_DASH:Math.round(cq))+'</p>'
   +'<svg viewBox="0 0 120 170" class="st-cps-svg" aria-hidden="true">'
   +'<radialGradient id="stcpsg" cx="50%" cy="50%" r="55%">'
@@ -136112,17 +136278,11 @@ function authVoiceStream(text,style,voice,signal){
    key to the model lives only on the server, so this side holds nothing but
    the voice's own random device code.
 
-   THE SESSION TRAVELS WHEN THERE IS ONE, 22 December. This said "no session,
-   even when signed in" and handed authCall a null, so the server could never
-   tell the owner's turn from a stranger's: Reboot-OS PR #167 skips the talk
-   ceilings for an account in OWNER_ACCOUNT_IDS, and it reads that account off
-   the bearer session the route verifies, which a written turn never carried.
-   The owner's own testing stayed capped. authTalkToken below hands the stored
-   token to authCall exactly as every other signed in call does, and nothing
-   when signed out. The server uses it for the one yes or no of the owner flag
-   and keeps neither the account nor the words (src/talk.js); no account field
-   is added to the body, and the token is never in an address or a log line.
-   tests/talkowner.js holds it. The feedback sender keeps its null (authFeedback).
+   NO SESSION, EVEN WHEN SIGNED IN. The plan's term is that no account id
+   travels with a turn, and a bearer header would let the server join the
+   words to an account. authCall sends Authorization only when handed a
+   token, so the null below is the whole of that promise, the feedback
+   sender's rule (authFeedback) for the same reason.
 
    WHAT IS SENT IS WHAT THE CALLER HANDS IN, and the caller (srcModelAsk, ui/
    storyui.js) hands in one turn with the name already taken out by
@@ -136193,12 +136353,11 @@ function authTalkStateV1(r){
 /* kind is one of the three engine/srcmodel.js names (srcModelKind), which
    picks one of the server's own fixed instructions and shapes nothing else;
    a server from before it ignores the field and answers as a said back turn */
-function authTalkToken(){ var s=authSession(); return s&&s.token?s.token:null; }
 function authTalk(text,kind,abortSignal,provider,brief){
  var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
   provider:String(provider||''), consentVersion:2};
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
- return authCall('POST','/v1/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+ return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
   return {ok:false, status:r.status, reason:j&&typeof j.reason==='string'?j.reason:'', code:r.cancelled?'cancelled':r.late?'timeout':
@@ -136231,7 +136390,7 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
  if(revision&&claims)Object.assign(b,claims);
- return authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+ return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   // Recovery-1 already promises these response fields. The echoed act is
   // transport consistency, not a judgment of what the reply actually does.
@@ -151398,5 +151557,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011809459"></div>
+<div id="eof" hidden data-len="011818521"></div>
 </body></html>

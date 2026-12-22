@@ -13820,20 +13820,20 @@ html body.tab-field #fdock{flex:1 0 auto;display:flex;flex-direction:column;marg
 html body.tab-field #frows{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;margin:0}
 html body.tab-field .fr-s{padding:13px 0 0;border-top:1px solid #ECEAE7;display:block}
 html body.tab-field .fr-s:first-child{border-top:0;padding-top:12px}
-html body.tab-field .fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F;margin:0 0 8px}
-html body.tab-field .fr-r{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:-12px 0 -4px;padding:12px 0;font:500 13px/18px var(--sans,inherit);color:#57504A}
-html body.tab-field .fr-s>.fr-r:last-child,html body.tab-field .fr-fl>.fr-flr{margin-bottom:-12px}
+html body.tab-field .fr-h,html body.st-full #stleft h2.fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F;margin:0 0 8px}
+html body.tab-field .fr-r,html body.st-full #stleft .st-pl.fr-r{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:-12px 0 -4px;padding:12px 0;font:500 13px/18px var(--sans,inherit);color:#57504A}
+html body.tab-field .fr-s>.fr-r:last-child,html body.tab-field .fr-fl>.fr-flr,html body.st-full #stleft .st-pl-row>.st-pl.fr-r:last-child{margin-bottom:-12px}
 html body.tab-field button.fr-r:hover{background:none}
-html body.tab-field button.fr-r:hover .fr-n{color:#1B1714}
-html body.tab-field .fr-i{width:20px;height:20px}
-html body.tab-field .fr-i svg{width:20px;height:20px}
-html body.tab-field .fr-n{flex:none;overflow:visible;width:auto}
+html body.tab-field button.fr-r:hover .fr-n,html body.st-full #stleft .st-pl.fr-r:hover .fr-n{color:#1B1714}
+html body.tab-field .fr-i,html body.st-full #stleft .st-pl.fr-r .fr-i{width:20px;height:20px}
+html body.tab-field .fr-i svg,html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:20px;height:20px}
+html body.tab-field .fr-n,html body.st-full #stleft .st-pl.fr-r .fr-n{flex:none;overflow:visible;width:auto}
 /* the comp's CQ row is the lit one: its word in ink, DQ and the rest in the mid grey */
 html body.tab-field .fr-r[data-q=cq][data-tip-k=CQ] .fr-n{color:#1B1714}
 html body.tab-field .fr-r.lit .fr-n{color:#1B1714}
 html body.tab-field .fr-b{position:absolute;left:116px;top:21px;width:calc(100% - 168px);height:3px;border-radius:1.5px;background:#EDEBE9}
 html body.tab-field .fr-b i{border-radius:1.5px}
-html body.tab-field .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
+html body.tab-field .fr-v,html body.st-full #stleft .st-pl.fr-r .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
  font:600 15px/20px var(--sans,inherit);font-variant-numeric:tabular-nums;color:#1B1714}
 html body.tab-field .fr-fl .fr-flr .fr-n{width:auto;color:#57504A}
 html body.tab-field .fr-fl{padding-top:13px}
@@ -14064,6 +14064,10 @@ html body.tab-field #lpanel > .lsec[data-sec="energetics"] > .lsec-hd > span:not
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-r{font-size:calc(13px * var(--tk))}
 html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+html body.st-full #stleft h2.fr-h{font-size:calc(11px * var(--tk))}
+html body.st-full #stleft .st-pl.fr-r{font-size:calc(13px * var(--tk))}
+html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+html body.st-full #stleft .st-pl.fr-r .fr-v{font-size:calc(14px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #insharm:not(#_){font-size:calc(11px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #sumhello:not(#_){font-size:calc(11px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ihz-g:not(#_){width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
@@ -14718,33 +14722,43 @@ body.tab-story.st-full .st-colb .j3-gen:disabled{opacity:.4;cursor:default}
 .j3-ab{width:100%;box-sizing:border-box;height:40px;padding:0 12px;border-radius:10px;border:0;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D3CFCA;font:400 15px/20px 'Onest',var(--sans),sans-serif;color:#1B1714}
 body.tab-story.st-full #stjr .j3-talk.listen svg{color:var(--alarm);stroke:var(--alarm)}
 /* the left rail: the Field's marks, the word under each, a count pill on the lower right */
-body.tab-story.st-full #stleft .st-en{background:none;border:0;border-radius:0;padding:0 0 10px;margin:0 0 10px;overflow:visible;border-bottom:1px solid #E5E1DD}
-body.tab-story.st-full #stleft .st-en:last-of-type{border-bottom:0}
-body.tab-story.st-full #stleft h2.rblk{display:flex;align-items:center;justify-content:space-between;margin:0;padding:4px 2px 6px;font:500 14px/20px 'Onest',var(--sans),sans-serif;color:#6F675F;cursor:pointer;text-transform:none;letter-spacing:0}
+/* CHANGED 22 December, owner ruling: Discover menu stacked like Field. "That left-hand menu, I want to make
+   stacked like the field." The sections, headings and rows carry the Field's .fr-* classes and are drawn by the
+   Field's own rules (THE FIELD'S LEFT RAIL AS ROWS, below); what is here only takes the old tile off them and
+   holds the row on a phone, where the Field has dials instead. */
+body.tab-story.st-full #stleft .st-en{background:none;border:0;border-radius:0;margin:0;overflow:visible;padding:13px 0 0;border-top:1px solid #ECEAE7}
+body.tab-story.st-full #stleft .st-en:first-child{border-top:0;padding-top:12px}
+body.tab-story.st-full #stleft h2.rblk{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;cursor:pointer;text-transform:none}
 body.tab-story.st-full #stleft h2.rblk .j3-cv{display:flex;color:#8A827A}
 body.tab-story.st-full #stleft .st-en.j3shut h2.rblk .j3-cv svg{transform:rotate(-90deg)}
 body.tab-story.st-full #stleft .st-en.j3shut .st-pl-row{display:none}
-body #stleft .st-pl-row.j3g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0}
-body #stleft .st-pl-row.j3g6{grid-template-columns:repeat(3,minmax(0,1fr))}
-body #stleft .st-pl-row.j3g2{grid-template-columns:repeat(4,minmax(0,1fr))}
-body #stleft .st-pl-row.j3g21{grid-template-columns:repeat(4,minmax(0,1fr))}
-body #stleft .st-pl.j3t{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:auto;height:auto;aspect-ratio:auto;min-height:calc(56px*var(--rk));
- padding:7px 0 0;border:0;border-radius:10px;background:none;clip-path:none;box-shadow:none;transform:none;filter:none;
- font:500 11.5px/13px 'Onest',var(--sans),sans-serif;color:#1B1714;text-align:center;cursor:pointer}
+body #stleft .st-pl-row.j3g{display:block;padding:0}
+body #stleft .st-pl.j3t{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;height:44px;min-height:0;aspect-ratio:auto;margin:0;
+ padding:0;border:0;border-radius:6px;background:none;clip-path:none;box-shadow:none;transform:none;filter:none;text-align:left;cursor:pointer;color:#57504A}
 body #stleft .st-pl.j3t::before,body #stleft .st-pl.j3t::after{display:none}
-body #stleft .st-pl.j3t:hover{background:#EEF1F2}
-body #stleft .st-pl.j3t .ico{position:relative;display:flex}
-body #stleft .st-pl.j3t .ico svg{display:block;width:calc(26px*var(--rk));height:calc(26px*var(--rk));fill:initial;stroke:none;opacity:1;overflow:visible;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+body #stleft .st-pl-row .st-pl.j3t:hover{background:none}
+body #stleft .st-pl.j3t .ico{position:relative;flex:none}
+body #stleft .st-pl.j3t .ico svg{display:block;width:20px;height:20px;fill:initial;stroke:none;opacity:1;overflow:visible;transform:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
 body #stleft .st-pl.j3t:hover .ico svg{transform:translateY(-1px) scale(1.06)}
-body #stleft .st-pl.j3t .j3-lb{display:block;max-width:100%;overflow-wrap:anywhere}
+body #stleft .st-pl.j3t.lit{color:#1B1714}
 body #stleft .st-pl.j3t.dim{color:#A49B92}
 body #stleft .st-pl.j3t.dim .ico svg{opacity:.34;filter:grayscale(1)}
 body #stleft .st-pl.j3t.dim .j3-dk{opacity:.5}
-body #stleft .st-pl.j3t .j3-dk.big{width:calc(30px*var(--rk));height:calc(30px*var(--rk))}
-body #stleft .st-pl.j3t .j3-dk.big svg{width:calc(18px*var(--rk));height:calc(18px*var(--rk))}
-body #stleft .st-pl.j3t .cp{position:absolute;right:-11px;bottom:-5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#1B1714;color:#FFFFFF;border:1.5px solid #FFFFFF;
- font:600 10.5px/14px 'Onest',var(--sans),sans-serif;font-style:normal;text-align:center;font-variant-numeric:tabular-nums}
-body #stleft .st-pl.j3t:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+body #stleft .st-pl.j3t .j3-dk.big{width:20px;height:20px}
+body #stleft .st-pl.j3t .j3-dk.big svg{width:12px;height:12px}
+body #stleft .st-pl.j3t .fr-v{margin-left:auto}
+body #stleft .st-pl.j3t .cp{display:block;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#1B1714;color:#FFFFFF;
+ font:600 10.5px/17px 'Onest',var(--sans),sans-serif;font-style:normal;text-align:center;font-variant-numeric:tabular-nums}
+body #stleft .st-pl.j3t:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
+@media (min-width:901px){
+body.tab-story.st-full:not(.lshut) #lpanel{padding:18px 16px 18px 0}
+body.tab-story.st-full #stleft{padding:0}
+body.tab-story.st-full #stleft .st-en:not(.j3shut){padding-bottom:13px}
+body.tab-story.st-full #stleft h2.rblk{padding-right:0}
+/* the fold button sits on the first heading's own line, clear of the first row's badge */
+body.tab-story.st-full:not(.lshut) #lfold{top:15px;right:16px}
+body.tab-story.st-full #stleft .st-en:first-child h2.rblk{padding-right:40px}
+}
 /* the room: white, CQ in the middle, the dial dark */
 body.tab-story.st-full #stage{background:#FFFFFF;border:1px solid #E3E0DC;border-radius:20px;box-shadow:none}
 body.tab-story.st-full #stage::before{display:none}
