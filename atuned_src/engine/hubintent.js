@@ -125,6 +125,20 @@ var HUB_STORY=[
  /^(?:can|could|may) i\s+(?:talk|vent|share|talk to you|vent to you|share something|talk to someone)$/,
  /^(?:story time|here is a story|here is something)$/];
 var HUB_STORYEND=/^(?:stop|that is all|that is it|that is everything|i am done|i'm done|im done|i am finished|i'm finished|done|finished|all done|end|enough|that will do|that is enough|stop talking|stop the story|end the story|i am done talking|i'm done talking|i am through)(?: (?:now|talking|here|for now|please|there))?$/;
+/* WHAT WERE WE ON, 22 December (engine/threads.js): the person asks where they
+   left off, and CQ answers from the ledger of open threads. Anchored and short
+   like every other request here, and the words are the ones tests/threads.js
+   holds, so a story that happens to carry "where were we" inside a long
+   sentence is never taken for it. "What are we talking about" is NOT here,
+   on purpose: it is what a person says back to the old opener, and
+   tests/srcconvo.js 1b caught the first cut of this list taking it for a
+   request and dropping the turn. Only the past tense asks where we left off. */
+var HUB_THREAD=[
+ /^(?:what|where)\s+(?:were|was)\s+(?:we|i)\s+(?:on|at|up to|talking about|doing)(?:\s+(?:last time|before|yesterday|the other day|again))?$/,
+ /^where\s+(?:did|do)\s+we\s+(?:leave off|leave it|stop|get to|finish)(?:\s+(?:last time|before|yesterday))?$/,
+ /^(?:what|which)\s+(?:did we|have we|is|are)\s+(?:leave\s+)?open$/,
+ /^where\s+(?:were|are)\s+we$/,
+ /^(?:pick up|take me back to|go back to)\s+where\s+we\s+(?:left off|were|stopped)$/];
 /* WHAT CAN YOU DO, and the one follow up. The finding that added them (UX
    review of 0c1ac6dd9, 22 December): nothing on the page said what CQ could run
    and "what can you do" matched no command, so it went to the model as a
@@ -171,6 +185,7 @@ function hubIntent(text,ctx){
  if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
  if(HUB_BACK.test(t))return {intent:'back',arg:''};
  if(HUB_HELP.test(t))return {intent:'help',arg:''};
+ for(i=0;i<HUB_THREAD.length;i++)if(HUB_THREAD[i].test(t))return {intent:'thread',arg:''};
  for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
  for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};
  for(i=0;i<HUB_KNOW.length;i++){m=HUB_KNOW[i].exec(t); if(m)return {intent:'know',arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}

@@ -314,6 +314,39 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
     await p.cx.close();
   }
 
+  /* ---------------------------------------------------------------- 5b */
+  /* THE THREAD OFFER REPLACES THE OPENER AND NEVER ADDS TO IT, 22 December
+     (engine/threads.js). A ledger holding "the boss thing" turns the first
+     line of the conversation into "Last time you were on the boss thing.
+     Want to pick that up?", said once; the presses after it say the short
+     lines, the opener is not said at all, and the offer is spent for the
+     day. A yes opens the next turn with the thread as the topic, a no closes
+     the offer for seven days. */
+  if (sel('5b')) console.log('\n=== 5b. a thread offer is the one first line ===');
+  if (!sel('5b')) {} else {
+    const seed = p => p.evaluate(() => thrRecord(CURP.id, [{ p: 'the boss thing', a: 'person' }], { now: Date.now(), own: true }).ok);
+    const p = await open(browser, 1600, 1000); await fast(p);
+    ok(await seed(p), 'the ledger holds a thread');
+    const opener = await p.evaluate(() => SRC_OPEN);
+    await talk(p);
+    for (let i = 0; i < 3; i++) { await p.evaluate(() => stMic()); await p.waitForTimeout(120); await talk(p); }
+    const a = await p.evaluate(() => __said.slice());
+    ok(a.length === 4 && a.filter(x => x.indexOf('Last time you were on the boss thing. Want to pick that up?') >= 0).length === 1 && a[0].indexOf('Last time') >= 0, 'four presses of Talk, the offer once and first: ' + JSON.stringify(a));
+    ok(a.every(x => x.indexOf(opener) < 0), 'and the opener not at all, so the first line is one line: ' + JSON.stringify(a));
+    ok(a.filter(x => x.indexOf('?') >= 0).length === 1, 'and one question in the four: ' + JSON.stringify(a));
+    ok(await p.evaluate(() => thrOffer(CURP.id, Date.now(), {}) === null), 'the offer is spent for the day once it was heard');
+    const yes = await p.evaluate(() => srcModelTopic({}, { act: 'brief' }, 'yes', null, srcModelWho(CURP, authSession())));
+    ok(yes === 'the boss thing', 'a yes opens the turn with the thread as the topic: ' + JSON.stringify(yes));
+    ok(await p.evaluate(() => thrOffer(CURP.id, Date.now() + 864e5 * 2, {}) !== null), 'and a yes does not close the offer');
+    await p.cx.close();
+    const q = await open(browser, 1600, 1000); await fast(q);
+    await seed(q); await talk(q);
+    const no = await q.evaluate(() => srcModelTopic({}, { act: 'brief' }, 'not now', null, srcModelWho(CURP, authSession())));
+    ok(no === '', 'a no is an ordinary turn with no hint: ' + JSON.stringify(no));
+    ok(await q.evaluate(() => thrOffer(CURP.id, Date.now() + 864e5 * 3, {}) === null && thrOffer(CURP.id, Date.now() + 864e5 * 8, {}) !== null), 'and closes the offer for seven days, not more');
+    await q.cx.close();
+  }
+
   /* ---------------------------------------------------------------- 6 */
   if (sel('6')) console.log('\n=== 6. fourteen turns of silence, noise, echo, greetings, complaints and stories ===');
   if (!sel('6')) {} else {

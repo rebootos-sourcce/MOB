@@ -154,5 +154,9 @@ ok(hubIntent(null, {}) === null && hubIntent(undefined, {}) === null, 'no text i
 ok(E.hubJoin(['Fear', 'Shame', 'Guilt']) === 'fear, shame and guilt' && E.hubJoin(['Fear', 'fear']) === 'fear' && E.hubJoin(['Anger', 'Pride']) === 'anger and pride', 'names are said the way a person says them');
 ok(JSON.stringify(E.hubWords('the boss thing')) === '["boss"]', 'the filler around a story is taken out of its hint');
 
+g('what were we on');
+all('thread', ['what were we on', 'where did we leave off', 'where were we', 'what were we talking about', 'what did we leave open']);
+['what are we talking about', 'I was at work and where were we going to eat', 'what were we on about the boss and then he shouted and I left the room'].forEach(t => ok(hubIntent(t, {}) === null, 'not a request: ' + t));
+
 console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
 process.exit(fails.length ? 1 : 0);

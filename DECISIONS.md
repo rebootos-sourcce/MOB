@@ -10,6 +10,25 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Awareness and Vitality never reach zero from charge (22 December)
+
+His words: "I don't think awareness should ever reach zero. I don't think any
+of us should reach zero. That means you're dead."
+
+- Changes his 17 December Awareness ruling (narrows under shadow, straight cut
+  `1 - DQ/14`, which read 0 for every person at DQ 14 or more, 8 of the 16
+  example people). SUPERSEDED formula named: the straight cut. The direction
+  of the ruling stands: more shadow still narrows Awareness, on every point.
+- Now `open = 1/(1 + DQ/14)` in `engine/compute.js`. It is the k = 1 member of
+  the family `(1 + k DQ/14)^(-1/k)`; k = -1 is the old cut exactly.
+- Vitality takes the same curve on its charge term (the team's pick, flagged:
+  his words named Awareness and "any of us"). Its apathy term is unchanged.
+  Will and Radiance keep their formulas and read the new X and Y.
+- Awareness can still read 0 only if the laws term and the pattern term are
+  both 0 (every law at 0, patterns at their ceiling), never from charge alone.
+- Held by `tests/nozero.js`. Examples: Ana Awareness 0 to 5.8, Diane 0 to
+  26.3, Marcus 16.9 to 43.2. Source: the systems director's FOUR-MATH note.
+
 ## Tiers and the meter
 
 **The gift.** A new person gets 100 patterns, free, with everything visible.

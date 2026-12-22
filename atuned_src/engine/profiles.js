@@ -125,4 +125,9 @@ function profDelete(id){
     it, so a refused delete keeps both. kept is how many receipts the store
     would not let go, 0 when they all went, so a host can say so. */
  var rf=(typeof rcptForget==='function')?rcptForget(p.id):{ok:true,gone:0};
+ /* AND ITS THREADS, 22 December (engine/threads.js): where a person left off
+    is theirs and leaves with the profile. A failed forget is not fatal to the
+    delete, the profile is already gone, and the threads are only ever offered
+    for a profile that is on the list. */
+ if(typeof thrForget==='function')thrForget(p.id);
  return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}

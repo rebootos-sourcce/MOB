@@ -1356,10 +1356,88 @@ function authVoice(text,style,voice,signal,wait){
  return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,wait,signal).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
   return {ok:false, status:r.ok?502:r.status, late:!!r.late};});}
+/* RAW PCM, PLAYED AS IT ARRIVES, 22 December. The mp3 stream is appended to a
+   MediaSource behind the line's one <audio> element; PCM has no MediaSource
+   type, so the same element is fed from Web Audio instead: each chunk of 24 kHz
+   16 bit mono becomes an AudioBuffer scheduled end to end into a
+   MediaStreamDestination, and that stream is the element's srcObject. The
+   element stays the voice (its playing, pause and ended events, its duck and
+   the face that follows it), which is why this is not a second player. A live
+   stream never ends on its own, so the end is dispatched by hand once the last
+   scheduled buffer has played, and the element reads ended from this object.
+   Chunks are gathered to a tenth of a second before scheduling, so a service
+   that sends tiny deltas does not become a string of gaps. A whole line is
+   handed to result.keep as a WAV, so a repeat plays from memory like mp3. */
+function authPcmMedia(result,deps){
+ deps=deps||{};
+ var AC=deps.AudioContext||(typeof AudioContext!=='undefined'?AudioContext:(typeof webkitAudioContext!=='undefined'?webkitAudioContext:null));
+ var RATE=24000,ctx=null,dest=null,reader=null,el=null,closed=false,over=false,timer=0,next=0,total=0,started=false,fail=null,transportClosed=false;
+ var kept=typeof result.keep==='function'?[]:null,pend=[],pendN=0,odd=null;
+ if(AC){try{ctx=new AC({sampleRate:RATE});dest=ctx.createMediaStreamDestination();}catch(e){ctx=null;dest=null;}}
+ function closeTransport(){if(transportClosed)return;transportClosed=true;if(result.close)result.close();}
+ function close(){
+  if(closed)return;closed=true;clearTimeout(timer);
+  if(reader){try{void reader.cancel().catch(function(){});}catch(e){} try{reader.releaseLock();}catch(e){}}
+  if(ctx){try{void ctx.close().catch(function(){});}catch(e){}}
+  closeTransport();
+ }
+ function failure(){if(closed)return;close();if(fail)fail();}
+ function schedule(){
+  if(!pendN)return;
+  var u=new Uint8Array(pendN),o=0;pend.forEach(function(c){u.set(c,o);o+=c.byteLength;});pend=[];pendN=0;
+  var n=u.byteLength>>1,dv=new DataView(u.buffer),buf=ctx.createBuffer(1,n,RATE),ch=buf.getChannelData(0);
+  for(var i=0;i<n;i++)ch[i]=dv.getInt16(i*2,true)/32768;
+  var src=ctx.createBufferSource();src.buffer=buf;src.connect(dest);
+  var at=Math.max(next,ctx.currentTime+0.05);src.start(at);next=at+buf.duration;
+ }
+ function wav(){
+  var size=0;kept.forEach(function(c){size+=c.byteLength;});
+  var h=new DataView(new ArrayBuffer(44));
+  function w(n,t){for(var i=0;i<t.length;i++)h.setUint8(n+i,t.charCodeAt(i));}
+  w(0,'RIFF');h.setUint32(4,36+size,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);
+  h.setUint32(24,RATE,true);h.setUint32(28,RATE*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,size,true);
+  return new Blob([h].concat(kept),{type:'audio/wav'});
+ }
+ async function run(){
+  if(started||closed)return;started=true;
+  try{
+   if(ctx.state==='suspended')await ctx.resume();
+   reader=result.stream.getReader();
+   while(!closed){
+    var part=await reader.read();if(closed)return;
+    if(part.done){
+     if(!total)throw Error('empty stream');
+     schedule();
+     /* the end is when the last scheduled buffer has played, read off the context's own clock */
+     var wait=function(){if(closed)return;
+      if(ctx.currentTime>=next){over=true;if(kept)try{result.keep(wav());}catch(e){}closeTransport();
+       if(el)try{el.dispatchEvent(new Event('ended'));}catch(e){}return;}
+      timer=setTimeout(wait,40);};
+     wait();return;}
+    var v=part.value;if(!(v instanceof Uint8Array))throw Error('invalid audio chunk');
+    if(odd){var m=new Uint8Array(v.byteLength+1);m[0]=odd[0];m.set(v,1);v=m;odd=null;}
+    if(v.byteLength&1){odd=[v[v.byteLength-1]];v=v.subarray(0,v.byteLength-1);}
+    total+=v.byteLength;if(total>4*1024*1024)throw Error('audio stream too large');
+    if(!v.byteLength)continue;
+    if(kept)kept.push(v);
+    pend.push(v);pendN+=v.byteLength;
+    if(pendN>=RATE*2/10)schedule();
+   }
+  }catch(e){failure();}
+ }
+ return {url:'',srcObject:dest&&dest.stream,close:close,
+  /* the line's element hands itself over so it can read ended like a file does */
+  attach:function(a){el=a;try{Object.defineProperty(a,'ended',{configurable:true,get:function(){return over;}});}catch(e){}},
+  start:function(onFailure){
+   if(closed)return;fail=onFailure;
+   if(!ctx){failure();return;}
+   void run();
+  }};
+}
 /* CR-06: a capability probe contains no conversation, device or account.
    Choose the buffered route before spending if the browser or server cannot
    stream. Once a streaming POST is made, never synthesize that line again. */
-var VOICE_STREAM_REV='voice-stream-mp3-1', VOICE_STREAM_CAP=null, VOICE_STREAM_PROBE=0;
+var VOICE_STREAM_REV='voice-stream-mp3-1', VOICE_STREAM_PCM_REV='voice-stream-pcm-1', VOICE_STREAM_CAP=null, VOICE_STREAM_PROBE=0;
 /* 13 December, a real report: Source AI's voice failed on an Apple device
    running Chrome, with "could not speak that line." No restriction was
    coded for it anywhere, client or server; the cause is that Apple requires
@@ -1403,8 +1481,13 @@ function authVoiceStreamReady(signal){
  var probe=++VOICE_STREAM_PROBE;
  return authCall('GET','/v2/voice/capabilities',null,null,false,base,undefined,1500,signal).then(function(r){
   if((signal&&signal.aborted)||base!==AUTH_API||probe!==VOICE_STREAM_PROBE)return false;
-  var ready=!!(r.ok&&r.body&&r.body.state==='ready'&&r.body.revision===VOICE_STREAM_REV);
-  VOICE_STREAM_CAP={base:base,at:Date.now(),ready:ready};return ready;
+  /* THE SERVER NAMES THE FORMAT IT STREAMS, 22 December. OpenAI retires the
+     mp3 speech models on 6 January 2027 and the Realtime door that replaces
+     them answers raw PCM (reboot-os voice-realtime.js), so the capability may
+     carry either revision and the stream is asked for under the one it named. */
+  var rev=r.ok&&r.body&&r.body.revision;
+  var ready=!!(r.ok&&r.body&&r.body.state==='ready'&&(rev===VOICE_STREAM_REV||rev===VOICE_STREAM_PCM_REV));
+  VOICE_STREAM_CAP={base:base,at:Date.now(),ready:ready,rev:ready?rev:VOICE_STREAM_REV};return ready;
  });
 }
 function authVoiceStream(text,style,voice,signal){
@@ -1412,7 +1495,7 @@ function authVoiceStream(text,style,voice,signal){
  if(signal&&signal.aborted)return Promise.resolve({ok:false,cancelled:true,status:0});
  var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
- var s=authSession(),b={text:text,style:style,voice:pick,delivery:VOICE_STREAM_REV};
+ var s=authSession(),b={text:text,style:style,voice:pick,delivery:(VOICE_STREAM_CAP&&VOICE_STREAM_CAP.base===AUTH_API&&VOICE_STREAM_CAP.rev)||VOICE_STREAM_REV};
  if(!s)b.device=authVoiceDevice();
  var ctl=new AbortController(),closed=false,timer;
  var close=function(){
@@ -1428,10 +1511,11 @@ function authVoiceStream(text,style,voice,signal){
   return fetch(AUTH_API+'/v2/voice/stream',{method:'POST',headers:h,body:JSON.stringify(b),
    signal:ctl.signal,cache:'no-store',credentials:'omit'});
  }).then(function(r){
-  if(closed||!r.ok||!r.body||!/^audio\/mpeg(?:;|$)/i.test(r.headers.get('content-type')||'')){
+  var type=r.headers.get('content-type')||'',pcm=/^audio\/pcm(?:;|$)/i.test(type);
+  if(closed||!r.ok||!r.body||!(pcm||/^audio\/mpeg(?:;|$)/i.test(type))){
    close();return {ok:false,status:r.ok?502:r.status,cancelled:!!(signal&&signal.aborted)};
   }
-  return {ok:true,stream:r.body,close:close};
+  return {ok:true,stream:r.body,close:close,format:pcm?'pcm':'mp3'};
  },function(){close();return {ok:false,status:0,cancelled:!!(signal&&signal.aborted)};});
 }
 /* SOURCE AI'S WRITTEN REPLIES, Stage 7 of the Source AI Companion plan, the

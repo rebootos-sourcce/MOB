@@ -2366,6 +2366,63 @@ function srcOpen(){
  var w=(typeof CURP!=='undefined'&&CURP&&CURP.who)||{};
  var f=capName(String(w.first||'').trim().split(/\s+/)[0]);
  return 'Hey'+(f?', '+f:'')+'. '+SRC_OPEN;}
+/* THE FIRST LINE MAY BE A THREAD, 22 December, the owner: "picking up the
+   thread is good." engine/threads.js keeps where a person left off, as one
+   plain phrase each. At the conversation's first line, once a day, CQ may
+   say "Last time you were on the boss thing. Want to pick that up?" in
+   place of the opener and never beside it: it is the one first line, so
+   tests/srcconvo.js section 5 (the opener is said once) still counts one.
+   srcThrOffer only asks: it writes nothing, so a screen that draws the line
+   on every render has spent nothing. The offer is spent when the voice has
+   played it (srcSpeak, thrOffered), and a yes or a no to it is read by
+   srcModelTopic on the next turn. Held back when: the safety door is up,
+   the record is a worked example (it never has a ledger), the person has
+   already begun, or the mic has been open under twenty seconds with them
+   talking (thrOffer). The line goes through srcLineOk like every line CQ
+   says, and a line the check holds is simply not offered. */
+var SRC_THR={pending:null,awaiting:null,active:''};
+/* THE OFFER IS READ ON THE FRIEND DOOR, which holds a line for what a friend
+   must never do (a feeling, memory or body of its own, advice about another
+   person, a promise, pressing after a no, a pattern the person did not name)
+   and not on the talk kind, whose point 7 reads "last time" as a claim of a
+   pattern about no claim in the ledger. The offer is a fact from this device's
+   own ledger, not a pattern the app is asserting, so it is checked as what it
+   is, and srcSpeak is told so below (thrLine) so the same line is not held a
+   second time under the stricter reading. */
+var SRC_THR_CTX={kind:'friend',text:'',last:''};
+function srcThrOffer(){
+ if(typeof thrOffer!=='function'||typeof CURP==='undefined'||!CURP)return null;
+ /* said and not yet answered: the screen keeps the line that was said, not
+    the opener it would otherwise fall back to once SRC_OPENED is set */
+ if(SRC_THR.awaiting&&SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
+ if(SRC_OPENED)return null;
+ try{
+  if(typeof avOwn==='function'&&!avOwn())return null;
+  if(stSafe())return null;
+  if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
+  var said=SRC_CHAT.some(function(r){return r.w==='me';})||!!STV.typed;
+  var mic=ST_LISTEN?Math.max(0,performance.now()-ST_LISTEN_T0):1e9;
+  var o=thrOffer(CURP.id,Date.now(),{said:said,micMs:mic,off:-new Date().getTimezoneOffset()});
+  if(!o)return null;
+  var say='Hey. '+o.line;
+  if(!srcLineOk(say,SRC_THR_CTX))return null;
+  SRC_THR.pending={pid:CURP.id,row:o.row,say:say};
+  return SRC_THR.pending;
+ }catch(e){return null;}}
+/* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
+   phrase is the person's own word for it (srcSpot, thrFromSpot) or the thread
+   they said yes to, never one the app made up, and a worked example writes
+   nothing. loss is read off the talk so far, so a thread that was about a
+   loss is never offered cold. Every failure is swallowed on purpose: the
+   ledger may never cost a person their turn. */
+function srcThrRecord(conv,text,angle,who){
+ try{
+  if(typeof thrRecord!=='function'||typeof CURP==='undefined'||!CURP||(typeof avOwn==='function'&&!avOwn()))return;
+  var p=thrFromSpot(srcSpot(text)||srcSpot(conv))||SRC_THR.active; if(!p)return;
+  p=srcModelStrip(p,who).text;
+  var loss=false; try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
+  thrRecord(CURP.id,[{p:p,a:angle,loss:loss}],{now:Date.now(),own:true});
+ }catch(e){}}
 /* SIMPLE, STRAIGHTFORWARD, DEEP. His three words for what the page should
    ask. Each is a physical event a person can answer from memory, the shape
    funnel/questions.js already proved works in this product, and none of them
@@ -2408,7 +2465,8 @@ function srcOpen(){
 var SRC_QI=-1;
 function srcQuestion(){
  if(SRC_DQ)return SRC_DQ;
- return SRC_QI<0?srcOpen():SRC_JOG[SRC_QI%SRC_JOG.length];}
+ if(SRC_QI<0){var th=srcThrOffer(); return th?th.say:srcOpen();}
+ return SRC_JOG[SRC_QI%SRC_JOG.length];}
 function srcNextQ(){
  SRC_DQ='';
  SRC_QI=SRC_QI<0?Math.floor(Date.now()/864e5)%SRC_JOG.length:(SRC_QI+1)%SRC_JOG.length;
@@ -2866,7 +2924,7 @@ function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=f
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];srcVoiceReconcilePeer();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -4790,6 +4848,7 @@ function srcPersonBriefNow(who,userText){
  T(function(){var t=sumTalkStack();if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160;})[0];if(c)o.change=c.text;});
  T(function(){o.excerpts=srcHistoryEntries().slice(-3).reverse().map(function(e){return e&&e.text;}).filter(Boolean);});
+ T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th)o.thread=th.p;});
  T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;
   if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
  /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
@@ -4816,6 +4875,19 @@ var SRC_TOPIC_OF={trigger:'how it started',behaviour:'what they did next',goal:'
 function srcModelTopic(cur,plan,text,turn,who){
  if(cur.hintTopic!==undefined)return cur.hintTopic;
  var t=String(text||''), act=plan&&plan.act||'', topic='';
+ /* THE ANSWER TO THE OFFER, 22 December (engine/threads.js). A yes opens this
+    turn with the thread as the topic, so the model asks about the thread and
+    not about whatever the next angle would have been; a no closes the offer
+    for seven days (thrDecline) and the turn is an ordinary one with no hint;
+    anything else is the person moving on, which is neither. The turn is
+    answered here once: awaiting is cleared on any turn. */
+ if(SRC_THR.awaiting){
+  var aw=SRC_THR.awaiting, ans=typeof thrAnswer==='function'?thrAnswer(t):''; SRC_THR.awaiting=null;
+  try{
+   if(ans==='yes'){thrAccept(aw.pid,aw.row.p,Date.now(),true); SRC_THR.active=aw.row.p;
+    cur.hintTopic=srcModelStrip(aw.row.p,who).text; return cur.hintTopic;}
+   if(ans==='no'){thrDecline(aw.pid,Date.now(),true); cur.hintTopic=''; return '';}
+  }catch(e){}}
  /* A TOPIC IS NOT SPENT ON A TURN THAT ASKS NOTHING, 22 December: when the
     reply before this one asked, the request carries ask:false (srcPrevAsked)
     and the model reacts and stops, so the dimension picked below was pushed
@@ -4837,7 +4909,7 @@ function srcModelTopic(cur,plan,text,turn,who){
       came from, and goes to the joy when something good was said. The angles
       asked are kept in SRC_DK as 'a:name', which srcNext's own novelty ignores. */
    var ang=srcAngle(conv,SRC_DK.filter(function(x){return String(x).indexOf('a:')===0;}).map(function(x){return x.slice(2);}),{passed:SRC_PASSED});
-   if(ang){SRC_DK.push('a:'+ang.angle); topic=ang.topic;
+   if(ang){SRC_DK.push('a:'+ang.angle); topic=ang.topic; srcThrRecord(conv,t,ang.angle,who);
     var sp=srcSpot(t)||srcSpot(conv);
     if(topic&&ang.angle!=='person'&&sp&&sp.kind==='who')topic=sp.words.toLowerCase()+': '+topic;}}}
  cur.hintTopic=topic?srcModelStrip(topic,who).text:'';
@@ -8773,7 +8845,7 @@ function srcVoiceWhyNot(){
    personality (DECISIONS.md): the welcome greets the person before it asks. */
 /* CASUAL, 19 December (DECISIONS.md): the opener greets on its own now,
    "Hey. What's going on?", so nothing is put in front of it. */
-function srcWelcomeLine(){return srcOpen();}
+function srcWelcomeLine(){var th=srcThrOffer(); return th?th.say:srcOpen();}
 function srcSayNow(){
  /* the safe line, while it stands in the reply's place: the line spoken is
     the line on screen, so pressing Talk never reads an earlier question.
@@ -9036,6 +9108,7 @@ function srcVoiceSkipLead(a,buf){
  }).catch(function(){});}
 function srcVoiceStreamMedia(result,deps){
  deps=deps||{};
+ if(result.format==='pcm'&&typeof authPcmMedia==='function')return authPcmMedia(result,deps);
  var ms=(deps.makeSource||function(){return new MediaSource();})();
  var url=(deps.makeUrl||function(x){return URL.createObjectURL(x);})(ms);
  var head=[],headN=0,out=null;
@@ -9335,22 +9408,27 @@ function stSrcSpeak(line,o){
     read: under it, or with force (the crisis line, srcPaint), the line is
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
- if(!o.force&&!stSafe()&&!srcLineOk(text,o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
+ var thrLine=(line==null&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
+ if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
   o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false,'held'); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice
     running */
- var opener=(line==null&&!stSafe()&&text.indexOf(SRC_OPEN)>=0);
+ var offerSaid=(line==null&&!stSafe()&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
+ var opener=(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||offerSaid));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
   SRC_WELCOME_ME=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
   var attempt=++SRC_WELCOME_ATTEMPT;SRC_WELCOME_ACTIVE=attempt;SRC_OPENED=true;SRC_WELCOME_HEARD=false;
   var f0=fin;fin=function(played,why){
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
+   /* the offer is spent when it was heard, never when it was only drawn */
+   if(played&&offerSaid){try{thrOffered(CURP.id,Date.now(),true);}catch(e){}}
    f0(played,why);
   };
   o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});
+  if(offerSaid)SRC_THR.awaiting=SRC_THR.pending;
  }
  /* a conversational line that is not one of the fixed lines is the device's
     to speak (never under the safety door, whose lines are the app's own); the named opener is sent without the name, which never leaves
@@ -9457,7 +9535,7 @@ function stSrcSpeak(line,o){
      Release the previous hold and any newly allocated URL; a voice error
      must not strand the microphone or the caller's completion callback. */
   var url='', a, media=null;
-  try{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=new Audio(url);
+  try{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=url?new Audio(url):new Audio();if(media&&media.srcObject){a.srcObject=media.srcObject;media.attach(a);}
    if(media)media.lead=function(buf){srcVoiceSkipLead(a,buf);};
    else if(r.blob&&r.blob.size<=600000&&r.blob.arrayBuffer)r.blob.arrayBuffer().then(function(buf){srcVoiceSkipLead(a,buf);},function(){});}
   catch(e){
