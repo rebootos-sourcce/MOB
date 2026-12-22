@@ -3301,7 +3301,9 @@ return p.gates;
 }
 var LEX = {
 shouted: ['solar', 24], yelled: ['solar', 24], screamed: ['solar', 26],
-slammed: ['solar', 22], snapped: ['solar', 22], 'lashed out': ['solar', 26],
+slammed: ['solar', 22], snapped: ['solar', 22],
+'got let go': ['solar', 24], 'was let go': ['solar', 24], 'wanted to scream': ['solar', 22],
+bittersweet: ['heart', 14], 'lashed out': ['solar', 26],
 'blew up': ['solar', 26], 'lost it': ['solar', 24], 'saw red': ['solar', 26],
 'talked over': ['throat', 22], interrupted: ['throat', 20], 'shut me down': ['throat', 24],
 'would not listen': ['throat', 24], 'wouldnt listen': ['throat', 24],
@@ -3541,12 +3543,28 @@ smiling: null, smiled: null, grinning: null, grinned: null, 'cant stop smiling':
 proposed: null, 'said yes': null, promoted: null, promotion: null, won: null, winning: null,
 laughed: null, laughing: null, laughter: null, giggled: null, 'laughed with': null,
 danced: null, dancing: null, sang: null, singing: null, celebrated: null, celebrating: null,
-hugged: null, cuddled: null, cheered: null
+hugged: null, cuddled: null, cheered: null,
+'not stopped grinning': null, 'not stopped smiling': null, 'not stopped laughing': null,
+'never stopped smiling': null, 'never stopped grinning': null, 'never stopped laughing': null,
+'holiday of my life': null, 'day of my life': null, 'night of my life': null, 'time of my life': null,
+'week of my life': null, 'summer of my life': null,
+'i feel free': null, 'i felt free': null, 'feel so free': null, 'felt so free': null, 'feeling free': null,
+'never felt so awake': 'Apathy', 'never felt so alive': 'Apathy', 'never felt more alive': 'Apathy',
+'never felt so good': null, 'never felt this good': null,
+'pure magic': null, levitating: null, 'ten feet tall': null, 'ten foot tall': null,
+'on top of the world': null, 'walking on air': null, 'on cloud nine': null,
+'got the keys': null, cartwheels: null, 'did cartwheels': null,
+'heart was full': null, 'heart is full': null, 'heart felt full': null, 'my heart is bursting': null
 };
 var LIGHT_DOUBLE = ['cry', 'cried', 'crying', 'cries', 'tears', 'teary', 'wept', 'sobbed', 'shaking', 'shaky',
 'trembling', 'shivering', 'pounding', 'racing', 'heart racing', 'heart pounding', 'breathless', 'cant breathe',
 'couldnt breathe', 'smashed', 'killed', 'screamed', 'screaming', 'insane', 'mad', 'crazy', 'overwhelmed',
 'speechless', 'butterflies', 'goosebumps'];
+var LIGHT_TURN = ['then', 'but', 'because', 'until', 'though', 'although', 'yet', 'however', 'afterwards', 'later'];
+var LIGHT_LAUGH = ['laughing', 'laughed', 'laughter', 'giggled', 'smiling', 'smiled', 'grinning', 'grinned'];
+var LIGHT_THIRD = ['he', 'she', 'they', 'hes', 'shes', 'theyre', 'him', 'her', 'them'];
+var LIGHT_BETRAY = ['affair', 'lies', 'lied', 'lying', 'liar', 'cheated', 'cheating', 'betrayed', 'betrayal',
+'seeing her', 'seeing him', 'seeing someone', 'been seeing', 'mocking', 'mocked', 'cruel', 'humiliated'];
 var LIGHT_LOSS = ['died', 'death', 'dead', 'funeral', 'grief', 'grieving', 'mourning', 'buried', 'bereaved',
 'miscarriage', 'stillborn', 'widowed', 'passed away', 'lost my'];
 var LIGHT_TEST = ['test', 'exam', 'exams', 'class', 'course', 'interview', 'audition', 'assessment', 'driving',
@@ -3555,7 +3573,12 @@ var LIGHT_SMALL = ['her', 'his', 'my', 'their', 'our', 'your', 'the', 'a', 'an',
 var LIGHT_OBJ = ['the', 'her', 'his', 'my', 'their', 'our', 'your', 'a', 'an', 'me', 'him', 'us', 'them', 'it', 'that', 'this', 'some'];
 var LIGHT_NEG = ['not', 'no', 'never', 'wasnt', 'isnt', 'arent', 'werent', 'dont', 'didnt', 'cant', 'cannot',
 'hardly', 'barely', 'without', 'nothing', 'hadnt', 'havent', 'wish', 'wished', 'miss', 'missed', 'missing', 'used'];
-var LIGHT_OVER = ['couldnt stop', 'could not stop', 'cant stop', 'too much', 'couldnt get enough', 'cant get enough'];
+var LIGHT_OVER = ['couldnt stop', 'could not stop', 'cant stop', 'too much', 'couldnt get enough', 'cant get enough',
+'drunk on', 'high on', 'delirious', 'burst', 'could have burst', 'about to burst'];
+var LIGHT_BURST_NOT = ['out', 'into', 'open', 'through', 'in', 'a', 'the'];
+var EMPTY_PLACE = ['room', 'rooms', 'living', 'house', 'houses', 'hallway', 'hall', 'flat', 'apartment', 'kitchen',
+'bedroom', 'street', 'streets', 'car', 'building', 'office', 'shelves', 'shelf', 'bottle', 'glass', 'seats', 'stands',
+'field', 'beach', 'road', 'lot', 'box', 'cupboard', 'fridge', 'garden', 'stadium', 'church'];
 var LIGHT_OVER_NOT = ['smiling', 'laughing', 'grinning', 'smile', 'laugh', 'grin', 'dancing', 'singing'];
 var ORIGIN_VERB = ['taught me', 'always told me', 'used to tell me', 'always said', 'used to say',
 'showed me', 'modeled that', 'raised me to believe', 'always did that', 'believed that',
@@ -5519,6 +5542,13 @@ h.band = best.seat;
 }
 hits.sort(function (a, b) { return a.at - b.at; });
 storyLightDrop(text, hits);
+for (var ei = hits.length - 1; ei >= 0; ei--) {
+if (hits[ei].t !== 'empty')
+continue;
+var enx = src.slice(hits[ei].at + 7).trim().split(' ')[0];
+if (EMPTY_PLACE.indexOf(enx) >= 0)
+hits.splice(ei, 1);
+}
 sniffReceivedMake(text, nm, hits);
 sniffDeny(text, nm, hits);
 sniffTense(text, nm, hits);
@@ -5858,6 +5888,10 @@ from = m.index + m[0].length;
 }
 return [from, text.length];
 }
+function storyLightTurned(text, sent, rawAt) {
+var seg = ' ' + normMap(text.slice(sent[0], rawAt)).s.trim() + ' ';
+return LIGHT_TURN.some(function (w) { return seg.indexOf(' ' + w + ' ') >= 0; });
+}
 function storyLightRead(text) {
 text = String(text || '');
 if (LIGHT_MEMO.t === text)
@@ -5889,6 +5923,15 @@ if (near.some(function (w) { return LIGHT_NEG.indexOf(w) >= 0; }))
 return;
 if (back.some(function (w) { return w === 'miss' || w === 'missed' || w === 'missing' || w === 'wish' || w === 'used'; }))
 return;
+if (LIGHT_LAUGH.indexOf(k) >= 0 && nx !== 'with') {
+var subj = storyLightWords(src, at, 3, -1);
+if (subj.some(function (w) { return LIGHT_THIRD.indexOf(w) >= 0; })) {
+var rr = raw(at, k.length), ss = storyLightSentence(text, rr.s);
+var seg2 = ' ' + normMap(text.slice(ss[0], ss[1])).s.trim() + ' ';
+if (LIGHT_BETRAY.some(function (w) { return seg2.indexOf(' ' + w + ' ') >= 0; }))
+return;
+}
+}
 used.push([at, k.length]);
 var r = raw(at, k.length);
 out.items.push({ polarity: 'light', t: text.slice(r.s, r.e), s: r.s, e: r.e, axis: LEXLIGHT[k] || null,
@@ -5921,7 +5964,7 @@ return LIGHT_LOSS.some(function (w) { return seg.indexOf(' ' + w + ' ') >= 0; })
 LIGHT_DOUBLE.forEach(function (k) {
 each(k, function (at) {
 var r = raw(at, k.length), sent = storyLightSentence(text, r.s);
-if (!inGood(sent) || hasLoss(sent))
+if (!inGood(sent) || hasLoss(sent) || storyLightTurned(text, sent, r.s))
 return;
 out.drop.push({ at: at, t: k });
 if (!taken(at, k.length)) {
@@ -5964,7 +6007,7 @@ goodSent.push(sent);
 LIGHT_DOUBLE.forEach(function (k) {
 each(k, function (a2) {
 var r2 = raw(a2, k.length), s2 = storyLightSentence(text, r2.s);
-if (s2[0] !== sent[0] || hasLoss(s2))
+if (s2[0] !== sent[0] || hasLoss(s2) || storyLightTurned(text, s2, r2.s))
 return;
 if (out.drop.some(function (d) { return d.at === a2 && d.t === k; }))
 return;
@@ -5993,6 +6036,8 @@ LIGHT_OVER.forEach(function (k) {
 each(k, function (at) {
 var nx = storyLightWords(src, at + k.length + 1, 1, 1)[0] || '';
 if (LIGHT_OVER_NOT.indexOf(nx) >= 0)
+return;
+if (k === 'burst' && LIGHT_BURST_NOT.indexOf(nx) >= 0)
 return;
 var r = raw(at, k.length);
 out.items.forEach(function (it) { if (Math.abs(it.s - r.s) <= 80)
