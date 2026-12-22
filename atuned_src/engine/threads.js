@@ -100,19 +100,62 @@ function thrRecord(pid,items,o){
  o=o||{};
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={};
+ var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone={};
  (Array.isArray(items)?items:[]).forEach(function(it){
   if(take.length>=THR_TURN||!it)return;
-  var p=thrClean(it.p), k=p.toLowerCase(); if(!p||seen[k])return; seen[k]=1;
-  take.push({p:p,t:now,a:String(it.a||'').slice(0,16),open:it.open!==false,loss:!!it.loss});});
+  var id=typeof it.id==='string'?it.id.replace(/[^a-z0-9]/gi,'').slice(0,24):'';
+  /* A PINNED ITEM IS FOUND BY ITS ID FIRST, then by phrase (a row written
+     before ids existed), and is MERGED over the row it found. Rewriting the
+     row from the item alone dropped every field the item did not carry, which
+     is what the descent's level, answers and knot would have been, and its
+     phrase moved with the newest name said: boss, husband and dad were three
+     rows. The pinned row keeps the phrase the story was opened with. */
+  var found=null;
+  if(id)s.rows.forEach(function(r){if(!found&&r.id===id)found=r;});
+  var p=thrClean(found&&id?found.p:it.p), k=p.toLowerCase(); if(!p||seen[k])return;
+  if(id&&!found)s.rows.forEach(function(r){if(!found&&!r.id&&r.p.toLowerCase()===k)found=r;});
+  seen[k]=1; if(found)gone[found.p.toLowerCase()]=1;
+  var row=Object.assign({},found||{},{p:p,t:now,a:String(it.a||(id&&found&&found.a)||'').slice(0,16),open:it.open!==false,loss:!!it.loss||!!(found&&found.loss)});
+  if(id)row.id=id;
+  take.push(row);});
  if(!take.length)return {ok:false,err:'Nothing'};
  /* one row per phrase: the older copy is the one that goes, and a loss flag
     once set stays set, so saying the phrase again cannot make a loss offerable */
- var kept=s.rows.filter(function(r){return thrFresh(r,now)&&!seen[r.p.toLowerCase()];});
+ var kept=s.rows.filter(function(r){var k=r.p.toLowerCase();return thrFresh(r,now)&&!seen[k]&&!gone[k];});
  s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
  s.rows=take.concat(kept).slice(0,THR_MAX);
  all.by[pid]=s;
  var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length}:w;}
+/* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3). The ledger took a
+   phrase from whoever was named in the turn, so a story that went boss, then
+   husband, then dad became three threads, and each later offer picked up one
+   third of it. The id is pinned when the story starts and every later turn
+   attaches to it, under the phrase the story was opened with, unless the
+   person clearly starts another: they say so (thrNewStory) or leave it alone
+   for THR_PIN_MS. state is {id,p,t} or null and lives in page memory only.
+   Answers {state,item} or null when there is no thread to speak of: nothing
+   pinned and no phrase caught. Pure: the caller hands it to thrRecord. */
+var THR_PIN_MS=45*60*1000;
+var THR_NEW=/\b(?:something else|another (?:story|thing|topic)|(?:a )?different (?:story|thing|topic|one|subject)|new topic|unrelated|on another note|switching gears|change of subject|changing the subject|separate (?:thing|story))\b/;
+function thrNewStory(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'");
+ /* only in the first few words: "something else made me angry" said deep
+    inside a sentence about the same person is not a change of story */
+ var m=THR_NEW.exec(t.split(/\s+/).slice(0,10).join(' '));
+ if(!m)return false;
+ /* what comes before the marker: nothing or a word or two ("ok, so", "Different
+    thing."), or an ask to change ("can I tell you about"), and never a clause
+    of the story itself ("it was a different story at work") */
+ var pre=t.slice(0,m.index).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean);
+ if(/\bsomething else (?:made|was|is|came|happened|got)\b/.test(t))return false;
+ return pre.length<=2||(pre.length<=6&&pre.indexOf('about')>=0);}
+function thrId(now){return 't'+Math.floor(thrMs(now)).toString(36);}
+function thrPin(state,text,phrase,now){
+ var n=thrMs(now), ph=thrClean(phrase), live=state&&state.id&&state.p&&n-state.t<=THR_PIN_MS&&!thrNewStory(text);
+ if(live)return {state:{id:state.id,p:state.p,t:n},item:{id:state.id,p:state.p}};
+ if(!ph)return null;
+ var st={id:thrId(n),p:ph,t:n};
+ return {state:st,item:{id:st.id,p:ph}};}
 /* the live rows, newest first. Never writes. */
 function thrLive(pid,now){
  if(!pid)return [];
@@ -178,4 +221,4 @@ function thrWhere(pid,now){
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean});}
+  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}

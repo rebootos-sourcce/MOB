@@ -170,6 +170,50 @@ ok(E.srcBriefSaid('How is the boss thing now?', b).indexOf('thread') >= 0, 'and 
 const nm = E.srcPersonBrief({ cq: 62, thread: 'call Marisol about it' }, { names: ['Marisol'], emails: [], ids: [] }, []);
 ok(!/Marisol/.test(nm.text), 'a name in a phrase is a bracket before it leaves');
 
+g('PIN · one story is one thread, 22 December (CQ review step 3)');
+/* the owner's story: boss, then husband, then dad was three threads, and the model lost the boss by the
+   time dad came. The id is pinned when the story starts and later turns attach to it. */
+const turn = (st, text, ph, now) => { const r = E.thrPin(st, text, ph, now); if (r && r.item) rec('a', [r.item], now); return r; };
+bind();
+const t1 = turn(null, 'My boss cut me off again.', 'the boss thing', T0);
+ok(t1 && t1.state && t1.state.id && t1.item.id === t1.state.id && t1.item.p === 'the boss thing', 'the first turn of a story pins an id and the phrase: ' + JSON.stringify(t1 && t1.state));
+const t2 = turn(t1.state, 'Then at home my husband does the same.', 'the husband thing', T0 + 60e3);
+const t3 = turn(t2.state, 'It was my dad who started it, I was seven.', 'the dad thing', T0 + 120e3);
+ok(t2.item.id === t1.state.id && t3.item.id === t1.state.id, 'a new name in the same story keeps the pinned id');
+ok(t3.item.p === 'the boss thing', 'and the thread keeps the phrase it was opened with: ' + t3.item.p);
+const lvp = E.thrLive('a', T0 + 130e3);
+ok(lvp.length === 1 && lvp[0].p === 'the boss thing' && lvp[0].id === t1.state.id, 'boss, husband and dad are one row: ' + JSON.stringify(lvp.map(x => x.p)));
+ok(lvp[0].t === T0 + 120e3, 'its time is the last turn that touched it');
+const t4 = turn(t3.state, 'Different thing. My sister borrowed money again.', 'the sister thing', T0 + 180e3);
+ok(t4.item.id !== t1.state.id && t4.item.p === 'the sister thing', 'a person who clearly starts a new story gets a new thread');
+ok(E.thrLive('a', T0 + 190e3).length === 2, 'and the old one is still there');
+['something else', 'on another note', 'a different story', 'new topic', 'unrelated but', 'can I tell you about something else', 'switching gears'].forEach(x =>
+  ok(E.thrNewStory(x + ' my mum called') === true, 'a clear new story: "' + x + '"'));
+['my husband said the same thing', 'it was a different day at the office', 'and then my dad called', 'something else made me angry too in the meeting with my boss'].forEach(x =>
+  ok(E.thrNewStory(x) === false, 'not a new story: "' + x + '"'));
+const t5 = turn(t3.state, 'Ages later, my boss again.', 'the boss thing', T0 + 120e3 + E.THR_PIN_MS + 1000);
+ok(t5.item.id !== t3.state.id, 'a story left alone past the pin window starts again');
+ok(E.thrPin(null, 'hello there', '', T0) === null, 'no phrase and nothing pinned is no thread');
+const t6 = E.thrPin(t1.state, 'and then nothing happened', '', T0 + 5e3);
+ok(t6 && t6.item.id === t1.state.id && t6.item.p === 'the boss thing', 'a turn with no phrase of its own still belongs to the pinned thread');
+/* thrRecord must MERGE: a row rewritten from the item alone drops every field it was not handed */
+bind();
+rec('a', [{ p: 'the boss thing', a: 'person', id: 'tpin1' }], T0);
+const rawk = JSON.parse(mem[E.THR_KEY]); rawk.by.a.rows[0].lv = 3; rawk.by.a.rows[0].ans = ['moment']; mem[E.THR_KEY] = JSON.stringify(rawk);
+rec('a', [{ p: 'the husband thing', a: 'feeling', id: 'tpin1' }], T0 + 1000);
+const mg = JSON.parse(mem[E.THR_KEY]).by.a.rows;
+ok(mg.length === 1 && mg[0].lv === 3 && JSON.stringify(mg[0].ans) === '["moment"]', 'a merge keeps the fields it was not handed: ' + JSON.stringify(mg[0]));
+ok(mg[0].p === 'the boss thing' && mg[0].a === 'feeling' && mg[0].t === T0 + 1000, 'under the pinned phrase, with the new angle and time');
+bind();
+rec('a', [{ p: 'the boss thing', a: 'person' }], T0);
+rec('a', [{ p: 'the boss thing', a: 'moment', id: 'tpin2' }], T0 + 1000);
+const lg = E.thrLive('a', T0 + 2000);
+ok(lg.length === 1 && lg[0].id === 'tpin2', 'a row from before ids existed is matched by its phrase and given the id: ' + JSON.stringify(lg));
+bind();
+rec('a', [{ p: 'the funeral', a: 'moment', id: 'tpin3', loss: true }], T0);
+rec('a', [{ p: 'the funeral', a: 'moment', id: 'tpin3', loss: false }], T0 + 1000);
+ok(E.thrLive('a', T0 + 2000)[0].loss === true, 'a loss flag set once stays set through a merge');
+
 g('HUB · what were we on');
 ['what were we on', 'where did we leave off', 'what was I on', 'what were we talking about', 'where were we', 'what did we leave open', 'what is open'].forEach(t => {
   const r = E.hubIntent(t, {}); ok(r && r.intent === 'thread', '"' + t + '" is the thread intent: ' + JSON.stringify(r)); });

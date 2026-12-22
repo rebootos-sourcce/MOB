@@ -1487,6 +1487,22 @@ function authVoiceStreamReady(signal){
   VOICE_STREAM_CAP={base:base,at:Date.now(),ready:ready,rev:ready?rev:VOICE_STREAM_REV};return ready;
  });
 }
+/* THE VOICE ROUTE IS WARM WHEN THE MIC OPENS, 22 December (CQ review, step 2).
+   authVoiceStreamReady answers from its memory for the whole visit once it
+   has said yes, which is right for the answer and wrong for the connection: a
+   person who talks after a quiet minute found the first synthesis paying for
+   a fresh TLS handshake to the voice host. A yes older than VOICE_WARM_MS is
+   asked once more, and only the connection is kept: the answer it gets back
+   changes nothing, a failure is silent, and no text, account or audio goes in
+   it. A first visit has no yes yet and takes the ordinary probe. */
+var VOICE_WARM_MS=20000;
+function authVoiceWarm(){
+ var c=VOICE_STREAM_CAP,now=Date.now();
+ if(c&&c.base===AUTH_API&&c.ready&&authVoiceStreamSupported()&&now-(c.warmAt||c.at)>=VOICE_WARM_MS){
+  c.warmAt=now;
+  try{var q=authCall('GET','/v2/voice/capabilities',null,null,false,AUTH_API,undefined,1500);if(q&&q.catch)q.catch(function(){});}catch(e){}
+  return Promise.resolve(true);}
+ return authVoiceStreamReady();}
 function authVoiceStream(text,style,voice,signal){
  text=authVoiceText(text);
  if(signal&&signal.aborted)return Promise.resolve({ok:false,cancelled:true,status:0});

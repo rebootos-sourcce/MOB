@@ -269,6 +269,9 @@ BROWSER = {
 # the cloud's half rate during a turn, 20 December (tests/talkheard.js).
     'talkheard': ('node tests/talkheard.js', 20),
     'talkturn': ('node tests/talkturn.js', 20),
+# the CQ lag (tests/talklag.js) and one story as one thread (tests/threadpin.js), 22 December.
+    'talklag': ('node tests/talklag.js', 40),
+    'threadpin': ('node tests/threadpin.js', 20),
 # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js, tests/hub.js).
     'hubintent': ('node tests/hubintent.js', 20),
 # the person brief in the model request (tests/personbrief.js) and Listen kept sounding with the screen off

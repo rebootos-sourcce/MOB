@@ -439,6 +439,25 @@ function srcPersonBrief(o,who,skip){
   var t=P[k].t;
   if(used+1+t.length>SRC_BRIEF_MAX)return;
   used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
+ /* THE STORY SO FAR, 22 December (CQ review, step 3). The request carries the
+    last few messages and no more, so a story told over a dozen turns lost its
+    beginning: the boss was gone by the time dad arrived. The page hands the
+    earlier turns of the one pinned thread (threads.js thrPin) that the recent
+    window no longer holds, and they ride here in the order they were told, up
+    to four, name taken out, each cut at a word. They go ahead of the past
+    entries and share the one 1200 cap, which stays the ceiling: the figures
+    above are never the cost and the entries below shrink first. */
+ var sy=(Array.isArray(o.story)?o.story:[]).filter(function(t){
+   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(-4);
+ if(sy.length&&skip.indexOf('story')<0){
+  var shead=' Earlier in this story, in their own words, in the order told:', sleft=Math.min(560,SRC_BRIEF_MAX-used-shead.length-1);
+  for(var m=sy.length;m>0;m--){
+   var seach=Math.min(200,Math.floor((sleft-(m-1)*3)/m)-2);
+   if(seach<40)continue;
+   var sq=sy.slice(sy.length-m).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,seach)+'\u201d';}).filter(function(x){return x.length>2;});
+   if(!sq.length)break;
+   var stx=shead.trim()+' '+sq.join(' ');
+   parts.push({k:'story',w:[],t:stx}); used+=1+stx.length; break;}}
  if(ex.length&&skip.indexOf('recent')<0){
   var head=' Their latest entries, newest first, in their own words: ', left=SRC_BRIEF_MAX-used-head.length-1;
   for(var n=ex.length;n>0;n--){

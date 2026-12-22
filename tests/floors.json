@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 22 December: talklag 34 and threadpin 9, two new gates, and threads 97 to 122, personbrief 26 to 31 (CQ intelligence review, build steps 1 to 3). talklag: the timing stamps are honest (last word, voice request and first sound beside the nine, stages named, the slow stage named), the silence trim reaches short clips (4,000 bytes, longer again if the head is silent, whole at the end), the nod wait is 200 ms and the nod is not cut, the voice route is kept warm when the mic opens. threadpin: boss, husband and dad are one row and the model is handed the earlier turns of that thread. threads and personbrief gain the pin, the merge and the story part of the brief inside the 1200 cap. Read off local runs on this change. Red first on trunk: talklag stops at its first read of talkTimingStages, threadpin fails 3 checks by name and then stops on srcThreadStory, threads throws on thrPin.",
     "Added 22 December: threads 97, a new gate, tests/threads.js (owner: \"picking up the thread is good\"): the threads ledger in source.profiles.threads, twelve rows, three a turn, thirty days, one offer a day, a no closes it seven days, never a loss thread cold, profDelete clears it, a worked example never writes, the brief line inside its cap, and the what were we on intent. Read off a local run, 97 passed, 0 failed. Against trunk the gate fails at its first call, nothing was lowered.",
     "Added 22 December: insight2 31, a new gate, tests/insight2.js, owner ruling: two-sided Insight, positive first (his words: the insight panel needs to have both charges, showing the opposites on both sides at the same time; starting off with a negative charge is too psychologically heavy). On the old build it fails 4 and passes 5.",
     "22 December follow up: insight2 31 to 37, an archetype press opens the pair, the voice reads the open side, the block text takes the rail scale at 1920 (name and lead 19 to 19 times 1.07). On 802c94764 the new checks fail.",
@@ -420,7 +421,7 @@
     "ownbirth": 24,
     "insightread": 457,
     "sniffrecall": 97,
-    "personbrief": 26,
+    "personbrief": 31,
     "listenkeep": 16,
     "source-insight-conversation": 24,
     "insightrail": 130,
@@ -487,8 +488,10 @@
     "voicesayback": 35,
     "talkheard": 29,
     "talkturn": 17,
+    "talklag": 34,
+    "threadpin": 9,
     "hubintent": 190,
-    "threads": 97,
+    "threads": 122,
     "hub": 41,
     "golden": 156
   },

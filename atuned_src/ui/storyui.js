@@ -2380,7 +2380,7 @@ function srcOpen(){
    already begun, or the mic has been open under twenty seconds with them
    talking (thrOffer). The line goes through srcLineOk like every line CQ
    says, and a line the check holds is simply not offered. */
-var SRC_THR={pending:null,awaiting:null,active:''};
+var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null};
 /* THE OFFER IS READ ON THE FRIEND DOOR, which holds a line for what a friend
    must never do (a feeling, memory or body of its own, advice about another
    person, a promise, pressing after a no, a pattern the person did not name)
@@ -2418,11 +2418,38 @@ function srcThrOffer(){
 function srcThrRecord(conv,text,angle,who){
  try{
   if(typeof thrRecord!=='function'||typeof CURP==='undefined'||!CURP||(typeof avOwn==='function'&&!avOwn()))return;
-  var p=thrFromSpot(srcSpot(text)||srcSpot(conv))||SRC_THR.active; if(!p)return;
-  p=srcModelStrip(p,who).text;
+  var p=thrFromSpot(srcSpot(text)||srcSpot(conv))||SRC_THR.active;
+  if(p)p=srcModelStrip(p,who).text;
+  /* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3): each new name
+     used to be its own phrase and its own row, boss, husband and dad, and the
+     model was handed whichever was newest. The id is pinned when the story
+     starts and the next turns attach to it (thrPin), under the phrase it was
+     opened with, unless the person clearly starts another story. first is the
+     person's own row that opened it, which is where srcThreadStory starts. */
+  var pin=thrPin(SRC_THR.pin,text,p,Date.now()); if(!pin)return;
+  if(!SRC_THR.pin||SRC_THR.pin.id!==pin.state.id){SRC_THR.first=typeof srcLatestUserTurn==='function'?srcLatestUserTurn():null;}
+  SRC_THR.pin=pin.state;
   var loss=false; try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
-  thrRecord(CURP.id,[{p:p,a:angle,loss:loss}],{now:Date.now(),own:true});
+  thrRecord(CURP.id,[{id:pin.item.id,p:pin.item.p,a:angle,loss:loss}],{now:Date.now(),own:true});
  }catch(e){}}
+/* THE STORY SO FAR FOR THE MODEL, 22 December (CQ review, step 3). The request
+   carries the last SRC_TALK_RECENT_MAX messages and the server will not take
+   more, so the beginning of a long story fell off the edge: the boss was gone
+   when dad arrived. These are the person's own earlier turns of the pinned
+   thread that the recent window no longer holds, oldest first, through the
+   same filter every earlier turn goes through (srcTalkTurn). They travel only
+   inside the person brief, which has its own 1200 character cap and its own
+   session yes (srcPersonBrief). */
+function srcThreadStory(recent,who){
+ try{
+  if(!SRC_THR.pin||!SRC_THR.first)return [];
+  var me=SRC_CHAT.filter(function(r){return r&&r.w==='me';}), from=me.indexOf(SRC_THR.first), cur=srcLatestUserTurn();
+  if(from<0)from=0;
+  var inWin={}; (Array.isArray(recent)?recent:[]).forEach(function(x){if(x&&x.speaker==='them')inWin[x.text]=1;});
+  return me.slice(from).filter(function(r){
+   if(r===cur)return false;
+   var tr=srcTalkTurn(r,who); return !!tr&&!inWin[tr.text];}).map(function(r){return r.t;});
+ }catch(e){return [];}}
 /* SIMPLE, STRAIGHTFORWARD, DEEP. His three words for what the page should
    ask. Each is a physical event a person can answer from memory, the shape
    funnel/questions.js already proved works in this product, and none of them
@@ -2924,7 +2951,7 @@ function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=f
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';srcVoiceReconcilePeer();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -4384,7 +4411,7 @@ function srcRecognitionEvent(rec,event){
  t.seen[event]=true;SRC_TIMING.recognition.push({event:event,ms:now-t.at});
  if(SRC_TIMING.recognition.length>80)SRC_TIMING.recognition.shift();
 }
-var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio","responseHeaders","lineChecked","textShown"];
+var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio","responseHeaders","lineChecked","textShown","lastWord","ttsRequest","firstSound"];
 var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
 /* WHICH DOOR AND WHICH START, R04 P0-02. The baseline asks for typed and
    spoken, warm and cold, and every sample this ring held was spoken: the one
@@ -4417,10 +4444,23 @@ function srcTimingMark(name,sample){
   SRC_TIMING.active=null;
  }
 }
+/* THE HONEST START, 22 December (CQ review, step 1). The panel started its
+   clock at the browser's speech end or final, which the recogniser raises only
+   after its own silence wait (650 ms here, 1,350 when the sentence is left
+   open), so the number he felt ran that long past the number it printed.
+   ST_LAST_WORD_AT is the last time an interim result CHANGED his words, kept
+   as lastWord on the turn; the wait for the end of the sentence is then a
+   stage of its own and not a hole before the first stamp. */
+var ST_LAST_WORD_AT=0;
+function srcTimingSet(name,value,sample){
+ var a=SRC_TIMING.active;
+ if(!a||a!==sample||SRC_TIMING_MARKS.indexOf(name)<0||!srcTimingValid(value))return;
+ if(!Object.prototype.hasOwnProperty.call(a,name))a[name]=value;}
 function srcTimingStart(speechEndEvent){
  if(SRC_TIMING.active)srcTimingMark('superseded');
- var now=performance.now();
+ var now=performance.now(), lastWord=ST_LAST_WORD_AT; ST_LAST_WORD_AT=0;
  SRC_TIMING.active=srcTimingValid(now)?{finalEvent:now}:null;
+ if(SRC_TIMING.active&&srcTimingValid(lastWord)&&lastWord>0&&lastWord<=now)SRC_TIMING.active.lastWord=lastWord;
  if(SRC_TIMING.active&&!SRC_TIMING.n++)SRC_TIMING.active.cold=1;
  if(SRC_TIMING.active&&srcTimingValid(speechEndEvent)&&speechEndEvent<=now)SRC_TIMING.active.speechEndEvent=speechEndEvent;
  return SRC_TIMING.active;
@@ -4822,8 +4862,9 @@ function srcFriendNeutral(ticket,ctx){
    which is empty on the person's own no to past entries. Words only reach the
    server through srcPersonBrief (engine/srcmodel.js), name taken out. */
 var SRC_BRIEF_LAST=null, SRC_BRIEF_USED=[];
-function srcPersonBriefNow(who,userText){
+function srcPersonBriefNow(who,userText,story){
  var r=null,o={};
+ if(Array.isArray(story)&&story.length)o.story=story;
  try{r=compute();}catch(e){return null;}
  if(!r||r.unread||(typeof stSafe==='function'&&stSafe()))return null;
  var T=function(f){try{f();}catch(e){}}, seat=function(b){return (typeof AV_THE==='object'&&AV_THE[b])||'';};
@@ -4882,6 +4923,8 @@ function srcModelTopic(cur,plan,text,turn,who){
   var aw=SRC_THR.awaiting, ans=typeof thrAnswer==='function'?thrAnswer(t):''; SRC_THR.awaiting=null;
   try{
    if(ans==='yes'){thrAccept(aw.pid,aw.row.p,Date.now(),true); SRC_THR.active=aw.row.p;
+    /* a thread taken up again is the pinned one, so what follows joins it and not a new row */
+    SRC_THR.pin={id:aw.row.id||thrId(Date.now()),p:aw.row.p,t:Date.now()}; SRC_THR.first=null;
     cur.hintTopic=srcModelStrip(aw.row.p,who).text; return cur.hintTopic;}
    if(ans==='no'){thrDecline(aw.pid,Date.now(),true); cur.hintTopic=''; return '';}
   }catch(e){}}
@@ -5012,7 +5055,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
     rebuilt this turn. None on a blank profile, an example or the safety door. */
  ticket.brief=null;
  if(SRC_MODEL.briefReady&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by)){
-  try{ticket.brief=srcPersonBriefNow(who,sent.text);}catch(e){ticket.brief=null;}}
+  try{ticket.brief=srcPersonBriefNow(who,sent.text,srcThreadStory(recent,who));}catch(e){ticket.brief=null;}}
  ticket.briefText=ticket.brief?ticket.brief.text:'';
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
@@ -8529,7 +8572,7 @@ function stMic(){
  ST_WANT_LISTEN=true; stMicPermRead(); srcNodWarm();
  /* 19 December, speed: whether the voice can stream is asked once, here, and
     remembered for the visit (authVoiceStreamCached), so no turn waits on it */
- if(typeof authVoiceStreamReady==='function'&&!srcVoiceWhyNot())try{Promise.resolve(authVoiceStreamReady()).catch(function(){});}catch(e){}
+ if(typeof authVoiceWarm==='function'&&!srcVoiceWhyNot())try{Promise.resolve(authVoiceWarm()).catch(function(){});}catch(e){}
  try{ ST_REC=new SR(); }catch(err){ ST_REC=null; stMicStartFail(err); return; }
  /* EACH HANDLER BELOW ANSWERS FOR ITS OWN RECORDING ONLY, 18 November. A
     press of Talk makes a new recogniser, and the one before it is not gone
@@ -8652,6 +8695,7 @@ function stMic(){
   if(live.trim()&&srcNodHeard(live)){live='';liveIdx=[];}
   if(late.trim()&&!srcNodHeard(late)&&srcMicDoor(late)&&!srcTurnTail(late))fin+=(fin?' ':'')+late;
   ST_LIVE_IDX=liveIdx;
+  if(live.trim()&&live!==ST_LIVE)ST_LAST_WORD_AT=performance.now();
   /* THE DOOR, 18 November: a result that is no words, or is Source AI's own
      line said back, is not a turn. It is marked done above so the browser's
      resend of it is not one either, and it is dropped here, before it can
@@ -8739,7 +8783,7 @@ function stMic(){
  ST_HELLO_ON=true;
  ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentArm();
  srcModelActivate();
- if(typeof authVoiceStreamReady==='function')try{Promise.resolve(authVoiceStreamReady()).catch(function(){});}catch(ignore){}
+ if(typeof authVoiceWarm==='function')try{Promise.resolve(authVoiceWarm()).catch(function(){});}catch(ignore){}
  stRender();
  /* NO BAR AND NO MOTION FOR AN OPEN MICROPHONE, 18 November. The line that
     stood here was status('Listening. Press again to stop.','ok'), which is
@@ -9096,19 +9140,49 @@ function srcApplyPeerCadence(audio,ticket,text,o){
    sound.js, the same read the nod's clips get) and the element moved to its
    first sound; only forward, only while this element is still the voice, and
    never past one second. */
+/* HOW LONG A REPLY WAITS FOR THE ACKNOWLEDGEMENT TO FINISH, 22 December (CQ
+   review, step 2): 1,200 ms, which on a turn where the model was quick was
+   dead air added by the page itself. 200 ms lets a nod that is nearly done
+   end and no more; the nod is still never cut. */
+var SRC_NOD_WAIT_MS=200;
 function srcVoiceSkipLead(a,buf){
- if(typeof sndClipLead!=='function'||!buf)return;
- Promise.resolve(sndClipLead(buf)).then(function(m){
-  if(!m||!m.sound||!(m.lead>=0.08)||SRC_VOICE.el!==a)return;
+ if(typeof sndClipLead!=='function'||!buf)return Promise.resolve(false);
+ return Promise.resolve(sndClipLead(buf)).then(function(m){
+  if(!m||SRC_VOICE.el!==a)return false;
+  /* the head decoded to nothing but silence: the first sound is somewhere
+     later, which is what srcVoiceStreamMedia reads to hand over a longer head */
+  if(!m.sound)return false;
+  a._lead=m.lead; srcVoiceFirstSound(a);
+  if(!(m.lead>=0.08))return true;
   var lead=Math.min(m.lead,1);
   try{if(a.currentTime<lead)a.currentTime=lead;}catch(e){}
- }).catch(function(){});}
+  return true;
+ }).catch(function(){return false;});}
+/* WHERE THE FIRST SOUND IS, as a stamp. The element's playing event is when
+   the clip began, not when anything was heard: the service pads a clip with
+   silence first. This is the later of the two, from the clip's own lead and
+   how far the element has already gone (talktSoundAt, ui/talktiming.js), so
+   a trimmed clip reads as no gap and an untrimmed one reads as the silence it
+   played. A clip whose lead was never read (a streamed clip too short to
+   decode, a device clip) files none, and the panel leaves that cell blank
+   instead of guessing. Needs both the playing event and the lead, in either
+   order. */
+function srcVoiceFirstSound(a){
+ if(!a||!a._tsample||!(a._lead>=0)||!(a._playedAt>0)||typeof talktSoundAt!=='function')return;
+ var at=talktSoundAt(a._playedAt,a._lead,a.currentTime,performance.now());
+ srcTimingSet('firstSound',at,a._tsample);}
 function srcVoiceStreamMedia(result,deps){
  deps=deps||{};
  if(result.format==='pcm'&&typeof authPcmMedia==='function')return authPcmMedia(result,deps);
  var ms=(deps.makeSource||function(){return new MediaSource();})();
  var url=(deps.makeUrl||function(x){return URL.createObjectURL(x);})(ms);
- var head=[],headN=0,out=null;
+ var head=[],headN=0,out=null,found=false,headStep=0,HEAD_AT=[4000,12000,24000];
+ function handHead(last){
+  var h=head;if(last)head=null;else headStep++;
+  if(typeof out.lead!=='function'||!h)return;
+  try{var u=new Uint8Array(headN),o=0;h.forEach(function(c){u.set(c,o);o+=c.byteLength;});
+   Promise.resolve(out.lead(u.buffer)).then(function(f){if(f)found=true;},function(){});}catch(e){}
+ }
  var reader=null,sb=null,closed=false,started=false,complete=false,total=0,fail=null,waiter=null,transportClosed=false;
  // a line asked to be kept for a repeat is handed back whole, only once it is complete
  var kept=typeof result.keep==='function'?[]:null;
@@ -9144,7 +9218,7 @@ function srcVoiceStreamMedia(result,deps){
    sb=ms.addSourceBuffer('audio/mpeg');reader=result.stream.getReader();
    while(!closed){
     var part=await reader.read();if(closed)return;
-    if(part.done){if(!total)throw Error('empty stream');complete=true;ms.endOfStream();
+    if(part.done){if(!total)throw Error('empty stream');complete=true;if(head&&!found&&headN>0&&headStep===0)handHead(true);ms.endOfStream();
      if(kept)try{result.keep(new Blob(kept,{type:'audio/mpeg'}));}catch(e){}
      return;}
     if(!(part.value instanceof Uint8Array))throw Error('invalid audio chunk');
@@ -9152,10 +9226,15 @@ function srcVoiceStreamMedia(result,deps){
     if(kept&&part.value.byteLength)kept.push(part.value);
     if(part.value.byteLength)await append(part.value);
     /* the head of the clip, once enough of it is in to decode, goes to the
-       one who wants to skip its silence (srcVoiceSkipLead) */
+       one who wants to skip its silence (srcVoiceSkipLead). 4,000 bytes and
+       not 24,000, 22 December (CQ review, step 2): a short reply is a clip of
+       a few thousand bytes, it never reached 24,000, and so it never got the
+       trim at all and played its whole second of leading silence. A head that
+       decodes to silence only is handed over again, longer, at 12,000 and at
+       24,000, and a clip that ends before any of them is handed over whole
+       when it ends. */
     if(head){head.push(part.value);headN+=part.value.byteLength;
-     if(headN>=24000){var h=head;head=null;
-      if(typeof out.lead==='function')try{var u=new Uint8Array(headN),o=0;h.forEach(function(c){u.set(c,o);o+=c.byteLength;});out.lead(u.buffer);}catch(e){}}}
+     if(!found&&headN>=HEAD_AT[headStep])handHead(headStep>=HEAD_AT.length-1);}
    }
   }catch(e){failure();}
   finally{if(reader){try{reader.releaseLock();}catch(e){}reader=null;}if(complete)closeTransport();}
@@ -9476,6 +9555,7 @@ function stSrcSpeak(line,o){
     first audio (ui/srcface.js), all end it. */
  if(mayThink&&window.SrcFace&&typeof SrcFace.think==='function')SrcFace.think(true);
  var request;
+ if(peerTicket)srcTimingMark('ttsRequest',peerTicket.timing);
  try{request=srcVoiceRequest(text,srcPeerVoiceStyle(peerTicket,text,o),function(){
   return seq===SRC_VOICE.seq&&(!peerTicket||srcPeerVoiceCurrent(peerTicket))&&
    (!o.welcome||(SRC_WELCOME_ACTIVE===o.welcomeAttempt&&ST_OWN===o.welcomeOwner&&!stSafe()))&&
@@ -9533,7 +9613,8 @@ function stSrcSpeak(line,o){
      must not strand the microphone or the caller's completion callback. */
   var url='', a, media=null;
   try{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=url?new Audio(url):new Audio();if(media&&media.srcObject){a.srcObject=media.srcObject;media.attach(a);}
-   if(media)media.lead=function(buf){srcVoiceSkipLead(a,buf);};
+   a._tsample=peerTicket?peerTicket.timing:null;
+   if(media)media.lead=function(buf){return srcVoiceSkipLead(a,buf);};
    else if(r.blob&&r.blob.size<=600000&&r.blob.arrayBuffer)r.blob.arrayBuffer().then(function(buf){srcVoiceSkipLead(a,buf);},function(){});}
   catch(e){
    try{if(media)media.close();else if(r.close)r.close();if(url)URL.revokeObjectURL(url);}catch(ignore){}
@@ -9565,6 +9646,7 @@ function stSrcSpeak(line,o){
   a.addEventListener('playing',function(){ if(played||ended||SRC_VOICE.el!==a)return; played=true;
    if(o.welcome&&o.welcomeAttempt===SRC_WELCOME_ATTEMPT)SRC_WELCOME_HEARD=true;
    if(peerTicket)srcTimingMark('firstAudio',peerTicket.timing);
+   a._playedAt=performance.now(); srcVoiceFirstSound(a);
    if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
   /* Explicit stops complete independently of browser pause events. A
      delayed event from a detached element cannot complete a newer line. */
@@ -9598,7 +9680,7 @@ function stSrcSpeak(line,o){
    var begun=false, begin=function(){ if(begun)return; begun=true; clearTimeout(nodT);
     ['ended','pause','error'].forEach(function(k){nodEl.removeEventListener(k,begin);});
     if(SRC_VOICE.el===a&&seq===SRC_VOICE.seq)start(); };
-   var nodT=setTimeout(begin,1200);
+   var nodT=setTimeout(begin,SRC_NOD_WAIT_MS);
    ['ended','pause','error'].forEach(function(k){nodEl.addEventListener(k,begin);});
   } else start();
   function start(){
