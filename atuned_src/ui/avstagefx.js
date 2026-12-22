@@ -24,8 +24,14 @@
    paint used.
    ============================================================ */
 var AVSF=(function(){
- var UNIT=95.87/496, ORDER=['Root','Sacral','Solar','Heart','Throat','3rd Eye','Crown'];
- var K={cv:null, key:'', last:null};
+/* AVATAR BATCH B, 21 December, his words: "Let's change the look of the org
+    field. Right now it's too tight around the body. Let's double its width and
+    then give it a soft blur... the dominant is what's glowing the most." WIDTH
+    is the doubling, and it is in the drawing's unit only: bandStack's T and the
+    shares are the engine's, rules 326 and 327, untouched. UNIT0 is the old unit
+    and the gate measures the new extent against it. */
+ var UNIT0=95.87/496, WIDTH=2, UNIT=UNIT0*WIDTH, ORDER=['Root','Sacral','Solar','Heart','Throat','3rd Eye','Crown'];
+ var K={cv:null, key:'', last:null, soft:true};
  /* the edges, inner to outer, in the stage figure's path units: bandStack's
     own thickness t (the comp's units) times UNIT, touching from the body out */
  function bands(stack){
@@ -61,7 +67,7 @@ var AVSF=(function(){
    if(K.key!=='none'){cv.width=w; cv.height=h; K.key='none'; K.last={edges:[],scale:m.a,dpr:dpr};}
    return;}
   var d=path.getAttribute('d'), key=[w,h,m.a.toFixed(4),m.e.toFixed(1)-sr.left,m.f.toFixed(1)-sr.top,rd.aura.level.toFixed(5),
-   rd.bands.insideOut.map(function(e){return e.k+':'+e.t.toFixed(5);}).join(),rd.lit.map(function(v){return v.toFixed(4);}).join(),d.length].join('|');
+   rd.bands.insideOut.map(function(e){return e.k+':'+e.t.toFixed(5);}).join(),rd.lit.map(function(v){return v.toFixed(4);}).join(),(rd.weights||[]).map(function(v){return v.toFixed(4);}).join(),K.soft?1:0,d.length].join('|');
   if(key===K.key)return; K.key=key;
   if(cv.width!==w||cv.height!==h){cv.width=w; cv.height=h;}
   var X=cv.getContext('2d'); X.setTransform(1,0,0,1,0,0); X.clearRect(0,0,w,h);
@@ -70,12 +76,33 @@ var AVSF=(function(){
   hideOld(true);
   var edges=bands(rd.bands), O=document.createElement('canvas'); O.width=w; O.height=h;
   var Q=O.getContext('2d');
+  /* THE GLOW IS THE REAL WEIGHT. weights is auricField's own: the seat's open to
+     the fourth, crown-ward boosted, over the sum, so the dominant seat is the
+     largest. Each band's own light is its weight over the largest, and its halo
+     is that squared, so the dominant seat glows most and the others in
+     proportion, and a seat with no weight (Sofia's dark Crown) has no halo at
+     all. The band's own alpha still rides charLit, the dark seat dimmer. */
+  var wts=rd.weights||[], wmax=Math.max.apply(null,wts.concat([0])), Tpx=edges.length?edges[edges.length-1].c*px:0;
+  var blurCore=K.soft?Math.max(1.2*dpr,.04*Tpx):.7*dpr, blurHalo=Math.max(3*dpr,.22*Tpx), glow=[], core=[], halo=[];
   edges.forEach(function(e){
+   var wn=wmax>0?clamp((wts[e.k]||0)/wmax,0,1):0, lit=rd.lit[e.k];
+   glow[e.k]=wn; core[e.k]=clamp((.3+.5*lit)*(.45+.55*wn),0,1); halo[e.k]=clamp(.5*wn*wn*(.35+.65*lit),0,1);});
+  /* one band, alone, cut from the outline: its stroke minus the body and the bands inside it */
+  function cut(e){
    Q.setTransform(1,0,0,1,0,0); Q.clearRect(0,0,w,h); Q.lineJoin='round';
    Q.globalCompositeOperation='source-over'; Q.lineWidth=e.c*2*px; Q.strokeStyle=hex(PAL_FIELD[ORDER[e.k]],1); Q.stroke(sil);
-   Q.globalCompositeOperation='destination-out'; Q.lineWidth=e.c0*2*px; Q.stroke(sil); Q.fillStyle='#000'; Q.fill(sil);
-   Q.globalCompositeOperation='source-over';
-   X.save(); X.globalAlpha=.34+.62*rd.lit[e.k]; if('filter' in X)X.filter='blur('+(.7*dpr)+'px)'; X.drawImage(O,0,0); X.restore();});
-  K.last={edges:edges, scale:m.a, dpr:dpr, unit:UNIT, T:rd.bands.T, level:rd.aura.level, shares:rd.bands.shares.share.slice(), lit:rd.lit.slice()};}
- return {UNIT:UNIT, ORDER:ORDER, bands:bands, paint:paint, off:off, get last(){return K.last;}, get canvas(){return K.cv;}};
+   /* the innermost band has c0 = 0, and a canvas ignores a line width of 0 and keeps the last one, which erased the
+      whole band: it is cut by the body's fill alone */
+   Q.globalCompositeOperation='destination-out'; if(e.c0>0){Q.lineWidth=e.c0*2*px; Q.stroke(sil);} Q.fillStyle='#000'; Q.fill(sil);
+   Q.globalCompositeOperation='source-over';}
+  /* the halos first, wide and soft, all seven, so no halo lies over another band's own light */
+  edges.forEach(function(e){
+   if(!K.soft||halo[e.k]<=.004)return; cut(e);
+   X.save(); X.globalAlpha=halo[e.k]; if('filter' in X)X.filter='blur('+blurHalo.toFixed(2)+'px)'; X.drawImage(O,0,0); X.restore();});
+  edges.forEach(function(e){
+   cut(e);
+   X.save(); X.globalAlpha=core[e.k]; if('filter' in X)X.filter='blur('+blurCore.toFixed(2)+'px)'; X.drawImage(O,0,0); X.restore();});
+  K.last={edges:edges, scale:m.a, dpr:dpr, unit:UNIT, unit0:UNIT0, width:WIDTH, T:rd.bands.T, level:rd.aura.level, shares:rd.bands.shares.share.slice(), lit:rd.lit.slice(),
+   weights:wts.slice(), glow:glow, core:core, halo:halo, blurCore:blurCore, blurHalo:blurHalo, blurred:('filter' in X)};}
+ return {set soft(v){K.soft=!!v;}, get soft(){return K.soft;}, UNIT:UNIT, UNIT0:UNIT0, WIDTH:WIDTH, ORDER:ORDER, bands:bands, paint:paint, off:off, get last(){return K.last;}, get canvas(){return K.cv;}};
 })();
