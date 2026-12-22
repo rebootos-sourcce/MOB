@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5313 d0f4270ac 2026-12-22 19:08"><head><meta charset="utf-8">
+<html lang="en" data-build="v5316 34466729f 2026-12-22 19:18"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -577,50 +577,37 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
 .top .gwrap>.gmenu{position:absolute}
 
 
-/* THE MESSAGE DOCK, 2 October. The status region left the navigation bar: it
-   printed under the secondary navigation, took the whole bar with it on a
-   desktop window (measured 0px wide tabs at 1600 with one "Saved." up, which
-   is why the bar used to wrap while a message showed), and the owner had
-   already asked for messages at the bottom. The bar no longer knows there is
-   a status, so every rule that wrapped it around one is gone with it.
-
-   The dock is fixed to the bottom and centred, above the page and the sheets
-   (70) and the release (90) and under the onboarding (95) and the sign in
-   (96), so a message raised from inside a release or a sheet is seen and the
-   first run is never covered by one. It is empty and out of the flow until
-   status() puts words in it, shows for three seconds, fades, and is gone. Keep
-   or a tap on the words holds it. Nothing in it is a tab or a pill: the bar
-   is at the top, and the only fixed things at the bottom are the tip sheet on
-   a phone, which sits at 8 and is raised over, and the Field's own zoom. */
-/* left and right with auto margins and not left 50 percent and a transform:
-   a box placed at 50 percent can only grow into the right half of the screen,
-   which measured 195 wide and 137 tall at 390 with one short message in it. */
-.msgdock{position:fixed;left:12px;right:12px;margin:0 auto;width:max-content;
- bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:94;
- display:none;align-items:center;gap:4px;
- max-width:min(620px,calc(100vw - 24px));padding:3px 3px 3px 16px;
- border-radius:var(--r);background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);
- box-shadow:0 12px 32px rgba(0,0,0,.34);opacity:1;transition:opacity var(--t-element) var(--ease-out)}
-.msgdock.on{display:flex}
-.msgdock.out{opacity:0;pointer-events:none}
-#status{flex:1 1 auto;min-width:0;font-family:var(--sans);font-size:14px;line-height:1.4;color:var(--ink);
- padding:6px 4px 6px 0;cursor:pointer;overflow-wrap:anywhere}
-#status[data-kind="fail"]{color:var(--hot,#c0392b);font-weight:500}
-.msgdock:has(#status[data-kind="fail"]){border-color:var(--hot,#c0392b)}
+/* NO BOTTOM BAR, 22 December, the owner: "I don't want any pop-ups there."
+   status() (ui/component.js) is heard and logged and never drawn as a bar.
+   What is drawn: a small mark on the control a failure belongs to, with its
+   words on tap, and a ring on the Talk button and the orb for the voice. */
+#failmark{position:fixed;z-index:96;width:44px;height:44px;padding:0;border:0;background:transparent;cursor:pointer;
+ display:grid;place-items:center}
+#failmark i{width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid var(--hot,#c0392b);
+ background:var(--panel);color:var(--hot,#c0392b);font:700 11px/14px var(--sans);font-style:normal;text-align:center}
+#failmark:focus-visible{outline:2px solid var(--hot,#c0392b);outline-offset:-8px;border-radius:50%}
+#failcard{position:fixed;z-index:96;box-sizing:border-box;width:max-content;max-width:min(260px,calc(100vw - 16px));
+ padding:8px 12px;border-radius:var(--r-s);background:var(--panel);color:var(--ink);border:1px solid var(--hot,#c0392b);
+ font:14px/1.4 var(--sans);overflow-wrap:anywhere}
+#failcard[hidden]{display:none}
+#failcard small{display:block;margin-top:6px;color:var(--mid);font-size:13px}
+[data-voice="listening"]{outline:2px solid var(--gold);outline-offset:3px;animation:voiceRing 1.8s ease-in-out infinite}
+[data-voice="thinking"]{outline:2px dashed var(--gold);outline-offset:4px;animation:voiceRing 1s ease-in-out infinite}
+[data-voice="heard"]{outline:4px solid var(--gold);outline-offset:2px}
+[data-voice="speaking"]{outline:5px double var(--gold);outline-offset:3px;animation:voiceRing .9s ease-in-out infinite}
+.st-glow[data-voice]{border-radius:50%}
+@keyframes voiceRing{0%,100%{outline-color:var(--gold)}50%{outline-color:transparent}}
+body.rm [data-voice]{animation:none}
+@media (prefers-reduced-motion:reduce){[data-voice]{animation:none}}
 .msg-b{position:relative;flex:0 0 auto;min-width:var(--tap);min-height:var(--tap);padding:0 12px;border:0;
  border-radius:calc(var(--r) - 4px);background:transparent;color:var(--mid);font:inherit;font-size:13px;cursor:pointer}
 .msg-b:hover,.msg-b:focus-visible{background:var(--sunk);color:var(--ink);outline:none}
-.msg-b i{position:absolute;top:8px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;
- background:var(--hot,#c0392b);color:#fff;font:600 11px/16px var(--sans);font-style:normal;text-align:center}
-.msg-b i[hidden]{display:none}
-body.rm .msgdock{transition:none}
-/* THE RITUAL REMINDER, ui/remind.js. Bottom right and clear of the dock,
-   which sits at 14px and is about 50 tall, so the two never overlap when a
-   save message lands while the reminder is up. Symbol, then the header, then
+/* THE RITUAL REMINDER, ui/remind.js. Top right under the bar since 22
+   December: nothing pops up at the bottom. Symbol, then the header, then
    one line, then the two buttons, all spaced on one 12px step so nothing is
    pressed against its neighbour. At a phone width it takes the width less
    the 16px gutter on each side rather than its own 360. */
-.rmd{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:95;
+.rmd{position:fixed;right:16px;top:calc(72px + env(safe-area-inset-top,0px));z-index:95;
  width:min(360px,calc(100vw - 32px));box-sizing:border-box;padding:16px;
  display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;
  border-radius:var(--r);background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);
@@ -633,27 +620,13 @@ body.rm .msgdock{transition:none}
 .rmd-b{margin:4px 0 0;font:var(--w-text) 13px/1.4 var(--sans);color:var(--mid)}
 .rmd-go{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .rmd-go .btn{min-height:var(--tap);margin:0}
-@keyframes rmdIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rmdIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 body.rm .rmd{animation:none}
 @media (max-width:600px){.rmd{left:16px;right:16px;width:auto}}
-/* NOT A SECOND CHAT BUBBLE, 9 November. His words, on this exact screen:
-   "if you look at the very bottom, middle, it's doing a chat bubble, that
-   doesn't belong in the mini." This is #status's own dock (body.html),
-   shared by the whole app, so its mechanism stays exactly as it is, per
-   this project's own rule that a write which can fail always reports
-   through it; only its shape changes, and only on the mini Journal
-   (:has() so this reads the real live DOM, not a class this file would
-   otherwise have to keep in sync by hand). A floating rounded pill the
-   width of its own text, centred over a screen already full of rounded
-   bubbles, is what read as one more of them; a flat bar close to the
-   width of the column it sits over does not. */
-body.tab-story:has(#stflow.st-simple) .msgdock{
- width:min(900px,calc(100% - 24px));max-width:none;border-radius:var(--r-s);
- box-shadow:0 4px 16px rgba(0,0,0,.26)}
-/* THE LOG, a small list over the dock, newest at the bottom the way a log
+/* THE LOG, a small list under the bar, opened from the profile menu, newest at the bottom the way a log
    reads, last fifty, scrolling inside itself. Rows are text and never
    controls, so nothing in it needs a tap floor but the close. */
-.msglog{position:fixed;left:12px;right:12px;margin:0 auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:94;
+.msglog{position:fixed;left:12px;right:12px;margin:0 auto;top:calc(72px + env(safe-area-inset-top,0px));z-index:94;
  width:min(560px,calc(100vw - 24px));max-height:min(60vh,520px);display:flex;
  flex-direction:column;border-radius:var(--r);background:var(--panel);color:var(--ink);
  border:1px solid var(--edge-2);box-shadow:0 16px 44px rgba(0,0,0,.4)}
@@ -16747,22 +16720,10 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
      this prints the copyright line alone rather than four links to sheets
      that do not exist. -->
 <p class="sitefoot">© 2026 Tula Unified LLC</p>
-<!-- THE MESSAGE DOCK, bottom of the screen, 2 October. Every status() message
-     and every error used to print in a line under the secondary navigation,
-     which the owner had already asked to move: "command output errors down to
-     a bottom navigation... have it spit out that information to a log, and
-     maybe have that only show for three seconds unless the person presses a
-     button to keep it up longer." So the line is out of the bar and here.
-     #status is still the one status region, polite, so a screen reader still
-     hears every message, and it still carries the text and nothing else. The
-     dock around it is hidden until there is something to say. The log is a
-     list of this session's last fifty, behind the Log button and the profile
-     menu, so a message that faded is never gone. -->
-<div id="msgdock" class="msgdock">
- <div id="status" role="status" aria-live="polite"></div>
- <button type="button" class="msg-b" id="msgkeep" aria-pressed="false">Keep</button>
- <button type="button" class="msg-b" id="msglogbtn" aria-haspopup="dialog">Log<i id="msgbadge" hidden></i></button>
-</div>
+<!-- THE STATUS REGION, 22 December: no bottom bar. #status is visually hidden
+     and polite, so a screen reader hears every message. A failure marks its
+     control (status, ui/component.js). The log opens from the profile menu. -->
+<div id="status" class="src-say" role="status" aria-live="polite"></div>
 <div id="msglog" class="msglog" role="dialog" aria-label="Message log" hidden></div>
 <!-- THE MICROPHONE'S OWN ANNOUNCEMENT, 18 November. Hidden, polite, and here
      from load so a screen reader is already listening to it when the
@@ -69604,55 +69565,114 @@ function nodeCol(n){const base=bc(n.b),ld=clamp(n.disp/10,0,1);
    Every surface reports through here so the wording, the timing and the
    announcement behave the same way wherever they come from.
 
-   THE MESSAGE DOCK, 2 October. A message printed in a line under the secondary
-   navigation, which the owner had already asked to move: "it popped that up in
-   a command line just underneath this secondary navigation, which I asked
-   earlier to move command output errors down to a bottom navigation. Have it
-   spit out that information to a log, and maybe have that only show for three
-   seconds unless the person presses a button to keep it up longer." So every
-   message, a confirmation or a failure, shows in the dock at the bottom for
-   three seconds and fades, unless Keep is pressed or the words are tapped. A
-   failure used to hold on screen until something replaced it, which was the
-   rule that a refusal must not vanish. It still must not, and it does not:
-   every message is in MSG_LOG, the last fifty of this session, behind the Log
-   button and the profile menu, and a failure raises the red count on Log until
-   the log has been opened. The failure is reported twice, in the dock and in
-   the log, and swallowed by neither.
-
-   #status is still the one region with role=status, so a screen reader hears
-   the message when it is written whether or not anyone is looking at the dock,
-   and the text sits in it until the fade has finished. */
-var _stT=null, _stF=null, MSG_LOG=[], MSG_MAX=50, MSG_SHOW_MS=3000, MSG_FADE_MS=260,
- MSG_KEPT=false, MSG_UNSEEN=0;
-function msgPaint(){
- var d=document.getElementById('msgdock'), k=document.getElementById('msgkeep'),
-  b=document.getElementById('msgbadge');
- if(d){ d.classList.add('on'); d.classList.remove('out'); }
- if(k){ k.setAttribute('aria-pressed',String(MSG_KEPT)); k.textContent=MSG_KEPT?'Dismiss':'Keep'; }
- if(b){ b.hidden=!MSG_UNSEEN; b.textContent=MSG_UNSEEN>9?'9+':String(MSG_UNSEEN); }}
+   NO BOTTOM BAR, 22 December, the owner: "you have these pop-up messages like
+   keep log, still listening, heard you... I don't want any pop-ups there." So
+   the dock, its Keep and Log buttons and every bottom toast are gone. #status
+   is visually hidden and is still the one region with role=status, so a screen
+   reader hears every message. A routine note shows nothing. Every message is
+   in MSG_LOG, the last fifty of this session, opened from the profile menu.
+   A failure or a refusal (kind fail or warn) puts a small mark on the control
+   it belongs to, and the words are on a tap or a hover of that mark. A
+   listening, thinking, heard or speaking state is shown by the Talk button and
+   the orb (voiceState below). */
+var _stT=null, MSG_LOG=[], MSG_MAX=50, MSG_HOLD_MS=3260;
 function msgTip(e,tip){
- if(tip){ e.setAttribute('data-tip',tip); e.setAttribute('data-tip-k','Why'); e.tabIndex=0; }
- else{ e.removeAttribute('data-tip'); e.removeAttribute('data-tip-k'); e.removeAttribute('tabindex'); }}
+ if(tip){ e.setAttribute('data-tip',tip); e.setAttribute('data-tip-k','Why'); }
+ else{ e.removeAttribute('data-tip'); e.removeAttribute('data-tip-k'); }}
 function msgHide(){
- clearTimeout(_stT); clearTimeout(_stF); MSG_KEPT=false;
- var d=document.getElementById('msgdock'), e=document.getElementById('status');
- if(e){ e.textContent=''; e.removeAttribute('data-kind'); msgTip(e,''); }
- if(d){ d.classList.remove('on'); d.classList.remove('out'); }}
-/* three seconds on screen, then the fade, then the words are cleared, unless
-   the person has taken hold of it. Keep is per message: a new message replaces
-   the kept one and starts its own three seconds, because a kept message that
-   silently held back every later one would be the failure this file forbids. */
-function msgArm(){
- clearTimeout(_stT); clearTimeout(_stF);
- if(MSG_KEPT)return;
- _stT=setTimeout(function(){
-  var d=document.getElementById('msgdock'); if(d)d.classList.add('out');
-  _stF=setTimeout(msgHide,MSG_FADE_MS);},MSG_SHOW_MS);}
-function msgKeep(){
- var d=document.getElementById('msgdock'); if(!d||!d.classList.contains('on'))return;
- MSG_KEPT=!MSG_KEPT;
- if(!MSG_KEPT){ msgHide(); return; }
- clearTimeout(_stT); clearTimeout(_stF); msgPaint();}
+ clearTimeout(_stT);
+ var e=document.getElementById('status');
+ if(e){ e.textContent=''; e.removeAttribute('data-kind'); msgTip(e,''); }}
+/* ---- the failure mark ----
+   It belongs to the control the person last pressed. A failure nobody pressed
+   for, or whose control has left the screen, sits on the profile button, which
+   is where the message log is. */
+var FM={on:false, el:null, sel:'', msg:'', tip:'', t:null}, CTL={el:null, sel:'', at:0}, CTL_MS=20000;
+function fmSeen(e){
+ if(!e||!e.isConnected)return false;
+ var r=e.getBoundingClientRect(); if(r.width<1||r.height<1)return false;
+ if(r.bottom<=0||r.right<=0||r.top>=innerHeight||r.left>=innerWidth)return false;
+ return getComputedStyle(e).visibility!=='hidden';}
+function fmAnchor(){
+ var e=FM.el;
+ if(!fmSeen(e)&&FM.sel)e=document.querySelector(FM.sel);
+ return fmSeen(e)?e:document.getElementById('profbtn');}
+function fmPlace(){
+ var m=document.getElementById('failmark'), c=document.getElementById('failcard'), a=fmAnchor();
+ if(!FM.on||!m)return;
+ if(!a||!fmSeen(a)){ m.style.visibility='hidden'; return; }
+ var r=a.getBoundingClientRect(), x=Math.max(0,Math.min(innerWidth-44,r.right-22)), y=Math.max(0,Math.min(innerHeight-44,r.top-22));
+ m.style.visibility=''; m.style.left=x+'px'; m.style.top=y+'px';
+ a.setAttribute('data-failed','1');
+ if(c&&!c.hidden){
+  var cr=c.getBoundingClientRect(), cx=Math.max(8,Math.min(innerWidth-cr.width-8,x+44-cr.width)), cy=y+44;
+  if(cy+cr.height>innerHeight-8)cy=Math.max(8,y-cr.height);
+  c.style.left=cx+'px'; c.style.top=cy+'px'; }}
+function fmUnmark(){ [].forEach.call(document.querySelectorAll('[data-failed]'),function(e){ e.removeAttribute('data-failed'); }); }
+function fmClear(){
+ FM.on=false; FM.el=null; FM.sel=''; clearInterval(FM.t); fmUnmark();
+ var m=document.getElementById('failmark'), c=document.getElementById('failcard');
+ if(m)m.remove(); if(c)c.remove();}
+function fmOpen(on){
+ var c=document.getElementById('failcard'), m=document.getElementById('failmark'); if(!c||!m)return;
+ c.hidden=!on; m.setAttribute('aria-expanded',on?'true':'false'); if(on)fmPlace();}
+function fmShow(msg,tip){
+ fmClear();
+ var recent=CTL.at&&Date.now()-CTL.at<CTL_MS;
+ FM.on=true; FM.el=recent?CTL.el:null; FM.sel=recent?CTL.sel:''; FM.msg=msg; FM.tip=tip;
+ var m=document.createElement('button'), c=document.createElement('div');
+ m.type='button'; m.id='failmark'; m.setAttribute('aria-label','Failed. '+msg);
+ m.setAttribute('aria-expanded','false'); m.innerHTML='<i aria-hidden="true">!</i>';
+ c.id='failcard'; c.setAttribute('role','note'); c.hidden=true;
+ c.textContent=msg;
+ if(tip){ var w=document.createElement('small'); w.textContent=tip; c.appendChild(w); }
+ /* a tap pins the words open and a second tap shuts them; a mouse may hover */
+ var pin=false;
+ m.addEventListener('click',function(){ pin=!pin||c.hidden; fmOpen(pin); });
+ m.addEventListener('pointerenter',function(ev){ if(ev.pointerType==='mouse')fmOpen(true); });
+ m.addEventListener('pointerleave',function(ev){ if(ev.pointerType==='mouse'&&!pin)fmOpen(false); });
+ document.body.appendChild(m); document.body.appendChild(c);
+ fmPlace(); FM.t=setInterval(fmPlace,250);}
+(function(){
+ function note(ev){
+  var t=ev.target; if(!t||!t.closest)return;
+  if(t.closest('#failmark,#failcard'))return;
+  if(FM.on)fmOpen(false);
+  if(ev.type==='keydown'&&ev.key!=='Enter'&&ev.key!==' ')return;
+  var c=t.closest('button,a[href],input,select,textarea,label,[role=button],[role=tab],[role=switch]');
+  if(!c||c.closest('#msglog'))return;
+  /* pressing the marked control again is a new try */
+  if(FM.on&&c.hasAttribute('data-failed'))fmClear();
+  CTL.el=c; CTL.sel=c.id?'#'+CSS.escape(c.id):''; CTL.at=Date.now();}
+ ['pointerdown','keydown','click'].forEach(function(k){ document.addEventListener(k,note,true); });
+ document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'&&FM.on)fmOpen(false); });
+}());
+/* ---- the voice states on the Talk button and the orb ----
+   Listening, thinking, heard, speaking. Drawn as a ring on the control
+   (shell/head.html, [data-voice]), still under reduced motion, named on hover,
+   and said in the hidden live region when SeaQ starts to think or to speak. */
+var VOICE_HEARD_UNTIL=0, VOICE_WAS='';
+var VOICE_SAY={listening:'Listening.',thinking:'SeaQ is thinking.',heard:'Heard you.',speaking:'SeaQ is speaking.'};
+function voiceState(){
+ if((typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)||(typeof ST_HUSH!=='undefined'&&ST_HUSH)
+   ||(typeof STK_SAY!=='undefined'&&STK_SAY.playing))return 'speaking';
+ var last=typeof SRC_CHAT!=='undefined'&&SRC_CHAT[SRC_CHAT.length-1];
+ if(last&&last.mp)return 'thinking';
+ if(Date.now()<VOICE_HEARD_UNTIL)return 'heard';
+ return (typeof ST_LISTEN!=='undefined'&&ST_LISTEN)?'listening':'';}
+function voicePaint(){
+ var s=voiceState(), hover=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+ [].forEach.call(document.querySelectorAll('#strtalk,#j3talk,.st-glow'),function(e){
+  if((e.getAttribute('data-voice')||'')===s)return;
+  if(s)e.setAttribute('data-voice',s); else e.removeAttribute('data-voice');
+  if(hover&&e.tagName==='BUTTON'){ if(s)e.title=VOICE_SAY[s]; else e.removeAttribute('title'); }});
+ /* speaking is heard, so only thinking is said, and the microphone's own line
+    comes back when it is over */
+ if(s!==VOICE_WAS&&typeof micSay==='function'){
+  if(s==='thinking')micSay(VOICE_SAY[s]);
+  else if(VOICE_WAS==='thinking')micSay(typeof ST_LISTEN!=='undefined'&&ST_LISTEN?'Microphone open.':'Microphone closed.'); }
+ VOICE_WAS=s;}
+setInterval(voicePaint,150);
 /* why is optional, a term in the meaning table (engine/data/gloss.js, through
    unpackOf), and it is the bar's hover and tap: the detail behind a failure a
    person may want and is never made to read, 18 December, first for the
@@ -69660,7 +69680,7 @@ function msgKeep(){
    it, so a hover never outlives the message it explained. */
 function status(msg,kind,why){
  var e=document.getElementById('status'); if(!e)return;
- clearTimeout(_stT); clearTimeout(_stF); MSG_KEPT=false;
+ clearTimeout(_stT);
  e.textContent=msg||'';
  var tip=msg&&why&&typeof unpackOf==='function'?unpackOf(why):'';
  msgTip(e,tip);
@@ -69668,11 +69688,13 @@ function status(msg,kind,why){
     its call sites. ui/sound.js: off until turned on */
  if(kind==='fail'&&typeof sfx==='function')sfx('refuse');
  if(kind)e.setAttribute('data-kind',kind); else e.removeAttribute('data-kind');
- if(!msg){ msgHide(); return; }
+ if(!msg){ msgHide(); fmClear(); return; }
  MSG_LOG.push({t:Date.now(), msg:String(msg), kind:kind||'', tip:tip});
  if(MSG_LOG.length>MSG_MAX)MSG_LOG.shift();
- if(kind==='fail')MSG_UNSEEN++;
- msgPaint(); msgArm();
+ if(kind==='fail'||kind==='warn')fmShow(String(msg),tip);
+ else if(kind==='ok'||msg==='Saved.')fmClear();
+ /* the words leave the hidden region after the same hold they always had */
+ _stT=setTimeout(msgHide,MSG_HOLD_MS);
  if(typeof msgLogOpen==='function'&&msgLogIsOpen())msgLogDraw();}
 /* THE LOG SHEET. Last fifty, oldest first so the newest is at the bottom the
    way a log reads, drawn fresh each time it opens and again while it is open
@@ -69697,26 +69719,14 @@ function msgLogDraw(){
  var bd=document.getElementById('msglogb'); if(bd)bd.scrollTop=bd.scrollHeight;}
 function msgLogOpen(){
  var l=document.getElementById('msglog'); if(!l)return;
- MSG_UNSEEN=0; msgPaint();
- /* the dock steps aside while the log is up, and the log's own list holds
-    the message that was in it */
- var d=document.getElementById('msgdock'); if(d)d.classList.remove('on');
- clearTimeout(_stT); clearTimeout(_stF);
- var e=document.getElementById('status'); if(e){ e.textContent=''; e.removeAttribute('data-kind'); msgTip(e,''); }
+ fmClear(); msgHide();
  l.hidden=false; msgLogDraw();
  var x=document.getElementById('msglogx'); if(x)x.focus();}
 function msgLogShut(){
  var l=document.getElementById('msglog'); if(!l)return;
  l.hidden=true; l.innerHTML='';
- var b=document.getElementById('msglogbtn'); if(b&&b.offsetParent)b.focus();}
-/* wired once. The words are a button for a pointer, because Keep is a small
-   target and the owner said a tap on the message is enough. */
+ var b=document.getElementById('profbtn'); if(b&&b.offsetParent)b.focus();}
 (function(){
- var k=document.getElementById('msgkeep'), b=document.getElementById('msglogbtn'),
-  e=document.getElementById('status');
- if(k)k.addEventListener('click',msgKeep);
- if(e)e.addEventListener('click',function(){ if(!MSG_KEPT)msgKeep(); });
- if(b)b.addEventListener('click',msgLogOpen);
  document.addEventListener('keydown',function(ev){
   if(ev.key==='Escape'&&msgLogIsOpen()){ msgLogShut(); ev.stopPropagation(); }},true);
 }());
@@ -99998,7 +100008,7 @@ function stHeardArm(live){
   if(String(ST_LIVE||'').trim()!==v||ST_EARLY_OPEN.test(v))return;
   if(SRC_VOICE.el||SRC_NOD.el||srcSafe(v)||stSafe())return;
   if(stFailShown())return;
-  ST_HEARD_LAST=v; status('Heard you.');},ST_HEARD_MS);}
+  ST_HEARD_LAST=v; VOICE_HEARD_UNTIL=Date.now()+900; status('Heard you.');},ST_HEARD_MS);}
 /* AND NEVER ON A SENTENCE LEFT OPEN. Words that end on "my", "the", "and",
    "with" and their like are a person mid thought, however long the pause,
    so those wait for the service's own final exactly as before. tests/
@@ -108532,7 +108542,7 @@ function avMkInPaint(st){
   var f=document.querySelector('#avmkin [data-avmksab="'+nm+'"]'); if(f)f.focus();};});
  el.querySelectorAll('[data-avmkrel]').forEach(function(b){b.onclick=function(){
   var ids=avmkSabIds(+b.getAttribute('data-avmkrel'));
-  if(!ids.length){if(typeof status==='function')status('Nothing under this saboteur is carrying now.'); return;}
+  if(!ids.length){if(typeof status==='function')status('Nothing under this saboteur is carrying now.','warn'); return;}
   relOpen(ids); if(typeof avWatch==='function')avWatch(null);};});}
 
 try{window.__at&&window.__at('ui/avmask.js');}catch(e){}
@@ -110888,13 +110898,13 @@ function renderIntake(){
      see while the rail beside it goes on reading unresolved. Only after a
      save that worked: a failed save already has its own sentence. */
   if(statusSaved()&&k==='zone'&&v&&!zoneOffsets(v,2000,1,1,12))
-   status('Saved. '+v+' is not a time zone this browser can read.');
+   status('Saved. '+v+' is not a time zone this browser can read.','warn');
   renderSpirit&&renderSpirit(); iqWhoRefresh(host);};});
  /* SEAL. It writes, so it reports through the status region, and claims
     nothing it did not get. It stamps the profile and puts the form away. */
  var sl=document.getElementById('iqseal');
  if(sl)sl.onclick=function(){
-  if(!iqSealable(CURP.who)){status('Enter a name or a date of birth first.');return;}
+  if(!iqSealable(CURP.who)){status('Enter a name or a date of birth first.','warn');return;}
   CURP.who.sealed=new Date().toISOString();
   pSave();
   if(statusSaved()){IQ_WHO=false; IQ_FOCUS='#iqwho'; renderIntake();}
@@ -116556,7 +116566,7 @@ function relRender(){
    relClose(); status('Release ended. Nothing was released and nothing was charged.'); return;}
   relCancel();};
  if((b=document.getElementById('relqbook')))b.onclick=function(){
-  status('A bookmark marks a line while the session runs. Press Begin first.');};
+  status('A bookmark marks a line while the session runs. Press Begin first.','warn');};
  /* the same call the profile button makes, which is the one route to that
     surface and goes through setTab so the folded surface ruling holds. */
  /* ROUND NZ. This went to Settings and landed on whichever section was last
@@ -123614,7 +123624,7 @@ function ritPlanOnce(q,days,msg){
  if(!days.length){status('That day has gone, so it cannot be set. Nothing changed.','fail'); return false;}
  var k=ritKey(q.steps), cur=ritPlans().filter(function(p){return ritKey(p.steps)===k&&ritActive(p,today);})[0];
  if(cur){var add=days.filter(function(d){return !ritCovers(cur,d);});
-  if(!add.length){status(ritName(q.steps)+' is already set on '+(days.length===1?'that day':'those days')+'. Nothing changed.'); return false;}
+  if(!add.length){status(ritName(q.steps)+' is already set on '+(days.length===1?'that day':'those days')+'. Nothing changed.','warn'); return false;}
   return ritWrite(function(plans){
    var p=plans.filter(function(x){return x.id===cur.id;})[0]; if(!p)throw new Error('gone');
    p.ex=(p.ex||[]).concat(add.filter(function(d){return (p.ex||[]).indexOf(d)<0;})).sort(function(a,b){return a-b;});
@@ -123654,7 +123664,7 @@ function ritSchedStop(id,msg){
 function ritSchedOnce(id,d,nm){
  var today=ritToday0(), r=ritSchedOf(id); if(!r)return false;
  if(d<today){status('That day has gone, so it cannot be set. Nothing changed.','fail'); return false;}
- if(ritSchedCovers(r,d)){status(nm+' is already set on that day. Nothing changed.'); return false;}
+ if(ritSchedCovers(r,d)){status(nm+' is already set on that day. Nothing changed.','warn'); return false;}
  return ritSchedWrite(function(rows){
   var x=rows.filter(function(y){return y.id===id;})[0]; if(!x)throw new Error('gone');
   x.ex=(x.ex||[]).concat([d]).sort(function(a,b){return a-b;});
@@ -136256,39 +136266,18 @@ function keepFile(){
  if(KEEP.line==='save')keepHide();
  return true;}
 
-/* THE LINE. One at a time, fixed to the bottom on the message dock's layer
-   (94), so it never covers the first run or the door. It holds until it is
-   dismissed or answered. The words are a polite live region.
-
-   AND IT STANDS IN ROOM OF ITS OWN. It first reserved nothing under itself,
-   and a review measured controls at the foot of a page that could not scroll
-   further sitting under it: a press there landed on the storage notice. So while it shows, the instrument stops short of it by its
-   own height (--keep-h, measured, keepPlace) and nothing is ever under it.
-   Which box stops short is read off the layout and never off a breakpoint:
-   where .app is fixed (a wide screen) .app takes the room off its foot, and
-   where .app is in the flow (a narrow one) body is the box that scrolls, so
-   body takes it, and a page scrolled to its end ends above the line. The
-   other things fixed to the foot, the dock, its log, the Field's tool sheet
-   and the phone's tip sheet, stand on top of the room instead of under the
-   line, so the line never moves and the room never jumps.
-
-   AND IT STEPS ASIDE FOR THE CRISIS LINES WHEN THEY EXIST. They are parked
-   until the MVP beta, so nothing carries the id #srcsafe today and the last
-   rule below is inert. It is here so the belt is already in place the day
-   they land: a z-index on their controls cannot lift them over this line,
-   because .app is fixed at z-index 1 and nothing inside it climbs out. While
-   #srcsafe is in the document the line is not drawn and its room goes with
-   it. A storage notice is not what a person reading those lines needs to
-   see. */
+/* THE LINE. One at a time, under the top bar and in the page's own flow since
+   22 December (the owner: nothing pops up at the bottom). It covers nothing
+   because it floats over nothing. It holds until it is dismissed or answered.
+   The words are a polite live region. A rule below keeps it out of the way of
+   #srcsafe. */
 function keepCss(){
  if(document.getElementById('keep-css'))return;
  var st=document.createElement('style'); st.id='keep-css';
  st.textContent=[
-  '.keepline{position:fixed;left:12px;right:12px;margin:0 auto;width:max-content;',
-  ' max-width:min(620px,calc(100vw - 24px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:94;',
+  '.keepline{flex:0 0 auto;align-self:center;box-sizing:border-box;max-width:min(620px,100%);',
   ' display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 4px 4px 16px;',
-  ' border-radius:var(--r);background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);',
-  ' box-shadow:0 12px 32px rgba(0,0,0,.34)}',
+  ' border-radius:var(--r);background:var(--panel);color:var(--ink);border:1px solid var(--edge-2)}',
   '.keepline[hidden]{display:none}',
   '.keep-t{flex:1 1 280px;min-width:0;margin:0;padding:4px 0;font-family:var(--sans);font-size:16px;',
   ' line-height:1.45;color:var(--ink)}',
@@ -136296,22 +136285,8 @@ function keepCss(){
   '.keepline .sh-impmsg{flex:1 1 100%;margin:0 12px 6px 0}',
   '.sh-imp .keep-n{margin:0 0 10px;color:var(--ink)}',
   '.sh-imp .keep-n+.sh-act{margin:0 0 14px}',
-  'html.keep-fix .app{bottom:var(--keep-h)}',
-  'html.keep-flow body{height:calc(100% - var(--keep-h))}',
-  'html.keep-on .msgdock,html.keep-on .msglog,html.keep-on #fbpanel.sheet,',
-  'html.keep-on body.tip-sheet .tip{bottom:calc(var(--keep-h) + 4px)}',
   'html:has(#srcsafe) #keepline{display:none}'].join('\n');
  document.head.appendChild(st);}
-/* the room: the line's own height, the 14 pixels it stands off the foot and
-   6 more of air, plus the phone's safe area. Measured off the line as drawn,
-   so a line the crisis belt has taken off the page keeps no room at all. */
-function keepPlace(){
- var root=document.documentElement, l=document.getElementById('keepline'), h=0;
- if(l&&!l.hidden)h=l.getBoundingClientRect().height;
- if(!h){ root.classList.remove('keep-on','keep-fix','keep-flow'); root.style.removeProperty('--keep-h'); return; }
- var app=document.querySelector('.app'), fixed=!!app&&getComputedStyle(app).position==='fixed';
- root.style.setProperty('--keep-h','calc('+Math.ceil(h+20)+'px + env(safe-area-inset-bottom,0px))');
- root.classList.add('keep-on'); root.classList.toggle('keep-fix',fixed); root.classList.toggle('keep-flow',!fixed);}
 function keepEl(){
  var el=document.getElementById('keepline'); if(el)return el;
  if(!document.body)return null;
@@ -136319,12 +136294,8 @@ function keepEl(){
  el=document.createElement('div'); el.id='keepline'; el.className='keepline'; el.hidden=true;
  el.innerHTML='<p class="keep-t" id="keeplinet" role="status" aria-live="polite"></p>'
   +'<div class="keep-a" id="keeplinea"></div>';
- document.body.appendChild(el);
- /* the line changes height as its words wrap, as it is shown and hidden, and
-    as the crisis belt takes it off the page and puts it back; the window
-    changes which box takes the room */
- try{ if(typeof ResizeObserver==='function')new ResizeObserver(keepPlace).observe(el); }catch(e){}
- window.addEventListener('resize',keepPlace);
+ var top=document.querySelector('.app>.top');
+ if(top)top.parentNode.insertBefore(el,top.nextSibling); else document.body.appendChild(el);
  return el;}
 function keepShow(kind){
  var el=keepEl(); if(!el)return;
@@ -136341,7 +136312,6 @@ function keepShow(kind){
  if(lost){ var m=document.createElement('p'); m.id='kpimpmsg'; m.className='sh-p sh-impmsg'; el.appendChild(m); }
  el.hidden=false;
  t.textContent=lost?KEEP_SAY_LOST:KEEP_SAY_SAVE;
- keepPlace();
  /* the one importer, under this line's own ids, so a restore here is the
     same boundary and the same failure words as the account area's */
  if(lost)recordImportWire('kp');
@@ -136353,7 +136323,6 @@ function keepHide(){
  el.hidden=true; KEEP.line=null;
  var t=$('keeplinet'), a=$('keeplinea'), m=$('kpimpmsg');
  if(t)t.textContent=''; if(a)a.innerHTML=''; if(m)m.remove();
- keepPlace();
  if(had&&document.body)document.body.focus();}
 
 /* THE ACCOUNT AREA'S HALF, drawn inside recordImportHtml so it sits beside
@@ -140828,8 +140797,7 @@ function paywallOpen(k,back){
   document.body.appendChild(PW.el); pwWireOnce();}
  PW.el.hidden=false; PW.open=true;
  document.body.classList.add('pw-on');
- pwDraw(); pwDockRoom();
- /* FOCUS GOES TO THE DIALOG, not to its first button. A screen reader reads
+ pwDraw(); /* FOCUS GOES TO THE DIALOG, not to its first button. A screen reader reads
     the title from there, the next Tab reaches Close, and a pointer that opened
     the sheet does not find a focus ring drawn on a control it never touched */
  var s=PW.el.querySelector('.pw-sheet'); if(s)s.focus({preventScroll:true});
@@ -140850,32 +140818,6 @@ function paywallClose(){
  var b=PW.back; PW.back=null;
  if(b&&b.isConnected&&typeof b.focus==='function'){try{b.focus({preventScroll:true});}catch(e){}}}
 function paywallIsOpen(){ return PW.open; }
-/* ROOM FOR THE MESSAGE DOCK, 21 November. Start pressed while signed out
-   answers "Sign in first" through status(), and status() writes into the
-   one dock, fixed at the bottom centre of the screen at z 94 (component.js,
-   head.html). This sheet's foot, Billing, Sign in, Terms and Privacy, also
-   sits at the bottom centre, under it at z 92, so for the dock's three
-   seconds and its fade the refusal was painted over the very link it names.
-   Measured on a real press, three runs at 1600 and three at 390: every
-   sample with the dock up overlapped Sign in, and at 390 all four links.
-   Not a race and not a z-index slip: the dock's comment lists every fixed
-   thing at the bottom it has to clear, and the paywall was not on it.
-   Raising the dock would only move it onto the Start buttons, so the sheet
-   makes the room instead: while the dock shows, the sheet's bottom padding
-   is the distance from its own bottom edge to the dock's top, plus one 12px
-   step, so the foot rises clear of the message for exactly as long as the
-   message is up. Read off the two real boxes, not a typed height, because
-   the dock wraps to three lines at 390 and two at 1600. A ResizeObserver
-   on the dock calls this when it appears, rewraps and goes (display:none
-   reads as zero), and paywallOpen calls it once for a message already up. */
-function pwDockRoom(){
- if(!PW.el)return;
- var d=document.getElementById('msgdock'), s=PW.open&&PW.el.querySelector('.pw-sheet'),
-  r=d&&d.getBoundingClientRect(), room=0;
- if(s&&r&&r.height>0)room=Math.max(0,Math.ceil(s.getBoundingClientRect().bottom-r.top+12));
- PW.el.classList.toggle('pw-dock',room>0);
- PW.el.style.setProperty('--pw-dock',room+'px');}
-
 function pwWireOnce(){
  PW.el.addEventListener('click',function(e){
   var t=e.target;
@@ -140915,10 +140857,7 @@ function pwWireOnce(){
    var i=f.indexOf(document.activeElement);
    if(e.shiftKey&&(i<=0)){e.preventDefault(); f[f.length-1].focus();}
    else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault(); f[0].focus();}}},true);
- addEventListener('resize',function(){if(PW.open){pwTipHide(); pwDockRoom();}});
- var dk=document.getElementById('msgdock');
- if(dk&&typeof ResizeObserver==='function')
-  new ResizeObserver(function(){if(PW.open)pwDockRoom();}).observe(dk);}
+ addEventListener('resize',function(){if(PW.open){pwTipHide();}});}
 
 /* ---- the sheet's own rules, injected once, the way plans.js and lock.js
    carry theirs, because the shell stylesheet is held by another seat ---- */
@@ -140932,9 +140871,6 @@ function pwCss(){
      show the screen behind through the cards. */
   '.pw-scrim{position:fixed;inset:0;z-index:92;background:rgba(5,6,9,.78)}',
   '.pw-scrim[hidden]{display:none}',
-  /* the dock's room, pwDockRoom: three classes so it outranks the sheet's
-     own padding at every width, the phone rule included */
-  '.pw-scrim.pw-dock .pw-sheet{padding-bottom:var(--pw-dock,0px)}',
   '.pw-sheet{position:absolute;inset:12px;display:flex;flex-direction:column;padding:16px 28px 4px;',
   ' border-radius:var(--r,16px);color:var(--ink);background:linear-gradient(var(--panel),var(--panel)),var(--bg);overflow:hidden;outline:none}',
   '.pw-ri{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block}',
@@ -149164,14 +149100,6 @@ function tutBusy(){
   var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return true;
   if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort))return true;
   if(!document.getElementById('strtalk')&&!document.querySelector('.st-qrl'))return true;
-  /* THE STATUS DOCK SITS AT THE BOTTOM FOR THREE SECONDS, and the quiz link's
-     own message ("Loaded Web reading from the link...") lands in it on the
-     same boot: on a phone it covered the card's Skip and Next in the first
-     screenshot. The card lets it fade, for at most ten tries (six seconds),
-     and then opens anyway, since a person who held it with Keep would
-     otherwise never be shown the card at all. */
-  var dk=document.getElementById('msgdock');
-  if(dk&&TUT.tries<10&&getComputedStyle(dk).display!=='none')return true;
  }catch(e){ return true; }
  return false;}
 function tutTry(){
@@ -153614,5 +153542,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011962930"></div>
+<div id="eof" hidden data-len="011958056"></div>
 </body></html>
