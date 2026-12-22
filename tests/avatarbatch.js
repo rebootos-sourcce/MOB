@@ -24,6 +24,21 @@ const {chromium}=require('playwright');const path=require('path');
                 curves, applied to the dropdown (open and shut), the plate's
                 crossfade and the centre swap, and reduced motion keeps the
                 opacity and drops the travel
+
+   AVATAR MODES, 22 December, owner rulings (his words to the art director): "When I click on the boundary button, my screen,
+   left-hand rail underneath the main buttons, where it says whole, crown, etc. That gets replaced with the fields for my
+   boundary and for my up triangle and down triangle... the fields in the center column on the right-hand side move to the left
+   rail. Then the boundary takes up the full space. And then the insight would be if I select the up triangle, down triangle,
+   any of the corners or any of the sides of the 6-sided shape... when I do refine CQ, the buttons underneath that left-hand
+   side go away as well."
+
+     MODES      the left rail always starts with Avatar, Boundary, Refine CQ; Avatar shows the layer row and the seats,
+                Boundary hides both and holds the Boundary fields (same inputs, same save), Refine CQ hides both and holds
+                nothing; leaving either restores the Avatar rail's very nodes
+     CENTRE     in Boundary the centre holds the drawing alone, filling the panel
+     PARTS      the up triangle, the down triangle, the six corners and the six sides are each selectable, the selection is
+                drawn in its stroke, and the right rail reads that part and nothing else
+     CQ MOUNT   Refine CQ keeps the situations and the intake host in #avcq in the centre, not in the rail
    ============================================================ */
 const FILE=process.env.ATUNED_FILE||path.resolve('source.html');
 let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
@@ -61,12 +76,17 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  const B=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
   const R=s=>{const e=document.querySelector(s); if(!e)return null; const r=e.getBoundingClientRect(); return [r.x,r.y,r.width,r.height].map(v=>Math.round(v*10)/10).join();};
   const strip=h=>h.replace(/ aria-pressed="[a-z]+"/g,'').replace(/ avr-on(?=["' ])/g,'');
+  /* CHANGED 22 December, owner ruling: Avatar modes. The Boundary fields are the rail's own child while Boundary is open, so the
+     rail's markup is read without them */
+  const railHTML=()=>{const c=document.getElementById('avrail').cloneNode(true); c.querySelectorAll('.avr-bnd').forEach(e=>e.remove()); return strip(c.innerHTML);};
   const rail=document.getElementById('avrail'), seats=rail.querySelector('.avr-seats'), seg=rail.querySelector('.avr-seg');
   const rows=[...rail.querySelectorAll('.avr-r')];
-  const SEL=['#lpanel','#rpanel','#lcol','#rcol','.top','#avrail','.avr-seats','.avr-seg','#stage','.mid'];
+  /* CHANGED 22 December, owner ruling: Avatar modes. The seat list and the layer row are hidden in Boundary mode (they are the
+     same nodes, checked below as kept), so their boxes leave this comparison and are asserted hidden in the MODES block. */
+  const SEL=['#lpanel','#rpanel','#lcol','#rcol','.top','#avrail','#stage','.mid'];
   const snap=()=>({rects:SEL.map(R), tpl:getComputedStyle(document.querySelector('.mid')).gridTemplateColumns,
    nav:document.querySelector('.top')?document.querySelector('.top').innerHTML.length:0, rpanel:document.getElementById('rpanel').innerHTML,
-   rail:strip(rail.innerHTML), vis:['lcol','rcol'].map(i=>{const e=document.getElementById(i);return !!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none';}),
+   rail:railHTML(), vis:['lcol','rcol'].map(i=>{const e=document.getElementById(i);return !!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none';}),
    avbody:document.getElementById('avbody').innerHTML.length});
   const a=snap();
   document.querySelector('#avrail [data-avtile="purpose"]').click(); await w(60);
@@ -75,7 +95,7 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
   const c=snap();
   const kept={seats:rail.querySelector('.avr-seats')===seats, seg:rail.querySelector('.avr-seg')===seg, rows:[...rail.querySelectorAll('.avr-r')].every((r,i)=>r===rows[i]),
    rail:document.getElementById('avrail')===rail};
-  const o={a,c,kept,mAn,sub:AV.sub,avp:!!document.querySelector('#avbody .avp'),tile:document.querySelector('#avrail [data-avtile="purpose"]').getAttribute('aria-pressed'),
+  const o={a,c,kept,mAn,sub:AV.sub,avp:!!document.querySelector('#avbody .avp'),hid:['.avr-seats','.avr-lays'].map(q=>rail.querySelector(q).getClientRects().length===0),tile:document.querySelector('#avrail [data-avtile="purpose"]').getAttribute('aria-pressed'),
    avTile:document.querySelector('#avrail [data-avtile="avatar"]').getAttribute('aria-pressed')};
   /* and back, by the same tile */
   document.querySelector('#avrail [data-avtile="purpose"]').click(); await w(500);
@@ -85,7 +105,8 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  ok(B.tile==='true'&&B.avTile==='false','BOUNDARY: the Boundary tile reads pressed and Avatar not, '+B.tile+' '+B.avTile);
  ok(B.a.avbody!==B.c.avbody,'BOUNDARY: the centre panel\'s markup changed');
  ok(B.kept.rail&&B.kept.seats&&B.kept.seg&&B.kept.rows,'BOUNDARY: the left menu\'s rail, seat rows and layer row are the same nodes, not repainted, '+JSON.stringify(B.kept));
- ok(B.a.rail===B.c.rail,'BOUNDARY: the left menu\'s markup is the same apart from the tile\'s pressed state');
+ ok(B.a.rail===B.c.rail,'BOUNDARY: the left menu\'s markup is the same apart from the tile\'s pressed state and the fields it now holds');
+ ok(B.hid.every(Boolean),'BOUNDARY: and the seat list and the layer row are hidden, not drawn, '+B.hid);
  ok(B.a.rpanel===B.c.rpanel,'BOUNDARY: the right rail\'s markup is untouched');
  ok(B.a.rects.join('|')===B.c.rects.join('|'),'BOUNDARY: the left menu, right rail, top nav and stage have the same boxes (no reflow), '+B.a.rects.join(' | ')+'  VS  '+B.c.rects.join(' | '));
  ok(B.a.tpl===B.c.tpl&&B.c.vis[0]&&B.c.vis[1],'BOUNDARY: the page grid is the same and both columns are drawn, '+B.a.tpl+' / '+B.c.tpl+' '+B.c.vis);
@@ -105,9 +126,10 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
   o.throat=nm(); o.throatB=body(); o.xfGone=!document.querySelector('#insight .avs-xo');
   row('3rd Eye').click(); await w(600); o.third=nm(); o.thirdB=body();
   row('whole').click(); await w(600); o.whole1=nm(); o.whole1b=body();
-  /* on Boundary the plate still answers */
+  /* CHANGED 22 December, owner ruling: Avatar modes. The seat rows are hidden in Boundary mode, so a point is no longer pressed
+     there; on Boundary the plate answers a press on a part of the drawing (the up triangle) and the centre stays on Boundary. */
   document.querySelector('#avrail [data-avtile="purpose"]').click(); await w(400);
-  row('Throat').click(); await w(600);
+  document.querySelector('#avbody [data-avpart="cu0"]').dispatchEvent(new MouseEvent('click',{bubbles:true})); await w(600);
   o.onB={nm:nm(),sub:AV.sub,avp:!!document.querySelector('#avbody .avp'),body:body()};
   document.querySelector('#avrail [data-avtile="avatar"]').click(); await w(500);
   return o;});
@@ -115,7 +137,7 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  ok(/^\w+day \d+ \w+$/.test(Rt.whole0)&&Rt.throat==='Throat'&&Rt.third==='Third eye'&&Rt.whole1===Rt.whole0,'RIGHT: the plate reads Whole (the day), then Throat, then Third eye, then Whole again, '+[Rt.whole0,Rt.throat,Rt.third,Rt.whole1]);
  ok(Rt.throatB&&Rt.throatB!==Rt.whole0b&&Rt.thirdB!==Rt.throatB&&Rt.whole1b===Rt.whole0b,'RIGHT: each reads its own text, and Whole reads the same as it did');
  ok(Rt.xf&&Rt.xfGone&&Rt.xfIds===0,'RIGHT: the old reading fades out under the new, with no duplicate ids, and is gone after, '+JSON.stringify([Rt.xf,Rt.xfGone,Rt.xfIds]));
- ok(Rt.onB.nm==='Throat'&&Rt.onB.sub==='purpose'&&Rt.onB.avp,'RIGHT: on the Boundary view a press on a point still changes the plate and leaves the centre on Boundary, '+JSON.stringify([Rt.onB.nm,Rt.onB.sub,Rt.onB.avp]));
+ ok(Rt.onB.nm==='Spirit, value 1'&&Rt.onB.sub==='purpose'&&Rt.onB.avp,'RIGHT: on the Boundary view a press on a part changes the plate and leaves the centre on Boundary, '+JSON.stringify([Rt.onB.nm,Rt.onB.sub,Rt.onB.avp]));
 
  console.log('\n=== the tags wear the chakra colours ===');
  const T=await p.evaluate(async({SEATS})=>{const w=t=>new Promise(r=>setTimeout(r,t));
@@ -137,6 +159,105 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  ok(withTags.every(s=>s.col.every(c=>c===rgb(SEATS[s.b]))),'COLOUR: every tag at a point has that point\'s FLOW_MID border, '+withTags.map(s=>s.b+' '+[...new Set(s.col)].join('/')).join(' ; '));
  ok(withTags.every(s=>s.txt.every(c=>c!=='rgb(27, 23, 20)')),'COLOUR: and its text is tinted toward the point, not plain ink');
  ok(T.neutral.n>0&&T.neutral.pc===0&&T.neutral.col.join()==='rgb(211, 207, 202)','COLOUR: Whole\'s tags stay neutral, '+JSON.stringify(T.neutral));
+
+ console.log('\n=== Avatar modes: the left rail, the centre, the fourteen parts ===');
+ /* a real mouse press at a point on a part, found by hit test, never by the part's own click() */
+ const press=async(part)=>{
+  const pt=await p.evaluate((part)=>{
+   const g=document.querySelector('#avbody [data-avpart="'+part+'"]'); if(!g)return null;
+   const fig=document.querySelector('#avbody .avp-fig'), m=fig.getScreenCTM();
+   const at=(x,y)=>({x:m.a*x+m.e,y:m.d*y+m.f});
+   if(part==='up')return at(280,160);
+   if(part==='dn')return at(280,362);
+   const el=part[0]==='s'?g.querySelectorAll('.avp-tk')[2]:g.querySelector('.avp-cn'); const r=el.getBoundingClientRect();
+   return {x:r.x+r.width/2,y:r.y+r.height/2};},part);
+  if(!pt)return false; await p.mouse.click(pt.x,pt.y); await wait(500); return true;};
+ const rail=()=>p.evaluate(()=>{
+  const vis=q=>{const e=document.querySelector(q); return !!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none';};
+  const r=document.getElementById('avrail');
+  return {mode:r.getAttribute('data-avmode'),tiles:[...r.querySelectorAll(':scope>.avr-tiles [data-avtile]')].map(e=>e.getAttribute('data-avtile')).join(),
+   tilesVis:vis('#avrail .avr-tiles'),lays:vis('#avrail .avr-lays'),seg:vis('#avrail .avr-seg'),seats:vis('#avrail .avr-seats'),rows:[...r.querySelectorAll('.avr-r')].filter(e=>e.getClientRects().length>0).length,
+   bnd:vis('#avrail>.avr-bnd'),bndIn:document.querySelectorAll('#avrail>.avr-bnd [data-avpv]').length+'/'+document.querySelectorAll('#avrail>.avr-bnd [data-avpl]').length+'/'+document.querySelectorAll('#avrail>.avr-bnd [data-avside]').length,
+   bndTop:document.querySelector('#avrail>.avr-bnd')?Math.round(document.querySelector('#avrail>.avr-bnd').getBoundingClientRect().top):null,tilesBottom:Math.round(r.querySelector('.avr-tiles').getBoundingClientRect().bottom),
+   cq:!!document.querySelector('#avrail #avqslot,#avrail .avm-iq')};});
+ await p.evaluate(async()=>{AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.bpart=null; AV.sig=''; renderAvatar();}); await wait(500);
+ /* the Avatar rail as it stands, to be restored exactly (a mode press paints the page whole, so it is the markup that is held) */
+ await p.evaluate(()=>{window.__seats=document.querySelector('#avrail .avr-seats').outerHTML; window.__lays=document.querySelector('#avrail .avr-lays').outerHTML; window.__tiles=[...document.querySelectorAll('#avrail .avr-tiles [data-avtile]')].map(e=>e.className.replace(' tip-open','')+'|'+e.getAttribute('aria-pressed')).join();});
+ const R0=await rail();
+ ok(R0.mode==='avatar'&&R0.tiles==='avatar,purpose,questions'&&R0.tilesVis,'MODES: Avatar mode, the rail starts with Avatar, Boundary, Refine CQ, '+JSON.stringify([R0.mode,R0.tiles]));
+ ok(R0.lays&&R0.seg&&R0.seats&&R0.rows===8&&!R0.bnd&&!R0.cq,'MODES: and under them the layer row and the eight rows (Whole and seven points), no fields, '+JSON.stringify(R0));
+ await p.click('#avrail [data-avtile="purpose"]'); await wait(700);
+ const R1=await rail();
+ ok(R1.mode==='purpose'&&R1.tiles==='avatar,purpose,questions'&&R1.tilesVis,'MODES: Boundary mode, the three tiles are still first, '+JSON.stringify([R1.mode,R1.tiles]));
+ ok(!R1.lays&&!R1.seg&&!R1.seats&&R1.rows===0,'MODES: Boundary hides the layer row and the seat list, '+JSON.stringify([R1.lays,R1.seg,R1.seats,R1.rows]));
+ ok(R1.bnd&&R1.bndIn==='6/5/6'&&R1.bndTop>=R1.tilesBottom,'MODES: the Boundary fields stand in the left rail under the tiles: six values, five lines, six side tabs, '+JSON.stringify([R1.bnd,R1.bndIn,R1.bndTop,R1.tilesBottom]));
+ const C1=await p.evaluate(()=>{const iq=document.getElementById('iq').getBoundingClientRect(), f=document.querySelector('#avbody .avp-fig').getBoundingClientRect(), a=document.getElementById('avbody');
+  return {fields:a.querySelectorAll('input,textarea,.avp-col,.avp-read,.avp-sb').length,fig:a.querySelectorAll('.avp-fig').length,hdr:a.querySelectorAll('.av-hd,.avs-subs').length,
+   w:f.width/iq.width,h:f.height/iq.height,inside:f.left>=iq.left-1&&f.right<=iq.right+1&&f.top>=iq.top-1&&f.bottom<=iq.bottom+1};});
+ ok(C1.fields===0&&C1.fig===1&&C1.hdr===0,'CENTRE: in Boundary the centre holds the drawing alone, no fields, no header, '+JSON.stringify(C1));
+ ok(C1.h>=0.9&&C1.w>=0.85&&C1.inside,'CENTRE: and the drawing fills the panel, '+Math.round(C1.w*100)+'% wide and '+Math.round(C1.h*100)+'% tall, inside it');
+ /* the moved fields still save, on the person's own profile (a worked example refuses every write, by design) */
+ const OWN=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
+  loadP(0); AV.sub='purpose'; AV.sig=''; setTab(TAB.INTAKE); renderAvatar(); await w(600);
+  const o={own:avOwn()}, f=document.querySelector('#avrail>.avr-bnd [data-avpv="soul"][data-i="0"]'); o.inRail=!!f&&!document.querySelector('#avbody [data-avpv]');
+  f.value='dignity'; f.dispatchEvent(new Event('change')); await w(300);
+  o.rec=CURP.purpose.soul[0]; o.back=document.querySelector('#avrail>.avr-bnd [data-avpv="soul"][data-i="0"]').value;
+  o.figText=[...document.querySelectorAll('#avbody .avp-fig text')].some(t=>/dignity/.test(t.textContent));
+  const l=document.querySelector('#avrail>.avr-bnd [data-avside="family"]'); l.click(); await w(400);
+  const ln=document.querySelector('#avrail>.avr-bnd [data-avpl="family"][data-i="0"]'); o.lineField=!!ln;
+  ln.value='I answer the phone on my terms'; ln.dispatchEvent(new Event('change')); await w(300);
+  o.side=JSON.stringify(CURP.purpose.sides.family); o.sideSel=AV.bpart;
+  loadP(1); AV.sub='purpose'; AV.sig=''; renderAvatar(); await w(500);
+  return o;});
+ ok(OWN.own&&OWN.inRail&&OWN.rec==='dignity'&&OWN.back==='dignity'&&OWN.figText,'MODES: on the person\'s own profile a value typed in the rail is saved, shown back in the rail and drawn on the figure, '+JSON.stringify(OWN));
+ ok(OWN.lineField&&OWN.side==='["I answer the phone on my terms"]'&&OWN.sideSel==='s:family','MODES: a side tab in the rail turns the fields to that side and selects it on the drawing, and its line saves, '+JSON.stringify([OWN.side,OWN.sideSel]));
+ await wait(300);
+ /* the fourteen parts */
+ const PARTS=['up','dn','cu0','cu1','cu2','cd0','cd1','cd2','s:alone','s:partner','s:friends','s:coworkers','s:community','s:family'];
+ const seen=[], plate=()=>p.evaluate(()=>{const n=document.querySelector('#insight .avs-nm'), b=document.getElementById('insrd'), k=document.querySelector('#insight .avs-kl');
+  return {nm:n&&n.textContent.trim(),kl:k&&k.textContent.trim(),body:b?b.textContent.replace(/\s+/g,' ').trim():'',on:[...document.querySelectorAll('#avbody .avp-fig [data-avpart].on')].map(e=>e.getAttribute('data-avpart')),
+   pressed:[...document.querySelectorAll('#avbody .avp-fig [data-avpart][aria-pressed="true"]')].length};});
+ await p.evaluate(()=>{AV.bpart=null;}); const W0=await plate();
+ let allPress=true, allOn=true, allName=true, allBody=true, strokes=true; const names=[], miss=[];
+ for(const part of PARTS){
+  const did=await press(part); if(!did){allPress=false; miss.push(part); continue;}
+  const q=await plate(); names.push(q.nm);
+  if(!(q.on.length===1&&q.on[0]===part&&q.pressed===1))allOn=false;
+  if(!q.nm||q.nm===W0.nm)allName=false;
+  if(!q.body||q.body===W0.body)allBody=false;
+  const sw=await p.evaluate((part)=>{const g=document.querySelector('#avbody [data-avpart="'+part+'"]'); const t=part==='up'||part==='dn'?g:(part[0]==='s'?g.querySelector('.avp-trk'):g.querySelector('.avp-cn')); const c=getComputedStyle(t);
+   return {s:c.stroke,w:parseFloat(c.strokeWidth)};},part);
+  if(!(sw.w>=3.5))strokes=false;
+  seen.push(part);}
+ ok(allPress&&seen.length===14,'PARTS: all fourteen answer a real mouse press at their own place, '+seen.length+' of 14, missed '+miss);
+ ok(allOn,'PARTS: a press leaves exactly that part marked selected on the drawing, and no other');
+ ok(strokes,'PARTS: the selected part is drawn heavier, in its stroke');
+ ok(allName&&new Set(names).size===14,'PARTS: each part gives the right rail its own name, '+names.join(' | '));
+ ok(allBody,'PARTS: and its own reading, never the Whole day\'s');
+ const CP=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)), o={};
+  const pn=()=>{const b=document.getElementById('insrd'); return b?b.textContent.replace(/\s+/g,' ').trim():'';};
+  o.soul=PUR_SOUL; o.ego=PUR_EGO; o.say=PUR_SIDE_SAY.alone.say.replace(/^./,c=>c.toUpperCase())+'.';
+  AV.bpart='up'; avBndPick('up'); await w(300); o.up=pn();
+  AV.bpart='dn'; avBndPick('dn'); await w(300); o.dn=pn();
+  avBndPick('s:alone'); await w(300); o.alone=pn();
+  const col=seatCol('Crown'), kl=document.querySelector('#insight .avs-kl'); avBndPick('up'); await w(300); o.col=getComputedStyle(document.querySelector('#insight .avs-kl')).getPropertyValue('--c').trim()===col||document.querySelector('#insight .avs-kl').getAttribute('style').indexOf(col)>=0;
+  return o;});
+ ok(CP.up.indexOf(CP.soul)>=0&&CP.dn.indexOf(CP.ego)>=0&&CP.alone.indexOf(CP.say)>=0&&CP.soul.length>10,'PARTS: the triangles read the engine\'s own lines (PUR_SOUL, PUR_EGO) and a side its meaning (PUR_SIDE_SAY), '+JSON.stringify(CP));
+ ok(CP.col,'PARTS: the Spirit reading wears the Crown colour');
+ /* Refine CQ */
+ await p.click('#avrail [data-avtile="questions"]'); await wait(900);
+ const R2=await rail(), Q=await p.evaluate(()=>({cq:!!document.querySelector('#avbody #avcq'),slot:!!document.querySelector('#avbody #avcq #avqslot'),dil:document.querySelectorAll('#avbody #avcq [data-avdil]').length>0,
+  inRail:!!document.querySelector('#avrail #avqslot,#avrail .avd,#avrail .avm-iq'),hero:!!document.getElementById('avfig')}));
+ ok(R2.mode==='iq'&&R2.tiles==='avatar,purpose,questions'&&R2.tilesVis&&!R2.lays&&!R2.seg&&!R2.seats&&R2.rows===0&&!R2.bnd&&!R2.cq,'MODES: Refine CQ shows the three tiles and nothing under them, '+JSON.stringify(R2));
+ ok(Q.cq&&Q.slot&&Q.dil&&!Q.inRail&&Q.hero,'CQ MOUNT: the situations and the intake host stand in #avcq in the centre, beside the unchanged figure, and none is left in the rail, '+JSON.stringify(Q));
+ /* and back to Avatar: the same nodes, drawn */
+ await p.click('#avrail [data-avtile="avatar"]'); await wait(900);
+ const R3=await rail(), K=await p.evaluate(()=>({seats:window.__seats===document.querySelector('#avrail .avr-seats').outerHTML,lays:window.__lays===document.querySelector('#avrail .avr-lays').outerHTML,tiles:window.__tiles===[...document.querySelectorAll('#avrail .avr-tiles [data-avtile]')].map(e=>e.className.replace(' tip-open','')+'|'+e.getAttribute('aria-pressed')).join(),t0:window.__tiles,t1:[...document.querySelectorAll('#avrail .avr-tiles [data-avtile]')].map(e=>e.className.replace(' tip-open','')+'|'+e.getAttribute('aria-pressed')).join()}));
+ ok(R3.mode==='avatar'&&R3.lays&&R3.seg&&R3.seats&&R3.rows===8&&!R3.bnd&&!R3.cq,'MODES: back in Avatar the layer row and the eight rows are drawn again and the fields are gone, '+JSON.stringify(R3));
+ ok(K.seats&&K.lays&&K.tiles,'MODES: and the layer row, the seats and the tiles read exactly as they did before, '+JSON.stringify(K)+' '+K.t0+' vs '+K.t1);
+ /* and from Boundary straight back by the Avatar tile */
+ await p.click('#avrail [data-avtile="purpose"]'); await wait(600); await p.click('#avrail [data-avtile="avatar"]'); await wait(900);
+ const R4=await rail(); ok(R4.mode==='avatar'&&R4.lays&&R4.seats&&R4.rows===8&&!R4.bnd,'MODES: Boundary to Avatar by the Avatar tile restores the rail, '+JSON.stringify([R4.mode,R4.lays,R4.seats,R4.rows,R4.bnd]));
 
  console.log('\n=== the motion ===');
  const M=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));

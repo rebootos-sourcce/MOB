@@ -580,7 +580,8 @@ function accPrivacy(){
    +'What you answered is not sent. A sign in sends your email and password and '
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply, with your name taken out '
-   +'first. Feedback, dictation, the voice that reads '
+   +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
+   +'and short excerpts of your last three entries while Use my past entries is on. OpenAI keeps it for up to its stated retention. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row

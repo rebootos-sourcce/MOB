@@ -14374,6 +14374,15 @@ html body.tab-intake .avr-tiles{flex:none;gap:calc(8px*var(--tk,1));padding:0 0 
 html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
 html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
 html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid rgba(27,23,20,.10)}
+html body.tab-intake #avrail[data-avmode="purpose"] .avr-lays,html body.tab-intake #avrail[data-avmode="purpose"] .avr-seats,
+html body.tab-intake #avrail[data-avmode="iq"] .avr-lays,html body.tab-intake #avrail[data-avmode="iq"] .avr-seats{display:none!important}
+/* 22 December, owner ruling: Avatar modes. The Boundary fields live in the left rail under the three tiles and scroll there. */
+html body.tab-intake .avr-bnd{flex:1 1 auto;min-height:0;overflow-y:auto;border-top:1px solid rgba(27,23,20,.10);padding:12px 2px 12px 0}
+.avr-bnd .avp-col{gap:12px}
+.avr-bnd .avp-in{min-height:40px}
+html body.tab-intake #iq:has(.avp){overflow:hidden}
+html body.tab-intake #iq:has(.avp) #avbody,html body.tab-intake #iq:has(.avp) #avbody>.av{height:100%;flex:1 1 auto;min-height:0}
+.avcq{position:absolute;left:16px;top:16px;bottom:16px;width:340px;overflow-y:auto;z-index:3;padding:12px;border-radius:var(--r);background:var(--panel)}
 html body.tab-intake .avr-g{flex:1 1 0;min-height:calc(48px*var(--tk,1));border-bottom:1px solid rgba(27,23,20,.10)}
 html body.tab-intake .avr-g:last-child{border-bottom:0}
 html body.tab-intake .avr-r{flex:1 1 auto;height:auto;min-height:calc(44px*var(--tk,1));grid-template-columns:calc(30px*var(--tk,1)) minmax(0,1fr) calc(16px*var(--tk,1));column-gap:calc(14px*var(--tk,1));

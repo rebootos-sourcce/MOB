@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5189 19cbb8859 2026-12-22 03:41"><head><meta charset="utf-8">
+<html lang="en" data-build="v5210 a395fbbf 2026-12-22 04:14"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14374,6 +14374,15 @@ html body.tab-intake .avr-tiles{flex:none;gap:calc(8px*var(--tk,1));padding:0 0 
 html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
 html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
 html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid rgba(27,23,20,.10)}
+html body.tab-intake #avrail[data-avmode="purpose"] .avr-lays,html body.tab-intake #avrail[data-avmode="purpose"] .avr-seats,
+html body.tab-intake #avrail[data-avmode="iq"] .avr-lays,html body.tab-intake #avrail[data-avmode="iq"] .avr-seats{display:none!important}
+/* 22 December, owner ruling: Avatar modes. The Boundary fields live in the left rail under the three tiles and scroll there. */
+html body.tab-intake .avr-bnd{flex:1 1 auto;min-height:0;overflow-y:auto;border-top:1px solid rgba(27,23,20,.10);padding:12px 2px 12px 0}
+.avr-bnd .avp-col{gap:12px}
+.avr-bnd .avp-in{min-height:40px}
+html body.tab-intake #iq:has(.avp){overflow:hidden}
+html body.tab-intake #iq:has(.avp) #avbody,html body.tab-intake #iq:has(.avp) #avbody>.av{height:100%;flex:1 1 auto;min-height:0}
+.avcq{position:absolute;left:16px;top:16px;bottom:16px;width:340px;overflow-y:auto;z-index:3;padding:12px;border-radius:var(--r);background:var(--panel)}
 html body.tab-intake .avr-g{flex:1 1 0;min-height:calc(48px*var(--tk,1));border-bottom:1px solid rgba(27,23,20,.10)}
 html body.tab-intake .avr-g:last-child{border-bottom:0}
 html body.tab-intake .avr-r{flex:1 1 auto;height:auto;min-height:calc(44px*var(--tk,1));grid-template-columns:calc(30px*var(--tk,1)) minmax(0,1fr) calc(16px*var(--tk,1));column-gap:calc(14px*var(--tk,1));
@@ -25021,7 +25030,7 @@ try{window.__at&&window.__at('engine/data/kbsay.js');}catch(e){}
    Every line in the release, the games and the knowledge cards is built on
    this list through C3_STEM. Nothing else may spell the channels out. */
 const C3_VERB=['believing','perceiving','thinking','behaving','acting','feeling'];
-const C3_STEM='I am letting go of '+C3_VERB.join(', ').replace(/, ([^,]*)$/,', and $1')
+const C3_STEM='I am releasing '+C3_VERB.join(', ').replace(/, ([^,]*)$/,', and $1')
  +' that I am ';
 const C3_TRUTH='I now embody the truth that I am ';
 
@@ -26869,6 +26878,8 @@ var UNPACK_BASE={
  'seat:sacral':'Sacral is the point in the lower belly, and it holds what you want.',
  'seat:solar':'Solar is the point at the diaphragm, and it holds what you carry.',
  'seat:heart':'Heart is the point in the middle of the chest, and it holds what you give.',
+ 'light:bead':'A good thing you said, such as joy or a laugh, kept apart from the weight and never offered for release.',
+ 'light:over':'A good thing you said that ran past enough, marked as light and not counted as weight.',
  'seat:throat':'Throat is the point at the neck, and it holds what you say.',
  'seat:3rd eye':'The 3rd Eye is the point in the forehead, and it holds what you see.',
  'seat:crown':'Crown is the point at the top of the head, and it holds what you belong to.',
@@ -31839,6 +31850,76 @@ var LEXKIN=['mum','mom','mother','dad','father','husband','wife','son','daughter
  'sister','grandmother','grandfather','grandma','grandpa','nan','gran','partner','baby',
  'best friend','boyfriend','girlfriend','fiance','fiancee','ex'];
 var LEXKIN_FRAMES={died:['my K passed'], loss:['lost my K'], grieving:['miss my K','missing my K']};
+
+/* THE LIGHT, 22 December, owner ruling: "CQ is curious... looking for jouissance,
+   building up a full picture of BOTH charges." The lexicon only ever knew weight.
+   Measured on 22 happy lines: 10 raised a charge that is not there ("My daughter
+   passed her test, I'm so proud" read as a death, "I was so happy I cried" as
+   sadness, "I hugged her and we laughed" as shame) and only 2 were heard as good.
+   happy, joy and alive read as nothing at all, because the only good words the
+   table carries are the coherent ones (calm, grateful), which lower every charge
+   a little and place nothing.
+
+   So a catch now has a polarity. LEXLIGHT is a closed list of words that say
+   something good happened or is happening, kept APART from LEX on purpose:
+   applyStory adds every imprint to the load, so a good word filed beside the
+   weight words would count as pain. The value is the weight axis the word
+   answers, by CHILD's own good ends (Fear/Safety, Anger/Calm, Shame/Worth,
+   Disgust/Acceptance, Apathy/Joy, Shock/Groundedness, Sad/Happy, Surprise/
+   Readiness, Anticipation/Presence), and only where the word itself names that
+   end: proud is Worth so Shame, alive is the opposite of flat so Apathy, happy
+   is Happy so Sad. Everything else is null, because "grateful" does not say
+   which charge it answers and guessing would be the instrument choosing.
+   Keys are the scanner's own normalised form (no apostrophes, no punctuation). */
+var LEXLIGHT={
+ happy:'Sad',happier:'Sad',happiest:'Sad',happiness:'Sad',
+ joy:'Apathy',joyful:'Apathy',joyous:'Apathy',alive:'Apathy',
+ proud:'Shame',pride:'Shame',
+ safe:'Fear',safety:'Fear',calm:'Anger',calmer:'Anger',peaceful:'Anger','at peace':'Anger',
+ accepted:'Disgust',acceptance:'Disgust',
+ grounded:'Shock',
+ fun:null,love:null,loved:null,loving:null,'in love':null,lovely:null,
+ excited:null,exciting:null,excitement:null,thrilled:null,delighted:null,delight:null,
+ elated:null,ecstatic:null,cheerful:null,glad:null,pleased:null,chuffed:null,stoked:null,
+ grateful:null,thankful:null,blessed:null,relieved:null,relief:null,
+ amazing:null,wonderful:null,fantastic:null,brilliant:null,'so good':null,'best day':null,
+ 'best night':null,'best part':null,'over the moon':null,buzzing:null,hopeful:null,
+ 'cant wait':null,'looking forward':null,
+ smiling:null,smiled:null,grinning:null,grinned:null,'cant stop smiling':null,
+ 'couldnt stop smiling':null,'cant stop laughing':null,'couldnt stop laughing':null,
+ 'could not stop smiling':null,'could not stop laughing':null,'cannot stop smiling':null,
+ 'cannot stop laughing':null,'felt light':null,'feel light':null,'feeling light':null,
+ 'felt warm':null,'feel warm':null,'feeling warm':null,warmth:null,
+ proposed:null,'said yes':null,promoted:null,promotion:null,won:null,winning:null,
+ laughed:null,laughing:null,laughter:null,giggled:null,'laughed with':null,
+ danced:null,dancing:null,sang:null,singing:null,celebrated:null,celebrating:null,
+ hugged:null,cuddled:null,cheered:null};
+/* WORDS THAT MEAN TWO THINGS, and that were read as weight whatever sat beside
+   them. "crying", "shaking", "pounding" are as often joy as fear. A good word in
+   the SAME SENTENCE turns exactly these to light, and nothing else: a plain weight
+   word beside a good word stays weight, so "proud of her and so alone" keeps both
+   sides and "Loved the trip. Then the bills." keeps the bills. */
+var LIGHT_DOUBLE=['cry','cried','crying','cries','tears','teary','wept','sobbed','shaking','shaky',
+ 'trembling','shivering','pounding','racing','heart racing','heart pounding','breathless','cant breathe',
+ 'couldnt breathe','smashed','killed','screamed','screaming','insane','mad','crazy','overwhelmed',
+ 'speechless','butterflies','goosebumps'];
+/* a loss in the sentence always wins: nothing turns to light beside one of these */
+var LIGHT_LOSS=['died','death','dead','funeral','grief','grieving','mourning','buried','bereaved',
+ 'miscarriage','stillborn','widowed','passed away','lost my'];
+/* "my mum passed before my exam" is a loss and "my daughter passed her test" is
+   not. passed is grief only with away, or with nothing taking it as an object.
+   A test word straight after it, through at most two small words, makes it light. */
+var LIGHT_TEST=['test','exam','exams','class','course','interview','audition','assessment','driving',
+ 'licence','license','degree','finals','quiz','trial','inspection','round'];
+var LIGHT_SMALL=['her','his','my','their','our','your','the','a','an','that','this','final','big','driving'];
+/* the words that put an object after passed, so it is not about a death */
+var LIGHT_OBJ=['the','her','his','my','their','our','your','a','an','me','him','us','them','it','that','this','some'];
+/* said with these straight before it, a good word is not a good thing said */
+var LIGHT_NEG=['not','no','never','wasnt','isnt','arent','werent','dont','didnt','cant','cannot',
+ 'hardly','barely','without','nothing','hadnt','havent','wish','wished','miss','missed','missing','used'];
+/* jouissance, in this code's own sense (jq): a good thing overdone */
+var LIGHT_OVER=['couldnt stop','could not stop','cant stop','too much','couldnt get enough','cant get enough'];
+var LIGHT_OVER_NOT=['smiling','laughing','grinning','smile','laugh','grin','dancing','singing'];
 
 /* THE INHERITANCE. TASKS.md round RA (3 October) and TA8, restated 8
    November in his own words: "Between the ego and the archetypes is the
@@ -49133,6 +49214,9 @@ function scanStoryRaw(text){
    h.place=best.w; h.placeAt=best.at;
    if(best.seat!==h.band){h.was=h.band; h.band=best.seat;}});}
  hits.sort(function(a,b){return a.at-b.at;});
+ /* WHAT WAS NEVER WEIGHT, 22 December: a double meaning word beside a good word,
+    a bare laughed, "my daughter passed her test". engine/light.js says which. */
+ storyLightDrop(text,hits);
  sniffReceivedMake(text,nm,hits);
  /* A WORD SAID WITH A NO, S1, see sniffDeny above. The scanner says what is
     around a word, the way it already says the degree word and the place
@@ -49414,6 +49498,9 @@ function parseStory(text,verdicts){
  var all=srcSafe(text)?[]:scanStory(text), hits=[], denied=[], others=[], byBand={}, byChg={}, imprints=[];
  /* AND A HIT ABOUT SOMEONE ELSE GOES TO others, S2, by the same rule: kept,
     listed, and counted nowhere. A denied hit is never also in others. */
+ /* a bare laughed is a laugh, 22 December (engine/light.js), and stops being weight here */
+ var dpl=srcSafe(text)?[]:storyLightRead(text).dropParse;
+ if(dpl.length)all=all.filter(function(h){return !dpl.some(function(x){return x.at===h.at&&x.t===h.t;});});
  if(verdicts&&verdicts.length)all=storyVerdictHits(all,verdicts);
  all.forEach(function(h){(h.neg?denied:h.other?others:hits).push(h);});
  hits.forEach(function(h){
@@ -49590,7 +49677,13 @@ function parseStory(text,verdicts){
  var nm={}; Object.keys(byChg).forEach(function(c){
   var f=CHG2FET[c]; if(f) nm[f]=(nm[f]||0)+byChg[c];});
  var named=Object.keys(nm).sort(function(a,b){return nm[b]-nm[a];});
+ /* POLARITY, 22 December. Every imprint is weight. What was heard as good is a
+    separate list, never inside imprints: applyStory adds every imprint to the
+    load, so a good word in there would be counted as pain. Safe text reads
+    no light, as it reads nothing else. */
+ imprints.forEach(function(im){im.polarity='weight';});
  return {hits:hits, bands:byBand, charges:byChg, named:named, weights:nm, imprints:imprints,
+  light:srcSafe(text)?[]:storyLight(text),
   path:pathOf(hits),
   words:hits.filter(function(h){return h.kind!=='adj';}).length,
   denied:denied, others:others};}
@@ -50324,7 +50417,8 @@ function lexCanonJSON(v){
   return JSON.stringify(k)+':'+lexCanonJSON(v[k]);}).join(',')+'}';
  return JSON.stringify(v===undefined?null:v);}
 function lexVersion(){
- var s=[LEX,ADJ2CHG,PHRASES,LEXMOD,SOMA_PLACE.sense,SOMA_PLACE.seat,SOMA_PLACE_WORDS,LEXPLAIN]
+ var s=[LEX,ADJ2CHG,PHRASES,LEXMOD,SOMA_PLACE.sense,SOMA_PLACE.seat,SOMA_PLACE_WORDS,LEXPLAIN,
+  LEXLIGHT,LIGHT_DOUBLE,LIGHT_LOSS,LIGHT_TEST,LIGHT_SMALL,LIGHT_OBJ,LIGHT_NEG,LIGHT_OVER,LIGHT_OVER_NOT]
   .map(lexCanonJSON).join('|');
  var h=0x811c9dc5;
  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0;}
@@ -51019,6 +51113,168 @@ function sniffStory(text){
   gaps:      (typeof lawCoverage==='function')?lawCoverage():null};}
 
 try{window.__at&&window.__at('engine/sniff.js');}catch(e){}
+/* ============================================================
+   THE LIGHT, 22 December. A catch has a polarity: weight, what the sniffer
+   always read, or light, a good thing said. Owner ruling: "CQ is curious...
+   looking for jouissance... building up a full picture of BOTH charges."
+   The tables are in engine/lexicon.js (LEXLIGHT and the lists after it) and
+   the reasons for each are written there. This file is the reading.
+
+   TWO THINGS COME OUT OF ONE PASS, because the same sentence decides both.
+   storyLightRead returns the light items, and the spans of weight hits that were
+   never weight: a double meaning word ("crying") beside a good word in its own
+   sentence, a bare "laughed", and "my daughter passed her test", which the
+   family frames read as a death. scanStoryRaw drops those hits through
+   storyLightDrop, so no reader of the scan sees them as weight, and parseStory
+   returns the items as `light`, beside `imprints` and never inside them:
+   applyStory adds every imprint to the load, so light filed there would be
+   counted as pain.
+
+   WHAT IT NEVER DOES. It never lowers a charge and never raises one: light is
+   read-only, shown and asked about, and Release never offers it. A loss word
+   in the sentence always wins, so a double meaning word beside one stays
+   weight. The saved record is unchanged: light is derived from the text at
+   read time, the way the marks are.
+
+   Pure and host free. Reads only the text and the tables.
+   ============================================================ */
+var LIGHT_MEMO={t:null,r:null};
+function storyLightWords(src,at,n,dir){
+ /* n words either side of the character offset at, as they stand in the
+    normalised copy, nearest first */
+ var seg=dir<0?src.slice(0,at).trim():src.slice(at).trim();
+ var ws=seg?seg.split(' '):[];
+ return dir<0?ws.slice(-n).reverse():ws.slice(0,n);}
+function storyLightSentence(text,raw){
+ /* the sentence a raw offset sits in, as [from,to). The normalised copy keeps
+    no punctuation, so the boundary is read from the person's own text. */
+ var re=/[.!?;\n]+/g, from=0, m;
+ while((m=re.exec(text))){
+  if(raw<m.index)return [from,m.index];
+  from=m.index+m[0].length;}
+ return [from,text.length];}
+function storyLightRead(text){
+ text=String(text||'');
+ if(LIGHT_MEMO.t===text)return LIGHT_MEMO.r;
+ var out={items:[],drop:[],dropParse:[]}, nm=normMap(text), src=nm.s;
+ function raw(at,len){return {s:nm.map[at+1], e:nm.map[at+len]+1};}
+ function each(key,fn){
+  var at=src.indexOf(' '+key+' ');
+  while(at>=0){fn(at); at=src.indexOf(' '+key+' ',at+1);}}
+ var used=[];
+ function taken(at,len){return used.some(function(u){return at<u[0]+u[1]&&u[0]<at+len;});}
+ /* LONGEST KEY FIRST, so "cant stop smiling" is one thing and not "smiling" twice */
+ var keys=Object.keys(LEXLIGHT).sort(function(a,b){return b.length-a.length;});
+ var goodSent=[];
+ keys.forEach(function(k){
+  each(k,function(at){
+   if(taken(at,k.length))return;
+   var nx=storyLightWords(src,at+k.length+1,1,1)[0]||'';
+   /* "made fun of" is being mocked, not fun; "laughed at" is the weight side,
+      and the lexicon already holds it */
+   if(k==='fun'&&nx==='of')return;
+   if(k==='laughed'&&nx==='at')return;
+   var back=storyLightWords(src,at,4,-1), near=back.slice(0,2);
+   if(near.some(function(w){return LIGHT_NEG.indexOf(w)>=0;}))return;
+   if(back.some(function(w){return w==='miss'||w==='missed'||w==='missing'||w==='wish'||w==='used';}))return;
+   used.push([at,k.length]);
+   var r=raw(at,k.length);
+   out.items.push({polarity:'light', t:text.slice(r.s,r.e), s:r.s, e:r.e, axis:LEXLIGHT[k]||null,
+    seat:null, over:false, at:at});
+   goodSent.push(storyLightSentence(text,r.s));});});
+ /* a test word straight after passed: a good thing, with no good word of its own */
+ each('passed',function(at){
+  var ws=storyLightWords(src,at+7,3,1), hit=-1;
+  for(var i=0;i<ws.length;i++){
+   if(LIGHT_TEST.indexOf(ws[i])>=0){hit=i;break;}
+   if(LIGHT_SMALL.indexOf(ws[i])<0)break;}
+  if(hit<0||taken(at,6))return;
+  used.push([at,6]);
+  var r=raw(at,6);
+  out.items.push({polarity:'light', t:text.slice(r.s,r.e), s:r.s, e:r.e, axis:null, seat:null, over:false, at:at});
+  goodSent.push(storyLightSentence(text,r.s));});
+ function inGood(sent){return goodSent.some(function(g){return g[0]===sent[0]&&g[1]===sent[1];});}
+ function hasLoss(sent){
+  var seg=' '+normMap(text.slice(sent[0],sent[1])).s.trim()+' ';
+  return LIGHT_LOSS.some(function(w){return seg.indexOf(' '+w+' ')>=0;});}
+ /* the double meaning words, turned only inside a sentence that holds a good
+    word and no loss */
+ LIGHT_DOUBLE.forEach(function(k){
+  each(k,function(at){
+   var r=raw(at,k.length), sent=storyLightSentence(text,r.s);
+   if(!inGood(sent)||hasLoss(sent))return;
+   out.drop.push({at:at,t:k});
+   if(!taken(at,k.length)){
+    used.push([at,k.length]);
+    out.items.push({polarity:'light', t:text.slice(r.s,r.e), s:r.s, e:r.e, axis:null, seat:null, over:false, at:at, via:'double'});}});});
+ /* a bare "laughed" is a laugh, and only "laughed at me" is being laughed at */
+ each('laughed',function(at){
+  var nx=storyLightWords(src,at+8,2,1);
+  if(nx[0]==='at'&&(nx[1]==='me'||nx[1]==='us'))return;
+  /* dropParse and not drop: LEX keeps the row (tests/engine.js pins it as the
+     headword of the bullying synonyms and as findable by the scanner), so the
+     scan still reports the word and parseStory is where it stops being weight */
+  out.dropParse.push({at:at,t:'laughed'});});
+ /* "my mum passed" read as a death by the family frames. It stays one only with
+    away, or when no object takes it: a test word is light (above), and any
+    other object is not about a death at all. */
+ LEXKIN.forEach(function(kw){
+  each('my '+kw+' passed',function(at){
+   var ws=storyLightWords(src,at+('my '+kw+' passed').length+1,3,1);
+   var test=false;
+   for(var i=0;i<ws.length;i++){
+    if(LIGHT_TEST.indexOf(ws[i])>=0){test=true;break;}
+    if(LIGHT_SMALL.indexOf(ws[i])<0)break;}
+   if(test||(ws[0]&&LIGHT_OBJ.indexOf(ws[0])>=0))out.drop.push({at:at,t:'my '+kw+' passed'});});});
+ /* "best night ever", "best rollercoaster ever": best, then ever within three words */
+ each('best',function(at){
+  var ws=storyLightWords(src,at+5,4,1);
+  if(ws.indexOf('ever')<0||taken(at,4))return;
+  used.push([at,4]); var r=raw(at,4);
+  out.items.push({polarity:'light', t:text.slice(r.s,r.e), s:r.s, e:r.e, axis:null, seat:null, over:false, at:at});
+  var sent=storyLightSentence(text,r.s);
+  /* it is a good word in its sentence, so a double meaning word beside it turns too */
+  goodSent.push(sent);
+  LIGHT_DOUBLE.forEach(function(k){each(k,function(a2){
+   var r2=raw(a2,k.length), s2=storyLightSentence(text,r2.s);
+   if(s2[0]!==sent[0]||hasLoss(s2))return;
+   if(out.drop.some(function(d){return d.at===a2&&d.t===k;}))return;
+   out.drop.push({at:a2,t:k});});});});
+ /* where they said it: the nearest place word in the same few words */
+ out.items.forEach(function(it){
+  var near=storyLightWords(src,it.at,3,-1).concat(storyLightWords(src,it.at+1+it.e-it.s,3,1));
+  for(var i=0;i<near.length;i++){
+   var sk=SOMA_PLACE.seat[near[i]];
+   if(sk&&SOMA_PLACE_WORDS.indexOf(near[i])>=0){it.seat=sk;break;}}});
+ /* "could not stop smiling" is the good thing itself, and the lexicon reads
+    "could not stop" as a compulsion. Only an overdone thing keeps that read. */
+ LIGHT_OVER.forEach(function(k){
+  each(k,function(at){
+   var nx=storyLightWords(src,at+k.length+1,1,1)[0]||'';
+   if(LIGHT_OVER_NOT.indexOf(nx)>=0)out.drop.push({at:at,t:k});});});
+ /* jouissance: a good thing overdone, a cue within a sentence of the item */
+ LIGHT_OVER.forEach(function(k){
+  each(k,function(at){
+   var nx=storyLightWords(src,at+k.length+1,1,1)[0]||'';
+   if(LIGHT_OVER_NOT.indexOf(nx)>=0)return;
+   var r=raw(at,k.length);
+   out.items.forEach(function(it){if(Math.abs(it.s-r.s)<=80)it.over=true;});});});
+ out.items.sort(function(a,b){return a.s-b.s;});
+ out.items.forEach(function(it){delete it.at; delete it.via;});
+ LIGHT_MEMO.t=text; LIGHT_MEMO.r=out;
+ return out;}
+/* the light items of a text, a fresh copy so a caller may keep them */
+function storyLight(text){
+ return storyLightRead(text).items.map(function(it){return Object.assign({},it);});}
+/* in place: take out of a scan the hits that were never weight */
+function storyLightDrop(text,hits){
+ var d=storyLightRead(text).drop; if(!d.length)return hits;
+ for(var i=hits.length-1;i>=0;i--){
+  var h=hits[i];
+  if(d.some(function(x){return x.at===h.at&&x.t===h.t;}))hits.splice(i,1);}
+ return hits;}
+
+try{window.__at&&window.__at('engine/light.js');}catch(e){}
 /* Canonical Source identity contract, versioned separately from the canon
    and the provider prompt. The server mirror is generated from this module
    by tools/sync-source-identity.js and compared byte for byte at handoff. */
@@ -52059,6 +52315,94 @@ function srcNext(dims,asked,askable){
  if(fresh.length)return fresh[0];
  /* everything here has been asked once: the one asked longest ago */
  return pool.slice().sort(function(x,y){return a.lastIndexOf(x)-a.lastIndexOf(y);})[0];}
+
+/* ============================================================
+   THE ANGLE, 22 December, owner ruling: "CQ is curious, pulls threads, asks
+   from multiple angles, tease out the different ways people describe things
+   through experiences and through overjoyous ones, also looking for
+   jouissance, building a full picture of BOTH charges." srcNext picks which
+   of three dimensions is still open, in one fixed order, so every story got
+   the same three questions and no question about the good. srcAngle picks the
+   SIDE to come at a detail from, over all nine open dimensions, and never the
+   side it came from last.
+
+   WHAT IT RETURNS. {angle, dim, topic} or null. The topic is a few words the
+   server turns into a question in its own voice, the way srcModelTopic's hint
+   already is, never a sentence to read out. null means ask nothing:
+     the reply before this one asked, or they passed, or they are upset, or
+     the text is the safety door.
+   THE ORDER. The angles whose dimension is open, in srcDims's own order, then
+   contrast, which fits any story. A side already used is last in the line, the
+   one used longest ago first, so every fitting side is used before one repeats,
+   and the last side used is never picked while another is left.
+   WHAT JUMPS THE LINE. A light word caught: joy first, because a person who
+   lit up is asked what made it good and not hunted for a problem in it. A
+   good thing overdone (over): contrast, what came after. Three weights and no
+   light: the opposite or the joy, so the talk is not one colour.
+   WHAT IS OFF THE TABLE. After a loss in this talk, joy and opposite: asking
+   when it was easy to someone who has just lost someone is the failure the
+   gate holds. Body waits for srcPlaceReady's yes (o.bodyReady), family until
+   they have said a family word.
+   asked is the angle names used so far, in order. Pure; reads the text. */
+var SRC_ANGLE_DIM={moment:['trigger','behaviour'],person:['contact'],body:['body'],first:['belief'],
+ family:['belief'],opposite:['goal'],repeat:['prediction'],joy:['feeling'],words:['meaning'],contrast:[]};
+var SRC_ANGLE_ORDER=['moment','person','joy','body','repeat','first','family','words','opposite','contrast'];
+var SRC_ANGLE_TOPIC={
+ moment:['how it started','what they did next'],
+ person:['who was there','what {who} did'],
+ body:['where they felt it'],
+ first:['the first time'],
+ family:['who else in the family does it'],
+ opposite:['when it was the other way'],
+ repeat:['where else it happens'],
+ joy:['the best part','when they last felt fully alive'],
+ words:['another word for {word}'],
+ contrast:['just before','what came after']};
+function srcAngleLoss(text,hits){
+ var src=normMap(text).s;
+ if(LIGHT_LOSS.some(function(w){return src.indexOf(' '+w+' ')>=0;}))return true;
+ return hits.some(function(h){return /^my \w+ passed$/.test(h.t)||/^(lost my|miss my|missing my) /.test(h.t);});}
+function srcAngle(text,asked,o){
+ o=o||{}; var t=String(text||'');
+ if(!t.trim()||o.prevAsked||o.upset||o.passed||srcSafe(t))return null;
+ var dims=srcDims(t), p=parseStory(t), light=p.light||[], src=normMap(t).s;
+ var weights=p.hits.filter(function(h){return h.band&&h.band!=='coherent';}).length;
+ var loss=srcAngleLoss(t,p.hits), a=(asked||[]).filter(function(k){return SRC_ANGLE_DIM[k]!==undefined;});
+ var family=LEXKIN.some(function(k){return src.indexOf(' '+k+' ')>=0;})||/ (family|parents|siblings) /.test(src);
+ var sp=srcSpot(t), who=o.who||(sp&&sp.kind==='who'?sp.words.toLowerCase():'');
+ var word=o.word||(light[0]&&light[0].t)||((p.hits.filter(function(h){return h.kind==='word';})[0]||{}).t)||'';
+ function fits(k){
+  if(loss&&(k==='joy'||k==='opposite'))return false;
+  if(k==='body'&&!o.bodyReady)return false;
+  if(k==='family'&&!family)return false;
+  if(k==='words'&&!word)return false;
+  return true;}
+ var openDims=dims.open.length?dims.open:SRC_DIM_ORDER;
+ var pool=SRC_ANGLE_ORDER.filter(function(k){
+  if(!fits(k))return false;
+  var d=SRC_ANGLE_DIM[k];
+  return !d.length||d.some(function(x){return openDims.indexOf(x)>=0;});});
+ if(!pool.length)pool=SRC_ANGLE_ORDER.filter(fits);
+ var jump=[];
+ if(light.length)jump.push(light.some(function(i){return i.over;})?'contrast':'joy');
+ else if(weights>=3)jump.push('opposite','joy');
+ var last=a[a.length-1];
+ var fresh=pool.filter(function(k){return a.indexOf(k)<0;});
+ var stale=pool.filter(function(k){return a.indexOf(k)>=0;})
+  .sort(function(x,y){return a.lastIndexOf(x)-a.lastIndexOf(y);});
+ var line=jump.filter(function(k){return pool.indexOf(k)>=0||k==='contrast'&&fits(k);})
+  .concat(fresh,stale);
+ var seen={}, pick=null;
+ for(var i=0;i<line.length;i++){
+  var k=line[i]; if(seen[k])continue; seen[k]=1;
+  if(k===last&&line.some(function(x){return x!==last;}))continue;
+  if(k===last)continue;
+  pick=k;break;}
+ if(!pick)return null;
+ var uses=a.filter(function(k){return k===pick;}).length, tp=SRC_ANGLE_TOPIC[pick];
+ var ok=tp.filter(function(x){return (x.indexOf('{who}')<0||who)&&(x.indexOf('{word}')<0||word);});
+ var topic=(ok[uses%ok.length]||tp[0]).replace('{who}',who).replace('{word}',word);
+ return {angle:pick, dim:SRC_ANGLE_DIM[pick][0]||null, topic:topic};}
 
 /* ============================================================
    WHAT SOURCE AI ASKED, KEPT WITH THE ENTRY, 20.H5. Every Source AI state
@@ -55710,10 +56054,24 @@ function srcModelMonth(ms){var d=new Date(ms); return d.getUTCFullYear()*12+d.ge
    device that has spent its month stops asking and says why, instead of
    sending a turn every time only to be refused. A new month is a new
    budget: what the device remembers about last month says nothing. */
-function srcModelCapped(b,month){
- return !!b&&b.month===month&&typeof b.left==='number'&&b.left<=0;}
-function srcModelBudget(month,left){
- return {month:month, left:Math.max(0,Math.floor(+left||0))};}
+/* A STORED ZERO EXPIRES, AND ONE FROM BEFORE THIS BUILD IS NOT READ. The
+   device used to keep {month, left:0} until the month turned and never ask
+   the server again, so when the server's cap was raised (300 to 1200 per
+   device) everyone who had already hit the old one heard the stock lines
+   until 1 January, which is the robotic voice the owner reported. A zero
+   now holds for ten minutes (SRC_MODEL_ZERO_MS, stamped in `at`), then the
+   next turn is sent as the one probe: refused, it stores a fresh zero with
+   a new stamp; answered, the answer's own count replaces it. `v` is the
+   shape's version, so a zero written before the stamp existed carries no
+   `v` and is ignored outright. `now` is optional so a caller that only
+   asks about the month still gets the month's answer. */
+var SRC_MODEL_BUDGET_V=2, SRC_MODEL_ZERO_MS=600000;
+function srcModelCapped(b,month,now){
+ if(!b||b.v!==SRC_MODEL_BUDGET_V||b.month!==month||typeof b.left!=='number'||b.left>0)return false;
+ if(now==null)return true;
+ return typeof b.at==='number'&&now-b.at>=0&&now-b.at<SRC_MODEL_ZERO_MS;}
+function srcModelBudget(month,left,at){
+ return {v:SRC_MODEL_BUDGET_V, month:month, left:Math.max(0,Math.floor(+left||0)), at:at==null?0:+at};}
 
 /* A YES IS A YES TO A NAMED COMPANY. The consent sentence names who receives
    the words (the server says, GET /v1/talk), and if the owner later moves to
@@ -55780,6 +56138,123 @@ function srcModelConsent(stored,by,enabled){
    its own). Answers true only on an unambiguous yes to both. */
 function srcModelConsentSession(stored,by,enabled){
  return srcModelConsent(stored,by,enabled)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
+
+/* THE PERSON BRIEF, 22 December, the owner (mayday): "Why is the intelligence
+   not hooked up to my data? Why can it not communicate to me about me?" The
+   model was handed the turn and a few lines and nothing of the person, so it
+   could only ask. This builds the brief the server's top level `brief` field
+   takes (reboot-os talk.js, a string of at most SRC_BRIEF_MAX characters),
+   rebuilt on every turn from what the page hands in, plain sentences and no
+   record, no journal text and no name: every string goes through
+   srcModelStrip first, the same strip the turn gets, so a name, an email, a
+   long number or an id shape is a bracket before it leaves.
+
+   o holds words the page already reads where it reads them, each optional:
+     cq (a whole number once every law is in, else null), band, laws (the
+     lowest, by name), feelings (heaviest first), places (seats, plain),
+     becoming, mask (a real pick only), releasing (avWhySay's sentence),
+     lastRelease, practice (the streak and today), ritual, stack, topic
+     (what the last entry was about, never its words), change (one this week).
+   The order below is the order they are kept in when the brief must be cut:
+   the tail goes first, so the CQ and the lowest laws are the last to leave.
+
+   skip is the list of keys the last reply already used. One remembered thing
+   per reply, ruled 22 December, never the same thing two turns running
+   unless he asks: a key in skip is left out, and the page passes none on a
+   turn where the person's own words name it again. srcBriefSaid reads which
+   keys a reply used, off the words each part carries, so the next turn can
+   skip them. Answers {text, parts:[{k,w,t}], chars} or null when nothing is
+   known, which is a blank profile: nothing is sent, and a blank profile is
+   never described. Pure. */
+var SRC_BRIEF_MAX=1200;
+/* a part cut at the last whole sentence that fits, else at a word, else not
+   at all: a half sentence is never sent as if it were a whole one */
+function srcModelFit(t,max){
+ t=String(t==null?'':t).replace(/\s+/g,' ').trim();
+ if(t.length<=max)return t;
+ var cut=t.slice(0,max), i=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('! '),cut.lastIndexOf('? '));
+ if(i>0)return cut.slice(0,i+1);
+ i=cut.lastIndexOf(' ');
+ return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
+var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
+var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','stack','change','topic'];
+/* 'recent' (the excerpts) is appended after these, below */
+function srcBriefList(a){
+ var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
+ return o.length<2?o.join(''):o.slice(0,-1).join(', ')+' and '+o[o.length-1];}
+/* an entry excerpt, cut at a word, no ellipsis, whitespace folded */
+function srcBriefCut(t,max){
+ t=String(t==null?'':t).replace(/\s+/g,' ').trim();
+ if(t.length<=max)return t;
+ var c=t.slice(0,max),i=c.lastIndexOf(' ');
+ return (i>0?c.slice(0,i):c).replace(/[\s,;:.]+$/,'');}
+function srcPersonBrief(o,who,skip){
+ o=o||{}; skip=Array.isArray(skip)?skip:[];
+ var cl=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text,max||200);};
+ var list=function(a,n){return (Array.isArray(a)?a:[]).map(function(x){return cl(x,60);}).filter(Boolean).slice(0,n);};
+ var laws=list(o.laws,3), feel=list(o.feelings,3), places=list(o.places,2), P={};
+ var band=cl(o.band,40);
+ if(typeof o.cq==='number'&&isFinite(o.cq)&&o.cq>=0&&o.cq<=100)
+  P.cq={w:[band].filter(Boolean),t:'Their CQ is '+Math.round(o.cq)+' of 100'+(band?', the band called '+band:'')+'.'};
+ else if(o.cq===null&&o.answering)P.cq={w:[],t:'They have not answered every law yet, so there is no CQ figure to speak of.'};
+ if(laws.length)P.laws={w:laws,t:'Lowest laws: '+laws.join(', ')+'.'};
+ if(feel.length||places.length)P.feel={w:feel.concat(places),
+  t:(feel.length?'Heaviest feelings: '+feel.join(', then ')+(places.length?', mostly at '+srcBriefList(places):''):'Most of the charge sits at '+srcBriefList(places))+'.'};
+ var be=cl(o.becoming,100).replace(/[.\s]+$/,''); if(be)P.avatar={w:[be],t:'Avatar: becoming '+be+'.'};
+ var mk=cl(o.mask,40); if(mk)P.mask={w:[mk],t:'The mask they wear most is '+mk+'.'};
+ var rl=cl(o.releasing,200); if(rl)P.rel={w:[],t:rl.replace(/^First, because /,'Their avatar releases first because ').replace(/\byour\b/g,'their').replace(/\byou tagged\b/g,'they tagged').replace(/\bwho you are\b/g,'who they are').replace(/[.\s]*$/,'.')};
+ var ls=cl(o.lastRelease,80); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
+ var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
+ var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
+ var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
+ var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
+ var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
+ /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
+    newest first, about 200 characters each, name taken out like everything
+    else, a held (safety) entry never. They go last and shrink first: when the
+    rest leaves less than the three need, each excerpt is cut shorter, then
+    the oldest drops, so the figures above them are never the cost. The page
+    hands none when the person said no to past entries. */
+ var ex=(Array.isArray(o.excerpts)?o.excerpts:[]).filter(function(t){
+   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
+ var parts=[], used=SRC_BRIEF_LEAD.length;
+ SRC_BRIEF_ORDER.forEach(function(k){
+  if(!P[k]||skip.indexOf(k)>=0)return;
+  var t=P[k].t;
+  if(used+1+t.length>SRC_BRIEF_MAX)return;
+  used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
+ if(ex.length&&skip.indexOf('recent')<0){
+  var head=' Their latest entries, newest first, in their own words: ', left=SRC_BRIEF_MAX-used-head.length-1;
+  for(var n=ex.length;n>0;n--){
+   var each=Math.min(200,Math.floor((left-(n-1)*3)/n)-2);
+   if(each<40)continue;
+   var q=ex.slice(0,n).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,each)+'\u201d';}).filter(function(x){return x.length>2;});
+   if(!q.length)break;
+   var tx=head.trim()+' '+q.join(' ');
+   parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
+ if(!parts.length)return null;
+ return {text:SRC_BRIEF_LEAD+' '+parts.map(function(x){return x.t;}).join(' '), parts:parts, chars:used};}
+/* which parts a reply used: a part is used when the reply says one of its own
+   words (a law, a feeling, a mask, a topic). A part with no words of its own
+   (the CQ, the practice) is read by its figure or its leading noun. */
+function srcBriefSaid(line,brief){
+ var l=' '+String(line==null?'':line).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ')+' ';
+ var lead={cq:'cq',practice:'practice',stack:'archetype',change:'this week',rel:'releasing'};
+ return ((brief&&brief.parts)||[]).filter(function(x){
+  var hit=x.w.some(function(w){var n=w.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ').trim(); return n&&l.indexOf(' '+n+' ')>=0;});
+  return hit||(lead[x.k]&&l.indexOf(' '+lead[x.k]+' ')>=0);}).map(function(x){return x.k;});}
+/* A NUMBER OR A DAY THE REPLY SAYS MUST BE IN THE BRIEF OR IN THE PERSON'S OWN
+   WORDS, 22 December. A model told a person's CQ and last release will round,
+   guess a weekday or invent a count; "You let go of shame on Tuesday" is true
+   only if Tuesday is in what it was shown. Every digit run and every weekday
+   name in the reply is looked up in the brief and the turn text; one that is in
+   neither holds the line. Pure; true when the line may stand. */
+var SRC_DAYS=/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|yesterday|last (?:week|month|night))\b/gi;
+function srcBriefGround(line,brief,said){
+ var l=String(line==null?'':line), src=(String(brief||'')+' '+String(said||'')).toLowerCase();
+ var nums=l.match(/\d+/g)||[], days=(l.match(SRC_DAYS)||[]).map(function(x){return x.toLowerCase();});
+ return nums.every(function(n){return new RegExp('(^|\\D)'+n+'(\\D|$)').test(src);})&&
+  days.every(function(d){return src.indexOf(d)>=0;});}
 
 /* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
    answer in come off; a dash used as punctuation becomes a comma, since this
@@ -62257,7 +62732,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcVoiceSniff:srcVoiceSniff, srcVoiceNarrative:srcVoiceNarrative, srcVoiceChargeCycle:srcVoiceChargeCycle, SRC_TULA_LADDERS:SRC_TULA_LADDERS,
                  srcVoiceGraph:srcVoiceGraph, srcVoiceIntelligence:srcVoiceIntelligence, srcConfirmedStoryAddresses:srcConfirmedStoryAddresses, srcCheckingReflection:srcCheckingReflection, srcCheckingHistory:srcCheckingHistory, srcCheckingReframe:srcCheckingReframe, srcStoryReleaseIntegrity:srcStoryReleaseIntegrity, srcVoiceCanon:srcVoiceCanon, srcVoicePattern:srcVoicePattern, srcVoiceEvidenceBus:srcVoiceEvidenceBus,
                  SRC_DIM_ORDER:SRC_DIM_ORDER, SRC_DIM_CUE:SRC_DIM_CUE, SRC_DO:SRC_DO,
-                 srcDims:srcDims, srcNext:srcNext,
+                 srcDims:srcDims, srcNext:srcNext, srcAngle:srcAngle, SRC_ANGLE_TOPIC:SRC_ANGLE_TOPIC, storyLight:storyLight, LEXLIGHT:LEXLIGHT,
                  srcPlaceSaid:srcPlaceSaid, SRC_PICTURE:SRC_PICTURE, srcPicture:srcPicture, srcPlaceReady:srcPlaceReady, srcPlaceMoves:srcPlaceMoves,
                  SRC_BEHAVE:SRC_BEHAVE, SRC_BEHAVE_ORDER:SRC_BEHAVE_ORDER, SRC_BEHAVE_DIM:SRC_BEHAVE_DIM,
                  SRC_JUDGE:SRC_JUDGE, SRC_JUDGE_FRAME:SRC_JUDGE_FRAME, SRC_JUDGE_STEP:SRC_JUDGE_STEP, srcBehave:srcBehave,
@@ -62290,7 +62765,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
@@ -64390,7 +64865,7 @@ var QR_CUT=['and','but','so','because'];
    trigger would put an identity claim into the line, and "I know" is a stem
    the binder refuses outright */
 var QR_SELF=['am','m','was','feel','felt','be','know'];
-var QR_STEMRE=/(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i;
+var QR_STEMRE=/(?:^|\s)(?:i am|i know|i['’]m letting go|i['’]m releasing)(?:\s|$)/i;
 /* the binder's own tests, qrBindPassReview and qrBindResponse, run here first */
 var QR_PUNCT=/[<>{}\[\]!?;.:]/;
 var QR_URL=/https?\/|www\./;
@@ -66728,17 +67203,6 @@ try{window.__at&&window.__at('engine/relex.js');}catch(e){}
    staged those words are ordinary speech and return null, so a stray "go"
    in a story can never start anything.
 
-   SIX MORE, 22 December, the owner's own list: "What are my releases? Tell
-   me something from the knowledge base. Create a new affirmation. Run an
-   audiobook. Let me tell you a story." releases, know, aff, audio and story
-   are asked the same strict way, and storyend is the one phrase that is read
-   while a story is being told. A STORY TURN IS NEVER MATCHED. ctx.story says
-   the person is telling one, and from then until they stop the only thing
-   this file answers is the end of it, so "release my anger" said inside a
-   story stays story text and cannot open a release. The audio check runs
-   before the quick release one on purpose: "do a release in audio mode" would
-   otherwise be read as a plain quick release and the audio dropped.
-
    No browser. hostfree.py holds it.
    ============================================================ */
 var HUB_MAX_WORDS=16;
@@ -66781,65 +67245,17 @@ var HUB_RITUAL=[
  /^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/];
-
-/* WHAT ARE MY RELEASES. Reads the receipts, writes nothing. */
-var HUB_REL=[
- /^(?:what are|what is|which are|show me|tell me|tell me about|read me|read out|list|name|give me|say)\s+(?:my |the )?(?:last |latest |recent |most recent |past |previous )?(?:one |two |few |couple of )?releases?(?:\s+(?:so far|lately|recently|this week|today|again|please))?$/,
- /^(?:my|the)\s+(?:last |latest |recent |most recent )?releases?$/,
- /^(?:what|which)\s+(?:have i|did i|have we)\s+(?:released|let go of|let go|put down|dropped)(?:\s+(?:so far|lately|recently|this week|today|before))?$/,
- /^(?:how are|how is)\s+my\s+releases?(?:\s+(?:going|doing|been))?$/,
- /^(?:what|anything)\s+(?:did i|have i)\s+(?:release|let go)(?:\s+(?:of\s+)?(?:lately|recently|today|this week|last))?$/,
- /^when\s+(?:was|is)\s+my\s+(?:last|latest|most recent)\s+release$/,
- /^(?:tell me|show me|read me)\s+what\s+i\s+(?:released|let go of|have let go of|have released)(?:\s+(?:lately|recently|so far))?$/];
-/* TELL ME SOMETHING FROM THE KNOWLEDGE BASE. The Wisdom school is the name a
-   person reads, and the old name is still the one they say. The one capture
-   is an optional topic ("about courage"). */
-var HUB_KBW='(?:the |my )?(?:knowledge base|knowledge|wisdom school|wisdom)';
-var HUB_KNOW=[
- new RegExp('^(?:tell|give|show|read|teach|share)(?:\\s+me)?\\s+(?:something|a thing|one thing|a card|a law|a lesson|a fact|an idea|one)\\s+(?:from|out of|in|off)\\s+'+HUB_KBW+'(?:\\s+(?:about|on)\\s+(.+))?$'),
- new RegExp('^(?:tell|give|show|read|teach)\\s+me\\s+(?:something|a thing|a card|a law|one thing)\\s+(?:about|on)\\s+(.+?)\\s+from\\s+'+HUB_KBW+'$'),
- new RegExp('^(?:what does|what do)\\s+'+HUB_KBW+'\\s+(?:say|have|teach)(?:\\s+(?:about|on)\\s+(.+))?$'),
- /^(?:teach me|educate me)(?:\s+something)?(?:\s+(?:about|on)\s+(.+))?$/,
- /^(?:give me|pull|draw|pick|open)\s+(?:me\s+)?(?:a|one)\s+(?:wisdom|knowledge|wisdom school|knowledge base)\s+(?:card|lesson|law)()$/];
-/* CREATE A NEW AFFIRMATION. The capture is the theme, "about courage". */
-var HUB_AFF=[
- /^(?:(?:create|make|write|give|compose|get|build|do|start)\s+(?:me\s+)?)?(?:a\s+|an\s+|one\s+|another\s+)?(?:new\s+|fresh\s+|another\s+|more\s+)?affirmations?\b\s*(.*)$/,
- /^(?:i need|i want|i would like)\s+(?:a|an|one)\s+(?:new\s+)?affirmation\b\s*(.*)$/];
-var HUB_AFF_NOT=/^(?:is|are|was|were|isn't|aren't|doesn't|don't|does|did|do|won't|keep|keeps|feel|feels|sound|sounds|never|always|broke|broken|suck|sucks)\b/;
-/* RUN AN AUDIOBOOK. The only audiobook in the product is a release read
-   aloud, so the capture is the story it is about, the way quick release's is. */
-var HUB_AB=[
- /^(?:(?:do|run|start|begin|play|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?(?:audiobook|audio book)(?:\s+release)?\b\s*(.*)$/,
- /^(?:read|play|say)\s+(?:me\s+)?(?:a |my |the )?(?:quick )?releases?\s+(?:aloud|out loud|to me)\b\s*(.*)$/,
- /^(?:(?:do|run|start|begin|use|switch to|turn on|go to|give me|make)\s+(?:me\s+)?(?:the\s+|an\s+|a\s+)?)?audio\s+(?:mode|release)\b\s*(.*)$/,
- /^(?:do|run|start|make|give me|get me)\s+(?:me\s+)?(?:a |the |my )?(?:quick )?release\s+(?:as an audiobook|as an audio book|in audio(?: mode)?|with audio|with the voice|out loud|aloud)\b\s*(.*)$/];
-/* LET ME TELL YOU A STORY, and the one phrase that ends it */
-var HUB_STORY=[
- /^(?:let me|can i|could i|may i)\s+tell you\s+(?:a story|something|about something|about my day|what happened|a thing|about it)$/,
- /^tell you\s+(?:a story|something|what happened|about my day|about it)$/,
- /^(?:i have|i got|i've got|ive got)\s+(?:a story|something to tell you|something to say|something to share|something on my mind)(?:\s+for you)?$/,
- /^(?:can|could|may) i\s+(?:talk|vent|share|talk to you|vent to you|share something|talk to someone)$/,
- /^(?:story time|here is a story|here is something)$/];
-var HUB_STORYEND=/^(?:stop|that is all|that is it|that is everything|i am done|i'm done|im done|i am finished|i'm finished|done|finished|all done|end|enough|that will do|that is enough|stop talking|stop the story|end the story|i am done talking|i'm done talking|i am through)(?: (?:now|talking|here|for now|please|there))?$/;
-/* ctx is {staged:boolean, story:boolean}. Returns null for anything that is not a request on
+/* ctx is {staged:boolean}. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. */
 function hubIntent(text,ctx){
  ctx=ctx||{};
  var t=hubNorm(text); if(!t)return null;
  if(t.split(' ').length>HUB_MAX_WORDS)return null;
- /* A STORY IS BEING TOLD: only its end is a request, everything else is the story */
- if(ctx.story)return HUB_STORYEND.test(t)?{intent:'storyend',arg:''}:null;
  if(ctx.staged){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
- var i,m;
- for(i=0;i<HUB_AB.length;i++){m=HUB_AB[i].exec(t); if(m){
-  var ab=String(m[1]||'').trim();
-  if(HUB_QR_NOT.test(ab))return null;
-  ab=ab.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
-  return {intent:'audio',arg:ab};}}
- m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
+ var m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
  if(m){
   var rest=String(m[1]||'').trim();
   if(HUB_QR_NOT.test(rest))return null;
@@ -66847,19 +67263,12 @@ function hubIntent(text,ctx){
    .replace(/\s+(?:please|now|today)$/,'').trim();
   return {intent:'qr',arg:rest};}
  if(HUB_AVATAR.test(t))return {intent:'avatar',arg:''};
+ var i;
  for(i=0;i<HUB_HEAVY.length;i++)if(HUB_HEAVY[i].test(t))return {intent:'heaviest',arg:''};
  for(i=0;i<HUB_CHANGED.length;i++)if(HUB_CHANGED[i].test(t))return {intent:'changed',arg:''};
  var s=HUB_SHOW.exec(t);
  if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
  for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
- for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};
- for(i=0;i<HUB_KNOW.length;i++){m=HUB_KNOW[i].exec(t); if(m)return {intent:'know',arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}
- for(i=0;i<HUB_AFF.length;i++){m=HUB_AFF[i].exec(t); if(m){
-  var th=String(m[1]||'').trim();
-  if(HUB_AFF_NOT.test(th))return null;
-  th=th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
-  return {intent:'aff',arg:th};}}
- for(i=0;i<HUB_STORY.length;i++)if(HUB_STORY[i].test(t))return {intent:'story',arg:''};
  return null;}
 /* the feeling names a staged release is about, said as a person would: "fear",
    "fear and shame", "fear, shame and guilt". names is a list of strings. */
@@ -88404,6 +88813,7 @@ function impRender(){
      +' and nothing reaches the line yet. An address shows here once it does.</div>'
    : '<div class="ip-none">You have not written anything yet. '
      +'Whatever you write gets pulled apart and collected here.</div>';
+  h+=impLightHtml();
   host.innerHTML=h;
   impRailPaint(IX,live);
   /* THE FOOT BAR IS #impbar NOW, 2 December, not part of what scrolls here;
@@ -88519,6 +88929,7 @@ function impRender(){
  /* HS sweep: "click a pill to select" told a person how to use the panel.
     The pills are buttons and the two controls beside this are disabled until
     one is pressed, so the empty half of this slot says nothing. */
+ h+=impLightHtml();
  host.innerHTML=h;
  impRailPaint(IX,live);
  /* THE BAR IS #impbar NOW, 2 December, a real fix and not a padding guess
@@ -88627,6 +89038,41 @@ function impWire(){
 
 
 try{window.__at&&window.__at('ui/imprints.js');}catch(e){}
+/* ============================================================
+   THE LIGHT, ON THE IMPRINTS PAGE, 22 December. The bank only ever showed
+   weight, so a person who told a good story saw nothing of it and CQ's own
+   curiosity about the good had no place to land. The engine reads a second
+   list beside the imprints (storyLight, engine/light.js): what was said that
+   was good. This is its read-only display, under the bank: a ring bead and a
+   number for what was heard as light across the committed stories, and a
+   second ring, doubled, for the light that was overdone. Symbol first, and
+   what each one means is on hover and tap (light:bead, light:over in
+   engine/data/gloss.js), never printed beside it.
+
+   It is not a pill and not a pick. Release never offers light, so nothing
+   here is a button and nothing joins IMP_PICK. It is derived from each
+   entry's own text every time the page draws, the way the marks are, so the
+   saved record is unchanged and an older record shows its light too.
+   ============================================================ */
+function impLightCount(){
+ var ents=((typeof CURP!=='undefined'&&CURP&&CURP.story&&CURP.story.entries)||[]), n=0, over=0;
+ ents.forEach(function(e){
+  var t=String((e&&e.text)||''); if(!t||srcSafe(t))return;
+  storyLight(t).forEach(function(l){n++; if(l.over)over++;});});
+ return {n:n, over:over};}
+function impLightRing(r,dbl){
+ return '<svg class="oi" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
+  +'<circle cx="12" cy="12" r="'+r+'"/>'+(dbl?'<circle cx="12" cy="12" r="4"/>':'')+'</svg>';}
+function impLightHtml(){
+ var c=impLightCount(); if(!c.n)return '';
+ var chip=function(term,ring,n){
+  return '<span class="ip-lt"'+unpAttr(term)+' style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid currentColor;border-radius:999px">'
+   +ring+'<b>'+n+'</b></span>';};
+ return '<div class="ip-light" data-say="value" style="display:flex;justify-content:center;gap:12px;padding:16px 0 8px">'
+  +chip('light:bead',impLightRing(8,false),c.n)
+  +(c.over?chip('light:over',impLightRing(8,true),c.over):'')+'</div>';}
+
+try{window.__at&&window.__at('ui/lightui.js');}catch(e){}
 /* ============================================================
    THE STORY PAGE IS THREE COLUMNS NOW, AND THE RIGHT RAIL STEPS ASIDE.
 
@@ -92900,7 +93346,7 @@ function srcChatNote(cur){
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
- generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false,
+ generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false, briefReady:false,
  reasons:{},routes:{},quiet:[]};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
@@ -93070,7 +93516,7 @@ function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SR
 function srcModelStored(){return SRC_MODEL.page||srcModelDefaultGrant(SRC_MODEL.by)||null;}
 function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
 function srcModelCappedNow(){
- return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}
+ return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()),Date.now());}
 function srcModelTell(k,line,why){
  if(SRC_MODEL.told[k])return; SRC_MODEL.told[k]=1;
  /* A FRIEND DOES NOT PRINT ITS PLUMBING, 21 December, the owner's order
@@ -93137,7 +93583,7 @@ function srcModelProbe(force){
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
   SRC_MODEL.v2ready=!!r.v2ready;
-   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;
+   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.briefReady=!!r.briefReady;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -93337,6 +93783,58 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
 var SRC_FRIEND_NEUTRAL='Tell me more.';
+/* THE NEUTRAL LINE, FROM WHAT IS KNOWN, 22 December (AI director). "Tell me
+   more." was the line every held reply fell back to, and a person whose reply
+   was held heard the same four words the model had just been refused for. When
+   the brief names a heaviest feeling, or the sniffer's hint names a topic with
+   no name in it, the line is built from that and still read through the same
+   door (srcLineOk); with neither, or if the built line does not pass, it is
+   the old one. */
+function srcFriendNeutral(ticket,ctx){
+ var f=ticket&&ticket.brief&&ticket.brief.parts.filter(function(x){return x.k==='feel';})[0], w=f&&f.w&&f.w[0];
+ var h=ticket&&ticket.hint, line='';
+ if(w)line='What\u2019s been going on with the '+w.toLowerCase()+'?';
+ else if(h&&h.indexOf(':')<0&&h.indexOf('[')<0)line='Tell me about '+h+'.';
+ return line&&srcLineOk(line,ctx)?line:SRC_FRIEND_NEUTRAL;}
+/* WHAT THE MODEL KNOWS OF THE PERSON, 22 December, the owner (mayday). Read
+   where the rest of the app reads each thing, one place each, every read in its
+   own try so one that fails drops its sentence and never the turn. Nothing is
+   built for a blank profile (r.unread) or the safety door; a worked example
+   is read and never written, so a demonstration can be talked with. And the entries' topic only while srcHistoryEntries answers,
+   which is empty on the person's own no to past entries. Words only reach the
+   server through srcPersonBrief (engine/srcmodel.js), name taken out. */
+var SRC_BRIEF_LAST=null, SRC_BRIEF_USED=[];
+function srcPersonBriefNow(who,userText){
+ var r=null,o={};
+ try{r=compute();}catch(e){return null;}
+ if(!r||r.unread||(typeof stSafe==='function'&&stSafe()))return null;
+ var T=function(f){try{f();}catch(e){}}, seat=function(b){return (typeof AV_THE==='object'&&AV_THE[b])||'';};
+ T(function(){var v=cqFigure(r);o.cq=v;o.answering=v===null;if(v!==null&&r.tier)o.band=r.tier;});
+ T(function(){o.laws=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(a)-lawNow(b);}).slice(0,3);});
+ T(function(){o.feelings=Object.keys(S.charge||{}).filter(function(k){return S.charge[k]>0;}).sort(function(a,b){return S.charge[b]-S.charge[a];}).slice(0,3);});
+ T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0;}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
+ T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
+ /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
+ T(function(){var v=CURP.ui&&CURP.ui.chmask;if(MASKS_READ.some(function(m){return m.nm===v;}))o.mask=v;});
+ T(function(){var q=avQueueAll()[0];if(q)o.releasing=avWhySay(avWhyNow(q));});
+ T(function(){var rows=(rcptRead().rows||[]).filter(function(x){return x&&!x.undone&&x.t;}),x=rows[rows.length-1];
+  if(!x)return; var d=Math.floor((Date.now()-new Date(x.t).getTime())/864e5), n=BY[x.addr];
+  var when=d<=0?'today':d===1?'yesterday':d<7?new Date(x.t).toLocaleDateString('en-US',{weekday:'long'}):'more than a week ago';
+  o.lastRelease=when+(n&&n.k?', '+avTagNm(n.k).toLowerCase():'');});
+ T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
+  o.practice=(k.run===1?'one day so far':k.run+' days running')+', today '+(k.last===k.today?'done':'not done');});
+ T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
+ T(function(){var t=sumTalkStack();if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
+ T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160;})[0];if(c)o.change=c.text;});
+ T(function(){o.excerpts=srcHistoryEntries().slice(-3).reverse().map(function(e){return e&&e.text;}).filter(Boolean);});
+ T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;
+  if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
+ /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
+ var skip=SRC_BRIEF_USED.slice(), prev=SRC_BRIEF_LAST;
+ SRC_BRIEF_LAST=srcPersonBrief(o,who,[]);
+ if(skip.length&&prev){var again=srcBriefSaid(userText,prev)||[];skip=skip.filter(function(k){return again.indexOf(k)<0;});
+  if(/\b(again|remind me|what do you know|you said)\b/i.test(String(userText||'')))skip=[];}
+ return skip.length?srcPersonBrief(o,who,skip):SRC_BRIEF_LAST;}
 /* THE HINT IS A TOPIC, NOT A SENTENCE, 21 December. The owner's recording of
    a spoken conversation: on 3 of 7 turns the model was handed the app's own
    line, "What did you do?", and said it, including straight after the
@@ -93368,12 +93866,17 @@ function srcModelTopic(cur,plan,text,turn,who){
  if(!upset){
   var conv=srcConvText(), ready=null;
   try{ready=turn&&turn.seat?srcPlaceReady(srcLedgerNow(),conv,turn.seat,{passed:SRC_PASSED}):null;}catch(e){}
-  if(ready&&ready.ok)topic='where they feel it in their body';
+  if(ready&&ready.ok){topic='where they feel it in their body'; SRC_DK.push('a:body');}
   else{
-   var k=srcNext(srcDims(conv),SRC_DK,['trigger','behaviour','goal']);
-   if(k){SRC_DK.push(k); topic=SRC_TOPIC_OF[k]||'';
+   /* THE ANGLE, 22 December (engine/sourceai.js srcAngle): srcNext offered three
+      dimensions in one fixed order, so every story got the same three topics
+      and none about the good. srcAngle reads all nine, never repeats the side it
+      came from, and goes to the joy when something good was said. The angles
+      asked are kept in SRC_DK as 'a:name', which srcNext's own novelty ignores. */
+   var ang=srcAngle(conv,SRC_DK.filter(function(x){return String(x).indexOf('a:')===0;}).map(function(x){return x.slice(2);}),{passed:SRC_PASSED});
+   if(ang){SRC_DK.push('a:'+ang.angle); topic=ang.topic;
     var sp=srcSpot(t)||srcSpot(conv);
-    if(topic&&sp&&sp.kind==='who')topic=sp.words.toLowerCase()+': '+topic;}}}
+    if(topic&&ang.angle!=='person'&&sp&&sp.kind==='who')topic=sp.words.toLowerCase()+': '+topic;}}}
  cur.hintTopic=topic?srcModelStrip(topic,who).text:'';
  return cur.hintTopic;}
 /* THE STOCK OPENER IS CUT IN CODE, 22 December. The owner's second recording
@@ -93473,10 +93976,16 @@ function srcModelAsk(cur,kind,turn,plan,tries){
      local counters, so it is unique for as long as an answer could still
      land and says nothing about who asked. */
   if(SRC_MODEL.claimsReady)ticket.claims={claimsRevision:SRC_TALK_CLAIMS_REVISION,turnId:'turn-'+mt+'-'+ticket.generation,evidence:evidence.ids};}
+ /* THE PERSON BRIEF, only on a server that names it, under the session yes,
+    rebuilt this turn. None on a blank profile, an example or the safety door. */
+ ticket.brief=null;
+ if(SRC_MODEL.briefReady&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by)){
+  try{ticket.brief=srcPersonBriefNow(who,sent.text);}catch(e){ticket.brief=null;}}
+ ticket.briefText=ticket.brief?ticket.brief.text:'';
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcPrevAsked(cur)):
-  authTalk(sent.text,kind,controller.signal,ticket.by);
+  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcPrevAsked(cur),ticket.briefText):
+  authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
  if(recovery&&useV2&&ST_WANT_LISTEN&&!STV.typed&&!srcVoiceWhyNot())
@@ -93508,8 +94017,8 @@ function srcModelLand(ticket,mt,r){
     old bound: later turns are cut to it before they go (srcModelAsk) */
  if(!r.ok&&SRC_MODEL_WIRE>600&&String(ticket.sent||'').length>600&&!/^(?:cap|off|provider-changed|cancelled|timeout|net)$/.test(r.code||''))SRC_MODEL_WIRE=600;
  if(!r.ok)srcModelReason(r.code==='invalid_schema'?'invalid_schema':r.code==='cap'?'cap':fail.k);
- if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
- if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
+ if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left,Date.now()));
+ if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0,Date.now())); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
  else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false;SRC_MODEL.state='configured-off';srcModelTell('off',SRC_MODEL_SAY.off);}
  else if(!r.ok&&r.code==='provider-changed'){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
@@ -93532,10 +94041,16 @@ function srcModelLand(ticket,mt,r){
  var line=r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(r.ok&&!line){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
  var fctx=srcTalkCtx({kind:'friend'});
+ /* the brief is what the model was shown, so it is what a true personal line
+    may rest on: "You let go of shame on Tuesday" was cut by srcFriendCut and
+    turned into the neutral line because Tuesday and shame were in no entry.
+    A number or a day in neither the brief nor his words still holds it. */
+ if(ticket.briefText)fctx.text+='\n'+ticket.briefText;
  if(line&&current){
   var kept=srcFriendCut(srcStockCut(line),fctx.text);
-  if(kept&&!stSafe()&&srcLineOk(kept,fctx)){
+  if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,'',fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
+   if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
    srcModelReason('accepted');}
   else{
    srcModelReason('safety_hold'); srcModelTell('held',SRC_MODEL_SAY.held);
@@ -93544,7 +94059,7 @@ function srcModelLand(ticket,mt,r){
       the one neutral line that stands anyway when the second reply is held
       too. The neutral line plays at once now. ticket.tries and retry are
       still carried, nothing else reads them. */
-   row.tq=row.q; row.q=SRC_FRIEND_NEUTRAL; row.mq=SRC_FRIEND_NEUTRAL; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
+   row.tq=row.q; var nl=srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
  srcTimingMark('lineChecked',ticket.timing);
  if(row.q)srcTimingMark('approvedText',ticket.timing);
@@ -104288,23 +104803,29 @@ var AV_CSS=[
  '.avq-t i{font-style:normal;font-size:12.5px;color:var(--mid)}',
  /* PURPOSE, round RB, S3: the figure is the art and takes the left, the
     fields are text and take the right, the house rule for a centre column */
- '.avp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,1fr);gap:28px;align-items:start;margin-top:8px}',
- '.avp-art{min-width:0;display:flex;justify-content:center}',
- '.avp-fig{width:100%;max-width:600px;height:auto;overflow:visible}',
+ '.avp{display:block;height:100%;margin:0}',
+ '.avp-art{min-width:0;height:100%;display:flex;justify-content:center;align-items:center;padding:12px;box-sizing:border-box}',
+ '.avp-fig{width:100%;height:100%;max-width:none;overflow:visible}',
  '.avp-trk{fill:none;stroke:var(--edge-2);stroke-width:10;stroke-linecap:round;opacity:.55}',
  '.avp-hit{fill:none;stroke:transparent;stroke-width:44;cursor:pointer;pointer-events:stroke}',
  '.avp-side{cursor:pointer;outline:none}',
- '.avp-side.on .avp-trk{stroke:var(--accent);opacity:.4}',
+ '.avp-trk,.avp-tri,.avp-cn,.avp-tk{transition:stroke var(--m-panel) var(--m-ease-open),stroke-width var(--m-panel) var(--m-ease-open),fill var(--m-panel) var(--m-ease-open),opacity var(--m-panel) var(--m-ease-open)}',
+ '.avp-side.on .avp-trk{stroke:var(--accent);stroke-width:14;opacity:.85}',
+ '.avp-tri,.avp-cg{cursor:pointer;outline:none}',
+ '.avp-tri.on{stroke-width:4;fill:color-mix(in srgb,var(--c) 22%,transparent)}',
+ '.avp-cg.on .avp-cn{stroke:var(--c);stroke-width:4;stroke-dasharray:none;fill:color-mix(in srgb,var(--c) 30%,var(--panel))}',
+ '.avp-tri:focus-visible,.avp-cg:focus-visible{stroke:var(--ink)}',
+ '.avp-ch{fill:transparent;stroke:none;pointer-events:all}',
  '.avp-side:focus-visible .avp-trk{stroke:var(--ink);opacity:.6}',
  '.avp-tk{fill:var(--panel);stroke:var(--dim);stroke-width:1.6;stroke-dasharray:2 2.4}',
  '.avp-tk.lit{stroke:var(--accent);stroke-width:2.6;stroke-dasharray:none}',
- '.avp-sl{font-size:15px;fill:var(--mid);font-family:var(--sans)}',
+ '.avp-sl{font-size:13px;fill:var(--mid);font-family:var(--sans)}',
  '.avp-side.on .avp-sl{fill:var(--ink);font-weight:600}',
  '.avp-tri{fill:color-mix(in srgb,var(--c) 7%,transparent);stroke:var(--c);stroke-width:1.8;stroke-linejoin:round}',
  '.avp-cn{fill:var(--panel);stroke:var(--dim);stroke-width:1.6;stroke-dasharray:2.4 2.4}',
  '.avp-cn.lit{stroke:var(--c);stroke-width:2.6;stroke-dasharray:none}',
- '.avp-vl{font-size:14px;fill:var(--c);font-family:var(--sans);font-weight:500}',
- '.avp-cl{font-size:13px;fill:var(--c);font-family:var(--sans);font-weight:600;letter-spacing:.02em}',
+ '.avp-vl{font-size:12px;fill:var(--c);font-family:var(--sans);font-weight:500}',
+ '.avp-cl{font-size:12px;fill:var(--c);font-family:var(--sans);font-weight:600;letter-spacing:.02em}',
  '.avp-btw{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:3 4;fill:none}',
  '.avp-col{min-width:0;display:flex;flex-direction:column;gap:16px}',
  '.avp-note{margin:0;font-size:14px;color:var(--dim)}',
@@ -104326,7 +104847,7 @@ var AV_CSS=[
  '.avp-sb.av-on{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}',
  '.avp-say{margin:0;font-size:14px;color:var(--mid)}',
  '.avp-say b{color:var(--ink);font-weight:600;margin-right:4px}',
- '@media (max-width:1100px){.avp{grid-template-columns:minmax(0,1fr)}.avp-fig{max-width:520px}}',
+ '@media (max-width:1100px){.avp{height:auto}.avp-art{height:auto}.avp-fig{height:auto;max-width:520px}}',
  '@media (max-width:600px){.avi{justify-content:flex-start}.avi-ed{grid-template-columns:minmax(0,1fr)}.avp-sl{font-size:17px}.avp-vl{font-size:16px}}'].join('\n');
 function avCss(){
  if(document.getElementById('avs-css'))return;
@@ -104351,22 +104872,9 @@ function avCss(){
    their own writes (avIdBind), so they moved to the right rail, at the head
    of Release and of Become (avRailPaint), and nothing else does them. */
 function avHead(st){
- /* THE STAGE'S LONE SWITCH IS GONE FROM THE AVATAR, 20 December (S5): Questions and
-    Boundary are the left rail's two tiles. Boundary has no rails (head.html), so
-    on that view the pressed Boundary pill stays as the way back. */
- if(AV.sub!=='purpose')return '';
- var h='<header class="av-hd avs-top avs-hd1">'
-  +'<div class="avs-subs" role="group" aria-label="Avatar">'
-  +avSubsPill().map(function(s){var on=AV.sub===s[0];
-   return '<button type="button" class="avs-sb'+(on?' av-on':'')+'" aria-pressed="'+on+'" data-avsub="'+s[0]+'" aria-label="'+s[1]+'"'
-    +' data-tip-t="'+s[1]+'">'
-    +(s[0]==='harm'&&typeof avhGlyphNow==='function'?avSvg(avhGlyphNow(st),'avs-sbi')
-     :AV_SUBIC[s[0]]?avSvg(AV_SUBIC[s[0]],'avs-sbi'):'')+'<span>'+s[1]+'</span></button>';}).join('')
-  +'</div></header>';
- /* THE TAG SUMMARY LEFT THIS HEADER FOR THE RIGHT RAIL, 6 December: it is
-    the whole avatar's tags added up, which is summary information, and his
-    split puts summary on the right (avSumPaint). */
- return h;}
+ /* 22 DECEMBER, owner ruling: Avatar modes. Boundary is a mode of the left rail now (Avatar, Boundary, Refine CQ), so the
+    centre holds the drawing alone and no pill row stands over it; the Boundary tile is the way back. */
+ return '';}
 /* ============================================================
    THE LEFT RAIL, AVATAR S5 and M1, 20 December. Two tiles across the top,
    Questions and Boundary, then Whole and the seven points, crown first.
@@ -104520,18 +105028,18 @@ function avTileOn(k){
  return k==='questions'?iq:k==='avatar'?(AV.sub==='becoming'&&!iq&&!!AV.whole):AV.sub==='purpose';}
 /* the tiles' pressed state, written onto the tiles that are there: a centre swap (avSub) never repaints the rail */
 function avTilesSync(){
+ avRailMode();
  document.querySelectorAll('#avrail [data-avtile]').forEach(function(b){
   var on=avTileOn(b.getAttribute('data-avtile'));
   b.classList.toggle('avr-on',on); b.setAttribute('aria-pressed',String(on));});}
 function avRailHTML(st){
- var iq=AV.sub==='becoming'&&AV.face==='iq', sel=AV.whole?'whole':st.seat;
+ var sel=AV.whole?'whole':st.seat;
  var h='<div class="avr-tiles" role="group" aria-label="Avatar">'+AV_TILES.map(function(t){
   var on=avTileOn(t.k);
   return '<button type="button" class="avr-tile'+(on?' avr-on':'')+'" aria-pressed="'+on+'" data-avtile="'+t.k+'"'
    +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&avqWaiting(st)?' data-avq="wait"':'')
    +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
- if(iq)return h+'<aside class="avm avm-iq">'+avDilHTML()+'<div id="avqslot"></div></aside>';
  var off=avrOff(st);
  return h+avLaysRailHTML()+'<div class="avr-seats">'+avRailRow(st,'whole',sel,off)
   +AV_AREAS.map(function(A){return avRailRow(st,A.b,sel,off);}).join('')+'</div>';}
@@ -104550,6 +105058,7 @@ function avSeatsPaint(st){
  el.querySelectorAll('[data-avlay]').forEach(function(b){var L=AV_LAYERS.filter(function(x){return x.k===b.getAttribute('data-avlay');})[0];
   if(typeof lockApply==='function'&&!(L&&L.open))lockApply(b,b.getAttribute('data-avlay'),{corner:true});});
  if(!el._w){el._w=1; el.addEventListener('click',avRailClick);}
+ avRailMode();
  avShowIntake();}
 /* BATCH A, 21 December, owner: "have my team review the interactions between the drop down. Add some animation, ease
    in and out... AAA quality animation." A dropdown opens on --m-open and the house ease out (height and opacity, the
@@ -104937,7 +105446,8 @@ function avsPanePaint(){
  var st=avState();
  /* BATCH A: a press on Whole or on a point changes what the right panel reads, so the old reading fades out under the
     new one (--m-panel). Only a change of selection or of page moves; a repaint of the same reading does not. */
- var xk=(AV.whole||!st.seat?'whole':st.seat)+'|'+AVS.pg, old=null;
+ var bnd=(AV.sub==='purpose'&&AV.bpart)?avBndRead(AV.bpart):'';
+ var xk=(AV.whole||!st.seat?'whole':st.seat)+'|'+AVS.pg+(bnd?'|'+AV.bpart:''), old=null;
  /* a crossfade still running is cancelled, never nested under the next one */
  [].slice.call(host.children).forEach(function(c){if(c.classList&&c.classList.contains('avs-xo'))host.removeChild(c);});
  if(AVS.xk!==undefined&&AVS.xk!==xk&&host.firstChild&&host.querySelector('.avs-id')){
@@ -104945,7 +105455,7 @@ function avsPanePaint(){
   while(host.firstChild)old.appendChild(host.firstChild);
   old.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id');});}
  AVS.xk=xk;
- host.innerHTML=avsSumHTML(st);
+ host.innerHTML=bnd||avsSumHTML(st);
  host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avsPanePaint();};});
  host.querySelectorAll('[data-avcard]').forEach(function(b){b.onclick=function(){avsCardOpen(+b.dataset.avcard);};});
  /* THE DOOR STARTS THE CONVERSATION, 21 December: no questions face and no pop-up, the CQ ring's own press (cqTalkPress, ui/stksay.js) */
@@ -105062,7 +105572,7 @@ function renderAvatar(only){
  var who=S.who+'|'+(CURP&&CURP.id);
  if(AV.who!==who){AV.who=who; AV.arch=null; AV.trace=null; AV.q=null; AV.seat=null; AV.whole=true; AV.graphOpen=false;
   AV.ask={}; AV.drafts={}; AV.edit=null; AV.tag=null; AV.tagOpen=false; AV.tagQ='';
-  AV.idEdit=false; AV.shedEdit=false; AV.side=null; AV.said={}; AV.quiet={}; AV.no={}; AVF.open=false; AV.drill=null;
+  AV.idEdit=false; AV.shedEdit=false; AV.side=null; AV.bpart=null; AV.said={}; AV.quiet={}; AV.no={}; AVF.open=false; AV.drill=null;
   AV.rail='rel'; AV.pane='fig';
   /* the saboteur picked in the Mask section is one person's too */
   if(typeof AVMK!=='undefined'){AVMK.sab=null; AVMK.hov=null;}
@@ -105073,6 +105583,10 @@ function renderAvatar(only){
  var st=avState(), h='<div class="av">'+avHead(st);
  if(AV.sub==='becoming'){
   h+=avHero(st);
+  /* 22 DECEMBER, owner ruling: Avatar modes. Refine CQ leaves the left rail with only its three tiles, so the situations and the
+     intake host that stood in the rail stand here, in the centre, in #avcq: the container the conversation and the answers
+     list mount into (#avqslot is the answers list the intake draws into). */
+  if(AV.face==='iq')h+='<aside id="avcq" class="avm avm-iq avcq">'+avDilHTML()+'<div id="avqslot"></div></aside>';
   /* CYCLES, RITUALS AND RUNNING ARE OFF THIS PAGE, 21 November, his words on
      the avatar system: as real a priority as the ritual, and these three
      cards were superseded and stale per the board's own tracking. Nothing
@@ -105115,6 +105629,7 @@ function renderAvatar(only){
  else avSeatsPaint(st);
  AV.sig=avSig();
  avBind(host,st);
+ avRailMode();
  /* the figure is moved into the fresh ring's slot after the paint, and the
     three rail sections read the same state the stage was drawn from: the
     point and the mask on the left, the summary on the right */
@@ -105406,7 +105921,7 @@ function avIdBind(host){
 var AVP_ORDER=['alone','partner','friends','coworkers','community','family'];
 var AVP_ANG={alone:-90, partner:-30, friends:30, coworkers:90, community:150, family:210};
 function avpShort(t,n){t=String(t||''); return t.length>n?t.slice(0,n-1)+'…':t;}
-function avpFigure(pu,sel){
+function avpFigure(pu,part){
  var cx=280, cy=262, R=204, crown=seatCol('Crown'), root=seatCol('Root');
  var pt=function(r,deg){var a=deg*Math.PI/180; return [cx+r*Math.cos(a), cy+r*Math.sin(a)];};
  var f=function(n){return n.toFixed(1);};
@@ -105415,9 +105930,9 @@ function avpFigure(pu,sel){
  var s='<svg class="avp-fig" viewBox="0 0 560 524" role="group" aria-label="Your purpose map: two interlocking triangles, and the six sides of the boundary around them">';
  /* the boundary, six facets of five marks */
  AVP_ORDER.forEach(function(k){
-  var c=AVP_ANG[k], on=sel===k, lines=((pu.sides&&pu.sides[k])||[]).filter(function(x){return x&&String(x).trim();});
+  var c=AVP_ANG[k], on=part==='s:'+k, lines=((pu.sides&&pu.sides[k])||[]).filter(function(x){return x&&String(x).trim();});
   var say=PUR_SIDE_SAY[k];
-  s+='<g class="avp-side'+(on?' on':'')+'" data-avside="'+k+'" role="button" tabindex="0" aria-pressed="'+on+'" '
+  s+='<g class="avp-side'+(on?' on':'')+'" data-avside="'+k+'" data-avpart="s:'+k+'" role="button" tabindex="0" aria-pressed="'+on+'" '
    +'aria-label="'+esc(say.nm+', '+say.say)+'">'
    +'<path d="'+arc(R,c-27,c+27)+'" class="avp-hit"/>'
    +'<path d="'+arc(R,c-26,c+26)+'" class="avp-trk"/>';
@@ -105438,12 +105953,19 @@ function avpFigure(pu,sel){
     open to correction. */
  var HX=134, hx=Math.round(HX*Math.sqrt(3)/2), hy=HX/2;
  var up=[[cx,cy-HX],[cx-hx,cy+hy],[cx+hx,cy+hy]], dn=[[cx-hx,cy-hy],[cx+hx,cy-hy],[cx,cy+HX]];
- var tri=function(P,col,vals,cls){
-  var o='<path d="M'+P.map(function(q){return q[0]+' '+q[1];}).join('L')+'Z" class="avp-tri '+cls+'" style="--c:'+col+'"/>';
-  P.forEach(function(q,i){var v=String(vals[i]||'').trim();
-   o+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="8" class="avp-cn'+(v?' lit':'')+'" style="--c:'+col+'"/>';});
+ /* 22 DECEMBER, owner ruling: Avatar modes. Every part of the figure is a control: the up triangle, the down triangle,
+    each of the six corners and (above) each of the six sides, fourteen in all. The triangles are drawn first and the
+    corners over both, so a corner is always the nearer target. A selected part is drawn in its seat colour. */
+ var UPN=['Spirit, value 1','Spirit, value 2','Spirit, value 3'], DNN=['Body, value 1','Body, value 2','Body, value 3'];
+ var tri=function(P,col,key,cls,nm){var on=part===key;
+  return '<path d="M'+P.map(function(q){return q[0]+' '+q[1];}).join('L')+'Z" class="avp-tri '+cls+(on?' on':'')+'" style="--c:'+col+'" data-avpart="'+key+'" role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+nm+' triangle"/>';};
+ var cns=function(P,col,vals,pre,nms){var o='';
+  P.forEach(function(q,i){var v=String(vals[i]||'').trim(), key=pre+i, on=part===key;
+   o+='<g class="avp-cg'+(on?' on':'')+'" data-avpart="'+key+'" role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+nms[i]+'" style="--c:'+col+'">'
+    +'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="20" class="avp-ch"/>'
+    +'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="8" class="avp-cn'+(v?' lit':'')+'"/></g>';});
   return o;};
- s+=tri(up,crown,pu.soul||[],'avp-up')+tri(dn,root,pu.ego||[],'avp-dn');
+ s+=tri(up,crown,'up','avp-up','Spirit')+tri(dn,root,'dn','avp-dn','Body')+cns(up,crown,pu.soul||[],'cu',UPN)+cns(dn,root,pu.ego||[],'cd',DNN);
  /* the values at their corners, short on the figure and whole in the fields */
  var lab=function(q,v,anc,dy,col,n){v=String(v||'').trim(); if(!v)return '';
   return '<text x="'+q[0]+'" y="'+(q[1]+dy)+'" text-anchor="'+anc+'" class="avp-vl" style="--c:'+col+'">'+esc(avpShort(v,n||(anc==='middle'?20:13)))+'</text>';};
@@ -105463,6 +105985,11 @@ function avpFigure(pu,sel){
  return s+'</svg>';}
 function avPurposeHTML(){
  var pu=(CURP&&CURP.purpose)||purposeBlank(), own=avOwn();
+ return '<section class="avp"><div class="avp-art">'+avpFigure(pu,AV.bpart||null)+'</div></section>';}
+/* THE FIELDS ARE THE LEFT RAIL'S IN BOUNDARY MODE, 22 December, owner ruling: Avatar modes. The same markup and the same
+   handlers as before, drawn with the figure and then moved into #avbnd (avBndMount), so nothing about saving changed. */
+function avPurColHTML(){
+ var pu=(CURP&&CURP.purpose)||purposeBlank(), own=avOwn();
  var sel=(AV.side&&PUR_SIDES.indexOf(AV.side)>=0)?AV.side:AVP_ORDER[0];
  var dis=own?'':' disabled';
  var vals=function(k,ph,col){
@@ -105471,9 +105998,7 @@ function avPurposeHTML(){
     +'value="'+esc((pu[k]&&pu[k][i])||'')+'" placeholder="'+esc(ph[i])+'" aria-label="'+(k==='soul'?'Spirit':'Body')+' value '+(i+1)+'"'+dis+'>';}).join('')
    +'</div>';};
  var rd=purposeRead(pu), say=PUR_SIDE_SAY[sel], lines=(pu.sides&&pu.sides[sel])||[];
- var h='<section class="avp">'
-  +'<div class="avp-art">'+avpFigure(pu,sel)+'</div>'
-  +'<div class="avp-col">'
+ var h='<div class="avp-col">'
   +(own?'':'<p class="avp-note">A worked example. Nothing here is saved.</p>')
   +'<div class="avp-blk" style="--c:'+seatCol('Crown')+'"><div class="avp-h"><b>Spirit</b><span>what moves you in the spirit</span></div>'
   +vals('soul',['freedom','knowledge','wisdom'],seatCol('Crown'))+'</div>'
@@ -105489,8 +106014,50 @@ function avPurposeHTML(){
   +'<div class="avp-lines">'+[0,1,2,3,4].map(function(i){
     return '<input class="avp-in" data-avpl="'+sel+'" data-i="'+i+'" data-avpk="'+sel+i+'" maxlength="'+(PUR_LINE_MAX-1)+'" '
      +'value="'+esc(lines[i]||'')+'" placeholder="A line you keep" aria-label="'+esc(say.nm)+', line '+(i+1)+'"'+dis+'>';}).join('')+'</div>'
-  +'</div></div></section>';
+  +'</div></div>';
  return h;}
+/* the fields move into the left rail after the figure's own paint and bind, and are replaced there on the next one */
+function avBndMount(){
+ var el=document.getElementById('avrail'); if(!el)return;
+ var old=el.querySelector(':scope>.avr-bnd');
+ if(AV.sub!=='purpose'){if(old)old.parentNode.removeChild(old); return;}
+ if(!old){old=document.createElement('div'); old.className='avr-bnd'; old.id='avbnd'; el.appendChild(old);}
+ old.innerHTML=avPurColHTML(); avPurBind(old);}
+/* the mode the left rail is in: the three tiles are always there; the layer row and the seats are the Avatar's, the fields
+   the Boundary's, and Refine CQ shows the tiles alone */
+function avMode(){return AV.sub==='purpose'?'purpose':(AV.sub==='becoming'&&AV.face==='iq')?'iq':'avatar';}
+function avRailMode(){
+ var el=document.getElementById('avrail'); if(!el)return;
+ el.setAttribute('data-avmode',avMode()); avBndMount();}
+/* a press on any of the fourteen parts, or on a side's tab: the drawing takes the stroke in place, the fields turn to
+   that side when it is one, and the right rail reads the part */
+function avBndPick(part){
+ AV.bpart=part; var m=/^s:(.+)$/.exec(part), turned=false;
+ if(m&&PUR_SIDES.indexOf(m[1])>=0&&AV.side!==m[1]){AV.side=m[1]; turned=true;}
+ document.querySelectorAll('#avbody [data-avpart]').forEach(function(g){var on=g.getAttribute('data-avpart')===part;
+  g.classList.toggle('on',on); g.setAttribute('aria-pressed',String(on));});
+ if(turned){var b=document.getElementById('avbnd'), c=b&&b.querySelector('.avp-col');
+  if(c){var t=document.createElement('div'); t.innerHTML=avPurColHTML(); c.parentNode.replaceChild(t.firstChild,c); avPurBind(b);}}
+ avsPanePaint();}
+/* what the right rail reads for a part: the engine's own lines for it (PUR_SOUL, PUR_EGO, PUR_SIDE_SAY, purposeRead) and the
+   person's own entries, and nothing else. A corner has no line of its own in the engine, so it reads its name and the word
+   the person put there. */
+function avBndRead(part){
+ var pu=(CURP&&CURP.purpose)||purposeBlank(), rd=purposeRead(pu), P=function(t){return '<p class="ins-p avs-p">'+esc(t)+'</p>';};
+ var none='Nothing written here yet.', w=function(a){return (a||[]).filter(function(x){return x&&String(x).trim();});};
+ var nm, kl, col='#1B1714', body='';
+ var mm=/^s:(.+)$/.exec(part);
+ if(part==='up'||part==='dn'){var up=part==='up', v=w(up?pu.soul:pu.ego);
+  nm=kl=up?'Spirit':'Body'; col=seatCol(up?'Crown':'Root');
+  body=P(up?PUR_SOUL:PUR_EGO)+(rd?P(up?rd.higher:rd.earthly)+P(rd.between):P(v.length?v.join(', '):none));}
+ else if(/^c[ud][0-2]$/.test(part)){var u=part.charAt(1)==='u', i=+part.charAt(2), val=String((u?pu.soul:pu.ego)&&(u?pu.soul:pu.ego)[i]||'').trim();
+  kl=u?'Spirit':'Body'; nm=kl+', value '+(i+1); col=seatCol(u?'Crown':'Root'); body=P(val||none);}
+ else if(mm&&PUR_SIDE_SAY[mm[1]]){var sy=PUR_SIDE_SAY[mm[1]], L=w(pu.sides&&pu.sides[mm[1]]);
+  kl='Boundary'; nm=sy.nm; body=P(sy.say.charAt(0).toUpperCase()+sy.say.slice(1)+'.')+(L.length?L.map(P).join(''):P(none));}
+ else return '';
+ return '<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(AV_SUBIC.purpose)+'<span>'+esc(kl)+'</span></div>'
+  +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>'
+  +'<div class="ins-rd avs-rd" id="insrd" data-avspage="bnd">'+body+'</div>';}
 /* one field kept. Values keep their corner; a side's lines close up, because
    the boundary keeps only lines that were written. Refused by name past the
    cap, which the field's own limit means is never met by typing. */
@@ -105513,8 +106080,8 @@ function avPurSet(el){
  status(!wasReady&&purposeReady(pu)?'Saved. Six values in, and the three readings are out.':'Saved.');
  return true;}
 function avPurBind(host){
- host.querySelectorAll('[data-avside]').forEach(function(el){
-  var go=function(){AV.side=el.dataset.avside; renderAvatar();};
+ host.querySelectorAll('[data-avside],[data-avpart]').forEach(function(el){
+  var go=function(){avBndPick(el.dataset.avpart||('s:'+el.dataset.avside));};
   el.onclick=go;
   el.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault(); go();}};});
  host.querySelectorAll('[data-avpv],[data-avpl]').forEach(function(el){
@@ -109025,6 +109592,31 @@ var REL_WELCOME=['Sit down. Put both feet on the floor.',
  'Take one deep breath. Feel what your body is doing mechanically.',
  'Keep your awareness inside your body.'];
 var OPENING=['Each line names one pattern. Repeat it in thought as it lands.'];
+/* THE GUIDED OPENING, 22 December, his words: "before that text shows up and
+   before the prompt shows up, the voice comes in, or the text comes in as
+   well, and says, okay, username, when you're ready, take a deep breath,
+   exhale, move your awareness towards the top of, inside the top of your
+   chest. To follow along and feel what comes up as you release. When you're
+   ready, let's begin." Three lines said before the prompt row and before
+   OPENING's own line. They are the first lines of the opening phase
+   (RUN.line 0 to 2), so the walker, Pause, End, Back and Next, the journal
+   and the voice all treat them as the opening already is. The name is the
+   person's first name off the profile and is dropped, with its comma, when
+   there is none. The prompt row is not drawn while one shows, the clock does
+   not run (relElapsed), and the list's time left is the whole run until the
+   first address (relNomSec). */
+function relFirstName(){
+ var n=relHelloName(); return n?String(n).split(/\s+/)[0]:'';}
+function relGuided(){
+ var nm=relFirstName();
+ return ['Okay, '+(nm?nm+'. ':'')+'When you\'re ready, take a deep breath, and exhale.',
+  'Move your awareness inside the top of your chest, to follow along and feel what comes up as you release.',
+  'When you\'re ready, let\'s begin.'].map(function(t,i){return i===0&&!nm?t.replace('Okay, When','Okay. When'):t;});}
+function relOpenAll(){return relGuided().concat(OPENING);}
+function relGuidedN(){return 3;}
+function relOpenStep(i){var a=relOpenAll();return {kind:'open',text:a[Math.min(i,a.length-1)],guided:i<relGuidedN()};}
+function relGuidedNow(){return RUN.phase==='opening'&&RUN.line<relGuidedN();}
+var REL_GX_MS=220;
 /* the book's end state, 2705, and its one sensation line that names a place,
    2355 to 2358. The fourth is his, 27 September: "keep your awareness inside
    your body ... wait for two minutes", and it hands over to the clock that
@@ -109806,7 +110398,7 @@ function relCur(reviewedStep){
  if(RUN.phase==='welcome'){var w=relWelcome();
   return {kind:'welcome',text:w[Math.min(RUN.line,w.length-1)]};}
  if(RUN.phase==='opening')
-  return {kind:'open',text:OPENING[Math.min(RUN.line,OPENING.length-1)]};
+  return relOpenStep(RUN.line);
  if(RUN.phase==='run')return arguments.length?relStepAt(relAt(RUN.idx),RUN.pass,reviewedStep):relStepAt(relAt(RUN.idx),RUN.pass);
  if(RUN.phase==='done'&&RUN.open)
   return {kind:'cool',text:COOLING[Math.min(RUN.cool,COOLING.length-1)]};
@@ -109856,6 +110448,7 @@ function relSpace(){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,RUN.pace);}
 function relWords(t){return String(t||'').trim().split(/\s+/).length;}
 function relSec(st){
  if(!st)return 0;
+ if(st.guided)return Math.max(3.5,relWords(st.text)*0.3);
  var per=RUN.spokeW>=20?RUN.spokeMs/RUN.spokeW/1000:REL_WORD_S/Math.max(0.5,RUN.pace);
  var s=relWords(st.text)*per+REL_GAP_S;
  if(st.kind==='head')s+=REL_HEAD_S;
@@ -109877,7 +110470,7 @@ function relSecFrom(from,reviewedStep){
     the clock, so a run's length starts at the opening line */
  var f=from||{phase:'opening',line:0,idx:0,pass:0}, s=0, i;
  if(f.phase==='welcome'||f.phase==='opening')
-  for(i=(f.phase==='opening'?f.line:0);i<OPENING.length;i++)s+=relSec({kind:'open',text:OPENING[i]});
+  for(i=(f.phase==='opening'?f.line:0);i<relOpenAll().length;i++)s+=relSec(relOpenStep(i));
  if(f.phase==='welcome'||f.phase==='opening'||f.phase==='run'){
   var i0=f.phase==='run'?f.idx:0, p0=f.phase==='run'?f.pass:0;
   for(i=i0;i<(RUN.plan||[]).length;i++){
@@ -110094,7 +110687,7 @@ function relStep(){
 function relSoon(reviewedStep){
  var reviewed=arguments.length>0;
  if(RUN.phase==='opening'){
-  if(RUN.line+1<OPENING.length)return {kind:'open',text:OPENING[RUN.line+1]};
+  if(RUN.line+1<relOpenAll().length)return relOpenStep(RUN.line+1);
   return reviewed?relStepAt(relAt(0),0,reviewedStep):relStepAt(relAt(0),0);
  }
  if(RUN.phase==='run'){
@@ -110106,11 +110699,20 @@ function relSoon(reviewedStep){
 function relListNext(idx,pass,dose){
  pass++;if(pass>=dose){pass=0;idx++;}
  return {idx:idx,pass:pass};}
-function relAdvance(){
+function relAdvance(leaving){
  if(relQuickBlocked(true))return;
  if(RUN.phase==='opening'){
+  /* a guided line eases out before the next one eases in (animation: an exit is a beat, not a cut) */
+  if(leaving!==true&&relGuidedNow()){
+   var gx=document.querySelector('.rel-card[data-ph="opening"] .rel-speak');
+   if(gx&&!gx.classList.contains('rel-gx')){
+    var gt=RUN.tok; gx.classList.add('rel-gx'); clearTimeout(RUN.timer);
+    RUN.timer=setTimeout(function(){if(gt!==RUN.tok||RUN.paused||!RUN.open)return; relAdvance(true);},REL_GX_MS);
+    return;}}
   RUN.line++;
-  if(RUN.line>=OPENING.length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.fromOpen=true;}
+  /* the guided lines are over: the clock starts here, not before */
+  if(RUN.line===relGuidedN()){RUN.t0=Date.now();RUN.pauseAt=0;RUN.pausedMs=0;}
+  if(RUN.line>=relOpenAll().length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.fromOpen=true;}
   return relStep();}
  if(RUN.phase==='run'){
   var next=relListNext(RUN.idx,RUN.pass,RUN.dose);
@@ -110357,7 +110959,7 @@ function relRunDialSync(){
    is where the summary appears.
    ============================================================ */
 function relElapsed(){
- if(!RUN.t0)return 0;
+ if(!RUN.t0||relGuidedNow())return 0;
  var end=RUN.tEnd||(RUN.paused&&RUN.pauseAt?RUN.pauseAt:Date.now());
  return Math.max(0,(end-RUN.t0-(RUN.pausedMs||0))/1000);}
 function relSettleLeft(){
@@ -111668,7 +112270,7 @@ function relTone(){
  if(RUN.phase==='welcome'||RUN.phase==='opening'){fade=0;
   if(RUN.phase==='welcome'){var w=relWelcome();
    for(i=RUN.line;i<w.length;i++)fade+=relSec({kind:'welcome',text:w[i]});}
-  for(i=(RUN.phase==='opening'?RUN.line:0);i<OPENING.length;i++)fade+=relSec({kind:'open',text:OPENING[i]});}
+  for(i=(RUN.phase==='opening'?RUN.line:0);i<relOpenAll().length;i++)fade+=relSec(relOpenStep(i));}
  bedFollow(hz, at.ch[2]==='truth'?BED_ALPHA:BED_THETA, fade, RUN.speed*REL_GLIDE);
  bedVolume(relAudioVolume('toneVolume'));}
 /* THE SWITCH, and it is the account page's own switch, so one control has one
@@ -112229,6 +112831,7 @@ function relPopCss(){return [
  '.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{position:absolute;left:0;top:237px;width:798px;height:258px;margin:0;z-index:0}',
  /* THE INTRO TAKES THE FIRST LIVE LINE'S SLOT, 21 December, his words: "that I'm letting go of, as you can see, is overlapping. That's a bug." The stage had no slot, so the centred intro sat on the pinned prompt. Same box, size and weight as a live line, so the list begins with no jump. */
  '.rel-card[data-ph="opening"] .rel-stage{position:absolute;left:0;top:237px;width:798px;height:258px;min-height:0;margin:0;padding:0 139px;box-sizing:border-box;z-index:0}',
+ '.rel-card[data-ph="opening"] .rel-stage>.rel-speak.rel-gx{opacity:0;transition:opacity var(--t-element) var(--ease-in)}',
  '.rel-card[data-ph="opening"] .rel-stage>.rel-speak{margin:0;font-size:24px;line-height:1.3334;font-weight:500;color:#1B1714;max-width:none;animation:relIn var(--t-element) var(--ease-out)}',
  '.rel-fs .rel-cr{--ch:258px;height:258px}',
  '.rel-card #relft{position:absolute;left:0;top:524px;width:100%;height:120px}',
@@ -114117,7 +114720,7 @@ function relChipsHtml(at,pr){
  return REL_SIX.map(function(w,i){
   return (i?'<i class="rel-dt" aria-hidden="true"></i>':'')+'<span class="rel-chip'+(i===lit?' on':(lit>=0&&i>lit?' next':''))+'">'+esc(w)+'</span>';}).join('');}
 function relPrHtml(at,pr){
- return '<span class="rel-prh" aria-hidden="true">'+(pr.truth?'And now, reframe.':'I am letting go of')+'</span>'
+ return '<span class="rel-prh" aria-hidden="true">'+(pr.truth?'And now, reframe.':'I am releasing')+'</span>'
   +'<div class="rel-chips" aria-hidden="true">'+relChipsHtml(at,pr)+'</div>'
   +'<b class="rel-sr">'+esc(pr.text)+'</b><span class="rel-sr">'+esc(pr.half)+'</span>';}
 function relChipSync(at,pr){
@@ -114201,7 +114804,7 @@ function relRender(){
   out=relShell({ph:'opening',col:col0,foot:endBtn,
    rails:relRails(cts0,null,false),
    pre:'<div id="relhd">'+relAddrRow(at1,sq1)+'</div>'
-    +'<div class="rel-pr in" id="relpr" data-k="'+esc(pr0.half)+'">'+relPrHtml(at1,pr0)+'</div>',
+    +(relGuidedNow()?'':'<div class="rel-pr in" id="relpr" data-k="'+esc(pr0.half)+'">'+relPrHtml(at1,pr0)+'</div>'),
    body:'<div class="rel-stage"><div class="rel-speak">'+esc(st.text)+'</div></div>'
     +'<div id="relft">'+relRunDial()+'</div>'});
  } else if(RUN.phase==='run'){
@@ -114618,7 +115221,7 @@ function qrBindResponse(snapshot,run,profile,scope,response){
   if(!qrExactObject(row,['key','tail'])||row.key!==snapshot.keys[i])return qrFail('key');
   var t=qrPlain(row.tail,160);
   var normalized=t&&t.normalize('NFKC');
-  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i.test(normalized))
+  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go|i['’]m releasing)(?:\s|$)/i.test(normalized))
    return qrFail('tail');
   if(srcSafe(t)||srcSafe('I am '+t)||srcSafe(normalized)||srcSafe('I am '+normalized))return qrFail('safety-route');
   normalized=normalized.toLowerCase().replace(/\s+/g,' ');
@@ -114943,7 +115546,7 @@ function qrBindPassReview(s,run,profile,scope,response){
   if(!qrExactObject(r,['key','pass','line','tail'])||r.key!==step.key||
      r.pass!==step.pass||r.line!==step.line)return qrFail('coordinate');
   var t=qrPlain(r.tail,160),normalized=t&&t.normalize('NFKC');
-  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i.test(normalized))return qrFail('tail');
+  if(!normalized||/[<>{}\[\]!?;.:]/.test(normalized)||/https?\/|www\.|(?:^|\s)(?:i am|i know|i['’]m letting go|i['’]m releasing)(?:\s|$)/i.test(normalized))return qrFail('tail');
   if(srcSafe(t)||srcSafe('I am '+t)||srcSafe(normalized)||srcSafe('I am '+normalized))return qrFail('safety-route');
   var folded=normalized.toLowerCase().replace(/\s+/g,' ');
   if(seen.has(folded))return qrFail('duplicate');
@@ -118051,54 +118654,24 @@ try{window.__at&&window.__at('ui/ritual.js');}catch(e){}
    A worked example never writes: the quick release is drawn for it and CQ
    says so, nothing is armed, and a yes would find nothing staged.
 
-   SIX MORE, 22 December (the owner's list). RELEASES reads the receipt
-   ledger and says the last one or two, what and when, no numbers. KNOWLEDGE
-   draws one card from the Wisdom school (HARM, engine/data/kb.js), weighted
-   half the time toward the person's heaviest feeling, and says the card's
-   own sentences: nothing is composed, and the line is vetted as a define,
-   the kind that exists for a thing and not for the person (never friend,
-   which holds true facts like vagus nerve and would pass a wrong card).
-   AFFIRMATION composes one line with affCompose, says it, and asks Keep
-   this?; a yes merges it into the kept set, because affKeptWrite replaces
-   the whole set and writing the new line alone would erase every old one.
-   affAdd is never called, it jumps to the Ritual tab. The person's own
-   words as an affirmation are not here: the engine refuses a line it did not
-   compose, and CQ says so. AUDIOBOOK is the only audiobook the product has,
-   a release read aloud: it is staged exactly like a quick release, and the
-   yes turns the voice on and starts it. The person's own words are NOT
-   spoken, before or after: with Voice on every line goes to the voice
-   provider, and a person's own clause there is unapproved external narrative
-   processing (AR-22, engine/qrgen.js), so they stay on the screen and CQ
-   says that. STORY turns the matcher off for the person's talk: from the
-   invitation until they stop, hubIntent answers only the end of it, so
-   "release my anger" inside a story stays a story. Stopping asks Keep this?
-   and a yes is stCommit, the Story's own press.
-
    Every line is passed through srcLineOk before it is shown or spoken, the
    same door every spoken line passes, and a failed action says what did not
    happen instead of claiming it did.
    ============================================================ */
-var HUB={armed:null,done:null,story:null};
-var HUB_STORY_MS=600000;
+var HUB={armed:null,done:null};
 var HUB_ARM_MS=90000;
 var HUB_TAB={body:'ENERGY',field:'FIELD',compass:'COMPASS',ritual:'RITUAL',avatar:'INTAKE',summary:'SUMMARY',
  story:'STORY',imprints:'IMPRINTS',masks:'MASKS'};
-function hubSay(line,kind){
+function hubSay(line){
  line=String(line||'').trim(); if(!line)return false;
- kind=kind||'reading';
  /* a held line does not undo the action, so something fixed is always said */
- if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Done.';
+ if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:'reading'}))line='Done.';
  status(line);
- /* the speaker vets by its own kind, so a card or a definition keeps the kind
-    it was checked as and is not read again as a reading */
- if(typeof stSrcSpeak==='function')stSrcSpeak(line,{kind:kind,quiet:true});
+ if(typeof stSrcSpeak==='function')stSrcSpeak(line,{kind:'reading',quiet:true});
  return true;}
 /* the release on screen is the one CQ named, still waiting for its Begin */
 function hubStaged(a){
  if(!a||Date.now()-a.at>HUB_ARM_MS)return false;
- /* a line or a story waiting for its yes is the same record, the same words */
- if(a.kind==='aff')return !!CURP&&CURP.id===a.pid&&!showOnly();
- if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  return !!q&&!q.going&&(q.ids||[]).join(',')===a.key;}
 /* the addresses by name, the way a person would say them. A name carries its
@@ -118123,38 +118696,21 @@ function hubStoryText(hint){
   var t=String(rows[i]||''); if(!t||!rx.test(t))continue;
   if(qrFoundFromText(t).length)return t;}
  return qrFoundFromText(hint).length?hint:'';}
-function hubQuick(hint,audio){
+function hubQuick(hint){
  if(typeof QUICK_RELEASE_ENABLED!=='undefined'&&!QUICK_RELEASE_ENABLED)return 'Quick release is not available yet.';
- /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
-    person has said yes to something that could not run */
- if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has changed.';
  var text=hint?hubStoryText(hint):'release';
  if(!text)return 'Which story?';
  qpgRun(text,null,null);
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'That did not open. Nothing has changed.';
  if(showOnly())return 'This is a worked example. I can show you the screen, but nothing runs.';
- HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:audio?'audio':'qr'};
+ HUB.armed={at:Date.now(),key:(q.ids||[]).join(',')};
  var n=hubNames(q.ids);
- if(audio)return 'I\'ll read, you repeat. '+(hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+n+'. Your own words stay on the screen. Start?';
  return (hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+n+'. Start?';}
 function hubBegin(){
  if(showOnly())return 'This is a worked example, so nothing runs.';
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'Nothing is waiting to start.';
- return relNavClick('relqrgo')?'Starting.':'Begin is not ready. Nothing has started.';}
-/* THE AUDIOBOOK'S YES. Voice is a preference the person's own button writes
-   (relAudioSet), so it is turned on here and only here, on the yes, and the
-   release is then started by the same press every other yes uses. The mode is
-   decided at that press and never after (qrGo), so a voice that did not come
-   on is a refusal and not a silent text run. */
-function hubBeginAudio(){
- if(showOnly())return 'This is a worked example, so nothing runs.';
- var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
- if(!q||q.going)return 'Nothing is waiting to start.';
- if(!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has started.';
- if(typeof relVoiceWanted==='function'&&!relVoiceWanted())relAudioSet('voice',true);
- if(!(typeof relVoiceOn==='function'&&relVoiceOn()))return 'Voice is down, so I can not read it aloud. Nothing has started.';
  return relNavClick('relqrgo')?'Starting.':'Begin is not ready. Nothing has started.';}
 function hubAvatar(){
  var q=typeof avQueueAll==='function'?avQueueAll():[];
@@ -118196,130 +118752,6 @@ function hubRitual(){
  var s=due[0].steps&&due[0].steps[0], k=s&&typeof s==='object'?s.k:s;
  var p=PRACTICE.filter(function(x){return x.k===k;})[0];
  return p?'Today is '+p.nm+'.':'Something is due today.';}
-/* THE NAME OF A WORKED EXAMPLE, for the line that says whose record it is */
-function hubExName(){return (CURP&&CURP.name)||'this example';}
-function hubExample(){return 'That\'s '+hubExName()+'\'s record. Switch to yours first.';}
-/* a moment said as a person would: today, yesterday, on Tuesday, last week */
-function hubWhen(iso,now){
- var t=Date.parse(iso); if(isNaN(t))return '';
- var a=new Date(t), b=new Date(now), d0=new Date(b.getFullYear(),b.getMonth(),b.getDate()).getTime(),
-  d1=new Date(a.getFullYear(),a.getMonth(),a.getDate()).getTime(), days=Math.round((d0-d1)/86400000);
- if(days<=0)return 'today';
- if(days===1)return 'yesterday';
- if(days<7)return 'on '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][a.getDay()];
- if(days<14)return 'last week';
- return 'a while ago';}
-/* WHAT ARE MY RELEASES. The receipt ledger is the record of a release that
-   ran (engine/capture.js), so it is read and nothing is written. An undone
-   receipt is left out by rcptOf. The words of the story are never in a
-   receipt and are never said. */
-function hubReleases(){
- if(showOnly())return 'That\'s '+hubExName()+'\'s record. Nothing\'s waiting.';
- var L=typeof rcptRead==='function'?rcptRead():{ok:false};
- if(!L.ok)return 'I can not read your releases right now. Nothing has changed.';
- var rows=rcptOf(CURP.id,false).filter(function(r){return r&&r.t;}).sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t);});
- if(!rows.length){
-  /* a record can hold judged releases from before receipts were kept */
-  var h=typeof relHitCount==='function'?relHitCount(CURP):null;
-  return h&&h.sessions>0?'You have let some patterns go, but I have no receipt to name them from.':'Nothing\'s waiting.';}
- var now=Date.now();
- var say=function(r){return hubNames(r.addr,'led by')+', '+hubWhen(r.t,now)+(r.halted?', stopped early':'');};
- var last=rows[rows.length-1], prev=rows[rows.length-2];
- return 'Your last release was '+say(last)+'.'+(prev?' Before that, '+say(prev)+'.':'');}
-/* ONE CARD FROM THE WISDOM SCHOOL. The card is a law (HARM) and its own words
-   are what is said, whole sentences only and short: nothing is composed, so
-   nothing is invented. Half the time the pick leans to the person's heaviest
-   feeling, the card that names it; otherwise any card. A topic names a law
-   through the school's own search (kbxFind). A card the define check holds is
-   skipped for the next, and when every try is held nothing is said wrongly. */
-function hubCardText(e){
- var title=String(kbxName?kbxName(e):e.t).replace(/\s*\u00B7\s*/g,' and ');
- var ss=String(e.d||'').match(/[^.!?]+[.!?]+(?:\s+|$)/g)||[String(e.d||'')], out='';
- for(var i=0;i<ss.length;i++){
-  var nx=(out+ss[i]).trim(); if(i>0&&nx.length>180)break; out=nx+' ';}
- return title+'. '+out.trim();}
-function hubHeaviestFeeling(){
- try{
-  var r=computeSeen(); if(!r||r.unread)return '';
-  var top=Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;})
-   .sort(function(a,b){return b.sq-a.sq;})[0];
-  return top?String(top.cf):'';
- }catch(e){return '';}}
-function hubKnow(topic){
- var picks=[];
- if(topic){
-  var c=typeof kbxFind==='function'?kbxFind(topic):null, e=c&&kbxLaw(c);
-  if(!e)return 'I can not find that in the wisdom school. Nothing has changed.';
-  picks.push(e);}
- else{
-  var f=hubHeaviestFeeling().toLowerCase();
-  if(f&&Math.random()<0.5){
-   var m=HARM.filter(function(x){return x.a==='emotion'&&String(x.t).toLowerCase().indexOf(f)===0;})[0];
-   if(m)picks.push(m);}}
- for(var i=0;i<6;i++)picks.push(HARM[Math.floor(Math.random()*HARM.length)]);
- for(var j=0;j<picks.length;j++){
-  var card=hubCardText(picks[j]);
-  if(typeof srcLineOk==='function'&&!srcLineOk(card,{kind:'define'}))continue;
-  return {card:card};}
- return 'I could not find one to read. Nothing has changed.';}
-/* CREATE A NEW AFFIRMATION. One line of the seven the composer makes, the one
-   at the seat of the heaviest feeling (the Heart when there is none), said
-   with the question. Nothing is written until the yes. */
-function hubAffirm(theme){
- if(showOnly())return hubExample();
- theme=String(theme||'').trim();
- var top=null;
- try{var r=computeSeen(); if(r&&!r.unread)top=Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;}).sort(function(a,b){return b.sq-a.sq;})[0]||null;}catch(e){top=null;}
- if(!theme){
-  var opp=top&&affFlips()[String(top.cf).toLowerCase()];
-  if(!opp)return 'What do you want to hear?';
-  theme=opp;}
- var res=affCompose(theme,null);
- if(!res.ok){
-  if(res.refuse==='flip'&&res.offer)return 'That is what you release. Ask me for '+res.offer+'.';
-  if(res.refuse==='person'||res.refuse==='sentence')return 'I only make lines from a quality, like calm or courage. Your own words are not something I can write in yet. Nothing has changed.';
-  return 'I can not make one from that. Try one quality, like calm or courage. Nothing has changed.';}
- var at=top&&BANDS.indexOf(top.b)>=0?BANDS.indexOf(top.b):3, l=res.lines[at]||res.lines[0];
- if(typeof srcLineOk==='function'&&!srcLineOk(l.plain,{kind:'card'}))return 'I can not make one from that. Nothing has changed.';
- var row={b:l.b,core:l.core,tail:l.tail||'',src:null,composed:true};
- if(!affKeptOk(row))return 'I can not make one from that. Nothing has changed.';
- HUB.armed={at:Date.now(),key:l.plain,kind:'aff',pid:CURP.id,row:row};
- return {line:l.plain+' Keep this?',kind:'card'};}
-/* THE YES. Read the kept set, add the one line, write the whole set. A line
-   already kept is said so and written twice by nobody. */
-function hubAffKeep(a){
- if(showOnly())return hubExample();
- if(!(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&CURP&&CURP.id))return 'That didn\'t save. Nothing changed.';
- var cur=affKept(), old=cur?cur.rows:[];
- if(old.some(function(r){return r.core===a.row.core;}))return 'It\'s already in your ritual.';
- if(old.length>=7)return 'Your ritual has seven lines already. Nothing changed.';
- var w=affKeptWrite(CURP.practice,old.concat([a.row])), was=CURP.practice;
- if(!w.ok)return 'That didn\'t save. Nothing changed.';
- CURP.practice=w.P;
- if(pSave()!==true){CURP.practice=was; return 'That didn\'t save. Nothing changed.';}
- return 'It\'s in your ritual.';}
-/* LET ME TELL YOU A STORY. From here until they stop, the matcher is off for
-   the person's own talk (hubTry), so what they say is a story and reaches the
-   ordinary conversation untouched. */
-function hubStoryOpen(){
- HUB.story={at:Date.now()};
- return 'Go ahead. I\'m listening.';}
-/* STOPPING asks to keep what was said, naming it by the feelings it reached
-   and never by its words. Nothing is saved before the yes. */
-function hubStoryEnd(){
- HUB.story=null;
- var t=String(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
- if(!t)return 'Okay.';
- if(showOnly())return hubExample();
- var ids=[]; try{ids=qrFoundFromText(t).map(function(n){return n.i;});}catch(e){ids=[];}
- HUB.armed={at:Date.now(),key:'story',kind:'story',pid:CURP.id,n:t.length};
- /* THE QUESTION IS LAST. Rule 1 of the line check holds a line that asks and
-    then goes on to say something, so the thing is named first and asked after. */
- return 'Okay. That\'s your story'+(ids.length?', about '+hubNames(ids,'led by'):'')+'. Keep this?';}
-function hubStoryKeep(){
- if(showOnly())return hubExample();
- var r=stCommit();
- return r&&r.ok?'Saved.':'That didn\'t save. Nothing changed.';}
 /* THE RELEASE SCREEN'S OWN EARS. A staged release opens the release's own
    microphone when Voice is on (relListenOpen), and from that moment a yes is
    heard there, not by the Story's. relLvHeard (ui/release.js) hands every
@@ -118327,51 +118759,33 @@ function hubStoryKeep(){
    and have been taken. Anything else spoken clears the question, the same
    rule hubTry keeps, and goes on to the release's own commands. */
 function hubRelHeard(text,conf){
- var armed=HUB.armed; if(!armed||(armed.kind!=='qr'&&armed.kind!=='audio'))return false;
+ var armed=HUB.armed; if(!armed)return false;
  HUB.armed=null;
  var floor=typeof RELHIT_VOICE_FLOOR==='number'?RELHIT_VOICE_FLOOR:0.8;
  if(typeof conf==='number'&&conf<floor)return false;
  var it=hubIntent(text,{staged:hubStaged(armed)});
  if(!it||(it.intent!=='confirm'&&it.intent!=='decline'))return false;
- hubAnswer(it.intent,armed);
+ hubAnswer(it.intent);
  return true;}
-function hubAnswer(intent,armed){
- var k=armed&&armed.kind, line;
- if(intent==='confirm')line=k==='audio'?hubBeginAudio():k==='aff'?hubAffKeep(armed):k==='story'?hubStoryKeep():hubBegin();
- else line=(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
+function hubAnswer(intent){
+ var line=intent==='confirm'?hubBegin():'Okay. Nothing has started.';
  HUB.done={intent:intent,at:Date.now()};
  hubSay(line);}
 /* ONE CALL PER FINAL SPEECH RESULT. True when the words were a request on the
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
  var armed=HUB.armed; HUB.armed=null;
- /* A STORY BEING TOLD. Only its end is a request. A person who says nothing
-    for ten minutes has stopped, and a story that was flagged unsafe is the
-    door's, so the mode is dropped and the words go on as they always did. */
- if(HUB.story&&(Date.now()-HUB.story.at>HUB_STORY_MS||(typeof stSafe==='function'&&stSafe())))HUB.story=null;
- if(HUB.story&&CURP){
-  if(hubIntent(v,{story:true})){hubSay(hubStoryEnd()); return true;}
-  HUB.story.at=Date.now(); return false;}
  /* BOTH MICROPHONES MAY HEAR ONE YES. The Story's and the release's recognisers
     are separate, and a yes spoken once reaches both. The second hearing finds
     nothing staged, which would file "yes" as a story turn and ask the model,
     so a yes or no taken in the last three seconds is taken once. */
- /* ONLY A YES OR A NO IS SWALLOWED. hubIntent with something staged answers any request on the list, so
-    this took a real request spoken within three seconds of an answer ("no", then "run an audiobook") and
-    dropped it without a word. */
- var dh=(!armed&&HUB.done&&Date.now()-HUB.done.at<3000)?hubIntent(v,{staged:true}):null;
- if(dh&&(dh.intent==='confirm'||dh.intent==='decline')){HUB.done=null; return true;}
+ if(!armed&&HUB.done&&Date.now()-HUB.done.at<3000&&hubIntent(v,{staged:true})){HUB.done=null; return true;}
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
  var it=hubIntent(v,{staged:hubStaged(armed)}); if(!it)return false;
- var line='', kind='reading';
+ var line='';
  try{
-  if(it.intent==='confirm'||it.intent==='decline'){hubAnswer(it.intent,armed); return true;}
+  if(it.intent==='confirm'||it.intent==='decline'){hubAnswer(it.intent); return true;}
   else if(it.intent==='qr')line=hubQuick(it.arg);
-  else if(it.intent==='audio')line=hubQuick(it.arg,true);
-  else if(it.intent==='releases')line=hubReleases();
-  else if(it.intent==='know'){var kr=hubKnow(it.arg); if(typeof kr==='string')line=kr; else{line='From the wisdom school. '+kr.card; kind='define';}}
-  else if(it.intent==='aff'){var ar=hubAffirm(it.arg); if(typeof ar==='string')line=ar; else{line=ar.line; kind=ar.kind;}}
-  else if(it.intent==='story')line=hubStoryOpen();
   else if(it.intent==='avatar')line=hubAvatar();
   else if(it.intent==='heaviest')line=hubHeaviest();
   else if(it.intent==='changed')line=hubChanged();
@@ -118381,7 +118795,7 @@ function hubTry(v){
  if(!line)return false;
  /* a line the check holds is not said, and a request that was answered with
     nothing said still ran, so the words are still not a turn */
- hubSay(line,kind);
+ hubSay(line);
  return true;}
 
 try{window.__at&&window.__at('ui/hub.js');}catch(e){}
@@ -135003,7 +135417,12 @@ function authTalkState(){
    model:typeof b.model==='string'?b.model:'',
    v2ready:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version),
    recoveryReady:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version&&b.conversationRevision===SRC_TALK_RECOVERY_REVISION),
-   claimsReady:b.claimsRevision===SRC_TALK_CLAIMS_REVISION};
+   claimsReady:b.claimsRevision===SRC_TALK_CLAIMS_REVISION,
+   /* THE BRIEF FIELD, 22 December: a server that can take the person brief
+      says so in its capabilities, as a flag, a limit or a revision. An older
+      server says none and is never sent the field, so no turn is refused for
+      carrying one (the server refuses fields it does not know). */
+   briefReady:b.brief===true||(typeof b.briefMax==='number'&&b.briefMax>=SRC_BRIEF_MAX)||(typeof b.briefRevision==='string'&&!!b.briefRevision)};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
@@ -135022,9 +135441,10 @@ function authTalkStateV1(r){
 /* kind is one of the three engine/srcmodel.js names (srcModelKind), which
    picks one of the server's own fixed instructions and shapes nothing else;
    a server from before it ignores the field and answers as a said back turn */
-function authTalk(text,kind,abortSignal,provider){
+function authTalk(text,kind,abortSignal,provider,brief){
  var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
   provider:String(provider||''), consentVersion:2};
+ if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
  return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
@@ -135042,7 +135462,7 @@ function authTalk(text,kind,abortSignal,provider){
    recovery-1. The answer's own claims fields are handed back whole as raw, and
    srcClaimsVerdict (engine/qcheck.js) is the one place that reads them, so
    there is not a second, looser check of the same envelope here. */
-function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk){
+function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk,brief){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
@@ -135054,6 +135474,9 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* ask:false, 22 December: the reply before this one was a question, so this
     one reacts and stops. An older server does not know the field and ignores it. */
  if(noAsk===true)b.ask=false;
+ /* the person brief, 22 December: one string, built fresh this turn by
+    srcPersonBrief and sent only when the page found the server names it */
+ if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
  if(revision&&claims)Object.assign(b,claims);
  return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
@@ -136382,7 +136805,8 @@ function accPrivacy(){
    +'What you answered is not sent. A sign in sends your email and password and '
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply, with your name taken out '
-   +'first. Feedback, dictation, the voice that reads '
+   +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
+   +'and short excerpts of your last three entries while Use my past entries is on. OpenAI keeps it for up to its stated retention. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row
@@ -150221,5 +150645,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011723435"></div>
+<div id="eof" hidden data-len="011752787"></div>
 </body></html>

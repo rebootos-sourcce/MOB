@@ -275,7 +275,7 @@ g('CARDS · every composed line the Release and the games can draw passes, as a 
  /* the release line names the belief it lets go of, label and all, in the
     person's voice, and that is why a card reads 12 and 14 in the second
     person only; the same line as talk is held, so the kind is doing it */
- const rel='I am letting go of believing, perceiving, thinking, behaving, acting, and feeling that I am entirely worthless in my hips, as if I will never be enough.';
+ const rel='I am releasing believing, perceiving, thinking, behaving, acting, and feeling that I am entirely worthless in my hips, as if I will never be enough.'; /* CHANGED 22 December, owner ruling: "I am releasing", guided opening */
  ok(srcVetLine(rel,{kind:'card'}).ok&&!srcVetLine(rel,{kind:'talk',text:'I was tired.'}).ok,'a release line passes as a card and is held as talk');
  /* affirmations compose from a becoming theme, never a story */
  const THEMES=['feel calm and steady at work','rest without guilt','trust my body','speak up in the room','say no without fear',

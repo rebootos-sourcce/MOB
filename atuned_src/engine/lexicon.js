@@ -1014,6 +1014,76 @@ var LEXKIN=['mum','mom','mother','dad','father','husband','wife','son','daughter
  'best friend','boyfriend','girlfriend','fiance','fiancee','ex'];
 var LEXKIN_FRAMES={died:['my K passed'], loss:['lost my K'], grieving:['miss my K','missing my K']};
 
+/* THE LIGHT, 22 December, owner ruling: "CQ is curious... looking for jouissance,
+   building up a full picture of BOTH charges." The lexicon only ever knew weight.
+   Measured on 22 happy lines: 10 raised a charge that is not there ("My daughter
+   passed her test, I'm so proud" read as a death, "I was so happy I cried" as
+   sadness, "I hugged her and we laughed" as shame) and only 2 were heard as good.
+   happy, joy and alive read as nothing at all, because the only good words the
+   table carries are the coherent ones (calm, grateful), which lower every charge
+   a little and place nothing.
+
+   So a catch now has a polarity. LEXLIGHT is a closed list of words that say
+   something good happened or is happening, kept APART from LEX on purpose:
+   applyStory adds every imprint to the load, so a good word filed beside the
+   weight words would count as pain. The value is the weight axis the word
+   answers, by CHILD's own good ends (Fear/Safety, Anger/Calm, Shame/Worth,
+   Disgust/Acceptance, Apathy/Joy, Shock/Groundedness, Sad/Happy, Surprise/
+   Readiness, Anticipation/Presence), and only where the word itself names that
+   end: proud is Worth so Shame, alive is the opposite of flat so Apathy, happy
+   is Happy so Sad. Everything else is null, because "grateful" does not say
+   which charge it answers and guessing would be the instrument choosing.
+   Keys are the scanner's own normalised form (no apostrophes, no punctuation). */
+var LEXLIGHT={
+ happy:'Sad',happier:'Sad',happiest:'Sad',happiness:'Sad',
+ joy:'Apathy',joyful:'Apathy',joyous:'Apathy',alive:'Apathy',
+ proud:'Shame',pride:'Shame',
+ safe:'Fear',safety:'Fear',calm:'Anger',calmer:'Anger',peaceful:'Anger','at peace':'Anger',
+ accepted:'Disgust',acceptance:'Disgust',
+ grounded:'Shock',
+ fun:null,love:null,loved:null,loving:null,'in love':null,lovely:null,
+ excited:null,exciting:null,excitement:null,thrilled:null,delighted:null,delight:null,
+ elated:null,ecstatic:null,cheerful:null,glad:null,pleased:null,chuffed:null,stoked:null,
+ grateful:null,thankful:null,blessed:null,relieved:null,relief:null,
+ amazing:null,wonderful:null,fantastic:null,brilliant:null,'so good':null,'best day':null,
+ 'best night':null,'best part':null,'over the moon':null,buzzing:null,hopeful:null,
+ 'cant wait':null,'looking forward':null,
+ smiling:null,smiled:null,grinning:null,grinned:null,'cant stop smiling':null,
+ 'couldnt stop smiling':null,'cant stop laughing':null,'couldnt stop laughing':null,
+ 'could not stop smiling':null,'could not stop laughing':null,'cannot stop smiling':null,
+ 'cannot stop laughing':null,'felt light':null,'feel light':null,'feeling light':null,
+ 'felt warm':null,'feel warm':null,'feeling warm':null,warmth:null,
+ proposed:null,'said yes':null,promoted:null,promotion:null,won:null,winning:null,
+ laughed:null,laughing:null,laughter:null,giggled:null,'laughed with':null,
+ danced:null,dancing:null,sang:null,singing:null,celebrated:null,celebrating:null,
+ hugged:null,cuddled:null,cheered:null};
+/* WORDS THAT MEAN TWO THINGS, and that were read as weight whatever sat beside
+   them. "crying", "shaking", "pounding" are as often joy as fear. A good word in
+   the SAME SENTENCE turns exactly these to light, and nothing else: a plain weight
+   word beside a good word stays weight, so "proud of her and so alone" keeps both
+   sides and "Loved the trip. Then the bills." keeps the bills. */
+var LIGHT_DOUBLE=['cry','cried','crying','cries','tears','teary','wept','sobbed','shaking','shaky',
+ 'trembling','shivering','pounding','racing','heart racing','heart pounding','breathless','cant breathe',
+ 'couldnt breathe','smashed','killed','screamed','screaming','insane','mad','crazy','overwhelmed',
+ 'speechless','butterflies','goosebumps'];
+/* a loss in the sentence always wins: nothing turns to light beside one of these */
+var LIGHT_LOSS=['died','death','dead','funeral','grief','grieving','mourning','buried','bereaved',
+ 'miscarriage','stillborn','widowed','passed away','lost my'];
+/* "my mum passed before my exam" is a loss and "my daughter passed her test" is
+   not. passed is grief only with away, or with nothing taking it as an object.
+   A test word straight after it, through at most two small words, makes it light. */
+var LIGHT_TEST=['test','exam','exams','class','course','interview','audition','assessment','driving',
+ 'licence','license','degree','finals','quiz','trial','inspection','round'];
+var LIGHT_SMALL=['her','his','my','their','our','your','the','a','an','that','this','final','big','driving'];
+/* the words that put an object after passed, so it is not about a death */
+var LIGHT_OBJ=['the','her','his','my','their','our','your','a','an','me','him','us','them','it','that','this','some'];
+/* said with these straight before it, a good word is not a good thing said */
+var LIGHT_NEG=['not','no','never','wasnt','isnt','arent','werent','dont','didnt','cant','cannot',
+ 'hardly','barely','without','nothing','hadnt','havent','wish','wished','miss','missed','missing','used'];
+/* jouissance, in this code's own sense (jq): a good thing overdone */
+var LIGHT_OVER=['couldnt stop','could not stop','cant stop','too much','couldnt get enough','cant get enough'];
+var LIGHT_OVER_NOT=['smiling','laughing','grinning','smile','laugh','grin','dancing','singing'];
+
 /* THE INHERITANCE. TASKS.md round RA (3 October) and TA8, restated 8
    November in his own words: "Between the ego and the archetypes is the
    superego, which I currently define as the behaviors who are taught to

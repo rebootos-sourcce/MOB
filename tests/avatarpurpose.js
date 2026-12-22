@@ -88,7 +88,8 @@ const LAYOUT=()=>{
     document.body.classList.add('lshut','rshut'); await f(80);
     o.shut=L(); document.body.classList.remove('lshut','rshut');
     /* no Avatar pill since 11 December: Boundary pressed again is the way back */
-    const back=document.querySelector('#avbody [data-avsub="purpose"]'); if(back)back.click(); await f(160);
+    /* CHANGED 22 December, owner ruling: Avatar modes. The centre no longer carries a Boundary pill (Boundary is a mode of the left rail), so the way back is the Boundary tile pressed again. */
+    const back=document.querySelector('#avrail [data-avtile="purpose"]'); if(back)back.click(); await f(160);
     o.back=L();
     return o;},{who,LAYOUT:LAYOUT.toString()});
    ok(s.becoming.l&&s.becoming.r,tag+': Becoming keeps both rails, '+JSON.stringify(s.becoming));
