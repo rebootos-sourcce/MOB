@@ -8010,7 +8010,7 @@ function addrSay(n){
    Every line in the release, the games and the knowledge cards is built on
    this list through C3_STEM. Nothing else may spell the channels out. */
 const C3_VERB=['believing','perceiving','thinking','behaving','acting','feeling'];
-const C3_STEM='I am letting go of '+C3_VERB.join(', ').replace(/, ([^,]*)$/,', and $1')
+const C3_STEM='I am releasing '+C3_VERB.join(', ').replace(/, ([^,]*)$/,', and $1')
  +' that I am ';
 const C3_TRUTH='I now embody the truth that I am ';
 
@@ -15206,7 +15206,12 @@ var LEX={
     and none of the verbs they use about what happened. "He shouted at me and I
     slammed the door" read as nothing at all. */
  shouted:['solar',24],yelled:['solar',24],screamed:['solar',26],
- slammed:['solar',22],snapped:['solar',22],'lashed out':['solar',26],
+ slammed:['solar',22],snapped:['solar',22],
+ /* THE BLIND SET, 22 December: a line that says a thing was done to them, or that they
+    wanted to scream and did not, read as nothing at all. Let go is the job, and
+    bittersweet is a heart that holds both, so it weighs lightly, 14. */
+ 'got let go':['solar',24],'was let go':['solar',24],'wanted to scream':['solar',22],
+ bittersweet:['heart',14],'lashed out':['solar',26],
  'blew up':['solar',26],'lost it':['solar',24],'saw red':['solar',26],
  /* and what being unheard looks like from the outside, at the throat */
  'talked over':['throat',22],interrupted:['throat',20],'shut me down':['throat',24],
@@ -16229,7 +16234,23 @@ var LEXLIGHT={
  proposed:null,'said yes':null,promoted:null,promotion:null,won:null,winning:null,
  laughed:null,laughing:null,laughter:null,giggled:null,'laughed with':null,
  danced:null,dancing:null,sang:null,singing:null,celebrated:null,celebrating:null,
- hugged:null,cuddled:null,cheered:null};
+ hugged:null,cuddled:null,cheered:null,
+ /* THE BLIND SET, 22 December, 15 happy lines said by someone who had not seen
+    the table: it heard 8. Each row is a thing a person says and the table did not
+    know, and each is a phrase, never the bare word, because free, full, keys and
+    magic each mean something else alone. "not stopped grinning" is the good thing
+    itself, and LIGHT_NEG would have struck its grinning for the not before it. */
+ 'not stopped grinning':null,'not stopped smiling':null,'not stopped laughing':null,
+ 'never stopped smiling':null,'never stopped grinning':null,'never stopped laughing':null,
+ 'holiday of my life':null,'day of my life':null,'night of my life':null,'time of my life':null,
+ 'week of my life':null,'summer of my life':null,
+ 'i feel free':null,'i felt free':null,'feel so free':null,'felt so free':null,'feeling free':null,
+ 'never felt so awake':'Apathy','never felt so alive':'Apathy','never felt more alive':'Apathy',
+ 'never felt so good':null,'never felt this good':null,
+ 'pure magic':null,levitating:null,'ten feet tall':null,'ten foot tall':null,
+ 'on top of the world':null,'walking on air':null,'on cloud nine':null,
+ 'got the keys':null,cartwheels:null,'did cartwheels':null,
+ 'heart was full':null,'heart is full':null,'heart felt full':null,'my heart is bursting':null};
 /* WORDS THAT MEAN TWO THINGS, and that were read as weight whatever sat beside
    them. "crying", "shaking", "pounding" are as often joy as fear. A good word in
    the SAME SENTENCE turns exactly these to light, and nothing else: a plain weight
@@ -16239,6 +16260,21 @@ var LIGHT_DOUBLE=['cry','cried','crying','cries','tears','teary','wept','sobbed'
  'trembling','shivering','pounding','racing','heart racing','heart pounding','breathless','cant breathe',
  'couldnt breathe','smashed','killed','screamed','screaming','insane','mad','crazy','overwhelmed',
  'speechless','butterflies','goosebumps'];
+/* A GOOD WORD DOES NOT TURN A LATER GRIEF. "Thrilled, and then I cried" put the
+   cry into light because the thrill sat in the same sentence, and the cry is the
+   thing that happened next. Found by the blind set, whose worst fault it was: the
+   instrument heard the thrill and lost the person crying in the toilets. A word
+   that turns the sentence (then, but, until, because) before a double meaning word
+   leaves that word as weight. "I was so happy I cried" has none and stays light. */
+var LIGHT_TURN=['then','but','because','until','though','although','yet','however','afterwards','later'];
+/* WHOSE LAUGH. "He was laughing when he told me he'd been seeing her" is not a good
+   thing said: the laugh is his and the sentence is about what he did. Only a laugh
+   that is the writer's own, or "laughed with", is light. A third person subject a
+   few words before a laugh word, and a betrayal word in the same sentence, drops it. */
+var LIGHT_LAUGH=['laughing','laughed','laughter','giggled','smiling','smiled','grinning','grinned'];
+var LIGHT_THIRD=['he','she','they','hes','shes','theyre','him','her','them'];
+var LIGHT_BETRAY=['affair','lies','lied','lying','liar','cheated','cheating','betrayed','betrayal',
+ 'seeing her','seeing him','seeing someone','been seeing','mocking','mocked','cruel','humiliated'];
 /* a loss in the sentence always wins: nothing turns to light beside one of these */
 var LIGHT_LOSS=['died','death','dead','funeral','grief','grieving','mourning','buried','bereaved',
  'miscarriage','stillborn','widowed','passed away','lost my'];
@@ -16254,7 +16290,20 @@ var LIGHT_OBJ=['the','her','his','my','their','our','your','a','an','me','him','
 var LIGHT_NEG=['not','no','never','wasnt','isnt','arent','werent','dont','didnt','cant','cannot',
  'hardly','barely','without','nothing','hadnt','havent','wish','wished','miss','missed','missing','used'];
 /* jouissance, in this code's own sense (jq): a good thing overdone */
-var LIGHT_OVER=['couldnt stop','could not stop','cant stop','too much','couldnt get enough','cant get enough'];
+var LIGHT_OVER=['couldnt stop','could not stop','cant stop','too much','couldnt get enough','cant get enough',
+ /* the blind set's "drunk on him, shaking, delirious" and "I could have burst" were
+    heard as light and never as too much of it */
+ 'drunk on','high on','delirious','burst','could have burst','about to burst'];
+/* burst, then one of these, is a thing breaking open and not a thing overdone:
+   "burst into tears" is weight and "burst out laughing" is only a laugh */
+var LIGHT_BURST_NOT=['out','into','open','through','in','a','the'];
+/* EMPTY IS A ROOM BEFORE IT IS A FEELING. "did cartwheels in the empty living room"
+   read the sacral numbness, 18, and raised weight on the happiest line in the blind
+   set. Empty before a place or a vessel is a thing that holds nothing, and a person
+   who is empty says "I feel empty" or "so empty", with nothing after it. */
+var EMPTY_PLACE=['room','rooms','living','house','houses','hallway','hall','flat','apartment','kitchen',
+ 'bedroom','street','streets','car','building','office','shelves','shelf','bottle','glass','seats','stands',
+ 'field','beach','road','lot','box','cupboard','fridge','garden','stadium','church'];
 var LIGHT_OVER_NOT=['smiling','laughing','grinning','smile','laugh','grin','dancing','singing'];
 
 /* THE INHERITANCE. TASKS.md round RA (3 October) and TA8, restated 8
@@ -33503,6 +33552,12 @@ function scanStoryRaw(text){
  /* WHAT WAS NEVER WEIGHT, 22 December: a double meaning word beside a good word,
     a bare laughed, "my daughter passed her test". engine/light.js says which. */
  storyLightDrop(text,hits);
+ /* an empty room is a room: see EMPTY_PLACE. Only the weight word, only when a
+    place or a vessel is the next word, so "I feel so empty" still weighs. */
+ for(var ei=hits.length-1;ei>=0;ei--){
+  if(hits[ei].t!=='empty')continue;
+  var enx=src.slice(hits[ei].at+7).trim().split(' ')[0];
+  if(EMPTY_PLACE.indexOf(enx)>=0)hits.splice(ei,1);}
  sniffReceivedMake(text,nm,hits);
  /* A WORD SAID WITH A NO, S1, see sniffDeny above. The scanner says what is
     around a word, the way it already says the degree word and the place
@@ -35437,6 +35492,11 @@ function storyLightSentence(text,raw){
   if(raw<m.index)return [from,m.index];
   from=m.index+m[0].length;}
  return [from,text.length];}
+/* is there a turning word in the sentence before this offset, so a double meaning
+   word after it is what happened next and not the good thing again */
+function storyLightTurned(text,sent,rawAt){
+ var seg=' '+normMap(text.slice(sent[0],rawAt)).s.trim()+' ';
+ return LIGHT_TURN.some(function(w){return seg.indexOf(' '+w+' ')>=0;});}
 function storyLightRead(text){
  text=String(text||'');
  if(LIGHT_MEMO.t===text)return LIGHT_MEMO.r;
@@ -35461,6 +35521,14 @@ function storyLightRead(text){
    var back=storyLightWords(src,at,4,-1), near=back.slice(0,2);
    if(near.some(function(w){return LIGHT_NEG.indexOf(w)>=0;}))return;
    if(back.some(function(w){return w==='miss'||w==='missed'||w==='missing'||w==='wish'||w==='used';}))return;
+   /* whose laugh: a third person's, beside a betrayal in the same sentence, is not a
+      good thing said. "laughed with" is the writer's own and never struck. */
+   if(LIGHT_LAUGH.indexOf(k)>=0&&nx!=='with'){
+    var subj=storyLightWords(src,at,3,-1);
+    if(subj.some(function(w){return LIGHT_THIRD.indexOf(w)>=0;})){
+     var rr=raw(at,k.length), ss=storyLightSentence(text,rr.s);
+     var seg2=' '+normMap(text.slice(ss[0],ss[1])).s.trim()+' ';
+     if(LIGHT_BETRAY.some(function(w){return seg2.indexOf(' '+w+' ')>=0;}))return;}}
    used.push([at,k.length]);
    var r=raw(at,k.length);
    out.items.push({polarity:'light', t:text.slice(r.s,r.e), s:r.s, e:r.e, axis:LEXLIGHT[k]||null,
@@ -35486,7 +35554,7 @@ function storyLightRead(text){
  LIGHT_DOUBLE.forEach(function(k){
   each(k,function(at){
    var r=raw(at,k.length), sent=storyLightSentence(text,r.s);
-   if(!inGood(sent)||hasLoss(sent))return;
+   if(!inGood(sent)||hasLoss(sent)||storyLightTurned(text,sent,r.s))return;
    out.drop.push({at:at,t:k});
    if(!taken(at,k.length)){
     used.push([at,k.length]);
@@ -35521,7 +35589,7 @@ function storyLightRead(text){
   goodSent.push(sent);
   LIGHT_DOUBLE.forEach(function(k){each(k,function(a2){
    var r2=raw(a2,k.length), s2=storyLightSentence(text,r2.s);
-   if(s2[0]!==sent[0]||hasLoss(s2))return;
+   if(s2[0]!==sent[0]||hasLoss(s2)||storyLightTurned(text,s2,r2.s))return;
    if(out.drop.some(function(d){return d.at===a2&&d.t===k;}))return;
    out.drop.push({at:a2,t:k});});});});
  /* where they said it: the nearest place word in the same few words */
@@ -35541,6 +35609,7 @@ function storyLightRead(text){
   each(k,function(at){
    var nx=storyLightWords(src,at+k.length+1,1,1)[0]||'';
    if(LIGHT_OVER_NOT.indexOf(nx)>=0)return;
+   if(k==='burst'&&LIGHT_BURST_NOT.indexOf(nx)>=0)return;
    var r=raw(at,k.length);
    out.items.forEach(function(it){if(Math.abs(it.s-r.s)<=80)it.over=true;});});});
  out.items.sort(function(a,b){return a.s-b.s;});
@@ -49467,7 +49536,7 @@ var QR_CUT=['and','but','so','because'];
    trigger would put an identity claim into the line, and "I know" is a stem
    the binder refuses outright */
 var QR_SELF=['am','m','was','feel','felt','be','know'];
-var QR_STEMRE=/(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i;
+var QR_STEMRE=/(?:^|\s)(?:i am|i know|i['’]m letting go|i['’]m releasing)(?:\s|$)/i;
 /* the binder's own tests, qrBindPassReview and qrBindResponse, run here first */
 var QR_PUNCT=/[<>{}\[\]!?;.:]/;
 var QR_URL=/https?\/|www\./;
@@ -51789,6 +51858,17 @@ if(typeof module!=='undefined'&&module.exports){
    staged those words are ordinary speech and return null, so a stray "go"
    in a story can never start anything.
 
+   SIX MORE, 22 December, the owner's own list: "What are my releases? Tell
+   me something from the knowledge base. Create a new affirmation. Run an
+   audiobook. Let me tell you a story." releases, know, aff, audio and story
+   are asked the same strict way, and storyend is the one phrase that is read
+   while a story is being told. A STORY TURN IS NEVER MATCHED. ctx.story says
+   the person is telling one, and from then until they stop the only thing
+   this file answers is the end of it, so "release my anger" said inside a
+   story stays story text and cannot open a release. The audio check runs
+   before the quick release one on purpose: "do a release in audio mode" would
+   otherwise be read as a plain quick release and the audio dropped.
+
    No browser. hostfree.py holds it.
    ============================================================ */
 var HUB_MAX_WORDS=16;
@@ -51831,17 +51911,65 @@ var HUB_RITUAL=[
  /^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/];
-/* ctx is {staged:boolean}. Returns null for anything that is not a request on
+
+/* WHAT ARE MY RELEASES. Reads the receipts, writes nothing. */
+var HUB_REL=[
+ /^(?:what are|what is|which are|show me|tell me|tell me about|read me|read out|list|name|give me|say)\s+(?:my |the )?(?:last |latest |recent |most recent |past |previous )?(?:one |two |few |couple of )?releases?(?:\s+(?:so far|lately|recently|this week|today|again|please))?$/,
+ /^(?:my|the)\s+(?:last |latest |recent |most recent )?releases?$/,
+ /^(?:what|which)\s+(?:have i|did i|have we)\s+(?:released|let go of|let go|put down|dropped)(?:\s+(?:so far|lately|recently|this week|today|before))?$/,
+ /^(?:how are|how is)\s+my\s+releases?(?:\s+(?:going|doing|been))?$/,
+ /^(?:what|anything)\s+(?:did i|have i)\s+(?:release|let go)(?:\s+(?:of\s+)?(?:lately|recently|today|this week|last))?$/,
+ /^when\s+(?:was|is)\s+my\s+(?:last|latest|most recent)\s+release$/,
+ /^(?:tell me|show me|read me)\s+what\s+i\s+(?:released|let go of|have let go of|have released)(?:\s+(?:lately|recently|so far))?$/];
+/* TELL ME SOMETHING FROM THE KNOWLEDGE BASE. The Wisdom school is the name a
+   person reads, and the old name is still the one they say. The one capture
+   is an optional topic ("about courage"). */
+var HUB_KBW='(?:the |my )?(?:knowledge base|knowledge|wisdom school|wisdom)';
+var HUB_KNOW=[
+ new RegExp('^(?:tell|give|show|read|teach|share)(?:\\s+me)?\\s+(?:something|a thing|one thing|a card|a law|a lesson|a fact|an idea|one)\\s+(?:from|out of|in|off)\\s+'+HUB_KBW+'(?:\\s+(?:about|on)\\s+(.+))?$'),
+ new RegExp('^(?:tell|give|show|read|teach)\\s+me\\s+(?:something|a thing|a card|a law|one thing)\\s+(?:about|on)\\s+(.+?)\\s+from\\s+'+HUB_KBW+'$'),
+ new RegExp('^(?:what does|what do)\\s+'+HUB_KBW+'\\s+(?:say|have|teach)(?:\\s+(?:about|on)\\s+(.+))?$'),
+ /^(?:teach me|educate me)(?:\s+something)?(?:\s+(?:about|on)\s+(.+))?$/,
+ /^(?:give me|pull|draw|pick|open)\s+(?:me\s+)?(?:a|one)\s+(?:wisdom|knowledge|wisdom school|knowledge base)\s+(?:card|lesson|law)()$/];
+/* CREATE A NEW AFFIRMATION. The capture is the theme, "about courage". */
+var HUB_AFF=[
+ /^(?:(?:create|make|write|give|compose|get|build|do|start)\s+(?:me\s+)?)?(?:a\s+|an\s+|one\s+|another\s+)?(?:new\s+|fresh\s+|another\s+|more\s+)?affirmations?\b\s*(.*)$/,
+ /^(?:i need|i want|i would like)\s+(?:a|an|one)\s+(?:new\s+)?affirmation\b\s*(.*)$/];
+var HUB_AFF_NOT=/^(?:is|are|was|were|isn't|aren't|doesn't|don't|does|did|do|won't|keep|keeps|feel|feels|sound|sounds|never|always|broke|broken|suck|sucks)\b/;
+/* RUN AN AUDIOBOOK. The only audiobook in the product is a release read
+   aloud, so the capture is the story it is about, the way quick release's is. */
+var HUB_AB=[
+ /^(?:(?:do|run|start|begin|play|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?(?:audiobook|audio book)(?:\s+release)?\b\s*(.*)$/,
+ /^(?:read|play|say)\s+(?:me\s+)?(?:a |my |the )?(?:quick )?releases?\s+(?:aloud|out loud|to me)\b\s*(.*)$/,
+ /^(?:(?:do|run|start|begin|use|switch to|turn on|go to|give me|make)\s+(?:me\s+)?(?:the\s+|an\s+|a\s+)?)?audio\s+(?:mode|release)\b\s*(.*)$/,
+ /^(?:do|run|start|make|give me|get me)\s+(?:me\s+)?(?:a |the |my )?(?:quick )?release\s+(?:as an audiobook|as an audio book|in audio(?: mode)?|with audio|with the voice|out loud|aloud)\b\s*(.*)$/];
+/* LET ME TELL YOU A STORY, and the one phrase that ends it */
+var HUB_STORY=[
+ /^(?:let me|can i|could i|may i)\s+tell you\s+(?:a story|something|about something|about my day|what happened|a thing|about it)$/,
+ /^tell you\s+(?:a story|something|what happened|about my day|about it)$/,
+ /^(?:i have|i got|i've got|ive got)\s+(?:a story|something to tell you|something to say|something to share|something on my mind)(?:\s+for you)?$/,
+ /^(?:can|could|may) i\s+(?:talk|vent|share|talk to you|vent to you|share something|talk to someone)$/,
+ /^(?:story time|here is a story|here is something)$/];
+var HUB_STORYEND=/^(?:stop|that is all|that is it|that is everything|i am done|i'm done|im done|i am finished|i'm finished|done|finished|all done|end|enough|that will do|that is enough|stop talking|stop the story|end the story|i am done talking|i'm done talking|i am through)(?: (?:now|talking|here|for now|please|there))?$/;
+/* ctx is {staged:boolean, story:boolean}. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. */
 function hubIntent(text,ctx){
  ctx=ctx||{};
  var t=hubNorm(text); if(!t)return null;
  if(t.split(' ').length>HUB_MAX_WORDS)return null;
+ /* A STORY IS BEING TOLD: only its end is a request, everything else is the story */
+ if(ctx.story)return HUB_STORYEND.test(t)?{intent:'storyend',arg:''}:null;
  if(ctx.staged){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
- var m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
+ var i,m;
+ for(i=0;i<HUB_AB.length;i++){m=HUB_AB[i].exec(t); if(m){
+  var ab=String(m[1]||'').trim();
+  if(HUB_QR_NOT.test(ab))return null;
+  ab=ab.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
+  return {intent:'audio',arg:ab};}}
+ m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
  if(m){
   var rest=String(m[1]||'').trim();
   if(HUB_QR_NOT.test(rest))return null;
@@ -51849,12 +51977,19 @@ function hubIntent(text,ctx){
    .replace(/\s+(?:please|now|today)$/,'').trim();
   return {intent:'qr',arg:rest};}
  if(HUB_AVATAR.test(t))return {intent:'avatar',arg:''};
- var i;
  for(i=0;i<HUB_HEAVY.length;i++)if(HUB_HEAVY[i].test(t))return {intent:'heaviest',arg:''};
  for(i=0;i<HUB_CHANGED.length;i++)if(HUB_CHANGED[i].test(t))return {intent:'changed',arg:''};
  var s=HUB_SHOW.exec(t);
  if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
  for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
+ for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};
+ for(i=0;i<HUB_KNOW.length;i++){m=HUB_KNOW[i].exec(t); if(m)return {intent:'know',arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}
+ for(i=0;i<HUB_AFF.length;i++){m=HUB_AFF[i].exec(t); if(m){
+  var th=String(m[1]||'').trim();
+  if(HUB_AFF_NOT.test(th))return null;
+  th=th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
+  return {intent:'aff',arg:th};}}
+ for(i=0;i<HUB_STORY.length;i++)if(HUB_STORY[i].test(t))return {intent:'story',arg:''};
  return null;}
 /* the feeling names a staged release is about, said as a person would: "fear",
    "fear and shame", "fear, shame and guilt". names is a list of strings. */

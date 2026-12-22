@@ -38,6 +38,11 @@ function storyLightSentence(text,raw){
   if(raw<m.index)return [from,m.index];
   from=m.index+m[0].length;}
  return [from,text.length];}
+/* is there a turning word in the sentence before this offset, so a double meaning
+   word after it is what happened next and not the good thing again */
+function storyLightTurned(text,sent,rawAt){
+ var seg=' '+normMap(text.slice(sent[0],rawAt)).s.trim()+' ';
+ return LIGHT_TURN.some(function(w){return seg.indexOf(' '+w+' ')>=0;});}
 function storyLightRead(text){
  text=String(text||'');
  if(LIGHT_MEMO.t===text)return LIGHT_MEMO.r;
@@ -62,6 +67,14 @@ function storyLightRead(text){
    var back=storyLightWords(src,at,4,-1), near=back.slice(0,2);
    if(near.some(function(w){return LIGHT_NEG.indexOf(w)>=0;}))return;
    if(back.some(function(w){return w==='miss'||w==='missed'||w==='missing'||w==='wish'||w==='used';}))return;
+   /* whose laugh: a third person's, beside a betrayal in the same sentence, is not a
+      good thing said. "laughed with" is the writer's own and never struck. */
+   if(LIGHT_LAUGH.indexOf(k)>=0&&nx!=='with'){
+    var subj=storyLightWords(src,at,3,-1);
+    if(subj.some(function(w){return LIGHT_THIRD.indexOf(w)>=0;})){
+     var rr=raw(at,k.length), ss=storyLightSentence(text,rr.s);
+     var seg2=' '+normMap(text.slice(ss[0],ss[1])).s.trim()+' ';
+     if(LIGHT_BETRAY.some(function(w){return seg2.indexOf(' '+w+' ')>=0;}))return;}}
    used.push([at,k.length]);
    var r=raw(at,k.length);
    out.items.push({polarity:'light', t:text.slice(r.s,r.e), s:r.s, e:r.e, axis:LEXLIGHT[k]||null,
@@ -87,7 +100,7 @@ function storyLightRead(text){
  LIGHT_DOUBLE.forEach(function(k){
   each(k,function(at){
    var r=raw(at,k.length), sent=storyLightSentence(text,r.s);
-   if(!inGood(sent)||hasLoss(sent))return;
+   if(!inGood(sent)||hasLoss(sent)||storyLightTurned(text,sent,r.s))return;
    out.drop.push({at:at,t:k});
    if(!taken(at,k.length)){
     used.push([at,k.length]);
@@ -122,7 +135,7 @@ function storyLightRead(text){
   goodSent.push(sent);
   LIGHT_DOUBLE.forEach(function(k){each(k,function(a2){
    var r2=raw(a2,k.length), s2=storyLightSentence(text,r2.s);
-   if(s2[0]!==sent[0]||hasLoss(s2))return;
+   if(s2[0]!==sent[0]||hasLoss(s2)||storyLightTurned(text,s2,r2.s))return;
    if(out.drop.some(function(d){return d.at===a2&&d.t===k;}))return;
    out.drop.push({at:a2,t:k});});});});
  /* where they said it: the nearest place word in the same few words */
@@ -142,6 +155,7 @@ function storyLightRead(text){
   each(k,function(at){
    var nx=storyLightWords(src,at+k.length+1,1,1)[0]||'';
    if(LIGHT_OVER_NOT.indexOf(nx)>=0)return;
+   if(k==='burst'&&LIGHT_BURST_NOT.indexOf(nx)>=0)return;
    var r=raw(at,k.length);
    out.items.forEach(function(it){if(Math.abs(it.s-r.s)<=80)it.over=true;});});});
  out.items.sort(function(a,b){return a.s-b.s;});

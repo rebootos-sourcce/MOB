@@ -33,7 +33,12 @@ var LEX={
     and none of the verbs they use about what happened. "He shouted at me and I
     slammed the door" read as nothing at all. */
  shouted:['solar',24],yelled:['solar',24],screamed:['solar',26],
- slammed:['solar',22],snapped:['solar',22],'lashed out':['solar',26],
+ slammed:['solar',22],snapped:['solar',22],
+ /* THE BLIND SET, 22 December: a line that says a thing was done to them, or that they
+    wanted to scream and did not, read as nothing at all. Let go is the job, and
+    bittersweet is a heart that holds both, so it weighs lightly, 14. */
+ 'got let go':['solar',24],'was let go':['solar',24],'wanted to scream':['solar',22],
+ bittersweet:['heart',14],'lashed out':['solar',26],
  'blew up':['solar',26],'lost it':['solar',24],'saw red':['solar',26],
  /* and what being unheard looks like from the outside, at the throat */
  'talked over':['throat',22],interrupted:['throat',20],'shut me down':['throat',24],
@@ -1056,7 +1061,23 @@ var LEXLIGHT={
  proposed:null,'said yes':null,promoted:null,promotion:null,won:null,winning:null,
  laughed:null,laughing:null,laughter:null,giggled:null,'laughed with':null,
  danced:null,dancing:null,sang:null,singing:null,celebrated:null,celebrating:null,
- hugged:null,cuddled:null,cheered:null};
+ hugged:null,cuddled:null,cheered:null,
+ /* THE BLIND SET, 22 December, 15 happy lines said by someone who had not seen
+    the table: it heard 8. Each row is a thing a person says and the table did not
+    know, and each is a phrase, never the bare word, because free, full, keys and
+    magic each mean something else alone. "not stopped grinning" is the good thing
+    itself, and LIGHT_NEG would have struck its grinning for the not before it. */
+ 'not stopped grinning':null,'not stopped smiling':null,'not stopped laughing':null,
+ 'never stopped smiling':null,'never stopped grinning':null,'never stopped laughing':null,
+ 'holiday of my life':null,'day of my life':null,'night of my life':null,'time of my life':null,
+ 'week of my life':null,'summer of my life':null,
+ 'i feel free':null,'i felt free':null,'feel so free':null,'felt so free':null,'feeling free':null,
+ 'never felt so awake':'Apathy','never felt so alive':'Apathy','never felt more alive':'Apathy',
+ 'never felt so good':null,'never felt this good':null,
+ 'pure magic':null,levitating:null,'ten feet tall':null,'ten foot tall':null,
+ 'on top of the world':null,'walking on air':null,'on cloud nine':null,
+ 'got the keys':null,cartwheels:null,'did cartwheels':null,
+ 'heart was full':null,'heart is full':null,'heart felt full':null,'my heart is bursting':null};
 /* WORDS THAT MEAN TWO THINGS, and that were read as weight whatever sat beside
    them. "crying", "shaking", "pounding" are as often joy as fear. A good word in
    the SAME SENTENCE turns exactly these to light, and nothing else: a plain weight
@@ -1066,6 +1087,21 @@ var LIGHT_DOUBLE=['cry','cried','crying','cries','tears','teary','wept','sobbed'
  'trembling','shivering','pounding','racing','heart racing','heart pounding','breathless','cant breathe',
  'couldnt breathe','smashed','killed','screamed','screaming','insane','mad','crazy','overwhelmed',
  'speechless','butterflies','goosebumps'];
+/* A GOOD WORD DOES NOT TURN A LATER GRIEF. "Thrilled, and then I cried" put the
+   cry into light because the thrill sat in the same sentence, and the cry is the
+   thing that happened next. Found by the blind set, whose worst fault it was: the
+   instrument heard the thrill and lost the person crying in the toilets. A word
+   that turns the sentence (then, but, until, because) before a double meaning word
+   leaves that word as weight. "I was so happy I cried" has none and stays light. */
+var LIGHT_TURN=['then','but','because','until','though','although','yet','however','afterwards','later'];
+/* WHOSE LAUGH. "He was laughing when he told me he'd been seeing her" is not a good
+   thing said: the laugh is his and the sentence is about what he did. Only a laugh
+   that is the writer's own, or "laughed with", is light. A third person subject a
+   few words before a laugh word, and a betrayal word in the same sentence, drops it. */
+var LIGHT_LAUGH=['laughing','laughed','laughter','giggled','smiling','smiled','grinning','grinned'];
+var LIGHT_THIRD=['he','she','they','hes','shes','theyre','him','her','them'];
+var LIGHT_BETRAY=['affair','lies','lied','lying','liar','cheated','cheating','betrayed','betrayal',
+ 'seeing her','seeing him','seeing someone','been seeing','mocking','mocked','cruel','humiliated'];
 /* a loss in the sentence always wins: nothing turns to light beside one of these */
 var LIGHT_LOSS=['died','death','dead','funeral','grief','grieving','mourning','buried','bereaved',
  'miscarriage','stillborn','widowed','passed away','lost my'];
@@ -1081,7 +1117,20 @@ var LIGHT_OBJ=['the','her','his','my','their','our','your','a','an','me','him','
 var LIGHT_NEG=['not','no','never','wasnt','isnt','arent','werent','dont','didnt','cant','cannot',
  'hardly','barely','without','nothing','hadnt','havent','wish','wished','miss','missed','missing','used'];
 /* jouissance, in this code's own sense (jq): a good thing overdone */
-var LIGHT_OVER=['couldnt stop','could not stop','cant stop','too much','couldnt get enough','cant get enough'];
+var LIGHT_OVER=['couldnt stop','could not stop','cant stop','too much','couldnt get enough','cant get enough',
+ /* the blind set's "drunk on him, shaking, delirious" and "I could have burst" were
+    heard as light and never as too much of it */
+ 'drunk on','high on','delirious','burst','could have burst','about to burst'];
+/* burst, then one of these, is a thing breaking open and not a thing overdone:
+   "burst into tears" is weight and "burst out laughing" is only a laugh */
+var LIGHT_BURST_NOT=['out','into','open','through','in','a','the'];
+/* EMPTY IS A ROOM BEFORE IT IS A FEELING. "did cartwheels in the empty living room"
+   read the sacral numbness, 18, and raised weight on the happiest line in the blind
+   set. Empty before a place or a vessel is a thing that holds nothing, and a person
+   who is empty says "I feel empty" or "so empty", with nothing after it. */
+var EMPTY_PLACE=['room','rooms','living','house','houses','hallway','hall','flat','apartment','kitchen',
+ 'bedroom','street','streets','car','building','office','shelves','shelf','bottle','glass','seats','stands',
+ 'field','beach','road','lot','box','cupboard','fridge','garden','stadium','church'];
 var LIGHT_OVER_NOT=['smiling','laughing','grinning','smile','laugh','grin','dancing','singing'];
 
 /* THE INHERITANCE. TASKS.md round RA (3 October) and TA8, restated 8
