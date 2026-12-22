@@ -5562,7 +5562,7 @@ function relRender(){
    relClose(); status('Release ended. Nothing was released and nothing was charged.'); return;}
   relCancel();};
  if((b=document.getElementById('relqbook')))b.onclick=function(){
-  status('A bookmark marks a line while the session runs. Press Begin first.');};
+  status('A bookmark marks a line while the session runs. Press Begin first.','warn');};
  /* the same call the profile button makes, which is the one route to that
     surface and goes through setTab so the folded surface ruling holds. */
  /* ROUND NZ. This went to Settings and landed on whichever section was last

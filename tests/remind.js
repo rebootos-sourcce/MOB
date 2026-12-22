@@ -77,14 +77,12 @@ async function run(w,h){
  const geo=await page.evaluate(()=>{
   status('Saved.','ok');
   const r=document.getElementById('remind').getBoundingClientRect();
-  const d=document.getElementById('msgdock').getBoundingClientRect();
-  const over=!(r.right<=d.left||d.right<=r.left||r.bottom<=d.top||d.bottom<=r.top);
   const bs=[...document.querySelectorAll('#remind button')].map(b=>{const q=b.getBoundingClientRect(); return [q.width,q.height];});
   return {l:r.left, r:innerWidth-r.right, b:innerHeight-r.bottom, top:r.top,
-   scroll:document.documentElement.scrollWidth>innerWidth, over:over, dockH:d.height, bs:bs};});
+   scroll:document.documentElement.scrollWidth>innerWidth, low:r.bottom>innerHeight*0.75, bs:bs};});
  ok(geo.l>=16&&geo.r>=16&&geo.top>=0&&geo.b>=16,'inside the viewport with the 16px gutter'+tag+', '+JSON.stringify(geo));
  ok(!geo.scroll,'no horizontal scroll'+tag);
- ok(geo.dockH>0&&!geo.over,'the card and the message dock do not overlap'+tag+', '+JSON.stringify(geo));
+ ok(!geo.low,'the card does not stand over the foot of the screen'+tag+', '+JSON.stringify(geo));
  ok(geo.bs.every(x=>x[0]>=44&&x[1]>=44),'every button meets the tap floor'+tag+', '+JSON.stringify(geo.bs));
  if(SHOTS){fs.mkdirSync(SHOTS,{recursive:true});
   await page.evaluate(()=>{status('');});

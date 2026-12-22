@@ -459,5 +459,5 @@ function avMkInPaint(st){
   var f=document.querySelector('#avmkin [data-avmksab="'+nm+'"]'); if(f)f.focus();};});
  el.querySelectorAll('[data-avmkrel]').forEach(function(b){b.onclick=function(){
   var ids=avmkSabIds(+b.getAttribute('data-avmkrel'));
-  if(!ids.length){if(typeof status==='function')status('Nothing under this saboteur is carrying now.'); return;}
+  if(!ids.length){if(typeof status==='function')status('Nothing under this saboteur is carrying now.','warn'); return;}
   relOpen(ids); if(typeof avWatch==='function')avWatch(null);};});}

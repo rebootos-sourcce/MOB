@@ -10,6 +10,16 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## No pop-ups at the bottom of the screen (22 December)
+
+His words: "The very bottom of the screen, you have these pop-up messages like keep log, still listening, heard you, shit like that. I don't want any pop ups there. So find a solution, get rid of it."
+
+- The message dock with Keep and Log is gone. This overrides the 2 October bottom message dock.
+- Listening, thinking, heard and speaking are a ring on the Talk button and the orb, still under reduced motion, and said in the hidden live region.
+- A routine note shows nothing. Every message is still in the log, opened from the profile menu.
+- A failure or refusal puts a small mark on its control; the words open on tap.
+- The storage notice and the ritual reminder moved under the top bar. tests/nobar.js holds it.
+
 ## CQ pulls a thread one question at a time, without judgment (22 December)
 
 His words, ruled 22 December: "CQ needs to be curious about a person's thread. A thread is a pattern, and sometimes we want to pick on those patterns and see how far that thread goes. CQ should only ask one question at a time, if possible. Maybe a secondary question, but we do not want to tax somebody with too many questions. When you ask me four questions at a time I get overloaded because my brain cannot hold all those questions while pondering the first one. We are not trying to overload a person with friction. We are trying to have a normal conversation. And if we see threads, just like a really good friend, we pull on it without judgment."

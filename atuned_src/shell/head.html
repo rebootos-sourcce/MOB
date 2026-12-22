@@ -577,50 +577,37 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
 .top .gwrap>.gmenu{position:absolute}
 
 
-/* THE MESSAGE DOCK, 2 October. The status region left the navigation bar: it
-   printed under the secondary navigation, took the whole bar with it on a
-   desktop window (measured 0px wide tabs at 1600 with one "Saved." up, which
-   is why the bar used to wrap while a message showed), and the owner had
-   already asked for messages at the bottom. The bar no longer knows there is
-   a status, so every rule that wrapped it around one is gone with it.
-
-   The dock is fixed to the bottom and centred, above the page and the sheets
-   (70) and the release (90) and under the onboarding (95) and the sign in
-   (96), so a message raised from inside a release or a sheet is seen and the
-   first run is never covered by one. It is empty and out of the flow until
-   status() puts words in it, shows for three seconds, fades, and is gone. Keep
-   or a tap on the words holds it. Nothing in it is a tab or a pill: the bar
-   is at the top, and the only fixed things at the bottom are the tip sheet on
-   a phone, which sits at 8 and is raised over, and the Field's own zoom. */
-/* left and right with auto margins and not left 50 percent and a transform:
-   a box placed at 50 percent can only grow into the right half of the screen,
-   which measured 195 wide and 137 tall at 390 with one short message in it. */
-.msgdock{position:fixed;left:12px;right:12px;margin:0 auto;width:max-content;
- bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:94;
- display:none;align-items:center;gap:4px;
- max-width:min(620px,calc(100vw - 24px));padding:3px 3px 3px 16px;
- border-radius:var(--r);background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);
- box-shadow:0 12px 32px rgba(0,0,0,.34);opacity:1;transition:opacity var(--t-element) var(--ease-out)}
-.msgdock.on{display:flex}
-.msgdock.out{opacity:0;pointer-events:none}
-#status{flex:1 1 auto;min-width:0;font-family:var(--sans);font-size:14px;line-height:1.4;color:var(--ink);
- padding:6px 4px 6px 0;cursor:pointer;overflow-wrap:anywhere}
-#status[data-kind="fail"]{color:var(--hot,#c0392b);font-weight:500}
-.msgdock:has(#status[data-kind="fail"]){border-color:var(--hot,#c0392b)}
+/* NO BOTTOM BAR, 22 December, the owner: "I don't want any pop-ups there."
+   status() (ui/component.js) is heard and logged and never drawn as a bar.
+   What is drawn: a small mark on the control a failure belongs to, with its
+   words on tap, and a ring on the Talk button and the orb for the voice. */
+#failmark{position:fixed;z-index:96;width:44px;height:44px;padding:0;border:0;background:transparent;cursor:pointer;
+ display:grid;place-items:center}
+#failmark i{width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid var(--hot,#c0392b);
+ background:var(--panel);color:var(--hot,#c0392b);font:700 11px/14px var(--sans);font-style:normal;text-align:center}
+#failmark:focus-visible{outline:2px solid var(--hot,#c0392b);outline-offset:-8px;border-radius:50%}
+#failcard{position:fixed;z-index:96;box-sizing:border-box;width:max-content;max-width:min(260px,calc(100vw - 16px));
+ padding:8px 12px;border-radius:var(--r-s);background:var(--panel);color:var(--ink);border:1px solid var(--hot,#c0392b);
+ font:14px/1.4 var(--sans);overflow-wrap:anywhere}
+#failcard[hidden]{display:none}
+#failcard small{display:block;margin-top:6px;color:var(--mid);font-size:13px}
+[data-voice="listening"]{outline:2px solid var(--gold);outline-offset:3px;animation:voiceRing 1.8s ease-in-out infinite}
+[data-voice="thinking"]{outline:2px dashed var(--gold);outline-offset:4px;animation:voiceRing 1s ease-in-out infinite}
+[data-voice="heard"]{outline:4px solid var(--gold);outline-offset:2px}
+[data-voice="speaking"]{outline:5px double var(--gold);outline-offset:3px;animation:voiceRing .9s ease-in-out infinite}
+.st-glow[data-voice]{border-radius:50%}
+@keyframes voiceRing{0%,100%{outline-color:var(--gold)}50%{outline-color:transparent}}
+body.rm [data-voice]{animation:none}
+@media (prefers-reduced-motion:reduce){[data-voice]{animation:none}}
 .msg-b{position:relative;flex:0 0 auto;min-width:var(--tap);min-height:var(--tap);padding:0 12px;border:0;
  border-radius:calc(var(--r) - 4px);background:transparent;color:var(--mid);font:inherit;font-size:13px;cursor:pointer}
 .msg-b:hover,.msg-b:focus-visible{background:var(--sunk);color:var(--ink);outline:none}
-.msg-b i{position:absolute;top:8px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;
- background:var(--hot,#c0392b);color:#fff;font:600 11px/16px var(--sans);font-style:normal;text-align:center}
-.msg-b i[hidden]{display:none}
-body.rm .msgdock{transition:none}
-/* THE RITUAL REMINDER, ui/remind.js. Bottom right and clear of the dock,
-   which sits at 14px and is about 50 tall, so the two never overlap when a
-   save message lands while the reminder is up. Symbol, then the header, then
+/* THE RITUAL REMINDER, ui/remind.js. Top right under the bar since 22
+   December: nothing pops up at the bottom. Symbol, then the header, then
    one line, then the two buttons, all spaced on one 12px step so nothing is
    pressed against its neighbour. At a phone width it takes the width less
    the 16px gutter on each side rather than its own 360. */
-.rmd{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:95;
+.rmd{position:fixed;right:16px;top:calc(72px + env(safe-area-inset-top,0px));z-index:95;
  width:min(360px,calc(100vw - 32px));box-sizing:border-box;padding:16px;
  display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;
  border-radius:var(--r);background:var(--panel);color:var(--ink);border:1px solid var(--edge-2);
@@ -633,27 +620,13 @@ body.rm .msgdock{transition:none}
 .rmd-b{margin:4px 0 0;font:var(--w-text) 13px/1.4 var(--sans);color:var(--mid)}
 .rmd-go{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .rmd-go .btn{min-height:var(--tap);margin:0}
-@keyframes rmdIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rmdIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 body.rm .rmd{animation:none}
 @media (max-width:600px){.rmd{left:16px;right:16px;width:auto}}
-/* NOT A SECOND CHAT BUBBLE, 9 November. His words, on this exact screen:
-   "if you look at the very bottom, middle, it's doing a chat bubble, that
-   doesn't belong in the mini." This is #status's own dock (body.html),
-   shared by the whole app, so its mechanism stays exactly as it is, per
-   this project's own rule that a write which can fail always reports
-   through it; only its shape changes, and only on the mini Journal
-   (:has() so this reads the real live DOM, not a class this file would
-   otherwise have to keep in sync by hand). A floating rounded pill the
-   width of its own text, centred over a screen already full of rounded
-   bubbles, is what read as one more of them; a flat bar close to the
-   width of the column it sits over does not. */
-body.tab-story:has(#stflow.st-simple) .msgdock{
- width:min(900px,calc(100% - 24px));max-width:none;border-radius:var(--r-s);
- box-shadow:0 4px 16px rgba(0,0,0,.26)}
-/* THE LOG, a small list over the dock, newest at the bottom the way a log
+/* THE LOG, a small list under the bar, opened from the profile menu, newest at the bottom the way a log
    reads, last fifty, scrolling inside itself. Rows are text and never
    controls, so nothing in it needs a tap floor but the close. */
-.msglog{position:fixed;left:12px;right:12px;margin:0 auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:94;
+.msglog{position:fixed;left:12px;right:12px;margin:0 auto;top:calc(72px + env(safe-area-inset-top,0px));z-index:94;
  width:min(560px,calc(100vw - 24px));max-height:min(60vh,520px);display:flex;
  flex-direction:column;border-radius:var(--r);background:var(--panel);color:var(--ink);
  border:1px solid var(--edge-2);box-shadow:0 16px 44px rgba(0,0,0,.4)}
