@@ -2747,7 +2747,7 @@ function relFlushPicks(queue,share){
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
-function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
+function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof hubRestDone==='function')hubRestDone();}
 /* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
 document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!RUN.open||e.defaultPrevented)return;
@@ -4927,8 +4927,11 @@ function relReviewedEnded(v){
  if(sc&&!sc.querySelector('.rel-qrend'))sc.insertAdjacentHTML('afterbegin','<div class="rel-qrend" role="status">'+esc(say)+'</div>');
  if(v.onEnd){
   var end=v.onEnd; v.onEnd=null;
+  var rid=RUN.id;
   Promise.resolve().then(function(){return end(ph);}).then(function(t){
-   var box=sc&&sc.querySelector('.rel-qrend'); if(box&&t)box.textContent=lead+' '+t;},
+   var box=sc&&sc.querySelector('.rel-qrend'); if(box&&t)box.textContent=lead+' '+t;
+   /* a run CQ started is told to CQ, after the save (ui/hub.js) */
+   if(typeof hubRunEnd==='function')hubRunEnd({id:rid,ph:ph,reach:(st&&st.reach)||0,rest:!!rest});},
    function(){var box=sc&&sc.querySelector('.rel-qrend'); if(box)box.textContent=lead+' The save could not be confirmed.';});}
  /* THE REST, 13 December: a walk that reached a line rests as the ordinary
     run does. Said only on a finish, and only the product's own sentence. */
@@ -4939,7 +4942,7 @@ function relReviewedEnded(v){
   RUN.settleAt=Date.now();
   sc.insertAdjacentHTML('beforeend','<div class="rel-stage rel-qrrest" id="relqrrest">'
    +'<div class="rel-cl"><div class="rel-cl-i" data-d="0">'+esc(REL_REST)+'</div></div>'+relSettle()+'</div>');
-  if(ph==='complete'&&v.voiced)relSay({kind:'cool',text:REL_REST},function(){},function(){});
+  if(ph==='complete'&&v.voiced&&!(typeof hubRunMine==='function'&&hubRunMine()))relSay({kind:'cool',text:REL_REST},function(){},function(){});
   v.rest=setInterval(function(){relReviewedRestTick(v);},1000);}
  if(f){f.innerHTML=(rest?relRestSkipHtml('relqrskip'):'')+'<button class="btn" id="relqrdone" type="button">Done</button>';
   var d=document.getElementById('relqrdone'); d.onclick=function(){relReviewedRestStop(v);relClose();};
@@ -4955,7 +4958,8 @@ function relReviewedRestEnd(v,full){
  if(!full)relHush();
  var box=document.getElementById('relqrrest'); if(box)box.remove();
  var k=document.getElementById('relqrskip'); if(k)k.remove();
- if(full&&typeof sfx==='function')sfx('done',true);}
+ if(full&&typeof sfx==='function')sfx('done',true);
+ if(typeof hubRestDone==='function')hubRestDone();}
 
 /* the bookmarked lines on the results, in the order the run said them */
 function relBooksHtml(){

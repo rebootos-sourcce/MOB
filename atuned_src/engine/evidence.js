@@ -987,6 +987,8 @@ function srcNoise(text){
     before normMap, the same order stMicNoise uses, so a real word that
     happens to use an asterisk never reaches the strip at all. */
  if(t.indexOf('*')>=0)return false;
+ /* a number on its own answers CQ's "How many lines?" (ui/hub.js) */
+ if(/^\s*\d{1,4}[.!]?\s*$/.test(t))return false;
  var s=normMap(t).s.trim();
  if(!s)return true;
  if(SRC_NOISE_YES.test(s))return false;

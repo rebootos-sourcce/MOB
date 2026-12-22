@@ -84,7 +84,7 @@
    same door every spoken line passes, and a failed action says what did not
    happen instead of claiming it did.
    ============================================================ */
-var HUB={armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false};
+var HUB={run:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false};
 var HUB_STORY_MS=600000;
 var HUB_ARM_MS=90000;
 var HUB_TAB={body:'ENERGY',field:'FIELD',compass:'COMPASS',ritual:'RITUAL',avatar:'INTAKE',summary:'SUMMARY',
@@ -104,6 +104,7 @@ function hubStaged(a){
  if(!a||Date.now()-a.at>HUB_ARM_MS)return false;
  /* a line or a story waiting for its yes is the same record, the same words */
  if(a.kind==='aff')return !!CURP&&CURP.id===a.pid&&!showOnly();
+ if(a.kind==='count'||a.kind==='changed')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  return !!q&&!q.going&&(q.ids||[]).join(',')===a.key;}
@@ -129,26 +130,85 @@ function hubStoryText(hint){
   var t=String(rows[i]||''); if(!t||!rx.test(t))continue;
   if(qrFoundFromText(t).length)return t;}
  return qrFoundFromText(hint).length?hint:'';}
-function hubQuick(hint,audio){
+/* THE QUICK RELEASE IS THE FIRST FLOW: what, how many lines, Start?, the run,
+   the rest, what changed. Nothing opens before the number is known. */
+var HUB_SIZES='25, 50 or 100';
+function hubQuick(hint,audio,n){
  if(typeof QUICK_RELEASE_ENABLED!=='undefined'&&!QUICK_RELEASE_ENABLED)return 'Quick release is not available yet.';
  /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
     person has said yes to something that could not run */
  if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has changed.';
  var text=hint?hubStoryText(hint):'release';
  if(!text)return 'Which story?';
- qpgRun(text,null,null);
+ if(showOnly()){qpgRun(text,null,null); return 'This is a worked example. I can show you the screen, but nothing runs.';}
+ var b=meterBudget(CURP);
+ if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
+ var ids=qpgIds(qrPlain(text,1200));
+ if(!ids.length)return Object.keys(relDayRead()).length?'Everything on your record was released today. Nothing has started.':'Nothing on your record is open to release yet.';
+ var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio};
+ var who=(hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+hubNames(ids);
+ if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubStage(a,n,who);
+ HUB.armed=a;
+ if(n!==undefined)return who+'. I can run '+HUB_SIZES+' lines. Which one?';
+ return who+'. How many lines: '+HUB_SIZES+'?';}
+function hubStage(a,n,who){
+ /* a ready screen already up is closed first, so the new size is the one on it */
+ if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
+ qpgRun(a.text,null,null,n);
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'That did not open. Nothing has changed.';
- if(showOnly())return 'This is a worked example. I can show you the screen, but nothing runs.';
- HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:audio?'audio':'qr',hint:hint||''};
- var n=hubNames(q.ids);
- if(audio)return 'I\'ll read, you repeat. '+(hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+n+'. Your own words stay on the screen. Start?';
- return (hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+n+'. Start?';}
+ HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,audio:a.audio};
+ var line=(who||'That\'s '+hubNames(q.ids))+', up to '+n+' lines.';
+ return a.audio?'I\'ll read, you repeat. '+line+' Your own words stay on the screen. Start?':line+' Start?';}
+/* a number said while "How many lines?" or "Start?" is waiting */
+function hubCount(n,a){
+ if(!a)return '';
+ if(CQ_SIZES.indexOf(n)<0){a.at=Date.now(); HUB.armed=a; return 'I can run '+HUB_SIZES+' lines. Which one?';}
+ return hubStage(a,n,'');}
+/* THE RUN CQ STARTED, told back by ui/release.js */
+function hubRunMine(){return !!(HUB.run&&typeof RUN!=='undefined'&&HUB.run.id===RUN.id);}
+function hubRunEnd(o){
+ var run=HUB.run; if(!run||run.id!==o.id||!CURP||CURP.id!==run.pid)return false;
+ var saved=!!(CURP.meter&&CURP.meter.qr&&CURP.meter.qr.runs.some(function(r){return r.id===run.id;}));
+ if(!saved){HUB.run=null; return hubSay(o.reach>0?'That didn\'t save. Nothing was charged.':'You ended early. No line was reached, so nothing was saved.');}
+ var line=o.ph==='complete'?'Congratulations. You finished your release.':'You ended early. You released '+o.reach+' '+(o.reach===1?'line':'lines')+'.';
+ run.ended=true;
+ if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST);
+ hubSay(line); return hubRestDone();}
+/* the rest is over, skipped, or the card was left: one question, once */
+function hubRestDone(){
+ var run=HUB.run; if(!run||!run.ended)return false;
+ HUB.run=null;
+ HUB.armed={at:Date.now(),kind:'changed',pid:run.pid,run:run.id};
+ return hubSay('What changed?');}
+/* ONLY WHAT THE RECORD SHOWS. An answer from the closed list the release card
+   uses (rvHear) is kept; anything else is heard and nothing is claimed for it.
+   The reading is the receipt's own, before and after. */
+function hubWhatChanged(v,a){
+ var n=hubNorm(v);
+ if(/^(?:done|i am done|i'm done|im done|stop|that is all|nothing more)$/.test(n))return 'Good work. Go easy.';
+ var rc=rcptOf(a.pid,false).filter(function(r){return r.id===a.run;})[0];
+ if(!rc)return 'I have no receipt for that run, so I can not say what moved.';
+ var kept='', h=rvHear(v,1);
+ if(h.ok&&h.answer){
+  var r=releaseVerify(CURP.practice||null,h.answer,rc.addr,{session_id:a.run}), was=CURP.practice;
+  if(r.ok){CURP.practice=r.P; if(pSave()===true)kept='Kept on your record. '; else{CURP.practice=was; kept='That answer didn\'t save. ';}}}
+ var x=rc.dq0, y=rc.dq1, f=function(q){return String(Math.round(q*10)/10);};
+ if(typeof x!=='number'||typeof y!=='number')return kept+'The record holds no reading for that run.';
+ return kept+(f(x)===f(y)?'The record shows no change in your DQ.':'The record shows your DQ went from '+f(x)+' to '+f(y)+'.');}
+/* the answer to "What changed?", or false when the words are another request */
+function hubHeardChanged(v,a){
+ var other=hubIntent(v,{});
+ if((other&&other.intent!=='changed')||hubNorm(v).split(' ').length>HUB_MAX_WORDS)return false;
+ hubSay(hubWhatChanged(v,a)); hubCardPaint(); return true;}
 function hubBegin(){
  if(showOnly())return 'This is a worked example, so nothing runs.';
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'Nothing is waiting to start.';
- return relNavClick('relqrgo')?'Starting.':'Begin is not ready. Nothing has started.';}
+ return hubStarted();}
+function hubStarted(){
+ if(!relNavClick('relqrgo'))return 'Begin is not ready. Nothing has started.';
+ HUB.run={id:RUN.id,pid:CURP.id}; return 'Starting.';}
 /* THE AUDIOBOOK'S YES. Voice is a preference the person's own button writes
    (relAudioSet), so it is turned on here and only here, on the yes, and the
    release is then started by the same press every other yes uses. The mode is
@@ -161,7 +221,7 @@ function hubBeginAudio(){
  if(!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has started.';
  if(typeof relVoiceWanted==='function'&&!relVoiceWanted())relAudioSet('voice',true);
  if(!(typeof relVoiceOn==='function'&&relVoiceOn()))return 'Voice is down, so I can not read it aloud. Nothing has started.';
- return relNavClick('relqrgo')?'Starting.':'Begin is not ready. Nothing has started.';}
+ return hubStarted();}
 function hubAvatar(){
  var q=typeof avQueueAll==='function'?avQueueAll():[];
  if(!q.length)return 'The avatar has nothing queued to release yet.';
@@ -169,10 +229,7 @@ function hubAvatar(){
     the avatar, never your avatar, and the reason it gives is the avatar's.
     avWhySay's own words are in the second person for the page, so they are
     turned here and nowhere else. */
- var n=q[0], why=avWhySay(avWhyNow(n))
-  .replace(/^First, because (.)/,function(m,c){return 'That is because '+c;})
-  .replace(/\byou tagged\b/,'it was tagged').replace(/\byour avatar\b/g,'the avatar').replace(/\bwho you are releasing\b/,'the person being released');
- return 'The avatar is releasing '+String(n.k).toLowerCase()+' first. '+why;}
+ return 'The avatar is releasing '+String(q[0].k).toLowerCase()+' first. '+avCqWhy(q[0]);}
 function hubHeaviest(){
  var r=computeSeen(); if(!r||r.unread)return 'Nothing has been entered yet, so nothing is heavy.';
  var top=Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;})
@@ -333,17 +390,19 @@ function hubStoryKeep(){
    and have been taken. Anything else spoken clears the question, the same
    rule hubTry keeps, and goes on to the release's own commands. */
 function hubRelHeard(text,conf){
- var armed=HUB.armed; if(!armed||(armed.kind!=='qr'&&armed.kind!=='audio'))return false;
+ var armed=HUB.armed; if(!armed||(armed.kind!=='qr'&&armed.kind!=='audio'&&armed.kind!=='changed'))return false;
  HUB.armed=null;
  var floor=typeof RELHIT_VOICE_FLOOR==='number'?RELHIT_VOICE_FLOOR:0.8;
  if(typeof conf==='number'&&conf<floor)return false;
+ if(armed.kind==='changed')return hubStaged(armed)&&hubHeardChanged(text,armed);
  var it=hubIntent(text,{staged:hubStaged(armed)});
  if(!it||(it.intent!=='confirm'&&it.intent!=='decline'))return false;
  hubAnswer(it.intent,armed);
  return true;}
 function hubAnswer(intent,armed){
  var k=armed&&armed.kind, line;
- if(intent==='confirm')line=k==='audio'?hubBeginAudio():k==='aff'?hubAffKeep(armed):k==='story'?hubStoryKeep():hubBegin();
+ if(intent==='confirm'&&k==='count'){armed.at=Date.now(); HUB.armed=armed; line='How many lines: '+HUB_SIZES+'?';}
+ else if(intent==='confirm')line=k==='audio'?hubBeginAudio():k==='aff'?hubAffKeep(armed):k==='story'?hubStoryKeep():hubBegin();
  else{
   line=(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
   /* LEFT MID RELEASE IS A THREAD, 22 December (engine/threads.js): a person
@@ -351,7 +410,7 @@ function hubAnswer(intent,armed){
      has told CQ where they are. The phrase is theirs, with "my" turned to
      "your" so the offer reads as CQ speaking to them, and a worked example
      writes nothing. */
-  if((k==='qr'||k==='audio')&&armed.hint&&typeof thrRecord==='function'&&!showOnly()){
+  if((k==='qr'||k==='audio'||k==='count')&&armed.hint&&typeof thrRecord==='function'&&!showOnly()){
    try{var ph=srcModelStrip(armed.hint.replace(/\bmy\b/gi,'your'),srcModelWho(CURP,authSession())).text, ls=false;
     try{ls=!!srcAngleLoss(armed.hint,parseStory(armed.hint).hits);}catch(e2){}
     thrRecord(CURP.id,[{p:ph,a:'',loss:ls}],{now:Date.now(),own:true});}catch(e){}}}
@@ -379,13 +438,23 @@ function hubTry(v){
  var dh=(!armed&&HUB.done&&Date.now()-HUB.done.at<3000)?hubIntent(v,{staged:true}):null;
  if(dh&&(dh.intent==='confirm'||dh.intent==='decline')){HUB.done=null; return true;}
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
+ var live=hubStaged(armed), kind0=armed&&armed.kind;
+ if(live&&kind0==='changed')return hubHeardChanged(v,armed);
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
- var it=hubIntent(v,{staged:hubStaged(armed),helped:helped}); if(!it){hubCardPaint(); return false;}
+ var it=hubIntent(v,{staged:live&&kind0!=='count',counting:live&&kind0==='count',helped:helped}); if(!it){hubCardPaint(); return false;}
  var line='', kind='reading';
  try{
   if(it.intent==='confirm'||it.intent==='decline'){hubAnswer(it.intent,armed); return true;}
-  else if(it.intent==='qr')line=hubQuick(it.arg);
-  else if(it.intent==='audio')line=hubQuick(it.arg,true);
+  else if(it.intent==='qr'){
+   line=hubQuick(it.arg,false,it.n);
+   /* two asks: the question is answered first, then the job */
+   if(it.then){var t2=it.then, l2=t2.intent==='avatar'?hubAvatar():t2.intent==='challenges'?cqCard('avatar').read.challenges().say
+     :t2.intent==='relat'?cqCard('avatar').read.release(t2.arg).say:t2.intent==='heaviest'?hubHeaviest():t2.intent==='changed'?hubChanged():hubReleases();
+    line=l2+' '+line;}}
+  else if(it.intent==='audio')line=hubQuick(it.arg,true,it.n);
+  else if(it.intent==='count')line=hubCount(it.arg,armed);
+  else if(it.intent==='challenges')line=cqCard('avatar').read.challenges().say;
+  else if(it.intent==='relat')line=cqCard('avatar').read.release(it.arg).say;
   else if(it.intent==='releases')line=hubReleases();
   else if(it.intent==='know'){var kr=hubKnow(it.arg); if(typeof kr==='string')line=kr; else{line='From the wisdom school. '+kr.card; kind='define';}}
   else if(it.intent==='aff'){var ar=hubAffirm(it.arg); if(typeof ar==='string')line=ar; else{line=ar.line; kind=ar.kind;}}
