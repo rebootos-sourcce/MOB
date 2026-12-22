@@ -40185,123 +40185,6 @@ function srcModelConsent(stored,by,enabled){
 function srcModelConsentSession(stored,by,enabled){
  return srcModelConsent(stored,by,enabled)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
 
-/* THE PERSON BRIEF, 22 December, the owner (mayday): "Why is the intelligence
-   not hooked up to my data? Why can it not communicate to me about me?" The
-   model was handed the turn and a few lines and nothing of the person, so it
-   could only ask. This builds the brief the server's top level `brief` field
-   takes (reboot-os talk.js, a string of at most SRC_BRIEF_MAX characters),
-   rebuilt on every turn from what the page hands in, plain sentences and no
-   record, no journal text and no name: every string goes through
-   srcModelStrip first, the same strip the turn gets, so a name, an email, a
-   long number or an id shape is a bracket before it leaves.
-
-   o holds words the page already reads where it reads them, each optional:
-     cq (a whole number once every law is in, else null), band, laws (the
-     lowest, by name), feelings (heaviest first), places (seats, plain),
-     becoming, mask (a real pick only), releasing (avWhySay's sentence),
-     lastRelease, practice (the streak and today), ritual, stack, topic
-     (what the last entry was about, never its words), change (one this week).
-   The order below is the order they are kept in when the brief must be cut:
-   the tail goes first, so the CQ and the lowest laws are the last to leave.
-
-   skip is the list of keys the last reply already used. One remembered thing
-   per reply, ruled 22 December, never the same thing two turns running
-   unless he asks: a key in skip is left out, and the page passes none on a
-   turn where the person's own words name it again. srcBriefSaid reads which
-   keys a reply used, off the words each part carries, so the next turn can
-   skip them. Answers {text, parts:[{k,w,t}], chars} or null when nothing is
-   known, which is a blank profile: nothing is sent, and a blank profile is
-   never described. Pure. */
-var SRC_BRIEF_MAX=1200;
-/* a part cut at the last whole sentence that fits, else at a word, else not
-   at all: a half sentence is never sent as if it were a whole one */
-function srcModelFit(t,max){
- t=String(t==null?'':t).replace(/\s+/g,' ').trim();
- if(t.length<=max)return t;
- var cut=t.slice(0,max), i=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('! '),cut.lastIndexOf('? '));
- if(i>0)return cut.slice(0,i+1);
- i=cut.lastIndexOf(' ');
- return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
-var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','stack','change','topic'];
-/* 'recent' (the excerpts) is appended after these, below */
-function srcBriefList(a){
- var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
- return o.length<2?o.join(''):o.slice(0,-1).join(', ')+' and '+o[o.length-1];}
-/* an entry excerpt, cut at a word, no ellipsis, whitespace folded */
-function srcBriefCut(t,max){
- t=String(t==null?'':t).replace(/\s+/g,' ').trim();
- if(t.length<=max)return t;
- var c=t.slice(0,max),i=c.lastIndexOf(' ');
- return (i>0?c.slice(0,i):c).replace(/[\s,;:.]+$/,'');}
-function srcPersonBrief(o,who,skip){
- o=o||{}; skip=Array.isArray(skip)?skip:[];
- var cl=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text,max||200);};
- var list=function(a,n){return (Array.isArray(a)?a:[]).map(function(x){return cl(x,60);}).filter(Boolean).slice(0,n);};
- var laws=list(o.laws,3), feel=list(o.feelings,3), places=list(o.places,2), P={};
- var band=cl(o.band,40);
- if(typeof o.cq==='number'&&isFinite(o.cq)&&o.cq>=0&&o.cq<=100)
-  P.cq={w:[band].filter(Boolean),t:'Their CQ is '+Math.round(o.cq)+' of 100'+(band?', the band called '+band:'')+'.'};
- else if(o.cq===null&&o.answering)P.cq={w:[],t:'They have not answered every law yet, so there is no CQ figure to speak of.'};
- if(laws.length)P.laws={w:laws,t:'Lowest laws: '+laws.join(', ')+'.'};
- if(feel.length||places.length)P.feel={w:feel.concat(places),
-  t:(feel.length?'Heaviest feelings: '+feel.join(', then ')+(places.length?', mostly at '+srcBriefList(places):''):'Most of the charge sits at '+srcBriefList(places))+'.'};
- var be=cl(o.becoming,100).replace(/[.\s]+$/,''); if(be)P.avatar={w:[be],t:'Avatar: becoming '+be+'.'};
- var mk=cl(o.mask,40); if(mk)P.mask={w:[mk],t:'The mask they wear most is '+mk+'.'};
- var rl=cl(o.releasing,200); if(rl)P.rel={w:[],t:rl.replace(/^First, because /,'Their avatar releases first because ').replace(/\byour\b/g,'their').replace(/\byou tagged\b/g,'they tagged').replace(/\bwho you are\b/g,'who they are').replace(/[.\s]*$/,'.')};
- var ls=cl(o.lastRelease,80); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
- var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
- var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
- var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
- var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
- var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
- /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
-    newest first, about 200 characters each, name taken out like everything
-    else, a held (safety) entry never. They go last and shrink first: when the
-    rest leaves less than the three need, each excerpt is cut shorter, then
-    the oldest drops, so the figures above them are never the cost. The page
-    hands none when the person said no to past entries. */
- var ex=(Array.isArray(o.excerpts)?o.excerpts:[]).filter(function(t){
-   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
- var parts=[], used=SRC_BRIEF_LEAD.length;
- SRC_BRIEF_ORDER.forEach(function(k){
-  if(!P[k]||skip.indexOf(k)>=0)return;
-  var t=P[k].t;
-  if(used+1+t.length>SRC_BRIEF_MAX)return;
-  used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
- if(ex.length&&skip.indexOf('recent')<0){
-  var head=' Their latest entries, newest first, in their own words: ', left=SRC_BRIEF_MAX-used-head.length-1;
-  for(var n=ex.length;n>0;n--){
-   var each=Math.min(200,Math.floor((left-(n-1)*3)/n)-2);
-   if(each<40)continue;
-   var q=ex.slice(0,n).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,each)+'\u201d';}).filter(function(x){return x.length>2;});
-   if(!q.length)break;
-   var tx=head.trim()+' '+q.join(' ');
-   parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
- if(!parts.length)return null;
- return {text:SRC_BRIEF_LEAD+' '+parts.map(function(x){return x.t;}).join(' '), parts:parts, chars:used};}
-/* which parts a reply used: a part is used when the reply says one of its own
-   words (a law, a feeling, a mask, a topic). A part with no words of its own
-   (the CQ, the practice) is read by its figure or its leading noun. */
-function srcBriefSaid(line,brief){
- var l=' '+String(line==null?'':line).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ')+' ';
- var lead={cq:'cq',practice:'practice',stack:'archetype',change:'this week',rel:'releasing'};
- return ((brief&&brief.parts)||[]).filter(function(x){
-  var hit=x.w.some(function(w){var n=w.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ').trim(); return n&&l.indexOf(' '+n+' ')>=0;});
-  return hit||(lead[x.k]&&l.indexOf(' '+lead[x.k]+' ')>=0);}).map(function(x){return x.k;});}
-/* A NUMBER OR A DAY THE REPLY SAYS MUST BE IN THE BRIEF OR IN THE PERSON'S OWN
-   WORDS, 22 December. A model told a person's CQ and last release will round,
-   guess a weekday or invent a count; "You let go of shame on Tuesday" is true
-   only if Tuesday is in what it was shown. Every digit run and every weekday
-   name in the reply is looked up in the brief and the turn text; one that is in
-   neither holds the line. Pure; true when the line may stand. */
-var SRC_DAYS=/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|yesterday|last (?:week|month|night))\b/gi;
-function srcBriefGround(line,brief,said){
- var l=String(line==null?'':line), src=(String(brief||'')+' '+String(said||'')).toLowerCase();
- var nums=l.match(/\d+/g)||[], days=(l.match(SRC_DAYS)||[]).map(function(x){return x.toLowerCase();});
- return nums.every(function(n){return new RegExp('(^|\\D)'+n+'(\\D|$)').test(src);})&&
-  days.every(function(d){return src.indexOf(d)>=0;});}
-
 /* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
    answer in come off; a dash used as punctuation becomes a comma, since this
    product writes none (CLAUDE.md, voice) and the instruction not to is not a
@@ -46806,7 +46689,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
@@ -51408,6 +51291,121 @@ function lexBandsKey(b){
 
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{lexSweep:lexSweep, lexDue:lexDue, lexBehind:lexBehind, lexBandsKey:lexBandsKey});}
+/* ============================================================
+   THE HUB'S EARS, 22 December. The owner's vision, his words: "If I never
+   went to any other screen, I could run a release from here, a quick
+   release... from my story dashboard I should be able to control
+   everything in the entire system." CQ is the hub, and CQ never acts by
+   itself. This file is the only thing that decides what a person's words
+   ask for: a fixed list of intents, matched by a deterministic rule, with
+   no model in the path. ui/hub.js runs the action; CQ then speaks a canned
+   line about what happened.
+
+   WHY A MATCHER AND NOT THE MODEL. The model's reply took 1.7 to 2.0
+   seconds on its own (ui/srcnod.js measured it) and a model that decides
+   to act is a model that can act on a sentence it misread. A fixed list
+   answers at once, answers the same way every time, and cannot do a thing
+   that is not on the list. The words that reach it are the ones that
+   already passed the door (srcMicDoor), so a safety sentence never gets
+   here.
+
+   WHY IT IS STRICT. A person tells Source AI a story in the same breath
+   they might ask it for something, and a story that happens to contain the
+   word release must stay a story. So every pattern is anchored at the
+   start of the turn once the fillers are stripped ("can you", "let us",
+   "I want to"), a turn over sixteen words is never a command, and a
+   sentence that goes on to say what is wrong with a thing ("quick release
+   is broken") is not a request for it. The cost is that an odd phrasing
+   falls through to the ordinary conversation, which is the safe way to
+   miss.
+
+   THE YES IS NOT AN INTENT UNTIL SOMETHING IS STAGED. ctx.staged says a
+   release is waiting for its Begin. Only then is a bare yes, go or begin
+   read as the answer, and the intent is named confirm. With nothing
+   staged those words are ordinary speech and return null, so a stray "go"
+   in a story can never start anything.
+
+   No browser. hostfree.py holds it.
+   ============================================================ */
+var HUB_MAX_WORDS=16;
+/* the words a person puts in front of a request, taken off until none is left */
+var HUB_FILLER=/^(?:hey|ok|okay|so|um|uh|well|and|then|now|please|cq|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
+/* the surfaces a person may ask to be shown, by the word they use. The value
+   is a name ui/hub.js turns into TAB, so this file never reads the host. */
+var HUB_SURFACE={body:'body','body map':'body',field:'field',compass:'compass',ritual:'ritual',rituals:'ritual',
+ practice:'ritual',practices:'ritual',avatar:'avatar',summary:'summary',story:'story',dashboard:'story',home:'story',
+ imprint:'imprints',imprints:'imprints',masks:'masks'};
+function hubNorm(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'")
+  .replace(/\b(what|how|who|where|that|there|it|let)'s\b/g,function(m,w){return w==='let'?'let us':w+' is';})
+  .replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+ var again=true;
+ while(again){again=false; var m=HUB_FILLER.exec(t); if(m){t=t.slice(m[0].length); again=true;}}
+ return t;}
+/* THE YES STARTS IT, ruled 22 December, his words: "when you're ready, let's
+   start on your yes." There is no separate Begin step: a clear yes while a
+   release is staged runs it. Ready, I am ready and a bare okay are yeses here
+   and only here, because a release is waiting on them. */
+var HUB_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|ready|i am ready|i'm ready|im ready|go|begin|start|go ahead|do it|start it|begin it|go on)(?: (?:please|now|begin|start|go|do it|ready))?$/;
+var HUB_NO=/^(?:no|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
+var HUB_QR1=/^(?:(?:do|run|start|begin|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?quick release\b\s*(.*)$/;
+var HUB_QR2=/^(?:do|run|start|begin|open|make|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;
+var HUB_QR_NOT=/^(?:is|was|isn't|doesn't|does|did|won't|keeps|has|had|didn't|never|always|broke|broken)\b/;
+var HUB_AVATAR=/^(?:how is|how are|what is|tell me about|check on|check in on|update me on|give me an update on|where is|status of)\s+my avatar(?:\s+(?:doing|going|today|now|right now|at))*$/;
+var HUB_HEAVY=[
+ /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top)(?:\s+(?:thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
+ /^(?:what is|which is)\s+(?:weighing|sitting|pressing|heaviest)(?:\s+(?:on me|in me|on|for me))?(?:\s+(?:the )?(?:most|heaviest|hardest))?(?:\s+(?:right now|now|today))?$/,
+ /^(?:what is|which is)\s+(?:carrying|holding)\s+the\s+most(?:\s+charge)?(?:\s+(?:right now|now|today|in me))?$/,
+ /^(?:what is|which is)\s+(?:my\s+)?(?:most|heaviest)\s+(?:charged|loaded|weight|load)(?:\s+(?:thing|one|pattern|address))?$/];
+var HUB_CHANGED=[
+ /^(?:what|anything)\s+(?:has\s+|have\s+)?(?:changed|moved|shifted|is new|is different|is going on)(?:\s+(?:for me|with me|in me|on me))?(?:\s+(?:this|over the|in the|the|since)\s+(?:past\s+|last\s+)?(?:week|few days|days|month|lately))?$/,
+ /^(?:what is|anything)\s+new(?:\s+(?:this|over the|in the|the)\s+(?:past\s+)?(?:week|few days|days|month))?$/,
+ /^(?:how was|how is|how has)\s+(?:my|the)\s+(?:week|month|few days)(?:\s+(?:been|gone|going))?$/,
+ /^(?:catch me up|bring me up to date|update me|give me an update|what did i miss|what have i missed)(?:\s+(?:on this week|this week|on the week))?$/];
+var HUB_SHOW=/^(?:show|take|bring up|bring|open|go to|pull up|switch to|jump to|let me see|can i see|i want to see|see)(?:\s+me)?(?:\s+to)?\s+(?:the |my )?(body map|body|field|compass|rituals?|practices?|avatar|summary|story|dashboard|home|imprints?|masks)(?:\s+(?:page|tab|screen|view))?$/;
+var HUB_RITUAL=[
+ /^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
+ /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
+ /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/];
+/* ctx is {staged:boolean}. Returns null for anything that is not a request on
+   the list, or {intent, arg}. arg is the story a quick release names, the
+   surface a show names, and nothing else. */
+function hubIntent(text,ctx){
+ ctx=ctx||{};
+ var t=hubNorm(text); if(!t)return null;
+ if(t.split(' ').length>HUB_MAX_WORDS)return null;
+ if(ctx.staged){
+  if(HUB_YES.test(t))return {intent:'confirm',arg:''};
+  if(HUB_NO.test(t))return {intent:'decline',arg:''};}
+ var m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
+ if(m){
+  var rest=String(m[1]||'').trim();
+  if(HUB_QR_NOT.test(rest))return null;
+  rest=rest.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'')
+   .replace(/\s+(?:please|now|today)$/,'').trim();
+  return {intent:'qr',arg:rest};}
+ if(HUB_AVATAR.test(t))return {intent:'avatar',arg:''};
+ var i;
+ for(i=0;i<HUB_HEAVY.length;i++)if(HUB_HEAVY[i].test(t))return {intent:'heaviest',arg:''};
+ for(i=0;i<HUB_CHANGED.length;i++)if(HUB_CHANGED[i].test(t))return {intent:'changed',arg:''};
+ var s=HUB_SHOW.exec(t);
+ if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
+ for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
+ return null;}
+/* the feeling names a staged release is about, said as a person would: "fear",
+   "fear and shame", "fear, shame and guilt". names is a list of strings. */
+function hubJoin(names){
+ var a=[]; (names||[]).forEach(function(n){n=String(n||'').trim().toLowerCase(); if(n&&a.indexOf(n)<0)a.push(n);});
+ if(a.length<2)return a.join('');
+ return a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+/* the words of a story hint that can find an entry: the content words, with
+   the filler a person says around a story ("the boss thing") taken out */
+var HUB_STOP=/^(?:the|a|an|my|that|this|thing|things|story|stories|one|issue|stuff|situation|whole|with|and|about|on|of|it|me|i|from|at|in|to|is|was|there|thing)$/;
+function hubWords(hint){
+ return String(hint||'').toLowerCase().replace(/[^a-z0-9' ]+/g,' ').split(/\s+/)
+  .filter(function(w){return w.length>1&&!HUB_STOP.test(w);});}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE});}
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported
