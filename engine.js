@@ -40719,6 +40719,25 @@ function srcPersonBrief(o,who,skip){
   var t=P[k].t;
   if(used+1+t.length>SRC_BRIEF_MAX)return;
   used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
+ /* THE STORY SO FAR, 22 December (CQ review, step 3). The request carries the
+    last few messages and no more, so a story told over a dozen turns lost its
+    beginning: the boss was gone by the time dad arrived. The page hands the
+    earlier turns of the one pinned thread (threads.js thrPin) that the recent
+    window no longer holds, and they ride here in the order they were told, up
+    to four, name taken out, each cut at a word. They go ahead of the past
+    entries and share the one 1200 cap, which stays the ceiling: the figures
+    above are never the cost and the entries below shrink first. */
+ var sy=(Array.isArray(o.story)?o.story:[]).filter(function(t){
+   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(-4);
+ if(sy.length&&skip.indexOf('story')<0){
+  var shead=' Earlier in this story, in their own words, in the order told:', sleft=Math.min(560,SRC_BRIEF_MAX-used-shead.length-1);
+  for(var m=sy.length;m>0;m--){
+   var seach=Math.min(200,Math.floor((sleft-(m-1)*3)/m)-2);
+   if(seach<40)continue;
+   var sq=sy.slice(sy.length-m).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,seach)+'\u201d';}).filter(function(x){return x.length>2;});
+   if(!sq.length)break;
+   var stx=shead.trim()+' '+sq.join(' ');
+   parts.push({k:'story',w:[],t:stx}); used+=1+stx.length; break;}}
  if(ex.length&&skip.indexOf('recent')<0){
   var head=' Their latest entries, newest first, in their own words: ', left=SRC_BRIEF_MAX-used-head.length-1;
   for(var n=ex.length;n>0;n--){
@@ -47206,101 +47225,6 @@ function nerveLinks(r){
   var sq=0, held=0;
   if(live)ids.forEach(function(i){var v=levelSq(r,i); if(v>0)held++; if(v>sq)sq=v;});
   return {nm:p.nm, k:p.k, ids:ids, held:held, sq:sq};});}
-/* ============================================================
-   THE WRITTEN RELEASE, the engine half. 22 December. The owner was asked "May a
-   model on our server write the release from a person's story? That sends the
-   story off the device, which the Privacy page has to say", and answered "Oh,
-   sure." This extends the 21 December ruling that paused 262 (the model may not
-   be handed the person's data): a story sent to be released is now a thing that
-   leaves, once, on a press of Release, and DECISIONS.md carries it.
-
-   WHY IT EXISTS. The engine's cards fill one sentence shape (a feeling, "in my"
-   a body place, "when" a trigger), so one address says 50 lines and then the same
-   50 again, and ticking the four survival addresses made 1,600 lines against the
-   owner's own 200. A release written from the story is one climb of 50 lines a
-   channel, four channels, about THIS story. The server writes it and holds it to
-   the ladder gate (Reboot-OS atuned/server/src/release-ladder.js); this file is
-   the page's side of that contract and is pure: no host, no network, no check
-   that needs a document. The check on each line (srcLineOk) is the page's and
-   lives in ui/relwrite.js beside the words it composes.
-
-   NOTHING HERE WRITES TO THE RECORD. A written release is a card for one story
-   held for the session; the person's own entry text is never read back into it
-   or written over.
-   ============================================================ */
-var RELW_N=50;
-/* the four channels the player walks (CHAN, ui/release.js), and where the server
-   put each: the left channel is the thought side, the right is what is done */
-var RELW_CHAN={Llimit:['release','left'],Rlimit:['release','right'],Ltruth:['reframe','left'],Rtruth:['reframe','right']};
-var RELW_CHANS=['Llimit','Rlimit','Ltruth','Rtruth'];
-/* the server's own ceiling on a story (Reboot-OS release-writer.js, RELEASE_MAX_STORY). A longer one is
-   refused here by name and never cut, because a cut story is a release about words the person did not leave. */
-var RELW_MAX_STORY=6000;
-var RELW_MAX_LINE=600;
-
-/* THE REQUEST BODY, and only these four keys: the server refuses any other. seats are the body bands
-   the picked addresses sit in and fetters are the card axes they carry, both read off the nodes the
-   person picked, deduplicated, in the order picked. No name, no birth detail and nothing from the
-   record rides with the story. {ok:true, body} or {ok:false, why}. */
-function relwBody(title,story,nodes){
- var s=String(story==null?'':story).trim();
- if(!s)return {ok:false,why:'empty'};
- if(s.length>RELW_MAX_STORY)return {ok:false,why:'long'};
- var seats=[], fetters=[];
- (nodes||[]).forEach(function(n){
-  if(!n)return;
-  if(typeof n.b==='string'&&n.b&&seats.indexOf(n.b)<0)seats.push(n.b);
-  if(typeof n.cf==='string'&&n.cf&&fetters.indexOf(n.cf)<0)fetters.push(n.cf);});
- return {ok:true,body:{title:String(title==null?'':title).trim().slice(0,200),story:s,seats:seats.slice(0,12),fetters:fetters.slice(0,10)}};}
-
-/* WHICH OF THE FIFTY a pass says. A dose of 50 or more says every rung in order. A smaller dose takes
-   evenly spaced rungs and ends on the fiftieth, the long synthesis, so a short run still lands
-   where the whole climb lands (RELEASE-REVIEW.md, the fix, point 2). p is the pass, from 0. */
-function relwRung(p,dose){
- var d=Math.max(1,Math.floor(+dose)||1), q=Math.max(0,Math.floor(+p)||0);
- if(d>=RELW_N)return Math.min(q,RELW_N-1);
- return Math.max(0,Math.min(RELW_N-1,Math.round(Math.min(q+1,d)*RELW_N/d)-1));}
-/* the dose a Patterns total asks for on a written run: the total is the release's lines and the reframe
-   mirrors it, so 100 is 50 on each of the four channels and a smaller total is a smaller dose a channel */
-function relwDose(total){
- var t=Math.round(+total); if(!isFinite(t)||t<=0)t=100;
- return Math.max(1,Math.min(RELW_N,Math.round(t/2)));}
-
-/* a line as the server may send it, to what follows the stem. The instruction says never to write the
-   stem inside a line, and a model that does anyway is not held for it: the stem is taken off, because
-   the screen adds its own and a doubled "that I am that I am" is never drawn. */
-function relwTail(s){
- var t=String(s==null?'':s).replace(/\s+/g,' ').trim();
- t=t.replace(/^(?:i know\s+)?that i am\s+/i,'').replace(/^i know\s+/i,'');
- t=t.replace(/[.!;:,\s]+$/,'').trim();
- return t;}
-/* a line the product never draws: empty, past a screen, or carrying a dash the house rules out */
-function relwBadLine(t){return !t||t.length>RELW_MAX_LINE||/[\u2013\u2014]/.test(t);}
-
-/* THE SERVER'S ANSWER, read. The reply is trusted for nothing: every channel must be a list of fifty
-   strings or the whole card is refused, because a card of forty would put the climb out of step with
-   the mirror. A line that is empty, too long or carries a dash is not refused with the card: it is
-   marked null, which the player answers from the engine's own card at that rung (ui/relwrite.js), and
-   counted in held so the person is told. {ok:true, card} or {ok:false, why}. */
-function relwRead(j){
- if(!j||typeof j!=='object'||!j.release||!j.reframe)return {ok:false,why:'shape'};
- var lines={}, held=0, bad=false;
- RELW_CHANS.forEach(function(c){
-  var from=RELW_CHAN[c], side=j[from[0]]&&j[from[0]][from[1]];
-  if(!Array.isArray(side)||side.length!==RELW_N||side.some(function(x){return typeof x!=='string';})){bad=true;return;}
-  lines[c]=side.map(function(x){var t=relwTail(x); if(relwBadLine(t)){held++;return null;} return t;});});
- if(bad)return {ok:false,why:'shape'};
- var s=(j.sections&&typeof j.sections==='object')?j.sections:{}, sec={};
- Object.keys(s).forEach(function(k){
-  var v=s[k];
-  if(typeof v==='string'&&v.length<=2000)sec[k]=v;
-  else if(k==='map'&&v&&typeof v==='object'){var m={}; Object.keys(v).forEach(function(z){if(typeof v[z]==='string'&&v[z].length<=400)m[z]=v[z];}); sec[k]=m;}});
- return {ok:true,card:{v:1,lines:lines,held:held,sections:sec}};}
-/* how many of the card's lines are the writer's own and standing */
-function relwCount(card){
- var n=0; if(!card||!card.lines)return 0;
- RELW_CHANS.forEach(function(c){(card.lines[c]||[]).forEach(function(x){if(x)n++;});});
- return n;}
 
 /* ============================================================
    The engine is DOM free. In a browser these are globals on the
@@ -47864,7 +47788,6 @@ if(typeof module!=='undefined'&&module.exports){
      words, CQX item 7, 18 December */
                   SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
                   CQ_SUFF:CQ_SUFF, cqSuff:cqSuff, cqFigure:cqFigure, cqText:cqText,
-  /* written release */ relwBody:relwBody, relwRung:relwRung, relwDose:relwDose, relwTail:relwTail, relwRead:relwRead, relwCount:relwCount, RELW_N:RELW_N, RELW_MAX_STORY:RELW_MAX_STORY,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }
@@ -52286,19 +52209,62 @@ function thrRecord(pid,items,o){
  o=o||{};
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={};
+ var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone={};
  (Array.isArray(items)?items:[]).forEach(function(it){
   if(take.length>=THR_TURN||!it)return;
-  var p=thrClean(it.p), k=p.toLowerCase(); if(!p||seen[k])return; seen[k]=1;
-  take.push({p:p,t:now,a:String(it.a||'').slice(0,16),open:it.open!==false,loss:!!it.loss});});
+  var id=typeof it.id==='string'?it.id.replace(/[^a-z0-9]/gi,'').slice(0,24):'';
+  /* A PINNED ITEM IS FOUND BY ITS ID FIRST, then by phrase (a row written
+     before ids existed), and is MERGED over the row it found. Rewriting the
+     row from the item alone dropped every field the item did not carry, which
+     is what the descent's level, answers and knot would have been, and its
+     phrase moved with the newest name said: boss, husband and dad were three
+     rows. The pinned row keeps the phrase the story was opened with. */
+  var found=null;
+  if(id)s.rows.forEach(function(r){if(!found&&r.id===id)found=r;});
+  var p=thrClean(found&&id?found.p:it.p), k=p.toLowerCase(); if(!p||seen[k])return;
+  if(id&&!found)s.rows.forEach(function(r){if(!found&&!r.id&&r.p.toLowerCase()===k)found=r;});
+  seen[k]=1; if(found)gone[found.p.toLowerCase()]=1;
+  var row=Object.assign({},found||{},{p:p,t:now,a:String(it.a||(id&&found&&found.a)||'').slice(0,16),open:it.open!==false,loss:!!it.loss||!!(found&&found.loss)});
+  if(id)row.id=id;
+  take.push(row);});
  if(!take.length)return {ok:false,err:'Nothing'};
  /* one row per phrase: the older copy is the one that goes, and a loss flag
     once set stays set, so saying the phrase again cannot make a loss offerable */
- var kept=s.rows.filter(function(r){return thrFresh(r,now)&&!seen[r.p.toLowerCase()];});
+ var kept=s.rows.filter(function(r){var k=r.p.toLowerCase();return thrFresh(r,now)&&!seen[k]&&!gone[k];});
  s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
  s.rows=take.concat(kept).slice(0,THR_MAX);
  all.by[pid]=s;
  var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length}:w;}
+/* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3). The ledger took a
+   phrase from whoever was named in the turn, so a story that went boss, then
+   husband, then dad became three threads, and each later offer picked up one
+   third of it. The id is pinned when the story starts and every later turn
+   attaches to it, under the phrase the story was opened with, unless the
+   person clearly starts another: they say so (thrNewStory) or leave it alone
+   for THR_PIN_MS. state is {id,p,t} or null and lives in page memory only.
+   Answers {state,item} or null when there is no thread to speak of: nothing
+   pinned and no phrase caught. Pure: the caller hands it to thrRecord. */
+var THR_PIN_MS=45*60*1000;
+var THR_NEW=/\b(?:something else|another (?:story|thing|topic)|(?:a )?different (?:story|thing|topic|one|subject)|new topic|unrelated|on another note|switching gears|change of subject|changing the subject|separate (?:thing|story))\b/;
+function thrNewStory(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'");
+ /* only in the first few words: "something else made me angry" said deep
+    inside a sentence about the same person is not a change of story */
+ var m=THR_NEW.exec(t.split(/\s+/).slice(0,10).join(' '));
+ if(!m)return false;
+ /* what comes before the marker: nothing or a word or two ("ok, so", "Different
+    thing."), or an ask to change ("can I tell you about"), and never a clause
+    of the story itself ("it was a different story at work") */
+ var pre=t.slice(0,m.index).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean);
+ if(/\bsomething else (?:made|was|is|came|happened|got)\b/.test(t))return false;
+ return pre.length<=2||(pre.length<=6&&pre.indexOf('about')>=0);}
+function thrId(now){return 't'+Math.floor(thrMs(now)).toString(36);}
+function thrPin(state,text,phrase,now){
+ var n=thrMs(now), ph=thrClean(phrase), live=state&&state.id&&state.p&&n-state.t<=THR_PIN_MS&&!thrNewStory(text);
+ if(live)return {state:{id:state.id,p:state.p,t:n},item:{id:state.id,p:state.p}};
+ if(!ph)return null;
+ var st={id:thrId(n),p:ph,t:n};
+ return {state:st,item:{id:st.id,p:ph}};}
 /* the live rows, newest first. Never writes. */
 function thrLive(pid,now){
  if(!pid)return [];
@@ -52364,7 +52330,7 @@ function thrWhere(pid,now){
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean});}
+  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported

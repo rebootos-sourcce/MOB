@@ -10,6 +10,15 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## CQ pulls a thread one question at a time, without judgment (22 December)
+
+His words, ruled 22 December: "CQ needs to be curious about a person's thread. A thread is a pattern, and sometimes we want to pick on those patterns and see how far that thread goes. CQ should only ask one question at a time, if possible. Maybe a secondary question, but we do not want to tax somebody with too many questions. When you ask me four questions at a time I get overloaded because my brain cannot hold all those questions while pondering the first one. We are not trying to overload a person with friction. We are trying to have a normal conversation. And if we see threads, just like a really good friend, we pull on it without judgment."
+
+- One question per reply, at most one light secondary clause, never a stack.
+- Curious and unjudging; a thread is pulled as far as it naturally goes.
+- A reply that only listens happens when the person needs it, not on a fixed count. This supersedes the CQ intelligence review's "two questions, then one reply that only listens" pick.
+- Built on this ruling so far (review steps 1 to 3): honest timing stamps (tests/talklag.js), the silence trim on short clips, the nod wait cap and the warm voice route, and one pinned thread per story with the story so far in the person brief (tests/threads.js, tests/threadpin.js, tests/personbrief.js). The planner that picks the move is a later step and carries this rule.
+
 ## A model on our server writes the release from a person's story (22 December)
 
 His words, asked "May a model on our server write the release from a person's

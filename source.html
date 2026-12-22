@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5293 8521c1567 2026-12-22 17:23"><head><meta charset="utf-8">
+<html lang="en" data-build="v5293 1d562abad 2026-12-22 17:24"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -56420,6 +56420,25 @@ function srcPersonBrief(o,who,skip){
   var t=P[k].t;
   if(used+1+t.length>SRC_BRIEF_MAX)return;
   used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
+ /* THE STORY SO FAR, 22 December (CQ review, step 3). The request carries the
+    last few messages and no more, so a story told over a dozen turns lost its
+    beginning: the boss was gone by the time dad arrived. The page hands the
+    earlier turns of the one pinned thread (threads.js thrPin) that the recent
+    window no longer holds, and they ride here in the order they were told, up
+    to four, name taken out, each cut at a word. They go ahead of the past
+    entries and share the one 1200 cap, which stays the ceiling: the figures
+    above are never the cost and the entries below shrink first. */
+ var sy=(Array.isArray(o.story)?o.story:[]).filter(function(t){
+   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(-4);
+ if(sy.length&&skip.indexOf('story')<0){
+  var shead=' Earlier in this story, in their own words, in the order told:', sleft=Math.min(560,SRC_BRIEF_MAX-used-shead.length-1);
+  for(var m=sy.length;m>0;m--){
+   var seach=Math.min(200,Math.floor((sleft-(m-1)*3)/m)-2);
+   if(seach<40)continue;
+   var sq=sy.slice(sy.length-m).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,seach)+'\u201d';}).filter(function(x){return x.length>2;});
+   if(!sq.length)break;
+   var stx=shead.trim()+' '+sq.join(' ');
+   parts.push({k:'story',w:[],t:stx}); used+=1+stx.length; break;}}
  if(ex.length&&skip.indexOf('recent')<0){
   var head=' Their latest entries, newest first, in their own words: ', left=SRC_BRIEF_MAX-used-head.length-1;
   for(var n=ex.length;n>0;n--){
@@ -62912,103 +62931,6 @@ function nerveLinks(r){
   return {nm:p.nm, k:p.k, ids:ids, held:held, sq:sq};});}
 
 try{window.__at&&window.__at('engine/harmonic.js');}catch(e){}
-/* ============================================================
-   THE WRITTEN RELEASE, the engine half. 22 December. The owner was asked "May a
-   model on our server write the release from a person's story? That sends the
-   story off the device, which the Privacy page has to say", and answered "Oh,
-   sure." This extends the 21 December ruling that paused 262 (the model may not
-   be handed the person's data): a story sent to be released is now a thing that
-   leaves, once, on a press of Release, and DECISIONS.md carries it.
-
-   WHY IT EXISTS. The engine's cards fill one sentence shape (a feeling, "in my"
-   a body place, "when" a trigger), so one address says 50 lines and then the same
-   50 again, and ticking the four survival addresses made 1,600 lines against the
-   owner's own 200. A release written from the story is one climb of 50 lines a
-   channel, four channels, about THIS story. The server writes it and holds it to
-   the ladder gate (Reboot-OS atuned/server/src/release-ladder.js); this file is
-   the page's side of that contract and is pure: no host, no network, no check
-   that needs a document. The check on each line (srcLineOk) is the page's and
-   lives in ui/relwrite.js beside the words it composes.
-
-   NOTHING HERE WRITES TO THE RECORD. A written release is a card for one story
-   held for the session; the person's own entry text is never read back into it
-   or written over.
-   ============================================================ */
-var RELW_N=50;
-/* the four channels the player walks (CHAN, ui/release.js), and where the server
-   put each: the left channel is the thought side, the right is what is done */
-var RELW_CHAN={Llimit:['release','left'],Rlimit:['release','right'],Ltruth:['reframe','left'],Rtruth:['reframe','right']};
-var RELW_CHANS=['Llimit','Rlimit','Ltruth','Rtruth'];
-/* the server's own ceiling on a story (Reboot-OS release-writer.js, RELEASE_MAX_STORY). A longer one is
-   refused here by name and never cut, because a cut story is a release about words the person did not leave. */
-var RELW_MAX_STORY=6000;
-var RELW_MAX_LINE=600;
-
-/* THE REQUEST BODY, and only these four keys: the server refuses any other. seats are the body bands
-   the picked addresses sit in and fetters are the card axes they carry, both read off the nodes the
-   person picked, deduplicated, in the order picked. No name, no birth detail and nothing from the
-   record rides with the story. {ok:true, body} or {ok:false, why}. */
-function relwBody(title,story,nodes){
- var s=String(story==null?'':story).trim();
- if(!s)return {ok:false,why:'empty'};
- if(s.length>RELW_MAX_STORY)return {ok:false,why:'long'};
- var seats=[], fetters=[];
- (nodes||[]).forEach(function(n){
-  if(!n)return;
-  if(typeof n.b==='string'&&n.b&&seats.indexOf(n.b)<0)seats.push(n.b);
-  if(typeof n.cf==='string'&&n.cf&&fetters.indexOf(n.cf)<0)fetters.push(n.cf);});
- return {ok:true,body:{title:String(title==null?'':title).trim().slice(0,200),story:s,seats:seats.slice(0,12),fetters:fetters.slice(0,10)}};}
-
-/* WHICH OF THE FIFTY a pass says. A dose of 50 or more says every rung in order. A smaller dose takes
-   evenly spaced rungs and ends on the fiftieth, the long synthesis, so a short run still lands
-   where the whole climb lands (RELEASE-REVIEW.md, the fix, point 2). p is the pass, from 0. */
-function relwRung(p,dose){
- var d=Math.max(1,Math.floor(+dose)||1), q=Math.max(0,Math.floor(+p)||0);
- if(d>=RELW_N)return Math.min(q,RELW_N-1);
- return Math.max(0,Math.min(RELW_N-1,Math.round(Math.min(q+1,d)*RELW_N/d)-1));}
-/* the dose a Patterns total asks for on a written run: the total is the release's lines and the reframe
-   mirrors it, so 100 is 50 on each of the four channels and a smaller total is a smaller dose a channel */
-function relwDose(total){
- var t=Math.round(+total); if(!isFinite(t)||t<=0)t=100;
- return Math.max(1,Math.min(RELW_N,Math.round(t/2)));}
-
-/* a line as the server may send it, to what follows the stem. The instruction says never to write the
-   stem inside a line, and a model that does anyway is not held for it: the stem is taken off, because
-   the screen adds its own and a doubled "that I am that I am" is never drawn. */
-function relwTail(s){
- var t=String(s==null?'':s).replace(/\s+/g,' ').trim();
- t=t.replace(/^(?:i know\s+)?that i am\s+/i,'').replace(/^i know\s+/i,'');
- t=t.replace(/[.!;:,\s]+$/,'').trim();
- return t;}
-/* a line the product never draws: empty, past a screen, or carrying a dash the house rules out */
-function relwBadLine(t){return !t||t.length>RELW_MAX_LINE||/[\u2013\u2014]/.test(t);}
-
-/* THE SERVER'S ANSWER, read. The reply is trusted for nothing: every channel must be a list of fifty
-   strings or the whole card is refused, because a card of forty would put the climb out of step with
-   the mirror. A line that is empty, too long or carries a dash is not refused with the card: it is
-   marked null, which the player answers from the engine's own card at that rung (ui/relwrite.js), and
-   counted in held so the person is told. {ok:true, card} or {ok:false, why}. */
-function relwRead(j){
- if(!j||typeof j!=='object'||!j.release||!j.reframe)return {ok:false,why:'shape'};
- var lines={}, held=0, bad=false;
- RELW_CHANS.forEach(function(c){
-  var from=RELW_CHAN[c], side=j[from[0]]&&j[from[0]][from[1]];
-  if(!Array.isArray(side)||side.length!==RELW_N||side.some(function(x){return typeof x!=='string';})){bad=true;return;}
-  lines[c]=side.map(function(x){var t=relwTail(x); if(relwBadLine(t)){held++;return null;} return t;});});
- if(bad)return {ok:false,why:'shape'};
- var s=(j.sections&&typeof j.sections==='object')?j.sections:{}, sec={};
- Object.keys(s).forEach(function(k){
-  var v=s[k];
-  if(typeof v==='string'&&v.length<=2000)sec[k]=v;
-  else if(k==='map'&&v&&typeof v==='object'){var m={}; Object.keys(v).forEach(function(z){if(typeof v[z]==='string'&&v[z].length<=400)m[z]=v[z];}); sec[k]=m;}});
- return {ok:true,card:{v:1,lines:lines,held:held,sections:sec}};}
-/* how many of the card's lines are the writer's own and standing */
-function relwCount(card){
- var n=0; if(!card||!card.lines)return 0;
- RELW_CHANS.forEach(function(c){(card.lines[c]||[]).forEach(function(x){if(x)n++;});});
- return n;}
-
-try{window.__at&&window.__at('engine/relwrite.js');}catch(e){}
 
 /* ============================================================
    The engine is DOM free. In a browser these are globals on the
@@ -63572,7 +63494,6 @@ if(typeof module!=='undefined'&&module.exports){
      words, CQX item 7, 18 December */
                   SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
                   CQ_SUFF:CQ_SUFF, cqSuff:cqSuff, cqFigure:cqFigure, cqText:cqText,
-  /* written release */ relwBody:relwBody, relwRung:relwRung, relwDose:relwDose, relwTail:relwTail, relwRead:relwRead, relwCount:relwCount, RELW_N:RELW_N, RELW_MAX_STORY:RELW_MAX_STORY,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }
@@ -67798,19 +67719,62 @@ function thrRecord(pid,items,o){
  o=o||{};
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={};
+ var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone={};
  (Array.isArray(items)?items:[]).forEach(function(it){
   if(take.length>=THR_TURN||!it)return;
-  var p=thrClean(it.p), k=p.toLowerCase(); if(!p||seen[k])return; seen[k]=1;
-  take.push({p:p,t:now,a:String(it.a||'').slice(0,16),open:it.open!==false,loss:!!it.loss});});
+  var id=typeof it.id==='string'?it.id.replace(/[^a-z0-9]/gi,'').slice(0,24):'';
+  /* A PINNED ITEM IS FOUND BY ITS ID FIRST, then by phrase (a row written
+     before ids existed), and is MERGED over the row it found. Rewriting the
+     row from the item alone dropped every field the item did not carry, which
+     is what the descent's level, answers and knot would have been, and its
+     phrase moved with the newest name said: boss, husband and dad were three
+     rows. The pinned row keeps the phrase the story was opened with. */
+  var found=null;
+  if(id)s.rows.forEach(function(r){if(!found&&r.id===id)found=r;});
+  var p=thrClean(found&&id?found.p:it.p), k=p.toLowerCase(); if(!p||seen[k])return;
+  if(id&&!found)s.rows.forEach(function(r){if(!found&&!r.id&&r.p.toLowerCase()===k)found=r;});
+  seen[k]=1; if(found)gone[found.p.toLowerCase()]=1;
+  var row=Object.assign({},found||{},{p:p,t:now,a:String(it.a||(id&&found&&found.a)||'').slice(0,16),open:it.open!==false,loss:!!it.loss||!!(found&&found.loss)});
+  if(id)row.id=id;
+  take.push(row);});
  if(!take.length)return {ok:false,err:'Nothing'};
  /* one row per phrase: the older copy is the one that goes, and a loss flag
     once set stays set, so saying the phrase again cannot make a loss offerable */
- var kept=s.rows.filter(function(r){return thrFresh(r,now)&&!seen[r.p.toLowerCase()];});
+ var kept=s.rows.filter(function(r){var k=r.p.toLowerCase();return thrFresh(r,now)&&!seen[k]&&!gone[k];});
  s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
  s.rows=take.concat(kept).slice(0,THR_MAX);
  all.by[pid]=s;
  var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length}:w;}
+/* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3). The ledger took a
+   phrase from whoever was named in the turn, so a story that went boss, then
+   husband, then dad became three threads, and each later offer picked up one
+   third of it. The id is pinned when the story starts and every later turn
+   attaches to it, under the phrase the story was opened with, unless the
+   person clearly starts another: they say so (thrNewStory) or leave it alone
+   for THR_PIN_MS. state is {id,p,t} or null and lives in page memory only.
+   Answers {state,item} or null when there is no thread to speak of: nothing
+   pinned and no phrase caught. Pure: the caller hands it to thrRecord. */
+var THR_PIN_MS=45*60*1000;
+var THR_NEW=/\b(?:something else|another (?:story|thing|topic)|(?:a )?different (?:story|thing|topic|one|subject)|new topic|unrelated|on another note|switching gears|change of subject|changing the subject|separate (?:thing|story))\b/;
+function thrNewStory(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'");
+ /* only in the first few words: "something else made me angry" said deep
+    inside a sentence about the same person is not a change of story */
+ var m=THR_NEW.exec(t.split(/\s+/).slice(0,10).join(' '));
+ if(!m)return false;
+ /* what comes before the marker: nothing or a word or two ("ok, so", "Different
+    thing."), or an ask to change ("can I tell you about"), and never a clause
+    of the story itself ("it was a different story at work") */
+ var pre=t.slice(0,m.index).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean);
+ if(/\bsomething else (?:made|was|is|came|happened|got)\b/.test(t))return false;
+ return pre.length<=2||(pre.length<=6&&pre.indexOf('about')>=0);}
+function thrId(now){return 't'+Math.floor(thrMs(now)).toString(36);}
+function thrPin(state,text,phrase,now){
+ var n=thrMs(now), ph=thrClean(phrase), live=state&&state.id&&state.p&&n-state.t<=THR_PIN_MS&&!thrNewStory(text);
+ if(live)return {state:{id:state.id,p:state.p,t:n},item:{id:state.id,p:state.p}};
+ if(!ph)return null;
+ var st={id:thrId(n),p:ph,t:n};
+ return {state:st,item:{id:st.id,p:ph}};}
 /* the live rows, newest first. Never writes. */
 function thrLive(pid,now){
  if(!pid)return [];
@@ -67876,7 +67840,7 @@ function thrWhere(pid,now){
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean});}
+  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 
 try{window.__at&&window.__at('engine/threads.js');}catch(e){}
 
@@ -92213,7 +92177,7 @@ function srcOpen(){
    already begun, or the mic has been open under twenty seconds with them
    talking (thrOffer). The line goes through srcLineOk like every line CQ
    says, and a line the check holds is simply not offered. */
-var SRC_THR={pending:null,awaiting:null,active:''};
+var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null};
 /* THE OFFER IS READ ON THE FRIEND DOOR, which holds a line for what a friend
    must never do (a feeling, memory or body of its own, advice about another
    person, a promise, pressing after a no, a pattern the person did not name)
@@ -92251,11 +92215,38 @@ function srcThrOffer(){
 function srcThrRecord(conv,text,angle,who){
  try{
   if(typeof thrRecord!=='function'||typeof CURP==='undefined'||!CURP||(typeof avOwn==='function'&&!avOwn()))return;
-  var p=thrFromSpot(srcSpot(text)||srcSpot(conv))||SRC_THR.active; if(!p)return;
-  p=srcModelStrip(p,who).text;
+  var p=thrFromSpot(srcSpot(text)||srcSpot(conv))||SRC_THR.active;
+  if(p)p=srcModelStrip(p,who).text;
+  /* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3): each new name
+     used to be its own phrase and its own row, boss, husband and dad, and the
+     model was handed whichever was newest. The id is pinned when the story
+     starts and the next turns attach to it (thrPin), under the phrase it was
+     opened with, unless the person clearly starts another story. first is the
+     person's own row that opened it, which is where srcThreadStory starts. */
+  var pin=thrPin(SRC_THR.pin,text,p,Date.now()); if(!pin)return;
+  if(!SRC_THR.pin||SRC_THR.pin.id!==pin.state.id){SRC_THR.first=typeof srcLatestUserTurn==='function'?srcLatestUserTurn():null;}
+  SRC_THR.pin=pin.state;
   var loss=false; try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
-  thrRecord(CURP.id,[{p:p,a:angle,loss:loss}],{now:Date.now(),own:true});
+  thrRecord(CURP.id,[{id:pin.item.id,p:pin.item.p,a:angle,loss:loss}],{now:Date.now(),own:true});
  }catch(e){}}
+/* THE STORY SO FAR FOR THE MODEL, 22 December (CQ review, step 3). The request
+   carries the last SRC_TALK_RECENT_MAX messages and the server will not take
+   more, so the beginning of a long story fell off the edge: the boss was gone
+   when dad arrived. These are the person's own earlier turns of the pinned
+   thread that the recent window no longer holds, oldest first, through the
+   same filter every earlier turn goes through (srcTalkTurn). They travel only
+   inside the person brief, which has its own 1200 character cap and its own
+   session yes (srcPersonBrief). */
+function srcThreadStory(recent,who){
+ try{
+  if(!SRC_THR.pin||!SRC_THR.first)return [];
+  var me=SRC_CHAT.filter(function(r){return r&&r.w==='me';}), from=me.indexOf(SRC_THR.first), cur=srcLatestUserTurn();
+  if(from<0)from=0;
+  var inWin={}; (Array.isArray(recent)?recent:[]).forEach(function(x){if(x&&x.speaker==='them')inWin[x.text]=1;});
+  return me.slice(from).filter(function(r){
+   if(r===cur)return false;
+   var tr=srcTalkTurn(r,who); return !!tr&&!inWin[tr.text];}).map(function(r){return r.t;});
+ }catch(e){return [];}}
 /* SIMPLE, STRAIGHTFORWARD, DEEP. His three words for what the page should
    ask. Each is a physical event a person can answer from memory, the shape
    funnel/questions.js already proved works in this product, and none of them
@@ -92757,7 +92748,7 @@ function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=f
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';srcVoiceReconcilePeer();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -94217,7 +94208,7 @@ function srcRecognitionEvent(rec,event){
  t.seen[event]=true;SRC_TIMING.recognition.push({event:event,ms:now-t.at});
  if(SRC_TIMING.recognition.length>80)SRC_TIMING.recognition.shift();
 }
-var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio","responseHeaders","lineChecked","textShown"];
+var SRC_TIMING_MARKS=["speechEndEvent","finalEvent","transcriptFinal","planning","modelDispatch","modelResult","approvedText","firstAudio","audioEnd","listeningReady","interrupted","interruptStop","superseded","ackAudio","responseHeaders","lineChecked","textShown","lastWord","ttsRequest","firstSound"];
 var SRC_TIMING_WORK=["parseMs","refreshMs","draftMs","uniMs","faceMs"];
 /* WHICH DOOR AND WHICH START, R04 P0-02. The baseline asks for typed and
    spoken, warm and cold, and every sample this ring held was spoken: the one
@@ -94250,10 +94241,23 @@ function srcTimingMark(name,sample){
   SRC_TIMING.active=null;
  }
 }
+/* THE HONEST START, 22 December (CQ review, step 1). The panel started its
+   clock at the browser's speech end or final, which the recogniser raises only
+   after its own silence wait (650 ms here, 1,350 when the sentence is left
+   open), so the number he felt ran that long past the number it printed.
+   ST_LAST_WORD_AT is the last time an interim result CHANGED his words, kept
+   as lastWord on the turn; the wait for the end of the sentence is then a
+   stage of its own and not a hole before the first stamp. */
+var ST_LAST_WORD_AT=0;
+function srcTimingSet(name,value,sample){
+ var a=SRC_TIMING.active;
+ if(!a||a!==sample||SRC_TIMING_MARKS.indexOf(name)<0||!srcTimingValid(value))return;
+ if(!Object.prototype.hasOwnProperty.call(a,name))a[name]=value;}
 function srcTimingStart(speechEndEvent){
  if(SRC_TIMING.active)srcTimingMark('superseded');
- var now=performance.now();
+ var now=performance.now(), lastWord=ST_LAST_WORD_AT; ST_LAST_WORD_AT=0;
  SRC_TIMING.active=srcTimingValid(now)?{finalEvent:now}:null;
+ if(SRC_TIMING.active&&srcTimingValid(lastWord)&&lastWord>0&&lastWord<=now)SRC_TIMING.active.lastWord=lastWord;
  if(SRC_TIMING.active&&!SRC_TIMING.n++)SRC_TIMING.active.cold=1;
  if(SRC_TIMING.active&&srcTimingValid(speechEndEvent)&&speechEndEvent<=now)SRC_TIMING.active.speechEndEvent=speechEndEvent;
  return SRC_TIMING.active;
@@ -94655,8 +94659,9 @@ function srcFriendNeutral(ticket,ctx){
    which is empty on the person's own no to past entries. Words only reach the
    server through srcPersonBrief (engine/srcmodel.js), name taken out. */
 var SRC_BRIEF_LAST=null, SRC_BRIEF_USED=[];
-function srcPersonBriefNow(who,userText){
+function srcPersonBriefNow(who,userText,story){
  var r=null,o={};
+ if(Array.isArray(story)&&story.length)o.story=story;
  try{r=compute();}catch(e){return null;}
  if(!r||r.unread||(typeof stSafe==='function'&&stSafe()))return null;
  var T=function(f){try{f();}catch(e){}}, seat=function(b){return (typeof AV_THE==='object'&&AV_THE[b])||'';};
@@ -94718,6 +94723,8 @@ function srcModelTopic(cur,plan,text,turn,who){
   var aw=SRC_THR.awaiting, ans=typeof thrAnswer==='function'?thrAnswer(t):''; SRC_THR.awaiting=null;
   try{
    if(ans==='yes'){thrAccept(aw.pid,aw.row.p,Date.now(),true); SRC_THR.active=aw.row.p;
+    /* a thread taken up again is the pinned one, so what follows joins it and not a new row */
+    SRC_THR.pin={id:aw.row.id||thrId(Date.now()),p:aw.row.p,t:Date.now()}; SRC_THR.first=null;
     cur.hintTopic=srcModelStrip(aw.row.p,who).text; return cur.hintTopic;}
    if(ans==='no'){thrDecline(aw.pid,Date.now(),true); cur.hintTopic=''; return '';}
   }catch(e){}}
@@ -94848,7 +94855,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
     rebuilt this turn. None on a blank profile, an example or the safety door. */
  ticket.brief=null;
  if(SRC_MODEL.briefReady&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by)){
-  try{ticket.brief=srcPersonBriefNow(who,sent.text);}catch(e){ticket.brief=null;}}
+  try{ticket.brief=srcPersonBriefNow(who,sent.text,srcThreadStory(recent,who));}catch(e){ticket.brief=null;}}
  ticket.briefText=ticket.brief?ticket.brief.text:'';
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
@@ -97711,21 +97718,10 @@ function stRelPanel(){
    }
   }
   RUN.speed=2.2/(RUN.pace||1);
-  /* A COMMITTED STORY IS WRITTEN FROM, 22 December, the owner's "Oh, sure" (ui/relwrite.js): relwAsk asks the
-     server once, or says why it did not, and ALWAYS calls start exactly once, with the written card or null.
-     start is the whole of what this press did before, so a null is the release as it ever was. A written
-     release is one climb about one story, so the run is one address, the heaviest the story found: the
-     other addresses stay charged and unreleased, because the lines said are not about them. */
-  var start=function(card){
-   var lead=card?relOrdered(ids.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;}))[0]:null;
-   relOpen(card&&lead?[lead.i]:ids,storyT?{story_t:storyT}:null);
-   if(card&&lead&&RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length){
-    RUN.relw=card; RUN.dose=relwDose(impRelTotal());}
-   /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */
-   else if(RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length&&impRelTotal()!==100)RUN.dose=relDoseFor(RUN.plan.length,impRelTotal());
-   var begin=document.getElementById('relgo'); if(begin)begin.click();};
-  var wrote=(!M.bank&&storyT&&typeof relwAsk==='function')?(((CURP&&CURP.story&&CURP.story.entries)||[]).find(function(item){return item.t===storyT;})||null):null;
-  if(wrote)relwAsk(wrote,ids.map(function(i){return BY[i];}),start); else start(null);};
+  relOpen(ids,storyT?{story_t:storyT}:null);
+  /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */
+  if(RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length&&impRelTotal()!==100)RUN.dose=relDoseFor(RUN.plan.length,impRelTotal());
+  var begin=document.getElementById('relgo'); if(begin)begin.click();};
 }
 
 /* ============================================================
@@ -98376,7 +98372,7 @@ function stMic(){
  ST_WANT_LISTEN=true; stMicPermRead(); srcNodWarm();
  /* 19 December, speed: whether the voice can stream is asked once, here, and
     remembered for the visit (authVoiceStreamCached), so no turn waits on it */
- if(typeof authVoiceStreamReady==='function'&&!srcVoiceWhyNot())try{Promise.resolve(authVoiceStreamReady()).catch(function(){});}catch(e){}
+ if(typeof authVoiceWarm==='function'&&!srcVoiceWhyNot())try{Promise.resolve(authVoiceWarm()).catch(function(){});}catch(e){}
  try{ ST_REC=new SR(); }catch(err){ ST_REC=null; stMicStartFail(err); return; }
  /* EACH HANDLER BELOW ANSWERS FOR ITS OWN RECORDING ONLY, 18 November. A
     press of Talk makes a new recogniser, and the one before it is not gone
@@ -98499,6 +98495,7 @@ function stMic(){
   if(live.trim()&&srcNodHeard(live)){live='';liveIdx=[];}
   if(late.trim()&&!srcNodHeard(late)&&srcMicDoor(late)&&!srcTurnTail(late))fin+=(fin?' ':'')+late;
   ST_LIVE_IDX=liveIdx;
+  if(live.trim()&&live!==ST_LIVE)ST_LAST_WORD_AT=performance.now();
   /* THE DOOR, 18 November: a result that is no words, or is Source AI's own
      line said back, is not a turn. It is marked done above so the browser's
      resend of it is not one either, and it is dropped here, before it can
@@ -98586,7 +98583,7 @@ function stMic(){
  ST_HELLO_ON=true;
  ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentArm();
  srcModelActivate();
- if(typeof authVoiceStreamReady==='function')try{Promise.resolve(authVoiceStreamReady()).catch(function(){});}catch(ignore){}
+ if(typeof authVoiceWarm==='function')try{Promise.resolve(authVoiceWarm()).catch(function(){});}catch(ignore){}
  stRender();
  /* NO BAR AND NO MOTION FOR AN OPEN MICROPHONE, 18 November. The line that
     stood here was status('Listening. Press again to stop.','ok'), which is
@@ -98949,19 +98946,49 @@ function srcApplyPeerCadence(audio,ticket,text,o){
    sound.js, the same read the nod's clips get) and the element moved to its
    first sound; only forward, only while this element is still the voice, and
    never past one second. */
+/* HOW LONG A REPLY WAITS FOR THE ACKNOWLEDGEMENT TO FINISH, 22 December (CQ
+   review, step 2): 1,200 ms, which on a turn where the model was quick was
+   dead air added by the page itself. 200 ms lets a nod that is nearly done
+   end and no more; the nod is still never cut. */
+var SRC_NOD_WAIT_MS=200;
 function srcVoiceSkipLead(a,buf){
- if(typeof sndClipLead!=='function'||!buf)return;
- Promise.resolve(sndClipLead(buf)).then(function(m){
-  if(!m||!m.sound||!(m.lead>=0.08)||SRC_VOICE.el!==a)return;
+ if(typeof sndClipLead!=='function'||!buf)return Promise.resolve(false);
+ return Promise.resolve(sndClipLead(buf)).then(function(m){
+  if(!m||SRC_VOICE.el!==a)return false;
+  /* the head decoded to nothing but silence: the first sound is somewhere
+     later, which is what srcVoiceStreamMedia reads to hand over a longer head */
+  if(!m.sound)return false;
+  a._lead=m.lead; srcVoiceFirstSound(a);
+  if(!(m.lead>=0.08))return true;
   var lead=Math.min(m.lead,1);
   try{if(a.currentTime<lead)a.currentTime=lead;}catch(e){}
- }).catch(function(){});}
+  return true;
+ }).catch(function(){return false;});}
+/* WHERE THE FIRST SOUND IS, as a stamp. The element's playing event is when
+   the clip began, not when anything was heard: the service pads a clip with
+   silence first. This is the later of the two, from the clip's own lead and
+   how far the element has already gone (talktSoundAt, ui/talktiming.js), so
+   a trimmed clip reads as no gap and an untrimmed one reads as the silence it
+   played. A clip whose lead was never read (a streamed clip too short to
+   decode, a device clip) files none, and the panel leaves that cell blank
+   instead of guessing. Needs both the playing event and the lead, in either
+   order. */
+function srcVoiceFirstSound(a){
+ if(!a||!a._tsample||!(a._lead>=0)||!(a._playedAt>0)||typeof talktSoundAt!=='function')return;
+ var at=talktSoundAt(a._playedAt,a._lead,a.currentTime,performance.now());
+ srcTimingSet('firstSound',at,a._tsample);}
 function srcVoiceStreamMedia(result,deps){
  deps=deps||{};
  if(result.format==='pcm'&&typeof authPcmMedia==='function')return authPcmMedia(result,deps);
  var ms=(deps.makeSource||function(){return new MediaSource();})();
  var url=(deps.makeUrl||function(x){return URL.createObjectURL(x);})(ms);
- var head=[],headN=0,out=null;
+ var head=[],headN=0,out=null,found=false,headStep=0,HEAD_AT=[4000,12000,24000];
+ function handHead(last){
+  var h=head;if(last)head=null;else headStep++;
+  if(typeof out.lead!=='function'||!h)return;
+  try{var u=new Uint8Array(headN),o=0;h.forEach(function(c){u.set(c,o);o+=c.byteLength;});
+   Promise.resolve(out.lead(u.buffer)).then(function(f){if(f)found=true;},function(){});}catch(e){}
+ }
  var reader=null,sb=null,closed=false,started=false,complete=false,total=0,fail=null,waiter=null,transportClosed=false;
  // a line asked to be kept for a repeat is handed back whole, only once it is complete
  var kept=typeof result.keep==='function'?[]:null;
@@ -98997,7 +99024,7 @@ function srcVoiceStreamMedia(result,deps){
    sb=ms.addSourceBuffer('audio/mpeg');reader=result.stream.getReader();
    while(!closed){
     var part=await reader.read();if(closed)return;
-    if(part.done){if(!total)throw Error('empty stream');complete=true;ms.endOfStream();
+    if(part.done){if(!total)throw Error('empty stream');complete=true;if(head&&!found&&headN>0&&headStep===0)handHead(true);ms.endOfStream();
      if(kept)try{result.keep(new Blob(kept,{type:'audio/mpeg'}));}catch(e){}
      return;}
     if(!(part.value instanceof Uint8Array))throw Error('invalid audio chunk');
@@ -99005,10 +99032,15 @@ function srcVoiceStreamMedia(result,deps){
     if(kept&&part.value.byteLength)kept.push(part.value);
     if(part.value.byteLength)await append(part.value);
     /* the head of the clip, once enough of it is in to decode, goes to the
-       one who wants to skip its silence (srcVoiceSkipLead) */
+       one who wants to skip its silence (srcVoiceSkipLead). 4,000 bytes and
+       not 24,000, 22 December (CQ review, step 2): a short reply is a clip of
+       a few thousand bytes, it never reached 24,000, and so it never got the
+       trim at all and played its whole second of leading silence. A head that
+       decodes to silence only is handed over again, longer, at 12,000 and at
+       24,000, and a clip that ends before any of them is handed over whole
+       when it ends. */
     if(head){head.push(part.value);headN+=part.value.byteLength;
-     if(headN>=24000){var h=head;head=null;
-      if(typeof out.lead==='function')try{var u=new Uint8Array(headN),o=0;h.forEach(function(c){u.set(c,o);o+=c.byteLength;});out.lead(u.buffer);}catch(e){}}}
+     if(!found&&headN>=HEAD_AT[headStep])handHead(headStep>=HEAD_AT.length-1);}
    }
   }catch(e){failure();}
   finally{if(reader){try{reader.releaseLock();}catch(e){}reader=null;}if(complete)closeTransport();}
@@ -99329,6 +99361,7 @@ function stSrcSpeak(line,o){
     first audio (ui/srcface.js), all end it. */
  if(mayThink&&window.SrcFace&&typeof SrcFace.think==='function')SrcFace.think(true);
  var request;
+ if(peerTicket)srcTimingMark('ttsRequest',peerTicket.timing);
  try{request=srcVoiceRequest(text,srcPeerVoiceStyle(peerTicket,text,o),function(){
   return seq===SRC_VOICE.seq&&(!peerTicket||srcPeerVoiceCurrent(peerTicket))&&
    (!o.welcome||(SRC_WELCOME_ACTIVE===o.welcomeAttempt&&ST_OWN===o.welcomeOwner&&!stSafe()))&&
@@ -99386,7 +99419,8 @@ function stSrcSpeak(line,o){
      must not strand the microphone or the caller's completion callback. */
   var url='', a, media=null;
   try{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=url?new Audio(url):new Audio();if(media&&media.srcObject){a.srcObject=media.srcObject;media.attach(a);}
-   if(media)media.lead=function(buf){srcVoiceSkipLead(a,buf);};
+   a._tsample=peerTicket?peerTicket.timing:null;
+   if(media)media.lead=function(buf){return srcVoiceSkipLead(a,buf);};
    else if(r.blob&&r.blob.size<=600000&&r.blob.arrayBuffer)r.blob.arrayBuffer().then(function(buf){srcVoiceSkipLead(a,buf);},function(){});}
   catch(e){
    try{if(media)media.close();else if(r.close)r.close();if(url)URL.revokeObjectURL(url);}catch(ignore){}
@@ -99418,6 +99452,7 @@ function stSrcSpeak(line,o){
   a.addEventListener('playing',function(){ if(played||ended||SRC_VOICE.el!==a)return; played=true;
    if(o.welcome&&o.welcomeAttempt===SRC_WELCOME_ATTEMPT)SRC_WELCOME_HEARD=true;
    if(peerTicket)srcTimingMark('firstAudio',peerTicket.timing);
+   a._playedAt=performance.now(); srcVoiceFirstSound(a);
    if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
   /* Explicit stops complete independently of browser pause events. A
      delayed event from a detached element cannot complete a newer line. */
@@ -99451,7 +99486,7 @@ function stSrcSpeak(line,o){
    var begun=false, begin=function(){ if(begun)return; begun=true; clearTimeout(nodT);
     ['ended','pause','error'].forEach(function(k){nodEl.removeEventListener(k,begin);});
     if(SRC_VOICE.el===a&&seq===SRC_VOICE.seq)start(); };
-   var nodT=setTimeout(begin,1200);
+   var nodT=setTimeout(begin,SRC_NOD_WAIT_MS);
    ['ended','pause','error'].forEach(function(k){nodEl.addEventListener(k,begin);});
   } else start();
   function start(){
@@ -111139,8 +111174,6 @@ function relPick(nodeIds,from){
   ?([25,50,100].indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
  /* a token is this run's or nobody's: a new pick never inherits one */
  RUN.qrAuth=null;
- /* and a written release is this pick's or nobody's (ui/relwrite.js): the press that wants one sets it after relOpen */
- RUN.relw=null;
  /* and a ready screen is this pick's or nobody's (qrReady, ui/quickrelease.js) */
  RUN.qrReady=null; RUN.qrMarks=null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
@@ -111301,10 +111334,6 @@ function relStepAt(at,pass,reviewedStep){
  if(!at||!at.n)return null;
  // Explicit candidate-only resolver seam. Live callers omit it.
  if(arguments.length>2)return typeof reviewedStep==='function'?reviewedStep(at,pass):null;
- /* A WRITTEN RELEASE SAYS ITS OWN LINES, 22 December (ui/relwrite.js). The ladder is the story's, so it
-    is read before the address's card, and a rung the check held answers null from there and falls
-    through to the engine's own card in this same function. */
- var w=(typeof relwStep==='function')?relwStep(at,pass):null; if(w)return w;
  if(pass>0){var h=relHead(relPassAt(at,pass));
   return {kind:'pass',text:relShort(at,pass,h.text),truth:h.truth,at:at,ai:!!h.ai,aitip:h.aitip};}
  var h0=relHead(at);
@@ -117488,120 +117517,6 @@ function qrPopHtml(rq){
   +'<button type="button" class="qpop-go" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button></div>';}
 
 try{window.__at&&window.__at('ui/quickrelease.js');}catch(e){}
-/* ============================================================
-   THE WRITTEN RELEASE, the page half. 22 December. The owner, asked "May a model
-   on our server write the release from a person's story? That sends the story off
-   the device, which the Privacy page has to say": "Oh, sure." The engine half
-   (engine/relwrite.js) reads the server's answer; this half asks, checks every
-   line it will draw, and answers the player.
-
-   WHAT THE PRESS OF RELEASE DOES NOW, from a committed story, in this order and
-   never otherwise:
-     a worked example           never asks. The card's words, said so.
-     a card already written     for this story this session: reused, nothing sent.
-     signed out                 never asks. The card's words, said so.
-     signed in                  one request: the story, the seats and the fetters.
-   and on any failure (no network, a late answer, the day's cap, a refusal from the
-   server's own ladder check) the release runs from the engine's cards exactly as
-   it did before this file existed, with a status() line that says so. A release
-   that does not start because the writer was away would be the one way this
-   feature could make the product worse than it was.
-
-   THE PERSON'S WORDS ARE NEVER TOUCHED. The written release is a card held in
-   RELW_BY for the session, keyed by the story's time. It is not written to the
-   record, not to the browser store (a delete of a profile would strand a person's
-   personal text there) and never over the entry. It is gone with the tab.
-
-   EVERY LINE GOES THROUGH THE DOOR. A line SeaQ wrote is drawn with the mark and
-   draws only if srcLineOk passes it as a card (ui/release.js relRow, the same
-   call), so each line is checked here once, in both of the shapes it is said in,
-   the head with the six channels in front of it and the pass that follows. A line
-   the check holds is not shown and not spoken: the player says the engine's own
-   card at that rung in its place, and the person is told how many were held, never
-   silently. The server may not hand the player a longer reframe than the engine's
-   own tables allow (relRefTail takes eight words), but only for these lines, which
-   are composed here and never go through relRefTail: the engine's tables keep their
-   limit untouched.
-   ============================================================ */
-var RELW_BY={};
-var RELW_BUSY=false, RELW_TICK=null;
-var RELW_TIP='SeaQ wrote this line from your story. It passed the same check as every line SeaQ says, and your own words are never changed.';
-function relwHeadText(truth,tail){return (truth?REL_KNOW:C3_STEM)+tail+'.';}
-function relwPassText(truth,tail){return (truth?REF_ENTRY[0]:REL_ENTRY[0])+tail+'.';}
-
-/* THE LINE THE PLAYER SAYS AT A STEP, or null when the engine's own card should. Called first by relStepAt.
-   The queue of a written run is one address, so the address is not matched: the ladder belongs to the
-   story (RUN.storyT), not to a pattern. A held rung is null in the card and the engine's card answers it
-   at that same rung, so the climb never has a hole in it. */
-function relwStep(at,pass){
- var card=(typeof RUN!=='undefined'&&RUN)?RUN.relw:null;
- if(!card||!at||!at.n||!at.ch||RUN.storyT!==card.t)return null;
- var arr=card.lines[at.ch[0]+at.ch[2]]; if(!arr)return null;
- var truth=at.ch[2]==='truth', j=relwRung(pass,RUN.dose), tail=arr[j];
- if(!tail){
-  var e={n:at.n,ch:at.ch,line:j,key:at.key}, h=relHead(e);
-  return pass>0?{kind:'pass',text:relShort(e,1,h.text),truth:h.truth,at:at,ai:!!h.ai,aitip:h.aitip}
-   :{kind:'head',text:h.text,truth:h.truth,at:at,src:h.src,ai:!!h.ai,aitip:h.aitip};}
- return {kind:pass>0?'pass':'head',text:pass>0?relwPassText(truth,tail):relwHeadText(truth,tail),
-  truth:truth,at:at,src:'SeaQ, from your story',ai:true,aitip:RELW_TIP};}
-
-/* every line through the door, in the two shapes it is said in; held lines become null. Returns how many
-   were held in all, the server's own bad lines (engine/relwrite.js) counted with them. */
-function relwVet(card){
- var held=0;
- RELW_CHANS.forEach(function(c){
-  var truth=/truth$/.test(c);
-  card.lines[c]=card.lines[c].map(function(t){
-   if(!t){held++;return null;}
-   if(srcLineOk(relwHeadText(truth,t),{kind:'card'})&&srcLineOk(relwPassText(truth,t),{kind:'card'}))return t;
-   held++;return null;});});
- card.held=held;
- return held;}
-
-/* what the status bar says when the card's words are used instead, by the word the failure came back as */
-function relwWhy(code){
- var tail=' This one uses the card words.';
- if(code==='signedout')return 'Sign in to have your release written.'+tail;
- if(code==='cap')return 'Today\u2019s written releases are used.'+tail;
- if(code==='example')return 'A worked example uses the card words.';
- if(code==='long')return 'This story is too long to write from.'+tail;
- if(code==='invalid')return 'The written release did not pass its checks.'+tail;
- if(code==='net'||code==='timeout')return 'The writer did not answer.'+tail;
- return 'The release could not be written.'+tail;}
-
-function relwBusy(on){
- RELW_BUSY=!!on;
- var b=document.getElementById('strun');
- if(b){b.disabled=!!on; if(on)b.setAttribute('aria-busy','true'); else b.removeAttribute('aria-busy');}
- if(RELW_TICK){clearInterval(RELW_TICK);RELW_TICK=null;}
- if(on){status('Writing your release'); RELW_TICK=setInterval(function(){status('Writing your release');},4000);}}
-
-/* ASK, for a committed story. then(card) is called exactly once with the written card, or null for the
-   engine's own; it is never called twice and never skipped, so the press always ends in a release. nodes
-   are the addresses picked, entry is the committed story. */
-function relwAsk(entry,nodes,then){
- var t=entry&&entry.t;
- var done=function(card,say){then(card); if(say)status(say);};
- if(RELW_BUSY)return;
- if(typeof showOnly==='function'&&showOnly())return done(null,relwWhy('example'));
- if(!t||typeof entry.text!=='string')return done(null,'');
- if(RELW_BY[t])return done(RELW_BY[t],'');
- if(typeof authSession!=='function'||!authSession())return done(null,relwWhy('signedout'));
- var b=relwBody('',entry.text,nodes);
- if(!b.ok)return done(null,b.why==='long'?relwWhy('long'):'');
- relwBusy(true);
- authReleaseWrite(b.body).then(function(r){
-  relwBusy(false);
-  if(!r.ok)return done(null,relwWhy(r.code));
-  var rd=relwRead(r.body);
-  if(!rd.ok)return done(null,relwWhy('invalid'));
-  var card=rd.card; card.t=t;
-  var held=relwVet(card);
-  if(!relwCount(card))return done(null,'Every written line was held by the check. This one uses the card words.');
-  RELW_BY[t]=card;
-  done(card,held?held+' written '+(held===1?'line was':'lines were')+' held by the check. The card\u2019s own words stand in.':'');});}
-
-try{window.__at&&window.__at('ui/relwrite.js');}catch(e){}
 /* ============================================================
    RITUAL. Release names what is running. The ritual turns it into
    something repeatable. Which practice the state calls for is decided
@@ -134460,7 +134375,7 @@ function profileSheet(){
   +'<div class="sh-sec"><div class="pm-eye">Your record</div>'
   /* "Nothing has left this device" was false once a first visit had sent its
      random code and topic (ui/auth.js authFunnelStart, authFunnelCheckpoint) */
-  +'<p class="sh-p">Your record is held in this browser. A story leaves it only when you press Release on it while signed in. '
+  +'<p class="sh-p">Your record is held in this browser. Your stories are not sent to us. '
   +'Your first name goes to CQ so it can say it.</p>'
   +'<div class="sh-row"><span>Snapshots on file</span><b>'+((CURP&&CURP.history&&CURP.history.length)||0)+'</b></div>'
   +'<div class="sh-row"><span>Storage</span><b>'+(STORE_BOUND?'writing':'blocked')+'</b></div>'
@@ -137274,6 +137189,22 @@ function authVoiceStreamReady(signal){
   VOICE_STREAM_CAP={base:base,at:Date.now(),ready:ready,rev:ready?rev:VOICE_STREAM_REV};return ready;
  });
 }
+/* THE VOICE ROUTE IS WARM WHEN THE MIC OPENS, 22 December (CQ review, step 2).
+   authVoiceStreamReady answers from its memory for the whole visit once it
+   has said yes, which is right for the answer and wrong for the connection: a
+   person who talks after a quiet minute found the first synthesis paying for
+   a fresh TLS handshake to the voice host. A yes older than VOICE_WARM_MS is
+   asked once more, and only the connection is kept: the answer it gets back
+   changes nothing, a failure is silent, and no text, account or audio goes in
+   it. A first visit has no yes yet and takes the ordinary probe. */
+var VOICE_WARM_MS=20000;
+function authVoiceWarm(){
+ var c=VOICE_STREAM_CAP,now=Date.now();
+ if(c&&c.base===AUTH_API&&c.ready&&authVoiceStreamSupported()&&now-(c.warmAt||c.at)>=VOICE_WARM_MS){
+  c.warmAt=now;
+  try{var q=authCall('GET','/v2/voice/capabilities',null,null,false,AUTH_API,undefined,1500);if(q&&q.catch)q.catch(function(){});}catch(e){}
+  return Promise.resolve(true);}
+ return authVoiceStreamReady();}
 function authVoiceStream(text,style,voice,signal){
  text=authVoiceText(text);
  if(signal&&signal.aborted)return Promise.resolve({ok:false,cancelled:true,status:0});
@@ -137465,24 +137396,6 @@ function authTalkProbe(test){
   undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
   return {http:r.late?0:(r.status||0), ms:Date.now()-t0, body:(r.body&&typeof r.body==='object')?r.body:{},
    late:!!r.late};});}
-/* THE WRITTEN RELEASE, 22 December (ui/relwrite.js, engine/relwrite.js). The one route that carries a story
-   off the device on purpose, on a press of Release, after the owner's "Oh, sure" to a model on the server
-   writing the release (DECISIONS.md, 22 December). Unlike the talk routes above it IS signed in: the daily
-   cap of releases is per account, so the bearer header rides, and a signed out person is answered on the
-   device without a request (relwWhy). The body is relwBody's four keys and nothing else, because the server
-   refuses any other. The wait is long on purpose: the server gives the model thirty seconds, once, and one
-   retry when its own check fails, so a good answer can take a minute. Resolves, never rejects:
-   {ok:true, body} or {ok:false, status, code}, code being the server's own word ('cap', 'off', 'bad',
-   'invalid', 'upstream') or 'net', 'timeout', 'cancelled', 'signedout' for the ones it never sent. */
-var AUTH_RELEASE_WAIT_MS=85000;
-function authReleaseWrite(body,abortSignal){
- var s=authSession();
- if(!s||!s.token)return Promise.resolve({ok:false,status:0,code:'signedout'});
- return authCall('POST','/v1/release/write',body,s.token,false,undefined,undefined,AUTH_RELEASE_WAIT_MS,abortSignal).then(function(r){
-  var j=r&&r.body;
-  if(r.ok&&j&&j.release&&j.reframe)return {ok:true,body:j};
-  return {ok:false,status:r.status,code:r.cancelled?'cancelled':r.late?'timeout':
-   (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':r.status===401?'signedout':r.status?'upstream':'net'};});}
 /* MANAGE BILLING, the second half of the same seam. The server asks Stripe for a Customer
    Portal session for this account's own customer and hands back its URL, and that page is
    where a plan is moved, a card replaced or a plan stopped. Nothing is sent but the session:
@@ -138790,7 +138703,7 @@ function accPrivacy(){
       so it stays on both branches of the condition rather than only one. */
    (accSynced()?'Held in this browser, and a copy without your name is kept on your account, '
      +'because you turned that on under Account. Your first name goes to CQ so it can say it.'
-    :'Held in this browser. A story leaves it only when you press Release on it while signed in. Your first '
+    :'Held in this browser. Your stories are not sent to us. Your first '
      +'name goes to CQ so it can say it.')
    +' The rest of your profile name is not sent as a separate field. '
    +'Text you send for speech or Help can itself contain identifying details.');
@@ -138808,7 +138721,7 @@ function accPrivacy(){
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply, with your name taken out '
    +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
-   +'and short excerpts of your last three entries while Use my past entries is on. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. Feedback, dictation, the voice that reads '
+   +'and short excerpts of your last three entries while Use my past entries is on. OpenAI keeps it for up to its stated retention. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row
@@ -139764,7 +139677,8 @@ var TALKT_KEY='source.talktiming', TALKT_MAX=20;
 var TALKT_NAMES=['speech ended','request sent','headers','reply taken','line checked','text shown','voice started','voice ended','mic re-armed'];
 function talktNum(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0;}
 function talktRowOk(r){
- return !!r&&Array.isArray(r.t)&&r.t.length===TALKT_NAMES.length&&r.t.every(function(v){return v===null||talktNum(v);});}
+ return !!r&&Array.isArray(r.t)&&r.t.length===TALKT_NAMES.length&&r.t.every(function(v){return v===null||talktNum(v);})&&
+  (r.x===undefined||(Array.isArray(r.x)&&r.x.length===3&&r.x.every(function(v){return v===null||talktNum(v);})));}
 function talktLoad(){
  try{
   var a=JSON.parse(sessionStorage.getItem(TALKT_KEY)||'[]');
@@ -139779,9 +139693,26 @@ function talktStamps(s){
  var ended=talktNum(s.speechEndEvent)?s.speechEndEvent:s.finalEvent;
  return [ended,s.modelDispatch,s.responseHeaders,s.modelResult,s.lineChecked,s.textShown,s.firstAudio,s.audioEnd,s.listeningReady]
   .map(function(v){return talktNum(v)?Math.round(v*10)/10:null;});}
+/* THREE MORE STAMPS, 22 December (CQ review, step 1), kept beside the nine and
+   not among them so a row filed before this still reads: x is [last word, voice
+   request, first sound]. Last word is the last interim update of his words,
+   which is where his wait begins (the browser's speech end comes after its own
+   silence wait); voice request is when the page asked for the synthesis; first
+   sound is when a listener could first hear something, which is later than the
+   element's playing event by the silence the clip opens with (talktSoundAt). */
+function talktExtra(s){
+ return [s.lastWord,s.ttsRequest,s.firstSound].map(function(v){return talktNum(v)?Math.round(v*10)/10:null;});}
+/* the moment of the first sound, given when the element began (playedAt), the
+   second the clip's own sound starts (lead), how far the element has already
+   played (cur) and now. A clip seeked past its silence has no gap left, and
+   the answer is never before the element began */
+function talktSoundAt(playedAt,lead,cur,now){
+ if(!talktNum(playedAt)||!talktNum(lead)||!talktNum(now))return null;
+ var c=talktNum(cur)?cur:0;
+ return Math.max(playedAt,now+(lead-c)*1000);}
 function talkTimingFiled(sample){
  if(!sample)return;
- TALKT_ROWS.push({t:talktStamps(sample),typed:sample.typed?1:0});
+ TALKT_ROWS.push({t:talktStamps(sample),x:talktExtra(sample),typed:sample.typed?1:0});
  while(TALKT_ROWS.length>TALKT_MAX)TALKT_ROWS.shift();
  talktSave();
  talkTimingSync();}
@@ -139794,10 +139725,30 @@ function talkTimingOn(){
   if(/[?&]timing=1(?:&|$)/.test(String(location.search||'')))return true;
   return typeof planOwnerOn==='function'&&planOwnerOn()===true;
  }catch(e){return false;}}
-/* the one number he feels, from the last turn that was heard */
+/* THE STAGES, named for the one who has to say where the seconds went. Each is
+   the milliseconds between two stamps and is null where the turn never got to
+   one of them. sentence end is his last word to the browser calling it done,
+   reply is the request out to the reply read, checks is the reply to the
+   voice being asked for, voice request is the asking to the clip playing, and
+   play gap is the clip playing to a sound being heard. */
+function talkTimingStages(r){
+ var t=r.t, x=r.x||[null,null,null];
+ function d(a,b){return a!==null&&b!==null&&b>=a?Math.round(b-a):null;}
+ return [['sentence end',d(x[0],t[0])],['reply',d(t[1],t[3])],['checks',d(t[3],x[1])],['voice request',d(x[1],t[6])],['play gap',d(t[6],x[2])]];}
+/* the stage that held the most of his wait, by name, or '' when none of them
+   was measured */
+function talkTimingSlowest(r){
+ var best='',ms=-1;
+ talkTimingStages(r).forEach(function(s){if(s[1]!==null&&s[1]>ms){ms=s[1];best=s[0];}});
+ return best;}
+/* the one number he feels, from the last turn that was heard: from his last
+   word, not the browser's end of speech, to the first sound, not the playing
+   event, each falling back to the older stamp where the newer was not taken */
 function talkTimingSummary(){
  for(var i=TALKT_ROWS.length-1;i>=0;i--){
-  var t=TALKT_ROWS[i].t;
+  var t=TALKT_ROWS[i].t.slice(), x=TALKT_ROWS[i].x||[null,null,null];
+  if(x[0]!==null&&x[0]<=t[0])t[0]=x[0];
+  if(x[2]!==null&&t[6]!==null&&x[2]>=t[6])t[6]=x[2];
   if(t[0]!==null&&t[6]!==null&&t[6]>=t[0])return 'You finished -> heard answer: '+((t[6]-t[0])/1000).toFixed(1)+' s';
  }
  return 'You finished -> heard answer: none yet';}
@@ -139817,7 +139768,10 @@ function talkTimingHtml(){
   h+='<tr><td style="padding:2px 6px">'+(i+1)+(r.typed?' typed':'')+'</td>';
   for(var k=1;k<TALKT_NAMES.length;k++)h+='<td style="text-align:right;padding:2px 6px">'+talktCell(r.t,k)+'</td>';
   h+='</tr>';});
- return h+'</tbody></table>';}
+ h+='</tbody></table>';
+ TALKT_ROWS.forEach(function(r,i){
+  h+='<div style="margin-top:4px">'+(i+1)+' '+talkTimingStages(r).filter(function(s){return s[1]!==null;}).map(function(s){return talktEsc(s[0])+' '+s[1];}).join(' · ')+(talkTimingSlowest(r)?' · slowest: '+talktEsc(talkTimingSlowest(r)):'')+'</div>';});
+ return h;}
 /* the panel is made the first time it is wanted and removed when it is not, so
    a page without the flag never holds the element at all */
 function talkTimingSync(){
@@ -152973,5 +152927,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011919910"></div>
+<div id="eof" hidden data-len="011917255"></div>
 </body></html>
