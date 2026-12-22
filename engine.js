@@ -9910,6 +9910,13 @@ var UNPACK_BASE={
  'journal':'The journal is where you write or say what happened, in your own words.',
  'imprint':'An imprint is a piece of what you wrote that lands as charge at one exact place in your body.',
  'release':'Release is stored charge leaving your body through the nerves.',
+ /* CQ'S KEYBOARD AND ITS THREE CAN DO SYMBOLS, 22 December (ui/storyui.js
+    stKeyBtn, stQrLaunch). Each says what a press does and that saying it works
+    the same, so nothing is printed beside the symbol. */
+ 'type to cq':'Type a line to CQ instead of speaking. It works the same as saying it.',
+ 'cq avatar':'Ask CQ how your avatar is doing. Saying it works the same.',
+ 'cq release':'Ask CQ for a quick release. Saying it works the same.',
+ 'cq ritual':'Ask CQ for today\'s ritual. Saying it works the same.',
 
  /* THE CHAIN OF PATTERNS */
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
@@ -51951,7 +51958,20 @@ var HUB_STORY=[
  /^(?:can|could|may) i\s+(?:talk|vent|share|talk to you|vent to you|share something|talk to someone)$/,
  /^(?:story time|here is a story|here is something)$/];
 var HUB_STORYEND=/^(?:stop|that is all|that is it|that is everything|i am done|i'm done|im done|i am finished|i'm finished|done|finished|all done|end|enough|that will do|that is enough|stop talking|stop the story|end the story|i am done talking|i'm done talking|i am through)(?: (?:now|talking|here|for now|please|there))?$/;
-/* ctx is {staged:boolean, story:boolean}. Returns null for anything that is not a request on
+/* WHAT CAN YOU DO, and the one follow up. The finding that added them (UX
+   review of 0c1ac6dd9, 22 December): nothing on the page said what CQ could run
+   and "what can you do" matched no command, so it went to the model as a
+   story. A plea ("help me", "I need help") is deliberately NOT here: that
+   belongs to the safety door, which runs before this file, and a matcher must
+   never be the thing that answers it with a menu. MORE is only read while the
+   menu was the last thing said (ctx.helped), so a stray "more" in a story is
+   never a request. */
+var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|help|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
+var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|what else can i say|anything else|what more|go on|keep going)$/;
+/* BACK TO CQ from wherever the person is. "take me home" is already a show
+   (HUB_SURFACE.home), the same destination, so it is read there first. */
+var HUB_BACK=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
+/* ctx is {staged:boolean, story:boolean, helped:boolean}. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. */
 function hubIntent(text,ctx){
@@ -51964,6 +51984,7 @@ function hubIntent(text,ctx){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  var i,m;
+ if(ctx.helped&&HUB_MORE.test(t))return {intent:'more',arg:''};
  for(i=0;i<HUB_AB.length;i++){m=HUB_AB[i].exec(t); if(m){
   var ab=String(m[1]||'').trim();
   if(HUB_QR_NOT.test(ab))return null;
@@ -51981,6 +52002,8 @@ function hubIntent(text,ctx){
  for(i=0;i<HUB_CHANGED.length;i++)if(HUB_CHANGED[i].test(t))return {intent:'changed',arg:''};
  var s=HUB_SHOW.exec(t);
  if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
+ if(HUB_BACK.test(t))return {intent:'back',arg:''};
+ if(HUB_HELP.test(t))return {intent:'help',arg:''};
  for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
  for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};
  for(i=0;i<HUB_KNOW.length;i++){m=HUB_KNOW[i].exec(t); if(m)return {intent:'know',arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}

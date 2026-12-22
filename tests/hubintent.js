@@ -107,6 +107,27 @@ all('story', ['let me tell you a story', 'let me tell you something', 'can I tel
   'I have something to tell you', "I've got a story", 'I have something to say', 'can I talk to you', 'can I vent', 'can I share something', 'story time',
   'let me tell you what happened', 'hey CQ, can I tell you something']);
 
+g('what can you do, and more');
+all('help', ['what can you do', 'What can you do?', 'what can I say', 'what can I ask', 'what can I ask you', 'what can I do here', 'what do you do', 'help', 'Help.',
+  'hey CQ, what can you do', 'okay what can you do', 'what are my options', 'how do I use you', 'how do you work', 'show me what you can do', 'tell me what you can do',
+  'what can you do for me', 'what can you do please', 'cq what can I say', 'what can I ask for']);
+const H = { helped: true };
+all('more', ['more', 'More.', 'tell me more', 'what else', 'what else can you do', 'anything else', 'go on', 'keep going', 'and what else', 'more please', 'what more'], H);
+['more', 'what else', 'go on', 'anything else'].forEach(t => ok(hubIntent(t, {}) === null, 'with no menu just said, "' + t + '" is not an intent'));
+ok(hubIntent('more', { staged: true, helped: true }) === null || hubIntent('more', { staged: true, helped: true }).intent === 'more', 'more is read only as more');
+ok(hubIntent('go on', { staged: true }).intent === 'confirm', 'with a release staged, go on is still the yes');
+['help me', 'I need help', 'help me please', 'I need some help with my father', 'can you help me with this thing that happened', 'what can you do about my mother',
+ 'I do not know what you can do', 'what do you do when I am scared'].forEach(t =>
+  ok(hubIntent(t, {}) === null, 'a plea or a story is never answered with the menu: "' + t + '"'));
+
+g('go back to CQ, from anywhere');
+all('back', ['go back', 'back', 'back to you', 'back to CQ', 'back to the story', 'go back to CQ', 'go back to you', 'take me back', 'take me back to CQ', 'bring me back', 'come back',
+  'go home', 'back home', 'go back home', 'take me back home', 'return home', 'hey CQ, go back', 'okay take me back', 'please go back', 'return to CQ']);
+ok(hubIntent('take me home', {}).intent === 'show' && hubIntent('take me home', {}).arg === 'story', 'take me home is still the show of the story');
+['I want to go back to my old job', 'back when I was ten my father left', 'I went home and cried', 'come back to me please I miss you so much'].forEach(t =>
+  ok(hubIntent(t, {}) === null, 'a sentence that has the word is a story: "' + t + '"'));
+ok(hubIntent('go back', { story: true }) === null && hubIntent('what can you do', { story: true }) === null, 'inside a story neither is read');
+
 g('a story is being told: only its end is read');
 const ST = { story: true };
 all('storyend', ['stop', 'that is all', "that's all", 'that is it', "that's it", 'I am done', "I'm done", 'done', 'I am finished', "I'm finished", 'all done', 'enough',

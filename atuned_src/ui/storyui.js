@@ -635,7 +635,7 @@ function stRender(){
      is not lost: the profile picker names a worked example as one ("Marcus,
      example") on every page, and an example still refuses every write
      through showRefuse, which says why in status() at the press. */
-  +(show&&!(STV.dash&&STV.typed)?(STV.dash?'':stTalkBtn())+'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
+  +(show&&!(STV.dash&&STV.typed)?(STV.dash?'':stTalkBtn()+stKeyBtn())+'<div class="st-glow"><div class="st-uni" id="stuni" aria-hidden="true"></div>'
     +stHelloHtml()+'</div>'
    /* THE TEXT SCREEN HOLDS SOURCE AI'S LINE, 17 November, his words, on the
       reply printed loose under the face: "The text that pops up on the
@@ -652,7 +652,7 @@ function stRender(){
       source AI." The 16 November ruling above kept her there; this overrides
       it. The host for the reply and the verdict rows stays, because that is
       the text; the face does not. */
-   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):(STV.dash?'':stTalkBtn())+'<div class="st-glow">'
+   :(STV.typed?(STV.chat?'<div class="st-pe" id="stsrc" aria-label="Question"></div>':''):(STV.dash?'':stTalkBtn()+stKeyBtn())+'<div class="st-glow">'
   /* UNI IS THE CHARACTER, AND SHE STANDS ON TOP, 8 November. His words,
      direct: "swap the character in the text field, put the character on
      top." She used to sit under the question, #stsrc, which put the
@@ -1081,7 +1081,14 @@ function stRender(){
      out of register the moment the box scrolls. */
   ta.onscroll=function(){var hl=document.getElementById('sthl');
    if(hl){hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;}};
-  ta.onfocus=function(){stFocus('write');};}
+  ta.onfocus=function(){stFocus('write');};
+  /* ENTER ASKS CQ FIRST, 22 December. The box that opens with no microphone is
+     the journal's, and a request typed in it and committed was filed as an
+     entry (UX review of 0c1ac6dd9). A whole entry that is a request on the
+     hub's list goes through the hub's door on Enter and on Commit; anything
+     else keeps a newline and stays the person's words. Shift and Enter is
+     always a newline. */
+  ta.onkeydown=function(e){ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&typeof hubTypedBox==='function'&&hubTypedBox())e.preventDefault(); };}
  stPaintHL();
  stPaintAll();
  stWire();
@@ -1091,7 +1098,7 @@ function stRender(){
  /* srcChatSend() used to run first here, sending a reply still sitting in
     the typed box before Commit read the entry; the box is gone (see the
     ruling at .st-bar above) and there is nothing left for it to send. */
- if(ap)ap.onclick=stCommit;
+ if(ap)ap.onclick=function(){ if(typeof hubTypedBox==='function'&&hubTypedBox())return; stCommit(); };
  var hello=document.getElementById('sthello');
  if(hello)hello.onclick=stHello;
  /* CLICKING SOURCE IS THE TALK CONTROL NOW, 1 December. His words: "to
@@ -1164,6 +1171,7 @@ function stRender(){
  srcChatWire();
  stUniSync(r);
  stHeroPlace();
+ if(typeof hubLineRestore==='function')hubLineRestore();
  stMicAnnounce();}
 /* THE THREE CORNER BOXES' OWN WIRING, 17 November. stRender rewrites the
    whole flow's innerHTML on every call (STV.dash flipping, a tab arrival,
@@ -1374,6 +1382,23 @@ function stTalkBtn(){
   +'<svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
   +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
   +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'; }
+/* THE KEYBOARD ON THE RESTING STORY PAGE, 22 December. A UX review of 0c1ac6dd9
+   found that in public, with no microphone or no wish to speak, a person could
+   not operate CQ at all: the resting page had Talk and nothing to type with, and
+   the only box that opened (the forced one, stVoiceCant) was the journal's, so
+   "show my avatar" typed there and pressed Commit was filed as an entry. This
+   opens ui/hub.js's one line field, which sends through the same door as
+   speech (hubTry). Ring not fill, at the left corner so it mirrors Talk at the
+   right one; the meaning is on hover, tap and focus from gloss.js, never
+   printed. Drawn only where the orb conversation is up, the gate stQrLaunch
+   keeps, and not in the forced no microphone box, which has its own door. */
+function stKeyBtn(){
+ if(!STV.chat||STV.dash||STV.crisis||STV.typed||STV.novoice)return '';
+ var on=typeof HUB!=='undefined'&&HUB.typing;
+ return '<button type="button" class="st-rkey" id="stkey" aria-expanded="'+(on?'true':'false')+'" aria-label="Type to CQ"'
+  +unpAttr('type to cq',null,'Type to CQ')+'>'
+  +'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
+  +'<rect x="2" y="5.5" width="20" height="13" rx="2.6"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg></button>';}
 function stHeroPlace(){
  if(typeof document==='undefined')return;
  var flow=document.getElementById('stflow'), jr=document.getElementById('stjr'),
@@ -7296,16 +7321,30 @@ function stQrLaunch(){
     and the box doors (crisis, novoice forced box, the type door) all set
     STV.chat false or STV.typed true, where there is no orb to sit under. */
  if(!STV.chat||STV.dash||STV.crisis||STV.typed)return '';
+ /* THE ROW IS CQ'S THREE CAN DO SYMBOLS, 22 December. The finding: nothing on
+    the page said what CQ could run, and asking "what can you do" matched no
+    command. Avatar, release and ritual are the three things on the owner's own
+    list a tap can start, and a tap says the same words a person would
+    (hubTap, ui/hub.js), so a press and a sentence are one intent and cannot
+    drift apart. The middle one is the launcher that was here alone: it used to
+    open a two choice sheet (stQrPanel, kept below), and a release the hub
+    stages and asks "Start?" about says the same thing with the person's own
+    story named, so the press no longer needs the sheet. Symbol only, the name
+    is on hover and focus from gloss.js. */
+ var ring='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">';
  return '<div class="st-qrl">'
-  +'<button type="button" class="st-qrl-btn" id="stqrlaunch" aria-haspopup="dialog" aria-label="Open quick release"'
-  +unpAttr('release',null,'Quick release')+'>'
+  +'<button type="button" class="st-qrl-btn" id="stcd-avatar" aria-label="Ask CQ about your avatar"'+unpAttr('cq avatar',null,'Avatar')+'>'
+  +ring+'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg></button>'
+  +'<button type="button" class="st-qrl-btn" id="stqrlaunch" aria-label="Ask CQ for a quick release"'
+  +unpAttr('cq release',null,'Release')+'>'
   /* an exhale: a soft arc with three strokes rising off it, charge leaving,
      the gloss sentence for 'release'. Ring, never fill, and distinct from the
      theme control's own mark so it does not read as brightness. */
-  +'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
-  +'<path d="M7 17a5 5 0 0110 0"/>'
-  +'<path d="M9 12.5V8M12 11.5V6M15 12.5V8"/>'
-  +'</svg></button></div>';}
+  +ring+'<path d="M7 17a5 5 0 0110 0"/><path d="M9 12.5V8M12 11.5V6M15 12.5V8"/></svg></button>'
+  +'<button type="button" class="st-qrl-btn" id="stcd-ritual" aria-label="Ask CQ for your ritual"'+unpAttr('cq ritual',null,'Ritual')+'>'
+  +ring+'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/></svg></button>'
+  +'</div>'
+  +(typeof hubLineHtml==='function'?hubLineHtml():'');}
 /* The panel is a sheet (ui/panels.js), hidden until the launcher is pressed,
    so the nocaption walk (tests/nocaption.js, which reads tabs at rest) never
    meets it; the two choices are buttons that name themselves and the one
@@ -7343,7 +7382,7 @@ function stQrPanel(){
    document rather than on the button. */
 addEventListener('click',function(e){
  var b=e.target&&e.target.closest?e.target.closest('#stqrlaunch'):null;
- if(b){ e.preventDefault(); stQrPanel(); }});
+ if(b){ e.preventDefault(); if(typeof hubTap==='function')hubTap('release'); else stQrPanel(); }});
 /* ===========================================================================
    THE RELEASE COLUMN, IMPRINTS ROUND 11 (rules 164, 165, 170, 173, 180, 182,
    189, 193). Symmetrical: a Schedule box on top, rolled up until it is opened

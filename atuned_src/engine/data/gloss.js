@@ -157,6 +157,13 @@ var UNPACK_BASE={
  'journal':'The journal is where you write or say what happened, in your own words.',
  'imprint':'An imprint is a piece of what you wrote that lands as charge at one exact place in your body.',
  'release':'Release is stored charge leaving your body through the nerves.',
+ /* CQ'S KEYBOARD AND ITS THREE CAN DO SYMBOLS, 22 December (ui/storyui.js
+    stKeyBtn, stQrLaunch). Each says what a press does and that saying it works
+    the same, so nothing is printed beside the symbol. */
+ 'type to cq':'Type a line to CQ instead of speaking. It works the same as saying it.',
+ 'cq avatar':'Ask CQ how your avatar is doing. Saying it works the same.',
+ 'cq release':'Ask CQ for a quick release. Saying it works the same.',
+ 'cq ritual':'Ask CQ for today\'s ritual. Saying it works the same.',
 
  /* THE CHAIN OF PATTERNS */
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
