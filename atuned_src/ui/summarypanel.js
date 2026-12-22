@@ -123,7 +123,7 @@ function summaryPanelHtml(){
   +'<div class="smp-hd">'+crPat(o,'sm')+'<span class="smp-hdname">'+esc(o.nm)+'</span>'
   +'<button type="button" class="btn pri smp-relall" id="smprelall">Release all '+ids.length+'</button></div>'
   +'<div class="smp-tree">'+smpSayHtml()+smpTreeRow(o,0)+'</div>'
-  +'<div class="smp-imphd">Impressions</div>'
+  +'<div class="smp-imphd">Imprints</div>'
   +smpImpressionsHtml(o)
   +'</div>';}
 /* the depth row: a press, or the arrow keys on a focused name, shows that

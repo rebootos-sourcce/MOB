@@ -227,7 +227,7 @@ async function open(browser, W, H, who) {
     const sc = await q.evaluate(() => { const sb = document.querySelector('#j3host .st-ls-scroll'), bank = document.getElementById('stapply'), br = bank.getBoundingClientRect(), pr = document.getElementById('rpanel').getBoundingClientRect();
       return { over: sb.scrollHeight > sb.clientHeight + 4, ov: getComputedStyle(sb).overflowY, bankIn: br.bottom <= pr.bottom + 1 && br.top > pr.top, bankText: bank.textContent.trim() }; });
     ok(sc.over && /auto|scroll/.test(sc.ov), 'J10: ' + T + 'a long list scrolls inside the plate, ' + JSON.stringify(sc));
-    ok(sc.bankIn && sc.bankText === 'Bank', 'J10: ' + T + 'Bank stays at the foot of the plate and says Bank, ' + JSON.stringify(sc));
+    ok(sc.bankIn && sc.bankText === 'Imprints', 'J10: ' + T + 'the Imprints button stays at the foot of the plate and says Imprints, ' + JSON.stringify(sc));
     ok(q.errs.length === 0, T + 'no page errors on the written entry: ' + q.errs.join(' | '));
     await q.cx.close();
   }

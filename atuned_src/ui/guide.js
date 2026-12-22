@@ -152,7 +152,7 @@ var GUIDE={
    say:'See what you have said and what is being read from it, or type.'},
   {q:'#stuni', ic:'circle', nm:'Reading circle',
    say:'Seven rings, root at the centre and crown outside. Each dot is a body address, brighter where it holds more charge.'},
-  {q:'#stapply', ic:'bank', nm:'Bank',
+  {q:'#stapply', ic:'bank', nm:'Imprints',
    say:'Put what this story found into your imprints.'}]},
  /* THE IMPRINTS PAGE, 27 November: the bank, the vault and the release that
     left the Dashboard when Discover split in two. Read off stImpsRender,
