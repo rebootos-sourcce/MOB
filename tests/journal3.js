@@ -31,6 +31,12 @@
          and the imprint each files into, shows one empty line when nothing is said; the keyboard button toggles the modes
      J14 exactly one voice button sits beside the keyboard button, nothing overlaps (owner report, 21 December)
      J10 the list scrolls: many captures overflow the plate, which scrolls, and the Bank button stays
+     (22 December, owner ruling: Discover menu stacked like Field. J1, J2 and J3 now read rows, not a grid.)
+     J15 the left menu is stacked rows in the Field menu's own style: one row per item, one left edge, the Field's
+         own row height, type and icon box, the count badge at the row's right end, no bar (the menu measures
+         none), no sideways scroll, no scrollbar, the menu scrolls inside itself
+     J16 every row still opens what it opened before, by a real pointer press on the row
+   Discover's other two pages have no menu of this kind: Story has no left menu and Imprints was already rows.
    ============================================================ */
 'use strict';
 const path = require('path');
@@ -90,8 +96,9 @@ async function open(browser, W, H, who) {
       const tiles = [...document.querySelectorAll('#stleft .st-pl.j3t')].filter(t => t.offsetParent);
       const geo = t => { const r = t.getBoundingClientRect(), ic = t.querySelector('.ico svg'), lb = t.querySelector('.j3-lb'), cp = t.querySelector('.cp');
         const ir = ic && ic.getBoundingClientRect(), lr = lb && lb.getBoundingClientRect(), cr = cp && cp.getBoundingClientRect();
-        return { name: lb ? lb.textContent : '', x: r.left, y: r.top, icon: !!ic && ir.width >= 18, labelBelow: !!lr && lr.top >= ir.bottom - 1,
-          pill: cp ? +cp.textContent : null, pillLowerRight: !!cr && cr.left + cr.width / 2 > ir.left + ir.width / 2 && cr.top + cr.height / 2 > ir.top + ir.height / 2,
+/* CHANGED 22 December, owner ruling: Discover menu stacked like Field */
+        return { name: lb ? lb.textContent : '', x: r.left, y: r.top, icon: !!ic && ir.width >= 18, labelBeside: !!lr && lr.left >= ir.right - 1 && Math.abs((lr.top + lr.height / 2) - (ir.top + ir.height / 2)) <= 3,
+          pill: cp ? +cp.textContent : null, pillRightEnd: !!cr && !!lr && cr.left >= lr.right && Math.abs(cr.right - r.right) <= 1 && Math.abs((cr.top + cr.height / 2) - (ir.top + ir.height / 2)) <= 3,
           dim: t.classList.contains('dim') }; };
       const named = {}; tiles.forEach(t => { const o = geo(t); named[o.name] = o; });
       return { order: secs.map(s => s.querySelector('h2').textContent.trim()), shut: secs.filter(s => s.classList.contains('j3shut')).map(s => s.id),
@@ -100,20 +107,56 @@ async function open(browser, W, H, who) {
     });
     ok(JSON.stringify(rail.order) === JSON.stringify(['Energy', 'Emotions', 'Integrity', 'Action', 'Psyche', 'Patterns']), 'J1: ' + T + 'the rail is Energy, Emotions, Integrity, Action, Psyche, Patterns in that order, ' + JSON.stringify(rail.order));
     ok(rail.shut.length === 1 && rail.shut[0] === 'st-integrity', 'J1: ' + T + 'Integrity is folded and nothing else is, ' + JSON.stringify(rail.shut));
-    const bad = rail.tiles.filter(t => !t.icon || !t.labelBelow);
-    ok(rail.tiles.length >= 28 && bad.length === 0, 'J1: ' + T + 'every one of the ' + rail.tiles.length + ' tiles is a mark with its word under it (' + bad.map(b => b.name).join(',') + ')');
-    const badPill = rail.tiles.filter(t => t.pill != null && !t.pillLowerRight);
-    ok(rail.tiles.some(t => t.pill != null) && badPill.length === 0, 'J2: ' + T + 'each count pill is on the lower right of its mark (' + badPill.map(b => b.name).join(',') + ')');
+    const bad = rail.tiles.filter(t => !t.icon || !t.labelBeside);
+    ok(rail.tiles.length >= 28 && bad.length === 0, 'J1: ' + T + 'every one of the ' + rail.tiles.length + ' rows is a mark with its word beside it (' + bad.map(b => b.name).join(',') + ')');
+    const badPill = rail.tiles.filter(t => t.pill != null && !t.pillRightEnd);
+    ok(rail.tiles.some(t => t.pill != null) && badPill.length === 0, 'J2: ' + T + 'each count pill is on the right end of its row (' + badPill.map(b => b.name).join(',') + ')');
     const want = { Root: rail.counts.seat.Root, Solar: rail.counts.seat.Solar, Fear: rail.counts.emo.Fear, Shame: rail.counts.emo.Shame, Apathy: rail.counts.emo.Apathy };
     const mism = Object.keys(want).filter(k => (want[k] || null) !== (rail.named[k] ? rail.named[k].pill : undefined));
     ok(mism.length === 0, 'J2: ' + T + 'the pills read the captures\' own recount, ' + JSON.stringify(want) + ' against ' + JSON.stringify(Object.keys(want).map(k => rail.named[k] && rail.named[k].pill)));
     const dimWithPill = rail.tiles.filter(t => t.dim && t.pill != null);
     ok(dimWithPill.length === 0 && rail.tiles.some(t => t.dim), 'J2: ' + T + 'a tile in no capture rests dim and shows no pill');
     const nm = rail.named;
-    ok(nm.Awareness && nm.Ignorance && nm.Detachment && nm.Attachment && nm.Intention && nm.Aversion
-      && nm.Awareness.y < nm.Ignorance.y && Math.abs(nm.Awareness.x - nm.Ignorance.x) < 4 && Math.abs(nm.Detachment.x - nm.Attachment.x) < 4 && Math.abs(nm.Intention.x - nm.Aversion.x) < 4
-      && nm.Awareness.y === nm.Detachment.y && nm.Ignorance.y === nm.Attachment.y,
-      'J3: ' + T + 'Action has the three positive gates on top and the three negative underneath, column by column');
+/* CHANGED 22 December, owner ruling: Discover menu stacked like Field (was: a 3 by 2 grid) */
+    const gates = ['Awareness', 'Detachment', 'Intention', 'Ignorance', 'Attachment', 'Aversion'];
+    ok(gates.every(k => nm[k]) && gates.every((k, i) => !i || nm[k].y > nm[gates[i - 1]].y),
+      'J3: ' + T + 'Action lists the three positive gates and then the three negative underneath, in the engine\'s order');
+
+    /* J15: the Field's own rows, measured on the Field and then on the Journal */
+    const rowOf = p => p.evaluate(sel => { const e = [...document.querySelectorAll(sel)].filter(x => x.offsetParent);
+      return e.map(x => { const r = x.getBoundingClientRect(), c = getComputedStyle(x), i = x.querySelector('.fr-i'), n = x.querySelector('.fr-n');
+        return { x: Math.round(r.left), w: Math.round(r.width), h: r.height, font: n ? getComputedStyle(n).font : '', disp: c.display, pad: c.padding, mar: c.marginTop, iw: i ? i.getBoundingClientRect().width : 0 }; }); }, p.sel);
+    await p.evaluate(() => { setTab(TAB.FIELD); render(); }); await p.waitForTimeout(700);
+    p.sel = '#frows .fr-s:not(.fr-fl) > .fr-r'; const fr = (await rowOf(p))[1];
+    await p.evaluate(() => { setTab(TAB.REFLECT); render(); }); await p.waitForTimeout(700);
+    const groups = await p.evaluate(() => [...document.querySelectorAll('#stleft section.st-en')].map(s => {
+      const shut = s.classList.contains('j3shut'); s.classList.remove('j3shut');
+      const rows = [...s.querySelectorAll('.st-pl')].map(x => { const r = x.getBoundingClientRect(), n = x.querySelector('.fr-n'), c = getComputedStyle(x), i = x.querySelector('.fr-i');
+        return { cls: x.classList.contains('fr-r'), x: Math.round(r.left), w: Math.round(r.width), y: r.top, h: r.height, font: n ? getComputedStyle(n).font : '', disp: c.display, pad: c.padding, mar: c.marginTop, iw: i ? i.getBoundingClientRect().width : 0, bar: !!x.querySelector('.fr-b') }; });
+      const out = { id: s.id, frs: s.classList.contains('fr-s') && !!s.querySelector('h2.fr-h'), rows }; if (shut) s.classList.add('j3shut'); return out; }));
+    const all = groups.reduce((a, q) => a.concat(q.rows), []);
+    const stacked = q => q.rows.length > 1 && q.rows.every((r, i) => r.cls && Math.abs(r.x - q.rows[0].x) <= 1 && (!i || (r.y >= q.rows[i - 1].y + 24 && r.y <= q.rows[i - 1].y + 32)));
+    ok(groups.length === 6 && groups.every(q => q.frs && stacked(q)), 'J15: ' + T + 'each group is stacked rows, one per item, one left edge, ' + JSON.stringify(groups.map(q => [q.id, q.rows.length, stacked(q)])));
+    ok(!!fr && all.length >= 49 && all.every(r => Math.abs(r.h - fr.h) < 0.5 && r.font === fr.font && r.disp === fr.disp && r.pad === fr.pad && Math.abs(r.iw - fr.iw) < 0.5 && !r.bar) && all.every(r => Math.abs(r.w - fr.w) <= 1 && Math.abs(r.x - fr.x) <= 1),
+      'J15: ' + T + 'every row is the Field\'s row: its height, type, padding, icon box, width and left edge, and no bar, ' + JSON.stringify({ field: fr, journal: all[0], n: all.length }));
+    const sc0 = await p.evaluate(() => { const e = document.getElementById('lpanel'), r = e.getBoundingClientRect(); e.scrollTop = 1e6; const moved = e.scrollTop; e.scrollTop = 0;
+      return { sw: e.scrollWidth, cw: e.clientWidth, sbw: getComputedStyle(e).scrollbarWidth, bar: e.offsetWidth - e.clientWidth, over: e.scrollHeight > e.clientHeight, moved, bottom: r.bottom, ih: innerHeight, page: document.documentElement.scrollWidth - innerWidth }; });
+    ok(sc0.sw <= sc0.cw && sc0.page <= 0 && sc0.sbw === 'none' && sc0.bar === 0 && (!sc0.over || sc0.moved > 0) && sc0.bottom <= sc0.ih, 'J15: ' + T + 'no sideways scroll and no scrollbar, and a long menu scrolls inside itself, ' + JSON.stringify(sc0));
+
+    /* J16 */
+    const ids = await p.evaluate(() => { document.querySelectorAll('#stleft section.st-en').forEach(s => s.classList.remove('j3shut'));
+      window.__op = []; const keep = window.__keep = { anaGo: window.anaGo, stOpenPattern: window.stOpenPattern, stOpenVerp: window.stOpenVerp, stOpenPsyche: window.stOpenPsyche };
+      window.anaGo = (k, n) => __op.push(k + '|' + n); window.stOpenPattern = n => __op.push('pat|' + n); window.stOpenVerp = n => __op.push('verp|' + n); window.stOpenPsyche = n => __op.push('psy|' + n);
+      return [...document.querySelectorAll('#stleft [data-stdrill]')].map(x => x.getAttribute('data-stdrill')); });
+    const shutWrong = [];
+    for (let i = 0; i < ids.length; i++) {
+      const at = await p.evaluate(i => { const e = document.querySelectorAll('#stleft [data-stdrill]')[i]; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); window.__op.length = 0; return { x: r.left + 60, y: r.top + r.height / 2 }; }, i);
+      await p.mouse.click(at.x, at.y);
+      const got = await p.evaluate(() => __op.join(','));
+      if (got !== ids[i]) shutWrong.push(ids[i] + ' opened ' + (got || 'nothing'));
+    }
+    ok(ids.length >= 49 && shutWrong.length === 0, 'J16: ' + T + 'a press on each of the ' + ids.length + ' rows opens its own item, ' + JSON.stringify(shutWrong.slice(0, 6)));
+    await p.evaluate(() => { Object.assign(window, window.__keep); document.getElementById('lpanel').scrollTop = 0; stDashLeft(); });
 
     /* J4 / J5 / J9 */
     const plate = await p.evaluate(() => {

@@ -85,9 +85,12 @@ function stPillRow(id,items){
    var n=it.n!=null?it.n:(it.ck&&typeof j3Count==='function'?j3Count(it.ck[0],it.ck[1]):0), lab=it.lab||it.b||it.k||'';
    var ic=(typeof JR3_IC!=='undefined'&&JR3_IC[lab])?(typeof j3Ic==='function'?(it.k==='psy'?'<span class="j3-dk big">'+j3Ic(lab,18)+'</span>':j3Ic(lab,26)):''):(it.ic?'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" style="--c:'+it.c+'">'+it.ic+'</svg>':'');
    var tt=it.title+(n>0&&it.ck?'. In '+n+' of what you wrote.':'');
-   return '<button type="button" class="st-pl j3t'+(n>0?'':' dim')+'" data-seat="'+esc(it.b||it.k||'')+'" data-stdrill="'+esc((it.k||'')+'|'+(it.b||''))+'" style="--c:'+it.c+'" '
+   /* CHANGED 22 December, owner ruling: Discover menu stacked like Field. Each item is the Field's row (frRow,
+      ui/component.js, and the .fr-* rules): icon, name, and in the value slot its count badge. No bar: this
+      menu shows no measured share of its own (rules 6 and 7). st-pl stays, so every door stays wired. */
+   return '<button type="button" class="st-pl j3t fr-r'+(n>0?' lit':' dim')+'" data-seat="'+esc(it.b||it.k||'')+'" data-stdrill="'+esc((it.k||'')+'|'+(it.b||''))+'" style="--c:'+it.c+'" '
     +'aria-label="'+esc(tt)+'" title="'+esc(tt)+'">'
-    +'<span class="ico">'+ic+(n>0?'<i class="cp">'+n+'</i>':'')+'</span><span class="j3-lb">'+esc(lab)+'</span></button>';}).join('')
+    +'<span class="ico fr-i">'+ic+'</span><span class="j3-lb fr-n">'+esc(lab)+'</span><span class="fr-v">'+(n>0?'<i class="cp">'+n+'</i>':'')+'</span></button>';}).join('')
   +'</div>';}
 addEventListener('click',function(e){
  var t=e.target&&e.target.closest?e.target.closest('#stleft [data-stdrill]'):null;
@@ -140,8 +143,8 @@ function stDashLeft(){
     real prior committed entries landed per seat; stBright blends it with
     today's words, 65/35, below. */
  var rec=stSeatRecur();
- var o='<section class="st-en" id="st-energy" aria-labelledby="st-energy-h"'+'>'
-  +'<h2 class="rblk" id="st-energy-h">Energy</h2>';
+ var o='<section class="st-en fr-s" id="st-energy" aria-labelledby="st-energy-h"'+'>'
+  +'<h2 class="rblk fr-h" id="st-energy-h">Energy</h2>';
  /* UNLIT, NOT TEXT, WITH NO STORY, 13 November, his words: "when nothing
     is loaded, I don't want to see this much text. I just want to see the
     icons and the panels unlit." This still keeps the rule above it drew
@@ -210,8 +213,8 @@ function stDashChildEmotions(p){
     stay (an id is identity, never renamed for a label change, the same
     rule TAB integers keep), the nine feelings underneath are still CHILD's
     own nine, only the word a person reads changes. */
- var o='<section class="st-en st-ce" id="st-childem" aria-labelledby="st-childem-h"'+'>'
-  +'<h2 class="rblk" id="st-childem-h">Emotions</h2>';
+ var o='<section class="st-en st-ce fr-s" id="st-childem" aria-labelledby="st-childem-h"'+'>'
+  +'<h2 class="rblk fr-h" id="st-childem-h">Emotions</h2>';
  if(typeof CHG2FET==='undefined'){
   o+='<p class="st-none" id="st-childem-none">Nothing read yet, so no feeling holds anything from this story.</p>';
   o+='</section>';
@@ -265,8 +268,8 @@ function stDashChildEmotions(p){
    nothing parsed a second way, no new category: the only thing that
    changed is which text gets read. */
 function stDashPatterns(){
- var o='<section class="st-en st-pat" id="st-patterns" aria-labelledby="st-patterns-h"'+'>'
-  +'<h2 class="rblk" id="st-patterns-h">Patterns</h2>';
+ var o='<section class="st-en st-pat fr-s" id="st-patterns" aria-labelledby="st-patterns-h"'+'>'
+  +'<h2 class="rblk fr-h" id="st-patterns-h">Patterns</h2>';
  var r=(typeof computeSeen==='function')?computeSeen():null;
  var w=(typeof originWhole==='function')?originWhole(CURP):{count:{parental:0,ancestral:0},hits:[]};
  var n=w.count, rec=stSeatRecur();
@@ -343,9 +346,9 @@ function stOpenPattern(cat){
    here rather than guessed at. */
 function stDashIntegrity(p){
  if(typeof SI==='undefined')return '';
- var o='<section class="st-en st-law" id="st-integrity" aria-labelledby="st-integrity-h"'
+ var o='<section class="st-en st-law fr-s" id="st-integrity" aria-labelledby="st-integrity-h"'
   +'>'
-  +'<h2 class="rblk" id="st-integrity-h">Integrity</h2>';
+  +'<h2 class="rblk fr-h" id="st-integrity-h">Integrity</h2>';
  /* NOTHING OFF AN ENTRY srcSafe STOPS, the same rule every other reader of
     ST_TEXT already follows (stFound, ui/storyui.js:1059; verpApply,
     engine/verp.js:387; srcTurn, engine/sourceai.js:219): a tile lighting
@@ -389,13 +392,13 @@ function stDashIntegrity(p){
    draws all six, the quiet ones dim rather than missing. */
 function stDashVerp(p){
  if(typeof VERP==='undefined'||typeof verpScan!=='function')return '';
- var o='<section class="st-en st-verp" id="st-verp" aria-labelledby="st-verp-h"'
+ var o='<section class="st-en st-verp fr-s" id="st-verp" aria-labelledby="st-verp-h"'
   +'>'
   /* "ACTION", NOT "LAWS OF ACTION", 10 November, his words: "change word
      laws of actions to action." The id keeps its own name (st-verp-h,
      identity, never renamed for a label alone); only the word a person
      reads shortens. */
-  +'<h2 class="rblk" id="st-verp-h">Action</h2>';
+  +'<h2 class="rblk fr-h" id="st-verp-h">Action</h2>';
  var s=p?verpScan(ST_TEXT):{hits:{}};
  /* VERP HAS NO SEAT TO READ srcPrior OFF EITHER, but it has its own real
     running total: VERPMIX (engine/verp.js) already adds every commit's
@@ -462,8 +465,8 @@ function stDashPsycheStack(){
  var r=computeSeen();
  var TIER={sab:PAL.Throat,cx:PAL.Solar,hy:PAL.Sacral,sup:PAL.Root};
  var KIND=[['sab','Saboteurs',r.sabs],['cx','Complexes',r.cxs],['hy','Hyper complexes',r.hys],['sup','Super complexes',r.sups]];
- var o='<section class="st-en st-ps" id="st-psyche" aria-labelledby="st-psyche-h">'
-  +'<h2 class="rblk" id="st-psyche-h">Psyche</h2>';
+ var o='<section class="st-en st-ps fr-s" id="st-psyche" aria-labelledby="st-psyche-h">'
+  +'<h2 class="rblk fr-h" id="st-psyche-h">Psyche</h2>';
  /* ALWAYS THE PILLS, NEVER TEXT, 9 November and again 13 November. This
     used to fall back to a whole sentence the moment every tier was
     empty, which is the one section on this rail that did not hold the
@@ -556,7 +559,7 @@ function stDashCompass(){
     28 October ruling retired. unpackOf reads the one table every other CQ
     and DQ tooltip already reads. Not drawn on the rail since 10 November
     (see stDashLeft), kept right for whichever screen calls it next. */
- var o='<section class="st-en st-cps" id="st-compass" aria-label="Compass">'
+ var o='<section class="st-en st-cps fr-s" id="st-compass" aria-label="Compass">'
   +'<p class="st-cps-top" title="'+esc(unpackOf('cq'))+'">CQ '+(r.unread?PCT_DASH:Math.round(cq))+'</p>'
   +'<svg viewBox="0 0 120 170" class="st-cps-svg" aria-hidden="true">'
   +'<radialGradient id="stcpsg" cx="50%" cy="50%" r="55%">'
