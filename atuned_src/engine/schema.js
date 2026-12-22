@@ -1131,7 +1131,27 @@ function vRitual(errs,i,x){
    without a rule here, so the rule now sits beside the list it extends.
    reread, 18 December, is declared here before any host writes it for that
    reason (vEntryReread, below; lexSweep, engine/relex.js). */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread'];
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread','moved'];
+/* WHAT THE COMMIT MOVED, 22 December (storyDiff, engine/sniff.js): c by
+   feeling, a by address, v and l by gate tally, each a signed amount. Missing
+   is an entry from before it was kept, and stays missing. */
+function vEntryMoved(errs,path,x){
+ if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
+ var bad=errs.length, out={};
+ vKeys(errs,path,x,['c','a','v','l']);
+ var known={c:function(k){return CHARGES.indexOf(k)>=0;}, a:function(k){return !!BY[k];},
+  v:function(k){return Object.prototype.hasOwnProperty.call(VERPMIX,k);},
+  l:function(k){return Object.prototype.hasOwnProperty.call(LEANMIX,k);}};
+ Object.keys(known).forEach(function(g){
+  if(x[g]===undefined)return;
+  if(!x[g]||typeof x[g]!=='object'||Array.isArray(x[g])){errs.push(path+'.'+g+' is not an object'); return;}
+  var o={};
+  Object.keys(x[g]).forEach(function(k){
+   if(!known[g](k)){errs.push(path+'.'+g+' may not carry '+k); return;}
+   var v=vRange(errs,path+'.'+g+'.'+k,x[g][k],-1e6,1e6);
+   if(v!==null)o[k]=v;});
+  out[g]=o;});
+ return errs.length>bad?null:out;}
 /* WHAT ONBOARDING WRITES, read off obCommit in ui/onboard.js and nowhere else:
 
      pick    which of OB_STARTS the person picked, by position, or null
@@ -1383,6 +1403,9 @@ function vEntry(errs,i,x){
  if(x.reread!==undefined){
   var rr=vEntryReread(errs,path+'.reread',x.reread,x.lex);
   if(rr)q.reread=rr;}
+ if(x.moved!==undefined){
+  var mv=vEntryMoved(errs,path+'.moved',x.moved);
+  if(mv)q.moved=mv;}
  return q;}
 /* THE RE-READ, written by lexSweep (engine/relex.js) and by nothing else: at,
    when it was last read again; n, how many times; was, the reading the commit
