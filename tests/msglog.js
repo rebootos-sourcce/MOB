@@ -1,98 +1,58 @@
 /* ============================================================
-   THE MESSAGE DOCK, GATED. node tests/msglog.js
+   THE MESSAGE LOG, GATED. node tests/msglog.js
 
-   Messages go to the bottom, show for three seconds, and are logged.
-   2 October, the owner: "it popped that up in a command line just underneath
-   this secondary navigation, which I asked earlier to move command output
-   errors down to a bottom navigation. Have it spit out that information to a
-   log, and maybe have that only show for three seconds unless the person
-   presses a button to keep it up longer." Held in his terms: the message is
-   at the bottom and not in the bar, it fades at three seconds, Keep holds it,
-   a failure is never swallowed (it is in the log after it fades, with a count
-   on the Log button), the log is the last fifty, and the region still says
-   role=status so a screen reader hears it. Measured at both widths.
+   22 December, the owner: "I don't want any pop-ups there." This replaces the
+   2 October bottom dock. Held here: a message is never drawn as a bar, the
+   region still says role=status so a screen reader hears it, it empties after
+   its hold, every message is in the log (the last fifty), the log opens from
+   the profile menu and shuts on Escape, and a failure leaves its mark.
+   tests/nobar.js holds the mark and the foot of the Story page.
 
    Called from tests/functional.js on its own page, and runnable alone.
    ============================================================ */
 const path=require('path');
 async function msgGate(page,ok){
- console.log('\n=== messages go to the bottom, show for three seconds, and are logged ===');
-/* 2 October, the owner: "it popped that up in a command line just underneath
-   this secondary navigation, which I asked earlier to move command output
-   errors down to a bottom navigation. Have it spit out that information to a
-   log, and maybe have that only show for three seconds unless the person
-   presses a button to keep it up longer." Held in his terms: the message is at
-   the bottom and not in the bar, it fades at three seconds, Keep holds it, a
-   failure is never swallowed (it is in the log after it fades, with a count on
-   the Log button), the log is the last fifty, and the region still says
-   role=status so a screen reader hears it. Measured at both widths. */
+ console.log('\n=== messages are heard and logged, never drawn as a bar ===');
 const msgAt=async w=>{
  await page.setViewportSize({width:w,height:w>800?1000:844}); await page.waitForTimeout(300);
  return page.evaluate(async()=>{
   const wait=ms=>new Promise(r=>setTimeout(r,ms)), o={}, $=id=>document.getElementById(id);
   loadP(0); setTab(TAB.FIELD); render(); await wait(100);
-  MSG_LOG.length=0; MSG_UNSEEN=0; status('');
-  const st=$('status'), dock=$('msgdock');
+  MSG_LOG.length=0; status('');
+  const st=$('status');
   o.role=st.getAttribute('role')==='status'&&st.getAttribute('aria-live')==='polite';
-  o.notInBar=!document.querySelector('.top').contains(st);
-  status('Saved for the gate.');
-  await wait(150);
-  let r=dock.getBoundingClientRect(), top=document.querySelector('.top').getBoundingClientRect();
-  o.shown=getComputedStyle(dock).display!=='none'&&st.textContent==='Saved for the gate.';
-  /* THE FLOOR IS THE FOOT OF THE SCREEN, OR THE TOP OF THE STORAGE LINE WHEN
-     THAT IS UP. A guest's browser may refuse to keep the record, and the line
-     that says so stands at the foot with its own room, so a message rests on
-     it and never under it (ui/keep.js). */
-  const kl=document.getElementById('keepline'), floor=(kl&&!kl.hidden&&getComputedStyle(kl).display!=='none')?kl.getBoundingClientRect().top:innerHeight;
-  o.bottom=r.bottom>floor-innerHeight*0.15&&r.bottom<=floor&&r.top>top.bottom;
-  o.inside=r.left>=0&&r.right<=innerWidth;
-  o.keepH=$('msgkeep').getBoundingClientRect().height; o.logH=$('msglogbtn').getBoundingClientRect().height;
-  /* the status line must not sit in the bar any more: the bar is exactly as tall with a message up */
+  o.noBar=!$('msgdock')&&!$('msgkeep')&&!$('msglogbtn');
+  status('Saved for the gate.'); await wait(150);
+  const r=st.getBoundingClientRect();
+  o.hidden=r.width<=1&&r.height<=1&&st.textContent==='Saved for the gate.';
   await wait(3500);
-  o.faded=st.textContent===''&&getComputedStyle(dock).display==='none';
+  o.emptied=st.textContent==='';
   o.logged=MSG_LOG.length===1&&MSG_LOG[0].msg==='Saved for the gate.';
-  /* a failure, kept */
   status('Not saved, for the gate.','fail'); await wait(150);
-  o.badge=$('msgbadge').hidden===false&&$('msgbadge').textContent==='1';
-  $('msgkeep').click(); await wait(3700);
-  o.kept=st.textContent==='Not saved, for the gate.'&&getComputedStyle(dock).display!=='none'&&$('msgkeep').getAttribute('aria-pressed')==='true';
-  $('msgkeep').click(); await wait(100);
-  o.dismissed=st.textContent===''&&getComputedStyle(dock).display==='none';
-  /* a tap on the words keeps too */
-  status('Tap to keep.'); await wait(100); st.click(); await wait(3600);
-  o.tapKept=st.textContent==='Tap to keep.';
-  status('Next message.'); await wait(100);
-  o.nextReplaces=st.textContent==='Next message.'&&$('msgkeep').getAttribute('aria-pressed')==='false';
-  await wait(3700);
-  o.nextFaded=st.textContent==='';
-  /* a failure is not swallowed by fading */
-  o.failKept=MSG_LOG.some(m=>m.kind==='fail'&&m.msg==='Not saved, for the gate.');
-  /* the last fifty */
+  o.mark=!!$('failmark');
+  await wait(3500);
+  o.failKept=!!$('failmark')&&MSG_LOG.some(m=>m.kind==='fail'&&m.msg==='Not saved, for the gate.');
   for(let i=0;i<60;i++)status('Line '+i);
   o.cap=MSG_LOG.length===50&&MSG_LOG[49].msg==='Line 59'&&MSG_LOG[0].msg==='Line 10';
-  /* the log opens from the dock and from the profile menu, and clears the failure count */
-  $('msglogbtn').click(); await wait(100);
+  $('profbtn').click(); await wait(250);
+  const it=document.querySelector('#profmenu [data-pmlog]'); o.menuItem=!!it&&it.getBoundingClientRect().height>=44;
+  if(it)it.click(); await wait(100);
   const lg=$('msglog');
-  o.logOpen=!lg.hidden&&lg.querySelectorAll('li').length===50&&$('msgbadge').hidden;
+  o.logOpen=!lg.hidden&&lg.querySelectorAll('li').length===50;
   const lr=lg.getBoundingClientRect();
   o.logInside=lr.left>=0&&lr.right<=innerWidth&&lr.bottom<=innerHeight&&lr.top>=0;
   o.closeH=$('msglogx').getBoundingClientRect().height;
   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await wait(60);
   o.esc=lg.hidden;
-  document.getElementById('profbtn').click(); await wait(250);
-  const it=document.querySelector('#profmenu [data-pmlog]'); o.menuItem=!!it&&it.getBoundingClientRect().height>=44;
-  if(it)it.click(); await wait(100);
-  o.menuOpens=!lg.hidden; $('msglogx').click(); await wait(60);
-  o.shut=lg.hidden;
   return o;});};
 const mdesk=await msgAt(1600), mphone=await msgAt(390);
 await page.setViewportSize({width:1600,height:1000}); await page.waitForTimeout(300);
 for(const [w,m] of [['1600',mdesk],['390',mphone]]){
- ok(m.role&&m.notInBar&&m.shown&&m.bottom&&m.inside,'at '+w+', a message is in a role=status region at the bottom of the screen, inside the viewport and under the bar, '+JSON.stringify({role:m.role,notInBar:m.notInBar,shown:m.shown,bottom:m.bottom,inside:m.inside}));
- ok(m.faded&&m.logged,'at '+w+', it fades at three seconds and is in the log, '+JSON.stringify({faded:m.faded,logged:m.logged}));
- ok(m.badge&&m.kept&&m.dismissed&&m.tapKept&&m.nextReplaces&&m.nextFaded,'at '+w+', Keep holds a failure, Dismiss clears it, a tap on the words keeps, and the next message starts its own three seconds, '+JSON.stringify({badge:m.badge,kept:m.kept,dismissed:m.dismissed,tapKept:m.tapKept,next:m.nextReplaces,nextFaded:m.nextFaded}));
- ok(m.failKept&&m.cap&&m.logOpen&&m.logInside&&m.esc&&m.menuItem&&m.menuOpens&&m.shut,'at '+w+', a failure survives the fade in the log, the log holds the last fifty, opens from Log and from the profile menu and shuts on Escape, '+JSON.stringify({failKept:m.failKept,cap:m.cap,logOpen:m.logOpen,logInside:m.logInside,esc:m.esc,menuItem:m.menuItem,menuOpens:m.menuOpens,shut:m.shut}));
- ok(m.keepH>=44&&m.logH>=44&&m.closeH>=44,'at '+w+', Keep, Log and Close are all at the 44px floor, '+JSON.stringify({keep:m.keepH,log:m.logH,close:m.closeH}));}
+ ok(m.role&&m.noBar&&m.hidden,'at '+w+', a message is in a hidden role=status region and there is no bar, '+JSON.stringify({role:m.role,noBar:m.noBar,hidden:m.hidden}));
+ ok(m.emptied&&m.logged,'at '+w+', the region empties and the log has it, '+JSON.stringify({emptied:m.emptied,logged:m.logged}));
+ ok(m.mark&&m.failKept,'at '+w+', a failure leaves a mark that holds and is in the log, '+JSON.stringify({mark:m.mark,failKept:m.failKept}));
+ ok(m.cap&&m.menuItem&&m.logOpen&&m.logInside&&m.esc,'at '+w+', the log holds the last fifty, opens from the profile menu and shuts on Escape, '+JSON.stringify({cap:m.cap,menuItem:m.menuItem,logOpen:m.logOpen,logInside:m.logInside,esc:m.esc}));
+ ok(m.closeH>=44,'at '+w+', Close is at the 44px floor, '+m.closeH);}
 }
 module.exports={msgGate};
 

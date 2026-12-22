@@ -9830,7 +9830,7 @@ function stHeardArm(live){
   if(String(ST_LIVE||'').trim()!==v||ST_EARLY_OPEN.test(v))return;
   if(SRC_VOICE.el||SRC_NOD.el||srcSafe(v)||stSafe())return;
   if(stFailShown())return;
-  ST_HEARD_LAST=v; status('Heard you.');},ST_HEARD_MS);}
+  ST_HEARD_LAST=v; VOICE_HEARD_UNTIL=Date.now()+900; status('Heard you.');},ST_HEARD_MS);}
 /* AND NEVER ON A SENTENCE LEFT OPEN. Words that end on "my", "the", "and",
    "with" and their like are a person mid thought, however long the pause,
    so those wait for the service's own final exactly as before. tests/

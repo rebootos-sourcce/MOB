@@ -10,6 +10,15 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## No pop-ups at the bottom of the screen (22 December)
+
+His words: "The very bottom of the screen, you have these pop-up messages like keep log, still listening, heard you, shit like that. I don't want any pop ups there. So find a solution, get rid of it."
+
+- The message dock with Keep and Log is gone. This overrides the 2 October bottom message dock.
+- Listening, thinking, heard and speaking are a ring on the Talk button and the orb, still under reduced motion, and said in the hidden live region.
+- A routine note shows nothing. Every message is still in the log, opened from the profile menu.
+- A failure or refusal puts a small mark on its control; the words open on tap.
+- The storage notice and the ritual reminder moved under the top bar. tests/nobar.js holds it.
 ## The Body is one figure and seven glowing seats (22 December)
 
 His words, on the glow mock: "All right, the open close. This is good. Let's
