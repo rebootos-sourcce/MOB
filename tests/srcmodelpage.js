@@ -467,6 +467,56 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     await p.cx.close();
   }
 
+  console.log('\n=== STALE ZERO: a stored cap expires, an old one is ignored ===');
+  {
+    /* 22 December: the server's cap was raised and a device that had hit the
+       old one kept {left:0} until the month turned, hearing stock lines. */
+    const zero = (at, v) => p => p.evaluate(([at, v]) => { const b = { month: srcModelMonth(Date.now()), left: 0 };
+      if (v) b.v = srcModelBudget(0, 0).v; if (at != null) b.at = at; devSet('srcModelMonth', b); }, [at, v]);
+    /* a zero stamped now, current shape: the turn is not sent (the cap holds) */
+    {
+      const st = { on: true, reply: { status: 200, body: { line: MODEL_LINE, left: 41 } } };
+      const p = await open(browser, st); await turn(p, 'I hate mornings.'); await p.evaluate(AGREE);
+      await zero(Date.now(), true)(p);
+      const n0 = posts(st).length;
+      await turn(p, 'My jaw was tight all morning.', 700);
+      ok(posts(st).length === n0, 'a fresh zero still holds: nothing sent');
+      /* stale: stamped 11 minutes ago, the next turn is sent once and the answer clears it */
+      await zero(Date.now() - 11 * 60000, true)(p);
+      await turn(p, 'It is still tight now.', 900);
+      ok(posts(st).length === n0 + 1, 'a zero older than 10 minutes is probed by the next turn: ' + (posts(st).length - n0));
+      ok(await p.evaluate(() => { const b = devGet('srcModelMonth'); return b && b.left === 41; }), 'and the server\'s answer replaces the zero');
+      ok(!(await said(p)).some(m => /used up/.test(m)), 'no used-up notice from a stale stored zero');
+      await p.cx.close();
+    }
+    /* a zero written by the build before this one: no version, ignored */
+    {
+      const st = { on: true, reply: { status: 200, body: { line: MODEL_LINE, left: 41 } } };
+      const p = await open(browser, st); await turn(p, 'I hate mornings.'); await p.evaluate(AGREE);
+      await p.evaluate(() => devSet('srcModelMonth', { month: srcModelMonth(Date.now()), left: 0 }));
+      const n0 = posts(st).length;
+      await turn(p, 'My jaw was tight all morning.', 900);
+      ok(posts(st).length === n0 + 1, 'an unversioned zero is ignored: the turn is sent');
+      ok(!(await said(p)).some(m => /used up/.test(m)), 'and no used-up notice');
+      await p.cx.close();
+    }
+    /* a stale zero, the server still refusing: notice shows, fresh stamp, next turn held */
+    {
+      const st = { on: true, reply: { status: 429, body: { error: 'this month\'s written replies are used up', code: 'cap' } } };
+      const p = await open(browser, st); await turn(p, 'I hate mornings.'); await p.evaluate(AGREE);
+      await zero(Date.now() - 11 * 60000, true)(p);
+      const n0 = posts(st).length;
+      await turn(p, 'My jaw was tight all morning.', 900);
+      ok(posts(st).length === n0 + 1, 'the probe goes once');
+      ok((await said(p)).some(m => /used up/.test(m)), 'a real refusal shows the notice');
+      ok(await p.evaluate(() => { const b = devGet('srcModelMonth'); return b && b.left === 0 && Date.now() - b.at < 60000; }), 'and stores a fresh stamped zero');
+      const n1 = posts(st).length;
+      await turn(p, 'It is still tight now.', 600);
+      ok(posts(st).length === n1, 'the turn after is held again');
+      await p.cx.close();
+    }
+  }
+
   console.log('\n=== TRANSIENT RECOVERY AND REVOKED PENDING REPLY ===');
   {
     const st = { on: true, probe: { status: 500, body: { error: 'synthetic disconnect' } } };
