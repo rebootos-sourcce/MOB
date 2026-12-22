@@ -576,6 +576,8 @@ jobs:
           - { gate: journal3, timeout: 20, command: node tests/journal3.js }
           # The Journal's marks, 21 December, owner ruling: Today merged with Imprints, the marked core theme, Generate and Bank (tests/journalmarks.js, M1 to M9). Real Chromium.
           - { gate: journalmarks, timeout: 20, command: node tests/journalmarks.js }
+          # Deleting one saved story, 22 December, owner ruling (tests/storydelete.js, D1 to D9). Real Chromium.
+          - { gate: storydelete, timeout: 20, command: node tests/storydelete.js }
           - { gate: achievements, timeout: 20, command: node tests/achievements.js }
           # wire-auric-field, 11 December: the painted aura follows auricField().
           # Red on main until the wiring PR lands; merge this with or after it.
@@ -623,6 +625,10 @@ jobs:
           - { gate: talkheard, timeout: 20, command: node tests/talkheard.js }
           # the speech to speech gap's own part, 21 December (tests/talkturn.js)
           - { gate: talkturn, timeout: 20, command: node tests/talkturn.js }
+          # the CQ lag, 22 December (tests/talklag.js): honest timing stamps, the silence trim on short clips, the nod wait cap and the warm voice route
+          - { gate: talklag, timeout: 40, command: node tests/talklag.js }
+          # one story is one thread, 22 December (tests/threadpin.js)
+          - { gate: threadpin, timeout: 20, command: node tests/threadpin.js }
           # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js headless, tests/hub.js real Chromium)
           - { gate: hub, timeout: 20, command: node tests/hub.js }
           # the first arrival, 22 December: every first arrival lands on Story and a three step tutorial card opens once (tests/firstrun.js, real Chromium)
@@ -879,6 +885,9 @@ jobs:
           - { gate: hubintent, timeout: 20, command: node tests/hubintent.js }
           # ADDED 22 December, registered after the CQ TDD found both unwired: the person brief in the model request (tests/personbrief.js), and Listen kept sounding with the screen off (tests/listenkeep.js, which cannot lock a real phone).
           - { gate: personbrief, timeout: 20, command: node tests/personbrief.js }
+          # ADDED 22 December, the written release (owner: "Oh, sure"): the page's half against a stubbed server (tests/releasewrite.js) and the ladder gate it is held to (tests/release-ladder.js).
+          - { gate: releasewrite, timeout: 40, command: node tests/releasewrite.js }
+          - { gate: release-ladder, timeout: 20, command: node tests/release-ladder.js }
           - { gate: listenkeep, timeout: 20, command: node tests/listenkeep.js }
           # ADDED 22 December, the threads ledger (tests/threads.js): where a person left off, offered once a day, never about a loss, closed seven days by a no, cleared with the profile.
           - { gate: threads, timeout: 20, command: node tests/threads.js }

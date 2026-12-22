@@ -10265,6 +10265,7 @@ var UNPACK_BASE={
  'talk test':'Talk test sends one fixed sentence to the model behind SeaQ and plays the answer, so you can hear it is working.',
  'plain model':'Plain model asks the model hello, can you hear me, with no rules and no checks around it.',
  'with rules':'With rules asks the same hello under the safety rules alone, with no claims check.',
+ 'delete story':'Delete story takes this story off your record, with the charge it added, after one question.',
  'full route':'Full route sends I feel tight in my chest when she goes quiet through the same path Talk uses, every check on.',
  'tt:status':'Status is the number the server answered with: 200 means it worked, and 400 or more means it said no.',
  'tt:time':'Time is how long the answer took to come back, in thousandths of a second.',
@@ -25635,7 +25636,27 @@ function vRitual(errs,i,x){
    without a rule here, so the rule now sits beside the list it extends.
    reread, 18 December, is declared here before any host writes it for that
    reason (vEntryReread, below; lexSweep, engine/relex.js). */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread'];
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread','moved'];
+/* WHAT THE COMMIT MOVED, 22 December (storyDiff, engine/sniff.js): c by
+   feeling, a by address, v and l by gate tally, each a signed amount. Missing
+   is an entry from before it was kept, and stays missing. */
+function vEntryMoved(errs,path,x){
+ if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
+ var bad=errs.length, out={};
+ vKeys(errs,path,x,['c','a','v','l']);
+ var known={c:function(k){return CHARGES.indexOf(k)>=0;}, a:function(k){return !!BY[k];},
+  v:function(k){return Object.prototype.hasOwnProperty.call(VERPMIX,k);},
+  l:function(k){return Object.prototype.hasOwnProperty.call(LEANMIX,k);}};
+ Object.keys(known).forEach(function(g){
+  if(x[g]===undefined)return;
+  if(!x[g]||typeof x[g]!=='object'||Array.isArray(x[g])){errs.push(path+'.'+g+' is not an object'); return;}
+  var o={};
+  Object.keys(x[g]).forEach(function(k){
+   if(!known[g](k)){errs.push(path+'.'+g+' may not carry '+k); return;}
+   var v=vRange(errs,path+'.'+g+'.'+k,x[g][k],-1e6,1e6);
+   if(v!==null)o[k]=v;});
+  out[g]=o;});
+ return errs.length>bad?null:out;}
 /* WHAT ONBOARDING WRITES, read off obCommit in ui/onboard.js and nowhere else:
 
      pick    which of OB_STARTS the person picked, by position, or null
@@ -25887,6 +25908,9 @@ function vEntry(errs,i,x){
  if(x.reread!==undefined){
   var rr=vEntryReread(errs,path+'.reread',x.reread,x.lex);
   if(rr)q.reread=rr;}
+ if(x.moved!==undefined){
+  var mv=vEntryMoved(errs,path+'.moved',x.moved);
+  if(mv)q.moved=mv;}
  return q;}
 /* THE RE-READ, written by lexSweep (engine/relex.js) and by nothing else: at,
    when it was last read again; n, how many times; was, the reading the commit
@@ -34427,6 +34451,51 @@ function applyStoryAddr(text,verdicts,placed){
  return {applied:touched};}
 
 /* ============================================================
+   WHAT ONE STORY ADDED, SO THAT IT CAN COME OFF AGAIN. Owner, 22 December:
+   "We don't want the wrong thing being recorded ... Go ahead and add that."
+   The charge a story writes cannot be worked out again later: applyStory
+   clamps at 0 and at 10, its calm words pull on whatever stood there, and
+   releases move the same numbers afterwards. So each commit is measured
+   where it happens (storyMark before, storyDiff after) and kept on the entry
+   as moved: c the nine feelings, a the named addresses, v and l the two gate
+   tallies. storyTakeBack subtracts exactly that, stopping at 0 and 10, and
+   returns what it did change, so handing that back to it puts it back. An entry from
+   before moved was kept is not guessed at (storyAdded). */
+function storyNow(){
+ var a={}, l={}; Object.keys(S.addr||{}).forEach(function(k){a[k]=S.addr[k];});
+ var c={}; CHARGES.forEach(function(k){c[k]=S.charge[k]||0;});
+ var v={}; Object.keys(VERPMIX).forEach(function(k){v[k]=VERPMIX[k];});
+ Object.keys(LEANMIX).forEach(function(k){if(typeof LEANMIX[k]==='number')l[k]=LEANMIX[k];});
+ return {c:c,a:a,v:v,l:l};}
+function storyDiff(was){
+ var now=storyNow(), out={};
+ ['c','a','v','l'].forEach(function(g){
+  var keys={}; Object.keys(was[g]).concat(Object.keys(now[g])).forEach(function(k){keys[k]=1;});
+  Object.keys(keys).forEach(function(k){
+   var d=(now[g][k]||0)-(was[g][k]||0);
+   if(Math.abs(d)>1e-9){(out[g]||(out[g]={}))[k]=d;}});});
+ return out;}
+function storyTakeBack(moved){
+ var was=storyNow(), m=moved||{};
+ var tidy=function(x){return Math.abs(x)<1e-9?0:x;};
+ Object.keys(m.c||{}).forEach(function(k){
+  S.charge[k]=tidy(clamp((S.charge[k]||0)-m.c[k],0,10));});
+ Object.keys(m.a||{}).forEach(function(k){
+  var x=tidy(clamp((S.addr[k]||0)-m.a[k],0,10));
+  if(x)S.addr[k]=x; else delete S.addr[k];});
+ Object.keys(m.v||{}).forEach(function(k){VERPMIX[k]=tidy(Math.max(0,(VERPMIX[k]||0)-m.v[k]));});
+ Object.keys(m.l||{}).forEach(function(k){LEANMIX[k]=tidy(Math.max(0,(LEANMIX[k]||0)-m.l[k]));});
+ return storyDiff(was);}
+/* What deleting an entry can take with it: 'kept', the record holds its share;
+   'none', it read as nothing and wrote nothing; 'unknown', it was saved before
+   the share was kept. A later re-read (lexSweep) moves the count, never the
+   charge, so the count the commit found is the one asked. */
+function storyAdded(e){
+ if(e&&e.moved)return 'kept';
+ var k=e&&e.reread&&e.reread.was?e.reread.was.imprints:(e&&e.imprints);
+ return k?'unknown':'none';}
+
+/* ============================================================
    SNIFFSTORY · THE OUTPUT CONTRACT, SNIFFER_SPEC.md SECTION 10.
 
    scanStory, parseStory and applyStory are untouched and keep their bodies and
@@ -40719,6 +40788,25 @@ function srcPersonBrief(o,who,skip){
   var t=P[k].t;
   if(used+1+t.length>SRC_BRIEF_MAX)return;
   used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
+ /* THE STORY SO FAR, 22 December (CQ review, step 3). The request carries the
+    last few messages and no more, so a story told over a dozen turns lost its
+    beginning: the boss was gone by the time dad arrived. The page hands the
+    earlier turns of the one pinned thread (threads.js thrPin) that the recent
+    window no longer holds, and they ride here in the order they were told, up
+    to four, name taken out, each cut at a word. They go ahead of the past
+    entries and share the one 1200 cap, which stays the ceiling: the figures
+    above are never the cost and the entries below shrink first. */
+ var sy=(Array.isArray(o.story)?o.story:[]).filter(function(t){
+   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(-4);
+ if(sy.length&&skip.indexOf('story')<0){
+  var shead=' Earlier in this story, in their own words, in the order told:', sleft=Math.min(560,SRC_BRIEF_MAX-used-shead.length-1);
+  for(var m=sy.length;m>0;m--){
+   var seach=Math.min(200,Math.floor((sleft-(m-1)*3)/m)-2);
+   if(seach<40)continue;
+   var sq=sy.slice(sy.length-m).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,seach)+'\u201d';}).filter(function(x){return x.length>2;});
+   if(!sq.length)break;
+   var stx=shead.trim()+' '+sq.join(' ');
+   parts.push({k:'story',w:[],t:stx}); used+=1+stx.length; break;}}
  if(ex.length&&skip.indexOf('recent')<0){
   var head=' Their latest entries, newest first, in their own words: ', left=SRC_BRIEF_MAX-used-head.length-1;
   for(var n=ex.length;n>0;n--){
@@ -47206,6 +47294,101 @@ function nerveLinks(r){
   var sq=0, held=0;
   if(live)ids.forEach(function(i){var v=levelSq(r,i); if(v>0)held++; if(v>sq)sq=v;});
   return {nm:p.nm, k:p.k, ids:ids, held:held, sq:sq};});}
+/* ============================================================
+   THE WRITTEN RELEASE, the engine half. 22 December. The owner was asked "May a
+   model on our server write the release from a person's story? That sends the
+   story off the device, which the Privacy page has to say", and answered "Oh,
+   sure." This extends the 21 December ruling that paused 262 (the model may not
+   be handed the person's data): a story sent to be released is now a thing that
+   leaves, once, on a press of Release, and DECISIONS.md carries it.
+
+   WHY IT EXISTS. The engine's cards fill one sentence shape (a feeling, "in my"
+   a body place, "when" a trigger), so one address says 50 lines and then the same
+   50 again, and ticking the four survival addresses made 1,600 lines against the
+   owner's own 200. A release written from the story is one climb of 50 lines a
+   channel, four channels, about THIS story. The server writes it and holds it to
+   the ladder gate (Reboot-OS atuned/server/src/release-ladder.js); this file is
+   the page's side of that contract and is pure: no host, no network, no check
+   that needs a document. The check on each line (srcLineOk) is the page's and
+   lives in ui/relwrite.js beside the words it composes.
+
+   NOTHING HERE WRITES TO THE RECORD. A written release is a card for one story
+   held for the session; the person's own entry text is never read back into it
+   or written over.
+   ============================================================ */
+var RELW_N=50;
+/* the four channels the player walks (CHAN, ui/release.js), and where the server
+   put each: the left channel is the thought side, the right is what is done */
+var RELW_CHAN={Llimit:['release','left'],Rlimit:['release','right'],Ltruth:['reframe','left'],Rtruth:['reframe','right']};
+var RELW_CHANS=['Llimit','Rlimit','Ltruth','Rtruth'];
+/* the server's own ceiling on a story (Reboot-OS release-writer.js, RELEASE_MAX_STORY). A longer one is
+   refused here by name and never cut, because a cut story is a release about words the person did not leave. */
+var RELW_MAX_STORY=6000;
+var RELW_MAX_LINE=600;
+
+/* THE REQUEST BODY, and only these four keys: the server refuses any other. seats are the body bands
+   the picked addresses sit in and fetters are the card axes they carry, both read off the nodes the
+   person picked, deduplicated, in the order picked. No name, no birth detail and nothing from the
+   record rides with the story. {ok:true, body} or {ok:false, why}. */
+function relwBody(title,story,nodes){
+ var s=String(story==null?'':story).trim();
+ if(!s)return {ok:false,why:'empty'};
+ if(s.length>RELW_MAX_STORY)return {ok:false,why:'long'};
+ var seats=[], fetters=[];
+ (nodes||[]).forEach(function(n){
+  if(!n)return;
+  if(typeof n.b==='string'&&n.b&&seats.indexOf(n.b)<0)seats.push(n.b);
+  if(typeof n.cf==='string'&&n.cf&&fetters.indexOf(n.cf)<0)fetters.push(n.cf);});
+ return {ok:true,body:{title:String(title==null?'':title).trim().slice(0,200),story:s,seats:seats.slice(0,12),fetters:fetters.slice(0,10)}};}
+
+/* WHICH OF THE FIFTY a pass says. A dose of 50 or more says every rung in order. A smaller dose takes
+   evenly spaced rungs and ends on the fiftieth, the long synthesis, so a short run still lands
+   where the whole climb lands (RELEASE-REVIEW.md, the fix, point 2). p is the pass, from 0. */
+function relwRung(p,dose){
+ var d=Math.max(1,Math.floor(+dose)||1), q=Math.max(0,Math.floor(+p)||0);
+ if(d>=RELW_N)return Math.min(q,RELW_N-1);
+ return Math.max(0,Math.min(RELW_N-1,Math.round(Math.min(q+1,d)*RELW_N/d)-1));}
+/* the dose a Patterns total asks for on a written run: the total is the release's lines and the reframe
+   mirrors it, so 100 is 50 on each of the four channels and a smaller total is a smaller dose a channel */
+function relwDose(total){
+ var t=Math.round(+total); if(!isFinite(t)||t<=0)t=100;
+ return Math.max(1,Math.min(RELW_N,Math.round(t/2)));}
+
+/* a line as the server may send it, to what follows the stem. The instruction says never to write the
+   stem inside a line, and a model that does anyway is not held for it: the stem is taken off, because
+   the screen adds its own and a doubled "that I am that I am" is never drawn. */
+function relwTail(s){
+ var t=String(s==null?'':s).replace(/\s+/g,' ').trim();
+ t=t.replace(/^(?:i know\s+)?that i am\s+/i,'').replace(/^i know\s+/i,'');
+ t=t.replace(/[.!;:,\s]+$/,'').trim();
+ return t;}
+/* a line the product never draws: empty, past a screen, or carrying a dash the house rules out */
+function relwBadLine(t){return !t||t.length>RELW_MAX_LINE||/[\u2013\u2014]/.test(t);}
+
+/* THE SERVER'S ANSWER, read. The reply is trusted for nothing: every channel must be a list of fifty
+   strings or the whole card is refused, because a card of forty would put the climb out of step with
+   the mirror. A line that is empty, too long or carries a dash is not refused with the card: it is
+   marked null, which the player answers from the engine's own card at that rung (ui/relwrite.js), and
+   counted in held so the person is told. {ok:true, card} or {ok:false, why}. */
+function relwRead(j){
+ if(!j||typeof j!=='object'||!j.release||!j.reframe)return {ok:false,why:'shape'};
+ var lines={}, held=0, bad=false;
+ RELW_CHANS.forEach(function(c){
+  var from=RELW_CHAN[c], side=j[from[0]]&&j[from[0]][from[1]];
+  if(!Array.isArray(side)||side.length!==RELW_N||side.some(function(x){return typeof x!=='string';})){bad=true;return;}
+  lines[c]=side.map(function(x){var t=relwTail(x); if(relwBadLine(t)){held++;return null;} return t;});});
+ if(bad)return {ok:false,why:'shape'};
+ var s=(j.sections&&typeof j.sections==='object')?j.sections:{}, sec={};
+ Object.keys(s).forEach(function(k){
+  var v=s[k];
+  if(typeof v==='string'&&v.length<=2000)sec[k]=v;
+  else if(k==='map'&&v&&typeof v==='object'){var m={}; Object.keys(v).forEach(function(z){if(typeof v[z]==='string'&&v[z].length<=400)m[z]=v[z];}); sec[k]=m;}});
+ return {ok:true,card:{v:1,lines:lines,held:held,sections:sec}};}
+/* how many of the card's lines are the writer's own and standing */
+function relwCount(card){
+ var n=0; if(!card||!card.lines)return 0;
+ RELW_CHANS.forEach(function(c){(card.lines[c]||[]).forEach(function(x){if(x)n++;});});
+ return n;}
 
 /* ============================================================
    The engine is DOM free. In a browser these are globals on the
@@ -47489,7 +47672,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
-  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, subjectOf:subjectOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
+  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, subjectOf:subjectOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, storyNow:storyNow, storyDiff:storyDiff, storyTakeBack:storyTakeBack, storyAdded:storyAdded, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
                   asideOf:asideOf, asideSay:asideSay,
@@ -47769,6 +47952,7 @@ if(typeof module!=='undefined'&&module.exports){
      words, CQX item 7, 18 December */
                   SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
                   CQ_SUFF:CQ_SUFF, cqSuff:cqSuff, cqFigure:cqFigure, cqText:cqText,
+  /* written release */ relwBody:relwBody, relwRung:relwRung, relwDose:relwDose, relwTail:relwTail, relwRead:relwRead, relwCount:relwCount, RELW_N:RELW_N, RELW_MAX_STORY:RELW_MAX_STORY,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }
@@ -52190,19 +52374,62 @@ function thrRecord(pid,items,o){
  o=o||{};
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={};
+ var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone={};
  (Array.isArray(items)?items:[]).forEach(function(it){
   if(take.length>=THR_TURN||!it)return;
-  var p=thrClean(it.p), k=p.toLowerCase(); if(!p||seen[k])return; seen[k]=1;
-  take.push({p:p,t:now,a:String(it.a||'').slice(0,16),open:it.open!==false,loss:!!it.loss});});
+  var id=typeof it.id==='string'?it.id.replace(/[^a-z0-9]/gi,'').slice(0,24):'';
+  /* A PINNED ITEM IS FOUND BY ITS ID FIRST, then by phrase (a row written
+     before ids existed), and is MERGED over the row it found. Rewriting the
+     row from the item alone dropped every field the item did not carry, which
+     is what the descent's level, answers and knot would have been, and its
+     phrase moved with the newest name said: boss, husband and dad were three
+     rows. The pinned row keeps the phrase the story was opened with. */
+  var found=null;
+  if(id)s.rows.forEach(function(r){if(!found&&r.id===id)found=r;});
+  var p=thrClean(found&&id?found.p:it.p), k=p.toLowerCase(); if(!p||seen[k])return;
+  if(id&&!found)s.rows.forEach(function(r){if(!found&&!r.id&&r.p.toLowerCase()===k)found=r;});
+  seen[k]=1; if(found)gone[found.p.toLowerCase()]=1;
+  var row=Object.assign({},found||{},{p:p,t:now,a:String(it.a||(id&&found&&found.a)||'').slice(0,16),open:it.open!==false,loss:!!it.loss||!!(found&&found.loss)});
+  if(id)row.id=id;
+  take.push(row);});
  if(!take.length)return {ok:false,err:'Nothing'};
  /* one row per phrase: the older copy is the one that goes, and a loss flag
     once set stays set, so saying the phrase again cannot make a loss offerable */
- var kept=s.rows.filter(function(r){return thrFresh(r,now)&&!seen[r.p.toLowerCase()];});
+ var kept=s.rows.filter(function(r){var k=r.p.toLowerCase();return thrFresh(r,now)&&!seen[k]&&!gone[k];});
  s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
  s.rows=take.concat(kept).slice(0,THR_MAX);
  all.by[pid]=s;
  var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length}:w;}
+/* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3). The ledger took a
+   phrase from whoever was named in the turn, so a story that went boss, then
+   husband, then dad became three threads, and each later offer picked up one
+   third of it. The id is pinned when the story starts and every later turn
+   attaches to it, under the phrase the story was opened with, unless the
+   person clearly starts another: they say so (thrNewStory) or leave it alone
+   for THR_PIN_MS. state is {id,p,t} or null and lives in page memory only.
+   Answers {state,item} or null when there is no thread to speak of: nothing
+   pinned and no phrase caught. Pure: the caller hands it to thrRecord. */
+var THR_PIN_MS=45*60*1000;
+var THR_NEW=/\b(?:something else|another (?:story|thing|topic)|(?:a )?different (?:story|thing|topic|one|subject)|new topic|unrelated|on another note|switching gears|change of subject|changing the subject|separate (?:thing|story))\b/;
+function thrNewStory(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'");
+ /* only in the first few words: "something else made me angry" said deep
+    inside a sentence about the same person is not a change of story */
+ var m=THR_NEW.exec(t.split(/\s+/).slice(0,10).join(' '));
+ if(!m)return false;
+ /* what comes before the marker: nothing or a word or two ("ok, so", "Different
+    thing."), or an ask to change ("can I tell you about"), and never a clause
+    of the story itself ("it was a different story at work") */
+ var pre=t.slice(0,m.index).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean);
+ if(/\bsomething else (?:made|was|is|came|happened|got)\b/.test(t))return false;
+ return pre.length<=2||(pre.length<=6&&pre.indexOf('about')>=0);}
+function thrId(now){return 't'+Math.floor(thrMs(now)).toString(36);}
+function thrPin(state,text,phrase,now){
+ var n=thrMs(now), ph=thrClean(phrase), live=state&&state.id&&state.p&&n-state.t<=THR_PIN_MS&&!thrNewStory(text);
+ if(live)return {state:{id:state.id,p:state.p,t:n},item:{id:state.id,p:state.p}};
+ if(!ph)return null;
+ var st={id:thrId(n),p:ph,t:n};
+ return {state:st,item:{id:st.id,p:ph}};}
 /* the live rows, newest first. Never writes. */
 function thrLive(pid,now){
  if(!pid)return [];
@@ -52268,7 +52495,7 @@ function thrWhere(pid,now){
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean});}
+  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported

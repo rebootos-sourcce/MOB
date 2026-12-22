@@ -28,6 +28,74 @@ run with it. We'll make our tweaks to it later."
 - Open: the new reading icons and the stack layer drawing are not in this
   build (another thread).
 
+## A saved story can be deleted, and its charge comes off with it (22 December)
+
+The owner: "We don't want the wrong thing being recorded, so you're right. Go ahead and add that."
+
+- The Journal's right column lists the person's saved stories under Today, newest first, each with a delete mark (44 px), one confirm step naming what goes, then "Deleted. Put back", the ritual's pattern. There is no history stack.
+- Each commit now keeps on the entry what it moved (`moved`: nine feelings, named addresses, two gate tallies), measured at the commit. Delete subtracts exactly that, stopping at 0 and 10. A record without it still loads.
+- An entry saved before this keeps its charge when deleted, and the confirm step says so. Nothing is worked out again from the words.
+- Releases already run, their receipts, the meter, the hit log, history snapshots and sealed daily summaries stay. Summaries count words and never quote them.
+- The team's pick, open to a ruling: where a release has lowered a feeling since, the whole added amount still comes off, floored at 0, so it can take a little of what other stories added. Taking it exactly would need each release to reduce every earlier entry's `moved` in proportion.
+- `tests/storydelete.js` holds it.
+
+## CQ pulls a thread one question at a time, without judgment (22 December)
+
+His words, ruled 22 December: "CQ needs to be curious about a person's thread. A thread is a pattern, and sometimes we want to pick on those patterns and see how far that thread goes. CQ should only ask one question at a time, if possible. Maybe a secondary question, but we do not want to tax somebody with too many questions. When you ask me four questions at a time I get overloaded because my brain cannot hold all those questions while pondering the first one. We are not trying to overload a person with friction. We are trying to have a normal conversation. And if we see threads, just like a really good friend, we pull on it without judgment."
+
+- One question per reply, at most one light secondary clause, never a stack.
+- Curious and unjudging; a thread is pulled as far as it naturally goes.
+- A reply that only listens happens when the person needs it, not on a fixed count. This supersedes the CQ intelligence review's "two questions, then one reply that only listens" pick.
+- Built on this ruling so far (review steps 1 to 3): honest timing stamps (tests/talklag.js), the silence trim on short clips, the nod wait cap and the warm voice route, and one pinned thread per story with the story so far in the person brief (tests/threads.js, tests/threadpin.js, tests/personbrief.js). The planner that picks the move is a later step and carries this rule.
+
+## A model on our server writes the release from a person's story (22 December)
+
+His words, asked "May a model on our server write the release from a person's
+story? That sends the story off the device, which the Privacy page has to say":
+"Oh, sure." The answer is yes.
+
+- Extends the 21 December typed ruling ("The voice sees the person's records",
+  below), which lifted the hold on what goes to the model and left the 20
+  December pause on ruling 262 standing as paused, not repealed. A story sent to
+  be released is now a second thing that leaves, on a press of Release, signed
+  in, and nothing else is widened.
+- What leaves: the story as saved, the names of the body places and the patterns
+  picked, and the sign in key (the daily count is per account). Not the name, the
+  email, the answers, the birth details or any other entry.
+- What the server keeps: nothing of the story or the release, and nothing in its
+  log. Only the day's count, under a scrambled account code. Six written releases
+  a day for each account, the owner's account exempt.
+- The model is the server's `TALK_MODEL`, never named in code. The reply is held
+  to the narrative seat's ladder gate on the server (50 lines a channel, unique
+  openers, no near copies, rungs in block order, the reframe mirroring the
+  release, a long line 50), sent back once with the failed checks, and refused
+  with a 422 if it still fails.
+- The page checks every line again as a SeaQ card (`srcLineOk`) before it is drawn
+  or spoken, in both shapes the line is said in. A held line is replaced by the
+  engine's own card at that rung and the person is told how many, never silently.
+  The eight word limit on a reframe is raised only for these written lines, which
+  are composed in `ui/relwrite.js` and never go through `relRefTail`; the engine's
+  own tables keep it.
+- On a worked example, signed out, offline, past the day's count or after a
+  refused answer, nothing about the release changes: the engine's cards run, and
+  a status line says so.
+- The written release is a card held for the visit, keyed by the story. It is
+  not on the record, not in the browser store (a deleted profile would strand
+  personal text there) and never over the person's own entry.
+- Privacy copy updated in the same change, every place it is said: the Privacy
+  page and its policy text, the consumer health data page, the FAQ, the About
+  page, and the in-app What is sent group and profile sheet.
+- Held by `tests/releasewrite.js` and `tests/release-ladder.js` here, and the
+  server's `test/release-writer.test.mjs`.
+- **Not run on a live model.** The prompt (`RELEASE-PROMPT.md`) has only been
+  held to its gate with stubbed answers. The first real release needs his eyes
+  before anyone else's.
+- **Open, named:** a written run is one address, the heaviest the story found, so
+  the story's other addresses stay charged and unreleased. Whether a written
+  release should release all of them is his call. The seven opening sections
+  (core story, belief, mechanic, distortion, map, fetters) come back from the
+  server and are held on the card, and nothing draws them yet.
+
 ## Awareness and Vitality never reach zero from charge (22 December)
 
 His words: "I don't think awareness should ever reach zero. I don't think any
@@ -5549,3 +5617,9 @@ where it left off. The reading is not lost: Summary holds it.
 
 **22 December, the owner: the first name goes to CQ. "The first name goes to CQ."** His words: "The AI should know my fucking name. It is the brain of the entire system. It should know everything about me. Yes, just say your name because it is a friendly device." Reverses, in one clause, the 22 December sentence above, "His first name is NOT sent", and the standing "The name never leaves" for the written reply only. What changed: the person brief (`srcPersonBrief`, engine/srcmodel.js; `srcPersonBriefNow`, ui/storyui.js) now opens, after its lead line, with "Their name is <First>. Use it rarely, about once a conversation, never in every reply." The first token of the profile's name only, letters only, never a surname, an email or an account code, inside the 1,200 character cap, left out when no name is set, and never dropped by the one-thing-per-reply rule. The sparing use is said in that line itself because the server prompt (TALK_FRIEND) is a separate repository and is not changed here. What did not change: the turn, the excerpts and every other part of the brief still have the name taken out (`srcModelStrip`); the voice still never receives it (`authVoiceText`); the record sync still takes it off. The Account Privacy page, the record sheet, the funnel Privacy page and PRIVACY-POLICY.md say so (`tests/copy.js` holds the sentence). Also this round: the signed in Account page shows a copyable Account id (the id the owner needs for OWNER_ACCOUNT_IDS).
 
+
+## The voice is ElevenLabs. Ruled 22 December.
+
+The owner picked a voice on ElevenLabs, set it on the server, heard a test line and said:
+"That's the voice." The server reads VOICE_PROVIDER=elevenlabs from Cloudflare. To go back,
+set it to openai and deploy.

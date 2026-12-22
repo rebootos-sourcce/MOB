@@ -728,6 +728,8 @@ function relPick(nodeIds,from){
   ?([25,50,100].indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
  /* a token is this run's or nobody's: a new pick never inherits one */
  RUN.qrAuth=null;
+ /* and a written release is this pick's or nobody's (ui/relwrite.js): the press that wants one sets it after relOpen */
+ RUN.relw=null;
  /* and a ready screen is this pick's or nobody's (qrReady, ui/quickrelease.js) */
  RUN.qrReady=null; RUN.qrMarks=null;
  RUN.resShown=false; RUN.ask=false; RUN.said=null; RUN.skip=false; RUN.storyT=(from&&typeof from.story_t==='string')?from.story_t:null;
@@ -888,6 +890,10 @@ function relStepAt(at,pass,reviewedStep){
  if(!at||!at.n)return null;
  // Explicit candidate-only resolver seam. Live callers omit it.
  if(arguments.length>2)return typeof reviewedStep==='function'?reviewedStep(at,pass):null;
+ /* A WRITTEN RELEASE SAYS ITS OWN LINES, 22 December (ui/relwrite.js). The ladder is the story's, so it
+    is read before the address's card, and a rung the check held answers null from there and falls
+    through to the engine's own card in this same function. */
+ var w=(typeof relwStep==='function')?relwStep(at,pass):null; if(w)return w;
  if(pass>0){var h=relHead(relPassAt(at,pass));
   return {kind:'pass',text:relShort(at,pass,h.text),truth:h.truth,at:at,ai:!!h.ai,aitip:h.aitip};}
  var h0=relHead(at);

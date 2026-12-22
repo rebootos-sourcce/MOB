@@ -14751,6 +14751,20 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 @keyframes j3tag{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-cap.new .j3-chip,.j3-cap.new .j3-tag{animation:none}}
 body.rm .j3-cap.new .j3-chip,body.rm .j3-cap.new .j3-tag{animation:none}
+/* saved stories under today's cards, each with its delete mark */
+.j3-saved{margin-top:12px}
+.j3-old{flex:none;display:flex;flex-direction:column;gap:4px;padding:4px 16px 16px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
+.j3-oh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.j3-when{font-size:13px;line-height:18px;font-weight:500;color:#6F675F}
+.j3-del{flex:none;width:44px;height:44px;margin-right:-12px;border:0;border-radius:50%;background:none;color:#6F675F;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.j3-del:hover,.j3-del:focus-visible{color:#A8332F;background:#F4F1EE}
+.j3-ot{margin:0;font-size:15px;line-height:23px;color:#1B1714;overflow-wrap:anywhere;white-space:pre-wrap}
+.j3-ask{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid #E3E0DC;font-size:14px;line-height:20px;color:#1B1714}
+.j3-yn{display:flex;gap:12px;margin-top:8px}
+.j3-yn .btn,.j3-gone .btn{min-height:44px;min-width:88px}
+.j3-gone{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+/* on a phone the column is short; with a saved story in it, it takes the room to read one */
+@media (max-width:700px){html body.tab-story.st-full #rpanel:has(.j3-old){height:auto!important;min-height:70vh!important}}
 /* the story-capture column, beside the centre in both modes (21 December owner ruling); plate styling, snow, no scrollbar */
 .j3-cols{display:none}
 body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;min-height:0;grid-column:2;grid-row:1;border-radius:20px;overflow:hidden;

@@ -269,11 +269,17 @@ BROWSER = {
 # the cloud's half rate during a turn, 20 December (tests/talkheard.js).
     'talkheard': ('node tests/talkheard.js', 20),
     'talkturn': ('node tests/talkturn.js', 20),
+# the CQ lag (tests/talklag.js) and one story as one thread (tests/threadpin.js), 22 December.
+    'talklag': ('node tests/talklag.js', 40),
+    'threadpin': ('node tests/threadpin.js', 20),
 # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js, tests/hub.js).
     'hubintent': ('node tests/hubintent.js', 20),
 # the person brief in the model request (tests/personbrief.js) and Listen kept sounding with the screen off
 # (tests/listenkeep.js), both 22 December, registered 22 December after the CQ TDD found them unwired.
     'personbrief': ('node tests/personbrief.js', 20),
+# the written release, 22 December: the page's half and the ladder gate (tests/releasewrite.js, tests/release-ladder.js).
+    'releasewrite': ('node tests/releasewrite.js', 40),
+    'release-ladder': ('node tests/release-ladder.js', 20),
 # the threads ledger, 22 December (tests/threads.js): where a person left off, offered once a day.
     'threads': ('node tests/threads.js', 20),
     'listenkeep': ('node tests/listenkeep.js', 20),
@@ -375,6 +381,8 @@ BROWSER = {
     'journal3':      ('node tests/journal3.js', 20),
 # The Journal's marks, 21 December, owner ruling (tests/journalmarks.js). Real Chromium, in deploy.yml's gates-browser matrix in the same change.
     'journalmarks':  ('node tests/journalmarks.js', 20),
+# Deleting one saved story, 22 December, owner ruling (tests/storydelete.js).
+    'storydelete':   ('node tests/storydelete.js', 20),
     'cqunified':     ('node tests/cqunified.js', 20),
 # Compass and Achievements Phase 2, 6 December (ca-40): the Achievements page
 # in a real browser. Wired into deploy.yml's gates-browser matrix in the same

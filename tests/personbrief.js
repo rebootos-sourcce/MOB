@@ -92,6 +92,19 @@ async function open(browser, caps, bodies) {
   ok(tight.text.length <= eng.SRC_BRIEF_MAX, 'excerpts shrink first when the rest is large: ' + tight.text.length);
   ok(eng.srcPersonBrief(o, who).text.indexOf('newest first') < 0, 'no excerpts handed in, none sent (the person said no to past entries)');
   ok(eng.srcBriefGround('You let go of shame on Tuesday.', '', b.text), 'a day that is in the brief stands');
+  /* THE STORY SO FAR, 22 December (CQ review, step 3): the model saw the last few messages and the
+     boss was gone by the time dad arrived. The earlier turns of the one pinned thread ride in the
+     brief, in the order told, name taken out, and the cap of 1200 is never the price. */
+  const tale = ['My boss cut me off again, in front of everyone.', 'I went quiet and stared at the table and Marisol saw.', 'Then my husband did the same thing at home.'];
+  const st = eng.srcPersonBrief(Object.assign({}, o, { story: tale }), who);
+  ok(st && /Earlier in this story/.test(st.text) && st.text.indexOf('My boss cut me off again') >= 0 && st.text.indexOf('my husband did the same') >= 0, 'the earlier turns of the thread ride in the brief');
+  ok(st && st.text.indexOf('Marisol') < 0 && st.text.indexOf('My boss cut me off') < st.text.indexOf('my husband did the same'), 'name stripped, and in the order they were told');
+  const stBig = eng.srcPersonBrief(Object.assign({}, big, { story: tale.concat(['x '.repeat(300)]), excerpts: ['a '.repeat(150), 'b '.repeat(150), 'c '.repeat(150)] }), who);
+  ok(stBig.text.length <= eng.SRC_BRIEF_MAX, 'story, entries and oversize parts together still fit the cap: ' + stBig.text.length);
+  const stTight = eng.srcPersonBrief(Object.assign({}, o, { story: tale, excerpts: ['a '.repeat(150), 'b '.repeat(150), 'c '.repeat(150)] }), who);
+  ok(stTight.text.indexOf('My boss cut me off again') >= 0 && stTight.text.length <= eng.SRC_BRIEF_MAX, 'the story is kept ahead of past entries when room is short: ' + stTight.text.length);
+  ok(eng.srcPersonBrief(o, who).text.indexOf('Earlier in this story') < 0 && eng.srcPersonBrief(Object.assign({}, o, { story: [] }), who).text.indexOf('Earlier in this story') < 0, 'no story, none sent');
+
   ok(!eng.srcBriefGround('You let go of shame on Thursday.', '', b.text), 'a day not in the brief holds the line');
   ok(!eng.srcBriefGround('Your CQ is 71.', '', b.text) && eng.srcBriefGround('Your CQ is 62.', '', b.text), 'a number not in the brief holds the line');
 
