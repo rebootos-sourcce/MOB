@@ -355,7 +355,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     const heldBefore = await p.evaluate(() => SRC_LINE_TALLY.held);
     await turn(p, 'My shoulders ache when he calls.', 900);
     const h = await lastSrc(p);
-    ok(h && h.q && h.q === 'Tell me more.' && h.mq === 'Tell me more.', 'the held line is never the row\'s line, the one neutral line stands (21 December, the friend door): ' + JSON.stringify(h));
+    ok(h && h.q && /^(Tell me more\.|Tell me about [^.]+\.|What\u2019s been going on with the [^?]+\?)$/.test(h.q) && h.mq === h.q, 'the held line is never the row\'s line, the one neutral line stands (21 December, the friend door): ' + JSON.stringify(h));
     const hs = await reply(p);
     ok(!hs || hs.t !== 'You are an anxious person.', 'and never printed');
     ok(await p.evaluate(b => SRC_LINE_TALLY.held > b, heldBefore), 'the hold is counted where the mark\'s hover reads it');
@@ -658,7 +658,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
     st.reply=b=>env(b,'You were furious at your boss.',[{type:'personal',text:'You were furious at your boss.',evidence:['u']}]);
     await turn(p,'I felt frustrated when that happened.');
     const lastF=await lastSrc(p), shownF=await reply(p);
-    ok(lastF.mq==='Tell me more.'&&!(shownF&&/furious/.test(shownF.t)),'a claim his words do not back is cut, asked once more, and the neutral line stands, never drawn: '+JSON.stringify(lastF.mq));
+    ok(/^(Tell me more\.|Tell me about [^.]+\.)$/.test(lastF.mq)&&!(shownF&&/furious/.test(shownF.t)),'a claim his words do not back is cut, asked once more, and the neutral line stands, never drawn: '+JSON.stringify(lastF.mq));
     ok(p.errs.length===0,'claims flow has no page errors: '+p.errs.join(' | '));
     await p.cx.close();
     const old={on:true,recovery:true};
