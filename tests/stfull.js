@@ -850,6 +850,11 @@ async function stRailPixelGate(browser,FILE,ok,booted){
    at+'the rail has a box, markup and pills, and every pill is on screen and inside it, '+JSON.stringify({w:seen.w,h:seen.h,html:seen.html,pills:seen.pills.length,hidden}));
   /* the rail's own screenshot scrolls it into view, which a crop of the first
      screen at the rail's coordinates does not (the note above) */
+  /* CHANGED 22 December, owner ruling: Discover menu stacked like Field. Stacked rows run past the window and
+     scroll inside #lpanel, so a shot at this height would photograph the clipped rows as blank. The window is
+     made tall enough to draw the whole menu; the rows are still measured where they are. */
+  const need=await p.evaluate(()=>{const l=document.getElementById('lpanel'); return l.scrollHeight;});
+  await p.setViewportSize({width:w,height:Math.max(h,need+500)}); await p.waitForTimeout(700);
   const shot=await p.locator('#stleft').screenshot();
   const px=await count(shot,seen.pills.map(q=>({x:q.x,y:q.y,w:q.w,h:q.h})));
   const share=px.all.lit/Math.max(1,px.all.total);
