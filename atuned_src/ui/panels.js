@@ -179,20 +179,24 @@ function tabLandFirst(){
  try{
   if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
   if(STORE.get(TAB_LANDED_KEY))return false;
-  /* A FIRST ARRIVAL WITH NO READING GOES TO THE JOURNAL AND KEEPS ITS FIRST
-     LANDING, 21 December, his words: "if people come in, and they don't take
-     the quiz, they're dropped off at the journal." Summary on a person who
-     entered nothing is an empty page, which is what he saw after his first
-     sign in, and spending the flag there would also take the one Summary
-     landing from the day they do have a reading. The record from a #r= link
-     is loaded before this runs (recordLinkBoot pImports first), so a person
-     with a quiz record reads as measured here. A sign in that loads a record
-     later does not call this, so nobody is moved off where they are. */
-  var seen=true; try{ seen=!compute().unread; }catch(e){}
-  if(!seen){ setTab(TAB.STORY); return false; }
+  /* A sign in that loads a record later does not call this, so nobody is
+     moved off where they are. The record from a #r= link is loaded before
+     this runs (recordLinkBoot pImports first). */
+  /* EVERY FIRST ARRIVAL LANDS ON STORY, 22 December, reversing the 9
+     October Summary landing and the 21 December split above it. His words:
+     "Everyone lands on the Story page after their login, their first login.
+     They are taken straight to the Story page. There should be a pop-up with
+     the tutorial, letting the user know what they are supposed to do." The
+     quiz link, the funnel link, the first run closing and the first sign in
+     all come through here, with a reading or without one, and all spend the
+     landing, so a later link never pulls a person off where they went. The
+     reading is not lost: Summary is a press away and holds it. The card that
+     says what to do is tutArm (ui/firstrun.js), armed here and only here. */
   STORE.set(TAB_LANDED_KEY,'1');
  }catch(e){ return false; }
- setTab(TAB.SUMMARY); return true;}
+ setTab(TAB.STORY);
+ try{ if(typeof tutArm==='function')tutArm(); }catch(e){}
+ return true;}
 /* ENERGETICS IS HIDDEN, 21 December (TABEXTRA, engine/core.js). A request for
    it from anywhere a person can reach, a link, a voice command, a search
    result, lands on the Avatar, where its tools are moving. setTabHeld is the
@@ -1371,8 +1375,8 @@ function profileSheet(){
   +'<div class="sh-sec"><div class="pm-eye">Your record</div>'
   /* "Nothing has left this device" was false once a first visit had sent its
      random code and topic (ui/auth.js authFunnelStart, authFunnelCheckpoint) */
-  +'<p class="sh-p">Your record is held in this browser. A story leaves it only when you press Release on it while signed in, '
-  +'and the name you enter never leaves this device.</p>'
+  +'<p class="sh-p">Your record is held in this browser. A story leaves it only when you press Release on it while signed in. '
+  +'Your first name goes to CQ so it can say it.</p>'
   +'<div class="sh-row"><span>Snapshots on file</span><b>'+((CURP&&CURP.history&&CURP.history.length)||0)+'</b></div>'
   +'<div class="sh-row"><span>Storage</span><b>'+(STORE_BOUND?'writing':'blocked')+'</b></div>'
   /* THE BOUNDARY GETS ITS FIRST CALLER. validateProfile and pImport were built

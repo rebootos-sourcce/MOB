@@ -9814,6 +9814,9 @@ var UNPACK_BASE={
  'design':'Design means Human Design, a modern system that turns the sun at your birth, and the sun 88 degrees of its path earlier, into gates and lines.',
  'overlap':'An overlap is where two of the four systems point at the same thing, such as both naming fire.',
 
+ /* THE ACCOUNT ID, 22 December: the code our server knows this account by */
+ 'account id':'Your account id is the code our server knows this account by. Copy it when the person who runs Atüned asks for it.',
+
  /* THE SIGNS, AND WHERE THEY COME FROM */
  'sun sign':'Your sun sign is the sign the sun stood in on the day you were born.',
  'moon sign':'Your moon sign is the sign the moon stood in when you were born, so it needs your birth time to be right.',
@@ -9914,6 +9917,7 @@ var UNPACK_BASE={
     stKeyBtn, stQrLaunch). Each says what a press does and that saying it works
     the same, so nothing is printed beside the symbol. */
  'type to cq':'Type a line to CQ instead of speaking, which works the same as saying it.',
+ 'cq talk':'Talk to CQ. Press it, then say what is on your mind.',
  'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
@@ -40656,7 +40660,7 @@ function srcModelFit(t,max){
  i=cut.lastIndexOf(' ');
  return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
 var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','thread','stack','change','topic'];
+var SRC_BRIEF_ORDER=['name','cq','laws','feel','avatar','mask','rel','last','practice','ritual','thread','stack','change','topic'];
 /* 'recent' (the excerpts) is appended after these, below */
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -40673,6 +40677,15 @@ function srcPersonBrief(o,who,skip){
  var list=function(a,n){return (Array.isArray(a)?a:[]).map(function(x){return cl(x,60);}).filter(Boolean).slice(0,n);};
  var laws=list(o.laws,3), feel=list(o.feelings,3), places=list(o.places,2), P={};
  var band=cl(o.band,40);
+ /* THE FIRST NAME, 22 December, the owner: "The AI should know my fucking name.
+    It is the brain of the entire system." One token, letters only, so a
+    surname, an email or an id typed into the name field never rides along,
+    and the line itself asks for sparing use because the model's own habit is
+    to open every reply with it. Never dropped by skip: it is not a thing a
+    reply "used", it is who is speaking. Omitted when no name is set. */
+ var fn=String(o.first==null?'':o.first).trim().split(/[^\p{L}\p{M}'\u2019-]+/u)[0].replace(/^['\u2019-]+|['\u2019-]+$/g,'');
+ if(fn&&[...fn].length>=2&&[...fn].length<=30&&!/@/.test(String(o.first))&&SRC_MODEL_NOT_NAMES.indexOf(fn.toLowerCase())<0)
+  P.name={w:[],t:'Their name is '+fn+'. Use it rarely, about once a conversation, never in every reply.'};
  if(typeof o.cq==='number'&&isFinite(o.cq)&&o.cq>=0&&o.cq<=100)
   P.cq={w:[band].filter(Boolean),t:'Their CQ is '+Math.round(o.cq)+' of 100'+(band?', the band called '+band:'')+'.'};
  else if(o.cq===null&&o.answering)P.cq={w:[],t:'They have not answered every law yet, so there is no CQ figure to speak of.'};
@@ -40702,7 +40715,7 @@ function srcPersonBrief(o,who,skip){
    return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
  var parts=[], used=SRC_BRIEF_LEAD.length;
  SRC_BRIEF_ORDER.forEach(function(k){
-  if(!P[k]||skip.indexOf(k)>=0)return;
+  if(!P[k]||(k!=='name'&&skip.indexOf(k)>=0))return;
   var t=P[k].t;
   if(used+1+t.length>SRC_BRIEF_MAX)return;
   used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
@@ -40715,7 +40728,9 @@ function srcPersonBrief(o,who,skip){
    if(!q.length)break;
    var tx=head.trim()+' '+q.join(' ');
    parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
- if(!parts.length)return null;
+ /* a name alone is not a brief: the server is never sent a line that says
+    only who they are */
+ if(!parts.some(function(x){return x.k!=='name';}))return null;
  return {text:SRC_BRIEF_LEAD+' '+parts.map(function(x){return x.t;}).join(' '), parts:parts, chars:used};}
 /* which parts a reply used: a part is used when the reply says one of its own
    words (a law, a feeling, a mask, a topic). A part with no words of its own
@@ -47191,101 +47206,6 @@ function nerveLinks(r){
   var sq=0, held=0;
   if(live)ids.forEach(function(i){var v=levelSq(r,i); if(v>0)held++; if(v>sq)sq=v;});
   return {nm:p.nm, k:p.k, ids:ids, held:held, sq:sq};});}
-/* ============================================================
-   THE WRITTEN RELEASE, the engine half. 22 December. The owner was asked "May a
-   model on our server write the release from a person's story? That sends the
-   story off the device, which the Privacy page has to say", and answered "Oh,
-   sure." This extends the 21 December ruling that paused 262 (the model may not
-   be handed the person's data): a story sent to be released is now a thing that
-   leaves, once, on a press of Release, and DECISIONS.md carries it.
-
-   WHY IT EXISTS. The engine's cards fill one sentence shape (a feeling, "in my"
-   a body place, "when" a trigger), so one address says 50 lines and then the same
-   50 again, and ticking the four survival addresses made 1,600 lines against the
-   owner's own 200. A release written from the story is one climb of 50 lines a
-   channel, four channels, about THIS story. The server writes it and holds it to
-   the ladder gate (Reboot-OS atuned/server/src/release-ladder.js); this file is
-   the page's side of that contract and is pure: no host, no network, no check
-   that needs a document. The check on each line (srcLineOk) is the page's and
-   lives in ui/relwrite.js beside the words it composes.
-
-   NOTHING HERE WRITES TO THE RECORD. A written release is a card for one story
-   held for the session; the person's own entry text is never read back into it
-   or written over.
-   ============================================================ */
-var RELW_N=50;
-/* the four channels the player walks (CHAN, ui/release.js), and where the server
-   put each: the left channel is the thought side, the right is what is done */
-var RELW_CHAN={Llimit:['release','left'],Rlimit:['release','right'],Ltruth:['reframe','left'],Rtruth:['reframe','right']};
-var RELW_CHANS=['Llimit','Rlimit','Ltruth','Rtruth'];
-/* the server's own ceiling on a story (Reboot-OS release-writer.js, RELEASE_MAX_STORY). A longer one is
-   refused here by name and never cut, because a cut story is a release about words the person did not leave. */
-var RELW_MAX_STORY=6000;
-var RELW_MAX_LINE=600;
-
-/* THE REQUEST BODY, and only these four keys: the server refuses any other. seats are the body bands
-   the picked addresses sit in and fetters are the card axes they carry, both read off the nodes the
-   person picked, deduplicated, in the order picked. No name, no birth detail and nothing from the
-   record rides with the story. {ok:true, body} or {ok:false, why}. */
-function relwBody(title,story,nodes){
- var s=String(story==null?'':story).trim();
- if(!s)return {ok:false,why:'empty'};
- if(s.length>RELW_MAX_STORY)return {ok:false,why:'long'};
- var seats=[], fetters=[];
- (nodes||[]).forEach(function(n){
-  if(!n)return;
-  if(typeof n.b==='string'&&n.b&&seats.indexOf(n.b)<0)seats.push(n.b);
-  if(typeof n.cf==='string'&&n.cf&&fetters.indexOf(n.cf)<0)fetters.push(n.cf);});
- return {ok:true,body:{title:String(title==null?'':title).trim().slice(0,200),story:s,seats:seats.slice(0,12),fetters:fetters.slice(0,10)}};}
-
-/* WHICH OF THE FIFTY a pass says. A dose of 50 or more says every rung in order. A smaller dose takes
-   evenly spaced rungs and ends on the fiftieth, the long synthesis, so a short run still lands
-   where the whole climb lands (RELEASE-REVIEW.md, the fix, point 2). p is the pass, from 0. */
-function relwRung(p,dose){
- var d=Math.max(1,Math.floor(+dose)||1), q=Math.max(0,Math.floor(+p)||0);
- if(d>=RELW_N)return Math.min(q,RELW_N-1);
- return Math.max(0,Math.min(RELW_N-1,Math.round(Math.min(q+1,d)*RELW_N/d)-1));}
-/* the dose a Patterns total asks for on a written run: the total is the release's lines and the reframe
-   mirrors it, so 100 is 50 on each of the four channels and a smaller total is a smaller dose a channel */
-function relwDose(total){
- var t=Math.round(+total); if(!isFinite(t)||t<=0)t=100;
- return Math.max(1,Math.min(RELW_N,Math.round(t/2)));}
-
-/* a line as the server may send it, to what follows the stem. The instruction says never to write the
-   stem inside a line, and a model that does anyway is not held for it: the stem is taken off, because
-   the screen adds its own and a doubled "that I am that I am" is never drawn. */
-function relwTail(s){
- var t=String(s==null?'':s).replace(/\s+/g,' ').trim();
- t=t.replace(/^(?:i know\s+)?that i am\s+/i,'').replace(/^i know\s+/i,'');
- t=t.replace(/[.!;:,\s]+$/,'').trim();
- return t;}
-/* a line the product never draws: empty, past a screen, or carrying a dash the house rules out */
-function relwBadLine(t){return !t||t.length>RELW_MAX_LINE||/[\u2013\u2014]/.test(t);}
-
-/* THE SERVER'S ANSWER, read. The reply is trusted for nothing: every channel must be a list of fifty
-   strings or the whole card is refused, because a card of forty would put the climb out of step with
-   the mirror. A line that is empty, too long or carries a dash is not refused with the card: it is
-   marked null, which the player answers from the engine's own card at that rung (ui/relwrite.js), and
-   counted in held so the person is told. {ok:true, card} or {ok:false, why}. */
-function relwRead(j){
- if(!j||typeof j!=='object'||!j.release||!j.reframe)return {ok:false,why:'shape'};
- var lines={}, held=0, bad=false;
- RELW_CHANS.forEach(function(c){
-  var from=RELW_CHAN[c], side=j[from[0]]&&j[from[0]][from[1]];
-  if(!Array.isArray(side)||side.length!==RELW_N||side.some(function(x){return typeof x!=='string';})){bad=true;return;}
-  lines[c]=side.map(function(x){var t=relwTail(x); if(relwBadLine(t)){held++;return null;} return t;});});
- if(bad)return {ok:false,why:'shape'};
- var s=(j.sections&&typeof j.sections==='object')?j.sections:{}, sec={};
- Object.keys(s).forEach(function(k){
-  var v=s[k];
-  if(typeof v==='string'&&v.length<=2000)sec[k]=v;
-  else if(k==='map'&&v&&typeof v==='object'){var m={}; Object.keys(v).forEach(function(z){if(typeof v[z]==='string'&&v[z].length<=400)m[z]=v[z];}); sec[k]=m;}});
- return {ok:true,card:{v:1,lines:lines,held:held,sections:sec}};}
-/* how many of the card's lines are the writer's own and standing */
-function relwCount(card){
- var n=0; if(!card||!card.lines)return 0;
- RELW_CHANS.forEach(function(c){(card.lines[c]||[]).forEach(function(x){if(x)n++;});});
- return n;}
 
 /* ============================================================
    The engine is DOM free. In a browser these are globals on the
@@ -47849,7 +47769,6 @@ if(typeof module!=='undefined'&&module.exports){
      words, CQX item 7, 18 December */
                   SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
                   CQ_SUFF:CQ_SUFF, cqSuff:cqSuff, cqFigure:cqFigure, cqText:cqText,
-  /* written release */ relwBody:relwBody, relwRung:relwRung, relwDose:relwDose, relwTail:relwTail, relwRead:relwRead, relwCount:relwCount, RELW_N:RELW_N, RELW_MAX_STORY:RELW_MAX_STORY,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }
@@ -52095,7 +52014,17 @@ var HUB_THREAD=[
    never be the thing that answers it with a menu. MORE is only read while the
    menu was the last thing said (ctx.helped), so a stray "more" in a story is
    never a request. */
-var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|help|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
+var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
+/* THE TOUR, 22 December, the owner's first arrival ruling: the tutorial on the
+   Story page opens by itself once and these words open it again from anywhere.
+   A bare "help" moved here from the menu above: the menu is one sentence away
+   through "what can you do", and a plea ("help me", "I need help") is still
+   not matched by anything in this file, since each pattern is anchored whole. */
+var HUB_TOUR=[
+ /^(?:show|take)(?: me)? (?:around|on a tour|through)(?: the (?:app|software|place|page|screen))?$/,
+ /^(?:give me|take|do|start|begin|run|replay|play|show me|show|open|redo|restart|see|watch|run through)(?: me)?(?: on)? (?:a |the |that |this )?(?:tour|tutorial|walkthrough|walk through|intro)(?: again)?$/,
+ /^(?:the )?(?:tour|tutorial|walkthrough|intro)(?: again| please)?$/,
+ /^(?:help|how does this work|how does it work|where do i start|how do i start)$/];
 var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|what else can i say|anything else|what more|go on|keep going)$/;
 /* BACK TO CQ from wherever the person is. "take me home" is already a show
    (HUB_SURFACE.home), the same destination, so it is read there first. */
@@ -52133,6 +52062,7 @@ function hubIntent(text,ctx){
  if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
  if(HUB_BACK.test(t))return {intent:'back',arg:''};
  if(HUB_HELP.test(t))return {intent:'help',arg:''};
+ for(i=0;i<HUB_TOUR.length;i++)if(HUB_TOUR[i].test(t))return {intent:'tour',arg:''};
  for(i=0;i<HUB_THREAD.length;i++)if(HUB_THREAD[i].test(t))return {intent:'thread',arg:''};
  for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
  for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};

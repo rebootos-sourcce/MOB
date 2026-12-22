@@ -623,6 +623,8 @@ jobs:
           - { gate: talkturn, timeout: 20, command: node tests/talkturn.js }
           # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js headless, tests/hub.js real Chromium)
           - { gate: hub, timeout: 20, command: node tests/hub.js }
+          # the first arrival, 22 December: every first arrival lands on Story and a three step tutorial card opens once (tests/firstrun.js, real Chromium)
+          - { gate: firstrun, timeout: 20, command: node tests/firstrun.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did
@@ -965,6 +967,9 @@ jobs:
           # ADDED 21 December: the Imprints page, approved round 11 (rule 197), one for one with
           # skin/imprints11: the rail, View by and its counts, the chain, the pills, the Release plate.
           - { gate: imprints11, timeout: 40, command: node tests/imprints11.js }
+          # ADDED 22 December: what was released leaves the Imprints plate (owner: the items I
+          # just ran do not flush from my right panel). Full Release, Quick Release, partway, refused save, reload.
+          - { gate: relflush, timeout: 60, command: node tests/relflush.js }
           # ADDED 19 November, the affirmation engine (feature/affirmation-
           # engine): the ritual builder's Affirm door and sheet, real
           # Chromium. Newly orphaned the same way avatarpurpose was.

@@ -66,6 +66,10 @@ const BANNED=[
  ['all', /\bno store\b/i, 'our server keeps a sign in and what a first visit sent'],
  ['all', /\bthere is no account\b/i, 'there are accounts'],
  ['all', /\bno server\b/i, 'there is a server'],
+ /* 22 December, the owner's ruling: the first name goes to CQ. The sync copy
+    ("It never holds the name you enter") is a different thing and still true,
+    so only the device-wide promise is banned. */
+ ['all', /\bname you enter\b[^.]{0,12}\bnever leaves\b/i, 'the first name goes to CQ since 22 December'],
  /* 21 December: Guest left the door on 12 November and the owner then ruled the
     corner Skip out as well, so Terms section 5 said a way in that is not there.
     The true sentence is that an account is needed, and the quiz needs none. */
@@ -112,6 +116,12 @@ const BANNED=[
 const REQUIRED=[
  ['privacy', [/\bfirst visit\b/i, /\bsends?\b/i, /\bserver\b/i, /\brandom code\b/i, /\btopic\b/i],
   'one plain sentence naming what a first visit sends'],
+ /* 22 December, the owner: "The AI should know my fucking name." The first name
+    goes to CQ in the brief, so "the name you enter never leaves this device"
+    is false and is banned above; the true sentence is held here instead. The
+    rest of the profile name still is not a field of its own. */
+ ['privacy', [/\bfirst name\b/i, /\bCQ\b/, /\bso it can say it\b/i],
+  'the first name goes to CQ so it can say it'],
  ['privacy', [/\bprofile name\b/i, /\bnot sent as a separate field\b/i],
   'profile name is not sent as a separate field'],
  ['privacy', [/\btext\b/i, /\bspeech\b/i, /\bHelp\b/, /\bidentifying details\b/i],
@@ -158,6 +168,8 @@ const REQUIRED=[
   'published provider retention window'],
  ['privacy-page', [/\bdo not promise zero retention\b/i],
   'no unsupported zero retention promise'],
+ ['privacy-page', [/\bfirst name\b/i, /\bCQ\b/, /\bso it can say it\b/i],
+  'the first name goes to CQ so it can say it'],
  ['privacy-page', [/\bprofile name\b/i, /\bnot sent as a separate field\b/i],
   'profile name is not sent as a separate field'],
  ['privacy-page', [/\btext\b/i, /\bspeech\b/i, /\bHelp\b/, /\bidentifying details\b/i],
@@ -274,13 +286,13 @@ function hold(scope,surface,text,need){
  if(missing('crisis','Call or text 988 to reach the Suicide and Crisis Lifeline, where a trained person answers at any hour. '
   +'These are US numbers. Outside the US, call your local emergency number.').length!==NCRX)
   fail('self','the panel before the review, with no name opening any line, is not called incomplete on every row');
- if(missing('privacy','A first visit sends our server a random code, the topic you pick and whether you finish. Your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details.').length)
+ if(missing('privacy','A first visit sends our server a random code, the topic you pick and whether you finish. Your first name goes to CQ so it can say it. The rest of your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details.').length)
   fail('self','a complete privacy footer is called incomplete');
  /* Old provider and absolute name claim must fail the new transport contract. */
  const old=missing('privacy-page','The voice sends its lines to ElevenLabs. The name you enter never leaves this device.');
- const voiceRequirements=['one sentence naming OpenAI and the voice lines it gets','profile name is not sent as a separate field','speech and Help text can contain identifying details','Audiobook can request the next line before playback','published provider retention window','no unsupported zero retention promise'];
+ const voiceRequirements=['one sentence naming OpenAI and the voice lines it gets','the first name goes to CQ so it can say it','profile name is not sent as a separate field','speech and Help text can contain identifying details','Audiobook can request the next line before playback','published provider retention window','no unsupported zero retention promise'];
  if(!voiceRequirements.every(w=>old.includes(w)))fail('self','obsolete speech disclosure is not rejected');
- const truthful='The voice sends its lines to OpenAI. Your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details. Audiobook may request the next line before you hear it. Abuse-monitoring logs may be retained for up to 30 days. We do not promise zero retention.';
+ const truthful='The voice sends its lines to OpenAI. Your first name goes to CQ so it can say it. The rest of your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details. Audiobook may request the next line before you hear it. Abuse-monitoring logs may be retained for up to 30 days. We do not promise zero retention.';
  if(missing('privacy-page',truthful).some(w=>voiceRequirements.includes(w)))fail('self','current speech disclosure is not accepted');
  /* and the Discord row before it said who else can read the channel */
  if(missing('privacy-page','Discord holds what you send from Help, in a channel our team reads.').indexOf('that anyone who can read the Discord channel can read what Help sends')<0)

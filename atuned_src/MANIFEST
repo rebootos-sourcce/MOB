@@ -206,6 +206,7 @@ ui/login.js
 ui/grapheditor.js
 ui/remind.js
 ui/srcintro.js
+ui/firstrun.js
 ui/valuefelt.js
 ui/insightui.js
 ui/inforail.js

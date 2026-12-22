@@ -1,5 +1,7 @@
 {
   "about": [
+    "Added 22 December: relflush 25, a new gate, tests/relflush.js (owner: \"When I complete a release and come back to my Imprints page, the items that I just ran do not flush from my right panel\"). Real Chromium at 1600 and 1440: a full Release started by the plate button and walked to its results, a Release run on part of the picks, one ended partway through an address, a Quick Release through the Quick journey writer (qrSettleRun), a refused save, and a reload. Read off a green run, 25 passed, 0 failed. Red on trunk source.html 6add20b87: 15 passed, 10 failed (the three cards still on the plate, Release still lit, the pick that ran still picked). Nothing was lowered.",
+    "Added 22 December: firstrun 139, a new gate, tests/firstrun.js, owner ruling 22 December (his words: Everyone lands on the Story page after their login, their first login. They are taken straight to the Story page. There should be a pop-up with the tutorial). Real Chromium at 1600 and 390: a first arrival lands on Story, a three step card opens once (symbol, a few word header, one sentence, the real marks, a gloss meaning on each, Skip and Next 44 px), clears Talk, the keyboard, the symbol row and the lens on every step, says nothing over CQ's hello, closes by Done, Skip, Escape or a press on what it teaches, writes source.tutorial.seen and never opens again, replays by show me around, tutorial and help, is never shown on an example, and draws with no transition under reduced motion. Read off a green run, 139 passed. Red on trunk fd8d99f92: it lands on Summary and no card exists. hubintent 190 to 438 is the count read off a green run on this tree (the floor was stale), with a new tour group: bare help moved from the menu to the tour, its expectation changed in the file and marked CHANGED 22 December, what can you do is unchanged. landing.js keeps every assertion, retargeted from Summary to Story and marked CHANGED 22 December.",
     "Added 22 December: threads 97, a new gate, tests/threads.js (owner: \"picking up the thread is good\"): the threads ledger in source.profiles.threads, twelve rows, three a turn, thirty days, one offer a day, a no closes it seven days, never a loss thread cold, profDelete clears it, a worked example never writes, the brief line inside its cap, and the what were we on intent. Read off a local run, 97 passed, 0 failed. Against trunk the gate fails at its first call, nothing was lowered.",
     "Added 22 December: insight2 31, a new gate, tests/insight2.js, owner ruling: two-sided Insight, positive first (his words: the insight panel needs to have both charges, showing the opposites on both sides at the same time; starting off with a negative charge is too psychologically heavy). On the old build it fails 4 and passes 5.",
     "22 December follow up: insight2 31 to 37, an archetype press opens the pair, the voice reads the open side, the block text takes the rail scale at 1920 (name and lead 19 to 19 times 1.07). On 802c94764 the new checks fail.",
@@ -420,7 +422,7 @@
     "ownbirth": 24,
     "insightread": 457,
     "sniffrecall": 97,
-    "personbrief": 26,
+    "personbrief": 37,
     "releasewrite": 63,
     "release-ladder": 12,
     "listenkeep": 16,
@@ -450,6 +452,7 @@
     "relvoice": 70,
     "kbrail": 155,
     "imprints11": 124,
+    "relflush": 25,
     "release2": 254,
     "pracshare": 22,
     "nocaption": 42,
@@ -489,9 +492,10 @@
     "voicesayback": 35,
     "talkheard": 29,
     "talkturn": 17,
-    "hubintent": 190,
+    "hubintent": 446,
     "threads": 97,
     "hub": 41,
+    "firstrun": 139,
     "golden": 156
   },
   "no_count": {
