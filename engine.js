@@ -9814,6 +9814,9 @@ var UNPACK_BASE={
  'design':'Design means Human Design, a modern system that turns the sun at your birth, and the sun 88 degrees of its path earlier, into gates and lines.',
  'overlap':'An overlap is where two of the four systems point at the same thing, such as both naming fire.',
 
+ /* THE ACCOUNT ID, 22 December: the code our server knows this account by */
+ 'account id':'Your account id is the code our server knows this account by. Copy it when the person who runs Atüned asks for it.',
+
  /* THE SIGNS, AND WHERE THEY COME FROM */
  'sun sign':'Your sun sign is the sign the sun stood in on the day you were born.',
  'moon sign':'Your moon sign is the sign the moon stood in when you were born, so it needs your birth time to be right.',
@@ -9914,7 +9917,6 @@ var UNPACK_BASE={
     stKeyBtn, stQrLaunch). Each says what a press does and that saying it works
     the same, so nothing is printed beside the symbol. */
  'type to cq':'Type a line to CQ instead of speaking, which works the same as saying it.',
- 'cq talk':'Talk to CQ. Press it, then say what is on your mind.',
  'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
@@ -40657,7 +40659,7 @@ function srcModelFit(t,max){
  i=cut.lastIndexOf(' ');
  return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
 var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','thread','stack','change','topic'];
+var SRC_BRIEF_ORDER=['name','cq','laws','feel','avatar','mask','rel','last','practice','ritual','thread','stack','change','topic'];
 /* 'recent' (the excerpts) is appended after these, below */
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -40674,6 +40676,15 @@ function srcPersonBrief(o,who,skip){
  var list=function(a,n){return (Array.isArray(a)?a:[]).map(function(x){return cl(x,60);}).filter(Boolean).slice(0,n);};
  var laws=list(o.laws,3), feel=list(o.feelings,3), places=list(o.places,2), P={};
  var band=cl(o.band,40);
+ /* THE FIRST NAME, 22 December, the owner: "The AI should know my fucking name.
+    It is the brain of the entire system." One token, letters only, so a
+    surname, an email or an id typed into the name field never rides along,
+    and the line itself asks for sparing use because the model's own habit is
+    to open every reply with it. Never dropped by skip: it is not a thing a
+    reply "used", it is who is speaking. Omitted when no name is set. */
+ var fn=String(o.first==null?'':o.first).trim().split(/[^\p{L}\p{M}'\u2019-]+/u)[0].replace(/^['\u2019-]+|['\u2019-]+$/g,'');
+ if(fn&&[...fn].length>=2&&[...fn].length<=30&&!/@/.test(String(o.first))&&SRC_MODEL_NOT_NAMES.indexOf(fn.toLowerCase())<0)
+  P.name={w:[],t:'Their name is '+fn+'. Use it rarely, about once a conversation, never in every reply.'};
  if(typeof o.cq==='number'&&isFinite(o.cq)&&o.cq>=0&&o.cq<=100)
   P.cq={w:[band].filter(Boolean),t:'Their CQ is '+Math.round(o.cq)+' of 100'+(band?', the band called '+band:'')+'.'};
  else if(o.cq===null&&o.answering)P.cq={w:[],t:'They have not answered every law yet, so there is no CQ figure to speak of.'};
@@ -40703,7 +40714,7 @@ function srcPersonBrief(o,who,skip){
    return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
  var parts=[], used=SRC_BRIEF_LEAD.length;
  SRC_BRIEF_ORDER.forEach(function(k){
-  if(!P[k]||skip.indexOf(k)>=0)return;
+  if(!P[k]||(k!=='name'&&skip.indexOf(k)>=0))return;
   var t=P[k].t;
   if(used+1+t.length>SRC_BRIEF_MAX)return;
   used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
@@ -40716,7 +40727,9 @@ function srcPersonBrief(o,who,skip){
    if(!q.length)break;
    var tx=head.trim()+' '+q.join(' ');
    parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
- if(!parts.length)return null;
+ /* a name alone is not a brief: the server is never sent a line that says
+    only who they are */
+ if(!parts.some(function(x){return x.k!=='name';}))return null;
  return {text:SRC_BRIEF_LEAD+' '+parts.map(function(x){return x.t;}).join(' '), parts:parts, chars:used};}
 /* which parts a reply used: a part is used when the reply says one of its own
    words (a law, a feeling, a mask, a topic). A part with no words of its own
@@ -52000,17 +52013,7 @@ var HUB_THREAD=[
    never be the thing that answers it with a menu. MORE is only read while the
    menu was the last thing said (ctx.helped), so a stray "more" in a story is
    never a request. */
-var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
-/* THE TOUR, 22 December, the owner's first arrival ruling: the tutorial on the
-   Story page opens by itself once and these words open it again from anywhere.
-   A bare "help" moved here from the menu above: the menu is one sentence away
-   through "what can you do", and a plea ("help me", "I need help") is still
-   not matched by anything in this file, since each pattern is anchored whole. */
-var HUB_TOUR=[
- /^(?:show|take)(?: me)? (?:around|on a tour|through)(?: the (?:app|software|place|page|screen))?$/,
- /^(?:give me|take|do|start|begin|run|replay|play|show me|show|open|redo|restart|see|watch|run through)(?: me)?(?: on)? (?:a |the |that |this )?(?:tour|tutorial|walkthrough|walk through|intro)(?: again)?$/,
- /^(?:the )?(?:tour|tutorial|walkthrough|intro)(?: again| please)?$/,
- /^(?:help|how does this work|how does it work|where do i start|how do i start)$/];
+var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|help|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
 var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|what else can i say|anything else|what more|go on|keep going)$/;
 /* BACK TO CQ from wherever the person is. "take me home" is already a show
    (HUB_SURFACE.home), the same destination, so it is read there first. */
@@ -52048,7 +52051,6 @@ function hubIntent(text,ctx){
  if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
  if(HUB_BACK.test(t))return {intent:'back',arg:''};
  if(HUB_HELP.test(t))return {intent:'help',arg:''};
- for(i=0;i<HUB_TOUR.length;i++)if(HUB_TOUR[i].test(t))return {intent:'tour',arg:''};
  for(i=0;i<HUB_THREAD.length;i++)if(HUB_THREAD[i].test(t))return {intent:'thread',arg:''};
  for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
  for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};

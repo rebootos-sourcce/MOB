@@ -4827,6 +4827,9 @@ function srcPersonBriefNow(who,userText){
  try{r=compute();}catch(e){return null;}
  if(!r||r.unread||(typeof stSafe==='function'&&stSafe()))return null;
  var T=function(f){try{f();}catch(e){}}, seat=function(b){return (typeof AV_THE==='object'&&AV_THE[b])||'';};
+ /* the first token of the profile's own name only (srcPersonBrief reads one
+    token again, defensively), never who.last, an email or the account */
+ T(function(){var all=String(CURP.name==null?'':CURP.name).trim(),f=all.split(/\s+/)[0];if(f&&SRC_MODEL_NOT_NAMES.indexOf(all.toLowerCase())<0)o.first=f;});
  T(function(){var v=cqFigure(r);o.cq=v;o.answering=v===null;if(v!==null&&r.tier)o.band=r.tier;});
  T(function(){o.laws=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(a)-lawNow(b);}).slice(0,3);});
  T(function(){o.feelings=Object.keys(S.charge||{}).filter(function(k){return S.charge[k]>0;}).sort(function(a,b){return S.charge[b]-S.charge[a];}).slice(0,3);});
