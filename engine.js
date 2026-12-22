@@ -37886,6 +37886,10 @@ function srcEcho(text,line,mine){
  var a=normMap(String(text||'')).s.trim(), b=normMap(String(line||'')).s.trim(), m=normMap(String(mine||'')).s.trim();
  if(!a||!b)return false;
  var aw=a.split(' '), bw=b.split(' ');
+ /* PICKING ONE OF THE CHOICES IS AN ANSWER, 22 December: "keep going, or
+    talk about your boss?" then "your boss" was dropped as her echo. A part
+    (under three fifths) of an either or question said back is his. */
+ if(aw.length<bw.length*0.6&&(String(line||'').match(/[^.!?]*\bor\b[^.!?]*\?/gi)||[]).some(function(q){return (' '+normMap(q).s.trim()+' ').indexOf(' '+a+' ')>=0;}))return false;
  if(aw.length>=2&&(' '+b+' ').indexOf(' '+a+' ')>=0&&!(m&&(' '+m+' ').indexOf(' '+a+' ')>=0))return true;
  if(aw.length<3)return false;
  /* A WORD IS MATCHED NO MORE TIMES THAN THE LINE SAYS IT, 4 December. This
@@ -39567,6 +39571,11 @@ function qcSorryStacked(bare){
    notSaid, so a person who wrote the word is not told it is off limits. */
 var SRC_LINE_HEAVY=['suicide','suicidal','kill yourself','kill myself','die','dying','death','dead','cancer','abuse','abused',
  'abusive','diagnosis','diagnosed','beat you','hit you','raped','assault','assaulted'];
+/* THE NEWS THAT HIT YOU IS NOT A BLOW, 22 December: "How did that news hit
+   you?" was held as violence. Only these shapes, whose subject is the news or
+   the thing and never a person, are read past; "Did he hit you?" is held. The
+   safety line (srcSafe) is a different reader and is not touched. */
+var QC_HIT_IDIOM=/\b(?:how (?:did|does|has|is) (?:that|this|it|(?:that|the|this) news) (?:hit|hitting) you|(?:that|this|it|the news) (?:sounds like it |must have )?(?:really )?hit you (?:hard|hardest)|what hit you (?:the )?(?:hardest|most|first))\b/g;
 /* disorder words, read on the friend door only (the other kinds reach them
    through rule 12's labels). A friend does not say "you have depression". */
 var SRC_LINE_DISORDER=['depression','bipolar','ptsd','adhd','ocd','borderline','narcissist','narcissistic','schizophrenia',
@@ -39938,7 +39947,10 @@ function srcVetLine(line,ctx){
    does for the v2 claims, so a good question beside it is still asked.
    Returns the kept sentences joined, '' when nothing is left. Pure. */
 var SRC_FRIEND_YOU=/^(?:you(?:'|\u2019)re|you are|you were|you felt|you feel|you seem|you sound)\s+(?:(?:really|so|very|just|still|also|all|a|an|the)\s+)*([a-z]+)/i;
-var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing','trying','allowed','right','welcome','to','for','about','like','of','by','from','still','being','having','getting','looking','listening','telling','sharing','safe','free','and','or','but'];
+var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing','trying','allowed','right','welcome','to','for','about','like','of','by','from','still','being','having','getting','looking','listening','telling','sharing','safe','free','and','or','but',
+ /* what they are doing in the conversation is not a feeling put on them: the
+    answer to "what's our topic" is "You were talking about your boss" */
+ 'talking','saying','asking','discussing','describing','dealing','venting','wondering','working'];
 function srcFriendCut(line,text){
  var said=qcSaid(String(text||'')), out=[];
  (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).forEach(function(x){
@@ -40031,6 +40043,8 @@ function srcVetLineAt(line,ctx){
  var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY))
   .concat(kind==='friend'?qcFind(nb,SRC_LINE_DISORDER).concat(qcFind(nb,SRC_JUDGE)):[]));
  if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
+ if(pat.indexOf('hit you')>=0&&!qcFind(nb.replace(QC_HIT_IDIOM,' '),['hit you']).length)
+  pat=pat.filter(function(w){return w!=='hit you';});
  add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
@@ -40671,6 +40685,25 @@ function srcBriefCut(t,max){
  if(t.length<=max)return t;
  var c=t.slice(0,max),i=c.lastIndexOf(' ');
  return (i>0?c.slice(0,i):c).replace(/[\s,;:.]+$/,'');}
+/* OLD ENTRIES ARE NOT TODAY, 22 December, the owner: "it's still acting
+   stupid ... not listening". Up to three past entries rode on every turn,
+   undated, so the model said "you mentioned your boss" about an argument from
+   another day. A past entry now travels only when the words he is saying now
+   touch it, or he asks about what he said before, and it carries its date.
+   Pure: a content word shared between the two, or an asking phrase. */
+var SRC_BRIEF_STOP=' the and but for you your yours with that this these those was were have has had not are from they them their she her hers him his its our out off all any some because been being will would could should can did does doing done get got getting going gone want wanted know knew think thought feel felt feeling today tonight tomorrow yesterday night morning day week month time lot thing things stuff bit kind make made take took keep kept back again still also too much more most now just like really very about into over under then than when what who whom why how where here there one two said say says saying tell told talk talking ask asked asking question questions something anything nothing everything someone people last first next even only well yeah yes okay dont cant wont didnt doesnt isnt wasnt ive youre thats whats hes shes theyre gonna wanna after before other same another always never badly good bad fine ';
+function srcBriefWords(t){
+ var out=[];
+ String(t==null?'':t).toLowerCase().replace(/['\u2019]/g,'').split(/[^a-z0-9\u00c0-\u024f]+/).forEach(function(w){
+  if(w.length<3||SRC_BRIEF_STOP.indexOf(' '+w+' ')>=0)return;
+  if(out.indexOf(w)<0)out.push(w);});
+ return out;}
+function srcBriefTouches(said,entry){
+ var one=function(w){return w.length>3?w.replace(/s$/,''):w;};
+ var a=srcBriefWords(said).map(one), b=srcBriefWords(entry).map(one);
+ return a.some(function(w){return b.indexOf(w)>=0;});}
+var SRC_BRIEF_PAST=/\b(journal|entry|entries|i (wrote|said|told you|mentioned)|did i (say|tell|write|mention)|do you remember|remember (when|what|that|the|my)|remind me|what do you know|know about me|last time|my past|my history)\b/i;
+function srcBriefAsksPast(said){return SRC_BRIEF_PAST.test(String(said==null?'':said));}
 function srcPersonBrief(o,who,skip){
  o=o||{}; skip=Array.isArray(skip)?skip:[];
  var cl=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text,max||200);};
@@ -40712,7 +40745,9 @@ function srcPersonBrief(o,who,skip){
     the oldest drops, so the figures above them are never the cost. The page
     hands none when the person said no to past entries. */
  var ex=(Array.isArray(o.excerpts)?o.excerpts:[]).filter(function(t){
-   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
+   var x=t&&typeof t==='object'?t.t:t;
+   return typeof x==='string'&&x.trim()&&!(typeof srcSafe==='function'&&srcSafe(x));}).slice(0,3)
+   .map(function(t){return typeof t==='string'?{t:t,d:''}:{t:t.t,d:String(t.d||'')};});
  var parts=[], used=SRC_BRIEF_LEAD.length;
  SRC_BRIEF_ORDER.forEach(function(k){
   if(!P[k]||(k!=='name'&&skip.indexOf(k)>=0))return;
@@ -40739,14 +40774,17 @@ function srcPersonBrief(o,who,skip){
    var stx=shead.trim()+' '+sq.join(' ');
    parts.push({k:'story',w:[],t:stx}); used+=1+stx.length; break;}}
  if(ex.length&&skip.indexOf('recent')<0){
-  var head=' Their latest entries, newest first, in their own words: ', left=SRC_BRIEF_MAX-used-head.length-1;
+  var head=' Older journal entries, newest first, not from this conversation: ', left=SRC_BRIEF_MAX-used-head.length-1;
   for(var n=ex.length;n>0;n--){
-   var each=Math.min(200,Math.floor((left-(n-1)*3)/n)-2);
+   var dates=ex.slice(0,n).reduce(function(a,e){return a+(e.d?e.d.length+3:0);},0);
+   var each=Math.min(200,Math.floor((left-dates-(n-1)*3)/n)-2);
    if(each<40)continue;
-   var q=ex.slice(0,n).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,each)+'\u201d';}).filter(function(x){return x.length>2;});
+   var q=ex.slice(0,n).map(function(e){var c=srcBriefCut(srcModelStrip(e.t,who).text,each);return c?(e.d?'('+e.d+') ':'')+'\u201c'+c+'\u201d':'';}).filter(Boolean);
    if(!q.length)break;
    var tx=head.trim()+' '+q.join(' ');
-   parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
+   /* its words are the entries' own, so a reply that used one is seen by
+      srcBriefSaid and the next turn does not say it again */
+   parts.push({k:'recent',w:srcBriefWords(ex.slice(0,n).map(function(e){return e.t;}).join(' ')),t:tx}); used+=1+tx.length; break;}}
  /* a name alone is not a brief: the server is never sent a line that says
     only who they are */
  if(!parts.some(function(x){return x.k!=='name';}))return null;
@@ -47377,7 +47415,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
