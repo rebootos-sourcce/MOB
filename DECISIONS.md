@@ -10,6 +10,35 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The Body is one figure and seven glowing seats (22 December)
+
+His words, on the glow mock: "All right, the open close. This is good. Let's
+run with it. We'll make our tweaks to it later."
+
+- Built: one figure, dead centre, 85 percent black body on the CQ atmosphere;
+  seven seats on the spine whose glow reads open, mildly, moderately, heavily
+  impaired and blocked from the seat's own pass (`ui/bodyseats.js`); only an
+  open seat breathes; a mark only when impaired; 44 px targets; Front | Back
+  heads the left rail and turns figure and list; Nodes and Charge are one key;
+  the dashed limb rings are gone; Nadis and Meridians are new keys, off.
+- Supersedes the 21 December two-figure Body with seat pills, the eye under
+  the figure and the Charge key. Held by `tests/bodyglow.js`.
+- Team's picks, flagged: the Pain key was not in the picture and is kept, last
+  in the list; saboteurs and masks now open off, as the picture shows.
+- Open: the new reading icons and the stack layer drawing are not in this
+  build (another thread).
+
+## A saved story can be deleted, and its charge comes off with it (22 December)
+
+The owner: "We don't want the wrong thing being recorded, so you're right. Go ahead and add that."
+
+- The Journal's right column lists the person's saved stories under Today, newest first, each with a delete mark (44 px), one confirm step naming what goes, then "Deleted. Put back", the ritual's pattern. There is no history stack.
+- Each commit now keeps on the entry what it moved (`moved`: nine feelings, named addresses, two gate tallies), measured at the commit. Delete subtracts exactly that, stopping at 0 and 10. A record without it still loads.
+- An entry saved before this keeps its charge when deleted, and the confirm step says so. Nothing is worked out again from the words.
+- Releases already run, their receipts, the meter, the hit log, history snapshots and sealed daily summaries stay. Summaries count words and never quote them.
+- The team's pick, open to a ruling: where a release has lowered a feeling since, the whole added amount still comes off, floored at 0, so it can take a little of what other stories added. Taking it exactly would need each release to reduce every earlier entry's `moved` in proportion.
+- `tests/storydelete.js` holds it.
+
 ## CQ pulls a thread one question at a time, without judgment (22 December)
 
 His words, ruled 22 December: "CQ needs to be curious about a person's thread. A thread is a pattern, and sometimes we want to pick on those patterns and see how far that thread goes. CQ should only ask one question at a time, if possible. Maybe a secondary question, but we do not want to tax somebody with too many questions. When you ask me four questions at a time I get overloaded because my brain cannot hold all those questions while pondering the first one. We are not trying to overload a person with friction. We are trying to have a normal conversation. And if we see threads, just like a really good friend, we pull on it without judgment."

@@ -172,8 +172,9 @@ function envStagePaint(r){
  try{
   r=r||computeSeen();
   var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
-  var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2)].join('|'); if(key===ENVBG.key)return; ENVBG.key=key;
-  var o={w:w,h:h,cx:w/2,cy:h*370/764,cq:cq,dq:dq,chaos:'cq',on:1,dpr:dpr,step:6};
+  var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2),S.tab].join('|'); if(key===ENVBG.key)return; ENVBG.key=key;
+  /* the Body's figure is dead centre (owner approval 22 December), and its light is centred on it */
+  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:1,dpr:dpr,step:6};
   var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0);
   st.style.setProperty('--envimg','url('+cv.toDataURL('image/png')+')');
  }catch(e){ENVBG.key='';}}

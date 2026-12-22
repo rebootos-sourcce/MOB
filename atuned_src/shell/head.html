@@ -4697,9 +4697,6 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
    and held the Mark circle to the right edge. They are keys in the left rail
    now (#bmlrail), so without this the circle slid left to fill their place.
    The phone's Turn circle takes the other corner by its own auto margin. */
-.bm-turn{order:0;margin-right:auto}
-.bm-turn[hidden]{display:none}
-.bm-turn>*{pointer-events:auto}
 .bm-ov{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-width:0;flex:1 1 0;order:1}
 .bm-mkb{order:2}
 .bm-mk{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:8px;flex:0 0 auto;order:3}
@@ -5279,15 +5276,13 @@ g.stmk-t{pointer-events:bounding-box}
    fitted view's. */
 .bm-seatp{position:absolute;inset:0;z-index:3;pointer-events:none}
 .bm-seatp[hidden],.bm-seatp.off{display:none}
-.bm-sp{position:absolute;left:var(--bmsx,50%);top:0;transform:translate(-50%,-50%);width:128px;height:24px;box-sizing:border-box;
- display:grid;grid-template-columns:14px 1fr auto;align-items:center;column-gap:6px;padding:0 10px 0 8px;
- border-radius:999px;background:color-mix(in srgb,var(--c) 14%,var(--fb-pillbg));
- border:1px solid color-mix(in srgb,var(--c) 60%,transparent);color:var(--ink);pointer-events:auto;cursor:help}
-.bm-sp svg{width:14px;height:14px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.bm-spn{font-size:11.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bm-spv{font-family:var(--num);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.bm-spv small{font-size:.8em;font-weight:500;color:var(--mid);margin-left:1px}
-.bm-seatp.one .bm-sp{left:auto;right:12px;transform:translateY(-50%)}
+/* the seven seats' targets on the figure's spine: 44 by 44, the seat's mark inside the ring the canvas draws (bmSeatPos) */
+.bm-sp{position:absolute;left:0;top:0;width:44px;height:44px}
+.bm-spb{position:relative;display:block;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:22px;background:none;cursor:pointer;
+ pointer-events:auto;touch-action:manipulation}
+.bm-spb:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
+.bm-spg{position:absolute;left:50%;top:var(--gy,22px);width:var(--gs);height:var(--gs);transform:translate(-50%,-50%);
+ fill:none;stroke:var(--g);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .stmk-ex{display:inline-flex;align-items:center;gap:6px;margin:12px 2px;padding:5px 11px 5px 7px;
  border:1px solid var(--edge-2);border-radius:999px;background:none;color:var(--mid);font:inherit;
  font-size:12px;font-weight:600;cursor:help;align-self:center;min-height:44px}
@@ -14680,26 +14675,39 @@ html body.tab-energy:not(.lshut) #lfold{top:calc(20px + var(--bmt));right:0;opac
 html body.tab-energy:not(.lshut) #lpanel:hover #lfold,html body.tab-energy:not(.lshut) #lfold:focus-visible{opacity:1}
 }
 /* the well */
-html body.tab-energy .bm-sp{width:calc(112px * var(--tk));height:calc(30px * var(--tk));grid-template-columns:auto minmax(0,1fr);column-gap:calc(6px * var(--tk));
- padding:0 calc(12px * var(--tk)) 0 calc(2px * var(--tk));background:rgba(27,31,33,.92);border:1px solid rgba(255,255,255,.14);color:#EEF1F2}
-html body.tab-energy .bm-sp .bm-spr{position:relative;display:flex;align-items:center;justify-content:center;width:calc(26px * var(--tk));height:calc(26px * var(--tk))}
-html body.tab-energy .bm-sp .bm-spa{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);stroke:none;overflow:visible}
-html body.tab-energy .bm-sp .bm-spa circle{fill:none;stroke-width:1.6}
-html body.tab-energy .bm-sp .bm-spa .t{stroke:rgba(255,255,255,.12)}
-html body.tab-energy .bm-sp .bm-spa .v{stroke:var(--c);stroke-width:2;stroke-linecap:round}
-html body.tab-energy .bm-sp .bm-spg{position:relative;width:calc(13px * var(--tk));height:calc(13px * var(--tk));stroke:var(--c);stroke-width:1.8}
-html body.tab-energy .bm-sp .bm-spn{font-size:calc(13px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;color:#EEF1F2}
-html body.tab-energy .bm-well.noseats #bmseatp,html body.tab-energy .pm-well.noseats #bmseatp{display:none}
 html body.tab-energy .pm-well .bm-ctl{position:absolute;bottom:20px;z-index:5;height:44px;border:0;border-radius:999px;background:#FFFFFF;color:#1B1714;
  display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font:500 calc(15px * var(--tk))/20px var(--sans,'Onest',sans-serif);cursor:pointer;
  touch-action:manipulation;transition:background-color 160ms cubic-bezier(.4,0,.2,1),opacity 160ms cubic-bezier(.4,0,.2,1)}
 html body.tab-energy .pm-well .bm-ctl svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk));fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 html body.tab-energy .pm-well .bm-ctl:hover{background:var(--panel)}
 html body.tab-energy .pm-well .bm-ctl:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
-html body.tab-energy .pm-well .bm-eye{left:24px;width:44px}
-html body.tab-energy .pm-well .bm-eye[aria-pressed=false]{opacity:.55}
-html body.tab-energy .pm-well .bm-fit{right:24px;padding:0 18px 0 14px}
+html body.tab-energy .pm-well .bm-fit{left:50%;transform:translateX(-50%);padding:0 18px 0 14px}
+html body.tab-energy .pm-well .bm-fit[data-z="1.0×"]{display:none}
 html body.tab-energy .bm-mk .bm-whole{display:none}
+/* ============================================================
+   THE BODY, OWNER APPROVAL 22 December, the glow mock: one figure dead centre on the CQ's atmosphere, seven seats on its
+   spine (ui/bodyseats.js), Front | Back heading the left rail. Nothing stands over or under the figure but the paint's
+   row while painting.
+   ============================================================ */
+html body.tab-energy .pm-well:not(.pain) .bm-top{display:none}
+html body.tab-energy #emap,html body.tab-energy #emap .pm-well{border-radius:inherit}
+html body.tab-energy [data-bmov=nadi]{--ic:#4E7FB0}html body.tab-energy [data-bmov=mer]{--ic:#3F7F66}
+html body.tab-energy #bmregs.bm-parts{grid-template-columns:minmax(0,1fr)}
+html body.tab-energy #bmregs .bm-ph{display:block;padding:0 0 3px;cursor:default;box-shadow:none}
+.bm-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;box-sizing:border-box;height:52px;padding:4px;border-radius:14px;background:#C9D8E0}
+.bm-seg button{min-width:0;height:44px;border:0;border-radius:10px;background:none;color:#3C5361;font:500 14px/20px var(--sans,'Onest',sans-serif);
+ cursor:pointer;touch-action:manipulation;transition:background-color var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out)}
+.bm-seg button[aria-pressed=true]{background:#1B1714;color:#FFFFFF}
+.bm-seg button:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+#bmdock{display:none}
+@media (max-width:1180px){
+html body.tab-energy #bmdock{display:block}
+html body.tab-energy #bmregs .bm-ph{display:none}
+html body.tab-energy #lcol{order:0}
+html body.tab-energy .mid>.stage{order:-1}
+html body.tab-energy .mid>#bmdock{order:-2}
+}
+@media (max-width:700px){html body.tab-energy #emap .pm-well{min-height:640px}}
 /* =====  THE JOURNAL, round 3 (rules 261 to 266, 284). The Full view, body.tab-story.st-full.  ===== */
 #j3host{display:none}
 body.tab-story.st-full #j3host{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
@@ -14743,6 +14751,20 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 @keyframes j3tag{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-cap.new .j3-chip,.j3-cap.new .j3-tag{animation:none}}
 body.rm .j3-cap.new .j3-chip,body.rm .j3-cap.new .j3-tag{animation:none}
+/* saved stories under today's cards, each with its delete mark */
+.j3-saved{margin-top:12px}
+.j3-old{flex:none;display:flex;flex-direction:column;gap:4px;padding:4px 16px 16px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
+.j3-oh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.j3-when{font-size:13px;line-height:18px;font-weight:500;color:#6F675F}
+.j3-del{flex:none;width:44px;height:44px;margin-right:-12px;border:0;border-radius:50%;background:none;color:#6F675F;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.j3-del:hover,.j3-del:focus-visible{color:#A8332F;background:#F4F1EE}
+.j3-ot{margin:0;font-size:15px;line-height:23px;color:#1B1714;overflow-wrap:anywhere;white-space:pre-wrap}
+.j3-ask{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid #E3E0DC;font-size:14px;line-height:20px;color:#1B1714}
+.j3-yn{display:flex;gap:12px;margin-top:8px}
+.j3-yn .btn,.j3-gone .btn{min-height:44px;min-width:88px}
+.j3-gone{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+/* on a phone the column is short; with a saved story in it, it takes the room to read one */
+@media (max-width:700px){html body.tab-story.st-full #rpanel:has(.j3-old){height:auto!important;min-height:70vh!important}}
 /* the story-capture column, beside the centre in both modes (21 December owner ruling); plate styling, snow, no scrollbar */
 .j3-cols{display:none}
 body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;min-height:0;grid-column:2;grid-row:1;border-radius:20px;overflow:hidden;

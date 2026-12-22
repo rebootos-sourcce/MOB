@@ -1913,10 +1913,13 @@ function stCommit(){
     in particular. The entry is kept; the field is not touched at all, and
     the write below only runs for the branch that found something. */
  if(again){k=last.imprints; bands=last.bands; kept=STV.lastFound;}
+ var moved=null;
  if(k&&!again){
+  var before=storyNow();
   applyStory(ST_TEXT,vkept); applyStoryAddr(ST_TEXT,vkept,placed);
   var counterText=storyTextForCounters(ST_TEXT,vkept);
   verpApply(counterText); leanApply(counterText);
+  moved=storyDiff(before);
   /* THE CHARGE HAS TO REACH THE MIRROR, OR THE NEXT VISIT TAKES IT BACK OUT.
      applyStory writes S and pSave writes the record, and neither writes
      PEOPLE[0], which is the table loadP(0) reads the person's field back out
@@ -1938,6 +1941,8 @@ function stCommit(){
      each, and what the person did next. Never the words of a question. */
   var ent={t:new Date().toISOString(),text:ST_TEXT,
    imprints:k,bands:bands,lex:LEX_VERSION};
+  /* what it moved, so deleting it can take exactly that back */
+  if(moved)ent.moved=moved;
   var asked=srcAsked(SRC_LOG,ST_TEXT.length);
   if(asked.length)ent.asked=asked;
   /* verdicts, what the person answered in the Journal, SK1: a seat key and
