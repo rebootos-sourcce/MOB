@@ -883,6 +883,8 @@ jobs:
           # SOURCE shared rail synthetic browser acceptance; measured 24/24 in canonical 46989531855.
           - { gate: source-insight-conversation, timeout: 20, command: node tests/source-insight-conversation.js }
           - { gate: insightrail, timeout: 20, command: node tests/insightrail.js }
+          # ADDED 22 December, the two-sided Insight, positive first (tests/insight2.js).
+          - { gate: insight2, timeout: 20, command: node tests/insight2.js }
           # ADDED 22 December, the Field finished against its comp (tests/fieldnight.js): layer on state black, no dead row, comp differences.
           - { gate: fieldnight, timeout: 20, command: node tests/fieldnight.js }
           # ADDED 4 December, slice C of the Insight Panel brief: the selection

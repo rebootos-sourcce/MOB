@@ -443,7 +443,10 @@ async function gate(browser,file,ok){
  ok(swipe.got===swipe.want,'PAGER: a swipe left pages forward a screen, a swipe right pages back, a scroll does neither, '+JSON.stringify(swipe));
  const reset=await pg.evaluate(()=>{
   const r=computeSeen(); insPage(2);
-  S.pin=r.sabs[1];runDrill(S.pin);render();
+  /* CHANGED 22 December, owner ruling: two-sided Insight, positive first. A paired saboteur has no paged reading, so
+     the second selection is one that still pages: an unpaired saboteur, else a complex */
+  const before=insSelNow().nm;
+  S.pin=r.sabs.filter(s=>s.nm!==before&&!insPairOf({kind:'sab',nm:s.nm},r,insCtx()))[0]||r.cxs[0];runDrill(S.pin);render();
   return [...document.querySelectorAll('#inspgw .ins-dot')].findIndex(d=>d.getAttribute('aria-current')==='true');});
  ok(reset===0,'PAGER: a new selection starts at the first page, '+reset);
 
@@ -1050,6 +1053,11 @@ async function gate(browser,file,ok){
     const lv=leaves(o); if(!lv.length||lv[0].b===heavy(o))return;
     rootFirst+=lv[0].b==='Root'?1:0;
     S.pin=o; runDrill(o); render();
+    /* CHANGED 22 December, owner ruling: two-sided Insight, positive first. A paired saboteur wears the ARCH18 pair
+       table's seat on the pair (brief call b), not a ring at its charge's seat */
+    const pb=document.querySelector('#insight .ins2');
+    if(pb){const pr=insPairOf({kind:'sab',nm:o.nm},computeSeen(),insCtx()), pg2=varOf(pb.getAttribute('style'),'--c');
+     if(!pr||pg2!==String(seatCol(pr.seat)).toLowerCase())bad.push(p.nm+' pair '+o.nm+' painted '+pg2); return;}
     const id=document.querySelector('#insight .ins-id');
     const got=id?varOf(id.getAttribute('style'),'--c'):'';
     rings++; if(!fits(got,o))bad.push(p.nm+' ring '+o.nm+' painted '+got+' charge in '+heavy(o));});});
@@ -1311,7 +1319,7 @@ const MUT=[
  ['dots-dead','function insPage(n){\n if(!INS_OUT)return;','function insPage(n){\n return;','PAGER: the first page is current'],
  ['no-arrow-keys',"if(e.key==='ArrowRight'){e.preventDefault(); insLat(1);}","",'PAGER: the arrow keys'],
  ['no-swipe','Math.abs(dx)>40&&','Math.abs(dx)>4000&&','PAGER: a swipe left'],
- ['page-kept-across-selections','if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}','INS_KEY=out.id.key;','PAGER: a new selection starts'],
+ ['page-kept-across-selections',"if(out.id.key!==INS_KEY){INS_SIDE='pos'; INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}",'INS_KEY=out.id.key;','PAGER: a new selection starts'],
  ['borrowed-text-in-card',"+'<div class=\"pm-eye\">Addresses</div><div class=\"ad-rows\">'\n  +lv.slice(0,8)","+'<div class=\"pm-eye\">Made of</div><div class=\"ad-rows\">'\n  +lv.slice(0,8)",'CARD: the Selection card holds none'],
  ['decimal-in-identity',"if(obj)fig=fmtPct('chain',obj.w);","if(obj)fig=obj.w.toFixed(1)+'%';",'HEADER: one line'],
  ['decimal-in-chain',"(o?fmtPct('chain',o.w):'');","(o?o.w.toFixed(1)+'%':'');",'PERCENT:'],

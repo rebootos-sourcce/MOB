@@ -157,6 +157,7 @@ BROWSER = {
     'phone390': ('node tests/phone390.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
+    'insight2': ('node tests/insight2.js', 20),
 # the Field finished against the approved comp, 22 December (tests/fieldnight.js): the layer
 # row's black on state, no dead row on the left rail, one check per comp difference fixed.
     'fieldnight': ('node tests/fieldnight.js', 20),
