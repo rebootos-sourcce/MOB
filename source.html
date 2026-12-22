@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v676 07059d93a 2026-12-22 13:33"><head><meta charset="utf-8">
+<html lang="en" data-build="v677 4ab892686 2026-12-22 13:53"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14667,6 +14667,9 @@ html body.tab-energy #bmregs.bm-parts{column-gap:10px}
 html body.tab-energy #bmregs .bm-pv{box-sizing:border-box;background:#DFE8ED;border:1px solid #C9D7DF;border-radius:14px;padding:8px;column-gap:5px;row-gap:5px}
 html body.tab-energy #bmregs .bm-pv+.bm-pv::before{display:none}
 html body.tab-energy #bmregs .bm-ph{box-shadow:none;padding:0 0 3px 2px}
+/* the side labels as the comp draws them: regular, blue grey, the second one against the right edge */
+html body.tab-energy #bmregs .bm-pl{font-weight:400;letter-spacing:0;color:#6C8290;padding:4px 4px 0}
+html body.tab-energy #bmregs .bm-pl.bm-pl2{text-align:right}
 html body.tab-energy #bmregs .bm-pt{position:relative;overflow:hidden;border-radius:8px;
  box-shadow:0 0 0 1px rgba(30,60,80,.06),0 1.5px 0 rgba(30,60,80,.16),0 3px 6px -2px rgba(30,60,80,.22)}
 html body.tab-energy #bmregs .bm-pt.nc,html body.tab-energy #bmregs .bm-pt.nc:hover{background:rgba(255,255,255,.35);box-shadow:none;color:#8FA3AE}
@@ -86152,7 +86155,7 @@ function bmRegBar(){
   var cols=vn==='front'?[['r','Right',1],['l','Left',4]]:[['l','Left',1],['r','Right',4]];
   var sh='';
   cols.forEach(function(c){
-   sh+='<div class="bm-pl" style="grid-row:'+lrow+';grid-column:'+c[2]+' / span 3">'+c[1]+'</div>';
+   sh+='<div class="bm-pl'+(c[2]===4?' bm-pl2':'')+'" style="grid-row:'+lrow+';grid-column:'+c[2]+' / span 3">'+c[1]+'</div>';
    var g='';
    sd.forEach(function(p,j){g+=cell(p,vn,c[0],lrow+1+j,c[2],3);});
    sh+='<div class="bm-pg" role="group" data-bmgrp="'+vn+':'+c[0]+'" aria-label="'+(vn==='back'?'Back':'Front')+', '+(c[0]==='l'?'left':'right')+' side">'+g+'</div>';});
@@ -151939,5 +151942,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011852144"></div>
+<div id="eof" hidden data-len="011852438"></div>
 </body></html>

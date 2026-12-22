@@ -4007,7 +4007,7 @@ function bmRegBar(){
   var cols=vn==='front'?[['r','Right',1],['l','Left',4]]:[['l','Left',1],['r','Right',4]];
   var sh='';
   cols.forEach(function(c){
-   sh+='<div class="bm-pl" style="grid-row:'+lrow+';grid-column:'+c[2]+' / span 3">'+c[1]+'</div>';
+   sh+='<div class="bm-pl'+(c[2]===4?' bm-pl2':'')+'" style="grid-row:'+lrow+';grid-column:'+c[2]+' / span 3">'+c[1]+'</div>';
    var g='';
    sd.forEach(function(p,j){g+=cell(p,vn,c[0],lrow+1+j,c[2],3);});
    sh+='<div class="bm-pg" role="group" data-bmgrp="'+vn+':'+c[0]+'" aria-label="'+(vn==='back'?'Back':'Front')+', '+(c[0]==='l'?'left':'right')+' side">'+g+'</div>';});
