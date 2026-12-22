@@ -265,6 +265,9 @@ BROWSER = {
 # the cloud's half rate during a turn, 20 December (tests/talkheard.js).
     'talkheard': ('node tests/talkheard.js', 20),
     'talkturn': ('node tests/talkturn.js', 20),
+# the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js, tests/hub.js).
+    'hubintent': ('node tests/hubintent.js', 20),
+    'hub': ('node tests/hub.js', 20),
 # the ritual reminder pop-up, accounts-push, 19 November (tests/remind.js).
 # Report only until three green runs.
     'remind': ('node tests/remind.js', 20),
