@@ -1182,7 +1182,9 @@ T.A=T.Rm-RHOMIN;T.wch=.1*T.Rm/1.12;
   spineNow(this);seatState(this);buildH(this);viewState(this);buildCM(this);buildDM(this);
   if(this.ov.heat)drawHeat(this);
   drawBody(this);
-  if(this.ov.torus){
+  /* AVATAR ROUND 3, 22 December: a host that draws the torus itself (the Avatar lens, AVX in ui/avstagefx.js) sets sc.ext, and the
+     scene keeps its state and draws no torus of its own. The Character page is as it was. */
+  if(this.ov.torus&&!this.ext){
    var T=this.mem.T,fr,LB=this.mem.LB,LB2=this.mem.LB2,DB=this.mem.DB;LB.reset();LB2.reset();DB.reset();
    tEff(this,T);fr=loopFrame(this,T);
    drawMeridians(this,T,fr,{M:Math.max(6,Math.round(T.M*this.qk)),P:2,gain:.62,inner:.4,LB:LB,DB:DB,jit:true});drawRays(this,T,fr,{gain:.8,LB:LB,DB:DB,NR:Math.round(40*this.qk)});
