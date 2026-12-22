@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v677 4ab892686 2026-12-22 13:53"><head><meta charset="utf-8">
+<html lang="en" data-build="v678 fd8d99f92 2026-12-22 15:15"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -277,6 +277,7 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     in   for a thing leaving. it does not need to be watched out.
     land for a thing that lands. one overshoot, no ring. */
  --ease-out:cubic-bezier(.22,1,.36,1);
+ --ease-move:cubic-bezier(.4,0,.2,1);
  --ease-in:cubic-bezier(.4,0,1,1);
  --ease-land:cubic-bezier(.34,1.56,.64,1);
  /* hover, press, focus. below about 100ms a change reads as a jump with no
@@ -12116,7 +12117,7 @@ body.booted{--boot-done:1}
    class is removed and the layout read before it is put back. */
 @keyframes tabIn{from{opacity:0;transform:translateY(6px)}
  to{opacity:1;transform:none}}
-.tabin{animation:tabIn var(--t-context) var(--ease-out) both}
+.tabin{animation:tabIn var(--m-open) var(--m-ease-open) both}
 /* PAINT TO SELECT. A region is nearly invisible until it is pointed at, which
    is what makes the figure a surface to paint on rather than a diagram with
    nine boxes drawn on it. The selected one holds a low wash so the person can
@@ -13279,9 +13280,8 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
   width:100%;height:calc(var(--f-hd) + 1px);pointer-events:none}
  .navgoo-svg .ng-track{fill:var(--nav-track)}
  .navgoo-svg .ng-pill,.navgoo-svg .ng-chip,.navgoo-svg .ng-fa,.navgoo-svg .ng-fb,.navgoo-svg .ng-drop,
- .navgoo-svg .ng-shelf{fill:var(--nav-pill)}
- .navgoo-svg .ng-spine{stroke:var(--nav-pill)}
- html>body .app>.top.navgoo .secbar{background:transparent}
+ .navgoo-svg .ng-shelf,.navgoo-svg .ng-neck{fill:var(--nav-pill)}
+  html>body .app>.top.navgoo .secbar{background:transparent}
  html>body .app>.top.navgoo #tabbar{right:auto;width:max-content;padding-left:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
  html>body .app>.top.navgoo .secb,html>body .app>.top.navgoo .qkb,html>body .app>.top.navgoo .tabtop,
  html>body .app>.top.navgoo .secb[aria-pressed=true],html>body .app>.top.navgoo .tabtop[aria-pressed=true]{
@@ -13375,10 +13375,10 @@ body.tab-quick .mid .col{display:none}
 @keyframes relCardOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
 @keyframes relFadeIn{from{opacity:0}}
 @keyframes relFadeOut{to{opacity:0}}
-#rel.rel-enter{animation:relBdIn 240ms ease-out both}
-#rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relCardIn 320ms cubic-bezier(.22,1,.36,1) both}
-#rel.rel-leave{animation:relBdOut 200ms cubic-bezier(.4,0,1,1) both;pointer-events:none}
-#rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut 200ms cubic-bezier(.4,0,1,1) both}
+#rel.rel-enter{animation:relBdIn var(--m-panel) var(--m-ease-open) both}
+#rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relCardIn var(--t-surface) var(--m-ease-open) both}
+#rel.rel-leave{animation:relBdOut var(--m-close) var(--m-ease-close) both;pointer-events:none}
+#rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut var(--m-close) var(--m-ease-close) both}
 @media (prefers-reduced-motion:reduce){
  #rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relFadeIn 320ms ease-out both}
  #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relFadeOut 200ms ease-in both}}
@@ -14738,7 +14738,7 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 .j3-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);font-size:12px;line-height:16px;font-weight:500;color:#57504A}
 .j3-cap.new .j3-chip{animation:j3in .8s cubic-bezier(.65,0,.35,1) both}
 .j3-cap.new .j3-tag{animation:j3tag .3s ease .6s both}
-.j3-cap.gone{opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s}
+.j3-cap.gone{opacity:0;transform:translateX(24px);transition:opacity var(--m-panel) var(--m-ease-close),transform var(--m-panel) var(--m-ease-close)}
 @keyframes j3in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes j3tag{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-cap.new .j3-chip,.j3-cap.new .j3-tag{animation:none}}
@@ -14757,11 +14757,11 @@ body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;m
 body.tab-story.st-full:not(.rshut){--rtrack:clamp(380px,29.5vw,560px)}
 body.tab-story.st-full .st-colb .st-lsb{gap:12px}
 .j3-card{flex:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 12px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
-.j3-card.new{animation:j3card .35s ease both}
+.j3-card.new{animation:j3card var(--m-open) var(--m-ease-open) both}
 @keyframes j3card{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-card.new{animation:none}}
 body.rm .j3-card.new{animation:none}
-.j3-card.gone{opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s}
+.j3-card.gone{opacity:0;transform:translateX(24px);transition:opacity var(--m-panel) var(--m-ease-close),transform var(--m-panel) var(--m-ease-close)}
 .j3-tx{margin:0;font-size:17px;line-height:27px;font-weight:var(--w-text);color:#1B1714;overflow-wrap:anywhere}
 .j3-w{cursor:pointer;border-radius:3px;outline:none}
 .j3-w:focus-visible,.j3-fc:focus-visible,.j3-plus:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
@@ -14787,7 +14787,7 @@ body.tab-story.st-full .st-colb .st-lsbank{flex:1 1 0;width:auto;background:#FFF
 body.tab-story.st-full .st-colb .st-lsbank:disabled,body.tab-story.st-full .st-colb .st-lsbankrow .st-lsbank.btn.pri:disabled{opacity:.4;background:#FFFFFF;color:#1B1714}
 body.tab-story.st-full .st-colb .j3-gen{flex:2 1 0;height:56px;border-radius:14px;border:0;background:#1B1714;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font:500 18px/24px 'Onest',var(--sans),sans-serif;cursor:pointer}
 body.tab-story.st-full .st-colb .j3-gen:disabled{opacity:.4;cursor:default}
-.j3-pop{position:fixed;z-index:9000;width:340px;box-sizing:border-box;padding:14px 16px 16px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px #E3E0DC,0 12px 36px rgba(27,23,20,.18);color:#1B1714;font-family:'Onest',var(--sans),sans-serif;animation:j3pop .15s ease-out both}
+.j3-pop{position:fixed;z-index:9000;width:340px;box-sizing:border-box;padding:14px 16px 16px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px #E3E0DC,0 12px 36px rgba(27,23,20,.18);color:#1B1714;font-family:'Onest',var(--sans),sans-serif;animation:j3pop var(--m-panel) var(--m-ease-open) both}
 @keyframes j3pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-pop{animation:none}}
 .j3-pl{margin:12px 0 7px;font-size:11.5px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6F675F}
@@ -14959,7 +14959,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .r11-sch{background:rgba(255,255,255,.72);border:1px solid rgba(27,23,20,.08);border-radius:14px;box-sizing:border-box}
 #strel .r11-schb{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 12px;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#1B1714;cursor:pointer;border-radius:14px;text-align:left}
 #strel .r11-schb svg{flex:none}
-#strel .r11-chev{margin-left:auto;display:flex;transition:transform 200ms cubic-bezier(.4,0,.2,1)}
+#strel .r11-chev{margin-left:auto;display:flex;transition:transform var(--m-panel) var(--m-ease-open)}
 #strel .r11-sch[data-open="1"] .r11-chev{transform:rotate(180deg)}
 #strel .r11-schp{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
 #strel .r11-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -131865,10 +131865,10 @@ function kbtCss(){
  '.kbx-sh{display:flex;align-items:center;gap:10px;height:30px;padding:0 8px 0 13px;border-radius:8px;font-size:13px;line-height:18px;font-weight:500}',
  '.kbx-sh b{width:8px;height:8px;border-radius:50%;flex:none}',
  '.kbx-sh span{flex:1}',
- '.kbx-cv{margin-left:auto;flex:none;fill:none;stroke:#8A827A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,.7,.2,1);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%)}',
+ '.kbx-cv{margin-left:auto;flex:none;fill:none;stroke:#8A827A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--m-open) var(--m-ease-open);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%)}',
  '.kbx-sh:hover span{color:'+KBX_BLUE+'}',
  '.kbx-s.open .kbx-sh{font-weight:600}.kbx-s.open .kbx-cv{transform:rotate(90deg)}',
- '.kbx-sb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.3,.7,.2,1)}',
+ '.kbx-sb{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--m-open) var(--m-ease-open)}',
  '.kbx-s.open .kbx-sb{grid-template-rows:1fr}',
  '.kbx-sbi{overflow:hidden;min-height:0}',
  '.kbx-g{display:grid;grid-template-columns:1fr;padding:4px 0 8px}',
@@ -134632,7 +134632,10 @@ var NavPour=(function(){
    var lo=0,hi=1,u=t;
    for(var i=0;i<26;i++){u=(lo+hi)/2; if(B(x1,x2,u)<t)lo=u; else hi=u;}
    return B(y1,y2,u);};}
- var E={move:bez(.4,0,.2,1),out:bez(.22,1,.36,1),inn:bez(.4,0,1,1),land:bez(.34,1.56,.64,1),
+ /* the four curves are the sheet's own tokens (shell/head.html), read once */
+ function tok(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).match(/-?[\d.]+/g);
+  return v&&v.length===4?bez(+v[0],+v[1],+v[2],+v[3]):function(t){return cl01(t);};}
+ var E={move:tok('--ease-move'),out:tok('--ease-out'),inn:tok('--ease-in'),land:tok('--ease-land'),
   lin:function(t){return Math.max(0,Math.min(1,t));}};
  function seg(e,t0,t1,f){return f(Math.max(0,Math.min(1,(e-t0)/(t1-t0))));}
  function lerp(a,b,u){return a+(b-a)*u;}
@@ -134651,56 +134654,58 @@ var NavPour=(function(){
    +'<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs>'
    +'<rect class="ng-track" x="0" y="'+TY+'" width="0" height="40" rx="20"/>'
    +'<g filter="url(#navgooF)">'
-   +'<rect class="ng-pill" x="0" y="'+PY+'" width="0" height="32" rx="16"/>'
-   +'<ellipse class="ng-fa" cx="0" cy="'+(PY+30)+'" rx="0" ry="0"/><path class="ng-shelf" d=""/>'
-   +'<path class="ng-spine" d="" fill="none" stroke-width="12" stroke-linecap="round"/>'
-   +'<ellipse class="ng-fb" cx="0" cy="'+(CT+2)+'" rx="0" ry="0"/><circle class="ng-drop" cx="0" cy="'+(CT-6)+'" r="0"/>'
-   +'<rect class="ng-chip" x="0" y="'+CT+'" width="0" height="32" rx="16"/></g>';
+   +capsule('ng-pill')+dot('ng-fa')+'<path class="ng-shelf" d=""/><path class="ng-neck" d="'+neckPath()+'"/>'
+   +dot('ng-fb')+dot('ng-drop')+capsule('ng-chip')+'</g>';
   top.insertBefore(svg,top.firstChild);
-  ['track','pill','fa','shelf','spine','fb','drop','chip'].forEach(function(k){el[k]=svg.querySelector('.ng-'+k);});
+  ['track','pill','fa','shelf','neck','fb','drop','chip'].forEach(function(k){el[k]=svg.querySelector('.ng-'+k);});
+  drawNeck(0,0);capDraw(el.pill,0,0,0,0);capDraw(el.chip,0,0,0,0);
   return true;}
- function drawNeck(a,b,n){
-  if(n<=0.001){el.fa.setAttribute('rx',0);el.fa.setAttribute('ry',0);el.fb.setAttribute('rx',0);el.fb.setAttribute('ry',0);
-   el.shelf.setAttribute('d','');el.spine.setAttribute('d','');el.drop.setAttribute('r',0);return;}
+ /* EVERY MOVING SHAPE MOVES BY TRANSFORM, 22 December (owner: the header's
+    motion was not smooth). Each shape is drawn once, at one size, and a frame
+    writes only transform (and opacity on the words). A pill is two round caps
+    and a middle: under the goo their union is the same capsule. */
+ function capsule(c){return '<g class="'+c+'"><circle r="16"/><circle r="16"/><rect x="0" y="-16" width="1" height="32"/></g>';}
+ function dot(c){return '<circle class="'+c+'" r="10" transform="scale(0)"/>';}
+ function tf(e,x,y,sx,sy){e.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') scale('+sx.toFixed(4)+' '+(sy==null?sx:sy).toFixed(4)+')');}
+ function capDraw(g,x,cy,w,h){var k=g.children,sx=Math.min(w,h)/32,sy=h/32;
+  if(!(w>0&&h>0)){[].forEach.call(k,function(c){c.setAttribute('transform','scale(0)');});return;}
+  tf(k[0],x+16*sx,cy,sx,sy);tf(k[1],x+w-16*sx,cy,sx,sy);tf(k[2],x+16*sx,cy,Math.max(0,w-32*sx),sy);}
+ /* the neck is always upright (its two ends share a centre), so it is one path
+    at full length, about x 0, and it grows by scaling down from its head */
+ function neckPath(){var L=[],R=[],K=36;
+  for(var i=0;i<=K;i++){var u=i/K,v=1-u,y=v*v*v*N0+3*v*v*u*(N0+10*NK)+3*v*u*u*(N1-10*NK)+u*u*u*N1,
+   th=12+10*(Math.pow(1-u,2.5)+Math.pow(u,2.5));
+   L.push((-th/2).toFixed(2)+' '+y.toFixed(2));R.unshift((th/2).toFixed(2)+' '+y.toFixed(2));}
+  return 'M'+L.join('L')+'L'+R.join('L')+'Z';}
+ var shelfD='';
+ function setShelf(d){if(d!==shelfD){shelfD=d;el.shelf.setAttribute('d',d);}}
+ function drawNeck(a,n){
+  if(n<=0.001){[el.fa,el.fb,el.drop,el.neck].forEach(function(e){e.setAttribute('transform','scale(0)');});setShelf('');return;}
+  setShelf('');
   var uA=cl01(n/.25),uS=cl01((n-.15)/.7),uB=cl01((n-.8)/.2);
-  function B3(u){var v=1-u,d=Math.min(18,Math.abs(b-a)*.5+8);
-   var p1=N0+d*1.25*NK,p2=N1-d*1.25*NK;
-   return [v*v*v*a+3*v*v*u*a+3*v*u*u*b+u*u*u*b, v*v*v*N0+3*v*v*u*p1+3*v*u*u*p2+u*u*u*N1];}
-  var L=[],R=[],M=[],K=36,tip=B3(uS);
-  for(var i=0;i<=K;i++){
-   var u=uS*i/K,q=B3(u),q2=B3(Math.min(1,u+.004)),q1=B3(Math.max(0,u-.004));
-   var tx=q2[0]-q1[0],ty=q2[1]-q1[1],tl=Math.hypot(tx,ty)||1,nx=-ty/tl,ny=tx/tl;
-   var th=12+10*(Math.pow(1-u,2.5)*uA+Math.pow(u,2.5)*uB);
-   L.push((q[0]+nx*th/2).toFixed(2)+' '+(q[1]+ny*th/2).toFixed(2));
-   R.unshift((q[0]-nx*th/2).toFixed(2)+' '+(q[1]-ny*th/2).toFixed(2));
-   M.push(q[0].toFixed(2)+' '+q[1].toFixed(2));}
-  el.shelf.setAttribute('d',uS>0?'M'+L.join('L')+'L'+R.join('L')+'Z':'');
-  el.spine.setAttribute('d',uS>0?'M'+M.join('L'):'');
-  var ra=(9*Math.sqrt(uA)).toFixed(2),rb=(8*uB).toFixed(2);
-  el.fa.setAttribute('cx',a.toFixed(2));el.fa.setAttribute('rx',ra);el.fa.setAttribute('ry',ra);
-  el.fb.setAttribute('cx',b.toFixed(2));el.fb.setAttribute('rx',rb);el.fb.setAttribute('ry',rb);
-  if(n<.999&&uS>0){el.drop.setAttribute('cx',tip[0].toFixed(2));el.drop.setAttribute('cy',tip[1].toFixed(2));
-   el.drop.setAttribute('r',(8+2.5*Math.sin(Math.PI*uS)-3*uB).toFixed(2));}
-  else el.drop.setAttribute('r',0);}
+  if(uS>0)el.neck.setAttribute('transform','translate('+a.toFixed(2)+' '+(N0*(1-uS)).toFixed(2)+') scale(1 '+uS.toFixed(4)+')');
+  else el.neck.setAttribute('transform','scale(0)');
+  tf(el.fa,a,PY+30,.9*Math.sqrt(uA));
+  tf(el.fb,a,CT+2,.8*uB);
+  if(n<.999&&uS>0){var v=1-uS,ty=v*v*v*N0+3*v*v*uS*(N0+10*NK)+3*v*uS*uS*(N1-10*NK)+uS*uS*uS*N1;
+   tf(el.drop,a,ty,(8+2.5*Math.sin(Math.PI*uS)-3*uB)/10);}
+  else el.drop.setAttribute('transform','scale(0)');}
  /* one frame. P: px,pw,ph the section pill; n the neck's drawn length; k the
-    tab pill's opening; cl,cr its edges; ch its height; b where the neck lands */
+    tab pill's opening; cl,cr its edges; ch its height */
  function draw(P){
-  if(!(P.pw>0)){el.pill.setAttribute('width',0);el.chip.setAttribute('width',0);drawNeck(0,0,0);return;}
-  var py=PY+(32-P.ph)/2;
-  el.pill.setAttribute('x',P.px.toFixed(2));el.pill.setAttribute('width',P.pw.toFixed(2));
-  el.pill.setAttribute('y',py.toFixed(2));el.pill.setAttribute('height',P.ph.toFixed(2));el.pill.setAttribute('rx',(P.ph/2).toFixed(2));
-  var a=P.c!=null?P.c:P.px+P.pw/2,b=P.b!=null?P.b:a;
+  if(!(P.pw>0)){capDraw(el.pill,0,0,0,0);capDraw(el.chip,0,0,0,0);drawNeck(0,0);return;}
+  capDraw(el.pill,P.px,PY+16,P.pw,P.ph);
+  var a=P.px+P.pw/2;
   var chipOn=P.k>0.001&&P.cr>P.cl;
-  if(P.rest&&chipOn){b=a;
+  if(P.rest&&chipOn){
    /* at rest the neck is the comp's static one: 18 wide, y 39 to 65 */
-   drawNeck(a,b,0);
-   el.shelf.setAttribute('d','M'+(a-9)+' '+(PY+22)+'L'+(a+9)+' '+(PY+22)+'L'+(a+9)+' '+(CT+6)+'L'+(a-9)+' '+(CT+6)+'Z');
-  }else drawNeck(a,b,chipOn?P.n:0);
+   drawNeck(a,0);
+   setShelf('M'+(a-9)+' '+(PY+22)+'L'+(a+9)+' '+(PY+22)+'L'+(a+9)+' '+(CT+6)+'L'+(a-9)+' '+(CT+6)+'Z');
+  }else drawNeck(a,chipOn?P.n:0);
   if(chipOn){
-   var cc=(P.cl+P.cr)/2,cw=18+(P.cr-P.cl-18)*P.k,ch=Math.min(P.ch,18+(P.ch-18)*Math.min(1,P.k*1.15));
-   el.chip.setAttribute('x',(cc-cw/2).toFixed(2));el.chip.setAttribute('width',Math.max(0,cw).toFixed(2));
-   el.chip.setAttribute('y',(CC-ch/2).toFixed(2));el.chip.setAttribute('height',ch.toFixed(2));el.chip.setAttribute('rx',(ch/2).toFixed(2));
-  }else el.chip.setAttribute('width',0);}
+   var cc=(P.cl+P.cr)/2,cw=Math.max(0,18+(P.cr-P.cl-18)*P.k),ch=Math.min(P.ch,18+(P.ch-18)*Math.min(1,P.k*1.15));
+   capDraw(el.chip,cc-cw/2,CC,cw,ch);
+  }else capDraw(el.chip,0,0,0,0);}
 
  /* ---- what is lit, and where ---- */
  function rel(e){var r=e.getBoundingClientRect(),t=top.getBoundingClientRect();return {x:r.left-t.left,w:r.width};}
@@ -134771,10 +134776,14 @@ var NavPour=(function(){
   if(e>=160&&!a.lit){a.lit=true;litTabOnly(B);}}
  function frame(){
   if(!anim)return false;
-  var e=now()-anim.t0;
+  var e=anim.t0===null?0:now()-anim.t0;
   if(anim.kind==='sec')secFrame(e,anim);else tabFrame(e,anim);
-  if(e>=anim.end){settle(anim.B);return false;}
+  if(e>=anim.end){settle(measure());return false;}
   return true;}
+ /* THE CLOCK STARTS ON THE SECOND FRAME. The press that starts a pour also
+    renders the whole new page, 150 to 300 ms of it; a clock started at the
+    press had drained and half travelled before anything reached the screen */
+ function start(a){requestAnimationFrame(function(){requestAnimationFrame(function(){if(anim===a)a.t0=now();});});}
  function loop(){
   if(looping)return; looping=true;
   (function f(){if(document.hidden){looping=false;if(anim)settle(anim.B);return;}
@@ -134811,6 +134820,11 @@ var NavPour=(function(){
  function sync(){
   if(!on)return;
   if(same())return;
+  /* A SECOND REPAINT OF THE SAME PRESS LETS THE POUR RUN. Discover's render
+     calls tabLitPaint again inside setTab, and settling there ended the pour
+     before its first frame: that door never poured at all */
+  if(anim&&anim.B.secEl&&anim.B.tabEl&&anim.B.secEl.getAttribute('aria-pressed')==='true'
+   &&anim.B.tabEl.getAttribute('aria-pressed')==='true'&&top.getAttribute('data-sec')===anim.B.sec)return;
   if(anim){var d=anim.B;settle(d);}
   var B=measure();
   if(!cur){settle(B);return;}
@@ -134819,14 +134833,14 @@ var NavPour=(function(){
   if(RM.matches||!B.sec||!A.sec){settle(B);return;}
   if(B.sec===A.sec){
    if(!B.has||!A.has){settle(B);return;}
-   anim={kind:'tab',t0:now(),A:A,B:B,end:440,lit:false};
-   cur=B;killGhost();loop();return;}
+   anim={kind:'tab',t0:null,A:A,B:B,end:440,lit:false};
+   cur=B;killGhost();start(anim);loop();return;}
   var dir=(B.px+B.pw/2)>=(A.px+A.pw/2)?1:-1;
-  anim={kind:'sec',t0:now(),A:A,B:B,dir:dir,end:820+30*Math.max(0,rowTabs().length-1),swapped:false,lit:false};
+  anim={kind:'sec',t0:null,A:A,B:B,dir:dir,end:820+30*Math.max(0,rowTabs().length-1),swapped:false,lit:false};
   cur=B;
   bar.style.opacity=0;setRow(B.row+28*dir);track();
   if(!A.has&&ghost)killGhost();
-  frame();loop();}
+  frame();start(anim);loop();}
  function relayout(){
   if(!on||anim)return;
   settle(measure());}
@@ -144466,7 +144480,7 @@ function railOpened(){
   if(c.classList.contains('lfold')||c.classList.contains('st-lrail')||!c.offsetParent)return; kids.push(c);});
  kids.forEach(function(c,i){if(!c.animate)return;
   c.animate([{opacity:0,transform:'translateX(-10px)'},{opacity:1,transform:'none'}],
-   {duration:260,delay:Math.min(i,6)*40,easing:RM_OUT,fill:'backwards'});});}
+   {duration:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-open'))||280,delay:Math.min(i,6)*40,easing:RM_OUT,fill:'backwards'});});}
 function railSection(sec,opening){
  if(!opening||rbStill()||!sec)return;
  var items=rmVisible('.sp-row,.sp-hd,.tier1,.ib,.rootb,.sp-map',sec).filter(function(it){return it.el.offsetParent;});
@@ -151942,5 +151956,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011852438"></div>
+<div id="eof" hidden data-len="011853715"></div>
 </body></html>

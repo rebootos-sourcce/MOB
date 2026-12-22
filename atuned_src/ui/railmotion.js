@@ -126,7 +126,7 @@ function railOpened(){
   if(c.classList.contains('lfold')||c.classList.contains('st-lrail')||!c.offsetParent)return; kids.push(c);});
  kids.forEach(function(c,i){if(!c.animate)return;
   c.animate([{opacity:0,transform:'translateX(-10px)'},{opacity:1,transform:'none'}],
-   {duration:260,delay:Math.min(i,6)*40,easing:RM_OUT,fill:'backwards'});});}
+   {duration:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-open'))||280,delay:Math.min(i,6)*40,easing:RM_OUT,fill:'backwards'});});}
 function railSection(sec,opening){
  if(!opening||rbStill()||!sec)return;
  var items=rmVisible('.sp-row,.sp-hd,.tier1,.ib,.rootb,.sp-map',sec).filter(function(it){return it.el.offsetParent;});
