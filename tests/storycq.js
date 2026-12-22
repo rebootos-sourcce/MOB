@@ -672,23 +672,29 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     errs.push(...p0.errs); await p0.cx.close();
   });
 
-  /* ---------- B21: the dome over the seed has no black ring and no highlight, and the nebula is 30 percent down ---------- */
+  /* ---------- B21: the centre circle lies under the seed of life, flat: it is painted with and without the
+     circle and the difference is all the circle does. No shade, no highlight, nothing dimmed. ---------- */
   if (want('B21')) await S('B21', async () => {
-    g('B21 · the dome');
+    g('B21 · the centre circle');
     const p = await open(browser, 1920, 1080, { rm: true });
     for (const nm of ['Sofia', 'Tomas', 'Rosa']) {
       await person(p, nm);
-      const q = await p.evaluate(() => { if (!SrcFace.dome) return null; const r = SrcFace.dome().r * SrcFace.rim().dpr, cv = document.getElementById('srcface'), w = cv.width, h = cv.height, D = cv.getContext('2d').getImageData(0, 0, w, h).data;
-        const L = i => D[i] * .3 + D[i + 1] * .59 + D[i + 2] * .11, A = { edge: [], out: [], hi: [], tl: [], br: [] };
-        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (x + .5 - w / 2) / r, dy = (y + .5 - h / 2) / r, d = Math.hypot(dx, dy), i = (y * w + x) * 4;
-          if (d > .955 && d < .99) A.edge.push(L(i)); if (d > 1.03 && d < 1.10) A.out.push(L(i)); if (Math.hypot(dx + .40, dy + .47) < .13) A.hi.push(L(i)); if (d > .5 && d < .85) { if (dx + dy < -.6) A.tl.push(L(i)); if (dx + dy > .6) A.br.push(L(i)); } }
-        const o = {}; for (const k in A) { A[k].sort((a, b) => a - b); o[k] = A[k][A[k].length >> 1]; } o.k = SrcFace.nebula().k; return o; });
-      ok(!!q && q.edge >= q.out * .7, 'B21: ' + nm + ' the dome has no black ring: its edge is ' + (q && R1(q.edge)) + ' against ' + (q && R1(q.out)) + ' just outside');
-      ok(!!q && q.hi < 130, 'B21: ' + nm + ' no highlight on the dome: ' + (q && R1(q.hi)) + ' where the mock had one');
-      ok(!!q && q.br > q.tl * 1.08, 'B21: ' + nm + ' it has volume by shading: ' + (q && R1(q.tl)) + ' upper left, ' + (q && R1(q.br)) + ' lower right');
-      ok(!!q && q.k === .7, 'B21: ' + nm + ' the nebula is laid at 0.7 of what it was');
+      const q = await p.evaluate(() => { const cv = document.getElementById('srcface'), w = cv.width, h = cv.height, x2 = cv.getContext('2d'), grab = on => { SrcFace.dome(on); return x2.getImageData(0, 0, w, h).data; };
+        const off = grab(false), on = grab(true), r = SrcFace.dome().r * SrcFace.rim().dpr, V = []; let dim = 0, past = 0, n = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot(x + .5 - w / 2, y + .5 - h / 2) / r, i = (y * w + x) * 4; if (d > 1.3) continue;
+          for (let k = 0; k < 3; k++) { const e = on[i + k] - off[i + k]; if (d > 1.03) { if (Math.abs(e) > 3) past++; continue; } if (d > .97) continue; n++; if (e < -3) dim++; if (k === 0 && on[i] < 250) V.push(e); } }
+        V.sort((a, b) => a - b); return { lo: V[V.length * .05 | 0], mid: V[V.length >> 1], hi: V[V.length * .95 | 0], dim, past, n, k: SrcFace.nebula().k }; });
+      ok(q.dim === 0, 'B21: ' + nm + ' the circle dims nothing on the seed of life: ' + q.dim + ' of ' + q.n + ' darker');
+      ok(q.mid >= 6, 'B21: ' + nm + ' the circle is there: it lifts red by ' + q.mid);
+      ok(q.hi - q.lo <= 4, 'B21: ' + nm + ' it is flat, no shading and no highlight: ' + q.lo + ' to ' + q.hi);
+      ok(q.past === 0, 'B21: ' + nm + ' nothing of it past its own edge: ' + q.past);
+      ok(q.k === .7, 'B21: ' + nm + ' the nebula is laid at 0.7 of what it was');
     }
-    errs.push(...p.errs); await p.cx.close();
+    await p.cx.close();
+    const m = await open(browser, 1920, 1080, { rm: false }); await person(m, 'Sofia');
+    const R = []; for (let i = 0; i < 12; i++) { R.push(await m.evaluate(() => SrcFace.dome().r)); await m.waitForTimeout(300); }
+    ok(Math.max(...R) / Math.min(...R) > 1.04, 'B21: the circle still breathes: ' + R1(Math.min(...R)) + ' to ' + R1(Math.max(...R)) + ' px');
+    errs.push(...p.errs, ...m.errs); await m.cx.close();
   });
 
   const real = errs.filter(e => !/net::|Failed to fetch|NetworkError|CORS/.test(e));

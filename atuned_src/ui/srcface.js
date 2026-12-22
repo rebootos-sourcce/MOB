@@ -1476,6 +1476,7 @@
   lx.globalCompositeOperation='source-over';
 
   /* ======== composite, then bloom; only the bloom may bleed past the edge ======== */
+  domeLay(cx,cy,breath,lensE);
   ctx.globalAlpha=1; ctx.globalCompositeOperation='lighter';
   ctx.drawImage(L,0,0,w,h);
   B[0].x.globalCompositeOperation='copy'; B[0].x.drawImage(L,0,0,B[0].c.width,B[0].c.height);
@@ -1497,8 +1498,6 @@
   ctx.globalAlpha=Math.min(1,0.34*bl); ctx.drawImage(B[0].c,0,0,w,h);
   ctx.globalAlpha=Math.min(1,0.45*bl); ctx.drawImage(B[1].c,0,0,w,h);
   ctx.globalAlpha=Math.min(1,0.56*bl); ctx.drawImage(B[2].c,0,0,w,h);
-
-  domeLay(cx,cy,breath,lensE);
 
   /* ---- resolved labels: drawn crisp, after the bloom, and kept inside the face ----
      The file placed each label off its point and pulled it in to the face's
@@ -1642,20 +1641,16 @@
  /* at the top of the scale the still fog is a wide bright bloom, and the two together would lift the black
     past what tests/storycq.js B9 holds; from CQ 75 up the still one steps back and the moving one carries it */
  const nebTop=()=>clamp((cqTo-75)/20,0,1), nebRoom=()=>NEBU.tx?1-.75*nebTop():1;
- /* THE DOME OVER THE SEED OF LIFE, 22 December. The seed stays flat on its disk and never bends; a shallow
-    clear dome over it is seen only by its shading: a little shade on the side the light comes from, a soft
-    lift low on the other side in the centre's own colour, and a faint soft edge. No highlight and no black
-    ring, his words: "That black ring just needs to be a bit more transparent ... And then the highlight.
-    Let's turn that off." */
+ /* THE CENTRE CIRCLE, 22 December. His words: "MOVE the flower of life over the dome, i want the animation
+    of the circle, but not the shading or highlight." So it is one flat tint in the centre's own colour, laid
+    before the seed of life, which draws on top of it. It breathes and swells with the seed (COREPR), and its
+    light rises on the breath. It only adds light, so it can never dim a line. */
+ let DOMEON=true;   // the gates paint once without the circle to read what it lays down
  function domeLay(cx,cy,breath,a){
-  const r=COREPR*2*1.045; if(!(r>4)||!(a>0)) return; const g=ctx, box=q=>{ g.fillStyle=q; g.fillRect(cx-r,cy-r,2*r,2*r); };
-  g.save(); g.beginPath(); g.arc(cx,cy,r,0,TAU); g.clip(); g.globalCompositeOperation='source-over'; g.globalAlpha=a;
-  let q=g.createLinearGradient(cx-r*.6,cy-r*.8,cx+r*.5,cy+r*.7); q.addColorStop(0,'rgba(2,2,6,.30)'); q.addColorStop(.5,'rgba(2,2,6,.08)'); q.addColorStop(1,'rgba(2,2,6,0)'); box(q);
-  q=g.createRadialGradient(cx,cy,r*.62,cx,cy,r); q.addColorStop(0,'rgba(2,2,5,0)'); q.addColorStop(.75,'rgba(2,2,5,.12)'); q.addColorStop(1,'rgba(2,2,5,.20)'); box(q);
-  g.globalCompositeOperation='lighter';
-  const c=mixc(coreGoldKey.split(',').map(Number),[255,238,215],.2), k=.26+.04*breath+.14*actE*attC, lx0=cx-r*.30, ly0=cy-r*.36;
-  q=g.createRadialGradient(lx0,ly0,r*.70,lx0,ly0,r*1.42); q.addColorStop(0,`rgba(${c},0)`); q.addColorStop(.6,`rgba(${c},${k*.55})`); q.addColorStop(1,`rgba(${c},${k})`); box(q);
-  g.restore();
+  const r=COREPR*2*1.045; if(!DOMEON||!(r>4)||!(a>0)) return;
+  const c=mixc(coreGoldKey.split(',').map(Number),[255,238,215],.2);
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*(.13+.03*breath+.10*actE*attC);
+  ctx.fillStyle=`rgb(${c})`; ctx.beginPath(); ctx.arc(cx,cy,r,0,TAU); ctx.fill(); ctx.restore();
  }
  function nebLay(cx,cy,t,a){
   if(!NEBU.tx) return; if(FOG.fade>=1) NEBU.prev=null;
@@ -1725,7 +1720,7 @@
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
   rim:()=>({on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&CQ!=null&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
-  dome:()=>({r:COREPR*2*1.045}),
+  dome:on=>{ if(on!==undefined){ DOMEON=!!on; paint(performance.now()); } return {r:COREPR*2*1.045,on:DOMEON}; },
   nebula:()=>({k:NEB_K, on:!!(NEBU.tx&&FOG.cv&&CQ!=null&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */

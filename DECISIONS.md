@@ -5678,3 +5678,7 @@ need to give full unlimited." No code change.
 ## 22 December: the dome over the seed of life goes in, without the black ring or the highlight
 
 The owner, on the eye light mock: "That black ring just needs to be a bit more transparent. Or if not transparent, just more like the edges of the left and right sides. And then the highlight. Let's turn that off. Drop the nebula intensity down by 30%. And then build it in." Read as the dark ring round the centre piece: the Story page has no side panels, so the left and right sides are the dome's own softer edges. `domeLay` and `NEB_K` in `ui/srcface.js`; `tests/storycq.js` B21 holds it. The seed of life stays flat and unchanged.
+
+## 22 December: the seed of life draws over the centre circle, and the circle is flat
+
+The owner: "MOVE the flower of life over the dome, i want the animation of the circle, but not the shading or highlight." Replaces the shaded dome above. The circle is one flat tint laid under the seed of life; it keeps its breath and its swell, and has no shade, edge or highlight. The nebula and the big disc are unchanged. `domeLay` in `ui/srcface.js`; `tests/storycq.js` B21 holds it.
