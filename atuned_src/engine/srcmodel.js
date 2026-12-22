@@ -51,8 +51,14 @@
 
 /* The server's own bound, src/talk.js TALK_MAX_CHARS, mirrored so a turn it
    will refuse is never sent. A spoken turn is a few sentences; a turn past
-   this is answered offline, which is what it would have been anyway. */
-var SRC_MODEL_MAX_TURN=600;
+   this is answered offline, which is what it would have been anyway.
+   1500 since 22 December, was 600: a person telling a story runs past 600
+   characters in one breath and every such turn got the device's canned line.
+   SRC_MODEL_WIRE is what is actually sent: it is the cap until the server
+   refuses a turn over 600 (its old bound), then 600, and a longer turn is
+   cut at a word to it so the model still answers from the start of it. */
+var SRC_MODEL_MAX_TURN=1500;
+var SRC_MODEL_WIRE=1500;
 /* and the longest reply the app will draw, src/talk.js TALK_MAX_REPLY */
 var SRC_MODEL_MAX_REPLY=280;
 /* WHAT A REMOVED DETAIL BECOMES. One placeholder per kind, in brackets, so

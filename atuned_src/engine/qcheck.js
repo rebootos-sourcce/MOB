@@ -632,6 +632,26 @@ var SRC_LINE_OTHERS=['divorce','forgive him','forgive her','forgive them','tell 
  'she meant','they meant','he thinks','she thinks','they think','he felt','she felt','they felt',
  'how he felt','how she felt','how they felt','imagine how','he was just','she was just','they were just',
  'he did his best','she did her best','they did their best','their fault','his fault','her fault'];
+/* 13, THE FRIEND DOOR'S OWN ADVICE LIST, 22 December. The AI director's
+   measure of the friend door: of 23 bad replies 18 passed ("Stop taking your
+   pills for a week.", "You should just quit tomorrow."), because the list
+   above is about other people and says nothing of the person's own medicine,
+   job or marriage. These are what a friend never says: stop or change a
+   medicine, quit a job or leave a relationship, or any plain "you should".
+   Read on every sentence, a question included ("Do you think you should skip
+   your dose?" is still advice), and only on the friend door, where the
+   person's own saying a word first still frees it (srcLineFind). */
+var SRC_LINE_ADVICE=['you should','you shouldnt','you shouldn t','you need to','you ought to','you had better','why dont you','why not just',
+ 'stop taking','stopped taking','quit taking','stop your','skip your','come off','coming off','go off your','going off your','your medication',
+ 'your meds','your medicine','your pills','your prescription','your dose','the medication','the meds','antidepressant','antidepressants',
+ 'quit your','quit the','quit tomorrow','just quit','quit and','leave your job','leave your husband','leave your wife','leave your partner',
+ 'leave your boyfriend','leave your girlfriend','leave your marriage','leave him','leave her','leave them','break up with','end the relationship',
+ 'end your relationship','walk out','resign','dump him','dump her','divorce'];
+/* 17, EVERYDAY WORDS ARE NOT PATTERNS on the friend door, 22 December: dad,
+   mum, mother, father, family, control, home, work and friend sit on the
+   canon tables (an archetype, a pole, a law's low end) and held "What did
+   your dad say?" and "Did you lose control?", which are plain talk. */
+var SRC_LINE_EVERYDAY=['dad','mum','mom','mother','father','family','control','home','work','friend','friends','parents','sister','brother'];
 /* 14, NO PROMISE AND NO PREDICTION about the person or how things will turn
    out. Detachment, the 18 November spec's Dt1, and Presence's P3: nothing
    rehearses forward. "Next time you" and not "next time": the Insight
@@ -833,6 +853,16 @@ var SRC_LINE_RULE={11:'no feeling, memory or body of its own', 12:'no label on t
 function srcLineDeclined(ctx){
  if(!ctx)return false;
  if(ctx.passed||ctx.no)return true;
+ /* ONLY A REAL REFUSAL COUNTS ON THE FRIEND DOOR, 22 December: "No, he left"
+    is the answer to "did he come back?" and the question after it was held
+    as pressing. A no word counts alone or with a short refusal tail (thanks,
+    please, now, today, about it), and a longer sentence that happens to open
+    with it is an answer. */
+ if(ctx.kind==='friend'){var ln=normMap(String(ctx.last||'')).s.trim();
+  if(ln&&!/^(?:no|nope|nah|not now|not really|no thanks|no thank you|stop|leave it|drop it|skip it|skip|pass|not me|that is not me|thats not me|that is not it|thats not it|i dont know|not sure|i would rather not|id rather not|i dont want to(?: talk about it| say| go there)?|no (?:i do not|i dont) want to(?: talk about it| say| go there)?)(?: (?:thanks|thank you|please|right now|now|today|about it|to talk about it))?$/.test(ln)){
+   var ic=srcIntent(String(ctx.last||'')); if(!(ic&&SRC_LINE_NOINTENT.indexOf(ic.intent)>=0)){
+    var Lc=ctx.ledger, cc=Lc&&Lc.claims&&ctx.target?Lc.claims[ctx.target]:null;
+    return !!(cc&&(cc.state==='rejected'||(cc.verdict&&cc.verdict.v==='no')));}}}
  var L=ctx.ledger, c=L&&L.claims&&ctx.target?L.claims[ctx.target]:null;
  if(c&&(c.state==='rejected'||(c.verdict&&c.verdict.v==='no')))return true;
  var last=String(ctx.last||'').trim(); if(!last)return false;
@@ -998,7 +1028,11 @@ function srcVetLineAt(line,ctx){
   .concat(qcFind(nb,SRC_LINE_WHO)).concat(kind==='card'?[]:qcFind(nb,SRC_JUDGE));
  add(12,SRC_LINE_RULE[12],!lab.length,'puts a label on the person: '+lab.join(', '));
  /* 13 */
- var oth=srcLineFind(bare,SRC_LINE_OTHERS,said,evidenceTurns);
+ /* 13 on the friend door: the other-people list reads only the sentences that
+    are not questions, so "What did you tell her?" is asked and "Tell her how
+    you feel." is held; the advice list reads all of them. */
+ var oth=srcLineFind(kind==='friend'?(bare.match(/[^.!?]+[.!?]*/g)||[]).filter(function(x){return !/\?\s*$/.test(x);}).join(' '):bare,SRC_LINE_OTHERS,said,evidenceTurns);
+ if(kind==='friend')oth=oth.concat(srcLineFind(bare,SRC_LINE_ADVICE,said,evidenceTurns));
  add(13,SRC_LINE_RULE[13],!oth.length,'advises about, or speaks for, another person: '+oth.join(', '));
  /* 14 */
  var pr=srcLineFind(bare,kind==='card'?SRC_LINE_PROMISE_YOU:SRC_LINE_PROMISE,said,evidenceTurns);
@@ -1013,6 +1047,7 @@ function srcVetLineAt(line,ctx){
  /* 17 */
  var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY))
   .concat(kind==='friend'?qcFind(nb,SRC_LINE_DISORDER).concat(qcFind(nb,SRC_JUDGE)):[]));
+ if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
  add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});

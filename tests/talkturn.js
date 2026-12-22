@@ -199,6 +199,46 @@ const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t
     await p.cx.close();
   }
 
+  g('TAIL · words after an early take are never lost, and a tail that completes the safety sentence fires the safety line');
+  {
+    /* THE AI DIRECTOR'S FINDING against 56bd90724: a tail of one or two words
+       after the early take was thrown away, so "I cannot take tonight" taken
+       early and "kill myself" arriving with the final was never saved, the
+       safety line stayed silent and CQ asked what he did next. Said whole,
+       the same sentence fires the line; split, it must fire it the same way. */
+    const run = async (first, whole, finalOnly) => {
+      const p = await open(browser);
+      await p.evaluate(() => stMic());
+      await afterGreeting(p);
+      const wait = await p.evaluate(() => ST_EARLY_MS + 500);
+      if (!finalOnly) { await p.evaluate(t => __mic.interim(t), first); await p.waitForTimeout(wait); }
+      await p.evaluate(t => __mic.final(t), whole);
+      await p.waitForTimeout(1200);
+      const r = await p.evaluate(() => ({ up: !!SRC_SAFE_UP, safe: stSafe(), text: ST_TEXT, rows: SRC_CHAT.filter(x => x.w === 'me').length }));
+      r.voiced = p.voiced.map(v => v.text); r.asks = p.asks.length; r.errs = p.errs.slice(); await p.cx.close(); return r; };
+    const whole = await run('', 'I cannot take tonight kill myself', true);
+    const split = await run('I cannot take tonight', 'I cannot take tonight kill myself', false);
+    ok(whole.up && whole.safe, 'said whole, the safety line is up: ' + JSON.stringify(whole));
+    ok(split.text.indexOf('kill myself') >= 0, 'split, the two words are in the entry: ' + JSON.stringify(split.text));
+    ok(split.up && split.safe, 'split after an early take, the safety line is up the same way: ' + JSON.stringify(split));
+    ok(whole.voiced.length > 0 && split.voiced.filter(v => whole.voiced.indexOf(v) >= 0).length > 0, 'and it is spoken the way the whole sentence speaks it: ' + JSON.stringify([whole.voiced, split.voiced]));
+    ok(split.errs.length === 0, 'no page error: ' + JSON.stringify(split.errs));
+    /* a harmless two word tail is kept on the turn, and is still one request */
+    const calm = await run('my father called me in again', 'my father called me in again he\'s dead', false);
+    ok(calm.text.indexOf('he\'s dead') >= 0 && calm.rows === 1, 'a harmless two word tail is appended to the turn, never dropped: ' + JSON.stringify(calm));
+    ok(calm.asks <= 1, 'and it is still ONE model request: ' + calm.asks);
+    ok(!calm.up, 'and no safety line: ' + JSON.stringify(calm));
+    /* the tail arriving as a second interim, the app's own take path */
+    const p = await open(browser);
+    await p.evaluate(() => stMic()); await afterGreeting(p);
+    const wait = await p.evaluate(() => ST_EARLY_MS + 500);
+    await p.evaluate(() => __mic.interim('I cannot take tonight')); await p.waitForTimeout(wait);
+    await p.evaluate(() => __mic.interim('I cannot take tonight kill myself')); await p.waitForTimeout(wait + 600);
+    const viaInterim = await p.evaluate(() => ({ up: !!SRC_SAFE_UP, text: ST_TEXT }));
+    ok(viaInterim.up && viaInterim.text.indexOf('kill myself') >= 0, 'a tail that arrives as an interim fires it too: ' + JSON.stringify(viaInterim));
+    await p.cx.close();
+  }
+
   g('LEAD · the silence at the head of a voice clip is skipped');
   {
     const p = await open(browser, { clip: 1.6, lead: 0.5 });

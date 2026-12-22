@@ -123,6 +123,8 @@ const nots=[
  [{act:'decline_question'},'move'],[{act:'ask'},'move'],[{act:'brief'},'move'],[{act:'clarify'},'move'],
  [{act:'reject'},'move'],[{act:'complain'},'move'],[{move:'ask',act:'greet'},'move'],[{move:'vent',act:'thanks'},'move'],
  [{text:'   '},'empty'],[{text:'a'.repeat(SRC_MODEL_MAX_TURN+1)},'long']];
+/* 22 December: a story of 601 to 1500 characters goes to the model, where it was answered by the device's canned line */
+ok(SRC_MODEL_MAX_TURN===1500&&srcModelEligible(Object.assign({},base,{text:'a'.repeat(1200)}))==='','a 1200 character turn is eligible: '+srcModelEligible(Object.assign({},base,{text:'a'.repeat(1200)})));
 nots.forEach(([o,why])=>ok(srcModelEligible(Object.assign({},base,o))===why,'should not go, for '+why+': '+JSON.stringify(o)));
 /* the order is the plan's: no yes is the first reason, whatever else is true */
 ok(srcModelEligible(Object.assign({},base,{consent:'',safe:true,capped:true}))==='consent','no yes was not the first reason');
