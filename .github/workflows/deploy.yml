@@ -873,6 +873,9 @@ jobs:
           - { gate: sniffrecall, timeout: 20, command: node tests/sniffrecall.js }
           # the hub's ears, 22 December, headless (tests/hubintent.js); its browser half is gate hub
           - { gate: hubintent, timeout: 20, command: node tests/hubintent.js }
+          # ADDED 22 December, registered after the CQ TDD found both unwired: the person brief in the model request (tests/personbrief.js), and Listen kept sounding with the screen off (tests/listenkeep.js, which cannot lock a real phone).
+          - { gate: personbrief, timeout: 20, command: node tests/personbrief.js }
+          - { gate: listenkeep, timeout: 20, command: node tests/listenkeep.js }
           # ADDED 20 December, the Compass page round 3, one to one with its comp (tests/compass.js).
           - { gate: compass, timeout: 20, command: node tests/compass.js }
           # ADDED 21 December, night QA of the phone and the stuck tooltip (tests/phone390.js).
