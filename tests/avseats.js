@@ -197,30 +197,33 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
  const Q=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t)), vis=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0;
   document.querySelector('[data-avtile="questions"]').click(); await w(200);
-  const o={on:document.querySelector('[data-avtile="questions"]').getAttribute('aria-pressed'), inSlot:!!document.querySelector('#avrail #avqslot #iqbody'),
-   shown:vis(document.getElementById('iqbody')), rows:document.querySelectorAll('#avrail .avr-r').length, sit:document.querySelectorAll('#avrail .avd-one').length};
+  /* CHANGED 22 December, owner ruling: Avatar modes. Refine CQ leaves the rail with only its three tiles, so the intake host and the
+     situations stand in #avcq in the centre, and the rows are hidden (still there) while it is open. */
+  const o={on:document.querySelector('[data-avtile="questions"]').getAttribute('aria-pressed'), inSlot:!!document.querySelector('#avbody #avcq #avqslot #iqbody'),
+   shown:vis(document.getElementById('iqbody')), rows:[...document.querySelectorAll('#avrail .avr-r')].filter(vis).length, sit:document.querySelectorAll('#avrail .avd-one').length};
   /* a repaint while the questions stand must not take them away (round PP) */
   renderAvatar(); await w(150);
-  o.kept=!!document.querySelector('#avrail #avqslot #iqbody')&&vis(document.getElementById('iqbody'));
+  o.kept=!!document.querySelector('#avbody #avcq #avqslot #iqbody')&&vis(document.getElementById('iqbody'));
   document.querySelector('[data-avtile="questions"]').click(); await w(200);
   o.off=document.querySelector('[data-avtile="questions"]').getAttribute('aria-pressed'); o.home=document.getElementById('iqbody').parentNode.id; o.hidden=!vis(document.getElementById('iqbody'));
   o.rowsBack=document.querySelectorAll('#avrail .avr-r').length;
   return o;});
- ok(Q.on==='true'&&Q.inSlot&&Q.shown&&Q.rows===0,'Questions opens the intake questions in the rail where they were, '+JSON.stringify(Q));
+ ok(Q.on==='true'&&Q.inSlot&&Q.shown&&Q.rows===0,'Questions opens the intake questions, now in the centre\'s #avcq (22 December, Avatar modes), '+JSON.stringify(Q));
  ok(Q.kept,'a repaint with the questions open does not take them away');
  ok(Q.off==='false'&&Q.home==='iq'&&Q.hidden&&Q.rowsBack===8,'a second press shuts them, the host goes home and the eight rows come back, '+JSON.stringify([Q.off,Q.home,Q.hidden,Q.rowsBack]));
 
  const B=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t)), vis=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0;
   document.querySelector('[data-avtile="purpose"]').click(); await w(250);
-  const o={sub:AV.sub, avp:!!document.querySelector('#avbody .avp'), lcol:vis(document.getElementById('lcol')), back:document.querySelectorAll('#avbody [data-avsub="purpose"][aria-pressed="true"]').length};
-  document.querySelector('#avbody [data-avsub="purpose"]').click(); await w(250);
+  const o={sub:AV.sub, avp:!!document.querySelector('#avbody .avp'), lcol:vis(document.getElementById('lcol')), back:document.querySelectorAll('#avrail [data-avtile="purpose"][aria-pressed="true"]').length};
+  /* CHANGED 22 December, owner ruling: Avatar modes. The centre carries no Boundary pill any more; the pressed Boundary tile in the left rail is the way back. */
+  document.querySelector('#avrail [data-avtile="purpose"]').click(); await w(250);
   o.sub2=AV.sub; o.rows=document.querySelectorAll('#avrail .avr-r').length; o.lcol2=vis(document.getElementById('lcol'));
   o.on=document.querySelector('[data-avtile="purpose"]').getAttribute('aria-pressed');
   return o;});
  ok(B.sub==='purpose'&&B.avp,'Boundary opens the Boundary view, '+JSON.stringify(B));
  /* CHANGED 21 December, owner ruling: Avatar batch A. "When I click on boundary, the center panel should switch to boundary. This shouldn't change the entire page." The 18 November no-rails ruling is replaced: the left rail stands on Boundary. The pressed Boundary pill in the centre stays as a second way back. */
- ok(B.lcol&&B.back===1,'and the left rail stands on the Boundary view (batch A, replaces the 18 November no-rails ruling), with the pressed Boundary pill in the centre as a way back');
+ ok(B.lcol&&B.back===1,'and the left rail stands on the Boundary view (batch A, replaces the 18 November no-rails ruling), with the pressed Boundary tile in the rail as the way back (22 December, Avatar modes)');
  ok(B.sub2==='becoming'&&B.rows===8&&B.lcol2&&B.on==='false','the way back lands on the Avatar with the rail, '+JSON.stringify([B.sub2,B.rows,B.lcol2,B.on]));
 
  console.log('\n=== what the rail replaced is gone from the build ===');

@@ -100,7 +100,8 @@ require('./net.js').guardBrowser(b);
  console.log('\n=== S3: the purpose map written on the page ===');
  const s3=await p.evaluate(async()=>{
   AV.sub='purpose'; AV.sig=''; renderAvatar();
-  const host=document.getElementById('avbody'), o={};
+  /* CHANGED 22 December, owner ruling: Avatar modes. The Boundary fields stand in the left rail (#avrail) in Boundary mode; the figure stays in #avbody. */
+  const host=document.getElementById('avrail'), o={};
   const put=(sel,v)=>{const f=host.querySelector(sel); f.value=v; f.dispatchEvent(new Event('change'));};
   o.capV=+host.querySelector('[data-avpv="soul"]').maxLength===PUR_VAL_MAX-1;
   ['freedom','wisdom','truth'].forEach((v,i)=>put('[data-avpv="soul"][data-i="'+i+'"]',v));
@@ -119,13 +120,13 @@ require('./net.js').guardBrowser(b);
   await new Promise(r=>setTimeout(r,50));
   o.lines=JSON.stringify(CURP.purpose.sides.partner);
   o.lit=document.querySelectorAll('#avbody .avp-side[data-avside="partner"] .avp-tk.lit').length;
-  o.count=/\b\d+ of (5|30)\b/.test(host.textContent);
+  o.count=/\b\d+ of (5|30)\b/.test(host.textContent+document.getElementById('avbody').textContent);
   o.saved=JSON.parse(STORE.get(PKEY)||'[]');
   o.persisted=Array.isArray(o.saved)?o.saved.some(x=>x&&x.purpose&&x.purpose.soul&&x.purpose.soul[0]==='freedom'):null;
   delete o.saved;
   /* a worked example: what it carries, and nothing that saves */
   loadP(PEOPLE.findIndex(x=>x.nm==='Diane')); setTab(TAB.INTAKE); AV.sub='purpose'; AV.sig=''; renderAvatar();
-  o.exDisabled=[...document.querySelectorAll('#avbody .avp-in')].every(f=>f.disabled);
+  o.exDisabled=[...document.querySelectorAll('#avrail .avp-in')].length>0&&[...document.querySelectorAll('#avrail .avp-in')].every(f=>f.disabled);
   o.exPen=!!document.querySelector('#avbody [data-avidedit],#avbec [data-avidedit]');
   AV.sub='becoming';
   return o;});
