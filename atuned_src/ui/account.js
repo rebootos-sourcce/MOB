@@ -598,7 +598,7 @@ function accPrivacy(){
       so it stays on both branches of the condition rather than only one. */
    (accSynced()?'Held in this browser, and a copy without your name is kept on your account, '
      +'because you turned that on under Account. Your first name goes to CQ so it can say it.'
-    :'Held in this browser. Your stories are not sent to us. Your first '
+    :'Held in this browser. A story leaves it only when you press Release on it while signed in. Your first '
      +'name goes to CQ so it can say it.')
    +' The rest of your profile name is not sent as a separate field. '
    +'Text you send for speech or Help can itself contain identifying details.');
@@ -616,7 +616,7 @@ function accPrivacy(){
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply, with your name taken out '
    +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
-   +'and short excerpts of your last three entries while Use my past entries is on. OpenAI keeps it for up to its stated retention. Feedback, dictation, the voice that reads '
+   +'and short excerpts of your last three entries while Use my past entries is on. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row

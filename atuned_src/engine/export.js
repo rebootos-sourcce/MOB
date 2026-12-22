@@ -561,6 +561,7 @@ if(typeof module!=='undefined'&&module.exports){
      words, CQX item 7, 18 December */
                   SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
                   CQ_SUFF:CQ_SUFF, cqSuff:cqSuff, cqFigure:cqFigure, cqText:cqText,
+  /* written release */ relwBody:relwBody, relwRung:relwRung, relwDose:relwDose, relwTail:relwTail, relwRead:relwRead, relwCount:relwCount, RELW_N:RELW_N, RELW_MAX_STORY:RELW_MAX_STORY,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
 }

@@ -50,7 +50,8 @@ var TALKT_KEY='source.talktiming', TALKT_MAX=20;
 var TALKT_NAMES=['speech ended','request sent','headers','reply taken','line checked','text shown','voice started','voice ended','mic re-armed'];
 function talktNum(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0;}
 function talktRowOk(r){
- return !!r&&Array.isArray(r.t)&&r.t.length===TALKT_NAMES.length&&r.t.every(function(v){return v===null||talktNum(v);});}
+ return !!r&&Array.isArray(r.t)&&r.t.length===TALKT_NAMES.length&&r.t.every(function(v){return v===null||talktNum(v);})&&
+  (r.x===undefined||(Array.isArray(r.x)&&r.x.length===3&&r.x.every(function(v){return v===null||talktNum(v);})));}
 function talktLoad(){
  try{
   var a=JSON.parse(sessionStorage.getItem(TALKT_KEY)||'[]');
@@ -65,9 +66,26 @@ function talktStamps(s){
  var ended=talktNum(s.speechEndEvent)?s.speechEndEvent:s.finalEvent;
  return [ended,s.modelDispatch,s.responseHeaders,s.modelResult,s.lineChecked,s.textShown,s.firstAudio,s.audioEnd,s.listeningReady]
   .map(function(v){return talktNum(v)?Math.round(v*10)/10:null;});}
+/* THREE MORE STAMPS, 22 December (CQ review, step 1), kept beside the nine and
+   not among them so a row filed before this still reads: x is [last word, voice
+   request, first sound]. Last word is the last interim update of his words,
+   which is where his wait begins (the browser's speech end comes after its own
+   silence wait); voice request is when the page asked for the synthesis; first
+   sound is when a listener could first hear something, which is later than the
+   element's playing event by the silence the clip opens with (talktSoundAt). */
+function talktExtra(s){
+ return [s.lastWord,s.ttsRequest,s.firstSound].map(function(v){return talktNum(v)?Math.round(v*10)/10:null;});}
+/* the moment of the first sound, given when the element began (playedAt), the
+   second the clip's own sound starts (lead), how far the element has already
+   played (cur) and now. A clip seeked past its silence has no gap left, and
+   the answer is never before the element began */
+function talktSoundAt(playedAt,lead,cur,now){
+ if(!talktNum(playedAt)||!talktNum(lead)||!talktNum(now))return null;
+ var c=talktNum(cur)?cur:0;
+ return Math.max(playedAt,now+(lead-c)*1000);}
 function talkTimingFiled(sample){
  if(!sample)return;
- TALKT_ROWS.push({t:talktStamps(sample),typed:sample.typed?1:0});
+ TALKT_ROWS.push({t:talktStamps(sample),x:talktExtra(sample),typed:sample.typed?1:0});
  while(TALKT_ROWS.length>TALKT_MAX)TALKT_ROWS.shift();
  talktSave();
  talkTimingSync();}
@@ -80,10 +98,30 @@ function talkTimingOn(){
   if(/[?&]timing=1(?:&|$)/.test(String(location.search||'')))return true;
   return typeof planOwnerOn==='function'&&planOwnerOn()===true;
  }catch(e){return false;}}
-/* the one number he feels, from the last turn that was heard */
+/* THE STAGES, named for the one who has to say where the seconds went. Each is
+   the milliseconds between two stamps and is null where the turn never got to
+   one of them. sentence end is his last word to the browser calling it done,
+   reply is the request out to the reply read, checks is the reply to the
+   voice being asked for, voice request is the asking to the clip playing, and
+   play gap is the clip playing to a sound being heard. */
+function talkTimingStages(r){
+ var t=r.t, x=r.x||[null,null,null];
+ function d(a,b){return a!==null&&b!==null&&b>=a?Math.round(b-a):null;}
+ return [['sentence end',d(x[0],t[0])],['reply',d(t[1],t[3])],['checks',d(t[3],x[1])],['voice request',d(x[1],t[6])],['play gap',d(t[6],x[2])]];}
+/* the stage that held the most of his wait, by name, or '' when none of them
+   was measured */
+function talkTimingSlowest(r){
+ var best='',ms=-1;
+ talkTimingStages(r).forEach(function(s){if(s[1]!==null&&s[1]>ms){ms=s[1];best=s[0];}});
+ return best;}
+/* the one number he feels, from the last turn that was heard: from his last
+   word, not the browser's end of speech, to the first sound, not the playing
+   event, each falling back to the older stamp where the newer was not taken */
 function talkTimingSummary(){
  for(var i=TALKT_ROWS.length-1;i>=0;i--){
-  var t=TALKT_ROWS[i].t;
+  var t=TALKT_ROWS[i].t.slice(), x=TALKT_ROWS[i].x||[null,null,null];
+  if(x[0]!==null&&x[0]<=t[0])t[0]=x[0];
+  if(x[2]!==null&&t[6]!==null&&x[2]>=t[6])t[6]=x[2];
   if(t[0]!==null&&t[6]!==null&&t[6]>=t[0])return 'You finished -> heard answer: '+((t[6]-t[0])/1000).toFixed(1)+' s';
  }
  return 'You finished -> heard answer: none yet';}
@@ -103,7 +141,10 @@ function talkTimingHtml(){
   h+='<tr><td style="padding:2px 6px">'+(i+1)+(r.typed?' typed':'')+'</td>';
   for(var k=1;k<TALKT_NAMES.length;k++)h+='<td style="text-align:right;padding:2px 6px">'+talktCell(r.t,k)+'</td>';
   h+='</tr>';});
- return h+'</tbody></table>';}
+ h+='</tbody></table>';
+ TALKT_ROWS.forEach(function(r,i){
+  h+='<div style="margin-top:4px">'+(i+1)+' '+talkTimingStages(r).filter(function(s){return s[1]!==null;}).map(function(s){return talktEsc(s[0])+' '+s[1];}).join(' · ')+(talkTimingSlowest(r)?' · slowest: '+talktEsc(talkTimingSlowest(r)):'')+'</div>';});
+ return h;}
 /* the panel is made the first time it is wanted and removed when it is not, so
    a page without the flag never holds the element at all */
 function talkTimingSync(){

@@ -269,11 +269,17 @@ BROWSER = {
 # the cloud's half rate during a turn, 20 December (tests/talkheard.js).
     'talkheard': ('node tests/talkheard.js', 20),
     'talkturn': ('node tests/talkturn.js', 20),
+# the CQ lag (tests/talklag.js) and one story as one thread (tests/threadpin.js), 22 December.
+    'talklag': ('node tests/talklag.js', 40),
+    'threadpin': ('node tests/threadpin.js', 20),
 # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js, tests/hub.js).
     'hubintent': ('node tests/hubintent.js', 20),
 # the person brief in the model request (tests/personbrief.js) and Listen kept sounding with the screen off
 # (tests/listenkeep.js), both 22 December, registered 22 December after the CQ TDD found them unwired.
     'personbrief': ('node tests/personbrief.js', 20),
+# the written release, 22 December: the page's half and the ladder gate (tests/releasewrite.js, tests/release-ladder.js).
+    'releasewrite': ('node tests/releasewrite.js', 40),
+    'release-ladder': ('node tests/release-ladder.js', 20),
 # the threads ledger, 22 December (tests/threads.js): where a person left off, offered once a day.
     'threads': ('node tests/threads.js', 20),
     'listenkeep': ('node tests/listenkeep.js', 20),
@@ -301,6 +307,8 @@ BROWSER = {
     'kbrail':        ('node tests/kbrail.js', 40),
 # the Imprints page, approved round 11 (rule 197), 21 December (tests/imprints11.js).
     'imprints11':    ('node tests/imprints11.js', 40),
+# what was released leaves the Imprints plate, 22 December (tests/relflush.js).
+    'relflush':      ('node tests/relflush.js', 60),
 # the law of the week (ui/ritlaw.js), 22 November (tests/ritlaw.js). Wired into
 # deploy.yml's gates-browser matrix the day it landed and left out of this
 # registry, so R2 failed gates-fast on every run from e6314a24 on.
