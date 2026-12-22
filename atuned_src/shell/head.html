@@ -284,6 +284,12 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
  --t-surface:320ms;
  /* a whole tab. the longest thing the product is allowed to take. */
  --t-context:420ms;
+ /* THE AVATAR'S DROPDOWNS AND PANEL SWITCHES, batch A, 21 December, owner: "same interaction styles across our site...
+    ease in and out". The Quick release pop-up's own timing (relCardIn out, relCardOut in: 57de3011a) named once, so the
+    rail's rows, the Insight plate and the centre panel move on the one system. Opens use the house out curve, shuts the
+    house in curve; reduced motion keeps the opacity and drops the travel. */
+ --m-open:280ms; --m-close:200ms; --m-panel:var(--t-element);
+ --m-ease-open:var(--ease-out); --m-ease-close:var(--ease-in);
  /* A READING ARRIVING. The wheel's own entrance numbers, ENTER_SPAN and
     ENTER_STAGGER in ui/wheel.js, on the wheel's own curve, a cubic out, so a
     band on either rail fills on the same beat the wheel assembles on and the
@@ -2984,8 +2990,10 @@ body.lshut .lfold .lf-ch{transform:rotate(180deg)}
    pixel track. The id in :has outweighs every fold state, wherever it sits.
    The fold controls live inside the rails, so they go with them and the
    saved fold state returns untouched with Becoming. */
-body.tab-intake:has(#avbody .avp) .mid{grid-template-columns:minmax(0,1fr)}
-body.tab-intake:has(#avbody .avp) .mid>.col{display:none}
+/* CHANGED 21 December, owner ruling, Avatar batch A: "When I click on boundary, the center panel should switch to
+   boundary. This shouldn't change the entire page." The two rules that took both rails off while Boundary was drawn
+   (body.tab-intake:has(#avbody .avp) .mid and its .col) are gone: Boundary is the centre panel's view and the left menu,
+   the right rail and the top nav stand as they are. */
 /* THE WISDOM SCHOOL HAS NO SIDE COLUMNS EITHER, 21 November, his words on
    the table of laws: "Get rid of the left rail. Keep the right rail, but
    turn that into a summary." Round RB had already ruled both columns shut
@@ -14250,7 +14258,7 @@ html body.tab-intake #lfold{display:none!important}
 .avr-tile:focus-visible,.avr-r:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
 .avr-seats{display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
 /* THE LAYERS, rule 320: under the pinstripe below the head, Energy and Auric side by side, the Energy body a small switch under Energy */
-.avr-lays{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid rgba(27,23,20,.10);padding:12px 0}
+.avr-lays{display:block;border-top:1px solid rgba(27,23,20,.10);padding:12px 0}
 .avr-lays-main{display:contents}
 .avr-lay{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;min-height:44px;margin:0;padding:0 6px;border:0;border-radius:12px;background:#FFFFFF;
  box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;cursor:pointer;font:500 13px/16px var(--sans,inherit)}
@@ -14272,6 +14280,49 @@ html body.tab-intake #lfold{display:none!important}
 .avr-v{display:flex;align-items:center;justify-content:center;width:16px;height:16px;color:#57504A}
 .avr-v svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .avr-open>.avr-r .avr-v svg{transform:rotate(180deg)}
+/* BATCH A, 21 December: one segmented row of three, Energy, Auric, Energy body, on the site's own .seg track */
+.avr-seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:3px;width:100%;box-sizing:border-box}
+.avr-seg .avr-lay{width:auto;min-width:0;height:44px;min-height:44px;padding:0 2px;gap:4px;border-radius:var(--r-xs,9px);background:transparent;box-shadow:none;color:#1B1714;font-weight:500;
+ font-size:12px;line-height:16px;transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
+.avr-seg .avr-lay svg{width:16px;height:16px}
+.avr-seg .avr-lay span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avr-seg .avr-lay:hover:not(.avr-on){background:rgba(27,23,20,.06);box-shadow:none}
+.avr-seg .avr-lay.avr-on,.avr-seg .avr-lay.avr-on:hover{background:#1B1714;color:#FFFFFF;box-shadow:none}
+/* BOUNDARY STANDS ON THE PANEL, not the dark stage ground: its ink is the panel's dark ink (measured, #1B1714 on the
+   slate ground, the title and the figure's names unreadable), the reading surface the 11 December note above names. The
+   ground eases into it (--m-panel). The ease is on this rule only: a transition on every intake stage made the figure
+   lens read the ground mid-fade and paint a black disc behind the figure (measured). */
+body.snow.tab-intake .stage:has(#avbody .avp){background-color:var(--panel);transition:background-color var(--m-panel) var(--m-ease-open)}
+/* a seat's own tags wear the seat's FLOW_MID colour (--c is set by avRailPill from insFlowSw); Whole's stay neutral */
+.avr-p.avr-pc{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#FFFFFF);color:color-mix(in srgb,var(--c) 62%,#1B1714)}
+/* the dropdown opens and shuts on the tokens: height, padding and opacity, the chevron turning with it */
+.avr-bd.avr-in{overflow:hidden;animation:avrOpen var(--m-open) var(--m-ease-open) both}
+.avr-bd.avr-out{overflow:hidden;animation:avrClose var(--m-close) var(--m-ease-close) both}
+@keyframes avrOpen{from{height:0;padding-top:0;padding-bottom:0;opacity:0}to{height:var(--avr-h);opacity:1}}
+@keyframes avrClose{from{height:var(--avr-h);opacity:1}to{height:0;padding-top:0;padding-bottom:0;opacity:0}}
+.avr-flip-o>.avr-r .avr-v svg{animation:avrChevO var(--m-open) var(--m-ease-open) both}
+.avr-flip-c>.avr-r .avr-v svg{animation:avrChevC var(--m-close) var(--m-ease-close) both}
+@keyframes avrChevO{from{transform:rotate(0)}to{transform:rotate(180deg)}}
+@keyframes avrChevC{from{transform:rotate(180deg)}to{transform:rotate(0)}}
+/* the Insight plate crossfades on a change of selection, and the centre panel fades in on a swap */
+html body.tab-intake #rpanel #insight:has(.avs-id){position:relative}
+#insight.avs-xf>.avs-xo{position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:none;overflow:hidden;animation:avsOut var(--m-panel) var(--m-ease-close) both}
+#insight.avs-xf>:not(.avs-xo){animation:avsIn var(--m-panel) var(--m-ease-open) both}
+#avbody>.av.avs-cin{animation:avsIn var(--m-panel) var(--m-ease-open) both}
+@keyframes avsIn{from{opacity:0}to{opacity:1}}
+@keyframes avsOut{from{opacity:1}to{opacity:0}}
+@keyframes avrOpenR{from{opacity:0}to{opacity:1}}
+@keyframes avrCloseR{from{opacity:1}to{opacity:0}}
+/* REDUCED MOTION, owner brief: opacity only. The sheet's standing rule further down (*{animation:none!important}) stills
+   everything, so the three fades the brief keeps are named here with !important to outweigh it; the height, the padding
+   and the chevron's turn stay stilled. */
+@media (prefers-reduced-motion:reduce){
+ .avr-bd.avr-in{animation:avrOpenR var(--m-open) var(--m-ease-open) both!important}
+ .avr-bd.avr-out{animation:avrCloseR var(--m-close) var(--m-ease-close) both!important}
+ .avr-flip-o>.avr-r .avr-v svg,.avr-flip-c>.avr-r .avr-v svg{animation:none!important}
+ #insight.avs-xf>.avs-xo{animation:avsOut var(--m-panel) var(--m-ease-close) both!important}
+ #insight.avs-xf>:not(.avs-xo){animation:avsIn var(--m-panel) var(--m-ease-open) both!important}
+ #avbody>.av.avs-cin{animation:avsIn var(--m-panel) var(--m-ease-open) both!important}}
 .avr-pills{display:flex;flex-wrap:wrap;gap:6px}
 .avr-p{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border:1px solid #D3CFCA;border-radius:999px;background:#FFFFFF;color:#1B1714;
  font:500 12px/16px var(--sans,inherit);white-space:nowrap}

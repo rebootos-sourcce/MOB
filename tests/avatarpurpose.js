@@ -93,10 +93,12 @@ const LAYOUT=()=>{
     return o;},{who,LAYOUT:LAYOUT.toString()});
    ok(s.becoming.l&&s.becoming.r,tag+': Becoming keeps both rails, '+JSON.stringify(s.becoming));
    ok(s.purpose.avp,tag+': the Purpose pill opens Purpose');
-   ok(!s.purpose.l&&!s.purpose.r,tag+': Purpose draws neither rail, '+JSON.stringify(s.purpose));
-   ok(s.purpose.stage>=s.purpose.mid-2,tag+': the centre takes the whole row, stage '+s.purpose.stage+' of '+s.purpose.mid);
+   /* CHANGED 21 December, owner ruling: Avatar batch A. "When I click on boundary, the center panel should switch to boundary. This shouldn't change the entire page." Boundary no longer takes the rails off: both stand, and the centre is the same column Becoming has. */
+   ok(s.purpose.l&&s.purpose.r,tag+': Purpose keeps both rails (batch A, replaces the 18 November no-rails ruling), '+JSON.stringify(s.purpose));
+   ok(Math.abs(s.purpose.stage-s.becoming.stage)<=2,tag+': the centre is the same column Becoming has, stage '+s.purpose.stage+' vs '+s.becoming.stage);
    ok(s.purpose.over<=0,tag+': nothing on Purpose runs off the side, '+s.purpose.over+' px over');
-   ok(!s.shut.l&&!s.shut.r&&s.shut.stage>=s.shut.mid-2,tag+': with both rails folded elsewhere Purpose still takes the row, '+JSON.stringify(s.shut));
+   /* CHANGED 21 December, owner ruling: Avatar batch A (see above): the folds apply to Boundary as they do to Becoming, and nothing runs off the side. */
+   ok(s.shut.stage<=s.shut.mid+2&&s.shut.over<=0,tag+': with both rails folded elsewhere Purpose fits its row, '+JSON.stringify(s.shut));
    ok(s.back.l&&s.back.r&&s.back.sub==='becoming',tag+': Becoming brings both rails back, '+JSON.stringify(s.back));}
 
   console.log('\n=== '+w+': the pill bar, the doors, a stale view ===');

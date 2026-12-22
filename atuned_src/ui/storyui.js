@@ -1003,7 +1003,7 @@ function stRender(){
       view now, where the Simple bar's !show guard used to be the only one a
       person met, so an example offered Bank and refused it at the press. */
    +(STV.chat&&STV.dash?'<div class="st-lsbankrow"><button type="button" class="btn pri st-lsbank" id="stapply"'+(p&&!show?'':' disabled')+(show?' title="An example cannot be banked."':'')+'>'
-    +'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M6 7v11a1 1 0 001 1h10a1 1 0 001-1V7M9 11h6"/></svg><span>Bank</span></button>'
+    +'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M6 7v11a1 1 0 001 1h10a1 1 0 001-1V7M9 11h6"/></svg><span>Imprints</span></button>'
     +(STV.dash?'<button type="button" class="btn pri j3-gen" id="j3gen" disabled aria-disabled="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></svg><span>Generate</span></button>':'')
     +'</div>':'')
    +'</div>'
@@ -2138,7 +2138,7 @@ function stRefresh(){
  var ap=document.getElementById('stapply');
  /* THE WORD DEPENDS ON WHICH #stapply IS IN THE DOCUMENT, 9 November. One
     id, two mutually exclusive places it can render (STV.chat&&STV.dash's
-    own .st-lsbank in the bank row, reading "Bank"; every other state's
+    own .st-lsbank in the bank row, reading "Imprints" (it read Bank until 22 December); every other state's
     arrow button in .st-bar, labelled "Commit", see ui/storyui.js's own
     stRender). This refresh runs on every keystroke, well after either
     render chose its word, and used to reset it to "Commit" unconditionally
@@ -2148,7 +2148,7 @@ function stRefresh(){
   var apn=(ST_PARSED&&ST_PARSED.imprints.length)||0;
   /* THE BANK'S BUTTON IS A WORD AND NOTHING ELSE, so its whole contents
      are that word and the count and there is no child to lose. */
-  if(ap.classList.contains('st-lsbank')){ap.setAttribute('aria-label','Bank'+(apn?', '+apn+' imprints':''));}
+  if(ap.classList.contains('st-lsbank')){ap.setAttribute('aria-label','Imprints'+(apn?', '+apn+' to add':''));}
   /* THE ARROW AND THE BADGE SURVIVED NO KEYSTROKE, 13 November. This read
      ap.textContent='Commit'+count for both buttons, and textContent
      replaces every child node, so each character typed threw away the
