@@ -71,6 +71,12 @@ async function open(browser, caps, bodies) {
   ok(used.indexOf('feel') >= 0 && used.indexOf('last') >= 0, 'a reply that says grief used the feelings part and the release: ' + JSON.stringify(used));
   const b2 = eng.srcPersonBrief(o, who, used);
   ok(b2.text.indexOf('Heaviest feelings') < 0 && b2.text.indexOf('Last release') < 0 && b2.text.indexOf('Lowest laws') >= 0, 'the next turn leaves out what the last used');
+  const ex = eng.srcPersonBrief(Object.assign({}, o, { excerpts: ['I told Marisol I was tired of pretending. '.repeat(8), 'Short one.', 'Third one about the garden.', 'fourth never'] }), who);
+  ok(ex.text.length <= eng.SRC_BRIEF_MAX && /newest first/.test(ex.text) && ex.text.indexOf('Marisol') < 0, 'excerpts ride in the brief, name stripped, under the limit: ' + ex.text.length);
+  ok(ex.text.indexOf('fourth never') < 0 && /Third one/.test(ex.text), 'at most three entries, newest first');
+  const tight = eng.srcPersonBrief(Object.assign({}, big, { excerpts: ['a '.repeat(150), 'b '.repeat(150), 'c '.repeat(150)] }), who);
+  ok(tight.text.length <= eng.SRC_BRIEF_MAX, 'excerpts shrink first when the rest is large: ' + tight.text.length);
+  ok(eng.srcPersonBrief(o, who).text.indexOf('newest first') < 0, 'no excerpts handed in, none sent (the person said no to past entries)');
   ok(eng.srcBriefGround('You let go of shame on Tuesday.', '', b.text), 'a day that is in the brief stands');
   ok(!eng.srcBriefGround('You let go of shame on Thursday.', '', b.text), 'a day not in the brief holds the line');
   ok(!eng.srcBriefGround('Your CQ is 71.', '', b.text) && eng.srcBriefGround('Your CQ is 62.', '', b.text), 'a number not in the brief holds the line');

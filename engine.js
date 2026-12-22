@@ -40172,9 +40172,16 @@ function srcModelFit(t,max){
  return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
 var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
 var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','stack','change','topic'];
+/* 'recent' (the excerpts) is appended after these, below */
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
  return o.length<2?o.join(''):o.slice(0,-1).join(', ')+' and '+o[o.length-1];}
+/* an entry excerpt, cut at a word, no ellipsis, whitespace folded */
+function srcBriefCut(t,max){
+ t=String(t==null?'':t).replace(/\s+/g,' ').trim();
+ if(t.length<=max)return t;
+ var c=t.slice(0,max),i=c.lastIndexOf(' ');
+ return (i>0?c.slice(0,i):c).replace(/[\s,;:.]+$/,'');}
 function srcPersonBrief(o,who,skip){
  o=o||{}; skip=Array.isArray(skip)?skip:[];
  var cl=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text,max||200);};
@@ -40189,19 +40196,36 @@ function srcPersonBrief(o,who,skip){
   t:(feel.length?'Heaviest feelings: '+feel.join(', then ')+(places.length?', mostly at '+srcBriefList(places):''):'Most of the charge sits at '+srcBriefList(places))+'.'};
  var be=cl(o.becoming,100).replace(/[.\s]+$/,''); if(be)P.avatar={w:[be],t:'Avatar: becoming '+be+'.'};
  var mk=cl(o.mask,40); if(mk)P.mask={w:[mk],t:'The mask they wear most is '+mk+'.'};
- var rl=cl(o.releasing,200); if(rl)P.rel={w:[],t:rl.replace(/^First, because /,'Their avatar releases first because ').replace(/\byour\b/g,'their').replace(/[.\s]*$/,'.')};
+ var rl=cl(o.releasing,200); if(rl)P.rel={w:[],t:rl.replace(/^First, because /,'Their avatar releases first because ').replace(/\byour\b/g,'their').replace(/\byou tagged\b/g,'they tagged').replace(/\bwho you are\b/g,'who they are').replace(/[.\s]*$/,'.')};
  var ls=cl(o.lastRelease,80); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
  var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
  var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
+ /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
+    newest first, about 200 characters each, name taken out like everything
+    else, a held (safety) entry never. They go last and shrink first: when the
+    rest leaves less than the three need, each excerpt is cut shorter, then
+    the oldest drops, so the figures above them are never the cost. The page
+    hands none when the person said no to past entries. */
+ var ex=(Array.isArray(o.excerpts)?o.excerpts:[]).filter(function(t){
+   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
  var parts=[], used=SRC_BRIEF_LEAD.length;
  SRC_BRIEF_ORDER.forEach(function(k){
   if(!P[k]||skip.indexOf(k)>=0)return;
   var t=P[k].t;
   if(used+1+t.length>SRC_BRIEF_MAX)return;
   used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
+ if(ex.length&&skip.indexOf('recent')<0){
+  var head=' Their latest entries, newest first, in their own words: ', left=SRC_BRIEF_MAX-used-head.length-1;
+  for(var n=ex.length;n>0;n--){
+   var each=Math.min(200,Math.floor((left-(n-1)*3)/n)-2);
+   if(each<40)continue;
+   var q=ex.slice(0,n).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,each)+'\u201d';}).filter(function(x){return x.length>2;});
+   if(!q.length)break;
+   var tx=head.trim()+' '+q.join(' ');
+   parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
  if(!parts.length)return null;
  return {text:SRC_BRIEF_LEAD+' '+parts.map(function(x){return x.t;}).join(' '), parts:parts, chars:used};}
 /* which parts a reply used: a part is used when the reply says one of its own
