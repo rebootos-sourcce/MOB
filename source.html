@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5196 46d9007f2 2026-12-22 03:27"><head><meta charset="utf-8">
+<html lang="en" data-build="v5199 e9d3d6f6b 2026-12-22 03:58"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -55710,10 +55710,24 @@ function srcModelMonth(ms){var d=new Date(ms); return d.getUTCFullYear()*12+d.ge
    device that has spent its month stops asking and says why, instead of
    sending a turn every time only to be refused. A new month is a new
    budget: what the device remembers about last month says nothing. */
-function srcModelCapped(b,month){
- return !!b&&b.month===month&&typeof b.left==='number'&&b.left<=0;}
-function srcModelBudget(month,left){
- return {month:month, left:Math.max(0,Math.floor(+left||0))};}
+/* A STORED ZERO EXPIRES, AND ONE FROM BEFORE THIS BUILD IS NOT READ. The
+   device used to keep {month, left:0} until the month turned and never ask
+   the server again, so when the server's cap was raised (300 to 1200 per
+   device) everyone who had already hit the old one heard the stock lines
+   until 1 January, which is the robotic voice the owner reported. A zero
+   now holds for ten minutes (SRC_MODEL_ZERO_MS, stamped in `at`), then the
+   next turn is sent as the one probe: refused, it stores a fresh zero with
+   a new stamp; answered, the answer's own count replaces it. `v` is the
+   shape's version, so a zero written before the stamp existed carries no
+   `v` and is ignored outright. `now` is optional so a caller that only
+   asks about the month still gets the month's answer. */
+var SRC_MODEL_BUDGET_V=2, SRC_MODEL_ZERO_MS=600000;
+function srcModelCapped(b,month,now){
+ if(!b||b.v!==SRC_MODEL_BUDGET_V||b.month!==month||typeof b.left!=='number'||b.left>0)return false;
+ if(now==null)return true;
+ return typeof b.at==='number'&&now-b.at>=0&&now-b.at<SRC_MODEL_ZERO_MS;}
+function srcModelBudget(month,left,at){
+ return {v:SRC_MODEL_BUDGET_V, month:month, left:Math.max(0,Math.floor(+left||0)), at:at==null?0:+at};}
 
 /* A YES IS A YES TO A NAMED COMPANY. The consent sentence names who receives
    the words (the server says, GET /v1/talk), and if the owner later moves to
@@ -93121,7 +93135,7 @@ function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SR
 function srcModelStored(){return SRC_MODEL.page||srcModelDefaultGrant(SRC_MODEL.by)||null;}
 function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
 function srcModelCappedNow(){
- return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}
+ return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()),Date.now());}
 function srcModelTell(k,line,why){
  if(SRC_MODEL.told[k])return; SRC_MODEL.told[k]=1;
  /* A FRIEND DOES NOT PRINT ITS PLUMBING, 21 December, the owner's order
@@ -93617,8 +93631,8 @@ function srcModelLand(ticket,mt,r){
     old bound: later turns are cut to it before they go (srcModelAsk) */
  if(!r.ok&&SRC_MODEL_WIRE>600&&String(ticket.sent||'').length>600&&!/^(?:cap|off|provider-changed|cancelled|timeout|net)$/.test(r.code||''))SRC_MODEL_WIRE=600;
  if(!r.ok)srcModelReason(r.code==='invalid_schema'?'invalid_schema':r.code==='cap'?'cap':fail.k);
- if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
- if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
+ if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left,Date.now()));
+ if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0,Date.now())); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
  else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false;SRC_MODEL.state='configured-off';srcModelTell('off',SRC_MODEL_SAY.off);}
  else if(!r.ok&&r.code==='provider-changed'){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
@@ -150157,5 +150171,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011720133"></div>
+<div id="eof" hidden data-len="011721200"></div>
 </body></html>
