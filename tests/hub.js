@@ -195,7 +195,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
   {
     const p = await start(browser);
     const cases = [
-      ['how is my avatar', /^Your avatar (is releasing .+ first\. .+|has nothing queued to release yet\.)$/],
+      ['how is my avatar', /^(The avatar is releasing .+ first\. .+|The avatar has nothing queued to release yet\.)$/],
       ['what is heaviest', /^(Your heaviest is [a-z ]+(\. It is about .+\.|\.)|Nothing .+)$/],
       ['what changed this week', /\S/],
       ['start my ritual', /^(You have no ritual yet\.|Nothing is due today\.|Today is .+\.)$/]];

@@ -49,7 +49,11 @@ function hubNorm(text){
  var again=true;
  while(again){again=false; var m=HUB_FILLER.exec(t); if(m){t=t.slice(m[0].length); again=true;}}
  return t;}
-var HUB_YES=/^(?:yes|yeah|yep|yup|sure|go|begin|start|go ahead|do it|start it|begin it|go on)(?: (?:please|now|begin|start|go|do it))?$/;
+/* THE YES STARTS IT, ruled 22 December, his words: "when you're ready, let's
+   start on your yes." There is no separate Begin step: a clear yes while a
+   release is staged runs it. Ready, I am ready and a bare okay are yeses here
+   and only here, because a release is waiting on them. */
+var HUB_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|ready|i am ready|i'm ready|im ready|go|begin|start|go ahead|do it|start it|begin it|go on)(?: (?:please|now|begin|start|go|do it|ready))?$/;
 var HUB_NO=/^(?:no|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
 var HUB_QR1=/^(?:(?:do|run|start|begin|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?quick release\b\s*(.*)$/;
 var HUB_QR2=/^(?:do|run|start|begin|open|make|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;

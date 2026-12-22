@@ -30,7 +30,8 @@ ok(hubIntent('quick release', {}).arg === '', 'a bare quick release names no sto
 g('begin, only when something is staged');
 const S = { staged: true };
 all('confirm', ['yes', 'Yes.', 'yeah', 'yep', 'yup', 'sure', 'begin', 'start', 'go', 'go ahead', 'do it', 'start it', 'begin it',
-  'yes please', 'yes begin', 'yes go', 'yes start', 'okay go', 'ok begin', 'go on'], S);
+  'ready', 'i am ready', "i'm ready", 'okay', 'ok', 'yes please', 'yes begin', 'yes go', 'yes start', 'okay go', 'ok begin', 'go on'], S);
+['okay', 'ready'].forEach(w => ok(hubIntent(w, {}) === null, 'nothing staged, "' + w + '" is not an intent'));
 all('decline', ['no', 'nope', 'cancel', 'not now', 'stop', 'never mind', 'not yet', 'wait'], S);
 ['yes', 'begin', 'go', 'start', 'do it'].forEach(t => ok(hubIntent(t, {}) === null, 'nothing staged, "' + t + '" is not an intent'));
 ok(hubIntent('yes', undefined) === null, 'no context at all is nothing staged');

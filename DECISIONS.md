@@ -5460,3 +5460,14 @@ only. A returning device still keeps where it left off (`tabKeep`). The `#r=`
 record is applied before the decision, and a later sign in that loads a
 record does not call `tabLandFirst`, so nobody is moved off where they are.
 `tests/landing.js` holds it.
+
+## The hub: CQ runs the product, and a yes starts a release. Ruled 22 December.
+
+His words: "If I never went to any other screen, I could run a release from here, a quick release... from my story dashboard I should be able to control everything in the entire system." And on the start: "when you're ready, let's start on your yes."
+
+- CQ never acts by itself. A fixed list of requests is matched in the person's own words (`engine/hubintent.js`, no model), the app runs the action (`ui/hub.js`), and CQ says a short fixed line about what happened. Spoken and typed requests go through the same door.
+- Reads and moves need no confirmation: show a surface, name the heaviest, say how the avatar stands, say what changed, read today's practice.
+- Two confirmations only. "Start?" runs a release on a clear yes in the very next turn (yes, yeah, ready, I am ready, okay, go, begin, start). There is no separate Begin step. Silence or any other turn means no. "Keep this?" saves, and is not built yet.
+- A worked example is shown the screen and never written.
+- CQ speaks of the avatar in the third person: "the avatar", not "your avatar".
+- The quick release stopping at its ready screen until the yes is the team's pick, flagged here.

@@ -96,10 +96,15 @@ function hubBegin(){
  return relNavClick('relqrgo')?'Starting.':'Begin is not ready. Nothing has started.';}
 function hubAvatar(){
  var q=typeof avQueueAll==='function'?avQueueAll():[];
- if(!q.length)return 'Your avatar has nothing queued to release yet.';
+ if(!q.length)return 'The avatar has nothing queued to release yet.';
+ /* THE AVATAR IS SPOKEN OF IN THE THIRD PERSON, ruled 22 December: CQ says
+    the avatar, never your avatar, and the reason it gives is the avatar's.
+    avWhySay's own words are in the second person for the page, so they are
+    turned here and nowhere else. */
  var n=q[0], why=avWhySay(avWhyNow(n))
-  .replace(/^First, because (.)/,function(m,c){return 'That is because '+c;});
- return 'Your avatar is releasing '+String(n.k).toLowerCase()+' first. '+why;}
+  .replace(/^First, because (.)/,function(m,c){return 'That is because '+c;})
+  .replace(/\byou tagged\b/,'it was tagged').replace(/\byour avatar\b/g,'the avatar').replace(/\bwho you are releasing\b/,'the person being released');
+ return 'The avatar is releasing '+String(n.k).toLowerCase()+' first. '+why;}
 function hubHeaviest(){
  var r=computeSeen(); if(!r||r.unread)return 'Nothing has been entered yet, so nothing is heavy.';
  var top=Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;})
