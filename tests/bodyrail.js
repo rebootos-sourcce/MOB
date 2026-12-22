@@ -32,6 +32,10 @@
           dark with no number and the real weight as the ring, the eye lower left and the zoom lower right, 1.0x at rest
           and its press the way back to the whole body.
 
+   CHANGED 21 December, owner-approved Body menu (bodymenu3 After): BR7 is now the Overlays as a vertical list of rows with
+   switches; BR8's parts are white raised tiles (a reading) or flat (none) with a 3 px charge bar and no pill; BR11 holds the
+   panels (#DFE8ED, 1px #C9D7DF, 14, padding 8, level), two midline buttons to a row, Nodes, Butt, and no percent on a button.
+
    Each assertion reads a rect off the page, none a CSS value typed here. */
 const {chromium}=require('playwright');
 const path=require('path');
@@ -87,9 +91,11 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(m.ptClip.length===0,'BR2: '+tag+'no region word clips: '+m.ptClip.join(', '));
   ok(m.docW<=m.inner.w,'BR2: '+tag+'no sideways page scroll, '+m.docW+' in '+m.inner.w);
   ok(near(m.fs.pt,12*m.tk,.05),'BR3: '+tag+'region word '+m.fs.pt+' is 12 x '+m.tk+' (rule 320: 12 so Low back, Sacrum and Abdomen fit a control panel button)');
-  ok(near(m.fs.rv,11*m.tk,.05),'BR3: '+tag+'region pill '+m.fs.rv+' is 11 x '+m.tk);
+  /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
+  ok(m.fs.rv===null,'BR3: '+tag+'no region button carries a percent pill any more (the charge is a 3 px bar), '+m.fs.rv);
   ok(m.ovPillShown===0,'BR3: '+tag+'no key carries a ring or a count, the comp prints none (rule 7), '+m.ovPillShown+' shown');
-  ok(near(m.fs.nm,12*m.tk,.05),'BR3: '+tag+'overlay name '+m.fs.nm+' is 12 x '+m.tk);
+  /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
+  ok(near(m.fs.nm,13.5*m.tk,.05),'BR3: '+tag+'overlay name '+m.fs.nm+' is 13.5 x '+m.tk+' (a list row, bodymenu3 After)');
   if(W>=1920)ok(near(m.tk,1.07,.001),'BR3: '+tag+'--tk is 1.07 at 1920, '+m.tk);
   ok(m.dots.length>=2,'BR5: '+tag+'the pager has its dots, '+m.dots.length);
   m.dots.forEach((d,i)=>{ok(d.w>=44&&d.h>=44,'BR5: '+tag+'dot '+i+' is '+Math.round(d.w)+'x'+Math.round(d.h)+', 44x44 to press');
@@ -98,10 +104,12 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(near(m.left,16)&&near(m.right,16),'BR1: '+tag+'content stands '+m.left+' from the left and '+m.right+' from the right');
    ok(near(m.tilesTop-m.L.y,16),'BR1: '+tag+'the views row starts '+(m.tilesTop-m.L.y)+' under the rail top');
    ok(m.vrb<=m.hdTop&&m.hdTop<=m.krt,'BR6: '+tag+'the Overlays head stands between the views row and the keys, '+JSON.stringify([m.vrb,m.hdTop,m.krt]));
-   ok(m.kfull.length===4&&m.kfull.every(r=>near(r[0]-m.L.x,16)&&near(m.L.r-r[1],16)),'BR1: '+tag+'the views row and every row of keys run edge to edge of the rail, 4 rows '+JSON.stringify(m.kfull));
+   /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
+   ok(m.kfull.length===10&&m.kfull.every(r=>near(r[0]-m.L.x,16)&&near(m.L.r-r[1],16)),'BR1: '+tag+'the views row and every overlay row (one per overlay, nine) run edge to edge of the rail, 10 rows '+JSON.stringify(m.kfull));
    ok(m.pv.length===2&&near(m.pv[0].x-m.L.x,16)&&near(m.L.r-m.pv[1].r,16),'BR1: '+tag+'the Front and Back panels run edge to edge of the rail, '+JSON.stringify(m.pv.map(r=>[r.x,r.r])));
    if(W>=1920){
-    ok(near(m.bottom,16),'BR1: '+tag+'the last part stands '+m.bottom+' above the rail foot');
+    /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
+    ok(near(m.bottom,25)&&near(m.L.b-Math.max(...m.pv.map(r=>r.b)),16),'BR1: '+tag+'the last part stands '+m.bottom+' above the rail foot (8 padding and 1 border of its panel, then the 16), the panels end 16 above it');
     ok(m.scroll<=1,'BR1: '+tag+'the left rail does not scroll, '+m.scroll+' over');}
    ok(near(m.L.b,m.inner.h-16)&&near(m.rp.b,m.inner.h-16),'BR4: '+tag+'both rails end 16 above the window, '+m.L.b+' and '+m.rp.b+' in '+m.inner.h);
    ok(near(m.L.y,m.rp.y),'BR4: '+tag+'both rails start together, '+m.L.y+' and '+m.rp.y);
@@ -124,15 +132,41 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(v6.names.join('|')==='Nerve paths'&&v6.soon===0&&v6.gone.every(t=>t==='undefined')&&v6.words===0,'BR6: '+tag+'the views row holds Nerve paths alone, and Energy body, Auric field and Toroidal field are off the Body page (no key, no BMOVL entry), '+JSON.stringify([v6.names,v6.soon,v6.gone,v6.words]));
   if(desk)ok(v6.at&&near(v6.at[0],16)&&near(v6.at[1],16)&&near(v6.at[2],16)&&v6.at[3]>=16&&v6.at[4]>=44,'BR6: '+tag+'Nerve paths stands by itself at the top of the rail, the rail\'s full width, 16 in and 16 down, 44 tall or more, above the Overlays head, '+JSON.stringify(v6.at));
   ok(v6.np&&v6.np[0]==='false'&&v6.np[1]==='true'&&v6.np[2]===true&&v6.npBack==='false','BR6: '+tag+'Nerve paths is a real switch, '+JSON.stringify(v6.np));
-  /* BR7, a key: white and a hairline, ink when on, the mark above the name */
-  const v7=await pg.evaluate(()=>{const cs=getComputedStyle;
-   const on=document.querySelector('#bmov .fb-b.on'),off=document.querySelector('#bmov .fb-b:not(.on)');
-   const geo=k=>{const g=k.querySelector('.fb-gl').getBoundingClientRect(),n=k.querySelector('.fb-nm').getBoundingClientRect(),t=k.getBoundingClientRect();
-    return {above:g.bottom<=n.top+1,gx:Math.abs((g.left+g.right)/2-(t.left+t.right)/2),nx:Math.abs((n.left+n.right)/2-(t.left+t.right)/2)};};
-   return {on:{bg:cs(on).backgroundColor,nm:cs(on.querySelector('.fb-nm')).color,g:geo(on)},off:{bg:cs(off).backgroundColor,nm:cs(off.querySelector('.fb-nm')).color,sh:cs(off).boxShadow,g:geo(off)}};});
-  ok(v7.on.bg==='rgb(27, 23, 20)'&&v7.on.nm==='rgb(255, 255, 255)','BR7: '+tag+'a key that is on is solid ink with a white name, '+JSON.stringify([v7.on.bg,v7.on.nm]));
-  ok(v7.off.bg==='rgb(255, 255, 255)'&&v7.off.nm==='rgb(27, 23, 20)'&&/inset/.test(v7.off.sh),'BR7: '+tag+'a key that is off is white with a hairline and an ink name, '+JSON.stringify([v7.off.bg,v7.off.nm,v7.off.sh]));
-  ok([v7.on.g,v7.off.g].every(g=>g.above&&g.gx<=1.5&&g.nx<=1.5),'BR7: '+tag+'the mark stands above the name and both are centred in the key, '+JSON.stringify([v7.on.g,v7.off.g]));
+  /* BR7, an overlay is a list row (bodymenu3 After): the mark in its colour, the name, a switch on the right, one row under the next */
+  /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
+  const v7=await pg.evaluate(()=>{const cs=getComputedStyle,R=e=>e.getBoundingClientRect();
+   const rows=[...document.querySelectorAll('#bmov .fb-b')];
+   const on=rows.find(k=>k.classList.contains('on')),off=rows.find(k=>!k.classList.contains('on'));
+   const geo=k=>{const g=R(k.querySelector('.fb-gl')),n=R(k.querySelector('.fb-nm')),w=R(k.querySelector('.bm-sw')),t=R(k);
+    return {order:g.right<=n.left+1&&n.right<=w.left+1,swRight:Math.abs(t.right-w.right)<=1,h:t.height,ic:cs(k.querySelector('.fb-orb')).opacity,sw:cs(k.querySelector('.bm-sw')).backgroundColor,nm:cs(k.querySelector('.fb-nm')).color,
+     knob:R(k.querySelector('.bm-sw')).left};};
+   const ys=rows.map(k=>R(k).top),xs=rows.map(k=>Math.round(R(k).left));
+   return {n:rows.length,on:geo(on),off:geo(off),stack:ys.every((y,i)=>i===0||y>ys[i-1]+30)&&xs.every(x=>x===xs[0]),sws:rows.filter(k=>k.querySelector('.bm-sw')).length};});
+  ok(v7.n===9&&v7.sws===9&&v7.stack,'BR7: '+tag+'the nine overlays are one vertical list, a row each, every row with a switch, '+JSON.stringify([v7.n,v7.sws,v7.stack]));
+  ok(v7.on.order&&v7.off.order&&v7.on.swRight&&v7.off.swRight&&v7.on.h===34&&v7.off.h===34,'BR7: '+tag+'a row is 34 high: mark, then name, then the switch at the right edge, '+JSON.stringify([v7.on,v7.off]));
+  ok(v7.on.sw==='rgb(22, 24, 29)'&&v7.on.nm==='rgb(22, 24, 29)'&&v7.on.ic==='1','BR7: '+tag+'an overlay that is on has a dark switch track and an ink name, '+JSON.stringify([v7.on.sw,v7.on.nm,v7.on.ic]));
+  ok(v7.off.sw==='rgb(227, 231, 234)'&&v7.off.nm==='rgb(154, 163, 170)'&&parseFloat(v7.off.ic)<.6,'BR7: '+tag+'an overlay that is off has a light grey switch track and a greyed mark and name, '+JSON.stringify([v7.off.sw,v7.off.nm,v7.off.ic]));
+  /* BR11, the Body menu's approved words and panels (bodymenu3 After) */
+  const v11=await pg.evaluate(async()=>{const cs=getComputedStyle,R=e=>e.getBoundingClientRect();
+   const w=t=>new Promise(r=>setTimeout(r,t));
+   const pvs=[...document.querySelectorAll('#bmregs .bm-pv')],fr=pvs[0],bk=pvs[1];
+   const pan=p=>{const c=cs(p);return {bg:c.backgroundColor,bw:c.borderTopWidth,bc:c.borderTopColor,rad:c.borderTopLeftRadius,pad:[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].join(' ')};};
+   const mid=p=>{const rows={};[...p.querySelectorAll('.bm-pt:not([data-bmside])')].forEach(b=>{const k=Math.round(R(b).top);(rows[k]=rows[k]||[]).push(b.querySelector('.bm-ptnm').textContent);});return Object.values(rows).map(r=>r.join('/'));};
+   const ovn=[...document.querySelectorAll('#bmov .fb-nm')].map(e=>e.textContent);
+   const regtxt=[...document.querySelectorAll('#bmregs .bm-pt')].map(b=>b.textContent).join('|');
+   const buttBtn=document.querySelector('#bmregs .bm-pt[data-bmpart="hip"][data-bmpv="back"][data-bmside="r"]');
+   const o1={pf:pan(fr),pb:pan(bk),hf:R(fr).height,hb:R(bk).height,bf:R(fr).bottom,bb:R(bk).bottom,tf:R(fr).top,tb:R(bk).top,midF:mid(fr),midB:mid(bk)};
+   buttBtn.click();await w(500);
+   return {...o1,ovn,regtxt,pct:/%/.test(regtxt),pills:document.querySelectorAll('#bmregs .fb-v').length,
+    butt:buttBtn.querySelector('.bm-ptnm').textContent,ins:(document.querySelector('#rdrill .pm-dn')||{}).textContent||'',
+    bodyHasButtock:/Buttock/.test(document.querySelector('#bmlrail').innerText+((document.querySelector('#rdrill')||{}).innerText||''))};});
+  ok(JSON.stringify(v11.pf)===JSON.stringify(v11.pb)&&v11.pf.bg==='rgb(223, 232, 237)'&&v11.pf.bw==='1px'&&v11.pf.bc==='rgb(201, 215, 223)'&&v11.pf.rad==='14px'&&v11.pf.pad==='8px 8px 8px 8px','BR11: '+tag+'Front and Back each sit on a panel, fill #DFE8ED, 1px #C9D7DF, radius 14, padding 8 on all four sides, '+JSON.stringify([v11.pf,v11.pb]));
+  ok(near(v11.hf,v11.hb,1),'BR11: '+tag+'the Front and Back panels are the same height, '+v11.hf+' and '+v11.hb);
+  if(desk&&W>=1700)ok(near(v11.bf,v11.bb,1)&&near(v11.tf,v11.tb,1),'BR11: '+tag+'the two panels start and end level, '+JSON.stringify([v11.tf,v11.tb,v11.bf,v11.bb]));
+  ok(v11.midF.join('|')==='Head/Neck|Chest/Abdomen'&&v11.midB.join('|')==='Head/Neck|Upper/Mid|Low/Sacrum','BR11: '+tag+'the midline buttons go two to a row, Front Head, Neck / Chest, Abdomen and Back Head, Neck / Upper, Mid / Low, Sacrum, '+JSON.stringify([v11.midF,v11.midB]));
+  ok(v11.ovn.includes('Nodes')&&!v11.ovn.includes('Addresses'),'BR11: '+tag+'the Body menu says Nodes and not Addresses, '+JSON.stringify(v11.ovn));
+  ok(/Butt\|/.test(v11.regtxt+'|')&&!/Buttock/.test(v11.regtxt)&&v11.butt==='Butt'&&/^Butt, right/.test(v11.ins)&&!v11.bodyHasButtock,'BR11: '+tag+'the buttock reads Butt on the button and in the Insight heading, '+JSON.stringify([v11.butt,v11.ins]));
+  ok(!v11.pct&&v11.pills===0,'BR11: '+tag+'no region button prints a percent or carries a pill, '+v11.pills);
   if(desk){
    /* BR9, the well */
    const v9=await pg.evaluate(async()=>{
@@ -173,16 +207,22 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     const pvs=[...document.querySelectorAll('#bmregs .bm-pv')];
     const hd=[...document.querySelectorAll('#bmregs .bm-ph')];
     const ch=cells.find(c=>!c.classList.contains('nc')),nc=cells.find(c=>c.classList.contains('nc'));
-    const pill=ch.querySelector('.fb-v'),cr=R(ch),pr=pill?R(pill):null;
+    const pill=ch.querySelector('.bm-bar'),cr=R(ch),pr=pill?R(pill):null;
+    /* every bar is as wide as its part's real charge: pct('charge', the heaviest address) of the button, or the paint out of ten in Pain */
+    const barBad=[];cells.forEach(c=>{const b=c.querySelector('.bm-bar');if(!b)return;
+     const pt=BMPART.filter(p=>p.k===c.getAttribute('data-bmpart'))[0],vn=c.getAttribute('data-bmpv'),sd=c.getAttribute('data-bmside')||'';
+     const top=bmPartTop(pt,vn,sd),want=top?pct('charge',top.sq):null,got=R(b).width/R(c).width*100;
+     if(want===null||Math.abs(got-want)>1.2||getComputedStyle(b).backgroundColor!==(()=>{const e=document.createElement('i');e.style.color=insFlowSw(top.b);document.body.appendChild(e);const v=getComputedStyle(e).color;e.remove();return v;})()||R(b).height!==3||Math.abs(R(b).left-R(c).left)>1||Math.abs(R(b).bottom-R(c).bottom)>1)barBad.push(c.textContent+' '+got.toFixed(1)+' '+want);});
+    const nBar=cells.filter(c=>c.querySelector('.bm-bar')).length,nRead=cells.filter(c=>!c.classList.contains('nc')).length;
     const grp={};['front:r','front:l','back:r','back:l'].forEach(g=>{const e=document.querySelector('#bmregs [data-bmgrp="'+g+'"]');
      const bs=e?[...e.querySelectorAll('.bm-pt')]:[];const v=g.split(':')[0],s=g.split(':')[1];
      const lab=[...pvs.find(p=>p.getAttribute('data-bmview')===v).querySelectorAll('.bm-pl')].map(l=>({t:l.textContent,x:R(l).left,y:R(l).top}));
      grp[g]={n:bs.length,same:bs.every(b=>b.getAttribute('data-bmside')===s&&b.getAttribute('data-bmpv')===v),
       x:bs.length?Math.min(...bs.map(b=>R(b).left)):null,top:bs.length?Math.min(...bs.map(b=>R(b).top)):null,lab:lab};});
-    return {hd:hd.map(h=>h.textContent.trim()),pv:pvs.map(p=>p.getAttribute('data-bmview')),grp,
+    return {barBad,nBar,nRead,hd:hd.map(h=>h.textContent.trim()),pv:pvs.map(p=>p.getAttribute('data-bmview')),grp,
      icons:cells.filter(c=>c.querySelector('svg')&&cs(c.querySelector('svg')).display!=='none').length,
      ch:{bg:cs(ch).backgroundColor,sh:cs(ch).boxShadow,pill:!!pill,low:pr?pr.bottom>cr.bottom:false,right:pr?Math.abs(pr.right-cr.right)<=6:false,pbg:pill?cs(pill).backgroundColor:null},
-     nc:{bg:cs(nc).backgroundColor,sh:cs(nc).boxShadow,pill:!!nc.querySelector('.fb-v')}};}).catch(e=>({err:String(e.message).slice(0,90)}));
+     nc:{bg:cs(nc).backgroundColor,sh:cs(nc).boxShadow,pill:!!nc.querySelector('.fb-v')||!!nc.querySelector('.bm-bar'),col:cs(nc).color}};}).catch(e=>({err:String(e.message).slice(0,90)}));
    ok(!v8.err,'BR8: '+tag+'the parts can be read, '+(v8.err||''));
    if(!v8.err){
    ok(v8.hd.join('|')==='Front|Back'&&v8.pv.join('|')==='front|back','BR8: '+tag+'Front and Back head their two panels, '+JSON.stringify(v8.hd));
@@ -191,13 +231,16 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(Object.entries(G).every(([k,g])=>g.lab.some(l=>l.t===(k.split(':')[1]==='l'?'Left':'Right')&&near(l.x,g.x,3)&&l.y<g.top)),'BR8: '+tag+'each group is headed by its word, Right or Left, over its own column, '+JSON.stringify(Object.entries(G).map(([k,g])=>[k,g.lab])));
    ok(G['front:r'].x<G['front:l'].x&&G['back:l'].x<G['back:r'].x,'BR8: '+tag+'the columns stand where the sides stand on the drawing: on the front the right is the viewer\'s left, on the back the left is, '+JSON.stringify([G['front:r'].x,G['front:l'].x,G['back:l'].x,G['back:r'].x]));
    ok(v8.icons===0,'BR8: '+tag+'a part is a word and no icon, '+v8.icons+' icons shown');
-   ok(v8.ch.bg==='rgb(255, 255, 255)'&&/inset/.test(v8.ch.sh)&&v8.ch.pill&&v8.ch.low&&v8.ch.right&&v8.ch.pbg!=='rgba(0, 0, 0, 0)','BR8: '+tag+'a part that holds charge is a white tile with its charge pill at the lower right, '+JSON.stringify(v8.ch));
-   ok(v8.nc.bg==='rgb(255, 255, 255)'&&/inset/.test(v8.nc.sh)&&!v8.nc.pill,'BR8: '+tag+'a part that holds nothing is still a white tile with a hairline and no pill (rule 320: every part a real button), '+JSON.stringify(v8.nc));
+   /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
+   ok(v8.ch.bg==='rgb(255, 255, 255)'&&v8.ch.sh==='rgba(30, 60, 80, 0.06) 0px 0px 0px 1px, rgba(30, 60, 80, 0.16) 0px 1.5px 0px 0px, rgba(30, 60, 80, 0.22) 0px 3px 6px -2px'&&v8.ch.pill&&v8.ch.pbg!=='rgba(0, 0, 0, 0)','BR8: '+tag+'a part that holds charge is a white raised tile with a 3 px bar along its inside bottom edge, '+JSON.stringify(v8.ch));
+   ok(v8.nBar===v8.nRead&&v8.nBar>0&&v8.barBad.length===0,'BR8: '+tag+'every part with a reading has a bar, from the left, 3 high, as wide as its real charge, in its seat\'s chakra colour (insFlowSw), '+v8.nBar+' bars, '+v8.nRead+' readings, '+JSON.stringify(v8.barBad.slice(0,3)));
+   /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
+   ok(v8.nc.bg==='rgba(255, 255, 255, 0.35)'&&v8.nc.sh==='none'&&v8.nc.col==='rgb(143, 163, 174)'&&!v8.nc.pill,'BR8: '+tag+'a part that holds nothing is flat, 35 percent white, #8FA3AE, with no bar (rule 320: still a real button), '+JSON.stringify(v8.nc));
    await pg.evaluate(()=>{const c=document.querySelector('#bmregs .bm-pt:not(.nc)');c.click();});
    await pg.waitForTimeout(600);
    const v8b=await pg.evaluate(()=>{const c=document.querySelector('#bmregs .bm-pt.on');const cs=getComputedStyle;
-    return c?{bg:cs(c).backgroundColor,col:cs(c.querySelector('.bm-ptnm')).color,pill:!!c.querySelector('.fb-v')}:null;});
-   ok(v8b&&v8b.bg==='rgb(27, 23, 20)'&&v8b.col==='rgb(255, 255, 255)'&&v8b.pill,'BR8: '+tag+'a part that is pressed is solid ink with a white word and its charge pill, '+JSON.stringify(v8b));
+    return c?{bg:cs(c).backgroundColor,col:cs(c.querySelector('.bm-ptnm')).color,pill:!!c.querySelector('.bm-bar')}:null;});
+   ok(v8b&&v8b.bg==='rgb(27, 23, 20)'&&v8b.col==='rgb(255, 255, 255)'&&v8b.pill,'BR8: '+tag+'a part that is pressed is solid ink with a white word and its charge bar, '+JSON.stringify(v8b));
    }
   }
   /* BR10, every part is a real button that presses the real selection, at every width */

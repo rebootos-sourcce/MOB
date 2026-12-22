@@ -1447,7 +1447,9 @@ const BMPARTS=true;
 /* A REGION'S NAME AS A PERSON READS IT. The table keeps "Back of head" as
    its key, because the route and pain tables are keyed on it, but the set
    it stands in already says which side it is, so on the screen it is "Head". */
-function bmNm(nm){return String(nm||'').replace(/^Back of (\w)/,function(m,c){return c.toUpperCase();});}
+/* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the buttock reads "Butt" wherever a person sees it. Display text
+   only: the region's own key, its routes and its pain table keep "Buttock". */
+function bmNm(nm){return String(nm||'').replace(/^Back of (\w)/,function(m,c){return c.toUpperCase();}).replace(/^Buttock$/,'Butt');}
 /* THE ADDRESSES NOBODY HAS MEASURED, WHERE STANDARD ANATOMY PUTS THEM.
    Proposed on 27 September (FW, proto/fw/pages/fetters.html, each row sourced
    there) and drawn by the prototype he approved exactly as a measured place
@@ -3970,11 +3972,15 @@ function bmRegBar(){
   var pv=regs.reduce(function(m,q){return Math.max(m,q.val||0);},0), top=(r&&!r.unread)?bmPartTop(pt,vn,s):null;
   var sw=s?(s==='l'?', left':', right'):'';
   var t=bmPartName(pt,vn)+sw+(vn==='back'?', back':', front');
+  /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the percent pill is gone from the button. In its
+     place a 3 pixel bar along the inside bottom edge, from the left, as wide as the pill's own number (pct, the figure
+     fmtPct prints) and in the chakra colour of the seat the pill took (insFlowSw, FLOW_MID). In Pain the bar is the
+     paint, pv out of ten, in the Sacral colour, as the pill's number was. No number is printed on the button. */
   var pill='', say='';
-  if(pain){if(pv){pill='<span class="fb-v" style="--c:'+seatCol('Sacral')+'">'+pv+'</span>';
+  if(pain){if(pv){pill='<i class="bm-bar" style="--c:'+insFlowSw('Sacral')+';--w:'+(pv*10)+'%" data-bmw="'+(pv*10)+'"></i>';
     say=', painted '+pv;}}
-  else if(top){var fp=fmtPct('charge',top.sq);
-   pill='<span class="fb-v" style="--c:'+seatCol(top.b)+'">'+fp+'</span>';
+  else if(top){var fp=fmtPct('charge',top.sq), wp=pct('charge',top.sq);
+   pill='<i class="bm-bar" style="--c:'+insFlowSw(top.b)+';--w:'+wp+'%" data-bmw="'+wp+'"></i>';
    say=', charge '+fp;}
   var tip=u('charge')+(pain?(pv?' Pain you painted here, at '+pv+'.':' Nothing painted here.')
    :(top?' The heaviest address here, '+(/_Unnamed$/.test(top.k)?'an address with no name yet':top.k)
@@ -3991,17 +3997,21 @@ function bmRegBar(){
   var sd=BMPART.filter(function(p){return (vn==='back'?p.b:p.f)&&sided(p,vn);});
   /* the midline block is two rows on both faces, the front's four in twos and the back's six in threes, so the two panels
      stand level row for row */
-  var per=Math.ceil(mid.length/2), span=6/per, ph='';
+  /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the midline buttons go two to a row on both faces
+     (the back's six are Head, Neck / Upper, Mid / Low, Sacrum, three rows), so the sided rows start under the
+     label row, which sits under the last midline row. The front's two midline rows and ten sided rows and the back's
+     three and nine make twelve button rows each, so the two panels end level. */
+  var per=2, span=3, ph='', mrows=Math.ceil(mid.length/2), lrow=2+mrows;
   mid.forEach(function(p,i){ph+=cell(p,vn,'',2+Math.floor(i/per),(i%per)*span+1,span);});
   /* the person's right is the viewer's left on the front, and the viewer's right on the back */
   var cols=vn==='front'?[['r','Right',1],['l','Left',4]]:[['l','Left',1],['r','Right',4]];
   var sh='';
   cols.forEach(function(c){
-   sh+='<div class="bm-pl" style="grid-row:4;grid-column:'+c[2]+' / span 3">'+c[1]+'</div>';
+   sh+='<div class="bm-pl" style="grid-row:'+lrow+';grid-column:'+c[2]+' / span 3">'+c[1]+'</div>';
    var g='';
-   sd.forEach(function(p,j){g+=cell(p,vn,c[0],5+j,c[2],3);});
+   sd.forEach(function(p,j){g+=cell(p,vn,c[0],lrow+1+j,c[2],3);});
    sh+='<div class="bm-pg" role="group" data-bmgrp="'+vn+':'+c[0]+'" aria-label="'+(vn==='back'?'Back':'Front')+', '+(c[0]==='l'?'left':'right')+' side">'+g+'</div>';});
-  h+='<div class="bm-pv" role="group" data-bmview="'+vn+'" aria-label="'+(vn==='back'?'Back':'Front')+'">'+head(vn)
+  h+='<div class="bm-pv" role="group" data-bmview="'+vn+'" style="--bm-mr:'+mrows+';--bm-sr:'+sd.length+'" aria-label="'+(vn==='back'?'Back':'Front')+'">'+head(vn)
    +'<div class="bm-pg" role="group" data-bmgrp="'+vn+':mid" aria-label="'+(vn==='back'?'Back':'Front')+', midline">'+ph+'</div>'+sh+'</div>';});
  el.innerHTML=h; el.setAttribute('data-sig',sig);
  el.querySelectorAll('[data-bmpart]').forEach(function(b){
@@ -4081,7 +4091,8 @@ var BMVIEWS=[{k:'views',nm:'The views',ls:['npath']}];
 /* THE NERVE PATHS, 18 December: "energy body connections", the team's pick on the no blockers ruling. It stood alone
    under the square of nine so the square held; it starts off. Now the fourth key of the views row (BMVIEWS). */
 var BMOVL={
- addr:{nm:FB_BYK.addresses.nm,ic:FB_BYK.addresses.ic,tip:FB_BYK.addresses.tip},
+ addr:{nm:'Nodes',/* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the Body's menu says Nodes where the Field says Addresses */
+  ic:FB_BYK.addresses.ic,tip:FB_BYK.addresses.tip},
  masks:{nm:'Masks',ic:'M4 7.5h16v4.5a8 8 0 01-16 0zM8.2 11.4h2.6M13.2 11.4h2.6',
   tip:'The masks, as dots on the figure that fill in as each one carries weight.'},
  /* two rings, one inside the other, the way a heat map's contours close on
@@ -4153,6 +4164,9 @@ function bmOvBuild(bar){
   c.setAttribute('role','group');c.setAttribute('aria-label',gp.nm);
   gp.ls.forEach(function(k){var L=BMOVL[k],b=fbOrb({nm:L.nm,ic:L.ic,tip:L.tip,val:!L.soon,label:true});
    b.style.pointerEvents='auto';
+   /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): one row per overlay, the mark, the name and a
+      switch on the right. The switch is a span in the key, drawn by the sheet from the key's own aria-pressed. */
+   if(host.id==='bmov'){b.classList.add('bm-ovrow');b.insertAdjacentHTML('beforeend','<span class="bm-sw" aria-hidden="true"></span>');}
    if(L.soon){
     /* a view the Body does not draw yet: a key that says so and does nothing, never pressed (see BMVIEWS) */
     b.setAttribute('data-bmsoon',k);b.setAttribute('aria-disabled','true');b.classList.add('soon');

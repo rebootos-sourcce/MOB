@@ -738,7 +738,8 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
  ok(bar.groups.join('|')==='The body:addr+heat+pain|The cover:flow+sab+cx|The ladder:hy+sup+masks',
   '29 November: three rows of three, the body, what covers it, and the ladder climbing to Super complexes; round 5 of the Body (design-body-4) moves Nerve paths up to the views row, so it is no longer a fourth group here, '+bar.groups.join(' | '));
  ok(bar.orbs===bar.want&&bar.want===9&&bar.tips===0,'the Field\'s circles, one per key, Super complexes added (Nerve paths is in the views row since round 5), every one with a tooltip, '+bar.orbs+' circles, '+bar.tips+' without');
- ok(bar.cols===3&&bar.rows.every(n=>n===1)&&bar.nmH.every(h=>h>=14&&h<=32),'lined up: three columns, each row on one top, every name one or two lines (round 5 names take their own height), '
+ /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
+ ok(bar.cols===1&&bar.rows.every(n=>n===3)&&bar.nmH.every(h=>h>=14&&h<=32),'lined up: one column (a vertical list of rows, bodymenu3 After), each group three rows each on its own top, every name one line, '
   +JSON.stringify({cols:bar.cols,rows:bar.rows,nameHeights:bar.nmH}));
  ok(!!bar.gl&&bar.gl===bar.supGl,'Super complexes wears the ring in a ring the Insight rail heads them with, one concept one mark');
  ok(bar.on==='addr,heat,sab,masks','it opens on what the figure drew before the bar, and the charge as heat, got '+bar.on);
@@ -875,7 +876,7 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
    else{if(bs.length===2&&R(bx(bs[0]).top)!==R(bx(bs[1]).top))o.level.push(pt.k+':'+vn);
     bs.forEach(e=>{if(R(bx(e).width)<44||R(bx(e).height)<MINH)o.size.push(pt.k+':'+vn);});}}));
   const pvs=[...rg.querySelectorAll('.bm-pv')], p0=pvs[0]&&bx(pvs[0]), p1=pvs[1]&&bx(pvs[1]);
-  o.rule=p0&&p1?[pvs.length,window.innerWidth>=1700?R(p1.left-p0.right):14,R(p0.width)===R(p1.width)]:null;
+  o.rule=p0&&p1?[pvs.length,window.innerWidth>=1700?R(p1.left-p0.right):10,R(p0.width)===R(p1.width)]:null;
   /* THE WORD UNDER EVERY ICON, ONE LINE, 1 December. bmPtLabel (ui/map.js)
      is already down to one short word per part; the check here is that the
      browser agrees. A label taller than one line's own height, or wider
@@ -890,10 +891,12 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   o.sep=[getComputedStyle(rg).borderTopWidth,R(rgr.top-ovr.bottom),R(parseFloat(getComputedStyle(rg).paddingTop))];
   o.pillBad=[]; o.pills=0;
   rg.querySelectorAll('.bm-pt').forEach(b=>{const pt=BMPART.find(p=>p.k===b.getAttribute('data-bmpart')), vn=b.getAttribute('data-bmpv');
-   const top=bmPartTop(pt,vn,b.getAttribute('data-bmside')||undefined), pill=b.querySelector('.fb-v');
+   /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the pill is a 3 px bar, its width the pill's own number */
+   const top=bmPartTop(pt,vn,b.getAttribute('data-bmside')||undefined), pill=b.querySelector('.bm-bar');
+   if(b.querySelector('.fb-v'))o.pillBad.push('pill '+pt.k);
    if(pill)o.pills++;
-   if(top?(!pill||pill.textContent!==fmtPct('charge',top.sq)):!!pill)o.pillBad.push(pt.k+':'+vn+':'+(pill?pill.textContent:'none'));
-   if(pill&&/^(–|0%?)$/.test(pill.textContent))o.pillBad.push('empty '+pt.k);});
+   if(top?(!pill||+pill.getAttribute('data-bmw')!==pct('charge',top.sq)):!!pill)o.pillBad.push(pt.k+':'+vn+':'+(pill?pill.getAttribute('data-bmw'):'none'));
+   if(pill&&!+pill.getAttribute('data-bmw'))o.pillBad.push('empty '+pt.k);});
   /* a press on a part opens it, as the shelves' did */
   const kn=rg.querySelector('.bm-pt[data-bmpart="knee"][data-bmpv="front"][data-bmside="r"]'); kn.click(); await w();
   o.open=[bmPickKey(),document.getElementById('rdrill').style.display!=='none',
@@ -953,9 +956,11 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   +JSON.stringify({slots:lm.slots,level:lm.level}));
  ok(lm.size.length===0,'every part is a button at least 44 wide and, on a desk, 28 tall (rule 320: thirteen rows of buttons and the Overlays keys share the 944 of the rail at 1920 with no scroll, so the 44 pitch is held at 1180 and under), '+JSON.stringify(lm.size));
  ok(lm.lblBad.length===0,'the word under every part icon is one line and fits the tile that holds it, '+JSON.stringify(lm.lblBad));
- ok(lm.rule&&lm.rule[0]===2&&lm.rule[1]===14&&lm.rule[2],'Front and Back stand side by side, equal width and 14 apart, '+JSON.stringify(lm.rule));
+ /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
+ ok(lm.rule&&lm.rule[0]===2&&lm.rule[1]===10&&lm.rule[2],'Front and Back stand side by side, equal width and 10 apart, '+JSON.stringify(lm.rule));
  ok(lm.sep[0]==='0px'&&lm.sep[1]>=16,'round 5: no rule under the overlay keys (the comp draws none); the parts start at least sixteen below them, '+JSON.stringify(lm.sep));
- ok(lm.pills>0&&lm.pillBad.length===0,'a part wears a pill exactly where its region carries charge, with the region\'s own heaviest address, and never an empty one, '
+ /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
+ ok(lm.pills>0&&lm.pillBad.length===0,'a part wears a charge bar (no pill) exactly where its region carries charge, as wide as the region\'s own heaviest address, and never an empty one, '
   +lm.pills+' pills, '+JSON.stringify(lm.pillBad));
  ok(lm.open[0]==='front:Knee:r'&&lm.open[1]&&lm.open[2]==='true','pressing the right Knee opens that knee in Selection and lights its button, '+JSON.stringify(lm.open));
  {const [both,dropB,none]=lm.br3;
