@@ -184,6 +184,9 @@ ui/letgopacks.js
 ui/record.js
 ui/games.js
 ui/panels.js
+ui/introaudio.js
+ui/introfilm.js
+ui/intro.js
 ui/navpour.js
 ui/keep.js
 ui/auth.js
