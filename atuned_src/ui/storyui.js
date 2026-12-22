@@ -4077,10 +4077,19 @@ var SRC_GOOD_SAID={};
    line a turn over the length cap fell back to, so a long story got the one
    sentence the rest of the page is built to avoid. Three plain lines took its
    place in each list, none of them a stock opener. */
-var SRC_WARM_ASK=['Ugh, okay. What happened?','Okay, I’m with you. What happened next?','Wow. What was that like?','Oof. What’s going on?','I’m here. What happened?','That’s a lot. Want to tell me about it?'];
-var SRC_WARM_HEARD=['Ugh.','Wow, okay.','Okay, I’m with you.','Oof.','I’m here.','That’s a lot.'];
+/* NEITHER WARM POOL SAYS THE SPACE'S WORDS, 22 December. SRC_SPACE is "I’m here." and srcAskStepsAside reads an ask as
+   already said when any said line contains it, so a warm "I’m here." or "I’m here. What happened?" made the Space never
+   come once the questions ran out (and srcCuriousIn read it as the Space too). Measured: forty turns about one seat
+   after a warm "I’m here." never said the Space. */
+var SRC_WARM_ASK=['Ugh, okay. What happened?','Okay, I’m with you. What happened next?','Wow. What was that like?','Oof. What’s going on?','I’m right here. What happened?','That’s a lot. Want to tell me about it?'];
+var SRC_WARM_HEARD=['Ugh.','Wow, okay.','Okay, I’m with you.','Oof.','I’m right here.','That’s a lot.'];
 function srcWarmLead(said,noAsk){
  var u=srcLatestUserTurn(), long=!!u&&String(u.t||'').split(/\s+/).filter(Boolean).length>8;
+ /* never two questions running, 22 December: a warm lead that asks gives way to one that does not when the reply
+    before the person's latest turn asked (a model question or the device's own) */
+ var lastMe=SRC_CHAT.indexOf(u), pq=null;
+ for(var i=(lastMe<0?SRC_CHAT.length:lastMe)-1;i>=0;i--){if(SRC_CHAT[i].w==='src'){pq=SRC_CHAT[i];break;}}
+ if(pq&&/\?/.test(pq.q||''))noAsk=true;
  var pool=srcLineKeep(noAsk||long?SRC_WARM_HEARD:SRC_WARM_ASK,srcTalkCtx());
  return pool.length?srcPick(pool,said||[]):'';}
 var SRC_CURIOUS_PAST=['What happened then?','What did you do next?','What happened right before that?'];
@@ -4110,7 +4119,8 @@ function srcCuriousIn(q,turn,said,talk,row,quiet){
     still dropped the moment he pulls away. */
  if(prev.slice(-1).some(function(x){return /\?/.test(x.q||'');}))return q;
  /* once the Space has been said every turn after it is listened to */
- if(prev.some(function(x){return x.q===SRC_SPACE;}))return q;
+ /* the Space is the ask move's own line: the warm "I’m here." (SRC_WARM_HEARD, a say row) is the same words and must not read as it */
+ if(prev.some(function(x){return x.q===SRC_SPACE&&/^ask\|/.test(x.key||'');}))return q;
  var asked=prev.filter(function(x){return SRC_CURIOUS.some(function(c){return (x.q||'').indexOf(c)>=0;});}).length;
  if(me.length<2*(asked+1))return q;
  /* a no said back is left as it is; the question fits the tense of what was said */
@@ -6026,7 +6036,8 @@ function srcHeardLines(noAsk){
  /* and failing every listener above, the turn itself said back, so the
     acknowledgement pool is never the whole answer to words (srcPeerPlain) */
  var plain=!out.length&&t?srcPeerPlain(t):'', plainKey=plain?'plain|'+plain.toLowerCase():'';
- if(plain&&!done.some(function(r){return r.sp===plainKey;})&&srcVetSay(plain,{text:t,ledger:evLedger(t,[],{})},null).ok)
+ /* the same words are not said twice under another key: a contrast said, then the same sentence typed whole, is not echoed again (22 December) */
+ if(plain&&!done.some(function(r){return r.sp===plainKey||r.q===plain;})&&srcVetSay(plain,{text:t,ledger:evLedger(t,[],{})},null).ok)
   return {lines:[plain].concat(SRC_HEARD),sp:plainKey};
  var pool=SRC_HEARD.slice();
  return {lines:out.concat(pool), sp:out.length?key:''};}

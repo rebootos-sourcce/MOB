@@ -254,10 +254,19 @@ async function gate(browser,file,ok){
  q=await st(); ok(q.audio==='playing','GATES: and releases it when the bed ends');
 
  /* VOLUME */
- const mFull=await meter(500);
+ /* 22 December: this read ONE 500 ms window at full and ONE at half, 800 ms apart, and the ratio sat at 0.394 against
+    its 0.4 floor once in five runs. The measure was the noise, not the volume: the hum is still settling (the
+    overtones ease to their rest weights over seconds) and the meter reads only a 46 ms analyser window every
+    30 ms, so the later window is lower for a reason that has nothing to do with the volume, and its sampled phase
+    moves the reading. Now bracketed: full, half, full again, each over 1200 ms, and the half is held against
+    the mean of the two fulls, which cancels a steady settle exactly. The floor and the ceiling are untouched. */
+ const mFull1=await meter(1200);
  await pg.evaluate(()=>{ relAudioSet('toneVolume',0.5); bedVolume(0.5); }); await pg.waitForTimeout(800);
- const mHalf=await meter(500);
- ok(mHalf.rms<mFull.rms*0.6&&mHalf.rms>mFull.rms*0.4,'VOLUME: the acoustic volume multiplies it, '+mFull.rms.toFixed(5)+' to '+mHalf.rms.toFixed(5));
+ const mHalf=await meter(1200);
+ await pg.evaluate(()=>{ relAudioSet('toneVolume',1); bedVolume(1); }); await pg.waitForTimeout(800);
+ const mFull2=await meter(1200);
+ const mFull={rms:(mFull1.rms+mFull2.rms)/2};
+ ok(mHalf.rms<mFull.rms*0.6&&mHalf.rms>mFull.rms*0.4,'VOLUME: the acoustic volume multiplies it, '+mFull1.rms.toFixed(5)+' and '+mFull2.rms.toFixed(5)+' to '+mHalf.rms.toFixed(5)+', ratio '+(mHalf.rms/mFull.rms).toFixed(3));
  await pg.evaluate(()=>{ relAudioSet('toneVolume',0); bedVolume(0); }); await pg.waitForTimeout(800);
  ok((await meter(400)).rms<0.00002,'VOLUME: at zero it is silent');
  await pg.evaluate(()=>{ relAudioSet('toneVolume',1); bedVolume(1); }); await pg.waitForTimeout(800);

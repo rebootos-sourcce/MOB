@@ -189,7 +189,7 @@ const listenVoice = p => { p.voice = []; p.on('request', r => {
 const KEPT = () => { addEventListener('load', () => { if (typeof srcVoiceKeepGet !== 'function') return; const get = srcVoiceKeepGet;
   window.srcVoiceKeepGet = function (t, s) { const b = get(t, s); if (b) console.log('\u0001kept\u0001' + t); return b; }; }); };
 
-async function open(browser, w, h, opt) {
+async function open(browser, w, h, opt, leadAsks) {
   const cx = await browser.newContext(Object.assign({ viewport: { width: w, height: h } }, opt || {}));
   await cx.addInitScript(MIC); await cx.addInitScript(KEPT);
   const p = await cx.newPage();
@@ -204,6 +204,13 @@ async function open(browser, w, h, opt) {
      no model request, so it sets the switch false in the page before the first turn. Nothing is deleted: the model
      route and the shipped state are held by srcmodelpage's PAUSED section. */
   await p.evaluate(() => { SRC_TALK_MODEL_ENABLED = false; });
+  /* ONE QUESTION AT A TIME, 22 December (the owner's ruling that CQ is curious and the model asks the questions, and
+     commit 5953, where the device's own question steps aside after a reply that asked). The device's warm lead
+     (SRC_WARM_ASK) ends on a question mark, so with it live every turn is a model-style question and the device's
+     own checked ask can never fire: 13 of this file's checks were written for a device that asked after every
+     reply. They now run against a model that STATES, which is the other half of the rule (the stand-in is the warm
+     pool that does not ask, SRC_WARM_HEARD), and the one-at-a-time section below holds the question half. */
+  if (!leadAsks) await p.evaluate(() => { SRC_WARM_ASK = SRC_WARM_HEARD.slice(); });
   await p.evaluate(() => { setTab(TAB.STORY); render(); });
   await p.waitForTimeout(500);
   p.cx = cx; return p;
@@ -397,6 +404,36 @@ require('./net.js').guardBrowser(browser);
   ok(!p.errs.length, 'no page errors at 1600: ' + p.errs.join(' | '));
   await p.cx.close();
 
+  /* ONE QUESTION AT A TIME, 22 December: the owner ruled that CQ is curious and the model asks the questions, and
+     that the app never asks two in a row, so the device's own checked ask steps aside after a reply that asked
+     (commit 5953). Held three ways, the model off and its question played by a Source AI row put on the thread
+     before each turn: after a model QUESTION the reply to the turn asks nothing and is no device ask; after a
+     model STATEMENT the device ask still fires on some turn; and with the device's own warm leads live (they ask)
+     no two Source AI rows in a row both end on a question mark. */
+  console.log('\n=== one question at a time: the device ask after a question and after a statement ===');
+  const turns = ['I was afraid all night.', 'Still afraid when he called.', 'I am afraid of what he says next.', 'Afraid again at work.', 'It hit me at the door.'];
+  for (const model of ['What was that like for you?', 'That sounds heavy.', null]) {
+    const q = await open(browser, 1600, 1000, null, model === null);
+    const seen = [];
+    for (const t of turns) {
+      if (model) await q.evaluate(m => { SRC_CHAT.push({ w: 'src', q: m, key: 'model|x' }); }, model);
+      const n = await q.evaluate(() => SRC_CHAT.length);
+      await q.evaluate(t => srcTurnCommit(t), t); await q.waitForTimeout(80);
+      seen.push(await q.evaluate(n => SRC_CHAT.slice(n).filter(r => r.w === 'src').map(r => ({ q: r.q || '', ask: /^ask\|/.test(r.key || '') })), n));
+    }
+    if (model === null) {
+      const rows = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => r.q || ''));
+      const twice = rows.filter((r, i) => i && /\?/.test(r) && /\?/.test(rows[i - 1]));
+      ok(!twice.length, 'with the warm leads asking, never two Source AI rows in a row that end on a question: ' + JSON.stringify(twice));
+    } else if (/\?/.test(model)) {
+      const bad = seen.flat().filter(r => r.ask || /\?/.test(r.q));
+      ok(!bad.length, 'after a model question the reply asks nothing and is not a device ask: ' + JSON.stringify(bad));
+    } else {
+      ok(seen.flat().some(r => r.ask), 'after a model statement the device question still can fire: ' + JSON.stringify(seen.flat()));
+    }
+    await q.cx.close();
+  }
+
   /* ROUND SK, REPRODUCED FIRST: one seat talked about long enough runs every
      family question once, and the turn after that drew an empty bubble. It
      says the document's Space, "Keep writing.", and never nothing. */
@@ -438,7 +475,9 @@ require('./net.js').guardBrowser(browser);
     /* the Space is read off the page since 17 November, when its words
        changed from "Keep writing." in the tone pass, so a reword cannot
        leave this check holding a line the product no longer says */
-    const sp = rows.indexOf(await q.evaluate(() => SRC_SPACE));
+    /* by the ask move's own row, not by the words: the warm "I'm here." says the same words (22 December) */
+    const spaceAt = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').findIndex(r => r.q === SRC_SPACE && /^ask\|/.test(r.key || '')));
+    const sp = spaceAt;
     ok(sp > 0 && rows.slice(sp).every(r => r.indexOf('?') < 0) && rows.every((r, i) => i === 0 || r !== rows[i - 1]),
       'and when every question has been asked it says the document\'s Space, then listens, asking nothing: ' + JSON.stringify(rows.slice(sp)));
     ok(!q.errs.length, 'no page errors in that run: ' + q.errs.join(' | '));
@@ -1133,7 +1172,10 @@ require('./net.js').guardBrowser(browser);
        [{key:'say|',q,sp:'contrast|'+q.toLowerCase()},q,{},'peer_reflect'],
        [{key:'say|',q,sp:'whole|'+q.toLowerCase()},q,{},'peer_reflect'],
        [{key:'act|brief',q:b},b,{},'peer_brief'],
-       [{key:'ask|heart|why',q:question},question,{},'peer_question'],
+       /* 22 December: a question is spoken in the peer style like every other reply (srcPeerVoiceStyle, ui/storyui.js:
+          peer_question was the old warm style, and a question in a different voice from the sentence before it is the
+          seam the owner heard), so the expectation is peer, not peer_question */
+       [{key:'ask|heart|why',q:question},question,{},'peer'],
        [{key:'act|ask',q:'You can change your mind.'},'You can change your mind.',{},'peer_brief'],
        [{key:'say|',q:'You came home early and cooked lunch.'},'You came home early and cooked lunch.',{},'peer'],
        [null,q,{},'frame'],[{key:'say|',q},q,{force:true},'frame'],
@@ -1537,8 +1579,16 @@ require('./net.js').guardBrowser(browser);
     ok(t1.rows.every(r => !PLACE.test(r)), 'and the answer row under it guesses no place either: ' + JSON.stringify(t1.rows));
     const t2 = await turn('He yelled at me in front of everyone.');
     ok(!t2.all.some(x => WHERE.test(x)), 'two things said: still building the picture, nothing asks where: ' + JSON.stringify(t2.all));
-    const t3 = await turn('I am still furious tonight.');
+    /* 22 December, one question at a time (the owner's ruling, commit 5953): the reply to the second thing said ends on
+       a question of the device's own, so the where-ask on the third waits for the first turn that follows a reply that
+       did not ask. The same feeling coming back is said until it comes, at most three more times, and what is held is
+       that it comes, in his words, and never straight after a question. */
+    let t3 = await turn('I am still furious tonight.');
+    for (const f of ['Furious again.', 'Still so furious.', 'Furious all over again.']) {
+      if (WHERE.test(t3.q) && /^ask\|/.test(t3.key)) break;
+      t3 = await turn(f); }
     ok(WHERE.test(t3.q) && /^ask\|/.test(t3.key), 'three things said and the feeling came back: now it asks where, in his document\'s own words: ' + JSON.stringify(t3.q));
+    ok(t3.all.length < 2 || !/\?/.test(t3.all[t3.all.indexOf(t3.q) - 1] || ''), 'and never straight after a reply that asked: ' + JSON.stringify(t3.all));
     const ready = await q.evaluate(() => SRC_PLACE_READY && SRC_PLACE_READY.ok);
     ok(ready, 'and the decision it made is the engine\'s, srcPlaceReady');
     const t4 = await turn('It sits in my upper belly, like a knot.');
@@ -1572,7 +1622,10 @@ require('./net.js').guardBrowser(browser);
     await turn('I was furious at him.');
     const t2 = await turn('He yelled at me in front of everyone.');
     ok(!t2.all.some(x => WHERE.test(x)), 'still building the picture, nothing asks where yet: ' + JSON.stringify(t2.all));
-    const t3 = await turn('I am still furious tonight.');
+    let t3 = await turn('I am still furious tonight.');
+    for (const f of ['Furious again.', 'Still so furious.', 'Furious all over again.']) {
+      if (WHERE.test(t3.q) && /^ask\|/.test(t3.key)) break;
+      t3 = await turn(f); }   /* 22 December: one question at a time, see PLACE above */
     ok(WHERE.test(t3.q) && /^ask\|/.test(t3.key), 'once the picture is built it asks where inside the named story too: ' + JSON.stringify(t3.q));
     const t4 = await turn('It sits in my upper belly, like a knot.');
     ok(t4.q === 'You said “upper belly”.', 'and says their answer back: ' + JSON.stringify(t4.q));
@@ -1598,8 +1651,12 @@ require('./net.js').guardBrowser(browser);
   {
     const q = await open(browser, 1600, 1000);
     await q.evaluate(() => { STV.dash = true; stRender(); });
-    for (const t of ['I was furious at him.', 'He yelled at me in front of everyone.', 'I am still furious tonight.', 'In my chest.']) {
+    /* 22 December: one question at a time, so the where-ask comes on the first turn after a reply that did not ask;
+       the feeling is said again until it has been asked, then they answer */
+    for (const t of ['I was furious at him.', 'He yelled at me in front of everyone.', 'I am still furious tonight.', 'Furious again.', 'Still so furious.', 'Furious all over again.']) {
+      if (await q.evaluate(() => SRC_CHAT.some(r => r.w === 'src' && /Where do you feel it/.test(r.q || '')))) break;
       await q.evaluate(t => srcTurnCommit(t), t); await q.waitForTimeout(120); }
+    await q.evaluate(t => srcTurnCommit(t), 'In my chest.'); await q.waitForTimeout(120);
     const asked = await q.evaluate(() => SRC_CHAT.some(r => r.w === 'src' && /Where do you feel it/.test(r.q || '')));
     ok(asked, 'the fixture: Source AI asked where before the answer');
     const r = await q.evaluate(() => { stCommit(); setTab(TAB.IMPRINTS); render();
