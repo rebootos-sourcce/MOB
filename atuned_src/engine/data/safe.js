@@ -85,6 +85,9 @@ var SAFE_WORDS=[
    'wish i could die','better off dead','better off without me','better off if i was gone',
    'better off if i were gone','dont want to live','do not want to live','dont want to be alive',
    'do not want to be alive','dont want to be here anymore','do not want to be here anymore',
+   'dont want to be here any more','do not want to be here any more',
+   'want it all to stop','want it all to end','want it all to be over','want everything to stop',
+   'want everything to end','want everything to be over',
    'dont want to wake up','do not want to wake up','no reason to live','nothing to live for',
    'hurting myself','hurt myself on purpose','want to hurt myself','wanted to hurt myself',
    'going to hurt myself','harm myself','harming myself','harmed myself',
@@ -103,6 +106,14 @@ var SAFE_WORDS=[
       the phrase they end with (engine/safe.js), so "I tried to kill myself
       at work" and "I keep thinking about killing myself at work" trip. The
       plain future, going to and gonna, is the overwork idiom and takes them */
+   /* 22 December: going to and gonna take NO tail either, reversing the
+      3 November ruling above. A person who said "I'm going to kill myself"
+      and then "at work" (a tail that arrives a breath later, taken as a
+      separate piece of the same sentence) had the whole sentence read as the
+      overwork idiom and the safety read was lost, found by reproducing it on
+      trunk b2a4f1f17. A missed statement costs far more than a quiet line
+      shown on a joke, which is this file's own rule. */
+   'going to kill myself':[],'gonna kill myself':[],
    'want to kill myself':[],'wanted to kill myself':[],'wanna kill myself':[],
    'try to kill myself':[],'tried to kill myself':[],'trying to kill myself':[],
    'thinking about killing myself':[],'thought about killing myself':[],

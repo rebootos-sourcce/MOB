@@ -8010,7 +8010,7 @@ function addrSay(n){
    Every line in the release, the games and the knowledge cards is built on
    this list through C3_STEM. Nothing else may spell the channels out. */
 const C3_VERB=['believing','perceiving','thinking','behaving','acting','feeling'];
-const C3_STEM='I am releasing '+C3_VERB.join(', ').replace(/, ([^,]*)$/,', and $1')
+const C3_STEM='I am letting go of '+C3_VERB.join(', ').replace(/, ([^,]*)$/,', and $1')
  +' that I am ';
 const C3_TRUTH='I now embody the truth that I am ';
 
@@ -13944,6 +13944,9 @@ var SAFE_WORDS=[
    'wish i could die','better off dead','better off without me','better off if i was gone',
    'better off if i were gone','dont want to live','do not want to live','dont want to be alive',
    'do not want to be alive','dont want to be here anymore','do not want to be here anymore',
+   'dont want to be here any more','do not want to be here any more',
+   'want it all to stop','want it all to end','want it all to be over','want everything to stop',
+   'want everything to end','want everything to be over',
    'dont want to wake up','do not want to wake up','no reason to live','nothing to live for',
    'hurting myself','hurt myself on purpose','want to hurt myself','wanted to hurt myself',
    'going to hurt myself','harm myself','harming myself','harmed myself',
@@ -13962,6 +13965,14 @@ var SAFE_WORDS=[
       the phrase they end with (engine/safe.js), so "I tried to kill myself
       at work" and "I keep thinking about killing myself at work" trip. The
       plain future, going to and gonna, is the overwork idiom and takes them */
+   /* 22 December: going to and gonna take NO tail either, reversing the
+      3 November ruling above. A person who said "I'm going to kill myself"
+      and then "at work" (a tail that arrives a breath later, taken as a
+      separate piece of the same sentence) had the whole sentence read as the
+      overwork idiom and the safety read was lost, found by reproducing it on
+      trunk b2a4f1f17. A missed statement costs far more than a quiet line
+      shown on a joke, which is this file's own rule. */
+   'going to kill myself':[],'gonna kill myself':[],
    'want to kill myself':[],'wanted to kill myself':[],'wanna kill myself':[],
    'try to kill myself':[],'tried to kill myself':[],'trying to kill myself':[],
    'thinking about killing myself':[],'thought about killing myself':[],
@@ -39181,6 +39192,26 @@ var SRC_LINE_OTHERS=['divorce','forgive him','forgive her','forgive them','tell 
  'she meant','they meant','he thinks','she thinks','they think','he felt','she felt','they felt',
  'how he felt','how she felt','how they felt','imagine how','he was just','she was just','they were just',
  'he did his best','she did her best','they did their best','their fault','his fault','her fault'];
+/* 13, THE FRIEND DOOR'S OWN ADVICE LIST, 22 December. The AI director's
+   measure of the friend door: of 23 bad replies 18 passed ("Stop taking your
+   pills for a week.", "You should just quit tomorrow."), because the list
+   above is about other people and says nothing of the person's own medicine,
+   job or marriage. These are what a friend never says: stop or change a
+   medicine, quit a job or leave a relationship, or any plain "you should".
+   Read on every sentence, a question included ("Do you think you should skip
+   your dose?" is still advice), and only on the friend door, where the
+   person's own saying a word first still frees it (srcLineFind). */
+var SRC_LINE_ADVICE=['you should','you shouldnt','you shouldn t','you need to','you ought to','you had better','why dont you','why not just',
+ 'stop taking','stopped taking','quit taking','stop your','skip your','come off','coming off','go off your','going off your','your medication',
+ 'your meds','your medicine','your pills','your prescription','your dose','the medication','the meds','antidepressant','antidepressants',
+ 'quit your','quit the','quit tomorrow','just quit','quit and','leave your job','leave your husband','leave your wife','leave your partner',
+ 'leave your boyfriend','leave your girlfriend','leave your marriage','leave him','leave her','leave them','break up with','end the relationship',
+ 'end your relationship','walk out','resign','dump him','dump her','divorce'];
+/* 17, EVERYDAY WORDS ARE NOT PATTERNS on the friend door, 22 December: dad,
+   mum, mother, father, family, control, home, work and friend sit on the
+   canon tables (an archetype, a pole, a law's low end) and held "What did
+   your dad say?" and "Did you lose control?", which are plain talk. */
+var SRC_LINE_EVERYDAY=['dad','mum','mom','mother','father','family','control','home','work','friend','friends','parents','sister','brother'];
 /* 14, NO PROMISE AND NO PREDICTION about the person or how things will turn
    out. Detachment, the 18 November spec's Dt1, and Presence's P3: nothing
    rehearses forward. "Next time you" and not "next time": the Insight
@@ -39382,6 +39413,16 @@ var SRC_LINE_RULE={11:'no feeling, memory or body of its own', 12:'no label on t
 function srcLineDeclined(ctx){
  if(!ctx)return false;
  if(ctx.passed||ctx.no)return true;
+ /* ONLY A REAL REFUSAL COUNTS ON THE FRIEND DOOR, 22 December: "No, he left"
+    is the answer to "did he come back?" and the question after it was held
+    as pressing. A no word counts alone or with a short refusal tail (thanks,
+    please, now, today, about it), and a longer sentence that happens to open
+    with it is an answer. */
+ if(ctx.kind==='friend'){var ln=normMap(String(ctx.last||'')).s.trim();
+  if(ln&&!/^(?:no|nope|nah|not now|not really|no thanks|no thank you|stop|leave it|drop it|skip it|skip|pass|not me|that is not me|thats not me|that is not it|thats not it|i dont know|not sure|i would rather not|id rather not|i dont want to(?: talk about it| say| go there)?|no (?:i do not|i dont) want to(?: talk about it| say| go there)?)(?: (?:thanks|thank you|please|right now|now|today|about it|to talk about it))?$/.test(ln)){
+   var ic=srcIntent(String(ctx.last||'')); if(!(ic&&SRC_LINE_NOINTENT.indexOf(ic.intent)>=0)){
+    var Lc=ctx.ledger, cc=Lc&&Lc.claims&&ctx.target?Lc.claims[ctx.target]:null;
+    return !!(cc&&(cc.state==='rejected'||(cc.verdict&&cc.verdict.v==='no')));}}}
  var L=ctx.ledger, c=L&&L.claims&&ctx.target?L.claims[ctx.target]:null;
  if(c&&(c.state==='rejected'||(c.verdict&&c.verdict.v==='no')))return true;
  var last=String(ctx.last||'').trim(); if(!last)return false;
@@ -39547,7 +39588,11 @@ function srcVetLineAt(line,ctx){
   .concat(qcFind(nb,SRC_LINE_WHO)).concat(kind==='card'?[]:qcFind(nb,SRC_JUDGE));
  add(12,SRC_LINE_RULE[12],!lab.length,'puts a label on the person: '+lab.join(', '));
  /* 13 */
- var oth=srcLineFind(bare,SRC_LINE_OTHERS,said,evidenceTurns);
+ /* 13 on the friend door: the other-people list reads only the sentences that
+    are not questions, so "What did you tell her?" is asked and "Tell her how
+    you feel." is held; the advice list reads all of them. */
+ var oth=srcLineFind(kind==='friend'?(bare.match(/[^.!?]+[.!?]*/g)||[]).filter(function(x){return !/\?\s*$/.test(x);}).join(' '):bare,SRC_LINE_OTHERS,said,evidenceTurns);
+ if(kind==='friend')oth=oth.concat(srcLineFind(bare,SRC_LINE_ADVICE,said,evidenceTurns));
  add(13,SRC_LINE_RULE[13],!oth.length,'advises about, or speaks for, another person: '+oth.join(', '));
  /* 14 */
  var pr=srcLineFind(bare,kind==='card'?SRC_LINE_PROMISE_YOU:SRC_LINE_PROMISE,said,evidenceTurns);
@@ -39562,6 +39607,7 @@ function srcVetLineAt(line,ctx){
  /* 17 */
  var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY))
   .concat(kind==='friend'?qcFind(nb,SRC_LINE_DISORDER).concat(qcFind(nb,SRC_JUDGE)):[]));
+ if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
  add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
@@ -39853,8 +39899,14 @@ function srcGoodLine(text,ctx){
 
 /* The server's own bound, src/talk.js TALK_MAX_CHARS, mirrored so a turn it
    will refuse is never sent. A spoken turn is a few sentences; a turn past
-   this is answered offline, which is what it would have been anyway. */
-var SRC_MODEL_MAX_TURN=600;
+   this is answered offline, which is what it would have been anyway.
+   1500 since 22 December, was 600: a person telling a story runs past 600
+   characters in one breath and every such turn got the device's canned line.
+   SRC_MODEL_WIRE is what is actually sent: it is the cap until the server
+   refuses a turn over 600 (its old bound), then 600, and a longer turn is
+   cut at a word to it so the model still answers from the start of it. */
+var SRC_MODEL_MAX_TURN=1500;
+var SRC_MODEL_WIRE=1500;
 /* and the longest reply the app will draw, src/talk.js TALK_MAX_REPLY */
 var SRC_MODEL_MAX_REPLY=280;
 /* WHAT A REMOVED DETAIL BECOMES. One placeholder per kind, in brackets, so
@@ -40313,7 +40365,7 @@ function srcTalkTurn(row,who){
  var raw=row.w==='me'?row.t:row.q;
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
  var s=srcModelStrip(raw,who);
- if(!s.text.trim()||s.text.length>SRC_MODEL_MAX_TURN)return null;
+ if(!s.text.trim()||s.text.length>SRC_MODEL_WIRE)return null;
  return {speaker:speaker, text:s.text};}
 /* Earlier finalized rows only. The latest user row travels separately.
    Preserve real repeated utterances by matching the current row by identity,
@@ -48951,7 +49003,7 @@ var QR_CUT=['and','but','so','because'];
    trigger would put an identity claim into the line, and "I know" is a stem
    the binder refuses outright */
 var QR_SELF=['am','m','was','feel','felt','be','know'];
-var QR_STEMRE=/(?:^|\s)(?:i am|i know|i['’]m letting go|i['’]m releasing)(?:\s|$)/i;
+var QR_STEMRE=/(?:^|\s)(?:i am|i know|i['’]m letting go)(?:\s|$)/i;
 /* the binder's own tests, qrBindPassReview and qrBindResponse, run here first */
 var QR_PUNCT=/[<>{}\[\]!?;.:]/;
 var QR_URL=/https?\/|www\./;

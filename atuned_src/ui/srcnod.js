@@ -56,7 +56,7 @@
 var SRC_NOD_LINES=SRC_HEARD;
 /* ack1 held three clips by position, so a list that changed under it would
    have played "Got it." for "I see."; ack2 carries each clip's own words */
-var SRC_NOD_KEY='source.ack2.';
+var SRC_NOD_KEY='source.ack3.';
 var SRC_NOD_ECHO_MS=1500;
 /* no second acknowledgement inside this long after one: two turns in quick
    succession are one moment, and "Okay. Got it." is chatter */
@@ -71,7 +71,7 @@ function srcNodVoice(){
  var v=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  return ['marin','cedar','coral','sage'].indexOf(v)>=0?v:'marin';}
 function srcNodRead(v){
- try{localStorage.removeItem('source.ack1.'+v);}catch(e){}
+ try{localStorage.removeItem('source.ack1.'+v);localStorage.removeItem('source.ack2.'+v);}catch(e){}
  try{var o=JSON.parse(localStorage.getItem(SRC_NOD_KEY+v)||'null');
   if(o&&Array.isArray(o.c)&&o.c.length===SRC_NOD_LINES.length&&
    o.c.every(function(x,i){return !x||x.t===SRC_NOD_LINES[i];}))return o.c;}catch(e){}

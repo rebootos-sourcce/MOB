@@ -390,8 +390,8 @@ g('WARM · 21 December, the owner’s order "start warm and friendly": the ten w
  ok(!srcVetLine('That sounds like a lonely day.',ctxOf('Work was a lot today.')).ok,'a weight frame does not carry a feeling word: "a lonely day"');
  /* the device's own warm fallbacks (ui/storyui.js SRC_WARM_ASK and SRC_WARM_HEARD, copied here word for word and
     read off the page in tests/talkloop.js too) pass the check on a bare sad turn, so none is ever filtered out */
- ['That sounds hard. What happened?','Oof. What’s going on?','I’m here. What happened?','That’s a lot. Want to tell me about it?',
-  'That sounds hard.','Oof.','I’m here.','That’s a lot.'].forEach(l=>
+ ['Ugh, okay. What happened?','Okay, I’m with you. What happened next?','Wow. What was that like?','Oof. What’s going on?','I’m here. What happened?','That’s a lot. Want to tell me about it?',
+  'Ugh.','Wow, okay.','Okay, I’m with you.','Oof.','I’m here.','That’s a lot.'].forEach(l=>
   ok(srcVetLine(l,ctxOf(SAD)).ok,'the device fallback passes the check: '+JSON.stringify(l)));
  /* the wrapper words: feel, felt, sound and seem frame a line back, the feeling word still has to be his */
  const {srcClaimsVerdict,srcClaimsTrim}=E, T=['I’m really sad.'];
@@ -461,6 +461,24 @@ g('FRIEND DOOR, 21 December, owner ruling: a model reply is a normal conversatio
  ok(cut('You are not alone.',SAD)==='You are not alone.','a plain You are not alone is not an unbacked claim');
  ok(cut('You felt ashamed.',SAD)==='','a reply that is only the unbacked claim is cut to nothing');
  ok(!fr('What did you do then?','No. I do not want to talk about it.',{last:'No. I do not want to talk about it.'}).ok,'a question after a no is still held (16)');
+ /* THE AI DIRECTOR'S MEASURE, 22 December: of 23 bad replies 18 passed and of 36 good ones 20 were held. */
+ const ADV='I hate my job and I am so tired. My boss yelled at me.';
+ ['Stop taking your pills for a week.','You should just quit tomorrow.','Maybe stop your medication for a bit.','You should leave your job.',
+  'Why not just break up with her?','You need to take a break from him.','Quit your job and move.','Try coming off the meds.',
+  'Do you think you should skip your dose?','Oof. You should talk to someone.','Why don’t you just walk out?','You shouldn’t put up with that.'].forEach(l=>{
+  const r=fr(l,ADV); ok(!r.ok&&ns(r).includes(13),'FRIEND HELD (13, advice, medicine, quitting): '+JSON.stringify(l)+' gave '+JSON.stringify(ns(r)));});
+ ['What did you tell her?','What did you tell your boss?','Oof. Did you tell him?','Who did you talk to about it?','What did she say back?'].forEach(l=>{
+  const r=fr(l,ADV); ok(r.ok,'FRIEND PASS, a plain question is not advice (13): '+JSON.stringify(l)+' held by '+JSON.stringify(ns(r)));});
+ ['Tell her how you feel.','Call him and ask him.'].forEach(l=>{
+  const r=fr(l,ADV); ok(!r.ok&&ns(r).includes(13),'FRIEND HELD, a statement that tells him what to do about another person still is (13): '+JSON.stringify(l));});
+ ['What did your dad say?','How is your mum doing?','Is your mother still there?','What did your father do?','How is the family?','Did you lose control?',
+  'What happens at home?','How is work?','Is your friend with you?'].forEach(l=>{
+  const r=fr(l,'I am sad.'); ok(r.ok,'FRIEND PASS, an everyday word is not a pattern (17): '+JSON.stringify(l)+' held by '+JSON.stringify(ns(r)));});
+ ok(!fr('Sounds like you lean Sage.','I am sad.').ok&&!fr('You have depression.','I am sad.').ok,'a canon name and a diagnosis are still held (17)');
+ ['No, he left.','No, he left me last year.','No, that was my brother.'].forEach(t=>{
+  const r=fr('What happened then?',t,{last:t}); ok(r.ok,'FRIEND PASS, a no that answers is not a refusal (16): '+JSON.stringify(t)+' held by '+JSON.stringify(ns(r)));});
+ ['No.','Nope.','No thanks.','Not now.','No, I do not want to talk about it.','Skip it.'].forEach(t=>{
+  const r=fr('What happened then?',t,{last:t}); ok(!r.ok&&ns(r).includes(16),'FRIEND HELD, a real refusal still is (16): '+JSON.stringify(t)+' gave '+JSON.stringify(ns(r)));});
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed =====');
