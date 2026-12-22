@@ -1129,6 +1129,12 @@ function scanStoryRaw(text){
  /* WHAT WAS NEVER WEIGHT, 22 December: a double meaning word beside a good word,
     a bare laughed, "my daughter passed her test". engine/light.js says which. */
  storyLightDrop(text,hits);
+ /* an empty room is a room: see EMPTY_PLACE. Only the weight word, only when a
+    place or a vessel is the next word, so "I feel so empty" still weighs. */
+ for(var ei=hits.length-1;ei>=0;ei--){
+  if(hits[ei].t!=='empty')continue;
+  var enx=src.slice(hits[ei].at+7).trim().split(' ')[0];
+  if(EMPTY_PLACE.indexOf(enx)>=0)hits.splice(ei,1);}
  sniffReceivedMake(text,nm,hits);
  /* A WORD SAID WITH A NO, S1, see sniffDeny above. The scanner says what is
     around a word, the way it already says the degree word and the place

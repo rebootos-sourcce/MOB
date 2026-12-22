@@ -127,6 +127,115 @@ ok(E.parseStory('').light.length===0,'an empty text reads no light');
 /* light alone never raises a charge */
 ok(Object.keys(pol("I got the job and I could not stop smiling.").bands).length===0,'light alone raises no seat');
 
+
+/* BLIND SET 1, 22 December. Fifteen happy, ten mixed, ten loss and five plain
+   lines written fresh by a reader who had not seen the fixtures above, and run
+   once before any fix: light heard on 8 of 15 happy lines, both sides kept on 6
+   of 10 mixed, weight on 7 of 10 loss lines, and no over flag on any of 40.
+   The worst fault on it was a good word turning the LATER grief into light:
+   "thrilled, and then I cried" kept the thrill and lost the cry. The floors
+   below are what the fixes reach and are never lowered. A miss is named by line. */
+const BLIND=[['H',"dude we won the whole thing and i ran around the car park with no shirt on screaming"],
+['H',"She said yes. She actually said yes!"],
+['H',"I have not stopped grinning since the phone rang this morning"],
+['H',"oh my god I could have burst, every cell in me was singing, I wanted to eat the whole sky"],
+['H',"so we're in the kitchen right and my mum starts dancing with the dog and I just, I cracked up, like tears down my face laughing"],
+['H',"I passed my driving test on the fifth go and I'm buzzing"],
+['H',"Held my granddaughter for the first time today. Seven pounds of pure magic."],
+['H',"that gig last night was filthy good, I was levitating, I'd have married the drummer"],
+['H',"Honestly I feel ten feet tall right now"],
+['H',"I swam out past the rocks at dawn and roared at the sun like an animal, I have never felt so awake"],
+['H',"We finally got the keys to our own place and I did cartwheels in the empty living room"],
+['H',"life is so good at the minute, like stupidly good, I keep pinching myself"],
+['H',"I finished the painting and stood back and thought, yeah, I made that"],
+['H',"He made me come alive, we stayed in bed till four and I was drunk on him, shaking, delirious"],
+['H',"my best mate flew in from Perth and surprised me at the door, I was over the moon"],
+['M',"I'm so happy for my sister's wedding but it stings that I'm still on my own"],
+['M',"We brought our son home from hospital and I'm in love with him and also scared out of my mind"],
+['M',"I got the promotion, I was thrilled, and then I went and cried in the toilets because Dad wasn't there to tell"],
+['M',"Best holiday of my life and I still woke up every night with a knot in my stomach"],
+['M',"I finally left him. I feel free and I feel guilty as hell."],
+['M',"the kids had a ball at the beach and I laughed with them but underneath I was exhausted and resentful"],
+['M',"I'm proud of what I built and ashamed of who I trampled to build it"],
+['M',"Sold the house, amazing price, champagne and everything, then sat in the empty hallway and sobbed"],
+['M',"it was bittersweet, seeing him graduate, my heart was full and it was breaking"],
+['M',"I love my job, I really do, I light up when I'm teaching, but the head makes me feel worthless"],
+['L',"the funeral was lovely but I felt nothing"],
+['L',"Everyone kept saying what a beautiful service it was and I wanted to scream at them"],
+['L',"He was laughing when he told me he'd been seeing her for two years"],
+['L',"We lost the baby at eleven weeks and nobody at work knows"],
+['L',"my dog died on tuesday and I keep listening for her feet on the floor"],
+['L',"I got let go over a zoom call, six minutes, after nineteen years"],
+['L',"she just stopped answering. no fight, nothing. I check my phone like an idiot"],
+['L',"I can't get out of bed, everything is grey, what's the point"],
+['L',"My brother screamed at me in front of the whole family and I just stood there and took it"],
+['L',"I miss him so much my chest hurts when I see his coat"],
+['N',"The bus was number forty two and it stopped outside the library"],
+['N',"The meeting moved to Thursday at three, so I'll take the later train"],
+['N',"I painted the fence green on Saturday and then mowed the lawn"],
+['N',"Took the car in for a service, they changed the oil and rotated the tyres"],
+['N',"We had pasta for dinner and watched a documentary about bridges"],];
+const isOver=t=>E.parseStory(t).light.some(l=>l.over);
+const bl=k=>BLIND.filter(x=>x[0]===k).map(x=>x[1]);
+const bh=bl('H'), bm=bl('M'), bs=bl('L'), bn=bl('N');
+const bhl=bh.filter(lit);
+console.log('BLIND  happy heard as light '+bhl.length+' of '+bh.length+', raised weight '+bh.filter(weighs).length);
+bh.filter(t=>!lit(t)).forEach(t=>console.log('   not heard: '+t));
+bh.filter(weighs).forEach(t=>console.log('   false weight: '+t));
+ok(bhl.length>=13,'blind happy heard as light: '+bhl.length+' of '+bh.length+', floor 13');
+ok(bh.filter(weighs).length===0,'blind happy raising weight: '+bh.filter(weighs).join(' / '));
+const bb=bm.filter(t=>lit(t)&&weighs(t));
+console.log('BLIND  mixed both sides kept '+bb.length+' of '+bm.length);
+bm.filter(t=>!(lit(t)&&weighs(t))).forEach(t=>console.log('   one side: '+t));
+ok(bb.length>=9,'blind mixed keeping both sides: '+bb.length+' of '+bm.length+', floor 9');
+const bw=bs.filter(weighs);
+console.log('BLIND  loss weighing '+bw.length+' of '+bs.length);
+bs.filter(t=>!weighs(t)).forEach(t=>console.log('   lost: '+t));
+ok(bw.length>=9,'blind loss lines weighing: '+bw.length+' of '+bs.length+', floor 9 (the tenth states no feeling of the writer, and a deed alone weighs nothing by design)');
+ok(bs.filter(t=>lit(t)&&/laughing/.test(t)).length===0,'blind loss line with a laugh that is his, read as light');
+ok(bn.filter(t=>lit(t)||weighs(t)).length===0,'blind plain lines read as nothing');
+ok(bh.filter(isOver).length>=2,'blind happy lines flagged over: '+bh.filter(isOver).length+', floor 2 (burst, drunk on)');
+ok(bm.concat(bs,bn).filter(isOver).length===0,'blind non happy lines flagged over: '+bm.concat(bs,bn).filter(isOver).join(' / '));
+/* the worst fault, by name: a good word must not turn LATER grief into light */
+['thrilled, and then I cried','I was so happy but then I sobbed in the car','I felt wonderful until I wept','we laughed because I was shaking with fear'].forEach(t=>{
+ ok(weighs(t),'later grief stays weight: '+t);});
+ok(lit('I was so happy I cried.')&&!weighs('I was so happy I cried.'),'a cry beside a good word and nothing between is still light');
+ok(!weighs('We danced and I was shaking with joy.'),'shaking before any turn is still light');
+ok(!weighs('We finally got the keys and I did cartwheels in the empty living room.'),'an empty room is a room, not a feeling');
+ok(!lit('He was laughing when he told me about the affair.')&&!lit('She was laughing while she lied to my face.'),'whose laugh: he laughing beside an affair or lies is not light');
+ok(lit('I laughed with them all night.')&&lit('I was laughing so hard.')&&lit('She laughed and said yes.'),'whose laugh: laughed with, first person, and a plain she laughed stay light');
+/* FRESH SET, written before the fixes were read, reported apart and never tuned to */
+
+const FRESH=[
+['H',"We got the call and she's cancer free, I can't stop crying, I'm so happy."],
+['H',"My little brother took his first steps today and we all cheered."],
+['H',"Best coffee of my life this morning, the sun was out, I felt great."],
+['H',"I nailed the presentation and my boss shook my hand, I was grinning all afternoon."],
+['H',"We sat on the roof with a bottle of wine and watched the whole sky light up, I was giddy."],
+['H',"I ran my first marathon and crossed the line sobbing with joy."],
+['H',"Honestly I'm floating, the offer came through and I kept laughing at nothing."],
+['M',"The new flat is gorgeous and I'm delighted, but I lie awake dreading the rent."],
+['M',"I laughed so much at the reunion, then went home and felt invisible."],
+['M',"My daughter graduated today and I beamed, but I was furious my ex didn't turn up."],
+['M',"I finally told the truth and I feel relieved, and also sick with guilt."],
+['M',"The garden looks wonderful this spring and I keep thinking how much Mum would have loved it."],
+['M',"I got the keys and I was elated, then I panicked about the mortgage."],
+['M',"Great gig, I was buzzing, and now I feel completely flat and empty."],
+['L',"My husband left me last night and took the dog."],
+['L',"She was smiling when she told me she was leaving me."],
+['L',"Our friendly neighbour died suddenly and I keep seeing her kitchen light."],
+['L',"They laid me off this morning, twenty years gone in ten minutes."],
+['L',"The ward was quiet when they said Dad had gone, I just sat there."],
+['L',"I'm exhausted, I cry in the shower every day and nobody notices."]];
+
+const f=k=>FRESH.filter(x=>x[0]===k).map(x=>x[1]);
+const fh=f('H'), fm=f('M'), fl=f('L');
+console.log('FRESH  happy heard as light '+fh.filter(lit).length+' of '+fh.length+', raised weight '+fh.filter(weighs).length+'; mixed both '+fm.filter(t=>lit(t)&&weighs(t)).length+' of '+fm.length+'; loss weighing '+fl.filter(weighs).length+' of '+fl.length+', read as light '+fl.filter(lit).length);
+fh.filter(t=>!lit(t)).forEach(t=>console.log('   fresh not heard: '+t));
+fh.filter(weighs).forEach(t=>console.log('   fresh false weight: '+t));
+fm.filter(t=>!(lit(t)&&weighs(t))).forEach(t=>console.log('   fresh one side: '+t));
+fl.filter(t=>!weighs(t)||lit(t)).forEach(t=>console.log('   fresh loss miss: '+t));
+
 /* ANGLE */
 const names=Object.keys(E.SRC_ANGLE_TOPIC);
 ok(names.length===10,'ten angles');
