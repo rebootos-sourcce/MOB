@@ -280,10 +280,11 @@ const booted=async p=>{try{await p.waitForFunction(
  ok(/^Onest 15px\/18px 600 /.test(ty.eq),'the formula button is 15/18 600: '+ty.eq);
  ok(ty.ey==='Onest 11px/14px 600 rgb(111, 103, 95)','the eyebrow is 11/14 600: '+ty.ey);
  ok(ty.h1==='Onest 28px/34px 600 rgb(27, 23, 20)','the name is 28/34 600: '+ty.h1);
- ok(ty.ld==='Onest 20px/30px 400 rgb(27, 23, 20)','the lead is 20/30 400: '+ty.ld);
- ok(ty.lb==='Onest 11px/14px 600 rgb(111, 103, 95)'&&ty.pr==='Onest 15px/22px 400 rgb(27, 23, 20)','Opposite and Practice are an 11/14 label over 15/22 text: '+ty.lb+' / '+ty.pr);
+ /* CHANGED 21 December, owner ruling: thin and light type a smidge thicker, text 400 to 450 */
+ok(ty.ld==='Onest 20px/30px 450 rgb(27, 23, 20)','the lead is 20/30 450: '+ty.ld);
+ ok(ty.lb==='Onest 11px/14px 600 rgb(111, 103, 95)'&&ty.pr==='Onest 15px/22px 450 rgb(27, 23, 20)','Opposite and Practice are an 11/14 label over 15/22 text: '+ty.lb+' / '+ty.pr);
  ok(ty.vt==='Onest 20px/26px 500 rgb(27, 23, 20)','"Videos" is 20/26 500: '+ty.vt);
- ok(ty.vn==='Onest 15px/20px 600 rgb(27, 23, 20)'&&/^Onest 13px\/18px 400 rgb\(87, 80, 74\)$/.test(ty.vs),'the film\'s name is 15/20 600 and its line 13/18: '+ty.vn+' / '+ty.vs);
+ ok(ty.vn==='Onest 15px/20px 600 rgb(27, 23, 20)'&&/^Onest 13px\/18px 450 rgb\(87, 80, 74\)$/.test(ty.vs),'the film\'s name is 15/20 600 and its line 13/18: '+ty.vn+' / '+ty.vs);
  ok(/^Onest 16px\/\S+ 500 rgb\(255, 255, 255\)$/.test(ty.nx),'Next is 16 500 white: '+ty.nx);
  const geo=await pg.evaluate(()=>{const r=s=>{const e=document.querySelector(s).getBoundingClientRect();return [Math.round(e.left),Math.round(e.top),Math.round(e.width),Math.round(e.height)].join(',');};
   return {row:r('.kbx-top .kbx-r1'),disc:r('.kbx-top .kbx-d'),sh:r('.kbx-sh'),ic:r('.kbx-ic'),nx:r('.kbx-nx'),vtile:r('.kbx-vtile'),ld:r('.kbx-ld')};});

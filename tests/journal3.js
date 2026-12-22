@@ -274,6 +274,16 @@ async function open(browser, W, H, who) {
     ok(q.errs.length === 0, T + 'no page errors on the written entry: ' + q.errs.join(' | '));
     await q.cx.close();
   }
+  /* J17, 21 December, owner: "if they're thin or light, it feels like they need to be a tiny smidge thicker" */
+  {
+    const p = await open(browser, 1920, 1080, 'Sofia');
+    g('J17 the small weights');
+    const w = await p.evaluate(() => { const fw = q => [...new Set([...document.querySelectorAll(q)].filter(e => e.offsetParent).map(e => +getComputedStyle(e).fontWeight))].join();
+      return { nav: fw('.top .secb .sn, .top .qkb .sn, .top .tabtop .n'), rows: fw('#stleft .st-pl.fr-r'), text: fw('#j3host .j3-tx') }; });
+    ok(w.nav === '550' && w.rows === '550', 'J17: the top menu, the sub tabs and the left menu rows are 550, ' + JSON.stringify(w));
+    ok(w.text === '450', 'J17: the Journal\'s own sentences are 450, ' + JSON.stringify(w));
+    await p.cx.close();
+  }
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) { console.log('FAILED:\n  ' + fails.join('\n  ')); process.exit(1); }

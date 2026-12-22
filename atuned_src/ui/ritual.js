@@ -1881,7 +1881,7 @@ function ritCss(){
   '.rv-figs{display:flex;gap:10px;flex:1 1 180px;flex-wrap:wrap}',
   '.rv-fig{flex:1 1 70px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--edge)}',
   '.rv-fig b{display:block;font-size:22px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}',
-  '.rv-fig small{font-size:13px;font-weight:400;color:var(--mid)}',
+  '.rv-fig small{font-size:13px;font-weight:var(--w-text);color:var(--mid)}',
   '.rv-fig span{font-size:13px;color:var(--dim)}',
   /* the figures take Play's green, round LT; since SV19 the only ones left
      on the page are Success over time's, which set their own colour */
@@ -1904,7 +1904,7 @@ function ritCss(){
   '.rv-more{padding:0 14px 14px 60px}',
   '.rv-step{margin:0 0 10px}',
   '.rv-step b{display:block;font-size:15px;font-weight:600;color:var(--ink);margin-bottom:4px}',
-  '.rv-step small{font-weight:400;color:var(--dim);font-size:13px}',
+  '.rv-step small{font-weight:var(--w-text);color:var(--dim);font-size:13px}',
   '.rv-step p{margin:0;font-size:15px;line-height:1.65;color:var(--mid);max-width:62ch}',
   /* the behaviour complex on a teacher's panel. Two columns that stack when the
      rail is narrower than two readable lines, never a hidden scroller */
@@ -1935,7 +1935,7 @@ function ritCss(){
   '.tcx-on .tcx-sd{display:block}',
   '.tcx-st{display:block;margin:0 0 9px}',
   '.tcx-st b{display:block;font-size:14px;font-weight:600;color:var(--ink)}',
-  '.tcx-st small{font-weight:400;font-size:13px;color:var(--dim)}',
+  '.tcx-st small{font-weight:var(--w-text);font-size:13px;color:var(--dim)}',
   '.tcx-st span{display:block;margin-top:2px;font-size:14px;line-height:1.5;color:var(--mid)}',
   '.tcx-pace{display:block;font-size:13px;line-height:1.5;color:var(--mid)}',
   '.tcx-hint{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--dim);text-align:right}',

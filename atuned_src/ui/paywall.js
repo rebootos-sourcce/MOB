@@ -471,7 +471,7 @@ function pwCss(){
   '.pw-here{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;',
   ' color:var(--ink);font-size:16px;font-weight:500}',
   '.pw-here svg{width:20px;height:20px;flex:none}',
-  '.pw-here.pw-quiet{background:var(--panel-2);color:var(--mid);font-weight:400}',
+  '.pw-here.pw-quiet{background:var(--panel-2);color:var(--mid);font-weight:var(--w-text)}',
   '.pw-here.pw-quiet b{color:var(--ink);font-weight:600}',
   /* FIVE CARDS, 21 November, his own words: "we should do 5 columns, right?
      So tier 0 and then tier 1, 2, 3, 4." Free used to sit out of the grid as

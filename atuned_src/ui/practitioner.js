@@ -154,7 +154,7 @@ function pracCss(){
   '.pr-miniring{width:100%;height:100%;display:block}',
   '.pr-cinfo{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px}',
   '.pr-cnm{display:block;font-size:14px;color:var(--ink);font-weight:500}',
-  '.pr-cnm em{font-style:normal;font-weight:400;color:var(--dim)}',
+  '.pr-cnm em{font-style:normal;font-weight:var(--w-text);color:var(--dim)}',
   /* THE ONE VALUE, ruled: a place word, never a tier or a score, in the seat's
      own colour, its meaning on a hover and never printed beside it. A clock
      glyph and "waiting" stand in for a pending connection, and "ended" for

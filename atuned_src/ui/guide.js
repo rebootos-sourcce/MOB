@@ -639,7 +639,7 @@ function guideCss(){
  '.gd-ic svg{width:22px;height:22px}',
  '.gd-tx{display:flex;flex-direction:column;gap:4px;min-width:0}',
  '.gd-tx b{font:600 16px/1.3 var(--sans);color:var(--ink)}',
- '.gd-tx span{font:400 15px/1.45 var(--sans);color:var(--mid)}',
+ '.gd-tx span{font:var(--w-text) 15px/1.45 var(--sans);color:var(--mid)}',
  '.gd-ft{padding:8px 12px 12px;border-top:1px solid var(--edge);display:flex;justify-content:center}',
  '.gd-off{min-height:var(--tap,44px);padding:0 16px;background:transparent;border:1px solid var(--edge);border-radius:999px;',
  ' color:var(--mid);font:500 14px/1 var(--sans);cursor:pointer}',
