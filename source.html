@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5267 fd8d99f92 2026-12-22 15:53"><head><meta charset="utf-8">
+<html lang="en" data-build="v5278 6add20b8 2026-12-22 16:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -277,6 +277,7 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     in   for a thing leaving. it does not need to be watched out.
     land for a thing that lands. one overshoot, no ring. */
  --ease-out:cubic-bezier(.22,1,.36,1);
+ --ease-move:cubic-bezier(.4,0,.2,1);
  --ease-in:cubic-bezier(.4,0,1,1);
  --ease-land:cubic-bezier(.34,1.56,.64,1);
  /* hover, press, focus. below about 100ms a change reads as a jump with no
@@ -12116,7 +12117,7 @@ body.booted{--boot-done:1}
    class is removed and the layout read before it is put back. */
 @keyframes tabIn{from{opacity:0;transform:translateY(6px)}
  to{opacity:1;transform:none}}
-.tabin{animation:tabIn var(--t-context) var(--ease-out) both}
+.tabin{animation:tabIn var(--m-open) var(--m-ease-open) both}
 /* PAINT TO SELECT. A region is nearly invisible until it is pointed at, which
    is what makes the figure a surface to paint on rather than a diagram with
    nine boxes drawn on it. The selected one holds a low wash so the person can
@@ -13279,9 +13280,8 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
   width:100%;height:calc(var(--f-hd) + 1px);pointer-events:none}
  .navgoo-svg .ng-track{fill:var(--nav-track)}
  .navgoo-svg .ng-pill,.navgoo-svg .ng-chip,.navgoo-svg .ng-fa,.navgoo-svg .ng-fb,.navgoo-svg .ng-drop,
- .navgoo-svg .ng-shelf{fill:var(--nav-pill)}
- .navgoo-svg .ng-spine{stroke:var(--nav-pill)}
- html>body .app>.top.navgoo .secbar{background:transparent}
+ .navgoo-svg .ng-shelf,.navgoo-svg .ng-neck{fill:var(--nav-pill)}
+  html>body .app>.top.navgoo .secbar{background:transparent}
  html>body .app>.top.navgoo #tabbar{right:auto;width:max-content;padding-left:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
  html>body .app>.top.navgoo .secb,html>body .app>.top.navgoo .qkb,html>body .app>.top.navgoo .tabtop,
  html>body .app>.top.navgoo .secb[aria-pressed=true],html>body .app>.top.navgoo .tabtop[aria-pressed=true]{
@@ -13375,10 +13375,10 @@ body.tab-quick .mid .col{display:none}
 @keyframes relCardOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
 @keyframes relFadeIn{from{opacity:0}}
 @keyframes relFadeOut{to{opacity:0}}
-#rel.rel-enter{animation:relBdIn 240ms ease-out both}
-#rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relCardIn 320ms cubic-bezier(.22,1,.36,1) both}
-#rel.rel-leave{animation:relBdOut 200ms cubic-bezier(.4,0,1,1) both;pointer-events:none}
-#rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut 200ms cubic-bezier(.4,0,1,1) both}
+#rel.rel-enter{animation:relBdIn var(--m-panel) var(--m-ease-open) both}
+#rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relCardIn var(--t-surface) var(--m-ease-open) both}
+#rel.rel-leave{animation:relBdOut var(--m-close) var(--m-ease-close) both;pointer-events:none}
+#rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut var(--m-close) var(--m-ease-close) both}
 @media (prefers-reduced-motion:reduce){
  #rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relFadeIn 320ms ease-out both}
  #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relFadeOut 200ms ease-in both}}
@@ -14738,7 +14738,7 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 .j3-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);font-size:12px;line-height:16px;font-weight:500;color:#57504A}
 .j3-cap.new .j3-chip{animation:j3in .8s cubic-bezier(.65,0,.35,1) both}
 .j3-cap.new .j3-tag{animation:j3tag .3s ease .6s both}
-.j3-cap.gone{opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s}
+.j3-cap.gone{opacity:0;transform:translateX(24px);transition:opacity var(--m-panel) var(--m-ease-close),transform var(--m-panel) var(--m-ease-close)}
 @keyframes j3in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes j3tag{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-cap.new .j3-chip,.j3-cap.new .j3-tag{animation:none}}
@@ -14757,11 +14757,11 @@ body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;m
 body.tab-story.st-full:not(.rshut){--rtrack:clamp(380px,29.5vw,560px)}
 body.tab-story.st-full .st-colb .st-lsb{gap:12px}
 .j3-card{flex:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 12px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
-.j3-card.new{animation:j3card .35s ease both}
+.j3-card.new{animation:j3card var(--m-open) var(--m-ease-open) both}
 @keyframes j3card{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-card.new{animation:none}}
 body.rm .j3-card.new{animation:none}
-.j3-card.gone{opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s}
+.j3-card.gone{opacity:0;transform:translateX(24px);transition:opacity var(--m-panel) var(--m-ease-close),transform var(--m-panel) var(--m-ease-close)}
 .j3-tx{margin:0;font-size:17px;line-height:27px;font-weight:var(--w-text);color:#1B1714;overflow-wrap:anywhere}
 .j3-w{cursor:pointer;border-radius:3px;outline:none}
 .j3-w:focus-visible,.j3-fc:focus-visible,.j3-plus:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
@@ -14787,7 +14787,7 @@ body.tab-story.st-full .st-colb .st-lsbank{flex:1 1 0;width:auto;background:#FFF
 body.tab-story.st-full .st-colb .st-lsbank:disabled,body.tab-story.st-full .st-colb .st-lsbankrow .st-lsbank.btn.pri:disabled{opacity:.4;background:#FFFFFF;color:#1B1714}
 body.tab-story.st-full .st-colb .j3-gen{flex:2 1 0;height:56px;border-radius:14px;border:0;background:#1B1714;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font:500 18px/24px 'Onest',var(--sans),sans-serif;cursor:pointer}
 body.tab-story.st-full .st-colb .j3-gen:disabled{opacity:.4;cursor:default}
-.j3-pop{position:fixed;z-index:9000;width:340px;box-sizing:border-box;padding:14px 16px 16px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px #E3E0DC,0 12px 36px rgba(27,23,20,.18);color:#1B1714;font-family:'Onest',var(--sans),sans-serif;animation:j3pop .15s ease-out both}
+.j3-pop{position:fixed;z-index:9000;width:340px;box-sizing:border-box;padding:14px 16px 16px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px #E3E0DC,0 12px 36px rgba(27,23,20,.18);color:#1B1714;font-family:'Onest',var(--sans),sans-serif;animation:j3pop var(--m-panel) var(--m-ease-open) both}
 @keyframes j3pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-pop{animation:none}}
 .j3-pl{margin:12px 0 7px;font-size:11.5px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6F675F}
@@ -14959,7 +14959,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .r11-sch{background:rgba(255,255,255,.72);border:1px solid rgba(27,23,20,.08);border-radius:14px;box-sizing:border-box}
 #strel .r11-schb{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 12px;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#1B1714;cursor:pointer;border-radius:14px;text-align:left}
 #strel .r11-schb svg{flex:none}
-#strel .r11-chev{margin-left:auto;display:flex;transition:transform 200ms cubic-bezier(.4,0,.2,1)}
+#strel .r11-chev{margin-left:auto;display:flex;transition:transform var(--m-panel) var(--m-ease-open)}
 #strel .r11-sch[data-open="1"] .r11-chev{transform:rotate(180deg)}
 #strel .r11-schp{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
 #strel .r11-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -27036,7 +27036,6 @@ var UNPACK_BASE={
     stKeyBtn, stQrLaunch). Each says what a press does and that saying it works
     the same, so nothing is printed beside the symbol. */
  'type to cq':'Type a line to CQ instead of speaking, which works the same as saying it.',
- 'cq talk':'Talk to CQ. Press it, then say what is on your mind.',
  'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
@@ -29992,11 +29991,11 @@ var PCT_KIND={
  /* ---------- nought to one ---------- */
  /* compute.js:510 to 513, each clamped to 0 and 1, radiance their length
     over the root of three */
- vitality:  {lo:0, hi:1, src:'engine/compute.js', find:'const X=clamp((1-S.charge.Apathy/10)*.3+(1-clamp(DQ/14,0,1))*.7,0,1);',
+ vitality:  {lo:0, hi:1, src:'engine/compute.js', find:'const X=clamp((1-S.charge.Apathy/10)*.3+open*.7,0,1);',
              say:'vitality'},
  /* narrows under shadow since 17 December, his ruling: DQ scales down
     whatever It and dist would otherwise give it */
- awareness: {lo:0, hi:1, src:'engine/compute.js', find:'const Y=clamp(((It/10)*.6+(1-dist/10)*.4)*(1-clamp(DQ/14,0,1)),0,1);',
+ awareness: {lo:0, hi:1, src:'engine/compute.js', find:'const Y=clamp(((It/10)*.6+(1-dist/10)*.4)*open,0,1);',
              say:'awareness'},
  will:      {lo:0, hi:1, src:'engine/compute.js', find:'const Z=clamp((Ig/10)*(1-SQm/10),0,1);',
              say:'will'},
@@ -34334,7 +34333,17 @@ function compute(){
     the scale can name, for somebody who has only not done the intake yet. */
  const benign=complete?CQ>=50:null;
  const malig=complete?(benign?0:Math.round((50-CQ)/50*100)):null;
- const X=clamp((1-S.charge.Apathy/10)*.3+(1-clamp(DQ/14,0,1))*.7,0,1);
+ /* NEVER ZERO FROM CHARGE, ruled 22 December, his words: "I don't think
+    awareness should ever reach zero. I don't think any of us should reach
+    zero. That means you're dead." The straight cut 1-DQ/14 hit 0 at DQ 14,
+    and 8 of the 16 example people sat there. open is 1/(1+DQ/14), the k=1
+    member of the family (1+k*DQ/14)^(-1/k) whose k=-1 is the old cut: it
+    falls with every point of charge, never rises, and never touches 0.
+    Vitality takes the same stop on its charge term (the team's pick,
+    flagged); its apathy term is untouched, so apathy alone cannot zero it
+    either. Will and Radiance keep their formulas. */
+ const open=1/(1+Math.max(0,DQ)/14);
+ const X=clamp((1-S.charge.Apathy/10)*.3+open*.7,0,1);
  /* AWARENESS NARROWS UNDER SHADOW, ruled 17 December, his words: "Awareness
     is directly affected by the SQ and DQ. Awareness narrows as we build up
     stress... it narrows pattern recognition in favor of internal management
@@ -34344,7 +34353,7 @@ function compute(){
     DQ/14 clamp X already uses now scales what Y would otherwise read, so a
     field carrying no shadow reads Y exactly as it did before this line, and
     a field at DQ's ceiling narrows Y toward zero whatever It and dist say. */
- const Y=clamp(((It/10)*.6+(1-dist/10)*.4)*(1-clamp(DQ/14,0,1)),0,1);
+ const Y=clamp(((It/10)*.6+(1-dist/10)*.4)*open,0,1);
  const Z=clamp((Ig/10)*(1-SQm/10),0,1);
  const radiance=Math.sqrt(X*X+Y*Y+Z*Z)/Math.sqrt(3);
  const af=affinity();
@@ -56348,7 +56357,7 @@ function srcModelFit(t,max){
  i=cut.lastIndexOf(' ');
  return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
 var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','stack','change','topic'];
+var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','thread','stack','change','topic'];
 /* 'recent' (the excerpts) is appended after these, below */
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -56379,6 +56388,10 @@ function srcPersonBrief(o,who,skip){
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
  var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
+ /* THE OPEN THREAD, 22 December (engine/threads.js): one phrase, the one the
+    next offer would name, cut with the same strip as the rest. It sits ahead
+    of the stack, the week and the topic, so the cut takes those first. */
+ var th=cl(o.thread,60); if(th)P.thread={w:[th],t:'Open thread: '+th+'.'};
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything
@@ -61153,6 +61166,11 @@ function profDelete(id){
     it, so a refused delete keeps both. kept is how many receipts the store
     would not let go, 0 when they all went, so a host can say so. */
  var rf=(typeof rcptForget==='function')?rcptForget(p.id):{ok:true,gone:0};
+ /* AND ITS THREADS, 22 December (engine/threads.js): where a person left off
+    is theirs and leaves with the profile. A failed forget is not fatal to the
+    delete, the profile is already gone, and the threads are only ever offered
+    for a profile that is on the list. */
+ if(typeof thrForget==='function')thrForget(p.id);
  return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}
 
 try{window.__at&&window.__at('engine/profiles.js');}catch(e){}
@@ -67467,6 +67485,20 @@ var HUB_STORY=[
  /^(?:can|could|may) i\s+(?:talk|vent|share|talk to you|vent to you|share something|talk to someone)$/,
  /^(?:story time|here is a story|here is something)$/];
 var HUB_STORYEND=/^(?:stop|that is all|that is it|that is everything|i am done|i'm done|im done|i am finished|i'm finished|done|finished|all done|end|enough|that will do|that is enough|stop talking|stop the story|end the story|i am done talking|i'm done talking|i am through)(?: (?:now|talking|here|for now|please|there))?$/;
+/* WHAT WERE WE ON, 22 December (engine/threads.js): the person asks where they
+   left off, and CQ answers from the ledger of open threads. Anchored and short
+   like every other request here, and the words are the ones tests/threads.js
+   holds, so a story that happens to carry "where were we" inside a long
+   sentence is never taken for it. "What are we talking about" is NOT here,
+   on purpose: it is what a person says back to the old opener, and
+   tests/srcconvo.js 1b caught the first cut of this list taking it for a
+   request and dropping the turn. Only the past tense asks where we left off. */
+var HUB_THREAD=[
+ /^(?:what|where)\s+(?:were|was)\s+(?:we|i)\s+(?:on|at|up to|talking about|doing)(?:\s+(?:last time|before|yesterday|the other day|again))?$/,
+ /^where\s+(?:did|do)\s+we\s+(?:leave off|leave it|stop|get to|finish)(?:\s+(?:last time|before|yesterday))?$/,
+ /^(?:what|which)\s+(?:did we|have we|is|are)\s+(?:leave\s+)?open$/,
+ /^where\s+(?:were|are)\s+we$/,
+ /^(?:pick up|take me back to|go back to)\s+where\s+we\s+(?:left off|were|stopped)$/];
 /* WHAT CAN YOU DO, and the one follow up. The finding that added them (UX
    review of 0c1ac6dd9, 22 December): nothing on the page said what CQ could run
    and "what can you do" matched no command, so it went to the model as a
@@ -67475,17 +67507,7 @@ var HUB_STORYEND=/^(?:stop|that is all|that is it|that is everything|i am done|i
    never be the thing that answers it with a menu. MORE is only read while the
    menu was the last thing said (ctx.helped), so a stray "more" in a story is
    never a request. */
-var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
-/* THE TOUR, 22 December, the owner's first arrival ruling: the tutorial on the
-   Story page opens by itself once and these words open it again from anywhere.
-   A bare "help" moved here from the menu above: the menu is one sentence away
-   through "what can you do", and a plea ("help me", "I need help") is still
-   not matched by anything in this file, since each pattern is anchored whole. */
-var HUB_TOUR=[
- /^(?:show|take)(?: me)? (?:around|on a tour|through)(?: the (?:app|software|place|page|screen))?$/,
- /^(?:give me|take|do|start|begin|run|replay|play|show me|show|open|redo|restart|see|watch|run through)(?: me)?(?: on)? (?:a |the |that |this )?(?:tour|tutorial|walkthrough|walk through|intro)(?: again)?$/,
- /^(?:the )?(?:tour|tutorial|walkthrough|intro)(?: again| please)?$/,
- /^(?:help|how does this work|how does it work|where do i start|how do i start)$/];
+var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|help|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
 var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|what else can i say|anything else|what more|go on|keep going)$/;
 /* BACK TO CQ from wherever the person is. "take me home" is already a show
    (HUB_SURFACE.home), the same destination, so it is read there first. */
@@ -67523,7 +67545,7 @@ function hubIntent(text,ctx){
  if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
  if(HUB_BACK.test(t))return {intent:'back',arg:''};
  if(HUB_HELP.test(t))return {intent:'help',arg:''};
- for(i=0;i<HUB_TOUR.length;i++)if(HUB_TOUR[i].test(t))return {intent:'tour',arg:''};
+ for(i=0;i<HUB_THREAD.length;i++)if(HUB_THREAD[i].test(t))return {intent:'thread',arg:''};
  for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
  for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};
  for(i=0;i<HUB_KNOW.length;i++){m=HUB_KNOW[i].exec(t); if(m)return {intent:'know',arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}
@@ -67550,6 +67572,189 @@ if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE});}
 
 try{window.__at&&window.__at('engine/hubintent.js');}catch(e){}
+/* ============================================================
+   THE THREADS LEDGER, 22 December. The owner, on CQ remembering where a
+   person left off: "picking up the thread is good." The hub spec (docs/
+   cq-hub/FINAL-CQ-HUB-SPEC.md section 2, Memory) and the curiosity
+   addendum (section 4, Threads) are the source.
+
+   A thread is ONE SHORT PLAIN PHRASE the person said, or CQ named and the
+   person said yes to ("the boss thing"), with when it was opened, the angle
+   last used on it, and whether it was left open. It lives in the browser
+   store under source.profiles.threads, one object keyed by profile id, and
+   not on the record: the record's shape does not move, no schema bump, and a
+   record exported or sent to a practitioner carries none of it. It leaves
+   the device in exactly one way, as one line of the person brief ("Open
+   thread: the boss thing", engine/srcmodel.js), which is rebuilt every turn
+   and name-stripped like every other part of it.
+
+   WHY A PHRASE AND NOT A QUOTE. The ledger is the person's memory of where
+   they were, not a copy of what they said. A sentence from a story can
+   carry a name, a place, a number, and a thing they only told a machine
+   because it was theirs; a phrase of three or four plain words cannot. So a
+   row refuses a digit run, an at sign and anything past 48 characters, and
+   the page strips a name from the phrase before it is ever offered here.
+
+   THE RULES THE OWNER WOULD NOT WANT BROKEN, each one held by tests/threads.js:
+     twelve rows at most, three kept from any one turn, newest first, one row
+     per phrase whatever its case; thirty days and a row is gone; one offer a
+     day, and an offer that was only asked about is not spent until it is
+     said (thrOffered); a no closes the offer for seven days; never a thread
+     about a loss unless the person raised it; and never in the first twenty
+     seconds of a mic open if the person has started talking, because the
+     person who opens their mouth first has something to say and a question
+     about last week talks over it. The offer is one question. It replaces
+     the conversation's first line and never adds a second opener, which
+     tests/srcconvo.js section 5 still holds.
+   A WORKED EXAMPLE NEVER WRITES. The caller says whether the record is the
+   person's own (o.own), as thrRecord, thrDecline and thrOffered all take it:
+   a demonstration is read and never marked, the same ruling as avOwn.
+
+   The store is the bound one (bindStore), so this file names no browser, and
+   every write is read back before it claims success, the way devSet does: a
+   store that swallows a write is a refusal here, never a quiet "saved".
+   No browser. hostfree.py holds it.
+   ============================================================ */
+var THR_KEY=PKEY+'.threads';
+var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PHRASE=48;
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss}], offered:'yyyy-mm-dd'|'', no:ms|0}}}.
+   Anything that is not that shape reads as empty rather than trusted. */
+function thrReadAll(){
+ try{
+  var t=STORE.get(THR_KEY), o=t?JSON.parse(t):null;
+  if(o&&typeof o==='object'&&!Array.isArray(o)&&o.by&&typeof o.by==='object'&&!Array.isArray(o.by))return o;
+ }catch(e){}
+ return {by:{}};}
+function thrWriteAll(all){
+ if(!STORE_BOUND)return {ok:false,err:'NoStore'};
+ var txt=JSON.stringify(all);
+ try{
+  STORE.set(THR_KEY,txt);
+  if(STORE.get(THR_KEY)!==txt)return {ok:false,err:'NotKept'};
+ }catch(e){return {ok:false,err:(e&&e.name)||'error'};}
+ return {ok:true};}
+function thrMs(now){var n=typeof now==='number'?now:Date.parse(now); return isFinite(n)?n:Date.now();}
+function thrState(all,pid){
+ var s=all.by[pid];
+ if(!s||typeof s!=='object'||Array.isArray(s))s={rows:[],offered:'',no:0};
+ if(!Array.isArray(s.rows))s.rows=[];
+ s.rows=s.rows.filter(function(r){return r&&typeof r.p==='string'&&r.p&&isFinite(r.t);});
+ return s;}
+/* a row is live for thirty days from the last time it was said */
+function thrFresh(r,now){return now-r.t<=THR_DAYS*864e5;}
+/* the phrase as kept: spaces folded, edge punctuation off, cut at a word. Empty
+   means it is not a thread: a digit run (a phone number, an id), an at sign,
+   or nothing. */
+function thrClean(p){
+ p=String(p==null?'':p).replace(/\s+/g,' ').replace(/^[\s"'\u2018\u2019\u201c\u201d.,;:!?-]+|[\s"'\u2018\u2019\u201c\u201d.,;:!?-]+$/g,'');
+ if(!p||/\d{3,}|@/.test(p))return '';
+ if(p.length>THR_PHRASE){var c=p.slice(0,THR_PHRASE), i=c.lastIndexOf(' '); p=(i>8?c.slice(0,i):c).replace(/[\s,;:.]+$/,'');}
+ return p;}
+/* A THREAD OUT OF WHAT SRCSPOT FOUND, so the page has one place that says how
+   a caught word becomes a phrase. A person ("my boss") becomes "the boss
+   thing"; a thing they did ("I froze") becomes "the part where you froze".
+   Anything else is no thread, because a phrase the app made up from nothing
+   would be CQ naming something the person never said. */
+function thrFromSpot(sp){
+ if(!sp||!sp.words)return '';
+ var w=String(sp.words).toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ if(sp.kind==='who'){
+  w=w.replace(/^(?:my|his|her|their|our|your)\s+/,'');
+  return w?'the '+w+' thing':'';}
+ if(sp.kind==='did'){
+  w=w.replace(/^i\s+(?:just\s+|then\s+)?/,'');
+  return w?'the part where you '+w:'';}
+ return '';}
+/* THE WRITE. items is [{p,a,loss}], newest first as the caller sees them. Rows
+   past three in one turn are dropped, a phrase already in the ledger moves to
+   the front with the new angle and the new time, expired rows go, and the
+   whole is cut to twelve. o.own false is a worked example: nothing is
+   written and the answer says why. */
+function thrRecord(pid,items,o){
+ o=o||{};
+ if(!pid)return {ok:false,err:'NoProfile'};
+ if(o.own===false||o.own===0)return {ok:false,err:'Example'};
+ var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={};
+ (Array.isArray(items)?items:[]).forEach(function(it){
+  if(take.length>=THR_TURN||!it)return;
+  var p=thrClean(it.p), k=p.toLowerCase(); if(!p||seen[k])return; seen[k]=1;
+  take.push({p:p,t:now,a:String(it.a||'').slice(0,16),open:it.open!==false,loss:!!it.loss});});
+ if(!take.length)return {ok:false,err:'Nothing'};
+ /* one row per phrase: the older copy is the one that goes, and a loss flag
+    once set stays set, so saying the phrase again cannot make a loss offerable */
+ var kept=s.rows.filter(function(r){return thrFresh(r,now)&&!seen[r.p.toLowerCase()];});
+ s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
+ s.rows=take.concat(kept).slice(0,THR_MAX);
+ all.by[pid]=s;
+ var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length}:w;}
+/* the live rows, newest first. Never writes. */
+function thrLive(pid,now){
+ if(!pid)return [];
+ var n=thrMs(now), s=thrState(thrReadAll(),pid);
+ return s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false;});}
+function thrDay(now,off){return new Date(now-(off||0)*6e4).toISOString().slice(0,10);}
+/* THE OFFER. One row or null, and the line CQ says. ctx is {said, micMs,
+   raised, off}: said is whether the person has begun to talk or type, micMs
+   how long the mic has been open, raised whether the person themselves
+   brought a loss thread up, off the minutes to add to UTC for the person's
+   own day. Asking is free: nothing here writes, so a screen that draws the
+   line twice has not spent it. thrOffered spends it, when it is said. */
+function thrOffer(pid,now,ctx){
+ ctx=ctx||{};
+ if(!pid)return null;
+ var n=thrMs(now), s=thrState(thrReadAll(),pid);
+ if(s.no&&n-s.no<THR_NO_DAYS*864e5)return null;
+ if(s.offered&&s.offered===thrDay(n,ctx.off))return null;
+ if(ctx.said&&(typeof ctx.micMs!=='number'||ctx.micMs<THR_MIC_MS))return null;
+ var rows=s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&(!r.loss||ctx.raised);});
+ if(!rows.length)return null;
+ return {row:rows[0], line:'Last time you were on '+rows[0].p+'. Want to pick that up?'};}
+/* a small write to the profile's own state, refused on a worked example */
+function thrTouch(pid,o,f){
+ o=o||{};
+ if(!pid)return {ok:false,err:'NoProfile'};
+ if(o.own===false||o.own===0)return {ok:false,err:'Example'};
+ var all=thrReadAll(), s=thrState(all,pid); f(s); all.by[pid]=s; return thrWriteAll(all);}
+function thrOffered(pid,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.offered=thrDay(n,0);});}
+function thrDecline(pid,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.no=n; s.offered=thrDay(n,0);});}
+/* a yes: the row is said again, so it is the freshest and keeps its angle. It
+   does not close the offer, a person who said yes today may be offered the
+   next thread tomorrow. */
+function thrAccept(pid,phrase,now,own){
+ var n=thrMs(now), k=String(phrase||'').toLowerCase();
+ return thrTouch(pid,{own:own},function(s){
+  s.no=0;
+  s.rows.forEach(function(r){if(r.p.toLowerCase()===k){r.t=n; r.open=true;}});
+  s.rows.sort(function(a,b){return b.t-a.t;});});}
+/* A YES AND A NO TO THE OFFER. Strict, and short: a long turn is a story that
+   happens to start with the word, and a story is never an answer. */
+var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
+var THR_NO=/^(?:no|nope|nah|not now|not today|no thanks|no thank you|not really|later|maybe later|not right now|another time)$/;
+function thrAnswer(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\blet's\b/g,'let us').replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ if(!t||t.split(' ').length>5)return '';
+ return THR_YES.test(t)?'yes':THR_NO.test(t)?'no':'';}
+/* A PROFILE DELETED TAKES ITS THREADS WITH IT, the same obligation rcptForget
+   meets for receipts (engine/capture.js): a person who deletes a profile is
+   not leaving where they were behind under another key. */
+function thrForget(pid){
+ if(!STORE_BOUND||!pid)return {ok:false,err:'NoStore'};
+ var all=thrReadAll();
+ if(!all.by[pid])return {ok:true,gone:0};
+ var gone=thrState(all,pid).rows.length; delete all.by[pid];
+ var w=thrWriteAll(all); return w.ok?{ok:true,gone:gone}:w;}
+/* WHAT WERE WE ON. Answered from the ledger, and a person who asks is told
+   even a loss thread, because they raised it. Only the newest is named, so
+   the answer is a sentence and not a list. */
+function thrWhere(pid,now){
+ var rows=thrLive(pid,now);
+ if(!rows.length)return {row:null,line:'Nothing is open right now.'};
+ return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
+  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean});}
+
+try{window.__at&&window.__at('engine/threads.js');}catch(e){}
 
 /* ============================================================
    THE COMBINED PILL AND RING.
@@ -91870,6 +92075,63 @@ function srcOpen(){
  var w=(typeof CURP!=='undefined'&&CURP&&CURP.who)||{};
  var f=capName(String(w.first||'').trim().split(/\s+/)[0]);
  return 'Hey'+(f?', '+f:'')+'. '+SRC_OPEN;}
+/* THE FIRST LINE MAY BE A THREAD, 22 December, the owner: "picking up the
+   thread is good." engine/threads.js keeps where a person left off, as one
+   plain phrase each. At the conversation's first line, once a day, CQ may
+   say "Last time you were on the boss thing. Want to pick that up?" in
+   place of the opener and never beside it: it is the one first line, so
+   tests/srcconvo.js section 5 (the opener is said once) still counts one.
+   srcThrOffer only asks: it writes nothing, so a screen that draws the line
+   on every render has spent nothing. The offer is spent when the voice has
+   played it (srcSpeak, thrOffered), and a yes or a no to it is read by
+   srcModelTopic on the next turn. Held back when: the safety door is up,
+   the record is a worked example (it never has a ledger), the person has
+   already begun, or the mic has been open under twenty seconds with them
+   talking (thrOffer). The line goes through srcLineOk like every line CQ
+   says, and a line the check holds is simply not offered. */
+var SRC_THR={pending:null,awaiting:null,active:''};
+/* THE OFFER IS READ ON THE FRIEND DOOR, which holds a line for what a friend
+   must never do (a feeling, memory or body of its own, advice about another
+   person, a promise, pressing after a no, a pattern the person did not name)
+   and not on the talk kind, whose point 7 reads "last time" as a claim of a
+   pattern about no claim in the ledger. The offer is a fact from this device's
+   own ledger, not a pattern the app is asserting, so it is checked as what it
+   is, and srcSpeak is told so below (thrLine) so the same line is not held a
+   second time under the stricter reading. */
+var SRC_THR_CTX={kind:'friend',text:'',last:''};
+function srcThrOffer(){
+ if(typeof thrOffer!=='function'||typeof CURP==='undefined'||!CURP)return null;
+ /* said and not yet answered: the screen keeps the line that was said, not
+    the opener it would otherwise fall back to once SRC_OPENED is set */
+ if(SRC_THR.awaiting&&SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
+ if(SRC_OPENED)return null;
+ try{
+  if(typeof avOwn==='function'&&!avOwn())return null;
+  if(stSafe())return null;
+  if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
+  var said=SRC_CHAT.some(function(r){return r.w==='me';})||!!STV.typed;
+  var mic=ST_LISTEN?Math.max(0,performance.now()-ST_LISTEN_T0):1e9;
+  var o=thrOffer(CURP.id,Date.now(),{said:said,micMs:mic,off:-new Date().getTimezoneOffset()});
+  if(!o)return null;
+  var say='Hey. '+o.line;
+  if(!srcLineOk(say,SRC_THR_CTX))return null;
+  SRC_THR.pending={pid:CURP.id,row:o.row,say:say};
+  return SRC_THR.pending;
+ }catch(e){return null;}}
+/* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
+   phrase is the person's own word for it (srcSpot, thrFromSpot) or the thread
+   they said yes to, never one the app made up, and a worked example writes
+   nothing. loss is read off the talk so far, so a thread that was about a
+   loss is never offered cold. Every failure is swallowed on purpose: the
+   ledger may never cost a person their turn. */
+function srcThrRecord(conv,text,angle,who){
+ try{
+  if(typeof thrRecord!=='function'||typeof CURP==='undefined'||!CURP||(typeof avOwn==='function'&&!avOwn()))return;
+  var p=thrFromSpot(srcSpot(text)||srcSpot(conv))||SRC_THR.active; if(!p)return;
+  p=srcModelStrip(p,who).text;
+  var loss=false; try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
+  thrRecord(CURP.id,[{p:p,a:angle,loss:loss}],{now:Date.now(),own:true});
+ }catch(e){}}
 /* SIMPLE, STRAIGHTFORWARD, DEEP. His three words for what the page should
    ask. Each is a physical event a person can answer from memory, the shape
    funnel/questions.js already proved works in this product, and none of them
@@ -91912,7 +92174,8 @@ function srcOpen(){
 var SRC_QI=-1;
 function srcQuestion(){
  if(SRC_DQ)return SRC_DQ;
- return SRC_QI<0?srcOpen():SRC_JOG[SRC_QI%SRC_JOG.length];}
+ if(SRC_QI<0){var th=srcThrOffer(); return th?th.say:srcOpen();}
+ return SRC_JOG[SRC_QI%SRC_JOG.length];}
 function srcNextQ(){
  SRC_DQ='';
  SRC_QI=SRC_QI<0?Math.floor(Date.now()/864e5)%SRC_JOG.length:(SRC_QI+1)%SRC_JOG.length;
@@ -92370,7 +92633,7 @@ function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=f
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];srcVoiceReconcilePeer();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -94291,6 +94554,7 @@ function srcPersonBriefNow(who,userText){
  T(function(){var t=sumTalkStack();if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160;})[0];if(c)o.change=c.text;});
  T(function(){o.excerpts=srcHistoryEntries().slice(-3).reverse().map(function(e){return e&&e.text;}).filter(Boolean);});
+ T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th)o.thread=th.p;});
  T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;
   if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
  /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
@@ -94317,6 +94581,19 @@ var SRC_TOPIC_OF={trigger:'how it started',behaviour:'what they did next',goal:'
 function srcModelTopic(cur,plan,text,turn,who){
  if(cur.hintTopic!==undefined)return cur.hintTopic;
  var t=String(text||''), act=plan&&plan.act||'', topic='';
+ /* THE ANSWER TO THE OFFER, 22 December (engine/threads.js). A yes opens this
+    turn with the thread as the topic, so the model asks about the thread and
+    not about whatever the next angle would have been; a no closes the offer
+    for seven days (thrDecline) and the turn is an ordinary one with no hint;
+    anything else is the person moving on, which is neither. The turn is
+    answered here once: awaiting is cleared on any turn. */
+ if(SRC_THR.awaiting){
+  var aw=SRC_THR.awaiting, ans=typeof thrAnswer==='function'?thrAnswer(t):''; SRC_THR.awaiting=null;
+  try{
+   if(ans==='yes'){thrAccept(aw.pid,aw.row.p,Date.now(),true); SRC_THR.active=aw.row.p;
+    cur.hintTopic=srcModelStrip(aw.row.p,who).text; return cur.hintTopic;}
+   if(ans==='no'){thrDecline(aw.pid,Date.now(),true); cur.hintTopic=''; return '';}
+  }catch(e){}}
  /* A TOPIC IS NOT SPENT ON A TURN THAT ASKS NOTHING, 22 December: when the
     reply before this one asked, the request carries ask:false (srcPrevAsked)
     and the model reacts and stops, so the dimension picked below was pushed
@@ -94338,7 +94615,7 @@ function srcModelTopic(cur,plan,text,turn,who){
       came from, and goes to the joy when something good was said. The angles
       asked are kept in SRC_DK as 'a:name', which srcNext's own novelty ignores. */
    var ang=srcAngle(conv,SRC_DK.filter(function(x){return String(x).indexOf('a:')===0;}).map(function(x){return x.slice(2);}),{passed:SRC_PASSED});
-   if(ang){SRC_DK.push('a:'+ang.angle); topic=ang.topic;
+   if(ang){SRC_DK.push('a:'+ang.angle); topic=ang.topic; srcThrRecord(conv,t,ang.angle,who);
     var sp=srcSpot(t)||srcSpot(conv);
     if(topic&&ang.angle!=='person'&&sp&&sp.kind==='who')topic=sp.words.toLowerCase()+': '+topic;}}}
  cur.hintTopic=topic?srcModelStrip(topic,who).text:'';
@@ -98274,7 +98551,7 @@ function srcVoiceWhyNot(){
    personality (DECISIONS.md): the welcome greets the person before it asks. */
 /* CASUAL, 19 December (DECISIONS.md): the opener greets on its own now,
    "Hey. What's going on?", so nothing is put in front of it. */
-function srcWelcomeLine(){return srcOpen();}
+function srcWelcomeLine(){var th=srcThrOffer(); return th?th.say:srcOpen();}
 function srcSayNow(){
  /* the safe line, while it stands in the reply's place: the line spoken is
     the line on screen, so pressing Talk never reads an earlier question.
@@ -98362,19 +98639,13 @@ var SRC_TAP_ON=false;
    decided here, on the click's own target and before the loop turn, and the
    safety state is read both now and on the turn: a person who has the line
    up is never greeted. */
-/* THE FIRST ARRIVAL'S CARD IS NOT A TAP ON DISCOVER, 22 December. Its Skip, Next
-   and Escape would each have been the first tap and greeted over the card
-   that was still being read (ui/firstrun.js). The card's own presses are
-   skipped here and the card open at all holds the greeting back, so the
-   first tap after it closes is the one that says hello, once. */
-var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline,#ftut';
+var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline';
 function srcFirstTap(e){
  var t=e&&e.target;
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
  if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
   if(SRC_OPENED||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
-  if(typeof tutOpenNow==='function'&&tutOpenNow())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
   if(typeof OB!=='undefined'&&OB.open)return;
   if(SRC_VOICE.el||SRC_VOICE.pendingAbort)return;
@@ -98543,6 +98814,7 @@ function srcVoiceSkipLead(a,buf){
  }).catch(function(){});}
 function srcVoiceStreamMedia(result,deps){
  deps=deps||{};
+ if(result.format==='pcm'&&typeof authPcmMedia==='function')return authPcmMedia(result,deps);
  var ms=(deps.makeSource||function(){return new MediaSource();})();
  var url=(deps.makeUrl||function(x){return URL.createObjectURL(x);})(ms);
  var head=[],headN=0,out=null;
@@ -98842,22 +99114,27 @@ function stSrcSpeak(line,o){
     read: under it, or with force (the crisis line, srcPaint), the line is
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
- if(!o.force&&!stSafe()&&!srcLineOk(text,o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
+ var thrLine=(line==null&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
+ if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
   o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false,'held'); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice
     running */
- var opener=(line==null&&!stSafe()&&text.indexOf(SRC_OPEN)>=0);
+ var offerSaid=(line==null&&!stSafe()&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
+ var opener=(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||offerSaid));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
   SRC_WELCOME_ME=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
   var attempt=++SRC_WELCOME_ATTEMPT;SRC_WELCOME_ACTIVE=attempt;SRC_OPENED=true;SRC_WELCOME_HEARD=false;
   var f0=fin;fin=function(played,why){
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
+   /* the offer is spent when it was heard, never when it was only drawn */
+   if(played&&offerSaid){try{thrOffered(CURP.id,Date.now(),true);}catch(e){}}
    f0(played,why);
   };
   o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});
+  if(offerSaid)SRC_THR.awaiting=SRC_THR.pending;
  }
  /* a conversational line that is not one of the fixed lines is the device's
     to speak (never under the safety door, whose lines are the app's own); the named opener is sent without the name, which never leaves
@@ -98964,7 +99241,7 @@ function stSrcSpeak(line,o){
      Release the previous hold and any newly allocated URL; a voice error
      must not strand the microphone or the caller's completion callback. */
   var url='', a, media=null;
-  try{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=new Audio(url);
+  try{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=url?new Audio(url):new Audio();if(media&&media.srcObject){a.srcObject=media.srcObject;media.attach(a);}
    if(media)media.lead=function(buf){srcVoiceSkipLead(a,buf);};
    else if(r.blob&&r.blob.size<=600000&&r.blob.arrayBuffer)r.blob.arrayBuffer().then(function(buf){srcVoiceSkipLead(a,buf);},function(){});}
   catch(e){
@@ -119246,7 +119523,7 @@ function hubQuick(hint,audio){
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'That did not open. Nothing has changed.';
  if(showOnly())return 'This is a worked example. I can show you the screen, but nothing runs.';
- HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:audio?'audio':'qr'};
+ HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:audio?'audio':'qr',hint:hint||''};
  var n=hubNames(q.ids);
  if(audio)return 'I\'ll read, you repeat. '+(hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+n+'. Your own words stay on the screen. Start?';
  return (hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+n+'. Start?';}
@@ -119450,7 +119727,17 @@ function hubRelHeard(text,conf){
 function hubAnswer(intent,armed){
  var k=armed&&armed.kind, line;
  if(intent==='confirm')line=k==='audio'?hubBeginAudio():k==='aff'?hubAffKeep(armed):k==='story'?hubStoryKeep():hubBegin();
- else line=(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
+ else{
+  line=(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
+  /* LEFT MID RELEASE IS A THREAD, 22 December (engine/threads.js): a person
+     who named what they wanted to release ("the boss thing") and then said no
+     has told CQ where they are. The phrase is theirs, with "my" turned to
+     "your" so the offer reads as CQ speaking to them, and a worked example
+     writes nothing. */
+  if((k==='qr'||k==='audio')&&armed.hint&&typeof thrRecord==='function'&&!showOnly()){
+   try{var ph=srcModelStrip(armed.hint.replace(/\bmy\b/gi,'your'),srcModelWho(CURP,authSession())).text, ls=false;
+    try{ls=!!srcAngleLoss(armed.hint,parseStory(armed.hint).hits);}catch(e2){}
+    thrRecord(CURP.id,[{p:ph,a:'',loss:ls}],{now:Date.now(),own:true});}catch(e){}}}
  HUB.done={intent:intent,at:Date.now()};
  hubSay(line);
  hubCardPaint();}
@@ -119493,8 +119780,8 @@ function hubTry(v){
   else if(it.intent==='ritual')line=hubRitual();
   else if(it.intent==='help'){line=hubHelp(); HUB.helped={at:Date.now()};}
   else if(it.intent==='more')line=hubMore();
-  else if(it.intent==='tour')line=hubTour();
   else if(it.intent==='back')line=hubBack();
+  else if(it.intent==='thread')line=hubThread();
  }catch(e){HUB.armed=null; line='That did not work. Nothing has changed.';}
  if(!line){hubCardPaint(); return false;}
  /* a line the check holds is not said, and a request that was answered with
@@ -119508,16 +119795,10 @@ function hubTry(v){
 /* WHAT CAN YOU DO. Three things, named in the order the symbols sit, and a
    pointer to the rest. The words are fixed, so the same vetted line is said
    every time. */
+/* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
+   the person asked, and an honest nothing when there is none. Reads only. */
+function hubThread(){return thrWhere(CURP.id,Date.now()).line;}
 function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Say more for the rest.';}
-/* SHOW ME AROUND opens the first arrival's card again (ui/firstrun.js), from
-   any page: the Story page is where its symbols are, so it goes there first.
-   A worked example is never shown it, and a card that is already open is not
-   opened twice. */
-function hubTour(){
- if(typeof showOnly==='function'&&showOnly())return 'The tour is on your own profile.';
- if(typeof tutOpen!=='function')return '';
- if(S.tab!==TABREAL(TAB.STORY))setTab(TAB.STORY);
- return tutOpen(true)?'Here is the tour.':'That did not open. Nothing has changed.';}
 function hubMore(){return 'I can also show your body, field or compass, name what is heaviest, say what changed, read your releases, make an affirmation, teach you from the wisdom school, run an audiobook, or hear a story.';}
 /* GO BACK TO CQ. setTab is the whole of it: the conversation (SRC_CHAT), the
    open entry (ST_TEXT) and the draft live in their own globals and are not
@@ -131893,10 +132174,10 @@ function kbtCss(){
  '.kbx-sh{display:flex;align-items:center;gap:10px;height:30px;padding:0 8px 0 13px;border-radius:8px;font-size:13px;line-height:18px;font-weight:500}',
  '.kbx-sh b{width:8px;height:8px;border-radius:50%;flex:none}',
  '.kbx-sh span{flex:1}',
- '.kbx-cv{margin-left:auto;flex:none;fill:none;stroke:#8A827A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,.7,.2,1);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%)}',
+ '.kbx-cv{margin-left:auto;flex:none;fill:none;stroke:#8A827A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--m-open) var(--m-ease-open);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#000 40px,#000 100%)}',
  '.kbx-sh:hover span{color:'+KBX_BLUE+'}',
  '.kbx-s.open .kbx-sh{font-weight:600}.kbx-s.open .kbx-cv{transform:rotate(90deg)}',
- '.kbx-sb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.3,.7,.2,1)}',
+ '.kbx-sb{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--m-open) var(--m-ease-open)}',
  '.kbx-s.open .kbx-sb{grid-template-rows:1fr}',
  '.kbx-sbi{overflow:hidden;min-height:0}',
  '.kbx-g{display:grid;grid-template-columns:1fr;padding:4px 0 8px}',
@@ -132671,24 +132952,20 @@ function tabLandFirst(){
  try{
   if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
   if(STORE.get(TAB_LANDED_KEY))return false;
-  /* A sign in that loads a record later does not call this, so nobody is
-     moved off where they are. The record from a #r= link is loaded before
-     this runs (recordLinkBoot pImports first). */
-  /* EVERY FIRST ARRIVAL LANDS ON STORY, 22 December, reversing the 9
-     October Summary landing and the 21 December split above it. His words:
-     "Everyone lands on the Story page after their login, their first login.
-     They are taken straight to the Story page. There should be a pop-up with
-     the tutorial, letting the user know what they are supposed to do." The
-     quiz link, the funnel link, the first run closing and the first sign in
-     all come through here, with a reading or without one, and all spend the
-     landing, so a later link never pulls a person off where they went. The
-     reading is not lost: Summary is a press away and holds it. The card that
-     says what to do is tutArm (ui/firstrun.js), armed here and only here. */
+  /* A FIRST ARRIVAL WITH NO READING GOES TO THE JOURNAL AND KEEPS ITS FIRST
+     LANDING, 21 December, his words: "if people come in, and they don't take
+     the quiz, they're dropped off at the journal." Summary on a person who
+     entered nothing is an empty page, which is what he saw after his first
+     sign in, and spending the flag there would also take the one Summary
+     landing from the day they do have a reading. The record from a #r= link
+     is loaded before this runs (recordLinkBoot pImports first), so a person
+     with a quiz record reads as measured here. A sign in that loads a record
+     later does not call this, so nobody is moved off where they are. */
+  var seen=true; try{ seen=!compute().unread; }catch(e){}
+  if(!seen){ setTab(TAB.STORY); return false; }
   STORE.set(TAB_LANDED_KEY,'1');
  }catch(e){ return false; }
- setTab(TAB.STORY);
- try{ if(typeof tutArm==='function')tutArm(); }catch(e){}
- return true;}
+ setTab(TAB.SUMMARY); return true;}
 /* ENERGETICS IS HIDDEN, 21 December (TABEXTRA, engine/core.js). A request for
    it from anywhere a person can reach, a link, a voice command, a search
    result, lands on the Avatar, where its tools are moving. setTabHeld is the
@@ -134664,7 +134941,10 @@ var NavPour=(function(){
    var lo=0,hi=1,u=t;
    for(var i=0;i<26;i++){u=(lo+hi)/2; if(B(x1,x2,u)<t)lo=u; else hi=u;}
    return B(y1,y2,u);};}
- var E={move:bez(.4,0,.2,1),out:bez(.22,1,.36,1),inn:bez(.4,0,1,1),land:bez(.34,1.56,.64,1),
+ /* the four curves are the sheet's own tokens (shell/head.html), read once */
+ function tok(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).match(/-?[\d.]+/g);
+  return v&&v.length===4?bez(+v[0],+v[1],+v[2],+v[3]):function(t){return cl01(t);};}
+ var E={move:tok('--ease-move'),out:tok('--ease-out'),inn:tok('--ease-in'),land:tok('--ease-land'),
   lin:function(t){return Math.max(0,Math.min(1,t));}};
  function seg(e,t0,t1,f){return f(Math.max(0,Math.min(1,(e-t0)/(t1-t0))));}
  function lerp(a,b,u){return a+(b-a)*u;}
@@ -134683,56 +134963,58 @@ var NavPour=(function(){
    +'<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs>'
    +'<rect class="ng-track" x="0" y="'+TY+'" width="0" height="40" rx="20"/>'
    +'<g filter="url(#navgooF)">'
-   +'<rect class="ng-pill" x="0" y="'+PY+'" width="0" height="32" rx="16"/>'
-   +'<ellipse class="ng-fa" cx="0" cy="'+(PY+30)+'" rx="0" ry="0"/><path class="ng-shelf" d=""/>'
-   +'<path class="ng-spine" d="" fill="none" stroke-width="12" stroke-linecap="round"/>'
-   +'<ellipse class="ng-fb" cx="0" cy="'+(CT+2)+'" rx="0" ry="0"/><circle class="ng-drop" cx="0" cy="'+(CT-6)+'" r="0"/>'
-   +'<rect class="ng-chip" x="0" y="'+CT+'" width="0" height="32" rx="16"/></g>';
+   +capsule('ng-pill')+dot('ng-fa')+'<path class="ng-shelf" d=""/><path class="ng-neck" d="'+neckPath()+'"/>'
+   +dot('ng-fb')+dot('ng-drop')+capsule('ng-chip')+'</g>';
   top.insertBefore(svg,top.firstChild);
-  ['track','pill','fa','shelf','spine','fb','drop','chip'].forEach(function(k){el[k]=svg.querySelector('.ng-'+k);});
+  ['track','pill','fa','shelf','neck','fb','drop','chip'].forEach(function(k){el[k]=svg.querySelector('.ng-'+k);});
+  drawNeck(0,0);capDraw(el.pill,0,0,0,0);capDraw(el.chip,0,0,0,0);
   return true;}
- function drawNeck(a,b,n){
-  if(n<=0.001){el.fa.setAttribute('rx',0);el.fa.setAttribute('ry',0);el.fb.setAttribute('rx',0);el.fb.setAttribute('ry',0);
-   el.shelf.setAttribute('d','');el.spine.setAttribute('d','');el.drop.setAttribute('r',0);return;}
+ /* EVERY MOVING SHAPE MOVES BY TRANSFORM, 22 December (owner: the header's
+    motion was not smooth). Each shape is drawn once, at one size, and a frame
+    writes only transform (and opacity on the words). A pill is two round caps
+    and a middle: under the goo their union is the same capsule. */
+ function capsule(c){return '<g class="'+c+'"><circle r="16"/><circle r="16"/><rect x="0" y="-16" width="1" height="32"/></g>';}
+ function dot(c){return '<circle class="'+c+'" r="10" transform="scale(0)"/>';}
+ function tf(e,x,y,sx,sy){e.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') scale('+sx.toFixed(4)+' '+(sy==null?sx:sy).toFixed(4)+')');}
+ function capDraw(g,x,cy,w,h){var k=g.children,sx=Math.min(w,h)/32,sy=h/32;
+  if(!(w>0&&h>0)){[].forEach.call(k,function(c){c.setAttribute('transform','scale(0)');});return;}
+  tf(k[0],x+16*sx,cy,sx,sy);tf(k[1],x+w-16*sx,cy,sx,sy);tf(k[2],x+16*sx,cy,Math.max(0,w-32*sx),sy);}
+ /* the neck is always upright (its two ends share a centre), so it is one path
+    at full length, about x 0, and it grows by scaling down from its head */
+ function neckPath(){var L=[],R=[],K=36;
+  for(var i=0;i<=K;i++){var u=i/K,v=1-u,y=v*v*v*N0+3*v*v*u*(N0+10*NK)+3*v*u*u*(N1-10*NK)+u*u*u*N1,
+   th=12+10*(Math.pow(1-u,2.5)+Math.pow(u,2.5));
+   L.push((-th/2).toFixed(2)+' '+y.toFixed(2));R.unshift((th/2).toFixed(2)+' '+y.toFixed(2));}
+  return 'M'+L.join('L')+'L'+R.join('L')+'Z';}
+ var shelfD='';
+ function setShelf(d){if(d!==shelfD){shelfD=d;el.shelf.setAttribute('d',d);}}
+ function drawNeck(a,n){
+  if(n<=0.001){[el.fa,el.fb,el.drop,el.neck].forEach(function(e){e.setAttribute('transform','scale(0)');});setShelf('');return;}
+  setShelf('');
   var uA=cl01(n/.25),uS=cl01((n-.15)/.7),uB=cl01((n-.8)/.2);
-  function B3(u){var v=1-u,d=Math.min(18,Math.abs(b-a)*.5+8);
-   var p1=N0+d*1.25*NK,p2=N1-d*1.25*NK;
-   return [v*v*v*a+3*v*v*u*a+3*v*u*u*b+u*u*u*b, v*v*v*N0+3*v*v*u*p1+3*v*u*u*p2+u*u*u*N1];}
-  var L=[],R=[],M=[],K=36,tip=B3(uS);
-  for(var i=0;i<=K;i++){
-   var u=uS*i/K,q=B3(u),q2=B3(Math.min(1,u+.004)),q1=B3(Math.max(0,u-.004));
-   var tx=q2[0]-q1[0],ty=q2[1]-q1[1],tl=Math.hypot(tx,ty)||1,nx=-ty/tl,ny=tx/tl;
-   var th=12+10*(Math.pow(1-u,2.5)*uA+Math.pow(u,2.5)*uB);
-   L.push((q[0]+nx*th/2).toFixed(2)+' '+(q[1]+ny*th/2).toFixed(2));
-   R.unshift((q[0]-nx*th/2).toFixed(2)+' '+(q[1]-ny*th/2).toFixed(2));
-   M.push(q[0].toFixed(2)+' '+q[1].toFixed(2));}
-  el.shelf.setAttribute('d',uS>0?'M'+L.join('L')+'L'+R.join('L')+'Z':'');
-  el.spine.setAttribute('d',uS>0?'M'+M.join('L'):'');
-  var ra=(9*Math.sqrt(uA)).toFixed(2),rb=(8*uB).toFixed(2);
-  el.fa.setAttribute('cx',a.toFixed(2));el.fa.setAttribute('rx',ra);el.fa.setAttribute('ry',ra);
-  el.fb.setAttribute('cx',b.toFixed(2));el.fb.setAttribute('rx',rb);el.fb.setAttribute('ry',rb);
-  if(n<.999&&uS>0){el.drop.setAttribute('cx',tip[0].toFixed(2));el.drop.setAttribute('cy',tip[1].toFixed(2));
-   el.drop.setAttribute('r',(8+2.5*Math.sin(Math.PI*uS)-3*uB).toFixed(2));}
-  else el.drop.setAttribute('r',0);}
+  if(uS>0)el.neck.setAttribute('transform','translate('+a.toFixed(2)+' '+(N0*(1-uS)).toFixed(2)+') scale(1 '+uS.toFixed(4)+')');
+  else el.neck.setAttribute('transform','scale(0)');
+  tf(el.fa,a,PY+30,.9*Math.sqrt(uA));
+  tf(el.fb,a,CT+2,.8*uB);
+  if(n<.999&&uS>0){var v=1-uS,ty=v*v*v*N0+3*v*v*uS*(N0+10*NK)+3*v*uS*uS*(N1-10*NK)+uS*uS*uS*N1;
+   tf(el.drop,a,ty,(8+2.5*Math.sin(Math.PI*uS)-3*uB)/10);}
+  else el.drop.setAttribute('transform','scale(0)');}
  /* one frame. P: px,pw,ph the section pill; n the neck's drawn length; k the
-    tab pill's opening; cl,cr its edges; ch its height; b where the neck lands */
+    tab pill's opening; cl,cr its edges; ch its height */
  function draw(P){
-  if(!(P.pw>0)){el.pill.setAttribute('width',0);el.chip.setAttribute('width',0);drawNeck(0,0,0);return;}
-  var py=PY+(32-P.ph)/2;
-  el.pill.setAttribute('x',P.px.toFixed(2));el.pill.setAttribute('width',P.pw.toFixed(2));
-  el.pill.setAttribute('y',py.toFixed(2));el.pill.setAttribute('height',P.ph.toFixed(2));el.pill.setAttribute('rx',(P.ph/2).toFixed(2));
-  var a=P.c!=null?P.c:P.px+P.pw/2,b=P.b!=null?P.b:a;
+  if(!(P.pw>0)){capDraw(el.pill,0,0,0,0);capDraw(el.chip,0,0,0,0);drawNeck(0,0);return;}
+  capDraw(el.pill,P.px,PY+16,P.pw,P.ph);
+  var a=P.px+P.pw/2;
   var chipOn=P.k>0.001&&P.cr>P.cl;
-  if(P.rest&&chipOn){b=a;
+  if(P.rest&&chipOn){
    /* at rest the neck is the comp's static one: 18 wide, y 39 to 65 */
-   drawNeck(a,b,0);
-   el.shelf.setAttribute('d','M'+(a-9)+' '+(PY+22)+'L'+(a+9)+' '+(PY+22)+'L'+(a+9)+' '+(CT+6)+'L'+(a-9)+' '+(CT+6)+'Z');
-  }else drawNeck(a,b,chipOn?P.n:0);
+   drawNeck(a,0);
+   setShelf('M'+(a-9)+' '+(PY+22)+'L'+(a+9)+' '+(PY+22)+'L'+(a+9)+' '+(CT+6)+'L'+(a-9)+' '+(CT+6)+'Z');
+  }else drawNeck(a,chipOn?P.n:0);
   if(chipOn){
-   var cc=(P.cl+P.cr)/2,cw=18+(P.cr-P.cl-18)*P.k,ch=Math.min(P.ch,18+(P.ch-18)*Math.min(1,P.k*1.15));
-   el.chip.setAttribute('x',(cc-cw/2).toFixed(2));el.chip.setAttribute('width',Math.max(0,cw).toFixed(2));
-   el.chip.setAttribute('y',(CC-ch/2).toFixed(2));el.chip.setAttribute('height',ch.toFixed(2));el.chip.setAttribute('rx',(ch/2).toFixed(2));
-  }else el.chip.setAttribute('width',0);}
+   var cc=(P.cl+P.cr)/2,cw=Math.max(0,18+(P.cr-P.cl-18)*P.k),ch=Math.min(P.ch,18+(P.ch-18)*Math.min(1,P.k*1.15));
+   capDraw(el.chip,cc-cw/2,CC,cw,ch);
+  }else capDraw(el.chip,0,0,0,0);}
 
  /* ---- what is lit, and where ---- */
  function rel(e){var r=e.getBoundingClientRect(),t=top.getBoundingClientRect();return {x:r.left-t.left,w:r.width};}
@@ -134803,10 +135085,14 @@ var NavPour=(function(){
   if(e>=160&&!a.lit){a.lit=true;litTabOnly(B);}}
  function frame(){
   if(!anim)return false;
-  var e=now()-anim.t0;
+  var e=anim.t0===null?0:now()-anim.t0;
   if(anim.kind==='sec')secFrame(e,anim);else tabFrame(e,anim);
-  if(e>=anim.end){settle(anim.B);return false;}
+  if(e>=anim.end){settle(measure());return false;}
   return true;}
+ /* THE CLOCK STARTS ON THE SECOND FRAME. The press that starts a pour also
+    renders the whole new page, 150 to 300 ms of it; a clock started at the
+    press had drained and half travelled before anything reached the screen */
+ function start(a){requestAnimationFrame(function(){requestAnimationFrame(function(){if(anim===a)a.t0=now();});});}
  function loop(){
   if(looping)return; looping=true;
   (function f(){if(document.hidden){looping=false;if(anim)settle(anim.B);return;}
@@ -134843,6 +135129,11 @@ var NavPour=(function(){
  function sync(){
   if(!on)return;
   if(same())return;
+  /* A SECOND REPAINT OF THE SAME PRESS LETS THE POUR RUN. Discover's render
+     calls tabLitPaint again inside setTab, and settling there ended the pour
+     before its first frame: that door never poured at all */
+  if(anim&&anim.B.secEl&&anim.B.tabEl&&anim.B.secEl.getAttribute('aria-pressed')==='true'
+   &&anim.B.tabEl.getAttribute('aria-pressed')==='true'&&top.getAttribute('data-sec')===anim.B.sec)return;
   if(anim){var d=anim.B;settle(d);}
   var B=measure();
   if(!cur){settle(B);return;}
@@ -134851,14 +135142,14 @@ var NavPour=(function(){
   if(RM.matches||!B.sec||!A.sec){settle(B);return;}
   if(B.sec===A.sec){
    if(!B.has||!A.has){settle(B);return;}
-   anim={kind:'tab',t0:now(),A:A,B:B,end:440,lit:false};
-   cur=B;killGhost();loop();return;}
+   anim={kind:'tab',t0:null,A:A,B:B,end:440,lit:false};
+   cur=B;killGhost();start(anim);loop();return;}
   var dir=(B.px+B.pw/2)>=(A.px+A.pw/2)?1:-1;
-  anim={kind:'sec',t0:now(),A:A,B:B,dir:dir,end:820+30*Math.max(0,rowTabs().length-1),swapped:false,lit:false};
+  anim={kind:'sec',t0:null,A:A,B:B,dir:dir,end:820+30*Math.max(0,rowTabs().length-1),swapped:false,lit:false};
   cur=B;
   bar.style.opacity=0;setRow(B.row+28*dir);track();
   if(!A.has&&ghost)killGhost();
-  frame();loop();}
+  frame();start(anim);loop();}
  function relayout(){
   if(!on||anim)return;
   settle(measure());}
@@ -136530,10 +136821,88 @@ function authVoice(text,style,voice,signal,wait){
  return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,wait,signal).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
   return {ok:false, status:r.ok?502:r.status, late:!!r.late};});}
+/* RAW PCM, PLAYED AS IT ARRIVES, 22 December. The mp3 stream is appended to a
+   MediaSource behind the line's one <audio> element; PCM has no MediaSource
+   type, so the same element is fed from Web Audio instead: each chunk of 24 kHz
+   16 bit mono becomes an AudioBuffer scheduled end to end into a
+   MediaStreamDestination, and that stream is the element's srcObject. The
+   element stays the voice (its playing, pause and ended events, its duck and
+   the face that follows it), which is why this is not a second player. A live
+   stream never ends on its own, so the end is dispatched by hand once the last
+   scheduled buffer has played, and the element reads ended from this object.
+   Chunks are gathered to a tenth of a second before scheduling, so a service
+   that sends tiny deltas does not become a string of gaps. A whole line is
+   handed to result.keep as a WAV, so a repeat plays from memory like mp3. */
+function authPcmMedia(result,deps){
+ deps=deps||{};
+ var AC=deps.AudioContext||(typeof AudioContext!=='undefined'?AudioContext:(typeof webkitAudioContext!=='undefined'?webkitAudioContext:null));
+ var RATE=24000,ctx=null,dest=null,reader=null,el=null,closed=false,over=false,timer=0,next=0,total=0,started=false,fail=null,transportClosed=false;
+ var kept=typeof result.keep==='function'?[]:null,pend=[],pendN=0,odd=null;
+ if(AC){try{ctx=new AC({sampleRate:RATE});dest=ctx.createMediaStreamDestination();}catch(e){ctx=null;dest=null;}}
+ function closeTransport(){if(transportClosed)return;transportClosed=true;if(result.close)result.close();}
+ function close(){
+  if(closed)return;closed=true;clearTimeout(timer);
+  if(reader){try{void reader.cancel().catch(function(){});}catch(e){} try{reader.releaseLock();}catch(e){}}
+  if(ctx){try{void ctx.close().catch(function(){});}catch(e){}}
+  closeTransport();
+ }
+ function failure(){if(closed)return;close();if(fail)fail();}
+ function schedule(){
+  if(!pendN)return;
+  var u=new Uint8Array(pendN),o=0;pend.forEach(function(c){u.set(c,o);o+=c.byteLength;});pend=[];pendN=0;
+  var n=u.byteLength>>1,dv=new DataView(u.buffer),buf=ctx.createBuffer(1,n,RATE),ch=buf.getChannelData(0);
+  for(var i=0;i<n;i++)ch[i]=dv.getInt16(i*2,true)/32768;
+  var src=ctx.createBufferSource();src.buffer=buf;src.connect(dest);
+  var at=Math.max(next,ctx.currentTime+0.05);src.start(at);next=at+buf.duration;
+ }
+ function wav(){
+  var size=0;kept.forEach(function(c){size+=c.byteLength;});
+  var h=new DataView(new ArrayBuffer(44));
+  function w(n,t){for(var i=0;i<t.length;i++)h.setUint8(n+i,t.charCodeAt(i));}
+  w(0,'RIFF');h.setUint32(4,36+size,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);
+  h.setUint32(24,RATE,true);h.setUint32(28,RATE*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,size,true);
+  return new Blob([h].concat(kept),{type:'audio/wav'});
+ }
+ async function run(){
+  if(started||closed)return;started=true;
+  try{
+   if(ctx.state==='suspended')await ctx.resume();
+   reader=result.stream.getReader();
+   while(!closed){
+    var part=await reader.read();if(closed)return;
+    if(part.done){
+     if(!total)throw Error('empty stream');
+     schedule();
+     /* the end is when the last scheduled buffer has played, read off the context's own clock */
+     var wait=function(){if(closed)return;
+      if(ctx.currentTime>=next){over=true;if(kept)try{result.keep(wav());}catch(e){}closeTransport();
+       if(el)try{el.dispatchEvent(new Event('ended'));}catch(e){}return;}
+      timer=setTimeout(wait,40);};
+     wait();return;}
+    var v=part.value;if(!(v instanceof Uint8Array))throw Error('invalid audio chunk');
+    if(odd){var m=new Uint8Array(v.byteLength+1);m[0]=odd[0];m.set(v,1);v=m;odd=null;}
+    if(v.byteLength&1){odd=[v[v.byteLength-1]];v=v.subarray(0,v.byteLength-1);}
+    total+=v.byteLength;if(total>4*1024*1024)throw Error('audio stream too large');
+    if(!v.byteLength)continue;
+    if(kept)kept.push(v);
+    pend.push(v);pendN+=v.byteLength;
+    if(pendN>=RATE*2/10)schedule();
+   }
+  }catch(e){failure();}
+ }
+ return {url:'',srcObject:dest&&dest.stream,close:close,
+  /* the line's element hands itself over so it can read ended like a file does */
+  attach:function(a){el=a;try{Object.defineProperty(a,'ended',{configurable:true,get:function(){return over;}});}catch(e){}},
+  start:function(onFailure){
+   if(closed)return;fail=onFailure;
+   if(!ctx){failure();return;}
+   void run();
+  }};
+}
 /* CR-06: a capability probe contains no conversation, device or account.
    Choose the buffered route before spending if the browser or server cannot
    stream. Once a streaming POST is made, never synthesize that line again. */
-var VOICE_STREAM_REV='voice-stream-mp3-1', VOICE_STREAM_CAP=null, VOICE_STREAM_PROBE=0;
+var VOICE_STREAM_REV='voice-stream-mp3-1', VOICE_STREAM_PCM_REV='voice-stream-pcm-1', VOICE_STREAM_CAP=null, VOICE_STREAM_PROBE=0;
 /* 13 December, a real report: Source AI's voice failed on an Apple device
    running Chrome, with "could not speak that line." No restriction was
    coded for it anywhere, client or server; the cause is that Apple requires
@@ -136577,8 +136946,13 @@ function authVoiceStreamReady(signal){
  var probe=++VOICE_STREAM_PROBE;
  return authCall('GET','/v2/voice/capabilities',null,null,false,base,undefined,1500,signal).then(function(r){
   if((signal&&signal.aborted)||base!==AUTH_API||probe!==VOICE_STREAM_PROBE)return false;
-  var ready=!!(r.ok&&r.body&&r.body.state==='ready'&&r.body.revision===VOICE_STREAM_REV);
-  VOICE_STREAM_CAP={base:base,at:Date.now(),ready:ready};return ready;
+  /* THE SERVER NAMES THE FORMAT IT STREAMS, 22 December. OpenAI retires the
+     mp3 speech models on 6 January 2027 and the Realtime door that replaces
+     them answers raw PCM (reboot-os voice-realtime.js), so the capability may
+     carry either revision and the stream is asked for under the one it named. */
+  var rev=r.ok&&r.body&&r.body.revision;
+  var ready=!!(r.ok&&r.body&&r.body.state==='ready'&&(rev===VOICE_STREAM_REV||rev===VOICE_STREAM_PCM_REV));
+  VOICE_STREAM_CAP={base:base,at:Date.now(),ready:ready,rev:ready?rev:VOICE_STREAM_REV};return ready;
  });
 }
 function authVoiceStream(text,style,voice,signal){
@@ -136586,7 +136960,7 @@ function authVoiceStream(text,style,voice,signal){
  if(signal&&signal.aborted)return Promise.resolve({ok:false,cancelled:true,status:0});
  var pick=voice||(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
- var s=authSession(),b={text:text,style:style,voice:pick,delivery:VOICE_STREAM_REV};
+ var s=authSession(),b={text:text,style:style,voice:pick,delivery:(VOICE_STREAM_CAP&&VOICE_STREAM_CAP.base===AUTH_API&&VOICE_STREAM_CAP.rev)||VOICE_STREAM_REV};
  if(!s)b.device=authVoiceDevice();
  var ctl=new AbortController(),closed=false,timer;
  var close=function(){
@@ -136602,10 +136976,11 @@ function authVoiceStream(text,style,voice,signal){
   return fetch(AUTH_API+'/v2/voice/stream',{method:'POST',headers:h,body:JSON.stringify(b),
    signal:ctl.signal,cache:'no-store',credentials:'omit'});
  }).then(function(r){
-  if(closed||!r.ok||!r.body||!/^audio\/mpeg(?:;|$)/i.test(r.headers.get('content-type')||'')){
+  var type=r.headers.get('content-type')||'',pcm=/^audio\/pcm(?:;|$)/i.test(type);
+  if(closed||!r.ok||!r.body||!(pcm||/^audio\/mpeg(?:;|$)/i.test(type))){
    close();return {ok:false,status:r.ok?502:r.status,cancelled:!!(signal&&signal.aborted)};
   }
-  return {ok:true,stream:r.body,close:close};
+  return {ok:true,stream:r.body,close:close,format:pcm?'pcm':'mp3'};
  },function(){close();return {ok:false,status:0,cancelled:!!(signal&&signal.aborted)};});
 }
 /* SOURCE AI'S WRITTEN REPLIES, Stage 7 of the Source AI Companion plan, the
@@ -144498,7 +144873,7 @@ function railOpened(){
   if(c.classList.contains('lfold')||c.classList.contains('st-lrail')||!c.offsetParent)return; kids.push(c);});
  kids.forEach(function(c,i){if(!c.animate)return;
   c.animate([{opacity:0,transform:'translateX(-10px)'},{opacity:1,transform:'none'}],
-   {duration:260,delay:Math.min(i,6)*40,easing:RM_OUT,fill:'backwards'});});}
+   {duration:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-open'))||280,delay:Math.min(i,6)*40,easing:RM_OUT,fill:'backwards'});});}
 function railSection(sec,opening){
  if(!opening||rbStill()||!sec)return;
  var items=rmVisible('.sp-row,.sp-hd,.tier1,.ib,.rootb,.sp-map',sec).filter(function(it){return it.el.offsetParent;});
@@ -145398,9 +145773,8 @@ function obClose(how){
  }catch(e){
   if(typeof status==='function')
    status('This browser would not save. The first run will open again.','fail'); }
- /* THE FIRST RUN ENDED, so the first landing is the Story page, once per
-    device, with the tutorial card on it (22 December, was Summary). See
-    tabLandFirst in ui/panels.js. */
+ /* THE FIRST RUN ENDED, so the first landing is the person's own reading on
+    Summary, once per device. See tabLandFirst in ui/panels.js. */
  if(!keep&&typeof tabLandFirst==='function'){ try{ tabLandFirst(); }catch(e){} }
  if(typeof render==='function')render();
  /* the place is Discover since 23 October, his words: "we're removing the
@@ -147023,7 +147397,7 @@ function loginBoot(){
    the tutorial on its own first frame without writing a word (obClose,
    ui/onboard.js: 'skip' on step 0 before anything is picked). Reused, not
    reinvented: mark the profile onboarded the same guarded way, save it and
-   report a save failure the same way, land once on Story via
+   report a save failure the same way, land once on Summary via
    tabLandFirst (ui/panels.js, idempotent and independent of the sheet), and
    render. No journey log line is written here: obClose's own two lines
    ('tutorial_started' and 'software_entered') are written only through
@@ -147543,256 +147917,6 @@ function srcIntroLeave(){
  setTimeout(function(){ elapsed=true; finish(); },SRC_INTRO_T.out);}
 
 try{window.__at&&window.__at('ui/srcintro.js');}catch(e){}
-/* ============================================================
-   THE FIRST ARRIVAL'S TUTORIAL, 22 December. His words: "Everyone lands on
-   the Story page after their login, their first login. They are taken
-   straight to the Story page. There should be a pop-up with the tutorial,
-   letting the user know what they are supposed to do."
-
-   WHAT IT IS. A small card with at most three steps, one at a time. Symbol
-   first, a header of a few words second, one short sentence third (his 16
-   November order). The symbols are the real ones the Story page draws, ring
-   and never fill, so a person learns the marks they will then press. Each
-   symbol carries its meaning on hover, tap and focus from gloss.js and
-   nothing is printed beside it. A Skip and a Next, both 44 px, and Escape.
-
-   NOT THE ARRIVE SHEET (ui/onboard.js) AND NOT THE SCREEN GUIDES
-   (ui/guide.js). The arrive sheet is a full stage that covers the page and
-   writes an entry; the guides are a ringed overlay a person asks for on any
-   screen. This is neither: it is three lines said once, to a person who has
-   just been put on the Story page and has not yet touched it.
-
-   IT NEVER COVERS WHAT IT IS TEACHING. There is no backdrop, and the card is
-   placed (tutPlace) in the first spot that clears the Talk circle, the
-   keyboard circle, the three symbols under the lens and the lens itself: under
-   the symbols on a phone, in the gutter beside the lens on a wide screen. The
-   lens is taken as a disc of half the shorter side of its canvas, which is
-   wider than what is drawn, so the rule errs on the side of space. A press on
-   Talk, the keyboard or one of the three symbols closes the card as done,
-   because the person has found the thing the card was about to point at.
-
-   IT NEVER SITS OVER CQ'S FIRST HELLO. The hello is said on the first tap
-   anywhere on Discover (srcFirstTap, ui/storyui.js). The card's own taps are
-   on its skip list there and the guard also asks tutOpenNow, so Skip, Next and
-   Escape say nothing, and the first tap after the card closes is the one that
-   greets, once, as the conversation's one opener (tests/srcconvo.js section
-   5 holds the once). A card that opens while CQ is already talking is held
-   back until she stops.
-
-   WHEN IT OPENS. Only from the one first landing, tabLandFirst (ui/panels.js),
-   which arms it. It waits, a few hundred ms at a time, for the sign in door,
-   the arrive sheet, a safety line and any sheet to be gone, and for the page
-   to have booted, and gives up after a minute rather than opening over
-   whatever the person moved on to. It is never shown on a worked example
-   (showOnly) and, like srcIntro, never under DEV_SKIP unless the address
-   carries tour=1, which is the gate's way in and nothing a person meets.
-
-   ONCE. source.tutorial.seen is written when the card closes by any route,
-   Done, Skip, Escape or a press on what it was teaching, and is read before
-   anything is armed. It is the browser's own store, never the record. A store
-   that will not hold it cannot remember, so the card is simply not armed on a
-   device that was never marked as landed either.
-
-   REPLAY. "Show me around", "tutorial" or "help", said or typed through the
-   hub (engine/hubintent.js intent tour, hubTour in ui/hub.js), open it again
-   from any page. "What can you do" is still the one line. A replay writes
-   nothing new.
-
-   MOTION. The card fades in over a short transition and the step change is a
-   cut. Reduced motion, as rbStill reads it and as the media query says, is no
-   transition at all.
-   ============================================================ */
-var TUT_KEY='source.tutorial.seen';
-var TUT={open:false,step:0,armed:false,tries:0,t:0,h:null,from:null};
-/* the marks are the Story page's own, copied by value from stTalkBtn, stKeyBtn
-   and stQrLaunch (ui/storyui.js), and tests/firstrun.js compares them with the
-   live buttons so a change there that is not made here fails a gate */
-var TUT_SVG={
- talk:'<svg viewBox="0 0 16 8" width="22" height="11" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
-  +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
-  +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg>',
- key:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
-  +'<rect x="2" y="5.5" width="20" height="13" rx="2.6"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1M7 14h10"/></svg>',
- avatar:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
-  +'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0114 0"/></svg>',
- release:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
-  +'<path d="M7 17a5 5 0 0110 0"/><path d="M9 12.5V8M12 11.5V6M15 12.5V8"/></svg>',
- ritual:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
-  +'<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/></svg>'};
-/* each step: its symbols (mark, gloss key, name), a header of a few words and
-   one plain sentence. The steps are the owner's own three: talk or type, tap
-   the avatar, release and ritual */
-var TUT_STEPS=[
- {h:'Talk or type',s:'Say it or type it, and CQ hears both the same.',
-  sy:[['talk','cq talk','Talk'],['key','type to cq','Type']]},
- {h:'Tap your avatar',s:'Tap the person to hear how your avatar is doing.',
-  sy:[['avatar','cq avatar','Avatar']]},
- {h:'Release and ritual',s:'The arc starts a release and the dial starts today\u2019s ritual.',
-  sy:[['release','cq release','Release'],['ritual','cq ritual','Ritual']]}];
-function tutSeen(){
- try{ return !!(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&STORE.get(TUT_KEY)); }catch(e){ return false; }}
-function tutOpenNow(){ return !!TUT.open; }
-function tutEsc(t){ return typeof esc==='function'?esc(t):String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
-function tutHtml(){
- var st=TUT_STEPS[TUT.step], last=TUT.step===TUT_STEPS.length-1, i;
- var sy=st.sy.map(function(x){
-  var tip=typeof unpAttr==='function'?unpAttr(x[1],null,x[2]):'';
-  return '<span class="ftut-sym" role="img" aria-label="'+tutEsc(x[2])+'"'+tip+'>'+TUT_SVG[x[0]]+'</span>'; }).join('');
- var dots=''; for(i=0;i<TUT_STEPS.length;i++)dots+='<i class="ftut-dot'+(i===TUT.step?' on':'')+'"></i>';
- return '<div class="ftut-sy">'+sy+'</div>'
-  +'<h2 class="ftut-h" id="ftuth">'+tutEsc(st.h)+'</h2>'
-  +'<p class="ftut-p">'+tutEsc(st.s)+'</p>'
-  +'<div class="ftut-ft"><span class="ftut-dots" aria-hidden="true">'+dots+'</span>'
-  +'<button type="button" class="btn ftut-b" id="ftutskip">Skip</button>'
-  +'<button type="button" class="btn pri ftut-b" id="ftutnext">'+(last?'Done':'Next')+'</button></div>';}
-/* THE FIRST SPOT THAT CLEARS EVERYTHING THE CARD IS ABOUT. The rectangles are
-   the Talk circle, the keyboard circle and the row of three symbols; the
-   lens is a disc. A candidate is a left and top; the first that is inside the
-   window and touches none of them wins, and a window with no such spot gets
-   the bottom edge, which is the one place that is at least out of the way of
-   Talk. */
-function tutBlocks(){
- var rs=[];
- ['strtalk','stkey'].forEach(function(id){ var e=document.getElementById(id); if(e)rs.push(e.getBoundingClientRect()); });
- var q=document.querySelector('.st-qrl'); if(q)rs.push(q.getBoundingClientRect());
- var f=document.getElementById('srcface'), disc=null;
- if(f){ var r=f.getBoundingClientRect(); disc={x:r.left+r.width/2,y:r.top+r.height/2,r:Math.min(r.width,r.height)/2}; }
- return {rs:rs,disc:disc};}
-function tutHits(c,w,h,b){
- var i, r;
- for(i=0;i<b.rs.length;i++){ r=b.rs[i];
-  if(c.left<r.right+8&&c.left+w>r.left-8&&c.top<r.bottom+8&&c.top+h>r.top-8)return true; }
- if(b.disc){ var nx=Math.max(c.left,Math.min(b.disc.x,c.left+w)), ny=Math.max(c.top,Math.min(b.disc.y,c.top+h));
-  if(Math.hypot(nx-b.disc.x,ny-b.disc.y)<b.disc.r+8)return true; }
- return false;}
-function tutPlace(){
- var el=TUT.h; if(!el)return;
- var vw=document.documentElement.clientWidth, vh=window.innerHeight, m=12;
- var w=Math.min(340,vw-2*m); el.style.width=w+'px';
- var h=el.offsetHeight, b=tutBlocks(), cands=[], q=document.querySelector('.st-qrl');
- if(q){ var qr=q.getBoundingClientRect(); cands.push({left:(vw-w)/2,top:qr.bottom+10}); }
- if(b.disc){ cands.push({left:Math.max(m,(b.disc.x-b.disc.r-w)/2),top:b.disc.y-h/2});
-  cands.push({left:Math.min(vw-w-m,(b.disc.x+b.disc.r+vw-w)/2),top:b.disc.y-h/2}); }
- var pick=null;
- cands.forEach(function(c){ if(pick)return;
-  if(c.left>=m-0.5&&c.left+w<=vw-m+0.5&&c.top>=m&&c.top+h<=vh-m&&!tutHits(c,w,h,b))pick=c; });
- if(!pick)pick={left:(vw-w)/2,top:Math.max(m,vh-h-m)};
- el.style.left=Math.round(pick.left)+'px'; el.style.top=Math.round(pick.top)+'px';}
-function tutPaint(){
- if(!TUT.h)return;
- TUT.h.innerHTML=tutHtml(); tutPlace();
- var n=document.getElementById('ftutnext'); if(n)n.focus({preventScroll:true});}
-function tutCss(){
- if(typeof document==='undefined'||document.getElementById('ftut-css'))return;
- var st=document.createElement('style'); st.id='ftut-css';
- st.textContent=[
-  '.ftut{position:fixed;z-index:60;box-sizing:border-box;padding:14px 16px;border-radius:22px;background:var(--bg);color:var(--ink);',
-  ' border:1px solid var(--edge-2);box-shadow:0 8px 28px rgba(0,0,0,.14);display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:6px;',
-  ' opacity:0;transition:opacity var(--t-element) var(--ease-out)}',
-  '.ftut.in{opacity:1}',
-  '.ftut:focus{outline:none}',
-  '.ftut-sy{display:flex;gap:8px;flex:0 0 auto}',
-  '.ftut-sym{box-sizing:border-box;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;',
-  ' border:1px solid var(--edge-2);color:var(--mid);background:transparent}',
-  '.ftut-sym:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
-  '.ftut-sym svg rect{fill:currentColor}',
-  '.ftut-sym svg[fill="none"] rect{fill:none}',
-  '.ftut-h{flex:1 1 0;min-width:0;margin:0;font-size:16px;font-weight:600;line-height:1.25;color:var(--ink)}',
-  '.ftut-p{flex:1 1 100%;margin:0;font-size:14px;line-height:1.4;color:var(--mid)}',
-  '.ftut-ft{flex:1 1 100%;display:flex;align-items:center;gap:8px;margin-top:4px}',
-  '.ftut-dots{display:inline-flex;gap:6px;margin-right:auto}',
-  '.ftut-dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--edge-2);box-sizing:border-box}',
-  '.ftut-dot.on{border-color:var(--ink);background:var(--ink)}',
-  '.ftut-b{min-width:var(--tap);min-height:var(--tap);margin:0;padding:0 20px}',
-  '@media (prefers-reduced-motion:reduce){.ftut{transition:none}}'
- ].join('\n');
- document.head.appendChild(st);}
-function tutKey(e){
- if(!TUT.open)return;
- if(e.key==='Escape'){ e.preventDefault(); tutClose('escape'); } }
-/* a press on what the card was teaching is the lesson learned: it closes as
-   done, in the capture phase so it is gone before the press speaks */
-function tutPress(e){
- if(!TUT.open)return;
- var t=e.target&&e.target.closest?e.target:null; if(!t)return;
- if(t.closest('#ftut')){
-  var b=t.closest('button'); if(!b)return;
-  if(b.id==='ftutskip'){ tutClose('skip'); }
-  else if(b.id==='ftutnext'){
-   if(TUT.step>=TUT_STEPS.length-1)tutClose('done');
-   else{ TUT.step++; tutPaint(); } }
-  return; }
- if(t.closest('#strtalk,#stkey,.st-qrl-btn'))tutClose('used');}
-function tutOpen(force){
- if(typeof document==='undefined'||TUT.open)return TUT.open;
- if(typeof showOnly==='function'&&showOnly())return false;
- if(!force&&tutSeen())return false;
- tutCss();
- var h=document.createElement('div');
- h.id='ftut'; h.className='ftut'; h.setAttribute('role','dialog'); h.setAttribute('aria-modal','false');
- h.setAttribute('aria-labelledby','ftuth'); h.tabIndex=-1;
- TUT.h=h; TUT.step=0; TUT.open=true; TUT.from=document.activeElement;
- document.body.appendChild(h);
- tutPaint();
- var still=typeof rbStill==='function'&&rbStill();
- if(still)h.classList.add('in'); else requestAnimationFrame(function(){ if(TUT.h===h)h.classList.add('in'); });
- addEventListener('keydown',tutKey,true);
- document.addEventListener('click',tutPress,true);
- addEventListener('resize',tutPlace);
- /* the stage moves under a card when the Talk circle's caption grows or the
-    lens is placed late, so the spot is asked again a moment after it opens */
- TUT.t=setTimeout(tutPlace,400);
- return true;}
-function tutClose(how){
- if(!TUT.open)return false;
- TUT.open=false; clearTimeout(TUT.t);
- removeEventListener('keydown',tutKey,true);
- document.removeEventListener('click',tutPress,true);
- removeEventListener('resize',tutPlace);
- var h=TUT.h; TUT.h=null; if(h&&h.parentNode)h.parentNode.removeChild(h);
- try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(TUT_KEY,'1'); }catch(e){}
- /* focus goes back to where it was, unless that was a control the card's own
-    press removed, and a press on Talk keeps the focus it just took */
- try{ if(how!=='used'&&TUT.from&&TUT.from.focus&&document.contains(TUT.from))TUT.from.focus({preventScroll:true}); }catch(e){}
- TUT.from=null;
- return true;}
-/* ARMED BY THE FIRST LANDING, OPENED WHEN NOTHING IS IN THE WAY. A try every
-   600 ms for a minute: the sign in door, the arrive sheet, a safety line, any
-   sheet, CQ talking, an unbooted page and a page that is not the Story page
-   each hold it back, and a page that never clears gives it up. */
-function tutArm(){
- if(typeof document==='undefined'||TUT.armed||TUT.open||tutSeen())return false;
- if(typeof DEV_SKIP!=='undefined'&&DEV_SKIP&&!/(?:^|[?&])tour=1(?:&|$)/.test(location.search||''))return false;
- TUT.armed=true; TUT.tries=0; tutTry(); return true;}
-function tutBusy(){
- try{
-  if(typeof isBooted==='function'&&!isBooted())return true;
-  if(typeof CURP==='undefined'||!CURP)return true;
-  if(typeof LOGIN!=='undefined'&&LOGIN.open)return true;
-  if(typeof OB!=='undefined'&&OB.open)return true;
-  if(typeof stSafe==='function'&&stSafe())return true;
-  if(typeof S==='undefined'||S.tab!==TABREAL(TAB.STORY))return true;
-  var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return true;
-  if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort))return true;
-  if(!document.getElementById('strtalk')&&!document.querySelector('.st-qrl'))return true;
-  /* THE STATUS DOCK SITS AT THE BOTTOM FOR THREE SECONDS, and the quiz link's
-     own message ("Loaded Web reading from the link...") lands in it on the
-     same boot: on a phone it covered the card's Skip and Next in the first
-     screenshot. The card lets it fade, for at most ten tries (six seconds),
-     and then opens anyway, since a person who held it with Keep would
-     otherwise never be shown the card at all. */
-  var dk=document.getElementById('msgdock');
-  if(dk&&TUT.tries<10&&getComputedStyle(dk).display!=='none')return true;
- }catch(e){ return true; }
- return false;}
-function tutTry(){
- if(!TUT.armed)return;
- if(tutSeen()||(typeof showOnly==='function'&&showOnly())){ TUT.armed=false; return; }
- if(!tutBusy()){ TUT.armed=false; tutOpen(false); return; }
- if(++TUT.tries>100){ TUT.armed=false; return; }
- setTimeout(tutTry,600);}
-
-try{window.__at&&window.__at('ui/firstrun.js');}catch(e){}
 /* ============================================================
    VALUE FELT AFTER SESSION ONE, THE HOST HALF. engine/valuefelt.js says
    what is asked, when, and how it is kept. This file only asks.
@@ -152146,8 +152270,8 @@ step('practitioner door',function(){pracPaint();});
    app opens on Discover" (engine/core.js). It was the Field from 19 September,
    and the note above says why this step and the default on S must name the
    same surface: they both read TABHOME now. The first arrival from the funnel
-   or the first run is sent to Story, once, by tabLandFirst in
-   ui/panels.js, which says why (Summary until 22 December). */
+   or the first run is still sent to Summary, once, by tabLandFirst in
+   ui/panels.js, which says why. */
 /* A RELEASE A RELOAD CUT OFF IS SETTLED AS END, 5 December (relResume,
    ui/release.js). After the stored record, because it is that record's own
    run and is settled only on it, and before the opening surface, so the
@@ -152225,5 +152349,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011870294"></div>
+<div id="eof" hidden data-len="011878548"></div>
 </body></html>

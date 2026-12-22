@@ -2824,9 +2824,9 @@ say: 'what one entry put at one address' },
 atomsum: { lo: 0, hi: 10, cap: true, p99: { address: 2.2, pill: 8.8, n: 16 },
 src: 'engine/sniff.js', find: 'var total=Math.min(10,byBand[k]/3)',
 say: 'what several entries put at one address, added up' },
-vitality: { lo: 0, hi: 1, src: 'engine/compute.js', find: 'const X=clamp((1-S.charge.Apathy/10)*.3+(1-clamp(DQ/14,0,1))*.7,0,1);',
+vitality: { lo: 0, hi: 1, src: 'engine/compute.js', find: 'const X=clamp((1-S.charge.Apathy/10)*.3+open*.7,0,1);',
 say: 'vitality' },
-awareness: { lo: 0, hi: 1, src: 'engine/compute.js', find: 'const Y=clamp(((It/10)*.6+(1-dist/10)*.4)*(1-clamp(DQ/14,0,1)),0,1);',
+awareness: { lo: 0, hi: 1, src: 'engine/compute.js', find: 'const Y=clamp(((It/10)*.6+(1-dist/10)*.4)*open,0,1);',
 say: 'awareness' },
 will: { lo: 0, hi: 1, src: 'engine/compute.js', find: 'const Z=clamp((Ig/10)*(1-SQm/10),0,1);',
 say: 'will' },
@@ -4125,8 +4125,9 @@ const under = W.filter(function (n) { return n.sq > 0 && n.sq < 4; }).length;
 const unread = (loaded.length === 0 && measured === 0 && under === 0);
 const benign = complete ? CQ >= 50 : null;
 const malig = complete ? (benign ? 0 : Math.round((50 - CQ) / 50 * 100)) : null;
-const X = clamp((1 - S.charge.Apathy / 10) * .3 + (1 - clamp(DQ / 14, 0, 1)) * .7, 0, 1);
-const Y = clamp(((It / 10) * .6 + (1 - dist / 10) * .4) * (1 - clamp(DQ / 14, 0, 1)), 0, 1);
+const open = 1 / (1 + Math.max(0, DQ) / 14);
+const X = clamp((1 - S.charge.Apathy / 10) * .3 + open * .7, 0, 1);
+const Y = clamp(((It / 10) * .6 + (1 - dist / 10) * .4) * open, 0, 1);
 const Z = clamp((Ig / 10) * (1 - SQm / 10), 0, 1);
 const radiance = Math.sqrt(X * X + Y * Y + Z * Z) / Math.sqrt(3);
 const af = affinity();

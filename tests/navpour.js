@@ -14,7 +14,14 @@
      NP5  reduced motion: no flow, the change has landed on the press
      NP6  the page's tabIn entrance runs on every tab, on every press
      NP7  the left column runs to the stage's foot on the Field and the Body
-     NP8  secPaint and tabLitPaint call NavPour, and nothing is defined but unwired */
+     NP8  secPaint and tabLitPaint call NavPour, and nothing is defined but unwired
+   22 December, the owner: the top nav motion is not smooth. The pills are now
+   groups moved by transform, so their geometry is read as getBBox (the same
+   numbers), and the pour's clock starts on the second frame after a press.
+     NP19 every section door pours, Discover included
+     NP20 the press's own render eats none of the pour
+     NP21 a pour writes transform and opacity only
+     NP22 the curves and the panel, tab and pop-up timings are the sheet's tokens */
 const {chromium}=require('playwright');
 const path=require('path');
 let P=0,F=0;
@@ -33,7 +40,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await pg.waitForTimeout(1500);
   const geo=()=>pg.evaluate(()=>{
    const top=document.querySelector('.top'),t=top.getBoundingClientRect();
-   const a=k=>{const e=document.querySelector('.ng-'+k);return {x:+e.getAttribute('x'),y:+e.getAttribute('y'),w:+e.getAttribute('width'),h:+e.getAttribute('height'),d:e.getAttribute('d')};};
+   const a=k=>{const e=document.querySelector('.ng-'+k),b=e.getBBox(),r=v=>Math.round(v*100)/100;return {x:r(b.x),y:r(b.y),w:r(b.width),h:r(b.height),d:e.getAttribute('d')};};
    const hb=e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height};};
    const sb=document.querySelector('#secbar .secb[aria-pressed=true]'),tb=document.querySelector('#tabbar .tabtop[aria-pressed=true]');
    return {cls:top.className,track:a('track'),pill:a('pill'),chip:a('chip'),shelf:a('shelf'),
@@ -72,11 +79,11 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const unclock=()=>pg.evaluate(()=>{window.requestAnimationFrame=window.__o.raf;performance.now=window.__o.now;});
   await clock();
   await pg.evaluate(()=>document.querySelector('#secbar .secb[data-sec="embody"]').click());
-  await pg.evaluate(()=>window.__step(0));
-  let m0=await pg.evaluate(()=>({ghost:!!document.querySelector('.navghost'),op:document.getElementById('tabbar').style.opacity,pill:+document.querySelector('.ng-pill').getAttribute('x')}));
+  await pg.evaluate(()=>{window.__step(0);window.__step(0)});
+  let m0=await pg.evaluate(()=>({ghost:!!document.querySelector('.navghost'),op:document.getElementById('tabbar').style.opacity,pill:document.querySelector('.ng-pill').getBBox().x}));
   ok(m0.ghost&&m0.op==='0','NP3: '+tag+'the old row is held, the new one waits, '+JSON.stringify(m0));
   await pg.evaluate(()=>window.__step(250));
-  let m1=await pg.evaluate(()=>({anim:NavPour.state().anim,pill:+document.querySelector('.ng-pill').getAttribute('x'),ph:+document.querySelector('.ng-pill').getAttribute('height'),rest:+document.querySelector('#secbar .secb[data-sec="embody"]').getBoundingClientRect().left}));
+  let m1=await pg.evaluate(()=>({anim:NavPour.state().anim,pill:document.querySelector('.ng-pill').getBBox().x,ph:document.querySelector('.ng-pill').getBBox().height,rest:+document.querySelector('#secbar .secb[data-sec="embody"]').getBoundingClientRect().left}));
   ok(m1.anim&&m1.pill>m0.pill+5&&m1.pill<m1.rest-5,'NP3: '+tag+'at 250 ms the pill is between its places, '+JSON.stringify([m0.pill,m1.pill,m1.rest]));
   ok(m1.ph<32,'NP3: '+tag+'and flattened, '+m1.ph);
   await pg.evaluate(()=>window.__step(1000));
@@ -86,14 +93,40 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(Math.abs((g.pill.x+g.pill.w/2)-(g.chip.x+g.chip.w/2))<.6&&/39L/.test(g.shelf.d||''),'NP3: '+tag+'and the tab pill is under the section pill with the static neck');
   /* a tab press */
   const w0=g.chip.w;
-  await pg.evaluate(()=>{window.__t0=window.__vt;document.querySelector('#tabbar .tabgrp[data-sec="embody"] .tabtop:nth-of-type(3)').click();window.__step(0)});
+  await pg.evaluate(()=>{window.__t0=window.__vt;document.querySelector('#tabbar .tabgrp[data-sec="embody"] .tabtop:nth-of-type(3)').click();window.__step(0);window.__step(0)});
   await pg.evaluate(()=>window.__step(240));
-  const t1=await pg.evaluate(()=>({anim:NavPour.state().anim,row:NavPour.state().row,cw:+document.querySelector('.ng-chip').getAttribute('width')}));
+  const t1=await pg.evaluate(()=>({anim:NavPour.state().anim,row:NavPour.state().row,cw:document.querySelector('.ng-chip').getBBox().width}));
   ok(t1.anim,'NP4: '+tag+'a tab press animates, '+JSON.stringify(t1));
   await pg.evaluate(()=>{window.__step(600);window.__step(601)});
   const t2=await pg.evaluate(()=>({anim:NavPour.state().anim,row:NavPour.state().row}));
   ok(!t2.anim&&Math.abs(t2.row-t1.row)>0.5,'NP4: '+tag+'it settles, and the row moved from mid-pour, '+JSON.stringify([t1.row,t2.row]));
+  /* NP19 to NP21. NP20 on the virtual clock: 300 ms pass between the press and the first frame, as the page's render does */
+  const eaten=await pg.evaluate(()=>{const x=()=>document.querySelector('.ng-pill').getBoundingClientRect().left;const from=x();
+   window.__t0=window.__vt;document.querySelector('#secbar .secb[data-sec="play"]').click();window.__vt+=300;window.__t0=window.__vt;window.__step(0);
+   return {anim:NavPour.state().anim,moved:x()-from};});
+  ok(eaten.anim&&Math.abs(eaten.moved)<1,'NP20: '+tag+'a 300 ms render after the press eats none of the pour, '+JSON.stringify(eaten));
+  await pg.evaluate(()=>{window.__step(0);window.__step(2000);window.__step(2001)});
   await unclock();
+  await pg.waitForTimeout(600);
+  const doors=[];
+  for(const d of ['flow','embody','discover','play']){
+   doors.push(await pg.evaluate(d=>{document.querySelector('#secbar .secb[data-sec="'+d+'"]').click();return [d,NavPour.state().anim];},d));
+   await pg.waitForTimeout(1600);}
+  ok(doors.every(d=>d[1]),'NP19: '+tag+'every section door pours, '+JSON.stringify(doors));
+  const wr=await pg.evaluate(async()=>{const seen={};const mo=new MutationObserver(l=>l.forEach(m=>{const t=m.target;
+    const k=(t.closest&&t.closest('.navgoo-svg')?'svg ':'row ')+(t.getAttribute('class')||t.tagName).split(' ')[0]+' '+m.attributeName;seen[k]=(seen[k]||0)+1;}));
+   mo.observe(document.querySelector('.navgoo-svg'),{subtree:true,attributes:true});
+   document.querySelector('#secbar .secb[data-sec="embody"]').click();
+   await new Promise(r=>setTimeout(r,2500));mo.disconnect();return seen;});
+  /* per frame: transform. A handful of one-off writes per switch: the track's place, the static neck at each end, the lit word's class */
+  const heavy=Object.entries(wr).filter(([k,n])=>/^svg /.test(k)&&!/ transform$/.test(k)&&n>6);
+  ok(heavy.length===0&&Object.keys(wr).some(k=>/ transform$/.test(k)),'NP21: '+tag+'the pour writes transform and nothing else frame by frame, '+JSON.stringify(heavy));
+  const tk=await pg.evaluate(()=>{const cs=getComputedStyle(document.documentElement),el=document.createElement('div');el.className='tabin';document.body.appendChild(el);
+   const c=getComputedStyle(el),o={move:cs.getPropertyValue('--ease-move').trim(),tab:c.animationDuration};el.remove();
+   const rules=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch(e){return []}}).map(r=>r.cssText).filter(t=>/^(\.tabin|#rel\.rel-(enter|leave)[ ,{]|\.j3-pop )/.test(t)&&/animation/.test(t));
+   o.n=rules.length;o.bare=rules.filter(t=>/animation:[^;]*(\d(\.\d+)?m?s\b|cubic-bezier)/.test(t.replace(/var\([^)]*\)/g,'')));return o;});
+  ok(tk.move&&tk.tab==='0.28s'&&tk.n>=5&&tk.bare.length===0,'NP22: '+tag+'tab switch on --m-open, pop-ups on the tokens, '+JSON.stringify(tk));
+  await pg.evaluate(()=>setTab(TAB.FIELD)); await pg.waitForTimeout(900);
   /* reduced motion */
   const rctx=await browser.newContext({viewport:{width:W,height:H},reducedMotion:'reduce'});
   const rp=await rctx.newPage(); await rp.goto(FILE,{timeout:90000});
@@ -101,7 +134,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await rp.evaluate(()=>setTab(TAB.FIELD)); await rp.waitForTimeout(1200);
   await rp.evaluate(()=>document.querySelector('#secbar .secb[data-sec="flow"]').click());
   const rr=await rp.evaluate(()=>{const s=document.querySelector('#secbar .secb[data-sec="flow"]').getBoundingClientRect(),p=document.querySelector('.ng-pill');
-   return {anim:NavPour.state().anim,gap:Math.abs(+p.getAttribute('x')-s.left),ghost:!!document.querySelector('.navghost')};});
+   return {anim:NavPour.state().anim,gap:Math.abs(p.getBBox().x-s.left),ghost:!!document.querySelector('.navghost')};});
   ok(!rr.anim&&rr.gap<1&&!rr.ghost,'NP5: '+tag+'reduced motion lands on the press, '+JSON.stringify(rr));
   await rctx.close();
   /* the page arrives on every press */
@@ -117,7 +150,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   for(const k of keys2){
    const r=await pg.evaluate(async k=>{setTab(k);await new Promise(r=>setTimeout(r,100));for(let i=0;i<60&&NavPour.state().anim;i++)await new Promise(r=>setTimeout(r,100));
     const p=document.querySelector('.ng-pill'),c=document.querySelector('.ng-chip'),sh=document.querySelector('.ng-shelf').getAttribute('d')||'';
-    const x=n=>+n.getAttribute('x'),w=n=>+n.getAttribute('width');
+    const x=n=>n.getBBox().x,w=n=>n.getBBox().width;
     return {k,d:Math.abs((x(p)+w(p)/2)-(x(c)+w(c)/2)),w:w(c),neck:/^M[\d.]+ 39L[\d.]+ 39L[\d.]+ 65L[\d.]+ 65Z$/.test(sh)};},k);
    if(r.w>0&&(r.d>.6||!r.neck))off.push(r);}
   ok(off.length===0,'NP9: '+tag+'the lit tab sits straight under its section with the static neck on every page, '+JSON.stringify(off));
@@ -251,7 +284,9 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  /* NP18, 21 December, owner ruling: "Let's hide the energetics tab for now. A lot of those tools are migrating into Avatar."
     At 1920 on Sofia: Play shows four sub-tabs and no Energetics (no button, no word, nothing focusable for it), the four are
     evenly spaced and starting at the Play pill's left edge as the five did, and a request for Energetics from anywhere (a deep link, a voice command, a
-    search result, an in-app link all end in setTab) lands on the Avatar. The page itself is kept: setTabHeld still opens it. */
+    search result, an in-app link all end in setTab) lands on the Avatar. The page itself is kept: setTabHeld still opens it.
+    CHANGED 22 December, owner ruling: "I want the avatar left of the field, but I want it to start on the field." The order is
+    Avatar, Field, Body, Compass, and what sits under the Play pill's centre is the lit Field, not the row's left edge. */
  { const c=await browser.newContext({viewport:{width:1920,height:1080}});const q=await c.newPage();
   await q.goto(FILE,{timeout:90000});try{await q.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
   await q.waitForTimeout(800);
@@ -265,7 +300,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const gaps=bx.slice(1).map((k,i)=>k.left-bx[i].right);
    const pill=document.querySelector('#secbar .secb[data-sec="play"]').getBoundingClientRect();
    const anyEn=!!document.querySelector('.top [data-tabk="16"]')||/Energetics/.test((document.querySelector('.top')||{}).textContent||'');
-   const out={names,gapSpread:Math.max(...gaps)-Math.min(...gaps),off:Math.abs(bx[0].left-pill.left),anyEn};
+   const out={names,gapSpread:Math.max(...gaps)-Math.min(...gaps),off:Math.abs((bx[1].left+bx[1].width/2)-(pill.left+pill.width/2)),anyEn};
    const reached=[];
    for(let n=0;n<2;n++){
     setTab(TAB.FIELD); setTab(TAB.ENERGETICS); await new Promise(z=>setTimeout(z,300));
@@ -276,8 +311,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    setTab(TAB.FIELD);(typeof setTabHeld==='function'?setTabHeld:setTab)(TAB.ENERGETICS); await new Promise(z=>setTimeout(z,300));
    out.kept2=S.tab===TAB.ENERGETICS&&document.body.classList.contains('tab-energetics'); setTab(TAB.FIELD);
    return out;});
-  ok(JSON.stringify(r.names)==='["Field","Body","Compass","Avatar"]'&&!r.anyEn,'NP18: Play shows four sub-tabs and no Energetics, '+JSON.stringify([r.names,r.anyEn]));
-  ok(r.gapSpread<=1.5&&r.off<=2,'NP18: the four are evenly spaced and the row starts at the Play pill\'s own left edge, as the five did, gap spread '+r.gapSpread.toFixed(2)+', off centre '+r.off.toFixed(2));
+  ok(JSON.stringify(r.names)==='["Avatar","Field","Body","Compass"]'&&!r.anyEn,'NP18: Play shows four sub-tabs and no Energetics, '+JSON.stringify([r.names,r.anyEn]));
+  ok(r.gapSpread<=1.5&&r.off<=2,'NP18: the four are evenly spaced and the Field sits under the Play pill, gap spread '+r.gapSpread.toFixed(2)+', off centre '+r.off.toFixed(2));
   ok(r.reached.every(x=>x.tab&&x.cls&&x.host==='none'),'NP18: a request for Energetics lands on the Avatar and the Energetics host stays hidden, '+JSON.stringify(r.reached));
   ok(r.kept===null&&r.kept2,'NP18: it is never remembered as the tab to reopen, and its page is kept and still opens through setTabHeld, '+JSON.stringify([r.kept,r.kept2]));
   await c.close();}

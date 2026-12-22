@@ -47,7 +47,10 @@ var NavPour=(function(){
    var lo=0,hi=1,u=t;
    for(var i=0;i<26;i++){u=(lo+hi)/2; if(B(x1,x2,u)<t)lo=u; else hi=u;}
    return B(y1,y2,u);};}
- var E={move:bez(.4,0,.2,1),out:bez(.22,1,.36,1),inn:bez(.4,0,1,1),land:bez(.34,1.56,.64,1),
+ /* the four curves are the sheet's own tokens (shell/head.html), read once */
+ function tok(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).match(/-?[\d.]+/g);
+  return v&&v.length===4?bez(+v[0],+v[1],+v[2],+v[3]):function(t){return cl01(t);};}
+ var E={move:tok('--ease-move'),out:tok('--ease-out'),inn:tok('--ease-in'),land:tok('--ease-land'),
   lin:function(t){return Math.max(0,Math.min(1,t));}};
  function seg(e,t0,t1,f){return f(Math.max(0,Math.min(1,(e-t0)/(t1-t0))));}
  function lerp(a,b,u){return a+(b-a)*u;}
@@ -66,56 +69,58 @@ var NavPour=(function(){
    +'<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter></defs>'
    +'<rect class="ng-track" x="0" y="'+TY+'" width="0" height="40" rx="20"/>'
    +'<g filter="url(#navgooF)">'
-   +'<rect class="ng-pill" x="0" y="'+PY+'" width="0" height="32" rx="16"/>'
-   +'<ellipse class="ng-fa" cx="0" cy="'+(PY+30)+'" rx="0" ry="0"/><path class="ng-shelf" d=""/>'
-   +'<path class="ng-spine" d="" fill="none" stroke-width="12" stroke-linecap="round"/>'
-   +'<ellipse class="ng-fb" cx="0" cy="'+(CT+2)+'" rx="0" ry="0"/><circle class="ng-drop" cx="0" cy="'+(CT-6)+'" r="0"/>'
-   +'<rect class="ng-chip" x="0" y="'+CT+'" width="0" height="32" rx="16"/></g>';
+   +capsule('ng-pill')+dot('ng-fa')+'<path class="ng-shelf" d=""/><path class="ng-neck" d="'+neckPath()+'"/>'
+   +dot('ng-fb')+dot('ng-drop')+capsule('ng-chip')+'</g>';
   top.insertBefore(svg,top.firstChild);
-  ['track','pill','fa','shelf','spine','fb','drop','chip'].forEach(function(k){el[k]=svg.querySelector('.ng-'+k);});
+  ['track','pill','fa','shelf','neck','fb','drop','chip'].forEach(function(k){el[k]=svg.querySelector('.ng-'+k);});
+  drawNeck(0,0);capDraw(el.pill,0,0,0,0);capDraw(el.chip,0,0,0,0);
   return true;}
- function drawNeck(a,b,n){
-  if(n<=0.001){el.fa.setAttribute('rx',0);el.fa.setAttribute('ry',0);el.fb.setAttribute('rx',0);el.fb.setAttribute('ry',0);
-   el.shelf.setAttribute('d','');el.spine.setAttribute('d','');el.drop.setAttribute('r',0);return;}
+ /* EVERY MOVING SHAPE MOVES BY TRANSFORM, 22 December (owner: the header's
+    motion was not smooth). Each shape is drawn once, at one size, and a frame
+    writes only transform (and opacity on the words). A pill is two round caps
+    and a middle: under the goo their union is the same capsule. */
+ function capsule(c){return '<g class="'+c+'"><circle r="16"/><circle r="16"/><rect x="0" y="-16" width="1" height="32"/></g>';}
+ function dot(c){return '<circle class="'+c+'" r="10" transform="scale(0)"/>';}
+ function tf(e,x,y,sx,sy){e.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') scale('+sx.toFixed(4)+' '+(sy==null?sx:sy).toFixed(4)+')');}
+ function capDraw(g,x,cy,w,h){var k=g.children,sx=Math.min(w,h)/32,sy=h/32;
+  if(!(w>0&&h>0)){[].forEach.call(k,function(c){c.setAttribute('transform','scale(0)');});return;}
+  tf(k[0],x+16*sx,cy,sx,sy);tf(k[1],x+w-16*sx,cy,sx,sy);tf(k[2],x+16*sx,cy,Math.max(0,w-32*sx),sy);}
+ /* the neck is always upright (its two ends share a centre), so it is one path
+    at full length, about x 0, and it grows by scaling down from its head */
+ function neckPath(){var L=[],R=[],K=36;
+  for(var i=0;i<=K;i++){var u=i/K,v=1-u,y=v*v*v*N0+3*v*v*u*(N0+10*NK)+3*v*u*u*(N1-10*NK)+u*u*u*N1,
+   th=12+10*(Math.pow(1-u,2.5)+Math.pow(u,2.5));
+   L.push((-th/2).toFixed(2)+' '+y.toFixed(2));R.unshift((th/2).toFixed(2)+' '+y.toFixed(2));}
+  return 'M'+L.join('L')+'L'+R.join('L')+'Z';}
+ var shelfD='';
+ function setShelf(d){if(d!==shelfD){shelfD=d;el.shelf.setAttribute('d',d);}}
+ function drawNeck(a,n){
+  if(n<=0.001){[el.fa,el.fb,el.drop,el.neck].forEach(function(e){e.setAttribute('transform','scale(0)');});setShelf('');return;}
+  setShelf('');
   var uA=cl01(n/.25),uS=cl01((n-.15)/.7),uB=cl01((n-.8)/.2);
-  function B3(u){var v=1-u,d=Math.min(18,Math.abs(b-a)*.5+8);
-   var p1=N0+d*1.25*NK,p2=N1-d*1.25*NK;
-   return [v*v*v*a+3*v*v*u*a+3*v*u*u*b+u*u*u*b, v*v*v*N0+3*v*v*u*p1+3*v*u*u*p2+u*u*u*N1];}
-  var L=[],R=[],M=[],K=36,tip=B3(uS);
-  for(var i=0;i<=K;i++){
-   var u=uS*i/K,q=B3(u),q2=B3(Math.min(1,u+.004)),q1=B3(Math.max(0,u-.004));
-   var tx=q2[0]-q1[0],ty=q2[1]-q1[1],tl=Math.hypot(tx,ty)||1,nx=-ty/tl,ny=tx/tl;
-   var th=12+10*(Math.pow(1-u,2.5)*uA+Math.pow(u,2.5)*uB);
-   L.push((q[0]+nx*th/2).toFixed(2)+' '+(q[1]+ny*th/2).toFixed(2));
-   R.unshift((q[0]-nx*th/2).toFixed(2)+' '+(q[1]-ny*th/2).toFixed(2));
-   M.push(q[0].toFixed(2)+' '+q[1].toFixed(2));}
-  el.shelf.setAttribute('d',uS>0?'M'+L.join('L')+'L'+R.join('L')+'Z':'');
-  el.spine.setAttribute('d',uS>0?'M'+M.join('L'):'');
-  var ra=(9*Math.sqrt(uA)).toFixed(2),rb=(8*uB).toFixed(2);
-  el.fa.setAttribute('cx',a.toFixed(2));el.fa.setAttribute('rx',ra);el.fa.setAttribute('ry',ra);
-  el.fb.setAttribute('cx',b.toFixed(2));el.fb.setAttribute('rx',rb);el.fb.setAttribute('ry',rb);
-  if(n<.999&&uS>0){el.drop.setAttribute('cx',tip[0].toFixed(2));el.drop.setAttribute('cy',tip[1].toFixed(2));
-   el.drop.setAttribute('r',(8+2.5*Math.sin(Math.PI*uS)-3*uB).toFixed(2));}
-  else el.drop.setAttribute('r',0);}
+  if(uS>0)el.neck.setAttribute('transform','translate('+a.toFixed(2)+' '+(N0*(1-uS)).toFixed(2)+') scale(1 '+uS.toFixed(4)+')');
+  else el.neck.setAttribute('transform','scale(0)');
+  tf(el.fa,a,PY+30,.9*Math.sqrt(uA));
+  tf(el.fb,a,CT+2,.8*uB);
+  if(n<.999&&uS>0){var v=1-uS,ty=v*v*v*N0+3*v*v*uS*(N0+10*NK)+3*v*uS*uS*(N1-10*NK)+uS*uS*uS*N1;
+   tf(el.drop,a,ty,(8+2.5*Math.sin(Math.PI*uS)-3*uB)/10);}
+  else el.drop.setAttribute('transform','scale(0)');}
  /* one frame. P: px,pw,ph the section pill; n the neck's drawn length; k the
-    tab pill's opening; cl,cr its edges; ch its height; b where the neck lands */
+    tab pill's opening; cl,cr its edges; ch its height */
  function draw(P){
-  if(!(P.pw>0)){el.pill.setAttribute('width',0);el.chip.setAttribute('width',0);drawNeck(0,0,0);return;}
-  var py=PY+(32-P.ph)/2;
-  el.pill.setAttribute('x',P.px.toFixed(2));el.pill.setAttribute('width',P.pw.toFixed(2));
-  el.pill.setAttribute('y',py.toFixed(2));el.pill.setAttribute('height',P.ph.toFixed(2));el.pill.setAttribute('rx',(P.ph/2).toFixed(2));
-  var a=P.c!=null?P.c:P.px+P.pw/2,b=P.b!=null?P.b:a;
+  if(!(P.pw>0)){capDraw(el.pill,0,0,0,0);capDraw(el.chip,0,0,0,0);drawNeck(0,0);return;}
+  capDraw(el.pill,P.px,PY+16,P.pw,P.ph);
+  var a=P.px+P.pw/2;
   var chipOn=P.k>0.001&&P.cr>P.cl;
-  if(P.rest&&chipOn){b=a;
+  if(P.rest&&chipOn){
    /* at rest the neck is the comp's static one: 18 wide, y 39 to 65 */
-   drawNeck(a,b,0);
-   el.shelf.setAttribute('d','M'+(a-9)+' '+(PY+22)+'L'+(a+9)+' '+(PY+22)+'L'+(a+9)+' '+(CT+6)+'L'+(a-9)+' '+(CT+6)+'Z');
-  }else drawNeck(a,b,chipOn?P.n:0);
+   drawNeck(a,0);
+   setShelf('M'+(a-9)+' '+(PY+22)+'L'+(a+9)+' '+(PY+22)+'L'+(a+9)+' '+(CT+6)+'L'+(a-9)+' '+(CT+6)+'Z');
+  }else drawNeck(a,chipOn?P.n:0);
   if(chipOn){
-   var cc=(P.cl+P.cr)/2,cw=18+(P.cr-P.cl-18)*P.k,ch=Math.min(P.ch,18+(P.ch-18)*Math.min(1,P.k*1.15));
-   el.chip.setAttribute('x',(cc-cw/2).toFixed(2));el.chip.setAttribute('width',Math.max(0,cw).toFixed(2));
-   el.chip.setAttribute('y',(CC-ch/2).toFixed(2));el.chip.setAttribute('height',ch.toFixed(2));el.chip.setAttribute('rx',(ch/2).toFixed(2));
-  }else el.chip.setAttribute('width',0);}
+   var cc=(P.cl+P.cr)/2,cw=Math.max(0,18+(P.cr-P.cl-18)*P.k),ch=Math.min(P.ch,18+(P.ch-18)*Math.min(1,P.k*1.15));
+   capDraw(el.chip,cc-cw/2,CC,cw,ch);
+  }else capDraw(el.chip,0,0,0,0);}
 
  /* ---- what is lit, and where ---- */
  function rel(e){var r=e.getBoundingClientRect(),t=top.getBoundingClientRect();return {x:r.left-t.left,w:r.width};}
@@ -186,10 +191,14 @@ var NavPour=(function(){
   if(e>=160&&!a.lit){a.lit=true;litTabOnly(B);}}
  function frame(){
   if(!anim)return false;
-  var e=now()-anim.t0;
+  var e=anim.t0===null?0:now()-anim.t0;
   if(anim.kind==='sec')secFrame(e,anim);else tabFrame(e,anim);
-  if(e>=anim.end){settle(anim.B);return false;}
+  if(e>=anim.end){settle(measure());return false;}
   return true;}
+ /* THE CLOCK STARTS ON THE SECOND FRAME. The press that starts a pour also
+    renders the whole new page, 150 to 300 ms of it; a clock started at the
+    press had drained and half travelled before anything reached the screen */
+ function start(a){requestAnimationFrame(function(){requestAnimationFrame(function(){if(anim===a)a.t0=now();});});}
  function loop(){
   if(looping)return; looping=true;
   (function f(){if(document.hidden){looping=false;if(anim)settle(anim.B);return;}
@@ -226,6 +235,11 @@ var NavPour=(function(){
  function sync(){
   if(!on)return;
   if(same())return;
+  /* A SECOND REPAINT OF THE SAME PRESS LETS THE POUR RUN. Discover's render
+     calls tabLitPaint again inside setTab, and settling there ended the pour
+     before its first frame: that door never poured at all */
+  if(anim&&anim.B.secEl&&anim.B.tabEl&&anim.B.secEl.getAttribute('aria-pressed')==='true'
+   &&anim.B.tabEl.getAttribute('aria-pressed')==='true'&&top.getAttribute('data-sec')===anim.B.sec)return;
   if(anim){var d=anim.B;settle(d);}
   var B=measure();
   if(!cur){settle(B);return;}
@@ -234,14 +248,14 @@ var NavPour=(function(){
   if(RM.matches||!B.sec||!A.sec){settle(B);return;}
   if(B.sec===A.sec){
    if(!B.has||!A.has){settle(B);return;}
-   anim={kind:'tab',t0:now(),A:A,B:B,end:440,lit:false};
-   cur=B;killGhost();loop();return;}
+   anim={kind:'tab',t0:null,A:A,B:B,end:440,lit:false};
+   cur=B;killGhost();start(anim);loop();return;}
   var dir=(B.px+B.pw/2)>=(A.px+A.pw/2)?1:-1;
-  anim={kind:'sec',t0:now(),A:A,B:B,dir:dir,end:820+30*Math.max(0,rowTabs().length-1),swapped:false,lit:false};
+  anim={kind:'sec',t0:null,A:A,B:B,dir:dir,end:820+30*Math.max(0,rowTabs().length-1),swapped:false,lit:false};
   cur=B;
   bar.style.opacity=0;setRow(B.row+28*dir);track();
   if(!A.has&&ghost)killGhost();
-  frame();loop();}
+  frame();start(anim);loop();}
  function relayout(){
   if(!on||anim)return;
   settle(measure());}
