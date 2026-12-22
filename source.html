@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5285 aee4aef18 2026-12-22 16:42"><head><meta charset="utf-8">
+<html lang="en" data-build="v5288 1b9d7b94d 2026-12-22 17:14"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -112848,6 +112848,20 @@ function relCoolDown(){
  if(!RUN.saved&&typeof status==='function')
   status('This browser would not save. The release is on this card and not on your record, so a reload loses it.'
    +(RUN.recordRestored===false?' Reload before continuing because this reading could not be restored in memory.':''),'fail');
+ /* WHAT WAS RUN LEAVES THE PLATE, 22 December. The owner: "When I complete a
+    release and come back to my Imprints page, the items that I just ran do not
+    flush from my right panel, which makes me think they are not being shown as
+    completed." The plate's cards are the bank's own picks (IMP_PICK, the one
+    list stRelModel reads), and nothing ever took an address out of it once it
+    had run, so a finished full release or Quick Release (both settle here)
+    came back to the same cards, Release still lit, offering to run them again.
+    Measured before this: three picks, a run to its end, a close, and three
+    picks still on the plate. Only an address whose every key was reached
+    leaves it, read off the same share the write used: an End that stopped
+    partway through an address keeps it, because it was released only partway.
+    Only after the record kept the run: a refused save leaves the plate as it
+    was, since the run is not on the record and the picks are still open. */
+ if(RUN.saved&&typeof relFlushPicks==='function')relFlushPicks(RUN.queue,share);
  /* The server must not count a release the local record failed to keep. */
  if(RUN.saved&&RUN.first&&!RUN.rerun&&RUN.queue.length&&typeof authFunnelCheckpoint==='function')
   authFunnelCheckpoint({firstReleaseId:RUN.id});
@@ -113013,6 +113027,22 @@ function relResume(){
    +(RUN.rerun?'.':', and you were charged only for those.'));}
  return !!RUN.saved;}
 /* a card closed while its rest is still running is a rest left (relOutcome) */
+/* The picks a settled run has finished, taken off the Imprints plate (see WHAT
+   WAS RUN LEAVES THE PLATE in relCoolDown). share is relShare's: per address,
+   the release keys and the reframe keys reached over those in the plan. An
+   address with no entry in it was not in the plan and is left. Repainted here,
+   because the plate is drawn from IMP_PICK and the close that follows redraws
+   the page the run was opened from, which is not always this one. */
+function relFlushPicks(queue,share){
+ if(typeof IMP_PICK==='undefined'||!IMP_PICK)return;
+ var gone=0;
+ (queue||[]).forEach(function(n){
+  var s=share&&share[n.i];
+  if(!s||s.lim.r!==s.lim.of||s.tru.r!==s.tru.of)return;
+  if(IMP_PICK[n.i]){delete IMP_PICK[n.i]; gone++;}});
+ if(!gone)return;
+ if(typeof impRender==='function')impRender();
+ if(typeof stRelPanel==='function')stRelPanel();}
 function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
 /* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
 document.addEventListener('keydown',function(e){
@@ -116886,6 +116916,14 @@ function qrSettleRun(runId,plan,dose,obs,profile){
   cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:null}):null;
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
+ /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
+    is the Quick Release's own copy of relCoolDown's, so the flush that one
+    does (relFlushPicks, WHAT WAS RUN LEAVES THE PLATE) is done here as well,
+    over the same share of keys: a Quick Release run to its end came back to
+    the Imprints page with every address it had just said still on the plate.
+    After the save and the receipt, so a refused save, which returned above,
+    leaves the picks where they were. */
+ if(typeof relFlushPicks==='function')relFlushPicks(queue,relShare(plan,st.keys));
  return {ok:true,status:'committed',added:r.added};}
 /* openUsage for qrAuthorizedTextJourney: reserve against the allowance,
    generate on the device, and hand back complete and cancel for the run.
@@ -152688,5 +152726,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011900791"></div>
+<div id="eof" hidden data-len="011903321"></div>
 </body></html>
