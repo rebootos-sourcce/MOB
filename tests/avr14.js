@@ -79,14 +79,28 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
      if(bk===6)crown+=a;
      if(bk===last)runs[runs.length-1].n++; else{runs.push({k:bk,n:1,a:a}); last=bk;}}
     out.runs=runs; out.rowY=y;
-    let x0=-1; for(let x=0;x<cv.width/2;x++){if(row[x*4+3]>=20){x0=x;break;}}
+    /* CHANGED 21 December, owner ruling: Avatar batch B ("double its width and then give it a soft blur"):
+       the outer edge is no longer the first pixel at alpha 20, it dissolves, so the bands are placed off the
+       outline itself, which is where they stand: the body's edge, less the stack's depth. */
+    const sil=new Path2D(); sil.addPath(new Path2D(path.getAttribute('d')),new DOMMatrix([m.a*L.dpr,m.b*L.dpr,m.c*L.dpr,m.d*L.dpr,(m.e-sb.left)*L.dpr,(m.f-sb.top)*L.dpr]));
+    let xs=-1; for(let x=0;x<cv.width/2;x++){if(X.isPointInPath(sil,x+.5,y+.5)){xs=x;break;}}
+    const x0=Math.round(xs-L.edges.reduce((a,e)=>a+e.t,0)*L.scale*L.dpr);
+    /* CHANGED 21 December, owner ruling: Avatar batch B ("the dominant is what's glowing the most"): a halo's light
+       and the blur lie across the neighbouring bands, so which colour stands in which place is read off the bands alone, the
+       halos and the soft blur switched off for the read (AVSF.soft, the old .7 pixel edge) and back on after. avfield holds the softness. */
+    AVSF.soft=false; AVSF.paint(); await w(30);
+    const rowB=X.getImageData(0,y,cv.width,1).data; AVSF.soft=true; AVSF.paint();
     const eo=L.edges.slice().reverse(); let cum=0; out.centres=[];
     eo.forEach(e=>{const c=Math.round(x0+(cum+e.t/2)*L.scale*L.dpr); cum+=e.t; let bk=0,bd=1e9;
-     PAL.forEach((q,k)=>{const d=Math.pow(row[c*4]-q[0],2)+Math.pow(row[c*4+1]-q[1],2)+Math.pow(row[c*4+2]-q[2],2); if(d<bd){bd=d;bk=k;}});
+     PAL.forEach((q,k)=>{const d=Math.pow(rowB[c*4]-q[0],2)+Math.pow(rowB[c*4+1]-q[1],2)+Math.pow(rowB[c*4+2]-q[2],2); if(d<bd){bd=d;bk=k;}});
      out.centres.push([e.k,bk]);});
     /* the Crown's band: its alpha against the Root's, sampled mid-band */
     const midA=k=>{let best=0; for(let x=0;x<cv.width/2;x++){const a=row[x*4+3]; if(a<20)continue; let bk=0,bd=1e9;PAL.forEach((c,q)=>{const d=Math.pow(row[x*4]-c[0],2)+Math.pow(row[x*4+1]-c[1],2)+Math.pow(row[x*4+2]-c[2],2); if(d<bd){bd=d;bk=q;}}); if(bk===k&&a>best)best=a;} return best;};
-    out.alphaRoot=midA(0); out.alphaCrown=midA(6);
+    /* CHANGED 21 December, owner ruling: Avatar batch B: the blur mixes a band's colour into its neighbours', so
+       a band's light is read at its own centre, the place the colour check above reads, and not by the best pixel
+       that rounds to its colour. */
+    const ctr=k=>{const e=L.edges.find(q=>q.k===k); const c=Math.round(xs-(e.c0+e.t/2)*L.scale*L.dpr); return row[c*4+3];};
+    out.alphaRoot=ctr(0); out.alphaCrown=ctr(6);
    }
    AVSF.off(); out.afterOff=!!document.getElementById('avsf'); out.oldBack=getComputedStyle(document.querySelector('#stage .avf-aura')).display;
    setTab(TAB.FIELD); await w(300); out.offTab=!!document.getElementById('avsf');
