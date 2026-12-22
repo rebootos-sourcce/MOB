@@ -1,5 +1,10 @@
 # What's running
 
+**Board note, 22 Dec night. Live by a green publish (`7399cff7f`); not yet read on the site by eye.**
+
+- Live: CQ runs a quick release from talk, CQ names a body place only after you do or after questions, no doctor advice, nebula in the orb, flower of life on top with no shading or highlight.
+- Still open: icon sheet from the design thread; CQ pages, keep a story and add to ritual by talk; own microphone so you can talk over CQ.
+
 **Board note, 22 Dec evening. Live by a green publish (`e11b7f1cd`); not yet read on the site by eye.**
 
 - Live: Body page glow design, delete a saved story, CQ fixes (old entries, complaints, questions, split sentences), bottom pop-ups removed, your ElevenLabs voice.
