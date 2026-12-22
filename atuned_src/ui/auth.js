@@ -1328,7 +1328,10 @@ function authVoiceText(text){
     PURPOSE. The pause (SRC_TALK_MODEL_ENABLED, engine/srcmodel.js) lets a
     written reply and the earlier-entry sentence through, but the name is a
     different thing: the Settings page, the record sheet and the Privacy page
-    all promise "the name you enter never leaves this device" (tests/copy.js
+    all promised "the name you enter never leaves this device" until 22
+    December, when the owner ruled the first name goes to CQ and those pages
+    were reworded; the voice is still outside it, and still never gets the
+    name (tests/copy.js
     holds the sentence), and a greeting that said "Hey, Lance." to OpenAI's
     speech would make every one of them false the day the pause shipped. The
     spoken opener loses nothing it needs, "Hey." reads fine, and the screen

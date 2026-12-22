@@ -1,6 +1,18 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "modules": [
+    {"name": "Open asks, 22 December", "status": "building", "done": 0, "total": 10, "since": "2026-12-22", "items": [
+      "Body page redesign, a mock only so far",
+      "The four reading buttons",
+      "The CQ mark",
+      "The five step setup stage",
+      "CQ knows the modules and sets up from talk",
+      "Ritual push reminders",
+      "ElevenLabs voice switch, owner sets Cloudflare",
+      "A release written by a model",
+      "Old voice model retires 6 Jan 2027",
+      "Old written reply model retires 14 Jan 2027"
+    ]},
     {"name": "Source AI listening and talk", "status": "building", "done": 10, "total": 12, "was": 9, "since": "2026-12-18", "now": true, "items": [
       "Knows when it is ready, and retries",
       "Reads what kind of turn it is",
@@ -24,19 +36,19 @@
       "Spoken lines kept off OpenAI",
       "Privacy ruling 262 paused, model replies"
     ]},
-    {"name": "Site integration, the new design", "status": "building", "done": 3, "total": 12, "since": "2026-12-19", "now": true, "items": [
+    {"name": "Site integration, the new design", "status": "building", "done": 9, "total": 12, "since": "2026-12-22", "now": true, "was": 3, "items": [
       "The shell, 300 / 760 / 300",
-      "Privacy, no name or past entry reaches OpenAI",
+      "Privacy pages say what reaches OpenAI",
       "Ritual builder, round 9",
       "Field, round 14",
-      "Release pop-up, five screens",
       "Quick",
       "Imprints, round 11",
-      "Story and CQ, round 11",
       "Body, round 4",
       "Journal, round 3",
-      "Knowledge base video pop-up",
-      "Knowledge base, round 6"
+      "Knowledge base, round 6",
+      "Release pop-up, five screens",
+      "Story and CQ, round 11",
+      "Knowledge base video pop-up"
     ]},
     {"name": "Threads, questions that tease the story out", "status": "building", "done": 0, "total": 4, "since": "2026-12-19", "items": [
       "The question bank, 116 questions",
@@ -44,7 +56,7 @@
       "Dropped when the person pulls away",
       "Gate, and a live check"
     ]},
-    {"name": "Performance and optimization", "status": "building", "done": 0, "total": 8, "since": "2026-12-20", "items": [
+    {"name": "Performance and optimization", "status": "building", "done": 7, "total": 8, "since": "2026-12-22", "was": 0, "items": [
       "The live site serves the slim build",
       "Typing stops re-reading the whole story",
       "No cloud on a machine with no graphics chip",
@@ -158,7 +170,7 @@
       "Repos, keys and the build pipeline checked",
       "Which engine judgements move to the server"
     ]},
-    {"name": "Lightings down to Snow and Dark", "status": "held", "done": 0, "total": 4, "since": "2026-12-18", "items": [
+    {"name": "Lightings down to Snow and Dark", "status": "building", "done": 3, "total": 4, "since": "2026-12-22", "was": 0, "items": [
       "Old lightings cut",
       "Snow is the default",
       "Saved choices land on Snow",

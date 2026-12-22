@@ -963,6 +963,14 @@ function qrSettleRun(runId,plan,dose,obs,profile){
   cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:null}):null;
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
+ /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
+    is the Quick Release's own copy of relCoolDown's, so the flush that one
+    does (relFlushPicks, WHAT WAS RUN LEAVES THE PLATE) is done here as well,
+    over the same share of keys: a Quick Release run to its end came back to
+    the Imprints page with every address it had just said still on the plate.
+    After the save and the receipt, so a refused save, which returned above,
+    leaves the picks where they were. */
+ if(typeof relFlushPicks==='function')relFlushPicks(queue,relShare(plan,st.keys));
  return {ok:true,status:'committed',added:r.added};}
 /* openUsage for qrAuthorizedTextJourney: reserve against the allowance,
    generate on the device, and hand back complete and cancel for the run.

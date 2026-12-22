@@ -1,5 +1,12 @@
 # What's running
 
+**Board note, 22 Dec. Status page brought up to date from the merged work.**
+
+- Newly marked done, read off merged code: new design 9 of 12 (Field, Quick, Imprints, Body, Journal, Knowledge base), speed work 7 of 8 (not read again on the live site), lightings 3 of 4 (the dark twin is still open).
+- One done line renamed. The old name said no name or past entry reaches OpenAI. That is no longer true: the first name and short bits of recent entries now go to CQ. It now reads "Privacy pages say what reaches OpenAI".
+- Added as open: the Body page redesign (mock only), the four reading buttons, the CQ mark, the five step setup stage, CQ knowing the modules and setting up from talk, ritual push reminders, the ElevenLabs voice switch (the owner sets the values in Cloudflare), a release written by a model.
+- Two dates: the old voice model retires 6 January 2027, the old written reply model retires 14 January 2027.
+
 **Board note, 21 Dec, the one builder's line. Each line is read off a trunk push or a local gate run; what is not confirmed says so.**
 
 - **SeaQ rename sweep, pushed to trunk, not yet read live.** Every visible "Source AI" string in `atuned_src/` outside the held files now reads SeaQ (76 string literals in 16 files, plus the Story tab title and the Discover hello tip in `shell/body.html` and the narrative line on the quiz page); identifiers, comments, `srcVetLine`, `engine/source_identity.js` (the model prompt) and `engine/data/recdepth.js` (editorial source notes) keep their spelling. `tests/flowtools.js` FT37 selector follows the new aria-label. Gates: `engine` 9642 passed 0 failed, `nocaption` 42/0, `srcline` 274/0, `insightread` 457/0, `cascade` 28/0, `sumtalk` 35/0, `safepage` 104/0, voice objections clean; `flowtools` 247/1, `srclinepage` 22/1, `sound` 135/4 and `insightrail` 80/1 are the same counts as clean trunk. **For the design thread, not changed because held:** `ui/insightui.js` (3 strings, including the aria-label "Source AI's reading of ..."), `ui/inforail.js` (1) and `shell/head.html` (47, mostly comments; check for visible strings).

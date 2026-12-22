@@ -110,6 +110,38 @@ function accGroup(title,rows,foot,say){
  return '<div class="ac-grp">'+(title?'<div class="ac-gh">'+esc(title)+'</div>':'')
   +rows+(foot?'<div class="ac-gf" data-say="'+(say||'disclosure')+'">'+foot+'</div>':'')+'</div>';}
 
+/* THE ACCOUNT ID, 22 December. The owner reads it off here and pastes it into
+   OWNER_ACCOUNT_IDS on the server, which until now meant opening the browser's
+   storage by hand. Signed in only, and only when the session carries one (an
+   older sign in kept none). A symbol and a hover, no caption under it: the
+   meaning is gloss.js's 'account id'. The id is a code and not a secret
+   (the sign in key is the secret and is never drawn), but it names the
+   account, so it is drawn once, here, and sent nowhere by this row. */
+function accIdRow(ses){
+ var id=ses&&typeof ses.accountId==='string'?ses.accountId:'';
+ if(!id)return '';
+ return '<div class="ac-row"><span class="ac-rl">'+unp('account id','Account id')+'</span>'
+  +'<span class="ac-rv" data-say="value" style="display:flex;align-items:center;justify-content:flex-end;gap:8px">'
+  +'<code id="acid" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:var(--ink);word-break:break-all;user-select:all">'+esc(id)+'</code>'
+  +'<button class="btn" id="acidcopy" type="button" aria-label="Copy account id"'+unpAttr('account id',null,'Copy account id')+'>'
+  +'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'
+  +'<rect x="8.5" y="8.5" width="11" height="11" rx="2.4"/><path d="M15.5 8.5v-2a2 2 0 00-2-2h-7a2 2 0 00-2 2v7a2 2 0 002 2h2"/></svg></button></span></div>';}
+/* writeText answers later, so the line waits for it, the same rule as Export.
+   With no clipboard, or one that refuses, the id is selected where it stands
+   and the copy command is tried on that selection; if that fails too the
+   status says it is selected, never that it is copied. */
+function accIdCopy(){
+ var ses=typeof authSession==='function'?authSession():null, id=ses&&ses.accountId;
+ if(!id)return;
+ new Promise(function(res){res(navigator.clipboard.writeText(id));}).then(
+  function(){status('Account id copied to the clipboard.','ok');},
+  function(){
+   var el=document.getElementById('acid'), done=false;
+   try{if(el){var r=document.createRange();r.selectNodeContents(el);var g=window.getSelection();g.removeAllRanges();g.addRange(r);}
+    done=!!(el&&document.execCommand&&document.execCommand('copy'));}catch(e){done=false;}
+   if(done)status('Account id copied.','ok');
+   else status(el?'Account id selected. Press Ctrl+C to copy it.':'Could not reach the clipboard. Nothing was copied.',el?undefined:'fail');});}
+
 /* ---------- 4.1 account ---------- */
 function accAccount(){
  var w=(CURP&&CURP.who)||{}, bn=w.born||{};
@@ -151,6 +183,7 @@ function accAccount(){
    ACC_GONE.map(function(l){return '<p>'+esc(l)+'</p>';}).join(''))+'</div>':'')
   +(ses?accGroup('Sign in',
    accRow('Signed in as',ses.email)
+   +accIdRow(ses)
    +accAct('Sign out of this browser','acout',{btn:'Sign out'})
    +accAct('Delete this account','acdelacc',{btn:'Delete',danger:true}),
    /* TRUE ONLY WITHOUT THE YES, 21 November. Signing in still copies nothing
@@ -554,7 +587,9 @@ function accPrivacy(){
    ACC_HELD.map(function(x){return accRow(x[0],x[1]);}).join(''),
    /* "Held in this browser and nowhere else" was false twice: the plan row is
       read off the server, and the topic picked on a first visit is sent there.
-      The name half is DECISIONS.md, "The name never leaves". */
+      The name half was DECISIONS.md, "The name never leaves", until 22
+      December, when the owner ruled the first name goes to CQ (DECISIONS.md,
+      "The first name goes to CQ"). The sync still never sends it. */
    /* and since 21 November, a person who turned on Keep my record on my
       account has a copy of the record on our server, so the first half of
       this sentence is said only to somebody for whom it is still true. The
@@ -562,10 +597,10 @@ function accPrivacy(){
       sentence is main's own later copy pass and is true regardless of sync,
       so it stays on both branches of the condition rather than only one. */
    (accSynced()?'Held in this browser, and a copy without your name is kept on your account, '
-     +'because you turned that on under Account. The name you enter never leaves this device.'
-    :'Held in this browser. Your stories are not sent to us, and the name you '
-     +'enter never leaves this device.')
-   +' Your profile name is not sent as a separate field. '
+     +'because you turned that on under Account. Your first name goes to CQ so it can say it.'
+    :'Held in this browser. Your stories are not sent to us. Your first '
+     +'name goes to CQ so it can say it.')
+   +' The rest of your profile name is not sent as a separate field. '
    +'Text you send for speech or Help can itself contain identifying details.');
  /* WHAT IS SENT, read off ui/auth.js on 9 October and held by tests/copy.js,
     which also fails on any key the walk sends that its SENDS table does not
@@ -817,6 +852,7 @@ function accWire(){
  if(si)si.onsubmit=function(e){ e.preventDefault(); accEnter('signin'); };
  var an=$('acnew'); if(an)an.onclick=function(){ accEnter('signup'); };
  var ao=$('acout'); if(ao)ao.onclick=function(){ accSignOut(); };
+ var ci=$('acidcopy'); if(ci)ci.onclick=function(){ accIdCopy(); };
  var dz=$('acdelacc'); if(dz)dz.onclick=function(){ accAccountDelete(); };
  var sy=$('acsync'); if(sy)sy.onclick=function(){ accSyncPress(); };
  var ap=$('acpast'); if(ap)ap.onclick=function(){ if(typeof srcPastSet!=='function')return; srcPastSet(!srcPastOn()); renderAccount(); };

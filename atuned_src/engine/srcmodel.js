@@ -389,7 +389,7 @@ function srcModelFit(t,max){
  i=cut.lastIndexOf(' ');
  return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
 var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','thread','stack','change','topic'];
+var SRC_BRIEF_ORDER=['name','cq','laws','feel','avatar','mask','rel','last','practice','ritual','thread','stack','change','topic'];
 /* 'recent' (the excerpts) is appended after these, below */
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -406,6 +406,15 @@ function srcPersonBrief(o,who,skip){
  var list=function(a,n){return (Array.isArray(a)?a:[]).map(function(x){return cl(x,60);}).filter(Boolean).slice(0,n);};
  var laws=list(o.laws,3), feel=list(o.feelings,3), places=list(o.places,2), P={};
  var band=cl(o.band,40);
+ /* THE FIRST NAME, 22 December, the owner: "The AI should know my fucking name.
+    It is the brain of the entire system." One token, letters only, so a
+    surname, an email or an id typed into the name field never rides along,
+    and the line itself asks for sparing use because the model's own habit is
+    to open every reply with it. Never dropped by skip: it is not a thing a
+    reply "used", it is who is speaking. Omitted when no name is set. */
+ var fn=String(o.first==null?'':o.first).trim().split(/[^\p{L}\p{M}'\u2019-]+/u)[0].replace(/^['\u2019-]+|['\u2019-]+$/g,'');
+ if(fn&&[...fn].length>=2&&[...fn].length<=30&&!/@/.test(String(o.first))&&SRC_MODEL_NOT_NAMES.indexOf(fn.toLowerCase())<0)
+  P.name={w:[],t:'Their name is '+fn+'. Use it rarely, about once a conversation, never in every reply.'};
  if(typeof o.cq==='number'&&isFinite(o.cq)&&o.cq>=0&&o.cq<=100)
   P.cq={w:[band].filter(Boolean),t:'Their CQ is '+Math.round(o.cq)+' of 100'+(band?', the band called '+band:'')+'.'};
  else if(o.cq===null&&o.answering)P.cq={w:[],t:'They have not answered every law yet, so there is no CQ figure to speak of.'};
@@ -435,7 +444,7 @@ function srcPersonBrief(o,who,skip){
    return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
  var parts=[], used=SRC_BRIEF_LEAD.length;
  SRC_BRIEF_ORDER.forEach(function(k){
-  if(!P[k]||skip.indexOf(k)>=0)return;
+  if(!P[k]||(k!=='name'&&skip.indexOf(k)>=0))return;
   var t=P[k].t;
   if(used+1+t.length>SRC_BRIEF_MAX)return;
   used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
@@ -467,7 +476,9 @@ function srcPersonBrief(o,who,skip){
    if(!q.length)break;
    var tx=head.trim()+' '+q.join(' ');
    parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
- if(!parts.length)return null;
+ /* a name alone is not a brief: the server is never sent a line that says
+    only who they are */
+ if(!parts.some(function(x){return x.k!=='name';}))return null;
  return {text:SRC_BRIEF_LEAD+' '+parts.map(function(x){return x.t;}).join(' '), parts:parts, chars:used};}
 /* which parts a reply used: a part is used when the reply says one of its own
    words (a law, a feeling, a mask, a topic). A part with no words of its own

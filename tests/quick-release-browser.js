@@ -769,6 +769,12 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
        stops after a few dozen steps, End settles what it reached, and the
        third Go must mount a session. Failed on the build before the fix. */
     const again=await p.evaluate(async()=>{
+     /* CHANGED 22 December: the first Go above ran these two addresses to its end, and an address
+        a finished run said now leaves the Imprints plate (relFlushPicks, tests/relflush.js), so
+        the plate no longer still holds them for this second Go. They are ticked again, the same two
+        the fixture picked at the top of this block, which is what a person asking for the same
+        addresses twice does. What is asserted below is untouched. */
+     Object.values(BY).filter(x=>x&&x.cf).slice(0,2).forEach(n=>{IMP_PICK[n.i]=true;ST_OFF[n.i]=false;});
      const ids=stRelModel().sel.map(n=>n.i);
      let ticks=0;REL_REVIEWED_CLOCK={set:function(fn){ticks++;return ticks>40?0:setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};
      const g2=await qrGo('I keep bracing for the worst when my boss calls',ids,25);

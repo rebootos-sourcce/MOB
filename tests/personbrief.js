@@ -63,9 +63,23 @@ async function open(browser, caps, bodies) {
   ok(b && b.text.indexOf('Marisol') < 0 && /\[name\]/.test(b.text), 'the name is a bracket');
   ok(b && b.text.indexOf(eng.SRC_BRIEF_LEAD) === 0, 'the leading line is first');
   ok(b && /Their CQ is 62 of 100/.test(b.text) && /Lowest laws: Letting Go, Honesty/.test(b.text), 'CQ and the lowest laws are in it');
+  /* THE FIRST NAME, 22 December, the owner: "The AI should know my fucking name.
+     It is the brain of the entire system." One first token only, the first
+     line after the lead, and the line itself asks for sparing use. */
+  const NAMELINE = 'Their name is Marisol. Use it rarely, about once a conversation, never in every reply.';
+  const bn = eng.srcPersonBrief(Object.assign({}, o, { first: 'Marisol' }), who);
+  ok(bn && bn.text.indexOf(eng.SRC_BRIEF_LEAD + ' ' + NAMELINE) === 0, 'the name line is the first line after the lead: ' + (bn && bn.text.slice(0, 220)));
+  ok(bn && /someone who speaks first, \[name\]/.test(bn.text), 'a name inside another part is still a bracket');
+  ok(eng.srcPersonBrief(o, who).text.indexOf('Their name is') < 0, 'no first name handed in, no name line');
+  const surn = eng.srcPersonBrief(Object.assign({}, o, { first: 'Marisol Quintana-Reyes' }), who);
+  ok(/Their name is Marisol\./.test(surn.text) && surn.text.indexOf('Quintana') < 0, 'only the first token is ever sent, never a surname');
+  ok(eng.srcPersonBrief(Object.assign({}, o, { first: 'a@b.co' }), who).text.indexOf('a@b.co') < 0 && eng.srcPersonBrief(Object.assign({}, o, { first: 'acct_1234567890abcdef' }), who).text.indexOf('acct_') < 0, 'an email or an id is never a first name');
+  ok(eng.srcPersonBrief({ first: 'Marisol' }, who) === null, 'a name alone is not a brief');
+  const skipAll = eng.srcPersonBrief(Object.assign({}, o, { first: 'Marisol' }), who, ['cq', 'laws', 'feel', 'name']);
+  ok(skipAll && skipAll.text.indexOf(NAMELINE) >= 0, 'what the last reply used never drops the name line');
   const big = {}; for (const k in o) big[k] = o[k];
-  big.change = 'x'.repeat(5000); big.stack = 'y'.repeat(5000); big.releasing = 'z'.repeat(5000);
-  ok(eng.srcPersonBrief(big, who).text.length <= eng.SRC_BRIEF_MAX, 'oversize inputs still fit');
+  big.first = 'Marisol'; big.change = 'x'.repeat(5000); big.stack = 'y'.repeat(5000); big.releasing = 'z'.repeat(5000);
+  ok(eng.srcPersonBrief(big, who).text.length <= eng.SRC_BRIEF_MAX && eng.srcPersonBrief(big, who).text.indexOf(NAMELINE) >= 0, 'oversize inputs still fit, name line inside the cap');
   ok(eng.srcPersonBrief({}, who) === null && eng.srcPersonBrief(null, who) === null, 'a blank profile has no brief');
   const used = eng.srcBriefSaid('You let go of grief on Tuesday, that took something.', b);
   ok(used.indexOf('feel') >= 0 && used.indexOf('last') >= 0, 'a reply that says grief used the feelings part and the release: ' + JSON.stringify(used));
@@ -117,6 +131,9 @@ async function open(browser, caps, bodies) {
     ok(bodies.length === 2 && typeof bodies[0].brief === 'string' && bodies[0].brief === r.text, 'the request carries the brief in the top level brief field');
     ok(bodies[1] && !('brief' in bodies[1]), 'an empty brief is not sent at all');
     ok(r.same, 'the example profile is not written to by building it');
+    /* the heaviest example is named Lance 15, so its first token is Lance */
+    ok(r.text && r.text.indexOf('What you know about this person') === 0 && /^[^]{0,200}Their name is Lance\. Use it rarely, about once a conversation, never in every reply\./.test(r.text), 'the loaded profile\'s first name leads the brief');
+    ok(r.text && !/Lance 15|Lance\s+\d/.test(r.text.replace(/Their name is Lance\./, '')), 'the surname or label is not sent, only the first token');
     console.log('\n--- BRIEF (heaviest example) ---\n' + r.text + '\n--- ' + (r.text || '').length + ' characters ---');
     ok(p.errs.length === 0, 'no page error: ' + JSON.stringify(p.errs));
     await p.cx.close();
@@ -155,9 +172,12 @@ async function open(browser, caps, bodies) {
       b: srcStockCut('It seems like a lot, and it has been building for a while now.'),
       c: srcFriendCut('You let go of shame on Tuesday.', 'Last release: Tuesday, shame.'),
       d: srcFriendCut('You let go of shame on Tuesday.', 'I had a bad day'),
+      f: srcVetLine('Heavy, yes. Glad you said it, Lance.', { text: 'it has been heavy', kind: 'friend' }), f0: srcVetLine('Heavy, yes. Glad you said it.', { text: 'it has been heavy', kind: 'friend' }), f2: srcStockCut('Lance, that was a lot to carry for so long.'),
       e: srcFriendNeutral({ brief: { parts: [{ k: 'feel', w: ['Grief'] }] } }, srcTalkCtx({ kind: 'friend' })) }));
     ok(!/^It (sounds|seems)/i.test(r.a) && !/^It (sounds|seems)/i.test(r.b), 'It sounds like and It seems like openers are cut: ' + JSON.stringify([r.a, r.b]));
     ok(r.c === 'You let go of shame on Tuesday.', 'a line the brief backs is kept when the brief is part of the text');
+    ok(r.f2 && /Lance/.test(r.f2), 'a reply that says the first name is not stripped by the stock cut: ' + r.f2);
+    ok(r.f && r.f.ok === true && r.f0.ok === true, 'a reply that says the first name is not held by the vet: ' + JSON.stringify(r.f && r.f.reasons));
     ok(r.e && r.e !== 'Tell me more.', 'the neutral line is built from the brief when it can be: ' + r.e);
     await p.cx.close();
   }
