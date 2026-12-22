@@ -7875,10 +7875,21 @@ function stRelPanel(){
    }
   }
   RUN.speed=2.2/(RUN.pace||1);
-  relOpen(ids,storyT?{story_t:storyT}:null);
-  /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */
-  if(RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length&&impRelTotal()!==100)RUN.dose=relDoseFor(RUN.plan.length,impRelTotal());
-  var begin=document.getElementById('relgo'); if(begin)begin.click();};
+  /* A COMMITTED STORY IS WRITTEN FROM, 22 December, the owner's "Oh, sure" (ui/relwrite.js): relwAsk asks the
+     server once, or says why it did not, and ALWAYS calls start exactly once, with the written card or null.
+     start is the whole of what this press did before, so a null is the release as it ever was. A written
+     release is one climb about one story, so the run is one address, the heaviest the story found: the
+     other addresses stay charged and unreleased, because the lines said are not about them. */
+  var start=function(card){
+   var lead=card?relOrdered(ids.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;}))[0]:null;
+   relOpen(card&&lead?[lead.i]:ids,storyT?{story_t:storyT}:null);
+   if(card&&lead&&RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length){
+    RUN.relw=card; RUN.dose=relwDose(impRelTotal());}
+   /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */
+   else if(RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length&&impRelTotal()!==100)RUN.dose=relDoseFor(RUN.plan.length,impRelTotal());
+   var begin=document.getElementById('relgo'); if(begin)begin.click();};
+  var wrote=(!M.bank&&storyT&&typeof relwAsk==='function')?(((CURP&&CURP.story&&CURP.story.entries)||[]).find(function(item){return item.t===storyT;})||null):null;
+  if(wrote)relwAsk(wrote,ids.map(function(i){return BY[i];}),start); else start(null);};
 }
 
 /* ============================================================

@@ -875,6 +875,9 @@ jobs:
           - { gate: hubintent, timeout: 20, command: node tests/hubintent.js }
           # ADDED 22 December, registered after the CQ TDD found both unwired: the person brief in the model request (tests/personbrief.js), and Listen kept sounding with the screen off (tests/listenkeep.js, which cannot lock a real phone).
           - { gate: personbrief, timeout: 20, command: node tests/personbrief.js }
+          # ADDED 22 December, the written release (owner: "Oh, sure"): the page's half against a stubbed server (tests/releasewrite.js) and the ladder gate it is held to (tests/release-ladder.js).
+          - { gate: releasewrite, timeout: 40, command: node tests/releasewrite.js }
+          - { gate: release-ladder, timeout: 20, command: node tests/release-ladder.js }
           - { gate: listenkeep, timeout: 20, command: node tests/listenkeep.js }
           # ADDED 22 December, the threads ledger (tests/threads.js): where a person left off, offered once a day, never about a loss, closed seven days by a no, cleared with the profile.
           - { gate: threads, timeout: 20, command: node tests/threads.js }

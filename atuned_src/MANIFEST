@@ -106,6 +106,7 @@ engine/depthreg.js
 engine/depthtext.js
 engine/sonification.js
 engine/harmonic.js
+engine/relwrite.js
 engine/export.js
 engine/cascade.js
 engine/charfield.js
@@ -158,6 +159,7 @@ ui/avharm.js
 ui/intakeui.js
 ui/release.js
 ui/quickrelease.js
+ui/relwrite.js
 ui/ritual.js
 ui/hub.js
 ui/accountability.js
