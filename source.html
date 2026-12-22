@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5257 23a5a55c9 2026-12-22 12:06"><head><meta charset="utf-8">
+<html lang="en" data-build="v5261 112f1f76 2026-12-22 12:55"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13993,6 +13993,10 @@ html body.tab-field #lpanel #spirit .sp-sysrow{margin-left:-3px;margin-right:-3p
 :is(#lpanel,#rpanel,.top) .ins-rg{font-size:calc(12px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .ins-p{font-size:calc(14px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins-p{font-size:calc(17px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins2-kd{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins2-nm{font-size:calc(19px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins2-txt p{font-size:calc(15.5px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins2-txt p.ins2-lead{font-size:calc(19px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .ins-pb svg{width:calc(22px * var(--tk));height:calc(22px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .cone-p{font-size:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .cn-sb{font-size:calc(12px * var(--tk))}
@@ -148117,32 +148121,41 @@ function insFit(){
 
 /* BOTH CHARGES, 22 December, owner: "the insight panel needs to have both charges... showing the opposites on both sides
    at the same time", positive first, "because ... that's too psychologically heavy for people". A saboteur ARCH18 pairs
-   with an archetype draws the two side by side, the archetype open, and a tap swaps the detail; Parts and Chain stand
+   with an archetype draws the two side by side, from a press on either, the archetype open, and a tap swaps the detail; Parts and Chain stand
    under it as before. THE PAIR RULE: the ARCH18 rows naming this saboteur whose archetype ARCH holds (Outlaw is Rebel);
-   two or more, the higher archExpr, a tie to the earlier row. No row, the safety check on, or a text missing: the reading
+   two or more, the higher archExpr, a tie to the earlier row. An
+   archetype press takes its own row, and pairs only when that saboteur is running. No row, the safety check on, or a text missing: the reading
    as before. The pair's seat (colour) is ARCH18's. THE LEAN weighs the pair: saboteur weight over saboteur weight plus
    archetype expression, both engine figures, no number drawn, and no bar when either is missing. */
 var INS_SIDE='pos';
 function insPairOf(sel,r,ctx){
- if(!sel||sel.kind!=='sab'||(ctx&&ctx.safe))return null;
- var o=insFind(r,'sab',sel.nm); if(!o)return null;
- var key=KB_KEY(sel.nm), best=null;
+ if(!sel||(sel.kind!=='sab'&&sel.kind!=='arch')||(ctx&&ctx.safe)||!r)return null;
+ var arch=sel.kind==='arch', best=null;
  ARCH18.forEach(function(row){
-  if(KB_KEY(row[1])!==key)return;
-  var nm=row[0]==='Outlaw'?'Rebel':row[0], i=ARCH.map(function(a){return a.nm;}).indexOf(nm); if(i<0)return;
+  var nm=row[0]==='Outlaw'?'Rebel':row[0], key=KB_KEY(row[1]);
+  if(arch?nm!==sel.nm:key!==KB_KEY(sel.nm))return;
+  var o=arch?(r.sabs||[]).filter(function(x){return KB_KEY(x.nm)===key;})[0]:insFind(r,'sab',sel.nm); if(!o)return;
+  var i=ARCH.map(function(a){return a.nm;}).indexOf(nm); if(i<0)return;
   var ex=archExpr(i);
-  if(!best||(typeof ex==='number'&&!(best.ex>=ex)))best={i:i,nm:nm,sab:o.nm,seat:row[2],ex:ex,impact:AV_IMPACT[row[1]]};});
- var card=SABCARD[key];
- if(!best||!card||!card.h||!best.impact||!AV_DEF[best.nm])return null;
+  if(!best||(typeof ex==='number'&&!(best.ex>=ex)))best={i:i,nm:nm,key:key,sab:o.nm,w:o.w,seat:row[2],ex:ex,impact:AV_IMPACT[row[1]]};});
+ var card=best&&SABCARD[best.key];
+ if(!card||!card.h||!best.impact||!AV_DEF[best.nm])return null;
  best.card=card.h;
- var w=typeof o.w==='number'?o.w/10:NaN;
+ var w=typeof best.w==='number'?best.w/10:NaN;
  best.lean=isFinite(w)&&typeof best.ex==='number'&&isFinite(best.ex)&&w+best.ex>0?w/(w+best.ex):null;
  return best;}
-function insPairText(p,side){
+/* the open side's words, the lead first: what the panel draws is what the voice says (ui/stksay.js) */
+function insPairWords(p,side){
  var def=AV_DEF[p.nm], cut=def.indexOf('. ')+1;
  var lead=side==='neg'?p.impact:def.slice(0,cut);
  var body=side==='neg'?p.card.split(/(?=Reflection:)/):[def.slice(cut),ARCH[p.i].d];
- return '<p class="ins2-lead">'+esc(lead)+'</p>'+body.map(function(t){return '<p>'+esc(t.trim())+'</p>';}).join('');}
+ return [lead].concat(body).map(function(t){return String(t).trim();});}
+function insPairText(p,side){
+ return insPairWords(p,side).map(function(t,i){return (i?'<p>':'<p class="ins2-lead">')+esc(t)+'</p>';}).join('');}
+/* the open side as one page of the voice's own shape, or null where the panel pages a reading */
+function insPairPages(sel,r){
+ var p=insPairOf(sel,r,insCtx()); if(!p)return null;
+ return [{reg:'pair',paras:[{h:'',segs:[{text:insPairWords(p,INS_SIDE).join(' '),speak:true}]}]}];}
 var INS_PAIR=null;
 function insPairHtml(p){
  INS_PAIR=p;
@@ -149130,7 +149143,10 @@ function fieldSayAbout(r){
    sentence up to What it is: read off out.pages raw, the voice said that
    sentence on a different page from the one the screen showed it on */
 function fieldSayPages(r){
- var out=r&&fieldSayCurrent()&&STK_SAY.fsel?insightRead(STK_SAY.fsel,r,fieldSayGraph(r),insCtx()):null;
+ if(!r||!fieldSayCurrent()||!STK_SAY.fsel)return null;
+ /* both charges: the side that is open is the reading (insPairPages, ui/insightui.js) */
+ var pair=insPairPages(STK_SAY.fsel,r); if(pair)return pair;
+ var out=insightRead(STK_SAY.fsel,r,fieldSayGraph(r),insCtx());
  return out&&out.ok?insPagesOf(out):null;}
 /* sentences, packed under the voice server's 600 characters a request, and a
    sentence longer than that on its own split at its last space under it */
@@ -151870,5 +151886,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011844936"></div>
+<div id="eof" hidden data-len="011846190"></div>
 </body></html>
