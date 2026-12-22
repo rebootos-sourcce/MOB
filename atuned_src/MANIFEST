@@ -123,6 +123,8 @@ engine/affirmgen.js
 engine/capture.js
 engine/achieve.js
 engine/relex.js
+engine/cqplug.js
+engine/cqflow.js
 engine/hubintent.js
 engine/threads.js
 engine/data/funnelquiz.js

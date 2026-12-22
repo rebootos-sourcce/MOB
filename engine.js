@@ -37982,6 +37982,8 @@ function srcNoise(text){
     before normMap, the same order stMicNoise uses, so a real word that
     happens to use an asterisk never reaches the strip at all. */
  if(t.indexOf('*')>=0)return false;
+ /* a number on its own answers CQ's "How many lines?" (ui/hub.js) */
+ if(/^\s*\d{1,4}[.!]?\s*$/.test(t))return false;
  var s=normMap(t).s.trim();
  if(!s)return true;
  if(SRC_NOISE_YES.test(s))return false;
@@ -52158,6 +52160,43 @@ function lexBandsKey(b){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{lexSweep:lexSweep, lexDue:lexDue, lexBehind:lexBehind, lexBandsKey:lexBandsKey});}
 /* ============================================================
+   THE PLUG, 22 December: a page hands CQ one card and CQ reads the cards
+   (TOPLEVEL-SYSTEMS.md, piece 1). Only the avatar has one so far, at the
+   foot of ui/avatarui.js. read() calls the page's own functions.
+   ============================================================ */
+var CQ_PLUGS={};
+function cqPlug(card){if(card&&card.id)CQ_PLUGS[card.id]=card; return card;}
+function cqCard(id){return CQ_PLUGS[id]||null;}
+/* ============================================================
+   CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
+   Only what the quick release needs: the three run sizes, and reading a
+   number a person said. No browser. hostfree.py holds it.
+   ============================================================ */
+var CQ_SIZES=[25,50,100];
+var CQ_ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+var CQ_TENS=['twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+var CQ_NUMRX='(?:\\d{1,4}|(?:(?:a|one|two|three) )?(?:hundred|thousand)|(?:'+CQ_TENS.join('|')+')(?: (?:'+CQ_ONES.slice(1,10).join('|')+'))?|(?:'+CQ_ONES.join('|')+'))';
+function cqValue(s){
+ if(/^\d+$/.test(s))return +s;
+ var w=s.split(' '), last=w[w.length-1];
+ if(last==='hundred'||last==='thousand'){
+  var m=w.length>1?({a:1,one:1,two:2,three:3})[w[0]]:1; return m*(last==='hundred'?100:1000);}
+ var t=CQ_TENS.indexOf(w[0]);
+ if(t>=0)return (t+2)*10+(w[1]?CQ_ONES.indexOf(w[1]):0);
+ return CQ_ONES.indexOf(s);}
+/* a whole turn that is a number: "fifty", "make it 25 lines", "ten please" */
+var CQ_COUNT=new RegExp('^(?:(?:make it|do|go with|i will take|i\'ll take|i want|how about|maybe)\\s+)?('+CQ_NUMRX+')(?:\\s+(?:lines?|patterns?|of them|of those))?(?:\\s+(?:please|now|then))?$');
+function cqCount(t){var m=CQ_COUNT.exec(String(t||'')); return m?cqValue(m[1]):null;}
+/* a number at the end of a request: "fear 25", "with ten patterns". A small
+   spoken number with no "lines" after it stays words ("the boss one"). */
+var CQ_TAIL=new RegExp('^(.*?)(?:^|\\s+)(?:(?:with|for|at|of)\\s+)?('+CQ_NUMRX+')(\\s+(?:lines?|patterns?))?(?:\\s+(?:please|now|today))?$');
+function cqSplitCount(rest){
+ var m=CQ_TAIL.exec(String(rest||''));
+ if(!m||(!m[3]&&!/^\d+$/.test(m[2])&&cqValue(m[2])<20))return {rest:rest,n:null};
+ return {rest:m[1].trim(),n:cqValue(m[2])};}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{CQ_SIZES:CQ_SIZES,cqCount:cqCount,cqSplitCount:cqSplitCount});}
+/* ============================================================
    THE HUB'S EARS, 22 December. The owner's vision, his words: "If I never
    went to any other screen, I could run a release from here, a quick
    release... from my story dashboard I should be able to control
@@ -52321,6 +52360,11 @@ var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|w
 /* BACK TO CQ from wherever the person is. "take me home" is already a show
    (HUB_SURFACE.home), the same destination, so it is read there first. */
 var HUB_BACK=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
+/* TWO ASKS IN ONE BREATH, and the two avatar readers */
+var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me\s+)?where is (?:my|the) avatar)(?:\s+(?:at|now))?$/;
+var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
+var HUB_RELAT=/^(?:(?:tell me|show me|what|which)\b[a-z ']*?\breleases?\b[a-z ']*?\bavatar(?:'s)?\s+(root|sacral|solar|heart|throat|third eye|crown)\b[a-z ']*)$/;
+var HUB_SECOND=/\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what is|what are|which)\b/;
 /* ctx is {staged:boolean, story:boolean, helped:boolean}. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. */
@@ -52330,6 +52374,11 @@ function hubIntent(text,ctx){
  if(t.split(' ').length>HUB_MAX_WORDS)return null;
  /* A STORY IS BEING TOLD: only its end is a request, everything else is the story */
  if(ctx.story)return HUB_STORYEND.test(t)?{intent:'storyend',arg:''}:null;
+ /* "How many lines?" or "Start?" is waiting, and a number answers it */
+ if(ctx.staged||ctx.counting){var k=cqCount(t); if(k!==null)return {intent:'count',arg:k};}
+ if(ctx.counting){
+  if(HUB_YES.test(t))return {intent:'confirm',arg:''};
+  if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  if(ctx.staged){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
@@ -52339,15 +52388,24 @@ function hubIntent(text,ctx){
   var ab=String(m[1]||'').trim();
   if(HUB_QR_NOT.test(ab))return null;
   ab=ab.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
-  return {intent:'audio',arg:ab};}}
+  var ac=cqSplitCount(ab), ao={intent:'audio',arg:ac.rest}; if(ac.n!==null)ao.n=ac.n;
+  return ao;}}
  m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
  if(m){
-  var rest=String(m[1]||'').trim();
+  var rest=String(m[1]||'').trim(), then=null, sm=HUB_SECOND.exec(rest);
   if(HUB_QR_NOT.test(rest))return null;
+  if(sm){
+   var second=hubIntent(rest.slice(sm.index).replace(/^(?:and|then)\s+/,''));
+   if(second&&/^(?:avatar|challenges|relat|heaviest|changed|releases)$/.test(second.intent)){then=second; rest=rest.slice(0,sm.index).trim();}}
+  rest=rest.replace(/(?:^|\s+)please$/,'').replace(/^for (?:me|us)\b\s*/,'').replace(/\s+for (?:me|us)$/,'');
+  var c=cqSplitCount(rest); rest=c.rest;
   rest=rest.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'')
    .replace(/\s+(?:please|now|today)$/,'').trim();
-  return {intent:'qr',arg:rest};}
- if(HUB_AVATAR.test(t))return {intent:'avatar',arg:''};
+  var out={intent:'qr',arg:rest}; if(c.n!==null)out.n=c.n; if(then)out.then=then;
+  return out;}
+ if(HUB_CHALS.test(t))return {intent:'challenges',arg:''};
+ m=HUB_RELAT.exec(t); if(m)return {intent:'relat',arg:m[1]};
+ if(HUB_AVATAR.test(t)||HUB_WHERE.test(t))return {intent:'avatar',arg:''};
  for(i=0;i<HUB_HEAVY.length;i++)if(HUB_HEAVY[i].test(t))return {intent:'heaviest',arg:''};
  for(i=0;i<HUB_CHANGED.length;i++)if(HUB_CHANGED[i].test(t))return {intent:'changed',arg:''};
  var s=HUB_SHOW.exec(t);
