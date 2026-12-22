@@ -554,6 +554,37 @@ function srcPlaceReady(L,text,target,o){
  var back=c.mentions>=2||c.earlier>0||c.state==='confirmed'||c.state==='supported';
  if(!back)return {ok:false, why:'the feeling has not come back yet'};
  return {ok:true, why:n+' things said, and the feeling came back'};}
+/* OR CQ TELLS THEM, ONCE IT HAS PULLED ENOUGH THREADS, 22 December, owner: "Ask them a question or two to
+   triangulate, and then once you've got a location, be like, oh, your upper left shoulder, you're carrying too much
+   responsibility. Here are the patterns." Two answered questions is the team's pick, so never on the first turn and
+   never from one sentence. The place is the seat of the heaviest named feeling in the engine's own reading of their
+   words, said in that seat's own word off C3_SEATBODY, with no side, because the reading holds none. Nothing when the
+   person already named a place: theirs is the answer. turns is their turns on this thread, asked the questions
+   answered on it. */
+var SRC_TELL_ASKS=2;
+var SRC_SEAT_NOUN={Root:'lower back',Sacral:'lower belly',Solar:'solar plexus',Heart:'chest',Throat:'throat',
+ '3rd Eye':'forehead',Crown:'scalp'};
+var SRC_TOLD_LINES={};
+function srcPlaceTell(text,turns,asked){
+ var t=String(text||'');
+ if(turns<=SRC_TELL_ASKS||asked<SRC_TELL_ASKS||srcPicture(t)<SRC_PICTURE||srcSafe(t))return null;
+ if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
+ var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
+ if(!ims.length)return null;
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[];
+ ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
+  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0)names.push(n);});
+ var w=SRC_SEAT_NOUN[top.band];
+ var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+ var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
+ SRC_TOLD_LINES[line]=1;
+ return {seat:B2K[top.band], w:w, line:line};}
+/* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
+function srcPlaceAgreed(answer){
+ var t=String(answer||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();
+ if(/\b(no|not|but|don't|doesn't|isn't|maybe)\b/.test(t))return false;
+ return /^(yes|yeah|yep|yea|it does|that fits|that does|that's it|exactly|right|correct|i think so)\b/.test(t);}
+
 /* WHAT THE ANSWERS MOVE, 5 December, the entry's placed (storyPlace, engine/
    sniff.js; vEntryPlaced, engine/schema.js). answers is each body question
    Source AI asked and the person's next turn under it, as {seat, text}: the
