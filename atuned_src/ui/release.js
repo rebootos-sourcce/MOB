@@ -2546,6 +2546,20 @@ function relCoolDown(){
  if(!RUN.saved&&typeof status==='function')
   status('This browser would not save. The release is on this card and not on your record, so a reload loses it.'
    +(RUN.recordRestored===false?' Reload before continuing because this reading could not be restored in memory.':''),'fail');
+ /* WHAT WAS RUN LEAVES THE PLATE, 22 December. The owner: "When I complete a
+    release and come back to my Imprints page, the items that I just ran do not
+    flush from my right panel, which makes me think they are not being shown as
+    completed." The plate's cards are the bank's own picks (IMP_PICK, the one
+    list stRelModel reads), and nothing ever took an address out of it once it
+    had run, so a finished full release or Quick Release (both settle here)
+    came back to the same cards, Release still lit, offering to run them again.
+    Measured before this: three picks, a run to its end, a close, and three
+    picks still on the plate. Only an address whose every key was reached
+    leaves it, read off the same share the write used: an End that stopped
+    partway through an address keeps it, because it was released only partway.
+    Only after the record kept the run: a refused save leaves the plate as it
+    was, since the run is not on the record and the picks are still open. */
+ if(RUN.saved&&typeof relFlushPicks==='function')relFlushPicks(RUN.queue,share);
  /* The server must not count a release the local record failed to keep. */
  if(RUN.saved&&RUN.first&&!RUN.rerun&&RUN.queue.length&&typeof authFunnelCheckpoint==='function')
   authFunnelCheckpoint({firstReleaseId:RUN.id});
@@ -2711,6 +2725,22 @@ function relResume(){
    +(RUN.rerun?'.':', and you were charged only for those.'));}
  return !!RUN.saved;}
 /* a card closed while its rest is still running is a rest left (relOutcome) */
+/* The picks a settled run has finished, taken off the Imprints plate (see WHAT
+   WAS RUN LEAVES THE PLATE in relCoolDown). share is relShare's: per address,
+   the release keys and the reframe keys reached over those in the plan. An
+   address with no entry in it was not in the plan and is left. Repainted here,
+   because the plate is drawn from IMP_PICK and the close that follows redraws
+   the page the run was opened from, which is not always this one. */
+function relFlushPicks(queue,share){
+ if(typeof IMP_PICK==='undefined'||!IMP_PICK)return;
+ var gone=0;
+ (queue||[]).forEach(function(n){
+  var s=share&&share[n.i];
+  if(!s||s.lim.r!==s.lim.of||s.tru.r!==s.tru.of)return;
+  if(IMP_PICK[n.i]){delete IMP_PICK[n.i]; gone++;}});
+ if(!gone)return;
+ if(typeof impRender==='function')impRender();
+ if(typeof stRelPanel==='function')stRelPanel();}
 function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();}
 /* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
 document.addEventListener('keydown',function(e){

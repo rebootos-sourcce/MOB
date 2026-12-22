@@ -299,6 +299,8 @@ BROWSER = {
     'kbrail':        ('node tests/kbrail.js', 40),
 # the Imprints page, approved round 11 (rule 197), 21 December (tests/imprints11.js).
     'imprints11':    ('node tests/imprints11.js', 40),
+# what was released leaves the Imprints plate, 22 December (tests/relflush.js).
+    'relflush':      ('node tests/relflush.js', 60),
 # the law of the week (ui/ritlaw.js), 22 November (tests/ritlaw.js). Wired into
 # deploy.yml's gates-browser matrix the day it landed and left out of this
 # registry, so R2 failed gates-fast on every run from e6314a24 on.
