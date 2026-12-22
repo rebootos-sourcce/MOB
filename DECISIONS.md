@@ -10,6 +10,24 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The Body is one figure and seven glowing seats (22 December)
+
+His words, on the glow mock: "All right, the open close. This is good. Let's
+run with it. We'll make our tweaks to it later."
+
+- Built: one figure, dead centre, 85 percent black body on the CQ atmosphere;
+  seven seats on the spine whose glow reads open, mildly, moderately, heavily
+  impaired and blocked from the seat's own pass (`ui/bodyseats.js`); only an
+  open seat breathes; a mark only when impaired; 44 px targets; Front | Back
+  heads the left rail and turns figure and list; Nodes and Charge are one key;
+  the dashed limb rings are gone; Nadis and Meridians are new keys, off.
+- Supersedes the 21 December two-figure Body with seat pills, the eye under
+  the figure and the Charge key. Held by `tests/bodyglow.js`.
+- Team's picks, flagged: the Pain key was not in the picture and is kept, last
+  in the list; saboteurs and masks now open off, as the picture shows.
+- Open: the new reading icons and the stack layer drawing are not in this
+  build (another thread).
+
 ## A saved story can be deleted, and its charge comes off with it (22 December)
 
 The owner: "We don't want the wrong thing being recorded, so you're right. Go ahead and add that."
