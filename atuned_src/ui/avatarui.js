@@ -974,7 +974,12 @@ function avFigEl(){
    torus bends at the same seven heights the points stand at */
 function avFigFit(w,h){
  var z=(h-BM_FIT_PAD)/BM_FIT_H, G=CHAR_SEAT_Y, b=(PMYP.root-PMYP.crown)/(G[0]-G[6]), a=PMYP.root-G[0]*b;
- return {cx:w/2, cy:(a-BM_FIT_Y)*z+h/2, k:b*z};}
+ /* feetY is where the soles stand in the scene's own height units: the Body's
+    outline runs from world 2.04 to 97.91 (measured on the page's own figure
+    path), and the scene maps world = a + y x b, so the torus can be drawn
+    through the feet of this figure and not through the thighs (batch B). */
+ return {cx:w/2, cy:(a-BM_FIT_Y)*z+h/2, k:b*z, feetY:(AV_FEET_W-a)/b};}
+var AV_FEET_W=97.91;
 function avFigPts(st){
  var r=st.r, unread=!r||!!r.unread, seats=(!unread&&r.seats)||[];
  return PMBANDS.map(function(b){

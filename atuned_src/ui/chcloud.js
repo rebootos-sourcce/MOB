@@ -636,7 +636,18 @@ var CHC=(function(){
  function newS(n){return {X:new Float32Array(n),Y:new Float32Array(n),Z:new Float32Array(n),OY:new Float32Array(n)};}
  /* a torus, at its present size. Coherence sets the size, the sag and the roughness. */
  function mkT(id,Rmax,b0,M,P){return {id:id,Rmax:Rmax,b0:b0,cy0:-.02,M:M,P:P};}
- function tEff(sc,T){var c=sc.c,cw=sstep(0,.95,c);T.Rm=T.Rmax*(.55+.45*cw);T.b=T.b0*(.6+.4*cw);T.cy=T.cy0+(1-cw)*.18;T.A=T.Rm-RHOMIN;T.wch=.1*T.Rm/1.12;
+ /* A HOST THAT PLACES THE FIGURE (the Avatar's lens) SAYS WHERE THE SOLES ARE, in
+    the scene's own height units (L.feetY, avFigFit), because that figure's legs
+    run to 1.81 where this file's own twenty segment figure stops at .97, and a
+    tube sized for the short one ended at the thighs. His words, 21 December:
+    "convecting through the feet, through the top of the crown." So the tube runs
+    from a little above the crown to a little below the soles, its size still
+    the coherence's. The Character page, with no such host, is as it was. */
+ var CONV_TOP=-1.35, CONV_FOOT_PAD=.18;
+ function tEff(sc,T){var c=sc.c,cw=sstep(0,.95,c);T.Rm=T.Rmax*(.55+.45*cw);
+  if(sc.Lo&&typeof sc.Lo.feetY==='number'){var yb=sc.Lo.feetY+CONV_FOOT_PAD,hf=(yb-CONV_TOP)/2;T.b=hf*(.6+.4*cw);T.cy=(yb+CONV_TOP)/2+(1-cw)*.18;}
+  else{T.b=T.b0*(.6+.4*cw);T.cy=T.cy0+(1-cw)*.18;}
+T.A=T.Rm-RHOMIN;T.wch=.1*T.Rm/1.12;
   /* fc is how complete the field is. Its floor of .12 is now itself faded in
      over the first five points of coherence, so at nothing the field is gone
      and the figure is the dim silhouette alone, which is what the page and
@@ -711,6 +722,71 @@ var CHC=(function(){
     proj(V,H.px[hi(y)]+(rho+out)*Math.cos(azz),ya,H.pz[hi(y)]+(rho+out)*Math.sin(azz),S,0);
     var x=S.X[0],yy=S.Y[0],b=L*Math.pow(1-u,1.1)*(.35+.65*depthF(S.Z[0]))*foc*(.3+.7*c);if(b<.04)continue;
     DB.add(cx+x*k0,cy+yy*k0,air.binAt(x,yy),lvl(b*1.25),.6+.9*(1-u));}}}
+ /* ---------- THE CONVECTION, Avatar batch B, 21 December ----------
+    His words: "the torus field doesn't look like a torus field... should be
+    convecting through the feet, through the top of the crown, and cycling.
+    Right now, it's just acting like a blob."
+
+    The meridians stand still as a shape; this is what moves in them. Along
+    each of a few meridians a handful of lights travel the tube's own profile,
+    which is the loop the engine already bends by the seats: up the narrow
+    channel that hugs the body's axis from below the feet, out through the
+    crown, down the broad outer wall, and back in under the feet, round and
+    round. fr.Tv is the profile's clock (loopFrame), indexed from the outer
+    wall climbing to the crown and the inner channel falling to the feet, so
+    the lights run it backwards: clock value falls as they go, which is the
+    channel rising and the wall falling.
+
+    NOTHING IN IT IS INVENTED. The speed is torusField's V (the chain's one
+    current, slowed by a blocked seat, the engine's), one loop in CONV_PERIOD
+    seconds at V = 1; a light's brightness is the same op the meridian under
+    it is drawn with (lit, dimmed where the seat is shut) and the field's own
+    completeness T.fc; its colour is the air's, the palette the torus already
+    wears. Each light drags a short tail that fades to nothing, so it reads as
+    a flow and never a bead.
+
+    UNDER REDUCED MOTION nothing moves: no light is drawn, the same meridians
+    carry their loop as a dim line with arrowheads pointing the way the flow
+    goes. sc.flow is what was drawn, kept for the gate. */
+ var CONV_PERIOD=6.5, CONV_M=10, CONV_K=6, CONV_TAIL=10, CONV_TL=.15, CONV_PATH_M=5, CONV_ARROWS=4;
+ var _cv=[0,0,0,0],_cw=[0,0,0,0];
+ function convAt(S,Tv,NV,tv,o){var lo=0,h=NV-1,mid;
+  while(lo<h){mid=(lo+h+1)>>1;if(Tv[mid]<=tv)lo=mid;else h=mid-1;}
+  var v2=lo+1===NV?0:lo+1,d=Tv[lo+1]-Tv[lo],f=d>1e-9?(tv-Tv[lo])/d:0;if(f<0)f=0;else if(f>1)f=1;
+  o[0]=S.X[lo]+(S.X[v2]-S.X[lo])*f;o[1]=S.Y[lo]+(S.Y[v2]-S.Y[lo])*f;o[2]=S.Z[lo]+(S.Z[v2]-S.Z[lo])*f;o[3]=S.OY[lo]+(S.OY[v2]-S.OY[lo])*f;return lo;}
+ function drawConvection(sc,T,fr,o){var H=sc.HT,S=sc.mem.S,air=sc.air,k=sc.k,cx=sc.cx,cy=sc.cy,LB=o.LB,DB=o.DB,NV=fr.NV,Tv=fr.Tv,top=fr.top,f=T.fc;
+  var F=sc.flow||(sc.flow={y:new Float32Array(CONV_M*CONV_K),side:new Int8Array(CONV_M*CONV_K),tv:new Float32Array(CONV_M*CONV_K),n:0});
+  var V=sc.ss.tor.V,still=!!sc._still,rate=V/CONV_PERIOD;
+  F.rate=rate;F.period=1/rate;F.V=V;F.still=still;F.yTop=T.cy-T.b;F.yBot=T.cy+T.b;F.n=0;F.segs=0;F.arrows=0;F.fc=f;
+  if(f<.02)return;
+  if(still){
+   /* the path, dim, and which way it goes */
+   for(var m=0;m<CONV_PATH_M;m++){var phi=6.2832*m/CONV_PATH_M+T.id*.37;evalM(sc,T,fr,phi,m,S);
+    for(var v=0;v<NV;v++){var v2=v+1===NV?0:v+1,q=hi((S.OY[v]+S.OY[v2])*.5),b=(H.op[q]+.06*H.lit[q])*f*depthF((S.Z[v]+S.Z[v2])*.5)*.8;if(b<.04)continue;
+     LB.add(cx+S.X[v]*k,cy+S.Y[v]*k,cx+S.X[v2]*k,cy+S.Y[v2]*k,air.binAt((S.X[v]+S.X[v2])*.5,(S.Y[v]+S.Y[v2])*.5),lvl(b));F.segs++;}
+    for(var a=0;a<CONV_ARROWS*2;a++){var tv=(a+.5)/(CONV_ARROWS*2),fw=tv-.012<0?tv-.012+1:tv-.012;
+     var vi=convAt(S,Tv,NV,tv,_cv);convAt(S,Tv,NV,fw,_cw);
+     var dx=(_cw[0]-_cv[0])*k,dy=(_cw[1]-_cv[1])*k,L=Math.hypot(dx,dy);if(L<1e-4)continue;dx/=L;dy/=L;
+     var q2=hi(_cv[3]),bb=(H.op[q2]+.06*H.lit[q2])*f*depthF(_cv[2])*1.1;if(bb<.05)continue;
+     var px=cx+_cv[0]*k,py=cy+_cv[1]*k,ca=.8,sa=.6,al=7,bin=air.binAt(_cv[0],_cv[1]);
+     /* the arrowhead's tip is where the flow is going: two arms back from it */
+     var tx=px+dx*al*.5,ty=py+dy*al*.5;
+     LB.add(tx,ty,tx-al*(dx*ca-dy*sa),ty-al*(dy*ca+dx*sa),bin,lvl(bb));
+     LB.add(tx,ty,tx-al*(dx*ca+dy*sa),ty-al*(dy*ca-dx*sa),bin,lvl(bb));F.arrows++;}}
+   return;}
+  var M=Math.max(4,Math.round(CONV_M*sc.qk)),ph=sc.acc('conv'+T.id,rate),idx=0;
+  for(var mm=0;mm<M;mm++){var phi2=6.2832*(mm+.5*hash(mm,T.id+60))/M+T.id*.37;evalM(sc,T,fr,phi2,mm,S);
+   for(var kk=0;kk<CONV_K;kk++){var u=frac(ph+kk/CONV_K+.22*hash(mm*9+kk,61)),tv0=1-u;if(tv0>=1)tv0=0;
+    var head=convAt(S,Tv,NV,tv0,_cv),q3=hi(_cv[3]),op=H.op[q3]+.06*H.lit[q3],rising=head>=top;
+    F.y[idx]=_cv[3];F.side[idx]=rising?1:-1;F.tv[idx]=tv0;idx++;
+    var px0=_cv[0],py0=_cv[1],pz0=_cv[2];
+    var bh=op*f*depthF(pz0)*2.1;
+    if(bh>=.04)DB.add(cx+px0*k,cy+py0*k,air.binAt(px0,py0),lvl(bh*1.15),1.25);
+    for(var j=1;j<=CONV_TAIL;j++){var tj=tv0+j*CONV_TL/CONV_TAIL,t1=tv0+(j-1)*CONV_TL/CONV_TAIL;if(tj>=1)tj-=1;if(t1>=1)t1-=1;
+     convAt(S,Tv,NV,t1,_cw);var bx=_cw[0],by=_cw[1];convAt(S,Tv,NV,tj,_cv);
+     var tf=1-j/(CONV_TAIL+1),bt=op*f*depthF(_cv[2])*2.1*tf;if(bt<.04)continue;
+     LB.add(cx+bx*k,cy+by*k,cx+_cv[0]*k,cy+_cv[1]*k,air.binAt(bx,by),lvl(bt));F.segs++;}}}
+  F.n=idx;}
  /* the markers, drawn over everything, crisp. Rings, not fills. */
  function overlayTorus(sc){var g=sc.g,d=sc.dpr,t=sc.t;g.globalCompositeOperation='source-over';
   if(sc.sel>=0&&sc.leakPos){var st=sc.ss.st;for(var r=0;r<st.leaks.length;r++){var k=st.leaks[r],p=sc.leakPos[k];if(!p)continue;var on=k===sc.sel,col=SEATC[k],pl=.5+.5*Math.sin(t*3.2);
@@ -1110,9 +1186,9 @@ var CHC=(function(){
    var T=this.mem.T,fr,LB=this.mem.LB,LB2=this.mem.LB2,DB=this.mem.DB;LB.reset();LB2.reset();DB.reset();
    tEff(this,T);fr=loopFrame(this,T);
    drawMeridians(this,T,fr,{M:Math.max(6,Math.round(T.M*this.qk)),P:2,gain:.62,inner:.4,LB:LB,DB:DB,jit:true});drawRays(this,T,fr,{gain:.8,LB:LB,DB:DB,NR:Math.round(40*this.qk)});
-   drawSeatRings(this,T,fr,{LB2:LB2,DB:DB,gain:1.05});drawLeaks(this,T,DB);
+   drawSeatRings(this,T,fr,{LB2:LB2,DB:DB,gain:1.05});drawLeaks(this,T,DB);drawConvection(this,T,fr,{LB:LB,DB:DB});
    LB.flush(g,d,COLQ,AQ,LWQ,.9);LB2.flush(g,d,COLQ,AQ,LWQ,1.5);DB.flush(g,d,COLQ,AQ,SQ5,this.mobile?2:2.3);}
-  else{this.leakPos={};this.mem.DB.reset();}
+  else{this.leakPos={};this.mem.DB.reset();if(this.flow){this.flow.n=0;this.flow.segs=0;this.flow.arrows=0;}}
   if(this.ov.cloud)drawAddrs(this);
   g.globalAlpha=1;
   if(this.qk>.4)this.bloom();

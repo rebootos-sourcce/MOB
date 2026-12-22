@@ -928,6 +928,10 @@ jobs:
           # in one segmented row, Whole and a point change the right panel, a point's tags wear its FLOW_MID colour, and
           # the dropdown/panel motion tokens (open 280ms, shut 200ms, panel 220ms; reduced motion = opacity only).
           - { gate: avatarbatch, timeout: 20, command: node tests/avatarbatch.js }
+          # ADDED 21 December, Avatar batch B (owner rulings): the Energy layer is a real toroidal convection (up the axis,
+          # out the crown, down the wall, in under the feet, one loop in 6.5 / V seconds, still under reduced motion), and
+          # the Auric bands are twice as deep with a soft gaussian edge, the dominant seat glowing most.
+          - { gate: avfield, timeout: 20, command: node tests/avfield.js }
           # ADDED 21 November, the Avatar module round: avatarBecoming, the one
           # read the Avatar page and the Discover card share, the Release and
           # Become panels, the potential slider, the Source AI corner and the

@@ -200,6 +200,8 @@ BROWSER = {
 # Avatar batch A, 21 December (tests/avatarbatch.js): Boundary swaps the centre only, the layer row, the right panel
 # follows Whole and a point, the chakra tags, the motion tokens. Wired the day it lands.
     'avatarbatch': ('node tests/avatarbatch.js', 20),
+# Avatar batch B, 21 December (tests/avfield.js): the torus convection and the soft double width Auric field. Wired the day it lands.
+    'avfield': ('node tests/avfield.js', 20),
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),
