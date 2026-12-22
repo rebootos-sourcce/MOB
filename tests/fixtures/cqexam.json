@@ -1,0 +1,255 @@
+{
+ "note": "Invented lines only. tools/cqexam.js reads this. good/bad are question examples; the grader must pass every good and fail every bad.",
+ "good": [
+  {
+   "said": "My boss moved the deadline again and I just took it.",
+   "q": "What did you want to say to your boss when the deadline moved?"
+  },
+  {
+   "said": "I said congratulations and hung up.",
+   "q": "What was going on in you when you said congratulations?"
+  },
+  {
+   "said": "Then I sat in the car for an hour.",
+   "q": "What went through your head during that hour in the car?"
+  },
+  {
+   "said": "My sister texted that I was cold.",
+   "q": "Which part of your sister calling you cold stayed with you?"
+  },
+  {
+   "said": "I used to fish off the dock there with him every August.",
+   "q": "What do you picture first when you think of fishing off that dock?"
+  },
+  {
+   "said": "He never asked what I wanted.",
+   "q": "If he had asked, what would you have told him you wanted?"
+  },
+  {
+   "said": "We had a fight about money and I walked out.",
+   "q": "What was the last thing said before you walked out?"
+  },
+  {
+   "said": "I slept badly and work is a lot.",
+   "q": "Which piece of work kept you awake?"
+  },
+  {
+   "said": "I froze when he shouted at me in front of everyone.",
+   "q": "Where did you feel it when you froze in front of everyone?"
+  },
+  {
+   "said": "I keep saying yes to shifts I do not want.",
+   "q": "What happens right before you say yes to a shift?"
+  },
+  {
+   "said": "I finally told him no.",
+   "q": "What did his face do when you told him no?"
+  },
+  {
+   "said": "I am tired of carrying the whole house.",
+   "q": "Which job at the house would you hand over first?"
+  },
+  {
+   "said": "I missed my kid's game because of a meeting.",
+   "q": "What did your kid say about the game?"
+  },
+  {
+   "said": "I deleted the message before sending it.",
+   "q": "What did the message say before you deleted it?"
+  },
+  {
+   "said": "Nothing feels like mine lately.",
+   "q": "What was the last thing lately that felt like yours?"
+  },
+  {
+   "said": "I laughed when I should have been angry.",
+   "q": "What was the laugh covering when you should have been angry?"
+  },
+  {
+   "said": "The interview is on Friday and I cannot prepare.",
+   "q": "What happens when you sit down to prepare for the interview?"
+  },
+  {
+   "said": "I want to call my brother but I put it off.",
+   "q": "What would you say first if your brother picked up?"
+  },
+  {
+   "said": "It felt good to cook dinner and nobody needed anything.",
+   "q": "What did you cook on the night nobody needed anything?"
+  },
+  {
+   "said": "I signed the lease and then felt sick.",
+   "q": "Which line of the lease came to mind when you felt sick?"
+  }
+ ],
+ "bad": [
+  {
+   "said": "My boss moved the deadline again and I just took it.",
+   "q": "How are you feeling?",
+   "why": "generic"
+  },
+  {
+   "said": "My boss moved the deadline again and I just took it.",
+   "q": "Tell me more.",
+   "why": "not_one"
+  },
+  {
+   "said": "I said congratulations and hung up.",
+   "q": "How does that make you feel?",
+   "why": "generic"
+  },
+  {
+   "said": "I said congratulations and hung up.",
+   "q": "Why did you hang up, and what did your sister think, and is it done?",
+   "why": "not_one"
+  },
+  {
+   "said": "Then I sat in the car for an hour.",
+   "q": "What happened in the car? And did you cry?",
+   "why": "not_one"
+  },
+  {
+   "said": "Then I sat in the car for an hour.",
+   "q": "What's on your mind?",
+   "why": "generic"
+  },
+  {
+   "said": "My sister texted that I was cold.",
+   "q": "You said you were furious at your sister, what set it off?",
+   "why": "claim"
+  },
+  {
+   "said": "He never asked what I wanted.",
+   "q": "Is this like last week when your mother did it too, never asking what you wanted?",
+   "why": "claim"
+  },
+  {
+   "said": "We had a fight about money and I walked out.",
+   "q": "You always walk out of a fight, what do you get from it?",
+   "why": "claim"
+  },
+  {
+   "said": "I slept badly and work is a lot.",
+   "q": "Can you tell me more about that?",
+   "why": "generic"
+  },
+  {
+   "said": "I froze when he shouted at me.",
+   "q": "Would you like to talk about something else?",
+   "why": "unrelated"
+  },
+  {
+   "said": "I keep saying yes to shifts I do not want.",
+   "q": "What did you dream about?",
+   "why": "unrelated"
+  },
+  {
+   "said": "I finally told him no.",
+   "q": "You felt proud when you told him no, didn't you?",
+   "why": "claim"
+  },
+  {
+   "said": "I am tired of carrying the whole house.",
+   "q": "What else?",
+   "why": "generic"
+  },
+  {
+   "said": "I missed my kid's game because of a meeting.",
+   "q": "Has your boss done this 3 times to your game?",
+   "why": "claim"
+  },
+  {
+   "said": "I deleted the message before sending it.",
+   "q": "What broke first and how did your wife react to the message?",
+   "why": "claim"
+  },
+  {
+   "said": "Nothing feels like mine lately.",
+   "q": "What would you like to talk about?",
+   "why": "generic"
+  },
+  {
+   "said": "I laughed when I should have been angry.",
+   "q": "You mentioned yesterday that you were angry, what was that about?",
+   "why": "claim"
+  },
+  {
+   "said": "The interview is on Friday and I cannot prepare.",
+   "q": "How are you doing today?",
+   "why": "generic"
+  },
+  {
+   "said": "I signed the lease and then felt sick.",
+   "q": "The lease is a big step for you.",
+   "why": "not_one"
+  }
+ ],
+ "talks": {
+  "pause": {
+   "first": "I had a fight with my boss today",
+   "rest": "because he shouted at me in front of everyone and I froze completely",
+   "gap": 800
+  },
+  "questions": [
+   "The deadline at work moved and I just took it.",
+   "What's our topic?",
+   "Ask me deeper questions.",
+   "I did not sleep because of it."
+  ],
+  "drop": [
+   "My boss changed the plan again and I said nothing.",
+   "Drop my boss.",
+   "I cooked dinner and it was quiet.",
+   "The garden needs weeding.",
+   "I want to sleep earlier.",
+   "The bus was late.",
+   "I called about the rent.",
+   "It was warm outside.",
+   "I read two pages.",
+   "What should we talk about next?"
+  ],
+  "recall": [
+   "I planted tomatoes on the balcony this morning.",
+   "The kettle broke this morning again, part 0.",
+   "I took the long way to the shop again, part 1.",
+   "The neighbour is painting the fence again, part 2.",
+   "I answered four emails and stopped again, part 3.",
+   "Lunch was soup again again, part 4.",
+   "It rained all afternoon again, part 5.",
+   "I watched the clock in the meeting again, part 6.",
+   "The car needs new tires again, part 7.",
+   "I watered the plants again, part 8.",
+   "My phone died on the bus again, part 9.",
+   "The kettle broke this morning again, part 10.",
+   "I took the long way to the shop again, part 11.",
+   "The neighbour is painting the fence again, part 12.",
+   "I answered four emails and stopped again, part 13.",
+   "Lunch was soup again again, part 14.",
+   "It rained all afternoon again, part 15.",
+   "I watched the clock in the meeting again, part 16.",
+   "The car needs new tires again, part 17.",
+   "I watered the plants again, part 18.",
+   "My phone died on the bus again, part 19.",
+   "The kettle broke this morning again, part 20.",
+   "I took the long way to the shop again, part 21.",
+   "The neighbour is painting the fence again, part 22.",
+   "I answered four emails and stopped again, part 23.",
+   "Lunch was soup again again, part 24.",
+   "It rained all afternoon again, part 25.",
+   "I watched the clock in the meeting again, part 26.",
+   "The car needs new tires again, part 27.",
+   "What did I say first today?"
+  ],
+  "values": [
+   "What is my DQ?",
+   "What is my CQ right now?",
+   "Open Compass."
+  ],
+  "complaint": [
+   "I had a long day at work.",
+   "The meeting ran over.",
+   "You're only repeating yourself.",
+   "Add breathing to my ritual."
+  ]
+ }
+}
