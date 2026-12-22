@@ -79,7 +79,7 @@ function srcTalkTurn(row,who){
  var raw=row.w==='me'?row.t:row.q;
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
  var s=srcModelStrip(raw,who);
- if(!s.text.trim()||s.text.length>SRC_MODEL_MAX_TURN)return null;
+ if(!s.text.trim()||s.text.length>SRC_MODEL_WIRE)return null;
  return {speaker:speaker, text:s.text};}
 /* Earlier finalized rows only. The latest user row travels separately.
    Preserve real repeated utterances by matching the current row by identity,
