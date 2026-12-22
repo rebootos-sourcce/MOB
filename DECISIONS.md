@@ -5540,3 +5540,9 @@ where it left off. The reading is not lost: Summary holds it.
 
 **22 December, the owner: the first name goes to CQ. "The first name goes to CQ."** His words: "The AI should know my fucking name. It is the brain of the entire system. It should know everything about me. Yes, just say your name because it is a friendly device." Reverses, in one clause, the 22 December sentence above, "His first name is NOT sent", and the standing "The name never leaves" for the written reply only. What changed: the person brief (`srcPersonBrief`, engine/srcmodel.js; `srcPersonBriefNow`, ui/storyui.js) now opens, after its lead line, with "Their name is <First>. Use it rarely, about once a conversation, never in every reply." The first token of the profile's name only, letters only, never a surname, an email or an account code, inside the 1,200 character cap, left out when no name is set, and never dropped by the one-thing-per-reply rule. The sparing use is said in that line itself because the server prompt (TALK_FRIEND) is a separate repository and is not changed here. What did not change: the turn, the excerpts and every other part of the brief still have the name taken out (`srcModelStrip`); the voice still never receives it (`authVoiceText`); the record sync still takes it off. The Account Privacy page, the record sheet, the funnel Privacy page and PRIVACY-POLICY.md say so (`tests/copy.js` holds the sentence). Also this round: the signed in Account page shows a copyable Account id (the id the owner needs for OWNER_ACCOUNT_IDS).
 
+
+## The voice is ElevenLabs. Ruled 22 December.
+
+The owner picked a voice on ElevenLabs, set it on the server, heard a test line and said:
+"That's the voice." The server reads VOICE_PROVIDER=elevenlabs from Cloudflare. To go back,
+set it to openai and deploy.
