@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 22 December: threads 97, a new gate, tests/threads.js (owner: \"picking up the thread is good\"): the threads ledger in source.profiles.threads, twelve rows, three a turn, thirty days, one offer a day, a no closes it seven days, never a loss thread cold, profDelete clears it, a worked example never writes, the brief line inside its cap, and the what were we on intent. Read off a local run, 97 passed, 0 failed. Against trunk the gate fails at its first call, nothing was lowered.",
     "Added 22 December: insight2 31, a new gate, tests/insight2.js, owner ruling: two-sided Insight, positive first (his words: the insight panel needs to have both charges, showing the opposites on both sides at the same time; starting off with a negative charge is too psychologically heavy). On the old build it fails 4 and passes 5.",
     "22 December follow up: insight2 31 to 37, an archetype press opens the pair, the voice reads the open side, the block text takes the rail scale at 1920 (name and lead 19 to 19 times 1.07). On 802c94764 the new checks fail.",
     "Added 22 December: personbrief 26 and listenkeep 16, two gates that existed and ran in no workflow (tests/personbrief.js, the brief that travels in the model request; tests/listenkeep.js, Listen kept sounding with the screen off, stubbing what a lock does since it cannot lock a phone). Read off two green runs each on this tree, 26 passed, 0 failed and 16 passed, 0 failed. Nothing was lowered.",
@@ -486,6 +487,7 @@
     "talkheard": 29,
     "talkturn": 17,
     "hubintent": 190,
+    "threads": 97,
     "hub": 41,
     "golden": 156
   },

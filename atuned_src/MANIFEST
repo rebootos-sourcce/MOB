@@ -123,6 +123,7 @@ engine/capture.js
 engine/achieve.js
 engine/relex.js
 engine/hubintent.js
+engine/threads.js
 engine/data/funnelquiz.js
 ui/component.js
 ui/sound.js
