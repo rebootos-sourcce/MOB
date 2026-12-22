@@ -390,8 +390,8 @@ g('WARM · 21 December, the owner’s order "start warm and friendly": the ten w
  ok(!srcVetLine('That sounds like a lonely day.',ctxOf('Work was a lot today.')).ok,'a weight frame does not carry a feeling word: "a lonely day"');
  /* the device's own warm fallbacks (ui/storyui.js SRC_WARM_ASK and SRC_WARM_HEARD, copied here word for word and
     read off the page in tests/talkloop.js too) pass the check on a bare sad turn, so none is ever filtered out */
- ['Ugh, okay. What happened?','Okay, I’m with you. What happened next?','Wow. What was that like?','Oof. What’s going on?','I’m here. What happened?','That’s a lot. Want to tell me about it?',
-  'Ugh.','Wow, okay.','Okay, I’m with you.','Oof.','I’m here.','That’s a lot.'].forEach(l=>
+ ['Ugh, okay. What happened?','Okay, I’m with you. What happened next?','Wow. What was that like?','Oof. What’s going on?','I’m right here. What happened?','That’s a lot. Want to tell me about it?',
+  'Ugh.','Wow, okay.','Okay, I’m with you.','Oof.','I’m right here.','That’s a lot.'].forEach(l=>
   ok(srcVetLine(l,ctxOf(SAD)).ok,'the device fallback passes the check: '+JSON.stringify(l)));
  /* the wrapper words: feel, felt, sound and seem frame a line back, the feeling word still has to be his */
  const {srcClaimsVerdict,srcClaimsTrim}=E, T=['I’m really sad.'];
