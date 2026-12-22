@@ -8614,8 +8614,7 @@ function c3Gen(n,cd,pole,i){
  var tru=P.t?P.t.s+'.'
   :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
  /* ONE CLAUSE PER LINE, 21 December, his words: "There should never be a comma and anything after it." The identity tail (C3_IDENT) is no longer read. */
- /* NO BODY PLACE IN A RELEASE LINE, 22 December, owner: the statement alone is enough, the body knows where. */
- return {rel:C3_STEM+mod+e.s+' '+trig+'.',
+ return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+'.',
   tru:C3_TRUTH+tru, track:null, src:'SeaQ, from the '+cd.nm, split:true,
   ai:true, gen:true, aitip:C3_GEN_TIP};}
 
@@ -10266,6 +10265,7 @@ var UNPACK_BASE={
  'talk test':'Talk test sends one fixed sentence to the model behind SeaQ and plays the answer, so you can hear it is working.',
  'plain model':'Plain model asks the model hello, can you hear me, with no rules and no checks around it.',
  'with rules':'With rules asks the same hello under the safety rules alone, with no claims check.',
+ 'delete story':'Delete story takes this story off your record, with the charge it added, after one question.',
  'full route':'Full route sends I feel tight in my chest when she goes quiet through the same path Talk uses, every check on.',
  'tt:status':'Status is the number the server answered with: 200 means it worked, and 400 or more means it said no.',
  'tt:time':'Time is how long the answer took to come back, in thousandths of a second.',
@@ -25636,7 +25636,27 @@ function vRitual(errs,i,x){
    without a rule here, so the rule now sits beside the list it extends.
    reread, 18 December, is declared here before any host writes it for that
    reason (vEntryReread, below; lexSweep, engine/relex.js). */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread'];
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread','moved'];
+/* WHAT THE COMMIT MOVED, 22 December (storyDiff, engine/sniff.js): c by
+   feeling, a by address, v and l by gate tally, each a signed amount. Missing
+   is an entry from before it was kept, and stays missing. */
+function vEntryMoved(errs,path,x){
+ if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
+ var bad=errs.length, out={};
+ vKeys(errs,path,x,['c','a','v','l']);
+ var known={c:function(k){return CHARGES.indexOf(k)>=0;}, a:function(k){return !!BY[k];},
+  v:function(k){return Object.prototype.hasOwnProperty.call(VERPMIX,k);},
+  l:function(k){return Object.prototype.hasOwnProperty.call(LEANMIX,k);}};
+ Object.keys(known).forEach(function(g){
+  if(x[g]===undefined)return;
+  if(!x[g]||typeof x[g]!=='object'||Array.isArray(x[g])){errs.push(path+'.'+g+' is not an object'); return;}
+  var o={};
+  Object.keys(x[g]).forEach(function(k){
+   if(!known[g](k)){errs.push(path+'.'+g+' may not carry '+k); return;}
+   var v=vRange(errs,path+'.'+g+'.'+k,x[g][k],-1e6,1e6);
+   if(v!==null)o[k]=v;});
+  out[g]=o;});
+ return errs.length>bad?null:out;}
 /* WHAT ONBOARDING WRITES, read off obCommit in ui/onboard.js and nowhere else:
 
      pick    which of OB_STARTS the person picked, by position, or null
@@ -25888,6 +25908,9 @@ function vEntry(errs,i,x){
  if(x.reread!==undefined){
   var rr=vEntryReread(errs,path+'.reread',x.reread,x.lex);
   if(rr)q.reread=rr;}
+ if(x.moved!==undefined){
+  var mv=vEntryMoved(errs,path+'.moved',x.moved);
+  if(mv)q.moved=mv;}
  return q;}
 /* THE RE-READ, written by lexSweep (engine/relex.js) and by nothing else: at,
    when it was last read again; n, how many times; was, the reading the commit
@@ -34426,6 +34449,51 @@ function applyStoryAddr(text,verdicts,placed){
  Object.keys(touched).forEach(function(k){
   S.addr[k]=clamp((S.addr[k]||0)+touched[k]*0.35,0,10);});
  return {applied:touched};}
+
+/* ============================================================
+   WHAT ONE STORY ADDED, SO THAT IT CAN COME OFF AGAIN. Owner, 22 December:
+   "We don't want the wrong thing being recorded ... Go ahead and add that."
+   The charge a story writes cannot be worked out again later: applyStory
+   clamps at 0 and at 10, its calm words pull on whatever stood there, and
+   releases move the same numbers afterwards. So each commit is measured
+   where it happens (storyMark before, storyDiff after) and kept on the entry
+   as moved: c the nine feelings, a the named addresses, v and l the two gate
+   tallies. storyTakeBack subtracts exactly that, stopping at 0 and 10, and
+   returns what it did change, so handing that back to it puts it back. An entry from
+   before moved was kept is not guessed at (storyAdded). */
+function storyNow(){
+ var a={}, l={}; Object.keys(S.addr||{}).forEach(function(k){a[k]=S.addr[k];});
+ var c={}; CHARGES.forEach(function(k){c[k]=S.charge[k]||0;});
+ var v={}; Object.keys(VERPMIX).forEach(function(k){v[k]=VERPMIX[k];});
+ Object.keys(LEANMIX).forEach(function(k){if(typeof LEANMIX[k]==='number')l[k]=LEANMIX[k];});
+ return {c:c,a:a,v:v,l:l};}
+function storyDiff(was){
+ var now=storyNow(), out={};
+ ['c','a','v','l'].forEach(function(g){
+  var keys={}; Object.keys(was[g]).concat(Object.keys(now[g])).forEach(function(k){keys[k]=1;});
+  Object.keys(keys).forEach(function(k){
+   var d=(now[g][k]||0)-(was[g][k]||0);
+   if(Math.abs(d)>1e-9){(out[g]||(out[g]={}))[k]=d;}});});
+ return out;}
+function storyTakeBack(moved){
+ var was=storyNow(), m=moved||{};
+ var tidy=function(x){return Math.abs(x)<1e-9?0:x;};
+ Object.keys(m.c||{}).forEach(function(k){
+  S.charge[k]=tidy(clamp((S.charge[k]||0)-m.c[k],0,10));});
+ Object.keys(m.a||{}).forEach(function(k){
+  var x=tidy(clamp((S.addr[k]||0)-m.a[k],0,10));
+  if(x)S.addr[k]=x; else delete S.addr[k];});
+ Object.keys(m.v||{}).forEach(function(k){VERPMIX[k]=tidy(Math.max(0,(VERPMIX[k]||0)-m.v[k]));});
+ Object.keys(m.l||{}).forEach(function(k){LEANMIX[k]=tidy(Math.max(0,(LEANMIX[k]||0)-m.l[k]));});
+ return storyDiff(was);}
+/* What deleting an entry can take with it: 'kept', the record holds its share;
+   'none', it read as nothing and wrote nothing; 'unknown', it was saved before
+   the share was kept. A later re-read (lexSweep) moves the count, never the
+   charge, so the count the commit found is the one asked. */
+function storyAdded(e){
+ if(e&&e.moved)return 'kept';
+ var k=e&&e.reread&&e.reread.was?e.reread.was.imprints:(e&&e.imprints);
+ return k?'unknown':'none';}
 
 /* ============================================================
    SNIFFSTORY · THE OUTPUT CONTRACT, SNIFFER_SPEC.md SECTION 10.
@@ -47604,7 +47672,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
-  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, subjectOf:subjectOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
+  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, subjectOf:subjectOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, storyNow:storyNow, storyDiff:storyDiff, storyTakeBack:storyTakeBack, storyAdded:storyAdded, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
                   asideOf:asideOf, asideSay:asideSay,
@@ -50000,12 +50068,11 @@ function qrCompose(request,opts){
       parts before it stay, so the line is still THE GENERATOR's shape. */
    /* ONE CLAUSE PER LINE, 21 December, owner: never a comma and anything after it. No identity tail for anyone. */
    var ident=null;
-   /* NO BODY PLACE, 22 December, owner: a release line says what happens, not where. */
-   var tail=mod+e.s+' '+trig;
+   var tail=mod+e.s+' in my '+body+' '+trig;
    if(!fits(tail,false))continue;
    take(tail);(said[sk]=said[sk]||[]).push(tag);pair[c.ks]={canon:false,state:e,mod:mod.trim()||null};
    return {tail:tail,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
-    parts:{mod:mod.trim()||null,state:e.s,stateW:e.w,stateFrom:e.from,body:null,trig:trig,trigFrom:from,ident:ident,frame:null}}};}
+    parts:{mod:mod.trim()||null,state:e.s,stateW:e.w,stateFrom:e.from,body:body,trig:trig,trigFrom:from,ident:ident,frame:null}}};}
   return null;}
  function install(row){
   var c=at(row), p=c.p, b=c.b, k=c.k, h=c.h, pr=pair[c.ks], opp=set.opposite;
@@ -50029,7 +50096,7 @@ function qrCompose(request,opts){
       pass and run the forms out; a side still never repeats one before the
       pool comes round */
    var H=C3_SHORT[p], w=c3Ent(H[(k+c3Seed(row.n))%H.length]);
-   var FORM=['#','# now'];
+   var FORM=['#','# now','# in my B','# in my B now','#, my B E'];
    for(var a=0;a<FORM.length*c.bodies.length;a++){
     var B=c.bodies[(h+Math.floor(a/FORM.length))%c.bodies.length];
     var t=FORM[(h+a)%FORM.length].replace('#',w.s).replace('B',B).replace('E',QR_EASING[B]||'settling');

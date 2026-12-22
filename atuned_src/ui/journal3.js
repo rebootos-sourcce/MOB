@@ -30,7 +30,7 @@
    An example profile cannot write (showOnly), so its captures are read from the entries
    its own row carries (PEOPLE[...].jr, engine/data/people.js), through the same sniffer.
    ============================================================ */
-var JR3={out:{},cache:{},fold:{'st-integrity':true},line:'',mk:{},pop:null};
+var JR3={out:{},cache:{},fold:{'st-integrity':true},line:'',mk:{},pop:null,ask:null,gone:null};
 /* the words a sentence can name, and what each files under. Tag, then the words. */
 var J3_TAGS=[
  ['Mother',['mother','mom','mum','mama','mommy','mummy']],
@@ -221,12 +221,116 @@ function j3Plate(hd,box){
  var caps=j3Captures(); J3_CNT=j3Counts(caps);
  hd.textContent='';
  var today=j3Today();
- if(!today.length){
-  box.innerHTML='<div class="j3-none"><span class="j3-ng" aria-hidden="true">'+J3_EMPTY+'</span><span>Nothing said yet.</span></div>';
-  ST_SEEN={}; j3DockSync(today); return; }
  var o='', seen={};
+ if(!today.length)o='<div class="j3-none"><span class="j3-ng" aria-hidden="true">'+J3_EMPTY+'</span><span>Nothing said yet.</span></div>';
  today.forEach(function(p){ o+=j3CardHtml(p); seen[p.id]=1; });
- ST_SEEN=seen; box.innerHTML=o; j3DockSync(today);}
+ ST_SEEN=seen; box.innerHTML=o+j3SavedHtml(); j3DockSync(today);}
+
+/* ============================================================
+   SAVED STORIES, AND DELETING ONE. Owner, 22 December: "We don't want the
+   wrong thing being recorded, so you're right. Go ahead and add that."
+   Each entry on the person's own record, newest first, under today's cards,
+   with a delete mark, one step that names what goes, and Put back, the
+   ritual's own pattern. What comes off is what the commit measured
+   (storyDiff, engine/sniff.js); releases already run, their receipts and the
+   hit log stay as they are. A worked example has no record and lists none.
+   ============================================================ */
+var J3_BIN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+function j3SavedList(){
+ if(typeof showOnly==='function'&&showOnly())return [];
+ if(!stMine()||!CURP||!CURP.story||!CURP.story.entries)return [];
+ return CURP.story.entries;}
+function j3When(t){
+ var d=new Date(t); if(isNaN(d.getTime()))return '';
+ var day=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();};
+ var ago=Math.round((day(new Date())-day(d))/864e5);
+ return ago>=0&&ago<7?j3DayName(ago):d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});}
+/* what the confirm step says will go, one line each */
+function j3Goes(e){
+ var out=['Your words.'], added=storyAdded(e), c=(e.moved&&e.moved.c)||{};
+ var up=CHARGES.filter(function(k){return c[k]>0;}), down=CHARGES.filter(function(k){return c[k]<0;});
+ var say=function(a){return a.join(', ').toLowerCase();};
+ if(added==='unknown')out.push('Its charge stays. This story was saved before your record kept what each one added.');
+ else if(added==='kept'&&(up.length||down.length)){
+  if(up.length)out.push('The charge it added: '+say(up)+'.');
+  if(down.length)out.push('Charge it eased goes back on: '+say(down)+'.');
+  var last=CURP.meter&&CURP.meter.last;
+  if(last&&Date.parse(last)>Date.parse(e.t))out.push('Releases you ran since stay counted.');}
+ else out.push('It added no charge.');
+ return out;}
+function j3SavedHtml(){
+ var es=j3SavedList(), gone=JR3.gone&&JR3.gone.rec===CURP?JR3.gone:null, o='';
+ if(!es.length&&!gone)return '';
+ o+='<div class="j3-day j3-saved">Saved</div>';
+ if(gone)o+='<div class="rv-gone j3-gone" role="status"><span>Deleted.</span><button type="button" class="btn" data-j3back="1">Put back</button></div>';
+ for(var i=es.length-1;i>=0;i--){
+  var e=es[i]; if(!e)continue;
+  o+='<div class="j3-old"><div class="j3-oh"><span class="j3-when">'+esc(j3When(e.t))+'</span>'
+   +'<button type="button" class="j3-del" data-j3del="'+i+'" aria-label="Delete this story" aria-expanded="'+(JR3.ask===e)+'"'
+   +unpAttr('delete story',null,'Delete story')+'>'+J3_BIN+'</button></div>'
+   +'<p class="j3-ot">'+esc(e.text||'')+'</p>';
+  if(JR3.ask===e)o+='<div class="j3-ask" role="group" aria-label="Delete this story"><b>Delete this story?</b>'
+   +j3Goes(e).map(function(x){return '<span>'+esc(x)+'</span>';}).join('')
+   +'<div class="j3-yn"><button type="button" class="btn j3-yes" data-j3yes="'+i+'">Delete</button>'
+   +'<button type="button" class="btn" data-j3no="1">Keep</button></div></div>';
+  o+='</div>';}
+ return o;}
+/* the entry's own lines on the stored trace layer, taken off with it; null
+   when the layer holds nothing of this entry's */
+function j3TraceWithout(layer,id){
+ if(!layer||!layer.edges)return null;
+ var key='story:'+id;
+ var edges=layer.edges.filter(function(x){return x.from!==key&&x.to!==key;});
+ var nodes=(layer.nodes||[]).filter(function(x){return !(x.type==='story'&&String(x.id)===id);});
+ if(edges.length===layer.edges.length&&nodes.length===(layer.nodes||[]).length)return null;
+ return {v:layer.v, nodes:nodes, edges:edges};}
+/* after the list changes: the reads that are keyed on it, then the page */
+function j3StoriesMoved(){
+ if(typeof _ATOM!=='undefined')_ATOM.key=null;
+ if(typeof YOU_T!=='undefined'&&YOU_T){clearTimeout(YOU_T);YOU_T=null;}
+ saveYou();
+ if(typeof YOU_T!=='undefined'&&YOU_T){clearTimeout(YOU_T);YOU_T=null;}
+ if(typeof syncCh==='function')syncCh();
+ if(typeof stRender==='function')stRender();
+ render(); stListPaint();}
+function j3Delete(i){
+ if(showRefuse('story'))return false;
+ var p=CURP, es=j3SavedList(), e=es[i]; if(!e)return false;
+ if(S.rec!==p.id)loadProfile(p);
+ var id=traceStoryIds(p)[i], layer=p.trace, cut=j3TraceWithout(layer,id);
+ var walk=p.journey&&p.journey.walk, said=walk&&walk.text===e.text;
+ var took=e.moved?storyTakeBack(e.moved):null;
+ es.splice(i,1); if(cut)p.trace=cut; if(said)delete walk.text;
+ if(!pSave()){
+  es.splice(i,0,e); if(cut)p.trace=layer; if(said)walk.text=e.text;
+  if(took)storyTakeBack(took);
+  saveProfile(p);
+  status('This browser would not save. The story is still on your record.','fail');
+  return false;}
+ JR3.ask=null;
+ JR3.gone={rec:p, e:e, i:i, took:took, layer:layer, cut:cut, said:said};
+ if(STV.lastT===e.t){STV.lastT=null; STV.lastFound=[]; STV.lastOpen=false;
+  if(typeof QPG!=='undefined'){QPG.text=''; QPG.marks=null; QPG.marksText='';}}
+ if(STV.unsaved===e.t)STV.unsaved=null;
+ j3StoriesMoved();
+ status(storyAdded(e)==='unknown'?'Story deleted. Its charge stays.':'Story deleted.');
+ return true;}
+function j3PutBack(){
+ var g=JR3.gone; if(!g||g.rec!==CURP||showRefuse('story'))return false;
+ var p=CURP, es=p.story.entries;
+ if(S.rec!==p.id)loadProfile(p);
+ var now=p.trace, back=g.cut&&now===g.cut;
+ var at=Math.min(g.i,es.length), was=p.journey&&p.journey.walk;
+ es.splice(at,0,g.e); if(back)p.trace=g.layer; if(g.said&&was)was.text=g.e.text;
+ var took=g.took?storyTakeBack(g.took):null;
+ if(!pSave()){
+  es.splice(at,1); if(back)p.trace=now; if(g.said&&was)delete was.text;
+  if(took)storyTakeBack(took);
+  saveProfile(p);
+  status('This browser would not save. The story is still deleted.','fail');
+  return false;}
+ JR3.gone=null; j3StoriesMoved(); status('Story put back.');
+ return true;}
 /* Generate (and Bank, which stfull's own gate keeps) wait for a feeling: one card with one marked, at 40% till then */
 function j3DockSync(today){
  var g=document.getElementById('j3gen'); if(!g)return;
@@ -360,6 +464,11 @@ function j3Wire(){
  if(host&&!host.dataset.on){ host.dataset.on='1';
   host.addEventListener('click',function(e){
    var t=e.target&&e.target.closest?e.target:null; if(!t)return;
+   var del=t.closest('[data-j3del]'); if(del){
+    var x=j3SavedList()[+del.getAttribute('data-j3del')]; JR3.ask=JR3.ask===x?null:x; stListPaint(); return; }
+   var yes=t.closest('[data-j3yes]'); if(yes){ j3Delete(+yes.getAttribute('data-j3yes')); return; }
+   if(t.closest('[data-j3no]')){ JR3.ask=null; stListPaint(); return; }
+   if(t.closest('[data-j3back]')){ j3PutBack(); return; }
    var k=t.closest('.j3-kill');
    if(k){
     var cap=k.closest('.j3-card'); if(!cap)return;
