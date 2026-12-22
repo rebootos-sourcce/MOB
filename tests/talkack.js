@@ -218,9 +218,16 @@ async function turn(p, text) {
   ok(await warm(p), 'the clips are ready before the first turn, read off the voice route once');
   ok(await ready(p), 'the greeting is over and the microphone is back');
   const fetched = p.voiced.length;
-  const SENT = ['My boss yelled at me in front of everyone today.', 'I felt my chest go tight and hot all afternoon.',
-    'I keep thinking about what I should have said back.', 'Then I drove home and could not stop shaking.',
-    'My sister called and I did not pick up the phone.', 'I lay awake most of the night going over it.'];
+  /* 22 December, commit b301dbf06: a nod is said only after a long stretch of telling, over SRC_NOD_LONG_WORDS
+     words or SRC_NOD_LONG_MS of speech (srcNodTurnOk), the owner's second recording having heard a canned "Okay."
+     after short answers. These six were ten words each, so they earned no nod and the gate read that as a fault.
+     They are now long turns, still six different tellings, and a short turn is proved silent in NEVER below. */
+  const SENT = ['My boss yelled at me in front of everyone today and I stood there with my face burning, nodding along, saying nothing, while my hands shook under the table.',
+    'I felt my chest go tight and hot all afternoon, and every time I tried to breathe in it caught somewhere under my ribs and would not let go of me.',
+    'I keep thinking about what I should have said back, and I replay it on the drive and in the shower and again at night, and each time the answer comes out sharper and too late.',
+    'Then I drove home and could not stop shaking, so I sat in the car in the driveway with the engine off for a long time before I could make myself walk inside the house.',
+    'My sister called and I did not pick up the phone, because I knew she would hear it in my voice, and then I felt guilty about that on top of everything else that day.',
+    'I lay awake most of the night going over it, and around three I gave up on sleep and just watched the ceiling while the whole conversation ran again and again in my head.'];
   const runs = [];
   const pc = await playCost(p), cost = pc.ms;
   ok(pc.n >= 3 && cost >= 0 && cost < 1000, 'this runner starts a held clip in ' + cost + ' ms (slowest of ' + pc.n + ' that played, play() to playing), the measured part of the budget: ' + JSON.stringify(pc));
@@ -268,7 +275,7 @@ async function turn(p, text) {
   ok(await ready(p), 'the microphone is live');
   const echo = await p.evaluate(async () => {
     SRC_NOD.at = 0; const n0 = SRC_CHAT.filter(r => r.w === 'me').length;
-    __mic.say('And now I am telling you about the meeting.');
+    __mic.say('And now I am telling you about the meeting, how it started late, how everyone looked at me when I walked in, and how I could not find a single thing to say.');
     for (let i = 0; i < 50 && !SRC_NOD.el; i++) await new Promise(r => setTimeout(r, 10));
     const line = SRC_NOD.said; __mic.say(line);
     await new Promise(r => setTimeout(r, 100));
@@ -284,8 +291,12 @@ async function turn(p, text) {
   const greet = await turn(p, 'hello');
   ok(greet.ack == null, 'a greeting has its own short answer, no acknowledgement: ' + JSON.stringify(greet));
   ok(await ready(p), 'the microphone is live');
+  /* 22 December ruling (b301dbf06): a short answer is not nodded at, because a person says nothing there. */
+  const brief = await turn(p, 'My sister called and I let it ring.');
+  ok(brief.ack == null, 'a short turn, under the long-telling bar, is not acknowledged: ' + JSON.stringify(brief));
+  ok(await ready(p), 'the microphone is live');
   const cut = await p.evaluate(async () => {
-    SRC_NOD.at = 0; __mic.say('The drive home felt longer than it ever has.');
+    SRC_NOD.at = 0; __mic.say('The drive home felt longer than it ever has, every red light stretched out and I kept staring at the dashboard clock while my jaw stayed clenched the whole way back.');
     for (let i = 0; i < 50 && !SRC_NOD.el; i++) await new Promise(r => setTimeout(r, 10));
     const was = !!SRC_NOD.el, el = SRC_NOD.el; stMic();
     await new Promise(r => setTimeout(r, 60));
@@ -358,7 +369,10 @@ async function turn(p, text) {
     __mic.interim('and then I walked'); await new Promise(r => setTimeout(r, ST_EARLY_MS + 250));
     __mic.interim('and then I walked out of the room'); __mic.final('and then I walked out of the room');
     await new Promise(r => setTimeout(r, 100)); return me().slice(n0); });
-  ok(more.length === 2 && more[0] === 'and then I walked' && more[1] === 'out of the room', 'words said after an early turn land as the next turn, none lost: ' + JSON.stringify(more));
+  /* CHANGED 22 December, commit 782833b9c (the AI director's finding on the safety read): a tail after an early take
+     is joined onto that turn (srcTurnJoin, via srcTurnTail) and read whole, where it used to land as a second turn.
+     What is held is the same: none of the words lost, and now no second turn and one request. */
+  ok(more.length === 1 && more[0] === 'and then I walked out of the room', 'words said after an early turn are joined onto it whole, none lost and no second turn: ' + JSON.stringify(more));
   const held = await e.evaluate(async () => {
     const me = () => SRC_CHAT.filter(r => r.w === 'me').map(r => r.t); const n0 = me().length;
     __mic.interim('I was thinking about what happened with my'); await new Promise(r => setTimeout(r, ST_EARLY_MS + 400));

@@ -123,7 +123,11 @@ ok(E.srcThreadSeen([ent(3,'It was not my brother, I was angry at work.'),ent(6,B
  const hist=[ent(3,'My sister made me angry. '+B1),ent(6,'I felt scared of my sister. '+B2)];
  const r=E.srcThreadSeen(hist,'My sister made me angry. My brother left me hurt, scared and ashamed.',NOW);
  ok(!!r&&r.key==='brother','two people qualify and the one with more feeling words today is named');
- const r2=E.srcThreadSeen(hist,'My sister made me angry. My brother left me hurt.',NOW);
+ /* 22 December: the tie fixture was 'My brother left me hurt.', which read as one feeling word when written
+ (14 December, b7976b751) and now reads as two, because "left me" counts as a charged phrase in the reader, so
+ the brother won on feeling and not on a tie. The tie needs one feeling word each side, and this sentence has
+ exactly one, so the assertion below is unchanged and the premise it names is restored. */
+ const r2=E.srcThreadSeen(hist,'My sister made me angry. My brother hurt me.',NOW);
  ok(!!r2&&r2.key==='sister','on a tie the one named first is named');
 }
 

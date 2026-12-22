@@ -46,7 +46,8 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
   identityVersion: 'source-identity-1', conversationRevision: 'conversation-recovery-1', provider: 'Anthropic', model: 'mock-model' };
 const STORY = 'I am afraid I will be left. When she goes quiet I panic and try to control everything, and my chest goes tight. I was furious and ashamed when he laughed at me and my jaw clenched.';
 
-async function open(browser) {
+async function open(browser, o) {
+  o = o || {};
   const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
   const asks = [];
   await cx.route(/\.workers\.dev\/v1\/voice\/synthesize/, r => {
@@ -58,7 +59,8 @@ async function open(browser) {
     if (/capabilities/.test(rq.url())) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(CAPS) });
     asks.push(Date.now());
     return r.fulfill({ status: 502, headers: JSONH, body: '{"code":"upstream"}' }).catch(() => {}); });
-  await cx.addInitScript(MIC); await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
+  await cx.addInitScript(MIC); if (o.nomic) await cx.addInitScript(() => { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; });
+  await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
   await cx.addInitScript(() => { window.SRC_VOICE_STANDIN = true; window.SRC_NOD_STANDIN = true; });
   const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
   p.asks = asks; p.cx = cx;
@@ -439,6 +441,183 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await say(p, 'my father called me in again and I froze');
     ok((await turns(p)).length === 1, 'an ordinary sentence is still a story turn: ' + JSON.stringify(await turns(p)));
     ok((await said(p)).every(l => !/^(Here|Starting)/.test(l)), 'and the hub says nothing about it');
+    await p.cx.close();
+  }
+
+  g('TYPING IS ONE DOOR WITH SPEECH · the keyboard, the one line, the yes card');
+  const ents = p => p.evaluate(() => (CURP.story.entries || []).length);
+  const typeSend = async (p, t) => { await p.fill('#hubline', t); await p.press('#hubline', 'Enter'); await p.waitForTimeout(500); };
+  {
+    const p = await open(browser);
+    const k = await p.evaluate(() => { const b = document.getElementById('stkey'); if (!b) return null; const r = b.getBoundingClientRect(), t = document.getElementById('strtalk').getBoundingClientRect();
+      return { vis: !!b.offsetParent, text: b.textContent.trim(), tip: b.getAttribute('data-tip') || '', label: b.getAttribute('aria-label'), svg: !!b.querySelector('svg'),
+        fill: getComputedStyle(b.querySelector('svg')).fill, mirror: Math.abs((r.left - document.getElementById('stjr').getBoundingClientRect().left) - (document.getElementById('stjr').getBoundingClientRect().right - t.right)) }; });
+    ok(k && k.vis && k.text === '' && k.svg && k.fill === 'none', 'the resting Story page has a keyboard symbol, a ring and no caption: ' + JSON.stringify(k));
+    ok(k && k.tip.length > 10 && k.label === 'Type to CQ', 'its meaning is on hover from the table: ' + JSON.stringify(k && [k.tip, k.label]));
+    ok(k && k.mirror < 2, 'it mirrors Talk across the panel: ' + (k && k.mirror));
+    ok(!(await p.evaluate(() => !!document.getElementById('hubline'))), 'the line is shut until the keyboard is pressed');
+    await p.click('#stkey');
+    ok(await p.evaluate(() => document.activeElement && document.activeElement.id === 'hubline'), 'pressing it opens one line and puts the caret in it');
+    const n0 = await ents(p);
+    await typeSend(p, 'quick release on the boss thing');
+    let r = await rel(p), s = await said(p);
+    ok(r.open && r.staged && /^That's .+\. Start\?$/.test(s[0] || ''), 'a typed request stages the release and CQ asks Start?, as speech does: ' + JSON.stringify([r.staged, s]));
+    ok(p.asks.length === 0 && (await turns(p)).length === 0 && (await ents(p)) === n0, 'no model, no story turn, no journal entry: ' + JSON.stringify([p.asks.length, await turns(p), await ents(p)]));
+    await p.cx.close();
+  }
+  {
+    /* the release's own ready screen is a sheet laid over the page, with its own Begin, so the card is
+       proved on the two questions that stay on the Story page */
+    const p = await open(browser);
+    await p.click('#stkey');
+    await typeSend(p, 'let me tell you a story');
+    await typeSend(p, 'my father called me in again and I froze');
+    await typeSend(p, 'that is all');
+    const n0 = await ents(p);
+    const card = await p.evaluate(() => { const c = document.getElementById('hubcard'); return c && !c.hidden ? { text: c.textContent, yes: !!document.getElementById('hubyes'), no: !!document.getElementById('hubno') } : null; });
+    ok(card && /that is all/.test(card.text) && card.yes && card.no, 'the yes card shows what CQ heard, with a ring yes and no: ' + JSON.stringify(card));
+    await p.click('#hubno'); await p.waitForTimeout(300);
+    ok((await said(p)).slice(-1)[0] === 'Okay. Nothing saved.' && (await ents(p)) === n0 && (await p.evaluate(() => document.getElementById('hubcard').hidden)), 'the no on the card is a no, saves nothing and the card goes: ' + JSON.stringify((await said(p)).slice(-1)));
+    await typeSend(p, 'let me tell you a story');
+    await typeSend(p, 'my father called me in again and I froze');
+    await typeSend(p, 'that is all');
+    await p.click('#hubyes'); await p.waitForTimeout(500);
+    ok((await said(p)).slice(-1)[0] === 'Saved.' && (await ents(p)) === n0 + 1, 'the yes on the card is the spoken yes: ' + JSON.stringify((await said(p)).slice(-1)));
+    await typeSend(p, 'new affirmation about courage');
+    ok(await p.evaluate(() => { const c = document.getElementById('hubcard'); return !c.hidden && /new affirmation about courage/.test(c.textContent); }), 'a line CQ offers to keep shows the words it was asked with');
+    await typeSend(p, 'yes');
+    ok(/ritual/.test((await said(p)).slice(-1)[0] || '') && (await p.evaluate(() => document.getElementById('hubcard').hidden)), 'a typed yes keeps it, the same yes, and the card goes: ' + JSON.stringify((await said(p)).slice(-1)));
+    await p.cx.close();
+  }
+  {
+    const p = await open(browser);
+    await p.click('#stkey');
+    const n0 = await ents(p);
+    await typeSend(p, 'quick release on the boss thing');
+    await typeSend(p, 'yes');
+    const r = await rel(p), s = await said(p);
+    ok((r.going || r.phase !== 'idle' || !r.staged) && s.slice(-1)[0] === 'Starting.', 'a typed yes starts a staged release, the same yes: ' + JSON.stringify([r, s.slice(-1)]));
+    ok((await ents(p)) === n0 && p.asks.length === 0, 'and nothing was filed as an entry');
+    await p.cx.close();
+  }
+  {
+    const p = await open(browser);
+    await p.click('#stkey');
+    const n0 = await ents(p);
+    await typeSend(p, 'show my avatar');
+    ok(await p.evaluate(() => S.tab === TABREAL(TAB.INTAKE)), 'typed "show my avatar" opens the avatar');
+    ok((await ents(p)) === n0 && (await turns(p)).length === 0, 'and files no entry and no turn');
+    await p.evaluate(() => setTab(TAB.STORY)); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => { const l = document.getElementById('hubline'); return !!l; }), 'the line is still open on return');
+    await p.fill('#hubline', 'my father called me in again and I froze'); await p.press('#hubline', 'Enter'); await p.waitForTimeout(500);
+    ok((await turns(p)).length === 1 && (await ents(p)) === n0, 'a sentence that matches nothing takes the ordinary talk path as a turn and saves nothing: ' + JSON.stringify([await turns(p), await ents(p)]));
+    await p.cx.close();
+  }
+  {
+    const p = await open(browser);
+    await p.click('#stkey');
+    await typeSend(p, 'let me tell you a story');
+    await typeSend(p, 'I wanted to release my anger at my boss');
+    await typeSend(p, 'show me the field');
+    ok(await p.evaluate(() => S.tab === TABREAL(TAB.STORY)) && (await turns(p)).length === 2, 'inside a typed story, requests are story text: ' + JSON.stringify(await turns(p)));
+    const n0 = await ents(p);
+    await typeSend(p, 'that is all');
+    ok((await said(p)).slice(-1)[0].endsWith('Keep this?') && (await ents(p)) === n0, 'the end is read and asks, saving nothing yet: ' + JSON.stringify((await said(p)).slice(-1)));
+    await typeSend(p, 'yes');
+    ok((await ents(p)) === n0 + 1, 'a yes saves it through the Story\'s own commit');
+    await p.cx.close();
+  }
+  {
+    const p = await open(browser, { nomic: true });
+    await p.click('#strtalk'); await p.waitForTimeout(700);
+    ok(await p.evaluate(() => STV.novoice && !!document.getElementById('sttext')), 'with no microphone the forced typing box opens');
+    const n0 = await ents(p);
+    await p.fill('#sttext', 'show my avatar'); await p.press('#sttext', 'Enter');
+    await p.waitForFunction(() => S.tab === TABREAL(TAB.INTAKE), null, { timeout: 8000 }).catch(() => {});
+    ok(await p.evaluate(() => S.tab === TABREAL(TAB.INTAKE)) && (await ents(p)) === n0, 'a request typed there is CQ\'s: it opens the avatar and files nothing: ' + JSON.stringify(await p.evaluate(() => ({ tab: S.tab, want: TABREAL(TAB.INTAKE), t: ST_TEXT, e: (CURP.story.entries || []).length, nomic: STV.novoice, said: window.__said }))) + ' n0=' + n0);
+    await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(500);
+    if (!(await p.evaluate(() => !!document.getElementById('sttext')))) await p.click('#strtalk').catch(() => {});
+    await p.waitForTimeout(500);
+    await p.fill('#sttext', 'show me the field'); await p.waitForTimeout(200);
+    await p.evaluate(() => { const a = document.getElementById('stapply'); a.disabled = false; a.click(); });
+    await p.waitForFunction(() => S.tab === TABREAL(TAB.FIELD), null, { timeout: 8000 }).catch(() => {});
+    ok(await p.evaluate(() => S.tab === TABREAL(TAB.FIELD)) && (await ents(p)) === n0, 'and so is the same request at Commit: it goes to the field and nothing is saved');
+    await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(500);
+    if (!(await p.evaluate(() => !!document.getElementById('sttext')))) await p.click('#strtalk').catch(() => {});
+    await p.waitForTimeout(500);
+    await p.fill('#sttext', STORY); await p.waitForTimeout(300);
+    await p.evaluate(() => { const a = document.getElementById('stapply'); a.disabled = false; a.click(); });
+    await p.waitForFunction(k => (CURP.story.entries || []).length > k, n0, { timeout: 8000 }).catch(() => {});
+    ok((await ents(p)) === n0 + 1, 'a real entry typed there is still committed as an entry: ' + (await ents(p)));
+    await p.cx.close();
+  }
+
+  g('CAN DO · three symbols, the same intent as the sentence');
+  {
+    const p = await open(browser);
+    const b = await p.evaluate(() => ['stcd-avatar', 'stqrlaunch', 'stcd-ritual'].map(id => { const e = document.getElementById(id); if (!e) return null;
+      const r = e.getBoundingClientRect(); return { id, vis: !!e.offsetParent, text: e.textContent.trim(), tip: (e.getAttribute('data-tip') || '').length, fill: getComputedStyle(e.querySelector('svg')).fill, x: r.left + r.width / 2, y: r.top }; }));
+    ok(b.every(x => x && x.vis && x.text === '' && x.tip > 10 && x.fill === 'none'), 'avatar, release and ritual are ring symbols with a meaning on hover and no caption: ' + JSON.stringify(b));
+    const sph = await p.evaluate(() => { const r = document.getElementById('stjr').getBoundingClientRect(); return r.left + r.width / 2; });
+    ok(b.every(x => x) && Math.abs(b[1].x - sph) < 3 && Math.abs((b[1].x - b[0].x) - (b[2].x - b[1].x)) < 2 && Math.abs(b[0].y - b[2].y) < 1, 'they sit evenly about the middle: ' + JSON.stringify(b.map(x => x && Math.round(x.x))));
+    await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
+    await p.click('#stcd-avatar'); await p.waitForTimeout(400);
+    const sa = await said(p);
+    ok(sa.length === 1 && /^(The avatar is releasing .+ first\. .+|The avatar has nothing queued to release yet\.)$/.test(sa[0]), 'the avatar tap says what "how is my avatar" says: ' + JSON.stringify(sa));
+    await p.evaluate(() => { window.__said.length = 0; });
+    await p.click('#stcd-ritual'); await p.waitForTimeout(400);
+    const sr = await said(p);
+    ok(sr.length === 1 && /^(You have no ritual yet\.|Nothing is due today\.|Today is .+\.|Something is due today\.)$/.test(sr[0]) && (await p.evaluate(() => S.tab === TABREAL(TAB.STORY))), 'the ritual tap reads today\'s practice and stays: ' + JSON.stringify(sr));
+    await p.evaluate(() => { window.__said.length = 0; });
+    await p.click('#stqrlaunch'); await p.waitForTimeout(500);
+    const r = await rel(p), s = await said(p);
+    ok(r.open && r.staged && /^You named nothing, so I took your heaviest\. That's fear and shame\. Start\?$/.test(s[0] || ''), 'the release tap stages exactly what "quick release" stages: ' + JSON.stringify([r.staged, s]));
+    ok(!(await rel(p)).going && p.asks.length === 0, 'and starts nothing before the yes');
+    await p.cx.close();
+  }
+  {
+    const p = await open(browser);
+    await p.evaluate(() => { HUB.story = { at: Date.now() }; });
+    await p.click('#stcd-avatar'); await p.waitForTimeout(300);
+    ok((await said(p)).length === 0 && (await turns(p)).length === 0, 'inside a story a tap is ignored, never taken as story text');
+    await p.cx.close();
+  }
+
+  g('WHAT CAN YOU DO · one short line naming the three, then the rest on more');
+  {
+    const p = await start(browser);
+    await say(p, 'what can you do');
+    let s = await said(p);
+    ok(s.length === 1 && /avatar/.test(s[0]) && /release/.test(s[0]) && /ritual/.test(s[0]) && /^[^\n]{20,120}$/.test(s[0]) && s[0] !== 'Done.', 'CQ names avatar, release and ritual in one short vetted line: ' + JSON.stringify(s));
+    ok((await turns(p)).length === 0 && p.asks.length === 0, 'it is not a story turn and asks no model');
+    await say(p, 'more');
+    s = await said(p);
+    ok(s.length === 2 && /body/.test(s[1]) && /affirmation/.test(s[1]) && s[1] !== 'Done.', 'more says the rest, vetted: ' + JSON.stringify(s.slice(1)));
+    await say(p, 'more');
+    ok((await turns(p)).length === 1, 'a second more is an ordinary turn, the menu is a one time answer');
+    await p.cx.close();
+  }
+  {
+    const p = await start(browser);
+    await say(p, 'more');
+    ok((await said(p)).length === 0 && (await turns(p)).length === 1, 'more with no menu just said is a story turn');
+    await p.cx.close();
+  }
+
+  g('GO BACK · to CQ from any page, thread kept');
+  {
+    const p = await start(browser);
+    await say(p, 'my father called me in again and I froze');
+    const before = await p.evaluate(() => ({ chat: SRC_CHAT.length, text: ST_TEXT }));
+    await say(p, 'show me the field');
+    ok(await p.evaluate(() => S.tab === TABREAL(TAB.FIELD)), 'off to the field');
+    for (const phrase of ['go back', 'back to you', 'take me home']) {
+      await p.evaluate(() => { window.__said.length = 0; setTab(TAB.FIELD); });
+      const hit = await p.evaluate(ph => hubTry(ph), phrase);
+      const after = await p.evaluate(() => ({ chat: SRC_CHAT.length, text: ST_TEXT, tab: S.tab === TABREAL(TAB.STORY) }));
+      ok(hit && after.tab && after.chat === before.chat && after.text === before.text, '"' + phrase + '" returns to the Story with the thread and the entry untouched: ' + JSON.stringify([hit, after, before]));
+    }
+    ok((await said(p)).slice(-1)[0] === 'Here.' || (await said(p)).length > 0, 'and CQ answers');
     await p.cx.close();
   }
 

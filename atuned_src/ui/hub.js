@@ -59,11 +59,32 @@
    "release my anger" inside a story stays a story. Stopping asks Keep this?
    and a yes is stCommit, the Story's own press.
 
+   A KEYBOARD AND THREE SYMBOLS, 22 December, from a UX review of 0c1ac6dd9
+   (headless Chromium, 1600 and 390). With no microphone a typing box opened
+   that was not connected to CQ: "show my avatar" typed and Commit pressed was
+   filed as a journal entry, and the resting page had no way to type at all, so
+   in public a person could not operate CQ. TYPING IS ONE DOOR WITH SPEECH. The
+   keyboard on the resting page (stKeyBtn, ui/storyui.js) opens one line, and
+   Enter sends it through srcChatSend, which asks hubTry first, so the Start?
+   and Keep this? questions, the story mode and the ordinary talk path are the
+   very ones speech uses. The box a missing microphone forces open is the
+   journal's, and it asks the same door (hubTypedBox) on Enter and on Commit
+   before it will file anything: a whole entry that is a request is CQ's, and
+   anything else stays the person's words. THE YES CARD shows what CQ heard
+   with a ring yes and a ring no, so a person typing or speaking can answer by
+   a press; a press is the same hubAnswer a spoken yes is. THE CAN DO SYMBOLS
+   (avatar, release, ritual) say the words a person would (hubTap), so a press
+   and a sentence cannot drift apart; none runs inside a story, where only its
+   end is a request. HELP answers "what can you do" with the three, MORE with
+   the rest, and BACK returns to the Story from any surface by setTab alone, so
+   SRC_CHAT, the entry and the draft are untouched and the thread is still
+   there when CQ is.
+
    Every line is passed through srcLineOk before it is shown or spoken, the
    same door every spoken line passes, and a failed action says what did not
    happen instead of claiming it did.
    ============================================================ */
-var HUB={armed:null,done:null,story:null};
+var HUB={armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false};
 var HUB_STORY_MS=600000;
 var HUB_ARM_MS=90000;
 var HUB_TAB={body:'ENERGY',field:'FIELD',compass:'COMPASS',ritual:'RITUAL',avatar:'INTAKE',summary:'SUMMARY',
@@ -325,7 +346,8 @@ function hubAnswer(intent,armed){
  if(intent==='confirm')line=k==='audio'?hubBeginAudio():k==='aff'?hubAffKeep(armed):k==='story'?hubStoryKeep():hubBegin();
  else line=(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
  HUB.done={intent:intent,at:Date.now()};
- hubSay(line);}
+ hubSay(line);
+ hubCardPaint();}
 /* ONE CALL PER FINAL SPEECH RESULT. True when the words were a request on the
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
@@ -335,7 +357,7 @@ function hubTry(v){
     door's, so the mode is dropped and the words go on as they always did. */
  if(HUB.story&&(Date.now()-HUB.story.at>HUB_STORY_MS||(typeof stSafe==='function'&&stSafe())))HUB.story=null;
  if(HUB.story&&CURP){
-  if(hubIntent(v,{story:true})){hubSay(hubStoryEnd()); return true;}
+  if(hubIntent(v,{story:true})){hubSay(hubStoryEnd()); if(HUB.armed&&!HUB.armed.heard)HUB.armed.heard=String(v).trim(); hubCardPaint(); return true;}
   HUB.story.at=Date.now(); return false;}
  /* BOTH MICROPHONES MAY HEAR ONE YES. The Story's and the release's recognisers
     are separate, and a yes spoken once reaches both. The second hearing finds
@@ -347,7 +369,8 @@ function hubTry(v){
  var dh=(!armed&&HUB.done&&Date.now()-HUB.done.at<3000)?hubIntent(v,{staged:true}):null;
  if(dh&&(dh.intent==='confirm'||dh.intent==='decline')){HUB.done=null; return true;}
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
- var it=hubIntent(v,{staged:hubStaged(armed)}); if(!it)return false;
+ var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
+ var it=hubIntent(v,{staged:hubStaged(armed),helped:helped}); if(!it){hubCardPaint(); return false;}
  var line='', kind='reading';
  try{
   if(it.intent==='confirm'||it.intent==='decline'){hubAnswer(it.intent,armed); return true;}
@@ -362,9 +385,123 @@ function hubTry(v){
   else if(it.intent==='changed')line=hubChanged();
   else if(it.intent==='show')line=hubShow(it.arg);
   else if(it.intent==='ritual')line=hubRitual();
+  else if(it.intent==='help'){line=hubHelp(); HUB.helped={at:Date.now()};}
+  else if(it.intent==='more')line=hubMore();
+  else if(it.intent==='back')line=hubBack();
  }catch(e){HUB.armed=null; line='That did not work. Nothing has changed.';}
- if(!line)return false;
+ if(!line){hubCardPaint(); return false;}
  /* a line the check holds is not said, and a request that was answered with
     nothing said still ran, so the words are still not a turn */
  hubSay(line,kind);
+ /* the yes card names what CQ heard, only for a question that is waiting */
+ if(HUB.armed&&!HUB.armed.heard)HUB.armed.heard=String(v).trim();
+ hubCardPaint();
  return true;}
+
+/* WHAT CAN YOU DO. Three things, named in the order the symbols sit, and a
+   pointer to the rest. The words are fixed, so the same vetted line is said
+   every time. */
+function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Say more for the rest.';}
+function hubMore(){return 'I can also show your body, field or compass, name what is heaviest, say what changed, read your releases, make an affirmation, teach you from the wisdom school, run an audiobook, or hear a story.';}
+/* GO BACK TO CQ. setTab is the whole of it: the conversation (SRC_CHAT), the
+   open entry (ST_TEXT) and the draft live in their own globals and are not
+   cleared by a tab change, so the thread is whole on the way back. */
+function hubBack(){
+ if(S.tab===TABREAL(TAB.STORY))return 'I\'m here.';
+ setTab(TAB.STORY);
+ return S.tab===TABREAL(TAB.STORY)?'I\'m here.':'That did not open. Nothing has changed.';}
+/* A CAN DO SYMBOL IS A SENTENCE. The words are the ones the matcher is held to
+   in tests/hubintent.js, so the press is the intent and not a copy of it. A
+   story being told keeps every word it hears, so a press is ignored there. */
+var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my ritual'};
+function hubTap(k){
+ if(HUB.story||!HUB_TAP[k]||typeof hubTry!=='function')return false;
+ return hubTry(HUB_TAP[k]);}
+/* THE TYPED DOOR FOR THE JOURNAL'S OWN BOX (forced open when there is no
+   microphone). Only a whole entry that is a request is taken, and only when
+   no story is being told, so a sentence about a release stays a sentence. A
+   safety sentence is the door's and is never taken here. */
+function hubTypedBox(){
+ var v=String(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
+ if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
+ if(!hubIntent(v,{staged:hubStaged(HUB.armed),helped:!!HUB.helped}))return false;
+ if(!hubTry(v))return false;
+ var ta=document.getElementById('sttext');
+ if(ta){ta.value=''; if(typeof ta.oninput==='function')ta.oninput();} else ST_TEXT='';
+ return true;}
+/* THE ONE LINE FIELD. Open or shut is HUB.typing; the draft survives the
+   page's repaints in HUB.draft and focus is given back after one (stRender
+   calls hubLineRestore), because stRender rewrites the whole column. */
+function hubEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function hubLineHtml(){
+ return '<div class="st-hcard" id="hubcard" role="group" aria-label="CQ heard you" hidden></div>'
+  +(HUB.typing?'<div class="st-hline"><input type="text" id="hubline" autocomplete="off" enterkeyhint="send" aria-label="Type to CQ" value="'+hubEsc(HUB.draft)+'">'
+   +'<button type="button" class="st-qrl-btn" id="hubsend" aria-label="Send to CQ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>':'');}
+function hubLineRestore(){
+ hubCardPaint();
+ if(!HUB.typing||!HUB.focus)return;
+ var el=document.getElementById('hubline'); if(!el)return;
+ el.focus(); try{el.setSelectionRange(el.value.length,el.value.length);}catch(e){}}
+function hubLineSend(){
+ var el=document.getElementById('hubline'), v=String(el?el.value:HUB.draft).trim();
+ if(!v||typeof srcChatSend!=='function')return false;
+ HUB.draft=''; if(el)el.value='';
+ /* srcChatSend asks hubTry first and takes anything else as the next turn of
+    the talk, the same two steps a spoken sentence takes */
+ SRC_CDRAFT=v; var r=srcChatSend();
+ el=document.getElementById('hubline'); if(el)el.focus();
+ return r;}
+/* THE YES CARD: what CQ heard, quoted, and a ring yes and no. It exists only
+   while a question is waiting (hubStaged), is repainted by every step that
+   arms or clears one, and takes itself down when the 90 seconds are up. */
+var HUB_CARD_T=0;
+function hubCardPaint(){
+ var c=typeof document!=='undefined'&&document.getElementById('hubcard'); if(!c)return;
+ var a=HUB.armed, on=!!(a&&a.heard&&hubStaged(a));
+ clearTimeout(HUB_CARD_T);
+ if(!on){c.hidden=true; c.innerHTML=''; return;}
+ var h=a.heard.length>80?a.heard.slice(0,79)+'\u2026':a.heard;
+ c.innerHTML='<span class="st-hheard">\u201C'+hubEsc(h)+'\u201D</span>'
+  +'<button type="button" class="st-qrl-btn" id="hubyes" aria-label="Yes"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'
+  +'<button type="button" class="st-qrl-btn" id="hubno" aria-label="No"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+ c.hidden=false;
+ HUB_CARD_T=setTimeout(hubCardPaint,Math.max(0,HUB_ARM_MS-(Date.now()-a.at))+50);}
+function hubCardPress(intent){
+ var a=HUB.armed; if(!a||!hubStaged(a))return false;
+ HUB.armed=null; hubAnswer(intent,a); return true;}
+/* ONE DELEGATED SET OF LISTENERS, the shape the launcher uses: every control
+   here is rebuilt on each stRender, so nothing is bound to the node. */
+function hubCss(){
+ if(typeof document==='undefined'||document.getElementById('hub-css'))return;
+ var st=document.createElement('style'); st.id='hub-css';
+ st.textContent=[
+  '.st-rkey{position:absolute;top:38px;left:26px;z-index:3;box-sizing:border-box;width:52px;height:52px;min-width:var(--tap);min-height:var(--tap);',
+  ' padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;background:#fff;color:#6F675F;border:1px solid #D3CFCA;',
+  ' transition:color var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out)}',
+  '.st-rkey:hover,.st-rkey[aria-expanded="true"]{border-color:#B9B4AD;color:var(--ink)}',
+  '.st-rkey:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+  '.st-qrl{gap:18px}',
+  '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
+  '.st-hcard[hidden]{display:none}',
+  /* the id, because the page's own input rule paints a grey fill that read as a pressed slab beside the ring symbols */
+  '.st-hline #hubline{flex:1 1 auto;min-width:0;box-sizing:border-box;height:var(--tap);padding:0 18px;border-radius:999px;border:1px solid var(--edge-2);background:transparent;box-shadow:none;color:var(--ink);font:inherit}',
+  '.st-hline #hubline:focus,.st-hline #hubline:focus-visible{border-color:var(--ink);outline:none}',
+  '.st-hheard{flex:1 1 auto;min-width:0;text-align:center;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+ ].join('\n');
+ document.head.appendChild(st);}
+if(typeof document!=='undefined'){
+ hubCss();
+ addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('#stkey,#hubsend,#stcd-avatar,#stcd-ritual,#hubyes,#hubno'):null; if(!b)return;
+  e.preventDefault();
+  if(b.id==='stkey'){HUB.typing=!HUB.typing; HUB.focus=HUB.typing; if(typeof stRender==='function')stRender(); if(!HUB.typing)HUB.focus=false; return;}
+  if(b.id==='hubsend'){hubLineSend(); return;}
+  if(b.id==='hubyes'){hubCardPress('confirm'); return;}
+  if(b.id==='hubno'){hubCardPress('decline'); return;}
+  hubTap(b.id==='stcd-avatar'?'avatar':'ritual');});
+ addEventListener('input',function(e){if(e.target&&e.target.id==='hubline')HUB.draft=e.target.value;});
+ addEventListener('focusin',function(e){if(e.target&&e.target.id==='hubline')HUB.focus=true;});
+ addEventListener('keydown',function(e){
+  if(!e.target||e.target.id!=='hubline')return;
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault(); hubLineSend();}
+  else if(e.key==='Escape'){HUB.typing=false; HUB.focus=false; if(typeof stRender==='function')stRender(); var k=document.getElementById('stkey'); if(k)k.focus();}});}

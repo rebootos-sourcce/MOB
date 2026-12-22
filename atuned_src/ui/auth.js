@@ -1437,11 +1437,17 @@ function authVoiceStream(text,style,voice,signal){
    key to the model lives only on the server, so this side holds nothing but
    the voice's own random device code.
 
-   NO SESSION, EVEN WHEN SIGNED IN. The plan's term is that no account id
-   travels with a turn, and a bearer header would let the server join the
-   words to an account. authCall sends Authorization only when handed a
-   token, so the null below is the whole of that promise, the feedback
-   sender's rule (authFeedback) for the same reason.
+   THE SESSION TRAVELS WHEN THERE IS ONE, 22 December. This said "no session,
+   even when signed in" and handed authCall a null, so the server could never
+   tell the owner's turn from a stranger's: Reboot-OS PR #167 skips the talk
+   ceilings for an account in OWNER_ACCOUNT_IDS, and it reads that account off
+   the bearer session the route verifies, which a written turn never carried.
+   The owner's own testing stayed capped. authTalkToken below hands the stored
+   token to authCall exactly as every other signed in call does, and nothing
+   when signed out. The server uses it for the one yes or no of the owner flag
+   and keeps neither the account nor the words (src/talk.js); no account field
+   is added to the body, and the token is never in an address or a log line.
+   tests/talkowner.js holds it. The feedback sender keeps its null (authFeedback).
 
    WHAT IS SENT IS WHAT THE CALLER HANDS IN, and the caller (srcModelAsk, ui/
    storyui.js) hands in one turn with the name already taken out by
@@ -1512,11 +1518,12 @@ function authTalkStateV1(r){
 /* kind is one of the three engine/srcmodel.js names (srcModelKind), which
    picks one of the server's own fixed instructions and shapes nothing else;
    a server from before it ignores the field and answers as a said back turn */
+function authTalkToken(){ var s=authSession(); return s&&s.token?s.token:null; }
 function authTalk(text,kind,abortSignal,provider,brief){
  var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
   provider:String(provider||''), consentVersion:2};
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
- return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+ return authCall('POST','/v1/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
   return {ok:false, status:r.status, reason:j&&typeof j.reason==='string'?j.reason:'', code:r.cancelled?'cancelled':r.late?'timeout':
@@ -1549,7 +1556,7 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
  if(revision&&claims)Object.assign(b,claims);
- return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+ return authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   // Recovery-1 already promises these response fields. The echoed act is
   // transport consistency, not a judgment of what the reply actually does.

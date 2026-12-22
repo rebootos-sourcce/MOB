@@ -270,6 +270,10 @@ BROWSER = {
     'talkturn': ('node tests/talkturn.js', 20),
 # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js, tests/hub.js).
     'hubintent': ('node tests/hubintent.js', 20),
+# the person brief in the model request (tests/personbrief.js) and Listen kept sounding with the screen off
+# (tests/listenkeep.js), both 22 December, registered 22 December after the CQ TDD found them unwired.
+    'personbrief': ('node tests/personbrief.js', 20),
+    'listenkeep': ('node tests/listenkeep.js', 20),
     'hub': ('node tests/hub.js', 20),
 # the ritual reminder pop-up, accounts-push, 19 November (tests/remind.js).
 # Report only until three green runs.

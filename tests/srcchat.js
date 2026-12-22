@@ -196,6 +196,14 @@ async function open(browser, w, h, opt) {
   p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e)));
   listenVoice(p);
   await p.goto(FILE, { waitUntil: 'load' }); await booted(p);
+  /* RULING 262 IS HELD IN THIS FILE'S PAGES, 22 December (the same line tests/srcmodelpage.js draws). The owner
+     paused that ruling for the MVP on 20 December, so the one switch, SRC_TALK_MODEL_ENABLED, ships on, and with it
+     on a turn the sniffer would ask about is handed to the written reply (srcModelStartupEligible, srcPaint) and the
+     device answers with a warm lead instead of its own checked ask. This file holds the device's own asks, the ten
+     checks and the Move on and verdict rows, all written against the held ruling and still true of it, and it makes
+     no model request, so it sets the switch false in the page before the first turn. Nothing is deleted: the model
+     route and the shipped state are held by srcmodelpage's PAUSED section. */
+  await p.evaluate(() => { SRC_TALK_MODEL_ENABLED = false; });
   await p.evaluate(() => { setTab(TAB.STORY); render(); });
   await p.waitForTimeout(500);
   p.cx = cx; return p;
@@ -961,7 +969,7 @@ require('./net.js').guardBrowser(browser);
       const old=SRC_CHAT,from=SRC_FROM,oldText=ST_TEXT;
       try{
         SRC_FROM=0;
-        const cases=[["Are you human?","not a person"],["Are you AI?","program"],["What should I say?","no required topic"],["What do you do?","Source AI"],["Who are you?","Source AI"],["Are you a person?","not a person"]];
+        const cases=[["Are you human?","not a person"],["Are you AI?","program"],["What should I say?","no required topic"],["What do you do?","SeaQ"],["Who are you?","SeaQ"],["Are you a person?","not a person"]];
         const checks=[];
         for(const move of ['listen','vent','pass'])for(const [text,expected] of cases){
           ST_TEXT=text;SRC_CHAT=[{w:'me',a:0,b:text.length,t:text}];
@@ -1482,7 +1490,8 @@ require('./net.js').guardBrowser(browser);
         vet: t ? srcVetSay(t.textContent, { text: srcConvText(), ledger: srcLedgerNow() }, srcLedgerNow().thread).ok : false };
     });
     ok(r.line && r.line === r.last && r.h > 0 && r.inside && r.aboveBox, w + ': with the text box open the reply is on screen, inside it, above the box, and it is the line Source AI said: ' + JSON.stringify({ line: r.line, last: r.last, h: r.h, aboveBox: r.aboveBox }));
-    ok(r.mk && r.ring && r.focus && /Source AI/.test(r.tip) && /guess/.test(r.tip), w + ': it carries the ring mark, ring and not fill, reachable by keyboard, its meaning on it: ' + JSON.stringify({ tip: r.tip }));
+    /* CHANGED 22 December, commit 9a6f16080: the mark's meaning names SeaQ, the one name on screen since the 18 December ruling */
+    ok(r.mk && r.ring && r.focus && /SeaQ/.test(r.tip) && /guess/.test(r.tip), w + ': it carries the ring mark, ring and not fill, reachable by keyboard, its meaning on it: ' + JSON.stringify({ tip: r.tip }));
     ok(r.italic && r.colour !== r.ink, w + ': and the words themselves wear the mark too, an italic and a colour apart from the ink: ' + JSON.stringify({ c: r.colour, ink: r.ink }));
     ok(r.vet, w + ': and the reply passes the same three checks every said line does: ' + r.line);
     /* OVERRIDDEN 5 December, the owner: "The Source AI doesn't need to guess the person's body location. It needs to ask them." */
@@ -1618,8 +1627,12 @@ require('./net.js').guardBrowser(browser);
     const r1 = await said('I was afraid all night.');
     const first = r1[r1.length - 1] || '';
     /* 19 December, the casual ruling: "You are carrying that." is gone; what a friend notices is never told as a claim about them */
-    ok(/^You said “.+”\./.test(first) && !/carrying that/.test(first) && !/My guess|\bsits\b|lands/.test(first),
-      'the first reply about a seat says the person\'s words back, with no claim that they carry it and no guessed place: ' + JSON.stringify(first));
+    /* CHANGED 22 December, the owner's 21 December order "start warm and friendly" (srcWarmLead, TALKFIX 1.3): the lead is a
+       warm line from SRC_WARM_ASK or SRC_WARM_HEARD and no longer "You said “word”.", which he heard as a tape recorder. The
+       claim and guess checks are kept as they were. */
+    const warmFirst = await q.evaluate(f => SRC_WARM_ASK.indexOf(f) >= 0 || SRC_WARM_HEARD.indexOf(f) >= 0, first);
+    ok(warmFirst && !/carrying that/.test(first) && !/My guess|\bsits\b|lands/.test(first),
+      'the first reply about a seat is a warm line, with no claim that they carry it and no guessed place: ' + JSON.stringify(first));
     const r2 = await said('It kept me up.');
     const r3 = await said('I felt so guilty about it.');
     ok(r3.every(x => !/carrying that/.test(x)), 'and no row after it says it either: ' + JSON.stringify(r3));
