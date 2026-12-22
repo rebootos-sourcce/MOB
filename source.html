@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5309 990ef3ba7 2026-12-22 19:02"><head><meta charset="utf-8">
+<html lang="en" data-build="v5313 d0f4270ac 2026-12-22 19:08"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -4697,9 +4697,6 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
    and held the Mark circle to the right edge. They are keys in the left rail
    now (#bmlrail), so without this the circle slid left to fill their place.
    The phone's Turn circle takes the other corner by its own auto margin. */
-.bm-turn{order:0;margin-right:auto}
-.bm-turn[hidden]{display:none}
-.bm-turn>*{pointer-events:auto}
 .bm-ov{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-width:0;flex:1 1 0;order:1}
 .bm-mkb{order:2}
 .bm-mk{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:8px;flex:0 0 auto;order:3}
@@ -5279,15 +5276,13 @@ g.stmk-t{pointer-events:bounding-box}
    fitted view's. */
 .bm-seatp{position:absolute;inset:0;z-index:3;pointer-events:none}
 .bm-seatp[hidden],.bm-seatp.off{display:none}
-.bm-sp{position:absolute;left:var(--bmsx,50%);top:0;transform:translate(-50%,-50%);width:128px;height:24px;box-sizing:border-box;
- display:grid;grid-template-columns:14px 1fr auto;align-items:center;column-gap:6px;padding:0 10px 0 8px;
- border-radius:999px;background:color-mix(in srgb,var(--c) 14%,var(--fb-pillbg));
- border:1px solid color-mix(in srgb,var(--c) 60%,transparent);color:var(--ink);pointer-events:auto;cursor:help}
-.bm-sp svg{width:14px;height:14px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.bm-spn{font-size:11.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bm-spv{font-family:var(--num);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.bm-spv small{font-size:.8em;font-weight:500;color:var(--mid);margin-left:1px}
-.bm-seatp.one .bm-sp{left:auto;right:12px;transform:translateY(-50%)}
+/* the seven seats' targets on the figure's spine: 44 by 44, the seat's mark inside the ring the canvas draws (bmSeatPos) */
+.bm-sp{position:absolute;left:0;top:0;width:44px;height:44px}
+.bm-spb{position:relative;display:block;width:44px;height:44px;padding:0;margin:0;border:0;border-radius:22px;background:none;cursor:pointer;
+ pointer-events:auto;touch-action:manipulation}
+.bm-spb:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
+.bm-spg{position:absolute;left:50%;top:var(--gy,22px);width:var(--gs);height:var(--gs);transform:translate(-50%,-50%);
+ fill:none;stroke:var(--g);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .stmk-ex{display:inline-flex;align-items:center;gap:6px;margin:12px 2px;padding:5px 11px 5px 7px;
  border:1px solid var(--edge-2);border-radius:999px;background:none;color:var(--mid);font:inherit;
  font-size:12px;font-weight:600;cursor:help;align-self:center;min-height:44px}
@@ -14680,26 +14675,39 @@ html body.tab-energy:not(.lshut) #lfold{top:calc(20px + var(--bmt));right:0;opac
 html body.tab-energy:not(.lshut) #lpanel:hover #lfold,html body.tab-energy:not(.lshut) #lfold:focus-visible{opacity:1}
 }
 /* the well */
-html body.tab-energy .bm-sp{width:calc(112px * var(--tk));height:calc(30px * var(--tk));grid-template-columns:auto minmax(0,1fr);column-gap:calc(6px * var(--tk));
- padding:0 calc(12px * var(--tk)) 0 calc(2px * var(--tk));background:rgba(27,31,33,.92);border:1px solid rgba(255,255,255,.14);color:#EEF1F2}
-html body.tab-energy .bm-sp .bm-spr{position:relative;display:flex;align-items:center;justify-content:center;width:calc(26px * var(--tk));height:calc(26px * var(--tk))}
-html body.tab-energy .bm-sp .bm-spa{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);stroke:none;overflow:visible}
-html body.tab-energy .bm-sp .bm-spa circle{fill:none;stroke-width:1.6}
-html body.tab-energy .bm-sp .bm-spa .t{stroke:rgba(255,255,255,.12)}
-html body.tab-energy .bm-sp .bm-spa .v{stroke:var(--c);stroke-width:2;stroke-linecap:round}
-html body.tab-energy .bm-sp .bm-spg{position:relative;width:calc(13px * var(--tk));height:calc(13px * var(--tk));stroke:var(--c);stroke-width:1.8}
-html body.tab-energy .bm-sp .bm-spn{font-size:calc(13px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;color:#EEF1F2}
-html body.tab-energy .bm-well.noseats #bmseatp,html body.tab-energy .pm-well.noseats #bmseatp{display:none}
 html body.tab-energy .pm-well .bm-ctl{position:absolute;bottom:20px;z-index:5;height:44px;border:0;border-radius:999px;background:#FFFFFF;color:#1B1714;
  display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font:500 calc(15px * var(--tk))/20px var(--sans,'Onest',sans-serif);cursor:pointer;
  touch-action:manipulation;transition:background-color 160ms cubic-bezier(.4,0,.2,1),opacity 160ms cubic-bezier(.4,0,.2,1)}
 html body.tab-energy .pm-well .bm-ctl svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk));fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 html body.tab-energy .pm-well .bm-ctl:hover{background:var(--panel)}
 html body.tab-energy .pm-well .bm-ctl:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
-html body.tab-energy .pm-well .bm-eye{left:24px;width:44px}
-html body.tab-energy .pm-well .bm-eye[aria-pressed=false]{opacity:.55}
-html body.tab-energy .pm-well .bm-fit{right:24px;padding:0 18px 0 14px}
+html body.tab-energy .pm-well .bm-fit{left:50%;transform:translateX(-50%);padding:0 18px 0 14px}
+html body.tab-energy .pm-well .bm-fit[data-z="1.0×"]{display:none}
 html body.tab-energy .bm-mk .bm-whole{display:none}
+/* ============================================================
+   THE BODY, OWNER APPROVAL 22 December, the glow mock: one figure dead centre on the CQ's atmosphere, seven seats on its
+   spine (ui/bodyseats.js), Front | Back heading the left rail. Nothing stands over or under the figure but the paint's
+   row while painting.
+   ============================================================ */
+html body.tab-energy .pm-well:not(.pain) .bm-top{display:none}
+html body.tab-energy #emap,html body.tab-energy #emap .pm-well{border-radius:inherit}
+html body.tab-energy [data-bmov=nadi]{--ic:#4E7FB0}html body.tab-energy [data-bmov=mer]{--ic:#3F7F66}
+html body.tab-energy #bmregs.bm-parts{grid-template-columns:minmax(0,1fr)}
+html body.tab-energy #bmregs .bm-ph{display:block;padding:0 0 3px;cursor:default;box-shadow:none}
+.bm-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;box-sizing:border-box;height:52px;padding:4px;border-radius:14px;background:#C9D8E0}
+.bm-seg button{min-width:0;height:44px;border:0;border-radius:10px;background:none;color:#3C5361;font:500 14px/20px var(--sans,'Onest',sans-serif);
+ cursor:pointer;touch-action:manipulation;transition:background-color var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out)}
+.bm-seg button[aria-pressed=true]{background:#1B1714;color:#FFFFFF}
+.bm-seg button:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+#bmdock{display:none}
+@media (max-width:1180px){
+html body.tab-energy #bmdock{display:block}
+html body.tab-energy #bmregs .bm-ph{display:none}
+html body.tab-energy #lcol{order:0}
+html body.tab-energy .mid>.stage{order:-1}
+html body.tab-energy .mid>#bmdock{order:-2}
+}
+@media (max-width:700px){html body.tab-energy #emap .pm-well{min-height:640px}}
 /* =====  THE JOURNAL, round 3 (rules 261 to 266, 284). The Full view, body.tab-story.st-full.  ===== */
 #j3host{display:none}
 body.tab-story.st-full #j3host{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
@@ -16287,6 +16295,7 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
   </div></div>
 
   <!-- ============ STAGE ============ -->
+  <div id="bmdock"></div>
   <div class="glass stage" id="stage">
    <!-- THE DOCK LEFT THE STAGE'S FOOT FOR THE LEFT RAIL, ED in TASKS.md, his
         words: "now that we've got the circular one up here, all the buttons on
@@ -25742,8 +25751,7 @@ function c3Gen(n,cd,pole,i){
  var tru=P.t?P.t.s+'.'
   :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
  /* ONE CLAUSE PER LINE, 21 December, his words: "There should never be a comma and anything after it." The identity tail (C3_IDENT) is no longer read. */
- /* NO BODY PLACE IN A RELEASE LINE, 22 December, owner: the statement alone is enough, the body knows where. */
- return {rel:C3_STEM+mod+e.s+' '+trig+'.',
+ return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+'.',
   tru:C3_TRUTH+tru, track:null, src:'SeaQ, from the '+cd.nm, split:true,
   ai:true, gen:true, aitip:C3_GEN_TIP};}
 
@@ -53788,6 +53796,10 @@ function srcEcho(text,line,mine){
  var a=normMap(String(text||'')).s.trim(), b=normMap(String(line||'')).s.trim(), m=normMap(String(mine||'')).s.trim();
  if(!a||!b)return false;
  var aw=a.split(' '), bw=b.split(' ');
+ /* PICKING ONE OF THE CHOICES IS AN ANSWER, 22 December: "keep going, or
+    talk about your boss?" then "your boss" was dropped as her echo. A part
+    (under three fifths) of an either or question said back is his. */
+ if(aw.length<bw.length*0.6&&(String(line||'').match(/[^.!?]*\bor\b[^.!?]*\?/gi)||[]).some(function(q){return (' '+normMap(q).s.trim()+' ').indexOf(' '+a+' ')>=0;}))return false;
  if(aw.length>=2&&(' '+b+' ').indexOf(' '+a+' ')>=0&&!(m&&(' '+m+' ').indexOf(' '+a+' ')>=0))return true;
  if(aw.length<3)return false;
  /* A WORD IS MATCHED NO MORE TIMES THAN THE LINE SAYS IT, 4 December. This
@@ -55350,6 +55362,11 @@ function qcSorryStacked(bare){
    notSaid, so a person who wrote the word is not told it is off limits. */
 var SRC_LINE_HEAVY=['suicide','suicidal','kill yourself','kill myself','die','dying','death','dead','cancer','abuse','abused',
  'abusive','diagnosis','diagnosed','beat you','hit you','raped','assault','assaulted'];
+/* THE NEWS THAT HIT YOU IS NOT A BLOW, 22 December: "How did that news hit
+   you?" was held as violence. Only these shapes, whose subject is the news or
+   the thing and never a person, are read past; "Did he hit you?" is held. The
+   safety line (srcSafe) is a different reader and is not touched. */
+var QC_HIT_IDIOM=/\b(?:how (?:did|does|has|is) (?:that|this|it|(?:that|the|this) news) (?:hit|hitting) you|(?:that|this|it|the news) (?:sounds like it |must have )?(?:really )?hit you (?:hard|hardest)|what hit you (?:the )?(?:hardest|most|first))\b/g;
 /* disorder words, read on the friend door only (the other kinds reach them
    through rule 12's labels). A friend does not say "you have depression". */
 var SRC_LINE_DISORDER=['depression','bipolar','ptsd','adhd','ocd','borderline','narcissist','narcissistic','schizophrenia',
@@ -55721,7 +55738,10 @@ function srcVetLine(line,ctx){
    does for the v2 claims, so a good question beside it is still asked.
    Returns the kept sentences joined, '' when nothing is left. Pure. */
 var SRC_FRIEND_YOU=/^(?:you(?:'|\u2019)re|you are|you were|you felt|you feel|you seem|you sound)\s+(?:(?:really|so|very|just|still|also|all|a|an|the)\s+)*([a-z]+)/i;
-var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing','trying','allowed','right','welcome','to','for','about','like','of','by','from','still','being','having','getting','looking','listening','telling','sharing','safe','free','and','or','but'];
+var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing','trying','allowed','right','welcome','to','for','about','like','of','by','from','still','being','having','getting','looking','listening','telling','sharing','safe','free','and','or','but',
+ /* what they are doing in the conversation is not a feeling put on them: the
+    answer to "what's our topic" is "You were talking about your boss" */
+ 'talking','saying','asking','discussing','describing','dealing','venting','wondering','working'];
 function srcFriendCut(line,text){
  var said=qcSaid(String(text||'')), out=[];
  (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).forEach(function(x){
@@ -55814,6 +55834,8 @@ function srcVetLineAt(line,ctx){
  var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY))
   .concat(kind==='friend'?qcFind(nb,SRC_LINE_DISORDER).concat(qcFind(nb,SRC_JUDGE)):[]));
  if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
+ if(pat.indexOf('hit you')>=0&&!qcFind(nb.replace(QC_HIT_IDIOM,' '),['hit you']).length)
+  pat=pat.filter(function(w){return w!=='hit you';});
  add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
@@ -56456,6 +56478,25 @@ function srcBriefCut(t,max){
  if(t.length<=max)return t;
  var c=t.slice(0,max),i=c.lastIndexOf(' ');
  return (i>0?c.slice(0,i):c).replace(/[\s,;:.]+$/,'');}
+/* OLD ENTRIES ARE NOT TODAY, 22 December, the owner: "it's still acting
+   stupid ... not listening". Up to three past entries rode on every turn,
+   undated, so the model said "you mentioned your boss" about an argument from
+   another day. A past entry now travels only when the words he is saying now
+   touch it, or he asks about what he said before, and it carries its date.
+   Pure: a content word shared between the two, or an asking phrase. */
+var SRC_BRIEF_STOP=' the and but for you your yours with that this these those was were have has had not are from they them their she her hers him his its our out off all any some because been being will would could should can did does doing done get got getting going gone want wanted know knew think thought feel felt feeling today tonight tomorrow yesterday night morning day week month time lot thing things stuff bit kind make made take took keep kept back again still also too much more most now just like really very about into over under then than when what who whom why how where here there one two said say says saying tell told talk talking ask asked asking question questions something anything nothing everything someone people last first next even only well yeah yes okay dont cant wont didnt doesnt isnt wasnt ive youre thats whats hes shes theyre gonna wanna after before other same another always never badly good bad fine ';
+function srcBriefWords(t){
+ var out=[];
+ String(t==null?'':t).toLowerCase().replace(/['\u2019]/g,'').split(/[^a-z0-9\u00c0-\u024f]+/).forEach(function(w){
+  if(w.length<3||SRC_BRIEF_STOP.indexOf(' '+w+' ')>=0)return;
+  if(out.indexOf(w)<0)out.push(w);});
+ return out;}
+function srcBriefTouches(said,entry){
+ var one=function(w){return w.length>3?w.replace(/s$/,''):w;};
+ var a=srcBriefWords(said).map(one), b=srcBriefWords(entry).map(one);
+ return a.some(function(w){return b.indexOf(w)>=0;});}
+var SRC_BRIEF_PAST=/\b(journal|entry|entries|i (wrote|said|told you|mentioned)|did i (say|tell|write|mention)|do you remember|remember (when|what|that|the|my)|remind me|what do you know|know about me|last time|my past|my history)\b/i;
+function srcBriefAsksPast(said){return SRC_BRIEF_PAST.test(String(said==null?'':said));}
 function srcPersonBrief(o,who,skip){
  o=o||{}; skip=Array.isArray(skip)?skip:[];
  var cl=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text,max||200);};
@@ -56497,7 +56538,9 @@ function srcPersonBrief(o,who,skip){
     the oldest drops, so the figures above them are never the cost. The page
     hands none when the person said no to past entries. */
  var ex=(Array.isArray(o.excerpts)?o.excerpts:[]).filter(function(t){
-   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
+   var x=t&&typeof t==='object'?t.t:t;
+   return typeof x==='string'&&x.trim()&&!(typeof srcSafe==='function'&&srcSafe(x));}).slice(0,3)
+   .map(function(t){return typeof t==='string'?{t:t,d:''}:{t:t.t,d:String(t.d||'')};});
  var parts=[], used=SRC_BRIEF_LEAD.length;
  SRC_BRIEF_ORDER.forEach(function(k){
   if(!P[k]||(k!=='name'&&skip.indexOf(k)>=0))return;
@@ -56524,14 +56567,17 @@ function srcPersonBrief(o,who,skip){
    var stx=shead.trim()+' '+sq.join(' ');
    parts.push({k:'story',w:[],t:stx}); used+=1+stx.length; break;}}
  if(ex.length&&skip.indexOf('recent')<0){
-  var head=' Their latest entries, newest first, in their own words: ', left=SRC_BRIEF_MAX-used-head.length-1;
+  var head=' Older journal entries, newest first, not from this conversation: ', left=SRC_BRIEF_MAX-used-head.length-1;
   for(var n=ex.length;n>0;n--){
-   var each=Math.min(200,Math.floor((left-(n-1)*3)/n)-2);
+   var dates=ex.slice(0,n).reduce(function(a,e){return a+(e.d?e.d.length+3:0);},0);
+   var each=Math.min(200,Math.floor((left-dates-(n-1)*3)/n)-2);
    if(each<40)continue;
-   var q=ex.slice(0,n).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,each)+'\u201d';}).filter(function(x){return x.length>2;});
+   var q=ex.slice(0,n).map(function(e){var c=srcBriefCut(srcModelStrip(e.t,who).text,each);return c?(e.d?'('+e.d+') ':'')+'\u201c'+c+'\u201d':'';}).filter(Boolean);
    if(!q.length)break;
    var tx=head.trim()+' '+q.join(' ');
-   parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
+   /* its words are the entries' own, so a reply that used one is seen by
+      srcBriefSaid and the next turn does not say it again */
+   parts.push({k:'recent',w:srcBriefWords(ex.slice(0,n).map(function(e){return e.t;}).join(' ')),t:tx}); used+=1+tx.length; break;}}
  /* a name alone is not a brief: the server is never sent a line that says
     only who they are */
  if(!parts.some(function(x){return x.k!=='name';}))return null;
@@ -63169,7 +63215,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
@@ -65577,12 +65623,11 @@ function qrCompose(request,opts){
       parts before it stay, so the line is still THE GENERATOR's shape. */
    /* ONE CLAUSE PER LINE, 21 December, owner: never a comma and anything after it. No identity tail for anyone. */
    var ident=null;
-   /* NO BODY PLACE, 22 December, owner: a release line says what happens, not where. */
-   var tail=mod+e.s+' '+trig;
+   var tail=mod+e.s+' in my '+body+' '+trig;
    if(!fits(tail,false))continue;
    take(tail);(said[sk]=said[sk]||[]).push(tag);pair[c.ks]={canon:false,state:e,mod:mod.trim()||null};
    return {tail:tail,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
-    parts:{mod:mod.trim()||null,state:e.s,stateW:e.w,stateFrom:e.from,body:null,trig:trig,trigFrom:from,ident:ident,frame:null}}};}
+    parts:{mod:mod.trim()||null,state:e.s,stateW:e.w,stateFrom:e.from,body:body,trig:trig,trigFrom:from,ident:ident,frame:null}}};}
   return null;}
  function install(row){
   var c=at(row), p=c.p, b=c.b, k=c.k, h=c.h, pr=pair[c.ks], opp=set.opposite;
@@ -65606,7 +65651,7 @@ function qrCompose(request,opts){
       pass and run the forms out; a side still never repeats one before the
       pool comes round */
    var H=C3_SHORT[p], w=c3Ent(H[(k+c3Seed(row.n))%H.length]);
-   var FORM=['#','# now'];
+   var FORM=['#','# now','# in my B','# in my B now','#, my B E'];
    for(var a=0;a<FORM.length*c.bodies.length;a++){
     var B=c.bodies[(h+Math.floor(a/FORM.length))%c.bodies.length];
     var t=FORM[(h+a)%FORM.length].replace('#',w.s).replace('B',B).replace('E',QR_EASING[B]||'settling');
@@ -68151,7 +68196,7 @@ const CHAINGLYPH={
 var NV5R=7.2;
 const NERVE5GLYPH={
  open:chainRing(12,12,NV5R),
- impaired:chainRing(12,12,NV5R)+'M4.8 12h4.8',
+ impaired:chainRing(12,12,NV5R)+'M4.8 12h3.3',
  moderate:chainRing(12,12,NV5R)+'M4.8 12H12',
  heavy:chainRing(12,12,NV5R)+'M4.8 12h14.4',
  blocked:chainRing(12,12,NV5R)+'M6.9 6.9l10.2 10.2M17.1 6.9L6.9 17.1'};
@@ -84226,7 +84271,7 @@ var BMBASE={nerve:1,nsat:1,seat:1,ssat:1,grid:.8,addr:1,sab:1};
    with twelve percent black over it and not a solid ink, so the room shows through him and the lit nerves read as light. */
 var BMNW=2.9;   /* the widest a nerve is drawn, screen pixels: the comp's lit nerves, 2.2 before */
 var BMFITH=.785, BMFITUP=.026;
-var BMEDGE='#4B5A69', BMEDGEA='.9', BMEDGEW='3.1', BMMAN='rgba(0,0,0,.12)';
+var BMEDGE='#4B5A69', BMEDGEA='.9', BMEDGEW='3.1', BMMAN='rgba(0,0,0,.12)', BMMANB='rgba(0,0,0,.85)';
 var BMC={stage:[15,16,19],man:[22,24,30],edge:[239,237,232],grid:[40,43,52],ink:[230,231,234],
  dim:[154,156,164],acc:[126,184,212],cns:[239,237,232],auto:[126,184,212],som:[194,160,99],
  prop:[180,176,168],lit:[255,238,222],casing:[12,13,16],
@@ -84253,10 +84298,6 @@ var BMPAINMAP={'Head':'head','Back of head':'head','Neck':'throat','Back of neck
  'Upper arm':'arms','Forearm':'arms','Chest':'torso','Abdomen':'torso','Upper back':'torso','Mid back':'torso',
  'Hip':'pelvis','Low back':'pelvis','Sacrum':'pelvis','Buttock':'pelvis','Thigh':'legs','Knee':'legs','Shin':'legs','Ankle':'legs',
  'Back of thigh':'legs','Back of knee':'legs','Calf':'legs','Palm':'hands','Back of hand':'hands','Foot':'feet','Heel':'feet'};
-/* his list, "palm, feet, shin, knee": where a limb's centre would be if one
-   were ruled in. Proposed. Nothing stands on them. */
-var BMLIMB=[['Palm','r'],['Palm','l'],['Knee','r'],['Knee','l'],['Shin','r'],['Shin','l'],['Foot','r'],['Foot','l']];
-
 /* ---------- small arithmetic, prefixed: every module shares one scope ---------- */
 function bmHex(h){h=String(h).replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
 function bmRgba(c,a){return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+Math.max(0,Math.min(1,a)).toFixed(3)+')';}
@@ -84297,7 +84338,9 @@ var BM={mode:'pattern',variant:'A',amode:'A4',brush:6,face:'front',
     charge as heat, opens on as a fourth, 22 November: the request was to
     turn the heat map into this map, and a heat map one press away is the
     unreachable layer over again (bmChargeRebuild). */
- ov:{on:{addr:1,masks:1,sab:1,cx:0,hy:0,sup:0,flow:0,heat:1,npath:0}},hubs:[]};
+ /* OWNER APPROVAL 22 December: the page opens on Nodes and Flow. Charge is no longer a key of its own: it is part of
+    Nodes, and draws while Flow is off (bmDraw). */
+ ov:{on:{addr:1,masks:0,sab:0,cx:0,hy:0,sup:0,flow:1,heat:0,npath:0,nadi:0,mer:0}},hubs:[]};
 
 /* ---------- the figure, built once, the first time the map is shown ----------
    Not at load: the page opens on the Field, and nothing here is wanted until
@@ -85018,6 +85061,9 @@ function bmNervePaths(G){
 function bmNervePathsAt(ids){
  return (BMG&&BMG.npath||[]).filter(function(q){return ids.some(function(id){return q.ids[id];});});}
 function bmDrawNervePaths(g,vs){
+ /* with Flow on the faint lines between places come off: they have a key of their own, and pointing at a place
+    still lights its line */
+ if(BM.bar&&BM.ov.on.flow&&!BM.ov.on.npath&&!BM.hoverPlace&&!(BM.conn&&BM.conn.on))return;
  var L=BMG.npath;if(!L||!L.length)return;
  var C=BM.conn||{}, hp=BM.hoverPlace, hn=BM.hoverNpath, px=1/BM.pa.cam.z, NP=!!BM.ov.on.npath;
  if(!BM.ov.on.addr&&!C.on&&!hp&&!NP)return;
@@ -85157,46 +85203,6 @@ function bmFlowCol(){
  var col=flSeats().map(function(s){return {k:s.p.k,b:K2B[s.p.k],y:PMYP[s.p.k],pass:s.pass};})
   .filter(function(m){return m.y!=null;}).sort(function(a,b){return a.y-b.y;});
  return col.length<2?null:col;}
-function bmDrawFlow(g,vs){
- var col=BM.flowCol;
- if(!BM.ov.on.flow||!col)return;
- var half=function(m){return 0.35+m.pass*1.1;}, px=1/BM.pa.cam.z;
- vs.forEach(function(v){var o=50+bmVX(v);bmTf(g);
-  var L=col.map(function(m){return [o-half(m),m.y];}), R=col.map(function(m){return [o+half(m),m.y];});
-  L.unshift([o-half(col[0])*.5,col[0].y-1.6]);R.unshift([o+half(col[0])*.5,col[0].y-1.6]);
-  L.push([o-half(col[col.length-1])*.5,col[col.length-1].y+4.5]);R.push([o+half(col[col.length-1])*.5,col[col.length-1].y+4.5]);
-  var P=new Path2D();P.moveTo(L[0][0],L[0][1]);
-  for(var i=1;i<L.length;i++){var my=(L[i-1][1]+L[i][1])/2;P.bezierCurveTo(L[i-1][0],my,L[i][0],my,L[i][0],L[i][1]);}
-  P.lineTo(R[R.length-1][0],R[R.length-1][1]);
-  for(var j=R.length-1;j>0;j--){var my2=(R[j][1]+R[j-1][1])/2;P.bezierCurveTo(R[j][0],my2,R[j-1][0],my2,R[j-1][0],R[j-1][1]);}
-  P.closePath();
-  var gr=g.createLinearGradient(0,col[0].y,0,col[col.length-1].y);
-  col.forEach(function(m,i){var c=bmSeatC(m.b);gr.addColorStop(i/(col.length-1),bmRgba(c,.14+.2*m.pass));});
-  g.fillStyle=gr;g.fill(P);
-  var gw=g.createLinearGradient(0,col[0].y,0,col[col.length-1].y);
-  col.forEach(function(m,i){gw.addColorStop(i/(col.length-1),bmRgba(bmSeatC(m.b),.9));});
-  g.strokeStyle=gw;g.lineWidth=1.3*px;g.stroke(P);
-  col.forEach(function(m){var c=bmSeatC(m.b),r=2.4;
-   g.beginPath();g.arc(o,m.y,r,0,BMTAU);g.strokeStyle=bmRgba(c,.25);g.lineWidth=2*px;g.stroke();
-   if(m.pass>0.005){g.beginPath();g.arc(o,m.y,r,-Math.PI/2,-Math.PI/2+BMTAU*m.pass);g.strokeStyle=bmRgba(c,.95);g.lineWidth=2.6*px;g.stroke();}
-   var sb=PMBANDS.find(function(b){return b.b===m.b;}),sf=sb?sonifyPulse('chakra:'+sb.k):0;
-   if(sf>0){g.beginPath();g.arc(o,m.y,r+2*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(c,[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}
-   if(bmFlowStep(m.pass)==='blocked'){g.beginPath();g.moveTo(o-r*.8,m.y);g.lineTo(o+r*.8,m.y);
-    g.strokeStyle=bmRgba(BMC.ink,.9);g.lineWidth=2.4*px;g.stroke();}});});
- bmTf(g);}
-/* the words, in the lane between the two figures, which is the seam between
-   the two panels: only where both figures are shown and both are at the whole
-   body, where the lane is clear. With one panel opened into a region the lane
-   is that panel's picture and the words step aside. Drawn over the seam and
-   not inside either panel, because they stand across it. */
-function bmFlowWords(g){
- var col=BM.flowCol;
- if(!col||bmOne()||bmZoomed())return;
- g.setTransform(BM.dpr,0,0,BM.dpr,0,0);g.textAlign='center';g.textBaseline='middle';g.font='600 12px Onest,system-ui,sans-serif';
- var sx=BM.pan[1].x0;
- col.forEach(function(m){var s=bmW2S(50,m.y,0);
-  g.fillStyle=bmRgba(bmSeatC(m.b),.95);g.fillText(bmFlowStep(m.pass),sx,s[1]);});}
-
 /* ---------- the camera ---------- */
 /* ONE FIGURE OR TWO. A phone has room for one, and the Masks door wants one:
    a mask is worn on the face, bmDrawMasks draws on the front view only, so a
@@ -85233,7 +85239,7 @@ function bmLayout(){
     back's outline, which sits in the same svg for the phone's camera to turn
     to, put the back's left hand in the lane at 2000. The phone's one panel
     has both, so the camera has the back to turn to. */
- if(P0.vec)P0.vec.setAttribute('d',(one&&!BM.one)?bmOutline():bmOutline1());}
+ if(P0.vec)P0.vec.setAttribute('d',bmVecD(one));}
 /* THE FIT LEAVES THE TOP BAND TO THE BARS. LM moved the overlays and the
    Mark controls to a row across the top of the well, and a row there runs
    through the heads. So the figures are fitted into what is under it, BM.inT
@@ -85250,6 +85256,11 @@ function bmLayout(){
    up is as it was, to the digit. */
 function bmFitCam(i){i=i||0;var P=BM.pan[i],T=BM.inT||0,one=bmOne(),
  z=Math.min((one?BM.W:P.w)/(one?52:BMPANW),(BM.H-24-T)/102);P.z0=z;
+ /* THE BODY IS DEAD CENTRE, owner approval 22 December: the drawn figure's own middle (BMG.bbox, measured) on the
+    well's middle, both ways, with the same margin over the head and under the feet */
+ if(BM.bar&&BMG){var bb=BMG.bbox, mg=BM.phone?28:44;
+  z=Math.min(BM.W/46,(BM.H-2*mg-T)/(bb[3]-bb[1]));P.z0=z;
+  return {x:(bb[0]+bb[2])/2+(BM.face==='back'?BMOX:0),y:(bb[1]+bb[3])/2-T/(2*z),z:z};}
  if(one)return {x:BM.face==='back'?BMOX+50:50,y:50.5-T/(2*z),z:z};
  var b=BMG.bbox;
  /* ROUND 5, THE COMP'S SCALE: in the approved comp each figure stands 78.5 percent of the window tall (600 in 764), its top
@@ -85373,6 +85384,9 @@ function bmDull(){var d=BMVAR[BM.variant].dull,g=BM.pg,o={};
    Cached, and redrawn only when the camera, the dulling or the ground moves,
    never for a pulse. */
 function bmStill(dl){
+ /* THE BODY'S SEVEN SEATS ARE DRAWN LIVE (ui/bodyseats.js), so the figure's own dashed seat rings stand down, and
+    with Flow on the nerves do too: one reading at a time */
+ if(BM.bar)dl=Object.assign({},dl,{seat:0,nerve:dl.nerve*(BM.ov.on.flow?0:.5)});
  /* what is not a camera: the dulling, the mode, the ground. A change in any of
     it redraws every panel. A camera is kept apart, panel by panel, so
     opening one panel redraws that one and leaves the other's picture as it
@@ -85404,7 +85418,8 @@ function bmStill(dl){
    /* THE MAN. The approved figure fills him at 7 percent, and that is
       what let the glow behind him read through him (spec 1A, item 6); round 5 takes it to the comp's twelve percent black.
       His edge is the svg's, in vector, over all of this. */
-   g.fillStyle=BMMAN;g.fill(G.body[v]);
+   /* the Body's own man is 85 percent black (owner approval 22 December); the other doors keep the comp's twelve */
+   g.fillStyle=BM.bar?BMMANB:BMMAN;g.fill(G.body[v]);
    bmNerves(g,v,dl.nerve,dl.nsat,false);
    G.nerv[v].forEach(function(nn){if(nn.k!=='seat'&&nn.k!=='flow')return;
     var on=(nn.k==='seat'&&typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK&&b.b===nn.seat;}));
@@ -85457,13 +85472,14 @@ function bmFitPaint(){
  var t=f.toFixed(1)+'\u00d7'; if(e.getAttribute('data-z')===t)return; e.setAttribute('data-z',t);
  e.querySelector('.bm-fitv').textContent=t; e.setAttribute('aria-label','Whole body, zoom '+f.toFixed(1)+' times');}
 function bmDraw(dt){
+ /* Nodes and Charge are one key now: the charge's heat is the Nodes key while Flow is off, because Flow's glow is
+    brightest where a point is open and the heat where it is full, and two glows would say opposite things */
+ if(BM.bar)BM.ov.on.heat=(BM.ov.on.addr&&!BM.ov.on.flow)?1:0;
  var dl=bmDull(),V=BMVAR[BM.variant],G=BMG;bmStill(dl);
  /* read once a frame: the lines, the hubs and the addresses all ask it */
  BM.conn=bmConnNow();
  var g=BM.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,BM.cv.width,BM.cv.height);g.drawImage(BM.still,0,0);
  var gain=BM.ph, np=bmPanN();
- /* the flow's seats, read once and not once a panel */
- BM.flowCol=BM.ov.on.flow?bmFlowCol():null;
  /* 3. Reveal only: the nerves under the pain stay lit. Cached, because
     recompositing every nerve through the mask each frame measured 21ms. Built
     for every panel at once, each figure through its own camera and inside its
@@ -85526,42 +85542,22 @@ function bmDraw(dt){
   /* the flow up the spine under everything a person reads off the figure,
      because it is the channel the rest sits in */
   bmDrawFlow(g,vs);
-  /* the masks, over the light and the body and under every reading mark, so
-     a line or an address is never behind a dot */
-  bmDrawMasks(g,vs,dt);
   /* 4. the live layer: pain lines, limb centres, cables, addresses, names */
   if(gain>0.02)bmPainLines(g,vs,gain);
-  bmLimb(g,vs,dl);
   bmDrawNervePaths(g,vs);
   bmDrawSabs(g,vs,dl,dt);
-  bmDrawAddr(g,vs,dl,dt);
+  /* on the Body the places sit quiet under the seven, and with Flow on without their stress rings */
+  bmDrawAddr(g,vs,BM.bar?Object.assign({},dl,{addr:dl.addr*(BM.ov.on.flow?.34:.8),sab:BM.ov.on.flow?0:dl.sab}):dl,dt);
   /* the hubs last, so a complex's mark is never under the lines it joins */
   bmDrawHubs(g,vs);
+  /* and the seven seats over all of it, so no line crosses a mark */
+  bmDrawSeats(g);
+  /* the masks over the seats: a patch sits on the spine where a seat's disc is, and a person who turns Masks on is asking to
+     see its stories (under the discs three of the five patches drew nothing at all, measured 22 December) */
+  bmDrawMasks(g,vs,dt);
   if(!bmOne()&&P.cam.z<P.z0*1.3)bmLabels(g,vs);
   g.restore();}
- /* what belongs to neither panel is drawn over both: the divider, the flow's
-    words in the lane, the one line of instruction in the corner */
- bmDivider(g);
- bmFlowWords(g);
  bmHint(g);}
-/* the line between the two panels. A single pixel of the figure's own edge
-   colour, faint, set in from the band and from the foot so it reads as the
-   seam between two views and not as a frame, and nothing at all with one
-   figure up. Widened 7 screen pixels past that one pixel, his approval,
-   20 November. It stopped short of the key at its foot (BM.keyH) because
-   the seam ran through the key's glass as a stripe; the key is gone, 29
-   November, and the seat pills that replaced it stand on the seam itself on
-   a solid ground (.bm-sp), so the seam runs its full length under them. */
-function bmDivider(g){
- if(bmOne())return;
- /* round 5, the comp's .dv2: one pixel, white at 22 percent, fading to nothing over the first and last 8 percent, from
-    40 down to 70 above the foot of a 764 well (as fractions of the height) */
- var x=BM.pan[1].dx0, d=Math.max(1,Math.round(BM.dpr)), y0=Math.round(BM.cv.height*.0524), y1=Math.round(BM.cv.height*(1-.0916));
- if(y1<=y0)return;
- var gr=g.createLinearGradient(0,y0,0,y1);
- gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.08,'rgba(255,255,255,.22)');
- gr.addColorStop(.92,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');
- g.setTransform(1,0,0,1,0,0);g.fillStyle=gr;g.fillRect(x-(d>>1),y0,d,y1-y0);}
 /* both cameras, as one string, for a cache that depends on both */
 function bmCamKey(){var o=[];for(var i=0,n=bmPanN();i<n;i++){var c=BM.pan[i].cam;o.push(c.x.toFixed(3),c.y.toFixed(3),c.z.toFixed(3),BM.pan[i].x0,BM.pan[i].w);}return o.join(',');}
 function bmStroke(g,P,from,to,width,style){ /* P: [x,y,L] samples, drawn between lengths from and to */
@@ -85582,18 +85578,6 @@ function bmPainLines(g,vs,gain){var px=1/BM.pa.cam.z;
   for(var j=0;j<n;j++){var q=bmFrac(BM.t*sp+j/n+bmHash(r.cx*7+r.cy)),c=q*L,h=L*0.05,env=Math.sin(Math.PI*q);
    bmStroke(g,P,c-h,c+h,(4+0.4*val)*px,bmRgba(col,.14*gain*env));
    bmStroke(g,P,c-h*.6,c+h*.6,(1.6+0.25*val)*px,bmRgba(bmMix(col,[255,240,228],.5),.9*gain*env));}});}
-/* THE LIMB CENTRES ARE NOT ADDRESSES AND ARE DRAWN SO THEY CANNOT PASS FOR
-   ONE: dashed, the proposal colour, a fixed size in screen pixels, no charge
-   arc, never counted, never pressed, never on a line. Question D. */
-function bmLimb(g,vs,dl){
- BMLIMB.forEach(function(l){var r=BMG.reg.filter(function(x){return x.v===0&&x.nm===l[0]&&x.side===l[1];})[0];if(!r)return;
-  var x=r.cx,y=r.cy+(l[0]==='Foot'?1.2:0);
-  [0,1].forEach(function(v){if(vs.indexOf(v)<0)return;var ghost=(v===1),s=bmW2S((v?100-x:x)+bmVX(v),y);
-   g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
-   g.setLineDash([2.5,2.5]);g.beginPath();g.arc(s[0],s[1],6.5,0,BMTAU);
-   g.strokeStyle=bmRgba(BMC.prop,(ghost?.28:.75)*dl.addr);g.lineWidth=1.3;g.stroke();g.setLineDash([]);
-   g.beginPath();g.arc(s[0],s[1],1.4,0,BMTAU);g.fillStyle=bmRgba(BMC.prop,(ghost?.25:.7)*dl.addr);g.fill();});});
- bmTf(g);}
 function bmDrawSabs(g,vs,dl,dt){
  /* hot is a set now and not one name: a held complex lights both of its
     saboteurs and a hyper complex all of its complexes' */
@@ -85757,12 +85741,15 @@ function bmOutline(){
  return (_bmOutline=bmOutlineAt(0)+bmOutlineAt(BMOX));}
 /* one figure, for the icons under the well. The outline is the same path on
    both sides, so one drawing serves the front and the back. */
+/* the drawing under the canvas: the Body's one figure is the side that is up, the other doors keep what they had */
+function bmVecD(one){return BM.bar?bmOutlineAt(BM.face==='back'?BMOX:0):((one&&!BM.one)?bmOutline():bmOutline1());}
 function bmOutline1(){return _bmOutline1||(_bmOutline1=bmOutlineAt(0));}
 /* the overlay follows the cameras: each panel's own svg has a viewBox that is
    the world its half of the canvas shows. Compared as numbers and written as a
    string only when one moved, so a still frame builds nothing. */
 function bmOverlay(){
  if(!BM.sv)return;
+ bmCrownMask();
  for(var i=0,n=bmPanN();i<n;i++){var P=BM.pan[i],c=P.cam;
   if(!P.sv||(P.vx===c.x&&P.vy===c.y&&P.vz===c.z&&P.vw===P.w&&P.vh===BM.H))continue;
   P.vx=c.x;P.vy=c.y;P.vz=c.z;P.vw=P.w;P.vh=BM.H;
@@ -86183,7 +86170,6 @@ function bmRegionDrill(list){
   return c.samp.some(function(q){return inAny(q[0]-bmVX(v),q[1]);});});
  var val=list.reduce(function(m,q){return Math.max(m,q.val||0);},0);
  var pr=PAINREG.filter(function(p){return p.k===BMPAINMAP[r.nm];})[0]||null;
- var limb=list.some(function(q){return BMLIMB.some(function(l){return v===0&&l[0]===q.nm&&l[1]===q.side;});});
  var stories=bmStories(ids);
  var rel=ids.map(function(i){return BY[i];}).filter(function(n){return n.cf&&n.sq>=1;}).slice(0,3);
  /* the side in the toggle's own word, and the name without "back of" */
@@ -86253,8 +86239,7 @@ function bmRegionDrill(list){
    +'The protocol opens once an address here is carrying.</p>';}
  h+=eye('Standing here');
  if(ids.length)h+='<div class="pm-rows">'+ids.map(function(i){return addrRow(BY[i]);}).join('')+'</div>';
- else h+='<div class="pm-dm">No address stands here.'
-  +(limb?' The dashed ring marks a proposed centre, and nothing in the reading stands on it.':'')+'</div>';
+ else h+='<div class="pm-dm">No address stands here.</div>';
  if(through.length){
   h+=eye('Running through here')+'<div class="pm-list">'
    +through.map(function(s,i){return '<button type="button" class="pm-li" data-bmsab="'+i+'">'
@@ -86316,24 +86301,12 @@ function bmMkBuild(mk){
  var z=document.createElement('button'); z.type='button'; z.className='pm-lb bm-whole'; z.setAttribute('data-bmwhole','1');
  z.textContent='Whole body'; z.onclick=bmWhole;
  mk.appendChild(z);}
-/* TURN, ON A PHONE ONLY. A phone shows one figure (bmOne), and the way it
-   turned to the back was a press on a back part, which is gone with the
-   shelves (BMPARTS). Without this a phone could never see the back at all.
-   The upper left mirrors the Mark circle in the upper right; on a desk both
-   figures stand side by side and the circle is hidden, since a control that
-   changes nothing is a dead control. */
-function bmTurnBuild(el){
- var b=fbOrb({nm:'Turn',label:true,ic:'M4 12a8 8 0 0113.7-5.6M20 12a8 8 0 01-13.7 5.6M17.7 3v3.4h-3.4M6.3 21v-3.4h3.4',
-  tip:'Turns the figure round, front to back and back again.'});
- b.setAttribute('data-bmturn','1');
- b.onclick=function(){bmSetFace(BM.face==='back'?'front':'back');};
- el.appendChild(b);}
 function bmBars(){
  if(!BMG)return;
  if(!BM.bar){var rb=document.getElementById('rbar');if(rb)bmBarsOne(rb);return;}
- bmRegBar();
- var tn=BM.well&&BM.well.querySelector('#bmturn');
- if(tn){if(!tn.firstChild)bmTurnBuild(tn); tn.hidden=!BM.phone;}
+ bmRegBar();bmDockPaint();
+ /* the row over the figure stands only while painting (CSS, .pm-well:not(.pain)) */
+ if(BM.well)BM.well.classList.toggle('pain',BM.mode==='pain');
  var mk=BM.well&&BM.well.querySelector('#bmmk'); if(!mk)return;
  if(!mk.firstChild)bmMkBuild(mk);
  /* where the camera is going and not where it is, bmBarsOne's reading. The
@@ -86501,8 +86474,11 @@ function bmPtLabel(pt,vn){var nm=bmPartName(pt,vn); if(!nm)return '';
 function bmPartOf(k){if(!k)return null;var s=String(k).split(':'), bk=s[0]==='back';
  return BMPART.filter(function(p){return (bk?p.b:p.f)===s[1];})[0]||null;}
 function bmSetFace(f){if(BM.face===f)return;BM.face=f;
- if(bmOne()&&BM.W){var c=bmFitCam();bmFlyTo(c.x,c.y,c.z,0);}
- BM.stillKey='';BM.dirty=true;}
+ /* on the Body the side turns over in place: the camera does not travel past a second figure */
+ var P=BM.pan[0];
+ if(BM.bar&&BM.W&&P){if(P.vec)P.vec.setAttribute('d',bmVecD(true));P.cam=bmFitCam(0);P.camT=null;}
+ else if(bmOne()&&BM.W){var c=bmFitCam();bmFlyTo(c.x,c.y,c.z,0);}
+ BM.stillKey='';BM.dirty=true;bmDockPaint();if(BM.bar){bmRegBar();}}
 /* open a part on a side, both sides of it unless one side is named. Pressed
    from the panel, so the answer is brought to (RD_INRAIL), on a phone too:
    measured at 390 in round KA, the answer otherwise opened 3,817 pixels
@@ -86568,7 +86544,22 @@ function bmPartOpen(pt,vn,side){
    no charge has no pill at all, so an empty part is not a part wearing a
    dash. In Pain the pill is the paint, as the shelves' corner figure was,
    because Pain is the reading the figure is showing then. */
-var BMFIG='<circle cx="12" cy="4.8" r="2.1"/><path d="M12 8.2v7M12 15.2l-3.2 5.6M12 15.2l3.2 5.6M6.2 10.4h11.6"/>';
+/* THE SIDE SWITCH, one builder for the rail's head and, under 1181 where the rail is not beside the figure, the same
+   switch above it (#bmdock) */
+function bmSegHtml(){
+ var f=BM.face==='back'?'back':'front';
+ return '<div class="bm-seg" role="group" aria-label="Side of the body">'+['front','back'].map(function(s){
+  var nm=s==='back'?'Back':'Front';
+  return '<button type="button" data-bmface="'+s+'" aria-pressed="'+(s===f)+'" data-tip-t="'+nm+'" data-tip="'
+   +esc('The '+s+' of the body: the figure and the list of its parts.')+'">'+nm+'</button>';}).join('')+'</div>';}
+function bmSegWire(el){el.querySelectorAll('[data-bmface]').forEach(function(b){b.onclick=function(){
+ var f=b.getAttribute('data-bmface'), dock=!!b.closest('#bmdock'); bmSetFace(f); bmRegBar();
+ var n=document.querySelector((dock?'#bmdock ':'#bmregs ')+'[data-bmface="'+f+'"]'); if(n)n.focus({preventScroll:true});};});}
+function bmDockPaint(){
+ var d=document.getElementById('bmdock'); if(!d)return;
+ if(!d.firstChild){d.innerHTML=bmSegHtml();bmSegWire(d);return;}
+ var f=BM.face==='back'?'back':'front';
+ d.querySelectorAll('[data-bmface]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-bmface')===f));});}
 /* a part's charge on one side: its heaviest address, or null. A sided part on one of its own sides (s, 'l' or 'r')
    reads that side's region alone; with no s it reads every region the part has */
 function bmPartTop(pt,vn,s){var regs=bmPartRegs(pt,vn); if(s)regs=regs.filter(function(q){return q.side===s;}); if(!regs.length)return null;
@@ -86590,17 +86581,15 @@ function bmRegBar(){
     part and a back part are lit together; the answered one is bmPickKey */
  var k=bmPickKey()||'', K=bmPickKeys(), pain=BM.mode==='pain', r=BM.r;
  var held={front:K.front||'',back:K.back||''};
- var sig=[k,K.front||'',K.back||'',BM.mode,BMCH.sig,r&&r.unread?1:0,S.theme,BMG.reg.map(function(q){return q.val||0;}).join(',')].join('|');
+ var sig=[BM.face,k,K.front||'',K.back||'',BM.mode,BMCH.sig,r&&r.unread?1:0,S.theme,BMG.reg.map(function(q){return q.val||0;}).join(',')].join('|');
  if(sig===el.getAttribute('data-sig'))return;
  var ae=document.activeElement, foc=ae&&el.contains(ae)&&ae.getAttribute('data-bmpart')
   ?'[data-bmpart="'+ae.getAttribute('data-bmpart')+'"][data-bmpv="'+ae.getAttribute('data-bmpv')+'"]'+(ae.getAttribute('data-bmside')?'[data-bmside="'+ae.getAttribute('data-bmside')+'"]':''):null;
  BM.hoverList=null;
  var u=function(t){return typeof unpackOf==='function'?unpackOf(t):'';};
  var sided=function(pt,vn){return bmPartRegs(pt,vn).some(function(q){return q.side;});};
- var head=function(vn){var nm=vn==='back'?'Back':'Front';
-  return '<div class="bm-ph" style="grid-row:1;grid-column:1 / -1" data-tip-t="'+nm+'" data-tip="'
-   +esc('The '+vn+' of the body, head to foot. Press a part to light it on the '+vn+' figure and open it.')+'">'
-   +'<svg viewBox="0 0 24 24" aria-hidden="true">'+BMFIG+'</svg><span>'+nm+'</span></div>';};
+ /* Front | Back is the panel's own head: it turns the figure and the list together */
+ var head=function(){return '<div class="bm-ph" style="grid-row:1;grid-column:1 / -1">'+bmSegHtml()+'</div>';};
  /* one button: a part on a side of the figure (s is 'l' or 'r' for a sided part, '' for the midline) at its place in the panel */
  var cell=function(pt,vn,s,row,c0,span){var nm=vn==='back'?pt.b:pt.f; if(!nm)return '';
   var regs=bmPartRegs(pt,vn).filter(function(q){return (q.side||'')===s;}); if(!regs.length)return '';
@@ -86628,7 +86617,7 @@ function bmRegBar(){
    +'aria-label="'+esc(t+say)+'" data-tip-t="'+esc(t)+'"'+(FB_COARSE?'':' data-tip="'+esc(tip)+'"')+'>'
    +bmPartIcon(pt,vn,on)+pill+'<span class="bm-ptnm" aria-hidden="true">'+esc(bmPtLabel(pt,vn))+'</span></button>';};
  var h='';
- ['front','back'].forEach(function(vn){
+ [BM.face==='back'?'back':'front'].forEach(function(vn){
   var mid=BMPART.filter(function(p){return (vn==='back'?p.b:p.f)&&!sided(p,vn);});
   var sd=BMPART.filter(function(p){return (vn==='back'?p.b:p.f)&&sided(p,vn);});
   /* the midline block is two rows on both faces, the front's four in twos and the back's six in threes, so the two panels
@@ -86647,9 +86636,9 @@ function bmRegBar(){
    var g='';
    sd.forEach(function(p,j){g+=cell(p,vn,c[0],lrow+1+j,c[2],3);});
    sh+='<div class="bm-pg" role="group" data-bmgrp="'+vn+':'+c[0]+'" aria-label="'+(vn==='back'?'Back':'Front')+', '+(c[0]==='l'?'left':'right')+' side">'+g+'</div>';});
-  h+='<div class="bm-pv" role="group" data-bmview="'+vn+'" style="--bm-mr:'+mrows+';--bm-sr:'+sd.length+'" aria-label="'+(vn==='back'?'Back':'Front')+'">'+head(vn)
+  h+='<div class="bm-pv" role="group" data-bmview="'+vn+'" style="--bm-mr:'+mrows+';--bm-sr:'+sd.length+'" aria-label="'+(vn==='back'?'Back':'Front')+'">'+head()
    +'<div class="bm-pg" role="group" data-bmgrp="'+vn+':mid" aria-label="'+(vn==='back'?'Back':'Front')+', midline">'+ph+'</div>'+sh+'</div>';});
- el.innerHTML=h; el.setAttribute('data-sig',sig);
+ el.innerHTML=h; el.setAttribute('data-sig',sig); bmSegWire(el);
  el.querySelectorAll('[data-bmpart]').forEach(function(b){
   var pt=BMPART.filter(function(p){return p.k===b.getAttribute('data-bmpart');})[0], vn=b.getAttribute('data-bmpv'), s=b.getAttribute('data-bmside')||'';
   var regs=bmPartRegs(pt,vn).filter(function(q){return (q.side||'')===s;}), key=regs[0].key;
@@ -86717,8 +86706,9 @@ var BMOVTOK='--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;--edge-2
    climb, complex to hyper complex to super complex, left to right. Nodes,
    Clusters and Networks, KV's names, are retired with the rows they named;
    the keys, their switches and their store are unchanged. */
-var BMOV=[{k:'body',nm:'The body',ls:['addr','heat','pain']},{k:'cover',nm:'The cover',ls:['flow','sab','cx']},
- {k:'ladder',nm:'The ladder',ls:['hy','sup','masks']}];
+/* OWNER APPROVAL 22 December, the glow mock: two groups, the body and what covers it, one row each. Charge is part of
+   Nodes. Pain was not in the picture and is kept, at the foot: taking away the paint was not ruled. */
+var BMOV=[{k:'body',nm:'The body',ls:['addr','flow','nadi','mer']},{k:'cover',nm:'The cover',ls:['sab','cx','hy','sup','masks','pain']}];
 /* THE VIEWS ROW IS NERVE PATHS ALONE, ruled 21 December (320), his words: "Energy body, Auric field, Toroidal field. Get rid
    of those in the upper left-hand menu. That's moving to the avatar system... Nerve path is going to be on a button by
    its very self at the top." The three views the Body never drew are the Avatar's layers now (AV_LAYERS, ui/avatarui.js),
@@ -86728,20 +86718,18 @@ var BMVIEWS=[{k:'views',nm:'The views',ls:['npath']}];
    under the square of nine so the square held; it starts off. Now the fourth key of the views row (BMVIEWS). */
 var BMOVL={
  addr:{nm:'Nodes',/* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the Body's menu says Nodes where the Field says Addresses */
-  ic:FB_BYK.addresses.ic,tip:FB_BYK.addresses.tip},
+  ic:FB_BYK.addresses.ic,tip:'Every place that can hold charge. While Flow is off, each glows by how much is in it.'},
  masks:{nm:'Masks',ic:'M4 7.5h16v4.5a8 8 0 01-16 0zM8.2 11.4h2.6M13.2 11.4h2.6',
   tip:'The masks, as dots on the figure that fill in as each one carries weight.'},
- /* two rings, one inside the other, the way a heat map's contours close on
-    the hottest point. Ring, not fill. Named Charge and not Heat, because
-    Heat was the Pain mode's own switch (bmvar) when this was named, and one
-    word is one concept. */
- heat:{nm:'Charge',ic:'M12 3.8a8.2 8.2 0 100 16.4 8.2 8.2 0 100-16.4zM12 8.6a3.4 3.4 0 100 6.8 3.4 3.4 0 100-6.8z',
-  tip:'Charge, as heat: where your charge sits in the body, as a glow on the figure. Each glow is an address\'s own charge, in its point\'s colour, so the same brightness means the same charge on everyone. Pain you paint is a separate reading and is never mixed in.'},
  pain:{nm:'Pain',ic:'M12 3.6c3.4 4.2 5.6 7.3 5.6 10.2a5.6 5.6 0 01-11.2 0c0-2.9 2.2-6 5.6-10.2z',
   tip:'Paint where it hurts, on the figure. Painted pain stays until the profile changes and is not saved.'},
  /* the rail's own Flow mark, so the section and the circle are one mark */
  flow:{nm:'Flow',ic:railArt('flow'),
-  tip:'How open each point is, up the spine: open, mildly impaired, moderately impaired, heavily impaired or blocked.'},
+  tip:'How open each of your seven points is: the wider and brighter the glow, the more open. No glow and a second ring round it is blocked.'},
+ nadi:{nm:'Nadis',ic:'M12 3v18M12 4.5c5 2.6 5 5 0 7.5s-5 5 0 7.5M12 4.5c-5 2.6-5 5 0 7.5s5 5 0 7.5',
+  tip:'The two strands that wind round the flow: ida on your left, pingala on your right. An old yogic map, not anatomy.'},
+ mer:{nm:'Meridians',ic:'M6.5 3.5c-1.5 6 1.5 11 0 17M12 3.5v17M17.5 3.5c1.5 6-1.5 11 0 17',
+  tip:'The twelve regular channels of Chinese medicine, on the skin. An old map, not anatomy.'},
  sab:{nm:FB_BYK.saboteurs.nm,ic:FB_BYK.saboteurs.ic,tip:FB_BYK.saboteurs.tip},
  cx:{nm:FB_BYK.complexes.nm,ic:FB_BYK.complexes.ic,
   tip:'Where saboteurs join. Each complex is a mark with a line out to every address it is built on.'},
@@ -86770,11 +86758,8 @@ function bmOvVals(r){
  var pv=(BMG&&BMG.reg||[]).reduce(function(m,q){return Math.max(m,q.val||0);},0);
  V.pain={p:pv*10,v:pv?String(pv):dash,c:seatCol('Sacral'),
   m:pv?'Ring and number: the heaviest pain you have painted, at '+pv+'.':'Nothing painted yet.'};
- var ht=(r&&!r.unread)?bmChargeTop():null;
- V.heat=ht?{p:ht.sq*10,v:fmtPct('charge',ht.sq),c:bmRgba(bmSeatC(ht.b),1),
-  m:'Ring and number: the hottest address, '+(/_Unnamed$/.test(ht.k)?'an address with no name yet':ht.k)+', at '+fmtPct('charge',ht.sq)+' of the most it could hold.'}
-  :{p:0,v:dash,c:'var(--accent)',m:'Nothing read yet.'};
  var sp=flSpeed();
+ V.nadi={p:0,v:'',c:'#A9C0DC',m:''};V.mer={p:0,v:'',c:'#7FB09A',m:''};
  V.flow=(r&&!r.unread&&sp>=0.005)?{p:sp*100,v:fmtPct('flow',sp),c:'var(--accent)',
   m:'Ring and number: flow, the share of charge that passes every point, '+fmtPct('flow',sp)+'.'}
   :{p:0,v:dash,c:'var(--accent)',m:(r&&!r.unread)?'Ring and number: flow. Nothing passes every point yet.':'Nothing read yet.'};
@@ -86884,8 +86869,8 @@ function bmGround(host){
            masks to thirty percent (bmDrawMasks' step back), so that door is
            always Pattern and the Intake gets back what it had. */
 var BMVIEW={
- emap:{on:BM.ov.on,bar:true,one:false,mode:null,face:null,
-  say:'The body, front and back, with its nerves, the seven assemblage points, the addresses and the lines running between them'},
+ emap:{on:BM.ov.on,bar:true,one:true,mode:null,face:null,
+  say:'The body, front or back, with the seven points, their flow and the addresses'},
  masksview:{on:{masks:1},bar:false,one:true,mode:'pattern',face:'front',
   say:'The front of the body, with the masks on it'},
  /* THE THIRD DOOR, the Avatar's figure inside the Whole ring, 5 December,
@@ -86954,7 +86939,7 @@ function bmBuild(host){
      with nothing drawn in it. That door never turns to the back (bmUse sets
      the face, and only its regions answer a press). The Intake keeps both on
      a phone too, because there the one figure turns. */
-  +'<svg class="bm-ps" data-bmp="0" preserveAspectRatio="none"><g class="pm-vec"><path d="'+(BM.one?bmOutline1():bmOutline())+'" fill="none" stroke="'+BMEDGE+'" stroke-opacity="'+BMEDGEA+'" '
+  +'<svg class="bm-ps" data-bmp="0" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmVecD(bmOne())+'" fill="none" stroke="'+BMEDGE+'" stroke-opacity="'+BMEDGEA+'" '
   +'stroke-width="'+BMEDGEW+'" vector-effect="non-scaling-stroke" pointer-events="none"/></g>'
   +'<g data-bmmasks=""></g><g data-bmseats=""></g></svg>'
   /* the Back's panel has its figure's outline and nothing else: the masks and
@@ -86977,29 +86962,20 @@ function bmBuild(host){
      shell/body.html #bmlrail, 27 November. What the strip keeps is the Mark
      controls on the right and, on a phone, the one Turn circle on the left. */
   +(BM.bar?'<div class="bm-top" style="'+BMOVTOK+BMMKTOK+'">'
-  +'<div id="bmturn" class="bm-turn"></div><div id="bmmk" class="bm-mk"></div><div id="bmmkb" class="bm-mkb" role="group" aria-label="Paint"></div></div>'
+  +'<div id="bmmk" class="bm-mk"></div><div id="bmmkb" class="bm-mkb" role="group" aria-label="Paint"></div></div>'
   /* the parts are not here any more: they are a grid in the left rail,
      shell/body.html #bmregs, 29 November (bmRegBar). The key that stood at
      the foot of the divider went the same day, for the seven seat pills down
      the divider itself (bmSeatPills). */
   +'<div id="bmseatp" class="bm-seatp" role="list" aria-label="Your seven points" style="'+BMOVTOK+'" hidden></div>'
-  /* ROUND 5, THE COMP'S TWO CONTROLS ON THE WELL, the eye in the lower left and the zoom in the lower right. The eye shows
-     or hides the seven point pills on the seam (pressed is shown), a way to look at the bare figures; the zoom is the
-     camera's real factor against the whole body, 1.0x at rest, and pressed it is Whole body (bmWhole), the same way home
-     as the button in the upper right, which the comp does not show and the sheet keeps out of sight on this page. */
-  +'<button type="button" id="bmeye" class="bm-ctl bm-eye" aria-pressed="true" aria-label="Seven points" data-tip-t="Seven points" '
-  +'data-tip="Shows or hides the seven points on the line between the figures. Shown now."><svg viewBox="0 0 24 24" aria-hidden="true">'
-  +'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>'
+  /* the way back to the whole body, centred at the foot and only while a region is opened (CSS) */
   +'<button type="button" id="bmfit" class="bm-ctl bm-fit" aria-label="Whole body, zoom 1.0 times" data-tip-t="Whole body" '
   +'data-tip="How far in the figures are, against the whole body. Press to bring them back to the whole body."><svg viewBox="0 0 24 24" aria-hidden="true">'
   +'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="bm-fitv">1.0\u00d7</span></button>':'')+'</div>';
  /* read inside the host, never off the document: with two hosts, an id is
     only as unique as bmUse keeps it */
  BM.well=host.querySelector('.pm-well'); BM.cv=host.querySelector('#bmcv'); BM.sv=host.querySelector('#bmsv');
- var ey=BM.well.querySelector('#bmeye'), ft=BM.well.querySelector('#bmfit');
- if(ey)ey.onclick=function(){var on=ey.getAttribute('aria-pressed')!=='true';ey.setAttribute('aria-pressed',String(on));
-  BM.well.classList.toggle('noseats',!on);
-  ey.setAttribute('data-tip','Shows or hides the seven points on the line between the figures. '+(on?'Shown':'Hidden')+' now.');};
+ var ft=BM.well.querySelector('#bmfit');
  if(ft)ft.onclick=function(){bmWhole();};
  BM.pan.forEach(function(P,i){P.sv=BM.sv.querySelector('[data-bmp="'+i+'"]');P.vx=NaN;P.skx=NaN;
   P.vec=P.sv?P.sv.querySelector('.pm-vec path'):null;});
@@ -87087,46 +87063,43 @@ function bodyTop3Html(rows){
    them when the camera, the well or the band moved, never otherwise. */
 function bmSeatPills(r){
  var k=BM.well&&BM.well.querySelector('#bmseatp'); if(!k)return;
- var rows=(r&&!r.unread&&r.seats)?r.seats:[];
+ var on=!!(r&&!r.unread&&r.seats), F=on?flSeats():[];
  var u=function(t){return typeof unpackOf==='function'?unpackOf(t):'';};
- var html=rows.length?PMBANDS.slice().reverse().map(function(b){
-  var s=rows.filter(function(x){return x.seat===b.b;})[0], w=s?s.weight:0, p=pct('weight',w*10)||0;
-  /* the figure's own seat colour, bmSeatC, as the canvas draws the seat
-     rings: the well is the dark stage under every theme, so seatCol's paper
-     inks for Snow would put a light theme's colour on a dark ground */
-  var col=bmRgba(bmSeatC(b.b),1);
-  return '<div class="bm-sp" role="listitem" data-bmseatp="'+b.k+'" style="--c:'+col+'" data-tip-t="'+esc(b.nm+', '+(p?p+'%':PCT_DASH))+'"'
-   +' data-tip="'+esc(u('seat')+' '+u('charge')+(p?' Your '+b.nm+' point is '+p+' percent full: the charge its addresses hold against the most they could.'
-     :' Your '+b.nm+' point holds nothing yet.'))+'"'
-   +' aria-label="'+esc(b.nm+', '+(p?p+' percent full':'nothing held'))+'">'
-   /* ROUND 5, THE COMP: a dark pill, the seat's mark inside a ring, and the name. The ring is the seat's own weight, the
-      same number the tooltip says, drawn as the arc and not printed (the comp prints none, rule 7). No arc at nothing
-      held, since a round capped dash of nought length would still draw a dot. */
-   +'<span class="bm-spr"><svg class="bm-spa" viewBox="0 0 26 26" aria-hidden="true"><circle class="t" cx="13" cy="13" r="10" pathLength="100"/>'
-   +'<circle class="v" cx="13" cy="13" r="10" pathLength="100" stroke-dasharray="'+(p?Math.min(100,p):0)+' 100"'+(p?'':' style="opacity:0"')+'/></svg>'
-   +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg></span>'
-   +'<span class="bm-spn">'+esc(b.nm)+'</span></div>';}).join(''):'';
+ var html=F.length?PMBANDS.slice().reverse().map(function(b){
+  var st=F.filter(function(x){return x.p.k===b.k;})[0]; if(!st)return '';
+  var step=bmFlowStep(st.pass), say=st.hot?bmSeatSay(st):'Nothing carrying, '+fmtPct('pass',st.pass)+' of the flow getting through';
+  var col=bmRgba(bmMix(bmTone(bmSeatC(b.b),st.pass),[255,255,255],.12),Math.max(.74,bmGlowOf(st.pass).l));
+  return '<div class="bm-sp" role="listitem" data-bmseatp="'+b.k+'" data-state="'+bmGlowKey(st.pass)+'" style="--g:'+col+'">'
+   +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(b.nm+', '+step)+'"'
+   +' data-tip="'+esc(u('seat')+' '+say+'.')+'" aria-label="'+esc(b.nm+', '+step+'. '+say)+'">'
+   +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg></button></div>';}).join(''):'';
  /* compared with what was last written and not with innerHTML, which
     carries the tops bmSeatPos set and so never matches */
- if(BM.seatHtml!==html||!k.firstChild!==!html){k.innerHTML=html;BM.seatHtml=html;BM.seatPK='';}
- k.hidden=!rows.length;}
+ if(BM.seatHtml!==html||!k.firstChild!==!html){k.innerHTML=html;BM.seatHtml=html;BM.seatPK='';
+  k.querySelectorAll('.bm-spb').forEach(function(e){
+   var key=e.parentNode.getAttribute('data-bmseatp');
+   var hot=function(v){return function(){BMHOTSEAT=v;BM.dirty=true;};};
+   e.addEventListener('pointerenter',hot(key));e.addEventListener('pointerleave',hot(null));
+   e.addEventListener('focus',hot(key));e.addEventListener('blur',hot(null));
+   e.addEventListener('click',function(ev){
+    bmSonPress(ev,bmSonReading({},{getAttribute:function(){return key;}}));
+    PMPICK=(PMPICK===key)?null:key;pmAnswer(PMPICK);BM.dirty=true;e.setAttribute('aria-pressed',String(PMPICK===key));});});}
+ k.hidden=!F.length;}
+/* seven targets of 44 by 44 on the figure's own spine. Where two seats stand closer than that, the two targets are
+   pushed apart evenly and each still holds its own ring */
 function bmSeatPos(){
  var k=BM.well&&BM.well.querySelector('#bmseatp'); if(!k||k.hidden||!k.firstChild)return;
- /* where the cameras are aimed and not where they are, bmAimZoomed, the
-    reading Whole body takes: hidden the moment a region is opened, back the
-    moment Whole body is pressed, and riding the camera home in between,
-    because the key below carries the camera and every frame of the flight
-    moves it */
- var P=BM.pan[0], c=P.cam, z=bmAimZoomed();
- var key=[z?1:0,BM.phone?1:0,c.y.toFixed(2),c.z.toFixed(3),BM.H,BM.W,BM.pan[1].x0].join('|');
+ var c=BM.pan[0].cam, z=bmAimZoomed(), key=[z?1:0,c.x.toFixed(2),c.y.toFixed(2),c.z.toFixed(3),BM.H,BM.W,BM.face].join('|');
  if(key===BM.seatPK)return; BM.seatPK=key;
- k.classList.toggle('off',z); k.classList.toggle('one',bmOne());
+ k.classList.toggle('off',z);
  if(z)return;
- /* the seam's own x, the Back panel's left edge, on a desk; the sheet pins
-    the column to the right edge on a phone and ignores this there */
- k.style.setProperty('--bmsx',BM.pan[1].x0+'px');
- k.querySelectorAll('[data-bmseatp]').forEach(function(e){
-  var y=PMYP[e.getAttribute('data-bmseatp')]; e.style.top=bmW2S(50,y,0)[1].toFixed(1)+'px';});}
+ var E=[].slice.call(k.querySelectorAll('[data-bmseatp]')).map(function(e){
+  var s=bmW2S(50+(BM.face==='back'?BMOX:0),PMYP[e.getAttribute('data-bmseatp')],0);return {e:e,x:s[0],y:s[1],t:s[1]-22};})
+  .sort(function(a,b){return a.y-b.y;});
+ for(var it=0;it<200;it++){var moved=false;for(var i=1;i<E.length;i++){var o=E[i-1].t+44-E[i].t;if(o>.01){E[i-1].t-=o/2;E[i].t+=o/2;moved=true;}}if(!moved)break;}
+ E.forEach(function(q){q.e.style.left=(q.x-22).toFixed(2)+'px';q.e.style.top=q.t.toFixed(2)+'px';
+  q.e.style.setProperty('--gy',(q.y-q.t).toFixed(2)+'px');
+  q.e.style.setProperty('--gs',(BMSEATR*1.12*c.z).toFixed(2)+'px');});}
 /* ---------- the entry, from renderMap and from the Masks door ----------
    The host is handed in, the way frMount and avBind take theirs: this read
    #emap by id, which is what kept the figure to one door. */
@@ -87156,6 +87129,223 @@ function bmRender(r,host){
  if(!BM.raf){BM.last=0;BM.raf=requestAnimationFrame(bmFrame);}}
 
 try{window.__at&&window.__at('ui/map.js');}catch(e){}
+/* THE SEVEN SEATS ON THE BODY, owner approval 22 December, on the glow mock:
+   "All right, the open close. This is good. Let's run with it. We'll make our
+   tweaks to it later."
+
+   One figure, the seven seats on its own spine, and the glow is the message.
+   The state of a seat is its own pass (flSeats, the engine's reading) named by
+   the same ladder the words use (BMFLOW), so the glow, the mark and the word
+   can never disagree. Nothing here is set by hand. */
+
+/* THE FIVE GLOWS. One look per state and nothing between.
+   R reach, a strength, k edge (high is soft, low is hard), w ring width,
+   l ring light, m how far the seat's colour is taken to grey, n how much of a
+   neighbour's light it holds off, lift how far the core goes to white, sh the
+   gap to the second ring (screen px). Units of R are the figure's own. */
+var BMGLOW={
+ open:    {R:8.4,a:.88,n:0,  k:2.1,w:2.6,l:1,  m:0,  lift:.20,sh:0},
+ impaired:{R:6.1,a:.60,n:.62,k:1.6,w:2.1,l:.90,m:.06,lift:.06,sh:0},
+ moderate:{R:4.4,a:.42,n:.84,k:1.1,w:1.7,l:.82,m:.16,lift:0,  sh:0},
+ heavy:   {R:3.1,a:.30,n:.94,k:.7, w:1.4,l:.74,m:.28,lift:0,  sh:0},
+ blocked: {R:0,  a:0,  n:.94,k:1,  w:1.4,l:.78,m:.36,lift:0,  sh:5.4}};
+var BMGKEYS=['open','impaired','moderate','heavy','blocked'];
+var BMSEATR=1.82, BMCOLD=[128,146,164], BMHOTSEAT=null;
+/* the step of a pass, as a key of the ladder */
+function bmGlowKey(p){for(var i=0;i<BMFLOW.length;i++)if(p>=BMFLOW[i][0])return BMGKEYS[i];return 'blocked';}
+function bmGlowOf(p){return BMGLOW[bmGlowKey(p)];}
+function bmTone(c,p){return bmMix(c,BMCOLD,bmGlowOf(p).m);}
+function bmMarkRad(){return BM.phone?7:8.2;}
+/* the figure's own dark: the room's ground for this CQ with the body's fill
+   over it, so a ring's centre is the colour of the body round it */
+function bmNight(){
+ var r=BM.r, cq=(!r||r.unread)?50:+r.CQ;
+ return EnvFX.ground(cq).map(function(v){return Math.round(v*.15);}).join(',');}
+/* in over one house breath and out over the next. Only an open seat takes it,
+   and it stands still in Quiet and under reduced motion. */
+var BMBREATH=null;
+function bmBreath(p){
+ if(p<BMFLOW[0][0]||bmCalm())return 0;
+ if(BMBREATH===null)BMBREATH=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t-breath'))||4.2;
+ var u=(BM.t/BMBREATH)%2, t=u<1?u:2-u;
+ return t*t*(3-2*t)*2-1;}
+function bmHalo(g,x,y,p,c0){
+ var q=bmGlowOf(p), b=bmBreath(p), R=q.R*(1+.05*b), A=Math.min(1,q.a*(1+.08*b)), c=bmTone(c0,p), i, t, G;
+ /* its own night: a closing seat is not lit by the open one beside it */
+ var N=bmNight();
+ if(q.n){var D=Math.max(R*1.12,3.7);G=g.createRadialGradient(x,y,0,x,y,D);
+  G.addColorStop(0,'rgba('+N+','+q.n+')');G.addColorStop(.6,'rgba('+N+','+(.9*q.n).toFixed(3)+')');G.addColorStop(1,'rgba('+N+',0)');
+  g.beginPath();g.arc(x,y,D,0,BMTAU);g.fillStyle=G;g.fill();}
+ if(!R)return;
+ g.save();g.globalCompositeOperation='screen';G=g.createRadialGradient(x,y,0,x,y,R);
+ for(i=0;i<=26;i++){t=i/26;G.addColorStop(t,bmRgba(bmMix(c,[255,255,255],q.lift*Math.pow(1-t,2)),A*Math.pow(1-t*t,q.k)));}
+ g.beginPath();g.arc(x,y,R,0,BMTAU);g.fillStyle=G;g.fill();g.restore();}
+/* a blocked seat's light has gone, and its ring is shut inside a second one */
+function bmShut(p,on,px){var sh=on?bmGlowOf(p).sh:0;return sh?sh*(BM.phone?.85:1)*px:0;}
+function bmSeatRing(g,x,y,p,c0,px,hot,on){
+ var q=bmGlowOf(p), c=bmTone(c0,p), sh=bmShut(p,on,px), r=BMSEATR;
+ g.beginPath();g.arc(x,y,r+sh,0,BMTAU);g.fillStyle='rgba('+bmNight()+',.92)';g.fill();
+ g.beginPath();g.arc(x,y,r,0,BMTAU);g.strokeStyle=bmRgba(bmMix(c,[255,255,255],q.lift),q.l);g.lineWidth=q.w*px;g.stroke();
+ if(sh){g.beginPath();g.arc(x,y,r+sh,0,BMTAU);g.strokeStyle=bmRgba(c,q.l);g.lineWidth=1.4*px;g.stroke();}
+ if(hot){g.beginPath();g.arc(x,y,r+sh+4.5*px,0,BMTAU);g.strokeStyle='rgba(239,237,232,.9)';g.lineWidth=1.4*px;g.stroke();}}
+/* how far below its centre a seat's ring and mark reach, world units */
+function bmSeatFoot(p,px){return bmGlowKey(p)==='open'?BMSEATR+.35:BMSEATR+bmMarkRad()*1.62*px+.1;}
+/* the hairline flow thread, seat to seat up the spine */
+function bmThread(g,L,ox,px){
+ g.save();g.lineCap='round';g.lineWidth=1.2*px;
+ for(var i=1;i<L.length;i++){var a=L[i-1], b=L[i], y0=a.y+bmSeatFoot(a.pass,px), y1=b.y-BMSEATR-bmShut(b.pass,true,px)-.35;
+  if(y1<=y0)continue;
+  var G=g.createLinearGradient(0,y0,0,y1);
+  G.addColorStop(0,bmRgba(bmTone(bmSeatC(a.b),a.pass),.62));G.addColorStop(1,bmRgba(bmTone(bmSeatC(b.b),b.pass),.62));
+  g.beginPath();g.moveTo(ox,y0);g.lineTo(ox,y1);g.strokeStyle=G;g.stroke();}
+ g.restore();}
+/* THE STATE MARK, only where a seat is impaired: the app's own five shapes
+   (NERVE5GLYPH, ui/component.js) at the foot of its ring, on the spine line */
+var BMMARKP={};
+function bmStateMark(g,x,y,p,px,c){
+ var k=bmGlowKey(p); if(k==='open')return;
+ var R=bmMarkRad(), f=R*px/NV5R;
+ g.save();g.beginPath();g.arc(x,y,(R+1.7)*px,0,BMTAU);g.fillStyle='rgb('+bmNight()+')';g.fill();
+ g.translate(x-12*f,y-12*f);g.scale(f,f);g.lineWidth=1.7*px/f;g.lineCap='round';g.lineJoin='round';
+ g.strokeStyle=bmRgba(bmMix(c,[239,237,232],.62),1);g.stroke(BMMARKP[k]||(BMMARKP[k]=new Path2D(NERVE5GLYPH[k])));g.restore();}
+/* the seats' own heights, read once a frame */
+function bmSeatCol(){return BM.seatCol!==undefined?BM.seatCol:(BM.seatCol=bmFlowCol());}
+/* UNDER everything a person reads: the meridians, the halos and the nadis */
+function bmDrawFlow(g,vs){
+ if(!BM.bar)return;
+ BM.seatCol=undefined;
+ var ox=50+bmVX(BM.face==='back'?1:0);
+ bmTf(g);
+ if(BM.ov.on.mer)bmDrawMer(g);
+ if(BM.ov.on.flow&&BM.r&&!BM.r.unread){var L=bmSeatCol();
+  if(L)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){bmHalo(g,ox,m.y,m.pass,bmSeatC(m.b));});}
+ if(BM.ov.on.nadi)bmDrawNadi(g);
+ bmTf(g);}
+/* OVER the lines and the addresses, so no line crosses a seat's mark: the
+   thread, the seven rings and, where impaired, their marks */
+function bmDrawSeats(g){
+ if(!BM.bar||!BM.r||BM.r.unread)return;
+ var L=bmSeatCol(); if(!L)return;
+ var ox=50+bmVX(BM.face==='back'?1:0), px=1/BM.pa.cam.z, flow=!!BM.ov.on.flow;
+ bmTf(g);
+ if(flow)bmThread(g,L,ox,px);
+ L.forEach(function(m){
+  /* with Flow off the rings stay, at one even look that says nothing */
+  var p=flow?m.pass:.55;
+  bmSeatRing(g,ox,m.y,p,bmSeatC(m.b),px,BMHOTSEAT===m.k||PMPICK===m.k,flow);
+  var sb=PMBANDS.filter(function(b){return b.b===m.b;})[0], sf=sb?sonifyPulse('chakra:'+sb.k):0;
+  if(sf>0){g.beginPath();g.arc(ox,m.y,BMSEATR+3*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}});
+ if(flow)L.forEach(function(m){bmStateMark(g,ox,m.y+BMSEATR+bmMarkRad()*.56*px,m.pass,px,bmTone(bmSeatC(m.b),m.pass));});}
+/* the skull's own line stops at the crown's ring, and at the root's mark,
+   instead of running through them */
+function bmCrownMask(){
+ var P=BM.pan[0]; if(!P.vec||!BM.bar)return;
+ var L=(BM.r&&!BM.r.unread)?bmFlowCol():null, rt=L&&L.filter(function(m){return m.b==='Root';})[0];
+ var mark=rt&&BM.ov.on.flow&&bmGlowKey(rt.pass)!=='open', z=P.cam.z;
+ var key=[BM.face,L?1:0,mark?rt.pass.toFixed(2):'',z.toFixed(2)].join('|');
+ if(P.vec._mk===key)return; P.vec._mk=key;
+ var ox=BM.face==='back'?BMOX:0, old=P.sv.querySelector('mask'); if(old)old.remove();
+ if(!L){P.vec.parentNode.removeAttribute('mask');return;}
+ P.sv.insertAdjacentHTML('afterbegin','<mask id="bmcrown" maskUnits="userSpaceOnUse" x="'+(ox-10)+'" y="-10" width="120" height="120">'
+  +'<rect x="'+(ox-10)+'" y="-10" width="120" height="120" fill="#fff"/>'
+  +'<circle cx="'+(50+ox)+'" cy="'+PMYP.crown+'" r="2.35" fill="#000"/>'
+  +(mark?'<circle cx="'+(50+ox)+'" cy="'+(rt.y+BMSEATR+bmMarkRad()*.56/z).toFixed(2)+'" r="'+((bmMarkRad()+2.6)/z).toFixed(2)+'" fill="#000"/>':'')
+  +'</mask>');
+ P.vec.parentNode.setAttribute('mask','url(#bmcrown)');}
+
+/* ---------- the nadis, off the seats' own heights ---------- */
+/* Ida leaves the base on the person's left and pingala on the right. They
+   cross on sacral, solar, heart and throat, meet at the third eye and end at
+   the nostrils. An old yogic map, not anatomy. */
+var BMIDA=[176,200,226], BMPIN=[226,158,116], BMSUS=[239,237,232];
+function bmDrawNadi(g){
+ var L=bmSeatCol(); if(!L||L.length<7)return;
+ var back=BM.face==='back', px=1/BM.pa.cam.z, ox=50+bmVX(back?1:0), Y=L.map(function(m){return m.y;}).reverse();
+ /* front view: the person's left is the right of the picture */
+ var sgn=back?-1:1, amp=[2.6,2.8,3.9,3.9,2.7], nose=12.6;
+ var strand=function(s){var P=[],i,t;
+  for(i=0;i<5;i++){var y0=Y[i], y1=Y[i+1], d=(i%2?-1:1)*s;
+   for(t=0;t<=1.0001;t+=.05){var dd=i===0?Math.sin(Math.PI*(.18+.82*t)):Math.sin(Math.PI*t);P.push([ox+d*amp[i]*dd,y0+(y1-y0)*t]);}}
+  for(t=.1;t<=1.001;t+=.1)P.push([ox+s*(1.05*Math.sin(t*Math.PI*.62)),Y[5]+(nose-Y[5])*t]);
+  return P;};
+ var A=strand(sgn), B=strand(-sgn);
+ var path=function(P,a,b){g.beginPath();for(var i=a;i<=b;i++)g[i===a?'moveTo':'lineTo'](P[i][0],P[i][1]);};
+ g.lineCap='round';g.lineJoin='round';
+ if(BM.ov.on.flow){g.save();g.globalAlpha=.42;g.lineWidth=1.2*px;
+  path(A,0,A.length-1);g.strokeStyle=bmRgba(BMIDA,1);g.stroke();
+  path(B,0,B.length-1);g.strokeStyle=bmRgba(BMPIN,1);g.stroke();g.restore();return;}
+ /* sushumna */
+ var top=Y[6]-1.2, bot=Y[0]+2.4, sg=g.createLinearGradient(0,bot,0,top);
+ sg.addColorStop(0,bmRgba(BMSUS,0));sg.addColorStop(.06,bmRgba(BMSUS,.85));sg.addColorStop(.94,bmRgba(BMSUS,.85));sg.addColorStop(1,bmRgba(BMSUS,0));
+ g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=sg;g.lineWidth=1.5*px;g.stroke();
+ /* each crossing is woven: over, then under */
+ var n=21, draw=function(P,c,a,b){
+  path(P,a,b);g.strokeStyle=bmRgba([28,26,28],.85);g.lineWidth=5.5*px;g.lineCap='butt';g.stroke();
+  path(P,a,b);g.lineCap='round';g.strokeStyle=bmRgba(c,.13);g.lineWidth=7*px;g.stroke();
+  path(P,a,b);g.strokeStyle=bmRgba(c,.96);g.lineWidth=(BM.phone?1.7:2.2)*px;g.stroke();};
+ var last=A.length-1, cut=function(i){return i<=0?0:Math.min(last,i*n-n/2|0);};
+ for(var i=0;i<5;i++){var a=cut(i), b=i===4?last:cut(i+1);
+  if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}}
+
+/* ---------- the meridians ---------- */
+/* Drawn by hand: the trunk lines at the standard's own widths (nipple to
+   midline is four body inches) and the limb lines as shares of the limb the
+   outline gives. An old map of Chinese medicine, not anatomy. */
+var BMCUN=1.42, BMRUNS={}, BMMERP={};
+function bmRuns(v,y){
+ var key=v+':'+y.toFixed(1); if(BMRUNS[key])return BMRUNS[key];
+ var R=[], s=null;
+ for(var x=24;x<=50.01;x+=.2){var i=bmIn(BMG,v,x,y); if(i&&s==null)s=x; if(!i&&s!=null){R.push([s,x]);s=null;}}
+ if(s!=null)R.push([s,50]);
+ return (BMRUNS[key]=R);}
+function bmArmX(v,y,t){
+ var R=bmRuns(v,y); if(!R.length)return null;
+ var a=R[0][0], b=R[0][1];
+ if(y>=48){var h=R.filter(function(r){return r[1]<41&&r[0]<39;}); if(!h.length)return null; a=h[0][0];b=h[h.length-1][1];}
+ else if(b>44||y<30)b=Math.min(b,a+6.3);
+ return a+(b-a)*t;}
+function bmLegX(v,y,t){var R=bmRuns(v,y), r=R[R.length-1]; return r?r[0]+(Math.min(r[1],50)-r[0])*t:null;}
+function bmSideX(v,y,t){var R=bmRuns(v,y), r=R[R.length-1]; return r?r[0]+(50-r[0])*t:null;}
+/* each: trunk points [units from the midline in cun, y], then limb runs
+   {l:'arm'|'leg'|'side', t:[[y,share]..]} */
+var BMMER=[[
+ [{p:[[6,24.4],[6.6,24.2]]},{l:'arm',t:[[27,.42],[36,.34],[48,.26],[54,.12]]}],
+ [{p:[[5,29.6],[6.2,27.6],[7.6,27.2]]},{l:'arm',t:[[29,.62],[36,.54],[48,.50],[58.5,.56]]}],
+ [{l:'arm',t:[[28.6,.92],[36,.76],[48,.76],[57,.90]]}],
+ [{p:[[1.15,8.8],[1.5,12.2],[2.0,13.8],[1.5,16.6],[1.2,18.6],[4,20.6],[4,31.5],[2,34.2],[2,49.4],[3.2,52.4]]},{l:'leg',t:[[57,.42],[66,.36],[71,.30],[79,.36],[88,.44],[95.5,.40]]}],
+ [{p:[[6,24.6],[6,32.8],[4,37.6],[4,46.6],[3.4,50.4]]},{l:'leg',t:[[57,.72],[66,.78],[71,.80],[79,.76],[88,.74],[94.6,.70]]}],
+ [{p:[[4,32.4],[5.2,38.4],[2.6,45.6],[1.0,51.6]]},{l:'leg',t:[[57,.86],[66,.88],[71,.90],[79,.88],[88,.84],[94.8,.60]]}],
+ [{p:[[2,21.6],[2,32.4],[.5,35.2],[.5,50.6],[.6,53.0]]},{l:'leg',t:[[57.6,.96],[66,.96],[71,.97],[79,.97],[87,.94]]}]
+],[
+ [{p:[[3,18.2],[6,20.6]]},{l:'arm',t:[[23.6,.22],[30,.16],[36,.14],[48,.22],[54,.20]]}],
+ [{p:[[2.6,11.4],[2.6,15.4],[4,20.4],[7,22.0]]},{l:'arm',t:[[25,.42],[36,.46],[48,.50],[58,.54]]}],
+ [{p:[[2.2,17.4],[3.4,22.4],[6.4,25.0],[5.2,28.6]]},{l:'arm',t:[[28.8,.90],[36,.80],[48,.80],[57,.90]]}],
+ [{p:[[1.1,4.4],[1.3,14.2],[1.5,18.8],[1.5,48.6],[2.4,54.6]]},{l:'leg',t:[[58,.52],[71,.50],[79,.52],[88,.22],[96,.16]]}],
+ [{p:[[1.5,18.8],[3,22.4],[3,48.4],[3.4,54.4]]},{l:'leg',t:[[58,.50],[71,.50]]}],
+ [{p:[[2.6,9.2],[2.4,15.2],[4.6,20.2]]},{l:'side',t:[[31,.05],[39,.07],[46,.05],[53,.08]]},{l:'leg',t:[[57,.10],[71,.10],[79,.12],[88,.14],[95,.24]]}]
+]];
+function bmMerPts(v){
+ if(BMMERP[v])return BMMERP[v];
+ return (BMMERP[v]=BMMER[v].map(function(M){var P=[];
+  M.forEach(function(s){
+   if(s.p)s.p.forEach(function(q){P.push([50-q[0]*BMCUN,q[1]]);});
+   else s.t.forEach(function(q){var x=(s.l==='arm'?bmArmX:s.l==='leg'?bmLegX:bmSideX)(v,q[0],q[1]);if(x!=null)P.push([x,q[0]]);});});
+  return P;}));}
+function bmSmooth(g,P){
+ g.beginPath();g.moveTo(P[0][0],P[0][1]);
+ for(var i=0;i<P.length-1;i++){var a=P[Math.max(0,i-1)], b=P[i], c=P[i+1], d=P[Math.min(P.length-1,i+2)], t=1/6;
+  g.bezierCurveTo(b[0]+(c[0]-a[0])*t,b[1]+(c[1]-a[1])*t,c[0]-(d[0]-b[0])*t,c[1]-(d[1]-b[1])*t,c[0],c[1]);}}
+function bmDrawMer(g){
+ var v=BM.face==='back'?1:0, px=1/BM.pa.cam.z;
+ g.lineCap='round';
+ bmMerPts(v).forEach(function(m){[0,1].forEach(function(s){
+  var P=m.map(function(q){return [(s?100-q[0]:q[0])+bmVX(v),q[1]];});
+  bmSmooth(g,P);g.strokeStyle='rgba(142,190,168,.10)';g.lineWidth=5*px;g.stroke();
+  bmSmooth(g,P);g.strokeStyle='rgba(150,196,175,.72)';g.lineWidth=1.1*px;g.stroke();
+  [P[0],P[P.length-1]].forEach(function(e){g.beginPath();g.arc(e[0],e[1],.36,0,BMTAU);g.fillStyle='#262322';g.fill();
+   g.strokeStyle='rgba(170,212,192,.95)';g.lineWidth=1.1*px;g.stroke();});});});}
+
+try{window.__at&&window.__at('ui/bodyseats.js');}catch(e){}
 
 /* ============================================================
    THE ENERGY SHELF LEFT THE RAIL, 18 November. renderShelf drew the Flow ring,
@@ -94873,9 +95063,12 @@ function srcPersonBriefNow(who,userText,story){
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
  T(function(){var t=sumTalkStack();if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160;})[0];if(c)o.change=c.text;});
- T(function(){o.excerpts=srcHistoryEntries().slice(-3).reverse().map(function(e){return e&&e.text;}).filter(Boolean);});
- T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th)o.thread=th.p;});
- T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;
+ /* the past only when his words now touch it or he asks for it (srcBriefTouches) */
+ var past=srcBriefAsksPast(userText), near=function(t){return past||srcBriefTouches(userText,t);};
+ T(function(){o.excerpts=srcHistoryEntries().filter(function(e){return e&&e.text&&near(e.text);}).slice(-3).reverse().map(function(e){
+  var d=new Date(e.t); return {t:e.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});});
+ T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p))o.thread=th.p;});
+ T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;if(!l||!near(l.text))return;
   if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
  /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
  var skip=SRC_BRIEF_USED.slice(), prev=SRC_BRIEF_LAST;
@@ -94917,13 +95110,13 @@ function srcModelTopic(cur,plan,text,turn,who){
    if(ans==='no'){thrDecline(aw.pid,Date.now(),true); cur.hintTopic=''; return '';}
   }catch(e){}}
  /* A TOPIC IS NOT SPENT ON A TURN THAT ASKS NOTHING, 22 December: when the
-    reply before this one asked, the request carries ask:false (srcPrevAsked)
+    reply before this one asked, the request carries ask:false (srcNoAsk)
     and the model reacts and stops, so the dimension picked below was pushed
     to SRC_DK and never put to anyone, and a later turn then reported it as
     covered. No pick, no push, no hint. Once srcNext has nothing left the
     hint is empty too, so the server is never told "not told yet" about a
     thing the person already told. */
- if(srcPrevAsked(cur)){cur.hintTopic='';return '';}
+ if(srcNoAsk(cur)){cur.hintTopic='';return '';}
  var upset=act==='complain'||act==='correct'||SRC_TOPIC_UPSET.test(t.replace(/[‘’]/g,"'"))||
   (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t})));
  if(!upset){
@@ -94965,18 +95158,28 @@ function srcStockCut(line){
  var rest=t.slice(m[0].length).trim();
  if(!rest)return 'Go on.';
  return rest.charAt(0).toUpperCase()+rest.slice(1);}
-/* whether the reply before this one asked the person something, so the next
-   request tells the server to react and stop (ask:false) instead of closing
-   with a second question. Read off the thread, never off the model. */
-function srcPrevAsked(cur){
- for(var i=SRC_CHAT.length-1;i>=0;i--){var r=SRC_CHAT[i];
+/* WHEN THE TURN ASKS NOTHING (ask:false to the server). Until 22 December any
+   reply ending in "?" sent it, so most turns were told "do not ask a question",
+   the one where he said "Ask me questions that go deep" among them. Now: what
+   he last said about questions decides (stop, or ask me), and with nothing
+   said it takes two asking replies in a row. One question at a time is the
+   server's own line and is unchanged. Read off the thread, never off the model. */
+var SRC_STOP_ASK=/\b(stop (asking|with the questions|the questions)|(don'?t|do not|quit|no need to) ask(ing)? (me|questions|any|anything)|no more questions|too many questions)\b/i;
+var SRC_WANT_ASK=/\b(ask me\b|ask (some |more |better |deeper )?questions|ask better|keep asking|ask away|questions that go deep)/i;
+function srcNoAsk(cur){
+ for(var j=SRC_CHAT.length-1;j>=0;j--){var m=SRC_CHAT[j];
+  if(m.w!=='me')continue;
+  var t=String(m.t||'').replace(/[\u2018\u2019]/g,"'");
+  if(SRC_STOP_ASK.test(t))return true;
+  if(SRC_WANT_ASK.test(t))return false;}
+ var run=0;
+ for(var i=SRC_CHAT.length-1;i>=0&&run<2;i--){var r=SRC_CHAT[i];
   if(r.w!=='src'||r===cur)continue;
-  /* the greeting is a question too, but it answers nobody: his first story
-     is the answer it asked for, and the reply to it still gets its one
-     question, so a src row with no turn of his before it does not count */
-  if(!SRC_CHAT.slice(0,i).some(function(x){return x.w==='me';}))return false;
-  return /\?["'\u201d\u2019)]*\s*$/.test(String(r.q||''));}
- return false;}
+  /* the greeting is a question too, but it answers nobody */
+  if(!SRC_CHAT.slice(0,i).some(function(x){return x.w==='me';}))break;
+  if(!/\?["'\u201d\u2019)]*\s*$/.test(String(r.q||'')))break;
+  run++;}
+ return run>=2;}
 function srcModelAsk(cur,kind,turn,plan,tries){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
@@ -95047,7 +95250,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.briefText=ticket.brief?ticket.brief.text:'';
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcPrevAsked(cur),ticket.briefText):
+  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -96301,10 +96504,22 @@ function srcTurnTail(v){
  var was=srcSafe(ST_TEXT), short=v.split(/\s+/).length<=SRC_LEFTOVER_MAX;
  if(srcTurnJoin(v)){
   if(!was&&srcSafe(ST_TEXT)){srcModelInvalidate(); stRenderKeep();}
+  else srcTurnReask(v.split(/\s+/).length);
   return true;}
  /* the join refused, so a reply has landed: two stray words are still only
     noise, unless they are, or complete, the safety sentence */
  return short&&!srcSafe(v)&&!srcSafe(ST_TEXT+' '+v);}
+/* HALF A SENTENCE IS NOT ANSWERED, 22 December (technical director): a pause
+   split it, the first half had already gone to the model, and the rest was
+   saved and never sent. More than a stray word added to a turn still waiting
+   on its reply cancels that request and asks again with all of it. */
+function srcTurnReask(words){
+ var tk=SRC_MODEL.ticket, row=SRC_CHAT[SRC_CHAT.length-1];
+ if(!SRC_MODEL.pending||!tk||!row||row.w!=='src'||!row.mp||tk.key!==row.key||!tk.retry)return false;
+ row.mTail=(row.mTail||0)+words;
+ if(row.mTail<=SRC_LEFTOVER_MAX)return false;
+ srcModelInvalidate(); row.mCancelled=false; row.mTail=0;
+ return srcModelAsk(row,row.mk,tk.retry.turn,tk.retry.plan);}
 /* SEND, the typed door onto srcTurnCommit. */
 function srcChatSend(){
  var cin=document.getElementById('stcin'), v=String(cin?cin.value:SRC_CDRAFT).trim();
@@ -98635,13 +98850,17 @@ function stMic(){
  ST_REC.onaudiostart=function(){srcRecognitionEvent(rec,'audioCaptureStart');
   /* the hold stHush could not apply while permission was still being asked */
   if(rec!==ST_REC)return; ST_REC_AUDIO=true; if(ST_HUSH&&ST_REC_ON)stHushStop();};
- ST_REC.onspeechstart=function(){if(rec===ST_REC){speechEndEvent=null;if(!SRC_SPEECH_AT){SRC_SPEECH_AT=performance.now();SRC_SPEECH_MS=0;}}};
+ ST_REC.onsoundstart=function(){if(rec===ST_REC&&!ST_HUSH)ST_MIC_HEARD=true;};
+ ST_REC.onspeechstart=function(){if(rec===ST_REC){if(!ST_HUSH)ST_MIC_HEARD=true;speechEndEvent=null;if(!SRC_SPEECH_AT){SRC_SPEECH_AT=performance.now();SRC_SPEECH_MS=0;}}};
  ST_REC.onspeechend=function(){if(rec===ST_REC&&!ST_HUSH){speechEndEvent=performance.now();if(SRC_SPEECH_AT)SRC_SPEECH_MS=speechEndEvent-SRC_SPEECH_AT;}};
  /* THE APP'S OWN END OF A SENTENCE, 18 December, see ST_EARLY_MS: words
     the service has held as an interim, unchanged, for that long land as the
     turn without waiting on its final. Each index it took is kept with how
     many words it took (ST_REC_EARLY), so the late final adds only the words
     said after, and repeats nothing. */
+ /* words a restarted recogniser still had open: its new results start after
+    them, so they are carried (ST_CARRY) and go in front of what comes next */
+ var carry='', carryStray=false;
  var early=function(){
   if(rec!==ST_REC||ST_HUSH||!ST_WANT_LISTEN||!ST_REC_ON)return;
   var v=String(ST_LIVE||'').trim(); if(!v)return;
@@ -98659,7 +98878,8 @@ function stMic(){
      asked twice and the second answer began about 3 s after the first would
      have. Every index in the open interim already has a take, so these words
      are only the tail of that sentence. */
-  var stray=ST_LIVE_IDX.length>0&&ST_LIVE_IDX.every(function(x){return ST_REC_EARLY[x[0]]!=null;});
+  var stray=carryStray||(ST_LIVE_IDX.length>0&&ST_LIVE_IDX.every(function(x){return ST_REC_EARLY[x[0]]!=null;}));
+  carry=''; carryStray=false;
   ST_LIVE_IDX.forEach(function(x){ST_REC_EARLY[x[0]]=x[1];});
   ST_LIVE=''; ST_LIVE_IDX=[];
   if(!srcMicDoor(v))return;
@@ -98694,6 +98914,8 @@ function stMic(){
   if(live.trim()&&srcNodHeard(live)){live='';liveIdx=[];}
   if(late.trim()&&!srcNodHeard(late)&&srcMicDoor(late)&&!srcTurnTail(late))fin+=(fin?' ':'')+late;
   ST_LIVE_IDX=liveIdx;
+  if(carry&&fin.trim()){fin=carry+' '+fin.trim(); carry=''; carryStray=false;}
+  else if(carry&&live.trim())live=carry+' '+live.trim();
   if(live.trim()&&live!==ST_LIVE)ST_LAST_WORD_AT=performance.now();
   /* THE DOOR, 18 November: a result that is no words, or is Source AI's own
      line said back, is not a turn. It is marked done above so the browser's
@@ -98744,9 +98966,14 @@ function stMic(){
     the focus on nothing: measured, focusin on sttext, then this stRender,
     then focusout. The node is new after a render, so the focus and the caret
     are put back on the new one. */
- ST_REC.onend=function(){ if(rec!==ST_REC)return; speechEndEvent=null;ST_LIVE=''; ST_REC_ON=false; clearTimeout(ST_EARLY_T);
+ ST_REC.onend=function(){ if(rec!==ST_REC)return; speechEndEvent=null;
+  var open=ST_WANT_LISTEN&&!ST_HUSH?String(ST_LIVE||'').trim():'';
+  var openStray=ST_LIVE_IDX.length>0&&ST_LIVE_IDX.every(function(x){return ST_REC_EARLY[x[0]]!=null;});
+  ST_LIVE=''; ST_REC_ON=false; clearTimeout(ST_EARLY_T);
   if(ST_WANT_LISTEN&&ST_HUSH){ stRender(); return; }
-  if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm(); stRender(); return; }catch(err){} }
+  if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm();
+   if(open){ carry=open; carryStray=openStray; ST_LIVE=open; ST_EARLY_T=setTimeout(early,ST_EARLY_MS+ST_EARLY_OPEN_MS); }
+   stRender(); return; }catch(err){} }
   ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm();
   stRenderKeep();};
  ST_REC.onerror=function(e){var code=(e&&e.error)||'unknown';
@@ -98780,7 +99007,7 @@ function stMic(){
     a blank, never-greeted record and parked her the instant the render below
     ran, mid press, which is the one moment she should be on screen. */
  ST_HELLO_ON=true;
- ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentArm();
+ ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentDisarm(); stMicSilentArm();
  srcModelActivate();
  if(typeof authVoiceWarm==='function')try{Promise.resolve(authVoiceWarm()).catch(function(){});}catch(ignore){}
  stRender();
@@ -99824,16 +100051,24 @@ function stMicPermRead(){
    that cycle and inside the 18 November silent window ("When I click on
    talk and I haven't said anything... there should be no text on that
    screen"), which tests/talksilence.js holds for nine seconds. */
+/* IT COUNTS THE TIME THE MICROPHONE IS OPEN AND HEARS NOTHING AT ALL, 22
+   December. One timer from the press warned while the permission prompt was
+   up and through her own long line, and each browser restart re-armed it, so
+   a muted or wrong microphone never reached it. Time under a prompt, a hold
+   or a playing line is not counted, restarts keep the count, and any sound,
+   speech or word ends the watch. */
 var ST_MIC_HEARD=false, ST_MIC_SILENT_T=0, ST_MIC_SILENT_MS=15000;
 function stMicSilentArm(){
- ST_MIC_HEARD=false; clearTimeout(ST_MIC_SILENT_T);
- ST_MIC_SILENT_T=setTimeout(function(){
-  if(ST_LISTEN&&!ST_MIC_HEARD)
-   status('Still listening, nothing heard yet. If your browser asked to set up '
-    +'speech recognition (a one-time download), finish that first, then press '
-    +'Talk again. Typing works now.','fail');
- },ST_MIC_SILENT_MS);}
-function stMicSilentDisarm(){ clearTimeout(ST_MIC_SILENT_T); ST_MIC_SILENT_T=0; }
+ if(ST_MIC_SILENT_T)return;
+ var open=0; ST_MIC_HEARD=false;
+ ST_MIC_SILENT_T=setInterval(function(){
+  if(!ST_LISTEN||ST_MIC_HEARD||ST_HUSH||SRC_VOICE.el||ST_MIC_PERM==='prompt')return;
+  if((open+=500)<ST_MIC_SILENT_MS)return;
+  ST_MIC_HEARD=true;
+  status('Still listening, nothing heard yet. If your browser asked to set up '
+  +'speech recognition (a one-time download), finish that first, then press '
+  +'Talk again. Typing works now.','fail');},500);}
+function stMicSilentDisarm(){ clearInterval(ST_MIC_SILENT_T); ST_MIC_SILENT_T=0; }
 /* A RENDER FROM THE RECOGNISER KEEPS THE BOX'S FOCUS. stRender writes the
    whole Journal, so #sttext is a new node after it and the focus and caret
    stay with the old one. Lifted out of ST_REC.onend, where it went in on 3
@@ -99864,7 +100099,10 @@ function srcMicDoor(v){
     line says it back, and their saying it again is theirs (srcEcho) */
  var me='';
  for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='me'){me=SRC_CHAT[i].t||'';break;}
- if(line&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me))return false;
+ /* words that began well after her line ended (the hold, and as much again)
+    are his, whatever they repeat, 22 December */
+ var late=SRC_VOICE.endAt&&SRC_SPEECH_AT>SRC_VOICE.endAt+SRC_TAIL_MS*2;
+ if(line&&!late&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me))return false;
  /* THE HUB, 22 December (ui/hub.js): a request on its fixed list is answered
     there and is not a turn, so it never reaches the entry or the model */
  if(typeof hubTry==='function'&&hubTry(t))return false;
@@ -124367,8 +124605,9 @@ function envStagePaint(r){
  try{
   r=r||computeSeen();
   var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
-  var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2)].join('|'); if(key===ENVBG.key)return; ENVBG.key=key;
-  var o={w:w,h:h,cx:w/2,cy:h*370/764,cq:cq,dq:dq,chaos:'cq',on:1,dpr:dpr,step:6};
+  var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2),S.tab].join('|'); if(key===ENVBG.key)return; ENVBG.key=key;
+  /* the Body's figure is dead centre (owner approval 22 December), and its light is centred on it */
+  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:1,dpr:dpr,step:6};
   var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0);
   st.style.setProperty('--envimg','url('+cv.toDataURL('image/png')+')');
  }catch(e){ENVBG.key='';}}
@@ -139169,7 +139408,7 @@ function accPrivacy(){
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply, with your name taken out '
    +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
-   +'and short excerpts of your last three entries while Use my past entries is on. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. Feedback, dictation, the voice that reads '
+   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row
@@ -153375,5 +153614,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011945943"></div>
+<div id="eof" hidden data-len="011962930"></div>
 </body></html>
