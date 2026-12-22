@@ -398,7 +398,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     await p.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(300);
     const r1 = await p.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop());
-    ok(r1 && r1.q === REPLY, 'the model\'s own reply plays, not a canned line: ' + JSON.stringify(r1 && r1.q));
+    ok(r1 && r1.q === 'What\'s it like when your boss does that?', 'the model\'s own reply plays with its stock opener cut, not a canned line (22 Dec): ' + JSON.stringify(r1 && r1.q));
     ok(p.bodies.length >= 1 && typeof p.bodies[0].text === 'string', 'the model was asked');
     /* the sniffer's target is found once the person says how it lands, so the second turn carries it */
     await p.waitForFunction(() => !ST_HUSH && ST_REC_ON && !SRC_VOICE.el && !SRC_VOICE.tail, null, { timeout: 12000 }).catch(() => {});

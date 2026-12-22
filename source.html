@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5162 b3e36b58 2026-12-21 23:36"><head><meta charset="utf-8">
+<html lang="en" data-build="v5163 867e6710d 2026-12-22 00:29"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -92531,6 +92531,10 @@ var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page
  reasons:{},routes:{},quiet:[]};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
+/* how long the person's last spoken turn ran, first speech to last, in ms,
+   for the nod's long-turn rule (ui/srcnod.js). SRC_SPEECH_AT is cleared when
+   the turn lands. */
+var SRC_SPEECH_AT=0, SRC_SPEECH_MS=0;
 var SRC_TIMING={active:null,samples:[],recognition:[],n:0};
 var ST_REC_TIMING=null;
 /* Browser recognition events are service proxies, not physical microphone or
@@ -92991,6 +92995,37 @@ function srcModelTopic(cur,plan,text,turn,who){
     if(topic&&sp&&sp.kind==='who')topic=sp.words.toLowerCase()+': '+topic;}}}
  cur.hintTopic=topic?srcModelStrip(topic,who).text:'';
  return cur.hintTopic;}
+/* THE STOCK OPENER IS CUT IN CODE, 22 December. The owner's second recording
+   (AI director review): all six story replies had one shape, sympathy, then a
+   restatement, then a question, and four of them opened "Sounds frustrating",
+   "Sounds like" or "That's a relief" although the prompt bans "That sounds".
+   A prompt is a request and a model drifts from it, so the clause is cut here
+   where it can be held: a leading "That sounds ...", "Sounds ...", "That must
+   be ...", "I can see how ...", "I understand ..." or "I hear you ..." up to
+   its first comma, full stop or semicolon. Cut only when what is left is at
+   least three words, so a reply that is nothing but the stock clause is kept
+   whole rather than emptied, and never on the safety door. The new first
+   letter is capitalised; the rest of the punctuation is untouched. */
+var SRC_STOCK_OPEN=/^(?:that\s+sounds?|sounds?|that must be|i can see how|i understand|i hear you)\b[^,.;!?]*[,.;]\s*/i;
+function srcStockCut(line){
+ var t=String(line==null?'':line);
+ if(typeof stSafe==='function'&&stSafe())return t;
+ var m=SRC_STOCK_OPEN.exec(t); if(!m)return t;
+ var rest=t.slice(m[0].length).trim();
+ if(rest.split(/\s+/).filter(Boolean).length<3)return t;
+ return rest.charAt(0).toUpperCase()+rest.slice(1);}
+/* whether the reply before this one asked the person something, so the next
+   request tells the server to react and stop (ask:false) instead of closing
+   with a second question. Read off the thread, never off the model. */
+function srcPrevAsked(cur){
+ for(var i=SRC_CHAT.length-1;i>=0;i--){var r=SRC_CHAT[i];
+  if(r.w!=='src'||r===cur)continue;
+  /* the greeting is a question too, but it answers nobody: his first story
+     is the answer it asked for, and the reply to it still gets its one
+     question, so a src row with no turn of his before it does not count */
+  if(!SRC_CHAT.slice(0,i).some(function(x){return x.w==='me';}))return false;
+  return /\?["'\u201d\u2019)]*\s*$/.test(String(r.q||''));}
+ return false;}
 function srcModelAsk(cur,kind,turn,plan,tries){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
@@ -93047,7 +93082,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
   if(SRC_MODEL.claimsReady)ticket.claims={claimsRevision:SRC_TALK_CLAIMS_REVISION,turnId:'turn-'+mt+'-'+ticket.generation,evidence:evidence.ids};}
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint):
+  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcPrevAsked(cur)):
   authTalk(sent.text,kind,controller.signal,ticket.by);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -93102,7 +93137,7 @@ function srcModelLand(ticket,mt,r){
  if(r.ok&&!line){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
  var fctx=srcTalkCtx({kind:'friend'});
  if(line&&current){
-  var kept=srcFriendCut(line,fctx.text);
+  var kept=srcFriendCut(srcStockCut(line),fctx.text);
   if(kept&&!stSafe()&&srcLineOk(kept,fctx)){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    srcModelReason('accepted');}
@@ -96560,8 +96595,8 @@ function stMic(){
  ST_REC.onaudiostart=function(){srcRecognitionEvent(rec,'audioCaptureStart');
   /* the hold stHush could not apply while permission was still being asked */
   if(rec!==ST_REC)return; ST_REC_AUDIO=true; if(ST_HUSH&&ST_REC_ON)stHushStop();};
- ST_REC.onspeechstart=function(){if(rec===ST_REC)speechEndEvent=null;};
- ST_REC.onspeechend=function(){if(rec===ST_REC&&!ST_HUSH)speechEndEvent=performance.now();};
+ ST_REC.onspeechstart=function(){if(rec===ST_REC){speechEndEvent=null;if(!SRC_SPEECH_AT){SRC_SPEECH_AT=performance.now();SRC_SPEECH_MS=0;}}};
+ ST_REC.onspeechend=function(){if(rec===ST_REC&&!ST_HUSH){speechEndEvent=performance.now();if(SRC_SPEECH_AT)SRC_SPEECH_MS=speechEndEvent-SRC_SPEECH_AT;}};
  /* THE APP'S OWN END OF A SENTENCE, 18 December, see ST_EARLY_MS: words
     the service has held as an interim, unchanged, for that long land as the
     turn without waiting on its final. Each index it took is kept with how
@@ -96589,7 +96624,7 @@ function stMic(){
   ST_LIVE=''; ST_LIVE_IDX=[];
   if(!srcMicDoor(v))return;
   if(stray&&(v.split(/\s+/).length<=SRC_LEFTOVER_MAX||srcTurnJoin(v)))return;
-  var endpoint=speechEndEvent; speechEndEvent=null;
+  var endpoint=speechEndEvent; speechEndEvent=null; SRC_SPEECH_AT=0;
   var timing=srcTimingStart(endpoint); if(timing)timing.early=1;
   /* THE ACKNOWLEDGEMENT GOES FIRST, 19 December, speed: it used to wait for
      the turn to be saved and the page redrawn (measured 103 to 331 ms of a
@@ -96913,7 +96948,15 @@ if(typeof document!=='undefined'&&!SRC_TAP_ON){SRC_TAP_ON=true; document.addEven
 /* every line a press of Talk has spoken in this conversation, so the short
    lines are never the same one twice running; cleared with the entry */
 var SRC_SPOKEN=[];
-var SRC_BACK=['Still here.','Go on.','I’m here. Take your time.'];
+/* 'Still here.' is gone from this list, 22 December. The owner's second
+   recording: his first press said it and then took 4.8 s to ask the opener.
+   It answers a person who has already been talking, and a press before any
+   turn of his is a first turn. The opener itself ('Hey. What's going on?', a
+   fixed line in srcVoiceFixed, so a kept clip and no model call) is said by
+   srcWelcomeLine on the first press and is NOT repeated here: saying it a
+   second time is the 18 November defect, and tests/srcconvo.js section 5
+   holds that. */
+var SRC_BACK=['Go on.','I’m here. Take your time.'];
 function srcVoiceStop(keepNod){
  var audio=SRC_VOICE.el, url=SRC_VOICE.url, finish=SRC_VOICE.finish, dispose=SRC_VOICE.dispose;
  clearTimeout(SRC_VOICE.t);
@@ -97001,7 +97044,11 @@ function srcPeerVoiceStyle(ticket,text,o){
  o=o||{};
  if(o.welcome&&o.rest&&!o.force&&!o.historyGrant)return 'peer_brief';
  if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text||!String(text||'').trim())return 'frame';
- if(/^ask\|/.test(ticket.key||'')&&/\?$/.test(text))return 'peer_question';
+ /* A question reply is spoken in the peer style like every other reply,
+    22 December: peer_question was the old warm style, and a spoken question
+    in a different voice from the sentence before it is the robotic seam the
+    owner heard. */
+ if(/^ask\|/.test(ticket.key||'')&&/\?$/.test(text))return 'peer';
  var mark=String(ticket.sp||'');
  // Composed, vetted multi-clause replies carry a different exact marker.
  // Select delivery from that reply alone, never from an inferred feeling.
@@ -97910,17 +97957,19 @@ function srcNodHeard(t){
 /* '' when an acknowledgement may be said for this spoken turn, else why
    not, as a stable code. Read after the turn has landed, so venting, Move
    on and the safety door already reflect it. */
-/* ONE TURN IN THREE, 21 December: a nod after every turn, even at a twenty
-   second gap, is the canned beat the owner called robotic. Turns 2, 5 and 8
-   (his own turns already on the thread count 1, 4, 7), so it is deterministic
-   and a gate can hold it, and never right after he asked a question, where the
-   next sound he expects is the answer. */
+/* ONLY AFTER A LONG TURN, 22 December. One turn in three (21 December) was
+   still a beat on a schedule, and the owner's second recording heard a canned
+   "Okay." after short answers where a person says nothing. A nod now marks a
+   long stretch of telling: speech over 8 seconds or over 25 words. Never right
+   after he asked a question, where the next sound he expects is the answer. */
 function srcNodAskedQ(t){
  return /[?]/.test(t)||/^(?:what|why|how|when|where|who|whom|whose|which|can|could|do|does|did|will|would|should|shall|may|might|isn't|aren't|don't|doesn't|have|has|am|are|is)\b/i.test(String(t||'').trim());}
-function srcNodTurnOk(t){
+var SRC_NOD_LONG_MS=8000, SRC_NOD_LONG_WORDS=25;
+function srcNodTurnOk(t,ms){
  if(srcNodAskedQ(t))return false;
- var k=SRC_CHAT.filter(function(r){return r.w==='me';}).length;
- return k%3===1;}
+ var w=String(t||'').trim().split(/\s+/).filter(Boolean).length;
+ if(ms===undefined)ms=SRC_SPEECH_MS;
+ return w>SRC_NOD_LONG_WORDS||ms>SRC_NOD_LONG_MS;}
 function srcNodWhyNot(v){
  var t=String(v||'').trim();
  if(srcSafe(t)||stSafe())return 'safe';
@@ -134080,7 +134129,7 @@ function authTalk(text,kind,abortSignal,provider){
    recovery-1. The answer's own claims fields are handed back whole as raw, and
    srcClaimsVerdict (engine/qcheck.js) is the one place that reads them, so
    there is not a second, looser check of the same envelope here. */
-function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint){
+function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
@@ -134089,6 +134138,9 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint){
     turn, so the model's one open question is aimed at it. A hint, never a
     script: the server tells the model to use it only where it fits. */
  if(typeof hint==='string'&&hint.trim())b.hint=hint.trim().slice(0,160);
+ /* ask:false, 22 December: the reply before this one was a question, so this
+    one reacts and stops. An older server does not know the field and ignores it. */
+ if(noAsk===true)b.ask=false;
  if(revision&&claims)Object.assign(b,claims);
  return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
@@ -149256,5 +149308,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011652638"></div>
+<div id="eof" hidden data-len="011656172"></div>
 </body></html>

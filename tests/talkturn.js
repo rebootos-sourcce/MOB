@@ -131,19 +131,23 @@ const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t
     await p.cx.close();
   }
 
-  g('NOD · one turn in three, never after a question, and never cut');
+  g('NOD · only after a long turn, never after a question, and never cut');
   {
     const p = await open(browser);
     const r = await p.evaluate(() => {
-      const mk = (q) => { SRC_CHAT.length = 0; return q; };
-      const out = { by: [], q: null };
-      /* the rule on its own, over turn counts: clips are not needed for it */
-      for (let k = 0; k < 9; k++) { SRC_CHAT.length = 0; for (let i = 0; i < k; i++) SRC_CHAT.push({ w: 'me', t: 'a b c' }); out.by.push(typeof srcNodTurnOk === 'function' ? srcNodTurnOk('I keep thinking about my father') : null); }
-      SRC_CHAT.length = 0; for (let i = 0; i < 4; i++) SRC_CHAT.push({ w: 'me', t: 'a b c' });
-      out.q = typeof srcNodTurnOk === 'function' ? srcNodTurnOk('why does it keep happening to me') : null;
+      const out = { short: null, longWords: null, longMs: null, q: null, qLong: null };
+      const f = typeof srcNodTurnOk === 'function' ? srcNodTurnOk : () => null;
+      const LONG = Array.from({ length: 30 }, (_, i) => 'word' + i).join(' ');
+      out.short = f('I keep thinking about my father', 3000);
+      out.longWords = f(LONG, 3000);
+      out.longMs = f('I keep thinking about my father', 9000);
+      out.q = f('why does it keep happening to me', 3000);
+      out.qLong = f('why does it keep happening to me and ' + LONG, 12000);
       return out; });
-    ok(JSON.stringify(r.by) === JSON.stringify([false, true, false, false, true, false, false, true, false]), 'the nod is for turns 2, 5 and 8 of every nine: ' + JSON.stringify(r.by));
-    ok(r.q === false, 'and never for a turn that asks a question, even on its turn: ' + JSON.stringify(r.q));
+    ok(r.short === false, 'a short turn is not nodded at: ' + JSON.stringify(r));
+    ok(r.longWords === true, 'a turn of over 25 words is: ' + JSON.stringify(r.longWords));
+    ok(r.longMs === true, 'a turn over 8 seconds of speech is: ' + JSON.stringify(r.longMs));
+    ok(r.q === false && r.qLong === false, 'never after a question, however long: ' + JSON.stringify(r));
     await p.cx.close();
   }
   {

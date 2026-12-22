@@ -1527,7 +1527,7 @@ function authTalk(text,kind,abortSignal,provider){
    recovery-1. The answer's own claims fields are handed back whole as raw, and
    srcClaimsVerdict (engine/qcheck.js) is the one place that reads them, so
    there is not a second, looser check of the same envelope here. */
-function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint){
+function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
@@ -1536,6 +1536,9 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint){
     turn, so the model's one open question is aimed at it. A hint, never a
     script: the server tells the model to use it only where it fits. */
  if(typeof hint==='string'&&hint.trim())b.hint=hint.trim().slice(0,160);
+ /* ask:false, 22 December: the reply before this one was a question, so this
+    one reacts and stops. An older server does not know the field and ignores it. */
+ if(noAsk===true)b.ask=false;
  if(revision&&claims)Object.assign(b,claims);
  return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;

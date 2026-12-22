@@ -143,7 +143,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath(), args: ['--autoplay-policy=no-user-gesture-required'] });
   guardBrowser(browser);
   g('story loop: talk, sniff, imprints, release');
-  const REPLY = 'That sounds exhausting. What\'s it like when he does that?';
+  const REPLY = 'What\'s it like when he does that?';
   const mk = b => ({ version: 2, identityVersion: 'source-identity-1', conversationRevision: 'conversation-recovery-1', act: b.act,
     requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 50, text: REPLY, claims: [] });
   const p = await open(browser, { reply: { status: 200, body: mk } });
@@ -195,6 +195,54 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
   /* 21 December, the owner's rule is that the model answers every normal turn, and a long paragraph was
      seen answered by the device's own line. A real, ordinary 60 word story, the stubbed model: the
      request must leave and the model's line must be the one shown. */
+  g('reply shape: react-and-stop after a question, stock openers cut');
+  {
+    const replies = ['Sounds frustrating. What did he say back?', 'That must be a relief. He sounds proud of you.', 'I hear you. Okay.'];
+    let n = 0;
+    const mk2 = b => ({ version: 2, identityVersion: 'source-identity-1', conversationRevision: 'conversation-recovery-1', act: b.act,
+      requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 50, text: replies[Math.min(n++, replies.length - 1)], claims: [] });
+    const q = await open(browser, { reply: { status: 200, body: mk2 } });
+    await press(q); await q.waitForTimeout(300);
+    ok(await ready(q), 'a: the recording is live');
+    ok(await say(q, 'My boss is such a perfectionist and my dad used to do the same thing to me'), 'a: first story turn');
+    await q.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
+    await q.waitForTimeout(300);
+    const a1 = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop().q);
+    ok(a1 === 'What did he say back?', 'a: "Sounds frustrating." is cut and the question stays: ' + JSON.stringify(a1));
+    ok(q.bodies.length > 0 && q.bodies[0].ask === undefined, 'a: the first request does not carry ask: ' + JSON.stringify(q.bodies.map(b => b.ask)));
+    await q.waitForFunction(() => !ST_HUSH && ST_REC_ON && !SRC_VOICE.el && !SRC_VOICE.tail, null, { timeout: 12000 }).catch(() => {});
+    ok(await say(q, 'It makes me feel small and angry, I am so tired of it'), 'a: second turn, after a question');
+    await q.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
+    await q.waitForTimeout(300);
+    ok(q.bodies.length > 1 && q.bodies[1].ask === false, 'a: after a reply that asked, the next request says ask:false: ' + JSON.stringify(q.bodies.map(b => b.ask)));
+    const a2 = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop().q);
+    ok(a2 === 'He sounds proud of you.', 'a: "That must be a relief." is cut: ' + JSON.stringify(a2));
+    await q.waitForFunction(() => !ST_HUSH && ST_REC_ON && !SRC_VOICE.el && !SRC_VOICE.tail, null, { timeout: 12000 }).catch(() => {});
+    ok(await say(q, 'He said it was fine but not good enough and I just froze'), 'a: third turn, after a statement');
+    await q.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 8000 }).catch(() => {});
+    await q.waitForTimeout(300);
+    ok(q.bodies.length > 2 && q.bodies[2].ask === undefined, 'a: after a statement the request carries no ask field: ' + JSON.stringify(q.bodies.map(b => b.ask)));
+    const a3 = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop().q);
+    ok(a3 === 'I hear you. Okay.', 'a: a reply that would be left under 3 words is kept whole: ' + JSON.stringify(a3));
+    const cut = await q.evaluate(() => ({
+      a: srcStockCut('That sounds rough, but you did well today.'),
+      b: srcStockCut('I understand. You kept going anyway, which counts.'),
+      c: srcStockCut('Sounds like a lot.'),
+      d: srcStockCut('Tell me more.'),
+      e: srcStockCut('Sounds heavy. What happened next?') }));
+    ok(cut.a === 'But you did well today.' && cut.b === 'You kept going anyway, which counts.', 'a: stock clause removed, new first letter capitalised: ' + JSON.stringify(cut));
+    ok(cut.c === 'Sounds like a lot.' && cut.d === 'Tell me more.' && cut.e === 'What happened next?', 'a: nothing left means no cut, and plain lines pass: ' + JSON.stringify(cut));
+    await q.cx.close();
+  }
+  g('the first turn never says "Still here", and asks no model');
+  {
+    const q = await open(browser, { reply: { status: 502, body: { code: 'upstream' } } });
+    const back = await q.evaluate(() => ({ back: SRC_BACK.slice(), fixed: srcVoiceFixed('Hey. ' + SRC_OPEN), open: srcOpen() }));
+    ok(back.back.indexOf('Still here.') < 0, 'Still here is not a line a press can say: ' + JSON.stringify(back.back));
+    ok(back.fixed && /What\u2019s going on\?$/.test(back.open), 'the opener is a fixed, kept line: ' + JSON.stringify(back));
+    ok(q.bodies.length === 0, 'and it asked no model: ' + q.bodies.length);
+    await q.cx.close();
+  }
   g('a long paragraph still goes to the model');
   const LONG = 'So yesterday my boss called me into his office again and went through my report line by line, and he said it was fine but not good enough, the same way my dad used to go through my homework when I was a kid, and I just sat there nodding with my chest tight and my hands shaking, and then I went home and could not eat, and I keep thinking I will never be good enough for anyone.';
   const words = LONG.split(/\s+/).length;
