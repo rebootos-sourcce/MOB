@@ -9033,6 +9033,7 @@ function srcVoiceSkipLead(a,buf){
  }).catch(function(){});}
 function srcVoiceStreamMedia(result,deps){
  deps=deps||{};
+ if(result.format==='pcm'&&typeof authPcmMedia==='function')return authPcmMedia(result,deps);
  var ms=(deps.makeSource||function(){return new MediaSource();})();
  var url=(deps.makeUrl||function(x){return URL.createObjectURL(x);})(ms);
  var head=[],headN=0,out=null;
@@ -9454,7 +9455,7 @@ function stSrcSpeak(line,o){
      Release the previous hold and any newly allocated URL; a voice error
      must not strand the microphone or the caller's completion callback. */
   var url='', a, media=null;
-  try{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=new Audio(url);
+  try{if(r.stream){media=srcVoiceStreamMedia(r);url=media.url;}else url=URL.createObjectURL(r.blob);a=url?new Audio(url):new Audio();if(media&&media.srcObject){a.srcObject=media.srcObject;media.attach(a);}
    if(media)media.lead=function(buf){srcVoiceSkipLead(a,buf);};
    else if(r.blob&&r.blob.size<=600000&&r.blob.arrayBuffer)r.blob.arrayBuffer().then(function(buf){srcVoiceSkipLead(a,buf);},function(){});}
   catch(e){
