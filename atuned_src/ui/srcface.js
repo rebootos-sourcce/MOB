@@ -1498,6 +1498,8 @@
   ctx.globalAlpha=Math.min(1,0.45*bl); ctx.drawImage(B[1].c,0,0,w,h);
   ctx.globalAlpha=Math.min(1,0.56*bl); ctx.drawImage(B[2].c,0,0,w,h);
 
+  domeLay(cx,cy,breath,lensE);
+
   /* ---- resolved labels: drawn crisp, after the bloom, and kept inside the face ----
      The file placed each label off its point and pulled it in to the face's
      edge. Two seats resolved near the same angle stacked their labels; the
@@ -1619,6 +1621,8 @@
     pays one blit onto the face. Laid inside the lens's own clip, under every ring and dot, and faded out
     before the edge, so nothing of it can reach the page. Its turbulence keeps a floor, so a high CQ still
     has weather. No reading, no nebula, as with the fog; reduced motion holds it at its first frame. */
+ /* 30 percent down, 22 December, his words: "Drop the nebula intensity down by 30%." */
+ const NEB_K=.7;
  const NEB_G=96, NEB_M=192, NEBU={tx:null,prev:null,mix:null,cq:null};
  function nebBuild(){
   const g=NEB_G, h=g/2, col=EnvFX.params({cq:cqTo,dq:dqTo,chaos:'cq'}).col, m=(col[0]+col[1]+col[2])/3, tx=[];
@@ -1638,6 +1642,21 @@
  /* at the top of the scale the still fog is a wide bright bloom, and the two together would lift the black
     past what tests/storycq.js B9 holds; from CQ 75 up the still one steps back and the moving one carries it */
  const nebTop=()=>clamp((cqTo-75)/20,0,1), nebRoom=()=>NEBU.tx?1-.75*nebTop():1;
+ /* THE DOME OVER THE SEED OF LIFE, 22 December. The seed stays flat on its disk and never bends; a shallow
+    clear dome over it is seen only by its shading: a little shade on the side the light comes from, a soft
+    lift low on the other side in the centre's own colour, and a faint soft edge. No highlight and no black
+    ring, his words: "That black ring just needs to be a bit more transparent ... And then the highlight.
+    Let's turn that off." */
+ function domeLay(cx,cy,breath,a){
+  const r=COREPR*2*1.045; if(!(r>4)||!(a>0)) return; const g=ctx, box=q=>{ g.fillStyle=q; g.fillRect(cx-r,cy-r,2*r,2*r); };
+  g.save(); g.beginPath(); g.arc(cx,cy,r,0,TAU); g.clip(); g.globalCompositeOperation='source-over'; g.globalAlpha=a;
+  let q=g.createLinearGradient(cx-r*.6,cy-r*.8,cx+r*.5,cy+r*.7); q.addColorStop(0,'rgba(2,2,6,.30)'); q.addColorStop(.5,'rgba(2,2,6,.08)'); q.addColorStop(1,'rgba(2,2,6,0)'); box(q);
+  q=g.createRadialGradient(cx,cy,r*.62,cx,cy,r); q.addColorStop(0,'rgba(2,2,5,0)'); q.addColorStop(.75,'rgba(2,2,5,.12)'); q.addColorStop(1,'rgba(2,2,5,.20)'); box(q);
+  g.globalCompositeOperation='lighter';
+  const c=mixc(coreGoldKey.split(',').map(Number),[255,238,215],.2), k=.26+.04*breath+.14*actE*attC, lx0=cx-r*.30, ly0=cy-r*.36;
+  q=g.createRadialGradient(lx0,ly0,r*.70,lx0,ly0,r*1.42); q.addColorStop(0,`rgba(${c},0)`); q.addColorStop(.6,`rgba(${c},${k*.55})`); q.addColorStop(1,`rgba(${c},${k})`); box(q);
+  g.restore();
+ }
  function nebLay(cx,cy,t,a){
   if(!NEBU.tx) return; if(FOG.fade>=1) NEBU.prev=null;
   if(!NEBU.mix){ const c=document.createElement('canvas'); c.width=c.height=NEB_M; NEBU.mix=c.getContext('2d'); }
@@ -1645,7 +1664,7 @@
   g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-over'; g.clearRect(0,0,NEB_M,NEB_M); g.globalCompositeOperation='lighter';
   const lay=(tx,k)=>tx.forEach((c,q)=>{ g.setTransform(1,0,0,1,h,h); g.rotate(q?2-t*.026:t*.036); g.globalAlpha=k*(.80-.12*q)*(1+.15*Math.sin(t*.23+q*2)); g.drawImage(c,-h,-h,NEB_M,NEB_M); });
   if(NEBU.prev) lay(NEBU.prev,1-FOG.fade); lay(NEBU.tx,NEBU.prev?FOG.fade:1);
-  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*(1-.35*nebTop()); ctx.drawImage(g.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=NEB_K*a*(1-.35*nebTop()); ctx.drawImage(g.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
  }
  function fogSchedule(){
   if(FOG.pend) return; FOG.pend=true;
@@ -1706,7 +1725,8 @@
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
   rim:()=>({on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&CQ!=null&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
-  nebula:()=>({on:!!(NEBU.tx&&FOG.cv&&CQ!=null&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
+  dome:()=>({r:COREPR*2*1.045}),
+  nebula:()=>({k:NEB_K, on:!!(NEBU.tx&&FOG.cv&&CQ!=null&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
   state:()=>({word:stateWord,engaged,thinking,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,rm:RM,

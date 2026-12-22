@@ -5674,3 +5674,7 @@ both sides (`srcNoDoctor`, `talkNoDoctor`). A mention of the person's own doctor
 
 His words: "we'll keep the limit until somebody hits it and we need to react to it. Right now for the alpha, we don't
 need to give full unlimited." No code change.
+
+## 22 December: the dome over the seed of life goes in, without the black ring or the highlight
+
+The owner, on the eye light mock: "That black ring just needs to be a bit more transparent. Or if not transparent, just more like the edges of the left and right sides. And then the highlight. Let's turn that off. Drop the nebula intensity down by 30%. And then build it in." Read as the dark ring round the centre piece: the Story page has no side panels, so the left and right sides are the dome's own softer edges. `domeLay` and `NEB_K` in `ui/srcface.js`; `tests/storycq.js` B21 holds it. The seed of life stays flat and unchanged.
