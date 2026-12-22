@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5183 679945a29 2026-12-22 03:23"><head><meta charset="utf-8">
+<html lang="en" data-build="v5196 46d9007f2 2026-12-22 03:27"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -55710,24 +55710,10 @@ function srcModelMonth(ms){var d=new Date(ms); return d.getUTCFullYear()*12+d.ge
    device that has spent its month stops asking and says why, instead of
    sending a turn every time only to be refused. A new month is a new
    budget: what the device remembers about last month says nothing. */
-/* A STORED ZERO EXPIRES, AND ONE FROM BEFORE THIS BUILD IS NOT READ. The
-   device used to keep {month, left:0} until the month turned and never ask
-   the server again, so when the server's cap was raised (300 to 1200 per
-   device) everyone who had already hit the old one heard the stock lines
-   until 1 January, which is the robotic voice the owner reported. A zero
-   now holds for ten minutes (SRC_MODEL_ZERO_MS, stamped in `at`), then the
-   next turn is sent as the one probe: refused, it stores a fresh zero with
-   a new stamp; answered, the answer's own count replaces it. `v` is the
-   shape's version, so a zero written before the stamp existed carries no
-   `v` and is ignored outright. `now` is optional so a caller that only
-   asks about the month still gets the month's answer. */
-var SRC_MODEL_BUDGET_V=2, SRC_MODEL_ZERO_MS=600000;
-function srcModelCapped(b,month,now){
- if(!b||b.v!==SRC_MODEL_BUDGET_V||b.month!==month||typeof b.left!=='number'||b.left>0)return false;
- if(now==null)return true;
- return typeof b.at==='number'&&now-b.at>=0&&now-b.at<SRC_MODEL_ZERO_MS;}
-function srcModelBudget(month,left,at){
- return {v:SRC_MODEL_BUDGET_V, month:month, left:Math.max(0,Math.floor(+left||0)), at:at==null?0:+at};}
+function srcModelCapped(b,month){
+ return !!b&&b.month===month&&typeof b.left==='number'&&b.left<=0;}
+function srcModelBudget(month,left){
+ return {month:month, left:Math.max(0,Math.floor(+left||0))};}
 
 /* A YES IS A YES TO A NAMED COMPANY. The consent sentence names who receives
    the words (the server says, GET /v1/talk), and if the owner later moves to
@@ -55794,6 +55780,123 @@ function srcModelConsent(stored,by,enabled){
    its own). Answers true only on an unambiguous yes to both. */
 function srcModelConsentSession(stored,by,enabled){
  return srcModelConsent(stored,by,enabled)==='yes'&&!!stored&&!!stored.scopes&&stored.scopes.session===true;}
+
+/* THE PERSON BRIEF, 22 December, the owner (mayday): "Why is the intelligence
+   not hooked up to my data? Why can it not communicate to me about me?" The
+   model was handed the turn and a few lines and nothing of the person, so it
+   could only ask. This builds the brief the server's top level `brief` field
+   takes (reboot-os talk.js, a string of at most SRC_BRIEF_MAX characters),
+   rebuilt on every turn from what the page hands in, plain sentences and no
+   record, no journal text and no name: every string goes through
+   srcModelStrip first, the same strip the turn gets, so a name, an email, a
+   long number or an id shape is a bracket before it leaves.
+
+   o holds words the page already reads where it reads them, each optional:
+     cq (a whole number once every law is in, else null), band, laws (the
+     lowest, by name), feelings (heaviest first), places (seats, plain),
+     becoming, mask (a real pick only), releasing (avWhySay's sentence),
+     lastRelease, practice (the streak and today), ritual, stack, topic
+     (what the last entry was about, never its words), change (one this week).
+   The order below is the order they are kept in when the brief must be cut:
+   the tail goes first, so the CQ and the lowest laws are the last to leave.
+
+   skip is the list of keys the last reply already used. One remembered thing
+   per reply, ruled 22 December, never the same thing two turns running
+   unless he asks: a key in skip is left out, and the page passes none on a
+   turn where the person's own words name it again. srcBriefSaid reads which
+   keys a reply used, off the words each part carries, so the next turn can
+   skip them. Answers {text, parts:[{k,w,t}], chars} or null when nothing is
+   known, which is a blank profile: nothing is sent, and a blank profile is
+   never described. Pure. */
+var SRC_BRIEF_MAX=1200;
+/* a part cut at the last whole sentence that fits, else at a word, else not
+   at all: a half sentence is never sent as if it were a whole one */
+function srcModelFit(t,max){
+ t=String(t==null?'':t).replace(/\s+/g,' ').trim();
+ if(t.length<=max)return t;
+ var cut=t.slice(0,max), i=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('! '),cut.lastIndexOf('? '));
+ if(i>0)return cut.slice(0,i+1);
+ i=cut.lastIndexOf(' ');
+ return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
+var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
+var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','stack','change','topic'];
+/* 'recent' (the excerpts) is appended after these, below */
+function srcBriefList(a){
+ var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
+ return o.length<2?o.join(''):o.slice(0,-1).join(', ')+' and '+o[o.length-1];}
+/* an entry excerpt, cut at a word, no ellipsis, whitespace folded */
+function srcBriefCut(t,max){
+ t=String(t==null?'':t).replace(/\s+/g,' ').trim();
+ if(t.length<=max)return t;
+ var c=t.slice(0,max),i=c.lastIndexOf(' ');
+ return (i>0?c.slice(0,i):c).replace(/[\s,;:.]+$/,'');}
+function srcPersonBrief(o,who,skip){
+ o=o||{}; skip=Array.isArray(skip)?skip:[];
+ var cl=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text,max||200);};
+ var list=function(a,n){return (Array.isArray(a)?a:[]).map(function(x){return cl(x,60);}).filter(Boolean).slice(0,n);};
+ var laws=list(o.laws,3), feel=list(o.feelings,3), places=list(o.places,2), P={};
+ var band=cl(o.band,40);
+ if(typeof o.cq==='number'&&isFinite(o.cq)&&o.cq>=0&&o.cq<=100)
+  P.cq={w:[band].filter(Boolean),t:'Their CQ is '+Math.round(o.cq)+' of 100'+(band?', the band called '+band:'')+'.'};
+ else if(o.cq===null&&o.answering)P.cq={w:[],t:'They have not answered every law yet, so there is no CQ figure to speak of.'};
+ if(laws.length)P.laws={w:laws,t:'Lowest laws: '+laws.join(', ')+'.'};
+ if(feel.length||places.length)P.feel={w:feel.concat(places),
+  t:(feel.length?'Heaviest feelings: '+feel.join(', then ')+(places.length?', mostly at '+srcBriefList(places):''):'Most of the charge sits at '+srcBriefList(places))+'.'};
+ var be=cl(o.becoming,100).replace(/[.\s]+$/,''); if(be)P.avatar={w:[be],t:'Avatar: becoming '+be+'.'};
+ var mk=cl(o.mask,40); if(mk)P.mask={w:[mk],t:'The mask they wear most is '+mk+'.'};
+ var rl=cl(o.releasing,200); if(rl)P.rel={w:[],t:rl.replace(/^First, because /,'Their avatar releases first because ').replace(/\byour\b/g,'their').replace(/\byou tagged\b/g,'they tagged').replace(/\bwho you are\b/g,'who they are').replace(/[.\s]*$/,'.')};
+ var ls=cl(o.lastRelease,80); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
+ var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
+ var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
+ var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
+ var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
+ var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
+ /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
+    newest first, about 200 characters each, name taken out like everything
+    else, a held (safety) entry never. They go last and shrink first: when the
+    rest leaves less than the three need, each excerpt is cut shorter, then
+    the oldest drops, so the figures above them are never the cost. The page
+    hands none when the person said no to past entries. */
+ var ex=(Array.isArray(o.excerpts)?o.excerpts:[]).filter(function(t){
+   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
+ var parts=[], used=SRC_BRIEF_LEAD.length;
+ SRC_BRIEF_ORDER.forEach(function(k){
+  if(!P[k]||skip.indexOf(k)>=0)return;
+  var t=P[k].t;
+  if(used+1+t.length>SRC_BRIEF_MAX)return;
+  used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
+ if(ex.length&&skip.indexOf('recent')<0){
+  var head=' Their latest entries, newest first, in their own words: ', left=SRC_BRIEF_MAX-used-head.length-1;
+  for(var n=ex.length;n>0;n--){
+   var each=Math.min(200,Math.floor((left-(n-1)*3)/n)-2);
+   if(each<40)continue;
+   var q=ex.slice(0,n).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,each)+'\u201d';}).filter(function(x){return x.length>2;});
+   if(!q.length)break;
+   var tx=head.trim()+' '+q.join(' ');
+   parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
+ if(!parts.length)return null;
+ return {text:SRC_BRIEF_LEAD+' '+parts.map(function(x){return x.t;}).join(' '), parts:parts, chars:used};}
+/* which parts a reply used: a part is used when the reply says one of its own
+   words (a law, a feeling, a mask, a topic). A part with no words of its own
+   (the CQ, the practice) is read by its figure or its leading noun. */
+function srcBriefSaid(line,brief){
+ var l=' '+String(line==null?'':line).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ')+' ';
+ var lead={cq:'cq',practice:'practice',stack:'archetype',change:'this week',rel:'releasing'};
+ return ((brief&&brief.parts)||[]).filter(function(x){
+  var hit=x.w.some(function(w){var n=w.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ').trim(); return n&&l.indexOf(' '+n+' ')>=0;});
+  return hit||(lead[x.k]&&l.indexOf(' '+lead[x.k]+' ')>=0);}).map(function(x){return x.k;});}
+/* A NUMBER OR A DAY THE REPLY SAYS MUST BE IN THE BRIEF OR IN THE PERSON'S OWN
+   WORDS, 22 December. A model told a person's CQ and last release will round,
+   guess a weekday or invent a count; "You let go of shame on Tuesday" is true
+   only if Tuesday is in what it was shown. Every digit run and every weekday
+   name in the reply is looked up in the brief and the turn text; one that is in
+   neither holds the line. Pure; true when the line may stand. */
+var SRC_DAYS=/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|yesterday|last (?:week|month|night))\b/gi;
+function srcBriefGround(line,brief,said){
+ var l=String(line==null?'':line), src=(String(brief||'')+' '+String(said||'')).toLowerCase();
+ var nums=l.match(/\d+/g)||[], days=(l.match(SRC_DAYS)||[]).map(function(x){return x.toLowerCase();});
+ return nums.every(function(n){return new RegExp('(^|\\D)'+n+'(\\D|$)').test(src);})&&
+  days.every(function(d){return src.indexOf(d)>=0;});}
 
 /* A REPLY, OR NOT. Trimmed; the quotation marks a model sometimes wraps its
    answer in come off; a dash used as punctuation becomes a comma, since this
@@ -62304,7 +62407,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
@@ -66708,6 +66811,123 @@ if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{lexSweep:lexSweep, lexDue:lexDue, lexBehind:lexBehind, lexBandsKey:lexBandsKey});}
 
 try{window.__at&&window.__at('engine/relex.js');}catch(e){}
+/* ============================================================
+   THE HUB'S EARS, 22 December. The owner's vision, his words: "If I never
+   went to any other screen, I could run a release from here, a quick
+   release... from my story dashboard I should be able to control
+   everything in the entire system." CQ is the hub, and CQ never acts by
+   itself. This file is the only thing that decides what a person's words
+   ask for: a fixed list of intents, matched by a deterministic rule, with
+   no model in the path. ui/hub.js runs the action; CQ then speaks a canned
+   line about what happened.
+
+   WHY A MATCHER AND NOT THE MODEL. The model's reply took 1.7 to 2.0
+   seconds on its own (ui/srcnod.js measured it) and a model that decides
+   to act is a model that can act on a sentence it misread. A fixed list
+   answers at once, answers the same way every time, and cannot do a thing
+   that is not on the list. The words that reach it are the ones that
+   already passed the door (srcMicDoor), so a safety sentence never gets
+   here.
+
+   WHY IT IS STRICT. A person tells Source AI a story in the same breath
+   they might ask it for something, and a story that happens to contain the
+   word release must stay a story. So every pattern is anchored at the
+   start of the turn once the fillers are stripped ("can you", "let us",
+   "I want to"), a turn over sixteen words is never a command, and a
+   sentence that goes on to say what is wrong with a thing ("quick release
+   is broken") is not a request for it. The cost is that an odd phrasing
+   falls through to the ordinary conversation, which is the safe way to
+   miss.
+
+   THE YES IS NOT AN INTENT UNTIL SOMETHING IS STAGED. ctx.staged says a
+   release is waiting for its Begin. Only then is a bare yes, go or begin
+   read as the answer, and the intent is named confirm. With nothing
+   staged those words are ordinary speech and return null, so a stray "go"
+   in a story can never start anything.
+
+   No browser. hostfree.py holds it.
+   ============================================================ */
+var HUB_MAX_WORDS=16;
+/* the words a person puts in front of a request, taken off until none is left */
+var HUB_FILLER=/^(?:hey|ok|okay|so|um|uh|well|and|then|now|please|cq|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
+/* the surfaces a person may ask to be shown, by the word they use. The value
+   is a name ui/hub.js turns into TAB, so this file never reads the host. */
+var HUB_SURFACE={body:'body','body map':'body',field:'field',compass:'compass',ritual:'ritual',rituals:'ritual',
+ practice:'ritual',practices:'ritual',avatar:'avatar',summary:'summary',story:'story',dashboard:'story',home:'story',
+ imprint:'imprints',imprints:'imprints',masks:'masks'};
+function hubNorm(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'")
+  .replace(/\b(what|how|who|where|that|there|it|let)'s\b/g,function(m,w){return w==='let'?'let us':w+' is';})
+  .replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+ var again=true;
+ while(again){again=false; var m=HUB_FILLER.exec(t); if(m){t=t.slice(m[0].length); again=true;}}
+ return t;}
+/* THE YES STARTS IT, ruled 22 December, his words: "when you're ready, let's
+   start on your yes." There is no separate Begin step: a clear yes while a
+   release is staged runs it. Ready, I am ready and a bare okay are yeses here
+   and only here, because a release is waiting on them. */
+var HUB_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|ready|i am ready|i'm ready|im ready|go|begin|start|go ahead|do it|start it|begin it|go on)(?: (?:please|now|begin|start|go|do it|ready))?$/;
+var HUB_NO=/^(?:no|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
+var HUB_QR1=/^(?:(?:do|run|start|begin|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?quick release\b\s*(.*)$/;
+var HUB_QR2=/^(?:do|run|start|begin|open|make|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;
+var HUB_QR_NOT=/^(?:is|was|isn't|doesn't|does|did|won't|keeps|has|had|didn't|never|always|broke|broken)\b/;
+var HUB_AVATAR=/^(?:how is|how are|what is|tell me about|check on|check in on|update me on|give me an update on|where is|status of)\s+my avatar(?:\s+(?:doing|going|today|now|right now|at))*$/;
+var HUB_HEAVY=[
+ /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top)(?:\s+(?:thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
+ /^(?:what is|which is)\s+(?:weighing|sitting|pressing|heaviest)(?:\s+(?:on me|in me|on|for me))?(?:\s+(?:the )?(?:most|heaviest|hardest))?(?:\s+(?:right now|now|today))?$/,
+ /^(?:what is|which is)\s+(?:carrying|holding)\s+the\s+most(?:\s+charge)?(?:\s+(?:right now|now|today|in me))?$/,
+ /^(?:what is|which is)\s+(?:my\s+)?(?:most|heaviest)\s+(?:charged|loaded|weight|load)(?:\s+(?:thing|one|pattern|address))?$/];
+var HUB_CHANGED=[
+ /^(?:what|anything)\s+(?:has\s+|have\s+)?(?:changed|moved|shifted|is new|is different|is going on)(?:\s+(?:for me|with me|in me|on me))?(?:\s+(?:this|over the|in the|the|since)\s+(?:past\s+|last\s+)?(?:week|few days|days|month|lately))?$/,
+ /^(?:what is|anything)\s+new(?:\s+(?:this|over the|in the|the)\s+(?:past\s+)?(?:week|few days|days|month))?$/,
+ /^(?:how was|how is|how has)\s+(?:my|the)\s+(?:week|month|few days)(?:\s+(?:been|gone|going))?$/,
+ /^(?:catch me up|bring me up to date|update me|give me an update|what did i miss|what have i missed)(?:\s+(?:on this week|this week|on the week))?$/];
+var HUB_SHOW=/^(?:show|take|bring up|bring|open|go to|pull up|switch to|jump to|let me see|can i see|i want to see|see)(?:\s+me)?(?:\s+to)?\s+(?:the |my )?(body map|body|field|compass|rituals?|practices?|avatar|summary|story|dashboard|home|imprints?|masks)(?:\s+(?:page|tab|screen|view))?$/;
+var HUB_RITUAL=[
+ /^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
+ /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
+ /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/];
+/* ctx is {staged:boolean}. Returns null for anything that is not a request on
+   the list, or {intent, arg}. arg is the story a quick release names, the
+   surface a show names, and nothing else. */
+function hubIntent(text,ctx){
+ ctx=ctx||{};
+ var t=hubNorm(text); if(!t)return null;
+ if(t.split(' ').length>HUB_MAX_WORDS)return null;
+ if(ctx.staged){
+  if(HUB_YES.test(t))return {intent:'confirm',arg:''};
+  if(HUB_NO.test(t))return {intent:'decline',arg:''};}
+ var m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
+ if(m){
+  var rest=String(m[1]||'').trim();
+  if(HUB_QR_NOT.test(rest))return null;
+  rest=rest.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'')
+   .replace(/\s+(?:please|now|today)$/,'').trim();
+  return {intent:'qr',arg:rest};}
+ if(HUB_AVATAR.test(t))return {intent:'avatar',arg:''};
+ var i;
+ for(i=0;i<HUB_HEAVY.length;i++)if(HUB_HEAVY[i].test(t))return {intent:'heaviest',arg:''};
+ for(i=0;i<HUB_CHANGED.length;i++)if(HUB_CHANGED[i].test(t))return {intent:'changed',arg:''};
+ var s=HUB_SHOW.exec(t);
+ if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
+ for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
+ return null;}
+/* the feeling names a staged release is about, said as a person would: "fear",
+   "fear and shame", "fear, shame and guilt". names is a list of strings. */
+function hubJoin(names){
+ var a=[]; (names||[]).forEach(function(n){n=String(n||'').trim().toLowerCase(); if(n&&a.indexOf(n)<0)a.push(n);});
+ if(a.length<2)return a.join('');
+ return a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+/* the words of a story hint that can find an entry: the content words, with
+   the filler a person says around a story ("the boss thing") taken out */
+var HUB_STOP=/^(?:the|a|an|my|that|this|thing|things|story|stories|one|issue|stuff|situation|whole|with|and|about|on|of|it|me|i|from|at|in|to|is|was|there|thing)$/;
+function hubWords(hint){
+ return String(hint||'').toLowerCase().replace(/[^a-z0-9' ]+/g,' ').split(/\s+/)
+  .filter(function(w){return w.length>1&&!HUB_STOP.test(w);});}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE});}
+
+try{window.__at&&window.__at('engine/hubintent.js');}catch(e){}
 
 /* ============================================================
    THE COMBINED PILL AND RING.
@@ -92731,7 +92951,7 @@ function srcChatNote(cur){
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
- generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false,
+ generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false, briefReady:false,
  reasons:{},routes:{},quiet:[]};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
@@ -92901,7 +93121,7 @@ function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SR
 function srcModelStored(){return SRC_MODEL.page||srcModelDefaultGrant(SRC_MODEL.by)||null;}
 function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
 function srcModelCappedNow(){
- return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()),Date.now());}
+ return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()));}
 function srcModelTell(k,line,why){
  if(SRC_MODEL.told[k])return; SRC_MODEL.told[k]=1;
  /* A FRIEND DOES NOT PRINT ITS PLUMBING, 21 December, the owner's order
@@ -92968,7 +93188,7 @@ function srcModelProbe(force){
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
   SRC_MODEL.v2ready=!!r.v2ready;
-   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;
+   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.briefReady=!!r.briefReady;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -93168,6 +93388,58 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
 var SRC_FRIEND_NEUTRAL='Tell me more.';
+/* THE NEUTRAL LINE, FROM WHAT IS KNOWN, 22 December (AI director). "Tell me
+   more." was the line every held reply fell back to, and a person whose reply
+   was held heard the same four words the model had just been refused for. When
+   the brief names a heaviest feeling, or the sniffer's hint names a topic with
+   no name in it, the line is built from that and still read through the same
+   door (srcLineOk); with neither, or if the built line does not pass, it is
+   the old one. */
+function srcFriendNeutral(ticket,ctx){
+ var f=ticket&&ticket.brief&&ticket.brief.parts.filter(function(x){return x.k==='feel';})[0], w=f&&f.w&&f.w[0];
+ var h=ticket&&ticket.hint, line='';
+ if(w)line='What\u2019s been going on with the '+w.toLowerCase()+'?';
+ else if(h&&h.indexOf(':')<0&&h.indexOf('[')<0)line='Tell me about '+h+'.';
+ return line&&srcLineOk(line,ctx)?line:SRC_FRIEND_NEUTRAL;}
+/* WHAT THE MODEL KNOWS OF THE PERSON, 22 December, the owner (mayday). Read
+   where the rest of the app reads each thing, one place each, every read in its
+   own try so one that fails drops its sentence and never the turn. Nothing is
+   built for a blank profile (r.unread) or the safety door; a worked example
+   is read and never written, so a demonstration can be talked with. And the entries' topic only while srcHistoryEntries answers,
+   which is empty on the person's own no to past entries. Words only reach the
+   server through srcPersonBrief (engine/srcmodel.js), name taken out. */
+var SRC_BRIEF_LAST=null, SRC_BRIEF_USED=[];
+function srcPersonBriefNow(who,userText){
+ var r=null,o={};
+ try{r=compute();}catch(e){return null;}
+ if(!r||r.unread||(typeof stSafe==='function'&&stSafe()))return null;
+ var T=function(f){try{f();}catch(e){}}, seat=function(b){return (typeof AV_THE==='object'&&AV_THE[b])||'';};
+ T(function(){var v=cqFigure(r);o.cq=v;o.answering=v===null;if(v!==null&&r.tier)o.band=r.tier;});
+ T(function(){o.laws=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(a)-lawNow(b);}).slice(0,3);});
+ T(function(){o.feelings=Object.keys(S.charge||{}).filter(function(k){return S.charge[k]>0;}).sort(function(a,b){return S.charge[b]-S.charge[a];}).slice(0,3);});
+ T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0;}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
+ T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
+ /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
+ T(function(){var v=CURP.ui&&CURP.ui.chmask;if(MASKS_READ.some(function(m){return m.nm===v;}))o.mask=v;});
+ T(function(){var q=avQueueAll()[0];if(q)o.releasing=avWhySay(avWhyNow(q));});
+ T(function(){var rows=(rcptRead().rows||[]).filter(function(x){return x&&!x.undone&&x.t;}),x=rows[rows.length-1];
+  if(!x)return; var d=Math.floor((Date.now()-new Date(x.t).getTime())/864e5), n=BY[x.addr];
+  var when=d<=0?'today':d===1?'yesterday':d<7?new Date(x.t).toLocaleDateString('en-US',{weekday:'long'}):'more than a week ago';
+  o.lastRelease=when+(n&&n.k?', '+avTagNm(n.k).toLowerCase():'');});
+ T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
+  o.practice=(k.run===1?'one day so far':k.run+' days running')+', today '+(k.last===k.today?'done':'not done');});
+ T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
+ T(function(){var t=sumTalkStack();if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
+ T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160;})[0];if(c)o.change=c.text;});
+ T(function(){o.excerpts=srcHistoryEntries().slice(-3).reverse().map(function(e){return e&&e.text;}).filter(Boolean);});
+ T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;
+  if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
+ /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
+ var skip=SRC_BRIEF_USED.slice(), prev=SRC_BRIEF_LAST;
+ SRC_BRIEF_LAST=srcPersonBrief(o,who,[]);
+ if(skip.length&&prev){var again=srcBriefSaid(userText,prev)||[];skip=skip.filter(function(k){return again.indexOf(k)<0;});
+  if(/\b(again|remind me|what do you know|you said)\b/i.test(String(userText||'')))skip=[];}
+ return skip.length?srcPersonBrief(o,who,skip):SRC_BRIEF_LAST;}
 /* THE HINT IS A TOPIC, NOT A SENTENCE, 21 December. The owner's recording of
    a spoken conversation: on 3 of 7 turns the model was handed the app's own
    line, "What did you do?", and said it, including straight after the
@@ -93304,10 +93576,16 @@ function srcModelAsk(cur,kind,turn,plan,tries){
      local counters, so it is unique for as long as an answer could still
      land and says nothing about who asked. */
   if(SRC_MODEL.claimsReady)ticket.claims={claimsRevision:SRC_TALK_CLAIMS_REVISION,turnId:'turn-'+mt+'-'+ticket.generation,evidence:evidence.ids};}
+ /* THE PERSON BRIEF, only on a server that names it, under the session yes,
+    rebuilt this turn. None on a blank profile, an example or the safety door. */
+ ticket.brief=null;
+ if(SRC_MODEL.briefReady&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by)){
+  try{ticket.brief=srcPersonBriefNow(who,sent.text);}catch(e){ticket.brief=null;}}
+ ticket.briefText=ticket.brief?ticket.brief.text:'';
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcPrevAsked(cur)):
-  authTalk(sent.text,kind,controller.signal,ticket.by);
+  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcPrevAsked(cur),ticket.briefText):
+  authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
  if(recovery&&useV2&&ST_WANT_LISTEN&&!STV.typed&&!srcVoiceWhyNot())
@@ -93339,8 +93617,8 @@ function srcModelLand(ticket,mt,r){
     old bound: later turns are cut to it before they go (srcModelAsk) */
  if(!r.ok&&SRC_MODEL_WIRE>600&&String(ticket.sent||'').length>600&&!/^(?:cap|off|provider-changed|cancelled|timeout|net)$/.test(r.code||''))SRC_MODEL_WIRE=600;
  if(!r.ok)srcModelReason(r.code==='invalid_schema'?'invalid_schema':r.code==='cap'?'cap':fail.k);
- if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left,Date.now()));
- if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0,Date.now())); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
+ if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
+ if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
  else if(!r.ok&&r.code==='off'){SRC_MODEL.on=false;SRC_MODEL.state='configured-off';srcModelTell('off',SRC_MODEL_SAY.off);}
  else if(!r.ok&&r.code==='provider-changed'){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
@@ -93363,10 +93641,16 @@ function srcModelLand(ticket,mt,r){
  var line=r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(r.ok&&!line){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
  var fctx=srcTalkCtx({kind:'friend'});
+ /* the brief is what the model was shown, so it is what a true personal line
+    may rest on: "You let go of shame on Tuesday" was cut by srcFriendCut and
+    turned into the neutral line because Tuesday and shame were in no entry.
+    A number or a day in neither the brief nor his words still holds it. */
+ if(ticket.briefText)fctx.text+='\n'+ticket.briefText;
  if(line&&current){
   var kept=srcFriendCut(srcStockCut(line),fctx.text);
-  if(kept&&!stSafe()&&srcLineOk(kept,fctx)){
+  if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,'',fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
+   if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
    srcModelReason('accepted');}
   else{
    srcModelReason('safety_hold'); srcModelTell('held',SRC_MODEL_SAY.held);
@@ -93375,7 +93659,7 @@ function srcModelLand(ticket,mt,r){
       the one neutral line that stands anyway when the second reply is held
       too. The neutral line plays at once now. ticket.tries and retry are
       still carried, nothing else reads them. */
-   row.tq=row.q; row.q=SRC_FRIEND_NEUTRAL; row.mq=SRC_FRIEND_NEUTRAL; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
+   row.tq=row.q; var nl=srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
  if(!current)return;
  srcTimingMark('lineChecked',ticket.timing);
  if(row.q)srcTimingMark('approvedText',ticket.timing);
@@ -94560,6 +94844,8 @@ function srcTurnTail(v){
 /* SEND, the typed door onto srcTurnCommit. */
 function srcChatSend(){
  var cin=document.getElementById('stcin'), v=String(cin?cin.value:SRC_CDRAFT).trim();
+ /* the hub answers a typed request through the same door as a spoken one */
+ if(v&&!srcSafe(v)&&typeof hubTry==='function'&&hubTry(v)){SRC_CDRAFT=''; SRC_CPRESS=false; if(cin){cin.value=''; cin.focus();} return true;}
  if(v&&!srcSafe(v))srcModelActivate();
  if(!srcTurnCommit(v))return false;
  SRC_CDRAFT=''; SRC_CPRESS=false; if(cin){cin.value=''; cin.focus();}
@@ -98039,6 +98325,9 @@ function srcMicDoor(v){
  var me='';
  for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='me'){me=SRC_CHAT[i].t||'';break;}
  if(line&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me))return false;
+ /* THE HUB, 22 December (ui/hub.js): a request on its fixed list is answered
+    there and is not a turn, so it never reaches the entry or the model */
+ if(typeof hubTry==='function'&&hubTry(t))return false;
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
@@ -110807,6 +111096,8 @@ function relLvStart(){
 /* ONE FINAL. Room noise and the narrator's echo are answered with nothing;
    a faint word says so; pause pauses; heavy or hit marks one line, once. */
 function relLvHeard(text,conf){
+ /* the hub's question, "Start?", is answered here when Voice is on (ui/hub.js) */
+ if(typeof hubRelHeard==='function'&&hubRelHeard(text,conf))return;
  var c=REL_LV.cur, p=REL_LV.prev;
  var h=relLineHear(text,conf,[c&&c.text,p&&p.text]);
  /* NOT A MARK, MAYBE A DIRECTION. heavy, hit, pause and stop are the engine's
@@ -117837,6 +118128,189 @@ function ritCss(){
  document.head.appendChild(st);}
 
 try{window.__at&&window.__at('ui/ritual.js');}catch(e){}
+/* ============================================================
+   THE HUB, 22 December. CQ on the Story dashboard runs the product, and CQ
+   never acts by itself: engine/hubintent.js says what a person's words ask
+   for from a fixed list, this file runs the one action that intent names
+   with the app's own functions, and CQ speaks a short canned line about
+   what happened. No model is asked, so the answer is as fast as the
+   matcher, which is the point (the model alone was 1.7 to 2.0 seconds).
+
+   WHERE IT SITS. srcMicDoor (ui/storyui.js) asks hubTry once for every final
+   speech result that has already passed the safety door, the noise check and
+   the echo check. A request it handles returns false from the door, so the
+   words are never filed as a story turn, never nodded at, and never sent to
+   the model. A sentence it does not recognise returns false from hubTry and
+   the ordinary conversation carries on untouched.
+
+   READS AND MOVES ASK NOTHING. Showing a surface, naming the heaviest
+   address, saying how the avatar stands, saying what changed and opening
+   the ritual change no record, so they run on the words alone.
+
+   A WRITE NEEDS THE THING NAMED AND A CLEAR YES IN THE VERY NEXT TURN. The
+   quick release stops at its ready screen, which draws and writes nothing,
+   and CQ names what it found and asks "Start?". HUB.armed holds that
+   question for one turn: whatever the person says next clears it, so a yes
+   two turns later, or after a different request, starts nothing. The yes is
+   also checked against the screen: the release must still be open, still
+   staged, and still be the same addresses CQ named, or it does not start.
+   Silence is no, because the arm is dropped after 90 seconds. This is the
+   team's pick for the quick release, flagged on the board.
+
+   TRAPS, each one a defect this was built to avoid.
+   "The boss thing" names no pattern, so qpgIds would quietly pick the three
+   heaviest addresses and the person would be releasing something they never
+   named. The story is found first, in the open entry and the saved ones,
+   by the words of the hint, and when none is found CQ asks which story.
+   ritLog toggles: a second call erases the day, so nothing here calls it.
+   A worked example never writes: the quick release is drawn for it and CQ
+   says so, nothing is armed, and a yes would find nothing staged.
+
+   Every line is passed through srcLineOk before it is shown or spoken, the
+   same door every spoken line passes, and a failed action says what did not
+   happen instead of claiming it did.
+   ============================================================ */
+var HUB={armed:null,done:null};
+var HUB_ARM_MS=90000;
+var HUB_TAB={body:'ENERGY',field:'FIELD',compass:'COMPASS',ritual:'RITUAL',avatar:'INTAKE',summary:'SUMMARY',
+ story:'STORY',imprints:'IMPRINTS',masks:'MASKS'};
+function hubSay(line){
+ line=String(line||'').trim(); if(!line)return false;
+ /* a held line does not undo the action, so something fixed is always said */
+ if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:'reading'}))line='Done.';
+ status(line);
+ if(typeof stSrcSpeak==='function')stSrcSpeak(line,{kind:'reading',quiet:true});
+ return true;}
+/* the release on screen is the one CQ named, still waiting for its Begin */
+function hubStaged(a){
+ if(!a||Date.now()-a.at>HUB_ARM_MS)return false;
+ var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
+ return !!q&&!q.going&&(q.ids||[]).join(',')===a.key;}
+/* the addresses by name, the way a person would say them. A name carries its
+   seat in brackets on some addresses ("Self-judgment (solar)"), which is a
+   label and not a word anyone says. Past three the line says how many, so
+   the thing named is still exact without reading out a list. */
+var HUB_NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
+function hubNames(ids,lead){
+ var nm=(ids||[]).map(function(i){return BY[i]&&String(BY[i].k||'').replace(/\s*\([^)]*\)/g,'');});
+ if(nm.length<=3)return hubJoin(nm);
+ return (HUB_NUM[nm.length]||String(nm.length))+' patterns, '+(lead||'starting with')+' '+hubJoin(nm.slice(0,3));}
+/* the entry the words point at: the open box first, then the saved entries
+   newest first, the first whose text holds one of the hint's content words
+   AND names a feeling Quick Release can use. Falls back to the hint itself,
+   which is right when it is a feeling ("my anger"). Empty when neither. */
+function hubStoryText(hint){
+ var words=hubWords(hint); if(!words.length)return '';
+ var rows=[typeof ST_TEXT==='string'?ST_TEXT:''];
+ ((CURP&&CURP.story&&CURP.story.entries)||[]).slice().reverse().forEach(function(e){rows.push(e&&e.text);});
+ var rx=new RegExp('\\b(?:'+words.map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('|')+')\\b','i');
+ for(var i=0;i<rows.length;i++){
+  var t=String(rows[i]||''); if(!t||!rx.test(t))continue;
+  if(qrFoundFromText(t).length)return t;}
+ return qrFoundFromText(hint).length?hint:'';}
+function hubQuick(hint){
+ if(typeof QUICK_RELEASE_ENABLED!=='undefined'&&!QUICK_RELEASE_ENABLED)return 'Quick release is not available yet.';
+ var text=hint?hubStoryText(hint):'release';
+ if(!text)return 'Which story?';
+ qpgRun(text,null,null);
+ var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
+ if(!q||q.going)return 'That did not open. Nothing has changed.';
+ if(showOnly())return 'This is a worked example. I can show you the screen, but nothing runs.';
+ HUB.armed={at:Date.now(),key:(q.ids||[]).join(',')};
+ var n=hubNames(q.ids);
+ return (hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+n+'. Start?';}
+function hubBegin(){
+ if(showOnly())return 'This is a worked example, so nothing runs.';
+ var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
+ if(!q||q.going)return 'Nothing is waiting to start.';
+ return relNavClick('relqrgo')?'Starting.':'Begin is not ready. Nothing has started.';}
+function hubAvatar(){
+ var q=typeof avQueueAll==='function'?avQueueAll():[];
+ if(!q.length)return 'The avatar has nothing queued to release yet.';
+ /* THE AVATAR IS SPOKEN OF IN THE THIRD PERSON, ruled 22 December: CQ says
+    the avatar, never your avatar, and the reason it gives is the avatar's.
+    avWhySay's own words are in the second person for the page, so they are
+    turned here and nowhere else. */
+ var n=q[0], why=avWhySay(avWhyNow(n))
+  .replace(/^First, because (.)/,function(m,c){return 'That is because '+c;})
+  .replace(/\byou tagged\b/,'it was tagged').replace(/\byour avatar\b/g,'the avatar').replace(/\bwho you are releasing\b/,'the person being released');
+ return 'The avatar is releasing '+String(n.k).toLowerCase()+' first. '+why;}
+function hubHeaviest(){
+ var r=computeSeen(); if(!r||r.unread)return 'Nothing has been entered yet, so nothing is heavy.';
+ var top=Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;})
+  .sort(function(a,b){return b.sq-a.sq;})[0];
+ if(!top)return 'Nothing on this record is carrying charge right now.';
+ var a=hubJoin(String(top.a||'').split(/,\s*/)).replace(/,/g,'');
+ return 'Your heaviest is '+String(top.k).toLowerCase()+(a?'. It is about '+a+'.':'.');}
+function hubChanged(){
+ var res=null; try{res=dlyLive(CURP,Date.now(),computeSeen());}catch(e){res=null;}
+ var st=(res&&res.st)||[];
+ var one=st.filter(function(s){return s.k==='changing';})[0]||st.filter(function(s){return s.k==='showing';})[0]||st[0];
+ if(!one||!one.text)return 'Nothing has moved yet that I can point to.';
+ return one.text;}
+function hubShow(name){
+ var k=HUB_TAB[name], t=k&&TAB[k];
+ if(t===undefined)return 'I can not open that one. Nothing has changed.';
+ setTab(t);
+ return S.tab===TABREAL(t)?'Here.':'That did not open. Nothing has changed.';}
+/* ASKING FOR THE RITUAL READS TODAY'S PRACTICE AND DOES NOT MOVE THE PAGE;
+   only "show my ritual" moves (the show intent). Nothing here logs a day:
+   ritLog toggles, so a second ask would erase the first. */
+function hubRitual(){
+ var plans=typeof ritPlans==='function'?ritPlans():[], today=pracDay(Date.now());
+ var due=plans.filter(function(p){return ritDue(p,today);});
+ if(!plans.length)return 'You have no ritual yet.';
+ if(!due.length)return 'Nothing is due today.';
+ var s=due[0].steps&&due[0].steps[0], k=s&&typeof s==='object'?s.k:s;
+ var p=PRACTICE.filter(function(x){return x.k===k;})[0];
+ return p?'Today is '+p.nm+'.':'Something is due today.';}
+/* THE RELEASE SCREEN'S OWN EARS. A staged release opens the release's own
+   microphone when Voice is on (relListenOpen), and from that moment a yes is
+   heard there, not by the Story's. relLvHeard (ui/release.js) hands every
+   final here first; true means the words were the answer to CQ's question
+   and have been taken. Anything else spoken clears the question, the same
+   rule hubTry keeps, and goes on to the release's own commands. */
+function hubRelHeard(text,conf){
+ var armed=HUB.armed; if(!armed)return false;
+ HUB.armed=null;
+ var floor=typeof RELHIT_VOICE_FLOOR==='number'?RELHIT_VOICE_FLOOR:0.8;
+ if(typeof conf==='number'&&conf<floor)return false;
+ var it=hubIntent(text,{staged:hubStaged(armed)});
+ if(!it||(it.intent!=='confirm'&&it.intent!=='decline'))return false;
+ hubAnswer(it.intent);
+ return true;}
+function hubAnswer(intent){
+ var line=intent==='confirm'?hubBegin():'Okay. Nothing has started.';
+ HUB.done={intent:intent,at:Date.now()};
+ hubSay(line);}
+/* ONE CALL PER FINAL SPEECH RESULT. True when the words were a request on the
+   list and have been answered, so the caller does not file them as a turn. */
+function hubTry(v){
+ var armed=HUB.armed; HUB.armed=null;
+ /* BOTH MICROPHONES MAY HEAR ONE YES. The Story's and the release's recognisers
+    are separate, and a yes spoken once reaches both. The second hearing finds
+    nothing staged, which would file "yes" as a story turn and ask the model,
+    so a yes or no taken in the last three seconds is taken once. */
+ if(!armed&&HUB.done&&Date.now()-HUB.done.at<3000&&hubIntent(v,{staged:true})){HUB.done=null; return true;}
+ if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
+ var it=hubIntent(v,{staged:hubStaged(armed)}); if(!it)return false;
+ var line='';
+ try{
+  if(it.intent==='confirm'||it.intent==='decline'){hubAnswer(it.intent); return true;}
+  else if(it.intent==='qr')line=hubQuick(it.arg);
+  else if(it.intent==='avatar')line=hubAvatar();
+  else if(it.intent==='heaviest')line=hubHeaviest();
+  else if(it.intent==='changed')line=hubChanged();
+  else if(it.intent==='show')line=hubShow(it.arg);
+  else if(it.intent==='ritual')line=hubRitual();
+ }catch(e){HUB.armed=null; line='That did not work. Nothing has changed.';}
+ if(!line)return false;
+ /* a line the check holds is not said, and a request that was answered with
+    nothing said still ran, so the words are still not a turn */
+ hubSay(line);
+ return true;}
+
+try{window.__at&&window.__at('ui/hub.js');}catch(e){}
 /* ============================================================
    ACCOUNTABILITY. The right column of the Ritual page. Ritual is what a
    person will do, and this is what they did.
@@ -134455,7 +134929,12 @@ function authTalkState(){
    model:typeof b.model==='string'?b.model:'',
    v2ready:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version),
    recoveryReady:!!(b.v2&&b.v2.state==='ready'&&b.identityVersion===SRC_IDENTITY.version&&b.conversationRevision===SRC_TALK_RECOVERY_REVISION),
-   claimsReady:b.claimsRevision===SRC_TALK_CLAIMS_REVISION};
+   claimsReady:b.claimsRevision===SRC_TALK_CLAIMS_REVISION,
+   /* THE BRIEF FIELD, 22 December: a server that can take the person brief
+      says so in its capabilities, as a flag, a limit or a revision. An older
+      server says none and is never sent the field, so no turn is refused for
+      carrying one (the server refuses fields it does not know). */
+   briefReady:b.brief===true||(typeof b.briefMax==='number'&&b.briefMax>=SRC_BRIEF_MAX)||(typeof b.briefRevision==='string'&&!!b.briefRevision)};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
@@ -134474,9 +134953,10 @@ function authTalkStateV1(r){
 /* kind is one of the three engine/srcmodel.js names (srcModelKind), which
    picks one of the server's own fixed instructions and shapes nothing else;
    a server from before it ignores the field and answers as a said back turn */
-function authTalk(text,kind,abortSignal,provider){
+function authTalk(text,kind,abortSignal,provider,brief){
  var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
   provider:String(provider||''), consentVersion:2};
+ if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
  return authCall('POST','/v1/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
@@ -134494,7 +134974,7 @@ function authTalk(text,kind,abortSignal,provider){
    recovery-1. The answer's own claims fields are handed back whole as raw, and
    srcClaimsVerdict (engine/qcheck.js) is the one place that reads them, so
    there is not a second, looser check of the same envelope here. */
-function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk){
+function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk,brief){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
@@ -134506,6 +134986,9 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* ask:false, 22 December: the reply before this one was a question, so this
     one reacts and stops. An older server does not know the field and ignores it. */
  if(noAsk===true)b.ask=false;
+ /* the person brief, 22 December: one string, built fresh this turn by
+    srcPersonBrief and sent only when the page found the server names it */
+ if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
  if(revision&&claims)Object.assign(b,claims);
  return authCall('POST','/v2/talk/reply',b,null,false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
@@ -135834,7 +136317,8 @@ function accPrivacy(){
    +'What you answered is not sent. A sign in sends your email and password and '
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply, with your name taken out '
-   +'first. Feedback, dictation, the voice that reads '
+   +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
+   +'and short excerpts of your last three entries while Use my past entries is on. OpenAI keeps it for up to its stated retention. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row
@@ -149673,5 +150157,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011685951"></div>
+<div id="eof" hidden data-len="011720133"></div>
 </body></html>
