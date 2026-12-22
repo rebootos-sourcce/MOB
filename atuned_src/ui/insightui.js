@@ -551,6 +551,58 @@ function insFit(){
  for(var z=16;z>=14;z-=0.5){el.style.fontSize=z+'px'; if(el.scrollWidth<=el.clientWidth+0.5)return;}
  el.style.fontSize='14px'; el.classList.add('ins-wrap');}
 
+/* BOTH CHARGES, 22 December, owner: "the insight panel needs to have both charges... showing the opposites on both sides
+   at the same time", positive first, "because ... that's too psychologically heavy for people". A saboteur ARCH18 pairs
+   with an archetype draws the two side by side, the archetype open, and a tap swaps the detail; Parts and Chain stand
+   under it as before. THE PAIR RULE: the ARCH18 rows naming this saboteur whose archetype ARCH holds (Outlaw is Rebel);
+   two or more, the higher archExpr, a tie to the earlier row. No row, the safety check on, or a text missing: the reading
+   as before. The pair's seat (colour) is ARCH18's. THE LEAN weighs the pair: saboteur weight over saboteur weight plus
+   archetype expression, both engine figures, no number drawn, and no bar when either is missing. */
+var INS_SIDE='pos';
+function insPairOf(sel,r,ctx){
+ if(!sel||sel.kind!=='sab'||(ctx&&ctx.safe))return null;
+ var o=insFind(r,'sab',sel.nm); if(!o)return null;
+ var key=KB_KEY(sel.nm), best=null;
+ ARCH18.forEach(function(row){
+  if(KB_KEY(row[1])!==key)return;
+  var nm=row[0]==='Outlaw'?'Rebel':row[0], i=ARCH.map(function(a){return a.nm;}).indexOf(nm); if(i<0)return;
+  var ex=archExpr(i);
+  if(!best||(typeof ex==='number'&&!(best.ex>=ex)))best={i:i,nm:nm,sab:o.nm,seat:row[2],ex:ex,impact:AV_IMPACT[row[1]]};});
+ var card=SABCARD[key];
+ if(!best||!card||!card.h||!best.impact||!AV_DEF[best.nm])return null;
+ best.card=card.h;
+ var w=typeof o.w==='number'?o.w/10:NaN;
+ best.lean=isFinite(w)&&typeof best.ex==='number'&&isFinite(best.ex)&&w+best.ex>0?w/(w+best.ex):null;
+ return best;}
+function insPairText(p,side){
+ var def=AV_DEF[p.nm], cut=def.indexOf('. ')+1;
+ var lead=side==='neg'?p.impact:def.slice(0,cut);
+ var body=side==='neg'?p.card.split(/(?=Reflection:)/):[def.slice(cut),ARCH[p.i].d];
+ return '<p class="ins2-lead">'+esc(lead)+'</p>'+body.map(function(t){return '<p>'+esc(t.trim())+'</p>';}).join('');}
+var INS_PAIR=null;
+function insPairHtml(p){
+ INS_PAIR=p;
+ var btn=function(side,kind,nm,ic){
+  return '<button type="button" class="ins2-'+side+'" data-side="'+side+'" aria-pressed="'+(INS_SIDE===side)+'" aria-controls="ins2txt">'
+   +'<span class="ins2-disc" aria-hidden="true">'+svgI('<path d="'+ic+'"/>')+'</span><span class="ins2-kd">'+kind+'</span><span class="ins2-nm">'+esc(nm)+'</span></button>';};
+ var bar='';
+ if(p.lean!==null){
+  var m=p.lean*100, toward=m>50?p.sab:m<50?p.nm:'';
+  bar='<div class="ins2-lean" role="img" aria-label="'+esc(toward?'Leans toward '+toward:'Even between '+p.nm+' and '+p.sab)+'"><i class="ins2-trk"></i>'
+   +'<i class="ins2-fill" style="left:'+Math.min(50,m)+'%;width:'+Math.abs(m-50)+'%"></i><i class="ins2-mid"></i><i class="ins2-mk" style="left:'+m+'%"></i></div>';}
+ return '<div class="ins2" style="--c:'+seatCol(p.seat)+'"><div class="ins2-pair">'
+  +btn('pos','Archetype',p.nm,ARCH[p.i].ic)+btn('neg','Saboteur',p.sab,CHAINGLYPH.sab)+'</div>'+bar
+  +'<div class="ins2-txt" id="ins2txt" aria-live="polite">'+insPairText(p,INS_SIDE)+'</div></div>';}
+function insPairOpen(side){
+ var box=document.querySelector('#insight .ins2'); if(!box||!INS_PAIR||side===INS_SIDE)return;
+ INS_SIDE=side;
+ box.querySelectorAll('button[data-side]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-side')===side));});
+ var t=box.querySelector('.ins2-txt'); t.innerHTML=insPairText(INS_PAIR,side);
+ t.classList.remove('ins2-in'); void t.offsetWidth; t.classList.add('ins2-in');}
+document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest&&e.target.closest('#insight .ins2 button[data-side]');
+ if(b)insPairOpen(b.getAttribute('data-side'));});
+
 function railInsight(r){
  var host=document.getElementById('insight'); if(!host)return;
  /* Revoke the old voice session before the rail paints a new selection. */
@@ -593,7 +645,7 @@ function railInsight(r){
  var ctx=insCtx();
  var out=insightRead(sel,r,insGraph(),ctx);
  if(!out.ok){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
- if(out.id.key!==INS_KEY){INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}
+ if(out.id.key!==INS_KEY){INS_SIDE='pos'; INS_KEY=out.id.key; INS_PAGE=0; INS_SUB=0; if(!INS_GO)INS_HIST=[];}
  if(INS_PAGE>=out.pages.length)INS_PAGE=0;
  var pages=insPagesOf(out); out.pages=pages; INS_OUT=out;
  insFollow(sel,r);
@@ -608,6 +660,16 @@ function railInsight(r){
     matched there. */
  var srcKey=(sel.kind==='mask'||sel.kind==='dom'||sel.kind==='arch')?sel.kind+':'+sel.nm:'';
  var srcAttr=srcKey?' data-src="'+esc(srcKey)+'"':'';
+ /* a paired saboteur draws both charges and no paged reading, so no screens and no pager */
+ var pair=insPairOf(sel,r,ctx);
+ if(pair){
+  /* the same selection repainted keeps the side the person opened; a new one has INS_SIDE reset above */
+  var held=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#insight .ins2 button[data-side]');
+  held=held&&held.getAttribute('data-side');
+  host.innerHTML=insBackHtml(r)+insPairHtml(pair);
+  if(held)host.querySelector('.ins2 button[data-side="'+held+'"]').focus({preventScroll:true});
+  INS_SUBS=[]; INS_SCRS=[]; INS_FLAT=[]; insPagerPut();
+  if(slot)slot.innerHTML=insightAudioSlot(out,r); return;}
  host.innerHTML=insBackHtml(r)+insIdHtml(sel,r,out,srcAttr)
   +'<div class="ins-rd" id="insrd" tabindex="0" role="group" aria-roledescription="carousel"'
    +' aria-label="Source AI\'s reading of '+esc(out.id.title)+'">'+insPagesHtml(pages)+'</div><div class="ins-pgw" id="inspgw"></div>';

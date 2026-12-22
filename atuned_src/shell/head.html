@@ -3416,6 +3416,32 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 .ins-audio:empty{display:none}
 #insight{display:flex;flex-direction:column;gap:12px}
 #insight:empty{display:none}
+/* BOTH CHARGES (ui/insightui.js, insPairOf): the archetype left, the saboteur right, a lean bar with no number, the
+   open side's words under it. The approved mock of 22 December; the seat colour is --c. */
+#insight .ins2{padding:4px 0 26px;color:#1B1714}
+#insight .ins2-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+#insight .ins2 button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;min-height:44px;padding:12px 10px 10px;border-radius:14px 14px 0 0;border-bottom:3px solid transparent;transition:background-color var(--m-panel) var(--m-ease-open),border-color var(--m-panel) var(--m-ease-open)}
+#insight .ins2 button:focus-visible{outline:2px solid var(--c);outline-offset:-2px}
+#insight .ins2 button.ins2-neg{align-items:flex-end;text-align:right}
+#insight .ins2 button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 11%,#fff);border-bottom-color:var(--c)}
+#insight .ins2-disc{box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.6px solid var(--c)}
+#insight .ins2-disc svg{width:24px;height:24px;fill:none;stroke:var(--c);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#insight .ins2-pos .ins2-disc{background:var(--c)}
+#insight .ins2-pos .ins2-disc svg{stroke:#fff}
+#insight .ins2-kd{font-size:13px;line-height:1;color:#4d453e}
+#insight .ins2-nm{font-size:19px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
+#insight .ins2-lean{position:relative;height:26px;margin:12px 10px 14px}
+#insight .ins2-lean i{position:absolute;display:block}
+#insight .ins2-trk{left:0;right:0;top:9px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--c) 16%,#fff)}
+#insight .ins2-fill{top:9px;height:8px;background:var(--c)}
+#insight .ins2-mid{left:50%;top:4px;width:2px;height:18px;margin-left:-1px;background:#1B1714;opacity:.45}
+#insight .ins2-mk{top:2px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:5px solid var(--c);box-sizing:border-box;box-shadow:0 1px 5px rgba(0,0,0,.22)}
+#insight .ins2-txt p{margin:0 0 10px;font-size:15.5px;line-height:1.55;font-weight:var(--w-text);text-wrap:pretty}
+#insight .ins2-txt p.ins2-lead{font-size:19px;font-weight:600;line-height:1.35}
+#insight .ins2-txt.ins2-in{animation:ins2In var(--m-panel) var(--m-ease-open) both}
+@keyframes ins2In{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#insight .ins2 button,#insight .ins2-txt.ins2-in{transition:none;animation:none}}
+body.rm #insight .ins2 button,body.quiet #insight .ins2 button,body.rm #insight .ins2-txt.ins2-in,body.quiet #insight .ins2-txt.ins2-in{transition:none;animation:none}
 /* THE DISPLAY, 30 November (ui/insightui.js says it in his words). A fixed
    screen, its height the display's and never the words': 600 on a 1000 tall
    desktop, 506 on a phone, 504 at the least. A faint wash of the accent
@@ -13589,7 +13615,7 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
    the plate the second card is not drawn (FIELD_DEFECTS 15, 19) */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #rdrill-none{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(27,23,20,.10);font-size:13px;line-height:20px;color:#57504A;font-weight:var(--w-text)}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #rdrill-none b{color:#1B1714;font-weight:600}
-html body:is(.tab-field,.tab-energy,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight .ins-id) .lsec[data-sec=sel]{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight :is(.ins-id,.ins2)) .lsec[data-sec=sel]{display:none!important}
 }
 /* ============================================================
    THE FIELD'S WINDOW, round 14 as approved (FIELD_DEFECTS 30, 42, 44, 45).
@@ -13780,7 +13806,7 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel #sumhello{width:auto!important}
 /* 3. THE READING, per the comp: the kind line over the name over the labelled registers, the dots, a
    hairline, then Chain and Weight. "Nothing selected" is not drawn while a reading is. */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight .ins-id) #rdrill-none{display:none!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight :is(.ins-id,.ins2)) #rdrill-none{display:none!important}
 /* 6. THE BODY'S PLATE RUNS TO THE FOOT OF ITS WINDOW AS THE FIELD'S DOES: the same calc, so both are the band's height */
 /* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field and the Body only. */
 html body:is(.tab-field,.tab-energy,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
