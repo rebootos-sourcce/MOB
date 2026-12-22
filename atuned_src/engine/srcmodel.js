@@ -533,13 +533,25 @@ function srcBriefGround(line,brief,said){
    paragraph, longer than a reply, or carrying back one of the brackets the
    strip put in, which would print "[name]" at a person. Nothing else in the
    words is changed: whether they may be shown is srcVetLine's to say. */
+/* CQ NEVER RECOMMENDS A DOCTOR, 22 December, the owner: "No, I do not want CQ ever recommending seeing a doctor.
+   Ever." A sentence of the model's that recommends one, or a therapist or any medical help, is dropped. A mention of
+   the person's own doctor stays. The safety line is not a model reply and never passes here. */
+var NODOC_WHO='\\b(?:doctor|physician|gp|clinician|therapist|therapy|counsell?or|counsell?ing|psychologist|psychiatrist|medical|health ?care|professional)\\b';
+var NODOC=new RegExp([
+ '(?:^|[,;:] *|\\b(?:please|should|could|might|may want to|need to|ought to|consider|try|recommend(?:ed)?|suggest|worth|help to|make sure(?: to| you)?|be sure to|why not|can you|have you (?:thought about|considered))\\s+(?:you\\s+)?)(?:see(?:ing)?|talk(?:ing)? (?:to|with)|speak(?:ing)? (?:to|with)|consult(?:ing)?|visit(?:ing)?|seek(?:ing)?|get(?:ting)?|book(?:ing)?|call(?:ing)?|check(?:ing)? (?:in )?with|reach(?:ing)? out to)\\b[^.?!]{0,60}?'+NODOC_WHO,
+ '\\bget(?:ting)? (?:it|that|this) (?:checked|looked at|seen to)\\b',
+ NODOC_WHO+'[^.?!]{0,30}\\b(?:can|could|may|might|would) help\\b'].join('|'),'i');
+function srcNoDoctor(line){
+ var s=String(line||'');
+ if(!NODOC.test(s)&&!new RegExp(NODOC_WHO+'|checked|looked at','i').test(s))return s;
+ return (s.match(/[^.!?]+[.!?]*\s*/g)||[]).filter(function(x){return !NODOC.test(x.trim());}).join('').trim();}
 function srcModelTake(raw,recovery){
  var s=typeof raw==='string'?raw.trim():'';
  var q=s.match(/^["“‘'](.*)["”’']$/);
  if(q)s=q[1].trim();
  s=s.replace(/\s*[\u2014\u2013]\s*/g,', ').replace(/\s+-\s+/g,', ');
  if(!s||/[\r\n]/.test(s)||s.length>(recovery?SRC_MODEL_MAX_TURN:SRC_MODEL_MAX_REPLY)||/\[[a-z]+\]/i.test(s))return '';
- return s;}
+ return srcNoDoctor(s);}
 
 /* A narrow dialogue guard for negotiated recovery, not a semantic judge.
    A question is not answered by playing it back. Preserve deliberate

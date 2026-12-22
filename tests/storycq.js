@@ -51,6 +51,11 @@
      B18 the centre is the seven seats in one: a seed of life of seven circles and the ring
          that holds them, brighter on its own lines than on the same circles turned half a step
 
+     B20 the nebula is inside the disc and nowhere else (22 December: "Do not have it bleed out
+         into the white"): it is on for Sofia, Tomas and Rosa, it has form and is not a flat
+         wash, no canvas pixel between the disc and the rim, or past the rim, carries anything,
+         the page beside the disc is white, reduced motion holds it still, a blank record has none
+
    No count is typed as a truth about the product. The only numbers carried here are the
    ones the brief set (the 56 cap, 7:1, 3:1, 24, 48), the hashes of what b3cca3e drew for
    B7, and the layout reads b3cca3e made for B12, each said where it is used.
@@ -637,6 +642,34 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     await p.click('.st-glow', { position: { x: 20, y: 20 }, force: true }); const stopped = await downNow();
     ok(viaCircle && stopped, 'B19: ' + T + 'the circle starts and stops it with one tap each, the same function');
     errs.push(...p.errs); await p.cx.close();
+  });
+
+  /* ---------- B20: the nebula, inside the disc and nowhere else ---------- */
+  if (want('B20')) for (const [W, H, rm] of [[1920, 1080, true], [390, 844, true], [1920, 1080, false]]) await S('B20', async () => {
+    const T = W + 'x' + H + (rm ? ' still: ' : ' moving: ');
+    g('B20 · the nebula at ' + T);
+    const p = await open(browser, W, H, { rm });
+    for (const nm of ['Sofia', 'Tomas', 'Rosa']) {
+      await person(p, nm); await p.waitForTimeout(1600);
+      const q = await p.evaluate(() => {
+        const N = SrcFace.nebula ? SrcFace.nebula() : { on: false }, m = SrcFace.rim(), cv = document.getElementById('srcface'), w = cv.width, h = cv.height, D = cv.getContext('2d').getImageData(0, 0, w, h).data;
+        const Rf = m.rf * m.dpr, gapHi = m.on ? m.r1 * m.dpr - 2 : Infinity, past = m.on ? m.r2 * m.dpr + 2 : Infinity; let gap = 0, lit = 0, out = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot(x + .5 - w / 2, y + .5 - h / 2), a = D[(y * w + x) * 4 + 3]; if (d > Rf + 1.5 && d < gapHi) { gap++; if (a) lit++; } if (d > past && a) out++; }
+        let lo = 255, hi = 0; if (N.cv) { const c = N.cv, E = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let k = 0; k < 72; k++) { const i = (Math.round(c.height / 2 + Math.sin(k / 72 * 6.2832) * c.height * .25) * c.width + Math.round(c.width / 2 + Math.cos(k / 72 * 6.2832) * c.width * .25)) * 4 + 3; lo = Math.min(lo, E[i]); hi = Math.max(hi, E[i]); } }
+        const b = cv.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, R = (m.on ? m.r2 : m.rf) + 6, pts = [];
+        for (let k = 0; k < 24; k++) { const X = cx + Math.cos(k / 24 * 6.2832) * R, Y = cy + Math.sin(k / 24 * 6.2832) * R; if (X > 12 && X < innerWidth - 12 && !document.elementFromPoint(X, Y).closest('button')) pts.push([X, Y]); }
+        return { on: N.on, cq: N.cq, want: computeSeen().CQ, gap, lit, out, lo, hi, pts }; });
+      const px = await pixelsAt(p, q.pts), low = Math.min(...px.map(v => Math.min(...v)));
+      ok(q.on && Math.abs(q.cq - q.want) < .01, 'B20: ' + T + nm + ' has the nebula, at their own CQ: ' + q.cq);
+      ok(q.hi - q.lo >= 30, 'B20: ' + T + nm + ' it is a cloud and not a flat wash: alpha ' + q.lo + ' to ' + q.hi + ' round one circle');
+      ok(q.gap > 100 && q.lit === 0 && q.out === 0, 'B20: ' + T + nm + ' no canvas pixel outside the disc: ' + q.lit + ' of ' + q.gap + ' beside it, ' + q.out + ' past the rim');
+      ok(px.length > 5 && low >= 250, 'B20: ' + T + nm + ' the page round the disc is white at ' + px.length + ' points, lowest channel ' + low);
+    }
+    const a = await p.evaluate(annPixels); await p.waitForTimeout(1500); const b = await p.evaluate(annPixels); let worst = 0; for (let i = 0; i < a.length; i++) worst = Math.max(worst, Math.abs(a[i] - b[i]));
+    ok(rm ? worst <= 2 : worst > 2, 'B20: ' + T + (rm ? 'reduced motion holds it still' : 'it moves') + ', most change in 1.5 s ' + worst);
+    errs.push(...p.errs); await p.cx.close();
+    const p0 = await open(browser, W, H, { rm, who: '@blank' }); ok(await p0.evaluate(() => !!SrcFace.nebula && !SrcFace.nebula().on), 'B20: ' + T + 'a record with no reading has no nebula');
+    errs.push(...p0.errs); await p0.cx.close();
   });
 
   const real = errs.filter(e => !/net::|Failed to fetch|NetworkError|CORS/.test(e));

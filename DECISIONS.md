@@ -5633,6 +5633,11 @@ The owner picked a voice on ElevenLabs, set it on the server, heard a test line 
 "That's the voice." The server reads VOICE_PROVIDER=elevenlabs from Cloudflare. To go back,
 set it to openai and deploy.
 
+## The nebula sits behind the rings, inside the disc. Ruled 22 December.
+
+The owner, on the cone mock: "having it look like a nebula behind, that's super dope. Do not have it bleed out into the white." And: "our nebula should be in the background of our current 2D one. I definitely requested that too." Built on the current flat design in `ui/srcface.js` (`nebBuild`, `nebLay`): the room's own renderer in the person's CQ colour, made once and then only turned. Nothing outside the disc is touched. `tests/storycq.js` B20 holds it.
+The pale light each beat threw past the disc at a high CQ is out too, on the same words: "I don't want it to bleed outside of the ring."
+
 ## 22 December: a release line never names a body place
 
 The owner, verbatim: "The software shouldn't identify the body place unless the person identifies the body place ...
@@ -5641,12 +5646,29 @@ wouldn't say tense up in my shoulders and around my boss, because my body alread
 location ... you don't need to print out the location. Just by saying the statement of what you're releasing, it
 intuitively knows the location. It's neurosomatic."
 
-His own example names the shoulders in the story and still leaves them out of the line. So a numbered release or reframe
-line never names a body place, even when the story did. Say what happens, not where. Body places stay in the map and
-somatic fields. Held on the written release by rule 6 of the prompt (Reboot-OS `release-writer.js`) and a `body` check
-in the ladder gate, both copies; on the app's own cards, "in my <body place>" is gone from the generated release lines.
-Still naming a body place, not changed: the generated reframe's second sentence ("My shoulders drop."), the short reframe
-and some printed install lines in `engine/data/cards.js`.
+Corrected the same day. The first reading stripped the place even when the person had said it. His words: "It's not
+that we don't want them mentioning it. We want the user to identify the location first. We don't want the software to
+tell them. It's self-reporting. And then we just guide them." So a release or install line names a body place only if
+the person named it, in the story being released or in their stored answer to where they feel it (`entry.placed`), in
+their words. Otherwise no line names one. Held by `storyPlaces` (`engine/data/cards.js`, `tests/releaseplace.js`).
+The fixed lines in `cards.js` that named a body part for everyone are reworded; "nervous system", "body" as a whole,
+"at this address" and the protocol steps stay, since they say nothing about where this person feels it. The server
+writer (Reboot-OS) reads the story only, so it follows the story's places.
+
+And the second source, his words: "once you've pulled enough threads, you can tell the user what the location is,
+right? ... you don't have to like tell them right away. Ask them a question or two to triangulate, and then once you've
+got a location, be like, oh, your upper left shoulder, you're carrying too much responsibility. Here are the patterns."
+So CQ may name a place after two answered questions on a thread (team pick), never on the first turn or from one
+sentence. The place comes from the engine's reading of their words (the seat of the heaviest named feeling), with no
+left or right, followed by what they carry, the patterns there and "Does that fit?" (team pick). A yes lets their
+release lines use it (stored as `entry.placed`, with `at` equal to `seat`); anything else drops it.
+
+## 22 December: CQ never recommends a doctor
+
+Asked whether CQ should say once per new pain to see a doctor, he first said "Yes, say it once", then superseded it
+the same day: "No, I do not want CQ ever recommending seeing a doctor. Ever." No fixed line does, the talk prompt says
+not to (Reboot-OS `talk.js`), and a model sentence that recommends a doctor, a therapist or medical help is dropped on
+both sides (`srcNoDoctor`, `talkNoDoctor`). A mention of the person's own doctor stays. The safety line is unchanged.
 
 ## 22 December: six written releases a day per account stays
 

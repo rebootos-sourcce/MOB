@@ -8720,7 +8720,7 @@ g('PL1 · where the person said it sits moves the charge there, and is kept on t
  refuse(['chest'],'.placed[0] is not an object','a row that is not an object');
  refuse([{seat:'spleen',at:'heart',w:'chest'}],'.seat names no point','an unknown seat');
  refuse([{seat:'solar',at:'spleen',w:'chest'}],'.at names no point','an unknown place');
- refuse([{seat:'solar',at:'solar',w:'stomach'}],'moves nothing','a row that moves nothing, which the writer cannot produce');
+ ok(validateProfile(withEnt(ent([{seat:'solar',at:'solar',w:'stomach'}]))).ok,'a place CQ named and the person agreed to is kept at its own seat');
  refuse([row,{seat:'solar',at:'throat',w:'throat'}],'repeats solar','a seat twice');
  refuse([{seat:'solar',at:'heart',w:7}],'.w is not a string','a word that is not a string');
  refuse([{seat:'solar',at:'heart',w:'  '}],'.w is empty','an empty word');

@@ -1090,7 +1090,7 @@
   /* the person's room, under everything else (see THE PERSON'S ROOM IN THE LENS) */
   { const fog=fogLayer(); if(fog){ ctx.globalCompositeOperation='lighter'; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
      if(FOG.prev&&FOG.fade<1){ ctx.globalAlpha=lensE*(1-FOG.fade); ctx.drawImage(FOG.prev,cx-Rf,cy-Rf,Rf*2,Rf*2); }
-     ctx.globalAlpha=lensE*FOG.fade; ctx.drawImage(fog,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; } }
+     ctx.globalAlpha=lensE*FOG.fade*nebRoom(); ctx.drawImage(fog,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; nebLay(cx,cy,t,lensE); } }
   ctx.globalCompositeOperation='lighter';
   for(let k=0;k<7;k++){
    const a=k*0.9+t*0.034*(k%2?1:-1), rr=Rf*(0.22+0.15*Math.sin(t*0.07+k));
@@ -1542,14 +1542,8 @@
     for(let i=0;i<RIM_N;i++){ const lg=i%10===0; if((pass===1)!==lg) continue; const an=-PI/2+i*TAU/RIM_N, c0=Math.cos(an), s0=Math.sin(an), r0=Rf*RIM_T0, r1=Rf*(lg?RIM_T2:RIM_T1);
      ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1); }
     ctx.strokeStyle=`rgba(${ik},${(pass?0.59:0.27)*ca1})`; ctx.lineWidth=pass?Math.max(1,1.07*kk):Math.max(0.75,0.67*kk); ctx.stroke(); } }
-  const leave=rimE*(0.25+0.75*hiE);
-  /* the light leaving the face is held to the box's own inscribed circle, so
-     the box's square edge never cuts it */
-  const outR=Math.min(Rf*(1.06+0.08*hiE),Math.min(w,h)/2);
-  if(leave>0.01&&outR>Rf*0.97){ ctx.globalCompositeOperation='lighter';
-   const rg=ctx.createRadialGradient(cx,cy,Rf*0.97,cx,cy,outR);
-   rg.addColorStop(0,`rgba(236,206,148,${0.34*leave})`); rg.addColorStop(0.25,`rgba(236,206,148,${0.16*leave})`); rg.addColorStop(1,'rgba(236,206,148,0)');
-   ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(cx,cy,outR,0,TAU); ctx.arc(cx,cy,Rf*0.97,0,TAU,true); ctx.fill('evenodd'); }
+  /* the beat's light used to leave the face here, a pale ring past the disc's edge at a high CQ. Out, 22
+     December, his words: "I don't want it to bleed outside of the ring. We already have that. That wasn't good." */
   ctx.globalCompositeOperation='source-over';
 
   /* NO WORD AT THE CENTRE, 18 November, his words: "There's text still that
@@ -1614,8 +1608,44 @@
    const gain=Math.min(FOG_GAIN,FOG_CAP/pk);
    for(let i=0;i<D.length;i+=4){ for(let m=0;m<3;m++) D[i+m]=clamp((D[i+m]-gr[m])*gain,0,255); D[i+3]=255; }
    const cv=document.createElement('canvas'); cv.width=room.width; cv.height=room.height; cv.getContext('2d').putImageData(im,0,0);
+   nebBuild();
    FOG.prev=FOG.cv; FOG.cv=cv; FOG.key=key; FOG.gain=gain; FOG.peak=pk; FOG.builds++; FOG.t0=performance.now(); FOG.fade=RM?1:0;
   }catch(e){ /* no fog is the safe answer */ }
+ }
+ /* THE NEBULA BEHIND THE RINGS, 22 December, his words: "having it look like a nebula behind, that's super
+    dope. Do not have it bleed out into the white." Two clouds from the room's own renderer (EnvFX), in the
+    colour the person's CQ gives the room, made once with the fog above (in idle time, never in a turn) and
+    after that only turned, slowly and against each other. They are mixed in one small canvas, so a frame
+    pays one blit onto the face. Laid inside the lens's own clip, under every ring and dot, and faded out
+    before the edge, so nothing of it can reach the page. Its turbulence keeps a floor, so a high CQ still
+    has weather. No reading, no nebula, as with the fog; reduced motion holds it at its first frame. */
+ const NEB_G=96, NEB_M=192, NEBU={tx:null,prev:null,mix:null,cq:null};
+ function nebBuild(){
+  const g=NEB_G, h=g/2, col=EnvFX.params({cq:cqTo,dq:dqTo,chaos:'cq'}).col, m=(col[0]+col[1]+col[2])/3, tx=[];
+  /* held to one brightness whoever it is, so a near white room at a high CQ is still a dark sky */
+  const gn=Math.min(1,128/Math.max(col[0],col[1],col[2]));
+  for(let q=0;q<2;q++){
+   const c=document.createElement('canvas'), o={w:g,h:g,cx:h,cy:h,cq:cqTo,dq:Math.max(42,100-cqTo),chaos:'dq',on:1,dpr:1,step:1,halo:false};
+   EnvFX.size(c,o); const x=c.getContext('2d',{willReadFrequently:true}); EnvFX.draw(c,o,7+q*19);
+   const im=x.getImageData(0,0,g,g), D=im.data, V=new Float32Array(g*g); let lo=1e9, hi=0;
+   for(let i=0;i<V.length;i++){ const v=V[i]=D[i*4]*.4+D[i*4+1]*.35+D[i*4+2]*.25; if(Math.hypot(i%g-h,(i/g|0)-h)<h*.95){ if(v<lo) lo=v; if(v>hi) hi=v; } }
+   for(let i=0;i<V.length;i++){ const r=Math.hypot(i%g-h,(i/g|0)-h)/h; let v=clamp((V[i]-lo)/Math.max(6,hi-lo),0,1); v=Math.pow(v,2.7);
+    const e=easeInOut(clamp((.97-r)/.4,0,1))*clamp((r-.10)/.30,.25,1);
+    for(let k=0;k<3;k++) D[i*4+k]=Math.round(mix(col[k],m,.12)); D[i*4+3]=255*v*e*gn; }
+   x.putImageData(im,0,0); tx.push(c); }
+  NEBU.prev=NEBU.tx; NEBU.tx=tx; NEBU.cq=cqTo;
+ }
+ /* at the top of the scale the still fog is a wide bright bloom, and the two together would lift the black
+    past what tests/storycq.js B9 holds; from CQ 75 up the still one steps back and the moving one carries it */
+ const nebTop=()=>clamp((cqTo-75)/20,0,1), nebRoom=()=>NEBU.tx?1-.75*nebTop():1;
+ function nebLay(cx,cy,t,a){
+  if(!NEBU.tx) return; if(FOG.fade>=1) NEBU.prev=null;
+  if(!NEBU.mix){ const c=document.createElement('canvas'); c.width=c.height=NEB_M; NEBU.mix=c.getContext('2d'); }
+  const g=NEBU.mix, h=NEB_M/2;
+  g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-over'; g.clearRect(0,0,NEB_M,NEB_M); g.globalCompositeOperation='lighter';
+  const lay=(tx,k)=>tx.forEach((c,q)=>{ g.setTransform(1,0,0,1,h,h); g.rotate(q?2-t*.026:t*.036); g.globalAlpha=k*(.80-.12*q)*(1+.15*Math.sin(t*.23+q*2)); g.drawImage(c,-h,-h,NEB_M,NEB_M); });
+  if(NEBU.prev) lay(NEBU.prev,1-FOG.fade); lay(NEBU.tx,NEBU.prev?FOG.fade:1);
+  ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*(1-.35*nebTop()); ctx.drawImage(g.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
  }
  function fogSchedule(){
   if(FOG.pend) return; FOG.pend=true;
@@ -1676,6 +1706,7 @@
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
   rim:()=>({on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&CQ!=null&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
+  nebula:()=>({on:!!(NEBU.tx&&FOG.cv&&CQ!=null&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
   state:()=>({word:stateWord,engaged,thinking,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,rm:RM,
