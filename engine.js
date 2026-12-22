@@ -14237,11 +14237,11 @@ var PCT_KIND={
  /* ---------- nought to one ---------- */
  /* compute.js:510 to 513, each clamped to 0 and 1, radiance their length
     over the root of three */
- vitality:  {lo:0, hi:1, src:'engine/compute.js', find:'const X=clamp((1-S.charge.Apathy/10)*.3+open*.7,0,1);',
+ vitality:  {lo:0, hi:1, src:'engine/compute.js', find:'const X=clamp((1-S.charge.Apathy/10)*.3+(1-clamp(DQ/14,0,1))*.7,0,1);',
              say:'vitality'},
  /* narrows under shadow since 17 December, his ruling: DQ scales down
     whatever It and dist would otherwise give it */
- awareness: {lo:0, hi:1, src:'engine/compute.js', find:'const Y=clamp(((It/10)*.6+(1-dist/10)*.4)*open,0,1);',
+ awareness: {lo:0, hi:1, src:'engine/compute.js', find:'const Y=clamp(((It/10)*.6+(1-dist/10)*.4)*(1-clamp(DQ/14,0,1)),0,1);',
              say:'awareness'},
  will:      {lo:0, hi:1, src:'engine/compute.js', find:'const Z=clamp((Ig/10)*(1-SQm/10),0,1);',
              say:'will'},
@@ -18569,17 +18569,7 @@ function compute(){
     the scale can name, for somebody who has only not done the intake yet. */
  const benign=complete?CQ>=50:null;
  const malig=complete?(benign?0:Math.round((50-CQ)/50*100)):null;
- /* NEVER ZERO FROM CHARGE, ruled 22 December, his words: "I don't think
-    awareness should ever reach zero. I don't think any of us should reach
-    zero. That means you're dead." The straight cut 1-DQ/14 hit 0 at DQ 14,
-    and 8 of the 16 example people sat there. open is 1/(1+DQ/14), the k=1
-    member of the family (1+k*DQ/14)^(-1/k) whose k=-1 is the old cut: it
-    falls with every point of charge, never rises, and never touches 0.
-    Vitality takes the same stop on its charge term (the team's pick,
-    flagged); its apathy term is untouched, so apathy alone cannot zero it
-    either. Will and Radiance keep their formulas. */
- const open=1/(1+Math.max(0,DQ)/14);
- const X=clamp((1-S.charge.Apathy/10)*.3+open*.7,0,1);
+ const X=clamp((1-S.charge.Apathy/10)*.3+(1-clamp(DQ/14,0,1))*.7,0,1);
  /* AWARENESS NARROWS UNDER SHADOW, ruled 17 December, his words: "Awareness
     is directly affected by the SQ and DQ. Awareness narrows as we build up
     stress... it narrows pattern recognition in favor of internal management
@@ -18589,7 +18579,7 @@ function compute(){
     DQ/14 clamp X already uses now scales what Y would otherwise read, so a
     field carrying no shadow reads Y exactly as it did before this line, and
     a field at DQ's ceiling narrows Y toward zero whatever It and dist say. */
- const Y=clamp(((It/10)*.6+(1-dist/10)*.4)*open,0,1);
+ const Y=clamp(((It/10)*.6+(1-dist/10)*.4)*(1-clamp(DQ/14,0,1)),0,1);
  const Z=clamp((Ig/10)*(1-SQm/10),0,1);
  const radiance=Math.sqrt(X*X+Y*Y+Z*Z)/Math.sqrt(3);
  const af=affinity();
@@ -40656,7 +40646,7 @@ function srcModelFit(t,max){
  i=cut.lastIndexOf(' ');
  return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
 var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','stack','change','topic'];
+var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','thread','stack','change','topic'];
 /* 'recent' (the excerpts) is appended after these, below */
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -40687,6 +40677,10 @@ function srcPersonBrief(o,who,skip){
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
  var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
+ /* THE OPEN THREAD, 22 December (engine/threads.js): one phrase, the one the
+    next offer would name, cut with the same strip as the rest. It sits ahead
+    of the stack, the week and the topic, so the cut takes those first. */
+ var th=cl(o.thread,60); if(th)P.thread={w:[th],t:'Open thread: '+th+'.'};
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything
@@ -45433,6 +45427,11 @@ function profDelete(id){
     it, so a refused delete keeps both. kept is how many receipts the store
     would not let go, 0 when they all went, so a host can say so. */
  var rf=(typeof rcptForget==='function')?rcptForget(p.id):{ok:true,gone:0};
+ /* AND ITS THREADS, 22 December (engine/threads.js): where a person left off
+    is theirs and leaves with the profile. A failed forget is not fatal to the
+    delete, the profile is already gone, and the threads are only ever offered
+    for a profile that is on the list. */
+ if(typeof thrForget==='function')thrForget(p.id);
  return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}
 /* ============================================================
    THE CODES, the door. 23 October. The tables are engine/data/codes.js.
@@ -51968,6 +51967,20 @@ var HUB_STORY=[
  /^(?:can|could|may) i\s+(?:talk|vent|share|talk to you|vent to you|share something|talk to someone)$/,
  /^(?:story time|here is a story|here is something)$/];
 var HUB_STORYEND=/^(?:stop|that is all|that is it|that is everything|i am done|i'm done|im done|i am finished|i'm finished|done|finished|all done|end|enough|that will do|that is enough|stop talking|stop the story|end the story|i am done talking|i'm done talking|i am through)(?: (?:now|talking|here|for now|please|there))?$/;
+/* WHAT WERE WE ON, 22 December (engine/threads.js): the person asks where they
+   left off, and CQ answers from the ledger of open threads. Anchored and short
+   like every other request here, and the words are the ones tests/threads.js
+   holds, so a story that happens to carry "where were we" inside a long
+   sentence is never taken for it. "What are we talking about" is NOT here,
+   on purpose: it is what a person says back to the old opener, and
+   tests/srcconvo.js 1b caught the first cut of this list taking it for a
+   request and dropping the turn. Only the past tense asks where we left off. */
+var HUB_THREAD=[
+ /^(?:what|where)\s+(?:were|was)\s+(?:we|i)\s+(?:on|at|up to|talking about|doing)(?:\s+(?:last time|before|yesterday|the other day|again))?$/,
+ /^where\s+(?:did|do)\s+we\s+(?:leave off|leave it|stop|get to|finish)(?:\s+(?:last time|before|yesterday))?$/,
+ /^(?:what|which)\s+(?:did we|have we|is|are)\s+(?:leave\s+)?open$/,
+ /^where\s+(?:were|are)\s+we$/,
+ /^(?:pick up|take me back to|go back to)\s+where\s+we\s+(?:left off|were|stopped)$/];
 /* WHAT CAN YOU DO, and the one follow up. The finding that added them (UX
    review of 0c1ac6dd9, 22 December): nothing on the page said what CQ could run
    and "what can you do" matched no command, so it went to the model as a
@@ -52014,6 +52027,7 @@ function hubIntent(text,ctx){
  if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
  if(HUB_BACK.test(t))return {intent:'back',arg:''};
  if(HUB_HELP.test(t))return {intent:'help',arg:''};
+ for(i=0;i<HUB_THREAD.length;i++)if(HUB_THREAD[i].test(t))return {intent:'thread',arg:''};
  for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
  for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};
  for(i=0;i<HUB_KNOW.length;i++){m=HUB_KNOW[i].exec(t); if(m)return {intent:'know',arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}
@@ -52038,6 +52052,187 @@ function hubWords(hint){
   .filter(function(w){return w.length>1&&!HUB_STOP.test(w);});}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE});}
+/* ============================================================
+   THE THREADS LEDGER, 22 December. The owner, on CQ remembering where a
+   person left off: "picking up the thread is good." The hub spec (docs/
+   cq-hub/FINAL-CQ-HUB-SPEC.md section 2, Memory) and the curiosity
+   addendum (section 4, Threads) are the source.
+
+   A thread is ONE SHORT PLAIN PHRASE the person said, or CQ named and the
+   person said yes to ("the boss thing"), with when it was opened, the angle
+   last used on it, and whether it was left open. It lives in the browser
+   store under source.profiles.threads, one object keyed by profile id, and
+   not on the record: the record's shape does not move, no schema bump, and a
+   record exported or sent to a practitioner carries none of it. It leaves
+   the device in exactly one way, as one line of the person brief ("Open
+   thread: the boss thing", engine/srcmodel.js), which is rebuilt every turn
+   and name-stripped like every other part of it.
+
+   WHY A PHRASE AND NOT A QUOTE. The ledger is the person's memory of where
+   they were, not a copy of what they said. A sentence from a story can
+   carry a name, a place, a number, and a thing they only told a machine
+   because it was theirs; a phrase of three or four plain words cannot. So a
+   row refuses a digit run, an at sign and anything past 48 characters, and
+   the page strips a name from the phrase before it is ever offered here.
+
+   THE RULES THE OWNER WOULD NOT WANT BROKEN, each one held by tests/threads.js:
+     twelve rows at most, three kept from any one turn, newest first, one row
+     per phrase whatever its case; thirty days and a row is gone; one offer a
+     day, and an offer that was only asked about is not spent until it is
+     said (thrOffered); a no closes the offer for seven days; never a thread
+     about a loss unless the person raised it; and never in the first twenty
+     seconds of a mic open if the person has started talking, because the
+     person who opens their mouth first has something to say and a question
+     about last week talks over it. The offer is one question. It replaces
+     the conversation's first line and never adds a second opener, which
+     tests/srcconvo.js section 5 still holds.
+   A WORKED EXAMPLE NEVER WRITES. The caller says whether the record is the
+   person's own (o.own), as thrRecord, thrDecline and thrOffered all take it:
+   a demonstration is read and never marked, the same ruling as avOwn.
+
+   The store is the bound one (bindStore), so this file names no browser, and
+   every write is read back before it claims success, the way devSet does: a
+   store that swallows a write is a refusal here, never a quiet "saved".
+   No browser. hostfree.py holds it.
+   ============================================================ */
+var THR_KEY=PKEY+'.threads';
+var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PHRASE=48;
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss}], offered:'yyyy-mm-dd'|'', no:ms|0}}}.
+   Anything that is not that shape reads as empty rather than trusted. */
+function thrReadAll(){
+ try{
+  var t=STORE.get(THR_KEY), o=t?JSON.parse(t):null;
+  if(o&&typeof o==='object'&&!Array.isArray(o)&&o.by&&typeof o.by==='object'&&!Array.isArray(o.by))return o;
+ }catch(e){}
+ return {by:{}};}
+function thrWriteAll(all){
+ if(!STORE_BOUND)return {ok:false,err:'NoStore'};
+ var txt=JSON.stringify(all);
+ try{
+  STORE.set(THR_KEY,txt);
+  if(STORE.get(THR_KEY)!==txt)return {ok:false,err:'NotKept'};
+ }catch(e){return {ok:false,err:(e&&e.name)||'error'};}
+ return {ok:true};}
+function thrMs(now){var n=typeof now==='number'?now:Date.parse(now); return isFinite(n)?n:Date.now();}
+function thrState(all,pid){
+ var s=all.by[pid];
+ if(!s||typeof s!=='object'||Array.isArray(s))s={rows:[],offered:'',no:0};
+ if(!Array.isArray(s.rows))s.rows=[];
+ s.rows=s.rows.filter(function(r){return r&&typeof r.p==='string'&&r.p&&isFinite(r.t);});
+ return s;}
+/* a row is live for thirty days from the last time it was said */
+function thrFresh(r,now){return now-r.t<=THR_DAYS*864e5;}
+/* the phrase as kept: spaces folded, edge punctuation off, cut at a word. Empty
+   means it is not a thread: a digit run (a phone number, an id), an at sign,
+   or nothing. */
+function thrClean(p){
+ p=String(p==null?'':p).replace(/\s+/g,' ').replace(/^[\s"'\u2018\u2019\u201c\u201d.,;:!?-]+|[\s"'\u2018\u2019\u201c\u201d.,;:!?-]+$/g,'');
+ if(!p||/\d{3,}|@/.test(p))return '';
+ if(p.length>THR_PHRASE){var c=p.slice(0,THR_PHRASE), i=c.lastIndexOf(' '); p=(i>8?c.slice(0,i):c).replace(/[\s,;:.]+$/,'');}
+ return p;}
+/* A THREAD OUT OF WHAT SRCSPOT FOUND, so the page has one place that says how
+   a caught word becomes a phrase. A person ("my boss") becomes "the boss
+   thing"; a thing they did ("I froze") becomes "the part where you froze".
+   Anything else is no thread, because a phrase the app made up from nothing
+   would be CQ naming something the person never said. */
+function thrFromSpot(sp){
+ if(!sp||!sp.words)return '';
+ var w=String(sp.words).toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ if(sp.kind==='who'){
+  w=w.replace(/^(?:my|his|her|their|our|your)\s+/,'');
+  return w?'the '+w+' thing':'';}
+ if(sp.kind==='did'){
+  w=w.replace(/^i\s+(?:just\s+|then\s+)?/,'');
+  return w?'the part where you '+w:'';}
+ return '';}
+/* THE WRITE. items is [{p,a,loss}], newest first as the caller sees them. Rows
+   past three in one turn are dropped, a phrase already in the ledger moves to
+   the front with the new angle and the new time, expired rows go, and the
+   whole is cut to twelve. o.own false is a worked example: nothing is
+   written and the answer says why. */
+function thrRecord(pid,items,o){
+ o=o||{};
+ if(!pid)return {ok:false,err:'NoProfile'};
+ if(o.own===false||o.own===0)return {ok:false,err:'Example'};
+ var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={};
+ (Array.isArray(items)?items:[]).forEach(function(it){
+  if(take.length>=THR_TURN||!it)return;
+  var p=thrClean(it.p), k=p.toLowerCase(); if(!p||seen[k])return; seen[k]=1;
+  take.push({p:p,t:now,a:String(it.a||'').slice(0,16),open:it.open!==false,loss:!!it.loss});});
+ if(!take.length)return {ok:false,err:'Nothing'};
+ /* one row per phrase: the older copy is the one that goes, and a loss flag
+    once set stays set, so saying the phrase again cannot make a loss offerable */
+ var kept=s.rows.filter(function(r){return thrFresh(r,now)&&!seen[r.p.toLowerCase()];});
+ s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
+ s.rows=take.concat(kept).slice(0,THR_MAX);
+ all.by[pid]=s;
+ var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length}:w;}
+/* the live rows, newest first. Never writes. */
+function thrLive(pid,now){
+ if(!pid)return [];
+ var n=thrMs(now), s=thrState(thrReadAll(),pid);
+ return s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false;});}
+function thrDay(now,off){return new Date(now-(off||0)*6e4).toISOString().slice(0,10);}
+/* THE OFFER. One row or null, and the line CQ says. ctx is {said, micMs,
+   raised, off}: said is whether the person has begun to talk or type, micMs
+   how long the mic has been open, raised whether the person themselves
+   brought a loss thread up, off the minutes to add to UTC for the person's
+   own day. Asking is free: nothing here writes, so a screen that draws the
+   line twice has not spent it. thrOffered spends it, when it is said. */
+function thrOffer(pid,now,ctx){
+ ctx=ctx||{};
+ if(!pid)return null;
+ var n=thrMs(now), s=thrState(thrReadAll(),pid);
+ if(s.no&&n-s.no<THR_NO_DAYS*864e5)return null;
+ if(s.offered&&s.offered===thrDay(n,ctx.off))return null;
+ if(ctx.said&&(typeof ctx.micMs!=='number'||ctx.micMs<THR_MIC_MS))return null;
+ var rows=s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&(!r.loss||ctx.raised);});
+ if(!rows.length)return null;
+ return {row:rows[0], line:'Last time you were on '+rows[0].p+'. Want to pick that up?'};}
+/* a small write to the profile's own state, refused on a worked example */
+function thrTouch(pid,o,f){
+ o=o||{};
+ if(!pid)return {ok:false,err:'NoProfile'};
+ if(o.own===false||o.own===0)return {ok:false,err:'Example'};
+ var all=thrReadAll(), s=thrState(all,pid); f(s); all.by[pid]=s; return thrWriteAll(all);}
+function thrOffered(pid,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.offered=thrDay(n,0);});}
+function thrDecline(pid,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.no=n; s.offered=thrDay(n,0);});}
+/* a yes: the row is said again, so it is the freshest and keeps its angle. It
+   does not close the offer, a person who said yes today may be offered the
+   next thread tomorrow. */
+function thrAccept(pid,phrase,now,own){
+ var n=thrMs(now), k=String(phrase||'').toLowerCase();
+ return thrTouch(pid,{own:own},function(s){
+  s.no=0;
+  s.rows.forEach(function(r){if(r.p.toLowerCase()===k){r.t=n; r.open=true;}});
+  s.rows.sort(function(a,b){return b.t-a.t;});});}
+/* A YES AND A NO TO THE OFFER. Strict, and short: a long turn is a story that
+   happens to start with the word, and a story is never an answer. */
+var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
+var THR_NO=/^(?:no|nope|nah|not now|not today|no thanks|no thank you|not really|later|maybe later|not right now|another time)$/;
+function thrAnswer(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\blet's\b/g,'let us').replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ if(!t||t.split(' ').length>5)return '';
+ return THR_YES.test(t)?'yes':THR_NO.test(t)?'no':'';}
+/* A PROFILE DELETED TAKES ITS THREADS WITH IT, the same obligation rcptForget
+   meets for receipts (engine/capture.js): a person who deletes a profile is
+   not leaving where they were behind under another key. */
+function thrForget(pid){
+ if(!STORE_BOUND||!pid)return {ok:false,err:'NoStore'};
+ var all=thrReadAll();
+ if(!all.by[pid])return {ok:true,gone:0};
+ var gone=thrState(all,pid).rows.length; delete all.by[pid];
+ var w=thrWriteAll(all); return w.ok?{ok:true,gone:gone}:w;}
+/* WHAT WERE WE ON. Answered from the ledger, and a person who asks is told
+   even a loss thread, because they raised it. Only the newest is named, so
+   the answer is a sentence and not a list. */
+function thrWhere(pid,now){
+ var rows=thrLive(pid,now);
+ if(!rows.length)return {row:null,line:'Nothing is open right now.'};
+ return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
+  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean});}
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported

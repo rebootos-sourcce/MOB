@@ -274,6 +274,8 @@ BROWSER = {
 # the person brief in the model request (tests/personbrief.js) and Listen kept sounding with the screen off
 # (tests/listenkeep.js), both 22 December, registered 22 December after the CQ TDD found them unwired.
     'personbrief': ('node tests/personbrief.js', 20),
+# the threads ledger, 22 December (tests/threads.js): where a person left off, offered once a day.
+    'threads': ('node tests/threads.js', 20),
     'listenkeep': ('node tests/listenkeep.js', 20),
     'hub': ('node tests/hub.js', 20),
 # the ritual reminder pop-up, accounts-push, 19 November (tests/remind.js).

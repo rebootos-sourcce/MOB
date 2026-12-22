@@ -277,6 +277,7 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     in   for a thing leaving. it does not need to be watched out.
     land for a thing that lands. one overshoot, no ring. */
  --ease-out:cubic-bezier(.22,1,.36,1);
+ --ease-move:cubic-bezier(.4,0,.2,1);
  --ease-in:cubic-bezier(.4,0,1,1);
  --ease-land:cubic-bezier(.34,1.56,.64,1);
  /* hover, press, focus. below about 100ms a change reads as a jump with no
@@ -12116,7 +12117,7 @@ body.booted{--boot-done:1}
    class is removed and the layout read before it is put back. */
 @keyframes tabIn{from{opacity:0;transform:translateY(6px)}
  to{opacity:1;transform:none}}
-.tabin{animation:tabIn var(--t-context) var(--ease-out) both}
+.tabin{animation:tabIn var(--m-open) var(--m-ease-open) both}
 /* PAINT TO SELECT. A region is nearly invisible until it is pointed at, which
    is what makes the figure a surface to paint on rather than a diagram with
    nine boxes drawn on it. The selected one holds a low wash so the person can
@@ -13279,9 +13280,8 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
   width:100%;height:calc(var(--f-hd) + 1px);pointer-events:none}
  .navgoo-svg .ng-track{fill:var(--nav-track)}
  .navgoo-svg .ng-pill,.navgoo-svg .ng-chip,.navgoo-svg .ng-fa,.navgoo-svg .ng-fb,.navgoo-svg .ng-drop,
- .navgoo-svg .ng-shelf{fill:var(--nav-pill)}
- .navgoo-svg .ng-spine{stroke:var(--nav-pill)}
- html>body .app>.top.navgoo .secbar{background:transparent}
+ .navgoo-svg .ng-shelf,.navgoo-svg .ng-neck{fill:var(--nav-pill)}
+  html>body .app>.top.navgoo .secbar{background:transparent}
  html>body .app>.top.navgoo #tabbar{right:auto;width:max-content;padding-left:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
  html>body .app>.top.navgoo .secb,html>body .app>.top.navgoo .qkb,html>body .app>.top.navgoo .tabtop,
  html>body .app>.top.navgoo .secb[aria-pressed=true],html>body .app>.top.navgoo .tabtop[aria-pressed=true]{
@@ -13375,10 +13375,10 @@ body.tab-quick .mid .col{display:none}
 @keyframes relCardOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
 @keyframes relFadeIn{from{opacity:0}}
 @keyframes relFadeOut{to{opacity:0}}
-#rel.rel-enter{animation:relBdIn 240ms ease-out both}
-#rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relCardIn 320ms cubic-bezier(.22,1,.36,1) both}
-#rel.rel-leave{animation:relBdOut 200ms cubic-bezier(.4,0,1,1) both;pointer-events:none}
-#rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut 200ms cubic-bezier(.4,0,1,1) both}
+#rel.rel-enter{animation:relBdIn var(--m-panel) var(--m-ease-open) both}
+#rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relCardIn var(--t-surface) var(--m-ease-open) both}
+#rel.rel-leave{animation:relBdOut var(--m-close) var(--m-ease-close) both;pointer-events:none}
+#rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut var(--m-close) var(--m-ease-close) both}
 @media (prefers-reduced-motion:reduce){
  #rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relFadeIn 320ms ease-out both}
  #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relFadeOut 200ms ease-in both}}
@@ -14738,7 +14738,7 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 .j3-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);font-size:12px;line-height:16px;font-weight:500;color:#57504A}
 .j3-cap.new .j3-chip{animation:j3in .8s cubic-bezier(.65,0,.35,1) both}
 .j3-cap.new .j3-tag{animation:j3tag .3s ease .6s both}
-.j3-cap.gone{opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s}
+.j3-cap.gone{opacity:0;transform:translateX(24px);transition:opacity var(--m-panel) var(--m-ease-close),transform var(--m-panel) var(--m-ease-close)}
 @keyframes j3in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes j3tag{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-cap.new .j3-chip,.j3-cap.new .j3-tag{animation:none}}
@@ -14757,11 +14757,11 @@ body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;m
 body.tab-story.st-full:not(.rshut){--rtrack:clamp(380px,29.5vw,560px)}
 body.tab-story.st-full .st-colb .st-lsb{gap:12px}
 .j3-card{flex:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 12px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
-.j3-card.new{animation:j3card .35s ease both}
+.j3-card.new{animation:j3card var(--m-open) var(--m-ease-open) both}
 @keyframes j3card{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-card.new{animation:none}}
 body.rm .j3-card.new{animation:none}
-.j3-card.gone{opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s}
+.j3-card.gone{opacity:0;transform:translateX(24px);transition:opacity var(--m-panel) var(--m-ease-close),transform var(--m-panel) var(--m-ease-close)}
 .j3-tx{margin:0;font-size:17px;line-height:27px;font-weight:var(--w-text);color:#1B1714;overflow-wrap:anywhere}
 .j3-w{cursor:pointer;border-radius:3px;outline:none}
 .j3-w:focus-visible,.j3-fc:focus-visible,.j3-plus:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
@@ -14787,7 +14787,7 @@ body.tab-story.st-full .st-colb .st-lsbank{flex:1 1 0;width:auto;background:#FFF
 body.tab-story.st-full .st-colb .st-lsbank:disabled,body.tab-story.st-full .st-colb .st-lsbankrow .st-lsbank.btn.pri:disabled{opacity:.4;background:#FFFFFF;color:#1B1714}
 body.tab-story.st-full .st-colb .j3-gen{flex:2 1 0;height:56px;border-radius:14px;border:0;background:#1B1714;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font:500 18px/24px 'Onest',var(--sans),sans-serif;cursor:pointer}
 body.tab-story.st-full .st-colb .j3-gen:disabled{opacity:.4;cursor:default}
-.j3-pop{position:fixed;z-index:9000;width:340px;box-sizing:border-box;padding:14px 16px 16px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px #E3E0DC,0 12px 36px rgba(27,23,20,.18);color:#1B1714;font-family:'Onest',var(--sans),sans-serif;animation:j3pop .15s ease-out both}
+.j3-pop{position:fixed;z-index:9000;width:340px;box-sizing:border-box;padding:14px 16px 16px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px #E3E0DC,0 12px 36px rgba(27,23,20,.18);color:#1B1714;font-family:'Onest',var(--sans),sans-serif;animation:j3pop var(--m-panel) var(--m-ease-open) both}
 @keyframes j3pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-pop{animation:none}}
 .j3-pl{margin:12px 0 7px;font-size:11.5px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6F675F}
@@ -14959,7 +14959,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .r11-sch{background:rgba(255,255,255,.72);border:1px solid rgba(27,23,20,.08);border-radius:14px;box-sizing:border-box}
 #strel .r11-schb{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 12px;border:0;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#1B1714;cursor:pointer;border-radius:14px;text-align:left}
 #strel .r11-schb svg{flex:none}
-#strel .r11-chev{margin-left:auto;display:flex;transition:transform 200ms cubic-bezier(.4,0,.2,1)}
+#strel .r11-chev{margin-left:auto;display:flex;transition:transform var(--m-panel) var(--m-ease-open)}
 #strel .r11-sch[data-open="1"] .r11-chev{transform:rotate(180deg)}
 #strel .r11-schp{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
 #strel .r11-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}

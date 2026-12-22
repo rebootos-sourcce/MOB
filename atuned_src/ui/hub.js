@@ -140,7 +140,7 @@ function hubQuick(hint,audio){
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'That did not open. Nothing has changed.';
  if(showOnly())return 'This is a worked example. I can show you the screen, but nothing runs.';
- HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:audio?'audio':'qr'};
+ HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:audio?'audio':'qr',hint:hint||''};
  var n=hubNames(q.ids);
  if(audio)return 'I\'ll read, you repeat. '+(hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+n+'. Your own words stay on the screen. Start?';
  return (hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+n+'. Start?';}
@@ -344,7 +344,17 @@ function hubRelHeard(text,conf){
 function hubAnswer(intent,armed){
  var k=armed&&armed.kind, line;
  if(intent==='confirm')line=k==='audio'?hubBeginAudio():k==='aff'?hubAffKeep(armed):k==='story'?hubStoryKeep():hubBegin();
- else line=(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
+ else{
+  line=(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
+  /* LEFT MID RELEASE IS A THREAD, 22 December (engine/threads.js): a person
+     who named what they wanted to release ("the boss thing") and then said no
+     has told CQ where they are. The phrase is theirs, with "my" turned to
+     "your" so the offer reads as CQ speaking to them, and a worked example
+     writes nothing. */
+  if((k==='qr'||k==='audio')&&armed.hint&&typeof thrRecord==='function'&&!showOnly()){
+   try{var ph=srcModelStrip(armed.hint.replace(/\bmy\b/gi,'your'),srcModelWho(CURP,authSession())).text, ls=false;
+    try{ls=!!srcAngleLoss(armed.hint,parseStory(armed.hint).hits);}catch(e2){}
+    thrRecord(CURP.id,[{p:ph,a:'',loss:ls}],{now:Date.now(),own:true});}catch(e){}}}
  HUB.done={intent:intent,at:Date.now()};
  hubSay(line);
  hubCardPaint();}
@@ -388,6 +398,7 @@ function hubTry(v){
   else if(it.intent==='help'){line=hubHelp(); HUB.helped={at:Date.now()};}
   else if(it.intent==='more')line=hubMore();
   else if(it.intent==='back')line=hubBack();
+  else if(it.intent==='thread')line=hubThread();
  }catch(e){HUB.armed=null; line='That did not work. Nothing has changed.';}
  if(!line){hubCardPaint(); return false;}
  /* a line the check holds is not said, and a request that was answered with
@@ -401,6 +412,9 @@ function hubTry(v){
 /* WHAT CAN YOU DO. Three things, named in the order the symbols sit, and a
    pointer to the rest. The words are fixed, so the same vetted line is said
    every time. */
+/* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
+   the person asked, and an honest nothing when there is none. Reads only. */
+function hubThread(){return thrWhere(CURP.id,Date.now()).line;}
 function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Say more for the rest.';}
 function hubMore(){return 'I can also show your body, field or compass, name what is heaviest, say what changed, read your releases, make an affirmation, teach you from the wisdom school, run an audiobook, or hear a story.';}
 /* GO BACK TO CQ. setTab is the whole of it: the conversation (SRC_CHAT), the
