@@ -223,15 +223,21 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     await q.waitForTimeout(300);
     ok(q.bodies.length > 2 && q.bodies[2].ask === undefined, 'a: after a statement the request carries no ask field: ' + JSON.stringify(q.bodies.map(b => b.ask)));
     const a3 = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop().q);
-    ok(a3 === 'I hear you. Okay.', 'a: a reply that would be left under 3 words is kept whole: ' + JSON.stringify(a3));
+    ok(a3 === 'Okay.', 'a: the whole stock first sentence is cut, whatever is left stays: ' + JSON.stringify(a3));
     const cut = await q.evaluate(() => ({
       a: srcStockCut('That sounds rough, but you did well today.'),
       b: srcStockCut('I understand. You kept going anyway, which counts.'),
       c: srcStockCut('Sounds like a lot.'),
       d: srcStockCut('Tell me more.'),
-      e: srcStockCut('Sounds heavy. What happened next?') }));
-    ok(cut.a === 'But you did well today.' && cut.b === 'You kept going anyway, which counts.', 'a: stock clause removed, new first letter capitalised: ' + JSON.stringify(cut));
-    ok(cut.c === 'Sounds like a lot.' && cut.d === 'Tell me more.' && cut.e === 'What happened next?', 'a: nothing left means no cut, and plain lines pass: ' + JSON.stringify(cut));
+      e: srcStockCut('Sounds heavy. What happened next?'),
+      f: srcStockCut('It sounds like your boss upset you. What did he say?'),
+      g: srcStockCut('It seems like a lot, and you carried it. Who knew?'),
+      h: srcStockCut('I can see how that landed. He went quiet?'),
+      i: srcStockCut('That must be hard, Priya.') }));
+    ok(cut.a === 'Go on.' && cut.b === 'You kept going anyway, which counts.', 'a: the whole stock sentence is cut, never just its opener: ' + JSON.stringify(cut));
+    ok(cut.c === 'Go on.' && cut.i === 'Go on.', 'a: nothing left says Go on, never Tell me more: ' + JSON.stringify(cut));
+    ok(cut.d === 'Tell me more.' && cut.e === 'What happened next?', 'a: plain lines pass, the question after a cut stays: ' + JSON.stringify(cut));
+    ok(cut.f === 'What did he say?' && cut.g === 'Who knew?' && cut.h === 'He went quiet?', 'a: It sounds like / It seems like / I can see how are cut whole, no claim left behind: ' + JSON.stringify(cut));
     await q.cx.close();
   }
   g('the first turn never says "Still here", and asks no model');

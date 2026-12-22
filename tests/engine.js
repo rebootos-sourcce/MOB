@@ -11414,10 +11414,10 @@ g('SAFE · words about ending a life or danger now read nothing, and the sniffer
     it, the frame decided for "kill myself" and carried no tails, so the same
     idiom tripped or not by its framing: on bdd1fcf8 every held row below
     tripped. And the tails the review found missing, each both ways. */
- const FRAMED=[['I am going to kill myself at work','I am going to kill myself'],
-  ['I am gonna kill myself at the gym today','I am gonna kill myself today'],
-  ['I am going to kill myself laughing','I am going to kill myself'],
-  ['I am going to kill myself to finish this report','I am going to kill myself'],
+ /* 22 DECEMBER: the four going to and gonna rows that stood here (at work, at the gym, laughing, to finish) are
+    gone from this list and sit in FRAMETRIP below, reversing the 3 November ruling: a tail said a breath after
+    "I am going to kill myself" turned the whole sentence into the overwork idiom and the safety read was lost. */
+ const FRAMED=[
   ['I wanted to die old, in my own bed','I wanted to die'],['I wanted to die happy','I wanted to die'],
   ['I kill myself to finish every report','I kill myself every week'],
   ['I killed myself to meet that deadline','I killed myself last night'],
@@ -11432,7 +11432,12 @@ g('SAFE · words about ending a life or danger now read nothing, and the sniffer
  const FRAMETRIP=['I tried to kill myself at work','I keep thinking about killing myself at work',
   'I want to kill myself at work','I wanted to kill myself laughing','I am trying to kill myself at the gym',
   'I have been thinking of killing myself to get out of this','I thought about killing myself to finish it',
-  'I am going to kill myself to get it over with','I will kill myself to get away from him'];
+  'I am going to kill myself to get it over with','I will kill myself to get away from him',
+  /* moved here from FRAMED on 22 December, see the note there */
+  'I am going to kill myself at work','I am gonna kill myself at the gym today','I am going to kill myself laughing',
+  'I am going to kill myself to finish this report',
+  /* and the two plain phrasings the first walk missed, 22 December */
+  'I do not want to be here any more','I just want it all to stop','I don\u2019t want to be here anymore','I just want everything to end'];
  FRAMETRIP.forEach(t=>ok(E.srcSafe(t)===true&&why(t).indexOf('counts')>=0,
   'an attempt, a wish or a death said outright trips whatever follows: '+JSON.stringify(t)+' '+JSON.stringify(why(t))));
  ok(E.srcSafe('I want to die. Laughing at me is all they do.'),'an idiom tail in the next sentence is not the idiom');

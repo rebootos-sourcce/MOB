@@ -4047,8 +4047,13 @@ var SRC_GOOD_SAID={};
    stands (tests/srcline.js holds both lists). They go round the lines least
    recently said, so two turns running never get the same one, and they are
    fixed words, so the voice keeps them on the device (srcVoiceFixed). */
-var SRC_WARM_ASK=['That sounds hard. What happened?','Oof. What’s going on?','I’m here. What happened?','That’s a lot. Want to tell me about it?'];
-var SRC_WARM_HEARD=['That sounds hard.','Oof.','I’m here.','That’s a lot.'];
+/* "That sounds hard." LEFT BOTH LISTS, 22 December: it is the stock opener the
+   prompt bans and srcStockCut removes from a model's reply, and it was the
+   line a turn over the length cap fell back to, so a long story got the one
+   sentence the rest of the page is built to avoid. Three plain lines took its
+   place in each list, none of them a stock opener. */
+var SRC_WARM_ASK=['Ugh, okay. What happened?','Okay, I’m with you. What happened next?','Wow. What was that like?','Oof. What’s going on?','I’m here. What happened?','That’s a lot. Want to tell me about it?'];
+var SRC_WARM_HEARD=['Ugh.','Wow, okay.','Okay, I’m with you.','Oof.','I’m here.','That’s a lot.'];
 function srcWarmLead(said,noAsk){
  var u=srcLatestUserTurn(), long=!!u&&String(u.t||'').split(/\s+/).filter(Boolean).length>8;
  var pool=srcLineKeep(noAsk||long?SRC_WARM_HEARD:SRC_WARM_ASK,srcTalkCtx());
@@ -4773,6 +4778,14 @@ var SRC_TOPIC_OF={trigger:'how it started',behaviour:'what they did next',goal:'
 function srcModelTopic(cur,plan,text,turn,who){
  if(cur.hintTopic!==undefined)return cur.hintTopic;
  var t=String(text||''), act=plan&&plan.act||'', topic='';
+ /* A TOPIC IS NOT SPENT ON A TURN THAT ASKS NOTHING, 22 December: when the
+    reply before this one asked, the request carries ask:false (srcPrevAsked)
+    and the model reacts and stops, so the dimension picked below was pushed
+    to SRC_DK and never put to anyone, and a later turn then reported it as
+    covered. No pick, no push, no hint. Once srcNext has nothing left the
+    hint is empty too, so the server is never told "not told yet" about a
+    thing the person already told. */
+ if(srcPrevAsked(cur)){cur.hintTopic='';return '';}
  var upset=act==='complain'||act==='correct'||SRC_TOPIC_UPSET.test(t.replace(/[‘’]/g,"'"))||
   (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t})));
  if(!upset){
@@ -4790,20 +4803,24 @@ function srcModelTopic(cur,plan,text,turn,who){
    (AI director review): all six story replies had one shape, sympathy, then a
    restatement, then a question, and four of them opened "Sounds frustrating",
    "Sounds like" or "That's a relief" although the prompt bans "That sounds".
-   A prompt is a request and a model drifts from it, so the clause is cut here
-   where it can be held: a leading "That sounds ...", "Sounds ...", "That must
-   be ...", "I can see how ...", "I understand ..." or "I hear you ..." up to
-   its first comma, full stop or semicolon. Cut only when what is left is at
-   least three words, so a reply that is nothing but the stock clause is kept
-   whole rather than emptied, and never on the safety door. The new first
-   letter is capitalised; the rest of the punctuation is untouched. */
-var SRC_STOCK_OPEN=/^(?:that\s+sounds?|sounds?|it\s+sounds?|it\s+seems?|seems?|that must be|i can see how|i understand|i hear you)\b[^,.;!?]*[,.;]\s*/i;
+   A prompt is a request and a model drifts from it, so the sentence is cut
+   here where it can be held.
+   THE WHOLE FIRST SENTENCE GOES, not the opener phrase, 22 December (the
+   narrative seat, on 26ea63118): cutting only "It sounds like" turned "It
+   sounds like your boss upset you" into "Your boss upset you", which is a
+   claim the person never heard hedged. A first sentence that starts with a
+   stock opener (That sounds, Sounds like, It sounds like, It seems like,
+   That must be, I can see how, I understand, I hear you) is removed up to
+   its own full stop, question mark or exclamation mark. If nothing is left
+   the reply is "Go on." and never "Tell me more". Never on the safety door.
+   The new first letter is capitalised; the rest is untouched. */
+var SRC_STOCK_OPEN=/^(?:that\s+sounds?|it\s+sounds?|it\s+seems?|sounds?|seems?\s+like|that must be|i can see how|i understand|i hear you)\b[^.!?]*(?:[.!?]+(?:\s+|$)|$)/i;
 function srcStockCut(line){
  var t=String(line==null?'':line);
  if(typeof stSafe==='function'&&stSafe())return t;
  var m=SRC_STOCK_OPEN.exec(t); if(!m)return t;
  var rest=t.slice(m[0].length).trim();
- if(rest.split(/\s+/).filter(Boolean).length<3)return t;
+ if(!rest)return 'Go on.';
  return rest.charAt(0).toUpperCase()+rest.slice(1);}
 /* whether the reply before this one asked the person something, so the next
    request tells the server to react and stop (ask:false) instead of closing
@@ -4825,11 +4842,19 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  var controller=new AbortController();
  if(SRC_MODEL.pending)srcModelInvalidate();
  SRC_MODEL.pending=controller;
- ticket.generation=SRC_MODEL.generation; ticket.by=SRC_MODEL.by;
+ ticket.generation=SRC_MODEL.generation; ticket.by=SRC_MODEL.by; SRC_MODEL.ticket=ticket;
  ticket.session=authSession();
  var mt=++SRC_MODEL.n; cur.mt=mt; cur.mp=true; cur.mk=kind;
  var who=srcModelWho(CURP,authSession());
  var sent=srcModelStrip(user.t,who);
+ /* WHAT THE SERVER WILL TAKE, 22 December: the app's cap is SRC_MODEL_MAX_TURN
+    and the server's own bound is SRC_MODEL_WIRE, which starts equal to it and
+    drops to 600 the first time the server refuses a longer turn (srcModelLand).
+    Past it the turn is cut at the last whole word, so a long story is still
+    answered from its first part by the model and never by the device's canned
+    line. */
+ if(sent.text.length>SRC_MODEL_WIRE&&sent.text.length<=SRC_MODEL_MAX_TURN){
+  var cutTo=sent.text.lastIndexOf(' ',SRC_MODEL_WIRE); sent.text=sent.text.slice(0,cutTo>SRC_MODEL_WIRE/2?cutTo:SRC_MODEL_WIRE).trim();}
  if(!sent.text.trim()||sent.text.length>SRC_MODEL_MAX_TURN){cur.mp=false;SRC_MODEL.pending=null;srcModelReason('route_ineligible');return false;}
  /* the one turn a v1 reply was written against: authTalk sends the model
     this current utterance and no prior turns, so srcModelLand grounds the
@@ -4908,6 +4933,9 @@ function srcModelLand(ticket,mt,r){
  /* a refusal was counted as offline until 18 December, so the tally said
     the network was down on every 502 the server sent on purpose */
  var fail=r.ok?null:srcModelFail(r);
+ /* a refusal of a turn over 600 characters means the server still holds its
+    old bound: later turns are cut to it before they go (srcModelAsk) */
+ if(!r.ok&&SRC_MODEL_WIRE>600&&String(ticket.sent||'').length>600&&!/^(?:cap|off|provider-changed|cancelled|timeout|net)$/.test(r.code||''))SRC_MODEL_WIRE=600;
  if(!r.ok)srcModelReason(r.code==='invalid_schema'?'invalid_schema':r.code==='cap'?'cap':fail.k);
  if(r.ok&&typeof r.left==='number')devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),r.left));
  if(!r.ok&&r.code==='cap'){devSet('srcModelMonth',srcModelBudget(srcModelMonth(Date.now()),0)); SRC_MODEL.state='capped';srcModelTell('cap',SRC_MODEL_SAY.cap);}
@@ -6089,12 +6117,50 @@ function srcTurnCommit(v,timing){
    the last thing on the thread is not his own row, which means a reply has
    landed and these words are a new turn after all. */
 function srcTurnJoin(v){
- v=String(v||'').trim(); var row=SRC_CHAT[SRC_CHAT.length-1];
- if(!v||!row||row.w!=='me'||row.scope||row.b!==ST_TEXT.length)return false;
+ v=String(v||'').trim();
+ /* THE ROW TO JOIN IS HIS LAST TURN EVEN WITH ITS REPLY ROW AFTER IT, 22
+    December: the last row on the thread is the reply row the page pushes the
+    moment the turn is drawn, so "the last row is his" was never true while a
+    reply was still on its way, which is the only time a stray tail arrives,
+    and every tail was dropped or made a second turn. Rows after his are only
+    allowed to be replies still pending (mp). A reply that has landed means
+    these words are a new turn after all. */
+ var li=-1, j; for(j=SRC_CHAT.length-1;j>=0;j--)if(SRC_CHAT[j].w==='me'){li=j;break;}
+ var row=li>=0?SRC_CHAT[li]:null;
+ for(j=li+1;row&&j<SRC_CHAT.length;j++)if(!(SRC_CHAT[j].w==='src'&&SRC_CHAT[j].mp))row=null;
+ if(!v||!row||row.scope||row.b!==ST_TEXT.length)return false;
+ var before=ST_TEXT, tk=SRC_MODEL.ticket;
  ST_TEXT=ST_TEXT+' '+v; row.b=ST_TEXT.length; row.t=row.t+' '+v;
+ /* the request already out was made for the entry as it stood, and
+    srcModelCurrent drops a reply whose entry has moved: it is moved with it,
+    so the one request is the one answered */
+ if(tk&&tk.text===before)tk.text=ST_TEXT;
  var ta=document.getElementById('sttext'); if(ta&&ta.value!==ST_TEXT)ta.value=ST_TEXT;
  ST_PARSED=parseStory(ST_TEXT); stRefresh(); if(STV.draftT)stDraftSave();
  return true;}
+/* WORDS AFTER A TAKE ARE NEVER LOST, AND THE WHOLE SENTENCE IS READ, 22
+   December, the AI director's finding on 56bd90724. A tail of one or two
+   words after the early take was thrown away without being read, so "I cannot
+   take tonight" taken early and "kill myself" arriving with the final was
+   never saved: the safety line stayed silent and Source AI asked what he did
+   next. Now every tail goes onto the turn (srcTurnJoin) and the safety read
+   is asked of the whole joined entry before anything else happens. If the
+   tail made it a safety sentence it was not a moment ago, the reply already
+   on its way is cancelled and the page is drawn again so the safety line
+   takes its place, exactly as when the sentence is said whole. A harmless
+   tail changes nothing else, so there is still ONE model request. True when
+   the words are dealt with here; false when they are a turn of their own
+   (a reply has landed and the join refused, and either is more than a
+   stray word or the safety read changes). */
+function srcTurnTail(v){
+ v=String(v||'').trim(); if(!v)return true;
+ var was=srcSafe(ST_TEXT), short=v.split(/\s+/).length<=SRC_LEFTOVER_MAX;
+ if(srcTurnJoin(v)){
+  if(!was&&srcSafe(ST_TEXT)){srcModelInvalidate(); stRenderKeep();}
+  return true;}
+ /* the join refused, so a reply has landed: two stray words are still only
+    noise, unless they are, or complete, the safety sentence */
+ return short&&!srcSafe(v)&&!srcSafe(ST_TEXT+' '+v);}
 /* SEND, the typed door onto srcTurnCommit. */
 function srcChatSend(){
  var cin=document.getElementById('stcin'), v=String(cin?cin.value:SRC_CDRAFT).trim();
@@ -8426,7 +8492,7 @@ function stMic(){
   ST_LIVE_IDX.forEach(function(x){ST_REC_EARLY[x[0]]=x[1];});
   ST_LIVE=''; ST_LIVE_IDX=[];
   if(!srcMicDoor(v))return;
-  if(stray&&(v.split(/\s+/).length<=SRC_LEFTOVER_MAX||srcTurnJoin(v)))return;
+  if(stray&&srcTurnTail(v))return;
   var endpoint=speechEndEvent; speechEndEvent=null; SRC_SPEECH_AT=0;
   var timing=srcTimingStart(endpoint); if(timing)timing.early=1;
   /* THE ACKNOWLEDGEMENT GOES FIRST, 19 December, speed: it used to wait for
@@ -8446,7 +8512,7 @@ function stMic(){
      /* the same defect through the final: two words the browser settled on
         after the take are dropped, longer ones joined to the turn and never
         a second one (srcTurnJoin) */
-     if(rest&&rest.split(/\s+/).length>SRC_LEFTOVER_MAX)late+=(late?' ':'')+rest; }
+     if(rest)late+=(late?' ':'')+rest; }
     else if(rest){ live+=(live?' ':'')+rest; liveIdx.push([i,ws.length]); }
     continue;}
    if(e.results[i].isFinal){ if(ST_REC_DONE[i])continue; ST_REC_DONE[i]=1; fin+=t; }
@@ -8455,7 +8521,7 @@ function stMic(){
      person (srcNodHeard, ui/srcnod.js) */
   if(fin.trim()&&srcNodHeard(fin))fin='';
   if(live.trim()&&srcNodHeard(live)){live='';liveIdx=[];}
-  if(late.trim()&&!srcNodHeard(late)&&srcMicDoor(late)&&!srcTurnJoin(late))fin+=(fin?' ':'')+late;
+  if(late.trim()&&!srcNodHeard(late)&&srcMicDoor(late)&&!srcTurnTail(late))fin+=(fin?' ':'')+late;
   ST_LIVE_IDX=liveIdx;
   /* THE DOOR, 18 November: a result that is no words, or is Source AI's own
      line said back, is not a turn. It is marked done above so the browser's
