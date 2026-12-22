@@ -2393,7 +2393,7 @@ g('20 \u00b7 the pattern catalog');
         positions and is never said again once the next word starts, and the
         words only climb, in the family's own order, mildest first. Both sides
         say the same family, so the other pole's pool is not a borrow here. */
-     const at=arc[b].filter(x=>tail.indexOf(x+' in my ')===0);
+     const at=arc[b].filter(x=>tail.indexOf(x+' ')===0);
      if(at.length!==1){dup.push(n.k+' '+p+' '+i+' opens on '+at.length+' words of its band: '+tail); continue;}
      const flat=b*100+arc[b].indexOf(at[0]);
      if(flat<lastArc)bandOff.push(n.k+' '+p+' '+i+' '+at[0]+' falls back down its family');
@@ -2410,8 +2410,8 @@ g('20 \u00b7 the pattern catalog');
     /* the band climbs: the state word sits in the band of its position */
     if(mine.length&&C3_STATE[p][b].map(head).indexOf(mine[0])<0)bandOff.push(n.k+' '+p+' '+i+' '+mine[0]);
     }
-    /* a body in every release line */
-    if(!/ in my [a-z ]+ when /.test(tail))noBody.push(n.k+' '+p+' '+i+': '+tail);
+    /* no body place in a release line, the owner, 22 December */
+    if(/\bin my (?!hands\b)/.test(tail))noBody.push(n.k+' '+p+' '+i+': '+tail);
     /* never advice: every line is said in the first person about the person,
        so a second person or a should is a line telling them what to do */
     if(/\b(you|your|should|try to|need to|remember to)\b/i.test(L.rel+' '+L.tru))advice.push(n.k+' '+i);
@@ -2437,7 +2437,7 @@ g('20 \u00b7 the pattern catalog');
   ok(dup.length===0,'one state word a line, and none repeated on a side off the arc or outside its run on it'+(dup.length?': '+dup.slice(0,2).join(' | '):''));
   ok(cross.length===0,'no side borrows the other pole\'s words'+(cross.length?': '+cross[0]:''));
   ok(bandOff.length===0,'each state word sits in its position\'s band, and on the arc only climbs its family'+(bandOff.length?': '+bandOff[0]:''));
-  ok(noBody.length===0,'every generated release names a place in the body'+(noBody.length?': '+noBody[0]:''));
+  ok(noBody.length===0,'no generated release names a place in the body'+(noBody.length?': '+noBody[0]:''));
   ok(advice.length===0,'no generated line turns into advice'+(advice.length?': '+advice[0]:''));
   ok(truthLong.length===0,'every generated truth\'s first sentence fits a pass'+(truthLong.length?': '+truthLong[0]:''));
   ok(tdup.length===0,'no truth word repeats on a side, and the last ten are the short pool'+(tdup.length?': '+tdup.slice(0,2).join(' | '):''));
@@ -2488,13 +2488,13 @@ g('20 \u00b7 the pattern catalog');
    const holes=[], parted=[];
    arcSides.forEach(([n,p])=>{const a=E.c3Arc(n.cf), said=new Set();
     for(let i=0;i<C3_SIDE;i++){const L=addrLine(n,p,i); if(!L.gen)continue;
-     const t=L.rel.slice(C3_STEM.length); a.flat().forEach(x=>{if(t.indexOf(x+' in my ')===0)said.add(x);});}
+     const t=L.rel.slice(C3_STEM.length); a.flat().forEach(x=>{if(t.indexOf(x+' ')===0)said.add(x);});}
     a.flat().forEach(x=>{if(!said.has(x))holes.push(n.k+' '+p+' never says '+x);});});
    ok(holes.length===0,'every arc side says every word of its rise and its fall'+(holes.length?': '+holes[0]:''));
    ADDR.filter(n=>E.c3Arc(n.cf)).forEach(n=>{for(let i=0;i<C3_SIDE;i++){
     const m=addrLine(n,'m',i), f=addrLine(n,'f',i); if(!m.gen||!f.gen){if(m.gen!==f.gen)parted.push(n.k+' '+i);continue;}
-    const wm=E.c3Arc(n.cf).flat().find(x=>m.rel.indexOf(C3_STEM+x+' in my ')===0);
-    if(!wm||f.rel.indexOf(C3_STEM+wm+' in my ')!==0)parted.push(n.k+' '+i);}});
+    const wm=E.c3Arc(n.cf).flat().find(x=>m.rel.indexOf(C3_STEM+x+' ')===0);
+    if(!wm||f.rel.indexOf(C3_STEM+wm+' ')!==0)parted.push(n.k+' '+i);}});
    ok(parted.length===0,'both sides say the same family word at the same position'+(parted.length?': '+parted[0]:''));
    /* the peak: his five at 25 to 29 on Anger, his one at 29 on Fear, and the
       fall opens on the mildest shame word straight after */
@@ -2503,7 +2503,7 @@ g('20 \u00b7 the pattern catalog');
     'Anger\'s printed five sit at the peak, 25 to 29, and 30 is generated');
    ok(addrLine(fr,'f',29).rel===C3_STEM+AXC_BY.Fear.rel&&addrLine(fr,'f',49).gen,
     'Fear\'s axes statement sits at the peak, 29, and 49 is generated');
-   ok(addrLine(fr,'m',28).rel.indexOf(C3_STEM+'paralyzed in my ')===0&&addrLine(fr,'m',30).rel.indexOf(C3_STEM+'embarrassed in my ')===0,
+   ok(addrLine(fr,'m',28).rel.indexOf(C3_STEM+'paralyzed ')===0&&addrLine(fr,'m',30).rel.indexOf(C3_STEM+'embarrassed ')===0,
     'the rise reaches paralyzed under the peak and the fall opens on embarrassed above it');
    /* known bad: a ladder a word short drops the axis back to the shared bands
       rather than printing a hole. A second copy of the engine, so the shared
@@ -2529,8 +2529,8 @@ g('20 \u00b7 the pattern catalog');
      from before either) is seeded by its name and placed on the pole's own
      body list, and is still the same sentence twice */
   const loose={k:'Pride',b:'Nowhere',cf:'Anger'}, l1=addrLine(loose,'m',20), l2=addrLine(Object.assign({},loose),'m',20);
-  ok(l1&&l1.gen&&l1.rel===l2.rel&&/ in my (jaw|shoulders) /.test(l1.rel),
-   'an address with no index or known seat is seeded by its name, on the pole\'s body: '+(l1&&l1.rel.slice(C3_STEM.length)));
+  ok(l1&&l1.gen&&l1.rel===l2.rel&&!/\bin my /.test(l1.rel),
+   'an address with no index or known seat is seeded by its name, and names no body place: '+(l1&&l1.rel.slice(C3_STEM.length)));
   /* a pool that runs dry answers with the printed line, never a repeat */
   const plan=E.c3Plan({key:'card:Dry',v:5,txt:C3_STATE.m[2].map(e=>c3Ent(e).w).join(' ')},'m');
   ok(plan.slice(20,30).every(x=>x===null)&&E.c3Gen(onCard,{key:'card:Dry',v:5,txt:''},'m',25)===null,

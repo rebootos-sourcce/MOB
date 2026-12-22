@@ -655,7 +655,8 @@ function c3Gen(n,cd,pole,i){
  var tru=P.t?P.t.s+'.'
   :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
  /* ONE CLAUSE PER LINE, 21 December, his words: "There should never be a comma and anything after it." The identity tail (C3_IDENT) is no longer read. */
- return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+'.',
+ /* NO BODY PLACE IN A RELEASE LINE, 22 December, owner: the statement alone is enough, the body knows where. */
+ return {rel:C3_STEM+mod+e.s+' '+trig+'.',
   tru:C3_TRUTH+tru, track:null, src:'SeaQ, from the '+cd.nm, split:true,
   ai:true, gen:true, aitip:C3_GEN_TIP};}
 

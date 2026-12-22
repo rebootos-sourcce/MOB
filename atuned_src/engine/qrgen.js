@@ -371,11 +371,12 @@ function qrCompose(request,opts){
       parts before it stay, so the line is still THE GENERATOR's shape. */
    /* ONE CLAUSE PER LINE, 21 December, owner: never a comma and anything after it. No identity tail for anyone. */
    var ident=null;
-   var tail=mod+e.s+' in my '+body+' '+trig;
+   /* NO BODY PLACE, 22 December, owner: a release line says what happens, not where. */
+   var tail=mod+e.s+' '+trig;
    if(!fits(tail,false))continue;
    take(tail);(said[sk]=said[sk]||[]).push(tag);pair[c.ks]={canon:false,state:e,mod:mod.trim()||null};
    return {tail:tail,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
-    parts:{mod:mod.trim()||null,state:e.s,stateW:e.w,stateFrom:e.from,body:body,trig:trig,trigFrom:from,ident:ident,frame:null}}};}
+    parts:{mod:mod.trim()||null,state:e.s,stateW:e.w,stateFrom:e.from,body:null,trig:trig,trigFrom:from,ident:ident,frame:null}}};}
   return null;}
  function install(row){
   var c=at(row), p=c.p, b=c.b, k=c.k, h=c.h, pr=pair[c.ks], opp=set.opposite;
@@ -399,7 +400,7 @@ function qrCompose(request,opts){
       pass and run the forms out; a side still never repeats one before the
       pool comes round */
    var H=C3_SHORT[p], w=c3Ent(H[(k+c3Seed(row.n))%H.length]);
-   var FORM=['#','# now','# in my B','# in my B now','#, my B E'];
+   var FORM=['#','# now'];
    for(var a=0;a<FORM.length*c.bodies.length;a++){
     var B=c.bodies[(h+Math.floor(a/FORM.length))%c.bodies.length];
     var t=FORM[(h+a)%FORM.length].replace('#',w.s).replace('B',B).replace('E',QR_EASING[B]||'settling');
