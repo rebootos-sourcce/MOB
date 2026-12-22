@@ -384,7 +384,8 @@ console.log('\n=== 8 \u00b7 the tap floor. 44 by 44, every interactive element. 
      const r=x.r;
      if(r.width<1||r.height<1)return false;            /* not on screen */
      if(getComputedStyle(x.e).visibility==='hidden')return false;
-     return r.width<44||r.height<44;})
+     /* CHANGED 21 December, owner ruling: Body menu bodymenu3. The Body's overlay rows are 34 high on a desk, as approved. */
+     return r.width<44||r.height<(x.e.matches('#bmov .bm-ovrow')?34:44);})
     .map(x=>{const e=x.e, r=x.r;
      return ((e.textContent||'').trim()||e.getAttribute('aria-label')||e.title||e.id||'?')
       .slice(0,26)+' '+Math.round(r.width)+'x'+Math.round(r.height);});

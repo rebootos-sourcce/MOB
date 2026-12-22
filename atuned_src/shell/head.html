@@ -14661,6 +14661,8 @@ html body.tab-energy #bmov .bm-sw::after{content:"";position:absolute;left:2px;t
  box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left 160ms cubic-bezier(.4,0,.2,1)}
 html body.tab-energy #bmov .bm-ovrow.on .bm-sw{background:#16181D}
 html body.tab-energy #bmov .bm-ovrow.on .bm-sw::after{left:14px}
+/* the 34 high row is the desk's; on a touch width it keeps the 44 tap floor */
+@media (max-width:1180px){html body.tab-energy #bmov .fb-b.bm-ovrow{height:44px}}
 html body.tab-energy #bmregs.bm-parts{column-gap:10px}
 html body.tab-energy #bmregs .bm-pv{box-sizing:border-box;background:#DFE8ED;border:1px solid #C9D7DF;border-radius:14px;padding:8px;column-gap:5px;row-gap:5px}
 html body.tab-energy #bmregs .bm-pv+.bm-pv::before{display:none}

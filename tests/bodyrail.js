@@ -143,7 +143,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const ys=rows.map(k=>R(k).top),xs=rows.map(k=>Math.round(R(k).left));
    return {n:rows.length,on:geo(on),off:geo(off),stack:ys.every((y,i)=>i===0||y>ys[i-1]+30)&&xs.every(x=>x===xs[0]),sws:rows.filter(k=>k.querySelector('.bm-sw')).length};});
   ok(v7.n===9&&v7.sws===9&&v7.stack,'BR7: '+tag+'the nine overlays are one vertical list, a row each, every row with a switch, '+JSON.stringify([v7.n,v7.sws,v7.stack]));
-  ok(v7.on.order&&v7.off.order&&v7.on.swRight&&v7.off.swRight&&v7.on.h===34&&v7.off.h===34,'BR7: '+tag+'a row is 34 high: mark, then name, then the switch at the right edge, '+JSON.stringify([v7.on,v7.off]));
+  ok(v7.on.order&&v7.off.order&&v7.on.swRight&&v7.off.swRight&&v7.on.h===(m.inner.w>1180?34:44)&&v7.off.h===v7.on.h,'BR7: '+tag+'a row is 34 high (44 at 1180 and under, the tap floor): mark, then name, then the switch at the right edge, '+JSON.stringify([v7.on,v7.off]));
   ok(v7.on.sw==='rgb(22, 24, 29)'&&v7.on.nm==='rgb(22, 24, 29)'&&v7.on.ic==='1','BR7: '+tag+'an overlay that is on has a dark switch track and an ink name, '+JSON.stringify([v7.on.sw,v7.on.nm,v7.on.ic]));
   ok(v7.off.sw==='rgb(227, 231, 234)'&&v7.off.nm==='rgb(154, 163, 170)'&&parseFloat(v7.off.ic)<.6,'BR7: '+tag+'an overlay that is off has a light grey switch track and a greyed mark and name, '+JSON.stringify([v7.off.sw,v7.off.nm,v7.off.ic]));
   /* BR11, the Body menu's approved words and panels (bodymenu3 After) */
