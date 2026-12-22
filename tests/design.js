@@ -150,7 +150,9 @@ TABN[16]='Energetics';
 /* 12 is the practitioner sketch, LL, swept with its door shut, because setTab
    still opens it and a surface whose door is shut is still a surface */
 for(const i of [0,1,2,3,4,6,7,8,11,12,16]){
- await page.evaluate(n=>setTab(n),i);
+ /* CHANGED 21 December, owner ruling: Energetics is held off the bar and setTab
+    sends it to the Avatar, so the sweep opens it the way its own code does. */
+ await page.evaluate(n=>(n===16?setTabHeld:setTab)(n),i);
  await page.waitForTimeout(260);
  const vis=await page.evaluate(()=>{
   const ids=['story','sum','cv','emap','ana','know','games','cone','cnen','masksview','prac'];
@@ -1206,7 +1208,7 @@ console.log('\n=== a sentence in a label class carries plain ===');
      [['runCoreDrill',[[]]],['runXYZDrill',[[]]],['runFlowDrill',[[]]],
       ['runBalDrill',[[]]],['runRecogniseDrill',[[]]],['runAvatarDrill',[[]]],
       ['runPurposeDrill',[[]]],['runAgeDrill',[[]]],['runCompassDrill',[[]]],
-      ['runAccDrill',[[]]],
+      ['runAccDrill',[[]]],['runLeanDrill',[[]]],
       ['runQDrill',[['cq'],['dq'],['sq'],['pole'],['xyz'],['flow']]],
       ['runPoleDrill',[['up'],['dn']]]
      ].forEach(p=>p[1].forEach(a=>fire(p[0],a)));
@@ -1401,7 +1403,7 @@ console.log('\n=== the child treatment holds on every lighting LIGHTINGS names =
     await new Promise(r=>setTimeout(r,60));
    for(let i=0,was='';i<25;i++){const now=getComputedStyle(document.body).backgroundColor;
     if(now===was)break; was=now; await new Promise(r=>setTimeout(r,120));}
-   const kid=document.querySelector('#imp .ip.kid');
+   const kid=[...document.querySelectorAll('#imp .ip.kid')].find(e=>!e.classList.contains('on')&&!e.classList.contains('ghost'));
    if(!kid){out.push({L,err:'no child pill'});continue;}
    const seat=(kid.getAttribute('style')||'').match(/--c:([^;]+)/)[1];
    const plain=[...document.querySelectorAll('#imp .ip')].filter(e=>
@@ -1612,7 +1614,7 @@ console.log('\n=== the release runs to its end in silence, and says what it spea
     const k=[RUN.phase,RUN.idx,RUN.pass,RUN.line,RUN.cool].join('/');
     const S0=window.__relSeen, last=S0[S0.length-1];
     if(!last||last.k!==k)S0.push({k:k,ph:RUN.phase,idx:RUN.idx,pass:RUN.pass,cool:RUN.cool,
-     key:(RUN.plan||[])[RUN.idx]||'',text:el?el.textContent:'',
+     key:(RUN.plan||[])[RUN.idx]||'',text:(el&&!el.querySelector('.rel-youre'))?el.textContent:'', /* the title card (Releasing, the chosen line) is a heading, not a spoken line */
      eye:(document.querySelector('#rel .pm-eye')||{}).textContent||''});};}
   window.__relSeen=[];
   const spoken=[];

@@ -160,10 +160,10 @@ var UNPACK_BASE={
  /* CQ'S KEYBOARD AND ITS THREE CAN DO SYMBOLS, 22 December (ui/storyui.js
     stKeyBtn, stQrLaunch). Each says what a press does and that saying it works
     the same, so nothing is printed beside the symbol. */
- 'type to cq':'Type a line to CQ instead of speaking. It works the same as saying it.',
- 'cq avatar':'Ask CQ how your avatar is doing. Saying it works the same.',
- 'cq release':'Ask CQ for a quick release. Saying it works the same.',
- 'cq ritual':'Ask CQ for today\'s ritual. Saying it works the same.',
+ 'type to cq':'Type a line to CQ instead of speaking, which works the same as saying it.',
+ 'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
+ 'cq release':'Ask CQ for a quick release, by typing or by saying it.',
+ 'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
 
  /* THE CHAIN OF PATTERNS */
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
