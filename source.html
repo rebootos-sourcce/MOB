@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5159 780284547 2026-12-21 22:55"><head><meta charset="utf-8">
+<html lang="en" data-build="v573 b3e36b581 2026-12-22 00:28"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -284,6 +284,12 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
  --t-surface:320ms;
  /* a whole tab. the longest thing the product is allowed to take. */
  --t-context:420ms;
+ /* THE AVATAR'S DROPDOWNS AND PANEL SWITCHES, batch A, 21 December, owner: "same interaction styles across our site...
+    ease in and out". The Quick release pop-up's own timing (relCardIn out, relCardOut in: 57de3011a) named once, so the
+    rail's rows, the Insight plate and the centre panel move on the one system. Opens use the house out curve, shuts the
+    house in curve; reduced motion keeps the opacity and drops the travel. */
+ --m-open:280ms; --m-close:200ms; --m-panel:var(--t-element);
+ --m-ease-open:var(--ease-out); --m-ease-close:var(--ease-in);
  /* A READING ARRIVING. The wheel's own entrance numbers, ENTER_SPAN and
     ENTER_STAGGER in ui/wheel.js, on the wheel's own curve, a cubic out, so a
     band on either rail fills on the same beat the wheel assembles on and the
@@ -2984,8 +2990,10 @@ body.lshut .lfold .lf-ch{transform:rotate(180deg)}
    pixel track. The id in :has outweighs every fold state, wherever it sits.
    The fold controls live inside the rails, so they go with them and the
    saved fold state returns untouched with Becoming. */
-body.tab-intake:has(#avbody .avp) .mid{grid-template-columns:minmax(0,1fr)}
-body.tab-intake:has(#avbody .avp) .mid>.col{display:none}
+/* CHANGED 21 December, owner ruling, Avatar batch A: "When I click on boundary, the center panel should switch to
+   boundary. This shouldn't change the entire page." The two rules that took both rails off while Boundary was drawn
+   (body.tab-intake:has(#avbody .avp) .mid and its .col) are gone: Boundary is the centre panel's view and the left menu,
+   the right rail and the top nav stand as they are. */
 /* THE WISDOM SCHOOL HAS NO SIDE COLUMNS EITHER, 21 November, his words on
    the table of laws: "Get rid of the left rail. Keep the right rail, but
    turn that into a summary." Round RB had already ruled both columns shut
@@ -14272,6 +14280,50 @@ html body.tab-intake #lfold{display:none!important}
 .avr-v{display:flex;align-items:center;justify-content:center;width:16px;height:16px;color:#57504A}
 .avr-v svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .avr-open>.avr-r .avr-v svg{transform:rotate(180deg)}
+/* BATCH A, 21 December: one segmented row of three, Energy, Auric, Energy body, on the site's own .seg track */
+.avr-lays{display:block}
+.avr-seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:3px;width:100%;box-sizing:border-box}
+.avr-seg .avr-lay{width:auto;min-width:0;height:44px;min-height:44px;padding:0 2px;gap:4px;border-radius:var(--r-xs,9px);background:transparent;box-shadow:none;color:#1B1714;font-weight:500;
+ font-size:12px;line-height:16px;transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
+.avr-seg .avr-lay svg{width:16px;height:16px}
+.avr-seg .avr-lay span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avr-seg .avr-lay:hover:not(.avr-on){background:rgba(27,23,20,.06);box-shadow:none}
+.avr-seg .avr-lay.avr-on,.avr-seg .avr-lay.avr-on:hover{background:#1B1714;color:#FFFFFF;box-shadow:none}
+/* BOUNDARY STANDS ON THE PANEL, not the dark stage ground: its ink is the panel's dark ink (measured, #1B1714 on the
+   slate ground, the title and the figure's names unreadable), the reading surface the 11 December note above names. The
+   ground eases into it (--m-panel). The ease is on this rule only: a transition on every intake stage made the figure
+   lens read the ground mid-fade and paint a black disc behind the figure (measured). */
+body.snow.tab-intake .stage:has(#avbody .avp){background-color:var(--panel);transition:background-color var(--m-panel) var(--m-ease-open)}
+/* a seat's own tags wear the seat's FLOW_MID colour (--c is set by avRailPill from insFlowSw); Whole's stay neutral */
+.avr-p.avr-pc{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,#FFFFFF);color:color-mix(in srgb,var(--c) 62%,#1B1714)}
+/* the dropdown opens and shuts on the tokens: height, padding and opacity, the chevron turning with it */
+.avr-bd.avr-in{overflow:hidden;animation:avrOpen var(--m-open) var(--m-ease-open) both}
+.avr-bd.avr-out{overflow:hidden;animation:avrClose var(--m-close) var(--m-ease-close) both}
+@keyframes avrOpen{from{height:0;padding-top:0;padding-bottom:0;opacity:0}to{height:var(--avr-h);opacity:1}}
+@keyframes avrClose{from{height:var(--avr-h);opacity:1}to{height:0;padding-top:0;padding-bottom:0;opacity:0}}
+.avr-flip-o>.avr-r .avr-v svg{animation:avrChevO var(--m-open) var(--m-ease-open) both}
+.avr-flip-c>.avr-r .avr-v svg{animation:avrChevC var(--m-close) var(--m-ease-close) both}
+@keyframes avrChevO{from{transform:rotate(0)}to{transform:rotate(180deg)}}
+@keyframes avrChevC{from{transform:rotate(180deg)}to{transform:rotate(0)}}
+/* the Insight plate crossfades on a change of selection, and the centre panel fades in on a swap */
+html body.tab-intake #rpanel #insight:has(.avs-id){position:relative}
+#insight.avs-xf>.avs-xo{position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:none;overflow:hidden;animation:avsOut var(--m-panel) var(--m-ease-close) both}
+#insight.avs-xf>:not(.avs-xo){animation:avsIn var(--m-panel) var(--m-ease-open) both}
+#avbody>.av.avs-cin{animation:avsIn var(--m-panel) var(--m-ease-open) both}
+@keyframes avsIn{from{opacity:0}to{opacity:1}}
+@keyframes avsOut{from{opacity:1}to{opacity:0}}
+@keyframes avrOpenR{from{opacity:0}to{opacity:1}}
+@keyframes avrCloseR{from{opacity:1}to{opacity:0}}
+/* REDUCED MOTION, owner brief: opacity only. The sheet's standing rule further down (*{animation:none!important}) stills
+   everything, so the three fades the brief keeps are named here with !important to outweigh it; the height, the padding
+   and the chevron's turn stay stilled. */
+@media (prefers-reduced-motion:reduce){
+ .avr-bd.avr-in{animation:avrOpenR var(--m-open) var(--m-ease-open) both!important}
+ .avr-bd.avr-out{animation:avrCloseR var(--m-close) var(--m-ease-close) both!important}
+ .avr-flip-o>.avr-r .avr-v svg,.avr-flip-c>.avr-r .avr-v svg{animation:none!important}
+ #insight.avs-xf>.avs-xo{animation:avsOut var(--m-panel) var(--m-ease-close) both!important}
+ #insight.avs-xf>:not(.avs-xo){animation:avsIn var(--m-panel) var(--m-ease-open) both!important}
+ #avbody>.av.avs-cin{animation:avsIn var(--m-panel) var(--m-ease-open) both!important}}
 .avr-pills{display:flex;flex-wrap:wrap;gap:6px}
 .avr-p{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border:1px solid #D3CFCA;border-radius:999px;background:#FFFFFF;color:#1B1714;
  font:500 12px/16px var(--sans,inherit);white-space:nowrap}
@@ -25273,7 +25325,7 @@ function axLine(ax){var c=AXC_BY[ax]||AXC_UN.filter(function(x){return x.un===ax
      bands climb in depth. No line tells a person what to do. The
      syntax is C3_STEM and one sentence, so relSplit and relRelTail
      in ui/release.js read it as they read his. No line ends weak:
-     every one ends on its identity clause.
+     every one ends on its trigger, one clause, no comma (C3_GEN_V 5).
    - The truth, C3_TRUTHRULE. Paired by position with the release,
      on the same state word ("in the same order, in the same
      intensity descriptor", round QM). The masculine side keeps his
@@ -25462,6 +25514,7 @@ const C3_CARDTH={
 /* part four, the identity implication, deepening band by band (C3_DIR.down:
    surface, emotion, identity, existential collapse). No state word of the
    same pole appears in one, so a side's emotional words stay one each. */
+/* No longer read by c3Gen or qrgen, 21 December, owner: never a comma and anything after it. Kept as a table. */
 const C3_IDENT={
  m:[['convinced it is mine to fix','convinced I must stay ready'],
     ['convinced I must carry it by myself','convinced I cannot put it down'],
@@ -25500,7 +25553,7 @@ const C3_GEN_TIP='SeaQ wrote this line from the card\'s own rules. Lines without
    the hash moves and this does not. Bump it with any change to a C3_ table,
    a printed card or the generator that changes a sentence, and re-pin the
    hash in that test in the same commit. */
-const C3_GEN_V=4;
+const C3_GEN_V=5;
 
 function c3Ent(e){return typeof e==='string'?{s:e,w:e}:e;}
 function c3Words(t){return String(t||'').toLowerCase().match(/[a-z]+/g)||[];}
@@ -25560,7 +25613,7 @@ function c3Gen(n,cd,pole,i){
  var body=bodies[h%bodies.length];
  var tg=[]; (C3_CARDTH[cd.key]||['overwhelm']).forEach(function(t){tg=tg.concat(C3_TRIG[t][pole]);});
  /* a stride of seven, so the lines either side of one never share its trigger */
- var trig=tg[(h*7)%tg.length], id=C3_IDENT[pole][bi];
+ var trig=tg[(h*7)%tg.length];
  /* NO MANUFACTURED DEGREE WORD, 14 December, his words: "do not manufacture
     levels with mildly, subtly, lightly... the adjective itself carries the
     charge." The arc already ran this way (BP3, "the ladder word IS the
@@ -25572,7 +25625,8 @@ function c3Gen(n,cd,pole,i){
     arc r is 0 and the frame is the band's, as it always was */
  var tru=P.t?P.t.s+'.'
   :C3_TFRAME[pole][(bi+P.r)%4].replace('#',e.s)+'. My '+body+' '+(C3_EASE[body]||'settles')+'.';
- return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+', '+id[h%id.length]+'.',
+ /* ONE CLAUSE PER LINE, 21 December, his words: "There should never be a comma and anything after it." The identity tail (C3_IDENT) is no longer read. */
+ return {rel:C3_STEM+mod+e.s+' in my '+body+' '+trig+'.',
   tru:C3_TRUTH+tru, track:null, src:'SeaQ, from the '+cd.nm, split:true,
   ai:true, gen:true, aitip:C3_GEN_TIP};}
 
@@ -64545,13 +64599,17 @@ function qrCompose(request,opts){
     pair[c.ks]={canon:true,state:ps,mod:null};
     return {tail:line,prov:{kind:'canon-rel',set:set.id,idx:idx,band:b,pole:p,
      parts:{mod:null,state:note[3],body:null,trig:note[4],trigFrom:note[4]?'canon':null,ident:null,frame:null}}};}}
-  var S=P.S[p][b], L=S.length, e=S[k%L], wrap=Math.floor(k/L), T=P.T[p];
+  /* THE STATE WALKS FROM A START THE ADDRESS PICKS, as the short word does below: with no degree word to tell them apart, six addresses on one seat must not all say one state on one pass. A side still never repeats a state before the pool comes round. */
+  var S=P.S[p][b], L=S.length, off=c3Seed(row.n)%L, e=S[(k+off)%L], wrap=Math.floor(k/L), T=P.T[p];
   var ids=C3_IDENT[p][b].filter(qrSideOk);
   var useSpan=b<=2&&P.spans.length>0&&k%3===0;
   /* the retry order, fixed: the next trigger, the other identity, the next
-     modifier, the other body. Eight tries, each the same every time. */
-  var TRY=[[0,0,0,0],[1,0,0,0],[0,1,0,0],[1,1,0,0],[0,0,1,0],[0,0,0,1],[0,0,1,1],[2,0,0,0]];
-  for(var a=0;a<TRY.length;a++){
+     modifier, the other body. Eighteen tries (six triggers by three bodies), each the same every time. With no degree word the trigger and the body are what tell a repeated state word apart. */
+  var xb=[]; C3_POLE[p==='f'?1:0].body.forEach(function(Bx){if(QR_EASING[Bx]&&c.bodies.indexOf(Bx)<0)xb.push(Bx);});
+  var TRY=[]; for(var bt=0;bt<c.bodies.length+xb.length;bt++)for(var tt=0;tt<6;tt++)TRY.push([tt,0,0,bt]);
+  /* THEN THE NEXT STATE WORD. With no degree word a state has only its triggers and bodies to tell it apart, and a run that spans several addresses can use them all up, so after the last try the line moves on to the pool's next state word, and the next, round the whole pool, rather than failing the run. */
+  for(var a0=0;a0<TRY.length*Math.max(3,L);a0++){
+   var a=a0%TRY.length; e=S[(k+off+Math.floor(a0/TRY.length))%L];
    var ts=TRY[a][0], is=TRY[a][1], ms=TRY[a][2], bs=TRY[a][3], trig, from;
    if(useSpan&&ts===0){trig=P.spans[Math.floor(k/3)%P.spans.length];from='you';}
    else{var tx=T[(h*7+ts)%T.length];trig=tx.s;from=tx.from;}
@@ -64562,7 +64620,8 @@ function qrCompose(request,opts){
       same word twice with the same modifier whenever the pool ran to 15 or
       19 words, because the repeat is L passes on and L+1 can be a multiple
       of four. */
-   var M=C3_MOD[b], mod=e.bare?'':M[(((h-wrap*L+wrap+ms)%M.length)+M.length)%M.length]+' ';
+   /* NO DEGREE WORD, the owner's 14 December ruling (see c3Gen): "do not manufacture levels with mildly, subtly, lightly...". C3_MOD kept as a table, no longer read. The said record is keyed on body and trigger now, so a word the pool brings round says a different place or trigger. */
+   var mod='';
    /* THE ANCHOR ALONE DID NOT HOLD. It assumes the first saying took no
       retry. Measured in Grief at a dose of a hundred, picks spread two to a
       seat: address 18's right side said "acutely powerless" at pass 60 on
@@ -64571,17 +64630,19 @@ function qrCompose(request,opts){
       side has said a word with is recorded, and a repeat that would say one
       of them again takes the next retry, or the run fails closed. */
    var sk=row.q.i+':'+row.q.side+'|'+b+'|'+e.w;
-   if(said[sk]&&said[sk].indexOf(mod)>=0)continue;
-   var body=c.bodies[(h+bs)%c.bodies.length];
+   /* the seat's own places first, then the pole's other places once those are used up */
+   var body=bs<c.bodies.length?c.bodies[(h+bs)%c.bodies.length]:xb[bs-c.bodies.length], tag=body+'|'+trig;
+   if(said[sk]&&said[sk].indexOf(tag)>=0)continue;
    /* A PERSON'S CLAUSE TAKES NO IDENTITY CLAUSE. "when my boss decides, as
       if I must keep quiet" is Source AI attaching a belief to a situation
       the person typed, which the rules contract does not let it do (3.2):
       the first cut only swapped "always" and "never" out. The three rule
       parts before it stay, so the line is still THE GENERATOR's shape. */
-   var ident=from==='you'?null:ids[ii];
-   var tail=mod+e.s+' in my '+body+' '+trig+(ident?', '+ident:'');
+   /* ONE CLAUSE PER LINE, 21 December, owner: never a comma and anything after it. No identity tail for anyone. */
+   var ident=null;
+   var tail=mod+e.s+' in my '+body+' '+trig;
    if(!fits(tail,false))continue;
-   take(tail);(said[sk]=said[sk]||[]).push(mod);pair[c.ks]={canon:false,state:e,mod:mod.trim()||null};
+   take(tail);(said[sk]=said[sk]||[]).push(tag);pair[c.ks]={canon:false,state:e,mod:mod.trim()||null};
    return {tail:tail,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
     parts:{mod:mod.trim()||null,state:e.s,stateW:e.w,stateFrom:e.from,body:body,trig:trig,trigFrom:from,ident:ident,frame:null}}};}
   return null;}
@@ -64644,7 +64705,7 @@ function qrCompose(request,opts){
       modifier release() would put on it; the frames below then say it as
       they say any paired one. "moving toward" stays first, so a run that
       composed before composes exactly as it did. */
-   var oS=P.S[p][b], oL=oS.length, oe=oS[k%oL], ow=Math.floor(k/oL), oM=C3_MOD[b];
+   var oS=P.S[p][b], oL=oS.length, oe=oS[(k+c3Seed(row.n)%oL)%oL], ow=Math.floor(k/oL), oM=C3_MOD[b];
    pr={canon:false,state:oe,mod:oe.bare?null:oM[(((h-ow*oL+ow)%oM.length)+oM.length)%oM.length]};}
   /* the paired release's own state, so release and truth match "in the same
      order, in the same intensity descriptor" (round QM). Retry: the next
@@ -64659,6 +64720,8 @@ function qrCompose(request,opts){
      every plain form, so the plain form is what a person hears first. */
   var F=QR_TFRAME[p][Math.min(b,3)], s=pr.state, pm=pr.mod&&!s.bare?pr.mod+' ':'';
   var rest=c.bodies.map(function(_,x){return c.bodies[(h+x)%c.bodies.length];}).concat([null]);
+  /* THEN THE POLE'S OTHER PLACES. The release lost its degree word (14 December), so the truth cannot borrow the release's modifier to tell one address from another; after every form by the seat's own bodies, and the bare one, it names another place the pole carries. */
+  C3_POLE[p==='f'?1:0].body.forEach(function(Bx){if(QR_EASING[Bx]&&c.bodies.indexOf(Bx)<0)rest.push(Bx);});
   var mods=pm?['',pm]:[''];
   for(var mi=0;mi<mods.length;mi++)for(var f=0;f<F.length;f++){
    var fr=F[(h+f)%F.length].replace('#',mods[mi]+s.s);
@@ -64669,6 +64732,14 @@ function qrCompose(request,opts){
     take(t2);
     return {tail:t2,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
      parts:{mod:mods[mi].trim()||null,state:s.s,body:Bd,trig:null,trigFrom:null,ident:null,frame:F[(h+f)%F.length]}}};}}
+  /* LAST, A TIME WORD. With no degree word on the release (14 December) a state said again at a deep band has only its frames and places to be told apart by, and the longest states leave no room for a place inside eight words. Each plain frame is tried once more with "now", "again" or "still" after it. */
+  var TW=['now','again','still'];
+  for(var wi=0;wi<TW.length;wi++)for(var f2=0;f2<F.length;f2++){
+   var t3=F[(h+f2)%F.length].replace('#',s.s)+' '+TW[wi];
+   if(qrWords(t3)>8||!fits(t3,true))continue;
+   take(t3);
+   return {tail:t3,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
+    parts:{mod:null,state:s.s,body:null,trig:null,trigFrom:null,ident:null,frame:F[(h+f2)%F.length]}}};}
   return null;}
  var i, got;
  for(i=0;i<rows.length;i++)if(rows[i].q.phase==='limit'){
@@ -64698,6 +64769,8 @@ function qrRuleCheck(row,pv,dose,mode,peak){
  if(pv.kind==='canon-embody')return truth&&(QR_EMBODY_SAY[pv.opposite]||[])[pv.idx]===true&&
   (QR_EMBODY[pv.opposite]||[])[pv.idx]===row.tail;
  if(pv.kind!=='composed')return false;
+ /* ONE CLAUSE, 21 December, owner: a composed release line never carries a comma and anything after it. */
+ if(!truth&&/,/.test(String(row.tail)))return false;
  var pt=pv.parts||{};
  if(pt.trigFrom==='you'&&(truth||pv.band>2||mode!=='text'||pt.ident))return false;
  /* a side never says the other pole's word: a state only the other pole's
@@ -102352,6 +102425,8 @@ function avFigWant(){
 function avPickSeat(k){
  var A=AV_AREAS.filter(function(x){return x.k===k;})[0]; if(!A)return;
  AV.seat=A.b; AV.whole=false; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
+ /* a new selection reads from its first page (BATCH A) */
+ if(AVS.last!==A.b)AVS.pg=0; AVS.last=A.b;
  renderAvatar();}
 function avFigEl(){
  if(AVF.el)return AVF.el;
@@ -103135,7 +103210,10 @@ function avSub(k){
  AV.drill=null;
  if(k==='intake'){AV.sub='becoming'; AV.face='iq'; renderAvatar(); return;}
  if(!avSubsShown().some(function(s){return s[0]===k;}))return;
- AV.sub=(AV.sub===k&&k!=='becoming')?'becoming':k; renderAvatar();
+ AV.sub=(AV.sub===k&&k!=='becoming')?'becoming':k;
+ /* ONLY THE CENTRE PANEL SWITCHES, BATCH A: the rail stands and is not repainted. The questions face is the one case
+    where the rail itself is the other face, so there the whole page paints as it did. */
+ renderAvatar(AV.face==='iq'?undefined:'centre');
  /* PURPOSE HAS NO RAILS, 18 November (shell/head.html, beside the fold
     rules), so its icon grids sat hidden while it was open, and fitGrid skips
     a hidden grid. A resize on Purpose left them fitted to the old width once
@@ -103902,10 +103980,12 @@ function avSeatChals(b){
   var L=rit9Lv(c.id);
   out.push({nm:c.nm, N:L.N, full:L.full});});
  return out;}
+/* BATCH A, 21 December, owner: "make those drop downs the color of the chakra". A seat's own tags wear that seat's
+   FLOW_MID colour (insFlowSw, ui/component.js, read and never copied); Whole's pills stay neutral. */
 function avRailPill(b,t,ic){
  var A=AV_OF[b];
- return '<span class="avr-p"'+(ic?' style="--c:'+seatCol(b)+'" data-tip-t="'+esc(A.nm)+'" data-tip="'
-   +esc(typeof unpackOf==='function'?unpackOf('avatar point '+A.nm.toLowerCase()):'')+'"':'')+'>'
+ return '<span class="avr-p'+(ic?'':' avr-pc')+'"'+(ic?' style="--c:'+seatCol(b)+'" data-tip-t="'+esc(A.nm)+'" data-tip="'
+   +esc(typeof unpackOf==='function'?unpackOf('avatar point '+A.nm.toLowerCase()):'')+'"':' style="--c:'+insFlowSw(b)+'"')+'>'
   +(ic?avSvg(AV_IC[A.k],'avr-pi'):'')+esc(avTagNm(t.t))+'</span>';}
 function avRailBody(st,b){
  var h='';
@@ -103989,11 +104069,21 @@ function avLaysRailHTML(){
  var b=function(k,cls){var L=by(k), on=avLayOn(k);
   return '<button type="button" class="avr-lay'+(cls?' '+cls:'')+(on?' avr-on':'')+'" data-avlay="'+k+'" aria-pressed="'+on+'" data-tip-t="'+esc(L.nm)+'" data-tip="'+esc(u(L.term))+'">'
    +avSvg('<path d="'+L.ic+'"/>')+'<span>'+esc(L.nm)+'</span></button>';};
- return '<div class="avr-lays" role="group" aria-label="Layers"><div class="avr-lays-main">'+b('torus','')+b('aura','')+'</div>'+b('ebody','avr-lay-s')+'</div>';}
+ /* BATCH A, 21 December, owner: "Energy, org, energy body in the left-hand menu. Put them all in the same row." One
+    segmented row of three, the site's .seg track (head.html), each still its own switch. */
+ return '<div class="avr-lays" role="group" aria-label="Layers"><div class="seg avr-seg">'+b('torus','')+b('aura','')+b('ebody','')+'</div></div>';}
+function avTileOn(k){
+ var iq=AV.sub==='becoming'&&AV.face==='iq';
+ return k==='questions'?iq:k==='avatar'?(AV.sub==='becoming'&&!iq&&!!AV.whole):AV.sub==='purpose';}
+/* the tiles' pressed state, written onto the tiles that are there: a centre swap (avSub) never repaints the rail */
+function avTilesSync(){
+ document.querySelectorAll('#avrail [data-avtile]').forEach(function(b){
+  var on=avTileOn(b.getAttribute('data-avtile'));
+  b.classList.toggle('avr-on',on); b.setAttribute('aria-pressed',String(on));});}
 function avRailHTML(st){
  var iq=AV.sub==='becoming'&&AV.face==='iq', sel=AV.whole?'whole':st.seat;
  var h='<div class="avr-tiles" role="group" aria-label="Avatar">'+AV_TILES.map(function(t){
-  var on=t.k==='questions'?iq:t.k==='avatar'?(AV.sub==='becoming'&&!iq&&!!AV.whole):AV.sub==='purpose';
+  var on=avTileOn(t.k);
   return '<button type="button" class="avr-tile'+(on?' avr-on':'')+'" aria-pressed="'+on+'" data-avtile="'+t.k+'"'
    +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&avqWaiting(st)?' data-avq="wait"':'')
    +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
@@ -104007,13 +104097,39 @@ function avSeatsPaint(st){
  /* the intake host goes home before the paint, which would otherwise take it
     along, and avShowIntake puts it back in the new slot */
  var iqb=document.getElementById('iqbody'); if(iqb&&el.contains(iqb))avIqHome();
+ /* what each row held before this paint, so a row that opened or shut can move (avRailMotion) */
+ var prev=null;
+ if(el.querySelector('.avr-seats')){prev={};
+  el.querySelectorAll('.avr-g').forEach(function(g){var r=g.querySelector('[data-avrow]');
+   if(r)prev[r.getAttribute('data-avrow')]=g.querySelector('.avr-bd')||null;});}
  el.innerHTML=avRailHTML(st);
+ if(prev)avRailMotion(el,prev);
  el.querySelectorAll('[data-avlay]').forEach(function(b){var L=AV_LAYERS.filter(function(x){return x.k===b.getAttribute('data-avlay');})[0];
   if(typeof lockApply==='function'&&!(L&&L.open))lockApply(b,b.getAttribute('data-avlay'),{corner:true});});
  if(!el._w){el._w=1; el.addEventListener('click',avRailClick);}
  avShowIntake();}
+/* BATCH A, 21 December, owner: "have my team review the interactions between the drop down. Add some animation, ease
+   in and out... AAA quality animation." A dropdown opens on --m-open and the house ease out (height and opacity, the
+   chevron turning with it) and shuts on --m-close and the house ease in; all three are CSS custom properties in
+   head.html, the Quick release pop-up's own curves. The rail is painted whole on a press, so the row that moved is
+   found by comparing with what the row held before: an opening body grows from nothing, a shutting one is put
+   back for the length of its close and then taken away. A row that did not move is not touched, and the first paint
+   moves nothing. */
+function avRailMotion(el,prev){
+ el.querySelectorAll('.avr-g').forEach(function(g){
+  var r=g.querySelector('[data-avrow]'); if(!r)return;
+  var k=r.getAttribute('data-avrow'); if(!(k in prev))return;
+  var was=!!prev[k], bd=g.querySelector('.avr-bd'), now=!!bd; if(was===now)return;
+  var done=function(n,cls,rm){var f=false, end=function(){if(f)return; f=true; n.classList.remove(cls); n.style.removeProperty('--avr-h'); if(rm&&n.parentNode)n.parentNode.removeChild(n);};
+   n.addEventListener('animationend',function(e){if(e.target===n)end();}); setTimeout(end,rm?240:320);};
+  g.classList.add(now?'avr-flip-o':'avr-flip-c');
+  setTimeout(function(){g.classList.remove('avr-flip-o','avr-flip-c');},320);
+  if(now){bd.style.setProperty('--avr-h',bd.scrollHeight+'px'); bd.classList.add('avr-in'); done(bd,'avr-in',false);}
+  else{var old=prev[k]; old.classList.remove('avr-in'); g.appendChild(old);
+   old.style.setProperty('--avr-h',old.scrollHeight+'px'); old.classList.add('avr-out'); done(old,'avr-out',true);}});}
 function avPickWhole(){
  AV.whole=true; AV.seat=null; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
+ if(AVS.last!=='whole')AVS.pg=0; AVS.last='whole';
  renderAvatar();}
 /* one press on a layer's switch: the layer is kept in the browser's store (a way of looking, never the record), the page paints
    again, the stage's aura bands are asked again, and focus stays on the switch */
@@ -104373,9 +104489,19 @@ function avsMore(){
  var f=function(){rd.classList.toggle('avs-more',rd.scrollHeight>rd.clientHeight+1&&rd.scrollTop+rd.clientHeight<rd.scrollHeight-2);};
  f(); rd.onscroll=f;}
 function avsPanePaint(){
- if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!avHome())return false;
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'))return false;
  var host=document.getElementById('insight'); if(!host)return false;
  var st=avState();
+ /* BATCH A: a press on Whole or on a point changes what the right panel reads, so the old reading fades out under the
+    new one (--m-panel). Only a change of selection or of page moves; a repaint of the same reading does not. */
+ var xk=(AV.whole||!st.seat?'whole':st.seat)+'|'+AVS.pg, old=null;
+ /* a crossfade still running is cancelled, never nested under the next one */
+ [].slice.call(host.children).forEach(function(c){if(c.classList&&c.classList.contains('avs-xo'))host.removeChild(c);});
+ if(AVS.xk!==undefined&&AVS.xk!==xk&&host.firstChild&&host.querySelector('.avs-id')){
+  old=document.createElement('div'); old.className='avs-xo'; old.setAttribute('aria-hidden','true'); old.setAttribute('inert','');
+  while(host.firstChild)old.appendChild(host.firstChild);
+  old.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id');});}
+ AVS.xk=xk;
  host.innerHTML=avsSumHTML(st);
  host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avsPanePaint();};});
  host.querySelectorAll('[data-avcard]').forEach(function(b){b.onclick=function(){avsCardOpen(+b.dataset.avcard);};});
@@ -104384,6 +104510,9 @@ function avsPanePaint(){
   cqTalkPress();};});
  avsMore();
  avqRing(st);
+ if(old){host.classList.add('avs-xf'); host.appendChild(old);
+  var fin=function(){if(old.parentNode!==host)return; host.removeChild(old); if(!host.querySelector(':scope>.avs-xo'))host.classList.remove('avs-xf');};
+  old.addEventListener('animationend',fin); setTimeout(fin,250);}
  return true;}
 /* ---- SeaQ's questions: the red ring and the pop-up ---- */
 function avqWaiting(st){return !!avAiNow(st||avState());}
@@ -104476,7 +104605,11 @@ document.addEventListener('keydown',function(e){
    ui/avharm.js, the Harmonics view's own file; this page only routes to it
    (renderAvatar's 'harm' branch, avBind's avhBind) and lends it the pill
    glyph in avHead. */
-function renderAvatar(){
+/* renderAvatar('centre') paints the centre panel and nothing else: the left menu, the right rail and the top nav are not
+   touched (BATCH A, 21 December, owner: "When I click on boundary, the center panel should switch to boundary. This
+   shouldn't change the entire page."). avSub is its one caller. */
+function renderAvatar(only){
+ var centre=only==='centre';
  var host=document.getElementById('avbody'); if(!host)return;
  if(typeof iqEnsure==='function')iqEnsure();
  avCss(); avDoors();
@@ -104535,7 +104668,8 @@ function renderAvatar(){
     and so do the left rail's two sections when a phone had lent them here */
  avIqHome();
  host.innerHTML=h+'</div>';
- avSeatsPaint(st);
+ if(centre){avTilesSync(); var kid=host.firstChild; if(kid&&kid.classList)kid.classList.add('avs-cin');}
+ else avSeatsPaint(st);
  AV.sig=avSig();
  avBind(host,st);
  /* the figure is moved into the fresh ring's slot after the paint, and the
@@ -104544,12 +104678,13 @@ function renderAvatar(){
  avFigMount(st);
  /* Source AI's question in Insight on Becoming, and on any other view the
     panel handed back to its own reading rather than left asking */
+ if(!centre){
  if(!avAiPaint()&&document.querySelector('#insight .avai')&&typeof railInsight==='function')railInsight();
  /* the Mask rail section left with the masks, AVATAR S2 */
- avPanePaint();
+ avPanePaint();}
  /* SeaQ's questions: the ring on the pill, the pop-up kept current, and the
     first arrival's one opening */
- avqRing(st); if(AVS.popen)avqPaint(); else if(avHome())avqFirst(st);
+ avqRing(st); if(centre){}else if(AVS.popen)avqPaint(); else if(avHome())avqFirst(st);
  /* the figure and the mask stand on the render ground the Body, the Field and
     the Compass stand on, #101010 and the faint seat glow (glowApply,
     ui/rings.js); Boundary is a reading surface and keeps the panel */
@@ -105241,7 +105376,7 @@ function avAiHTML(st){
    panel blank. Answers false off the Becoming view, so the panel reads a
    selection there as it always did. */
 function avAiPaint(){
- if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!avHome())return false;
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'))return false;
  return avsPanePaint();}
 function avAiStep(key,said){
  var bi=key.split('|'), b=bi[0], i=+bi[1];
@@ -109532,7 +109667,7 @@ function relAdvance(){
  if(relQuickBlocked(true))return;
  if(RUN.phase==='opening'){
   RUN.line++;
-  if(RUN.line>=OPENING.length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;}
+  if(RUN.line>=OPENING.length){RUN.phase='run';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.fromOpen=true;}
   return relStep();}
  if(RUN.phase==='run'){
   var next=relListNext(RUN.idx,RUN.pass,RUN.dose);
@@ -111647,6 +111782,9 @@ function relPopCss(){return [
  '.rel-card[data-ph="run"] #relsc,.rel-card[data-ph="opening"] #relsc{position:absolute!important;left:0;top:0;width:100%;height:764px;padding:0!important;overflow:visible;pointer-events:none}',
  '.rel-card[data-ph="run"] #relsc>*,.rel-card[data-ph="opening"] #relsc>*{pointer-events:auto}',
  '.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{position:absolute;left:0;top:237px;width:798px;height:258px;margin:0;z-index:0}',
+ /* THE INTRO TAKES THE FIRST LIVE LINE'S SLOT, 21 December, his words: "that I'm letting go of, as you can see, is overlapping. That's a bug." The stage had no slot, so the centred intro sat on the pinned prompt. Same box, size and weight as a live line, so the list begins with no jump. */
+ '.rel-card[data-ph="opening"] .rel-stage{position:absolute;left:0;top:237px;width:798px;height:258px;min-height:0;margin:0;padding:0 139px;box-sizing:border-box;z-index:0}',
+ '.rel-card[data-ph="opening"] .rel-stage>.rel-speak{margin:0;font-size:24px;line-height:1.3334;font-weight:500;color:#1B1714;max-width:none;animation:relIn var(--t-element) var(--ease-out)}',
  '.rel-fs .rel-cr{--ch:258px;height:258px}',
  '.rel-card #relft{position:absolute;left:0;top:524px;width:100%;height:120px}',
  '.rel-card #relft::before{content:"";position:absolute;left:119px;top:-18px;width:560px;height:1px;background:rgba(27,23,20,.12)}',
@@ -111702,7 +111840,8 @@ function relPopCss(){return [
  '.rel-sd svg circle:first-child{stroke:rgba(27,23,20,.14)}',
  '.rel-sd{color:var(--ink)}',
  '@media(max-width:830px){.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{width:100%}.rel-cr .rel-cr-i{padding:8px 40px}}',
- '@media(max-width:830px),(max-height:899px){.rel-card #relft{top:auto;bottom:76px}.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{height:min(258px,calc(100% - 451px))}}'
+ '@media(max-width:830px){.rel-card[data-ph="opening"] .rel-stage{width:100%;padding:0 40px}}',
+ '@media(max-width:830px),(max-height:899px){.rel-card[data-ph="opening"] .rel-stage{height:min(258px,calc(100% - 451px))}.rel-card #relft{top:auto;bottom:76px}.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{height:min(258px,calc(100% - 451px))}}'
 ].join('\n');}
 function relCss(){
  if(document.getElementById('rel-cr-css'))return;
@@ -111941,7 +112080,7 @@ function relCss(){
   ' .rel-gi .rel-gi-t{font-size:18px}',
   ' .rel-cl .rel-cl-i[data-d="0"]{font-size:19px}}',
   '@media (prefers-reduced-motion:reduce){.rel-cr .rel-cr-i,.rel-gc .rel-gi,.rel-cl .rel-cl-i,.rel-sd #relsetd{transition:none}',
-  ' .rel-pr.in{animation:none}}',
+  ' .rel-pr.in,.rel-card[data-ph="opening"] .rel-stage>.rel-speak{animation:none}}',
   /* WHAT CHANGED. Five answers in one pressed group that wraps, so at 390 they
      fold onto two rows inside the card rather than running out of it. */
   '.rel-ask{margin:14px 0 8px;text-align:left}',
@@ -113656,7 +113795,7 @@ function relRender(){
    out=relShell({ph:'run',cls:'rel-running',col:c,foot:foot,
     rails:relRails(cts,ch[0],truth),
     pre:'<div id="relhd">'+plate+'</div>'
-     +'<div class="rel-pr in'+(pr.truth?' ref':'')+'" id="relpr" data-k="'+esc(pr.half)+'">'+prH+'</div>',
+     +'<div class="rel-pr'+(RUN.fromOpen?'':' in')+(pr.truth?' ref':'')+'" id="relpr" data-k="'+esc(pr.half)+'">'+prH+'</div>',
     body:'<div class="rel-mid">'+relCar(sp)+'</div><div id="relft">'+info+'</div>'});}
  } else if(relResting()){
   /* THE REST, on the screen the list ran on: his closing said on the column,
@@ -149231,5 +149370,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011648837"></div>
+<div id="eof" hidden data-len="011662707"></div>
 </body></html>

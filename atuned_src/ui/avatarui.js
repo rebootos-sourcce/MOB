@@ -947,6 +947,8 @@ function avFigWant(){
 function avPickSeat(k){
  var A=AV_AREAS.filter(function(x){return x.k===k;})[0]; if(!A)return;
  AV.seat=A.b; AV.whole=false; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
+ /* a new selection reads from its first page (BATCH A) */
+ if(AVS.last!==A.b)AVS.pg=0; AVS.last=A.b;
  renderAvatar();}
 function avFigEl(){
  if(AVF.el)return AVF.el;
@@ -1730,7 +1732,10 @@ function avSub(k){
  AV.drill=null;
  if(k==='intake'){AV.sub='becoming'; AV.face='iq'; renderAvatar(); return;}
  if(!avSubsShown().some(function(s){return s[0]===k;}))return;
- AV.sub=(AV.sub===k&&k!=='becoming')?'becoming':k; renderAvatar();
+ AV.sub=(AV.sub===k&&k!=='becoming')?'becoming':k;
+ /* ONLY THE CENTRE PANEL SWITCHES, BATCH A: the rail stands and is not repainted. The questions face is the one case
+    where the rail itself is the other face, so there the whole page paints as it did. */
+ renderAvatar(AV.face==='iq'?undefined:'centre');
  /* PURPOSE HAS NO RAILS, 18 November (shell/head.html, beside the fold
     rules), so its icon grids sat hidden while it was open, and fitGrid skips
     a hidden grid. A resize on Purpose left them fitted to the old width once
@@ -2497,10 +2502,12 @@ function avSeatChals(b){
   var L=rit9Lv(c.id);
   out.push({nm:c.nm, N:L.N, full:L.full});});
  return out;}
+/* BATCH A, 21 December, owner: "make those drop downs the color of the chakra". A seat's own tags wear that seat's
+   FLOW_MID colour (insFlowSw, ui/component.js, read and never copied); Whole's pills stay neutral. */
 function avRailPill(b,t,ic){
  var A=AV_OF[b];
- return '<span class="avr-p"'+(ic?' style="--c:'+seatCol(b)+'" data-tip-t="'+esc(A.nm)+'" data-tip="'
-   +esc(typeof unpackOf==='function'?unpackOf('avatar point '+A.nm.toLowerCase()):'')+'"':'')+'>'
+ return '<span class="avr-p'+(ic?'':' avr-pc')+'"'+(ic?' style="--c:'+seatCol(b)+'" data-tip-t="'+esc(A.nm)+'" data-tip="'
+   +esc(typeof unpackOf==='function'?unpackOf('avatar point '+A.nm.toLowerCase()):'')+'"':' style="--c:'+insFlowSw(b)+'"')+'>'
   +(ic?avSvg(AV_IC[A.k],'avr-pi'):'')+esc(avTagNm(t.t))+'</span>';}
 function avRailBody(st,b){
  var h='';
@@ -2584,11 +2591,21 @@ function avLaysRailHTML(){
  var b=function(k,cls){var L=by(k), on=avLayOn(k);
   return '<button type="button" class="avr-lay'+(cls?' '+cls:'')+(on?' avr-on':'')+'" data-avlay="'+k+'" aria-pressed="'+on+'" data-tip-t="'+esc(L.nm)+'" data-tip="'+esc(u(L.term))+'">'
    +avSvg('<path d="'+L.ic+'"/>')+'<span>'+esc(L.nm)+'</span></button>';};
- return '<div class="avr-lays" role="group" aria-label="Layers"><div class="avr-lays-main">'+b('torus','')+b('aura','')+'</div>'+b('ebody','avr-lay-s')+'</div>';}
+ /* BATCH A, 21 December, owner: "Energy, org, energy body in the left-hand menu. Put them all in the same row." One
+    segmented row of three, the site's .seg track (head.html), each still its own switch. */
+ return '<div class="avr-lays" role="group" aria-label="Layers"><div class="seg avr-seg">'+b('torus','')+b('aura','')+b('ebody','')+'</div></div>';}
+function avTileOn(k){
+ var iq=AV.sub==='becoming'&&AV.face==='iq';
+ return k==='questions'?iq:k==='avatar'?(AV.sub==='becoming'&&!iq&&!!AV.whole):AV.sub==='purpose';}
+/* the tiles' pressed state, written onto the tiles that are there: a centre swap (avSub) never repaints the rail */
+function avTilesSync(){
+ document.querySelectorAll('#avrail [data-avtile]').forEach(function(b){
+  var on=avTileOn(b.getAttribute('data-avtile'));
+  b.classList.toggle('avr-on',on); b.setAttribute('aria-pressed',String(on));});}
 function avRailHTML(st){
  var iq=AV.sub==='becoming'&&AV.face==='iq', sel=AV.whole?'whole':st.seat;
  var h='<div class="avr-tiles" role="group" aria-label="Avatar">'+AV_TILES.map(function(t){
-  var on=t.k==='questions'?iq:t.k==='avatar'?(AV.sub==='becoming'&&!iq&&!!AV.whole):AV.sub==='purpose';
+  var on=avTileOn(t.k);
   return '<button type="button" class="avr-tile'+(on?' avr-on':'')+'" aria-pressed="'+on+'" data-avtile="'+t.k+'"'
    +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&avqWaiting(st)?' data-avq="wait"':'')
    +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
@@ -2602,13 +2619,39 @@ function avSeatsPaint(st){
  /* the intake host goes home before the paint, which would otherwise take it
     along, and avShowIntake puts it back in the new slot */
  var iqb=document.getElementById('iqbody'); if(iqb&&el.contains(iqb))avIqHome();
+ /* what each row held before this paint, so a row that opened or shut can move (avRailMotion) */
+ var prev=null;
+ if(el.querySelector('.avr-seats')){prev={};
+  el.querySelectorAll('.avr-g').forEach(function(g){var r=g.querySelector('[data-avrow]');
+   if(r)prev[r.getAttribute('data-avrow')]=g.querySelector('.avr-bd')||null;});}
  el.innerHTML=avRailHTML(st);
+ if(prev)avRailMotion(el,prev);
  el.querySelectorAll('[data-avlay]').forEach(function(b){var L=AV_LAYERS.filter(function(x){return x.k===b.getAttribute('data-avlay');})[0];
   if(typeof lockApply==='function'&&!(L&&L.open))lockApply(b,b.getAttribute('data-avlay'),{corner:true});});
  if(!el._w){el._w=1; el.addEventListener('click',avRailClick);}
  avShowIntake();}
+/* BATCH A, 21 December, owner: "have my team review the interactions between the drop down. Add some animation, ease
+   in and out... AAA quality animation." A dropdown opens on --m-open and the house ease out (height and opacity, the
+   chevron turning with it) and shuts on --m-close and the house ease in; all three are CSS custom properties in
+   head.html, the Quick release pop-up's own curves. The rail is painted whole on a press, so the row that moved is
+   found by comparing with what the row held before: an opening body grows from nothing, a shutting one is put
+   back for the length of its close and then taken away. A row that did not move is not touched, and the first paint
+   moves nothing. */
+function avRailMotion(el,prev){
+ el.querySelectorAll('.avr-g').forEach(function(g){
+  var r=g.querySelector('[data-avrow]'); if(!r)return;
+  var k=r.getAttribute('data-avrow'); if(!(k in prev))return;
+  var was=!!prev[k], bd=g.querySelector('.avr-bd'), now=!!bd; if(was===now)return;
+  var done=function(n,cls,rm){var f=false, end=function(){if(f)return; f=true; n.classList.remove(cls); n.style.removeProperty('--avr-h'); if(rm&&n.parentNode)n.parentNode.removeChild(n);};
+   n.addEventListener('animationend',function(e){if(e.target===n)end();}); setTimeout(end,rm?240:320);};
+  g.classList.add(now?'avr-flip-o':'avr-flip-c');
+  setTimeout(function(){g.classList.remove('avr-flip-o','avr-flip-c');},320);
+  if(now){bd.style.setProperty('--avr-h',bd.scrollHeight+'px'); bd.classList.add('avr-in'); done(bd,'avr-in',false);}
+  else{var old=prev[k]; old.classList.remove('avr-in'); g.appendChild(old);
+   old.style.setProperty('--avr-h',old.scrollHeight+'px'); old.classList.add('avr-out'); done(old,'avr-out',true);}});}
 function avPickWhole(){
  AV.whole=true; AV.seat=null; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
+ if(AVS.last!=='whole')AVS.pg=0; AVS.last='whole';
  renderAvatar();}
 /* one press on a layer's switch: the layer is kept in the browser's store (a way of looking, never the record), the page paints
    again, the stage's aura bands are asked again, and focus stays on the switch */
@@ -2968,9 +3011,19 @@ function avsMore(){
  var f=function(){rd.classList.toggle('avs-more',rd.scrollHeight>rd.clientHeight+1&&rd.scrollTop+rd.clientHeight<rd.scrollHeight-2);};
  f(); rd.onscroll=f;}
 function avsPanePaint(){
- if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!avHome())return false;
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'))return false;
  var host=document.getElementById('insight'); if(!host)return false;
  var st=avState();
+ /* BATCH A: a press on Whole or on a point changes what the right panel reads, so the old reading fades out under the
+    new one (--m-panel). Only a change of selection or of page moves; a repaint of the same reading does not. */
+ var xk=(AV.whole||!st.seat?'whole':st.seat)+'|'+AVS.pg, old=null;
+ /* a crossfade still running is cancelled, never nested under the next one */
+ [].slice.call(host.children).forEach(function(c){if(c.classList&&c.classList.contains('avs-xo'))host.removeChild(c);});
+ if(AVS.xk!==undefined&&AVS.xk!==xk&&host.firstChild&&host.querySelector('.avs-id')){
+  old=document.createElement('div'); old.className='avs-xo'; old.setAttribute('aria-hidden','true'); old.setAttribute('inert','');
+  while(host.firstChild)old.appendChild(host.firstChild);
+  old.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id');});}
+ AVS.xk=xk;
  host.innerHTML=avsSumHTML(st);
  host.querySelectorAll('[data-avspg]').forEach(function(b){b.onclick=function(){AVS.pg=+b.dataset.avspg; avsPanePaint();};});
  host.querySelectorAll('[data-avcard]').forEach(function(b){b.onclick=function(){avsCardOpen(+b.dataset.avcard);};});
@@ -2979,6 +3032,9 @@ function avsPanePaint(){
   cqTalkPress();};});
  avsMore();
  avqRing(st);
+ if(old){host.classList.add('avs-xf'); host.appendChild(old);
+  var fin=function(){if(old.parentNode!==host)return; host.removeChild(old); if(!host.querySelector(':scope>.avs-xo'))host.classList.remove('avs-xf');};
+  old.addEventListener('animationend',fin); setTimeout(fin,250);}
  return true;}
 /* ---- SeaQ's questions: the red ring and the pop-up ---- */
 function avqWaiting(st){return !!avAiNow(st||avState());}
@@ -3071,7 +3127,11 @@ document.addEventListener('keydown',function(e){
    ui/avharm.js, the Harmonics view's own file; this page only routes to it
    (renderAvatar's 'harm' branch, avBind's avhBind) and lends it the pill
    glyph in avHead. */
-function renderAvatar(){
+/* renderAvatar('centre') paints the centre panel and nothing else: the left menu, the right rail and the top nav are not
+   touched (BATCH A, 21 December, owner: "When I click on boundary, the center panel should switch to boundary. This
+   shouldn't change the entire page."). avSub is its one caller. */
+function renderAvatar(only){
+ var centre=only==='centre';
  var host=document.getElementById('avbody'); if(!host)return;
  if(typeof iqEnsure==='function')iqEnsure();
  avCss(); avDoors();
@@ -3130,7 +3190,8 @@ function renderAvatar(){
     and so do the left rail's two sections when a phone had lent them here */
  avIqHome();
  host.innerHTML=h+'</div>';
- avSeatsPaint(st);
+ if(centre){avTilesSync(); var kid=host.firstChild; if(kid&&kid.classList)kid.classList.add('avs-cin');}
+ else avSeatsPaint(st);
  AV.sig=avSig();
  avBind(host,st);
  /* the figure is moved into the fresh ring's slot after the paint, and the
@@ -3139,12 +3200,13 @@ function renderAvatar(){
  avFigMount(st);
  /* Source AI's question in Insight on Becoming, and on any other view the
     panel handed back to its own reading rather than left asking */
+ if(!centre){
  if(!avAiPaint()&&document.querySelector('#insight .avai')&&typeof railInsight==='function')railInsight();
  /* the Mask rail section left with the masks, AVATAR S2 */
- avPanePaint();
+ avPanePaint();}
  /* SeaQ's questions: the ring on the pill, the pop-up kept current, and the
     first arrival's one opening */
- avqRing(st); if(AVS.popen)avqPaint(); else if(avHome())avqFirst(st);
+ avqRing(st); if(centre){}else if(AVS.popen)avqPaint(); else if(avHome())avqFirst(st);
  /* the figure and the mask stand on the render ground the Body, the Field and
     the Compass stand on, #101010 and the faint seat glow (glowApply,
     ui/rings.js); Boundary is a reading surface and keeps the panel */
@@ -3836,7 +3898,7 @@ function avAiHTML(st){
    panel blank. Answers false off the Becoming view, so the panel reads a
    selection there as it always did. */
 function avAiPaint(){
- if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!avHome())return false;
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'))return false;
  return avsPanePaint();}
 function avAiStep(key,said){
  var bi=key.split('|'), b=bi[0], i=+bi[1];

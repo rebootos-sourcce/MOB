@@ -258,7 +258,8 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   ok(E.eb.p==='false','EN1: the Energy body starts off, '+E.eb.p);
   ok(E.order.every(Boolean)&&E.pin==='1px','EN1: the layers stand under the rail head and over the seats, under a one pixel pinstripe, '+JSON.stringify([E.order,E.pin]));
   ok(E.tor.r.h>=44&&E.aur.r.h>=44&&E.eb.r.h>=44&&E.tor.r.w>=44,'EN1: every switch is a 44 target, '+JSON.stringify([E.tor.r.h,E.aur.r.h,E.eb.r.h]));
-  ok(near(E.eb.r.x,E.tor.r.x,1)&&E.eb.r.y>E.tor.r.b&&E.eb.r.w<=E.tor.r.w,'EN1: the Energy body is the small switch under Energy, '+JSON.stringify([E.eb.r,E.tor.r]));
+  /* CHANGED 21 December, owner ruling: Avatar batch A. "Energy, org, energy body in the left-hand menu. Put them all in the same row." The Energy body is no longer the small switch under Energy: the three share one row (tests/avatarbatch.js holds the segmented row in full). */
+  ok(near(E.eb.r.y,E.tor.r.y,1)&&near(E.aur.r.y,E.tor.r.y,1)&&E.tor.r.x<E.aur.r.x&&E.aur.r.x<E.eb.r.x,'EN1: Energy, Auric and Energy body stand in one row, '+JSON.stringify([E.eb.r,E.tor.r]));
   ok(E.s0.bands&&E.s0.tor&&E.s0.want.indexOf('torus')>=0,'EN1: at rest the stage draws the aura bands and the torus, '+JSON.stringify(E.s0));
   ok(E.aurOff.p==='false'&&!E.aurOff.s.bands&&E.aurOff.s.tor,'EN1: Auric off takes the aura bands off the stage and leaves the torus, '+JSON.stringify(E.aurOff));
   ok(E.aurOn.p==='true'&&E.aurOn.s.bands,'EN1: Auric on brings the bands back, '+JSON.stringify(E.aurOn));

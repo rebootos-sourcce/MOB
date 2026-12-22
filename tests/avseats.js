@@ -108,7 +108,7 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
   /* Whole holds every point's, each with its point's own glyph */
   let all=[]; AV_AREAS.forEach(A=>{all=all.concat(names(avTagsOf(st,A.b)));});
   o.wholeWant=all; o.wholeGot=pills('whole'); o.wholeIc=[...grp('whole').querySelectorAll('.avr-p')].every(e=>!!e.querySelector('svg')&&!!e.getAttribute('data-tip'));
-  o.pillEdge=[...document.querySelectorAll('#avrail .avr-p')].map(e=>{const c=getComputedStyle(e); return [c.borderTopWidth,c.borderTopColor,c.backgroundColor,c.fontSize,c.fontWeight].join('|');});
+  o.pillEdge=[...document.querySelectorAll('#avrail .avr-p:not(.avr-pc)')].map(e=>{const c=getComputedStyle(e); return [c.borderTopWidth,c.borderTopColor,c.backgroundColor,c.fontSize,c.fontWeight].join('|');});
   /* the challenge: the Ritual page's own read of the same row */
   const lv=rit9Lv('st:IL'), c=[...grp('Heart').querySelectorAll('.avr-c')];
   o.chalRows=c.length; o.chalName=c[0]&&c[0].querySelector('.avr-cn').textContent;
@@ -121,6 +121,7 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
  ok(D.heartWant.length>0&&JSON.stringify(D.heartGot)===JSON.stringify(D.heartWant),'Heart\'s pills are avTagsOf\'s tags, '+JSON.stringify([D.heartGot,D.heartWant]));
  ok(D.solarWant.length>0&&JSON.stringify(D.solarGot)===JSON.stringify(D.solarWant),'Solar\'s pills are avTagsOf\'s tags, '+JSON.stringify([D.solarGot,D.solarWant]));
  ok(D.wholeWant.length>0&&JSON.stringify(D.wholeGot)===JSON.stringify(D.wholeWant)&&D.wholeIc,'Whole holds every point\'s tags, each with its point\'s glyph and meaning, '+JSON.stringify([D.wholeGot,D.wholeWant]));
+ /* CHANGED 21 December, owner ruling: Avatar batch A, "make those drop downs the color of the chakra". A point's own tags (.avr-pc) wear the point's FLOW_MID edge and a tint (tests/avatarbatch.js holds them); the neutral white pill with the #D3CFCA edge is Whole's, which stays neutral. */
  ok(D.pillEdge.length>0&&D.pillEdge.every(x=>x==='1px|rgb(211, 207, 202)|rgb(255, 255, 255)|12px|500'),'a pill is white with a 1px #D3CFCA edge, 12 and 500, '+D.pillEdge[0]);
  ok(D.chalRows===1&&D.chalName===D.want,'Heart shows the one challenge the record has taken on, not the two the Ritual page offers there, '+D.chalRows+' '+D.chalName);
  ok(D.lvN>0&&D.dots===D.lvN&&D.filled===D.lvFull&&D.lvFull===1,'its dots are the levels the rule has and the levels climbed, '+D.filled+' of '+D.dots+' against rit9Lv '+D.lvFull+' of '+D.lvN);
@@ -218,7 +219,8 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
   o.on=document.querySelector('[data-avtile="purpose"]').getAttribute('aria-pressed');
   return o;});
  ok(B.sub==='purpose'&&B.avp,'Boundary opens the Boundary view, '+JSON.stringify(B));
- ok(!B.lcol&&B.back===1,'and the view keeps its 18 November ruling, no rails, with the pressed Boundary pill as the way back');
+ /* CHANGED 21 December, owner ruling: Avatar batch A. "When I click on boundary, the center panel should switch to boundary. This shouldn't change the entire page." The 18 November no-rails ruling is replaced: the left rail stands on Boundary. The pressed Boundary pill in the centre stays as a second way back. */
+ ok(B.lcol&&B.back===1,'and the left rail stands on the Boundary view (batch A, replaces the 18 November no-rails ruling), with the pressed Boundary pill in the centre as a way back');
  ok(B.sub2==='becoming'&&B.rows===8&&B.lcol2&&B.on==='false','the way back lands on the Avatar with the rail, '+JSON.stringify([B.sub2,B.rows,B.lcol2,B.on]));
 
  console.log('\n=== what the rail replaced is gone from the build ===');
