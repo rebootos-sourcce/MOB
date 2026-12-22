@@ -7941,9 +7941,11 @@ function stRelPanel(){
      addresses: not a bank pick, not a draft still being typed, not the three
      heaviest held, none of which came from one entry */
   var ids=M.sel.map(function(n){return n.i;}), storyT=M.fromLast?STV.lastT:null;
+  var draft=null;
   if(!M.bank){
    var entries=(CURP&&CURP.story&&CURP.story.entries)||[];
    var entry=M.fromLast?entries.find(function(item){return item.t===storyT;}):{text:ST_TEXT,verdicts:SRC_VERDICTS,placed:stPlacedNow()};
+   if(!M.fromLast)draft=entry;
    if(!srcStoryReleaseIntegrity(entry,ids).ok){
     stRelPanel();
     status('The reading changed. Review the current Release selection.', 'fail');
@@ -7958,7 +7960,7 @@ function stRelPanel(){
      other addresses stay charged and unreleased, because the lines said are not about them. */
   var start=function(card){
    var lead=card?relOrdered(ids.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;}))[0]:null;
-   relOpen(card&&lead?[lead.i]:ids,storyT?{story_t:storyT}:null);
+   relOpen(card&&lead?[lead.i]:ids,storyT?{story_t:storyT}:draft?{entry:draft}:null);
    if(card&&lead&&RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length){
     RUN.relw=card; RUN.dose=relwDose(impRelTotal());}
    /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */

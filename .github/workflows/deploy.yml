@@ -890,6 +890,7 @@ jobs:
           # ADDED 22 December, the written release (owner: "Oh, sure"): the page's half against a stubbed server (tests/releasewrite.js) and the ladder gate it is held to (tests/release-ladder.js).
           - { gate: releasewrite, timeout: 40, command: node tests/releasewrite.js }
           - { gate: release-ladder, timeout: 20, command: node tests/release-ladder.js }
+          - { gate: releaseplace, timeout: 20, command: node tests/releaseplace.js }
           - { gate: listenkeep, timeout: 20, command: node tests/listenkeep.js }
           # ADDED 22 December, the threads ledger (tests/threads.js): where a person left off, offered once a day, never about a loss, closed seven days by a no, cleared with the profile.
           - { gate: threads, timeout: 20, command: node tests/threads.js }

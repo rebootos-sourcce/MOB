@@ -5632,12 +5632,19 @@ wouldn't say tense up in my shoulders and around my boss, because my body alread
 location ... you don't need to print out the location. Just by saying the statement of what you're releasing, it
 intuitively knows the location. It's neurosomatic."
 
-His own example names the shoulders in the story and still leaves them out of the line. So a numbered release or reframe
-line never names a body place, even when the story did. Say what happens, not where. Body places stay in the map and
-somatic fields. Held on the written release by rule 6 of the prompt (Reboot-OS `release-writer.js`) and a `body` check
-in the ladder gate, both copies; on the app's own cards, "in my <body place>" is gone from the generated release lines.
-Still naming a body place, not changed: the generated reframe's second sentence ("My shoulders drop."), the short reframe
-and some printed install lines in `engine/data/cards.js`.
+Corrected the same day. The first reading stripped the place even when the person had said it. His words: "It's not
+that we don't want them mentioning it. We want the user to identify the location first. We don't want the software to
+tell them. It's self-reporting. And then we just guide them." So a release or install line names a body place only if
+the person named it, in the story being released or in their stored answer to where they feel it (`entry.placed`), in
+their words. Otherwise no line names one. Held by `storyPlaces` (`engine/data/cards.js`, `tests/releaseplace.js`).
+The fixed lines in `cards.js` that named a body part for everyone are reworded; "nervous system", "body" as a whole,
+"at this address" and the protocol steps stay, since they say nothing about where this person feels it. The server
+writer (Reboot-OS) reads the story only, so it follows the story's places.
+
+And the second source, his words: "once you've pulled enough threads, you can tell the user what the location is,
+right? ... you don't have to like tell them right away. Ask them a question or two to triangulate, and then once you've
+got a location, be like, oh, your upper left shoulder, you're carrying too much responsibility. Here are the patterns."
+So CQ may name a place after at least two questions on a thread, never on the first turn or from one sentence.
 
 ## 22 December: six written releases a day per account stays
 
