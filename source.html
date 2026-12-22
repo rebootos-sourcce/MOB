@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5301 43586de58 2026-12-22 18:29"><head><meta charset="utf-8">
+<html lang="en" data-build="v5303 a38152b19 2026-12-22 18:40"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14743,6 +14743,20 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 @keyframes j3tag{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.j3-cap.new .j3-chip,.j3-cap.new .j3-tag{animation:none}}
 body.rm .j3-cap.new .j3-chip,body.rm .j3-cap.new .j3-tag{animation:none}
+/* saved stories under today's cards, each with its delete mark */
+.j3-saved{margin-top:12px}
+.j3-old{flex:none;display:flex;flex-direction:column;gap:4px;padding:4px 16px 16px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3E0DC}
+.j3-oh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.j3-when{font-size:13px;line-height:18px;font-weight:500;color:#6F675F}
+.j3-del{flex:none;width:44px;height:44px;margin-right:-12px;border:0;border-radius:50%;background:none;color:#6F675F;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.j3-del:hover,.j3-del:focus-visible{color:#A8332F;background:#F4F1EE}
+.j3-ot{margin:0;font-size:15px;line-height:23px;color:#1B1714;overflow-wrap:anywhere;white-space:pre-wrap}
+.j3-ask{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid #E3E0DC;font-size:14px;line-height:20px;color:#1B1714}
+.j3-yn{display:flex;gap:12px;margin-top:8px}
+.j3-yn .btn,.j3-gone .btn{min-height:44px;min-width:88px}
+.j3-gone{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+/* on a phone the column is short; with a saved story in it, it takes the room to read one */
+@media (max-width:700px){html body.tab-story.st-full #rpanel:has(.j3-old){height:auto!important;min-height:70vh!important}}
 /* the story-capture column, beside the centre in both modes (21 December owner ruling); plate styling, snow, no scrollbar */
 .j3-cols{display:none}
 body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;min-height:0;grid-column:2;grid-row:1;border-radius:20px;overflow:hidden;
@@ -27387,6 +27401,7 @@ var UNPACK_BASE={
  'talk test':'Talk test sends one fixed sentence to the model behind SeaQ and plays the answer, so you can hear it is working.',
  'plain model':'Plain model asks the model hello, can you hear me, with no rules and no checks around it.',
  'with rules':'With rules asks the same hello under the safety rules alone, with no claims check.',
+ 'delete story':'Delete story takes this story off your record, with the charge it added, after one question.',
  'full route':'Full route sends I feel tight in my chest when she goes quiet through the same path Talk uses, every check on.',
  'tt:status':'Status is the number the server answered with: 200 means it worked, and 400 or more means it said no.',
  'tt:time':'Time is how long the answer took to come back, in thousandths of a second.',
@@ -41415,7 +41430,27 @@ function vRitual(errs,i,x){
    without a rule here, so the rule now sits beside the list it extends.
    reread, 18 December, is declared here before any host writes it for that
    reason (vEntryReread, below; lexSweep, engine/relex.js). */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread'];
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread','moved'];
+/* WHAT THE COMMIT MOVED, 22 December (storyDiff, engine/sniff.js): c by
+   feeling, a by address, v and l by gate tally, each a signed amount. Missing
+   is an entry from before it was kept, and stays missing. */
+function vEntryMoved(errs,path,x){
+ if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
+ var bad=errs.length, out={};
+ vKeys(errs,path,x,['c','a','v','l']);
+ var known={c:function(k){return CHARGES.indexOf(k)>=0;}, a:function(k){return !!BY[k];},
+  v:function(k){return Object.prototype.hasOwnProperty.call(VERPMIX,k);},
+  l:function(k){return Object.prototype.hasOwnProperty.call(LEANMIX,k);}};
+ Object.keys(known).forEach(function(g){
+  if(x[g]===undefined)return;
+  if(!x[g]||typeof x[g]!=='object'||Array.isArray(x[g])){errs.push(path+'.'+g+' is not an object'); return;}
+  var o={};
+  Object.keys(x[g]).forEach(function(k){
+   if(!known[g](k)){errs.push(path+'.'+g+' may not carry '+k); return;}
+   var v=vRange(errs,path+'.'+g+'.'+k,x[g][k],-1e6,1e6);
+   if(v!==null)o[k]=v;});
+  out[g]=o;});
+ return errs.length>bad?null:out;}
 /* WHAT ONBOARDING WRITES, read off obCommit in ui/onboard.js and nowhere else:
 
      pick    which of OB_STARTS the person picked, by position, or null
@@ -41667,6 +41702,9 @@ function vEntry(errs,i,x){
  if(x.reread!==undefined){
   var rr=vEntryReread(errs,path+'.reread',x.reread,x.lex);
   if(rr)q.reread=rr;}
+ if(x.moved!==undefined){
+  var mv=vEntryMoved(errs,path+'.moved',x.moved);
+  if(mv)q.moved=mv;}
  return q;}
 /* THE RE-READ, written by lexSweep (engine/relex.js) and by nothing else: at,
    when it was last read again; n, how many times; was, the reading the commit
@@ -50235,6 +50273,51 @@ function applyStoryAddr(text,verdicts,placed){
  return {applied:touched};}
 
 /* ============================================================
+   WHAT ONE STORY ADDED, SO THAT IT CAN COME OFF AGAIN. Owner, 22 December:
+   "We don't want the wrong thing being recorded ... Go ahead and add that."
+   The charge a story writes cannot be worked out again later: applyStory
+   clamps at 0 and at 10, its calm words pull on whatever stood there, and
+   releases move the same numbers afterwards. So each commit is measured
+   where it happens (storyMark before, storyDiff after) and kept on the entry
+   as moved: c the nine feelings, a the named addresses, v and l the two gate
+   tallies. storyTakeBack subtracts exactly that, stopping at 0 and 10, and
+   returns what it did change, so handing that back to it puts it back. An entry from
+   before moved was kept is not guessed at (storyAdded). */
+function storyNow(){
+ var a={}, l={}; Object.keys(S.addr||{}).forEach(function(k){a[k]=S.addr[k];});
+ var c={}; CHARGES.forEach(function(k){c[k]=S.charge[k]||0;});
+ var v={}; Object.keys(VERPMIX).forEach(function(k){v[k]=VERPMIX[k];});
+ Object.keys(LEANMIX).forEach(function(k){if(typeof LEANMIX[k]==='number')l[k]=LEANMIX[k];});
+ return {c:c,a:a,v:v,l:l};}
+function storyDiff(was){
+ var now=storyNow(), out={};
+ ['c','a','v','l'].forEach(function(g){
+  var keys={}; Object.keys(was[g]).concat(Object.keys(now[g])).forEach(function(k){keys[k]=1;});
+  Object.keys(keys).forEach(function(k){
+   var d=(now[g][k]||0)-(was[g][k]||0);
+   if(Math.abs(d)>1e-9){(out[g]||(out[g]={}))[k]=d;}});});
+ return out;}
+function storyTakeBack(moved){
+ var was=storyNow(), m=moved||{};
+ var tidy=function(x){return Math.abs(x)<1e-9?0:x;};
+ Object.keys(m.c||{}).forEach(function(k){
+  S.charge[k]=tidy(clamp((S.charge[k]||0)-m.c[k],0,10));});
+ Object.keys(m.a||{}).forEach(function(k){
+  var x=tidy(clamp((S.addr[k]||0)-m.a[k],0,10));
+  if(x)S.addr[k]=x; else delete S.addr[k];});
+ Object.keys(m.v||{}).forEach(function(k){VERPMIX[k]=tidy(Math.max(0,(VERPMIX[k]||0)-m.v[k]));});
+ Object.keys(m.l||{}).forEach(function(k){LEANMIX[k]=tidy(Math.max(0,(LEANMIX[k]||0)-m.l[k]));});
+ return storyDiff(was);}
+/* What deleting an entry can take with it: 'kept', the record holds its share;
+   'none', it read as nothing and wrote nothing; 'unknown', it was saved before
+   the share was kept. A later re-read (lexSweep) moves the count, never the
+   charge, so the count the commit found is the one asked. */
+function storyAdded(e){
+ if(e&&e.moved)return 'kept';
+ var k=e&&e.reread&&e.reread.was?e.reread.was.imprints:(e&&e.imprints);
+ return k?'unknown':'none';}
+
+/* ============================================================
    SNIFFSTORY · THE OUTPUT CONTRACT, SNIFFER_SPEC.md SECTION 10.
 
    scanStory, parseStory and applyStory are untouched and keep their bodies and
@@ -53704,10 +53787,6 @@ function srcEcho(text,line,mine){
  var a=normMap(String(text||'')).s.trim(), b=normMap(String(line||'')).s.trim(), m=normMap(String(mine||'')).s.trim();
  if(!a||!b)return false;
  var aw=a.split(' '), bw=b.split(' ');
- /* PICKING ONE OF THE CHOICES IS AN ANSWER, 22 December: "keep going, or
-    talk about your boss?" then "your boss" was dropped as her echo. A part
-    (under three fifths) of an either or question said back is his. */
- if(aw.length<bw.length*0.6&&(String(line||'').match(/[^.!?]*\bor\b[^.!?]*\?/gi)||[]).some(function(q){return (' '+normMap(q).s.trim()+' ').indexOf(' '+a+' ')>=0;}))return false;
  if(aw.length>=2&&(' '+b+' ').indexOf(' '+a+' ')>=0&&!(m&&(' '+m+' ').indexOf(' '+a+' ')>=0))return true;
  if(aw.length<3)return false;
  /* A WORD IS MATCHED NO MORE TIMES THAN THE LINE SAYS IT, 4 December. This
@@ -55270,11 +55349,6 @@ function qcSorryStacked(bare){
    notSaid, so a person who wrote the word is not told it is off limits. */
 var SRC_LINE_HEAVY=['suicide','suicidal','kill yourself','kill myself','die','dying','death','dead','cancer','abuse','abused',
  'abusive','diagnosis','diagnosed','beat you','hit you','raped','assault','assaulted'];
-/* THE NEWS THAT HIT YOU IS NOT A BLOW, 22 December: "How did that news hit
-   you?" was held as violence. Only these shapes, whose subject is the news or
-   the thing and never a person, are read past; "Did he hit you?" is held. The
-   safety line (srcSafe) is a different reader and is not touched. */
-var QC_HIT_IDIOM=/\b(?:how (?:did|does|has|is) (?:that|this|it|(?:that|the|this) news) (?:hit|hitting) you|(?:that|this|it|the news) (?:sounds like it |must have )?(?:really )?hit you (?:hard|hardest)|what hit you (?:the )?(?:hardest|most|first))\b/g;
 /* disorder words, read on the friend door only (the other kinds reach them
    through rule 12's labels). A friend does not say "you have depression". */
 var SRC_LINE_DISORDER=['depression','bipolar','ptsd','adhd','ocd','borderline','narcissist','narcissistic','schizophrenia',
@@ -55646,10 +55720,7 @@ function srcVetLine(line,ctx){
    does for the v2 claims, so a good question beside it is still asked.
    Returns the kept sentences joined, '' when nothing is left. Pure. */
 var SRC_FRIEND_YOU=/^(?:you(?:'|\u2019)re|you are|you were|you felt|you feel|you seem|you sound)\s+(?:(?:really|so|very|just|still|also|all|a|an|the)\s+)*([a-z]+)/i;
-var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing','trying','allowed','right','welcome','to','for','about','like','of','by','from','still','being','having','getting','looking','listening','telling','sharing','safe','free','and','or','but',
- /* what they are doing in the conversation is not a feeling put on them: the
-    answer to "what's our topic" is "You were talking about your boss" */
- 'talking','saying','asking','discussing','describing','dealing','venting','wondering','working'];
+var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing','trying','allowed','right','welcome','to','for','about','like','of','by','from','still','being','having','getting','looking','listening','telling','sharing','safe','free','and','or','but'];
 function srcFriendCut(line,text){
  var said=qcSaid(String(text||'')), out=[];
  (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).forEach(function(x){
@@ -55742,8 +55813,6 @@ function srcVetLineAt(line,ctx){
  var pat=notSaid(qcFind(nb,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY))
   .concat(kind==='friend'?qcFind(nb,SRC_LINE_DISORDER).concat(qcFind(nb,SRC_JUDGE)):[]));
  if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
- if(pat.indexOf('hit you')>=0&&!qcFind(nb.replace(QC_HIT_IDIOM,' '),['hit you']).length)
-  pat=pat.filter(function(w){return w!=='hit you';});
  add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
@@ -56386,25 +56455,6 @@ function srcBriefCut(t,max){
  if(t.length<=max)return t;
  var c=t.slice(0,max),i=c.lastIndexOf(' ');
  return (i>0?c.slice(0,i):c).replace(/[\s,;:.]+$/,'');}
-/* OLD ENTRIES ARE NOT TODAY, 22 December, the owner: "it's still acting
-   stupid ... not listening". Up to three past entries rode on every turn,
-   undated, so the model said "you mentioned your boss" about an argument from
-   another day. A past entry now travels only when the words he is saying now
-   touch it, or he asks about what he said before, and it carries its date.
-   Pure: a content word shared between the two, or an asking phrase. */
-var SRC_BRIEF_STOP=' the and but for you your yours with that this these those was were have has had not are from they them their she her hers him his its our out off all any some because been being will would could should can did does doing done get got getting going gone want wanted know knew think thought feel felt feeling today tonight tomorrow yesterday night morning day week month time lot thing things stuff bit kind make made take took keep kept back again still also too much more most now just like really very about into over under then than when what who whom why how where here there one two said say says saying tell told talk talking ask asked asking question questions something anything nothing everything someone people last first next even only well yeah yes okay dont cant wont didnt doesnt isnt wasnt ive youre thats whats hes shes theyre gonna wanna after before other same another always never badly good bad fine ';
-function srcBriefWords(t){
- var out=[];
- String(t==null?'':t).toLowerCase().replace(/['\u2019]/g,'').split(/[^a-z0-9\u00c0-\u024f]+/).forEach(function(w){
-  if(w.length<3||SRC_BRIEF_STOP.indexOf(' '+w+' ')>=0)return;
-  if(out.indexOf(w)<0)out.push(w);});
- return out;}
-function srcBriefTouches(said,entry){
- var one=function(w){return w.length>3?w.replace(/s$/,''):w;};
- var a=srcBriefWords(said).map(one), b=srcBriefWords(entry).map(one);
- return a.some(function(w){return b.indexOf(w)>=0;});}
-var SRC_BRIEF_PAST=/\b(journal|entry|entries|i (wrote|said|told you|mentioned)|did i (say|tell|write|mention)|do you remember|remember (when|what|that|the|my)|remind me|what do you know|know about me|last time|my past|my history)\b/i;
-function srcBriefAsksPast(said){return SRC_BRIEF_PAST.test(String(said==null?'':said));}
 function srcPersonBrief(o,who,skip){
  o=o||{}; skip=Array.isArray(skip)?skip:[];
  var cl=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text,max||200);};
@@ -56446,9 +56496,7 @@ function srcPersonBrief(o,who,skip){
     the oldest drops, so the figures above them are never the cost. The page
     hands none when the person said no to past entries. */
  var ex=(Array.isArray(o.excerpts)?o.excerpts:[]).filter(function(t){
-   var x=t&&typeof t==='object'?t.t:t;
-   return typeof x==='string'&&x.trim()&&!(typeof srcSafe==='function'&&srcSafe(x));}).slice(0,3)
-   .map(function(t){return typeof t==='string'?{t:t,d:''}:{t:t.t,d:String(t.d||'')};});
+   return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
  var parts=[], used=SRC_BRIEF_LEAD.length;
  SRC_BRIEF_ORDER.forEach(function(k){
   if(!P[k]||(k!=='name'&&skip.indexOf(k)>=0))return;
@@ -56475,17 +56523,14 @@ function srcPersonBrief(o,who,skip){
    var stx=shead.trim()+' '+sq.join(' ');
    parts.push({k:'story',w:[],t:stx}); used+=1+stx.length; break;}}
  if(ex.length&&skip.indexOf('recent')<0){
-  var head=' Older journal entries, newest first, not from this conversation: ', left=SRC_BRIEF_MAX-used-head.length-1;
+  var head=' Their latest entries, newest first, in their own words: ', left=SRC_BRIEF_MAX-used-head.length-1;
   for(var n=ex.length;n>0;n--){
-   var dates=ex.slice(0,n).reduce(function(a,e){return a+(e.d?e.d.length+3:0);},0);
-   var each=Math.min(200,Math.floor((left-dates-(n-1)*3)/n)-2);
+   var each=Math.min(200,Math.floor((left-(n-1)*3)/n)-2);
    if(each<40)continue;
-   var q=ex.slice(0,n).map(function(e){var c=srcBriefCut(srcModelStrip(e.t,who).text,each);return c?(e.d?'('+e.d+') ':'')+'\u201c'+c+'\u201d':'';}).filter(Boolean);
+   var q=ex.slice(0,n).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,each)+'\u201d';}).filter(function(x){return x.length>2;});
    if(!q.length)break;
    var tx=head.trim()+' '+q.join(' ');
-   /* its words are the entries' own, so a reply that used one is seen by
-      srcBriefSaid and the next turn does not say it again */
-   parts.push({k:'recent',w:srcBriefWords(ex.slice(0,n).map(function(e){return e.t;}).join(' ')),t:tx}); used+=1+tx.length; break;}}
+   parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
  /* a name alone is not a brief: the server is never sent a line that says
     only who they are */
  if(!parts.some(function(x){return x.k!=='name';}))return null;
@@ -63123,7 +63168,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
@@ -63349,7 +63394,7 @@ if(typeof module!=='undefined'&&module.exports){
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
-  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, subjectOf:subjectOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, uniFromParsed:uniFromParsed,
+  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, subjectOf:subjectOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, storyNow:storyNow, storyDiff:storyDiff, storyTakeBack:storyTakeBack, storyAdded:storyAdded, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
                   asideOf:asideOf, asideSay:asideSay,
@@ -91846,10 +91891,13 @@ function stCommit(){
     in particular. The entry is kept; the field is not touched at all, and
     the write below only runs for the branch that found something. */
  if(again){k=last.imprints; bands=last.bands; kept=STV.lastFound;}
+ var moved=null;
  if(k&&!again){
+  var before=storyNow();
   applyStory(ST_TEXT,vkept); applyStoryAddr(ST_TEXT,vkept,placed);
   var counterText=storyTextForCounters(ST_TEXT,vkept);
   verpApply(counterText); leanApply(counterText);
+  moved=storyDiff(before);
   /* THE CHARGE HAS TO REACH THE MIRROR, OR THE NEXT VISIT TAKES IT BACK OUT.
      applyStory writes S and pSave writes the record, and neither writes
      PEOPLE[0], which is the table loadP(0) reads the person's field back out
@@ -91871,6 +91919,8 @@ function stCommit(){
      each, and what the person did next. Never the words of a question. */
   var ent={t:new Date().toISOString(),text:ST_TEXT,
    imprints:k,bands:bands,lex:LEX_VERSION};
+  /* what it moved, so deleting it can take exactly that back */
+  if(moved)ent.moved=moved;
   var asked=srcAsked(SRC_LOG,ST_TEXT.length);
   if(asked.length)ent.asked=asked;
   /* verdicts, what the person answered in the Journal, SK1: a seat key and
@@ -94821,12 +94871,9 @@ function srcPersonBriefNow(who,userText,story){
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
  T(function(){var t=sumTalkStack();if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160;})[0];if(c)o.change=c.text;});
- /* the past only when his words now touch it or he asks for it (srcBriefTouches) */
- var past=srcBriefAsksPast(userText), near=function(t){return past||srcBriefTouches(userText,t);};
- T(function(){o.excerpts=srcHistoryEntries().filter(function(e){return e&&e.text&&near(e.text);}).slice(-3).reverse().map(function(e){
-  var d=new Date(e.t); return {t:e.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});});
- T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p))o.thread=th.p;});
- T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;if(!l||!near(l.text))return;
+ T(function(){o.excerpts=srcHistoryEntries().slice(-3).reverse().map(function(e){return e&&e.text;}).filter(Boolean);});
+ T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th)o.thread=th.p;});
+ T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;
   if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
  /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
  var skip=SRC_BRIEF_USED.slice(), prev=SRC_BRIEF_LAST;
@@ -94868,13 +94915,13 @@ function srcModelTopic(cur,plan,text,turn,who){
    if(ans==='no'){thrDecline(aw.pid,Date.now(),true); cur.hintTopic=''; return '';}
   }catch(e){}}
  /* A TOPIC IS NOT SPENT ON A TURN THAT ASKS NOTHING, 22 December: when the
-    reply before this one asked, the request carries ask:false (srcNoAsk)
+    reply before this one asked, the request carries ask:false (srcPrevAsked)
     and the model reacts and stops, so the dimension picked below was pushed
     to SRC_DK and never put to anyone, and a later turn then reported it as
     covered. No pick, no push, no hint. Once srcNext has nothing left the
     hint is empty too, so the server is never told "not told yet" about a
     thing the person already told. */
- if(srcNoAsk(cur)){cur.hintTopic='';return '';}
+ if(srcPrevAsked(cur)){cur.hintTopic='';return '';}
  var upset=act==='complain'||act==='correct'||SRC_TOPIC_UPSET.test(t.replace(/[‘’]/g,"'"))||
   (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t})));
  if(!upset){
@@ -94916,28 +94963,18 @@ function srcStockCut(line){
  var rest=t.slice(m[0].length).trim();
  if(!rest)return 'Go on.';
  return rest.charAt(0).toUpperCase()+rest.slice(1);}
-/* WHEN THE TURN ASKS NOTHING (ask:false to the server). Until 22 December any
-   reply ending in "?" sent it, so most turns were told "do not ask a question",
-   the one where he said "Ask me questions that go deep" among them. Now: what
-   he last said about questions decides (stop, or ask me), and with nothing
-   said it takes two asking replies in a row. One question at a time is the
-   server's own line and is unchanged. Read off the thread, never off the model. */
-var SRC_STOP_ASK=/\b(stop (asking|with the questions|the questions)|(don'?t|do not|quit|no need to) ask(ing)? (me|questions|any|anything)|no more questions|too many questions)\b/i;
-var SRC_WANT_ASK=/\b(ask me\b|ask (some |more |better |deeper )?questions|ask better|keep asking|ask away|questions that go deep)/i;
-function srcNoAsk(cur){
- for(var j=SRC_CHAT.length-1;j>=0;j--){var m=SRC_CHAT[j];
-  if(m.w!=='me')continue;
-  var t=String(m.t||'').replace(/[\u2018\u2019]/g,"'");
-  if(SRC_STOP_ASK.test(t))return true;
-  if(SRC_WANT_ASK.test(t))return false;}
- var run=0;
- for(var i=SRC_CHAT.length-1;i>=0&&run<2;i--){var r=SRC_CHAT[i];
+/* whether the reply before this one asked the person something, so the next
+   request tells the server to react and stop (ask:false) instead of closing
+   with a second question. Read off the thread, never off the model. */
+function srcPrevAsked(cur){
+ for(var i=SRC_CHAT.length-1;i>=0;i--){var r=SRC_CHAT[i];
   if(r.w!=='src'||r===cur)continue;
-  /* the greeting is a question too, but it answers nobody */
-  if(!SRC_CHAT.slice(0,i).some(function(x){return x.w==='me';}))break;
-  if(!/\?["'\u201d\u2019)]*\s*$/.test(String(r.q||'')))break;
-  run++;}
- return run>=2;}
+  /* the greeting is a question too, but it answers nobody: his first story
+     is the answer it asked for, and the reply to it still gets its one
+     question, so a src row with no turn of his before it does not count */
+  if(!SRC_CHAT.slice(0,i).some(function(x){return x.w==='me';}))return false;
+  return /\?["'\u201d\u2019)]*\s*$/.test(String(r.q||''));}
+ return false;}
 function srcModelAsk(cur,kind,turn,plan,tries){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
@@ -95008,7 +95045,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.briefText=ticket.brief?ticket.brief.text:'';
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText):
+  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcPrevAsked(cur),ticket.briefText):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -96262,22 +96299,10 @@ function srcTurnTail(v){
  var was=srcSafe(ST_TEXT), short=v.split(/\s+/).length<=SRC_LEFTOVER_MAX;
  if(srcTurnJoin(v)){
   if(!was&&srcSafe(ST_TEXT)){srcModelInvalidate(); stRenderKeep();}
-  else srcTurnReask(v.split(/\s+/).length);
   return true;}
  /* the join refused, so a reply has landed: two stray words are still only
     noise, unless they are, or complete, the safety sentence */
  return short&&!srcSafe(v)&&!srcSafe(ST_TEXT+' '+v);}
-/* HALF A SENTENCE IS NOT ANSWERED, 22 December (technical director): a pause
-   split it, the first half had already gone to the model, and the rest was
-   saved and never sent. More than a stray word added to a turn still waiting
-   on its reply cancels that request and asks again with all of it. */
-function srcTurnReask(words){
- var tk=SRC_MODEL.ticket, row=SRC_CHAT[SRC_CHAT.length-1];
- if(!SRC_MODEL.pending||!tk||!row||row.w!=='src'||!row.mp||tk.key!==row.key||!tk.retry)return false;
- row.mTail=(row.mTail||0)+words;
- if(row.mTail<=SRC_LEFTOVER_MAX)return false;
- srcModelInvalidate(); row.mCancelled=false; row.mTail=0;
- return srcModelAsk(row,row.mk,tk.retry.turn,tk.retry.plan);}
 /* SEND, the typed door onto srcTurnCommit. */
 function srcChatSend(){
  var cin=document.getElementById('stcin'), v=String(cin?cin.value:SRC_CDRAFT).trim();
@@ -98608,17 +98633,13 @@ function stMic(){
  ST_REC.onaudiostart=function(){srcRecognitionEvent(rec,'audioCaptureStart');
   /* the hold stHush could not apply while permission was still being asked */
   if(rec!==ST_REC)return; ST_REC_AUDIO=true; if(ST_HUSH&&ST_REC_ON)stHushStop();};
- ST_REC.onsoundstart=function(){if(rec===ST_REC&&!ST_HUSH)ST_MIC_HEARD=true;};
- ST_REC.onspeechstart=function(){if(rec===ST_REC){if(!ST_HUSH)ST_MIC_HEARD=true;speechEndEvent=null;if(!SRC_SPEECH_AT){SRC_SPEECH_AT=performance.now();SRC_SPEECH_MS=0;}}};
+ ST_REC.onspeechstart=function(){if(rec===ST_REC){speechEndEvent=null;if(!SRC_SPEECH_AT){SRC_SPEECH_AT=performance.now();SRC_SPEECH_MS=0;}}};
  ST_REC.onspeechend=function(){if(rec===ST_REC&&!ST_HUSH){speechEndEvent=performance.now();if(SRC_SPEECH_AT)SRC_SPEECH_MS=speechEndEvent-SRC_SPEECH_AT;}};
  /* THE APP'S OWN END OF A SENTENCE, 18 December, see ST_EARLY_MS: words
     the service has held as an interim, unchanged, for that long land as the
     turn without waiting on its final. Each index it took is kept with how
     many words it took (ST_REC_EARLY), so the late final adds only the words
     said after, and repeats nothing. */
- /* words a restarted recogniser still had open: its new results start after
-    them, so they are carried (ST_CARRY) and go in front of what comes next */
- var carry='', carryStray=false;
  var early=function(){
   if(rec!==ST_REC||ST_HUSH||!ST_WANT_LISTEN||!ST_REC_ON)return;
   var v=String(ST_LIVE||'').trim(); if(!v)return;
@@ -98636,8 +98657,7 @@ function stMic(){
      asked twice and the second answer began about 3 s after the first would
      have. Every index in the open interim already has a take, so these words
      are only the tail of that sentence. */
-  var stray=carryStray||(ST_LIVE_IDX.length>0&&ST_LIVE_IDX.every(function(x){return ST_REC_EARLY[x[0]]!=null;}));
-  carry=''; carryStray=false;
+  var stray=ST_LIVE_IDX.length>0&&ST_LIVE_IDX.every(function(x){return ST_REC_EARLY[x[0]]!=null;});
   ST_LIVE_IDX.forEach(function(x){ST_REC_EARLY[x[0]]=x[1];});
   ST_LIVE=''; ST_LIVE_IDX=[];
   if(!srcMicDoor(v))return;
@@ -98672,8 +98692,6 @@ function stMic(){
   if(live.trim()&&srcNodHeard(live)){live='';liveIdx=[];}
   if(late.trim()&&!srcNodHeard(late)&&srcMicDoor(late)&&!srcTurnTail(late))fin+=(fin?' ':'')+late;
   ST_LIVE_IDX=liveIdx;
-  if(carry&&fin.trim()){fin=carry+' '+fin.trim(); carry=''; carryStray=false;}
-  else if(carry&&live.trim())live=carry+' '+live.trim();
   if(live.trim()&&live!==ST_LIVE)ST_LAST_WORD_AT=performance.now();
   /* THE DOOR, 18 November: a result that is no words, or is Source AI's own
      line said back, is not a turn. It is marked done above so the browser's
@@ -98724,14 +98742,9 @@ function stMic(){
     the focus on nothing: measured, focusin on sttext, then this stRender,
     then focusout. The node is new after a render, so the focus and the caret
     are put back on the new one. */
- ST_REC.onend=function(){ if(rec!==ST_REC)return; speechEndEvent=null;
-  var open=ST_WANT_LISTEN&&!ST_HUSH?String(ST_LIVE||'').trim():'';
-  var openStray=ST_LIVE_IDX.length>0&&ST_LIVE_IDX.every(function(x){return ST_REC_EARLY[x[0]]!=null;});
-  ST_LIVE=''; ST_REC_ON=false; clearTimeout(ST_EARLY_T);
+ ST_REC.onend=function(){ if(rec!==ST_REC)return; speechEndEvent=null;ST_LIVE=''; ST_REC_ON=false; clearTimeout(ST_EARLY_T);
   if(ST_WANT_LISTEN&&ST_HUSH){ stRender(); return; }
-  if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm();
-   if(open){ carry=open; carryStray=openStray; ST_LIVE=open; ST_EARLY_T=setTimeout(early,ST_EARLY_MS+ST_EARLY_OPEN_MS); }
-   stRender(); return; }catch(err){} }
+  if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm(); stRender(); return; }catch(err){} }
   ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm();
   stRenderKeep();};
  ST_REC.onerror=function(e){var code=(e&&e.error)||'unknown';
@@ -98765,7 +98778,7 @@ function stMic(){
     a blank, never-greeted record and parked her the instant the render below
     ran, mid press, which is the one moment she should be on screen. */
  ST_HELLO_ON=true;
- ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentDisarm(); stMicSilentArm();
+ ST_START_FAIL=0; ST_LISTEN=true; ST_LISTEN_T0=performance.now(); stMicSilentArm();
  srcModelActivate();
  if(typeof authVoiceWarm==='function')try{Promise.resolve(authVoiceWarm()).catch(function(){});}catch(ignore){}
  stRender();
@@ -99809,24 +99822,16 @@ function stMicPermRead(){
    that cycle and inside the 18 November silent window ("When I click on
    talk and I haven't said anything... there should be no text on that
    screen"), which tests/talksilence.js holds for nine seconds. */
-/* IT COUNTS THE TIME THE MICROPHONE IS OPEN AND HEARS NOTHING AT ALL, 22
-   December. One timer from the press warned while the permission prompt was
-   up and through her own long line, and each browser restart re-armed it, so
-   a muted or wrong microphone never reached it. Time under a prompt, a hold
-   or a playing line is not counted, restarts keep the count, and any sound,
-   speech or word ends the watch. */
 var ST_MIC_HEARD=false, ST_MIC_SILENT_T=0, ST_MIC_SILENT_MS=15000;
 function stMicSilentArm(){
- if(ST_MIC_SILENT_T)return;
- var open=0; ST_MIC_HEARD=false;
- ST_MIC_SILENT_T=setInterval(function(){
-  if(!ST_LISTEN||ST_MIC_HEARD||ST_HUSH||SRC_VOICE.el||ST_MIC_PERM==='prompt')return;
-  if((open+=500)<ST_MIC_SILENT_MS)return;
-  ST_MIC_HEARD=true;
-  status('Still listening, nothing heard yet. If your browser asked to set up '
-  +'speech recognition (a one-time download), finish that first, then press '
-  +'Talk again. Typing works now.','fail');},500);}
-function stMicSilentDisarm(){ clearInterval(ST_MIC_SILENT_T); ST_MIC_SILENT_T=0; }
+ ST_MIC_HEARD=false; clearTimeout(ST_MIC_SILENT_T);
+ ST_MIC_SILENT_T=setTimeout(function(){
+  if(ST_LISTEN&&!ST_MIC_HEARD)
+   status('Still listening, nothing heard yet. If your browser asked to set up '
+    +'speech recognition (a one-time download), finish that first, then press '
+    +'Talk again. Typing works now.','fail');
+ },ST_MIC_SILENT_MS);}
+function stMicSilentDisarm(){ clearTimeout(ST_MIC_SILENT_T); ST_MIC_SILENT_T=0; }
 /* A RENDER FROM THE RECOGNISER KEEPS THE BOX'S FOCUS. stRender writes the
    whole Journal, so #sttext is a new node after it and the focus and caret
    stay with the old one. Lifted out of ST_REC.onend, where it went in on 3
@@ -99857,10 +99862,7 @@ function srcMicDoor(v){
     line says it back, and their saying it again is theirs (srcEcho) */
  var me='';
  for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='me'){me=SRC_CHAT[i].t||'';break;}
- /* words that began well after her line ended (the hold, and as much again)
-    are his, whatever they repeat, 22 December */
- var late=SRC_VOICE.endAt&&SRC_SPEECH_AT>SRC_VOICE.endAt+SRC_TAIL_MS*2;
- if(line&&!late&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me))return false;
+ if(line&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me))return false;
  /* THE HUB, 22 December (ui/hub.js): a request on its fixed list is answered
     there and is not a turn, so it never reaches the entry or the model */
  if(typeof hubTry==='function'&&hubTry(t))return false;
@@ -100737,7 +100739,7 @@ try{window.__at&&window.__at('ui/jricons.js');}catch(e){}
    An example profile cannot write (showOnly), so its captures are read from the entries
    its own row carries (PEOPLE[...].jr, engine/data/people.js), through the same sniffer.
    ============================================================ */
-var JR3={out:{},cache:{},fold:{'st-integrity':true},line:'',mk:{},pop:null};
+var JR3={out:{},cache:{},fold:{'st-integrity':true},line:'',mk:{},pop:null,ask:null,gone:null};
 /* the words a sentence can name, and what each files under. Tag, then the words. */
 var J3_TAGS=[
  ['Mother',['mother','mom','mum','mama','mommy','mummy']],
@@ -100928,12 +100930,116 @@ function j3Plate(hd,box){
  var caps=j3Captures(); J3_CNT=j3Counts(caps);
  hd.textContent='';
  var today=j3Today();
- if(!today.length){
-  box.innerHTML='<div class="j3-none"><span class="j3-ng" aria-hidden="true">'+J3_EMPTY+'</span><span>Nothing said yet.</span></div>';
-  ST_SEEN={}; j3DockSync(today); return; }
  var o='', seen={};
+ if(!today.length)o='<div class="j3-none"><span class="j3-ng" aria-hidden="true">'+J3_EMPTY+'</span><span>Nothing said yet.</span></div>';
  today.forEach(function(p){ o+=j3CardHtml(p); seen[p.id]=1; });
- ST_SEEN=seen; box.innerHTML=o; j3DockSync(today);}
+ ST_SEEN=seen; box.innerHTML=o+j3SavedHtml(); j3DockSync(today);}
+
+/* ============================================================
+   SAVED STORIES, AND DELETING ONE. Owner, 22 December: "We don't want the
+   wrong thing being recorded, so you're right. Go ahead and add that."
+   Each entry on the person's own record, newest first, under today's cards,
+   with a delete mark, one step that names what goes, and Put back, the
+   ritual's own pattern. What comes off is what the commit measured
+   (storyDiff, engine/sniff.js); releases already run, their receipts and the
+   hit log stay as they are. A worked example has no record and lists none.
+   ============================================================ */
+var J3_BIN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+function j3SavedList(){
+ if(typeof showOnly==='function'&&showOnly())return [];
+ if(!stMine()||!CURP||!CURP.story||!CURP.story.entries)return [];
+ return CURP.story.entries;}
+function j3When(t){
+ var d=new Date(t); if(isNaN(d.getTime()))return '';
+ var day=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();};
+ var ago=Math.round((day(new Date())-day(d))/864e5);
+ return ago>=0&&ago<7?j3DayName(ago):d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});}
+/* what the confirm step says will go, one line each */
+function j3Goes(e){
+ var out=['Your words.'], added=storyAdded(e), c=(e.moved&&e.moved.c)||{};
+ var up=CHARGES.filter(function(k){return c[k]>0;}), down=CHARGES.filter(function(k){return c[k]<0;});
+ var say=function(a){return a.join(', ').toLowerCase();};
+ if(added==='unknown')out.push('Its charge stays. This story was saved before your record kept what each one added.');
+ else if(added==='kept'&&(up.length||down.length)){
+  if(up.length)out.push('The charge it added: '+say(up)+'.');
+  if(down.length)out.push('Charge it eased goes back on: '+say(down)+'.');
+  var last=CURP.meter&&CURP.meter.last;
+  if(last&&Date.parse(last)>Date.parse(e.t))out.push('Releases you ran since stay counted.');}
+ else out.push('It added no charge.');
+ return out;}
+function j3SavedHtml(){
+ var es=j3SavedList(), gone=JR3.gone&&JR3.gone.rec===CURP?JR3.gone:null, o='';
+ if(!es.length&&!gone)return '';
+ o+='<div class="j3-day j3-saved">Saved</div>';
+ if(gone)o+='<div class="rv-gone j3-gone" role="status"><span>Deleted.</span><button type="button" class="btn" data-j3back="1">Put back</button></div>';
+ for(var i=es.length-1;i>=0;i--){
+  var e=es[i]; if(!e)continue;
+  o+='<div class="j3-old"><div class="j3-oh"><span class="j3-when">'+esc(j3When(e.t))+'</span>'
+   +'<button type="button" class="j3-del" data-j3del="'+i+'" aria-label="Delete this story" aria-expanded="'+(JR3.ask===e)+'"'
+   +unpAttr('delete story',null,'Delete story')+'>'+J3_BIN+'</button></div>'
+   +'<p class="j3-ot">'+esc(e.text||'')+'</p>';
+  if(JR3.ask===e)o+='<div class="j3-ask" role="group" aria-label="Delete this story"><b>Delete this story?</b>'
+   +j3Goes(e).map(function(x){return '<span>'+esc(x)+'</span>';}).join('')
+   +'<div class="j3-yn"><button type="button" class="btn j3-yes" data-j3yes="'+i+'">Delete</button>'
+   +'<button type="button" class="btn" data-j3no="1">Keep</button></div></div>';
+  o+='</div>';}
+ return o;}
+/* the entry's own lines on the stored trace layer, taken off with it; null
+   when the layer holds nothing of this entry's */
+function j3TraceWithout(layer,id){
+ if(!layer||!layer.edges)return null;
+ var key='story:'+id;
+ var edges=layer.edges.filter(function(x){return x.from!==key&&x.to!==key;});
+ var nodes=(layer.nodes||[]).filter(function(x){return !(x.type==='story'&&String(x.id)===id);});
+ if(edges.length===layer.edges.length&&nodes.length===(layer.nodes||[]).length)return null;
+ return {v:layer.v, nodes:nodes, edges:edges};}
+/* after the list changes: the reads that are keyed on it, then the page */
+function j3StoriesMoved(){
+ if(typeof _ATOM!=='undefined')_ATOM.key=null;
+ if(typeof YOU_T!=='undefined'&&YOU_T){clearTimeout(YOU_T);YOU_T=null;}
+ saveYou();
+ if(typeof YOU_T!=='undefined'&&YOU_T){clearTimeout(YOU_T);YOU_T=null;}
+ if(typeof syncCh==='function')syncCh();
+ if(typeof stRender==='function')stRender();
+ render(); stListPaint();}
+function j3Delete(i){
+ if(showRefuse('story'))return false;
+ var p=CURP, es=j3SavedList(), e=es[i]; if(!e)return false;
+ if(S.rec!==p.id)loadProfile(p);
+ var id=traceStoryIds(p)[i], layer=p.trace, cut=j3TraceWithout(layer,id);
+ var walk=p.journey&&p.journey.walk, said=walk&&walk.text===e.text;
+ var took=e.moved?storyTakeBack(e.moved):null;
+ es.splice(i,1); if(cut)p.trace=cut; if(said)delete walk.text;
+ if(!pSave()){
+  es.splice(i,0,e); if(cut)p.trace=layer; if(said)walk.text=e.text;
+  if(took)storyTakeBack(took);
+  saveProfile(p);
+  status('This browser would not save. The story is still on your record.','fail');
+  return false;}
+ JR3.ask=null;
+ JR3.gone={rec:p, e:e, i:i, took:took, layer:layer, cut:cut, said:said};
+ if(STV.lastT===e.t){STV.lastT=null; STV.lastFound=[]; STV.lastOpen=false;
+  if(typeof QPG!=='undefined'){QPG.text=''; QPG.marks=null; QPG.marksText='';}}
+ if(STV.unsaved===e.t)STV.unsaved=null;
+ j3StoriesMoved();
+ status(storyAdded(e)==='unknown'?'Story deleted. Its charge stays.':'Story deleted.');
+ return true;}
+function j3PutBack(){
+ var g=JR3.gone; if(!g||g.rec!==CURP||showRefuse('story'))return false;
+ var p=CURP, es=p.story.entries;
+ if(S.rec!==p.id)loadProfile(p);
+ var now=p.trace, back=g.cut&&now===g.cut;
+ var at=Math.min(g.i,es.length), was=p.journey&&p.journey.walk;
+ es.splice(at,0,g.e); if(back)p.trace=g.layer; if(g.said&&was)was.text=g.e.text;
+ var took=g.took?storyTakeBack(g.took):null;
+ if(!pSave()){
+  es.splice(at,1); if(back)p.trace=now; if(g.said&&was)delete was.text;
+  if(took)storyTakeBack(took);
+  saveProfile(p);
+  status('This browser would not save. The story is still deleted.','fail');
+  return false;}
+ JR3.gone=null; j3StoriesMoved(); status('Story put back.');
+ return true;}
 /* Generate (and Bank, which stfull's own gate keeps) wait for a feeling: one card with one marked, at 40% till then */
 function j3DockSync(today){
  var g=document.getElementById('j3gen'); if(!g)return;
@@ -101067,6 +101173,11 @@ function j3Wire(){
  if(host&&!host.dataset.on){ host.dataset.on='1';
   host.addEventListener('click',function(e){
    var t=e.target&&e.target.closest?e.target:null; if(!t)return;
+   var del=t.closest('[data-j3del]'); if(del){
+    var x=j3SavedList()[+del.getAttribute('data-j3del')]; JR3.ask=JR3.ask===x?null:x; stListPaint(); return; }
+   var yes=t.closest('[data-j3yes]'); if(yes){ j3Delete(+yes.getAttribute('data-j3yes')); return; }
+   if(t.closest('[data-j3no]')){ JR3.ask=null; stListPaint(); return; }
+   if(t.closest('[data-j3back]')){ j3PutBack(); return; }
    var k=t.closest('.j3-kill');
    if(k){
     var cap=k.closest('.j3-card'); if(!cap)return;
@@ -107322,13 +107433,15 @@ function avSeatAdd(b){
   av.built=was.built; av.at=was.at; av.status=was.status; return;}
  var send=!old||old.notbe!==pr.notbe, p=parseStory(pr.notbe), k=p.imprints.length, msg;
  if(send&&k&&S.who===0){
+  var before=storyNow();
   applyStory(pr.notbe); applyStoryAddr(pr.notbe); verpApply(pr.notbe); leanApply(pr.notbe);
+  var moved=storyDiff(before);
   saveYou();
   CURP.story=CURP.story||{entries:[]};
   /* stamped with the lexicon that read it, 19.B6, the same as the Story's
      own commit, because this is a story entry written by a second door */
   CURP.story.entries.push({t:new Date().toISOString(), text:pr.notbe, imprints:k, bands:p.bands,
-   lex:LEX_VERSION});
+   lex:LEX_VERSION, moved:moved});
   /* one write for the entry and its snapshot, the way the Story's own
      commit makes it (pSaveSnap, engine/schema.js), not two that can half land */
   pSaveSnap();
@@ -139054,7 +139167,7 @@ function accPrivacy(){
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply, with your name taken out '
    +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
-   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. Feedback, dictation, the voice that reads '
+   +'and short excerpts of your last three entries while Use my past entries is on. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row
@@ -153260,5 +153373,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011941234"></div>
+<div id="eof" hidden data-len="011945811"></div>
 </body></html>

@@ -3752,13 +3752,15 @@ function avSeatAdd(b){
   av.built=was.built; av.at=was.at; av.status=was.status; return;}
  var send=!old||old.notbe!==pr.notbe, p=parseStory(pr.notbe), k=p.imprints.length, msg;
  if(send&&k&&S.who===0){
+  var before=storyNow();
   applyStory(pr.notbe); applyStoryAddr(pr.notbe); verpApply(pr.notbe); leanApply(pr.notbe);
+  var moved=storyDiff(before);
   saveYou();
   CURP.story=CURP.story||{entries:[]};
   /* stamped with the lexicon that read it, 19.B6, the same as the Story's
      own commit, because this is a story entry written by a second door */
   CURP.story.entries.push({t:new Date().toISOString(), text:pr.notbe, imprints:k, bands:p.bands,
-   lex:LEX_VERSION});
+   lex:LEX_VERSION, moved:moved});
   /* one write for the entry and its snapshot, the way the Story's own
      commit makes it (pSaveSnap, engine/schema.js), not two that can half land */
   pSaveSnap();

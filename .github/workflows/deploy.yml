@@ -574,6 +574,8 @@ jobs:
           - { gate: journal3, timeout: 20, command: node tests/journal3.js }
           # The Journal's marks, 21 December, owner ruling: Today merged with Imprints, the marked core theme, Generate and Bank (tests/journalmarks.js, M1 to M9). Real Chromium.
           - { gate: journalmarks, timeout: 20, command: node tests/journalmarks.js }
+          # Deleting one saved story, 22 December, owner ruling (tests/storydelete.js, D1 to D9). Real Chromium.
+          - { gate: storydelete, timeout: 20, command: node tests/storydelete.js }
           - { gate: achievements, timeout: 20, command: node tests/achievements.js }
           # wire-auric-field, 11 December: the painted aura follows auricField().
           # Red on main until the wiring PR lands; merge this with or after it.
