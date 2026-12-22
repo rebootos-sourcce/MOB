@@ -916,6 +916,36 @@ console.log('\n=== the Account header names the account signed in (ab691ec, port
  ok(hd.name===hd.want&&hd.em==='header@example.invalid',
   'signed in, the Account header carries the profile name and, under it, the account: '+JSON.stringify(hd));
  ok(hd.outName===hd.want&&!hd.outEm,'signed out, it carries the name alone, with no empty line under it');
+ /* THE ACCOUNT ID, 22 December. The owner needs it for OWNER_ACCOUNT_IDS and
+    could not read it anywhere. Signed in only: a monospace line and a copy
+    symbol whose meaning is on hover (gloss.js), no caption. The clipboard is
+    stubbed, and again removed, to hold the select-all fallback. Both report
+    through status(). */
+ const ai=await page.evaluate(async()=>{AUTH_API='http://127.0.0.1:1';
+  const out={};
+  ACC_OPEN='account'; setTab(TAB.SETTINGS); render(); renderAccount();
+  out.outRow=!!document.querySelector('#settings #acid')||!!document.getElementById('acidcopy');
+  authKeep({token:'t-acid',email:'acid@example.invalid',accountId:'acc_Zx81QfT3kLm0'});
+  renderAccount();
+  const row=document.getElementById('acid'), btn=document.getElementById('acidcopy');
+  out.text=row&&row.textContent; out.mono=row?/mono|courier|menlo|consolas/i.test(getComputedStyle(row).fontFamily):false;
+  out.tip=btn&&btn.getAttribute('data-tip'); out.label=btn&&btn.getAttribute('aria-label'); out.tag=btn&&btn.tagName;
+  const sec=document.querySelector('#settings')||document.body; out.caption=/copy the code|give this to/i.test(sec.innerText);
+  let wrote=null; Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{wrote=t;return Promise.resolve();}},configurable:true});
+  btn.click(); await new Promise(r=>setTimeout(r,60)); out.wrote=wrote; out.st=document.getElementById('status').textContent; out.kind=document.getElementById('status').getAttribute('data-kind');
+  Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true});
+  document.getElementById('acidcopy').click(); await new Promise(r=>setTimeout(r,60));
+  out.sel=String(getSelection()); out.st2=document.getElementById('status').textContent;
+  authKeep({token:'t-acid2',email:'acid@example.invalid',accountId:null}); renderAccount();
+  out.noId=!document.getElementById('acid');
+  authForget(); renderAccount(); out.gone=!document.getElementById('acid');
+  return out;});
+ ok(ai.outRow===false&&ai.gone===true,'signed out, there is no Account id row: '+JSON.stringify([ai.outRow,ai.gone]));
+ ok(ai.text==='acc_Zx81QfT3kLm0'&&ai.mono,'signed in, the Account id is its own monospace line: '+JSON.stringify([ai.text,ai.mono]));
+ ok(ai.tag==='BUTTON'&&ai.label&&ai.tip&&ai.tip.length>10&&!ai.caption,'its copy symbol is a button with its meaning on hover and no caption: '+JSON.stringify([ai.tag,ai.label,ai.tip,ai.caption]));
+ ok(ai.wrote==='acc_Zx81QfT3kLm0'&&/copied/i.test(ai.st)&&ai.kind==='ok','copy writes the id and says so through status: '+JSON.stringify([ai.wrote,ai.st,ai.kind]));
+ ok(ai.sel==='acc_Zx81QfT3kLm0'&&ai.st2&&ai.st2!==ai.st,'with no clipboard the id is selected and status says so: '+JSON.stringify([ai.sel,ai.st2]));
+ ok(ai.noId===true,'a session with no account id shows no row');
  ok(errs.length===0,'no script error: '+errs.slice(0,3).join(' | '));
  await page.close();
 }

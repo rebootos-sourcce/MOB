@@ -61,6 +61,9 @@ var UNPACK_BASE={
  'design':'Design means Human Design, a modern system that turns the sun at your birth, and the sun 88 degrees of its path earlier, into gates and lines.',
  'overlap':'An overlap is where two of the four systems point at the same thing, such as both naming fire.',
 
+ /* THE ACCOUNT ID, 22 December: the code our server knows this account by */
+ 'account id':'Your account id is the code our server knows this account by. Copy it when the person who runs Atüned asks for it.',
+
  /* THE SIGNS, AND WHERE THEY COME FROM */
  'sun sign':'Your sun sign is the sign the sun stood in on the day you were born.',
  'moon sign':'Your moon sign is the sign the moon stood in when you were born, so it needs your birth time to be right.',

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v677 4ab892686 2026-12-22 13:53"><head><meta charset="utf-8">
+<html lang="en" data-build="v5267 fd8d99f92 2026-12-22 15:29"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -26935,6 +26935,9 @@ var UNPACK_BASE={
  'western numerology':'Western numerology is the Pythagorean system: figures worked out from your birth date and your full name, with A to I as 1 to 9.',
  'design':'Design means Human Design, a modern system that turns the sun at your birth, and the sun 88 degrees of its path earlier, into gates and lines.',
  'overlap':'An overlap is where two of the four systems point at the same thing, such as both naming fire.',
+
+ /* THE ACCOUNT ID, 22 December: the code our server knows this account by */
+ 'account id':'Your account id is the code our server knows this account by. Copy it when the person who runs Atüned asks for it.',
 
  /* THE SIGNS, AND WHERE THEY COME FROM */
  'sun sign':'Your sun sign is the sign the sun stood in on the day you were born.',
@@ -56347,7 +56350,7 @@ function srcModelFit(t,max){
  i=cut.lastIndexOf(' ');
  return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
 var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['cq','laws','feel','avatar','mask','rel','last','practice','ritual','stack','change','topic'];
+var SRC_BRIEF_ORDER=['name','cq','laws','feel','avatar','mask','rel','last','practice','ritual','stack','change','topic'];
 /* 'recent' (the excerpts) is appended after these, below */
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -56364,6 +56367,15 @@ function srcPersonBrief(o,who,skip){
  var list=function(a,n){return (Array.isArray(a)?a:[]).map(function(x){return cl(x,60);}).filter(Boolean).slice(0,n);};
  var laws=list(o.laws,3), feel=list(o.feelings,3), places=list(o.places,2), P={};
  var band=cl(o.band,40);
+ /* THE FIRST NAME, 22 December, the owner: "The AI should know my fucking name.
+    It is the brain of the entire system." One token, letters only, so a
+    surname, an email or an id typed into the name field never rides along,
+    and the line itself asks for sparing use because the model's own habit is
+    to open every reply with it. Never dropped by skip: it is not a thing a
+    reply "used", it is who is speaking. Omitted when no name is set. */
+ var fn=String(o.first==null?'':o.first).trim().split(/[^\p{L}\p{M}'\u2019-]+/u)[0].replace(/^['\u2019-]+|['\u2019-]+$/g,'');
+ if(fn&&[...fn].length>=2&&[...fn].length<=30&&!/@/.test(String(o.first))&&SRC_MODEL_NOT_NAMES.indexOf(fn.toLowerCase())<0)
+  P.name={w:[],t:'Their name is '+fn+'. Use it rarely, about once a conversation, never in every reply.'};
  if(typeof o.cq==='number'&&isFinite(o.cq)&&o.cq>=0&&o.cq<=100)
   P.cq={w:[band].filter(Boolean),t:'Their CQ is '+Math.round(o.cq)+' of 100'+(band?', the band called '+band:'')+'.'};
  else if(o.cq===null&&o.answering)P.cq={w:[],t:'They have not answered every law yet, so there is no CQ figure to speak of.'};
@@ -56389,7 +56401,7 @@ function srcPersonBrief(o,who,skip){
    return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(0,3);
  var parts=[], used=SRC_BRIEF_LEAD.length;
  SRC_BRIEF_ORDER.forEach(function(k){
-  if(!P[k]||skip.indexOf(k)>=0)return;
+  if(!P[k]||(k!=='name'&&skip.indexOf(k)>=0))return;
   var t=P[k].t;
   if(used+1+t.length>SRC_BRIEF_MAX)return;
   used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
@@ -56402,7 +56414,9 @@ function srcPersonBrief(o,who,skip){
    if(!q.length)break;
    var tx=head.trim()+' '+q.join(' ');
    parts.push({k:'recent',w:[],t:tx}); used+=1+tx.length; break;}}
- if(!parts.length)return null;
+ /* a name alone is not a brief: the server is never sent a line that says
+    only who they are */
+ if(!parts.some(function(x){return x.k!=='name';}))return null;
  return {text:SRC_BRIEF_LEAD+' '+parts.map(function(x){return x.t;}).join(' '), parts:parts, chars:used};}
 /* which parts a reply used: a part is used when the reply says one of its own
    words (a law, a feeling, a mask, a topic). A part with no words of its own
@@ -94261,6 +94275,9 @@ function srcPersonBriefNow(who,userText){
  try{r=compute();}catch(e){return null;}
  if(!r||r.unread||(typeof stSafe==='function'&&stSafe()))return null;
  var T=function(f){try{f();}catch(e){}}, seat=function(b){return (typeof AV_THE==='object'&&AV_THE[b])||'';};
+ /* the first token of the profile's own name only (srcPersonBrief reads one
+    token again, defensively), never who.last, an email or the account */
+ T(function(){var all=String(CURP.name==null?'':CURP.name).trim(),f=all.split(/\s+/)[0];if(f&&SRC_MODEL_NOT_NAMES.indexOf(all.toLowerCase())<0)o.first=f;});
  T(function(){var v=cqFigure(r);o.cq=v;o.answering=v===null;if(v!==null&&r.tier)o.band=r.tier;});
  T(function(){o.laws=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(a)-lawNow(b);}).slice(0,3);});
  T(function(){o.feelings=Object.keys(S.charge||{}).filter(function(k){return S.charge[k]>0;}).sort(function(a,b){return S.charge[b]-S.charge[a];}).slice(0,3);});
@@ -133835,8 +133852,8 @@ function profileSheet(){
   +'<div class="sh-sec"><div class="pm-eye">Your record</div>'
   /* "Nothing has left this device" was false once a first visit had sent its
      random code and topic (ui/auth.js authFunnelStart, authFunnelCheckpoint) */
-  +'<p class="sh-p">Your record is held in this browser. Your stories are not sent to us, '
-  +'and the name you enter never leaves this device.</p>'
+  +'<p class="sh-p">Your record is held in this browser. Your stories are not sent to us. '
+  +'Your first name goes to CQ so it can say it.</p>'
   +'<div class="sh-row"><span>Snapshots on file</span><b>'+((CURP&&CURP.history&&CURP.history.length)||0)+'</b></div>'
   +'<div class="sh-row"><span>Storage</span><b>'+(STORE_BOUND?'writing':'blocked')+'</b></div>'
   /* THE BOUNDARY GETS ITS FIRST CALLER. validateProfile and pImport were built
@@ -136473,7 +136490,10 @@ function authVoiceText(text){
     PURPOSE. The pause (SRC_TALK_MODEL_ENABLED, engine/srcmodel.js) lets a
     written reply and the earlier-entry sentence through, but the name is a
     different thing: the Settings page, the record sheet and the Privacy page
-    all promise "the name you enter never leaves this device" (tests/copy.js
+    all promised "the name you enter never leaves this device" until 22
+    December, when the owner ruled the first name goes to CQ and those pages
+    were reworded; the voice is still outside it, and still never gets the
+    name (tests/copy.js
     holds the sentence), and a greeting that said "Hey, Lance." to OpenAI's
     speech would make every one of them false the day the pause shipped. The
     spoken opener loses nothing it needs, "Hey." reads fine, and the screen
@@ -137558,6 +137578,38 @@ function accGroup(title,rows,foot,say){
  return '<div class="ac-grp">'+(title?'<div class="ac-gh">'+esc(title)+'</div>':'')
   +rows+(foot?'<div class="ac-gf" data-say="'+(say||'disclosure')+'">'+foot+'</div>':'')+'</div>';}
 
+/* THE ACCOUNT ID, 22 December. The owner reads it off here and pastes it into
+   OWNER_ACCOUNT_IDS on the server, which until now meant opening the browser's
+   storage by hand. Signed in only, and only when the session carries one (an
+   older sign in kept none). A symbol and a hover, no caption under it: the
+   meaning is gloss.js's 'account id'. The id is a code and not a secret
+   (the sign in key is the secret and is never drawn), but it names the
+   account, so it is drawn once, here, and sent nowhere by this row. */
+function accIdRow(ses){
+ var id=ses&&typeof ses.accountId==='string'?ses.accountId:'';
+ if(!id)return '';
+ return '<div class="ac-row"><span class="ac-rl">'+unp('account id','Account id')+'</span>'
+  +'<span class="ac-rv" data-say="value" style="display:flex;align-items:center;justify-content:flex-end;gap:8px">'
+  +'<code id="acid" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:var(--ink);word-break:break-all;user-select:all">'+esc(id)+'</code>'
+  +'<button class="btn" id="acidcopy" type="button" aria-label="Copy account id"'+unpAttr('account id',null,'Copy account id')+'>'
+  +'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'
+  +'<rect x="8.5" y="8.5" width="11" height="11" rx="2.4"/><path d="M15.5 8.5v-2a2 2 0 00-2-2h-7a2 2 0 00-2 2v7a2 2 0 002 2h2"/></svg></button></span></div>';}
+/* writeText answers later, so the line waits for it, the same rule as Export.
+   With no clipboard, or one that refuses, the id is selected where it stands
+   and the copy command is tried on that selection; if that fails too the
+   status says it is selected, never that it is copied. */
+function accIdCopy(){
+ var ses=typeof authSession==='function'?authSession():null, id=ses&&ses.accountId;
+ if(!id)return;
+ new Promise(function(res){res(navigator.clipboard.writeText(id));}).then(
+  function(){status('Account id copied to the clipboard.','ok');},
+  function(){
+   var el=document.getElementById('acid'), done=false;
+   try{if(el){var r=document.createRange();r.selectNodeContents(el);var g=window.getSelection();g.removeAllRanges();g.addRange(r);}
+    done=!!(el&&document.execCommand&&document.execCommand('copy'));}catch(e){done=false;}
+   if(done)status('Account id copied.','ok');
+   else status(el?'Account id selected. Press Ctrl+C to copy it.':'Could not reach the clipboard. Nothing was copied.',el?undefined:'fail');});}
+
 /* ---------- 4.1 account ---------- */
 function accAccount(){
  var w=(CURP&&CURP.who)||{}, bn=w.born||{};
@@ -137599,6 +137651,7 @@ function accAccount(){
    ACC_GONE.map(function(l){return '<p>'+esc(l)+'</p>';}).join(''))+'</div>':'')
   +(ses?accGroup('Sign in',
    accRow('Signed in as',ses.email)
+   +accIdRow(ses)
    +accAct('Sign out of this browser','acout',{btn:'Sign out'})
    +accAct('Delete this account','acdelacc',{btn:'Delete',danger:true}),
    /* TRUE ONLY WITHOUT THE YES, 21 November. Signing in still copies nothing
@@ -138002,7 +138055,9 @@ function accPrivacy(){
    ACC_HELD.map(function(x){return accRow(x[0],x[1]);}).join(''),
    /* "Held in this browser and nowhere else" was false twice: the plan row is
       read off the server, and the topic picked on a first visit is sent there.
-      The name half is DECISIONS.md, "The name never leaves". */
+      The name half was DECISIONS.md, "The name never leaves", until 22
+      December, when the owner ruled the first name goes to CQ (DECISIONS.md,
+      "The first name goes to CQ"). The sync still never sends it. */
    /* and since 21 November, a person who turned on Keep my record on my
       account has a copy of the record on our server, so the first half of
       this sentence is said only to somebody for whom it is still true. The
@@ -138010,10 +138065,10 @@ function accPrivacy(){
       sentence is main's own later copy pass and is true regardless of sync,
       so it stays on both branches of the condition rather than only one. */
    (accSynced()?'Held in this browser, and a copy without your name is kept on your account, '
-     +'because you turned that on under Account. The name you enter never leaves this device.'
-    :'Held in this browser. Your stories are not sent to us, and the name you '
-     +'enter never leaves this device.')
-   +' Your profile name is not sent as a separate field. '
+     +'because you turned that on under Account. Your first name goes to CQ so it can say it.'
+    :'Held in this browser. Your stories are not sent to us. Your first '
+     +'name goes to CQ so it can say it.')
+   +' The rest of your profile name is not sent as a separate field. '
    +'Text you send for speech or Help can itself contain identifying details.');
  /* WHAT IS SENT, read off ui/auth.js on 9 October and held by tests/copy.js,
     which also fails on any key the walk sends that its SENDS table does not
@@ -138265,6 +138320,7 @@ function accWire(){
  if(si)si.onsubmit=function(e){ e.preventDefault(); accEnter('signin'); };
  var an=$('acnew'); if(an)an.onclick=function(){ accEnter('signup'); };
  var ao=$('acout'); if(ao)ao.onclick=function(){ accSignOut(); };
+ var ci=$('acidcopy'); if(ci)ci.onclick=function(){ accIdCopy(); };
  var dz=$('acdelacc'); if(dz)dz.onclick=function(){ accAccountDelete(); };
  var sy=$('acsync'); if(sy)sy.onclick=function(){ accSyncPress(); };
  var ap=$('acpast'); if(ap)ap.onclick=function(){ if(typeof srcPastSet!=='function')return; srcPastSet(!srcPastOn()); renderAccount(); };
@@ -151942,5 +151998,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011852438"></div>
+<div id="eof" hidden data-len="011856826"></div>
 </body></html>
