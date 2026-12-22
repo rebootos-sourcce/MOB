@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5318 fcfa1ad0c 2026-12-22 19:21"><head><meta charset="utf-8">
+<html lang="en" data-build="v5319 ae68b2ba3 2026-12-22 19:28"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -76968,14 +76968,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
     for(let i=0;i<RIM_N;i++){ const lg=i%10===0; if((pass===1)!==lg) continue; const an=-PI/2+i*TAU/RIM_N, c0=Math.cos(an), s0=Math.sin(an), r0=Rf*RIM_T0, r1=Rf*(lg?RIM_T2:RIM_T1);
      ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1); }
     ctx.strokeStyle=`rgba(${ik},${(pass?0.59:0.27)*ca1})`; ctx.lineWidth=pass?Math.max(1,1.07*kk):Math.max(0.75,0.67*kk); ctx.stroke(); } }
-  const leave=rimE*(0.25+0.75*hiE);
-  /* the light leaving the face is held to the box's own inscribed circle, so
-     the box's square edge never cuts it */
-  const outR=Math.min(Rf*(1.06+0.08*hiE),Math.min(w,h)/2);
-  if(leave>0.01&&outR>Rf*0.97){ ctx.globalCompositeOperation='lighter';
-   const rg=ctx.createRadialGradient(cx,cy,Rf*0.97,cx,cy,outR);
-   rg.addColorStop(0,`rgba(236,206,148,${0.34*leave})`); rg.addColorStop(0.25,`rgba(236,206,148,${0.16*leave})`); rg.addColorStop(1,'rgba(236,206,148,0)');
-   ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(cx,cy,outR,0,TAU); ctx.arc(cx,cy,Rf*0.97,0,TAU,true); ctx.fill('evenodd'); }
+  /* the beat's light used to leave the face here, a pale ring past the disc's edge at a high CQ. Out, 22
+     December, his words: "I don't want it to bleed outside of the ring. We already have that. That wasn't good." */
   ctx.globalCompositeOperation='source-over';
 
   /* NO WORD AT THE CENTRE, 18 November, his words: "There's text still that
@@ -153651,5 +153645,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011966222"></div>
+<div id="eof" hidden data-len="011965813"></div>
 </body></html>

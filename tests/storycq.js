@@ -667,8 +667,9 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     }
     const a = await p.evaluate(annPixels); await p.waitForTimeout(1500); const b = await p.evaluate(annPixels); let worst = 0; for (let i = 0; i < a.length; i++) worst = Math.max(worst, Math.abs(a[i] - b[i]));
     ok(rm ? worst <= 2 : worst > 2, 'B20: ' + T + (rm ? 'reduced motion holds it still' : 'it moves') + ', most change in 1.5 s ' + worst);
-    await person(p, '@blank'); ok(await p.evaluate(() => !!SrcFace.nebula && !SrcFace.nebula().on), 'B20: ' + T + 'a record with no reading has no nebula');
     errs.push(...p.errs); await p.cx.close();
+    const p0 = await open(browser, W, H, { rm, who: '@blank' }); ok(await p0.evaluate(() => !!SrcFace.nebula && !SrcFace.nebula().on), 'B20: ' + T + 'a record with no reading has no nebula');
+    errs.push(...p0.errs); await p0.cx.close();
   });
 
   const real = errs.filter(e => !/net::|Failed to fetch|NetworkError|CORS/.test(e));

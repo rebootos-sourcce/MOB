@@ -1542,14 +1542,8 @@
     for(let i=0;i<RIM_N;i++){ const lg=i%10===0; if((pass===1)!==lg) continue; const an=-PI/2+i*TAU/RIM_N, c0=Math.cos(an), s0=Math.sin(an), r0=Rf*RIM_T0, r1=Rf*(lg?RIM_T2:RIM_T1);
      ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1); }
     ctx.strokeStyle=`rgba(${ik},${(pass?0.59:0.27)*ca1})`; ctx.lineWidth=pass?Math.max(1,1.07*kk):Math.max(0.75,0.67*kk); ctx.stroke(); } }
-  const leave=rimE*(0.25+0.75*hiE);
-  /* the light leaving the face is held to the box's own inscribed circle, so
-     the box's square edge never cuts it */
-  const outR=Math.min(Rf*(1.06+0.08*hiE),Math.min(w,h)/2);
-  if(leave>0.01&&outR>Rf*0.97){ ctx.globalCompositeOperation='lighter';
-   const rg=ctx.createRadialGradient(cx,cy,Rf*0.97,cx,cy,outR);
-   rg.addColorStop(0,`rgba(236,206,148,${0.34*leave})`); rg.addColorStop(0.25,`rgba(236,206,148,${0.16*leave})`); rg.addColorStop(1,'rgba(236,206,148,0)');
-   ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(cx,cy,outR,0,TAU); ctx.arc(cx,cy,Rf*0.97,0,TAU,true); ctx.fill('evenodd'); }
+  /* the beat's light used to leave the face here, a pale ring past the disc's edge at a high CQ. Out, 22
+     December, his words: "I don't want it to bleed outside of the ring. We already have that. That wasn't good." */
   ctx.globalCompositeOperation='source-over';
 
   /* NO WORD AT THE CENTRE, 18 November, his words: "There's text still that
