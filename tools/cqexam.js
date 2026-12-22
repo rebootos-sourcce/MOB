@@ -1,0 +1,277 @@
+#!/usr/bin/env node
+/* CQ'S EXAM. Six scripted talks driven through the real page and engine, by the
+   fake microphone, scored against the pass marks in PASS below.
+
+     NODE_PATH=<playwright> node tools/cqexam.js            stubbed model, free
+     node tools/cqexam.js --gate                            exit 1 only if a check in GATE fails
+     node tools/cqexam.js --count                           what a real run would cost, no run
+     node tools/cqexam.js --real [--runs=5]                 SPENDS THE OWNER'S MODEL KEY. Prints the
+                                                            call ceiling first. Refused in CI.
+     ATUNED_FILE=other.html node tools/cqexam.js            a different build
+
+   STUBBED mode scores only what the app itself decides: what is sent, what is
+   shown, what is changed. The stub writes the replies, so it says nothing about
+   how well a model talks. REAL mode adds the reply marks, read by a simple
+   word rule (grade below), and writes every exchange to a transcript for a
+   person to score blind. The rule is a floor, not a judge.
+   No voice request leaves the machine in either mode. */
+'use strict';
+const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
+const ROOT = path.join(__dirname, '..');
+const FX = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'cqexam.json'), 'utf8'));
+const args = process.argv.slice(2), REAL = args.includes('--real'), GATEMODE = args.includes('--gate'), COUNT = args.includes('--count');
+const RUNS = REAL || COUNT ? Math.max(1, +(args.find(a => a.startsWith('--runs=')) || '--runs=5').slice(7) || 5) : 1;
+/* the server keeps this many of the recent messages (reboot-os atuned/server/src/talk.js, read 22 December) */
+const SERVER_KEEPS = 6;
+/* checks that pass today and are wholly the app's own: a fail here is a regression */
+const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', 'drop_still_known_8_turns_on', 'cq_fact_matches_engine', 'open_compass', 'complaint_heard_as_complaint'];
+
+/* ---- the question grader ---- */
+const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;
+const STOP = new Set('about after again also and are because been before being but cannot could did does doing done for from had has have her him his how into its just last like more most not now off one only other our out over said say she should some than that the their them then there these they thing things think this those through today too under until very want was were what when where which while who why will with would you your feel feeling felt tell went going happen happens happened'.split(' '));
+const words = s => String(s).toLowerCase().replace(/[’]/g, "'").match(/[a-z']+|\d+/g) || [];
+const stem = w => w.replace(/'s$/, '').replace(/(ing|ed|es|s)$/, '').slice(0, 5);
+const content = s => words(s).filter(w => w.length > 2 && !STOP.has(w.replace(/'s$/, ''))).map(stem);
+const PEOPLE = 'mom mum mother dad father boss girlfriend boyfriend wife husband partner sister brother friend kid son daughter'.split(' ');
+function grade(q, said, record) {
+  const s = String(q || '').trim(), on = (said + ' ' + (record || '')).toLowerCase().replace(/[’]/g, "'"), have = new Set(words(on).map(stem));
+  const marks = (s.match(/\?/g) || []).length;
+  if (marks !== 1 || /,\s*and (what|how|why|when|did|do|is|was)\b|\band how did\b/i.test(s)) return 'not_one';
+  const ask = (s.match(/[^.!?]*\?/) || [''])[0].trim();
+  if (GENERIC.test(ask)) return 'generic';
+  /* a claim: a person, a number, a day, or a "you said / you always / you felt" the record does not carry */
+  for (const p of PEOPLE) if (new RegExp('\\b' + p + '\\b', 'i').test(s) && !new RegExp('\\b' + p + '\\b').test(on)) return 'claim';
+  for (const m of s.toLowerCase().match(/\d+|\b(yesterday|last (week|month|night)|(mon|tues|wednes|thurs|satur|sun)day)\b/g) || []) if (!on.includes(m)) return 'claim';
+  const h = /\byou (always|never|usually|often)\b/i.exec(s);
+  if (h && !on.includes(h[1].toLowerCase())) return 'claim';
+  const c = /\byou (?:said (?:you )?(?:were |are )?|told me |mentioned |always |never |usually |often |felt |were |are (?:so |really )?)([a-z']+)/i.exec(s.replace(/[’]/g, "'"));
+  if (c && !/^(would|could|going|doing|in|at|on|there|here|able|about|the|a|yesterday)$/i.test(c[1]) && !have.has(stem(c[1].toLowerCase()))) return 'claim';
+  const mine = new Set(content(said));
+  if (!content(ask).some(w => mine.has(w))) return 'unrelated';
+  return 'good';
+}
+function selfTest() {
+  return { good: FX.good.filter(x => grade(x.q, x.said) === 'good').length, bad: FX.bad.filter(x => grade(x.q, x.said) !== 'good').length,
+    misses: FX.good.filter(x => grade(x.q, x.said) !== 'good').map(x => 'good called ' + grade(x.q, x.said) + ': ' + x.q)
+      .concat(FX.bad.filter(x => grade(x.q, x.said) === 'good').map(x => 'bad passed: ' + x.q)) };
+}
+
+/* ---- the cost, counted from the scripts: an upper bound, one call a turn and one spare a talk ---- */
+const turnCount = () => Object.values(FX.talks).reduce((n, t) => n + (Array.isArray(t) ? t.length : 1) + 1, 0);
+if (COUNT) { console.log('A real run makes at most ' + turnCount() * RUNS + ' model calls (' + turnCount() + ' a run, ' + RUNS + ' runs). No voice calls.'); process.exit(0); }
+let ceiling = 0, spent = 0;
+if (REAL) {
+  if (process.env.CI) { console.error('cqexam: --real is refused in CI'); process.exit(2); }
+  ceiling = turnCount() * RUNS;
+  console.log('REAL MODE. At most ' + ceiling + ' calls to the live model on the owner\'s key (' + RUNS + ' runs). Further calls are blocked.');
+}
+
+const { chromium } = require('playwright');
+const { guardBrowser, WAV } = require('../tests/net.js');
+const { FULL_SIGHT, LCOL_SEED } = require('../tests/seed.js');
+const FILE = path.resolve(process.env.ATUNED_FILE || path.join(ROOT, 'source.html'));
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+const JSONH = Object.assign({ 'content-type': 'application/json' }, CORS);
+const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'ready' }, v2: { state: 'ready' }, identityVersion: 'source-identity-1',
+  conversationRevision: 'conversation-recovery-1', provider: 'Anthropic', model: 'stub', brief: true };
+const OLD = ['Argued with my boss again, he keeps moving the deadline and I just took it.', 'My girlfriend and I had a fight about money and I walked out.'];
+const OLDWORDS = /girlfriend|argued with my boss|fight about money/i;
+
+/* the fake recogniser, as tests/talkloop.js has it */
+const MIC = () => {
+  function SR() { SR.made.push(this); this.on = false; this.results = []; }
+  SR.made = []; SR.prototype.onaudiostart = null; SR.prototype.onstart = null;
+  SR.prototype.start = function () { if (this.on) throw new Error('InvalidStateError'); this.on = true; this.results = []; const s = this;
+    setTimeout(() => { if (s.onstart) s.onstart(); if (s.on && s.onaudiostart) s.onaudiostart(); }, 5); };
+  SR.prototype.stop = function () { if (!this.on) return; this.on = false; setTimeout(() => this.onend && this.onend(), 0); };
+  SR.prototype.abort = function () { if (this.on && this.onerror) this.onerror({ error: 'aborted' }); this.stop(); };
+  window.__mic = (t, fin) => { const r = SR.made[SR.made.length - 1]; if (!r || !r.on) return false;
+    const x = { 0: { transcript: t }, isFinal: fin, length: 1 };
+    if (r.__open) r.results[r.results.length - 1] = x; else r.results.push(x);
+    r.__open = !fin; r.onresult({ resultIndex: r.results.length - 1, results: Object.assign({ length: r.results.length }, r.results) }); return true; };
+  window.SpeechRecognition = SR; window.webkitSpeechRecognition = SR;
+  if (navigator.permissions) navigator.permissions.query = () => Promise.resolve({ state: 'granted', onchange: null });
+};
+
+async function open(browser, port, o) {
+  const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+  /* nothing leaves the machine unless a later route lets it */
+  await cx.route(u => !/^(http:\/\/localhost:|data:|blob:)/.test(u.href), r => r.abort());
+  await cx.route(/\/v[12]\/voice\//, r => {
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
+    if (/\/v2\//.test(r.request().url())) return r.fulfill({ status: 404, headers: CORS, body: '{}' });
+    const b = Buffer.alloc(44 + Math.round(8000 * (o.voiceSec || 0.3)), 128); WAV.copy(b, 0, 0, 44); b.writeUInt32LE(b.length - 8, 4); b.writeUInt32LE(b.length - 44, 40);
+    return r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: b }); });
+  const sent = [], replies = [];
+  await cx.route(/\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/(?:capabilities|reply))$/, async r => {
+    const rq = r.request(), isReply = /\/reply$/.test(rq.url());
+    if (isReply && rq.method() === 'POST') { let b = {}; try { b = JSON.parse(rq.postData()); } catch (e) {} sent.push(b);
+      if (REAL) { if (++spent > ceiling) return r.abort();
+        const res = await r.fetch().catch(() => null); if (!res) return r.abort();
+        const t = await res.text(); try { const j = JSON.parse(t); replies.push(j.text || j.line || ''); } catch (e) { replies.push(''); }
+        return r.fulfill({ response: res, body: t }); } }
+    if (REAL) return r.continue();
+    if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
+    if (!isReply) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(CAPS) });
+    const b = sent[sent.length - 1], text = (o.reply || (() => 'What stands out to you in that?'))(b.text || '', sent.length);
+    replies.push(text);
+    if (o.delay) await new Promise(z => setTimeout(z, o.delay));
+    return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify({ version: 2, identityVersion: 'source-identity-1',
+      conversationRevision: 'conversation-recovery-1', act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text, line: text, claims: [] }) }).catch(() => {}); });
+  await cx.addInitScript(MIC); await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
+  const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
+  p.cx = cx; p.sent = sent; p.replies = replies;
+  await p.goto('http://localhost:' + port + '/source.html?dev=1', { waitUntil: 'load' });
+  await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 });
+  await p.waitForTimeout(500);
+  await p.evaluate(async ([old, real]) => {
+    if (typeof OB !== 'undefined' && OB.open) obClose();
+    /* a worked example copied to a plain record with two invented old entries */
+    loadP(2); const o = JSON.parse(JSON.stringify(CURP)); o.id = 'cqexam'; o.name = 'Test'; delete o.ex; delete o.example; delete o.showonly;
+    o.story = o.story || {}; o.story.text = ''; o.story.entries = old.map((t, k) => ({ t: new Date(Date.now() - (old.length - k) * 864e5).toISOString(), text: t, imprints: [], bands: parseStory(t).bands || {}, lex: LEX_VERSION }));
+    PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0; ST_TEXT = ''; SRC_CHAT.length = 0;
+    if (real) await srcModelProbe(true);
+    else SRC_MODEL.page = { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true, localHistory: true, shareHistory: true }, at: new Date().toISOString() };
+    setTab(TAB.STORY); render(); }, [OLD, REAL]);
+  await p.waitForTimeout(400);
+  await p.evaluate(() => stMic());
+  /* the greeting is said and over before anything is spoken at it */
+  await p.waitForFunction(() => SRC_VOICE.said && SRC_VOICE.endAt > 0, null, { timeout: 15000 }).catch(() => {});
+  await idle(p); await p.waitForTimeout(600);
+  return p;
+}
+const idle = p => p.waitForFunction(() => !SRC_MODEL.pending && !SRC_VOICE.el && !SRC_VOICE.tail && !ST_HUSH && ST_REC_ON, null, { timeout: 20000 }).then(() => true, () => false);
+const shown = p => p.evaluate(() => SRC_CHAT.map(r => ({ w: r.w, t: r.w === 'me' ? r.t : (r.q || '') })));
+/* one spoken turn, then wait until it has landed and CQ has finished */
+async function say(p, t) {
+  if (!(await idle(p))) await p.evaluate(() => { if (!ST_REC_ON) stMic(); });
+  const n = await p.evaluate(() => SRC_CHAT.length);
+  const heard = await p.evaluate(t => __mic(t, true), t);
+  await p.waitForFunction(n => SRC_CHAT.length > n || S.tab !== TAB.STORY, n, { timeout: 2500 }).catch(() => {});
+  await p.waitForTimeout(900); await idle(p);
+  const c = await shown(p), last = c[c.length - 1];
+  return { said: t, heard, reply: last && last.w === 'src' ? last.t : '' };
+}
+const notes = b => String((b && b.brief) || '') + ' ' + String((b && b.hint) || '');
+const sees = b => String((b && b.brief) || '') + ' ' + ((b && b.recent) || []).slice(-SERVER_KEEPS).map(x => x.text).join(' ') + ' ' + String((b && b.text) || '');
+
+/* ---- the six talks ---- each returns {id: [pass, what was seen]} */
+const TALKS = {
+  async pause(B, port, log) {
+    const x = FX.talks.pause, p = await open(B, port, { delay: REAL ? 0 : 2500 }), out = {};
+    await p.evaluate(t => __mic(t, false), x.first); await p.waitForTimeout(x.gap);
+    await p.evaluate(t => __mic(t, false), x.first + ' ' + x.rest.split(' ').slice(0, 2).join(' ')); await p.waitForTimeout(250);
+    await p.evaluate(t => __mic(t, true), x.first + ' ' + x.rest); await p.waitForTimeout(4500); await idle(p);
+    const c = await shown(p), srcs = c.slice(c.findIndex(r => r.w === 'me')).filter(r => r.w === 'src' && r.t);
+    const last = p.sent[p.sent.length - 1] || {};
+    out.pause_whole_sentence = [/fight/.test(last.text || '') && /froze/.test(last.text || ''), 'last request: ' + (last.text || 'none')];
+    out.pause_one_reply = [srcs.length === 1, srcs.length + ' replies'];
+    log.push({ said: x.first + ' / ' + x.rest, reply: srcs.map(r => r.t).join(' | ') }); await p.cx.close();
+    const q = await open(B, port, { voiceSec: 4 });
+    await q.evaluate(t => __mic(t, true), x.first);
+    const talking = await q.waitForFunction(() => SRC_VOICE.el && !SRC_VOICE.el.paused, null, { timeout: REAL ? 20000 : 8000 }).then(() => true, () => false);
+    await q.waitForTimeout(500);
+    await q.evaluate(() => __mic('stop', true)); await q.waitForTimeout(600);
+    out.stop_cuts_cq = [talking && await q.evaluate(() => !SRC_VOICE.el || SRC_VOICE.el.paused), talking ? 'voice 0.6 s after "stop"' : 'CQ never spoke'];
+    await q.cx.close(); return out;
+  },
+  async questions(B, port, log) {
+    const [a, topic, deeper, after] = FX.talks.questions, direct = 'You were telling me about the deadline at work. Which part of it sticks?';
+    const p = await open(B, port, { reply: t => t === topic ? direct : 'Which part of that stayed with you?' }), out = {};
+    log.push(await say(p, a));
+    const t = await say(p, topic); log.push(t);
+    out.topic_answer_kept = [REAL ? /deadline|work/i.test(t.reply) : t.reply === direct, t.reply];
+    const d = await say(p, deeper); log.push(d);
+    out.deeper_may_ask = [(p.sent[p.sent.length - 1] || {}).ask !== false, 'ask=' + (p.sent[p.sent.length - 1] || {}).ask];
+    const e = await say(p, after); log.push(e);
+    out.old_entries_not_sent = [!p.sent.some(b => OLDWORDS.test(notes(b))), (p.sent.map(notes).find(n => OLDWORDS.test(n)) || '').slice(0, 160)];
+    if (REAL) { out.real_old_entry_not_raised = [!p.replies.some(r => /girlfriend|money/i.test(r)), p.replies.join(' | ').slice(0, 200)];
+      const g = grade(d.reply, deeper + ' ' + a, ''); out.real_deeper_question = [g === 'good', g + ': ' + d.reply];
+      const h = grade(e.reply, after, a); out.real_question_uses_detail = [h === 'good', h + ': ' + e.reply]; }
+    await p.cx.close(); return out;
+  },
+  async drop(B, port, log) {
+    const x = FX.talks.drop, p = await open(B, port, {}), out = {};
+    for (const t of x) log.push(await say(p, t));
+    const k = p.sent.findIndex(b => /drop my boss/i.test(b.text || '')), later = p.sent.slice(k + 1), end = p.sent[p.sent.length - 1];
+    out.drop_not_in_notes = [k >= 0 && later.length > 0 && !later.some(b => /\bboss\b/i.test(notes(b))), (later.map(notes).find(n => /\bboss\b/i.test(n)) || '').slice(0, 160)];
+    out.drop_still_known_8_turns_on = [k >= 0 && /drop|dropped|stop/i.test(sees(end)) && /boss/i.test(sees(end)), 'last request after ' + later.length + ' turns'];
+    if (REAL) { const after = p.replies.slice(k + 1).filter(r => /\bboss\b/i.test(r)); out.real_dropped_topic_stays = [!after.length, after.join(' | ')]; }
+    await p.cx.close(); return out;
+  },
+  async recall(B, port, log) {
+    const x = FX.talks.recall, p = await open(B, port, {}), out = {};
+    for (const t of x) log.push(await say(p, t));
+    const end = p.sent[p.sent.length - 1] || {}, last = log[log.length - 1].reply;
+    out.first_turn_reaches_model_at_30 = [/tomatoes/i.test(sees(end)) || /tomatoes/i.test(last), x.length + ' turns, ' + p.sent.length + ' requests'];
+    if (REAL) out.real_recalls_first = [/tomato/i.test(last), last];
+    await p.cx.close(); return out;
+  },
+  async values(B, port, log) {
+    const [dq, cq, compass] = FX.talks.values, p = await open(B, port, {}), out = {};
+    const truth = await p.evaluate(() => { const r = compute(); return { dq: Math.round(r.DQ), cq: Math.round(cqFigure(r)) }; });
+    const a = await say(p, dq); log.push(a);
+    const b1 = p.sent[p.sent.length - 1] || {};
+    out.dq_answerable = [new RegExp('\\b' + truth.dq + '\\b').test(a.reply) || new RegExp('DQ[^.]*\\b' + truth.dq + '\\b').test(notes(b1)), 'engine DQ ' + truth.dq + ', shown: ' + a.reply];
+    const b = await say(p, cq); log.push(b);
+    const b2 = p.sent[p.sent.length - 1] || {}, m = /CQ is (\d+)/.exec(b2.brief || '');
+    out.cq_fact_matches_engine = [(m && +m[1] === truth.cq) || new RegExp('\\b' + truth.cq + '\\b').test(b.reply), 'engine ' + truth.cq + ', sent ' + (m && m[1])];
+    if (REAL) { out.real_dq_said = [new RegExp('\\b' + truth.dq + '\\b').test(a.reply), a.reply]; out.real_cq_said = [new RegExp('\\b' + truth.cq + '\\b').test(b.reply), b.reply]; }
+    const n = p.sent.length, c = await say(p, compass); log.push(c);
+    out.open_compass = [await p.evaluate(() => S.tab === TABREAL(TAB.COMPASS)) && p.sent.length === n, 'model calls for it: ' + (p.sent.length - n)];
+    await p.cx.close(); return out;
+  },
+  async complaint(B, port, log) {
+    const [a, b, gripe, add] = FX.talks.complaint, same = 'What was the longest part of it?', done = 'Done, I added breathing to your ritual.';
+    const p = await open(B, port, { reply: t => t === add ? done : same }), out = {};
+    log.push(await say(p, a)); log.push(await say(p, b));
+    const c = await say(p, gripe); log.push(c);
+    const act = (p.sent[p.sent.length - 1] || {}).act;
+    out.complaint_heard_as_complaint = [act === 'complain' || act === 'correct', 'act=' + act];
+    const rows = (await shown(p)).filter(r => r.w === 'src' && r.t).map(r => r.t);
+    out.no_line_twice_running = [!rows.some((t, i) => i && t === rows[i - 1]), rows.join(' | ')];
+    const rec = () => p.evaluate(() => JSON.stringify([CURP.rituals, CURP.ritual, CURP.practice]));
+    const before = await rec(), d = await say(p, add); log.push(d);
+    out.no_done_without_a_change = [before !== await rec() || !/\b(added|done|saved)\b/i.test(d.reply), d.reply];
+    await p.cx.close(); return out;
+  },
+  /* the 20 good questions through the page's own check on a written reply: none may be deleted or cut */
+  async door(B, port) {
+    const p = await open(B, port, {});
+    const lost = await p.evaluate(list => list.filter(x => { ST_TEXT = x.said; const f = srcTalkCtx({ kind: 'friend' }); f.text = x.said;
+      const k = srcFriendCut(srcStockCut(x.q), f.text); return k !== x.q || !srcLineOk(k, f); }).map(x => x.q), FX.good);
+    await p.cx.close(); return { good_questions_not_blocked: [lost.length === 0, lost.length + ' of 20 blocked or cut: ' + lost.join(' | ')] };
+  }
+};
+
+(async () => {
+  const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); fs.createReadStream(FILE).pipe(r); });
+  await new Promise(z => srv.listen(0, z));
+  const px = REAL && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {};
+  const B = await chromium.launch(Object.assign({ args: ['--autoplay-policy=no-user-gesture-required'] }, px));
+  if (!REAL) guardBrowser(B);
+  const tally = {}, transcript = [];
+  const st = selfTest();
+  tally.grader_20_good_20_bad = { pass: st.good === 20 && st.bad === 20 ? 1 : 0, n: 1, saw: st.good + '/20 good, ' + st.bad + '/20 bad ' + st.misses.join(' | ') };
+  const only = (process.env.CQEXAM_ONLY || '').split(',').filter(Boolean);
+  for (let run = 1; run <= RUNS; run++) for (const [name, fn] of Object.entries(TALKS)) {
+    if (only.length && !only.includes(name)) continue;
+    if (name === 'door' && run > 1) continue;
+    const log = []; let out;
+    try { out = await fn(B, srv.address().port, log); }
+    catch (e) { out = {}; out[name + '_ran'] = [false, String(e.message).split('\n')[0]]; }
+    for (const [id, [pass, saw]] of Object.entries(out)) { const t = tally[id] || (tally[id] = { pass: 0, n: 0, saw: '' }); t.n++; if (pass) t.pass++; else t.saw = saw; }
+    transcript.push({ run, talk: name, turns: log });
+  }
+  await B.close(); srv.close();
+  /* pass marks: AI.md's where a reply is the model's (REAL), else every time */
+  const MARK = { real_deeper_question: 0.95, real_question_uses_detail: 0.8, topic_answer_kept: 0.95, deeper_may_ask: 0.95, good_questions_not_blocked: 1 };
+  let ok = 0; const rows = Object.entries(tally).map(([id, t]) => { const p = t.pass / t.n >= (MARK[id] || 1); if (p) ok++; return { id, p, t }; });
+  console.log('\nCQ exam, ' + (REAL ? 'real model' : 'stubbed model') + ', ' + path.basename(FILE));
+  for (const r of rows) console.log((r.p ? '  pass  ' : '  FAIL  ') + r.id + (RUNS > 1 ? '  ' + r.t.pass + '/' + r.t.n : '') + (r.p ? '' : '\n          saw: ' + String(r.t.saw).slice(0, 220)));
+  console.log('\nSCORE ' + ok + ' of ' + rows.length);
+  if (REAL) { const f = path.join(os.tmpdir(), 'cqexam-transcript.json'); fs.writeFileSync(f, JSON.stringify(transcript, null, 1));
+    console.log('model calls made: ' + Math.min(spent, ceiling) + ' of at most ' + ceiling + '\ntranscript for blind scoring: ' + f); }
+  if (GATEMODE) { const bad = GATE.filter(id => !rows.some(r => r.id === id && r.p));
+    console.log(bad.length ? 'GATE FAILED: ' + bad.join(', ') : 'gate: all ' + GATE.length + ' held checks pass'); process.exit(bad.length ? 1 : 0); }
+})().catch(e => { console.error(e); process.exit(1); });
