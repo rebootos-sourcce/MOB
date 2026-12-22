@@ -9005,8 +9005,10 @@ function srcVoiceKeepGet(text,style){
    fixed words the app wrote, is ever written here, never anything the person
    said; bounded by bytes, oldest out first; a browser that will not keep it
    simply fetches again. */
-var SRC_VOICE_FIX_KEY='source.fixv1.', SRC_VOICE_FIX_MAX=1536*1024, SRC_VOICE_FIX_LINE=96*1024;
-function srcVoiceFixIndex(){try{var x=JSON.parse(localStorage.getItem(SRC_VOICE_FIX_KEY+'index')||'[]');return Array.isArray(x)?x:[];}catch(e){return [];}}
+var SRC_VOICE_FIX_KEY='source.fixv2.', SRC_VOICE_FIX_MAX=1536*1024, SRC_VOICE_FIX_LINE=96*1024;
+/* fixv1 held clips spoken in the old quick style (Reboot-OS #164); sweep them once, never read them. */
+function srcVoiceFixIndex(){try{var o=localStorage.getItem('source.fixv1.index');if(o){JSON.parse(o).forEach(function(e){if(e&&e.k)localStorage.removeItem('source.fixv1.'+e.k);});localStorage.removeItem('source.fixv1.index');}}catch(e){}
+ try{var x=JSON.parse(localStorage.getItem(SRC_VOICE_FIX_KEY+'index')||'[]');return Array.isArray(x)?x:[];}catch(e){return [];}}
 function srcVoiceFixGet(k,text){
  if(!srcVoiceFixed(text)||typeof srcNodBlob!=='function')return null;
  try{var b=localStorage.getItem(SRC_VOICE_FIX_KEY+k);return b?srcNodBlob(b):null;}catch(e){return null;}}
