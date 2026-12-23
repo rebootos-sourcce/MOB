@@ -262,11 +262,11 @@ const FLOOR_CANVAS=60;
     const dashWasOff=!STV.dash;
     if(dashWasOff)setTab(TAB.REFLECT);
     await wait();
-    const fold=document.getElementById('lfold'), wasShut=document.body.classList.contains('lshut');
+    const fold=document.getElementById('lopen'), wasShut=document.body.classList.contains('lshut');
     if(wasShut&&fold)fold.click(); await wait(); m('full');
     ST_TEXT='My chest was tight and I felt scared when he shouted at me.'; ST_PARSED=parseStory(ST_TEXT);
     stDashLeft(); m('full story');
-    ST_TEXT=t0; ST_PARSED=p0; if(wasShut&&fold)fold.click();
+    ST_TEXT=t0; ST_PARSED=p0; if(wasShut)colFoldPaint(true);
     /* back to Story the way its door leaves Reflect, 4 December: #stdash
        is gone from both views */
     if(dashWasOff){STV.dash=false; stRender();}

@@ -19,6 +19,7 @@ var BMGLOW={
  heavy:   {R:3.1,a:.30,n:.94,k:.7, w:1.4,l:.74,m:.28,lift:0,  sh:0},
  blocked: {R:0,  a:0,  n:.94,k:1,  w:1.4,l:.78,m:.36,lift:0,  sh:5.4}};
 var BMGKEYS=['open','impaired','moderate','heavy','blocked'];
+var BMGLOWK=.7;
 var BMSEATR=1.82, BMCOLD=[128,146,164], BMHOTSEAT=null;
 /* the step of a pass, as a key of the ladder */
 function bmGlowKey(p){for(var i=0;i<BMFLOW.length;i++)if(p>=BMFLOW[i][0])return BMGKEYS[i];return 'blocked';}
@@ -39,7 +40,8 @@ function bmBreath(p){
  var u=(BM.t/BMBREATH)%2, t=u<1?u:2-u;
  return t*t*(3-2*t)*2-1;}
 function bmHalo(g,x,y,p,c0){
- var q=bmGlowOf(p), b=bmBreath(p), R=q.R*(1+.05*b), A=Math.min(1,q.a*(1+.08*b)), c=bmTone(c0,p), i, t, G;
+ /* CHANGED 22 December, owner ruling: the glow is knocked back (BMGLOWK) so the nodes and channels read first */
+ var q=bmGlowOf(p), b=bmBreath(p), R=q.R*(1+.05*b), A=BMGLOWK*Math.min(1,q.a*(1+.08*b)), c=bmTone(c0,p), i, t, G;
  /* its own night: a closing seat is not lit by the open one beside it */
  var N=bmNight();
  if(q.n){var D=Math.max(R*1.12,3.7);G=g.createRadialGradient(x,y,0,x,y,D);
@@ -126,7 +128,8 @@ function bmCrownMask(){
 /* Ida leaves the base on the person's left and pingala on the right. They
    cross on sacral, solar, heart and throat, meet at the third eye and end at
    the nostrils. An old yogic map, not anatomy. */
-var BMIDA=[176,200,226], BMPIN=[226,158,116], BMSUS=[239,237,232];
+/* CHANGED 22 December, owner ruling: the channels were "just barely visible", so both strands are at full colour */
+var BMIDA=[46,190,255], BMPIN=[255,128,40], BMSUS=[255,255,255];
 function bmDrawNadi(g){
  var L=bmSeatCol(); if(!L||L.length<7)return;
  var back=BM.face==='back', px=1/BM.pa.cam.z, ox=50+bmVX(back?1:0), Y=L.map(function(m){return m.y;}).reverse();
@@ -140,18 +143,16 @@ function bmDrawNadi(g){
  var A=strand(sgn), B=strand(-sgn);
  var path=function(P,a,b){g.beginPath();for(var i=a;i<=b;i++)g[i===a?'moveTo':'lineTo'](P[i][0],P[i][1]);};
  g.lineCap='round';g.lineJoin='round';
- if(BM.ov.on.flow){g.save();g.globalAlpha=.42;g.lineWidth=1.2*px;
-  path(A,0,A.length-1);g.strokeStyle=bmRgba(BMIDA,1);g.stroke();
-  path(B,0,B.length-1);g.strokeStyle=bmRgba(BMPIN,1);g.stroke();g.restore();return;}
- /* sushumna */
- var top=Y[6]-1.2, bot=Y[0]+2.4, sg=g.createLinearGradient(0,bot,0,top);
- sg.addColorStop(0,bmRgba(BMSUS,0));sg.addColorStop(.06,bmRgba(BMSUS,.85));sg.addColorStop(.94,bmRgba(BMSUS,.85));sg.addColorStop(1,bmRgba(BMSUS,0));
- g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=sg;g.lineWidth=1.5*px;g.stroke();
+ /* sushumna, only with Flow off: with Flow on the thread up the spine is that line (bmThread) */
+ if(!BM.ov.on.flow){
+  var top=Y[6]-1.2, bot=Y[0]+2.4, sg=g.createLinearGradient(0,bot,0,top);
+  sg.addColorStop(0,bmRgba(BMSUS,0));sg.addColorStop(.06,bmRgba(BMSUS,.85));sg.addColorStop(.94,bmRgba(BMSUS,.85));sg.addColorStop(1,bmRgba(BMSUS,0));
+  g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=sg;g.lineWidth=1.5*px;g.stroke();}
  /* each crossing is woven: over, then under */
  var n=21, draw=function(P,c,a,b){
-  path(P,a,b);g.strokeStyle=bmRgba([28,26,28],.85);g.lineWidth=5.5*px;g.lineCap='butt';g.stroke();
-  path(P,a,b);g.lineCap='round';g.strokeStyle=bmRgba(c,.13);g.lineWidth=7*px;g.stroke();
-  path(P,a,b);g.strokeStyle=bmRgba(c,.96);g.lineWidth=(BM.phone?1.7:2.2)*px;g.stroke();};
+  path(P,a,b);g.strokeStyle=bmRgba([6,8,12],.9);g.lineWidth=(BM.phone?5:6.4)*px;g.lineCap='butt';g.stroke();
+  path(P,a,b);g.lineCap='round';g.strokeStyle=bmRgba(c,.28);g.lineWidth=7*px;g.stroke();
+  path(P,a,b);g.strokeStyle=bmRgba(c,1);g.lineWidth=(BM.phone?2.2:3)*px;g.stroke();};
  var last=A.length-1, cut=function(i){return i<=0?0:Math.min(last,i*n-n/2|0);};
  for(var i=0;i<5;i++){var a=cut(i), b=i===4?last:cut(i+1);
   if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}}

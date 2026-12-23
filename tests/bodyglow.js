@@ -11,7 +11,12 @@
    BG6 only an open seat breathes, and nothing moves under reduced motion
    BG7 the body is 85 percent black, and the dashed limb rings are gone
    BG8 Front | Back heads the left rail and turns the figure and the list together
-   BG9 the overlays: Nodes and Flow on at open, no Charge key, Nadis and Meridians off, no eye under the figure
+   BG9 the overlays: Nodes and Flow on at open, no Charge key, Channels and Meridians off, no eye under the figure
+   CHANGED 22 December, owner ruling:
+   BG10 no control closes a left column, a stored 'shut' leaves none stuck, and a page that starts shut has one opener
+   BG11 the pain map is gone: no Pain row, nothing paints
+   BG12 the row reads Channels, never Nadis, and both strands are drawn at full colour over the glow
+   BG13 every node on the near side reads over its surroundings: the ring is far brighter and more saturated than round it
 
    The five states are set by hand HERE, in the gate, to draw each look. The product never sets one. */
 const {chromium}=require('playwright');
@@ -87,8 +92,54 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    return {keys:k.map(e=>e.getAttribute('data-bmov')).join(),on:k.filter(e=>e.getAttribute('aria-pressed')==='true').map(e=>e.getAttribute('data-bmov')).join(),
     bare:k.filter(e=>!e.getAttribute('data-tip')&&!e.getAttribute('data-tip-t')).length,eye:!!document.querySelector('#bmeye'),heat:BM.ov.on.heat,
     top:[...document.querySelectorAll('.bm-top')].some(e=>e.getClientRects().length>0)};});
-  ok(ov.keys==='addr,flow,nadi,mer,sab,cx,hy,sup,masks,pain'&&ov.on==='addr,flow'&&(W<700||ov.bare===0),'BG9: '+tag+'the overlays, '+JSON.stringify(ov));
+  /* CHANGED 22 December, owner ruling: the Pain row is gone */
+  ok(ov.keys==='addr,flow,nadi,mer,sab,cx,hy,sup,masks'&&ov.on==='addr,flow'&&(W<700||ov.bare===0),'BG9: '+tag+'the overlays, '+JSON.stringify(ov));
   ok(!ov.eye&&!ov.top&&!ov.heat,'BG9: '+tag+'nothing stands under the figure and no heat lies over the glow, '+JSON.stringify(ov));
+  const gone=await pg.evaluate(()=>({fold:!!document.getElementById('lfold'),
+    close:[...document.querySelectorAll('[aria-label],[data-tip]')].filter(e=>/close the left column/i.test((e.getAttribute('aria-label')||'')+(e.getAttribute('data-tip')||''))).length,
+    opener:!!document.getElementById('lopen')&&document.getElementById('lopen').getClientRects().length>0,
+    pain:!!document.querySelector('#bmov [data-bmov="pain"]'),brush:!!document.querySelector('#bmbrush,#bmmkb'),mode:'mode' in BM,paint:typeof bmPaintAt,
+    nm:(document.querySelector('#bmov [data-bmov="nadi"] .fb-nm')||{}).textContent,
+    nadi:/nadi/i.test(document.querySelector('#bmlrail').textContent)}));
+  ok(!gone.fold&&!gone.close&&!gone.opener,'BG10: '+tag+'the Body has no control that closes or opens its column, '+JSON.stringify(gone));
+  ok(!gone.pain&&!gone.brush&&!gone.mode&&gone.paint==='undefined','BG11: '+tag+'no Pain row and nothing paints, '+JSON.stringify(gone));
+  ok(gone.nm==='Channels'&&!gone.nadi,'BG12: '+tag+'the row reads Channels, '+JSON.stringify(gone));
+  /* a shut left in the store by the old control is never obeyed */
+  const stuck=await pg.evaluate(async()=>{const w=()=>new Promise(q=>setTimeout(q,150)), o=[];
+   for(const k of ['lcol','lcolsum','lcolb','lcolc','lcolpr','lcolf','lcolav','lcols'])STORE.set(k,'shut');
+   for(const t of ['FIELD','ENERGY','SUMMARY','COMPASS','INTAKE','RITUAL','PRACTITIONER','STORY']){setTab(TAB[t]);await w();if(colShut())o.push(t);}
+   setTab(TAB.ENERGY);await w();return o;});
+  ok(stuck.length===0,'BG10: '+tag+'a stored shut leaves no column stuck, '+stuck.join());
+  if(W>1180){
+   const op=await pg.evaluate(async()=>{const w=()=>new Promise(q=>setTimeout(q,300)), vis=()=>{const b=document.getElementById('lopen');return !!b&&b.getClientRects().length>0;};
+    STORE.set('lcol','shut');setTab(TAB.GAMES);await w();const a={shut:document.body.classList.contains('lshut'),op:vis()};
+    if(a.op)document.getElementById('lopen').click(); await w();
+    const b={shut:document.body.classList.contains('lshut'),op:vis(),stored:STORE.get('lcol')};setTab(TAB.ENERGY);await w();return {a,b};});
+   ok(op.a.shut&&op.a.op&&!op.b.shut&&!op.b.op&&op.b.stored==='open','BG10: '+tag+'a page that starts shut opens on its one opener, which then goes, '+JSON.stringify(op));}
+  /* the pixels: nodes, then the two strands. Sofia, the profile the ruling was looked at on */
+  await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>/Sofia/.test(x.nm)));setTab(TAB.ENERGY);});
+  await pg.waitForTimeout(1500); await pg.mouse.move(2,2);
+  const px=await pg.evaluate(()=>{
+   const g=BM.ctx, S=BM.dpr, all=g.getImageData(0,0,BM.cv.width,BM.cv.height), d=all.data, Wd=all.width;
+   const at=(x,y)=>{const i=(Math.round(y*S)*Wd+Math.round(x*S))*4, a=d[i+3]/255;
+     return {c:(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]))*a, v:Math.max(d[i],d[i+1],d[i+2])*a};};
+   const med=a=>a.slice().sort((p,q)=>p-q)[a.length>>1];
+   const seats=bmFlowCol(), out=[];
+   BMG.places.forEach(p=>{ if(!bmSolidOn(p,0)||seats.some(s=>Math.hypot(p.x-50,p.y-s.y)<BMSEATR+1.1))return;
+     const c=bmW2S(bmPlaceX(p,0),p.y), r=bmMarkR(p), ringC=[], ringV=[], rndC=[], rndV=[];
+     for(let k=0;k<24;k++){const t=k/24*Math.PI*2, co=Math.cos(t), si=Math.sin(t); let mc=0,mv=0;
+       for(let q=r-1;q<=r+3;q+=.5){const s=at(c[0]+co*q,c[1]+si*q);mc=Math.max(mc,s.c);mv=Math.max(mv,s.v);}
+       ringC.push(mc);ringV.push(mv); const s=at(c[0]+co*(r+7),c[1]+si*(r+7));rndC.push(s.c);rndV.push(s.v);}
+     out.push({x:+p.x.toFixed(1),y:+p.y.toFixed(1),dc:Math.round(med(ringC)-med(rndC)),dv:Math.round(med(ringV)-med(rndV))});});
+   return out;});
+  const weak=px.filter(n=>n.dc<60||n.dv<80);
+  ok(px.length>30&&weak.length===0,'BG13: '+tag+'every near side node clear of a seat reads over its surroundings, '+weak.length+' weak of '+px.length+' '+JSON.stringify(weak.slice(0,4)));
+  const ch=await pg.evaluate(async()=>{bmOvToggle('nadi');await new Promise(q=>setTimeout(q,500));
+   const d=BM.ctx.getImageData(0,0,BM.cv.width,BM.cv.height).data;let ida=0,pin=0;
+   for(let i=0;i<d.length;i+=4){if(d[i+3]<240)continue;const r=d[i],g=d[i+1],b=d[i+2];
+     if(b>235&&r<80&&g>160&&g<215)ida++; if(r>235&&g>105&&g<155&&b<70)pin++;}
+   bmOvToggle('nadi');return {ida,pin,z:+BM.pan[0].cam.z.toFixed(1)};});
+  ok(ch.ida>(W<700?100:300)&&ch.pin>(W<700?100:300),'BG12: '+tag+'both strands at full colour over the glow, '+JSON.stringify(ch));
   ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));
   await ctx.close();}
  /* motion */

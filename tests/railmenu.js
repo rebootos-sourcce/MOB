@@ -77,7 +77,7 @@ async function railMenuGate(browser,FILE,ok,booted){
   try{
   const load=async nm=>{await pg.evaluate(nm=>{var i=PEOPLE.findIndex(x=>x.nm===nm); if(i<0)i=0;
     loadP(i); setTab(TAB.FIELD);
-    if(document.body.classList.contains('lshut')){var f=document.getElementById('lfold'); if(f)f.click();}
+    if(document.body.classList.contains('lshut')){var f=document.getElementById('lopen');/* CHANGED 22 December, owner ruling */ if(f)f.click();}
     render();},nm); await SWEEP(pg);};
 
   /* ---- the scans, and the known bad case they must call bare first ---- */

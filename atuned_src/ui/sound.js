@@ -1088,7 +1088,7 @@ var ATM_SEAT={
   fetters:'Sacral', saboteurs:'Solar', complexes:'Heart', hyper:'3rd Eye', character:'Crown', archetypes:'Throat', domains:'3rd Eye'},
  /* heat, the Body map's Charge circle (52e45537), takes Solar, the seat the
     Compass's own heat circle already sounds on, so one reading is one tone. */
- bm:{addr:'Root', masks:'Throat', heat:'Solar', pain:'Root', flow:'Sacral', sab:'Solar', cx:'Heart', hy:'3rd Eye',
+ bm:{addr:'Root', masks:'Throat', heat:'Solar', flow:'Sacral', sab:'Solar', cx:'Heart', hy:'3rd Eye',
   /* Super complexes, the Body's ninth circle (29 November), takes Crown,
      the pitch the Field's own Super complexes circle (character) has */
   sup:'Crown',
@@ -1120,7 +1120,7 @@ var ATM_MAP=[
     rather than falling through to the plain chip click below */
  {kind:'Energetics view key', sel:'[data-env][aria-pressed]', snd:'overlay', attr:'data-env', by:'cn', hover:true},
  {kind:'Compass point shell', sel:'[data-cnseat]', snd:'overlay', attr:'data-cnseat', by:'cs', hover:true},
- {kind:'Column, bar or menu fold', sel:'#lfold,#navtog,.fb-tog,[data-fb=fold],[data-fb=depth],[data-bmov=shut],[data-bmmk=tog],[data-bmsh=tog],[aria-haspopup]',
+ {kind:'Column, bar or menu fold', sel:'#lopen,#navtog,.fb-tog,[data-fb=fold],[data-fb=depth],[data-bmov=shut],[data-bmmk=tog],[data-bmsh=tog],[aria-haspopup]',
   snd:'air', hover:true},
  {kind:'Section header', sel:'.lsec-hd', snd:'click-light', hover:true},
  {kind:'Primary, destructive or upgrade button', sel:'.btn.pri,.btn.dgr,.st-go,.lk-go', snd:'click-heavy', hover:true},

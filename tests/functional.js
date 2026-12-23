@@ -399,7 +399,7 @@ console.log('\n=== the six masks, as pixels on the figure ===');
  await sp.evaluate(CH_HELP);
  const mv=await sp.evaluate(async()=>{
   const pressed=()=>[...document.querySelectorAll('#bmov [data-bmov][aria-pressed="true"]')].map(x=>x.getAttribute('data-bmov')).join(',');
-  const before={on:pressed(),mode:BM.mode};
+  const before={on:pressed()}; /* CHANGED 22 December, owner ruling */
   const fr=()=>new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));
   /* HELD OFF THE BAR, 17 November: "we want to hide character for now". The
      door is gone and the page is still a page, opened the way Games is, by
@@ -460,7 +460,7 @@ console.log('\n=== the six masks, as pixels on the figure ===');
   out.drill={pick:m0,shown:d.style.display!=='none',t:d.textContent};
   rdClose();
   setTab(TAB.ENERGY); render(); await fr();
-  out.back={on:pressed(),mode:BM.mode,views:bmViews().join(','),
+  out.back={on:pressed(),views:bmViews().join(','),
    orbs:document.querySelectorAll('#bmov .fb-b .fb-orb').length,orbsWant:BMOV.reduce((a,g)=>a+g.ls.length,0),regs:!!document.getElementById('bmregs'),
    fig:!!(BM.cv&&document.getElementById('emap').contains(BM.cv)),chp:!!host.querySelector('.chp')};
   out.before=before;
@@ -504,8 +504,8 @@ console.log('\n=== the six masks, as pixels on the figure ===');
  ok(mv.hover.off==='\u2013','and leaving the canvas puts the line back, '+mv.hover.off);
  ok(mv.drill.shown&&mv.drill.t.indexOf(mv.drill.pick)>=0&&/Worn over the/.test(mv.drill.t)&&/Carrying the most/.test(mv.drill.t),
   'Read this mask opens '+mv.drill.pick+'\'s summary in Selection, '+mv.drill.t.slice(0,60));
- ok(mv.back.on===mv.before.on&&mv.back.mode===mv.before.mode&&mv.back.views==='0'&&mv.back.orbs===mv.back.orbsWant&&mv.back.regs&&mv.back.fig&&mv.back.chp,
-  'and the Body gets back all it had: '+mv.back.on+', '+mv.back.mode+', views '+mv.back.views+', '+mv.back.orbs+' circles');
+ ok(mv.back.on===mv.before.on&& /* CHANGED 22 December, owner ruling */mv.back.views==='0'&&mv.back.orbs===mv.back.orbsWant&&mv.back.regs&&mv.back.fig&&mv.back.chp,
+  'and the Body gets back all it had: '+mv.back.on+', views '+mv.back.views+', '+mv.back.orbs+' circles');
  ok(mv.people.same===0&&mv.people.d>2000,'the figure is the person\'s: one mask, James against Derek, '+mv.people.d+' pixels apart, James twice '+mv.people.same);
  console.log('  Character: '+mv.lit+' lit, lead '+mv.lead.want+', trace '+T.seats.join('>')+' address '+T.addr.N+', hover '+mv.hover.name+', people '+mv.people.d);
  /* AND A STRANGER, on a fresh page with a fresh store. Unread, so the panel
@@ -742,11 +742,11 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
     "energy body connections", stands as a row of one under the square,
     centred on the middle column, so the three columns and one top per row
     below still hold exactly */
- ok(bar.groups.join('|')==='The body:addr+flow+nadi+mer|The cover:sab+cx+hy+sup+masks+pain',
-  '22 December, owner-approved glow mock: the body (Nodes, Flow, Nadis, Meridians), then what covers it; Nodes and Charge are one key, '+bar.groups.join(' | '));
- ok(bar.orbs===bar.want&&bar.want===10&&bar.tips===0,'the Field\'s circles, one per key, Super complexes added (Nerve paths is in the views row since round 5), every one with a tooltip, '+bar.orbs+' circles, '+bar.tips+' without');
+ ok(bar.groups.join('|')==='The body:addr+flow+nadi+mer|The cover:sab+cx+hy+sup+masks', /* CHANGED 22 December, owner ruling */
+  '22 December, owner-approved glow mock: the body (Nodes, Flow, Channels, Meridians), then what covers it; Nodes and Charge are one key, '+bar.groups.join(' | '));
+ ok(bar.orbs===bar.want&&bar.want===9&& /* CHANGED 22 December, owner ruling */bar.tips===0,'the Field\'s circles, one per key, Super complexes added (Nerve paths is in the views row since round 5), every one with a tooltip, '+bar.orbs+' circles, '+bar.tips+' without');
  /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
- ok(bar.cols===1&&bar.rows.join()==='4,6'&&bar.nmH.every(h=>h>=14&&h<=32),'lined up: one column (a vertical list of rows, bodymenu3 After), four then six rows each on its own top, every name one line, '
+ ok(bar.cols===1&&bar.rows.join()==='4,5' /* CHANGED 22 December, owner ruling */&&bar.nmH.every(h=>h>=14&&h<=32),'lined up: one column (a vertical list of rows, bodymenu3 After), four then five rows each on its own top, every name one line, '
   +JSON.stringify({cols:bar.cols,rows:bar.rows,nameHeights:bar.nmH}));
  ok(!!bar.gl&&bar.gl===bar.supGl,'Super complexes wears the ring in a ring the Insight rail heads them with, one concept one mark');
  ok(bar.on==='addr,flow','22 December: it opens on Nodes and Flow, got '+bar.on);
@@ -804,11 +804,10 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
    return {pick:PMPICK,shown:document.getElementById('rdrill').style.display!=='none'};});
   ok(down.pick===null&&!down.shown,'and switching Complexes off puts it down');
   await page.mouse.move(5,5);}
- /* Pain is the map's own mode, and its circle is the one switch for it */
- const pain=await page.evaluate(()=>{const b=document.querySelector('#bmov [data-bmov="pain"]');
-  b.click(); const on=BM.mode+':'+b.getAttribute('aria-pressed')+':'+!!document.getElementById('bmbrush');
-  b.click(); return on+' '+BM.mode+':'+b.getAttribute('aria-pressed');});
- ok(pain==='pain:true:true pattern:false','the Pain circle switches the map into painting and out, '+pain);
+ /* CHANGED 22 December, owner ruling: the pain map is gone, so there is no Pain circle, no mode and no paint */
+ const pain=await page.evaluate(()=>({row:!!document.querySelector('#bmov [data-bmov="pain"]'),brush:!!document.querySelector('#bmbrush,#bmmkb,[data-bmclear]'),
+  mode:'mode' in BM,paint:'paint' in BM,fns:[typeof bmPaintAt,typeof bmPainLines,typeof bmSetMode].join()}));
+ ok(!pain.row&&!pain.brush&&!pain.mode&&!pain.paint&&pain.fns==='undefined,undefined,undefined','there is no pain map: no row, no brush, no mode, no paint, '+JSON.stringify(pain));
  /* Flow's five steps, off the pass every seat prints */
  const fl=await page.evaluate(()=>{const s=flSeats(),st=k=>bmFlowStep(s.find(x=>x.p.k===k).pass);
   const t=BM.sv.querySelector('[data-seat="throat"] title');
@@ -834,26 +833,12 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   const mk=document.getElementById('bmmk'), row=document.getElementById('bmmkb');
   const o={circle:!!document.querySelector('[data-bmmk]'),readings:document.querySelectorAll('[data-bmamode]').length,
    amode:BM.amode, ovInWell:BM.well.contains(document.getElementById('bmov')),
-   rowShown:!!row.offsetParent&&getComputedStyle(row).display!=='none', band:BM.inT,
+   row:!!row, band:BM.inT,
    sub:getComputedStyle(document.getElementById('subbar')).display};
-  document.querySelector('#bmov [data-bmov="pain"]').click(); await w();
-  o.pain=[!!row.offsetParent,!!row.querySelector('#bmbrush')];
-  o.bandPain=BM.inT; o.headPain=bmW2S(50,0,0)[1];
-  /* 30 November, his words: "I just need one style. Then get rid of that
-     menu on the upper right." The menu is gone and Fade is the style; Clear
-     stands only while there is paint, and takes it all with it */
-  o.menu=!!document.getElementById('bmvar')||!!row.querySelector('select'); o.variant=BM.variant;
-  o.capsule=getComputedStyle(row).backgroundColor;
-  const saved=[BM.paint[0].slice(),BM.paint[1].slice()];
-  BM.paint[0].fill(0);BM.paint[1].fill(0);bmBars();
-  o.clearBare=!!row.querySelector('[data-bmclear]');
-  BM.drag={painted:{},first:true}; bmPaintAt({cell:{v:0,i:10*BMCOLS+9}}); BM.drag=null;
-  const cl=row.querySelector('[data-bmclear]'); o.clearPainted=!!cl;
-  if(cl)cl.click();
-  o.clearAfter=[BM.paint[0].some(Boolean)||BM.paint[1].some(Boolean),!!row.querySelector('[data-bmclear]')];
-  BM.paint[0].set(saved[0]);BM.paint[1].set(saved[1]);bmRebuild(0);bmRebuild(1);bmMarkVals();bmBars();
-  document.querySelector('#bmov [data-bmov="pain"]').click(); await w();
-  o.bandBack=BM.inT; o.rowBack=!!row.offsetParent;
+  /* CHANGED 22 December, owner ruling */
+  o.bandBack=BM.inT;
+  o.menu=!!document.querySelector('#bmvar,#bmbrush,[data-bmclear]'); o.state=['paint','brush','variant','mode'].filter(k=>k in BM);
+  o.fns=[typeof bmPaintAt,typeof bmPaintHeat,typeof bmPaintMask].join();
   const zb=mk.querySelector('[data-bmwhole]'); o.wholeRest=!!zb&&zb.hidden;
   bmZoomReg(BMG.reg[0]); bmBars(); await w();
   o.whole=!!zb&&!zb.hidden; o.seatsZoom=document.getElementById('bmseatp').classList.contains('off');
@@ -933,17 +918,12 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   return o;});
  ok(!lm.circle&&lm.readings===0&&lm.amode==='A4','the Mark circle and its three readings are gone, and the marks stay Fetter mark, '
   +JSON.stringify({circle:lm.circle,readings:lm.readings,amode:lm.amode}));
- ok(!lm.ovInWell&&!lm.rowShown&&lm.band===0&&lm.sub==='none','out of Pain the corner shows nothing and takes no band over the figures, '
-  +JSON.stringify({rowShown:lm.rowShown,band:lm.band,sub:lm.sub}));
- ok(lm.pain.every(Boolean)&&lm.bandPain>0&&lm.headPain>=lm.bandPain&&lm.bandBack===0&&!lm.rowBack,
-  'in Pain, the Brush pill stands in the corner with no fold over them, the figures fitted under them, and leave with Pain, '
-  +JSON.stringify({pain:lm.pain,band:lm.bandPain,head:Math.round(lm.headPain),back:lm.bandBack}));
- ok(!lm.menu&&lm.variant==='A'&&/rgba\(0, 0, 0, 0\)|transparent/.test(lm.capsule),
-  'the Heat menu and its glass bar are gone and the heat is Fade, the one style, '
-  +JSON.stringify({menu:lm.menu,variant:lm.variant,capsule:lm.capsule}));
- ok(!lm.clearBare&&lm.clearPainted&&!lm.clearAfter[0]&&!lm.clearAfter[1],
-  'Clear stands only while there is paint, and pressed it takes all of it and goes, '
-  +JSON.stringify({bare:lm.clearBare,painted:lm.clearPainted,after:lm.clearAfter}));
+ /* CHANGED 22 December, owner ruling: no paint row in the corner, so no band is ever taken from the figures */
+ ok(!lm.ovInWell&&!lm.row&&lm.band===0&&lm.bandBack===0&&lm.sub==='none','the corner holds no row and takes no band over the figures, '
+  +JSON.stringify({row:lm.row,band:lm.band,back:lm.bandBack,sub:lm.sub}));
+ok(!lm.menu,'and no Heat menu, Brush or Clear stands anywhere on the page'); /* CHANGED 22 December, owner ruling */
+ok(lm.state.length===0,'and the map holds no paint, brush, variant or mode, '+JSON.stringify(lm.state)); /* CHANGED 22 December, owner ruling */
+ok(lm.fns==='undefined,undefined,undefined','and nothing is left that paints on the figure, '+lm.fns); /* CHANGED 22 December, owner ruling */
  ok(lm.wholeRest&&lm.whole&&lm.wholeAfter,'Whole body stays in the corner, shown while a region is opened and gone once pressed, '
   +JSON.stringify({rest:lm.wholeRest,zoomed:lm.whole,after:lm.wholeAfter}));
  ok(!lm.inWell&&lm.inRail&&lm.fill<2,'no strip under the figure: the parts are in the left rail and the well takes the stage to its foot, '
@@ -978,14 +958,11 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
  const lr=await page.evaluate(async()=>{const w=()=>new Promise(r=>setTimeout(r,400));
   const vis=e=>!!(e&&e.offsetParent&&getComputedStyle(e).display!=='none');
   const kids=()=>[...document.getElementById('lpanel').children].filter(e=>!e.classList.contains('lfold')&&vis(e)).map(e=>e.id||e.className);
-  const fold=document.getElementById('lfold'), was=document.body.classList.contains('lshut');
-  if(was){fold.click(); await w();}
+  const was=document.body.classList.contains('lshut'); /* CHANGED 22 December, owner ruling */
   const o={inPanel:document.getElementById('lpanel').contains(document.getElementById('bmov')),
    body:kids(), keys:[...document.querySelectorAll('#bmov [data-bmov]')].filter(vis).length, want:BMOV.reduce((a,g)=>a+g.ls.length,0),
    phone:BM.phone, turn:!!document.querySelector('#bmturn')||vis(document.querySelector('#bmeye'))};
-  fold.click(); await w();
-  o.shutKeys=[...document.querySelectorAll('#bmov [data-bmov]')].filter(vis).length;
-  fold.click(); await w();
+  o.fold=!!document.getElementById('lfold'); o.was=was;
   /* the Turn circle, pressed by hand on a desk: it turns the face either way */
   const f0=BM.face; bmSetFace(f0==='back'?'front':'back'); o.turned=BM.face!==f0; bmSetFace(f0);
   setTab(TAB.COMPASS); render(); await w();
@@ -1015,7 +992,7 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   setTab(TAB.ENERGY); render(); await w();
   return o;});
  ok(lr.inPanel&&lr.body.join()==='bmlrail'&&lr.keys===lr.want,'the overlays are a key per BMOV entry in the left rail, and on the Body the rail shows nothing else, '+JSON.stringify({body:lr.body,keys:lr.keys}));
- ok(lr.shutKeys===0,'folding the left column still folds the Body\'s own rail, '+lr.shutKeys+' keys showing');
+ ok(!lr.fold&&!lr.was,'the Body\'s rail lands open and nothing folds it, '+JSON.stringify({fold:lr.fold,shut:lr.was})); /* CHANGED 22 December, owner ruling */
  ok(!lr.turn&&lr.turned,'22 December: no turn circle or eye under the figure, the rail\'s Front | Back turns it, '+JSON.stringify({phone:lr.phone,turn:lr.turn}));
  ok(lr.cone.join()==='cnlrail'&&lr.clIn,'on the Compass the rail shows only the 21 stations, and the list is in the left column and not the stage, '+JSON.stringify(lr.cone));
  ok(lr.fires===1,'a press on a station row fires once, however many times the card was rebuilt, '+lr.fires);
@@ -3359,7 +3336,7 @@ console.log('\n=== practitioner mode: the switch, the fifth section and the sket
      OPENED FIRST, because the left column starts shut on his own ruling
      (GO, ui/ui.js colFold), the same as every other tab: measuring its
      width before opening it read 0 and failed on a true thing. */
-  if($q('body').classList.contains('lshut'))$q('#lfold').click();
+  if($q('body').classList.contains('lshut'))$q('#lopen').click(); /* CHANGED 22 December, owner ruling */
   const lhost=$q('#prlist');
   o.list={w:Math.round(lhost.getBoundingClientRect().width), len:lhost.innerHTML.length,
    clients:lhost.querySelectorAll('.pr-client').length,
@@ -7535,9 +7512,8 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
     stage, in the lower left, its circle on the centre line of the lowest
     zoom circle, and as far in from the left edge as zoom is from the right.
     Measured with the column open, which is the narrower stage. */
- /* the readings are in the left column, which a first visit lands on shut, GO,
-    so it is opened the way a person opens it */
- await fp.click('#lfold'); await fp.waitForTimeout(300);
+ /* CHANGED 22 December, owner ruling: the readings are in the left column, which stands open and has nothing to press */
+ await fp.waitForTimeout(300);
  /* ROUND OG AND ROUND RB: EVERY ELEMENT OF THE BLOCK IS ONE BAR. OG, his
     words: "instead of the circles, have those horizontal bars stacked on top
     of each other with the text, with their name, and the color of the bar
@@ -7973,17 +7949,11 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
   return {n:bs.length,rows:new Set(bs.map(r=>Math.round(r.top))).size,small:bs.filter(r=>r.width<44||r.height<44).length};}));
  ok(ag.every(g=>g.n===12&&g.rows===2&&g.small===0),'both archetype grids read twelve in two rows, none under 44, '+JSON.stringify(ag));
 
- /* THE LEFT COLUMN CLOSES, EZ: "I want to be able to close up that column."
-    Shut, the column is its one control and the stage takes the width; open
-    again, everything is back; and a reload keeps what was chosen. */
- const fold=await fp.evaluate(async()=>{const st=()=>document.getElementById('stage').getBoundingClientRect().width;
-  const b=document.getElementById('lfold'), w0=st();
-  b.click(); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  const shut={w:st(),exp:b.getAttribute('aria-expanded'),seen:[...document.getElementById('lpanel').children].filter(e=>e.offsetParent).map(e=>e.id),
-   tap:b.getBoundingClientRect().width>=44&&b.getBoundingClientRect().height>=44,stored:STORE.get('lcol')};
-  return {w0,shut};});
- ok(fold.shut.w>fold.w0+150&&fold.shut.exp==='false'&&fold.shut.seen.join()==='lfold'&&fold.shut.tap,
-  'the column shuts to its one control and the stage takes the width, '+Math.round(fold.w0)+' to '+Math.round(fold.shut.w)+', '+JSON.stringify(fold.shut));
+ /* THE LEFT COLUMN DOES NOT CLOSE. */
+ /* CHANGED 22 December, owner ruling: nothing closes a column, and a shut the old control stored is never obeyed, on this load or the next */
+ const fold=await fp.evaluate(()=>{STORE.set('lcol','shut'); STORE.set('lcolb','shut'); colTab();
+  return {btn:!!document.getElementById('lfold'),shut:document.body.classList.contains('lshut')};});
+ ok(!fold.btn&&!fold.shut,'the column has no control that closes it and a stored shut does not shut it, '+JSON.stringify(fold));
  await fp.reload({waitUntil:'load'}); await booted(fp); await frame(fp);
  /* measured on this fresh page, because everything above has pressed the bar */
  const on=await fp.evaluate(()=>{const lays=[...document.querySelectorAll('#fbar .fb-full [data-fb]')];
@@ -7993,11 +7963,9 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
       LAYADD and the frames/dial pictures still carry and draw them when on,
       which LAYSET null and view 3 already say */
    n:lays.length,want:FB_LAYERS.length};});
- const fold2=await fp.evaluate(async()=>{const kept=document.body.classList.contains('lshut');
-  document.getElementById('lfold').click(); await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-  return {kept,open:!document.body.classList.contains('lshut')&&!!document.getElementById('fdock').offsetParent,
-   exp:document.getElementById('lfold').getAttribute('aria-expanded'),stored:STORE.get('lcol')};});
- ok(fold2.kept&&fold2.open&&fold2.exp==='true'&&fold2.stored==='open','a reload keeps it shut, and one press opens it again, '+JSON.stringify(fold2));
+ const fold2=await fp.evaluate(()=>({open:!document.body.classList.contains('lshut')&&!!document.getElementById('fdock').offsetParent,
+   btn:!!document.getElementById('lfold')}));
+ ok(fold2.open&&!fold2.btn,'and a reload with a shut in the store lands it open, the readings in view, '+JSON.stringify(fold2));
  /* AND THE RIGHT ONE NO LONGER SHUTS, 30 November, his words: "Get rid of that
     right panel's ability to close." LO's control is gone, the column holds the
     stage to its width, Settings with the left shut keeps its one full track,
@@ -8009,14 +7977,14 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
   railTab(); await two();
   const o={w0,shut0,fold:!!document.getElementById('rfold'),w1:st(),shut1:document.body.classList.contains('rshut'),
    seen:!!document.getElementById('rdrill-none').closest('.lsec').offsetParent};
-  document.getElementById('lfold').click(); setTab(TAB.SETTINGS); await two();
+  setTab(TAB.SETTINGS); await two();
   o.set=document.getElementById('settings').getBoundingClientRect().width;
-  setTab(TAB.FIELD); document.getElementById('lfold').click(); await two();
+  setTab(TAB.FIELD); await two();
   o.vw=innerWidth; try{STORE.set('rcol','shut');}catch(e){}
   return o;});
  ok(!rf.fold&&!rf.shut0&&!rf.shut1&&rf.seen&&Math.abs(rf.w1-rf.w0)<1,
   'the right column has no fold control and stays open, the stage keeping its width, '+JSON.stringify(rf));
- ok(rf.set>rf.vw*0.8,'Settings with the left column shut keeps its one full track, '+Math.round(rf.set)+' of '+rf.vw);
+ ok(rf.set>rf.vw*0.8,'Settings keeps its one full track, '+Math.round(rf.set)+' of '+rf.vw);
  await fp.reload({waitUntil:'load'}); await booted(fp); await frame(fp);
  const rf2=await fp.evaluate(async()=>({stored:STORE.get('rcol'),shut:document.body.classList.contains('rshut'),
   open:!!document.getElementById('rdrill-none').closest('.lsec').offsetParent}));
@@ -8185,7 +8153,7 @@ console.log('\n=== FJ: words with the zoom, layers that move, one dial in two de
     stands on that side, at the lighter pole's share from the left end. The
     two dial designs and their switch are gone with the dial. */
  {const o=await fj.evaluate(async()=>{setTab(TAB.FIELD);render();
-   if(document.body.classList.contains('lshut')){document.getElementById('lfold').click();}
+   if(document.body.classList.contains('lshut')){document.getElementById('lopen').click();} /* CHANGED 22 December, owner ruling */
    await new Promise(r=>setTimeout(r,ENTER_SPAN+9*ENTER_STAGGER+300));
    const sc=(e,re)=>{const m=re.exec((e&&e.style.transform)||'');return m?+m[1]:NaN;};
    const q=(k,host)=>{const el=document.querySelector('#fdock .rb2[data-pair='+k+']'), said=document.getElementById(host).getAttribute('aria-label')||'';
@@ -8337,7 +8305,8 @@ console.log('\n=== GB: the glass bar closes and opens, and accuracy takes no box
  ok(kept.shut&&kept.n===1&&kept.stored===null,'left open and reloaded, it arrives shut again, '+JSON.stringify(kept));
  /* the checks below press DQ, which is in the column. Accuracy is on the
     stage since round LR and is pressed where it lies. */
- await gp.click('#lfold'); await gp.waitForTimeout(250);
+ /* CHANGED 22 December, owner ruling: the column stands open already */
+ await gp.waitForTimeout(250);
  /* THE ACCURACY BOX. DQ's button is the reference: whatever DQ draws under a
     pointer, accuracy draws, and on Flat its word carries no fill at rest */
  const fill=async sel=>{await gp.hover(sel);await gp.waitForTimeout(250);
@@ -8398,8 +8367,8 @@ console.log('\n=== GO: the Field lands with its column shut, two names changed, 
    seatsGone:!lay('seats')&&!FB_BYK.seats,gates:lay('gates').getAttribute('aria-label'),
    stale:names.filter(n=>/^(Seats|Gates)$/.test(n)),
    view:S.view,custom:LAYSET,ring:dv.getAttribute('stroke-dasharray'),
-   togMark:F.querySelector('.fb-tog svg').innerHTML,foldMark:document.querySelector('#lfold svg').innerHTML};});
- ok(a.tab&&a.lshut&&a.stored===null,'a first visit to the Field at 1600 finds the left column shut and nothing stored, '+JSON.stringify({lshut:a.lshut,stored:a.stored}));
+   togMark:F.querySelector('.fb-tog svg').innerHTML,foldMark:document.querySelector('#lopen svg').innerHTML /* CHANGED 22 December, owner ruling */};});
+ ok(a.tab&&!a.lshut&&a.stored===null, /* CHANGED 22 December, owner ruling */ 'a first visit to the Field at 1600 finds the left column open and nothing stored, '+JSON.stringify({lshut:a.lshut,stored:a.stored}));
  ok(a.energetics&&a.left==='Root Energetics','the left rail keeps Root Energetics, closed, '+a.left);
  ok(a.esum==='Energetic summary','and the summary keeps its own name, Energetic summary, so no two sections share one, '+a.esum);
  ok(a.seatsGone&&a.gates==='Laws of Action'&&!a.stale.length,'the bar says Laws of Action, and Assemblage points is gone from the bar entirely, not renamed, '+JSON.stringify([a.seatsGone,a.gates,a.stale]));
@@ -8427,7 +8396,7 @@ console.log('\n=== GO: the Field lands with its column shut, two names changed, 
  ok(/^Assemblage point$/i.test(d[0])&&/^Right action$/i.test(d[1]),'the drills they open say assemblage point and right action, '+d.join(', '));
  /* THE COLUMN OPENED IS REMEMBERED, and at 1600 the row folds to its fold,
     Layers and Depth, rather than hanging a circle under itself */
- await wide.pg.click('#lfold'); await wide.pg.waitForTimeout(300);
+ await wide.pg.waitForTimeout(300); /* CHANGED 22 December, owner ruling */
  const e=await wide.pg.evaluate(()=>{const F=document.getElementById('fbar');
   return {open:!document.body.classList.contains('lshut'),stored:STORE.get('lcol'),folded:F.classList.contains('folded'),
    row:[...F.querySelectorAll('.fb-b')].filter(x=>x.offsetParent).map(x=>x.getAttribute('aria-label')),
@@ -8440,7 +8409,7 @@ console.log('\n=== GO: the Field lands with its column shut, two names changed, 
     under itself, and the fold leads it either way. */
  const whole=!e.folded&&e.tops===1&&e.row[0]==='Close the tools'&&e.row.indexOf('Domains')>=0;
  const folded=e.folded&&e.row.join()==='Close the tools,Layers,Depth';
- ok(e.open&&e.stored==='open'&&(whole||folded),'opened, the column is stored open and the bar is whole on one line or folded, its fold first either way, '+JSON.stringify(e));
+ ok(e.open&&e.stored===null&&(whole||folded), /* CHANGED 22 December, owner ruling */ 'the column stands open with nothing stored and the bar is whole on one line or folded, its fold first either way, '+JSON.stringify(e));
  await wide.pg.reload({waitUntil:'load'}); await booted(wide.pg);
  const f=await wide.pg.evaluate(()=>!document.body.classList.contains('lshut'));
  ok(f,'and a reload keeps the column open, because he chose it');

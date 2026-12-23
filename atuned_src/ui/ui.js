@@ -727,26 +727,14 @@ function paintSections(){
   var fixed=sec.hasAttribute('data-fixed'), on=fixed||!!OPENSEC[railOf(sec)][sec.dataset.sec];
   sec.classList.toggle('open',on);
   var hd=sec.querySelector('.lsec-hd');if(hd&&!fixed&&hd.tagName==='BUTTON')hd.setAttribute('aria-expanded',on?'true':'false');});}
-/* THE LEFT COLUMN CLOSES, EZ in TASKS.md: "I want to be able to close up that
-   column." A section folds its own body; this folds the whole column to the
-   width of the one control that opens it again, and the stage takes the rest.
-   It is a body class and not a display write, because the grid that places
-   the column is in the sheet and the sheet is the one writer of layout.
-
-   Kept in the store as a convenience and nothing more: a store that cannot be
-   read opens the column, which is the state nobody has to find their way
-   back from. The canvas refits itself off its own ResizeObserver; the icon
-   grids do not, because a grid in a shut column measures nought and fitGrid
-   rightly skips it, so they are refitted on the way back open. */
-function colFoldPaint(shut){
- document.body.classList.toggle('lshut',shut);
- var b=$('lfold'); if(!b)return;
- var say=shut?'Open the left column':'Close the left column';
- b.setAttribute('aria-expanded',shut?'false':'true');
- /* fbTip and not data-tip straight: on a phone a tooltip carrier takes its
-    first tap to explain itself, and a fold that has to be pressed twice is
-    the toggle rule ui/fieldbar.js already settled for the glass bar */
- b.setAttribute('aria-label',say); fbTip(b,say);}
+/* NOTHING CLOSES THE LEFT COLUMN ANY MORE. CHANGED 22 December, owner ruling:
+   "if I go to click nodes, the left menu close button appears and I can't hit
+   nodes. Remove that button, that close left pane button." The control is gone
+   on every page and a stored 'shut' is never obeyed, so no column can be left
+   shut with no way back. lshut stays only for the pages that START shut by an
+   earlier ruling (below), and there the column holds one opener, #lopen, which
+   is not drawn once the column is open. */
+function colFoldPaint(shut){ document.body.classList.toggle('lshut',shut); }
 /* AND IT STARTS SHUT. GO in TASKS.md, his words: "the field left panel starts
    closed," and before that, BD1: "we keep the left panel closed." The Root
    Energetics section was already closed on arrival and still is; what stood
@@ -807,7 +795,6 @@ var LCOL_BESIDE='(min-width:1181px)';
    tab changes, and a reload shuts it again; remembering it across loads would
    break "first thing seen every time". What this replaced is below, at the
    OVERRIDDEN note in colShut. */
-var LCOLS_OPEN=true;
 function colKey(){
  if(typeof TAB==='undefined'||!S)return 'lcol';
  if(S.tab===TAB.COMPASS)return 'lcolc';
@@ -821,97 +808,29 @@ function colKey(){
  if(S.tab===TAB.INTAKE)return 'lcolav';
  return 'lcol'; }
 function colShut(){
- /* RITUAL'S OWN RAIL NEVER SHUTS, round SW, his words: "get rid of the
-    close-right-icon-column and the left-icon-column, get rid of both of
-    those." lcolf already defaults open (dflt, below), but a default is
-    only what an EMPTY store answers: before this tab lost its fold icon a
-    press here could still write 'shut' under lcolf, and that answer would
-    still be read back below. Returned before the store is even opened, so
-    nothing this tab ever stored can shut it and nothing is written here
-    either: leaving Ritual restores whatever a person had wherever that
-    choice is actually made now, which is nowhere, because there is no
-    press left to make it. */
- if(typeof TAB!=='undefined'&&S&&S.tab===TAB.RITUAL)return false;
- /* THE FIELD'S RAIL IS SHOWN OPEN, rule 3 of the reskin (18 December,
-    round 14 approved whole, rule 138): "LEFT = tools rail, shown OPEN, fully
-    visible, no scroll." That replaces GO's "the field left panel starts
-    closed", above. Ritual's way: decided before the store is opened, and
-    the Field draws no fold control (shell/head.html), so nothing can shut it. */
+ /* CHANGED 22 December, owner ruling: only two keys can answer shut, the two
+    that start shut by their own rulings, and only until the opener is pressed
+    ('open' stored). Every other page is open whatever a store holds, the
+    Field's by rule 3 of the reskin, "LEFT = tools rail, shown OPEN". */
  if(typeof TAB!=='undefined'&&S&&S.tab===TAB.FIELD)return false;
- /* THE AVATAR'S RAIL IS SHOWN OPEN TOO, 20 December (S5, M1): the Field's way,
-    decided before the store is opened. The two tiles and the seven rows are
-    the page's way in, so nothing may shut them, and the page draws no fold
-    control (shell/head.html). */
- if(typeof TAB!=='undefined'&&S&&S.tab===TAB.INTAKE)return false;
- var beside=true; try{beside=matchMedia(LCOL_BESIDE).matches;}catch(e){}
  var k=colKey();
- if(k==='lcols')return !LCOLS_OPEN;
- /* only a store with nothing in it defaults, and what it defaults to is the
-    surface's own answer: shut where the column is a rail, open where it is
-    the menu the surface is for, and shut at every width on Knowledge */
- /* AND THE SUMMARY HAS ITS OWN, 20 November, defaulting open, Flow's
-    reason. It shared the Field's 'lcol', which starts shut beside the stage,
-    and on 20 November the Summary's left rail became where a person's
-    celestial placements, root, domains, archetypes and What is running are
-    read, his words: "On the left side panel, I want a person's celestial
-    information down to their archetypes exposed." A reading that lands
-    shut is a reading nobody sees, and a fold made here no longer moves the
-    Field's or the other way round. */
- /* AND THE BODY AND THE COMPASS, 27 November, both open, Flow's reason
-    once more. Their left columns became their own controls that day (the
-    Body's overlay keys, the Compass's climb list, shell/body.html .lown),
-    and a column that arrives shut would hide the only overlay switches the
-    Body has. The Body had shared the Field's 'lcol', so it gets its own key,
-    and a fold made on the Field no longer moves it. OVERRIDDEN for the
-    Compass: round OU, "I want the compass left panel to start closed. Yeah,
-    the root energetics panel." That panel is gone from the Compass, and the
-    rail in its place is the one he asked to see. Energetics, 30 November,
-    the same reason: its two views are buttons in that column and nowhere
-    else, so the column arrives open. */
- /* AND THE CLIENTS PAGE, 4 December, open, the Energetics reason once
-    more. Practitioner fell through to the Field's 'lcol', so it arrived on
-    the Field's shut default and a fold made on either page moved the other.
-    Its left column is the Clients rail, the only place the roster and the
-    Invite button are drawn, so a practitioner arriving fresh saw a figure
-    with no way to reach a client or ask for one: tests/praclive.js could
-    not press Invite without opening the column itself first. Its own key,
-    so a practitioner who shuts it here keeps it shut here. */
- /* AND THE AVATAR, 6 December, open, Flow's reason. It fell through to the
-    Field's 'lcol', shut beside the stage, and from today its left column is
-    the pertinent information for what a person picks on the stage, his
-    words: "Pertinent information goes in the left rail." A detail that
-    lands behind a shut column is a detail nobody sees, so it has its own
-    key, and a fold made on the Field no longer moves it. */
- var dflt=(k==='lcolf'||k==='lcols'||k==='lcolsum'||k==='lcolb'||k==='lcolc'||k==='lcolen'||k==='lcolpr'||k==='lcolav')?false:(k==='lcolk')?true:beside;
- var shut=dflt;
- /* THE JOURNAL'S OWN RAIL FOLDS AGAIN, 17 November, OVERRIDDEN from the
-    10 November ruling kept below for the record: his new annotated
-    screenshot asks for exactly the door that round removed, "closes
-    left if I click that left box," which is new information and not a
-    challenge to the old ruling, so the seats make the change rather
-    than relitigate it. The one real reason the stored answer was
-    skipped, a hidden control with no way back, is gone now that
-    .lfold is shown again on body.tab-story.st-full (shell/head.html):
-    this key reads its stored answer exactly as every other surface's
-    does, below, defaulting open (dflt, above) the same way Flow's menu
-    and the Compass's own rail do not default shut either.
-    WHAT THIS REPLACED: "if(k==='lcols')return false;", which hard coded
-    the Journal's rail open regardless of what was stored, because its
-    one door to shut it did not exist. */
- try{var got=STORE.get(k); shut=got?(got==='shut'):dflt;}catch(e){shut=false;}
- return shut;}
+ if(k!=='lcol'&&k!=='lcolk')return false;
+ var beside=true; try{beside=matchMedia(LCOL_BESIDE).matches;}catch(e){}
+ if(k==='lcol'&&!beside)return false;
+ try{return STORE.get(k)!=='open';}catch(e){return false;}}
 function colTab(){ colFoldPaint(colShut()); }
 function colFold(){
  colFoldPaint(colShut());
- var b=$('lfold'); if(!b)return;
+ var b=$('lopen'); if(!b)return;
+ /* fbTip and not data-tip straight: on a phone a tooltip carrier takes its
+    first tap to explain itself, ui/fieldbar.js */
+ fbTip(b,'Open the left column');
  b.onclick=function(){
-  var now=!document.body.classList.contains('lshut');
-  colFoldPaint(now);
-  if(colKey()==='lcols')LCOLS_OPEN=!now;
-  else{ try{STORE.set(colKey(),now?'shut':'open');}catch(e){} }
-  if(!now&&typeof fitGrids==='function')requestAnimationFrame(fitGrids);
+  colFoldPaint(false);
+  try{STORE.set(colKey(),'open');}catch(e){}
+  if(typeof fitGrids==='function')requestAnimationFrame(fitGrids);
   /* the column's first opening is the rail's first sight, ui/railmotion.js */
-  if(!now)requestAnimationFrame(railOpened);};}
+  requestAnimationFrame(railOpened);};}
 /* OPTION TWO OF THE READINGS, round OM, behind the address and nowhere else:
    ?rail=2 draws the six readings as fields of colour with a ring each. The page
    opens on option one, the bars, and a person who never types the address

@@ -129,7 +129,7 @@ var GD_RAIL=[
  {q:'#sumhello', ic:'ai', nm:'Talk to SeaQ',
   say:'Opens SeaQ on Discover, where you speak and she answers.'}];
 /* the left column's fold, the Field's own row, on every page that has one */
-var GD_LEFT={q:'#lfold', ic:'fold', nm:'Left column', say:'Opens and closes the left column.'};
+var GD_LEFT={q:'#lopen', ic:'fold', nm:'Left column', say:'Opens the left column.'};
 var GUIDE={
  dashboard:{nm:'Dashboard', rows:[
   {q:'#st-energy', ic:'seats', nm:'Energy',
@@ -179,8 +179,6 @@ var GUIDE={
    say:'How much of you the instrument has measured so far. Press it for the detail.'},
   {q:'#fzoom', ic:'zoom', nm:'Zoom',
    say:'Move in and out of the wheel, and put the frame back.'},
-  {q:'#lfold', ic:'fold', nm:'Left column',
-   say:'Opens and closes the left column.'},
   {q:'#insight', ic:'insight', nm:'Insight',
    say:'Reads whatever you pick: an address on the wheel, a pattern, or a row below.'}]},
  avatar:{nm:'Avatar', rows:[
@@ -334,7 +332,7 @@ var GUIDE={
     its seven point pills in the centre (bmSeatPills), all ui/map.js */
  emap:{nm:'Body', rows:[
   {q:'#bmov', ic:'layers', nm:'Overlays',
-   say:'Choose what is drawn on the body: addresses, charge, pain, flow, masks, saboteurs and complexes.'},
+   say:'Choose what is drawn on the body: nodes, flow, channels, meridians, saboteurs, complexes and masks.'},
   {q:'#bmregs', ic:'body', nm:'Parts of the body',
    say:'Front and back, head to foot. The percent is the heaviest address in that part. Press a part to light it and open it.'},
   {q:'#bmcv', ic:'body', nm:'The body',

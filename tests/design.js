@@ -419,7 +419,7 @@ console.log('\n=== 8b · the Practitioner page\'s own targets, gate 8 cannot see
   /* the left column starts shut on his own ruling (GO, ui/ui.js colFold),
      so its own pills are opened here or offsetParent would filter every
      one of them out and the check below would pass on nothing to check */
-  if(document.body.classList.contains('lshut'))document.getElementById('lfold').click();
+  if(document.body.classList.contains('lshut'))document.getElementById('lopen').click(); /* CHANGED 22 December, owner ruling */
   await new Promise(r=>setTimeout(r,150));
   const hits=[...document.querySelectorAll('#prac .pr-fig-hit')];
   if(!hits.length)return {n:0,bad:[],pills:0,days:0};
