@@ -1839,45 +1839,23 @@ function stPlaceAnswers(){
   if(r.w==='me'&&pend&&srcPeerRowMatches(r,ST_TEXT))out.push({seat:pend, text:r.t});
   pend=null;});
  return out;}
-/* the place CQ named in this conversation (key place|seat|word), and whether their next turn agreed */
-function stPlaceTold(){
- var out=null;
- SRC_CHAT.forEach(function(r){
-  if(r.w==='src'){var p=String(r.key||'').split('|'); if(p[0]==='place')out={seat:p[1],w:p[2],row:r,answer:null};}
-  else if(out&&out.answer===null)out.answer=srcPeerRowMatches(r,ST_TEXT)?r.t:'';});
- return out;}
-/* the row that tells them, or null. Never twice: a no, or anything but a yes, drops it for the conversation */
-function stPlaceTellNow(){
- var told=stPlaceTold();
- if(told)return told.answer===null?told.row:null;
- var turns=0, asked=0, pend=false;
- SRC_CHAT.forEach(function(r){
-  if(r.w==='me'){if(r.a>=SRC_FROM){turns++; if(pend)asked++;} pend=false;}
-  else pend=/\?/.test(r.q||'');});
- var tell=SRC_PASSED?null:srcPlaceTell(ST_TEXT.slice(SRC_FROM),turns,asked,(srcLatestUserTurn()||{}).t);
- /* never over a correction, a complaint or a request to go deeper, 24 December:
-    "I said anxious" was answered with a place */
- if(tell){var rd=srcTurnRead(); if(rd.act||rd.deep)tell=null;}
- return tell?{key:'place|'+tell.seat+'|'+tell.w, q:tell.line, w:'src', ids:tell.ids}:null;}
-/* RELEASE IT? 24 December (CQ design S1). A yes to "Does that fit?" went back
-   to talk, so the pattern CQ had just found was named and left. The very next
-   line offers it, once a talk: the row stays in SRC_CHAT whatever is answered,
-   so it is never put twice. The release card says whether it could run at all,
-   and the answer is the hub's (hubOffer, ui/hub.js). */
+/* RELEASE IT? 24 December (CQ design S1). It waited on a yes to a place CQ had
+   named for them, and CQ names none now (srcReleaseOffer, engine/sourceai.js):
+   it waits on a feeling they named. Once a talk: the row stays in SRC_CHAT
+   whatever is answered, so it is never put twice. The release card says whether
+   it could run at all, and the answer is the hub's (hubOffer, ui/hub.js). */
 function stOfferNow(){
- var told=stPlaceTold(), at=-1, after=false;
- if(SRC_PASSED||!told||!told.answer||!srcPlaceAgreed(told.answer))return null;
- SRC_CHAT.forEach(function(r,i){if(r.w==='src'&&/^offer\|/.test(r.key||'')){at=i; after=false;} else if(r.w==='me')after=true;});
+ var at=-1, after=false, turns=[], asked=0, pend=false;
+ if(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE)return null;
+ SRC_CHAT.forEach(function(r,i){
+  if(r.w==='me'){if(r.a>=SRC_FROM&&!r.mis){turns.push(r.t); if(pend)asked++;} pend=false; after=true;}
+  else{if(/^offer\|/.test(r.key||'')){at=i; after=false;} pend=/\?/.test(r.q||'');}});
  if(at>=0)return after?null:SRC_CHAT[at];
- var i0=SRC_CHAT.indexOf(told.row);
- if(SRC_CHAT.slice(i0+1).filter(function(r){return r.w==='me';}).length!==1||!hubOfferCan(told.row.ids))return null;
- return {key:'offer|'+told.seat, q:'Release it?', w:'src', ids:told.row.ids, heard:told.answer};}
+ var o=srcReleaseOffer(turns,asked), u=srcLatestUserTurn(); if(!o||!u||u.mis||!hubOfferCan(o.ids))return null;
+ return {key:'offer|'+o.w, q:o.line, w:'src', ids:o.ids, heard:u.t};}
 function stPlacedNow(){
  if(srcSafe(ST_TEXT||''))return [];
- var out=srcPlaceMoves(stPlaceAnswers()), told=stPlaceTold();
- if(told&&srcPlaceAgreed(told.answer)&&!out.some(function(x){return x.seat===told.seat;}))
-  out.push({seat:told.seat, at:told.seat, w:told.w});
- return out;}
+ return srcPlaceMoves(stPlaceAnswers());}
 
 /* THE REAL COMMIT, FACTORED OUT OF THE APPLY BUTTON'S OWN ONCLICK, round NF,
    so the Day One Tutorial can write a person's first entry through the exact
@@ -2738,8 +2716,6 @@ function srcLineOk(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).trim(); if(!s)return false;
  if(srcLineSafeSay(s))return true;
- /* the one line that names a place, composed by the engine under its own rule (srcPlaceTell) */
- if(SRC_TOLD_LINES[s]===1)return true;
  var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',ctx.prev||'',(ctx.gone||[]).join('|'),
   (ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L'+srcLedgerSig(ctx.ledger):'')].join('\u0000');
  // Distinct turn boundaries must not reuse a cached joined-text verdict.
@@ -2988,7 +2964,7 @@ function srcAskBuild(turn,heard){
     and the feeling come back. Before that the body family is not offered at
     all; after it, it goes first, until the person says where. */
  var cands=srcFamilyCands(lead,turn.seat);
- var ready=srcPlaceReady(L,srcConvText(),turn.seat,{passed:SRC_PASSED||!!stPlaceTold()});
+ var ready=srcPlaceReady(L,srcConvText(),turn.seat,{passed:SRC_PASSED});
  SRC_PLACE_READY=ready;
  cands=ready.ok?cands.filter(function(c){return c.family==='body';}).slice(0,1)
    .concat(cands.filter(function(c){return c.family!=='body';}))
@@ -3563,7 +3539,7 @@ function srcPaint(){
     defect this gate exists for, and with Talk on speak a reply to each.
     Typed words there become a turn when the next spoken one lands, which
     syncs first (srcTurnCommit), or at Commit. */
- if(STV.chat&&turn.move!=='safe'){cur=(turn.move==='ask'&&stPlaceTellNow())||stOfferNow()||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+ if(STV.chat&&turn.move!=='safe'){cur=srcDoubtNow()||stOfferNow()||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
   if(fresh&&/^offer\|/.test(cur.key||''))hubOffer(cur);
   // All consumers must read the accepted row, not the discarded fallback.
   if(!fresh&&SRC_CHAT.length&&(SRC_CHAT[SRC_CHAT.length-1].mRecovery||SRC_CHAT[SRC_CHAT.length-1].mStartup))cur=SRC_CHAT[SRC_CHAT.length-1];
@@ -5074,12 +5050,16 @@ function srcPersonBriefNow(who,userText,story){
  var mine={};
  T(function(){mine=mirrorPlaces(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,placed:stPlacedNow(),verdicts:SRC_VERDICTS}]:[]));});
  var own=function(b){return !!mine[B2K[b]]&&!off(b);};
- T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.filter(function(k){return !no.feelings[k];}).slice(0,3);});
+ /* AND A FEELING GOES ONLY WHEN IT IS THEIRS, the same night: "Shame" went as a
+    guess to somebody who had never said it, and he was told he was carrying it */
+ var said=lucOwnFeels(srcPastEntries().map(function(e){return e.text;}).concat(!ST_OWN||ST_OWN===CURP?[ST_TEXT]:[]));
+ var felt=function(k){var m=lucFam(String(k||'').toLowerCase()); return !!m&&!!said[m.f]&&!no.feelings[k];};
+ T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.filter(felt).slice(0,3);});
  T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0&&own(n.b);}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
  /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
  T(function(){var v=CURP.ui&&CURP.ui.chmask;if(MASKS_READ.some(function(m){return m.nm===v;}))o.mask=v;});
- T(function(){var w=avQueueAll().map(avWhyNow).filter(function(x){return x&&!off(x.b)&&!no.feelings[x.t];})[0];if(w){o.releasing=avWhySay(w.k==='named'||own(w.b)?w:{k:w.k,t:w.t});if(w.k!=='named'&&w.t)o.heard=w.t;}});
+ T(function(){var w=avQueueAll().map(avWhyNow).filter(function(x){return x&&!off(x.b)&&!no.feelings[x.t]&&(x.k==='named'||!x.t||felt(x.t));})[0];if(w){o.releasing=avWhySay(w.k==='named'||own(w.b)?w:{k:w.k,t:w.t});if(w.k!=='named'&&w.t)o.heard=w.t;}});
  /* THIS PERSON'S RELEASE, AND ALL OF IT, 24 December. This read every receipt
     in the browser and took the newest, so with two profiles on one device one
     person's release was told to CQ as the other's. rcptOf is the reader that
@@ -5168,7 +5148,7 @@ function srcModelTopic(cur,plan,text,turn,who){
   (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t,prev:srcCqLast()})));
  if(!upset){
   var conv=srcConvText(), ready=null;
-  try{ready=turn&&turn.seat?srcPlaceReady(srcLedgerNow(),conv,turn.seat,{passed:SRC_PASSED||!!stPlaceTold()}):null;}catch(e){}
+  try{ready=turn&&turn.seat?srcPlaceReady(srcLedgerNow(),conv,turn.seat,{passed:SRC_PASSED}):null;}catch(e){}
   if(ready&&ready.ok){topic='where they feel it in their body'; SRC_DK.push('a:body');}
   else{
    /* THE ANGLE, 22 December (engine/sourceai.js srcAngle): srcNext offered three

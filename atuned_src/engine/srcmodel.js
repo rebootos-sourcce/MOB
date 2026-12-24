@@ -430,8 +430,10 @@ function srcBriefTouches(said,entry){
  var one=function(w){return w.length>3?w.replace(/s$/,''):w;};
  var a=srcBriefWords(said).map(one), b=srcBriefWords(entry).map(one);
  return a.some(function(w){return b.indexOf(w)>=0;});}
-var SRC_BRIEF_PAST=/\b(journal|entry|entries|i (wrote|said|told you|mentioned)|did i (say|tell|write|mention)|do you remember|remember (when|what|that|the|my)|remind me|what do you know|know about me|last time|my past|my history)\b/i;
-function srcBriefAsksPast(said){return SRC_BRIEF_PAST.test(String(said==null?'':said));}
+/* "I said I felt small" is him saying it again a second later, and it pulled in
+   three old stories. Said and told count only when he says when, or asks what. */
+var SRC_BRIEF_PAST=/\b(journal|entry|entries|i (wrote|mentioned)|(what|something|anything) i (had )?(said|told you)|i (said|told you) (about |it )?(last|before|yesterday|earlier|the other)|did i (say|tell|write|mention)|do you remember|remember (when|what|that|the|my)|remind me|what do you know|know about me|last time|my past|my history)\b/i;
+function srcBriefAsksPast(said){return !lucRead(said).act&&SRC_BRIEF_PAST.test(String(said==null?'':said));}
 function srcPersonBrief(o,who,skip){
  o=o||{}; skip=Array.isArray(skip)?skip:[];
  var cl=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text,max||200);};

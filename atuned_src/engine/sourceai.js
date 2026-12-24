@@ -554,43 +554,32 @@ function srcPlaceReady(L,text,target,o){
  var back=c.mentions>=2||c.earlier>0||c.state==='confirmed'||c.state==='supported';
  if(!back)return {ok:false, why:'the feeling has not come back yet'};
  return {ok:true, why:n+' things said, and the feeling came back'};}
-/* OR CQ TELLS THEM, ONCE IT HAS PULLED ENOUGH THREADS, 22 December, owner: "Ask them a question or two to
-   triangulate, and then once you've got a location, be like, oh, your upper left shoulder, you're carrying too much
-   responsibility. Here are the patterns." Two answered questions is the team's pick, so never on the first turn and
-   never from one sentence. The place is the seat of the heaviest named feeling in the engine's own reading of their
-   words, said in that seat's own word off C3_SEATBODY, with no side, because the reading holds none. Nothing when the
-   person already named a place: theirs is the answer. turns is their turns on this thread, asked the questions
-   answered on it. */
-var SRC_TELL_ASKS=2;
-var SRC_SEAT_NOUN={Root:'lower back',Sacral:'lower belly',Solar:'solar plexus',Heart:'chest',Throat:'throat',
- '3rd Eye':'forehead',Crown:'scalp'};
-var SRC_TOLD_LINES={};
-/* HIS WORD FOR THE FEELING WINS, 24 December. A man who said he was small, angry and tired of it was told "You are carrying apathy there." When his newest turn names a feeling and the engine's is
-   another, the place is still offered and that sentence is not said (last is that turn). */
-function srcTellHis(last,fetter){
- var f=last?lucRead(last).feel:[], m=lucFam(String(fetter).toLowerCase());
- return !f.length||!!m&&f.some(function(x){return x.f===m.f;});}
-function srcPlaceTell(text,turns,asked,last){
- var t=String(text||'');
- if(turns<=SRC_TELL_ASKS||asked<SRC_TELL_ASKS||srcPicture(t)<SRC_PICTURE||srcSafe(t))return null;
- if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
- var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
- if(!ims.length)return null;
- var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], w=SRC_SEAT_NOUN[top.band];
- /* THE FEELING THEY SAID, AND NO PATTERN NAMES, 24 December, owner: "without
-    judgment". It went on to read out up to three addresses at the seat, and
-    for anger those are Pride, Arrogance and Competition, which is a verdict on
-    the person they were read to. They are still what the release works on. */
- var ids=ims.filter(function(im){return im.band===top.band;}).map(function(im){return im.node;}).filter(function(n,i,all){return all.indexOf(n)===i;}).slice(0,3);
- var line='I think it sits in your '+w+'. '+(srcTellHis(last,top.fetter)?'You are carrying '+storyFeelNoun(top.fetter)+' there. ':'')+'Does that fit?';
- SRC_TOLD_LINES[line]=1;
- /* ids are the patterns at that place, never said, so a release offered on a yes is of those and no others */
- return {seat:B2K[top.band], w:w, line:line, ids:ids};}
-/* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
-function srcPlaceAgreed(answer){
- var t=String(answer||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();
- if(/\b(no|not|but|don't|doesn't|isn't|maybe)\b/.test(t))return false;
- return /^(yes|yeah|yep|yea|it does|that fits|that does|that's it|exactly|right|correct|i think so)\b/.test(t);}
+/* CQ NEVER TELLS THEM, 24 December, his talk that night. From 22 December a fixed line here said it for them after
+   two answered questions, "I think it sits in your solar plexus. You are carrying shame there. Does that fit?", and
+   he had said neither. "Yikes, did you just judge me?" The line is gone. CQ may ask where (srcPlaceReady) and says a
+   place only after they do (srcPlaceGuess, below, held by srcVetLine).
+
+   RELEASE IT? HANGS ON A FEELING THEY NAMED, in their own word. turns is this talk, oldest first and never one the
+   microphone was unsure of, asked how many of CQ's questions were answered in it. The feeling is named before the
+   newest turn, because a feeling just said is answered first, and never on a correction, a complaint or a question.
+   ids are the patterns the engine reads for that word in that turn, said nowhere, so a release offered on a yes is
+   of those and no others. Null when there is nothing to offer. */
+var SRC_OFFER_ASKS=2;
+function srcReleaseOffer(turns,asked){
+ var n=(turns||[]).length, last=n?String(turns[n-1]||''):'', rd=lucRead(last);
+ if(n<=SRC_OFFER_ASKS||asked<SRC_OFFER_ASKS||srcSafe(turns.join('\n'))||rd.act||rd.deep||rd.feel.length||/\?\s*$/.test(last))return null;
+ for(var i=n-2;i>=0;i--){
+  var f=lucRead(turns[i]).feel.pop(); if(!f)continue;
+  var ids=parseStory(turns[i]).imprints.filter(function(im){var m=im.fetter&&lucFam(String(im.fetter).toLowerCase()); return !im.inferred&&!!m&&m.f===f.f;})
+   .map(function(im){return im.node;}).filter(function(x,k,all){return all.indexOf(x)===k;}).slice(0,3);
+  if(ids.length)return {w:f.w, ids:ids, line:'You said \u201c'+f.w+'.\u201d Release it?'};}
+ return null;}
+/* a place on their body in a line of CQ's that their own words do not hold. "Do you feel it in your chest?" names it
+   first as surely as "it sits in your chest" does. */
+function srcPlaceGuess(line,text){
+ var his=' '+normMap(String(text||'')).s.trim()+' ';
+ return storyPlaces(String(line||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\boff your chest\b/g,'').replace(/\byour\b/g,'my')).filter(function(w){
+  var k=w.split(' ').pop().replace(/s$/,''); return his.indexOf(' '+k+' ')<0&&his.indexOf(' '+k+'s ')<0;});}
 
 /* WHAT THE ANSWERS MOVE, 5 December, the entry's placed (storyPlace, engine/
    sniff.js; vEntryPlaced, engine/schema.js). answers is each body question
