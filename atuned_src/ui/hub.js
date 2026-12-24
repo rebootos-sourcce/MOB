@@ -1,8 +1,8 @@
 /* ============================================================
    THE HUB, 22 December. CQ on the Story dashboard runs the product, and CQ
    never acts by itself: engine/hubintent.js says what a person's words ask
-   for from a fixed list, this file runs the one action that intent names
-   with the app's own functions, and CQ speaks a short canned line about
+   for from a fixed list of cards (engine/cqplug.js), this file runs the one
+   action that card names with the app's own functions, and CQ speaks a short canned line about
    what happened. No model is asked, so the answer is as fast as the
    matcher, which is the point (the model alone was 1.7 to 2.0 seconds).
 
@@ -258,13 +258,32 @@ function hubAvatar(){
     avWhySay's own words are in the second person for the page, so they are
     turned here and nowhere else. */
  return 'The avatar is releasing '+String(q[0].k).toLowerCase()+' first. '+avCqWhy(q[0]);}
+/* ONE READER PER FACT, 24 December (CQ design D7). "Heaviest" was worked out
+   two ways: CQ said the heaviest address, and the notes the model gets ranked
+   the nine feelings by the raw charge entered, so one person could be told
+   shame here and sadness there. THE ADDRESS IS KEPT, because it is what every
+   page calls heaviest (r.heaviest, engine/compute.js): an address is weighed
+   with everything that feeds it, and the raw feeling is only one part of that.
+   The feelings the notes name are now the feelings at those same addresses,
+   in that order. The affirmation and the wisdom card read it here too. */
+function hubTop(){
+ var r=computeSeen();
+ return r&&!r.unread?(r.carrying||[]).filter(function(n){return n.cf;}):null;}
 function hubHeaviest(){
- var r=computeSeen(); if(!r||r.unread)return 'Nothing has been entered yet, so nothing is heavy.';
- var top=Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;})
-  .sort(function(a,b){return b.sq-a.sq;})[0];
- if(!top)return 'Nothing on this record is carrying charge right now.';
+ var L=hubTop(); if(!L)return {say:'Nothing has been entered yet, so nothing is heavy.',facts:null};
+ var top=L[0], feel=[];
+ if(!top)return {say:'Nothing on this record is carrying charge right now.',facts:null};
+ L.forEach(function(n){if(feel.indexOf(n.cf)<0)feel.push(n.cf);});
  var a=hubJoin(String(top.a||'').split(/,\s*/)).replace(/,/g,'');
- return 'Your heaviest is '+String(top.k).toLowerCase()+(a?'. It is about '+a+'.':'.');}
+ return {say:'Your heaviest is '+String(top.k).toLowerCase()+(a?'. It is about '+a+'.':'.'),facts:{i:top.i,k:top.k,feelings:feel}};}
+/* THE LOWEST LAWS, read by the notes and by CQ. A law is lowest only when it
+   sits below the ones left out: laws that all tied still gave three "lowest",
+   the first three on the list. */
+function hubLaws(){
+ var L=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(a)-lawNow(b);});
+ if(L.length<2)return {say:'Your lowest laws are not set yet. Answer the laws in the Intake first.',facts:null};
+ var bar=lawNow(L[Math.min(3,L.length-1)]), low=L.slice(0,3).filter(function(n){return lawNow(n)<bar;});
+ return {say:!low.length?'Your laws tie, so none is lowest.':'Your lowest '+(low.length>1?'laws are ':'law is ')+stkSayList(low)+'.',facts:{lowest:low}};}
 function hubChanged(){
  var res=null; try{res=dlyLive(CURP,Date.now(),computeSeen());}catch(e){res=null;}
  var st=(res&&res.st)||[];
@@ -305,18 +324,22 @@ function hubWhen(iso,now){
    receipt is left out by rcptOf. The words of the story are never in a
    receipt and are never said. */
 function hubReleases(){
- if(showOnly())return 'That\'s '+hubExName()+'\'s record. Nothing\'s waiting.';
+ /* the facts are the person's own newest release and are read on a worked
+    example too, because the notes are (srcPersonBriefNow); only the line
+    says whose record it is */
  var L=typeof rcptRead==='function'?rcptRead():{ok:false};
- if(!L.ok)return 'I can not read your releases right now. Nothing has changed.';
- var rows=rcptOf(CURP.id,false).filter(function(r){return r&&r.t;}).sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t);});
- if(!rows.length){
+ var rows=L.ok?rcptOf(CURP.id,false).filter(function(r){return r&&r.t;}).sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t);}):[];
+ var now=Date.now(), last=rows[rows.length-1], prev=rows[rows.length-2], nm=[];
+ if(last)(last.addr||[]).forEach(function(i){var k=BY[i]&&avTagNm(BY[i].k).toLowerCase(); if(k&&nm.indexOf(k)<0)nm.push(k);});
+ var out=function(say){return {say:say,facts:last?{when:hubWhen(last.t,now),names:nm}:null};};
+ if(showOnly())return out('That\'s '+hubExName()+'\'s record. Nothing\'s waiting.');
+ if(!L.ok)return out('I can not read your releases right now. Nothing has changed.');
+ if(!last){
   /* a record can hold judged releases from before receipts were kept */
   var h=typeof relHitCount==='function'?relHitCount(CURP):null;
-  return h&&h.sessions>0?'You have let some patterns go, but I have no receipt to name them from.':'Nothing\'s waiting.';}
- var now=Date.now();
+  return out(h&&h.sessions>0?'You have let some patterns go, but I have no receipt to name them from.':'Nothing\'s waiting.');}
  var say=function(r){return hubNames(r.addr,'led by')+', '+hubWhen(r.t,now)+(r.halted?', stopped early':'');};
- var last=rows[rows.length-1], prev=rows[rows.length-2];
- return 'Your last release was '+say(last)+'.'+(prev?' Before that, '+say(prev)+'.':'');}
+ return out('Your last release was '+say(last)+'.'+(prev?' Before that, '+say(prev)+'.':''));}
 /* ONE CARD FROM THE WISDOM SCHOOL. The card is a law (HARM) and its own words
    are what is said, whole sentences only and short: nothing is composed, so
    nothing is invented. Half the time the pick leans to the person's heaviest
@@ -329,13 +352,6 @@ function hubCardText(e){
  for(var i=0;i<ss.length;i++){
   var nx=(out+ss[i]).trim(); if(i>0&&nx.length>180)break; out=nx+' ';}
  return title+'. '+out.trim();}
-function hubHeaviestFeeling(){
- try{
-  var r=computeSeen(); if(!r||r.unread)return '';
-  var top=Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;})
-   .sort(function(a,b){return b.sq-a.sq;})[0];
-  return top?String(top.cf):'';
- }catch(e){return '';}}
 function hubKnow(topic){
  var picks=[];
  if(topic){
@@ -343,7 +359,7 @@ function hubKnow(topic){
   if(!e)return 'I can not find that in the wisdom school. Nothing has changed.';
   picks.push(e);}
  else{
-  var f=hubHeaviestFeeling().toLowerCase();
+  var L=hubTop(), f=L&&L[0]?String(L[0].cf).toLowerCase():'';
   if(f&&Math.random()<0.5){
    var m=HARM.filter(function(x){return x.a==='emotion'&&String(x.t).toLowerCase().indexOf(f)===0;})[0];
    if(m)picks.push(m);}}
@@ -359,8 +375,7 @@ function hubKnow(topic){
 function hubAffirm(theme){
  if(showOnly())return hubExample();
  theme=String(theme||'').trim();
- var top=null;
- try{var r=computeSeen(); if(r&&!r.unread)top=Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;}).sort(function(a,b){return b.sq-a.sq;})[0]||null;}catch(e){top=null;}
+ var top=(hubTop()||[])[0]||null;
  if(!theme){
   var opp=top&&affFlips()[String(top.cf).toLowerCase()];
   if(!opp)return 'What do you want to hear?';
@@ -375,7 +390,7 @@ function hubAffirm(theme){
  var row={b:l.b,core:l.core,tail:l.tail||'',src:null,composed:true};
  if(!affKeptOk(row))return 'I can not make one from that. Nothing has changed.';
  HUB.armed={at:Date.now(),key:l.plain,kind:'aff',pid:CURP.id,row:row};
- return {line:l.plain+' Keep this?',kind:'card'};}
+ return {say:l.plain+' Keep this?',kind:'card'};}
 /* THE YES. Read the kept set, add the one line, write the whole set. A line
    already kept is said so and written twice by nobody. */
 function hubAffKeep(a){
@@ -430,11 +445,11 @@ function hubRelHeard(text,conf){
  HUB.ask=text; hubAnswer(it.intent,armed);
  return true;}
 function hubAnswer(intent,armed){
- var k=armed&&armed.kind, line;
+ var k=armed&&armed.kind, jb=cqJob(k), line;
  if(intent==='confirm'&&k==='count'){armed.at=Date.now(); HUB.armed=armed; line='How many lines: '+HUB_SIZES+'?';}
- else if(intent==='confirm')line=k==='audio'?hubBeginAudio():k==='aff'?hubAffKeep(armed):k==='story'?hubStoryKeep():k==='del'?hubDelRun(armed):hubBegin();
+ else if(intent==='confirm')line=(jb||cqJob('qr')).run(armed);
  else{
-  line=k==='del'?'Okay. Nothing was deleted.':(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
+  line=jb&&jb.no||'Okay. Nothing has started.';
   /* LEFT MID RELEASE IS A THREAD, 22 December (engine/threads.js): a person
      who named what they wanted to release ("the boss thing") and then said no
      has told CQ where they are. The phrase is theirs, with "my" turned to
@@ -492,32 +507,12 @@ function hubTake(v){
     else{armed.again=true; HUB.armed=armed; line='Nothing is deleted yet. Is that a yes or a no?';}
     hubSay(line); hubCardPaint(); return true;}}
   if(it.intent==='confirm'||it.intent==='decline'){hubAnswer(it.intent,armed); return true;}
-  else if(it.intent==='del')line=hubDelStart(it.arg);
-  else if(it.intent==='putback')line=hubDelPutBack(it.arg);
-  else if(it.intent==='qr'){
-   line=hubQuick(it.arg,false,it.n);
-   /* two asks: the question is answered first, then the job */
-   if(it.then){var t2=it.then, l2=t2.intent==='avatar'?hubAvatar():t2.intent==='challenges'?cqCard('avatar').read.challenges().say
-     :t2.intent==='relat'?cqCard('avatar').read.release(t2.arg).say:t2.intent==='heaviest'?hubHeaviest():t2.intent==='changed'?hubChanged():hubReleases();
-    line=l2+' '+line;}}
-  else if(it.intent==='audio')line=hubQuick(it.arg,true,it.n);
   else if(it.intent==='count')line=hubCount(it.arg,armed);
-  else if(it.intent==='challenges')line=cqCard('avatar').read.challenges().say;
-  else if(it.intent==='relat')line=cqCard('avatar').read.release(it.arg).say;
-  else if(it.intent==='releases')line=hubReleases();
-  else if(it.intent==='know'){var kr=hubKnow(it.arg); if(typeof kr==='string')line=kr; else{line='From the wisdom school. '+kr.card; kind='define';}}
-  else if(it.intent==='aff'){var ar=hubAffirm(it.arg); if(typeof ar==='string')line=ar; else{line=ar.line; kind=ar.kind;}}
-  else if(it.intent==='story')line=hubStoryOpen();
-  else if(it.intent==='avatar')line=hubAvatar();
-  else if(it.intent==='heaviest')line=hubHeaviest();
-  else if(it.intent==='changed')line=hubChanged();
-  else if(it.intent==='show')line=hubShow(it.arg);
-  else if(it.intent==='ritual')line=hubRitual();
-  else if(it.intent==='help'){line=hubHelp(); HUB.helped={at:Date.now()};}
-  else if(it.intent==='more')line=hubMore();
-  else if(it.intent==='tour')line=hubTour();
-  else if(it.intent==='back')line=hubBack();
-  else if(it.intent==='thread')line=hubThread();
+  else if(it.intent==='putback')line=cqJob('del').back(it.arg);
+  else{
+   var r=cqRun(it); line=r.say; kind=r.kind||kind;
+   /* two asks: the question is answered first, then the job */
+   if(it.then)line=cqRun(it.then).say+' '+line;}
  }catch(e){HUB.armed=null; line='That did not work. Nothing has changed.';}
  if(!line){hubCardPaint(); return false;}
  /* a line the check holds is not said, and a request that was answered with
@@ -552,6 +547,21 @@ function hubBack(){
  if(S.tab===TABREAL(TAB.STORY))return 'I\'m here.';
  setTab(TAB.STORY);
  return S.tab===TABREAL(TAB.STORY)?'I\'m here.':'That did not open. Nothing has changed.';}
+/* THE HANDS OF THE CARDS, 24 December (engine/cqplug.js, CQ design D1). The
+   words are plugged in by engine/hubintent.js; this is what answers each. */
+cqPlug({id:'release',job:{
+ qr:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,false,it.n);},run:hubBegin},
+ audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n);},run:hubBeginAudio}}});
+cqPlug({id:'avatar',read:{avatar:hubAvatar}});
+cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged}});
+cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
+cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
+cqPlug({id:'ritual',read:{ritual:hubRitual}});
+cqPlug({id:'receipts',read:{releases:hubReleases}});
+cqPlug({id:'wisdom',read:{know:function(topic){
+ var k=hubKnow(topic); return typeof k==='string'?k:{say:'From the wisdom school. '+k.card,kind:'define'};}}});
+cqPlug({id:'affirmation',job:{aff:{preview:hubAffirm,run:hubAffKeep,no:'Okay. Nothing saved.'}}});
+cqPlug({id:'story',read:{story:hubStoryOpen},job:{story:{preview:hubStoryEnd,run:hubStoryKeep,no:'Okay. Nothing saved.'}}});
 /* A CAN DO SYMBOL IS A SENTENCE. The words are the ones the matcher is held to
    in tests/hubintent.js, so the press is the intent and not a copy of it. A
    story being told keeps every word it hears, so a press is ignored there. */
