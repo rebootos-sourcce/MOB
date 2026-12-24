@@ -19,6 +19,8 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 7. **CQ's own voice still has the crash fixed in the release voice.** Only on a copy of the app opened off a computer's disk: cutting a spoken reply short can close the page. The live site is not expected to do it. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path), which another builder holds.
 8. **Stuck, no move for four days or more:** promises for before 4 January nobody took, locking down the code and servers, and Achievements.
 
+**Built 24 December, to try:** on the Story page, the Avatar and Ritual symbols set those two up in the talk when they are not set up yet. CQ asks one question at a time, shows what it will save and waits for a yes. Stopping keeps what was answered. The gate is `tests/hubsetup.js`. Only a real talk can prove it hears a spoken day, time and answer.
+
 **Building now:** the CQ design (2 of 13 done, 7 more live to try), threads and the pluck (0 of 9, 2 to try), KPI tracking (7 of 11, 1 to try), pages and look with the design thread (1 of 6).
 
 **The MVP, what a tester needs: 10 of 27 done, 10 more live to try.** Still open: a big Quick Release that always starts, the two Field readings on a phone, the new release sizes, payments switched from test to live, one real 50 cent payment, and somebody walking the whole path on the live site, once on a computer and once on a phone.

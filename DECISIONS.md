@@ -5698,3 +5698,9 @@ The owner: "MOVE the flower of life over the dome, i want the animation of the c
 ## 24 December: the CQ design is approved, and each piece goes live when its tests pass
 
 He was asked: "Do you approve this design, so Opus builds it and each piece goes live when its tests pass?" He typed: "Keep it going. Yep." (question and answer as handed to the builder by the session that asked). The design is `docs/cq-hub/CQ-DESIGN-20261224.md` on `claude/laughing-feynman-xhfyj3`. This settles, for that design, the brief's line "Do not merge or deploy production changes without authorization." Anything outside the design still answers to the brief.
+
+## 24 December: the Avatar and Ritual symbols on the Story page set those two things up
+
+His words: "There's three buttons at the bottom, which are avatar, release, and ritual. By the way, great additions. It seems like this is a good page for us to actually set up the avatar. Set up the ritual. So if I never go to the actual ritual builder, if I click on these buttons, then CQ knows that I'm asking for the avatar stuff. And if the avatar hasn't been set up, then I'm prompted to walk through basic setup. With the avatar. Same thing with the ritual."
+
+Built in `engine/hubsetup.js` and `ui/hubsetup.js`; `tests/hubsetup.js` holds it. The avatar is set up when both of his questions of 19 December are answered: "Who are you becoming and who are you releasing?" The ritual is set up when one is running. Team picks, open to his correction: the ritual setup asks the practice, the days and the time, takes a length when it is said, leaves the place empty and runs three weeks, as the New ritual pop-up does. Nothing is saved before a yes. A no asks again. The person's own words are shown on the card and never spoken back. "Not now" or "stop" keeps what was answered. Affirmations are not part of it until beta. Release is unchanged.

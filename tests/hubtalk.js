@@ -68,6 +68,8 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
 
   g('ANSWERED');
   {
+    /* an avatar that is set up, so the ask is a read and not a setup (tests/hubsetup.js) */
+    await p.evaluate(() => { CURP.avatar = Object.assign(avatarBlank(), CURP.avatar, { description: 'Someone calm', shedDescription: 'The one who panics' }); });
     const a = await hub('how is my avatar'), r = await turn('what did you just say');
     ok(a.hit && a.line, 'the hub answered: ' + a.line);
     ok(mine(r.body).indexOf(a.line) >= 0, 'the next request carries it as CQ\'s own turn: ' + all(r.body));

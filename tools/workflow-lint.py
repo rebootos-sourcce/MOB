@@ -292,6 +292,8 @@ BROWSER = {
     'hub': ('node tests/hub.js', 20),
 # delete by voice, 24 December, owner ruling (tests/hubdel.js).
     'hubdel': ('node tests/hubdel.js', 20),
+# set up in the talk, 24 December, owner ruling (tests/hubsetup.js).
+    'hubsetup': ('node tests/hubsetup.js', 20),
 # CQ's exam, 24 December, the stand in model only (tools/cqexam.js --gate).
     'hubtalk': ('node tests/hubtalk.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).

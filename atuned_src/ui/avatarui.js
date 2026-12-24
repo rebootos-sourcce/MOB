@@ -3433,25 +3433,32 @@ function avShedForm(){
   +'placeholder="Who you are releasing, in your words">'+esc(av.shedDescription||'')+'</textarea></label>'
   +'<div class="avi-act"><button type="button" class="btn pri" data-avshedsave>Save</button>'
   +'<button type="button" class="btn" data-avshedcancel>Cancel</button></div></div>';}
+/* THE TWO SAVES OF THE HEADER, out of the buttons' handlers on 24 December, so
+   CQ's setup in the talk (ui/hubsetup.js) is saved by the page's own writer
+   and refused at the page's own length. True only when it was kept. */
+function avShedPut(v){
+ /* the same refusal the boundary gives, said before anything is written */
+ var bad=['shedName','shedDescription'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
+ if(bad){status('Not saved. The '+(bad==='shedName'?'name':'sentence')+' is longer than '+AV_CAP[bad]+' characters.','fail');return false;}
+ return avRecWrite(function(av){av.shedName=v.shedName||''; av.shedDescription=v.shedDescription||'';},'Saved.');}
+function avIdPut(v){
+ var bad=['name','title','description'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
+ if(bad){status('Not saved. The '+bad+' is longer than '+AV_CAP[bad]+' characters.','fail');return false;}
+ return avRecWrite(function(av){av.name=v.name||''; av.title=v.title||''; av.description=v.description||'';},'Saved.');}
 function avIdBind(host){
  host.querySelectorAll('[data-avshededit]').forEach(function(el){el.onclick=function(){
   AV.shedEdit=true; AV.idEdit=false; renderAvatar(); var f=host.querySelector('[data-avshed="shedName"]'); if(f)f.focus();};});
  host.querySelectorAll('[data-avshedcancel]').forEach(function(el){el.onclick=function(){AV.shedEdit=false; renderAvatar();};});
  host.querySelectorAll('[data-avshedsave]').forEach(function(el){el.onclick=function(){
   var v={}; host.querySelectorAll('[data-avshed]').forEach(function(f){v[f.dataset.avshed]=String(f.value||'').trim();});
-  /* the same refusal the boundary gives, said before anything is written */
-  var bad=['shedName','shedDescription'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
-  if(bad){status('Not saved. The '+(bad==='shedName'?'name':'sentence')+' is longer than '+AV_CAP[bad]+' characters.','fail');return;}
-  if(avRecWrite(function(av){av.shedName=v.shedName||''; av.shedDescription=v.shedDescription||'';},'Saved.')){
+  if(avShedPut(v)){
    AV.shedEdit=false; renderAvatar();}};});
  host.querySelectorAll('[data-avidedit]').forEach(function(el){el.onclick=function(){
   AV.idEdit=true; AV.shedEdit=false; renderAvatar(); var f=host.querySelector('[data-avid="name"]'); if(f)f.focus();};});
  host.querySelectorAll('[data-avidcancel]').forEach(function(el){el.onclick=function(){AV.idEdit=false; renderAvatar();};});
  host.querySelectorAll('[data-avidsave]').forEach(function(el){el.onclick=function(){
   var v={}; host.querySelectorAll('[data-avid]').forEach(function(f){v[f.dataset.avid]=String(f.value||'').trim();});
-  var bad=['name','title','description'].filter(function(k){return (v[k]||'').length>AV_CAP[k];})[0];
-  if(bad){status('Not saved. The '+bad+' is longer than '+AV_CAP[bad]+' characters.','fail');return;}
-  if(avRecWrite(function(av){av.name=v.name||''; av.title=v.title||''; av.description=v.description||'';},'Saved.')){
+  if(avIdPut(v)){
    AV.idEdit=false; renderAvatar();}};});
  host.querySelectorAll('[data-avrev]').forEach(function(el){el.onclick=function(){
   var k=el.dataset.avrev, ch=k==='changed';

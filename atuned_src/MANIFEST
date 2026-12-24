@@ -127,6 +127,7 @@ engine/cqplug.js
 engine/cqflow.js
 engine/hubintent.js
 engine/hubdel.js
+engine/hubsetup.js
 engine/threads.js
 engine/data/funnelquiz.js
 ui/component.js
@@ -168,6 +169,7 @@ ui/relwrite.js
 ui/ritual.js
 ui/hub.js
 ui/hubdel.js
+ui/hubsetup.js
 ui/accountability.js
 ui/ritstage.js
 ui/ritcal.js

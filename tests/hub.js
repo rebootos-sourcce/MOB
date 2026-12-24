@@ -86,6 +86,12 @@ const said = p => p.evaluate(() => window.__said.slice());
 /* say a sentence into the microphone and give the page a beat */
 const say = async (p, t) => { await live(p); await p.evaluate(x => __mic.say(x), t); await p.waitForTimeout(500); };
 const start = async browser => { const p = await open(browser); await p.evaluate(() => stMic()); await afterGreeting(p); await p.evaluate(() => { window.__said.length = 0; }); return p; };
+/* CHANGED 24 December, his ruling: a press or an ask on an avatar or a ritual
+   that is not set up starts its setup (tests/hubsetup.js holds that walk), so
+   what these two asks READ is held on a profile that has both, and the read
+   ends on the offer to open the page. */
+const setUp = p => p.evaluate(() => { CURP.avatar = Object.assign(avatarBlank(), CURP.avatar, { description: 'Someone calm', shedDescription: 'The one who panics' });
+  RIT9.pop = { kind: rit9KindOfStep('box'), nm: 'Box Breathing', on: [0, 1, 2, 3, 4, 5, 6], at: '', tm: '', where: '', from: null, rel: null, edit: null }; rit9Add(); RIT9.pop = null; });
 const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady && !RUN.qrReady.going), going: !!(RUN.qrReady && RUN.qrReady.going), ids: RUN.qrReady ? RUN.qrReady.ids.slice() : [], phase: RUN.phase, tab: S.tab }));
 
 (async () => {
@@ -201,12 +207,12 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.cx.close();
   }
   {
-    const p = await start(browser);
+    const p = await start(browser); await setUp(p); await p.evaluate(() => { window.__said.length = 0; });
     const cases = [
-      ['how is my avatar', /^(The avatar is releasing .+ first\. .+|The avatar has nothing queued to release yet\.)$/],
+      ['how is my avatar', /^(The avatar is releasing .+ first\. .+|The avatar has nothing queued to release yet\.) Want to open it\?$/],
       ['what is heaviest', /^(Your heaviest is [a-z ]+(\. It is about .+\.|\.)|Nothing .+)$/],
       ['what changed this week', /\S/],
-      ['start my ritual', /^(You have no ritual yet\.|Nothing is due today\.|Today is .+\.)$/]];
+      ['start my ritual', /^Today is Box Breathing\. Want to open it\?$/]];
     for (const [phrase, rx] of cases) {
       await p.evaluate(() => { window.__said.length = 0; setTab(TAB.STORY); });
       await say(p, phrase);
@@ -566,14 +572,14 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     ok(b.every(x => x && x.vis && x.text === '' && x.tip > 10 && x.fill === 'none'), 'avatar, release and ritual are ring symbols with a meaning on hover and no caption: ' + JSON.stringify(b));
     const sph = await p.evaluate(() => { const r = document.getElementById('stjr').getBoundingClientRect(); return r.left + r.width / 2; });
     ok(b.every(x => x) && Math.abs(b[1].x - sph) < 3 && Math.abs((b[1].x - b[0].x) - (b[2].x - b[1].x)) < 2 && Math.abs(b[0].y - b[2].y) < 1, 'they sit evenly about the middle: ' + JSON.stringify(b.map(x => x && Math.round(x.x))));
-    await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
+    await setUp(p); await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
     await p.click('#stcd-avatar'); await p.waitForTimeout(400);
     const sa = await said(p);
-    ok(sa.length === 1 && /^(The avatar is releasing .+ first\. .+|The avatar has nothing queued to release yet\.)$/.test(sa[0]), 'the avatar tap says what "how is my avatar" says: ' + JSON.stringify(sa));
+    ok(sa.length === 1 && /^(The avatar is releasing .+ first\. .+|The avatar has nothing queued to release yet\.) Want to open it\?$/.test(sa[0]), 'the avatar tap says what "how is my avatar" says: ' + JSON.stringify(sa));
     await p.evaluate(() => { window.__said.length = 0; });
     await p.click('#stcd-ritual'); await p.waitForTimeout(400);
     const sr = await said(p);
-    ok(sr.length === 1 && /^(You have no ritual yet\.|Nothing is due today\.|Today is .+\.|Something is due today\.)$/.test(sr[0]) && (await p.evaluate(() => S.tab === TABREAL(TAB.STORY))), 'the ritual tap reads today\'s practice and stays: ' + JSON.stringify(sr));
+    ok(sr.length === 1 && /^Today is Box Breathing\. Want to open it\?$/.test(sr[0]) && (await p.evaluate(() => S.tab === TABREAL(TAB.STORY))), 'the ritual tap reads today\'s practice and stays: ' + JSON.stringify(sr));
     await p.evaluate(() => { window.__said.length = 0; });
     await p.click('#stqrlaunch'); await p.waitForTimeout(500);
     const r = await rel(p), s = await said(p);
