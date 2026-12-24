@@ -1,6 +1,6 @@
 # Terms
 
-Last changed 20 December 2026.
+Last changed 24 December 2026.
 
 ## 1. What this is
 
@@ -120,7 +120,7 @@ As far as the law allows, we are not responsible for indirect loss from using At
 
 ## 12. Other companies
 
-Atüned works with companies we do not run: Cloudflare, Supabase, OpenAI, Resend, Discord, Stripe, and your browser's maker. The [Privacy](privacy.html) page says what each one gets. Their own terms cover what they do.
+Atüned works with companies we do not run: Cloudflare, Supabase, OpenAI, ElevenLabs, Resend, Discord, Stripe, and your browser's maker. The [Privacy](privacy.html) page says what each one gets. Their own terms cover what they do.
 
 ## 13. Ending
 

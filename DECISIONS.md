@@ -17,7 +17,7 @@ His words: "CQ is called SEAQ. It's a sea, an ocean of questions. So the threads
 **The team's pick, flagged for him to change.** A thread is something you said and stepped past, kept in your own words, that SeaQ asked about and you chose to answer.
 
 - **Open.** SeaQ may bring it up.
-- **Resting.** You released it, or said "not now". SeaQ stays quiet for seven days unless you raise it.
+- **Resting.** You released it, or said "not now". SeaQ stays quiet for seven days unless you raise it. (As built the same day, a finished release goes further: it closes the thread until you talk about it again.)
 - **Dropped.** You said drop it. Only you can pick it up again.
 
 Built (`engine/pluck.js`, held by `tests/pluck.js` and `tests/pluckpage.js`):
@@ -28,6 +28,16 @@ Built (`engine/pluck.js`, held by `tests/pluck.js` and `tests/pluckpage.js`):
 - One voice a turn: SeaQ asks the sure ones itself and sends nothing; a shrug goes to the reply model with the phrase beside it.
 - Also the team's pick: a line you say against yourself is handed back as "You said ...", so SeaQ never sounds as if it agrees.
 - Open: the older rule still saves "the boss thing" when a person is named, with no question asked. That does not fit this definition. It is left for the threads work.
+## CQ hears through ElevenLabs (24 December)
+
+Asked "Can CQ send your voice audio to ElevenLabs to be turned into text, so it hears you properly?" the owner said: "Yep."
+
+- While a person talks with CQ, each spoken turn is recorded from the microphone already open for the talk and sent to our own server, which passes the sound to ElevenLabs and gives back the words. Our server never stores the sound or the words and never writes either to a log. ElevenLabs may keep it under its own terms; turning that off is an enterprise setting.
+- The browser's own hearing still runs. It ends the turn, and its words are used when the server is off, slow, broken or empty. Where the browser hears the person, a line the safety check reads never waits, and no clip of it is sent once it is read. In a browser with no recogniser every clip has to be sent to be heard at all.
+- A browser with no speech recognition, Firefox, can now talk with CQ. Phones and Safari keep the browser's hearing for now: they give the microphone to one listener at a time.
+- Talking with CQ only. Release narration and Quick Release still use the browser.
+- The team's picks, open to a ruling: on by default; one switch in Settings, Privacy, "Let ElevenLabs hear you when you talk with SeaQ"; a turn waits at most 1.2 seconds for the better words; two slow turns in a row and the browser's words are used for five minutes.
+- `ui/ears.js` in the app, `src/ears.js` on the server, `tests/ears.js` holds it. No real voice has been through it yet.
 
 ## CQ deletes one thing by voice, on one clear yes (24 December)
 
