@@ -13,6 +13,13 @@
    (engine/firstturn.js), and both are asked again at the press, so a card
    left on the screen can never send a person to a step they have done since.
 
+   AND IT IS THE FIRST THING SAID ON THE FIRST SCREEN. A new person landed on a
+   black circle and five unnamed marks with nothing said about what to do (the
+   walk of the live site, 24 December). While nothing at all has been done, the
+   Story page draws the same card with the one thing to do on it, once a visit,
+   after the tutorial's own card has gone, and takes it down the moment they
+   start to talk or type.
+
    IT WAITS ITS TURN. A release, the sign in door, the first card, a pop-up,
    a sheet and CQ's own voice or question each hold it back, and it is drawn
    when they are gone. Two moments that land while it waits (CQ keeps a story
@@ -33,10 +40,10 @@
    test hands over with fsGo('story'), the observer test with
    fsGo('release'), and CQ says a step and then calls it.
    ============================================================ */
-var FS={h:null, pid:null, got:[], step:null, wait:false, t:0, since:0, from:null, act:null};
-/* how long CQ's own open question holds the card back. She asks what changed
-   after a release, and a person who does not answer is still told what is
-   next. */
+var FS={h:null, pid:null, got:[], step:null, wait:false, t:0, since:0, from:null, act:null, hello:false, greeted:{}};
+/* how long CQ's own open question holds the card back. What changed, asked as a
+   release closes, does not: it is only spoken, and a person who cannot hear it
+   would be left on the bare circle the card is there to end. */
 var FS_CQ_MS=20000;
 var FS_SAY={story:'Tell a story', release:'Release it', act:'Pick one small act', do:'Do it now', closed:'See your avatar'};
 var FS_X='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -59,9 +66,21 @@ function fsEarned(p,keys){
  FS.pid=p.id; FS.step=k;
  if(!got.length&&!(k==='do'&&was==='act'))return;
  if(fsHeld(p)){FS.got=[]; FS.wait=false; fsClose(); return;}
+ FS.hello=false;
  got.forEach(function(x){if(FS.got.indexOf(x)<0)FS.got.push(x);});
  if(FS.h)fsClose(true);
  FS.wait=true; FS.since=Date.now(); fsTick();}
+/* THE FIRST SCREEN, asked by every paint of the Story page (stRender) */
+function fsLand(){
+ if(fsOff()||!fsMine()||FS.wait||FS.h||FS.greeted[CURP.id]||S.tab!==TABREAL(TAB.STORY)||fsTalking())return;
+ var d=firstRead(CURP,Date.now()).done;
+ if(d.discover||d.play||d.flow||d.embody)return;
+ if(FS.pid!==CURP.id){FS.pid=CURP.id; FS.step='story'; FS.got=[];}
+ FS.hello=true; FS.wait=true; FS.greeted[CURP.id]=true; fsTick();}
+/* they have started, so nothing needs to tell them to */
+function fsTalking(){
+ return !!(String(ST_TEXT||'').trim()||ST_LISTEN||ST_WANT_LISTEN||HUB.typing||SRC_CHAT.some(function(r){return r&&r.w==='me';}));}
+function fsHush(){FS.hello=false; FS.wait=false; fsClose();}
 function fsBusy(){
  try{
   if(typeof isBooted==='function'&&!isBooted())return true;
@@ -69,11 +88,11 @@ function fsBusy(){
   if(typeof OB!=='undefined'&&OB.open)return true;
   if(typeof RUN!=='undefined'&&RUN.open)return true;
   if(typeof RIT9!=='undefined'&&RIT9.pop)return true;
-  if(typeof tutOpenNow==='function'&&tutOpenNow())return true;
+  if(typeof tutOpenNow==='function'&&(tutOpenNow()||(FS.hello&&TUT.armed)))return true;
   if(typeof stSafe==='function'&&stSafe())return true;
   var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return true;
   if(!FS.h&&typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)return true;
-  if(!FS.h&&typeof HUB!=='undefined'&&HUB.armed&&Date.now()-HUB.armed.at<FS_CQ_MS)return true;
+  if(!FS.h&&typeof HUB!=='undefined'&&HUB.armed&&HUB.armed.kind!=='changed'&&Date.now()-HUB.armed.at<FS_CQ_MS)return true;
  }catch(e){return true;}
  return false;}
 /* one timer, running only while a card is owed or up */
@@ -81,7 +100,8 @@ function fsTick(){
  clearTimeout(FS.t);
  if(!FS.wait&&!FS.h)return;
  if(!fsMine()||CURP.id!==FS.pid){FS.wait=false; FS.got=[]; fsClose(); return;}
- var busy=fsBusy();
+ if(FS.hello&&(fsTalking()||(FS.h&&S.tab!==TABREAL(TAB.STORY)))){fsHush(); return;}
+ var busy=fsBusy()||(FS.hello&&S.tab!==TABREAL(TAB.STORY));
  if(FS.h&&busy)fsClose();
  else if(FS.wait&&!busy){FS.wait=false; fsOpen();}
  /* a bar that arrives above the page after the card (the notice that the record
@@ -102,17 +122,25 @@ function fsStep(){
  var n=firstNext(CURP,Date.now()), k=n?n.k:'closed';
  return k==='release'&&!qpgIds(fsText()).length?'story':k;}
 function fsHtml(got){
+ /* the first screen: the mark First story will wear, what to do, and Talk. The
+    keyboard beside it stays in sight for a person who would rather type */
+ if(FS.hello){var f=MARKS.filter(function(m){return m.k==='told';})[0];
+  return fsDraw([{ic:f.ic, nm:f.nm, tip:f.to, c:seatCol(f.b)}],'Tell your first story','','Talk');}
  var ms=MARKS.filter(function(m){return got.indexOf(m.k)>=0;}).sort(function(a,b){return FIRST_MARKS.indexOf(a.k)-FIRST_MARKS.indexOf(b.k);});
- var k=fsStep(), plan=fsPlan(), go=FS_SAY[k], sy, nm;
+ var k=fsStep(), plan=fsPlan(), go=FS_SAY[k], sy, nm, pts='';
  if(ms.length){nm=ms.map(function(m){return m.nm;}).join(', ');
-  sy=ms.map(function(m){return {ic:m.ic, nm:m.nm, tip:m.d, c:seatCol(m.b)};});}
+  sy=ms.map(function(m){return {ic:m.ic, nm:m.nm, tip:m.d, c:seatCol(m.b)};});
+  /* what the record holds, by the points engine's own count, with its unit */
+  var n=pointsRead(CURP,Date.now()).n; pts=n?'<span class="fst-n tipu" data-say="value"'+unpAttr('points',null,'Points')+'>'+n+(n===1?' point':' points')+'</span>':'';}
  else{var pr=plan&&ritPr(plan.steps[0]); if(!pr)return '';
   nm=ritName(plan.steps); go='I did it'; FS.act=plan.id;
   sy=[{ic:FS_ACT_IC, nm:nm, tip:pr.d||pr.how||pr.nm, c:plan.band?seatCol(plan.band):'var(--mid)'}];}
+ return fsDraw(sy,nm,pts,go);}
+function fsDraw(sy,nm,pts,go){
  return '<div class="fst-sy">'+sy.map(function(x){
    return '<span class="fst-sym tipu" role="img" tabindex="0" style="--c:'+x.c+'" aria-label="'+esc(x.nm)+'" data-tip-k="'+esc(x.nm)+'" data-tip="'+esc(x.tip)+'">'
     +'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+esc(x.ic)+'"/></svg></span>';}).join('')+'</div>'
-  +'<h2 class="fst-h" id="fsth">'+esc(nm)+'</h2>'
+  +'<h2 class="fst-h" id="fsth">'+esc(nm)+'</h2>'+pts
   +'<button type="button" class="fst-x" id="fstx" aria-label="Close">'+FS_X+'</button>'
   +'<button type="button" class="btn pri fst-go" id="fstgo">'+esc(go)+'</button>';}
 function fsOpen(){
@@ -125,7 +153,7 @@ function fsOpen(){
  /* in the page first and filled second, so a screen reader hears it land */
  document.body.appendChild(h); h.innerHTML=html; FS.h=h; fsPlace();
  document.getElementById('fstgo').onclick=fsPress;
- document.getElementById('fstx').onclick=function(){fsClose();};
+ document.getElementById('fstx').onclick=function(){FS.hello=false; fsClose();};
  FS.from=document.activeElement;
  if(!FS.from||FS.from===document.body)document.getElementById('fstgo').focus({preventScroll:true});
  if(typeof rbStill==='function'&&rbStill())h.classList.add('in'); else requestAnimationFrame(function(){if(FS.h===h)h.classList.add('in');});
@@ -139,10 +167,11 @@ function fsClose(keep){
  if(!keep)clearTimeout(FS.t);
  if(held&&from&&from!==document.body&&document.contains(from)&&from.focus)from.focus({preventScroll:true});
  return true;}
-function fsKey(e){if(e.key==='Escape'&&!e.defaultPrevented&&FS.h){e.preventDefault(); fsClose();}}
+function fsKey(e){if(e.key==='Escape'&&!e.defaultPrevented&&FS.h){e.preventDefault(); FS.hello=false; fsClose();}}
 function fsPress(){
  if(!fsMine()||CURP.id!==FS.pid){fsClose(); return;}
- var act=FS.act; fsClose();
+ var act=FS.act, hello=FS.hello; FS.hello=false; fsClose();
+ if(hello){var t=document.getElementById('strtalk'); if(t)t.click(); return;}
  if(act){fsDid(act); return;}
  fsGo(fsStep());}
 /* I DID IT, through the Ritual page's own press (ritLog), which is what marks
@@ -160,7 +189,7 @@ function fsGo(k){
  if(k==='story'){setTab(TAB.STORY); var t=document.getElementById('strtalk')||document.getElementById('stkey'); if(t)t.focus({preventScroll:true}); return true;}
  if(k==='release'){var w=fsText(); qpgRun(w,null,null,CQ_SIZES[0]); return !!RUN.open;}
  if(k==='act'){setTab(TAB.RITUAL); rit9PopOpen({on:[ritWd(ritToday0())]}); return true;}
- if(k==='do'){setTab(TAB.RITUAL); FS.got=[]; return fsPlan()?(FS.pid=CURP.id,fsOpen()):true;}
+ if(k==='do'){setTab(TAB.RITUAL); FS.got=[]; FS.hello=false; return fsPlan()?(FS.pid=CURP.id,fsOpen()):true;}
  if(k==='closed'){setTab(TAB.INTAKE); return true;}
  return false;}
 /* WHERE IT SITS. On the Story page the first spot that clears the lens, Talk,
@@ -189,6 +218,7 @@ function fsCss(){
   '.fst-sym{box-sizing:border-box;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--c);color:var(--c);background:transparent}',
   '.fst-sym svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
   '.fst-h{flex:1 1 0;min-width:0;margin:0;font-size:17px;font-weight:600;line-height:1.25;color:var(--ink)}',
+  '.fst-n{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;font-size:15px;color:var(--mid)}',
   '.fst-x{flex:0 0 auto;width:var(--tap);height:var(--tap);padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--mid);cursor:pointer}',
   '.fst-go{flex:1 1 100%;min-height:var(--tap);margin:0}',
   '.fst-sym:focus-visible,.fst-x:focus-visible,.fst-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',

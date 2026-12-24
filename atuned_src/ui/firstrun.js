@@ -236,5 +236,7 @@ function tutTry(){
  if(!TUT.armed)return;
  if(tutSeen()||(typeof showOnly==='function'&&showOnly())){ TUT.armed=false; return; }
  if(!tutBusy()){ TUT.armed=false; tutOpen(false); return; }
- if(++TUT.tries>100){ TUT.armed=false; return; }
+ /* THE DOOR DOES NOT SPEND THE MINUTE, 24 December: the count ran behind the sign
+    up card, so anybody who took a minute to make an account never saw this */
+ if(!(typeof LOGIN!=='undefined'&&LOGIN.open)&&++TUT.tries>100){ TUT.armed=false; return; }
  setTimeout(tutTry,600);}

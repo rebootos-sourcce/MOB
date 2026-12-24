@@ -144,7 +144,7 @@ async function page() {
     ok(c.n === 1 && c.btns === 2 && c.sym.length === 1, w + ': one card, one mark, one press and its cross');
     ok(c.goR.h >= 44 && c.xR.h >= 44 && c.xR.w >= 44 && c.sym.every(s => s.r.h >= 44), w + ': every press is 44 or more');
     ok(c.sym.every(s => s.tip && s.tip.length > 10 && s.tip !== s.nm && s.tab === 0 && s.fill === 'none'), w + ': the mark is a ring with its meaning on hover and focus: ' + J(c.sym.map(s => s.tip)));
-    ok(c.text === c.head + ' ' + c.go, w + ': a name and a press and no other words: ' + c.text);
+    ok(c.text.replace(/ \d+ points?(?= )/, '') === c.head + ' ' + c.go, w + ': a name, its points and a press and no other words: ' + c.text);
     ok(c.r.x >= 12 && c.r.x + c.r.w <= c.vw - 12 && c.r.y >= 12 && c.r.y + c.r.h <= c.vh - 12 && c.side <= c.vw, w + ': inside the window ' + J(c.r));
     ok(!c.hits, w + ': over nothing the Story page is asking for'); };
   const T = 'My boss shouted at me in front of everyone and I was furious and ashamed.';
@@ -152,9 +152,10 @@ async function page() {
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
     const shot = async (p, nm) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, nm + '-' + w + '.png') }); };
     g('WALK at ' + w); const p = await open(w, h);
-    ok(!await p.$('#fst'), 'a new person arrives to no card');
+    let c = await card(p); ok(c && c.head === 'Tell your first story' && c.go === 'Talk', 'the first screen says the one thing to do: ' + J(c && c.text));
+    if (c) { form(c, 'the first screen'); await shot(p, '0-landing'); }
     const s = await tell(p, T); ok(s.ok && s.saved, 'the story is kept');
-    let c = await card(p); ok(c && c.head === 'First story' && c.go === 'Release it', 'First story, and the release is next: ' + J(c && c.text));
+    c = await card(p); ok(c && c.head === 'First story' && c.go === 'Release it', 'First story, and the release is next: ' + J(c && c.text));
     if (!c) { await p.cx.close(); continue; }
     form(c, 'first story'); await shot(p, '1-first-story');
     ok(c.foc, 'the keyboard is on the card when nothing else had it');
@@ -196,10 +197,37 @@ async function page() {
     ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close();
   }
 
+  for (const [w, h] of [[1600, 1000], [390, 844]]) {
+    g('THE WALK OF 24 DECEMBER at ' + w + ': a typed story, the release mark, 25, Begin by hand, Done'); const p = await open(w, h);
+    await card(p); await p.click('#stkey'); await p.waitForTimeout(700); ok(!await p.$('#fst'), 'the first card goes as they start to type');
+    await p.fill('#hubline', T); await p.press('#hubline', 'Enter'); await p.waitForFunction(() => /My boss/.test(ST_TEXT), null, { timeout: 20000 }).catch(() => {});
+    await p.waitForTimeout(500);
+    const a = await p.evaluate(() => { hubTap('release'); const x = HUB.log.slice(-1)[0].line; hubTry('25'); return { x, ids: RUN.qrReady && RUN.qrReady.ids, text: RUN.qrReady && RUN.qrReady.text, y: HUB.log.slice(-1)[0].line }; });
+    ok(!/named nothing/.test(a.x) && /My boss shouted/.test(a.text || '') && /keep your story first/.test(a.y), 'the release is about the story just told, and says it will be kept: ' + J(a));
+    /* read slowly: past the ninety seconds a spoken yes has */
+    await p.evaluate(() => { HUB.armed.at -= 200000; }); await p.click('#relqrgo');
+    const k = await p.evaluate(() => ({ n: CURP.story.entries.length, going: !!(RUN.qrReady && RUN.qrReady.going) || RUN.phase, told: CURP.achieve.marks.some(x => x.k === 'mark:told' && x.at) }));
+    ok(k.n === 1 && k.told, 'Begin keeps the story and First story lands: ' + J(k));
+    await p.waitForFunction(() => rcptOf(CURP.id, false).length, null, { timeout: 60000 }).catch(() => {});
+    const r = await p.evaluate(() => { const L = rcptOf(CURP.id, false); return { n: L.length, tie: !!L[0] && L[0].entry === CURP.story.entries[0].t, rel: CURP.achieve.marks.some(x => x.k === 'mark:released' && x.at) }; });
+    ok(r.n === 1 && r.tie && r.rel, 'one receipt, naming that story, and First release: ' + J(r));
+    await p.evaluate(() => relClose()); const c = await card(p, 3000);
+    ok(c && c.head === 'First story, First release' && c.go === 'Pick one small act' && c.sym.length === 2, 'an ending that shows both and the next step: ' + J(c && c.text));
+    const pt = await p.evaluate(() => pointsRead(CURP, Date.now()).n); ok(c && pt > 1 && c.text.indexOf(pt + ' points') > 0, 'and the points the record holds: ' + pt);
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, '7-ending-' + w + '.png') });
+    ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close();
+  }
+  { g('ARRIVAL'); const p = await open(1600, 1000); await card(p); await p.click('#fstgo'); await p.waitForTimeout(600);
+    ok(await p.evaluate(() => !document.getElementById('fst') && (ST_LISTEN || ST_WANT_LISTEN || HUB.typing || !!document.getElementById('sttext'))), 'its press starts the talk, or opens the box where there is no microphone');
+    await p.cx.close(); }
+  { const p = await open(1600, 1000); await card(p); await p.click('#fstx'); await p.evaluate(() => { stRender(); setTab(TAB.RITUAL); setTab(TAB.STORY); }); await none(p, 'closed, it does not come back in the same visit');
+    const t = await p.evaluate(() => { LOGIN.open = true; TUT.armed = true; TUT.tries = 100; const st = window.setTimeout; window.setTimeout = () => 0; const seen = tutSeen; tutSeen = () => false; for (let i = 0; i < 5; i++) tutTry(); const r = { armed: TUT.armed, tries: TUT.tries }; window.setTimeout = st; tutSeen = seen; TUT.armed = false; LOGIN.open = false; return r; });
+    ok(t.armed && t.tries === 100, 'the sign up card does not spend the tutorial\'s minute: ' + J(t)); await p.cx.close(); }
+
   g('SILENCE');
   { const p = await open(1600, 1000, { reducedMotion: 'reduce' });
     await p.evaluate(() => { window.SET = STORE.set; STORE.set = function () { throw new Error('full'); }; });
-    const r = await tell(p, T); ok(r.saved === false, 'the browser refuses the story'); await none(p, 'and no achievement is shown');
+    const r = await tell(p, T); ok(r.saved === false, 'the browser refuses the story'); await p.waitForTimeout(1500); ok(await p.evaluate(() => { const e = document.querySelector('#fst .fst-h'); return !e || e.textContent !== 'First story'; }), 'and no achievement is shown');
     await p.evaluate(() => { STORE.set = window.SET; }); await p.evaluate(() => stCommit());
     const c = await card(p); ok(c && c.head === 'First story', 'kept on the second press, it is'); ok(c && /^0s/.test(c.tr), 'with no transition under reduced motion: ' + (c && c.tr));
     /* the next step is asked again at the press */
