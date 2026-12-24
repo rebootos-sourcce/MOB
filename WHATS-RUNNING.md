@@ -10,7 +10,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 
 **Problems, first because they can hurt the alpha**
 
-1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. Four fixes are being built.
+1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. Fixes are pushed and wait for a real talk, see the note below.
 2. **The CQ ring is slow to show on a Mac.** Chrome, Safari and Firefox, reported by a tester 24 December. Not fixed.
 3. **The night test run is red.** 47 jobs red and 104 green on 23 December. A shorter check still guards every publish. The main test now runs to its end (`2aa472974`): 2,574 checks passed and 76 failed on 24 December. We traced none of the 76 to work done since 22 December. Six are unmeasured, their page never opened because the machine was busy. Most still test the old Field, its glass tool bar, its three views and its folding left column. Each needs a yes or no: retire the check, or bring the control back. `node tests/functional.js` prints each by file and line.
 4. **The alpha quality check found 18 must fixes.** The team review of 24 December. None is fixed yet. The list is on the board.
@@ -37,6 +37,19 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 **At 100 percent:** site pages in the new design, CQ at full quality, Harmonic, release flow, content depth, talk test panel, Imprints show your sentence, Awareness reads shadow, names remembered, address renames.
 
 **Corrected on this pass:** Accounts said record sync was done. It is built and switched off on the server for the alpha, so that tick is gone.
+
+**CQ, your talk of 24 December: what went wrong and what is fixed.** Tested with a pretend model and microphone. How the real model words it, only a real talk can show.
+
+- "What's been going on with the apathy?" was our own line, built from your heaviest old feeling after a check refused the model's reply. Fixed: a refused reply becomes your own word and one question about it. Your notes are not used.
+- "I said anxious, not apathy" could be saved as "I said apathy not apathy". The browser put the word right and the page threw that away. Fixed: the right word goes into your story, and CQ is asked again.
+- "Tell me about where else it happens." was our own line too. Fixed: never said after a question, a complaint or a correction.
+- "What do you mean by that?" when you asked to go deeper. Fixed: CQ asks one layer down on the last thing you said.
+- CQ explaining itself. Fixed in the app: one short clause at most, then a question about you. The server half waits for a yes to merge (Reboot-OS #184).
+- "Get at" heard as "get up". Fixed: when the browser is unsure, CQ asks "Get up, or get at?"
+- Silence after you made a small sound. Fixed: the reply waits and is then said.
+- One server failure cut your later long turns short until a reload. Fixed.
+- Not found: where "beavers" and "being in the room" came from. Neither is in the app. Such a line is now held unless you said the words.
+- Not done: extra words after a command can still clear the question CQ just asked, and there is no screen yet that explains a bad talk.
 
 **Board note, 24 Dec. The CQ design, step by step (`docs/cq-hub/CQ-DESIGN-20261224.md` on the dev branch). Live means the publish run was green; not yet read on the site by eye.**
 

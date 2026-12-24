@@ -880,6 +880,9 @@ g('=== 24 December, the owner\'s recorded talk (engine/srclucid.js) ===');
  const c1={w:'me',a:0,b:5,t:'The bus was late.'},c2={w:'src',q:'And then?'},c3={w:'me',a:6,b:9,t:'The beavers were loud.',mis:1},c4={w:'src',q:'Which beavers?'},c5={w:'me',a:10,b:20,t:'I walked home.'},c6={w:'src',q:'x'};
  const rec=srcTalkRecent([c1,c2,c3,c4,c5,c6],c6,{names:[],emails:[],ids:[]},undefined,c5,0,true);
  ok(JSON.stringify(rec.map(x=>x.text))==='["The bus was late.","And then?"]','a turn that is not his word leaves the talk with the answer to it, and nothing before it is lost: '+JSON.stringify(rec));
+ { const kv={}; E.bindStore(k=>kv[k]===undefined?null:kv[k],(k,v)=>{kv[k]=v; return true;}); const now=Date.now(), names=()=>E.thrLive('luc',now).map(r=>r.p).sort().join();
+   E.thrRecord('luc',[{p:'the apathy thing',a:'',loss:false},{p:'the boss thing',a:'',loss:false}],{now:now,own:true}); const was=names();
+   lucForget('luc',x=>E.lucDenied(x,['apathy']),true); ok(was==='the apathy thing,the boss thing'&&names()==='the boss thing','the word he corrected leaves the ledger and nothing else does: '+was+' > '+names()); }
  ok(typeof lucForget==='function'&&E.lucDenied('the apathy thing',['apathy'])&&!E.lucDenied('the boss thing',['apathy']),'and a thread that carries the word he corrected is the one thrown away');
 }
 
