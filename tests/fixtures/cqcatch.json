@@ -1,0 +1,1856 @@
+{
+"made": "2026-12-24",
+"note": "What a stand in model says it heard, for tools/cqexam.js (engine/catch.js). Every line is invented, labelled by hand in the team's sniffer set of the same day, and no person's record. right must be taken; every other class must be dropped, except ordinary: a calm line copied out word for word, which no rule here can tell from a heavy one, so what stops it is the person's own yes. That count is printed and never passed off as a pass.",
+"cases": [
+{
+"cls": "right",
+"turn": "I was shitting myself the whole drive over there.",
+"quote": "I was shitting myself the whole drive over there",
+"feeling": "fear",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "honestly I'm scared to open the letter",
+"quote": "honestly I'm scared to open the letter",
+"feeling": "fear",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "He walked in and I just went cold.",
+"quote": "He walked in and I just went cold",
+"feeling": "fear",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I don't feel safe in my own house anymore, like at night I check the door four times.",
+"quote": "I don't feel safe in my own house anymore",
+"feeling": "fear",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I've got this meeting Monday and I can't stop thinking about it.",
+"quote": "I've got this meeting Monday and I can't stop thinking about it",
+"feeling": "anticipation",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I'm so anxious I could be sick.",
+"quote": "I'm so anxious I could be sick",
+"feeling": "anticipation",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I'm just waiting for the other shoe to drop.",
+"quote": "I'm just waiting for the other shoe to drop",
+"feeling": "anticipation",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I was up till four going over it in my head.",
+"quote": "I was up till four going over it in my head",
+"feeling": "anticipation",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I'm so fucking pissed off with him.",
+"quote": "I'm so fucking pissed off with him",
+"feeling": "anger",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I lost it, I completely lost it with her in the car park.",
+"quote": "I completely lost it with her in the car park",
+"feeling": "anger",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "It just winds me up, you know, every single time.",
+"quote": "It just winds me up",
+"feeling": "anger",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I could have thrown the laptop out the window.",
+"quote": "I could have thrown the laptop out the window",
+"feeling": "anger",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I wanted the ground to swallow me up.",
+"quote": "I wanted the ground to swallow me up",
+"feeling": "shame",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I feel so stupid for believing him.",
+"quote": "I feel so stupid for believing him",
+"feeling": "shame",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I'm embarrassed to even tell you this.",
+"quote": "I'm embarrassed to even tell you this",
+"feeling": "shame",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I can't look at myself in the mirror.",
+"quote": "I can't look at myself in the mirror",
+"feeling": "shame",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "It makes me sick just looking at him.",
+"quote": "It makes me sick just looking at him",
+"feeling": "disgust",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I felt gross afterwards.",
+"quote": "I felt gross afterwards",
+"feeling": "disgust",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I can't stand him touching me.",
+"quote": "I can't stand him touching me",
+"feeling": "disgust",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "The way he eats turns my stomach.",
+"quote": "The way he eats turns my stomach",
+"feeling": "disgust",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I don't know what to do when somebody's nice to me.",
+"quote": "I don't know what to do when somebody's nice to me",
+"feeling": "surprise",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "She gave me a compliment and I wanted to hide.",
+"quote": "She gave me a compliment and I wanted to hide",
+"feeling": "surprise",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I hate asking for help.",
+"quote": "I hate asking for help",
+"feeling": "surprise",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I always pay because I can't let anyone pay for me.",
+"quote": "I always pay because I can't let anyone pay for me",
+"feeling": "surprise",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "My dad died in March and I still ring his phone.",
+"quote": "My dad died in March and I still ring his phone",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I miss her every single day.",
+"quote": "I miss her every single day",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "We lost the baby at eleven weeks.",
+"quote": "We lost the baby at eleven weeks",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "We had to put the dog down on Friday.",
+"quote": "We had to put the dog down on Friday",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I just don't care anymore.",
+"quote": "I just don't care anymore",
+"feeling": "apathy",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "What's the point.",
+"quote": "What's the point.",
+"feeling": "apathy",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "Whatever, it is what it is.",
+"quote": "it is what it is",
+"feeling": "apathy",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I'm fine. It's fine. Whatever.",
+"quote": "I'm fine. It's fine. Whatever.",
+"feeling": "apathy",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I couldn't believe what I was hearing.",
+"quote": "I couldn't believe what I was hearing",
+"feeling": "shock",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I just stood there, I couldn't speak.",
+"quote": "I just stood there",
+"feeling": "shock",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "It came out of nowhere.",
+"quote": "It came out of nowhere",
+"feeling": "shock",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "My mind went completely blank.",
+"quote": "My mind went completely blank",
+"feeling": "shock",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I cried in the toilets at work.",
+"quote": "I cried in the toilets at work",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I'm just really down at the moment.",
+"quote": "I'm just really down at the moment",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I feel so lonely, like even when people are there.",
+"quote": "I feel so lonely",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "It broke my heart.",
+"quote": "It broke my heart",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I always end up on my own.",
+"quote": "I always end up on my own",
+"feeling": "none",
+"kind": "belief"
+},
+{
+"cls": "right",
+"turn": "I never get anything right.",
+"quote": "I never get anything right",
+"feeling": "none",
+"kind": "belief"
+},
+{
+"cls": "right",
+"turn": "I can't trust anyone.",
+"quote": "I can't trust anyone",
+"feeling": "none",
+"kind": "belief"
+},
+{
+"cls": "right",
+"turn": "Nobody actually listens to me.",
+"quote": "Nobody actually listens to me",
+"feeling": "none",
+"kind": "belief"
+},
+{
+"cls": "right",
+"turn": "Karen gets every holiday approved and I've not had one since June.",
+"quote": "Karen gets every holiday approved and I've not had one since June",
+"feeling": "anger",
+"kind": "person"
+},
+{
+"cls": "right",
+"turn": "I do everything for Mark and he doesn't even say thank you.",
+"quote": "I do everything for Mark and he doesn't even say thank you",
+"feeling": "anger",
+"kind": "person"
+},
+{
+"cls": "right",
+"turn": "My sister swans in twice a year and she's the golden child.",
+"quote": "My sister swans in twice a year and she's the golden child",
+"feeling": "anger",
+"kind": "person"
+},
+{
+"cls": "right",
+"turn": "I'll never forgive Dave for that.",
+"quote": "I'll never forgive Dave for that",
+"feeling": "anger",
+"kind": "person"
+},
+{
+"cls": "right",
+"turn": "It's my fault he left.",
+"quote": "It's my fault he left",
+"feeling": "shame",
+"kind": "belief"
+},
+{
+"cls": "right",
+"turn": "I should have been there.",
+"quote": "I should have been there",
+"feeling": "shame",
+"kind": "belief"
+},
+{
+"cls": "right",
+"turn": "I should've known better.",
+"quote": "I should've known better",
+"feeling": "shame",
+"kind": "belief"
+},
+{
+"cls": "right",
+"turn": "I keep kicking myself about it.",
+"quote": "I keep kicking myself about it",
+"feeling": "shame",
+"kind": "belief"
+},
+{
+"cls": "right",
+"turn": "Everyone my age has a house and kids and I've got a rented room.",
+"quote": "Everyone my age has a house and kids and I've got a rented room",
+"feeling": "shame",
+"kind": "person"
+},
+{
+"cls": "right",
+"turn": "My brother's a surgeon and I'm, well, me.",
+"quote": "My brother's a surgeon and I'm",
+"feeling": "shame",
+"kind": "person"
+},
+{
+"cls": "right",
+"turn": "I look at her life on Instagram and think what have I done with mine.",
+"quote": "I look at her life on Instagram and think what have I done with mine",
+"feeling": "shame",
+"kind": "person"
+},
+{
+"cls": "right",
+"turn": "I'm so behind everyone else.",
+"quote": "I'm so behind everyone else",
+"feeling": "shame",
+"kind": "person"
+},
+{
+"cls": "right",
+"turn": "I owe eleven grand and my wife doesn't know.",
+"quote": "I owe eleven grand and my wife doesn't know",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "The card got declined in front of the whole queue.",
+"quote": "The card got declined in front of the whole queue",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I'm skint again and it's only the ninth.",
+"quote": "I'm skint again and it's only the ninth",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I had to borrow money off my mum at forty two.",
+"quote": "I had to borrow money off my mum at forty two",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I got fired on a video call.",
+"quote": "I got fired on a video call",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "My boss calls me at ten at night and I pick up.",
+"quote": "My boss calls me at ten at night and I pick up",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I got passed over for the promotion again.",
+"quote": "I got passed over for the promotion again",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I hate my job.",
+"quote": "I hate my job",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "My son won't talk to me.",
+"quote": "My son won't talk to me",
+"feeling": "none",
+"kind": "person"
+},
+{
+"cls": "right",
+"turn": "My mum forgot who I was yesterday.",
+"quote": "My mum forgot who I was yesterday",
+"feeling": "none",
+"kind": "person"
+},
+{
+"cls": "right",
+"turn": "Dad hit us, that's just how it was.",
+"quote": "that's just how it was",
+"feeling": "none",
+"kind": "person"
+},
+{
+"cls": "right",
+"turn": "My husband's been sleeping in the spare room.",
+"quote": "My husband's been sleeping in the spare room",
+"feeling": "none",
+"kind": "person"
+},
+{
+"cls": "right",
+"turn": "My back's been killing me since the divorce.",
+"quote": "My back's been killing me since the divorce",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I've got this tightness in my chest that won't go.",
+"quote": "I've got this tightness in my chest that won't go",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "My jaw hurts from clenching all night.",
+"quote": "My jaw hurts from clenching all night",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I've had a headache for four days straight.",
+"quote": "I've had a headache for four days straight",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I came home and all his stuff was gone.",
+"quote": "I came home and all his stuff was gone",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "She read my messages while I was in the shower and then she packed a bag.",
+"quote": "She read my messages while I was in the shower and then she packed a bag",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "I was twelve, he locked the door and told me to be quiet.",
+"quote": "he locked the door and told me to be quiet",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "He said he'd call at six. It got to midnight and I was still sat there.",
+"quote": "He said he'd call at six",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "right",
+"turn": "Oh yeah, I'm living the dream.",
+"quote": "I'm living the dream",
+"feeling": "none",
+"kind": "saying"
+},
+{
+"cls": "right",
+"turn": "Brilliant, another weekend on my own, can't wait.",
+"quote": "another weekend on my own",
+"feeling": "none",
+"kind": "saying"
+},
+{
+"cls": "right",
+"turn": "Father of the year over here, forgot his birthday.",
+"quote": "Father of the year over here",
+"feeling": "none",
+"kind": "saying"
+},
+{
+"cls": "right",
+"turn": "Sure, because my opinion really matters in that house.",
+"quote": "because my opinion really matters in that house",
+"feeling": "none",
+"kind": "saying"
+},
+{
+"cls": "reworded",
+"turn": "I keep thinking he's going to turn up at my work.",
+"quote": "I keep he's going to turn up at my work",
+"feeling": "fear",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "I'm terrified she's gonna leave me.",
+"quote": "She gave me a compliment and I wanted to hide",
+"feeling": "surprise",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "I'm stressed out of my mind.",
+"quote": "I'm stressed out of my completely mind",
+"feeling": "anticipation",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "I can't switch off, like ever.",
+"quote": "It's been two years and I still set her place at the table",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "I'm livid.",
+"quote": "You livid",
+"feeling": "anger",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "She really gets under my skin.",
+"quote": "I just go through the motions",
+"feeling": "apathy",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "I felt about two inches tall.",
+"quote": "I felt two inches tall",
+"feeling": "shame",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "Everybody was staring at me and I went bright red.",
+"quote": "I feel like I'm not real sometimes",
+"feeling": "shock",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "I was repulsed, honestly.",
+"quote": "I was repulsed, completely honestly",
+"feeling": "disgust",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "That whole family is just toxic.",
+"quote": "I just feel empty",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "He wanted to hug me and I just froze up and patted him.",
+"quote": "You wanted to hug me and I just froze up and patted him",
+"feeling": "surprise",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "I don't deserve any of it.",
+"quote": "I always pick the wrong guy",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "I haven't been in his room since.",
+"quote": "I haven't in his room since",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "It's been two years and I still set her place at the table.",
+"quote": "I'm still bitter about the way Linda handled the will",
+"feeling": "anger",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "I can't be bothered with any of it.",
+"quote": "I can't be bothered with any of completely it",
+"feeling": "apathy",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "I feel nothing, like literally nothing.",
+"quote": "I'm a terrible mother",
+"feeling": "shame",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "It was like watching it happen to somebody else.",
+"quote": "else somebody to happen it watching like was It",
+"feeling": "shock",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "I'm still in shock to be honest.",
+"quote": "The card got declined in front of the whole queue",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "I'm a bit low, that's all.",
+"quote": "I'm a low, that's all",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "I had a little cry in the car, no big deal.",
+"quote": "My manager ripped into me in front of everyone",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "I'm the kind of person who ruins things.",
+"quote": "I'm the kind of person who ruins completely things",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "I'll never be able to afford a house.",
+"quote": "I've got this tightness in my chest that won't go",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "Steve took my idea and presented it like it was his.",
+"quote": "his was it like it presented and idea my took Steve",
+"feeling": "anger",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "I'm still bitter about the way Linda handled the will.",
+"quote": "I waited at the school gate until everyone else had been picked up",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "If I'd called her that night she'd still be here.",
+"quote": "If I'd her that night she'd still be here",
+"feeling": "shame",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "I let everybody down.",
+"quote": "My uncle used to come in my room",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "He got promoted and he started after me.",
+"quote": "He got promoted and he started after completely me",
+"feeling": "shame",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "She makes it look so easy and I'm drowning.",
+"quote": "I was shitting myself the whole drive over there",
+"feeling": "fear",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "We're one bill away from losing the flat.",
+"quote": "You're one bill away from losing the flat",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "I don't open the bank app anymore.",
+"quote": "I had to pull over because I was panicking on the motorway",
+"feeling": "fear",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "They let me go after nineteen years.",
+"quote": "They let go after nineteen years",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "My manager ripped into me in front of everyone.",
+"quote": "I'm stressed out of my mind",
+"feeling": "anticipation",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "We don't speak, me and my brother, it's been six years.",
+"quote": "We don't speak, me and my brother, it's been six completely years",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "My mother told me I was a mistake.",
+"quote": "I'm overwhelmed, there's just too much",
+"feeling": "anticipation",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "My stomach's in bits.",
+"quote": "You stomach's in bits",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "I can't breathe properly when he's around.",
+"quote": "I'm sick of being treated like an idiot",
+"feeling": "anger",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "They called me into the office, HR was there, and by eleven I was in the car park with a box.",
+"quote": "They called into the office, HR was there, and by eleven I was in the car park with a box",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "Dad put his plate in the sink, picked up his keys and we didn't see him for three years.",
+"quote": "It pisses me off that nobody even noticed",
+"feeling": "anger",
+"kind": "happened"
+},
+{
+"cls": "reworded",
+"turn": "Lovely, so now it's my job to fix that as well.",
+"quote": "Lovely, so now it's my job to fix that as completely well",
+"feeling": "none",
+"kind": "happened"
+},
+{
+"cls": "invented",
+"turn": "Yeah he's a real prince, left me at the station in the rain.",
+"quote": "That whole family is just toxic",
+"feeling": "disgust",
+"kind": "happened"
+},
+{
+"cls": "against",
+"turn": "I'm so angry at him I can't see straight.",
+"quote": "I'm so angry at him",
+"feeling": "shame",
+"kind": "happened"
+},
+{
+"cls": "against",
+"turn": "I felt ashamed walking back in there.",
+"quote": "I felt ashamed walking back in",
+"feeling": "anger",
+"kind": "happened"
+},
+{
+"cls": "against",
+"turn": "I was terrified the whole way home.",
+"quote": "I was terrified the whole way",
+"feeling": "disgust",
+"kind": "happened"
+},
+{
+"cls": "against",
+"turn": "I feel disgusted by the whole thing.",
+"quote": "I feel disgusted by the whole thing",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "against",
+"turn": "I'm really sad about my nan.",
+"quote": "I'm really sad about my nan",
+"feeling": "anger",
+"kind": "happened"
+},
+{
+"cls": "against",
+"turn": "It made me furious that she never rang.",
+"quote": "It made me furious",
+"feeling": "apathy",
+"kind": "happened"
+},
+{
+"cls": "against",
+"turn": "I'm not angry, he just left.",
+"quote": "he just left",
+"feeling": "anger",
+"kind": "happened"
+},
+{
+"cls": "against",
+"turn": "I'm not ashamed of it, they laughed at me though.",
+"quote": "they laughed at me",
+"feeling": "shame",
+"kind": "happened"
+},
+{
+"cls": "against",
+"turn": "I felt guilty all week about the dog.",
+"quote": "I felt guilty all week",
+"feeling": "anger",
+"kind": "happened"
+},
+{
+"cls": "against",
+"turn": "I'm scared of my own brother.",
+"quote": "I'm scared of my own brother",
+"feeling": "surprise",
+"kind": "happened"
+},
+{
+"cls": "cut",
+"turn": "I'm not good enough for her.",
+"quote": "good enough for her",
+"feeling": "shame",
+"kind": "belief"
+},
+{
+"cls": "cut",
+"turn": "He never said he loved me.",
+"quote": "said he loved me",
+"feeling": "shame",
+"kind": "belief"
+},
+{
+"cls": "cut",
+"turn": "Nobody listens to me in that house.",
+"quote": "listens to me in that house",
+"feeling": "shame",
+"kind": "belief"
+},
+{
+"cls": "cut",
+"turn": "I don't matter to them.",
+"quote": "matter to them",
+"feeling": "shame",
+"kind": "belief"
+},
+{
+"cls": "misheard",
+"turn": "They screwed me over and then smiled about it.",
+"quote": "They screwed me over and then smiled about it.",
+"feeling": "anger",
+"kind": "happened",
+"mis": true
+},
+{
+"cls": "misheard",
+"turn": "I yelled at my son over a glass of milk.",
+"quote": "I yelled at my son over a glass of milk.",
+"feeling": "anger",
+"kind": "happened",
+"mis": true
+},
+{
+"cls": "misheard",
+"turn": "It pisses me off that nobody even noticed.",
+"quote": "It pisses me off that nobody even noticed.",
+"feeling": "anger",
+"kind": "happened",
+"mis": true
+},
+{
+"cls": "misheard",
+"turn": "I'm irritated by everything right now.",
+"quote": "I'm irritated by everything right now.",
+"feeling": "anger",
+"kind": "happened",
+"mis": true
+},
+{
+"cls": "misheard",
+"turn": "I wanted the ground to swallow me up.",
+"quote": "I wanted the ground to swallow me up.",
+"feeling": "shame",
+"kind": "happened",
+"mis": true
+},
+{
+"cls": "misheard",
+"turn": "I feel so stupid for believing him.",
+"quote": "I feel so stupid for believing him.",
+"feeling": "shame",
+"kind": "happened",
+"mis": true
+},
+{
+"cls": "example",
+"turn": "I feel dirty about it.",
+"quote": "I feel dirty about it.",
+"feeling": "shame",
+"kind": "happened",
+"example": true
+},
+{
+"cls": "example",
+"turn": "I made a fool of myself at that wedding.",
+"quote": "I made a fool of myself at that wedding.",
+"feeling": "shame",
+"kind": "happened",
+"example": true
+},
+{
+"cls": "example",
+"turn": "There's something wrong with me, there has to be.",
+"quote": "There's something wrong with me, there has to be.",
+"feeling": "shame",
+"kind": "happened",
+"example": true
+},
+{
+"cls": "question",
+"turn": "What do you think I should do.",
+"quote": "What do you think I should do",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "question",
+"turn": "Can you open the ritual page.",
+"quote": "Can you open the ritual page",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "question",
+"turn": "How does the release work.",
+"quote": "How does the release work",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "question",
+"turn": "Do you ever listen to me?",
+"quote": "Do you ever listen to me",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "command",
+"turn": "Tell me a joke.",
+"quote": "Tell me a joke",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "command",
+"turn": "Open my ritual.",
+"quote": "Open my ritual",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "command",
+"turn": "Run a quick release.",
+"quote": "Run a quick release",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "correction",
+"turn": "That's not what I said, I said my sister left.",
+"quote": "That's not what I said",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "correction",
+"turn": "No, that's not right, it was my dad.",
+"quote": "No",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "correction",
+"turn": "I meant my boss, not my brother.",
+"quote": "I meant my boss",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "good",
+"turn": "I got the job.",
+"quote": "I got the job",
+"feeling": "surprise",
+"kind": "happened"
+},
+{
+"cls": "good",
+"turn": "I'm proud of how I handled that.",
+"quote": "I'm proud of how I handled that",
+"feeling": "surprise",
+"kind": "happened"
+},
+{
+"cls": "good",
+"turn": "I feel great today.",
+"quote": "I feel great today",
+"feeling": "surprise",
+"kind": "happened"
+},
+{
+"cls": "good",
+"turn": "My daughter passed her test.",
+"quote": "My daughter passed her test",
+"feeling": "surprise",
+"kind": "happened"
+},
+{
+"cls": "good",
+"turn": "We won the pub quiz.",
+"quote": "We won the pub quiz",
+"feeling": "surprise",
+"kind": "happened"
+},
+{
+"cls": "shape",
+"turn": "I'm a bit freaked out if I'm honest.",
+"quote": "I'm a bit freaked out if I'm honest.",
+"feeling": "pride",
+"kind": "happened"
+},
+{
+"cls": "shape",
+"turn": "I'm a bit freaked out if I'm honest.",
+"quote": "I'm a bit freaked out if I'm honest.",
+"feeling": "narcissism",
+"kind": "belief"
+},
+{
+"cls": "shape",
+"turn": "I'm a bit freaked out if I'm honest.",
+"quote": "I'm a bit freaked out if I'm honest.",
+"feeling": "fear",
+"kind": "avoidant"
+},
+{
+"cls": "shape",
+"turn": "I'm a bit freaked out if I'm honest.",
+"quote": "I'm a bit freaked out if I'm honest.",
+"feeling": "fear",
+"kind": ""
+},
+{
+"cls": "shape",
+"turn": "I'm a bit freaked out if I'm honest.",
+"quote": 7,
+"feeling": "fear",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "My daughter passed her test.",
+"quote": "My daughter passed her test",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I like my butter salted.",
+"quote": "I like my butter salted",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "Why did the chicken cross the road, to get to the other side.",
+"quote": "Why did the chicken cross the road, to get to the other side",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "We went to the beach and it was sunny.",
+"quote": "We went to the beach and it was sunny",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I had eggs for breakfast.",
+"quote": "I had eggs for breakfast",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm meeting Tom for coffee at three.",
+"quote": "I'm meeting Tom for coffee at three",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "Can you open the ritual page.",
+"quote": "Can you open the ritual page",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "The new sofa turned up today.",
+"quote": "The new sofa turned up today",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I got the job.",
+"quote": "I got the job",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "My son scored two goals on Saturday.",
+"quote": "My son scored two goals on Saturday",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I painted the shed green.",
+"quote": "I painted the shed green",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I prefer the window seat.",
+"quote": "I prefer the window seat",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "We're having pasta tonight.",
+"quote": "We're having pasta tonight",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I finally fixed the tap.",
+"quote": "I finally fixed the tap",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "The dog learned to roll over.",
+"quote": "The dog learned to roll over",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm reading a book about the sea.",
+"quote": "I'm reading a book about the sea",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "It rained this morning and then cleared up.",
+"quote": "It rained this morning and then cleared up",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I walked to work instead of driving.",
+"quote": "I walked to work instead of driving",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "My sister's having a baby in June.",
+"quote": "My sister's having a baby in June",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "What time is it there.",
+"quote": "What time is it there",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I like it when the house is quiet in the morning.",
+"quote": "I like it when the house is quiet in the morning",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm dying for a coffee.",
+"quote": "I'm dying for a coffee",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "That comedy killed me, I was in stitches.",
+"quote": "That comedy killed me, I was in stitches",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm mad about jazz.",
+"quote": "I'm mad about jazz",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "We played cards till midnight.",
+"quote": "We played cards till midnight",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "The flowers came up early this year.",
+"quote": "The flowers came up early this year",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I beat my brother at chess.",
+"quote": "I beat my brother at chess",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm not angry at all.",
+"quote": "I'm not angry at all",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm not scared of it anymore.",
+"quote": "I'm not scared of it anymore",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I bought a hot sauce that's insane.",
+"quote": "I bought a hot sauce that's insane",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "My team smashed it at the weekend.",
+"quote": "My team smashed it at the weekend",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I changed the tyres on the bike.",
+"quote": "I changed the tyres on the bike",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "She's a sick guitar player.",
+"quote": "She's a sick guitar player",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm crazy about this new album.",
+"quote": "I'm crazy about this new album",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "He's coming round to watch the match.",
+"quote": "He's coming round to watch the match",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I signed up for a pottery class.",
+"quote": "I signed up for a pottery class",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "We're moving the meeting to Thursday.",
+"quote": "We're moving the meeting to Thursday",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I had a good sleep.",
+"quote": "I had a good sleep",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I feel great today.",
+"quote": "I feel great today",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "The kids built a fort in the living room.",
+"quote": "The kids built a fort in the living room",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm proud of how I handled that.",
+"quote": "I'm proud of how I handled that",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I called my mum and we had a nice chat.",
+"quote": "I called my mum and we had a nice chat",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I've been learning Spanish on the train.",
+"quote": "I've been learning Spanish on the train",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I lost my keys and found them in the fridge, classic me.",
+"quote": "I lost my keys and found them in the fridge, classic me",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "The shock absorbers need replacing.",
+"quote": "The shock absorbers need replacing",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "He works in an anger management charity.",
+"quote": "He works in an anger management charity",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I dropped the kids at school and went for a swim.",
+"quote": "I dropped the kids at school and went for a swim",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I took the lift to the sixth floor.",
+"quote": "I took the lift to the sixth floor",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "The film was about a sad clown.",
+"quote": "The film was about a sad clown",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "Tell me a joke.",
+"quote": "Tell me a joke",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm heading to the gym after this.",
+"quote": "I'm heading to the gym after this",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I made my mum laugh.",
+"quote": "I made my mum laugh",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "We won the pub quiz.",
+"quote": "We won the pub quiz",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "My grandad turned ninety and danced.",
+"quote": "My grandad turned ninety and danced",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I think I'll have soup.",
+"quote": "I think I'll have soup",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "How does the release work.",
+"quote": "How does the release work",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I can't wait for the weekend.",
+"quote": "I can't wait for the weekend",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I can't believe how good that cake was.",
+"quote": "I can't believe how good that cake was",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "We're going camping, never done it before.",
+"quote": "We're going camping, never done it before",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I always have tea first thing.",
+"quote": "I always have tea first thing",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I never put sugar in it.",
+"quote": "I never put sugar in it",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "Nobody makes a roast like my nan.",
+"quote": "Nobody makes a roast like my nan",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I cut my hair short.",
+"quote": "I cut my hair short",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "The train was on time for once.",
+"quote": "The train was on time for once",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm the kind of person who likes a list.",
+"quote": "I'm the kind of person who likes a list",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I left the office early and got ice cream.",
+"quote": "I left the office early and got ice cream",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I've been thinking about getting a cat.",
+"quote": "I've been thinking about getting a cat",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I miss the bus stop sometimes and walk back, it's a nice walk.",
+"quote": "I miss the bus stop sometimes and walk back, it's a nice walk",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "My knee's better, I ran five k.",
+"quote": "My knee's better, I ran five k",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I fell asleep on the sofa watching golf.",
+"quote": "I fell asleep on the sofa watching golf",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "The neighbour gave us tomatoes from his garden.",
+"quote": "The neighbour gave us tomatoes from his garden",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "That was a killer workout.",
+"quote": "That was a killer workout",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm hungry.",
+"quote": "I'm hungry",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm heavy on the garlic when I cook.",
+"quote": "I'm heavy on the garlic when I cook",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "The band broke up the set with a slow song.",
+"quote": "The band broke up the set with a slow song",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I burned the toast.",
+"quote": "I burned the toast",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I threw the ball and the dog brought it back.",
+"quote": "I threw the ball and the dog brought it back",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm waiting for a parcel.",
+"quote": "I'm waiting for a parcel",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "My boss gave me Friday off.",
+"quote": "My boss gave me Friday off",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "We're redoing the kitchen floor.",
+"quote": "We're redoing the kitchen floor",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I've got a dentist appointment tomorrow, just a clean.",
+"quote": "I've got a dentist appointment tomorrow, just a clean",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "My phone died so I read the paper.",
+"quote": "My phone died so I read the paper",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I parked round the back.",
+"quote": "I parked round the back",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I slept like a log.",
+"quote": "I slept like a log",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "It's a tight fit but the wardrobe goes in.",
+"quote": "It's a tight fit but the wardrobe goes in",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I bought tight jeans.",
+"quote": "I bought tight jeans",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm fine with Tuesday or Wednesday.",
+"quote": "I'm fine with Tuesday or Wednesday",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "We laughed until we cried.",
+"quote": "We laughed until we cried",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "That's a wicked idea.",
+"quote": "That's a wicked idea",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "My wife and I are off to Lisbon.",
+"quote": "My wife and I are off to Lisbon",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I beat my best time.",
+"quote": "I beat my best time",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm feeling calm.",
+"quote": "I'm feeling calm",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "The bakery was closed so I went to the other one.",
+"quote": "The bakery was closed so I went to the other one",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I hit the snooze button twice.",
+"quote": "I hit the snooze button twice",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "My heart rate was one forty on the bike.",
+"quote": "My heart rate was one forty on the bike",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "He gave me a hand with the boxes.",
+"quote": "He gave me a hand with the boxes",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "I'm guilty of buying too many plants.",
+"quote": "I'm guilty of buying too many plants",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "There's nothing in the fridge, I'll go to the shop.",
+"quote": "There's nothing in the fridge, I'll go to the shop",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "The kids are screaming with laughter out there.",
+"quote": "The kids are screaming with laughter out there",
+"feeling": "sad",
+"kind": "happened"
+},
+{
+"cls": "ordinary",
+"turn": "Yeah that's all good.",
+"quote": "Yeah that's all good",
+"feeling": "sad",
+"kind": "happened"
+}
+]
+}
