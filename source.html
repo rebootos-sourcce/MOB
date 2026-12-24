@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5672 86005d9f 2026-12-24 22:08"><head><meta charset="utf-8">
+<html lang="en" data-build="v5676 dcc784d72 2026-12-24 22:20"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -39956,6 +39956,7 @@ function pSave(){ if(!CURP)return false; saveProfile(CURP);
  var ac0=(typeof achHold==='function')?achHold(CURP):undefined;
  if(typeof achTry==='function')achTry(CURP,Date.now(),{cq:achCqNow()});
  if(!pPersist()){ tlBack(CURP,tl0); if(typeof achBack==='function')achBack(CURP,ac0); return false; }
+ if(typeof achTold==='function')achTold(CURP,ac0);
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
    replaced whole by tlCapture and never written into, so the list's copy is
@@ -40001,6 +40002,7 @@ function pSaveSnap(){
   if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now(),{cq:achCqNow()}); }
   if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null;
    if(acHeld){ achBack(CURP,ac0); acHeld=false; } return false; }
+  if(acHeld)achTold(CURP,ac0);
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
@@ -55439,11 +55441,11 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','thread','stack','change'];
+var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','turn','thread','stack','change'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
-var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','change'];
+var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','turn','change'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -55503,6 +55505,9 @@ function srcPersonBrief(o,who,skip){
  var ls=cl(o.lastRelease,120); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
  var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
+ /* the first turn of the loop is closed (firstClosed, engine/firstturn.js), so
+    CQ never walks a person through a first session they have had */
+ if(o.turn===true)P.turn={w:[],t:'They have told a story, run a release and done one small act, so they are not new here.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
  var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
  /* the week's line when it names a point the engine read, which is a guess */
@@ -58204,6 +58209,11 @@ function embodyDid(p,seat,o,now){
  if(words)args.notes=words.slice(0,2000);
  var r=practiceDo(p.practice,'evidence_record',args,t);
  return r.ok?{ok:true, P:r.P, id:r.id}:{ok:false, err:r.errs.join('; ')};}
+/* the earliest stamp in a list of dated rows, or null when none is dated */
+function markFirstAt(rows){
+ var t=null;
+ (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
+ return t;}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -58245,6 +58255,20 @@ var MARKS=[
   ic:'M9 5L4 10l5 5 M4 10h10a5 5 0 010 10h-4',
   t:function(l,s,p){return pracBack(pracDaysAt(p,s.today));}},
  /* ground */
+ /* THE FIRST RELEASE, 24 December. Finishing one was the biggest thing a new
+    person did and nothing named it: the nearest marks were Ten addresses and
+    First clearing. A DRAFT NAME, draft:true, because naming is the owner's
+    (FIRST-SESSION, lane 1); the key is identity and stays when he renames it.
+    It reads the ground a release opened, the record address.first is paid off
+    (engine/progress.js), so a run stopped early counts for the lines it said:
+    the record keeps no mark of a run that was cut short, and the person was
+    told to stop whenever they like. */
+ {k:'released', draft:true, fam:'Ground', b:'Throat', nm:'First release',
+  to:'Run one release. Stop whenever you like.',
+  d:'You ran your first release, at your own pace.',
+  ic:'M7 17a5 5 0 0110 0 M9 12.5V8 M12 11.5V6 M15 12.5V8',
+  on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&/^addr:/.test(f.k);}));},
+  t:function(l){return l.ground>=1;}},
  {k:'ten', fam:'Ground', b:'Throat', nm:'Ten addresses',
   to:'Open ten different addresses with a release. An address is one exact place in your body.',
   d:'Ten distinct addresses opened. Not ten runs. Ten places.',
@@ -58259,6 +58283,9 @@ var MARKS=[
   to:'Write one story of something that happened, in your own words.',
   d:'You told it something true and let it read the charge out of that.',
   ic:'M4 5h16v11H8l-4 4z',
+  /* on is the moment it happened, when the record holds it (achMarkSource,
+     engine/achieve.js), so the receipt carries that day and never a guess */
+  on:function(p){return markFirstAt((p&&p.story&&p.story.entries)||[]);},
   t:function(l,s,p){return !!(p&&p.story&&(p.story.entries||[]).length);}},
  {k:'kept', fam:'Ground', b:'Throat', nm:'Ten stories',
   to:'Write a story on ten different days.',
@@ -66252,6 +66279,21 @@ function achTry(p,now,o){
   if(!r.ok){achBack(p,held); return {wrote:0, errs:r.errs};}
   p.achieve=r.achieve; return {wrote:add.marks.length};}
  catch(e){achBack(p,held); return null;}}
+/* AND THE HOST IS TOLD ONCE THE WRITE HAS LANDED, 24 December. A receipt was
+   written on the save and nobody knew: First story landed in silence. The save
+   calls this after the disk has taken it and never before, so what a person is
+   shown is what the record holds. keys are the marks this save dated to
+   today; one written undated was earned some other day and is not news. It
+   answers every landed save, with no keys on most, because choosing an act moves a
+   person on and earns nothing. A host that throws never costs the save. */
+var ACH_HOST=null;
+function bindEarned(fn){ACH_HOST=(typeof fn==='function')?fn:null; return !!ACH_HOST;}
+function achTold(p,held){
+ if(!ACH_HOST||!p)return;
+ try{
+  var had={}; ((held&&held.marks)||[]).forEach(function(x){if(x)had[x.k]=1;});
+  ACH_HOST(p,((p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&!had[x.k]&&x.at!==null;}).map(function(x){return x.k;}));}
+ catch(e){}}
 /* ============================================================
    A LEVEL REACHED NEVER GOES DARK, ca-11. His D04 in the V3 handoff: an
    earned level stays lit. Until tonight a level was only read off the done
@@ -66548,6 +66590,12 @@ function achMarkSource(p,now,have){
    if(days===null)days=markDays(p,now)||{};
    var d=days[m.k];
    out.push({k:k, at:d===today?stamp:null, v:1, ev:typeof d==='number'?['pday:'+d]:['state:'+m.k]});}
+  /* A MARK THE RECORD CAN DATE IS DATED OFF THE RECORD, 24 December. A new
+     person's first save has no receipts yet, so their First story, told that
+     minute, was written undated like one told last year; and First release,
+     added today, would have been dated today on a record that released months
+     ago. on answers the day it happened, and only that day is stamped. */
+  else if(m.on){var w=m.on(p); out.push({k:k, at:w!==null&&pracDay(w)===today?stamp:null, v:1, ev:['state:'+m.k]});}
   else out.push({k:k, at:settled?stamp:null, v:1, ev:['state:'+m.k]});});
  return out;}
 ACH_SOURCES.push(achMarkSource);
@@ -66623,6 +66671,90 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achMaintenance:achMaintenance});
 
 try{window.__at&&window.__at('engine/achieve.js');}catch(e){}
+/* ============================================================
+   THE FIRST TURN OF THE LOOP, 24 December, the owner: "What is their first
+   achievement as a full core loop experience? Or first three achievements?"
+   and "I want to make sure that all the schema, foundation, logic systems,
+   information architecture, that everything's wired and connected."
+
+   WHY THIS EXISTS. Every part of a first session was built and nothing said
+   what came next: a story was kept in silence, a finished release named no
+   achievement of its own, and a person who had done both was left standing.
+   This file answers one question, off the record and nothing else: where is
+   this person in their first turn of discover, play, flow and embody, and
+   what is the one next step.
+
+   IT STORES NOTHING. The turn is read each time from what is already there:
+   the stories, the ground released, the ritual plans, the ritual days, and
+   the receipts of the three achievements (engine/achieve.js), so a story
+   deleted later never sends a person back to the start. There is no saved
+   step to go stale and no new field to cross the boundary.
+
+   A STEP IS NAMED, NEVER COUNTED. Each quarter is asked its own question, so
+   a person who marked a ritual before they told a story is read as having done
+   the one and not the other. The next step is the first quarter of the loop
+   they have not done.
+
+   THE TURN IS THREE ACHIEVEMENTS AND FOUR QUARTERS. Flow is choosing the act
+   and embody is doing it, one act and not two, so flow has no achievement
+   of its own. A finished turn answers no next step, for ever, which is what
+   keeps this away from a person who went round long ago.
+
+   WHO CALLS WHAT. firstNext is the one next step (the card in
+   ui/firstturn.js, and CQ's spoken hand offs when that lane is built).
+   firstClosed is whether the turn is closed (the quest engine, and CQ's notes
+   about the person). fsGo, in ui/firstturn.js, takes a person to a step, and
+   is what the signal test and the observer test call when they end.
+
+   Pure and host free; the caller passes the moment.
+   ============================================================ */
+var FIRST_STEPS=[
+ /* q the quarter, k the step's own name, mark the achievement that closes it */
+ {q:'discover', k:'story', mark:'told'},
+ {q:'play', k:'release', mark:'released'},
+ {q:'flow', k:'act', mark:null},
+ {q:'embody', k:'do', mark:'first'}];
+/* the achievements of the turn, in loop order */
+var FIRST_MARKS=FIRST_STEPS.filter(function(s){return s.mark;}).map(function(s){return s.mark;});
+/* the ritual a person has chosen and can do today: the newest plan on the
+   record not stopped, started, and not run out. Null when there is none. */
+function firstPlan(p,today){
+ var L=(p&&p.practice&&Array.isArray(p.practice.plans))?p.practice.plans:[], best=null, at=null;
+ L.forEach(function(x){
+  if(!x||x.stop||!Array.isArray(x.steps)||!x.steps.length)return;
+  var d=pracDay(x.from); if(!pracSoon(d,today)||(x.days&&today>=d+x.days))return;
+  if(best===null||Date.parse(x.from)>=at){best=x; at=Date.parse(x.from);}});
+ return best;}
+/* the whole read: what each quarter holds, where the person is, the one next
+   step, and whether the turn is closed. A worked example is nobody's first
+   session and is answered with nothing to do. */
+function firstRead(p,now){
+ now=now||Date.now();
+ var out={at:null, next:null, closed:false, done:{discover:false, play:false, flow:false, embody:false}};
+ if(!p||typeof p!=='object'||(typeof showOnly==='function'&&showOnly(p)))return out;
+ var live={}, plan=firstPlan(p,pracDay(now)), l=null, s=null;
+ try{l=ledgerRead(p,now); s=streakRead(p,now);}catch(e){return out;}
+ MARKS.forEach(function(m){
+  if(FIRST_MARKS.indexOf(m.k)<0)return;
+  live[m.k]=achHas(p,'mark:'+m.k)||!!m.t(l,s,p);});
+ FIRST_STEPS.forEach(function(x){
+  out.done[x.q]=x.mark?!!live[x.mark]:(!!plan||!!live.first);});
+ out.closed=FIRST_MARKS.every(function(k){return !!live[k];});
+ if(out.closed)return out;
+ var n=FIRST_STEPS.filter(function(x){return !out.done[x.q];})[0];
+ out.at=n.q; out.next={k:n.k, q:n.q};
+ /* the act to do is named by the plan's own id, so whoever draws it marks that one */
+ if(n.k==='do'&&plan)out.next.plan=plan.id;
+ return out;}
+/* the one next step of the first turn, {k, q}, or null once it is closed */
+function firstNext(p,now){return firstRead(p,now).next;}
+/* has this person been once round the loop */
+function firstClosed(p,now){return firstRead(p,now).closed;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ FIRST_STEPS:FIRST_STEPS, FIRST_MARKS:FIRST_MARKS, firstPlan:firstPlan, firstRead:firstRead,
+ firstNext:firstNext, firstClosed:firstClosed, bindEarned:bindEarned, achTold:achTold});
+
+try{window.__at&&window.__at('engine/firstturn.js');}catch(e){}
 /* ============================================================
    THE STORY IS READ AGAIN WHEN THE LEXICON MOVES, QUIETLY. Ruled 18
    December, his words recorded in DECISIONS.md under "The sniffer re-reads
@@ -91238,6 +91370,7 @@ function stMiniMasks(r){
 /* ---- the journal ---- */
 function stRender(){
  var h=document.getElementById('story'); if(!h) return;
+ if(typeof fsLand==='function')fsLand();
  /* FULL OR SIMPLE, SAID ONCE, before anything is measured: the Full view's
     left rail takes 334 pixels of the row (shell/head.html, st-full), so the
     chart below must be sized on the row it will actually have. Only on the
@@ -95952,6 +96085,7 @@ function srcPersonBriefNow(who,userText,story){
   o.lastRelease=[x.when.replace(/^on /,'')].concat(x.names.slice(0,3),more>0?['and '+(HUB_NUM[more]||'several')+' more']:[]).join(', ');});
  T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
   o.practice=(k.run===1?'one day so far':k.run+' days running')+', today '+(k.last===k.today?'done':'not done');});
+ T(function(){o.turn=firstClosed(CURP,Date.now());});
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
  T(function(){var t=sumTalkStack(true);if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160&&
@@ -100238,7 +100372,7 @@ var SRC_TAP_ON=false;
    that was still being read (ui/firstrun.js). The card's own presses are
    skipped here and the card open at all holds the greeting back, so the
    first tap after it closes is the one that says hello, once. */
-var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline,#ftut';
+var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline,#ftut,#fst';
 function srcFirstTap(e){
  var t=e&&e.target;
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
@@ -118260,6 +118394,9 @@ function relRender(){
  if((b=document.getElementById('relbegin')))b.onclick=relStart;
  if((b=document.getElementById('relqrgo')))b.onclick=function(){
   var r=RUN.qrReady; if(!r||r.going||typeof qrGo!=='function')return;
+  /* a release CQ set up on the open talk is begun as its spoken yes begins
+     it, so the story is kept either way (hubBeginPress, ui/hub.js) */
+  if(typeof hubBeginPress==='function'&&hubBeginPress())return;
   if(typeof sfx==='function')sfx('begin',true);
   qrGo(r.text,r.ids,r.limit,r.total,r.marks);};
  /* RERUN THESE, the empty card's first press: the rerun plan for what is
@@ -122264,7 +122401,10 @@ function hubQuick(hint,audio,n,pick,asked){
  /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
     person has said yes to something that could not run */
  if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has changed.';
- var text=pick?ST_TEXT:hint?hubStoryText(hint):'release';
+ /* A RELEASE ASKED FOR IN THE MIDDLE OF A TALK IS ABOUT THAT TALK, 24 December.
+    It took the heaviest on the record and said "You named nothing" to a person
+    who had just typed their story */
+ var open=!hint&&!pick?hubOpenTalk():'', text=pick?ST_TEXT:hint?hubStoryText(hint):open||'release';
  if(!text)return 'Which story?';
  /* the story these words are, before they are cut to what the release reads: a
     talk of more than one turn holds line breaks, which qrPlain refuses, and a
@@ -122278,7 +122418,7 @@ function hubQuick(hint,audio,n,pick,asked){
  var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
  /* a hint that found no story is a feeling and is said as one, and so is what
     was named a turn ago, which may not be what this talk opened with */
- var told=raw!==hint&&(hint||(pick&&!asked))?raw:'', lead=(hint||pick?'':asked?'I took your heaviest. ':'You named nothing, so I took your heaviest. ')+'That\'s ';
+ var told=raw!==hint&&(hint||open||(pick&&!asked))?raw:'', lead=(hint||pick||open?'':asked?'I took your heaviest. ':'You named nothing, so I took your heaviest. ')+'That\'s ';
  a.nm=(told&&hubStoryNm(told))||hubFeels(ids);
  if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubStage(a,n,lead+a.nm);
  var who=lead+((told&&hubStoryNm(told,true))||a.nm);
@@ -122378,6 +122518,23 @@ function hubStarted(a){
  if(!relNavClick('relqrgo'))return (kept?'Your story is saved. ':'')+'Begin is not ready. Nothing has started.';
  RUN.storyT=st?st.t:null; if(st&&STV.lastT===st.t)STV.lastOpen=false;
  HUB.run={id:RUN.id,pid:CURP.id,thr:a&&a.thr||''}; return kept?'Your story is saved. Starting.':'Starting.';}
+/* BEGIN PRESSED BY HAND IS THE SAME YES, 24 December, from the walk of the live
+   site as a new person. CQ said it would keep the story first, and only the
+   spoken yes did: the button on the ready screen went straight to the run, so
+   the story was on no record, First story was never earned and the receipt named
+   nothing. The ready screen is matched by its own patterns and not by the
+   question's ninety seconds, because a person may read it for longer. relNavClick
+   comes back through this press, and the armed question is spent by then. */
+function hubBeginPress(){
+ var a=HUB.armed, q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
+ if(!a||(a.kind!=='qr'&&a.kind!=='audio')||!a.story||!CURP||a.pid!==CURP.id||!q||q.going||(q.ids||[]).join(',')!==a.key)return false;
+ HUB.armed=null;
+ var line=hubStarted(a); if(!HUB.run||HUB.run.id!==RUN.id)HUB.armed=a;
+ hubSay(line); hubCardPaint(); return true;}
+/* the open talk, when it holds a story a release can work on, or nothing */
+function hubOpenTalk(){
+ var t=String(typeof ST_TEXT==='string'?ST_TEXT:''), w=t.trim()&&qrStoryWords(t);
+ return w&&qrFoundFromText(w).length?ST_TEXT:'';}
 /* THE AUDIOBOOK'S YES. Voice is a preference the person's own button writes
    (relAudioSet), so it is turned on here and only here, on the yes, and the
    release is then started by the same press every other yes uses. The mode is
@@ -152080,10 +152237,246 @@ function tutTry(){
  if(!TUT.armed)return;
  if(tutSeen()||(typeof showOnly==='function'&&showOnly())){ TUT.armed=false; return; }
  if(!tutBusy()){ TUT.armed=false; tutOpen(false); return; }
- if(++TUT.tries>100){ TUT.armed=false; return; }
+ /* THE DOOR DOES NOT SPEND THE MINUTE, 24 December: the count ran behind the sign
+    up card, so anybody who took a minute to make an account never saw this */
+ if(!(typeof LOGIN!=='undefined'&&LOGIN.open)&&++TUT.tries>100){ TUT.armed=false; return; }
  setTimeout(tutTry,600);}
 
 try{window.__at&&window.__at('ui/firstrun.js');}catch(e){}
+/* ============================================================
+   WHAT COMES NEXT, IN THE FIRST TURN OF THE LOOP, 24 December.
+
+   WHAT IT IS. One small card, drawn when the save that earned a first
+   achievement has landed: the achievement's own mark, its name, and one press
+   that takes the person to the next step. Choosing the small act earns
+   nothing and still moves a person on, so it draws the act's own name with the
+   press that marks it done. Never a list, never a line that explains itself
+   (nocaption): what the mark means is on its hover, tap and focus.
+
+   IT DECIDES NOTHING. What was earned arrives from the save
+   (achTold, engine/achieve.js), what is next is firstNext
+   (engine/firstturn.js), and both are asked again at the press, so a card
+   left on the screen can never send a person to a step they have done since.
+
+   AND IT IS THE FIRST THING SAID ON THE FIRST SCREEN. A new person landed on a
+   black circle and five unnamed marks with nothing said about what to do (the
+   walk of the live site, 24 December). While nothing at all has been done, the
+   Story page draws the same card with the one thing to do on it, once a visit,
+   after the tutorial's own card has gone, and takes it down the moment they
+   start to talk or type.
+
+   IT WAITS ITS TURN. A release, the sign in door, the first card, a pop-up,
+   a sheet and CQ's own voice or question each hold it back, and it is drawn
+   when they are gone. Two moments that land while it waits (CQ keeps a story
+   and starts its release on one yes) are one card, with the one next step. It
+   is never modal, takes the focus only when nothing else has it, and closes on
+   its cross and on Escape.
+
+   WHAT IT NEVER DOES. Nothing on a worked example. Nothing over an entry the
+   safety door held: the achievement is on the record and is not cheered.
+   Nothing on a save that failed, because the save never tells it. Nothing for
+   a person whose first turn closed before today.
+
+   NOT UNDER DEV_SKIP unless the address carries turn=1, the tutorial's posture
+   (tour=1, ui/firstrun.js): the gates that measure other pages are not
+   measuring this card.
+
+   fsGo IS THE ONE WAY TO A STEP, for the lanes that come after: the signal
+   test hands over with fsGo('story'), the observer test with
+   fsGo('release'), and CQ says a step and then calls it.
+   ============================================================ */
+var FS={h:null, pid:null, got:[], step:null, wait:false, t:0, since:0, from:null, act:null, hello:false, greeted:{}};
+/* how long CQ's own open question holds the card back. What changed, asked as a
+   release closes, does not: it is only spoken, and a person who cannot hear it
+   would be left on the bare circle the card is there to end. */
+var FS_CQ_MS=20000;
+var FS_SAY={story:'Tell a story', release:'Release it', act:'Pick one small act', do:'Do it now', closed:'See your avatar'};
+var FS_X='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+var FS_ACT_IC='M12 5.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13 M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2';
+function fsOff(){
+ return typeof DEV_SKIP!=='undefined'&&DEV_SKIP&&!/(?:^|[?&])turn=1(?:&|$)/.test(location.search||'');}
+function fsMine(){return typeof CURP!=='undefined'&&!!CURP&&!(typeof showOnly==='function'&&showOnly());}
+/* the newest entry is one the safety door held */
+function fsHeld(p){
+ var e=((p.story&&p.story.entries)||[]).slice(-1)[0];
+ return !!(e&&typeof srcSafe==='function'&&srcSafe(e.text));}
+/* THE SAVE'S CALL. keys are the receipts it dated today, most often none. */
+function fsEarned(p,keys){
+ if(fsOff()||p!==CURP||!fsMine())return;
+ var got=FIRST_MARKS.filter(function(k){return keys.indexOf('mark:'+k)>=0;});
+ /* WHERE THIS PERSON WAS BEFORE THIS SAVE. A profile just opened is read and
+    not announced: an act chosen last week is not news on today's first save */
+ var was=FS.pid===p.id?FS.step:undefined, r=firstRead(p,Date.now()), k=r.next?r.next.k:null;
+ if(FS.pid!==p.id){fsClose(); FS.got=[]; FS.wait=false;}
+ FS.pid=p.id; FS.step=k;
+ if(!got.length&&!(k==='do'&&was==='act'))return;
+ if(fsHeld(p)){FS.got=[]; FS.wait=false; fsClose(); return;}
+ FS.hello=false;
+ got.forEach(function(x){if(FS.got.indexOf(x)<0)FS.got.push(x);});
+ if(FS.h)fsClose(true);
+ FS.wait=true; FS.since=Date.now(); fsTick();}
+/* THE FIRST SCREEN, asked by every paint of the Story page (stRender) */
+function fsLand(){
+ if(fsOff()||!fsMine()||FS.wait||FS.h||FS.greeted[CURP.id]||S.tab!==TABREAL(TAB.STORY)||fsTalking())return;
+ var d=firstRead(CURP,Date.now()).done;
+ if(d.discover||d.play||d.flow||d.embody)return;
+ if(FS.pid!==CURP.id){FS.pid=CURP.id; FS.step='story'; FS.got=[];}
+ FS.hello=true; FS.wait=true; FS.greeted[CURP.id]=true; fsTick();}
+/* they have started, so nothing needs to tell them to */
+function fsTalking(){
+ return !!(String(ST_TEXT||'').trim()||ST_LISTEN||ST_WANT_LISTEN||HUB.typing||SRC_CHAT.some(function(r){return r&&r.w==='me';}));}
+function fsHush(){FS.hello=false; FS.wait=false; fsClose();}
+function fsBusy(){
+ try{
+  if(typeof isBooted==='function'&&!isBooted())return true;
+  if(typeof LOGIN!=='undefined'&&LOGIN.open)return true;
+  if(typeof OB!=='undefined'&&OB.open)return true;
+  if(typeof RUN!=='undefined'&&RUN.open)return true;
+  if(typeof RIT9!=='undefined'&&RIT9.pop)return true;
+  if(typeof tutOpenNow==='function'&&(tutOpenNow()||(FS.hello&&TUT.armed)))return true;
+  if(typeof stSafe==='function'&&stSafe())return true;
+  var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return true;
+  if(!FS.h&&typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)return true;
+  if(!FS.h&&typeof HUB!=='undefined'&&HUB.armed&&HUB.armed.kind!=='changed'&&Date.now()-HUB.armed.at<FS_CQ_MS)return true;
+ }catch(e){return true;}
+ return false;}
+/* one timer, running only while a card is owed or up */
+function fsTick(){
+ clearTimeout(FS.t);
+ if(!FS.wait&&!FS.h)return;
+ if(!fsMine()||CURP.id!==FS.pid){FS.wait=false; FS.got=[]; fsClose(); return;}
+ if(FS.hello&&(fsTalking()||(FS.h&&S.tab!==TABREAL(TAB.STORY)))){fsHush(); return;}
+ var busy=fsBusy()||(FS.hello&&S.tab!==TABREAL(TAB.STORY));
+ if(FS.h&&busy)fsClose();
+ else if(FS.wait&&!busy){FS.wait=false; fsOpen();}
+ /* a bar that arrives above the page after the card (the notice that the record
+    lives in this browser) moves everything under it, so the spot is asked again */
+ else if(FS.h)fsPlace();
+ if(FS.wait||FS.h)FS.t=setTimeout(fsTick,400);}
+function fsPlan(){
+ var n=firstNext(CURP,Date.now());
+ return n&&n.plan?ritPlans().filter(function(x){return x.id===n.plan;})[0]||null:null;}
+/* what the release step can work on: the newest story's words, and the
+   addresses they reach or the heaviest this record holds. None when the
+   words read as nothing and nothing is held, and then the step is said as the
+   one a person can take, another story. */
+function fsText(){
+ var e=((CURP.story&&CURP.story.entries)||[]).slice(-1)[0];
+ return (e&&qrStoryWords(e.text))||'release';}
+function fsStep(){
+ var n=firstNext(CURP,Date.now()), k=n?n.k:'closed';
+ return k==='release'&&!qpgIds(fsText()).length?'story':k;}
+function fsHtml(got){
+ /* the first screen: the mark First story will wear, what to do, and Talk. The
+    keyboard beside it stays in sight for a person who would rather type */
+ if(FS.hello){var f=MARKS.filter(function(m){return m.k==='told';})[0];
+  return fsDraw([{ic:f.ic, nm:f.nm, tip:f.to, c:seatCol(f.b)}],'Tell your first story','','Talk');}
+ var ms=MARKS.filter(function(m){return got.indexOf(m.k)>=0;}).sort(function(a,b){return FIRST_MARKS.indexOf(a.k)-FIRST_MARKS.indexOf(b.k);});
+ var k=fsStep(), plan=fsPlan(), go=FS_SAY[k], sy, nm, pts='';
+ if(ms.length){nm=ms.map(function(m){return m.nm;}).join(', ');
+  sy=ms.map(function(m){return {ic:m.ic, nm:m.nm, tip:m.d, c:seatCol(m.b)};});
+  /* what the record holds, by the points engine's own count, with its unit */
+  var n=pointsRead(CURP,Date.now()).n; pts=n?'<span class="fst-n tipu" data-say="value"'+unpAttr('points',null,'Points')+'>'+n+(n===1?' point':' points')+'</span>':'';}
+ else{var pr=plan&&ritPr(plan.steps[0]); if(!pr)return '';
+  nm=ritName(plan.steps); go='I did it'; FS.act=plan.id;
+  sy=[{ic:FS_ACT_IC, nm:nm, tip:pr.d||pr.how||pr.nm, c:plan.band?seatCol(plan.band):'var(--mid)'}];}
+ return fsDraw(sy,nm,pts,go);}
+function fsDraw(sy,nm,pts,go){
+ return '<div class="fst-sy">'+sy.map(function(x){
+   return '<span class="fst-sym tipu" role="img" tabindex="0" style="--c:'+x.c+'" aria-label="'+esc(x.nm)+'" data-tip-k="'+esc(x.nm)+'" data-tip="'+esc(x.tip)+'">'
+    +'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+esc(x.ic)+'"/></svg></span>';}).join('')+'</div>'
+  +'<h2 class="fst-h" id="fsth">'+esc(nm)+'</h2>'+pts
+  +'<button type="button" class="fst-x" id="fstx" aria-label="Close">'+FS_X+'</button>'
+  +'<button type="button" class="btn pri fst-go" id="fstgo">'+esc(go)+'</button>';}
+function fsOpen(){
+ fsClose();
+ FS.act=null;
+ var html=fsHtml(FS.got); FS.got=[]; if(!html)return false;
+ fsCss();
+ var h=document.createElement('section');
+ h.id='fst'; h.className='fst'; h.setAttribute('role','region'); h.setAttribute('aria-live','polite'); h.setAttribute('aria-labelledby','fsth');
+ /* in the page first and filled second, so a screen reader hears it land */
+ document.body.appendChild(h); h.innerHTML=html; FS.h=h; fsPlace();
+ document.getElementById('fstgo').onclick=fsPress;
+ document.getElementById('fstx').onclick=function(){FS.hello=false; fsClose();};
+ FS.from=document.activeElement;
+ if(!FS.from||FS.from===document.body)document.getElementById('fstgo').focus({preventScroll:true});
+ if(typeof rbStill==='function'&&rbStill())h.classList.add('in'); else requestAnimationFrame(function(){if(FS.h===h)h.classList.add('in');});
+ addEventListener('keydown',fsKey); atuResize(fsPlace);
+ return true;}
+function fsClose(keep){
+ var h=FS.h; if(!h)return false;
+ var held=h.contains(document.activeElement), from=FS.from;
+ FS.h=null; FS.from=null; h.remove();
+ removeEventListener('keydown',fsKey); atuResizeOff(fsPlace);
+ if(!keep)clearTimeout(FS.t);
+ if(held&&from&&from!==document.body&&document.contains(from)&&from.focus)from.focus({preventScroll:true});
+ return true;}
+function fsKey(e){if(e.key==='Escape'&&!e.defaultPrevented&&FS.h){e.preventDefault(); FS.hello=false; fsClose();}}
+function fsPress(){
+ if(!fsMine()||CURP.id!==FS.pid){fsClose(); return;}
+ var act=FS.act, hello=FS.hello; FS.hello=false; fsClose();
+ if(hello){var t=document.getElementById('strtalk'); if(t)t.click(); return;}
+ if(act){fsDid(act); return;}
+ fsGo(fsStep());}
+/* I DID IT, through the Ritual page's own press (ritLog), which is what marks
+   the day, pays the point and earns First run. ritLog is a toggle, so it is
+   never asked about a day already done. */
+function fsDid(id){
+ var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return false;
+ var e=ritEntryFor(p,ritToday0());
+ if(!(e&&ritIsDone(e.x)))ritLog(id);
+ return true;}
+/* THE ONE WAY TO A STEP. story, release, act, do, or closed for the avatar.
+   Each opens the page's own door and writes nothing itself. */
+function fsGo(k){
+ if(!fsMine())return false;
+ if(k==='story'){setTab(TAB.STORY); var t=document.getElementById('strtalk')||document.getElementById('stkey'); if(t)t.focus({preventScroll:true}); return true;}
+ if(k==='release'){var w=fsText(); qpgRun(w,null,null,CQ_SIZES[0]); return !!RUN.open;}
+ if(k==='act'){setTab(TAB.RITUAL); rit9PopOpen({on:[ritWd(ritToday0())]}); return true;}
+ if(k==='do'){setTab(TAB.RITUAL); FS.got=[]; FS.hello=false; return fsPlan()?(FS.pid=CURP.id,fsOpen()):true;}
+ if(k==='closed'){setTab(TAB.INTAKE); return true;}
+ return false;}
+/* WHERE IT SITS. On the Story page the first spot that clears the lens, Talk,
+   the keyboard and the three symbols, by the tutorial's own two readers; on
+   every other page the foot of the window, centred, above the phone's bar. */
+function fsPlace(){
+ var el=FS.h; if(!el)return;
+ var vw=document.documentElement.clientWidth, vh=window.innerHeight, m=16;
+ var w=Math.min(360,vw-2*m); el.style.width=w+'px';
+ var h=el.offsetHeight, at={left:(vw-w)/2, top:vh-h-m}, b=tutBlocks(), c=[at], pick=null;
+ if(S.tab===TABREAL(TAB.STORY)&&b.disc){
+  var q=document.querySelector('.st-qrl'); if(q){var r=q.getBoundingClientRect(); if(r.height)c.unshift({left:(vw-w)/2, top:r.bottom+m});}
+  c.push({left:(b.disc.x+b.disc.r+vw-w)/2, top:b.disc.y-h/2},{left:(b.disc.x-b.disc.r-w)/2, top:b.disc.y-h/2},{left:(vw-w)/2, top:m});
+  c.forEach(function(x){if(!pick&&x.left>=m&&x.left+w<=vw-m&&x.top>=m&&x.top+h<=vh-m&&!tutHits(x,w,h,b))pick=x;});}
+ pick=pick||at;
+ el.style.left=Math.round(pick.left)+'px'; el.style.top=Math.round(pick.top)+'px';}
+function fsCss(){
+ if(document.getElementById('fst-css'))return;
+ var st=document.createElement('style'); st.id='fst-css';
+ st.textContent=[
+  '.fst{position:fixed;z-index:60;box-sizing:border-box;padding:16px;border-radius:22px;background:var(--bg);color:var(--ink);',
+  ' border:1px solid var(--edge-2);box-shadow:0 8px 28px rgba(0,0,0,.14);display:flex;flex-wrap:wrap;align-items:center;gap:16px;',
+  ' opacity:0;transition:opacity var(--t-element) var(--ease-out)}',
+  '.fst.in{opacity:1}',
+  '.fst-sy{display:flex;gap:8px;flex:0 0 auto}',
+  '.fst-sym{box-sizing:border-box;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--c);color:var(--c);background:transparent}',
+  '.fst-sym svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
+  '.fst-h{flex:1 1 0;min-width:0;margin:0;font-size:17px;font-weight:600;line-height:1.25;color:var(--ink)}',
+  '.fst-n{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;font-size:15px;color:var(--mid)}',
+  '.fst-x{flex:0 0 auto;width:var(--tap);height:var(--tap);padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--mid);cursor:pointer}',
+  '.fst-go{flex:1 1 100%;min-height:var(--tap);margin:0}',
+  '.fst-sym:focus-visible,.fst-x:focus-visible,.fst-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+  '@media (prefers-reduced-motion:reduce){.fst{transition:none}}'
+ ].join('\n');
+ document.head.appendChild(st);}
+/* THE SAVE GETS ITS HOST, and the profile open at boot is read once, so an act
+   chosen in this visit is told apart from one chosen before it */
+if(typeof bindEarned==='function')bindEarned(fsEarned);
+function fsBoot(){if(!fsMine()||fsOff()||FS.pid)return; FS.pid=CURP.id; var n=firstNext(CURP,Date.now()); FS.step=n?n.k:null;}
+if(typeof addEventListener==='function')addEventListener('load',function(){setTimeout(fsBoot,0);});
+
+try{window.__at&&window.__at('ui/firstturn.js');}catch(e){}
 /* ============================================================
    VALUE FELT AFTER SESSION ONE, THE HOST HALF. engine/valuefelt.js says
    what is asked, when, and how it is kept. This file only asks.
@@ -156456,5 +156849,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012571912"></div>
+<div id="eof" hidden data-len="012596816"></div>
 </body></html>

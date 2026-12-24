@@ -25326,6 +25326,7 @@ function pSave(){ if(!CURP)return false; saveProfile(CURP);
  var ac0=(typeof achHold==='function')?achHold(CURP):undefined;
  if(typeof achTry==='function')achTry(CURP,Date.now(),{cq:achCqNow()});
  if(!pPersist()){ tlBack(CURP,tl0); if(typeof achBack==='function')achBack(CURP,ac0); return false; }
+ if(typeof achTold==='function')achTold(CURP,ac0);
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
    replaced whole by tlCapture and never written into, so the list's copy is
@@ -25371,6 +25372,7 @@ function pSaveSnap(){
   if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now(),{cq:achCqNow()}); }
   if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null;
    if(acHeld){ achBack(CURP,ac0); acHeld=false; } return false; }
+  if(acHeld)achTold(CURP,ac0);
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
@@ -40888,11 +40890,11 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','thread','stack','change'];
+var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','turn','thread','stack','change'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
-var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','change'];
+var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','turn','change'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -40952,6 +40954,9 @@ function srcPersonBrief(o,who,skip){
  var ls=cl(o.lastRelease,120); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
  var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
+ /* the first turn of the loop is closed (firstClosed, engine/firstturn.js), so
+    CQ never walks a person through a first session they have had */
+ if(o.turn===true)P.turn={w:[],t:'They have told a story, run a release and done one small act, so they are not new here.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
  var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
  /* the week's line when it names a point the engine read, which is a guess */
@@ -43633,6 +43638,11 @@ function embodyDid(p,seat,o,now){
  if(words)args.notes=words.slice(0,2000);
  var r=practiceDo(p.practice,'evidence_record',args,t);
  return r.ok?{ok:true, P:r.P, id:r.id}:{ok:false, err:r.errs.join('; ')};}
+/* the earliest stamp in a list of dated rows, or null when none is dated */
+function markFirstAt(rows){
+ var t=null;
+ (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
+ return t;}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -43674,6 +43684,20 @@ var MARKS=[
   ic:'M9 5L4 10l5 5 M4 10h10a5 5 0 010 10h-4',
   t:function(l,s,p){return pracBack(pracDaysAt(p,s.today));}},
  /* ground */
+ /* THE FIRST RELEASE, 24 December. Finishing one was the biggest thing a new
+    person did and nothing named it: the nearest marks were Ten addresses and
+    First clearing. A DRAFT NAME, draft:true, because naming is the owner's
+    (FIRST-SESSION, lane 1); the key is identity and stays when he renames it.
+    It reads the ground a release opened, the record address.first is paid off
+    (engine/progress.js), so a run stopped early counts for the lines it said:
+    the record keeps no mark of a run that was cut short, and the person was
+    told to stop whenever they like. */
+ {k:'released', draft:true, fam:'Ground', b:'Throat', nm:'First release',
+  to:'Run one release. Stop whenever you like.',
+  d:'You ran your first release, at your own pace.',
+  ic:'M7 17a5 5 0 0110 0 M9 12.5V8 M12 11.5V6 M15 12.5V8',
+  on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&/^addr:/.test(f.k);}));},
+  t:function(l){return l.ground>=1;}},
  {k:'ten', fam:'Ground', b:'Throat', nm:'Ten addresses',
   to:'Open ten different addresses with a release. An address is one exact place in your body.',
   d:'Ten distinct addresses opened. Not ten runs. Ten places.',
@@ -43688,6 +43712,9 @@ var MARKS=[
   to:'Write one story of something that happened, in your own words.',
   d:'You told it something true and let it read the charge out of that.',
   ic:'M4 5h16v11H8l-4 4z',
+  /* on is the moment it happened, when the record holds it (achMarkSource,
+     engine/achieve.js), so the receipt carries that day and never a guess */
+  on:function(p){return markFirstAt((p&&p.story&&p.story.entries)||[]);},
   t:function(l,s,p){return !!(p&&p.story&&(p.story.entries||[]).length);}},
  {k:'kept', fam:'Ground', b:'Throat', nm:'Ten stories',
   to:'Write a story on ten different days.',
@@ -51896,6 +51923,21 @@ function achTry(p,now,o){
   if(!r.ok){achBack(p,held); return {wrote:0, errs:r.errs};}
   p.achieve=r.achieve; return {wrote:add.marks.length};}
  catch(e){achBack(p,held); return null;}}
+/* AND THE HOST IS TOLD ONCE THE WRITE HAS LANDED, 24 December. A receipt was
+   written on the save and nobody knew: First story landed in silence. The save
+   calls this after the disk has taken it and never before, so what a person is
+   shown is what the record holds. keys are the marks this save dated to
+   today; one written undated was earned some other day and is not news. It
+   answers every landed save, with no keys on most, because choosing an act moves a
+   person on and earns nothing. A host that throws never costs the save. */
+var ACH_HOST=null;
+function bindEarned(fn){ACH_HOST=(typeof fn==='function')?fn:null; return !!ACH_HOST;}
+function achTold(p,held){
+ if(!ACH_HOST||!p)return;
+ try{
+  var had={}; ((held&&held.marks)||[]).forEach(function(x){if(x)had[x.k]=1;});
+  ACH_HOST(p,((p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&!had[x.k]&&x.at!==null;}).map(function(x){return x.k;}));}
+ catch(e){}}
 /* ============================================================
    A LEVEL REACHED NEVER GOES DARK, ca-11. His D04 in the V3 handoff: an
    earned level stays lit. Until tonight a level was only read off the done
@@ -52192,6 +52234,12 @@ function achMarkSource(p,now,have){
    if(days===null)days=markDays(p,now)||{};
    var d=days[m.k];
    out.push({k:k, at:d===today?stamp:null, v:1, ev:typeof d==='number'?['pday:'+d]:['state:'+m.k]});}
+  /* A MARK THE RECORD CAN DATE IS DATED OFF THE RECORD, 24 December. A new
+     person's first save has no receipts yet, so their First story, told that
+     minute, was written undated like one told last year; and First release,
+     added today, would have been dated today on a record that released months
+     ago. on answers the day it happened, and only that day is stamped. */
+  else if(m.on){var w=m.on(p); out.push({k:k, at:w!==null&&pracDay(w)===today?stamp:null, v:1, ev:['state:'+m.k]});}
   else out.push({k:k, at:settled?stamp:null, v:1, ev:['state:'+m.k]});});
  return out;}
 ACH_SOURCES.push(achMarkSource);
@@ -52265,6 +52313,88 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achMarkSource:achMarkSource, achMerge:achMerge,
  /* after the fifth level, ca-16 */
  achMaintenance:achMaintenance});
+/* ============================================================
+   THE FIRST TURN OF THE LOOP, 24 December, the owner: "What is their first
+   achievement as a full core loop experience? Or first three achievements?"
+   and "I want to make sure that all the schema, foundation, logic systems,
+   information architecture, that everything's wired and connected."
+
+   WHY THIS EXISTS. Every part of a first session was built and nothing said
+   what came next: a story was kept in silence, a finished release named no
+   achievement of its own, and a person who had done both was left standing.
+   This file answers one question, off the record and nothing else: where is
+   this person in their first turn of discover, play, flow and embody, and
+   what is the one next step.
+
+   IT STORES NOTHING. The turn is read each time from what is already there:
+   the stories, the ground released, the ritual plans, the ritual days, and
+   the receipts of the three achievements (engine/achieve.js), so a story
+   deleted later never sends a person back to the start. There is no saved
+   step to go stale and no new field to cross the boundary.
+
+   A STEP IS NAMED, NEVER COUNTED. Each quarter is asked its own question, so
+   a person who marked a ritual before they told a story is read as having done
+   the one and not the other. The next step is the first quarter of the loop
+   they have not done.
+
+   THE TURN IS THREE ACHIEVEMENTS AND FOUR QUARTERS. Flow is choosing the act
+   and embody is doing it, one act and not two, so flow has no achievement
+   of its own. A finished turn answers no next step, for ever, which is what
+   keeps this away from a person who went round long ago.
+
+   WHO CALLS WHAT. firstNext is the one next step (the card in
+   ui/firstturn.js, and CQ's spoken hand offs when that lane is built).
+   firstClosed is whether the turn is closed (the quest engine, and CQ's notes
+   about the person). fsGo, in ui/firstturn.js, takes a person to a step, and
+   is what the signal test and the observer test call when they end.
+
+   Pure and host free; the caller passes the moment.
+   ============================================================ */
+var FIRST_STEPS=[
+ /* q the quarter, k the step's own name, mark the achievement that closes it */
+ {q:'discover', k:'story', mark:'told'},
+ {q:'play', k:'release', mark:'released'},
+ {q:'flow', k:'act', mark:null},
+ {q:'embody', k:'do', mark:'first'}];
+/* the achievements of the turn, in loop order */
+var FIRST_MARKS=FIRST_STEPS.filter(function(s){return s.mark;}).map(function(s){return s.mark;});
+/* the ritual a person has chosen and can do today: the newest plan on the
+   record not stopped, started, and not run out. Null when there is none. */
+function firstPlan(p,today){
+ var L=(p&&p.practice&&Array.isArray(p.practice.plans))?p.practice.plans:[], best=null, at=null;
+ L.forEach(function(x){
+  if(!x||x.stop||!Array.isArray(x.steps)||!x.steps.length)return;
+  var d=pracDay(x.from); if(!pracSoon(d,today)||(x.days&&today>=d+x.days))return;
+  if(best===null||Date.parse(x.from)>=at){best=x; at=Date.parse(x.from);}});
+ return best;}
+/* the whole read: what each quarter holds, where the person is, the one next
+   step, and whether the turn is closed. A worked example is nobody's first
+   session and is answered with nothing to do. */
+function firstRead(p,now){
+ now=now||Date.now();
+ var out={at:null, next:null, closed:false, done:{discover:false, play:false, flow:false, embody:false}};
+ if(!p||typeof p!=='object'||(typeof showOnly==='function'&&showOnly(p)))return out;
+ var live={}, plan=firstPlan(p,pracDay(now)), l=null, s=null;
+ try{l=ledgerRead(p,now); s=streakRead(p,now);}catch(e){return out;}
+ MARKS.forEach(function(m){
+  if(FIRST_MARKS.indexOf(m.k)<0)return;
+  live[m.k]=achHas(p,'mark:'+m.k)||!!m.t(l,s,p);});
+ FIRST_STEPS.forEach(function(x){
+  out.done[x.q]=x.mark?!!live[x.mark]:(!!plan||!!live.first);});
+ out.closed=FIRST_MARKS.every(function(k){return !!live[k];});
+ if(out.closed)return out;
+ var n=FIRST_STEPS.filter(function(x){return !out.done[x.q];})[0];
+ out.at=n.q; out.next={k:n.k, q:n.q};
+ /* the act to do is named by the plan's own id, so whoever draws it marks that one */
+ if(n.k==='do'&&plan)out.next.plan=plan.id;
+ return out;}
+/* the one next step of the first turn, {k, q}, or null once it is closed */
+function firstNext(p,now){return firstRead(p,now).next;}
+/* has this person been once round the loop */
+function firstClosed(p,now){return firstRead(p,now).closed;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ FIRST_STEPS:FIRST_STEPS, FIRST_MARKS:FIRST_MARKS, firstPlan:firstPlan, firstRead:firstRead,
+ firstNext:firstNext, firstClosed:firstClosed, bindEarned:bindEarned, achTold:achTold});
 /* ============================================================
    THE STORY IS READ AGAIN WHEN THE LEXICON MOVES, QUIETLY. Ruled 18
    December, his words recorded in DECISIONS.md under "The sniffer re-reads

@@ -137,12 +137,12 @@ function fsHtml(got){
   sy=[{ic:FS_ACT_IC, nm:nm, tip:pr.d||pr.how||pr.nm, c:plan.band?seatCol(plan.band):'var(--mid)'}];}
  return fsDraw(sy,nm,pts,go);}
 function fsDraw(sy,nm,pts,go){
- return '<div class="fst-sy">'+sy.map(function(x){
+ return '<div class="fst-in'+(sy.length>1?' fst-two':'')+'"><div class="fst-sy">'+sy.map(function(x){
    return '<span class="fst-sym tipu" role="img" tabindex="0" style="--c:'+x.c+'" aria-label="'+esc(x.nm)+'" data-tip-k="'+esc(x.nm)+'" data-tip="'+esc(x.tip)+'">'
     +'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+esc(x.ic)+'"/></svg></span>';}).join('')+'</div>'
   +'<h2 class="fst-h" id="fsth">'+esc(nm)+'</h2>'+pts
   +'<button type="button" class="fst-x" id="fstx" aria-label="Close">'+FS_X+'</button>'
-  +'<button type="button" class="btn pri fst-go" id="fstgo">'+esc(go)+'</button>';}
+  +'<button type="button" class="btn pri fst-go" id="fstgo">'+esc(go)+'</button></div>';}
 function fsOpen(){
  fsClose();
  FS.act=null;
@@ -211,9 +211,12 @@ function fsCss(){
  var st=document.createElement('style'); st.id='fst-css';
  st.textContent=[
   '.fst{position:fixed;z-index:60;box-sizing:border-box;padding:16px;border-radius:22px;background:var(--bg);color:var(--ink);',
-  ' border:1px solid var(--edge-2);box-shadow:0 8px 28px rgba(0,0,0,.14);display:flex;flex-wrap:wrap;align-items:center;gap:16px;',
+  ' border:1px solid var(--edge-2);box-shadow:0 8px 28px rgba(0,0,0,.14);',
   ' opacity:0;transition:opacity var(--t-element) var(--ease-out)}',
   '.fst.in{opacity:1}',
+  '.fst-in{display:flex;flex-wrap:wrap;align-items:center;gap:16px}',
+  /* two names do not fit beside two marks on a phone, so they take their own row */
+  '.fst-two .fst-sy{flex:1 1 auto}.fst-two .fst-h{order:1;flex:1 1 100%}.fst-two .fst-go{order:2}',
   '.fst-sy{display:flex;gap:8px;flex:0 0 auto}',
   '.fst-sym{box-sizing:border-box;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--c);color:var(--c);background:transparent}',
   '.fst-sym svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',

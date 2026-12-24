@@ -130,7 +130,7 @@ async function page() {
     p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200))); await load(p); return p; };
   const load = async p => { await p.goto(FILE, { waitUntil: 'load' });
     await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 }); await p.waitForTimeout(500);
-    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); stSrcSpeak = function () { return false; }; REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, 10); setTab(TAB.STORY); render(); }); await p.waitForTimeout(300); };
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); stSrcSpeak = function () { return false; }; REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, 10); setTab(TAB.STORY); render(); if (document.activeElement) document.activeElement.blur(); }); await p.waitForTimeout(300); };
   const tell = (p, t) => p.evaluate(t => { ST_TEXT = t; ST_PARSED = parseStory(t); const r = stCommit(); return { ok: r.ok, saved: r.saved }; }, t);
   const card = async (p, ms) => { try { await p.waitForSelector('#fst.in', { timeout: ms || 6000 }); await p.waitForTimeout(350); } catch (e) { return null; }
     return p.evaluate(() => { const e = document.getElementById('fst'); if (!e) return null; const R = x => { const r = x.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
@@ -212,13 +212,14 @@ async function page() {
     const r = await p.evaluate(() => { const L = rcptOf(CURP.id, false); return { n: L.length, tie: !!L[0] && L[0].entry === CURP.story.entries[0].t, rel: CURP.achieve.marks.some(x => x.k === 'mark:released' && x.at) }; });
     ok(r.n === 1 && r.tie && r.rel, 'one receipt, naming that story, and First release: ' + J(r));
     await p.evaluate(() => relClose()); const c = await card(p, 3000);
-    ok(c && c.head === 'First story, First release' && c.go === 'Pick one small act' && c.sym.length === 2, 'an ending that shows both and the next step: ' + J(c && c.text));
+    ok(c && c.head === 'First story, First release' && c.go === 'Pick one small act' && c.sym.length === 2 && c.r.h < 260, 'an ending that shows both and the next step: ' + J(c && c.text));
     const pt = await p.evaluate(() => pointsRead(CURP, Date.now()).n); ok(c && pt > 1 && c.text.indexOf(pt + ' points') > 0, 'and the points the record holds: ' + pt);
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, '7-ending-' + w + '.png') });
     ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close();
   }
-  { g('ARRIVAL'); const p = await open(1600, 1000); await card(p); await p.click('#fstgo'); await p.waitForTimeout(600);
-    ok(await p.evaluate(() => !document.getElementById('fst') && (ST_LISTEN || ST_WANT_LISTEN || HUB.typing || !!document.getElementById('sttext'))), 'its press starts the talk, or opens the box where there is no microphone');
+  { g('ARRIVAL'); const p = await open(1600, 1000); await card(p); await p.evaluate(() => { window.SEEN = ''; const t = document.getElementById('strtalk'); t.addEventListener('click', () => { SEEN = 'talk'; }, true); }); await p.click('#fstgo'); await p.waitForTimeout(600);
+    const st = await p.evaluate(() => ({ seen: SEEN, card: !!document.getElementById('fst'), on: !!(ST_LISTEN || ST_WANT_LISTEN), box: !!document.getElementById('sttext'), typing: HUB.typing }));
+    ok(!st.card && st.seen === 'talk', 'its press is the press of Talk, and the card is gone: ' + J(st));
     await p.cx.close(); }
   { const p = await open(1600, 1000); await card(p); await p.click('#fstx'); await p.evaluate(() => { stRender(); setTab(TAB.RITUAL); setTab(TAB.STORY); }); await none(p, 'closed, it does not come back in the same visit');
     const t = await p.evaluate(() => { LOGIN.open = true; TUT.armed = true; TUT.tries = 100; const st = window.setTimeout; window.setTimeout = () => 0; const seen = tutSeen; tutSeen = () => false; for (let i = 0; i < 5; i++) tutTry(); const r = { armed: TUT.armed, tries: TUT.tries }; window.setTimeout = st; tutSeen = seen; TUT.armed = false; LOGIN.open = false; return r; });
