@@ -53,6 +53,8 @@ function hubSetOffer(line,name){
 function hubSetAvatar(){
  return showOnly()||HUB.armed||!hubSetLeft().length?hubSetOffer(hubAvatar(),'avatar'):hubSetStart('');}
 function hubSetRitual(){
+ /* a worked example with no ritual has nothing to open to */
+ if(showOnly()&&!ritPlans().length)return hubRitual();
  return showOnly()||HUB.armed||hubSetRuns().length?hubSetOffer(hubRitual(),'ritual'):hubSetRit(ritPlans().length?'You have no ritual running.':'You have no ritual yet.');}
 
 /* ---------------- asking ---------------- */
@@ -153,7 +155,9 @@ function hubSetOn(x,lead){
 function hubSetPlan(v,t,x){
  var D=Object.assign({},hubSetNow()), m=hubSetMins(hubSetNorm(v)), s=x.step, rows=hubSetRows(), got=false;
  var wide=s==='k'||s==='fix'||s==='add';
- var days=hubSetDays(m.rest,s==='on'), at=hubSetTime(m.rest,D.part,s==='at'), hit=hubSetPractice(v,m.rest,rows,!wide);
+ /* past the first question a practice is already chosen, and only a whole name
+    may take its place: "make it eight" had swapped it for Make the Call */
+ var days=hubSetDays(m.rest,s==='on'), at=hubSetTime(m.rest,D.part,s==='at'), hit=hubSetPractice(v,m.rest,rows,s!=='k');
  if(m.n!==null&&!(hit.length&&hubSetNorm(hit[0].nm)===hubSetNorm(v))){D.tm=m.n; got=true;}
  if(days!==undefined){D.on=days; got=true;}
  if(at){if(at.at!==undefined){D.at=at.at; delete D.part;} else{D.part=at.part; delete D.at;} got=true;}

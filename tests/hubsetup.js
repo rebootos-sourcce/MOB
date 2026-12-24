@@ -56,9 +56,10 @@ try {
   ok(E.hubSetDays('the sun was out and I sat down', false) === undefined, 'sun and sat are not days unless days were asked for');
   const mins = s => E.hubSetMins(E.hubSetNorm(s)).n;
   ok(mins('ten minutes at seven') === 10 && mins('half an hour') === 30 && mins('an hour') === 60 && mins('at seven') === null && mins('600 minutes') === null, 'minutes are read, and one the builder refuses is not');
-  const R = [{ k: 'box', nm: 'Box Breathing' }, { k: 'ten', nm: 'Ten Minutes' }, { k: 'pull', nm: 'Pulling Breath' }], prac = (s, w) => J(E.hubSetPractice(s, E.hubSetMins(E.hubSetNorm(s)).rest, R, w).map(p => p.k));
+  const R = [{ k: 'box', nm: 'Box Breathing' }, { k: 'ten', nm: 'Ten Minutes' }, { k: 'pull', nm: 'Pulling Breath' }, { k: 'call', nm: 'Make the Call' }], prac = (s, w) => J(E.hubSetPractice(s, E.hubSetMins(E.hubSetNorm(s)).rest, R, w).map(p => p.k));
   ok(prac('box breathing for ten minutes', true) === '["box"]' && prac('ten minutes', true) === '["ten"]' && prac('eight in the evening for ten minutes', true) === '[]', 'a length is never the practice of that name, and the name alone is');
   ok(prac('breath', false) === '["box","pull"]', 'a part of a name finds what holds it: ' + prac('breath', false));
+  ok(prac('make it eight', false) === '[]', '"make it eight" names no practice');
   const I = (s, c) => { const r = E.hubIntent(s, c || {}); return r && r.intent; };
   ['set up my avatar', 'change my avatar', 'edit the avatar', "change who I'm becoming", 'change who I am releasing'].forEach(s => ok(I(s) === 'avset', '"' + s + '" asks for the avatar setup: ' + I(s)));
   ['set up a ritual', 'make me a new ritual', 'new ritual', 'help me build a ritual', "let's set up my ritual"].forEach(s => ok(I(s) === 'ritset', '"' + s + '" asks for a new ritual: ' + I(s)));
@@ -237,7 +238,7 @@ const body = async browser => {
     let s = await type(p, 'what can you do'); ok(/avatar.+release.+ritual/.test(s), 'another ask in the middle is answered as itself: ' + J(s));
     await p.evaluate(() => { window.__p = pSave; pSave = function () { return false; }; window.__ss = saveState; saveState = function () { return { ok: false }; }; });
     await press(p, 'stcd-avatar'); await type(p, BE); s = await type(p, 'yes');
-    ok(s === 'That didn\'t save. Nothing changed.' && (await av(p))[2] === '' && /didn't save/.test(await p.evaluate(() => document.getElementById('status').textContent)), 'a refused save is said, and the record is as it was: ' + J([s, await av(p)]));
+    ok(s === 'That didn\'t save. Nothing changed.' && (await av(p))[2] === '' && await p.evaluate(() => MSG_LOG.some(m => m.kind === 'fail') && /didn't save/.test(MSG_LOG[MSG_LOG.length - 1].msg)), 'a refused save is said, held as a failure, and the record is as it was: ' + J([s, await av(p), await p.evaluate(() => MSG_LOG.slice(-3).map(m => [m.kind, m.msg]))]));
     await press(p, 'stcd-ritual'); await type(p, 'box breathing daily at noon'); s = await type(p, 'yes');
     ok(s === 'That didn\'t save. Nothing changed.' && await p.evaluate(() => ritPlans().length === 0), 'the ritual the same: ' + J(s));
     await p.evaluate(() => { pSave = window.__p; saveState = window.__ss; });

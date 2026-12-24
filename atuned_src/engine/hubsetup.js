@@ -92,7 +92,7 @@ function hubSetDays(t,loose){
    come with the minutes already taken out, because "for ten minutes" was read
    as the practice called Ten Minutes and swapped the one that was chosen;
    that one is picked by an answer that is its name and nothing else. */
-var HUBS_PLAIN=/^(?:the|a|an|practice|technique|ritual|point|line|one|two|it|want|something|this)$/;
+var HUBS_PLAIN=/^(?:the|a|an|practice|technique|ritual|point|line|one|two|it|want|something|this|make|do|take|start|try|my|to|for)$/;
 function hubSetPractice(said,rest,rows,whole){
  var best=0, hit=[], t=hubSetNorm(rest), own=rows.filter(function(p){return hubSetNorm(p.nm)===hubSetNorm(said);});
  if(own.length)return own.slice(0,1);
