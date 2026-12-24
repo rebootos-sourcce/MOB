@@ -684,7 +684,9 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
    if(ctl)try{ ctl.abort(); }catch(e){}
    end({ok:false, status:0, body:null, late:true}); },wait||AUTH_WAIT_MS);
   var h={};
-  if(body)h['Content-Type']='application/json';
+  /* a form (authHear) names its own type, with the boundary in it */
+  var form=typeof FormData!=='undefined'&&body instanceof FormData;
+  if(body&&!form)h['Content-Type']='application/json';
   if(token)h.Authorization='Bearer '+token;
   if(extraHeaders)Object.keys(extraHeaders).forEach(function(k){h[k]=extraHeaders[k];});
   var req;
@@ -697,7 +699,7 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
   /* credentials omit: the session is the bearer header and nothing else, so no
      cookie of any host's is ever sent along with it. */
   try{ req=fetch((base===undefined?AUTH_API:base)+path,{method:method, headers:h,
-   body:body?JSON.stringify(body):undefined, signal:ctl?ctl.signal:undefined,
+   body:form?body:body?JSON.stringify(body):undefined, signal:ctl?ctl.signal:undefined,
    cache:'no-store', credentials:'omit'}); }
   catch(e){ end({ok:false, status:0, body:null}); return; }
   /* the body is read as text and parsed here, because a Cloudflare error page
@@ -713,6 +715,56 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
     function(){ return {ok:res.ok, status:res.status, body:null}; }); },
    function(){ return {ok:false, status:0, body:null}; })
   .then(end,function(){ end({ok:false, status:0, body:null}); });});}
+/* THE CORE JOURNEY, COUNTED, 24 December (docs/KPI-REGISTER.md). One request
+   carries one word off a fixed list and nothing beside it: no sign in, no
+   first visit code, no device code. The server adds one to that word's total
+   for the day (reboot-os src/acts.js). The Privacy page says so.
+
+   ONCE PER BROWSER PER DAY, and the mark that holds it is kept here and never
+   sent, because the server has no name for a browser to check it by. a is
+   what this browser has counted today and w is what is waiting. A send that
+   fails stays in w and goes with the next one, so a step taken offline is
+   counted late and not lost. It says nothing on screen either way: nobody
+   asked for it, so its failure is not theirs to read.
+
+   ONLY THE REAL SITE. The gates open this app from a file and from localhost,
+   and the first visit's count was 6,965 openings by machines before anybody
+   looked (authFunnelStart above). The owner's own use is not a user's, so a
+   browser that has opened the owner account is marked and never counts again. */
+var ACT_KEY='source.counted', ACT_OUT={};
+function authActs(list){ setTimeout(function(){ try{ authActSend(list||[]); }catch(e){} },0); }
+function authActSend(list){
+ if(AUTH_API===AUTH_API_LIVE&&location.hostname!=='atuned.world')return;
+ if(!STORE_BOUND)return;
+ var today=new Date().toISOString().slice(0,10);
+ var read=function(){ var m=null; try{ m=JSON.parse(STORE.get(ACT_KEY)||'null'); }catch(e){}
+  m=m&&typeof m==='object'?m:{};
+  return {own:m.own===1?1:0, d:today, a:m.d===today&&Array.isArray(m.a)?m.a:[],
+   w:Array.isArray(m.w)?m.w.filter(function(k){return k==='day'||PG_STEPS.indexOf(k)>=0;}):[]}; };
+ var keep=function(m){ STORE.set(ACT_KEY,JSON.stringify(m)); };
+ var m=read();
+ if(planOwnerOn())m={own:1,d:today,a:[],w:[]};
+ list.forEach(function(k){ if(!m.own&&m.a.indexOf(k)<0&&m.w.indexOf(k)<0)m.w.push(k); });
+ /* written before anything leaves: a browser that cannot keep the mark would
+    count the same step on every save */
+ keep(m);
+ m.w.forEach(function(k){
+  if(ACT_OUT[k])return;
+  ACT_OUT[k]=1;
+  authCall('POST','/v1/act',{act:k}).then(function(r){
+   delete ACT_OUT[k];
+   /* a refusal is final and an outage is not */
+   if(!r.ok&&!(r.status>=400&&r.status<500))return;
+   var n=read(); n.w=n.w.filter(function(x){return x!==k;});
+   if(n.a.indexOf(k)<0)n.a.push(k);
+   try{ keep(n); }catch(e){} }); });}
+/* A DAY IS COUNTED ON A PRESS AND NOT ON AN OPENING, because a crawler opens
+   the page and only a person presses something on it. */
+var ACT_DAY=0;
+function authActWatch(){
+ var on=function(e){ var d=Math.floor(Date.now()/864e5);
+  if(!e.isTrusted||d===ACT_DAY)return; ACT_DAY=d; authActs(['day']); };
+ ['pointerdown','keydown'].forEach(function(t){ document.addEventListener(t,on,{capture:true,passive:true}); });}
 /* WHERE FEEDBACK GOES, 3 October. This posted to the reboot-os Worker's
    /v1/feedback, which is a second deploy in a second repository and a cross
    origin request. It goes to functions/feedback.js now, a Cloudflare Pages Function
@@ -1534,6 +1586,19 @@ function authVoiceStream(text,style,voice,signal){
   return {ok:true,stream:r.body,close:close,format:pcm?'pcm':'mp3'};
  },function(){close();return {ok:false,status:0,cancelled:!!(signal&&signal.aborted)};});
 }
+/* WHAT HE SAYS TO CQ, TURNED INTO WORDS, 24 December (ui/ears.js; reboot-os
+   src/ears.js). One short clip to our own server, which has ElevenLabs hear it
+   and keeps nothing. A form and not JSON, so the sound is not a third larger as
+   text and a person not signed in pays for no preflight. Whether it is on is
+   the voice's own capability answer, one field in it. */
+function authHearReady(){
+ return authCall('GET','/v2/voice/capabilities',null,null,false,AUTH_API,undefined,1500).then(function(r){
+  return !!(r.ok&&r.body&&r.body.ears==='ready');});}
+function authHear(clip,ms,signal,wait){
+ var f=new FormData(), s=authSession(); f.append('ms',String(ms));
+ if(!s)f.append('device',authVoiceDevice());
+ f.append('audio',clip,'clip');
+ return authCall('POST','/v2/voice/hear',f,s?s.token:null,false,AUTH_API,undefined,wait,signal);}
 /* SOURCE AI'S WRITTEN REPLIES, Stage 7 of the Source AI Companion plan, the
    reboot-os Worker's GET /v1/talk and POST /v1/talk/reply (atuned/server/src/
    talk.js). The same shape as the voice above and for the same reason: the

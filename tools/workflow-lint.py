@@ -155,6 +155,7 @@ BROWSER = {
     'sniffrecall': ('node tests/sniffrecall.js', 20),
     'compass': ('node tests/compass.js', 20),
     'phone390': ('node tests/phone390.js', 20),
+    'statuspagefit': ('node tests/statuspagefit.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
     'insight2': ('node tests/insight2.js', 20),
@@ -213,6 +214,8 @@ BROWSER = {
     'valuefelt':     ('node tests/valuefelt.js', 20),
     'claims':        ('node tests/claims.js', 20),
     'discordfeedback': ('node tests/discordfeedback.js', 20),
+# A second visit is answered 304, 24 December (tests/revisit.js): headless, in the same matrix.
+    'revisit':       ('node tests/revisit.js', 20),
 # 16 October: run by no job until tools/orphans.js named them, report only
 # until three green runs like every gate new to CI
     'honest':        ('node tests/honest.js', 20),
@@ -271,6 +274,8 @@ BROWSER = {
     'talkturn': ('node tests/talkturn.js', 20),
 # talking over CQ (tests/talkover.js), 24 December.
     'talkover': ('node tests/talkover.js', 20),
+# CQ's ears (tests/ears.js), 24 December.
+    'ears': ('node tests/ears.js', 20),
 # the CQ lag (tests/talklag.js) and one story as one thread (tests/threadpin.js), 22 December.
     'talklag': ('node tests/talklag.js', 40),
     'threadpin': ('node tests/threadpin.js', 20),
@@ -392,6 +397,9 @@ BROWSER = {
     'storycq':       ('node tests/storycq.js', 20),
     # the person's atmosphere behind CQ on Story and Journal, 24 December (tests/cqatmosphere.js).
     'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
+# The ring on the Story page however slowly the app arrives, 24 December
+# (tests/ringspeed.js). Real Chromium, in gates-browser in the same change.
+    'ringspeed':     ('node tests/ringspeed.js', 20),
 # One coherence formula on every surface, 20 December (tests/cqunified.js).
 # Real Chromium, in deploy.yml's gates-browser matrix, same R2 rule as navpour.
 # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js).
@@ -446,6 +454,9 @@ BROWSER = {
 # sent to the voice route carries the name or an earlier entry. Real Chromium,
 # in deploy.yml's gates-browser matrix in the same change.
     'voicesend':     ('node tests/voicesend.js', 20),
+# The core journey count, 24 December (tests/actcount.js): one word a step, once
+# a browser a day, nothing about who. Same R2 rule as voicesend.
+    'actcount':      ('node tests/actcount.js', 20),
 # Snow is the only lighting and there is no cream, 21 December, rule 282 (tests/snowonly.js).
     'snowonly':      ('node tests/snowonly.js', 20),
 # The owner's no skip ruling, 21 December (tests/nodoor.js): the corner Skip is
@@ -2495,6 +2506,12 @@ class Lint:
             self.ok(len(exam) == 1 and 'if' not in exam[0] and '--real' not in str(exam[0].get('run'))
                     and any('tools/floors.js' in r and 'cqexam' in r.split('tools/floors.js', 1)[1] for r in runs(fast)),
                     w + 'the fast job must run node tools/cqexam.js --gate, with no if and never --real, and its floor.')
+            # 24 December: every open downloaded the app whole again, and nothing watched the live headers.
+            live = [x for x in steps_of(ship) if 'node tests/revisit.js --live https://atuned.world' in str(x.get('run', ''))]
+            self.ok(any('node tests/revisit.js' in r for r in runs(fast)) and any('tools/floors.js revisit' in r for r in runs(fast))
+                    and len(live) == 1 and live[0].get('if') == "steps.sha.outputs.publish == 'true'",
+                    w + 'the fast job must run tests/revisit.js and its floor, and ship must run it --live on atuned.world after it publishes.')
+            self.ok(any('cp site/_headers deploy/_headers' in r for r in runs(ship)), w + 'ship must publish site/_headers.')
             self.ok(any('tools/workflow-lint.py' in r for r in runs(fast)) and any('tools/products.js' in r for r in runs(fast)),
                     w + 'the fast job must run the workflow lint and tools/products.js.')
             stage = [r for r in runs(fast) if 'rm -rf deploy' in r]
