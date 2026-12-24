@@ -109,7 +109,7 @@ const g=n=>console.log('\n'+n);
  /* a mouse press on one address standing alone, where nothing else claims the point */
  const spot=await pg.evaluate(()=>{const R=BM.sv.getBoundingClientRect();
   for(const p of BMG.places){if(p.ids.length!==1)continue;
-   for(const v of bmPanViews(0)){const s=bmW2S(bmPlaceX(p,v)+bmVX(v),p.y,0), pk=bmPick(s[0],s[1]);
+   for(const v of bmPanViews(0)){const w=bmAt(p,v),s=bmW2S(w[0]+bmVX(v),w[1],0), pk=bmPick(s[0],s[1]); /* CHANGED 22 December, owner ruling: a node is pressed where it is drawn */
     const el=document.elementFromPoint(R.left+s[0],R.top+s[1]);
     if(pk.place===p&&!pk.hub&&!pk.sab&&el&&(el===BM.sv||BM.sv.contains(el))&&!(el.closest&&el.closest('[data-seat],[data-bmmask]')))
      return {x:R.left+s[0],y:R.top+s[1],id:p.ids[0],hz:sonifyRegister({kind:'address',id:p.ids[0]},sonifyMode()).hz};}}

@@ -33,17 +33,20 @@ function runSonificationInteraction(sound,map,wheel=read('ui.js')){
  eq(E.point({key:'g',members:[{hz:396},{hz:639},{hz:396}]}),'hover','group allowed');
  eq(E.events[2].o.registers,[396,639],'group deduped');
  const pk={place:{ids:[1]}};const cable={o:{},nids:[1],T:5};const seat={getAttribute:()=> 'heart'};
+ /* CHANGED 22 December, owner ruling: the pain map is gone, so the Body has one mode. The second pass sets the old
+    mode by hand and asks that it changes nothing, and the cable sounds both times. */
+ eq(/BM\.mode/.test(map),false,'no Body mode left in the source');
  for(const mode of ['pattern','pain']){
   E.set('mode',mode);
-  for(const pt of ['mouse','touch','pen',''])for(const trusted of [true,false])eq(E.tap({pointerType:pt,isTrusted:trusted}),mode==='pattern'&&trusted&&(pt==='touch'||pt==='pen'),'Body touch gate');
+  for(const pt of ['mouse','touch','pen',''])for(const trusted of [true,false])eq(E.tap({pointerType:pt,isTrusted:trusted}),trusted&&(pt==='touch'||pt==='pen'),'Body touch gate');
   eq(E.tap(null),false,'no event');
-  eq(!!E.reading(pk,null),mode==='pattern','Body point mode');
-  eq(!!E.reading({},seat),mode==='pattern','Body seat mode');
-  eq(!!E.reading({nerve:{nm:'n'}},null),mode==='pattern','Body nerve mode');
+  eq(!!E.reading(pk,null),true,'Body point reads');
+  eq(!!E.reading({},seat),true,'Body seat reads');
+  eq(!!E.reading({nerve:{nm:'n'}},null),true,'Body nerve reads');
   eq(E.reading({hub:{},place:{ids:[1]}},null),null,'hub precedence');
   E.spark(0,cable);
  }
- eq(E.counts().wire,1,'pain cable silent');
+ eq(E.counts().wire,2,'the cable sounds on both passes, there is no silent mode');
  // The production pointermove handlers may receive a held button even
  // without a corresponding pointerdown on their own surface (external drag).
  // Execute those exact handlers with controlled hit records and audio sinks.

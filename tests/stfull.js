@@ -128,15 +128,13 @@ async function stFullGate(browser,FILE,ok,booted){
      lines below that pinned the old design are the new design's own (tests/journal3.js holds the comp's measurements). */
   ok(s0.cols==='st-colw'&&s0.plate&&s0.gone.length===0,at+'the flow is Source AI\'s card, and the imprints card is the right plate, and nothing else, '+JSON.stringify({cols:s0.cols,plate:s0.plate,gone:s0.gone}));
   ok(!s0.shut&&s0.key===null&&s0.lcol==='flex',at+'and the left rail lands open, nothing stored, '+JSON.stringify(s0));
-  /* the fold items below start from a shut rail, which is one press from where the page lands */
-  await press(p,'#lfold',ok,at+'the Journal\'s fold, to shut the rail it landed open');
-  await p.waitForTimeout(250);
-
-  /* 2. The fold opens the rail. The heading is sampled from the press on, because the
-     first cut of this rail was drawn, blinked out about 900 ms later under the
-     left rail's first sight entrance (ui/railmotion.js), and came back: text
-     present the whole time, so a check on the text alone passed it. */
-  await press(p,'#lfold',ok,at+'the Journal\'s fold, to open its rail');
+  /* CHANGED 22 December, owner ruling: nothing closes a column. The rail lands open with no control on it, and a shut
+     left in the store by the old control is never obeyed. */
+  const nf=await p.evaluate(async()=>{const o=document.getElementById('lopen');
+   STORE.set('lcols','shut'); setTab(TAB.FIELD); setTab(TAB.STORY); await new Promise(r=>setTimeout(r,200));
+   const out={fold:!!document.getElementById('lfold'),opener:!!o&&o.getClientRects().length>0,shut:document.body.classList.contains('lshut')};
+   STORE.remove('lcols'); return out;});
+  ok(!nf.fold&&!nf.opener&&!nf.shut,at+'the Journal\'s rail has no control that closes it and a stored shut is not obeyed, '+JSON.stringify(nf));
   /* the press itself only redraws the Journal; the entrance runs from the next
      render(), which any next event makes (a turn landing, a profile change).
      This gate's first cut sampled without it and passed the blinking build. */
@@ -162,7 +160,7 @@ async function stFullGate(browser,FILE,ok,booted){
     grid:getComputedStyle(document.querySelector('.mid')).gridTemplateColumns};});
   ok(s1.dash&&s1.chat&&s1.full&&!s1.simple&&!s1.cols,at+'still Full with chat on, and no Release column, '+JSON.stringify({dash:s1.dash,chat:s1.chat,full:s1.full,simple:s1.simple,cols:s1.cols}));
   ok(s1.lcol==='flex'&&s1.rw>0&&s1.rh>0,at+'and the left column is open with the rail in it, '+JSON.stringify({lcol:s1.lcol,lw:s1.lw,rw:s1.rw,rh:s1.rh}));
-  ok(!s1.shut,at+'the fold opened the Journal\'s left column');
+  ok(!s1.shut,at+'the Journal\'s left column stands open');
   /* THE FOLD IS BACK, 17 November, OVERRIDDEN from the 10 November
      ruling kept below for the record: his new annotated screenshot
      names this exact control, "closes left if I click that left box."
@@ -171,8 +169,8 @@ async function stFullGate(browser,FILE,ok,booted){
      WHAT THIS REPLACED, 10 November, his words then: "the left menu,
      get rid of that close menu... merge that left menu into the full
      panel." */
-  ok(s1.shown.length===2&&s1.shown.indexOf('stleft')>=0&&s1.shown.indexOf('lfold')>=0,
-   at+'the rail is #stleft and its fold, nothing of the Field\'s, got '+s1.shown.join(','));
+  /* CHANGED 22 December, owner ruling */
+  ok(s1.shown.length===1&&s1.shown[0]==='stleft',at+'the rail is #stleft alone, nothing of the Field\'s, got '+s1.shown.join(','));
   /* 334 since 16 November: the rail is a card set into a grey frame now,
      and the 32 extra pixels are that frame's trim, so the tiles inside it
      keep their size (shell/head.html, the comment at this grid).
@@ -330,28 +328,18 @@ async function stFullGate(browser,FILE,ok,booted){
       corner: put focus down the way a pointer moving off the bar would */
    await p.evaluate(()=>{if(document.activeElement)document.activeElement.blur();});
    await p.mouse.move(800,600); await p.waitForTimeout(200);
-   const k0=await p.evaluate(()=>({lcols:STORE.get('lcols')||null,lcol:STORE.get('lcol')||null,
-     fold:getComputedStyle(document.getElementById('lfold')).display,
-     shut:document.body.classList.contains('lshut')}));
-   ok(k0.fold!=='none'&&!k0.shut,at+'the Journal\'s fold is there to press, the rail open, '+JSON.stringify(k0));
-   await press(p,'#lfold',ok,at+'the Journal\'s own fold');
-   await p.waitForTimeout(250);
-   const k1=await p.evaluate(()=>({shut:document.body.classList.contains('lshut'),lcols:STORE.get('lcols')||null}));
-   ok(k1.shut&&k1.lcols===null,at+'pressing it shuts the rail and stores nothing, '+JSON.stringify(k1));
-   const k2=await p.evaluate(async()=>{const o={};
+   /* CHANGED 22 December, owner ruling */
+   const k0=await p.evaluate(async()=>{const op=document.getElementById('lopen');
+    const o={lcol:STORE.get('lcol')||null, fold:!!document.getElementById('lfold'), opener:!!op&&op.getClientRects().length>0};
     setTab(TAB.FIELD); render(); await new Promise(r=>setTimeout(r,200));
-    o.lcol=STORE.get('lcol')||null;
     setTab(TAB.STORY); render(); await new Promise(r=>setTimeout(r,200));
-    o.backShut=document.body.classList.contains('lshut'); o.lcols=STORE.get('lcols')||null;
-    return o;});
-   ok(k2.backShut&&k2.lcols===null&&k2.lcol===k0.lcol,
-    at+'the shut rail survives the Field and back, and never writes the Field\'s own lcol key, '+JSON.stringify({k0,k2}));
-   await p.evaluate(()=>{if(document.activeElement)document.activeElement.blur();});
-   await p.mouse.move(800,600); await p.waitForTimeout(200);
-   await press(p,'#lfold',ok,at+'the Journal\'s own fold, reopened');
-   await p.waitForTimeout(250);
-   const k3=await p.evaluate(()=>({shut:document.body.classList.contains('lshut'),lcols:STORE.get('lcols')||null}));
-   ok(!k3.shut&&k3.lcols===null,at+'and pressing it again reopens the rail, still storing nothing, '+JSON.stringify(k3));
+    o.backShut=document.body.classList.contains('lshut'); o.lcol2=STORE.get('lcol')||null;
+    STORE.set('lcols','shut'); setTab(TAB.FIELD); render(); setTab(TAB.STORY); render(); await new Promise(r=>setTimeout(r,200));
+    o.stored=document.body.classList.contains('lshut'); STORE.remove('lcols'); return o;});
+   ok(!k0.fold&&!k0.opener,at+'the Journal\'s rail has no fold to press and no opener, '+JSON.stringify(k0));
+   ok(!k0.backShut,at+'it stands open through the Field and back, '+JSON.stringify(k0));
+   ok(k0.lcol2===k0.lcol,at+'and never writes the Field\'s own lcol key, '+JSON.stringify(k0));
+   ok(!k0.stored,at+'and a shut stored before a trip to the Field and back is not obeyed, '+JSON.stringify(k0));
    await p.reload({waitUntil:'load'}); await booted(p);
    const k4=await p.evaluate(async()=>{loadP(0); setTab(TAB.STORY); render(); await new Promise(r=>setTimeout(r,250));
     return {shut:document.body.classList.contains('lshut'),lcols:STORE.get('lcols')||null,dash:STV.dash};});
@@ -361,8 +349,6 @@ async function stFullGate(browser,FILE,ok,booted){
       The door is pressed to get back to it, the way a person would. */
    ok(k4.dash===false,at+'and a reload lands on the mini dashboard again, '+JSON.stringify(k4));
    await reflect(p,ok,at+'the Reflect door, after the reload');
-   await p.waitForTimeout(250);
-   await press(p,'#lfold',ok,at+'the Journal\'s own fold, open for what follows');
    await p.waitForTimeout(250);}
 
   /* 9, DASHBOARD BACK TO SIMPLE, IS GONE WITH ITS DOOR, 27 November: see
@@ -474,7 +460,7 @@ async function stFullGate(browser,FILE,ok,booted){
   await p.evaluate(()=>{loadP(0); setTab(TAB.STORY); render();});
   /* A FRESH PROFILE LOAD AND A PLAIN render() run no fade on the rail.
      railOpened's reopen fade (ui/railmotion.js) fires only from colFold's
-     own press, so this path has nothing to fire it from. The rail is as
+     own press on the opener, so this path has nothing to fire it from. The rail is as
      item 8 left it, open on the desktop. */
   if(wn==='desktop'){
    await p.waitForTimeout(300);
@@ -700,7 +686,7 @@ async function stFoldGate(browser,FILE,ok,booted){
    return {
     cls:{l:B.contains('lshut'),full:B.contains('st-full')},
     key:{l:STORE.get('lcols')||null},
-    ctl:{l:ctl('lfold')},
+    ctl:{l:ctl('lopen')},
     stage:Q('#stage'),flow:Q('#stflow'),colw:Q('.st-colw'),colb:Q('.st-colb'),colz:Q('.st-colz'),
     uni:Q('#stuni'),row:Q('#stmini6'),lcol:Q('#lcol'),left:Q('#stleft'),
     side:grid?'row':'stack', tracks:grid?getComputedStyle(fl).gridTemplateColumns.split(' ').length:null,
@@ -720,43 +706,30 @@ async function stFoldGate(browser,FILE,ok,booted){
   await prep();
   const other=await p.evaluate(()=>[...document.querySelectorAll('#psel option')].map(o=>o.value).find(v=>v!=='0'));
   const at=wn+' the left rail: ';
-  /* 1. lands shut, nothing stored, two even cards and nothing else */
-  const sOpen=await settle();
-  ok(sOpen.cls.full&&!sOpen.cls.l&&sOpen.key.l===null&&!!sOpen.ctl.l&&sOpen.ctl.l.exp==='true'&&/^Close/.test(sOpen.ctl.l.label),
-   at+'lands open, saying so, nothing stored, '+JSON.stringify({cls:sOpen.cls,key:sOpen.key,ctl:sOpen.ctl.l}));
-  await press(p,'#lfold',ok,at+'fold, to shut what landed open');
-  const s0=await settle(), side=s0.side, c0=s0.ctl.l;
-  ok(s0.cls.full&&s0.cls.l&&s0.key.l===null&&!!c0&&c0.shown&&c0.exp==='false'&&/^Open/.test(c0.label)
-   &&c0.w>=44&&c0.h>=44&&face(s0).length===0&&(wn==='desktop')===(side==='row'),
-   at+'lands shut, a 44 pixel target, nothing stored, the face on its axis, the flow laid '+side+'ways, '+JSON.stringify({cls:s0.cls,key:s0.key,ctl:c0,face:face(s0),side}));
-  ok(!s0.colz&&!s0.row&&(side!=='row'||s0.tracks===1),
-   at+'the Journal is the one column, its imprints on the right plate, and no third column or widget row, '+JSON.stringify({colw:s0.colw&&s0.colw.w,tracks:s0.tracks,colz:!!s0.colz,row:!!s0.row}));
-  /* 2. a real press opens it, and stores nothing */
-  await press(p,'#lfold',ok,at+'fold');
-  const s1=await settle(), c1=s1.ctl.l;
-  ok(!s1.cls.l&&!!c1&&c1.exp==='true'&&/^Close/.test(c1.label)&&s1.key.l===null&&c1.w>=44&&c1.h>=44,
-   at+'pressed, it opens, says so, and stores nothing, '+JSON.stringify({cls:s1.cls.l,ctl:c1&&{exp:c1.exp,label:c1.label,w:c1.w,h:c1.h},key:s1.key.l}));
-  /* 3. what a person sees, open against shut: LAY.l reads its second
-     argument as the shut one */
-  const bad=LAY.l(s1,s0,side);
-  ok(bad.length===0,at+'the layout answers on the '+side+' flow, '+bad.join('; '));
-  /* 4. a profile change and back, the same load, keeps it open */
+  /* CHANGED 22 December, owner ruling: nothing closes a column, so the six shut and open items are these four. */
+  /* 1. lands open, no control drawn, nothing stored, the face on its axis */
+  const sOpen=await settle(), side=sOpen.side;
+  ok(sOpen.cls.full&&!sOpen.cls.l&&sOpen.key.l===null&&!(sOpen.ctl.l&&sOpen.ctl.l.shown)&&face(sOpen).length===0&&(wn==='desktop')===(side==='row'),
+   at+'lands open with no control to shut it, nothing stored, the face on its axis, the flow laid '+side+'ways, '+JSON.stringify({cls:sOpen.cls,key:sOpen.key,ctl:sOpen.ctl.l,face:face(sOpen)}));
+  ok(!sOpen.colz&&!sOpen.row&&(side!=='row'||sOpen.tracks===1),
+   at+'the Journal is the one column, its imprints on the right plate, and no third column or widget row, '+JSON.stringify({colw:sOpen.colw&&sOpen.colw.w,tracks:sOpen.tracks,colz:!!sOpen.colz,row:!!sOpen.row}));
+  ok(!!sOpen.left&&sOpen.left.shown&&sOpen.lcol.h>100&&sOpen.stage.w>0,at+'the rail draws its sections beside the Journal, '+JSON.stringify({left:sOpen.left,lcol:sOpen.lcol,stage:sOpen.stage}));
+  /* 2. a stored shut changes nothing on the screen */
+  await p.evaluate(()=>{STORE.set('lcols','shut'); setTab(TAB.FIELD); render(); setTab(TAB.STORY); STV.chat=true; STV.typed=false; STV.dash=true; render(); stRender();});
+  const s1=await settle(), d1=sameShape(sOpen,s1,own(side));
+  ok(!s1.cls.l&&d1.length===0,at+'a stored shut leaves it open on the same layout, '+JSON.stringify({cls:s1.cls.l,d1}));
+  /* 3. a profile change and back, the same load, keeps it open */
   const sa=await pick(other), sb=await pick('0');
-  ok(!sa.cls.l&&!sb.cls.l&&sb.key.l===null,at+'another profile and back keeps it open in the same load, '+JSON.stringify({other:sa.cls.l,back:sb.cls.l,key:sb.key.l}));
-  /* 5. a reload lands it shut again, on the first layout */
+  ok(!sa.cls.l&&!sb.cls.l&&sb.key.l==='shut',at+'another profile and back keeps it open in the same load, the old stored word left unread and unwritten, '+JSON.stringify({other:sa.cls.l,back:sb.cls.l,key:sb.key.l}));
+  /* 4. a reload lands it open, on the first layout */
   await p.reload({waitUntil:'load'}); await booted(p); await prep();
   const s3=await settle(), d3=sameShape(sOpen,s3,own(side));
-  ok(!s3.cls.l&&s3.key.l===null&&s3.ctl.l&&s3.ctl.l.exp==='true'&&d3.length===0,
-   at+'a reload lands it open again, on the same layout, '+JSON.stringify({cls:s3.cls.l,key:s3.key.l,d3}));
-  /* 6. open, then shut again: every box back where it was */
-  await press(p,'#lfold',ok,at+'fold, shut');
-  await settle();
-  await press(p,'#lfold',ok,at+'fold, open');
-  await settle();
-  await press(p,'#lfold',ok,at+'fold, shut again');
-  const s4=await settle(), d4=sameShape(s0,s4,own(side));
-  ok(s4.cls.l&&s4.ctl.l&&s4.ctl.l.exp==='false'&&s4.key.l===null&&d4.length===0,
-   at+'pressed twice more it is shut, stores nothing, and every box is where it was, '+JSON.stringify({cls:s4.cls.l,key:s4.key.l,d4}));
+  ok(!s3.cls.l&&d3.length===0,at+'a reload lands it open again, on the same layout, '+JSON.stringify({cls:s3.cls.l,d3}));
+  /* 5. and with the old word cleared, a reload is open with nothing stored */
+  await p.evaluate(()=>STORE.remove('lcols'));
+  await p.reload({waitUntil:'load'}); await booted(p); await prep();
+  const s4=await settle(), d4=sameShape(sOpen,s4,own(side));
+  ok(!s4.cls.l&&s4.key.l===null&&d4.length===0,at+'and with nothing stored a reload is open on the same layout, '+JSON.stringify({cls:s4.cls.l,key:s4.key.l,d4}));
   ok(errs.length===0,wn+': no page error on the way, '+errs.join(' | '));
   await p.close();}}
 
@@ -829,8 +802,7 @@ async function stRailPixelGate(browser,FILE,ok,booted){
   const seen=await p.evaluate(async nm=>{
    const i=PEOPLE.findIndex(x=>x.nm===nm); if(i<0)return null;
    loadP(i); setTab(TAB.STORY); STV.chat=true; STV.typed=false; STV.dash=true; render(); stRender();
-   /* the rail lands shut since 27 November, so its own fold opens it */
-   if(document.body.classList.contains('lshut'))document.getElementById('lfold').click();
+ /* CHANGED 22 December, owner ruling: the rail stands open, with no fold to press */
    await new Promise(r=>setTimeout(r,900));
    const rail=document.getElementById('stleft'), rr=rail.getBoundingClientRect();
    /* visible to a person: shown, not transparent anywhere up its own chain,

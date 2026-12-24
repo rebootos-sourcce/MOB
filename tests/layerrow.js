@@ -39,7 +39,7 @@ async function layerRowGate(browser,FILE,ok,booted){
  const pg=await browser.newPage({viewport:{width:1600,height:1000}});
  await pg.goto(FILE); await booted(pg);
  await pg.evaluate(()=>{loadP(3);setTab(TAB.FIELD);layPick(3);render();
-  if(document.body.classList.contains('lshut')){var f=document.getElementById('lfold');if(f)f.click();}});
+  if(document.body.classList.contains('lshut')){var f=document.getElementById('lopen');/* CHANGED 22 December, owner ruling */if(f)f.click();}});
  await pg.waitForTimeout(500);
  const a=await pg.evaluate(()=>{
   const row=document.getElementById('lbrow'); if(!row)return {row:false};

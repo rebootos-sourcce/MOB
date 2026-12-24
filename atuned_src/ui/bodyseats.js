@@ -19,6 +19,7 @@ var BMGLOW={
  heavy:   {R:3.1,a:.30,n:.94,k:.7, w:1.4,l:.74,m:.28,lift:0,  sh:0},
  blocked: {R:0,  a:0,  n:.94,k:1,  w:1.4,l:.78,m:.36,lift:0,  sh:5.4}};
 var BMGKEYS=['open','impaired','moderate','heavy','blocked'];
+var BMGLOWK=.7;
 var BMSEATR=1.82, BMCOLD=[128,146,164], BMHOTSEAT=null;
 /* the step of a pass, as a key of the ladder */
 function bmGlowKey(p){for(var i=0;i<BMFLOW.length;i++)if(p>=BMFLOW[i][0])return BMGKEYS[i];return 'blocked';}
@@ -39,7 +40,8 @@ function bmBreath(p){
  var u=(BM.t/BMBREATH)%2, t=u<1?u:2-u;
  return t*t*(3-2*t)*2-1;}
 function bmHalo(g,x,y,p,c0){
- var q=bmGlowOf(p), b=bmBreath(p), R=q.R*(1+.05*b), A=Math.min(1,q.a*(1+.08*b)), c=bmTone(c0,p), i, t, G;
+ /* CHANGED 22 December, owner ruling: the glow is knocked back (BMGLOWK) so the nodes and channels read first */
+ var q=bmGlowOf(p), b=bmBreath(p), R=q.R*(1+.05*b), A=BMGLOWK*Math.min(1,q.a*(1+.08*b)), c=bmTone(c0,p), i, t, G;
  /* its own night: a closing seat is not lit by the open one beside it */
  var N=bmNight();
  if(q.n){var D=Math.max(R*1.12,3.7);G=g.createRadialGradient(x,y,0,x,y,D);
@@ -71,33 +73,151 @@ function bmThread(g,L,ox,px){
 /* THE STATE MARK, only where a seat is impaired: the app's own five shapes
    (NERVE5GLYPH, ui/component.js) at the foot of its ring, on the spine line */
 var BMMARKP={};
-function bmStateMark(g,x,y,p,px,c){
+function bmStateMark(g,x,y,p,px,c,rad){
  var k=bmGlowKey(p); if(k==='open')return;
- var R=bmMarkRad(), f=R*px/NV5R;
+ var R=rad||bmMarkRad(), f=R*px/NV5R;
  g.save();g.beginPath();g.arc(x,y,(R+1.7)*px,0,BMTAU);g.fillStyle='rgb('+bmNight()+')';g.fill();
  g.translate(x-12*f,y-12*f);g.scale(f,f);g.lineWidth=1.7*px/f;g.lineCap='round';g.lineJoin='round';
  g.strokeStyle=bmRgba(bmMix(c,[239,237,232],.62),1);g.stroke(BMMARKP[k]||(BMMARKP[k]=new Path2D(NERVE5GLYPH[k])));g.restore();}
 /* the seats' own heights, read once a frame */
 function bmSeatCol(){return BM.seatCol!==undefined?BM.seatCol:(BM.seatCol=bmFlowCol());}
-/* UNDER everything a person reads: the meridians, the halos and the nadis */
-function bmDrawFlow(g,vs){
+/* THE GLOW, under every line and every circle (owner ruling 22 December) */
+function bmDrawGlow(g){
  if(!BM.bar)return;
  BM.seatCol=undefined;
- var ox=50+bmVX(BM.face==='back'?1:0);
- bmTf(g);
- if(BM.ov.on.mer)bmDrawMer(g);
- if(BM.ov.on.flow&&BM.r&&!BM.r.unread){var L=bmSeatCol();
-  if(L)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){bmHalo(g,ox,m.y,m.pass,bmSeatC(m.b));});}
- if(BM.ov.on.nadi)bmDrawNadi(g);
+ if(!BM.ov.on.flow||!BM.r||BM.r.unread)return;
+ var ox=50+bmVX(BM.face==='back'?1:0), L=bmSeatCol(); bmTf(g);
+ if(L)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){bmHalo(g,ox,m.y,m.pass,bmSeatC(m.b));});}
+/* ---------- side by side, owner ruling 24 December ----------
+   "the glow itself is blocking all the other elements... bring the left and right back... put that chakra bar back down
+   the center column... Show the chakra locations by their front and back." The seven and their five glows live in the
+   column; on each body there is only a faint tint at each height, and a hairline from each seat to its point on the
+   Front and on the Back. */
+var BMTINT=.18, BMTINTR=6.5;
+/* the seat in focus: pointed at, or pressed. The key holds while its light goes, so the change runs both ways */
+function bmFocusStep(dt){
+ var k=bmTwin()?(BMHOTSEAT||(typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK;})?PMPICK:null)):null;
+ if(k)BM.focK=k;
+ var want=k?1:0, a=BM.focA||0, st=bmCalm()?1:dt/.22;   /* --m-panel */
+ BM.focA=want>a?Math.min(1,a+st):Math.max(0,a-st);
+ if(k!==BM.focDom&&BM.well){BM.focDom=k;BM.well.querySelectorAll('#bmseatp [data-bmseatp]').forEach(function(e){
+  e.classList.toggle('dim',!!k&&e.getAttribute('data-bmseatp')!==k);});}}
+/* how bright everything that is not the focused seat's stands */
+function bmRest(){return 1-.65*(BM.focA||0);}
+function bmDim(k){return k===BM.focK?1:bmRest();}
+/* the faint tint inside one silhouette, the lowest layer */
+function bmDrawTint(g,v){
+ if(!BM.ov.on.flow||!BM.r||BM.r.unread)return;
+ var L=bmSeatCol(), ox=50+bmVX(v); if(!L)return;
+ bmTf(g);g.save();g.clip(BMG.body[v]);
+ L.forEach(function(m){var a=BMTINT*bmGlowOf(m.pass).a*bmDim(m.k); if(!a)return;
+  var c=bmTone(bmSeatC(m.b),m.pass), G=g.createRadialGradient(ox,m.y,0,ox,m.y,BMTINTR);
+  G.addColorStop(0,bmRgba(c,a));G.addColorStop(.55,bmRgba(c,a*.45));G.addColorStop(1,bmRgba(c,0));
+  g.beginPath();g.arc(ox,m.y,BMTINTR,0,BMTAU);g.fillStyle=G;g.fill();});
+ g.restore();bmTf(g);}
+/* a leader's draw-on, Root to Crown, once on entering: 40 ms apart, each over --m-open, ease out */
+function bmDrawOn(n){if(bmCalm())return 1;var t=clamp(((BM.ent||0)-n*.04)/.28,0,1);return 1-Math.pow(1-t,3);}
+/* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". The band fd8d99f92 had down the
+   middle of the well, as it measured there: 8 px of white at 11 percent, 25 px clear of the head and foot of the well.
+   And the seven are pills on it again, each with its load: "we need to see the percent load" */
+/* one line in each: disc, name, load, all on the pill's centre line, the disc and the load the same 7 px in from its ends */
+var BMPILLR=13, BMPILLH=40, BMPILLMR=6, BMPILLMX=29, BMPILLMY=9.5;
+function bmPillW(){return Math.min(142,bmBarW()-6);}
+/* a seat's load, whole percent off the reading (seatRows, engine/compute.js): what its addresses hold against the most
+   they could. Null where there is no reading */
+function bmSeatLoad(band){
+ var r=BM.r, s=(r&&!r.unread&&r.seats)?r.seats.filter(function(x){return x.seat===band;})[0]:null;
+ return s?pct('weight',s.weight*10):null;}
+function bmPill(g,x,y,w){var h=BMPILLH/2;g.beginPath();g.arc(x+h,y,h,Math.PI/2,Math.PI*1.5);g.arc(x+w-h,y,h,-Math.PI/2,Math.PI/2);g.closePath();}
+/* the column: the divider, each seat's glow, its pill, ring, load and mark, and the two leaders out to the figures */
+function bmDrawBar(g){
+ var d=BM.dpr, cx=BM.W/2;
+ var page=function(){g.setTransform(d,0,0,d,0,0);};
+ page();g.fillStyle='rgba(255,255,255,.11)';g.fillRect(cx-4,25,8,BM.H-50);
+ if(!BM.r||BM.r.unread)return;
+ /* a figure opened into a region puts the pills down, as it always has; the divider stays */
+ if(bmAimZoomed()){BM.pills={};return;}
+ var L=bmSeatCol(); if(!L)return;
+ var Y=bmSeatYs(), z=BMPILLR/BMSEATR, px=1/z, hz=bmFitCam(0).z*.72, half=bmBarW()/2, flow=!!BM.ov.on.flow;
+ var w=bmPillW(), x0=cx-w/2, dx=x0+BMPILLH/2;
+ var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*dx,d*Y[m.k].at);};
+ /* where each pill is drawn, page pixels of the well */
+ BM.pills={};
+ if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
+  seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
+ g.globalAlpha=1;
+ L.forEach(function(m,i){
+  var q=Y[m.k], on=bmDrawOn(L.length-1-i), c=bmMix(bmSeatC(m.b),[255,255,255],.18), own=BM.focK===m.k?BM.focA||0:0;
+  var a=(.44+.54*own)*bmDim(m.k);
+  [0,1].forEach(function(v){
+   var P=BM.pan[v], dir=v?1:-1; if(bmPZoomed(P)||on<=0)return;
+   var at=bmW2S(50+bmVX(v),PMYP[m.k],v), pts=[[cx+dir*w/2,q.at],[cx+dir*half,at[1]],[at[0]-dir*3.5,at[1]]];
+   var len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])+Math.abs(pts[2][0]-pts[1][0]);
+   page();g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[2][0],pts[2][1]);
+   g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(c,a);g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);});
+  var hot=BMHOTSEAT===m.k||PMPICK===m.k;
+  BM.pills[m.k]={x:x0,y:q.at-BMPILLH/2,w:w,h:BMPILLH};
+  page();g.globalAlpha=bmDim(m.k);bmPill(g,x0,q.at,w);g.fillStyle='rgba(11,13,18,.9)';g.fill();
+  /* pointed at or held, the pill's own edge says so: a ring round the disc would cross it */
+  g.strokeStyle=hot?'rgba(239,237,232,.9)':bmRgba(c,.45+.5*own);g.lineWidth=hot?1.4:1;g.stroke();
+  /* the disc: the ring, its shut ring and state mark, as they read on the body. With Flow off, one even look */
+  var p=flow?m.pass:.55;
+  seat(m,z);
+  bmSeatRing(g,0,0,p,bmSeatC(m.b),px,false,flow);
+  /* the load as a bright arc over the state ring, clockwise from the top */
+  var load=bmSeatLoad(m.b);
+  if(load>0){g.beginPath();g.arc(0,0,BMSEATR,-Math.PI/2,-Math.PI/2+BMTAU*load/100);
+   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.78),1);g.lineWidth=3.2*px;g.lineCap='butt';g.stroke();}
+  var sb=PMBANDS.filter(function(x){return x.b===m.b;})[0], sf=sb?sonifyPulse('chakra:'+sb.k):0;
+  if(sf>0){g.beginPath();g.arc(0,0,BMSEATR+3*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}
+  g.globalAlpha=1;});
+ /* a closed seat's state mark is a badge on the lower right of its disc, inside its own pill, so pills never collide on a
+    short window */
+ if(flow)L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
+  bmStateMark(g,x0+BMPILLMX,Y[m.k].at+BMPILLMY,m.pass,1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
+ g.globalAlpha=1;page();}
+/* each seat's point on one figure, at the end of its leader: a small open marker over the channels and under the nodes.
+   One each for Crown and Root too: the top of the head and the base of the spine */
+function bmDrawPoints(g,v){
+ if(!BM.r||BM.r.unread||bmPZoomed(BM.pan[v]))return;
+ var L=bmSeatCol(); if(!L)return;
+ g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
+ L.forEach(function(m,i){
+  if(bmDrawOn(L.length-1-i)<.999)return;
+  var own=BM.focK===m.k?BM.focA||0:0, at=bmW2S(50+bmVX(v),PMYP[m.k],v);
+  g.beginPath();g.arc(at[0],at[1],2.9+.9*own,0,BMTAU);g.fillStyle='rgba(8,10,14,.85)';g.globalAlpha=bmDim(m.k);g.fill();
+  g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.22),1);g.lineWidth=1.5;g.stroke();g.globalAlpha=1;});
  bmTf(g);}
-/* OVER the lines and the addresses, so no line crosses a seat's mark: the
-   thread, the seven rings and, where impaired, their marks */
+/* the centre channel of the Back figure: the path the flow climbs, root to crown, each stretch in its seat's colour.
+   How far the Kundalini has risen is not lit here: the app does not carry engine/rise.js (atuned_src/BUILD.sh) */
+function bmDrawSpine(g,L,ox,px){
+ var top=PMYP.crown-1.2, bot=PMYP.root+3, G=g.createLinearGradient(0,bot,0,top);
+ L.forEach(function(m){G.addColorStop(clamp((bot-m.y)/(bot-top),0,1),bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.3),.9));});
+ g.save();g.lineCap='round';g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=G;g.lineWidth=1.8*px;g.stroke();
+ g.restore();}
+/* the lines under the nodes: the meridians, the channel up the spine and the nadis */
+function bmDrawFlow(g,vs){
+ if(!BM.bar)return;
+ var twin=bmTwin(), v=twin?vs[0]:(BM.face==='back'?1:0), ox=50+bmVX(v), px=1/BM.pa.cam.z;
+ bmTf(g);
+ if(BM.ov.on.mer)bmDrawMer(g,v);
+ var L=BM.r&&!BM.r.unread&&bmSeatCol();
+ if(twin){
+  /* CHANGED 24 December, owner ruling: the channels are the Back's. The Front keeps the centre line, faint */
+  if(L&&(BM.ov.on.flow||BM.ov.on.nadi)){
+   if(v)bmDrawSpine(g,L,ox,px);
+   else{g.beginPath();g.moveTo(ox,PMYP.crown);g.lineTo(ox,PMYP.root);g.strokeStyle='rgba(222,232,244,.2)';g.lineWidth=1.1*px;g.stroke();}}
+  if(v&&BM.ov.on.nadi)bmDrawNadi(g,v);}
+ else{if(BM.ov.on.flow&&L)bmThread(g,L,ox,px);
+  if(BM.ov.on.nadi)bmDrawNadi(g,v);}
+ bmTf(g);}
+/* OVER the lines and the addresses, so no line crosses a seat's mark: on one figure, the seven rings and, where
+   impaired, their marks. Side by side they are in the column (bmDrawBar) */
 function bmDrawSeats(g){
- if(!BM.bar||!BM.r||BM.r.unread)return;
+ if(!BM.bar||bmTwin()||!BM.r||BM.r.unread)return;
  var L=bmSeatCol(); if(!L)return;
  var ox=50+bmVX(BM.face==='back'?1:0), px=1/BM.pa.cam.z, flow=!!BM.ov.on.flow;
  bmTf(g);
- if(flow)bmThread(g,L,ox,px);
  L.forEach(function(m){
   /* with Flow off the rings stay, at one even look that says nothing */
   var p=flow?m.pass:.55;
@@ -109,9 +229,10 @@ function bmDrawSeats(g){
    instead of running through them */
 function bmCrownMask(){
  var P=BM.pan[0]; if(!P.vec||!BM.bar)return;
- var L=(BM.r&&!BM.r.unread)?bmFlowCol():null, rt=L&&L.filter(function(m){return m.b==='Root';})[0];
+ /* side by side there is no ring on the skull for its line to stop at */
+ var L=(!bmTwin()&&BM.r&&!BM.r.unread)?bmFlowCol():null, rt=L&&L.filter(function(m){return m.b==='Root';})[0];
  var mark=rt&&BM.ov.on.flow&&bmGlowKey(rt.pass)!=='open', z=P.cam.z;
- var key=[BM.face,L?1:0,mark?rt.pass.toFixed(2):'',z.toFixed(2)].join('|');
+ var key=[BM.face,bmTwin()?1:0,L?1:0,mark?rt.pass.toFixed(2):'',z.toFixed(2)].join('|');
  if(P.vec._mk===key)return; P.vec._mk=key;
  var ox=BM.face==='back'?BMOX:0, old=P.sv.querySelector('mask'); if(old)old.remove();
  if(!L){P.vec.parentNode.removeAttribute('mask');return;}
@@ -126,10 +247,11 @@ function bmCrownMask(){
 /* Ida leaves the base on the person's left and pingala on the right. They
    cross on sacral, solar, heart and throat, meet at the third eye and end at
    the nostrils. An old yogic map, not anatomy. */
-var BMIDA=[176,200,226], BMPIN=[226,158,116], BMSUS=[239,237,232];
-function bmDrawNadi(g){
+/* CHANGED 22 December, owner ruling: the channels were "just barely visible", so both strands are at full colour */
+var BMIDA=[46,190,255], BMPIN=[255,128,40], BMSUS=[255,255,255];
+function bmDrawNadi(g,v){
  var L=bmSeatCol(); if(!L||L.length<7)return;
- var back=BM.face==='back', px=1/BM.pa.cam.z, ox=50+bmVX(back?1:0), Y=L.map(function(m){return m.y;}).reverse();
+ var back=!!v, px=1/BM.pa.cam.z, ox=50+bmVX(back?1:0), Y=L.map(function(m){return m.y;}).reverse();
  /* front view: the person's left is the right of the picture */
  var sgn=back?-1:1, amp=[2.6,2.8,3.9,3.9,2.7], nose=12.6;
  var strand=function(s){var P=[],i,t;
@@ -140,18 +262,16 @@ function bmDrawNadi(g){
  var A=strand(sgn), B=strand(-sgn);
  var path=function(P,a,b){g.beginPath();for(var i=a;i<=b;i++)g[i===a?'moveTo':'lineTo'](P[i][0],P[i][1]);};
  g.lineCap='round';g.lineJoin='round';
- if(BM.ov.on.flow){g.save();g.globalAlpha=.42;g.lineWidth=1.2*px;
-  path(A,0,A.length-1);g.strokeStyle=bmRgba(BMIDA,1);g.stroke();
-  path(B,0,B.length-1);g.strokeStyle=bmRgba(BMPIN,1);g.stroke();g.restore();return;}
- /* sushumna */
- var top=Y[6]-1.2, bot=Y[0]+2.4, sg=g.createLinearGradient(0,bot,0,top);
- sg.addColorStop(0,bmRgba(BMSUS,0));sg.addColorStop(.06,bmRgba(BMSUS,.85));sg.addColorStop(.94,bmRgba(BMSUS,.85));sg.addColorStop(1,bmRgba(BMSUS,0));
- g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=sg;g.lineWidth=1.5*px;g.stroke();
+ /* sushumna, only with Flow off: with Flow on the thread up the spine is that line (bmThread) */
+ if(!BM.ov.on.flow&&!bmTwin()){
+  var top=Y[6]-1.2, bot=Y[0]+2.4, sg=g.createLinearGradient(0,bot,0,top);
+  sg.addColorStop(0,bmRgba(BMSUS,0));sg.addColorStop(.06,bmRgba(BMSUS,.85));sg.addColorStop(.94,bmRgba(BMSUS,.85));sg.addColorStop(1,bmRgba(BMSUS,0));
+  g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=sg;g.lineWidth=1.5*px;g.stroke();}
  /* each crossing is woven: over, then under */
  var n=21, draw=function(P,c,a,b){
-  path(P,a,b);g.strokeStyle=bmRgba([28,26,28],.85);g.lineWidth=5.5*px;g.lineCap='butt';g.stroke();
-  path(P,a,b);g.lineCap='round';g.strokeStyle=bmRgba(c,.13);g.lineWidth=7*px;g.stroke();
-  path(P,a,b);g.strokeStyle=bmRgba(c,.96);g.lineWidth=(BM.phone?1.7:2.2)*px;g.stroke();};
+  path(P,a,b);g.strokeStyle=bmRgba([6,8,12],.9);g.lineWidth=(BM.phone?5:6.4)*px;g.lineCap='butt';g.stroke();
+  path(P,a,b);g.lineCap='round';g.strokeStyle=bmRgba(c,.28);g.lineWidth=7*px;g.stroke();
+  path(P,a,b);g.strokeStyle=bmRgba(c,1);g.lineWidth=(BM.phone?2.2:3)*px;g.stroke();};
  var last=A.length-1, cut=function(i){return i<=0?0:Math.min(last,i*n-n/2|0);};
  for(var i=0;i<5;i++){var a=cut(i), b=i===4?last:cut(i+1);
   if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}}
@@ -204,8 +324,8 @@ function bmSmooth(g,P){
  g.beginPath();g.moveTo(P[0][0],P[0][1]);
  for(var i=0;i<P.length-1;i++){var a=P[Math.max(0,i-1)], b=P[i], c=P[i+1], d=P[Math.min(P.length-1,i+2)], t=1/6;
   g.bezierCurveTo(b[0]+(c[0]-a[0])*t,b[1]+(c[1]-a[1])*t,c[0]-(d[0]-b[0])*t,c[1]-(d[1]-b[1])*t,c[0],c[1]);}}
-function bmDrawMer(g){
- var v=BM.face==='back'?1:0, px=1/BM.pa.cam.z;
+function bmDrawMer(g,v){
+ var px=1/BM.pa.cam.z;
  g.lineCap='round';
  bmMerPts(v).forEach(function(m){[0,1].forEach(function(s){
   var P=m.map(function(q){return [(s?100-q[0]:q[0])+bmVX(v),q[1]];});
