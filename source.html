@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5435 1e1a4042b 2026-12-24 15:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v5454 993e03f2b 2026-12-24 16:47"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -15208,6 +15208,39 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
      the pause did, the sheet at 0.95 and fading. tests/boot.js section 4
      caught it on 23 October, and a probe then held it in 4 of 12 loaded
      runs. Paused this early, the pause is down long before it matters. */
+  /* AND THE FIGURE DOES NOT LEAVE EITHER, 24 December. The hold kept the
+     sheet and let the figure go on time, so a start up longer than 4.9
+     seconds left the place where the ring had stood black until it finished:
+     5.7 seconds of it on a slow connection, measured, and a tester took it
+     for broken. The four exits (the push, its wash and lens, the wordmark)
+     are held with the fade, so the ring stands for as long as the file takes.
+
+     AND STANDING COSTS NOTHING. The figure's own idle motion repaints its SVG
+     on the main thread, which is the thread the file is being read on: left
+     running through the wait it was measured putting five seconds on the
+     arrival it was covering, and a single layer breathing on opacity cost
+     seven. So from the moment the exits were due the idle motion is stopped
+     and the ring stands still: the same arrival, to within its own noise, as
+     the black stage. On ready each is put back on
+     its own start time if its time has not come, which changes nothing a
+     person on a fast start can see, and otherwise plays from its start then. */
+  var OUTS={bxPush:1,bxWashOut:1,bxLensOut:1,bxWmOut:1};
+  var leave=function(el,s0){var o=[];
+   try{var a=el.getAnimations({subtree:true});
+    for(var i=0;i<a.length;i++)if(OUTS[a[i].animationName]===1){
+     o.push({a:a[i],s0:a[i].startTime!=null?a[i].startTime:s0}); a[i].pause();}
+    setTimeout(function(){rest(el);},Math.max(0,s0+4400-performance.now()));}catch(x){}
+   return o;};
+  var rest=function(el){
+   try{
+    if(OK!==null)return;
+    var a=el.getAnimations({subtree:true});
+    for(var i=0;i<a.length;i++)if(a[i].effect.getComputedTiming().iterations===Infinity)a[i].pause();
+   }catch(x){}};
+  var goOn=function(o){
+   for(var i=0;i<o.length;i++)try{var a=o[i].a, d=a.effect.getComputedTiming().delay;
+    if(performance.now()<o[i].s0+d)a.startTime=o[i].s0;
+    else{a.currentTime=d; a.play();}}catch(x){}};
   var watch=function(){
    try{
     if(OK!==null)return;
@@ -15215,7 +15248,7 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
     if(!el){requestAnimationFrame(watch); return;}
     var f=fadeOf(el); if(!f)return;
     if(f.startTime==null){requestAnimationFrame(watch); return;}
-    HELDFADE={f:f,s0:f.startTime}; f.pause();
+    HELDFADE={f:f,s0:f.startTime,out:leave(el,f.startTime)}; f.pause();
    }catch(x){}};
   try{requestAnimationFrame(watch);}catch(e){}
   /* the start up finished. The fade is put back exactly where it was, its
@@ -15229,7 +15262,8 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
    if(HELDFADE){var h=HELDFADE; HELDFADE=null;
     try{var d=h.f.effect.getComputedTiming().delay;
      if(performance.now()<h.s0+d)h.f.startTime=h.s0;
-     else{h.f.currentTime=d; h.f.play();}}catch(x){}}
+     else{h.f.currentTime=d; h.f.play();}}catch(x){}
+    goOn(h.out);}
    if(ACT&&HELD){var p=HELD; HELD=null; act(p);}
    else{
     /* UNI, ADDED 11 November. A held skip wins: it is acted on above instead,
@@ -16972,9 +17006,22 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
     that a browser refuses to parse past some point, never reaches the end and
     never throws at run time either. So the guard also checks, once, that the
     app said it finished. Eight seconds is past the boot sheet's own five and
-    a bit, on a machine slower than any this has been measured on. */
- setTimeout(function(){
+    a bit, on a machine slower than any this has been measured on.
+
+    AND A FILE STILL ARRIVING HAS NOT STOPPED, 24 December. The eight seconds
+    ran from the first bytes, so on a connection that takes longer than that to
+    bring the file this put "This build stopped while it was starting up" over
+    a download that was going well, and took it down when the start up
+    finished. While the parser is still reading, the question waits until the
+    document is whole, which is also when a cut file is known to be cut. A
+    connection that hangs and never closes is still answered, at a minute. */
+ var dog=function(late){
   if(BOOTED)return;
+  if(!late&&document.readyState==='loading'){
+   var asked=false, ask=function(){if(asked)return; asked=true; dog(true);};
+   document.addEventListener('DOMContentLoaded',ask);
+   setTimeout(ask,52000);
+   return;}
   var tb=document.getElementById('tabbar');
   /* A MESSAGE FOR OUR OWN ERROR ALREADY NAMES THE CAUSE and is left alone,
      rather than rebuilt under a person who may be reading it or has pressed
@@ -16983,7 +17030,8 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
   for(var i=0;i<SEEN.length;i++)if(SEEN[i].ours)return;
   SHOWN=false;
   show('the script never reached the end of its own start up\n'
-       +'navigation present: '+(tb&&tb.children.length?tb.children.length+' tabs':'none'),false);},8000);
+       +'navigation present: '+(tb&&tb.children.length?tb.children.length+' tabs':'none'),false);};
+ setTimeout(function(){dog(false);},8000);
 })();
 
 </script>
@@ -47779,19 +47827,35 @@ function iqScore(p){
    laws moved through iqApply and every reading re-read it at the example's
    tier four, and only the save after it refused. The four lines are the same
    four, in the same order, and the press calls this. a is the answer's index,
-   v its value. Returns false, and writes nothing, when it is refused. */
+   v its value. Returns false, and writes nothing, when it is refused.
+
+   A CHANGED ANSWER IS A NEW READING, 24 December. The quiz keeps a list of
+   readings and every load derives the answers from it (qzViews), so an answer
+   written here alone was gone on the next open: the quiz said Truth 2, the
+   person answered 9 three times, the law read 9, and after a reload it read 2.
+   Where the quiz has read the law, the answer joins that list (qzAnswered).
+   And a value the boundary would refuse is refused here, by false: 9999 used
+   to be written, and then the whole record would not load. */
 function iqAnswer(p,a,v){
  if(!p||!p.intake)return false;
  if(showRefuse('intake',p))return false;
+ if(v===null||v===''||typeof v==='boolean'||!NUM(+v)||+v<0||+v>10||+v%1!==0)return false;
+ if(!NUM(+a)||+a<0||+a>62||+a%1!==0)return false;
  var li=Math.floor(+a/3);
  if(p.intake.answers[+a]!==+v&&SI[li])lawAnswered(p,SI[li].nm);
  p.intake.answers[+a]=+v;
+ qzAnswered(p,li,+a%3,+v);
  if(!p.intake.startedAt)p.intake.startedAt=new Date().toISOString();
  return true;}
 function iqApply(p){
  if(!p||!p.intake)return {};
  var sc=iqScore(p);
  Object.keys(sc).forEach(function(nm){ p.laws[nm]=sc[nm].score; S.law[nm]=sc[nm].score; });
+ /* a law the quiz read once has one answer and not three, so iqScore says
+    nothing of it. It takes its value from the readings here, as a load does, or
+    the change would show only on the next open. */
+ var qz=qzLaws(p.intake.reads);
+ Object.keys(qz).forEach(function(nm){ if(!sc[nm]){p.laws[nm]=qz[nm]; S.law[nm]=qz[nm];} });
  p.intake.done=Object.keys(sc);
  if(p.intake.done.length===21 && !p.intake.completedAt) p.intake.completedAt=new Date().toISOString();
  return sc;}
@@ -48151,7 +48215,9 @@ function qzCQ(reads){
 /* THE VIEWS THE OLDER READERS USE, rebuilt from the reads and never the other
    way round: reads win. answers[li*3+lens] for the laws, the arch3 and emo3
    bags for the other two, and p.laws derived. Idempotent, and it only writes
-   what a reading says. */
+   what a reading says. The answers are the Intake page's, whose every question
+   asks how often you do the law, so a reversed scene is turned round on the way
+   in: carried raw, a quiz that read Humility 8 filled the page with a 2. */
 function qzViews(p){
  if(!p||!p.intake)return p;
  var latest=qzLatest(p.intake.reads);
@@ -48159,12 +48225,35 @@ function qzViews(p){
  more.arch3={}; more.emo3={};
  Object.keys(latest).forEach(function(k){
   var r=latest[k], it=qzItem(r.item); if(!it)return;
-  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=r.v;
+  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=qzItemById(r.item).rev?10-r.v:r.v;
   else if(it.kind==='A')more.arch3[k]=r.v;
   else more.emo3[k]=r.v;});
  var laws=qzLaws(p.intake.reads);
- Object.keys(laws).forEach(function(nm){ p.laws[nm]=laws[nm]; });
+ /* a law with all three answers is the three together, the figure iqApply
+    holds in the session, so an answer given beside a quiz reading before
+    24 December, which never joined the list, still counts on the load */
+ var sc=iqScore(p);
+ Object.keys(laws).forEach(function(nm){ p.laws[nm]=sc[nm]?sc[nm].score:laws[nm]; });
  return p;}
+/* AN ANSWER GIVEN IN THE APP, ADDED TO THE READINGS (iqAnswer, engine/
+   intake.js), so it wins on every later load. Only for a law the quiz has read:
+   a law with no reading keeps its three answers in the bag, where nothing
+   overwrites them. li is the law's index, t the framing, v how often they do
+   the law; a reversed scene is stored the way the quiz stores it, high for the
+   cost side. round is null because this is no round of the quiz, and that is
+   also how the app's own earlier answer is known: it is retired, the quiz's own
+   readings never are. A list at the boundary's limit drops a retired reading
+   first, or one more press would write a record that will not load. */
+function qzAnswered(p,li,t,v){
+ var it=null, ls=p.intake.reads;
+ QZ_ITEMS.forEach(function(x){var q=qzItem(x.id); if(q.kind==='L'&&q.n===li+1)it=x;});
+ if(!it||!Array.isArray(ls)||!ls.some(function(r){return r&&r.item===it.id&&r.sup!==true;}))return false;
+ ls.forEach(function(r){ if(r.item===it.id&&r.lens===QZ_LENS_LA[t]&&r.round===null&&r.via==='tap')r.sup=true; });
+ while(ls.length>=QZ_READS_MAX){
+  var i=ls.findIndex(function(r){return r.sup===true;});
+  ls.splice(i<0?0:i,1);}
+ ls.push({item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false});
+ return true;}
 /* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
    Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
    reversal applied) leads the next by 1.0 or more; else the K line for the
@@ -106323,10 +106412,9 @@ function avDetail(st,a){
    others least", which is what separates breaking it up from taking a side.
 
    THIS IS A SECOND WRITER OF INTAKE ANSWERS, and that is a real cost, named
-   rather than hidden. intakeui.js is the writer of this record's answers and
-   another seat holds that file this round. The write below is its write, step
-   for step: lawAnswered when the value changes, the answer, startedAt,
-   iqApply, pSave, syncLw. The two must move together until the situations
+   rather than hidden. The answer itself goes through iqAnswer (engine/
+   intake.js), the one write intakeui.js presses too, then iqApply, pSave,
+   syncLw. The two must move together until the situations
    live in engine/intake.js beside Q3 and intakeui.js renders them, which is
    the follow-up this block exists to make obvious. Sixty one framings are
    still numbers. */
@@ -106343,7 +106431,7 @@ function avDilIdx(d){
  return (li<0||ti<0)?-1:li*3+ti;}
 function avDilHTML(){
  var A=(CURP&&CURP.intake&&CURP.intake.answers)||[];
- var out='<section class="avd"><div class="pm-eye">Situations</div>';
+ var out='<section class="avsit"><div class="pm-eye">Situations</div>';
  AV_DILEMMA.forEach(function(d,j){
   var idx=avDilIdx(d); if(idx<0)return;
   var law=SI[Math.floor(idx/3)], v=A[idx];
@@ -106999,7 +107087,29 @@ var AV_CSS=[
  '.avc-fig b{font-family:var(--num);font-size:22px;font-weight:500;color:var(--ink)}',
  '.avc-how{font-size:14px;margin:0}',
  /* the situations, now in the menu's second face */
- '.avd{display:flex;flex-direction:column;gap:12px}',
+ /* named avsit and not avd: .avd is the Energy card's dial (head.html), and
+    inside #avbody the dial's rule won, so this list was drawn as a 44 pixel
+    button with both situations spilling out of it over the CQ ring */
+ '.avsit{display:flex;flex-direction:column;gap:12px;margin:0 0 16px}',
+ /* WHAT TO DO TODAY IS ALWAYS IN SIGHT, 24 December. The day reading is taller
+    than its plate under about 1080, and its last paragraph, the one thing to
+    do, was the one that fell off the foot. It holds the foot now while the
+    three above it scroll, with the fade and a chevron over it for as long as
+    there is more. The plate's own foot mask is off here, because it would fade
+    the line it is meant to keep. The ground is the plate's (#rpanel, head.html)
+    at that height, and is there only while something runs under it. */
+ '@media (min-width:901px){',
+ 'html body.tab-intake #rpanel #insight .avs-rd.avs-more:has(>[data-day="action"]){-webkit-mask-image:none;mask-image:none}',
+ 'html body.tab-intake #rpanel #insight .avs-rd>.avs-p[data-day="action"]{position:sticky;bottom:0;flex:none}',
+ 'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]{background:linear-gradient(#E8EDEF,#DFE7EB)}',
+ 'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:64px;pointer-events:none;background:linear-gradient(rgba(232,237,239,0),#E8EDEF 50%)}',
+ 'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]::after{content:"";position:absolute;left:50%;bottom:calc(100% + 14px);width:9px;height:9px;margin-left:-5px;pointer-events:none;border:solid #4B5560;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}',
+ '}',
+ /* the figure's front light (#avnf, ui/avstagefx.js) stands at 6, over the
+    whole page at 5, and is blended by screen, so it washed out the words on
+    this panel's right half. While the panel is open it goes behind with the
+    rest of the light */
+ '#stage:has(.avcq) #avnf{z-index:4!important}',
  '.avd-one{padding:14px 16px;border-radius:var(--r-s);background:var(--sunk);border-left:3px solid var(--c)}',
  '.avd-q{font-size:16px;line-height:1.5;color:var(--ink);margin:0 0 12px}',
  '.avd-opts{display:flex;flex-wrap:wrap;gap:8px}',
@@ -108578,13 +108688,14 @@ function avDilemma(j,v){
  var d=AV_DILEMMA[j]; if(!d)return;
  var idx=avDilIdx(d); if(idx<0)return;
  if(!avOwn()){status('Nothing saved on a worked example.','fail');return;}
- CURP.intake=CURP.intake||{answers:[]};
- var A=CURP.intake.answers, was=A[idx];
- if(was!==v)lawAnswered(CURP,SI[Math.floor(idx/3)].nm);
- A[idx]=v;
- if(!CURP.intake.startedAt)CURP.intake.startedAt=new Date().toISOString();
+ ixFill(CURP);
+ /* the engine's own write, so a situation answered after the quiz outlives a
+    reload the way a number does; the whole intake is put back if the save is
+    refused, because the write also adds a reading */
+ var was=JSON.stringify(CURP.intake);
+ if(!iqAnswer(CURP,idx,v)){status('Not saved. That answer was not recorded.','fail');return;}
  iqApply(CURP); pSave();
- if(!statusSaved()){A[idx]=was; iqApply(CURP); return;}
+ if(!statusSaved()){CURP.intake=JSON.parse(was); iqApply(CURP); return;}
  if(typeof syncLw==='function')syncLw();
  if(typeof renderIntake==='function')renderIntake();
  renderAvatar();
@@ -136525,6 +136636,10 @@ function bootUniT(fade){
    does it here too, rather than hand her back blind and hope something
    else mounts her a moment later. */
 function uniHandBack(){
+ /* set whichever page the app opened on, 24 December: a person with no
+    reading who opened on another page and then went to Story met the same
+    empty hole, because only a boot that ended over Story said she stays */
+ if(typeof ST_HELLO_ON!=='undefined')ST_HELLO_ON=true;
  var un=(typeof S!=='undefined'&&S&&typeof TAB!=='undefined'&&S.tab===TAB.STORY)?document.getElementById('stuni'):null;
  if(un&&typeof uniMount==='function'){
   /* AND THE NEXT RENDER MUST AGREE SHE STAYS, 3 December, a real bug his
@@ -136538,10 +136653,9 @@ function uniHandBack(){
      render after this hand-back (a tab change, a Dashboard press, typing
      a letter) read the gate as false and parked her again, undoing this.
      ST_HELLO_ON is the one of the three that never turns itself off once
-     set (stUniSync's own note), so setting it here, the same thing stMic
+     set (stUniSync's own note), so setting it above, the same thing stMic
      already does on its own press, makes this hand-back agree with every
      render after it instead of fighting the next one. */
-  if(typeof ST_HELLO_ON!=='undefined')ST_HELLO_ON=true;
   uniMount(un);
   try{if(typeof uniApply==='function'&&typeof ST_PARSED!=='undefined')uniApply(ST_PARSED);}catch(e){}
  } else if(typeof uniPark==='function')uniPark();}
@@ -136564,9 +136678,27 @@ function bootUniEnd(){
    face goes home through uniHandBack, the one route home, and the flight
    layer, now empty, is removed. Called from the sheet's own clear() as well,
    because a dropped animationend must still land her. */
+/* THE FACE GOES HOME WHEN THE INTRO NEVER PLAYED, 24 December. A tester on a
+   Mac: "the CQ ring loaded really slow, that they actually thought it was
+   broken." Measured: it was not slow, it never came. Everything above lands
+   her only from an intro that was mounted, and there are four starts with
+   none: a start up that ran past 5.5 seconds of the overture (a slow
+   connection, a slow machine), reduced motion, a sheet already gone, and a
+   press made while the file was still arriving. On each of those a person
+   with no reading yet got a Story page with an empty hole where the ring
+   stands, and it stayed empty until something unrelated drew the page.
+   So each goes home here, by the same one route, once. It waits for data-boot
+   because reduced motion clears the sheet before the opening surface has been
+   drawn, and there is no Story page to hand her to until it has. */
+var BOOT_UNI_HOME=false;
+function bootUniHome(){
+ if(BOOT_UNI_HOME||document.documentElement.getAttribute('data-boot')!=='ok')return;
+ BOOT_UNI_HOME=true;
+ try{uniHandBack();}catch(e){}}
 function bootUniLand(){
  try{if(window.SrcFace&&typeof window.SrcFace.intro==='function')window.SrcFace.intro(null);}catch(e){}
- var st=BOOT_UNI_STATE; if(!st||st.landed)return; st.landed=true;
+ var st=BOOT_UNI_STATE; if(!st){bootUniHome();return;}
+ if(st.landed)return; st.landed=true; BOOT_UNI_HOME=true;
  try{uniHandBack();}catch(e){}
  try{if(st.flyAnim)st.flyAnim.cancel();}catch(e){}
  try{if(st.fly&&st.fly.parentNode)st.fly.parentNode.removeChild(st.fly);}catch(e){}
@@ -136737,11 +136869,11 @@ function bootUniFly(st,host,t,fade){
    then 993 two frames later), its state never done. It stops now on a clock
    that cannot be read, as well as at its own end. */
 function bootUni(){
- try{if((typeof matchMedia==='function')&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;}catch(e){}
- var el=document.getElementById('boot'); if(!el)return;
+ try{if((typeof matchMedia==='function')&&matchMedia('(prefers-reduced-motion:reduce)').matches){bootUniHome();return;}}catch(e){}
+ var el=document.getElementById('boot'); if(!el){bootUniHome();return;}
  var fade=null;
  try{fade=el.getAnimations().filter(function(a){return a.animationName==='bootOut';})[0];}catch(e){}
- if(!fade)return;
+ if(!fade){bootUniHome();return;}
  var host=document.getElementById('bootuni');
  if(!host||typeof window.Uni==='undefined'||typeof uniMount!=='function')return;
  /* A START UP THAT RAN PAST MOST OF THE OVERTURE. shell/body.html then plays
@@ -136749,7 +136881,7 @@ function bootUni(){
     figure, already at its end, is what stands, as it did before Uni */
  var t0=null;
  try{var ct=fade.currentTime, d0=fade.effect.getComputedTiming().delay; if(ct!=null)t0=(ct-d0)/1000+6.76;}catch(e){}
- if(t0!=null&&t0>5.5)return;
+ if(t0!=null&&t0>5.5){bootUniHome();return;}
  var face=!!(window.SrcFace&&typeof window.SrcFace.intro==='function');
  el.classList.add('bx-uni');
  /* the class moves the fade's delay; read it back now, so the floor that
@@ -154614,5 +154746,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012035004"></div>
+<div id="eof" hidden data-len="012044132"></div>
 </body></html>
