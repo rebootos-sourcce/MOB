@@ -234,6 +234,14 @@ const body = async browser => {
     await press(p, 'stcd-avatar');
     await p.evaluate(() => { HUB.set && hubTry('what is this for'); });
     ok(await p.evaluate(() => !HUB.set && !HUB.armed), 'a question back is left to the talk and is never offered for saving');
+    await press(p, 'stcd-ritual');
+    ok(await p.evaluate(() => !hubTry('you know the thing from before I guess') && !hubSetNow().k && !HUB.set), 'a long sentence at a ritual question is talk, and picks no practice');
+    const w = await p.evaluate(() => ['avatar-status', 'todays-ritual'].map(k => { HUB.armed = null; const r = hubWant(k, hubAbilities()); return [r && r.line, !!HUB.set, !!HUB.armed]; }));
+    ok(w.every(x => x[0] && !/\?/.test(x[0]) && !x[1] && !x[2]), 'named by the model and not by the person, both are read and nothing is asked: ' + J(w));
+    const o = await p.evaluate(() => { HUB.armed = null; const r = hubWant('set-up-avatar', hubAbilities()); return [r && r.line, HUB.armed && HUB.armed.kind]; });
+    ok(J(o) === J(['Want to set up the avatar?', 'ask']), 'the setup itself is offered first: ' + J(o));
+    ok((await type(p, 'yes')) === 'The avatar isn\'t set up yet. Who are you becoming?', 'and a yes starts it');
+    await type(p, 'stop');
     await press(p, 'stcd-avatar');
     let s = await type(p, 'what can you do'); ok(/avatar.+release.+ritual/.test(s), 'another ask in the middle is answered as itself: ' + J(s));
     await p.evaluate(() => { window.__p = pSave; pSave = function () { return false; }; window.__ss = saveState; saveState = function () { return { ok: false }; }; });

@@ -50,9 +50,17 @@ function hubSetOffer(line,name){
  return line+' Want to open it?';}
 /* a quick release in the same breath has its own question waiting, and one
    question at a time is the rule, so nothing else is asked then */
-function hubSetAvatar(){
+/* A NAME THE MODEL GUESSED IS READ AND NOTHING MORE. hubWant (ui/hub.js) runs
+   these two reads when the reply model names them, with its own row, which
+   carries offer. Starting a setup there put a question the person never asked
+   for in front of them and took their next sentence as the answer. The model
+   has two names of its own for the setups, and each asks first. */
+function hubSetGuess(it){return !!it&&it.offer!==undefined;}
+function hubSetAvatar(arg,it){
+ if(hubSetGuess(it))return hubAvatar();
  return showOnly()||HUB.armed||!hubSetLeft().length?hubSetOffer(hubAvatar(),'avatar'):hubSetStart('');}
-function hubSetRitual(){
+function hubSetRitual(arg,it){
+ if(hubSetGuess(it))return hubRitual();
  /* a worked example with no ritual has nothing to open to */
  if(showOnly()&&!ritPlans().length)return hubRitual();
  return showOnly()||HUB.armed||hubSetRuns().length?hubSetOffer(hubRitual(),'ritual'):hubSetRit(ritPlans().length?'You have no ritual running.':'You have no ritual yet.');}
@@ -151,18 +159,21 @@ function hubSetOn(x,lead){
   :lead+' The avatar is '+(hubSetLeft().length?'half ':'')+'set up.';}
 /* one sentence may hold more than the question asked for ("box breathing,
    weekdays at seven"), so every field said is read, and only the field asked
-   about may be read loosely */
+   about may be read loosely. A LONG SENTENCE WITH NONE OF THEM IN IT IS TALK:
+   "the one we talked about I guess" had picked Stop One Thing. It is not
+   answered here, and the setup waits. */
 function hubSetPlan(v,t,x){
  var D=Object.assign({},hubSetNow()), m=hubSetMins(hubSetNorm(v)), s=x.step, rows=hubSetRows(), got=false;
  var wide=s==='k'||s==='fix'||s==='add';
  /* past the first question a practice is already chosen, and only a whole name
     may take its place: "make it eight" had swapped it for Make the Call */
- var days=hubSetDays(m.rest,s==='on'), at=hubSetTime(m.rest,D.part,s==='at'), hit=hubSetPractice(v,m.rest,rows,s!=='k');
+ var days=hubSetDays(m.rest,s==='on'), at=hubSetTime(m.rest,D.part,s==='at'), long=t.split(' ').length>5, hit=hubSetPractice(v,m.rest,rows,s!=='k'||long);
  if(m.n!==null&&!(hit.length&&hubSetNorm(hit[0].nm)===hubSetNorm(v))){D.tm=m.n; got=true;}
  if(days!==undefined){D.on=days; got=true;}
  if(at){if(at.at!==undefined){D.at=at.at; delete D.part;} else{D.part=at.part; delete D.at;} got=true;}
  if(hit.length===1){D.k=hit[0].k; got=true;}
  else if(hit.length>1&&s==='k'){hubSetPut(D); return hubSetWhich(hit.slice(0,3));}
+ if(long&&!hit.length&&m.n===null&&days===undefined&&!at&&!/\b(?:another|other|different|practice|days?|time)\b/.test(t))return '';
  if(s==='k'&&!hit.length){
   if(HUB_YES.test(t)||/^(?:yes )?(?:that|that one|this one|that is fine|sounds good|good|fine|the first one)$/.test(t)){D.k=hubSetTop().k; got=true;}
   else if(!got||/\b(?:another|other|else|different|no|nope)\b/.test(t)){
