@@ -1,0 +1,8 @@
+# How Cloudflare Pages serves each page. Both workflows copy this to the root of
+# what they publish; tests/revisit.js holds it. The board is never stored. No
+# page gets a max-age here: a new build has to arrive on the next open. What
+# lets an unchanged page answer 304 is functions/_middleware.js.
+/status
+  Cache-Control: no-store, must-revalidate
+/status.html
+  Cache-Control: no-store, must-revalidate

@@ -127,6 +127,12 @@ jobs:
         run: node tests/trunksmoke.js 2>&1 | tee "$RUNNER_TEMP/trunksmoke.log"
       - name: trunk smoke floor
         run: mkdir -p "$RUNNER_TEMP/gates" && cp "$RUNNER_TEMP/trunksmoke.log" "$RUNNER_TEMP/gates/trunksmoke.log" && node tools/floors.js trunksmoke
+      # A second visit downloads nothing when the build has not changed, 24 December. Headless, under a second.
+      # The ship job asks the live site the same thing after it publishes.
+      - name: a second visit is answered 304
+        run: node tests/revisit.js 2>&1 | tee "$RUNNER_TEMP/gates/revisit.log"
+      - name: the second visit floor
+        run: node tools/floors.js revisit
       # CQ'S EXAM GUARDS THE PUBLISH, 24 December (CQ design D8). It was in deploy.yml only, and a push to
       # trunk never runs deploy.yml, so nothing stopped a publish that lost an answer CQ gives today. The stand
       # in model only, no key and no request leaves the runner. About two and a half minutes, nearly all of it waiting.
@@ -246,7 +252,7 @@ jobs:
       - name: draw the status page
         if: steps.sha.outputs.publish == 'true'
         run: |
-          printf '/status\n  Cache-Control: no-store, must-revalidate\n/status.html\n  Cache-Control: no-store, must-revalidate\n' > deploy/_headers
+          cp site/_headers deploy/_headers
           if [ ! -f tools/status-page.js ] || [ ! -f boards/status.json ]; then
             echo "::notice::This commit has no status page to draw."
             exit 0
@@ -306,3 +312,7 @@ jobs:
           esac
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/main" -f sha="$SHIPPED" -F force=false > /dev/null || { echo "FAIL the site is live at $SHIPPED but GitHub refused the push to main. See docs/TRUNK.md, If main refuses."; exit 1; }
           echo "main is now $SHIPPED, which is live" | tee -a "$GITHUB_STEP_SUMMARY"
+      # Last, so a header Cloudflare changed on its side turns the run red without holding main behind live.
+      - name: the live site answers a second visit with a 304
+        if: steps.sha.outputs.publish == 'true'
+        run: node tests/revisit.js --live https://atuned.world

@@ -1643,6 +1643,10 @@ function helpSheet(){
    does it here too, rather than hand her back blind and hope something
    else mounts her a moment later. */
 function uniHandBack(){
+ /* set whichever page the app opened on, 24 December: a person with no
+    reading who opened on another page and then went to Story met the same
+    empty hole, because only a boot that ended over Story said she stays */
+ if(typeof ST_HELLO_ON!=='undefined')ST_HELLO_ON=true;
  var un=(typeof S!=='undefined'&&S&&typeof TAB!=='undefined'&&S.tab===TAB.STORY)?document.getElementById('stuni'):null;
  if(un&&typeof uniMount==='function'){
   /* AND THE NEXT RENDER MUST AGREE SHE STAYS, 3 December, a real bug his
@@ -1656,10 +1660,9 @@ function uniHandBack(){
      render after this hand-back (a tab change, a Dashboard press, typing
      a letter) read the gate as false and parked her again, undoing this.
      ST_HELLO_ON is the one of the three that never turns itself off once
-     set (stUniSync's own note), so setting it here, the same thing stMic
+     set (stUniSync's own note), so setting it above, the same thing stMic
      already does on its own press, makes this hand-back agree with every
      render after it instead of fighting the next one. */
-  if(typeof ST_HELLO_ON!=='undefined')ST_HELLO_ON=true;
   uniMount(un);
   try{if(typeof uniApply==='function'&&typeof ST_PARSED!=='undefined')uniApply(ST_PARSED);}catch(e){}
  } else if(typeof uniPark==='function')uniPark();}

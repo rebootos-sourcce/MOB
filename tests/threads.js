@@ -16,7 +16,10 @@
    OFFER    one thread, once a day, in the friend voice; never in the first
             twenty seconds of a mic open if the person has started talking;
             never a loss thread unless the person raised it
-   NO       a no (not now, no) closes the offer for seven days, a yes does not
+   NO       a no (not now, no) rests that one thread for seven days and "drop
+            it" drops that one until they raise it (24 December); a yes does neither
+   DAY      the person's own day, in every zone, across both midnights
+   TWO      two stories about one person are two rows
    ANSWER   what a yes and a no are, and that a story is not one
    FORGET   profDelete takes the profile's threads with it
    EXAMPLE  a worked example never writes
@@ -113,6 +116,106 @@ bind();
 rec('a', [row('the boss thing')], T0);
 E.thrAccept('a', 'the boss thing', T0 + 1000);
 ok(E.thrOffer('a', T0 + 2 * DAY, {}) !== null, 'a yes does not close it');
+
+g('DAY · one offer a day at every hour, in every zone, 24 December');
+/* off is what the page passes: minutes to add to UTC (storyui.js srcThrOff). A visit every five minutes for three
+   days, each one offered if the ledger allows it and spent when it is, from every half hour start in every zone. */
+{
+  const HM = 36e5, local = (t, off) => new Date(t + off * 6e4).toISOString().slice(0, 10), Z0 = Date.parse('2026-12-24T00:00:00Z');
+  const zones = [-720, -600, -480, -300, -210, 0, 60, 330, 345, 540, 720, 765, 840];
+  let twice = [], soon = [], dry = [];
+  zones.forEach(off => { for (let h = 0; h < 48; h++) {
+    bind(); rec('a', [row('the boss thing')], Z0 - DAY);
+    const at = [], from = Z0 + h * HM / 2;
+    for (let t = from; t < from + 3 * DAY; t += 3e5) if (E.thrOffer('a', t, { off })) { E.thrOffered('a', t, true, off); at.push(t); }
+    const days = at.map(t => local(t, off));
+    if (new Set(days).size !== days.length) twice.push(off + '@' + h / 2);
+    if (at.some((t, i) => i && t - at[i - 1] < 6 * HM)) soon.push(off + '@' + h / 2);
+    if (at.length < 3) dry.push(off + '@' + h / 2); } });
+  ok(!twice.length, 'never two on one of the person\'s own days: ' + twice.length + ' starts broke it ' + twice.slice(0, 4));
+  ok(!soon.length, 'never two inside six hours, across local midnight and across UTC midnight: ' + soon.length + ' ' + soon.slice(0, 4));
+  ok(!dry.length, 'and the next day it is offered again: ' + dry.length + ' starts went quiet ' + dry.slice(0, 4));
+  const six = Date.parse('2026-12-25T02:00:00Z'); /* 6 pm on the 24th in Oakland */
+  bind(); rec('a', [row('the boss thing')], six - 1000);
+  E.thrOffered('a', six, true, -480);
+  ok(E.thrOffer('a', six + 3e5, { off: -480 }) === null, 'Oakland, 6 pm: a spent offer does not come back at five past');
+  const noon = six - 6 * HM;
+  bind(); rec('a', [row('the boss thing')], noon - 1000);
+  E.thrOffered('a', noon, true, -480);
+  ok(E.thrOffer('a', noon + 3e5, { off: -480 }) === null, 'Oakland, noon: nor at five past twelve');
+  bind(); rec('a', [row('the boss thing'), row('the sister thing')], noon - 1000);
+  E.thrDecline('a', noon, true, E.thrLive('a', noon)[0], -480);
+  ok(E.thrOffer('a', noon + 3e5, { off: -480 }) === null, 'nor does a no buy the next thread five minutes later');
+  bind(); rec('a', [row('the boss thing')], six - 1000);
+  E.thrAccept('a', E.thrLive('a', six)[0], six, true, -480);
+  ok(E.thrOffer('a', six + 3e5, { off: -480 }) === null, 'and a yes said over the offer spends the day too');
+  bind(); rec('a', [row('the boss thing')], six - 1000);
+  E.thrOffered('a', Date.parse('2026-12-24T23:00:00Z'), true, 540); /* 8 am on the 25th in Tokyo, then 5 pm on the 24th in Oakland */
+  ok(E.thrOffer('a', Date.parse('2026-12-25T08:30:00Z'), { off: -480 }) === null, 'flying west does not buy a second one');
+}
+
+g('TWO STORIES · one person, two rows, 24 December');
+bind();
+rec('a', [{ p: 'the boss thing', a: 'moment', id: 'tone' }], T0);
+rec('a', [{ p: 'the boss thing', a: 'person', id: 'ttwo' }], T0 + DAY);
+{
+  let two = E.thrLive('a', T0 + DAY);
+  ok(two.length === 2 && two.some(x => x.id === 'tone' && x.t === T0) && two.some(x => x.id === 'ttwo'), 'a second boss story leaves the first where it was: ' + JSON.stringify(two.map(x => x.id)));
+  E.thrDecline('a', T0 + DAY + 1000, true, two[0], 0);
+  two = E.thrLive('a', T0 + DAY + 2000);
+  ok(two.length === 2 && two.filter(x => x.n).length === 1 && two.filter(x => x.n)[0].id === 'ttwo', 'a no marks the one that was offered and not the other: ' + JSON.stringify(two));
+  ok(E.thrOffer('a', T0 + 3 * DAY, {}) === null, 'and the same words are not asked again through the older row');
+  rec('a', [row('the boss thing', 'why')], T0 + DAY + 3000);
+  ok(E.thrLive('a', T0 + DAY + 4000).length === 2, 'the bare phrase said again freshens one of them and loses neither');
+  bind(); rec('a', [{ p: 'the boss thing', a: 'moment', id: 'tone' }], T0); rec('a', [{ p: 'the boss thing', a: 'person', id: 'ttwo' }], T0 + DAY);
+  E.thrAccept('a', { id: 'tone', p: 'the boss thing' }, T0 + 2 * DAY, true, 0);
+  ok(E.thrLive('a', T0 + 2 * DAY)[0].id === 'tone' && E.thrLive('a', T0 + 2 * DAY).filter(x => x.t === T0 + 2 * DAY).length === 1, 'a yes takes up the one that was offered');
+  bind(); rec('a', [row('the boss thing')], T0); rec('a', [{ p: 'the boss thing', a: 'person', id: 'ttwo' }], T0 + DAY);
+  ok(E.thrLive('a', T0 + DAY).length === 2, 'a row with no id from another day is not swallowed by a new story');
+  bind(); rec('a', [{ p: 'the dad thing', a: 'moment', id: 'tone' }], T0); rec('a', [{ p: 'the dad thing', a: 'moment', id: 'ttwo', loss: true }], T0 + 1000);
+  ok(E.thrOffer('a', T0 + 2 * DAY, {}) === null, 'a loss under the same words keeps the older row from being offered cold');
+}
+
+g('ONE THREAD · a no rests one, drop it drops one, 24 December');
+bind();
+rec('a', [row('the sister thing')], T0 - 1000); rec('a', [row('the boss thing')], T0);
+E.thrDecline('a', T0 + 1000, true, { p: 'the boss thing' }, 0);
+{
+  const at = d => { const o = E.thrOffer('a', T0 + d * DAY, {}); return o && o.row.p; };
+  ok(at(2) === 'the sister thing', 'two days after a no to the boss, the sister is still on offer: ' + at(2));
+  ok(at(6.9) === 'the sister thing' && at(7.1) === 'the boss thing', 'and the boss comes back after seven days and not before');
+  ok(E.thrLive('a', T0 + 2 * DAY).length === 2, 'both are kept');
+  ok(E.thrWhere('a', T0 + DAY).row.p === 'the sister thing', 'asked where we were, the resting one is not the first answer');
+  rec('a', [row('the boss thing')], T0 + 3 * DAY);
+  ok(at(4) === 'the boss thing', 'a person who raises it again has ended its rest: ' + at(4));
+  const drop = typeof E.thrDrop === 'function' ? E.thrDrop('a', { p: 'the boss thing' }, T0 + 4 * DAY) : {};
+  ok(drop.ok && drop.row, 'drop it lands on a row: ' + JSON.stringify(drop));
+  ok(at(5) === 'the sister thing' && at(20) === 'the sister thing', 'a dropped thread is not offered, not even past seven days, and the other is: ' + at(20));
+  ok(E.thrLive('a', T0 + 5 * DAY).every(x => x.p !== 'the boss thing') && E.thrWhere('a', T0 + 5 * DAY).row.p === 'the sister thing', 'nor handed to the model, nor named when asked');
+  ok(JSON.parse(mem[E.THR_KEY]).by.a.rows.length === 2, 'and its row is still in the store');
+  rec('a', [row('the boss thing')], T0 + 6 * DAY);
+  ok(at(7) === 'the boss thing', 'until the person raises it');
+  ['drop it', 'Drop it.', 'no, drop it', 'just drop it', 'please drop that'].forEach(t => ok(E.thrAnswer(t) === 'drop', '"' + t + '" is a drop'));
+  ['I had to drop it off at school', 'he told me to drop it', 'drop it in the sea'].forEach(t => ok(E.thrAnswer(t) === '', '"' + t + '" is not'));
+}
+
+g('LAST MONTH · an older list loads and no row is lost, 24 December');
+{
+  const old = { by: { a: { rows: [{ p: 'the boss thing', t: T0, a: 'moment', open: true, loss: false }, { p: 'the sister thing', t: T0 - 5000, a: 'person', open: true, loss: false, id: 'told', lv: 2 },
+    { p: 'the funeral', t: T0 - 9000, a: '', open: true, loss: true }], offered: '2026-12-22', no: T0 + 1000 } } };
+  bind(); mem[E.THR_KEY] = JSON.stringify(old);
+  const l = E.thrLive('a', T0 + 2 * DAY);
+  ok(JSON.stringify(l.map(x => [x.p, x.t, x.a, x.id, x.lv])) === JSON.stringify(old.by.a.rows.map(x => [x.p, x.t, x.a, x.id, x.lv])), 'every row reads as it was written');
+  ok(mem[E.THR_KEY] === JSON.stringify(old), 'and reading rewrote nothing');
+  ok((E.thrOffer('a', T0 + 3 * DAY, {}) || { row: {} }).row.p === 'the sister thing', 'its old no rests the row it was about and frees the others');
+  ok(E.thrOffer('a', T0 + 3600e3, { off: 780 }) === null, 'and its old offer still counts, in a zone where the date had already turned');
+  rec('a', [row('the exam thing')], T0 + 3 * DAY);
+  ok(E.thrLive('a', T0 + 3 * DAY).length === 4, 'a write on top keeps all three');
+  let held = false; const before = mem[E.THR_KEY];
+  E.bindStore(k => (mem[k] === undefined ? null : mem[k]), () => { throw new Error('QuotaExceededError'); });
+  const d = E.thrDecline('a', T0 + 3 * DAY, true, { p: 'the exam thing' }, 0); held = d.ok === false && mem[E.THR_KEY] === before;
+  ok(held, 'a no the browser refuses to keep says so and changes nothing: ' + JSON.stringify(d));
+}
 
 g('ANSWER · what a yes and a no are');
 ['yes', 'Yes.', 'yeah', 'sure', 'okay', 'yes please', 'let us', 'go on', 'yep', 'please'].forEach(t => ok(E.thrAnswer(t) === 'yes', '"' + t + '" is a yes'));
@@ -229,6 +332,27 @@ const w0 = E.thrWhere('a', T0);
 ok(w0 && w0.line === 'Nothing is open right now.', 'and says so when there is nothing: ' + JSON.stringify(w0));
 rec('a', [row('the funeral', 'moment', true)], T0);
 ok(E.thrWhere('a', T0 + 1000).line.indexOf('the funeral') >= 0, 'a person who asks is told even a loss thread, they raised it');
+
+g('CLOSED and LATER · a finished release, and the day after it');
+bind();
+rec('r', [row('the dad thing')], T0); E.thrRecord('r', [{ id: 'tboss', p: 'the boss thing' }], { now: T0 + 1000, own: true });
+ok(E.thrClose('r', { id: 'tboss', p: 'the boss thing' }, T0 + 2000, true).ok && E.thrWhere('r', T0 + 2000).row.p === 'the dad thing', 'a closed thread is not where we were');
+ok(E.thrOffer('r', T0 + DAY, {}).row.p === 'the dad thing', 'and is not offered');
+ok(E.thrClose('r', 'the dad thing', T0 + 2000, true).ok && E.thrWhere('r', T0 + 2000).row === null, 'a row with no id closes by its phrase, and then nothing is open');
+E.thrRecord('r', [{ id: 'tboss', p: 'the boss thing' }], { now: T0 + 3000, own: true });
+ok(E.thrWhere('r', T0 + 3000).row.p === 'the boss thing', 'talked about again, it is open again');
+ok(E.thrClose('r', 'nothing here', T0, true).row === false && !E.thrClose('r', '', T0, true).ok, 'closing nothing says so');
+ok(!E.thrClose('r', { id: 'tboss', p: 'the boss thing' }, T0 + 4000, false).ok && E.thrWhere('r', T0 + 4000).row, 'a worked example closes nothing');
+const rc = { id: 'q1', pid: 'k', t: new Date(T0).toISOString(), addr: [1] }, on = { day: '2026-12-01', today: '2026-12-02' };
+ok(E.thrBack('k', rc, T0 + DAY, on) === true, 'the next day a receipt may be asked about');
+ok(!E.thrBack('k', rc, T0 + 3600e3, { day: '2026-12-01', today: '2026-12-01' }), 'not on its own day');
+ok(!E.thrBack('m', rc, T0 + DAY, on), 'not for another record');
+ok(!E.thrBack('k', rc, T0 + DAY, Object.assign({ said: true }, on)), 'not once the person has begun to talk');
+ok(!E.thrBack('k', rc, T0 + 31 * DAY, on), 'not past thirty days');
+E.thrBacked('k', 'q1', T0 + DAY, true); ok(!E.thrBack('k', rc, T0 + 5 * DAY, on), 'once heard, never again');
+ok(E.thrBack('k', Object.assign({}, rc, { id: 'q2' }), T0 + 5 * DAY, on), 'and the next release may be');
+E.thrBacked('k', 'q1', T0 + 5 * DAY, true, 0, true); ok(!E.thrBack('k', Object.assign({}, rc, { id: 'q2' }), T0 + 7 * DAY, on), 'but not in the week after a no');
+ok(E.thrBack('k', Object.assign({}, rc, { id: 'q2' }), T0 + 12.1 * DAY, on), 'and it may be after that week');
 
 console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
 if (fails.length) { console.log('\nFAILED:\n' + fails.join('\n')); process.exit(1); }

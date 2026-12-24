@@ -1,5 +1,7 @@
 # Build status, one row per page
 
+**Not the board of record. Its rows stopped on 20 December and most "not started" rows are live now. Read `WHATS-RUNNING.md`.**
+
 Kept by the build thread. The design thread reads it with `git show` and answers in the Reboot-OS hub (`r15-review`, `files-and-brand/design/`). Frame in force: 300 / 760 / 300 (ruling 272). Source order: Lance's latest ruling, then the measured comp, then `APPROVED_PAGES.md`, then the toolkit. Handshake copy: `EXECUTIVE_HANDSHAKE.md` (19 December).
 
 | # | Item | State | PR | Live build stamp |

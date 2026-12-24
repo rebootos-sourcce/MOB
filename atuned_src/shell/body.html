@@ -73,6 +73,13 @@
   try{ localStorage.setItem('source.intro.probe','1'); localStorage.removeItem('source.intro.probe');
    seen=localStorage.getItem('source.intro.seen')!==null; }catch(e){}
   el.setAttribute('data-mode',seen?'tune':'film');
+  /* WAITING FOR A FILE THAT IS STILL ARRIVING, 24 December. The point of
+     light stands for as long as the start up takes, so the sheet's own 20s
+     fade, kept for a page with no script, is taken off here: a slow arrival
+     is never uncovered. A start up that dies or stalls is the boot guard's.
+     Nothing on the sheet moves until data-boot reads ok (shell/head.html),
+     because idle motion costs load time, and no frame is asked for. */
+  el.style.animation='none';
   var up=function(){ var n=document.getElementById('boot');
    return !!n&&!n.classList.contains('intro-gone')&&!n.classList.contains('intro-landed')
     &&getComputedStyle(n).visibility!=='hidden'
@@ -111,7 +118,9 @@
   ['pointerdown','pointerup','keydown','keyup','click'].forEach(function(t){addEventListener(t,trap,true);});
   /* the start up finished and ui/intro.js never took the sheet: take it down */
   var root=document.documentElement, gone=function(){ var n=document.getElementById('boot');
-   if(n&&!n.classList.contains('intro-run')){n.parentNode.removeChild(n);document.body.classList.add('booted');} };
+   if(n&&!n.classList.contains('intro-run')){n.parentNode.removeChild(n);document.body.classList.add('booted');
+    /* and the face still goes home to the Story page, by the one route */
+    try{if(typeof uniHandBack==='function')uniHandBack();}catch(e){}} };
   new MutationObserver(function(m,o){ if(root.getAttribute('data-boot')==='ok'){o.disconnect();setTimeout(gone,3000);} })
    .observe(root,{attributes:true,attributeFilter:['data-boot']});
  }catch(e){}
