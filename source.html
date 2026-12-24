@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5435 1e1a4042b 2026-12-24 15:41"><head><meta charset="utf-8">
+<html lang="en" data-build="v5436 54dbfa56c 2026-12-24 16:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -72344,8 +72344,8 @@ function sfxHeldBus(ac,out){
 
    So there is a choice (the ring beside Listen, ui/insharm.js), and one case
    that needs none: an output with a single channel adds the two ears itself.
-   For speakers both sides carry the left ear's tone, and the right ear's
-   only at SPK_DEPTH of it. The same four hertz is still in the air, as a six
+   For speakers both sides carry the left ear's tone, with SPK_DEPTH of the
+   right ear's mixed in. The same four hertz is still in the air, as a six
    per cent breath instead of a full stop and start. On headphones nothing
    about this runs: the crossings are zero. The six is the sound seat's pick.
    A device setting like the pulse, because the speakers belong to the device.
@@ -72377,7 +72377,8 @@ function sndLook(){
   return on;}).catch(function(){return SND_NAMED;});}
 try{ if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',function(){
  sndLook().then(function(){ if(typeof insSpkPaint==='function')insSpkPaint(); }); }); }catch(e){}
-function sndEarMix(spk){ return spk?[1,1,SPK_DEPTH,SPK_DEPTH]:[1,0,0,1]; }
+/* the two shares of a speaker sum to one, so it is never louder than an ear */
+function sndEarMix(spk){ var d=SPK_DEPTH; return spk?[1-d,1-d,d,d]:[1,0,0,1]; }
 /* four gains, left to left, left to right, right to left, right to right */
 function sndEars(ac,eL,eR,bus){
  return sndEarMix(sndSpk(ac)).map(function(v,i){
@@ -72965,6 +72966,8 @@ var INSH_SPK_CSS='#rpanel #inspk{display:none}'
  +'body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics) #rpanel #inspk[data-on]{display:flex;align-items:center;justify-content:center;grid-row:1;grid-column:1;justify-self:end;align-self:end;position:sticky;top:16px;z-index:4;'
  +'width:44px;height:44px;min-width:44px;margin:0;padding:0;box-sizing:border-box;border:7px solid transparent;border-radius:50%;background:none;background-clip:padding-box;cursor:pointer;'
  +'color:var(--hzd,#57504A);box-shadow:none}'
+ /* on a phone the header's rings stand on their own at its right end, 48 apart, so this one takes the next place left */
+ +'@media (max-width:900px){body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics) #rpanel .lsec-bd>#inspk[data-on]{position:absolute;top:4px;right:102px}}'
  +'#rpanel #inspk svg{width:30px;height:30px;flex:none;display:block;overflow:visible}'
  +'#rpanel #inspk .isp-r{fill:none;stroke:currentColor;stroke-width:1;opacity:.38}'
  +'#rpanel #inspk .isp-g{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}'
@@ -154703,5 +154706,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012040620"></div>
+<div id="eof" hidden data-len="012041001"></div>
 </body></html>

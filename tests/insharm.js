@@ -92,7 +92,11 @@ async function gate(browser,file,ok){
  /* the page-side instruments */
  await pg.evaluate(()=>{
   window.__follow=sel=>insHarmFollow(sel,window.__r);
-  window.__tap=()=>{ if(window.__an)return; const ac=BED_AC; window.__an=ac.createAnalyser(); window.__an.fftSize=2048; SND_DUCK.node.connect(window.__an); };
+  window.__tap=()=>{ if(window.__an)return; const ac=BED_AC; window.__an=ac.createAnalyser(); window.__an.fftSize=2048;
+   /* 24 December: ONE EAR. An analyser adds the two channels, and the ears are 4 Hz apart, so the sum throbs four times a
+      second in the meter where no ear hears it. On a loaded machine the 30 ms reads drift into step with it and a held
+      tone at half volume read 0.767 of itself. The left channel alone is what the left ear gets. */
+   const sp=ac.createChannelSplitter(2); SND_DUCK.node.connect(sp); sp.connect(window.__an,0); };
   /* rms and the largest sample to sample step, over ms of real output */
   window.__meter=ms=>new Promise(res=>{ const a=window.__an, buf=new Float32Array(a.fftSize); let s=0,n=0,step=0,pk=0;
    const t0=performance.now(); (function tick(){ a.getFloatTimeDomainData(buf);
