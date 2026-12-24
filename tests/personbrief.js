@@ -163,6 +163,62 @@ async function open(browser, caps, bodies) {
     await p.cx.close();
   }
 
+  /* THE NOTES ARE TRUE, 24 December (CQ design, step 1). Four things the model
+     was told that the record does not say. Read in code on 24 December and
+     each one seen here first: the last release was the newest receipt in the
+     browser, whoever made it; a receipt holds a list of places and the list
+     was looked up as one; laws that all tie still gave three lowest; and the
+     domain and archetypes every record is born with went out as chosen. */
+  g('TRUE · the notes say only what is on this person\'s record');
+  {
+    const p = await open(browser, CAPS, []);
+    const r = await p.evaluate(() => {
+      const W0 = { names: [], emails: [], ids: [] }, brief = () => { const b = srcPersonBriefNow(W0, ''); return b ? b.text : ''; };
+      const last = t => (/Last release: [^.]*\./.exec(t) || [''])[0], laws = t => (/Lowest laws: [^.]*\./.exec(t) || [''])[0];
+      const own = (id, name) => { loadP(PERSON('Lance 15')); const o = JSON.parse(JSON.stringify(CURP)); o.id = id; o.name = name; delete o.ex; delete o.example; delete o.showonly; PROFILES.push(o); return o; };
+      const use = o => { CURP = o; loadProfile(o); S.who = 0; SRC_BRIEF_USED = []; SRC_BRIEF_LAST = null; render(); };
+      const A = own('briefa', 'Ana'), B = own('briefb', 'Ben');
+      const at = nm => W.filter(n => String(n.k).toLowerCase() === nm)[0] || null;
+      const pick = [], seen = {}; W.forEach(n => { const k = avTagNm(n.k).toLowerCase(); if (!seen[k] && !/\s/.test(k)) { seen[k] = 1; pick.push(n); } });
+      const rc = (o, id, ns, ago) => rcptWrite(o, { id, pid: o.id, t: new Date(Date.now() - ago).toISOString(), origin: 'quick', addr: ns.map(n => n.i), lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null });
+      const out = { nm: pick.slice(0, 7).map(n => avTagNm(n.k).toLowerCase()) };
+      out.w = [rc(A, 'release_aaaaaaaaaaaaaaaa', [pick[0]], 60000), rc(B, 'release_bbbbbbbbbbbbbbbb', [pick[1]], 30000)];
+      use(A); out.a = last(brief()); use(B); out.b = last(brief());
+      const C = own('briefc', 'Cy'); use(C); out.c = last(brief());
+      out.w.push(rc(A, 'release_cccccccccccccccc', [pick[2], pick[3], pick[4]], 20000), rc(B, 'release_dddddddddddddddd', pick.slice(2, 7), 10000));
+      use(A); out.three = last(brief()); use(B); out.five = last(brief());
+      /* laws */
+      const real = lawNow, set = {}; use(A);
+      const lay = v => { SINAMES.forEach((n, i) => { set[n] = v[i] === undefined ? v[v.length - 1] : v[i]; }); };
+      lawNow = n => set[n]; lay([5]); out.tied = laws(brief()); lay([2, 5]); out.one = laws(brief()); lay([2, 3, 4, 5]); out.three3 = laws(brief()); lay([2, 3, 3, 3, 5]); out.cut = laws(brief()); lawNow = real;
+      out.names = SINAMES.slice(0, 3);
+      /* the stack nobody chose, then one that was */
+      const d = own('briefd', 'Di'); d.soul = { doms: [0], arcs: [0, 1], roots: [], from: 'default' }; d.archSeed = null; delete d.who.born; use(d);
+      out.def = brief(); out.defSay = sumTalkStack(true);
+      S.doms = [2]; buildSoul(); saveProfile(d); out.half = brief();
+      const e = own('briefe', 'Ed'); e.soul = { doms: [0], arcs: [0, 1], roots: [], from: 'default' }; e.archSeed = null; delete e.who.born;
+      const v = ARCH.map((x, i) => i === 5 ? 1 : i === 3 ? 0.9 : 0.1); archSeedApply(e, v); use(e); out.seed = brief();
+      out.arch = [ARCH[0].nm, ARCH[1].nm, ARCH[5].nm]; out.dom = [DOMAINS[0].nm, DOMAINS[2].nm];
+      return out;
+    });
+    ok(r.w.every(x => x && x.ok), 'the receipts were written: ' + JSON.stringify(r.w.map(x => x && (x.ok || x.err))));
+    ok(r.a.indexOf(r.nm[0]) >= 0 && r.a.indexOf(r.nm[1]) < 0, 'two people in one browser: the first is told their own release and not the second\'s: ' + r.a);
+    ok(r.b.indexOf(r.nm[1]) >= 0 && r.b.indexOf(r.nm[0]) < 0, 'and the second is told theirs: ' + r.b);
+    ok(r.c === '', 'a person who has released nothing is told of no release: ' + JSON.stringify(r.c));
+    ok([2, 3, 4].every(i => r.three.indexOf(r.nm[i]) >= 0), 'a release of three patterns names all three: ' + r.three);
+    ok([2, 3, 4].every(i => r.five.indexOf(r.nm[i]) >= 0) && /two more/.test(r.five), 'a release of five names three and says two more: ' + r.five);
+    ok(r.tied === '', 'laws that all tie have no lowest: ' + JSON.stringify(r.tied));
+    ok(r.one === 'Lowest laws: ' + r.names[0] + '.', 'one law below the rest is the only one named: ' + r.one);
+    ok(r.three3 === 'Lowest laws: ' + r.names.join(', ') + '.', 'three below the rest are all named: ' + r.three3);
+    ok(r.cut === 'Lowest laws: ' + r.names[0] + '.', 'a tie across the third place names none of the tied: ' + r.cut);
+    ok(r.def && !r.arch.slice(0, 2).some(a => r.def.indexOf(a) >= 0) && !/domain is|root is|archetype is/.test(r.def), 'a stack nobody chose is not in the notes: ' + (/Their (?:root|domain|first)[^]*$/.exec(r.def) || ['none'])[0].slice(0, 160));
+    ok(r.defSay === 'Nothing in your stack is chosen yet.', 'and asked for what was chosen, the reader says so: ' + r.defSay);
+    ok(r.half.indexOf('domain is ' + r.dom[1]) >= 0 && r.half.indexOf(r.arch[0]) < 0, 'a chosen domain is told, the archetypes still at their defaults are not');
+    ok(r.seed.indexOf('first archetype is ' + r.arch[2]) >= 0 && r.seed.indexOf('domain is') < 0, 'archetypes the person rated themselves are told');
+    ok(p.errs.length === 0, 'no page error: ' + JSON.stringify(p.errs));
+    await p.cx.close();
+  }
+
   g('FILTER · true personal lines survive, stock openers go');
   {
     const bodies = [];
