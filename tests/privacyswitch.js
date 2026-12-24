@@ -99,8 +99,19 @@ ok(client ? /what you say or type to SeaQ in Talk/i.test(chdDist) : !/what you s
 const acc = R('atuned_src/ui/account.js');
 ok(client ? /goes\s*'\s*\+\s*'through our server to OpenAI/.test(acc.replace(/\s+/g, ' ')) || /through our server to OpenAI, which writes her reply/.test(acc.replace(/'\s*\+\s*'/g, '').replace(/\s+/g, ' ')) : !/through our server to OpenAI, which writes/.test(acc.replace(/'\s*\+\s*'/g, '')), 'the in-app What is sent group matches the switch');
 
+g('THE SOUND OF HIS VOICE');
+/* 24 December: talking with SeaQ sends the sound to ElevenLabs (ui/ears.js), so
+   every page that lists who gets what names them, says what it is, that we do
+   not keep it, and where it is turned off. Read against the page from before. */
+const hears = t => { const s = plain(t); return /talk with SeaQ out loud/.test(s) && /sound of your voice/.test(s) && /ElevenLabs/.test(s) && /(?:do not (?:keep|store) the sound)/.test(s) && /under Settings, Privacy/.test(s); };
+ok(!hears('You press Record to speak a story. The sound of your voice goes to your browser\'s maker. We never get the sound.'), 'the page from before reads as not saying it');
+for (const [n, t] of pages) ok(hears(t) && /passes the sound and nothing else to ElevenLabs/.test(plain(t)) && /do not promise that it keeps nothing/.test(plain(t)), n + ' says ElevenLabs gets the sound of his voice, that we do not keep it, and where to turn it off');
+for (const n of ['funnel/consumer-health-data.html', 'funnel/dist/consumer-health-data.html']) { const t = plain(R(n)); ok(/sound also goes through our server to ElevenLabs/.test(t) && /do not keep the sound/.test(t) && !/never get the sound/.test(t), n + ' says the same'); }
+ok(/ElevenLabs/.test(plain(R('funnel/dist/terms.html'))), 'the terms list ElevenLabs');
+ok(/sound of your voice goes through our server to ElevenLabs, which turns it into text\. We do not keep it\./.test(acc) && /'acears'/.test(acc), 'the in-app What is sent group says it, with the switch on the same page');
+
 g('THE STAMPS AND THE VOICE');
-ok(/Last changed 20 December 2026/.test(plain(R('funnel/privacy.html'))) || !client, 'the privacy page carries the date of the pause');
+ok(/Last changed 24 December 2026/.test(plain(R('funnel/privacy.html'))) || !client, 'the privacy page carries the date of its last change');
 ok(!/[\u2014\u2013]/.test(R('funnel/privacy.html').replace(/<[^>]*>/g, '')), 'no em or en dash in the privacy page text');
 ok(!/Source AI/.test(plain(R('funnel/privacy.html'))) || !client, 'the shown name on the page is SeaQ');
 

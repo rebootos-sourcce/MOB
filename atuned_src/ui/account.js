@@ -616,7 +616,7 @@ function accPrivacy(){
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply, with your name taken out '
    +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
-   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. Feedback, dictation, the voice that reads '
+   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. While you talk with SeaQ, the sound of your voice goes through our server to ElevenLabs, which turns it into text. We do not keep it. Your browser\'s own speech service may hear it too. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row
@@ -635,6 +635,10 @@ function accPrivacy(){
  h+=accGroup('This device',
    accTog('Use my past entries to connect patterns','acpast',typeof srcPastOn==='function'&&srcPastOn(),'',null,
     'SeaQ may link what you say now to your earlier entries on this device. '+(SRC_TALK_MODEL_ENABLED?'On until you turn it off.':'Off until you turn it on.'))
+   /* CQ'S EARS, 24 December (ui/ears.js). Beside the other choice about
+      talking with SeaQ; on until turned off, the team's pick. */
+   +accTog('Let ElevenLabs hear you when you talk with SeaQ','acears',earsOn(),'',null,
+    'On: the sound of your voice goes to ElevenLabs, which turns it into text. We do not keep it. Off: only your browser hears you.')
    +accRow('Snapshots on file',snaps,{num:true})
    +accRow('Storage',STORE_BOUND?'writing':'blocked'),
    STORE_BOUND?'If a save fails, it tells you.'
@@ -855,6 +859,8 @@ function accWire(){
  var ci=$('acidcopy'); if(ci)ci.onclick=function(){ accIdCopy(); };
  var dz=$('acdelacc'); if(dz)dz.onclick=function(){ accAccountDelete(); };
  var sy=$('acsync'); if(sy)sy.onclick=function(){ accSyncPress(); };
+ var ae=$('acears'); if(ae)ae.onclick=function(){ var r=earsSet(!earsOn()); renderAccount();
+  if(!r||!r.ok)status('This browser would not save that. It holds until you close this page.','fail'); };
  var ap=$('acpast'); if(ap)ap.onclick=function(){ if(typeof srcPastSet!=='function')return; srcPastSet(!srcPastOn()); renderAccount(); };
  var gi=$('acgoiq'); if(gi)gi.onclick=function(){setTab(TAB.INTAKE);};
  var ob=$('acob'); if(ob)ob.onclick=function(){
