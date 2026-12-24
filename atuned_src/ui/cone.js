@@ -49,7 +49,7 @@ var CONE={open:false, tab:false, spin:0.6, drag:null, raf:null, t:0,
  hov:-1, mir:null,
  /* ro: the pane's own size watch, lt: whether the glass is the light one
     (coneTone), round OJ */
- ro:null, roq:0, lt:null, th:'',
+ ro:null, lt:null, th:'',
  /* top: the view from above, round IA's B and C, one of Energetics' two
     views. nt: the Registers' pitch, which a vertical drag sets; it was the
     needle's tilt and the Registers borrowed it, so it outlived the needle.
@@ -1006,6 +1006,7 @@ function coneLayout(){
  if(CONE.climb)clRender();}
 function coneTick(){
  if(!CONE.open)return;
+ atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
  /* EASED, NEVER SNAPPED. Ruled. Twelve per cent of the remaining distance a
     frame settles inside about a third of a second, which is quick, and it
     arrives rather than stopping. The target is released once it is close
@@ -1586,9 +1587,7 @@ function coneOpen(inTab){
  /* the playground's frame, the one mark on the pane that says it is one */
  if(cw)cw.classList.toggle('en-play',en);
  if(cw&&typeof ResizeObserver==='function'){
-  if(!CONE.ro)CONE.ro=new ResizeObserver(function(){
-   if(CONE.roq)return;
-   CONE.roq=requestAnimationFrame(function(){CONE.roq=0; if(CONE.open)coneLayout();});});
+  if(!CONE.ro)CONE.ro=new ResizeObserver(function(){if(CONE.open)atuFrame(coneLayout);});
   CONE.ro.observe(cw);}
  /* ONE FRAME LOOP, NOT ONE PER PRESS. Every switch repaints through here, and
     this called coneTick with the last frame it scheduled still pending, so
@@ -1739,7 +1738,7 @@ function coneOpen(inTab){
    var b=CONE.cv.getBoundingClientRect();
    coneZoomAt(CONE.zT*(e.deltaY<0?1.12:1/1.12),e.clientX-b.left,e.clientY-b.top);};
   }
- addEventListener('resize',coneLayout);}
+ atuResize(coneLayout);}
 function coneClose(){
  CONE.open=false; CONE.tab=false; CONE.drag=null;CONE_SON_AT=null;
  if(CONE.raf)cancelAnimationFrame(CONE.raf);
@@ -1747,7 +1746,7 @@ function coneClose(){
  /* both doors' hosts, since the card was in one of them */
  ['cone','cnen'].forEach(function(id){var h=document.getElementById(id);
   if(h){h.style.display='none';h.innerHTML='';h.classList.remove('tabmode');}});
- removeEventListener('resize',coneLayout);}
+ atuResizeOff(coneLayout);}
 
 /* ============================================================
    THE LADDER, ON THE COMPASS.

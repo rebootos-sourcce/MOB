@@ -530,6 +530,10 @@ jobs:
           # resize, and eases to half rate while a reply is pending. Real
           # Chromium; a real GPU's name is set by an init script.
           - { gate: cloudperf, timeout: 20, command: node tests/cloudperf.js }
+          # 24 December (tests/resizeonce.js): thirty resize events in one
+          # frame redraw each surface once, never thirty times and never not
+          # at all, and the wheel is not blank on any frame of a drag.
+          - { gate: resizeonce, timeout: 20, command: node tests/resizeonce.js }
           # 20 December: the Avatar and the Intake are drawn where they are
           # seen, not into hidden hosts at boot, and are drawn in full the
           # first time each tab is opened (tests/bootlazy.js).

@@ -129,6 +129,7 @@ engine/hubintent.js
 engine/hubdel.js
 engine/threads.js
 engine/data/funnelquiz.js
+ui/resizegate.js
 ui/component.js
 ui/sound.js
 ui/insharm.js

@@ -1389,7 +1389,7 @@ function qrPopZoom(){
  return Math.max(.3,Math.min(1.2,W/1440,H/900,(W-32)/798,(H-48)/764));}
 function qrPopFit(){
  var c=document.querySelector('#rel .qpop-card'); if(c)c.style.zoom=qrPopZoom().toFixed(4);}
-if(typeof window!=='undefined')window.addEventListener('resize',qrPopFit);
+atuResize(qrPopFit);
 function qrPopHtml(rq){
  var nm=String((typeof CURP!=='undefined'&&CURP&&CURP.name)||'').split(/[,\s]/)[0];
  /* the starting profile is named You, which is not a name to greet */

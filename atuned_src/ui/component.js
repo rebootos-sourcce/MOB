@@ -1809,7 +1809,8 @@ function layout(){const b=cv.getBoundingClientRect();
     repaint and the wash stays blank. */
  if(typeof AURA_SIG!=='undefined')AURA_SIG=null;
  if(typeof DRAW_SIG!=='undefined')DRAW_SIG=null;}
-addEventListener('resize',function(){layout();render();});
+function layoutRender(){layout();render();}
+atuResize(layoutRender);
 /* The stage changes height without the window resizing: the depth sub bar
    appears, a tab swaps, a webfont arrives. layout() ran once at init against
    a stage that was still 913 tall, and the buffer stayed 913 inside an 847.6
@@ -1821,7 +1822,7 @@ if(typeof ResizeObserver!=='undefined'){
  new ResizeObserver(function(){
   var b=cv.getBoundingClientRect();
   if(Math.abs(b.width-CW)<0.5&&Math.abs(b.height-CH)<0.5)return;
-  layout();render();}).observe(cv);}   /* the canvas, not the stage: the stage
+  atuFrame(layoutRender);}).observe(cv);}   /* the canvas, not the stage: the stage
     is a grid and the wheel's cell resizes without the stage doing so. */
 function arcP(r0,r1,a0,a1){g.beginPath();g.arc(CX,CY,r0,a0,a1);g.arc(CX,CY,r1,a1,a0,true);g.closePath();}
 /* ============================================================

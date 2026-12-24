@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 24 December: resizeonce 28, a new gate, tests/resizeonce.js (a resize redraws once a frame). Real Chromium: thirty resize events in one frame redraw each surface once, a card closed before the frame is not placed by it, and the wheel follows a real drag and is blank on none of it. Red on 77469993d: thirty of each. Read off a green run.",
     "Added 24 December: ringspeed 40, a new gate, tests/ringspeed.js (a tester on a Mac: the CQ ring loaded so slowly he thought it was broken). On a slow arrival the ring stands while it waits, nothing says the build stopped, and the ring is on the Story page when the sheet lifts, with a reading and with none, at 1600 and 390; the same after a press while it arrives, under reduced motion and from another page. Red on a41843d41: the stage was black and with no reading the ring never came.",
     "Added 24 December: statuspagefit 24, a new gate, tests/statuspagefit.js, owner ruling (make sure all the stuff is above the fold right now ... I want to be able to see everything at a glance). Real Chromium on the real boards/status.json: every row inside 1600 by 1000 with no scroll and no name cut, the strip and the red rows inside 390 by 844, a row opens on hover, focus and tap inside the window, no outside request. Read off a green run. The page before it measured 1870 tall at 1600 by 1000.",
     "Raised 24 December: hubreads 55 to 56. Clients has no tab while Practitioner mode is off, so CQ says it is off and where the switch is, and opens nothing. Red on 34a607748: it opened the page.",
@@ -360,6 +361,7 @@
     "snowonly": 35,
     "bootslim": 29,
     "cloudperf": 14,
+    "resizeonce": 28,
     "bootlazy": 18,
     "collide": 699,
     "funnel": 338,
