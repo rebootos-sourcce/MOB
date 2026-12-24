@@ -1,5 +1,7 @@
 # Milestones
 
+**A plan from 21 September, not the board of record. Undo (M3) was removed on 20 December. Read `WHATS-RUNNING.md` for what remains.**
+
 Five disciplines scrubbed the backlog, four passes each. Every claim below that
 carries a number was verified here rather than relayed, and where a scrub was
 wrong that is recorded too.
