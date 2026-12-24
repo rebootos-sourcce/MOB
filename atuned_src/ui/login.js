@@ -75,15 +75,16 @@ var LOGIN={open:false,reset:false,busy:false,signup:false};
    127.0.0.1, which a stranger's browser never visits on its own. On
    any other origin ?dev=1 is a query string that means nothing.
    tests/nodoor.js holds both sides, served on a non local origin.
-   Read once, at load. */
-var DEV_SKIP=false;
-(function(){
+   Read once, at load.
+   A function and not only the flag, 24 December: the profile picker is filled
+   before this file runs (ui/personas.js) and asks the same question. */
+function devHome(){
  try{
   var pr=location.protocol, h=location.hostname;
   var home=pr==='file:'||h==='localhost'||h==='127.0.0.1';
-  DEV_SKIP=home&&/(?:^|[?&])dev=1(?:&|$)/.test(location.search||'');
- }catch(e){}
-})();
+  return home&&/(?:^|[?&])dev=1(?:&|$)/.test(location.search||'');
+ }catch(e){ return false; }}
+var DEV_SKIP=devHome();
 /* A PASSWORD SUGGESTION IS A LOCAL ONE. Sixteen characters, one from
    each of four sets, the rest filled from all four combined and
    shuffled, so every suggestion actually contains a lower case letter,
