@@ -38,6 +38,11 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 
 **Corrected on this pass:** Accounts said record sync was done. It is built and switched off on the server for the alpha, so that tick is gone.
 
+**Board note, 24 Dec. The harmonizer's pulse, from your report.**
+
+- Pushed with this note: it was a bug. Listen struck its notes again every three seconds, so each ear dipped 40 to 61 per cent. Now each note is started once and held, and measures flat. Not yet heard by a person.
+- Speakers are a second thing, and not a bug: the two ears are 4 Hz apart, and in open air that throbs. A small speaker ring beside Listen, there only while it plays, calms it. The team's pick.
+
 **Board note, 24 Dec. The CQ design, step by step (`docs/cq-hub/CQ-DESIGN-20261224.md` on the dev branch). Live means the publish run was green; not yet read on the site by eye.**
 
 - Live: step 1, the notes are true and two people on one browser never mix (`d90480ff9`).
