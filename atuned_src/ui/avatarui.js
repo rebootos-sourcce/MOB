@@ -445,7 +445,7 @@ function avMarksNow(){
   AV_MK.M=avatarMarks(av,parseStory,typeof readSeat==='function'?readSeat:null);}
  return AV_MK.M;}
 function avRank(list){return avatarRank(list,avMarksNow());}
-function avWhyNow(n){return avatarWhy(n,avMarksNow());}
+function avWhyNow(n){return n&&n.story?null:avatarWhy(n,avMarksNow());}
 /* the words for why an address is first, from the tag or seat that put it
    there. One sentence, read on hover and by a screen reader. */
 function avWhySay(w){
@@ -458,10 +458,32 @@ function avWhySay(w){
 /* THE WHOLE AVATAR'S RELEASE, AVS4: every address the avatar pulls that still
    carries charge, in the order the instruction sets. This is what the page
    shows a person their tags did, and what one press runs. */
+/* AND THE STORIES THEY KEPT, 24 December. This listed only what the person
+   tagged on the avatar, so a story saved a minute ago was nowhere in what is
+   ready to release and "how is my avatar" said nothing was queued. A story is
+   one row, called by its own opening phrase (engine/storyname.js), weighing
+   what its heaviest address still carries, so it takes its place by the same
+   two rules as every other row. On a tie it goes before the address inside it.
+   It leaves on its receipt or when nothing it reached is carrying. A story
+   whose words may not be quoted has no name to be offered by and is not here. */
+function avStories(){
+ var es=(typeof CURP!=='undefined'&&CURP&&CURP.story&&CURP.story.entries)||[]; if(!es.length)return [];
+ var rc=typeof rcptOf==='function'?rcptOf(CURP.id,false):[], out=[];
+ /* parsed once a session, like every other reader of the entries, and the name with it */
+ var C=parseCacheFor(CURP);
+ es.forEach(function(e){
+  if(!e||typeof e.text!=='string'||storyReleased(e,rc))return;
+  var ck='name\u0001'+e.text, nm=C&&C[ck]!==undefined?C[ck]:storyOpen(e.text); if(C)C[ck]=nm;
+  if(!nm)return;
+  var seen={}, L=parseStoryEntryCached(e,C,CURP.soul).imprints.map(function(im){return BY[im.node];})
+   .filter(function(n){if(!n||!n.cf||!(n.sq>0)||seen[n.i])return false; seen[n.i]=1; return true;})
+   .sort(function(a,b){return b.sq-a.sq;});
+  if(L.length)out.push({story:true,t:e.t,text:e.text,k:nm,nodes:L,ids:L.map(function(n){return n.i;}),i:L[0].i,b:L[0].b,cf:L[0].cf,sq:L[0].sq});});
+ return out.reverse();}
 var AV_FIRST=6;
 function avQueueAll(every){
  var M=avMarksNow();
- var r=avatarRank(W.filter(function(n){return n.sq>0&&n.cf&&avatarPull(n,M)>0;}),M);
+ var r=avatarRank(avStories().concat(W.filter(function(n){return n.sq>0&&n.cf&&avatarPull(n,M)>0;})),M);
  return every?r:r.slice(0,AV_FIRST);}
 function avMinutes(q){
  if(!q.length||!CURP||typeof meterPlanWhole!=='function'||typeof relBudget!=='function')return null;
@@ -1456,7 +1478,7 @@ function avFirstHTML(st){
  var any=av&&(((av.pairs||[]).length>0)||Object.keys(av.tags||{}).some(function(b){
   var t=av.tags[b]; return t&&Array.isArray(t.add)&&t.add.length>0;}));
  if(!any||st.r.unread)return '';
- var Q=st.first, out='<section class="av-card avq"><div class="pm-eye">Release first</div>';
+ var Q=st.first.filter(function(n){return !n.story;}), out='<section class="av-card avq"><div class="pm-eye">Release first</div>';
  if(!Q.length)return out+'<p class="av-p">Nothing held.</p></section>';
  out+='<div class="avq-list">'+Q.map(function(n){
   var w=avWhyNow(n), lab=w&&w.t?avTagNm(w.t):(AV_OF[n.b]?AV_OF[n.b].nm:n.b);
@@ -4173,6 +4195,8 @@ function avCqRelease(seat){
  if(!n)return {facts:null,say:'Nothing is queued for the avatar at '+at+'.'};
  var last=(typeof rcptOf==='function'?rcptOf(CURP.id,false):[]).filter(function(r){return r.t&&(r.addr||[]).indexOf(n.i)>=0;})
   .sort(function(a,c){return Date.parse(a.t)-Date.parse(c.t);}).pop();
+ /* the facts go to the model, so a story is its feeling there and its words only here */
+ if(n.story)return {facts:{releasing:storyFeelNoun(n.cf)},say:'At '+at+', the avatar is releasing '+hubStoryNm(n.text)+'. That is because you kept it. Not released yet.'};
  return {facts:{releasing:n.k},say:'At '+at+', the avatar is releasing '+String(n.k).toLowerCase()+'. '+avCqWhy(n)
   +' '+(last?'Last released '+hubWhen(last.t,Date.now())+'.':'Not released yet.')};}
 cqPlug({id:'avatar',names:['my avatar','the avatar'],what:'Who is being released, and who is becoming.',
