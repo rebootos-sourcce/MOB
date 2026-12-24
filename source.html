@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v898 2ef5add0c 2026-12-24 18:43"><head><meta charset="utf-8">
+<html lang="en" data-build="v5526 4f6c7e193 2026-12-24 19:09"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -16593,6 +16593,10 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
       <svg viewBox="0 0 88 88" aria-hidden="true"><circle class="sth-ring2" cx="44" cy="44" r="40"></circle><circle class="sth-ring" cx="44" cy="44" r="30"></circle><circle class="sth-dot" cx="44" cy="44" r="3.2"></circle></svg>
       <svg class="cqi" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-cq=""><circle class="cqi-tr" cx="12" cy="12" r="10.2"></circle><path class="cqi-tk" d="M12 5.4L12 4M17.16 7.88L18.25 7.01M18.43 13.47L19.8 13.78M14.86 17.95L15.47 19.21M9.14 17.95L8.53 19.21M5.57 13.47L4.2 13.78M6.84 7.88L5.75 7.01"></path><circle class="cqi-rg" cx="12" cy="12" r="4.2"></circle><circle class="cqi-co" cx="12" cy="12" r="1.25"></circle></svg>
       </button>
+     <!-- the tone for speakers or for headphones, shown while Listen is on (ui/insharm.js, THE SPEAKER RING) -->
+     <button id="inspk" type="button" aria-label="Speakers" aria-pressed="false" data-tip-k="Speakers" data-tip="">
+      <svg viewBox="0 0 30 30" aria-hidden="true" focusable="false"><circle class="isp-r" cx="15" cy="15" r="14"></circle><path class="isp-g" d="M9.5 13v4h2.4l3.6 3V10l-3.6 3ZM18 12.8a3.2 3.2 0 0 1 0 4.4M20 10.8a6 6 0 0 1 0 8.4"></path></svg>
+      </button>
      <!-- Where to start. A field with nothing in it had a tooltip saying to
          write a story, which is rule 10 broken: a control with no affordance
          is the same as a missing feature. The two ways in are here, and only
@@ -27076,6 +27080,7 @@ var UNPACK_BASE={
  'avatar point third eye':'Third eye is about perception.',
  'avatar point crown':'Crown is about your connection.',
  'harmonic':'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
+ 'harmonic speakers':'Headphones give each ear its own tone, four beats a second apart, and speakers mix the two into a throb, so lit means the tone is steadied for speakers and unlit means it is split for headphones.',
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each
     carry their meaning here and nowhere on the screen. */
@@ -47851,19 +47856,35 @@ function iqScore(p){
    laws moved through iqApply and every reading re-read it at the example's
    tier four, and only the save after it refused. The four lines are the same
    four, in the same order, and the press calls this. a is the answer's index,
-   v its value. Returns false, and writes nothing, when it is refused. */
+   v its value. Returns false, and writes nothing, when it is refused.
+
+   A CHANGED ANSWER IS A NEW READING, 24 December. The quiz keeps a list of
+   readings and every load derives the answers from it (qzViews), so an answer
+   written here alone was gone on the next open: the quiz said Truth 2, the
+   person answered 9 three times, the law read 9, and after a reload it read 2.
+   Where the quiz has read the law, the answer joins that list (qzAnswered).
+   And a value the boundary would refuse is refused here, by false: 9999 used
+   to be written, and then the whole record would not load. */
 function iqAnswer(p,a,v){
  if(!p||!p.intake)return false;
  if(showRefuse('intake',p))return false;
+ if(v===null||v===''||typeof v==='boolean'||!NUM(+v)||+v<0||+v>10||+v%1!==0)return false;
+ if(!NUM(+a)||+a<0||+a>62||+a%1!==0)return false;
  var li=Math.floor(+a/3);
  if(p.intake.answers[+a]!==+v&&SI[li])lawAnswered(p,SI[li].nm);
  p.intake.answers[+a]=+v;
+ qzAnswered(p,li,+a%3,+v);
  if(!p.intake.startedAt)p.intake.startedAt=new Date().toISOString();
  return true;}
 function iqApply(p){
  if(!p||!p.intake)return {};
  var sc=iqScore(p);
  Object.keys(sc).forEach(function(nm){ p.laws[nm]=sc[nm].score; S.law[nm]=sc[nm].score; });
+ /* a law the quiz read once has one answer and not three, so iqScore says
+    nothing of it. It takes its value from the readings here, as a load does, or
+    the change would show only on the next open. */
+ var qz=qzLaws(p.intake.reads);
+ Object.keys(qz).forEach(function(nm){ if(!sc[nm]){p.laws[nm]=qz[nm]; S.law[nm]=qz[nm];} });
  p.intake.done=Object.keys(sc);
  if(p.intake.done.length===21 && !p.intake.completedAt) p.intake.completedAt=new Date().toISOString();
  return sc;}
@@ -48223,7 +48244,9 @@ function qzCQ(reads){
 /* THE VIEWS THE OLDER READERS USE, rebuilt from the reads and never the other
    way round: reads win. answers[li*3+lens] for the laws, the arch3 and emo3
    bags for the other two, and p.laws derived. Idempotent, and it only writes
-   what a reading says. */
+   what a reading says. The answers are the Intake page's, whose every question
+   asks how often you do the law, so a reversed scene is turned round on the way
+   in: carried raw, a quiz that read Humility 8 filled the page with a 2. */
 function qzViews(p){
  if(!p||!p.intake)return p;
  var latest=qzLatest(p.intake.reads);
@@ -48231,12 +48254,35 @@ function qzViews(p){
  more.arch3={}; more.emo3={};
  Object.keys(latest).forEach(function(k){
   var r=latest[k], it=qzItem(r.item); if(!it)return;
-  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=r.v;
+  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=qzItemById(r.item).rev?10-r.v:r.v;
   else if(it.kind==='A')more.arch3[k]=r.v;
   else more.emo3[k]=r.v;});
  var laws=qzLaws(p.intake.reads);
- Object.keys(laws).forEach(function(nm){ p.laws[nm]=laws[nm]; });
+ /* a law with all three answers is the three together, the figure iqApply
+    holds in the session, so an answer given beside a quiz reading before
+    24 December, which never joined the list, still counts on the load */
+ var sc=iqScore(p);
+ Object.keys(laws).forEach(function(nm){ p.laws[nm]=sc[nm]?sc[nm].score:laws[nm]; });
  return p;}
+/* AN ANSWER GIVEN IN THE APP, ADDED TO THE READINGS (iqAnswer, engine/
+   intake.js), so it wins on every later load. Only for a law the quiz has read:
+   a law with no reading keeps its three answers in the bag, where nothing
+   overwrites them. li is the law's index, t the framing, v how often they do
+   the law; a reversed scene is stored the way the quiz stores it, high for the
+   cost side. round is null because this is no round of the quiz, and that is
+   also how the app's own earlier answer is known: it is retired, the quiz's own
+   readings never are. A list at the boundary's limit drops a retired reading
+   first, or one more press would write a record that will not load. */
+function qzAnswered(p,li,t,v){
+ var it=null, ls=p.intake.reads;
+ QZ_ITEMS.forEach(function(x){var q=qzItem(x.id); if(q.kind==='L'&&q.n===li+1)it=x;});
+ if(!it||!Array.isArray(ls)||!ls.some(function(r){return r&&r.item===it.id&&r.sup!==true;}))return false;
+ ls.forEach(function(r){ if(r.item===it.id&&r.lens===QZ_LENS_LA[t]&&r.round===null&&r.via==='tap')r.sup=true; });
+ while(ls.length>=QZ_READS_MAX){
+  var i=ls.findIndex(function(r){return r.sup===true;});
+  ls.splice(i<0?0:i,1);}
+ ls.push({item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false});
+ return true;}
 /* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
    Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
    reversal applied) leads the next by 1.0 or more; else the K line for the
@@ -68681,6 +68727,48 @@ if(typeof module!=='undefined'&&module.exports){
 try{window.__at&&window.__at('engine/threads.js');}catch(e){}
 
 /* ============================================================
+   ONE REDRAW A FRAME, HOWEVER MANY TIMES THE WINDOW MOVES, 24 December.
+
+   Each surface used to answer the window's resize event with its own
+   listener and redraw inside it, and several watched their own box with a
+   ResizeObserver as well. Measured: thirty resize events inside one frame
+   laid the wheel out thirty times and repainted both rails thirty times, and
+   twenty nine of those were never on screen.
+
+   So a surface asks here instead. atuResize(fn) runs fn after the window has
+   moved, atuFrame(fn) runs it for any other reason (an observer), and each fn
+   runs at most once in a frame, in the order asked, reading the box as it is
+   by then: the last size wins. The resize event is delivered ahead of the
+   frame's own callbacks, so nothing on screen is a frame later than it was.
+
+   THE FRAME LOOPS FLUSH IT FIRST. Sizing a canvas clears it. A loop's callback
+   was queued a frame ago and this one just now, so left alone the loop drew
+   and the resize wiped the drawing after it, a blank wheel on every frame of
+   a drag. loop() in ui/ui.js and coneTick() in ui/cone.js call atuFlush
+   before they draw.
+   ============================================================ */
+var RZ_ON=[], RZ_Q=[], RZ_RAF=0;
+function atuFrame(fn){
+ if(RZ_Q.indexOf(fn)<0)RZ_Q.push(fn);
+ if(!RZ_RAF)RZ_RAF=requestAnimationFrame(atuFlush);}
+function atuFlush(){
+ if(RZ_RAF){cancelAnimationFrame(RZ_RAF); RZ_RAF=0;}
+ if(!RZ_Q.length)return;
+ var q=RZ_Q; RZ_Q=[];
+ /* a listener that throws never stopped the one after it, so nor does this:
+    the error is thrown again on its own and the rest still redraw */
+ q.forEach(function(fn){try{fn();}catch(e){setTimeout(function(){throw e;},0);}});}
+/* asked for twice, held once, the way addEventListener does */
+function atuResize(fn){if(RZ_ON.indexOf(fn)<0)RZ_ON.push(fn);}
+/* and a surface that has closed is not placed by a frame it left waiting */
+function atuResizeOff(fn){
+ RZ_ON=RZ_ON.filter(function(f){return f!==fn;});
+ RZ_Q=RZ_Q.filter(function(f){return f!==fn;});}
+addEventListener('resize',function(){RZ_ON.forEach(atuFrame);});
+
+try{window.__at&&window.__at('ui/resizegate.js');}catch(e){}
+
+/* ============================================================
    THE COMBINED PILL AND RING.
    The earlier model put the symbol-versus-number crossover at six to
    eight weeks of use, which meant new users wanted the number and long
@@ -70490,7 +70578,8 @@ function layout(){const b=cv.getBoundingClientRect();
     repaint and the wash stays blank. */
  if(typeof AURA_SIG!=='undefined')AURA_SIG=null;
  if(typeof DRAW_SIG!=='undefined')DRAW_SIG=null;}
-addEventListener('resize',function(){layout();render();});
+function layoutRender(){layout();render();}
+atuResize(layoutRender);
 /* The stage changes height without the window resizing: the depth sub bar
    appears, a tab swaps, a webfont arrives. layout() ran once at init against
    a stage that was still 913 tall, and the buffer stayed 913 inside an 847.6
@@ -70502,7 +70591,7 @@ if(typeof ResizeObserver!=='undefined'){
  new ResizeObserver(function(){
   var b=cv.getBoundingClientRect();
   if(Math.abs(b.width-CW)<0.5&&Math.abs(b.height-CH)<0.5)return;
-  layout();render();}).observe(cv);}   /* the canvas, not the stage: the stage
+  atuFrame(layoutRender);}).observe(cv);}   /* the canvas, not the stage: the stage
     is a grid and the wheel's cell resizes without the stage doing so. */
 function arcP(r0,r1,a0,a1){g.beginPath();g.arc(CX,CY,r0,a0,a1);g.arc(CX,CY,r1,a1,a0,true);g.closePath();}
 /* ============================================================
@@ -71637,7 +71726,11 @@ function sfx(name,room,reading){
  try{
   var visualStart=performance.now()+5;
   var t0=ac.currentTime+0.005, lift=sfxLiftOf(x);
-  var end=bloom?sfxBloom(ac,sndOut(ac),bloom,t0,lift):sfxRender(ac,sndOut(ac),x,t0,lift);
+  /* while Listen is sounding, the pick moves Listen's own chord to these same
+     notes (insHarmFollow), so the press does not lay a second copy of them on
+     top: two copies of one pitch add or cancel by luck, which is a waver */
+  var held=!!bloom&&typeof insHarmLive==='function'&&insHarmLive();
+  var end=held?t0:bloom?sfxBloom(ac,sndOut(ac),bloom,t0,lift):sfxRender(ac,sndOut(ac),x,t0,lift);
   if((bloom||x!==neutral)&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,bloom?BLOOM_VISUAL_MS:sfxLen(x));
   SFX_LAST[x.k]=now; SFX_RECENT.push(now); SFX_PLAYED++; SFX_AT=now;
   /* what sounded, for the gate, the way ATM_ROW keeps the atmosphere's: the
@@ -72469,16 +72562,168 @@ function sfxBloomBus(ac,out){
    this function never names the speakers. gain is the Field lift, as for a
    row. Returns the time the last part ends. */
 function sfxBloom(ac,out,row,t0,gain,fade){
- var now=ac.currentTime, eL=ac.createGain(), eR=ac.createGain();
+ var now=ac.currentTime, eL=ac.createGain(), eR=ac.createGain(), held=!!row.held;
+ /* a press replaces a press and a held chord replaces a held chord; neither
+    ends the other, or a press while Listen is on would silence Listen */
  SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){
   if(e.ac!==ac||e.end<=now)return false;
-  try{ e.g.forEach(function(g){g.gain.setTargetAtTime(0,now,fade>0?fade:BLOOM_FADE);}); }catch(x){}
+  if(!!e.held!==held)return true;
+  sfxBloomLet(e,fade>0?fade:BLOOM_FADE);
   SFX_BLOOM_RETIRED++; return false;});
- var bus=sfxBloomBus(ac,out);
- eL.connect(bus,0,0); eR.connect(bus,0,1);
- var end=Math.max(sfxRender(ac,eL,{parts:row.parts},t0,gain),sfxRender(ac,eR,{parts:row.partsR},t0,gain));
- SFX_BLOOM_LIVE.push({ac:ac,g:[eL,eR],end:end});
- return end;}
+ var e={ac:ac,g:[eL,eR],end:Infinity,held:held};
+ e.x=sndEars(ac,eL,eR,held?sfxHeldBus(ac,out):sfxBloomBus(ac,out));
+ if(held)e.osc=sfxHeld(ac,eL,eR,row.held,t0);
+ else e.end=Math.max(sfxRender(ac,eL,{parts:row.parts},t0,gain),sfxRender(ac,eR,{parts:row.partsR},t0,gain));
+ SFX_BLOOM_LIVE.push(e);
+ return e.end;}
+/* let a chord go on a smooth curve, and stop what would otherwise run for ever */
+function sfxBloomLet(e,tau){
+ var t=e.ac.currentTime;
+ try{ e.g.forEach(function(g){g.gain.setTargetAtTime(0,t,tau);}); }catch(x){}
+ (e.osc||[]).forEach(function(o){try{o.stop(t+tau*10);}catch(x){}});
+ if(e.osc&&e.osc.length)e.osc[e.osc.length-1].onended=function(){e.g.concat(e.x).forEach(function(n){try{n.disconnect();}catch(x){}});};}
+
+/* ============================================================
+   THE HELD TONE, 24 December. The owner, on the harmonizer: "Instead of the
+   tone playing clean straight all the way through, the tone seems to pulse...
+   That seems like a bug." It was. Listen was the press's bloom struck again
+   by a timer every 2.6 to 3.1 seconds: each time the old chord fell away in
+   about 40 ms while the new one took 220 ms to swell, so every ear dipped
+   40 to 60 per cent, 0.32 to 0.38 times a second, and the bloom's echo laid
+   a ripple on top at about three a second. tests/harmsteady.js renders it.
+
+   So Listen is held and never struck again. Every note is one oscillator an
+   ear, started once and running until a person stops it or picks something
+   else. No timer is in the path, so a sleeping tab cannot thin it either.
+
+   THE TIMBRE is the note and three quiet harmonics, exact whole multiples in
+   ONE oscillator (a PeriodicWave), so they are locked in phase and cannot
+   beat inside an ear. The upper ones fall off on the curve the press's
+   lowpass has, 12 dB an octave from HELD_LP. The same wave goes to both ears.
+   The right ear is BLOOM_EAR_HZ above the left, as it was.
+
+   NO ECHO. On a steady note an echo is a comb: it raised one ear and cut the
+   other by up to four decibels, a different amount at every pitch.
+
+   LOUDNESS. A quiet ear hears 400 Hz about five decibels weaker than 1000,
+   so each note is trimmed by the A weighting curve, against 528 Hz and held
+   between HELD_TRIM_LO and HELD_TRIM_HI. A charge share is then heard as the
+   share it is.
+
+   CLOSE NOTES. Two notes of one pattern can stand under four hertz apart (881.28 and
+   885.01), and in one ear that is a throb and not two notes. Under
+   HELD_APART the ear hears one wavering pitch, so the heavier note sounds,
+   at its own hertz, and carries the other's share. Twenty is under the
+   seven points' own smallest step, 21 (396 to 417), so no point is folded.
+   A harmonic that would land HELD_CLEAR or nearer to another note's partial
+   is left out for the same reason.
+   ============================================================ */
+var HELD_W=[1,0.28,0.10,0.04], HELD_LP=2200, HELD_PEAK=0.0592, HELD_IN=0.4, HELD_STRUM=0.08,
+    HELD_APART=20, HELD_CLEAR=32, HELD_REF=528, HELD_TRIM_LO=-3.5, HELD_TRIM_HI=2.5, HELD_MANY=0.12;
+/* A weighting in decibels, IEC 61672's own formula */
+function sndAdb(f){
+ var q=f*f, a=148693636, r=a*q*q/((q+424.36)*Math.sqrt((q+11599.29)*(q+544496.41))*(q+a));
+ return 20*Math.log10(r)+2;}
+function sndTrim(f){
+ var d=Math.max(HELD_TRIM_LO,Math.min(HELD_TRIM_HI,sndAdb(HELD_REF)-sndAdb(f)));
+ return Math.pow(10,d/20);}
+/* a bloom row's notes as held notes: folded, trimmed, each with the partials
+   it may carry. by says which note stands for each one the row named. */
+function sfxHeldNotes(notes){
+ var kept=[], by={};
+ notes.map(function(n,i){return {f:n.f,share:n.share,i:i};})
+  .sort(function(a,b){return b.share-a.share||a.i-b.i;}).forEach(function(n){
+   var near=kept.filter(function(k){return Math.abs(k.f-n.f)<HELD_APART;})
+    .sort(function(a,b){return Math.abs(a.f-n.f)-Math.abs(b.f-n.f);})[0];
+   if(near){near.share+=n.share; by[n.f]=near.f;}
+   else{kept.push(n); by[n.f]=n.f;}});
+ kept.sort(function(a,b){return a.i-b.i;});
+ var taken=kept.map(function(n){return {f:n.f,n:n};}), many=Math.pow(kept.length,HELD_MANY);
+ kept.forEach(function(n){n.w=[1,0,0,0]; n.pk=HELD_PEAK*n.share*many*sndTrim(n.f);});
+ for(var k=2;k<=HELD_W.length;k++)kept.forEach(function(n){
+  var f=n.f*k;
+  if(taken.some(function(t){return t.n!==n&&Math.abs(t.f-f)<=HELD_CLEAR;}))return;
+  taken.push({f:f,n:n}); n.w[k-1]=HELD_W[k-1]/Math.sqrt(1+Math.pow(f/HELD_LP,4));});
+ return {notes:kept, by:by};}
+/* build them: one oscillator an ear, a raised cosine in, so the start has no
+   corner in it, and nothing after */
+function sfxHeld(ac,eL,eR,notes,t0){
+ var out=[], n=64;
+ notes.forEach(function(x,j){
+  var im=new Float32Array(x.w.length+1), re=new Float32Array(x.w.length+1), t=t0+j*HELD_STRUM;
+  x.w.forEach(function(v,k){im[k+1]=v;});
+  var wave=ac.createPeriodicWave(re,im,{disableNormalization:true}), up=new Float32Array(n);
+  for(var i=0;i<n;i++)up[i]=x.pk*(0.5-0.5*Math.cos(Math.PI*i/(n-1)));
+  [[eL,x.f],[eR,x.f+BLOOM_EAR_HZ]].forEach(function(ear){
+   var o=ac.createOscillator(), g=ac.createGain();
+   o.setPeriodicWave(wave); o.frequency.setValueAtTime(ear[1],ac.currentTime);
+   g.gain.setValueAtTime(0,ac.currentTime); g.gain.setValueCurveAtTime(up,t,HELD_IN);
+   o.connect(g); g.connect(ear[0]); o.start(t); out.push(o);});});
+ return out;}
+function sfxHeldBus(ac,out){
+ var Bs=ac.__sfxHeld||(ac.__sfxHeld=[]), B=Bs.filter(function(x){return x.out===out;})[0];
+ if(B)return B.bus;
+ var bus=ac.createChannelMerger(2); bus.connect(out);
+ Bs.push({out:out,bus:bus}); return bus;}
+/* ============================================================
+   HEADPHONES OR SPEAKERS, 24 December. The two ears are BLOOM_EAR_HZ apart
+   on purpose, and on headphones the two tones meet only inside the head. On
+   speakers they meet in the air first and cancel and add four times a
+   second, the note itself all the way to nothing. That is physics and not a fault in the
+   file, and a page can rarely see which one a person is using.
+
+   So there is a choice (the ring beside Listen, ui/insharm.js), and one case
+   that needs none: an output with a single channel adds the two ears itself.
+   For speakers both sides carry the left ear's tone, with SPK_DEPTH of the
+   right ear's mixed in. The same four hertz is still in the air, as a six
+   per cent breath instead of a full stop and start. On headphones nothing
+   about this runs: the crossings are zero. The six is the sound seat's pick.
+   A device setting like the pulse, because the speakers belong to the device.
+   ============================================================ */
+var SPK_DEPTH=0.06, SPK_TAU=0.08;
+function sndOneEar(ac){
+ try{ var c=ac||(typeof BED_AC!=='undefined'?BED_AC:null); return !!c&&c.destination.maxChannelCount===1; }catch(e){ return false; }}
+/* what the person chose, and until they choose, what the browser can name. It
+   names its outputs only where a person has already let this page use the
+   microphone, and nothing here asks. Of the names, only an Apple computer's
+   own speakers are believed, because macOS renames that output the moment
+   headphones go in; Windows says Speakers either way, and a wrong guess would
+   take the split from somebody wearing headphones. */
+var SND_NAMED=false;
+function sndSpk(ac){
+ if(sndOneEar(ac))return true;
+ var v=typeof devGet==='function'?devGet('speakers'):null;
+ return typeof v==='boolean'?v:SND_NAMED;}
+function sndNamedSpk(list){
+ var out=(list||[]).filter(function(d){return d&&d.kind==='audiooutput';}),
+     d=out.filter(function(x){return x.deviceId==='default';})[0]||(out.length===1?out[0]:null);
+ return !!d&&/\b(MacBook( Pro| Air)?|iMac( Pro)?|Mac (mini|Studio|Pro)|Studio Display) Speakers?\b/.test(d.label||'');}
+function sndLook(){
+ var m=typeof navigator!=='undefined'?navigator.mediaDevices:null;
+ if(!m||typeof m.enumerateDevices!=='function')return Promise.resolve(SND_NAMED);
+ return m.enumerateDevices().then(function(l){
+  var on=sndNamedSpk(l);
+  if(on!==SND_NAMED){ SND_NAMED=on; sndEarsRemix(); }
+  return on;}).catch(function(){return SND_NAMED;});}
+try{ if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',function(){
+ sndLook().then(function(){ if(typeof insSpkPaint==='function')insSpkPaint(); }); }); }catch(e){}
+/* the two shares of a speaker sum to one, so it is never louder than an ear */
+function sndEarMix(spk){ var d=SPK_DEPTH; return spk?[1-d,1-d,d,d]:[1,0,0,1]; }
+/* four gains, left to left, left to right, right to left, right to right */
+function sndEars(ac,eL,eR,bus){
+ return sndEarMix(sndSpk(ac)).map(function(v,i){
+  var g=ac.createGain(); g.gain.setValueAtTime(0,ac.currentTime);
+  /* born at its level: what feeds it is itself born at zero */
+  g.gain.linearRampToValueAtTime(v,ac.currentTime+0.001);
+  (i<2?eL:eR).connect(g); g.connect(bus,0,i%2); return g;});}
+function sndEarsRemix(){
+ SFX_BLOOM_LIVE.forEach(function(e){
+  var m=sndEarMix(sndSpk(e.ac));
+  (e.x||[]).forEach(function(g,i){try{g.gain.setTargetAtTime(m[i],e.ac.currentTime,SPK_TAU);}catch(x){}});});}
+function sndSpkSet(on){
+ var r=(typeof devSet==='function')?devSet('speakers',!!on):{ok:false,err:'NoStore'};
+ sndEarsRemix();
+ return r.ok;}
 /* A point arrival uses the existing atmospheric hover budget. The span is
    REGISTER_LO to REGISTER_HI and not the seven seats' 396 to 963, because the
    four field anchors carry tones past both ends since 4 December. Unassigned
@@ -72769,44 +73014,41 @@ function insHarmWeighField(sc,r){
    voicing the presses use (sfxBloom, ui/sound.js): swell, strum, two ears 4 Hz
    apart, one echo, soft 2nd and 3rd harmonic. The hertz are sonifyScope's, the
    same carriers the pill's label counts, and nothing here invents a pitch.
-   A bloom is finite, so while Listen is on the chord is struck again as the
-   last one comes to the end of its hold. A new selection strikes at once and
-   the old chord fades under it on a ~120 ms curve (INSH_XFADE), and a stop is
-   the same curve to zero, so nothing is cut. The hover plays nothing: only a
-   press or Listen sounds a register. INSH.voices keeps one record per tone so
-   insHarmState still names what sounds. */
-var INSH_HOLD=2400, INSH_XFADE=0.04, INSH_STOP_TAU=0.05;
+   OVERRIDDEN IN PART, 24 December: the chord is held and not struck again.
+   A bloom is finite, so Listen used to strike it over on a timer, and the
+   owner heard the seam: "the tone seems to pulse". THE HELD TONE, ui/sound.js,
+   has the measurement and what replaced it. A new selection brings its notes
+   up while the old ones go down (INSH_XFADE), and a stop is the same kind of
+   curve to zero (INSH_STOP_TAU), so nothing is cut. The hover plays nothing:
+   only a press or Listen sounds a register. INSH.voices keeps one record per
+   tone of the scope so insHarmState still names what is picked, and by is the
+   note that stands for it when two were too close to hear apart. */
+var INSH_XFADE=0.16, INSH_STOP_TAU=0.18;
 function insBloomRow(sc){
  var row=sfxBloomRow({members:sc.carriers.map(function(c){return {hz:c.hz,w:c.w};})});
  if(!row)return null;
- var hold=function(p){return Object.assign({},p,{h:INSH_HOLD});};
- row.parts=row.parts.map(hold); row.partsR=row.partsR.map(hold);
+ var h=sfxHeldNotes(row.notes); row.held=h.notes; row.by=h.by;
  return row;}
 function insBloomStrike(ac,fade){
- var sc=INSH.scope; if(!sc||!INSH.on||!INSH.master)return;
+ var sc=INSH.scope; if(!sc||!INSH.on||!INSH.master)return null;
  var row=insBloomRow(sc);
- if(!row)return;
+ if(!row)return null;
  /* out is the hum's own master, which feeds the person's volume and Source
     AI's duck (insHarmDuck) and then sndOut, so Listen follows both as it
-    always did. The master's reverb send is closed: the bloom brings its own echo. */
+    always did. The master's reverb send is closed: a held tone takes none. */
  if(INSH.wet)insHarmRamp(INSH.wet.gain,ac,0,0.001);
- var end=sfxBloom(ac,INSH.master,row,ac.currentTime+0.005,1,fade);
- INSH.struck={path:'bloom',hz:row.hz.slice(),at:Date.now()}; INSH.strikes=(INSH.strikes||0)+1;
- clearTimeout(INSH.loop);
- var next=BLOOM_ATTACK+BLOOM_STRUM*(row.notes.length-1)+INSH_HOLD;
- INSH.loop=setTimeout(function(){ INSH.loop=null;
-  if(INSH.on&&INSH.scope===sc&&!insHarmGate()){ var a=sfxCtx(); if(a)insBloomStrike(a,INSH_XFADE); } },next);
- if(typeof sfxNapLater==='function')sfxNapLater(Math.max(0,(end-ac.currentTime))*1000+20000);}
+ sfxBloom(ac,INSH.master,row,ac.currentTime+0.005,1,fade);
+ INSH.struck={path:'held',hz:row.hz.slice(),at:Date.now()}; INSH.strikes=(INSH.strikes||0)+1;
+ return row;}
 function insBloomSet(ac,sc){
- INSH.voices=sc.carriers.map(function(c){return {hz:c.hz,o:{frequency:{value:Math.fround(c.hz)}}};});
- insBloomStrike(ac,INSH_XFADE);}
+ var row=insBloomStrike(ac,INSH_XFADE), by=row?row.by:{};
+ INSH.voices=sc.carriers.map(function(c){return {hz:c.hz,by:by[c.hz]||null,o:{frequency:{value:Math.fround(c.hz)}}};});}
 function insBloomStop(){
- clearTimeout(INSH.loop); INSH.loop=null;
- var ac=INSH.ac||(typeof BED_AC!=='undefined'?BED_AC:null), had=false;
- try{ SFX_BLOOM_LIVE.forEach(function(e){ if(ac&&e.ac===ac&&e.end>ac.currentTime){ had=true;
-   e.g.forEach(function(g){ insHarmRamp(g.gain,ac,0,INSH_STOP_TAU); }); }}); }catch(e){}
- if(had)SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){return e.ac!==ac;});
-}
+ var ac=INSH.ac||(typeof BED_AC!=='undefined'?BED_AC:null);
+ SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){
+  if(!ac||e.ac!==ac)return true;
+  if(e.end>ac.currentTime)sfxBloomLet(e,INSH_STOP_TAU);
+  return false;});}
 function insHarmQuiet(){
  var ac=INSH.ac;
  insBloomStop();
@@ -72904,7 +73146,8 @@ function insHarmState(){
   :INSH.why?'silent':!want?'silent':(ctx==='running'&&hz.length)?'playing':'waiting';
  return {audio:audio, why:INSH.why, iso:INSH.iso, key:INSH.scope?INSH.scope.key:'', kind:INSH.scope?INSH.scope.kind:'',
   scopeWhy:INSH.scope?INSH.scope.why:'', hz:hz, voices:INSH.voices.length, retiring:INSH.retiring.length,
-  ducked:INSH.ducked, ctx:ctx, level:INSH_LEVEL, shared:!!ac&&ac===BED_AC};}
+  sounding:INSH.voices.map(function(v){return v.by;}).filter(function(h,i,a){return h&&a.indexOf(h)===i;}),
+  speakers:sndSpk(ac), ducked:INSH.ducked, ctx:ctx, level:INSH_LEVEL, shared:!!ac&&ac===BED_AC};}
 /* ============================================================
    THE HARMONIC BUTTON, 5 December. #insharm, in the Insight header
    (shell/body.html), in place of the idle wave. His words, the button first:
@@ -73041,7 +73284,38 @@ function insHarmPaint(){
   try{var rp=document.getElementById('rpanel'), pl=rp&&rp.getBoundingClientRect(), pb=pl&&pl.width?b.getBoundingClientRect():null;
    if(pb&&pb.width)rp.style.setProperty('--hzx',(pl.right-1.5-(pb.left+pb.right)/2).toFixed(1)+'px');}catch(e){}}
  var say=typeof unpackOf==='function'?unpackOf('harmonic'):'';
- if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);}
+ if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);
+ insSpkPaint();}
+/* THE SPEAKER RING, 24 December (HEADPHONES OR SPEAKERS, ui/sound.js, has the
+   why). It stands left of the Listen pill and is there only while Listen is
+   on, so a page at rest is as it was. The ring is lit when the tone is set
+   for speakers. On an output with one channel it is lit and stays lit,
+   because there is nothing to choose. Its look is here and not in head.html
+   so the control is one file. */
+var INSH_SPK_CSS='#rpanel #inspk{display:none}'
+ +'body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics) #rpanel #inspk[data-on]{display:flex;align-items:center;justify-content:center;grid-row:1;grid-column:1;justify-self:end;align-self:end;position:sticky;top:16px;z-index:4;'
+ +'width:44px;height:44px;min-width:44px;margin:0;padding:0;box-sizing:border-box;border:7px solid transparent;border-radius:50%;background:none;background-clip:padding-box;cursor:pointer;'
+ +'color:var(--hzd,#57504A);box-shadow:none}'
+ /* on a phone the header's rings stand on their own at its right end, 48 apart, so this one takes the next place left */
+ +'@media (max-width:900px){body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics) #rpanel .lsec-bd>#inspk[data-on]{position:absolute;top:4px;right:102px}}'
+ +'#rpanel #inspk svg{width:30px;height:30px;flex:none;display:block;overflow:visible}'
+ +'#rpanel #inspk .isp-r{fill:none;stroke:currentColor;stroke-width:1;opacity:.38}'
+ +'#rpanel #inspk .isp-g{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}'
+ +'#rpanel #inspk[aria-pressed=true] .isp-r{opacity:1;stroke-width:1.8}'
+ +'#rpanel #inspk:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}';
+function insSpkPaint(){
+ var k=document.getElementById('inspk'); if(!k)return;
+ if(!document.getElementById('inspk-css')){var st=document.createElement('style'); st.id='inspk-css'; st.textContent=INSH_SPK_CSS; document.head.appendChild(st);}
+ if(INSH.on)k.setAttribute('data-on','1'); else k.removeAttribute('data-on');
+ k.setAttribute('aria-pressed',sndSpk(INSH.ac)?'true':'false');
+ var say=typeof unpackOf==='function'?unpackOf('harmonic speakers'):'';
+ if(say&&k.getAttribute('data-tip')!==say)k.setAttribute('data-tip',say);}
+function insSpkPress(){
+ if(sndOneEar(INSH.ac)){ status('This device plays one channel, so the tone is already set for speakers.'); return; }
+ var on=!sndSpk(INSH.ac), kept=sndSpkSet(on);
+ insSpkPaint();
+ if(!kept)status('That could not be saved in this browser.','fail');
+ else status(on?'The tone is set for speakers.':'The tone is set for headphones.');}
 /* the state moves on curves and on a timer, so a paint waits a frame and is
    asked for once however many times apply runs inside it */
 function insHarmPaintLater(){
@@ -73077,7 +73351,8 @@ function insHarmTurn(on){
  INSH.on=!!on; INSH.iso=!!(on&&INSH.latest.sel);
  if(INSH.on){
   if(!INSH.seen){ INSH.seen=true; if(!INSH.latest.r&&typeof computeSeen==='function'){ try{ INSH.latest={sel:null,r:computeSeen()}; }catch(e){} } }
-  if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);}
+  if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);
+  sndLook().then(insSpkPaint);}
  insHarmApply();
  insHarmPaint();
  return insHarmState();}
@@ -73097,7 +73372,8 @@ function insHarmPress(){
 try{
  document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest&&e.target.closest('#insharm');
-  if(b)insHarmPress();});
+  if(b)insHarmPress();
+  else if(e.target&&e.target.closest&&e.target.closest('#inspk'))insSpkPress();});
  insHarmPaint();
 }catch(e){}
 
@@ -73167,8 +73443,8 @@ function kaWake(){
 /* a person's pause or stop from the lock screen. Held until they press play,
    and let go after half an hour so a forgotten pause is not a media card on a
    lock screen for ever. A pause turns the Insight hum off and remembers it
-   was on, because its own loop (insBloomStrike) wakes the context every few
-   seconds and would undo a bare suspend, which the first cut of this did. */
+   was on, because its own tick (insHarmTick) wakes a sleeping context and
+   would undo a bare suspend, which the first cut of this did. */
 function kaHold(stop){
  KA.paused=true; KA.since=Date.now();
  if(stop){
@@ -78387,7 +78663,10 @@ function resize(){
  if(usingHalfRes)sizeFBO(Math.max(1,Math.round(w/2)),Math.max(1,Math.round(h/2)));
 }
 
-function onWinResize(){ markRects(); readRects(performance.now()); resize(); }
+/* the size is only marked stale: frame() below reads it and sizes the canvas
+   just before it draws. Sized here, each resize event cleared the bitmap and
+   rebuilt the half size buffer, and only the last one was ever drawn */
+function onWinResize(){ markRects(); }
 
 /* drawn and skipped frames, counted for tests/talkheard.js (the turn cap, 20
    December CQ felt speed). replyBusy above is the one cap: it also reads the
@@ -78961,7 +79240,7 @@ var TIP=(function(){
  function wire(){
   if(!document.body)return;
   sheet();
-  addEventListener('resize',function(){sheet(); hide();});
+  atuResize(function(){sheet(); hide();});
   /* HOVER, WITH INTENT. A pointer crossing a rail of twenty rows must not
      fire twenty panels. */
   document.addEventListener('pointerover',function(ev){
@@ -83206,7 +83485,7 @@ function fbSay(k){if(!FB_SAY)return;var l=FB_BYK[k],v=FB_VALS[k],on=layerOn(k);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){fbOpenPanel(false);fbOpenMenu(false);}});
  addEventListener('scroll',function(){if(FB_MENU&&!FB_MENU.hidden)fbOpenMenu(false);
   if(FB_PANEL&&!FB_PANEL.hidden&&!FB_PANEL.classList.contains('sheet'))fbOpenPanel(false);},true);
- addEventListener('resize',function(){FB_FIT=-1;fbFit();fbOpenPanel(false);fbOpenMenu(false);});})();
+ atuResize(function(){FB_FIT=-1;fbFit();fbOpenPanel(false);fbOpenMenu(false);});})();
 
 /* ---- THE OVERLAYS ARRIVE WITH THE WHEEL. EZ in TASKS.md: "I want to be able
    to see the animations on these." The circles on the stage were simply
@@ -106877,10 +107156,9 @@ function avDetail(st,a){
    others least", which is what separates breaking it up from taking a side.
 
    THIS IS A SECOND WRITER OF INTAKE ANSWERS, and that is a real cost, named
-   rather than hidden. intakeui.js is the writer of this record's answers and
-   another seat holds that file this round. The write below is its write, step
-   for step: lawAnswered when the value changes, the answer, startedAt,
-   iqApply, pSave, syncLw. The two must move together until the situations
+   rather than hidden. The answer itself goes through iqAnswer (engine/
+   intake.js), the one write intakeui.js presses too, then iqApply, pSave,
+   syncLw. The two must move together until the situations
    live in engine/intake.js beside Q3 and intakeui.js renders them, which is
    the follow-up this block exists to make obvious. Sixty one framings are
    still numbers. */
@@ -106897,7 +107175,7 @@ function avDilIdx(d){
  return (li<0||ti<0)?-1:li*3+ti;}
 function avDilHTML(){
  var A=(CURP&&CURP.intake&&CURP.intake.answers)||[];
- var out='<section class="avd"><div class="pm-eye">Situations</div>';
+ var out='<section class="avsit"><div class="pm-eye">Situations</div>';
  AV_DILEMMA.forEach(function(d,j){
   var idx=avDilIdx(d); if(idx<0)return;
   var law=SI[Math.floor(idx/3)], v=A[idx];
@@ -107553,7 +107831,29 @@ var AV_CSS=[
  '.avc-fig b{font-family:var(--num);font-size:22px;font-weight:500;color:var(--ink)}',
  '.avc-how{font-size:14px;margin:0}',
  /* the situations, now in the menu's second face */
- '.avd{display:flex;flex-direction:column;gap:12px}',
+ /* named avsit and not avd: .avd is the Energy card's dial (head.html), and
+    inside #avbody the dial's rule won, so this list was drawn as a 44 pixel
+    button with both situations spilling out of it over the CQ ring */
+ '.avsit{display:flex;flex-direction:column;gap:12px;margin:0 0 16px}',
+ /* WHAT TO DO TODAY IS ALWAYS IN SIGHT, 24 December. The day reading is taller
+    than its plate under about 1080, and its last paragraph, the one thing to
+    do, was the one that fell off the foot. It holds the foot now while the
+    three above it scroll, with the fade and a chevron over it for as long as
+    there is more. The plate's own foot mask is off here, because it would fade
+    the line it is meant to keep. The ground is the plate's (#rpanel, head.html)
+    at that height, and is there only while something runs under it. */
+ '@media (min-width:901px){',
+ 'html body.tab-intake #rpanel #insight .avs-rd.avs-more:has(>[data-day="action"]){-webkit-mask-image:none;mask-image:none}',
+ 'html body.tab-intake #rpanel #insight .avs-rd>.avs-p[data-day="action"]{position:sticky;bottom:0;flex:none}',
+ 'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]{background:linear-gradient(#E8EDEF,#DFE7EB)}',
+ 'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:64px;pointer-events:none;background:linear-gradient(rgba(232,237,239,0),#E8EDEF 50%)}',
+ 'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]::after{content:"";position:absolute;left:50%;bottom:calc(100% + 14px);width:9px;height:9px;margin-left:-5px;pointer-events:none;border:solid #4B5560;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}',
+ '}',
+ /* the figure's front light (#avnf, ui/avstagefx.js) stands at 6, over the
+    whole page at 5, and is blended by screen, so it washed out the words on
+    this panel's right half. While the panel is open it goes behind with the
+    rest of the light */
+ '#stage:has(.avcq) #avnf{z-index:4!important}',
  '.avd-one{padding:14px 16px;border-radius:var(--r-s);background:var(--sunk);border-left:3px solid var(--c)}',
  '.avd-q{font-size:16px;line-height:1.5;color:var(--ink);margin:0 0 12px}',
  '.avd-opts{display:flex;flex-wrap:wrap;gap:8px}',
@@ -109132,13 +109432,14 @@ function avDilemma(j,v){
  var d=AV_DILEMMA[j]; if(!d)return;
  var idx=avDilIdx(d); if(idx<0)return;
  if(!avOwn()){status('Nothing saved on a worked example.','fail');return;}
- CURP.intake=CURP.intake||{answers:[]};
- var A=CURP.intake.answers, was=A[idx];
- if(was!==v)lawAnswered(CURP,SI[Math.floor(idx/3)].nm);
- A[idx]=v;
- if(!CURP.intake.startedAt)CURP.intake.startedAt=new Date().toISOString();
+ ixFill(CURP);
+ /* the engine's own write, so a situation answered after the quiz outlives a
+    reload the way a number does; the whole intake is put back if the save is
+    refused, because the write also adds a reading */
+ var was=JSON.stringify(CURP.intake);
+ if(!iqAnswer(CURP,idx,v)){status('Not saved. That answer was not recorded.','fail');return;}
  iqApply(CURP); pSave();
- if(!statusSaved()){A[idx]=was; iqApply(CURP); return;}
+ if(!statusSaved()){CURP.intake=JSON.parse(was); iqApply(CURP); return;}
  if(typeof syncLw==='function')syncLw();
  if(typeof renderIntake==='function')renderIntake();
  renderAvatar();
@@ -119427,7 +119728,7 @@ function qrPopZoom(){
  return Math.max(.3,Math.min(1.2,W/1440,H/900,(W-32)/798,(H-48)/764));}
 function qrPopFit(){
  var c=document.querySelector('#rel .qpop-card'); if(c)c.style.zoom=qrPopZoom().toFixed(4);}
-if(typeof window!=='undefined')window.addEventListener('resize',qrPopFit);
+atuResize(qrPopFit);
 function qrPopHtml(rq){
  var nm=String((typeof CURP!=='undefined'&&CURP&&CURP.name)||'').split(/[,\s]/)[0];
  /* the starting profile is named You, which is not a name to greet */
@@ -126454,13 +126755,16 @@ function impRoomPaint(r){
   st.style.setProperty('--impenv','url('+cv.toDataURL('image/png')+') 0 0/100% 100% no-repeat');
  }catch(e){IMPBG.key='';}}
 (function(){
- var raf=0;
- addEventListener('resize',function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});});
+ /* one gate, ui/resizegate.js. The two rooms shared one pending flag here, so
+    a frame waiting on the Field's window dropped the Imprints bank's */
+ function room(){envStagePaint();}
+ function bank(){impRoomPaint();}
+ atuResize(room);
  if(typeof ResizeObserver!=='undefined')document.addEventListener('DOMContentLoaded',function(){
   var st=document.getElementById('stage'); if(!st)return;
-  new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});}).observe(st);
+  new ResizeObserver(function(){atuFrame(room);}).observe(st);
   var il=document.getElementById('impsl');
-  if(il)new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; impRoomPaint();});}).observe(il);});
+  if(il)new ResizeObserver(function(){atuFrame(bank);}).observe(il);});
 })();
 
 try{window.__at&&window.__at('ui/envfx.js');}catch(e){}
@@ -128275,7 +128579,7 @@ var CONE={open:false, tab:false, spin:0.6, drag:null, raf:null, t:0,
  hov:-1, mir:null,
  /* ro: the pane's own size watch, lt: whether the glass is the light one
     (coneTone), round OJ */
- ro:null, roq:0, lt:null, th:'',
+ ro:null, lt:null, th:'',
  /* top: the view from above, round IA's B and C, one of Energetics' two
     views. nt: the Registers' pitch, which a vertical drag sets; it was the
     needle's tilt and the Registers borrowed it, so it outlived the needle.
@@ -129232,6 +129536,7 @@ function coneLayout(){
  if(CONE.climb)clRender();}
 function coneTick(){
  if(!CONE.open)return;
+ atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
  /* EASED, NEVER SNAPPED. Ruled. Twelve per cent of the remaining distance a
     frame settles inside about a third of a second, which is quick, and it
     arrives rather than stopping. The target is released once it is close
@@ -129812,9 +130117,7 @@ function coneOpen(inTab){
  /* the playground's frame, the one mark on the pane that says it is one */
  if(cw)cw.classList.toggle('en-play',en);
  if(cw&&typeof ResizeObserver==='function'){
-  if(!CONE.ro)CONE.ro=new ResizeObserver(function(){
-   if(CONE.roq)return;
-   CONE.roq=requestAnimationFrame(function(){CONE.roq=0; if(CONE.open)coneLayout();});});
+  if(!CONE.ro)CONE.ro=new ResizeObserver(function(){if(CONE.open)atuFrame(coneLayout);});
   CONE.ro.observe(cw);}
  /* ONE FRAME LOOP, NOT ONE PER PRESS. Every switch repaints through here, and
     this called coneTick with the last frame it scheduled still pending, so
@@ -129965,7 +130268,7 @@ function coneOpen(inTab){
    var b=CONE.cv.getBoundingClientRect();
    coneZoomAt(CONE.zT*(e.deltaY<0?1.12:1/1.12),e.clientX-b.left,e.clientY-b.top);};
   }
- addEventListener('resize',coneLayout);}
+ atuResize(coneLayout);}
 function coneClose(){
  CONE.open=false; CONE.tab=false; CONE.drag=null;CONE_SON_AT=null;
  if(CONE.raf)cancelAnimationFrame(CONE.raf);
@@ -129973,7 +130276,7 @@ function coneClose(){
  /* both doors' hosts, since the card was in one of them */
  ['cone','cnen'].forEach(function(id){var h=document.getElementById(id);
   if(h){h.style.display='none';h.innerHTML='';h.classList.remove('tabmode');}});
- removeEventListener('resize',coneLayout);}
+ atuResizeOff(coneLayout);}
 
 /* ============================================================
    THE LADDER, ON THE COMPASS.
@@ -134762,12 +135065,12 @@ function kbxPopOpen(){
  if(window.MutationObserver){
   KBX_POPOB=new MutationObserver(function(){if(!document.body.classList.contains('tab-know'))kbxPopClose(true);});
   KBX_POPOB.observe(document.body,{attributes:true,attributeFilter:['class']});}
- window.addEventListener('resize',kbxPopPlace);}
+ atuResize(kbxPopPlace);}
 function kbxPopClose(quiet){
  var d=document.getElementById('kbxpopw'); if(!d)return false;
  d.parentNode.removeChild(d);
  if(KBX_POPOB){KBX_POPOB.disconnect(); KBX_POPOB=null;}
- window.removeEventListener('resize',kbxPopPlace);
+ atuResizeOff(kbxPopPlace);
  var b=document.getElementById('kbxplay'); if(b&&quiet!==true)try{b.focus({preventScroll:true});}catch(e){b.focus();}
  return true;}
 
@@ -134813,7 +135116,7 @@ function kbxFade(){
  var l=document.getElementById('kbxl'); if(!l)return;
  var f=function(){var x=document.getElementById('kbxl'); if(x)x.classList.toggle('more',x.scrollHeight-x.clientHeight-x.scrollTop>2);};
  f(); [120,360,420].forEach(function(ms){setTimeout(f,ms);});
- if(!l.getAttribute('data-fade')){l.setAttribute('data-fade','1'); l.addEventListener('scroll',f); if(!window.KBX_FADEW){window.KBX_FADEW=1; window.addEventListener('resize',f);}}}
+ if(!l.getAttribute('data-fade')){l.setAttribute('data-fade','1'); l.addEventListener('scroll',f); if(!window.KBX_FADEW){window.KBX_FADEW=1; atuResize(f);}}}
 function kbtWire(){
  var host=document.getElementById('kbx'); if(!host||host.getAttribute('data-wired'))return;
  host.setAttribute('data-wired','1');
@@ -136192,7 +136495,7 @@ function secGo(sec){
   if(typeof sfx==='function')sfx('tap');
   setTab(TAB.QUICK);
   var q=$('qpg-text'); if(q&&q.offsetParent)q.focus();});
- addEventListener('resize',secAlign);
+ atuResize(secAlign);
  sb.addEventListener('transitionend',function(e){if(e.propertyName==='max-width')secAlign();});
  var fold=$('tabnames'); if(fold)fold.addEventListener('change',secAlign);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(secAlign);
@@ -136494,7 +136797,7 @@ function fitGrid(el){
 function fitGrids(){
  document.querySelectorAll('.g6,.gdom').forEach(fitGrid);}
 (function(){
- addEventListener('resize',fitGrids);
+ atuResize(fitGrids);
  /* measured after layout and not during it, the same way paintTabEdge learned
     to. Called straight after the buttons are appended it reads the grid at a
     width the rail has not settled on yet. */
@@ -137627,7 +137930,7 @@ function paintTabEdge(){
 (function(){
  var t=document.getElementById('tabbar');
  if(t)t.addEventListener('scroll',paintTabEdge);
- addEventListener('resize',paintTabEdge);
+ atuResize(paintTabEdge);
  /* measured after layout, not during it. Called straight after the tabs are
     appended it read the strip at its unconstrained width and reported there
     was nothing past the edge on a window where Summary was off it. */
@@ -137906,12 +138209,12 @@ var NavPour=(function(){
  function init(){
   if(!build())return;
   if(MQ.addEventListener)MQ.addEventListener('change',activate);
-  addEventListener('resize',relayout);
+  atuResize(relayout);
   /* THE RING IS FOR THE KEYBOARD. A press never shows it, however the focus got there */
   addEventListener('keydown',function(e){if(e.key==='Tab'||e.key.indexOf('Arrow')===0||e.key==='Enter'||e.key===' ')top.classList.add('navkbd');},true);
   addEventListener('pointerdown',function(){top.classList.remove('navkbd');},true);
   /* the row is measured, so whatever moves it (a longer name in the pill, a late font) lays it out again */
-  if(window.ResizeObserver){var ro=new ResizeObserver(function(){if(!anim)relayout();});ro.observe(sbar);ro.observe(bar);}
+  if(window.ResizeObserver){var ro=new ResizeObserver(function(){if(!anim)atuFrame(relayout);});ro.observe(sbar);ro.observe(bar);}
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
   activate();}
  init();
@@ -142770,7 +143073,7 @@ function pwWireOnce(){
    var i=f.indexOf(document.activeElement);
    if(e.shiftKey&&(i<=0)){e.preventDefault(); f[f.length-1].focus();}
    else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault(); f[0].focus();}}},true);
- addEventListener('resize',function(){if(PW.open){pwTipHide();}});}
+ atuResize(function(){if(PW.open){pwTipHide();}});}
 
 /* ---- the sheet's own rules, injected once, the way plans.js and lock.js
    carry theirs, because the shell stylesheet is held by another seat ---- */
@@ -145579,7 +145882,7 @@ function guideCss(){
 (function(){
  if(typeof document==='undefined'||typeof addEventListener!=='function')return;
  addEventListener('keydown',function(e){ if(e.key==='Escape'&&GD.open){guideShut(); e.stopPropagation();} },true);
- addEventListener('resize',function(){ if(GD.open)gdPlace(); });
+ atuResize(function(){ if(GD.open)gdPlace(); });
  addEventListener('scroll',function(){ if(GD.open)gdPlace(null); },true);
  document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('#guide'))return;
@@ -150974,7 +151277,7 @@ function tutOpen(force){
  if(still)h.classList.add('in'); else requestAnimationFrame(function(){ if(TUT.h===h)h.classList.add('in'); });
  addEventListener('keydown',tutKey,true);
  document.addEventListener('click',tutPress,true);
- addEventListener('resize',tutPlace);
+ atuResize(tutPlace);
  /* the stage moves under a card when the Talk circle's caption grows or the
     lens is placed late, so the spot is asked again a moment after it opens */
  TUT.t=setTimeout(tutPlace,400);
@@ -150984,7 +151287,7 @@ function tutClose(how){
  TUT.open=false; clearTimeout(TUT.t);
  removeEventListener('keydown',tutKey,true);
  document.removeEventListener('click',tutPress,true);
- removeEventListener('resize',tutPlace);
+ atuResizeOff(tutPlace);
  var h=TUT.h; TUT.h=null; if(h&&h.parentNode)h.parentNode.removeChild(h);
  try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(TUT_KEY,'1'); }catch(e){}
  /* focus goes back to where it was, unless that was a control the card's own
@@ -155057,6 +155360,7 @@ function render(){
 /* ---- the loop ---- */
 let last=0;
 function loop(ts){
+ atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
  if(!REDUCED)S.t+=(last?Math.min(.05,(ts-last)/1e3):0);
  last=ts; 
  /* the bars' own motion runs here and nowhere else: nothing is written when
@@ -155392,5 +155696,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012088868"></div>
+<div id="eof" hidden data-len="012108685"></div>
 </body></html>
