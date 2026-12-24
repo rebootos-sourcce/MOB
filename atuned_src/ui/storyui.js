@@ -5134,6 +5134,10 @@ function srcModelTopic(cur,plan,text,turn,who){
     told is not offered to the hub. */
  var rd=lucRead(t,srcCqLast()), dp=SRC_DEEP; SRC_DEEP=null;
  if(dp||rd.deep){cur.deep=true; cur.hintTopic=srcModelStrip(dp||srcDeepAim(),who).text; return cur.hintTopic;}
+ /* A HARD FEELING HE NAMED IS THE AIM, 24 December, his talk that night: "I felt small" was said three times and
+    never answered. lucNamed (engine/srclucid.js) hands back his own word and what to ask about it. */
+ var nm=typeof lucNamed==='function'?lucNamed(t):null;
+ if(nm&&!srcNoAsk(cur)){cur.hintTopic=srcModelStrip(nm.hint,who).text; return cur.hintTopic;}
  /* a correction or a complaint with a feeling in it: that is what is asked about */
  if(rd.act&&rd.feel.length){cur.hintTopic='what they are '+(rd.feel[0].noun?'saying about the ':'')+rd.feel[0].w+(rd.feel[0].noun?'':' about'); return cur.hintTopic;}
  /* A TOPIC IS NOT SPENT ON A TURN THAT ASKS NOTHING, 22 December: when the
@@ -5202,8 +5206,17 @@ function srcNoAsk(cur){
   if(SRC_WANT_ASK.test(t))return false;}
  /* he corrected it, complained or asked to go deeper: one question about him is the answer */
  var rd=srcTurnRead(); if(rd.act||rd.deep)return false;
+ /* nor on a turn that names a feeling: "ask nothing" there is a person left standing with it */
+ var u=srcLatestUserTurn(); if(u&&(rd.feel.length||(typeof lucNamed==='function'&&lucNamed(u.t))))return false;
+ /* HE OFFERED SOMETHING, SO ONE QUESTION ABOUT IT, 24 December. After two
+    questions in a row the next turn was sent "do not ask a question", whatever
+    he had just said: he told it about the girl he likes and got "I'll stay with
+    this thread." The rest is only for a turn that hands over nothing, a "yeah". */
+ if(u&&lucCore(u.t).length>1)return false;
  var run=0;
  for(var i=SRC_CHAT.length-1;i>=0&&run<2;i--){var r=SRC_CHAT[i];
+  /* the questions about a thread he put down do not count against the new one */
+  if(r.w==='me'&&SRC_FROM&&r.a<SRC_FROM)break;
   if(r.w!=='src'||r===cur)continue;
   /* the greeting is a question too, but it answers nobody */
   if(!SRC_CHAT.slice(0,i).some(function(x){return x.w==='me';}))break;
