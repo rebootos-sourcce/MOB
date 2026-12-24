@@ -186,6 +186,15 @@ var jnBy=function(k){return function(r){return r&&r[k];};};
 /* a row's moment, and a row with no readable one keeps its place at the front */
 var jnWhen=function(k){return function(r){var m=jnMs(r&&r[k]); return m===null?-Infinity:m;};};
 var jnIded=jnList({id:jnBy('id'), at:function(r){return r.updated_at||r.timestamp;}});
+/* QUESTS (engine/quest.js), the rule docs/design/avatar/gate0/WIRING.md asks
+   for. A run is a list of dated steps that only grows and where it stands is
+   read off them, so two tabs that each wrote a step are one run with both:
+   runs by id, steps by id, nothing taken off. A list from a later build has a
+   shape this one does not know, and is taken whole from one side. */
+var JN_QUESTS={kids:{runs:jnList({id:jnBy('id'), grow:true,
+ row:{kids:{def:jnPick, steps:jnList({id:jnBy('id'), grow:true, sort:jnWhen('at')})}}})}};
+function jnQuests(x,y,z,c){
+ return x&&y&&x.v===1&&y.v===1?jnVal(x,y,z,JN_QUESTS,c):jnPick(x,y,z,c);}
 var JN_TREE={kids:{
  id:function(x){return x;}, created:function(x,y){return x||y;},
  v:function(x,y){return Math.max(+x||0,+y||0);},
@@ -216,7 +225,7 @@ var JN_TREE={kids:{
  practice:{kids:{goals:jnIded, behavior_objectives:jnIded, protocol_steps:jnIded, rituals:jnIded,
   practice_events:jnIded, evidence:jnIded, outcomes:jnIded,
   protocols:jnList({id:function(r){return r.id+'@'+r.version;}, at:jnBy('updated_at')}),
-  log:jnLog(), chal:jnChal,
+  log:jnLog(), chal:jnChal, quests:jnQuests,
   plans:jnList({id:jnBy('id'), row:{kids:{ex:jnSet(true)}}}),
   sched:jnList({id:jnBy('id'), row:{kids:{ex:jnSet(true), ans:jnList({id:jnBy('d')})}}})}},
  achieve:{kids:{hi:function(x,y){return x===undefined&&y===undefined?undefined:Math.max(x||0,y||0);},
