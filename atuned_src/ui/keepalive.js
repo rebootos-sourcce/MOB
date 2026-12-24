@@ -63,8 +63,8 @@ function kaWake(){
 /* a person's pause or stop from the lock screen. Held until they press play,
    and let go after half an hour so a forgotten pause is not a media card on a
    lock screen for ever. A pause turns the Insight hum off and remembers it
-   was on, because its own loop (insBloomStrike) wakes the context every few
-   seconds and would undo a bare suspend, which the first cut of this did. */
+   was on, because its own tick (insHarmTick) wakes a sleeping context and
+   would undo a bare suspend, which the first cut of this did. */
 function kaHold(stop){
  KA.paused=true; KA.since=Date.now();
  if(stop){
