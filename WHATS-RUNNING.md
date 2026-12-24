@@ -1,12 +1,14 @@
 # What's running
 
+**24 December, KPI tracking (how we count what people do): 9 of 11.** The app now sends one word when a step of the loop is finished, once a day from each browser, and nothing about who (`d1d5e3d56`). The Privacy page says so. The support page has a button, Core journey, 28 days, that shows the totals; nobody has opened it yet, so it is to try. The baseline needs two weeks of real use after 4 January. A safety count was not built: a mark like that could point to a person.
+
 ## What remains, 24 December, for the 4 January alpha
 
 This is the newest note. Where an older note below disagrees, this one wins. The live board is https://atuned.world/status, drawn from `boards/status.json`. Every item and its proof is in that file, and every percent is counted from it.
 
 The alpha is the first version real testers use. It opens Monday 4 January 2027. CQ is the voice you talk to in the app. "Done" means built and proven by a test or by you using it. "To try" means it is live and nobody has tried it yet, so it is not counted as done.
 
-**Where the alpha stands: 39 of 133 items done, 29 percent. Counting what is live and still to try, 61 of 133, 45 percent.**
+**Where the alpha stands: 41 of 133 items done, 30 percent. Counting what is live and still to try, 63 of 133, 47 percent.**
 
 **Problems, first because they can hurt the alpha**
 
@@ -19,7 +21,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 7. **CQ's own voice still has the crash fixed in the release voice.** Only on a copy of the app opened off a computer's disk: cutting a spoken reply short can close the page. The live site is not expected to do it. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path), which another builder holds.
 8. **Stuck, no move for four days or more:** promises for before 4 January nobody took, locking down the code and servers, and Achievements.
 
-**Building now:** the CQ design (2 of 13 done, 7 more live to try), threads and the pluck (0 of 9, 2 to try), KPI tracking (7 of 11, 1 to try), pages and look with the design thread (1 of 6).
+**Building now:** the CQ design (2 of 13 done, 7 more live to try), threads and the pluck (0 of 9, 2 to try), pages and look with the design thread (1 of 6).
 
 **The MVP, what a tester needs: 10 of 27 done, 10 more live to try.** Still open: a big Quick Release that always starts, the two Field readings on a phone, the new release sizes, payments switched from test to live, one real 50 cent payment, and somebody walking the whole path on the live site, once on a computer and once on a phone.
 
