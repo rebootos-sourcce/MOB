@@ -1,12 +1,14 @@
 # What's running
 
+**24 December, KPI tracking (how we count what people do): 9 of 11.** The app now sends one word when a step of the loop is finished, once a day from each browser, and nothing about who (`d1d5e3d56`). The Privacy page says so. The support page has a button, Core journey, 28 days, that shows the totals; nobody has opened it yet, so it is to try. The baseline needs two weeks of real use after 4 January. A safety count was not built: a mark like that could point to a person.
+
 ## What remains, 24 December, for the 4 January alpha
 
 This is the newest note. Where an older note below disagrees, this one wins. The live board is https://atuned.world/status, drawn from `boards/status.json`. Every item and its proof is in that file, and every percent is counted from it.
 
 The alpha is the first version real testers use. It opens Monday 4 January 2027. CQ is the voice you talk to in the app. "Done" means built and proven by a test or by you using it. "To try" means it is live and nobody has tried it yet, so it is not counted as done.
 
-**Where the alpha stands: 39 of 133 items done, 29 percent. Counting what is live and still to try, 62 of 133, 46 percent.**
+**Where the alpha stands: 41 of 133 items done, 30 percent. Counting what is live and still to try, 64 of 133, 48 percent.**
 
 **Problems, first because they can hurt the alpha**
 
@@ -19,7 +21,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 7. **CQ's own voice still has the crash fixed in the release voice.** Only on a copy of the app opened off a computer's disk: cutting a spoken reply short can close the page. The live site is not expected to do it. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path), which another builder holds.
 8. **Stuck, no move for four days or more:** promises for before 4 January nobody took, locking down the code and servers, and Achievements.
 
-**Building now:** the CQ design (2 of 13 done, 7 more live to try), threads and the pluck (0 of 9, 2 to try), KPI tracking (7 of 11, 1 to try), pages and look with the design thread (1 of 6).
+**Building now:** the CQ design (2 of 13 done, 7 more live to try), threads and the pluck (0 of 9, 2 to try), pages and look with the design thread (1 of 6).
 
 **The MVP, what a tester needs: 10 of 27 done, 10 more live to try.** Still open: a big Quick Release that always starts, the two Field readings on a phone, the new release sizes, payments switched from test to live, one real 50 cent payment, and somebody walking the whole path on the live site, once on a computer and once on a phone.
 
@@ -49,7 +51,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 - Pushed with this note: step 6, the notes are in three groups, a guess may only be asked about, and a reading you turned down is never sent again. The server half is merged (Reboot-OS #177).
 - Live: step 7, keep the talk when asked (`a41843d41`). "That's all" is not one of its words yet.
 - Live: talking over CQ (`7a247df01`), not yet tried by hand on a real phone or Mac.
-- Pushed, not yet read on the site: step 9, close the loop. After a yes to "Does that fit?" CQ asks "Release it?" once. The talk is saved before the run, and the receipt names it. A finished release closes the thread it was on. A later day asks once how the released thing is now. A release stopped early now says so on its receipt.
+- Live by a green publish (`874b20539`), not yet read on the site by eye: step 9, close the loop. After a yes to "Does that fit?" CQ asks "Release it?" once. The talk is saved before the run, and the receipt names it. A finished release closes the thread it was on. A later day asks once how the released thing is now. A release stopped early now says so on its receipt.
 - Clients no longer opens by name while Practitioner mode is off (`addf797ad`).
 - Pushed with this note: three thread faults. One offer a day by your own clock (it could come back minutes later, any time from 8 in the morning to 4 in the afternoon in Oakland), two stories about one person stay two, and a no rests that one thread for seven days while "drop it" drops it until you raise it.
 - Building: the second way to understand (8, server half merged in Reboot-OS #178).
