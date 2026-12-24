@@ -11,13 +11,13 @@
     {"n": "Press Core journey, 28 days, on the support page", "why": "It shows the first counts of what people do. Nobody has opened it yet."}
   ],
   "modules": [
-    {"name": "CQ in a live talk", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Put the fixes live, then you talk to it again", "who": "team", "items": [
+    {"name": "CQ in a live talk", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Talk to it again, the fixes from your last talk are live in the app", "who": "owner", "items": [
       {"n": "The voice you picked on ElevenLabs", "s": "done", "p": "You heard it live on 22 December"},
       {"n": "Replies come from a model, not fixed lines", "s": "done", "p": "430a45e35, the live server says replies are on"},
       {"n": "Hears you right, speech to text by ElevenLabs", "s": "try", "p": "Server 3e0edfb8 and app 958eea3a3, live 24 December. Tested on a made up voice only, no real talk yet"},
-      {"n": "Takes a correction in one breath", "s": "doing", "p": "From your live talk on 24 December. Built on a side copy, in tests, not live"},
-      {"n": "Never talks about itself", "s": "doing", "p": "From your live talk on 24 December. Built on a side copy, in tests, not live"},
-      {"n": "Never puts words in your mouth", "s": "doing", "p": "From your live talk on 24 December. Built on a side copy, in tests, not live"},
+      {"n": "Takes a correction in one breath", "s": "try", "p": "ea15bdc63, live 24 December. Tested with a stand in model only"},
+      {"n": "Never talks about itself", "s": "doing", "p": "The app half is live, ea15bdc63. The server half is built and not merged"},
+      {"n": "Never puts words in your mouth", "s": "try", "p": "ea15bdc63 and 2f28ef31a, live 24 December. Tested with a stand in model only"},
       {"n": "ElevenLabs paid plan", "s": "open", "p": "Its monthly limit now covers speaking and hearing"},
       {"n": "Ten good ordinary minutes, with you", "s": "open", "p": "Your talk is the proof, no test can stand in for it"}
     ]},

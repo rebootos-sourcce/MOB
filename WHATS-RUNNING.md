@@ -18,7 +18,7 @@ This note and the one above are the newest. Where an older note below disagrees,
 
 The alpha is the first version real testers use. It opens Monday 4 January 2027. CQ is the voice you talk to in the app. "Done" means built and proven by a test or by you using it. "To try" means it is live and nobody has tried it yet, so it is not counted as done.
 
-**Where the alpha stands: 42 of 154 items done, 27 percent. Counting what is live and still to try, 79 of 154, 51 percent.** It was 42 of 148, 28 percent, and 52 percent. Nothing was lost. The list grew by five faults the Avatar review found and one thread line that is live, so the percent went down.
+**Where the alpha stands: 42 of 154 items done, 27 percent. Counting what is live and still to try, 81 of 154, 52 percent.** It was 42 of 148, 28 percent, and 52 percent. Nothing was lost. The list grew by five faults the Avatar review found and one thread line that is live, so the done percent went down. Two of the talk fixes went live as well.
 
 **What landed since this afternoon, all live by a green publish (`d54e309a7` carries every one)**
 
@@ -37,7 +37,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 
 **Problems, first because they can hurt the alpha**
 
-1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. The hearing fix is in and untried. The other three are pushed with this note and wait for a real talk, see the note below. The server half (Reboot-OS #184) is not merged.
+1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. The hearing fix is in and untried. The other three are live in the app by a green publish (`ed44b8993`) and wait for a real talk, see the note below. The server half (Reboot-OS #184) is not merged.
 2. **The night test run is red.** The main test runs to its end: 2,574 passed, 76 failed. 70 test controls that were retired, 6 ran out of time on a busy machine. 47 jobs were red on 23 December.
 3. **The alpha quality check, 18 must fixes, 0 fixed.** Added by the design thread (`50c8ec4a1`). Each was read against everything that landed today and none is covered. One got worse: the FAQ still does not say ElevenLabs hears you.
 4. **CQ's own voice still has the crash fixed in the release voice.** Only on a copy opened off a computer's disk. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path).
