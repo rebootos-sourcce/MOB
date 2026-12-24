@@ -150,6 +150,8 @@ function hubStaged(a){
  if(a.kind==='offer')return !!CURP&&CURP.id===a.pid&&!showOnly()&&!(typeof stSafe==='function'&&stSafe());
  if(a.kind==='count'||a.kind==='changed'||a.kind==='which')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
+ /* a card's own job says for itself whether its question still stands */
+ var j=cqJob(a.kind); if(j&&j.staged)return !!CURP&&CURP.id===a.pid&&!showOnly()&&j.staged(a);
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  return !!q&&!q.going&&(q.ids||[]).join(',')===a.key;}
 var HUB_NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
