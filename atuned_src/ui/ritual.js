@@ -858,7 +858,9 @@ function ritStop(id){
    here until the next write, and the page offers it back in place. */
 function ritDelPlan(id){
  var today=ritToday0(), gone=null;
- ritWrite(function(plans){
+ /* the answer of the write is kept, 24 December: without it a refused save
+    still offered Put back over a ritual that was never deleted */
+ var ok=ritWrite(function(plans){
   var i=-1; plans.forEach(function(p,j){if(p.id===id)i=j;}); if(i<0)throw new Error('gone');
   var p=plans[i], e=ritEntryFor(p,today);
   gone={kind:'plan', x:p, i:i, ent:null};
@@ -866,19 +868,22 @@ function ritDelPlan(id){
      that was deleted was not a thing that happened. Anything done stays. */
   if(e&&!ritIsDone(e.x)&&ritStart0(p)===today){gone.ent={x:e.x,i:e.i}; CURP.rituals.splice(e.i,1);}
   plans.splice(i,1); return plans;},'Deleted.');
- if(gone){RIT.gone=gone; RIT.edit=null; RIT.exp=null; ritRender();}}
+ if(!ok||!gone)return false;
+ RIT.gone=gone; RIT.edit=null; RIT.exp=null; ritRender(); return true;}
 function ritDelEntry(i){
- var x=CURP&&CURP.rituals&&CURP.rituals[i]; if(!x)return;
+ var x=CURP&&CURP.rituals&&CURP.rituals[i]; if(!x)return false;
  var ok=ritWrite(function(){CURP.rituals.splice(i,1); return null;},'Deleted.');
- if(ok){RIT.gone={kind:'entry', x:x, i:i}; ritRender();}}
+ if(ok){RIT.gone={kind:'entry', x:x, i:i}; ritRender();}
+ return ok;}
 function ritPutBack(){
- var g=RIT.gone; if(!g)return;
+ var g=RIT.gone; if(!g)return false;
  var ok=ritWrite(function(plans){
   if(g.kind==='entry')CURP.rituals.splice(Math.min(g.i,CURP.rituals.length),0,g.x);
   else{plans.splice(Math.min(g.i,plans.length),0,g.x);
    if(g.ent)CURP.rituals.splice(Math.min(g.ent.i,CURP.rituals.length),0,g.ent.x);}
   return g.kind==='plan'?plans:null;},'Put back.');
- if(ok){RIT.gone=null; ritRender();}}
+ if(ok){RIT.gone=null; ritRender();}
+ return ok;}
 
 function ritHeld(){
  return ((typeof impLive==='function')?impLive():[]).filter(function(n){return n.sq>=4;});}

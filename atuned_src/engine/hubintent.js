@@ -167,7 +167,7 @@ var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me
 var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
 var HUB_RELAT=/^(?:(?:tell me|show me|what|which)\b[a-z ']*?\breleases?\b[a-z ']*?\bavatar(?:'s)?\s+(root|sacral|solar|heart|throat|third eye|crown)\b[a-z ']*)$/;
 var HUB_SECOND=/\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what is|what are|which)\b/;
-/* ctx is {staged:boolean, story:boolean, helped:boolean}. Returns null for anything that is not a request on
+/* ctx is {staged, story, helped, counting, deleting, gone}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. */
 function hubIntent(text,ctx){
@@ -176,6 +176,9 @@ function hubIntent(text,ctx){
  if(t.split(' ').length>HUB_MAX_WORDS)return null;
  /* A STORY IS BEING TOLD: only its end is a request, everything else is the story */
  if(ctx.story)return HUB_STORYEND.test(t)?{intent:'storyend',arg:''}:null;
+ /* DELETE IT? takes one clear yes and nothing softer (engine/hubdel.js) */
+ if(ctx.deleting){var da=hubDelAnswer(t); if(da)return {intent:da,arg:''};}
+ if(ctx.gone){var db=hubDelBack(t,text); if(db)return db;}
  /* "How many lines?" or "Start?" is waiting, and a number answers it */
  if(ctx.staged||ctx.counting){var k=cqCount(t); if(k!==null)return {intent:'count',arg:k};}
  if(ctx.counting){
@@ -186,6 +189,7 @@ function hubIntent(text,ctx){
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  var i,m;
  if(ctx.helped&&HUB_MORE.test(t))return {intent:'more',arg:''};
+ var del=hubDel(t,text); if(del)return del;
  for(i=0;i<HUB_AB.length;i++){m=HUB_AB[i].exec(t); if(m){
   var ab=String(m[1]||'').trim();
   if(HUB_QR_NOT.test(ab))return null;
