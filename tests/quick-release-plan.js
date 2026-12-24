@@ -14,13 +14,14 @@ const get=(text,name,end)=>{
  if(st<0||en<0)throw Error('Native source anchor changed: '+name);
  return text.slice(st,en+end.length);
 };
-const native=[schema.match(/const LINES_PER_CH=\d+;/)[0],
+const sizes=read('atuned_src/engine/cqflow.js').match(/var CQ_SIZES=\[[^\n]+;/)[0]+src.match(/var REL_DOSES=[^\n]+;/)[0];
+const native=[sizes,schema.match(/const LINES_PER_CH=\d+;/)[0],
  plan.match(/const RUN_MAX=\d+;/)[0],
  src.match(/var CHAN=\[[^\n]+;/)[0],
  get(schema,'meterKey','));}'),get(schema,'meterNext','return -1;}'),
  get(schema,'meterPlanWhole','return out;}'),get(schema,'meterBudget','allow:a};}'),
  get(src,'relBudget','.cap;}'),get(src,'relReached','return on[n.i];});}'),
- get(src,'relPlan',')):[];}'),get(src,'relMode','relRender();}'),
+ get(src,'relDoseFor','/k)));}'),get(src,'relPlan',')):[];}'),get(src,'relMode','relRender();}'),
  get(src,'relReviewedDispose','\n}'),get(src,'relResting','!RUN.settled;}'),
  get(src,'relJournalOn','!!STORE;}'),get(src,'relJournalClear',"pid,'');}catch(e){}}"),
  get(src,'relOrdered','return L.sort(by);}'),
@@ -32,7 +33,7 @@ const a=new Function(native+'\n'+[
  "function relHvStop(){} function relLvStop(){} function relRunId(){return 'fixture';} function relHush(){}",
  "function relTicker(){} function relGroups(){return [];} function relRender(){}",
  "function relRerunPlan(){return ['1:Llimit:0'];}",
- "return {RUN:RUN,CURP:CURP,pick:relPick,mode:relMode,setLeft:n=>left=n,nativeMax:RUN_MAX,disposed:()=>disposed,ids:Object.keys(BY).map(Number)};"
+ "return {RUN:RUN,CURP:CURP,sizes:REL_DOSES,cq:CQ_SIZES,doseFor:relDoseFor,pick:relPick,mode:relMode,setLeft:n=>left=n,nativeMax:RUN_MAX,disposed:()=>disposed,ids:Object.keys(BY).map(Number)};"
 ].join('\n'))();
 let passed=0;
 const ok=(label,condition)=>{if(!condition)throw Error(label);passed++;console.log('PASS '+label);};
@@ -41,12 +42,28 @@ a.pick(a.ids);
 ok('native pick disposes previous reviewed host once',a.disposed()===1);
 ok('normal release 24 whole keys',a.RUN.plan.length===24);
 ok('normal limit cleared',a.RUN.quickLimit===null);
-for(const n of [25,50,100]){
+/* THE SIZES, 24 December, his words: "20 is the minimum, 100 is the maximum". One
+   list, read by the page, the run and CQ. It was 25, 50 and 100 in five places. */
+ok('release sizes are 20, 40, 60, 80 and 100, one list for the run and CQ',JSON.stringify(a.sizes)==='[20,40,60,80,100]'&&a.cq===a.sizes);
+/* a size is the most lines a run says, at every number of addresses. A size of 20
+   over 24 lanes said 24, because no lane can say less than one line. */
+for(const n of a.sizes)for(const how of ['quickLimit','size']){
+ const over=[];
+ for(let k=1;k<=a.ids.length;k++){a.pick(a.ids.slice(-k),{[how]:n});
+  const said=a.RUN.plan.length*a.doseFor(a.RUN.plan.length,n); if(!a.RUN.plan.length||said>n)over.push(k+':'+said);}
+ ok('size '+n+' never says more lines than it reads, by '+how,over.length===0);
+}
+/* ten new patterns a week is a limit on new ground, not a size (his words, 24
+   December): with ten left, the largest session is still a long one */
+a.setLeft(10);a.pick(a.ids,{quickLimit:100});
+ok('ten left opens eight new lines and still says 96 of the 100',a.RUN.plan.length===8&&a.RUN.plan.length*a.doseFor(8,100)===96);
+a.setLeft(100);
+for(const n of a.sizes){
  a.pick(a.ids,{quickLimit:n});
- ok('selection '+n+' honors native ceiling',a.RUN.plan.length===24);
+ ok('selection '+n+' honors native ceiling',a.RUN.plan.length===Math.min(24,n));
  ok('selection retained '+n,a.RUN.quickLimit===n);
 }
-for(const n of [0,3,26,NaN,Infinity,null,undefined,'25',-1,{}]){
+for(const n of [0,3,10,25,26,50,NaN,Infinity,null,undefined,'25','20',-1,{}]){
  a.pick(a.ids,{quickLimit:n});
  ok('invalid selection '+String(n)+' fails closed',a.RUN.plan.length===0);
 }
@@ -64,7 +81,7 @@ ok('new mode restores selected ceiling',a.RUN.plan.length===24&&a.RUN.quickLimit
 a.pick(a.ids);
 ok('next ordinary run clears selected limit',a.RUN.quickLimit===null&&a.RUN.plan.length===24);
 a.setLeft(3);a.CURP.meter.unique=Array.from({length:50},(_,i)=>'30:Llimit:'+i);
-a.pick(a.ids,{quickLimit:25});
+a.pick(a.ids,{quickLimit:40});
 ok('partially exhausted address fits three remaining',a.RUN.plan.length===3&&a.RUN.queue[0].i===30);
 ok('planning never mutates meter',a.CURP.meter.unique.length===50);
 ok('subsequent picks do not redispose old host',a.disposed()===1);
@@ -118,8 +135,8 @@ const qr=read('atuned_src/ui/quickrelease.js'),story=read('atuned_src/ui/storyui
 /* from the flag on, so qrGoReady and QUICK_RELEASE_ENABLED come with the
    panel that reads them (4 December). The fixture sets the flag itself, so
    these checks hold whichever value the build ships. */
-const panelCode=qr.slice(qr.indexOf('var QUICK_RELEASE_ENABLED='));
-const panel=new Function(get(schema,'meterBudget','allow:a};}')+'\n'+get(src,'relPer',"return t?t.per:'';}")+'\n'+get(qr,'qrPlain','return t?t:null;\n}')+'\n'+panelCode+'\n'+[
+const panelCode='function atuResize(){}\n'+qr.slice(qr.indexOf('var QUICK_RELEASE_ENABLED='));
+const panel=new Function(sizes+'\n'+get(schema,'meterBudget','allow:a};}')+'\n'+get(src,'relPer',"return t?t.per:'';}")+'\n'+get(qr,'qrPlain','return t?t:null;\n}')+'\n'+panelCode+'\n'+[
  "var RUN_MAX=25, PLAN_BY={free:{per:'week'},one:{per:'month'},two:{per:'month'}}, p={meter:{unique:[]}}, allowance={source:'one',left:400};",
  "function meterGiftAt(){return null;} function planAllowance(){return allowance;}",
  /* the real esc (ui/component.js), quotes included, since the draft is an attribute value now */
@@ -128,7 +145,7 @@ const panel=new Function(get(schema,'meterBudget','allow:a};}')+'\n'+get(src,'re
 ].join('\n'))();
 ok('paid period and native cap displayed',panel.summary(panel.p,100)==='400 patterns left this month, by local estimate. This run opens at most 25; your plan may open fewer.');
 panel.set({source:'free',left:7});
-ok('free weekly remaining and native cap',panel.summary(panel.p,50).startsWith('7 patterns left this week, by local estimate. This run opens at most 7;'));
+ok('free weekly remaining and native cap',panel.summary(panel.p,40).startsWith('7 patterns left this week, by local estimate. This run opens at most 7;'));
 panel.set({source:'gift',inGift:true,left:1});
 ok('gift and singular allowance',panel.summary(panel.p,25).startsWith('1 pattern left in your gift'));
 panel.set({source:'one',left:0});
@@ -138,7 +155,7 @@ panel.set(null);ok('missing allowance fails closed',panel.summary(panel.p,25)===
 panel.set({source:'one',left:NaN});ok('invalid allowance fails closed',panel.summary(panel.p,25)==='Pattern allowance unavailable.');
 panel.set({source:'one',left:400});
 panel.flag(false);
-const h=panel.html(panel.p,50);
+const h=panel.html(panel.p,40);
 /* ONE FIELD, NOT A SECOND RELEASE, 13 December (ui/quickrelease.js): the
    panel is the release mark, one text field and Go. No settings row of its
    own, no Patterns select, no Quick Release word button, because Speed,
@@ -155,12 +172,12 @@ ok('in the gift the tip on the mark is named Gift',/class="qr-mark" id="qr-allow
 panel.set({source:'one',left:400});
 ok('flag off: the panel says it is not available yet',h.includes('id="qr-unavailable"')&&h.includes('Not available yet.'));
 panel.flag(true);
-let g=panel.ready(panel.p,0),h2=panel.html(panel.p,50,0);
+let g=panel.ready(panel.p,0),h2=panel.html(panel.p,40,0);
 ok('flag on, the reviewer and usage authority not loaded: Go disabled and the reason names review',!g.ok&&/review is not available/.test(g.why)&&/id="qr-go"[^>]+disabled/.test(h2)&&!/id="qr-text"[^>]+disabled/.test(h2));
-ok('a draft is kept and escaped as the value',panel.html(panel.p,50,0,'a <b> & c "q"').includes('value="a &lt;b&gt; &amp; c &quot;q&quot;"'));
+ok('a draft is kept and escaped as the value',panel.html(panel.p,40,0,'a <b> & c "q"').includes('value="a &lt;b&gt; &amp; c &quot;q&quot;"'));
 panel.flag(false);
 ok('no inline network event',!h.includes('onclick=')&&!h.includes('http'));
-ok('invalid ceiling resets to the allowed default',panel.limit(99)===25&&panel.limit(undefined)===25);
+ok('invalid ceiling resets to the allowed default',panel.limit(99)===20&&panel.limit(undefined)===20&&panel.limit(25)===20);
 ok('panel is wired before ordinary release markup and binding after render',story.indexOf('qrPanelHtml(CURP')<story.indexOf('id="strun"')&&story.includes('qrPanelBind(q,function(){return CURP;}'));
 ok('ordinary action retained, and a worked example draws only the preview Release, which opens the Welcome (21 December)',story.includes('if(go)go.onclick=function(){')&&story.includes('srcStoryReleaseIntegrity(entry,ids).ok')&&story.includes("var qrVisible=!!q&&typeof qrPanelHtml==='function';")&&story.includes('showOnly()?\'<button type="button" class="st-go st-show" id="strshow"')&&story.includes('relOpen(ids)'));
 ok('the bar sits at the tap floor, mark, field and Go alike',/\.qr-mark,\.qr-go\{[^}]*width:var\(--tap\);height:var\(--tap\)/.test(sheet)&&/\.qr-panel \.qr-bar input\[type=text\]\{[^}]*height:var\(--tap\)/.test(sheet));

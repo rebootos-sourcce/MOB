@@ -74,7 +74,15 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const doses=await pg.evaluate(()=>REL_DOSES.slice());
   ok(await press(0.02)===doses[0],'PH2: a press at the slider\'s left end sets the first dose');
   ok(await press(0.98)===doses[doses.length-1],'PH2: a press at the slider\'s right end sets the last dose');
-  ok(await press(0.5)===doses[1],'PH2: a press at its middle sets the middle dose');
+  ok(doses.length===5&&await press(0.5)===doses[2],'PH2: a press at its middle sets the middle dose');
+  /* 24 December: the sizes, each reads in minutes, and the pop-up says the time and then the number */
+  const Z=await pg.evaluate(()=>{var o=[],pc=RUN.pace; RUN.pace=1;
+   REL_DOSES.forEach((d,i)=>{qpgDose(i); o.push([d,document.getElementById('qpg-pv').textContent,document.getElementById('qpg-pn').textContent].join('/'));});
+   qpgDose(0); qpgRun('I am furious at my boss'); var b=document.querySelector('.qpop-ring b'),n=document.querySelector('.qpop-n'),rr=e=>e.getBoundingClientRect(),c=document.querySelector('.qpop-ring');
+   var r={o,said:RUN.plan.length*RUN.dose,t:b&&b.textContent,n:n&&n.textContent,real:relMMSS(relNomSec(null)),stop:document.querySelectorAll('.qpg-hash').length,
+    fit:!!(n&&rr(n).top>=rr(b).bottom-1&&rr(n).bottom<=rr(c).bottom)}; relClose(); RUN.pace=pc; return r;});
+  ok(Z.o.join()==='20/2 min/20 patterns,40/4 min/40 patterns,60/6 min/60 patterns,80/8 min/80 patterns,100/10 min/100 patterns'&&Z.stop===5,'PH2: five sizes, each in minutes, '+JSON.stringify(Z.o));
+  ok(Z.said>0&&Z.said<=20&&Z.t===Z.real&&Z.n===Z.said+' patterns'&&Z.fit,'PH2: a run of the smallest size opens on its real time and then its number, '+JSON.stringify(Z));
   ok(errs.length===0,'PH2: no page errors, '+errs.slice(0,2).join(' | '));
   await cx.close();}
 

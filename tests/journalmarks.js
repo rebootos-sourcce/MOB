@@ -76,11 +76,26 @@ ok(typeof E.subjectOf === 'function' && read('atuned_src/ui/journal3.js').indexO
 
 g('M4 the person\'s 0 to 10 is the peak band');
 ok([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(E.qrPeakOf).join() === '1,1,1,1,2,2,3,3,4,4,4' && E.qrPeakOf(null) == null && E.qrPeakOf(11) == null && E.qrPeakOf(-1) == null, 'M4: qrPeakOf maps 0 to 10 onto bands 1 to 4 and nothing onto no score');
-ok([25, 50, 100].every(d => { let a = [], b = []; for (let p = 0; p < d; p++) { a.push(E.qrBandOf(p, d)); b.push(E.qrBandOf(p, d, 2)); } return a[0] === 0 && b[0] === 0 && Math.max(...a) === 4 && Math.max(...b) === 2 && b.every((x, i) => i === 0 || x >= b[i - 1]); }), 'M4: with a peak a session opens in band 0, climbs and stops at the peak; with none it climbs all five bands as it did');
+ok([20, 25, 40, 50, 60, 80, 100].every(d => { let a = [], b = []; for (let p = 0; p < d; p++) { a.push(E.qrBandOf(p, d)); b.push(E.qrBandOf(p, d, 2)); } return a[0] === 0 && b[0] === 0 && Math.max(...a) === 4 && Math.max(...b) === 2 && b.every((x, i) => i === 0 || x >= b[i - 1]); }), 'M4: with a peak a session opens in band 0, climbs and stops at the peak; with none it climbs all five bands as it did');
 const seats = {}; Object.values(E.BY).forEach(x => { if (x && x.cf) (seats[x.b] = seats[x.b] || []).push(x); });
 const pick = seats[Object.keys(seats)[0]].slice(0, 3);
 const stepsFor = dose => { const st = []; for (let pass = 0; pass < dose; pass++) pick.forEach(x => ['L', 'R'].forEach(sd => ['limit', 'truth'].forEach(ph => st.push({ key: x.i + ':' + sd + ph + ':' + pass, pass, line: pass })))); return st; };
-[25, 50, 100].forEach(dose => {
+/* the runs the sizes make, 24 December: each size shared over one to three addresses, at every peak */
+{
+  const text = 'really tired of asking my family for permission to live', bad = [];
+  let runs = 0;
+  E.CQ_SIZES.forEach(size => [1, 2, 3].forEach(k => [undefined, 1, 2, 3, 4].forEach(pk => {
+    const dose = Math.floor(size / (k * 4)), keep = new Set(pick.slice(0, k).map(x => String(x.i)));
+    const steps = stepsFor(dose).filter(s => keep.has(s.key.split(':')[0]));
+    const out = E.qrCompose({ version: 2, requestId: 'm', text, dose, steps }, { mode: 'text', peak: pk }); runs++;
+    if (!out) { bad.push([size, k, pk, 'null']); return; }
+    const tails = out.response.lines.map(l => l.tail.toLowerCase());
+    if (tails.length > size || new Set(tails).size !== tails.length) bad.push([size, k, pk, 'repeat']);
+    if (out.response.lines.some(l => !E.qrRuleCheck({ key: l.key, pass: l.pass, tail: l.tail }, out.prov[l.key + '|' + l.pass], dose, 'text', pk))) bad.push([size, k, pk, 'rule']);
+  })));
+  ok(runs === 75 && bad.length === 0, 'M4: every size from 20 to 100, over one to three addresses at every peak, composes, says no line twice and passes its own rule check, ' + JSON.stringify(bad.slice(0, 5)));
+}
+[20, 25, 40, 50, 100].forEach(dose => {
   const text = 'really tired of asking my family for permission to live';
   const res = [undefined, 1, 2, 3, 4].map(pk => {
     const out = E.qrCompose({ version: 2, requestId: 'm', text, dose, steps: stepsFor(dose) }, { mode: 'text', peak: pk });

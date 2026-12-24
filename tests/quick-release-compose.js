@@ -13,9 +13,9 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const ENGINE=path.resolve(process.argv[2]||'engine.js');
 const E=require(ENGINE);
 const read=p=>fs.readFileSync(p,'utf8');
-const release=read('atuned_src/ui/release.js'),qr=read('atuned_src/ui/quickrelease.js'),gen=read('atuned_src/engine/qrgen.js');
+const release=read('atuned_src/ui/release.js'),qr='function atuResize(){}\n'+read('atuned_src/ui/quickrelease.js'),gen=read('atuned_src/engine/qrgen.js');
 const get=(t,n,e)=>{const s=t.indexOf('function '+n+'('),i=t.indexOf(e,s);if(s<0||i<0)throw Error(n);return t.slice(s,i+e.length);};
-const snips=[release.match(/var CHAN=\[[^\n]+;/)[0],release.match(/var REL_DOSES=\[[^\n]+;/)[0],get(release,'relPassAt',':at;}'),get(release,'relDoseFor','/k)));}'),get(release,'relDoseOk','===dose;});}'),
+const snips=[release.match(/var CHAN=\[[^\n]+;/)[0],fs.readFileSync('atuned_src/engine/cqflow.js','utf8').match(/var CQ_SIZES=\[[^\n]+;/)[0]+release.match(/var REL_DOSES=[^\n]+;/)[0],get(release,'relPassAt',':at;}'),get(release,'relDoseFor','/k)));}'),get(release,'relDoseOk','===dose;});}'),
  release.match(/var REL_ENTRY=\[[^\n]+;/)[0],release.match(/var REL_KNOW=[^\n]+;/)[0],
  release.match(/var REL_KNOW_PRE=[^\n]+;/)[0],release.match(/var REF_ENTRY=[^\n]+;/)[0],
  release.match(/var REL_THAT=[^\n]+;/)[0],get(release,'relOpp',"||'';}"),
@@ -25,7 +25,7 @@ const snips=[release.match(/var CHAN=\[[^\n]+;/)[0],release.match(/var REL_DOSES
  get(release,'relListNext','return {idx:idx,pass:pass};}'),get(release,'relReachedCount','idx+(pass>0?1:0));}')].join('\n');
 const names=Object.keys(E).filter(k=>/^[A-Za-z_$][\w$]*$/.test(k));
 const A=new Function('E',names.map(k=>'var '+k+'=E.'+k+';').join('\n')+'\n'+snips+'\n'+qr+'\n'+
- 'return {CHAN,prepare:qrPreparePassReview,prepare1:qrPrepare,bind:qrBindPassReview,bind1:qrBindResponse,heads:qrNativeHeads,'+
+ 'return {CHAN,sizes:REL_DOSES,doseFor:relDoseFor,prepare:qrPreparePassReview,prepare1:qrPrepare,bind:qrBindPassReview,bind1:qrBindResponse,heads:qrNativeHeads,'+
  'owner:qrRequestOwner,transport:qrLocalTransport,reviewer:qrRuleReviewer,mark:qrMarkOf,provOf:qrProvOf,relShort,relSplit,relKnow,'+
  'allSaid:qrAllSaid,say:qrStartSay};')(E);
 
@@ -38,7 +38,7 @@ const seats={};Object.values(E.BY).forEach(n=>{if(n&&n.cf)(seats[n.b]=seats[n.b]
 /* seat is a seat's name, six addresses on it, or a list of addresses */
 function runOf(seat,dose,limit){
  const profile=E.blankProfile('Synthetic Quick Release fixture'),pick=Array.isArray(seat)?seat:seats[seat].slice(0,6);
- const run={id:'run-'+(Array.isArray(seat)?'spread'+pick.length:seat)+'-'+dose,open:true,phase:'idle',quickLimit:limit||25,dose,rerun:false,pick};
+ const run={id:'run-'+(Array.isArray(seat)?'spread'+pick.length:seat)+'-'+dose,open:true,phase:'idle',quickLimit:limit||40,dose,rerun:false,pick};
  run.plan=E.meterPlanWhole(profile,pick.map(n=>n.i),A.CHAN.map(c=>c[0]+c[2]),Math.min(E.meterBudget(profile).cap,run.quickLimit),pick.map(n=>n.sq));
  return {run,profile};}
 const fold=t=>t.normalize('NFKC').toLowerCase().replace(/\s+/g,' ');
@@ -119,7 +119,7 @@ console.log('PASS canon: verbatim annotations, four tables a pattern, frozen and
 /* ---- 2. determinism ---- */
 {
  ok('no Math.random and no Date in the generator',!/Math\.random|\bDate\b/.test(gen.replace(/\/\*[\s\S]*?\*\//g,'')));
- const {run,profile}=runOf('Heart',50);
+ const {run,profile}=runOf('Heart',40);
  const p=A.prepare(run,profile,SCOPE,'det','I go quiet whenever my partner pulls away and I feel invisible');
  const a=E.qrCompose(p.request,{mode:'text'}),b=E.qrCompose(p.request,{mode:'text'});
  ok('same request composes the same response twice',JSON.stringify(a)===JSON.stringify(b));
@@ -134,7 +134,7 @@ let cases=0;
    Unworthiness were refused at every dose with this gate green. */
 const toReview=[];
 for(const set of E.QR_CANON.map(s=>s.id))for(const seat of Object.keys(seats))for(const mode of ['text','audio']){
- for(const dose of [25,50,100]){
+ for(const dose of [20,40,100]){
   const {run,profile}=runOf(seat,dose);
   const p=A.prepare(run,profile,SCOPE,'c-'+set+seat+dose+mode,FIX);
   okq('v2 request prepared',p.ok);
@@ -151,7 +151,7 @@ for(const set of E.QR_CANON.map(s=>s.id))for(const seat of Object.keys(seats))fo
   if(bad.length)console.log('  '+bad.slice(0,3).join(' | ')+' at '+[set,seat,mode,dose].join(' '));
   if(bound.ok)toReview.push({at:[set,seat,mode,dose].join(' '),mode,set,pay:{version:2,requestId:p.request.requestId,dose,text:FIX,lines:bound.review.lines}});
   cases++;}
- const {run,profile}=runOf(seat,25);run.dose=1;
+ const {run,profile}=runOf(seat,20);run.dose=1;
  const p1=A.prepare1(run,profile,SCOPE,'v1-'+set+seat+mode,FIX);
  const o1=E.qrCompose(p1.request,{mode,set});
  const b1=o1&&A.bind1(p1.snapshot,run,profile,SCOPE,o1.response);
@@ -159,6 +159,33 @@ for(const set of E.QR_CANON.map(s=>s.id))for(const seat of Object.keys(seats))fo
  okq('dose 1 heads pass qrNativeHeads',!!(b1&&b1.ok&&A.heads({snapshot:p1.snapshot,tails:b1.tails,prov:o1.prov})));
  cases++;}
 console.log('     '+cases+' cases');
+
+/* ---- 3a. THE RUNS THE SIZES MAKE, 24 December ----
+   The sweep above says every dose at twenty four lanes, more lines than any size
+   allows (80 a lane there is 1,920 lines, and the generator does repeat itself).
+   These are the runs a person can open: each size, 20 to 100, over one address to
+   six, and over the three lanes left of a part spent one, each lane at the
+   share relDoseFor gives it. */
+let sized=0;
+for(const set of E.QR_CANON.map(s=>s.id))for(const seat of Object.keys(seats))for(const mode of ['text','audio'])
+ for(const size of A.sizes)for(let k=0;k<=6;k++){
+  const pick=seats[seat].slice(0,k||1),{run,profile}=runOf(pick,1,size);
+  if(!k){for(const ch of ['Rtruth'])for(let l=0;l<E.LINES_PER_CH;l++)profile.meter.unique.push(E.meterKey(pick[0].i,ch,l));
+   run.plan=E.meterPlanWhole(profile,[pick[0].i],A.CHAN.map(c=>c[0]+c[2]),Math.min(E.meterBudget(profile).cap,size),[1]);}
+  run.dose=A.doseFor(run.plan.length,size);
+  const at=[set,seat,mode,size,k].join(' '),p=A.prepare(run,profile,SCOPE,'z-'+at,FIX);
+  okq('every size over one to six addresses is a run the reviewer is given',p.ok);
+  if(!p.ok){console.log('  '+p.code+' at '+at);continue;}
+  okq('no size says more lines than it reads',p.request.steps.length>0&&p.request.steps.length<=size);
+  const out=E.qrCompose(p.request,{mode,set});
+  okq('every size composes a full run',!!out&&out.response.lines.length===p.request.steps.length);
+  if(!out){console.log('  at '+at);continue;}
+  okq('every sized run binds',A.bind(p.snapshot,run,profile,SCOPE,out.response).ok===true);
+  const bad=validate(out.response,out.prov,run.dose,mode,out.mirror.spans);
+  okq('every sized run keeps the whole run rules',bad.length===0);
+  if(bad.length)console.log('  '+bad.slice(0,3).join(' | ')+' at '+at);
+  sized++;}
+console.log('     '+sized+' sized runs');
 
 /* ---- 3b. picks spread across seats at a dose of a hundred ----
    Every fixture above is six addresses on one seat, which never reached the
@@ -203,7 +230,7 @@ function secondRun(seat,dose,k,every){
  const said=every===2?CH.filter(ch=>/limit$/.test(ch)).flatMap(ch=>Array.from({length:E.LINES_PER_CH},(_,l)=>E.meterKey(pick[0].i,ch,l)))
   :every?pick.flatMap(n=>first.filter(x=>+x.split(':')[0]===n.i).slice(0,k)):first.slice(0,k);
  E.meterRun(profile,said);
- const run={id:'run-second-'+seat+'-'+dose+'-'+k+(every?'e':''),open:true,phase:'idle',quickLimit:25,dose,rerun:false,pick};
+ const run={id:'run-second-'+seat+'-'+dose+'-'+k+(every?'e':''),open:true,phase:'idle',quickLimit:40,dose,rerun:false,pick};
  run.plan=E.meterPlanWhole(profile,pick.map(n=>n.i),CH,Math.min(E.meterBudget(profile).cap,run.quickLimit),pick.map(n=>n.sq));
  return {run,profile,said};}
 {
@@ -213,7 +240,7 @@ function secondRun(seat,dose,k,every){
  const plan2=[];
  E.QR_CANON.map(s=>s.id).concat([null]).forEach((set,si)=>{for(const mode of ['text','audio'])for(const [k,ev] of shapes)
   plan2.push({set,mode,dose:100,k,ev,seat:ST[(si+k+ev)%ST.length]});});
- for(const dose of [25,50])for(const [k,ev] of shapes)plan2.push({set:null,mode:'text',dose,k,ev,seat:ST[(k+ev+dose)%ST.length]});
+ for(const dose of [20,40])for(const [k,ev] of shapes)plan2.push({set:null,mode:'text',dose,k,ev,seat:ST[(k+ev+dose)%ST.length]});
  for(const c of plan2){
   const {run,profile,said}=secondRun(c.seat,c.dose,c.k,c.ev);
   const at=[c.set,c.seat,c.mode,c.dose,(c.ev?'every address ':'first address ')+c.k+' said'].join(' ');
@@ -263,7 +290,7 @@ ok('a negated phrase chooses nothing: "I do not feel left out"',E.qrChooseSet('I
 
 /* ---- 6. the person's words change the output ---- */
 {
- const {run,profile}=runOf('Solar',25);
+ const {run,profile}=runOf('Solar',20);
  const texts=['I feel numb and flat, nothing matters and I cannot begin anything',
   'I am so ashamed, I feel defective and I hide what I actually think',
   'I am trapped by my boss and his choices and feel helpless and frozen'];
@@ -298,7 +325,7 @@ console.log('PASS refused spans and negation');
 
 /* ---- 9. the mark, and the owner end to end ---- */
 (async()=>{
- const {run,profile}=runOf('Throat',25);
+ const {run,profile}=runOf('Throat',20);
  const ctx={run,profile,scope:SCOPE};
  const text='I hide what I actually think whenever my boss walks in and I feel ashamed';
  const fakeAbort=()=>({signal:{aborted:false},abort(){this.signal.aborted=true;}});
@@ -347,7 +374,7 @@ console.log('PASS refused spans and negation');
  /* Rejection's installs are his Safety lines, read under their own key, so
     they are unmarked and cite Safety, never a Belonging library */
  {
-  const rj=runOf('Root',25),pj=A.prepare(rj.run,rj.profile,SCOPE,'rj','I feel left out');
+  const rj=runOf('Root',20),pj=A.prepare(rj.run,rj.profile,SCOPE,'rj','I feel left out');
   const oj=E.qrCompose(pj.request,{mode:'audio',set:'rejection'});
   const emb=oj.response.lines.filter(l=>oj.prov[l.key+'|'+l.pass].kind==='canon-embody');
   ok('a Rejection run says his Safety installs',emb.length>0&&emb.every(l=>E.QR_EMBODY.safety.includes(l.tail)));
@@ -360,7 +387,7 @@ console.log('PASS refused spans and negation');
  for(const p of ['m','f'])for(let b=0;b<5;b++){E.C3_STATE[p][b].length=0;E.C3_STATE[p][b].push('tense');E.C3_IDENT[p][b].length=0;E.C3_IDENT[p][b].push('as if it is mine to fix');}
  for(let b=0;b<5;b++){E.C3_MOD[b].length=0;E.C3_MOD[b].push('slightly');}
  E.QR_SET_TH.shame.length=0;E.QR_SET_TH.shame.push('shame');E.C3_TRIG.shame.m=['when it ends'];E.C3_TRIG.shame.f=['when it ends'];
- const r2=runOf('Root',25);
+ const r2=runOf('Root',20);
  const stub=E.qrCompose(A.prepare(r2.run,r2.profile,SCOPE,'stub','nothing to read here').request,{mode:'text',set:'shame'});
  ok('a one word pool fails the whole run closed, never partial or repeated',stub===null);
  const tr2=A.transport('text','shame');

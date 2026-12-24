@@ -5,15 +5,15 @@
 const fs=require('fs');
 const read=p=>fs.readFileSync(p,'utf8');
 const schema=read('atuned_src/engine/schema.js'), plan=read('atuned_src/engine/plan.js'),
- release=read('atuned_src/ui/release.js'), qr=read('atuned_src/ui/quickrelease.js');
+ release=read('atuned_src/ui/release.js'), qr='function atuResize(){}\n'+read('atuned_src/ui/quickrelease.js');
 const get=(t,n,e)=>{const s=t.indexOf('function '+n+'('),i=t.indexOf(e,s);if(s<0||i<0)throw Error(n);return t.slice(s,i+e.length);};
-const native=[schema.match(/const LINES_PER_CH=\d+;/)[0],plan.match(/const RUN_MAX=\d+;/)[0],
+const native=[read('atuned_src/engine/cqflow.js').match(/var CQ_SIZES=\[[^\n]+;/)[0]+release.match(/var REL_DOSES=[^\n]+;/)[0],schema.match(/const LINES_PER_CH=\d+;/)[0],plan.match(/const RUN_MAX=\d+;/)[0],
  release.match(/var CHAN=\[[^\n]+;/)[0],get(schema,'meterKey','));}'),
  get(schema,'meterNext','return -1;}'),get(schema,'meterPlanWhole','return out;}'),
  get(schema,'meterBudget','allow:a};}')].join('\n');
 const a=new Function(native+'\n'+qr+'\n'+[
  "var left=100, BY={}, calls=[], safeEnabled=true; for(var i=1;i<=12;i++)BY[i]={i:i,cf:'fixture',sq:i};",
- "var profile={meter:{unique:[]}},run={id:'run-a',open:true,phase:'idle',quickLimit:50,dose:1,rerun:false,pick:Object.values(BY)};",
+ "var profile={meter:{unique:[]}},run={id:'run-a',open:true,phase:'idle',quickLimit:60,dose:1,rerun:false,pick:Object.values(BY)};",
  "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
  "function srcSafe(t){calls.push(t);return t.includes('safety-fixture');}",
  "run.plan=meterPlanWhole(profile,run.pick.map(n=>n.i),CHAN.map(c=>c[0]+c[2]),25,run.pick.map(n=>n.sq));",
@@ -58,7 +58,7 @@ for(const [label,mut,code] of [
 ]){let r=response();mut(r);ok(label,bind(r).code===code);}
 ok('scope switch invalidates response',a.bind(snap,a.run,a.profile,'other',response()).code==='stale');
 ok('profile switch invalidates response',a.bind(snap,a.run,{meter:{unique:[]}},snap.scope,response()).code==='stale');
-for(const [field,value] of [['id','other'],['phase','run'],['open',false],['rerun',true],['quickLimit',25]]){
+for(const [field,value] of [['id','other'],['phase','run'],['open',false],['rerun',true],['quickLimit',40]]){
  const old=a.run[field];a.run[field]=value;ok('changed '+field+' invalidates',bind(response()).code==='stale');a.run[field]=old;
 }
 a.setLeft(7);ok('quota change invalidates old plan',bind(response()).code==='stale');a.setLeft(100);

@@ -97,14 +97,14 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const p = await start(browser);
     await say(p, 'let us do a quick release on the boss thing');
     const r0 = await rel(p), s0 = await said(p);
-    ok(s0.length === 1 && /^That's .+\. How many lines: 25, 50 or 100\?$/.test(s0[0]) && !r0.open, 'CQ names what it found and asks how many, nothing open yet: ' + JSON.stringify([r0.open, s0]));
+    ok(s0.length === 1 && /^That's .+\. How many lines: 20, 40, 60, 80 or 100\?$/.test(s0[0]) && !r0.open, 'CQ names what it found and asks how many, nothing open yet: ' + JSON.stringify([r0.open, s0]));
     await say(p, 'ten');
-    ok((await said(p))[1] === 'I can run 25, 50 or 100 lines. Which one?' && !(await rel(p)).open, 'a number it cannot run is answered: ' + JSON.stringify(await said(p)));
+    ok((await said(p))[1] === 'I can run 20, 40, 60, 80 or 100 lines. Which one?' && !(await rel(p)).open, 'a number it cannot run is answered: ' + JSON.stringify(await said(p)));
     await p.evaluate(() => { window.__said.length = 0; });
-    await say(p, 'fifty');
+    await say(p, 'forty');
     const r = await rel(p), s = await said(p);
     ok(r.open && r.staged && r.ids.length > 0, 'the quick release stands at its ready screen: ' + JSON.stringify(r));
-    ok(/up to 50 lines\. Start\?$/.test(s[0] || ''), 'CQ confirms the size and asks Start?: ' + JSON.stringify(s));
+    ok(/up to 40 lines\. Start\?$/.test(s[0] || ''), 'CQ confirms the size and asks Start?: ' + JSON.stringify(s));
     const names = await p.evaluate(() => RUN.qrReady.ids.map(i => BY[i].k.toLowerCase()));
     const first3 = names.slice(0, 3).map(k => k.replace(/\s*\([^)]*\)/g, ''));
     ok(first3.every(k => s[0].toLowerCase().indexOf(k) >= 0) && (names.length <= 3 || /patterns, starting with/.test(s[0])), 'named, or counted and led by three: ' + JSON.stringify([names, s[0]]));
@@ -137,7 +137,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
     await say(p, 'quick release');
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How many lines: 25, 50 or 100\?$/.test(s[0] || ''), 'with no story named it takes the heaviest and says so, by name: ' + JSON.stringify([r.staged, s]));
+    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How many lines: 20, 40, 60, 80 or 100\?$/.test(s[0] || ''), 'with no story named it takes the heaviest and says so, by name: ' + JSON.stringify([r.staged, s]));
     await p.cx.close();
   }
 
@@ -152,7 +152,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
   }
   {
     const p = await start(browser);
-    await say(p, 'quick release on the boss thing, 25 lines');
+    await say(p, 'quick release on the boss thing, 20 lines');
     await say(p, 'my father called me in again');
     await say(p, 'yes');
     const r = await rel(p);
@@ -161,7 +161,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
   }
   {
     const p = await start(browser);
-    await say(p, 'quick release on the boss thing, 25 lines');
+    await say(p, 'quick release on the boss thing, 20 lines');
     await say(p, 'no');
     const s = await said(p);
     ok(/^Okay\. Nothing has started\.$/.test(s[1] || ''), 'a no is answered: ' + JSON.stringify(s));
@@ -171,7 +171,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
   }
   {
     const p = await start(browser);
-    await say(p, 'quick release on the boss thing, 25 lines');
+    await say(p, 'quick release on the boss thing, 20 lines');
     await p.evaluate(() => { HUB.armed.at -= 91000; });
     await say(p, 'yes');
     ok(!(await rel(p)).going, 'silence is a no: a yes after 90 seconds starts nothing');
@@ -179,7 +179,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
   }
   {
     const p = await start(browser);
-    await say(p, 'quick release on the boss thing, 25 lines');
+    await say(p, 'quick release on the boss thing, 20 lines');
     await p.evaluate(() => { HUB.armed.key = '999'; });
     await say(p, 'yes');
     ok(!(await rel(p)).going, 'a screen that is not the one CQ named is not started by the yes');
@@ -246,7 +246,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { showMark(CURP); });
     await p.waitForTimeout(2000);
     const before = await p.evaluate(() => JSON.stringify([CURP.story, CURP.history, CURP.relhits || null, localStorage.getItem('source.profiles')]));
-    await say(p, 'quick release on the boss thing, 25 lines');
+    await say(p, 'quick release on the boss thing, 20 lines');
     const s = await said(p), r = await rel(p);
     ok(/worked example/.test(s[0] || '') && !/Start\?/.test(s[0] || ''), 'CQ says it is a worked example and does not ask to start: ' + JSON.stringify(s));
     ok(await p.evaluate(() => HUB.armed === null), 'nothing is armed for a yes');
@@ -349,8 +349,8 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
   }
   {
     const p = await start(browser);
-    await say(p, 'quick release on the boss thing, 25 lines'); await say(p, 'no');
-    await say(p, 'quick release on the boss thing, 25 lines');
+    await say(p, 'quick release on the boss thing, 20 lines'); await say(p, 'no');
+    await say(p, 'quick release on the boss thing, 20 lines');
     ok((await rel(p)).staged, 'a request spoken straight after a no is heard, not swallowed as a second hearing of it');
     await p.cx.close();
   }
@@ -371,7 +371,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
   {
     const p = await start(browser);
     await p.evaluate(() => { relVoiceCan = () => true; });
-    await say(p, 'run an audiobook on the boss thing, 25 lines');
+    await say(p, 'run an audiobook on the boss thing, 20 lines');
     let r = await rel(p), s = await said(p);
     ok(r.open && r.staged && /^I'll read, you repeat\. That's .+\. Your own words stay on the screen\. Start\?$/.test(s[0] || ''), 'CQ names it, says the words stay on the screen, and asks: ' + JSON.stringify([r.staged, s]));
     ok(await p.evaluate(() => HUB.armed.kind === 'audio'), 'it is armed as an audiobook');
@@ -386,7 +386,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
   {
     const p = await start(browser);
     await p.evaluate(() => { relVoiceCan = () => true; relAudioSet('voice', false); });
-    await say(p, 'run an audiobook on the boss thing, 25 lines'); await say(p, 'no');
+    await say(p, 'run an audiobook on the boss thing, 20 lines'); await say(p, 'no');
     ok(!(await rel(p)).going && !(await p.evaluate(() => relVoiceWanted())), 'a no starts nothing and leaves the voice setting as it was');
     await p.evaluate(() => { relClose && relClose(); window.__said.length = 0; relVoiceCan = () => false; });
     await say(p, 'run an audiobook');
@@ -465,7 +465,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.click('#stkey');
     ok(await p.evaluate(() => document.activeElement && document.activeElement.id === 'hubline'), 'pressing it opens one line and puts the caret in it');
     const n0 = await ents(p);
-    await typeSend(p, 'quick release on the boss thing, 25 lines');
+    await typeSend(p, 'quick release on the boss thing, 20 lines');
     let r = await rel(p), s = await said(p);
     ok(r.open && r.staged && /^That's .+\. Start\?$/.test(s[0] || ''), 'a typed request stages the release and CQ asks Start?, as speech does: ' + JSON.stringify([r.staged, s]));
     ok(p.asks.length === 0 && (await turns(p)).length === 0 && (await ents(p)) === n0, 'no model, no story turn, no journal entry: ' + JSON.stringify([p.asks.length, await turns(p), await ents(p)]));
@@ -499,7 +499,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const p = await open(browser);
     await p.click('#stkey');
     const n0 = await ents(p);
-    await typeSend(p, 'quick release on the boss thing, 25 lines');
+    await typeSend(p, 'quick release on the boss thing, 20 lines');
     await typeSend(p, 'yes');
     const r = await rel(p), s = await said(p);
     ok((r.going || r.phase !== 'idle' || !r.staged) && s.slice(-1)[0] === 'Starting.', 'a typed yes starts a staged release, the same yes: ' + JSON.stringify([r, s.slice(-1)]));
@@ -577,7 +577,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { window.__said.length = 0; });
     await p.click('#stqrlaunch'); await p.waitForTimeout(500);
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How many lines: 25, 50 or 100\?$/.test(s[0] || ''), 'the release tap stages exactly what "quick release" stages: ' + JSON.stringify([r.staged, s]));
+    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How many lines: 20, 40, 60, 80 or 100\?$/.test(s[0] || ''), 'the release tap stages exactly what "quick release" stages: ' + JSON.stringify([r.staged, s]));
     ok(!(await rel(p)).going && p.asks.length === 0, 'and starts nothing before the yes');
     await p.cx.close();
   }
@@ -616,8 +616,8 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; });
     await say(p, 'Run a quick release, tell me where my avatar is');
     let s = await said(p);
-    ok(/avatar/i.test(s[0] || '') && /How many lines: 25, 50 or 100\?$/.test(s[0] || ''), 'the avatar is answered first, then the job asks how many: ' + JSON.stringify(s));
-    await say(p, '25');
+    ok(/avatar/i.test(s[0] || '') && /How many lines: 20, 40, 60, 80 or 100\?$/.test(s[0] || ''), 'the avatar is answered first, then the job asks how many: ' + JSON.stringify(s));
+    await say(p, '20');
     await p.evaluate(() => { REL_REVIEWED_CLOCK.set = (fn) => setTimeout(fn, 20); });
     await p.evaluate(() => { window.__said.length = 0; });
     await say(p, 'yes');
