@@ -4726,11 +4726,6 @@ if (!p || !p.intake)
 return {};
 var sc = iqScore(p);
 Object.keys(sc).forEach(function (nm) { p.laws[nm] = sc[nm].score; S.law[nm] = sc[nm].score; });
-var qz = qzLaws(p.intake.reads);
-Object.keys(qz).forEach(function (nm) { if (!sc[nm]) {
-p.laws[nm] = qz[nm];
-S.law[nm] = qz[nm];
-} });
 p.intake.done = Object.keys(sc);
 if (p.intake.done.length === 21 && !p.intake.completedAt)
 p.intake.completedAt = new Date().toISOString();
@@ -7555,6 +7550,8 @@ if (HUB_NO.test(t))
 return { intent: 'decline', arg: '' };
 }
 if (ctx.staged) {
+if (ctx.offered && /^(?:yes )?(?:release it|let it go)$/.test(t))
+return { intent: 'confirm', arg: '' };
 if (HUB_YES.test(t))
 return { intent: 'confirm', arg: '' };
 if (HUB_NO.test(t))

@@ -25239,14 +25239,14 @@ function pPersist(){
     must never cost a person their write; pointsRead still counts what is
     due. A write that fails puts the receipts back, so memory never holds a
     point the disk was not given. */
- var pgOwn=null, pgHad;
+ var pgOwn=null, pgHad, pgNew;
  if(typeof CURP!=='undefined'&&CURP&&PROFILES.indexOf(CURP)>=0&&typeof progressSettle==='function'
   &&!(typeof showOnly==='function'&&showOnly(CURP))){
   try{
    var pgAdd=progressSettle(CURP,Date.now());
    if(pgAdd.credits.length){
     var pgNext=progressApply(CURP,pgAdd);
-    if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; CURP.progress=pgNext.progress;}}
+    if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; pgNew=pgAdd.credits; CURP.progress=pgNext.progress;}}
   }catch(e){}
  }
  var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}};
@@ -25279,6 +25279,11 @@ function pPersist(){
    return false;
   }
   SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
+  /* counted only once the write is on the disk, and in its own guard: a count
+     that throws must not turn a save that landed into one that failed */
+  if(pgOwn&&typeof ACT_HOST==='function')try{
+   var pgStep=progressSteps(pgHad&&pgHad.credits,pgNew,Date.now());
+   if(pgStep.length)ACT_HOST(pgStep);}catch(e){}
  }catch(e){
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   /* set() can mutate storage before an adapter throws, or readback itself can
@@ -32047,35 +32052,19 @@ function iqScore(p){
    laws moved through iqApply and every reading re-read it at the example's
    tier four, and only the save after it refused. The four lines are the same
    four, in the same order, and the press calls this. a is the answer's index,
-   v its value. Returns false, and writes nothing, when it is refused.
-
-   A CHANGED ANSWER IS A NEW READING, 24 December. The quiz keeps a list of
-   readings and every load derives the answers from it (qzViews), so an answer
-   written here alone was gone on the next open: the quiz said Truth 2, the
-   person answered 9 three times, the law read 9, and after a reload it read 2.
-   Where the quiz has read the law, the answer joins that list (qzAnswered).
-   And a value the boundary would refuse is refused here, by false: 9999 used
-   to be written, and then the whole record would not load. */
+   v its value. Returns false, and writes nothing, when it is refused. */
 function iqAnswer(p,a,v){
  if(!p||!p.intake)return false;
  if(showRefuse('intake',p))return false;
- if(v===null||v===''||typeof v==='boolean'||!NUM(+v)||+v<0||+v>10||+v%1!==0)return false;
- if(!NUM(+a)||+a<0||+a>62||+a%1!==0)return false;
  var li=Math.floor(+a/3);
  if(p.intake.answers[+a]!==+v&&SI[li])lawAnswered(p,SI[li].nm);
  p.intake.answers[+a]=+v;
- qzAnswered(p,li,+a%3,+v);
  if(!p.intake.startedAt)p.intake.startedAt=new Date().toISOString();
  return true;}
 function iqApply(p){
  if(!p||!p.intake)return {};
  var sc=iqScore(p);
  Object.keys(sc).forEach(function(nm){ p.laws[nm]=sc[nm].score; S.law[nm]=sc[nm].score; });
- /* a law the quiz read once has one answer and not three, so iqScore says
-    nothing of it. It takes its value from the readings here, as a load does, or
-    the change would show only on the next open. */
- var qz=qzLaws(p.intake.reads);
- Object.keys(qz).forEach(function(nm){ if(!sc[nm]){p.laws[nm]=qz[nm]; S.law[nm]=qz[nm];} });
  p.intake.done=Object.keys(sc);
  if(p.intake.done.length===21 && !p.intake.completedAt) p.intake.completedAt=new Date().toISOString();
  return sc;}
@@ -32431,9 +32420,7 @@ function qzCQ(reads){
 /* THE VIEWS THE OLDER READERS USE, rebuilt from the reads and never the other
    way round: reads win. answers[li*3+lens] for the laws, the arch3 and emo3
    bags for the other two, and p.laws derived. Idempotent, and it only writes
-   what a reading says. The answers are the Intake page's, whose every question
-   asks how often you do the law, so a reversed scene is turned round on the way
-   in: carried raw, a quiz that read Humility 8 filled the page with a 2. */
+   what a reading says. */
 function qzViews(p){
  if(!p||!p.intake)return p;
  var latest=qzLatest(p.intake.reads);
@@ -32441,35 +32428,12 @@ function qzViews(p){
  more.arch3={}; more.emo3={};
  Object.keys(latest).forEach(function(k){
   var r=latest[k], it=qzItem(r.item); if(!it)return;
-  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=qzItemById(r.item).rev?10-r.v:r.v;
+  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=r.v;
   else if(it.kind==='A')more.arch3[k]=r.v;
   else more.emo3[k]=r.v;});
  var laws=qzLaws(p.intake.reads);
- /* a law with all three answers is the three together, the figure iqApply
-    holds in the session, so an answer given beside a quiz reading before
-    24 December, which never joined the list, still counts on the load */
- var sc=iqScore(p);
- Object.keys(laws).forEach(function(nm){ p.laws[nm]=sc[nm]?sc[nm].score:laws[nm]; });
+ Object.keys(laws).forEach(function(nm){ p.laws[nm]=laws[nm]; });
  return p;}
-/* AN ANSWER GIVEN IN THE APP, ADDED TO THE READINGS (iqAnswer, engine/
-   intake.js), so it wins on every later load. Only for a law the quiz has read:
-   a law with no reading keeps its three answers in the bag, where nothing
-   overwrites them. li is the law's index, t the framing, v how often they do
-   the law; a reversed scene is stored the way the quiz stores it, high for the
-   cost side. round is null because this is no round of the quiz, and that is
-   also how the app's own earlier answer is known: it is retired, the quiz's own
-   readings never are. A list at the boundary's limit drops a retired reading
-   first, or one more press would write a record that will not load. */
-function qzAnswered(p,li,t,v){
- var it=null, ls=p.intake.reads;
- QZ_ITEMS.forEach(function(x){var q=qzItem(x.id); if(q.kind==='L'&&q.n===li+1)it=x;});
- if(!it||!Array.isArray(ls)||!ls.some(function(r){return r&&r.item===it.id&&r.sup!==true;}))return false;
- ls.forEach(function(r){ if(r.item===it.id&&r.lens===QZ_LENS_LA[t]&&r.round===null&&r.via==='tap')r.sup=true; });
- while(ls.length>=QZ_READS_MAX){
-  var i=ls.findIndex(function(r){return r.sup===true;});
-  ls.splice(i<0?0:i,1);}
- ls.push({item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false});
- return true;}
 /* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
    Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
    reversal applied) leads the next by 1.0 or more; else the K line for the
@@ -36368,14 +36332,15 @@ function srcPlaceTell(text,turns,asked){
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
  var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
  if(!ims.length)return null;
- var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[];
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[], ids=[];
  ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
-  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0)names.push(n);});
+  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
  var w=SRC_SEAT_NOUN[top.band];
  var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
  var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
  SRC_TOLD_LINES[line]=1;
- return {seat:B2K[top.band], w:w, line:line};}
+ /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
+ return {seat:B2K[top.band], w:w, line:line, ids:ids};}
 /* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
 function srcPlaceAgreed(answer){
  var t=String(answer||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();
@@ -44123,6 +44088,37 @@ function progressApply(p,add){
  var next=progressValidate(errs,{v:PG_V, credits:b.credits.concat(add.credits)},'progress');
  return errs.length?{ok:false, errs:errs}:{ok:true, progress:next};}
 
+/* WHAT THE ALPHA COUNTS, 24 December (docs/KPI-REGISTER.md). The core journey
+   is these same four acts, one from each quarter of the loop, so the steps are
+   read off the receipts a save has just written and not off a second reading
+   of the record. An answer is codes and nothing else: which act, never which
+   story, which place, which ritual or which reading.
+
+   Only acts of today. The first save on a record older than points writes a
+   receipt for every act it ever held, and an imported one the same, and none
+   of those happened today. A challenge level is dated at midday of a day key
+   (pgDayIso), which can land a day off the clock, so it is given that day.
+
+   loop.start is the first receipt a record ever has; loop.done is the save
+   that gives it its fourth kind. Each happens once in a record's life. */
+var PG_STEPS=['loop.start'].concat(PG_ACTS.map(function(a){return a.k;}),['loop.done']);
+function progressSteps(had,added,now){
+ var today=pracDay(now), was={}, got={}, old=0;
+ (had||[]).forEach(function(x){var t=pgType(x&&x.id); if(t)was[t]=1;});
+ (added||[]).forEach(function(x){
+  var t=pgType(x&&x.id); if(!t)return;
+  var ago=today-pracDay(x.at);
+  if(ago===0||(t==='challenge.level'&&Math.abs(ago)===1))got[t]=1; else {old++; was[t]=1;}});
+ var all=function(m){return PG_ACTS.every(function(a){return was[a.k]||(m&&m[a.k]);});};
+ return PG_STEPS.filter(function(k){
+  if(k==='loop.start')return Object.keys(got).length>0&&!(had&&had.length)&&!old;
+  if(k==='loop.done')return all(got)&&!all(null);
+  return !!got[k];});}
+/* THE SEAM, bound the way bindSend is: the engine says which steps landed and
+   the host decides whether anything leaves. */
+var ACT_HOST=null;
+function bindActs(fn){ ACT_HOST=(typeof fn==='function')?fn:null; return !!ACT_HOST; }
+
 /* THE TOTAL. What is written plus what the record has earned and the next
    save will write, so the figure is right before the first save lands.
    by is the same total per act, for the hover, in PG_ACTS order. */
@@ -47790,7 +47786,7 @@ if(typeof module!=='undefined'&&module.exports){
                   syncAtRisk:syncAtRisk, syncAtRiskAny:syncAtRiskAny,
   /* points, engine/progress.js */PG_V:PG_V, PG_RULE:PG_RULE, PG_RATES:PG_RATES, PG_CAP:PG_CAP, PG_ACTS:PG_ACTS,
                   progressBlank:progressBlank, progressValidate:progressValidate, progressEvents:progressEvents,
-                  progressSettle:progressSettle, progressApply:progressApply, pointsRead:pointsRead, progressWhy:progressWhy,
+                  progressSettle:progressSettle, progressSteps:progressSteps, PG_STEPS:PG_STEPS, bindActs:bindActs, progressApply:progressApply, pointsRead:pointsRead, progressWhy:progressWhy,
   /* indexes */   W:W, BY:BY, ALL_SAB:ALL_SAB, S:S, FIELD_SEAT:FIELD_SEAT, FIELD_NM:FIELD_NM,
   /* the six families' paired opposite, core.js. Reachable as a browser global
      and absent from the contract, so a headless caller had no route to it but
@@ -52645,7 +52641,7 @@ cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
 cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY},{name:'keep',kind:'job',words:hubAskKeep}]});
 cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',also:true,words:HUB_ARCH}]});
 cqPlug({id:'progress',asks:[{name:'points',kind:'read',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',also:true,words:HUB_DID}]});
-/* ctx is {staged, story, helped, counting, deleting, gone, running}, all booleans. Returns null for anything that is not a request on
+/* ctx is {staged, story, helped, counting, deleting, gone, running, offered}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
    here first; an ask is whatever card fits (engine/cqplug.js). */
@@ -52664,6 +52660,8 @@ function hubIntent(text,ctx){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  if(ctx.staged){
+  /* "Release it?" is answered in its own words too */
+  if(ctx.offered&&/^(?:yes )?(?:release it|let it go)$/.test(t))return {intent:'confirm',arg:''};
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  return cqMatch(t,text,ctx);}
@@ -52850,7 +52848,9 @@ var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PH
 /* an offer is not made again until the person's own next day AND this long
    after the last one, so five to midnight and five past are one evening */
 var THR_GAP_MS=6*36e5;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms}}}.
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms,
+   back, backNo}}}. back is the last release a later day asked about, backNo
+   when they said no to that (thrBack).
    offered is the PERSON'S OWN date the last offer was said, at the moment it
    was said. n is when they said not now to that row, d when they said drop
    it; both are dates and not states, because whether a row is quiet is worked
@@ -53065,6 +53065,26 @@ function thrAccept(pid,ref,now,own,off){
   if(r){r.t=n; r.open=true; delete r.n; delete r.d;}
   thrSpend(s,n,off);
   s.rows.sort(function(a,b){return b.t-a.t;});});}
+/* A FINISHED RELEASE CLOSES ITS THREAD, 24 December (CQ design S3). Not the
+   seven days a not now buys (thrRest): the thing was let go, so it is not
+   offered and is never the answer to "what were we on", even when nothing else
+   is open. Talking about it again opens it (thrRecord). */
+function thrClose(pid,ref,now,own){
+ var hit=false; if(!ref)return {ok:false,err:'Nothing'};
+ var w=thrTouch(pid,{own:own},function(s){var r=thrFind(s,ref); if(r){r.open=false; hit=true;}});
+ return w.ok?{ok:true,row:hit}:w;}
+/* THE LATER DAY'S QUESTION, 24 December (CQ design S4): "Last time you released
+   X. How is it now?" May it be asked of this receipt. Once per receipt, never
+   on the day of the release (o.day and o.today are the person's own dates), not
+   past the thirty days a thread lives, not within a week of a no to it, and it
+   spends the day's one offer, so no thread is offered beside it. Asking is
+   free; thrBacked spends it when the line was heard, and no is a no to it. */
+function thrBack(pid,rc,now,o){
+ o=o||{};
+ if(!pid||!rc||!rc.id||rc.pid!==pid||rc.undone||rc.halted||o.said||!o.day||!o.today||o.day>=o.today)return false;
+ var n=thrMs(now), s=thrState(thrReadAll(),pid);
+ return n-Date.parse(rc.t)<=THR_DAYS*864e5&&s.back!==rc.id&&!thrSpent(s,n,o.off)&&!(s.backNo&&n-s.backNo<THR_NO_DAYS*864e5);}
+function thrBacked(pid,id,now,own,off,no){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.back=id; if(no)s.backNo=n; thrSpend(s,n,off);});}
 /* A YES, A NO AND A DROP IT TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
 var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
@@ -53094,7 +53114,7 @@ function thrWhere(pid,now){
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported

@@ -14982,6 +14982,25 @@ g('AVF-22 · the monthly look answers continue, adjust or complete, and complete
  ok(un.status!=='archived','an avatar never built cannot be completed');
 }
 
+g('STEPS · what the alpha counts off a save: which act, today only, and never which one');
+/* engine/progress.js progressSteps and engine/schema.js pPersist, 24 December
+   (docs/KPI-REGISTER.md). Red before the change by not existing. */
+{
+ const {progressSteps,PG_STEPS,PG_ACTS,pracDay}=E;
+ const NOW=Date.parse('2026-12-24T12:00:00Z'), iso=n=>new Date(NOW+n*86400000).toISOString(), D=pracDay(NOW);
+ const c=(id,n)=>({id,n:1,r:1,at:iso(n||0)});
+ const st=(h,a)=>progressSteps(h,a,NOW).join(' ');
+ ok(PG_STEPS.join(' ')==='loop.start '+PG_ACTS.map(a=>a.k).join(' ')+' loop.done','the steps are the four acts that pay, and the two ends of the loop');
+ ok(st([],[c('sd:'+D)])==='loop.start story.day','a first story starts the loop: '+st([],[c('sd:'+D)]));
+ ok(st([c('sd:'+(D-1),-1)],[c('ad:3'),c('ad:9')])==='address.first','two new places in one release are one step, and a second act starts nothing');
+ const three=[c('sd:'+(D-9),-9),c('ad:3',-8),c('rd:'+(D-7),-7)];
+ ok(st(three,[c('cl:1:ch:cf:Fear')])==='challenge.level loop.done','the fourth kind finishes the loop');
+ ok(st(three.concat([c('cl:1:ch:cf:Fear',-3)]),[c('sd:'+D)])==='story.day','and it finishes once');
+ ok(st([],three.concat([c('cl:1:ch:cf:Fear',-3)]))==='','a record that arrives with a history counts none of it');
+ ok(st([],three.concat([c('sd:'+D)]))==='story.day','and a step taken today on it is that step and not a start');
+ ok(st([],[])===''&&st(null,null)==='','nothing written is nothing counted');
+ ok(progressSteps([c('sd:'+(D-1),-1)],[c('sd:'+D),c('ad:3'),c('rd:'+D)],NOW).every(k=>PG_STEPS.indexOf(k)>=0&&!/\d|:/.test(k)),'a step is a word off the list, with no day, address or level in it');
+}
 g('POINTS · one point for each of four acts, all worth the same, never taken back, settled on the save');
 /* engine/progress.js, the game design seat's pick of 6 December on the owner's
    delegation. Two sentences: one point for a day with a story, a place
