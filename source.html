@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v764 2a01b3ffb 2026-12-24 09:36"><head><meta charset="utf-8">
+<html lang="en" data-build="v765 ffe8ee0b4 2026-12-24 09:56"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -5205,10 +5205,15 @@ g.stmk-t{pointer-events:bounding-box}
 .bm-spb:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
 .bm-spg{position:absolute;left:50%;top:var(--gy,22px);width:var(--gs);height:var(--gs);transform:translate(-50%,-50%);
  fill:none;stroke:var(--g);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-/* the seats' column between Front and Back (owner ruling 24 December): each name sits on its own leader, beside its disc */
-.bm-spn{display:none}
-.bm-seatp.twin .bm-spn{display:block;position:absolute;left:44px;bottom:25px;white-space:nowrap;
- font-family:var(--sans,'Onest',sans-serif);font-size:12px;line-height:14px;font-weight:var(--w-nav);text-shadow:0 0 3px #0B0D11,0 0 6px #0B0D11}
+/* the seats' pills on the divider between Front and Back (owner ruling 24 December): the disc the canvas draws at the left
+   end, the name, and the load at the lower right */
+.bm-spn,.bm-spv{display:none}
+.bm-seatp.twin .bm-sp,.bm-seatp.twin .bm-spb{width:var(--pw)}
+.bm-seatp.twin .bm-spg{left:20px}
+.bm-seatp.twin .bm-spn{display:block;position:absolute;left:40px;top:7px;white-space:nowrap;
+ font-family:var(--sans,'Onest',sans-serif);font-size:12px;line-height:14px;font-weight:var(--w-nav)}
+.bm-seatp.twin .bm-spv{display:block;position:absolute;right:13px;bottom:5px;font-family:var(--num);font-size:11.5px;line-height:13px;
+ font-weight:600;font-variant-numeric:tabular-nums;color:#EEF1F4}
 .bm-seatp.twin .bm-sp{transition:opacity var(--m-panel) var(--m-ease-open)}
 .bm-seatp.twin .bm-sp.dim{opacity:.35}
 .stmk-ex{display:inline-flex;align-items:center;gap:6px;margin:12px 2px;padding:5px 11px 5px 7px;
@@ -14595,6 +14600,9 @@ html body.tab-energy #bmregs .bm-pt{position:relative;overflow:hidden;border-rad
  box-shadow:0 0 0 1px rgba(30,60,80,.06),0 1.5px 0 rgba(30,60,80,.16),0 3px 6px -2px rgba(30,60,80,.22)}
 html body.tab-energy #bmregs .bm-pt.nc,html body.tab-energy #bmregs .bm-pt.nc:hover{background:rgba(255,255,255,.35);box-shadow:none;color:#8FA3AE}
 html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;bottom:0;height:3px;width:var(--w);background:var(--c);border-radius:0 2px 2px 0;pointer-events:none}
+/* CHANGED 24 December, owner ruling: white and raised (bodymenu3, has a reading) was read as selected. A held part is the
+   ink tile ringed in the blue its region is lit with on the figure */
+html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4.5px #2F8FBF}
 /* the well */
 html body.tab-energy .pm-well .bm-ctl{position:absolute;bottom:20px;z-index:5;height:44px;border:0;border-radius:999px;background:#FFFFFF;color:#1B1714;
  display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font:500 calc(15px * var(--tk))/20px var(--sans,'Onest',sans-serif);cursor:pointer;
@@ -85425,8 +85433,9 @@ function bmStill(dl){
       what let the glow behind him read through him (spec 1A, item 6); round 5 takes it to the comp's twelve percent black.
       His edge is the svg's, in vector, over all of this. */
    /* the Body's own man is 85 percent black (owner approval 22 December); the other doors keep the comp's twelve */
-   /* CHANGED 24 December, owner ruling: side by side the man is a touch lighter than the well, so the body reads first */
-   g.fillStyle=bmTwin()?'rgba(196,214,232,.055)':BM.bar?BMMANB:BMMAN;g.fill(G.body[v]);
+   /* CHANGED 24 December, owner ruling: "make it darker again... I don't want it pitch black". Side by side it is 60 percent
+      black over the well, darker than the well and lighter than the one figure's */
+   g.fillStyle=bmTwin()?'rgba(0,0,0,.6)':BM.bar?BMMANB:BMMAN;g.fill(G.body[v]);
    bmNerves(g,v,dl.nerve,dl.nsat,false);
    G.nerv[v].forEach(function(nn){if(nn.k!=='seat'&&nn.k!=='flow')return;
     var on=(nn.k==='seat'&&!bmTwin()&&typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK&&b.b===nn.seat;}));
@@ -85520,8 +85529,8 @@ function bmDraw(dt){
    /* hoverList is a part's button under the pointer, so a glyph can be
       learned by pointing at it before it is pressed */
    [(BM.hoverList||[]).concat([BM.hoverReg]),sel].forEach(function(list,i){list.forEach(function(r){if(!r||r.v!==v)return;var b=r.box;
-    g.fillStyle=bmRgba(BMC.acc,i?.22:.06);g.fillRect(b[0]+bmVX(v),b[1],b[2]-b[0],b[3]-b[1]);
-    g.strokeStyle=bmRgba(BMC.acc,i?.95:.5);g.lineWidth=px*(i?1.8:1.1);g.strokeRect(b[0]+bmVX(v),b[1],b[2]-b[0],b[3]-b[1]);});});
+    g.fillStyle=bmRgba(BMC.acc,i?.3:.1);g.fillRect(b[0]+bmVX(v),b[1],b[2]-b[0],b[3]-b[1]);
+    g.strokeStyle=bmRgba(BMC.acc,i?1:.85);g.lineWidth=px*(i?2.4:1.4);g.strokeRect(b[0]+bmVX(v),b[1],b[2]-b[0],b[3]-b[1]);});});
    g.restore();});
   /* the flow up the spine under everything a person reads off the figure,
      because it is the channel the rest sits in */
@@ -85719,9 +85728,14 @@ function bmLabels(g,vs){
   /* round 5, the comp's .fl2: 13 on 600, tracked .04em, white at 62 percent, centred over its figure, 38 of 764 down
      (the line's middle), the size taking the rail's +7% (--tk) */
   var tk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tk'))||1;
-  g.textAlign='center';g.font='600 '+(13*tk).toFixed(2)+'px Onest,system-ui,sans-serif';g.fillStyle='rgba(255,255,255,.62)';
+  /* CHANGED 24 December, owner ruling: the side the left menu is on is lit over its figure, so the two read as one */
+  var lit=bmTwin()&&(v?'back':'front')===(BM.face==='back'?'back':'front');
+  g.textAlign='center';g.font='600 '+(13*tk).toFixed(2)+'px Onest,system-ui,sans-serif';
+  g.fillStyle=lit?'#FFFFFF':bmTwin()?'rgba(255,255,255,.45)':'rgba(255,255,255,.62)';
   if('letterSpacing' in g)g.letterSpacing=(.04*13*tk).toFixed(2)+'px';
-  g.fillText(v?'Back':'Front',bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0],Math.round(BM.H*.0497)+(BM.inT||0));
+  var lx=bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0], ly=Math.round(BM.H*.0497)+(BM.inT||0);
+  g.fillText(v?'Back':'Front',lx,ly);
+  if(lit){var lw=g.measureText(v?'Back':'Front').width+4;g.fillStyle=bmRgba(BMC.acc,1);g.fillRect(lx-lw/2,ly+11,lw,3);}
   if('letterSpacing' in g)g.letterSpacing='0px';});}
 /* one line of instruction, in the corner, off the figure */
 /* HS SWEEP: ONLY IN PAINT. The default hint, "Press a region to open it.
@@ -86973,11 +86987,14 @@ function bmSeatPills(r){
   var st=F.filter(function(x){return x.p.k===b.k;})[0]; if(!st)return '';
   var step=bmFlowStep(st.pass), say=st.hot?bmSeatSay(st):'Nothing carrying, '+fmtPct('pass',st.pass)+' of the flow getting through';
   var col=bmRgba(bmMix(bmTone(bmSeatC(b.b),st.pass),[255,255,255],.12),Math.max(.74,bmGlowOf(st.pass).l));
+  /* the load, only where the reading holds one: nothing is printed for none */
+  var load=bmSeatLoad(b.b), full=load>0?' '+load+' percent full: the charge its addresses hold against the most they could.':'';
   return '<div class="bm-sp" role="listitem" data-bmseatp="'+b.k+'" data-state="'+bmGlowKey(st.pass)+'" style="--g:'+col+'">'
    +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(b.nm+', '+step)+'"'
-   +' data-tip="'+esc(u('seat')+' '+say+'.')+'" aria-label="'+esc(b.nm+', '+step+'. '+say)+'">'
+   +' data-tip="'+esc(u('seat')+' '+say+'.'+full)+'" aria-label="'+esc(b.nm+', '+step+'. '+say+(load>0?', '+load+' percent full':''))+'">'
    +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
-   +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(b.nm)+'</span></button></div>';}).join(''):'';
+   +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(b.nm)+'</span>'
+   +(load>0?'<span class="bm-spv" aria-hidden="true">'+load+'%</span>':'')+'</button></div>';}).join(''):'';
  /* compared with what was last written and not with innerHTML, which
     carries the tops bmSeatPos set and so never matches */
  if(BM.seatHtml!==html||!k.firstChild!==!html){k.innerHTML=html;BM.seatHtml=html;BM.seatPK='';BM.focDom=null;
@@ -87003,10 +87020,12 @@ function bmSeatPos(){
  if(key===BM.seatPK)return; BM.seatPK=key;
  k.classList.toggle('off',z); k.classList.toggle('twin',twin);
  if(z)return;
- var Y=bmSeatYs(), fz=twin?bmFitCam(0).z:c.z;
+ /* beside two figures each is a pill centred on the divider, its disc at the left end */
+ var Y=bmSeatYs(), fz=twin?BMPILLR/BMSEATR:c.z, pw=twin?bmPillW():44;
+ k.style.setProperty('--pw',pw+'px');
  k.querySelectorAll('[data-bmseatp]').forEach(function(e){
   var q=Y[e.getAttribute('data-bmseatp')], own=bmW2S(50+(BM.face==='back'?BMOX:0),PMYP[q.k],0);
-  e.style.left=((twin?BM.W/2:own[0])-22).toFixed(2)+'px';e.style.top=(q.at-22).toFixed(2)+'px';
+  e.style.left=((twin?BM.W/2:own[0])-pw/2).toFixed(2)+'px';e.style.top=(q.at-22).toFixed(2)+'px';
   /* beside two figures the disc is drawn where the target is; on one figure the mark stays on its own height */
   e.style.setProperty('--gy',(twin?22:q.y-q.at+22).toFixed(2)+'px');
   e.style.setProperty('--gs',(BMSEATR*1.12*fz).toFixed(2)+'px');});}
@@ -87156,37 +87175,56 @@ function bmDrawTint(g,v){
  g.restore();bmTf(g);}
 /* a leader's draw-on, Root to Crown, once on entering: 40 ms apart, each over --m-open, ease out */
 function bmDrawOn(n){if(bmCalm())return 1;var t=clamp(((BM.ent||0)-n*.04)/.28,0,1);return 1-Math.pow(1-t,3);}
-/* the column: the spine line and its ticks, each seat's glow, its ring and mark, and the two leaders out to the figures */
+/* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". The band fd8d99f92 had down the
+   middle of the well, as it measured there: 8 px of white at 11 percent, 25 px clear of the head and foot of the well.
+   And the seven are pills on it again, each with its load: "we need to see the percent load" */
+var BMPILLR=14, BMPILLH=40;
+function bmPillW(){return Math.min(124,bmBarW()-8);}
+/* a seat's load, whole percent off the reading (seatRows, engine/compute.js): what its addresses hold against the most
+   they could. Null where there is no reading */
+function bmSeatLoad(band){
+ var r=BM.r, s=(r&&!r.unread&&r.seats)?r.seats.filter(function(x){return x.seat===band;})[0]:null;
+ return s?pct('weight',s.weight*10):null;}
+function bmPill(g,x,y,w){var h=BMPILLH/2;g.beginPath();g.arc(x+h,y,h,Math.PI/2,Math.PI*1.5);g.arc(x+w-h,y,h,-Math.PI/2,Math.PI/2);g.closePath();}
+/* the column: the divider, each seat's glow, its pill, ring, load and mark, and the two leaders out to the figures */
 function bmDrawBar(g){
+ var d=BM.dpr, cx=BM.W/2;
+ var page=function(){g.setTransform(d,0,0,d,0,0);};
+ page();g.fillStyle='rgba(255,255,255,.11)';g.fillRect(cx-4,25,8,BM.H-50);
  if(!BM.r||BM.r.unread)return;
  var L=bmSeatCol(); if(!L)return;
- var Y=bmSeatYs(), z=bmFitCam(0).z, px=1/z, cx=BM.W/2, half=bmBarW()/2, flow=!!BM.ov.on.flow, d=BM.dpr;
- var top=Y[L[0].k].at, bot=Y[L[L.length-1].k].at;
- var page=function(){g.setTransform(d,0,0,d,0,0);}, seat=function(m,s){g.setTransform(d*z*s,0,0,d*z*s,d*cx,d*Y[m.k].at);};
+ var Y=bmSeatYs(), z=BMPILLR/BMSEATR, px=1/z, hz=bmFitCam(0).z*.72, half=bmBarW()/2, flow=!!BM.ov.on.flow;
+ var w=bmPillW(), x0=cx-w/2, dx=x0+BMPILLH/2;
+ var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*dx,d*Y[m.k].at);};
  if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
-  seat(m,.72);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
- g.globalAlpha=1;page();g.lineCap='butt';
- g.beginPath();g.moveTo(cx,top);g.lineTo(cx,bot);g.strokeStyle='rgba(206,220,234,'+(.3*bmRest()).toFixed(3)+')';g.lineWidth=1;g.stroke();
- g.beginPath();for(var ty=top+6,n=1;ty<bot;ty+=6,n++){var w=n%5?2.5:5;g.moveTo(cx-w,ty);g.lineTo(cx+w,ty);}
- g.strokeStyle='rgba(206,220,234,'+(.2*bmRest()).toFixed(3)+')';g.lineWidth=1;g.stroke();
+  seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
+ g.globalAlpha=1;
  L.forEach(function(m,i){
   var q=Y[m.k], on=bmDrawOn(L.length-1-i), c=bmMix(bmSeatC(m.b),[255,255,255],.18), own=BM.focK===m.k?BM.focA||0:0;
-  var a=(.44+.54*own)*bmDim(m.k), r=BMSEATR*z+(flow?bmShut(m.pass,true,1):0)+3;
+  var a=(.44+.54*own)*bmDim(m.k);
   [0,1].forEach(function(v){
    var P=BM.pan[v], dir=v?1:-1; if(bmPZoomed(P)||on<=0)return;
-   var at=bmW2S(50+bmVX(v),PMYP[m.k],v), pts=[[cx+dir*r,q.at],[cx+dir*half,at[1]],[at[0]-dir*3.5,at[1]]];
+   var at=bmW2S(50+bmVX(v),PMYP[m.k],v), pts=[[cx+dir*w/2,q.at],[cx+dir*half,at[1]],[at[0]-dir*3.5,at[1]]];
    var len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])+Math.abs(pts[2][0]-pts[1][0]);
    page();g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[2][0],pts[2][1]);
    g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(c,a);g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);});
-  /* the disc: the ring, its shut ring and state mark, exactly as it read on the body. With Flow off, one even look */
+  page();g.globalAlpha=bmDim(m.k);bmPill(g,x0,q.at,w);g.fillStyle='rgba(11,13,18,.9)';g.fill();
+  g.strokeStyle=bmRgba(c,.45+.5*own);g.lineWidth=1;g.stroke();
+  /* the disc: the ring, its shut ring and state mark, as they read on the body. With Flow off, one even look */
   var p=flow?m.pass:.55;
-  seat(m,1);g.globalAlpha=bmDim(m.k);
+  seat(m,z);
   bmSeatRing(g,0,0,p,bmSeatC(m.b),px,BMHOTSEAT===m.k||PMPICK===m.k,flow);
+  /* the load as a bright arc over the state ring, clockwise from the top */
+  var load=bmSeatLoad(m.b);
+  if(load>0){g.beginPath();g.arc(0,0,BMSEATR,-Math.PI/2,-Math.PI/2+BMTAU*load/100);
+   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.78),1);g.lineWidth=3.2*px;g.lineCap='butt';g.stroke();}
   var sb=PMBANDS.filter(function(x){return x.b===m.b;})[0], sf=sb?sonifyPulse('chakra:'+sb.k):0;
   if(sf>0){g.beginPath();g.arc(0,0,BMSEATR+3*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}
-  if(flow)bmStateMark(g,0,BMSEATR+bmMarkRad()*.56*px,m.pass,px,bmTone(bmSeatC(m.b),m.pass));
   g.globalAlpha=1;});
- page();}
+ /* the state marks after every pill, so the next pill down never covers one */
+ if(flow)L.forEach(function(m){seat(m,z);g.globalAlpha=bmDim(m.k);
+  bmStateMark(g,0,BMSEATR+bmMarkRad()*.56*px,m.pass,px,bmTone(bmSeatC(m.b),m.pass));});
+ g.globalAlpha=1;page();}
 /* each seat's point on one figure, at the end of its leader: a small open marker over the channels and under the nodes.
    One each for Crown and Root too: the top of the head and the base of the spine */
 function bmDrawPoints(g,v){
@@ -153579,5 +153617,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011962984"></div>
+<div id="eof" hidden data-len="011965751"></div>
 </body></html>

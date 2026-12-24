@@ -2617,8 +2617,9 @@ function bmStill(dl){
       what let the glow behind him read through him (spec 1A, item 6); round 5 takes it to the comp's twelve percent black.
       His edge is the svg's, in vector, over all of this. */
    /* the Body's own man is 85 percent black (owner approval 22 December); the other doors keep the comp's twelve */
-   /* CHANGED 24 December, owner ruling: side by side the man is a touch lighter than the well, so the body reads first */
-   g.fillStyle=bmTwin()?'rgba(196,214,232,.055)':BM.bar?BMMANB:BMMAN;g.fill(G.body[v]);
+   /* CHANGED 24 December, owner ruling: "make it darker again... I don't want it pitch black". Side by side it is 60 percent
+      black over the well, darker than the well and lighter than the one figure's */
+   g.fillStyle=bmTwin()?'rgba(0,0,0,.6)':BM.bar?BMMANB:BMMAN;g.fill(G.body[v]);
    bmNerves(g,v,dl.nerve,dl.nsat,false);
    G.nerv[v].forEach(function(nn){if(nn.k!=='seat'&&nn.k!=='flow')return;
     var on=(nn.k==='seat'&&!bmTwin()&&typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK&&b.b===nn.seat;}));
@@ -2712,8 +2713,8 @@ function bmDraw(dt){
    /* hoverList is a part's button under the pointer, so a glyph can be
       learned by pointing at it before it is pressed */
    [(BM.hoverList||[]).concat([BM.hoverReg]),sel].forEach(function(list,i){list.forEach(function(r){if(!r||r.v!==v)return;var b=r.box;
-    g.fillStyle=bmRgba(BMC.acc,i?.22:.06);g.fillRect(b[0]+bmVX(v),b[1],b[2]-b[0],b[3]-b[1]);
-    g.strokeStyle=bmRgba(BMC.acc,i?.95:.5);g.lineWidth=px*(i?1.8:1.1);g.strokeRect(b[0]+bmVX(v),b[1],b[2]-b[0],b[3]-b[1]);});});
+    g.fillStyle=bmRgba(BMC.acc,i?.3:.1);g.fillRect(b[0]+bmVX(v),b[1],b[2]-b[0],b[3]-b[1]);
+    g.strokeStyle=bmRgba(BMC.acc,i?1:.85);g.lineWidth=px*(i?2.4:1.4);g.strokeRect(b[0]+bmVX(v),b[1],b[2]-b[0],b[3]-b[1]);});});
    g.restore();});
   /* the flow up the spine under everything a person reads off the figure,
      because it is the channel the rest sits in */
@@ -2911,9 +2912,14 @@ function bmLabels(g,vs){
   /* round 5, the comp's .fl2: 13 on 600, tracked .04em, white at 62 percent, centred over its figure, 38 of 764 down
      (the line's middle), the size taking the rail's +7% (--tk) */
   var tk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tk'))||1;
-  g.textAlign='center';g.font='600 '+(13*tk).toFixed(2)+'px Onest,system-ui,sans-serif';g.fillStyle='rgba(255,255,255,.62)';
+  /* CHANGED 24 December, owner ruling: the side the left menu is on is lit over its figure, so the two read as one */
+  var lit=bmTwin()&&(v?'back':'front')===(BM.face==='back'?'back':'front');
+  g.textAlign='center';g.font='600 '+(13*tk).toFixed(2)+'px Onest,system-ui,sans-serif';
+  g.fillStyle=lit?'#FFFFFF':bmTwin()?'rgba(255,255,255,.45)':'rgba(255,255,255,.62)';
   if('letterSpacing' in g)g.letterSpacing=(.04*13*tk).toFixed(2)+'px';
-  g.fillText(v?'Back':'Front',bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0],Math.round(BM.H*.0497)+(BM.inT||0));
+  var lx=bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0], ly=Math.round(BM.H*.0497)+(BM.inT||0);
+  g.fillText(v?'Back':'Front',lx,ly);
+  if(lit){var lw=g.measureText(v?'Back':'Front').width+4;g.fillStyle=bmRgba(BMC.acc,1);g.fillRect(lx-lw/2,ly+11,lw,3);}
   if('letterSpacing' in g)g.letterSpacing='0px';});}
 /* one line of instruction, in the corner, off the figure */
 /* HS SWEEP: ONLY IN PAINT. The default hint, "Press a region to open it.
@@ -4165,11 +4171,14 @@ function bmSeatPills(r){
   var st=F.filter(function(x){return x.p.k===b.k;})[0]; if(!st)return '';
   var step=bmFlowStep(st.pass), say=st.hot?bmSeatSay(st):'Nothing carrying, '+fmtPct('pass',st.pass)+' of the flow getting through';
   var col=bmRgba(bmMix(bmTone(bmSeatC(b.b),st.pass),[255,255,255],.12),Math.max(.74,bmGlowOf(st.pass).l));
+  /* the load, only where the reading holds one: nothing is printed for none */
+  var load=bmSeatLoad(b.b), full=load>0?' '+load+' percent full: the charge its addresses hold against the most they could.':'';
   return '<div class="bm-sp" role="listitem" data-bmseatp="'+b.k+'" data-state="'+bmGlowKey(st.pass)+'" style="--g:'+col+'">'
    +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(b.nm+', '+step)+'"'
-   +' data-tip="'+esc(u('seat')+' '+say+'.')+'" aria-label="'+esc(b.nm+', '+step+'. '+say)+'">'
+   +' data-tip="'+esc(u('seat')+' '+say+'.'+full)+'" aria-label="'+esc(b.nm+', '+step+'. '+say+(load>0?', '+load+' percent full':''))+'">'
    +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
-   +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(b.nm)+'</span></button></div>';}).join(''):'';
+   +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(b.nm)+'</span>'
+   +(load>0?'<span class="bm-spv" aria-hidden="true">'+load+'%</span>':'')+'</button></div>';}).join(''):'';
  /* compared with what was last written and not with innerHTML, which
     carries the tops bmSeatPos set and so never matches */
  if(BM.seatHtml!==html||!k.firstChild!==!html){k.innerHTML=html;BM.seatHtml=html;BM.seatPK='';BM.focDom=null;
@@ -4195,10 +4204,12 @@ function bmSeatPos(){
  if(key===BM.seatPK)return; BM.seatPK=key;
  k.classList.toggle('off',z); k.classList.toggle('twin',twin);
  if(z)return;
- var Y=bmSeatYs(), fz=twin?bmFitCam(0).z:c.z;
+ /* beside two figures each is a pill centred on the divider, its disc at the left end */
+ var Y=bmSeatYs(), fz=twin?BMPILLR/BMSEATR:c.z, pw=twin?bmPillW():44;
+ k.style.setProperty('--pw',pw+'px');
  k.querySelectorAll('[data-bmseatp]').forEach(function(e){
   var q=Y[e.getAttribute('data-bmseatp')], own=bmW2S(50+(BM.face==='back'?BMOX:0),PMYP[q.k],0);
-  e.style.left=((twin?BM.W/2:own[0])-22).toFixed(2)+'px';e.style.top=(q.at-22).toFixed(2)+'px';
+  e.style.left=((twin?BM.W/2:own[0])-pw/2).toFixed(2)+'px';e.style.top=(q.at-22).toFixed(2)+'px';
   /* beside two figures the disc is drawn where the target is; on one figure the mark stays on its own height */
   e.style.setProperty('--gy',(twin?22:q.y-q.at+22).toFixed(2)+'px');
   e.style.setProperty('--gs',(BMSEATR*1.12*fz).toFixed(2)+'px');});}

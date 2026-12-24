@@ -5205,10 +5205,15 @@ g.stmk-t{pointer-events:bounding-box}
 .bm-spb:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
 .bm-spg{position:absolute;left:50%;top:var(--gy,22px);width:var(--gs);height:var(--gs);transform:translate(-50%,-50%);
  fill:none;stroke:var(--g);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-/* the seats' column between Front and Back (owner ruling 24 December): each name sits on its own leader, beside its disc */
-.bm-spn{display:none}
-.bm-seatp.twin .bm-spn{display:block;position:absolute;left:44px;bottom:25px;white-space:nowrap;
- font-family:var(--sans,'Onest',sans-serif);font-size:12px;line-height:14px;font-weight:var(--w-nav);text-shadow:0 0 3px #0B0D11,0 0 6px #0B0D11}
+/* the seats' pills on the divider between Front and Back (owner ruling 24 December): the disc the canvas draws at the left
+   end, the name, and the load at the lower right */
+.bm-spn,.bm-spv{display:none}
+.bm-seatp.twin .bm-sp,.bm-seatp.twin .bm-spb{width:var(--pw)}
+.bm-seatp.twin .bm-spg{left:20px}
+.bm-seatp.twin .bm-spn{display:block;position:absolute;left:40px;top:7px;white-space:nowrap;
+ font-family:var(--sans,'Onest',sans-serif);font-size:12px;line-height:14px;font-weight:var(--w-nav)}
+.bm-seatp.twin .bm-spv{display:block;position:absolute;right:13px;bottom:5px;font-family:var(--num);font-size:11.5px;line-height:13px;
+ font-weight:600;font-variant-numeric:tabular-nums;color:#EEF1F4}
 .bm-seatp.twin .bm-sp{transition:opacity var(--m-panel) var(--m-ease-open)}
 .bm-seatp.twin .bm-sp.dim{opacity:.35}
 .stmk-ex{display:inline-flex;align-items:center;gap:6px;margin:12px 2px;padding:5px 11px 5px 7px;
@@ -14595,6 +14600,9 @@ html body.tab-energy #bmregs .bm-pt{position:relative;overflow:hidden;border-rad
  box-shadow:0 0 0 1px rgba(30,60,80,.06),0 1.5px 0 rgba(30,60,80,.16),0 3px 6px -2px rgba(30,60,80,.22)}
 html body.tab-energy #bmregs .bm-pt.nc,html body.tab-energy #bmregs .bm-pt.nc:hover{background:rgba(255,255,255,.35);box-shadow:none;color:#8FA3AE}
 html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;bottom:0;height:3px;width:var(--w);background:var(--c);border-radius:0 2px 2px 0;pointer-events:none}
+/* CHANGED 24 December, owner ruling: white and raised (bodymenu3, has a reading) was read as selected. A held part is the
+   ink tile ringed in the blue its region is lit with on the figure */
+html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4.5px #2F8FBF}
 /* the well */
 html body.tab-energy .pm-well .bm-ctl{position:absolute;bottom:20px;z-index:5;height:44px;border:0;border-radius:999px;background:#FFFFFF;color:#1B1714;
  display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font:500 calc(15px * var(--tk))/20px var(--sans,'Onest',sans-serif);cursor:pointer;

@@ -117,37 +117,56 @@ function bmDrawTint(g,v){
  g.restore();bmTf(g);}
 /* a leader's draw-on, Root to Crown, once on entering: 40 ms apart, each over --m-open, ease out */
 function bmDrawOn(n){if(bmCalm())return 1;var t=clamp(((BM.ent||0)-n*.04)/.28,0,1);return 1-Math.pow(1-t,3);}
-/* the column: the spine line and its ticks, each seat's glow, its ring and mark, and the two leaders out to the figures */
+/* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". The band fd8d99f92 had down the
+   middle of the well, as it measured there: 8 px of white at 11 percent, 25 px clear of the head and foot of the well.
+   And the seven are pills on it again, each with its load: "we need to see the percent load" */
+var BMPILLR=14, BMPILLH=40;
+function bmPillW(){return Math.min(124,bmBarW()-8);}
+/* a seat's load, whole percent off the reading (seatRows, engine/compute.js): what its addresses hold against the most
+   they could. Null where there is no reading */
+function bmSeatLoad(band){
+ var r=BM.r, s=(r&&!r.unread&&r.seats)?r.seats.filter(function(x){return x.seat===band;})[0]:null;
+ return s?pct('weight',s.weight*10):null;}
+function bmPill(g,x,y,w){var h=BMPILLH/2;g.beginPath();g.arc(x+h,y,h,Math.PI/2,Math.PI*1.5);g.arc(x+w-h,y,h,-Math.PI/2,Math.PI/2);g.closePath();}
+/* the column: the divider, each seat's glow, its pill, ring, load and mark, and the two leaders out to the figures */
 function bmDrawBar(g){
+ var d=BM.dpr, cx=BM.W/2;
+ var page=function(){g.setTransform(d,0,0,d,0,0);};
+ page();g.fillStyle='rgba(255,255,255,.11)';g.fillRect(cx-4,25,8,BM.H-50);
  if(!BM.r||BM.r.unread)return;
  var L=bmSeatCol(); if(!L)return;
- var Y=bmSeatYs(), z=bmFitCam(0).z, px=1/z, cx=BM.W/2, half=bmBarW()/2, flow=!!BM.ov.on.flow, d=BM.dpr;
- var top=Y[L[0].k].at, bot=Y[L[L.length-1].k].at;
- var page=function(){g.setTransform(d,0,0,d,0,0);}, seat=function(m,s){g.setTransform(d*z*s,0,0,d*z*s,d*cx,d*Y[m.k].at);};
+ var Y=bmSeatYs(), z=BMPILLR/BMSEATR, px=1/z, hz=bmFitCam(0).z*.72, half=bmBarW()/2, flow=!!BM.ov.on.flow;
+ var w=bmPillW(), x0=cx-w/2, dx=x0+BMPILLH/2;
+ var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*dx,d*Y[m.k].at);};
  if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
-  seat(m,.72);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
- g.globalAlpha=1;page();g.lineCap='butt';
- g.beginPath();g.moveTo(cx,top);g.lineTo(cx,bot);g.strokeStyle='rgba(206,220,234,'+(.3*bmRest()).toFixed(3)+')';g.lineWidth=1;g.stroke();
- g.beginPath();for(var ty=top+6,n=1;ty<bot;ty+=6,n++){var w=n%5?2.5:5;g.moveTo(cx-w,ty);g.lineTo(cx+w,ty);}
- g.strokeStyle='rgba(206,220,234,'+(.2*bmRest()).toFixed(3)+')';g.lineWidth=1;g.stroke();
+  seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
+ g.globalAlpha=1;
  L.forEach(function(m,i){
   var q=Y[m.k], on=bmDrawOn(L.length-1-i), c=bmMix(bmSeatC(m.b),[255,255,255],.18), own=BM.focK===m.k?BM.focA||0:0;
-  var a=(.44+.54*own)*bmDim(m.k), r=BMSEATR*z+(flow?bmShut(m.pass,true,1):0)+3;
+  var a=(.44+.54*own)*bmDim(m.k);
   [0,1].forEach(function(v){
    var P=BM.pan[v], dir=v?1:-1; if(bmPZoomed(P)||on<=0)return;
-   var at=bmW2S(50+bmVX(v),PMYP[m.k],v), pts=[[cx+dir*r,q.at],[cx+dir*half,at[1]],[at[0]-dir*3.5,at[1]]];
+   var at=bmW2S(50+bmVX(v),PMYP[m.k],v), pts=[[cx+dir*w/2,q.at],[cx+dir*half,at[1]],[at[0]-dir*3.5,at[1]]];
    var len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])+Math.abs(pts[2][0]-pts[1][0]);
    page();g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[2][0],pts[2][1]);
    g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(c,a);g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);});
-  /* the disc: the ring, its shut ring and state mark, exactly as it read on the body. With Flow off, one even look */
+  page();g.globalAlpha=bmDim(m.k);bmPill(g,x0,q.at,w);g.fillStyle='rgba(11,13,18,.9)';g.fill();
+  g.strokeStyle=bmRgba(c,.45+.5*own);g.lineWidth=1;g.stroke();
+  /* the disc: the ring, its shut ring and state mark, as they read on the body. With Flow off, one even look */
   var p=flow?m.pass:.55;
-  seat(m,1);g.globalAlpha=bmDim(m.k);
+  seat(m,z);
   bmSeatRing(g,0,0,p,bmSeatC(m.b),px,BMHOTSEAT===m.k||PMPICK===m.k,flow);
+  /* the load as a bright arc over the state ring, clockwise from the top */
+  var load=bmSeatLoad(m.b);
+  if(load>0){g.beginPath();g.arc(0,0,BMSEATR,-Math.PI/2,-Math.PI/2+BMTAU*load/100);
+   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.78),1);g.lineWidth=3.2*px;g.lineCap='butt';g.stroke();}
   var sb=PMBANDS.filter(function(x){return x.b===m.b;})[0], sf=sb?sonifyPulse('chakra:'+sb.k):0;
   if(sf>0){g.beginPath();g.arc(0,0,BMSEATR+3*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}
-  if(flow)bmStateMark(g,0,BMSEATR+bmMarkRad()*.56*px,m.pass,px,bmTone(bmSeatC(m.b),m.pass));
   g.globalAlpha=1;});
- page();}
+ /* the state marks after every pill, so the next pill down never covers one */
+ if(flow)L.forEach(function(m){seat(m,z);g.globalAlpha=bmDim(m.k);
+  bmStateMark(g,0,BMSEATR+bmMarkRad()*.56*px,m.pass,px,bmTone(bmSeatC(m.b),m.pass));});
+ g.globalAlpha=1;page();}
 /* each seat's point on one figure, at the end of its leader: a small open marker over the channels and under the nodes.
    One each for Crown and Root too: the top of the head and the base of the spine */
 function bmDrawPoints(g,v){
