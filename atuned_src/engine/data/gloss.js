@@ -181,6 +181,7 @@ var UNPACK_BASE={
  'avatar point third eye':'Third eye is about perception.',
  'avatar point crown':'Crown is about your connection.',
  'harmonic':'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
+ 'harmonic speakers':'Headphones give each ear its own tone, four beats a second apart, and speakers mix the two into a throb, so lit means the tone is steadied for speakers and unlit means it is split for headphones.',
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each
     carry their meaning here and nowhere on the screen. */

@@ -240,44 +240,41 @@ function insHarmWeighField(sc,r){
    voicing the presses use (sfxBloom, ui/sound.js): swell, strum, two ears 4 Hz
    apart, one echo, soft 2nd and 3rd harmonic. The hertz are sonifyScope's, the
    same carriers the pill's label counts, and nothing here invents a pitch.
-   A bloom is finite, so while Listen is on the chord is struck again as the
-   last one comes to the end of its hold. A new selection strikes at once and
-   the old chord fades under it on a ~120 ms curve (INSH_XFADE), and a stop is
-   the same curve to zero, so nothing is cut. The hover plays nothing: only a
-   press or Listen sounds a register. INSH.voices keeps one record per tone so
-   insHarmState still names what sounds. */
-var INSH_HOLD=2400, INSH_XFADE=0.04, INSH_STOP_TAU=0.05;
+   OVERRIDDEN IN PART, 24 December: the chord is held and not struck again.
+   A bloom is finite, so Listen used to strike it over on a timer, and the
+   owner heard the seam: "the tone seems to pulse". THE HELD TONE, ui/sound.js,
+   has the measurement and what replaced it. A new selection brings its notes
+   up while the old ones go down (INSH_XFADE), and a stop is the same kind of
+   curve to zero (INSH_STOP_TAU), so nothing is cut. The hover plays nothing:
+   only a press or Listen sounds a register. INSH.voices keeps one record per
+   tone of the scope so insHarmState still names what is picked, and by is the
+   note that stands for it when two were too close to hear apart. */
+var INSH_XFADE=0.16, INSH_STOP_TAU=0.18;
 function insBloomRow(sc){
  var row=sfxBloomRow({members:sc.carriers.map(function(c){return {hz:c.hz,w:c.w};})});
  if(!row)return null;
- var hold=function(p){return Object.assign({},p,{h:INSH_HOLD});};
- row.parts=row.parts.map(hold); row.partsR=row.partsR.map(hold);
+ var h=sfxHeldNotes(row.notes); row.held=h.notes; row.by=h.by;
  return row;}
 function insBloomStrike(ac,fade){
- var sc=INSH.scope; if(!sc||!INSH.on||!INSH.master)return;
+ var sc=INSH.scope; if(!sc||!INSH.on||!INSH.master)return null;
  var row=insBloomRow(sc);
- if(!row)return;
+ if(!row)return null;
  /* out is the hum's own master, which feeds the person's volume and Source
     AI's duck (insHarmDuck) and then sndOut, so Listen follows both as it
-    always did. The master's reverb send is closed: the bloom brings its own echo. */
+    always did. The master's reverb send is closed: a held tone takes none. */
  if(INSH.wet)insHarmRamp(INSH.wet.gain,ac,0,0.001);
- var end=sfxBloom(ac,INSH.master,row,ac.currentTime+0.005,1,fade);
- INSH.struck={path:'bloom',hz:row.hz.slice(),at:Date.now()}; INSH.strikes=(INSH.strikes||0)+1;
- clearTimeout(INSH.loop);
- var next=BLOOM_ATTACK+BLOOM_STRUM*(row.notes.length-1)+INSH_HOLD;
- INSH.loop=setTimeout(function(){ INSH.loop=null;
-  if(INSH.on&&INSH.scope===sc&&!insHarmGate()){ var a=sfxCtx(); if(a)insBloomStrike(a,INSH_XFADE); } },next);
- if(typeof sfxNapLater==='function')sfxNapLater(Math.max(0,(end-ac.currentTime))*1000+20000);}
+ sfxBloom(ac,INSH.master,row,ac.currentTime+0.005,1,fade);
+ INSH.struck={path:'held',hz:row.hz.slice(),at:Date.now()}; INSH.strikes=(INSH.strikes||0)+1;
+ return row;}
 function insBloomSet(ac,sc){
- INSH.voices=sc.carriers.map(function(c){return {hz:c.hz,o:{frequency:{value:Math.fround(c.hz)}}};});
- insBloomStrike(ac,INSH_XFADE);}
+ var row=insBloomStrike(ac,INSH_XFADE), by=row?row.by:{};
+ INSH.voices=sc.carriers.map(function(c){return {hz:c.hz,by:by[c.hz]||null,o:{frequency:{value:Math.fround(c.hz)}}};});}
 function insBloomStop(){
- clearTimeout(INSH.loop); INSH.loop=null;
- var ac=INSH.ac||(typeof BED_AC!=='undefined'?BED_AC:null), had=false;
- try{ SFX_BLOOM_LIVE.forEach(function(e){ if(ac&&e.ac===ac&&e.end>ac.currentTime){ had=true;
-   e.g.forEach(function(g){ insHarmRamp(g.gain,ac,0,INSH_STOP_TAU); }); }}); }catch(e){}
- if(had)SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){return e.ac!==ac;});
-}
+ var ac=INSH.ac||(typeof BED_AC!=='undefined'?BED_AC:null);
+ SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){
+  if(!ac||e.ac!==ac)return true;
+  if(e.end>ac.currentTime)sfxBloomLet(e,INSH_STOP_TAU);
+  return false;});}
 function insHarmQuiet(){
  var ac=INSH.ac;
  insBloomStop();
@@ -375,7 +372,8 @@ function insHarmState(){
   :INSH.why?'silent':!want?'silent':(ctx==='running'&&hz.length)?'playing':'waiting';
  return {audio:audio, why:INSH.why, iso:INSH.iso, key:INSH.scope?INSH.scope.key:'', kind:INSH.scope?INSH.scope.kind:'',
   scopeWhy:INSH.scope?INSH.scope.why:'', hz:hz, voices:INSH.voices.length, retiring:INSH.retiring.length,
-  ducked:INSH.ducked, ctx:ctx, level:INSH_LEVEL, shared:!!ac&&ac===BED_AC};}
+  sounding:INSH.voices.map(function(v){return v.by;}).filter(function(h,i,a){return h&&a.indexOf(h)===i;}),
+  speakers:sndSpk(ac), ducked:INSH.ducked, ctx:ctx, level:INSH_LEVEL, shared:!!ac&&ac===BED_AC};}
 /* ============================================================
    THE HARMONIC BUTTON, 5 December. #insharm, in the Insight header
    (shell/body.html), in place of the idle wave. His words, the button first:
@@ -512,7 +510,38 @@ function insHarmPaint(){
   try{var rp=document.getElementById('rpanel'), pl=rp&&rp.getBoundingClientRect(), pb=pl&&pl.width?b.getBoundingClientRect():null;
    if(pb&&pb.width)rp.style.setProperty('--hzx',(pl.right-1.5-(pb.left+pb.right)/2).toFixed(1)+'px');}catch(e){}}
  var say=typeof unpackOf==='function'?unpackOf('harmonic'):'';
- if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);}
+ if(say&&b.getAttribute('data-tip')!==say)b.setAttribute('data-tip',say);
+ insSpkPaint();}
+/* THE SPEAKER RING, 24 December (HEADPHONES OR SPEAKERS, ui/sound.js, has the
+   why). It stands left of the Listen pill and is there only while Listen is
+   on, so a page at rest is as it was. The ring is lit when the tone is set
+   for speakers. On an output with one channel it is lit and stays lit,
+   because there is nothing to choose. Its look is here and not in head.html
+   so the control is one file. */
+var INSH_SPK_CSS='#rpanel #inspk{display:none}'
+ +'body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics) #rpanel #inspk[data-on]{display:flex;align-items:center;justify-content:center;grid-row:1;grid-column:1;justify-self:end;align-self:end;position:sticky;top:16px;z-index:4;'
+ +'width:44px;height:44px;min-width:44px;margin:0;padding:0;box-sizing:border-box;border:7px solid transparent;border-radius:50%;background:none;background-clip:padding-box;cursor:pointer;'
+ +'color:var(--hzd,#57504A);box-shadow:none}'
+ /* on a phone the header's rings stand on their own at its right end, 48 apart, so this one takes the next place left */
+ +'@media (max-width:900px){body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics) #rpanel .lsec-bd>#inspk[data-on]{position:absolute;top:4px;right:102px}}'
+ +'#rpanel #inspk svg{width:30px;height:30px;flex:none;display:block;overflow:visible}'
+ +'#rpanel #inspk .isp-r{fill:none;stroke:currentColor;stroke-width:1;opacity:.38}'
+ +'#rpanel #inspk .isp-g{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}'
+ +'#rpanel #inspk[aria-pressed=true] .isp-r{opacity:1;stroke-width:1.8}'
+ +'#rpanel #inspk:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}';
+function insSpkPaint(){
+ var k=document.getElementById('inspk'); if(!k)return;
+ if(!document.getElementById('inspk-css')){var st=document.createElement('style'); st.id='inspk-css'; st.textContent=INSH_SPK_CSS; document.head.appendChild(st);}
+ if(INSH.on)k.setAttribute('data-on','1'); else k.removeAttribute('data-on');
+ k.setAttribute('aria-pressed',sndSpk(INSH.ac)?'true':'false');
+ var say=typeof unpackOf==='function'?unpackOf('harmonic speakers'):'';
+ if(say&&k.getAttribute('data-tip')!==say)k.setAttribute('data-tip',say);}
+function insSpkPress(){
+ if(sndOneEar(INSH.ac)){ status('This device plays one channel, so the tone is already set for speakers.'); return; }
+ var on=!sndSpk(INSH.ac), kept=sndSpkSet(on);
+ insSpkPaint();
+ if(!kept)status('That could not be saved in this browser.','fail');
+ else status(on?'The tone is set for speakers.':'The tone is set for headphones.');}
 /* the state moves on curves and on a timer, so a paint waits a frame and is
    asked for once however many times apply runs inside it */
 function insHarmPaintLater(){
@@ -548,7 +577,8 @@ function insHarmTurn(on){
  INSH.on=!!on; INSH.iso=!!(on&&INSH.latest.sel);
  if(INSH.on){
   if(!INSH.seen){ INSH.seen=true; if(!INSH.latest.r&&typeof computeSeen==='function'){ try{ INSH.latest={sel:null,r:computeSeen()}; }catch(e){} } }
-  if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);}
+  if(INSH.timer===null)INSH.timer=setInterval(insHarmTick,INSH_SYNC_MS);
+  sndLook().then(insSpkPaint);}
  insHarmApply();
  insHarmPaint();
  return insHarmState();}
@@ -568,6 +598,7 @@ function insHarmPress(){
 try{
  document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest&&e.target.closest('#insharm');
-  if(b)insHarmPress();});
+  if(b)insHarmPress();
+  else if(e.target&&e.target.closest&&e.target.closest('#inspk'))insSpkPress();});
  insHarmPaint();
 }catch(e){}
