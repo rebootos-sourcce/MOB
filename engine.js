@@ -52809,11 +52809,15 @@ var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PH
 /* an offer is not made again until the person's own next day AND this long
    after the last one, so five to midnight and five past are one evening */
 var THR_GAP_MS=6*36e5;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms}}}.
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d,k,w,s}], offered:'yyyy-mm-dd'|'', at:ms}}}.
    offered is the PERSON'S OWN date the last offer was said, at the moment it
    was said. n is when they said not now to that row, d when they said drop
    it; both are dates and not states, because whether a row is quiet is worked
    out (thrQuiet): a row said again after its n or d is a row they raised.
+   k is how it was said and w the role it was about, each one word off a closed
+   list, and s the time stamp of the journal entry it was told in, which is that
+   entry's identity. A release names the same stamp on its receipt, so whether a
+   thread has been released is read off the receipts and never kept here.
    Anything that is not that shape reads as empty rather than trusted. A list
    from before 24 December has no `at` and one `no` for the whole profile, and
    thrState reads both: nothing is rewritten until the next write. */
@@ -52880,7 +52884,23 @@ function thrFromSpot(sp){
   w=w.replace(/^i\s+(?:just\s+|then\s+)?/,'');
   return w?'the part where you '+w:'';}
  return '';}
-/* THE WRITE. items is [{p,a,loss}], newest first as the caller sees them. Rows
+/* HOW IT WAS SAID, a closed list: who and did are srcSpot's, hard, past and
+   shrug are the pluck's (engine/pluck.js). The role is one of the words
+   srcSpot listens for, so a name can never be one. */
+var THR_HOW=['who','did','hard','past','shrug'];
+function thrRole(sp){
+ var w=String(sp&&sp.kind==='who'&&sp.words||'').toLowerCase().trim().split(/\s+/).pop();
+ return SRC_SPOT_WHO.indexOf(w)>=0?w:'';}
+/* what a row may take of k, w and s, and the names of the ones refused. The
+   thread is still kept: one bad field is not a reason to forget where a person
+   was, and the caller is told which. */
+function thrExtra(it,left){
+ var o={};
+ if(it.k!=null&&it.k!==''){if(THR_HOW.indexOf(it.k)>=0)o.k=it.k; else left.push('k');}
+ if(it.w!=null&&it.w!==''){if(SRC_SPOT_WHO.indexOf(it.w)>=0)o.w=it.w; else left.push('w');}
+ if(it.s!=null&&it.s!==''){if(capIso(it.s))o.s=it.s; else left.push('s');}
+ return o;}
+/* THE WRITE. items is [{p,a,loss,k,w,s}], newest first as the caller sees them. Rows
    past three in one turn are dropped, a phrase already in the ledger moves to
    the front with the new angle and the new time, expired rows go, and the
    whole is cut to twelve. o.own false is a worked example: nothing is
@@ -52889,7 +52909,7 @@ function thrRecord(pid,items,o){
  o=o||{};
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone=[];
+ var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone=[], left=[];
  (Array.isArray(items)?items:[]).forEach(function(it){
   if(take.length>=THR_TURN||!it)return;
   var id=typeof it.id==='string'?it.id.replace(/[^a-z0-9]/gi,'').slice(0,24):'';
@@ -52911,6 +52931,10 @@ function thrRecord(pid,items,o){
   seen[k]=1; if(found)gone.push(found);
   var row=Object.assign({},found||{},{p:p,t:now,a:String(it.a||(id&&found&&found.a)||'').slice(0,16),open:it.open!==false,loss:!!it.loss||!!(found&&found.loss)});
   if(id)row.id=id;
+  /* how a story was opened and who it was about are said once, at its start */
+  var ex=thrExtra(it,left);
+  if(!row.k){if(ex.k)row.k=ex.k; if(ex.w)row.w=ex.w;}
+  if(ex.s)row.s=ex.s;
   take.push(row);});
  if(!take.length)return {ok:false,err:'Nothing'};
  /* the only row that goes is the one just rewritten, and a loss flag once set
@@ -52919,7 +52943,7 @@ function thrRecord(pid,items,o){
  s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
  s.rows=take.concat(kept).slice(0,THR_MAX);
  all.by[pid]=s;
- var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length}:w;}
+ var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length,left:left}:w;}
 /* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3). The ledger took a
    phrase from whoever was named in the turn, so a story that went boss, then
    husband, then dad became three threads, and each later offer picked up one
@@ -53014,6 +53038,13 @@ function thrRest(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'n'):{ok:fa
 function thrDecline(pid,now,own,ref,off){return thrMark(pid,ref,now,own,'n',function(s,n){thrSpend(s,n,off);});}
 /* DROP IT, for one row, with no end date. Only the person can pick it up. */
 function thrDrop(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'d'):{ok:false,err:'Nothing'};}
+/* THE STORY A THREAD WAS TOLD IN, written when that story is kept and not
+   before: ids are the rows this talk opened, iso the entry's own stamp. */
+function thrStory(pid,ids,iso,own){
+ if(!Array.isArray(ids)||!ids.length)return {ok:false,err:'Nothing'};
+ if(!capIso(iso))return {ok:false,err:'NotADate'};
+ var n=0,w=thrTouch(pid,{own:own},function(s){s.rows.forEach(function(r){if(r.id&&ids.indexOf(r.id)>=0){r.s=iso; n++;}});});
+ return w.ok?{ok:true,rows:n}:w;}
 /* a yes: the row is said again, so it is the freshest and keeps its angle. It
    spends the day and no more: a person who said yes today may be offered the
    next thread tomorrow. */
@@ -53053,7 +53084,7 @@ function thrWhere(pid,now){
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported
