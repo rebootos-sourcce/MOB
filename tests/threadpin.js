@@ -89,6 +89,37 @@ const g = t => console.log('\n=== ' + t + ' ===');
   ok(s.brief && /Earlier in this story/.test(s.brief) && s.brief.indexOf('My boss cut me off again') >= 0, 'the person brief carries them');
   ok(s.brief && s.brief.length <= 1200, 'inside the 1200 character cap: ' + (s.brief || '').length);
 
+  g('QUIET · a no and a drop it, read as the turn lands, 24 December');
+  const q = await p.evaluate(() => {
+    const who = { names: [], emails: [], ids: [] }, out = {}, now = Date.now(), DAYMS = 864e5;
+    const at = d => { const o = thrOffer(CURP.id, now + d * DAYMS, { off: -new Date().getTimezoneOffset() }); return o && o.row.p; };
+    const start = () => { thrForget(CURP.id); ST_TEXT = ''; srcFresh(); };
+    const say = (t, conv) => { srcTurnCommit(t); srcThrRecord(conv || t, t, 'moment', who); };
+    const offer = () => { SRC_THR.awaiting = SRC_THR.pending = { pid: CURP.id, row: thrLive(CURP.id, now)[0], say: 'x' }; };
+    start(); thrRecord(CURP.id, [{ p: 'the sister thing' }], { now: now - 9000, own: true }); thrRecord(CURP.id, [{ p: 'the boss thing', id: 'tq1' }], { now: now - 5000, own: true });
+    offer(); srcTurnCommit('Not now.');
+    out.no = [at(2), at(8)]; out.noRows = thrLive(CURP.id, now).length;
+    start(); say('My boss cut me off again in front of everyone.');
+    out.pinned = thrLive(CURP.id, now).map(x => x.p);
+    say('Drop it.', 'My boss cut me off again in front of everyone. Drop it.');
+    say('I went to the shops and then I came home.', 'My boss cut me off again in front of everyone. Drop it. I went to the shops and then I came home.');
+    out.drop = [thrLive(CURP.id, now).map(x => x.p), at(2)];
+    say('So my boss called me again last night.');
+    out.raised = thrLive(CURP.id, now).map(x => x.p);
+    start(); thrRecord(CURP.id, [{ p: 'the boss thing', id: 'tq2' }], { now: now - 5000, own: true });
+    offer(); srcTurnCommit('The bus was late today.'); srcTurnCommit('no');
+    out.late = thrLive(CURP.id, now).some(x => x.n);
+    start(); thrRecord(CURP.id, [{ p: 'the boss thing', id: 'tq3' }], { now: now - 5000, own: true });
+    offer(); const was = STORE.set, line = document.getElementById('status');
+    line.textContent = ''; STORE.set = (k, v) => { if (k === THR_KEY) throw new Error('QuotaExceededError'); return was(k, v); };
+    srcTurnCommit('no'); out.told = line.textContent; STORE.set = was;
+    start(); return out; });
+  ok(q.no[0] === 'the sister thing' && q.no[1] === 'the boss thing' && q.noRows === 2, 'not now rests the thread that was offered for seven days and leaves the other: ' + JSON.stringify(q.no));
+  ok(q.pinned.length === 1 && q.drop[0].length === 0 && q.drop[1] === null, 'drop it mid talk drops that thread, and the next turn does not open it again from the words before: ' + JSON.stringify([q.pinned, q.drop]));
+  ok(q.raised.length === 1 && q.raised[0] === 'the boss thing', 'the person raising it does: ' + JSON.stringify(q.raised));
+  ok(q.late === false, 'a no to a later question is not a no to the offer');
+  ok(/^Not saved\./.test(q.told), 'a no the browser refuses to keep is said on screen: ' + JSON.stringify(q.told));
+
   ok(!errs.length, 'no page errors: ' + errs.join(' | '));
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
