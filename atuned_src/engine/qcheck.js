@@ -1058,7 +1058,12 @@ function srcVetLineAt(line,ctx){
  if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
  if(pat.indexOf('hit you')>=0&&!qcFind(nb.replace(QC_HIT_IDIOM,' '),['hit you']).length)
   pat=pat.filter(function(w){return w!=='hit you';});
- add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
+ /* 24 December: what his newest turn asks of a reply, engine/srclucid.js. It
+    is read under the two rules it is a case of, a claim about him and a claim
+    about CQ, so no door reads a rule the others do not have */
+ var lu=kind==='friend'&&ctx.last?lucHold(bare,ctx):null;
+ if(lu&&lu.n===11){var c11=checks.filter(function(c){return c.n===11;})[0]; c11.ok=false; c11.why=(c11.why?c11.why+'; ':'')+lu.why;}
+ add(17,SRC_LINE_RULE[17],!pat.length&&!(lu&&lu.n===17),lu&&lu.n===17?lu.why:'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
  var fails=keep.filter(function(c){return !c.ok;});
