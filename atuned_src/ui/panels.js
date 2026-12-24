@@ -1708,6 +1708,10 @@ function bootUniT(fade){
    does it here too, rather than hand her back blind and hope something
    else mounts her a moment later. */
 function uniHandBack(){
+ /* set whichever page the app opened on, 24 December: a person with no
+    reading who opened on another page and then went to Story met the same
+    empty hole, because only a boot that ended over Story said she stays */
+ if(typeof ST_HELLO_ON!=='undefined')ST_HELLO_ON=true;
  var un=(typeof S!=='undefined'&&S&&typeof TAB!=='undefined'&&S.tab===TAB.STORY)?document.getElementById('stuni'):null;
  if(un&&typeof uniMount==='function'){
   /* AND THE NEXT RENDER MUST AGREE SHE STAYS, 3 December, a real bug his
@@ -1721,10 +1725,9 @@ function uniHandBack(){
      render after this hand-back (a tab change, a Dashboard press, typing
      a letter) read the gate as false and parked her again, undoing this.
      ST_HELLO_ON is the one of the three that never turns itself off once
-     set (stUniSync's own note), so setting it here, the same thing stMic
+     set (stUniSync's own note), so setting it above, the same thing stMic
      already does on its own press, makes this hand-back agree with every
      render after it instead of fighting the next one. */
-  if(typeof ST_HELLO_ON!=='undefined')ST_HELLO_ON=true;
   uniMount(un);
   try{if(typeof uniApply==='function'&&typeof ST_PARSED!=='undefined')uniApply(ST_PARSED);}catch(e){}
  } else if(typeof uniPark==='function')uniPark();}
@@ -1747,9 +1750,27 @@ function bootUniEnd(){
    face goes home through uniHandBack, the one route home, and the flight
    layer, now empty, is removed. Called from the sheet's own clear() as well,
    because a dropped animationend must still land her. */
+/* THE FACE GOES HOME WHEN THE INTRO NEVER PLAYED, 24 December. A tester on a
+   Mac: "the CQ ring loaded really slow, that they actually thought it was
+   broken." Measured: it was not slow, it never came. Everything above lands
+   her only from an intro that was mounted, and there are four starts with
+   none: a start up that ran past 5.5 seconds of the overture (a slow
+   connection, a slow machine), reduced motion, a sheet already gone, and a
+   press made while the file was still arriving. On each of those a person
+   with no reading yet got a Story page with an empty hole where the ring
+   stands, and it stayed empty until something unrelated drew the page.
+   So each goes home here, by the same one route, once. It waits for data-boot
+   because reduced motion clears the sheet before the opening surface has been
+   drawn, and there is no Story page to hand her to until it has. */
+var BOOT_UNI_HOME=false;
+function bootUniHome(){
+ if(BOOT_UNI_HOME||document.documentElement.getAttribute('data-boot')!=='ok')return;
+ BOOT_UNI_HOME=true;
+ try{uniHandBack();}catch(e){}}
 function bootUniLand(){
  try{if(window.SrcFace&&typeof window.SrcFace.intro==='function')window.SrcFace.intro(null);}catch(e){}
- var st=BOOT_UNI_STATE; if(!st||st.landed)return; st.landed=true;
+ var st=BOOT_UNI_STATE; if(!st){bootUniHome();return;}
+ if(st.landed)return; st.landed=true; BOOT_UNI_HOME=true;
  try{uniHandBack();}catch(e){}
  try{if(st.flyAnim)st.flyAnim.cancel();}catch(e){}
  try{if(st.fly&&st.fly.parentNode)st.fly.parentNode.removeChild(st.fly);}catch(e){}
@@ -1920,11 +1941,11 @@ function bootUniFly(st,host,t,fade){
    then 993 two frames later), its state never done. It stops now on a clock
    that cannot be read, as well as at its own end. */
 function bootUni(){
- try{if((typeof matchMedia==='function')&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;}catch(e){}
- var el=document.getElementById('boot'); if(!el)return;
+ try{if((typeof matchMedia==='function')&&matchMedia('(prefers-reduced-motion:reduce)').matches){bootUniHome();return;}}catch(e){}
+ var el=document.getElementById('boot'); if(!el){bootUniHome();return;}
  var fade=null;
  try{fade=el.getAnimations().filter(function(a){return a.animationName==='bootOut';})[0];}catch(e){}
- if(!fade)return;
+ if(!fade){bootUniHome();return;}
  var host=document.getElementById('bootuni');
  if(!host||typeof window.Uni==='undefined'||typeof uniMount!=='function')return;
  /* A START UP THAT RAN PAST MOST OF THE OVERTURE. shell/body.html then plays
@@ -1932,7 +1953,7 @@ function bootUni(){
     figure, already at its end, is what stands, as it did before Uni */
  var t0=null;
  try{var ct=fade.currentTime, d0=fade.effect.getComputedTiming().delay; if(ct!=null)t0=(ct-d0)/1000+6.76;}catch(e){}
- if(t0!=null&&t0>5.5)return;
+ if(t0!=null&&t0>5.5){bootUniHome();return;}
  var face=!!(window.SrcFace&&typeof window.SrcFace.intro==='function');
  el.classList.add('bx-uni');
  /* the class moves the fade's delay; read it back now, so the floor that
