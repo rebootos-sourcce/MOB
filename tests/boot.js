@@ -133,85 +133,33 @@ const read=p=>p.evaluate(()=>{const a=document.querySelector('[role=alert]');
   tabs:document.querySelectorAll('#tabbar [data-tabk]').length,
   def:typeof TABDEF!=='undefined'?TABDEF.length:-1};});
 
-/* SECTION 4's TOOLS. The sheet's fade is read off its own bootOut animation,
-   never typed here, and every press is placed and judged on the page's own
-   clock: a window listener records each press's timeStamp, the moment the
-   person pressed, which is the only time that says what was on screen. It is
-   registered after the page's own, so it sees a press the boot stopped. */
+/* SECTION 4's TOOLS. CHANGED 22 December, owner ruling: intro M. The sheet is
+   the intro's (shell/body.html, ui/intro.js): it no longer leaves on a CSS
+   clock, so these read its state off window.ATU_INTRO instead of a fade. A
+   window listener records each press that gets past the sheet's own trap. */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-/* The native fade's own start, not the pseudo-element's opening beat.
-   Chromium can materialize bootIn on a later frame (run 46356795290:
-   bootOut 186ms, bootIn 220ms). Record the real start immediately before
-   the page pauses that exact animation. This is test-only instrumentation:
-   invoke the native pause unchanged; never set a clock or synthesize a
-   timestamp. The held-start receipt is required before boot is ready.
-   Once ready, wait for the resumed animation's own nonpending start. */
-const TRACE_FADE_PAUSE=()=>{
- const starts=new WeakMap(), nativePause=Animation.prototype.pause;
- Object.defineProperty(window,'__bootFadePauseStarts',{value:starts});
- Animation.prototype.pause=function(...args){
-  const s=this.startTime, target=this.effect&&this.effect.target;
-  const result=Reflect.apply(nativePause,this,args);
-  if(this.animationName==='bootOut'&&target&&target.id==='boot'&&
-     Number.isFinite(s)&&!starts.has(this))starts.set(this,s);
-  return result;
- };
-};
-const FADE=()=>{const e=document.getElementById('boot'); if(!e)return null;
- const a=e.getAnimations().find(x=>x.animationName==='bootOut');
- if(!a)return null;
- const held=window.__bootFadePauseStarts&&window.__bootFadePauseStarts.get(a);
- const booted=document.documentElement.getAttribute('data-boot')==='ok';
- const own=!a.pending&&Number.isFinite(a.startTime);
- const s=booted?(own?a.startTime:null):(Number.isFinite(held)?held:null);
- if(s==null)return null;
- const t=a.effect.getComputedTiming();
- return {begin:s+t.delay,end:s+t.endTime,own,held:Number.isFinite(held)?held:null,fade:a.startTime};};
+const RETURNING=()=>{try{localStorage.setItem('source.intro.seen','1');}catch(e){}};
 async function pressPage(b,pg,o){o=o||{};
  const ctx=await b.newContext({viewport:{width:o.w||1600,height:o.h||1000},hasTouch:!!o.touch,isMobile:!!o.touch});
  const p=await ctx.newPage();
- await p.addInitScript(TRACE_FADE_PAUSE);
+ if(o.returning)await p.addInitScript(RETURNING);
  await p.goto(BASE+pg,{waitUntil:'commit'});
  return {ctx,p};}
-/* the sheet up with its fade on the clock, the target found, the recorder in
-   place. After the build is in the document, because the packed file's
-   document.open erases every listener put there before it. */
-/* EVERY WAIT SAYS WHAT IT WAITED FOR, AND NO WAIT IS FOR A THING THAT MAY
-   NEVER COME. Measured 23 October with the machine at a load of eleven to
-   thirteen on four cores: a wait for the fade to be readable, on a page
-   whose sheet had already gone, could only time out, and it took every
-   check after it down with it as "the gate itself threw", naming nothing.
-   So arm waits for the fade to be readable or the sheet to be gone, says
-   which, and each block below runs on its own, so one that throws costs one
-   named failure and the rest still run. */
 async function waitFor(p,fn,ms,what){
- try{return await p.waitForFunction(fn,null,{timeout:ms});}
+ try{return await p.waitForFunction(fn,null,{timeout:ms,polling:50});}
  catch(e){throw new Error('waiting for '+what+': '+String(e&&e.message||e).split('\n')[0]);}}
 const booted=p=>waitFor(p,()=>document.documentElement.getAttribute('data-boot')==='ok',30000,'the start up to say it finished');
 async function block(name,fn){try{await fn();}
  catch(e){ok(false,name+': the check itself threw, '+String(e&&e.message||e).split('\n')[0]);}}
-/* GONE MEANS IT WAS THERE AND LEFT, which only the start up can do. Before
-   the start up has finished, a sheet missing from the document is one that
-   has not arrived yet. The first cut of this read "no sheet" as gone, and
-   on every held arrival it resolved before the body had been parsed and
-   failed the fixed build three times over, which is how it was found. */
-/* Return the actual clock receipt from the successful wait frame. A second
-   getAnimations() round trip can sample a transient pending animation instead
-   of the one that satisfied the wait; never replace it with a guessed time.
-   All following preconditions and physical press/event assertions still run. */
-const FADE_OR_GONE='(()=>{const fade=('+FADE+')();if(fade!==null)return {fade};if(document.documentElement.getAttribute("data-boot")==="ok"&&!document.getElementById("boot"))return {fade:null};return false;})()';
+/* the sheet on screen, its press trap in place, nothing of the instrument run */
+const sheetUp=p=>waitFor(p,()=>!!document.getElementById('intro-skip')&&document.body.offsetWidth>0,30000,'the sheet to be on screen');
 async function arm(p,sel){
- const ready=await waitFor(p,FADE_OR_GONE,30000,'the sheet to have its overture on the clock, or to have gone');
- let fade;
- try{({fade}=await ready.jsonValue());}finally{await ready.dispose();}
- return p.evaluate(([fade,sel])=>{
+ return p.evaluate(sel=>{
   window.__press=null; addEventListener('pointerdown',e=>{if(window.__press==null)window.__press=e.timeStamp;},true);
   /* TAB is the navigation a person reaches for: the first tab in the bar
      that is on screen and is not the open one, or, when the open section
      shows only its own tab, the first section door on screen that is not
-     pressed, whose press opens what secGo opens. The first cut knew only the
-     tab strip, and when the app came to open on Discover, a section of one
-     tab, there was nothing left in it to press (23 October). */
+     pressed, whose press opens what secGo opens. */
   const vis=x=>{const b=x.getBoundingClientRect();return b.width>0&&b.height>0;};
   let t=null,k=null,what=null;
   if(sel==='TAB'){
@@ -223,16 +171,9 @@ async function arm(p,sel){
      what='the section door for '+sec+', which opens '+k;}}}
   else t=sel&&document.querySelector(sel);
   const r=t&&t.getBoundingClientRect();
-  return {fade,now:performance.now(),x:r?r.x+r.width/2:null,y:r?r.y+r.height/2:null,k,what,
-   real:(k!=null&&typeof TABREAL==='function')?TABREAL(k):k};},[fade,sel]);}
-/* press at a time on the page's clock. A timer is never early, so a press
-   can only land late, and each check below says where it actually landed. */
-async function pressAt(p,a,pageMs,touch){
- const off=Date.now()-a.now;
- await sleep(Math.max(0,pageMs+off-Date.now()));
- if(touch)await p.touchscreen.tap(a.x,a.y); else await p.mouse.click(a.x,a.y,{delay:60});}
-const settled=async p=>{try{await p.waitForFunction(()=>!document.getElementById('boot'),null,{timeout:15000});}catch(e){}
- await sleep(400);
+  return {x:r?r.x+r.width/2:null,y:r?r.y+r.height/2:null,k,what,
+   real:(k!=null&&typeof TABREAL==='function')?TABREAL(k):k};},sel);}
+const settled=async p=>{await sleep(500);
  return p.evaluate(()=>({press:window.__press,gone:!document.getElementById('boot'),
   door:typeof LOGIN!=='undefined'?LOGIN.open:null,tab:typeof S!=='undefined'&&S?S.tab:null,
   /* THE DOOR THAT READS PRESSED, 4 December. Reflect (17) folds onto Story
@@ -240,16 +181,14 @@ const settled=async p=>{try{await p.waitForFunction(()=>!document.getElementById
      read a landed press as eaten. The pressed door is what the person sees
      move, and it is 17 only if the press reached the bar. */
   lit:(function(){var t=document.querySelector('#tabbar .tabtop[aria-pressed="true"]');return t?+t.getAttribute('data-tabk'):null;})(),
-  /* THE DOOR'S OWN ERROR LINE, 12 November. Guest is gone (the owner's own
-     instruction), and with it the one control that closed the door without
-     a network round trip -- nothing else here can, Log in and Create account
-     both call the real server and this gate mocks no route but voice
-     (tests/net.js). So a press that reaches Log in with the card still blank
-     is proven landed the same way a press on Guest used to prove it: the
-     field validation that runs before any request, synchronous, local,
-     named here rather than guessed at (ui/auth.js authFieldsWhy). The door
-     itself staying open is now expected on a landed press, not a failure. */
+  /* THE DOOR'S OWN ERROR LINE, 12 November: a press that reaches Log in with
+     the card blank writes the field check's line before any request (ui/auth.js
+     authFieldsWhy), so it is proof the press landed. */
   msg:(function(){var m=document.getElementById('loginmsg');return m?m.textContent:'';})()}));};
+const intro=p=>p.evaluate(()=>{const I=window.ATU_INTRO||{},e=document.getElementById('boot');
+ return {state:I.state,why:I.why,sheet:!!e,op:e?+getComputedStyle(e).opacity:null,
+  door:typeof LOGIN!=='undefined'?LOGIN.open:null,
+  msg:(function(){var m=document.getElementById('loginmsg');return m?m.textContent:'';})()};});
 
 let BASE='';
 (async()=>{
@@ -291,209 +230,119 @@ let BASE='';
   /* ============================================================
      4. A PRESS IS NEVER LOST TO THE BOOT SHEET. 23 October.
 
-     The owner: "Find why presses right after boot are dropped." The sheet
-     takes no pointer and fades on its own CSS clock from its first painted
-     frame; the press it owns was decided by a listener that did not exist
-     until the whole start up had run, and let go only when the script heard
-     the fade end. Swept with one real press per load on the live file served
-     in pieces: until the main script began to run, 824ms in on this machine
-     and as long as the file takes to arrive on a slow connection, a press
-     reached a frame with nothing listening and was lost (one made while the
-     start up runs waits behind it instead); every press late in the fade,
-     and one 6ms after
-     the sheet was invisible, was eaten as a skip. shell/body.html decides the
-     press now, ahead of the sheet, by the press's own time against the
-     fade's own start.
+     The owner: "Find why presses right after boot are dropped." The lesson
+     stands under the intro: the sheet's own script, shell/body.html, owns the
+     presses from before it can be painted and holds one made before the
+     instrument is there to act on it. A press on the sheet never also presses
+     the app under it, and once the app is in view a press lands there.
 
-     Each check states its own precondition, so none of them can pass for
-     the wrong reason, and the last pair holds the ruling the fix must not
-     break: a press while the overture stands is the skip, and only that.
-     Checked against the build from before the fix first, a4c2872b, three
-     runs: every check of a lost press, and of the sheet lifting over a frame
-     with nothing in it, failed each time, while every precondition and the
-     ruling's pair passed; the fix passed every check on every run. The
-     counts are in tests/floors.json, where a count is dated on purpose.
+     CHANGED 22 December, owner ruling: intro M. A first visit's press starts
+     the film (it used to skip the overture); a returning visit's press still
+     skips; the sheet no longer lifts on a CSS clock, so it cannot lift over an
+     empty frame, and its only clock of its own is the 20s one for a page where
+     no script of the instrument ever runs.
      ============================================================ */
   console.log('\n=== a press is never lost to the boot sheet ===');
   {const b=await chromium.launch({executablePath:CHROME});
    try{
-    /* BEFORE THE START UP HAS RUN. The held arrival puts the sheet on screen,
-       its overture running, with nothing of the instrument loaded, which is
-       what a slow connection does to the live file. A press then must not
-       vanish: it is the skip, kept until the instrument can act on it. */
-    await block('raw, held arrival',async()=>{const {ctx,p}=await pressPage(b,'/raw-held.html');
-     try{const a=await arm(p,null);
-      if(!a.fade){ok(false,'raw, held arrival: the sheet never put its overture on the clock');return;}
-      const pre=await p.evaluate(()=>{window.__okAt=null;
-       new MutationObserver(()=>{if(window.__okAt==null&&document.documentElement.getAttribute('data-boot')==='ok')
-        window.__okAt=performance.now();}).observe(document.documentElement,{attributes:true});
-       return {guard:typeof window.__bootOk==='function',started:typeof TABDEF!=='undefined',
-        ok:document.documentElement.getAttribute('data-boot')};});
-      ok(pre.guard&&!pre.started&&pre.ok!=='ok','raw, held arrival: the sheet is up with its overture on the clock, the guard is listening, and nothing of the instrument has run');
-      await p.mouse.click(800,500,{delay:60});
-      await booted(p);
-      await sleep(700);
-      const r=await p.evaluate(()=>({press:window.__press,okAt:window.__okAt,gone:!document.getElementById('boot'),
-       now:performance.now(),door:typeof LOGIN!=='undefined'?LOGIN.open:null}));
-      ok(r.press!=null&&r.okAt!=null&&r.press<r.okAt&&r.gone&&r.now<a.fade.begin,
-       'raw, held arrival: a press made before the start up had run is kept and acted on as the skip, not lost:'
-       +' pressed at '+Math.round(r.press)+'ms, start up done at '+Math.round(r.okAt)+'ms, sheet '
-       +(r.gone?'gone':'STILL UP')+' at '+Math.round(r.now)+'ms, its own fade not due until '+Math.round(a.fade.begin)+'ms');
-      ok(r.door===true,'and that skip did not also press the app: the door is standing');}
-     finally{await ctx.close();}});
+    for(const returning of [false,true]){
+     const label='raw, held arrival, '+(returning?'returning':'first visit');
+     await block(label,async()=>{const {ctx,p}=await pressPage(b,'/raw-held.html',{returning});
+      try{await sheetUp(p);
+       const pre=await p.evaluate(()=>({guard:typeof window.__bootOk==='function',started:typeof TABDEF!=='undefined',
+         ok:document.documentElement.getAttribute('data-boot'),mode:document.getElementById('boot').getAttribute('data-mode')}));
+       ok(pre.guard&&!pre.started&&pre.ok!=='ok'&&pre.mode===(returning?'tune':'film'),
+        label+': the sheet is up, the guard is listening, and nothing of the instrument has run: '+JSON.stringify(pre));
+       await p.mouse.click(800,500,{delay:60});
+       await booted(p);
+       await sleep(700);
+       const r=await intro(p);
+       if(returning)ok(!r.sheet&&r.why==='skip',label+': a press made before the start up had run is kept and acted on as the skip, not lost: '+JSON.stringify(r));
+       else ok(r.sheet&&r.state==='film',label+': a press made before the start up had run is kept and starts the film, not lost: '+JSON.stringify(r));
+       ok(r.door===true&&!r.msg,label+': and that press did not also press the app: the door is standing and the card is blank');}
+      finally{await ctx.close();}});}
 
-    /* WHEN THE START UP OUTLASTS THE OVERTURE. Held past the sheet's own fade,
-       so its CSS clock runs out while nothing of the instrument has run. The
-       sheet must not lift over that empty frame, a press then must be taken
-       by the sheet and not fall onto a frame with nothing listening, and the
-       sheet may begin to leave only once the start up has finished. */
-    await block('raw, long arrival',async()=>{const {ctx,p}=await pressPage(b,'/raw-held-long.html');
-     try{const a=await arm(p,null), off=Date.now()-a.now, until=ms=>sleep(Math.max(0,ms+off-Date.now()));
-      if(!a.fade){ok(false,'raw, long arrival: the sheet never put its overture on the clock');return;}
-      await p.evaluate(()=>{window.__okAt=null; window.__fadeAt=null; window.__fell=false;
-       new MutationObserver(()=>{if(window.__okAt==null&&document.documentElement.getAttribute('data-boot')==='ok')
-        window.__okAt=performance.now();}).observe(document.documentElement,{attributes:true});
-       document.getElementById('boot').addEventListener('animationstart',e=>{
-        if(e.animationName==='bootOut'&&window.__fadeAt==null)window.__fadeAt=performance.now();});
-       /* a press that gets past the window reached the frame under the sheet */
+    await block('raw, long arrival',async()=>{const {ctx,p}=await pressPage(b,'/raw-held-long.html',{returning:true});
+     try{await sheetUp(p);
+      await p.evaluate(()=>{window.__fell=false;
+       /* a press that gets past the trap reached the frame under the sheet */
        document.addEventListener('pointerdown',()=>{window.__fell=true;},true);});
-      /* AND THE PAGE BUSY AS THE FADE FALLS DUE, the way a slow phone's
-         parser chews a large piece of the file as it arrives. A hold put in
-         place just before the fade cannot land through that, and one put in
-         place seconds earlier does not care, so this is what tells a hold
-         that cannot race from one that usually wins. Without it the first
-         hold passed here on a quiet machine and failed under load. */
-      await until(a.fade.begin-200);
-      await p.evaluate(()=>{const s=performance.now();while(performance.now()-s<500){}});
-      await until(a.fade.end+300);
+      /* and the page busy, the way a slow phone's parser chews a large piece
+         of the file as it arrives */
+      await sleep(1500); await p.evaluate(()=>{const s=performance.now();while(performance.now()-s<500){}}); await sleep(1000);
       const mid=await p.evaluate(()=>{const e=document.getElementById('boot');
        return {started:typeof TABDEF!=='undefined',ok:document.documentElement.getAttribute('data-boot'),
-        op:e?+getComputedStyle(e).opacity:null,now:performance.now()};});
-      ok(!mid.started&&mid.ok!=='ok'&&mid.now>a.fade.end,'raw, long arrival: the sheet\'s own fade was due to end at '
-       +Math.round(a.fade.end)+'ms, it is '+Math.round(mid.now)+'ms, and nothing of the instrument has run');
-      ok(mid.op===1,'and the sheet is still standing, opacity '+mid.op+', with the page busy as its fade fell due, not lifted over a frame with nothing in it');
+        op:e?+getComputedStyle(e).opacity:null};});
+      ok(!mid.started&&mid.ok!=='ok','raw, long arrival: three seconds in, nothing of the instrument has run');
+      ok(mid.op===1,'and the sheet is still standing, opacity '+mid.op+', not lifted over a frame with nothing in it');
       await p.mouse.click(800,500,{delay:60});
-      const fell=await p.evaluate(()=>window.__fell);
-      ok(!fell,'and a press then is taken by the sheet as the skip, not dropped onto the frame under it'
-       +(fell?': it fell through to a frame with nothing listening':''));
+      ok(!(await p.evaluate(()=>window.__fell)),'and a press then is taken by the sheet, not dropped onto the frame under it');
       releaseLong();
       await booted(p);
-      try{await p.waitForFunction(()=>!document.getElementById('boot'),null,{timeout:5000});}catch(e){}
-      const r=await p.evaluate(()=>({okAt:window.__okAt,fadeAt:window.__fadeAt,gone:!document.getElementById('boot')}));
-      ok(r.okAt!=null&&r.gone&&(r.fadeAt==null||r.fadeAt>=r.okAt-1),'and it began to leave only once the instrument could take a press: start up done at '
-       +(r.okAt==null?'never':Math.round(r.okAt)+'ms')+', its fade began '+(r.fadeAt==null?'never, the skip took it':'at '+Math.round(r.fadeAt)+'ms')
-       +', sheet '+(r.gone?'gone':'STILL UP'));}
-     finally{releaseLong(); await ctx.close();}});
-    /* Regression guard for the pending Web Animations play() clock: the
-       removal watchdog must not cut the sheet while the resumed fade is pending.
-       The event ordering assertion below must remain strict under contention.
-       With no press at all, the held sheet still goes, whole and on its
-       own curve, once there is an instrument behind it */
-    await block('raw, long arrival with no press',async()=>{const {ctx,p}=await pressPage(b,'/raw-held-long.html');
-     try{const a=await arm(p,null), off=Date.now()-a.now, until=ms=>sleep(Math.max(0,ms+off-Date.now()));
-      if(!a.fade){ok(false,'raw, long arrival with no press: the sheet never put its overture on the clock');return;}
-      await p.evaluate(()=>{const L=window.__L={ok:null,start:null,end:null,gone:null};
-       const e=document.getElementById('boot');
-       e.addEventListener('animationstart',ev=>{if(ev.target===e&&ev.animationName==='bootOut'&&L.start==null)L.start=performance.now();});
-       e.addEventListener('animationend',ev=>{if(ev.target===e&&ev.animationName==='bootOut'&&L.end==null)L.end=performance.now();});
-       new MutationObserver(()=>{if(L.ok==null&&document.documentElement.getAttribute('data-boot')==='ok')L.ok=performance.now();
-        if(L.gone==null&&!document.getElementById('boot'))L.gone=performance.now();})
-        .observe(document,{attributes:true,childList:true,subtree:true});});
-      await until(a.fade.end+300);
-      releaseLong();
-      try{await p.waitForFunction(()=>window.__L.gone!=null,null,{timeout:20000});}catch(e){}
-      const L=await p.evaluate(()=>window.__L);
-      /* by order, not by length: animationstart and animationend each land on
-         a frame, and the first frames after a long start up are long, so the
-         gap between them is not the fade's length. animationend only fires
-         for a fade that ran to its own end, which is the claim. */
-      const at=v=>v==null?'never':Math.round(v)+'ms';
-      const held=L.ok!=null&&L.start!=null&&L.start>=L.ok&&L.end!=null&&L.end>L.start&&L.gone!=null&&L.gone>=L.end-1;
-      ok(held,'raw, long arrival with no press: a pending fade must not be cut by its removal watchdog; its own animationstart/end run to completion:'
-       +' start up done at '+at(L.ok)+', fade '+at(L.start)+' to '+at(L.end)+', sheet left at '+at(L.gone)
-       +(held?'':(L.start!=null&&L.ok!=null&&L.start<L.ok?', and it did not: it faded while nothing of the instrument had run':', and it did not'))); }
+      try{await p.waitForFunction(()=>!document.getElementById('boot'),null,{timeout:8000});}catch(e){}
+      const r=await intro(p);
+      ok(!r.sheet&&r.why==='skip','and the held press is acted on once the instrument can take it: '+JSON.stringify(r));}
      finally{releaseLong(); await ctx.close();}});
 
-    /* AS THE APP COMES INTO VIEW. Once the sheet has begun its own fade there
-       is nothing left to skip, so a press then is the person reaching for what
-       is appearing and must land there. Placed at the middle of the fade, on
-       the page's clock; a late timer can only push it further in. */
-    const release=(pg,label,sel,o,landed)=>block(label,async()=>{
-     const {ctx,p}=await pressPage(b,pg,o);
-     try{await booted(p);
-      const a=await arm(p,sel);
-      if(!a.fade){ok(false,label+': the start up finished after the sheet had already gone, so no press can be placed in its fade');return;}
-      if(a.x==null){ok(false,label+': there is no '+sel+' on the page to press');return;}
-      if(a.now>=a.fade.begin){ok(false,label+': the start up finished after the fade began, so no press can be placed in it');return;}
-      await pressAt(p,a,a.fade.begin+(a.fade.end-a.fade.begin)/2,o&&o.touch);
-      const r=await settled(p);
-      ok(r.press!=null&&r.press>=a.fade.begin&&landed(r,a),label+(a.what?', '+a.what:'')+': a press '+Math.round(r.press-a.fade.begin)
-       +'ms into the sheet\'s '+Math.round(a.fade.end-a.fade.begin)+'ms fade reaches the app'
-       +(landed(r,a)?'':', and it did not: it was eaten as a skip with nothing left to skip'));}
+    await block('raw, long arrival with no press',async()=>{const {ctx,p}=await pressPage(b,'/raw-held-long.html',{returning:true});
+     try{await sheetUp(p); await sleep(3000);
+      ok(await p.evaluate(()=>!!document.getElementById('boot')),'raw, long arrival with no press: the sheet waits for the instrument');
+      releaseLong(); await booted(p);
+      try{await p.waitForFunction(()=>!document.getElementById('boot'),null,{timeout:20000});}catch(e){}
+      const r=await intro(p);
+      ok(!r.sheet&&r.why==='end','and then plays its short version to the end and leaves: '+JSON.stringify(r));}
+     finally{releaseLong(); await ctx.close();}});
+
+    await block('raw, no script',async()=>{const ctx=await b.newContext({javaScriptEnabled:false});
+     try{const p=await ctx.newPage(); await p.goto(BASE+'/raw.html',{waitUntil:'load'});
+      const a=await p.locator('#boot').evaluate(e=>{const c=getComputedStyle(e);return {n:c.animationName,d:parseFloat(c.animationDelay)};});
+      ok(a.n==='bootOut'&&a.d>=10,'with no script at all the sheet still carries its own way out, '+JSON.stringify(a));}
      finally{await ctx.close();}});
-    /* Guest is gone, 12 November, the owner's own instruction. Log in is now
-       the only control under this press, and it never closes the door on an
-       empty card (it has nothing to send). So the proof a press reached the
-       app is the same proof it always was for a submit with nothing typed:
-       the synchronous field check in ui/auth.js (authFieldsWhy) writes a
-       line into #loginmsg before any network call, no mock needed. */
+
+    /* ONCE THE APP IS IN VIEW a press is the person reaching for what is
+       there and must land. */
+    const release=(pg,label,sel,o,landed)=>block(label,async()=>{
+     const {ctx,p}=await pressPage(b,pg,Object.assign({returning:true},o));
+     try{await booted(p);
+      await waitFor(p,()=>{const e=document.getElementById('boot');return !e||e.classList.contains('intro-landed');},30000,'the app to be in view');
+      const a=await arm(p,sel);
+      if(a.x==null){ok(false,label+': there is no '+sel+' on the page to press');return;}
+      if(o&&o.touch)await p.touchscreen.tap(a.x,a.y); else await p.mouse.click(a.x,a.y,{delay:60});
+      const r=await settled(p);
+      ok(r.press!=null&&landed(r,a),label+(a.what?', '+a.what:'')+': a press on the app in view reaches it');}
+     finally{await ctx.close();}});
     const msgLanded=r=>!!(r.msg&&r.msg.length);
     await release('/raw.html','raw, the door at 1600, Log in','#loginb-go',null,msgLanded);
     await release('/packed.html','packed, the door at 1600, Log in','#loginb-go',null,msgLanded);
     await release('/raw.html?dev=1','raw, the navigation at 1600','TAB',null,(r,a)=>r.lit===a.k&&r.tab===a.real);
     await release('/raw.html','raw, the door at 390 by touch, Log in','#loginb-go',{w:390,h:844,touch:true},msgLanded);
 
-    /* AND JUST AFTER IT HAS GONE FROM VIEW, WITH THE PAGE BUSY. The fade's
-       frames are the heaviest of the session, because the Field's entrance
-       starts with them: tests/design.js gate 11 measured animationend 150ms
-       late under load. Held busy from just before the fade's end, the way
-       those frames hold it, a press made after the sheet is invisible waits
-       for the page and is handed out before the frame that would remove the
-       sheet. Measured ten times out of ten, so this is not a race: it is
-       always the case the old capture got wrong. */
-    await block('raw, busy page',async()=>{const {ctx,p}=await pressPage(b,'/raw.html');
+    /* AND WITH THE PAGE BUSY as the app comes into view: the press waits for
+       the page and must still be the app's, never eaten by a sheet that has
+       finished. */
+    await block('raw, busy page',async()=>{const {ctx,p}=await pressPage(b,'/raw.html',{returning:true});
      try{await booted(p);
+      await waitFor(p,()=>{const e=document.getElementById('boot');return !e||e.classList.contains('intro-landed');},30000,'the app to be in view');
       const a=await arm(p,'#loginb-go');
-      if(!a.fade){ok(false,'raw, busy page: the start up finished after the sheet had already gone, so the press cannot be placed');return;}
-      if(a.now>=a.fade.begin){ok(false,'raw, busy page: the start up finished after the fade began, so the press cannot be placed');}
-      else{const off=Date.now()-a.now;
-       await sleep(Math.max(0,a.fade.end-60+off-Date.now()));
-       const busy=p.evaluate(()=>{const s=performance.now();while(performance.now()-s<300){}}).catch(()=>{});
-       await sleep(Math.max(0,a.fade.end+45+off-Date.now()));
-       await p.mouse.click(a.x,a.y,{delay:60});
-       await busy;
-       const r=await settled(p);
-       ok(r.press!=null&&r.press>=a.fade.end&&r.msg&&r.msg.length,'raw, the door at 1600, Log in, with the page busy: a press '
-        +Math.round(r.press-a.fade.end)+'ms after the sheet was invisible reaches the app'
-        +((r.msg&&r.msg.length)?'':', and it did not: it was eaten as a skip over an app in view'));}}
+      const busy=p.evaluate(()=>{const s=performance.now();while(performance.now()-s<300){}}).catch(()=>{});
+      await sleep(100);
+      await p.mouse.click(a.x,a.y,{delay:60}); await busy;
+      const r=await settled(p);
+      ok(r.press!=null&&r.msg&&r.msg.length,'raw, the door at 1600, Log in, with the page busy: a press on the app in view reaches it');}
      finally{await ctx.close();}});
 
-    /* AND THE RULING STANDS. A press while the overture is still standing is
-       the skip and only the skip: it does not also press what is under it.
-       Log in is under this press now that Guest is gone; the door must still
-       be there after it, and the card must still be blank: a press that
-       landed on Log in with nothing typed would leave its own line in
-       #loginmsg (see msgLanded above), so an empty #loginmsg is also proof
-       the press never reached the card. */
-    await block('raw, the overture',async()=>{const {ctx,p}=await pressPage(b,'/raw-held.html');
+    /* AND THE RULING STANDS. A press while the sheet is standing is the
+       sheet's and only the sheet's: Log in is under this one, so an empty
+       #loginmsg is proof the press never reached the card. */
+    await block('raw, the overture',async()=>{const {ctx,p}=await pressPage(b,'/raw.html');
      try{await booted(p);
+      await waitFor(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait',30000,'the point of light');
       const a=await arm(p,'#loginb-go');
-      if(!a.fade){ok(false,'raw, the overture: the start up finished after the sheet had already gone, so nothing can be pressed inside it');return;}
-      /* THE TOOL FIRST. Force a short held arrival, then require a real
-         pre-pause receipt and the same native start after early resume.
-         A later pseudo-element clock must not determine any press time.
-         A missing receipt or a wrongly restored clock still fails. */
-      ok(a.fade.own&&a.fade.held!=null&&Math.abs(a.fade.fade-a.fade.held)<1,'the overture\'s own clock: the sheet\'s fade restores its native pre-pause start'
-       +', '+Math.round(a.fade.fade)+'ms and '+(a.fade.held==null?'none':Math.round(a.fade.held)+'ms'));
-      if(a.now+300>a.fade.begin-1000){ok(false,'raw, the overture: the start up finished too late to press inside the overture');}
-      else{await pressAt(p,a,a.now+300,false); await sleep(700);
-       const r=await p.evaluate(()=>({press:window.__press,gone:!document.getElementById('boot'),
-        now:performance.now(),door:typeof LOGIN!=='undefined'?LOGIN.open:null,
-        msg:(function(){var m=document.getElementById('loginmsg');return m?m.textContent:'';})()}));
-       ok(r.press!=null&&r.press<a.fade.begin&&r.gone&&r.now<a.fade.begin,'raw, the overture: a press '
-        +Math.round(a.fade.begin-r.press)+'ms before the fade was due is the skip, and the sheet left at once');
-       ok(r.door===true&&!r.msg,'and it did not also press the app: Log in was under it, the door is still standing and the card is still blank'
-        +(r.door===true?'':', and the door is not standing')+(r.msg?', and the card already carries \''+r.msg+'\'':''));}}
+      await p.mouse.click(a.x,a.y,{delay:60});
+      await sleep(700);
+      const r=await intro(p);
+      ok(r.state==='film'&&r.sheet,'raw, the overture: a press on the waiting sheet starts the film');
+      ok(r.door===true&&!r.msg,'and it did not also press the app: Log in was under it, the door is still standing and the card is still blank');}
      finally{await ctx.close();}});
    }finally{await b.close();}}
  }catch(e){ fail++; console.log('  FAIL the gate itself threw: '+(e&&e.message)); }
