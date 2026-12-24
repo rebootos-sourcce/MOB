@@ -108,6 +108,32 @@ async function open(browser, caps, bodies) {
   ok(!eng.srcBriefGround('You let go of shame on Thursday.', '', b.text), 'a day not in the brief holds the line');
   ok(!eng.srcBriefGround('Your CQ is 71.', '', b.text) && eng.srcBriefGround('Your CQ is 62.', '', b.text), 'a number not in the brief holds the line');
 
+  /* THREE LABELLED GROUPS, 24 December (CQ design D3, T6). The server called every note true, and some
+     are what the engine made of a story, so a guess came back as a fact. */
+  g('GROUPS · what they told, what is measured, and what is only a guess');
+  const T3 = ['They told you:', 'From their record:', 'Guesses, not confirmed:'];
+  const groups = t => { const at = T3.map(l => t.indexOf(l)); return { at, told: t.slice(at[0], at[1]), rec: t.slice(at[1], at[2]), guess: t.slice(at[2]) }; };
+  const full = eng.srcPersonBrief(Object.assign({}, o, { first: 'Marisol', thread: 'the boss thing', week: 'The Heart point carried the most weight in 3 saved readings.', story: tale.slice(0, 1) }), who), G3 = groups(full.text);
+  ok(full.text.indexOf('What you know about this person, in labelled groups') === 0, 'it opens with the words the server knows grouped notes by');
+  ok(G3.at[0] > 0 && G3.at[0] < G3.at[1] && G3.at[1] < G3.at[2] && T3.every(l => full.text.split(l).length === 2), 'the three labels are there once each, guesses last: ' + JSON.stringify(G3.at));
+  ok(['Avatar: becoming', 'The mask they wear', 'Open thread:', 'archetype is', 'Earlier in this story'].every(x => G3.told.indexOf(x) >= 0), 'their words and choices are under what they told: ' + G3.told);
+  ok(['Their CQ is 62', 'Lowest laws', 'Last release', 'Practice:', 'ritual: The Emotional Scan'].every(x => G3.rec.indexOf(x) >= 0) && G3.rec.indexOf('Letting Go law rose') >= 0, 'measured values are under their record: ' + G3.rec);
+  ok(['Heaviest feelings: grief', 'mostly at the heart', 'last entry landed at the throat', 'The Heart point'].every(x => G3.guess.indexOf(x) >= 0) && !/CQ|Practice|Avatar:/.test(G3.guess), 'readings the app inferred are under guesses: ' + G3.guess);
+  const rl = h => groups(eng.srcPersonBrief(Object.assign({}, o, { week: 'x' }, h ? { heard: 'grief' } : {}), who).text);
+  ok(rl(false).told.indexOf('releases first') >= 0 && rl(true).guess.indexOf('releases first') >= 0 && rl(true).told.indexOf('releases first') < 0, 'a tag on the avatar is their choice, a feeling heard in its words is a guess');
+  ok(full.chars === full.text.length, 'the count is the length, labels and all: ' + full.chars + ' of ' + full.text.length);
+  ok(full.sure && full.sure.indexOf(T3[2]) < 0 && !/Heaviest|landed at|Heart point/.test(full.sure) && full.sure.indexOf('Their CQ is 62') > 0, 'the notes for a server that knows no labels carry no guess');
+  ok(eng.srcPersonBrief({ feelings: ['grief'] }, who).sure === '', 'and are empty when a guess was all there was');
+  const crowd = eng.srcPersonBrief(Object.assign({}, o, { story: tale, excerpts: ['alpha '.repeat(60), 'bravo '.repeat(60), 'delta '.repeat(60)], change: 'w'.repeat(155), stack: 'z'.repeat(150) }), who);
+  ok(crowd.text.length <= 1200 && crowd.text.indexOf('Heaviest') < 0 && crowd.text.indexOf(T3[2]) < 0 && ['Their CQ is 62', 'Lowest laws', 'Practice:', 'My boss cut me off'].every(x => crowd.text.indexOf(x) >= 0), 'over the cap the guesses go first, label and all: ' + crowd.text.length);
+  ok(eng.srcPersonBrief({ cq: 62 }, who).text.indexOf('They told you:') < 0, 'an empty group has no label');
+  const D = eng.srcBriefDeclined, txt = 'I am so ashamed of what I did, my chest is tight.', at0 = eng.parseStory(txt).imprints[0], sk0 = eng.B2K[at0.band];
+  const no1 = D([{ text: txt, verdicts: [{ seat: sk0, v: 'no' }] }]), fx1 = D([{ text: txt, verdicts: [{ seat: sk0, v: 'fix', fix: 'my hands' }] }]);
+  ok(no1.seats[sk0] === 'no' && no1.feelings[at0.fetter] === true, 'a no turns down the seat and the feeling read there: ' + JSON.stringify(no1));
+  ok(fx1.seats[sk0] === 'fix' && fx1.feelings[at0.fetter] === true, 'and so does a correction');
+  const yes1 = D([{ text: txt, verdicts: [{ seat: sk0, v: 'no' }] }, { text: txt, verdicts: [{ seat: sk0, v: 'yes' }] }]);
+  ok(!yes1.seats[sk0] && !Object.keys(yes1.feelings).length && !Object.keys(D([{ text: txt }]).seats).length, 'a later yes reopens it, and no answer turns down nothing');
+
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
   guardBrowser(browser);
 
@@ -219,6 +245,64 @@ async function open(browser, caps, bodies) {
     await p.cx.close();
   }
 
+  /* A READING TURNED DOWN IS NEVER SENT AGAIN (D3): the next turn, after a reload, after the entry is kept,
+     and with somebody else opened in between. */
+  g('TURNED DOWN · a no holds through the next turn, a reload, a commit and a profile switch');
+  {
+    const p = await open(browser, CAPS, []);
+    const lib = () => {
+      window.__b = () => { SRC_BRIEF_USED = []; SRC_BRIEF_LAST = null; const b = srcPersonBriefNow({ names: [], emails: [], ids: [] }, ''); return b ? b.text : ''; };
+      window.__use = id => { CURP = PROFILES.filter(x => x.id === id)[0]; loadProfile(CURP); S.who = 0; render(); };
+    };
+    await p.addInitScript(lib); await p.evaluate(lib);
+    const a = await p.evaluate(() => {
+      const own = (id, name) => { loadP(PERSON('Lance 15')); const o = JSON.parse(JSON.stringify(CURP)); o.id = id; o.name = name; delete o.ex; delete o.example; delete o.showonly; o.story = { entries: [] }; PROFILES.push(o); return o; };
+      own('downa', 'Ana'); own('downb', 'Ben'); __use('downa');
+      /* a reading of the engine's that is in the notes today: a story that lands where the notes say the charge is */
+      const text = 'I am so ashamed of what I did, my chest is tight. I am ashamed again.', im = parseStory(text).imprints[0], seat = B2K[im.band];
+      const put = () => { CHARGES.forEach(c => { S.charge[c] = 0; }); S.charge[im.fetter] = 9; saveProfile(CURP); };
+      put(); __use('downb'); put(); __use('downa'); setTab(TAB.STORY); render();
+      ST_TEXT = text; ST_PARSED = parseStory(text); ST_OWN = CURP;
+      const first = __b(), places = /mostly at ([^.]*)\./.exec(first);
+      /* the seats the notes name, turned down the way the page does it */
+      const said = Object.keys(AV_THE).filter(b => places && places[1].indexOf(AV_THE[b]) >= 0).map(b => B2K[b]);
+      let v = SRC_VERDICTS; [seat].concat(said).forEach(k => { v = evVerdict(v, k, 'no').verdicts; }); srcLandVerdicts(v); pPersist();
+      return { feel: im.fetter, seat: AV_THE[im.band], places: places && places[1], said: said.map(k => AV_THE[K2BAND[k]]), first, next: __b() };
+    });
+    const bad = (t, x) => { const q = t.slice(t.indexOf('Guesses, not confirmed:') < 0 ? t.length : t.indexOf('Guesses, not confirmed:')); return /Heaviest/.test(t) && t.indexOf('Heaviest feelings: ' + x.feel) >= 0 || q.indexOf(x.seat) >= 0; };
+    ok(a.first.indexOf('Heaviest feelings: ' + a.feel) > a.first.indexOf('Guesses, not confirmed:') && a.first.indexOf('Guesses, not confirmed:') > 0, 'before the no it is sent, as a guess: ' + a.first.slice(-140));
+    ok(a.said.length > 0 && !bad(a.next, a), 'the next turn does not carry it: ' + a.next.slice(-140));
+    await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 }); await p.waitForTimeout(500);
+    const b = await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); __use('downa'); setTab(TAB.STORY); render(); return { v: SRC_VERDICTS.length, t: __b() }; });
+    ok(b.v > 0 && b.t && !bad(b.t, a), 'nor after a reload, with the words still in the box: ' + b.v + ' answers, ' + b.t.slice(-140));
+    const c = await p.evaluate(feel => { ST_PARSED = parseStory(ST_TEXT); stCommit(); S.charge[feel] = 9; saveProfile(CURP); pPersist(); const e = CURP.story.entries; return { n: e.length, v: e.length && (e[e.length - 1].verdicts || []).length, page: SRC_VERDICTS.length, t: __b() }; }, a.feel);
+    ok(c.n === 1 && c.v > 0 && c.page === 0 && !bad(c.t, a), 'nor once the entry is kept and the page has let go of the answer: ' + JSON.stringify([c.n, c.v, c.page]) + ' ' + c.t.slice(-140));
+    const d = await p.evaluate(() => { __use('downb'); const other = __b(); __use('downa'); return { other, back: __b() }; });
+    ok(d.other.indexOf('Heaviest feelings: ' + a.feel) > 0, 'one person\'s no is not another\'s: Ben is still asked');
+    ok(!bad(d.back, a), 'and coming back, it is still turned down');
+    await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 }); await p.waitForTimeout(500);
+    const e = await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); __use('downa'); return __b(); });
+    ok(e && !bad(e, a), 'and after another reload, from the saved entry');
+    ok(p.errs.length === 0, 'no page error: ' + JSON.stringify(p.errs));
+    await p.cx.close();
+  }
+
+  g('SERVER · a guess goes only to a server that knows one from a fact');
+  for (const rev of ['', 'person-brief-2']) {
+    const bodies = [], p = await open(browser, Object.assign({ brief: true }, CAPS, rev ? { briefRevision: rev } : {}), bodies);
+    await p.evaluate(async () => {
+      loadP(PERSON('Lance 15')); const o = JSON.parse(JSON.stringify(CURP)); o.id = 'wire'; o.name = 'Ana'; delete o.ex; delete o.example; delete o.showonly; o.story = { entries: [] }; PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0;
+      setTab(TAB.STORY); render();
+      SRC_MODEL.page = { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true }, at: new Date().toISOString() };
+      await srcModelProbe(true); SRC_MODEL.page = SRC_MODEL.page || { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true }, at: new Date().toISOString() };
+      srcTurnCommit('I had a long day at the shop today.'); });
+    for (let i = 0; i < 30 && !bodies.length; i++) await p.waitForTimeout(200);
+    const t = (bodies[0] || {}).brief || '';
+    ok(/labelled groups/.test(t) && /Their CQ is/.test(t), (rev || 'an older server') + ': the notes are sent: ' + t.length);
+    ok(rev ? /Guesses, not confirmed: Heaviest feelings/.test(t) : t && !/Guesses|Heaviest/.test(t), rev ? 'with the guesses under their label' : 'with no guess in them');
+    await p.cx.close();
+  }
+
   g('FILTER · true personal lines survive, stock openers go');
   {
     const bodies = [];
@@ -229,11 +313,15 @@ async function open(browser, caps, bodies) {
       c: srcFriendCut('You let go of shame on Tuesday.', 'Last release: Tuesday, shame.'),
       d: srcFriendCut('You let go of shame on Tuesday.', 'I had a bad day'),
       f: srcVetLine('Heavy, yes. Glad you said it, Lance.', { text: 'it has been heavy', kind: 'friend' }), f0: srcVetLine('Heavy, yes. Glad you said it.', { text: 'it has been heavy', kind: 'friend' }), f2: srcStockCut('Lance, that was a lot to carry for so long.'),
+...(() => { const b = srcPersonBrief({ cq: 50, mask: 'The Peacekeeper', feelings: ['Shame'], places: ['the heart'] }, { names: [], emails: [], ids: [] }), c = (l, said) => srcGuessCut(l, b, said || 'I had a bad day');
+        return { h: c('That is shame. Is some of this shame?'), h1: c('It sits at the heart.'), h3: c('You said shame, and it stuck.', 'I felt shame today'), h4: c('You wear The Peacekeeper.'), h2: srcVetLine('Is some of this shame?', { text: 'I had a bad day\n' + b.text, kind: 'friend' }) }; })(),
       e: srcFriendNeutral({ brief: { parts: [{ k: 'feel', w: ['Grief'] }] } }, srcTalkCtx({ kind: 'friend' })) }));
     ok(!/^It (sounds|seems)/i.test(r.a) && !/^It (sounds|seems)/i.test(r.b), 'It sounds like and It seems like openers are cut: ' + JSON.stringify([r.a, r.b]));
     ok(r.c === 'You let go of shame on Tuesday.', 'a line the brief backs is kept when the brief is part of the text');
     ok(r.f2 && /Lance/.test(r.f2), 'a reply that says the first name is not stripped by the stock cut: ' + r.f2);
     ok(r.f && r.f.ok === true && r.f0.ok === true, 'a reply that says the first name is not held by the vet: ' + JSON.stringify(r.f && r.f.reasons));
+    ok(r.h === 'Is some of this shame?' && r.h1 === '' && r.h2.ok === true, 'a guess stated is cut and the same guess asked is kept: ' + JSON.stringify([r.h, r.h1, r.h2.reasons]));
+    ok(r.h3 === 'You said shame, and it stuck.' && r.h4 === 'You wear The Peacekeeper.', 'their own word and a sure note may be stated: ' + JSON.stringify([r.h3, r.h4]));
     ok(r.e && r.e !== 'Tell me more.', 'the neutral line is built from the brief when it can be: ' + r.e);
     await p.cx.close();
   }

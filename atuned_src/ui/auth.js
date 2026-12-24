@@ -1602,7 +1602,10 @@ function authTalkState(){
       says so in its capabilities, as a flag, a limit or a revision. An older
       server says none and is never sent the field, so no turn is refused for
       carrying one (the server refuses fields it does not know). */
-   briefReady:b.brief===true||(typeof b.briefMax==='number'&&b.briefMax>=SRC_BRIEF_MAX)||(typeof b.briefRevision==='string'&&!!b.briefRevision)};
+   briefReady:b.brief===true||(typeof b.briefMax==='number'&&b.briefMax>=SRC_BRIEF_MAX)||(typeof b.briefRevision==='string'&&!!b.briefRevision),
+   /* and one that knows a guess from a fact names this revision, 24 December.
+      Any other is sent the notes with the guesses left out. */
+   briefGroups:b.briefRevision===SRC_BRIEF_REVISION};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?

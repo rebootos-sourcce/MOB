@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 24 December: personbrief 57 to 85 (CQ design D3, T6): the notes in three labelled groups, a guess asked and never stated, and a reading turned down that stays out through the next turn, a reload, a commit and a profile switch. Read off a green run.",
     "Added 24 December: hubtalk 16, a new gate (tests/hubtalk.js, CQ design D4): what the hub said and did is in the next request as CQ's own turn, a job from its saved receipt, and no written reply says done without one. srctalk2 to 258 for the pure half, cqexam 10 to 11 (a reply that says done with no change is held now), and hub 41 to 140, which had drifted. Read off green runs.",
     "Added 24 December: cqexam 10, a new gate (tools/cqexam.js --gate, CQ design D8), the stand in model only: the 7 held checks of the six talks and the 3 of the 34 plain asks CQ answers right today. The other 31 are printed as misses and are not in the count; the step that teaches one raises this. Read off a green run.",
     "Raised 24 December: personbrief 42 to 57 (CQ design, step 1): the notes the model gets are held to this person's record. Two profiles in one browser, a release of three and of five patterns, laws that tie, and a stack nobody chose. Read off a green run; 11 of the 15 new checks fail on trunk 72756a5c2.",
@@ -431,7 +432,7 @@
     "ownbirth": 24,
     "insightread": 457,
     "sniffrecall": 97,
-    "personbrief": 57,
+    "personbrief": 85,
     "cqexam": 11,
     "hubtalk": 16,
     "listening": 33,
