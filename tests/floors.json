@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 24 December: srctalk2 354 to 425 and pluck 51 to 59 (his second talk that day: Any negative impression. Hesitant is a negative impression.): small, rejected, hesitating and their family are heard, answered in his own word with one question a step deeper, and picked by the pluck, and ordinary uses of the same words are not. Ten talks and ten traps labelled before the picker could hear a feeling: 1 right, 0 wrong, 9 missed before, 7, 0 and 3 on the first run after. cqexam 118 to 123, five held checks of tools/cqexam.js second; the rest of that talk is printed as waiting, with the reason, and is not in the count. Read off green runs.",
     "Added 24 December: pluck 51 and pluckpage 26, two new gates. pluck is sixty invented talks and forty traps, one wrong pick fails, and it runs on every trunk publish (about a second, no browser). pluckpage is the page half: one voice a turn, and nothing kept until it is answered. Read off green runs.",
     "Raised 24 December: personbrief 85 to 90 (the owner's yes to a whole record read, mirror design slice 1): a body place is in the talk's notes only when the person named it or agreed. Red on 735534ef3: four of the five fail. cqexam 57 to 118, tools/cqday.js, the daily reading with a stand in model: 30 bad replies dropped whole, three good ones and ten more true lines kept, and nothing sent signed out, switched off, on a worked example or past three a day. Read off green runs.",
     "Added 24 December: quest 21, a new gate, tests/quest.js, headless: what a later build keeps under practice.quests loads, saves, exports and imports byte for byte on a build that does not know it, and a wrong type beside it is still refused by name. Red on fee6e0390: 15 of 21 fail. Read off a green run.",
@@ -475,10 +476,10 @@
     "insightread": 457,
     "sniffrecall": 97,
     "personbrief": 90,
-    "cqexam": 118,
+    "cqexam": 123,
     "hubreads": 56,
     "hubtalk": 16,
-    "pluck": 51,
+    "pluck": 59,
     "pluckpage": 26,
     "hubloop": 68,
     "storyname": 77,
@@ -543,7 +544,7 @@
     "profchip": 19,
     "talktest": 31,
     "srcmodel": 230,
-    "srctalk2": 354,
+    "srctalk2": 425,
     "srcmodelpage": 294,
     "cqai007live": 6,
     "cqai009": 14,
