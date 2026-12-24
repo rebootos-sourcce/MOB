@@ -217,6 +217,8 @@ const L20 = 'I decided not to talk to her. I walked away. I felt small.', W20 = 
     ok(!off.ui && off.tt === 3, 'and the Talk test sheet is as it was');
     const own = await z.evaluate(() => { planOwnerSet(true); ttOpen(); const a = document.getElementById('tlog'), s = !!a && /Keep talks, off/.test(a.innerText); const was = talkLogOn(); document.querySelector('[data-tlog="keep"]').click(); const now = talkLogOn(); planOwnerSet(false); ttOpen(); return [s, was, now, !!document.getElementById('tlog')]; });
     ok(own.join() === 'true,false,true,true', 'the owner\'s route draws the switch, off until he presses it, and it stays with him after: ' + own.join());
+    const ad = await z.evaluate(() => { devSet('talklog', null); TLOG.on = null; const none = talkLogMay(); const skip = DEV_SKIP; history.replaceState(null, '', location.pathname + '?talklog=1'); DEV_SKIP = false; const r = [none, talkLogMay(), talkLogOn()]; DEV_SKIP = skip; return r; });
+    ok(ad.join() === 'false,true,false', 'the address with talklog=1 draws the switch and does not press it: ' + ad.join());
     ok(!z.errs.length, 'no page errors: ' + z.errs.join(' | '));
     await z.cx.close();
   } finally { await browser.close(); }

@@ -18,10 +18,12 @@
 
    OFF UNTIL ASKED FOR. TLOG.on is one yes, the switch in the Talk test sheet
    (ui/talktest.js), kept on this device. The switch is drawn only on the
-   owner's route (planOwnerOn, the server's word) or for a developer
-   (?dev=1&talklog=1 on a file or localhost, DEV_SKIP, ui/login.js), or while
-   it is already on so that it can be turned off. Off, talkLog returns on its
-   first line and nothing is read or written.
+   owner's route (planOwnerOn, the server's word), with ?talklog=1 on the
+   address the way ?timing=1 draws the timing table, or while it is already on
+   so that it can be turned off. The address draws the switch and does not press
+   it, except in developer mode (?dev=1 on a file or localhost, DEV_SKIP,
+   ui/login.js). Off, talkLog returns on its first line and nothing is read or
+   written.
 
    IT CAN BREAK NOTHING. Every call site is one guarded line, and the whole of
    talkLog is inside a try, so a fault here costs a row and never a turn. The
@@ -29,14 +31,14 @@
    ============================================================ */
 var TLOG_KEY='source.talklog', TLOG_TALKS=3, TLOG_ROWS=700, TLOG_MAX=360000, TLOG_SAVE_MS=900;
 var TLOG={on:null, cur:null, t0:0, tm:0, told:false};
-function talkLogDev(){
- try{return typeof DEV_SKIP!=='undefined'&&DEV_SKIP===true&&/(?:^|[?&])talklog=1(?:&|$)/.test(location.search||'');}catch(e){return false;}}
+function talkLogAsked(){try{return /(?:^|[?&])talklog=1(?:&|$)/.test(location.search||'');}catch(e){return false;}}
+function talkLogDev(){return typeof DEV_SKIP!=='undefined'&&DEV_SKIP===true&&talkLogAsked();}
 function talkLogOn(){
  if(TLOG.on===null){
   if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false;
   var v=devGet('talklog'); TLOG.on=v===true||(v===null&&talkLogDev());}
  return TLOG.on;}
-function talkLogMay(){return talkLogOn()||talkLogDev()||(typeof planOwnerOn==='function'&&planOwnerOn()===true);}
+function talkLogMay(){return talkLogOn()||talkLogAsked()||(typeof planOwnerOn==='function'&&planOwnerOn()===true);}
 function talkLogSet(on){
  var r=devSet('talklog',!!on); if(!r||!r.ok)return false;
  talkLogFlush(); TLOG.on=!!on; if(!on)TLOG.cur=null; return true;}
