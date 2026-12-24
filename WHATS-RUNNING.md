@@ -13,7 +13,7 @@ The package is in `docs/design/avatar/gate0/`. Read `TEAM-THOUGHTS.md` there fir
 - **Before 4 January, faults only:** two tabs join days, points and plans; ties name nobody; "You could start with" for "Suggested"; a guessed body place stays home; a no keeps nothing. Two finished side copies, `setup-in-the-talk` and `day-reading-model`, still sit on one machine and need pushing.
 - **New fault, made to happen in a script:** a second open tab also wipes an intention and a plan, and says saved.
 - **Already mended:** the four Quick Release tests (`47f4d1cdd`), all green. The daytime publish does not run them, which is why nobody was told they broke.
-- **After 4 January:** everything a person would see, in the order in file 13, on its own held card, "Avatar and quests, what people will see".
+- **After 4 January:** everything a person would see, in the order in file 13, on its own held card, "Avatar and quests, what shows later".
 
 ## What remains, 24 December, evening, for the 4 January alpha
 
@@ -80,6 +80,8 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 The page holds seven lines at most, so the first Wisdom school film moved off this list. It is still his, on the Wisdom school films card.
 
 **Corrected on this pass:** Accounts said record sync was done. It is built and switched off on the server for the alpha, so that tick is gone.
+
+**Board note, 24 Dec. The daily reading is written from your whole record.** Open your Avatar while signed in. The AI on our server reads your record, stories included, and writes one line that joins two true things, one thing to do, and short notes for Sky, Pattern, Body and Energy where they fit. The app checks every line and shows its own reading if one is wrong. The privacy pages say so, and one switch under Settings, Privacy turns it off. To try: nobody has seen a real one yet, every test so far used a stand in for the AI.
 
 **CQ, your talk of 24 December: what went wrong and what is fixed.** Tested with a pretend model and microphone. How the real model words it, only a real talk can show.
 
