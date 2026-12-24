@@ -1,0 +1,202 @@
+/* ============================================================
+   WHAT COMES NEXT, IN THE FIRST TURN OF THE LOOP, 24 December.
+
+   WHAT IT IS. One small card, drawn when the save that earned a first
+   achievement has landed: the achievement's own mark, its name, and one press
+   that takes the person to the next step. Choosing the small act earns
+   nothing and still moves a person on, so it draws the act's own name with the
+   press that marks it done. Never a list, never a line that explains itself
+   (nocaption): what the mark means is on its hover, tap and focus.
+
+   IT DECIDES NOTHING. What was earned arrives from the save
+   (achTold, engine/achieve.js), what is next is firstNext
+   (engine/firstturn.js), and both are asked again at the press, so a card
+   left on the screen can never send a person to a step they have done since.
+
+   IT WAITS ITS TURN. A release, the sign in door, the first card, a pop-up,
+   a sheet and CQ's own voice or question each hold it back, and it is drawn
+   when they are gone. Two moments that land while it waits (CQ keeps a story
+   and starts its release on one yes) are one card, with the one next step. It
+   is never modal, takes the focus only when nothing else has it, and closes on
+   its cross and on Escape.
+
+   WHAT IT NEVER DOES. Nothing on a worked example. Nothing over an entry the
+   safety door held: the achievement is on the record and is not cheered.
+   Nothing on a save that failed, because the save never tells it. Nothing for
+   a person whose first turn closed before today.
+
+   NOT UNDER DEV_SKIP unless the address carries turn=1, the tutorial's posture
+   (tour=1, ui/firstrun.js): the gates that measure other pages are not
+   measuring this card.
+
+   fsGo IS THE ONE WAY TO A STEP, for the lanes that come after: the signal
+   test hands over with fsGo('story'), the observer test with
+   fsGo('release'), and CQ says a step and then calls it.
+   ============================================================ */
+var FS={h:null, pid:null, got:[], step:null, wait:false, t:0, since:0, from:null, act:null};
+/* how long CQ's own open question holds the card back. She asks what changed
+   after a release, and a person who does not answer is still told what is
+   next. */
+var FS_CQ_MS=20000;
+var FS_SAY={story:'Tell a story', release:'Release it', act:'Pick one small act', do:'Do it now', closed:'See your avatar'};
+var FS_X='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+var FS_ACT_IC='M12 5.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13 M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2';
+function fsOff(){
+ return typeof DEV_SKIP!=='undefined'&&DEV_SKIP&&!/(?:^|[?&])turn=1(?:&|$)/.test(location.search||'');}
+function fsMine(){return typeof CURP!=='undefined'&&!!CURP&&!(typeof showOnly==='function'&&showOnly());}
+/* the newest entry is one the safety door held */
+function fsHeld(p){
+ var e=((p.story&&p.story.entries)||[]).slice(-1)[0];
+ return !!(e&&typeof srcSafe==='function'&&srcSafe(e.text));}
+/* THE SAVE'S CALL. keys are the receipts it dated today, most often none. */
+function fsEarned(p,keys){
+ if(fsOff()||p!==CURP||!fsMine())return;
+ var got=FIRST_MARKS.filter(function(k){return keys.indexOf('mark:'+k)>=0;});
+ /* WHERE THIS PERSON WAS BEFORE THIS SAVE. A profile just opened is read and
+    not announced: an act chosen last week is not news on today's first save */
+ var was=FS.pid===p.id?FS.step:undefined, r=firstRead(p,Date.now()), k=r.next?r.next.k:null;
+ if(FS.pid!==p.id){fsClose(); FS.got=[]; FS.wait=false;}
+ FS.pid=p.id; FS.step=k;
+ if(!got.length&&!(k==='do'&&was==='act'))return;
+ if(fsHeld(p)){FS.got=[]; FS.wait=false; fsClose(); return;}
+ got.forEach(function(x){if(FS.got.indexOf(x)<0)FS.got.push(x);});
+ if(FS.h)fsClose(true);
+ FS.wait=true; FS.since=Date.now(); fsTick();}
+function fsBusy(){
+ try{
+  if(typeof isBooted==='function'&&!isBooted())return true;
+  if(typeof LOGIN!=='undefined'&&LOGIN.open)return true;
+  if(typeof OB!=='undefined'&&OB.open)return true;
+  if(typeof RUN!=='undefined'&&RUN.open)return true;
+  if(typeof RIT9!=='undefined'&&RIT9.pop)return true;
+  if(typeof tutOpenNow==='function'&&tutOpenNow())return true;
+  if(typeof stSafe==='function'&&stSafe())return true;
+  var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return true;
+  if(!FS.h&&typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)return true;
+  if(!FS.h&&typeof HUB!=='undefined'&&HUB.armed&&Date.now()-HUB.armed.at<FS_CQ_MS)return true;
+ }catch(e){return true;}
+ return false;}
+/* one timer, running only while a card is owed or up */
+function fsTick(){
+ clearTimeout(FS.t);
+ if(!FS.wait&&!FS.h)return;
+ if(!fsMine()||CURP.id!==FS.pid){FS.wait=false; FS.got=[]; fsClose(); return;}
+ var busy=fsBusy();
+ if(FS.h&&busy)fsClose();
+ else if(FS.wait&&!busy){FS.wait=false; fsOpen();}
+ /* a bar that arrives above the page after the card (the notice that the record
+    lives in this browser) moves everything under it, so the spot is asked again */
+ else if(FS.h)fsPlace();
+ if(FS.wait||FS.h)FS.t=setTimeout(fsTick,400);}
+function fsPlan(){
+ var n=firstNext(CURP,Date.now());
+ return n&&n.plan?ritPlans().filter(function(x){return x.id===n.plan;})[0]||null:null;}
+/* what the release step can work on: the newest story's words, and the
+   addresses they reach or the heaviest this record holds. None when the
+   words read as nothing and nothing is held, and then the step is said as the
+   one a person can take, another story. */
+function fsText(){
+ var e=((CURP.story&&CURP.story.entries)||[]).slice(-1)[0];
+ return (e&&qrStoryWords(e.text))||'release';}
+function fsStep(){
+ var n=firstNext(CURP,Date.now()), k=n?n.k:'closed';
+ return k==='release'&&!qpgIds(fsText()).length?'story':k;}
+function fsHtml(got){
+ var ms=MARKS.filter(function(m){return got.indexOf(m.k)>=0;}).sort(function(a,b){return FIRST_MARKS.indexOf(a.k)-FIRST_MARKS.indexOf(b.k);});
+ var k=fsStep(), plan=fsPlan(), go=FS_SAY[k], sy, nm;
+ if(ms.length){nm=ms.map(function(m){return m.nm;}).join(', ');
+  sy=ms.map(function(m){return {ic:m.ic, nm:m.nm, tip:m.d, c:seatCol(m.b)};});}
+ else{var pr=plan&&ritPr(plan.steps[0]); if(!pr)return '';
+  nm=ritName(plan.steps); go='I did it'; FS.act=plan.id;
+  sy=[{ic:FS_ACT_IC, nm:nm, tip:pr.d||pr.how||pr.nm, c:plan.band?seatCol(plan.band):'var(--mid)'}];}
+ return '<div class="fst-sy">'+sy.map(function(x){
+   return '<span class="fst-sym tipu" role="img" tabindex="0" style="--c:'+x.c+'" aria-label="'+esc(x.nm)+'" data-tip-k="'+esc(x.nm)+'" data-tip="'+esc(x.tip)+'">'
+    +'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+esc(x.ic)+'"/></svg></span>';}).join('')+'</div>'
+  +'<h2 class="fst-h" id="fsth">'+esc(nm)+'</h2>'
+  +'<button type="button" class="fst-x" id="fstx" aria-label="Close">'+FS_X+'</button>'
+  +'<button type="button" class="btn pri fst-go" id="fstgo">'+esc(go)+'</button>';}
+function fsOpen(){
+ fsClose();
+ FS.act=null;
+ var html=fsHtml(FS.got); FS.got=[]; if(!html)return false;
+ fsCss();
+ var h=document.createElement('section');
+ h.id='fst'; h.className='fst'; h.setAttribute('role','region'); h.setAttribute('aria-live','polite'); h.setAttribute('aria-labelledby','fsth');
+ /* in the page first and filled second, so a screen reader hears it land */
+ document.body.appendChild(h); h.innerHTML=html; FS.h=h; fsPlace();
+ document.getElementById('fstgo').onclick=fsPress;
+ document.getElementById('fstx').onclick=function(){fsClose();};
+ FS.from=document.activeElement;
+ if(!FS.from||FS.from===document.body)document.getElementById('fstgo').focus({preventScroll:true});
+ if(typeof rbStill==='function'&&rbStill())h.classList.add('in'); else requestAnimationFrame(function(){if(FS.h===h)h.classList.add('in');});
+ addEventListener('keydown',fsKey); atuResize(fsPlace);
+ return true;}
+function fsClose(keep){
+ var h=FS.h; if(!h)return false;
+ var held=h.contains(document.activeElement), from=FS.from;
+ FS.h=null; FS.from=null; h.remove();
+ removeEventListener('keydown',fsKey); atuResizeOff(fsPlace);
+ if(!keep)clearTimeout(FS.t);
+ if(held&&from&&from!==document.body&&document.contains(from)&&from.focus)from.focus({preventScroll:true});
+ return true;}
+function fsKey(e){if(e.key==='Escape'&&!e.defaultPrevented&&FS.h){e.preventDefault(); fsClose();}}
+function fsPress(){
+ if(!fsMine()||CURP.id!==FS.pid){fsClose(); return;}
+ var act=FS.act; fsClose();
+ if(act){fsDid(act); return;}
+ fsGo(fsStep());}
+/* I DID IT, through the Ritual page's own press (ritLog), which is what marks
+   the day, pays the point and earns First run. ritLog is a toggle, so it is
+   never asked about a day already done. */
+function fsDid(id){
+ var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return false;
+ var e=ritEntryFor(p,ritToday0());
+ if(!(e&&ritIsDone(e.x)))ritLog(id);
+ return true;}
+/* THE ONE WAY TO A STEP. story, release, act, do, or closed for the avatar.
+   Each opens the page's own door and writes nothing itself. */
+function fsGo(k){
+ if(!fsMine())return false;
+ if(k==='story'){setTab(TAB.STORY); var t=document.getElementById('strtalk')||document.getElementById('stkey'); if(t)t.focus({preventScroll:true}); return true;}
+ if(k==='release'){var w=fsText(); qpgRun(w,null,null,CQ_SIZES[0]); return !!RUN.open;}
+ if(k==='act'){setTab(TAB.RITUAL); rit9PopOpen({on:[ritWd(ritToday0())]}); return true;}
+ if(k==='do'){setTab(TAB.RITUAL); FS.got=[]; return fsPlan()?(FS.pid=CURP.id,fsOpen()):true;}
+ if(k==='closed'){setTab(TAB.INTAKE); return true;}
+ return false;}
+/* WHERE IT SITS. On the Story page the first spot that clears the lens, Talk,
+   the keyboard and the three symbols, by the tutorial's own two readers; on
+   every other page the foot of the window, centred, above the phone's bar. */
+function fsPlace(){
+ var el=FS.h; if(!el)return;
+ var vw=document.documentElement.clientWidth, vh=window.innerHeight, m=16;
+ var w=Math.min(360,vw-2*m); el.style.width=w+'px';
+ var h=el.offsetHeight, at={left:(vw-w)/2, top:vh-h-m}, b=tutBlocks(), c=[at], pick=null;
+ if(S.tab===TABREAL(TAB.STORY)&&b.disc){
+  var q=document.querySelector('.st-qrl'); if(q){var r=q.getBoundingClientRect(); if(r.height)c.unshift({left:(vw-w)/2, top:r.bottom+m});}
+  c.push({left:(b.disc.x+b.disc.r+vw-w)/2, top:b.disc.y-h/2},{left:(b.disc.x-b.disc.r-w)/2, top:b.disc.y-h/2},{left:(vw-w)/2, top:m});
+  c.forEach(function(x){if(!pick&&x.left>=m&&x.left+w<=vw-m&&x.top>=m&&x.top+h<=vh-m&&!tutHits(x,w,h,b))pick=x;});}
+ pick=pick||at;
+ el.style.left=Math.round(pick.left)+'px'; el.style.top=Math.round(pick.top)+'px';}
+function fsCss(){
+ if(document.getElementById('fst-css'))return;
+ var st=document.createElement('style'); st.id='fst-css';
+ st.textContent=[
+  '.fst{position:fixed;z-index:60;box-sizing:border-box;padding:16px;border-radius:22px;background:var(--bg);color:var(--ink);',
+  ' border:1px solid var(--edge-2);box-shadow:0 8px 28px rgba(0,0,0,.14);display:flex;flex-wrap:wrap;align-items:center;gap:16px;',
+  ' opacity:0;transition:opacity var(--t-element) var(--ease-out)}',
+  '.fst.in{opacity:1}',
+  '.fst-sy{display:flex;gap:8px;flex:0 0 auto}',
+  '.fst-sym{box-sizing:border-box;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--c);color:var(--c);background:transparent}',
+  '.fst-sym svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
+  '.fst-h{flex:1 1 0;min-width:0;margin:0;font-size:17px;font-weight:600;line-height:1.25;color:var(--ink)}',
+  '.fst-x{flex:0 0 auto;width:var(--tap);height:var(--tap);padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--mid);cursor:pointer}',
+  '.fst-go{flex:1 1 100%;min-height:var(--tap);margin:0}',
+  '.fst-sym:focus-visible,.fst-x:focus-visible,.fst-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+  '@media (prefers-reduced-motion:reduce){.fst{transition:none}}'
+ ].join('\n');
+ document.head.appendChild(st);}
+/* THE SAVE GETS ITS HOST, and the profile open at boot is read once, so an act
+   chosen in this visit is told apart from one chosen before it */
+if(typeof bindEarned==='function')bindEarned(fsEarned);
+function fsBoot(){if(!fsMine()||fsOff()||FS.pid)return; FS.pid=CURP.id; var n=firstNext(CURP,Date.now()); FS.step=n?n.k:null;}
+if(typeof addEventListener==='function')addEventListener('load',function(){setTimeout(fsBoot,0);});

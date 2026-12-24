@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 24 December: firstsession 141, a new gate, tests/firstsession.js (the first turn of the loop): a new person's story, release and small act each land their achievement once, on the day and after the write, with one card naming one next step, at 1600 and 390; the points, the avatar, CQ's notes, export and import are read on the far side, and a refused save, a reload, an older record, a worked example and a held entry draw nothing. Red on 2e3b382cd: no reader and no First release. Read off a green run.",
     "Raised 24 December: releaseplace 18 to 19. The line that tells a person the place names the place and the feeling and no pattern, and a second check holds that no address name is in it.",
     "Added 24 December: storyname 77, a new gate, tests/storyname.js (from talk to release): a saved talk of two turns or more is found by its name and its words, a story is named by the phrase it opened with and never by an address, and a kept story stands in the avatar's release list until its receipt lands. Red on 1e1a4042b: 56 of its checks fail before the page stops. hub keeps its count; the check that held the quick release line to address names holds it to the person's phrase.",
     "Added 24 December: resizeonce 28, a new gate, tests/resizeonce.js (a resize redraws once a frame). Real Chromium: thirty resize events in one frame redraw each surface once, a card closed before the frame is not placed by it, and the wheel follows a real drag and is blank on none of it. Red on 77469993d: thirty of each. Read off a green run.",
@@ -476,6 +477,7 @@
     "hubtalk": 16,
     "hubloop": 68,
     "storyname": 77,
+    "firstsession": 141,
     "hubwants": 31,
     "listening": 33,
     "releasewrite": 63,

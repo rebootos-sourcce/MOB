@@ -175,6 +175,21 @@ function achTry(p,now,o){
   if(!r.ok){achBack(p,held); return {wrote:0, errs:r.errs};}
   p.achieve=r.achieve; return {wrote:add.marks.length};}
  catch(e){achBack(p,held); return null;}}
+/* AND THE HOST IS TOLD ONCE THE WRITE HAS LANDED, 24 December. A receipt was
+   written on the save and nobody knew: First story landed in silence. The save
+   calls this after the disk has taken it and never before, so what a person is
+   shown is what the record holds. keys are the marks this save dated to
+   today; one written undated was earned some other day and is not news. It
+   answers every landed save, with no keys on most, because choosing an act moves a
+   person on and earns nothing. A host that throws never costs the save. */
+var ACH_HOST=null;
+function bindEarned(fn){ACH_HOST=(typeof fn==='function')?fn:null; return !!ACH_HOST;}
+function achTold(p,held){
+ if(!ACH_HOST||!p)return;
+ try{
+  var had={}; ((held&&held.marks)||[]).forEach(function(x){if(x)had[x.k]=1;});
+  ACH_HOST(p,((p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&!had[x.k]&&x.at!==null;}).map(function(x){return x.k;}));}
+ catch(e){}}
 /* ============================================================
    A LEVEL REACHED NEVER GOES DARK, ca-11. His D04 in the V3 handoff: an
    earned level stays lit. Until tonight a level was only read off the done
@@ -471,6 +486,12 @@ function achMarkSource(p,now,have){
    if(days===null)days=markDays(p,now)||{};
    var d=days[m.k];
    out.push({k:k, at:d===today?stamp:null, v:1, ev:typeof d==='number'?['pday:'+d]:['state:'+m.k]});}
+  /* A MARK THE RECORD CAN DATE IS DATED OFF THE RECORD, 24 December. A new
+     person's first save has no receipts yet, so their First story, told that
+     minute, was written undated like one told last year; and First release,
+     added today, would have been dated today on a record that released months
+     ago. on answers the day it happened, and only that day is stamped. */
+  else if(m.on){var w=m.on(p); out.push({k:k, at:w!==null&&pracDay(w)===today?stamp:null, v:1, ev:['state:'+m.k]});}
   else out.push({k:k, at:settled?stamp:null, v:1, ev:['state:'+m.k]});});
  return out;}
 ACH_SOURCES.push(achMarkSource);

@@ -9014,6 +9014,12 @@ by[node.b] = e.id;
 var seats = BANDS.filter(function (b) { return !!by[b]; });
 return { n: seats.length, seats: seats, by: by };
 }
+function markFirstAt(rows) {
+var t = null;
+(rows || []).forEach(function (x) { var v = Date.parse(x && x.t); if (!isNaN(v) && (t === null || v < t))
+t = v; });
+return t;
+}
 var MARKS = [
 { k: 'first', fam: 'Practice', b: 'Root', nm: 'First run',
 to: 'Mark one ritual done.',
@@ -9050,6 +9056,12 @@ to: null,
 d: 'Two weeks or more away, then a day of practice. Coming back is the practice too.',
 ic: 'M9 5L4 10l5 5 M4 10h10a5 5 0 010 10h-4',
 t: function (l, s, p) { return pracBack(pracDaysAt(p, s.today)); } },
+{ k: 'released', draft: true, fam: 'Ground', b: 'Throat', nm: 'First release',
+to: 'Run one release. Stop whenever you like.',
+d: 'You ran your first release, at your own pace.',
+ic: 'M7 17a5 5 0 0110 0 M9 12.5V8 M12 11.5V6 M15 12.5V8',
+on: function (p) { return markFirstAt(((p && p.meter && p.meter.firsts) || []).filter(function (f) { return f && /^addr:/.test(f.k); })); },
+t: function (l) { return l.ground >= 1; } },
 { k: 'ten', fam: 'Ground', b: 'Throat', nm: 'Ten addresses',
 to: 'Open ten different addresses with a release. An address is one exact place in your body.',
 d: 'Ten distinct addresses opened. Not ten runs. Ten places.',
@@ -9064,6 +9076,7 @@ t: function (l) { return l.ground >= 50; } },
 to: 'Write one story of something that happened, in your own words.',
 d: 'You told it something true and let it read the charge out of that.',
 ic: 'M4 5h16v11H8l-4 4z',
+on: function (p) { return markFirstAt((p && p.story && p.story.entries) || []); },
 t: function (l, s, p) { return !!(p && p.story && (p.story.entries || []).length); } },
 { k: 'kept', fam: 'Ground', b: 'Throat', nm: 'Ten stories',
 to: 'Write a story on ten different days.',
