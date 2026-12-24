@@ -684,7 +684,9 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
    if(ctl)try{ ctl.abort(); }catch(e){}
    end({ok:false, status:0, body:null, late:true}); },wait||AUTH_WAIT_MS);
   var h={};
-  if(body)h['Content-Type']='application/json';
+  /* a form (authHear) names its own type, with the boundary in it */
+  var form=typeof FormData!=='undefined'&&body instanceof FormData;
+  if(body&&!form)h['Content-Type']='application/json';
   if(token)h.Authorization='Bearer '+token;
   if(extraHeaders)Object.keys(extraHeaders).forEach(function(k){h[k]=extraHeaders[k];});
   var req;
@@ -697,7 +699,7 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
   /* credentials omit: the session is the bearer header and nothing else, so no
      cookie of any host's is ever sent along with it. */
   try{ req=fetch((base===undefined?AUTH_API:base)+path,{method:method, headers:h,
-   body:body?JSON.stringify(body):undefined, signal:ctl?ctl.signal:undefined,
+   body:form?body:body?JSON.stringify(body):undefined, signal:ctl?ctl.signal:undefined,
    cache:'no-store', credentials:'omit'}); }
   catch(e){ end({ok:false, status:0, body:null}); return; }
   /* the body is read as text and parsed here, because a Cloudflare error page
@@ -1584,6 +1586,19 @@ function authVoiceStream(text,style,voice,signal){
   return {ok:true,stream:r.body,close:close,format:pcm?'pcm':'mp3'};
  },function(){close();return {ok:false,status:0,cancelled:!!(signal&&signal.aborted)};});
 }
+/* WHAT HE SAYS TO CQ, TURNED INTO WORDS, 24 December (ui/ears.js; reboot-os
+   src/ears.js). One short clip to our own server, which has ElevenLabs hear it
+   and keeps nothing. A form and not JSON, so the sound is not a third larger as
+   text and a person not signed in pays for no preflight. Whether it is on is
+   the voice's own capability answer, one field in it. */
+function authHearReady(){
+ return authCall('GET','/v2/voice/capabilities',null,null,false,AUTH_API,undefined,1500).then(function(r){
+  return !!(r.ok&&r.body&&r.body.ears==='ready');});}
+function authHear(clip,ms,signal,wait){
+ var f=new FormData(), s=authSession(); f.append('ms',String(ms));
+ if(!s)f.append('device',authVoiceDevice());
+ f.append('audio',clip,'clip');
+ return authCall('POST','/v2/voice/hear',f,s?s.token:null,false,AUTH_API,undefined,wait,signal);}
 /* SOURCE AI'S WRITTEN REPLIES, Stage 7 of the Source AI Companion plan, the
    reboot-os Worker's GET /v1/talk and POST /v1/talk/reply (atuned/server/src/
    talk.js). The same shape as the voice above and for the same reason: the
@@ -1655,7 +1670,10 @@ function authTalkState(){
    briefReady:b.brief===true||(typeof b.briefMax==='number'&&b.briefMax>=SRC_BRIEF_MAX)||(typeof b.briefRevision==='string'&&!!b.briefRevision),
    /* and one that knows a guess from a fact names this revision, 24 December.
       Any other is sent the notes with the guesses left out. */
-   briefGroups:b.briefRevision===SRC_BRIEF_REVISION};
+   briefGroups:b.briefRevision===SRC_BRIEF_REVISION,
+   /* the reply may name what the person asked for, 24 December (CQ design D2).
+      Only a server that says so is sent the names. */
+   wantsReady:b.wantsRevision===SRC_TALK_WANTS_REVISION};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
@@ -1696,7 +1714,7 @@ function authTalk(text,kind,abortSignal,provider,brief){
    recovery-1. The answer's own claims fields are handed back whole as raw, and
    srcClaimsVerdict (engine/qcheck.js) is the one place that reads them, so
    there is not a second, looser check of the same envelope here. */
-function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk,brief){
+function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk,brief,abilities){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
@@ -1711,6 +1729,8 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* the person brief, 22 December: one string, built fresh this turn by
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
+ /* the names of what CQ can do, never anything about the person */
+ if(Array.isArray(abilities)&&abilities.length)b.abilities=abilities;
  if(revision&&claims)Object.assign(b,claims);
  return authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
@@ -1724,7 +1744,7 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
      typeof j.text!=='string'||!j.text.trim()||j.text.length>600))
    return {ok:false,status:r.status,code:'invalid_schema'};
   if(r.ok&&j&&j.version===2&&j.identityVersion===SRC_IDENTITY.version&&typeof j.text==='string'&&(!revision||j.conversationRevision===revision))
-   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision,raw:j};
+   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision,wants:j.wants,raw:j};
   /* reason is the server's own word for why a claims reply was refused
      ('undeclared', 'unscoped'), which this dropped, so the Talk test panel
      (ui/talktest.js) printed a 502 with nothing to say which gate it was.

@@ -92,7 +92,11 @@ async function gate(browser,file,ok){
  /* the page-side instruments */
  await pg.evaluate(()=>{
   window.__follow=sel=>insHarmFollow(sel,window.__r);
-  window.__tap=()=>{ if(window.__an)return; const ac=BED_AC; window.__an=ac.createAnalyser(); window.__an.fftSize=2048; SND_DUCK.node.connect(window.__an); };
+  window.__tap=()=>{ if(window.__an)return; const ac=BED_AC; window.__an=ac.createAnalyser(); window.__an.fftSize=2048;
+   /* 24 December: ONE EAR. An analyser adds the two channels, and the ears are 4 Hz apart, so the sum throbs four times a
+      second in the meter where no ear hears it. On a loaded machine the 30 ms reads drift into step with it and a held
+      tone at half volume read 0.767 of itself. The left channel alone is what the left ear gets. */
+   const sp=ac.createChannelSplitter(2); SND_DUCK.node.connect(sp); sp.connect(window.__an,0); };
   /* rms and the largest sample to sample step, over ms of real output */
   window.__meter=ms=>new Promise(res=>{ const a=window.__an, buf=new Float32Array(a.fftSize); let s=0,n=0,step=0,pk=0;
    const t0=performance.now(); (function tick(){ a.getFloatTimeDomainData(buf);
@@ -405,9 +409,12 @@ async function gate(browser,file,ok){
   await pg.evaluate(()=>window.__tap());
   const mL=await meter(1200);
   ok(mL.rms>0.0004&&mL.pk<0.891&&mL.pk<=0.1,'LISTEN: audible, and the peak is '+mL.pk.toFixed(4)+', far under -1 dBFS');
-  /* it keeps sounding: the chord is struck again as the last one ends its hold */
-  const n0=await pg.evaluate(()=>window.__L.bloom.length); await pg.waitForTimeout(3600);
-  ok(await pg.evaluate(n=>window.__L.bloom.length>n,n0),'LISTEN: it sustains, the chord is struck again before it dies away');
+  /* CHANGED 24 December, the owner: "Instead of the tone playing clean straight all the way through, the tone seems to
+     pulse... That seems like a bug." This asserted the bug, that the chord is struck again before it dies away. It sustains
+     by being held now: nothing is struck again, and the sound a few seconds on is the sound it was (tests/harmsteady.js
+     holds the steadiness itself, ear by ear). */
+  const n0=await pg.evaluate(()=>window.__L.bloom.length), mA=await meter(1200); await pg.waitForTimeout(3600); const mB=await meter(1200);
+  ok(await pg.evaluate(n=>window.__L.bloom.length===n,n0)&&mB.rms>mA.rms*0.85&&mB.rms<mA.rms*1.15,'LISTEN: it sustains, held and never struck again, '+mA.rms.toFixed(5)+' and '+mB.rms.toFixed(5));
   /* SWITCH: a new selection while playing swaps the tones, the old retired on a short crossfade */
   const other=await pg.evaluate(()=>{ const r=computeSeen(), cur=INSH.latest.sel, ch=Math.round(sonifyScope(cur,r,sonifyMode()).carriers[0].hz);
    for(const n of NODES){ if(n.i>=100||(cur&&cur.i===n.i))continue;
