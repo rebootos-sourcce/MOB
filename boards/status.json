@@ -13,7 +13,7 @@
     {"name": "CQ in a live talk", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Put the fixes live, then you talk to it again", "who": "team", "items": [
       {"n": "The voice you picked on ElevenLabs", "s": "done", "p": "You heard it live on 22 December"},
       {"n": "Replies come from a model, not fixed lines", "s": "done", "p": "430a45e35, the live server says replies are on"},
-      {"n": "Hears you right, speech to text by ElevenLabs", "s": "doing", "p": "Server half live in 3e0edfb8, app half being built"},
+      {"n": "Hears you right, speech to text by ElevenLabs", "s": "try", "p": "Server 3e0edfb8 and the app half are in, tested on a made up voice only. No real talk has been through it"},
       {"n": "Takes a correction in one breath", "s": "doing", "p": "From your live talk on 24 December"},
       {"n": "Never talks about itself", "s": "doing", "p": "From your live talk on 24 December"},
       {"n": "Never puts words in your mouth", "s": "doing", "p": "From your live talk on 24 December"},
@@ -83,7 +83,7 @@
       {"n": "Rest screen offers Skip and shows the results", "s": "open"},
       {"n": "Results lead with what moved", "s": "open"}
     ]},
-    {"name": "KPI tracking", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Put the app half live, so the counts start before 4 January", "who": "team", "items": [
+    {"name": "KPI tracking", "status": "partial", "alpha": true, "since": "2026-12-24", "next": "Read the first totals now, set the baseline after 4 January", "who": "team", "items": [
       {"n": "Plan reviewed against the code", "s": "done", "p": "Counted done 13 December"},
       {"n": "Old figures corrected", "s": "done", "p": "Counted done 13 December"},
       {"n": "Plan and scoring rubric", "s": "done", "p": "Counted done 13 December"},
@@ -91,8 +91,8 @@
       {"n": "Finished visits recorded by the server", "s": "done", "p": "Server e0f87bfd, 24 December"},
       {"n": "Totals carry the date they began", "s": "done", "p": "Server e0f87bfd, 24 December"},
       {"n": "Core journey defined and counted", "s": "done", "p": "Server 1dd122fc, 24 December"},
-      {"n": "The app sends each step", "s": "doing", "p": "Written, not on trunk yet"},
-      {"n": "KPI register on trunk", "s": "doing", "p": "Written, not on trunk yet"},
+      {"n": "The app sends each step", "s": "done", "p": "MOB d1d5e3d56, 24 December"},
+      {"n": "KPI register on trunk", "s": "done", "p": "MOB d1d5e3d56, 24 December"},
       {"n": "Totals page, last 28 days", "s": "try", "p": "Server 1dd122fc, on the support page"},
       {"n": "A first baseline", "s": "open", "p": "Needs two weeks of real use after 4 January"}
     ]},

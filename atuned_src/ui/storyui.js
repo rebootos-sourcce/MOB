@@ -4995,7 +4995,7 @@ function srcResultAlts(r){
 /* the browser's own final, for a sentence already taken from its unfinished
    words: if it was unsure, the reply on its way was written to a guess */
 function srcHearLate(alts){
- var row=srcLatestUserTurn(); if(!row||row.mis||!alts.length||!SRC_MODEL.pending||srcSafe(ST_TEXT))return;
+ var row=srcLatestUserTurn(); if(ST_EARS.pend||!row||row.mis||(ST_EARS.said&&row.t===ST_EARS.said)||!alts.length||!SRC_MODEL.pending||srcSafe(ST_TEXT))return;
  var h=SRC_HEARD_NOW, w=srcHearFix(alts[0].t,alts), n=SRC_HEARD_NOW; SRC_HEARD_NOW=h;
  if(!w||(n&&n.low))srcMisMark(row);}
 /* WHAT THE MODEL KNOWS OF THE PERSON, 22 December, the owner (mayday). Read
@@ -6518,9 +6518,16 @@ function srcHeardOn(had,now){
    same sentence and asks nothing. A fix that would take words the safety line
    read off the page is refused. False leaves it to the old route. */
 function srcTurnFix(had,now){
- now=String(now||'').trim(); var li=-1, j; for(j=SRC_CHAT.length-1;j>=0;j--)if(SRC_CHAT[j].w==='me'){li=j;break;}
+ now=String(now||'').trim();
+ /* the turn is still held for the words the ears heard (ui/ears.js): the browser's
+    half of it is put right there */
+ var ep=ST_EARS.pend, eat=ep?ep.v.lastIndexOf(had):-1;
+ if(ep){if(!now||eat<0)return false; ep.v=ep.v.slice(0,eat)+now+ep.v.slice(eat+had.length); if(srcSafe(ep.v))earsLand(''); return true;}
+ var li=-1, j; for(j=SRC_CHAT.length-1;j>=0;j--)if(SRC_CHAT[j].w==='me'){li=j;break;}
  var row=li>=0?SRC_CHAT[li]:null, at=row&&typeof row.t==='string'?row.t.lastIndexOf(had):-1;
  if(!now||at<0||row.scope||row.b!==ST_TEXT.length||!srcPeerRowMatches(row,ST_TEXT))return false;
+ /* the ears' words are the better ones and are not traded back */
+ if(ST_EARS.said&&row.t===ST_EARS.said)return false;
  var t=row.t.slice(0,at)+now+row.t.slice(at+had.length), text=ST_TEXT.slice(0,row.a)+t, was=srcSafe(ST_TEXT), tk=SRC_MODEL.ticket, before=ST_TEXT;
  if(was&&!srcSafe(text))return false;
  var same=lucHeard(had,true)===lucHeard(now,true);
@@ -8802,10 +8809,21 @@ function stType(){
  STV.typed=true; STV.focus='write'; stRender();
  var ta=document.getElementById('sttext');
  if(ta){ ta.focus(); var n=ta.value.length; try{ ta.setSelectionRange(n,n); }catch(e){} }}
+/* the stars line in stMic's own note, said for a turn filed from either door */
+function stHidSay(hidAt){
+ var hid=maskedRuns(ST_TEXT).length; if(hid<=hidAt)return;
+ status('Dictation hid '+(hid-hidAt===1?'a word':(hid-hidAt)+' words')
+  +' behind stars. Type '+(hid-hidAt===1?'it':'them')+' over the stars to have '
+  +(hid-hidAt===1?'it':'them')+' read.','fail');}
 function stMic(){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  /* alert() blocks the page and is not the status region, which is the app's
     one writer for anything that can fail. */
+ /* a browser with no recogniser of its own is heard by the ears (ui/ears.js),
+    once the server has said they are on */
+ if(!SR&&earsCan()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  if(ST_EARS.cap===null){ if(!ST_EARS.asking)earsAsk().then(function(){ if(stMine())stMic(); }); return; }
+  if(ST_EARS.cap)SR=earsShim; }
  if(!SR){ stVoiceCant('This browser has no speech recognition. Typing works.'); return; }
  /* named before it is attempted, because this is the common case and the
     failure it produces otherwise is indistinguishable from a broken button. */
@@ -8831,7 +8849,7 @@ function stMic(){
  /* a recording never starts under a line still playing from the last one,
     or the microphone would take it for the person */
  srcVoiceStop(); ST_HUSH=false; clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
- ST_WANT_LISTEN=true; stMicPermRead(); srcNodWarm();
+ ST_WANT_LISTEN=true; stMicPermRead(); srcNodWarm(); earsListen();
  /* 19 December, speed: whether the voice can stream is asked once, here, and
     remembered for the visit (authVoiceStreamCached), so no turn waits on it */
  if(typeof authVoiceWarm==='function'&&!srcVoiceWhyNot())try{Promise.resolve(authVoiceWarm()).catch(function(){});}catch(e){}
@@ -8940,8 +8958,11 @@ function stMic(){
   ST_LIVE_IDX.forEach(function(x){ST_REC_EARLY[x[0]]=x[1]; ST_REC_TOOK[x[0]]=x[2];});
   if(stray&&had&&!srcHeardOn(had,one[2])&&srcTurnFix(had,one[2])){ST_LIVE='';ST_LIVE_IDX=[];return;}
   ST_LIVE=''; ST_LIVE_IDX=[];
+  /* held for the words the ears heard (ui/ears.js), or on as before */
+  if(stray?earsTail(v):earsHold(v,{endpoint:speechEndEvent,early:1})){if(!stray)speechEndEvent=null; return;}
   if(!srcMicDoor(v))return;
   if(stray&&srcTurnTail(v))return;
+  if(!stray){v=srcHearFix(v,[]); if(!v)return;}
   var endpoint=speechEndEvent; speechEndEvent=null; SRC_SPEECH_AT=0;
   var timing=srcTimingStart(endpoint); if(timing)timing.early=1;
   /* THE ACKNOWLEDGEMENT GOES FIRST, 19 December, speed: it used to wait for
@@ -8982,7 +9003,7 @@ function stMic(){
      person (srcNodHeard, ui/srcnod.js) */
   if(fin.trim()&&srcNodHeard(fin))fin='';
   if(live.trim()&&srcNodHeard(live)){live='';liveIdx=[];}
-  if(late.trim()&&!srcNodHeard(late)&&srcMicDoor(late)&&!srcTurnTail(late))fin+=(fin?' ':'')+late;
+  if(late.trim()&&!srcNodHeard(late)&&!earsTail(late)&&srcMicDoor(late)&&!srcTurnTail(late))fin+=(fin?' ':'')+late;
   ST_LIVE_IDX=liveIdx;
   if(carry&&fin.trim()){fin=carry+' '+fin.trim(); carry=''; carryStray=false;}
   else if(carry&&live.trim())live=carry+' '+live.trim();
@@ -8992,12 +9013,14 @@ function stMic(){
      resend of it is not one either, and it is dropped here, before it can
      reach the entry, the circle, the draft or a reply. */
   var endpoint=speechEndEvent;if(fin.trim())speechEndEvent=null;
+  if(fin.trim()&&earsHold(fin,{endpoint:endpoint,alts:alts,more:!!live.trim()}))fin='';
   SRC_MIC_CONF=conf;
   try{if(fin.trim())fin=srcMicDoor(fin)?srcHearFix(fin,alts):'';}finally{SRC_MIC_CONF=null;}
   var turn=!!fin.trim();
   if(turn){var timing=srcTimingStart(endpoint);
    srcTimingMark('transcriptFinal',timing);var nod=srcNodSay(fin,timing);srcTurnCommit(fin,timing);srcNodAfter(nod);}
   if(turn||live!==ST_LIVE){clearTimeout(ST_EARLY_T); ST_EARLY_AGAIN=''; ST_EARLY_T=live.trim()?setTimeout(early,ST_EARLY_MS):0;}
+  if(live!==ST_LIVE)earsPeek(live);
   if(!turn&&live!==ST_LIVE)stHeardArm(live); else if(turn){clearTimeout(ST_HEARD_T); ST_HEARD_LAST='';}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
@@ -9015,11 +9038,7 @@ function stMic(){
      focused. Measured in tests/typein.js at 1600 and 390: the sentence
      landed and the keys typed after it went nowhere. */
   ST_LIVE=live; stRenderKeep();
-  var hid=maskedRuns(ST_TEXT).length;
-  if(fin&&hid>hidAt){
-   status('Dictation hid '+(hid-hidAt===1?'a word':(hid-hidAt)+' words')
-    +' behind stars. Type '+(hid-hidAt===1?'it':'them')+' over the stars to have '
-    +(hid-hidAt===1?'it':'them')+' read.','fail');}};
+  if(fin)stHidSay(hidAt);};
  /* CAN'T HEAR ME, round of 29 October: Chrome's own continuous recognition
     still ends itself on its own, silently, well before the person is done
     talking, and the old onend read that the same as the person pressing
@@ -9877,7 +9896,7 @@ function stSrcSpeak(line,o){
     half heard "uh" as it landed ended it for good and CQ sat silent: "Are you
     there?" It waits, and is said when the sound turns out to be nothing. Words
     that become a turn make it stale, and it is dropped then as before. */
- var talking=function(){return !o.force&&ST_LISTEN&&!!ST_LIVE&&!!String(ST_LIVE).trim();};
+ var talking=function(){return !o.force&&ST_LISTEN&&(!!ST_EARS.pend||!!ST_LIVE&&!!String(ST_LIVE).trim());};
  var held=0, canHold=function(){return !!peerTicket&&!opener&&!o.welcome&&held<SRC_HOLD_MS&&srcPeerVoiceCurrent(peerTicket);};
  var hold=function(go,no){
   setTimeout(function(){held+=SRC_HOLD_STEP;
@@ -10185,6 +10204,14 @@ function stMicGo(){ ST_REC_DONE={};ST_REC_EARLY={};ST_REC_TOOK={};ST_LIVE_IDX=[]
    last line, so a word of it said later by a person is theirs. */
 var SRC_MIC_CONF=null; /* the browser's own score for the final at the door, or null */
 function srcMicDoor(v){
+ if(!srcMicHeard(v))return false;
+ if(srcSafe(v))return true;
+ /* THE HUB, 22 December (ui/hub.js): a request on its fixed list is answered
+    there and is not a turn, so it never reaches the entry or the model */
+ return !(typeof hubTry==='function'&&hubTry(String(v||'').trim()));}
+/* the door without the hub, which acts on what it is asked: ui/ears.js asks
+   this of words it may not file */
+function srcMicHeard(v){
  var t=String(v||'').trim();
  if(!t)return false;
  if(srcSafe(t))return true;
@@ -10198,9 +10225,6 @@ function srcMicDoor(v){
     are his, whatever they repeat, 22 December */
  var late=SRC_VOICE.endAt&&SRC_SPEECH_AT>SRC_VOICE.endAt+SRC_TAIL_MS*2;
  if(line&&!late&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me))return false;
- /* THE HUB, 22 December (ui/hub.js): a request on its fixed list is answered
-    there and is not a turn, so it never reaches the entry or the model */
- if(typeof hubTry==='function'&&hubTry(t))return false;
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
