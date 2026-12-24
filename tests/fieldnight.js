@@ -46,7 +46,7 @@ async function fieldNightGate(browser,FILE,ok,booted){
  await pg.goto(FILE); await booted(pg);
  const who=async nm=>{ await pg.evaluate(nm=>{const i=PEOPLE.findIndex(x=>x.nm===nm);loadP(i<0?0:i);setTab(TAB.FIELD);S.pin=null;
    try{rdClose();}catch(e){} render();
-   if(document.body.classList.contains('lshut')){var f=document.getElementById('lfold');if(f)f.click();}},nm);
+   if(document.body.classList.contains('lshut')){var f=document.getElementById('lopen');/* CHANGED 22 December, owner ruling */if(f)f.click();}},nm);
   await pg.waitForTimeout(700); };
 
  /* ---------- LAYERS ---------- */

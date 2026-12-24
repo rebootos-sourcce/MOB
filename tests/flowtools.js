@@ -476,7 +476,7 @@ async function flowGate(browser,FILE,ok,booted){
    colTab(); railTab(); await new Promise(r=>setTimeout(r,150));
    const vis=e=>{if(!e)return false; const r=e.getBoundingClientRect();
     return getComputedStyle(e).display!=='none'&&r.width>0&&r.height>0;};
-   const out={lBtn:vis(document.getElementById('lfold')), rBtn:vis(document.getElementById('rfold')),
+   const out={lBtn:vis(document.getElementById('lopen'))||!!document.getElementById('lfold'), /* CHANGED 22 December, owner ruling */ rBtn:vis(document.getElementById('rfold')),
     lShut:document.body.classList.contains('lshut'), rShut:document.body.classList.contains('rshut'),
     lOpen:getComputedStyle(document.getElementById('flownew')).display!=='none',
     rOpen:getComputedStyle(document.getElementById('flowrail')).display!=='none'};

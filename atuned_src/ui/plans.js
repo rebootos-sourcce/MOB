@@ -153,7 +153,6 @@ var PT_IC={
 function ptAlwaysOf(s){
  var fb=(typeof FB_BYK!=='undefined')?FB_BYK:{}, u=function(t,c){return (typeof unpackOf==='function'&&unpackOf(t,c))||'';};
  var ic=function(k){return fb[k]&&fb[k].ic;};
- var pain=(typeof BMOVL!=='undefined'&&BMOVL.pain)||{};
  var T={
   'your 108 somatic addresses and 4 field anchors':{nm:'Addresses',ic:ic('addresses'),say:u('address')},
   'the domains':{nm:'Domains',ic:ic('domains'),say:u('domain')},
@@ -164,7 +163,6 @@ function ptAlwaysOf(s){
      which is true on the rail and shorthand here, so the half that holds on
      any page is said */
   'shadow':{nm:'Shadow',ic:PT_IC.shadow,say:'Shadow is the part of the Laws of Moral Integrity your answers leave out.'},
-  'the pain map':{nm:'Pain map',ic:pain.ic,say:pain.tip||''},
   'every tool':{nm:'Every tool',ic:PT_IC.tools,say:'Every tool in Play: the Field, the Body, the Compass and the rest.'},
   'the journal':{nm:'Journal',ic:PT_IC.pen,say:u('journal')},
   'rerunning anything already open':{nm:'Rerun',ic:PT_IC.rerun,say:'Anything you have already opened stays open, and you can run it again.'}};

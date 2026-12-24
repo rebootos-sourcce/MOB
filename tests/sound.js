@@ -1295,7 +1295,7 @@ async function atmGate(browser,FILE,ok,booted){
     no fold (rule 3) and the glass bar is off the Field, so neither fold is
     there to sound. The fold's air is proven on the lighting menu's button in
     the header, the same row of the map (Column, bar or menu fold). */
- const fl=await fold('#lfold'), fb0=await fold('#fbar .fb-tog'), frr=await fold('#rfold');
+ const fl=await fold('#lfold'), /* CHANGED 22 December, owner ruling: #lfold is gone from every page */ fb0=await fold('#fbar .fb-tog'), frr=await fold('#rfold');
  ok(fl.length===1&&fl[0]==='missing #lfold'&&fb0.length===1&&fb0[0]==='missing #fbar .fb-tog','the Field has no column fold and no bar fold left to sound (rules 3 and 138), '+fl.concat(fb0).join(', '));
  const fb=await fold('#lightbtn');
  /* RE-POINTED, rule 282: the lighting menu was the one fold left to sound and it is gone with the other lightings. */
