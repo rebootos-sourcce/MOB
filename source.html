@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5560 5220d61d1 2026-12-24 19:29"><head><meta charset="utf-8">
+<html lang="en" data-build="v5554 5ee0bd34 2026-12-24 19:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -67697,48 +67697,6 @@ if(typeof module!=='undefined'&&module.exports){
 try{window.__at&&window.__at('engine/catch.js');}catch(e){}
 
 /* ============================================================
-   ONE REDRAW A FRAME, HOWEVER MANY TIMES THE WINDOW MOVES, 24 December.
-
-   Each surface used to answer the window's resize event with its own
-   listener and redraw inside it, and several watched their own box with a
-   ResizeObserver as well. Measured: thirty resize events inside one frame
-   laid the wheel out thirty times and repainted both rails thirty times, and
-   twenty nine of those were never on screen.
-
-   So a surface asks here instead. atuResize(fn) runs fn after the window has
-   moved, atuFrame(fn) runs it for any other reason (an observer), and each fn
-   runs at most once in a frame, in the order asked, reading the box as it is
-   by then: the last size wins. The resize event is delivered ahead of the
-   frame's own callbacks, so nothing on screen is a frame later than it was.
-
-   THE FRAME LOOPS FLUSH IT FIRST. Sizing a canvas clears it. A loop's callback
-   was queued a frame ago and this one just now, so left alone the loop drew
-   and the resize wiped the drawing after it, a blank wheel on every frame of
-   a drag. loop() in ui/ui.js and coneTick() in ui/cone.js call atuFlush
-   before they draw.
-   ============================================================ */
-var RZ_ON=[], RZ_Q=[], RZ_RAF=0;
-function atuFrame(fn){
- if(RZ_Q.indexOf(fn)<0)RZ_Q.push(fn);
- if(!RZ_RAF)RZ_RAF=requestAnimationFrame(atuFlush);}
-function atuFlush(){
- if(RZ_RAF){cancelAnimationFrame(RZ_RAF); RZ_RAF=0;}
- if(!RZ_Q.length)return;
- var q=RZ_Q; RZ_Q=[];
- /* a listener that throws never stopped the one after it, so nor does this:
-    the error is thrown again on its own and the rest still redraw */
- q.forEach(function(fn){try{fn();}catch(e){setTimeout(function(){throw e;},0);}});}
-/* asked for twice, held once, the way addEventListener does */
-function atuResize(fn){if(RZ_ON.indexOf(fn)<0)RZ_ON.push(fn);}
-/* and a surface that has closed is not placed by a frame it left waiting */
-function atuResizeOff(fn){
- RZ_ON=RZ_ON.filter(function(f){return f!==fn;});
- RZ_Q=RZ_Q.filter(function(f){return f!==fn;});}
-addEventListener('resize',function(){RZ_ON.forEach(atuFrame);});
-
-try{window.__at&&window.__at('ui/resizegate.js');}catch(e){}
-
-/* ============================================================
    THE COMBINED PILL AND RING.
    The earlier model put the symbol-versus-number crossover at six to
    eight weeks of use, which meant new users wanted the number and long
@@ -69548,8 +69506,7 @@ function layout(){const b=cv.getBoundingClientRect();
     repaint and the wash stays blank. */
  if(typeof AURA_SIG!=='undefined')AURA_SIG=null;
  if(typeof DRAW_SIG!=='undefined')DRAW_SIG=null;}
-function layoutRender(){layout();render();}
-atuResize(layoutRender);
+addEventListener('resize',function(){layout();render();});
 /* The stage changes height without the window resizing: the depth sub bar
    appears, a tab swaps, a webfont arrives. layout() ran once at init against
    a stage that was still 913 tall, and the buffer stayed 913 inside an 847.6
@@ -69561,7 +69518,7 @@ if(typeof ResizeObserver!=='undefined'){
  new ResizeObserver(function(){
   var b=cv.getBoundingClientRect();
   if(Math.abs(b.width-CW)<0.5&&Math.abs(b.height-CH)<0.5)return;
-  atuFrame(layoutRender);}).observe(cv);}   /* the canvas, not the stage: the stage
+  layout();render();}).observe(cv);}   /* the canvas, not the stage: the stage
     is a grid and the wheel's cell resizes without the stage doing so. */
 function arcP(r0,r1,a0,a1){g.beginPath();g.arc(CX,CY,r0,a0,a1);g.arc(CX,CY,r1,a1,a0,true);g.closePath();}
 /* ============================================================
@@ -77633,10 +77590,7 @@ function resize(){
  if(usingHalfRes)sizeFBO(Math.max(1,Math.round(w/2)),Math.max(1,Math.round(h/2)));
 }
 
-/* the size is only marked stale: frame() below reads it and sizes the canvas
-   just before it draws. Sized here, each resize event cleared the bitmap and
-   rebuilt the half size buffer, and only the last one was ever drawn */
-function onWinResize(){ markRects(); }
+function onWinResize(){ markRects(); readRects(performance.now()); resize(); }
 
 /* drawn and skipped frames, counted for tests/talkheard.js (the turn cap, 20
    December CQ felt speed). replyBusy above is the one cap: it also reads the
@@ -78210,7 +78164,7 @@ var TIP=(function(){
  function wire(){
   if(!document.body)return;
   sheet();
-  atuResize(function(){sheet(); hide();});
+  addEventListener('resize',function(){sheet(); hide();});
   /* HOVER, WITH INTENT. A pointer crossing a rail of twenty rows must not
      fire twenty panels. */
   document.addEventListener('pointerover',function(ev){
@@ -82455,7 +82409,7 @@ function fbSay(k){if(!FB_SAY)return;var l=FB_BYK[k],v=FB_VALS[k],on=layerOn(k);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){fbOpenPanel(false);fbOpenMenu(false);}});
  addEventListener('scroll',function(){if(FB_MENU&&!FB_MENU.hidden)fbOpenMenu(false);
   if(FB_PANEL&&!FB_PANEL.hidden&&!FB_PANEL.classList.contains('sheet'))fbOpenPanel(false);},true);
- atuResize(function(){FB_FIT=-1;fbFit();fbOpenPanel(false);fbOpenMenu(false);});})();
+ addEventListener('resize',function(){FB_FIT=-1;fbFit();fbOpenPanel(false);fbOpenMenu(false);});})();
 
 /* ---- THE OVERLAYS ARRIVE WITH THE WHEEL. EZ in TASKS.md: "I want to be able
    to see the animations on these." The circles on the stage were simply
@@ -118701,7 +118655,7 @@ function qrPopZoom(){
  return Math.max(.3,Math.min(1.2,W/1440,H/900,(W-32)/798,(H-48)/764));}
 function qrPopFit(){
  var c=document.querySelector('#rel .qpop-card'); if(c)c.style.zoom=qrPopZoom().toFixed(4);}
-atuResize(qrPopFit);
+if(typeof window!=='undefined')window.addEventListener('resize',qrPopFit);
 function qrPopHtml(rq){
  var nm=String((typeof CURP!=='undefined'&&CURP&&CURP.name)||'').split(/[,\s]/)[0];
  /* the starting profile is named You, which is not a name to greet */
@@ -125800,16 +125754,13 @@ function impRoomPaint(r){
   st.style.setProperty('--impenv','url('+cv.toDataURL('image/png')+') 0 0/100% 100% no-repeat');
  }catch(e){IMPBG.key='';}}
 (function(){
- /* one gate, ui/resizegate.js. The two rooms shared one pending flag here, so
-    a frame waiting on the Field's window dropped the Imprints bank's */
- function room(){envStagePaint();}
- function bank(){impRoomPaint();}
- atuResize(room);
+ var raf=0;
+ addEventListener('resize',function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});});
  if(typeof ResizeObserver!=='undefined')document.addEventListener('DOMContentLoaded',function(){
   var st=document.getElementById('stage'); if(!st)return;
-  new ResizeObserver(function(){atuFrame(room);}).observe(st);
+  new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});}).observe(st);
   var il=document.getElementById('impsl');
-  if(il)new ResizeObserver(function(){atuFrame(bank);}).observe(il);});
+  if(il)new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; impRoomPaint();});}).observe(il);});
 })();
 
 try{window.__at&&window.__at('ui/envfx.js');}catch(e){}
@@ -127624,7 +127575,7 @@ var CONE={open:false, tab:false, spin:0.6, drag:null, raf:null, t:0,
  hov:-1, mir:null,
  /* ro: the pane's own size watch, lt: whether the glass is the light one
     (coneTone), round OJ */
- ro:null, lt:null, th:'',
+ ro:null, roq:0, lt:null, th:'',
  /* top: the view from above, round IA's B and C, one of Energetics' two
     views. nt: the Registers' pitch, which a vertical drag sets; it was the
     needle's tilt and the Registers borrowed it, so it outlived the needle.
@@ -128581,7 +128532,6 @@ function coneLayout(){
  if(CONE.climb)clRender();}
 function coneTick(){
  if(!CONE.open)return;
- atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
  /* EASED, NEVER SNAPPED. Ruled. Twelve per cent of the remaining distance a
     frame settles inside about a third of a second, which is quick, and it
     arrives rather than stopping. The target is released once it is close
@@ -129162,7 +129112,9 @@ function coneOpen(inTab){
  /* the playground's frame, the one mark on the pane that says it is one */
  if(cw)cw.classList.toggle('en-play',en);
  if(cw&&typeof ResizeObserver==='function'){
-  if(!CONE.ro)CONE.ro=new ResizeObserver(function(){if(CONE.open)atuFrame(coneLayout);});
+  if(!CONE.ro)CONE.ro=new ResizeObserver(function(){
+   if(CONE.roq)return;
+   CONE.roq=requestAnimationFrame(function(){CONE.roq=0; if(CONE.open)coneLayout();});});
   CONE.ro.observe(cw);}
  /* ONE FRAME LOOP, NOT ONE PER PRESS. Every switch repaints through here, and
     this called coneTick with the last frame it scheduled still pending, so
@@ -129313,7 +129265,7 @@ function coneOpen(inTab){
    var b=CONE.cv.getBoundingClientRect();
    coneZoomAt(CONE.zT*(e.deltaY<0?1.12:1/1.12),e.clientX-b.left,e.clientY-b.top);};
   }
- atuResize(coneLayout);}
+ addEventListener('resize',coneLayout);}
 function coneClose(){
  CONE.open=false; CONE.tab=false; CONE.drag=null;CONE_SON_AT=null;
  if(CONE.raf)cancelAnimationFrame(CONE.raf);
@@ -129321,7 +129273,7 @@ function coneClose(){
  /* both doors' hosts, since the card was in one of them */
  ['cone','cnen'].forEach(function(id){var h=document.getElementById(id);
   if(h){h.style.display='none';h.innerHTML='';h.classList.remove('tabmode');}});
- atuResizeOff(coneLayout);}
+ removeEventListener('resize',coneLayout);}
 
 /* ============================================================
    THE LADDER, ON THE COMPASS.
@@ -134110,12 +134062,12 @@ function kbxPopOpen(){
  if(window.MutationObserver){
   KBX_POPOB=new MutationObserver(function(){if(!document.body.classList.contains('tab-know'))kbxPopClose(true);});
   KBX_POPOB.observe(document.body,{attributes:true,attributeFilter:['class']});}
- atuResize(kbxPopPlace);}
+ window.addEventListener('resize',kbxPopPlace);}
 function kbxPopClose(quiet){
  var d=document.getElementById('kbxpopw'); if(!d)return false;
  d.parentNode.removeChild(d);
  if(KBX_POPOB){KBX_POPOB.disconnect(); KBX_POPOB=null;}
- atuResizeOff(kbxPopPlace);
+ window.removeEventListener('resize',kbxPopPlace);
  var b=document.getElementById('kbxplay'); if(b&&quiet!==true)try{b.focus({preventScroll:true});}catch(e){b.focus();}
  return true;}
 
@@ -134161,7 +134113,7 @@ function kbxFade(){
  var l=document.getElementById('kbxl'); if(!l)return;
  var f=function(){var x=document.getElementById('kbxl'); if(x)x.classList.toggle('more',x.scrollHeight-x.clientHeight-x.scrollTop>2);};
  f(); [120,360,420].forEach(function(ms){setTimeout(f,ms);});
- if(!l.getAttribute('data-fade')){l.setAttribute('data-fade','1'); l.addEventListener('scroll',f); if(!window.KBX_FADEW){window.KBX_FADEW=1; atuResize(f);}}}
+ if(!l.getAttribute('data-fade')){l.setAttribute('data-fade','1'); l.addEventListener('scroll',f); if(!window.KBX_FADEW){window.KBX_FADEW=1; window.addEventListener('resize',f);}}}
 function kbtWire(){
  var host=document.getElementById('kbx'); if(!host||host.getAttribute('data-wired'))return;
  host.setAttribute('data-wired','1');
@@ -135540,7 +135492,7 @@ function secGo(sec){
   if(typeof sfx==='function')sfx('tap');
   setTab(TAB.QUICK);
   var q=$('qpg-text'); if(q&&q.offsetParent)q.focus();});
- atuResize(secAlign);
+ addEventListener('resize',secAlign);
  sb.addEventListener('transitionend',function(e){if(e.propertyName==='max-width')secAlign();});
  var fold=$('tabnames'); if(fold)fold.addEventListener('change',secAlign);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(secAlign);
@@ -135842,7 +135794,7 @@ function fitGrid(el){
 function fitGrids(){
  document.querySelectorAll('.g6,.gdom').forEach(fitGrid);}
 (function(){
- atuResize(fitGrids);
+ addEventListener('resize',fitGrids);
  /* measured after layout and not during it, the same way paintTabEdge learned
     to. Called straight after the buttons are appended it reads the grid at a
     width the rail has not settled on yet. */
@@ -136515,7 +136467,7 @@ function paintTabEdge(){
 (function(){
  var t=document.getElementById('tabbar');
  if(t)t.addEventListener('scroll',paintTabEdge);
- atuResize(paintTabEdge);
+ addEventListener('resize',paintTabEdge);
  /* measured after layout, not during it. Called straight after the tabs are
     appended it read the strip at its unconstrained width and reported there
     was nothing past the edge on a window where Summary was off it. */
@@ -137763,12 +137715,12 @@ var NavPour=(function(){
  function init(){
   if(!build())return;
   if(MQ.addEventListener)MQ.addEventListener('change',activate);
-  atuResize(relayout);
+  addEventListener('resize',relayout);
   /* THE RING IS FOR THE KEYBOARD. A press never shows it, however the focus got there */
   addEventListener('keydown',function(e){if(e.key==='Tab'||e.key.indexOf('Arrow')===0||e.key==='Enter'||e.key===' ')top.classList.add('navkbd');},true);
   addEventListener('pointerdown',function(){top.classList.remove('navkbd');},true);
   /* the row is measured, so whatever moves it (a longer name in the pill, a late font) lays it out again */
-  if(window.ResizeObserver){var ro=new ResizeObserver(function(){if(!anim)atuFrame(relayout);});ro.observe(sbar);ro.observe(bar);}
+  if(window.ResizeObserver){var ro=new ResizeObserver(function(){if(!anim)relayout();});ro.observe(sbar);ro.observe(bar);}
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
   activate();}
  init();
@@ -142631,7 +142583,7 @@ function pwWireOnce(){
    var i=f.indexOf(document.activeElement);
    if(e.shiftKey&&(i<=0)){e.preventDefault(); f[f.length-1].focus();}
    else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault(); f[0].focus();}}},true);
- atuResize(function(){if(PW.open){pwTipHide();}});}
+ addEventListener('resize',function(){if(PW.open){pwTipHide();}});}
 
 /* ---- the sheet's own rules, injected once, the way plans.js and lock.js
    carry theirs, because the shell stylesheet is held by another seat ---- */
@@ -145440,7 +145392,7 @@ function guideCss(){
 (function(){
  if(typeof document==='undefined'||typeof addEventListener!=='function')return;
  addEventListener('keydown',function(e){ if(e.key==='Escape'&&GD.open){guideShut(); e.stopPropagation();} },true);
- atuResize(function(){ if(GD.open)gdPlace(); });
+ addEventListener('resize',function(){ if(GD.open)gdPlace(); });
  addEventListener('scroll',function(){ if(GD.open)gdPlace(null); },true);
  document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('#guide'))return;
@@ -150835,7 +150787,7 @@ function tutOpen(force){
  if(still)h.classList.add('in'); else requestAnimationFrame(function(){ if(TUT.h===h)h.classList.add('in'); });
  addEventListener('keydown',tutKey,true);
  document.addEventListener('click',tutPress,true);
- atuResize(tutPlace);
+ addEventListener('resize',tutPlace);
  /* the stage moves under a card when the Talk circle's caption grows or the
     lens is placed late, so the spot is asked again a moment after it opens */
  TUT.t=setTimeout(tutPlace,400);
@@ -150845,7 +150797,7 @@ function tutClose(how){
  TUT.open=false; clearTimeout(TUT.t);
  removeEventListener('keydown',tutKey,true);
  document.removeEventListener('click',tutPress,true);
- atuResizeOff(tutPlace);
+ removeEventListener('resize',tutPlace);
  var h=TUT.h; TUT.h=null; if(h&&h.parentNode)h.parentNode.removeChild(h);
  try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(TUT_KEY,'1'); }catch(e){}
  /* focus goes back to where it was, unless that was a control the card's own
@@ -154918,7 +154870,6 @@ function render(){
 /* ---- the loop ---- */
 let last=0;
 function loop(ts){
- atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
  if(!REDUCED)S.t+=(last?Math.min(.05,(ts-last)/1e3):0);
  last=ts; 
  /* the bars' own motion runs here and nowhere else: nothing is written when
@@ -155254,5 +155205,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012474886"></div>
+<div id="eof" hidden data-len="012472709"></div>
 </body></html>
