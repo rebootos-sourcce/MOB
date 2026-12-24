@@ -355,5 +355,26 @@ ok(w0 && w0.line === 'Nothing is open right now.', 'and says so when there is no
 rec('a', [row('the funeral', 'moment', true)], T0);
 ok(E.thrWhere('a', T0 + 1000).line.indexOf('the funeral') >= 0, 'a person who asks is told even a loss thread, they raised it');
 
+g('CLOSED and LATER · a finished release, and the day after it');
+bind();
+rec('r', [row('the dad thing')], T0); E.thrRecord('r', [{ id: 'tboss', p: 'the boss thing' }], { now: T0 + 1000, own: true });
+ok(E.thrClose('r', { id: 'tboss', p: 'the boss thing' }, T0 + 2000, true).ok && E.thrWhere('r', T0 + 2000).row.p === 'the dad thing', 'a closed thread is not where we were');
+ok(E.thrOffer('r', T0 + DAY, {}).row.p === 'the dad thing', 'and is not offered');
+ok(E.thrClose('r', 'the dad thing', T0 + 2000, true).ok && E.thrWhere('r', T0 + 2000).row === null, 'a row with no id closes by its phrase, and then nothing is open');
+E.thrRecord('r', [{ id: 'tboss', p: 'the boss thing' }], { now: T0 + 3000, own: true });
+ok(E.thrWhere('r', T0 + 3000).row.p === 'the boss thing', 'talked about again, it is open again');
+ok(E.thrClose('r', 'nothing here', T0, true).row === false && !E.thrClose('r', '', T0, true).ok, 'closing nothing says so');
+ok(!E.thrClose('r', { id: 'tboss', p: 'the boss thing' }, T0 + 4000, false).ok && E.thrWhere('r', T0 + 4000).row, 'a worked example closes nothing');
+const rc = { id: 'q1', pid: 'k', t: new Date(T0).toISOString(), addr: [1] }, on = { day: '2026-12-01', today: '2026-12-02' };
+ok(E.thrBack('k', rc, T0 + DAY, on) === true, 'the next day a receipt may be asked about');
+ok(!E.thrBack('k', rc, T0 + 3600e3, { day: '2026-12-01', today: '2026-12-01' }), 'not on its own day');
+ok(!E.thrBack('m', rc, T0 + DAY, on), 'not for another record');
+ok(!E.thrBack('k', rc, T0 + DAY, Object.assign({ said: true }, on)), 'not once the person has begun to talk');
+ok(!E.thrBack('k', rc, T0 + 31 * DAY, on), 'not past thirty days');
+E.thrBacked('k', 'q1', T0 + DAY, true); ok(!E.thrBack('k', rc, T0 + 5 * DAY, on), 'once heard, never again');
+ok(E.thrBack('k', Object.assign({}, rc, { id: 'q2' }), T0 + 5 * DAY, on), 'and the next release may be');
+E.thrBacked('k', 'q1', T0 + 5 * DAY, true, 0, true); ok(!E.thrBack('k', Object.assign({}, rc, { id: 'q2' }), T0 + 7 * DAY, on), 'but not in the week after a no');
+ok(E.thrBack('k', Object.assign({}, rc, { id: 'q2' }), T0 + 12.1 * DAY, on), 'and it may be after that week');
+
 console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
 if (fails.length) { console.log('\nFAILED:\n' + fails.join('\n')); process.exit(1); }

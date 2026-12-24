@@ -161,7 +161,7 @@ if(typeof module!=='undefined'&&module.exports){
                   syncAtRisk:syncAtRisk, syncAtRiskAny:syncAtRiskAny,
   /* points, engine/progress.js */PG_V:PG_V, PG_RULE:PG_RULE, PG_RATES:PG_RATES, PG_CAP:PG_CAP, PG_ACTS:PG_ACTS,
                   progressBlank:progressBlank, progressValidate:progressValidate, progressEvents:progressEvents,
-                  progressSettle:progressSettle, progressApply:progressApply, pointsRead:pointsRead, progressWhy:progressWhy,
+                  progressSettle:progressSettle, progressSteps:progressSteps, PG_STEPS:PG_STEPS, bindActs:bindActs, progressApply:progressApply, pointsRead:pointsRead, progressWhy:progressWhy,
   /* indexes */   W:W, BY:BY, ALL_SAB:ALL_SAB, S:S, FIELD_SEAT:FIELD_SEAT, FIELD_NM:FIELD_NM,
   /* the six families' paired opposite, core.js. Reachable as a browser global
      and absent from the contract, so a headless caller had no route to it but

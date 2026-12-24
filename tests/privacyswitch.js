@@ -100,7 +100,10 @@ const acc = R('atuned_src/ui/account.js');
 ok(client ? /goes\s*'\s*\+\s*'through our server to OpenAI/.test(acc.replace(/\s+/g, ' ')) || /through our server to OpenAI, which writes her reply/.test(acc.replace(/'\s*\+\s*'/g, '').replace(/\s+/g, ' ')) : !/through our server to OpenAI, which writes/.test(acc.replace(/'\s*\+\s*'/g, '')), 'the in-app What is sent group matches the switch');
 
 g('THE STAMPS AND THE VOICE');
-ok(/Last changed 20 December 2026/.test(plain(R('funnel/privacy.html'))) || !client, 'the privacy page carries the date of the pause');
+/* the pause's day or later: the page said something new on 24 December (the core journey count) and
+   its stamp moved with it, so the day is read as a day and an older stamp still fails */
+const stamp = Date.parse((/Last changed (\d{1,2} [A-Z][a-z]+ \d{4})/.exec(plain(R('funnel/privacy.html'))) || [])[1] + ' UTC');
+ok(stamp >= Date.parse('20 December 2026 UTC') || !client, 'the privacy page carries the date of the pause or a later change');
 ok(!/[\u2014\u2013]/.test(R('funnel/privacy.html').replace(/<[^>]*>/g, '')), 'no em or en dash in the privacy page text');
 ok(!/Source AI/.test(plain(R('funnel/privacy.html'))) || !client, 'the shown name on the page is SeaQ');
 
