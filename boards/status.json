@@ -109,6 +109,26 @@
       "Paywall and pay journey",
       "Safety and privacy"
     ]},
+    {"name": "Alpha quality check, 24 December", "status": "building", "done": 0, "total": 18, "since": "2026-12-24", "items": [
+      "Quiz result page shows no builder notes",
+      "Imprints by saboteur fills for everyone",
+      "A release on a phone fits the screen",
+      "Phone quiz and landing, nothing overlapping",
+      "Health wording agrees on every page",
+      "About and FAQ agree on where words go",
+      "Buy page, true counts and no internal notes",
+      "Summary sentences read whole",
+      "A new person sees where to write",
+      "Escape asks before ending a release",
+      "Two tabs open never lose a saved story",
+      "A first story reaches Imprints",
+      "Release picks survive a reload",
+      "Ritual challenge cards open or say why not",
+      "Results card counts lines one way",
+      "A Quick release survives reload and Back",
+      "Rest screen offers Skip and shows the results",
+      "Results lead with what moved"
+    ]},
     {"name": "KPI tracking", "status": "partial", "done": 4, "total": 13, "since": "2026-12-13", "items": [
       "Plan reviewed against the code",
       "Old figures corrected",
