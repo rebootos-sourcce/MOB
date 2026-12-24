@@ -1,5 +1,6 @@
 ---
 status: draft
+# Not the status board, and not updated since 21 December. This is the Discord post text only. The board of record is WHATS-RUNNING.md at the repository root.
 ---
 ## Live now
 Atüned is an instrument that reads where a story sits in the body. You tell it a story, and it shows where that story sits in your body and what it costs. Open it at https://atuned.world

@@ -11,7 +11,7 @@
 
      1  the refusals are trusted first. Each planted bad module (a pull
         request number, a deny list term, a person's name, an unknown key,
-        a status outside the five words, a count that does not add up, an
+        a status outside the vocabulary words, a count that does not add up, an
         em dash) must be refused, or nothing after it is believed. The
         house rule: check the tool against a known bad case first.
      2  the deny list is the Discord digest's own. DENY is read out of
@@ -241,6 +241,22 @@ for (const h of [pinnedHtml, idleHtml]) {
   ok(lk.length === 0, 'the right now strip leaks ' + lk.join(', '));
 }
 console.log('  at most three pinned, each with its percent, nothing drawn past the cap');
+
+console.log('--- 9. a problem reads first and a stuck module reads red, 24 December ---');
+const flagData = {updated: '2026-12-12', modules: [
+  {...good, name: 'Harmonic', status: 'partial', done: 9, total: 10, since: '2026-12-11'},
+  {...good, name: 'Compass', status: 'building', done: 1, total: 10, since: '2026-12-08'},
+  {...good, name: 'Avatar', status: 'live', done: 2, total: 2, since: '2026-11-01'},
+  {name: 'Slow ring', status: 'problem', done: 0, total: 3, since: '2026-12-12'},
+]};
+ok(S.check(flagData, NAMES).length === 0, 'a module marked problem was refused: ' + S.check(flagData, NAMES).join('; '));
+ok(S.sortedModules(flagData.modules)[0].name === 'Slow ring', 'a problem is not the first card');
+const flagHtml = S.render(flagData, {});
+const cardOf = n => (flagHtml.match(/<article class="mod[\s\S]*?<\/article>/g) || []).find(c => c.includes('<h2>' + n + '</h2>')) || '';
+ok(/ data-stuck>/.test(cardOf('Compass')) && /<span class="since stuck"[^>]*>stuck 4 days<\/span>/.test(cardOf('Compass')), 'a module that has not moved in ' + S.STUCK_DAYS + ' days is not flagged as stuck');
+ok(!/stuck/.test(cardOf('Harmonic')), 'a module that moved yesterday is flagged as stuck');
+ok(!/stuck/.test(cardOf('Avatar')), 'a finished module is flagged as stuck');
+ok(/\.mod\[data-stuck\]\{border-color:rgba\(224,122,110/.test(flagHtml) && /\.since\.stuck\{color:var\(--flag\)/.test(flagHtml), 'a stuck module is not drawn in the flag colour');
 
 console.log('\nstatuspage: ' + PASS + ' passed, ' + FAIL + ' failed');
 process.exit(FAIL ? 1 : 0);
