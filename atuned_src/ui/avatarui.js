@@ -2959,7 +2959,9 @@ function avsRead(st){
   /* SD1: the mechanic keeps its first three sentences, so the four registers and seven cards fit the plate at 1920; the SeaQ closing line (it carried an icon) is not on a point's page, Insight is text */
   var four=['what','how','behaviour','mechanic'].map(function(g){var sg=avsReg(o,g); return avsClean(g==='mechanic'?sg.filter(function(s){return s&&s.text&&s.speak!==false&&s.kind!=='gap';}).slice(0,3):sg);}).filter(Boolean);
   return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:''};}
- var day=avsDaily(r);
+ /* the reading the model wrote from the whole record, checked (ui/mirrorday.js, 24 December), and where there is none, the one
+    this file writes itself: signed out, server off, slow, or a reply that failed its check */
+ var ai=typeof mirrorDayParas==='function'?mirrorDayParas(r):null, day=ai||avsDaily(r);
  /* the closing line is not on this page: four paragraphs fill the plate at 1920 and a fifth line would run under the dots */
  P.push({k:'running',paras:day.map(function(d){return d.h;}),day:day,title:avdyTitle()});
  P.push({k:'celestial',paras:[avsCelestial()]});
@@ -3042,7 +3044,7 @@ function avsSumHTML(st){
   +'</div>';
  if(pg.title)head=head.replace('>'+esc(nm)+'</span></span>','>'+esc(pg.title)+'</span></span>');
  var body=pg.paras.map(function(t,i){var d=pg.day&&pg.day[i];
-  return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>';}).join('');
+  return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>'+(d&&d.act||'');}).join('');
  if(!whole&&AVS.pg===0)body+=avsCardsHTML(st.seat);
  var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
  var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
@@ -3074,6 +3076,7 @@ function avsPanePaint(){
  /* THE DOOR STARTS THE CONVERSATION, 21 December: no questions face and no pop-up, the CQ ring's own press (cqTalkPress, ui/stksay.js) */
  host.querySelectorAll('[data-avdoor]').forEach(function(b){b.onclick=function(){
   cqTalkPress();};});
+ if(typeof mirrorDayWire==='function')mirrorDayWire(host);
  avsMore();
  avqRing(st);
  if(old){host.classList.add('avs-xf'); host.appendChild(old);
