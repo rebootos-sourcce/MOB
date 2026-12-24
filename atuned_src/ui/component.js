@@ -1098,14 +1098,25 @@ function rbPairFig(o){
 /* each pair's spec as last drawn, by key, so the Field's rows (fieldRows,
    below) print the very figures the pair printed */
 var RB_SPECS={};
+/* the pairs that say both shares: coherence, orientation and balance */
+var RB_BOTH={coh:1,lean:1,bal:1};
 function rbPair(k,o){
  RB_SPECS[k]=o;
  var L=o.L, R=o.R, read=!!o.read, sd=rbPairSide(o);
  var lv=read?clamp(+L.v||0,0,100):50, x=100-lv;
  function pole(P,side){
   var lit=read&&sd===(side==='l'?-1:1);
+  /* THE OTHER POLE'S SHARE, 24 December. The Field's rows (frPair, below) say
+     both ends of a pair on a desktop, and a phone draws this bar instead, so
+     the end not leaned to had no figure there and none behind its tap. It
+     stands beside its own word, in that pole's quiet ink. The figure over the
+     line is still the one lean, in .rb2-v. Only the Field's three pairs carry
+     it: a pair with a figure of its own (fig) has no second share to say. */
+  var other=read&&sd&&!lit&&o.fig===undefined&&RB_BOTH[k]
+   ?' <span class="rb2-o" style="flex:none;position:relative;top:-1px;font-family:var(--num);font-size:12px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums">'
+    +esc(Math.round(P.v)>0?rbVal(P,P.v):'\u2013')+'</span>':'';
   return '<span class="rb2-p '+side+(lit?' lit':'')+'" style="--pc:'+P.c+'">'
-   +(side==='l'?rbIcon(P.ic)+'<span class="rb2-n">'+esc(P.nm)+'</span>':'<span class="rb2-n">'+esc(P.nm)+'</span>'+rbIcon(P.ic))+'</span>';}
+   +(side==='l'?rbIcon(P.ic)+'<span class="rb2-n">'+esc(P.nm)+'</span>'+other:'<span class="rb2-n">'+esc(P.nm)+'</span>'+other+rbIcon(P.ic))+'</span>';}
  /* a pole with its own reading is its own door, half the row each, both at
     the 44px floor; a pair that is one reading is pressed as one, by its host */
  function key(P,side){
