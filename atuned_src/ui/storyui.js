@@ -7885,14 +7885,17 @@ addEventListener('click',function(e){
    (182), a hairline, then Release with the session's pattern count as a mark
    and a number (165, 170), one card per pick with its share of that count on a
    tinted chip and a red-edged circle to take it out (164, 170), the settings in
-   their own box, and the black Release now. Patterns is a fluid slider from 25
-   to 100 (180) that the session says as a total, divided across the picks the
+   their own box, and the black Release now. Patterns is a slider over the
+   release sizes (REL_DOSES, 24 December, over 180's 25 to 100) that the session says as a total, divided across the picks the
    way the Quick page divides its own (relDoseFor); Speed snaps to six hash
    marks and prints none of their numbers (189, 193). The total and the
    schedule live in STV, the session's own state, and nothing here is typed.
    =========================================================================== */
 var IMP_SPEEDS=[0.5,0.75,1,1.25,1.5,2];
-function impRelTotal(){var t=Math.round(+STV.relTotal||100); return Math.max(25,Math.min(100,t));}
+/* the nearest release size, the larger of two as near, and the largest where none is set */
+function impSnapTotal(v){var t=+v||REL_DOSES[REL_DOSES.length-1], b=REL_DOSES[0]; REL_DOSES.forEach(function(d){if(Math.abs(d-t)<=Math.abs(b-t))b=d;}); return b;}
+function impTotalPr(t){return ((t-REL_DOSES[0])/(REL_DOSES[REL_DOSES.length-1]-REL_DOSES[0])).toFixed(4);}
+function impRelTotal(){return impSnapTotal(STV.relTotal);}
 function impShare(n,total){
  n=Math.max(1,n|0);
  /* 100 across the picks is what relOpen has always run (round of the plan's lanes); any other total divides the way the Quick page does */
@@ -7974,7 +7977,7 @@ function stRelPanel(){
     across a redraw */
  var qrDraft=(q||e).querySelector('#qr-text');
  var qrVisible=!!q&&typeof qrPanelHtml==='function';
- var qrHtml=qrVisible?qrPanelHtml(CURP,25,M.sel.length,qrDraft?qrDraft.value:''):'';
+ var qrHtml=qrVisible?qrPanelHtml(CURP,QPG.total,M.sel.length,qrDraft?qrDraft.value:''):'';
  /* ONE RELEASE HEADING ON EVERY PROFILE. The 13 December hairline
     (.st-reldiv) and the small muted "Release" eyebrow (.st-releb) existed
     only to split two regions sharing one card, and the big Release lockup
@@ -8136,8 +8139,8 @@ function stRelPanel(){
    +'<input type="range" id="strpace" min="0.5" max="2" step="0.25" value="'+impSnapPace(RUN.pace||1)+'" aria-label="Speed">'
    +IMP_SPEEDS.map(function(v){return '<i class="r11-tk'+(v===1?' one':'')+'" style="left:'+(((v-0.5)/1.5)*100).toFixed(2)+'%"></i>';}).join('')+'</div>'
    +'<div class="r11-fr"><label class="r11-fl" for="strdose">'+impIc('Pat')+'Patterns</label><span class="r11-vb" id="strdosev">'+r11T+'</span></div>'
-   +'<div class="r11-sl" id="strdosew" style="--pr:'+((r11T-25)/75).toFixed(4)+'">'
-   +'<input type="range" id="strdose" min="25" max="100" step="1" value="'+r11T+'" aria-label="Patterns">'
+   +'<div class="r11-sl" id="strdosew" style="--pr:'+impTotalPr(r11T)+'">'
+   +'<input type="range" id="strdose" min="'+REL_DOSES[0]+'" max="'+REL_DOSES[REL_DOSES.length-1]+'" step="'+(REL_DOSES[1]-REL_DOSES[0])+'" value="'+r11T+'" aria-label="Patterns">'
    +'</div>'
    +'<div class="r11-tgs">'
    +(stToneCan()?'<button type="button" class="ac-sw r11-tg'+(relToneOn()?' on':'')+'" id="strtone" role="switch" aria-checked="'+(!!relToneOn())+'" aria-label="Binaural tone" title="Audio. '+(relToneOn()?'On.':'Off.')+'">'+impIc('Aud')+'<span>Audio</span></button>':'')
@@ -8224,11 +8227,11 @@ function stRelPanel(){
  /* the card's own clamps, so a value typed here cannot be one the card
     would refuse */
  var f;
- /* Patterns is the session's total (25 to 100); the run divides it across the picks (impShare) */
+ /* Patterns is the session's total (one of REL_DOSES); the run divides it across the picks (impShare) */
  if((f=document.getElementById('strdose'))){
   var dw=document.getElementById('strdosew'), dv=document.getElementById('strdosev');
-  f.oninput=function(){var t=Math.max(25,Math.min(100,Math.round(+this.value)||100)); if(dv)dv.textContent=t; if(dw)dw.style.setProperty('--pr',((t-25)/75).toFixed(4));};
-  f.onchange=function(){STV.relTotal=Math.max(25,Math.min(100,Math.round(+this.value)||100)); this.value=STV.relTotal; stRelPanel();};}
+  f.oninput=function(){var t=impSnapTotal(this.value); if(dv)dv.textContent=t; if(dw)dw.style.setProperty('--pr',impTotalPr(t));};
+  f.onchange=function(){STV.relTotal=impSnapTotal(this.value); this.value=STV.relTotal; stRelPanel();};}
  var sk=document.getElementById('strsch'), sb=document.getElementById('strschb');
  if(sb)sb.onclick=function(){STV.schedOpen=!STV.schedOpen; stRelPanel();};
  e.querySelectorAll('[data-sday]').forEach(function(b){b.onclick=function(){
@@ -8297,7 +8300,7 @@ function stRelPanel(){
      other addresses stay charged and unreleased, because the lines said are not about them. */
   var start=function(card){
    var lead=card?relOrdered(ids.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;}))[0]:null;
-   relOpen(card&&lead?[lead.i]:ids,storyT?{story_t:storyT}:draft?{entry:draft}:null);
+   relOpen(card&&lead?[lead.i]:ids,Object.assign({size:impRelTotal()},storyT?{story_t:storyT}:draft?{entry:draft}:null));
    if(card&&lead&&RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length){
     RUN.relw=card; RUN.dose=relwDose(impRelTotal());}
    /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */

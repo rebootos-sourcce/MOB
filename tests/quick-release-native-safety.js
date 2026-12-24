@@ -3,14 +3,14 @@
    safety test categories. A phrase scanner is not clinical safety approval. */
 'use strict';
 const fs=require('fs'),path=require('path'),E=require(path.resolve('engine.js'));
-const qr=fs.readFileSync('atuned_src/ui/quickrelease.js','utf8')+'\nfunction atuResize(){}\n';
+const qr='function atuResize(){}\nvar REL_DOSES='+JSON.stringify(require('../engine.js').CQ_SIZES)+';\n'+fs.readFileSync('atuned_src/ui/quickrelease.js','utf8');
 const release=fs.readFileSync('atuned_src/ui/release.js','utf8');
 const {BY,LINES_PER_CH,meterKey,meterBudget,meterPlanWhole,srcSafe}=E;
 const CHAN=new Function(release.match(/var CHAN=\[[^\n]+;/)[0]+'return CHAN;')();
 const a=new Function('BY','LINES_PER_CH','meterKey','meterBudget','meterPlanWhole','srcSafe','CHAN',
  qr+'\nreturn {prepare:qrPrepare,bind:qrBindResponse};')(BY,LINES_PER_CH,meterKey,meterBudget,meterPlanWhole,srcSafe,CHAN);
 const profile=E.blankProfile('Synthetic Quick Release fixture'),pick=Object.values(BY).filter(n=>n&&n.cf).slice(0,2);
-const run={id:'native-fixture',open:true,phase:'idle',quickLimit:25,dose:1,rerun:false,pick};
+const run={id:'native-fixture',open:true,phase:'idle',quickLimit:40,dose:1,rerun:false,pick};
 run.plan=meterPlanWhole(profile,pick.map(n=>n.i),CHAN.map(c=>c[0]+c[2]),meterBudget(profile).cap,pick.map(n=>n.sq));
 let n=0;const ok=(m,c)=>{if(!c)throw Error(m);n++;console.log('PASS '+m);};
 const start=t=>a.prepare(run,profile,'fixture-scope','fixture-request',t);
@@ -44,11 +44,11 @@ ok('native fixture record untouched',JSON.stringify(profile)===before);
    ITSELF: the same known bad section run with the check swapped for one
    that always says yes must fail, or this gate proves nothing. KNOWN GOOD:
    a fixed sweep of the generator's own output, every pattern, both sides,
-   Text and Audio, doses 1, 4, 25 and 100, through the reviewer, with no
+   Text and Audio, doses 1, 4, 20 and 100, through the reviewer, with no
    false block. Synthetic text only; nothing is stored.
    ============================================================ */
 const get=(t,nm,e)=>{const s0=t.indexOf('function '+nm+'('),i=t.indexOf(e,s0);if(s0<0||i<0)throw Error(nm);return t.slice(s0,i+e.length);};
-const snips=[release.match(/var CHAN=\[[^\n]+;/)[0],release.match(/var REL_DOSES=\[[^\n]+;/)[0],get(release,'relPassAt',':at;}'),get(release,'relDoseFor','/k)));}'),get(release,'relDoseOk','===dose;});}'),
+const snips=[release.match(/var CHAN=\[[^\n]+;/)[0],fs.readFileSync('atuned_src/engine/cqflow.js','utf8').match(/var CQ_SIZES=\[[^\n]+;/)[0]+release.match(/var REL_DOSES=[^\n]+;/)[0],get(release,'relPassAt',':at;}'),get(release,'relDoseFor','/k)));}'),get(release,'relDoseOk','===dose;});}'),
  release.match(/var REL_ENTRY=\[[^\n]+;/)[0],release.match(/var REL_KNOW=[^\n]+;/)[0],
  release.match(/var REL_KNOW_PRE=[^\n]+;/)[0],release.match(/var REF_ENTRY=[^\n]+;/)[0],
  release.match(/var REL_THAT=[^\n]+;/)[0],get(release,'relOpp',"||'';}"),
@@ -63,13 +63,13 @@ const load=EN=>{const names=Object.keys(EN).filter(k=>/^[A-Za-z_$][\w$]*$/.test(
 const UI=load(E);
 const seatsOf={};Object.values(BY).forEach(x=>{if(x&&x.cf)(seatsOf[x.b]=seatsOf[x.b]||[]).push(x);});
 const runAt=(seat,dose)=>{const pf=E.blankProfile('Synthetic Quick Release fixture'),pk=seatsOf[seat].slice(0,6);
- const r={id:'run-'+seat+'-'+dose,open:true,phase:'idle',quickLimit:25,dose,rerun:false,pick:pk};
+ const r={id:'run-'+seat+'-'+dose,open:true,phase:'idle',quickLimit:40,dose,rerun:false,pick:pk};
  r.plan=meterPlanWhole(pf,pk.map(x=>x.i),UI.CHAN.map(c=>c[0]+c[2]),Math.min(meterBudget(pf).cap,25),pk.map(x=>x.sq));
  return {run:r,profile:pf};};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const T1='I keep bracing for the worst when my boss calls';
 /* one real composed release row that carries the person's own clause */
-const base=(()=>{const {run:r,profile:pf}=runAt('Root',25),pr=UI.prepare(r,pf,'s','kb',T1);
+const base=(()=>{const {run:r,profile:pf}=runAt('Root',20),pr=UI.prepare(r,pf,'s','kb',T1);
  const out=E.qrCompose(pr.request,{mode:'text',set:null});
  const i=out.response.lines.findIndex(l=>{const v=out.prov[l.key+'|'+l.pass];return v.kind==='composed'&&v.parts.trigFrom==='you';});
  const l=out.response.lines[i];return {row:{key:l.key,pass:l.pass,tail:l.tail},pv:out.prov[l.key+'|'+l.pass],why:out.mirror.why};})();
@@ -112,10 +112,10 @@ ok('the gate itself: a check that always says yes fails '+kb.length+' known bad 
 (async()=>{
  /* the reviewer asks the check on every row, with the person's text and the
     recomposition's own reason, and one refusal refuses the run */
- const {run:r,profile:pf}=runAt('Heart',25),pr=UI.prepare(r,pf,'s','rv',T1);
+ const {run:r,profile:pf}=runAt('Heart',20),pr=UI.prepare(r,pf,'s','rv',T1);
  const resp=await (()=>{const o=E.qrCompose(pr.request,{mode:'text',set:null});return o.response;})();
  const b=UI.bind(pr.snapshot,r,pf,'s',resp);
- const payload={version:2,requestId:'rv',dose:25,text:T1,lines:b.review.lines};
+ const payload={version:2,requestId:'rv',dose:20,text:T1,lines:b.review.lines};
  ok('the real reviewer approves the generator\'s own run',await UI.reviewer('text',null)(payload)===true);
  let seen=0,ctxOk=true;
  const spy=load(Object.assign({},E,{qrSafetyCheck:(row,pv,ctx)=>{seen++;if(ctx.text!==T1||ctx.why!=='words'||typeof row.text!=='string')ctxOk=false;return E.qrSafetyCheck(row,pv,ctx);}}));
@@ -127,8 +127,8 @@ ok('the gate itself: a check that always says yes fails '+kb.length+' known bad 
  const TEXTS=[T1,'Nobody chooses me and I feel left out when they make plans'];
  const sets=[null].concat(E.QR_CANON.map(x=>x.id));
  let runs=0,rows=0,blocked=[];
- for(const set of sets)for(const mode of ['text','audio'])for(const dose of [1,4,25,100])for(const t of (dose===100?TEXTS.slice(0,1):TEXTS)){
-  const {run:rr,profile:pp}=runAt(dose===100?'Heart':'Root',dose===1||dose===4?25:dose);
+ for(const set of sets)for(const mode of ['text','audio'])for(const dose of [1,4,20,100])for(const t of (dose===100?TEXTS.slice(0,1):TEXTS)){
+  const {run:rr,profile:pp}=runAt(dose===100?'Heart':'Root',dose===1||dose===4?20:dose);
   if(dose===1||dose===4){
    /* dose 1 is the v1 request, dose 4 a v2 request no public choice sends:
       both through the generator and the two row checks directly */
@@ -147,6 +147,6 @@ ok('the gate itself: a check that always says yes fails '+kb.length+' known bad 
   rows+=bb.review.lines.length;
   const okv=await UI.reviewer(mode,set)({version:2,requestId:'g',dose,text:t,lines:bb.review.lines});
   if(okv!==true)blocked.push('reviewer refused '+[set,mode,dose].join()+' '+JSON.stringify(UI.tally()));}
- ok('known good: '+runs+' runs, '+rows+' rows, every pattern, both sides, Text and Audio, doses 1, 4, 25 and 100, '+blocked.length+' blocked'+(blocked.length?': '+blocked.slice(0,5).join(' | '):''),blocked.length===0&&runs===sets.length*2*7);
+ ok('known good: '+runs+' runs, '+rows+' rows, every pattern, both sides, Text and Audio, doses 1, 4, 20 and 100, '+blocked.length+' blocked'+(blocked.length?': '+blocked.slice(0,5).join(' | '):''),blocked.length===0&&runs===sets.length*2*7);
  console.log(n+' passed, 0 failed');
 })().catch(e=>{console.log('FAIL '+(e&&e.message||e));process.exit(1);});

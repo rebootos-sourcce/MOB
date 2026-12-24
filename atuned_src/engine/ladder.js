@@ -695,40 +695,25 @@ function ladderRitKey(x){
    practised, so it ranks with done; only done===false ranks below */
 function ladderRitDone(x){return !!x&&x.done!==false;}
 function ladderKeep(had,came,now){
- var kept=JSON.parse(JSON.stringify(came||{}));
- var mine=(had&&Array.isArray(had.rituals))?had.rituals:[];
- var theirs=Array.isArray(kept.rituals)?kept.rituals:[];
- /* TWO IDENTICAL ENTRIES ON ONE SIDE ARE TWO ENTRIES. The first cut keyed
-    the union on the entry alone, so a side carrying the same ten minutes twice
-    at one stamp came out with one, and the sweep in tests/engine.js 27e caught
-    seven counts of 1800 falling below the higher side. Each entry is keyed by
-    which copy of itself it is on its own side, so the union keeps the larger
-    multiplicity and never folds one side's own record. */
- var at={}, out=[];
- [theirs,JSON.parse(JSON.stringify(mine))].forEach(function(side){
-  var nth={};
-  side.forEach(function(x){
-   if(!x||typeof x!=='object')return;
-   var b=ladderRitKey(x), k=b+'#'+(nth[b]=(nth[b]||0)+1);
-   if(at[k]===undefined){at[k]=out.length; out.push(x); return;}
-   if(!ladderRitDone(out[at[k]])&&ladderRitDone(x))out[at[k]]=x;});});
- /* oldest first, the order every writer appends in; an unreadable stamp
-    keeps its place at the front rather than being dropped, and the boundary
-    refuses it by name on the way in, as it would have anyway */
- kept.rituals=out.map(function(x,i){var ms=Date.parse(x.t); return {x:x, ms:isNaN(ms)?-Infinity:ms, i:i};})
-  .sort(function(a,b){return a.ms-b.ms||a.i-b.i;}).map(function(o){return o.x;});
- var hm=(had&&had.meter&&typeof had.meter==='object')?had.meter:null;
- if(hm){
-  if(!kept.meter||typeof kept.meter!=='object')kept.meter={};
-  var km=kept.meter, seen={}, u=[];
-  (Array.isArray(km.unique)?km.unique:[]).concat(Array.isArray(hm.unique)?hm.unique:[])
-   .forEach(function(k){if(typeof k==='string'&&!seen[k]){seen[k]=1; u.push(k);}});
-  km.unique=u;
-  if(typeof hm.lines==='number'&&!(km.lines>=hm.lines))km.lines=hm.lines;}
- /* and every receipt either copy holds (ca-15), so a copy that came
-    without them never takes a mark back */
- if(had&&had.achieve&&typeof achMerge==='function'){
-  var am=achMerge(had.achieve,kept.achieve); if(am)kept.achieve=am;}
+ var h=(had&&typeof had==='object')?had:{}, kept;
+ /* ONE JOIN FOR TABS AND FOR DEVICES, 24 December (recJoin, engine/join.js).
+    This carried the rituals, the ground and the receipts and nothing else, so
+    a pull still took off every challenge day, plan and point the incoming
+    copy lacked. There is no base here, so a row either side holds is kept.
+
+    The stories and the snapshots stay the incoming copy's: two devices' axes
+    do not add without a base, so a story carried over would be words with no
+    weight. syncAtRisk below counts them and the caller holds the pull. */
+ if(came&&typeof came==='object'&&typeof h.id==='string'&&h.id===came.id){
+  kept=recJoin(h,came,null);
+  ['story','history'].forEach(function(k){if(came[k]===undefined)delete kept[k]; else kept[k]=jnCopy(came[k]);});
+ }else{
+  /* another id is another record, opened beside this one and not over it, so
+     only the tallies of acts cross, as they always have */
+  kept=jnCopy(came||{});
+  ['rituals','meter','achieve'].forEach(function(k){
+   var v=jnVal(jnCopy(h[k]),kept[k],undefined,JN_TREE.kids[k],{base:false, late:'theirs'});
+   if(v!==undefined)kept[k]=jnCopy(v);});}
  var was={}, lost=[];
  ladderRead(had,now).earned.forEach(function(m){was[m.k]=1;});
  var got={}; ladderRead(kept,now).earned.forEach(function(m){got[m.k]=1;});
