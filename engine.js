@@ -29895,13 +29895,14 @@ function practiceValidate(errs,o,base){
  var path=base||'practice', P=practiceBlank();
  if(!o||typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return P;}
  Object.keys(o).forEach(function(k){
-  if(k!=='v'&&k!=='log'&&k!=='plans'&&k!=='sched'&&k!=='chal'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
+  if(k!=='v'&&k!=='log'&&k!=='plans'&&k!=='sched'&&k!=='chal'&&k!=='quests'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
  /* schema 2's two lists. A 1 has neither and reads as empty, from the blank */
  P.plans=practicePlansCheck(errs,path+'.plans',o.plans,PR_PLANS_CAP,practicePlanCheck);
  P.sched=practicePlansCheck(errs,path+'.sched',o.sched,PR_SCHED_CAP,practiceSchedCheck);
  /* the challenge done days, kept only once written (chalRows above) */
  if(o.chal!==undefined&&o.chal!==null)
   P.chal=practicePlansCheck(errs,path+'.chal',o.chal,PR_SCHED_CAP,practiceChalCheck);
+ if(o.quests!==undefined&&o.quests!==null)practiceQuestsCheck(errs,path+'.quests',o.quests,P);
  /* a newer practice schema than this build knows is refused rather than
     read with a guess. A missing one is the only version there has been. */
  if(o.v!==undefined&&(!NUM(o.v)||o.v<1||o.v>PRACTICE_SCHEMA_V||o.v%1!==0))
@@ -29923,6 +29924,23 @@ function practiceValidate(errs,o,base){
    return prObj(errs,p2,x,PR_LOG_SPEC);}).filter(Boolean);}
  prCross(errs,P,path);
  return P;}
+
+/* QUESTS, THE HOME, AND THE BUILD THAT KEEPS WHAT IT DOES NOT KNOW, 24
+   December. A later build writes a person's quests here, beside the goals,
+   plans and days they point at. A key this boundary does not name refuses the
+   whole record, so a build one version behind would have shut a person out of
+   their own record. This carries the object through as it was found, every
+   byte of it, and writes none. It is held to three things only: that it is an
+   object, that nothing in it at any depth is an account, payment or session
+   field (PR_NEVER), and a ceiling, over which it is refused and never cut. */
+var PR_QUESTS_MAX=262144;
+function practiceQuestsCheck(errs,path,v,P){
+ if(typeof v!=='object'||Array.isArray(v)){errs.push(path+' is not an object'); return;}
+ var txt=JSON.stringify(v), bad={};
+ if(txt.length>PR_QUESTS_MAX){errs.push(path+' holds '+txt.length+' characters, more than '+PR_QUESTS_MAX); return;}
+ P.quests=JSON.parse(txt,function(k,x){if(!Array.isArray(this)&&PR_NEVER.indexOf(k)>=0)bad[k]=1; return x;});
+ Object.keys(bad).forEach(function(k){errs.push(path+' may not carry '+k
+  +': a practice object belongs to the record that holds it and carries no account, payment or session field');});}
 
 /* the indexes the cross checks and the actions both read */
 function prIndex(P){
