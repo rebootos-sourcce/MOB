@@ -200,24 +200,22 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
   return {card:!!document.querySelector('#rdrill .ach-card, #rdrill .cl-card'), drawn:document.querySelectorAll('#ach .ach-ic').length};});
  ok(gone&&gone.card===false&&gone.drawn>0,'a stored one that names nothing opens nothing, and the page still draws: '+JSON.stringify(gone));
  /* 13. the avatar walks */
- /* 21 December: the board is the pyramid and its "you are here" marker (the diamond over the first open station
-    whose seal is not whole) is what walks. It moves when a station is sealed and the next one is where the person
-    stands, so the walk is made by sealing station 1's teacher's three parts (the teacher's other laws go with it), from every
-    law at nine so the next is open. */
+ /* CHANGED 24 December, owner ruling: new Compass (the road board). "You" stands on the road by the person's own
+    reading and walks when that reading really changes, so the walk is made by moving every law to nine; a marker
+    walking from station to station on a seal went with the pyramid. */
  const mv=await p.evaluate(async()=>{setTab(TAB.COMPASS); await new Promise(r=>setTimeout(r,900));
-  const was=CURP.laws[SINAMES[0]], wa=CURP.achieve;
-  SINAMES.forEach(l=>{S.law[l]=9;CURP.laws[l]=9;}); pSave(); clRender(); await new Promise(r=>setTimeout(r,60));
-  const k=csStations()[0].k; ['rel','rit','aff'].forEach(pt=>{const r=achSealMark(CURP,k,pt,Date.now()); if(r.ok&&!r.same)CURP.achieve=r.achieve;}); pSave(); clRender(); await new Promise(r=>setTimeout(r,60));
-  const a=document.querySelector('.cl-av'); const o={mv:!!(a&&a.classList.contains('mv')), anim:a?getComputedStyle(a).animationName:'', at:(document.querySelector('.cp-st.here')||{getAttribute(){return null;}}).getAttribute('data-cs'), want:String(csStations().findIndex(s=>s.open&&!s.done))};
-  SINAMES.forEach(l=>{S.law[l]=was;CURP.laws[l]=was;}); if(wa===undefined)delete CURP.achieve; else CURP.achieve=wa; pSave(); return o;});
- ok(mv.mv&&mv.anim&&mv.anim!=='none'&&mv.at===mv.want&&mv.at!=='0','the you-are-here marker walks from the station it stood on to the next one: '+JSON.stringify(mv));
+  const was=CURP.laws[SINAMES[0]], a0=CBOARD.state().walking, cq0=CBOARD.state().cq;
+  SINAMES.forEach(l=>{S.law[l]=9;CURP.laws[l]=9;}); pSave(); render(); clRender(); await new Promise(r=>setTimeout(r,500));
+  const s=CBOARD.state(); const o={before:a0, walking:s.walking, cq0:cq0, cq:s.cq};
+  SINAMES.forEach(l=>{S.law[l]=was;CURP.laws[l]=was;}); pSave(); return o;});
+ ok(!mv.before&&mv.walking&&mv.cq!==mv.cq0,'"You" walks on the road when the person\'s reading changes, '+JSON.stringify(mv));
  const rm=await b.newContext({viewport:{width:1600,height:1000}, reducedMotion:'reduce'});
  const q=await rm.newPage(); await q.addInitScript(SEED); await q.goto('file://'+FILE+'?dev=1'); await booted(q);
+ /* CHANGED 24 December, owner ruling: new Compass (...) reduced motion draws one still board and "You" does not walk */
  const mv2=await q.evaluate(async()=>{loadP(0); setTab(TAB.COMPASS); await new Promise(r=>setTimeout(r,900));
-  SINAMES.forEach(l=>{S.law[l]=9;CURP.laws[l]=9;}); clRender(); await new Promise(r=>setTimeout(r,60));
-  const k=csStations()[0].k; ['rel','rit','aff'].forEach(pt=>{const r=achSealMark(CURP,k,pt,Date.now()); if(r.ok&&!r.same)CURP.achieve=r.achieve;}); clRender(); await new Promise(r=>setTimeout(r,60));
-  const a=document.querySelector('.cl-av'); return {there:!!a, anim:a?getComputedStyle(a).animationName:''};});
- ok(mv2.there&&mv2.anim==='none','with reduced motion it stands at the new one without walking: '+JSON.stringify(mv2));
+  SINAMES.forEach(l=>{S.law[l]=9;CURP.laws[l]=9;}); render(); clRender(); await new Promise(r=>setTimeout(r,200));
+  const s=CBOARD.state(); return {there:s.mounted, still:s.still, running:s.running, walking:s.walking};});
+ ok(mv2.there&&mv2.still&&!mv2.running&&!mv2.walking,'with reduced motion it stands at the new one without walking: '+JSON.stringify(mv2));
  await rm.close();
  /* 14. the phone */
  await p.setViewportSize({width:390,height:844});

@@ -12078,25 +12078,17 @@ body:not(.tab-summary) #lcol .sum-lvl.re-lvl{display:block}
 .cone-fig.climb #cnbar,.cone-fig.climb #cnzoom,.cone-fig.climb .cone-key{display:none}
 .cn-climb{position:absolute;z-index:2;overflow:hidden;border-radius:var(--r-s)}
 .cone-fig:not(.climb) .cn-climb{display:none}
-.cl-svg{display:block}
-.cl-svg.cp-pyr text{font-family:inherit;text-anchor:middle}
-.cl-svg.cp-pyr .cp-n{font-size:17.8px;font-weight:600;fill:#fff;pointer-events:none}
-.cl-svg.cp-pyr .cp-cq{font-size:46.7px;font-weight:500;fill:#3f8199;font-variant-numeric:tabular-nums;pointer-events:none}
-.cp-pyr .cp-hit{fill:transparent;stroke:none}
-.cp-pyr .cp-st,.cp-pyr .cl-orb{cursor:pointer;outline:none}
-.cp-pyr .cp-st .ring{opacity:0}
-.cp-pyr .cp-st.sel .ring{opacity:1;transform-box:fill-box;transform-origin:center;animation:cprp 1.8s ease-out infinite}
-.cp-pyr .cp-st:hover .cp-d,.cp-pyr .cp-st:focus-visible .cp-d{filter:brightness(1.12)}
-.cp-pyr .cp-st:focus-visible .cp-hit,.cp-pyr .cl-orb:focus-visible .cp-hit{stroke:#fff;stroke-width:2}
-.cp-pyr .cp-pulse{transform-box:fill-box;transform-origin:center;animation:cppu 2.4s ease-out infinite}
-.cp-pyr .cp-core .lw{transition:opacity .25s}
-.cp-pyr .cp-core.on .lw{opacity:.32}
-.cp-pyr .cp-core.on .lw.sel{opacity:1}
-.cp-pyr .cp-core .lw.sel .v{stroke-width:9.7}
-@keyframes cprp{0%{transform:scale(.85);opacity:.95}100%{transform:scale(1.35);opacity:0}}
-@keyframes cppu{from{transform:scale(.7);opacity:.9}to{transform:scale(1.5);opacity:0}}
-@media (prefers-reduced-motion:reduce){.cp-pyr .cp-st.sel .ring{animation:none}.cp-pyr .cp-pulse{animation:none;opacity:.6}}
-body.rm .cp-pyr .cp-st.sel .ring,body.quiet .cp-pyr .cp-st.sel .ring{animation:none}
+/* THE BOARD (ui/compassboard.js): one canvas, the app's face over its middle, and a real button over everything that
+   can be pressed. The face sits at 1/1.22 of its box so its rings are drawn finer than the box it fills. */
+.cb-cv{display:block}
+/* on the Compass page the board is the stage: no card margin round it */
+body.tab-compass #cone.tabmode .cone-card{padding:0}
+body.tab-compass #cone.tabmode .cone-fig .cn-climb{border-radius:var(--r-m,16px)}
+.cb-face{position:absolute;border-radius:50%;pointer-events:none;transform:scale(.8197)}
+.cb-face #srcface{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cb-hits{position:absolute;inset:0;pointer-events:none}
+.cb-hit{position:absolute;margin:0;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.cb-hit:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .cl-svg text{font-family:inherit;fill:var(--mid);font-size:11px;text-anchor:middle}
 .cl-cone{fill:rgba(140,170,200,.035);stroke:rgba(160,190,220,.16);stroke-width:1}
 .cl-dn{fill:rgba(200,90,80,.04);stroke:rgba(200,110,100,.16);stroke-width:1;stroke-dasharray:3 4}
@@ -12160,25 +12152,6 @@ body.rm .cp-pyr .cp-st.sel .ring,body.quiet .cp-pyr .cp-st.sel .ring{animation:n
 .cl-pole-dn .cl-pa path{stroke:rgba(230,150,140,1)}
 .cl-pole:hover .cl-pr,.cl-pole:focus-visible .cl-pr{stroke-width:2.8}
 .cl-svg .cl-pn{text-anchor:start;font-size:12.5px;font-weight:600;fill:var(--ink)}
-/* THE AVATAR'S GLOW IS ITS CQ (clSvg, --g is CQ over 100): the radiance
-   ring's reach and light both scale with it, so a person at 90 glows and a
-   person at 45 barely does */
-.cl-av .rad{fill:none;stroke:#F2E6C4;stroke-width:1.2;stroke-opacity:calc(.15 + .6*var(--g,0));
- filter:drop-shadow(0 0 calc(2px + 12px*var(--g,0)) rgba(242,230,196,.85));pointer-events:none}
-.cl-av text{pointer-events:none}
-.cl-av .halo{fill:none;stroke:#F2E6C4;stroke-width:2;animation:clpulse 2.4s ease-in-out infinite}
-.cl-av .core{fill:#F2E6C4;fill-opacity:calc(.55 + .45*var(--g,0))}
-.cl-avq{font-size:11px;font-weight:600;fill:#F2E6C4!important}
-.cl-av.below .cl-avq{text-anchor:start}
-@keyframes clpulse{0%,100%{stroke-opacity:.9}50%{stroke-opacity:.25}}
-@media (prefers-reduced-motion:reduce){.cl-av .halo{animation:none}}
-/* the avatar's walk to a new coherence (clAvMove, ui/cone.js, ca-27): from
-   where it stood, on the rail's own out curve; reduced motion stands it at
-   the new place without the walk */
-.cl-av.mv{animation:clavmv .9s cubic-bezier(.22,1,.36,1) both}
-@keyframes clavmv{from{transform:translate(var(--dx,0),var(--dy,0))}to{transform:none}}
-@media (prefers-reduced-motion:reduce){.cl-av.mv{animation:none}}
-body.rm .cl-av.mv,body.quiet .cl-av.mv{animation:none}
 .cl-card{display:flex;flex-direction:column;gap:10px}
 .cl-hd{display:flex;gap:12px;align-items:center}
 .cl-hic svg{width:34px;height:34px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
