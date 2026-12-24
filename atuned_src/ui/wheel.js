@@ -51,8 +51,12 @@ function auraK(){
    on the Field does not find the Energy page's wash gone too */
 function auraWhole(){if(AURA_K.v===1||AURA_OP===null)return;
  AURA_K={v:1,from:1,to:1,t0:0}; bg.style.opacity=AURA_OP;}
-function drawAura(r){
- const w=bg.width,h=bg.height;
+/* `at` is another canvas to paint the same wash on, with its own signature and
+   drift phase (the Story and Journal atmosphere, airDraw below). Without it
+   this is the Field and Energy wash on #bgaura, unchanged. */
+function drawAura(r,at){
+ const cv0=at?at.cv:bg, cx0=at?at.x:bgx, ph=at?at.ph:AURA_PH;
+ const w=cv0.width,h=cv0.height;
  /* DQ IS OUT OF 100, SO THE WASH IS TOO. This read DQ/7, a ceiling set when DQ
     was an uncapped sum that seldom passed seven. On 25 September DQ went onto
     the same 0 to 100 as CQ ("DQ, THE TOTAL SHADOW" in engine/compute.js) and
@@ -80,33 +84,84 @@ function drawAura(r){
     to twelve steps a second as before, so the signature still holds the paint
     between steps, and pinned under reduced motion, so it paints once. */
  const rate=.09*(.6+1.8*dens), swing=.03+.06*dens;
- if(AURA_PH.at===null||REDUCED)AURA_PH.at=S.t;
- AURA_PH.v+=Math.max(0,S.t-AURA_PH.at)*rate; AURA_PH.at=S.t;
- const t=REDUCED?0:Math.round(AURA_PH.v*12)/12;
+ if(ph.at===null||REDUCED)ph.at=S.t;
+ ph.v+=Math.max(0,S.t-ph.at)*rate; ph.at=S.t;
+ const t=REDUCED?0:Math.round(ph.v*12)/12;
  const op=((LIGHT()?.16:.15)+r.radiance*.24).toFixed(2);
  const gc=auraHue(r);
  const sig=[w,h,op,reach.toFixed(3),dens.toFixed(3),r.benign?1:0,r.darkB,
             r.radiance.toFixed(3),LIGHT()?1:0,t,gc.join(',')].join('|');
  /* the layer's strength goes on the element every frame and outside the
     signature, so the fade costs an opacity and never a repaint */
- AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
- if(sig===AURA_SIG) return;
- AURA_SIG=sig;
- bgx.clearRect(0,0,w,h);
+ if(at){ if(sig===at.sig) return;
+  at.sig=sig; at.paints++; }
+ else{ AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
+  if(sig===AURA_SIG) return;
+  AURA_SIG=sig; }
+ cx0.clearRect(0,0,w,h);
  /* the Root wash only on a read that says contracting. benign is null while
     CQ is still filling, and a partial CQ is not a reason to redden a field. */
  const warm=hx(r.benign===false?PAL.Root:PAL.Heart), lead=hx(PAL[r.darkB]);
- const gr0=bgx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*reach);
+ const gr0=cx0.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*reach);
  gr0.addColorStop(0,rgba(gc,.42*r.radiance));
  gr0.addColorStop(.34,rgba(gc,.12*r.radiance));
  gr0.addColorStop(1,rgba(gc,0));
- bgx.fillStyle=gr0;bgx.fillRect(0,0,w,h);
+ cx0.fillStyle=gr0;cx0.fillRect(0,0,w,h);
  [[.13+Math.sin(t)*swing,.19+Math.cos(t*.8)*swing],[.87+Math.cos(t*.7)*swing,.25+Math.sin(t)*swing],
   [.09,.83+Math.sin(t*.6)*swing],[.91,.79+Math.cos(t*.9)*swing]].forEach(function(xy,i){
   const c=i%2?warm:lead;
-  const gr=bgx.createRadialGradient(xy[0]*w,xy[1]*h,0,xy[0]*w,xy[1]*h,Math.max(w,h)*(.28+dens*.36));
+  const gr=cx0.createRadialGradient(xy[0]*w,xy[1]*h,0,xy[0]*w,xy[1]*h,Math.max(w,h)*(.28+dens*.36));
   gr.addColorStop(0,rgba(c,.40*dens));gr.addColorStop(1,rgba(c,0));
-  bgx.fillStyle=gr;bgx.fillRect(0,0,w,h);});}
+  cx0.fillStyle=gr;cx0.fillRect(0,0,w,h);});
+ if(at){ airStrength(cx0,w,h,op*AIR_SNOW); airFeather(cx0,w,h); }}
+
+/* ---- THE PERSON'S ATMOSPHERE ON STORY AND JOURNAL. Owner, 24 December: "I asked
+   for the atmosphere of the person's CQ to be added to the background of CQ", and
+   "make sure that the atmosphere element is at the very background, not overlaid on
+   top of the other elements". It is #stair, the first child of #stage (the centre
+   panel), under everything in it: no blend mode, no filter, nothing above it is
+   tinted. The colour, density and drift are drawAura's, from the person's own
+   reading. No reading, nothing painted. Painted at an AURA_DIV'th of the panel and
+   stretched, as #bgaura is, and only when its signature moves. ---- */
+/* THE SNOW STRENGTH. The wash was tuned for a dark ground, where .16 to .40 of
+   canvas opacity showed; on white it does not. The wash's alpha is multiplied by
+   that same opacity and by this. In the pixels, not on the element, because an
+   element's opacity stops at 1 and most readings pass it. */
+const AIR_SNOW=4;
+/* the share of the panel, across and down, over which it fades to nothing, so
+   there is no edge where it meets the border */
+const AIR_EDGE_X=.18, AIR_EDGE_Y=.24;
+var AIR=null;
+function airStrength(x,w,h,k){
+ const im=x.getImageData(0,0,w,h), d=im.data;
+ for(let i=3;i<d.length;i+=4) d[i]=Math.min(255,Math.round(d[i]*k));
+ x.putImageData(im,0,0);}
+function airFeather(x,w,h){
+ x.save(); x.globalCompositeOperation='destination-in';
+ [[w,0,AIR_EDGE_X],[0,h,AIR_EDGE_Y]].forEach(function(d){
+  const g=x.createLinearGradient(0,0,d[0],d[1]);
+  for(let i=0;i<=6;i++){ const k=i/6, a=k*k*(3-2*k);
+   g.addColorStop(d[2]*k,'rgba(0,0,0,'+a.toFixed(3)+')');
+   g.addColorStop(1-d[2]*k,'rgba(0,0,0,'+a.toFixed(3)+')'); }
+  x.fillStyle=g; x.fillRect(0,0,w,h); });
+ x.restore();}
+function airInit(){
+ const cv=document.getElementById('stair'); if(!cv||typeof ResizeObserver!=='function')return null;
+ const at={cv:cv,x:cv.getContext('2d',{willReadFrequently:true}),ph:{v:0,at:null},sig:null,sized:false,paints:0};
+ new ResizeObserver(function(){
+  const w=cv.clientWidth,h=cv.clientHeight; if(!w||!h)return;
+  const W=Math.max(2,Math.ceil(w/AURA_DIV)), H=Math.max(2,Math.ceil(h/AURA_DIV));
+  /* assigning a size clears the canvas, so the signature goes with it */
+  if(!at.sized||W!==cv.width||H!==cv.height){ cv.width=W; cv.height=H; at.sig=null; at.sized=true; }
+ }).observe(cv);
+ return at;}
+function airDraw(r){
+ if(!AIR) AIR=airInit();
+ if(!AIR||!AIR.sized)return;
+ if(!(r&&r.answered>0)){
+  if(AIR.sig!=='none'){ AIR.x.clearRect(0,0,AIR.cv.width,AIR.cv.height); AIR.sig='none'; }
+  return; }
+ drawAura(r,AIR);}
 
 /* ---- CQ. the core. saturation and size are coherence. ---- */
 /* THE RAMP ENDS AT THE ACCENT.

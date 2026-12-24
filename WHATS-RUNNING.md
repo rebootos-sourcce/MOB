@@ -28,6 +28,8 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 3. **The alpha quality check, 18 must fixes, 0 fixed.** Added by the design thread (`50c8ec4a1`). Each was read against everything that landed today and none is covered. One got worse: the FAQ still does not say ElevenLabs hears you.
 4. **CQ's own voice still has the crash fixed in the release voice.** Only on a copy opened off a computer's disk. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path).
 
+**Fixed 24 December on the Avatar page:** an answer changed after the quiz now stays changed when the page is opened again, and a save that fails says so; the Refine CQ screen no longer prints over its ring; and what to do today stands whole at the foot of the reading, with an arrow while there is more to read. Held by `tests/avkeep.js`. **Still open there:** on a phone the Avatar reading breaks into four thin, cut columns. The cause is in the page style file the design thread holds, and the one line fix is written out for them.
+
 **Building now, none of it live:** the pluck (`pluck-w1`), stories named in your own words and a saved talk that can be released (`sniff-fix-gates`), the model spotting a story (server half live), Today written from your whole record (server half live), three Avatar page fixes, setup from the Story page's Avatar and Ritual buttons, body words with fuzzy matching, the resize fix, the harmonizer tone, the faster intro film (design thread), three MVP lines, a walk of the tester path and a baseline of how CQ talks.
 
 **CQ's reply model.** You approved one real exam run. It could not start: the build machine was too busy to open the page, 0 of 58 calls were made. It is to be run again. Without the model, 26 of 34 plain asks are answered at once, and 3 more with a stand in model.
@@ -68,6 +70,11 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 - Not found: where "beavers" and "being in the room" came from. Neither is in the app. Such a line is now held unless you said the words.
 - Not done: extra words after a command can still clear the question CQ just asked, and there is no screen yet that explains a bad talk.
 
+**Board note, 24 Dec. The harmonizer's pulse, from your report.**
+
+- Pushed with this note: it was a bug. Listen struck its notes again every three seconds, so each ear dipped 40 to 61 per cent. Now each note is started once and held, and measures flat. Not yet heard by a person.
+- Speakers are a second thing, and not a bug: the two ears are 4 Hz apart, and in open air that throbs. A small speaker ring beside Listen, there only while it plays, calms it. The team's pick.
+
 **Board note, 24 Dec. The CQ design, step by step (`docs/cq-hub/CQ-DESIGN-20261224.md` on the dev branch). Live means the publish run was green; not yet read on the site by eye.**
 
 - Live: step 1, the notes are true and two people on one browser never mix (`d90480ff9`).
@@ -79,6 +86,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 - Pushed with this note: step 6, the notes are in three groups, a guess may only be asked about, and a reading you turned down is never sent again. The server half is merged (Reboot-OS #177).
 - Live: step 7, keep the talk when asked (`a41843d41`). "That's all" is caught by step 8 only.
 - Live: talking over CQ (`7a247df01`), not yet tried by hand on a real phone or Mac.
+- Pushed with this note: CQ's writer may point out one heavy thing you said, in your exact words (your ruling, "Let the model read"; server half merged, Reboot-OS #183). The app checks it and drops it if the words are not yours. When you say you are done, CQ asks once: Keep this? A yes keeps your story, a no forgets it. Not known yet: how well the real writer listens. Only a real talk, or a test run you approve, can show that.
 - Live by a green publish (`874b20539`), not yet read on the site by eye: step 9, close the loop. After a yes to "Does that fit?" CQ asks "Release it?" once. The talk is saved before the run, and the receipt names it. A finished release closes the thread it was on. A later day asks once how the released thing is now. A release stopped early now says so on its receipt.
 - Clients no longer opens by name while Practitioner mode is off (`addf797ad`).
 - Pushed with this note: three thread faults. One offer a day by your own clock (it could come back minutes later, any time from 8 in the morning to 4 in the afternoon in Oakland), two stories about one person stay two, and a no rests that one thread for seven days while "drop it" drops it until you raise it.

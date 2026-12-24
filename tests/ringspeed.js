@@ -83,7 +83,7 @@ const WATCH = () => {
 };
 /* the lit share of what is really on the screen, in the boot stage's own box */
 async function stageLit(p) {
-  const box = await p.evaluate(() => { const e = document.querySelector('#boot .bx-stage'); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, width: b.width, height: b.height }; });
+  const box = await p.evaluate(() => { const e = document.querySelector('#boot .intro-seed'); /* CHANGED 24 December, owner ruling: the intro replaces the boot figure; same assertion on the intro's waiting state */ if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, width: b.width, height: b.height }; });
   if (!box || !(box.width > 0 && box.height > 0)) return null;
   const shot = (await p.screenshot({ clip: box })).toString('base64');
   return p.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();

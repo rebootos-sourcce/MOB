@@ -1673,7 +1673,8 @@ function authTalkState(){
    briefGroups:b.briefRevision===SRC_BRIEF_REVISION,
    /* the reply may name what the person asked for, 24 December (CQ design D2).
       Only a server that says so is sent the names. */
-   wantsReady:b.wantsRevision===SRC_TALK_WANTS_REVISION};
+   wantsReady:b.wantsRevision===SRC_TALK_WANTS_REVISION,
+   catchReady:b.catchRevision===CATCH_REVISION};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
@@ -1733,6 +1734,9 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
     words, with the other hearing when it gave one. Older servers ignore both. */
  if(more&&more.deeper)b.deeper=true;
  if(more&&more.heard)b.heard={alt:String(more.heard.alt||'').slice(0,300)};
+ /* the same words, read for one heavy thing in them (engine/catch.js), 24
+    December. Nothing more is sent: this asks for a field back. */
+ if(more&&more.catching)b.catchRevision=CATCH_REVISION;
  /* the names of what CQ can do, never anything about the person */
  if(Array.isArray(abilities)&&abilities.length)b.abilities=abilities;
  if(revision&&claims)Object.assign(b,claims);

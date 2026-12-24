@@ -185,7 +185,9 @@ async function open(browser, W, H, who) {
       return { bg, sb, dx: Math.abs((cr.left + cr.width / 2) - (jr.left + jr.width / 2)), dy: Math.abs((cr.top + cr.height / 2) - (jr.top + jr.height / 2)), dial: Math.min(cr.width, cr.height),
         col: jr.height, inputs: !!document.querySelector('#stjr textarea, #stjr input[type=text], #j3line'), px: [px[0], px[1], px[2]] };
     });
-    ok(room.sb === 'rgb(255, 255, 255)' && room.bg === 'rgb(255, 255, 255)', 'J6: ' + T + 'CQ sits on a white room, ' + room.sb + ' / ' + room.bg);
+/* CHANGED 24 December, owner ruling: the person's atmosphere lies at the very back of the room, on the panel's
+   white, so the column over it is clear and no longer white itself (tests/cqatmosphere.js holds the atmosphere) */
+    ok(room.sb === 'rgb(255, 255, 255)' && room.bg === 'rgba(0, 0, 0, 0)', 'J6: ' + T + 'CQ sits on a white room, ' + room.sb + ' / ' + room.bg);
     ok(room.dx <= 4 && room.dy <= 24 && room.dial >= 0.7 * room.col * 0.8, 'J6: ' + T + 'CQ is centred in the column (off by ' + Math.round(room.dx) + ' across, ' + Math.round(room.dy) + ' down; dial ' + Math.round(room.dial) + ' of ' + Math.round(room.col) + ')');
     ok(Math.max(...room.px) < 90, 'J6: ' + T + 'the dial itself stays dark, a point on it reads ' + room.px);
     ok(!room.inputs, 'J6: ' + T + 'no text field is on the page beside CQ');

@@ -6774,6 +6774,11 @@ if (!p || !p.intake)
 return {};
 var sc = iqScore(p);
 Object.keys(sc).forEach(function (nm) { p.laws[nm] = sc[nm].score; S.law[nm] = sc[nm].score; });
+var qz = qzLaws(p.intake.reads);
+Object.keys(qz).forEach(function (nm) { if (!sc[nm]) {
+p.laws[nm] = qz[nm];
+S.law[nm] = qz[nm];
+} });
 p.intake.done = Object.keys(sc);
 if (p.intake.done.length === 21 && !p.intake.completedAt)
 p.intake.completedAt = new Date().toISOString();
