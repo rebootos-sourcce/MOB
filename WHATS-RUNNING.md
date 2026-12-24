@@ -1,16 +1,18 @@
 # What's running
 
+**24 December, KPI tracking (how we count what people do): 9 of 11.** The app now sends one word when a step of the loop is finished, once a day from each browser, and nothing about who (`d1d5e3d56`). The Privacy page says so. The support page has a button, Core journey, 28 days, that shows the totals; nobody has opened it yet, so it is to try. The baseline needs two weeks of real use after 4 January. A safety count was not built: a mark like that could point to a person.
+
 ## What remains, 24 December, for the 4 January alpha
 
 This is the newest note. Where an older note below disagrees, this one wins. The live board is https://atuned.world/status, drawn from `boards/status.json`. Every item and its proof is in that file, and every percent is counted from it.
 
 The alpha is the first version real testers use. It opens Monday 4 January 2027. CQ is the voice you talk to in the app. "Done" means built and proven by a test or by you using it. "To try" means it is live and nobody has tried it yet, so it is not counted as done.
 
-**Where the alpha stands: 39 of 133 items done, 29 percent. Counting what is live and still to try, 61 of 133, 45 percent.**
+**Where the alpha stands: 41 of 133 items done, 30 percent. Counting what is live and still to try, 64 of 133, 48 percent.**
 
 **Problems, first because they can hurt the alpha**
 
-1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. Four fixes are being built.
+1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. Four fixes were set. One is in, not yet tried by you: CQ hears you through ElevenLabs instead of the browser's guess, on a computer in Chrome, Edge or Firefox. When ElevenLabs is slow or off, the browser's words are used as before. The switch is in Settings, Privacy. iPhone, Android and Safari still use the browser's hearing.
 2. **The CQ ring is slow to show on a Mac.** Chrome, Safari and Firefox, reported by a tester 24 December. Not fixed.
 3. **The night test run is red.** 47 jobs red and 104 green on 23 December. A shorter check still guards every publish. The main test now runs to its end (`2aa472974`): 2,574 checks passed and 76 failed on 24 December. We traced none of the 76 to work done since 22 December. Six are unmeasured, their page never opened because the machine was busy. Most still test the old Field, its glass tool bar, its three views and its folding left column. Each needs a yes or no: retire the check, or bring the control back. `node tests/functional.js` prints each by file and line.
 4. **The alpha quality check found 18 must fixes.** The team review of 24 December. None is fixed yet. The list is on the board.
@@ -19,7 +21,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 7. **CQ's own voice still has the crash fixed in the release voice.** Only on a copy of the app opened off a computer's disk: cutting a spoken reply short can close the page. The live site is not expected to do it. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path), which another builder holds.
 8. **Stuck, no move for four days or more:** promises for before 4 January nobody took, locking down the code and servers, and Achievements.
 
-**Building now:** the CQ design (2 of 13 done, 7 more live to try), threads and the pluck (0 of 9, 2 to try), KPI tracking (7 of 11, 1 to try), pages and look with the design thread (1 of 6).
+**Building now:** the CQ design (2 of 13 done, 7 more live to try), threads and the pluck (0 of 9, 2 to try), pages and look with the design thread (1 of 6).
 
 **The MVP, what a tester needs: 10 of 27 done, 10 more live to try.** Still open: a big Quick Release that always starts, the two Field readings on a phone, the new release sizes, payments switched from test to live, one real 50 cent payment, and somebody walking the whole path on the live site, once on a computer and once on a phone.
 
@@ -49,7 +51,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 - Pushed with this note: step 6, the notes are in three groups, a guess may only be asked about, and a reading you turned down is never sent again. The server half is merged (Reboot-OS #177).
 - Live: step 7, keep the talk when asked (`a41843d41`). "That's all" is caught by step 8 only.
 - Live: talking over CQ (`7a247df01`), not yet tried by hand on a real phone or Mac.
-- Pushed, not yet read on the site: step 9, close the loop. After a yes to "Does that fit?" CQ asks "Release it?" once. The talk is saved before the run, and the receipt names it. A finished release closes the thread it was on. A later day asks once how the released thing is now. A release stopped early now says so on its receipt.
+- Live by a green publish (`874b20539`), not yet read on the site by eye: step 9, close the loop. After a yes to "Does that fit?" CQ asks "Release it?" once. The talk is saved before the run, and the receipt names it. A finished release closes the thread it was on. A later day asks once how the released thing is now. A release stopped early now says so on its receipt.
 - Clients no longer opens by name while Practitioner mode is off (`addf797ad`).
 - Pushed with this note: three thread faults. One offer a day by your own clock (it could come back minutes later, any time from 8 in the morning to 4 in the afternoon in Oakland), two stories about one person stay two, and a no rests that one thread for seven days while "drop it" drops it until you raise it.
 - Pushed with this note: step 8, the second way to understand. When your words fit nothing CQ knows, the reply may name what you asked for: the page's own number answers, and a job is one short question that does nothing without your yes. The server half is merged (Reboot-OS #178). Of 34 plain asks, 26 are answered at once and 3 more this way, with a stand in model. How often the real one names it right is not measured.

@@ -684,7 +684,9 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
    if(ctl)try{ ctl.abort(); }catch(e){}
    end({ok:false, status:0, body:null, late:true}); },wait||AUTH_WAIT_MS);
   var h={};
-  if(body)h['Content-Type']='application/json';
+  /* a form (authHear) names its own type, with the boundary in it */
+  var form=typeof FormData!=='undefined'&&body instanceof FormData;
+  if(body&&!form)h['Content-Type']='application/json';
   if(token)h.Authorization='Bearer '+token;
   if(extraHeaders)Object.keys(extraHeaders).forEach(function(k){h[k]=extraHeaders[k];});
   var req;
@@ -697,7 +699,7 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
   /* credentials omit: the session is the bearer header and nothing else, so no
      cookie of any host's is ever sent along with it. */
   try{ req=fetch((base===undefined?AUTH_API:base)+path,{method:method, headers:h,
-   body:body?JSON.stringify(body):undefined, signal:ctl?ctl.signal:undefined,
+   body:form?body:body?JSON.stringify(body):undefined, signal:ctl?ctl.signal:undefined,
    cache:'no-store', credentials:'omit'}); }
   catch(e){ end({ok:false, status:0, body:null}); return; }
   /* the body is read as text and parsed here, because a Cloudflare error page
@@ -1584,6 +1586,19 @@ function authVoiceStream(text,style,voice,signal){
   return {ok:true,stream:r.body,close:close,format:pcm?'pcm':'mp3'};
  },function(){close();return {ok:false,status:0,cancelled:!!(signal&&signal.aborted)};});
 }
+/* WHAT HE SAYS TO CQ, TURNED INTO WORDS, 24 December (ui/ears.js; reboot-os
+   src/ears.js). One short clip to our own server, which has ElevenLabs hear it
+   and keeps nothing. A form and not JSON, so the sound is not a third larger as
+   text and a person not signed in pays for no preflight. Whether it is on is
+   the voice's own capability answer, one field in it. */
+function authHearReady(){
+ return authCall('GET','/v2/voice/capabilities',null,null,false,AUTH_API,undefined,1500).then(function(r){
+  return !!(r.ok&&r.body&&r.body.ears==='ready');});}
+function authHear(clip,ms,signal,wait){
+ var f=new FormData(), s=authSession(); f.append('ms',String(ms));
+ if(!s)f.append('device',authVoiceDevice());
+ f.append('audio',clip,'clip');
+ return authCall('POST','/v2/voice/hear',f,s?s.token:null,false,AUTH_API,undefined,wait,signal);}
 /* SOURCE AI'S WRITTEN REPLIES, Stage 7 of the Source AI Companion plan, the
    reboot-os Worker's GET /v1/talk and POST /v1/talk/reply (atuned/server/src/
    talk.js). The same shape as the voice above and for the same reason: the
