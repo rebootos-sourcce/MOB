@@ -342,6 +342,95 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    ok(await until(p,()=>ATU_INTRO.gone!==null,20000),'and the film leaves');
    await cx.close();});
 
+  /* 24 December, owner ruling: "fade out and then pop login". The door is the
+     file with no ?dev=1. Every 50 ms: what the card shows against what the
+     intro still shows. */
+  /* an init script, so the short version is not over before the watch is set */
+  const sample=()=>{
+   const eff=n=>{let o=1;for(;n&&n.nodeType===1;n=n.parentElement){const c=getComputedStyle(n);if(c.display==='none'||c.visibility==='hidden')return 0;o*=+c.opacity;}return o;};
+   window.__s=[];
+   window.__popped=null;
+   new MutationObserver((m,mo)=>{ if(!window.ATU_INTRO||document.getElementById('boot'))return; mo.disconnect();
+     const c=document.querySelector('#login>.login-card'); if(!c)return;
+     const a=getComputedStyle(c), q=document.createElement('i'); q.style.animation='none var(--m-open) var(--m-ease-open)'; document.body.appendChild(q);
+     const w=getComputedStyle(q);
+     window.__popped={name:a.animationName,dur:a.animationDuration,ease:a.animationTimingFunction,wantDur:w.animationDuration,wantEase:w.animationTimingFunction};
+     q.remove();
+     const k=c.getAnimations().filter(x=>x.animationName===a.animationName)[0];
+     if(k)window.__popped.frames=k.effect.getKeyframes().map(f=>[+f.opacity,f.transform]);
+   }).observe(document,{childList:true,subtree:true});
+   /* from the moment ui/intro.js has the sheet */
+   const one=()=>{ if(!window.ATU_INTRO)return; const c=document.querySelector('#login>.login-card'), b=document.getElementById('boot');
+     if(!c)return; const r=c.getBoundingClientRect();
+     const top=document.elementFromPoint(r.left+r.width/2,r.top+20);
+     const layer=b?Math.max(0,...[...b.children].map(eff)):0;
+     window.__s.push({at:performance.now(),card:eff(c),open:!!top&&c.contains(top),layer,sheet:!!b,landed:!!b&&b.classList.contains('intro-landed')}); };
+   window.__si=setInterval(one,50); };
+  const doorUrl='file://'+FILE;
+  const ending=async(p,how)=>{
+   ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.gone!==null,30000),how+': the sheet leaves');
+   await sleep(900);
+   const s=await p.evaluate(()=>{clearInterval(window.__si);return window.__s;});
+   const bad=s.filter(x=>(x.card>.02||(x.open&&x.sheet))&&x.layer>.02);
+   const seen=s.filter(x=>x.sheet&&x.layer>.02).length;
+   /* the short version is under a second, so software drawing may give it
+      only a frame or two */
+   ok(seen>(how==='returning'?0:2)&&bad.length===0,how+': no sample shows the card with the film, '+bad.length+' of '+s.length+', the film on screen in '+seen+(bad.length?' first '+JSON.stringify(bad[0]):''));
+   ok(s.filter(x=>x.sheet).every(x=>x.card<=.02&&!x.landed),how+': the card is unpainted and the sheet keeps the presses until it goes');
+   const z=s[s.length-1];
+   ok(z&&!z.sheet&&z.card===1&&z.open,how+': the card ends fully visible, on top: '+JSON.stringify(z));
+   const q=await p.evaluate(()=>window.__popped);
+   ok(q&&q.name==='loginPop'&&q.dur===q.wantDur&&q.dur==='0.28s'&&q.ease===q.wantEase,how+': it pops on the open token: '+JSON.stringify(q));
+   ok(q&&q.frames&&q.frames[0][0]===0&&q.frames[0][1]==='scale(0.96)'&&q.frames[1][0]===1,how+': from nothing at .96');
+   await p.click('#loginb-new',{timeout:5000});
+   ok(await p.evaluate(()=>document.querySelector('#login .ob-h').textContent==='Create account'),how+': and it takes a press'); };
+
+  for(const vp of [{width:800,height:600},{width:390,height:844}]){
+   await block('at the door, a first visit fades out and then the card pops, at '+vp.width,async()=>{
+    const {cx,p,errs}=await open(browser,{url:doorUrl,vp,init:sample});
+    ok(await p.evaluate(()=>LOGIN.open),'nobody is signed in: the card is what waits');
+    await ending(p,'first visit');
+    const a=await p.evaluate(()=>({why:ATU_INTRO.why,ran:(ATU_INTRO.gone-ATU_INTRO.started)/1000,
+      faded:window.__s.some(x=>x.sheet&&x.layer>.02&&x.layer<.98&&x.at>ATU_INTRO.gone-700),
+      load:(ATU_INTRO.gone-performance.getEntriesByType('navigation')[0].loadEventEnd)/1000}));
+    ok(a.why==='end'&&a.ran>7.2&&a.ran<8.2&&a.faded,'faded, the card usable '+a.ran.toFixed(2)+'s into the film, '+a.load.toFixed(2)+'s after load');
+    ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
+    await cx.close();});
+  }
+
+  await block('at the door, the returning short version does the same',async()=>{
+   const {cx,p}=await open(browser,{url:doorUrl,vp:{width:390,height:844},init:'try{localStorage.setItem("source.intro.seen","1")}catch(e){};('+sample+')()'});
+   ok(await p.evaluate(()=>ATU_INTRO.mode==='tune'),'the short tune in');
+   await ending(p,'returning');
+   const ran=await p.evaluate(()=>(ATU_INTRO.gone-ATU_INTRO.started)/1000);
+   ok(ran>.6&&ran<1.4,'usable '+ran.toFixed(2)+'s in');
+   await cx.close();});
+
+  for(const how of ['Skip','Escape']){
+   await block('at the door, '+how+' fades out first, then pops the card',async()=>{
+    const {cx,p}=await open(browser,{url:doorUrl,vp:{width:320,height:568},init:sample});
+    ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='film'&&ATU_INTRO.t>window.INTRO_FIRST_FROM+1.5,20000),'the film is running');
+    await sleep(200);
+    if(how==='Skip'){const b=await p.locator('#intro-skip').boundingBox(); await p.mouse.click(b.x+b.width/2,b.y+b.height/2);}
+    else await p.keyboard.press('Escape');
+    await ending(p,how);
+    const a=await p.evaluate(()=>({why:ATU_INTRO.why,took:ATU_INTRO.gone-ATU_INTRO.pressed,
+      mid:window.__s.filter(x=>x.sheet&&x.at>ATU_INTRO.pressed&&x.layer>.02&&x.layer<.98).length}));
+    ok(a.why==='skip'&&a.took>=190&&a.took<450&&a.mid>0,'a fade of about 200ms: '+JSON.stringify(a));
+    await cx.close();});
+  }
+
+  await block('at the door with reduced motion, the card is simply there',async()=>{
+   const {cx,p}=await open(browser,{url:doorUrl,reduced:true,init:sample});
+   ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.gone!==null,3000),'no sheet');
+   const a=await p.evaluate(()=>{const c=document.querySelector('#login>.login-card'),s=getComputedStyle(c);
+     return {sheet:!!document.getElementById('boot'),o:s.opacity,anim:s.animationName,frames:ATU_INTRO.frames};});
+   ok(!a.sheet&&a.o==='1'&&a.anim==='none'&&a.frames===0,'no film and no pop: '+JSON.stringify(a));
+   await sleep(200);
+   const s=await p.evaluate(()=>{clearInterval(window.__si);return window.__s;});
+   ok(s.length>0&&s.every(x=>!x.sheet&&x.card===1),'no stills over it either: '+s.filter(x=>x.sheet).length+' of '+s.length+' with a sheet');
+   await cx.close();});
+
   await block('dev=1 alone has no intro',async()=>{
    const {cx,p}=await open(browser,{url:'file://'+FILE+'?dev=1'});
    ok(await until(p,()=>document.body.classList.contains('booted'),5000),'straight into the app');

@@ -11250,6 +11250,13 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 .boot.intro-still canvas{transition:opacity .35s ease}
 .boot.intro-gone{opacity:0;pointer-events:none;transition:opacity .04s linear}
 .boot.intro-still.intro-gone{transition-duration:.34s}
+/* THE DOOR, 24 December, "fade out and then pop login". While the sheet is up
+   the login card is not painted at all; a skip fades what the sheet holds to
+   its ground (INTRO_SKIP_OUT_MS); then the card pops on the app's open. */
+body.intro-over #login>.login-card{opacity:0}
+.boot.intro-out>*{opacity:0!important;animation:none;transition:opacity .2s linear}
+#login>.login-card.intro-pop{animation:loginPop var(--m-open) var(--m-ease-open) both}
+@keyframes loginPop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 /* the one point of light, breathing. A button with no words on it */
 .intro-seed{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;
  padding:0;border:0;border-radius:50%;cursor:pointer;

@@ -20,6 +20,13 @@
                    film lands on it at any window size. A page with no dial
                    (the door, onboarding, another tab) gets SeaQ dimming at
                    the centre and the same wave.
+     the door      24 December, the owner: "fade out and then pop login".
+                   With the login card waiting underneath (LOGIN.open, which
+                   loginOpen and loginNewOpen set and a held session never
+                   does), there is no landing. The card is held unpainted,
+                   the film fades to the plain ground, the sheet goes, and
+                   only then the card pops. Skip and Escape fade in 200ms
+                   first. Reduced motion: the card is simply there.
      never blocks  no WebGL, a throw, a lost context or frames too slow to
                    watch: the sheet leaves at once. The film's clock is the
                    audio clock, or the wall clock when silent, so a slow
@@ -46,6 +53,10 @@ var INTRO_FIRST_FROM=7.333;
 /* seconds: the cut's picture and score coming up, and the score joining a
    film already playing */
 var INTRO_FADE=.4, INTRO_TAP_FADE=.3;
+/* the door's ending: from the score's own second INTRO_OUT_AT, where SeaQ
+   seats, the picture goes out over INTRO_OUT_S. The score is not touched. A
+   press that skips fades it in INTRO_SKIP_OUT_MS. INTRO_GROUND is #login's. */
+var INTRO_OUT_AT=14.33, INTRO_OUT_S=.35, INTRO_SKIP_OUT_MS=200, INTRO_GROUND='#06060a';
 var INTRO={state:'loading',why:null,mode:null,t:0,frames:0,quality:0,sound:false,landing:null,counts:null,started:null,gone:null,hold:null,pressed:null};
 
 function introStart(){
@@ -62,6 +73,17 @@ function introStart(){
 
  function lift(){ try{ if(typeof enterLift==='function')enterLift(); }catch(e){} }
  function face(){ try{ if(typeof uniHandBack==='function')uniHandBack(); }catch(e){} }
+ /* is the login card what waits under the sheet? Read each time it matters,
+    because the door can open after the film has started */
+ function door(){ try{ return typeof LOGIN!=='undefined'&&!!LOGIN.open; }catch(e){ return false; } }
+ /* the card arrives after the film, never under it: body.intro-over holds it
+    unpainted until the sheet is out of the document */
+ function pop(){
+  document.body.classList.remove('intro-over');
+  var c=door()&&!REDU&&document.querySelector('#login>.login-card'); if(!c)return;
+  c.classList.add('intro-pop');
+  c.addEventListener('animationend',function done(e){
+   if(e.target!==c)return; c.classList.remove('intro-pop'); c.removeEventListener('animationend',done); }); }
  function stopSound(fadeS){
   if(!src)return; var s=src, gn=gain; src=null;
   try{ var n=ac.currentTime; gn.gain.cancelScheduledValues(n); gn.gain.setValueAtTime(gn.gain.value,n);
@@ -74,7 +96,7 @@ function introStart(){
   try{ cv.width=cv.height=fx.width=fx.height=1; }catch(e){}
   if(el.parentNode)el.parentNode.removeChild(el);
   document.body.classList.add('booted');
-  lift(); face(); }
+  pop(); lift(); face(); }
  /* every way out comes through here, once */
  function finish(why){
   if(INTRO.state==='done')return;
@@ -84,8 +106,11 @@ function introStart(){
   window.__introPress=null;
   if(why==='skip'){
    stopSound(.06);
-   el.classList.add('intro-gone');
-   setTimeout(drop,40); }
+   if(door()&&!REDU){
+    el.style.background=INTRO_GROUND; el.classList.add('intro-out');
+    setTimeout(drop,INTRO_SKIP_OUT_MS+20); }
+   else{ el.classList.add('intro-gone');
+    setTimeout(drop,40); } }
   else{ if(why!=='end')stopSound(.03); drop(); }
   return was; }
  function bail(why,e){ INTRO.error=String((e&&e.message)||e||''); finish(why); }
@@ -167,8 +192,12 @@ function introStart(){
     near black, never over the app, and by the film's clock */
  function rise(t){
   var k=from>0&&INTRO.state==='film'?Math.max(0,Math.min(1,(t-from)/INTRO_FADE)):1;
-  cv.style.opacity=fx.style.opacity=k<1?String(k):'';
-  el.style.background=k<1?'#010207':''; }
+  /* at the door the same canvases, and Skip, go out again at the end, over
+     the ground: nothing of the app shows through the film */
+  var d=door(), out=d?Math.max(0,Math.min(1,(INTRO_OUT_AT+INTRO_OUT_S-t)/INTRO_OUT_S)):1;
+  cv.style.opacity=fx.style.opacity=k*out<1?String(k*out):'';
+  skipB.style.opacity=out<1?String(out):'';
+  el.style.background=k<1?'#010207':d?INTRO_GROUND:''; }
 
  /* ---- one frame ---- */
  function paint(t,fade){
@@ -206,13 +235,16 @@ function introStart(){
    var now=performance.now(), t=clock(now);
    /* hold: a gate or a still frame pins the film at one moment */
    if(INTRO.hold!==null){t=INTRO.hold; clearTimeout(watchdog);}
-   else if(t>=end){finish('end');return;}
+   /* at the door the end waits for a frame drawn fully out, so a slow device
+      cannot take the sheet down with the picture still on it */
+   else if(door()?t>=INTRO_OUT_AT+INTRO_OUT_S&&cv.style.opacity==='0':t>=end){finish('end');return;}
    INTRO.t=t;
    paint(t,INTRO.state==='tune'?Math.min(1,(t-from)/.25):1);
    rise(t);
    if(!el.classList.contains('intro-live'))el.classList.add('intro-live');
    /* the Field's entrance starts as the wave leaves, where it can be seen */
-   if(t>14.33){lift(); el.classList.add('intro-landed');}
+   /* at the door the sheet never lands: it keeps the presses until it goes */
+   if(t>14.33){lift(); if(!door())el.classList.add('intro-landed');}
    if(lastNow&&INTRO.hold===null)measure(now-lastNow);
    lastNow=now;
   }catch(e){bail('error',e);return;}
@@ -277,9 +309,13 @@ function introStart(){
   var held=window.__introHeld; window.__introHeld=null;
   if(held&&held.key==='Escape'){ finish('skip'); return; }
   var seen=el.getAttribute('data-mode')==='tune';
+  document.body.classList.add('intro-over');
   window.__introPress=press;
   document.addEventListener('visibilitychange',vis);
   face();
+  if(REDU&&door()){
+   try{ localStorage.setItem(INTRO_SEEN_KEY,'1'); }catch(e){}
+   finish('end'); return; }
   film=atuIntroFilm(cv); g2=fx.getContext('2d');
   INTRO.counts=film.counts;
   cv.addEventListener('webglcontextlost',function(){ if(INTRO.state!=='done')finish('context'); });
