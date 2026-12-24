@@ -1,6 +1,6 @@
 {
   "about": [
-    "Added 24 December: firstsession 166, a new gate, tests/firstsession.js (the first turn of the loop): a new person's story, release and small act each land their achievement once, on the day and after the write, with one card naming one next step, at 1600 and 390; the points, the avatar, CQ's notes, export and import are read on the far side, and a refused save, a reload, an older record, a worked example and a held entry draw nothing. Red on 2e3b382cd: no reader and no First release. Read off a green run.",
+    "Added 24 December: firstsession 170, a new gate, tests/firstsession.js (the first turn of the loop): a new person's story, release and small act each land their achievement once, on the day and after the write, with one card naming one next step, at 1600 and 390; the points, the avatar, CQ's notes, export and import are read on the far side, and a refused save, a reload, an older record, a worked example and a held entry draw nothing. Red on 2e3b382cd: no reader and no First release. Read off a green run.",
     "Added 24 December: pluck 51 and pluckpage 26, two new gates. pluck is sixty invented talks and forty traps, one wrong pick fails, and it runs on every trunk publish (about a second, no browser). pluckpage is the page half: one voice a turn, and nothing kept until it is answered. Read off green runs.",
     "Raised 24 December: personbrief 85 to 90 (the owner's yes to a whole record read, mirror design slice 1): a body place is in the talk's notes only when the person named it or agreed. Red on 735534ef3: four of the five fail. cqexam 57 to 118, tools/cqday.js, the daily reading with a stand in model: 30 bad replies dropped whole, three good ones and ten more true lines kept, and nothing sent signed out, switched off, on a worked example or past three a day. Read off green runs.",
     "Added 24 December: quest 21, a new gate, tests/quest.js, headless: what a later build keeps under practice.quests loads, saves, exports and imports byte for byte on a build that does not know it, and a wrong type beside it is still refused by name. Red on fee6e0390: 15 of 21 fail. Read off a green run.",
@@ -483,7 +483,7 @@
     "pluckpage": 26,
     "hubloop": 68,
     "storyname": 77,
-    "firstsession": 166,
+    "firstsession": 170,
     "hubwants": 31,
     "listening": 33,
     "releasewrite": 63,
