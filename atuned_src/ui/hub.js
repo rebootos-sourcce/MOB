@@ -675,7 +675,7 @@ function hubTake(v){
     this took a real request spoken within three seconds of an answer ("no", then "run an audiobook") and
     dropped it without a word. */
  var dh=(!armed&&HUB.done&&Date.now()-HUB.done.at<3000)?hubIntent(v,{staged:true}):null;
- if(dh&&(dh.intent==='confirm'||dh.intent==='decline')){HUB.done=null; return true;}
+ if(dh&&(dh.intent==='confirm'||dh.intent==='decline')&&!(HUB.set&&dh.intent!==HUB.done.intent)){   /* a setup asks its next question on the yes, so "yes" then "not now" is two answers */HUB.done=null; return true;}
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
  var live=hubStaged(armed), kind0=armed&&armed.kind;
  if(live&&kind0==='changed')return hubHeardChanged(v,armed);

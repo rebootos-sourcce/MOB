@@ -211,8 +211,9 @@ const body = async browser => {
   g('STOP AND RESUME · from where it was, across a reload');
   {
     const p = await open(browser);
-    await press(p, 'stcd-avatar'); await type(p, BE); await type(p, 'yes');
-    let s = await type(p, 'not now');
+    await press(p, 'stcd-avatar'); await type(p, BE);
+    /* the stop straight after the yes, as fast as two words can come: it was once dropped as a second hearing of the yes */
+    let s = await p.evaluate(() => { hubTry('yes'); hubTry('not now'); return window.__said[window.__said.length - 1]; });
     ok(s === 'Okay. We can pick this up later.' && (await card(p)) === null, 'the avatar stops: ' + J(s));
     await press(p, 'stcd-ritual'); await type(p, 'box breathing'); await type(p, 'every day');
     s = await type(p, 'stop'); ok(s === 'Okay. We can pick this up later.' && await p.evaluate(() => ritPlans().length === 0), 'the ritual stops, and nothing is on the record: ' + J(s));
