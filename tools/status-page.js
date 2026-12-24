@@ -483,6 +483,8 @@ h3{flex:1 1 auto;min-width:0;font-size:15px;font-weight:500;white-space:nowrap;o
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* the finished block: names with ticks, two across, the count behind each */
 .live .mod .bar,.live .mod .pct,.live .mod .of{display:none}
+/* the three columns share their two rows, so the upper panels end level */
+@media (min-width:1100px){.cols{grid-auto-flow:column;grid-template-rows:auto 1fr}.col{display:contents}.grp{min-width:0}}
 @media (min-width:1100px){.live{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-content:start}.live h2{grid-column:1/-1}}
 @media (min-width:1100px) and (max-width:1500px){.tag{display:none}.meta,.id .mark{display:none}.tally{gap:10px}header{gap:12px 16px}}
 @media (min-width:1800px){body{padding:24px}main,.cols,.col{gap:24px}h3,.row{font-size:16px}.row{height:38px}.bar{width:72px}}
