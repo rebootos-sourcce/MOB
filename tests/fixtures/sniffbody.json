@@ -1,5 +1,5 @@
 {
-"about": "Lines written for tests/sniffbody.js, 24 December. All invented, none is a real person. lines: said the way people say it, with the feeling a reader would name and whether it should be caught. body: three sentences for each of the 108 somatic addresses, by address; the third of each was never tuned on. fuzz: one kind of loose language at a time. ordinary: feeling words and sayings used about ordinary things, which should read nothing. Address 25 carries a fourth sentence, because its first three name a feeling outright and a named feeling always outranks a saying.",
+"about": "Lines written for tests/sniffbody.js, 24 December. All invented, none is a real person. lines: said the way people say it, with the feeling a reader would name and whether it should be caught. body: three sentences for each of the 108 somatic addresses, by address; the third of each was never tuned on. fuzz: one kind of loose language at a time. ordinary: feeling words and sayings used about ordinary things, which should read nothing. Addresses 10 and 25 carry a fourth sentence, because the words in their first three already have a reading of their own in the lexicon, and that reading outranks a saying.",
 "lines": [
 [
 "n1",
@@ -3960,7 +3960,8 @@
 10,
 "I couldn't get out of bed.",
 "I can't be bothered with anything.",
-"I've been on the sofa for three days."
+"I've been on the sofa for three days.",
+"I had to drag myself to the shower."
 ],
 [
 11,

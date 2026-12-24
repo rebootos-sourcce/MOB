@@ -14168,7 +14168,7 @@ var EVERY=[
  [75,18,'faith used on them',['tell ME .. god plan','NO enough faith|if','if I have more faith','use bible|scripture|god','THEY say .. manifest','universe .. lesson','live in sin','tell ME .. be sin','in god name']],
  /* third eye */
  [76,16,'a story told to get by',['convince myself','tell myself it|THEY|I','kid myself','fool myself','lie to myself','in denial','NO want to see it','pretend it NO','believe what I want']],
- [77,16,'expecting the worst of people',['everyone|people be out for','out for themselves','~nothing change','nothing ever go|work|be','NO go to change','what be point in|of try|bother','why bother','THEY be all same','men|women|people always? leave|lie|cheat|let','people let you','you cant rely|trust people|anyone|anybody|men|women','cant rely on','^ typical $','^ yeah right','living dream','father|mother|husband|boss|friend of year','great another','brilliant another|now','lovely another|so','oh great','thanks for nothing','^ big surprise','real prince|charmer|gem']],
+ [77,16,'expecting the worst of people',['everyone|people be out for','out for themselves','~nothing change','nothing ever go|work|be','NO go to change','what be point in|of try|bother','why bother','THEY be all same','men|women|people always? leave|lie|cheat|let','people let you','you cant rely|trust people|anyone|anybody|men|women','cant rely on','^ typical $','^ yeah right','thanks for nothing']],
  [78,18,'trust that will not settle',['NO believe word|HIM|anything|what','wait for catch','too good to be','~what be catch','~NO trust HIM|anyone|anybody|people|it|men|women','cant trust','what do THEY want from ME','what be THEY after','something NO add','THEY hide something','THEY be up to','be THEY tell ME truth']],
  [79,20,'a watch that never stands down',['where I can see door','listen for HIS|the? car|key|step|foot|door','hear HIS key|step|foot|car|voice','look over MY shoulder','~jump every|when','jump at noise|sound|shadow','sleep with light|one|door|phone','cant sit with MY back','~scan room','every time phone|door|bell','NO let MY guard','check HIS mood','waiting for HIM to turn|show|come|kick|explode','HIM go to turn|show up']],
  [80,14,'one rule with no room',['only one right way','raise to NO question','NO question it','~that be just how it','rule be rule','with us or','NO allow to question|ask|think','because bible|book say']],
@@ -33983,6 +33983,11 @@ function everyScan(t,nm){
   /* and what is done to the writer is the writer's, whoever did it: the me
      may come just after the saying, "they didn't ask me" */
   for(q=f.e;q<f.e+3&&T[q]&&T[q].c===T[f.j].c;q++)if(EVERY_CLASS.ME[T[q].w]||EVERY_CLASS.MY[T[q].w])f.mine=true;
+  /* "you feel useless when nobody calls": whose it is is not said, so the
+     saying is not read and the asking is left to the words that are */
+  if(!f.r.me&&!f.mine){var you=false, me=false;
+   T.forEach(function(x,q){if(x.c!==T[f.j].c)return; if(EVERY_CLASS.I[x.w]||EVERY_CLASS.ME[x.w]||EVERY_CLASS.MY[x.w])me=true; else if(q<f.j&&/^(you|youre|youve|youd)$/.test(x.w))you=true;});
+   if(you&&!me)return;}
   out.push(f);});
  return out.map(function(f){
   var at=ws[f.a].at, end=ws[f.b].at+1+ws[f.b].w.length;
@@ -34610,10 +34615,16 @@ function parseStory(text,verdicts){
  /* A SAYING CARRIES ITS OWN ADDRESS, 24 December, and is landed after the seats
     are read (everyLand, below), so nothing it says can move what the person's
     own feeling words do at that seat. A word whose feeling was only ever
-    guessed from its seat (cueFet, EVERY_FET) joins them when the entry names no
-    feeling at all; when it names one, the person's own naming still decides. */
- var saidAny=Object.keys(wanted).length>0||hits.some(function(h){return h.fet&&!h.every&&h.band!=='coherent';});
- var cues=hits.filter(function(h){return h.every||(h.cueFet&&!saidAny);});
+    guessed from its seat (cueFet, EVERY_FET) joins them when its own sentence
+    names no feeling; when it names one, the person's own naming still decides.
+    The sentence and not the entry, 24 December: the journal reads a sentence
+    alone and the talk reads the whole page, and "I can't switch off" must be
+    the same thing in both. */
+ var cueWs=hits.some(function(h){return h.cueFet;})?wordsOf(text,normMap(text)):null;
+ function cueSent(h){var w=cueWs&&cueWs[wsAt(cueWs,h.at)]; return w?w.c:-1;}
+ var cueSaid={}; if(cueWs)hits.forEach(function(h){
+  if(!h.every&&h.at!=null&&(h.kind==='adj'?CHG2FET[h.charge]:h.fet||ADJ2CHG[h.t])&&h.band!=='coherent')cueSaid[cueSent(h)]=1;});
+ var cues=hits.filter(function(h){return h.every||(h.cueFet&&!cueSaid[cueSent(h)]);});
  hits.forEach(function(h){
   if(h.band&&h.band!=='coherent'&&cues.indexOf(h)<0){ byBand[h.band]=(byBand[h.band]||0)+h.amt; }});
  /* a word that names its own fetter is as named as an adjective that maps to

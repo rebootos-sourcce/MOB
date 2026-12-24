@@ -1198,6 +1198,11 @@ function everyScan(t,nm){
   /* and what is done to the writer is the writer's, whoever did it: the me
      may come just after the saying, "they didn't ask me" */
   for(q=f.e;q<f.e+3&&T[q]&&T[q].c===T[f.j].c;q++)if(EVERY_CLASS.ME[T[q].w]||EVERY_CLASS.MY[T[q].w])f.mine=true;
+  /* "you feel useless when nobody calls": whose it is is not said, so the
+     saying is not read and the asking is left to the words that are */
+  if(!f.r.me&&!f.mine){var you=false, me=false;
+   T.forEach(function(x,q){if(x.c!==T[f.j].c)return; if(EVERY_CLASS.I[x.w]||EVERY_CLASS.ME[x.w]||EVERY_CLASS.MY[x.w])me=true; else if(q<f.j&&/^(you|youre|youve|youd)$/.test(x.w))you=true;});
+   if(you&&!me)return;}
   out.push(f);});
  return out.map(function(f){
   var at=ws[f.a].at, end=ws[f.b].at+1+ws[f.b].w.length;
@@ -1825,10 +1830,16 @@ function parseStory(text,verdicts){
  /* A SAYING CARRIES ITS OWN ADDRESS, 24 December, and is landed after the seats
     are read (everyLand, below), so nothing it says can move what the person's
     own feeling words do at that seat. A word whose feeling was only ever
-    guessed from its seat (cueFet, EVERY_FET) joins them when the entry names no
-    feeling at all; when it names one, the person's own naming still decides. */
- var saidAny=Object.keys(wanted).length>0||hits.some(function(h){return h.fet&&!h.every&&h.band!=='coherent';});
- var cues=hits.filter(function(h){return h.every||(h.cueFet&&!saidAny);});
+    guessed from its seat (cueFet, EVERY_FET) joins them when its own sentence
+    names no feeling; when it names one, the person's own naming still decides.
+    The sentence and not the entry, 24 December: the journal reads a sentence
+    alone and the talk reads the whole page, and "I can't switch off" must be
+    the same thing in both. */
+ var cueWs=hits.some(function(h){return h.cueFet;})?wordsOf(text,normMap(text)):null;
+ function cueSent(h){var w=cueWs&&cueWs[wsAt(cueWs,h.at)]; return w?w.c:-1;}
+ var cueSaid={}; if(cueWs)hits.forEach(function(h){
+  if(!h.every&&h.at!=null&&(h.kind==='adj'?CHG2FET[h.charge]:h.fet||ADJ2CHG[h.t])&&h.band!=='coherent')cueSaid[cueSent(h)]=1;});
+ var cues=hits.filter(function(h){return h.every||(h.cueFet&&!cueSaid[cueSent(h)]);});
  hits.forEach(function(h){
   if(h.band&&h.band!=='coherent'&&cues.indexOf(h)<0){ byBand[h.band]=(byBand[h.band]||0)+h.amt; }});
  /* a word that names its own fetter is as named as an adjective that maps to

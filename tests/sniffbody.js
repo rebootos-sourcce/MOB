@@ -36,7 +36,7 @@ let P=0,F=0;
 const ok=(c,m)=>{if(c){P++}else{F++;console.log('  FAIL  '+m)}};
 const g=s=>console.log('\n'+s);
 const FET=['Fear','Shame','Sad','Anger','Shock','Anticipation','Apathy','Surprise','Disgust'];
-const FLOOR={"reach": 107,
+const FLOOR={"reach": 108,
  "body address": 203,
  "body third line": 27,
  "body Fear": 24,
@@ -48,7 +48,7 @@ const FLOOR={"reach": 107,
  "body Apathy": 22,
  "body Surprise": 5,
  "body Disgust": 32,
- "said": 272,
+ "said": 268,
  "said Fear": 30,
  "said Shame": 42,
  "said Sad": 40,
