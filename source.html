@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5646 63f8222a0 2026-12-24 21:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v5674 bfdc51725 2026-12-24 22:10"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -39707,7 +39707,7 @@ var STORE={get:function(){return null;}, set:function(){}}, STORE_BOUND=false;
    STORE and not the binding, so an outside caller cannot assign to it. */
 /* a new store is a new disk, so the base the two tab merge reads (STORE_SEEN)
    is forgotten: bytes another store held are not this one's history */
-function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; STORE_SEEN=null; STORE_SEEN_SET=false; return STORE; }
+function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; STORE_SEEN=null; STORE_SEEN_SET=false; STORE_PAST=[]; return STORE; }
 /* A DEVICE SETTING IS THE BROWSER'S, NOT THE PERSON'S RECORD.
 
    The sound switch was written onto the profile with uiSet, which saves the
@@ -39792,7 +39792,7 @@ function pStore(){
  var raw, txt=STORE.get(PKEY);
  STORE_UNREAD=null; STORE_REFUSED=[]; STORE_KEPT=[];
  /* the bytes this tab now knows, the base pPersist merges a meter against */
- STORE_SEEN=txt; STORE_SEEN_SET=true;
+ storeSeen(txt,true);
  try{ raw=JSON.parse(txt||'[]'); }catch(e){ return storeSetAside(String(txt),'it does not parse'); }
  if(!Array.isArray(raw)) return storeSetAside(String(txt),'it is not a list of profiles');
  var out=[];
@@ -39827,27 +39827,8 @@ var SAVE_OK=true, SAVE_ERR=null;
 /* what this tab last read from or wrote to the key. Unset until the store is
    first read, so a tab that never read has no base to merge against. */
 var STORE_SEEN=null, STORE_SEEN_SET=false;
-/* fold each stored record's meter into the record in hand with the same id.
-   Bytes that do not parse, a list that is not one, a record this tab does not
-   hold: each leaves the record in hand as it was, which is the write as it
-   always was. */
-function storeMergeMeters(prior,seen){
- var disk, base=[];
- try{ disk=JSON.parse(prior); }catch(e){ return 0; }
- if(!Array.isArray(disk))return 0;
- try{ var b=JSON.parse(seen||'[]'); if(Array.isArray(b))base=b; }catch(e){}
- var byId=function(list,id){ for(var i=0;i<list.length;i++)if(list[i]&&list[i].id===id)return list[i]; return null; };
- var n=0;
- PROFILES.forEach(function(p){
-  if(!p||!p.id||!p.meter)return;
-  var q=byId(disk,p.id); if(!q||!q.meter||typeof q.meter!=='object')return;
-  if(JSON.stringify(q.meter)===JSON.stringify(p.meter))return;
-  var z=byId(base,p.id);
-  /* written into the meter in hand, never a new object in its place */
-  var m=meterMerge(p.meter,q.meter,z&&z.meter);
-  Object.keys(p.meter).forEach(function(k){delete p.meter[k];});
-  Object.keys(m).forEach(function(k){p.meter[k]=m[k];}); n++;});
- return n;}
+/* why the last join was refused, in words, or null (storeJoin, engine/join.js) */
+var JOIN_WHY=null;
 function pPersist(){
  if(!STORE_BOUND){ SAVE_OK=false; SAVE_ERR='NoStore'; return false; }
  /* the one copy of a store nobody could read is still under the key */
@@ -39860,12 +39841,20 @@ function pPersist(){
     then returns without throwing. */
  try{ prior=STORE.get(PKEY); }
  catch(e){ SAVE_OK=false; SAVE_ERR=(e&&e.name)||'ReadBeforeWrite'; return false; }
- /* ANOTHER TAB WROTE SINCE THIS ONE LAST READ OR WROTE, so its spend is folded
-    in before this write replaces it (meterMerge, TWO TABS, ONE METER). Only
-    then: when the disk still holds what this tab last saw there is nobody
-    else's work to keep, and a single tab saves exactly what it saved before. */
+ /* ANOTHER TAB WROTE SINCE THIS ONE LAST READ OR WROTE, so what it holds is
+    joined in before this write replaces it (storeJoin, engine/join.js). It was
+    the meter alone until 24 December, and a story, a ritual day and every
+    challenge day the other tab had kept went with the write. Only then: when
+    the disk still holds what this tab last saw there is nobody else's work to
+    keep, and a single tab saves exactly what it saved before. A join that
+    cannot be made safely is a save that did not happen, and says so. */
+ var joined=null, seenWas=STORE_SEEN; JOIN_WHY=null;
  if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
-  storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
+  joined=storeJoin(prior,STORE_SEEN);
+  if(!joined.ok){ SAVE_OK=false; SAVE_ERR='OtherTab'; JOIN_WHY=joined.why;
+   if(JOIN_HOST)try{JOIN_HOST({refused:joined.why});}catch(e){}
+   return false; }
+  STORE_SEEN=prior;}
  /* POINTS SETTLE ON EVERY DURABLE WRITE (engine/progress.js), for the record
     in hand only, and never on a worked example. A settle that cannot apply
     leaves the receipts as they were and the save goes on, because a point
@@ -39882,7 +39871,11 @@ function pPersist(){
     if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; pgNew=pgAdd.credits; CURP.progress=pgNext.progress;}}
   }catch(e){}
  }
- var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}};
+ /* AND THE OTHER TAB'S ROWS GO BACK OUT WITH THEM. A refused write that left
+    them in memory, or left this tab believing it had seen them, had the next
+    save read them as rows this tab took off. */
+ var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}
+  if(joined){joined.back(); STORE_SEEN=seenWas;}};
  all=PROFILES.concat(STORE_KEPT); payload=JSON.stringify(all);
  var restoreValue=(prior===null||prior===undefined)?'[]':prior;
  function restorePrior(){
@@ -39911,9 +39904,11 @@ function pPersist(){
    restorePrior(); pgBack();
    return false;
   }
-  SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
+  SAVE_OK=true; SAVE_ERR=null;
+  if(joined)storeSeen(prior,true); storeSeen(payload);
   /* counted only once the write is on the disk, and in its own guard: a count
      that throws must not turn a save that landed into one that failed */
+  if(joined&&joined.moved&&JOIN_HOST)try{JOIN_HOST({saved:true});}catch(e){}
   if(pgOwn&&typeof ACT_HOST==='function')try{
    var pgStep=progressSteps(pgHad&&pgHad.credits,pgNew,Date.now());
    if(pgStep.length)ACT_HOST(pgStep);}catch(e){}
@@ -58529,40 +58524,25 @@ function ladderRitKey(x){
    practised, so it ranks with done; only done===false ranks below */
 function ladderRitDone(x){return !!x&&x.done!==false;}
 function ladderKeep(had,came,now){
- var kept=JSON.parse(JSON.stringify(came||{}));
- var mine=(had&&Array.isArray(had.rituals))?had.rituals:[];
- var theirs=Array.isArray(kept.rituals)?kept.rituals:[];
- /* TWO IDENTICAL ENTRIES ON ONE SIDE ARE TWO ENTRIES. The first cut keyed
-    the union on the entry alone, so a side carrying the same ten minutes twice
-    at one stamp came out with one, and the sweep in tests/engine.js 27e caught
-    seven counts of 1800 falling below the higher side. Each entry is keyed by
-    which copy of itself it is on its own side, so the union keeps the larger
-    multiplicity and never folds one side's own record. */
- var at={}, out=[];
- [theirs,JSON.parse(JSON.stringify(mine))].forEach(function(side){
-  var nth={};
-  side.forEach(function(x){
-   if(!x||typeof x!=='object')return;
-   var b=ladderRitKey(x), k=b+'#'+(nth[b]=(nth[b]||0)+1);
-   if(at[k]===undefined){at[k]=out.length; out.push(x); return;}
-   if(!ladderRitDone(out[at[k]])&&ladderRitDone(x))out[at[k]]=x;});});
- /* oldest first, the order every writer appends in; an unreadable stamp
-    keeps its place at the front rather than being dropped, and the boundary
-    refuses it by name on the way in, as it would have anyway */
- kept.rituals=out.map(function(x,i){var ms=Date.parse(x.t); return {x:x, ms:isNaN(ms)?-Infinity:ms, i:i};})
-  .sort(function(a,b){return a.ms-b.ms||a.i-b.i;}).map(function(o){return o.x;});
- var hm=(had&&had.meter&&typeof had.meter==='object')?had.meter:null;
- if(hm){
-  if(!kept.meter||typeof kept.meter!=='object')kept.meter={};
-  var km=kept.meter, seen={}, u=[];
-  (Array.isArray(km.unique)?km.unique:[]).concat(Array.isArray(hm.unique)?hm.unique:[])
-   .forEach(function(k){if(typeof k==='string'&&!seen[k]){seen[k]=1; u.push(k);}});
-  km.unique=u;
-  if(typeof hm.lines==='number'&&!(km.lines>=hm.lines))km.lines=hm.lines;}
- /* and every receipt either copy holds (ca-15), so a copy that came
-    without them never takes a mark back */
- if(had&&had.achieve&&typeof achMerge==='function'){
-  var am=achMerge(had.achieve,kept.achieve); if(am)kept.achieve=am;}
+ var h=(had&&typeof had==='object')?had:{}, kept;
+ /* ONE JOIN FOR TABS AND FOR DEVICES, 24 December (recJoin, engine/join.js).
+    This carried the rituals, the ground and the receipts and nothing else, so
+    a pull still took off every challenge day, plan and point the incoming
+    copy lacked. There is no base here, so a row either side holds is kept.
+
+    The stories and the snapshots stay the incoming copy's: two devices' axes
+    do not add without a base, so a story carried over would be words with no
+    weight. syncAtRisk below counts them and the caller holds the pull. */
+ if(came&&typeof came==='object'&&typeof h.id==='string'&&h.id===came.id){
+  kept=recJoin(h,came,null);
+  ['story','history'].forEach(function(k){if(came[k]===undefined)delete kept[k]; else kept[k]=jnCopy(came[k]);});
+ }else{
+  /* another id is another record, opened beside this one and not over it, so
+     only the tallies of acts cross, as they always have */
+  kept=jnCopy(came||{});
+  ['rituals','meter','achieve'].forEach(function(k){
+   var v=jnVal(jnCopy(h[k]),kept[k],undefined,JN_TREE.kids[k],{base:false, late:'theirs'});
+   if(v!==undefined)kept[k]=jnCopy(v);});}
  var was={}, lost=[];
  ladderRead(had,now).earned.forEach(function(m){was[m.k]=1;});
  var got={}; ladderRead(kept,now).earned.forEach(function(m){got[m.k]=1;});
@@ -60442,6 +60422,8 @@ function profDelete(id){
     delete, the profile is already gone, and the threads are only ever offered
     for a profile that is on the list. */
  if(typeof thrForget==='function')thrForget(p.id);
+ /* and the daily reading kept for it (engine/mirror.js), 24 December */
+ if(typeof mirrorForget==='function')mirrorForget(p.id);
  return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}
 
 try{window.__at&&window.__at('engine/profiles.js');}catch(e){}
@@ -66553,21 +66535,15 @@ ACH_SOURCES.push(achMarkSource);
    while that day is still a day practised */
 ACH_EVIDENCE.state=function(p,id,now){var k=id.slice(6); return achMarkLive(p,now).some(function(m){return m.k===k;});};
 ACH_EVIDENCE.pday=function(p,id,now){return pracDays(p,now).indexOf(+id.slice(5))>=0;};
-/* TWO COPIES OF ONE RECORD, MERGED, keep every receipt either holds
-   (ladderKeep, engine/ladder.js, when a remote copy replaces the device's).
-   The incoming copy wins a key both hold and what was taken on; the high
-   mark is the higher. A merge that would not pass the boundary keeps the
-   incoming copy as it came. */
+/* TWO COPIES OF ONE RECORD'S RECEIPTS, by the one join every copy goes through
+   (JN_TREE, engine/join.js): every receipt either holds, the higher high mark,
+   and of two presses on one challenge the later by its own stamp. A merge that
+   would not pass the boundary keeps the incoming copy as it came. */
 function achMerge(had,came){
  if(!had)return came;
  var errs=[], a=achValidate(errs,had,'had'), b=came?achValidate(errs,came,'came'):achBlank();
  if(errs.length)return came;
- var keys={}; b.marks.forEach(function(x){keys[x.k]=1;});
- var out={v:ACH_V, marks:b.marks.concat(a.marks.filter(function(x){return !keys[x.k];}))};
- if(a.hi!==undefined||b.hi!==undefined)out.hi=Math.max(a.hi||0,b.hi||0);
- if(a.enrol||b.enrol){var ids={}; (b.enrol||[]).forEach(function(x){ids[x.id]=1;});
-  out.enrol=(b.enrol||[]).concat((a.enrol||[]).filter(function(x){return !ids[x.id];}));}
- var v=achValidate(errs,out,'achieve');
+ var v=achValidate(errs,jnVal(a,b,undefined,JN_TREE.kids.achieve,{base:false, late:'theirs'}),'achieve');
  return errs.length?came:v;}
 /* ============================================================
    AFTER THE FIFTH LEVEL, ONE RECIPE TO KEEP IT, ca-16. A challenge ends at
@@ -66621,6 +66597,396 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achMaintenance:achMaintenance});
 
 try{window.__at&&window.__at('engine/achieve.js');}catch(e){}
+/* ============================================================
+   ONE RECORD HELD TWICE, JOINED. 24 December, an alpha must fix.
+
+   THE DEFECT THIS ENDS. pPersist writes the whole record list, and only the
+   meter was read back off the disk first (TWO TABS, ONE METER, engine/
+   schema.js). So with the app open in two tabs, a second tab that only
+   renamed the person wrote over everything the first had saved: a story, a
+   ritual day, twenty one challenge days, the challenge itself and three
+   points were gone, and both saves answered saved. Reproduced twice.
+
+   recJoin(mine, theirs, base) is the record both copies imply. base is what
+   this tab last saw on the disk, so the join is three way: what either side
+   changed since is kept, and what one side took off stays off. A device pull
+   has no base (ladderKeep, engine/ladder.js), and then nothing is read as
+   taken off: a row either side holds is kept.
+
+   THE RULES, in one tree (JN_TREE), and a field with no rule of its own is
+   joined key by key:
+     a list      is joined by its rows' own ids, never by position
+     a receipt   and a log line only ever add
+     a number    the story, the release and the gates add to (an axis, an
+                 address, a tally) is theirs plus what this side moved it by,
+                 because applyStory adds and storyTakeBack subtracts exactly
+                 what was added. The later write alone would keep the words
+                 of the other tab's story and lose its weight
+     one value   changed on both sides goes to the later change
+   Pure: it reads its arguments and writes none of them. No browser.
+   ============================================================ */
+function jnObj(v){return !!v&&typeof v==='object'&&!Array.isArray(v);}
+function jnCopy(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v));}
+/* the same value whatever order its keys were written in, with a missing key
+   and an undefined one the same, which is what a trip through the disk does */
+function jnSame(a,b){
+ if(a===b)return true;
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ if(Array.isArray(a))return a.length===b.length&&a.every(function(x,i){return jnSame(x,b[i]);});
+ return Object.keys(a).every(function(k){return jnSame(a[k],b[k]);})
+  &&Object.keys(b).every(function(k){return b[k]===undefined||a[k]!==undefined;});}
+function jnMs(t){var n=typeof t==='string'?Date.parse(t):NaN; return isNaN(n)?null:n;}
+/* c is {base, late}: whether there is a base to read, and which side wrote
+   last. One value, whole: the side that changed it, or the later of two. */
+function jnPick(x,y,z,c,at){
+ if(jnSame(x,y))return x;
+ if(c.base){if(jnSame(x,z))return y; if(jnSame(y,z))return x;}
+ else {if(x===undefined||x===null||x==='')return y; if(y===undefined||y===null||y==='')return x;}
+ var a=at&&x?jnMs(at(x)):null, b=at&&y?jnMs(at(y)):null;
+ if(a!==null&&b!==null&&a!==b)return a>b?x:y;
+ return c.late==='mine'?x:y;}
+function jnVal(x,y,z,node,c){
+ if(typeof node==='function')return node(x,y,z,c);
+ if(!jnObj(x)||!jnObj(y))return jnPick(x,y,z,c);
+ var o={}, keys={}, Z=jnObj(z)?z:{};
+ Object.keys(x).concat(Object.keys(y)).forEach(function(k){keys[k]=1;});
+ Object.keys(keys).forEach(function(k){
+  var v=jnVal(x[k],y[k],Z[k],node&&((node.kids&&node.kids[k])||node.each),c);
+  if(v!==undefined)o[k]=v;});
+ return o;}
+/* A NUMBER BOTH SIDES ADD TO. Without a base there is no telling what each
+   moved it by, so it is one value like any other. */
+function jnMoved(hi){return function(x,y,z,c){
+ if(!c.base||(typeof x!=='number'&&typeof y!=='number'))return jnPick(x,y,z,c);
+ var n=(+y||0)+(+x||0)-(+z||0);
+ if(x===undefined&&y===undefined)return undefined;
+ if(jnSame(x,z))return y; if(jnSame(y,z))return x;
+ return Math.abs(n)<1e-9?0:Math.max(0,Math.min(hi,n));};}
+/* ids for a list, each with which copy of itself it is, so two rows that say
+   the same thing on one side stay two */
+function jnKeyed(list,id){
+ var n={};
+ return (Array.isArray(list)?list:[]).map(function(r){
+  var b=String(id(r)); n[b]=(n[b]||0)+1; return {k:b+'#'+n[b], r:r};});}
+/* A LIST OF ROWS. o.id names a row. o.row joins a row both sides hold, o.at
+   dates it for the later change, o.grow never takes a row off, o.gone lets a
+   removal win over an edit, o.two keeps both when the two sides wrote a
+   different new row under one id, o.sort orders what comes out. */
+function jnList(o){return function(x,y,z,c){
+ if(x===undefined&&y===undefined)return undefined;
+ var X=jnKeyed(x,o.id), Y=jnKeyed(y,o.id), Z=c.base?jnKeyed(z,o.id):null, b={}, was={}, has={}, out=[];
+ Y.forEach(function(e){b[e.k]=e.r;}); (Z||[]).forEach(function(e){was[e.k]=e.r;});
+ /* one side holds it. Not in the base: that side added it. In the base: the
+    other took it off, and an edit made after that still stands */
+ var alone=function(e,side){return !Z||o.grow||was[e.k]===undefined
+  ||(!o.gone&&!jnSame(e.r,was[e.k])&&c.late===side);};
+ X.forEach(function(e){
+  has[e.k]=1;
+  var t=b[e.k];
+  if(t===undefined){if(alone(e,'mine'))out.push(e.r); return;}
+  if(o.two&&Z&&was[e.k]===undefined&&!o.two(e.r,t)){out.push(e.r); out.push(t); return;}
+  out.push(o.row?jnVal(e.r,t,was[e.k],o.row,c):jnPick(e.r,t,was[e.k],c,o.at));});
+ Y.forEach(function(e){if(!has[e.k]&&alone(e,'theirs'))out.push(e.r);});
+ return o.sort?jnSort(out,o.sort):out;};}
+/* least first, and rows with one key in the order they came */
+function jnSort(list,at){
+ return list.map(function(r,i){return {r:r, i:i, m:at(r)};})
+  .sort(function(a,b){return a.m<b.m?-1:a.m>b.m?1:a.i-b.i;}).map(function(e){return e.r;});}
+/* a list of plain values that is a set: words, day numbers, names */
+function jnSet(sort,cap){var f=jnList({id:function(v){return v;}});
+ return function(x,y,z,c){
+  if(x===undefined&&y===undefined)return undefined;
+  var o=f(x,y,z,c); if(sort)o.sort(function(a,b){return a-b;});
+  return cap&&o.length>cap()?o.slice(-cap()):o;};}
+/* three corners, three rounds: a list whose place is its meaning */
+function jnPlaces(x,y,z,c){
+ if(!Array.isArray(x)||!Array.isArray(y)||x.length!==y.length)return jnPick(x,y,z,c);
+ return x.map(function(v,i){return jnPick(v,y[i],Array.isArray(z)?z[i]:undefined,c);});}
+/* A NUMBERED LOG. Append only, so nothing is taken off: the lines both sides
+   hold, then each side's own in the order it wrote them, woven by date. The
+   number is a line's place in this list, so it is written again. */
+function jnLog(fix){return function(x,y,z,c){
+ if(x===undefined&&y===undefined)return undefined;
+ var id=function(r){var q=Object.assign({},r); delete q.seq;
+  return JSON.stringify(Object.keys(q).sort().map(function(k){return [k,q[k]];}));};
+ var X=jnKeyed(x,id), Y=jnKeyed(y,id), inX={}, inY={};
+ X.forEach(function(e){inX[e.k]=1;}); Y.forEach(function(e){inY[e.k]=1;});
+ var out=X.filter(function(e){return inY[e.k];}).map(function(e){return e.r;});
+ var a=X.filter(function(e){return !inY[e.k];}), b=Y.filter(function(e){return !inX[e.k];}), i=0, j=0;
+ while(i<a.length||j<b.length)
+  out.push(j>=b.length||(i<a.length&&(jnMs(a[i].r.at)||0)<=(jnMs(b[j].r.at)||0))?a[i++].r:b[j++].r);
+ out=out.map(jnCopy); if(fix)out=fix(out,c);
+ out.forEach(function(r,n){r.seq=n+1;});
+ return out;};}
+/* a pattern judged in both tabs was judged twice, one after the other, so the
+   second line starts from where the first left it (rhReplay, engine/relhit.js) */
+function jnHits(log){
+ var at={}, ran={};
+ return log.filter(function(e){
+  if(e.kind==='execute'){if(ran[e.sid])return false; ran[e.sid]=1; return true;}
+  if(e.kind==='decide'){var k=e.sid+'|'+e.pat; e.from=at[k]||'shown'; at[k]=e.to;}
+  return true;});}
+/* one aim a day and one answer to it (dlyEvValid, engine/daily.js): of two
+   written in two tabs the later stands, where the first one stood */
+function jnAims(log){
+ var at={}, out=[];
+ log.forEach(function(e){
+  if(e.type!=='aim_set'&&e.type!=='aim_answer'){out.push(e); return;}
+  var k=e.type+'|'+e.sid;
+  if(at[k]===undefined){at[k]=out.length; out.push(e);} else out[at[k]]=e;});
+ return out;}
+/* CHALLENGE DAYS, by challenge and by day. A row with no day left is no row
+   (chalToggle, engine/practice.js), so a missing row is an empty one here:
+   read as a row taken off, it took the other tab's day off with it. */
+function jnChal(x,y,z,c){
+ if(x===undefined&&y===undefined)return undefined;
+ var by=function(l){var o={}; (Array.isArray(l)?l:[]).forEach(function(r){if(r&&Array.isArray(r.did))o[r.id]=r.did;}); return o;};
+ var X=by(x), Y=by(y), Z=by(z), ids={}, days=jnSet(true,function(){return CHAL_DID_CAP;});
+ Object.keys(X).concat(Object.keys(Y)).forEach(function(k){ids[k]=1;});
+ return Object.keys(ids).map(function(k){return {id:k, did:days(X[k]||[],Y[k]||[],Z[k]||[],c)};})
+  .filter(function(r){return r.did.length;});}
+/* a ritual day: marked done on either side is done, the higher number
+   (ladderKeep), unless this side or the other took the mark off since */
+function jnRitual(x,y,z,c){
+ if(c.base&&(jnSame(x,z)||jnSame(y,z)))return jnPick(x,y,z,c);
+ return ladderRitDone(y)||!ladderRitDone(x)?y:x;}
+/* the releases since a law was answered. Two counts on one answer add; two
+   answers are two readings and the later one's count goes with it */
+function jnWork(x,y,z,c){
+ if(!c.base||!x||!y||x.on!==y.on||(z&&z.on!==x.on)||jnSame(x,z)||jnSame(y,z))return jnPick(x,y,z,c);
+ return {n:Math.max(0,x.n+y.n-(z?z.n:0)), on:x.on};}
+/* THE SOUL IS ONE PICK, compared as a pick. A save writes the names beside
+   the numbers (saveProfile), so a tab that touched nothing differed from the
+   disk and its old pick won over the new one. */
+function jnSoul(x,y,z,c){
+ var s=function(v){return v&&{d:v.doms,a:v.arcs,r:v.roots};};
+ var r=jnPick(s(x),s(y),s(z),c);
+ return jnSame(r,s(x))?x:y;}
+/* meterMerge owns the meter; the two ledgers beside the heavy marks
+   (engine/relstate.js) came after it and it copied this side's alone */
+function jnMeter(x,y,z,c){
+ if(!x||!y)return x||y;
+ if(jnSame(x,y)&&!c.base)return x;
+ var Z=c.base&&jnObj(z)?z:null, m=meterMerge(x,y,Z);
+ if(x.said||y.said){
+  var said={}, S=x.said||{}, T=y.said||{};
+  Object.keys(S).concat(Object.keys(T)).forEach(function(k){
+   var a=saidNum(S[k]), b=saidNum(T[k]); 
+   if(a===null||b===null){said[k]=a!==null?S[k]:T[k]; return;}
+   /* fifty positions, past what a bitwise or can hold in this language */
+   var v=0; for(var i=0;i<LINES_PER_CH;i++)if(saidBit(a,i)||saidBit(b,i))v+=Math.pow(2,i);
+   said[k]=v.toString(16);});
+  m.said=said;}
+ var H=jnVal(x.heavyOf||{},y.heavyOf||{},(Z&&Z.heavyOf)||{},{each:jnPick},c);
+ Object.keys(H).forEach(function(k){if((m.heavy.indexOf(k)>=0)===!!H[k].off||m.unique.indexOf(k)<0)delete H[k];});
+ if(Object.keys(H).length)m.heavyOf=H; else delete m.heavyOf;
+ return m;}
+var jnBy=function(k){return function(r){return r&&r[k];};};
+/* a row's moment, and a row with no readable one keeps its place at the front */
+var jnWhen=function(k){return function(r){var m=jnMs(r&&r[k]); return m===null?-Infinity:m;};};
+var jnIded=jnList({id:jnBy('id'), at:function(r){return r.updated_at||r.timestamp;}});
+var JN_TREE={kids:{
+ id:function(x){return x;}, created:function(x,y){return x||y;},
+ v:function(x,y){return Math.max(+x||0,+y||0);},
+ updated:function(x,y){return (jnMs(x)||0)>=(jnMs(y)||0)?x:y;},
+ soul:jnSoul, archSeed:jnPick, sabSeed:jnPick, seed:jnPick, plan:jnPick,
+ axes:{each:{each:jnMoved(10)}}, addr:{each:jnMoved(10)},
+ gates:{each:{each:jnMoved(1e6)}}, work:{each:jnWork}, meter:jnMeter,
+ story:{kids:{entries:jnList({id:jnBy('t'), sort:jnWhen('t'), gone:true,
+  /* a story is its stamp. Two tabs that kept two at one moment wrote two */
+  two:function(a,b){return a.text===b.text;},
+  row:{kids:{asked:jnList({id:function(r){return r.k+'|'+r.seat;}}),
+   verdicts:jnList({id:jnBy('seat')}), placed:jnList({id:jnBy('seat')}),
+   bands:jnPick, behave:jnPick, moved:jnPick, reread:jnPick}}})}},
+ rituals:jnList({id:function(r){return ladderRitKey(r);}, row:jnRitual, sort:jnWhen('t')}),
+ history:jnList({id:jnBy('t'), sort:jnWhen('t'), two:jnSame}),
+ timeline:jnList({id:jnBy('w'), at:jnBy('t'), sort:jnBy('w')}),
+ intake:{kids:{done:jnSet(), rounds:jnPlaces,
+  reads:jnList({id:function(r){return [r.item,r.lens,r.round,r.at,r.via].join('|');}, row:{}, grow:true, sort:jnWhen('at')})}},
+ avatar:{kids:{pairs:jnList({id:jnBy('id')}), tags:{each:{kids:{add:jnSet(), off:jnSet()}}}}},
+ purpose:{kids:{soul:jnPlaces, ego:jnPlaces, sides:{each:jnSet()}}},
+ trace:{kids:{nodes:jnList({id:function(r){return r.type+'|'+r.id;}}),
+  edges:jnList({id:function(r){return r.from+'|'+r.edge+'|'+r.to;}})}},
+ summaries:{kids:{days:jnList({id:jnBy('id'), sort:jnBy('d'), grow:true,
+  /* a sealed day is never replaced: of two, the one sealed first */
+  row:function(x,y){return (jnMs(x.t)||0)<=(jnMs(y.t)||0)?x:y;}}), events:jnLog(jnAims)}},
+ journey:{kids:{walk:function(x,y,z,c){return jnPick(x,y,z,c,jnBy('at'));}, gift:jnPick, log:jnLog()}},
+ relhit:{kids:{log:jnLog(jnHits)}},
+ practice:{kids:{goals:jnIded, behavior_objectives:jnIded, protocol_steps:jnIded, rituals:jnIded,
+  practice_events:jnIded, evidence:jnIded, outcomes:jnIded,
+  protocols:jnList({id:function(r){return r.id+'@'+r.version;}, at:jnBy('updated_at')}),
+  log:jnLog(), chal:jnChal,
+  plans:jnList({id:jnBy('id'), row:{kids:{ex:jnSet(true)}}}),
+  sched:jnList({id:jnBy('id'), row:{kids:{ex:jnSet(true), ans:jnList({id:jnBy('d')})}}})}},
+ achieve:{kids:{hi:function(x,y){return x===undefined&&y===undefined?undefined:Math.max(x||0,y||0);},
+  /* a receipt both sides wrote is one receipt, and the dated one says more */
+  marks:jnList({id:jnBy('k'), grow:true, row:function(x,y){return y.at===null&&x.at!==null?x:y;}}),
+  /* and the later press on a challenge stands, by its own stamp: an older on
+     used to beat a newer paused because it came in second */
+  enrol:jnList({id:jnBy('id'), at:jnBy('t')})}},
+ progress:{kids:{credits:jnList({id:jnBy('id'), grow:true, row:function(x,y){return y;}})}}}};
+/* WHERE TWO JOINED FIELDS HAVE TO AGREE WITH EACH OTHER, the same agreements
+   validateProfile holds them to. Nothing a person wrote is dropped here. */
+function jnAgree(p){
+ if(p.story&&!p.story.draft)delete p.story.draftVerdicts;
+ if(p.work&&p.meter&&Array.isArray(p.meter.unique)){
+  var at={}; p.meter.unique.forEach(function(k){var n=BY[+String(k).split(':')[0]]; if(n&&n.b)at[n.b]=(at[n.b]||0)+1;});
+  /* one line opened in both tabs is one line, and was counted in each */
+  SI.forEach(function(l){var w=p.work[l.nm]; if(w&&w.n>(at[l.b]||0))p.work[l.nm]={n:at[l.b]||0, on:w.on};});}
+ if(p.avatar&&p.avatar.load0&&Array.isArray(p.avatar.pairs))Object.keys(p.avatar.load0).forEach(function(k){
+  if(!p.avatar.pairs.some(function(q){return q&&q.id===k;}))delete p.avatar.load0[k];});
+ if(p.journey&&p.journey.gift&&typeof journeyGiftSync==='function')journeyGiftSync(p);
+ return p;}
+/* late is the side that wrote last, 'mine' or 'theirs', and is read off the
+   two records' own stamps when the caller does not know better */
+function recJoin(mine,theirs,base,late){
+ var x=jnCopy(mine), y=jnCopy(theirs), z=jnObj(base)?jnCopy(base):undefined;
+ if(!jnObj(x)||!jnObj(y))return x||y;
+ var L=late||((jnMs(x.updated)||0)>(jnMs(y.updated)||0)?'mine':'theirs');
+ return jnAgree(jnCopy(jnVal(x,y,z,JN_TREE,{base:!!z, late:L})));}
+
+/* ---------------- into the record in hand ---------------- */
+/* WRITTEN INTO THE RECORD, NEVER A NEW ONE IN ITS PLACE. Callers hold the
+   record, its lists and the story they just pushed, so each object and each
+   untouched row keeps its identity. Every object changed is noted in undo as
+   it stood, and joinBack puts them back: a refused write must leave memory
+   exactly as it was, or the next save would read the other tab's rows as
+   rows this one took off. */
+function joinInto(dst,src,undo){
+ var note=function(o){undo.push({o:o, was:Array.isArray(o)?o.slice():Object.assign({},o)});};
+ if(Array.isArray(dst)){
+  if(jnSame(dst,src))return;
+  note(dst);
+  var free=dst.slice();
+  var rows=src.map(function(r){
+   if(!r||typeof r!=='object')return r;
+   for(var i=0;i<free.length;i++)if(jnSame(free[i],r))return free.splice(i,1)[0];
+   return r;});
+  dst.length=0; rows.forEach(function(r){dst.push(r);});
+  return;}
+ var noted=false, own=function(){if(!noted){note(dst); noted=true;}};
+ Object.keys(dst).forEach(function(k){if(src[k]===undefined&&dst[k]!==undefined){own(); delete dst[k];}});
+ Object.keys(src).forEach(function(k){
+  if(jnSame(dst[k],src[k]))return;
+  if((jnObj(dst[k])&&jnObj(src[k]))||(Array.isArray(dst[k])&&Array.isArray(src[k])))joinInto(dst[k],src[k],undo);
+  else{own(); dst[k]=src[k];}});}
+function joinBack(undo){
+ for(var i=undo.length-1;i>=0;i--){
+  var o=undo[i].o, w=undo[i].was;
+  if(Array.isArray(o)){o.length=0; w.forEach(function(r){o.push(r);});}
+  else{Object.keys(o).forEach(function(k){delete o[k];}); Object.keys(w).forEach(function(k){o[k]=w[k];});}}}
+
+/* THE STORE'S LIST, JOINED INTO THE LIST IN HAND. prior is the disk now and
+   seen the disk as this tab last knew it. Answers {ok, moved, back} with
+   back() to undo it, or {ok:false, why} having changed nothing: another tab's
+   record this build cannot read, or two copies whose join would not load. A
+   write over either would lose one of them, so the caller does not write.
+
+   A record only the disk holds is one another tab made, and it is taken on.
+   One this tab holds unchanged and the disk no longer does was deleted there
+   and goes here too, unless it is the one open in front of the person. */
+function storeJoin(prior,seen,late){
+ var none={ok:true, moved:false, back:function(){}}, disk, base=[];
+ try{ disk=JSON.parse(prior); }catch(e){ return {ok:false, why:'the saved copy does not parse'}; }
+ if(!Array.isArray(disk))return {ok:false, why:'the saved copy is not a list of profiles'};
+ try{ var b=JSON.parse(seen||'[]'); if(Array.isArray(b))base=b; }catch(e){}
+ var by=function(l,id){for(var i=0;i<l.length;i++)if(l[i]&&l[i].id===id)return l[i]; return null;};
+ var read=function(o){if(!o)return null; try{var v=validateProfile(o,{stored:true}); return v.ok?v.profile:null;}catch(e){return null;}};
+ /* the working state is ahead of the record between saves (a slider, a run
+    under way), and the join reloads it from the record, so it is put on the
+    record first. The stamp is not a save's, so it is not moved. */
+ var live=!!(CURP&&CURP.id&&S.rec===CURP.id&&PROFILES.indexOf(CURP)>=0), undo=[], jobs=[], why=null;
+ var own=live&&by(disk,CURP.id)&&!jnSame(by(disk,CURP.id),by(base,CURP.id));
+ if(own){var up=CURP.updated, sv=CURP.v; saveProfile(CURP); CURP.updated=up; CURP.v=sv;}
+ var add=[], keep=[], drop=[];
+ disk.forEach(function(q){
+  var z=q&&by(base,q.id);
+  /* every copy under the id: for a moment an account pull holds two, the one
+     it brought and the one it is about to take out (profileSyncImport) */
+  var held=q&&typeof q.id==='string'?PROFILES.filter(function(p){return p&&p.id===q.id;}):[];
+  if(jnSame(q,z)||why)return;
+  if(held.length){
+   var t=read(q); if(!t){why='another tab saved this profile in a form this one cannot read'; return;}
+   var zz=read(z), ans=function(r){return (r&&r.intake&&r.intake.answers)||{};};
+   held.forEach(function(p){
+    var n=recJoin(p,t,zz,late||'mine');
+    /* a record that would not load is never the price of a join. One that
+       would not have loaded before it is this tab's own business, as it was */
+    if(!read(n)&&read(p)){why='the two copies of this profile do not fit together'; return;}
+    if(!jnSame(n,p))jobs.push({p:p, n:n, laws:!jnSame(ans(p),ans(zz))&&!jnSame(ans(t),ans(zz))});});
+   return;}
+  if(z||base.some(function(r){return jnSame(r,q);})||STORE_KEPT.some(function(r){return jnSame(r,q);}))return;
+  var a=read(q); if(a)add.push(a); else keep.push(q);});
+ if(why)return {ok:false, why:why};
+ if(live)PROFILES.forEach(function(p){
+  if(p===CURP||!p||!p.id||by(disk,p.id))return;
+  var z=by(base,p.id); if(z&&(jnSame(p,z)||jnSame(p,read(z))))drop.push(p);});
+ if(!jobs.length&&!add.length&&!keep.length&&!drop.length)return none;
+ jobs.forEach(function(j){joinInto(j.p,j.n,undo);});
+ if(add.length||drop.length){
+  undo.push({o:PROFILES, was:PROFILES.slice()});
+  drop.forEach(function(p){PROFILES.splice(PROFILES.indexOf(p),1);}); add.forEach(function(p){PROFILES.push(p);});}
+ if(keep.length){undo.push({o:STORE_KEPT, was:STORE_KEPT.slice()}); keep.forEach(function(q){STORE_KEPT.push(q);});}
+ var mine=live?jobs.filter(function(j){return j.p===CURP;})[0]:null;
+ if(mine){
+  /* two tabs answered two questions of one law: the law is read off all of
+     its answers, the same read the Intake makes on every open */
+  if(mine.laws){
+   undo.push({o:CURP.laws, was:Object.assign({},CURP.laws)}); undo.push({o:CURP.intake, was:Object.assign({},CURP.intake)});
+   iqApply(CURP);}
+  loadProfile(CURP);}
+ return {ok:true, moved:true, back:function(){joinBack(undo); if(mine)loadProfile(CURP);}};}
+
+/* ANOTHER TAB SAVED AND THIS ONE WAS TOLD (ui/twotabs.js). The same join, into
+   memory and with nothing written, so the page in front of the person is not
+   the old one until they happen to press save. Never while a worked example
+   is in front of them, whose scratch record is not on the list. */
+function storePull(wrote,over){
+ if(!STORE_BOUND||!STORE_SEEN_SET)return {ok:true, moved:false};
+ var now; try{ now=STORE.get(PKEY); }catch(e){ return {ok:false, why:'it could not be read'}; }
+ if(now===STORE_SEEN)return storeHeal(wrote,over);
+ if(now===null||now===undefined)return {ok:true, moved:false};
+ var j=storeJoin(now,STORE_SEEN,'theirs');
+ if(j.ok)storeSeen(now,true);
+ return {ok:j.ok, moved:!!j.moved, why:j.why||null};}
+/* A WRITE THIS TAB NEVER SAW, AND WROTE OVER. Two tabs can be two processes,
+   and each reads its own copy of the store until word of the other's write
+   reaches it. Measured on a loaded machine, 24 December: a save a moment after
+   the other tab's read the old bytes, joined nothing, and the other tab's
+   change was gone. The word still arrives (wrote), after the fact, so the join
+   is made then and written. Only the tab whose bytes are on the disk does it,
+   or two tabs would each add the same weight.
+
+   STORE_PAST is what this tab has read and written since it last read another
+   tab's bytes, first to last: any of them is behind both copies. The one the
+   other tab wrote over is the closest when it is there to be named. */
+var STORE_PAST=[];
+function storeSeen(txt,theirs){
+ if(theirs)STORE_PAST=[];
+ STORE_PAST.push(txt); if(STORE_PAST.length>6)STORE_PAST.splice(1,1);
+ STORE_SEEN=txt; STORE_SEEN_SET=true;}
+function storeStamp(txt){
+ try{ return Math.max.apply(null,JSON.parse(txt).map(function(p){return jnMs(p&&p.updated)||0;}).concat([0])); }catch(e){ return 0; }}
+function storeHeal(wrote,over){
+ var none={ok:true, moved:false};
+ if(typeof wrote!=='string'||!STORE_PAST.length||STORE_PAST.indexOf(wrote)>=0)return none;
+ /* word of a write that was already read inside a later one */
+ if(storeStamp(wrote)<=storeStamp(STORE_PAST[0]))return none;
+ var j=storeJoin(wrote,STORE_PAST.indexOf(over)>=0?over:STORE_PAST[0],'mine');
+ if(!j.ok||!j.moved)return {ok:j.ok, moved:false, why:j.why||null};
+ if(!pPersist()){j.back(); return {ok:false, moved:false, why:'it could not be written'};}
+ /* both are behind what is on the disk now, so neither is heard again */
+ storeSeen(wrote,true); storeSeen(STORE.get(PKEY));
+ return {ok:true, moved:true};}
+/* the host's seat, bound the way bindActs is: a save that brought another
+   tab's work in says so, and the host redraws what it is showing */
+var JOIN_HOST=null;
+function bindJoin(fn){ JOIN_HOST=(typeof fn==='function')?fn:null; return !!JOIN_HOST; }
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ recJoin:recJoin, storeJoin:storeJoin, storePull:storePull, bindJoin:bindJoin,
+ joinWhy:function(){return JOIN_WHY;}});
+
+try{window.__at&&window.__at('engine/join.js');}catch(e){}
 /* ============================================================
    THE STORY IS READ AGAIN WHEN THE LEXICON MOVES, QUIETLY. Ruled 18
    December, his words recorded in DECISIONS.md under "The sniffer re-reads
@@ -67884,6 +68250,354 @@ if(typeof module!=='undefined'&&module.exports){
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 
 try{window.__at&&window.__at('engine/threads.js');}catch(e){}
+/* ============================================================
+   THE MIRROR: ONE PICTURE OF THE PERSON, AS ROWS, 24 December.
+
+   The owner was asked "Should the AI on our server read a person's whole
+   record, stories included, to write about them?" and said: "Yeah, do it for
+   now." (DECISIONS.md, 24 December). This is slice 1 of the mirror design:
+   what is read, how it is labelled, and the check on what comes back.
+
+   mirrorRead(p,o)      every row of the picture, worked out fresh, never saved
+   mirrorView(rows)     the same rows inside the budget, in the shape sent
+   mirrorCheck(j,v,a)   is this reply true to those rows. One fault drops it all
+   mirrorAlive(cites,rows) does what a kept reading stands on still exist
+
+   WHERE A ROW CAME FROM IS PART OF THE ROW. from is one of
+     told      the person's own words
+     record    something they did in the app, or an answer they gave
+     computed  worked out from their answers or their birth data
+     guess     the engine read it in a story and they have not agreed. It is
+               sent so the model does not contradict it, and may never be
+               stated or cited: mirrorCheck drops a reply that does.
+
+   A BODY PLACE HAS ITS OWN LABEL, on every row that names one. place is
+     said      their own words named it
+     agreed    they answered yes to it
+     map       the app's map puts it there and they never did
+   A place marked map is sent, so the model can see which feelings sit
+   together, and a reply that says one is dropped. A place turned down is not
+   sent at all, nor is a feeling turned down with it (srcBriefDeclined).
+
+   NEVER IN A ROW: surname, email, birth date, time or place, an account or
+   profile code, a payment, another profile, a story the safety check holds.
+   Email addresses, phone numbers and the person's own surname are cut out of
+   the story text by the same strip the talk uses (srcModelStrip). The names of
+   other people a person wrote about are NOT cut, and the Privacy page says so.
+
+   What this cannot catch is stated where it is decided, at mirrorCheck.
+   Pure given the loaded profile. No browser. hostfree.py holds it.
+   ============================================================ */
+/* the whole view as JSON, in characters. About 10,000 tokens at the very
+   most; a typical record is a third of it. Stories are kept inside theirs. */
+var MIRROR_MAX=40000, MIRROR_STORIES=30000, MIRROR_STORY=6000, MIRROR_ITEMS=150;
+var MIRROR_DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var MIRROR_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var MIRROR_TABS=['sky','pattern','body','energy'];
+function mirrorDate(t){var d=new Date(t); return isNaN(d.getTime())?'':MIRROR_DAY[d.getDay()]+' '+d.getDate()+' '+MIRROR_MON[d.getMonth()];}
+/* WHICH BODY PLACES ARE THEIRS. rows are the entries, oldest first. Answers
+   {seat key: 'said' or 'agreed'}. A no or a correction takes a seat out
+   whatever was said before it, and a later yes puts it back (evCarried reads
+   the last answer). entry.placed is their own answer to "Where do you feel
+   it?". A place word in a sentence about somebody else is not told apart:
+   "her chest" counts as said, and that is the known miss. Pure. */
+function mirrorPlaces(rows){
+ var out={}, no=evCarried(rows||[]), last={};
+ (rows||[]).forEach(function(e){
+  if(!e)return;
+  var s=e.text?srcPlaceSaid(e.text).seats:{}; Object.keys(s).forEach(function(k){out[k]='said';});
+  (Array.isArray(e.placed)?e.placed:[]).forEach(function(x){if(x&&K2BAND[x.at])out[x.at]='said'; else if(x&&K2BAND[x.seat])out[x.seat]='said';});
+  (Array.isArray(e.verdicts)?e.verdicts:[]).forEach(function(v){if(v&&K2BAND[v.seat])last[v.seat]=v.v;});});
+ Object.keys(last).forEach(function(k){if(last[k]==='yes'&&!out[k])out[k]='agreed';});
+ Object.keys(no).forEach(function(k){delete out[k];});
+ return out;}
+/* o: {now, r, who, past, stack:{roots,doms,arcs}, mask, prev}
+   past false is the person's own no to using their entries: no story, no
+   thread and no reading of one is in the picture. */
+function mirrorRead(p,o){
+ o=o||{}; var r=o.r||compute(), now=o.now||Date.now(), out=[], n={};
+ if(!p||!r||r.unread)return out;
+ var who=o.who||srcModelWho(p,null);
+ var T=function(f){try{f();}catch(e){}};
+ var cut=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text.replace(/\s+/g,' ').trim(),max);};
+ var add=function(k,from,t,x){if(!t)return; n[k]=(n[k]||0)+1;
+  var row={id:k+n[k], k:k, from:from, t:t}; if(x)Object.keys(x).forEach(function(q){if(x[q])row[q]=x[q];}); out.push(row);};
+ var all=((p.story&&p.story.entries)||[]).filter(function(e){return e&&typeof e.text==='string'&&e.text.trim()&&!srcSafe(e.text);});
+ var es=o.past===false?[]:all, no=srcBriefDeclined(all), mine=mirrorPlaces(all);
+ var off=function(b){return !!no.seats[B2K[b]];}, pl=function(b){return mine[B2K[b]]||'map';};
+ T(function(){var f=String(p.name==null?'':p.name).trim().split(/[^\p{L}\p{M}'\u2019-]+/u)[0];
+  if(f&&f.length>1&&f.length<=30&&!/@/.test(p.name)&&SRC_MODEL_NOT_NAMES.indexOf(String(p.name).trim().toLowerCase())<0)add('name','told',f);});
+ T(function(){var s=spiritualOf(bornAsBirth(p)); if(!s)return;
+  if(s.sun)add('sky','computed','Born with the sun in '+s.sun+(s.sunEl?', '+(/^[aeiou]/i.test(s.sunEl)?'an ':'a ')+String(s.sunEl).toLowerCase()+' sign':'')+'.');
+  if(s.moon)add('sky','computed','Born with the moon in '+s.moon+'.');
+  if(s.rising)add('sky','computed',s.rising+' was rising when they were born.');
+  if(s.chinese)add('sky','computed','Their Chinese year is the '+(s.celem?s.celem+' ':'')+s.chinese+'.');
+  if(s.lp)add('sky','computed','Their life path is '+s.lp+'.');});
+ T(function(){var k=o.stack||{};
+  if(k.roots&&k.roots.length)add('root','computed','Their root is '+k.roots.join(' and ')+'.');
+  if(k.doms&&k.doms.length)add('domain','told','The part of life they lead from is '+k.doms.join(' and ')+'.');
+  (k.arcs||[]).forEach(function(a,i){add('arch','told',(i?'Their second':'Their first')+' archetype is '+a+'.');});
+  if(o.mask)add('mask','told','The mask they wear most is '+o.mask+'.');});
+ T(function(){((p.practice&&p.practice.goals)||[]).forEach(function(g){if(g&&g.title&&g.status!=='archived')add('wants','told',cut(g.title,200),{q:1});});});
+ T(function(){((p.avatar&&p.avatar.pairs)||[]).slice(0,8).forEach(function(x){if(x&&x.be&&String(x.be).trim())add('becoming','told',cut(x.be,200),{q:1});});});
+ T(function(){var u=p.purpose||{}, s=function(a){return (a||[]).map(function(x){return cut(x,120);}).filter(Boolean);};
+  s(u.soul).forEach(function(x){add('herefor','told',x,{q:1});}); s(u.ego).forEach(function(x){add('egowants','told',x,{q:1});});});
+ /* the stories: newest first, then the ones that carry the most. id order is
+    the order sent, so st1 is always the newest */
+ T(function(){
+  var heavy=function(e){var b=e.bands||{}; return Object.keys(b).reduce(function(a,k){return a+(+b[k]||0);},0);};
+  var a=es.slice().sort(function(x,y){return Date.parse(y.t)-Date.parse(x.t);}), first=a.slice(0,3);
+  first.concat(a.slice(3).sort(function(x,y){return heavy(y)-heavy(x);})).forEach(function(e){
+   var t=cut(e.text,MIRROR_STORY); if(!t)return;
+   add('story','told',t,{on:mirrorDate(e.t),at:Date.parse(e.t)||0,src:String(e.t),q:1});
+   var id='story'+n.story, seen={};
+   if(n.story<=6)parseStory(e.text,e.verdicts).imprints.forEach(function(im){
+    if(!im.fetter||seen[im.fetter]||no.feelings[im.fetter]||off(im.band)||normMap(e.text).s.indexOf(String(im.fetter).toLowerCase())>=0)return; seen[im.fetter]=1;
+    if(Object.keys(seen).length<=2)add('read','guess',id+' reads as '+String(im.fetter).toLowerCase()+'.');});});});
+ T(function(){rcptOf(p.id).slice().sort(function(a,b){return (Date.parse(b.t)||b.t)-(Date.parse(a.t)||a.t);}).slice(0,12).forEach(function(x){
+   var by={}, names=[], place='', at=typeof x.t==='number'?x.t:Date.parse(x.t);
+   (x.addr||[]).forEach(function(i){var w=BY[i]; if(!w)return; if(names.indexOf(w.k)<0)names.push(w.k); by[w.b]=1;});
+   if(!names.length||!at)return;
+   add('release','record','They released '+names.slice(0,4).join(', ')+(names.length>4?' and more':'')+'.',{on:mirrorDate(at),at:at,src:String(x.t)});});});
+ T(function(){if(o.past===false)return; thrLive(p.id,now).filter(function(x){return !x.loss;}).slice(0,6).forEach(function(x){add('thread','told',cut(x.p,60),{on:mirrorDate(x.t),at:x.t,q:1});});});
+ /* a law is called the lowest only when it is, alone: two that tie have none */
+ T(function(){var LV=SI.filter(function(l){return insLawRead(l.nm);}).map(function(l){return S.law[l.nm];}).sort(function(a,b){return a-b;}), lone=LV.length>1&&LV[0]<LV[1]?LV[0]:null;
+  SI.forEach(function(l){if(!insLawRead(l.nm))return; var v=S.law[l.nm];
+   add('law','record',l.nm+' is '+insLawWord(v)+(v===lone?', and it is the lowest law':'')+'. '+Math.round(v)+' of 10.');});});
+ /* the heaviest addresses: the feeling, the child emotion it runs on, and the
+    nerve or plexus it is mapped to. One seat turned down is left out whole. */
+ T(function(){W.filter(function(w){return w.sq>0&&!off(w.b)&&!no.feelings[w.cf];}).sort(function(a,b){return b.sq-a.sq;}).slice(0,10).forEach(function(w,i){
+   add('address','computed',w.k+(w.cf&&w.cf!==w.k?', which runs on '+(w.cf==='Sad'?'sadness':String(w.cf).toLowerCase()):'')+', '+(i?'':'the heaviest, ')+'mapped to the '+w.n+' at '+mirrorSeat(w.b)+'.',{place:pl(w.b),seat:B2K[w.b]});});});
+ /* THE FOUR POINTS OUTSIDE THE BODY. They hold no charge of their own: the two
+    above carry the crown's load and the two below the root's (FIELD_SEAT,
+    core.js), so the row says what they follow and never a figure of its own. */
+ T(function(){FIELD.forEach(function(f){var up=f.b==='Field-Above', v=+f.sq||0;
+   add('field','computed',f.k+', one of the two points '+(up?'above':'below')+' the body, is '+(v>=4?'loaded':v>0?'lightly loaded':'quiet')+'.');});});
+ T(function(){(r.sabs||[]).filter(function(s){return s&&s.nm;}).slice().sort(function(a,b){return (b.w||0)-(a.w||0);}).slice(0,6).forEach(function(s,i){
+   var up=[], x=s, g=0; while(g++<4&&(x=insUp(x,r))&&x.nm)up.push(x.nm);
+   add('pattern','computed',s.nm+' is running'+(i?'':' the loudest')+(up.length?'. Above it sits '+up.join(', and above that '):'')+'.');});});
+ T(function(){mirrorChanged(o.prev,mirrorSnap(p,{r:r,now:now})).forEach(function(t){add('change','record',t,{on:o.prev&&o.prev.at?mirrorDate(o.prev.at):''});});});
+ return out;}
+function mirrorSeat(b){return {Crown:'the crown','3rd Eye':'the third eye',Throat:'the throat',Heart:'the heart',Solar:'the solar plexus',Sacral:'the sacral',Root:'the root'}[b]||String(b||'');}
+/* what the next reading is compared with: words and counts, no text of theirs */
+function mirrorSnap(p,o){
+ o=o||{}; var r=o.r||compute(), L={}, es=((p.story&&p.story.entries)||[]);
+ SI.forEach(function(l){if(insLawRead(l.nm))L[l.nm]=insLawWord(S.law[l.nm]);});
+ var h=W.filter(function(w){return w.sq>0;}).sort(function(a,b){return b.sq-a.sq;})[0], s=(r.sabs||[]).slice().sort(function(a,b){return (b.w||0)-(a.w||0);})[0];
+ return {at:o.now||Date.now(), stories:es.length, releases:rcptOf(p.id).length, laws:L, top:h?h.k:'', pattern:s&&s.nm||''};}
+function mirrorChanged(a,b){
+ var out=[]; if(!a||!b||!a.laws)return out;
+ var ds=b.stories-a.stories, dr=b.releases-a.releases;
+ if(ds>0)out.push('Since the last reading they wrote '+(ds===1?'one new story':'new stories')+'.');
+ if(dr>0)out.push('Since the last reading they finished '+(dr===1?'one release':'more than one release')+'.');
+ Object.keys(b.laws).forEach(function(k){if(out.length<8&&a.laws[k]&&a.laws[k]!==b.laws[k])out.push('Since the last reading '+k+' went from '+a.laws[k]+' to '+b.laws[k]+'.');});
+ if(a.top&&b.top&&a.top!==b.top)out.push('Since the last reading the heaviest feeling went from '+a.top+' to '+b.top+'.');
+ if(a.pattern&&b.pattern&&a.pattern!==b.pattern)out.push('Since the last reading the loudest pattern went from '+a.pattern+' to '+b.pattern+'.');
+ if(!out.length)out.push('Nothing in their record moved since the last reading.');
+ return out;}
+/* INSIDE THE BUDGET. The facts are small and are all kept. Stories are taken in
+   the order mirrorRead put them until theirs is spent, and a story is sent
+   whole up to MIRROR_STORY or not at all past the budget. A guess about a
+   story that was left out goes with it. */
+function mirrorSend(x){var y={id:x.id,k:x.k,from:x.from,t:x.t}; if(x.on)y.on=x.on; if(x.place)y.place=x.place; return y;}
+function mirrorView(rows){
+ var len=function(x){return JSON.stringify(mirrorSend(x)).length+1;}, used=2, st=0, gone={}, keep=[];
+ var facts=(rows||[]).filter(function(x){return x.k!=='story'&&x.k!=='read';}).slice(0,MIRROR_ITEMS-40);
+ facts.forEach(function(x){used+=len(x);});
+ (rows||[]).forEach(function(x){
+  if(x.k==='story'){var l=len(x); if(st+l>MIRROR_STORIES||used+l>MIRROR_MAX||keep.length>=40){gone[x.id]=1; return;} st+=l; used+=l; keep.push(x); return;}
+  if(x.k==='read'){var g=len(x); if(gone[x.t.split(' ')[0]]||used+g>MIRROR_MAX||keep.length>=40)return; used+=g; keep.push(x); return;}
+  if(facts.indexOf(x)>=0)keep.push(x);});
+ /* over the cap on facts alone is a record this was never measured on: the
+    tail goes rather than the send being refused */
+ while(used>MIRROR_MAX&&keep.length>2)used-=len(keep.pop());
+ return keep;}
+/* what makes today's reading stale before tomorrow: a story, a release, a
+   birth date, who they said they are, or what they want. A hash, so what is
+   kept beside the reading holds none of their words. */
+function mirrorPrint(rows,p){
+ var s=(rows||[]).filter(function(x){return /^(name|sky|root|domain|arch|wants|becoming|herefor|egowants|story|release)$/.test(x.k);}).map(function(x){return x.k+'|'+(x.src||'')+'|'+x.t;}).join('\n'), h=5381;
+ for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;
+ return h.toString(36)+'.'+s.length;}
+
+/* ---- THE CHECK ----
+   The server is asked for a true line and the model may still write a false
+   one, so the page proves what can be proved and drops the whole reply on one
+   fault. A dropped good reading costs the reading the app writes itself; a
+   shown false one costs the person's trust in all of it. So every rule here is
+   set to miss toward dropping.
+
+   WHAT IT CANNOT CATCH, said plainly: a sentence made of true words in a false
+   order ("you snapped because" is caught, "you snapped and then slept" is
+   not), and a true but dull join. Those are read by a person, not a rule. */
+var MIRROR_LINE=240, MIRROR_PART=200;
+var MIRROR_SCAFFOLD=' they their them when were born with sign was rising year path life root part lead from archetype first second mask wear most released more running loudest above that sits below lowest heaviest mapped which runs points point body lightly loaded quiet since last reading wrote finished went one the and nothing record moved working open shut story stories release releases new law reads ';
+var MIRROR_PEOPLE='mother mum mom father dad parent parents brother sister son daughter child children kid kids baby husband wife partner boyfriend girlfriend ex boss manager colleague coworker friend friends teacher doctor uncle aunt cousin grandmother grandfather grandma grandpa nan neighbour neighbor family team client'.split(' ');
+var MIRROR_FEEL='fear afraid scared terror shame ashamed guilt guilty anger angry rage furious grief grieving sad sadness sorrow disgust apathy numb pride proud desire lonely loneliness alone anxious anxiety worry worried panic hurt jealous envy resentment resentful hopeless helpless worthless depressed trauma love joy happy calm peace relief tired exhausted'.split(' ');
+var MIRROR_STATE='open opened shut closed narrow working quiet loaded heaviest loudest lowest highest strongest weakest biggest rose risen fell fallen dropped higher lower lighter heavier released finished moved changed new'.split(' ');
+var MIRROR_START=' a an the your you it its that this these those there here when while on in at of for from by with under over above below behind before after since and but so yet or both neither nothing something someone one two three what where who how as if not no then now today each every still again once twice most more less all another same only part half between inside i\u2019m ';
+var MIRROR_NUM='two three four five six seven eight nine ten eleven twelve dozen hundred thousand twice thrice'.split(' ');
+/* THE WORDS A SENTENCE MAY JOIN WITH. Everything else it says outside a quote
+   has to be in a note it cites, and one word may not be: that is what stops
+   "You slammed the door", which holds no name, no feeling and no day and is
+   still made up. The one is slack for a plain verb nobody listed. A thing they
+   are said to have DONE has no slack at all (MIRROR_DID). */
+var MIRROR_JOIN=' speak speaks speaking take takes taking cost costs keep keeps kept sit sits sitting hold holds holding held stay stays stayed come comes came back return returns returned carry carries carrying pull pulls push pushes turn turns show shows line lines match matches agree agrees differ differs disagree meet meets join joins follow follows land lands leave leaves left start starts starting stop stops end ends move moves begin begins count counts name names answer answers ask asks want wants say says read reads sound sounds look looks like need needs give gives given get gets put puts let lets go goes set sets wait waits belong belongs reach reaches rest rests '
+ +'same side sides day days time times word words story stories entry entries feeling feelings pattern patterns law laws point points place places note notes record avatar body field part parts thing things way ways page chart sky birth root domain archetype mask nerve weight charge pressure heavy light loud quietly plain clear full empty near far deep long short old small big hard soft slow fast whole own next last first second third later early late together apart alone around across along against underneath beneath beside behind ahead inside outside without through toward towards during since until already always never often sometimes only just even yet almost nearly also instead rather far much many few several any every each other others another both either neither nobody everybody everyone anyone someone anything everything something nothing somewhere anywhere nowhere here there now once maybe perhaps still what which who whose whom that this these those than then them they their theirs his her hers him she he you your yours yourself me my mine we our us it its itself is are was were be been being am do does did done doing have has had having can could would should will shall may might must not no nor and or but if as at by for from in into of off on onto out over per to up upon via with within about above after again before below between down under while where when why how so too very more most less least enough own such all some one ones the a an ';
+var MIRROR_DID=/\byou(?:'ve| have| had| did| both| then| just| also| still| never| always| even| once| finally| almost)*\s+([a-z']+)/g;
+var MIRROR_DO=' wrote write said say told tell released release finished carry hold keep named name called set want wanted put gave felt feel have had were was do did and in on at to with the a when while your it that '
+ +'came come go went back again first last still both ';
+function mirrorNew(ws,has,nm){
+ return ws.filter(function(w,i){w=w.replace(/'(t|re|ve|ll|d|m)$/,''); return w.length>2&&!/^\d+$/.test(w)&&ws.indexOf(w)===i&&!has[mirrorStem(w)]&&w!==nm&&MIRROR_JOIN.indexOf(' '+w+' ')<0&&MIRROR_SCAFFOLD.indexOf(' '+w+' ')<0&&MIRROR_START.indexOf(' '+w+' ')<0&&SRC_BRIEF_STOP.indexOf(' '+w+' ')<0;});}
+var MIRROR_NOT=[
+ [/[\u2014\u2013!?\[\]{}<>*_#|~`\u2018]|\.\.\.|\u2026|[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u,'a mark a reading never carries'],
+ [/%|\bper ?cent\b|\bscored?\b|\bout of\b|\b(cq|dq|sq)\b/i,'a figure'],
+ [/\byou(?:'re| are)\b(?!\s+\w+ing\b)/i,'tells them what they are'],
+ [/\b(you(?:'ll| will)|will (be|come|bring|find|feel|get)|going to|gonna|soon)\b/i,'a prediction'],
+ [/\b(you (should|need to|must|have to|ought|could|can|might)|try to|make sure|remember to|let yourself|allow yourself|be gentle|be kind|it'?s ok(ay)?|it is ok(ay)?|give yourself|take care)\b/i,'advice or comfort'],
+ [/\b(doctor|therap\w*|counsell?\w*|psycholog\w*|psychiatr\w*|professional|clinic\w*|medical\w*|medication|diagnos\w*|disorder|symptom\w*|syndrome|hospital|treatment|seek help|get help)\b/i,'a medical word'],
+ [/\b(universe|cosmic|destiny|destined|manifest\w*|abundance|vibrations?|energies|journey|embrace|align\w*|meant to|trust the|the stars|healing|unlock|transform\w*|powerful|beautiful|amazing|brave|strong enough|well done|proud of)\b/i,'horoscope filler or praise'],
+ [/\b(because|which is why|that'?s why|that is why|caused?|so that|in order to|due to|makes? you)\b/i,'gives a reason']];
+function mirrorFold(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\s+/g,' ').trim();}
+function mirrorWords(t){return mirrorFold(t).toLowerCase().replace(/'s\b/g,'').split(/[^a-z0-9\u00c0-\u024f']+/).filter(Boolean);}
+function mirrorStem(w){return w.length>4?w.replace(/(ing|ed|es|s)$/,''):w;}
+/* one sentence against the rows it says it stands on. Answers '' when it
+   holds, else the fault in plain words */
+function mirrorSay(o,view,max,lo,hi){
+ if(!o||typeof o!=='object'||typeof o.text!=='string'||!Array.isArray(o.uses))return 'not in the shape asked for';
+ var t=o.text.trim(), by={}, c, i, why='';
+ if(!t||t.length>max)return 'empty or too long';
+ view.forEach(function(x){by[x.id]=x;});
+ var ids=o.uses.filter(function(x,k){return o.uses.indexOf(x)===k;});
+ if(ids.length<lo||ids.length>hi)return 'cites '+ids.length+' notes';
+ for(i=0;i<ids.length;i++){c=by[ids[i]]; if(!c)return 'cites a note that was not sent'; if(c.from==='guess')return 'states a guess';}
+ var cited=ids.map(function(x){return by[x];}), told=cited.filter(function(x){return x.from==='told';});
+ /* 1. their words are their words, letter for letter, whole words, in a cited row */
+ var f=mirrorFold(t), quotes=[], bad='', from={};
+ if((f.match(/"/g)||[]).length%2)return 'an open quotation mark';
+ var bare=f.replace(/"([^"]*)"/g,function(_,q){quotes.push(q.trim().replace(/[.,;:]+$/,'')); return ' \u00a7 ';});
+ quotes.forEach(function(q){
+  if(/[\[\]]/.test(q)){bad='quotes a gap where something was cut out'; return;}
+  if(q.split(' ').length<2&&q.length<4){bad='quotes too little'; return;}
+  var hit=told.filter(function(x){var s=mirrorFold(x.t).toLowerCase(), k=q.toLowerCase(), at=s.indexOf(k);
+   while(at>=0){if(!/[a-z0-9]/.test(s.charAt(at-1)||' ')&&!/[a-z0-9]/.test(s.charAt(at+k.length)||' '))return true; at=s.indexOf(k,at+1);} return false;});
+  hit.forEach(function(x){from[x.id]=1;}); hit=hit.length;
+  if(!hit)bad='quotes words they did not write';});
+ if(bad)return bad;
+ if(!quotes.length&&/\byou('ve| have)?( just| once| also| still| often| always)? (wrote|write|said|say|told|tell|called|call|described|mentioned|named|admitted|asked)\b/i.test(bare))return 'says they said something and does not quote it';
+ /* 2. the words no reading carries */
+ for(i=0;i<MIRROR_NOT.length;i++)if(MIRROR_NOT[i][0].test(bare))return MIRROR_NOT[i][1];
+ if(srcNoDoctor(t)!==t)return 'sends them to a doctor';
+ /* 3. every risky word is in a row it cites: a person, a feeling, a state, a
+    number, a day, a name of anything, a body place */
+ var ev=cited.map(function(x){return mirrorFold(x.t)+' '+(x.on||'');}).join(' '), has={}, hasRaw=' '+mirrorWords(ev).join(' ')+' ';
+ mirrorWords(ev).forEach(function(w){has[mirrorStem(w)]=1;});
+ var nm=view.filter(function(x){return x.k==='name';})[0],
+  /* "two days" over two dated notes counts what it cites, and is not a figure */
+  ws=mirrorWords(ids.length===2?bare.replace(/\btwo (days|stories|entries|things|notes)\b/gi,'$1'):bare);
+ var risky=[[MIRROR_PEOPLE,'a person'],[MIRROR_FEEL,'a feeling'],[MIRROR_STATE,'a state'],[MIRROR_NUM,'a number'],
+  [MIRROR_DAY.concat(MIRROR_MON.filter(function(m){return m!=='May'&&m!=='March';})).map(function(x){return x.toLowerCase();}).concat(['yesterday','tomorrow','tonight','morning','evening','night','week','month','weekend']),'a day']];
+ risky.forEach(function(R){ws.forEach(function(w){if(!why&&(R[0].indexOf(w)>=0||R[0].indexOf(w.replace(/s$/,''))>=0)&&!has[mirrorStem(w)]&&!has[mirrorStem(w.replace(/s$/,''))])why=R[1]+' the notes do not give: '+w;});});
+ if(why)return why;
+ var fresh=mirrorNew(ws,has,nm?nm.t.toLowerCase():''), low=bare.toLowerCase(), m; MIRROR_DID.lastIndex=0;
+ if(fresh.length>1)return 'says what no note says: '+fresh.join(', ');
+ while((m=MIRROR_DID.exec(low)))if(!has[mirrorStem(m[1])]&&MIRROR_DO.indexOf(' '+m[1]+' ')<0)return 'says they did something no note says: '+m[1];
+ var dates=cited.map(function(x){return (x.on||'')+' '+(/^(sky|story|release|thread|wants|becoming)$/.test(x.k)?x.t:'');}).join(' ');
+ (bare.match(/\d+/g)||[]).forEach(function(d){if(!new RegExp('(^|\\D)'+d+'(\\D|$)').test(dates))why='a figure the notes do not give as a date: '+d;});
+ if(why)return why;
+ /* a capital inside a sentence is a name, and a first word nobody would start
+    a plain sentence with is one too */
+ bare.split(/[.:;]\s*/).forEach(function(s){
+  s.trim().split(/\s+/).forEach(function(w,k){
+   var raw=w.replace(/^[^A-Za-z\u00c0-\u024f]+|[^A-Za-z\u00c0-\u024f']+$/g,'').replace(/'s?$/,''), l=raw.toLowerCase();
+   if(!raw||!/^[A-Z\u00c0-\u00de]/.test(raw)||raw==='I'||(nm&&l===nm.t.toLowerCase()))return;
+   if(!k&&(MIRROR_START+MIRROR_JOIN).indexOf(' '+l+' ')>=0)return;
+   if(!mirrorWords(l).every(function(x){return hasRaw.indexOf(' '+x+' ')>=0||has[mirrorStem(x)];}))why='a name the notes do not give: '+raw;});});
+ if(why)return why;
+ /* 4. a body place only where the person put it. Words of a row marked map do
+    not count as evidence for a place, their own words always do */
+ var okPlace=normMap(cited.filter(function(x){return x.from==='told'||x.place==='said'||x.place==='agreed';}).map(function(x){return x.t;}).join(' ')).s;
+ var nb=' '+normMap(bare).s.trim()+' ', pw=qcPlaces().concat(['crown','sacral','heart','root','throat','spine','nerve','plexus','vagus','ganglion']);
+ var skyRoot=cited.some(function(x){return x.k==='root';});
+ pw.forEach(function(w){var k=normMap(w).s.trim();
+  if(why||nb.indexOf(' '+k+' ')<0||(' '+okPlace.trim()+' ').indexOf(' '+k+' ')>=0||(w==='root'&&skyRoot))return;
+  why='a body place they never named: '+w;});
+ if(why)return why;
+ cited.forEach(function(x){if(x.place==='map'&&!why){var m=/mapped to the (.+?) at /.exec(x.t); if(m&&nb.indexOf(' '+normMap(m[1]).s.trim()+' ')>=0)why='a nerve they never named';}});
+ if(why)return why;
+ /* 5. every row it cites is really in the sentence. A story by a quote or a
+    word of it, a fact by the word that makes it that fact */
+ var mineW={}; mirrorWords(f).forEach(function(w){mineW[mirrorStem(w)]=1;});
+ cited.forEach(function(x){
+  if(from[x.id])return;
+  var own=mirrorWords(x.t+' '+(x.k==='release'?x.on||'':'')).filter(function(w){return w.length>2&&MIRROR_SCAFFOLD.indexOf(' '+w+' ')<0&&SRC_BRIEF_STOP.indexOf(' '+w+' ')<0;});
+  if(x.k==='field')own=own.concat(['above','below']);
+  if(!own.length)own=mirrorWords(x.t);
+  if(!own.some(function(w){return mineW[mirrorStem(w)];}))why='cites '+x.id+' and says nothing from it';});
+ return why;}
+/* the whole reply. {ok, why, day:{line,do,parts}} */
+function mirrorCheck(j,view,actions){
+ var no=function(w){return {ok:false, why:w, day:null};};
+ if(!j||typeof j!=='object'||Array.isArray(j)||!j.line||!Array.isArray(j.parts))return no('not in the shape asked for');
+ var by={}; (view||[]).forEach(function(x){by[x.id]=x;});
+ var ctx={kind:'model', text:view.filter(function(x){return x.from!=='guess'&&x.place!=='map';}).map(function(x){return x.t;}).join(' \n')};
+ var one=function(o,max,lo,hi){var w=mirrorSay(o,view,max,lo,hi); if(w)return w;
+  var v=srcVetLine(o.text.trim(),ctx); return v.ok?'':'the line check: '+v.fails.map(function(x){return x.rule;}).join(', ');};
+ var w=one(j.line,MIRROR_LINE,2,2); if(w)return no('line: '+w);
+ var a=by[j.line.uses[0]], b=by[j.line.uses[1]];
+ /* two facts of one kind are not a join, unless both are things that happened
+    or things they said */
+ if(a.k===b.k&&a.k!=='story')return no('line: joins two notes of one kind');
+ if(!(actions||[]).some(function(x){return x.id===j.do;}))return no('an action the app did not offer');
+ if(j.parts.length>MIRROR_TABS.length)return no('too many parts');
+ var tabs={}, said=[mirrorFold(j.line.text).toLowerCase()], parts=[];
+ for(var i=0;i<j.parts.length;i++){var p=j.parts[i];
+  if(!p||MIRROR_TABS.indexOf(p.tab)<0||tabs[p.tab])return no('a part for no tab');
+  w=one(p,MIRROR_PART,1,3); if(w)return no(p.tab+': '+w);
+  var f=mirrorFold(p.text).toLowerCase(); if(said.indexOf(f)>=0)return no(p.tab+': says a line twice');
+  said.push(f); tabs[p.tab]=1; parts.push({tab:p.tab,text:p.text.trim(),uses:p.uses.slice()});}
+ return {ok:true, why:'', day:{line:{text:j.line.text.trim(),uses:j.line.uses.slice()}, do:j.do, parts:parts}};}
+/* A KEPT READING STANDS ONLY WHILE ITS SOURCES DO. cites is what mirrorCites
+   kept when it landed; a story or release deleted since, words edited since,
+   or a place or feeling turned down since, and the reading is not shown. */
+function mirrorCites(day,view){
+ var by={}, out=[], seen={}; view.forEach(function(x){by[x.id]=x;});
+ [day.line].concat(day.parts).forEach(function(p){p.uses.forEach(function(id){var x=by[id]; if(!x||seen[id])return; seen[id]=1;
+  out.push({k:x.k, src:x.src||'', seat:x.place&&x.place!=='map'?x.seat:'', h:mirrorPrint([{k:'story',t:x.t,src:x.src}])});});});
+ return out;}
+function mirrorAlive(cites,rows){
+ var KEEP=/^(story|release|wants|becoming|herefor|egowants|thread)$/;
+ return (cites||[]).every(function(c){
+  if(KEEP.test(c.k))return rows.some(function(x){return x.k===c.k&&mirrorPrint([{k:'story',t:x.t,src:x.src}])===c.h;});
+  if(c.seat)return rows.some(function(x){return x.seat===c.seat&&x.place!=='map';});
+  return true;});}
+/* ---- WHAT IS KEPT, in this browser under its own key, one object a profile:
+   {day, print, read, cites, acts, prev, snap, tries, at}. Never on the record
+   and never in p.summaries, so an exported or synced record carries none of
+   it, and it goes when the profile goes (profDelete). day is the person's own
+   date. tries counts every send of that day, a failed one too, because three
+   a day is a ceiling on what leaves and not on what comes back. ---- */
+var MIRROR_KEY=PKEY+'.mirror', MIRROR_A_DAY=3, MIRROR_GAP_MS=10*6e4;
+function mirrorAll(){try{var t=STORE.get(MIRROR_KEY),o=t?JSON.parse(t):null; if(o&&typeof o==='object'&&o.by&&typeof o.by==='object')return o;}catch(e){} return {by:{}};}
+function mirrorKept(pid){var x=pid&&mirrorAll().by[pid]; return x&&typeof x==='object'?x:null;}
+function mirrorKeep(pid,x){
+ if(!STORE_BOUND||!pid)return false;
+ var a=mirrorAll(); if(x===null)delete a.by[pid]; else a.by[pid]=x;
+ try{var t=JSON.stringify(a); STORE.set(MIRROR_KEY,t); return STORE.get(MIRROR_KEY)===t;}catch(e){return false;}}
+function mirrorForget(pid){return mirrorKept(pid)?mirrorKeep(pid,null):true;}
+/* MAY A READING BE ASKED FOR NOW. One for the day; again only when the record
+   moved in a way that matters (mirrorPrint); three sends a day at most and ten
+   minutes between them. Pure. */
+function mirrorDue(k,day,print,now){
+ if(!k||k.day!==day)return !k||!(now-k.at<MIRROR_GAP_MS&&now>=k.at)||!k.tries;
+ if(k.read&&k.print===print)return false;
+ return k.tries<MIRROR_A_DAY&&!(now-k.at<MIRROR_GAP_MS&&now>=k.at);}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{mirrorRead:mirrorRead,mirrorView:mirrorView,mirrorSend:mirrorSend,mirrorCheck:mirrorCheck,mirrorPlaces:mirrorPlaces,
+  mirrorPrint:mirrorPrint,mirrorCites:mirrorCites,mirrorAlive:mirrorAlive,mirrorSnap:mirrorSnap,mirrorChanged:mirrorChanged,
+  MIRROR_MAX:MIRROR_MAX,MIRROR_KEY:MIRROR_KEY,mirrorKept:mirrorKept,mirrorKeep:mirrorKeep,mirrorForget:mirrorForget,mirrorDue:mirrorDue,MIRROR_TABS:MIRROR_TABS});}
+
+try{window.__at&&window.__at('engine/mirror.js');}catch(e){}
 /* ============================================================
    WHAT A KEPT STORY IS CALLED, 24 December. The owner: "it needs to be
    sniffing for all the negative impressions... Without judgment. It's just
@@ -69856,6 +70570,7 @@ function statusSaved(){
     the long form above the Field. The profile picker carries the state. */
  else if(st.err==='NotARecord')
   status('Nothing saved on a worked example.','fail');
+ else if(st.err==='OtherTab')status(JOIN_REFUSED,'fail');
  else status('Not saved. Storage is full or blocked, so this session will not survive a reload.','fail');
  return st.ok;}
 
@@ -95579,12 +96294,20 @@ function srcPersonBriefNow(who,userText,story){
  var no={seats:{},feelings:{}};
  T(function(){no=srcBriefDeclined(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,verdicts:SRC_VERDICTS}]:[]));});
  var off=function(b){return !!no.seats[B2K[b]];};
+ /* A BODY PLACE GOES ONLY WHEN IT IS THEIRS, 24 December. The heaviest places
+    were sent as a guess, and so were the point in the release line, the last
+    entry's point and a week line that named one, so CQ could say a place the
+    person never named: the standing ruling is that they named it or agreed to
+    it (mirrorPlaces, engine/mirror.js, the one reader of whose a place is). */
+ var mine={};
+ T(function(){mine=mirrorPlaces(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,placed:stPlacedNow(),verdicts:SRC_VERDICTS}]:[]));});
+ var own=function(b){return !!mine[B2K[b]]&&!off(b);};
  T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.filter(function(k){return !no.feelings[k];}).slice(0,3);});
- T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0&&!off(n.b);}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
+ T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0&&own(n.b);}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
  /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
  T(function(){var v=CURP.ui&&CURP.ui.chmask;if(MASKS_READ.some(function(m){return m.nm===v;}))o.mask=v;});
- T(function(){var w=avQueueAll().map(avWhyNow).filter(function(x){return x&&!off(x.b)&&!no.feelings[x.t];})[0];if(w){o.releasing=avWhySay(w);if(w.k!=='named'&&w.t)o.heard=w.t;}});
+ T(function(){var w=avQueueAll().map(avWhyNow).filter(function(x){return x&&!off(x.b)&&!no.feelings[x.t];})[0];if(w){o.releasing=avWhySay(w.k==='named'||own(w.b)?w:{k:w.k,t:w.t});if(w.k!=='named'&&w.t)o.heard=w.t;}});
  /* THIS PERSON'S RELEASE, AND ALL OF IT, 24 December. This read every receipt
     in the browser and took the newest, so with two profiles on one device one
     person's release was told to CQ as the other's. rcptOf is the reader that
@@ -95597,7 +96320,7 @@ function srcPersonBriefNow(who,userText,story){
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
  T(function(){var t=sumTalkStack(true);if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160&&
-   !Object.keys(no.seats).some(function(k){return new RegExp('\\b'+K2BAND[k]+'\\b','i').test(x.text);});})[0];
+   !Object.keys(K2BAND).some(function(k){return !own(K2BAND[k])&&new RegExp('\\b'+K2BAND[k]+'\\b','i').test(x.text);});})[0];
   /* a line that names a point is the engine's reading of where charge sat */
   if(c){if(c.src==='inferred'||/\bpoint\b/.test(c.text))o.week=c.text;else o.change=c.text;}});
  /* the past only when his words now touch it or he asks for it (srcBriefTouches) */
@@ -95606,7 +96329,7 @@ function srcPersonBriefNow(who,userText,story){
   var d=new Date(e.t); return {t:e.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});});
  T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p))o.thread=th.p;});
  T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;if(!l||!near(l.text))return;
-  if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&!no.seats[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
+  if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&own(K2BAND[k])&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
  /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
  var skip=SRC_BRIEF_USED.slice(), prev=SRC_BRIEF_LAST;
  SRC_BRIEF_LAST=srcPersonBrief(o,who,[]);
@@ -105091,6 +105814,120 @@ function avDialsBind(host,r){
 
 try{window.__at&&window.__at('ui/avdials.js');}catch(e){}
 /* ============================================================
+   THE DAILY READING, WRITTEN FROM THE WHOLE RECORD, 24 December. The owner's
+   "Yeah, do it for now" to the AI on our server reading a person's record,
+   stories included, to write about them (DECISIONS.md, 24 December).
+
+   engine/mirror.js builds the rows and checks the reply. This file asks, once
+   a day for a profile, keeps the answer in this browser under its own key, and
+   hands the Avatar page its paragraphs. It writes nothing to the record.
+
+   IT ASKS ONLY WHEN all of these hold: signed in; the person's own record and
+   not a worked example; the switch in Settings on; Use my past entries on; no
+   entry in play that the safety check holds, nor the newest saved one; and a
+   server that names this revision. Anything else, and any reply that fails its
+   check, shows the reading the page writes itself, and says nothing about it:
+   a person has no use for the plumbing. The reason is kept in MIRROR_DAY.why
+   for whoever has to fix it, a code and never a word of theirs.
+   ============================================================ */
+var MIRROR_REVISION='day-reading-1';
+var MIRROR_DAY_AT={busy:'', why:'', probe:0};
+function mirrorDayOn(){return !(typeof devGet==='function'&&devGet('dayai')===false);}
+function mirrorDaySet(on){
+ var r=typeof devSet==='function'?devSet('dayai',!!on):{ok:false};
+ if(!r||!r.ok){status('This browser would not keep that setting.','fail'); return;}
+ status(on?'Daily reading by AI on. Your record is sent once a day while you are signed in.':'Daily reading by AI off. This device writes it.');}
+function mirrorDayDate(){return ritToday0();}
+function mirrorDayWhy(r){
+ if(!CURP||showOnly()||(CURP.ex||CURP.example))return 'example';
+ if(!r||r.unread)return 'unread';
+ if(!mirrorDayOn())return 'switched-off';
+ var s=typeof authSession==='function'?authSession():null; if(!s||!s.token)return 'signed-out';
+ if(!srcPastOn())return 'past-off';
+ var e=srcPastEntries(), z=e[e.length-1];
+ if((typeof stSafe==='function'&&stSafe())||(z&&srcSafe(z.text||'')))return 'held';
+ return '';}
+/* the one read of the picture. The figures only the page knows are handed in */
+function mirrorDayRows(r,prev){
+ var mk=CURP.ui&&CURP.ui.chmask, st={}; try{st=sumStackRead(true);}catch(e){}
+ return mirrorRead(CURP,{r:r,now:Date.now(),past:true,stack:st,prev:prev,mask:MASKS_READ.some(function(m){return m.nm===mk;})?mk:''});}
+/* WHAT THE APP CAN OFFER TODAY, each a real place it opens. The model picks one
+   by id and writes none of it, so the words on the button are always these. */
+function mirrorDayActs(r){
+ var A=[], add=function(t,go){A.push({id:'do'+(A.length+1), t:t, go:go});};
+ try{var day=ritToday0(), cl=ritChallenge({});
+  chalRows(CURP).filter(function(x){return x.did.indexOf(day)<0;}).slice(0,2).forEach(function(x){
+   var c=cl.filter(function(y){return 'ch:'+y.id===x.id;})[0]; if(c)add('Keep '+c.nm+' today',TAB.RITUAL);});}catch(e){}
+ try{var t=ritToday(), p=t?ritSteps(t)[0]:r.darkB?ritFor({darkB:r.darkB,DQ:r.DQ}).called:null; if(p&&p.nm)add('Practise '+p.nm,TAB.RITUAL);}catch(e){}
+ add('Write in the Journal',TAB.STORY);
+ if(SI.some(function(l){return !insLawRead(l.nm);}))add('Answer the next questions','questions');
+ return A;}
+function mirrorDayCtx(rows){return {kind:'model', text:rows.filter(function(x){return x.from!=='guess'&&x.place!=='map';}).map(function(x){return x.t;}).join(' \n')};}
+/* today's reading, or null. Read again on every draw against the record as it
+   is now, so a story deleted or a place turned down since takes it away. */
+function mirrorDayNow(r,rows){
+ if(mirrorDayWhy(r))return null;
+ var k=mirrorKept(CURP.id); if(!k||!k.read||k.day!==mirrorDayDate())return null;
+ if(!mirrorAlive(k.cites,rows))return null;
+ var x=k.read, c=mirrorDayCtx(rows);
+ if(![x.line].concat(x.parts).every(function(p){return srcLineOk(p.text,c);}))return null;
+ return {line:x.line, parts:x.parts, act:(k.acts||[]).filter(function(a){return a.id===x.do;})[0]||null};}
+var MIRROR_TAB_NM={sky:'Sky',pattern:'Pattern',body:'Body',energy:'Energy'};
+/* the Avatar page's paragraphs: the line, the one thing to do, then the parts */
+function mirrorDayParas(r){
+ var why=mirrorDayWhy(r); if(why){MIRROR_DAY_AT.why=why; return null;}
+ /* one read of the picture serves both, so a repaint costs it once */
+ var k=mirrorKept(CURP.id), prev=k?(k.day===mirrorDayDate()?k.prev:k.snap)||null:null, rows=mirrorDayRows(r,prev);
+ mirrorDayAsk(r,rows,prev);
+ var d=mirrorDayNow(r,rows); if(!d)return null;
+ /* RULE 322 keeps every icon out of this reading, so the mark here is Source
+    AI's own colour on the words, with what it means on hover, tap and focus. */
+ var mark='<span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--ink))">', end='</span>';
+ return [{k:'line',src:'POST /v1/day/read',h:mark+esc(d.line.text)+end,
+   act:d.act?'<p class="ins-p avs-p avai-act" data-day="do"><button type="button" class="btn pri" data-dayact="'+esc(d.act.id)+'">'+esc(d.act.t)+'</button></p>':''}]
+  .concat(d.parts.map(function(p){return {k:'part-'+p.tab,src:'POST /v1/day/read',h:mark+avdyBold(MIRROR_TAB_NM[p.tab]+'.')+' '+esc(p.text)+end};}));}
+/* the press, and the fit. The line and the action always show; a part that
+   would run off the bottom of the panel is left out, last one first, rather
+   than faded. All four are kept for the page that has tabs for them. */
+function mirrorDayWire(host){
+ var b=host.querySelector('[data-dayact]');
+ if(b)b.onclick=function(){var k=mirrorKept(CURP.id), a=k&&(k.acts||[]).filter(function(x){return x.id===b.dataset.dayact;})[0]; if(!a)return;
+  if(a.go==='questions')cqTalkPress(); else setTab(a.go);};
+ var rd=host.querySelector('.avs-rd'), P=host.querySelectorAll('[data-day^="part-"]'), i=P.length;
+ while(rd&&i--&&rd.scrollHeight>rd.clientHeight+1)P[i].parentNode.removeChild(P[i]);}
+/* rows and prev are the picture mirrorDayParas just read. prev is the last
+   reading of an EARLIER day, which is what today is compared with */
+function mirrorDayAsk(r,all,prev){
+ var p=CURP, pid=p.id, now=Date.now(), day=mirrorDayDate(), k=mirrorKept(pid);
+ if(MIRROR_DAY_AT.busy||now-MIRROR_DAY_AT.probe<6e4)return null;
+ var rows=mirrorView(all), print=mirrorPrint(rows,p);
+ if(rows.length<2||!mirrorDue(k,day,print,now))return null;
+ var acts=mirrorDayActs(r), snap=mirrorSnap(p,{r:r,now:now});
+ MIRROR_DAY_AT.busy=pid; MIRROR_DAY_AT.probe=now;
+ var done=function(why){MIRROR_DAY_AT.busy=''; MIRROR_DAY_AT.why=why;};
+ return authTalkState().then(function(s){
+  if(!s.on||!s.dayReady)return done('server-off');
+  if(srcModelConsent(SRC_MODEL.page||srcModelDefaultGrant(s.by),s.by)!=='yes')return done('declined');
+  if(CURP!==p||mirrorDayWhy(computeSeen()))return done('moved');
+  /* counted before it leaves, so a page closed half way still spent one */
+  var kept={day:day, print:print, read:null, cites:[], acts:[], prev:prev, snap:snap, tries:(k&&k.day===day?k.tries:0)+1, at:now};
+  if(k&&k.day===day&&k.read){kept.read=k.read; kept.cites=k.cites; kept.acts=k.acts; kept.print=k.print;}
+  if(!mirrorKeep(pid,kept))return done('store');
+  return authDayRead({dayRevision:MIRROR_REVISION, device:authVoiceDevice(), items:rows.map(mirrorSend),
+   actions:acts.map(function(a){return {id:a.id,t:a.t};}), provider:s.by, consentVersion:2}).then(function(x){
+   if(!x.ok)return done('refused:'+x.code);
+   var c=mirrorCheck(x.day,rows,acts);
+   if(!c.ok)return done('dropped:'+c.why);
+   if(!profFind(pid)||!mirrorDayOn())return done('moved');
+   kept.read=c.day; kept.cites=mirrorCites(c.day,rows); kept.print=print;
+   kept.acts=acts.filter(function(a){return a.id===c.day.do;});
+   if(!mirrorKeep(pid,kept))return done('store');
+   done('');
+   if(CURP===p&&typeof avsPanePaint==='function')avsPanePaint();});
+ }).catch(function(){done('error');});}
+
+try{window.__at&&window.__at('ui/mirrorday.js');}catch(e){}
+/* ============================================================
    THE AVATAR, THE HERO OF ITS OWN TAB. Round HG in TASKS.md, 27 September.
 
    His words, verbatim, and they are the specification: "the centre panel is
@@ -108051,7 +108888,9 @@ function avsRead(st){
   /* SD1: the mechanic keeps its first three sentences, so the four registers and seven cards fit the plate at 1920; the SeaQ closing line (it carried an icon) is not on a point's page, Insight is text */
   var four=['what','how','behaviour','mechanic'].map(function(g){var sg=avsReg(o,g); return avsClean(g==='mechanic'?sg.filter(function(s){return s&&s.text&&s.speak!==false&&s.kind!=='gap';}).slice(0,3):sg);}).filter(Boolean);
   return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:''};}
- var day=avsDaily(r);
+ /* the reading the model wrote from the whole record, checked (ui/mirrorday.js, 24 December), and where there is none, the one
+    this file writes itself: signed out, server off, slow, or a reply that failed its check */
+ var ai=typeof mirrorDayParas==='function'?mirrorDayParas(r):null, day=ai||avsDaily(r);
  /* the closing line is not on this page: four paragraphs fill the plate at 1920 and a fifth line would run under the dots */
  P.push({k:'running',paras:day.map(function(d){return d.h;}),day:day,title:avdyTitle()});
  P.push({k:'celestial',paras:[avsCelestial()]});
@@ -108134,7 +108973,7 @@ function avsSumHTML(st){
   +'</div>';
  if(pg.title)head=head.replace('>'+esc(nm)+'</span></span>','>'+esc(pg.title)+'</span></span>');
  var body=pg.paras.map(function(t,i){var d=pg.day&&pg.day[i];
-  return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>';}).join('');
+  return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>'+(d&&d.act||'');}).join('');
  if(!whole&&AVS.pg===0)body+=avsCardsHTML(st.seat);
  var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
  var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
@@ -108166,6 +109005,7 @@ function avsPanePaint(){
  /* THE DOOR STARTS THE CONVERSATION, 21 December: no questions face and no pop-up, the CQ ring's own press (cqTalkPress, ui/stksay.js) */
  host.querySelectorAll('[data-avdoor]').forEach(function(b){b.onclick=function(){
   cqTalkPress();};});
+ if(typeof mirrorDayWire==='function')mirrorDayWire(host);
  avsMore();
  avqRing(st);
  if(old){host.classList.add('avs-xf'); host.appendChild(old);
@@ -136918,7 +137758,7 @@ function profileSheet(){
   +'<div class="sh-sec"><div class="pm-eye">Your record</div>'
   /* "Nothing has left this device" was false once a first visit had sent its
      random code and topic (ui/auth.js authFunnelStart, authFunnelCheckpoint) */
-  +'<p class="sh-p">Your record is held in this browser. A story leaves it only when you press Release on it while signed in. '
+  +'<p class="sh-p">Your record is held in this browser. Your stories leave it when you talk to CQ, when you press Release on one while signed in, and for your daily reading. '
   +'Your first name goes to CQ so it can say it.</p>'
   +'<div class="sh-row"><span>Snapshots on file</span><b>'+((CURP&&CURP.history&&CURP.history.length)||0)+'</b></div>'
   +'<div class="sh-row"><span>Storage</span><b>'+(STORE_BOUND?'writing':'blocked')+'</b></div>'
@@ -139219,14 +140059,17 @@ function authProfileSync(){
      it names one nothing is pulled and nothing is pushed. Read on the pull
      only: a push sends this side, which is the higher one by then, and
      holding it as well would leave the higher record unable to leave. */
-  var keep=remote&&typeof ladderKeep==='function'?ladderKeep(local,remote,Date.now()):null;
+  /* off the record as it is now and not as it was when the request left: a day
+     marked while the answer was on its way was replaced by the pull */
+  var here=local; try{ if(CURP&&CURP.id===local.id)here=JSON.parse(JSON.stringify(CURP)); }catch(e){}
+  var keep=remote&&typeof ladderKeep==='function'?ladderKeep(here,remote,Date.now()):null;
   if(keep&&!keep.lost.length)keep.remote=keep.kept;
   /* AND NEVER ERASE A STORY OR A SNAPSHOT, 21 November. A record this device
      holds under the same id is replaced by a pull, so what it has that the
      incoming copy lacks is counted first (syncAtRisk) and the pull is held
      while anything would go. A copy under another id replaces nothing. */
   var same=remote&&remote.id===local.id;
-  var mine=same&&typeof syncAtRisk==='function'?syncAtRisk(local,remote):null;
+  var mine=same&&typeof syncAtRisk==='function'?syncAtRisk(here,remote):null;
   var held=function(){
    return done({state:'held',lost:(keep&&keep.lost)||[],mine:mine||{stories:0,snaps:0},theirs:{stories:0,snaps:0}});};
   var blocked=function(){return (keep&&keep.lost.length)||(mine&&syncAtRiskAny(mine));};
@@ -140402,6 +141245,9 @@ function authTalkState(){
    /* and one that knows a guess from a fact names this revision, 24 December.
       Any other is sent the notes with the guesses left out. */
    briefGroups:b.briefRevision===SRC_BRIEF_REVISION,
+   /* the daily reading, 24 December (ui/mirrorday.js): only a server that names
+      this revision is ever sent a record */
+   dayReady:b.dayRevision===MIRROR_REVISION,
    /* the reply may name what the person asked for, 24 December (CQ design D2).
       Only a server that says so is sent the names. */
    wantsReady:b.wantsRevision===SRC_TALK_WANTS_REVISION,
@@ -140527,6 +141373,18 @@ function authReleaseWrite(body,abortSignal){
   if(r.ok&&j&&j.release&&j.reframe)return {ok:true,body:j};
   return {ok:false,status:r.status,code:r.cancelled?'cancelled':r.late?'timeout':
    (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':r.status===401?'signedout':r.status?'upstream':'net'};});}
+/* THE DAILY READING, 24 December (ui/mirrorday.js, engine/mirror.js), after the owner's "Yeah, do it for
+   now" to the AI on our server reading a person's whole record (DECISIONS.md, 24 December). Signed in, as
+   the written release is, because the daily cap is per account. The body is the six keys the server reads
+   and it refuses any other. The server gives the model twenty seconds. Resolves, never rejects. */
+var AUTH_DAY_WAIT_MS=24000;
+function authDayRead(body){
+ var s=authSession();
+ if(!s||!s.token)return Promise.resolve({ok:false,status:0,code:'signedout'});
+ return authCall('POST','/v1/day/read',body,s.token,false,undefined,undefined,AUTH_DAY_WAIT_MS).then(function(r){
+  var j=r&&r.body;
+  if(r.ok&&j&&j.dayRevision===MIRROR_REVISION&&j.line&&Array.isArray(j.parts))return {ok:true,day:{line:j.line,do:j.do,parts:j.parts}};
+  return {ok:false,status:r.status||0,code:r.late?'timeout':(j&&typeof j.code==='string')?j.code:r.status?'upstream':'net'};});}
 /* MANAGE BILLING, the second half of the same seam. The server asks Stripe for a Customer
    Portal session for this account's own customer and hands back its URL, and that page is
    where a plan is moved, a card replaced or a plan stopped. Nothing is sent but the session:
@@ -141832,8 +142690,8 @@ function accPrivacy(){
       so it stays on both branches of the condition rather than only one. */
    (accSynced()?'Held in this browser, and a copy without your name is kept on your account, '
      +'because you turned that on under Account. Your first name goes to CQ so it can say it.'
-    :'Held in this browser. A story leaves it only when you press Release on it while signed in. Your first '
-     +'name goes to CQ so it can say it.')
+    :'Held in this browser. Your stories leave it when you talk to CQ, when you press Release on one while signed in, '
+     +'and for your daily reading. Your first name goes to CQ so it can say it.')
    +' The rest of your profile name is not sent as a separate field. '
    +'Text you send for speech or Help can itself contain identifying details.');
  /* WHAT IS SENT, read off ui/auth.js on 9 October and held by tests/copy.js,
@@ -141852,7 +142710,9 @@ function accPrivacy(){
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply and may point out one heavy thing you said, with your name taken out '
    +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
-   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. While you talk with SeaQ, the sound of your voice goes through our server to ElevenLabs, which turns it into text. We do not keep it. Your browser\'s own speech service may hear it too. Feedback, dictation, the voice that reads '
+   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. '
+   +'Once a day while you are signed in, and again after a new story or release, three times a day at most, your record, stories included, goes through our server to OpenAI, which writes your daily reading. Our server does not keep it. The switch for it is under This device. '
+   +'While you talk with SeaQ, the sound of your voice goes through our server to ElevenLabs, which turns it into text. We do not keep it. Your browser\'s own speech service may hear it too. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row
@@ -141871,6 +142731,8 @@ function accPrivacy(){
  h+=accGroup('This device',
    accTog('Use my past entries to connect patterns','acpast',typeof srcPastOn==='function'&&srcPastOn(),'',null,
     'SeaQ may link what you say now to your earlier entries on this device. '+(SRC_TALK_MODEL_ENABLED?'On until you turn it off.':'Off until you turn it on.'))
+   +accTog('Write my daily reading with AI','acday',typeof mirrorDayOn==='function'&&mirrorDayOn(),'',null,
+    'On, your record goes through our server to OpenAI once a day while you are signed in. Off, this device writes the reading.')
    /* CQ'S EARS, 24 December (ui/ears.js). Beside the other choice about
       talking with SeaQ; on until turned off, the team's pick. */
    +accTog('Let ElevenLabs hear you when you talk with SeaQ','acears',earsOn(),'',null,
@@ -142098,6 +142960,7 @@ function accWire(){
  var ae=$('acears'); if(ae)ae.onclick=function(){ var r=earsSet(!earsOn()); renderAccount();
   if(!r||!r.ok)status('This browser would not save that. It holds until you close this page.','fail'); };
  var ap=$('acpast'); if(ap)ap.onclick=function(){ if(typeof srcPastSet!=='function')return; srcPastSet(!srcPastOn()); renderAccount(); };
+ var dy=$('acday'); if(dy)dy.onclick=function(){ if(typeof mirrorDaySet!=='function')return; mirrorDaySet(!mirrorDayOn()); renderAccount(); };
  var gi=$('acgoiq'); if(gi)gi.onclick=function(){setTab(TAB.INTAKE);};
  var ob=$('acob'); if(ob)ob.onclick=function(){
   if(typeof sheetShut==='function')sheetShut();
@@ -147436,6 +148299,59 @@ function loadP(i){
    refuses it by name and says why through status(). */
 
 try{window.__at&&window.__at('ui/personas.js');}catch(e){}
+/* ============================================================
+   THE OTHER TAB. 24 December, an alpha must fix ("stories lost between two
+   tabs"). The join itself is the engine's (storeJoin, engine/join.js), which
+   may not touch a window. This is the half that has one: it hears another
+   tab's write, takes it into memory, and redraws what is on screen.
+
+   A joined save would be safe without any of it. But a page still showing
+   yesterday's rituals after the other tab marked today's reads as a loss, and
+   the person marks the day again.
+   ============================================================ */
+var JOIN_REFUSED='Not saved. Another tab saved this profile, and the two copies could not be joined. Reload to open the saved one.';
+/* somebody is typing, part way through a release, or has words in a box they
+   have not sent. A redraw writes the host over again and would take them out
+   from under the person. Memory is already joined, so the next draw the page
+   makes for its own reasons shows it, and nothing waits on a blur: a redraw
+   between a press and its click would swallow the press. */
+function joinBusy(){
+ if(typeof RUN!=='undefined'&&RUN&&RUN.open)return true;
+ var a=document.activeElement;
+ if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return true;
+ return Array.prototype.some.call(document.querySelectorAll('textarea'),function(t){
+  return t.offsetParent&&t.value!==t.defaultValue;});}
+/* PEOPLE[0] FOLLOWS, or the way back from a worked example (loadP) reads the
+   person's field out of a row filled before the join, and the next save writes
+   those older numbers over the joined ones. With an example in front the
+   working state is the example's, so the row is filled from the record. */
+function joinMirror(){
+ var own=PROF_BY[PEOPLE[0].nm]; if(!own)return;
+ if(S.who===0&&S.rec===own.id){mirrorYou(); return;}
+ var Y=PEOPLE[0]; Y.rep={}; Y.law={};
+ var a=soulAsLoaded(own.soul); Y.doms=a.doms.slice(); Y.arcs=a.arcs.slice(); Y.roots=a.roots.slice();
+ Y.dom=Y.doms[0]; Y.a1=Y.arcs[0]; Y.a2=Y.arcs[1];
+ CHARGES.forEach(function(c){var x=own.axes[c]||{}; Y.c[c]=x.held!=null?x.held:AXIS_BLANK; Y.rep[c]=x.opp||0;});
+ Y.addr=Object.assign({},own.addr||{});
+ SINAMES.forEach(function(l){if(own.laws[l]!=null)Y.law[l]=own.laws[l];});}
+function joinPaint(){
+ if(joinBusy())return;
+ try{ syncCh(); syncLw(); syncSoul(); render(); }catch(e){ if(window.console)console.error('[atuned] redraw after another tab saved',e); }}
+bindJoin(function(o){
+ if(o&&o.refused){
+  /* every caller words its own failure as full storage, which this is not. A
+     tick later, so this is the line that stands */
+  setTimeout(function(){status(JOIN_REFUSED,'fail');},0); return;}
+ joinMirror(); setTimeout(joinPaint,0);});
+/* a run writes the meter line by line off the state it opened on, so the other
+   tab's write waits for the run to end */
+function joinHear(wrote,over){
+ if(typeof RUN!=='undefined'&&RUN&&RUN.open){setTimeout(function(){joinHear(wrote,over);},1000); return;}
+ var r=storePull(wrote,over);
+ if(r.ok&&r.moved){joinMirror(); joinPaint();}}
+addEventListener('storage',function(e){if(e.key===PKEY&&e.newValue!==null)joinHear(e.newValue,e.oldValue);});
+
+try{window.__at&&window.__at('ui/twotabs.js');}catch(e){}
 /* ============================================================
    THE ENERGETIC SUMMARY, Root Energetics read across. Named Root
    Energetics until GO in TASKS.md, when the second section of that
@@ -155961,5 +156877,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012528638"></div>
+<div id="eof" hidden data-len="012597994"></div>
 </body></html>
