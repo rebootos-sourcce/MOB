@@ -20380,6 +20380,8 @@ function avatarMarks(av,parse,seatOf){
 /* how hard one address is pulled, 0 when the avatar says nothing about it */
 function avatarPull(n,M){
  if(!n||!M)return 0;
+ /* a kept story is pulled as hard as the address in it that is pulled hardest */
+ if(n.story)return n.nodes.reduce(function(a,x){return Math.max(a,avatarPull(x,M));},0);
  if(M.named[n.b]&&M.named[n.b][n.k])return AV_PULL.named;
  if(n.cf&&M.fet[n.b]&&M.fet[n.b][n.cf])return AV_PULL.here;
  if(n.cf&&M.any[n.cf]!==undefined)return AV_PULL.there;
@@ -32053,19 +32055,35 @@ function iqScore(p){
    laws moved through iqApply and every reading re-read it at the example's
    tier four, and only the save after it refused. The four lines are the same
    four, in the same order, and the press calls this. a is the answer's index,
-   v its value. Returns false, and writes nothing, when it is refused. */
+   v its value. Returns false, and writes nothing, when it is refused.
+
+   A CHANGED ANSWER IS A NEW READING, 24 December. The quiz keeps a list of
+   readings and every load derives the answers from it (qzViews), so an answer
+   written here alone was gone on the next open: the quiz said Truth 2, the
+   person answered 9 three times, the law read 9, and after a reload it read 2.
+   Where the quiz has read the law, the answer joins that list (qzAnswered).
+   And a value the boundary would refuse is refused here, by false: 9999 used
+   to be written, and then the whole record would not load. */
 function iqAnswer(p,a,v){
  if(!p||!p.intake)return false;
  if(showRefuse('intake',p))return false;
+ if(v===null||v===''||typeof v==='boolean'||!NUM(+v)||+v<0||+v>10||+v%1!==0)return false;
+ if(!NUM(+a)||+a<0||+a>62||+a%1!==0)return false;
  var li=Math.floor(+a/3);
  if(p.intake.answers[+a]!==+v&&SI[li])lawAnswered(p,SI[li].nm);
  p.intake.answers[+a]=+v;
+ qzAnswered(p,li,+a%3,+v);
  if(!p.intake.startedAt)p.intake.startedAt=new Date().toISOString();
  return true;}
 function iqApply(p){
  if(!p||!p.intake)return {};
  var sc=iqScore(p);
  Object.keys(sc).forEach(function(nm){ p.laws[nm]=sc[nm].score; S.law[nm]=sc[nm].score; });
+ /* a law the quiz read once has one answer and not three, so iqScore says
+    nothing of it. It takes its value from the readings here, as a load does, or
+    the change would show only on the next open. */
+ var qz=qzLaws(p.intake.reads);
+ Object.keys(qz).forEach(function(nm){ if(!sc[nm]){p.laws[nm]=qz[nm]; S.law[nm]=qz[nm];} });
  p.intake.done=Object.keys(sc);
  if(p.intake.done.length===21 && !p.intake.completedAt) p.intake.completedAt=new Date().toISOString();
  return sc;}
@@ -32421,7 +32439,9 @@ function qzCQ(reads){
 /* THE VIEWS THE OLDER READERS USE, rebuilt from the reads and never the other
    way round: reads win. answers[li*3+lens] for the laws, the arch3 and emo3
    bags for the other two, and p.laws derived. Idempotent, and it only writes
-   what a reading says. */
+   what a reading says. The answers are the Intake page's, whose every question
+   asks how often you do the law, so a reversed scene is turned round on the way
+   in: carried raw, a quiz that read Humility 8 filled the page with a 2. */
 function qzViews(p){
  if(!p||!p.intake)return p;
  var latest=qzLatest(p.intake.reads);
@@ -32429,12 +32449,35 @@ function qzViews(p){
  more.arch3={}; more.emo3={};
  Object.keys(latest).forEach(function(k){
   var r=latest[k], it=qzItem(r.item); if(!it)return;
-  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=r.v;
+  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=qzItemById(r.item).rev?10-r.v:r.v;
   else if(it.kind==='A')more.arch3[k]=r.v;
   else more.emo3[k]=r.v;});
  var laws=qzLaws(p.intake.reads);
- Object.keys(laws).forEach(function(nm){ p.laws[nm]=laws[nm]; });
+ /* a law with all three answers is the three together, the figure iqApply
+    holds in the session, so an answer given beside a quiz reading before
+    24 December, which never joined the list, still counts on the load */
+ var sc=iqScore(p);
+ Object.keys(laws).forEach(function(nm){ p.laws[nm]=sc[nm]?sc[nm].score:laws[nm]; });
  return p;}
+/* AN ANSWER GIVEN IN THE APP, ADDED TO THE READINGS (iqAnswer, engine/
+   intake.js), so it wins on every later load. Only for a law the quiz has read:
+   a law with no reading keeps its three answers in the bag, where nothing
+   overwrites them. li is the law's index, t the framing, v how often they do
+   the law; a reversed scene is stored the way the quiz stores it, high for the
+   cost side. round is null because this is no round of the quiz, and that is
+   also how the app's own earlier answer is known: it is retired, the quiz's own
+   readings never are. A list at the boundary's limit drops a retired reading
+   first, or one more press would write a record that will not load. */
+function qzAnswered(p,li,t,v){
+ var it=null, ls=p.intake.reads;
+ QZ_ITEMS.forEach(function(x){var q=qzItem(x.id); if(q.kind==='L'&&q.n===li+1)it=x;});
+ if(!it||!Array.isArray(ls)||!ls.some(function(r){return r&&r.item===it.id&&r.sup!==true;}))return false;
+ ls.forEach(function(r){ if(r.item===it.id&&r.lens===QZ_LENS_LA[t]&&r.round===null&&r.via==='tap')r.sup=true; });
+ while(ls.length>=QZ_READS_MAX){
+  var i=ls.findIndex(function(r){return r.sup===true;});
+  ls.splice(i<0?0:i,1);}
+ ls.push({item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false});
+ return true;}
 /* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
    Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
    reversal applied) leads the next by 1.0 or more; else the K line for the
@@ -36333,12 +36376,13 @@ function srcPlaceTell(text,turns,asked){
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
  var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
  if(!ims.length)return null;
- var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[], ids=[];
- ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
-  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
- var w=SRC_SEAT_NOUN[top.band];
- var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
- var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], w=SRC_SEAT_NOUN[top.band];
+ /* THE FEELING THEY SAID, AND NO PATTERN NAMES, 24 December, owner: "without
+    judgment". It went on to read out up to three addresses at the seat, and
+    for anger those are Pride, Arrogance and Competition, which is a verdict on
+    the person they were read to. They are still what the release works on. */
+ var ids=ims.filter(function(im){return im.band===top.band;}).map(function(im){return im.node;}).filter(function(n,i,all){return all.indexOf(n)===i;}).slice(0,3);
+ var line='I think it sits in your '+w+'. You are carrying '+storyFeelNoun(top.fetter)+' there. Does that fit?';
  SRC_TOLD_LINES[line]=1;
  /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
  return {seat:B2K[top.band], w:w, line:line, ids:ids};}
@@ -53163,6 +53207,84 @@ function thrWhere(pid,now){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+/* ============================================================
+   WHAT A KEPT STORY IS CALLED, 24 December. The owner: "it needs to be
+   sniffing for all the negative impressions... Without judgment. It's just
+   capturing the stories so they can serve those stories up as a release."
+
+   A story was named by the addresses its words reached, and an address is
+   often named for a flaw, so "My wife's having an affair" was handed back as
+   "deceit, lying and excuse", which reads as a charge against the person who
+   told it. Measured over a labelled set, 90 of 115 catches came back that
+   way. So a story is called by the person's own words, the phrase it opened
+   with, and beside it the feeling word they said. The addresses stay as what
+   the release works on inside. They stop being the title.
+
+   NOTHING HERE IS WRITTEN FOR THEM. storyOpen answers a run of characters
+   that is in the text exactly as typed, cut and never reworded, and an empty
+   string when there is nothing fit to say: a safety entry, a number, an at
+   sign. The caller then names the story by its day.
+   No browser. hostfree.py holds it.
+   ============================================================ */
+var STN_MAX=48;
+/* the small words a mouth starts on, which are not the story. The second list
+   goes only with its comma: "No one cares" without its first word says the
+   opposite */
+var STN_LEAD=/^(?:(?:so|um|uh|er|ok|okay|hey|hi|hello|yeah|and|but|anyway|cq)(?=[\s,]|$)[\s,]*|(?:well|yes|no|like|listen|look|right|you know|i mean)\s*,\s*)/i;
+/* a cut never ends on a word that is waiting for the next one */
+var STN_TAIL=/[\s,;:-]+(?:and|or|but|so|because|that|which|who|when|while|if|in|on|at|of|to|the|a|an|my|his|her|their|our|your|with|for|from|by|as|was|is|are|were|i|he|she|they|we|it|not|just|very|really|like|even|how|until|before|than|about|won't|don't|i'd|i've|i'm)$/i;
+function stnCut(s){
+ if(s.length<=STN_MAX)return s;
+ /* one character past the cap, so a phrase that ends exactly on it is kept whole */
+ var c=s.slice(0,STN_MAX+1), at=-1, m, rx=/,\s|;\s|\s(?=(?:and|because|but|so|when|while|which)\s)/gi;
+ while((m=rx.exec(c)))if(m.index>=16)at=m.index;
+ if(at<0)at=c.lastIndexOf(' ');
+ c=c.slice(0,at>0?at:STN_MAX);
+ for(var i=0;i<6&&STN_TAIL.test(c);i++)c=c.replace(STN_TAIL,'');
+ return c.replace(/[\s,;:-]+$/,'');}
+/* the sentences a story could be called by, in the order they were said */
+function stnSentences(text){
+ return String(text==null?'':text).split(/[.!?\u2026\r\n\u2028\u2029]+/).map(function(s){
+  s=s.replace(/["\u201c\u201d<>]/g,'').replace(/\s+/g,' ').trim();
+  for(var i=0,was='';i<4&&s!==was;i++){was=s; s=s.replace(STN_LEAD,'');}
+  return s;}).filter(function(s){return /[a-z]/i.test(s)&&!/\d{3,}|@/.test(s);});}
+/* THE PHRASE IT OPENED WITH. "I had a long day" said before the story is not
+   the story, so the first sentence with a person, a deed or any weight in it
+   is taken first, then the first of three words or more. */
+function storyOpen(text){
+ if(srcSafe(String(text==null?'':text)))return '';
+ var L=stnSentences(text);
+ var one=L.filter(function(s){return srcSpot(s)||parseStory(s).hits.length;})[0]
+  ||L.filter(function(s){return s.split(' ').length>=3;})[0]||L[0]||'';
+ return stnCut(one);}
+/* THE FEELING THEY SAID, in their word. A word counts only when it names a
+   feeling itself (it states one, or the adjective table does), never the
+   feeling guessed for a place the words reached, and a word said with a no is
+   already out of hits. A correction they typed is what they agreed to, so it
+   goes first. */
+function storyFelt(text,verdicts){
+ var t=String(text==null?'':text); if(srcSafe(t))return '';
+ var fix=(verdicts||[]).filter(function(v){return v&&v.v==='fix'&&typeof v.fix==='string'&&v.fix.trim()&&v.fix.length<=24&&!srcSafe(v.fix);})[0];
+ if(fix)return fix.fix.trim().toLowerCase().replace(/["\u201c\u201d<>.!?]/g,'');
+ var open=' '+normMap(storyOpen(t)).s.trim()+' ', h=parseStory(t).hits.filter(function(x){return (x.fet||x.charge)&&typeof x.t==='string'&&x.t.trim();});
+ /* a feeling already inside the phrase is not said twice */
+ if(h.some(function(x){return open.indexOf(' '+x.t.trim()+' ')>=0;}))return '';
+ return h.length?h[0].t.trim():'';}
+/* the feeling of an address as a noun, for a release nobody named a story for */
+function storyFeelNoun(cf){return cf==='Sad'?'sadness':String(cf||'').toLowerCase();}
+/* THE SHORT NAME, "the boss thing" (engine/threads.js). It stands in for the
+   person's own words wherever a line goes to the model, because a sentence
+   from an earlier entry leaves the device only on the grant for it. */
+function storyThing(text){
+ var t=String(text==null?'':text);
+ return srcSafe(t)?'':thrClean(thrFromSpot(srcSpot(t)));}
+/* A STORY HAS BEEN RELEASED when a receipt names it. Read off the ledger every
+   time and stored nowhere. A run that was ended early leaves the story in,
+   because part of it was not reached. */
+function storyReleased(entry,receipts){
+ return !!entry&&(receipts||[]).some(function(r){return r&&!r.undone&&!r.halted&&r.entry===entry.t;});}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{STN_MAX:STN_MAX,storyOpen:storyOpen,storyFelt:storyFelt,storyFeelNoun:storyFeelNoun,storyThing:storyThing,storyReleased:storyReleased});}
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported
