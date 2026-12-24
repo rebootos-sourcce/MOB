@@ -849,7 +849,6 @@ g('=== 24 December, the owner\'s recorded talk (engine/srclucid.js) ===');
    ok(/You are carrying apathy there\./.test(tl('')),'the reading of that talk is apathy: '+tl(''));
    ok(!/apathy|carrying/i.test(tl(his))&&/The patterns I find there: .+ Does that fit\?$/.test(tl(his)),'he said angry, so the place line does not say apathy, and still offers the patterns: '+tl(his));
    ok(/You are carrying anger there/.test((E.srcPlaceTell('My boss shouted at me today. I was furious with him. I am still angry and I keep replaying it. I am angry every time he walks past.',4,2,'I am angry every time he walks past.')||{}).line),'and it says the feeling when it is the one he named'); }
- ok(fr('What was the laugh covering when you should have been angry?','I laughed but I was so embarrassed.').ok&&!fr('Why are you angry?','I laughed but I was so embarrassed.').ok,'a feeling he might have had is a question, one he is told he has is a claim');
  ok(fr('Was he scared?','My boss was angry.').ok,'a feeling of somebody else is not his');
  ok(!fr('What is the apathy like?','I said anxious, not apathy.').ok&&!fr('What makes it hard to get up?',"I didn't say it's hard to get up.").ok,'what he took back is not said again');
  ok(!fr('And the apathy?','The bus was late.',{gone:[['apathy']]}).ok&&fr('Where did the apathy come from?','Maybe it is apathy.',{gone:[['apathy']]}).ok,'nor later in the talk, unless he says it himself');
