@@ -189,5 +189,33 @@ g('what were we on');
 all('thread', ['what were we on', 'where did we leave off', 'where were we', 'what were we talking about', 'what did we leave open']);
 ['what are we talking about', 'I was at work and where were we going to eat', 'what were we on about the boss and then he shouted and I left the room'].forEach(t => ok(hubIntent(t, {}) === null, 'not a request: ' + t));
 
+/* THE FIGURES AND EVERY PAGE BY NAME, 24 December (CQ design T3 and T9). The
+   answers are held against the page by tests/hubreads.js. */
+g('my figures, asked for');
+all('cq', ["what's my CQ", 'what is my CQ right now', 'tell me my CQ', 'my CQ', "how's my CQ doing", 'cq what is my c q', 'what is my coherence']);
+all('dq', ['what is my DQ', "what's my DQ today", 'tell me my DQ', 'show me my DQ', 'how high is my DQ', 'what is my shadow weight']);
+all('laws', ['what are my lowest laws', 'what is my lowest law', 'which laws are my lowest', 'tell me my weakest laws', 'my lowest laws', 'which of my laws are lowest']);
+all('archetype', ["what's my archetype", 'what are my archetypes', 'which archetype am I', 'what archetype am I', 'tell me my archetype']);
+all('points', ['how many points do I have', 'what are my points', 'how many points have I got', 'tell me my points', 'my points']);
+all('achieved', ['what have I achieved', 'what have I achieved so far', 'what have I earned', 'what are my achievements', 'list my achievements']);
+all('doing', ['how am I doing', 'how am I doing today', 'hey CQ, how am I doing', 'how am I doing so far']);
+ok(JSON.stringify(hubIntent('run a quick release and tell me my DQ', {})) === '{"intent":"qr","arg":"","then":{"intent":"dq","arg":""}}', 'a figure may ride behind a quick release');
+['what is CQ', 'what is a DQ', 'what is an archetype', 'what is the lowest law', 'what is my CQ worth', 'how am I doing this'].forEach(t =>
+  ok(hubIntent(t, {}) === null, 'a word asked about, or a longer sentence, is not a request for the figure: "' + t + '"'));
+
+g('every page in TABDEF and TABEXTRA, read off the tables');
+const PAGES = E.TABDEF.concat(Object.keys(E.TABEXTRA).map(k => E.TABEXTRA[k]));
+PAGES.forEach(T => ['open ' + T.nm, 'show me the ' + T.nm + ' page', 'take me to my ' + T.nm + ' page'].forEach(t => {
+  const r = hubIntent(t, {}), at = r && r.intent === 'show' && E.hubPageOf(r.arg);
+  ok(at && (at.k === T.k || at.nm === T.nm), '"' + t + '" is that page: ' + JSON.stringify(r)); }));
+all('show', ['open the wisdom school', 'open achievements', 'open settings', 'show me my journal', 'I want to open my settings', 'show me my achievements', 'open my badges']);
+['open the pod bay doors', 'open the door', 'show me the money', 'take me to the hospital', 'go to the games', "let's go to the games", 'I want to go to settings'].forEach(t =>
+  ok(hubIntent(t, {}) === null, 'not a page, or not asked for as one: "' + t + '"'));
+
+g('two hundred story lines with those words in them start nothing');
+const LINES = require('./fixtures/cqstories.json').lines;
+ok(LINES.length >= 200 && new Set(LINES).size === LINES.length, LINES.length + ' lines, no two the same');
+LINES.forEach(t => ok(hubIntent(t, {}) === null, 'stays a story: "' + t + '" got ' + JSON.stringify(hubIntent(t, {}))));
+
 console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
 process.exit(fails.length ? 1 : 0);
