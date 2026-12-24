@@ -7550,6 +7550,8 @@ if (HUB_NO.test(t))
 return { intent: 'decline', arg: '' };
 }
 if (ctx.staged) {
+if (ctx.offered && /^(?:yes )?(?:release it|let it go)$/.test(t))
+return { intent: 'confirm', arg: '' };
 if (HUB_YES.test(t))
 return { intent: 'confirm', arg: '' };
 if (HUB_NO.test(t))
