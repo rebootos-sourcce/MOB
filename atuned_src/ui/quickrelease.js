@@ -811,6 +811,42 @@ function qrMarkOf(prov,key,pass,tail){
    ============================================================ */
 var QUICK_RELEASE_ENABLED=true;
 var QR_JOURNEY=null;
+/* THE PERSON'S OWN WORDS MAY HAVE LINES, 24 December. qrPlain refuses every
+   control character, and a line break is one, which is right for a tail, a
+   scope and an id: none of those has a second line, and a hidden character in
+   one is a fault. It was also what read the person's words, and a saved talk
+   puts a break between turns (ui/storyui.js), so every talk of two turns or
+   more read as nothing and "quick release of the boss thing" answered "Which
+   story?". So a break, a tab and the two Unicode line marks become the end of
+   a sentence here, a full stop where the line had none, so one turn never runs
+   into the next, and qrPlain then reads the line exactly as strictly as
+   before. Only for words a person typed or said, on their way in: the request
+   boundary (qrPrepare) still refuses a break, and so does what comes back. */
+function qrSaidWords(value,max){
+ if(typeof value!=='string')return null;
+ return qrPlain(value.replace(/\t+/g,' ').replace(/[^\S\r\n\u2028\u2029]*[\r\n\u2028\u2029]+\s*/g,'\n').trim()
+  .replace(/([^\n])\n/g,function(m,c){return /[.!?,;:\u2026]/.test(c)?c+' ':c+'. ';}),max);}
+/* A KEPT STORY LONGER THAN THE BOX. The box holds 1200 characters and a talk
+   may run past it. The sentences that carry weight are taken in the order they
+   were said until the room is spent, so what runs is still only their words.
+   The whole story is read for safety first: a part of an unsafe entry is not a
+   safe entry. */
+function qrStoryWords(text){
+ var all=qrSaidWords(text,200000); if(!all)return '';
+ if(typeof srcSafe==='function'&&(srcSafe(text)||srcSafe(all)||srcSafe(all.normalize('NFKC'))))return '';
+ if(all.length<=1200)return all;
+ var out='';
+ (all.match(/[^.!?\u2026]+[.!?\u2026]*/g)||[]).forEach(function(s){
+  s=s.trim(); if(!s||out.length+s.length+1>1200||!qrFoundFromText(s).length)return;
+  out+=(out?' ':'')+s;});
+ return out;}
+/* WHICH SAVED STORY THESE WORDS ARE, or null. By the words and nothing else,
+   so every door that opens a Quick Release on a story names the same one on
+   its receipt without having to pass it along. The newest wins. */
+function qrStoryOf(t){
+ var L=(typeof CURP!=='undefined'&&CURP&&CURP.story&&CURP.story.entries)||[];
+ for(var i=L.length-1;t&&i>=0;i--)if(L[i]&&typeof L[i].text==='string'&&qrStoryWords(L[i].text)===t)return L[i];
+ return null;}
 /* WHAT THE WORDS IN THIS BOX REACH, read fresh every time, 6 December. P0,
    Lance's own words: "when I type in what I want to run in quick release,
    the quick release button does not activate." It never could: readiness
@@ -841,7 +877,7 @@ function qrFoundFromText(text){
     qrSafetyCheck and friends: an isolated probe of the panel's own markup,
     with none of the sniffer loaded, reads an empty box rather than
     throwing. */
- var t=qrPlain(text,1200);
+ var t=qrSaidWords(text,1200);
  if(!t||typeof parseStory!=='function'||typeof BY==='undefined')return [];
  var p=parseStory(t), found=[];
  p.imprints.forEach(function(im){var n=BY[im.node]; if(n&&n.cf&&found.indexOf(n)<0)found.push(n);});
@@ -889,7 +925,7 @@ function qrGoReady(profile,n,text){
      same one qrFoundFromText above and the real Go press both ask. */
   var raw=typeof text==='string'?text.trim():'';
   if(!raw)return {ok:false,why:''};
-  var t=qrPlain(text,1200);
+  var t=qrSaidWords(text,1200);
   if(!t)return {ok:false,why:'That text has a character Quick Release cannot read. Try retyping it.'};
   if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC'))))
    return {ok:false,why:qrStartSay('safety-route')};
@@ -959,8 +995,8 @@ function qrSettleRun(runId,plan,dose,obs,profile){
  var said2=qrSaidSplit(plan,dose,obs.acknowledged);
  var rc=(typeof rcptWrite==='function')?rcptWrite(CURP,{id:runId, pid:CURP.id, t:new Date().toISOString(),
   origin:'quick', addr:queue.map(function(n){return n.i;}), lines:st.keys.length,
-  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:false,
-  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:null}):null;
+  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:obs.phase!=='complete',
+  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:RUN.storyT||null}):null;
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
  /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
@@ -1037,10 +1073,13 @@ function qrAllSaid(profile,pick){
 function qrOpen(text,ids,limit,going,total,marks){
  var ready=qrGoReady(CURP,(ids||[]).length,text);
  if(!ready.ok){status(ready.why,'fail');return {code:'not-ready'};}
- var t=qrPlain(text,1200);
+ var t=qrSaidWords(text,1200);
  if(!t){status(qrStartSay('input'),'fail');return {code:'input'};}
  if(QR_JOURNEY)qrJourneyClose();
- relPick(ids,{quickLimit:qrPanelLimit(limit)});
+ /* the story these words are, so its receipt can name it and it leaves the
+    list of what is ready (storyReleased, engine/storyname.js) */
+ var from={quickLimit:qrPanelLimit(limit)}, ent=qrStoryOf(t); if(ent)from.story_t=ent.t;
+ relPick(ids,from);
  if(!RUN.open||!RUN.plan.length){
   var why=RUN.open&&qrAllSaid(CURP,RUN.pick)?'spent':'authority';
   relClose();status(qrStartSay(why),'fail');return {code:why==='spent'?'spent':'plan'};}
@@ -1313,7 +1352,7 @@ function qpgGenerate(){
    and the marks it read. box is the page's text box when there is one. */
 function qpgRun(raw,mkUse,box,total){
  var tot=total||QPG.total;
- var t=qrPlain(raw,1200);
+ var t=qrSaidWords(raw,1200);
  if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
