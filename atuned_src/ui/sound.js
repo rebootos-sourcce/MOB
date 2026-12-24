@@ -866,7 +866,11 @@ function sfx(name,room,reading){
  try{
   var visualStart=performance.now()+5;
   var t0=ac.currentTime+0.005, lift=sfxLiftOf(x);
-  var end=bloom?sfxBloom(ac,sndOut(ac),bloom,t0,lift):sfxRender(ac,sndOut(ac),x,t0,lift);
+  /* while Listen is sounding, the pick moves Listen's own chord to these same
+     notes (insHarmFollow), so the press does not lay a second copy of them on
+     top: two copies of one pitch add or cancel by luck, which is a waver */
+  var held=!!bloom&&typeof insHarmLive==='function'&&insHarmLive();
+  var end=held?t0:bloom?sfxBloom(ac,sndOut(ac),bloom,t0,lift):sfxRender(ac,sndOut(ac),x,t0,lift);
   if((bloom||x!==neutral)&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,bloom?BLOOM_VISUAL_MS:sfxLen(x));
   SFX_LAST[x.k]=now; SFX_RECENT.push(now); SFX_PLAYED++; SFX_AT=now;
   /* what sounded, for the gate, the way ATM_ROW keeps the atmosphere's: the
@@ -1698,16 +1702,168 @@ function sfxBloomBus(ac,out){
    this function never names the speakers. gain is the Field lift, as for a
    row. Returns the time the last part ends. */
 function sfxBloom(ac,out,row,t0,gain,fade){
- var now=ac.currentTime, eL=ac.createGain(), eR=ac.createGain();
+ var now=ac.currentTime, eL=ac.createGain(), eR=ac.createGain(), held=!!row.held;
+ /* a press replaces a press and a held chord replaces a held chord; neither
+    ends the other, or a press while Listen is on would silence Listen */
  SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){
   if(e.ac!==ac||e.end<=now)return false;
-  try{ e.g.forEach(function(g){g.gain.setTargetAtTime(0,now,fade>0?fade:BLOOM_FADE);}); }catch(x){}
+  if(!!e.held!==held)return true;
+  sfxBloomLet(e,fade>0?fade:BLOOM_FADE);
   SFX_BLOOM_RETIRED++; return false;});
- var bus=sfxBloomBus(ac,out);
- eL.connect(bus,0,0); eR.connect(bus,0,1);
- var end=Math.max(sfxRender(ac,eL,{parts:row.parts},t0,gain),sfxRender(ac,eR,{parts:row.partsR},t0,gain));
- SFX_BLOOM_LIVE.push({ac:ac,g:[eL,eR],end:end});
- return end;}
+ var e={ac:ac,g:[eL,eR],end:Infinity,held:held};
+ e.x=sndEars(ac,eL,eR,held?sfxHeldBus(ac,out):sfxBloomBus(ac,out));
+ if(held)e.osc=sfxHeld(ac,eL,eR,row.held,t0);
+ else e.end=Math.max(sfxRender(ac,eL,{parts:row.parts},t0,gain),sfxRender(ac,eR,{parts:row.partsR},t0,gain));
+ SFX_BLOOM_LIVE.push(e);
+ return e.end;}
+/* let a chord go on a smooth curve, and stop what would otherwise run for ever */
+function sfxBloomLet(e,tau){
+ var t=e.ac.currentTime;
+ try{ e.g.forEach(function(g){g.gain.setTargetAtTime(0,t,tau);}); }catch(x){}
+ (e.osc||[]).forEach(function(o){try{o.stop(t+tau*10);}catch(x){}});
+ if(e.osc&&e.osc.length)e.osc[e.osc.length-1].onended=function(){e.g.concat(e.x).forEach(function(n){try{n.disconnect();}catch(x){}});};}
+
+/* ============================================================
+   THE HELD TONE, 24 December. The owner, on the harmonizer: "Instead of the
+   tone playing clean straight all the way through, the tone seems to pulse...
+   That seems like a bug." It was. Listen was the press's bloom struck again
+   by a timer every 2.6 to 3.1 seconds: each time the old chord fell away in
+   about 40 ms while the new one took 220 ms to swell, so every ear dipped
+   40 to 60 per cent, 0.32 to 0.38 times a second, and the bloom's echo laid
+   a ripple on top at about three a second. tests/harmsteady.js renders it.
+
+   So Listen is held and never struck again. Every note is one oscillator an
+   ear, started once and running until a person stops it or picks something
+   else. No timer is in the path, so a sleeping tab cannot thin it either.
+
+   THE TIMBRE is the note and three quiet harmonics, exact whole multiples in
+   ONE oscillator (a PeriodicWave), so they are locked in phase and cannot
+   beat inside an ear. The upper ones fall off on the curve the press's
+   lowpass has, 12 dB an octave from HELD_LP. The same wave goes to both ears.
+   The right ear is BLOOM_EAR_HZ above the left, as it was.
+
+   NO ECHO. On a steady note an echo is a comb: it raised one ear and cut the
+   other by up to four decibels, a different amount at every pitch.
+
+   LOUDNESS. A quiet ear hears 400 Hz about five decibels weaker than 1000,
+   so each note is trimmed by the A weighting curve, against 528 Hz and held
+   between HELD_TRIM_LO and HELD_TRIM_HI. A charge share is then heard as the
+   share it is.
+
+   CLOSE NOTES. Two notes of one pattern can stand under four hertz apart (881.28 and
+   885.01), and in one ear that is a throb and not two notes. Under
+   HELD_APART the ear hears one wavering pitch, so the heavier note sounds,
+   at its own hertz, and carries the other's share. Twenty is under the
+   seven points' own smallest step, 21 (396 to 417), so no point is folded.
+   A harmonic that would land HELD_CLEAR or nearer to another note's partial
+   is left out for the same reason.
+   ============================================================ */
+var HELD_W=[1,0.28,0.10,0.04], HELD_LP=2200, HELD_PEAK=0.0592, HELD_IN=0.4, HELD_STRUM=0.08,
+    HELD_APART=20, HELD_CLEAR=32, HELD_REF=528, HELD_TRIM_LO=-3.5, HELD_TRIM_HI=2.5, HELD_MANY=0.12;
+/* A weighting in decibels, IEC 61672's own formula */
+function sndAdb(f){
+ var q=f*f, a=148693636, r=a*q*q/((q+424.36)*Math.sqrt((q+11599.29)*(q+544496.41))*(q+a));
+ return 20*Math.log10(r)+2;}
+function sndTrim(f){
+ var d=Math.max(HELD_TRIM_LO,Math.min(HELD_TRIM_HI,sndAdb(HELD_REF)-sndAdb(f)));
+ return Math.pow(10,d/20);}
+/* a bloom row's notes as held notes: folded, trimmed, each with the partials
+   it may carry. by says which note stands for each one the row named. */
+function sfxHeldNotes(notes){
+ var kept=[], by={};
+ notes.map(function(n,i){return {f:n.f,share:n.share,i:i};})
+  .sort(function(a,b){return b.share-a.share||a.i-b.i;}).forEach(function(n){
+   var near=kept.filter(function(k){return Math.abs(k.f-n.f)<HELD_APART;})
+    .sort(function(a,b){return Math.abs(a.f-n.f)-Math.abs(b.f-n.f);})[0];
+   if(near){near.share+=n.share; by[n.f]=near.f;}
+   else{kept.push(n); by[n.f]=n.f;}});
+ kept.sort(function(a,b){return a.i-b.i;});
+ var taken=kept.map(function(n){return {f:n.f,n:n};}), many=Math.pow(kept.length,HELD_MANY);
+ kept.forEach(function(n){n.w=[1,0,0,0]; n.pk=HELD_PEAK*n.share*many*sndTrim(n.f);});
+ for(var k=2;k<=HELD_W.length;k++)kept.forEach(function(n){
+  var f=n.f*k;
+  if(taken.some(function(t){return t.n!==n&&Math.abs(t.f-f)<=HELD_CLEAR;}))return;
+  taken.push({f:f,n:n}); n.w[k-1]=HELD_W[k-1]/Math.sqrt(1+Math.pow(f/HELD_LP,4));});
+ return {notes:kept, by:by};}
+/* build them: one oscillator an ear, a raised cosine in, so the start has no
+   corner in it, and nothing after */
+function sfxHeld(ac,eL,eR,notes,t0){
+ var out=[], n=64;
+ notes.forEach(function(x,j){
+  var im=new Float32Array(x.w.length+1), re=new Float32Array(x.w.length+1), t=t0+j*HELD_STRUM;
+  x.w.forEach(function(v,k){im[k+1]=v;});
+  var wave=ac.createPeriodicWave(re,im,{disableNormalization:true}), up=new Float32Array(n);
+  for(var i=0;i<n;i++)up[i]=x.pk*(0.5-0.5*Math.cos(Math.PI*i/(n-1)));
+  [[eL,x.f],[eR,x.f+BLOOM_EAR_HZ]].forEach(function(ear){
+   var o=ac.createOscillator(), g=ac.createGain();
+   o.setPeriodicWave(wave); o.frequency.setValueAtTime(ear[1],ac.currentTime);
+   g.gain.setValueAtTime(0,ac.currentTime); g.gain.setValueCurveAtTime(up,t,HELD_IN);
+   o.connect(g); g.connect(ear[0]); o.start(t); out.push(o);});});
+ return out;}
+function sfxHeldBus(ac,out){
+ var Bs=ac.__sfxHeld||(ac.__sfxHeld=[]), B=Bs.filter(function(x){return x.out===out;})[0];
+ if(B)return B.bus;
+ var bus=ac.createChannelMerger(2); bus.connect(out);
+ Bs.push({out:out,bus:bus}); return bus;}
+/* ============================================================
+   HEADPHONES OR SPEAKERS, 24 December. The two ears are BLOOM_EAR_HZ apart
+   on purpose, and on headphones the two tones meet only inside the head. On
+   speakers they meet in the air first and cancel and add four times a
+   second, the note itself all the way to nothing. That is physics and not a fault in the
+   file, and a page can rarely see which one a person is using.
+
+   So there is a choice (the ring beside Listen, ui/insharm.js), and one case
+   that needs none: an output with a single channel adds the two ears itself.
+   For speakers both sides carry the left ear's tone, with SPK_DEPTH of the
+   right ear's mixed in. The same four hertz is still in the air, as a six
+   per cent breath instead of a full stop and start. On headphones nothing
+   about this runs: the crossings are zero. The six is the sound seat's pick.
+   A device setting like the pulse, because the speakers belong to the device.
+   ============================================================ */
+var SPK_DEPTH=0.06, SPK_TAU=0.08;
+function sndOneEar(ac){
+ try{ var c=ac||(typeof BED_AC!=='undefined'?BED_AC:null); return !!c&&c.destination.maxChannelCount===1; }catch(e){ return false; }}
+/* what the person chose, and until they choose, what the browser can name. It
+   names its outputs only where a person has already let this page use the
+   microphone, and nothing here asks. Of the names, only an Apple computer's
+   own speakers are believed, because macOS renames that output the moment
+   headphones go in; Windows says Speakers either way, and a wrong guess would
+   take the split from somebody wearing headphones. */
+var SND_NAMED=false;
+function sndSpk(ac){
+ if(sndOneEar(ac))return true;
+ var v=typeof devGet==='function'?devGet('speakers'):null;
+ return typeof v==='boolean'?v:SND_NAMED;}
+function sndNamedSpk(list){
+ var out=(list||[]).filter(function(d){return d&&d.kind==='audiooutput';}),
+     d=out.filter(function(x){return x.deviceId==='default';})[0]||(out.length===1?out[0]:null);
+ return !!d&&/\b(MacBook( Pro| Air)?|iMac( Pro)?|Mac (mini|Studio|Pro)|Studio Display) Speakers?\b/.test(d.label||'');}
+function sndLook(){
+ var m=typeof navigator!=='undefined'?navigator.mediaDevices:null;
+ if(!m||typeof m.enumerateDevices!=='function')return Promise.resolve(SND_NAMED);
+ return m.enumerateDevices().then(function(l){
+  var on=sndNamedSpk(l);
+  if(on!==SND_NAMED){ SND_NAMED=on; sndEarsRemix(); }
+  return on;}).catch(function(){return SND_NAMED;});}
+try{ if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',function(){
+ sndLook().then(function(){ if(typeof insSpkPaint==='function')insSpkPaint(); }); }); }catch(e){}
+/* the two shares of a speaker sum to one, so it is never louder than an ear */
+function sndEarMix(spk){ var d=SPK_DEPTH; return spk?[1-d,1-d,d,d]:[1,0,0,1]; }
+/* four gains, left to left, left to right, right to left, right to right */
+function sndEars(ac,eL,eR,bus){
+ return sndEarMix(sndSpk(ac)).map(function(v,i){
+  var g=ac.createGain(); g.gain.setValueAtTime(0,ac.currentTime);
+  /* born at its level: what feeds it is itself born at zero */
+  g.gain.linearRampToValueAtTime(v,ac.currentTime+0.001);
+  (i<2?eL:eR).connect(g); g.connect(bus,0,i%2); return g;});}
+function sndEarsRemix(){
+ SFX_BLOOM_LIVE.forEach(function(e){
+  var m=sndEarMix(sndSpk(e.ac));
+  (e.x||[]).forEach(function(g,i){try{g.gain.setTargetAtTime(m[i],e.ac.currentTime,SPK_TAU);}catch(x){}});});}
+function sndSpkSet(on){
+ var r=(typeof devSet==='function')?devSet('speakers',!!on):{ok:false,err:'NoStore'};
+ sndEarsRemix();
+ return r.ok;}
 /* A point arrival uses the existing atmospheric hover budget. The span is
    REGISTER_LO to REGISTER_HI and not the seven seats' 396 to 963, because the
    four field anchors carry tones past both ends since 4 December. Unassigned

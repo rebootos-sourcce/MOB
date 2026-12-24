@@ -156,6 +156,7 @@ BROWSER = {
     'compass': ('node tests/compass.js', 20),
     'phone390': ('node tests/phone390.js', 20),
     'statuspagefit': ('node tests/statuspagefit.js', 20),
+    'avkeep': ('node tests/avkeep.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
     'insight2': ('node tests/insight2.js', 20),
@@ -165,6 +166,7 @@ BROWSER = {
     'insharm': ('node tests/insharm.js', 20),
     'harmtonepage': ('node tests/harmtonepage.js', 20),
     'harmbloom': ('node tests/harmbloom.js', 20),
+    'harmsteady': ('node tests/harmsteady.js', 20),
     'profchip': ('node tests/profchip.js', 20),
 # the Talk test panel in the profile menu, 18 December (tests/talktest.js).
 # Real Chromium, wired into deploy.yml's gates-browser matrix the same change.
@@ -302,6 +304,8 @@ BROWSER = {
     'hubloop': ('node tests/hubloop.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
+# the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
+    'hubwants': ('node tests/hubwants.js', 20),
     'cqexam': ('node tools/cqexam.js --gate', 20),
 # the first arrival, 22 December: Story landing and the tutorial card (tests/firstrun.js).
     'firstrun': ('node tests/firstrun.js', 20),
@@ -395,6 +399,8 @@ BROWSER = {
 # December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as navpour.
     'storycq':       ('node tests/storycq.js', 20),
+    # the person's atmosphere behind CQ on Story and Journal, 24 December (tests/cqatmosphere.js).
+    'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
 # The ring on the Story page however slowly the app arrives, 24 December
 # (tests/ringspeed.js). Real Chromium, in gates-browser in the same change.
     'ringspeed':     ('node tests/ringspeed.js', 20),
