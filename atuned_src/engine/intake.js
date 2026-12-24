@@ -70,19 +70,35 @@ function iqScore(p){
    laws moved through iqApply and every reading re-read it at the example's
    tier four, and only the save after it refused. The four lines are the same
    four, in the same order, and the press calls this. a is the answer's index,
-   v its value. Returns false, and writes nothing, when it is refused. */
+   v its value. Returns false, and writes nothing, when it is refused.
+
+   A CHANGED ANSWER IS A NEW READING, 24 December. The quiz keeps a list of
+   readings and every load derives the answers from it (qzViews), so an answer
+   written here alone was gone on the next open: the quiz said Truth 2, the
+   person answered 9 three times, the law read 9, and after a reload it read 2.
+   Where the quiz has read the law, the answer joins that list (qzAnswered).
+   And a value the boundary would refuse is refused here, by false: 9999 used
+   to be written, and then the whole record would not load. */
 function iqAnswer(p,a,v){
  if(!p||!p.intake)return false;
  if(showRefuse('intake',p))return false;
+ if(v===null||v===''||typeof v==='boolean'||!NUM(+v)||+v<0||+v>10||+v%1!==0)return false;
+ if(!NUM(+a)||+a<0||+a>62||+a%1!==0)return false;
  var li=Math.floor(+a/3);
  if(p.intake.answers[+a]!==+v&&SI[li])lawAnswered(p,SI[li].nm);
  p.intake.answers[+a]=+v;
+ qzAnswered(p,li,+a%3,+v);
  if(!p.intake.startedAt)p.intake.startedAt=new Date().toISOString();
  return true;}
 function iqApply(p){
  if(!p||!p.intake)return {};
  var sc=iqScore(p);
  Object.keys(sc).forEach(function(nm){ p.laws[nm]=sc[nm].score; S.law[nm]=sc[nm].score; });
+ /* a law the quiz read once has one answer and not three, so iqScore says
+    nothing of it. It takes its value from the readings here, as a load does, or
+    the change would show only on the next open. */
+ var qz=qzLaws(p.intake.reads);
+ Object.keys(qz).forEach(function(nm){ if(!sc[nm]){p.laws[nm]=qz[nm]; S.law[nm]=qz[nm];} });
  p.intake.done=Object.keys(sc);
  if(p.intake.done.length===21 && !p.intake.completedAt) p.intake.completedAt=new Date().toISOString();
  return sc;}
