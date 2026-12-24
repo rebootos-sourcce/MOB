@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5713 e5b5aef59 2026-12-24 22:55"><head><meta charset="utf-8">
+<html lang="en" data-build="v5716 d237a47ba 2026-12-24 23:21"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -32332,7 +32332,7 @@ const DARC=360/19;
    module exists, reading the self report rather than throwing. */
 function affinity(){
  const A=S.archSelf;
- if(A&&A.rec===S.rec&&A.order.length===S.arcs.length&&A.order.every((v,i)=>v===S.arcs[i])){
+ if(archSelfOn()){
   const ex=typeof archExprAll==='function'?archExprAll():null;
   const adj=A.vals.map((v,i)=>ex&&ex[i]!==null?v*ex[i]:v);
   const mx=Math.max(...adj);
@@ -33313,6 +33313,12 @@ function compute(){
  const af=affinity();
  let pi=0;af.forEach((v,i)=>{if(v>af[pi])pi=i;});
  let si=(pi+1)%12;af.forEach((v,i)=>{if(i!==pi&&v>af[si])si=i;});
+ /* a scan for the highest hands a tie to whoever stands first in ARCH, so a
+    self report names only what it singles out (archLead, engine/archseed.js).
+    -1 is nobody, and ARCH[-1] is what every reader already guards. The
+    blueprint's own lobes are a pick and are left as they were. */
+ if(typeof archSelfOn==='function'&&archSelfOn()){
+  const L=S.archSelf.vals.some(v=>v>0)?archLead(af):[]; pi=L.length?L[0]:-1; si=L.length>1?L[1]:-1;}
  let dch=CHARGES[0];CHARGES.forEach(c=>{if(S.charge[c]>S.charge[dch])dch=c;});
  const will=(Ig/10)*(It/10),drag=clamp(DQ/14,0,1)*1.6+dist/10;
  const steer=will>=drag?'forced':'withheld';
@@ -38399,7 +38405,7 @@ function insParasArch(sel,r,o){
  var a=ARCH[ai], ex=archExpr(ai), lead=ai===r.pi, cl1=[], cl2=[], cl3=[];
  cl1.push(insClause(insSeg(a.nm+' is an archetype, one way the soul shows itself.',['ARCH.'+a.nm+'.nm'],'model'),0));
  cl1.push(insClause(insSeg(lead?'It is your primary, how the soul expresses.'
-  :'It is not your primary'+(ARCH[r.pi]?'. '+ARCH[r.pi].nm+' is.':'.'),['r.pi'],'mine'),0));
+  :ARCH[r.pi]?'It is not your primary. '+ARCH[r.pi].nm+' is.':ARCH_TIED,['r.pi'],'mine'),0));
  var ln=insLineFor(sel);
  if(ln&&insOk(ln.t))cl1.push(insClause(insBook('The record says: ',ln.t,[ln.src],''),1));
  /* ARCH names it Rebel and the eighteen name it Outlaw, the card's own join */
@@ -39702,7 +39708,7 @@ function snapshot(p){
   sq:Math.round(r.SQm*100)/100, pole:Math.round(r.poleMean*100)/100,
   jq:Math.round(r.JQ*100)/100, ig:Math.round(r.Ig*100)/100, rad:Math.round(r.radiance*1000)/1000,
   loaded:r.loaded.length, sab:r.sabs.length, cx:r.cxs.length, hy:r.hys.length, ch:r.sups.length,
-  dark:r.darkB, tier:r.tier, arch:ARCH[r.pi].nm, lawNow:snapLaws(), sc:ahsSc(r)};}
+  dark:r.darkB, tier:r.tier, arch:(ARCH[r.pi]||{}).nm||'', lawNow:snapLaws(), sc:ahsSc(r)};}
 /* ============================================================
    THE TWENTY ONE, ON EVERY ROW. Ruled 26 September, answering BW Q2:
    "keeping track of the laws over time is excellent, and being able to show
@@ -57238,7 +57244,8 @@ function converge(name,r,sp){
  else differ.push('birth element points '+e.root+', your domain runs '+rootNow);
  var archNow=(ARCH[r.pi]||{}).nm||'';
  if(LP2ARCH[e.lp]===archNow) agree.push('life path '+e.lp+' and your first archetype both read '+archNow);
- else differ.push('life path '+e.lp+' reads '+(LP2ARCH[e.lp]||'unmapped')+', you run '+archNow);
+ else if(archNow) differ.push('life path '+e.lp+' reads '+(LP2ARCH[e.lp]||'unmapped')+', you run '+archNow);
+ else open.push('your first archetype, because your answers do not single one out');
  var initiating=(e.sunMode==='cardinal');
  /* benign is null while CQ is still filling. A missing direction is a gap,
     for the reason given below for the design type, and scoring it as the
@@ -65313,8 +65320,34 @@ function archSeedValid(a){
  if(a.at!==undefined&&typeof a.at!=='string')errs.push('archSeed.at is not a date');
  return errs;}
 
+/* WHAT THE TWELVE ANSWERS SINGLE OUT, 24 December. The order is a sort, and a
+   sort puts equal answers in ARCH's order, so twelve blanks came out as
+   Warrior, then Sage, and CQ said "Your first archetype is Warrior" as if the
+   person had told it. A place is held only by a strength above every one after
+   it, and the list stops at the first tie: a tie at the top names nobody, a
+   tie under a clear first leaves the first standing alone. Up to four, the
+   width the seed writes. */
+function archLead(vals){
+ var o=vals.map(function(v,i){return i;}).sort(function(a,b){return vals[b]-vals[a];}), n=0;
+ while(n<4&&vals[o[n]]>0&&vals[o[n]]-vals[o[n+1]]>1e-9)n++;
+ return o.slice(0,n);}
+/* is the pick in S still the one the self report wrote (affinity, core.js) */
+function archSelfOn(){
+ var A=S.archSelf;
+ return !!A&&A.rec===S.rec&&A.order.length===S.arcs.length&&A.order.every(function(v,i){return v===S.arcs[i];});}
+/* THE ARCHETYPES A SURFACE MAY CALL THIS PERSON'S. A hand pick is all of what
+   was picked. A self report is what it singles out and no more, read off the
+   answers and not off the order, so a record saved before this goes quiet too. */
+function archMine(){return archSelfOn()?archLead(S.archSelf.vals):(S.arcs||[]).slice();}
+/* A HAND PICK STARTS FROM WHAT IS SHOWN. The order still holds the tied ones a
+   sort put in it, and a press beside them would have carried them in. */
+function archPickFrom(){if(archSelfOn())S.arcs=archMine();}
+/* answered, and nothing singled out: the one case with a sentence of its own */
+function archTied(){return archSelfOn()&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
+var ARCH_TIED='Your answers do not single out one archetype.';
+
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
+ Object.assign(module.exports,{archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
   archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
 
@@ -104445,11 +104478,11 @@ function sumStoryParts(r){
    +'<span class="s-blk">'+sumUn('life path')+' '+sumUn('path:'+e.lp)
    +(num?' Your full name carries an expression of <b>'+num.expression+'</b>, and numerology claims that '
      +'one '+esc(numSays('expression',num.expression))+'. '+sumUn('expression'):'')+'</span>'
-   +'<span class="s-blk">What is actually running is '+rootB(rootNow)+', through '+archB(arch)+'. '
+   +'<span class="s-blk">What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch):'')+'. '+(arch?'':ARCH_TIED+' ')
    /* the running root is said once. When it is the born root, this same
       paragraph has just said what it means, three lines up, and saying it
       again was the 14 to 18 words Sofia and Angela read twice */
-   +sumUn('running')+' '+(elRoot===rootNow?'':sumUn(rootNow.toLowerCase())+' ')+sumUn('archetype:'+arch.toLowerCase())+' '
+   +sumUn('running')+' '+(elRoot===rootNow?'':sumUn(rootNow.toLowerCase())+' ')+(arch?sumUn('archetype:'+arch.toLowerCase()):'')+' '
    +(!elRoot?''
     :elRoot===rootNow
      /* A CAUSE IS NOT A READING. The blueprint says one thing and the field
@@ -104461,8 +104494,8 @@ function sumStoryParts(r){
  }else{
   p.push('There is no birth data on file, so the spiritual layer is not in this reading. '
    +'Date, time and place would put it in. What is running now is '+rootB(rootNow)
-   +', through '+archB(arch)+'. '+sumUn('running')+' '+sumUn(rootNow.toLowerCase())+' '
-   +sumUn('archetype:'+arch.toLowerCase()));}
+   +(arch?', through '+archB(arch)+'. ':'. '+ARCH_TIED+' ')+sumUn('running')+' '+sumUn(rootNow.toLowerCase())+' '
+   +(arch?sumUn('archetype:'+arch.toLowerCase()):''));}
 
  /* TWO. the psychological into the body. */
  if(held.length){
@@ -106229,7 +106262,7 @@ function anaArchCard(r,nm){
     put Pleaser at the heart while the body map drew it at the root and the
     sacral. sabSeats (engine/core.js) reads them off SAB_LIB. */
  var sbs=a18?sabSeats(a18[1]):[];
- var h=anaHead('Archetype',nm,(ai===r.pi?'primary, how the soul expresses':'not your primary'));
+ var h=anaHead('Archetype',nm,(ai===r.pi?'primary, how the soul expresses':ARCH[r.pi]?'not your primary':'no single primary'));
  h+='<p class="ad-p">'+esc((ARCH[ai]||{}).v||'')+'. <b>'
   /* how fully it is expressed, ruled 16 October; the lean against the
      strongest still orders the archetypes and is printed nowhere */
@@ -109672,9 +109705,9 @@ function avsPsycho(r){
  var rootNow=(DOMAINS[S.doms[0]]||{}).r||'', arch=(ARCH[r.pi]||{}).nm||'';
  var B=sumBirth(), C=B.sp?converge(B.p.nm,r,B.sp):null, e=C?C.e:null;
  var elRoot=e&&ELEM2ROOT[e.sunEl]||'';
- var s='What is actually running is '+rootB(rootNow)+', through '+archB(arch)+'.';
+ var s='What is actually running is '+rootB(rootNow)+(arch?', through '+archB(arch)+'.':'. '+ARCH_TIED);
  var un=function(t,c){var u=unpackOf(t,c); return u?' '+esc(u):'';};
- s+=un('running')+un(rootNow.toLowerCase())+un('archetype:'+arch.toLowerCase());
+ s+=un('running')+un(rootNow.toLowerCase())+(arch?un('archetype:'+arch.toLowerCase()):'');
  if(elRoot)s+=' The blueprint says '+rootB(elRoot)+'. '+(elRoot===rootNow?'Those agree.':'These differ.');
  return s;}
 
@@ -109743,6 +109776,7 @@ function avdyP1(r){
   if(elRoot)run+=elRoot===rootNow?', and the blueprint agrees.':', while the blueprint says '+avdyBold(elRoot)+', so these differ.';
   else run+='.';
   slots.push({pri:1,req:1,v:[run]});}
+ else if(rootNow&&archTied())slots.push({pri:1,req:1,v:['What is running now is '+avdyBold(rootNow)+'. '+ARCH_TIED]});
  var soul=(pu.soul||[]).slice(0,3), ego=(pu.ego||[]).slice(0,3);
  if(soul.length&&ego.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(avdyJoin(ego.slice(0,2)))+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for, and '+esc(ego[0])+' as what the ego asks for.','You named '+esc(avdyJoin(soul))+' as what you are here for.']});
  else if(soul.length)slots.push({pri:2,v:['You named '+esc(avdyJoin(soul))+' as what you are here for.']});
@@ -111076,7 +111110,9 @@ function avCqChals(){
  if(taken.length)return {facts:{challenges:taken},say:'Taken on: '+hubJoin(taken)+'. '+(done.length?'Done today: '+hubJoin(done)+'.':'None done today.')};
  var sug=all.slice(0,3).map(function(c){return c.nm;});
  if(!sug.length)return {facts:null,say:'No challenge is set up yet.'};
- return {facts:null,say:'You have taken on no challenge yet. Suggested: '+hubJoin(sug)+'.'};}
+ /* the first of one list, the same for everybody, so it is not called
+    suggested: a suggestion has a reason from this record behind it */
+ return {facts:null,say:'You have taken on no challenge yet. The first ones are '+hubJoin(sug)+'.'};}
 function avCqRelease(seat){
  var b=BANDS.filter(function(x){return x.toLowerCase().replace('3rd','third')===seat;})[0];
  var at='the '+(seat==='solar'?'solar plexus':seat);
@@ -123761,7 +123797,7 @@ function hubMorning(){
 /* a pick nobody made is not theirs (sumTalkStack says why) */
 function hubArchetype(){
  var a=sumStackRead(true).arcs;
- return {say:a.length?sumArcSay(a):'Your archetype is not set yet.',facts:a.length?{archetypes:a}:null};}
+ return {say:a.length?sumArcSay(a):archTied()?ARCH_TIED:'Your archetype is not set yet.',facts:a.length?{archetypes:a}:null};}
 function hubChanged(){
  var res=null; try{res=dlyLive(CURP,Date.now(),computeSeen());}catch(e){res=null;}
  var st=(res&&res.st)||[];
@@ -134319,7 +134355,7 @@ function runDomDrill(d){insDoor('dom',d&&d.nm);rdShell(domReadHtml(d));}
 function runArchDrill(a){
  if(!a)return;
  insDoor('arch',a.nm);
- var j=ARCH.indexOf(a), r=compute(), at=(S.arcs||[]).indexOf(j);
+ var j=ARCH.indexOf(a), r=compute(), at=archMine().indexOf(j);
  /* THE SENTENCE WAS ON FILE AND NOT PRINTED. ARCH carries two lines for each
     of the twelve, v, the four words the Knowledge row shows under the name,
     and d, the sentence that says what the archetype does. This printed v
@@ -135259,8 +135295,8 @@ function runSpDrill(kind,val){
   means=[unpackOf('life path'),unpackOf('path:'+val),(+val===11||+val===22||+val===33)?unpackOf('master number'):''];
   var archNow=(ARCH[r.pi]||{}).nm||'';
   extra='This path points to <b>'+(LP2ARCH[+val]?unp(LP2ARCH[+val].toLowerCase(),LP2ARCH[+val],'archetype'):'unmapped')
-   +'</b>. Your first '+unp('archetype')+' is <b>'+(archNow?unp(archNow.toLowerCase(),archNow,'archetype'):'')
-   +'</b>. '+(LP2ARCH[+val]===archNow?'Those agree.':'Those do not agree.');
+   +'</b>. '+(!archNow?ARCH_TIED:'Your first '+unp('archetype')+' is <b>'+unp(archNow.toLowerCase(),archNow,'archetype')
+   +'</b>. '+(LP2ARCH[+val]===archNow?'Those agree.':'Those do not agree.'));
  } else if(kind==='hd'){
   t='Design type'; runs=HD_RUNS[val]||''; sub='type';
   means=[unpackOf('design'),/^\d\/\d$/.test(String(val))?unpackOf('profile'):''];
@@ -135326,9 +135362,9 @@ function runNumDrill(k){
  if(k==='expression'&&N.debt)
   h+='<p class="ad-p">Karmic debt '+N.debt+'. '+esc(NUM_DEBT_SAYS[N.debt])+'</p>';
  if(k==='lifePath'&&typeof LP2ARCH!=='undefined')
-  h+='<p class="ad-p">This path reads <b>'+esc(LP2ARCH[v]||'unmapped')+'</b>. Your first '
-   +'archetype is <b>'+esc(archNow)+'</b>. '
-   +(LP2ARCH[v]===archNow?'They agree.':'They do not.')+'</p>';
+  h+='<p class="ad-p">This path reads <b>'+esc(LP2ARCH[v]||'unmapped')+'</b>. '
+   +(archNow?'Your first archetype is <b>'+esc(archNow)+'</b>. '
+   +(LP2ARCH[v]===archNow?'They agree.':'They do not.'):ARCH_TIED)+'</p>';
  h+='<div class="pm-eye">Every name</div><div class="ad-rows">'
   +N.each.map(function(x){
    return '<div class="ad-r static"><span class="ad-k">'+esc(x.nm)+'</span>'
@@ -138224,14 +138260,14 @@ function capD(){
   b.addEventListener('mouseenter',function(){$('capA').innerHTML='<b>'+a.nm+'</b>, '+a.v;});
   b.addEventListener('mouseleave',capA);
   b.addEventListener('click',function(e){if(notYours('change the archetype'))return;
-   var k=S.arcs.indexOf(i);
+   archPickFrom(); var k=S.arcs.indexOf(i);
    if(e.shiftKey){if(k>=0){if(S.arcs.length>1)S.arcs.splice(k,1);}else S.arcs.push(i);}
    else if(pair[1]==='a1'){S.arcs=[i].concat(S.arcs.filter(function(x){return x!==i;}).slice(0,3));}
-   else {S.arcs=[S.arcs[0]].concat([i]).concat(S.arcs.slice(1).filter(function(x){return x!==i;}).slice(0,2));}
+   else {S.arcs=S.arcs.slice(0,1).concat([i]).concat(S.arcs.slice(1).filter(function(x){return x!==i;}).slice(0,2));}
    buildSoul();S.pin=null;syncSoul();saveYou();render();
    railPick(b,'arch');});
   $(pair[0]).appendChild(b);});});
-function capA(){$('capA').innerHTML=S.arcs.map(function(i){
+function capA(){$('capA').innerHTML=archMine().map(function(i){
  return '<b>'+ARCH[i].nm+'</b>';}).join(' + ');}
 /* ============================================================
    THE RAGGED TAIL IN THE LEFT RAIL, AND WHAT IT WAS COSTING.
@@ -138328,15 +138364,16 @@ function fitGrids(){
  if(typeof requestAnimationFrame==='function')
   requestAnimationFrame(function(){requestAnimationFrame(fitGrids);});})();
 function syncSoul(){
+ var mine=archMine();
  $('doms').querySelectorAll('.ib').forEach(function(x,j){
   x.setAttribute('aria-pressed',j===S.doms[0]);
   if(S.doms.indexOf(j)>0)x.dataset.r='2';else delete x.dataset.r;});
  $('ar1').querySelectorAll('.ib').forEach(function(b,i){
-  b.setAttribute('aria-pressed',i===S.arcs[0]);
-  if(S.arcs.indexOf(i)>0)b.dataset.r='2';else delete b.dataset.r;});
+  b.setAttribute('aria-pressed',i===mine[0]);
+  if(mine.indexOf(i)>0)b.dataset.r='2';else delete b.dataset.r;});
  $('ar2').querySelectorAll('.ib').forEach(function(b,i){
   b.setAttribute('aria-pressed',false);
-  if(S.arcs.indexOf(i)>=1)b.dataset.r='2';else delete b.dataset.r;});
+  if(mine.indexOf(i)>=1)b.dataset.r='2';else delete b.dataset.r;});
  var lit=rootsLit(), nlit=0;
  $('roots').querySelectorAll('button').forEach(function(b){
   var on=S.roots.indexOf(b.dataset.r)>=0;
@@ -149858,7 +149895,7 @@ function rlSumPaint(r,onSum,AX){
  var dm=document.getElementById('doms');
  if(dm)[].forEach.call(dm.children,function(b,i){mark(b,(S.doms||[]).indexOf(i)<0);});
  var a1=document.getElementById('ar1');
- if(a1)[].forEach.call(a1.children,function(b,i){mark(b,(S.arcs||[]).indexOf(i)<0);});
+ if(a1)[].forEach.call(a1.children,function(b,i){mark(b,archMine().indexOf(i)<0);});
  var ro=document.getElementById('roots');
  if(ro){var lit=onSum?rootsLit():{}, born=onSum?rlBornRoot():'';
   [].forEach.call(ro.children,function(b){var rn=b.dataset.r; if(!rn)return;
@@ -149869,7 +149906,7 @@ function rlSumPaint(r,onSum,AX){
  var ca=document.getElementById('capA');
  if(!ca)return;
  if(!onSum){if(typeof capA==='function')capA(); return;}
- ca.innerHTML=(S.arcs||[]).map(function(i){var A=ARCH[i]; if(!A)return '';
+ ca.innerHTML=archMine().map(function(i){var A=ARCH[i]; if(!A)return '';
   var f=AX&&AX[i]!=null?fmtPct('archetype',AX[i]):'';
   return '<span class="rl-lit"><b>'+esc(A.nm)+'</b>'+(f&&f!==PCT_DASH?' <i class="rl-fig">'+esc(f)+'</i>':'')+'</span>';})
   .filter(Boolean).join('');}
@@ -150005,6 +150042,7 @@ function awC(kind,i){
 function awOpen(){return !!(typeof OPENSEC==='object'&&OPENSEC.left&&OPENSEC.left.soul);}
 function awRow(kind,label,idx){
  var nm=idx.map(function(i){var D=kind==='dom'?DOMAINS[i]:ARCH[i]; return D?D.nm:'';}).filter(Boolean);
+ if(!nm.length&&kind!=='dom')nm=['No single one'];
  var say=kind==='dom'?idx.map(function(i){return DOMAINS[i]&&DOMAINS[i].nm+' under '+DOMAINS[i].r;}).filter(Boolean).join(', ')
   :nm.join(' and ');
  var open=awOpen();
@@ -150015,7 +150053,7 @@ function awRow(kind,label,idx){
   +'<span class="aw-t">'+esc(nm.join(kind==='dom'?', ':' + '))+'</span></button>';}
 function awSum(){
  var el=document.getElementById('awsum'); if(!el)return;
- var d=(S.doms||[]).slice(0,3), a=(S.arcs||[]).slice(0,3);
+ var d=(S.doms||[]).slice(0,3), a=archMine().slice(0,3);
  el.innerHTML=awRow('dom','Domain',d)+awRow('arch','Archetype',a);
  el.querySelectorAll('.aw-r').forEach(function(b){b.onclick=function(){
   var sec=document.querySelector('.lsec[data-sec=soul]'); if(!sec)return;
@@ -155470,8 +155508,8 @@ function sumStackHtml(r){
  /* THE TWO ARCHETYPES, the only bars that fill. The figure is how fully each
     is expressed and the colour is its seat's. */
  [['First archetype',0],['Second archetype',1]].forEach(function(x){
-  var i=(S.arcs||[])[x[1]], A=ARCH[i];
-  if(!A){rows.push(ssBar(x[0],ssSvg(glyphPath(ARCH[0].ic)),SS_DASH,unpackOf('archetype')||'An archetype is a kind of character.','not chosen')); return;}
+  var i=archMine()[x[1]], A=ARCH[i];
+  if(!A){rows.push(ssBar(x[0],ssSvg(glyphPath(ARCH[0].ic)),SS_DASH,unpackOf('archetype')||'An archetype is a kind of character.',archSelfOn()?'no single one':'not chosen')); return;}
   var ax=AX&&AX[i]!=null?AX[i]:null, f=ax!=null?fmtPct('archetype',ax):'';
   var shown=f&&f!==PCT_DASH?f:'';
   rows.push(ssBar(x[0],ssSvg(glyphPath(A.ic)),esc(A.nm)+(shown?'<i class="ss-f">'+esc(shown)+'</i>':''),
@@ -155567,18 +155605,20 @@ function sumTalkOpening(r){
    worked example's stack was written for it. */
 function sumStackRead(chosen){
  var p=PEOPLE[S.who]||PEOPLE[0], sp=spiritual(p.nm)||spiritualOf(bornAsBirth(CURP));
- var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=S.arcs||[];
- var domSet=ex||String(S.doms||[])!=='0', arcSet=ex||!!(CURP&&CURP.archSeed)||String(ar)!=='0,1';
+ var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=archMine(), pick=S.arcs||[];
+ var domSet=ex||String(S.doms||[])!=='0', arcSet=ex||!!(CURP&&CURP.archSeed)||String(pick)!=='0,1';
  var roots=domSet?ssRoots(sp):(sp&&sp.root?[sp.root]:[]).concat((S.roots||[]).filter(function(x){return !sp||x!==sp.root;}));
  return {roots:roots,
   doms:(domSet?S.doms||[]:[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;}),
   arcs:arcSet&&ARCH[ar[0]]?[ARCH[ar[0]].nm].concat(ARCH[ar[1]]?[ARCH[ar[1]].nm]:[]):[]};}
+/* the answers were given and tie: said, never settled by the order of a list */
 function sumArcSay(a){return 'Your first archetype is '+a[0]+(a[1]?', and your second is '+a[1]:'')+'.';}
 function sumTalkStack(chosen){
  var k=sumStackRead(chosen), out=[];
  if(k.roots.length)out.push('Your root is '+stkSayList(k.roots)+'.');
  if(k.doms.length)out.push('Your domain is '+stkSayList(k.doms)+'.');
  if(k.arcs.length)out.push(sumArcSay(k.arcs));
+ else if(archTied())out.push(ARCH_TIED);
  return out.length?out.join(' '):'Nothing in your stack is chosen yet.';}
 /* WHAT WAS HEARD, against a closed set, checked in this order. Pure given the
    page's reading, so a gate can put a table of sentences through it. */
@@ -156032,6 +156072,7 @@ function hitPress(h,e){
   else S.doms=[h.j];
   buildSoul();syncSoul();saveYou();said();render();return;}
  if(h.k==='arch'){if(notYours('change the archetype')){said();return;}
+  archPickFrom();
   if(e.shiftKey){var k2=S.arcs.indexOf(h.j);
    if(k2>=0){if(S.arcs.length>1)S.arcs.splice(k2,1);}else S.arcs.push(h.j);}
   else S.arcs=[h.j].concat(S.arcs.filter(function(z){return z!==h.j;}).slice(0,3));
@@ -157815,5 +157856,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012668962"></div>
+<div id="eof" hidden data-len="012672011"></div>
 </body></html>
