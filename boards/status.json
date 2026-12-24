@@ -97,7 +97,7 @@
       {"n": "Totals page, last 28 days", "s": "try", "p": "Server 1dd122fc, on the support page. Nobody has opened it yet"},
       {"n": "A first baseline", "s": "open", "p": "Needs two weeks of real use after 4 January"}
     ]},
-    {"name": "CQ, the approved design", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Finish the ones being built, then you try the nine live ones", "who": "team", "items": [
+    {"name": "CQ, the approved design", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Finish the ones being built, then you try the ten live ones", "who": "team", "items": [
       {"n": "Your notes are true, two people never mix", "s": "try", "p": "d90480ff9"},
       {"n": "CQ takes an exam before every publish", "s": "done", "p": "9f1e4c36a, green on every publish since"},
       {"n": "CQ knows what it did", "s": "try", "p": "0cc7afa05"},
@@ -111,7 +111,7 @@
       {"n": "The release loop, it asks how it is now", "s": "try", "p": "a61e68208, live. Its tests are unproven on a busy machine"},
       {"n": "Ritual by voice", "s": "open"},
       {"n": "CQ understands body words", "s": "doing", "p": "Any body part you name, misspelled or not. On a side copy"},
-      {"n": "The model spots a story, kept on your yes", "s": "doing", "p": "You said yes 24 December. Server half 0cd9f1c8, the app half is being built"},
+      {"n": "The model spots a story, kept on your yes", "s": "try", "p": "53fb3e609 and server 0cd9f1c8. Tested with a stand in model only"},
       {"n": "One picture of you that all of CQ reads", "s": "open", "p": "Designed 24 December. Told, counted and guessed are kept apart"}
     ]},
     {"name": "Threads and the pluck", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Put the pluck live, then the thread mark", "who": "team", "items": [
@@ -150,7 +150,7 @@
       {"n": "Haze round the Journal dial comes off", "s": "open", "p": "You asked 24 December"},
       {"n": "The six reading icons", "s": "open", "p": "First sheet turned down 22 December, no new sheet yet"},
       {"n": "The CQ mark", "s": "open", "p": "Asked 22 December"},
-      {"n": "A faster intro film", "s": "doing", "p": "You said put it live, 24 December. It is being joined to the ring fix"},
+      {"n": "A faster intro film", "s": "try", "p": "74f7e007b and 1ea4006b9, you said put it live 24 December"},
       {"n": "The harmonizer holds one steady tone", "s": "try", "p": "54dbfa56c and 5c24dcd10, with a setting for speakers"}
     ]},
     {"name": "Promised before 4 January", "status": "building", "alpha": true, "since": "2026-12-20", "next": "Put the Story page setup live, then switch on the story re-read", "who": "team", "items": [

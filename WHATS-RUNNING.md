@@ -8,9 +8,9 @@ This is the newest note. Where an older note below disagrees, this one wins. The
 
 The alpha is the first version real testers use. It opens Monday 4 January 2027. CQ is the voice you talk to in the app. "Done" means built and proven by a test or by you using it. "To try" means it is live and nobody has tried it yet, so it is not counted as done.
 
-**Where the alpha stands: 42 of 148 items done, 28 percent. Counting what is live and still to try, 76 of 148, 51 percent.** It was 41 of 133, 30 percent, and 48 percent. More is live, and the list grew by the work asked for today, so the done percent went down.
+**Where the alpha stands: 42 of 148 items done, 28 percent. Counting what is live and still to try, 78 of 148, 52 percent.** It was 41 of 133, 30 percent, and 48 percent. More is live, and the list grew by the work asked for today, so the done percent went down.
 
-**What landed since this afternoon, all live by a green publish (`874b20539`) unless it says so**
+**What landed since this afternoon, live by a green publish (`874b20539`), except the last four before "Not proven", which go live with this note**
 
 - The CQ ring stands while the app loads (`1a342f3c4`). Before, on a slow connection with no reading, it never came. Measured in Chrome only. Safari, Firefox and a real Mac are open.
 - The release loop: CQ offers the release after a yes, the receipt names its story (`dd31c7ed4`), a finished release rests its thread and a later day asks how it is now (`a61e68208`).
@@ -20,6 +20,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 - CQ hears through ElevenLabs (`958eea3a3`), live by a green publish (`4124b0a1b`), tried on a made up voice only.
 - The second way to understand a request in odd words (`22ff708b2`), in the same publish as this note, tested with a stand in model only.
 - Three Avatar page fixes (`fe531c771`) and the harmonizer's one steady tone (`54dbfa56c`), nobody has tried them yet.
+- The model may point out one story for your yes (`53fb3e609`) and the faster intro film (`74f7e007b`), nobody has tried them yet.
 - Not proven: delete by voice had two failed checks (137 passed, 2 failed) on its last run after the merge, on a busy machine, and has not been run again.
 
 **Problems, first because they can hurt the alpha**
@@ -31,7 +32,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 
 **Fixed 24 December on the Avatar page:** an answer changed after the quiz now stays changed when the page is opened again, and a save that fails says so; the Refine CQ screen no longer prints over its ring; and what to do today stands whole at the foot of the reading, with an arrow while there is more to read. Held by `tests/avkeep.js`. **Still open there:** on a phone the Avatar reading breaks into four thin, cut columns. The cause is in the page style file the design thread holds, and the one line fix is written out for them.
 
-**Building now, none of it live:** the three talk fixes, the pluck (`pluck-w1`), stories named in your own words and a saved talk that can be released (`sniff-fix-gates`), the model spotting a story (server half live), Today written from your whole record (server half live), setup from the Story page's Avatar and Ritual buttons, body words with fuzzy matching, the resize fix, the faster intro film (design thread), three MVP lines, a walk of the tester path and a baseline of how CQ talks.
+**Building now, none of it live:** the three talk fixes, the pluck (`pluck-w1`), stories named in your own words and a saved talk that can be released (`sniff-fix-gates`), Today written from your whole record (server half live), setup from the Story page's Avatar and Ritual buttons, body words with fuzzy matching, the resize fix, three MVP lines, a walk of the tester path and a baseline of how CQ talks.
 
 **CQ's reply model.** You approved one real exam run. It could not start: the build machine was too busy to open the page, 0 of 58 calls were made. It is to be run again. Without the model, 26 of 34 plain asks are answered at once, and 3 more with a stand in model.
 
