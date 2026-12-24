@@ -19,7 +19,7 @@
      B2  the Story ground is white: twelve points outside the face, every channel 250 or
          more and the spread between channels 3 or less (no purple, no beige)
      B3  #stage::before is display none on Snow Story and the stage border is --f-hair
-     B4  the Journal's Full view still mounts the cloud in #stjr (a guard on its other user)
+     B4  the Journal's Full view carries no cloud either (24 December; it mounted one in #stjr until then)
      B5  the fog is the reading's own: SrcFace.fog() reports the CQ and DQ computeSeen()
          holds, for Sofia, Tomas and Rosa
      B6  the fog is the Field's renderer: EnvFX.draw again at the same size, its ground
@@ -50,6 +50,11 @@
          it sits inside the disc, and no reading means no gold on its ring
      B18 the centre is the seven seats in one: a seed of life of seven circles and the ring
          that holds them, brighter on its own lines than on the same circles turned half a step
+
+     B23 no cloud anywhere (24 December): on the Journal and on Story, at 1920x1080 and 390x844, at rest and 400 ms
+         after a line of story text lands, no #unicloud is in the page and the cloud has drawn no frame
+     B24 and the page is white (every channel 250 or more) at 24 points just outside the dial's rim, same pages,
+         sizes and moments
 
      B20 the nebula is inside the disc and nowhere else (22 December: "Do not have it bleed out
          into the white"): it is on for Sofia, Tomas and Rosa, it has form and is not a flat
@@ -262,17 +267,46 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     errs.push(...p.errs); await p.cx.close();
   });
 
-  /* ---------- B4: the Journal keeps the cloud ---------- */
+  /* ---------- B4: no cloud on the Journal ---------- */
   if (want('B4')) for (const [W, H] of SIZES) await S('B4', async () => {
     const T = W + 'x' + H + ': ';
     g('B4 · the Journal at ' + W + 'x' + H);
     const p = await open(browser, W, H);
     await p.evaluate(() => setTab(TAB.REFLECT)); await p.waitForTimeout(1500);
     const s = await p.evaluate(() => { const e = document.getElementById('unicloud'); return { full: document.body.classList.contains('st-full'), mounted: UniCloud.debug().mounted, parent: e && e.parentNode && e.parentNode.id }; });
-    ok(s.full && s.mounted === true && s.parent === 'stjr', 'B4: ' + T + 'the Journal Full view mounts the cloud in #stjr, ' + JSON.stringify(s));
+    /* CHANGED 24 December, owner ruling: no cloud on the Journal */
+    ok(s.full && s.mounted === false && !s.parent, 'B4: ' + T + 'the Journal Full view mounts no cloud, ' + JSON.stringify(s));
     await p.evaluate(() => { STV.dash = false; setTab(TAB.STORY); }); await p.waitForTimeout(900);
     const t = await p.evaluate(() => ({ mounted: UniCloud.debug().mounted, el: !!document.getElementById('unicloud') }));
     ok(t.mounted === false && !t.el, 'B4: ' + T + 'and it unmounts on the way back to the Story hero, ' + JSON.stringify(t));
+    errs.push(...p.errs); await p.cx.close();
+  });
+
+  /* ---------- B23, B24: no cloud, and white outside the rim ---------- */
+  if (want('B23') || want('B24')) for (const [W, H] of [[1920, 1080], [390, 844]]) for (const page of ['Journal', 'Story']) await S('B23 B24', async () => {
+    const T = W + 'x' + H + ' ' + page + ': ';
+    g('B23, B24 · ' + page + ' at ' + W + 'x' + H);
+    /* the person's own record, which takes a typed line (an example refuses one) */
+    const p = await open(browser, W, H, { who: null });
+    await p.evaluate(pg => { if (pg === 'Journal') setTab(TAB.REFLECT); else { STV.dash = false; setTab(TAB.STORY); } render(); }, page);
+    await p.waitForTimeout(2500);
+    const look = async when => {
+      const s = await p.evaluate(() => { const f = document.getElementById('srcface').getBoundingClientRect(), rm = SrcFace.rim(), d = UniCloud.debug();
+        const cx = f.left + f.width / 2, cy = f.top + f.height / 2, r = (rm.on ? rm.r2 : rm.rf) + 5, pts = [];
+        for (let i = 0; i < 24; i++) { const a = (i + .5) / 24 * Math.PI * 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+        return { el: !!document.getElementById('unicloud'), mounted: d.mounted, frames: d.frames, full: document.body.classList.contains('st-full'), pts: pts.filter(q => q[0] >= 0 && q[1] >= 0 && q[0] < innerWidth && q[1] < innerHeight) }; });
+      if (want('B23')) ok(s.full === (page === 'Journal') && !s.el && s.mounted === false && s.frames === 0, 'B23: ' + T + when + ', no #unicloud, not mounted, no frame drawn, ' + JSON.stringify({ el: s.el, mounted: s.mounted, frames: s.frames, full: s.full }));
+      if (want('B24')) { await p.mouse.move(2, H - 2); const px = await pixelsAt(p, s.pts);
+        const lo = Math.min(...px.map(v => Math.min(...v)));
+        ok(s.pts.length === 24 && lo >= 250, 'B24: ' + T + when + ', white at ' + s.pts.length + ' points just outside the rim, lowest channel ' + lo + ', ' + JSON.stringify(px.map((v, i) => [i, v]).filter(x => Math.min(...x[1]) < 250).slice(0, 4))); }
+    };
+    await look('at rest');
+    const landed = await p.evaluate(pg => { const t = 'My boss shouted at me in the meeting and I am so afraid and angry and ashamed.';
+      if (pg === 'Journal') return j3AddLine(t);
+      ST_TEXT = t; ST_PARSED = parseStory(t); UniCloud.onStoryText(t); SrcFace.read(t); return true; }, page);
+    await p.waitForTimeout(400);
+    ok(landed === true, 'B23: ' + T + 'the line of story text landed');
+    await look('400 ms after a line lands');
     errs.push(...p.errs); await p.cx.close();
   });
 

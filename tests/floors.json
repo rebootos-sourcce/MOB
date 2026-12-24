@@ -338,7 +338,8 @@
     "Raised 21 December: alpha-journey 63 to 68, read off CI on 6059fe8, 68 passed, 0 failed.",
     "Raised 21 December: lightmenu 5780 to 6084, read off CI on #407 (6084 passed): the header and rail work adds checks.",
     "Raised 21 December: navpour 90 to 110 and bodyrail 190 to 194 on the combined pages branch, read off green runs on this tree (navpour 110 passed, 0 failed; bodyrail 194 passed, 0 failed). Nothing was lowered and nothing was let off.",
-    "Raised 21 December, night fix B and C, each read off a green local run on this tree and nothing lowered: copy 175 to 189, nocaption 38 to 42, sync 29 to 33, onboarding2 244 to 261 and layer-observatory 45 to 50 (50 passed, 0 failed, with chain.js built again from the engine)."
+    "Raised 21 December, night fix B and C, each read off a green local run on this tree and nothing lowered: copy 175 to 189, nocaption 38 to 42, sync 29 to 33, onboarding2 244 to 261 and layer-observatory 45 to 50 (50 passed, 0 failed, with chain.js built again from the engine).",
+  "Raised 24 December: storycq 119 to 139, talkheard 29 to 30 and cloudperf 14 to 22. Owner, typed: \"you'll still see that there's still some of that purple haze around the ring. I don't want that anymore. Let's remove that.\" The new checks (storycq B23 and B24, the ruled-state sections in cloudperf and talkheard) were red on trunk. Nothing was lowered and nothing was let off."
   ],
   "expected_red_max": {
     "golden": 156,
@@ -356,7 +357,7 @@
     "trunksmoke": 45,
     "snowonly": 35,
     "bootslim": 29,
-    "cloudperf": 14,
+    "cloudperf": 22,
     "bootlazy": 18,
     "collide": 699,
     "funnel": 338,
@@ -415,7 +416,7 @@
     "phone390": 49,
     "bodyrail": 267,
     "bodyglow": 101,
-    "storycq": 119,
+    "storycq": 139,
     "journal3": 84,
     "journalmarks": 66,
     "storydelete": 40,
@@ -515,7 +516,7 @@
     "chordfunc": 22,
     "sync": 33,
     "voicesayback": 35,
-    "talkheard": 29,
+    "talkheard": 30,
     "talkturn": 17,
     "talkover": 38,
     "talklag": 34,
