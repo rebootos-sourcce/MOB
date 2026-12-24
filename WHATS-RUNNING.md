@@ -13,7 +13,7 @@ The package is in `docs/design/avatar/gate0/`. Read `TEAM-THOUGHTS.md` there fir
 - **Before 4 January, faults only:** two tabs join days, points and plans; ties name nobody; "You could start with" for "Suggested"; a guessed body place stays home; a no keeps nothing. Two finished side copies, `setup-in-the-talk` and `day-reading-model`, still sit on one machine and need pushing.
 - **New fault, made to happen in a script:** a second open tab also wipes an intention and a plan, and says saved.
 - **Already mended:** the four Quick Release tests (`47f4d1cdd`), all green. The daytime publish does not run them, which is why nobody was told they broke.
-- **After 4 January:** everything a person would see, in the order in file 13, on its own held card, "Avatar and quests, what people will see".
+- **After 4 January:** everything a person would see, in the order in file 13, on its own held card, "Avatar and quests, what shows later".
 
 ## What remains, 24 December, evening, for the 4 January alpha
 
