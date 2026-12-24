@@ -210,6 +210,27 @@ ok(JSON.stringify(hubIntent('run a quick release and tell me my DQ', {})) === '{
 ['what is CQ', 'what is a DQ', 'what is an archetype', 'what is the lowest law', 'what is my CQ worth', 'how am I doing this'].forEach(t =>
   ok(hubIntent(t, {}) === null, 'a word asked about, or a longer sentence, is not a request for the figure: "' + t + '"'));
 
+g('what the exam still missed, 24 December');
+all('sun', ["what's my sun sign", 'what is my star sign', 'tell me my sun sign', 'what sign am I']);
+all('stack', ['who am I', "what's my stack", 'tell me my stack']);
+all('morning', ['read my morning', 'read me my morning summary', 'give me my morning summary', 'show me my daily summary', "what's my daily summary"]);
+all('heaviest', ['what is my main pattern', "what's my main pattern right now"]);
+all('setnum', ['set my anger to 3', 'set my CQ to 90', 'change my shame to seven', 'put my fear at 2']);
+all('remind', ['remind me at 8', 'remind me to breathe at 9 pm', 'remind me tomorrow morning', 'set an alarm for 7', 'set a reminder for monday', 'remind me every day']);
+['who am I without him', 'who am I to judge', 'who am I kidding', 'what sign am I giving him', 'my sun sign made her laugh', 'give me my morning back', 'read my morning texts and cried',
+ 'set my hopes to zero', 'put my name at 3', 'put my kids to bed at 8', 'turn my life up to ten', 'remind me of my father', 'remind me to never trust him', 'remind me at the end that I loved her',
+ 'set my alarm for the morning after he left', 'remind me why I stay', 'he always has to remind me at dinner'].forEach(t => ok(hubIntent(t, {}) === null, 'stays a story: "' + t + '" got ' + JSON.stringify(hubIntent(t, {}))));
+
+g('what the reply model may name');
+const NETS = E.cqNets();
+ok(NETS.length > 20 && NETS.length <= 48 && NETS.every(x => /^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$/.test(x.name)) && new Set(NETS.map(x => x.name)).size === NETS.length, NETS.length + ' clean names, inside what the server keeps');
+ok(!NETS.some(x => x.intent === 'del' || /delete|erase|remove/.test(x.name)), 'a delete can not be named');
+ok(NETS.every(x => E.cqAsk(x.intent).ask.kind !== 'job' || /\?$/.test(x.offer)), 'every job is a question first');
+ok(NETS.filter(x => /^open-/.test(x.name)).every(x => E.hubPageOf(x.arg) && x.offer), 'every page is a question first, and is a page');
+E.cqPlug({ id: 'delete', asks: [{ name: 'del', kind: 'job', net: 'delete-story', offer: 'Delete it?', words: [] }] }); E.cqPlug({ id: 'testcard', asks: [{ name: 'testjob', kind: 'job', net: 'no-question', words: [] }] });
+ok(!E.cqNets().some(x => x.name === 'delete-story' || x.name === 'no-question'), 'not even when a card asks for it, and a job with no question is left out');
+ok(hubIntent('no thanks', { staged: true }).intent === 'decline' && hubIntent('no thank you', { staged: true }).intent === 'decline' && hubIntent('no thanks', {}) === null, 'no thanks is a no while something waits');
+
 g('every page in TABDEF and TABEXTRA, read off the tables');
 const PAGES = E.TABDEF.concat(Object.keys(E.TABEXTRA).map(k => E.TABEXTRA[k]));
 PAGES.forEach(T => ['open ' + T.nm, 'show me the ' + T.nm + ' page', 'take me to my ' + T.nm + ' page'].forEach(t => {

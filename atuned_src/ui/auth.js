@@ -1670,7 +1670,11 @@ function authTalkState(){
    briefReady:b.brief===true||(typeof b.briefMax==='number'&&b.briefMax>=SRC_BRIEF_MAX)||(typeof b.briefRevision==='string'&&!!b.briefRevision),
    /* and one that knows a guess from a fact names this revision, 24 December.
       Any other is sent the notes with the guesses left out. */
-   briefGroups:b.briefRevision===SRC_BRIEF_REVISION};
+   briefGroups:b.briefRevision===SRC_BRIEF_REVISION,
+   /* the reply may name what the person asked for, 24 December (CQ design D2).
+      Only a server that says so is sent the names. */
+   wantsReady:b.wantsRevision===SRC_TALK_WANTS_REVISION,
+   catchReady:b.catchRevision===CATCH_REVISION};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
@@ -1711,7 +1715,7 @@ function authTalk(text,kind,abortSignal,provider,brief){
    recovery-1. The answer's own claims fields are handed back whole as raw, and
    srcClaimsVerdict (engine/qcheck.js) is the one place that reads them, so
    there is not a second, looser check of the same envelope here. */
-function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk,brief){
+function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk,brief,abilities,more){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
@@ -1726,6 +1730,11 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* the person brief, 22 December: one string, built fresh this turn by
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
+ /* the same words, read for one heavy thing in them (engine/catch.js), 24
+    December. Nothing more is sent: this asks for a field back. */
+ if(more&&more.catching)b.catchRevision=CATCH_REVISION;
+ /* the names of what CQ can do, never anything about the person */
+ if(Array.isArray(abilities)&&abilities.length)b.abilities=abilities;
  if(revision&&claims)Object.assign(b,claims);
  return authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
@@ -1739,7 +1748,7 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
      typeof j.text!=='string'||!j.text.trim()||j.text.length>600))
    return {ok:false,status:r.status,code:'invalid_schema'};
   if(r.ok&&j&&j.version===2&&j.identityVersion===SRC_IDENTITY.version&&typeof j.text==='string'&&(!revision||j.conversationRevision===revision))
-   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision,raw:j};
+   return {ok:true, line:j.text, left:typeof j.left==='number'?j.left:null, act:j.act,version:2,conversationRevision:j.conversationRevision,wants:j.wants,raw:j};
   /* reason is the server's own word for why a claims reply was refused
      ('undeclared', 'unscoped'), which this dropped, so the Talk test panel
      (ui/talktest.js) printed a 502 with nothing to say which gate it was.
