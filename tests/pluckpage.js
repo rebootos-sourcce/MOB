@@ -109,6 +109,10 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await open('pg'); await turn('my dad did his usual thing');
     await p.evaluate(() => { window.OWNED = avOwn; avOwn = () => false; }); const a = await turn('he goes quiet');
     ok(await p.evaluate(() => { avOwn = OWNED; return !ROWS().some(x => x.p === 'his usual thing'); }) && a, 'a worked example keeps nothing');
+    /* a drop it to the pluck is about the pluck, and the thread they were on stays (24 December) */
+    await open('pi'); await p.evaluate(() => { thrRecord(CURP.id, [{ id: 'old1', p: 'the boss thing' }], { now: Date.now(), own: true }); SRC_THR.pin = { id: 'old1', p: 'the boss thing', t: Date.now() }; });
+    const w = await turn('my dad did his usual thing'), d = await turn('drop it');
+    ok(w.pl === 'his usual thing' && d.rows.some(x => x.id === 'old1') && !d.rows.some(x => x.p === 'his usual thing'), '"drop it" said to a pluck leaves the older thread alone: ' + JSON.stringify([w.pl, d.rows]));
     await open('ph'); await turn('my dad did his usual thing');
     await p.evaluate(() => { SRC_CHAT = []; ST_TEXT = ''; srcFresh(); });
     ok(await p.evaluate(() => SRC_PLUCK.row === null && !SRC_PLUCK.st), 'a new talk starts with nothing plucked');
