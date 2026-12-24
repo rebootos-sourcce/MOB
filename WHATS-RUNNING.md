@@ -8,9 +8,9 @@ This is the newest note. Where an older note below disagrees, this one wins. The
 
 The alpha is the first version real testers use. It opens Monday 4 January 2027. CQ is the voice you talk to in the app. "Done" means built and proven by a test or by you using it. "To try" means it is live and nobody has tried it yet, so it is not counted as done.
 
-**Where the alpha stands: 42 of 148 items done, 28 percent. Counting what is live and still to try, 72 of 148, 48 percent.** It was 41 of 133, 30 percent, and 48 percent. More is live, and the list grew by the work asked for today, so the done percent went down.
+**Where the alpha stands: 42 of 148 items done, 28 percent. Counting what is live and still to try, 78 of 148, 52 percent.** It was 41 of 133, 30 percent, and 48 percent. More is live, and the list grew by the work asked for today, so the done percent went down.
 
-**What landed since this afternoon, all live by a green publish (`874b20539`) unless it says so**
+**What landed since this afternoon, live by a green publish (`874b20539`), except the last four before "Not proven", which go live with this note**
 
 - The CQ ring stands while the app loads (`1a342f3c4`). Before, on a slow connection with no reading, it never came. Measured in Chrome only. Safari, Firefox and a real Mac are open.
 - The release loop: CQ offers the release after a yes, the receipt names its story (`dd31c7ed4`), a finished release rests its thread and a later day asks how it is now (`a61e68208`).
@@ -19,6 +19,8 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 - Counts of what people do (`d1d5e3d56`, server `1dd122fc`). A safety count was refused on purpose until the beta.
 - CQ hears through ElevenLabs (`958eea3a3`), live by a green publish (`4124b0a1b`), tried on a made up voice only.
 - The second way to understand a request in odd words (`22ff708b2`), in the same publish as this note, tested with a stand in model only.
+- Three Avatar page fixes (`fe531c771`) and the harmonizer's one steady tone (`54dbfa56c`), nobody has tried them yet.
+- The model may point out one story for your yes (`53fb3e609`) and the faster intro film (`74f7e007b`), nobody has tried them yet.
 - Not proven: delete by voice had two failed checks (137 passed, 2 failed) on its last run after the merge, on a busy machine, and has not been run again.
 
 **Problems, first because they can hurt the alpha**
@@ -30,7 +32,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 
 **Fixed 24 December on the Avatar page:** an answer changed after the quiz now stays changed when the page is opened again, and a save that fails says so; the Refine CQ screen no longer prints over its ring; and what to do today stands whole at the foot of the reading, with an arrow while there is more to read. Held by `tests/avkeep.js`. **Still open there:** on a phone the Avatar reading breaks into four thin, cut columns. The cause is in the page style file the design thread holds, and the one line fix is written out for them.
 
-**Building now, none of it live:** the three talk fixes, the pluck (`pluck-w1`), stories named in your own words and a saved talk that can be released (`sniff-fix-gates`), the model spotting a story (server half live), Today written from your whole record (server half live), three Avatar page fixes, setup from the Story page's Avatar and Ritual buttons, body words with fuzzy matching, the resize fix, the harmonizer tone, the faster intro film (design thread), three MVP lines, a walk of the tester path and a baseline of how CQ talks.
+**Building now, none of it live:** the three talk fixes, the pluck (`pluck-w1`), stories named in your own words and a saved talk that can be released (`sniff-fix-gates`), Today written from your whole record (server half live), setup from the Story page's Avatar and Ritual buttons, body words with fuzzy matching, the resize fix, three MVP lines, a walk of the tester path and a baseline of how CQ talks.
 
 **CQ's reply model.** You approved one real exam run. It could not start: the build machine was too busy to open the page, 0 of 58 calls were made. It is to be run again. Without the model, 26 of 34 plain asks are answered at once, and 3 more with a stand in model.
 
@@ -72,11 +74,12 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 - Pushed with this note: step 6, the notes are in three groups, a guess may only be asked about, and a reading you turned down is never sent again. The server half is merged (Reboot-OS #177).
 - Live: step 7, keep the talk when asked (`a41843d41`). "That's all" is caught by step 8 only.
 - Live: talking over CQ (`7a247df01`), not yet tried by hand on a real phone or Mac.
-- Pushed with this note: a thread is kept only once you answer CQ's question about it. What CQ only heard is forgotten when the talk ends.
-- Pushed with this note: a thread also keeps how you said it, the role such as boss, and which story it came from. Never a name, a guessed feeling or a score, and your saved record does not change.
+- Pushed with this note: CQ's writer may point out one heavy thing you said, in your exact words (your ruling, "Let the model read"; server half merged, Reboot-OS #183). The app checks it and drops it if the words are not yours. When you say you are done, CQ asks once: Keep this? A yes keeps your story, a no forgets it. Not known yet: how well the real writer listens. Only a real talk, or a test run you approve, can show that.
 - Live by a green publish (`874b20539`), not yet read on the site by eye: step 9, close the loop. After a yes to "Does that fit?" CQ asks "Release it?" once. The talk is saved before the run, and the receipt names it. A finished release closes the thread it was on. A later day asks once how the released thing is now. A release stopped early now says so on its receipt.
 - Clients no longer opens by name while Practitioner mode is off (`addf797ad`).
-- Live: three thread faults (`735534ef3`). One offer a day by your own clock (it could come back minutes later, any time from 8 in the morning to 4 in the afternoon in Oakland), two stories about one person stay two, and a no rests that one thread for seven days while "drop it" drops it until you raise it.
+- Live: three thread faults. One offer a day by your own clock (it could come back minutes later, any time from 8 in the morning to 4 in the afternoon in Oakland), two stories about one person stay two, and a no rests that one thread for seven days while "drop it" drops it until you raise it.
+- Pushed: a thread is kept only once you answer CQ's question about it. What CQ only heard is forgotten when the talk ends.
+- Pushed: a thread also keeps how you said it, the role such as boss, and which story it came from. Never a name, a guessed feeling or a score, and your saved record does not change.
 - Pushed with this note: step 8, the second way to understand. When your words fit nothing CQ knows, the reply may name what you asked for: the page's own number answers, and a job is one short question that does nothing without your yes. The server half is merged (Reboot-OS #178). Of 34 plain asks, 26 are answered at once and 3 more this way, with a stand in model. How often the real one names it right is not measured.
 - PROBLEM, not fixed: seven test files are run by no job, so the full test run on main is red by name (`nobar`, `nozero`, `pcmstream`, `pulse-probe`, `pulse-probe-fixture`, `talkowner`, `voicecache`), and `tests/journalmarks.js` stops with an error at a dose of 100. Neither blocks a publish.
 

@@ -128,6 +128,7 @@ engine/cqflow.js
 engine/hubintent.js
 engine/hubdel.js
 engine/threads.js
+engine/catch.js
 engine/data/funnelquiz.js
 ui/component.js
 ui/sound.js
@@ -169,6 +170,7 @@ ui/relwrite.js
 ui/ritual.js
 ui/hub.js
 ui/hubdel.js
+ui/catchui.js
 ui/accountability.js
 ui/ritstage.js
 ui/ritcal.js
@@ -191,6 +193,9 @@ ui/letgopacks.js
 ui/record.js
 ui/games.js
 ui/panels.js
+ui/introaudio.js
+ui/introfilm.js
+ui/intro.js
 ui/navpour.js
 ui/keep.js
 ui/auth.js
