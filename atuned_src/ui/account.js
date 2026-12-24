@@ -616,7 +616,7 @@ function accPrivacy(){
    +'do a ritual or finish a challenge level, it sends one word for which step, at most once a day, '
    +'and nothing that says who. A sign in sends your email and password and '
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
-   +'through our server to OpenAI, which writes her reply, with your name taken out '
+   +'through our server to OpenAI, which writes her reply and may point out one heavy thing you said, with your name taken out '
    +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
    +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. While you talk with SeaQ, the sound of your voice goes through our server to ElevenLabs, which turns it into text. We do not keep it. Your browser\'s own speech service may hear it too. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
