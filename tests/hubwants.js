@@ -116,16 +116,16 @@ const MODEL = 'Sure, I have that right here for you.';
     await fresh(); const was0 = await record(); await turn(null, 'none'); await fresh(); const was = await record();
     ok(was === was0, 'an ordinary turn leaves the record as this test reads it: ' + differ(was0, was));
     let r = await turn('can we clear this fast somehow', 'quick-release', 'Done, I ran it for you.');
-    ok(r.shown === 'Want a quick release?' && r.armed === 'offer', 'one short question, and the claim is gone: ' + r.shown);
+    ok(r.shown === 'Want a quick release?' && r.armed === 'ask', 'one short question, and the claim is gone: ' + r.shown);
     let y = await hub('yes'); ok(y.hit && /How many lines/.test(y.line) && y.armed === 'count', 'the yes only opens the same questions as before: ' + y.line);
     y = await hub('25'); ok(/Start\?$/.test(y.line) && y.armed === 'qr', 'and nothing runs until Start? is answered: ' + y.line);
     y = await hub('no'); ok(y.line === 'Okay. Nothing has started.', 'a no there ends it: ' + y.line);
     await fresh(); { const w = await record(); ok(w === was, 'and nothing was written: ' + differ(was, w)); }
     await turn('I am so angry at my brother', 'none'); r = await turn('okay so get it out of me', 'quick-release'); y = await hub('25');
-    ok(r.armed === 'offer' && /^That's .*anger.*up to 25 lines\. Start\?$/.test(y.line) && y.armed === 'qr', 'it is about the feeling just named, and a size is a yes to the offer and still not to Start: ' + y.line); await hub('no'); await fresh();
-    r = await turn(null, 'quick-release'); y = await hub('no thanks'); ok(r.armed === 'offer' && y.hit && y.line === 'Okay.' && !y.armed, 'a no to the offer: ' + y.line);
+    ok(r.armed === 'ask' && /^That's .*anger.*up to 25 lines\.(?: I'll keep your story first\.)? Start\?$/.test(y.line) && y.armed === 'qr', 'it is about the feeling just named, and a size is a yes to the offer and still not to Start: ' + y.line); await hub('no'); await fresh();
+    r = await turn(null, 'quick-release'); y = await hub('no thanks'); ok(r.armed === 'ask' && y.hit && y.line === 'Okay.' && !y.armed, 'a no to the offer: ' + y.line);
     r = await turn(null, 'quick-release'); ok(r.shown === MODEL && r.armed === null && (r.body.abilities || []).length > 5 && r.body.abilities.indexOf('quick-release') < 0, 'it is not offered again in that talk: ' + r.shown);
-    await fresh(); r = await turn(null, 'quick-release'); ok(r.armed === 'offer', 'a new talk may offer it');
+    await fresh(); r = await turn(null, 'quick-release'); ok(r.armed === 'ask', 'a new talk may offer it');
     r = await turn('actually I was thinking about my sister today', 'none'); y = await hub('yes'); ok(r.armed === null && !y.hit, 'a yes two turns later starts nothing');
     r = await turn(null, 'new-affirmation', 'I added one to your ritual.'); y = await hub('yes'); ok(r.shown === 'Want a new affirmation?' && y.armed === 'aff', 'an affirmation is composed on the yes and still asks: ' + y.line);
     y = await hub('no'); r = await turn(null, 'open-settings'); ok(r.shown === 'Open Settings?' && r.tab !== await p.evaluate(() => TAB.SETTINGS), 'a page is asked about and does not move: ' + r.shown);
@@ -138,10 +138,10 @@ const MODEL = 'Sure, I have that right here for you.';
     await fresh(); const was = await record(), bad = [];
     for (const x of kinds) { const r = await turn(null, x.name, 'Done, I saved it and started it for you.');
       const now = await record(); if (now !== was) bad.push(x.name + ' wrote ' + differ(was, now)); if (!r.went) bad.push(x.name + ' never asked');
-      if (x.offer ? r.shown !== x.offer || r.armed !== 'offer' : !r.shown || /^Done/.test(r.shown) || r.armed) bad.push(x.name + ' said ' + r.shown);
+      if (x.offer ? r.shown !== x.offer || r.armed !== 'ask' : !r.shown || /^Done/.test(r.shown) || r.armed) bad.push(x.name + ' said ' + r.shown);
       if (x.offer && await p.evaluate(() => S.tab !== TABREAL(TAB.STORY) || RUN.open || !!HUB.story)) bad.push(x.name + ' moved something'); }
     ok(kinds.length > 10 && !bad.length, kinds.length + ' names, nothing written, nothing started: ' + bad.join(' | '));
-    ok(await p.evaluate(() => !document.querySelector('#hubcard') || !HUB.armed || HUB.armed.kind === 'offer'), 'only an offer is ever waiting');
+    ok(await p.evaluate(() => !document.querySelector('#hubcard') || !HUB.armed || HUB.armed.kind === 'ask'), 'only an offer is ever waiting');
   }
 
   g('IGNORED · used as today');
