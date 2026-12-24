@@ -17,6 +17,8 @@
    BG11 the pain map is gone: no Pain row, nothing paints
    BG12 the row reads Channels, never Nadis, and both strands are drawn at full colour over the glow
    BG13 every node on the near side reads over its surroundings: the ring is far brighter and more saturated than round it
+   BG14 no node's circle touches a seat's or another node's, front and back, and each takes its own press
+   BG15 the glow is the lowest layer: it is drawn before every line and every circle
 
    The five states are set by hand HERE, in the gate, to draw each look. The product never sets one. */
 const {chromium}=require('playwright');
@@ -125,21 +127,64 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      return {c:(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]))*a, v:Math.max(d[i],d[i+1],d[i+2])*a};};
    const med=a=>a.slice().sort((p,q)=>p-q)[a.length>>1];
    const seats=bmFlowCol(), out=[];
-   BMG.places.forEach(p=>{ if(!bmSolidOn(p,0)||seats.some(s=>Math.hypot(p.x-50,p.y-s.y)<BMSEATR+1.1))return;
-     const c=bmW2S(bmPlaceX(p,0),p.y), r=bmMarkR(p), ringC=[], ringV=[], rndC=[], rndV=[];
+   /* CHANGED 22 December, owner ruling: no node sits under a seat now, so none is excused, and each is read where it is drawn */
+   /* a phone keeps the true points, so there alone the ones a seat covers are still excused */
+   BMG.places.forEach(p=>{ if(!bmSolidOn(p,0)||(BM.phone&&seats.some(s=>Math.hypot(p.x-50,p.y-s.y)<BMSEATR+1.1)))return;
+     const w=typeof bmAt==='function'?bmAt(p,0):[bmPlaceX(p,0),p.y], c=bmW2S(w[0],w[1]), r=typeof bmNodeR==='function'&&BMLAY.on&&p.sm?bmNodeR(p):bmMarkR(p), ringC=[], ringV=[], rndC=[], rndV=[];
      for(let k=0;k<24;k++){const t=k/24*Math.PI*2, co=Math.cos(t), si=Math.sin(t); let mc=0,mv=0;
        for(let q=r-1;q<=r+3;q+=.5){const s=at(c[0]+co*q,c[1]+si*q);mc=Math.max(mc,s.c);mv=Math.max(mv,s.v);}
-       ringC.push(mc);ringV.push(mv); const s=at(c[0]+co*(r+7),c[1]+si*(r+7));rndC.push(s.c);rndV.push(s.v);}
+       ringC.push(mc);ringV.push(mv);
+       /* the surroundings are the figure, not the node or the seat next door */
+       const ex=c[0]+co*(r+7), ey=c[1]+si*(r+7);
+       if(!BM.phone&&BMG.places.some(q=>{if(q===p||typeof bmAt!=='function')return false;const u=bmAt(q,0),t=bmW2S(u[0],u[1]);return Math.hypot(ex-t[0],ey-t[1])<bmNodeOut(q);})||(!BM.phone&&seats.some(s=>{const t=bmW2S(50,s.y);return Math.hypot(ex-t[0],ey-t[1])<BMSEATR*BM.pan[0].cam.z+3;})))continue;
+       const s=at(ex,ey);rndC.push(s.c);rndV.push(s.v);}
      out.push({x:+p.x.toFixed(1),y:+p.y.toFixed(1),dc:Math.round(med(ringC)-med(rndC)),dv:Math.round(med(ringV)-med(rndV))});});
    return out;});
   const weak=px.filter(n=>n.dc<60||n.dv<80);
-  ok(px.length>30&&weak.length===0,'BG13: '+tag+'every near side node clear of a seat reads over its surroundings, '+weak.length+' weak of '+px.length+' '+JSON.stringify(weak.slice(0,4)));
+  ok(px.length>30&&weak.length===0,'BG13: '+tag+'every near side node reads over its surroundings, '+weak.length+' weak of '+px.length+' '+JSON.stringify(weak.slice(0,4)));
   const ch=await pg.evaluate(async()=>{bmOvToggle('nadi');await new Promise(q=>setTimeout(q,500));
    const d=BM.ctx.getImageData(0,0,BM.cv.width,BM.cv.height).data;let ida=0,pin=0;
    for(let i=0;i<d.length;i+=4){if(d[i+3]<240)continue;const r=d[i],g=d[i+1],b=d[i+2];
      if(b>235&&r<80&&g>160&&g<215)ida++; if(r>235&&g>105&&g<155&&b<70)pin++;}
    bmOvToggle('nadi');return {ida,pin,z:+BM.pan[0].cam.z.toFixed(1)};});
   ok(ch.ida>(W<700?100:300)&&ch.pin>(W<700?100:300),'BG12: '+tag+'both strands at full colour over the glow, '+JSON.stringify(ch));
+  ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));
+  await ctx.close();}
+ /* BG14 and BG15, owner ruling 22 December: "I don't want those circles hidden. Put the glow behind the circles." */
+ for(const [W,H] of [[1920,1080],[1920,960],[1600,1000]]){
+  const tag=W+'x'+H+': ';
+  const {ctx,pg,errs}=await open(W,H,'reduce');
+  await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>/Sofia/.test(x.nm)));setTab(TAB.ENERGY);});
+  await pg.waitForTimeout(1500);
+  for(const face of ['front','back']){
+   await pg.evaluate(f=>bmSetFace(f),face); await pg.mouse.move(2,2); await pg.waitForTimeout(900);
+   const r=await pg.evaluate(()=>{
+    const v=BM.face==='back'?1:0, z=BM.pan[0].cam.z, cv=BM.cv.getBoundingClientRect(), L=bmFlowCol();
+    const N=BMG.places.map(p=>{const w=typeof bmAt==='function'?bmAt(p,v):[bmPlaceX(p,v),p.y], s=bmW2S(w[0]+bmVX(v),w[1]);
+      return {p,x:s[0],y:s[1],o:typeof bmNodeOut==='function'?bmNodeOut(p):bmMarkR(p)+1.2+1.8};});
+    /* each seat as drawn: its ring, the shut ring of a blocked one, and the state mark at its foot */
+    const C=[];L.forEach(m=>{const s=bmW2S(50+bmVX(v),m.y), sh=BMGLOW[bmGlowKey(m.pass)].sh;
+      C.push({x:s[0],y:s[1],r:BMSEATR*z+sh+1});
+      if(bmGlowKey(m.pass)!=='open')C.push({x:s[0],y:s[1]+BMSEATR*z+bmMarkRad()*.56,r:bmMarkRad()+1.7});});
+    let onSeat=0,onNode=0,off=0,press=0;const bad=[];
+    N.forEach((a,i)=>{
+     if(C.some(c=>Math.hypot(a.x-c.x,a.y-c.y)<c.r+a.o-.5)){onSeat++;bad.push(['seat',+a.p.x.toFixed(1),+a.p.y.toFixed(1)]);}
+     if(N.some((b,j)=>j!==i&&Math.hypot(a.x-b.x,a.y-b.y)<a.o+b.o-.5)){onNode++;bad.push(['node',+a.p.x.toFixed(1),+a.p.y.toFixed(1)]);}
+     if(!bmIn(BMG,v,bmS2W(a.x,a.y,0)[0]-bmVX(v),bmS2W(a.x,a.y,0)[1]))off++;
+     const top=document.elementFromPoint(cv.left+a.x,cv.top+a.y), pick=bmPick(a.x,a.y);
+     if((top&&top.closest('.bm-sp'))||pick.place!==a.p)press++;});
+    return {n:N.length,onSeat,onNode,off,press,bad:bad.slice(0,4),far:Math.round(Math.max(...N.map(a=>{const t=bmW2S(bmPlaceX(a.p,v)+bmVX(v),a.p.y);return Math.hypot(a.x-t[0],a.y-t[1]);})))};});
+   ok(r.n>100&&r.onSeat===0,'BG14: '+tag+face+', no node is under a seat circle, '+r.onSeat+' of '+r.n+' are '+JSON.stringify(r.bad));
+   ok(r.onNode===0,'BG14: '+tag+face+', no node is on another node, '+r.onNode+' of '+r.n+' are '+JSON.stringify(r.bad));
+   ok(r.press===0,'BG14: '+tag+face+', a press on each node takes that node, '+r.press+' of '+r.n+' do not');
+   ok(r.off===0&&r.far<=56,'BG14: '+tag+face+', each node is on the body and near its true place, '+r.off+' off it, the farthest '+r.far+' px');}
+  const order=await pg.evaluate(async()=>{const seq=[], names=['bmHalo','bmThread','bmDrawNadi','bmDrawMer','bmDrawAddr','bmDrawSeats'], was={};
+   if(!BM.ov.on.nadi)bmOvToggle('nadi'); if(!BM.ov.on.mer)bmOvToggle('mer');
+   await new Promise(q=>setTimeout(q,500));
+   names.forEach(n=>{was[n]=window[n];window[n]=function(){seq.push(n);return was[n].apply(this,arguments);};});
+   BM.dirty=true; bmDraw(0.016); names.forEach(n=>{window[n]=was[n];}); return seq;});
+  const lastGlow=order.lastIndexOf('bmHalo'), first=Math.min(...['bmThread','bmDrawNadi','bmDrawMer','bmDrawAddr','bmDrawSeats'].map(n=>order.indexOf(n)));
+  ok(order.indexOf('bmHalo')===0&&first>lastGlow,'BG15: '+tag+'every glow is down before any line or circle, '+JSON.stringify(order));
   ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));
   await ctx.close();}
  /* motion */

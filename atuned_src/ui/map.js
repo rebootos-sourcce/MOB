@@ -1762,7 +1762,7 @@ var BMCH={sig:'',sd:0.85,maxA:.5};
 function bmChargeRebuild(){
  var G=BMG, sig=[], i;
  G.places.forEach(function(p){var ch=0;p.ids.forEach(function(id){var q=BY[id].sq||0;if(q>ch)ch=q;});sig.push(ch.toFixed(2));});
- sig=sig.join(',');
+ sig=BMLAY.key+':'+sig.join(',');
  if(sig===BMCH.sig)return; BMCH.sig=sig;
  var sd=BMCH.sd*BMF, R=Math.ceil(sd*2.6), two=2*sd*sd;
  [0,1].forEach(function(v){
@@ -1771,7 +1771,7 @@ function bmChargeRebuild(){
    if(!bmSolidOn(p,v))return;
    var ch=0,seat=null;p.ids.forEach(function(id){var q=BY[id].sq||0;if(q>=ch){ch=q;seat=BY[id].b;}});
    if(ch<0.05)return;
-   var cx=(bmPlaceX(p,v)-BMXA)/BMU*BMF, cy=(p.y-BMYA)/BMU*BMF, si=G.cpal.indexOf(seat);
+   var at=bmAt(p,v), cx=(at[0]-BMXA)/BMU*BMF, cy=(at[1]-BMYA)/BMU*BMF, si=G.cpal.indexOf(seat);
    if(si<0){G.cpal.push(seat);si=G.cpal.length-1;}
    for(var y=Math.max(0,Math.floor(cy-R));y<=Math.min(BMFH-1,Math.ceil(cy+R));y++)
     for(var x=Math.max(0,Math.floor(cx-R));x<=Math.min(BMFW-1,Math.ceil(cx+R));x++){
@@ -2230,7 +2230,9 @@ function bmCable(s,v,t){
  var c=s.views[v],P=c.pts,out=[],nodeQ=[0],L=0;if(P.length<2)return null;
  var slack=Math.pow(1-s.T/10,1.3), hover=(BM.hoverSab===s.nm||!!(BM.conn&&BM.conn.sab[s.nm]));
  var amp=(bmCalm()?0:0.10*Math.pow(s.T/10,1.5)*(hover?3.2:1)), w=BMTAU*(0.9+2.2*Math.sqrt(s.T/10));
- for(var i=1;i<P.length;i++){var a=P[i-1],b=P[i],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+ /* each end where its node is drawn (bmAt) */
+ var at=P.map(function(q){var w=bmAt(q.p,v);return {x:w[0],y:w[1],ghost:q.ghost};});
+ for(var i=1;i<at.length;i++){var a=at[i-1],b=at[i],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
   /* an arc says link, a line on the spine says nerve, and a saboteur is not a
      nerve, so each cable takes its own arc, alternating sides by lane */
   var side=(s.lane%2)?-1:1, sag=len*0.20*slack, bow=side*Math.min(8,len*(0.12+0.06*(s.lane>>1))+0.6);
@@ -2366,7 +2368,7 @@ function bmDrawHubs(g,vs){
   var a=(C.on&&!held)?.22:1, col=bmSeatC({cx:'Solar',hy:'Sacral',sup:'Root'}[h.k]), side=h.x<50?1:-1;
   var hx=h.at[v].x+bmVX(v), hy=h.at[v].y;
   bmTf(g);g.lineCap='round';
-  h.pl.forEach(function(p){var ghost=!bmSolidOn(p,v), x=bmPlaceX(p,v)+bmVX(v), y=p.y;
+  h.pl.forEach(function(p){var ghost=!bmSolidOn(p,v), at=bmAt(p,v), x=at[0]+bmVX(v), y=at[1];
    var dx=x-hx,dy=y-hy,len=Math.hypot(dx,dy)||1,bow=Math.min(6,len*.25)*side;
    g.beginPath();g.moveTo(hx,hy);g.quadraticCurveTo((hx+x)/2-dy/len*bow,(hy+y)/2+dx/len*bow,x,y);
    if(ghost)g.setLineDash([3*px,3.5*px]);
@@ -2651,6 +2653,7 @@ function bmFitPaint(){
  var t=f.toFixed(1)+'\u00d7'; if(e.getAttribute('data-z')===t)return; e.setAttribute('data-z',t);
  e.querySelector('.bm-fitv').textContent=t; e.setAttribute('aria-label','Whole body, zoom '+f.toFixed(1)+' times');}
 function bmDraw(dt){
+ bmNodeLayout();
  /* Nodes and Charge are one key now: the charge's heat is the Nodes key while Flow is off, because Flow's glow is
     brightest where a point is open and the heat where it is full, and two glows would say opposite things */
  if(BM.bar)BM.ov.on.heat=(BM.ov.on.addr&&!BM.ov.on.flow)?1:0;
@@ -2671,6 +2674,8 @@ function bmDraw(dt){
   if(BM.ov.on.heat)vs.forEach(function(v){
    bmTf(g);g.save();g.clip(G.body[v]);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
    g.drawImage(G.cheat[v],BMXA+bmVX(v),BMYA,BMCOLS*BMU,BMROWS*BMU);g.restore();});
+  /* THE GLOW IS THE LOWEST LAYER, owner ruling 22 December: every circle and every line is drawn over it */
+  bmDrawGlow(g);
   bmTf(g);
   /* regions: the pointed one and the open ones, clipped to him */
   var sel=bmSelAll();
@@ -2756,6 +2761,79 @@ function bmDrawSabs(g,vs,dl,dt){
     bmStroke(g,P,cc-h,cc+h,w+4.5*px,bmRgba(s.col,.13*env*(a/.85)));
     bmStroke(g,P,cc-h*.55,cc+h*.55,w+.9*px,bmRgba(bmMix(s.col,[255,255,255],.5),.95*env*Math.min(1,a*1.6)));});});});}
 function bmMarkR(p){return 3.2+0.55*Math.min(p.ids.length,6);}
+/* NO NODE UNDER A SEAT AND NO NODE ON A NODE, owner ruling 22 December: "I don't want those circles hidden. Put the
+   glow behind the circles." A place whose true point falls under one of the seven seats, or on another place, is drawn
+   beside it on the body; its ring, its click and the lines that reach it all go there. The places start on their true
+   points and push each other and the seats apart until nothing overlaps, pulled back toward home as they go. Worked
+   out once for the fitted whole body, in the figure's own units, so zooming in only widens the gaps. A place above the
+   collar takes a smaller ring, because thirty six of them share the head with two seats. A phone, or a window so short
+   that the seats' 44 px targets fill the figure, keeps the true points. */
+var BMLAY={key:'',on:false}, BMHEADY=19;
+function bmNodeR(p){return !BMLAY.on?bmMarkR(p)+1.2:p.sm?BMLAY.head:(bmMarkR(p)+1.2)*BMLAY.body;}
+/* how far a node's drawn circle reaches from its centre, screen px: its charge arc when small, its keyline when not */
+function bmNodeOut(p){return bmNodeR(p)+(p.sm&&BMLAY.on?1.1:1.8);}
+/* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
+function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
+/* what a node stays off, screen px at zoom z: [x, y, ring, reach]. The ring is the seat as drawn (its shut ring when
+   blocked) and the state mark at its foot; reach is how near a node's centre may come, past the seat's round 44 px button and the browser's pixel snap */
+function bmSeatKeep(z){var out=[], L=BM.r&&!BM.r.unread&&bmFlowCol(), m=bmMarkRad();
+ PMBANDS.forEach(function(b){var s=L&&L.filter(function(q){return q.b===b.b;})[0], on=s&&BM.ov.on.flow, x=50*z, y=b.yp*z;
+  out.push([x,y,BMSEATR*z+(on?bmShut(s.pass,true,1):0)+1.4,23.9]);
+  if(on&&bmGlowKey(s.pass)!=='open')out.push([x,y+BMSEATR*z+m*.56,m+1.7,0]);});
+ return out;}
+/* the silhouette at zoom z, as one byte a pixel */
+function bmBodyMask(z){var c=document.createElement('canvas');c.width=Math.ceil(52*z);c.height=Math.ceil(104*z);
+ var g=c.getContext('2d',{willReadFrequently:true});g.setTransform(z,0,0,z,-24*z,0);g.fill(BMG.body[0]);
+ var d=g.getImageData(0,0,c.width,c.height).data, w=c.width, h=c.height;
+ return function(x,y){var i=Math.round(x-24*z), j=Math.round(y); return i>=0&&j>=0&&i<w&&j<h&&d[(j*w+i)*4+3]>127;};}
+function bmNodeLayout(){
+ var z=BM.pan[0].z0, on=!!BM.bar&&!BM.phone&&z>=7, keep=on?bmSeatKeep(z):null;
+ var key=on?z.toFixed(3)+':'+keep.map(function(k){return k[1].toFixed(0)+'.'+k[2].toFixed(0);}).join():'off';
+ if(key===BMLAY.key)return; BMLAY.key=key; BMLAY.on=on;
+ var P=BMG.places;
+ P.forEach(function(p){p.sm=p.y<BMHEADY;p.lay=null;});
+ if(!on)return;
+ var mask=bmBodyMask(z), k=Math.min(1.05,z/8.9);
+ var inside=function(x,y,o){var q=o*.75; return mask(x,y)&&mask(x-q,y)&&mask(x+q,y)&&mask(x,y-q)&&mask(x,y+q);};
+ var relax=function(head,body){
+  BMLAY.head=head; BMLAY.body=body;
+  var N=P.map(function(p,i){var x=p.x*z, y=p.y*z, a=i*2.39996;
+   return {p:p,hx:x,hy:y,x:x+Math.cos(a)*.4,y:y+Math.sin(a)*.4,o:bmNodeOut(p)};});
+  var move=function(n,x,y){
+   if(inside(x,y,n.o)||!inside(n.x,n.y,n.o)){n.x=x;n.y=y;return;}
+   /* at the edge it slides along it */
+   if(inside(x,n.y,n.o))n.x=x; else if(inside(n.x,y,n.o))n.y=y;};
+  var STEPS=600, bad=0;
+  for(var it=0;it<STEPS;it++){
+   var home=it<STEPS*.7?.04*(1-it/(STEPS*.7)):0; bad=0;
+   for(var i=0;i<N.length;i++){var a=N[i];
+    for(var j=i+1;j<N.length;j++){var b=N[j], dx=b.x-a.x, dy=b.y-a.y, min=a.o+b.o+.7;
+     if(dx>min||-dx>min||dy>min||-dy>min)continue;
+     var d=Math.sqrt(dx*dx+dy*dy); if(d>=min)continue;
+     if(min-d>.25)bad++;
+     var ux=d>.01?dx/d:Math.cos(i+j), uy=d>.01?dy/d:Math.sin(i+j), push=(min-d)*.52;
+     move(a,a.x-ux*push,a.y-uy*push); move(b,b.x+ux*push,b.y+uy*push);}}
+   for(var m=0;m<N.length;m++){var n=N[m];
+    if(home)move(n,n.x+(n.hx-n.x)*home,n.y+(n.hy-n.y)*home);
+    for(var s=0;s<keep.length;s++){var c=keep[s], cx=n.x-c[0], cy=n.y-c[1], R=Math.max(c[3],c[2]+n.o+.6), e=Math.sqrt(cx*cx+cy*cy);
+     if(e>=R)continue;
+     if(R-e>.25)bad++;
+     if(e<.01){cx=n.hx<50*z?-1:1;cy=0;e=1;}
+     var tx=c[0]+cx/e*(R+.05), ty=c[1]+cy/e*(R+.05);
+     if(inside(tx,ty,n.o)){n.x=tx;n.y=ty;}
+     else{/* the straight way out leaves the body: round the seat, on the side that stays on it */
+      for(var t=1;t<=32;t++){var an=Math.atan2(cy,cx)+((t+1)>>1)*(t%2?1:-1)*.1, qx=c[0]+Math.cos(an)*(R+.05), qy=c[1]+Math.sin(an)*(R+.05);
+       if(inside(qx,qy,n.o)){n.x=qx;n.y=qy;break;}}}}}
+   if(!bad&&!home)break;}
+  var far=0; N.forEach(function(n){n.p.lay=[n.x/z,n.y/z];far=Math.max(far,Math.hypot(n.x-n.hx,n.y-n.hy));});
+  return {miss:bad,far:far,head:head,body:body};};
+ /* the largest rings that fit: full size first, then smaller until nothing is left overlapping */
+ var tries=[[3.6,1],[3.2,1],[3,.95],[2.8,.9],[2.6,.85],[2.4,.8],[2.2,.75]], best=null, r;
+ for(var i=0;i<tries.length;i++){r=relax(tries[i][0]*k,tries[i][1]*k);
+  if(!best||r.miss<best.miss)best=r;
+  if(!r.miss){best=r;break;}}
+ if(BMLAY.head!==best.head)best=relax(best.head,best.body);
+ BMLAY.miss=best.miss; BMLAY.far=best.far;}
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
    ten. The three readings of question A differ here and nowhere else. */
@@ -2776,7 +2854,7 @@ function bmDrawAddr(g,vs,dl,dt){
      twice a frame, and a closure made for every address each time was an
      allocation the frame had no need of */
   for(var vi=0;vi<vs.length;vi++){var v=vs[vi];
-   var ghost=!bmSolidOn(p,v), x=bmPlaceX(p,v)+bmVX(v), s=bmW2S(x,p.y);
+   var ghost=!bmSolidOn(p,v), at=bmAt(p,v), s=bmW2S(at[0]+bmVX(v),at[1]);
    if(s[0]<Pa.x0-40||s[1]<-40||s[0]>Pa.x0+Pa.w+40||s[1]>BM.H+40)continue;
    var ch=0,seat=null;p.ids.forEach(function(id){var q=BY[id].sq||0;if(q>=ch){ch=q;seat=BY[id].b;}});
    var col=bmSeatC(seat);
@@ -2789,7 +2867,7 @@ function bmDrawAddr(g,vs,dl,dt){
    /* a held pattern's own addresses at full, and every other one back, so
       what it stands on is read off the figure and not hunted for */
    if(C.on)A=mine?(ghost?.45:1):A*.3;
-   var r=(bmMarkR(p)+1.2)*(1+0.18*p.kick)*(BM.amode==='A1'?.6:1), viv=bmVivid(col);
+   var r=bmNodeR(p)*(1+0.18*p.kick)*(BM.amode==='A1'?.6:1), viv=bmVivid(col), sm=p.sm&&BMLAY.on;
    /* A3, the patch. 4 cm, a placeholder until sizes are sourced */
    if(BM.amode==='A3'){g.beginPath();g.arc(s[0],s[1],Math.max(r+2,2*Pa.cam.z/BMCM),0,BMTAU);g.fillStyle=bmRgba(col,.10*A);g.fill();}
    /* past five an address on a line throws the Field's stress fringes, born
@@ -2807,11 +2885,12 @@ function bmDrawAddr(g,vs,dl,dt){
       keyline and core cut it out of the glow, the ring is the seat's colour at full. The weight states are the ones it
       had: a place holding nothing is the hollow ring; one holding charge has the lit centre and the arc, filled to
       its weight out of ten. A place on the far side is fainter and has no keyline. */
-   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+1.6,0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
-   g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);g.strokeStyle=bmRgba(viv,(held?1:.9)*ringA);g.lineWidth=held?2:1.7;g.stroke();
-   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max(1.8,r-2.2),0,BMTAU);g.fillStyle=bmRgba(viv,ringA);g.fill();
-    g.beginPath();g.arc(s[0],s[1],r+.4,-Math.PI/2,-Math.PI/2+BMTAU*ch/10);
-    g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],.7),ringA);g.lineWidth=2.8;g.stroke();}
+   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?1:1.6),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
+   g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);/* a small ring is lightened, so the violets still read against their own seat's glow */
+   g.strokeStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,(held?1:.9)*ringA);g.lineWidth=sm?1.5:held?2:1.7;g.stroke();
+   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max(sm?1.4:1.8,r-(sm?1.6:2.2)),0,BMTAU);g.fillStyle=bmRgba(viv,ringA);g.fill();
+    g.beginPath();g.arc(s[0],s[1],r+(sm?.2:.4),-Math.PI/2,-Math.PI/2+BMTAU*ch/10);
+    g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],.7),ringA);g.lineWidth=sm?1.8:2.8;g.stroke();}
    var sf=sonifyPulse(sonifyAddressKey(p.ids));
    if(sf>0){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.6),.7*sf);g.lineWidth=1.6;g.stroke();}
    if(BM.hoverPlace===p&&v===BM.hoverView){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);
@@ -2939,8 +3018,8 @@ function bmPick(sx,sy){var G=BMG,pi=bmPanAt(sx),w=bmS2W(sx,sy,pi),v=null;
  G.places.forEach(function(p){
   /* what the Addresses circle took off the figure is not there to point at */
   if(!BM.ov.on.addr&&!(C.on&&p.ids.some(function(id){return C.ids[id];})))return;
-  var s=bmW2S(bmPlaceX(p,v)+bmVX(v),p.y),d=Math.hypot(s[0]-sx,s[1]-sy);
-  if(d<Math.max(10,bmMarkR(p)+4)&&d<bd){bd=d;place=p;}});
+  var at=bmAt(p,v),s=bmW2S(at[0]+bmVX(v),at[1]),d=Math.hypot(s[0]-sx,s[1]-sy);
+  if(d<Math.max(10,bmNodeR(p)+4)&&d<bd){bd=d;place=p;}});
  /* a hub is a target of its own, a press the width of its circle */
  var hub=null,hd=BMHUBR+3;
  (BM.hubs||[]).forEach(function(h){var q=h.at[v];if(!q)return;

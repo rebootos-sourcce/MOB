@@ -81,25 +81,29 @@ function bmStateMark(g,x,y,p,px,c){
  g.strokeStyle=bmRgba(bmMix(c,[239,237,232],.62),1);g.stroke(BMMARKP[k]||(BMMARKP[k]=new Path2D(NERVE5GLYPH[k])));g.restore();}
 /* the seats' own heights, read once a frame */
 function bmSeatCol(){return BM.seatCol!==undefined?BM.seatCol:(BM.seatCol=bmFlowCol());}
-/* UNDER everything a person reads: the meridians, the halos and the nadis */
-function bmDrawFlow(g,vs){
+/* THE GLOW, under every line and every circle (owner ruling 22 December) */
+function bmDrawGlow(g){
  if(!BM.bar)return;
  BM.seatCol=undefined;
+ if(!BM.ov.on.flow||!BM.r||BM.r.unread)return;
+ var ox=50+bmVX(BM.face==='back'?1:0), L=bmSeatCol(); bmTf(g);
+ if(L)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){bmHalo(g,ox,m.y,m.pass,bmSeatC(m.b));});}
+/* the lines under the nodes: the meridians, the thread up the spine and the nadis */
+function bmDrawFlow(g,vs){
+ if(!BM.bar)return;
  var ox=50+bmVX(BM.face==='back'?1:0);
  bmTf(g);
  if(BM.ov.on.mer)bmDrawMer(g);
- if(BM.ov.on.flow&&BM.r&&!BM.r.unread){var L=bmSeatCol();
-  if(L)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){bmHalo(g,ox,m.y,m.pass,bmSeatC(m.b));});}
+ if(BM.ov.on.flow&&BM.r&&!BM.r.unread){var L=bmSeatCol(); if(L)bmThread(g,L,ox,1/BM.pa.cam.z);}
  if(BM.ov.on.nadi)bmDrawNadi(g);
  bmTf(g);}
 /* OVER the lines and the addresses, so no line crosses a seat's mark: the
-   thread, the seven rings and, where impaired, their marks */
+   seven rings and, where impaired, their marks */
 function bmDrawSeats(g){
  if(!BM.bar||!BM.r||BM.r.unread)return;
  var L=bmSeatCol(); if(!L)return;
  var ox=50+bmVX(BM.face==='back'?1:0), px=1/BM.pa.cam.z, flow=!!BM.ov.on.flow;
  bmTf(g);
- if(flow)bmThread(g,L,ox,px);
  L.forEach(function(m){
   /* with Flow off the rings stay, at one even look that says nothing */
   var p=flow?m.pass:.55;

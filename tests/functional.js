@@ -759,7 +759,7 @@ console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
   const cp=cab?bmW2S(cab.views[0].samp[Math.floor(cab.views[0].samp.length/2)][0],cab.views[0].samp[Math.floor(cab.views[0].samp.length/2)][1]):null;
   BM.conn=bmConnNow(); out.sabBefore=cp?!!bmPick(cp[0],cp[1]).sab:null;
   tap('sab'); BM.conn=bmConnNow(); out.sabAfter=cp?!!bmPick(cp[0],cp[1]).sab:null; tap('sab');
-  const pl=BMG.places.find(p=>bmSolidOn(p,0)), ps=bmW2S(bmPlaceX(pl,0),pl.y);
+  const pl=BMG.places.find(p=>bmSolidOn(p,0)), ps=bmW2S(...bmAt(pl,0)); /* CHANGED 22 December, owner ruling: a node is pressed where it is drawn */
   out.addrBefore=bmPick(ps[0],ps[1]).place===pl;
   tap('addr'); out.addrAfter=bmPick(ps[0],ps[1]).place===pl; tap('addr');
   out.masksOn=BM.sv.querySelectorAll('[data-bmmask]').length; out.masksWant=MASKS_READ.length;
