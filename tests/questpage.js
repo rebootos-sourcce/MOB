@@ -1,0 +1,192 @@
+#!/usr/bin/env node
+/* ============================================================
+   THE QUEST, ON THE PAGE. 24 December. node tests/questpage.js
+
+   tests/questwire.js proves the engine's joins headless. This one proves the
+   joins a surface makes, each by reading its FAR SIDE: what the browser's
+   store holds after a press, what CQ is handed, what the rail draws after the
+   quiz's own link lands. Real Chromium, real clicks, no engine call standing
+   in for a control.
+
+   CHECKED RED FIRST against trunk before this change: there is no quest door
+   on that page, so the first click finds nothing and the run fails by name.
+
+        NODE_PATH=<playwright> node tests/questpage.js
+        ATUNED_FILE=other.html node tests/questpage.js
+   ============================================================ */
+'use strict';
+const path = require('path');
+const { chromium } = require('playwright');
+const { guardBrowser } = require('./net.js');
+const { FULL_SIGHT, LCOL_SEED } = require('./seed.js');
+const ROOT = path.join(__dirname, '..');
+const APP = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(ROOT, 'source.html'));
+const QUIZ = 'file://' + path.join(ROOT, 'funnel', 'quiz.html');
+let n = 0; const fails = [];
+const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+const g = t => console.log('\n=== ' + t + ' ===');
+const J = JSON.stringify;
+
+async function open(browser, w, h, url) {
+  const cx = await browser.newContext({ viewport: { width: w, height: h } });
+  await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
+  const p = await cx.newPage(); p.cx = cx; p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
+  p.setDefaultTimeout(20000);
+  await p.goto(url || APP + '?dev=1', { waitUntil: 'load' });
+  await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 }).catch(() => {});
+  await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); });
+  return p; }
+/* what the browser's own store holds for the open record, never the page's memory */
+const disk = p => p.evaluate(() => { const L = JSON.parse(localStorage.getItem(PKEY) || '[]'), a = Array.isArray(L) ? L : L.profiles || Object.values(L);
+  const me = a.filter(x => x && x.id === CURP.id)[0]; return me && me.practice && me.practice.quests || null; });
+const acts = q => q ? q.runs.map(r => r.q + ':' + r.steps.map(s => s.act + (s.act === 'did' ? '/' + s.ref.kind : '')).join(',')) : [];
+const card = (p, k) => p.evaluate(k => { const c = document.querySelector('[data-qcard="' + k + '"]'); return c ? c.innerText.replace(/\s+/g, ' ') : null; }, k);
+const press = async (p, k, sel) => { await p.click('[data-qcard="' + k + '"] ' + sel); await p.waitForTimeout(80); };
+const said = p => p.evaluate(() => (document.getElementById('status') || {}).textContent);
+const goQuest = async p => { await p.evaluate(() => { AV.sub = 'becoming'; AV.face = 'story'; setTab(TAB.INTAKE); renderAvatar(); }); await p.click('.qst-door'); await p.waitForSelector('.qst'); };
+const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = null; const took = hubTry(t), L = HUB.log[HUB.log.length - 1]; return { took, line: L ? L.line : '', armed: HUB.armed && HUB.armed.kind, chat: SRC_CHAT.length - was }; }, t);
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
+  guardBrowser(browser);
+  const p = await open(browser, 1600, 1000);
+
+  g('1 · the door, the sample quest, and a level picked before anything is kept');
+  await goQuest(p);
+  const c0 = await card(p, 'main'), s0 = await card(p, 'side');
+  ok(/Sample quest/.test(c0) && /Sample intention/.test(c0) && /Sample level/.test(c0) && /21 days/.test(c0) && /Rebel/.test(c0) && /Negotiator/.test(c0), 'the sample shows its title, intention, days, archetype and pattern, and says sample: ' + c0.slice(0, 120));
+  ok(/Nothing here yet\. One comes after a release/.test(s0), 'the side card is empty and names what puts one there');
+  const lv = await p.evaluate(() => [...document.querySelectorAll('[data-qcard=main] [data-qlv]')].map(b => b.getAttribute('data-tip')));
+  ok(lv.length === 3 && lv.every(t => /minutes a day/.test(t)), 'three levels, each with its preview on hover and tap');
+  await press(p, 'main', '[data-qlv="3"]'); const c3 = await card(p, 'main');
+  ok(/20 minutes a day/.test(c3) && await p.$$eval('[data-qcard=main] .qst-l li', L => L.length) === 4, 'level 3 is previewed with its own practices');
+  ok(await disk(p) === null, 'and nothing is written until a yes');
+  await press(p, 'main', '[data-qlv="1"]');
+  await p.focus('[data-qcard=main] [data-qlv="1"]');
+  ok(await p.evaluate(() => { const r = document.querySelector('.qst').getBoundingClientRect(), a = document.querySelector('[data-qcard=main]').getBoundingClientRect(), b = document.querySelector('[data-qcard=side]').getBoundingClientRect();
+    return Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1 && Math.abs((a.left - r.left) - (r.right - b.right)) < 1; }), 'the two cards are one size and sit evenly');
+
+  g('2 · the yes is kept, and only the yes');
+  await press(p, 'main', '[data-qact=take]');
+  ok(J(acts(await disk(p))) === J(['QU001:offered,accepted,started']) && /It is on/.test(await said(p)), 'the store holds the enrolment, and the page says so after: ' + J(acts(await disk(p))));
+  ok(await p.evaluate(() => !(CURP.practice.chal || []).length && !(CURP.practice.enrol || []).length), 'and it is no challenge row');
+  ok(/Day 1 of 21/.test(await card(p, 'main')), 'day 1 of 21');
+  await press(p, 'main', '[data-qlv="2"]');
+  ok((await disk(p)).runs[0].steps.slice(-1)[0].act === 'level' && (await disk(p)).runs[0].steps.slice(-1)[0].by === 'person' && /10 minutes/.test(await card(p, 'main')), 'the level moves on their press, kept as theirs');
+  ok(await p.$('[data-qact=landed]') === null, 'did it land is not asked while nothing is on the record');
+  const before = await p.evaluate(() => { const r = compute(); return JSON.stringify([r.CQ, r.DQ, progressEvents(CURP, Date.now()), chalPoints(CURP)]); });
+  await press(p, 'main', '[data-qact=did]');
+  ok(/did\/evidence$/.test(acts(await disk(p))[0]) && await p.getAttribute('[data-qcard=main] [data-qact=did]', 'aria-pressed') === 'true', 'a practice they say they did is one record, and shows done');
+  ok(await p.evaluate(() => { const r = compute(); return JSON.stringify([r.CQ, r.DQ, progressEvents(CURP, Date.now()), chalPoints(CURP)]); }) === before, 'it pays no points and moves no CQ');
+  await press(p, 'main', '[data-qact=pause]');
+  ok(/Paused/.test(await card(p, 'main')) && await p.$('[data-qcard=main] [data-qact=did]') === null, 'paused, and nothing is asked today');
+  await press(p, 'main', '[data-qact=resume]');
+  ok(/Did it land\?/.test(await card(p, 'main')), 'did it land is asked of them');
+  await press(p, 'main', '[data-qact=landed][data-qarg="0"]'); await press(p, 'main', '[data-qact=landed][data-qarg="1"]');
+  const la = (await disk(p)).runs[0].steps.slice(-1)[0];
+  ok(la.act === 'lived_yes' && la.by === 'person' && /It landed/.test(await card(p, 'main')), 'and only their yes says it is lived');
+  await press(p, 'main', '[data-qact=why]');
+  ok(/Nothing on your record points here yet/.test(await card(p, 'main')), 'why says the record holds no reason, and gives none');
+  await press(p, 'main', '[data-qact=notme][data-qarg="S01"]');
+  ok((await disk(p)).runs[0].steps.slice(-1)[0].about === 'S01' && !/Negotiator/.test(await card(p, 'main')), 'not me takes it off the quest for good');
+
+  g('3 · the acts of the app are named by the quest');
+  await p.evaluate(() => { ritStartPlan(ritOnceOf({ steps: ['box'], band: '', track: 'x', days: 7, when: '', where: '', tags: [], on: null, tm: null, at: null })); const q = ritPlans()[0]; ritLog(q.id); });
+  ok(/did\/ritual/.test(acts(await disk(p))[0]), 'a ritual marked done: ' + acts(await disk(p))[0]);
+  await p.evaluate(() => { chalMarkRefusal = () => null; ritChalMark('cf:Fear'); });
+  ok(/did\/challenge/.test(acts(await disk(p))[0]), 'a challenge day marked');
+  ok(await p.evaluate(() => questDue(CURP).length) === 0, 'neither of those brings the side quest');
+  await p.evaluate(() => { ST_TEXT = 'I am afraid I will be left. I was furious and ashamed when he laughed at me.'; ST_PARSED = parseStory(ST_TEXT); stCommit(); compute();
+    setTab(TAB.STORY); relPick(relQueueOf(2).map(x => x.i)); RUN.dose = 1; RUN.phase = 'run'; RUN.idx = RUN.plan.length; relCoolDown(); relClose(); });
+  const dr = await disk(p);
+  ok(/did\/release/.test(acts(dr)[0]), 'a release run to its end is named by its own receipt');
+
+  g('4 · the side quest is asked once, and a no is a no');
+  ok(dr.runs.length === 1, 'the offer is on no record before they answer');
+  await p.evaluate(() => { setTab(TAB.INTAKE); AV.sub = 'becoming'; renderAvatar(); });
+  ok(await p.$('.qst-door.qst-wait') !== null && /waiting/.test(await p.getAttribute('.qst-door', 'aria-label')), 'the door wears a ring while it waits');
+  await p.click('.qst-door'); await p.waitForSelector('.qst');
+  ok(/Do you wish to take it\?/.test(await card(p, 'side')) && /Sample side quest/.test(await card(p, 'side')), 'it asks: do you wish to take it');
+  await p.evaluate(() => { stSafe_was = stSafe; stSafe = () => true; renderAvatar(); });
+  ok(!/Do you wish/.test(await card(p, 'side')), 'and never while the door to help is open');
+  await p.evaluate(() => { stSafe = stSafe_was; renderAvatar(); });
+  await press(p, 'side', '[data-qact=turn]');
+  const d4 = await disk(p); ok(/^QU002:offered,declined$/.test(acts(d4)[1]) && d4.runs[1].steps[0].by === 'rule' && d4.runs[1].steps[1].by === 'person', 'no is kept as theirs: ' + acts(d4)[1]);
+  ok(/Nothing here yet/.test(await card(p, 'side')) && /Day 1 of 21/.test(await card(p, 'main')), 'it costs nothing and the main quest stands');
+  await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 }).catch(() => {});
+  await goQuest(p);
+  ok(/Day 1 of 21/.test(await card(p, 'main')) && !/Do you wish/.test(await card(p, 'side')), 'after a reload the quest is there and the no still holds');
+
+  g('5 · CQ is told the quest and the day, and answers in plain asks');
+  const brief = await p.evaluate(() => { const b = srcPersonBrief({ first: 'Sam' }); return typeof b === 'string' ? b : JSON.stringify(b); });
+  ok(/Their quest: Sample quest: stand in your truth, day 1 of 21\./.test(brief) && !/level/i.test(brief), 'the notes hold its name and the day and no level: ' + brief.slice(-160));
+  const a1 = await ask(p, 'what is my quest'); ok(a1.took && /stand in your truth\. Day 1 of 21\. Today/.test(a1.line), 'what is my quest: ' + a1.line);
+  const a2 = await ask(p, 'why this quest'); ok(a2.took && /points to it yet|on your record/.test(a2.line), 'why this quest: ' + a2.line);
+  await p.evaluate(() => archSeedApply(CURP, [.1, .2, .9, .1, .7, .1, .1, .1, .1, .1, .1, .1]));
+  const a2b = await ask(p, 'why this quest'); ok(/^Rebel\. Your answers put it in your first two\.$/.test(a2b.line), 'and with answers on the record it names them: ' + a2b.line);
+  const at0 = J(await disk(p));
+  const a3 = await ask(p, 'change my level to 3'); ok(a3.line === 'Set your quest to level 3?' && a3.armed === 'questlevel' && J(await disk(p)) === at0, 'change my level asks first: ' + a3.line);
+  const a4 = await ask(p, 'yes'); const l4 = (await disk(p)).runs[0].steps.slice(-1)[0];
+  ok(a4.line === 'It is at level 3.' && l4.act === 'level' && l4.level === 3 && l4.by === 'person', 'and their yes writes it, as theirs');
+  const a5 = await ask(p, 'change my level'); ok(/^Which level: 1, 2 or 3\?$/.test(a5.line), 'with no number it asks which: ' + a5.line);
+  await ask(p, 'pause my quest'); const at1 = J(await disk(p)); await ask(p, 'no'); ok(J(await disk(p)) === at1, 'a no to pause writes nothing');
+  await ask(p, 'pause my quest'); const a6 = await ask(p, 'yes'); ok(/^Paused/.test(a6.line) && (await disk(p)).runs[0].steps.slice(-1)[0].act === 'paused', 'pause my quest: ' + a6.line);
+  ok(!/quest/i.test(await p.evaluate(() => JSON.stringify(srcPersonBrief({ first: 'Sam' })))), 'a paused quest is no line in the notes');
+  ok(/paused/.test((await ask(p, 'what is my quest')).line), 'and CQ says it is paused');
+  await ask(p, 'resume my quest'); await ask(p, 'yes');
+  await ask(p, 'add ten slow breaths to my quest'); const a7 = await ask(p, 'yes'), d7 = (await disk(p)).runs[0].steps.slice(-2);
+  ok(a7.line === 'It is in your quest.' && d7[0].act === 'proposed' && d7[0].by === 'cq' && d7[1].act === 'plan_yes' && d7[1].by === 'person', 'a practice added: CQ proposes, they agree, in one save');
+  await p.evaluate(() => { setTab(TAB.STORY); }); await ask(p, 'open my quests'); ok(await p.evaluate(() => S.tab === TAB.INTAKE && AV.sub === 'quest'), 'open my quests lands on the quest page');
+  ok(/Ten slow breaths/.test(await card(p, 'main')), 'and the added practice is on it');
+  ok(await p.evaluate(() => !cqNets().some(x => /level/.test(x.name) || x.intent === 'questlevel')), 'the model can not bring up a level');
+
+  g('6 · a refused save, a worked example, and the switch off');
+  await p.evaluate(() => { questSave_was = pSave; pSave = () => false; });
+  const b6 = await p.evaluate(() => JSON.stringify(CURP.practice)); await press(p, 'main', '[data-qact=pause]');
+  ok(/did not save/.test(await said(p)) && await p.evaluate(() => JSON.stringify(CURP.practice)) === b6 && /Day 1 of 21/.test(await card(p, 'main')), 'a save the browser refused is said, and nothing moved: ' + await said(p));
+  await p.evaluate(() => { pSave = questSave_was; });
+  const out = await p.evaluate(() => { const t = pExport(), was = CURP.id; const q = pImport(t); const same = !!q && JSON.stringify(q.practice.quests) === JSON.stringify(PROFILES.filter(x => x.id === was)[0].practice.quests); return { same, why: importError() }; });
+  ok(out.same, 'exported and imported, the quest comes back byte for byte: ' + J(out));
+  await p.evaluate(() => { questSamples_was = QUEST_PLACEHOLDER_ON; QUEST_PLACEHOLDER_ON = false; AV.sub = 'quest'; setTab(TAB.INTAKE); renderAvatar(); });
+  ok(!/sample/i.test(await p.evaluate(() => document.querySelector('.qst').innerText + document.getElementById('qstrail').innerText)) && /Nothing here yet/.test(await card(p, 'main')), 'with the switch off no sample shows');
+  await p.evaluate(() => { QUEST_PLACEHOLDER_ON = questSamples_was; loadP(3); setTab(TAB.INTAKE); AV.sub = 'quest'; renderAvatar(); });
+  ok(/worked example/.test(await card(p, 'main')) && await p.$$eval('.qst button', b => b.length) === 0, 'a worked example has no button to press');
+  ok(p.errs.length === 0, 'no error on the page: ' + J(p.errs)); await p.cx.close();
+
+  g('7 · the twelve, from the quiz to the rail');
+  const q = await browser.newContext(), qp = await q.newPage(); await qp.goto(QUIZ, { waitUntil: 'load' }); await qp.click('#introStart');
+  /* every answer is set, and two archetypes are answered above the rest */
+  const want = await qp.evaluate(() => { for (var i = 0; i < QUESTIONS.length; i++) state.answers[i] = (i * 7 + 3) % 5 + 1;
+    goToResults(); return null; });
+  await qp.waitForSelector('#toapp-record[data-ready="1"]', { timeout: 20000 });
+  const link = await qp.evaluate(() => ({ hash: new URL(document.getElementById('toapp-record').href).hash, vals: quizRecord(RESULTS).archSeed.vals })); await q.close();
+  const r = await open(browser, 1600, 1000, APP + '?dev=1' + link.hash);
+  await r.waitForFunction(() => CURP && CURP.archSeed && CURP.archSeed.vals, null, { timeout: 20000 }).catch(() => {});
+  const got = await r.evaluate(() => ({ vals: CURP.archSeed && CURP.archSeed.vals, two: primaryTwo(CURP) }));
+  ok(J(got.vals) === J(link.vals), 'the quiz\'s twelve answers are on the record the link opened');
+  await goQuest(r);
+  const rail = () => r.evaluate(() => ({ all: [...document.querySelectorAll('[data-qarch]')].map(b => b.dataset.qarch), two: [...document.querySelectorAll('.qst-two')].map(b => b.dataset.qarch), text: document.getElementById('qstrail').innerText,
+    meter: document.querySelectorAll('#qstrail :is(progress,meter,[role=meter],[role=progressbar],[aria-valuenow])').length }));
+  let x = await rail(); ok(J(x.two) === J(got.two.two.map(a => a.nm)), 'the rail names what the answers name and no more: ' + J([x.two, got.two.tied.length]));
+  const put = v => r.evaluate(v => { archSeedApply(CURP, v); QST.open = null; renderAvatar(); }, v);
+  await put([.2, .9, .3, .1, .7, .1, .1, .1, .1, .1, .1, .1]); x = await rail();
+  ok(x.all.length === 12 && new Set(x.all).size === 12 && x.meter === 0 && !/\d/.test(x.text), 'all twelve stand, with no meter and no figure');
+  ok(J(x.two) === J(x.all.slice(0, 2)) && x.two.length === 2, 'the primary two stand first: ' + J(x.two));
+  await r.click('[data-qarch="' + x.two[1] + '"]'); const body = await r.evaluate(() => document.querySelector('.qst-ab').innerText);
+  ok(/Your own answers put it second/.test(body) && /Sample purpose/.test(body), 'a press opens the evidence and the sample kit');
+  ok(/Your own answers put it first/.test(await r.getAttribute('[data-qarch="' + x.two[0] + '"]', 'data-tip')), 'and the evidence is on hover too');
+  await put([.5, .5, .5, .5, .5, .5, .5, .5, .5, .5, .5, .5]); x = await rail(); ok(x.two.length === 0 && /Nothing stands out yet/.test(x.text) && x.all.length === 12, 'a tie names nobody');
+  await r.evaluate(() => { delete CURP.archSeed; renderAvatar(); }); x = await rail(); ok(x.two.length === 0 && /Not read yet/.test(x.text), 'no answers, no name, and it says what fills it');
+  ok(r.errs.length === 0, 'no error on the page: ' + J(r.errs)); await r.cx.close();
+
+  g('8 · on a phone');
+  const m = await open(browser, 390, 844); await goQuest(m);
+  const ph = await m.evaluate(() => { const a = document.querySelector('[data-qcard=main]').getBoundingClientRect(), b = document.querySelector('[data-qcard=side]').getBoundingClientRect();
+    return { stack: b.top >= a.bottom + 12, wide: document.documentElement.scrollWidth <= 391, small: [...document.querySelectorAll('.qst button,.qst-ar')].filter(e => { const r = e.getBoundingClientRect(); return r.height < 43.5; }).length }; });
+  ok(ph.stack && ph.wide && ph.small === 0, 'the cards stack, nothing runs off the side, every press is 44 high: ' + J(ph));
+  ok(m.errs.length === 0, 'no error on the page: ' + J(m.errs));
+
+  await browser.close();
+  console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
+  if (fails.length) { fails.forEach(f => console.log('  FAILED: ' + f)); process.exit(1); }
+})().catch(e => { console.error(e); process.exit(1); });

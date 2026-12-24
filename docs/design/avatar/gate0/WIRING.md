@@ -2,13 +2,13 @@
 
 24 December 2026. Read against `atuned_src/engine/quest.js`, `atuned_src/engine/data/quests.js`, `tests/quest.js` and `tests/questwire.js`. A test name is the gate and its group.
 
-**No screen calls any of this yet, and no person's record changes.** The engine is ready and nothing presses it.
+**It is on the Avatar page.** `atuned_src/ui/questui.js` draws it and presses it, and `tests/questpage.js` reads the far side of every press in a real browser: the browser's own store, the notes CQ is handed, the rail after the quiz's link lands.
 
 | State | Joins |
 |---|---|
-| Connected and proven | 26 |
-| In the engine, no surface calls it yet | 16 |
-| Not connected | 10 |
+| Connected and proven | 43 |
+| In the engine, no surface calls it yet | 0 |
+| Not connected | 9 |
 
 ## The sample text switch
 
@@ -44,38 +44,33 @@
 | A later build's quest fields, kept by this one | `quest` KEEP |
 | Threads beside a quest | `questwire` W5. Both kept, neither reads the other |
 | Sample text to its one switch | `quest` SAMPLES |
-
-## In the engine, no surface calls it yet
-
-| Join | Call, and the file that would call it |
-|---|---|
-| The quest screen in the Avatar page | `questToday(CURP)`, `questToday(CURP,{kind:'side'})`, `questEvidence(CURP,run)`. File: `atuned_src/ui/avatarui.js`, `renderAvatar` |
-| The quest picker, with each level shown before it is picked | `questList('main')`, then `questAccept(CURP,run,{by:'person',level:n})`. File: `atuned_src/ui/avatarui.js` |
-| The first write into a saved record | `questKeep(CURP,questOffer(...))`, and say saved only when it answers `saved:true`. File: `atuned_src/ui/avatarui.js` |
-| Level, pause, resume, stop, finish buttons | `questSetLevel`, `questPause`, `questResume`, `questCancel`, `questComplete`, each through `questKeep`. File: `atuned_src/ui/avatarui.js` |
-| The change CQ proposes, answered yes or no | `questAdapt(CURP,run,change,{by:'cq'})`, then `questAnswer(CURP,run,yes,{by:'person'})`. Files: `atuned_src/ui/hub.js` to propose, `atuned_src/ui/avatarui.js` to answer |
-| The question "has it shown up in your life?" | `confirmEmbodiment(CURP,run,yes,{by:'person'})`. File: `atuned_src/ui/avatarui.js` |
-| "That is not me" on a quest | `questCorrect(CURP,run,code,{by:'person'})`. File: `atuned_src/ui/avatarui.js` |
-| CQ offering a quest | `questWhy(CURP,id,reading)` first, silent when empty, then `questOffer(CURP,id,{by:'cq'})`. File: `atuned_src/ui/hub.js` |
-| CQ reading today's quest and why | `questToday(CURP)` and `questWhy(CURP,run,reading)`. File: `atuned_src/ui/storyui.js`, `srcPersonBriefNow`, with a new field in `srcPersonBrief` (`atuned_src/engine/srcmodel.js`) |
-| A ritual day marked done, named into the quest | `questDid(CURP,run,{kind:'ritual',id:entry.t},{by:'rule'})`. File: `atuned_src/ui/ritual.js`, after `ritMarkOn` saves |
-| A release, named into the quest | `questDid(CURP,run,{kind:'release',id:RUN.id},{by:'rule'})`. Files: `atuned_src/ui/release.js`, `relCoolDown`, and `atuned_src/ui/quickrelease.js`, after `rcptWrite` |
-| A challenge day, named into the quest | `questDid(CURP,run,{kind:'challenge',id:id+'@'+day},{by:'rule'})`. File: `atuned_src/ui/ritcal.js`, `ritChalMark` |
-| A side quest shown when something finishes | `questAppears(CURP,{on,id})`, then `questOffer`. Files: `atuned_src/ui/avatarui.js`, `atuned_src/ui/release.js` |
-| The primary two shown to the person | `primaryTwo(CURP).two`. File: `atuned_src/ui/avatarui.js` |
-| What holds an archetype back, shown | `archetypeHeldBy(CURP,name,readSeenOf(CURP))`. File: `atuned_src/ui/avatarui.js` |
-| Starter kit of each archetype, shown | `archKit(name)`. File: `atuned_src/ui/avatarui.js` |
+| The quest in the Avatar page, main and side | `questpage` 2. The Quest button on the figure opens it. `questRead`, `questHTML` |
+| The picker, with each level shown before it is picked | `questpage` 1. `questList`, `questLevels`. Nothing written until a yes |
+| The first write into a saved record | `questpage` 2 and 6. `questKeep`, and saved is said only after it lands. A refused save puts the record back |
+| Level, pause, resume, stop, finish buttons | `questpage` 2. Finish shows once the kept days are there; `questwire` W6 holds the finish itself |
+| The change CQ proposes, and the person's yes | `questpage` 5. `questAgree`: "add ten slow breaths to my quest". CQ is the author, the person is the yes, one save |
+| "Did it land?" | `questpage` 2. `confirmEmbodiment`. Asked once a day is kept, and only their press answers |
+| "Not me" on a quest | `questpage` 2. `questCorrect`, under Why this one |
+| CQ offering a quest | `questpage` 5. "give me a quest", or the reply model naming `choose-a-quest`: CQ asks, a yes opens the quest page, and the person takes it there. CQ writes no offer by itself |
+| CQ reading today's quest and why | `questpage` 5. `srcPersonBrief` asks the quest's own card (`questBrief`): the name and the day. A paused quest is no line. Why is said only from `questWhy` |
+| A quest told to the CQ server | `questpage` 5. It rides in the notes that already go with a turn, under the same consent, and `funnel/privacy.html` names it. No story text and no level |
+| A ritual day marked done, named into the quest | `questpage` 3. `questNamed` from `ritLog` and `ritRelDone` |
+| A release, named into the quest | `questpage` 3. `questNamed` from `relCoolDown`, run for real. `ui/quickrelease.js` makes the same call after `rcptWrite`, and no gate runs that one to its end yet |
+| A challenge day, named into the quest | `questpage` 3. `questNamed` from `ritChalMark` |
+| A side quest shown when something finishes | `questpage` 4. `questDue`. Asked once, on no record until answered, a no is kept, never while the door to help is open |
+| The primary two shown to the person | `questpage` 7. From a real quiz link to the rail. A tie or no answers names nobody |
+| What holds an archetype back, shown | `questpage` 7. `archetypeHeldBy`, under a press on the archetype; `quest` HELD BY holds what it says |
+| Starter kit of each archetype, shown | `questpage` 7. `archKit`, under the same press |
 
 ## Not connected
 
 | Join | Why, and what it needs |
 |---|---|
-| Setup inside the app asking the twelve | Only the web quiz asks them. A person who starts in the app has no primary two until they rate themselves. Would call `archSeedApply(CURP,vals)` from `atuned_src/ui/onboard.js` |
+| Setup inside the app asking the twelve | Only the web quiz asks them. A person who starts in the app has no primary two until they rate themselves. The Avatar page says so and names nobody. Would call `archSeedApply(CURP,vals)` from `atuned_src/ui/onboard.js` |
 | Summary's content inside the Avatar page | Not built. See `09-summary-migration.md`. Files: `atuned_src/ui/summary.js` into `atuned_src/ui/avatarui.js` |
 | Two tabs joining one quest | The join is another builder's and has not landed. When it does, `practice.quests` needs a rule in `atuned_src/engine/join.js`: runs by id, steps by id. `questwire` W10 runs by itself once `recJoin` exists, and fails until the rule is there. Until then, the last tab to save wins. The rule, tried against that builder's draft: `quests:{kids:{runs:jnList({id:jnBy('id'), row:{kids:{steps:jnList({id:jnBy('id'), grow:true, sort:jnWhen('at')})}}})}}`, beside `chal` under `practice` |
 | Two devices joining one quest | Same rule, through `ladderKeep` (`atuned_src/engine/ladder.js`). The switch for it is off |
 | Release receipts travelling with an export | They sit outside the record. The day stands and is marked away |
-| A quest told to the CQ server | Needs its consent line first. No quest word leaves the device |
 | What a side quest gives | Not decided. No field for it, and a row that carries one is refused |
 | An archetype mark in achievements | No receipt kind for it. A build older than it would refuse the record, so the reader ships first |
 | The avatar's art changing with a quest | Not designed |
@@ -90,5 +85,5 @@
 - **Give no reason when `questWhy` is empty.**
 - **A tie names nobody.** `primaryTwo` can answer two, one or none, and a screen has to read well with each.
 - **A side quest appears once.** Turned down, it does not come back. The team's pick, for his correction.
-- **An open tab from before `c3633f0e1` refuses a record that holds a quest.** Leave time between this and the first write.
+- **An open tab from before `c3633f0e1` refuses a record that holds a quest.** The first write is live now, so a tab left open since then has to be reloaded.
 - **A new kind of mark in `achieve` still locks out an older build.** Ship its reader first.

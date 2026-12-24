@@ -1723,7 +1723,7 @@ function avDilHTML(){
 /* AVATAR S3, 19 December: Harmonics is a Body lens now, "It seems like that
    belongs on the body page as another lens." A saved 'harm' falls back to
    'becoming' through avSubsShown in renderAvatar. */
-var AV_SUBS=[['becoming','Avatar'],['purpose','Boundary'],['arch','Archetypes']];
+var AV_SUBS=[['becoming','Avatar'],['purpose','Boundary'],['quest','Quest'],['arch','Archetypes']];
 var AV_SUBIC={
  becoming:'<circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="8.6" r="2.2"/><path d="M8.4 17c.7-2.6 2-3.9 3.6-3.9s2.9 1.3 3.6 3.9"/>',
  harm:'<circle cx="12" cy="12" r="9.2"/><path d="M5.6 12c1.1-3.4 2.1-3.4 3.2 0s2.1 3.4 3.2 0 2.1-3.4 3.2 0 2.1 3.4 3.2 0"/>',
@@ -3056,7 +3056,7 @@ function avsMore(){
  var f=function(){rd.classList.toggle('avs-more',rd.scrollHeight>rd.clientHeight+1&&rd.scrollTop+rd.clientHeight<rd.scrollHeight-2);};
  f(); rd.onscroll=f;}
 function avsPanePaint(){
- if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'))return false;
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'||AV.sub==='quest'))return false;
  var host=document.getElementById('insight'); if(!host)return false;
  var st=avState();
  /* BATCH A: a press on Whole or on a point changes what the right panel reads, so the old reading fades out under the
@@ -3198,7 +3198,7 @@ function renderAvatar(only){
  if(!avSubsShown().some(function(s){return s[0]===AV.sub;}))AV.sub='becoming';
  var st=avState(), h='<div class="av">'+avHead(st);
  if(AV.sub==='becoming'){
-  h+=avHero(st);
+  h+=avHero(st)+questDoorHTML();
   /* 22 DECEMBER, owner ruling: Avatar modes. Refine CQ leaves the left rail with only its three tiles, so the situations and the
      intake host that stood in the rail stand here, in the centre, in #avcq: the container the conversation and the answers
      list mount into (#avqslot is the answers list the intake draws into). */
@@ -3220,6 +3220,7 @@ function renderAvatar(only){
      rail on 11 December (avRailPaint, avSumPaint); the stage is the stage */}
  else if(AV.sub==='purpose'){
   h+=avPurposeHTML();}
+ else if(AV.sub==='quest')h+=questHTML();   /* ui/questui.js */
  else if(AV.sub==='harm'){
   /* HARMONICS IS A SWITCH OVER THE AVATAR, 11 December, his words: "That
      needs a button that can be toggled on and off." On, the Avatar's own
@@ -3244,7 +3245,7 @@ function renderAvatar(only){
  if(centre){avTilesSync(); var kid=host.firstChild; if(kid&&kid.classList)kid.classList.add('avs-cin');}
  else avSeatsPaint(st);
  AV.sig=avSig();
- avBind(host,st);
+ avBind(host,st); questBind(host);
  avRailMode();
  /* the figure is moved into the fresh ring's slot after the paint, and the
     three rail sections read the same state the stage was drawn from: the
@@ -3641,10 +3642,10 @@ function avBndMount(){
  old.innerHTML=avPurColHTML(); avPurBind(old);}
 /* the mode the left rail is in: the three tiles are always there; the layer row and the seats are the Avatar's, the fields
    the Boundary's, and Refine CQ shows the tiles alone */
-function avMode(){return AV.sub==='purpose'?'purpose':(AV.sub==='becoming'&&AV.face==='iq')?'iq':'avatar';}
+function avMode(){return AV.sub==='purpose'||AV.sub==='quest'?AV.sub:(AV.sub==='becoming'&&AV.face==='iq')?'iq':'avatar';}
 function avRailMode(){
  var el=document.getElementById('avrail'); if(!el)return;
- el.setAttribute('data-avmode',avMode()); avBndMount();}
+ el.setAttribute('data-avmode',avMode()); avBndMount(); questRail();}
 /* a press on any of the fourteen parts, or on a side's tab: the drawing takes the stroke in place, the fields turn to
    that side when it is one, and the right rail reads the part */
 function avBndPick(part){
@@ -4005,7 +4006,7 @@ function avAiHTML(st){
    panel blank. Answers false off the Becoming view, so the panel reads a
    selection there as it always did. */
 function avAiPaint(){
- if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'))return false;
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE||!(avHome()||AV.sub==='purpose'||AV.sub==='quest'))return false;
  return avsPanePaint();}
 function avAiStep(key,said){
  var bi=key.split('|'), b=bi[0], i=+bi[1];

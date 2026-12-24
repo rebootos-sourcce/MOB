@@ -287,6 +287,7 @@ BROWSER = {
 # quests, 24 December (tests/quest.js), headless.
     'quest': ('node tests/quest.js', 20),
     'questwire': ('node tests/questwire.js', 20),
+    'questpage': ('node tests/questpage.js', 20),
 # the person brief in the model request (tests/personbrief.js) and Listen kept sounding with the screen off
 # (tests/listenkeep.js), both 22 December, registered 22 December after the CQ TDD found them unwired.
     'personbrief': ('node tests/personbrief.js', 20),

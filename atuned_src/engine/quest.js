@@ -59,6 +59,8 @@ var QUEST_FIRST={offered:-3, accepted:-2, started:-1};
 var QUEST_OPEN=['offered','accepted','active','paused'];
 var QUEST_KINDS=['main','side'];
 var QUEST_STEP={release:'release', reframe:'reframe', practice:'behavior', challenge:'real_world_action'};
+/* and back: the practice store's word for a step to the word a quest uses */
+function questStepKind(type){return Object.keys(QUEST_STEP).filter(function(k){return QUEST_STEP[k]===type;})[0]||'practice';}
 var QUEST_ONCE=['accepted','started','declined','completed','cancelled'];
 var QUEST_REF=['ritual','event','release','challenge','evidence'];
 var QUEST_PAT=['saboteur','structure','family','pole','emotion','address'];
@@ -517,7 +519,7 @@ function questRead(p,run,o){
  var s=questState(run), L=questLevelOf(d,s.level), days=questDays(p,run,o.now), today=pracDay(o.now||Date.now());
  var kept=days.indexOf(today)>=0, ix=prIndex(p.practice), e=ix.protocols[questPlanId(run.id)];
  var steps=function(v){return v?v.steps.step_ids.map(function(i){var x=ix.protocol_steps[i];
-  return {id:x.id, type:x.type, say:x.instruction, practice:x.practice||null,
+  return {id:x.id, type:x.type, k:questStepKind(x.type), say:x.instruction, practice:x.practice||null,
    done:s.refs.some(function(r){return (x.type==='release'?r.kind==='release':r.id===questPressId(today,x.id))&&questRef(p,r,r.on).day===today;})};}):[];};
  return {run:run.id, id:d.id, v:d.v, kind:d.kind, placeholder:d.placeholder===true, title:d.title, intention:d.intention,
   duration:d.days, level:s.level, time:L?L.time:null, how:L?L.how:null, status:s.status,
