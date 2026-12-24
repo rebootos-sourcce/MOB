@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5378 2721450a3 2026-12-24 12:03"><head><meta charset="utf-8">
+<html lang="en" data-build="v5382 515baf413 2026-12-24 12:22"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -69908,7 +69908,14 @@ const LBL_R=0.95, LBL_M=10;
    and a box the circle cannot reach costs nothing, which is the wide stage. */
 const OVERLAY=['tl','bal','howto','acc','railtop'];
 const hx=h=>{const n=parseInt(String(h).slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];};
-const rgba=(c,a)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+(+a).toFixed(3)+')';
+/* THE FIELD'S INK IS LAID SOLID, owner 24 December: thin paint let the room show through every
+   element and read as a veil over the field. While draw() (ui/wheel.js) paints the wheel, every
+   alpha a is lifted to 1-(1-a)^4: .06 to .22, .1 to .34, .35 to .82, 0 and 1 unchanged. That is
+   the alpha the first fix reached by laying the finished frame over itself twice (each lay squares
+   what shows through), at the price of a rasterise in the middle of every frame. */
+let INK_SOLID=false;
+const inkSolid=a=>{const t=1-Math.max(0,Math.min(1,+a));return 1-t*t*t*t;};
+const rgba=(c,a)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+(INK_SOLID?inkSolid(a):+a).toFixed(3)+')';
 const mixc=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const lerp=(a,b,t)=>a+(b-a)*t;
 /* GLASS WHITE PAINTS ITS RENDER GROUND LIGHT and this said dark, so the
@@ -79701,7 +79708,7 @@ function solCore(r,base){
     sphere stops being solid. */
  if(open<0.98){
   g.beginPath();g.arc(CX-cr0*.3,CY-cr0*.36,cr0*.24,0,TAU);
-  g.fillStyle='rgba(255,255,252,'+(lerp(.28,.85,coh)*(1-open)).toFixed(2)+')';g.fill();}
+  g.fillStyle=rgba([255,255,252],lerp(.28,.85,coh)*(1-open));g.fill();}
  g.beginPath();g.arc(CX,CY,cr0,0,TAU);
  g.strokeStyle=rgba(mixc(gc,[255,255,255],.5),lerp(.4,.95,coh));g.lineWidth=1.4;g.stroke();
  /* THE CORE PRINTS NOTHING UNTIL SOMETHING IS READ. With nothing held and no
@@ -80781,6 +80788,9 @@ function drawWheel0(r,L){
   const gr=g.createRadialGradient(CX,CY,r0,CX,CY,rs);
   gr.addColorStop(0,rgba(mixc(c,[0,0,0],LIGHT()?.05:.36),carrying?.34+ld*.6:.08));
   gr.addColorStop(1,rgba(mixc(c,[255,255,255],.44),carrying?.7:.15));
+  /* a heavy address glows wide: one faint arc under it, which costs next to nothing where a
+     second blur or a stroke round the whole slice showed in the frame time */
+  if(n.disp>=6.5){g.beginPath();g.arc(CX,CY,rs-d/2,a-hw,a+hw);g.lineWidth=d+16;g.strokeStyle=rgba(c,.12);g.stroke();arcP(r0,rs,a-hw,a+hw);}
   g.fillStyle=gr;g.fill();
   if(n.disp>=6.5){g.shadowColor=rgba(c,.9);g.shadowBlur=16;g.fill();g.shadowBlur=0;}
   if(n.disp>=9){g.strokeStyle=rgba(hx('#FF2E1F'),.85);g.lineWidth=1.4;g.stroke();}
@@ -81045,18 +81055,12 @@ function drawSig(r){
  return [effView(),Object.keys(layVisible()).sort().join('.'),S.tab,S.who,S.hover&&S.hover.k,S.pin&&(S.pin.nm||S.pin.k),
          LIGHT()?1:0,S.theme,S.zoom.toFixed(3),S.panx|0,S.pany|0,
          d.toFixed(3),r.CQ.toFixed(3)].join('|');}
-/* THE ATMOSPHERE IS THE LOWEST THING ON THE FIELD, owner 24 December: "the field atmosphere seems
-   to be overlaid on top of the effects. So you can't see the details of any of the elements."
-   Nothing was stacked over the canvas: its threads, bands and rings were painted at .06 to .35
-   alpha, so the room behind showed straight through them and read as a veil on top. The finished
-   frame is laid over itself FIELD_SOLID times, which keeps every colour and every place and only
-   closes the alpha (.1 to .27, .35 to .73, solid stays solid). Called after a real repaint only,
-   past draw's signature check, so it never compounds from one frame to the next. */
-const FIELD_SOLID=2;
-function fieldSolid(){
- g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;
- for(let i=0;i<FIELD_SOLID;i++)g.drawImage(g.canvas,0,0);
- g.restore();}
+/* one repaint in solid ink (inkSolid, ui/component.js), put back afterwards so no other surface
+   inherits it. Never by drawing the canvas onto itself: that forces a rasterise inside the frame. */
+function drawSolid(r){
+ INK_SOLID=true;
+ try{drawWheel(r,effView());}
+ finally{INK_SOLID=false;}}
 function draw(r){
  /* The ease used to be a flat .14 of the remaining distance per frame, which
     makes the settle a function of the display and not of the design. On the
@@ -81078,8 +81082,7 @@ function draw(r){
  if(sig!==null&&sig===DRAW_SIG) return;    /* nothing moved and nothing will */
  DRAW_SIG=sig;
  g.clearRect(0,0,CW,CH);HIT=[];LBL=[];
- drawWheel(r,effView());
- fieldSolid();}
+ drawSolid(r);}
 
 try{window.__at&&window.__at('ui/wheel.js');}catch(e){}
 
@@ -154400,5 +154403,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012019772"></div>
+<div id="eof" hidden data-len="012020036"></div>
 </body></html>
