@@ -675,6 +675,10 @@ jobs:
           # person's name or a word of an earlier journal entry. Real
           # Chromium, under a minute.
           - { gate: voicesend, timeout: 20, command: node tests/voicesend.js }
+          # The core journey count, 24 December: every request is one word off a
+          # list, once a browser a day, and carries nothing about the person;
+          # a save lands with the server down. Real Chromium, about a minute.
+          - { gate: actcount, timeout: 20, command: node tests/actcount.js }
           # 21 December, rule 282: Snow is the only lighting and there is no cream.
           # No lighting other than Snow can be selected or stored, and no cream
           # hex or warm off-white background is in the shipped CSS (tests/snowonly.js).
@@ -779,6 +783,7 @@ jobs:
           - { gate: valuefelt, timeout: 20, command: node tests/valuefelt.js }
           - { gate: claims, timeout: 20, command: node tests/claims.js }
           - { gate: discordfeedback, timeout: 20, command: node tests/discordfeedback.js }
+          - { gate: revisit, timeout: 20, command: node tests/revisit.js }
           # wellpin REMOVED 19 November, merge of feature/insight-rail-unnested:
           # the five tabs and the auto-pin it tested are gone on the unnested
           # rail; tests/wellpin.js is deleted, not edited.
@@ -1455,7 +1460,7 @@ jobs:
           # reloads a restored frozen tab on top of that. Written before the
           # early-exit below, because the header is harmless even on a commit
           # with no status page to draw.
-          printf '/status\n  Cache-Control: no-store, must-revalidate\n/status.html\n  Cache-Control: no-store, must-revalidate\n' > deploy/_headers
+          if [ -f site/_headers ]; then cp site/_headers deploy/_headers; else printf '/status\n  Cache-Control: no-store, must-revalidate\n/status.html\n  Cache-Control: no-store, must-revalidate\n' > deploy/_headers; fi
           if [ ! -f tools/status-page.js ] || [ ! -f boards/status.json ]; then
             echo "::notice::This commit has no status page to draw, so atuned.world/status is not published by this run."
             exit 0
