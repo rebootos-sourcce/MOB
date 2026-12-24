@@ -546,7 +546,7 @@ var STORE={get:function(){return null;}, set:function(){}}, STORE_BOUND=false;
    STORE and not the binding, so an outside caller cannot assign to it. */
 /* a new store is a new disk, so the base the two tab merge reads (STORE_SEEN)
    is forgotten: bytes another store held are not this one's history */
-function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; STORE_SEEN=null; STORE_SEEN_SET=false; return STORE; }
+function bindStore(get,set,remove){ STORE={get:get,set:set,remove:remove}; STORE_BOUND=true; STORE_SEEN=null; STORE_SEEN_SET=false; STORE_PAST=[]; return STORE; }
 /* A DEVICE SETTING IS THE BROWSER'S, NOT THE PERSON'S RECORD.
 
    The sound switch was written onto the profile with uiSet, which saves the
@@ -631,7 +631,7 @@ function pStore(){
  var raw, txt=STORE.get(PKEY);
  STORE_UNREAD=null; STORE_REFUSED=[]; STORE_KEPT=[];
  /* the bytes this tab now knows, the base pPersist merges a meter against */
- STORE_SEEN=txt; STORE_SEEN_SET=true;
+ storeSeen(txt,true);
  try{ raw=JSON.parse(txt||'[]'); }catch(e){ return storeSetAside(String(txt),'it does not parse'); }
  if(!Array.isArray(raw)) return storeSetAside(String(txt),'it is not a list of profiles');
  var out=[];
@@ -666,27 +666,8 @@ var SAVE_OK=true, SAVE_ERR=null;
 /* what this tab last read from or wrote to the key. Unset until the store is
    first read, so a tab that never read has no base to merge against. */
 var STORE_SEEN=null, STORE_SEEN_SET=false;
-/* fold each stored record's meter into the record in hand with the same id.
-   Bytes that do not parse, a list that is not one, a record this tab does not
-   hold: each leaves the record in hand as it was, which is the write as it
-   always was. */
-function storeMergeMeters(prior,seen){
- var disk, base=[];
- try{ disk=JSON.parse(prior); }catch(e){ return 0; }
- if(!Array.isArray(disk))return 0;
- try{ var b=JSON.parse(seen||'[]'); if(Array.isArray(b))base=b; }catch(e){}
- var byId=function(list,id){ for(var i=0;i<list.length;i++)if(list[i]&&list[i].id===id)return list[i]; return null; };
- var n=0;
- PROFILES.forEach(function(p){
-  if(!p||!p.id||!p.meter)return;
-  var q=byId(disk,p.id); if(!q||!q.meter||typeof q.meter!=='object')return;
-  if(JSON.stringify(q.meter)===JSON.stringify(p.meter))return;
-  var z=byId(base,p.id);
-  /* written into the meter in hand, never a new object in its place */
-  var m=meterMerge(p.meter,q.meter,z&&z.meter);
-  Object.keys(p.meter).forEach(function(k){delete p.meter[k];});
-  Object.keys(m).forEach(function(k){p.meter[k]=m[k];}); n++;});
- return n;}
+/* why the last join was refused, in words, or null (storeJoin, engine/join.js) */
+var JOIN_WHY=null;
 function pPersist(){
  if(!STORE_BOUND){ SAVE_OK=false; SAVE_ERR='NoStore'; return false; }
  /* the one copy of a store nobody could read is still under the key */
@@ -699,12 +680,20 @@ function pPersist(){
     then returns without throwing. */
  try{ prior=STORE.get(PKEY); }
  catch(e){ SAVE_OK=false; SAVE_ERR=(e&&e.name)||'ReadBeforeWrite'; return false; }
- /* ANOTHER TAB WROTE SINCE THIS ONE LAST READ OR WROTE, so its spend is folded
-    in before this write replaces it (meterMerge, TWO TABS, ONE METER). Only
-    then: when the disk still holds what this tab last saw there is nobody
-    else's work to keep, and a single tab saves exactly what it saved before. */
+ /* ANOTHER TAB WROTE SINCE THIS ONE LAST READ OR WROTE, so what it holds is
+    joined in before this write replaces it (storeJoin, engine/join.js). It was
+    the meter alone until 24 December, and a story, a ritual day and every
+    challenge day the other tab had kept went with the write. Only then: when
+    the disk still holds what this tab last saw there is nobody else's work to
+    keep, and a single tab saves exactly what it saved before. A join that
+    cannot be made safely is a save that did not happen, and says so. */
+ var joined=null, seenWas=STORE_SEEN; JOIN_WHY=null;
  if(STORE_SEEN_SET&&prior!==STORE_SEEN&&prior!==null&&prior!==undefined){
-  storeMergeMeters(prior,STORE_SEEN); STORE_SEEN=prior;}
+  joined=storeJoin(prior,STORE_SEEN);
+  if(!joined.ok){ SAVE_OK=false; SAVE_ERR='OtherTab'; JOIN_WHY=joined.why;
+   if(JOIN_HOST)try{JOIN_HOST({refused:joined.why});}catch(e){}
+   return false; }
+  STORE_SEEN=prior;}
  /* POINTS SETTLE ON EVERY DURABLE WRITE (engine/progress.js), for the record
     in hand only, and never on a worked example. A settle that cannot apply
     leaves the receipts as they were and the save goes on, because a point
@@ -721,7 +710,11 @@ function pPersist(){
     if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; pgNew=pgAdd.credits; CURP.progress=pgNext.progress;}}
   }catch(e){}
  }
- var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}};
+ /* AND THE OTHER TAB'S ROWS GO BACK OUT WITH THEM. A refused write that left
+    them in memory, or left this tab believing it had seen them, had the next
+    save read them as rows this tab took off. */
+ var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}
+  if(joined){joined.back(); STORE_SEEN=seenWas;}};
  all=PROFILES.concat(STORE_KEPT); payload=JSON.stringify(all);
  var restoreValue=(prior===null||prior===undefined)?'[]':prior;
  function restorePrior(){
@@ -750,9 +743,11 @@ function pPersist(){
    restorePrior(); pgBack();
    return false;
   }
-  SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
+  SAVE_OK=true; SAVE_ERR=null;
+  if(joined)storeSeen(prior,true); storeSeen(payload);
   /* counted only once the write is on the disk, and in its own guard: a count
      that throws must not turn a save that landed into one that failed */
+  if(joined&&joined.moved&&JOIN_HOST)try{JOIN_HOST({saved:true});}catch(e){}
   if(pgOwn&&typeof ACT_HOST==='function')try{
    var pgStep=progressSteps(pgHad&&pgHad.credits,pgNew,Date.now());
    if(pgStep.length)ACT_HOST(pgStep);}catch(e){}
