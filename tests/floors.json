@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 24 December: cqexam 27 to 34, owner ruling (asked if the AI model may read each line said to CQ to spot a painful story, with a yes before anything is kept: Let the model read). Seven held checks: 80 right catches taken, 83 wrong ones dropped by name, one Keep this? at the end and never mid story, nothing kept before the yes, a no forgotten, an older server asked for nothing new. 83 of 100 calm lines copied word for word get past every rule and are printed as not a pass: the yes is the guard. The stand in proves the check, not how well a real model listens. Read off a green run.",
     "Added 24 December: ringspeed 40, a new gate, tests/ringspeed.js (a tester on a Mac: the CQ ring loaded so slowly he thought it was broken). On a slow arrival the ring stands while it waits, nothing says the build stopped, and the ring is on the Story page when the sheet lifts, with a reading and with none, at 1600 and 390; the same after a press while it arrives, under reduced motion and from another page. Red on a41843d41: the stage was black and with no reading the ring never came.",
     "Added 24 December: statuspagefit 24, a new gate, tests/statuspagefit.js, owner ruling (make sure all the stuff is above the fold right now ... I want to be able to see everything at a glance). Real Chromium on the real boards/status.json: every row inside 1600 by 1000 with no scroll and no name cut, the strip and the red rows inside 390 by 844, a row opens on hover, focus and tap inside the window, no outside request. Read off a green run. The page before it measured 1870 tall at 1600 by 1000.",
     "Raised 24 December: hubreads 55 to 56. Clients has no tab while Practitioner mode is off, so CQ says it is off and where the switch is, and opens nothing. Red on 34a607748: it opened the page.",
@@ -447,7 +448,7 @@
     "insightread": 457,
     "sniffrecall": 97,
     "personbrief": 85,
-    "cqexam": 27,
+    "cqexam": 34,
     "hubreads": 56,
     "hubtalk": 16,
     "hubloop": 30,
