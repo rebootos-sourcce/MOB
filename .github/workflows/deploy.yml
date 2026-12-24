@@ -928,6 +928,9 @@ jobs:
           # ADDED 21 December: the harmonic tones sustained, soft, two ears 4 Hz apart,
           # no pulse and no modulation node, the pulse kept as a setting. Nightly.
           - { gate: harmbloom, timeout: 20, command: node tests/harmbloom.js }
+          # ADDED 24 December: Listen is one held tone, each ear flat within 1 per cent, no
+          # notes close enough to throb, and a setting for speakers. Nightly.
+          - { gate: harmsteady, timeout: 20, command: node tests/harmsteady.js }
           # ADDED 21 December: the top bar chip names a signed in person (record name,
           # else the address's first word) and an unread Avatar carries its CQ door.
           - { gate: profchip, timeout: 20, command: node tests/profchip.js }

@@ -405,9 +405,12 @@ async function gate(browser,file,ok){
   await pg.evaluate(()=>window.__tap());
   const mL=await meter(1200);
   ok(mL.rms>0.0004&&mL.pk<0.891&&mL.pk<=0.1,'LISTEN: audible, and the peak is '+mL.pk.toFixed(4)+', far under -1 dBFS');
-  /* it keeps sounding: the chord is struck again as the last one ends its hold */
-  const n0=await pg.evaluate(()=>window.__L.bloom.length); await pg.waitForTimeout(3600);
-  ok(await pg.evaluate(n=>window.__L.bloom.length>n,n0),'LISTEN: it sustains, the chord is struck again before it dies away');
+  /* CHANGED 24 December, the owner: "Instead of the tone playing clean straight all the way through, the tone seems to
+     pulse... That seems like a bug." This asserted the bug, that the chord is struck again before it dies away. It sustains
+     by being held now: nothing is struck again, and the sound a few seconds on is the sound it was (tests/harmsteady.js
+     holds the steadiness itself, ear by ear). */
+  const n0=await pg.evaluate(()=>window.__L.bloom.length), mA=await meter(1200); await pg.waitForTimeout(3600); const mB=await meter(1200);
+  ok(await pg.evaluate(n=>window.__L.bloom.length===n,n0)&&mB.rms>mA.rms*0.85&&mB.rms<mA.rms*1.15,'LISTEN: it sustains, held and never struck again, '+mA.rms.toFixed(5)+' and '+mB.rms.toFixed(5));
   /* SWITCH: a new selection while playing swaps the tones, the old retired on a short crossfade */
   const other=await pg.evaluate(()=>{ const r=computeSeen(), cur=INSH.latest.sel, ch=Math.round(sonifyScope(cur,r,sonifyMode()).carriers[0].hz);
    for(const n of NODES){ if(n.i>=100||(cur&&cur.i===n.i))continue;
