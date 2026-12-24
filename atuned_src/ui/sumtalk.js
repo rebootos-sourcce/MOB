@@ -73,16 +73,20 @@ function sumTalkOpening(r){
    still standing at what every record is born with is left out. Archetypes the
    person rated themselves (archSeed) are theirs whatever they came to, and a
    worked example's stack was written for it. */
-function sumTalkStack(chosen){
+function sumStackRead(chosen){
  var p=PEOPLE[S.who]||PEOPLE[0], sp=spiritual(p.nm)||spiritualOf(bornAsBirth(CURP));
- var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=S.arcs||[], out=[];
+ var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=S.arcs||[];
  var domSet=ex||String(S.doms||[])!=='0', arcSet=ex||!!(CURP&&CURP.archSeed)||String(ar)!=='0,1';
  var roots=domSet?ssRoots(sp):(sp&&sp.root?[sp.root]:[]).concat((S.roots||[]).filter(function(x){return !sp||x!==sp.root;}));
- if(roots.length)out.push('Your root is '+stkSayList(roots)+'.');
- var doms=(domSet?S.doms||[]:[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;});
- if(doms.length)out.push('Your domain is '+stkSayList(doms)+'.');
- var a0=arcSet&&ARCH[ar[0]], a1=arcSet&&ARCH[ar[1]];
- if(a0)out.push('Your first archetype is '+a0.nm+(a1?', and your second is '+a1.nm:'')+'.');
+ return {roots:roots,
+  doms:(domSet?S.doms||[]:[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;}),
+  arcs:arcSet&&ARCH[ar[0]]?[ARCH[ar[0]].nm].concat(ARCH[ar[1]]?[ARCH[ar[1]].nm]:[]):[]};}
+function sumArcSay(a){return 'Your first archetype is '+a[0]+(a[1]?', and your second is '+a[1]:'')+'.';}
+function sumTalkStack(chosen){
+ var k=sumStackRead(chosen), out=[];
+ if(k.roots.length)out.push('Your root is '+stkSayList(k.roots)+'.');
+ if(k.doms.length)out.push('Your domain is '+stkSayList(k.doms)+'.');
+ if(k.arcs.length)out.push(sumArcSay(k.arcs));
  return out.length?out.join(' '):'Nothing in your stack is chosen yet.';}
 /* WHAT WAS HEARD, against a closed set, checked in this order. Pure given the
    page's reading, so a gate can put a table of sentences through it. */

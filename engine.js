@@ -19242,7 +19242,7 @@ function leadSees(what){ return LEAD_SEES.indexOf(what)>=0; }
    names the Field's bar prints for them since 22 October, the Laws of Moral
    Integrity and the Laws of Action. */
 const PLAN_ALWAYS=['your 108 somatic addresses and 4 field anchors','the domains','the archetypes','the Laws of Moral Integrity',
- 'the Laws of Action','shadow','every tool','the journal', /* CHANGED 22 December, owner ruling: the pain map is gone */
+ 'the Laws of Action','shadow','the pain map','every tool','the journal',
  'rerunning anything already open'];
 /* ANNUAL. TWO MONTHS FREE IS OUT, on the owner's ruling.
 
@@ -52452,6 +52452,41 @@ var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me
 var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
 var HUB_RELAT=/^(?:(?:tell me|show me|what|which)\b[a-z ']*?\breleases?\b[a-z ']*?\bavatar(?:'s)?\s+(root|sacral|solar|heart|throat|third eye|crown)\b[a-z ']*)$/;
 var HUB_SECOND=/\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what is|what are|which)\b/;
+/* THE FIGURES THE PAGES SHOW, 24 December (CQ design T3). "What's my CQ" fell
+   through to the model, which could not see the page. Every one is anchored
+   whole and says my or I: "what is CQ" asks what the word means and stays
+   the conversation's, and "what are my points against his money" is a story.
+   tests/fixtures/cqstories.json holds the sentences that must start nothing. */
+var HUB_OF='(?:what is|what are|whats|tell me|show me|read me|give me|say|how is|how high is|how are) my ';
+var HUB_NOW='(?: (?:right now|now|today|at|doing|so far|please|again))*$';
+var HUB_FIG=function(w){return new RegExp('^(?:'+HUB_OF+'|my )(?:'+w+')'+HUB_NOW);};
+var HUB_CQ=[HUB_FIG('(?:current )?(?:c ?q|coherence)(?: score| number)?')];
+var HUB_DQ=[HUB_FIG('(?:current )?(?:d ?q|shadow weight)(?: score| number)?')];
+var HUB_LAWS=[HUB_FIG('(?:two |three |few )?(?:lowest|weakest) laws?'),
+ /^(?:which|what)(?: of my)? laws are (?:my )?(?:the )?(?:lowest|weakest)$/];
+var HUB_ARCH=[HUB_FIG('archetypes?'),/^(?:which|what) archetypes? am i$/];
+var HUB_POINTS=[HUB_FIG('points'),/^how many points (?:do i have|have i got|have i earned|have i)(?: (?:now|today|so far))*$/];
+var HUB_DID=[/^(?:what have i|what did i) (?:achieved?|earned?)(?: (?:so far|lately|today|this week))*$/,/^(?:what are|tell me|list|read me) my (?:achievements|badges)(?: so far)?$/];
+var HUB_DOING=/^how am i (?:doing|going|getting on)(?: (?:right now|now|today|so far|lately|this week))*$/;
+/* EVERY PAGE BY THE NAME ON ITS DOOR, 24 December (CQ design T9). The names
+   are read off TABDEF and TABEXTRA (engine/core.js), so a page added there
+   opens by name with nothing written here. HUB_PAGE_TOO is only what people
+   say for a page that is not its name. */
+var HUB_PAGE_TOO={'wisdom school':'knowledge base',knowledge:'knowledge base',questions:'intake',badges:'achievements'};
+/* names that are also ordinary words: "go to the games" is a day out */
+var HUB_PAGE_PLAIN=/^(?:games|clients|character|quick)$/;
+var HUB_PAGE=/^(open|show me|pull up|bring up|switch to|jump to|let me see|can i see|go to|take me to)(?: the| my)? (.+?)( page| tab| screen| view)?$/;
+function hubPageOf(name){
+ var n=HUB_PAGE_TOO[name]||name;
+ return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return T.nm.toLowerCase()===n;})[0]||null;}
+function hubAskPage(t,raw){
+ var m=HUB_SHOW.exec(t); if(m)return {arg:HUB_SURFACE[m[1]]||''};
+ m=HUB_PAGE.exec(t); var T=m&&hubPageOf(m[2]); if(!T)return null;
+ var go=/^(?:go to|take me to)$/.test(m[1]);
+ /* "I want to go to clients" is a wish and not a request, unless it says open */
+ if(m[1]!=='open'&&!m[3]&&HUBD_WISH.test(String(raw||'').toLowerCase()))return null;
+ if(go&&!m[3]&&HUB_PAGE_PLAIN.test(m[2]))return null;
+ return {arg:T.nm.toLowerCase()};}
 /* THE CARDS' WORDS, 24 December (engine/cqplug.js, CQ design D1). Each ask is
    on the card of the thing it asks about, and ui/hub.js and ui/hubdel.js plug
    in what answers it. The cards are walked in the order they stand here and
@@ -52488,9 +52523,11 @@ cqPlug({id:'avatar',asks:[
  {name:'challenges',kind:'read',also:true,words:[HUB_CHALS]},
  {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
  {name:'avatar',kind:'read',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
-cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',also:true,words:HUB_CHANGED}]});
+cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',also:true,words:HUB_CHANGED},
+ {name:'cq',kind:'read',also:true,words:HUB_CQ},{name:'dq',kind:'read',also:true,words:HUB_DQ},
+ {name:'laws',kind:'read',also:true,words:HUB_LAWS},{name:'doing',kind:'read',also:true,words:[HUB_DOING]}]});
 cqPlug({id:'pages',asks:[
- {name:'show',kind:'read',words:function(t){var m=HUB_SHOW.exec(t); return m&&{arg:HUB_SURFACE[m[1]]||''};}},
+ {name:'show',kind:'read',words:hubAskPage},
  {name:'back',kind:'read',words:[HUB_BACK]}]});
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
@@ -52503,6 +52540,8 @@ cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',words:function(t){
 cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
 /* the ask only opens the listening; the job is keeping it once they stop */
 cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY}]});
+cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',also:true,words:HUB_ARCH}]});
+cqPlug({id:'progress',asks:[{name:'points',kind:'read',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',also:true,words:HUB_DID}]});
 /* ctx is {staged, story, helped, counting, deleting, gone}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
@@ -52538,7 +52577,7 @@ function hubWords(hint){
  return String(hint||'').toLowerCase().replace(/[^a-z0-9' ]+/g,' ').split(/\s+/)
   .filter(function(w){return w.length>1&&!HUB_STOP.test(w);});}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE});}
+ Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
 /* ============================================================
    DELETE BY VOICE: THE EARS, 24 December. The owner, asked whether the
    earlier plan's cut should stand: "Yes, delete by voice." This decides what
