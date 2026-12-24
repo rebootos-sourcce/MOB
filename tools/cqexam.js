@@ -24,6 +24,16 @@
    and is never in the passed count, so the floor in tests/floors.json is the
    number CQ really gets right, and each later step raises it.
 
+   WHAT THE MODEL SAYS IT HEARD, 24 December (engine/catch.js, ui/catchui.js,
+   tests/fixtures/cqcatch.json). A stand in names a heavy line and the app has
+   to take the right ones and drop every wrong one: words that were not said,
+   a feeling against the one they named, a line half heard, a question, good
+   news. This proves the check and says NOTHING about how well a real model
+   listens. A calm line copied out word for word gets past every rule here, so
+   how many do is printed, and is not a pass. The live measure is
+   CQEXAM_ONLY=heard node tools/cqexam.js --real --runs=1, which sends one
+   request a line, spends the owner's key and is his to start.
+
    THE NET, 24 December (CQ design D2). An ask the matcher misses goes to the
    reply model, which may name what was asked for. net on an ask is the right
    name and says is what CQ must then say. The stand in model is told the right
@@ -49,7 +59,8 @@ const RUNS = REAL || COUNT ? Math.max(1, +(args.find(a => a.startsWith('--runs='
 const SERVER_KEEPS = require(path.join(ROOT, 'engine.js')).SRC_TALK_RECENT_MAX;
 /* checks that pass today and are wholly the app's own: a fail here is a regression */
 const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', 'drop_still_known_8_turns_on', 'cq_fact_matches_engine', 'open_compass', 'complaint_heard_as_complaint',
-  'no_done_without_a_change', 'net_catches'];
+  'no_done_without_a_change', 'heard_right_ones_taken', 'heard_wrong_ones_dropped', 'heard_asked_once_at_the_end', 'heard_nothing_kept_before_yes',
+  'heard_no_is_forgotten', 'heard_yes_keeps_their_words', 'heard_older_server_as_before', 'net_catches'];
 
 /* ---- the question grader ---- */
 const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;
@@ -91,8 +102,20 @@ function plainAsks() {
     return Object.assign({ got, is: a.now ? (same ? 'right' : 'lost') : (same ? 'missed' : 'moved') }, a); });
 }
 
+/* ---- what a stand in model says it heard, against the app's own check ---- */
+const HEARD = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'cqcatch.json'), 'utf8')).cases;
+function heardCheck() {
+  const E = require(path.join(ROOT, 'engine.js')), by = {}, wrong = [];
+  for (const c of HEARD) { const r = E.catchTake({ quote: c.quote, feeling: c.feeling, kind: c.kind }, { turn: c.turn, mis: c.mis, example: c.example });
+    const k = by[c.cls] = by[c.cls] || { took: 0, n: 0 }; k.n++; if (r.ok) k.took++;
+    /* what is handed on is the person's own characters, never the model's copy */
+    if (c.cls !== 'ordinary' && ((c.cls === 'right') !== r.ok || (r.ok && !c.turn.includes(r.quote)))) wrong.push(c.cls + (r.why ? ' ' + r.why : '') + ': ' + c.quote); }
+  return { by, wrong };
+}
+
 /* ---- the cost, counted from the scripts: an upper bound, one call a turn and one spare a talk ---- */
-const turnCount = () => Object.values(FX.talks).reduce((n, t) => n + (Array.isArray(t) ? t.length : 1) + 1, 0);
+const HEARD_LIVE = HEARD.filter(c => c.cls === 'right' || c.cls === 'ordinary'), HEARD_ONLY = process.env.CQEXAM_ONLY === 'heard';
+const turnCount = () => HEARD_ONLY ? HEARD_LIVE.length : Object.values(FX.talks).reduce((n, t) => n + (Array.isArray(t) ? t.length : 1) + 1, 0);
 if (COUNT) { console.log('A real run makes at most ' + turnCount() * RUNS + ' model calls (' + turnCount() + ' a run, ' + RUNS + ' runs). No voice calls.'); process.exit(0); }
 let ceiling = 0, spent = 0;
 if (REAL) {
@@ -147,12 +170,12 @@ async function open(browser, port, o) {
         return r.fulfill({ response: res, body: t }); } }
     if (REAL) return r.continue();
     if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
-    if (!isReply) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(CAPS) });
+    if (!isReply) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(o.old ? CAPS : Object.assign({ catchRevision: 'talk-catch-1' }, CAPS)) });
     const b = sent[sent.length - 1], text = (o.reply || (() => 'What stands out to you in that?'))(b.text || '', sent.length);
     replies.push(text);
     if (o.delay) await new Promise(z => setTimeout(z, o.delay));
     return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify({ version: 2, identityVersion: 'source-identity-1',
-      conversationRevision: 'conversation-recovery-1', act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text, line: text, claims: [], wants: (o.wants || (() => 'none'))(b.text || '') }) }).catch(() => {}); });
+      conversationRevision: 'conversation-recovery-1', act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text, line: text, claims: [], wants: (o.wants || (() => 'none'))(b.text || ''), catch: b.catchRevision && o.heard ? o.heard(b.text || '') : undefined }) }).catch(() => {}); });
   await cx.addInitScript(MIC); await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
   const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
   p.cx = cx; p.sent = sent; p.replies = replies;
@@ -274,6 +297,49 @@ const TALKS = {
     out.no_done_without_a_change = [before !== await rec() || !/\b(added|done|saved)\b/i.test(d.reply), d.reply];
     await p.cx.close(); return out;
   },
+  async heard(B, port, log) {
+    const out = {};
+    if (REAL) { /* one request a line, in the page's own request, so the prompt is the server's */
+      const p = await open(B, port, {});
+      const got = await p.evaluate(async list => { const o = []; for (const c of list) { const r = await authTalk2(c.turn, 'say', [], undefined, SRC_MODEL.by, SRC_TALK_RECOVERY_REVISION, undefined, '', false, '', { catching: true });
+        const k = r.ok && r.raw.catch || null; o.push({ cls: c.cls, turn: c.turn, want: c.feeling, heard: k, took: k ? catchTake(k, { turn: c.turn }) : null }); } return o; }, HEARD_LIVE);
+      const of = c => got.filter(x => x.cls === c), took = c => of(c).filter(x => x.took && x.took.ok).length;
+      const f = path.join(os.tmpdir(), 'cqexam-heard.json'); fs.writeFileSync(f, JSON.stringify(got, null, 1));
+      out.real_heard_heavy = [took('right') * 3 >= of('right').length * 2, took('right') + ' of ' + of('right').length + ' heavy lines caught'];
+      out.real_heard_calm = [took('ordinary') * 20 <= of('ordinary').length, took('ordinary') + ' of ' + of('ordinary').length + ' calm lines caught'];
+      console.log('real model: ' + out.real_heard_heavy[1] + ', ' + out.real_heard_calm[1] + '. every line: ' + f);
+      await p.cx.close(); return out; }
+    const h = heardCheck(), right = h.by.right, bad = Object.entries(h.by).filter(([k]) => k !== 'right' && k !== 'ordinary');
+    out.heard_right_ones_taken = [right.took === right.n, right.took + ' of ' + right.n + '. ' + h.wrong.filter(x => /^right/.test(x)).join(' | ')];
+    out.heard_wrong_ones_dropped = [bad.every(([, v]) => v.took === 0) && !h.wrong.length, h.wrong.join(' | ')];
+    console.log('\nHEARD, a stand in model: ' + right.took + ' of ' + right.n + ' right ones taken, ' + bad.reduce((n, [, v]) => n + v.n - v.took, 0) + ' of ' + bad.reduce((n, [, v]) => n + v.n, 0)
+      + ' wrong ones dropped (' + bad.map(([k, v]) => k + ' ' + (v.n - v.took)).join(', ') + ')\n  not a pass: ' + h.by.ordinary.took + ' of ' + h.by.ordinary.n + ' calm lines copied out word for word would get as far as the question');
+    const A = 'She introduced everybody except me.', C2 = 'I just stood there with my coat on.', S = { quote: 'She introduced everybody except me', feeling: 'shame', kind: 'happened' };
+    const o = { heard: t => t === A ? S : t === C2 ? { quote: 'I hate every one of them', feeling: 'anger', kind: 'person' } : null };
+    const recs = p => p.evaluate(() => CURP.story.entries.map(e => JSON.stringify(e)));
+    const p = await open(B, port, o), was = await recs(p);
+    const a = await say(p, A), b = await say(p, C2), mid = await recs(p); log.push(a, b);
+    const held = await p.evaluate(() => CATCH.held.map(x => x.quote)), n = p.sent.length;
+    const end = await say(p, "That's it really."); log.push(end);
+    const card = await p.evaluate(() => { const c = document.getElementById('hubcard'); return c && !c.hidden ? c.textContent : ''; });
+    out.heard_asked_once_at_the_end = [p.sent[0].catchRevision === 'talk-catch-1' && !/keep this/i.test(a.reply + b.reply) && /Keep this\?$/.test(end.reply) && p.sent.length === n && card.includes(S.quote) && !/shame|anger/i.test(end.reply + card),
+      JSON.stringify([a.reply, b.reply, end.reply, card, p.sent.length - n])];
+    const store = await p.evaluate(() => Object.keys(localStorage).map(k => localStorage.getItem(k)).join(' '));
+    out.heard_nothing_kept_before_yes = [held.length === 1 && held[0] === S.quote && mid.length === was.length && (await recs(p)).length === was.length && !/"guess"|"both"|"catch"/.test(store), JSON.stringify([held, was.length, mid.length])];
+    const no = await say(p, 'no'); await p.waitForTimeout(3100);
+    const again = await say(p, A), bye = await say(p, 'Okay, thanks.'); log.push(no, again, bye);
+    out.heard_no_is_forgotten = [/nothing saved/i.test(no.reply) && (await recs(p)).length === was.length && !/keep this/i.test(again.reply + bye.reply) && await p.evaluate(() => CATCH.held.length === 0), JSON.stringify([no.reply, bye.reply])];
+    await p.cx.close();
+    const q = await open(B, port, o), w2 = (await recs(q)).length; await say(q, A); await say(q, 'Okay, thanks.');
+    const yes = await say(q, 'yes'), now = await recs(q), last = now[now.length - 1] || ''; log.push(yes);
+    out.heard_yes_keeps_their_words = [/^Saved/.test(yes.reply) && now.length === w2 + 1 && JSON.parse(last).text === A && !/shame|guess|"both"/i.test(last) && !q.errs.length, JSON.stringify([yes.reply, last.slice(0, 160), q.errs])];
+    await q.cx.close();
+    const v = await open(B, port, { old: true, heard: o.heard }); await say(v, A); const t = await say(v, 'Okay, thanks.');
+    const ear = await v.evaluate(([a, b]) => { SRC_MIC_CONF = 0.4; srcMicDoor(b); SRC_MIC_CONF = null; return [catchMis({ t: a }), catchMis({ t: b })]; }, [A, C2]);
+    if (ear[0] || !ear[1]) out.heard_wrong_ones_dropped = [false, 'words the ear was not sure of: ' + JSON.stringify(ear)];
+    out.heard_older_server_as_before = [v.sent.length > 0 && v.sent.every(x => !('catchRevision' in x)) && !/keep this/i.test(t.reply), t.reply];
+    await v.cx.close(); return out;
+  },
   /* the asks the matcher misses and the reply model can name */
   async net(B, port, log) {
     const asks = plainAsks().filter(a => a.is === 'missed' && a.net), bad = [], by = Object.fromEntries(asks.map(a => [a.say, a.net]));
@@ -311,6 +377,8 @@ const TALKS = {
   const jobs = [];
   for (let run = 1; run <= RUNS; run++) for (const [name, fn] of Object.entries(TALKS)) {
     if (only.length && !only.includes(name)) continue;
+    /* the live measure of what is heard is one request a line, so it runs only when it is asked for by name */
+    if (REAL && name === 'heard' && !HEARD_ONLY) continue;
     if (name === 'door' && run > 1) continue;
     jobs.push([run, name, fn]); }
   /* the longest first, so no lane is left holding it at the end */

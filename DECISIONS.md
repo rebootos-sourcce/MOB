@@ -25,6 +25,19 @@ Asked "Should the AI on our server read a person's whole record, stories include
 - The team's picks, open to his ruling: on by default, with one switch under Settings, Privacy ("Write my daily reading with AI"); it does not run when Use my past entries is off; signed in only.
 - Held by `tools/cqday.js`, run inside `tools/cqexam.js --gate`, `tests/personbrief.js`, and the server's `test/day.test.mjs`. All of them use a stand in model. How well the real model writes is unmeasured until he opens the page.
 
+## The model may read each line said to CQ for a painful story (24 December)
+
+Asked "Can the AI model read each line you say to CQ to spot a painful story, with you agreeing before anything is kept?" the owner said: "Let the model read".
+
+- Covers: what a person says to CQ in a talk, typed there or spoken, read by the reply model that already gets those words. No second call, and nothing more is sent than was sent that morning. It does not cover journal text written outside a talk, or any other company.
+- The model may name one thing a turn: the person's exact words, one of the nine feelings or none, and whether it happened, is a belief about themselves, is about a person, or was brushed off. Never a reason, a name for the person, a place in the body or a score.
+- The app checks it (`engine/catch.js`) and drops it when the words are not theirs, the turn was half heard, the safety reading fired, the feeling goes against one they named, or the turn is a question, a request, a correction or good news.
+- It is held on the open page only. When the person has finished ("thanks", "that's it") CQ asks "Keep this?" once for that story. A yes saves it the way a story was always saved, in their words. A no forgets it for that talk.
+- The model's own guess at a feeling is never said, kept or sent back.
+- Why: the word list caught 15 of 105 fresh heavy lines, and 200 more rules made it 19.
+- Not known yet: how well the real model listens. It is unmeasured until a real talk, or a live exam run the owner approves. And a calm line the model wrongly calls heavy gets as far as the question, so the yes is the guard.
+- The team's picks, open to a ruling: CQ waits for a closing word and never offers on silence; the words show on the yes card and CQ does not read them aloud.
+
 ## CQ hears through ElevenLabs (24 December)
 
 Asked "Can CQ send your voice audio to ElevenLabs to be turned into text, so it hears you properly?" the owner said: "Yep."
