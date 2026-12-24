@@ -19,7 +19,12 @@ ok(parts(none).length===0,'no place named, none said: '+parts(none));
 /* CQ names a place only after two answered questions on the thread, and only from the address reading (owner, 22 December). */
 const conv='My boss shouted at me today.\nI was furious with him.\nI am still angry and I keep replaying it.';
 const told=E.srcPlaceTell(conv,3,2);
-ok(!!told&&/^I think it sits in your [a-z ]+\. You are carrying [a-z ]+ there\. The patterns I find there: .+\. Does that fit\?$/.test(told.line),'after two questions it names the place and the patterns: '+(told&&told.line));
+/* REPLACED 24 December, owner: "without judgment". This held the line to a list of pattern names ("Pride, Arrogance
+   and Competition"), which is a flaw said to the person. It is the place and the feeling now, and no address name. */
+ok(!!told&&/^I think it sits in your [a-z ]+\. You are carrying [a-z ]+ there\. Does that fit\?$/.test(told.line),'after two questions it names the place and the feeling, and nothing after them: '+(told&&told.line));
+const feels=Object.keys(E.CHG2FET).map(k=>E.CHG2FET[k].toLowerCase());
+const flaws=told?E.NODES.map(n=>n.k.toLowerCase().replace(/\s*\([^)]*\)/g,'')).filter(k=>feels.indexOf(k)<0&&new RegExp('\\b'+k.replace(/[^a-z ]/g,'.')+'\\b').test(told.line.toLowerCase())):['no line'];
+ok(flaws.length===0,'and no address name is in it: '+JSON.stringify(flaws));
 ok(!E.srcPlaceTell('I am furious with my boss.',1,0),'never on the first turn');
 ok(!E.srcPlaceTell(conv,3,1),'one question is not enough');
 ok(!E.srcPlaceTell('I am furious.',3,2),'never from a single sentence');

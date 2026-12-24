@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5626 3988b9f03 2026-12-24 21:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v5616 8af282b74 2026-12-24 21:12"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -60421,8 +60421,6 @@ function profDelete(id){
     delete, the profile is already gone, and the threads are only ever offered
     for a profile that is on the list. */
  if(typeof thrForget==='function')thrForget(p.id);
- /* and the daily reading kept for it (engine/mirror.js), 24 December */
- if(typeof mirrorForget==='function')mirrorForget(p.id);
  return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}
 
 try{window.__at&&window.__at('engine/profiles.js');}catch(e){}
@@ -67866,354 +67864,6 @@ if(typeof module!=='undefined'&&module.exports){
 
 try{window.__at&&window.__at('engine/threads.js');}catch(e){}
 /* ============================================================
-   THE MIRROR: ONE PICTURE OF THE PERSON, AS ROWS, 24 December.
-
-   The owner was asked "Should the AI on our server read a person's whole
-   record, stories included, to write about them?" and said: "Yeah, do it for
-   now." (DECISIONS.md, 24 December). This is slice 1 of the mirror design:
-   what is read, how it is labelled, and the check on what comes back.
-
-   mirrorRead(p,o)      every row of the picture, worked out fresh, never saved
-   mirrorView(rows)     the same rows inside the budget, in the shape sent
-   mirrorCheck(j,v,a)   is this reply true to those rows. One fault drops it all
-   mirrorAlive(cites,rows) does what a kept reading stands on still exist
-
-   WHERE A ROW CAME FROM IS PART OF THE ROW. from is one of
-     told      the person's own words
-     record    something they did in the app, or an answer they gave
-     computed  worked out from their answers or their birth data
-     guess     the engine read it in a story and they have not agreed. It is
-               sent so the model does not contradict it, and may never be
-               stated or cited: mirrorCheck drops a reply that does.
-
-   A BODY PLACE HAS ITS OWN LABEL, on every row that names one. place is
-     said      their own words named it
-     agreed    they answered yes to it
-     map       the app's map puts it there and they never did
-   A place marked map is sent, so the model can see which feelings sit
-   together, and a reply that says one is dropped. A place turned down is not
-   sent at all, nor is a feeling turned down with it (srcBriefDeclined).
-
-   NEVER IN A ROW: surname, email, birth date, time or place, an account or
-   profile code, a payment, another profile, a story the safety check holds.
-   Email addresses, phone numbers and the person's own surname are cut out of
-   the story text by the same strip the talk uses (srcModelStrip). The names of
-   other people a person wrote about are NOT cut, and the Privacy page says so.
-
-   What this cannot catch is stated where it is decided, at mirrorCheck.
-   Pure given the loaded profile. No browser. hostfree.py holds it.
-   ============================================================ */
-/* the whole view as JSON, in characters. About 10,000 tokens at the very
-   most; a typical record is a third of it. Stories are kept inside theirs. */
-var MIRROR_MAX=40000, MIRROR_STORIES=30000, MIRROR_STORY=6000, MIRROR_ITEMS=150;
-var MIRROR_DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-var MIRROR_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
-var MIRROR_TABS=['sky','pattern','body','energy'];
-function mirrorDate(t){var d=new Date(t); return isNaN(d.getTime())?'':MIRROR_DAY[d.getDay()]+' '+d.getDate()+' '+MIRROR_MON[d.getMonth()];}
-/* WHICH BODY PLACES ARE THEIRS. rows are the entries, oldest first. Answers
-   {seat key: 'said' or 'agreed'}. A no or a correction takes a seat out
-   whatever was said before it, and a later yes puts it back (evCarried reads
-   the last answer). entry.placed is their own answer to "Where do you feel
-   it?". A place word in a sentence about somebody else is not told apart:
-   "her chest" counts as said, and that is the known miss. Pure. */
-function mirrorPlaces(rows){
- var out={}, no=evCarried(rows||[]), last={};
- (rows||[]).forEach(function(e){
-  if(!e)return;
-  var s=e.text?srcPlaceSaid(e.text).seats:{}; Object.keys(s).forEach(function(k){out[k]='said';});
-  (Array.isArray(e.placed)?e.placed:[]).forEach(function(x){if(x&&K2BAND[x.at])out[x.at]='said'; else if(x&&K2BAND[x.seat])out[x.seat]='said';});
-  (Array.isArray(e.verdicts)?e.verdicts:[]).forEach(function(v){if(v&&K2BAND[v.seat])last[v.seat]=v.v;});});
- Object.keys(last).forEach(function(k){if(last[k]==='yes'&&!out[k])out[k]='agreed';});
- Object.keys(no).forEach(function(k){delete out[k];});
- return out;}
-/* o: {now, r, who, past, stack:{roots,doms,arcs}, mask, prev}
-   past false is the person's own no to using their entries: no story, no
-   thread and no reading of one is in the picture. */
-function mirrorRead(p,o){
- o=o||{}; var r=o.r||compute(), now=o.now||Date.now(), out=[], n={};
- if(!p||!r||r.unread)return out;
- var who=o.who||srcModelWho(p,null);
- var T=function(f){try{f();}catch(e){}};
- var cut=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text.replace(/\s+/g,' ').trim(),max);};
- var add=function(k,from,t,x){if(!t)return; n[k]=(n[k]||0)+1;
-  var row={id:k+n[k], k:k, from:from, t:t}; if(x)Object.keys(x).forEach(function(q){if(x[q])row[q]=x[q];}); out.push(row);};
- var all=((p.story&&p.story.entries)||[]).filter(function(e){return e&&typeof e.text==='string'&&e.text.trim()&&!srcSafe(e.text);});
- var es=o.past===false?[]:all, no=srcBriefDeclined(all), mine=mirrorPlaces(all);
- var off=function(b){return !!no.seats[B2K[b]];}, pl=function(b){return mine[B2K[b]]||'map';};
- T(function(){var f=String(p.name==null?'':p.name).trim().split(/[^\p{L}\p{M}'\u2019-]+/u)[0];
-  if(f&&f.length>1&&f.length<=30&&!/@/.test(p.name)&&SRC_MODEL_NOT_NAMES.indexOf(String(p.name).trim().toLowerCase())<0)add('name','told',f);});
- T(function(){var s=spiritualOf(bornAsBirth(p)); if(!s)return;
-  if(s.sun)add('sky','computed','Born with the sun in '+s.sun+(s.sunEl?', '+(/^[aeiou]/i.test(s.sunEl)?'an ':'a ')+String(s.sunEl).toLowerCase()+' sign':'')+'.');
-  if(s.moon)add('sky','computed','Born with the moon in '+s.moon+'.');
-  if(s.rising)add('sky','computed',s.rising+' was rising when they were born.');
-  if(s.chinese)add('sky','computed','Their Chinese year is the '+(s.celem?s.celem+' ':'')+s.chinese+'.');
-  if(s.lp)add('sky','computed','Their life path is '+s.lp+'.');});
- T(function(){var k=o.stack||{};
-  if(k.roots&&k.roots.length)add('root','computed','Their root is '+k.roots.join(' and ')+'.');
-  if(k.doms&&k.doms.length)add('domain','told','The part of life they lead from is '+k.doms.join(' and ')+'.');
-  (k.arcs||[]).forEach(function(a,i){add('arch','told',(i?'Their second':'Their first')+' archetype is '+a+'.');});
-  if(o.mask)add('mask','told','The mask they wear most is '+o.mask+'.');});
- T(function(){((p.practice&&p.practice.goals)||[]).forEach(function(g){if(g&&g.title&&g.status!=='archived')add('wants','told',cut(g.title,200),{q:1});});});
- T(function(){((p.avatar&&p.avatar.pairs)||[]).slice(0,8).forEach(function(x){if(x&&x.be&&String(x.be).trim())add('becoming','told',cut(x.be,200),{q:1});});});
- T(function(){var u=p.purpose||{}, s=function(a){return (a||[]).map(function(x){return cut(x,120);}).filter(Boolean);};
-  s(u.soul).forEach(function(x){add('herefor','told',x,{q:1});}); s(u.ego).forEach(function(x){add('egowants','told',x,{q:1});});});
- /* the stories: newest first, then the ones that carry the most. id order is
-    the order sent, so st1 is always the newest */
- T(function(){
-  var heavy=function(e){var b=e.bands||{}; return Object.keys(b).reduce(function(a,k){return a+(+b[k]||0);},0);};
-  var a=es.slice().sort(function(x,y){return Date.parse(y.t)-Date.parse(x.t);}), first=a.slice(0,3);
-  first.concat(a.slice(3).sort(function(x,y){return heavy(y)-heavy(x);})).forEach(function(e){
-   var t=cut(e.text,MIRROR_STORY); if(!t)return;
-   add('story','told',t,{on:mirrorDate(e.t),at:Date.parse(e.t)||0,src:String(e.t),q:1});
-   var id='story'+n.story, seen={};
-   if(n.story<=6)parseStory(e.text,e.verdicts).imprints.forEach(function(im){
-    if(!im.fetter||seen[im.fetter]||no.feelings[im.fetter]||off(im.band)||normMap(e.text).s.indexOf(String(im.fetter).toLowerCase())>=0)return; seen[im.fetter]=1;
-    if(Object.keys(seen).length<=2)add('read','guess',id+' reads as '+String(im.fetter).toLowerCase()+'.');});});});
- T(function(){rcptOf(p.id).slice().sort(function(a,b){return (Date.parse(b.t)||b.t)-(Date.parse(a.t)||a.t);}).slice(0,12).forEach(function(x){
-   var by={}, names=[], place='', at=typeof x.t==='number'?x.t:Date.parse(x.t);
-   (x.addr||[]).forEach(function(i){var w=BY[i]; if(!w)return; if(names.indexOf(w.k)<0)names.push(w.k); by[w.b]=1;});
-   if(!names.length||!at)return;
-   add('release','record','They released '+names.slice(0,4).join(', ')+(names.length>4?' and more':'')+'.',{on:mirrorDate(at),at:at,src:String(x.t)});});});
- T(function(){if(o.past===false)return; thrLive(p.id,now).filter(function(x){return !x.loss;}).slice(0,6).forEach(function(x){add('thread','told',cut(x.p,60),{on:mirrorDate(x.t),at:x.t,q:1});});});
- /* a law is called the lowest only when it is, alone: two that tie have none */
- T(function(){var LV=SI.filter(function(l){return insLawRead(l.nm);}).map(function(l){return S.law[l.nm];}).sort(function(a,b){return a-b;}), lone=LV.length>1&&LV[0]<LV[1]?LV[0]:null;
-  SI.forEach(function(l){if(!insLawRead(l.nm))return; var v=S.law[l.nm];
-   add('law','record',l.nm+' is '+insLawWord(v)+(v===lone?', and it is the lowest law':'')+'. '+Math.round(v)+' of 10.');});});
- /* the heaviest addresses: the feeling, the child emotion it runs on, and the
-    nerve or plexus it is mapped to. One seat turned down is left out whole. */
- T(function(){W.filter(function(w){return w.sq>0&&!off(w.b)&&!no.feelings[w.cf];}).sort(function(a,b){return b.sq-a.sq;}).slice(0,10).forEach(function(w,i){
-   add('address','computed',w.k+(w.cf&&w.cf!==w.k?', which runs on '+(w.cf==='Sad'?'sadness':String(w.cf).toLowerCase()):'')+', '+(i?'':'the heaviest, ')+'mapped to the '+w.n+' at '+mirrorSeat(w.b)+'.',{place:pl(w.b),seat:B2K[w.b]});});});
- /* THE FOUR POINTS OUTSIDE THE BODY. They hold no charge of their own: the two
-    above carry the crown's load and the two below the root's (FIELD_SEAT,
-    core.js), so the row says what they follow and never a figure of its own. */
- T(function(){FIELD.forEach(function(f){var up=f.b==='Field-Above', v=+f.sq||0;
-   add('field','computed',f.k+', one of the two points '+(up?'above':'below')+' the body, is '+(v>=4?'loaded':v>0?'lightly loaded':'quiet')+'.');});});
- T(function(){(r.sabs||[]).filter(function(s){return s&&s.nm;}).slice().sort(function(a,b){return (b.w||0)-(a.w||0);}).slice(0,6).forEach(function(s,i){
-   var up=[], x=s, g=0; while(g++<4&&(x=insUp(x,r))&&x.nm)up.push(x.nm);
-   add('pattern','computed',s.nm+' is running'+(i?'':' the loudest')+(up.length?'. Above it sits '+up.join(', and above that '):'')+'.');});});
- T(function(){mirrorChanged(o.prev,mirrorSnap(p,{r:r,now:now})).forEach(function(t){add('change','record',t,{on:o.prev&&o.prev.at?mirrorDate(o.prev.at):''});});});
- return out;}
-function mirrorSeat(b){return {Crown:'the crown','3rd Eye':'the third eye',Throat:'the throat',Heart:'the heart',Solar:'the solar plexus',Sacral:'the sacral',Root:'the root'}[b]||String(b||'');}
-/* what the next reading is compared with: words and counts, no text of theirs */
-function mirrorSnap(p,o){
- o=o||{}; var r=o.r||compute(), L={}, es=((p.story&&p.story.entries)||[]);
- SI.forEach(function(l){if(insLawRead(l.nm))L[l.nm]=insLawWord(S.law[l.nm]);});
- var h=W.filter(function(w){return w.sq>0;}).sort(function(a,b){return b.sq-a.sq;})[0], s=(r.sabs||[]).slice().sort(function(a,b){return (b.w||0)-(a.w||0);})[0];
- return {at:o.now||Date.now(), stories:es.length, releases:rcptOf(p.id).length, laws:L, top:h?h.k:'', pattern:s&&s.nm||''};}
-function mirrorChanged(a,b){
- var out=[]; if(!a||!b||!a.laws)return out;
- var ds=b.stories-a.stories, dr=b.releases-a.releases;
- if(ds>0)out.push('Since the last reading they wrote '+(ds===1?'one new story':'new stories')+'.');
- if(dr>0)out.push('Since the last reading they finished '+(dr===1?'one release':'more than one release')+'.');
- Object.keys(b.laws).forEach(function(k){if(out.length<8&&a.laws[k]&&a.laws[k]!==b.laws[k])out.push('Since the last reading '+k+' went from '+a.laws[k]+' to '+b.laws[k]+'.');});
- if(a.top&&b.top&&a.top!==b.top)out.push('Since the last reading the heaviest feeling went from '+a.top+' to '+b.top+'.');
- if(a.pattern&&b.pattern&&a.pattern!==b.pattern)out.push('Since the last reading the loudest pattern went from '+a.pattern+' to '+b.pattern+'.');
- if(!out.length)out.push('Nothing in their record moved since the last reading.');
- return out;}
-/* INSIDE THE BUDGET. The facts are small and are all kept. Stories are taken in
-   the order mirrorRead put them until theirs is spent, and a story is sent
-   whole up to MIRROR_STORY or not at all past the budget. A guess about a
-   story that was left out goes with it. */
-function mirrorSend(x){var y={id:x.id,k:x.k,from:x.from,t:x.t}; if(x.on)y.on=x.on; if(x.place)y.place=x.place; return y;}
-function mirrorView(rows){
- var len=function(x){return JSON.stringify(mirrorSend(x)).length+1;}, used=2, st=0, gone={}, keep=[];
- var facts=(rows||[]).filter(function(x){return x.k!=='story'&&x.k!=='read';}).slice(0,MIRROR_ITEMS-40);
- facts.forEach(function(x){used+=len(x);});
- (rows||[]).forEach(function(x){
-  if(x.k==='story'){var l=len(x); if(st+l>MIRROR_STORIES||used+l>MIRROR_MAX||keep.length>=40){gone[x.id]=1; return;} st+=l; used+=l; keep.push(x); return;}
-  if(x.k==='read'){var g=len(x); if(gone[x.t.split(' ')[0]]||used+g>MIRROR_MAX||keep.length>=40)return; used+=g; keep.push(x); return;}
-  if(facts.indexOf(x)>=0)keep.push(x);});
- /* over the cap on facts alone is a record this was never measured on: the
-    tail goes rather than the send being refused */
- while(used>MIRROR_MAX&&keep.length>2)used-=len(keep.pop());
- return keep;}
-/* what makes today's reading stale before tomorrow: a story, a release, a
-   birth date, who they said they are, or what they want. A hash, so what is
-   kept beside the reading holds none of their words. */
-function mirrorPrint(rows,p){
- var s=(rows||[]).filter(function(x){return /^(name|sky|root|domain|arch|wants|becoming|herefor|egowants|story|release)$/.test(x.k);}).map(function(x){return x.k+'|'+(x.src||'')+'|'+x.t;}).join('\n'), h=5381;
- for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;
- return h.toString(36)+'.'+s.length;}
-
-/* ---- THE CHECK ----
-   The server is asked for a true line and the model may still write a false
-   one, so the page proves what can be proved and drops the whole reply on one
-   fault. A dropped good reading costs the reading the app writes itself; a
-   shown false one costs the person's trust in all of it. So every rule here is
-   set to miss toward dropping.
-
-   WHAT IT CANNOT CATCH, said plainly: a sentence made of true words in a false
-   order ("you snapped because" is caught, "you snapped and then slept" is
-   not), and a true but dull join. Those are read by a person, not a rule. */
-var MIRROR_LINE=240, MIRROR_PART=200;
-var MIRROR_SCAFFOLD=' they their them when were born with sign was rising year path life root part lead from archetype first second mask wear most released more running loudest above that sits below lowest heaviest mapped which runs points point body lightly loaded quiet since last reading wrote finished went one the and nothing record moved working open shut story stories release releases new law reads ';
-var MIRROR_PEOPLE='mother mum mom father dad parent parents brother sister son daughter child children kid kids baby husband wife partner boyfriend girlfriend ex boss manager colleague coworker friend friends teacher doctor uncle aunt cousin grandmother grandfather grandma grandpa nan neighbour neighbor family team client'.split(' ');
-var MIRROR_FEEL='fear afraid scared terror shame ashamed guilt guilty anger angry rage furious grief grieving sad sadness sorrow disgust apathy numb pride proud desire lonely loneliness alone anxious anxiety worry worried panic hurt jealous envy resentment resentful hopeless helpless worthless depressed trauma love joy happy calm peace relief tired exhausted'.split(' ');
-var MIRROR_STATE='open opened shut closed narrow working quiet loaded heaviest loudest lowest highest strongest weakest biggest rose risen fell fallen dropped higher lower lighter heavier released finished moved changed new'.split(' ');
-var MIRROR_START=' a an the your you it its that this these those there here when while on in at of for from by with under over above below behind before after since and but so yet or both neither nothing something someone one two three what where who how as if not no then now today each every still again once twice most more less all another same only part half between inside i\u2019m ';
-var MIRROR_NUM='two three four five six seven eight nine ten eleven twelve dozen hundred thousand twice thrice'.split(' ');
-/* THE WORDS A SENTENCE MAY JOIN WITH. Everything else it says outside a quote
-   has to be in a note it cites, and one word may not be: that is what stops
-   "You slammed the door", which holds no name, no feeling and no day and is
-   still made up. The one is slack for a plain verb nobody listed. A thing they
-   are said to have DONE has no slack at all (MIRROR_DID). */
-var MIRROR_JOIN=' speak speaks speaking take takes taking cost costs keep keeps kept sit sits sitting hold holds holding held stay stays stayed come comes came back return returns returned carry carries carrying pull pulls push pushes turn turns show shows line lines match matches agree agrees differ differs disagree meet meets join joins follow follows land lands leave leaves left start starts starting stop stops end ends move moves begin begins count counts name names answer answers ask asks want wants say says read reads sound sounds look looks like need needs give gives given get gets put puts let lets go goes set sets wait waits belong belongs reach reaches rest rests '
- +'same side sides day days time times word words story stories entry entries feeling feelings pattern patterns law laws point points place places note notes record avatar body field part parts thing things way ways page chart sky birth root domain archetype mask nerve weight charge pressure heavy light loud quietly plain clear full empty near far deep long short old small big hard soft slow fast whole own next last first second third later early late together apart alone around across along against underneath beneath beside behind ahead inside outside without through toward towards during since until already always never often sometimes only just even yet almost nearly also instead rather far much many few several any every each other others another both either neither nobody everybody everyone anyone someone anything everything something nothing somewhere anywhere nowhere here there now once maybe perhaps still what which who whose whom that this these those than then them they their theirs his her hers him she he you your yours yourself me my mine we our us it its itself is are was were be been being am do does did done doing have has had having can could would should will shall may might must not no nor and or but if as at by for from in into of off on onto out over per to up upon via with within about above after again before below between down under while where when why how so too very more most less least enough own such all some one ones the a an ';
-var MIRROR_DID=/\byou(?:'ve| have| had| did| both| then| just| also| still| never| always| even| once| finally| almost)*\s+([a-z']+)/g;
-var MIRROR_DO=' wrote write said say told tell released release finished carry hold keep named name called set want wanted put gave felt feel have had were was do did and in on at to with the a when while your it that '
- +'came come go went back again first last still both ';
-function mirrorNew(ws,has,nm){
- return ws.filter(function(w,i){w=w.replace(/'(t|re|ve|ll|d|m)$/,''); return w.length>2&&!/^\d+$/.test(w)&&ws.indexOf(w)===i&&!has[mirrorStem(w)]&&w!==nm&&MIRROR_JOIN.indexOf(' '+w+' ')<0&&MIRROR_SCAFFOLD.indexOf(' '+w+' ')<0&&MIRROR_START.indexOf(' '+w+' ')<0&&SRC_BRIEF_STOP.indexOf(' '+w+' ')<0;});}
-var MIRROR_NOT=[
- [/[\u2014\u2013!?\[\]{}<>*_#|~`\u2018]|\.\.\.|\u2026|[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u,'a mark a reading never carries'],
- [/%|\bper ?cent\b|\bscored?\b|\bout of\b|\b(cq|dq|sq)\b/i,'a figure'],
- [/\byou(?:'re| are)\b(?!\s+\w+ing\b)/i,'tells them what they are'],
- [/\b(you(?:'ll| will)|will (be|come|bring|find|feel|get)|going to|gonna|soon)\b/i,'a prediction'],
- [/\b(you (should|need to|must|have to|ought|could|can|might)|try to|make sure|remember to|let yourself|allow yourself|be gentle|be kind|it'?s ok(ay)?|it is ok(ay)?|give yourself|take care)\b/i,'advice or comfort'],
- [/\b(doctor|therap\w*|counsell?\w*|psycholog\w*|psychiatr\w*|professional|clinic\w*|medical\w*|medication|diagnos\w*|disorder|symptom\w*|syndrome|hospital|treatment|seek help|get help)\b/i,'a medical word'],
- [/\b(universe|cosmic|destiny|destined|manifest\w*|abundance|vibrations?|energies|journey|embrace|align\w*|meant to|trust the|the stars|healing|unlock|transform\w*|powerful|beautiful|amazing|brave|strong enough|well done|proud of)\b/i,'horoscope filler or praise'],
- [/\b(because|which is why|that'?s why|that is why|caused?|so that|in order to|due to|makes? you)\b/i,'gives a reason']];
-function mirrorFold(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\s+/g,' ').trim();}
-function mirrorWords(t){return mirrorFold(t).toLowerCase().replace(/'s\b/g,'').split(/[^a-z0-9\u00c0-\u024f']+/).filter(Boolean);}
-function mirrorStem(w){return w.length>4?w.replace(/(ing|ed|es|s)$/,''):w;}
-/* one sentence against the rows it says it stands on. Answers '' when it
-   holds, else the fault in plain words */
-function mirrorSay(o,view,max,lo,hi){
- if(!o||typeof o!=='object'||typeof o.text!=='string'||!Array.isArray(o.uses))return 'not in the shape asked for';
- var t=o.text.trim(), by={}, c, i, why='';
- if(!t||t.length>max)return 'empty or too long';
- view.forEach(function(x){by[x.id]=x;});
- var ids=o.uses.filter(function(x,k){return o.uses.indexOf(x)===k;});
- if(ids.length<lo||ids.length>hi)return 'cites '+ids.length+' notes';
- for(i=0;i<ids.length;i++){c=by[ids[i]]; if(!c)return 'cites a note that was not sent'; if(c.from==='guess')return 'states a guess';}
- var cited=ids.map(function(x){return by[x];}), told=cited.filter(function(x){return x.from==='told';});
- /* 1. their words are their words, letter for letter, whole words, in a cited row */
- var f=mirrorFold(t), quotes=[], bad='', from={};
- if((f.match(/"/g)||[]).length%2)return 'an open quotation mark';
- var bare=f.replace(/"([^"]*)"/g,function(_,q){quotes.push(q.trim().replace(/[.,;:]+$/,'')); return ' \u00a7 ';});
- quotes.forEach(function(q){
-  if(/[\[\]]/.test(q)){bad='quotes a gap where something was cut out'; return;}
-  if(q.split(' ').length<2&&q.length<4){bad='quotes too little'; return;}
-  var hit=told.filter(function(x){var s=mirrorFold(x.t).toLowerCase(), k=q.toLowerCase(), at=s.indexOf(k);
-   while(at>=0){if(!/[a-z0-9]/.test(s.charAt(at-1)||' ')&&!/[a-z0-9]/.test(s.charAt(at+k.length)||' '))return true; at=s.indexOf(k,at+1);} return false;});
-  hit.forEach(function(x){from[x.id]=1;}); hit=hit.length;
-  if(!hit)bad='quotes words they did not write';});
- if(bad)return bad;
- if(!quotes.length&&/\byou('ve| have)?( just| once| also| still| often| always)? (wrote|write|said|say|told|tell|called|call|described|mentioned|named|admitted|asked)\b/i.test(bare))return 'says they said something and does not quote it';
- /* 2. the words no reading carries */
- for(i=0;i<MIRROR_NOT.length;i++)if(MIRROR_NOT[i][0].test(bare))return MIRROR_NOT[i][1];
- if(srcNoDoctor(t)!==t)return 'sends them to a doctor';
- /* 3. every risky word is in a row it cites: a person, a feeling, a state, a
-    number, a day, a name of anything, a body place */
- var ev=cited.map(function(x){return mirrorFold(x.t)+' '+(x.on||'');}).join(' '), has={}, hasRaw=' '+mirrorWords(ev).join(' ')+' ';
- mirrorWords(ev).forEach(function(w){has[mirrorStem(w)]=1;});
- var nm=view.filter(function(x){return x.k==='name';})[0],
-  /* "two days" over two dated notes counts what it cites, and is not a figure */
-  ws=mirrorWords(ids.length===2?bare.replace(/\btwo (days|stories|entries|things|notes)\b/gi,'$1'):bare);
- var risky=[[MIRROR_PEOPLE,'a person'],[MIRROR_FEEL,'a feeling'],[MIRROR_STATE,'a state'],[MIRROR_NUM,'a number'],
-  [MIRROR_DAY.concat(MIRROR_MON.filter(function(m){return m!=='May'&&m!=='March';})).map(function(x){return x.toLowerCase();}).concat(['yesterday','tomorrow','tonight','morning','evening','night','week','month','weekend']),'a day']];
- risky.forEach(function(R){ws.forEach(function(w){if(!why&&(R[0].indexOf(w)>=0||R[0].indexOf(w.replace(/s$/,''))>=0)&&!has[mirrorStem(w)]&&!has[mirrorStem(w.replace(/s$/,''))])why=R[1]+' the notes do not give: '+w;});});
- if(why)return why;
- var fresh=mirrorNew(ws,has,nm?nm.t.toLowerCase():''), low=bare.toLowerCase(), m; MIRROR_DID.lastIndex=0;
- if(fresh.length>1)return 'says what no note says: '+fresh.join(', ');
- while((m=MIRROR_DID.exec(low)))if(!has[mirrorStem(m[1])]&&MIRROR_DO.indexOf(' '+m[1]+' ')<0)return 'says they did something no note says: '+m[1];
- var dates=cited.map(function(x){return (x.on||'')+' '+(/^(sky|story|release|thread|wants|becoming)$/.test(x.k)?x.t:'');}).join(' ');
- (bare.match(/\d+/g)||[]).forEach(function(d){if(!new RegExp('(^|\\D)'+d+'(\\D|$)').test(dates))why='a figure the notes do not give as a date: '+d;});
- if(why)return why;
- /* a capital inside a sentence is a name, and a first word nobody would start
-    a plain sentence with is one too */
- bare.split(/[.:;]\s*/).forEach(function(s){
-  s.trim().split(/\s+/).forEach(function(w,k){
-   var raw=w.replace(/^[^A-Za-z\u00c0-\u024f]+|[^A-Za-z\u00c0-\u024f']+$/g,'').replace(/'s?$/,''), l=raw.toLowerCase();
-   if(!raw||!/^[A-Z\u00c0-\u00de]/.test(raw)||raw==='I'||(nm&&l===nm.t.toLowerCase()))return;
-   if(!k&&(MIRROR_START+MIRROR_JOIN).indexOf(' '+l+' ')>=0)return;
-   if(!mirrorWords(l).every(function(x){return hasRaw.indexOf(' '+x+' ')>=0||has[mirrorStem(x)];}))why='a name the notes do not give: '+raw;});});
- if(why)return why;
- /* 4. a body place only where the person put it. Words of a row marked map do
-    not count as evidence for a place, their own words always do */
- var okPlace=normMap(cited.filter(function(x){return x.from==='told'||x.place==='said'||x.place==='agreed';}).map(function(x){return x.t;}).join(' ')).s;
- var nb=' '+normMap(bare).s.trim()+' ', pw=qcPlaces().concat(['crown','sacral','heart','root','throat','spine','nerve','plexus','vagus','ganglion']);
- var skyRoot=cited.some(function(x){return x.k==='root';});
- pw.forEach(function(w){var k=normMap(w).s.trim();
-  if(why||nb.indexOf(' '+k+' ')<0||(' '+okPlace.trim()+' ').indexOf(' '+k+' ')>=0||(w==='root'&&skyRoot))return;
-  why='a body place they never named: '+w;});
- if(why)return why;
- cited.forEach(function(x){if(x.place==='map'&&!why){var m=/mapped to the (.+?) at /.exec(x.t); if(m&&nb.indexOf(' '+normMap(m[1]).s.trim()+' ')>=0)why='a nerve they never named';}});
- if(why)return why;
- /* 5. every row it cites is really in the sentence. A story by a quote or a
-    word of it, a fact by the word that makes it that fact */
- var mineW={}; mirrorWords(f).forEach(function(w){mineW[mirrorStem(w)]=1;});
- cited.forEach(function(x){
-  if(from[x.id])return;
-  var own=mirrorWords(x.t+' '+(x.k==='release'?x.on||'':'')).filter(function(w){return w.length>2&&MIRROR_SCAFFOLD.indexOf(' '+w+' ')<0&&SRC_BRIEF_STOP.indexOf(' '+w+' ')<0;});
-  if(x.k==='field')own=own.concat(['above','below']);
-  if(!own.length)own=mirrorWords(x.t);
-  if(!own.some(function(w){return mineW[mirrorStem(w)];}))why='cites '+x.id+' and says nothing from it';});
- return why;}
-/* the whole reply. {ok, why, day:{line,do,parts}} */
-function mirrorCheck(j,view,actions){
- var no=function(w){return {ok:false, why:w, day:null};};
- if(!j||typeof j!=='object'||Array.isArray(j)||!j.line||!Array.isArray(j.parts))return no('not in the shape asked for');
- var by={}; (view||[]).forEach(function(x){by[x.id]=x;});
- var ctx={kind:'model', text:view.filter(function(x){return x.from!=='guess'&&x.place!=='map';}).map(function(x){return x.t;}).join(' \n')};
- var one=function(o,max,lo,hi){var w=mirrorSay(o,view,max,lo,hi); if(w)return w;
-  var v=srcVetLine(o.text.trim(),ctx); return v.ok?'':'the line check: '+v.fails.map(function(x){return x.rule;}).join(', ');};
- var w=one(j.line,MIRROR_LINE,2,2); if(w)return no('line: '+w);
- var a=by[j.line.uses[0]], b=by[j.line.uses[1]];
- /* two facts of one kind are not a join, unless both are things that happened
-    or things they said */
- if(a.k===b.k&&a.k!=='story')return no('line: joins two notes of one kind');
- if(!(actions||[]).some(function(x){return x.id===j.do;}))return no('an action the app did not offer');
- if(j.parts.length>MIRROR_TABS.length)return no('too many parts');
- var tabs={}, said=[mirrorFold(j.line.text).toLowerCase()], parts=[];
- for(var i=0;i<j.parts.length;i++){var p=j.parts[i];
-  if(!p||MIRROR_TABS.indexOf(p.tab)<0||tabs[p.tab])return no('a part for no tab');
-  w=one(p,MIRROR_PART,1,3); if(w)return no(p.tab+': '+w);
-  var f=mirrorFold(p.text).toLowerCase(); if(said.indexOf(f)>=0)return no(p.tab+': says a line twice');
-  said.push(f); tabs[p.tab]=1; parts.push({tab:p.tab,text:p.text.trim(),uses:p.uses.slice()});}
- return {ok:true, why:'', day:{line:{text:j.line.text.trim(),uses:j.line.uses.slice()}, do:j.do, parts:parts}};}
-/* A KEPT READING STANDS ONLY WHILE ITS SOURCES DO. cites is what mirrorCites
-   kept when it landed; a story or release deleted since, words edited since,
-   or a place or feeling turned down since, and the reading is not shown. */
-function mirrorCites(day,view){
- var by={}, out=[], seen={}; view.forEach(function(x){by[x.id]=x;});
- [day.line].concat(day.parts).forEach(function(p){p.uses.forEach(function(id){var x=by[id]; if(!x||seen[id])return; seen[id]=1;
-  out.push({k:x.k, src:x.src||'', seat:x.place&&x.place!=='map'?x.seat:'', h:mirrorPrint([{k:'story',t:x.t,src:x.src}])});});});
- return out;}
-function mirrorAlive(cites,rows){
- var KEEP=/^(story|release|wants|becoming|herefor|egowants|thread)$/;
- return (cites||[]).every(function(c){
-  if(KEEP.test(c.k))return rows.some(function(x){return x.k===c.k&&mirrorPrint([{k:'story',t:x.t,src:x.src}])===c.h;});
-  if(c.seat)return rows.some(function(x){return x.seat===c.seat&&x.place!=='map';});
-  return true;});}
-/* ---- WHAT IS KEPT, in this browser under its own key, one object a profile:
-   {day, print, read, cites, acts, prev, snap, tries, at}. Never on the record
-   and never in p.summaries, so an exported or synced record carries none of
-   it, and it goes when the profile goes (profDelete). day is the person's own
-   date. tries counts every send of that day, a failed one too, because three
-   a day is a ceiling on what leaves and not on what comes back. ---- */
-var MIRROR_KEY=PKEY+'.mirror', MIRROR_A_DAY=3, MIRROR_GAP_MS=10*6e4;
-function mirrorAll(){try{var t=STORE.get(MIRROR_KEY),o=t?JSON.parse(t):null; if(o&&typeof o==='object'&&o.by&&typeof o.by==='object')return o;}catch(e){} return {by:{}};}
-function mirrorKept(pid){var x=pid&&mirrorAll().by[pid]; return x&&typeof x==='object'?x:null;}
-function mirrorKeep(pid,x){
- if(!STORE_BOUND||!pid)return false;
- var a=mirrorAll(); if(x===null)delete a.by[pid]; else a.by[pid]=x;
- try{var t=JSON.stringify(a); STORE.set(MIRROR_KEY,t); return STORE.get(MIRROR_KEY)===t;}catch(e){return false;}}
-function mirrorForget(pid){return mirrorKept(pid)?mirrorKeep(pid,null):true;}
-/* MAY A READING BE ASKED FOR NOW. One for the day; again only when the record
-   moved in a way that matters (mirrorPrint); three sends a day at most and ten
-   minutes between them. Pure. */
-function mirrorDue(k,day,print,now){
- if(!k||k.day!==day)return !k||!(now-k.at<MIRROR_GAP_MS&&now>=k.at)||!k.tries;
- if(k.read&&k.print===print)return false;
- return k.tries<MIRROR_A_DAY&&!(now-k.at<MIRROR_GAP_MS&&now>=k.at);}
-if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{mirrorRead:mirrorRead,mirrorView:mirrorView,mirrorSend:mirrorSend,mirrorCheck:mirrorCheck,mirrorPlaces:mirrorPlaces,
-  mirrorPrint:mirrorPrint,mirrorCites:mirrorCites,mirrorAlive:mirrorAlive,mirrorSnap:mirrorSnap,mirrorChanged:mirrorChanged,
-  MIRROR_MAX:MIRROR_MAX,MIRROR_KEY:MIRROR_KEY,mirrorKept:mirrorKept,mirrorKeep:mirrorKeep,mirrorForget:mirrorForget,mirrorDue:mirrorDue,MIRROR_TABS:MIRROR_TABS});}
-
-try{window.__at&&window.__at('engine/mirror.js');}catch(e){}
-/* ============================================================
    THE MODEL READS THE LINE AND THIS CHECKS IT, 24 December. The owner was
    asked "Can the AI model read each line you say to CQ to spot a painful
    story, with you agreeing before anything is kept?" and answered "Let the
@@ -69476,14 +69126,25 @@ function rbPairFig(o){
 /* each pair's spec as last drawn, by key, so the Field's rows (fieldRows,
    below) print the very figures the pair printed */
 var RB_SPECS={};
+/* the pairs that say both shares: coherence, orientation and balance */
+var RB_BOTH={coh:1,lean:1,bal:1};
 function rbPair(k,o){
  RB_SPECS[k]=o;
  var L=o.L, R=o.R, read=!!o.read, sd=rbPairSide(o);
  var lv=read?clamp(+L.v||0,0,100):50, x=100-lv;
  function pole(P,side){
   var lit=read&&sd===(side==='l'?-1:1);
+  /* THE OTHER POLE'S SHARE, 24 December. The Field's rows (frPair, below) say
+     both ends of a pair on a desktop, and a phone draws this bar instead, so
+     the end not leaned to had no figure there and none behind its tap. It
+     stands beside its own word, in that pole's quiet ink. The figure over the
+     line is still the one lean, in .rb2-v. Only the Field's three pairs carry
+     it: a pair with a figure of its own (fig) has no second share to say. */
+  var other=read&&sd&&!lit&&o.fig===undefined&&RB_BOTH[k]
+   ?' <span class="rb2-o" style="flex:none;position:relative;top:-1px;font-family:var(--num);font-size:12px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums">'
+    +esc(Math.round(P.v)>0?rbVal(P,P.v):'\u2013')+'</span>':'';
   return '<span class="rb2-p '+side+(lit?' lit':'')+'" style="--pc:'+P.c+'">'
-   +(side==='l'?rbIcon(P.ic)+'<span class="rb2-n">'+esc(P.nm)+'</span>':'<span class="rb2-n">'+esc(P.nm)+'</span>'+rbIcon(P.ic))+'</span>';}
+   +(side==='l'?rbIcon(P.ic)+'<span class="rb2-n">'+esc(P.nm)+'</span>'+other:'<span class="rb2-n">'+esc(P.nm)+'</span>'+other+rbIcon(P.ic))+'</span>';}
  /* a pole with its own reading is its own door, half the row each, both at
     the 44px floor; a pair that is one reading is pressed as one, by its host */
  function key(P,side){
@@ -95817,20 +95478,12 @@ function srcPersonBriefNow(who,userText,story){
  var no={seats:{},feelings:{}};
  T(function(){no=srcBriefDeclined(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,verdicts:SRC_VERDICTS}]:[]));});
  var off=function(b){return !!no.seats[B2K[b]];};
- /* A BODY PLACE GOES ONLY WHEN IT IS THEIRS, 24 December. The heaviest places
-    were sent as a guess, and so were the point in the release line, the last
-    entry's point and a week line that named one, so CQ could say a place the
-    person never named: the standing ruling is that they named it or agreed to
-    it (mirrorPlaces, engine/mirror.js, the one reader of whose a place is). */
- var mine={};
- T(function(){mine=mirrorPlaces(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,placed:stPlacedNow(),verdicts:SRC_VERDICTS}]:[]));});
- var own=function(b){return !!mine[B2K[b]]&&!off(b);};
  T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.filter(function(k){return !no.feelings[k];}).slice(0,3);});
- T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0&&own(n.b);}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
+ T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0&&!off(n.b);}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
  /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
  T(function(){var v=CURP.ui&&CURP.ui.chmask;if(MASKS_READ.some(function(m){return m.nm===v;}))o.mask=v;});
- T(function(){var w=avQueueAll().map(avWhyNow).filter(function(x){return x&&!off(x.b)&&!no.feelings[x.t];})[0];if(w){o.releasing=avWhySay(w.k==='named'||own(w.b)?w:{k:w.k,t:w.t});if(w.k!=='named'&&w.t)o.heard=w.t;}});
+ T(function(){var w=avQueueAll().map(avWhyNow).filter(function(x){return x&&!off(x.b)&&!no.feelings[x.t];})[0];if(w){o.releasing=avWhySay(w);if(w.k!=='named'&&w.t)o.heard=w.t;}});
  /* THIS PERSON'S RELEASE, AND ALL OF IT, 24 December. This read every receipt
     in the browser and took the newest, so with two profiles on one device one
     person's release was told to CQ as the other's. rcptOf is the reader that
@@ -95843,7 +95496,7 @@ function srcPersonBriefNow(who,userText,story){
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
  T(function(){var t=sumTalkStack(true);if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160&&
-   !Object.keys(K2BAND).some(function(k){return !own(K2BAND[k])&&new RegExp('\\b'+K2BAND[k]+'\\b','i').test(x.text);});})[0];
+   !Object.keys(no.seats).some(function(k){return new RegExp('\\b'+K2BAND[k]+'\\b','i').test(x.text);});})[0];
   /* a line that names a point is the engine's reading of where charge sat */
   if(c){if(c.src==='inferred'||/\bpoint\b/.test(c.text))o.week=c.text;else o.change=c.text;}});
  /* the past only when his words now touch it or he asks for it (srcBriefTouches) */
@@ -95852,7 +95505,7 @@ function srcPersonBriefNow(who,userText,story){
   var d=new Date(e.t); return {t:e.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});});
  T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p))o.thread=th.p;});
  T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;if(!l||!near(l.text))return;
-  if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&own(K2BAND[k])&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
+  if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&!no.seats[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
  /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
  var skip=SRC_BRIEF_USED.slice(), prev=SRC_BRIEF_LAST;
  SRC_BRIEF_LAST=srcPersonBrief(o,who,[]);
@@ -105337,120 +104990,6 @@ function avDialsBind(host,r){
 
 try{window.__at&&window.__at('ui/avdials.js');}catch(e){}
 /* ============================================================
-   THE DAILY READING, WRITTEN FROM THE WHOLE RECORD, 24 December. The owner's
-   "Yeah, do it for now" to the AI on our server reading a person's record,
-   stories included, to write about them (DECISIONS.md, 24 December).
-
-   engine/mirror.js builds the rows and checks the reply. This file asks, once
-   a day for a profile, keeps the answer in this browser under its own key, and
-   hands the Avatar page its paragraphs. It writes nothing to the record.
-
-   IT ASKS ONLY WHEN all of these hold: signed in; the person's own record and
-   not a worked example; the switch in Settings on; Use my past entries on; no
-   entry in play that the safety check holds, nor the newest saved one; and a
-   server that names this revision. Anything else, and any reply that fails its
-   check, shows the reading the page writes itself, and says nothing about it:
-   a person has no use for the plumbing. The reason is kept in MIRROR_DAY.why
-   for whoever has to fix it, a code and never a word of theirs.
-   ============================================================ */
-var MIRROR_REVISION='day-reading-1';
-var MIRROR_DAY_AT={busy:'', why:'', probe:0};
-function mirrorDayOn(){return !(typeof devGet==='function'&&devGet('dayai')===false);}
-function mirrorDaySet(on){
- var r=typeof devSet==='function'?devSet('dayai',!!on):{ok:false};
- if(!r||!r.ok){status('This browser would not keep that setting.','fail'); return;}
- status(on?'Daily reading by AI on. Your record is sent once a day while you are signed in.':'Daily reading by AI off. This device writes it.');}
-function mirrorDayDate(){return ritToday0();}
-function mirrorDayWhy(r){
- if(!CURP||showOnly()||(CURP.ex||CURP.example))return 'example';
- if(!r||r.unread)return 'unread';
- if(!mirrorDayOn())return 'switched-off';
- var s=typeof authSession==='function'?authSession():null; if(!s||!s.token)return 'signed-out';
- if(!srcPastOn())return 'past-off';
- var e=srcPastEntries(), z=e[e.length-1];
- if((typeof stSafe==='function'&&stSafe())||(z&&srcSafe(z.text||'')))return 'held';
- return '';}
-/* the one read of the picture. The figures only the page knows are handed in */
-function mirrorDayRows(r,prev){
- var mk=CURP.ui&&CURP.ui.chmask, st={}; try{st=sumStackRead(true);}catch(e){}
- return mirrorRead(CURP,{r:r,now:Date.now(),past:true,stack:st,prev:prev,mask:MASKS_READ.some(function(m){return m.nm===mk;})?mk:''});}
-/* WHAT THE APP CAN OFFER TODAY, each a real place it opens. The model picks one
-   by id and writes none of it, so the words on the button are always these. */
-function mirrorDayActs(r){
- var A=[], add=function(t,go){A.push({id:'do'+(A.length+1), t:t, go:go});};
- try{var day=ritToday0(), cl=ritChallenge({});
-  chalRows(CURP).filter(function(x){return x.did.indexOf(day)<0;}).slice(0,2).forEach(function(x){
-   var c=cl.filter(function(y){return 'ch:'+y.id===x.id;})[0]; if(c)add('Keep '+c.nm+' today',TAB.RITUAL);});}catch(e){}
- try{var t=ritToday(), p=t?ritSteps(t)[0]:r.darkB?ritFor({darkB:r.darkB,DQ:r.DQ}).called:null; if(p&&p.nm)add('Practise '+p.nm,TAB.RITUAL);}catch(e){}
- add('Write in the Journal',TAB.STORY);
- if(SI.some(function(l){return !insLawRead(l.nm);}))add('Answer the next questions','questions');
- return A;}
-function mirrorDayCtx(rows){return {kind:'model', text:rows.filter(function(x){return x.from!=='guess'&&x.place!=='map';}).map(function(x){return x.t;}).join(' \n')};}
-/* today's reading, or null. Read again on every draw against the record as it
-   is now, so a story deleted or a place turned down since takes it away. */
-function mirrorDayNow(r,rows){
- if(mirrorDayWhy(r))return null;
- var k=mirrorKept(CURP.id); if(!k||!k.read||k.day!==mirrorDayDate())return null;
- if(!mirrorAlive(k.cites,rows))return null;
- var x=k.read, c=mirrorDayCtx(rows);
- if(![x.line].concat(x.parts).every(function(p){return srcLineOk(p.text,c);}))return null;
- return {line:x.line, parts:x.parts, act:(k.acts||[]).filter(function(a){return a.id===x.do;})[0]||null};}
-var MIRROR_TAB_NM={sky:'Sky',pattern:'Pattern',body:'Body',energy:'Energy'};
-/* the Avatar page's paragraphs: the line, the one thing to do, then the parts */
-function mirrorDayParas(r){
- var why=mirrorDayWhy(r); if(why){MIRROR_DAY_AT.why=why; return null;}
- /* one read of the picture serves both, so a repaint costs it once */
- var k=mirrorKept(CURP.id), prev=k?(k.day===mirrorDayDate()?k.prev:k.snap)||null:null, rows=mirrorDayRows(r,prev);
- mirrorDayAsk(r,rows,prev);
- var d=mirrorDayNow(r,rows); if(!d)return null;
- /* RULE 322 keeps every icon out of this reading, so the mark here is Source
-    AI's own colour on the words, with what it means on hover, tap and focus. */
- var mark='<span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--ink))">', end='</span>';
- return [{k:'line',src:'POST /v1/day/read',h:mark+esc(d.line.text)+end,
-   act:d.act?'<p class="ins-p avs-p avai-act" data-day="do"><button type="button" class="btn pri" data-dayact="'+esc(d.act.id)+'">'+esc(d.act.t)+'</button></p>':''}]
-  .concat(d.parts.map(function(p){return {k:'part-'+p.tab,src:'POST /v1/day/read',h:mark+avdyBold(MIRROR_TAB_NM[p.tab]+'.')+' '+esc(p.text)+end};}));}
-/* the press, and the fit. The line and the action always show; a part that
-   would run off the bottom of the panel is left out, last one first, rather
-   than faded. All four are kept for the page that has tabs for them. */
-function mirrorDayWire(host){
- var b=host.querySelector('[data-dayact]');
- if(b)b.onclick=function(){var k=mirrorKept(CURP.id), a=k&&(k.acts||[]).filter(function(x){return x.id===b.dataset.dayact;})[0]; if(!a)return;
-  if(a.go==='questions')cqTalkPress(); else setTab(a.go);};
- var rd=host.querySelector('.avs-rd'), P=host.querySelectorAll('[data-day^="part-"]'), i=P.length;
- while(rd&&i--&&rd.scrollHeight>rd.clientHeight+1)P[i].parentNode.removeChild(P[i]);}
-/* rows and prev are the picture mirrorDayParas just read. prev is the last
-   reading of an EARLIER day, which is what today is compared with */
-function mirrorDayAsk(r,all,prev){
- var p=CURP, pid=p.id, now=Date.now(), day=mirrorDayDate(), k=mirrorKept(pid);
- if(MIRROR_DAY_AT.busy||now-MIRROR_DAY_AT.probe<6e4)return null;
- var rows=mirrorView(all), print=mirrorPrint(rows,p);
- if(rows.length<2||!mirrorDue(k,day,print,now))return null;
- var acts=mirrorDayActs(r), snap=mirrorSnap(p,{r:r,now:now});
- MIRROR_DAY_AT.busy=pid; MIRROR_DAY_AT.probe=now;
- var done=function(why){MIRROR_DAY_AT.busy=''; MIRROR_DAY_AT.why=why;};
- return authTalkState().then(function(s){
-  if(!s.on||!s.dayReady)return done('server-off');
-  if(srcModelConsent(SRC_MODEL.page||srcModelDefaultGrant(s.by),s.by)!=='yes')return done('declined');
-  if(CURP!==p||mirrorDayWhy(computeSeen()))return done('moved');
-  /* counted before it leaves, so a page closed half way still spent one */
-  var kept={day:day, print:print, read:null, cites:[], acts:[], prev:prev, snap:snap, tries:(k&&k.day===day?k.tries:0)+1, at:now};
-  if(k&&k.day===day&&k.read){kept.read=k.read; kept.cites=k.cites; kept.acts=k.acts; kept.print=k.print;}
-  if(!mirrorKeep(pid,kept))return done('store');
-  return authDayRead({dayRevision:MIRROR_REVISION, device:authVoiceDevice(), items:rows.map(mirrorSend),
-   actions:acts.map(function(a){return {id:a.id,t:a.t};}), provider:s.by, consentVersion:2}).then(function(x){
-   if(!x.ok)return done('refused:'+x.code);
-   var c=mirrorCheck(x.day,rows,acts);
-   if(!c.ok)return done('dropped:'+c.why);
-   if(!profFind(pid)||!mirrorDayOn())return done('moved');
-   kept.read=c.day; kept.cites=mirrorCites(c.day,rows); kept.print=print;
-   kept.acts=acts.filter(function(a){return a.id===c.day.do;});
-   if(!mirrorKeep(pid,kept))return done('store');
-   done('');
-   if(CURP===p&&typeof avsPanePaint==='function')avsPanePaint();});
- }).catch(function(){done('error');});}
-
-try{window.__at&&window.__at('ui/mirrorday.js');}catch(e){}
-/* ============================================================
    THE AVATAR, THE HERO OF ITS OWN TAB. Round HG in TASKS.md, 27 September.
 
    His words, verbatim, and they are the specification: "the centre panel is
@@ -108389,9 +107928,7 @@ function avsRead(st){
   /* SD1: the mechanic keeps its first three sentences, so the four registers and seven cards fit the plate at 1920; the SeaQ closing line (it carried an icon) is not on a point's page, Insight is text */
   var four=['what','how','behaviour','mechanic'].map(function(g){var sg=avsReg(o,g); return avsClean(g==='mechanic'?sg.filter(function(s){return s&&s.text&&s.speak!==false&&s.kind!=='gap';}).slice(0,3):sg);}).filter(Boolean);
   return {pages:[{k:'running',nm:'Running',tip:AVS_PAGES[0][2],paras:four}], close:''};}
- /* the reading the model wrote from the whole record, checked (ui/mirrorday.js, 24 December), and where there is none, the one
-    this file writes itself: signed out, server off, slow, or a reply that failed its check */
- var ai=typeof mirrorDayParas==='function'?mirrorDayParas(r):null, day=ai||avsDaily(r);
+ var day=avsDaily(r);
  /* the closing line is not on this page: four paragraphs fill the plate at 1920 and a fifth line would run under the dots */
  P.push({k:'running',paras:day.map(function(d){return d.h;}),day:day,title:avdyTitle()});
  P.push({k:'celestial',paras:[avsCelestial()]});
@@ -108474,7 +108011,7 @@ function avsSumHTML(st){
   +'</div>';
  if(pg.title)head=head.replace('>'+esc(nm)+'</span></span>','>'+esc(pg.title)+'</span></span>');
  var body=pg.paras.map(function(t,i){var d=pg.day&&pg.day[i];
-  return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>'+(d&&d.act||'');}).join('');
+  return '<p class="ins-p avs-p"'+(d?' data-day="'+d.k+'" data-src="'+esc(d.src)+'"':'')+'>'+t+'</p>';}).join('');
  if(!whole&&AVS.pg===0)body+=avsCardsHTML(st.seat);
  var okc=rd.close&&typeof insParaOk==='function'&&insParaOk({segs:[{text:rd.close}]});
  var foot=(AVS.pg===0&&okc)?'<p class="ins-p avs-p avs-close src-ai">'+srcMark("SeaQ's own line.")+'<span>'+esc(rd.close)+'</span></p>':'';
@@ -108506,7 +108043,6 @@ function avsPanePaint(){
  /* THE DOOR STARTS THE CONVERSATION, 21 December: no questions face and no pop-up, the CQ ring's own press (cqTalkPress, ui/stksay.js) */
  host.querySelectorAll('[data-avdoor]').forEach(function(b){b.onclick=function(){
   cqTalkPress();};});
- if(typeof mirrorDayWire==='function')mirrorDayWire(host);
  avsMore();
  avqRing(st);
  if(old){host.classList.add('avs-xf'); host.appendChild(old);
@@ -137175,7 +136711,7 @@ function profileSheet(){
   +'<div class="sh-sec"><div class="pm-eye">Your record</div>'
   /* "Nothing has left this device" was false once a first visit had sent its
      random code and topic (ui/auth.js authFunnelStart, authFunnelCheckpoint) */
-  +'<p class="sh-p">Your record is held in this browser. Your stories leave it when you talk to CQ, when you press Release on one while signed in, and for your daily reading. '
+  +'<p class="sh-p">Your record is held in this browser. A story leaves it only when you press Release on it while signed in. '
   +'Your first name goes to CQ so it can say it.</p>'
   +'<div class="sh-row"><span>Snapshots on file</span><b>'+((CURP&&CURP.history&&CURP.history.length)||0)+'</b></div>'
   +'<div class="sh-row"><span>Storage</span><b>'+(STORE_BOUND?'writing':'blocked')+'</b></div>'
@@ -140659,9 +140195,6 @@ function authTalkState(){
    /* and one that knows a guess from a fact names this revision, 24 December.
       Any other is sent the notes with the guesses left out. */
    briefGroups:b.briefRevision===SRC_BRIEF_REVISION,
-   /* the daily reading, 24 December (ui/mirrorday.js): only a server that names
-      this revision is ever sent a record */
-   dayReady:b.dayRevision===MIRROR_REVISION,
    /* the reply may name what the person asked for, 24 December (CQ design D2).
       Only a server that says so is sent the names. */
    wantsReady:b.wantsRevision===SRC_TALK_WANTS_REVISION,
@@ -140787,18 +140320,6 @@ function authReleaseWrite(body,abortSignal){
   if(r.ok&&j&&j.release&&j.reframe)return {ok:true,body:j};
   return {ok:false,status:r.status,code:r.cancelled?'cancelled':r.late?'timeout':
    (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':r.status===401?'signedout':r.status?'upstream':'net'};});}
-/* THE DAILY READING, 24 December (ui/mirrorday.js, engine/mirror.js), after the owner's "Yeah, do it for
-   now" to the AI on our server reading a person's whole record (DECISIONS.md, 24 December). Signed in, as
-   the written release is, because the daily cap is per account. The body is the six keys the server reads
-   and it refuses any other. The server gives the model twenty seconds. Resolves, never rejects. */
-var AUTH_DAY_WAIT_MS=24000;
-function authDayRead(body){
- var s=authSession();
- if(!s||!s.token)return Promise.resolve({ok:false,status:0,code:'signedout'});
- return authCall('POST','/v1/day/read',body,s.token,false,undefined,undefined,AUTH_DAY_WAIT_MS).then(function(r){
-  var j=r&&r.body;
-  if(r.ok&&j&&j.dayRevision===MIRROR_REVISION&&j.line&&Array.isArray(j.parts))return {ok:true,day:{line:j.line,do:j.do,parts:j.parts}};
-  return {ok:false,status:r.status||0,code:r.late?'timeout':(j&&typeof j.code==='string')?j.code:r.status?'upstream':'net'};});}
 /* MANAGE BILLING, the second half of the same seam. The server asks Stripe for a Customer
    Portal session for this account's own customer and hands back its URL, and that page is
    where a plan is moved, a card replaced or a plan stopped. Nothing is sent but the session:
@@ -142104,8 +141625,8 @@ function accPrivacy(){
       so it stays on both branches of the condition rather than only one. */
    (accSynced()?'Held in this browser, and a copy without your name is kept on your account, '
      +'because you turned that on under Account. Your first name goes to CQ so it can say it.'
-    :'Held in this browser. Your stories leave it when you talk to CQ, when you press Release on one while signed in, '
-     +'and for your daily reading. Your first name goes to CQ so it can say it.')
+    :'Held in this browser. A story leaves it only when you press Release on it while signed in. Your first '
+     +'name goes to CQ so it can say it.')
    +' The rest of your profile name is not sent as a separate field. '
    +'Text you send for speech or Help can itself contain identifying details.');
  /* WHAT IS SENT, read off ui/auth.js on 9 October and held by tests/copy.js,
@@ -142124,9 +141645,7 @@ function accPrivacy(){
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply and may point out one heavy thing you said, with your name taken out '
    +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
-   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. '
-   +'Once a day while you are signed in, and again after a new story or release, three times a day at most, your record, stories included, goes through our server to OpenAI, which writes your daily reading. Our server does not keep it. The switch for it is under This device. '
-   +'While you talk with SeaQ, the sound of your voice goes through our server to ElevenLabs, which turns it into text. We do not keep it. Your browser\'s own speech service may hear it too. Feedback, dictation, the voice that reads '
+   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. While you talk with SeaQ, the sound of your voice goes through our server to ElevenLabs, which turns it into text. We do not keep it. Your browser\'s own speech service may hear it too. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row
@@ -142145,8 +141664,6 @@ function accPrivacy(){
  h+=accGroup('This device',
    accTog('Use my past entries to connect patterns','acpast',typeof srcPastOn==='function'&&srcPastOn(),'',null,
     'SeaQ may link what you say now to your earlier entries on this device. '+(SRC_TALK_MODEL_ENABLED?'On until you turn it off.':'Off until you turn it on.'))
-   +accTog('Write my daily reading with AI','acday',typeof mirrorDayOn==='function'&&mirrorDayOn(),'',null,
-    'On, your record goes through our server to OpenAI once a day while you are signed in. Off, this device writes the reading.')
    /* CQ'S EARS, 24 December (ui/ears.js). Beside the other choice about
       talking with SeaQ; on until turned off, the team's pick. */
    +accTog('Let ElevenLabs hear you when you talk with SeaQ','acears',earsOn(),'',null,
@@ -142374,7 +141891,6 @@ function accWire(){
  var ae=$('acears'); if(ae)ae.onclick=function(){ var r=earsSet(!earsOn()); renderAccount();
   if(!r||!r.ok)status('This browser would not save that. It holds until you close this page.','fail'); };
  var ap=$('acpast'); if(ap)ap.onclick=function(){ if(typeof srcPastSet!=='function')return; srcPastSet(!srcPastOn()); renderAccount(); };
- var dy=$('acday'); if(dy)dy.onclick=function(){ if(typeof mirrorDaySet!=='function')return; mirrorDaySet(!mirrorDayOn()); renderAccount(); };
  var gi=$('acgoiq'); if(gi)gi.onclick=function(){setTab(TAB.INTAKE);};
  var ob=$('acob'); if(ob)ob.onclick=function(){
   if(typeof sheetShut==='function')sheetShut();
@@ -156238,5 +155754,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012556590"></div>
+<div id="eof" hidden data-len="012514199"></div>
 </body></html>
