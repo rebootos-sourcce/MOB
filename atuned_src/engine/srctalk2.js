@@ -63,7 +63,7 @@ function srcModelAct(o){
 /* the longest window a v2 call carries, mirrored against the server's own
    TALK_RECENT_MAX (reboot-os src/talk.js) so a longer window is trimmed on
    the device rather than refused by the server after it was already built */
-var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1', SRC_TALK_CLAIMS_REVISION='conversation-claims-1';
+var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1', SRC_TALK_CLAIMS_REVISION='conversation-claims-1', SRC_TALK_WANTS_REVISION='talk-wants-1';
 /* one SRC_CHAT row, reduced and already redacted. 'me' row (a person's own
    turn, storyui.js's own naming) becomes speaker 'them': from the model's
    side, the person speaking is always "they". A 'src' row (Source AI's own

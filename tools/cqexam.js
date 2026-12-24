@@ -22,7 +22,18 @@
    what the matcher does with it today, misses included. One that is answered
    today and stops being answered fails the gate. A miss is printed as a miss
    and is never in the passed count, so the floor in tests/floors.json is the
-   number CQ really gets right, and each later step raises it. */
+   number CQ really gets right, and each later step raises it.
+
+   THE NET, 24 December (CQ design D2). An ask the matcher misses goes to the
+   reply model, which may name what was asked for. net on an ask is the right
+   name and says is what CQ must then say. The stand in model is told the right
+   name, so this counts what the app does with it, and says nothing about how
+   often a real model names it. Those asks are counted apart and never added to
+   the ones answered at once.
+
+   THE TALKS RUN SIDE BY SIDE, 24 December, each in its own context of the one
+   browser and three at a time, because this runs on every publish. A real run
+   keeps them one after another. CQEXAM_LANES=1 puts the gate back in line. */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
 const ROOT = path.join(__dirname, '..');
@@ -38,7 +49,7 @@ const RUNS = REAL || COUNT ? Math.max(1, +(args.find(a => a.startsWith('--runs='
 const SERVER_KEEPS = require(path.join(ROOT, 'engine.js')).SRC_TALK_RECENT_MAX;
 /* checks that pass today and are wholly the app's own: a fail here is a regression */
 const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', 'drop_still_known_8_turns_on', 'cq_fact_matches_engine', 'open_compass', 'complaint_heard_as_complaint',
-  'no_done_without_a_change',
+  'no_done_without_a_change', 'net_catches',
   /* the owner's own talk of 24 December */
   'lucid_deeper_is_a_request', 'lucid_his_correction_comes_back', 'lucid_his_feeling_wins',
   'lucid_how_did_you_fail_one_sentence', 'lucid_misheard_is_checked', 'lucid_misheard_not_kept',
@@ -103,7 +114,7 @@ const FILE = path.resolve(process.env.ATUNED_FILE || path.join(ROOT, 'source.htm
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 const JSONH = Object.assign({ 'content-type': 'application/json' }, CORS);
 const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'ready' }, v2: { state: 'ready' }, identityVersion: 'source-identity-1',
-  conversationRevision: 'conversation-recovery-1', provider: 'Anthropic', model: 'stub', brief: true };
+  conversationRevision: 'conversation-recovery-1', provider: 'Anthropic', model: 'stub', brief: true, wantsRevision: 'talk-wants-1' };
 const OLD = ['Argued with my boss again, he keeps moving the deadline and I just took it.', 'My girlfriend and I had a fight about money and I walked out.'];
 const OLDWORDS = /girlfriend|argued with my boss|fight about money/i;
 
@@ -149,7 +160,7 @@ async function open(browser, port, o) {
     replies.push(text);
     if (o.delay) await new Promise(z => setTimeout(z, o.delay));
     return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify({ version: 2, identityVersion: 'source-identity-1',
-      conversationRevision: 'conversation-recovery-1', act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text, line: text, claims: [] }) }).catch(() => {}); });
+      conversationRevision: 'conversation-recovery-1', act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text, line: text, claims: [], wants: (o.wants || (() => 'none'))(b.text || '') }) }).catch(() => {}); });
   await cx.addInitScript(MIC); await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
   const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
   p.cx = cx; p.sent = sent; p.replies = replies;
@@ -189,7 +200,7 @@ const notes = b => String((b && b.brief) || '') + ' ' + String((b && b.hint) || 
 const sees = b => String((b && b.brief) || '') + ' ' + ((b && b.recent) || []).slice(-SERVER_KEEPS).map(x => x.text).join(' ') + ' ' + String((b && b.text) || '');
 
 /* the page's own reading of the last heard turn, last word to first sound */
-let PAUSE = '';
+let PAUSE = '', NET = 0;
 /* ---- the six talks ---- each returns {id: [pass, what was seen]} */
 const TALKS = {
   async pause(B, port, log) {
@@ -325,6 +336,21 @@ const TALKS = {
     out.lucid_reply_held_not_dropped = [!/What happened there/.test(mid || '') && /What happened there/.test(end[0] || ''), 'over his sound: ' + mid + ', after: ' + end.join(' ')];
     await w.cx.close(); return out;
   },
+  /* the asks the matcher misses and the reply model can name */
+  async net(B, port, log) {
+    const asks = plainAsks().filter(a => a.is === 'missed' && a.net), bad = [], by = Object.fromEntries(asks.map(a => [a.say, a.net]));
+    if (REAL) return {};
+    if (!asks.length) return { net_catches: [true, 'no ask is left to the net'] };
+    const p = await open(B, port, { wants: t => by[t] || 'none', reply: () => 'Done, I did that for you.' });
+    for (const a of asks) {
+      await p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; srcFresh(); render(); });
+      if (a.after) await say(p, a.after);
+      const x = await say(p, a.say); log.push(x);
+      if (!((p.sent[p.sent.length - 1] || {}).abilities || []).includes(a.net) || !new RegExp(a.says).test(x.reply)) { bad.push(a.say + ' got ' + x.reply); continue; }
+      if (a.yes) { const y = await say(p, 'yes'); log.push(y); if (!new RegExp(a.yes).test(y.reply)) bad.push(a.say + ', yes got ' + y.reply); } }
+    NET = asks.length - bad.length;
+    await p.cx.close(); return { net_catches: [!bad.length, bad.join(' | ')] };
+  },
   /* the 20 good questions through the page's own check on a written reply: none may be deleted or cut */
   async door(B, port) {
     const p = await open(B, port, {});
@@ -344,15 +370,21 @@ const TALKS = {
   const st = selfTest();
   tally.grader_20_good_20_bad = { pass: st.good === 20 && st.bad === 20 ? 1 : 0, n: 1, saw: st.good + '/20 good, ' + st.bad + '/20 bad ' + st.misses.join(' | ') };
   const only = (process.env.CQEXAM_ONLY || '').split(',').filter(Boolean);
+  const jobs = [];
   for (let run = 1; run <= RUNS; run++) for (const [name, fn] of Object.entries(TALKS)) {
     if (only.length && !only.includes(name)) continue;
     if (name === 'door' && run > 1) continue;
+    jobs.push([run, name, fn]); }
+  /* the longest first, so no lane is left holding it at the end */
+  if (!REAL) jobs.sort((a, b) => (b[1] === 'recall') - (a[1] === 'recall'));
+  const lane = async () => { while (jobs.length) { const [run, name, fn] = jobs.shift();
     const log = []; let out;
     try { out = await fn(B, srv.address().port, log); }
     catch (e) { out = {}; out[name + '_ran'] = [false, String(e.message).split('\n')[0]]; }
     for (const [id, [pass, saw]] of Object.entries(out)) { const t = tally[id] || (tally[id] = { pass: 0, n: 0, saw: '' }); t.n++; if (pass) t.pass++; else t.saw = saw; }
     transcript.push({ run, talk: name, turns: log });
-  }
+  } };
+  await Promise.all(Array.from({ length: REAL ? 1 : Math.max(1, +process.env.CQEXAM_LANES || 3) }, lane));
   await B.close(); srv.close();
   /* pass marks: AI.md's where a reply is the model's (REAL), else every time */
   const MARK = { real_deeper_question: 0.95, real_question_uses_detail: 0.8, topic_answer_kept: 0.95, deeper_may_ask: 0.95, good_questions_not_blocked: 1 };
@@ -366,6 +398,7 @@ const TALKS = {
   const asks = plainAsks(), of = k => asks.filter(a => a.is === k);
   console.log('\nPLAIN ASKS, ' + of('right').length + ' of ' + asks.length + ' answered today');
   for (const a of asks) console.log({ right: '  ok    ', lost: '  FAIL  ', missed: '  miss  ', moved: '  moved ' }[a.is] + a.say + (a.is === 'right' ? '' : '   (wants: ' + a.want + ')') + (a.is === 'lost' || a.is === 'moved' ? ' got ' + JSON.stringify(a.got) : ''));
+  if (!only.length || only.includes('net')) console.log('BY THE NET ONLY, ' + NET + ' more of ' + asks.length + ', the stand in model naming the ask');
   if (of('moved').length) console.log('moved: read each answer above, then write it as now in tests/fixtures/cqasks.json and raise the floor.');
   if (GATEMODE) {
     const bad = GATE.filter(id => !rows.some(r => r.id === id && r.p)), lost = of('lost'), extra = rows.filter(r => r.p && !GATE.includes(r.id)).map(r => r.id);
