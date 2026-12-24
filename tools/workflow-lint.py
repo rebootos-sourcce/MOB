@@ -274,6 +274,8 @@ BROWSER = {
     'talkturn': ('node tests/talkturn.js', 20),
 # talking over CQ (tests/talkover.js), 24 December.
     'talkover': ('node tests/talkover.js', 20),
+# CQ's ears (tests/ears.js), 24 December.
+    'ears': ('node tests/ears.js', 20),
 # the CQ lag (tests/talklag.js) and one story as one thread (tests/threadpin.js), 22 December.
     'talklag': ('node tests/talklag.js', 40),
     'threadpin': ('node tests/threadpin.js', 20),
@@ -300,6 +302,8 @@ BROWSER = {
     'hubloop': ('node tests/hubloop.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
+# the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
+    'hubwants': ('node tests/hubwants.js', 20),
     'cqexam': ('node tools/cqexam.js --gate', 20),
 # the first arrival, 22 December: Story landing and the tutorial card (tests/firstrun.js).
     'firstrun': ('node tests/firstrun.js', 20),
