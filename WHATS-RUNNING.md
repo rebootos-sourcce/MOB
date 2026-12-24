@@ -81,6 +81,8 @@ The page holds seven lines at most, so the first Wisdom school film moved off th
 
 **Corrected on this pass:** Accounts said record sync was done. It is built and switched off on the server for the alpha, so that tick is gone.
 
+**Board note, 24 Dec. The daily reading is written from your whole record.** Open your Avatar while signed in. The AI on our server reads your record, stories included, and writes one line that joins two true things, one thing to do, and short notes for Sky, Pattern, Body and Energy where they fit. The app checks every line and shows its own reading if one is wrong. The privacy pages say so, and one switch under Settings, Privacy turns it off. To try: nobody has seen a real one yet, every test so far used a stand in for the AI.
+
 **CQ, your talk of 24 December: what went wrong and what is fixed.** Tested with a pretend model and microphone. How the real model words it, only a real talk can show.
 
 - "What's been going on with the apathy?" was our own line, built from your heaviest old feeling after a check refused the model's reply. Fixed: a refused reply becomes your own word and one question about it. Your notes are not used.
