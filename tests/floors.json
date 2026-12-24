@@ -1,6 +1,7 @@
 {
   "about": [
     "Raised 24 December: hubreads 55 to 56. Clients has no tab while Practitioner mode is off, so CQ says it is off and where the switch is, and opens nothing. Red on 34a607748: it opened the page.",
+    "Raised 24 December: personbrief 57 to 85 (CQ design D3, T6): the notes in three labelled groups, a guess asked and never stated, and a reading turned down that stays out through the next turn, a reload, a commit and a profile switch. Read off a green run.",
     "Added 24 December: hubreads 55, a new gate, tests/hubreads.js (CQ design D7, T3 and T9): CQ, DQ, lowest laws, archetypes, points and achievements said with no model and equal to the page, not set yet on a blank record, and every page in TABDEF and TABEXTRA opened by name. Red on 6374de7b6: 40 of 55 fail. cqexam 13 to 23, ten more of the 34 plain asks are answered (15 now). hubintent 446 to 823, which adds 217 story lines that start nothing. Read off green runs.",
     "Added 24 December: hubtalk 16, a new gate (tests/hubtalk.js, CQ design D4): what the hub said and did is in the next request as CQ's own turn, a job from its saved receipt, and no written reply says done without one. srctalk2 to 258 for the pure half, cqexam 10 to 11 (a reply that says done with no change is held now), and hub 41 to 140, which had drifted. Read off green runs.",
     "Added 24 December: cqexam 10, a new gate (tools/cqexam.js --gate, CQ design D8), the stand in model only: the 7 held checks of the six talks and the 3 of the 34 plain asks CQ answers right today. The other 31 are printed as misses and are not in the count; the step that teaches one raises this. Read off a green run.",
@@ -435,7 +436,7 @@
     "ownbirth": 24,
     "insightread": 457,
     "sniffrecall": 97,
-    "personbrief": 57,
+    "personbrief": 85,
     "cqexam": 23,
     "hubreads": 56,
     "hubtalk": 16,
