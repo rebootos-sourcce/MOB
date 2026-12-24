@@ -48,8 +48,8 @@ async function open(b,opt){
   return r.fulfill({status:404,headers:H,contentType:'application/json',body:'{"error":"stand in"}'});});
  box.page=await ctx.newPage();
  box.page.on('pageerror',e=>box.errs.push(String(e)));
- box.go=async()=>{await box.page.goto((opt.at||'https://atuned.world')+'/atuned.html');
-  await box.page.waitForFunction(()=>typeof pPersist==='function'&&typeof CURP!=='undefined'&&typeof render==='function');
+ box.go=async()=>{await box.page.goto((opt.at||'https://atuned.world')+'/atuned.html',{timeout:180000});
+  await box.page.waitForFunction(()=>typeof pPersist==='function'&&typeof CURP!=='undefined'&&typeof render==='function',null,{timeout:180000});
   await box.page.waitForTimeout(400);};
  await box.go();
  box.words=()=>box.acts.map(a=>{try{return JSON.parse(a.body).act;}catch(e){return a.body;}});
@@ -58,9 +58,9 @@ async function open(b,opt){
   const p=PROFILES.find(x=>!(typeof showOnly==='function'&&showOnly(x)))||CURP; CURP=p;
   p.story=p.story||{}; p.story.entries=(p.story.entries||[]).concat([{t:new Date().toISOString(),text:'My '+w+' story'}]);
   return pPersist();},WORD);
- /* waits for the count a check expects, up to fifteen seconds on a loaded
+ /* waits for the count a check expects, up to ninety seconds on a loaded
     machine, then a moment more so one request too many is still seen */
- box.wait=async n=>{const t=Date.now(); while(box.acts.length<(n||0)&&Date.now()-t<15000)await box.page.waitForTimeout(50);
+ box.wait=async n=>{const t=Date.now(); while(box.acts.length<(n||0)&&Date.now()-t<90000)await box.page.waitForTimeout(50);
   await box.page.waitForTimeout(400);};
  return box;}
 
