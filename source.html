@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5371 6374de7b6 2026-12-24 11:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v5378 1a60300a 2026-12-24 12:15"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -67690,12 +67690,64 @@ if(typeof module!=='undefined'&&module.exports){
 try{window.__at&&window.__at('engine/relex.js');}catch(e){}
 /* ============================================================
    THE PLUG, 22 December: a page hands CQ one card and CQ reads the cards
-   (TOPLEVEL-SYSTEMS.md, piece 1). Only the avatar has one so far, at the
-   foot of ui/avatarui.js. read() calls the page's own functions.
+   (TOPLEVEL-SYSTEMS.md, piece 1). read() calls the page's own functions.
+
+   ONE LIST OF ABILITIES, 24 December (CQ design D1). A new ability was wired
+   twice, a pattern in hubintent.js and a branch in hubTry, so the two could
+   disagree and CQ could never reach every page. A card now carries all of it:
+
+     { id,
+       asks: [ { name, kind: 'read' or 'job', words, also } ],
+       read: { name: function(arg, ask) -> { say, facts, kind } or the line },
+       job:  { name: { find, preview, run, back, no } } }
+
+   words is a list of patterns, or a function(turn, raw, ctx) that answers an
+   object ({arg}, and what else the ask carries), null when it is not this
+   ask, or false when it is a sentence ABOUT the thing ("quick release is
+   broken"), which ends the walk so no later card can take it either.
+   also marks a read that may ride behind a quick release in one breath.
+   say is the line, facts the same values as data, kind how the line is vetted.
+   A job's preview names the thing and asks, run is the page's own writer and
+   is reached only by the yes to that question, back puts it back, no is what
+   is said when it is turned down. A step a page does not have is left out.
+   A read or a move changes no record.
+
+   THE ORDER IS THE ORDER THE CARDS WERE FIRST PLUGGED, and it is load
+   bearing (engine/hubintent.js says why). A card may be plugged in two
+   halves, its words in the engine and its hands in ui/, and the second half
+   joins the first where it stands. No browser. hostfree.py holds it.
    ============================================================ */
 var CQ_PLUGS={};
-function cqPlug(card){if(card&&card.id)CQ_PLUGS[card.id]=card; return card;}
+function cqPlug(card){
+ if(!card||!card.id)return card;
+ var c=CQ_PLUGS[card.id]=CQ_PLUGS[card.id]||{id:card.id,asks:[],read:{},job:{}};
+ Object.keys(card).forEach(function(k){
+  if(k==='asks')c.asks=c.asks.concat(card.asks);
+  else if(k==='read'||k==='job')Object.keys(card[k]).forEach(function(n){c[k][n]=card[k][n];});
+  else c[k]=card[k];});
+ return c;}
 function cqCard(id){return CQ_PLUGS[id]||null;}
+/* the first card whose words fit, as {intent, arg}, or null */
+function cqMatch(t,raw,ctx){
+ for(var id in CQ_PLUGS)for(var i=0,A=CQ_PLUGS[id].asks;i<A.length;i++){
+  var w=A[i].words, hit=typeof w==='function'?w(t,raw,ctx||{}):w.some(function(r){return r.test(t);})?{arg:''}:null;
+  if(hit===false)return null;
+  if(hit)return Object.assign({intent:A[i].name},hit);}
+ return null;}
+/* an ask by its name, with the card it is on, and a job by its name */
+function cqAsk(name){
+ for(var id in CQ_PLUGS)for(var i=0,A=CQ_PLUGS[id].asks;i<A.length;i++)if(A[i].name===name)return {card:CQ_PLUGS[id],ask:A[i]};
+ return null;}
+function cqJob(name){
+ for(var id in CQ_PLUGS)if(CQ_PLUGS[id].job[name])return CQ_PLUGS[id].job[name];
+ return null;}
+/* RUN WHAT MATCHED: a read answers, a job names the thing and asks. It never
+   reaches run: only the yes to that question does (hubAnswer, ui/hub.js). */
+function cqRun(it){
+ var a=cqAsk(it.intent), j=a&&a.card.job[it.intent], f=a&&(a.ask.kind==='job'?j&&j.preview:a.card.read[it.intent]);
+ var r=f?f(it.arg,it):'';
+ return r&&typeof r==='object'?r:{say:r||''};}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPlug:cqPlug,cqCard:cqCard,cqAsk:cqAsk});
 
 try{window.__at&&window.__at('engine/cqplug.js');}catch(e){}
 /* ============================================================
@@ -67898,9 +67950,61 @@ var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me
 var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
 var HUB_RELAT=/^(?:(?:tell me|show me|what|which)\b[a-z ']*?\breleases?\b[a-z ']*?\bavatar(?:'s)?\s+(root|sacral|solar|heart|throat|third eye|crown)\b[a-z ']*)$/;
 var HUB_SECOND=/\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what is|what are|which)\b/;
+/* THE CARDS' WORDS, 24 December (engine/cqplug.js, CQ design D1). Each ask is
+   on the card of the thing it asks about, and ui/hub.js and ui/hubdel.js plug
+   in what answers it. The cards are walked in the order they stand here and
+   the first that fits wins: delete first, because its verb opens the turn;
+   the audiobook before the quick release, for the reason at the top. */
+function hubTheme(s){
+ return s.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();}
+function hubFirst(list,t){for(var i=0,m;i<list.length;i++){m=list[i].exec(t); if(m)return m;} return null;}
+function hubAskAudio(t){
+ var m=hubFirst(HUB_AB,t); if(!m)return null;
+ var ab=String(m[1]||'').trim();
+ if(HUB_QR_NOT.test(ab))return false;
+ var ac=cqSplitCount(hubTheme(ab)), ao={arg:ac.rest}; if(ac.n!==null)ao.n=ac.n;
+ return ao;}
+function hubAskQr(t){
+ var m=HUB_QR1.exec(t)||HUB_QR2.exec(t); if(!m)return null;
+ var rest=String(m[1]||'').trim(), then=null, sm=HUB_SECOND.exec(rest);
+ if(HUB_QR_NOT.test(rest))return false;
+ if(sm){
+  var second=hubIntent(rest.slice(sm.index).replace(/^(?:and|then)\s+/,'')), sa=second&&cqAsk(second.intent);
+  if(sa&&sa.ask.also){then=second; rest=rest.slice(0,sm.index).trim();}}
+ rest=rest.replace(/(?:^|\s+)please$/,'').replace(/^for (?:me|us)\b\s*/,'').replace(/\s+for (?:me|us)$/,'');
+ var c=cqSplitCount(rest), out={arg:hubTheme(c.rest)};
+ if(c.n!==null)out.n=c.n; if(then)out.then=then;
+ return out;}
+function hubAskAff(t){
+ var m=hubFirst(HUB_AFF,t); if(!m)return null;
+ var th=String(m[1]||'').trim();
+ if(HUB_AFF_NOT.test(th))return false;
+ return {arg:th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim()};}
+cqPlug({id:'delete',asks:[{name:'del',kind:'job',words:function(t,raw){var d=hubDel(t,raw); return d&&{arg:d.arg};}}]});
+cqPlug({id:'release',asks:[{name:'audio',kind:'job',words:hubAskAudio},{name:'qr',kind:'job',words:hubAskQr}]});
+cqPlug({id:'avatar',asks:[
+ {name:'challenges',kind:'read',also:true,words:[HUB_CHALS]},
+ {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
+ {name:'avatar',kind:'read',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
+cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',also:true,words:HUB_CHANGED}]});
+cqPlug({id:'pages',asks:[
+ {name:'show',kind:'read',words:function(t){var m=HUB_SHOW.exec(t); return m&&{arg:HUB_SURFACE[m[1]]||''};}},
+ {name:'back',kind:'read',words:[HUB_BACK]}]});
+cqPlug({id:'cq',asks:[
+ /* more is read only while the menu was the last thing said */
+ {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
+ {name:'help',kind:'read',words:[HUB_HELP]},{name:'tour',kind:'read',words:HUB_TOUR},{name:'thread',kind:'read',words:HUB_THREAD}]});
+cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',words:HUB_RITUAL}]});
+cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',also:true,words:HUB_REL}]});
+cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',words:function(t){
+ var m=hubFirst(HUB_KNOW,t); return m&&{arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}}]});
+cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
+/* the ask only opens the listening; the job is keeping it once they stop */
+cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY}]});
 /* ctx is {staged, story, helped, counting, deleting, gone}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
-   surface a show names, and nothing else. */
+   surface a show names, and nothing else. What is waiting for an answer is read
+   here first; an ask is whatever card fits (engine/cqplug.js). */
 function hubIntent(text,ctx){
  ctx=ctx||{};
  var t=hubNorm(text); if(!t)return null;
@@ -67918,49 +68022,7 @@ function hubIntent(text,ctx){
  if(ctx.staged){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
- var i,m;
- if(ctx.helped&&HUB_MORE.test(t))return {intent:'more',arg:''};
- var del=hubDel(t,text); if(del)return del;
- for(i=0;i<HUB_AB.length;i++){m=HUB_AB[i].exec(t); if(m){
-  var ab=String(m[1]||'').trim();
-  if(HUB_QR_NOT.test(ab))return null;
-  ab=ab.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
-  var ac=cqSplitCount(ab), ao={intent:'audio',arg:ac.rest}; if(ac.n!==null)ao.n=ac.n;
-  return ao;}}
- m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
- if(m){
-  var rest=String(m[1]||'').trim(), then=null, sm=HUB_SECOND.exec(rest);
-  if(HUB_QR_NOT.test(rest))return null;
-  if(sm){
-   var second=hubIntent(rest.slice(sm.index).replace(/^(?:and|then)\s+/,''));
-   if(second&&/^(?:avatar|challenges|relat|heaviest|changed|releases)$/.test(second.intent)){then=second; rest=rest.slice(0,sm.index).trim();}}
-  rest=rest.replace(/(?:^|\s+)please$/,'').replace(/^for (?:me|us)\b\s*/,'').replace(/\s+for (?:me|us)$/,'');
-  var c=cqSplitCount(rest); rest=c.rest;
-  rest=rest.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'')
-   .replace(/\s+(?:please|now|today)$/,'').trim();
-  var out={intent:'qr',arg:rest}; if(c.n!==null)out.n=c.n; if(then)out.then=then;
-  return out;}
- if(HUB_CHALS.test(t))return {intent:'challenges',arg:''};
- m=HUB_RELAT.exec(t); if(m)return {intent:'relat',arg:m[1]};
- if(HUB_AVATAR.test(t)||HUB_WHERE.test(t))return {intent:'avatar',arg:''};
- for(i=0;i<HUB_HEAVY.length;i++)if(HUB_HEAVY[i].test(t))return {intent:'heaviest',arg:''};
- for(i=0;i<HUB_CHANGED.length;i++)if(HUB_CHANGED[i].test(t))return {intent:'changed',arg:''};
- var s=HUB_SHOW.exec(t);
- if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
- if(HUB_BACK.test(t))return {intent:'back',arg:''};
- if(HUB_HELP.test(t))return {intent:'help',arg:''};
- for(i=0;i<HUB_TOUR.length;i++)if(HUB_TOUR[i].test(t))return {intent:'tour',arg:''};
- for(i=0;i<HUB_THREAD.length;i++)if(HUB_THREAD[i].test(t))return {intent:'thread',arg:''};
- for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
- for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};
- for(i=0;i<HUB_KNOW.length;i++){m=HUB_KNOW[i].exec(t); if(m)return {intent:'know',arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}
- for(i=0;i<HUB_AFF.length;i++){m=HUB_AFF[i].exec(t); if(m){
-  var th=String(m[1]||'').trim();
-  if(HUB_AFF_NOT.test(th))return null;
-  th=th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
-  return {intent:'aff',arg:th};}}
- for(i=0;i<HUB_STORY.length;i++)if(HUB_STORY[i].test(t))return {intent:'story',arg:''};
- return null;}
+ return cqMatch(t,text,ctx);}
 /* the feeling names a staged release is about, said as a person would: "fear",
    "fear and shame", "fear, shame and guilt". names is a list of strings. */
 function hubJoin(names){
@@ -69807,7 +69869,14 @@ const LBL_R=0.95, LBL_M=10;
    and a box the circle cannot reach costs nothing, which is the wide stage. */
 const OVERLAY=['tl','bal','howto','acc','railtop'];
 const hx=h=>{const n=parseInt(String(h).slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];};
-const rgba=(c,a)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+(+a).toFixed(3)+')';
+/* THE FIELD'S INK IS LAID SOLID, owner 24 December: thin paint let the room show through every
+   element and read as a veil over the field. While draw() (ui/wheel.js) paints the wheel, every
+   alpha a is lifted to 1-(1-a)^4: .06 to .22, .1 to .34, .35 to .82, 0 and 1 unchanged. That is
+   the alpha the first fix reached by laying the finished frame over itself twice (each lay squares
+   what shows through), at the price of a rasterise in the middle of every frame. */
+let INK_SOLID=false;
+const inkSolid=a=>{const t=1-Math.max(0,Math.min(1,+a));return 1-t*t*t*t;};
+const rgba=(c,a)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+(INK_SOLID?inkSolid(a):+a).toFixed(3)+')';
 const mixc=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const lerp=(a,b,t)=>a+(b-a)*t;
 /* GLASS WHITE PAINTS ITS RENDER GROUND LIGHT and this said dark, so the
@@ -71907,26 +71976,10 @@ function studioCan(){
  try{ return typeof Audio==='function'&&typeof URL!=='undefined'&&!!URL.createObjectURL
   &&typeof authVoice==='function'; }catch(e){ return false; }}
 function studioVolume(v){if(STUDIO.el){try{STUDIO.el.volume=Math.max(0,Math.min(1,v));}catch(e){}}}
-/* A SOUND'S ADDRESS IS LET GO ONLY ONCE ITS LOAD HAS SETTLED, 24 December.
-   Chromium 158 kills the whole page when a blob address is revoked while an
-   Audio is still reading it and the page was opened straight off disk, which is
-   a person's own copy opened by double click as much as it is a gate. A line
-   cut off early (End session, the next line) did exactly that. A cut line is
-   silent at once either way: only the release of the address waits. A browser
-   that never says the load ended lets go after ten seconds. */
-function studioRelease(el,url){
- if(!url)return;
- var done=false, on=['suspend','error','abort','emptied'], late=0;
- var go=function(){ if(done)return; done=true; clearTimeout(late);
-  if(el)on.forEach(function(t){el.removeEventListener(t,go);});
-  try{ URL.revokeObjectURL(url); }catch(e){} };
- if(!el||!el.addEventListener||el.networkState!==2){ go(); return; } /* 2 is NETWORK_LOADING */
- on.forEach(function(t){el.addEventListener(t,go);});
- late=setTimeout(go,10000);}
 function studioStop(){
  STUDIO.seq++;
  try{ if(STUDIO.el){ STUDIO.el.onended=STUDIO.el.onerror=STUDIO.el.onpause=STUDIO.el.onplaying=null; STUDIO.el.pause(); } }catch(e){}
- studioRelease(STUDIO.el,STUDIO.url);
+ try{ if(STUDIO.url)URL.revokeObjectURL(STUDIO.url); }catch(e){}
  STUDIO.el=null; STUDIO.url='';}
 /* onfail gets the server's status when there was one (503 not set up, 429
    today's limit, 401 signed out) and 0 for anything else, so the caller can
@@ -79616,7 +79669,7 @@ function solCore(r,base){
     sphere stops being solid. */
  if(open<0.98){
   g.beginPath();g.arc(CX-cr0*.3,CY-cr0*.36,cr0*.24,0,TAU);
-  g.fillStyle='rgba(255,255,252,'+(lerp(.28,.85,coh)*(1-open)).toFixed(2)+')';g.fill();}
+  g.fillStyle=rgba([255,255,252],lerp(.28,.85,coh)*(1-open));g.fill();}
  g.beginPath();g.arc(CX,CY,cr0,0,TAU);
  g.strokeStyle=rgba(mixc(gc,[255,255,255],.5),lerp(.4,.95,coh));g.lineWidth=1.4;g.stroke();
  /* THE CORE PRINTS NOTHING UNTIL SOMETHING IS READ. With nothing held and no
@@ -80696,6 +80749,9 @@ function drawWheel0(r,L){
   const gr=g.createRadialGradient(CX,CY,r0,CX,CY,rs);
   gr.addColorStop(0,rgba(mixc(c,[0,0,0],LIGHT()?.05:.36),carrying?.34+ld*.6:.08));
   gr.addColorStop(1,rgba(mixc(c,[255,255,255],.44),carrying?.7:.15));
+  /* a heavy address glows wide: one faint arc under it, which costs next to nothing where a
+     second blur or a stroke round the whole slice showed in the frame time */
+  if(n.disp>=6.5){g.beginPath();g.arc(CX,CY,rs-d/2,a-hw,a+hw);g.lineWidth=d+16;g.strokeStyle=rgba(c,.12);g.stroke();arcP(r0,rs,a-hw,a+hw);}
   g.fillStyle=gr;g.fill();
   if(n.disp>=6.5){g.shadowColor=rgba(c,.9);g.shadowBlur=16;g.fill();g.shadowBlur=0;}
   if(n.disp>=9){g.strokeStyle=rgba(hx('#FF2E1F'),.85);g.lineWidth=1.4;g.stroke();}
@@ -80960,18 +81016,12 @@ function drawSig(r){
  return [effView(),Object.keys(layVisible()).sort().join('.'),S.tab,S.who,S.hover&&S.hover.k,S.pin&&(S.pin.nm||S.pin.k),
          LIGHT()?1:0,S.theme,S.zoom.toFixed(3),S.panx|0,S.pany|0,
          d.toFixed(3),r.CQ.toFixed(3)].join('|');}
-/* THE ATMOSPHERE IS THE LOWEST THING ON THE FIELD, owner 24 December: "the field atmosphere seems
-   to be overlaid on top of the effects. So you can't see the details of any of the elements."
-   Nothing was stacked over the canvas: its threads, bands and rings were painted at .06 to .35
-   alpha, so the room behind showed straight through them and read as a veil on top. The finished
-   frame is laid over itself FIELD_SOLID times, which keeps every colour and every place and only
-   closes the alpha (.1 to .27, .35 to .73, solid stays solid). Called after a real repaint only,
-   past draw's signature check, so it never compounds from one frame to the next. */
-const FIELD_SOLID=2;
-function fieldSolid(){
- g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;
- for(let i=0;i<FIELD_SOLID;i++)g.drawImage(g.canvas,0,0);
- g.restore();}
+/* one repaint in solid ink (inkSolid, ui/component.js), put back afterwards so no other surface
+   inherits it. Never by drawing the canvas onto itself: that forces a rasterise inside the frame. */
+function drawSolid(r){
+ INK_SOLID=true;
+ try{drawWheel(r,effView());}
+ finally{INK_SOLID=false;}}
 function draw(r){
  /* The ease used to be a flat .14 of the remaining distance per frame, which
     makes the settle a function of the display and not of the design. On the
@@ -80993,8 +81043,7 @@ function draw(r){
  if(sig!==null&&sig===DRAW_SIG) return;    /* nothing moved and nothing will */
  DRAW_SIG=sig;
  g.clearRect(0,0,CW,CH);HIT=[];LBL=[];
- drawWheel(r,effView());
- fieldSolid();}
+ drawSolid(r);}
 
 try{window.__at&&window.__at('ui/wheel.js');}catch(e){}
 
@@ -95450,12 +95499,10 @@ function srcPersonBriefNow(who,userText,story){
     token again, defensively), never who.last, an email or the account */
  T(function(){var all=String(CURP.name==null?'':CURP.name).trim(),f=all.split(/\s+/)[0];if(f&&SRC_MODEL_NOT_NAMES.indexOf(all.toLowerCase())<0)o.first=f;});
  T(function(){var v=cqFigure(r);o.cq=v;o.answering=v===null;if(v!==null&&r.tier)o.band=r.tier;});
- /* a law is lowest only when it sits below the ones left out, 24 December:
-    laws that all tied still gave three "lowest", the first three on the list */
- T(function(){var L=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(a)-lawNow(b);});
-  var bar=L.length?lawNow(L[Math.min(3,L.length-1)]):0;
-  o.laws=L.slice(0,3).filter(function(n){return lawNow(n)<bar;});});
- T(function(){o.feelings=Object.keys(S.charge||{}).filter(function(k){return S.charge[k]>0;}).sort(function(a,b){return S.charge[b]-S.charge[a];}).slice(0,3);});
+ /* ONE READER PER FACT, 24 December (CQ design D7): the lowest laws, the
+    heaviest and the last release are the cards CQ answers from (ui/hub.js) */
+ T(function(){o.laws=cqCard('record').read.laws().facts.lowest;});
+ T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.slice(0,3);});
  T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0;}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
  /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
@@ -95466,10 +95513,8 @@ function srcPersonBriefNow(who,userText,story){
     person's release was told to CQ as the other's. rcptOf is the reader that
     asks whose. And a receipt holds a list of places: the list was looked up
     as if it were one, so a release of two or more lost its names. */
- T(function(){var x=rcptOf(CURP.id,false).filter(function(r){return r.t;}).pop(); if(!x)return;
-  var nm=[]; (x.addr||[]).forEach(function(i){var k=BY[i]&&avTagNm(BY[i].k).toLowerCase(); if(k&&nm.indexOf(k)<0)nm.push(k);});
-  var more=nm.length-3;
-  o.lastRelease=[hubWhen(x.t,Date.now()).replace(/^on /,'')].concat(nm.slice(0,3),more>0?['and '+(HUB_NUM[more]||'several')+' more']:[]).join(', ');});
+ T(function(){var x=cqCard('receipts').read.releases().facts, more=x?x.names.length-3:0; if(!x)return;
+  o.lastRelease=[x.when.replace(/^on /,'')].concat(x.names.slice(0,3),more>0?['and '+(HUB_NUM[more]||'several')+' more']:[]).join(', ');});
  T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
   o.practice=(k.run===1?'one day so far':k.run+' days running')+', today '+(k.last===k.today?'done':'not done');});
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
@@ -108510,21 +108555,21 @@ function avCqChals(){
  all.forEach(function(c){
   var row=rows.filter(function(r){return r.id==='ch:'+c.id;})[0];
   if(row&&row.did.indexOf(today)>=0&&taken.indexOf(c.nm)>=0)done.push(c.nm);});
- if(taken.length)return {set:true,value:taken,say:'Taken on: '+hubJoin(taken)+'. '+(done.length?'Done today: '+hubJoin(done)+'.':'None done today.')};
+ if(taken.length)return {facts:{challenges:taken},say:'Taken on: '+hubJoin(taken)+'. '+(done.length?'Done today: '+hubJoin(done)+'.':'None done today.')};
  var sug=all.slice(0,3).map(function(c){return c.nm;});
- if(!sug.length)return {set:false,value:[],say:'No challenge is set up yet.'};
- return {set:false,value:sug,say:'You have taken on no challenge yet. Suggested: '+hubJoin(sug)+'.'};}
+ if(!sug.length)return {facts:null,say:'No challenge is set up yet.'};
+ return {facts:null,say:'You have taken on no challenge yet. Suggested: '+hubJoin(sug)+'.'};}
 function avCqRelease(seat){
  var b=BANDS.filter(function(x){return x.toLowerCase().replace('3rd','third')===seat;})[0];
  var at='the '+(seat==='solar'?'solar plexus':seat);
  var n=avQueueAll(true).filter(function(x){return x.b===b;})[0];
- if(!n)return {set:false,value:null,say:'Nothing is queued for the avatar at '+at+'.'};
+ if(!n)return {facts:null,say:'Nothing is queued for the avatar at '+at+'.'};
  var last=(typeof rcptOf==='function'?rcptOf(CURP.id,false):[]).filter(function(r){return r.t&&(r.addr||[]).indexOf(n.i)>=0;})
   .sort(function(a,c){return Date.parse(a.t)-Date.parse(c.t);}).pop();
- return {set:true,value:n.i,say:'At '+at+', the avatar is releasing '+String(n.k).toLowerCase()+'. '+avCqWhy(n)
+ return {facts:{releasing:n.k},say:'At '+at+', the avatar is releasing '+String(n.k).toLowerCase()+'. '+avCqWhy(n)
   +' '+(last?'Last released '+hubWhen(last.t,Date.now())+'.':'Not released yet.')};}
 cqPlug({id:'avatar',names:['my avatar','the avatar'],what:'Who is being released, and who is becoming.',
- read:{challenges:avCqChals,release:avCqRelease},empty:'The avatar is not set up yet.'});
+ read:{challenges:avCqChals,relat:avCqRelease},empty:'The avatar is not set up yet.'});
 
 try{window.__at&&window.__at('ui/avatarui.js');}catch(e){}
 /* ============================================================
@@ -120738,8 +120783,8 @@ try{window.__at&&window.__at('ui/ritual.js');}catch(e){}
 /* ============================================================
    THE HUB, 22 December. CQ on the Story dashboard runs the product, and CQ
    never acts by itself: engine/hubintent.js says what a person's words ask
-   for from a fixed list, this file runs the one action that intent names
-   with the app's own functions, and CQ speaks a short canned line about
+   for from a fixed list of cards (engine/cqplug.js), this file runs the one
+   action that card names with the app's own functions, and CQ speaks a short canned line about
    what happened. No model is asked, so the answer is as fast as the
    matcher, which is the point (the model alone was 1.7 to 2.0 seconds).
 
@@ -120995,13 +121040,32 @@ function hubAvatar(){
     avWhySay's own words are in the second person for the page, so they are
     turned here and nowhere else. */
  return 'The avatar is releasing '+String(q[0].k).toLowerCase()+' first. '+avCqWhy(q[0]);}
+/* ONE READER PER FACT, 24 December (CQ design D7). "Heaviest" was worked out
+   two ways: CQ said the heaviest address, and the notes the model gets ranked
+   the nine feelings by the raw charge entered, so one person could be told
+   shame here and sadness there. THE ADDRESS IS KEPT, because it is what every
+   page calls heaviest (r.heaviest, engine/compute.js): an address is weighed
+   with everything that feeds it, and the raw feeling is only one part of that.
+   The feelings the notes name are now the feelings at those same addresses,
+   in that order. The affirmation and the wisdom card read it here too. */
+function hubTop(){
+ var r=computeSeen();
+ return r&&!r.unread?(r.carrying||[]).filter(function(n){return n.cf;}):null;}
 function hubHeaviest(){
- var r=computeSeen(); if(!r||r.unread)return 'Nothing has been entered yet, so nothing is heavy.';
- var top=Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;})
-  .sort(function(a,b){return b.sq-a.sq;})[0];
- if(!top)return 'Nothing on this record is carrying charge right now.';
+ var L=hubTop(); if(!L)return {say:'Nothing has been entered yet, so nothing is heavy.',facts:null};
+ var top=L[0], feel=[];
+ if(!top)return {say:'Nothing on this record is carrying charge right now.',facts:null};
+ L.forEach(function(n){if(feel.indexOf(n.cf)<0)feel.push(n.cf);});
  var a=hubJoin(String(top.a||'').split(/,\s*/)).replace(/,/g,'');
- return 'Your heaviest is '+String(top.k).toLowerCase()+(a?'. It is about '+a+'.':'.');}
+ return {say:'Your heaviest is '+String(top.k).toLowerCase()+(a?'. It is about '+a+'.':'.'),facts:{i:top.i,k:top.k,feelings:feel}};}
+/* THE LOWEST LAWS, read by the notes and by CQ. A law is lowest only when it
+   sits below the ones left out: laws that all tied still gave three "lowest",
+   the first three on the list. */
+function hubLaws(){
+ var L=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(a)-lawNow(b);});
+ if(L.length<2)return {say:'Your lowest laws are not set yet. Answer the laws in the Intake first.',facts:null};
+ var bar=lawNow(L[Math.min(3,L.length-1)]), low=L.slice(0,3).filter(function(n){return lawNow(n)<bar;});
+ return {say:!low.length?'Your laws tie, so none is lowest.':'Your lowest '+(low.length>1?'laws are ':'law is ')+stkSayList(low)+'.',facts:{lowest:low}};}
 function hubChanged(){
  var res=null; try{res=dlyLive(CURP,Date.now(),computeSeen());}catch(e){res=null;}
  var st=(res&&res.st)||[];
@@ -121042,18 +121106,22 @@ function hubWhen(iso,now){
    receipt is left out by rcptOf. The words of the story are never in a
    receipt and are never said. */
 function hubReleases(){
- if(showOnly())return 'That\'s '+hubExName()+'\'s record. Nothing\'s waiting.';
+ /* the facts are the person's own newest release and are read on a worked
+    example too, because the notes are (srcPersonBriefNow); only the line
+    says whose record it is */
  var L=typeof rcptRead==='function'?rcptRead():{ok:false};
- if(!L.ok)return 'I can not read your releases right now. Nothing has changed.';
- var rows=rcptOf(CURP.id,false).filter(function(r){return r&&r.t;}).sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t);});
- if(!rows.length){
+ var rows=L.ok?rcptOf(CURP.id,false).filter(function(r){return r&&r.t;}).sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t);}):[];
+ var now=Date.now(), last=rows[rows.length-1], prev=rows[rows.length-2], nm=[];
+ if(last)(last.addr||[]).forEach(function(i){var k=BY[i]&&avTagNm(BY[i].k).toLowerCase(); if(k&&nm.indexOf(k)<0)nm.push(k);});
+ var out=function(say){return {say:say,facts:last?{when:hubWhen(last.t,now),names:nm}:null};};
+ if(showOnly())return out('That\'s '+hubExName()+'\'s record. Nothing\'s waiting.');
+ if(!L.ok)return out('I can not read your releases right now. Nothing has changed.');
+ if(!last){
   /* a record can hold judged releases from before receipts were kept */
   var h=typeof relHitCount==='function'?relHitCount(CURP):null;
-  return h&&h.sessions>0?'You have let some patterns go, but I have no receipt to name them from.':'Nothing\'s waiting.';}
- var now=Date.now();
+  return out(h&&h.sessions>0?'You have let some patterns go, but I have no receipt to name them from.':'Nothing\'s waiting.');}
  var say=function(r){return hubNames(r.addr,'led by')+', '+hubWhen(r.t,now)+(r.halted?', stopped early':'');};
- var last=rows[rows.length-1], prev=rows[rows.length-2];
- return 'Your last release was '+say(last)+'.'+(prev?' Before that, '+say(prev)+'.':'');}
+ return out('Your last release was '+say(last)+'.'+(prev?' Before that, '+say(prev)+'.':''));}
 /* ONE CARD FROM THE WISDOM SCHOOL. The card is a law (HARM) and its own words
    are what is said, whole sentences only and short: nothing is composed, so
    nothing is invented. Half the time the pick leans to the person's heaviest
@@ -121066,13 +121134,6 @@ function hubCardText(e){
  for(var i=0;i<ss.length;i++){
   var nx=(out+ss[i]).trim(); if(i>0&&nx.length>180)break; out=nx+' ';}
  return title+'. '+out.trim();}
-function hubHeaviestFeeling(){
- try{
-  var r=computeSeen(); if(!r||r.unread)return '';
-  var top=Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;})
-   .sort(function(a,b){return b.sq-a.sq;})[0];
-  return top?String(top.cf):'';
- }catch(e){return '';}}
 function hubKnow(topic){
  var picks=[];
  if(topic){
@@ -121080,7 +121141,7 @@ function hubKnow(topic){
   if(!e)return 'I can not find that in the wisdom school. Nothing has changed.';
   picks.push(e);}
  else{
-  var f=hubHeaviestFeeling().toLowerCase();
+  var L=hubTop(), f=L&&L[0]?String(L[0].cf).toLowerCase():'';
   if(f&&Math.random()<0.5){
    var m=HARM.filter(function(x){return x.a==='emotion'&&String(x.t).toLowerCase().indexOf(f)===0;})[0];
    if(m)picks.push(m);}}
@@ -121096,8 +121157,7 @@ function hubKnow(topic){
 function hubAffirm(theme){
  if(showOnly())return hubExample();
  theme=String(theme||'').trim();
- var top=null;
- try{var r=computeSeen(); if(r&&!r.unread)top=Object.keys(BY).map(function(k){return BY[k];}).filter(function(n){return n&&n.cf&&n.sq>0;}).sort(function(a,b){return b.sq-a.sq;})[0]||null;}catch(e){top=null;}
+ var top=(hubTop()||[])[0]||null;
  if(!theme){
   var opp=top&&affFlips()[String(top.cf).toLowerCase()];
   if(!opp)return 'What do you want to hear?';
@@ -121112,7 +121172,7 @@ function hubAffirm(theme){
  var row={b:l.b,core:l.core,tail:l.tail||'',src:null,composed:true};
  if(!affKeptOk(row))return 'I can not make one from that. Nothing has changed.';
  HUB.armed={at:Date.now(),key:l.plain,kind:'aff',pid:CURP.id,row:row};
- return {line:l.plain+' Keep this?',kind:'card'};}
+ return {say:l.plain+' Keep this?',kind:'card'};}
 /* THE YES. Read the kept set, add the one line, write the whole set. A line
    already kept is said so and written twice by nobody. */
 function hubAffKeep(a){
@@ -121167,11 +121227,11 @@ function hubRelHeard(text,conf){
  HUB.ask=text; hubAnswer(it.intent,armed);
  return true;}
 function hubAnswer(intent,armed){
- var k=armed&&armed.kind, line;
+ var k=armed&&armed.kind, jb=cqJob(k), line;
  if(intent==='confirm'&&k==='count'){armed.at=Date.now(); HUB.armed=armed; line='How many lines: '+HUB_SIZES+'?';}
- else if(intent==='confirm')line=k==='audio'?hubBeginAudio():k==='aff'?hubAffKeep(armed):k==='story'?hubStoryKeep():k==='del'?hubDelRun(armed):hubBegin();
+ else if(intent==='confirm')line=(jb||cqJob('qr')).run(armed);
  else{
-  line=k==='del'?'Okay. Nothing was deleted.':(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
+  line=jb&&jb.no||'Okay. Nothing has started.';
   /* LEFT MID RELEASE IS A THREAD, 22 December (engine/threads.js): a person
      who named what they wanted to release ("the boss thing") and then said no
      has told CQ where they are. The phrase is theirs, with "my" turned to
@@ -121229,32 +121289,12 @@ function hubTake(v){
     else{armed.again=true; HUB.armed=armed; line='Nothing is deleted yet. Is that a yes or a no?';}
     hubSay(line); hubCardPaint(); return true;}}
   if(it.intent==='confirm'||it.intent==='decline'){hubAnswer(it.intent,armed); return true;}
-  else if(it.intent==='del')line=hubDelStart(it.arg);
-  else if(it.intent==='putback')line=hubDelPutBack(it.arg);
-  else if(it.intent==='qr'){
-   line=hubQuick(it.arg,false,it.n);
-   /* two asks: the question is answered first, then the job */
-   if(it.then){var t2=it.then, l2=t2.intent==='avatar'?hubAvatar():t2.intent==='challenges'?cqCard('avatar').read.challenges().say
-     :t2.intent==='relat'?cqCard('avatar').read.release(t2.arg).say:t2.intent==='heaviest'?hubHeaviest():t2.intent==='changed'?hubChanged():hubReleases();
-    line=l2+' '+line;}}
-  else if(it.intent==='audio')line=hubQuick(it.arg,true,it.n);
   else if(it.intent==='count')line=hubCount(it.arg,armed);
-  else if(it.intent==='challenges')line=cqCard('avatar').read.challenges().say;
-  else if(it.intent==='relat')line=cqCard('avatar').read.release(it.arg).say;
-  else if(it.intent==='releases')line=hubReleases();
-  else if(it.intent==='know'){var kr=hubKnow(it.arg); if(typeof kr==='string')line=kr; else{line='From the wisdom school. '+kr.card; kind='define';}}
-  else if(it.intent==='aff'){var ar=hubAffirm(it.arg); if(typeof ar==='string')line=ar; else{line=ar.line; kind=ar.kind;}}
-  else if(it.intent==='story')line=hubStoryOpen();
-  else if(it.intent==='avatar')line=hubAvatar();
-  else if(it.intent==='heaviest')line=hubHeaviest();
-  else if(it.intent==='changed')line=hubChanged();
-  else if(it.intent==='show')line=hubShow(it.arg);
-  else if(it.intent==='ritual')line=hubRitual();
-  else if(it.intent==='help'){line=hubHelp(); HUB.helped={at:Date.now()};}
-  else if(it.intent==='more')line=hubMore();
-  else if(it.intent==='tour')line=hubTour();
-  else if(it.intent==='back')line=hubBack();
-  else if(it.intent==='thread')line=hubThread();
+  else if(it.intent==='putback')line=cqJob('del').back(it.arg);
+  else{
+   var r=cqRun(it); line=r.say; kind=r.kind||kind;
+   /* two asks: the question is answered first, then the job */
+   if(it.then)line=cqRun(it.then).say+' '+line;}
  }catch(e){HUB.armed=null; line='That did not work. Nothing has changed.';}
  if(!line){hubCardPaint(); return false;}
  /* a line the check holds is not said, and a request that was answered with
@@ -121289,6 +121329,21 @@ function hubBack(){
  if(S.tab===TABREAL(TAB.STORY))return 'I\'m here.';
  setTab(TAB.STORY);
  return S.tab===TABREAL(TAB.STORY)?'I\'m here.':'That did not open. Nothing has changed.';}
+/* THE HANDS OF THE CARDS, 24 December (engine/cqplug.js, CQ design D1). The
+   words are plugged in by engine/hubintent.js; this is what answers each. */
+cqPlug({id:'release',job:{
+ qr:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,false,it.n);},run:hubBegin},
+ audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n);},run:hubBeginAudio}}});
+cqPlug({id:'avatar',read:{avatar:hubAvatar}});
+cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged}});
+cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
+cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
+cqPlug({id:'ritual',read:{ritual:hubRitual}});
+cqPlug({id:'receipts',read:{releases:hubReleases}});
+cqPlug({id:'wisdom',read:{know:function(topic){
+ var k=hubKnow(topic); return typeof k==='string'?k:{say:'From the wisdom school. '+k.card,kind:'define'};}}});
+cqPlug({id:'affirmation',job:{aff:{preview:hubAffirm,run:hubAffKeep,no:'Okay. Nothing saved.'}}});
+cqPlug({id:'story',read:{story:hubStoryOpen},job:{story:{preview:hubStoryEnd,run:hubStoryKeep,no:'Okay. Nothing saved.'}}});
 /* A CAN DO SYMBOL IS A SENTENCE. The words are the ones the matcher is held to
    in tests/hubintent.js, so the press is the intent and not a copy of it. A
    story being told keeps every word it hears, so a press is ignored there. */
@@ -121522,6 +121577,9 @@ function hubDelPutBack(k){
  HUB.did=ok;
  if(!ok)return 'That didn\'t save. It\'s still deleted.';
  HUB.gone=null; return 'It\'s back.';}
+/* THE CARD'S HANDS (engine/cqplug.js) */
+cqPlug({id:'delete',job:{del:{find:function(a){return hubDelMatch(hubDelPool(a.kind,a.hint),a.hint);},
+ preview:hubDelStart,run:hubDelRun,back:hubDelPutBack,no:'Okay. Nothing was deleted.'}}});
 
 try{window.__at&&window.__at('ui/hubdel.js');}catch(e){}
 /* ============================================================
@@ -154272,5 +154330,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012010606"></div>
+<div id="eof" hidden data-len="012014487"></div>
 </body></html>
