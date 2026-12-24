@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5430 0803bc6ab 2026-12-24 14:00"><head><meta charset="utf-8">
+<html lang="en" data-build="v5432 7a247df01 2026-12-24 14:51"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -40949,14 +40949,14 @@ function pPersist(){
     must never cost a person their write; pointsRead still counts what is
     due. A write that fails puts the receipts back, so memory never holds a
     point the disk was not given. */
- var pgOwn=null, pgHad;
+ var pgOwn=null, pgHad, pgNew;
  if(typeof CURP!=='undefined'&&CURP&&PROFILES.indexOf(CURP)>=0&&typeof progressSettle==='function'
   &&!(typeof showOnly==='function'&&showOnly(CURP))){
   try{
    var pgAdd=progressSettle(CURP,Date.now());
    if(pgAdd.credits.length){
     var pgNext=progressApply(CURP,pgAdd);
-    if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; CURP.progress=pgNext.progress;}}
+    if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; pgNew=pgAdd.credits; CURP.progress=pgNext.progress;}}
   }catch(e){}
  }
  var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}};
@@ -40989,6 +40989,11 @@ function pPersist(){
    return false;
   }
   SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
+  /* counted only once the write is on the disk, and in its own guard: a count
+     that throws must not turn a save that landed into one that failed */
+  if(pgOwn&&typeof ACT_HOST==='function')try{
+   var pgStep=progressSteps(pgHad&&pgHad.credits,pgNew,Date.now());
+   if(pgStep.length)ACT_HOST(pgStep);}catch(e){}
  }catch(e){
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   /* set() can mutate storage before an adapter throws, or readback itself can
@@ -59735,6 +59740,37 @@ function progressApply(p,add){
  var next=progressValidate(errs,{v:PG_V, credits:b.credits.concat(add.credits)},'progress');
  return errs.length?{ok:false, errs:errs}:{ok:true, progress:next};}
 
+/* WHAT THE ALPHA COUNTS, 24 December (docs/KPI-REGISTER.md). The core journey
+   is these same four acts, one from each quarter of the loop, so the steps are
+   read off the receipts a save has just written and not off a second reading
+   of the record. An answer is codes and nothing else: which act, never which
+   story, which place, which ritual or which reading.
+
+   Only acts of today. The first save on a record older than points writes a
+   receipt for every act it ever held, and an imported one the same, and none
+   of those happened today. A challenge level is dated at midday of a day key
+   (pgDayIso), which can land a day off the clock, so it is given that day.
+
+   loop.start is the first receipt a record ever has; loop.done is the save
+   that gives it its fourth kind. Each happens once in a record's life. */
+var PG_STEPS=['loop.start'].concat(PG_ACTS.map(function(a){return a.k;}),['loop.done']);
+function progressSteps(had,added,now){
+ var today=pracDay(now), was={}, got={}, old=0;
+ (had||[]).forEach(function(x){var t=pgType(x&&x.id); if(t)was[t]=1;});
+ (added||[]).forEach(function(x){
+  var t=pgType(x&&x.id); if(!t)return;
+  var ago=today-pracDay(x.at);
+  if(ago===0||(t==='challenge.level'&&Math.abs(ago)===1))got[t]=1; else {old++; was[t]=1;}});
+ var all=function(m){return PG_ACTS.every(function(a){return was[a.k]||(m&&m[a.k]);});};
+ return PG_STEPS.filter(function(k){
+  if(k==='loop.start')return Object.keys(got).length>0&&!(had&&had.length)&&!old;
+  if(k==='loop.done')return all(got)&&!all(null);
+  return !!got[k];});}
+/* THE SEAM, bound the way bindSend is: the engine says which steps landed and
+   the host decides whether anything leaves. */
+var ACT_HOST=null;
+function bindActs(fn){ ACT_HOST=(typeof fn==='function')?fn:null; return !!ACT_HOST; }
+
 /* THE TOTAL. What is written plus what the record has earned and the next
    save will write, so the figure is right before the first save lands.
    by is the same total per act, for the hover, in PG_ACTS order. */
@@ -63387,7 +63423,7 @@ if(typeof module!=='undefined'&&module.exports){
                   syncAtRisk:syncAtRisk, syncAtRiskAny:syncAtRiskAny,
   /* points, engine/progress.js */PG_V:PG_V, PG_RULE:PG_RULE, PG_RATES:PG_RATES, PG_CAP:PG_CAP, PG_ACTS:PG_ACTS,
                   progressBlank:progressBlank, progressValidate:progressValidate, progressEvents:progressEvents,
-                  progressSettle:progressSettle, progressApply:progressApply, pointsRead:pointsRead, progressWhy:progressWhy,
+                  progressSettle:progressSettle, progressSteps:progressSteps, PG_STEPS:PG_STEPS, bindActs:bindActs, progressApply:progressApply, pointsRead:pointsRead, progressWhy:progressWhy,
   /* indexes */   W:W, BY:BY, ALL_SAB:ALL_SAB, S:S, FIELD_SEAT:FIELD_SEAT, FIELD_NM:FIELD_NM,
   /* the six families' paired opposite, core.js. Reachable as a browser global
      and absent from the contract, so a headless caller had no route to it but
@@ -138088,6 +138124,56 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
     function(){ return {ok:res.ok, status:res.status, body:null}; }); },
    function(){ return {ok:false, status:0, body:null}; })
   .then(end,function(){ end({ok:false, status:0, body:null}); });});}
+/* THE CORE JOURNEY, COUNTED, 24 December (docs/KPI-REGISTER.md). One request
+   carries one word off a fixed list and nothing beside it: no sign in, no
+   first visit code, no device code. The server adds one to that word's total
+   for the day (reboot-os src/acts.js). The Privacy page says so.
+
+   ONCE PER BROWSER PER DAY, and the mark that holds it is kept here and never
+   sent, because the server has no name for a browser to check it by. a is
+   what this browser has counted today and w is what is waiting. A send that
+   fails stays in w and goes with the next one, so a step taken offline is
+   counted late and not lost. It says nothing on screen either way: nobody
+   asked for it, so its failure is not theirs to read.
+
+   ONLY THE REAL SITE. The gates open this app from a file and from localhost,
+   and the first visit's count was 6,965 openings by machines before anybody
+   looked (authFunnelStart above). The owner's own use is not a user's, so a
+   browser that has opened the owner account is marked and never counts again. */
+var ACT_KEY='source.counted', ACT_OUT={};
+function authActs(list){ setTimeout(function(){ try{ authActSend(list||[]); }catch(e){} },0); }
+function authActSend(list){
+ if(AUTH_API===AUTH_API_LIVE&&location.hostname!=='atuned.world')return;
+ if(!STORE_BOUND)return;
+ var today=new Date().toISOString().slice(0,10);
+ var read=function(){ var m=null; try{ m=JSON.parse(STORE.get(ACT_KEY)||'null'); }catch(e){}
+  m=m&&typeof m==='object'?m:{};
+  return {own:m.own===1?1:0, d:today, a:m.d===today&&Array.isArray(m.a)?m.a:[],
+   w:Array.isArray(m.w)?m.w.filter(function(k){return k==='day'||PG_STEPS.indexOf(k)>=0;}):[]}; };
+ var keep=function(m){ STORE.set(ACT_KEY,JSON.stringify(m)); };
+ var m=read();
+ if(planOwnerOn())m={own:1,d:today,a:[],w:[]};
+ list.forEach(function(k){ if(!m.own&&m.a.indexOf(k)<0&&m.w.indexOf(k)<0)m.w.push(k); });
+ /* written before anything leaves: a browser that cannot keep the mark would
+    count the same step on every save */
+ keep(m);
+ m.w.forEach(function(k){
+  if(ACT_OUT[k])return;
+  ACT_OUT[k]=1;
+  authCall('POST','/v1/act',{act:k}).then(function(r){
+   delete ACT_OUT[k];
+   /* a refusal is final and an outage is not */
+   if(!r.ok&&!(r.status>=400&&r.status<500))return;
+   var n=read(); n.w=n.w.filter(function(x){return x!==k;});
+   if(n.a.indexOf(k)<0)n.a.push(k);
+   try{ keep(n); }catch(e){} }); });}
+/* A DAY IS COUNTED ON A PRESS AND NOT ON AN OPENING, because a crawler opens
+   the page and only a person presses something on it. */
+var ACT_DAY=0;
+function authActWatch(){
+ var on=function(e){ var d=Math.floor(Date.now()/864e5);
+  if(!e.isTrusted||d===ACT_DAY)return; ACT_DAY=d; authActs(['day']); };
+ ['pointerdown','keydown'].forEach(function(t){ document.addEventListener(t,on,{capture:true,passive:true}); });}
 /* WHERE FEEDBACK GOES, 3 October. This posted to the reboot-os Worker's
    /v1/feedback, which is a second deploy in a second repository and a cross
    origin request. It goes to functions/feedback.js now, a Cloudflare Pages Function
@@ -140412,7 +140498,9 @@ function accPrivacy(){
    'A first visit sends our server a random code made for this browser and the '
    +'topic you pick under What brought you here. After that it sends a mark when '
    +'you finish the opening, finish your first release, or answer What changed. '
-   +'What you answered is not sent. A sign in sends your email and password and '
+   +'What you answered is not sent. When you use the app, write a story, release a new place, '
+   +'do a ritual or finish a challenge level, it sends one word for which step, at most once a day, '
+   +'and nothing that says who. A sign in sends your email and password and '
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply, with your name taken out '
    +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
@@ -154253,6 +154341,8 @@ bindPlan(function(what,tier){
    the only thing joining them. Bound at boot, so an entry held from an
    earlier visit goes on the next Send or the Send now in Help. */
 bindSend(authFeedback);
+/* and the core journey's steps, the same way (ui/auth.js, authActs) */
+bindActs(authActs); authActWatch();
 /* One delegated handler for every address row the drills render, so a row
    opens the address it names instead of being a dead end. */
 document.addEventListener('click',function(e){
@@ -154514,5 +154604,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012028271"></div>
+<div id="eof" hidden data-len="012033587"></div>
 </body></html>
