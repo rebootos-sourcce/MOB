@@ -246,7 +246,7 @@ jobs:
       - name: draw the status page
         if: steps.sha.outputs.publish == 'true'
         run: |
-          printf '/status\n  Cache-Control: no-store, must-revalidate\n/status.html\n  Cache-Control: no-store, must-revalidate\n' > deploy/_headers
+          cp site/_headers deploy/_headers
           if [ ! -f tools/status-page.js ] || [ ! -f boards/status.json ]; then
             echo "::notice::This commit has no status page to draw."
             exit 0
