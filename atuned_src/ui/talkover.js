@@ -139,6 +139,8 @@ function overWords(rs,at){ var s=''; for(var i=Math.max(0,at);rs&&i<rs.length;i+
 function stOverHeld(e){
  var o=ST_OVER; if(!o.on)return;
  o.held=e.results; o.heldAt=o.heldAt<0?e.resultIndex:Math.min(o.heldAt,e.resultIndex);
+ /* "shut up" is one short word and too little sound to cut a line by its loudness */
+ if(lucHush(overWords(o.held,o.heldAt))){stOverCut(OVER.voice); return;}
  if(srcEcho(overWords(o.held,o.heldAt),SRC_VOICE.said,overMine())){
   o.on=false; o.held=null; o.heldAt=-1; stOverPause(); stOverStrike(); }}
 /* a cut is proved by words that are not the line's own */

@@ -184,23 +184,46 @@ function lucDiff(a,b){
  if(flat(fill(p))===flat(fill(q)))return null;
  var pre=i>0&&(p.length<=1&&q.length<=1)&&(p.concat(q).some(function(z){return z.length<=3;})||!p.length||!q.length)?[A[i-1]]:[];
  return {a:pre.concat(p).join(' '),b:pre.concat(q).join(' '),aw:p,bw:q};}
+/* A WORD IS ASKED ABOUT ONLY WHEN THE SENTENCE NEEDS IT, 24 December, his talk
+   that night. "I felt small" was answered "I, or it?" and "Shut up." was
+   answered "Shut, or set?". A small word is never asked about: he can put a
+   wrong "he" right, and a lost sentence costs more. Nor is one asked about on a
+   turn that is a complaint or tells CQ to stop, by either hearing. Nor when the
+   rest of the sentence holds up without it: a feeling, or two words that carry
+   something. LUC_THIN are the words that hold nothing up by themselves. */
+var LUC_LITTLE=/^(?:i|i'm|i've|i'd|i'll|im|me|my|mine|you|you're|your|he|he's|him|his|she|she's|her|hers|it|it's|its|we|we're|us|our|they|they're|them|their|a|an|the|any|some|this|that|that's|these|those|and|or|so|but|is|was|are|were|am|be|been|to|of|um|uh|oh|well|just|like)$/;
+var LUC_THIN=/^(?:what|when|where|who|how|why|which|try|trying|tried|get|getting|got|go|going|goes|went|gone|say|saying|said|do|does|doing|did|done|know|think|want|mean|make|makes|made|making|put|take|took|come|came|thing|things|can|can't|could|couldn't|would|wouldn't|will|won't|don't|didn't|not|no|yes|up|at|out|off|down|back|if|then|about|there|here|again|always|never|because)$/;
+var LUC_HUSH=/^(?:(?:please|just|oh|god|cq) )*(?:shut (?:the (?:fuck|hell) )?(?:up|it)|be quiet|quiet|hush|stop|stop it|stop talking|enough)(?: (?:now|please|cq))*$/;
+function lucHush(t){return LUC_HUSH.test(lucWords(t).join(' '));}
+function lucStands(t,ws){
+ if(lucFeel(t).some(function(f){return ws.indexOf(f.w)<0;}))return true;
+ var left=lucWords(t); ws.forEach(function(w){var k=left.lastIndexOf(w); if(k>=0)left.splice(k,1);});
+ return left.filter(function(w){return !LUC_LITTLE.test(w)&&!LUC_SMALL.test(w)&&!LUC_THIN.test(w);}).length>1;}
 function lucDoubt(alts,asked){
  var m=alts&&alts[0]; if(!m||!String(m.t||'').trim())return null;
+ if(alts.some(function(x){return lucHush(x.t)||!!lucRead(x.t).act;}))return null;
  var c=typeof m.c==='number'?m.c:0, low=c>0&&c<LUC_LOW, ask=lucWords(asked), hit=function(ws){return ws.some(function(w){return ask.indexOf(w)>=0;});};
  for(var i=1;i<alts.length;i++){
   var o=alts[i], oc=typeof o.c==='number'?o.c:0; if(!String(o.t||'').trim())continue;
   if(!(low||(c>0&&(oc>0?c-oc<=LUC_CLOSE:c<LUC_SHAKY))))continue;
   var d=lucDiff(m.t,o.t); if(!d)continue;
+  /* two hearings that part only on a small word agree on the sentence */
+  if(d.aw.concat(d.bw).every(function(w){return LUC_LITTLE.test(w);})){low=false; continue;}
   var ha=hit(d.aw), hb=hit(d.bw);
   if(ha&&!hb)return {low:low,alt:low?o.t:''};
   if(hb&&!ha)return {low:low,pick:o.t,alt:low?m.t:''};
-  var q=(lucCap(d.a)+', or '+d.b+'?').replace(/\bi\b/g,'I');
-  return {low:low,alt:o.t,ask:d.a&&d.b&&q.split(' ').length<=5?q:'',a:d.a,b:d.b,aw:d.aw,bw:d.bw,ta:m.t,tb:o.t};}
+  var q=('Did you say '+d.b+'?').replace(/\bi\b/g,'I');
+  return {low:low,alt:o.t,ask:d.a&&d.b&&q.split(' ').length<=5&&!lucStands(m.t,d.aw)&&!lucStands(o.t,d.bw)?q:'',a:d.a,b:d.b,aw:d.aw,bw:d.bw,ta:m.t,tb:o.t};}
  return low?{low:true,alt:''}:null;}
-/* his answer to "Get at, or get up?": the sentence it settles, or '' */
+/* his answer to "Did you say get at?": the sentence it settles, or ''. The same
+   words come off his answer and off what it is held to: the "I" was taken off
+   his and left on the sentence, so the sentence said again whole settled nothing. */
 function lucDoubtAnswer(text,d){
- var t=lucWords(text).filter(function(w){return !/^(?:um|uh|the|i|said|meant|it's|was|yeah|no|yes)$/.test(w);}).join(' '); if(!t||!d)return '';
- var is=function(p,ws,full){return t===p||t===ws.join(' ')||t===lucWords(full).join(' ');};
+ var say=lucWords(text).join(' '), cut=function(s){return lucWords(s).filter(function(w){return !/^(?:um|uh|the|i|said|meant|it's|was|yeah|no|yes)$/.test(w);}).join(' ');}, t=cut(text); if(!say||!d)return '';
+ if(/^(?:yes|yeah|yep|yup|right|i did|that's right|correct|exactly)(?: (?:i did|that's right|yes))?$/.test(say))return d.tb;
+ if(/^(?:no|nope|nah|i didn't|no i didn't)$/.test(say))return d.ta;
+ if(!t)return '';
+ var is=function(p,ws,full){return [p,ws.join(' '),full].some(function(x){return cut(x)===t;});};
  if(is(d.a,d.aw,d.ta)||/^first(?: one)?$/.test(t))return d.ta;
  if(is(d.b,d.bw,d.tb)||/^(?:second|last|other)(?: one)?$/.test(t))return d.tb;
  return '';}
