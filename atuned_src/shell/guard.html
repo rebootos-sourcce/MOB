@@ -292,9 +292,22 @@
     that a browser refuses to parse past some point, never reaches the end and
     never throws at run time either. So the guard also checks, once, that the
     app said it finished. Eight seconds is past the boot sheet's own five and
-    a bit, on a machine slower than any this has been measured on. */
- setTimeout(function(){
+    a bit, on a machine slower than any this has been measured on.
+
+    AND A FILE STILL ARRIVING HAS NOT STOPPED, 24 December. The eight seconds
+    ran from the first bytes, so on a connection that takes longer than that to
+    bring the file this put "This build stopped while it was starting up" over
+    a download that was going well, and took it down when the start up
+    finished. While the parser is still reading, the question waits until the
+    document is whole, which is also when a cut file is known to be cut. A
+    connection that hangs and never closes is still answered, at a minute. */
+ var dog=function(late){
   if(BOOTED)return;
+  if(!late&&document.readyState==='loading'){
+   var asked=false, ask=function(){if(asked)return; asked=true; dog(true);};
+   document.addEventListener('DOMContentLoaded',ask);
+   setTimeout(ask,52000);
+   return;}
   var tb=document.getElementById('tabbar');
   /* A MESSAGE FOR OUR OWN ERROR ALREADY NAMES THE CAUSE and is left alone,
      rather than rebuilt under a person who may be reading it or has pressed
@@ -303,7 +316,8 @@
   for(var i=0;i<SEEN.length;i++)if(SEEN[i].ours)return;
   SHOWN=false;
   show('the script never reached the end of its own start up\n'
-       +'navigation present: '+(tb&&tb.children.length?tb.children.length+' tabs':'none'),false);},8000);
+       +'navigation present: '+(tb&&tb.children.length?tb.children.length+' tabs':'none'),false);};
+ setTimeout(function(){dog(false);},8000);
 })();
 
 </script>
