@@ -29,7 +29,7 @@
      number, one card per pick with its share of the count and a red-edged
      circle to take it out, the settings in their own box, Release now;
      the Speed slider with six hash marks and no numbers under them that
-     snaps (0.78 is 0.75); Patterns a slider from 25 to 100 whose total the
+     snaps (0.78 is 0.75); Patterns a slider over the release sizes, 20 to 100, whose total the
      run divides across the picks (relDoseFor); both columns' edges equal.
    ============================================================ */
 const {chromium}=require('playwright');
@@ -216,20 +216,20 @@ const booted=async p=>{try{await p.waitForFunction(
    const pc=document.getElementById('strpace'), dc=document.getElementById('strdose');
    const pos=ticks.map(t=>(t.getBoundingClientRect().left+1-w.left)/w.width);
    const txt=document.getElementById('strpacew').innerText.trim();
-   return {n:ticks.length,pos,txt,pmin:pc.min,pmax:pc.max,dmin:dc.min,dmax:dc.max,dtype:dc.type,ptype:pc.type,
+   return {n:ticks.length,pos,txt,pmin:pc.min,pmax:pc.max,dmin:dc.min,dmax:dc.max,dstep:dc.step,dtype:dc.type,ptype:pc.type,
     tg:[...document.querySelectorAll('.r11-tg')].map(b=>({t:b.textContent.trim(),svg:!!b.querySelector('svg')}))};});
   const want=[0.5,0.75,1,1.25,1.5,2].map(v=>(v-0.5)/1.5);
   ok(st.n===6&&st.pos.every((p,i)=>Math.abs(p-want[i])<=0.01),T+'Speed has six hash marks at 0.5, 0.75, 1, 1.25, 1.5 and 2: '+st.pos.map(p=>p.toFixed(2)));
   ok(st.txt==='',T+'and no numbers under them: "'+st.txt+'"');
-  ok(st.ptype==='range'&&st.pmin==='0.5'&&st.pmax==='2'&&st.dtype==='range'&&st.dmin==='25'&&st.dmax==='100',T+'Speed runs 0.5 to 2 and Patterns 25 to 100 as sliders');
+  ok(st.ptype==='range'&&st.pmin==='0.5'&&st.pmax==='2'&&st.dtype==='range'&&st.dmin==='20'&&st.dmax==='100'&&st.dstep==='20',T+'Speed runs 0.5 to 2 and Patterns 20 to 100 by the release sizes, as sliders');
   ok(st.tg.length===2&&st.tg.every(b=>b.svg)&&/Audio/.test(st.tg[0].t)&&/Voice/.test(st.tg[1].t),T+'Audio and Voice are icon and name buttons: '+JSON.stringify(st.tg));
   await pg.evaluate(()=>{const f=document.getElementById('strpace'); f.value='0.78'; f.dispatchEvent(new Event('input',{bubbles:true})); f.dispatchEvent(new Event('change',{bubbles:true}));});
   const sn=await pg.evaluate(()=>({p:RUN.pace,v:document.getElementById('strpace').value,t:document.getElementById('strpacev').textContent}));
   ok(sn.p===0.75&&+sn.v===0.75,T+'Speed snaps 0.78 to 0.75: '+JSON.stringify(sn));
-  await pg.evaluate(()=>{const f=document.getElementById('strdose'); f.value='50'; f.dispatchEvent(new Event('input',{bubbles:true})); f.dispatchEvent(new Event('change',{bubbles:true}));});
+  await pg.evaluate(()=>{const f=document.getElementById('strdose'); f.value='60'; f.dispatchEvent(new Event('input',{bubbles:true})); f.dispatchEvent(new Event('change',{bubbles:true}));});
   await pg.waitForTimeout(300);
-  const dv=await pg.evaluate(()=>({tot:STV.relTotal,shares:[...document.querySelectorAll('#strel .r11-pt')].map(e=>+e.textContent),cnt:document.querySelector('.r11-cnt').textContent.trim(),want:relDoseFor(2,50)}));
-  ok(dv.tot===50&&dv.cnt==='50'&&dv.shares.length===2&&dv.shares.every(s=>s===dv.want),T+'Patterns 50 over two picks says '+dv.want+' each, the run\'s own division: '+JSON.stringify(dv));
+  const dv=await pg.evaluate(()=>({tot:STV.relTotal,shares:[...document.querySelectorAll('#strel .r11-pt')].map(e=>+e.textContent),cnt:document.querySelector('.r11-cnt').textContent.trim(),want:relDoseFor(2,60)}));
+  ok(dv.tot===60&&dv.cnt==='60'&&dv.shares.length===2&&dv.shares.every(s=>s===dv.want),T+'Patterns 60 over two picks says '+dv.want+' each, the run\'s own division: '+JSON.stringify(dv));
   await pg.evaluate(()=>{STV.relTotal=100; for(const k in IMP_PICK)IMP_PICK[k]=false; impRender(); stRelPanel(); RUN.pace=1;});
   }catch(e){FAIL++;console.log('  FAIL '+T+'the page is not the round 11 page, a check threw: '+String(e.message).split('\n')[0]);}
   try{
