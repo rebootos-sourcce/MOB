@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 24 December: cqexam 35 to 42, owner ruling (asked if the AI model may read each line said to CQ to spot a painful story, with a yes before anything is kept: Let the model read). Seven held checks: 80 right catches taken, 83 wrong ones dropped by name, one Keep this? at the end and never mid story, nothing kept before the yes, a no forgotten, an older server asked for nothing new. 83 of 100 calm lines copied word for word get past every rule and are printed as not a pass: the yes is the guard. The stand in proves the check, not how well a real model listens. Read off a green run.",
     "Added 24 December: harmsteady 41, a new gate, tests/harmsteady.js (real Chromium), the owner on the harmonizer: the tone seems to pulse, that seems like a bug. Listen rendered offline for 24 seconds and each ear read alone. Red on the build before it, 7 passed and 33 failed: 40 to 61 per cent of waver in one ear.",
     "Added 24 December: cqatmosphere 171, a new gate, tests/cqatmosphere.js, owner ruling (the atmosphere of the person's CQ behind CQ on Story and Journal, at the very background). Read off a green run. Red on the commit before: 168 of 171 fail. Retargeted, floors unchanged, each marked CHANGED 24 December: storycq B2 and B20 read the white with the atmosphere canvas hidden, journal3 J6 wants the Journal column clear over the white panel.",
     "Added 24 December: avkeep 25, a new gate, tests/avkeep.js (the team review of the Insight panel): Refine CQ drawn in order over nothing, what to do today inside its plate at three desk heights with a cue while there is more, an answer changed after the quiz the same after a reload (a plain law, a reversed one, one answer of three, a situation), an answer out of range refused and a refused save said. 13 of the first 24 were red on 68831bf4e. Read off a green run.",
@@ -464,7 +465,7 @@
     "insightread": 457,
     "sniffrecall": 97,
     "personbrief": 85,
-    "cqexam": 35,
+    "cqexam": 42,
     "hubreads": 56,
     "hubtalk": 16,
     "hubloop": 66,
