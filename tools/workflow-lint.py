@@ -293,6 +293,9 @@ BROWSER = {
     'hubdel': ('node tests/hubdel.js', 20),
 # CQ's exam, 24 December, the stand in model only (tools/cqexam.js --gate).
     'hubtalk': ('node tests/hubtalk.js', 20),
+# the pluck, 24 December: sixty invented talks headless (tests/pluck.js), and the page's half, one voice a turn (tests/pluckpage.js).
+    'pluck': ('node tests/pluck.js', 20),
+    'pluckpage': ('node tests/pluckpage.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
@@ -2493,6 +2496,8 @@ class Lint:
             self.ok(len(exam) == 1 and 'if' not in exam[0] and '--real' not in str(exam[0].get('run'))
                     and any('tools/floors.js' in r and 'cqexam' in r.split('tools/floors.js', 1)[1] for r in runs(fast)),
                     w + 'the fast job must run node tools/cqexam.js --gate, with no if and never --real, and its floor.')
+            self.ok(any('node tests/pluck.js' in r for r in runs(fast)) and any('tools/floors.js pluck' in r for r in runs(fast)),
+                    w + 'the fast job must run node tests/pluck.js and its floor.')
             self.ok(any('tools/workflow-lint.py' in r for r in runs(fast)) and any('tools/products.js' in r for r in runs(fast)),
                     w + 'the fast job must run the workflow lint and tools/products.js.')
             stage = [r for r in runs(fast) if 'rm -rf deploy' in r]

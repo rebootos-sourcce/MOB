@@ -2431,11 +2431,51 @@ function srcThrOffer(){
   var mic=ST_LISTEN?Math.max(0,performance.now()-ST_LISTEN_T0):1e9;
   var o=thrOffer(CURP.id,Date.now(),{said:said,micMs:mic,off:-new Date().getTimezoneOffset()});
   if(!o)return null;
-  var say='Hey. '+o.line;
+  /* a plucked thread is the person's own sentence, so it is said as one (24 December) */
+  var say='Hey. '+(/^pl/.test(o.row.id||'')?'Last time you said \u201c'+o.row.p+'\u201d. Want to pick that up?':o.line);
   if(!srcLineOk(say,SRC_THR_CTX))return null;
   SRC_THR.pending={pid:CURP.id,row:o.row,say:say};
   return SRC_THR.pending;
  }catch(e){return null;}}
+/* THE PLUCK ON THE PAGE, 24 December (engine/pluck.js picks, paces and words
+   it; this asks it, once a turn). A phrase the rules are sure of is asked by
+   the device, at once, and that turn makes no request, so two voices can never
+   answer one turn. A shrug goes to the reply model with the phrase beside it
+   where a model is live, and is asked here where none is. asked is the line
+   that was really put to the person: an answer counts only when it follows it.
+   Page memory; srcFresh empties it. */
+var SRC_PLUCK={row:null};
+function srcPluckCur(turn,model){
+ var u=srcLatestUserTurn(), P=SRC_PLUCK; if(!u||typeof pluckStep!=='function')return null;
+ if(P.row===u)return P.cur&&/^(?:ask|listen)$/.test(turn.move)?P.cur:null;
+ var prev=null, st=P.st||null, cx, out;
+ for(var i=SRC_CHAT.indexOf(u)-1;i>=0&&!prev;i--)if(SRC_CHAT[i].w==='src')prev=SRC_CHAT[i];
+ if(st&&st.wait&&!(P.asked&&prev&&prev.key===P.asked.key&&prev.q===P.asked.q&&!(HUB.log||[]).some(function(x){return x.after===prev;})))st=Object.assign({},st,{wait:null});
+ try{
+  cx={safe:stSafe(), mis:!!(u.mis||u.heard&&(u.heard.low||u.heard.alt)), cq:prev&&prev.q||'', follow:!!SRC_THR.active&&SRC_THR.active!==P.active,
+   quiet:!!(turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet)};
+  out=pluckStep(st,u.t,cx);
+ }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
+ P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
+ if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from);
+ var pk=out.pluck; if(!pk)return null;
+ if(!pk.sure&&model){P.note=pk.quote; return null;}
+ var ctx=srcTalkCtx({kind:'friend'});
+ if(!srcLineOk(pk.line,ctx)){P.st.wait=null; return null;}
+ P.cur={w:'src', key:'pluck|'+out.state.n, q:pk.line, mv:turn.move, pluck:pk.quote, mCtx:ctx};
+ P.asked=P.cur; return P.cur;}
+/* ANSWERED, SO IT IS A THREAD, under the words they said. It becomes the
+   pinned one, so what follows joins it and is not a second row. Hands back the
+   aim for this turn. */
+function srcPluckKeep(p,from){
+ try{
+  p=srcModelStrip(p,srcModelWho(CURP,authSession())).text; if(!p||p.indexOf('[')>=0)return '';
+  if(typeof avOwn==='function'&&!avOwn())return 'more about '+p;
+  var now=Date.now(), id='pl'+thrId(now), conv=srcConvText(), loss=false;
+  try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
+  if(thrRecord(CURP.id,[{id:id,p:p,a:'pluck',loss:loss}],{now:now,own:true}).ok){SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;}
+  return 'more about '+p;
+ }catch(e){return '';}}
 /* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
    phrase is the person's own word for it (srcSpot, thrFromSpot) or the thread
    they said yes to, never one the app made up, and a worked example writes
@@ -2976,7 +3016,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
+function srcFresh(){SRC_PLUCK={row:null};SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
@@ -3396,7 +3436,8 @@ function srcPaint(){
  var ask=turn.move==='ask'?srcAskVetted(turn,heard):'';
  var startupWait=STV.chat&&srcModelStartupEligible(turn);
  /* Do not log a suggested question while recovery or its startup check owns the turn. */
- if(turn.move==='ask'&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
+ var pk=STV.chat&&turn.move!=='safe'?srcPluckCur(turn,startupWait||SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'):null;
+ if(turn.move==='ask'&&!pk&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
  /* THE QUESTION, AND THE TWO PRESSES THAT CHANGE IT, ON THE RIGHT. Round LT,
     his words: "The cycle a new question needs to go on the right hand side.
     Then you need to be another button next to it that makes it dynamic."
@@ -3485,7 +3526,7 @@ function srcPaint(){
     defect this gate exists for, and with Talk on speak a reply to each.
     Typed words there become a turn when the next spoken one lands, which
     syncs first (srcTurnCommit), or at Commit. */
- if(STV.chat&&turn.move!=='safe'){cur=(turn.move==='ask'&&stPlaceTellNow())||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+ if(STV.chat&&turn.move!=='safe'){cur=pk||(turn.move==='ask'&&stPlaceTellNow())||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
   // All consumers must read the accepted row, not the discarded fallback.
   if(!fresh&&SRC_CHAT.length&&(SRC_CHAT[SRC_CHAT.length-1].mRecovery||SRC_CHAT[SRC_CHAT.length-1].mStartup))cur=SRC_CHAT[SRC_CHAT.length-1];
   srcVoiceReconcilePeer();
@@ -3524,8 +3565,8 @@ function srcPaint(){
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
-  var toModel=fresh&&!/^place\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
-  if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
+  var toModel=fresh&&!/^(?:place|pluck)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  if(fresh&&!toModel&&!pk&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
      told once (cap, off, provider, upstream, held, srcModelTell below and
@@ -3541,7 +3582,7 @@ function srcPaint(){
   if(fresh&&!cur.mStartup&&!toModel&&modelPlan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(fresh&&!toModel&&cur.q&&!cur.mp)srcTimingMark('approvedText');
-  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket});}
+  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck?cur.mCtx:undefined});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
      person finishing, the Apple-grade bar that there is never dead air while
      Source AI thinks. A model round trip is a real wait of seconds, so the
@@ -4986,6 +5027,9 @@ function srcModelTopic(cur,plan,text,turn,who){
     hint is empty too, so the server is never told "not told yet" about a
     thing the person already told. */
  if(srcNoAsk(cur)){cur.hintTopic='';return '';}
+ /* 24 December: the phrase plucked from this turn, or more about the one this turn just answered */
+ if(SRC_PLUCK.row&&SRC_PLUCK.row===srcLatestUserTurn()&&(SRC_PLUCK.note||SRC_PLUCK.more)){
+  cur.hintTopic=srcModelStrip(SRC_PLUCK.note||SRC_PLUCK.more,who).text; return cur.hintTopic;}
  var upset=act==='complain'||act==='correct'||SRC_TOPIC_UPSET.test(t.replace(/[‘’]/g,"'"))||
   (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t})));
  if(!upset){
@@ -5093,6 +5137,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
     is what it found worth asking about. The model is told to aim at it where
     it fits; the canned question itself plays only if the model fails. */
  ticket.hint=srcModelTopic(cur,plan,sent.text,turn,who);
+ ticket.pluck=SRC_PLUCK.note&&SRC_PLUCK.row===user?ticket.hint:'';
  ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
  ticket.scopeSession=!!(useV2&&session);
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
@@ -5124,7 +5169,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.briefText=ticket.brief?(SRC_MODEL.briefGroups?ticket.brief.text:ticket.brief.sure):'';
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText):
+  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText,{pluck:ticket.pluck}):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -5200,6 +5245,7 @@ function srcModelLand(ticket,mt,r){
   if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
+   if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck))SRC_PLUCK.asked={key:row.key,q:kept};
    srcModelReason('accepted');}
   else{
    srcModelReason('safety_hold'); srcModelTell('held',SRC_MODEL_SAY.held);

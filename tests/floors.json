@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 24 December: pluck 51 and pluckpage 23, two new gates. pluck is sixty invented talks and forty traps, one wrong pick fails, and it runs on every trunk publish (about a second, no browser). pluckpage is the page half: one voice a turn, and nothing kept until it is answered. Read off green runs.",
     "Raised 24 December: hubreads 55 to 56. Clients has no tab while Practitioner mode is off, so CQ says it is off and where the switch is, and opens nothing. Red on 34a607748: it opened the page.",
     "Added 24 December: hubloop 30, a new gate, tests/hubloop.js (CQ design T4): I'm done, save this, remember that and keep that ask Keep this?, a yes keeps one entry, a no none, a refused save is said and the next yes writes one. Red on 5fedbfb7e: none is asked. hubintent 823 to 847 and cqexam 23 to 27 (19 of the 34 plain asks). Read off green runs.",
     "Raised 24 December: personbrief 57 to 85 (CQ design D3, T6): the notes in three labelled groups, a guess asked and never stated, and a reading turned down that stays out through the next turn, a reload, a commit and a profile switch. Read off a green run.",
@@ -445,6 +446,8 @@
     "cqexam": 27,
     "hubreads": 56,
     "hubtalk": 16,
+    "pluck": 51,
+    "pluckpage": 23,
     "hubloop": 30,
     "listening": 33,
     "releasewrite": 63,
