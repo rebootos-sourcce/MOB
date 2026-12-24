@@ -102,10 +102,10 @@ const booted=async p=>{try{await p.waitForFunction(
   /* ---- 5. a Quick Release, through qrSettleRun, the Quick journey's own writer ---- */
   await fresh(2);
   const q5=await pg.evaluate(()=>{
-   const ids=Object.keys(IMP_PICK).map(Number); relPick(ids,{quickLimit:25}); RUN.dose=25;
-   RUN.qrAuth={runId:RUN.id}; const plan=RUN.plan.slice(), n=plan.length, ack=n*25;
+   const ids=Object.keys(IMP_PICK).map(Number); relPick(ids,{quickLimit:40}); RUN.dose=20;
+   RUN.qrAuth={runId:RUN.id}; const plan=RUN.plan.slice(), n=plan.length, ack=n*20;
    /* the terminal observation the journey hands over, its reach read off the engine's own count */
-   const r=qrSettleRun(RUN.id,plan,25,{phase:'complete',planN:n,acknowledged:ack,reach:relReachedCount(n,Math.floor(ack/25),ack%25)},CURP);
+   const r=qrSettleRun(RUN.id,plan,20,{phase:'complete',planN:n,acknowledged:ack,reach:relReachedCount(n,Math.floor(ack/20),ack%20)},CURP);
    return {r:r&&(r.status||r.code),n};});
   const p5=await back();
   ok(q5.r==='committed'&&p5.cards.length===0&&p5.picks.length===0,T+'QUICK RELEASE, the Quick journey writer, the plate is clear on return: '+JSON.stringify([q5,p5]));

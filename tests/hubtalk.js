@@ -86,7 +86,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     const say = stSrcSpeak; stSrcSpeak = function () { return false; };
     qpgIds = function () { return [1, 2]; }; REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, 10);
     const had = new Set(HUB.log || []); const beat = () => new Promise(z => setTimeout(z, 600));
-    hubTry('run a quick release'); await beat(); hubTry('25'); await beat(); hubTry('yes'); const id = RUN.id;
+    hubTry('run a quick release'); await beat(); hubTry('20'); await beat(); hubTry('yes'); const id = RUN.id;
     for (let i = 0; i < 400 && !(HUB.log||[]).some(x => x.job !== undefined && !had.has(x)); i++) await new Promise(z => setTimeout(z, 100));
     const j = (HUB.log||[]).filter(x => x.job !== undefined && !had.has(x)).pop() || {};
     const out = { id, rc: rcptOf(CURP.id, false).filter(r => r.id === id).length, line: j.line, job: j.job };

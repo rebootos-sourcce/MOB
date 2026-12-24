@@ -1,0 +1,386 @@
+{
+ "made": "2026-12-24",
+ "note": "Forty lines labelled before the picker was run on them, half of them traps. Written by the same seat, after the rules, to find what the sixty talks could not. The misses are left in on purpose.",
+ "talks": [
+  {
+   "id": "a1",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "He never rings. Nobody ever really gets me.",
+     "pluck": "Nobody ever really gets me",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "my sister cried and I made tea, that's just how I am I guess",
+     "pluck": "that's just how I am",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "so I did the washing up on my own, same as usual",
+     "pluck": "same as usual",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "My dad did that thing he always does. I went upstairs.",
+     "pluck": "that thing he always does",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "a5",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "I asked him to stay and he left, it is what it is I suppose",
+     "pluck": "it is what it is",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "a6",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "I burnt the rice. I'm such an idiot.",
+     "pluck": "I'm such an idiot",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "a7",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "they were all laughing about it and nobody notices me anyway",
+     "pluck": "nobody notices me",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "a8",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "I sat there thinking I'm just not good enough for them",
+     "pluck": "I'm just not good enough for them",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "a9",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "my mum took his side again but whatever",
+     "pluck": "whatever",
+     "kind": "shrug"
+    }
+   ]
+  },
+  {
+   "id": "a10",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "she says I'm distant and I never know what to say",
+     "pluck": "I never know what to say",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "a11",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "I offered to help, they said no. I'm always the one who gets left out.",
+     "pluck": "I'm always the one who gets left out",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "a12",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "we argued about money. Everything I touch goes wrong.",
+     "pluck": "Everything I touch goes wrong",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "a13",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "he rolled his eyes. I should be used to it by now.",
+     "pluck": "I should be used to it by now",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "a14",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "My husband was being himself, you know what he's like",
+     "pluck": "you know what he's like",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "a15",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {
+     "t": "Nobody helped me clear up. They never do.",
+     "pluck": "They never do",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "b1",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "my brother told me I'm useless and I laughed"}
+   ]
+  },
+  {
+   "id": "b2",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "I'm not useless, I just can't cook"}
+   ]
+  },
+  {
+   "id": "b3",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "nobody cares about the football in our house"}
+   ]
+  },
+  {
+   "id": "b4",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "the kids were tired and I was fine with that"}
+   ]
+  },
+  {
+   "id": "b5",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "she does this thing he does with his hands and we all laughed"}
+   ]
+  },
+  {
+   "id": "b6",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "I'm used to it being loud so it was nice when they left"}
+   ]
+  },
+  {
+   "id": "b7",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "she wore the same old coat and it still looked good"}
+   ]
+  },
+  {
+   "id": "b8",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "I never win at cards with my nan, it's so funny"}
+   ]
+  },
+  {
+   "id": "b9",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "I thought you know how he is but you don't"}
+   ]
+  },
+  {
+   "id": "b10",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "my nephew said it's not fair, nobody listens to me, and stamped his foot"}
+   ]
+  },
+  {
+   "id": "b11",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "I always say the wrong thing in french, my teacher is kind about it"}
+   ]
+  },
+  {
+   "id": "b12",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "My uncle has a stupid car and it broke down"}
+   ]
+  },
+  {
+   "id": "b13",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "he asked if I was ok and I said I'm fine and I meant it"}
+   ]
+  },
+  {
+   "id": "b14",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "I don't matter in the story, it's about my sister"}
+   ]
+  },
+  {
+   "id": "b15",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "it was nothing like last year"}
+   ]
+  },
+  {
+   "id": "b16",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "dad kept saying it is what it is"}
+   ]
+  },
+  {
+   "id": "b17",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "it's fine if they come back next week"}
+   ]
+  },
+  {
+   "id": "b18",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "they said whatever, we can go to yours then"}
+   ]
+  },
+  {
+   "id": "b19",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "I told my son nobody gets it right first time"}
+   ]
+  },
+  {
+   "id": "b20",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "the usual, two teas and a cake"}
+   ]
+  },
+  {
+   "id": "b21",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "I was so stupid tired by the end"}
+   ]
+  },
+  {
+   "id": "b22",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "my daughter said I always freeze in photos"}
+   ]
+  },
+  {
+   "id": "b23",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "the baby slept and I'm just tired from the drive with my husband"}
+   ]
+  },
+  {
+   "id": "b24",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "I'm just so happy they came, nothing I do could spoil it"}
+   ]
+  },
+  {
+   "id": "b25",
+   "turns": [
+    {"t": "we had the family over"},
+    {"t": "it was a long afternoon"},
+    {"t": "honestly it doesn't matter who won, they had fun"}
+   ]
+  }
+ ]
+}
