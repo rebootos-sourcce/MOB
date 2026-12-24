@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5353 41a5c023a 2026-12-24 10:11"><head><meta charset="utf-8">
+<html lang="en" data-build="v5357 91d714464 2026-12-24 10:21"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -80819,6 +80819,18 @@ function drawSig(r){
  return [effView(),Object.keys(layVisible()).sort().join('.'),S.tab,S.who,S.hover&&S.hover.k,S.pin&&(S.pin.nm||S.pin.k),
          LIGHT()?1:0,S.theme,S.zoom.toFixed(3),S.panx|0,S.pany|0,
          d.toFixed(3),r.CQ.toFixed(3)].join('|');}
+/* THE ATMOSPHERE IS THE LOWEST THING ON THE FIELD, owner 24 December: "the field atmosphere seems
+   to be overlaid on top of the effects. So you can't see the details of any of the elements."
+   Nothing was stacked over the canvas: its threads, bands and rings were painted at .06 to .35
+   alpha, so the room behind showed straight through them and read as a veil on top. The finished
+   frame is laid over itself FIELD_SOLID times, which keeps every colour and every place and only
+   closes the alpha (.1 to .27, .35 to .73, solid stays solid). Called after a real repaint only,
+   past draw's signature check, so it never compounds from one frame to the next. */
+const FIELD_SOLID=2;
+function fieldSolid(){
+ g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;
+ for(let i=0;i<FIELD_SOLID;i++)g.drawImage(g.canvas,0,0);
+ g.restore();}
 function draw(r){
  /* The ease used to be a flat .14 of the remaining distance per frame, which
     makes the settle a function of the display and not of the design. On the
@@ -80840,7 +80852,8 @@ function draw(r){
  if(sig!==null&&sig===DRAW_SIG) return;    /* nothing moved and nothing will */
  DRAW_SIG=sig;
  g.clearRect(0,0,CW,CH);HIT=[];LBL=[];
- drawWheel(r,effView());}
+ drawWheel(r,effView());
+ fieldSolid();}
 
 try{window.__at&&window.__at('ui/wheel.js');}catch(e){}
 
@@ -124999,6 +125012,9 @@ var EnvFX=(function(){
    room's own slate, as the Ritual's room does (rit9Room). Drawn on the Field,
    the Body and, from round 2 of the Avatar, the Avatar; every other page keeps its flat ground. */
 var ENVBG={w:0,h:0,key:''};
+/* the Field's room at .45 of itself, the rest the flat #21272A window (owner, 24 December: the
+   atmosphere sits back so the field reads). The Body's and the Avatar's rooms are untouched. */
+var FIELD_ROOM=.45;
 function envStagePaint(r){
  if(typeof AVSF!=='undefined')AVSF.paint(r);
  if(typeof EnvFX==='undefined')return;
@@ -125011,7 +125027,7 @@ function envStagePaint(r){
   var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
   var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2),S.tab].join('|'); if(key===ENVBG.key)return; ENVBG.key=key;
   /* the Body's figure is dead centre (owner approval 22 December), and its light is centred on it */
-  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:1,dpr:dpr,step:6};
+  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:S.tab===TAB.FIELD?FIELD_ROOM:1,dpr:dpr,step:6};
   var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0);
   st.style.setProperty('--envimg','url('+cv.toDataURL('image/png')+')');
  }catch(e){ENVBG.key='';}}
@@ -153948,5 +153964,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011988336"></div>
+<div id="eof" hidden data-len="011989490"></div>
 </body></html>
