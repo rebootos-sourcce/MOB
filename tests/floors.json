@@ -1,6 +1,7 @@
 {
   "about": [
     "Added 24 December: harmsteady 41, a new gate, tests/harmsteady.js (real Chromium), the owner on the harmonizer: the tone seems to pulse, that seems like a bug. Listen rendered offline for 24 seconds and each ear read alone. Red on the build before it, 7 passed and 33 failed: 40 to 61 per cent of waver in one ear.",
+    "Added 24 December: ringspeed 40, a new gate, tests/ringspeed.js (a tester on a Mac: the CQ ring loaded so slowly he thought it was broken). On a slow arrival the ring stands while it waits, nothing says the build stopped, and the ring is on the Story page when the sheet lifts, with a reading and with none, at 1600 and 390; the same after a press while it arrives, under reduced motion and from another page. Red on a41843d41: the stage was black and with no reading the ring never came.",
     "Added 24 December: statuspagefit 24, a new gate, tests/statuspagefit.js, owner ruling (make sure all the stuff is above the fold right now ... I want to be able to see everything at a glance). Real Chromium on the real boards/status.json: every row inside 1600 by 1000 with no scroll and no name cut, the strip and the red rows inside 390 by 844, a row opens on hover, focus and tap inside the window, no outside request. Read off a green run. The page before it measured 1870 tall at 1600 by 1000.",
     "Raised 24 December: hubreads 55 to 56. Clients has no tab while Practitioner mode is off, so CQ says it is off and where the switch is, and opens nothing. Red on 34a607748: it opened the page.",
     "Added 24 December: hubloop 30, a new gate, tests/hubloop.js (CQ design T4): I'm done, save this, remember that and keep that ask Keep this?, a yes keeps one entry, a no none, a refused save is said and the next yes writes one. Red on 5fedbfb7e: none is asked. hubintent 823 to 847 and cqexam 23 to 27 (19 of the 34 plain asks). Read off green runs.",
@@ -13,6 +14,7 @@
     "Raised 22 December: bodyglow 45 to 75, owner ruling after seeing the Body nodes (his words: I don't want those circles hidden. Put the glow behind the circles). BG14: at 1920x1080, 1920x960 and 1600x1000, front and back, no node's circle touches a seat's or another node's, each takes its own press, each stays on the body within 56 px of its true point. BG15: every glow is drawn before any line or circle. Red on bc53e9073.",
     "Raised 22 December: bodyglow 32 to 45, owner ruling on the Body page (his words: the left menu close button appears and I can't hit nodes, remove that button; get rid of that pain map; the nodes are invisible pretty much, I want to see the nodes more than the glow; change the word nadi to channel, more vibrant and saturated). Thirteen checks added in tests/bodyglow.js (BG10 no close control and no stuck column, BG11 no pain map, BG12 the Channels label and both strands counted in pixels, BG13 every node reads over its surroundings). Red on the trunk build: 30 passed, 15 failed; green after: 45 passed, 0 failed.",
     "Added 22 December: listening 33, a new gate (tests/listening.js): old journal entries dated and sent only when touched or asked, no-question flag only after two questions or a stop, a split sentence resent whole, choice answers not dropped as echo, words kept across a restart, the silent mic warning.",
+    "Raised 24 December: threads 122 to 161 and threadpin 9 to 14 (owner, on threads: \"We don't hammer a person with threads\"): one offer a day by the person's own date in thirteen zones across both midnights, two stories about one person are two rows, a no rests one thread for seven days, drop it drops one until the person raises it, last month's list loads unchanged, a refused save is said. Read off green runs. Red on trunk 1e1a4042b: threads 24 checks fail by name, threadpin 3.",
     "Added 22 December: talklag 34 and threadpin 9, two new gates, and threads 97 to 122, personbrief 26 to 31 (CQ intelligence review, build steps 1 to 3). talklag: the timing stamps are honest (last word, voice request and first sound beside the nine, stages named, the slow stage named), the silence trim reaches short clips (4,000 bytes, longer again if the head is silent, whole at the end), the nod wait is 200 ms and the nod is not cut, the voice route is kept warm when the mic opens. threadpin: boss, husband and dad are one row and the model is handed the earlier turns of that thread. threads and personbrief gain the pin, the merge and the story part of the brief inside the 1200 cap. Read off local runs on this change. Red first on trunk: talklag stops at its first read of talkTimingStages, threadpin fails 3 checks by name and then stops on srcThreadStory, threads throws on thrPin.",
     "Added 22 December: relflush 25, a new gate, tests/relflush.js (owner: \"When I complete a release and come back to my Imprints page, the items that I just ran do not flush from my right panel\"). Real Chromium at 1600 and 1440: a full Release started by the plate button and walked to its results, a Release run on part of the picks, one ended partway through an address, a Quick Release through the Quick journey writer (qrSettleRun), a refused save, and a reload. Read off a green run, 25 passed, 0 failed. Red on trunk source.html 6add20b87: 15 passed, 10 failed (the three cards still on the plate, Release still lit, the pick that ran still picked). Nothing was lowered.",
     "Raised 24 December: cqexam 11 to 13, delete that story and delete my last story are answered now (tests/hubdel.js). Added 24 December: hubdel 150, a new gate, tests/hubdel.js, delete by voice, owner ruling (Yes, delete by voice). Read off a green run. Red on trunk 72756a5c2: 63 checks fail by name and the page half cannot finish.",
@@ -419,6 +421,7 @@
     "bodyrail": 267,
     "bodyglow": 101,
     "storycq": 119,
+    "ringspeed": 40,
     "journal3": 84,
     "journalmarks": 66,
     "storydelete": 40,
@@ -523,10 +526,10 @@
     "talkturn": 17,
     "talkover": 38,
     "talklag": 34,
-    "threadpin": 9,
+    "threadpin": 14,
     "hubdel": 150,
     "hubintent": 847,
-    "threads": 122,
+    "threads": 161,
     "hub": 140,
     "firstrun": 139,
     "golden": 156
