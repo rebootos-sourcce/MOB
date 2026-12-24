@@ -34,6 +34,7 @@ On every push to `trunk`. A newer push cancels the fast job it replaces, so a ba
 - `node tools/products.js`. Drift between the committed products and the build is not a failure: the ship job commits the regenerated files to trunk as `[regen]`. It is a failure only when the rebuilt files still fail `products.js`.
 - `python3 tools/workflow-lint.py`.
 - `node tests/trunksmoke.js`: loads the shipped file (`atuned-slim.html`) headless at 1920x1080 and 390x844 with `?dev=1`; asserts it boots, no uncaught error or console error, the main menu is drawn (desktop) and Quick, Discover, Play, Flow and Embody each open with no console error. Floor in `tests/floors.json`.
+- `node tools/cqexam.js --gate`: CQ's exam with the stand in model, no key used. A publish that loses an answer CQ gives today is stopped. About two and a half minutes on top of the rest, so the job is now over its five minute target. Floor in `tests/floors.json`.
 
 Nothing else. The functional gates, design, journeys and the engine suite run at night.
 
