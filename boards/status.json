@@ -6,17 +6,17 @@
     {"n": "Do the account safety steps", "why": "The design thread gave you the list. Only your own logins can do it."},
     {"n": "Tap only quiz as the main quiz, yes or no", "why": "It is built and only opens from a special link. A yes makes it what testers meet on 4 January."},
     {"n": "Put ElevenLabs on its paid plan", "why": "CQ speaks and hears with it now, and both share one monthly limit."},
+    {"n": "Say yes to publishing the pluck", "why": "CQ picks one thing you said and asks about it in your own words. Built and tested, and not live until you say so."},
     {"n": "Talk to CQ after each fix", "why": "Your talk is the only proof that it listens. Items marked to try turn into done when you have used them."},
-    {"n": "Say what a level is, chosen or earned", "why": "Your Avatar and quest handshake says you choose it. Today it is earned by days kept, 21, 42 and 63. Your answer shapes every quest."},
     {"n": "Press Core journey, 28 days, on the support page", "why": "It shows the first counts of what people do. Nobody has opened it yet."}
   ],
   "modules": [
-    {"name": "CQ in a live talk", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Talk to it again, the fixes from your last talk are live in the app", "who": "owner", "items": [
+    {"name": "CQ in a live talk", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Talk to it again, every fix from your last talk is live, app and server", "who": "owner", "items": [
       {"n": "The voice you picked on ElevenLabs", "s": "done", "p": "You heard it live on 22 December"},
       {"n": "Replies come from a model, not fixed lines", "s": "done", "p": "430a45e35, the live server says replies are on"},
       {"n": "Hears you right, speech to text by ElevenLabs", "s": "try", "p": "Server 3e0edfb8 and app 958eea3a3, live 24 December. Tested on a made up voice only, no real talk yet"},
-      {"n": "Takes a correction in one breath", "s": "try", "p": "ea15bdc63, live 24 December. Tested with a stand in model only"},
-      {"n": "Never talks about itself", "s": "doing", "p": "The app half is live, ea15bdc63. The server half is built and not merged"},
+      {"n": "Takes a correction in one breath", "s": "try", "p": "App ea15bdc63 and server 9d2fe168, both live 24 December. No real talk yet"},
+      {"n": "Never talks about itself", "s": "try", "p": "App ea15bdc63 and server 9d2fe168, both live 24 December. No real talk yet"},
       {"n": "Never puts words in your mouth", "s": "try", "p": "ea15bdc63 and 2f28ef31a, live 24 December. Tested with a stand in model only"},
       {"n": "ElevenLabs paid plan", "s": "open", "p": "Its monthly limit now covers speaking and hearing"},
       {"n": "Ten good ordinary minutes, with you", "s": "open", "p": "Your talk is the proof, no test can stand in for it"}
@@ -84,7 +84,7 @@
       {"n": "Rest screen offers Skip and shows the results", "s": "open", "p": "Read against the work of 24 December, nothing covers it yet"},
       {"n": "Results lead with what moved", "s": "open", "p": "Read against the work of 24 December, nothing covers it yet"}
     ]},
-    {"name": "KPI tracking", "status": "partial", "alpha": true, "since": "2026-12-24", "next": "You press Core journey, 28 days. The baseline comes after 4 January", "who": "team", "items": [
+    {"name": "KPI tracking", "status": "partial", "alpha": true, "since": "2026-12-24", "next": "You press Core journey, 28 days, on the support page", "who": "owner", "items": [
       {"n": "Plan reviewed against the code", "s": "done", "p": "Counted done 13 December"},
       {"n": "Old figures corrected", "s": "done", "p": "Counted done 13 December"},
       {"n": "Plan and scoring rubric", "s": "done", "p": "Counted done 13 December"},
@@ -94,15 +94,20 @@
       {"n": "Core journey defined and counted", "s": "done", "p": "Server 1dd122fc, 24 December"},
       {"n": "The app sends each step", "s": "done", "p": "d1d5e3d56, live 24 December, held by the actcount test"},
       {"n": "KPI register on trunk", "s": "done", "p": "MOB d1d5e3d56, 24 December"},
-      {"n": "Totals page, last 28 days", "s": "try", "p": "Server 1dd122fc, on the support page. Nobody has opened it yet"},
+      {"n": "Totals page, last 28 days", "s": "try", "p": "Server 1dd122fc, on the support page. Nobody has opened it yet"}
+    ]},
+    {"name": "KPI for the beta", "status": "held", "next": "After the alpha opens on 4 January", "who": "team", "items": [
+      {"n": "A safety count", "s": "open", "p": "Not built on purpose. A mark like that could point to a person"},
       {"n": "A first baseline", "s": "open", "p": "Needs two weeks of real use after 4 January"}
     ]},
-    {"name": "Faults the Avatar review found", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Fix the blank quiz answers and the guessed body place first", "who": "team", "items": [
-      {"n": "Blank quiz answers never name an archetype", "s": "open", "p": "Small. Blanks and ties come out as Warrior then Sage, and CQ says it as fact"},
+    {"name": "Faults the Avatar review found", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Fix the two tabs, then the tied quiz answers", "who": "team", "items": [
+      {"n": "Two tabs join days, points and plans", "s": "open", "p": "Medium. A second tab wipes them and says saved. Stories are on the must fix card"},
+      {"n": "Tied or blank answers never name an archetype", "s": "open", "p": "Small. Ties and blanks come out as Warrior then Sage, and CQ says it as fact"},
       {"n": "No body place goes to the AI unless you named it", "s": "open", "p": "Small. A place CQ guessed is still sent. The fix sits on a side copy"},
-      {"n": "A no to a release keeps nothing", "s": "open", "p": "Small. It still writes a thread today"},
-      {"n": "A suggested challenge gives its reason", "s": "open", "p": "Small. It is the first three of one list, the same for everyone"},
-      {"n": "The setup ring reads your saved record", "s": "open", "p": "Small. It forgets on a reload. After the Story page setup is live"}
+      {"n": "A no to a release keeps nothing", "s": "open", "p": "Small. It still writes a thread today. The talk fixes it waited for are merged"},
+      {"n": "A suggested challenge gives its reason", "s": "open", "p": "Small. It is the first three of one list. It will say You could start with, not Suggested"},
+      {"n": "The setup ring reads your saved record", "s": "open", "p": "Small. It forgets on a reload. After the Story page setup is live"},
+      {"n": "The four Quick Release tests run again", "s": "done", "p": "47f4d1cdd, all four green 24 December"}
     ]},
     {"name": "CQ, the approved design", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Finish the ones being built, then you try the ten live ones", "who": "team", "items": [
       {"n": "Your notes are true, two people never mix", "s": "try", "p": "d90480ff9"},
@@ -121,19 +126,19 @@
       {"n": "The model spots a story, kept on your yes", "s": "try", "p": "53fb3e609 and server 0cd9f1c8. Tested with a stand in model only"},
       {"n": "One picture of you that all of CQ reads", "s": "open", "p": "Designed 24 December. Told, counted and guessed are kept apart"}
     ]},
-    {"name": "Threads and the pluck", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Put the pluck live, then the thread mark", "who": "team", "items": [
+    {"name": "Threads and the pluck", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Say yes to publishing the pluck", "who": "owner", "items": [
       {"n": "Picks up where you left off", "s": "try", "p": "86050aebf"},
       {"n": "One thread for each story", "s": "try", "p": "67d6fdc32"},
       {"n": "A no is kept, the offer does not come back", "s": "try", "p": "a4335aaf1, live. Held by the threads test"},
       {"n": "Two stories about one person both stay", "s": "try", "p": "a4335aaf1, live. Held by the threads test"},
       {"n": "A no to one thread leaves the others open", "s": "try", "p": "a4335aaf1, live. Held by the threads test"},
       {"n": "A thread is kept only once you answer CQ", "s": "try", "p": "d6e2cbf48 and 763374e0b, live by the green publish of 24da1476c"},
-      {"n": "The pluck, asks about it in your own words", "s": "doing", "p": "Built on a side copy, in tests. Server half d2b2c389 is live"},
+      {"n": "The pluck, asks about it in your own words", "s": "doing", "p": "Built and tested on a side copy, not published. It goes out on your yes"},
       {"n": "Hands your story back, then goes quiet", "s": "open", "p": "Fifth step of the SeaQ plan"},
       {"n": "Offers a release once, after a real yes", "s": "try", "p": "dd31c7ed4, live. The receipt names its story"},
       {"n": "The thread mark, top right of every page", "s": "open", "p": "Asked of the design thread again 24 December, no answer yet"},
-      {"n": "Stories named in your words, not as flaws", "s": "doing", "p": "On a side copy, in tests"},
-      {"n": "A saved talk of two turns can be released", "s": "doing", "p": "Fault found 24 December, fixed on a side copy"}
+      {"n": "Stories named in your words, not as flaws", "s": "try", "p": "3e32af5e7, live by the green publish of fee6e0390"},
+      {"n": "A saved talk of two turns can be released", "s": "try", "p": "3b599f458, live by the green publish of fee6e0390"}
     ]},
     {"name": "Insight and the Avatar page", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Put the daily words live, then the seven lights", "who": "team", "items": [
       {"n": "Today is written from your whole record", "s": "doing", "p": "You said yes for the alpha, privacy to be looked at again. Server half ba31e545"},
@@ -145,10 +150,10 @@
       {"n": "Left side, seven lights, Crown to Root", "s": "open"},
       {"n": "Named tabs with the liquid look", "s": "open"}
     ]},
-    {"name": "CQ reply model", "status": "partial", "alpha": true, "since": "2026-12-24", "next": "Run the real exam again when the machine is free", "who": "team", "items": [
+    {"name": "CQ reply model", "status": "partial", "alpha": true, "since": "2026-12-24", "next": "You have a real talk on the new model", "who": "owner", "items": [
       {"n": "The server can run the newer model", "s": "done", "p": "Server 4ed47f9e"},
       {"n": "You switched it on in both places", "s": "done", "p": "The live server and its deploy both name the new model, 24 December"},
-      {"n": "Exam taken on the new model", "s": "open", "p": "You approved one real run. It could not start on a busy machine, 0 of 58 calls made"},
+      {"n": "Exam taken on the new model", "s": "done", "p": "24 December, 17 of 24, 50 calls, 2.8 seconds from end of sentence to heard answer on the build machine. Plain asks 26 of 34"},
       {"n": "A good real talk on the new model", "s": "open"}
     ]},
     {"name": "Pages and look", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Put the Body page live, then send the icon sheet", "who": "design", "items": [
@@ -178,6 +183,42 @@
       {"n": "The server list closed", "s": "open", "p": "The list is kept with the team"},
       {"n": "Keys and the build line checked", "s": "open"},
       {"n": "Alpha terms, no copying or sharing", "s": "open"}
+    ]},
+    {"name": "Avatar and quests, the new design", "status": "building", "next": "Put the app that keeps saved parts it does not know live, alone", "who": "team", "since": "2026-12-24", "items": [
+      {"n": "Gate 0, the handshake checked", "s": "done", "p": "24 December, by reading the code. 97 rows"},
+      {"n": "Gate 0, second and third review passes", "s": "done", "p": "24 December, code read, small scripts run"},
+      {"n": "Gate 0, the package and the one page for you", "s": "done", "p": "docs/design/avatar/gate0, TEAM-THOUGHTS.md first"},
+      {"n": "Your five answers and your go are written down", "s": "done", "p": "24 December, word for word in DECISIONS.md"},
+      {"n": "Step 1, saved parts it does not know are kept", "s": "doing", "p": "Goes out first and alone, before any quest code"},
+      {"n": "Step 2, a quest starts, pauses and ends on a yes", "s": "open", "p": "Kept with the practices. No saved record is written yet"},
+      {"n": "Step 3, a main two read from the quiz", "s": "open", "p": "A tie names nobody"},
+      {"n": "Step 4, sample quests behind one switch", "s": "open", "p": "On for now, so you can check the wiring live"},
+      {"n": "Step 5, the quest tests run without a screen", "s": "open", "p": "Each one shown failing first"},
+      {"n": "Every connection proven, with a wiring table", "s": "open", "p": "Each join is read from its far side by a test"},
+      {"n": "Sample quest text gone before 4 January", "s": "open", "p": "Hidden or replaced. Must be done before the alpha opens"}
+    ]},
+    {"name": "First session and onboarding", "status": "building", "since": "2026-12-24", "next": "Walk every screen as a new person, then design the first session", "who": "team", "items": [
+      {"n": "Every screen walked as a new person", "s": "doing"},
+      {"n": "The first session designed", "s": "open", "p": "What a person does first, the whole core loop once"},
+      {"n": "The first three achievements", "s": "open"},
+      {"n": "The signal test in Avatar onboarding", "s": "open", "p": "You asked for it back on 24 December"},
+      {"n": "The observer test in Avatar onboarding", "s": "open", "p": "You asked for it back on 24 December"},
+      {"n": "Missing systems built", "s": "open", "p": "The list comes out of the walk"}
+    ]},
+    {"name": "Avatar and quests, what people will see", "status": "held", "next": "After the alpha opens, once the logic is wired and proven", "who": "team", "items": [
+      {"n": "Gate 1, the record keeps quests and archetypes", "s": "open", "p": "Large. Out in two steps, so going back loses nothing"},
+      {"n": "Gate 1, releases, practice and life read as one", "s": "open", "p": "Large. One reader over the lists we have"},
+      {"n": "Gate 1, two devices never lose a day", "s": "open", "p": "Medium. Before the second device switch goes on"},
+      {"n": "Gate 2, a page for all twelve archetypes", "s": "open", "p": "Medium. CQ suggests with a reason, you decide"},
+      {"n": "Gate 2, twelve starter kits written", "s": "open", "p": "Large. Three first, then nine"},
+      {"n": "Gate 2, setup and SeaQ in the first visit", "s": "open", "p": "Large. Knows skipped from not answered"},
+      {"n": "Gate 3, one quest from start to finish", "s": "open", "p": "Large. Changes only on your yes"},
+      {"n": "Gate 3, CQ recommends a quest and says why", "s": "open", "p": "Large. After the hand written quest works"},
+      {"n": "Gate 4, achievements for each archetype", "s": "open", "p": "Medium. On the one engine we have"},
+      {"n": "Gate 4, asks if it showed up in your life", "s": "open", "p": "Medium. Finished is not the same as lived"},
+      {"n": "Gate 4, art that changes with you", "s": "open", "p": "Large. No art exists for the archetypes"},
+      {"n": "Gate 4, Summary moves into the Avatar page", "s": "open", "p": "Large, and last. Every old door still works"},
+      {"n": "Gate 5, the full check, then you walk it", "s": "open", "p": "Large. The 22 tests in your handshake"}
     ]},
     {"name": "CQ listening and talk, the base", "status": "building", "alpha": true, "since": "2026-12-22", "next": "Finish the baseline, then time a reply on a real phone", "who": "team", "items": [
       {"n": "Knows when it is ready, and retries", "s": "done", "p": "Counted done 18 December"},
@@ -234,25 +275,6 @@
       {"n": "Snow is the default", "s": "done", "p": "snowonly test"},
       {"n": "Saved choices land on Snow", "s": "done", "p": "snowonly test"},
       {"n": "A dark twin of Snow", "s": "open"}
-    ]},
-    {"name": "Avatar and quests, the new design", "status": "held", "next": "Say what a level is, then when a quest shows up, then if all twelve open", "who": "owner", "items": [
-      {"n": "Gate 0, the handshake checked", "s": "done", "p": "24 December, a team review from reading the code, not from running the tests. 97 rows"},
-      {"n": "Yours 1, a level is chosen or earned", "s": "open", "p": "The handshake says chosen. Today it is earned by days kept"},
-      {"n": "Yours 2, when a quest shows up", "s": "open", "p": "CQ sees a pattern, or you earn a mark, or both. You said each on 24 December"},
-      {"n": "Yours 3, all twelve archetypes open again", "s": "open", "p": "You hid that page on 18 November"},
-      {"n": "Gate 1, the record keeps quests and archetypes", "s": "open", "p": "Large. Goes out in two steps, so going back loses nothing"},
-      {"n": "Gate 1, releases, practice and life read as one", "s": "open", "p": "Large. One reader over the lists we have, no second list"},
-      {"n": "Gate 1, two devices never lose a day", "s": "open", "p": "Medium. Needed before the second device switch goes on"},
-      {"n": "Gate 2, a page for all twelve archetypes", "s": "open", "p": "Medium. CQ suggests with a reason, you say yes or no"},
-      {"n": "Gate 2, twelve starter kits written", "s": "open", "p": "Large. Three first, then nine. No practices or challenges are written yet"},
-      {"n": "Gate 2, setup and SeaQ in the first visit", "s": "open", "p": "Large. Knows skipped from not answered, and you meet SeaQ in the quiz"},
-      {"n": "Gate 3, one quest from start to finish", "s": "open", "p": "Large. Its screen, its level, and changes only on your yes"},
-      {"n": "Gate 3, CQ recommends a quest and says why", "s": "open", "p": "Large. After the hand written quest works"},
-      {"n": "Gate 4, achievements for each archetype", "s": "open", "p": "Medium. On the one achievement engine we have"},
-      {"n": "Gate 4, asks if it showed up in your life", "s": "open", "p": "Medium. Finished is not the same as lived"},
-      {"n": "Gate 4, art that changes with you", "s": "open", "p": "Large. No art exists for the archetypes"},
-      {"n": "Gate 4, Summary moves into the Avatar page", "s": "open", "p": "Large, and last. Every old door still works"},
-      {"n": "Gate 5, the full check, then you walk it", "s": "open", "p": "Large. The 22 tests in your handshake"}
     ]},
     {"name": "Promised for after the alpha opens", "status": "held", "next": "Pick the first three once the alpha is open", "who": "team", "items": [
       {"n": "Names a pattern as a question", "s": "open", "p": "The finder is built, nothing calls it"},
