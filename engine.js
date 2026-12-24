@@ -52669,10 +52669,15 @@ function lucTaken(text,prev,turns){
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{lucRead:lucRead,lucFeel:lucFeel,lucHold:lucHold,lucLine:lucLine,lucLast:lucLast,lucAim:lucAim,lucDoubt:lucDoubt,lucDoubtAnswer:lucDoubtAnswer,lucTaken:lucTaken,lucForget:lucForget,lucHeard:lucHeard,lucDenied:lucDenied,LUC_LAYER:LUC_LAYER});
 /* ============================================================
    CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
-   Only what the quick release needs: the three run sizes, and reading a
+   Only what the quick release needs: the run sizes, and reading a
    number a person said. No browser. hostfree.py holds it.
    ============================================================ */
-var CQ_SIZES=[25,50,100];
+/* THE RUN SIZES, 24 December, his words: "20 is the minimum, 100 is the maximum",
+   replacing 25, 50 and 100. The 10 he named with them is the free tier's ten new
+   patterns a week (engine/plan.js), not a size, so every plan has every size. The
+   one list: REL_DOSES (ui/release.js) is this array, because the page, the run and
+   CQ each kept their own copy and a change to one left the others refusing it. */
+var CQ_SIZES=[20,40,60,80,100];
 var CQ_ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
 var CQ_TENS=['twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
 var CQ_NUMRX='(?:\\d{1,4}|(?:(?:a|one|two|three) )?(?:hundred|thousand)|(?:'+CQ_TENS.join('|')+')(?: (?:'+CQ_ONES.slice(1,10).join('|')+'))?|(?:'+CQ_ONES.join('|')+'))';
