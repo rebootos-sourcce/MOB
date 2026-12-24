@@ -584,7 +584,7 @@ function srcPlaceTell(text,turns,asked,last){
  var ids=ims.filter(function(im){return im.band===top.band;}).map(function(im){return im.node;}).filter(function(n,i,all){return all.indexOf(n)===i;}).slice(0,3);
  var line='I think it sits in your '+w+'. '+(srcTellHis(last,top.fetter)?'You are carrying '+storyFeelNoun(top.fetter)+' there. ':'')+'Does that fit?';
  SRC_TOLD_LINES[line]=1;
- /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
+ /* ids are the patterns at that place, never said, so a release offered on a yes is of those and no others */
  return {seat:B2K[top.band], w:w, line:line, ids:ids};}
 /* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
 function srcPlaceAgreed(answer){
