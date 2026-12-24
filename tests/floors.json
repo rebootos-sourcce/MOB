@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 24 December: cqatmosphere 171, a new gate, tests/cqatmosphere.js, owner ruling (the atmosphere of the person's CQ behind CQ on Story and Journal, at the very background). Read off a green run. Red on the commit before: 168 of 171 fail. Retargeted, floors unchanged, each marked CHANGED 24 December: storycq B2 and B20 read the white with the atmosphere canvas hidden, journal3 J6 wants the Journal column clear over the white panel.",
     "Raised 24 December: hubreads 55 to 56. Clients has no tab while Practitioner mode is off, so CQ says it is off and where the switch is, and opens nothing. Red on 34a607748: it opened the page.",
     "Added 24 December: hubloop 30, a new gate, tests/hubloop.js (CQ design T4): I'm done, save this, remember that and keep that ask Keep this?, a yes keeps one entry, a no none, a refused save is said and the next yes writes one. Red on 5fedbfb7e: none is asked. hubintent 823 to 847 and cqexam 23 to 27 (19 of the 34 plain asks). Read off green runs.",
     "Raised 24 December: personbrief 57 to 85 (CQ design D3, T6): the notes in three labelled groups, a guess asked and never stated, and a reading turned down that stays out through the next turn, a reload, a commit and a profile switch. Read off a green run.",
@@ -416,6 +417,7 @@
     "bodyrail": 267,
     "bodyglow": 101,
     "storycq": 119,
+    "cqatmosphere": 171,
     "journal3": 84,
     "journalmarks": 66,
     "storydelete": 40,

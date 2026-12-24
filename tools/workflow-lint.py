@@ -390,6 +390,8 @@ BROWSER = {
 # December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as navpour.
     'storycq':       ('node tests/storycq.js', 20),
+    # the person's atmosphere behind CQ on Story and Journal, 24 December (tests/cqatmosphere.js).
+    'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
 # One coherence formula on every surface, 20 December (tests/cqunified.js).
 # Real Chromium, in deploy.yml's gates-browser matrix, same R2 rule as navpour.
 # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js).
