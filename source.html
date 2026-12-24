@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5349 7598bc158 2026-12-22 21:56"><head><meta charset="utf-8">
+<html lang="en" data-build="v5351 72756a5c2 2026-12-24 10:38"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -99063,7 +99063,10 @@ function stMic(){
  ST_REC.onstart=function(){srcRecognitionEvent(rec,'recognitionStart');};
  ST_REC.onaudiostart=function(){srcRecognitionEvent(rec,'audioCaptureStart');
   /* the hold stHush could not apply while permission was still being asked */
-  if(rec!==ST_REC)return; ST_REC_AUDIO=true; if(ST_HUSH&&ST_REC_ON)stHushStop();};
+  if(rec!==ST_REC)return; ST_REC_AUDIO=true;
+  /* he is talking with CQ and the microphone is really on: the moment the
+     cleaned sound may be opened (ui/talkover.js) */
+  stOverOpen(rec); if(ST_HUSH&&ST_REC_ON&&!ST_OVER.on)stHushStop();};
  ST_REC.onsoundstart=function(){if(rec===ST_REC&&!ST_HUSH)ST_MIC_HEARD=true;};
  ST_REC.onspeechstart=function(){if(rec===ST_REC){if(!ST_HUSH)ST_MIC_HEARD=true;speechEndEvent=null;if(!SRC_SPEECH_AT){SRC_SPEECH_AT=performance.now();SRC_SPEECH_MS=0;}}};
  ST_REC.onspeechend=function(){if(rec===ST_REC&&!ST_HUSH){speechEndEvent=performance.now();if(SRC_SPEECH_AT)SRC_SPEECH_MS=speechEndEvent-SRC_SPEECH_AT;}};
@@ -99107,7 +99110,11 @@ function stMic(){
      the turn just made turned out to be a quiet or safety turn. */
   srcTimingMark('transcriptFinal',timing); var nod=srcNodSay(v,timing); srcTurnCommit(v,timing); srcNodAfter(nod); stRenderKeep();};
  ST_REC.onresult=function(e){var fin='',live='',liveIdx=[],late='';
-  if(rec!==ST_REC||ST_HUSH)return;
+  if(rec!==ST_REC)return;
+  /* 24 December: heard under a line, held until his voice cuts it or it ends
+     (ui/talkover.js); with nothing armed there it is dropped, as before */
+  if(ST_HUSH){stOverHeld(e);return;}
+  stOverProof(e);
   ST_MIC_HEARD=true;
   var hidAt=maskedRuns(ST_TEXT).length;
   for(var i=e.resultIndex;i<e.results.length;i++){
@@ -99183,8 +99190,10 @@ function stMic(){
  ST_REC.onend=function(){ if(rec!==ST_REC)return; speechEndEvent=null;
   var open=ST_WANT_LISTEN&&!ST_HUSH?String(ST_LIVE||'').trim():'';
   var openStray=ST_LIVE_IDX.length>0&&ST_LIVE_IDX.every(function(x){return ST_REC_EARLY[x[0]]!=null;});
-  ST_LIVE=''; ST_REC_ON=false; clearTimeout(ST_EARLY_T);
-  if(ST_WANT_LISTEN&&ST_HUSH){ stRender(); return; }
+  ST_LIVE=''; ST_REC_ON=false; ST_OVER.pausing=null; clearTimeout(ST_EARLY_T);
+  /* a line he may talk over keeps the recogniser on: Chrome ends it by itself
+     after a few quiet seconds, inside any long line */
+  if(ST_WANT_LISTEN&&ST_HUSH){ if(ST_OVER.on)try{ stMicGo(); }catch(err){ ST_OVER.on=false; } stRender(); return; }
   if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm();
    if(open){ carry=open; carryStray=openStray; ST_LIVE=open; ST_EARLY_T=setTimeout(early,ST_EARLY_MS+ST_EARLY_OPEN_MS); }
    stRender(); return; }catch(err){} }
@@ -99196,7 +99205,10 @@ function stMic(){
      follows it either way; restarting there, not here, keeps one path. */
   if(code==='no-speech')return;
   /* aborted while Source AI speaks is the pause itself, not a failure */
-  if(code==='aborted'&&ST_HUSH)return;
+  if(code==='aborted'&&(ST_HUSH||ST_OVER.pausing===rec))return;
+  /* the cleaned sound failed, not the microphone: the end that follows starts
+     it the plain way, and a real failure is said by that one */
+  if(ST_OVER.fed===rec&&code!=='aborted'){ stOverClose(); ST_OVER.off=true; return; }
   ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE=''; stMicSilentDisarm();
   /* the recording failed, so its own failure line must not land on top of
      the one this error already wrote (measured 3 November: "could not
@@ -100071,7 +100083,7 @@ function stSrcSpeak(line,o){
   }
   srcApplyPeerCadence(a,peerTicket,text,o);
   SRC_VOICE.el=a; SRC_VOICE.url=url; SRC_VOICE.playingHistory=historyGrant;SRC_VOICE.dispose=media?media.close:null;
-  SRC_VOICE.playingPeer=o.force?null:peerTicket;
+  SRC_VOICE.playingPeer=o.force?null:peerTicket; SRC_VOICE.force=!!o.force||stSafe();
   /* Source's face follows this element, the one voice, and no other: it
      speaks while this plays and holds its reading until this ends
      (ui/srcface.js). Handed before play(), so its first playing event is
@@ -100298,7 +100310,7 @@ function stRenderKeep(){
  var t=kept&&document.getElementById('sttext');
  if(t){ t.focus(); var n=t.value.length;
   try{ if(kept[2])t.setSelectionRange(n,n); else t.setSelectionRange(kept[0],kept[1]); }catch(e){} }}
-function stMicGo(){ ST_REC_DONE={};ST_REC_EARLY={};ST_LIVE_IDX=[];clearTimeout(ST_EARLY_T);ST_REC_AUDIO=false;srcRecognitionRequest(ST_REC);try{ST_REC.start();}catch(e){ST_REC_TIMING=null;throw e;}ST_REC_ON=true;srcTimingMark('listeningReady'); }
+function stMicGo(){ ST_REC_DONE={};ST_REC_EARLY={};ST_LIVE_IDX=[];clearTimeout(ST_EARLY_T);ST_REC_AUDIO=false;srcRecognitionRequest(ST_REC);try{stOverStart(ST_REC);}catch(e){ST_REC_TIMING=null;throw e;}ST_REC_ON=true;srcTimingMark('listeningReady'); }
 /* WHAT THE RECOGNISER MAY HAND IN AS A TURN, see srcNoise and srcEcho in
    engine/evidence.js for the rule and why. The door to help is asked first
    and is never refused. The echo is only asked inside SRC_ECHO_MS of the
@@ -100323,7 +100335,12 @@ function srcMicDoor(v){
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
-  if(ST_HUSH)return; ST_HUSH=true; ST_LIVE=''; clearTimeout(ST_EARLY_T); clearTimeout(ST_HEARD_T);
+  /* a line he may talk over leaves the recogniser on (ui/talkover.js); one
+     that follows it in the same hold and may not, the safety line, stops it */
+  var was=ST_OVER.on, held=ST_HUSH; ST_HUSH=true;
+  var over=stOverArm();
+  if(held){ if(was&&!over&&ST_REC_ON)stHushStop(); return; }
+  ST_LIVE=''; clearTimeout(ST_EARLY_T); clearTimeout(ST_HEARD_T);
   /* THE MICROPHONE IS OFF FOR THE LENGTH OF HER LINE AND THE TAIL AFTER IT
      (SRC_TAIL_MS), and until 20 December nothing said so: measured, a
      sentence begun in that window was dropped while the page looked as if it
@@ -100332,7 +100349,7 @@ function stHush(on){
      down when the hold lifts, only if it is still the line on screen. Not
      under the safety door, which says its one line and nothing beside it. */
   /* 21 December, owner: the text box at the bottom is gone. The hold is still on, the pill's own state is the design thread's, and nothing is written to the status bar for it. */
-  if(ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
+  if(!over&&ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;
  /* the line is over; the hold stays on for SRC_TAIL_MS more, see there */
@@ -100346,6 +100363,7 @@ function stHushLift(){
  if(!ST_HUSH)return;
  ST_HUSH=false;
  {var he=document.getElementById('status'); if(he&&he.textContent===ST_HUSH_SAY)status('');}
+ if(stOverLift())return;
  if(!ST_WANT_LISTEN||!ST_REC||ST_REC_ON)return;
  try{ stMicGo(); stRender(); }
  catch(err){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender();
@@ -100355,6 +100373,213 @@ function stHushLift(){
   status('Recording stopped after SeaQ spoke. Press Chat to start it again.','fail'); }}
 
 try{window.__at&&window.__at('ui/storyui.js');}catch(e){}
+/* ============================================================
+   TALKING OVER CQ, 24 December (the hub design, D6; matrix row T1).
+
+   His talk on 22 December: he started talking 19 times and five of them fell
+   while CQ was speaking, when stHush (ui/storyui.js) had the recogniser
+   aborted. CQ never stopped for him and the words were gone. A page can only
+   keep listening through its own voice if something takes that voice out of
+   the sound first, and the browser's recogniser on its own takes nothing out.
+
+   So, once he is already talking with CQ, this opens the microphone itself
+   with the browser's echo removal, hands THAT sound to the recogniser
+   (start(track)), and measures it. While a line plays the recogniser stays
+   on and what it hears is held, not filed. About a quarter second of his
+   voice cuts the line and the held words go through the same door every
+   result goes through (srcMicDoor, the echo filter included). A line nobody
+   talks over ends the way it always did.
+
+   IT IS ALLOWED ONLY WHERE THE RECOGNISER TAKES THE CLEANED SOUND. With an
+   ordinary recogniser beside a cleaned meter, a loudspeaker would put CQ's
+   words into his turn. Where any piece is missing (a phone, Safari, an older
+   browser, no permission yet, no echo removal on that microphone, a safety
+   line) nothing here runs and stHush does exactly what it did.
+
+   NO NEW PROMPT AND NOTHING KEPT. It opens only when the microphone already
+   reads granted, after the recogniser has reported audio, and closes when
+   Talk stops. The sound goes to the browser's own recogniser, where it went
+   before, and to one number, its loudness.
+   ============================================================ */
+/* step: how often loudness is read. voice: how much of his voice cuts a line,
+   counted from its first sound. need: how much of that has to be loud, so two
+   knocks a fifth of a second apart are not a voice. The sound reaches the page
+   50 to 100 ms after he makes it, so 160 here is the quarter second he hears. gap: the longest quiet
+   inside it, the stop in the middle of a word. learn: how much of CQ's own
+   sound is listened to before anything may cut it. min: the quietest a voice
+   may be. proof: how long a cut waits for words. deaf: how much voice the
+   cleaned sound may carry with no words back before it is given up. */
+var OVER={step:20,voice:160,need:110,gap:120,learn:1000,min:0.012,proof:5000,deaf:3000};
+var ST_OVER={stream:null,track:null,ctx:null,an:null,buf:null,t:0,last:0,seq:0,opening:false,
+ on:false,off:false,strikes:0,fed:null,pausing:null,held:null,heldAt:-1,cutAt:0,deaf:0,d:null};
+
+/* THE DETECTOR, numbers in and a yes out, so a gate can run ten minutes of it
+   without waiting ten minutes. echo is the loudest CQ has come back through
+   the microphone: it is measured, never assumed, because echo removal leaves
+   more behind on some laptops than others. A voice has to be twice that. So
+   where echo removal fails outright the bar rises past his voice and CQ is
+   simply not interrupted, which is today's behaviour, and never the reverse.
+   A level counts as echo only 400 ms after it was heard and only when it did
+   not turn into a cut: counted at once, the first quiet sound of his own
+   sentence raised the bar over the rest of it. */
+function overNew(){return {floor:0.002,echo:0,learnt:0,pend:0,pendMs:0,run:0,loud:0,quiet:0};}
+function overBar(d){return Math.max(OVER.min,d.floor*3,d.echo*2);}
+function overStep(d,lvl,dt,line,sounding){
+ if(!line){
+  /* the room, read only while CQ is quiet: falls fast, climbs slowly */
+  d.floor=lvl<d.floor?d.floor+(lvl-d.floor)*0.2:Math.min(0.03,d.floor*(1+0.0001*dt)+0.0000001*dt);
+  /* pend goes too: left over from a line he cut, it was his own voice, and
+     the next line learnt it as echo and could not be cut */
+  d.run=d.loud=d.quiet=d.pend=d.pendMs=0; return false;}
+ if(sounding&&d.learnt<OVER.learn){d.learnt+=dt; d.echo=Math.max(d.echo,lvl); return false;}
+ if(sounding)d.echo*=Math.pow(0.5,dt/20000);
+ if(lvl>overBar(d)){ d.run+=dt+d.quiet; d.loud+=dt; d.quiet=0; }
+ else if(d.run){ d.quiet+=dt; if(d.quiet>OVER.gap)d.run=d.loud=d.quiet=0; }
+ if(d.run>=OVER.voice&&d.loud>=OVER.need)return true;
+ if(sounding){ d.pend=Math.max(d.pend,lvl); d.pendMs+=dt;
+  if(d.pendMs>=400&&!d.run){d.echo=Math.max(d.echo,d.pend); d.pend=0; d.pendMs=0;} }
+ return false;}
+
+/* A phone gives the microphone to one listener at a time: on Android and on
+   an iPhone opening it here is what would make the recogniser deaf. Chromium
+   names itself through userAgentData and Safari has none, so no guess is made
+   from a user agent string. */
+function overHost(){
+ var u=typeof navigator!=='undefined'&&navigator.userAgentData, m=typeof navigator!=='undefined'&&navigator.mediaDevices;
+ return !!(u&&!u.mobile&&u.platform!=='Android'&&m&&m.getUserMedia&&window.AudioContext&&navigator.permissions&&navigator.permissions.query);}
+/* Whether start() takes a track, asked of a recogniser already running, where
+   the question cannot start anything: a browser that takes one refuses this
+   object as the wrong type, and one that does not says it is already on. */
+function overTakes(rec){ try{ rec.start({}); }catch(e){ return e instanceof TypeError; } return false; }
+function stOverOpen(rec){
+ var o=ST_OVER; if(o.off||o.stream||o.opening||!overHost())return;
+ if(!overTakes(rec)){o.off=true; return;}
+ var seq=++o.seq, got=null; o.opening=true;
+ var drop=function(){ if(got)got.getTracks().forEach(function(t){t.stop();}); if(seq===o.seq){o.opening=false; o.off=true;} };
+ Promise.resolve(navigator.permissions.query({name:'microphone'})).then(function(st){
+  /* not granted is not a failure: it is asked again at the next recording */
+  if(seq!==o.seq)return; if(!st||st.state!=='granted'){o.opening=false; return;}
+  return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false}}).then(function(s){
+   got=s; var tr=s.getAudioTracks()[0], set=tr&&tr.getSettings?tr.getSettings():{};
+   if(seq!==o.seq||!ST_LISTEN){ s.getTracks().forEach(function(t){t.stop();}); if(seq===o.seq)o.opening=false; return; }
+   if(!tr||!set.echoCancellation){drop(); return;}
+   var C=new AudioContext(), an=C.createAnalyser(); an.fftSize=16384; C.createMediaStreamSource(s).connect(an);
+   if(C.state!=='running')C.resume().catch(function(){});
+   o.stream=s; o.track=tr; o.ctx=C; o.an=an; o.buf=new Float32Array(an.fftSize); o.d=overNew(); o.deaf=0; o.opening=false;
+   /* unplugged, or taken by something else: back to the plain recogniser */
+   tr.onended=tr.onmute=function(){ if(o.track===tr)stOverOff(); };
+   o.last=performance.now(); o.t=setInterval(stOverTick,OVER.step);
+   /* the greeting is usually already playing by now */
+   if(ST_HUSH&&SRC_VOICE.el)stHush(true);
+  });}).catch(drop);}
+function stOverClose(){
+ var o=ST_OVER; o.seq++; clearInterval(o.t); o.t=0; o.opening=false; o.on=false; o.held=null; o.heldAt=-1; o.cutAt=0;
+ if(o.track)o.track.onended=o.track.onmute=null;
+ if(o.stream)o.stream.getTracks().forEach(function(t){t.stop();});
+ if(o.ctx)o.ctx.close().catch(function(){});
+ o.stream=o.track=o.ctx=o.an=null; o.fed=null;}
+/* Given up for this visit, and the recogniser that was on the cleaned sound is
+   ended so its own end starts it again the plain way. */
+function stOverOff(){
+ var fed=ST_OVER.fed&&ST_OVER.fed===ST_REC&&ST_REC_ON; stOverClose(); ST_OVER.off=true; if(fed)stOverPause();}
+/* An end this page asked for, so the 'aborted' that comes with it is not read
+   as the recording failing (ST_REC.onerror). */
+function stOverPause(){ ST_OVER.pausing=ST_REC; stHushStop(); }
+/* stMicGo's own start: with the cleaned sound when there is some */
+function stOverStart(rec){
+ var o=ST_OVER, tr=o.track; o.fed=null; o.held=null; o.heldAt=-1;
+ if(tr&&tr.readyState==='live'){ try{ rec.start(tr); o.fed=rec; return; }catch(e){ stOverClose(); o.off=true; } }
+ rec.start();}
+
+/* Whether this line may be talked over. SRC_VOICE is the only voice it ever
+   looks at, so a release's narration or the audiobook, which have their own
+   elements, cannot be cut from here; and the safety line is never cut. */
+function stOverArm(){
+ var o=ST_OVER;
+ o.on=!!(!o.off&&o.track&&o.track.readyState==='live'&&SRC_VOICE.el&&!SRC_VOICE.force&&ST_REC&&ST_LISTEN&&ST_WANT_LISTEN&&!stSafe());
+ if(!o.on)return false;
+ o.held=null; o.heldAt=-1; o.cutAt=0;
+ /* a recogniser on the plain microphone hears the loudspeaker: it is ended,
+    and its end starts it on the cleaned sound (ST_REC.onend) */
+ if(ST_REC_ON){ if(o.fed!==ST_REC)stOverPause(); }
+ else try{ stMicGo(); }catch(e){ o.on=false; }
+ return o.on;}
+function stOverStrike(){ if(++ST_OVER.strikes>=2)stOverOff(); }
+function overMine(){ for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='me')return SRC_CHAT[i].t||''; return ''; }
+function overWords(rs,at){ var s=''; for(var i=Math.max(0,at);rs&&i<rs.length;i++)s+=' '+rs[i][0].transcript; return s.trim(); }
+/* WORDS HEARD UNDER A LINE ARE HELD, NOT FILED. If they are the line's own
+   words the echo removal is not working here, so the rest of this line is
+   played with the microphone off, as before, and a second time ends it for
+   the visit. */
+function stOverHeld(e){
+ var o=ST_OVER; if(!o.on)return;
+ o.held=e.results; o.heldAt=o.heldAt<0?e.resultIndex:Math.min(o.heldAt,e.resultIndex);
+ if(srcEcho(overWords(o.held,o.heldAt),SRC_VOICE.said,overMine())){
+  o.on=false; o.held=null; o.heldAt=-1; stOverPause(); stOverStrike(); }}
+/* a cut is proved by words that are not the line's own */
+function stOverProof(e){
+ var o=ST_OVER; o.deaf=0; if(!o.cutAt)return;
+ var w=overWords(e.results,e.resultIndex);
+ if(w&&!srcEcho(w,SRC_VOICE.said,overMine())){o.cutAt=0; o.strikes=0;} }
+function stOverFile(run){
+ var o=ST_OVER, rs=o.held, at=o.heldAt; o.on=false; o.held=null; o.heldAt=-1;
+ SRC_SPEECH_AT=performance.now()-run; SRC_SPEECH_MS=0; ST_MIC_HEARD=true;
+ if(rs&&at>=0&&ST_REC&&ST_REC.onresult)ST_REC.onresult({resultIndex:at,results:rs});}
+function stOverCut(run){
+ var o=ST_OVER; if(!o.on||!ST_LISTEN||!ST_WANT_LISTEN||SRC_VOICE.force||stSafe())return;
+ if(SRC_VOICE.el)srcVoiceCut();
+ /* the tail (SRC_TAIL_MS) waits for a room to go quiet; he is already
+    talking, so nothing waits */
+ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0; ST_HUSH=false;
+ o.cutAt=performance.now(); stOverFile(run);}
+/* EVERY 20 ms OF THE SOUND IS READ, HOWEVER LATE THE TIMER IS. The first cut
+   read one short window each time the timer came round, and a page busy
+   drawing brought it round late: his voice took 385 and 547 ms to cut a line
+   in tests/talkover.js. The analyser keeps the last third of a second, so a
+   late look reads all of what it missed. */
+function stOverTick(){
+ var o=ST_OVER, now=performance.now();
+ if(!ST_LISTEN||!o.an){stOverClose(); return;}
+ var line=ST_HUSH&&o.on, a=SRC_VOICE.el, step=OVER.step, hit=false, voiced=0, lvl;
+ var size=Math.round(o.ctx.sampleRate*step/1000), k=Math.min(Math.floor((now-o.last)/step),Math.floor(o.buf.length/size));
+ if(k<1)return;
+ /* what is left over is read next time; what the buffer lost is not */
+ o.last=Math.max(o.last+k*step,now-step);
+ if(!line&&(ST_HUSH||a||SRC_NOD.el))return;
+ /* the acknowledgement still finishing under a line is her voice too, and
+    cuts nothing */
+ if(line&&SRC_NOD.el&&!SRC_NOD.el.paused&&!SRC_NOD.el.ended)return;
+ /* sounding from the first sound and not from the request: a second of
+    loading would have been learnt as an echo of nothing */
+ var sounding=!!(a&&a._playedAt&&!a.paused);
+ o.an.getFloatTimeDomainData(o.buf);
+ for(;k>0&&!hit;k--){
+  var end=o.buf.length-(k-1)*size, s=0, i;
+  for(i=end-size;i<end;i++)s+=o.buf[i]*o.buf[i];
+  lvl=Math.sqrt(s/size);
+  hit=overStep(o.d,lvl,step,line,sounding);
+  if(!line&&lvl>overBar(o.d))voiced+=step;
+ }
+ if(hit){ var run=o.d.run; o.d.run=o.d.loud=o.d.quiet=0; stOverCut(run); return; }
+ if(line)return;
+ /* a cut that brought no words was not his voice: a door, a cough */
+ if(o.cutAt&&now-o.cutAt>OVER.proof){o.cutAt=0; stOverStrike(); return;}
+ /* the cleaned sound carries a voice and the recogniser says nothing: the two
+    do not work together here, and hearing him matters more than this does */
+ if(o.fed===ST_REC&&ST_REC_ON&&(o.deaf+=voiced)>OVER.deaf)stOverOff();}
+/* The line and its tail are over and nobody cut it. True when the recogniser
+   is to be left as it is. Words begun in the last moment of the line are kept;
+   words with no voice under them are not his, so that recording is ended and
+   its end starts a fresh one. */
+function stOverLift(){
+ var o=ST_OVER; if(!o.on)return false;
+ var run=o.d?o.d.run:0;
+ if(ST_REC_ON&&run>=100){stOverFile(run); return true;}
+ var dirty=o.heldAt>=0; o.on=false; o.held=null; o.heldAt=-1; SRC_SPEECH_AT=0;
+ if(ST_REC_ON&&dirty)stOverPause();
+ return ST_REC_ON;}
+
+try{window.__at&&window.__at('ui/talkover.js');}catch(e){}
 /* ============================================================
    THE FIRST SOUND IS LOCAL, 18 December. His ruling: Source AI must feel
    near instant, "as instantaneous as" a chat assistant, and on his own
@@ -153852,5 +154077,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011981312"></div>
+<div id="eof" hidden data-len="011995391"></div>
 </body></html>
