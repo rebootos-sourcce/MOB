@@ -924,6 +924,8 @@ jobs:
           - { gate: hubintent, timeout: 20, command: node tests/hubintent.js }
           # quests, 24 December, headless: a record holding quests a build does not know comes back byte for byte
           - { gate: quest, timeout: 20, command: node tests/quest.js }
+          # and the whole chain, one made up person from the questionnaire to a quest finished
+          - { gate: questwire, timeout: 20, command: node tests/questwire.js }
           # ADDED 22 December, registered after the CQ TDD found both unwired: the person brief in the model request (tests/personbrief.js, in gates-browser since 24 December), and Listen kept sounding with the screen off (tests/listenkeep.js, which cannot lock a real phone).
           # ADDED 22 December, CQ listening (tests/listening.js): old entries, asking, split sentences, echo, restarts, the silent mic.
           - { gate: listening, timeout: 20, command: node tests/listening.js }
