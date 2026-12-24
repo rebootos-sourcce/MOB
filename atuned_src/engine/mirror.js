@@ -76,7 +76,7 @@ function mirrorRead(p,o){
  T(function(){var f=String(p.name==null?'':p.name).trim().split(/[^\p{L}\p{M}'\u2019-]+/u)[0];
   if(f&&f.length>1&&f.length<=30&&!/@/.test(p.name)&&SRC_MODEL_NOT_NAMES.indexOf(String(p.name).trim().toLowerCase())<0)add('name','told',f);});
  T(function(){var s=spiritualOf(bornAsBirth(p)); if(!s)return;
-  if(s.sun)add('sky','computed','Born with the sun in '+s.sun+(s.sunEl?', a '+String(s.sunEl).toLowerCase()+' sign':'')+'.');
+  if(s.sun)add('sky','computed','Born with the sun in '+s.sun+(s.sunEl?', '+(/^[aeiou]/i.test(s.sunEl)?'an ':'a ')+String(s.sunEl).toLowerCase()+' sign':'')+'.');
   if(s.moon)add('sky','computed','Born with the moon in '+s.moon+'.');
   if(s.rising)add('sky','computed',s.rising+' was rising when they were born.');
   if(s.chinese)add('sky','computed','Their Chinese year is the '+(s.celem?s.celem+' ':'')+s.chinese+'.');
@@ -86,10 +86,10 @@ function mirrorRead(p,o){
   if(k.doms&&k.doms.length)add('domain','told','The part of life they lead from is '+k.doms.join(' and ')+'.');
   (k.arcs||[]).forEach(function(a,i){add('arch','told',(i?'Their second':'Their first')+' archetype is '+a+'.');});
   if(o.mask)add('mask','told','The mask they wear most is '+o.mask+'.');});
- T(function(){((p.practice&&p.practice.goals)||[]).forEach(function(g){if(g&&g.title&&g.status!=='archived')add('want','told',cut(g.title,200),{q:1});});});
+ T(function(){((p.practice&&p.practice.goals)||[]).forEach(function(g){if(g&&g.title&&g.status!=='archived')add('wants','told',cut(g.title,200),{q:1});});});
  T(function(){((p.avatar&&p.avatar.pairs)||[]).slice(0,8).forEach(function(x){if(x&&x.be&&String(x.be).trim())add('becoming','told',cut(x.be,200),{q:1});});});
  T(function(){var u=p.purpose||{}, s=function(a){return (a||[]).map(function(x){return cut(x,120);}).filter(Boolean);};
-  s(u.soul).forEach(function(x){add('value','told',x,{q:1});}); s(u.ego).forEach(function(x){add('ego','told',x,{q:1});});});
+  s(u.soul).forEach(function(x){add('herefor','told',x,{q:1});}); s(u.ego).forEach(function(x){add('egowants','told',x,{q:1});});});
  /* the stories: newest first, then the ones that carry the most. id order is
     the order sent, so st1 is always the newest */
  T(function(){
@@ -108,12 +108,14 @@ function mirrorRead(p,o){
    if(!names.length||!at)return;
    add('release','record','They released '+names.slice(0,4).join(', ')+(names.length>4?' and more':'')+'.',{on:mirrorDate(at),at:at,src:String(x.t)});});});
  T(function(){if(o.past===false)return; thrLive(p.id,now).filter(function(x){return !x.loss;}).slice(0,6).forEach(function(x){add('thread','told',cut(x.p,60),{on:mirrorDate(x.t),at:x.t,q:1});});});
- T(function(){SI.forEach(function(l){if(!insLawRead(l.nm))return; var v=S.law[l.nm];
-   add('law','record',l.nm+' is '+insLawWord(v)+(r.weakL&&r.weakL.nm===l.nm?', and it is the lowest law':'')+'. '+Math.round(v)+' of 10.');});});
+ /* a law is called the lowest only when it is, alone: two that tie have none */
+ T(function(){var LV=SI.filter(function(l){return insLawRead(l.nm);}).map(function(l){return S.law[l.nm];}).sort(function(a,b){return a-b;}), lone=LV.length>1&&LV[0]<LV[1]?LV[0]:null;
+  SI.forEach(function(l){if(!insLawRead(l.nm))return; var v=S.law[l.nm];
+   add('law','record',l.nm+' is '+insLawWord(v)+(v===lone?', and it is the lowest law':'')+'. '+Math.round(v)+' of 10.');});});
  /* the heaviest addresses: the feeling, the child emotion it runs on, and the
     nerve or plexus it is mapped to. One seat turned down is left out whole. */
  T(function(){W.filter(function(w){return w.sq>0&&!off(w.b)&&!no.feelings[w.cf];}).sort(function(a,b){return b.sq-a.sq;}).slice(0,10).forEach(function(w,i){
-   add('address','computed',w.k+(w.cf&&w.cf!==w.k?', which runs on '+String(w.cf).toLowerCase():'')+', '+(i?'':'the heaviest, ')+'mapped to the '+w.n+' at '+mirrorSeat(w.b)+'.',{place:pl(w.b),seat:B2K[w.b]});});});
+   add('address','computed',w.k+(w.cf&&w.cf!==w.k?', which runs on '+(w.cf==='Sad'?'sadness':String(w.cf).toLowerCase()):'')+', '+(i?'':'the heaviest, ')+'mapped to the '+w.n+' at '+mirrorSeat(w.b)+'.',{place:pl(w.b),seat:B2K[w.b]});});});
  /* THE FOUR POINTS OUTSIDE THE BODY. They hold no charge of their own: the two
     above carry the crown's load and the two below the root's (FIELD_SEAT,
     core.js), so the row says what they follow and never a figure of its own. */
@@ -162,7 +164,7 @@ function mirrorView(rows){
    birth date, who they said they are, or what they want. A hash, so what is
    kept beside the reading holds none of their words. */
 function mirrorPrint(rows,p){
- var s=(rows||[]).filter(function(x){return /^(name|sky|root|domain|arch|want|becoming|value|ego|story|release)$/.test(x.k);}).map(function(x){return x.k+'|'+(x.src||'')+'|'+x.t;}).join('\n'), h=5381;
+ var s=(rows||[]).filter(function(x){return /^(name|sky|root|domain|arch|wants|becoming|herefor|egowants|story|release)$/.test(x.k);}).map(function(x){return x.k+'|'+(x.src||'')+'|'+x.t;}).join('\n'), h=5381;
  for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;
  return h.toString(36)+'.'+s.length;}
 
@@ -248,7 +250,7 @@ function mirrorSay(o,view,max,lo,hi){
  var fresh=mirrorNew(ws,has,nm?nm.t.toLowerCase():''), low=bare.toLowerCase(), m; MIRROR_DID.lastIndex=0;
  if(fresh.length>1)return 'says what no note says: '+fresh.join(', ');
  while((m=MIRROR_DID.exec(low)))if(!has[mirrorStem(m[1])]&&MIRROR_DO.indexOf(' '+m[1]+' ')<0)return 'says they did something no note says: '+m[1];
- var dates=cited.map(function(x){return (x.on||'')+' '+(/^(sky|story|release|thread|want|becoming)$/.test(x.k)?x.t:'');}).join(' ');
+ var dates=cited.map(function(x){return (x.on||'')+' '+(/^(sky|story|release|thread|wants|becoming)$/.test(x.k)?x.t:'');}).join(' ');
  (bare.match(/\d+/g)||[]).forEach(function(d){if(!new RegExp('(^|\\D)'+d+'(\\D|$)').test(dates))why='a figure the notes do not give as a date: '+d;});
  if(why)return why;
  /* a capital inside a sentence is a name, and a first word nobody would start
@@ -258,7 +260,7 @@ function mirrorSay(o,view,max,lo,hi){
    var raw=w.replace(/^[^A-Za-z\u00c0-\u024f]+|[^A-Za-z\u00c0-\u024f']+$/g,'').replace(/'s?$/,''), l=raw.toLowerCase();
    if(!raw||!/^[A-Z\u00c0-\u00de]/.test(raw)||raw==='I'||(nm&&l===nm.t.toLowerCase()))return;
    if(!k&&(MIRROR_START+MIRROR_JOIN).indexOf(' '+l+' ')>=0)return;
-   if(hasRaw.indexOf(' '+l+' ')<0&&!has[mirrorStem(l)])why='a name the notes do not give: '+raw;});});
+   if(!mirrorWords(l).every(function(x){return hasRaw.indexOf(' '+x+' ')>=0||has[mirrorStem(x)];}))why='a name the notes do not give: '+raw;});});
  if(why)return why;
  /* 4. a body place only where the person put it. Words of a row marked map do
     not count as evidence for a place, their own words always do */
@@ -312,7 +314,7 @@ function mirrorCites(day,view){
   out.push({k:x.k, src:x.src||'', seat:x.place&&x.place!=='map'?x.seat:'', h:mirrorPrint([{k:'story',t:x.t,src:x.src}])});});});
  return out;}
 function mirrorAlive(cites,rows){
- var KEEP=/^(story|release|want|becoming|value|ego|thread)$/;
+ var KEEP=/^(story|release|wants|becoming|herefor|egowants|thread)$/;
  return (cites||[]).every(function(c){
   if(KEEP.test(c.k))return rows.some(function(x){return x.k===c.k&&mirrorPrint([{k:'story',t:x.t,src:x.src}])===c.h;});
   if(c.seat)return rows.some(function(x){return x.seat===c.seat&&x.place!=='map';});

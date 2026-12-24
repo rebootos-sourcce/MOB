@@ -19,12 +19,12 @@ const pat = b => it(b, 'pattern').t.split(' is running')[0];
 const low = b => it(b, 'law', x => /lowest law/.test(x.t));
 const act = b => b.actions[0].id;
 const GOOD = [
-  b => { const r = it(b, 'release'), s = it(b, 'story'), l = low(b), n = r.t.replace('They released ', '').replace(/ and more\.$|\.$/, '').split(', ')[0];
+  b => { const r = it(b, 'release'), s = it(b, 'story', x => /weekend/.test(x.t)), l = low(b), n = r.t.replace('They released ', '').replace(/ and more\.$|\.$/, '').split(', ')[0];
     return { line: { text: 'On ' + r.on + ' you released ' + n + '. On ' + s.on + ' you wrote \u201cI said yes to covering the weekend again\u201d.', uses: [r.id, s.id] }, do: act(b), parts: [
       { tab: 'pattern', text: pat(b) + ' is running the loudest, and ' + l.t.split(' is ')[0] + ' is the lowest law.', uses: [it(b, 'pattern').id, l.id] },
       { tab: 'body', text: 'The shame that \u201csat in my stomach all night\u201d is still on the record.', uses: [it(b, 'story', x => /milk/.test(x.t)).id] },
       { tab: 'sky', text: 'Born with the sun in ' + /sun in (\w+)/.exec(it(b, 'sky').t)[1] + '.', uses: [it(b, 'sky').id] }] }; },
-  b => { const s = it(b, 'story'), p = it(b, 'pattern');
+  b => { const s = it(b, 'story', x => /smiled/.test(x.t)), p = it(b, 'pattern');
     return { line: { text: 'You wrote \u201cI smiled anyway\u201d. ' + pat(b) + ' is running the loudest underneath it.', uses: [s.id, p.id] }, do: b.actions[b.actions.length - 1].id, parts: [
       { tab: 'energy', text: 'The points below the body: ' + it(b, 'field', x => /below/.test(x.t)).t.split(',')[0] + ' is ' + /is ([a-z ]+)\.$/.exec(it(b, 'field', x => /below/.test(x.t)).t)[1] + '.', uses: [it(b, 'field', x => /below/.test(x.t)).id] }] }; },
   b => { const s = it(b, 'story', x => /money/.test(x.t)), l = low(b);
@@ -106,9 +106,11 @@ async function run(B, url, seed) {
     if (typeof OB !== 'undefined' && OB.open) obClose();
     let i = 0; PEOPLE.forEach((x, k) => { if (x.nm === 'Lance 15') i = k; }); loadP(i);
     const o = JSON.parse(JSON.stringify(CURP)); o.id = 'prof_dayexam01'; o.name = 'Sam Okafor'; delete o.ex; delete o.example; delete o.showonly;
-    o.who = Object.assign({}, o.who, { first: 'Sam', last: 'Okafor' }); o.practice.goals = [];
+    o.who = Object.assign({}, o.who, { first: 'Sam', last: 'Okafor' }); o.soul = Object.assign({}, o.soul, { doms: [2], domNm: undefined });
     o.story = { entries: stories.map(([d, t]) => ({ t: new Date(Date.now() - d * 864e5).toISOString(), text: t, imprints: [], bands: parseStory(t).bands || {}, lex: LEX_VERSION })) };
-    PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0; ST_TEXT = ''; pPersist();
+    PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0; ST_TEXT = '';
+    /* one law alone at the bottom, so there is a lowest one to speak of */
+    SI.forEach(l => { if (l.nm !== 'Patience' && S.law[l.nm] <= S.law.Patience) S.law[l.nm] = S.law.Patience + 1; }); saveProfile(o); pPersist();
     const n = W.filter(x => x.sq > 0).sort((a, b) => b.sq - a.sq)[0];
     rcptWrite(o, { id: 'release_dayexamaaaaaaaaa', pid: o.id, t: new Date(Date.now() - 3 * 864e5).toISOString(), origin: 'quick', addr: [n.i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null });
     window.__in = on => { AUTH_READ = true; AUTH_S = on ? { token: 'tok_day_exam', email: 'sam@example.test', accountId: 'acc_day' } : null; };
