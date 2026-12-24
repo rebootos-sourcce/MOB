@@ -205,6 +205,39 @@
      the pause did, the sheet at 0.95 and fading. tests/boot.js section 4
      caught it on 23 October, and a probe then held it in 4 of 12 loaded
      runs. Paused this early, the pause is down long before it matters. */
+  /* AND THE FIGURE DOES NOT LEAVE EITHER, 24 December. The hold kept the
+     sheet and let the figure go on time, so a start up longer than 4.9
+     seconds left the place where the ring had stood black until it finished:
+     5.7 seconds of it on a slow connection, measured, and a tester took it
+     for broken. The four exits (the push, its wash and lens, the wordmark)
+     are held with the fade, so the ring stands for as long as the file takes.
+
+     AND STANDING COSTS NOTHING. The figure's own idle motion repaints its SVG
+     on the main thread, which is the thread the file is being read on: left
+     running through the wait it was measured putting five seconds on the
+     arrival it was covering, and a single layer breathing on opacity cost
+     seven. So from the moment the exits were due the idle motion is stopped
+     and the ring stands still: the same arrival, to within its own noise, as
+     the black stage. On ready each is put back on
+     its own start time if its time has not come, which changes nothing a
+     person on a fast start can see, and otherwise plays from its start then. */
+  var OUTS={bxPush:1,bxWashOut:1,bxLensOut:1,bxWmOut:1};
+  var leave=function(el,s0){var o=[];
+   try{var a=el.getAnimations({subtree:true});
+    for(var i=0;i<a.length;i++)if(OUTS[a[i].animationName]===1){
+     o.push({a:a[i],s0:a[i].startTime!=null?a[i].startTime:s0}); a[i].pause();}
+    setTimeout(function(){rest(el);},Math.max(0,s0+4400-performance.now()));}catch(x){}
+   return o;};
+  var rest=function(el){
+   try{
+    if(OK!==null)return;
+    var a=el.getAnimations({subtree:true});
+    for(var i=0;i<a.length;i++)if(a[i].effect.getComputedTiming().iterations===Infinity)a[i].pause();
+   }catch(x){}};
+  var goOn=function(o){
+   for(var i=0;i<o.length;i++)try{var a=o[i].a, d=a.effect.getComputedTiming().delay;
+    if(performance.now()<o[i].s0+d)a.startTime=o[i].s0;
+    else{a.currentTime=d; a.play();}}catch(x){}};
   var watch=function(){
    try{
     if(OK!==null)return;
@@ -212,7 +245,7 @@
     if(!el){requestAnimationFrame(watch); return;}
     var f=fadeOf(el); if(!f)return;
     if(f.startTime==null){requestAnimationFrame(watch); return;}
-    HELDFADE={f:f,s0:f.startTime}; f.pause();
+    HELDFADE={f:f,s0:f.startTime,out:leave(el,f.startTime)}; f.pause();
    }catch(x){}};
   try{requestAnimationFrame(watch);}catch(e){}
   /* the start up finished. The fade is put back exactly where it was, its
@@ -226,7 +259,8 @@
    if(HELDFADE){var h=HELDFADE; HELDFADE=null;
     try{var d=h.f.effect.getComputedTiming().delay;
      if(performance.now()<h.s0+d)h.f.startTime=h.s0;
-     else{h.f.currentTime=d; h.f.play();}}catch(x){}}
+     else{h.f.currentTime=d; h.f.play();}}catch(x){}
+    goOn(h.out);}
    if(ACT&&HELD){var p=HELD; HELD=null; act(p);}
    else{
     /* UNI, ADDED 11 November. A held skip wins: it is acted on above instead,
