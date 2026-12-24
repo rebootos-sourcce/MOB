@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5372 367c8b2cc 2026-12-24 11:19"><head><meta charset="utf-8">
+<html lang="en" data-build="v5373 45be26988 2026-12-24 11:28"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -67950,6 +67950,41 @@ var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me
 var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
 var HUB_RELAT=/^(?:(?:tell me|show me|what|which)\b[a-z ']*?\breleases?\b[a-z ']*?\bavatar(?:'s)?\s+(root|sacral|solar|heart|throat|third eye|crown)\b[a-z ']*)$/;
 var HUB_SECOND=/\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what is|what are|which)\b/;
+/* THE FIGURES THE PAGES SHOW, 24 December (CQ design T3). "What's my CQ" fell
+   through to the model, which could not see the page. Every one is anchored
+   whole and says my or I: "what is CQ" asks what the word means and stays
+   the conversation's, and "what are my points against his money" is a story.
+   tests/fixtures/cqstories.json holds the sentences that must start nothing. */
+var HUB_OF='(?:what is|what are|whats|tell me|show me|read me|give me|say|how is|how high is|how are) my ';
+var HUB_NOW='(?: (?:right now|now|today|at|doing|so far|please|again))*$';
+var HUB_FIG=function(w){return new RegExp('^(?:'+HUB_OF+'|my )(?:'+w+')'+HUB_NOW);};
+var HUB_CQ=[HUB_FIG('(?:current )?(?:c ?q|coherence)(?: score| number)?')];
+var HUB_DQ=[HUB_FIG('(?:current )?(?:d ?q|shadow weight)(?: score| number)?')];
+var HUB_LAWS=[HUB_FIG('(?:two |three |few )?(?:lowest|weakest) laws?'),
+ /^(?:which|what)(?: of my)? laws are (?:my )?(?:the )?(?:lowest|weakest)$/];
+var HUB_ARCH=[HUB_FIG('archetypes?'),/^(?:which|what) archetypes? am i$/];
+var HUB_POINTS=[HUB_FIG('points'),/^how many points (?:do i have|have i got|have i earned|have i)(?: (?:now|today|so far))*$/];
+var HUB_DID=[/^(?:what have i|what did i) (?:achieved?|earned?)(?: (?:so far|lately|today|this week))*$/,/^(?:what are|tell me|list|read me) my (?:achievements|badges)(?: so far)?$/];
+var HUB_DOING=/^how am i (?:doing|going|getting on)(?: (?:right now|now|today|so far|lately|this week))*$/;
+/* EVERY PAGE BY THE NAME ON ITS DOOR, 24 December (CQ design T9). The names
+   are read off TABDEF and TABEXTRA (engine/core.js), so a page added there
+   opens by name with nothing written here. HUB_PAGE_TOO is only what people
+   say for a page that is not its name. */
+var HUB_PAGE_TOO={'wisdom school':'knowledge base',knowledge:'knowledge base',questions:'intake',badges:'achievements'};
+/* names that are also ordinary words: "go to the games" is a day out */
+var HUB_PAGE_PLAIN=/^(?:games|clients|character|quick)$/;
+var HUB_PAGE=/^(open|show me|pull up|bring up|switch to|jump to|let me see|can i see|go to|take me to)(?: the| my)? (.+?)( page| tab| screen| view)?$/;
+function hubPageOf(name){
+ var n=HUB_PAGE_TOO[name]||name;
+ return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return T.nm.toLowerCase()===n;})[0]||null;}
+function hubAskPage(t,raw){
+ var m=HUB_SHOW.exec(t); if(m)return {arg:HUB_SURFACE[m[1]]||''};
+ m=HUB_PAGE.exec(t); var T=m&&hubPageOf(m[2]); if(!T)return null;
+ var go=/^(?:go to|take me to)$/.test(m[1]);
+ /* "I want to go to clients" is a wish and not a request, unless it says open */
+ if(m[1]!=='open'&&!m[3]&&HUBD_WISH.test(String(raw||'').toLowerCase()))return null;
+ if(go&&!m[3]&&HUB_PAGE_PLAIN.test(m[2]))return null;
+ return {arg:T.nm.toLowerCase()};}
 /* THE CARDS' WORDS, 24 December (engine/cqplug.js, CQ design D1). Each ask is
    on the card of the thing it asks about, and ui/hub.js and ui/hubdel.js plug
    in what answers it. The cards are walked in the order they stand here and
@@ -67986,9 +68021,11 @@ cqPlug({id:'avatar',asks:[
  {name:'challenges',kind:'read',also:true,words:[HUB_CHALS]},
  {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
  {name:'avatar',kind:'read',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
-cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',also:true,words:HUB_CHANGED}]});
+cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',also:true,words:HUB_CHANGED},
+ {name:'cq',kind:'read',also:true,words:HUB_CQ},{name:'dq',kind:'read',also:true,words:HUB_DQ},
+ {name:'laws',kind:'read',also:true,words:HUB_LAWS},{name:'doing',kind:'read',also:true,words:[HUB_DOING]}]});
 cqPlug({id:'pages',asks:[
- {name:'show',kind:'read',words:function(t){var m=HUB_SHOW.exec(t); return m&&{arg:HUB_SURFACE[m[1]]||''};}},
+ {name:'show',kind:'read',words:hubAskPage},
  {name:'back',kind:'read',words:[HUB_BACK]}]});
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
@@ -68001,6 +68038,8 @@ cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',words:function(t){
 cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
 /* the ask only opens the listening; the job is keeping it once they stop */
 cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY}]});
+cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',also:true,words:HUB_ARCH}]});
+cqPlug({id:'progress',asks:[{name:'points',kind:'read',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',also:true,words:HUB_DID}]});
 /* ctx is {staged, story, helped, counting, deleting, gone}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
@@ -68036,7 +68075,7 @@ function hubWords(hint){
  return String(hint||'').toLowerCase().replace(/[^a-z0-9' ]+/g,' ').split(/\s+/)
   .filter(function(w){return w.length>1&&!HUB_STOP.test(w);});}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE});}
+ Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
 
 try{window.__at&&window.__at('engine/hubintent.js');}catch(e){}
 /* ============================================================
@@ -121063,6 +121102,32 @@ function hubLaws(){
  if(L.length<2)return {say:'Your lowest laws are not set yet. Answer the laws in the Intake first.',facts:null};
  var bar=lawNow(L[Math.min(3,L.length-1)]), low=L.slice(0,3).filter(function(n){return lawNow(n)<bar;});
  return {say:!low.length?'Your laws tie, so none is lowest.':'Your lowest '+(low.length>1?'laws are ':'law is ')+stkSayList(low)+'.',facts:{lowest:low}};}
+/* THE FIGURES, 24 December (CQ design T3). Each is the page's own reader and
+   the page's own rounding (cqFigure, pct), so CQ cannot say one number while
+   the page shows another, and a figure nobody has set is said to be not set. */
+function hubPct(kind,v){var p=pct(kind,v); return p?p+' percent':'under 1 percent';}
+function hubCq(){
+ var r=computeSeen(), v=r&&!r.unread?cqFigure(r):null;
+ return v===null?{say:'Your CQ is not set yet. It needs every law answered.',facts:null}
+  :{say:'Your CQ is '+hubPct('cq',v)+'. That is your laws added up.',facts:{cq:v}};}
+function hubDq(){
+ var r=computeSeen();
+ return !r||r.unread?{say:'Your DQ is not set yet. Nothing has been entered.',facts:null}
+  :{say:'Your DQ is '+hubPct('dq',r.DQ)+'. That is the charge you carry.',facts:{dq:r.DQ}};}
+function hubPoints(){
+ var n=pointsRead(CURP,Date.now()).n;
+ return {say:n?'You have '+n+(n===1?' point.':' points.'):'You have no points yet.',facts:{points:n}};}
+function hubDoing(){
+ var d=hubDq(), p=hubPoints(), dq=d.facts?'Your DQ is '+hubPct('dq',d.facts.dq)+'.':'Your DQ is not set yet.';
+ return {say:dq+' '+p.say,facts:{dq:d.facts&&d.facts.dq,points:p.facts.points}};}
+/* the marks, seals and challenges the Achievements page draws as earned */
+function hubAchieved(){
+ var nm=achRows().filter(function(t){return t.state==='earned';}).map(function(t){return t.nm;});
+ return {say:nm.length?'You have earned '+stkSayList(nm)+'.':'You have earned no achievement yet.',facts:{earned:nm}};}
+/* a pick nobody made is not theirs (sumTalkStack says why) */
+function hubArchetype(){
+ var a=sumStackRead(true).arcs;
+ return {say:a.length?sumArcSay(a):'Your archetype is not set yet.',facts:a.length?{archetypes:a}:null};}
 function hubChanged(){
  var res=null; try{res=dlyLive(CURP,Date.now(),computeSeen());}catch(e){res=null;}
  var st=(res&&res.st)||[];
@@ -121070,10 +121135,12 @@ function hubChanged(){
  if(!one||!one.text)return 'Nothing has moved yet that I can point to.';
  return one.text;}
 function hubShow(name){
- var k=HUB_TAB[name], t=k&&TAB[k];
+ var k=HUB_TAB[name], T=k?null:hubPageOf(name), t=k?TAB[k]:T?T.k:undefined;
  if(t===undefined)return 'I can not open that one. Nothing has changed.';
  setTab(t);
- return S.tab===TABREAL(t)?'Here.':'That did not open. Nothing has changed.';}
+ if(S.tab===TABREAL(t))return 'Here.';
+ /* a held page is sent on by setTab itself, so what opened is said by name */
+ return T&&TABEXTRA[t]&&TABEXTRA[t].held?T.nm+' is closed for now. This is the '+TABOF(S.tab).nm+'.':'That did not open. Nothing has changed.';}
 /* ASKING FOR THE RITUAL READS TODAY'S PRACTICE AND DOES NOT MOVE THE PAGE;
    only "show my ritual" moves (the show intent). Nothing here logs a day:
    ritLog toggles, so a second ask would erase the first. */
@@ -121318,7 +121385,7 @@ function hubTour(){
  if(typeof tutOpen!=='function')return '';
  if(S.tab!==TABREAL(TAB.STORY))setTab(TAB.STORY);
  return tutOpen(true)?'Here is the tour.':'That did not open. Nothing has changed.';}
-function hubMore(){return 'I can also show your body, field or compass, name what is heaviest, say what changed, read your releases, make an affirmation, teach you from the wisdom school, run an audiobook, hear a story, or delete one.';}
+function hubMore(){return 'I can also open any page, say your CQ, DQ, points or lowest laws, name what is heaviest, say what changed, read your releases, make an affirmation, teach you from the wisdom school, run an audiobook, hear a story, or delete one.';}
 /* GO BACK TO CQ. setTab is the whole of it: the conversation (SRC_CHAT), the
    open entry (ST_TEXT) and the draft live in their own globals and are not
    cleared by a tab change, so the thread is whole on the way back. */
@@ -121332,7 +121399,9 @@ cqPlug({id:'release',job:{
  qr:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,false,it.n);},run:hubBegin},
  audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n);},run:hubBeginAudio}}});
 cqPlug({id:'avatar',read:{avatar:hubAvatar}});
-cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged}});
+cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing}});
+cqPlug({id:'stack',read:{archetype:hubArchetype}});
+cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
 cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
 cqPlug({id:'ritual',read:{ritual:hubRitual}});
@@ -152005,16 +152074,20 @@ function sumTalkOpening(r){
    still standing at what every record is born with is left out. Archetypes the
    person rated themselves (archSeed) are theirs whatever they came to, and a
    worked example's stack was written for it. */
-function sumTalkStack(chosen){
+function sumStackRead(chosen){
  var p=PEOPLE[S.who]||PEOPLE[0], sp=spiritual(p.nm)||spiritualOf(bornAsBirth(CURP));
- var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=S.arcs||[], out=[];
+ var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=S.arcs||[];
  var domSet=ex||String(S.doms||[])!=='0', arcSet=ex||!!(CURP&&CURP.archSeed)||String(ar)!=='0,1';
  var roots=domSet?ssRoots(sp):(sp&&sp.root?[sp.root]:[]).concat((S.roots||[]).filter(function(x){return !sp||x!==sp.root;}));
- if(roots.length)out.push('Your root is '+stkSayList(roots)+'.');
- var doms=(domSet?S.doms||[]:[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;});
- if(doms.length)out.push('Your domain is '+stkSayList(doms)+'.');
- var a0=arcSet&&ARCH[ar[0]], a1=arcSet&&ARCH[ar[1]];
- if(a0)out.push('Your first archetype is '+a0.nm+(a1?', and your second is '+a1.nm:'')+'.');
+ return {roots:roots,
+  doms:(domSet?S.doms||[]:[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;}),
+  arcs:arcSet&&ARCH[ar[0]]?[ARCH[ar[0]].nm].concat(ARCH[ar[1]]?[ARCH[ar[1]].nm]:[]):[]};}
+function sumArcSay(a){return 'Your first archetype is '+a[0]+(a[1]?', and your second is '+a[1]:'')+'.';}
+function sumTalkStack(chosen){
+ var k=sumStackRead(chosen), out=[];
+ if(k.roots.length)out.push('Your root is '+stkSayList(k.roots)+'.');
+ if(k.doms.length)out.push('Your domain is '+stkSayList(k.doms)+'.');
+ if(k.arcs.length)out.push(sumArcSay(k.arcs));
  return out.length?out.join(' '):'Nothing in your stack is chosen yet.';}
 /* WHAT WAS HEARD, against a closed set, checked in this order. Pure given the
    page's reading, so a gate can put a table of sentences through it. */
@@ -154327,5 +154400,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012014224"></div>
+<div id="eof" hidden data-len="012019742"></div>
 </body></html>

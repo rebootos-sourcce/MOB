@@ -284,6 +284,32 @@ function hubLaws(){
  if(L.length<2)return {say:'Your lowest laws are not set yet. Answer the laws in the Intake first.',facts:null};
  var bar=lawNow(L[Math.min(3,L.length-1)]), low=L.slice(0,3).filter(function(n){return lawNow(n)<bar;});
  return {say:!low.length?'Your laws tie, so none is lowest.':'Your lowest '+(low.length>1?'laws are ':'law is ')+stkSayList(low)+'.',facts:{lowest:low}};}
+/* THE FIGURES, 24 December (CQ design T3). Each is the page's own reader and
+   the page's own rounding (cqFigure, pct), so CQ cannot say one number while
+   the page shows another, and a figure nobody has set is said to be not set. */
+function hubPct(kind,v){var p=pct(kind,v); return p?p+' percent':'under 1 percent';}
+function hubCq(){
+ var r=computeSeen(), v=r&&!r.unread?cqFigure(r):null;
+ return v===null?{say:'Your CQ is not set yet. It needs every law answered.',facts:null}
+  :{say:'Your CQ is '+hubPct('cq',v)+'. That is your laws added up.',facts:{cq:v}};}
+function hubDq(){
+ var r=computeSeen();
+ return !r||r.unread?{say:'Your DQ is not set yet. Nothing has been entered.',facts:null}
+  :{say:'Your DQ is '+hubPct('dq',r.DQ)+'. That is the charge you carry.',facts:{dq:r.DQ}};}
+function hubPoints(){
+ var n=pointsRead(CURP,Date.now()).n;
+ return {say:n?'You have '+n+(n===1?' point.':' points.'):'You have no points yet.',facts:{points:n}};}
+function hubDoing(){
+ var d=hubDq(), p=hubPoints(), dq=d.facts?'Your DQ is '+hubPct('dq',d.facts.dq)+'.':'Your DQ is not set yet.';
+ return {say:dq+' '+p.say,facts:{dq:d.facts&&d.facts.dq,points:p.facts.points}};}
+/* the marks, seals and challenges the Achievements page draws as earned */
+function hubAchieved(){
+ var nm=achRows().filter(function(t){return t.state==='earned';}).map(function(t){return t.nm;});
+ return {say:nm.length?'You have earned '+stkSayList(nm)+'.':'You have earned no achievement yet.',facts:{earned:nm}};}
+/* a pick nobody made is not theirs (sumTalkStack says why) */
+function hubArchetype(){
+ var a=sumStackRead(true).arcs;
+ return {say:a.length?sumArcSay(a):'Your archetype is not set yet.',facts:a.length?{archetypes:a}:null};}
 function hubChanged(){
  var res=null; try{res=dlyLive(CURP,Date.now(),computeSeen());}catch(e){res=null;}
  var st=(res&&res.st)||[];
@@ -291,10 +317,12 @@ function hubChanged(){
  if(!one||!one.text)return 'Nothing has moved yet that I can point to.';
  return one.text;}
 function hubShow(name){
- var k=HUB_TAB[name], t=k&&TAB[k];
+ var k=HUB_TAB[name], T=k?null:hubPageOf(name), t=k?TAB[k]:T?T.k:undefined;
  if(t===undefined)return 'I can not open that one. Nothing has changed.';
  setTab(t);
- return S.tab===TABREAL(t)?'Here.':'That did not open. Nothing has changed.';}
+ if(S.tab===TABREAL(t))return 'Here.';
+ /* a held page is sent on by setTab itself, so what opened is said by name */
+ return T&&TABEXTRA[t]&&TABEXTRA[t].held?T.nm+' is closed for now. This is the '+TABOF(S.tab).nm+'.':'That did not open. Nothing has changed.';}
 /* ASKING FOR THE RITUAL READS TODAY'S PRACTICE AND DOES NOT MOVE THE PAGE;
    only "show my ritual" moves (the show intent). Nothing here logs a day:
    ritLog toggles, so a second ask would erase the first. */
@@ -539,7 +567,7 @@ function hubTour(){
  if(typeof tutOpen!=='function')return '';
  if(S.tab!==TABREAL(TAB.STORY))setTab(TAB.STORY);
  return tutOpen(true)?'Here is the tour.':'That did not open. Nothing has changed.';}
-function hubMore(){return 'I can also show your body, field or compass, name what is heaviest, say what changed, read your releases, make an affirmation, teach you from the wisdom school, run an audiobook, hear a story, or delete one.';}
+function hubMore(){return 'I can also open any page, like your body or your field, say your CQ, DQ, points or lowest laws, name what is heaviest, say what changed, read your releases, make an affirmation, teach you from the wisdom school, run an audiobook, hear a story, or delete one.';}
 /* GO BACK TO CQ. setTab is the whole of it: the conversation (SRC_CHAT), the
    open entry (ST_TEXT) and the draft live in their own globals and are not
    cleared by a tab change, so the thread is whole on the way back. */
@@ -553,7 +581,9 @@ cqPlug({id:'release',job:{
  qr:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,false,it.n);},run:hubBegin},
  audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n);},run:hubBeginAudio}}});
 cqPlug({id:'avatar',read:{avatar:hubAvatar}});
-cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged}});
+cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing}});
+cqPlug({id:'stack',read:{archetype:hubArchetype}});
+cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
 cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
 cqPlug({id:'ritual',read:{ritual:hubRitual}});

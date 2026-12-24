@@ -5805,6 +5805,22 @@ ENERGETICS: 16,
 REFLECT: 17,
 ACHIEVE: 18,
 QUICK: 19 };
+const TABDEF = [
+{ k: TAB.STORY, id: 'story', nm: 'Story', cls: 'tab-story', sec: 'discover' },
+{ k: TAB.REFLECT, id: 'story', nm: 'Journal', cls: 'tab-story', sec: 'discover' },
+{ k: TAB.IMPRINTS, id: 'imps', nm: 'Imprints', cls: 'tab-imprints', sec: 'discover' },
+{ k: TAB.INTAKE, id: 'iq', nm: 'Avatar', cls: 'tab-intake', sec: 'play' },
+{ k: TAB.FIELD, id: 'cv', nm: 'Field', cls: 'tab-field', sec: 'play', home: true },
+{ k: TAB.ENERGY, id: 'emap', nm: 'Body', cls: 'tab-energy', sec: 'play' },
+{ k: TAB.COMPASS, id: 'cone', nm: 'Compass', cls: 'tab-compass', sec: 'play' },
+{ k: TAB.RITUAL, id: 'rit', nm: 'Ritual', cls: 'tab-ritual', sec: 'flow', door: 'section' },
+{ k: TAB.KNOW, id: 'know', nm: 'Knowledge base', cls: 'tab-know', sec: 'embody' },
+{ k: TAB.SUMMARY, id: 'sum', nm: 'Summary', cls: 'tab-summary', sec: 'embody' },
+{ k: TAB.QUESTIONS, id: 'iqp', nm: 'Intake', cls: 'tab-questions', sec: 'embody' },
+{ k: TAB.ANALYTICS, id: 'ana', nm: 'Analytics', cls: 'tab-analytics', sec: 'embody' },
+{ k: TAB.ACHIEVE, id: 'ach', nm: 'Achievements', cls: 'tab-achieve', sec: 'embody' },
+{ k: TAB.PRACTITIONER, id: 'prac', nm: 'Clients', cls: 'tab-prac', sec: 'practitioner' }
+];
 const TABEXTRA = {};
 TABEXTRA[TAB.SETTINGS] = { k: TAB.SETTINGS, id: 'settings', nm: 'Settings', cls: 'tab-settings' };
 TABEXTRA[TAB.QUICK] = { k: TAB.QUICK, id: 'quickpg', nm: 'Quick', cls: 'tab-quick' };
@@ -9435,6 +9451,39 @@ var HUB_WHERE = /^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell 
 var HUB_CHALS = /^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
 var HUB_RELAT = /^(?:(?:tell me|show me|what|which)\b[a-z ']*?\breleases?\b[a-z ']*?\bavatar(?:'s)?\s+(root|sacral|solar|heart|throat|third eye|crown)\b[a-z ']*)$/;
 var HUB_SECOND = /\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what is|what are|which)\b/;
+var HUB_OF = '(?:what is|what are|whats|tell me|show me|read me|give me|say|how is|how high is|how are) my ';
+var HUB_NOW = '(?: (?:right now|now|today|at|doing|so far|please|again))*$';
+var HUB_FIG = function (w) { return new RegExp('^(?:' + HUB_OF + '|my )(?:' + w + ')' + HUB_NOW); };
+var HUB_CQ = [HUB_FIG('(?:current )?(?:c ?q|coherence)(?: score| number)?')];
+var HUB_DQ = [HUB_FIG('(?:current )?(?:d ?q|shadow weight)(?: score| number)?')];
+var HUB_LAWS = [HUB_FIG('(?:two |three |few )?(?:lowest|weakest) laws?'),
+/^(?:which|what)(?: of my)? laws are (?:my )?(?:the )?(?:lowest|weakest)$/];
+var HUB_ARCH = [HUB_FIG('archetypes?'), /^(?:which|what) archetypes? am i$/];
+var HUB_POINTS = [HUB_FIG('points'), /^how many points (?:do i have|have i got|have i earned|have i)(?: (?:now|today|so far))*$/];
+var HUB_DID = [/^(?:what have i|what did i) (?:achieved?|earned?)(?: (?:so far|lately|today|this week))*$/, /^(?:what are|tell me|list|read me) my (?:achievements|badges)(?: so far)?$/];
+var HUB_DOING = /^how am i (?:doing|going|getting on)(?: (?:right now|now|today|so far|lately|this week))*$/;
+var HUB_PAGE_TOO = { 'wisdom school': 'knowledge base', knowledge: 'knowledge base', questions: 'intake', badges: 'achievements' };
+var HUB_PAGE_PLAIN = /^(?:games|clients|character|quick)$/;
+var HUB_PAGE = /^(open|show me|pull up|bring up|switch to|jump to|let me see|can i see|go to|take me to)(?: the| my)? (.+?)( page| tab| screen| view)?$/;
+function hubPageOf(name) {
+var n = HUB_PAGE_TOO[name] || name;
+return TABDEF.concat(Object.keys(TABEXTRA).map(function (k) { return TABEXTRA[k]; })).filter(function (T) { return T.nm.toLowerCase() === n; })[0] || null;
+}
+function hubAskPage(t, raw) {
+var m = HUB_SHOW.exec(t);
+if (m)
+return { arg: HUB_SURFACE[m[1]] || '' };
+m = HUB_PAGE.exec(t);
+var T = m && hubPageOf(m[2]);
+if (!T)
+return null;
+var go = /^(?:go to|take me to)$/.test(m[1]);
+if (m[1] !== 'open' && !m[3] && HUBD_WISH.test(String(raw || '').toLowerCase()))
+return null;
+if (go && !m[3] && HUB_PAGE_PLAIN.test(m[2]))
+return null;
+return { arg: T.nm.toLowerCase() };
+}
 function hubTheme(s) {
 return s.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/, '').replace(/\s+(?:please|now|today)$/, '').trim();
 }
@@ -9493,9 +9542,11 @@ cqPlug({ id: 'avatar', asks: [
 { name: 'relat', kind: 'read', also: true, words: function (t) { var m = HUB_RELAT.exec(t); return m && { arg: m[1] }; } },
 { name: 'avatar', kind: 'read', also: true, words: [HUB_AVATAR, HUB_WHERE] }
 ] });
-cqPlug({ id: 'record', asks: [{ name: 'heaviest', kind: 'read', also: true, words: HUB_HEAVY }, { name: 'changed', kind: 'read', also: true, words: HUB_CHANGED }] });
+cqPlug({ id: 'record', asks: [{ name: 'heaviest', kind: 'read', also: true, words: HUB_HEAVY }, { name: 'changed', kind: 'read', also: true, words: HUB_CHANGED },
+{ name: 'cq', kind: 'read', also: true, words: HUB_CQ }, { name: 'dq', kind: 'read', also: true, words: HUB_DQ },
+{ name: 'laws', kind: 'read', also: true, words: HUB_LAWS }, { name: 'doing', kind: 'read', also: true, words: [HUB_DOING] }] });
 cqPlug({ id: 'pages', asks: [
-{ name: 'show', kind: 'read', words: function (t) { var m = HUB_SHOW.exec(t); return m && { arg: HUB_SURFACE[m[1]] || '' }; } },
+{ name: 'show', kind: 'read', words: hubAskPage },
 { name: 'back', kind: 'read', words: [HUB_BACK] }
 ] });
 cqPlug({ id: 'cq', asks: [
@@ -9510,6 +9561,8 @@ return m && { arg: String(m[1] || '').replace(/^(?:the |my |a |an )/, '').trim()
 } }] });
 cqPlug({ id: 'affirmation', asks: [{ name: 'aff', kind: 'job', words: hubAskAff }] });
 cqPlug({ id: 'story', asks: [{ name: 'story', kind: 'read', words: HUB_STORY }] });
+cqPlug({ id: 'stack', asks: [{ name: 'archetype', kind: 'read', also: true, words: HUB_ARCH }] });
+cqPlug({ id: 'progress', asks: [{ name: 'points', kind: 'read', also: true, words: HUB_POINTS }, { name: 'achieved', kind: 'read', also: true, words: HUB_DID }] });
 function hubIntent(text, ctx) {
 ctx = ctx || {};
 var t = hubNorm(text);
