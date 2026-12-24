@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5430 0803bc6ab 2026-12-24 14:00"><head><meta charset="utf-8">
+<html lang="en" data-build="v5437 35b086b76 2026-12-24 15:09"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -15208,6 +15208,39 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
      the pause did, the sheet at 0.95 and fading. tests/boot.js section 4
      caught it on 23 October, and a probe then held it in 4 of 12 loaded
      runs. Paused this early, the pause is down long before it matters. */
+  /* AND THE FIGURE DOES NOT LEAVE EITHER, 24 December. The hold kept the
+     sheet and let the figure go on time, so a start up longer than 4.9
+     seconds left the place where the ring had stood black until it finished:
+     5.7 seconds of it on a slow connection, measured, and a tester took it
+     for broken. The four exits (the push, its wash and lens, the wordmark)
+     are held with the fade, so the ring stands for as long as the file takes.
+
+     AND STANDING COSTS NOTHING. The figure's own idle motion repaints its SVG
+     on the main thread, which is the thread the file is being read on: left
+     running through the wait it was measured putting five seconds on the
+     arrival it was covering, and a single layer breathing on opacity cost
+     seven. So from the moment the exits were due the idle motion is stopped
+     and the ring stands still: the same arrival, to within its own noise, as
+     the black stage. On ready each is put back on
+     its own start time if its time has not come, which changes nothing a
+     person on a fast start can see, and otherwise plays from its start then. */
+  var OUTS={bxPush:1,bxWashOut:1,bxLensOut:1,bxWmOut:1};
+  var leave=function(el,s0){var o=[];
+   try{var a=el.getAnimations({subtree:true});
+    for(var i=0;i<a.length;i++)if(OUTS[a[i].animationName]===1){
+     o.push({a:a[i],s0:a[i].startTime!=null?a[i].startTime:s0}); a[i].pause();}
+    setTimeout(function(){rest(el);},Math.max(0,s0+4400-performance.now()));}catch(x){}
+   return o;};
+  var rest=function(el){
+   try{
+    if(OK!==null)return;
+    var a=el.getAnimations({subtree:true});
+    for(var i=0;i<a.length;i++)if(a[i].effect.getComputedTiming().iterations===Infinity)a[i].pause();
+   }catch(x){}};
+  var goOn=function(o){
+   for(var i=0;i<o.length;i++)try{var a=o[i].a, d=a.effect.getComputedTiming().delay;
+    if(performance.now()<o[i].s0+d)a.startTime=o[i].s0;
+    else{a.currentTime=d; a.play();}}catch(x){}};
   var watch=function(){
    try{
     if(OK!==null)return;
@@ -15215,7 +15248,7 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
     if(!el){requestAnimationFrame(watch); return;}
     var f=fadeOf(el); if(!f)return;
     if(f.startTime==null){requestAnimationFrame(watch); return;}
-    HELDFADE={f:f,s0:f.startTime}; f.pause();
+    HELDFADE={f:f,s0:f.startTime,out:leave(el,f.startTime)}; f.pause();
    }catch(x){}};
   try{requestAnimationFrame(watch);}catch(e){}
   /* the start up finished. The fade is put back exactly where it was, its
@@ -15229,7 +15262,8 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
    if(HELDFADE){var h=HELDFADE; HELDFADE=null;
     try{var d=h.f.effect.getComputedTiming().delay;
      if(performance.now()<h.s0+d)h.f.startTime=h.s0;
-     else{h.f.currentTime=d; h.f.play();}}catch(x){}}
+     else{h.f.currentTime=d; h.f.play();}}catch(x){}
+    goOn(h.out);}
    if(ACT&&HELD){var p=HELD; HELD=null; act(p);}
    else{
     /* UNI, ADDED 11 November. A held skip wins: it is acted on above instead,
@@ -16972,9 +17006,22 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
     that a browser refuses to parse past some point, never reaches the end and
     never throws at run time either. So the guard also checks, once, that the
     app said it finished. Eight seconds is past the boot sheet's own five and
-    a bit, on a machine slower than any this has been measured on. */
- setTimeout(function(){
+    a bit, on a machine slower than any this has been measured on.
+
+    AND A FILE STILL ARRIVING HAS NOT STOPPED, 24 December. The eight seconds
+    ran from the first bytes, so on a connection that takes longer than that to
+    bring the file this put "This build stopped while it was starting up" over
+    a download that was going well, and took it down when the start up
+    finished. While the parser is still reading, the question waits until the
+    document is whole, which is also when a cut file is known to be cut. A
+    connection that hangs and never closes is still answered, at a minute. */
+ var dog=function(late){
   if(BOOTED)return;
+  if(!late&&document.readyState==='loading'){
+   var asked=false, ask=function(){if(asked)return; asked=true; dog(true);};
+   document.addEventListener('DOMContentLoaded',ask);
+   setTimeout(ask,52000);
+   return;}
   var tb=document.getElementById('tabbar');
   /* A MESSAGE FOR OUR OWN ERROR ALREADY NAMES THE CAUSE and is left alone,
      rather than rebuilt under a person who may be reading it or has pressed
@@ -16983,7 +17030,8 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
   for(var i=0;i<SEEN.length;i++)if(SEEN[i].ours)return;
   SHOWN=false;
   show('the script never reached the end of its own start up\n'
-       +'navigation present: '+(tb&&tb.children.length?tb.children.length+' tabs':'none'),false);},8000);
+       +'navigation present: '+(tb&&tb.children.length?tb.children.length+' tabs':'none'),false);};
+ setTimeout(function(){dog(false);},8000);
 })();
 
 </script>
@@ -136425,6 +136473,10 @@ function bootUniT(fade){
    does it here too, rather than hand her back blind and hope something
    else mounts her a moment later. */
 function uniHandBack(){
+ /* set whichever page the app opened on, 24 December: a person with no
+    reading who opened on another page and then went to Story met the same
+    empty hole, because only a boot that ended over Story said she stays */
+ if(typeof ST_HELLO_ON!=='undefined')ST_HELLO_ON=true;
  var un=(typeof S!=='undefined'&&S&&typeof TAB!=='undefined'&&S.tab===TAB.STORY)?document.getElementById('stuni'):null;
  if(un&&typeof uniMount==='function'){
   /* AND THE NEXT RENDER MUST AGREE SHE STAYS, 3 December, a real bug his
@@ -136438,10 +136490,9 @@ function uniHandBack(){
      render after this hand-back (a tab change, a Dashboard press, typing
      a letter) read the gate as false and parked her again, undoing this.
      ST_HELLO_ON is the one of the three that never turns itself off once
-     set (stUniSync's own note), so setting it here, the same thing stMic
+     set (stUniSync's own note), so setting it above, the same thing stMic
      already does on its own press, makes this hand-back agree with every
      render after it instead of fighting the next one. */
-  if(typeof ST_HELLO_ON!=='undefined')ST_HELLO_ON=true;
   uniMount(un);
   try{if(typeof uniApply==='function'&&typeof ST_PARSED!=='undefined')uniApply(ST_PARSED);}catch(e){}
  } else if(typeof uniPark==='function')uniPark();}
@@ -136464,9 +136515,27 @@ function bootUniEnd(){
    face goes home through uniHandBack, the one route home, and the flight
    layer, now empty, is removed. Called from the sheet's own clear() as well,
    because a dropped animationend must still land her. */
+/* THE FACE GOES HOME WHEN THE INTRO NEVER PLAYED, 24 December. A tester on a
+   Mac: "the CQ ring loaded really slow, that they actually thought it was
+   broken." Measured: it was not slow, it never came. Everything above lands
+   her only from an intro that was mounted, and there are four starts with
+   none: a start up that ran past 5.5 seconds of the overture (a slow
+   connection, a slow machine), reduced motion, a sheet already gone, and a
+   press made while the file was still arriving. On each of those a person
+   with no reading yet got a Story page with an empty hole where the ring
+   stands, and it stayed empty until something unrelated drew the page.
+   So each goes home here, by the same one route, once. It waits for data-boot
+   because reduced motion clears the sheet before the opening surface has been
+   drawn, and there is no Story page to hand her to until it has. */
+var BOOT_UNI_HOME=false;
+function bootUniHome(){
+ if(BOOT_UNI_HOME||document.documentElement.getAttribute('data-boot')!=='ok')return;
+ BOOT_UNI_HOME=true;
+ try{uniHandBack();}catch(e){}}
 function bootUniLand(){
  try{if(window.SrcFace&&typeof window.SrcFace.intro==='function')window.SrcFace.intro(null);}catch(e){}
- var st=BOOT_UNI_STATE; if(!st||st.landed)return; st.landed=true;
+ var st=BOOT_UNI_STATE; if(!st){bootUniHome();return;}
+ if(st.landed)return; st.landed=true; BOOT_UNI_HOME=true;
  try{uniHandBack();}catch(e){}
  try{if(st.flyAnim)st.flyAnim.cancel();}catch(e){}
  try{if(st.fly&&st.fly.parentNode)st.fly.parentNode.removeChild(st.fly);}catch(e){}
@@ -136637,11 +136706,11 @@ function bootUniFly(st,host,t,fade){
    then 993 two frames later), its state never done. It stops now on a clock
    that cannot be read, as well as at its own end. */
 function bootUni(){
- try{if((typeof matchMedia==='function')&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;}catch(e){}
- var el=document.getElementById('boot'); if(!el)return;
+ try{if((typeof matchMedia==='function')&&matchMedia('(prefers-reduced-motion:reduce)').matches){bootUniHome();return;}}catch(e){}
+ var el=document.getElementById('boot'); if(!el){bootUniHome();return;}
  var fade=null;
  try{fade=el.getAnimations().filter(function(a){return a.animationName==='bootOut';})[0];}catch(e){}
- if(!fade)return;
+ if(!fade){bootUniHome();return;}
  var host=document.getElementById('bootuni');
  if(!host||typeof window.Uni==='undefined'||typeof uniMount!=='function')return;
  /* A START UP THAT RAN PAST MOST OF THE OVERTURE. shell/body.html then plays
@@ -136649,7 +136718,7 @@ function bootUni(){
     figure, already at its end, is what stands, as it did before Uni */
  var t0=null;
  try{var ct=fade.currentTime, d0=fade.effect.getComputedTiming().delay; if(ct!=null)t0=(ct-d0)/1000+6.76;}catch(e){}
- if(t0!=null&&t0>5.5)return;
+ if(t0!=null&&t0>5.5){bootUniHome();return;}
  var face=!!(window.SrcFace&&typeof window.SrcFace.intro==='function');
  el.classList.add('bx-uni');
  /* the class moves the fade's delay; read it back now, so the floor that
@@ -154514,5 +154583,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012028271"></div>
+<div id="eof" hidden data-len="012032473"></div>
 </body></html>
