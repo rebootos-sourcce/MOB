@@ -201,11 +201,14 @@ function impRoomPaint(r){
   st.style.setProperty('--impenv','url('+cv.toDataURL('image/png')+') 0 0/100% 100% no-repeat');
  }catch(e){IMPBG.key='';}}
 (function(){
- var raf=0;
- addEventListener('resize',function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});});
+ /* one gate, ui/resizegate.js. The two rooms shared one pending flag here, so
+    a frame waiting on the Field's window dropped the Imprints bank's */
+ function room(){envStagePaint();}
+ function bank(){impRoomPaint();}
+ atuResize(room);
  if(typeof ResizeObserver!=='undefined')document.addEventListener('DOMContentLoaded',function(){
   var st=document.getElementById('stage'); if(!st)return;
-  new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});}).observe(st);
+  new ResizeObserver(function(){atuFrame(room);}).observe(st);
   var il=document.getElementById('impsl');
-  if(il)new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; impRoomPaint();});}).observe(il);});
+  if(il)new ResizeObserver(function(){atuFrame(bank);}).observe(il);});
 })();

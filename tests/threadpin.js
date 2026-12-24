@@ -56,7 +56,9 @@ const g = t => console.log('\n=== ' + t + ' ===');
     srcLatestUserTurn = () => { for (let i = SRC_CHAT.length - 1; i >= 0; i--) if (SRC_CHAT[i].w === 'me') return SRC_CHAT[i]; return null; };
     const turns = ['My boss cut me off again in front of everyone.', 'I went quiet and stared at the table.', 'Then at home my husband got loud the same way.',
       'I just froze and said nothing at all.', 'It was my dad who used to do it, I was seven.'];
+    /* CHANGED 24 December: a thread is written when the person answers CQ, so CQ asks between the turns */
     turns.forEach((t, i) => {
+      if (i) { SRC_CHAT.push({ w: 'src', q: 'What happened next?', key: '' }); srcThrTurn(t); }
       SRC_CHAT.push({ w: 'me', t, a: 0, b: t.length });
       srcThrRecord(turns.slice(0, i + 1).join(' '), t, 'moment', who);
       say.push(thrLive(CURP.id, Date.now()).map(x => x.p)); });
@@ -64,6 +66,7 @@ const g = t => console.log('\n=== ' + t + ' ===');
     out.pinId = SRC_THR.pin && SRC_THR.pin.id;
     SRC_CHAT.push({ w: 'me', t: 'Different thing. My sister borrowed money again.', a: 0, b: 50 });
     srcThrRecord('Different thing. My sister borrowed money again.', 'Different thing. My sister borrowed money again.', 'moment', who);
+    SRC_CHAT.push({ w: 'src', q: 'What did she want it for?', key: '' }); srcThrTurn('She never says, she just asks for more.');
     out.after = thrLive(CURP.id, Date.now()).map(x => ({ p: x.p, id: x.id }));
     return out; });
   ok(r.rows.length === 1, 'five turns, three names, one row: ' + JSON.stringify(r.say));
@@ -94,17 +97,23 @@ const g = t => console.log('\n=== ' + t + ' ===');
     const who = { names: [], emails: [], ids: [] }, out = {}, now = Date.now(), DAYMS = 864e5;
     const at = d => { const o = thrOffer(CURP.id, now + d * DAYMS, { off: -new Date().getTimezoneOffset() }); return o && o.row.p; };
     const start = () => { thrForget(CURP.id); ST_TEXT = ''; srcFresh(); };
-    const say = (t, conv) => { srcTurnCommit(t); srcThrRecord(conv || t, t, 'moment', who); };
+    const say = (t, conv, q) => { srcTurnCommit(t); srcThrRecord(conv || t, t, 'moment', who); SRC_CHAT.push({ w: 'src', q: q === undefined ? 'What did he say?' : q, key: '' }); };
+    const rows = () => thrLive(CURP.id, now).map(x => x.p);
+    const heard = (a, q) => { start(); say('My boss cut me off again in front of everyone.', null, q); const h = rows().length; srcTurnCommit(a); return [h, rows().length]; };
+    out.heard = { answered: heard('He said my idea was stupid.'), no: heard('No, he just walked out of the room.'), bare: heard('no'), off: heard("I don't want to talk about it."), drop: heard('drop it'),
+      other: heard('Different thing. My sister called.'), unasked: heard('He said my idea was stupid.', 'That is a lot.') };
+    start(); say('My boss cut me off again in front of everyone.'); srcFresh(); out.heard.left = rows().length; srcTurnCommit('He said my idea was stupid.'); out.heard.after = rows().length;
+    start(); say('My dad called me at work.'); srcTurnCommit('He told me my mum died last night.'); out.heard.loss = thrLive(CURP.id, now).map(x => x.loss);
     const offer = () => { SRC_THR.awaiting = SRC_THR.pending = { pid: CURP.id, row: thrLive(CURP.id, now)[0], say: 'x' }; };
     start(); thrRecord(CURP.id, [{ p: 'the sister thing' }], { now: now - 9000, own: true }); thrRecord(CURP.id, [{ p: 'the boss thing', id: 'tq1' }], { now: now - 5000, own: true });
     offer(); srcTurnCommit('Not now.');
     out.no = [at(2), at(8)]; out.noRows = thrLive(CURP.id, now).length;
-    start(); say('My boss cut me off again in front of everyone.');
+    start(); say('My boss cut me off again in front of everyone.'); say('He said my idea was stupid.', 'My boss cut me off again in front of everyone. He said my idea was stupid.');
     out.pinned = thrLive(CURP.id, now).map(x => x.p);
     say('Drop it.', 'My boss cut me off again in front of everyone. Drop it.');
     say('I went to the shops and then I came home.', 'My boss cut me off again in front of everyone. Drop it. I went to the shops and then I came home.');
     out.drop = [thrLive(CURP.id, now).map(x => x.p), at(2)];
-    say('So my boss called me again last night.');
+    say('So my boss called me again last night.'); say('He wanted the report by nine.');
     out.raised = thrLive(CURP.id, now).map(x => x.p);
     start(); thrRecord(CURP.id, [{ p: 'the boss thing', id: 'tq2' }], { now: now - 5000, own: true });
     offer(); srcTurnCommit('The bus was late today.'); srcTurnCommit('no');
@@ -113,7 +122,24 @@ const g = t => console.log('\n=== ' + t + ' ===');
     offer(); const was = STORE.set, line = document.getElementById('status');
     line.textContent = ''; STORE.set = (k, v) => { if (k === THR_KEY) throw new Error('QuotaExceededError'); return was(k, v); };
     srcTurnCommit('no'); out.told = line.textContent; STORE.set = was;
+    start(); say('My boss cut me off again in front of everyone.'); say('He said my idea was stupid.'); const born = thrLive(CURP.id, now)[0];
+    /* a refused save names no story: the profile here is an example, which is not in the list, so its save is refused */
+    showRefuse = () => null; const no = stCommit(); out.refused = [no.saved, (thrLive(CURP.id, now)[0] || {}).s || ''];
+    /* and the person's own record is one that is in the list */
+    PROFILES.push(CURP); CURP.story = { entries: [] }; ST_TEXT = ''; srcFresh();
+    say('My boss cut me off again in front of everyone.'); say('He said my idea was stupid.');
+    stCommit(); const e = CURP.story.entries[CURP.story.entries.length - 1], row = thrLive(CURP.id, now)[0];
+    out.story = { k: born && born.k, w: born && born.w, before: born && born.s || '', same: !!row && !!row.s && !!e && row.s === e.t };
     start(); return out; });
+  const H = q.heard;
+  ok(H.answered[0] === 0 && H.answered[1] === 1, 'a phrase CQ only heard is not written, and the answer to its question writes it: ' + JSON.stringify(H.answered));
+  ok(H.no[1] === 1, 'no with a sentence after it is an answer: ' + JSON.stringify(H.no));
+  ok([H.bare, H.off, H.drop, H.other].every(x => x[0] === 0 && x[1] === 0), 'a no, a not that, a drop it and another subject write nothing: ' + JSON.stringify([H.bare, H.off, H.drop, H.other]));
+  ok(H.unasked[1] === 0, 'a turn after a reply that asked nothing is not an answer: ' + JSON.stringify(H.unasked));
+  ok(H.left === 0 && H.after === 0, 'a phrase never answered goes when the talk does');
+  ok(H.loss.length === 1 && H.loss[0] === true, 'a loss said in the answer marks the thread: ' + JSON.stringify(H.loss));
+  ok(q.story.k === 'who' && q.story.w === 'boss' && !q.story.before && q.story.same, 'the row knows how it was said and the role, and names its entry once that is kept: ' + JSON.stringify(q.story));
+  ok(q.refused[0] === false && q.refused[1] === '', 'and a refused save names none: ' + JSON.stringify(q.refused));
   ok(q.no[0] === 'the sister thing' && q.no[1] === 'the boss thing' && q.noRows === 2, 'not now rests the thread that was offered for seven days and leaves the other: ' + JSON.stringify(q.no));
   ok(q.pinned.length === 1 && q.drop[0].length === 0 && q.drop[1] === null, 'drop it mid talk drops that thread, and the next turn does not open it again from the words before: ' + JSON.stringify([q.pinned, q.drop]));
   ok(q.raised.length === 1 && q.raised[0] === 'the boss thing', 'the person raising it does: ' + JSON.stringify(q.raised));

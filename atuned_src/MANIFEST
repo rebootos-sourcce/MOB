@@ -131,6 +131,7 @@ engine/threads.js
 engine/storyname.js
 engine/catch.js
 engine/data/funnelquiz.js
+ui/resizegate.js
 ui/component.js
 ui/sound.js
 ui/insharm.js

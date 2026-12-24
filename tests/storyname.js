@@ -105,7 +105,9 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
     for (const k of Object.keys(lines)) {
       const bad = await clean(lines[k], t);
       /* the delete question is held by tests/hubdel.js to never speak the sentence, so it has the day and the short name */
-      ok((k === 'del' ? /^That's your story from today[.,]/.test(lines[k]) : lines[k].indexOf('\u201c' + open + '\u201d') >= 0) && !bad.length, k + ': ' + lines[k] + (bad.length ? ' [' + bad.join(', ') + ']' : '')); }
+      ok((k === 'del' ? /^That's your story from today[.,]/.test(lines[k]) : k === 'keep' ? /^Okay\. That's your story(?:, about the [^\u201c]+ thing)?(?:, and you said \u201c[^\u201d]+\u201d)?\. Keep this\?$/.test(lines[k]) : lines[k].indexOf('\u201c' + open + '\u201d') >= 0) && !bad.length, k + ': ' + lines[k] + (bad.length ? ' [' + bad.join(', ') + ']' : '')); }
+    /* the first sentence of a story said again after CQ asks is the person and not CQ's own voice */
+    ok(await p.evaluate(([o, l]) => !srcEcho(o, l, ''), [open, lines.keep]), 'said again after Keep this? it is still heard: ' + open);
   }
   {
     await fresh(TALK);

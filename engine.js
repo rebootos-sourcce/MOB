@@ -20380,8 +20380,6 @@ function avatarMarks(av,parse,seatOf){
 /* how hard one address is pulled, 0 when the avatar says nothing about it */
 function avatarPull(n,M){
  if(!n||!M)return 0;
- /* a kept story is pulled as hard as the address in it that is pulled hardest */
- if(n.story)return n.nodes.reduce(function(a,x){return Math.max(a,avatarPull(x,M));},0);
  if(M.named[n.b]&&M.named[n.b][n.k])return AV_PULL.named;
  if(n.cf&&M.fet[n.b]&&M.fet[n.b][n.cf])return AV_PULL.here;
  if(n.cf&&M.any[n.cf]!==undefined)return AV_PULL.there;
@@ -36376,13 +36374,12 @@ function srcPlaceTell(text,turns,asked){
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
  var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
  if(!ims.length)return null;
- var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], w=SRC_SEAT_NOUN[top.band];
- /* THE FEELING THEY SAID, AND NO PATTERN NAMES, 24 December, owner: "without
-    judgment". It went on to read out up to three addresses at the seat, and
-    for anger those are Pride, Arrogance and Competition, which is a verdict on
-    the person they were read to. They are still what the release works on. */
- var ids=ims.filter(function(im){return im.band===top.band;}).map(function(im){return im.node;}).filter(function(n,i,all){return all.indexOf(n)===i;}).slice(0,3);
- var line='I think it sits in your '+w+'. You are carrying '+storyFeelNoun(top.fetter)+' there. Does that fit?';
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[], ids=[];
+ ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
+  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
+ var w=SRC_SEAT_NOUN[top.band];
+ var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+ var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
  SRC_TOLD_LINES[line]=1;
  /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
  return {seat:B2K[top.band], w:w, line:line, ids:ids};}
@@ -52940,13 +52937,17 @@ var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PH
 /* an offer is not made again until the person's own next day AND this long
    after the last one, so five to midnight and five past are one evening */
 var THR_GAP_MS=6*36e5;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms,
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d,k,w,s}], offered:'yyyy-mm-dd'|'', at:ms,
    back, backNo}}}. back is the last release a later day asked about, backNo
    when they said no to that (thrBack).
    offered is the PERSON'S OWN date the last offer was said, at the moment it
    was said. n is when they said not now to that row, d when they said drop
    it; both are dates and not states, because whether a row is quiet is worked
    out (thrQuiet): a row said again after its n or d is a row they raised.
+   k is how it was said and w the role it was about, each one word off a closed
+   list, and s the time stamp of the journal entry it was told in, which is that
+   entry's identity. A release names the same stamp on its receipt, so whether a
+   thread has been released is read off the receipts and never kept here.
    Anything that is not that shape reads as empty rather than trusted. A list
    from before 24 December has no `at` and one `no` for the whole profile, and
    thrState reads both: nothing is rewritten until the next write. */
@@ -53013,7 +53014,23 @@ function thrFromSpot(sp){
   w=w.replace(/^i\s+(?:just\s+|then\s+)?/,'');
   return w?'the part where you '+w:'';}
  return '';}
-/* THE WRITE. items is [{p,a,loss}], newest first as the caller sees them. Rows
+/* HOW IT WAS SAID, a closed list: who and did are srcSpot's, hard, past and
+   shrug are the pluck's (engine/pluck.js). The role is one of the words
+   srcSpot listens for, so a name can never be one. */
+var THR_HOW=['who','did','hard','past','shrug'];
+function thrRole(sp){
+ var w=String(sp&&sp.kind==='who'&&sp.words||'').toLowerCase().trim().split(/\s+/).pop();
+ return SRC_SPOT_WHO.indexOf(w)>=0?w:'';}
+/* what a row may take of k, w and s, and the names of the ones refused. The
+   thread is still kept: one bad field is not a reason to forget where a person
+   was, and the caller is told which. */
+function thrExtra(it,left){
+ var o={};
+ if(it.k!=null&&it.k!==''){if(THR_HOW.indexOf(it.k)>=0)o.k=it.k; else left.push('k');}
+ if(it.w!=null&&it.w!==''){if(SRC_SPOT_WHO.indexOf(it.w)>=0)o.w=it.w; else left.push('w');}
+ if(it.s!=null&&it.s!==''){if(capIso(it.s))o.s=it.s; else left.push('s');}
+ return o;}
+/* THE WRITE. items is [{p,a,loss,k,w,s}], newest first as the caller sees them. Rows
    past three in one turn are dropped, a phrase already in the ledger moves to
    the front with the new angle and the new time, expired rows go, and the
    whole is cut to twelve. o.own false is a worked example: nothing is
@@ -53022,7 +53039,7 @@ function thrRecord(pid,items,o){
  o=o||{};
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone=[];
+ var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone=[], left=[];
  (Array.isArray(items)?items:[]).forEach(function(it){
   if(take.length>=THR_TURN||!it)return;
   var id=typeof it.id==='string'?it.id.replace(/[^a-z0-9]/gi,'').slice(0,24):'';
@@ -53044,6 +53061,10 @@ function thrRecord(pid,items,o){
   seen[k]=1; if(found)gone.push(found);
   var row=Object.assign({},found||{},{p:p,t:now,a:String(it.a||(id&&found&&found.a)||'').slice(0,16),open:it.open!==false,loss:!!it.loss||!!(found&&found.loss)});
   if(id)row.id=id;
+  /* how a story was opened and who it was about are said once, at its start */
+  var ex=thrExtra(it,left);
+  if(!row.k){if(ex.k)row.k=ex.k; if(ex.w)row.w=ex.w;}
+  if(ex.s)row.s=ex.s;
   take.push(row);});
  if(!take.length)return {ok:false,err:'Nothing'};
  /* the only row that goes is the one just rewritten, and a loss flag once set
@@ -53052,7 +53073,7 @@ function thrRecord(pid,items,o){
  s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
  s.rows=take.concat(kept).slice(0,THR_MAX);
  all.by[pid]=s;
- var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length}:w;}
+ var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length,left:left}:w;}
 /* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3). The ledger took a
    phrase from whoever was named in the turn, so a story that went boss, then
    husband, then dad became three threads, and each later offer picked up one
@@ -53147,6 +53168,13 @@ function thrRest(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'n'):{ok:fa
 function thrDecline(pid,now,own,ref,off){return thrMark(pid,ref,now,own,'n',function(s,n){thrSpend(s,n,off);});}
 /* DROP IT, for one row, with no end date. Only the person can pick it up. */
 function thrDrop(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'d'):{ok:false,err:'Nothing'};}
+/* THE STORY A THREAD WAS TOLD IN, written when that story is kept and not
+   before: ids are the rows this talk opened, iso the entry's own stamp. */
+function thrStory(pid,ids,iso,own){
+ if(!Array.isArray(ids)||!ids.length)return {ok:false,err:'Nothing'};
+ if(!capIso(iso))return {ok:false,err:'NotADate'};
+ var n=0,w=thrTouch(pid,{own:own},function(s){s.rows.forEach(function(r){if(r.id&&ids.indexOf(r.id)>=0){r.s=iso; n++;}});});
+ return w.ok?{ok:true,rows:n}:w;}
 /* a yes: the row is said again, so it is the freshest and keeps its angle. It
    spends the day and no more: a person who said yes today may be offered the
    next thread tomorrow. */
@@ -53198,93 +53226,18 @@ function thrForget(pid){
 /* WHAT WERE WE ON. Answered from the ledger, and a person who asks is told
    even a loss thread, because they raised it. Only the newest is named, so
    the answer is a sentence and not a list, and one they said not now to is
-   named only when nothing else is open. */
-function thrWhere(pid,now){
+   named only when nothing else is open. now2 is the phrase the talk is on and
+   has not written yet, held in page memory by the caller: what they are talking
+   about this minute comes before anything from another day. */
+function thrWhere(pid,now,now2){
+ if(now2)return {row:null,line:'We were on '+now2+'. Start there whenever you like.'};
  var n=thrMs(now), rows=thrLive(pid,n), up=rows.filter(function(r){return !thrResting(r,n);});
  if(up.length)rows=up;
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
-/* ============================================================
-   WHAT A KEPT STORY IS CALLED, 24 December. The owner: "it needs to be
-   sniffing for all the negative impressions... Without judgment. It's just
-   capturing the stories so they can serve those stories up as a release."
-
-   A story was named by the addresses its words reached, and an address is
-   often named for a flaw, so "My wife's having an affair" was handed back as
-   "deceit, lying and excuse", which reads as a charge against the person who
-   told it. Measured over a labelled set, 90 of 115 catches came back that
-   way. So a story is called by the person's own words, the phrase it opened
-   with, and beside it the feeling word they said. The addresses stay as what
-   the release works on inside. They stop being the title.
-
-   NOTHING HERE IS WRITTEN FOR THEM. storyOpen answers a run of characters
-   that is in the text exactly as typed, cut and never reworded, and an empty
-   string when there is nothing fit to say: a safety entry, a number, an at
-   sign. The caller then names the story by its day.
-   No browser. hostfree.py holds it.
-   ============================================================ */
-var STN_MAX=48;
-/* the small words a mouth starts on, which are not the story. The second list
-   goes only with its comma: "No one cares" without its first word says the
-   opposite */
-var STN_LEAD=/^(?:(?:so|um|uh|er|ok|okay|hey|hi|hello|yeah|and|but|anyway|cq)(?=[\s,]|$)[\s,]*|(?:well|yes|no|like|listen|look|right|you know|i mean)\s*,\s*)/i;
-/* a cut never ends on a word that is waiting for the next one */
-var STN_TAIL=/[\s,;:-]+(?:and|or|but|so|because|that|which|who|when|while|if|in|on|at|of|to|the|a|an|my|his|her|their|our|your|with|for|from|by|as|was|is|are|were|i|he|she|they|we|it|not|just|very|really|like|even|how|until|before|than|about|won't|don't|i'd|i've|i'm)$/i;
-function stnCut(s){
- if(s.length<=STN_MAX)return s;
- /* one character past the cap, so a phrase that ends exactly on it is kept whole */
- var c=s.slice(0,STN_MAX+1), at=-1, m, rx=/,\s|;\s|\s(?=(?:and|because|but|so|when|while|which)\s)/gi;
- while((m=rx.exec(c)))if(m.index>=16)at=m.index;
- if(at<0)at=c.lastIndexOf(' ');
- c=c.slice(0,at>0?at:STN_MAX);
- for(var i=0;i<6&&STN_TAIL.test(c);i++)c=c.replace(STN_TAIL,'');
- return c.replace(/[\s,;:-]+$/,'');}
-/* the sentences a story could be called by, in the order they were said */
-function stnSentences(text){
- return String(text==null?'':text).split(/[.!?\u2026\r\n\u2028\u2029]+/).map(function(s){
-  s=s.replace(/["\u201c\u201d<>]/g,'').replace(/\s+/g,' ').trim();
-  for(var i=0,was='';i<4&&s!==was;i++){was=s; s=s.replace(STN_LEAD,'');}
-  return s;}).filter(function(s){return /[a-z]/i.test(s)&&!/\d{3,}|@/.test(s);});}
-/* THE PHRASE IT OPENED WITH. "I had a long day" said before the story is not
-   the story, so the first sentence with a person, a deed or any weight in it
-   is taken first, then the first of three words or more. */
-function storyOpen(text){
- if(srcSafe(String(text==null?'':text)))return '';
- var L=stnSentences(text);
- var one=L.filter(function(s){return srcSpot(s)||parseStory(s).hits.length;})[0]
-  ||L.filter(function(s){return s.split(' ').length>=3;})[0]||L[0]||'';
- return stnCut(one);}
-/* THE FEELING THEY SAID, in their word. A word counts only when it names a
-   feeling itself (it states one, or the adjective table does), never the
-   feeling guessed for a place the words reached, and a word said with a no is
-   already out of hits. A correction they typed is what they agreed to, so it
-   goes first. */
-function storyFelt(text,verdicts){
- var t=String(text==null?'':text); if(srcSafe(t))return '';
- var fix=(verdicts||[]).filter(function(v){return v&&v.v==='fix'&&typeof v.fix==='string'&&v.fix.trim()&&v.fix.length<=24&&!srcSafe(v.fix);})[0];
- if(fix)return fix.fix.trim().toLowerCase().replace(/["\u201c\u201d<>.!?]/g,'');
- var open=' '+normMap(storyOpen(t)).s.trim()+' ', h=parseStory(t).hits.filter(function(x){return (x.fet||x.charge)&&typeof x.t==='string'&&x.t.trim();});
- /* a feeling already inside the phrase is not said twice */
- if(h.some(function(x){return open.indexOf(' '+x.t.trim()+' ')>=0;}))return '';
- return h.length?h[0].t.trim():'';}
-/* the feeling of an address as a noun, for a release nobody named a story for */
-function storyFeelNoun(cf){return cf==='Sad'?'sadness':String(cf||'').toLowerCase();}
-/* THE SHORT NAME, "the boss thing" (engine/threads.js). It stands in for the
-   person's own words wherever a line goes to the model, because a sentence
-   from an earlier entry leaves the device only on the grant for it. */
-function storyThing(text){
- var t=String(text==null?'':text);
- return srcSafe(t)?'':thrClean(thrFromSpot(srcSpot(t)));}
-/* A STORY HAS BEEN RELEASED when a receipt names it. Read off the ledger every
-   time and stored nowhere. A run that was ended early leaves the story in,
-   because part of it was not reached. */
-function storyReleased(entry,receipts){
- return !!entry&&(receipts||[]).some(function(r){return r&&!r.undone&&!r.halted&&r.entry===entry.t;});}
-if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{STN_MAX:STN_MAX,storyOpen:storyOpen,storyFelt:storyFelt,storyFeelNoun:storyFeelNoun,storyThing:storyThing,storyReleased:storyReleased});}
+  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE MODEL READS THE LINE AND THIS CHECKS IT, 24 December. The owner was
    asked "Can the AI model read each line you say to CQ to spot a painful

@@ -265,7 +265,9 @@ function hubRunEnd(o){
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
  /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
- if(rc&&run.thr&&o.ph==='complete')thrClose(run.pid,run.thr,Date.now(),!showOnly());
+ if(rc&&run.thr&&o.ph==='complete'){thrClose(run.pid,run.thr,Date.now(),!showOnly());
+  /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
+  if(SRC_THR.held&&SRC_THR.held.item.id===run.thr.id)SRC_THR.held=null;}
  if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
  hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
@@ -553,11 +555,15 @@ function hubStoryEnd(){
  var t=String(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
  if(!t)return 'Okay.';
  if(showOnly())return hubExample();
- var nm=hubStoryNm(t,true);
+ /* by its short name and the feeling they said, and never the sentence. It was
+    the sentence for a day of builds, and the check that keeps CQ from hearing
+    itself (srcEcho, engine/evidence.js) then read the person as CQ: whoever
+    said that sentence again right after it was dropped without a word. */
+ var nm=storyThing(t), f=storyFelt(t);
  HUB.armed={at:Date.now(),key:'story',kind:'story',pid:CURP.id,n:t.length};
  /* THE QUESTION IS LAST. Rule 1 of the line check holds a line that asks and
     then goes on to say something, so the thing is named first and asked after. */
- return 'Okay. That\'s your story'+(nm?', about '+nm:'')+'. Keep this?';}
+ return 'Okay. That\'s your story'+(nm?', about '+nm:'')+(f?', and you said \u201c'+f+'\u201d':'')+'. Keep this?';}
 /* stCommit answers ok for an entry the browser refused, because it stays on the
    page with its words, so saved is what is read. The next yes writes the same
    entry and not a second one (again, stCommit). */
@@ -717,7 +723,7 @@ function hubTake(v){
    every time. */
 /* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
    the person asked, and an honest nothing when there is none. Reads only. */
-function hubThread(){return thrWhere(CURP.id,Date.now()).line;}
+function hubThread(){var h=SRC_THR.held; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
 function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Say more for the rest.';}
 /* SHOW ME AROUND opens the first arrival's card again (ui/firstrun.js), from
    any page: the Story page is where its symbols are, so it goes there first.

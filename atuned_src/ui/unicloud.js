@@ -541,7 +541,10 @@ function resize(){
  if(usingHalfRes)sizeFBO(Math.max(1,Math.round(w/2)),Math.max(1,Math.round(h/2)));
 }
 
-function onWinResize(){ markRects(); readRects(performance.now()); resize(); }
+/* the size is only marked stale: frame() below reads it and sizes the canvas
+   just before it draws. Sized here, each resize event cleared the bitmap and
+   rebuilt the half size buffer, and only the last one was ever drawn */
+function onWinResize(){ markRects(); }
 
 /* drawn and skipped frames, counted for tests/talkheard.js (the turn cap, 20
    December CQ felt speed). replyBusy above is the one cap: it also reads the

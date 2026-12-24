@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5568 c3995361f 2026-12-24 19:33"><head><meta charset="utf-8">
+<html lang="en" data-build="v5578 24da1476 2026-12-24 19:48"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -35000,8 +35000,6 @@ function avatarMarks(av,parse,seatOf){
 /* how hard one address is pulled, 0 when the avatar says nothing about it */
 function avatarPull(n,M){
  if(!n||!M)return 0;
- /* a kept story is pulled as hard as the address in it that is pulled hardest */
- if(n.story)return n.nodes.reduce(function(a,x){return Math.max(a,avatarPull(x,M));},0);
  if(M.named[n.b]&&M.named[n.b][n.k])return AV_PULL.named;
  if(n.cf&&M.fet[n.b]&&M.fet[n.b][n.cf])return AV_PULL.here;
  if(n.cf&&M.any[n.cf]!==undefined)return AV_PULL.there;
@@ -51040,13 +51038,12 @@ function srcPlaceTell(text,turns,asked){
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
  var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
  if(!ims.length)return null;
- var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], w=SRC_SEAT_NOUN[top.band];
- /* THE FEELING THEY SAID, AND NO PATTERN NAMES, 24 December, owner: "without
-    judgment". It went on to read out up to three addresses at the seat, and
-    for anger those are Pride, Arrogance and Competition, which is a verdict on
-    the person they were read to. They are still what the release works on. */
- var ids=ims.filter(function(im){return im.band===top.band;}).map(function(im){return im.node;}).filter(function(n,i,all){return all.indexOf(n)===i;}).slice(0,3);
- var line='I think it sits in your '+w+'. You are carrying '+storyFeelNoun(top.fetter)+' there. Does that fit?';
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[], ids=[];
+ ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
+  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
+ var w=SRC_SEAT_NOUN[top.band];
+ var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+ var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
  SRC_TOLD_LINES[line]=1;
  /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
  return {seat:B2K[top.band], w:w, line:line, ids:ids};}
@@ -67308,13 +67305,17 @@ var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PH
 /* an offer is not made again until the person's own next day AND this long
    after the last one, so five to midnight and five past are one evening */
 var THR_GAP_MS=6*36e5;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms,
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d,k,w,s}], offered:'yyyy-mm-dd'|'', at:ms,
    back, backNo}}}. back is the last release a later day asked about, backNo
    when they said no to that (thrBack).
    offered is the PERSON'S OWN date the last offer was said, at the moment it
    was said. n is when they said not now to that row, d when they said drop
    it; both are dates and not states, because whether a row is quiet is worked
    out (thrQuiet): a row said again after its n or d is a row they raised.
+   k is how it was said and w the role it was about, each one word off a closed
+   list, and s the time stamp of the journal entry it was told in, which is that
+   entry's identity. A release names the same stamp on its receipt, so whether a
+   thread has been released is read off the receipts and never kept here.
    Anything that is not that shape reads as empty rather than trusted. A list
    from before 24 December has no `at` and one `no` for the whole profile, and
    thrState reads both: nothing is rewritten until the next write. */
@@ -67381,7 +67382,23 @@ function thrFromSpot(sp){
   w=w.replace(/^i\s+(?:just\s+|then\s+)?/,'');
   return w?'the part where you '+w:'';}
  return '';}
-/* THE WRITE. items is [{p,a,loss}], newest first as the caller sees them. Rows
+/* HOW IT WAS SAID, a closed list: who and did are srcSpot's, hard, past and
+   shrug are the pluck's (engine/pluck.js). The role is one of the words
+   srcSpot listens for, so a name can never be one. */
+var THR_HOW=['who','did','hard','past','shrug'];
+function thrRole(sp){
+ var w=String(sp&&sp.kind==='who'&&sp.words||'').toLowerCase().trim().split(/\s+/).pop();
+ return SRC_SPOT_WHO.indexOf(w)>=0?w:'';}
+/* what a row may take of k, w and s, and the names of the ones refused. The
+   thread is still kept: one bad field is not a reason to forget where a person
+   was, and the caller is told which. */
+function thrExtra(it,left){
+ var o={};
+ if(it.k!=null&&it.k!==''){if(THR_HOW.indexOf(it.k)>=0)o.k=it.k; else left.push('k');}
+ if(it.w!=null&&it.w!==''){if(SRC_SPOT_WHO.indexOf(it.w)>=0)o.w=it.w; else left.push('w');}
+ if(it.s!=null&&it.s!==''){if(capIso(it.s))o.s=it.s; else left.push('s');}
+ return o;}
+/* THE WRITE. items is [{p,a,loss,k,w,s}], newest first as the caller sees them. Rows
    past three in one turn are dropped, a phrase already in the ledger moves to
    the front with the new angle and the new time, expired rows go, and the
    whole is cut to twelve. o.own false is a worked example: nothing is
@@ -67390,7 +67407,7 @@ function thrRecord(pid,items,o){
  o=o||{};
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone=[];
+ var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone=[], left=[];
  (Array.isArray(items)?items:[]).forEach(function(it){
   if(take.length>=THR_TURN||!it)return;
   var id=typeof it.id==='string'?it.id.replace(/[^a-z0-9]/gi,'').slice(0,24):'';
@@ -67412,6 +67429,10 @@ function thrRecord(pid,items,o){
   seen[k]=1; if(found)gone.push(found);
   var row=Object.assign({},found||{},{p:p,t:now,a:String(it.a||(id&&found&&found.a)||'').slice(0,16),open:it.open!==false,loss:!!it.loss||!!(found&&found.loss)});
   if(id)row.id=id;
+  /* how a story was opened and who it was about are said once, at its start */
+  var ex=thrExtra(it,left);
+  if(!row.k){if(ex.k)row.k=ex.k; if(ex.w)row.w=ex.w;}
+  if(ex.s)row.s=ex.s;
   take.push(row);});
  if(!take.length)return {ok:false,err:'Nothing'};
  /* the only row that goes is the one just rewritten, and a loss flag once set
@@ -67420,7 +67441,7 @@ function thrRecord(pid,items,o){
  s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
  s.rows=take.concat(kept).slice(0,THR_MAX);
  all.by[pid]=s;
- var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length}:w;}
+ var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length,left:left}:w;}
 /* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3). The ledger took a
    phrase from whoever was named in the turn, so a story that went boss, then
    husband, then dad became three threads, and each later offer picked up one
@@ -67515,6 +67536,13 @@ function thrRest(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'n'):{ok:fa
 function thrDecline(pid,now,own,ref,off){return thrMark(pid,ref,now,own,'n',function(s,n){thrSpend(s,n,off);});}
 /* DROP IT, for one row, with no end date. Only the person can pick it up. */
 function thrDrop(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'d'):{ok:false,err:'Nothing'};}
+/* THE STORY A THREAD WAS TOLD IN, written when that story is kept and not
+   before: ids are the rows this talk opened, iso the entry's own stamp. */
+function thrStory(pid,ids,iso,own){
+ if(!Array.isArray(ids)||!ids.length)return {ok:false,err:'Nothing'};
+ if(!capIso(iso))return {ok:false,err:'NotADate'};
+ var n=0,w=thrTouch(pid,{own:own},function(s){s.rows.forEach(function(r){if(r.id&&ids.indexOf(r.id)>=0){r.s=iso; n++;}});});
+ return w.ok?{ok:true,rows:n}:w;}
 /* a yes: the row is said again, so it is the freshest and keeps its angle. It
    spends the day and no more: a person who said yes today may be offered the
    next thread tomorrow. */
@@ -67566,97 +67594,20 @@ function thrForget(pid){
 /* WHAT WERE WE ON. Answered from the ledger, and a person who asks is told
    even a loss thread, because they raised it. Only the newest is named, so
    the answer is a sentence and not a list, and one they said not now to is
-   named only when nothing else is open. */
-function thrWhere(pid,now){
+   named only when nothing else is open. now2 is the phrase the talk is on and
+   has not written yet, held in page memory by the caller: what they are talking
+   about this minute comes before anything from another day. */
+function thrWhere(pid,now,now2){
+ if(now2)return {row:null,line:'We were on '+now2+'. Start there whenever you like.'};
  var n=thrMs(now), rows=thrLive(pid,n), up=rows.filter(function(r){return !thrResting(r,n);});
  if(up.length)rows=up;
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 
 try{window.__at&&window.__at('engine/threads.js');}catch(e){}
-/* ============================================================
-   WHAT A KEPT STORY IS CALLED, 24 December. The owner: "it needs to be
-   sniffing for all the negative impressions... Without judgment. It's just
-   capturing the stories so they can serve those stories up as a release."
-
-   A story was named by the addresses its words reached, and an address is
-   often named for a flaw, so "My wife's having an affair" was handed back as
-   "deceit, lying and excuse", which reads as a charge against the person who
-   told it. Measured over a labelled set, 90 of 115 catches came back that
-   way. So a story is called by the person's own words, the phrase it opened
-   with, and beside it the feeling word they said. The addresses stay as what
-   the release works on inside. They stop being the title.
-
-   NOTHING HERE IS WRITTEN FOR THEM. storyOpen answers a run of characters
-   that is in the text exactly as typed, cut and never reworded, and an empty
-   string when there is nothing fit to say: a safety entry, a number, an at
-   sign. The caller then names the story by its day.
-   No browser. hostfree.py holds it.
-   ============================================================ */
-var STN_MAX=48;
-/* the small words a mouth starts on, which are not the story. The second list
-   goes only with its comma: "No one cares" without its first word says the
-   opposite */
-var STN_LEAD=/^(?:(?:so|um|uh|er|ok|okay|hey|hi|hello|yeah|and|but|anyway|cq)(?=[\s,]|$)[\s,]*|(?:well|yes|no|like|listen|look|right|you know|i mean)\s*,\s*)/i;
-/* a cut never ends on a word that is waiting for the next one */
-var STN_TAIL=/[\s,;:-]+(?:and|or|but|so|because|that|which|who|when|while|if|in|on|at|of|to|the|a|an|my|his|her|their|our|your|with|for|from|by|as|was|is|are|were|i|he|she|they|we|it|not|just|very|really|like|even|how|until|before|than|about|won't|don't|i'd|i've|i'm)$/i;
-function stnCut(s){
- if(s.length<=STN_MAX)return s;
- /* one character past the cap, so a phrase that ends exactly on it is kept whole */
- var c=s.slice(0,STN_MAX+1), at=-1, m, rx=/,\s|;\s|\s(?=(?:and|because|but|so|when|while|which)\s)/gi;
- while((m=rx.exec(c)))if(m.index>=16)at=m.index;
- if(at<0)at=c.lastIndexOf(' ');
- c=c.slice(0,at>0?at:STN_MAX);
- for(var i=0;i<6&&STN_TAIL.test(c);i++)c=c.replace(STN_TAIL,'');
- return c.replace(/[\s,;:-]+$/,'');}
-/* the sentences a story could be called by, in the order they were said */
-function stnSentences(text){
- return String(text==null?'':text).split(/[.!?\u2026\r\n\u2028\u2029]+/).map(function(s){
-  s=s.replace(/["\u201c\u201d<>]/g,'').replace(/\s+/g,' ').trim();
-  for(var i=0,was='';i<4&&s!==was;i++){was=s; s=s.replace(STN_LEAD,'');}
-  return s;}).filter(function(s){return /[a-z]/i.test(s)&&!/\d{3,}|@/.test(s);});}
-/* THE PHRASE IT OPENED WITH. "I had a long day" said before the story is not
-   the story, so the first sentence with a person, a deed or any weight in it
-   is taken first, then the first of three words or more. */
-function storyOpen(text){
- if(srcSafe(String(text==null?'':text)))return '';
- var L=stnSentences(text);
- var one=L.filter(function(s){return srcSpot(s)||parseStory(s).hits.length;})[0]
-  ||L.filter(function(s){return s.split(' ').length>=3;})[0]||L[0]||'';
- return stnCut(one);}
-/* THE FEELING THEY SAID, in their word. A word counts only when it names a
-   feeling itself (it states one, or the adjective table does), never the
-   feeling guessed for a place the words reached, and a word said with a no is
-   already out of hits. A correction they typed is what they agreed to, so it
-   goes first. */
-function storyFelt(text,verdicts){
- var t=String(text==null?'':text); if(srcSafe(t))return '';
- var fix=(verdicts||[]).filter(function(v){return v&&v.v==='fix'&&typeof v.fix==='string'&&v.fix.trim()&&v.fix.length<=24&&!srcSafe(v.fix);})[0];
- if(fix)return fix.fix.trim().toLowerCase().replace(/["\u201c\u201d<>.!?]/g,'');
- var open=' '+normMap(storyOpen(t)).s.trim()+' ', h=parseStory(t).hits.filter(function(x){return (x.fet||x.charge)&&typeof x.t==='string'&&x.t.trim();});
- /* a feeling already inside the phrase is not said twice */
- if(h.some(function(x){return open.indexOf(' '+x.t.trim()+' ')>=0;}))return '';
- return h.length?h[0].t.trim():'';}
-/* the feeling of an address as a noun, for a release nobody named a story for */
-function storyFeelNoun(cf){return cf==='Sad'?'sadness':String(cf||'').toLowerCase();}
-/* THE SHORT NAME, "the boss thing" (engine/threads.js). It stands in for the
-   person's own words wherever a line goes to the model, because a sentence
-   from an earlier entry leaves the device only on the grant for it. */
-function storyThing(text){
- var t=String(text==null?'':text);
- return srcSafe(t)?'':thrClean(thrFromSpot(srcSpot(t)));}
-/* A STORY HAS BEEN RELEASED when a receipt names it. Read off the ledger every
-   time and stored nowhere. A run that was ended early leaves the story in,
-   because part of it was not reached. */
-function storyReleased(entry,receipts){
- return !!entry&&(receipts||[]).some(function(r){return r&&!r.undone&&!r.halted&&r.entry===entry.t;});}
-if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{STN_MAX:STN_MAX,storyOpen:storyOpen,storyFelt:storyFelt,storyFeelNoun:storyFeelNoun,storyThing:storyThing,storyReleased:storyReleased});}
-
-try{window.__at&&window.__at('engine/storyname.js');}catch(e){}
 /* ============================================================
    THE MODEL READS THE LINE AND THIS CHECKS IT, 24 December. The owner was
    asked "Can the AI model read each line you say to CQ to spot a painful
@@ -67778,6 +67729,48 @@ if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{CATCH_REVISION:CATCH_REVISION,CATCH_KINDS:CATCH_KINDS,CATCH_MAX:CATCH_MAX,catchFind:catchFind,catchSaid:catchSaid,catchDenied:catchDenied,catchTake:catchTake,catchClosing:catchClosing});}
 
 try{window.__at&&window.__at('engine/catch.js');}catch(e){}
+
+/* ============================================================
+   ONE REDRAW A FRAME, HOWEVER MANY TIMES THE WINDOW MOVES, 24 December.
+
+   Each surface used to answer the window's resize event with its own
+   listener and redraw inside it, and several watched their own box with a
+   ResizeObserver as well. Measured: thirty resize events inside one frame
+   laid the wheel out thirty times and repainted both rails thirty times, and
+   twenty nine of those were never on screen.
+
+   So a surface asks here instead. atuResize(fn) runs fn after the window has
+   moved, atuFrame(fn) runs it for any other reason (an observer), and each fn
+   runs at most once in a frame, in the order asked, reading the box as it is
+   by then: the last size wins. The resize event is delivered ahead of the
+   frame's own callbacks, so nothing on screen is a frame later than it was.
+
+   THE FRAME LOOPS FLUSH IT FIRST. Sizing a canvas clears it. A loop's callback
+   was queued a frame ago and this one just now, so left alone the loop drew
+   and the resize wiped the drawing after it, a blank wheel on every frame of
+   a drag. loop() in ui/ui.js and coneTick() in ui/cone.js call atuFlush
+   before they draw.
+   ============================================================ */
+var RZ_ON=[], RZ_Q=[], RZ_RAF=0;
+function atuFrame(fn){
+ if(RZ_Q.indexOf(fn)<0)RZ_Q.push(fn);
+ if(!RZ_RAF)RZ_RAF=requestAnimationFrame(atuFlush);}
+function atuFlush(){
+ if(RZ_RAF){cancelAnimationFrame(RZ_RAF); RZ_RAF=0;}
+ if(!RZ_Q.length)return;
+ var q=RZ_Q; RZ_Q=[];
+ /* a listener that throws never stopped the one after it, so nor does this:
+    the error is thrown again on its own and the rest still redraw */
+ q.forEach(function(fn){try{fn();}catch(e){setTimeout(function(){throw e;},0);}});}
+/* asked for twice, held once, the way addEventListener does */
+function atuResize(fn){if(RZ_ON.indexOf(fn)<0)RZ_ON.push(fn);}
+/* and a surface that has closed is not placed by a frame it left waiting */
+function atuResizeOff(fn){
+ RZ_ON=RZ_ON.filter(function(f){return f!==fn;});
+ RZ_Q=RZ_Q.filter(function(f){return f!==fn;});}
+addEventListener('resize',function(){RZ_ON.forEach(atuFrame);});
+
+try{window.__at&&window.__at('ui/resizegate.js');}catch(e){}
 
 /* ============================================================
    THE COMBINED PILL AND RING.
@@ -69589,7 +69582,8 @@ function layout(){const b=cv.getBoundingClientRect();
     repaint and the wash stays blank. */
  if(typeof AURA_SIG!=='undefined')AURA_SIG=null;
  if(typeof DRAW_SIG!=='undefined')DRAW_SIG=null;}
-addEventListener('resize',function(){layout();render();});
+function layoutRender(){layout();render();}
+atuResize(layoutRender);
 /* The stage changes height without the window resizing: the depth sub bar
    appears, a tab swaps, a webfont arrives. layout() ran once at init against
    a stage that was still 913 tall, and the buffer stayed 913 inside an 847.6
@@ -69601,7 +69595,7 @@ if(typeof ResizeObserver!=='undefined'){
  new ResizeObserver(function(){
   var b=cv.getBoundingClientRect();
   if(Math.abs(b.width-CW)<0.5&&Math.abs(b.height-CH)<0.5)return;
-  layout();render();}).observe(cv);}   /* the canvas, not the stage: the stage
+  atuFrame(layoutRender);}).observe(cv);}   /* the canvas, not the stage: the stage
     is a grid and the wheel's cell resizes without the stage doing so. */
 function arcP(r0,r1,a0,a1){g.beginPath();g.arc(CX,CY,r0,a0,a1);g.arc(CX,CY,r1,a1,a0,true);g.closePath();}
 /* ============================================================
@@ -77673,7 +77667,10 @@ function resize(){
  if(usingHalfRes)sizeFBO(Math.max(1,Math.round(w/2)),Math.max(1,Math.round(h/2)));
 }
 
-function onWinResize(){ markRects(); readRects(performance.now()); resize(); }
+/* the size is only marked stale: frame() below reads it and sizes the canvas
+   just before it draws. Sized here, each resize event cleared the bitmap and
+   rebuilt the half size buffer, and only the last one was ever drawn */
+function onWinResize(){ markRects(); }
 
 /* drawn and skipped frames, counted for tests/talkheard.js (the turn cap, 20
    December CQ felt speed). replyBusy above is the one cap: it also reads the
@@ -78247,7 +78244,7 @@ var TIP=(function(){
  function wire(){
   if(!document.body)return;
   sheet();
-  addEventListener('resize',function(){sheet(); hide();});
+  atuResize(function(){sheet(); hide();});
   /* HOVER, WITH INTENT. A pointer crossing a rail of twenty rows must not
      fire twenty panels. */
   document.addEventListener('pointerover',function(ev){
@@ -82492,7 +82489,7 @@ function fbSay(k){if(!FB_SAY)return;var l=FB_BYK[k],v=FB_VALS[k],on=layerOn(k);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){fbOpenPanel(false);fbOpenMenu(false);}});
  addEventListener('scroll',function(){if(FB_MENU&&!FB_MENU.hidden)fbOpenMenu(false);
   if(FB_PANEL&&!FB_PANEL.hidden&&!FB_PANEL.classList.contains('sheet'))fbOpenPanel(false);},true);
- addEventListener('resize',function(){FB_FIT=-1;fbFit();fbOpenPanel(false);fbOpenMenu(false);});})();
+ atuResize(function(){FB_FIT=-1;fbFit();fbOpenPanel(false);fbOpenMenu(false);});})();
 
 /* ---- THE OVERLAYS ARRIVE WITH THE WHEEL. EZ in TASKS.md: "I want to be able
    to see the animations on these." The circles on the stage were simply
@@ -92181,6 +92178,8 @@ function stCommit(){
      reload took the entry, the meter and the evidence away. The answer is
      read now and nothing below claims what it did not get. */
   saved=pSave();
+  /* the threads of this talk learn which entry they are in, once it is kept */
+  if(saved&&typeof thrStory==='function')srcThrTold(thrStory(CURP.id,SRC_THR.told,entT,typeof avOwn!=='function'||avOwn()));
   /* AND THE DEBOUNCED WRITE saveYou SET GOING ABOVE IS THIS SAME WRITE.
      persistNow writes CURP after saveProfile, which is what pSave just did, so
      the timer could only write it again; and on a refusing store it fired 400
@@ -92582,7 +92581,7 @@ function srcOpen(){
    already begun, or the mic has been open under twenty seconds with them
    talking (thrOffer). The line goes through srcLineOk like every line CQ
    says, and a line the check holds is simply not offered. */
-var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null,shut:false};
+var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null,shut:false,held:null,told:[]};
 /* the minutes to add to UTC for the person's own day, the one place the page
    works it out for the ledger */
 function srcThrOff(){return -new Date().getTimezoneOffset();}
@@ -92592,6 +92591,29 @@ function srcThrTold(w){
  if(w&&!w.ok&&w.err!=='Example'&&w.err!=='Nothing'&&w.err!=='NoProfile'&&typeof status==='function')
   status('Not saved. Your browser refused the write. Your threads are as they were.','fail');
  return w;}
+/* A THREAD EXISTS ONCE THE PERSON ANSWERS, 24 December. The ledger was written
+   on the turn a phrase was heard, before CQ had asked and before they had said
+   a word about it. What is heard is held here, in page memory, and it is
+   written on the turn that answers CQ's question. A refusal, a complaint, a
+   correction or another subject throws it away; a reply that asked nothing
+   leaves it held; leaving the page forgets it. */
+function srcThrAnswered(v){
+ var t=String(v||'').replace(/[\u2018\u2019]/g,"'").trim(), n=t.split(/\s+/).length, ans=thrAnswer(t);
+ if(!t||ans==='no'||ans==='drop'||stSafe()||thrNewStory(t)||SRC_TOPIC_UPSET.test(t)||/\brather not\b/i.test(t))return false;
+ /* "No, he just left" answers a question; a bare no may be a refusal of it */
+ if(SRC_PULL_RX.test(t)&&(n<=3||!/^(?:no|nah|nope)\b/i.test(t)))return false;
+ return !srcAct(t)&&!srcIntent(t);}
+function srcThrSettle(v){
+ var h=SRC_THR.held, asked=false; if(!h)return;
+ for(var i=SRC_CHAT.length-1;i>=0&&SRC_CHAT[i].w!=='me';i--)if(/\?/.test(String(SRC_CHAT[i].q||'')))asked=true;
+ var gone=h.pid!==CURP.id||!srcThrAnswered(v);
+ if(!asked&&!gone)return;
+ SRC_THR.held=null; if(gone)return;
+ /* the answer may be where the loss is said, so it is read with it */
+ var conv=srcConvText()+'\n'+v; try{h.item.loss=h.item.loss||!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
+ srcThrTold(thrRecord(h.pid,[h.item],{now:Date.now(),own:typeof avOwn!=='function'||avOwn()}));
+ /* the rows this talk wrote, so the entry it becomes can be named on them */
+ if(SRC_THR.told.indexOf(h.item.id)<0)SRC_THR.told.push(h.item.id);}
 /* A NO AND A DROP IT, READ ON THE TURN ITSELF, 24 December. They were read only
    where the model's request is built, so with the model away a no was never
    kept, and an offer left unread there could be answered by a yes to some later
@@ -92603,6 +92625,7 @@ function srcThrTurn(v){
  try{
   if(typeof thrAnswer!=='function'||typeof CURP==='undefined'||!CURP)return;
   var own=typeof avOwn!=='function'||avOwn(), aw=SRC_THR.awaiting, ans=thrAnswer(v);
+  srcThrSettle(v);
   if(aw&&aw.read){SRC_THR.awaiting=aw=null;}
   if(aw)aw.read=true;
   /* a no to "How is it now?" is about the release, and there is no thread to rest */
@@ -92646,7 +92669,8 @@ function srcThrOffer(){
   SRC_THR.pending={pid:CURP.id,row:o.row,say:say};
   return SRC_THR.pending;
  }catch(e){return null;}}
-/* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
+/* THE LEDGER'S NEXT ROW, HELD. Called when a turn ends with something still
+   open, and written by srcThrSettle once the person answers: the
    phrase is the person's own word for it (srcSpot, thrFromSpot) or the thread
    they said yes to, never one the app made up, and a worked example writes
    nothing. loss is read off the talk so far, so a thread that was about a
@@ -92655,7 +92679,7 @@ function srcThrOffer(){
 function srcThrRecord(conv,text,angle,who){
  try{
   if(typeof thrRecord!=='function'||typeof CURP==='undefined'||!CURP||(typeof avOwn==='function'&&!avOwn()))return;
-  var p=thrFromSpot(srcSpot(text)||(SRC_THR.shut?null:srcSpot(conv)))||SRC_THR.active;
+  var sp=srcSpot(text)||(SRC_THR.shut?null:srcSpot(conv)), p=thrFromSpot(sp)||SRC_THR.active;
   if(p)p=srcModelStrip(p,who).text;
   /* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3): each new name
      used to be its own phrase and its own row, boss, husband and dad, and the
@@ -92667,7 +92691,7 @@ function srcThrRecord(conv,text,angle,who){
   if(!SRC_THR.pin||SRC_THR.pin.id!==pin.state.id){SRC_THR.first=typeof srcLatestUserTurn==='function'?srcLatestUserTurn():null;}
   SRC_THR.pin=pin.state;
   var loss=false; try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
-  srcThrTold(thrRecord(CURP.id,[{id:pin.item.id,p:pin.item.p,a:angle,loss:loss}],{now:Date.now(),own:true}));
+  SRC_THR.held={pid:CURP.id,item:{id:pin.item.id,p:pin.item.p,a:angle,loss:loss,k:sp&&sp.kind,w:thrRole(sp)}};
  }catch(e){}}
 /* THE STORY SO FAR FOR THE MODEL, 22 December (CQ review, step 3). The request
    carries the last SRC_TALK_RECENT_MAX messages and the server will not take
@@ -93191,7 +93215,7 @@ function srcFresh(){if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new tal
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;srcVoiceReconcilePeer();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;SRC_THR.held=null;SRC_THR.told=[];srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -105000,7 +105024,7 @@ function avMarksNow(){
   AV_MK.M=avatarMarks(av,parseStory,typeof readSeat==='function'?readSeat:null);}
  return AV_MK.M;}
 function avRank(list){return avatarRank(list,avMarksNow());}
-function avWhyNow(n){return n&&n.story?null:avatarWhy(n,avMarksNow());}
+function avWhyNow(n){return avatarWhy(n,avMarksNow());}
 /* the words for why an address is first, from the tag or seat that put it
    there. One sentence, read on hover and by a screen reader. */
 function avWhySay(w){
@@ -105013,32 +105037,10 @@ function avWhySay(w){
 /* THE WHOLE AVATAR'S RELEASE, AVS4: every address the avatar pulls that still
    carries charge, in the order the instruction sets. This is what the page
    shows a person their tags did, and what one press runs. */
-/* AND THE STORIES THEY KEPT, 24 December. This listed only what the person
-   tagged on the avatar, so a story saved a minute ago was nowhere in what is
-   ready to release and "how is my avatar" said nothing was queued. A story is
-   one row, called by its own opening phrase (engine/storyname.js), weighing
-   what its heaviest address still carries, so it takes its place by the same
-   two rules as every other row. On a tie it goes before the address inside it.
-   It leaves on its receipt or when nothing it reached is carrying. A story
-   whose words may not be quoted has no name to be offered by and is not here. */
-function avStories(){
- var es=(typeof CURP!=='undefined'&&CURP&&CURP.story&&CURP.story.entries)||[]; if(!es.length)return [];
- var rc=typeof rcptOf==='function'?rcptOf(CURP.id,false):[], out=[];
- /* parsed once a session, like every other reader of the entries, and the name with it */
- var C=parseCacheFor(CURP);
- es.forEach(function(e){
-  if(!e||typeof e.text!=='string'||storyReleased(e,rc))return;
-  var ck='name\u0001'+e.text, nm=C&&C[ck]!==undefined?C[ck]:storyOpen(e.text); if(C)C[ck]=nm;
-  if(!nm)return;
-  var seen={}, L=parseStoryEntryCached(e,C,CURP.soul).imprints.map(function(im){return BY[im.node];})
-   .filter(function(n){if(!n||!n.cf||!(n.sq>0)||seen[n.i])return false; seen[n.i]=1; return true;})
-   .sort(function(a,b){return b.sq-a.sq;});
-  if(L.length)out.push({story:true,t:e.t,text:e.text,k:nm,nodes:L,ids:L.map(function(n){return n.i;}),i:L[0].i,b:L[0].b,cf:L[0].cf,sq:L[0].sq});});
- return out.reverse();}
 var AV_FIRST=6;
 function avQueueAll(every){
  var M=avMarksNow();
- var r=avatarRank(avStories().concat(W.filter(function(n){return n.sq>0&&n.cf&&avatarPull(n,M)>0;})),M);
+ var r=avatarRank(W.filter(function(n){return n.sq>0&&n.cf&&avatarPull(n,M)>0;}),M);
  return every?r:r.slice(0,AV_FIRST);}
 function avMinutes(q){
  if(!q.length||!CURP||typeof meterPlanWhole!=='function'||typeof relBudget!=='function')return null;
@@ -106033,7 +106035,7 @@ function avFirstHTML(st){
  var any=av&&(((av.pairs||[]).length>0)||Object.keys(av.tags||{}).some(function(b){
   var t=av.tags[b]; return t&&Array.isArray(t.add)&&t.add.length>0;}));
  if(!any||st.r.unread)return '';
- var Q=st.first.filter(function(n){return !n.story;}), out='<section class="av-card avq"><div class="pm-eye">Release first</div>';
+ var Q=st.first, out='<section class="av-card avq"><div class="pm-eye">Release first</div>';
  if(!Q.length)return out+'<p class="av-p">Nothing held.</p></section>';
  out+='<div class="avq-list">'+Q.map(function(n){
   var w=avWhyNow(n), lab=w&&w.t?avTagNm(w.t):(AV_OF[n.b]?AV_OF[n.b].nm:n.b);
@@ -108772,8 +108774,6 @@ function avCqRelease(seat){
  if(!n)return {facts:null,say:'Nothing is queued for the avatar at '+at+'.'};
  var last=(typeof rcptOf==='function'?rcptOf(CURP.id,false):[]).filter(function(r){return r.t&&(r.addr||[]).indexOf(n.i)>=0;})
   .sort(function(a,c){return Date.parse(a.t)-Date.parse(c.t);}).pop();
- /* the facts go to the model, so a story is its feeling there and its words only here */
- if(n.story)return {facts:{releasing:storyFeelNoun(n.cf)},say:'At '+at+', the avatar is releasing '+hubStoryNm(n.text)+'. That is because you kept it. Not released yet.'};
  return {facts:{releasing:n.k},say:'At '+at+', the avatar is releasing '+String(n.k).toLowerCase()+'. '+avCqWhy(n)
   +' '+(last?'Last released '+hubWhen(last.t,Date.now())+'.':'Not released yet.')};}
 cqPlug({id:'avatar',names:['my avatar','the avatar'],what:'Who is being released, and who is becoming.',
@@ -109423,8 +109423,7 @@ function avhRitDue(){
 function avhNext(st){
  if(typeof showOnly==='function'&&showOnly())return null;
  var n=st&&st.first&&st.first[0];
- if(n&&n.story){var ks='story:'+n.t; if(!AVH.no[ks])return {k:ks, nm:'Release \u201c'+n.k+'\u201d', c:seatCol(n.b), i:n.i, ids:n.ids, t:n.t};}
- else if(n){var k='rel:'+n.i; if(!AVH.no[k])return {k:k, nm:'Release '+avTagNm(n.k), c:seatCol(n.b), i:n.i};}
+ if(n){var k='rel:'+n.i; if(!AVH.no[k])return {k:k, nm:'Release '+avTagNm(n.k), c:seatCol(n.b), i:n.i};}
  var p=avhRitDue();
  if(p){var k2='rit:'+ritKey(p.steps)+':'+pracDay(Date.now());
   if(!AVH.no[k2])return {k:k2, nm:'Today\'s ritual', c:(typeof ritCol==='function'?ritCol(p):'var(--accent)'), rit:true};}
@@ -109616,7 +109615,7 @@ function avhBind(host,st){
   var d=avhNext(st); if(!d||d.k!==go.dataset.avhnext)return;
   avhStop('release');
   if(d.rit){if(typeof setTab==='function')setTab(TAB.RITUAL); return;}
-  if(typeof relOpen==='function'){relOpen(d.ids||[d.i],d.t?{story_t:d.t}:undefined); avWatch(null);}};
+  if(typeof relOpen==='function'){relOpen([d.i]); avWatch(null);}};
  var no=q('[data-avhno]');
  if(no)no.onclick=function(){AVH.no[no.dataset.avhno]=1; renderAvatar();};}
 
@@ -118179,42 +118178,6 @@ function qrMarkOf(prov,key,pass,tail){
    ============================================================ */
 var QUICK_RELEASE_ENABLED=true;
 var QR_JOURNEY=null;
-/* THE PERSON'S OWN WORDS MAY HAVE LINES, 24 December. qrPlain refuses every
-   control character, and a line break is one, which is right for a tail, a
-   scope and an id: none of those has a second line, and a hidden character in
-   one is a fault. It was also what read the person's words, and a saved talk
-   puts a break between turns (ui/storyui.js), so every talk of two turns or
-   more read as nothing and "quick release of the boss thing" answered "Which
-   story?". So a break, a tab and the two Unicode line marks become the end of
-   a sentence here, a full stop where the line had none, so one turn never runs
-   into the next, and qrPlain then reads the line exactly as strictly as
-   before. Only for words a person typed or said, on their way in: the request
-   boundary (qrPrepare) still refuses a break, and so does what comes back. */
-function qrSaidWords(value,max){
- if(typeof value!=='string')return null;
- return qrPlain(value.replace(/\t+/g,' ').replace(/[^\S\r\n\u2028\u2029]*[\r\n\u2028\u2029]+\s*/g,'\n').trim()
-  .replace(/([^\n])\n/g,function(m,c){return /[.!?,;:\u2026]/.test(c)?c+' ':c+'. ';}),max);}
-/* A KEPT STORY LONGER THAN THE BOX. The box holds 1200 characters and a talk
-   may run past it. The sentences that carry weight are taken in the order they
-   were said until the room is spent, so what runs is still only their words.
-   The whole story is read for safety first: a part of an unsafe entry is not a
-   safe entry. */
-function qrStoryWords(text){
- var all=qrSaidWords(text,200000); if(!all)return '';
- if(typeof srcSafe==='function'&&(srcSafe(text)||srcSafe(all)||srcSafe(all.normalize('NFKC'))))return '';
- if(all.length<=1200)return all;
- var out='';
- (all.match(/[^.!?\u2026]+[.!?\u2026]*/g)||[]).forEach(function(s){
-  s=s.trim(); if(!s||out.length+s.length+1>1200||!qrFoundFromText(s).length)return;
-  out+=(out?' ':'')+s;});
- return out;}
-/* WHICH SAVED STORY THESE WORDS ARE, or null. By the words and nothing else,
-   so every door that opens a Quick Release on a story names the same one on
-   its receipt without having to pass it along. The newest wins. */
-function qrStoryOf(t){
- var L=(typeof CURP!=='undefined'&&CURP&&CURP.story&&CURP.story.entries)||[];
- for(var i=L.length-1;t&&i>=0;i--)if(L[i]&&typeof L[i].text==='string'&&qrStoryWords(L[i].text)===t)return L[i];
- return null;}
 /* WHAT THE WORDS IN THIS BOX REACH, read fresh every time, 6 December. P0,
    Lance's own words: "when I type in what I want to run in quick release,
    the quick release button does not activate." It never could: readiness
@@ -118245,7 +118208,7 @@ function qrFoundFromText(text){
     qrSafetyCheck and friends: an isolated probe of the panel's own markup,
     with none of the sniffer loaded, reads an empty box rather than
     throwing. */
- var t=qrSaidWords(text,1200);
+ var t=qrPlain(text,1200);
  if(!t||typeof parseStory!=='function'||typeof BY==='undefined')return [];
  var p=parseStory(t), found=[];
  p.imprints.forEach(function(im){var n=BY[im.node]; if(n&&n.cf&&found.indexOf(n)<0)found.push(n);});
@@ -118293,7 +118256,7 @@ function qrGoReady(profile,n,text){
      same one qrFoundFromText above and the real Go press both ask. */
   var raw=typeof text==='string'?text.trim():'';
   if(!raw)return {ok:false,why:''};
-  var t=qrSaidWords(text,1200);
+  var t=qrPlain(text,1200);
   if(!t)return {ok:false,why:'That text has a character Quick Release cannot read. Try retyping it.'};
   if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC'))))
    return {ok:false,why:qrStartSay('safety-route')};
@@ -118445,13 +118408,10 @@ function qrAllSaid(profile,pick){
 function qrOpen(text,ids,limit,going,total,marks){
  var ready=qrGoReady(CURP,(ids||[]).length,text);
  if(!ready.ok){status(ready.why,'fail');return {code:'not-ready'};}
- var t=qrSaidWords(text,1200);
+ var t=qrPlain(text,1200);
  if(!t){status(qrStartSay('input'),'fail');return {code:'input'};}
  if(QR_JOURNEY)qrJourneyClose();
- /* the story these words are, so its receipt can name it and it leaves the
-    list of what is ready (storyReleased, engine/storyname.js) */
- var from={quickLimit:qrPanelLimit(limit)}, ent=qrStoryOf(t); if(ent)from.story_t=ent.t;
- relPick(ids,from);
+ relPick(ids,{quickLimit:qrPanelLimit(limit)});
  if(!RUN.open||!RUN.plan.length){
   var why=RUN.open&&qrAllSaid(CURP,RUN.pick)?'spent':'authority';
   relClose();status(qrStartSay(why),'fail');return {code:why==='spent'?'spent':'plan'};}
@@ -118726,7 +118686,7 @@ function qpgGenerate(){
    not another reading of the words */
 function qpgRun(raw,mkUse,box,total,pick){
  var tot=total||QPG.total;
- var t=qrSaidWords(raw,1200);
+ var t=qrPlain(raw,1200);
  if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
@@ -118802,7 +118762,7 @@ function qrPopZoom(){
  return Math.max(.3,Math.min(1.2,W/1440,H/900,(W-32)/798,(H-48)/764));}
 function qrPopFit(){
  var c=document.querySelector('#rel .qpop-card'); if(c)c.style.zoom=qrPopZoom().toFixed(4);}
-if(typeof window!=='undefined')window.addEventListener('resize',qrPopFit);
+atuResize(qrPopFit);
 function qrPopHtml(rq){
  var nm=String((typeof CURP!=='undefined'&&CURP&&CURP.name)||'').split(/[,\s]/)[0];
  /* the starting profile is named You, which is not a name to greet */
@@ -121144,21 +121104,11 @@ var HUB_TAB={body:'ENERGY',field:'FIELD',compass:'COMPASS',ritual:'RITUAL',avata
    never off what was asked for. */
 function hubNote(line,done){
  var pid=typeof CURP!=='undefined'&&CURP&&CURP.id; if(!pid)return;
- line=hubHush(line);
  var x={pid:pid, after:SRC_CHAT[SRC_CHAT.length-1]||null, at:String(typeof ST_TEXT==='string'?ST_TEXT:'').length,
   said:String(HUB.ask||'').trim(), line:line};
  if(done!==undefined)x.job=done;
  HUB.ask=''; HUB.did=undefined;
  HUB.log.push(x); while(HUB.log.length>HUB_LOG_MAX)HUB.log.shift();}
-/* A STORY'S OWN WORDS ARE NOT SENT WITH IT. What CQ said is laid into the
-   next request to the model, and a story named by its opening phrase would
-   carry a sentence of an earlier entry out with it, which is the grant for
-   past entries and not this. So the phrase is swapped for its short name. */
-var HUB_SAID={};
-function hubHush(line){
- return String(line||'').replace(/(?:, about )?\u201c([^\u201d]*)\u201d(?:, and you said \u201c[^\u201d]*\u201d)?/g,function(m,q){
-  if(!Object.prototype.hasOwnProperty.call(HUB_SAID,q))return m;
-  return (/^, about /.test(m)?', about ':'')+(HUB_SAID[q]||'your story');});}
 function hubTalked(chat){
  return srcTalkWithHub(chat,HUB.log.filter(function(x){return !!CURP&&x.pid===CURP.id;}));}
 function hubSay(line,kind,job){
@@ -121188,42 +121138,28 @@ function hubStaged(a){
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  return !!q&&!q.going&&(q.ids||[]).join(',')===a.key;}
+/* the addresses by name, the way a person would say them. A name carries its
+   seat in brackets on some addresses ("Self-judgment (solar)"), which is a
+   label and not a word anyone says. Past three the line says how many, so
+   the thing named is still exact without reading out a list. */
 var HUB_NUM=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
-/* WHAT A STORY IS CALLED, said back: the phrase it opened with, in quotes
-   because it is theirs, and the feeling word they said beside it when felt is
-   asked for (engine/storyname.js). Never the addresses, which are what the
-   release works on inside and are often named for a flaw. Empty when the text
-   is not one to quote, and the caller says something plainer. */
-function hubStoryNm(text,felt){
- var o=storyOpen(text); if(!o)return '';
- HUB_SAID[o]=storyThing(text);
- var f=felt?storyFelt(text):'';
- return '\u201c'+o+'\u201d'+(f?', and you said \u201c'+f+'\u201d':'');}
-/* and a release nobody named a story for is said by its feelings, three at most */
-function hubFeels(ids){
- var out=[]; (ids||[]).forEach(function(i){var f=BY[i]&&BY[i].cf&&storyFeelNoun(BY[i].cf); if(f&&out.indexOf(f)<0)out.push(f);});
- return hubJoin(out.slice(0,3));}
-/* a release off its receipt: its story when that is still on the record, and
-   otherwise the feelings it reached. The receipt holds the entry's date and
-   never its words. */
-function hubRcptNm(r){
- var e=r.entry&&((CURP.story&&CURP.story.entries)||[]).filter(function(x){return x&&x.t===r.entry;})[0];
- return (e&&hubStoryNm(e.text))||hubFeels(r.addr);}
-/* the entry the words point at: the open box, then the saved entries newest
-   first. The one holding the most of the hint's content words wins, so a story
-   asked for by its own opening phrase is not lost to a newer one that shares a
-   word with it, and it must name something Quick Release can use. Falls back
-   to the hint itself, which is right when it is a feeling ("my anger"). Empty
-   when neither. */
+function hubNames(ids,lead){
+ var nm=(ids||[]).map(function(i){return BY[i]&&String(BY[i].k||'').replace(/\s*\([^)]*\)/g,'');});
+ if(nm.length<=3)return hubJoin(nm);
+ return (HUB_NUM[nm.length]||String(nm.length))+' patterns, '+(lead||'starting with')+' '+hubJoin(nm.slice(0,3));}
+/* the entry the words point at: the open box first, then the saved entries
+   newest first, the first whose text holds one of the hint's content words
+   AND names a feeling Quick Release can use. Falls back to the hint itself,
+   which is right when it is a feeling ("my anger"). Empty when neither. */
 function hubStoryText(hint){
  var words=hubWords(hint); if(!words.length)return '';
  var rows=[typeof ST_TEXT==='string'?ST_TEXT:''];
  ((CURP&&CURP.story&&CURP.story.entries)||[]).slice().reverse().forEach(function(e){rows.push(e&&e.text);});
- var rx=words.map(function(w){return new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i');}), best='', top=0;
- rows.forEach(function(r){
-  var s=String(r||'').replace(/[\u2018\u2019]/g,"'"), n=s?rx.filter(function(x){return x.test(s);}).length:0; if(n<=top)return;
-  var t=qrStoryWords(String(r)); if(t&&qrFoundFromText(t).length){best=String(r); top=n;}});
- if(best)return best;
+ var rx=new RegExp('\\b(?:'+words.map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('|')+')\\b','i');
+ for(var i=0;i<rows.length;i++){
+  var t=String(rows[i]||''); if(!t||!rx.test(t))continue;
+  /* on one line, because a talk of two turns holds a line break and qrPlain refuses one */
+  if(qrFoundFromText(t.replace(/\s+/g,' ').trim().slice(0,1200)).length)return t;}
  return qrFoundFromText(hint).length?hint:'';}
 /* THE QUICK RELEASE IS THE FIRST FLOW: what, how many lines, Start?, the run,
    the rest, what changed. Nothing opens before the number is known. */
@@ -121240,19 +121176,15 @@ function hubQuick(hint,audio,n,pick,asked){
  /* the story these words are, before they are cut to what the release reads: a
     talk of more than one turn holds line breaks, which qrPlain refuses, and a
     refused text was read as no pattern named and took the heaviest instead */
- var raw=text, tie=hubTie(raw,hint); text=qrStoryWords(raw)||raw.replace(/\s+/g,' ').trim().slice(0,1200).trim();
+ var tie=hubTie(text,hint); text=text.replace(/\s+/g,' ').trim().slice(0,1200).trim();
  if(showOnly()){qpgRun(text,null,null); return 'This is a worked example. I can show you the screen, but nothing runs.';}
  var b=meterBudget(CURP);
  if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
- var ids=pick||qpgIds(text);
+ var ids=pick||qpgIds(qrPlain(text,1200));
  if(!ids.length)return Object.keys(relDayRead()).length?'Everything on your record was released today. Nothing has started.':'Nothing on your record is open to release yet.';
  var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
- /* a hint that found no story is a feeling and is said as one, and so is what
-    was named a turn ago, which may not be what this talk opened with */
- var told=raw!==hint&&(hint||(pick&&!asked))?raw:'', lead=(hint||pick?'':asked?'I took your heaviest. ':'You named nothing, so I took your heaviest. ')+'That\'s ';
- a.nm=(told&&hubStoryNm(told))||hubFeels(ids);
- if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubStage(a,n,lead+a.nm);
- var who=lead+((told&&hubStoryNm(told,true))||a.nm);
+ var who=(hint||pick?'':asked?'I took your heaviest. ':'You named nothing, so I took your heaviest. ')+'That\'s '+hubNames(ids);
+ if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubStage(a,n,who);
  HUB.armed=a;
  if(n!==undefined)return who+'. I can run '+HUB_SIZES+' lines. Which one?';
  return who+'. How many lines: '+HUB_SIZES+'?';}
@@ -121262,8 +121194,8 @@ function hubStage(a,n,who){
  qpgRun(a.text,null,null,n,a.ids);
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'That did not open. Nothing has changed.';
- HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,nm:a.nm,audio:a.audio,story:a.story,thr:a.thr};
- var line=(who||'That\'s '+(a.nm||hubFeels(q.ids)))+', up to '+n+' lines.'+(a.story&&a.story.open?' I\'ll keep your story first.':'');
+ HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,audio:a.audio,story:a.story,thr:a.thr};
+ var line=(who||'That\'s '+hubNames(q.ids))+', up to '+n+' lines.'+(a.story&&a.story.open?' I\'ll keep your story first.':'');
  return a.audio?'I\'ll read, you repeat. '+line+' Your own words stay on the screen. Start?':line+' Start?';}
 /* WHAT A RELEASE CAME FROM, 24 December (CQ design D5): the open talk, or the
    saved entry its words were found in, and the open thread it is on. Nothing
@@ -121297,11 +121229,13 @@ function hubRunEnd(o){
  HUB.did=!!(saved&&rc);
  if(!saved){HUB.run=null; return hubSay(o.reach>0?'That didn\'t save. Nothing was charged.':'You ended early. No line was reached, so nothing was saved.');}
  var line=o.ph==='complete'?'Congratulations. You finished your release.':'You ended early. You released '+o.reach+' '+(o.reach===1?'line':'lines')+'.';
- var job=rc?'I ran a quick release of '+hubRcptNm(rc)+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
+ var job=rc?'I ran a quick release of '+hubNames(rc.addr,'led by')+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
  /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
- if(rc&&run.thr&&o.ph==='complete')thrClose(run.pid,run.thr,Date.now(),!showOnly());
+ if(rc&&run.thr&&o.ph==='complete'){thrClose(run.pid,run.thr,Date.now(),!showOnly());
+  /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
+  if(SRC_THR.held&&SRC_THR.held.item.id===run.thr.id)SRC_THR.held=null;}
  if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
  hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
@@ -121367,7 +121301,6 @@ function hubAvatar(){
     the avatar, never your avatar, and the reason it gives is the avatar's.
     avWhySay's own words are in the second person for the page, so they are
     turned here and nowhere else. */
- if(q[0].story)return 'The avatar is releasing '+hubStoryNm(q[0].text)+' first. That is because you kept it.';
  return 'The avatar is releasing '+String(q[0].k).toLowerCase()+' first. '+avCqWhy(q[0]);}
 /* ONE READER PER FACT, 24 December (CQ design D7). "Heaviest" was worked out
    two ways: CQ said the heaviest address, and the notes the model gets ranked
@@ -121471,6 +121404,10 @@ function hubWhen(iso,now){
  if(days<7)return 'on '+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][a.getDay()];
  if(days<14)return 'last week';
  return 'a while ago';}
+/* WHAT ARE MY RELEASES. The receipt ledger is the record of a release that
+   ran (engine/capture.js), so it is read and nothing is written. An undone
+   receipt is left out by rcptOf. The words of the story are never in a
+   receipt and are never said. */
 /* HOW IS IT NOW, 24 December (CQ design S4), for a later day's hello and never
    for an ask. traceReturnCheck was built for this and no caller handed it a
    receipt. This profile's newest finished release, and of its patterns the one
@@ -121484,16 +121421,8 @@ function hubFollow(o){
  if(e&&(srcSafe(e.text)||srcAngleLoss(e.text,parseStory(e.text).hits)))return null;
  var back=traceReturnCheck(CURP,[rc],new Date(now).toISOString()), again=back.filter(function(x){return x.state==='came_back';});
  var ids=(again.length?again:back).map(function(x){return x.addr;}); if(!ids.length)return null;
- /* by the feeling at them and never the address, because an address can be a flaw
-    ("you released arrogance"), and never the story, because this line goes to the model */
- var nm=hubFeels(ids.length>3?ids.slice(0,1):ids); if(!nm)return null;
+ var nm=hubNames(ids.length>3?ids.slice(0,1):ids);
  return {id:rc.id,nm:nm,say:'Last time you released '+nm+'. How is it now?'};}
-/* WHAT ARE MY RELEASES. The receipt ledger is the record of a release that
-   ran (engine/capture.js), so it is read and nothing is written. An undone
-   receipt is left out by rcptOf. The words of the story are never in a
-   receipt: it holds the entry's date, and the name is read off the entry. The
-   facts, which go to the model, carry the addresses as data and never the
-   words. */
 function hubReleases(){
  /* the facts are the person's own newest release and are read on a worked
     example too, because the notes are (srcPersonBriefNow); only the line
@@ -121509,7 +121438,7 @@ function hubReleases(){
   /* a record can hold judged releases from before receipts were kept */
   var h=typeof relHitCount==='function'?relHitCount(CURP):null;
   return out(h&&h.sessions>0?'You have let some patterns go, but I have no receipt to name them from.':'Nothing\'s waiting.');}
- var say=function(r){return hubRcptNm(r)+', '+hubWhen(r.t,now)+(r.halted?', stopped early':'');};
+ var say=function(r){return hubNames(r.addr,'led by')+', '+hubWhen(r.t,now)+(r.halted?', stopped early':'');};
  return out('Your last release was '+say(last)+'.'+(prev?' Before that, '+say(prev)+'.':''));}
 /* ONE CARD FROM THE WISDOM SCHOOL. The card is a law (HARM) and its own words
    are what is said, whole sentences only and short: nothing is composed, so
@@ -121582,18 +121511,18 @@ function hubAffKeep(a){
 function hubStoryOpen(){
  HUB.story={at:Date.now()};
  return 'Go ahead. I\'m listening.';}
-/* STOPPING asks to keep what was said, naming it by the phrase it opened with
-   and the feeling said in it, and never by a judgement on it. Nothing is saved before the yes. */
+/* STOPPING asks to keep what was said, naming it by the feelings it reached
+   and never by its words. Nothing is saved before the yes. */
 function hubStoryEnd(){
  HUB.story=null;
  var t=String(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
  if(!t)return 'Okay.';
  if(showOnly())return hubExample();
- var nm=hubStoryNm(t,true);
+ var ids=[]; try{ids=qrFoundFromText(t).map(function(n){return n.i;});}catch(e){ids=[];}
  HUB.armed={at:Date.now(),key:'story',kind:'story',pid:CURP.id,n:t.length};
  /* THE QUESTION IS LAST. Rule 1 of the line check holds a line that asks and
     then goes on to say something, so the thing is named first and asked after. */
- return 'Okay. That\'s your story'+(nm?', about '+nm:'')+'. Keep this?';}
+ return 'Okay. That\'s your story'+(ids.length?', about '+hubNames(ids,'led by'):'')+'. Keep this?';}
 /* stCommit answers ok for an entry the browser refused, because it stays on the
    page with its words, so saved is what is read. The next yes writes the same
    entry and not a second one (again, stCommit). */
@@ -121753,7 +121682,7 @@ function hubTake(v){
    every time. */
 /* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
    the person asked, and an honest nothing when there is none. Reads only. */
-function hubThread(){return thrWhere(CURP.id,Date.now()).line;}
+function hubThread(){var h=SRC_THR.held; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
 function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Say more for the rest.';}
 /* SHOW ME AROUND opens the first arrival's card again (ui/firstrun.js), from
    any page: the Story page is where its symbols are, so it goes there first.
@@ -121903,8 +121832,7 @@ try{window.__at&&window.__at('ui/hub.js');}catch(e){}
    named and asked about, none is said, and the target is held as the item
    itself and not as its place in a list, because a list can move between the
    question and the yes. The person's own words are never spoken: a story is
-   named by its day and its short name (storyThing, engine/storyname.js), never
-   by a judgement on the person, and its words are on the yes card.
+   named by its day and what it is about, and its words are on the yes card.
    ============================================================ */
 /* the items a hint may point at. at is when, text is what the hint is read
    against, where is the control's own index at the moment it is asked */
@@ -121947,12 +121875,8 @@ function hubDelDay(at){
  return /week|while/.test(d)?j3When(at):d;}
 function hubDelName(o){
  if(o.k==='story'){
-  /* said aloud with a question about losing it, so the short name and not the
-     sentence, which stands on the card (tests/hubdel.js holds that): "the boss
-     thing", or the feeling they said when no person or deed is in it */
-  var nm=storyThing(o.text);
-  if(!nm){var f=parseStoryEntry(o.ref).imprints.filter(function(im){return !im.inferred;})[0]; nm=f?storyFeelNoun(f.fetter):'';}
-  return 'from '+hubDelDay(o.at)+(nm?', about '+nm:'');}
+  var ids=[]; try{ids=qrFoundFromText(o.text).map(function(n){return n.i;});}catch(e){ids=[];}
+  return 'from '+hubDelDay(o.at)+(ids.length?', about '+hubNames(ids.slice(0,2)):'');}
  if(o.k==='day')return o.text+' from '+hubDelDay(o.at);
  if(o.k==='saved')return o.nm+' in Saved';
  return o.nm+(o.p.when?', '+String(o.p.when).toLowerCase():'');}
@@ -125939,13 +125863,16 @@ function impRoomPaint(r){
   st.style.setProperty('--impenv','url('+cv.toDataURL('image/png')+') 0 0/100% 100% no-repeat');
  }catch(e){IMPBG.key='';}}
 (function(){
- var raf=0;
- addEventListener('resize',function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});});
+ /* one gate, ui/resizegate.js. The two rooms shared one pending flag here, so
+    a frame waiting on the Field's window dropped the Imprints bank's */
+ function room(){envStagePaint();}
+ function bank(){impRoomPaint();}
+ atuResize(room);
  if(typeof ResizeObserver!=='undefined')document.addEventListener('DOMContentLoaded',function(){
   var st=document.getElementById('stage'); if(!st)return;
-  new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; envStagePaint();});}).observe(st);
+  new ResizeObserver(function(){atuFrame(room);}).observe(st);
   var il=document.getElementById('impsl');
-  if(il)new ResizeObserver(function(){if(raf)return; raf=requestAnimationFrame(function(){raf=0; impRoomPaint();});}).observe(il);});
+  if(il)new ResizeObserver(function(){atuFrame(bank);}).observe(il);});
 })();
 
 try{window.__at&&window.__at('ui/envfx.js');}catch(e){}
@@ -127760,7 +127687,7 @@ var CONE={open:false, tab:false, spin:0.6, drag:null, raf:null, t:0,
  hov:-1, mir:null,
  /* ro: the pane's own size watch, lt: whether the glass is the light one
     (coneTone), round OJ */
- ro:null, roq:0, lt:null, th:'',
+ ro:null, lt:null, th:'',
  /* top: the view from above, round IA's B and C, one of Energetics' two
     views. nt: the Registers' pitch, which a vertical drag sets; it was the
     needle's tilt and the Registers borrowed it, so it outlived the needle.
@@ -128717,6 +128644,7 @@ function coneLayout(){
  if(CONE.climb)clRender();}
 function coneTick(){
  if(!CONE.open)return;
+ atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
  /* EASED, NEVER SNAPPED. Ruled. Twelve per cent of the remaining distance a
     frame settles inside about a third of a second, which is quick, and it
     arrives rather than stopping. The target is released once it is close
@@ -129297,9 +129225,7 @@ function coneOpen(inTab){
  /* the playground's frame, the one mark on the pane that says it is one */
  if(cw)cw.classList.toggle('en-play',en);
  if(cw&&typeof ResizeObserver==='function'){
-  if(!CONE.ro)CONE.ro=new ResizeObserver(function(){
-   if(CONE.roq)return;
-   CONE.roq=requestAnimationFrame(function(){CONE.roq=0; if(CONE.open)coneLayout();});});
+  if(!CONE.ro)CONE.ro=new ResizeObserver(function(){if(CONE.open)atuFrame(coneLayout);});
   CONE.ro.observe(cw);}
  /* ONE FRAME LOOP, NOT ONE PER PRESS. Every switch repaints through here, and
     this called coneTick with the last frame it scheduled still pending, so
@@ -129450,7 +129376,7 @@ function coneOpen(inTab){
    var b=CONE.cv.getBoundingClientRect();
    coneZoomAt(CONE.zT*(e.deltaY<0?1.12:1/1.12),e.clientX-b.left,e.clientY-b.top);};
   }
- addEventListener('resize',coneLayout);}
+ atuResize(coneLayout);}
 function coneClose(){
  CONE.open=false; CONE.tab=false; CONE.drag=null;CONE_SON_AT=null;
  if(CONE.raf)cancelAnimationFrame(CONE.raf);
@@ -129458,7 +129384,7 @@ function coneClose(){
  /* both doors' hosts, since the card was in one of them */
  ['cone','cnen'].forEach(function(id){var h=document.getElementById(id);
   if(h){h.style.display='none';h.innerHTML='';h.classList.remove('tabmode');}});
- removeEventListener('resize',coneLayout);}
+ atuResizeOff(coneLayout);}
 
 /* ============================================================
    THE LADDER, ON THE COMPASS.
@@ -134247,12 +134173,12 @@ function kbxPopOpen(){
  if(window.MutationObserver){
   KBX_POPOB=new MutationObserver(function(){if(!document.body.classList.contains('tab-know'))kbxPopClose(true);});
   KBX_POPOB.observe(document.body,{attributes:true,attributeFilter:['class']});}
- window.addEventListener('resize',kbxPopPlace);}
+ atuResize(kbxPopPlace);}
 function kbxPopClose(quiet){
  var d=document.getElementById('kbxpopw'); if(!d)return false;
  d.parentNode.removeChild(d);
  if(KBX_POPOB){KBX_POPOB.disconnect(); KBX_POPOB=null;}
- window.removeEventListener('resize',kbxPopPlace);
+ atuResizeOff(kbxPopPlace);
  var b=document.getElementById('kbxplay'); if(b&&quiet!==true)try{b.focus({preventScroll:true});}catch(e){b.focus();}
  return true;}
 
@@ -134298,7 +134224,7 @@ function kbxFade(){
  var l=document.getElementById('kbxl'); if(!l)return;
  var f=function(){var x=document.getElementById('kbxl'); if(x)x.classList.toggle('more',x.scrollHeight-x.clientHeight-x.scrollTop>2);};
  f(); [120,360,420].forEach(function(ms){setTimeout(f,ms);});
- if(!l.getAttribute('data-fade')){l.setAttribute('data-fade','1'); l.addEventListener('scroll',f); if(!window.KBX_FADEW){window.KBX_FADEW=1; window.addEventListener('resize',f);}}}
+ if(!l.getAttribute('data-fade')){l.setAttribute('data-fade','1'); l.addEventListener('scroll',f); if(!window.KBX_FADEW){window.KBX_FADEW=1; atuResize(f);}}}
 function kbtWire(){
  var host=document.getElementById('kbx'); if(!host||host.getAttribute('data-wired'))return;
  host.setAttribute('data-wired','1');
@@ -135677,7 +135603,7 @@ function secGo(sec){
   if(typeof sfx==='function')sfx('tap');
   setTab(TAB.QUICK);
   var q=$('qpg-text'); if(q&&q.offsetParent)q.focus();});
- addEventListener('resize',secAlign);
+ atuResize(secAlign);
  sb.addEventListener('transitionend',function(e){if(e.propertyName==='max-width')secAlign();});
  var fold=$('tabnames'); if(fold)fold.addEventListener('change',secAlign);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(secAlign);
@@ -135979,7 +135905,7 @@ function fitGrid(el){
 function fitGrids(){
  document.querySelectorAll('.g6,.gdom').forEach(fitGrid);}
 (function(){
- addEventListener('resize',fitGrids);
+ atuResize(fitGrids);
  /* measured after layout and not during it, the same way paintTabEdge learned
     to. Called straight after the buttons are appended it reads the grid at a
     width the rail has not settled on yet. */
@@ -136652,7 +136578,7 @@ function paintTabEdge(){
 (function(){
  var t=document.getElementById('tabbar');
  if(t)t.addEventListener('scroll',paintTabEdge);
- addEventListener('resize',paintTabEdge);
+ atuResize(paintTabEdge);
  /* measured after layout, not during it. Called straight after the tabs are
     appended it read the strip at its unconstrained width and reported there
     was nothing past the edge on a window where Summary was off it. */
@@ -137900,12 +137826,12 @@ var NavPour=(function(){
  function init(){
   if(!build())return;
   if(MQ.addEventListener)MQ.addEventListener('change',activate);
-  addEventListener('resize',relayout);
+  atuResize(relayout);
   /* THE RING IS FOR THE KEYBOARD. A press never shows it, however the focus got there */
   addEventListener('keydown',function(e){if(e.key==='Tab'||e.key.indexOf('Arrow')===0||e.key==='Enter'||e.key===' ')top.classList.add('navkbd');},true);
   addEventListener('pointerdown',function(){top.classList.remove('navkbd');},true);
   /* the row is measured, so whatever moves it (a longer name in the pill, a late font) lays it out again */
-  if(window.ResizeObserver){var ro=new ResizeObserver(function(){if(!anim)relayout();});ro.observe(sbar);ro.observe(bar);}
+  if(window.ResizeObserver){var ro=new ResizeObserver(function(){if(!anim)atuFrame(relayout);});ro.observe(sbar);ro.observe(bar);}
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
   activate();}
  init();
@@ -142768,7 +142694,7 @@ function pwWireOnce(){
    var i=f.indexOf(document.activeElement);
    if(e.shiftKey&&(i<=0)){e.preventDefault(); f[f.length-1].focus();}
    else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault(); f[0].focus();}}},true);
- addEventListener('resize',function(){if(PW.open){pwTipHide();}});}
+ atuResize(function(){if(PW.open){pwTipHide();}});}
 
 /* ---- the sheet's own rules, injected once, the way plans.js and lock.js
    carry theirs, because the shell stylesheet is held by another seat ---- */
@@ -145577,7 +145503,7 @@ function guideCss(){
 (function(){
  if(typeof document==='undefined'||typeof addEventListener!=='function')return;
  addEventListener('keydown',function(e){ if(e.key==='Escape'&&GD.open){guideShut(); e.stopPropagation();} },true);
- addEventListener('resize',function(){ if(GD.open)gdPlace(); });
+ atuResize(function(){ if(GD.open)gdPlace(); });
  addEventListener('scroll',function(){ if(GD.open)gdPlace(null); },true);
  document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('#guide'))return;
@@ -150972,7 +150898,7 @@ function tutOpen(force){
  if(still)h.classList.add('in'); else requestAnimationFrame(function(){ if(TUT.h===h)h.classList.add('in'); });
  addEventListener('keydown',tutKey,true);
  document.addEventListener('click',tutPress,true);
- addEventListener('resize',tutPlace);
+ atuResize(tutPlace);
  /* the stage moves under a card when the Talk circle's caption grows or the
     lens is placed late, so the spot is asked again a moment after it opens */
  TUT.t=setTimeout(tutPlace,400);
@@ -150982,7 +150908,7 @@ function tutClose(how){
  TUT.open=false; clearTimeout(TUT.t);
  removeEventListener('keydown',tutKey,true);
  document.removeEventListener('click',tutPress,true);
- removeEventListener('resize',tutPlace);
+ atuResizeOff(tutPlace);
  var h=TUT.h; TUT.h=null; if(h&&h.parentNode)h.parentNode.removeChild(h);
  try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(TUT_KEY,'1'); }catch(e){}
  /* focus goes back to where it was, unless that was a control the card's own
@@ -155055,6 +154981,7 @@ function render(){
 /* ---- the loop ---- */
 let last=0;
 function loop(ts){
+ atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
  if(!REDUCED)S.t+=(last?Math.min(.05,(ts-last)/1e3):0);
  last=ts; 
  /* the bars' own motion runs here and nowhere else: nothing is written when
@@ -155390,5 +155317,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012485453"></div>
+<div id="eof" hidden data-len="012479291"></div>
 </body></html>
