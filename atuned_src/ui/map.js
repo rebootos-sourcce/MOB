@@ -2829,7 +2829,18 @@ function bmNodeLayout(){
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
    ten. The three readings of question A differ here and nowhere else. */
+/* CHANGED 24 December, owner ruling, his words: "The node rings, they create a lot of visual noise ... dim it a bit so the
+   point is more visible". At rest the rings stand back and the point is at full. A place holding more still says so twice:
+   its arc is longer and it is stronger (.38 at the least a place can hold to .72 at ten out of ten). Pointed at, inside the
+   open or pointed part, or held by a pattern, its ring comes back to full. A hollow ring is all an empty place has, so it
+   is dimmed less than the ring round a point */
+var BMRING={empty:.76,track:.34,lo:.4,hi:.72};
+function bmRingFull(p,v,at,sel,mine){
+ if(mine||(BM.hoverPlace===p&&v===BM.hoverView))return true;
+ return sel.concat(BM.hoverList||[],[BM.hoverReg]).some(function(r){
+  return !!r&&r.v===v&&at[0]>=r.box[0]&&at[0]<=r.box[2]&&at[1]>=r.box[1]&&at[1]<=r.box[3];});}
 function bmDrawAddr(g,vs,dl,dt){
+ var sel=bmSelAll();
  var Pa=BM.pa, zI=Pa.z0*1.7, ic=BM.amode==='A4'?bmSstep(zI*0.8,zI*1.25,Pa.cam.z):0, onLine={};
  BM.sabs.forEach(function(s){s.nids.forEach(function(id){onLine[id]=Math.max(onLine[id]||0,s.T);});});
  var C=BM.conn||{};
@@ -2880,12 +2891,15 @@ function bmDrawAddr(g,vs,dl,dt){
       keyline and core cut it out of the glow, the ring is the seat's colour at full. The weight states are the ones it
       had: a place holding nothing is the hollow ring; one holding charge has the lit centre and the arc, filled to
       its weight out of ten. A place on the far side is fainter and has no keyline. */
-   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?1:1.6),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
+   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?.4:1.6),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
    g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);/* a small ring is lightened, so the violets still read against their own seat's glow */
-   g.strokeStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,(held?1:.9)*ringA);g.lineWidth=sm?1.5:held?2:1.7;g.stroke();
-   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max(sm?1.4:1.8,r-(sm?1.6:2.2)),0,BMTAU);g.fillStyle=bmRgba(viv,ringA);g.fill();
+   var full=bmRingFull(p,v,at,sel,mine);
+   g.strokeStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,(full?(held?1:.9):held?BMRING.track:BMRING.empty)*ringA);
+   g.lineWidth=full?(sm?1.5:held?2:1.7):held?(sm?1.1:1.3):(sm?1.3:1.5);g.stroke();
+   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max(sm?1.6:2.2,r-(sm?1.4:1.9)),0,BMTAU);g.fillStyle=bmRgba(sm?bmMix(viv,[255,255,255],.22):viv,ringA);g.fill();
     g.beginPath();g.arc(s[0],s[1],r+(sm?.2:.4),-Math.PI/2,-Math.PI/2+BMTAU*ch/10);
-    g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],.7),ringA);g.lineWidth=sm?1.8:2.8;g.stroke();}
+    g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],full?.7:.5),(full?1:BMRING.lo+(BMRING.hi-BMRING.lo)*clamp((ch-.3)/9.7,0,1))*ringA);
+    g.lineWidth=full?(sm?1.8:2.8):(sm?1.3:1.8);g.stroke();}
    var sf=sonifyPulse(sonifyAddressKey(p.ids));
    if(sf>0){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.6),.7*sf);g.lineWidth=1.6;g.stroke();}
    if(BM.hoverPlace===p&&v===BM.hoverView){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);
@@ -3839,7 +3853,7 @@ var BMOVL={
   tip:'How open each of your seven points is: the wider and brighter the glow, the more open. No glow and a second ring round it is blocked.'},
  /* CHANGED 22 December, owner ruling: the word a person reads is Channels. The key stays nadi. */
  nadi:{nm:'Channels',ic:'M12 3v18M12 4.5c5 2.6 5 5 0 7.5s-5 5 0 7.5M12 4.5c-5 2.6-5 5 0 7.5s5 5 0 7.5',
-  tip:'The two strands that wind round the flow: ida on your left, pingala on your right. An old yogic map, not anatomy.'},
+  tip:'Ida on your left and pingala on your right wind round the centre channel, and each stretch thins where its point holds more. An old yogic map, not anatomy.'},
  mer:{nm:'Meridians',ic:'M6.5 3.5c-1.5 6 1.5 11 0 17M12 3.5v17M17.5 3.5c1.5 6-1.5 11 0 17',
   tip:'The twelve regular channels of Chinese medicine, drawn as 13 lines on each side: one channel runs as two. An old map, not anatomy.'},
  sab:{nm:FB_BYK.saboteurs.nm,ic:FB_BYK.saboteurs.ic,tip:FB_BYK.saboteurs.tip},

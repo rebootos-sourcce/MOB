@@ -179,6 +179,88 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     tl=document.querySelector('#bmregs .bm-pt:not(.on)');
    return {off:f(off),tile:f(tl),on:f(on),track:getComputedStyle(off.parentNode).backgroundColor};});
   return {ok:q.off===q.tile&&q.on.startsWith('rgb(27, 23, 20) / none')&&q.track==='rgba(0, 0, 0, 0)',got:q};});
+ /* BC7 to BC10, 24 December: "The node rings, they create a lot of visual noise ... dim it a bit so the point is more
+    visible", "how do we show where it's impaired along that chain ... crown down to the root", "that shape goes all the way
+    up to the crown" */
+ await t('BC7: at rest a ring is dimmer than it was and than its point, a fuller place is stronger, a pointed one is full',async()=>{
+  const q=await pg.evaluate(()=>{
+   const g=BM.ctx, keep={arc:g.arc,fill:g.fill,stroke:g.stroke}, was=window.bmDrawAddr; let inA=false, last=null, log=[];
+   const alpha=s=>{const m=/^rgba\([^)]*,\s*([\d.]+)\)$/.exec(String(s));return (m?+m[1]:1)*g.globalAlpha;};
+   window.bmDrawAddr=function(){inA=true;try{return was.apply(this,arguments);}finally{inA=false;}};
+   g.arc=function(x,y,r,a,b){last={x,y,r,part:b-a<BMTAU-.001};return keep.arc.apply(g,arguments);};
+   g.fill=function(){if(inA&&last&&!/^rgba\(6, 8, 12/.test(g.fillStyle))log.push(Object.assign({k:'f',al:alpha(g.fillStyle)},last));return keep.fill.apply(g,arguments);};
+   g.stroke=function(){if(inA&&last)log.push(Object.assign({k:'s',al:alpha(g.strokeStyle)},last));return keep.stroke.apply(g,arguments);};
+   const nodes=()=>{const by={};log.forEach(o=>{const k=o.x.toFixed(1)+','+o.y.toFixed(1);(by[k]=by[k]||[]).push(o);});return by;};
+   /* Sofia holds almost nothing, so hers are the hollow rings; Ana, after her, holds something at every place */
+   const who=n=>{loadP(PEOPLE.findIndex(x=>x.nm===n));setTab(TAB.ENERGY);log=[];__set(['addr','flow']);return nodes();};
+   const empty=Object.values(who('Sofia')).filter(a=>!a.some(o=>o.k==='f')).map(a=>Math.max(...a.filter(o=>o.k==='s').map(o=>o.al)));
+   const rest=who('Ana'); const held=[];
+   Object.keys(rest).forEach(k=>{const a=rest[k], pt=a.filter(o=>o.k==='f'), ring=a.filter(o=>o.k==='s');
+    if(!pt.length)return;
+    const arc=ring.filter(o=>o.part)[0];
+    held.push({k,pt:pt[0].al,ring:Math.max(...ring.map(o=>o.al)),arc:arc?arc.al:null,ch:0});});
+   /* each held place's own weight, off the same node the figure draws */
+   const v0=BMG.places; [0,1].forEach(v=>{v0.filter(p=>bmSolidOn(p,v)).forEach(p=>{const at=bmAt(p,v), s=bmW2S(at[0]+bmVX(v),at[1],v),
+     h=held.filter(o=>o.k===s[0].toFixed(1)+','+s[1].toFixed(1))[0]; if(h){h.ch=Math.max(...p.ids.map(id=>BY[id].sq||0));h.p=p;h.v=v;}});});
+   const top=held.filter(h=>h.p).sort((a,b)=>b.ch-a.ch)[0], low=held.filter(h=>h.p).sort((a,b)=>a.ch-b.ch)[0];
+   BM.hoverPlace=top.p;BM.hoverView=top.v;log=[];bmDraw(.016);
+   /* its own two rings; the third stroke is the pointer's white one */
+   const hot=(nodes()[top.k]||[]).filter(o=>o.k==='s').slice(0,2).map(o=>o.al); BM.hoverPlace=null;
+   g.arc=keep.arc;g.fill=keep.fill;g.stroke=keep.stroke;window.bmDrawAddr=was;BM.dirty=true;
+   return {n:held.length,empty:empty.length,maxEmpty:Math.max(...empty),maxRing:Math.max(...held.map(h=>h.ring)),minPt:Math.min(...held.map(h=>h.pt)),
+    lo:[low.ch,low.arc],hi:[top.ch,top.arc],hot};});
+  return {ok:q.n>=5&&q.empty>=5&&q.maxEmpty<=.8&&q.maxRing<=.75&&q.maxRing<q.minPt&&q.hi[0]>q.lo[0]&&q.hi[1]>q.lo[1]+.03
+    &&q.hot.length>=2&&q.hot.every(a=>a>=.99),got:q};});
+
+ /* the channels, read off the Back figure's own pixels. Every hue is made white for the reading, so brightness is strength
+    and width and nothing else */
+ await pg.evaluate(()=>{
+  window.__white=function(){window.__hue=[bmSeatC,BMIDA,BMPIN];window.bmSeatC=()=>[255,255,255];BMIDA=[255,255,255];BMPIN=[255,255,255];};
+  window.__hueBack=function(){window.bmSeatC=__hue[0];BMIDA=__hue[1];BMPIN=__hue[2];BM.dirty=true;};
+  /* what the channels alone put in a box of the Back figure, figure units about its midline and screen px */
+  window.__base=null;
+  window.__chan=function(){__set([]);const a=__px();__set(['nadi']);const b=__px(), W=BM.cv.width, d=BM.dpr;
+   const at=y=>bmW2S(50+bmVX(1),y,1);
+   return {at,
+    sum:(y,x0,x1,dy0,dy1)=>{const c=at(y);let s=0;for(let yy=Math.round((c[1]+dy0)*d);yy<=Math.round((c[1]+dy1)*d);yy++)
+      for(let x=Math.round((c[0]+x0)*d);x<=Math.round((c[0]+x1)*d);x++){const k=(yy*W+x)*4;
+       s+=Math.max(0,(b[k]*b[k+3]-a[k]*a[k+3])/255);}return s;},
+    ends:()=>{const x=at(PMYP.crown)[0];let lo=1e9,hi=-1e9;for(let y=0;y<BM.H;y++){let n=0;for(let dx=-1;dx<=1;dx++){
+       const k=(Math.round(y*d)*W+Math.round((x+dx)*d))*4;n=Math.max(n,Math.abs(a[k]-b[k])+Math.abs(a[k+1]-b[k+1])+Math.abs(a[k+2]-b[k+2])+Math.abs(a[k+3]-b[k+3]));}
+      if(n>30){lo=Math.min(lo,y);hi=Math.max(hi,y);}}return {top:lo,bot:hi,crown:at(PMYP.crown)[1],root:at(PMYP.root)[1]};},
+    px:b};};});
+ await t('BC8: the centre channel runs from the Root centre to the Crown centre on the Back',async()=>{
+  const q=await pg.evaluate(()=>__chan().ends());
+  return {ok:Math.abs(q.top-q.crown)<=5&&Math.abs(q.bot-q.root)<=5,got:q};});
+ /* one reading a centre: at the Sushumna, clear of the strands, a little below the crown, above the root, both sides of the rest */
+ const chain=name=>pg.evaluate(name=>{
+  loadP(PEOPLE.findIndex(x=>x.nm===name));setTab(TAB.ENERGY);__white();
+  const c=__chan(), out=PMBANDS.map(m=>{const up=()=>c.sum(m.yp,-2,2,-13,-9), dn=()=>c.sum(m.yp,-2,2,9,13);
+   return {k:m.k,load:bmSeatLoad(m.b),b:Math.round(m.k==='crown'?dn():m.k==='root'?up():(up()+dn())/2)};});
+  /* the two strands, half way between two centres, out at their widest */
+  const mid=(a,b)=>{const y=(PMYP[a]+PMYP[b])/2;return Math.round(c.sum(y,12,45,-6,6)+c.sum(y,-45,-12,-6,6));};
+  /* what the gates alone add, beside the channel at each centre */
+  const was=window.bmDrawGates; window.bmDrawGates=function(){}; const bare=__chan(); window.bmDrawGates=was;
+  const gate=PMBANDS.map(m=>({k:m.k,load:bmSeatLoad(m.b),g:Math.round(c.sum(m.yp,6,16,-7,7)-bare.sum(m.yp,6,16,-7,7))}));
+  const q={out,gate,clear:mid('throat','eye'),choked:mid('solar','heart'),all:Array.from(c.px).reduce((s,v,i)=>(s+v*(i%97+1))%1000000007,0)};
+  __hueBack(); return q;},name);
+ let ana, tom;
+ await t('BC9: the chain is brightest where a centre holds least, in the order of the chips, for two people differently',async()=>{
+  ana=await chain('Ana'); tom=await chain('Tomas');
+  const s=ana.out.slice().sort((a,b)=>a.load-b.load); let bad=0;
+  s.forEach((a,i)=>s.slice(i+1).forEach(b=>{if(b.load>a.load+1&&b.b>a.b*1.08)bad++;}));
+  const diff=ana.out.filter((a,i)=>Math.abs(a.b-tom.out[i].b)>a.b*.15).length;
+  return {ok:bad===0&&s[0].b>0&&s[s.length-1].b<s[0].b*.5&&ana.clear>ana.choked*1.6&&ana.all!==tom.all&&diff>=2,
+   got:{bad,diff,clear:ana.clear,choked:ana.choked,ana:s.map(x=>[x.k,x.load,x.b]),tom:tom.out.map(x=>[x.k,x.load,x.b])}};});
+ await t('BC10: a gate stands at every centre holding 50 or over and nowhere else, with no number or word on the figure',async()=>{
+  const q=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Ana'));setTab(TAB.ENERGY);
+   const g=BM.ctx, f=g.fillText, st=g.strokeText, was=window.bmDrawFlow; let inF=false,words=0;
+   window.bmDrawFlow=function(){inF=true;try{return was.apply(this,arguments);}finally{inF=false;}};
+   g.fillText=function(){if(inF)words++;return f.apply(g,arguments);}; g.strokeText=function(){if(inF)words++;return st.apply(g,arguments);};
+   __set(['flow','nadi']); g.fillText=f;g.strokeText=st;window.bmDrawFlow=was;
+   return {words,tip:BMOVL.nadi.tip};});
+  const gates=ana.gate.filter(x=>x.g>500).map(x=>x.k), heavy=ana.gate.filter(x=>x.load>=50).map(x=>x.k);
+  return {ok:heavy.length>0&&gates.join()===heavy.join()&&q.words===0&&/holds more/.test(q.tip)&&!/\u2014/.test(q.tip),got:{gates,heavy,words:q.words,px:ana.gate}};});
  ok(errs.length===0,'no page errors, '+errs.slice(0,3).join(' | '));
  await ctx.close();
 

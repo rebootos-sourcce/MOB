@@ -125,7 +125,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const q=await pg.evaluate(()=>{const V=__views();return V.map(v=>{const s=bmW2S(44.5+bmVX(v),70,V.length===2?v:0),d=BM.sctx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
      return {rgb:Math.max(d[0],d[1],d[2]),a:d[3]};});});
    return {ok:q.length===2&&q.every(b=>b.rgb<=20&&b.a>=110&&b.a<=135),got:q};});
-  await bt('BT9: '+tag+'every node ring stands 3 to 1 or better against the body round it, on both figures',async()=>{
+  await bt('BT9: '+tag+'every node stands out against the body round it, its point 3 to 1 or better, on both figures',async()=>{
    const png=(await pg.screenshot()).toString('base64');
    const q=await pg.evaluate(async png=>{const im=new Image();await new Promise((y,n)=>{im.onload=y;im.onerror=n;im.src='data:image/png;base64,'+png;});
     const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const D=g.getImageData(0,0,c.width,c.height).data;
@@ -135,11 +135,17 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     const med=a=>a.slice().sort((p,q)=>p-q)[a.length>>1], V=__views();
     /* the body's own tint as the screen shows it, read on a thigh where nothing is drawn */
     return {figs:V.length,v:V.map(v=>{const i=V.length===2?v:0;const T=[];for(let y=64;y<=76;y+=2){const s=bmW2S(44.5+bmVX(v),y,i);T.push(lum(s[0],s[1]));}const body=med(T);
-      const R=BMG.places.filter(p=>bmSolidOn(p,v)).map(p=>{const s=__at(p,v,i),r=bmNodeR(p),ring=[];
-       for(let k=0;k<24;k++){const t=k/24*Math.PI*2,co=Math.cos(t),si=Math.sin(t);let m=0;for(let q=r-1;q<=r+1.5;q+=.5)m=Math.max(m,lum(s[0]+co*q,s[1]+si*q));ring.push(m);}
-       return (med(ring)+.05)/(body+.05);});
-      return {n:R.length,body:+body.toFixed(4),low:+Math.min(...R).toFixed(2),under3:R.filter(x=>x<3).length};})};},png);
-   return {ok:q.figs===2&&q.v.every(v=>v.n>10&&v.under3===0),got:q};});
+      /* CHANGED 24 December, owner ruling: Body, rings and channels (the ring is dimmed so the point reads: a place that
+         holds charge is read at its point, 3 to 1 as before; a hollow one at its ring, which stands back and must stay seen) */
+      const all=BMG.places.filter(p=>bmSolidOn(p,v)).map(p=>{const s=__at(p,v,i),r=bmNodeR(p),ring=[];
+       const held=Math.max(...p.ids.map(id=>BY[id].sq||0))>=.3;
+       for(let k=0;k<24;k++){const t=k/24*Math.PI*2,co=Math.cos(t),si=Math.sin(t);let m=0;
+        for(let q=held?0:r-1;q<=(held?1:r+1.5);q+=.5)m=Math.max(m,lum(s[0]+co*q,s[1]+si*q));ring.push(m);}
+       return {held,x:(med(ring)+.05)/(body+.05)};});
+      const P=all.filter(a=>a.held).map(a=>a.x), H=all.filter(a=>!a.held).map(a=>a.x);
+      return {n:all.length,body:+body.toFixed(4),point:P.length?+Math.min(...P).toFixed(2):null,hollow:H.length?+Math.min(...H).toFixed(2):null,
+        weak:P.filter(x=>x<3).length+H.filter(x=>x<1.8).length};})};},png);
+   return {ok:q.figs===2&&q.v.every(v=>v.n>10&&v.weak===0),got:q};});
   await bt('BT7: '+tag+'nothing looks pressed until a part is, and then the menu shows it and its region is lit on the figure',async()=>{
    const read=()=>pg.evaluate(()=>{const b=[...document.querySelectorAll('#bmregs .bm-pt')];
     return {on:b.filter(e=>e.classList.contains('on')||/ 4\.5px/.test(getComputedStyle(e).boxShadow)).map(e=>e.getAttribute('data-bmpart')+':'+e.getAttribute('data-bmpv')),
@@ -294,14 +300,17 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    /* a phone keeps the true points, so there alone the ones a seat covers are still excused */
    (BM.phone?[0]:[0,1]).forEach(V=>BMG.places.forEach(p=>{ if(!bmSolidOn(p,V)||(BM.phone&&seats.some(s=>Math.hypot(p.x-50,p.y-s.y)<BMSEATR+1.1)))return;
      const w=typeof bmAt==='function'?bmAt(p,V):[bmPlaceX(p,V),p.y], c=bmW2S(w[0]+(BM.phone?0:bmVX(V)),w[1]), r=typeof bmNodeR==='function'&&p.sm?bmNodeR(p):bmMarkR(p), ringC=[], ringV=[], rndC=[], rndV=[];
+     const held=Math.max(...p.ids.map(id=>BY[id].sq||0))>=.3;
      for(let k=0;k<24;k++){const t=k/24*Math.PI*2, co=Math.cos(t), si=Math.sin(t); let mc=0,mv=0;
-       for(let q=r-1;q<=r+3;q+=.5){const s=at(c[0]+co*q,c[1]+si*q);mc=Math.max(mc,s.c);mv=Math.max(mv,s.v);}
+       /* CHANGED 24 December, owner ruling: Body, rings and channels (a place that holds charge is read from its point out,
+          its ring dimmed round it; a hollow one at its ring) */
+       for(let q=held?0:r-1;q<=r+3;q+=.5){const s=at(c[0]+co*q,c[1]+si*q);mc=Math.max(mc,s.c);mv=Math.max(mv,s.v);}
        ringC.push(mc);ringV.push(mv);
        /* the surroundings are the figure, not the node or the seat next door */
        const ex=c[0]+co*(r+7), ey=c[1]+si*(r+7);
        if(!BM.phone&&BMG.places.some(q=>{if(q===p||!bmSolidOn(q,V))return false;const u=bmAt(q,V),t=bmW2S(u[0]+bmVX(V),u[1]);return Math.hypot(ex-t[0],ey-t[1])<bmNodeR(q)+3;}))continue;
        const s=at(ex,ey);rndC.push(s.c);rndV.push(s.v);}
-     out.push({V:V,x:+p.x.toFixed(1),y:+p.y.toFixed(1),dc:Math.round(med(ringC)-med(rndC)),dv:Math.round(med(ringV)-med(rndV))});}));
+     out.push({held:held,V:V,x:+p.x.toFixed(1),y:+p.y.toFixed(1),dc:Math.round(med(ringC)-med(rndC)),dv:Math.round(med(ringV)-med(rndV))});}));
    return out;});
   const weak=px.filter(n=>n.dc<60||n.dv<80);
   ok(px.length>30&&weak.length===0,'BG13: '+tag+'every near side node reads over its surroundings, '+weak.length+' weak of '+px.length+' '+JSON.stringify(weak.slice(0,4)));

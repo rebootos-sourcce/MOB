@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v881 874b20539 2026-12-24 18:12"><head><meta charset="utf-8">
+<html lang="en" data-build="v882 97eecab28 2026-12-24 21:51"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -86183,7 +86183,18 @@ function bmNodeLayout(){
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
    ten. The three readings of question A differ here and nowhere else. */
+/* CHANGED 24 December, owner ruling, his words: "The node rings, they create a lot of visual noise ... dim it a bit so the
+   point is more visible". At rest the rings stand back and the point is at full. A place holding more still says so twice:
+   its arc is longer and it is stronger (.38 at the least a place can hold to .72 at ten out of ten). Pointed at, inside the
+   open or pointed part, or held by a pattern, its ring comes back to full. A hollow ring is all an empty place has, so it
+   is dimmed less than the ring round a point */
+var BMRING={empty:.76,track:.34,lo:.4,hi:.72};
+function bmRingFull(p,v,at,sel,mine){
+ if(mine||(BM.hoverPlace===p&&v===BM.hoverView))return true;
+ return sel.concat(BM.hoverList||[],[BM.hoverReg]).some(function(r){
+  return !!r&&r.v===v&&at[0]>=r.box[0]&&at[0]<=r.box[2]&&at[1]>=r.box[1]&&at[1]<=r.box[3];});}
 function bmDrawAddr(g,vs,dl,dt){
+ var sel=bmSelAll();
  var Pa=BM.pa, zI=Pa.z0*1.7, ic=BM.amode==='A4'?bmSstep(zI*0.8,zI*1.25,Pa.cam.z):0, onLine={};
  BM.sabs.forEach(function(s){s.nids.forEach(function(id){onLine[id]=Math.max(onLine[id]||0,s.T);});});
  var C=BM.conn||{};
@@ -86234,12 +86245,15 @@ function bmDrawAddr(g,vs,dl,dt){
       keyline and core cut it out of the glow, the ring is the seat's colour at full. The weight states are the ones it
       had: a place holding nothing is the hollow ring; one holding charge has the lit centre and the arc, filled to
       its weight out of ten. A place on the far side is fainter and has no keyline. */
-   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?1:1.6),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
+   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?.4:1.6),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
    g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);/* a small ring is lightened, so the violets still read against their own seat's glow */
-   g.strokeStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,(held?1:.9)*ringA);g.lineWidth=sm?1.5:held?2:1.7;g.stroke();
-   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max(sm?1.4:1.8,r-(sm?1.6:2.2)),0,BMTAU);g.fillStyle=bmRgba(viv,ringA);g.fill();
+   var full=bmRingFull(p,v,at,sel,mine);
+   g.strokeStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,(full?(held?1:.9):held?BMRING.track:BMRING.empty)*ringA);
+   g.lineWidth=full?(sm?1.5:held?2:1.7):held?(sm?1.1:1.3):(sm?1.3:1.5);g.stroke();
+   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max(sm?1.6:2.2,r-(sm?1.4:1.9)),0,BMTAU);g.fillStyle=bmRgba(sm?bmMix(viv,[255,255,255],.22):viv,ringA);g.fill();
     g.beginPath();g.arc(s[0],s[1],r+(sm?.2:.4),-Math.PI/2,-Math.PI/2+BMTAU*ch/10);
-    g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],.7),ringA);g.lineWidth=sm?1.8:2.8;g.stroke();}
+    g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],full?.7:.5),(full?1:BMRING.lo+(BMRING.hi-BMRING.lo)*clamp((ch-.3)/9.7,0,1))*ringA);
+    g.lineWidth=full?(sm?1.8:2.8):(sm?1.3:1.8);g.stroke();}
    var sf=sonifyPulse(sonifyAddressKey(p.ids));
    if(sf>0){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.6),.7*sf);g.lineWidth=1.6;g.stroke();}
    if(BM.hoverPlace===p&&v===BM.hoverView){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);
@@ -87193,7 +87207,7 @@ var BMOVL={
   tip:'How open each of your seven points is: the wider and brighter the glow, the more open. No glow and a second ring round it is blocked.'},
  /* CHANGED 22 December, owner ruling: the word a person reads is Channels. The key stays nadi. */
  nadi:{nm:'Channels',ic:'M12 3v18M12 4.5c5 2.6 5 5 0 7.5s-5 5 0 7.5M12 4.5c-5 2.6-5 5 0 7.5s5 5 0 7.5',
-  tip:'The two strands that wind round the flow: ida on your left, pingala on your right. An old yogic map, not anatomy.'},
+  tip:'Ida on your left and pingala on your right wind round the centre channel, and each stretch thins where its point holds more. An old yogic map, not anatomy.'},
  mer:{nm:'Meridians',ic:'M6.5 3.5c-1.5 6 1.5 11 0 17M12 3.5v17M17.5 3.5c1.5 6-1.5 11 0 17',
   tip:'The twelve regular channels of Chinese medicine, drawn as 13 lines on each side: one channel runs as two. An old map, not anatomy.'},
  sab:{nm:FB_BYK.saboteurs.nm,ic:FB_BYK.saboteurs.ic,tip:FB_BYK.saboteurs.tip},
@@ -87786,12 +87800,58 @@ function bmDrawPoints(g,v){
   g.beginPath();g.arc(at[0],at[1],2.9+.9*own,0,BMTAU);g.fillStyle='rgba(8,10,14,.85)';g.globalAlpha=bmDim(m.k);g.fill();
   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.22),1);g.lineWidth=1.5;g.stroke();g.globalAlpha=1;});
  bmTf(g);}
-/* the centre channel of the Back figure: the path the flow climbs, root to crown, each stretch in its seat's colour.
-   How far the Kundalini has risen is not lit here: the app does not carry engine/rise.js (atuned_src/BUILD.sh) */
-function bmDrawSpine(g,L,ox,px){
- var top=PMYP.crown-1.2, bot=PMYP.root+3, G=g.createLinearGradient(0,bot,0,top);
- L.forEach(function(m){G.addColorStop(clamp((bot-m.y)/(bot-top),0,1),bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.3),.9));});
- g.save();g.lineCap='round';g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=G;g.lineWidth=1.8*px;g.stroke();
+/* CHANGED 24 December, owner ruling, his words: "how do we show where it's impaired along that chain? ... that's going to
+   be representative of the crown down to the root". Each stretch of the three channels shows the centre it passes through,
+   off the one number that centre's chip prints (bmSeatLoad: what its addresses hold, percent of the most they could).
+     load 5 or under     whole: full strength, full width
+     over 5, under 50    fades evenly to .55 strength and six tenths width
+     50 and over         choked: .32 strength falling to .24 at 100, .4 width, and a gate mark at the crossing
+     no reading          one even look, .6 strength and .8 width, no gate
+   Between two centres the look runs from one to the other. There is no reading per side, so ida and pingala read the same
+   number. How far the Kundalini has risen is not lit here: the app does not carry engine/rise.js (atuned_src/BUILD.sh) */
+var BMCHOKE=50;
+function bmChanLook(load){
+ if(load==null)return {a:.6,w:.8,gate:false};
+ if(load>=BMCHOKE)return {a:.32-.08*clamp((load-BMCHOKE)/(100-BMCHOKE),0,1),w:.4,gate:true};
+ var u=clamp((load-5)/(BMCHOKE-5),0,1);
+ return {a:1-.45*u,w:1-.4*u,gate:false};}
+/* the seven looks, crown first (L is sorted down the figure) */
+function bmChan(L){return L.map(function(m){var q=bmChanLook(bmSeatLoad(m.b));return {y:m.y,b:m.b,a:q.a,w:q.w,gate:q.gate};});}
+/* the look at one height: a centre holds its own for a little way either side of it */
+function bmChanAt(C,y){
+ var i=1; while(i<C.length-1&&C[i].y<y)i++;
+ var p=C[i-1], q=C[i], t=clamp(((y-p.y)/(q.y-p.y)-.15)/.7,0,1); t=t*t*(3-2*t);
+ return {a:p.a+(q.a-p.a)*t,w:p.w+(q.w-p.w)*t};}
+/* one line of the chain, filled as a ribbon so that it can thin: width is screen px where whole */
+function bmRibbon(g,P,C,width,col,alpha){
+ var px=1/BM.pa.cam.z, n=P.length, L=[], R=[], lo=1e9, hi=-1e9, i;
+ for(i=0;i<n;i++){var a=P[Math.max(0,i-1)], b=P[Math.min(n-1,i+1)], dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1,
+   h=width*px*bmChanAt(C,P[i][1]).w/2;
+  L.push([P[i][0]-dy/d*h,P[i][1]+dx/d*h]);R.push([P[i][0]+dy/d*h,P[i][1]-dx/d*h]);
+  lo=Math.min(lo,P[i][1]);hi=Math.max(hi,P[i][1]);}
+ if(hi-lo<.01)return;
+ var G=g.createLinearGradient(0,lo,0,hi);
+ for(i=0;i<=40;i++){var y=lo+(hi-lo)*i/40; G.addColorStop(i/40,bmRgba(typeof col==='function'?col(y):col,alpha*bmChanAt(C,y).a));}
+ g.beginPath();L.concat(R.reverse()).forEach(function(q,k){g[k?'lineTo':'moveTo'](q[0],q[1]);});g.closePath();g.fillStyle=G;g.fill();}
+/* the centre channel, sushumna: Root centre to Crown centre, each stretch in its centre's colour */
+function bmDrawSpine(g,L,ox){
+ var C=bmChan(L), top=PMYP.crown, bot=PMYP.root, P=[], i;
+ for(i=0;i<=90;i++)P.push([ox,top+(bot-top)*i/90]);
+ var hue=function(y){var k=1; while(k<L.length-1&&L[k].y<y)k++;
+  var p=L[k-1], q=L[k]; return bmMix(bmMix(bmSeatC(p.b),bmSeatC(q.b),clamp((y-p.y)/(q.y-p.y),0,1)),[255,255,255],.3);};
+ bmRibbon(g,P,C,6.4,[6,8,12],.9);
+ bmRibbon(g,P,C,10,hue,.22);
+ bmRibbon(g,P,C,3.4,hue,1);}
+/* the gate: where a centre is choked, two marks close in on the channel from each side. No words and no number: the chip
+   on the same height carries it */
+function bmDrawGates(g,L,ox){
+ var px=1/BM.pa.cam.z;
+ g.save();g.lineCap='round';g.lineJoin='round';
+ bmChan(L).forEach(function(m){if(!m.gate)return;
+  [-1,1].forEach(function(s){
+   g.beginPath();g.moveTo(ox+s*14*px,m.y-6*px);g.lineTo(ox+s*8*px,m.y);g.lineTo(ox+s*14*px,m.y+6*px);
+   g.strokeStyle='rgba(6,8,12,.95)';g.lineWidth=5*px;g.stroke();
+   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.55),1);g.lineWidth=2.2*px;g.stroke();});});
  g.restore();}
 /* the lines under the nodes: the channel up the spine and the nadis. The meridians are drawn before these (bmDrawMers) */
 function bmDrawFlow(g,vs){
@@ -87802,11 +87862,12 @@ function bmDrawFlow(g,vs){
  if(twin){
   /* CHANGED 24 December, owner ruling: the channels are the Back's. The Front keeps the centre line, faint */
   if(L&&(BM.ov.on.flow||BM.ov.on.nadi)){
-   if(v)bmDrawSpine(g,L,ox,px);
+   if(v)bmDrawSpine(g,L,ox);
    else{g.beginPath();g.moveTo(ox,PMYP.crown);g.lineTo(ox,PMYP.root);g.strokeStyle='rgba(222,232,244,.2)';g.lineWidth=1.1*px;g.stroke();}}
-  if(v&&BM.ov.on.nadi)bmDrawNadi(g,v);}
+  if(v&&BM.ov.on.nadi)bmDrawNadi(g,v);
+  if(v&&L&&(BM.ov.on.flow||BM.ov.on.nadi))bmDrawGates(g,L,ox);}
  else{if(BM.ov.on.flow&&L)bmThread(g,L,ox,px);
-  if(BM.ov.on.nadi)bmDrawNadi(g,v);}
+  if(BM.ov.on.nadi){bmDrawNadi(g,v);if(L)bmDrawGates(g,L,ox);}}
  bmTf(g);}
 /* OVER the lines and the addresses, so no line crosses a seat's mark: on one figure, the seven rings and, where
    impaired, their marks. Side by side they are in the column (bmDrawBar) */
@@ -87857,18 +87918,15 @@ function bmDrawNadi(g,v){
   for(t=.1;t<=1.001;t+=.1)P.push([ox+s*(1.05*Math.sin(t*Math.PI*.62)),Y[5]+(nose-Y[5])*t]);
   return P;};
  var A=strand(sgn), B=strand(-sgn);
- var path=function(P,a,b){g.beginPath();for(var i=a;i<=b;i++)g[i===a?'moveTo':'lineTo'](P[i][0],P[i][1]);};
- g.lineCap='round';g.lineJoin='round';
  /* sushumna, only with Flow off: with Flow on the thread up the spine is that line (bmThread) */
- if(!BM.ov.on.flow&&!bmTwin()){
-  var top=Y[6]-1.2, bot=Y[0]+2.4, sg=g.createLinearGradient(0,bot,0,top);
-  sg.addColorStop(0,bmRgba(BMSUS,0));sg.addColorStop(.06,bmRgba(BMSUS,.85));sg.addColorStop(.94,bmRgba(BMSUS,.85));sg.addColorStop(1,bmRgba(BMSUS,0));
-  g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=sg;g.lineWidth=1.5*px;g.stroke();}
+ if(!BM.ov.on.flow&&!bmTwin())bmDrawSpine(g,L,ox);
+ var C=bmChan(L);
  /* each crossing is woven: over, then under */
  var n=21, draw=function(P,c,a,b){
-  path(P,a,b);g.strokeStyle=bmRgba([6,8,12],.9);g.lineWidth=(BM.phone?5:6.4)*px;g.lineCap='butt';g.stroke();
-  path(P,a,b);g.lineCap='round';g.strokeStyle=bmRgba(c,.28);g.lineWidth=7*px;g.stroke();
-  path(P,a,b);g.strokeStyle=bmRgba(c,1);g.lineWidth=(BM.phone?2.2:3)*px;g.stroke();};
+  var S=P.slice(a,b+1), k=BM.phone;
+  bmRibbon(g,S,C,k?5:6.4,[6,8,12],.9);
+  bmRibbon(g,S,C,7,c,.28);
+  bmRibbon(g,S,C,k?2.2:3,c,1);};
  var last=A.length-1, cut=function(i){return i<=0?0:Math.min(last,i*n-n/2|0);};
  for(var i=0;i<5;i++){var a=cut(i), b=i===4?last:cut(i+1);
   if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}}
@@ -154891,5 +154949,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012054251"></div>
+<div id="eof" hidden data-len="012057960"></div>
 </body></html>
