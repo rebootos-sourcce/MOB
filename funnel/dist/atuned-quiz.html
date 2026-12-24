@@ -9845,6 +9845,17 @@ if (HUBD_WISH.test(String(raw || '').toLowerCase()))
 return null;
 return HUBD_BACK.some(function (r) { return r.test(t); }) ? { intent: 'putback', arg: /\bstory\b/.test(t) ? 'story' : /\britual\b/.test(t) ? 'ritual' : '' } : null;
 }
+var HUBS_AV = /^(?:set up|setup|build|make|create|finish|change|edit|redo|start) (?:my|the|an) avatar(?: up)?(?: again)?$/;
+var HUBS_WHO = /^(?:change|edit|redo) who (?:i am|i'm|im) (becoming|releasing)$/;
+var HUBS_RIT = /^(?:(?:help me )?(?:set up|setup|build|make|create|add|plan|start|begin|finish)(?: me)? (?:a|another|my|the)(?: new| first)? ritual|(?:a )?new ritual)$/;
+function hubSetAskAv(t, raw) {
+if (HUBS_AV.test(t))
+return { arg: '' };
+var m = HUBS_WHO.exec(t);
+return m && !HUBD_WISH.test(String(raw || '').toLowerCase()) ? { arg: m[1] } : null;
+}
+cqPlug({ id: 'avatar', asks: [{ name: 'avset', kind: 'job', words: hubSetAskAv, net: 'set-up-avatar', offer: 'Want to set up the avatar?' }] });
+cqPlug({ id: 'ritual', asks: [{ name: 'ritset', kind: 'job', words: [HUBS_RIT], net: 'set-up-ritual', offer: 'Want to set up a ritual?' }] });
 const SI_SELFQ = {
 Truth: { st: "When I describe what happened, the words match what my body actually registered, even when a softer version would land easier." },
 Transparency: { st: "People close to me can see my real reasons for doing things. I'm not running a version of events for an audience." },
