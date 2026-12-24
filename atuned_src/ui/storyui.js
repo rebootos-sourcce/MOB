@@ -2475,7 +2475,8 @@ function srcThrTurn(v){
   /* a no to "How is it now?" is about the release, and there is no thread to rest */
   if(aw&&aw.back){if(ans==='no'||ans==='drop')srcThrTold(thrBacked(aw.pid,aw.back,Date.now(),own,srcThrOff(),true)); return;}
   if(ans==='no'&&aw){srcThrTold(thrDecline(aw.pid,Date.now(),own,aw.row,srcThrOff())); SRC_THR.shut=true;}
-  else if(ans==='drop'&&(aw||SRC_THR.pin)){
+  /* a drop it said to a plucked phrase is about that phrase, which was never kept */
+  else if(ans==='drop'&&(aw||SRC_THR.pin&&!(SRC_PLUCK.asked&&SRC_PLUCK.st&&SRC_PLUCK.st.wait))){
    if(aw)srcThrTold(thrOffered(aw.pid,Date.now(),own,srcThrOff()));
    srcThrTold(thrDrop(aw?aw.pid:CURP.id,aw?aw.row:SRC_THR.pin,Date.now(),own));
    SRC_THR.shut=true; SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active='';}
@@ -2508,11 +2509,56 @@ function srcThrOffer(){
   if(f&&srcLineOk(fs,fc)){SRC_THR.pending={pid:CURP.id,back:f.id,nm:f.nm,say:fs,ctx:fc}; return SRC_THR.pending;}
   var o=thrOffer(CURP.id,Date.now(),{said:said,micMs:mic,off:srcThrOff()});
   if(!o)return null;
-  var say='Hey. '+o.line;
+  /* a plucked thread is the person's own sentence, so it is said as one (24 December) */
+  var say='Hey. '+(/^pl/.test(o.row.id||'')?'Last time you said \u201c'+o.row.p+'\u201d. Want to pick that up?':o.line);
   if(!srcLineOk(say,SRC_THR_CTX))return null;
   SRC_THR.pending={pid:CURP.id,row:o.row,say:say};
   return SRC_THR.pending;
  }catch(e){return null;}}
+/* THE PLUCK ON THE PAGE, 24 December (engine/pluck.js picks, paces and words
+   it; this asks it, once a turn). A phrase the rules are sure of is asked by
+   the device, at once, and that turn makes no request, so two voices can never
+   answer one turn. A shrug goes to the reply model with the phrase beside it
+   where a model is live, and is asked here where none is. asked is the line
+   that was really put to the person: an answer counts only when it follows it.
+   Page memory; srcFresh empties it. */
+var SRC_PLUCK={row:null};
+function srcPluckCur(turn,model){
+ var u=srcLatestUserTurn(), P=SRC_PLUCK; if(!u||typeof pluckStep!=='function')return null;
+ /* the words were put right after they were read (srcTurnFix): a phrase no longer in them is let go */
+ if(P.row===u&&P.pick&&u.t.indexOf(P.pick)<0){P.st.wait=null; P.asked=null; P.note=''; P.pick='';}
+ if(P.row===u)return P.cur&&/^(?:ask|listen)$/.test(turn.move)?P.cur:null;
+ var prev=null, st=P.st||null, cx, out;
+ for(var i=SRC_CHAT.indexOf(u)-1;i>=0&&!prev;i--)if(SRC_CHAT[i].w==='src')prev=SRC_CHAT[i];
+ if(st&&st.wait&&!(P.asked&&prev&&prev.key===P.asked.key&&prev.q===P.asked.q&&!(HUB.log||[]).some(function(x){return x.after===prev;})))st=Object.assign({},st,{wait:null});
+ try{
+  cx={safe:stSafe(), mis:catchMis(u), cq:prev&&prev.q||'', follow:!!SRC_THR.active&&SRC_THR.active!==P.active,
+   /* where it sits, Release it? and a request to go deeper go before a pluck */
+   quiet:!!(srcTurnRead().act||srcTurnRead().deep||SRC_DEEP||turn.move==='ask'&&stPlaceTellNow()||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet)};
+  out=pluckStep(st,u.t,cx);
+ }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
+ P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
+ if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from,out.kept.kind);
+ var pk=out.pluck; if(!pk)return null; P.pick=pk.quote;
+ if(!pk.sure&&model){P.note=pk.quote; return null;}
+ var ctx=srcTalkCtx({kind:'friend'});
+ if(!srcLineOk(pk.line,ctx)){P.st.wait=null; return null;}
+ P.cur={w:'src', key:'pluck|'+out.state.n, q:pk.line, mv:turn.move, pluck:pk.quote, mCtx:ctx};
+ /* the question is about this phrase, so its answer keeps this and not one held before it (srcThrSettle) */
+ P.asked=P.cur; SRC_THR.held=null; return P.cur;}
+/* ANSWERED, SO IT IS A THREAD, under the words they said. It becomes the
+   pinned one, so what follows joins it and is not a second row. Hands back the
+   aim for this turn. */
+function srcPluckKeep(p,from,kind){
+ try{
+  p=srcModelStrip(p,srcModelWho(CURP,authSession())).text; if(!p||p.indexOf('[')>=0)return '';
+  if(typeof avOwn==='function'&&!avOwn())return 'more about '+p;
+  var now=Date.now(), id='pl'+thrId(now), conv=srcConvText(), loss=false;
+  try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
+  if(srcThrTold(thrRecord(CURP.id,[{id:id,p:p,a:'pluck',loss:loss,k:kind}],{now:now,own:true})).ok){SRC_THR.told.push(id); SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;}
+  return 'more about '+p;
+ }catch(e){return '';}}
+/* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
 /* THE LEDGER'S NEXT ROW, HELD. Called when a turn ends with something still
    open, and written by srcThrSettle once the person answers: the
    phrase is the person's own word for it (srcSpot, thrFromSpot) or the thread
@@ -3056,7 +3102,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
+function srcFresh(){SRC_PLUCK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
@@ -3477,7 +3523,8 @@ function srcPaint(){
  var ask=turn.move==='ask'?srcAskVetted(turn,heard):'';
  var startupWait=STV.chat&&srcModelStartupEligible(turn);
  /* Do not log a suggested question while recovery or its startup check owns the turn. */
- if(turn.move==='ask'&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
+ var pk=STV.chat&&turn.move!=='safe'?srcPluckCur(turn,startupWait||SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'):null;
+ if(turn.move==='ask'&&!pk&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
  /* THE QUESTION, AND THE TWO PRESSES THAT CHANGE IT, ON THE RIGHT. Round LT,
     his words: "The cycle a new question needs to go on the right hand side.
     Then you need to be another button next to it that makes it dynamic."
@@ -3566,7 +3613,7 @@ function srcPaint(){
     defect this gate exists for, and with Talk on speak a reply to each.
     Typed words there become a turn when the next spoken one lands, which
     syncs first (srcTurnCommit), or at Commit. */
- if(STV.chat&&turn.move!=='safe'){cur=(turn.move==='ask'&&stPlaceTellNow())||stOfferNow()||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+ if(STV.chat&&turn.move!=='safe'){cur=pk||(turn.move==='ask'&&stPlaceTellNow())||stOfferNow()||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
   if(fresh&&/^offer\|/.test(cur.key||''))hubOffer(cur);
   // All consumers must read the accepted row, not the discarded fallback.
   if(!fresh&&SRC_CHAT.length&&(SRC_CHAT[SRC_CHAT.length-1].mRecovery||SRC_CHAT[SRC_CHAT.length-1].mStartup))cur=SRC_CHAT[SRC_CHAT.length-1];
@@ -3606,8 +3653,8 @@ function srcPaint(){
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
-  var toModel=fresh&&!/^(?:place|offer)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
-  if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
+  var toModel=fresh&&!/^(?:place|offer|pluck)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  if(fresh&&!toModel&&!pk&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
      told once (cap, off, provider, upstream, held, srcModelTell below and
@@ -3623,7 +3670,7 @@ function srcPaint(){
   if(fresh&&!cur.mStartup&&!toModel&&modelPlan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(fresh&&!toModel&&cur.q&&!cur.mp)srcTimingMark('approvedText');
-  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket});}
+  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck?cur.mCtx:undefined});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
      person finishing, the Apple-grade bar that there is never dead air while
      Source AI thinks. A model round trip is a real wait of seconds, so the
@@ -5152,6 +5199,9 @@ function srcModelTopic(cur,plan,text,turn,who){
     hint is empty too, so the server is never told "not told yet" about a
     thing the person already told. */
  if(srcNoAsk(cur)){cur.hintTopic='';return '';}
+ /* 24 December: the phrase plucked from this turn, or more about the one this turn just answered */
+ if(SRC_PLUCK.row&&SRC_PLUCK.row===srcLatestUserTurn()&&(SRC_PLUCK.note||SRC_PLUCK.more)){
+  cur.hintTopic=srcModelStrip(SRC_PLUCK.note||SRC_PLUCK.more,who).text; return cur.hintTopic;}
  var upset=act==='complain'||act==='correct'||SRC_TOPIC_UPSET.test(t.replace(/[‘’]/g,"'"))||
   (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t,prev:srcCqLast()})));
  if(!upset){
@@ -5261,6 +5311,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
     is what it found worth asking about. The model is told to aim at it where
     it fits; the canned question itself plays only if the model fails. */
  ticket.hint=srcModelTopic(cur,plan,sent.text,turn,who);
+ ticket.pluck=SRC_PLUCK.note&&SRC_PLUCK.row===user?ticket.hint:'';
  ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
  ticket.scopeSession=!!(useV2&&session);
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
@@ -5298,7 +5349,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
   authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText,ticket.abilities,
-   {catching:catchWants(user),deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
+   {catching:catchWants(user),pluck:ticket.pluck,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -5385,6 +5436,7 @@ function srcModelLand(ticket,mt,r){
   if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
+   if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck)){SRC_PLUCK.asked={key:row.key,q:kept}; SRC_THR.held=null;}
    row.gseat=srcGuessSeat(kept,ticket.briefText?ticket.brief:null);
    srcModelReason('accepted');}
   else{
@@ -7832,14 +7884,17 @@ addEventListener('click',function(e){
    (182), a hairline, then Release with the session's pattern count as a mark
    and a number (165, 170), one card per pick with its share of that count on a
    tinted chip and a red-edged circle to take it out (164, 170), the settings in
-   their own box, and the black Release now. Patterns is a fluid slider from 25
-   to 100 (180) that the session says as a total, divided across the picks the
+   their own box, and the black Release now. Patterns is a slider over the
+   release sizes (REL_DOSES, 24 December, over 180's 25 to 100) that the session says as a total, divided across the picks the
    way the Quick page divides its own (relDoseFor); Speed snaps to six hash
    marks and prints none of their numbers (189, 193). The total and the
    schedule live in STV, the session's own state, and nothing here is typed.
    =========================================================================== */
 var IMP_SPEEDS=[0.5,0.75,1,1.25,1.5,2];
-function impRelTotal(){var t=Math.round(+STV.relTotal||100); return Math.max(25,Math.min(100,t));}
+/* the nearest release size, the larger of two as near, and the largest where none is set */
+function impSnapTotal(v){var t=+v||REL_DOSES[REL_DOSES.length-1], b=REL_DOSES[0]; REL_DOSES.forEach(function(d){if(Math.abs(d-t)<=Math.abs(b-t))b=d;}); return b;}
+function impTotalPr(t){return ((t-REL_DOSES[0])/(REL_DOSES[REL_DOSES.length-1]-REL_DOSES[0])).toFixed(4);}
+function impRelTotal(){return impSnapTotal(STV.relTotal);}
 function impShare(n,total){
  n=Math.max(1,n|0);
  /* 100 across the picks is what relOpen has always run (round of the plan's lanes); any other total divides the way the Quick page does */
@@ -7921,7 +7976,7 @@ function stRelPanel(){
     across a redraw */
  var qrDraft=(q||e).querySelector('#qr-text');
  var qrVisible=!!q&&typeof qrPanelHtml==='function';
- var qrHtml=qrVisible?qrPanelHtml(CURP,25,M.sel.length,qrDraft?qrDraft.value:''):'';
+ var qrHtml=qrVisible?qrPanelHtml(CURP,QPG.total,M.sel.length,qrDraft?qrDraft.value:''):'';
  /* ONE RELEASE HEADING ON EVERY PROFILE. The 13 December hairline
     (.st-reldiv) and the small muted "Release" eyebrow (.st-releb) existed
     only to split two regions sharing one card, and the big Release lockup
@@ -8083,8 +8138,8 @@ function stRelPanel(){
    +'<input type="range" id="strpace" min="0.5" max="2" step="0.25" value="'+impSnapPace(RUN.pace||1)+'" aria-label="Speed">'
    +IMP_SPEEDS.map(function(v){return '<i class="r11-tk'+(v===1?' one':'')+'" style="left:'+(((v-0.5)/1.5)*100).toFixed(2)+'%"></i>';}).join('')+'</div>'
    +'<div class="r11-fr"><label class="r11-fl" for="strdose">'+impIc('Pat')+'Patterns</label><span class="r11-vb" id="strdosev">'+r11T+'</span></div>'
-   +'<div class="r11-sl" id="strdosew" style="--pr:'+((r11T-25)/75).toFixed(4)+'">'
-   +'<input type="range" id="strdose" min="25" max="100" step="1" value="'+r11T+'" aria-label="Patterns">'
+   +'<div class="r11-sl" id="strdosew" style="--pr:'+impTotalPr(r11T)+'">'
+   +'<input type="range" id="strdose" min="'+REL_DOSES[0]+'" max="'+REL_DOSES[REL_DOSES.length-1]+'" step="'+(REL_DOSES[1]-REL_DOSES[0])+'" value="'+r11T+'" aria-label="Patterns">'
    +'</div>'
    +'<div class="r11-tgs">'
    +(stToneCan()?'<button type="button" class="ac-sw r11-tg'+(relToneOn()?' on':'')+'" id="strtone" role="switch" aria-checked="'+(!!relToneOn())+'" aria-label="Binaural tone" title="Audio. '+(relToneOn()?'On.':'Off.')+'">'+impIc('Aud')+'<span>Audio</span></button>':'')
@@ -8171,11 +8226,11 @@ function stRelPanel(){
  /* the card's own clamps, so a value typed here cannot be one the card
     would refuse */
  var f;
- /* Patterns is the session's total (25 to 100); the run divides it across the picks (impShare) */
+ /* Patterns is the session's total (one of REL_DOSES); the run divides it across the picks (impShare) */
  if((f=document.getElementById('strdose'))){
   var dw=document.getElementById('strdosew'), dv=document.getElementById('strdosev');
-  f.oninput=function(){var t=Math.max(25,Math.min(100,Math.round(+this.value)||100)); if(dv)dv.textContent=t; if(dw)dw.style.setProperty('--pr',((t-25)/75).toFixed(4));};
-  f.onchange=function(){STV.relTotal=Math.max(25,Math.min(100,Math.round(+this.value)||100)); this.value=STV.relTotal; stRelPanel();};}
+  f.oninput=function(){var t=impSnapTotal(this.value); if(dv)dv.textContent=t; if(dw)dw.style.setProperty('--pr',impTotalPr(t));};
+  f.onchange=function(){STV.relTotal=impSnapTotal(this.value); this.value=STV.relTotal; stRelPanel();};}
  var sk=document.getElementById('strsch'), sb=document.getElementById('strschb');
  if(sb)sb.onclick=function(){STV.schedOpen=!STV.schedOpen; stRelPanel();};
  e.querySelectorAll('[data-sday]').forEach(function(b){b.onclick=function(){
@@ -8244,7 +8299,7 @@ function stRelPanel(){
      other addresses stay charged and unreleased, because the lines said are not about them. */
   var start=function(card){
    var lead=card?relOrdered(ids.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;}))[0]:null;
-   relOpen(card&&lead?[lead.i]:ids,storyT?{story_t:storyT}:draft?{entry:draft}:null);
+   relOpen(card&&lead?[lead.i]:ids,Object.assign({size:impRelTotal()},storyT?{story_t:storyT}:draft?{entry:draft}:null));
    if(card&&lead&&RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length){
     RUN.relw=card; RUN.dose=relwDose(impRelTotal());}
    /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */

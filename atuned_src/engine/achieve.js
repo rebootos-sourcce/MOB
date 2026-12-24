@@ -478,21 +478,15 @@ ACH_SOURCES.push(achMarkSource);
    while that day is still a day practised */
 ACH_EVIDENCE.state=function(p,id,now){var k=id.slice(6); return achMarkLive(p,now).some(function(m){return m.k===k;});};
 ACH_EVIDENCE.pday=function(p,id,now){return pracDays(p,now).indexOf(+id.slice(5))>=0;};
-/* TWO COPIES OF ONE RECORD, MERGED, keep every receipt either holds
-   (ladderKeep, engine/ladder.js, when a remote copy replaces the device's).
-   The incoming copy wins a key both hold and what was taken on; the high
-   mark is the higher. A merge that would not pass the boundary keeps the
-   incoming copy as it came. */
+/* TWO COPIES OF ONE RECORD'S RECEIPTS, by the one join every copy goes through
+   (JN_TREE, engine/join.js): every receipt either holds, the higher high mark,
+   and of two presses on one challenge the later by its own stamp. A merge that
+   would not pass the boundary keeps the incoming copy as it came. */
 function achMerge(had,came){
  if(!had)return came;
  var errs=[], a=achValidate(errs,had,'had'), b=came?achValidate(errs,came,'came'):achBlank();
  if(errs.length)return came;
- var keys={}; b.marks.forEach(function(x){keys[x.k]=1;});
- var out={v:ACH_V, marks:b.marks.concat(a.marks.filter(function(x){return !keys[x.k];}))};
- if(a.hi!==undefined||b.hi!==undefined)out.hi=Math.max(a.hi||0,b.hi||0);
- if(a.enrol||b.enrol){var ids={}; (b.enrol||[]).forEach(function(x){ids[x.id]=1;});
-  out.enrol=(b.enrol||[]).concat((a.enrol||[]).filter(function(x){return !ids[x.id];}));}
- var v=achValidate(errs,out,'achieve');
+ var v=achValidate(errs,jnVal(a,b,undefined,JN_TREE.kids.achieve,{base:false, late:'theirs'}),'achieve');
  return errs.length?came:v;}
 /* ============================================================
    AFTER THE FIFTH LEVEL, ONE RECIPE TO KEEP IT, ca-16. A challenge ends at

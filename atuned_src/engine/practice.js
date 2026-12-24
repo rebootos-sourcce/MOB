@@ -844,7 +844,9 @@ function practiceValidate(errs,o,base){
    their own record. This carries the object through as it was found, every
    byte of it, and writes none. It is held to three things only: that it is an
    object, that nothing in it at any depth is an account, payment or session
-   field (PR_NEVER), and a ceiling, over which it is refused and never cut. */
+   field (PR_NEVER), and a ceiling, over which it is refused and never cut.
+   What this build does know of a quest is questsWhy's to hold (engine/
+   quest.js), which refuses by name and takes nothing out. */
 var PR_QUESTS_MAX=262144;
 function practiceQuestsCheck(errs,path,v,P){
  if(typeof v!=='object'||Array.isArray(v)){errs.push(path+' is not an object'); return;}
@@ -852,7 +854,8 @@ function practiceQuestsCheck(errs,path,v,P){
  if(txt.length>PR_QUESTS_MAX){errs.push(path+' holds '+txt.length+' characters, more than '+PR_QUESTS_MAX); return;}
  P.quests=JSON.parse(txt,function(k,x){if(!Array.isArray(this)&&PR_NEVER.indexOf(k)>=0)bad[k]=1; return x;});
  Object.keys(bad).forEach(function(k){errs.push(path+' may not carry '+k
-  +': a practice object belongs to the record that holds it and carries no account, payment or session field');});}
+  +': a practice object belongs to the record that holds it and carries no account, payment or session field');});
+ if(typeof questsWhy==='function')questsWhy(errs,path,P.quests);}
 
 /* the indexes the cross checks and the actions both read */
 function prIndex(P){

@@ -104,7 +104,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      const n=Object.values(BY).find(x=>x&&x.cf);
      if(!n)return {ok:false,why:'fixture address'};
      const before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
-     relPick([n.i],{quickLimit:25});
+     relPick([n.i],{quickLimit:40});
      const priorDose=RUN.dose;RUN.dose=1;
      let scope='synthetic-browser-scope',sent=0,reviewed=0;
      const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),
@@ -126,7 +126,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
       });
       const once=!owner.claimNative(candidate).ok;
       relBegin();
-      const closed=RUN.open&&RUN.phase==='idle'&&RUN.quickLimit===25;
+      const closed=RUN.open&&RUN.phase==='idle'&&RUN.quickLimit===40;
       scope='revoked';
       const revoked=handle.head(relAt(0))===null;
       scope='synthetic-browser-scope';
@@ -141,12 +141,12 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     const passPlan=await p.evaluate(async()=>{
      const n=Object.values(BY).find(x=>x&&x.cf);
      if(!n)return {ok:false,why:'fixture address'};
-     relPick([n.i],{quickLimit:25});
+     relPick([n.i],{quickLimit:40});
      const priorDose=RUN.dose,before=JSON.stringify(CURP.meter);
      let sent=0,counts=[],valid=true;
      const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope:'synthetic-pass-plan'}),async()=>{sent++;return {};});
      try{
-      for(const dose of [25,50,100]){
+      for(const dose of REL_DOSES){
        RUN.dose=dose;
        const plan=qrNativePassPlan(RUN,CURP),res=await owner.start('synthetic-dose','Synthetic concern about a meeting');
        if(!plan)return {ok:false,why:'pass schedule'};
@@ -166,11 +166,11 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     const passReview=await p.evaluate(()=>{
      const n=Object.values(BY).find(x=>x&&x.cf);
      if(!n)return {ok:false,why:'fixture address'};
-     relPick([n.i],{quickLimit:25});
+     relPick([n.i],{quickLimit:40});
      const priorDose=RUN.dose,before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
      let count=0,valid=true;
      try{
-      for(const dose of [25,50,100]){
+      for(const dose of REL_DOSES){
        RUN.dose=dose;
        const scope='synthetic-v2-review',prep=qrPreparePassReview(RUN,CURP,scope,'v2','Synthetic concern about a meeting');
        if(!prep.ok)return {ok:false,why:prep.code};
@@ -212,14 +212,14 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     const fullPass=await p.evaluate(async()=>{
      const n=Object.values(BY).find(x=>x&&x.cf);
      if(!n)return {ok:false,why:'fixture address'};
-     relPick([n.i],{quickLimit:25});
+     relPick([n.i],{quickLimit:40});
      const priorDose=RUN.dose,before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
      let sent=0,reviewed=0,scope='synthetic-full-pass',counts=[],valid=true,reviewLines=null;
      const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),
       async req=>{sent++;return {version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((s,i)=>({...s,tail:'holding concern '+i}))};},
       ()=>new AbortController(),async(payload,signal)=>{reviewed++;reviewLines=payload.lines;return !signal.aborted&&payload.dose===RUN.dose&&payload.text==='Synthetic concern about a meeting';},2);
      try{
-      for(const dose of [25,50,100]){
+      for(const dose of REL_DOSES){
        RUN.dose=dose;
        const ordinary=relStepAt(relAt(0),1),x=await owner.start('synthetic-v2-'+dose,'Synthetic concern about a meeting');
        if(!x.ok)return {ok:false,why:x.code,dose};
@@ -242,25 +242,25 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
        scope='revoked';valid=valid&&relCur(h.step)===null&&relSoon(h.step)===null&&relSecFrom(from,h.step)===null&&relCar(span,h.step)===null&&relHeavyAt(n,h.step)===null;
        scope='synthetic-full-pass';valid=valid&&relCur(h.step)===null;
        RUN.heavy=oldHeavy;RUN.phase='idle';
-       relBegin();valid=valid&&RUN.open&&RUN.phase==='idle'&&RUN.quickLimit===25;
+       relBegin();valid=valid&&RUN.open&&RUN.phase==='idle'&&RUN.quickLimit===40;
        scope='revoked';valid=valid&&relStepAt(relAt(0),0,h.step)===null;
        scope='synthetic-full-pass';valid=valid&&relStepAt(relAt(0),0,h.step)===null;
       }
-      return {ok:valid&&sent===3&&reviewed===3&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,counts,sent,reviewed};
+      return {ok:valid&&sent===REL_DOSES.length&&reviewed===REL_DOSES.length&&JSON.stringify(CURP.meter)===before&&JSON.stringify(CURP.work)===work,counts,sent,reviewed};
      }finally{owner.cancel();RUN.dose=priorDose;relClose();}
     });
     ok(fullPass.ok,tag+'native full-pass synthetic review render timing and no fallback '+JSON.stringify(fullPass));
 
     const walked=await p.evaluate(async()=>{
      const n=Object.values(BY).find(x=>x&&x.cf);if(!n)return {ok:false};
-     relPick([n.i],{quickLimit:25});
+     relPick([n.i],{quickLimit:40});
      const priorDose=RUN.dose,before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
      let scope='synthetic-walk',counts=[],valid=true;
      const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),
       async req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((row,i)=>({...row,tail:'holding concern '+i}))}),
       ()=>new AbortController(),async()=>true,2);
      try{
-      for(const dose of [25,50,100]){
+      for(const dose of REL_DOSES){
        RUN.dose=dose;
        const x=await owner.start('walk-'+dose,'Synthetic concern');if(!x.ok)return {ok:false,why:x.code};
        await owner.review(x);const h=owner.claimNative(x);if(!h.ok)return {ok:false,why:h.code};
@@ -284,14 +284,14 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
 
     const booked=await p.evaluate(async()=>{
      const n=Object.values(BY).find(x=>x&&x.cf);if(!n)return {ok:false};
-     relPick([n.i],{quickLimit:25});
+     relPick([n.i],{quickLimit:40});
      const priorDose=RUN.dose,before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
      let scope='synthetic-bookmark',valid=true,counts=[];
      const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),
       async req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((row,i)=>({...row,tail:'holding concern '+i}))}),
       ()=>new AbortController(),async()=>true,2);
      try{
-      for(const dose of [25,50,100]){
+      for(const dose of REL_DOSES){
        RUN.phase='idle';RUN.dose=dose;RUN.books={};
        const x=await owner.start('book-'+dose,'Synthetic concern');if(!x.ok)return {ok:false,why:x.code};
        await owner.review(x);const h=owner.claimNative(x);if(!h.ok)return {ok:false,why:h.code};
@@ -316,7 +316,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
 
     const guided=await p.evaluate(async()=>{
      const n=Object.values(BY).find(x=>x&&x.cf);if(!n)return {ok:false};
-     relPick([n.i],{quickLimit:25});
+     relPick([n.i],{quickLimit:40});
      const priorDose=RUN.dose,before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work);
      let scope='synthetic-guided',valid=true,counts=[];
      const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),
@@ -326,7 +326,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      const clock={set(fn,ms){const k=++seq;jobs.set(k,{fn,ms});return k;},clear(k){jobs.delete(k);}};
      const latest=()=>Array.from(jobs.values()).at(-1);
      try{
-      for(const dose of [25,50,100]){
+      for(const dose of REL_DOSES){
        RUN.dose=dose;RUN.books={};
        const x=await owner.start('guided-'+dose,'Synthetic concern');if(!x.ok)return {ok:false,why:x.code};
        await owner.review(x);const h=owner.claimNative(x),session=relReviewedHost(h,surface,clock);
@@ -410,7 +410,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
       input.disabled=false;go.disabled=false;input.value=fixture;go.click();go.click();
       if(!task||!(await task).ok)return {ok:false,why:'launch'};
       const row=surface.querySelector('[aria-current="true"]');
-      const started=!!row&&row.textContent.includes('holding concern 0')&&RUN.quickLimit===25&&RUN.dose===25&&input.value===''&&sent===1&&reviewed===1&&journey.state().acknowledged===0;
+      const started=!!row&&row.textContent.includes('holding concern 0')&&RUN.quickLimit===20&&RUN.dose===25&&input.value===''&&sent===1&&reviewed===1&&journey.state().acknowledged===0;
       while(jobs.size)Array.from(jobs.values())[0]();
       const end=journey.state(),prefix=journey.settlement();
       const exact=end.phase==='complete'&&!!prefix&&prefix.reach===RUN.plan.length&&JSON.stringify(prefix.keys)===JSON.stringify(RUN.plan)&&jobs.size===0&&surface.innerHTML==='';
@@ -440,7 +440,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),
       async req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((s,i)=>({...s,tail:'holding concern '+i}))}),
       ()=>new AbortController(),async()=>true,2);
-     const fresh=()=>{relPick([n.i],{quickLimit:25});RUN.dose=25;RUN.books={};};
+     const fresh=()=>{relPick([n.i],{quickLimit:40});RUN.dose=20;RUN.books={};};
      const journeyFor=()=>{const id=RUN.id;return qrTextJourney(owner,()=>RUN.open&&RUN.id===id&&scope.startsWith('synthetic'),relReviewedOpen,()=>({run:RUN,profile:CURP}));};
      try{
       // A connected node that is not the stamped mount is refused before a walker is issued.
@@ -482,11 +482,11 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
       check(document.getElementById('relqrpause').getAttribute('aria-label')==='Pause'&&jobs.size===1&&!document.getElementById('relqrbook').disabled,'resume');
       relRender();await settle();
       check(document.getElementById('relqr')===surface&&j.state().phase==='run','a redraw replaced the live session');
-      const total=RUN.plan.length*25;let walked=true;
+      const total=RUN.plan.length*20;let walked=true;
       for(let i=0;i<total;i++){
        const job=latest();row=surface.querySelector('[aria-current="true"]');
        if(!job||!row){walked=false;why.push('missing presentation '+i);break;}
-       walked=walked&&row.getAttribute('data-relh')===Math.floor(i/25)+':'+i%25&&row.textContent.includes('holding concern '+i)&&row.classList.contains('now');
+       walked=walked&&row.getAttribute('data-relh')===Math.floor(i/20)+':'+i%20&&row.textContent.includes('holding concern '+i)&&row.classList.contains('now');
        job.fn();await settle();
       }
       check(walked,'walk out of order');
@@ -541,7 +541,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      const n=Object.values(BY).find(x=>x&&x.cf);
      window.__qrClock=REL_REVIEWED_CLOCK;
      REL_REVIEWED_CLOCK={set(){return 1;},clear(){}};
-     relPick([n.i],{quickLimit:25});RUN.dose=25;
+     relPick([n.i],{quickLimit:40});RUN.dose=20;
      const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope:'synthetic-keys'}),
       async req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((s,i)=>({...s,tail:'holding concern '+i}))}),
       ()=>new AbortController(),async()=>true,2);
@@ -570,7 +570,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
       CHARGES.forEach(c=>{S.charge[c]=7;});
       const ids=compute().carrying.slice(0,2).map(n=>n.i);
       if(ids.length!==2)return {ok:false,why:'addresses'};
-      relPick(ids,{quickLimit:25});RUN.dose=25;
+      relPick(ids,{quickLimit:40});RUN.dose=20;
       const before=JSON.stringify(CURP.meter),work=JSON.stringify(CURP.work),keys=(CURP.meter.unique||[]).slice(),profile=CURP;
       const owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope:'record-fixture'}),async req=>({version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((s,i)=>({...s,tail:'holding concern '+i}))}),()=>new AbortController(),async()=>true,2);
       let jobs=new Map(),seq=0;
@@ -683,7 +683,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      exactly once, and while the token is live the ordinary walker is refused
      without closing the session.
    The session's clock is the one thing replaced, by a fast timer the host
-   already takes (REL_REVIEWED_CLOCK), so a dose of 25 does not take minutes.
+   already takes (REL_REVIEWED_CLOCK), so a dose of 20 does not take minutes.
    ============================================================ */
   {
    const tag='Go 1600x1000 ';
@@ -703,7 +703,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      QUICK_RELEASE_ENABLED=false;});
     let r=await ready();
     ok(r.go&&r.text&&/Not available yet/.test(r.why||''),tag+'flag off: Go and the box disabled, and the panel says why '+JSON.stringify(r));
-    const blocked=await p.evaluate(()=>{const ids=stRelModel().sel.map(n=>n.i);relPick(ids,{quickLimit:25});
+    const blocked=await p.evaluate(()=>{const ids=stRelModel().sel.map(n=>n.i);relPick(ids,{quickLimit:40});
      /* relBegin asks relQuickBlocked(false), which refuses without closing;
         relStep asks it with close set, which closes */
      const open=RUN.open;relBegin();const phase=RUN.phase;relStep();return {open,phase,after:RUN.open,auth:RUN.qrAuth};});
@@ -723,7 +723,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     r=await ready();
     ok(!r.go&&!r.text&&r.why===null,tag+'flag on and words typed: Go and the box enabled '+JSON.stringify(r));
     const before=await p.evaluate(()=>({left:meterBudget(CURP).left,u:CURP.meter.unique.length,runs:CURP.meter.qr.runs.length}));
-    await p.evaluate(()=>{RUN.dose=25;REL_REVIEWED_CLOCK={set:function(fn){return setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};});
+    await p.evaluate(()=>{RUN.dose=20;REL_REVIEWED_CLOCK={set:function(fn){return setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};});
     await p.click('#qr-go');
     /* THE READY SCREEN, 13 December, his words: "immediately launch me to my
        setup ... when you're ready, press begin". Go lands on it, nothing is
@@ -777,7 +777,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      Object.values(BY).filter(x=>x&&x.cf).slice(0,2).forEach(n=>{IMP_PICK[n.i]=true;ST_OFF[n.i]=false;});
      const ids=stRelModel().sel.map(n=>n.i);
      let ticks=0;REL_REVIEWED_CLOCK={set:function(fn){ticks++;return ticks>40?0:setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};
-     const g2=await qrGo('I keep bracing for the worst when my boss calls',ids,25);
+     RUN.dose=20;const g2=await qrGo('I keep bracing for the worst when my boss calls',ids,20);
      for(let i=0;i<100&&ticks<=40;i++)await new Promise(r=>setTimeout(r,20));
      const u0=CURP.meter.unique.length;
      document.getElementById('relqrstop').click();
@@ -785,10 +785,10 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      const card2=(document.querySelector('.rel-qrend')||{}).textContent||'', added=CURP.meter.unique.length-u0;
      document.getElementById('relqrdone').click();
      /* which reframes the next plan carries without their release */
-     relPick(ids,{quickLimit:25});const plan=RUN.plan.slice();relClose();
+     relPick(ids,{quickLimit:40});const plan=RUN.plan.slice();relClose();
      const lone=plan.filter(k=>/truth:/.test(k)&&!plan.includes(k.replace(/truth:(\d+)$/,'limit:$1')));
      REL_REVIEWED_CLOCK={set:function(fn){return setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};
-     const g3=await qrGo('I keep bracing for the worst when my boss calls',ids,25);
+     RUN.dose=20;const g3=await qrGo('I keep bracing for the worst when my boss calls',ids,20);
      const mounted=!!document.querySelector('#relqr [data-relh]'), say=(document.getElementById('status')||{}).textContent||'';
      if(document.getElementById('relqrstop')){document.getElementById('relqrstop').click();
       for(let i=0;i<100&&!(document.querySelector('.rel-qrend')&&!/Saving\./.test(document.querySelector('.rel-qrend').textContent));i++)await new Promise(r=>setTimeout(r,50));
@@ -853,7 +853,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      const cf=Object.values(BY).filter(x=>x&&x.cf);
      window.__pick=k=>{Object.keys(IMP_PICK).forEach(i=>{delete IMP_PICK[i];});cf.slice(k,k+2).forEach(n=>{IMP_PICK[n.i]=true;ST_OFF[n.i]=false;});stRelPanel();};
      __pick(0);
-     relAudioSet('tone',true);relAudioSet('voice',true);relAudioSet('releaseMode','guided');RUN.dose=25;
+     relAudioSet('tone',true);relAudioSet('voice',true);relAudioSet('releaseMode','guided');RUN.dose=20;
      /* the spies, each recording and then calling the real thing */
      const T=window.__qs={voice:[],said:[],passed:[],modes:[],bed:[]};
      /* every line handed to the voice, cached or not; authVoice above it sees
@@ -940,7 +940,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      /* the cache would answer a line already heard, so the voice is not asked */
      STUDIO_KEEP=Object.create(null);STUDIO_KEEP_AT=[];
      __pick(2);__qs.fail=1;relAudioSet('releaseMode','listen');RUN.studioLost=false;stRelPanel();
-     const go=await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),25);
+     RUN.dose=20;const go=await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),20);
      for(let i=0;i<60&&document.getElementById('relqrpause')&&document.getElementById('relqrpause').getAttribute('aria-label')!=='Play';i++)await new Promise(r=>setTimeout(r,100));
      const st=QR_JOURNEY&&QR_JOURNEY.state();
      if(!document.getElementById('relqrpause'))return {go,mounted:false,end:(document.querySelector('.rel-qrend')||{}).textContent};
@@ -954,7 +954,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     /* VOICE OFF: a Text run, nothing to the voice, the tone still plays */
     const text=await p.evaluate(async()=>{
      __pick(4);relAudioSet('voice',false);stRelPanel();__qs.voice.length=0;__qs.said.length=0;__qs.modes.length=0;
-     await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),25);
+     RUN.dose=20;await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),20);
      await new Promise(r=>setTimeout(r,1500));
      const out={modes:[...new Set(__qs.modes)],voice:__qs.said.length,bed:bedState().on,live:document.getElementById('relqrsay').getAttribute('aria-live'),
       ack:QR_JOURNEY&&QR_JOURNEY.state().phase};
@@ -966,7 +966,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     /* KNOWN BAD: the safety check refuses, so nothing is spoken or charged */
     const bad=await p.evaluate(async b=>{
      __pick(6);relAudioSet('voice',true);stRelPanel();__qs.voice.length=0;__qs.said.length=0;__qs.refuse=1;const left=meterBudget(CURP).left;
-     const out=await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),25);
+     RUN.dose=20;const out=await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),20);
      await new Promise(r=>setTimeout(r,300));
      const res={code:out.code,voice:__qs.said.length,host:!!REL_REVIEWED_HOST,left:meterBudget(CURP).left===left,open:RUN.open};
      __qs.refuse=0;return res;});
