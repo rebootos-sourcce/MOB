@@ -6,14 +6,15 @@ This is the newest note. Where an older note below disagrees, this one wins. The
 
 The alpha is the first version real testers use. It opens Monday 4 January 2027. CQ is the voice you talk to in the app. "Done" means built and proven by a test or by you using it. "To try" means it is live and nobody has tried it yet, so it is not counted as done.
 
-**Where the alpha stands: 38 of 112 items done, 33 percent. Counting what is live and still to try, 60 of 112, 53 percent.**
+**Where the alpha stands: 38 of 130 items done, 29 percent. Counting what is live and still to try, 60 of 130, 46 percent.**
 
 **Problems, first because they can hurt the alpha**
 
 1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. Four fixes are being built.
 2. **The CQ ring is slow to show on a Mac.** Chrome, Safari and Firefox, reported by a tester 24 December. Not fixed.
 3. **The night test run is red.** 47 jobs red and 104 green on 23 December. A shorter check still guards every publish.
-4. **Stuck, no move for four days or more:** promises for before 4 January nobody took, locking down the code and servers, and Achievements.
+4. **The alpha quality check found 18 must fixes.** The team review of 24 December. None is fixed yet. The list is on the board.
+5. **Stuck, no move for four days or more:** promises for before 4 January nobody took, locking down the code and servers, and Achievements.
 
 **Building now:** the CQ design (2 of 13 done, 7 more live to try), threads and the pluck (0 of 9, 2 to try), KPI tracking (7 of 11, 1 to try), pages and look with the design thread (1 of 6).
 

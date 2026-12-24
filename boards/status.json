@@ -60,6 +60,26 @@
       {"n": "Whole path walked on the live site, computer", "s": "open", "p": "Nobody has walked it end to end yet"},
       {"n": "Whole path walked on the live site, phone", "s": "open", "p": "Nobody has walked it end to end yet"}
     ]},
+    {"name": "Alpha quality check, 18 must fixes", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Take the quiz result page and the lost story fix first", "who": "team", "items": [
+      {"n": "Quiz result page shows no builder notes", "s": "open"},
+      {"n": "Imprints by saboteur fills for everyone", "s": "open"},
+      {"n": "A release on a phone fits the screen", "s": "open"},
+      {"n": "Phone quiz and landing, nothing overlapping", "s": "open"},
+      {"n": "Health wording agrees on every page", "s": "open"},
+      {"n": "About and FAQ agree on where words go", "s": "open"},
+      {"n": "Buy page, true counts and no internal notes", "s": "open"},
+      {"n": "Summary sentences read whole", "s": "open"},
+      {"n": "A new person sees where to write", "s": "open"},
+      {"n": "Escape asks before ending a release", "s": "open"},
+      {"n": "Two tabs open never lose a saved story", "s": "open"},
+      {"n": "A first story reaches Imprints", "s": "open"},
+      {"n": "Release picks survive a reload", "s": "open"},
+      {"n": "Ritual challenge cards open or say why not", "s": "open"},
+      {"n": "Results card counts lines one way", "s": "open"},
+      {"n": "A Quick release survives reload and Back", "s": "open"},
+      {"n": "Rest screen offers Skip and shows the results", "s": "open"},
+      {"n": "Results lead with what moved", "s": "open"}
+    ]},
     {"name": "KPI tracking", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Put the app half live, so the counts start before 4 January", "who": "team", "items": [
       {"n": "Plan reviewed against the code", "s": "done", "p": "Counted done 13 December"},
       {"n": "Old figures corrected", "s": "done", "p": "Counted done 13 December"},
