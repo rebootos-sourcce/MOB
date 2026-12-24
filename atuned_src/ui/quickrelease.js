@@ -1072,6 +1072,20 @@ function qrJourneyClose(){
 function qrAllSaid(profile,pick){
  return !!(pick&&pick.length)&&pick.every(function(n){
   return CHAN.every(function(c){return meterNext(profile,n.i,c[0]+c[2])<0;});});}
+/* THE MOST THIS RUN CAN SAY WITHOUT A REPEAT, 24 December. A run the rules cannot fill used to be refused at
+   Begin. The run's own dose is tried first, then each smaller one a Quick run may carry (relDoseOk's list), and
+   the first that composes whole is the answer. 0 is a run no dose can fill, which the start still names. */
+function qrDoseFit(run,profile,scope,text,mode,peak){
+ var n=(run.plan||[]).length, held=run.dose, fit=0, list=[held];
+ REL_DOSES.concat(REL_DOSES.map(function(t){return relDoseFor(n,t);})).sort(function(a,b){return b-a;})
+  .forEach(function(d){if(d<held&&list.indexOf(d)<0)list.push(d);});
+ try{
+  for(var i=0;i<list.length&&!fit;i++){
+   run.dose=list[i];
+   var p=qrPreparePassReview(run,profile,scope,'fit',text);
+   if(p.ok&&qrCompose(p.request,{mode:mode,set:null,peak:peak}))fit=list[i];}
+ }finally{run.dose=held;}
+ return fit;}
 /* the plan Go and Begin both open: checked, picked, and the screen held on
    ready. A refusal is said and answers its code; a pass answers the words. */
 function qrOpen(text,ids,limit,going,total,marks){
@@ -1090,6 +1104,9 @@ function qrOpen(text,ids,limit,going,total,marks){
  /* the Quick page's Patterns slider is a total: the dose is its share of this plan's lanes */
  if(total!=null){if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=relDoseFor(RUN.plan.length,total);}
  var mk=qrMarksClean(marks);
+ var fit=qrDoseFit(RUN,CURP,'device:'+RUN.id,t,(typeof relVoiceOn==='function'&&relVoiceOn())?'audio':'text',qrPeakOf((qrTopMark(mk)||{}).score));
+ if(fit&&fit<RUN.dose){if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=fit;
+  status('This session says '+(fit*RUN.plan.length)+' lines. More would repeat a line.','warn');}
  RUN.qrReady=Object.freeze({text:t,ids:(ids||[]).slice(),limit:limit,going:going,total:total,marks:mk});
  RUN.qrMarks=mk.length?Object.freeze({text:t,marks:mk}):null;
  relRender();
