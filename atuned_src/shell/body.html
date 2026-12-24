@@ -1247,6 +1247,9 @@
   <!-- ============ STAGE ============ -->
   <div id="bmdock"></div>
   <div class="glass stage" id="stage">
+   <!-- the person's atmosphere on Story and Journal, first so that everything
+        in the panel is painted over it (ui/wheel.js, airDraw) -->
+   <canvas id="stair" aria-hidden="true"></canvas>
    <!-- THE DOCK LEFT THE STAGE'S FOOT FOR THE LEFT RAIL, ED in TASKS.md, his
         words: "now that we've got the circular one up here, all the buttons on
         the bottom don't make sense, you should go on the left hand side." It

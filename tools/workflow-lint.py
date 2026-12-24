@@ -156,6 +156,7 @@ BROWSER = {
     'compass': ('node tests/compass.js', 20),
     'phone390': ('node tests/phone390.js', 20),
     'statuspagefit': ('node tests/statuspagefit.js', 20),
+    'avkeep': ('node tests/avkeep.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
     'insight2': ('node tests/insight2.js', 20),
@@ -398,6 +399,8 @@ BROWSER = {
 # December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as navpour.
     'storycq':       ('node tests/storycq.js', 20),
+    # the person's atmosphere behind CQ on Story and Journal, 24 December (tests/cqatmosphere.js).
+    'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
 # The ring on the Story page however slowly the app arrives, 24 December
 # (tests/ringspeed.js). Real Chromium, in gates-browser in the same change.
     'ringspeed':     ('node tests/ringspeed.js', 20),
