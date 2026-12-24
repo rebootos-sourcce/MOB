@@ -439,17 +439,86 @@ function questAppears(p,done){
  return questList('side').filter(function(d){
   return d.after.on===done.on&&!questRuns(p).some(function(r){return r.q===d.id;});});}
 
+/* WHAT IS WAITING TO BE ASKED, read off the record and written nowhere: nothing
+   is kept without a yes, so an offer nobody has answered is not on the record.
+   A side quest sits beside a main one, so it is a completion since a main quest
+   was first taken on that brings one, and none is due while one is under way.
+   The answer is what is kept (questTake, questTurnDown), and either one ends it. */
+function questDue(p){
+ var mains=questRuns(p).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
+  .filter(function(x){return x.d&&x.d.kind==='main'&&x.s.acceptedAt;});
+ if(!mains.length||questRuns(p).some(function(r){var d=questRunDef(r);
+  return d&&d.kind==='side'&&['offered','accepted','active','paused'].indexOf(questState(r).status)>=0;}))return [];
+ var since=mains.reduce(function(m,x){return Math.min(m,Date.parse(x.s.acceptedAt));},Infinity), out=[], on=[];
+ var late=function(t){return Date.parse(t)>=since;};
+ mains.forEach(function(x){if(x.s.status==='completed')on.push({on:'quest',id:x.r.id});});
+ rcptOf(p.id,false).forEach(function(c){if(!c.halted&&late(c.t))on.push({on:'release',id:c.id});});
+ (p.rituals||[]).forEach(function(x){if(x&&x.done!==false&&late(typeof x.done==='string'?x.done:x.t))on.push({on:'ritual',id:x.t});});
+ chalRows(p).forEach(function(r){on.push({on:'challenge',id:r.id});});
+ on.forEach(function(c){questAppears(p,c).forEach(function(d){
+  if(!out.some(function(x){return x.def.id===d.id;}))out.push({def:d, after:c});});});
+ return out;}
+
+/* ---------------- one press, one record ----------------
+   A press on a screen is more than one act, and a save between two of them
+   could leave the first on the record without the second. These join the acts
+   into one practice object, so questKeep writes both or neither. */
+function questWith(p,P){return Object.assign({},p,{practice:P});}
+/* the person's yes to a quest: offered, by whoever put it to them, and taken */
+function questTake(p,q,level,o){
+ o=o||{};
+ var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
+ return questAccept(questWith(p,f.practice),f.run,{by:o.by, now:o.now, level:level});}
+function questTurnDown(p,q,o){
+ o=o||{};
+ var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
+ return questDecline(questWith(p,f.practice),f.run,{by:o.by, now:o.now});}
+/* A PRACTICE THE PERSON SAYS THEY DID. It is written as the person's own
+   evidence and then named by the quest, the way any other record is. A
+   release is not said, it is run, and its receipt is what counts. */
+function questPressId(day,step){return ('qe:'+day+':'+step).slice(0,64);}
+function questPress(p,id,stepId,o){
+ o=o||{};
+ if(o.by!=='person')return qsNo('only person may say a practice is done');
+ var run=questRun(p,id), t=run?questRead(p,run,o):null, x=t&&t.practices.filter(function(s){return s.id===stepId;})[0];
+ if(!x)return qsNo('that practice is not in this quest today');
+ if(x.type==='release')return qsNo('a release counts by its own receipt');
+ if(x.done)return questSame(p,run);
+ var at=qsIso(o.now), ev=questPressId(pracDay(at),x.id);
+ var r=practiceDo(qsP(p),'evidence_record',{id:ev, source:'user', type:'behavioral', dimension:'effect', timestamp:at,
+  goal_id:questGoalId(id), protocol_id:questPlanId(id), notes:x.say},at);
+ return r.ok?questDid(questWith(p,r.P),id,{kind:'evidence',id:ev},o):qsNo(r.errs);}
+/* a change CQ proposed and the person's yes to it, one record: the proposal
+   carries CQ as its author and the answer carries the person */
+function questAgree(p,id,change,o){
+ o=o||{};
+ var a=questAdapt(p,id,change,{by:'cq', now:o.now}); if(!a.ok)return a;
+ return questAnswer(questWith(p,a.practice),id,true,{by:o.by, now:o.now});}
+
 /* ---------------- the readers ---------------- */
+/* what the notes CQ is given may say of a quest: its name and the day, and
+   nothing about its size, which is the person's and never CQ's to raise */
+function questBrief(p){
+ var t=p?questToday(p):null; return t?{title:t.title, n:t.n, m:t.m}:null;}
 /* TODAY, for the quest under way: o.kind side reads the one beside it. n is
    the day they are on, one past the days kept and never past m, so a missed
    or a paused day costs nothing. */
 function questToday(p,o){
  o=o||{};
- var run=questActive(p,o.kind)[0], d=questRunDef(run); if(!d||!questShows(d))return null;
+ var run=questActive(p,o.kind)[0]; return run?questRead(p,run,o):null;}
+/* ONE RUN AS A SCREEN SHOWS IT, whatever state it is in: today's reader above
+   asks it for the one under way, and the Avatar page for a paused or a
+   finished one too, so neither works out a day or a level for itself. done
+   says which of the plan's practices were kept today: a release by its
+   receipt, any other by the record its own press wrote (questPress). */
+function questRead(p,run,o){
+ o=o||{};
+ var d=questRunDef(run); if(!d||!questShows(d))return null;
  var s=questState(run), L=questLevelOf(d,s.level), days=questDays(p,run,o.now), today=pracDay(o.now||Date.now());
  var kept=days.indexOf(today)>=0, ix=prIndex(p.practice), e=ix.protocols[questPlanId(run.id)];
  var steps=function(v){return v?v.steps.step_ids.map(function(i){var x=ix.protocol_steps[i];
-  return {id:x.id, type:x.type, say:x.instruction, practice:x.practice||null};}):[];};
+  return {id:x.id, type:x.type, say:x.instruction, practice:x.practice||null,
+   done:s.refs.some(function(r){return (x.type==='release'?r.kind==='release':r.id===questPressId(today,x.id))&&questRef(p,r,r.on).day===today;})};}):[];};
  return {run:run.id, id:d.id, v:d.v, kind:d.kind, placeholder:d.placeholder===true, title:d.title, intention:d.intention,
   duration:d.days, level:s.level, time:L?L.time:null, how:L?L.how:null, status:s.status,
   arch:questKeepOf(d.arch,s).map(function(a){return {id:a, nm:questArchNm(a)};}), pats:questKeepOf(d.pats,s).map(questPat),
@@ -540,5 +609,6 @@ if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  questOffer:questOffer, questAccept:questAccept, questStart:questStart, questDecline:questDecline, questSetLevel:questSetLevel,
  questPause:questPause, questResume:questResume, questAdapt:questAdapt, questAnswer:questAnswer, questDid:questDid,
  questComplete:questComplete, questCancel:questCancel, questCorrect:questCorrect, questReportLived:questReportLived,
- confirmEmbodiment:confirmEmbodiment, questKeep:questKeep, questAppears:questAppears, questToday:questToday, questWhy:questWhy,
+ confirmEmbodiment:confirmEmbodiment, questKeep:questKeep, questAppears:questAppears, questDue:questDue, questRead:questRead, questToday:questToday,
+ questTake:questTake, questTurnDown:questTurnDown, questPress:questPress, questAgree:questAgree, questBrief:questBrief, questWhy:questWhy,
  primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy});}
