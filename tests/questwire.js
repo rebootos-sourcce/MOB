@@ -159,6 +159,9 @@ if(typeof E.recJoin==='function'){
  a.practice=E.questCorrect(a,'QU001.1','S01',ME(21)).practice; b.practice=E.questReportLived(b,'QU003.1',ME(21)).practice;
  const j=E.recJoin(a,b,base), q=j&&j.practice&&j.practice.quests;
  ok(!!q&&E.questState(E.questRun(j,'QU001.1')).corrections.join()==='S01'&&E.questState(E.questRun(j,'QU003.1')).embodiment==='reported','both steps are kept, one from each tab');
+ /* and two devices, through the pull's own join, which has no base to compare with */
+ const k=E.ladderKeep(a,b,Date.parse(iso(21))).kept;
+ ok(E.questState(E.questRun(k,'QU001.1')).corrections.join()==='S01'&&E.questState(E.questRun(k,'QU003.1')).embodiment==='reported'&&E.validateProfile(copy(k)).ok,'and one from each device, on a record the boundary still takes');
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed =====');

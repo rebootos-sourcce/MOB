@@ -6,9 +6,9 @@
 
 | State | Joins |
 |---|---|
-| Connected and proven | 43 |
+| Connected and proven | 45 |
 | In the engine, no surface calls it yet | 0 |
-| Not connected | 9 |
+| Not connected | 7 |
 
 ## The sample text switch
 
@@ -61,6 +61,8 @@
 | The primary two shown to the person | `questpage` 7. From a real quiz link to the rail. A tie or no answers names nobody |
 | What holds an archetype back, shown | `questpage` 7. `archetypeHeldBy`, under a press on the archetype; `quest` HELD BY holds what it says |
 | Starter kit of each archetype, shown | `questpage` 7. `archKit`, under the same press |
+| Two tabs joining one quest | `questwire` W10. `recJoin` (`atuned_src/engine/join.js`): runs by id, steps by id |
+| Two devices joining one quest | `questwire` W10. `ladderKeep` uses the same join |
 
 ## Not connected
 
@@ -68,8 +70,6 @@
 |---|---|
 | Setup inside the app asking the twelve | Only the web quiz asks them. A person who starts in the app has no primary two until they rate themselves. The Avatar page says so and names nobody. Would call `archSeedApply(CURP,vals)` from `atuned_src/ui/onboard.js` |
 | Summary's content inside the Avatar page | Not built. See `09-summary-migration.md`. Files: `atuned_src/ui/summary.js` into `atuned_src/ui/avatarui.js` |
-| Two tabs joining one quest | The join is another builder's and has not landed. When it does, `practice.quests` needs a rule in `atuned_src/engine/join.js`: runs by id, steps by id. `questwire` W10 runs by itself once `recJoin` exists, and fails until the rule is there. Until then, the last tab to save wins. The rule, tried against that builder's draft: `quests:{kids:{runs:jnList({id:jnBy('id'), row:{kids:{steps:jnList({id:jnBy('id'), grow:true, sort:jnWhen('at')})}}})}}`, beside `chal` under `practice` |
-| Two devices joining one quest | Same rule, through `ladderKeep` (`atuned_src/engine/ladder.js`). The switch for it is off |
 | Release receipts travelling with an export | They sit outside the record. The day stands and is marked away |
 | What a side quest gives | Not decided. No field for it, and a row that carries one is refused |
 | An archetype mark in achievements | No receipt kind for it. A build older than it would refuse the record, so the reader ships first |
