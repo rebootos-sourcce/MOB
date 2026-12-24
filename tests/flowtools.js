@@ -671,7 +671,8 @@ async function flowGate(browser,FILE,ok,booted){
     const m=c.getImageData(cv.width>>1,cv.height>>1,1,1).data; px=[m[0],m[1],m[2]];}
    const k=document.querySelector('#flowleft .r9-cqk');
    return {none:!!document.querySelector('#rit .rv-c-av,#flowside .rv-c-av,#flowleft .rv-c-av,.rv-avhero'),
-    cq:(document.querySelector('#flowleft .r9-cqv')||{}).textContent, want:r.unread?'\u2013':String(Math.round(r.CQ)),
+    cq:(document.querySelector('#flowleft .r9-cqv')||{}).textContent, /* the figure waits for the laws, 18 December (CQX item 7, 7bcfb0612): this seed answered none, so the words stand where a 0 did */
+    want:r.unread?'\u2013':cqText(r,Math.round),
     cqTip:!!k&&(k.getAttribute('data-tip')||'').length>10&&k.getAttribute('tabindex')==='0', lit, px,
     first:(()=>{const l=document.querySelector('#flowleft .r9-left'); return !!l&&l.firstElementChild.classList.contains('r9-cq');})()};});
   ok(av.none===false,'FT18: the avatar panel is not on any column of the Ritual page, '+JSON.stringify(av));
