@@ -75,18 +75,20 @@ function sumTalkOpening(r){
    worked example's stack was written for it. */
 function sumStackRead(chosen){
  var p=PEOPLE[S.who]||PEOPLE[0], sp=spiritual(p.nm)||spiritualOf(bornAsBirth(CURP));
- var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=S.arcs||[];
- var domSet=ex||String(S.doms||[])!=='0', arcSet=ex||!!(CURP&&CURP.archSeed)||String(ar)!=='0,1';
+ var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=archMine(), pick=S.arcs||[];
+ var domSet=ex||String(S.doms||[])!=='0', arcSet=ex||!!(CURP&&CURP.archSeed)||String(pick)!=='0,1';
  var roots=domSet?ssRoots(sp):(sp&&sp.root?[sp.root]:[]).concat((S.roots||[]).filter(function(x){return !sp||x!==sp.root;}));
  return {roots:roots,
   doms:(domSet?S.doms||[]:[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;}),
   arcs:arcSet&&ARCH[ar[0]]?[ARCH[ar[0]].nm].concat(ARCH[ar[1]]?[ARCH[ar[1]].nm]:[]):[]};}
+/* the answers were given and tie: said, never settled by the order of a list */
 function sumArcSay(a){return 'Your first archetype is '+a[0]+(a[1]?', and your second is '+a[1]:'')+'.';}
 function sumTalkStack(chosen){
  var k=sumStackRead(chosen), out=[];
  if(k.roots.length)out.push('Your root is '+stkSayList(k.roots)+'.');
  if(k.doms.length)out.push('Your domain is '+stkSayList(k.doms)+'.');
  if(k.arcs.length)out.push(sumArcSay(k.arcs));
+ else if(archTied())out.push(ARCH_TIED);
  return out.length?out.join(' '):'Nothing in your stack is chosen yet.';}
 /* WHAT WAS HEARD, against a closed set, checked in this order. Pure given the
    page's reading, so a gate can put a table of sentences through it. */
