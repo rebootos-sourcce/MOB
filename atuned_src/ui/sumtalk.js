@@ -62,14 +62,26 @@ function sumTalkOpening(r){
  var line=sumTalkParas(r).map(function(p){return sumTalkTake(p,1);}).filter(Boolean).join(' ');
  return (line+sumTalkOffer()).trim();}
 /* THE STACK, SAID. The root, the domain and the two archetypes, read off the
-   same state the left rail's bars read. No percent is spoken. */
-function sumTalkStack(){
+   same state the left rail's bars read. No percent is spoken.
+
+   A DEFAULT IS NOT A CHOICE, 24 December. Every record is born with Knowledge
+   under Architect, Warrior and Sage (blankProfile, engine/schema.js), and the
+   notes CQ is given read this and told the model they were the person's own.
+   The Summary still says what its own bars show; the notes ask for chosen. soul.from marks the
+   soul as a whole, so a person who picked a domain and never touched the
+   archetypes reads as picked; each half is asked here instead, and a half
+   still standing at what every record is born with is left out. Archetypes the
+   person rated themselves (archSeed) are theirs whatever they came to, and a
+   worked example's stack was written for it. */
+function sumTalkStack(chosen){
  var p=PEOPLE[S.who]||PEOPLE[0], sp=spiritual(p.nm)||spiritualOf(bornAsBirth(CURP));
- var out=[], roots=ssRoots(sp);
+ var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=S.arcs||[], out=[];
+ var domSet=ex||String(S.doms||[])!=='0', arcSet=ex||!!(CURP&&CURP.archSeed)||String(ar)!=='0,1';
+ var roots=domSet?ssRoots(sp):(sp&&sp.root?[sp.root]:[]).concat((S.roots||[]).filter(function(x){return !sp||x!==sp.root;}));
  if(roots.length)out.push('Your root is '+stkSayList(roots)+'.');
- var doms=(S.doms||[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;});
+ var doms=(domSet?S.doms||[]:[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;});
  if(doms.length)out.push('Your domain is '+stkSayList(doms)+'.');
- var a0=ARCH[(S.arcs||[])[0]], a1=ARCH[(S.arcs||[])[1]];
+ var a0=arcSet&&ARCH[ar[0]], a1=arcSet&&ARCH[ar[1]];
  if(a0)out.push('Your first archetype is '+a0.nm+(a1?', and your second is '+a1.nm:'')+'.');
  return out.length?out.join(' '):'Nothing in your stack is chosen yet.';}
 /* WHAT WAS HEARD, against a closed set, checked in this order. Pure given the
