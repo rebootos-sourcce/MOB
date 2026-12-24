@@ -123,7 +123,8 @@ const speak = async (p, o) => {
 const over = (p, gain, clip) => p.evaluate(async ([b, gain]) => {
   if (!window.__put) return null; const v = await __put(b, gain), a = SRC_VOICE.el; if (!a) return null;
   const t0 = v.go() + 50; /* the clip's own first 50 ms are silent */
-  return await new Promise(z => { const i = setInterval(() => { const t = performance.now(); if (a.paused || t - t0 > 2500) { clearInterval(i); z(a.paused ? Math.round(t - t0) : null); } }, 4); }); }, [clip || HIM, gain]);
+  window.__gap = 0; let was = performance.now();
+  return await new Promise(z => { const i = setInterval(() => { const t = performance.now(); window.__gap = Math.max(window.__gap, t - was); was = t; if (a.paused || t - t0 > 2500) { clearInterval(i); z(a.paused ? Math.round(t - t0) : null); } }, 4); }); }, [clip || HIM, gain]);
 const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t));
 
 (async () => {
@@ -146,16 +147,21 @@ const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t
     /* the recogniser is slower than his voice: the first word comes at about
        200 ms, under the line, the whole sentence after it */
     const words = (async () => { await p.waitForTimeout(150); await p.evaluate(() => __mic.hear('stop')); await p.waitForTimeout(700); await p.evaluate(t => __mic.hear(t, true), SAID); })();
-    const ms = await over(p, 0.2); await words;
+    const ms = await over(p, 0.2); await words; const gap0 = await p.evaluate(() => Math.round(window.__gap || 0));
     await p.waitForTimeout(300);
     const t = await me(p);
     ok(t.length === 1 && t[0] === SAID, 'his words, whole, are the one turn: ' + JSON.stringify(t));
-    /* three times, and the middle one is held to the number: the machine's own
-       lateness is in every one of them, and all three are printed */
-    const all = [ms]; for (let i = 0; i < 2; i++) { await p.waitForTimeout(3200); await speak(p); await p.waitForTimeout(1200);
-      const w = (async () => { await p.waitForTimeout(150); await p.evaluate(() => __mic.hear('no wait', true)); })(); all.push(await over(p, 0.2)); await w; }
-    const mid = all.map(x => x === null ? 9999 : x).sort((a, b) => a - b)[1];
-    ok(mid <= 300, 'CQ is quiet within 300 ms of his first sound: ' + mid + ' of ' + JSON.stringify(all));
+    /* THE MIDDLE OF THREE TRIES THE MACHINE DID NOT HOLD UP. Beside each try is
+       the longest this page's own 4 ms clock was kept waiting in it. On a
+       machine running other work that was 100 ms and more, and the same build
+       read 246 and 340; a try held up past 60 ms says how busy the machine
+       was. Up to nine are taken, all are printed, and with fewer than three
+       clean ones every try counts, so a busy machine is never a pass. */
+    const all = [[ms, gap0]], clean = () => all.filter(x => x[1] <= 60);
+    while (clean().length < 3 && all.length < 9) { await p.waitForTimeout(3200); await speak(p); await p.waitForTimeout(1200);
+      const w = (async () => { await p.waitForTimeout(150); await p.evaluate(() => __mic.hear('no wait', true)); })(); const m = await over(p, 0.2); await w; all.push([m, await p.evaluate(() => Math.round(window.__gap))]); }
+    const use = (clean().length < 3 ? all : clean()).map(x => x[0] === null ? 9999 : x[0]).sort((a, b) => a - b), mid = use[use.length >> 1];
+    ok(mid <= 300, 'CQ is quiet within 300 ms of his first sound: ' + mid + ', [ms, held up] ' + JSON.stringify(all) + ', clean ' + clean().length);
     ok(other && await p.evaluate(() => !window.__other.paused), 'another sound on the page is not touched');
     ok(await p.evaluate(() => ST_LISTEN && __mic.live()), 'and it is still listening');
     await p.evaluate(() => { srcVoiceCut(); if (ST_LISTEN) stMic(); }); await p.waitForTimeout(400);
