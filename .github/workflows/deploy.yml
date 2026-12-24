@@ -572,6 +572,8 @@ jobs:
           # The Story page without the purple fog and the person's room inside CQ, 21 December,
           # rule 298 (tests/storycq.js, B1 to B18). Real Chromium, about four minutes.
           - { gate: storycq, timeout: 20, command: node tests/storycq.js }
+          # The ring on the Story page however slowly the app arrives, 24 December, a tester's report (tests/ringspeed.js). Real Chromium.
+          - { gate: ringspeed, timeout: 20, command: node tests/ringspeed.js }
           # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js, J1 to J10). Real Chromium.
           - { gate: journal3, timeout: 20, command: node tests/journal3.js }
           # The Journal's marks, 21 December, owner ruling: Today merged with Imprints, the marked core theme, Generate and Bank (tests/journalmarks.js, M1 to M9). Real Chromium.
@@ -1450,7 +1452,7 @@ jobs:
           # reloads a restored frozen tab on top of that. Written before the
           # early-exit below, because the header is harmless even on a commit
           # with no status page to draw.
-          printf '/status\n  Cache-Control: no-store, must-revalidate\n/status.html\n  Cache-Control: no-store, must-revalidate\n' > deploy/_headers
+          if [ -f site/_headers ]; then cp site/_headers deploy/_headers; else printf '/status\n  Cache-Control: no-store, must-revalidate\n/status.html\n  Cache-Control: no-store, must-revalidate\n' > deploy/_headers; fi
           if [ ! -f tools/status-page.js ] || [ ! -f boards/status.json ]; then
             echo "::notice::This commit has no status page to draw, so atuned.world/status is not published by this run."
             exit 0

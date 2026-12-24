@@ -1,0 +1,12 @@
+# How Cloudflare Pages serves each page. Copied to the root of what is published
+# by both workflows; tests/revisit.js holds it. The board is never stored.
+/status
+  Cache-Control: no-store, must-revalidate
+/status.html
+  Cache-Control: no-store, must-revalidate
+# Without no-transform Cloudflare's address hiding rewrites the page and drops its ETag.
+/consumer-health-data
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/terms
+  Last-Modified: Thu, 24 Dec 2026 12:00:00 GMT

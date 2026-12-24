@@ -52786,7 +52786,9 @@ if(typeof module!=='undefined'&&module.exports){
      twelve rows at most, three kept from any one turn, newest first, one row
      per phrase whatever its case; thirty days and a row is gone; one offer a
      day, and an offer that was only asked about is not spent until it is
-     said (thrOffered); a no closes the offer for seven days; never a thread
+     said (thrOffered); a no rests THAT ONE THREAD for seven days and "drop it"
+     drops that one until the person raises it (24 December, it used to quiet
+     every thread); two stories about one person are two rows; never a thread
      about a loss unless the person raised it; and never in the first twenty
      seconds of a mic open if the person has started talking, because the
      person who opens their mouth first has something to say and a question
@@ -52804,8 +52806,17 @@ if(typeof module!=='undefined'&&module.exports){
    ============================================================ */
 var THR_KEY=PKEY+'.threads';
 var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PHRASE=48;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss}], offered:'yyyy-mm-dd'|'', no:ms|0}}}.
-   Anything that is not that shape reads as empty rather than trusted. */
+/* an offer is not made again until the person's own next day AND this long
+   after the last one, so five to midnight and five past are one evening */
+var THR_GAP_MS=6*36e5;
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms}}}.
+   offered is the PERSON'S OWN date the last offer was said, at the moment it
+   was said. n is when they said not now to that row, d when they said drop
+   it; both are dates and not states, because whether a row is quiet is worked
+   out (thrQuiet): a row said again after its n or d is a row they raised.
+   Anything that is not that shape reads as empty rather than trusted. A list
+   from before 24 December has no `at` and one `no` for the whole profile, and
+   thrState reads both: nothing is rewritten until the next write. */
 function thrReadAll(){
  try{
   var t=STORE.get(THR_KEY), o=t?JSON.parse(t):null;
@@ -52826,7 +52837,24 @@ function thrState(all,pid){
  if(!s||typeof s!=='object'||Array.isArray(s))s={rows:[],offered:'',no:0};
  if(!Array.isArray(s.rows))s.rows=[];
  s.rows=s.rows.filter(function(r){return r&&typeof r.p==='string'&&r.p&&isFinite(r.t);});
+ /* the old no was about whichever row was on offer when it was said, which
+    was the newest one that was not a loss. It rests that row and no other. */
+ if(s.no){
+  var was=s.rows.filter(function(r){return r.t<=s.no&&!r.loss&&r.open!==false;})[0];
+  if(was&&!(was.n>s.no))was.n=s.no;
+  s.no=0;}
  return s;}
+/* IS THIS ROW QUIET. Resting for seven days after a not now, or dropped with
+   no end; and neither once the person has said it again since. */
+function thrDropped(r){return !!r.d&&r.t<=r.d;}
+function thrResting(r,n){return !!r.n&&r.t<=r.n&&n-r.n<THR_NO_DAYS*864e5;}
+function thrQuiet(r,n){return thrDropped(r)||thrResting(r,n);}
+/* THE ONE ROW A CALLER MEANS. A row is its id. Its phrase finds it only when
+   it has no id (a row from before ids), because two boss stories are both
+   "the boss thing". A bare phrase means the newest row under it. */
+function thrFind(s,ref){
+ var id=ref&&typeof ref==='object'?ref.id:'', p=String(ref&&typeof ref==='object'?ref.p:ref||'').toLowerCase();
+ return s.rows.filter(function(r){return id?r.id===id:r.p.toLowerCase()===p&&(typeof ref!=='object'||!r.id);})[0]||null;}
 /* a row is live for thirty days from the last time it was said */
 function thrFresh(r,now){return now-r.t<=THR_DAYS*864e5;}
 /* the phrase as kept: spaces folded, edge punctuation off, cut at a word. Empty
@@ -52861,7 +52889,7 @@ function thrRecord(pid,items,o){
  o=o||{};
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone={};
+ var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone=[];
  (Array.isArray(items)?items:[]).forEach(function(it){
   if(take.length>=THR_TURN||!it)return;
   var id=typeof it.id==='string'?it.id.replace(/[^a-z0-9]/gi,'').slice(0,24):'';
@@ -52874,15 +52902,20 @@ function thrRecord(pid,items,o){
   var found=null;
   if(id)s.rows.forEach(function(r){if(!found&&r.id===id)found=r;});
   var p=thrClean(found&&id?found.p:it.p), k=p.toLowerCase(); if(!p||seen[k])return;
-  if(id&&!found)s.rows.forEach(function(r){if(!found&&!r.id&&r.p.toLowerCase()===k)found=r;});
-  seen[k]=1; if(found)gone[found.p.toLowerCase()]=1;
+  /* A SECOND STORY ABOUT THE SAME PERSON IS A SECOND ROW, 24 December. The
+     phrase was the key, so a new "the boss thing" wiped the last one. An item
+     with an id joins a row with no id only while that could be the same
+     telling (THR_PIN_MS); an item with none is only a phrase said again, and
+     freshens the newest row under it. */
+  if(!found)s.rows.forEach(function(r){if(!found&&r.p.toLowerCase()===k&&(!id||(!r.id&&now-r.t<=THR_PIN_MS)))found=r;});
+  seen[k]=1; if(found)gone.push(found);
   var row=Object.assign({},found||{},{p:p,t:now,a:String(it.a||(id&&found&&found.a)||'').slice(0,16),open:it.open!==false,loss:!!it.loss||!!(found&&found.loss)});
   if(id)row.id=id;
   take.push(row);});
  if(!take.length)return {ok:false,err:'Nothing'};
- /* one row per phrase: the older copy is the one that goes, and a loss flag
-    once set stays set, so saying the phrase again cannot make a loss offerable */
- var kept=s.rows.filter(function(r){var k=r.p.toLowerCase();return thrFresh(r,now)&&!seen[k]&&!gone[k];});
+ /* the only row that goes is the one just rewritten, and a loss flag once set
+    stays set, so saying the phrase again cannot make a loss offerable */
+ var kept=s.rows.filter(function(r){return thrFresh(r,now)&&gone.indexOf(r)<0;});
  s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
  s.rows=take.concat(kept).slice(0,THR_MAX);
  all.by[pid]=s;
@@ -52917,26 +52950,44 @@ function thrPin(state,text,phrase,now){
  if(!ph)return null;
  var st={id:thrId(n),p:ph,t:n};
  return {state:st,item:{id:st.id,p:ph}};}
-/* the live rows, newest first. Never writes. */
+/* the live rows, newest first, a resting one included and a dropped one not.
+   Never writes. */
 function thrLive(pid,now){
  if(!pid)return [];
  var n=thrMs(now), s=thrState(thrReadAll(),pid);
- return s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false;});}
-function thrDay(now,off){return new Date(now-(off||0)*6e4).toISOString().slice(0,10);}
+ return s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&!thrDropped(r);});}
+/* THE PERSON'S OWN DATE. off is the minutes to ADD to UTC: Oakland in winter is
+   -480. It was subtracted here until 24 December, and thrOffered wrote the UTC
+   date beside it, so from 8 in the morning to 4 in the afternoon in Oakland the
+   two never matched and an offer just said was offered again. */
+function thrDay(now,off){return new Date(now+(off||0)*6e4).toISOString().slice(0,10);}
+/* HAS TODAY'S OFFER BEEN SAID. The date must have moved on, not merely
+   changed, so flying west does not buy a second one. A stamp more than a day
+   ahead of the clock is a clock that was wrong and is not believed. A list from
+   before the stamp holds a UTC date and no hour, so it is quiet until every
+   zone is past it. */
+function thrSpent(s,n,off){
+ if(!s.offered)return false;
+ if(!s.at){var d=Date.parse(s.offered+'T00:00:00Z'); return isFinite(d)&&n>=d-864e5&&n<d+2*864e5;}
+ if(s.at>n+864e5)return false;
+ return n-s.at<THR_GAP_MS||thrDay(n,off)<=s.offered;}
 /* THE OFFER. One row or null, and the line CQ says. ctx is {said, micMs,
    raised, off}: said is whether the person has begun to talk or type, micMs
    how long the mic has been open, raised whether the person themselves
    brought a loss thread up, off the minutes to add to UTC for the person's
-   own day. Asking is free: nothing here writes, so a screen that draws the
+   own day. A quiet row is passed over, and so is any older row whose
+   phrase is the same as a quiet one or a loss, because the question would be
+   the same words they just turned down. Asking is free: nothing here writes, so a screen that draws the
    line twice has not spent it. thrOffered spends it, when it is said. */
 function thrOffer(pid,now,ctx){
  ctx=ctx||{};
  if(!pid)return null;
  var n=thrMs(now), s=thrState(thrReadAll(),pid);
- if(s.no&&n-s.no<THR_NO_DAYS*864e5)return null;
- if(s.offered&&s.offered===thrDay(n,ctx.off))return null;
+ if(thrSpent(s,n,ctx.off))return null;
  if(ctx.said&&(typeof ctx.micMs!=='number'||ctx.micMs<THR_MIC_MS))return null;
- var rows=s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&(!r.loss||ctx.raised);});
+ var shut=function(r){return s.rows.some(function(x){
+  return x.p.toLowerCase()===r.p.toLowerCase()&&((x.loss&&!ctx.raised)||(thrDropped(x)&&r.t<=x.d)||(thrResting(x,n)&&r.t<=x.n));});};
+ var rows=s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&!shut(r);});
  if(!rows.length)return null;
  return {row:rows[0], line:'Last time you were on '+rows[0].p+'. Want to pick that up?'};}
 /* a small write to the profile's own state, refused on a worked example */
@@ -52945,25 +52996,43 @@ function thrTouch(pid,o,f){
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
  var all=thrReadAll(), s=thrState(all,pid); f(s); all.by[pid]=s; return thrWriteAll(all);}
-function thrOffered(pid,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.offered=thrDay(n,0);});}
-function thrDecline(pid,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.no=n; s.offered=thrDay(n,0);});}
+/* the day is spent. Every answer spends it too: a person who talks over the
+   offer to say no has had it, whether or not the voice finished. */
+function thrSpend(s,n,off){s.offered=thrDay(n,off); s.at=n;}
+function thrOffered(pid,now,own,off){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){thrSpend(s,n,off);});}
+/* NOT NOW, for one row. thrRest is the rest alone, for a caller that is not
+   answering an offer; thrDecline is a no to the offer. With no row named it is
+   the one that was on offer. {ok:true,row:false} is a row that is not there. */
+function thrMark(pid,ref,now,own,key,also){
+ var n=thrMs(now), hit=false;
+ var w=thrTouch(pid,{own:own},function(s){
+  var r=ref?thrFind(s,ref):s.rows.filter(function(x){return thrFresh(x,n)&&x.open!==false&&!x.loss&&!thrQuiet(x,n);})[0];
+  if(r){r[key]=Math.max(n,r.t); hit=true;}
+  if(also)also(s,n);});
+ return w.ok?{ok:true,row:hit}:w;}
+function thrRest(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'n'):{ok:false,err:'Nothing'};}
+function thrDecline(pid,now,own,ref,off){return thrMark(pid,ref,now,own,'n',function(s,n){thrSpend(s,n,off);});}
+/* DROP IT, for one row, with no end date. Only the person can pick it up. */
+function thrDrop(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'d'):{ok:false,err:'Nothing'};}
 /* a yes: the row is said again, so it is the freshest and keeps its angle. It
-   does not close the offer, a person who said yes today may be offered the
+   spends the day and no more: a person who said yes today may be offered the
    next thread tomorrow. */
-function thrAccept(pid,phrase,now,own){
- var n=thrMs(now), k=String(phrase||'').toLowerCase();
+function thrAccept(pid,ref,now,own,off){
+ var n=thrMs(now);
  return thrTouch(pid,{own:own},function(s){
-  s.no=0;
-  s.rows.forEach(function(r){if(r.p.toLowerCase()===k){r.t=n; r.open=true;}});
+  var r=thrFind(s,ref);
+  if(r){r.t=n; r.open=true; delete r.n; delete r.d;}
+  thrSpend(s,n,off);
   s.rows.sort(function(a,b){return b.t-a.t;});});}
-/* A YES AND A NO TO THE OFFER. Strict, and short: a long turn is a story that
+/* A YES, A NO AND A DROP IT TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
 var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
 var THR_NO=/^(?:no|nope|nah|not now|not today|no thanks|no thank you|not really|later|maybe later|not right now|another time)$/;
+var THR_DROP=/^(?:no )?(?:please )?(?:just )?drop (?:it|that|this|that one|this one)(?: please)?$/;
 function thrAnswer(text){
  var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\blet's\b/g,'let us').replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
  if(!t||t.split(' ').length>5)return '';
- return THR_YES.test(t)?'yes':THR_NO.test(t)?'no':'';}
+ return THR_DROP.test(t)?'drop':THR_YES.test(t)?'yes':THR_NO.test(t)?'no':'';}
 /* A PROFILE DELETED TAKES ITS THREADS WITH IT, the same obligation rcptForget
    meets for receipts (engine/capture.js): a person who deletes a profile is
    not leaving where they were behind under another key. */
@@ -52975,133 +53044,16 @@ function thrForget(pid){
  var w=thrWriteAll(all); return w.ok?{ok:true,gone:gone}:w;}
 /* WHAT WERE WE ON. Answered from the ledger, and a person who asks is told
    even a loss thread, because they raised it. Only the newest is named, so
-   the answer is a sentence and not a list. */
+   the answer is a sentence and not a list, and one they said not now to is
+   named only when nothing else is open. */
 function thrWhere(pid,now){
- var rows=thrLive(pid,now);
+ var n=thrMs(now), rows=thrLive(pid,n), up=rows.filter(function(r){return !thrResting(r,n);});
+ if(up.length)rows=up;
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
-/* ============================================================
-   THE MODEL READS THE LINE AND THIS CHECKS IT, 24 December. The owner was
-   asked "Can the AI model read each line you say to CQ to spot a painful
-   story, with you agreeing before anything is kept?" and answered "Let the
-   model read" (DECISIONS.md). The word matcher (engine/sniff.js) caught 15 of
-   105 fresh heavy lines: "She introduced everybody except me" has no word in
-   it to find. The reply model already gets the words, so its reply may name
-   one heavy thing in them. {quote, feeling, kind}.
-
-   THE MODEL IS NEVER TAKEN AT ITS WORD. A catch stands only when the quote is
-   in the turn letter for letter, the turn was heard well, the safety reading
-   did not fire on it, the feeling is one of the nine or none, and it does not
-   go against a feeling the person named in the same turn. Then a few plain
-   holds, because a turn that is a question, a request, a correction or good
-   news is not a story whatever the model says. Every refusal has a name, so a
-   caller can count them and say nothing.
-
-   WHOSE FEELING IT IS. said is the feeling the person named, and is theirs.
-   guess is the model's alone, and is never told to them as a fact, never put
-   on the record and never sent back as a note about them. Where the matcher
-   read the turn too: the same feeling strengthens it (both), and a different
-   one leaves no guess at all.
-
-   WHAT IT CANNOT SEE. "My grandad turned ninety and danced", copied out word
-   for word and called heavy, passes. No rule here knows that is a happy line,
-   and the person's own yes is what stops it.
-
-   Nothing is kept here. Pure. No browser. tools/cqexam.js holds it on
-   tests/fixtures/cqcatch.json.
-   ============================================================ */
-var CATCH_REVISION='talk-catch-1', CATCH_MAX=200;
-var CATCH_KINDS=['happened','belief','person','saying'];
-/* two of the app's own nine that people use for each other. The person's word wins */
-var CATCH_NEAR={Fear:'Anticipation',Anticipation:'Fear'};
-var CATCH_NOT="(?:not|never|no|nobody|no one|nothing|without|hardly|barely|isn't|wasn't|aren't|weren't|don't|doesn't|didn't|won't|wouldn't|can't|cannot|couldn't|ain't|haven't|hasn't|hadn't|shouldn't)";
-/* one character for one character, so a place in here is the same place in the words */
-function catchLow(t){return String(t==null?'':t).replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\s/g,' ').replace(/[A-Z]/g,function(c){return c.toLowerCase();});}
-/* the quote as the person's own characters, or ''. A name the app took out
-   before sending comes back as a word in brackets, and stands for one word
-   of theirs, so what is handed on is still what they said. */
-function catchFind(turn,quote){
- var low=catchLow(turn), q=catchLow(quote).trim().replace(/^["'\s]+|["'\s.,;:!?\u2026]+$/g,''), W="[a-z0-9\\u00c0-\\u024f]";
- if(!low||!q||q.length>CATCH_MAX||q.split(/\s+/).length<2)return null;
- var esc=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');};
- var src=q.split(/\[(?:name|email|number|id|account)[^\]]*\]/).map(esc).join('\\S+');
- if(/\[/.test(q.replace(/\[(?:name|email|number|id|account)[^\]]*\]/g,'')))return null;
- var m; try{m=new RegExp('(^|[^a-z0-9\\u00c0-\\u024f])('+src+')(?!'+W+')').exec(low);}catch(e){return null;}
- if(!m)return null;
- var at=m.index+m[1].length, end=at+m[2].length;
- return {at:at,end:end,quote:String(turn).slice(at,end)};}
-/* the feelings the person named as theirs: a word on the matcher's own list of
-   feeling words, said the way a feeling is said, "I'm so angry", "I felt
-   ashamed". "I hate asking for help" and "my mind went blank" name none. */
-var CATCH_FELT=/\b(?:i(?:'m| am| was| feel| felt| got| get|'ve been| have been| still feel)|made me|makes me|making me|left me|feeling)(?: (?:feel|just|so|really|very|too|still|completely|absolutely|totally|a bit|a little|kind of|pretty|that|and|more|quite|always|constantly|utterly|fucking|bloody))*\s*$/;
-function catchSaid(turn){
- var out=[], low=catchLow(turn), nm=normMap(String(turn==null?'':turn));
- (parseStory(turn).hits||[]).forEach(function(h){
-  var f=h&&h.charge&&CHG2FET[h.charge]; if(!f||out.indexOf(f)>=0)return;
-  var at=nm.map[h.at]; if(typeof at!=='number')return;
-  /* and the second of two, "angry and ashamed" */
-  var bef=low.slice(0,at).replace(/\b([a-z]+),? and\s*$/,''), aft=low.slice(at);
-  if(CATCH_FELT.test(bef)&&!/^(?:sick|tired) (?:of|and)\b/.test(aft))out.push(f);});
- return out;}
-/* and the ones they said it was not: "I'm not angry" */
-function catchDenied(turn){
- var out=[], re=new RegExp("\\b"+CATCH_NOT+"\\s+(?:(?:even|really|that|so|at all|feeling|feel|been|being|a bit)\\s+)*([a-z]+)",'g'), low=catchLow(turn), m;
- while((m=re.exec(low)))catchSaid("I'm "+m[1]).forEach(function(f){if(out.indexOf(f)<0)out.push(f);});
- return out;}
-/* the sentence the quote sits in, with its own mark */
-function catchSentence(turn,at,end){
- var a=0,i; for(i=at-1;i>=0;i--)if(/[.!?;\n]/.test(turn[i])){a=i+1;break;}
- var b=turn.length; for(i=end;i<turn.length;i++)if(/[.!?;\n]/.test(turn[i])){b=i+1;break;}
- return turn.slice(a,b).trim();}
-var CATCH_ASK=/^(?:(?:so|and|but|ok|okay|hey|well|cq|seaq)[, ]+)*(?:what(?:'s| is| are| time| day| does| do you| did you| can)|which|where(?:'s| is)|when (?:is|does|do)|how (?:do|does|much|many|long|old|far)|can (?:you|i)|could you|will you|would you|do you|did you|are you|have you|is (?:it|there|this))\b/;
-var CATCH_TELL=/^(?:(?:so|and|ok|okay|hey|please|just|cq|seaq)[, ]+)*(?:tell me|show me|give me|play|open|run|save|delete|read me|take me|remind me|go to|go back)\b/;
-var CATCH_FIX=/^(?:no|nope|wait|actually)?[, ]*(?:that's not (?:it|right|true|what)|not what i (?:said|meant)|i (?:said|meant) [^.]*\bnot\b|i didn't (?:say|mean) that)\b/;
-/* good news, read only where nothing in the sentence turns it over */
-var CATCH_GOOD=/\b(?:proud of|feel(?:ing)? (?:great|good|calm|happy|fine|better|amazing)|i(?:'m| am) (?:happy|calm|excited|thrilled|glad|grateful)|got the job|got in|i (?:passed|got promoted)|passed (?:her|his|my|the|their) (?:test|exam|driving)|can't wait|(?:we|i) won(?!')|best (?:day|night|time|thing)|love (?:it|this|that)|(?:we|i) laughed|laughing|laughter|a laugh|[a-z]+ laugh$|good news|over the moon|all good|nice (?:chat|walk|day|time))\b/;
-var CATCH_TURN=new RegExp("\\b(?:"+CATCH_NOT+"|but|until|except|used to|if|at me|over me|on my own|alone|yeah right|sure)\\b");
-/* why a turn is not a story, or '' */
-function catchHold(turn,hit){
- var s=catchLow(catchSentence(turn,hit.at,hit.end)), u=s.trim();
- if(CATCH_ASK.test(u)&&!/\bwhat if\b|^what's the point$|^what's wrong with me/.test(u.replace(/[.?!]+$/,''))||/\?$/.test(u)&&/\b(?:you|cq|seaq)\b/.test(u))return 'question';
- if(CATCH_TELL.test(u))return 'command';
- try{if(typeof hubIntent==='function'&&hubIntent(turn,{}))return 'command';}catch(e){}
- var it=null,ac=null; try{it=srcIntent(turn); ac=srcAct(turn);}catch(e){}
- if(CATCH_FIX.test(u)||it&&it.intent==='reject'||ac&&/^(?:correct|complain)$/.test(ac.act))return 'correction';
- if(ac&&ac.act!=='brief'&&ac.act!=='sorry'&&!/\bfor nothing\b/.test(u))return 'talk';
- if(CATCH_GOOD.test(u)&&!CATCH_TURN.test(u.replace(CATCH_GOOD,' ')))return 'good';
- return '';}
-/* ONE CATCH. raw is the server's field, o is {turn, sent, mis, safe, example}.
-   {ok:true, quote, kind, said, guess, both} or {ok:false, why}. */
-function catchTake(raw,o){
- o=o||{}; var no=function(why){return {ok:false,why:why};}, turn=String(o.turn==null?'':o.turn);
- if(!raw||typeof raw!=='object'||typeof raw.quote!=='string'||CATCH_KINDS.indexOf(raw.kind)<0||typeof raw.feeling!=='string')return no('shape');
- var fk=raw.feeling.toLowerCase(), key=fk==='none'?'':({fear:'Fear',anger:'Anger',shame:'Shame',disgust:'Disgust',surprise:'Surprise',sad:'Sad',apathy:'Apathy',shock:'Shock',anticipation:'Anticipation'})[fk];
- if(key===undefined)return no('feeling');
- if(o.example)return no('example');
- if(o.safe||srcSafe(turn))return no('safe');
- if(o.mis)return no('misheard');
- var hit=catchFind(turn,raw.quote); if(!hit)return no('quote');
- /* cut so that it says the opposite: "good enough for her" out of "not good enough for her" */
- if(new RegExp("\\b"+CATCH_NOT+"(?:\\s+[a-z']+){0,1}\\s*$").test(catchLow(turn).slice(0,hit.at).split(/[.!?;,\n]/).pop()))return no('cut');
- var hold=catchHold(turn,hit); if(hold)return no(hold);
- var said=catchSaid(turn), deny=catchDenied(turn), word='';
- if(key&&said.length){
-  word=said.indexOf(key)>=0?key:said.indexOf(CATCH_NEAR[key])>=0?CATCH_NEAR[key]:'';
-  if(!word)return no('against');}
- else if(said.length===1)word=said[0];
- if(key&&deny.indexOf(key)>=0&&!word)return no('against');
- var read=parseStory(turn).imprints||[], same=read.some(function(x){return x.fetter===key;});
- return {ok:true,quote:hit.quote,kind:raw.kind,said:word,guess:word||!key||read.length&&!same?'':key,both:!!(key&&same)};}
-/* THEY HAVE FINISHED, by what they say and nothing else: a turn that is only
-   a goodbye, a thank you or a that's it. Anything after it is still a story,
-   so "anyway, my dad rang" is never one. */
-var CATCH_END=/^(?:(?:ok|okay|right|well|so|yeah|yep|anyway|cool|alright|all right|great|thanks|thank you|cheers|cq|seaq)[, ]*)*(?:anyway|that's (?:it|all|everything|about it|the whole thing|the story)(?: really)?|thanks(?: (?:for listening|a lot|cq))?|thank you(?: for listening)?|cheers|bye|goodbye|see you|good ?night|talk (?:soon|later)|i(?:'ve| have) got to go|i gotta go|i(?:'d| had) better go|that helps?|that helped)(?: (?:cq|seaq|then|now|for now|really|so much))*$/;
-function catchClosing(v){return CATCH_END.test(catchLow(v).replace(/[.!\u2026]+/g,',').replace(/[, ]+$/,'').replace(/\s+/g,' ').trim());}
-if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{CATCH_REVISION:CATCH_REVISION,CATCH_KINDS:CATCH_KINDS,CATCH_MAX:CATCH_MAX,catchFind:catchFind,catchSaid:catchSaid,catchDenied:catchDenied,catchTake:catchTake,catchClosing:catchClosing});}
+  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported
