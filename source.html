@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5375 086d4dd28 2026-12-24 11:41"><head><meta charset="utf-8">
+<html lang="en" data-build="v5381 7868adfee 2026-12-24 12:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -56484,9 +56484,22 @@ function srcModelFit(t,max){
  if(i>0)return cut.slice(0,i+1);
  i=cut.lastIndexOf(' ');
  return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
-var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','feel','avatar','mask','rel','last','practice','ritual','thread','stack','change','topic'];
-/* 'recent' (the excerpts) is appended after these, below */
+/* THREE LABELLED GROUPS, 24 December (CQ design D3, ruled that day). The server
+   told the model every one of these notes was "true and theirs", and some are
+   readings the app inferred, so CQ said its guesses back as facts. Each part
+   now carries its group: told is their own words and choices, rec is measured
+   on their record, guess is what the engine made of it. The lead's first words
+   are how the server knows the notes are grouped (TALK_BRIEF_GROUPED, reboot-os
+   talk.js), so the two are changed together or not at all. */
+var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
+var SRC_BRIEF_REVISION='person-brief-2';
+var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
+var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','thread','stack','change'];
+/* the story and 'recent' (the excerpts) are fitted after these, and the
+   guesses after everything, so a guess is the first thing the cap takes */
+var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
+var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','change'];
+function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
  return o.length<2?o.join(''):o.slice(0,-1).join(', ')+' and '+o[o.length-1];}
@@ -56538,12 +56551,17 @@ function srcPersonBrief(o,who,skip){
   t:(feel.length?'Heaviest feelings: '+feel.join(', then ')+(places.length?', mostly at '+srcBriefList(places):''):'Most of the charge sits at '+srcBriefList(places))+'.'};
  var be=cl(o.becoming,100).replace(/[.\s]+$/,''); if(be)P.avatar={w:[be],t:'Avatar: becoming '+be+'.'};
  var mk=cl(o.mask,40); if(mk)P.mask={w:[mk],t:'The mask they wear most is '+mk+'.'};
- var rl=cl(o.releasing,200); if(rl)P.rel={w:[],t:rl.replace(/^First, because /,'Their avatar releases first because ').replace(/\byour\b/g,'their').replace(/\byou tagged\b/g,'they tagged').replace(/\bwho you are\b/g,'who they are').replace(/[.\s]*$/,'.')};
+ var rl=cl(o.releasing,200); if(rl){var rt0=rl.replace(/^First, because /,'Their avatar releases first because ').replace(/\byour\b/g,'their').replace(/\byou tagged\b/g,'they tagged').replace(/\bwho you are\b/g,'who they are').replace(/[.\s]*$/,'.');
+  /* the avatar's own tag is their choice; a feeling heard in the avatar's words
+     is the engine's reading of them, so it is a guess (o.heard names it) */
+  if(o.heard)P.heard={w:list([o.heard],1),t:rt0}; else P.rel={w:[],t:rt0};}
  var ls=cl(o.lastRelease,120); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
  var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
  var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
+ /* the week's line when it names a point the engine read, which is a guess */
+ var wk=cl(o.week,160); if(wk)P.week={w:BANDS.filter(function(b){return new RegExp('\\b'+b+'\\b').test(wk);}),t:'This week: '+wk.replace(/\.$/,'')+'.'};
  /* THE OPEN THREAD, 22 December (engine/threads.js): one phrase, the one the
     next offer would name, cut with the same strip as the rest. It sits ahead
     of the stack, the week and the topic, so the cut takes those first. */
@@ -56559,12 +56577,14 @@ function srcPersonBrief(o,who,skip){
    var x=t&&typeof t==='object'?t.t:t;
    return typeof x==='string'&&x.trim()&&!(typeof srcSafe==='function'&&srcSafe(x));}).slice(0,3)
    .map(function(t){return typeof t==='string'?{t:t,d:''}:{t:t.t,d:String(t.d||'')};});
- var parts=[], used=SRC_BRIEF_LEAD.length;
- SRC_BRIEF_ORDER.forEach(function(k){
+ var parts=[], used=SRC_BRIEF_LEAD.length, open={};
+ /* what a group's label costs, paid once by the first part in it */
+ var lab=function(k){var g=srcBriefGroup(k); return g&&!open[g]?1+SRC_BRIEF_LABEL[g].length:0;};
+ var put=function(k,w,t){used+=lab(k)+1+t.length; open[srcBriefGroup(k)]=1; parts.push({k:k,g:srcBriefGroup(k),w:w,t:t});};
+ var fit=function(k){
   if(!P[k]||(k!=='name'&&skip.indexOf(k)>=0))return;
-  var t=P[k].t;
-  if(used+1+t.length>SRC_BRIEF_MAX)return;
-  used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
+  if(used+lab(k)+1+P[k].t.length<=SRC_BRIEF_MAX)put(k,P[k].w,P[k].t);};
+ SRC_BRIEF_ORDER.forEach(fit);
  /* THE STORY SO FAR, 22 December (CQ review, step 3). The request carries the
     last few messages and no more, so a story told over a dozen turns lost its
     beginning: the boss was gone by the time dad arrived. The page hands the
@@ -56576,16 +56596,16 @@ function srcPersonBrief(o,who,skip){
  var sy=(Array.isArray(o.story)?o.story:[]).filter(function(t){
    return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(-4);
  if(sy.length&&skip.indexOf('story')<0){
-  var shead=' Earlier in this story, in their own words, in the order told:', sleft=Math.min(560,SRC_BRIEF_MAX-used-shead.length-1);
+  var shead=' Earlier in this story, in their own words, in the order told:', sleft=Math.min(560,SRC_BRIEF_MAX-used-lab('story')-shead.length-1);
   for(var m=sy.length;m>0;m--){
    var seach=Math.min(200,Math.floor((sleft-(m-1)*3)/m)-2);
    if(seach<40)continue;
    var sq=sy.slice(sy.length-m).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,seach)+'\u201d';}).filter(function(x){return x.length>2;});
    if(!sq.length)break;
    var stx=shead.trim()+' '+sq.join(' ');
-   parts.push({k:'story',w:[],t:stx}); used+=1+stx.length; break;}}
+   put('story',[],stx); break;}}
  if(ex.length&&skip.indexOf('recent')<0){
-  var head=' Older journal entries, newest first, not from this conversation: ', left=SRC_BRIEF_MAX-used-head.length-1;
+  var head=' Older journal entries, newest first, not from this conversation: ', left=SRC_BRIEF_MAX-used-lab('recent')-head.length-1;
   for(var n=ex.length;n>0;n--){
    var dates=ex.slice(0,n).reduce(function(a,e){return a+(e.d?e.d.length+3:0);},0);
    var each=Math.min(200,Math.floor((left-dates-(n-1)*3)/n)-2);
@@ -56595,20 +56615,55 @@ function srcPersonBrief(o,who,skip){
    var tx=head.trim()+' '+q.join(' ');
    /* its words are the entries' own, so a reply that used one is seen by
       srcBriefSaid and the next turn does not say it again */
-   parts.push({k:'recent',w:srcBriefWords(ex.slice(0,n).map(function(e){return e.t;}).join(' ')),t:tx}); used+=1+tx.length; break;}}
+   put('recent',srcBriefWords(ex.slice(0,n).map(function(e){return e.t;}).join(' ')),tx); break;}}
+ SRC_BRIEF_GUESS.forEach(fit);
  /* a name alone is not a brief: the server is never sent a line that says
     only who they are */
  if(!parts.some(function(x){return x.k!=='name';}))return null;
- return {text:SRC_BRIEF_LEAD+' '+parts.map(function(x){return x.t;}).join(' '), parts:parts, chars:used};}
+ var G=['','told','rec','guess'];
+ parts=G.reduce(function(a,g){return a.concat(parts.filter(function(x){return x.g===g;}));},[]);
+ var say=function(gs){return [SRC_BRIEF_LEAD].concat(gs.map(function(g){
+  var own=parts.filter(function(x){return x.g===g;}).map(function(x){return x.t;}).join(' ');
+  return own&&g?SRC_BRIEF_LABEL[g]+' '+own:own;}).filter(Boolean)).join(' ');};
+ /* sure is the same notes with no guess in them. It is what a server that
+    does not know the labels is sent, since that server calls every note true,
+    and it is what a reply may state (srcModelLand). '' when all was a guess. */
+ var sure=parts.some(function(x){return x.g==='told'||x.g==='rec';})?say(G.slice(0,3)):'';
+ return {text:say(G), sure:sure, parts:parts, chars:used};}
+/* WHAT THE PERSON TURNED DOWN IS NEVER SENT AGAIN, 24 December (D3). rows are
+   the record's entries and, last, the entry being written, each {text,
+   verdicts}. Answers the seats whose last answer is a no or a correction
+   (evCarried, so a later yes reopens one) and the feelings those entries read
+   at those seats, because "grief at the heart, not me" turns down the grief as
+   well as the heart. Only an entry that carries a no is parsed. Pure. */
+function srcBriefDeclined(rows){
+ var seats=evCarried(rows), feel={};
+ (rows||[]).forEach(function(e){
+  if(!e||!e.text)return;
+  var no=storyDeclinedSeats(e.verdicts);
+  if(!Object.keys(no).some(function(k){return seats[k];}))return;
+  parseStory(e.text).imprints.forEach(function(im){
+   var k=B2K[im.band]; if(k&&no[k]&&seats[k]&&im.fetter)feel[im.fetter]=true;});});
+ return {seats:seats, feelings:feel};}
 /* which parts a reply used: a part is used when the reply says one of its own
    words (a law, a feeling, a mask, a topic). A part with no words of its own
    (the CQ, the practice) is read by its figure or its leading noun. */
 function srcBriefSaid(line,brief){
  var l=' '+String(line==null?'':line).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ')+' ';
- var lead={cq:'cq',practice:'practice',stack:'archetype',change:'this week',rel:'releasing'};
+ var lead={cq:'cq',practice:'practice',stack:'archetype',change:'this week',week:'this week',rel:'releasing',heard:'releasing'};
  return ((brief&&brief.parts)||[]).filter(function(x){
   var hit=x.w.some(function(w){var n=w.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ').trim(); return n&&l.indexOf(' '+n+' ')>=0;});
   return hit||(lead[x.k]&&l.indexOf(' '+lead[x.k]+' ')>=0);}).map(function(x){return x.k;});}
+/* A GUESS MAY BE ASKED ABOUT AND NEVER STATED, 24 December (D3). The server
+   asks the model for that, and this holds it: a sentence that is not a question
+   and says a guess's own word, which neither the sure notes nor the person's
+   words carry, is cut. A question that says it is kept. Pure. */
+function srcGuessCut(line,brief,said){
+ var fold=function(t){return ' '+String(t==null?'':t).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim()+' ';};
+ var sure=fold((brief&&brief.sure||'')+' '+String(said||'')), ws=[];
+ ((brief&&brief.parts)||[]).forEach(function(x){if(x.g==='guess')x.w.forEach(function(w){if(sure.indexOf(fold(w))<0)ws.push(fold(w));});});
+ return (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).map(function(x){return x.trim();}).filter(function(x){
+  return x&&(/\?$/.test(x)||!ws.some(function(w){return fold(x).indexOf(w)>=0;}));}).join(' ');}
 /* A NUMBER OR A DAY THE REPLY SAYS MUST BE IN THE BRIEF OR IN THE PERSON'S OWN
    WORDS, 22 December. A model told a person's CQ and last release will round,
    guess a weekday or invent a count; "You let go of shame on Tuesday" is true
@@ -63280,7 +63335,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefDeclined:srcBriefDeclined, srcGuessCut:srcGuessCut, SRC_BRIEF_LABEL:SRC_BRIEF_LABEL, SRC_BRIEF_REVISION:SRC_BRIEF_REVISION, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent, srcTalkWithHub:srcTalkWithHub, srcDoneClaim:srcDoneClaim,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
@@ -95013,7 +95068,7 @@ function srcChatNote(cur){
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
- generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false, briefReady:false,
+ generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false, briefReady:false, briefGroups:false,
  reasons:{},routes:{},quiet:[]};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
@@ -95263,7 +95318,7 @@ function srcModelProbe(force){
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
   SRC_MODEL.v2ready=!!r.v2ready;
-   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.briefReady=!!r.briefReady;
+   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.briefReady=!!r.briefReady;SRC_MODEL.briefGroups=!!r.briefGroups;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -95499,12 +95554,17 @@ function srcPersonBriefNow(who,userText,story){
  /* ONE READER PER FACT, 24 December (CQ design D7): the lowest laws, the
     heaviest and the last release are the cards CQ answers from (ui/hub.js) */
  T(function(){o.laws=cqCard('record').read.laws().facts.lowest;});
- T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.slice(0,3);});
- T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0;}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
+ /* what this person turned down, on their own record and in the entry being
+    written, before anything the engine read is handed over (srcBriefDeclined) */
+ var no={seats:{},feelings:{}};
+ T(function(){no=srcBriefDeclined(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,verdicts:SRC_VERDICTS}]:[]));});
+ var off=function(b){return !!no.seats[B2K[b]];};
+ T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.filter(function(k){return !no.feelings[k];}).slice(0,3);});
+ T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0&&!off(n.b);}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
  /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
  T(function(){var v=CURP.ui&&CURP.ui.chmask;if(MASKS_READ.some(function(m){return m.nm===v;}))o.mask=v;});
- T(function(){var q=avQueueAll()[0];if(q)o.releasing=avWhySay(avWhyNow(q));});
+ T(function(){var w=avQueueAll().map(avWhyNow).filter(function(x){return x&&!off(x.b)&&!no.feelings[x.t];})[0];if(w){o.releasing=avWhySay(w);if(w.k!=='named'&&w.t)o.heard=w.t;}});
  /* THIS PERSON'S RELEASE, AND ALL OF IT, 24 December. This read every receipt
     in the browser and took the newest, so with two profiles on one device one
     person's release was told to CQ as the other's. rcptOf is the reader that
@@ -95516,14 +95576,17 @@ function srcPersonBriefNow(who,userText,story){
   o.practice=(k.run===1?'one day so far':k.run+' days running')+', today '+(k.last===k.today?'done':'not done');});
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
  T(function(){var t=sumTalkStack(true);if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
- T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160;})[0];if(c)o.change=c.text;});
+ T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160&&
+   !Object.keys(no.seats).some(function(k){return new RegExp('\\b'+K2BAND[k]+'\\b','i').test(x.text);});})[0];
+  /* a line that names a point is the engine's reading of where charge sat */
+  if(c){if(c.src==='inferred'||/\bpoint\b/.test(c.text))o.week=c.text;else o.change=c.text;}});
  /* the past only when his words now touch it or he asks for it (srcBriefTouches) */
  var past=srcBriefAsksPast(userText), near=function(t){return past||srcBriefTouches(userText,t);};
  T(function(){o.excerpts=srcHistoryEntries().filter(function(e){return e&&e.text&&near(e.text);}).slice(-3).reverse().map(function(e){
   var d=new Date(e.t); return {t:e.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});});
  T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p))o.thread=th.p;});
  T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;if(!l||!near(l.text))return;
-  if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
+  if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&!no.seats[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
  /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
  var skip=SRC_BRIEF_USED.slice(), prev=SRC_BRIEF_LAST;
  SRC_BRIEF_LAST=srcPersonBrief(o,who,[]);
@@ -95704,7 +95767,9 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.brief=null;
  if(SRC_MODEL.briefReady&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by)){
   try{ticket.brief=srcPersonBriefNow(who,sent.text,srcThreadStory(recent,who));}catch(e){ticket.brief=null;}}
- ticket.briefText=ticket.brief?ticket.brief.text:'';
+ /* a guess goes only to a server that says it knows one from a fact; an older
+    one calls every note true, so it is sent the notes without them */
+ ticket.briefText=ticket.brief?(SRC_MODEL.briefGroups?ticket.brief.text:ticket.brief.sure):'';
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
   authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText):
@@ -95767,15 +95832,20 @@ function srcModelLand(ticket,mt,r){
  /* the brief is what the model was shown, so it is what a true personal line
     may rest on: "You let go of shame on Tuesday" was cut by srcFriendCut and
     turned into the neutral line because Tuesday and shame were in no entry.
-    A number or a day in neither the brief nor his words still holds it. */
- if(ticket.briefText)fctx.text+='\n'+ticket.briefText;
+    A number or a day in neither the brief nor his words still holds it.
+    A guess is not what a line may rest on, 24 December, so only sure is:
+    srcGuessCut takes out a guess that was stated, and the ones asked about are
+    let through the line check after it. */
+ var said0=fctx.text;
+ if(ticket.briefText)fctx.text+='\n'+ticket.brief.sure;
  if(ticket.hubText)fctx.text+='\n'+ticket.hubText;
  if(line&&current){
   var kept=srcFriendCut(srcStockCut(line),fctx.text);
+  if(ticket.briefText){kept=srcGuessCut(kept,ticket.brief,said0+(ticket.hubText?'\n'+ticket.hubText:'')); fctx.text+='\n'+ticket.briefText;}
   /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
      when the newest one in the talk it was shown landed on the record */
   if(kept&&srcDoneClaim(kept)&&!ticket.did)kept=SRC_NOT_DONE;
-  if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,'',fctx.text))){
+  if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
    srcModelReason('accepted');}
@@ -138712,7 +138782,10 @@ function authTalkState(){
       says so in its capabilities, as a flag, a limit or a revision. An older
       server says none and is never sent the field, so no turn is refused for
       carrying one (the server refuses fields it does not know). */
-   briefReady:b.brief===true||(typeof b.briefMax==='number'&&b.briefMax>=SRC_BRIEF_MAX)||(typeof b.briefRevision==='string'&&!!b.briefRevision)};
+   briefReady:b.brief===true||(typeof b.briefMax==='number'&&b.briefMax>=SRC_BRIEF_MAX)||(typeof b.briefRevision==='string'&&!!b.briefRevision),
+   /* and one that knows a guess from a fact names this revision, 24 December.
+      Any other is sent the notes with the guesses left out. */
+   briefGroups:b.briefRevision===SRC_BRIEF_REVISION};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
@@ -154327,5 +154400,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012014224"></div>
+<div id="eof" hidden data-len="012020170"></div>
 </body></html>
