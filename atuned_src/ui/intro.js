@@ -4,8 +4,13 @@
    sound, and this is when they play and how they give the screen back.
 
      first visit   a single point of light waits. A tap, a click, Enter or
-                   Space starts the film with sound, the first note on the
-                   press. Untouched for six seconds, it plays silently.
+                   Space starts the film with sound. Untouched for a second
+                   and a half, it starts silently, and a press at any moment
+                   after that brings the score in where the film is, without
+                   skipping (24 December, "Build faster intro").
+     the cut       the first visit plays from INTRO_FIRST_FROM, up from
+                   black, to the end: about nine seconds. play('film',0) is
+                   the whole film, kept for story mode.
      returning     a 2.4 second tune in from the film's own ending: SeaQ lit,
                    the wave, the glint. Silent unless sound is already open.
      skip          the Skip control and Escape in the film; any press in the
@@ -33,12 +38,21 @@
    window.ATU_INTRO is what tests/introfilm.js reads.
    ============================================================ */
 var INTRO_SEEN_KEY='source.intro.seen';
-var INTRO_IDLE_MS=6000, INTRO_END=16.33, INTRO_TUNE_FROM=13.93;
+var INTRO_IDLE_MS=1500, INTRO_END=16.33, INTRO_TUNE_FROM=13.93;
+/* where the first visit's cut starts, in the score's own seconds: beat 11 at
+   90 BPM, a new chord and a new seat note, so nothing new is entered half
+   way. 0 here is the whole film. */
+var INTRO_FIRST_FROM=7.333;
+/* seconds: the cut's picture and score coming up, and the score joining a
+   film already playing */
+var INTRO_FADE=.4, INTRO_TAP_FADE=.3;
 var INTRO={state:'loading',why:null,mode:null,t:0,frames:0,quality:0,sound:false,landing:null,counts:null,started:null,gone:null,hold:null,pressed:null};
 
 function introStart(){
  var el=document.getElementById('boot'); if(!el||INTRO.state!=='loading')return;
  window.ATU_INTRO=INTRO;
+ /* the whole film from 0, for story mode */
+ INTRO.play=play;
  el.classList.add('intro-run');
  var cv=document.getElementById('intro-gl'), fx=document.getElementById('intro-fx'), skipB=document.getElementById('intro-skip');
  var film=null, g2=null, raf=0, idle=0, watchdog=0, ac=null, src=null, gain=null, buf=null, bufWait=null;
@@ -77,6 +91,7 @@ function introStart(){
  function bail(why,e){ INTRO.error=String((e&&e.message)||e||''); finish(why); }
 
  /* ---- sound ---- */
+ function hiddenNow(){ return !!document.hidden; }
  function soundOn(){
   try{ if(typeof sfxIsOn==='function'&&!sfxIsOn())return false;
    if(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.quiet)return false; }catch(e){}
@@ -101,9 +116,15 @@ function introStart(){
   var go=function(){
    if(src||(INTRO.state!=='film'&&INTRO.state!=='tune')||!buf)return;
    if(ac.state!=='running')return;
-   var at=Math.max(from,INTRO.t); if(at>=buf.duration)return;
+   /* the silent film's clock is read now, not at the last frame drawn, which
+      on a slow device is some way back */
+   var at=Math.max(from,INTRO.t);
+   if(INTRO.hold===null&&!hiddenNow())at=Math.max(at,from+(performance.now()-prev)/1000);
+   if(at>=buf.duration)return;
    src=ac.createBufferSource(); gain=ac.createGain(); src.buffer=buf; src.connect(gain); gain.connect(ac.destination);
-   src.start(0,at); t0=ac.currentTime-at; INTRO.sound=true;
+   var f=INTRO.state!=='film'?0:at-from>.1?INTRO_TAP_FADE:from>0?INTRO_FADE:0;
+   if(f){ gain.gain.setValueAtTime(0,ac.currentTime); gain.gain.linearRampToValueAtTime(1,ac.currentTime+f); }
+   src.start(0,at); t0=ac.currentTime-at; INTRO.sound=true; INTRO.joined={at:at,t0:t0,fade:f};
    /* the shared context's idle nap (ui/sound.js) must not fall inside the
       film; it is set again as the film's own sound runs out */
    try{ clearTimeout(SFX_NAP); sfxNapLater((buf.duration-at+5)*1000); }catch(e){} };
@@ -141,6 +162,13 @@ function introStart(){
   var s=s0+(T.r/257.5-s0)*k, x=x0+(T.x-x0)*k, y=y0+(T.y-y0)*k;
   INTRO.landing={x:x,y:y,r:257.5*s,dial:T.dial};
   return {V:{ox:960-x/s,oy:561-y/s,w:w/s,h:h/s,bars:a>=1.3},to:T}; }
+
+ /* the cut comes up from black: the canvases are thinned over the sheet's own
+    near black, never over the app, and by the film's clock */
+ function rise(t){
+  var k=from>0&&INTRO.state==='film'?Math.max(0,Math.min(1,(t-from)/INTRO_FADE)):1;
+  cv.style.opacity=fx.style.opacity=k<1?String(k):'';
+  el.style.background=k<1?'#010207':''; }
 
  /* ---- one frame ---- */
  function paint(t,fade){
@@ -181,6 +209,7 @@ function introStart(){
    else if(t>=end){finish('end');return;}
    INTRO.t=t;
    paint(t,INTRO.state==='tune'?Math.min(1,(t-from)/.25):1);
+   rise(t);
    if(!el.classList.contains('intro-live'))el.classList.add('intro-live');
    /* the Field's entrance starts as the wave leaves, where it can be seen */
    if(t>14.33){lift(); el.classList.add('intro-landed');}
@@ -191,7 +220,7 @@ function introStart(){
 
  function play(state,a){
   clearTimeout(idle);
-  INTRO.state=state; INTRO.mode=state; from=a; INTRO.t=a; prev=performance.now(); INTRO.started=prev;
+  INTRO.state=state; INTRO.mode=state; from=a; INTRO.from=a; INTRO.t=a; prev=performance.now(); INTRO.started=prev;
   el.setAttribute('data-state',state);
   face();
   /* a film that stops moving (no frames, or a clock that has frozen) is let
@@ -216,7 +245,7 @@ function introStart(){
     lastNow=0;
     watchdog=setTimeout(function(){finish('watchdog');},(end-INTRO.t)*1000+4000);
     raf=requestAnimationFrame(frame); } } }
- function arm(){ clearTimeout(idle); idle=setTimeout(function(){ if(INTRO.state==='wait')play('film',0); },INTRO_IDLE_MS); }
+ function arm(){ clearTimeout(idle); idle=setTimeout(function(){ if(INTRO.state==='wait')play('film',INTRO_FIRST_FROM); },INTRO_IDLE_MS); }
 
  /* ---- the presses, handed over by the script in shell/body.html ---- */
  function press(p){
@@ -224,8 +253,11 @@ function introStart(){
   if(p.key==='Tab'){ if(st==='film')try{skipB.focus();}catch(e){} return; }
   if(p.key==='Escape'){ if(st!=='done')finish('skip'); return; }
   var go=!p.key||p.key==='Enter'||p.key===' ';
-  if(st==='wait'){ if(go){ sound(); play('film',0); } return; }
-  if(st==='film'){ if(go&&p.skip)finish('skip'); return; }
+  /* a press the app already has, on the landed sheet: it only brings the
+     score in */
+  if(p.late){ if(st==='film'&&go)sound(); return; }
+  if(st==='wait'){ if(go){ sound(); play('film',INTRO_FIRST_FROM); } return; }
+  if(st==='film'){ if(go){ if(p.skip)finish('skip'); else sound(); } return; }
   if(st==='tune')finish('skip'); }
 
  /* ---- the short stills for reduced motion ---- */
@@ -260,7 +292,7 @@ function introStart(){
   if(held){ INTRO.state='wait'; press(held); return; }
   INTRO.state='wait'; el.setAttribute('data-state','wait');
   /* one frame drawn out of sight, so the shaders are built before the press */
-  paint(0);
+  paint(INTRO_FIRST_FROM);
   if(!document.hidden)arm();
  }catch(e){ bail('error',e); } }
 

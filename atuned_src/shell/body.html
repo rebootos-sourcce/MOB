@@ -85,6 +85,10 @@
     /* Escape still ends it while the last light settles over the app */
     if(!standing&&e.type==='keydown'&&e.key==='Escape'&&window.__introPress)window.__introPress({key:'Escape',ts:e.timeStamp});
     if(!standing){
+     /* the sheet has landed and the press is the app's; it also brings the
+        score into a silent film, and nothing is stopped or eaten */
+     if(window.__introPress&&((e.type==='pointerdown'&&e.pointerType==='mouse')||(e.type==='pointerup'&&e.pointerType!=='mouse')
+       ||(e.type==='keydown'&&(e.key==='Enter'||e.key===' '))))window.__introPress({late:true,key:e.type==='keydown'?e.key:null,ts:e.timeStamp});
      /* the click that follows the press that skipped is eaten too */
      if(e.type==='pointerdown')eatUntil=0;
      if(e.type==='click'&&performance.now()<eatUntil){e.stopImmediatePropagation();e.preventDefault();eatUntil=0;}

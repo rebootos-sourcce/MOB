@@ -339,7 +339,8 @@
     "Raised 21 December: lightmenu 5780 to 6084, read off CI on #407 (6084 passed): the header and rail work adds checks.",
     "Raised 21 December: navpour 90 to 110 and bodyrail 190 to 194 on the combined pages branch, read off green runs on this tree (navpour 110 passed, 0 failed; bodyrail 194 passed, 0 failed). Nothing was lowered and nothing was let off.",
     "Raised 21 December, night fix B and C, each read off a green local run on this tree and nothing lowered: copy 175 to 189, nocaption 38 to 42, sync 29 to 33, onboarding2 244 to 261 and layer-observatory 45 to 50 (50 passed, 0 failed, with chain.js built again from the engine).",
-    "Added 22 December, intro M (owner: \"Build intro M.\"): tests/introfilm.js, floor 56, read off a green local run (56 passed, 0 failed)."
+    "Added 22 December, intro M (owner: \"Build intro M.\"): tests/introfilm.js, floor 56, read off a green local run (56 passed, 0 failed).",
+    "Raised 24 December, faster intro (owner: \"Build faster intro\"): introfilm 56 to 78, read off a green local run (78 passed, 0 failed). It starts by itself after 1.5 seconds, a tap brings the music in mid-film, and the first visit is a nine second cut."
   ],
   "expected_red_max": {
     "golden": 156,
@@ -354,7 +355,7 @@
     "engine": 9642,
     "funnel-package": 44,
     "boot": 29,
-    "introfilm": 56,
+    "introfilm": 78,
     "trunksmoke": 45,
     "snowonly": 35,
     "bootslim": 29,
