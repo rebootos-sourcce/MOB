@@ -127,6 +127,7 @@ The four classes:
 - `NOTES-OWNER-DICTATION.md`: raw dictation, not rulings, still unconsumed
 - `docs/RITUAL-ACCOUNTABILITY-source.md`: the owner's pasted ritual history, input to the spec
 - `docs/briefs/README.md`: the briefs folder index; its ratings are from 27 September
+- `docs/KPI-REGISTER.md`: what the alpha counts, how it travels and how to read it; the core journey's definition
 - `README.md`: the repository front page. Line 5 sends readers to `docs/ATUNED_SOURCE_INDEX.md`, which is not a general index (see 3)
 
 **Deep psychological registry and Vritti architecture.** A prototype area. None
