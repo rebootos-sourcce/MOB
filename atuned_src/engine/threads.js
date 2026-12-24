@@ -337,8 +337,11 @@ function thrForget(pid){
 /* WHAT WERE WE ON. Answered from the ledger, and a person who asks is told
    even a loss thread, because they raised it. Only the newest is named, so
    the answer is a sentence and not a list, and one they said not now to is
-   named only when nothing else is open. */
-function thrWhere(pid,now){
+   named only when nothing else is open. now2 is the phrase the talk is on and
+   has not written yet, held in page memory by the caller: what they are talking
+   about this minute comes before anything from another day. */
+function thrWhere(pid,now,now2){
+ if(now2)return {row:null,line:'We were on '+now2+'. Start there whenever you like.'};
  var n=thrMs(now), rows=thrLive(pid,n), up=rows.filter(function(r){return !thrResting(r,n);});
  if(up.length)rows=up;
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};

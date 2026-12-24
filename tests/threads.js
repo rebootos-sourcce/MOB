@@ -352,6 +352,7 @@ ok(w && w.line === 'We were on the boss thing. Start there whenever you like.', 
 bind();
 const w0 = E.thrWhere('a', T0);
 ok(w0 && w0.line === 'Nothing is open right now.', 'and says so when there is nothing: ' + JSON.stringify(w0));
+ok(E.thrWhere('a', T0, 'the boss thing').line === w.line, 'what the talk is on now comes first, before it is written');
 rec('a', [row('the funeral', 'moment', true)], T0);
 ok(E.thrWhere('a', T0 + 1000).line.indexOf('the funeral') >= 0, 'a person who asks is told even a loss thread, they raised it');
 
