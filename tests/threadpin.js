@@ -123,8 +123,13 @@ const g = t => console.log('\n=== ' + t + ' ===');
     line.textContent = ''; STORE.set = (k, v) => { if (k === THR_KEY) throw new Error('QuotaExceededError'); return was(k, v); };
     srcTurnCommit('no'); out.told = line.textContent; STORE.set = was;
     start(); say('My boss cut me off again in front of everyone.'); say('He said my idea was stupid.'); const born = thrLive(CURP.id, now)[0];
+    /* a refused save names no story: the profile here is an example, which is not in the list, so its save is refused */
+    showRefuse = () => null; const no = stCommit(); out.refused = [no.saved, (thrLive(CURP.id, now)[0] || {}).s || ''];
+    /* and the person's own record is one that is in the list */
+    PROFILES.push(CURP); CURP.story = { entries: [] }; ST_TEXT = ''; srcFresh();
+    say('My boss cut me off again in front of everyone.'); say('He said my idea was stupid.');
     stCommit(); const e = CURP.story.entries[CURP.story.entries.length - 1], row = thrLive(CURP.id, now)[0];
-    out.story = { k: born && born.k, w: born && born.w, before: born && born.s || '', same: !!row && !!row.s && row.s === e.t };
+    out.story = { k: born && born.k, w: born && born.w, before: born && born.s || '', same: !!row && !!row.s && !!e && row.s === e.t };
     start(); return out; });
   const H = q.heard;
   ok(H.answered[0] === 0 && H.answered[1] === 1, 'a phrase CQ only heard is not written, and the answer to its question writes it: ' + JSON.stringify(H.answered));
@@ -134,6 +139,7 @@ const g = t => console.log('\n=== ' + t + ' ===');
   ok(H.left === 0 && H.after === 0, 'a phrase never answered goes when the talk does');
   ok(H.loss.length === 1 && H.loss[0] === true, 'a loss said in the answer marks the thread: ' + JSON.stringify(H.loss));
   ok(q.story.k === 'who' && q.story.w === 'boss' && !q.story.before && q.story.same, 'the row knows how it was said and the role, and names its entry once that is kept: ' + JSON.stringify(q.story));
+  ok(q.refused[0] === false && q.refused[1] === '', 'and a refused save names none: ' + JSON.stringify(q.refused));
   ok(q.no[0] === 'the sister thing' && q.no[1] === 'the boss thing' && q.noRows === 2, 'not now rests the thread that was offered for seven days and leaves the other: ' + JSON.stringify(q.no));
   ok(q.pinned.length === 1 && q.drop[0].length === 0 && q.drop[1] === null, 'drop it mid talk drops that thread, and the next turn does not open it again from the words before: ' + JSON.stringify([q.pinned, q.drop]));
   ok(q.raised.length === 1 && q.raised[0] === 'the boss thing', 'the person raising it does: ' + JSON.stringify(q.raised));
