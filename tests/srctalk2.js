@@ -821,5 +821,75 @@ g('=== CR-04, conversation-claims-1: the scope, the binding, and support read pe
  ok(!no.some(E.srcDoneClaim),'and talk is not one: '+JSON.stringify(no.filter(E.srcDoneClaim)));
 }
 
+g('=== 24 December, the owner\'s recorded talk (engine/srclucid.js) ===');
+{
+ const {lucRead,lucHold,lucLine,lucLast,lucAim,lucDoubt,lucDoubtAnswer,lucTaken,lucForget,srcVetLine,srcRecoveryAct,srcTalkRecent}=E;
+ const act=(t,p)=>lucRead(t,p).act, fr=(l,last,o)=>srcVetLine(l,Object.assign({kind:'friend',text:last,last:last},o||{}));
+ /* what each turn is */
+ [['I said anxious, not apathy.','correct'],['Not apathy, I said anxious.','correct'],["Wow, I didn't say it's hard to get up right now.",'correct'],['You got that wrong.','correct'],
+  ['How did you lose the thread?','complain'],['How do you lose a thread? You should never lose a thread.','complain'],['Tell me how you lost a thread.','complain'],
+  ["Great. Can we stick with my conversation since this is about me, not about you?",'complain'],["You're not making sense.",'complain'],["You're stupid.",'complain']]
+  .forEach(([t,a])=>{ok(act(t)===a,'"'+t+'" is '+a+': '+act(t)); ok(srcRecoveryAct({text:t})===a,'and the model is told so: '+srcRecoveryAct({text:t}));});
+ ["I didn't say anything to him.","I never said goodbye.","How do you say no to people?","How do you lose a friend like that?","You lose the ones you love.","I said yes and he laughed.","He said I didn't say it right.","She told me I got it wrong.","My boss lost the thread of the meeting.","He is so stupid."]
+  .forEach(t=>ok(act(t)==='','a story, not a correction: "'+t+'" '+act(t)));
+ ok(act("I didn't say I loved her.",'Who was there?')===''&&act("I didn't say I loved her.",'You loved her. When did it start?')==='correct','"I didn\'t say" about the past is a correction only when CQ just said it');
+ /* deeper */
+ ['Yeah, I need a deeper question from you than that.','I need a deeper question','go deeper','dig in','Ask me deeper questions.','can we go deeper on that','ask me a better question'].forEach(t=>{
+  ok(lucRead(t).deep,'asks to go deeper: "'+t+'"'); const r=E.hubIntent(t,{}); ok(r&&r.intent==='deeper','and the card has it: "'+t+'" '+JSON.stringify(r));});
+ ['I went deeper into debt','I need to go in','go in','the cut was deeper than that','I dug in the garden','he wants a better job'].forEach(t=>ok(!lucRead(t).deep,'a story: "'+t+'"'));
+ const T=['Yeah, I need a deeper question from you than that.','What do you want?','Nothing works. I was trying to figure out what to do next.'];
+ ok(lucLast(T).c==='I was trying to figure out what to do next','the last thing HE said, not a request or a question: '+JSON.stringify(lucLast(T)));
+ ok(['what it meant to them','what they wanted','what it cost them','the first time it happened'].every((h,i)=>lucAim(T,i).indexOf(h)===0&&/figure out what to do next/.test(lucAim(T,i))),'four layers, in his order, on his words: '+lucAim(T,0));
+ ok(!fr('What do you mean by that?','I need a deeper question').ok&&!fr('Okay, deeper.','I need a deeper question').ok&&fr('What did it cost you?','I need a deeper question').ok,'a deeper question is asked, never queried');
+ /* his feeling wins */
+ ok(!fr("What's been going on with the apathy?","I'm anxious, and I want you to help me.").ok,'anxious is not answered with apathy');
+ ok(!fr('What made you so sad?',"I'm anxious.").ok&&fr('What is the anxiety about?',"I'm anxious.").ok&&fr('What happened next?',"I'm anxious.").ok,'another feeling is held, his own in another form is not');
+ ok(fr('He sounds proud of you.','It makes me feel small and angry.').ok&&fr('Was your boss scared too?',"I'm anxious.").ok&&!fr('Your sadness is loud today.',"I'm anxious.").ok,'a feeling CQ gives somebody else is not a claim about him, one it gives him is');
+ { const all='My boss is such a perfectionist and my dad used to do the same thing to me. It makes me feel small and angry, I am so tired of it. He said it was fine but not good enough and I just froze.', tl=l=>(E.srcPlaceTell(all,4,2,l)||{}).line||'', his='It makes me feel small and angry, I am so tired of it.';
+   ok(/You are carrying apathy there\./.test(tl('')),'the reading of that talk is apathy: '+tl(''));
+   ok(!/apathy|carrying/i.test(tl(his))&&/^I think it sits in your [a-z ]+\. Does that fit\?$/.test(tl(his)),'he said angry, so the place line does not say apathy, still offers the place, and lists no pattern: '+tl(his));
+   ok(/You are carrying anger there/.test((E.srcPlaceTell('My boss shouted at me today. I was furious with him. I am still angry and I keep replaying it. I am angry every time he walks past.',4,2,'I am angry every time he walks past.')||{}).line),'and it says the feeling when it is the one he named'); }
+ ok(fr('Was he scared?','My boss was angry.').ok,'a feeling of somebody else is not his');
+ ok(!fr('What is the apathy like?','I said anxious, not apathy.').ok&&!fr('What makes it hard to get up?',"I didn't say it's hard to get up.").ok,'what he took back is not said again');
+ ok(!fr('And the apathy?','The bus was late.',{gone:[['apathy']]}).ok&&fr('Where did the apathy come from?','Maybe it is apathy.',{gone:[['apathy']]}).ok,'nor later in the talk, unless he says it himself');
+ /* about CQ */
+ ok(!fr('I lost the thread when I jumped ahead. What happened?','How did you lose the thread?').ok&&!fr("I guessed. I made that up. What happened?",'How did you lose the thread?').ok,'no account of how it failed');
+ ok(!fr("You're right. I'll stick to what you said. What happened?",'I said anxious, not apathy.').ok,'no promise about itself');
+ ok(fr('Yeah, I got ahead of you. What were you working out?','How did you lose the thread?').ok,'one plain sentence and back to him passes');
+ ok(fr("I'm here. I'm listening.",'Are you there?').ok,'an ordinary answer about itself is not an account of a failure');
+ /* words he never said */
+ ok(!fr('You were talking about getting angry at the beavers and throwing them into the woods. What happened?','I had bugs all day and nothing worked.').ok,'the beavers are held');
+ ok(fr('You were talking about your boss.','My boss shouted at me.').ok&&fr('You said it was working before.','It worked last week.').ok,'what he did say is not');
+ /* the line that stands in */
+ const L=o=>lucLine(Object.assign({said:[],turns:[]},o));
+ ok(L({text:"I'm anxious, and I want you to help me."})[0]==='Anxious. What are you anxious about?','his word, one question: '+L({text:"I'm anxious, and I want you to help me."})[0]);
+ ok(L({text:'I said anxious, not apathy.'})[0]==='Oh, anxious. Got it. What are you anxious about?','a correction is warm and one breath: '+L({text:'I said anxious, not apathy.'})[0]);
+ ok(/^Oh, okay, you didn\u2019t say that\. What are you anxious about\?$/.test(L({text:"I didn't say it's hard to get up.",turns:["I'm anxious."]})[0]),'a denied line goes back to what he did say: '+L({text:"I didn't say it's hard to get up.",turns:["I'm anxious."]})[0]);
+ const E3=L({text:"I'm anxious.",said:['You said \u201cit rained.\u201d What was that like?','And then?','Who was there?']})[0], E4=L({text:"I'm anxious.",said:['You said \u201cit rained.\u201d What was that like?','And then?','Who was there?','When?']})[0];
+ ok(E3==='What are you anxious about?'&&E4==='Anxious. What are you anxious about?','his words are handed back at most one turn in four: '+E3+' | '+E4);
+ ['I had a long day at work.',"I'm anxious.",'I said anxious, not apathy.','How did you lose the thread?','go deeper',"This is about me."].forEach(t=>{
+  const a=L({text:t,turns:['I was trying to sleep.']}); ok(a.length>0&&a.every(q=>(q.match(/\?/g)||[]).length===1&&!/tell me (?:more|about)|going on with|lost the thread|\u2014/i.test(q)&&srcVetLine(q,{kind:'friend',text:t+'\nI was trying to sleep.',last:t}).ok),'never a stock line, one question, and it passes its own door: '+t+' '+JSON.stringify(a[0]));
+  ok(L({text:t,quiet:true}).every(q=>!/\?/.test(q)),'and with questions off it asks none: '+L({text:t,quiet:true}));});
+ /* two hearings */
+ const D=(a,ask)=>lucDoubt(a.map(x=>({t:x[0],c:x[1]})),ask||''), at='What are you trying to get at?', up='What are you trying to get up?';
+ let d=D([[up,0.6],[at,0.55]]); ok(d&&d.ask==='Get up, or get at?'&&d.ask.split(' ').length<=5,'a close other hearing is asked about, five words: '+JSON.stringify(d&&d.ask));
+ ok(lucDoubtAnswer('get at',d)===at&&lucDoubtAnswer('at',d)===at&&lucDoubtAnswer('I said get up',d)===up&&lucDoubtAnswer('the second one',d)===at&&lucDoubtAnswer("I'm anxious",d)==='','his answer settles the sentence, and another sentence is its own turn');
+ d=D([['the beavers made me mad',0.6],['the bugs made me mad',0.55]],'Which bugs?'); ok(d&&d.pick==='the bugs made me mad'&&!d.ask,'the hearing that answers what CQ asked is taken: '+JSON.stringify(d));
+ ok(D([[at,0.93],[up,0.4]])===null&&D([[at,0],[up,0]])===null&&D([['I walked home',0.9],['I walk home',0.88]])===null&&D([['the bus was late',0.9],['a bus was late',0.89]])===null,'a clear one, one with no score, an ending and an article ask nothing');
+ d=D([['something about the war',0.3]]); ok(d&&d.low&&!d.ask,'a low score with no other hearing is only marked');
+ /* a corrected sentence */
+ ok(E.lucHeard("I'm gonna quit my job",true)===E.lucHeard('I am going to quit my job.',true)&&E.lucHeard("I can't go",true)===E.lucHeard('I cannot go',true)&&E.lucHeard('I said apathy',true)!==E.lucHeard('I said anxious',true)&&E.lucHeard('Yes, I went.')==='yes i went','one sentence written two ways is one sentence, another word is not');
+ /* taken back */
+ ok(JSON.stringify(lucTaken("I didn't say it's hard to get up.",'',['The bus was late.',up]))==='[1]','the turn that held the misheard words is the one taken back');
+ ok(JSON.stringify(lucTaken('You got that wrong.','',['The beavers were loud.','The bus was late.']))==='[0]'&&lucTaken('The bus was late.','',['x y'])+''==='','you got that wrong takes back the last one, a story none');
+ const c1={w:'me',a:0,b:5,t:'The bus was late.'},c2={w:'src',q:'And then?'},c3={w:'me',a:6,b:9,t:'The beavers were loud.',mis:1},c4={w:'src',q:'Which beavers?'},c5={w:'me',a:10,b:20,t:'I walked home.'},c6={w:'src',q:'x'};
+ const rec=srcTalkRecent([c1,c2,c3,c4,c5,c6],c6,{names:[],emails:[],ids:[]},undefined,c5,0,true);
+ ok(JSON.stringify(rec.map(x=>x.text))==='["The bus was late.","And then?"]','a turn that is not his word leaves the talk with the answer to it, and nothing before it is lost: '+JSON.stringify(rec));
+ { const kv={}; E.bindStore(k=>kv[k]===undefined?null:kv[k],(k,v)=>{kv[k]=v; return true;}); const now=Date.now(), names=()=>E.thrLive('luc',now).map(r=>r.p).sort().join();
+   E.thrRecord('luc',[{p:'the apathy thing',a:'',loss:false},{p:'the boss thing',a:'',loss:false}],{now:now,own:true}); const was=names();
+   lucForget('luc',x=>E.lucDenied(x,['apathy']),true); ok(was==='the apathy thing,the boss thing'&&names()==='the boss thing','the word he corrected leaves the ledger and nothing else does: '+was+' > '+names()); }
+ ok(typeof lucForget==='function'&&E.lucDenied('the apathy thing',['apathy'])&&!E.lucDenied('the boss thing',['apathy']),'and a thread that carries the word he corrected is the one thrown away');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);
