@@ -5733,3 +5733,11 @@ The owner: "MOVE the flower of life over the dome, i want the animation of the c
 ## 24 December: the CQ design is approved, and each piece goes live when its tests pass
 
 He was asked: "Do you approve this design, so Opus builds it and each piece goes live when its tests pass?" He typed: "Keep it going. Yep." (question and answer as handed to the builder by the session that asked). The design is `docs/cq-hub/CQ-DESIGN-20261224.md` on `claude/laughing-feynman-xhfyj3`. This settles, for that design, the brief's line "Do not merge or deploy production changes without authorization." Anything outside the design still answers to the brief.
+
+## 24 December: a big Quick Release always starts
+
+Follows the 22 December ruling that a line names no body place. The place was what told a repeated feeling apart, so
+six addresses at a hundred lines each ran out and Begin was refused. Two changes, both the team's pick and his to move.
+When a pattern's own triggers are spent, the lines take the other themes' triggers from the same printed table (C3_TRIG),
+and a reframe takes the other bands' frames. No new wording was written. If a run still cannot be filled without a
+repeat, it is set to the largest size that can, and the screen says how many lines that is before Begin.
