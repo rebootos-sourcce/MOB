@@ -345,6 +345,10 @@ jobs:
       # catches failing.
       - name: the smarter conversation layer, the device half
         run: node tests/srctalk2.js 2>&1 | tee "$RUNNER_TEMP/gates/srctalk2.log"
+      # 24 December, an alpha must fix: a save in one tab wrote over what
+      # another had kept. The join (engine/join.js), headless.
+      - name: one record held in two tabs loses nothing
+        run: node tests/twotabs.js 2>&1 | tee "$RUNNER_TEMP/gates/twotabs.log"
       - name: CQAI-007 model reply safety and style boundary
         run: node tests/cqai007.js 2>&1 | tee "$RUNNER_TEMP/gates/cqai007.log"
       - name: CQAI-008 shared Source identity
@@ -933,6 +937,8 @@ jobs:
           - { gate: listenkeep, timeout: 20, command: node tests/listenkeep.js }
           # ADDED 22 December, the threads ledger (tests/threads.js): where a person left off, offered once a day, never about a loss, closed seven days by a no, cleared with the profile.
           - { gate: threads, timeout: 20, command: node tests/threads.js }
+          # ADDED 24 December, two tabs of the real page on one store (tests/twotabspage.js).
+          - { gate: twotabspage, timeout: 20, command: node tests/twotabspage.js }
           # ADDED 20 December, the Compass page round 3, one to one with its comp (tests/compass.js).
           - { gate: compass, timeout: 20, command: node tests/compass.js }
           # ADDED 21 December, night QA of the phone and the stuck tooltip (tests/phone390.js).
