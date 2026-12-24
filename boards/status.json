@@ -14,7 +14,7 @@
     {"name": "CQ in a live talk", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Put the fixes live, then you talk to it again", "who": "team", "items": [
       {"n": "The voice you picked on ElevenLabs", "s": "done", "p": "You heard it live on 22 December"},
       {"n": "Replies come from a model, not fixed lines", "s": "done", "p": "430a45e35, the live server says replies are on"},
-      {"n": "Hears you right, speech to text by ElevenLabs", "s": "try", "p": "Server 3e0edfb8 and the app half are in, tested on a made up voice only. No real talk has been through it"},
+      {"n": "Hears you right, speech to text by ElevenLabs", "s": "try", "p": "Server 3e0edfb8 and app 958eea3a3, live 24 December. Tested on a made up voice only, no real talk yet"},
       {"n": "Takes a correction in one breath", "s": "doing", "p": "From your live talk on 24 December. Built on a side copy, in tests, not live"},
       {"n": "Never talks about itself", "s": "doing", "p": "From your live talk on 24 December. Built on a side copy, in tests, not live"},
       {"n": "Never puts words in your mouth", "s": "doing", "p": "From your live talk on 24 December. Built on a side copy, in tests, not live"},
@@ -97,7 +97,7 @@
       {"n": "Totals page, last 28 days", "s": "try", "p": "Server 1dd122fc, on the support page. Nobody has opened it yet"},
       {"n": "A first baseline", "s": "open", "p": "Needs two weeks of real use after 4 January"}
     ]},
-    {"name": "CQ, the approved design", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Finish the ones being built, then you try the eight live ones", "who": "team", "items": [
+    {"name": "CQ, the approved design", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Finish the ones being built, then you try the nine live ones", "who": "team", "items": [
       {"n": "Your notes are true, two people never mix", "s": "try", "p": "d90480ff9"},
       {"n": "CQ takes an exam before every publish", "s": "done", "p": "9f1e4c36a, green on every publish since"},
       {"n": "CQ knows what it did", "s": "try", "p": "0cc7afa05"},
@@ -107,7 +107,7 @@
       {"n": "Delete by voice", "s": "try", "p": "d9b143b89. Two of its checks failed on the last busy run and were not run again"},
       {"n": "Keeps the talk when asked", "s": "try", "p": "a41843d41"},
       {"n": "Talk over CQ and it stops", "s": "try", "p": "45078c283, not tried on a real phone or Mac"},
-      {"n": "The second way to understand you", "s": "doing", "p": "Server half live in 29115a63, the app half is being built"},
+      {"n": "The second way to understand you", "s": "try", "p": "22ff708b2 and server 29115a63. Tested with a stand in model only"},
       {"n": "The release loop, it asks how it is now", "s": "try", "p": "a61e68208, live. Its tests are unproven on a busy machine"},
       {"n": "Ritual by voice", "s": "open"},
       {"n": "CQ understands body words", "s": "doing", "p": "Any body part you name, misspelled or not. On a side copy"},
@@ -184,7 +184,7 @@
       {"n": "The server accepts the model's replies", "s": "done", "p": "Server bcc9e384"},
       {"n": "Warm greeting, one question at a time", "s": "done", "p": "bff8aad02 and cb64d4ff0"},
       {"n": "Lines checked before they are said", "s": "done", "p": "srclinepage test green 23 December"},
-      {"n": "A measured baseline of how it talks", "s": "doing", "p": "Without the model it answered 19 of 34 plain asks, up from 15 that morning"},
+      {"n": "A measured baseline of how it talks", "s": "doing", "p": "26 of 34 plain asks answered without the model, 3 more with a stand in one"},
       {"n": "Reply speed measured on a real phone", "s": "open"}
     ]},
     {"name": "Speed of the site", "status": "building", "since": "2026-12-24", "next": "Put the resize fix live", "who": "team", "items": [

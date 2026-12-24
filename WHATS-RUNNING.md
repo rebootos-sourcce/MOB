@@ -8,7 +8,7 @@ This is the newest note. Where an older note below disagrees, this one wins. The
 
 The alpha is the first version real testers use. It opens Monday 4 January 2027. CQ is the voice you talk to in the app. "Done" means built and proven by a test or by you using it. "To try" means it is live and nobody has tried it yet, so it is not counted as done.
 
-**Where the alpha stands: 42 of 148 items done, 28 percent. Counting what is live and still to try, 71 of 148, 47 percent.** It was 41 of 133, 30 percent, and 48 percent. More is live, and the list grew by the work asked for today, so the done percent went down.
+**Where the alpha stands: 42 of 148 items done, 28 percent. Counting what is live and still to try, 72 of 148, 48 percent.** It was 41 of 133, 30 percent, and 48 percent. More is live, and the list grew by the work asked for today, so the done percent went down.
 
 **What landed since this afternoon, all live by a green publish (`874b20539`) unless it says so**
 
@@ -17,7 +17,8 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 - Three thread faults (`a4335aaf1`): one offer a day, two stories about one person both stay, a no rests one thread only.
 - A second visit downloads nothing when the build has not changed (`b79de8274`), checked on the live site.
 - Counts of what people do (`d1d5e3d56`, server `1dd122fc`). A safety count was refused on purpose until the beta.
-- CQ hears through ElevenLabs (`958eea3a3`), in the same publish as this note, tried on a made up voice only.
+- CQ hears through ElevenLabs (`958eea3a3`), live by a green publish (`4124b0a1b`), tried on a made up voice only.
+- The second way to understand a request in odd words (`22ff708b2`), in the same publish as this note, tested with a stand in model only.
 - Not proven: delete by voice had two failed checks (137 passed, 2 failed) on its last run after the merge, on a busy machine, and has not been run again.
 
 **Problems, first because they can hurt the alpha**
@@ -27,9 +28,9 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 3. **The alpha quality check, 18 must fixes, 0 fixed.** Added by the design thread (`50c8ec4a1`). Each was read against everything that landed today and none is covered. One got worse: the FAQ still does not say ElevenLabs hears you.
 4. **CQ's own voice still has the crash fixed in the release voice.** Only on a copy opened off a computer's disk. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path).
 
-**Building now, none of it live:** the three talk fixes, the pluck (`pluck-w1`), stories named in your own words and a saved talk that can be released (`sniff-fix-gates`), the model spotting a story (server half live), Today written from your whole record (server half live), three Avatar page fixes, setup from the Story page's Avatar and Ritual buttons, body words with fuzzy matching, the second way to understand, the resize fix, the harmonizer tone, the faster intro film (design thread), three MVP lines, a walk of the tester path and a baseline of how CQ talks.
+**Building now, none of it live:** the three talk fixes, the pluck (`pluck-w1`), stories named in your own words and a saved talk that can be released (`sniff-fix-gates`), the model spotting a story (server half live), Today written from your whole record (server half live), three Avatar page fixes, setup from the Story page's Avatar and Ritual buttons, body words with fuzzy matching, the resize fix, the harmonizer tone, the faster intro film (design thread), three MVP lines, a walk of the tester path and a baseline of how CQ talks.
 
-**CQ's reply model.** You approved one real exam run. It could not start: the build machine was too busy to open the page, 0 of 58 calls were made. It is to be run again. Without the model, 19 of 34 plain asks are answered, up from 15 this morning.
+**CQ's reply model.** You approved one real exam run. It could not start: the build machine was too busy to open the page, 0 of 58 calls were made. It is to be run again. Without the model, 26 of 34 plain asks are answered at once, and 3 more with a stand in model.
 
 **What the owner decided today**
 
@@ -62,12 +63,12 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 - Published with step 5: CQ says CQ, DQ, lowest laws, archetypes and points, and opens every page by name (`edf403ecc`).
 - Live: step 10, the first part, delete by voice (`6374de7b6`). Ritual by voice and body words are not started.
 - Pushed with this note: step 6, the notes are in three groups, a guess may only be asked about, and a reading you turned down is never sent again. The server half is merged (Reboot-OS #177).
-- Live: step 7, keep the talk when asked (`a41843d41`). "That's all" is not one of its words yet.
+- Live: step 7, keep the talk when asked (`a41843d41`). "That's all" is caught by step 8 only.
 - Live: talking over CQ (`7a247df01`), not yet tried by hand on a real phone or Mac.
 - Live by a green publish (`874b20539`), not yet read on the site by eye: step 9, close the loop. After a yes to "Does that fit?" CQ asks "Release it?" once. The talk is saved before the run, and the receipt names it. A finished release closes the thread it was on. A later day asks once how the released thing is now. A release stopped early now says so on its receipt.
 - Clients no longer opens by name while Practitioner mode is off (`addf797ad`).
 - Pushed with this note: three thread faults. One offer a day by your own clock (it could come back minutes later, any time from 8 in the morning to 4 in the afternoon in Oakland), two stories about one person stay two, and a no rests that one thread for seven days while "drop it" drops it until you raise it.
-- Building: the second way to understand (8, server half merged in Reboot-OS #178).
+- Pushed with this note: step 8, the second way to understand. When your words fit nothing CQ knows, the reply may name what you asked for: the page's own number answers, and a job is one short question that does nothing without your yes. The server half is merged (Reboot-OS #178). Of 34 plain asks, 26 are answered at once and 3 more this way, with a stand in model. How often the real one names it right is not measured.
 - PROBLEM, not fixed: seven test files are run by no job, so the full test run on main is red by name (`nobar`, `nozero`, `pcmstream`, `pulse-probe`, `pulse-probe-fixture`, `talkowner`, `voicecache`), and `tests/journalmarks.js` stops with an error at a dose of 100. Neither blocks a publish.
 
 **Board note, 22 Dec night. Live by a green publish (`7399cff7f`); not yet read on the site by eye.**
