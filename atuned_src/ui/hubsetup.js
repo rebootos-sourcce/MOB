@@ -216,7 +216,7 @@ function hubSetCard(c){
  clearTimeout(HUB_CARD_T);
  var line=x.kind==='open'?'Want to open it?':x.line, own=x===a&&a.kind==='set'&&!a.plan;
  c.innerHTML=(srcLineOk(line,{kind:'reading'})?'<p class="st-hq src-ai" data-say="question">'+srcMark('CQ asks this. It is a question, never a reading.')+esc(line)+'</p>':'')
-  +(own?'<p class="st-hown" data-say="value">\u201C'+esc(a.heard)+'\u201D</p>':'')+(x===a?'<span class="st-hyn">'+hubYesNo()+'</span>':'');
+  +(own?'<p class="st-hown" data-say="value">\u201C'+esc(a.text)+'\u201D</p>':'')+(x===a?'<span class="st-hyn">'+hubYesNo()+'</span>':'');
  c.hidden=false;
  HUB_SET_T=setTimeout(hubCardPaint,Math.max(0,(x===a?HUB_ARM_MS:HUB_SET_MS)-(Date.now()-x.at))+50);
  return true;}
