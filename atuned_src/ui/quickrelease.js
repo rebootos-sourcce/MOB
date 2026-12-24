@@ -956,12 +956,14 @@ function qrSettleRun(runId,plan,dose,obs,profile){
     save landed and keyed on the same run id, so a retry that reaches here
     writes nothing twice. Said when it fails, because the release did land.
     entry is the time of the story it came from, 24 December (CQ design S2),
-    set when the start was said (hubStarted, ui/hub.js) and null for any other. */
+    set when the start was said (hubStarted, ui/hub.js) and null for any other.
+    halted said false for a run the person ended early, so CQ read a stopped
+    release back as a finished one. */
  var rq=function(v){return (typeof v==='number'&&isFinite(v))?v:null;};
  var said2=qrSaidSplit(plan,dose,obs.acknowledged);
  var rc=(typeof rcptWrite==='function')?rcptWrite(CURP,{id:runId, pid:CURP.id, t:new Date().toISOString(),
   origin:'quick', addr:queue.map(function(n){return n.i;}), lines:st.keys.length,
-  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:false,
+  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:obs.phase!=='complete',
   cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:RUN.storyT||null}):null;
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');

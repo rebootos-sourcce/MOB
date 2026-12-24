@@ -43,7 +43,8 @@
    ============================================================ */
 var THR_KEY=PKEY+'.threads';
 var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PHRASE=48;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss}], offered:'yyyy-mm-dd'|'', no:ms|0}}}.
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss}], offered:'yyyy-mm-dd'|'', no:ms|0,
+   back:receipt id}}}, back being the last release a later day has asked about.
    Anything that is not that shape reads as empty rather than trusted. */
 function thrReadAll(){
  try{
@@ -195,6 +196,27 @@ function thrAccept(pid,phrase,now,own){
   s.no=0;
   s.rows.forEach(function(r){if(r.p.toLowerCase()===k){r.t=n; r.open=true;}});
   s.rows.sort(function(a,b){return b.t-a.t;});});}
+/* A THREAD RESTS, 24 December (CQ design S3): the release tied to it ran to its
+   end, so it is not offered and not the answer to "what were we on". The row
+   stays, and talking about it again opens it (thrRecord). key is its id, or its
+   phrase for a row written before ids. */
+function thrRest(pid,key,now,own){
+ var k=String(key||'').toLowerCase(), hit=false;
+ if(!k)return {ok:false,err:'Nothing'};
+ var w=thrTouch(pid,{own:own},function(s){s.rows.forEach(function(r){if(r.id===key||r.p.toLowerCase()===k){r.open=false; hit=true;}});});
+ return w.ok&&!hit?{ok:false,err:'NoThread'}:w;}
+/* THE LATER DAY'S QUESTION, 24 December (CQ design S4): "Last time you released
+   X. How is it now?" May it be asked of this receipt. Once per receipt, never
+   on the day of the release (day is the person's own, o.today and o.day), not
+   past the thirty days a thread lives, not within a week of a no, and it is
+   that day's one look back, so no thread is offered beside it. Asking is free;
+   thrBacked spends it when the line was heard. */
+function thrBack(pid,rc,now,o){
+ o=o||{};
+ if(!pid||!rc||!rc.id||rc.pid!==pid||rc.undone||rc.halted||o.said||!o.day||!o.today||o.day>=o.today)return false;
+ var n=thrMs(now), s=thrState(thrReadAll(),pid);
+ return n-Date.parse(rc.t)<=THR_DAYS*864e5&&s.back!==rc.id&&s.offered!==thrDay(n,0)&&!(s.no&&n-s.no<THR_NO_DAYS*864e5);}
+function thrBacked(pid,id,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.back=id; s.offered=thrDay(n,0);});}
 /* A YES AND A NO TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
 var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
@@ -221,4 +243,4 @@ function thrWhere(pid,now){
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrRest:thrRest,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}

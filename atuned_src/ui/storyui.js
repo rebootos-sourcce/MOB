@@ -2442,6 +2442,11 @@ function srcThrOffer(){
   if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
   var said=SRC_CHAT.some(function(r){return r.w==='me';})||!!STV.typed;
   var mic=ST_LISTEN?Math.max(0,performance.now()-ST_LISTEN_T0):1e9;
+  /* what was released comes before what was left open, and is the day's one look
+     back (S4, hubFollow). ctx carries the names, because the receipt is what says
+     them and the person has said nothing yet */
+  var f=cqCard('receipts').read.follow({said:said}), fs=f&&'Hey. '+f.say, fc=f&&{kind:'friend',text:f.nm,last:''};
+  if(f&&srcLineOk(fs,fc)){SRC_THR.pending={pid:CURP.id,back:f.id,nm:f.nm,say:fs,ctx:fc}; return SRC_THR.pending;}
   var o=thrOffer(CURP.id,Date.now(),{said:said,micMs:mic,off:-new Date().getTimezoneOffset()});
   if(!o)return null;
   var say='Hey. '+o.line;
@@ -4986,7 +4991,12 @@ function srcModelTopic(cur,plan,text,turn,who){
  if(SRC_THR.awaiting){
   var aw=SRC_THR.awaiting, ans=typeof thrAnswer==='function'?thrAnswer(t):''; SRC_THR.awaiting=null;
   try{
-   if(ans==='yes'){thrAccept(aw.pid,aw.row.p,Date.now(),true); SRC_THR.active=aw.row.p;
+   /* the answer to "How is it now?": a short one is about the release, a long
+      one is a story of its own, and neither is a yes to a thread */
+   if(aw.back){
+    if(ans==='no'){thrDecline(aw.pid,Date.now(),true); cur.hintTopic=''; return '';}
+    if(t.split(/\s+/).length<=6){cur.hintTopic=srcModelStrip(aw.nm,who).text; return cur.hintTopic;}}
+   else if(ans==='yes'){thrAccept(aw.pid,aw.row.p,Date.now(),true); SRC_THR.active=aw.row.p;
     /* a thread taken up again is the pinned one, so what follows joins it and not a new row */
     SRC_THR.pin={id:aw.row.id||thrId(Date.now()),p:aw.row.p,t:Date.now()}; SRC_THR.first=null;
     cur.hintTopic=srcModelStrip(aw.row.p,who).text; return cur.hintTopic;}
@@ -9621,13 +9631,14 @@ function stSrcSpeak(line,o){
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
  var thrLine=(line==null&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
- if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
+ if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR.pending.ctx||SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
   o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false,'held'); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice
     running */
  var offerSaid=(line==null&&!stSafe()&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
+ var offerRow=SRC_THR.pending;
  var opener=(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||offerSaid));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
@@ -9636,7 +9647,7 @@ function stSrcSpeak(line,o){
   var f0=fin;fin=function(played,why){
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
    /* the offer is spent when it was heard, never when it was only drawn */
-   if(played&&offerSaid){try{thrOffered(CURP.id,Date.now(),true);}catch(e){}}
+   if(played&&offerSaid){try{if(offerRow.back)thrBacked(offerRow.pid,offerRow.back,Date.now(),true);else thrOffered(CURP.id,Date.now(),true);}catch(e){}}
    f0(played,why);
   };
   o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});

@@ -10,7 +10,10 @@
 - Live: step 10, the first part, delete by voice (`6374de7b6`). Ritual by voice and body words are not started.
 - Pushed with this note: step 6, the notes are in three groups, a guess may only be asked about, and a reading you turned down is never sent again. The server half is merged (Reboot-OS #177).
 - Building: talking over CQ (the voice track).
-- Not started: keep the talk (7), the second way to understand (8), close the loop (9).
+- Pushed, not yet read on the site: step 7, "I'm done", "save this", "remember that" or "keep that" asks "Keep this?" and a yes saves one entry (`a41843d41`). "That's all" is not one of them yet.
+- Pushed, not yet read on the site: step 9, close the loop. After a yes to "Does that fit?" CQ asks "Release it?" once; the talk is saved before the run and the receipt names it; a finished release rests the thread it was on; a later day asks once how the released thing is now. A release stopped early is now marked so on its receipt.
+- "How am I doing" already said DQ and points (step 5), so nothing was added. Clients no longer opens by name while Practitioner mode is off (`addf797ad`).
+- Not started: the second way to understand (8).
 - PROBLEM, not fixed: seven test files are run by no job, so the full test run on main is red by name (`nobar`, `nozero`, `pcmstream`, `pulse-probe`, `pulse-probe-fixture`, `talkowner`, `voicecache`), and `tests/journalmarks.js` stops with an error at a dose of 100. Neither blocks a publish.
 
 **Board note, 22 Dec night. Live by a green publish (`7399cff7f`); not yet read on the site by eye.**

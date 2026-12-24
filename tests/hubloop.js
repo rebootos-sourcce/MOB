@@ -14,6 +14,11 @@
              starts nothing and it is not asked again in that talk
    RECEIPT   S2: the talk is kept first and the receipt holds that story's time;
              a run settled twice writes one, a refused save starts nothing
+   RESTS     S3: a release that ends rests the thread it was on, one stopped
+             early leaves it open, and "What were we on?" is right in both
+   LATER     S4: on a later day CQ asks once how the released thing is now;
+             never the same day, after a no, for another record's receipt, or
+             under the safety line
 
    Red first on 5fedbfb7e, the trunk before it.
 
@@ -176,6 +181,55 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await own('offer8'); await turn('My boss shouted at me.'); await turn('I was furious.');
     const q = await p.evaluate(() => { hubTry('quick release on the boss thing'); return { ids: HUB.armed && HUB.armed.ids, want: parseStory(ST_TEXT).imprints.map(i => i.node).filter(i => BY[i].cf) }; });
     ok(q.ids && q.ids.every(i => q.want.indexOf(i) >= 0), 'a talk of two turns is read whole, and not taken as naming nothing: ' + JSON.stringify(q));
+  }
+
+  g('RESTS · the thread it was on, only when it ends');
+  for (const early of [false, true]) {
+    await own('mine'); await p.evaluate(slow => { REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, slow ? 400 : 10);
+      thrRecord(CURP.id, [{ id: 'tdad', p: 'the dad thing' }], { now: Date.now() - 864e5, own: true }); }, early);
+    await turn('My boss shouted at me and I was furious.'); const w0 = await hub('What were we on?');
+    await hub('quick release on the boss thing, 25 lines'); const y = await hub('yes');
+    const r = await p.evaluate(async early => { const id = CURP.id;
+      if (early) { /* the cross, with a few lines heard */ await new Promise(z => setTimeout(z, 6000)); const x = document.getElementById('relx'); if (x) x.click(); }
+      for (let i = 0; i < 300 && !rcptOf(id, false).length; i++) await new Promise(z => setTimeout(z, 100));
+      const rc = rcptOf(id, false)[0]; if (RUN.open) relClose(); HUB.armed = null; return { halted: rc && rc.halted, reach: rc && rc.lines, say: HUB.log.slice(-3).map(x => x.line) }; }, early);
+    const w1 = await hub('What were we on?');
+    ok(/the boss thing/.test(w0.line) && /Starting\.$/.test(y.line) && r.halted === early, (early ? 'stopped early: ' : 'finished: ') + JSON.stringify([w0.line, y.line, r]));
+    ok(early ? /the boss thing/.test(w1.line) : /the dad thing/.test(w1.line), (early ? 'it is still open: ' : 'it rests, and the next open one is the answer: ') + w1.line);
+  }
+  await clip();
+
+  g('LATER · asked once, on a later day');
+  {
+    /* one receipt, three days old; the welcome is what the first press of Talk says */
+    const R = (id, o) => p.evaluate(([id, o]) => { const d = new Date(); d.setDate(d.getDate() - (o.days === undefined ? 3 : o.days));
+      const a = Object.keys(BY).map(Number).find(i => /^resentment/i.test(BY[i].k)); if (o.entry) CURP.story.entries.push({ t: d.toISOString(), text: o.entry, bands: {}, imprints: 1 });
+      return rcptWrite({ id: o.pid || CURP.id }, { id: 'release_' + crypto.randomUUID(), pid: o.pid || CURP.id, t: d.toISOString(), origin: 'quick', addr: o.addr || [a], lines: 12, said: 12, put: 0, fresh: 1, halted: !!o.halted, cq0: null, cq1: null, dq0: null, dq1: null, entry: o.entry ? d.toISOString() : null }); }, [id, o || {}]);
+    const hello = () => p.evaluate(() => { SRC_OPENED = false; SRC_THR.pending = null; SRC_THR.awaiting = null; return srcSayNow(); });
+    const heard = () => p.evaluate(() => { const o = SRC_THR.pending; if (o) thrBacked(o.pid, o.back, Date.now(), true); });
+    const back = /^Hey\. Last time you released resentment\. How is it now\?$/;
+    await own('back1'); const w = await R('r1'); const a = await hello();
+    ok(w.ok && back.test(a), 'three days later CQ asks: ' + JSON.stringify([w, a]));
+    ok(await hello() === a, 'drawing it does not spend it'); await heard();
+    ok(!/Last time you released/.test(await hello()), 'heard once, it is not asked again: ' + await hello());
+    await p.evaluate(() => { const n = Date.now; window.NOW = n; Date.now = () => n() + 2 * 864e5; });
+    ok(!/Last time you released/.test(await hello()), 'nor two days on');
+    await p.evaluate(() => { Date.now = window.NOW; });
+    await own('back2'); await R('r2', { days: 0 }); ok(!/released/.test(await hello()), 'never on the same day: ' + await hello());
+    await own('back3'); await R('r3'); await p.evaluate(() => thrDecline(CURP.id, Date.now(), true)); ok(!/released/.test(await hello()), 'silent after a no');
+    await own('back4'); await R('r4', { pid: 'somebody' }); ok(!/released/.test(await hello()), "never another record's receipt");
+    await own('back5'); await R('r5', { halted: true }); ok(!/released/.test(await hello()), 'nor one stopped early');
+    await own('back6'); await R('r6', { days: 40 }); ok(!/released/.test(await hello()), 'nor one past thirty days');
+    await own('back7'); await R('r7', { entry: 'My mum died last year and I was full of resentment.' }); ok(!/released/.test(await hello()), 'nor one that came out of a loss');
+    await own('back8'); await R('r8'); const s = await p.evaluate(() => { const was = stSafe; stSafe = () => true; SRC_OPENED = false; SRC_THR.pending = null; const o = srcThrOffer(); stSafe = was; return o; }); ok(s === null, 'nor under the safety line');
+    await own('back9'); await R('r9', { addr: [36, 37, 38, 39] }); const m = await hello(), nm = await p.evaluate(() => hubNames([36]));
+    ok(m === 'Hey. Last time you released ' + nm + '. How is it now?', 'a release of many asks about one: ' + m);
+    const b = await p.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 1); CURP.story.entries.push({ t: d.toISOString(), text: 'My boss shouted at me and I was furious.', bands: {}, imprints: 1 }); const x = traceReturnCheck(CURP, rcptOf(CURP.id, false), new Date().toISOString()).filter(r => r.state === 'came_back').map(r => r.addr); return { x, nm: hubNames(x.length > 3 ? x.slice(0, 1) : x) }; });
+    ok(b.x.length > 0 && await hello() === 'Hey. Last time you released ' + b.nm + '. How is it now?', 'and about the one his words went back to: ' + JSON.stringify([b, await hello()]));
+    /* the answer, through the turn a person sends */
+    await own('back10'); await R('r10'); await hello(); await heard(); await p.evaluate(() => { SRC_OPENED = true; SRC_THR.awaiting = SRC_THR.pending; });
+    await turn('no'); const no = await p.evaluate(() => ({ aw: SRC_THR.awaiting, no: JSON.parse(STORE.get(THR_KEY)).by[CURP.id].no }));
+    ok(no.aw === null && no.no > 0, 'a no is taken as a no: ' + JSON.stringify(no));
   }
 
   ok(errs.length === 0, 'no page error: ' + JSON.stringify(errs));
