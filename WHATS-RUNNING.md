@@ -1,16 +1,19 @@
 # What's running
 
-**24 December, KPI tracking (how we count what people do): 9 of 11.** The app now sends one word when a step of the loop is finished, once a day from each browser, and nothing about who (`d1d5e3d56`). The Privacy page says so. The support page has a button, Core journey, 28 days, that shows the totals; nobody has opened it yet, so it is to try. The baseline needs two weeks of real use after 4 January. A safety count was not built: a mark like that could point to a person.
+**24 December, KPI tracking (how we count what people do): 9 of 10, and the tenth waits to be tried.** The owner typed: "All right. Move that key into our KPI for beta, not for alpha." He had asked if the tracking is complete once its two unfinished lines wait for the beta. The team reads "that key" as those two lines, the safety count and the baseline. Both moved to a new held card, "KPI for the beta", and no longer count toward the alpha. The app now sends one word when a step of the loop is finished, once a day from each browser, and nothing about who (`d1d5e3d56`). The Privacy page says so. The support page has a button, Core journey, 28 days, that shows the totals; nobody has opened it yet, so it is to try. The baseline needs two weeks of real use after 4 January. A safety count was not built: a mark like that could point to a person.
 
-## The Avatar and quest handshake, where it goes. 24 December, night
+## The Avatar and quest handshake, where it goes. 24 December, late night
 
-The plan is `docs/design/avatar/AVATAR-QUEST-PLAN-20261224.md`, one page first, then every row. No product code was changed for it.
+The package is in `docs/design/avatar/gate0/`. Read `TEAM-THOUGHTS.md` there first, it is one page. The earlier plan, `docs/design/avatar/AVATAR-QUEST-PLAN-20261224.md`, was written before the owner's answers.
 
-- **Gate 0, the check before building, is done.** It is a team review from reading the code, not from running the tests. 97 rows: 19 work, 4 are built and not proven, 38 are part built, 5 are built and joined to nothing, 21 are missing, 10 say something different from what runs. The three reviews overlap, so they merge into 53 rules.
-- **Before 4 January:** five faults on a new card, "Faults the Avatar review found". The must fix for two open tabs now covers challenge days, receipts and points as well as stories. The setup by talk (`setup-in-the-talk`) stays in its queue behind the talk fixes.
-- **After the alpha opens:** Gates 1 to 5, held on their own card, "Avatar and quests, the new design". Nothing there starts until the owner approves. The Summary line moved to it from the Promised card.
-- **His, one at a time:** what a level is, then when a quest shows up, then whether all twelve archetypes open again. Five more wait in the plan. Taking Skip off the welcome card waits for his word.
-- **Written down:** the three level challenge ruling was missing from `DECISIONS.md` and is there now, dated as found missing.
+- **The owner said go.** Build the logic and the system now, content later, everything wired and connected. Sample quest text may show on the live site so he can check it, and is hidden or replaced before 4 January.
+- **Gate 0, the check before building, is done, in three passes.** From reading code and small scripts. No browser and no server test.
+- **All five questions are answered.** A level is picked and a milestone is earned. CQ can offer a quest, and finishing something can open a small side quest that asks first. Twelve archetypes, no meters, and the questionnaire finds a main two. The Negotiator stays in his example quest. Skip stays on the first run.
+- **Being built:** first the app that keeps saved parts it does not know, published alone. Then quests kept with the practices, the main two read from the quiz, sample quests behind one switch, the tests, and a table that proves every connection. No code writes a quest into a saved record yet.
+- **Before 4 January, faults only:** two tabs join days, points and plans; ties name nobody; "You could start with" for "Suggested"; a guessed body place stays home; a no keeps nothing. Two finished side copies, `setup-in-the-talk` and `day-reading-model`, still sit on one machine and need pushing.
+- **New fault, made to happen in a script:** a second open tab also wipes an intention and a plan, and says saved.
+- **Already mended:** the four Quick Release tests (`47f4d1cdd`), all green. The daytime publish does not run them, which is why nobody was told they broke.
+- **After 4 January:** everything a person would see, in the order in file 13, on its own held card, "Avatar and quests, what shows later".
 
 ## What remains, 24 December, evening, for the 4 January alpha
 
@@ -18,7 +21,7 @@ This note and the one above are the newest. Where an older note below disagrees,
 
 The alpha is the first version real testers use. It opens Monday 4 January 2027. CQ is the voice you talk to in the app. "Done" means built and proven by a test or by you using it. "To try" means it is live and nobody has tried it yet, so it is not counted as done.
 
-**Where the alpha stands: 42 of 154 items done, 27 percent. Counting what is live and still to try, 81 of 154, 52 percent.** It was 42 of 148, 28 percent, and 52 percent. Nothing was lost. The list grew by five faults the Avatar review found and one thread line that is live, so the done percent went down. Two of the talk fixes went live as well.
+**Where the alpha stands: 44 of 155 items done, 28 percent. Counting what is live and still to try, 86 of 155, 55 percent.** It was 42 of 154, 27 percent, and 52 percent. Done since: CQ's real exam and the four Quick Release tests. Added: those tests and the two tabs fault for days, points and plans. Moved to the beta: the KPI baseline. Two of the talk fixes went live as well.
 
 **What landed since this afternoon, all live by a green publish (`d54e309a7` carries every one)**
 
@@ -37,16 +40,22 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 
 **Problems, first because they can hurt the alpha**
 
-1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. The hearing fix is in and untried. The other three are live in the app by a green publish (`ed44b8993`) and wait for a real talk, see the note below. The server half (Reboot-OS #184) is not merged.
+1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. The hearing fix is in and untried. The other three are live in the app by a green publish (`ed44b8993`), and the server half is merged on his typed approval and deployed (Reboot-OS #184, `9d2fe168`). They wait for a real talk. That server commit's own smoke check reads failed, and nobody has said why yet.
 2. **The night test run is red.** The main test runs to its end: 2,574 passed, 76 failed. 70 test controls that were retired, 6 ran out of time on a busy machine. 47 jobs were red on 23 December.
 3. **The alpha quality check, 18 must fixes, 0 fixed.** Added by the design thread (`50c8ec4a1`). Each was read against everything that landed today and none is covered. One got worse: the FAQ still does not say ElevenLabs hears you.
 4. **CQ's own voice still has the crash fixed in the release voice.** Only on a copy opened off a computer's disk. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path).
 
 **Fixed 24 December on the Avatar page:** an answer changed after the quiz now stays changed when the page is opened again, and a save that fails says so; the Refine CQ screen no longer prints over its ring; and what to do today stands whole at the foot of the reading, with an arrow while there is more to read. Held by `tests/avkeep.js`. **Still open there:** on a phone the Avatar reading breaks into four thin, cut columns. The cause is in the page style file the design thread holds, and the one line fix is written out for them.
 
-**Building now, none of it live:** the pluck (`pluck-w1`), stories named in your own words and a saved talk that can be released (`sniff-fix-gates`), Today written from your whole record (server half live), setup from the Story page's Avatar and Ritual buttons, body words with fuzzy matching, three MVP lines, a walk of the tester path and a baseline of how CQ talks.
+**Live since, to try:** stories named in your own words (`3e32af5e7`) and a saved talk of two turns that can be released (`3b599f458`), by the green publish of `fee6e0390`.
 
-**CQ's reply model.** You approved one real exam run. It could not start: the build machine was too busy to open the page, 0 of 58 calls were made. It is to be run again. Without the model, 26 of 34 plain asks are answered at once, and 3 more with a stand in model.
+**Waiting on the owner's yes:** the pluck (`pluck-w1`). CQ picks one thing you said and asks about it in your own words. Built and tested, not published.
+
+**New card, "First session and onboarding".** The owner asked what a new person does first, what their first three achievements are, and for the signal test and the observer test back in the Avatar's onboarding. Every screen is being walked as a new person first. It is not counted toward the alpha yet.
+
+**Building now, none of it live:** Today written from your whole record (server half live), setup from the Story page's Avatar and Ritual buttons, body words with fuzzy matching, three MVP lines, a walk of the tester path and a baseline of how CQ talks.
+
+**CQ's reply model.** You approved one real exam run. It ran on 24 December: 17 of 24, with 50 calls to the real model. 26 of 34 plain asks were answered at once. An answer was heard 2.8 seconds after the end of the sentence, measured on the build machine and not a phone. A good real talk with you is still open.
 
 **What the owner decided today**
 
@@ -65,7 +74,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 3. Say yes or no to the tap only quiz as the main quiz.
 4. Put ElevenLabs on its paid plan.
 5. Talk to CQ after each fix.
-6. Say what a level is on a quest: you choose it, or you earn it by days.
+6. Say yes to publishing the pluck.
 7. Open the support page and press Core journey, 28 days.
 
 The page holds seven lines at most, so the first Wisdom school film moved off this list. It is still his, on the Wisdom school films card.
@@ -108,6 +117,7 @@ The page holds seven lines at most, so the first Wisdom school film moved off th
 - Live: three thread faults. One offer a day by your own clock (it could come back minutes later, any time from 8 in the morning to 4 in the afternoon in Oakland), two stories about one person stay two, and a no rests that one thread for seven days while "drop it" drops it until you raise it.
 - Live by a green publish (`24da1476c`), not yet read on the site by eye: a thread is kept only once you answer CQ's question about it. What CQ only heard is forgotten when the talk ends.
 - Live by the same publish: a thread also keeps how you said it, the role such as boss, and which story it came from. Never a name, a guessed feeling or a score, and your saved record does not change.
+- Pushed with this note: from talk to release. A saved talk is found by its name or its words however many turns it had. CQ, the avatar and the last release line call a story by your own words and the feeling you said, never by a pattern like deceit. A story you kept is in the avatar's release list until a finished release takes it out. Team's pick: when CQ tells you a place it says the place and the feeling and no longer lists patterns.
 - Pushed with this note: step 8, the second way to understand. When your words fit nothing CQ knows, the reply may name what you asked for: the page's own number answers, and a job is one short question that does nothing without your yes. The server half is merged (Reboot-OS #178). Of 34 plain asks, 26 are answered at once and 3 more this way, with a stand in model. How often the real one names it right is not measured.
 - PROBLEM, not fixed: seven test files are run by no job, so the full test run on main is red by name (`nobar`, `nozero`, `pcmstream`, `pulse-probe`, `pulse-probe-fixture`, `talkowner`, `voicecache`), and `tests/journalmarks.js` stops with an error at a dose of 100. Neither blocks a publish.
 

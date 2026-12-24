@@ -129,6 +129,7 @@ engine/cqflow.js
 engine/hubintent.js
 engine/hubdel.js
 engine/threads.js
+engine/storyname.js
 engine/catch.js
 engine/data/funnelquiz.js
 ui/resizegate.js

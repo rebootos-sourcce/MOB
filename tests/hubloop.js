@@ -143,8 +143,11 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     ok(o && o.q === 'Release it?' && await armed() === 'offer' && sent.length === k, 'the yes is answered with Release it? and no model: ' + JSON.stringify([o, await armed()]));
     ok(await p.evaluate(() => /yes$/.test(ST_TEXT) && stPlacedNow().length > 0), 'and the place he agreed to is still kept');
     await p.evaluate(() => { stRender(); render(); }); ok((await rowNow()).q === 'Release it?' && await p.evaluate(() => SRC_CHAT.filter(r => r.q === 'Release it?').length) === 1, 'a repaint does not ask it again');
-    const a = await hub('yes'), names = await p.evaluate(ids => hubNames(ids), f.ids);
-    ok(a.line === 'That\'s ' + names + '. How many lines: 20, 40, 60, 80 or 100?', 'the yes asks how many, of that pattern: ' + a.line);
+    const a = await hub('yes'), names = await p.evaluate(ids => ids.map(i => BY[i].k.toLowerCase().replace(/\s*\([^)]*\)/g, '')).filter(k => k !== BY[ids[0]].cf.toLowerCase()), f.ids);
+    /* REPLACED 24 December, owner: "without judgment". This held the line to the names of the patterns ("pride,
+       arrogance and competition"). It is held to the person's own phrase, and to none of those names. The ids are
+       still held to the ones CQ found, three checks down. */
+    ok(/^That's \u201cMy boss shouted at me today\u201d(?:, and you said \u201c[^\u201d]+\u201d)?\. How many lines: 20, 40, 60, 80 or 100\?$/.test(a.line) && names.length > 0 && names.every(k => a.line.toLowerCase().indexOf(k) < 0), 'the yes asks how many, by his own phrase and by no pattern: ' + JSON.stringify([a.line, names]));
     const b = await hub('20'), st = await p.evaluate(() => ({ ids: RUN.qrReady && RUN.qrReady.ids, going: !!(RUN.qrReady && RUN.qrReady.going), n: CURP.story.entries.length }));
     ok(/up to 20 lines\. I'll keep your story first\. Start\?$/.test(b.line) && JSON.stringify(st.ids) === JSON.stringify(f.ids) && !st.going && st.n === 0, 'the size stages exactly it, and says the story is kept first: ' + JSON.stringify([b.line, st]));
 
@@ -215,7 +218,8 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
       return rcptWrite({ id: o.pid || CURP.id }, { id: 'release_' + crypto.randomUUID(), pid: o.pid || CURP.id, t: d.toISOString(), origin: 'quick', addr: o.addr || [a], lines: 12, said: 12, put: 0, fresh: 1, halted: !!o.halted, cq0: null, cq1: null, dq0: null, dq1: null, entry: o.entry ? d.toISOString() : null }); }, [id, o || {}]);
     const hello = () => p.evaluate(() => { SRC_OPENED = false; SRC_THR.pending = null; SRC_THR.awaiting = null; return srcSayNow(); });
     const heard = () => p.evaluate(() => { const o = SRC_THR.pending; if (o) thrBacked(o.pid, o.back, Date.now(), true); });
-    const back = /^Hey\. Last time you released resentment\. How is it now\?$/;
+    /* by the feeling, 24 December: an address can be a flaw, so no address is said */
+    const back = /^Hey\. Last time you released anger\. How is it now\?$/;
     await own('back1'); const w = await R('r1'); const a = await hello();
     ok(w.ok && back.test(a), 'three days later CQ asks: ' + JSON.stringify([w, a]));
     ok(await hello() === a, 'drawing it does not spend it'); await heard();
@@ -230,10 +234,10 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await own('back6'); await R('r6', { days: 40 }); ok(!/released/.test(await hello()), 'nor one past thirty days');
     await own('back7'); await R('r7', { entry: 'My mum died last year and I was full of resentment.' }); ok(!/released/.test(await hello()), 'nor one that came out of a loss');
     await own('back8'); await R('r8'); const s = await p.evaluate(() => { const was = stSafe; stSafe = () => true; SRC_OPENED = false; SRC_THR.pending = null; const o = srcThrOffer(); stSafe = was; return o; }); ok(s === null, 'nor under the safety line');
-    await own('back9'); await R('r9', { addr: [36, 37, 38, 39] }); const m = await hello(), nm = await p.evaluate(() => hubNames([36]));
+    await own('back9'); await R('r9', { addr: [1, 2, 6, 36] }); const m = await hello(), nm = await p.evaluate(() => hubFeels([1]));
     ok(m === 'Hey. Last time you released ' + nm + '. How is it now?', 'a release of many asks about one: ' + m);
-    const b = await p.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 1); CURP.story.entries.push({ t: d.toISOString(), text: 'My boss shouted at me and I was furious.', bands: {}, imprints: 1 }); const x = traceReturnCheck(CURP, rcptOf(CURP.id, false), new Date().toISOString()).filter(r => r.state === 'came_back').map(r => r.addr); return { x, nm: hubNames(x.length > 3 ? x.slice(0, 1) : x) }; });
-    ok(b.x.length > 0 && await hello() === 'Hey. Last time you released ' + b.nm + '. How is it now?', 'and about the one his words went back to: ' + JSON.stringify([b, await hello()]));
+    const b = await p.evaluate(() => { const d = new Date(); d.setDate(d.getDate() - 1); CURP.story.entries.push({ t: d.toISOString(), text: 'My boss shouted at me and I was furious.', bands: {}, imprints: 1 }); const x = traceReturnCheck(CURP, rcptOf(CURP.id, false), new Date().toISOString()).filter(r => r.state === 'came_back').map(r => r.addr); return { x, nm: hubFeels(x.length > 3 ? x.slice(0, 1) : x) }; });
+    ok(b.x.length > 0 && b.nm !== nm && await hello() === 'Hey. Last time you released ' + b.nm + '. How is it now?', 'and about the one his words went back to: ' + JSON.stringify([b, await hello()]));
     /* the answer, through the turn a person sends */
     await own('back10'); await R('r10'); await hello(); await heard(); await p.evaluate(() => { SRC_OPENED = true; SRC_THR.awaiting = SRC_THR.pending; });
     await turn('no'); const no = await p.evaluate(() => ({ aw: SRC_THR.awaiting, no: JSON.parse(STORE.get(THR_KEY)).by[CURP.id].backNo }));
