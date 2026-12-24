@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5458 d2bc0a1ef 2026-12-24 17:03"><head><meta charset="utf-8">
+<html lang="en" data-build="v5475 d1a8bff44 2026-12-24 17:52"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -52124,14 +52124,15 @@ function srcPlaceTell(text,turns,asked){
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
  var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
  if(!ims.length)return null;
- var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[];
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[], ids=[];
  ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
-  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0)names.push(n);});
+  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
  var w=SRC_SEAT_NOUN[top.band];
  var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
  var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
  SRC_TOLD_LINES[line]=1;
- return {seat:B2K[top.band], w:w, line:line};}
+ /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
+ return {seat:B2K[top.band], w:w, line:line, ids:ids};}
 /* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
 function srcPlaceAgreed(answer){
  var t=String(answer||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();
@@ -68132,7 +68133,7 @@ cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
 cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY},{name:'keep',kind:'job',words:hubAskKeep}]});
 cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',also:true,words:HUB_ARCH}]});
 cqPlug({id:'progress',asks:[{name:'points',kind:'read',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',also:true,words:HUB_DID}]});
-/* ctx is {staged, story, helped, counting, deleting, gone, running}, all booleans. Returns null for anything that is not a request on
+/* ctx is {staged, story, helped, counting, deleting, gone, running, offered}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
    here first; an ask is whatever card fits (engine/cqplug.js). */
@@ -68151,6 +68152,8 @@ function hubIntent(text,ctx){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  if(ctx.staged){
+  /* "Release it?" is answered in its own words too */
+  if(ctx.offered&&/^(?:yes )?(?:release it|let it go)$/.test(t))return {intent:'confirm',arg:''};
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  return cqMatch(t,text,ctx);}
@@ -68341,7 +68344,9 @@ var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PH
 /* an offer is not made again until the person's own next day AND this long
    after the last one, so five to midnight and five past are one evening */
 var THR_GAP_MS=6*36e5;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms}}}.
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms,
+   back, backNo}}}. back is the last release a later day asked about, backNo
+   when they said no to that (thrBack).
    offered is the PERSON'S OWN date the last offer was said, at the moment it
    was said. n is when they said not now to that row, d when they said drop
    it; both are dates and not states, because whether a row is quiet is worked
@@ -68556,6 +68561,26 @@ function thrAccept(pid,ref,now,own,off){
   if(r){r.t=n; r.open=true; delete r.n; delete r.d;}
   thrSpend(s,n,off);
   s.rows.sort(function(a,b){return b.t-a.t;});});}
+/* A FINISHED RELEASE CLOSES ITS THREAD, 24 December (CQ design S3). Not the
+   seven days a not now buys (thrRest): the thing was let go, so it is not
+   offered and is never the answer to "what were we on", even when nothing else
+   is open. Talking about it again opens it (thrRecord). */
+function thrClose(pid,ref,now,own){
+ var hit=false; if(!ref)return {ok:false,err:'Nothing'};
+ var w=thrTouch(pid,{own:own},function(s){var r=thrFind(s,ref); if(r){r.open=false; hit=true;}});
+ return w.ok?{ok:true,row:hit}:w;}
+/* THE LATER DAY'S QUESTION, 24 December (CQ design S4): "Last time you released
+   X. How is it now?" May it be asked of this receipt. Once per receipt, never
+   on the day of the release (o.day and o.today are the person's own dates), not
+   past the thirty days a thread lives, not within a week of a no to it, and it
+   spends the day's one offer, so no thread is offered beside it. Asking is
+   free; thrBacked spends it when the line was heard, and no is a no to it. */
+function thrBack(pid,rc,now,o){
+ o=o||{};
+ if(!pid||!rc||!rc.id||rc.pid!==pid||rc.undone||rc.halted||o.said||!o.day||!o.today||o.day>=o.today)return false;
+ var n=thrMs(now), s=thrState(thrReadAll(),pid);
+ return n-Date.parse(rc.t)<=THR_DAYS*864e5&&s.back!==rc.id&&!thrSpent(s,n,o.off)&&!(s.backNo&&n-s.backNo<THR_NO_DAYS*864e5);}
+function thrBacked(pid,id,now,own,off,no){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.back=id; if(no)s.backNo=n; thrSpend(s,n,off);});}
 /* A YES, A NO AND A DROP IT TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
 var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
@@ -68585,7 +68610,7 @@ function thrWhere(pid,now){
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 
 try{window.__at&&window.__at('engine/threads.js');}catch(e){}
 
@@ -92585,7 +92610,20 @@ function stPlaceTellNow(){
   if(r.w==='me'){if(r.a>=SRC_FROM){turns++; if(pend)asked++;} pend=false;}
   else pend=/\?/.test(r.q||'');});
  var tell=SRC_PASSED?null:srcPlaceTell(ST_TEXT.slice(SRC_FROM),turns,asked);
- return tell?{key:'place|'+tell.seat+'|'+tell.w, q:tell.line, w:'src'}:null;}
+ return tell?{key:'place|'+tell.seat+'|'+tell.w, q:tell.line, w:'src', ids:tell.ids}:null;}
+/* RELEASE IT? 24 December (CQ design S1). A yes to "Does that fit?" went back
+   to talk, so the pattern CQ had just found was named and left. The very next
+   line offers it, once a talk: the row stays in SRC_CHAT whatever is answered,
+   so it is never put twice. The release card says whether it could run at all,
+   and the answer is the hub's (hubOffer, ui/hub.js). */
+function stOfferNow(){
+ var told=stPlaceTold(), at=-1, after=false;
+ if(SRC_PASSED||!told||!told.answer||!srcPlaceAgreed(told.answer))return null;
+ SRC_CHAT.forEach(function(r,i){if(r.w==='src'&&/^offer\|/.test(r.key||'')){at=i; after=false;} else if(r.w==='me')after=true;});
+ if(at>=0)return after?null:SRC_CHAT[at];
+ var i0=SRC_CHAT.indexOf(told.row);
+ if(SRC_CHAT.slice(i0+1).filter(function(r){return r.w==='me';}).length!==1||!hubOfferCan(told.row.ids))return null;
+ return {key:'offer|'+told.seat, q:'Release it?', w:'src', ids:told.row.ids, heard:told.answer};}
 function stPlacedNow(){
  if(srcSafe(ST_TEXT||''))return [];
  var out=srcPlaceMoves(stPlaceAnswers()), told=stPlaceTold();
@@ -93160,6 +93198,8 @@ function srcThrTurn(v){
   var own=typeof avOwn!=='function'||avOwn(), aw=SRC_THR.awaiting, ans=thrAnswer(v);
   if(aw&&aw.read){SRC_THR.awaiting=aw=null;}
   if(aw)aw.read=true;
+  /* a no to "How is it now?" is about the release, and there is no thread to rest */
+  if(aw&&aw.back){if(ans==='no'||ans==='drop')srcThrTold(thrBacked(aw.pid,aw.back,Date.now(),own,srcThrOff(),true)); return;}
   if(ans==='no'&&aw){srcThrTold(thrDecline(aw.pid,Date.now(),own,aw.row,srcThrOff())); SRC_THR.shut=true;}
   else if(ans==='drop'&&(aw||SRC_THR.pin)){
    if(aw)srcThrTold(thrOffered(aw.pid,Date.now(),own,srcThrOff()));
@@ -93187,6 +93227,11 @@ function srcThrOffer(){
   if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
   var said=SRC_CHAT.some(function(r){return r.w==='me';})||!!STV.typed;
   var mic=ST_LISTEN?Math.max(0,performance.now()-ST_LISTEN_T0):1e9;
+  /* what was released comes before what was left open, and is the day's one look
+     back (S4, hubFollow). ctx carries the names, because the receipt is what says
+     them and the person has said nothing yet */
+  var f=cqCard('receipts').read.follow({said:said}), fs=f&&'Hey. '+f.say, fc=f&&{kind:'friend',text:f.nm,last:''};
+  if(f&&srcLineOk(fs,fc)){SRC_THR.pending={pid:CURP.id,back:f.id,nm:f.nm,say:fs,ctx:fc}; return SRC_THR.pending;}
   var o=thrOffer(CURP.id,Date.now(),{said:said,micMs:mic,off:srcThrOff()});
   if(!o)return null;
   var say='Hey. '+o.line;
@@ -94243,7 +94288,8 @@ function srcPaint(){
     defect this gate exists for, and with Talk on speak a reply to each.
     Typed words there become a turn when the next spoken one lands, which
     syncs first (srcTurnCommit), or at Commit. */
- if(STV.chat&&turn.move!=='safe'){cur=(turn.move==='ask'&&stPlaceTellNow())||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+ if(STV.chat&&turn.move!=='safe'){cur=(turn.move==='ask'&&stPlaceTellNow())||stOfferNow()||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+  if(fresh&&/^offer\|/.test(cur.key||''))hubOffer(cur);
   // All consumers must read the accepted row, not the discarded fallback.
   if(!fresh&&SRC_CHAT.length&&(SRC_CHAT[SRC_CHAT.length-1].mRecovery||SRC_CHAT[SRC_CHAT.length-1].mStartup))cur=SRC_CHAT[SRC_CHAT.length-1];
   srcVoiceReconcilePeer();
@@ -94282,7 +94328,7 @@ function srcPaint(){
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
-  var toModel=fresh&&!/^place\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  var toModel=fresh&&!/^(?:place|offer)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
@@ -95730,7 +95776,13 @@ function srcModelTopic(cur,plan,text,turn,who){
  if(SRC_THR.awaiting){
   var aw=SRC_THR.awaiting, ans=typeof thrAnswer==='function'?thrAnswer(t):''; if(!aw.read)srcThrTurn(t); SRC_THR.awaiting=null;
   try{
-   if(ans==='yes'){srcThrTold(thrAccept(aw.pid,aw.row,Date.now(),true,srcThrOff())); SRC_THR.active=aw.row.p;
+   /* the answer to "How is it now?": a short one is about the release, a long
+      one is a story of its own, and neither is a yes to a thread. A no was kept
+      as the turn landed (srcThrTurn) */
+   if(aw.back){
+    if(ans==='no'||ans==='drop'){cur.hintTopic=''; return '';}
+    if(t.split(/\s+/).length<=6){cur.hintTopic=srcModelStrip(aw.nm,who).text; return cur.hintTopic;}}
+   else if(ans==='yes'){srcThrTold(thrAccept(aw.pid,aw.row,Date.now(),true,srcThrOff())); SRC_THR.active=aw.row.p;
     /* a thread taken up again is the pinned one, so what follows joins it and not a new row */
     SRC_THR.pin={id:aw.row.id||thrId(Date.now()),p:aw.row.p,t:Date.now()}; SRC_THR.first=null;
     cur.hintTopic=srcModelStrip(aw.row.p,who).text; return cur.hintTopic;}
@@ -99398,10 +99450,21 @@ function stType(){
  STV.typed=true; STV.focus='write'; stRender();
  var ta=document.getElementById('sttext');
  if(ta){ ta.focus(); var n=ta.value.length; try{ ta.setSelectionRange(n,n); }catch(e){} }}
+/* the stars line in stMic's own note, said for a turn filed from either door */
+function stHidSay(hidAt){
+ var hid=maskedRuns(ST_TEXT).length; if(hid<=hidAt)return;
+ status('Dictation hid '+(hid-hidAt===1?'a word':(hid-hidAt)+' words')
+  +' behind stars. Type '+(hid-hidAt===1?'it':'them')+' over the stars to have '
+  +(hid-hidAt===1?'it':'them')+' read.','fail');}
 function stMic(){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  /* alert() blocks the page and is not the status region, which is the app's
     one writer for anything that can fail. */
+ /* a browser with no recogniser of its own is heard by the ears (ui/ears.js),
+    once the server has said they are on */
+ if(!SR&&earsCan()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  if(ST_EARS.cap===null){ if(!ST_EARS.asking)earsAsk().then(function(){ if(stMine())stMic(); }); return; }
+  if(ST_EARS.cap)SR=earsShim; }
  if(!SR){ stVoiceCant('This browser has no speech recognition. Typing works.'); return; }
  /* named before it is attempted, because this is the common case and the
     failure it produces otherwise is indistinguishable from a broken button. */
@@ -99427,7 +99490,7 @@ function stMic(){
  /* a recording never starts under a line still playing from the last one,
     or the microphone would take it for the person */
  srcVoiceStop(); ST_HUSH=false; clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
- ST_WANT_LISTEN=true; stMicPermRead(); srcNodWarm();
+ ST_WANT_LISTEN=true; stMicPermRead(); srcNodWarm(); earsListen();
  /* 19 December, speed: whether the voice can stream is asked once, here, and
     remembered for the visit (authVoiceStreamCached), so no turn waits on it */
  if(typeof authVoiceWarm==='function'&&!srcVoiceWhyNot())try{Promise.resolve(authVoiceWarm()).catch(function(){});}catch(e){}
@@ -99532,6 +99595,8 @@ function stMic(){
   carry=''; carryStray=false;
   ST_LIVE_IDX.forEach(function(x){ST_REC_EARLY[x[0]]=x[1];});
   ST_LIVE=''; ST_LIVE_IDX=[];
+  /* held for the words the ears heard (ui/ears.js), or on as before */
+  if(stray?earsTail(v):earsHold(v,{endpoint:speechEndEvent,early:1})){if(!stray)speechEndEvent=null; return;}
   if(!srcMicDoor(v))return;
   if(stray&&srcTurnTail(v))return;
   var endpoint=speechEndEvent; speechEndEvent=null; SRC_SPEECH_AT=0;
@@ -99567,7 +99632,7 @@ function stMic(){
      person (srcNodHeard, ui/srcnod.js) */
   if(fin.trim()&&srcNodHeard(fin))fin='';
   if(live.trim()&&srcNodHeard(live)){live='';liveIdx=[];}
-  if(late.trim()&&!srcNodHeard(late)&&srcMicDoor(late)&&!srcTurnTail(late))fin+=(fin?' ':'')+late;
+  if(late.trim()&&!srcNodHeard(late)&&!earsTail(late)&&srcMicDoor(late)&&!srcTurnTail(late))fin+=(fin?' ':'')+late;
   ST_LIVE_IDX=liveIdx;
   if(carry&&fin.trim()){fin=carry+' '+fin.trim(); carry=''; carryStray=false;}
   else if(carry&&live.trim())live=carry+' '+live.trim();
@@ -99577,12 +99642,14 @@ function stMic(){
      resend of it is not one either, and it is dropped here, before it can
      reach the entry, the circle, the draft or a reply. */
   var endpoint=speechEndEvent;if(fin.trim())speechEndEvent=null;
+  if(fin.trim()&&earsHold(fin,{endpoint:endpoint,more:!!live.trim()}))fin='';
   SRC_MIC_CONF=conf;
   try{if(fin.trim()&&!srcMicDoor(fin))fin='';}finally{SRC_MIC_CONF=null;}
   var turn=!!fin.trim();
   if(turn){var timing=srcTimingStart(endpoint);
    srcTimingMark('transcriptFinal',timing);var nod=srcNodSay(fin,timing);srcTurnCommit(fin,timing);srcNodAfter(nod);}
   if(turn||live!==ST_LIVE){clearTimeout(ST_EARLY_T); ST_EARLY_AGAIN=''; ST_EARLY_T=live.trim()?setTimeout(early,ST_EARLY_MS):0;}
+  if(live!==ST_LIVE)earsPeek(live);
   if(!turn&&live!==ST_LIVE)stHeardArm(live); else if(turn){clearTimeout(ST_HEARD_T); ST_HEARD_LAST='';}
   /* and an interim result that says what the caption already says paints
      nothing: a noisy room delivers them many times a second, and each one
@@ -99600,11 +99667,7 @@ function stMic(){
      focused. Measured in tests/typein.js at 1600 and 390: the sentence
      landed and the keys typed after it went nowhere. */
   ST_LIVE=live; stRenderKeep();
-  var hid=maskedRuns(ST_TEXT).length;
-  if(fin&&hid>hidAt){
-   status('Dictation hid '+(hid-hidAt===1?'a word':(hid-hidAt)+' words')
-    +' behind stars. Type '+(hid-hidAt===1?'it':'them')+' over the stars to have '
-    +(hid-hidAt===1?'it':'them')+' read.','fail');}};
+  if(fin)stHidSay(hidAt);};
  /* CAN'T HEAR ME, round of 29 October: Chrome's own continuous recognition
     still ends itself on its own, silently, well before the person is done
     talking, and the old onend read that the same as the person pressing
@@ -100378,13 +100441,14 @@ function stSrcSpeak(line,o){
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
  var thrLine=(line==null&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
- if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
+ if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR.pending.ctx||SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
   o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false,'held'); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice
     running */
  var offerSaid=(line==null&&!stSafe()&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
+ var offerRow=SRC_THR.pending;
  var opener=(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||offerSaid));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
@@ -100393,7 +100457,7 @@ function stSrcSpeak(line,o){
   var f0=fin;fin=function(played,why){
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
    /* the offer is spent when it was heard, never when it was only drawn */
-   if(played&&offerSaid){try{srcThrTold(thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
+   if(played&&offerSaid){try{srcThrTold(offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
    f0(played,why);
   };
   o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});
@@ -100752,6 +100816,14 @@ function stMicGo(){ ST_REC_DONE={};ST_REC_EARLY={};ST_LIVE_IDX=[];clearTimeout(S
    last line, so a word of it said later by a person is theirs. */
 var SRC_MIC_CONF=null; /* the browser's own score for the final at the door, or null */
 function srcMicDoor(v){
+ if(!srcMicHeard(v))return false;
+ if(srcSafe(v))return true;
+ /* THE HUB, 22 December (ui/hub.js): a request on its fixed list is answered
+    there and is not a turn, so it never reaches the entry or the model */
+ return !(typeof hubTry==='function'&&hubTry(String(v||'').trim()));}
+/* the door without the hub, which acts on what it is asked: ui/ears.js asks
+   this of words it may not file */
+function srcMicHeard(v){
  var t=String(v||'').trim();
  if(!t)return false;
  if(srcSafe(t))return true;
@@ -100765,9 +100837,6 @@ function srcMicDoor(v){
     are his, whatever they repeat, 22 December */
  var late=SRC_VOICE.endAt&&SRC_SPEECH_AT>SRC_VOICE.endAt+SRC_TAIL_MS*2;
  if(line&&!late&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me))return false;
- /* THE HUB, 22 December (ui/hub.js): a request on its fixed list is answered
-    there and is not a turn, so it never reaches the entry or the model */
- if(typeof hubTry==='function'&&hubTry(t))return false;
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
@@ -101016,6 +101085,264 @@ function stOverLift(){
  return ST_REC_ON;}
 
 try{window.__at&&window.__at('ui/talkover.js');}catch(e){}
+/* ============================================================
+   CQ'S EARS, 24 December. The owner's yes to "Can CQ send your voice audio to
+   ElevenLabs to be turned into text, so it hears you properly?": "Yep."
+
+   The browser's own recogniser misheard him through a whole talk ("get at" as
+   "get up"), and Firefox has none. So each spoken turn is also recorded from
+   the microphone talking over CQ already holds (ui/talkover.js), sent to our
+   own server, which has ElevenLabs turn it into words and keeps nothing
+   (reboot-os src/ears.js), and those words are the turn.
+
+   THE BROWSER'S RECOGNISER STILL RUNS where there is one. It says when a turn
+   ends and when he talks over a line, and its words are used, exactly as
+   before and with nothing said about it, whenever the server is off, slow,
+   wrong or empty. Where there is none, earsShim below stands in for it and a
+   turn ends on quiet.
+
+   WHERE IT RUNS. In a desktop Chromium that gives the page its cleaned
+   microphone, and in a browser with no recogniser at all. A phone and Safari
+   give the microphone to one listener at a time (overHost, ui/talkover.js), so
+   opening it here would make their own recogniser deaf: they are as before.
+
+   Only Talk with CQ. The release's and the Insight well's recognisers are
+   their own and nothing here touches them.
+   ============================================================ */
+/* wait: how long a turn is held for better words after the moment it would
+   have landed. The clip has usually left before that (peek), so the server
+   has about a second and a half in all: a short clip over there and back,
+   and still inside the gap a person leaves before saying it again. Two waits
+   spent for nothing in a row and the ears rest, so a slow server costs two
+   turns and not a conversation. peek: how long his words hold still before
+   the clip is sent ahead of the turn's end. quiet: how much silence ends a
+   turn where no recogniser can. Longer than ST_EARLY_MS because silence alone
+   cannot tell a finished sentence from one left open. max: under the server's
+   own 60 seconds. give: when a request is given up, which only a browser with
+   no words of its own ever waits for. rest and under: how old a clip with nothing in it may get,
+   in a quiet room and under a line of CQ's, whose echo must not be in it. */
+var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000};
+var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,said:'',saidAt:0,own:null,last:0,why:{}};
+
+function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
+/* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
+   turns it off, the team's pick, flagged. */
+function earsOn(){ return ST_EARS.off!==null?!ST_EARS.off:!(typeof devGet==='function'&&devGet('earsoff')===true);}
+function earsSet(on){
+ ST_EARS.off=!on; var r=typeof devSet==='function'?devSet('earsoff',!on):{ok:false};
+ if(r&&r.ok)ST_EARS.off=null;
+ if(!on){earsLand(''); earsDrop();}
+ return r;}
+function earsMime(){
+ if(typeof MediaRecorder!=='function'||typeof MediaRecorder.isTypeSupported!=='function')return '';
+ return ['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'].filter(function(m){return MediaRecorder.isTypeSupported(m);})[0]||'';}
+function earsCan(){ return !!(earsOn()&&earsMime()&&!srcVoiceWhyNot()&&Date.now()>=ST_EARS.until);}
+/* asked once a visit, at the first press of Talk, and never at load */
+function earsAsk(){
+ var e=ST_EARS; if(e.cap!==null)return Promise.resolve(e.cap); if(e.asking)return e.asking;
+ return e.asking=authHearReady().then(function(y){e.asking=null; return e.cap=!!y;},function(){e.asking=null; return e.cap=false;});}
+
+/* ---------- the clip ---------- */
+function earsStream(){
+ var o=ST_EARS.own; if(o&&o.stream)return o;
+ return ST_OVER.track&&ST_OVER.track.readyState==='live'&&ST_OVER.an?ST_OVER:null;}
+/* bad: he was already talking when it began, so its first word may be cut */
+function earsRoll(bad){
+ var s=earsStream(), was=ST_EARS.cur; ST_EARS.cur=null;
+ if(s)try{
+  var R={r:new MediaRecorder(s.stream,{mimeType:earsMime(),audioBitsPerSecond:32000}),src:s,at:performance.now(),loudAt:0,loud:0,parts:[],wake:[],bad:!!bad,peek:null,peeks:0};
+  R.r.ondataavailable=function(ev){ if(ev.data&&ev.data.size)R.parts.push(ev.data); R.wake.splice(0).forEach(function(f){f();}); };
+  R.r.start(); ST_EARS.cur=R;
+ }catch(x){ST_EARS.cap=false;}
+ return was;}
+function earsStop(R){ if(R){R.wake=[]; R.r.ondataavailable=null; try{if(R.r.state!=='inactive')R.r.stop();}catch(x){}} }
+function earsDrop(){ var R=ST_EARS.cur; ST_EARS.cur=null; if(R&&R.peek)R.peek.ctl.abort(); earsStop(R);}
+/* what is in the clip belongs to a turn that is already filed, or to nobody */
+function earsCut(){
+ var R=ST_EARS.cur; if(!R)return;
+ earsRoll(R.loudAt&&performance.now()-R.loudAt<250); if(R.peek)R.peek.ctl.abort(); earsStop(R);}
+/* the sound so far, or all of it and the recorder closed */
+function earsBlob(R,end){
+ return new Promise(function(done){
+  var t=setTimeout(function(){done(null);},1500);
+  R.wake.push(function(){clearTimeout(t); done(new Blob(R.parts,{type:R.r.mimeType}));});
+  try{ if(end)R.r.stop(); else R.r.requestData(); }catch(x){clearTimeout(t); done(null);} });}
+/* resolves {ok, text, conf} and never rejects. The clip is not kept here
+   either: nothing holds it once it has been sent. */
+function earsSend(R,end){
+ var ms=Math.round(performance.now()-R.at), ctl=new AbortController();
+ var got=earsBlob(R,end).then(function(b){
+  if(!b||!b.size||ctl.signal.aborted)return {ok:false};
+  return authHear(b,ms,ctl.signal,EARS.give).then(function(r){
+   /* a server without the route, or with the ears off, or a day spent, is
+      not asked again this visit */
+   if(!r.ok&&[403,404,429,503].indexOf(r.status)>=0){ST_EARS.cap=false; earsWhy('off');}
+   var w=r.ok&&r.body&&Array.isArray(r.body.words)?r.body.words:[], c=null;
+   w.forEach(function(x){if(x&&typeof x.c==='number')c=c===null?x.c:Math.min(c,x.c);});
+   return {ok:!!(r.ok&&r.body&&typeof r.body.text==='string'),text:r.ok&&r.body?String(r.body.text||'').trim():'',conf:c};});
+ }).catch(function(){return {ok:false};});
+ return {got:got,ctl:ctl,at:performance.now()};}
+/* THE CLIP LEAVES WHILE HIS LAST WORD IS STILL SETTLING. A turn lands 650 ms
+   after his words stop changing (ST_EARLY_MS); the sound he made is all there
+   at 300. If he carries on, that answer is dropped. An Apple clip cannot be
+   read before it is closed, so there it leaves at the end. */
+function earsPeek(v){
+ clearTimeout(ST_EARS.peekT); v=String(v||'').trim(); if(!v)return;
+ ST_EARS.peekT=setTimeout(function(){
+  var R=ST_EARS.cur;
+  if(!R||R.bad||!earsLive()||ST_HUSH||String(ST_LIVE||'').trim()!==v||ST_EARLY_OPEN.test(v)||srcSafe(v)||performance.now()-R.at>EARS.max)return;
+  earsAhead(R);},EARS.peek);}
+function earsAhead(R){
+ if(R.peeks>=4||/mp4/.test(R.r.mimeType)||(R.peek&&R.loudAt<=R.peek.at))return;
+ if(R.peek)R.peek.ctl.abort();
+ R.peeks++; R.peek=earsSend(R,false);}
+/* the whole of this turn's sound, on its way: the one sent ahead when he made
+   no sound since */
+function earsTake(){
+ var R=earsRoll(false);
+ if(R.peek&&R.loudAt<=R.peek.at){earsStop(R); return R.peek;}
+ if(R.peek)R.peek.ctl.abort();
+ return earsSend(R,true);}
+
+/* ---------- the turn ---------- */
+function earsLive(){ return !!(ST_EARS.cap&&ST_LISTEN&&ST_WANT_LISTEN&&!STV.typed&&earsCan()&&ST_EARS.cur&&!(ST_REC instanceof earsShim));}
+/* A TURN THE BROWSER HAS ENDED, HELD A MOMENT FOR BETTER WORDS. True when it is
+   held. False and the caller files the browser's words at once, as before: a
+   line the safety door reads, a request the hub knows, an answer it is waiting
+   for, a sentence he has already carried on past, a clip whose start is cut. */
+function earsHold(v,o){
+ if(ST_EARS.pend)earsLand('');
+ clearTimeout(ST_EARS.peekT);
+ if(!earsLive())return false;
+ var R=ST_EARS.cur, now=performance.now(), t=String(v||'').trim(), no='';
+ if(srcSafe(t)||stSafe())no='safe';
+ else if(!srcMicHeard(t))no='door';
+ else if(HUB.armed||HUB.story||hubIntent(t,{running:hubRunning()}))no='hub';
+ else if(R.bad||now-R.at<EARS.peek)no='cut';
+ else if(now-R.at>EARS.max)no='long';
+ else if(o.more||(!o.early&&R.loudAt&&now-R.loudAt<200))no='more';
+ if(no){earsWhy(no); earsCut(); return false;}
+ var timing=srcTimingStart(o.endpoint); if(timing&&o.early)timing.early=1;
+ /* the acknowledgement is the first sound and never waits for the server */
+ var p=ST_EARS.pend={v:t,tail:'',timing:timing,nod:srcNodSay(t,timing),own:ST_OWN,sp:SRC_SPEECH_AT,sent:earsTake(),t:0};
+ SRC_SPEECH_AT=0;
+ p.t=setTimeout(function(){ if(ST_EARS.pend!==p)return; earsWhy('slow');
+  if(++ST_EARS.miss>=2){ST_EARS.miss=0; ST_EARS.until=Date.now()+EARS.off;}
+  earsLand('');},EARS.wait);
+ p.sent.got.then(function(r){ if(ST_EARS.pend!==p)return;
+  if(r.ok)ST_EARS.miss=0; else earsWhy('failed');
+  earsLand(r.ok?r.text:'',r.conf);});
+ return true;}
+function earsKey(s){ return normMap(String(s||'')).s.trim();}
+/* Words the browser settled on after the turn ended. The clip holds sound and
+   not a guess at it, so they are usually in it already. True when they are
+   dealt with here. */
+function earsTail(v){
+ var p=ST_EARS.pend, t=String(v||'').trim(); if(!t)return false;
+ if(srcSafe(t)){earsLand(''); return false;}
+ if(p){ if(srcMicHeard(t))p.tail+=(p.tail?' ':'')+t; earsCut(); return true;}
+ earsCut();
+ if(!ST_EARS.said||performance.now()-ST_EARS.saidAt>6000)return false;
+ var more=earsMore(ST_EARS.said,t); if(more===t)return false;
+ if(more&&srcMicHeard(more))srcTurnTail(more);
+ return true;}
+/* what of these late words the turn does not already end on */
+function earsMore(said,t){
+ var a=earsKey(said).split(' '), w=t.split(/\s+/), b=w.map(earsKey);
+ if((' '+a.slice(-b.length-2).join(' ')+' ').indexOf(' '+b.join(' ')+' ')>=0)return '';
+ for(var k=w.length-1;k>0;k--)if(a.slice(-k).join(' ')===b.slice(0,k).join(' '))return w.slice(k).join(' ');
+ return t;}
+/* THE TURN IS FILED, with the ears' words or, with none, the browser's. Half
+   the browser's words or fewer is a clip that lost its start, and words the
+   safety door reads in the browser's hearing are never traded for others. */
+function earsLand(text,conf){
+ var p=ST_EARS.pend; if(!p)return; ST_EARS.pend=null; clearTimeout(p.t); p.sent.ctl.abort();
+ /* another record was opened in that moment: his words are not theirs */
+ if(p.own!==ST_OWN)return;
+ var n=function(s){return earsKey(s).split(' ').filter(Boolean).length;}, both=(p.v+' '+p.tail).trim(), sp=SRC_SPEECH_AT;
+ SRC_SPEECH_AT=p.sp;
+ var ears=!!text&&!srcSafe(both)&&(n(p.v)<4||n(text)*2>n(p.v))&&srcMicHeard(text);
+ var v=ears?(text+' '+(p.tail?earsMore(text,p.tail):'')).trim():both;
+ ST_EARS.said=ears?v:''; ST_EARS.saidAt=performance.now(); earsWhy(ears?'ears':'browser');
+ SRC_MIC_CONF=ears&&typeof conf==='number'?conf:null;
+ var turn; try{turn=srcMicDoor(v);}finally{SRC_MIC_CONF=null; SRC_SPEECH_AT=sp;}
+ if(!turn){ if(SRC_TIMING.active===p.timing)SRC_TIMING.active=null; return;}
+ var hid=maskedRuns(ST_TEXT).length;
+ srcTimingMark('transcriptFinal',p.timing); srcTurnCommit(v,p.timing); srcNodAfter(p.nod); stRenderKeep(); stHidSay(hid);}
+
+/* ---------- the clock ---------- */
+/* started by a press of Talk, and ends itself when Talk ends */
+function earsListen(){
+ if(!earsCan())return;
+ if(ST_EARS.cap===null)earsAsk();
+ if(!ST_EARS.t){ST_EARS.last=performance.now(); ST_EARS.t=setInterval(earsTick,EARS.step);}}
+/* the sound since the last look, 20 ms at a time, so a look that comes late
+   does not take a knock for a word (stOverTick's own reason) */
+function earsLevels(s,ms){
+ var b=s.earsBuf||(s.earsBuf=new Float32Array(s.an.fftSize)), k=Math.round(s.ctx.sampleRate/50), n=Math.min(Math.max(1,Math.round(ms/20)),Math.floor(b.length/k)), out=[];
+ s.an.getFloatTimeDomainData(b);
+ for(;n>0;n--){for(var q=0,e=b.length-(n-1)*k,i=e-k;i<e;i++)q+=b[i]*b[i]; out.push(Math.sqrt(q/k));}
+ return out;}
+function earsTick(){
+ var e=ST_EARS, now=performance.now(), ms=now-e.last, line=ST_HUSH; e.last=now;
+ if(!ST_WANT_LISTEN){ earsLand(''); if(!(e.own&&e.own.busy)){earsDrop(); earsClose(); clearInterval(e.t); e.t=0;} return; }
+ var s=earsStream(), shim=e.own&&e.own.stream?e.own:null;
+ /* under a line he cannot talk over nobody is listening, and neither is this */
+ if(!s||!e.cap||!earsCan()||(shim?!shim.rec:line&&!ST_OVER.on)){earsDrop(); return;}
+ var R=e.cur;
+ if(!R||R.src!==s||R.r.state!=='recording'){earsDrop(); earsRoll(false); return;}
+ earsLevels(s,ms).forEach(function(lvl,i,a){
+  if(shim)overStep(shim.d,lvl,20,false,false);
+  if(lvl>(line?overBar(s.d):Math.max(OVER.min,s.d.floor*3))){R.loudAt=now-(a.length-1-i)*20; R.loud+=20;} });
+ if(shim)earsShimTick(shim,R,now);
+ if(e.cur!==R)return;
+ /* nothing in it: start again, the new one before the old one stops so no
+    sound falls between them */
+ if(!String(ST_LIVE||'').trim()&&now-R.at>(line?EARS.under:EARS.rest)&&now-R.loudAt>(line?300:3500)&&!(shim&&shim.begun)){earsRoll(false); earsStop(R);}}
+
+/* ---------- a browser with no recogniser ---------- */
+/* The same shape as the browser's own, so everything built on one (the hold
+   while CQ speaks, the restart, the refused microphone, the silent one) works
+   on this unchanged. Its words are only ever final. */
+function earsShim(){}
+earsShim.prototype={continuous:true,interimResults:false,lang:'en-US',onstart:null,onaudiostart:null,onsoundstart:null,onspeechstart:null,onspeechend:null,onresult:null,onerror:null,onend:null,
+ say:function(k,x){ if(typeof this[k]==='function')this[k](x||{}); },
+ start:function(){
+  var me=this; if(me.on)throw new Error('already started'); me.on=true; me.n=0;
+  earsOpen().then(function(o){ if(!me.on)return; o.rec=me; o.begun=false; o.track.enabled=true; me.say('onstart'); me.say('onaudiostart'); },
+   function(x){ if(!me.on)return; var c=x&&x.name; me.say('onerror',{error:c==='NotAllowedError'||c==='SecurityError'?'not-allowed':'audio-capture'}); me.end(); });},
+ end:function(){ var me=this,o=ST_EARS.own; if(!me.on)return; me.on=false; if(o&&o.rec===me){o.rec=null; o.begun=false; if(o.track)o.track.enabled=false;} setTimeout(function(){me.say('onend');},0);},
+ /* stop hands back what it heard, abort does not, the browser's own rule */
+ stop:function(){ var me=this,o=ST_EARS.own; if(o&&o.rec===me&&o.begun)earsShimTurn(o,function(){me.end();}); else me.end();},
+ abort:function(){ this.end(); earsDrop(); }};
+function earsOpen(){
+ var o=ST_EARS.own; if(o&&o.stream)return Promise.resolve(o); if(o)return o.p;
+ o=ST_EARS.own={stream:null,rec:null,begun:false,busy:0,fail:0,d:overNew()};
+ return o.p=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(s){
+  if(ST_EARS.own!==o){s.getTracks().forEach(function(t){t.stop();}); throw new Error('closed');}
+  var C=new AudioContext(), an=C.createAnalyser(); an.fftSize=16384; C.createMediaStreamSource(s).connect(an); if(C.state!=='running')C.resume().catch(function(){});
+  o.ctx=C; o.an=an; o.track=s.getAudioTracks()[0]; o.stream=s;
+  o.track.onended=function(){ var r=o.rec; earsClose(); if(r){r.say('onerror',{error:'audio-capture'}); r.end();} };
+  return o;}).catch(function(x){ if(ST_EARS.own===o)ST_EARS.own=null; throw x; });}
+function earsClose(){
+ var o=ST_EARS.own; ST_EARS.own=null; if(!o||!o.stream)return;
+ o.track.onended=null; o.stream.getTracks().forEach(function(t){t.stop();}); o.ctx.close().catch(function(){});}
+function earsShimTick(o,R,now){
+ if(!o.begun){ if(R.loud>=200){o.begun=true; o.rec.say('onspeechstart');} else if(R.loud&&now-R.loudAt>600)R.loud=0; return;}
+ if(now-R.loudAt<EARS.quiet&&now-R.at<EARS.max){ if(now-R.loudAt>=EARS.peek)earsAhead(R); return;}
+ o.rec.say('onspeechend'); earsShimTurn(o);}
+/* one failure is the silent microphone's, which speaks up if nothing more is
+   heard (stMicSilentArm); a second in a row is a service that cannot be
+   reached, said by the line the browser's own has for it, with the box */
+function earsShimTurn(o,then){
+ var me=o.rec, q=earsTake(); o.begun=false; o.busy++;
+ q.got.then(function(r){
+  o.busy--;
+  if(r.ok){ o.fail=0; if(r.text&&me.onresult){var one={0:{transcript:r.text,confidence:typeof r.conf==='number'?r.conf:0},isFinal:true,length:1}, rs={length:me.n+1}; rs[me.n]=one; me.say('onresult',{resultIndex:me.n++,results:rs});} }
+  else if(!then&&me===ST_REC){ ST_MIC_HEARD=false; if(++o.fail>=2||!ST_EARS.cap){o.fail=0; me.say('onerror',{error:'network'}); me.end(); return;} }
+  if(then)then(); });}
+
+try{window.__at&&window.__at('ui/ears.js');}catch(e){}
 /* ============================================================
    THE FIRST SOUND IS LOCAL, 18 December. His ruling: Source AI must feel
    near instant, "as instantaneous as" a chat assistant, and on his own
@@ -118516,13 +118843,17 @@ function qrSettleRun(runId,plan,dose,obs,profile){
     meter.qr.runs above is the spend's own receipt and stays what qrSettle
     checks a retry against; this is the history's, written only after the
     save landed and keyed on the same run id, so a retry that reaches here
-    writes nothing twice. Said when it fails, because the release did land. */
+    writes nothing twice. Said when it fails, because the release did land.
+    entry is the time of the story it came from, 24 December (CQ design S2),
+    set when the start was said (hubStarted, ui/hub.js) and null for any other.
+    halted said false for a run the person ended early, so CQ read a stopped
+    release back as a finished one. */
  var rq=function(v){return (typeof v==='number'&&isFinite(v))?v:null;};
  var said2=qrSaidSplit(plan,dose,obs.acknowledged);
  var rc=(typeof rcptWrite==='function')?rcptWrite(CURP,{id:runId, pid:CURP.id, t:new Date().toISOString(),
   origin:'quick', addr:queue.map(function(n){return n.i;}), lines:st.keys.length,
-  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:false,
-  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:null}):null;
+  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:obs.phase!=='complete',
+  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:RUN.storyT||null}):null;
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
  /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
@@ -118873,13 +119204,15 @@ function qpgGenerate(){
  qpgRun(box.value,(QPG.marks&&box.value===QPG.marksText)?QPG.marks:null,box);}
 /* THE PRESS, for any words: the box's own Generate, and the Journal's (j3Generate), which hands the bold words
    and the marks it read. box is the page's text box when there is one. */
-function qpgRun(raw,mkUse,box,total){
+/* pick, when CQ has already named the patterns (ui/hub.js): those addresses and
+   not another reading of the words */
+function qpgRun(raw,mkUse,box,total,pick){
  var tot=total||QPG.total;
  var t=qrPlain(raw,1200);
  if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
- var ids=qpgIds(t);
+ var ids=pick||qpgIds(t);
  if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'Nothing on this record is open to release yet.','fail'); return;}
  if(typeof sfx==='function')sfx('tap');
  if(typeof showOnly==='function'&&showOnly()){
@@ -121312,6 +121645,7 @@ function hubStaged(a){
  if(a.kind==='aff')return !!CURP&&CURP.id===a.pid&&!showOnly();
  /* and the item CQ named must still be there; a safety sentence ends it */
  if(a.kind==='del')return !!CURP&&CURP.id===a.pid&&!showOnly()&&hubDelAt(a.o)>=0&&!(typeof stSafe==='function'&&stSafe());
+ if(a.kind==='offer')return !!CURP&&CURP.id===a.pid&&!showOnly()&&!(typeof stSafe==='function'&&stSafe());
  if(a.kind==='count'||a.kind==='changed'||a.kind==='which')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
@@ -121336,25 +121670,30 @@ function hubStoryText(hint){
  var rx=new RegExp('\\b(?:'+words.map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('|')+')\\b','i');
  for(var i=0;i<rows.length;i++){
   var t=String(rows[i]||''); if(!t||!rx.test(t))continue;
-  if(qrFoundFromText(t).length)return t;}
+  /* on one line, because a talk of two turns holds a line break and qrPlain refuses one */
+  if(qrFoundFromText(t.replace(/\s+/g,' ').trim().slice(0,1200)).length)return t;}
  return qrFoundFromText(hint).length?hint:'';}
 /* THE QUICK RELEASE IS THE FIRST FLOW: what, how many lines, Start?, the run,
    the rest, what changed. Nothing opens before the number is known. */
 var HUB_SIZES='25, 50 or 100';
-function hubQuick(hint,audio,n){
+function hubQuick(hint,audio,n,pick){
  if(typeof QUICK_RELEASE_ENABLED!=='undefined'&&!QUICK_RELEASE_ENABLED)return 'Quick release is not available yet.';
  /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
     person has said yes to something that could not run */
  if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has changed.';
- var text=hint?hubStoryText(hint):'release';
+ var text=pick?ST_TEXT:hint?hubStoryText(hint):'release';
  if(!text)return 'Which story?';
+ /* the story these words are, before they are cut to what the release reads: a
+    talk of more than one turn holds line breaks, which qrPlain refuses, and a
+    refused text was read as no pattern named and took the heaviest instead */
+ var tie=hubTie(text,hint); text=text.replace(/\s+/g,' ').trim().slice(0,1200).trim();
  if(showOnly()){qpgRun(text,null,null); return 'This is a worked example. I can show you the screen, but nothing runs.';}
  var b=meterBudget(CURP);
  if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
- var ids=qpgIds(qrPlain(text,1200));
+ var ids=pick||qpgIds(qrPlain(text,1200));
  if(!ids.length)return Object.keys(relDayRead()).length?'Everything on your record was released today. Nothing has started.':'Nothing on your record is open to release yet.';
- var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio};
- var who=(hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+hubNames(ids);
+ var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
+ var who=(hint||pick?'':'You named nothing, so I took your heaviest. ')+'That\'s '+hubNames(ids);
  if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubStage(a,n,who);
  HUB.armed=a;
  if(n!==undefined)return who+'. I can run '+HUB_SIZES+' lines. Which one?';
@@ -121362,12 +121701,29 @@ function hubQuick(hint,audio,n){
 function hubStage(a,n,who){
  /* a ready screen already up is closed first, so the new size is the one on it */
  if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
- qpgRun(a.text,null,null,n);
+ qpgRun(a.text,null,null,n,a.ids);
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'That did not open. Nothing has changed.';
- HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,audio:a.audio};
- var line=(who||'That\'s '+hubNames(q.ids))+', up to '+n+' lines.';
+ HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,audio:a.audio,story:a.story,thr:a.thr};
+ var line=(who||'That\'s '+hubNames(q.ids))+', up to '+n+' lines.'+(a.story&&a.story.open?' I\'ll keep your story first.':'');
  return a.audio?'I\'ll read, you repeat. '+line+' Your own words stay on the screen. Start?':line+' Start?';}
+/* WHAT A RELEASE CAME FROM, 24 December (CQ design D5): the open talk, or the
+   saved entry its words were found in, and the open thread it is on. Nothing
+   when the words are neither, so a receipt never points at a story by guess. */
+function hubTie(text,hint){
+ var open=!!text&&text===ST_TEXT, es=(CURP.story&&CURP.story.entries)||[], w=hubWords(hint), e=null, thr='';
+ if(!open)es.forEach(function(x){if(x&&x.text===text)e=x;});
+ if(open&&SRC_THR.pin)thr={id:SRC_THR.pin.id,p:SRC_THR.pin.p};
+ else if(w.length)thrLive(CURP.id,Date.now()).forEach(function(r){
+  var has=hubWords(r.p); if(!thr&&w.every(function(x){return has.indexOf(x)>=0;}))thr={id:r.id,p:r.p};});
+ return {story:open?{open:true}:e?{t:e.t}:null, thr:thr};}
+/* RELEASE IT? (S1). Offered only when the yes could run, and answered as every
+   other question here is. A yes goes into the quick release at its own first
+   question, with the patterns CQ named and no others. */
+function hubOfferCan(ids){
+ var b=CURP&&!showOnly()&&QUICK_RELEASE_ENABLED&&meterBudget(CURP);
+ return !!(b&&b.allow&&b.left>0&&ids&&ids.length&&!(typeof RUN!=='undefined'&&RUN.open));}
+function hubOffer(row){HUB.armed={at:Date.now(),kind:'offer',pid:CURP.id,ids:row.ids,heard:row.heard}; hubCardPaint();}
 /* a number said while "How many lines?" or "Start?" is waiting */
 function hubCount(n,a){
  if(!a)return '';
@@ -121386,6 +121742,8 @@ function hubRunEnd(o){
  var job=rc?'I ran a quick release of '+hubNames(rc.addr,'led by')+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
+ /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
+ if(rc&&run.thr&&o.ph==='complete')thrClose(run.pid,run.thr,Date.now(),!showOnly());
  if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
  hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
@@ -121414,27 +121772,36 @@ function hubHeardChanged(v,a){
  var other=hubIntent(v,{running:true});
  if((other&&other.intent!=='changed')||hubNorm(v).split(' ').length>HUB_MAX_WORDS)return false;
  hubSay(hubWhatChanged(v,a)); hubCardPaint(); return true;}
-function hubBegin(){
+function hubBegin(a){
  if(showOnly())return 'This is a worked example, so nothing runs.';
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'Nothing is waiting to start.';
- return hubStarted();}
-function hubStarted(){
- if(!relNavClick('relqrgo'))return 'Begin is not ready. Nothing has started.';
- HUB.run={id:RUN.id,pid:CURP.id}; return 'Starting.';}
+ return hubStarted(a);}
+/* THE STORY IS KEPT BEFORE THE RUN, 24 December (CQ design S2), through the
+   Story's own commit, so there is an entry for the receipt to name. The question
+   said so. A save the browser refuses starts nothing. The press picks the run
+   again and clears its story (relPick), so the time goes on after it. */
+function hubStarted(a){
+ var st=a&&a.story, kept=false;
+ if(st&&st.open){
+  var r=stCommit(); if(!(r&&r.ok&&r.saved))return 'Your story didn\'t save, so nothing has started. Your words are still here.';
+  a.story=st={t:r.t}; kept=true;}
+ if(!relNavClick('relqrgo'))return (kept?'Your story is saved. ':'')+'Begin is not ready. Nothing has started.';
+ RUN.storyT=st?st.t:null; if(st&&STV.lastT===st.t)STV.lastOpen=false;
+ HUB.run={id:RUN.id,pid:CURP.id,thr:a&&a.thr||''}; return kept?'Your story is saved. Starting.':'Starting.';}
 /* THE AUDIOBOOK'S YES. Voice is a preference the person's own button writes
    (relAudioSet), so it is turned on here and only here, on the yes, and the
    release is then started by the same press every other yes uses. The mode is
    decided at that press and never after (qrGo), so a voice that did not come
    on is a refusal and not a silent text run. */
-function hubBeginAudio(){
+function hubBeginAudio(a){
  if(showOnly())return 'This is a worked example, so nothing runs.';
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'Nothing is waiting to start.';
  if(!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has started.';
  if(typeof relVoiceWanted==='function'&&!relVoiceWanted())relAudioSet('voice',true);
  if(!(typeof relVoiceOn==='function'&&relVoiceOn()))return 'Voice is down, so I can not read it aloud. Nothing has started.';
- return hubStarted();}
+ return hubStarted(a);}
 function hubAvatar(){
  var q=typeof avQueueAll==='function'?avQueueAll():[];
  if(!q.length)return 'The avatar has nothing queued to release yet.';
@@ -121539,6 +121906,21 @@ function hubWhen(iso,now){
    ran (engine/capture.js), so it is read and nothing is written. An undone
    receipt is left out by rcptOf. The words of the story are never in a
    receipt and are never said. */
+/* HOW IS IT NOW, 24 December (CQ design S4), for a later day's hello and never
+   for an ask. traceReturnCheck was built for this and no caller handed it a
+   receipt. This profile's newest finished release, and of its patterns the one
+   the person's own words have gone back to since, when there is one. No place in
+   the body is said. A release that came out of a loss is not brought up cold. */
+function hubFollow(o){
+ if(showOnly()||(typeof stSafe==='function'&&stSafe()))return null;
+ var now=Date.now(), rc=rcptOf(CURP.id,false).filter(function(r){return r&&r.t&&!r.undone&&!r.halted;}).sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t);})[0];
+ if(!rc||!thrBack(CURP.id,rc,now,{said:o&&o.said,day:relDayStamp(rc.t),today:relDayStamp(),off:srcThrOff()}))return null;
+ var e=rc.entry&&((CURP.story&&CURP.story.entries)||[]).filter(function(x){return x&&x.t===rc.entry;})[0];
+ if(e&&(srcSafe(e.text)||srcAngleLoss(e.text,parseStory(e.text).hits)))return null;
+ var back=traceReturnCheck(CURP,[rc],new Date(now).toISOString()), again=back.filter(function(x){return x.state==='came_back';});
+ var ids=(again.length?again:back).map(function(x){return x.addr;}); if(!ids.length)return null;
+ var nm=hubNames(ids.length>3?ids.slice(0,1):ids);
+ return {id:rc.id,nm:nm,say:'Last time you released '+nm+'. How is it now?'};}
 function hubReleases(){
  /* the facts are the person's own newest release and are read on a worked
     example too, because the notes are (srcPersonBriefNow); only the line
@@ -121719,7 +122101,7 @@ function hubTake(v){
   if(pk){hubSay(pk); hubCardPaint(); return true;}}
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
-  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning()}); if(!it){hubCardPaint(); return false;}
+  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),offered:kind0==='offer'}); if(!it){hubCardPaint(); return false;}
  var line='', kind='reading';
  try{
   if(kind0==='del'&&/^(?:confirm|decline|unclear)$/.test(it.intent)){
@@ -121777,7 +122159,8 @@ function hubBack(){
    words are plugged in by engine/hubintent.js; this is what answers each. */
 cqPlug({id:'release',job:{
  qr:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,false,it.n);},run:hubBegin},
- audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n);},run:hubBeginAudio}}});
+ audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n);},run:hubBeginAudio},
+ offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}}}});
 cqPlug({id:'avatar',read:{avatar:hubAvatar}});
 cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing}});
 cqPlug({id:'stack',read:{archetype:hubArchetype}});
@@ -121785,7 +122168,7 @@ cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
 cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
 cqPlug({id:'ritual',read:{ritual:hubRitual}});
-cqPlug({id:'receipts',read:{releases:hubReleases}});
+cqPlug({id:'receipts',read:{releases:hubReleases,follow:hubFollow}});
 cqPlug({id:'wisdom',read:{know:function(topic){
  var k=hubKnow(topic); return typeof k==='string'?k:{say:'From the wisdom school. '+k.card,kind:'define'};}}});
 cqPlug({id:'affirmation',job:{aff:{preview:hubAffirm,run:hubAffKeep,no:'Okay. Nothing saved.'}}});
@@ -121805,7 +122188,7 @@ function hubTypedBox(){
  var v=String(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  var k=HUB.armed&&HUB.armed.kind;
- if(k!=='which'&&!hubIntent(v,{staged:hubStaged(HUB.armed)&&k!=='del',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning()}))return false;
+ if(k!=='which'&&!hubIntent(v,{staged:hubStaged(HUB.armed)&&k!=='del',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
  if(!hubTry(v))return false;
  var ta=document.getElementById('sttext');
  if(ta){ta.value=''; if(typeof ta.oninput==='function')ta.oninput();} else ST_TEXT='';
@@ -138264,7 +138647,9 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
    if(ctl)try{ ctl.abort(); }catch(e){}
    end({ok:false, status:0, body:null, late:true}); },wait||AUTH_WAIT_MS);
   var h={};
-  if(body)h['Content-Type']='application/json';
+  /* a form (authHear) names its own type, with the boundary in it */
+  var form=typeof FormData!=='undefined'&&body instanceof FormData;
+  if(body&&!form)h['Content-Type']='application/json';
   if(token)h.Authorization='Bearer '+token;
   if(extraHeaders)Object.keys(extraHeaders).forEach(function(k){h[k]=extraHeaders[k];});
   var req;
@@ -138277,7 +138662,7 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
   /* credentials omit: the session is the bearer header and nothing else, so no
      cookie of any host's is ever sent along with it. */
   try{ req=fetch((base===undefined?AUTH_API:base)+path,{method:method, headers:h,
-   body:body?JSON.stringify(body):undefined, signal:ctl?ctl.signal:undefined,
+   body:form?body:body?JSON.stringify(body):undefined, signal:ctl?ctl.signal:undefined,
    cache:'no-store', credentials:'omit'}); }
   catch(e){ end({ok:false, status:0, body:null}); return; }
   /* the body is read as text and parsed here, because a Cloudflare error page
@@ -139164,6 +139549,19 @@ function authVoiceStream(text,style,voice,signal){
   return {ok:true,stream:r.body,close:close,format:pcm?'pcm':'mp3'};
  },function(){close();return {ok:false,status:0,cancelled:!!(signal&&signal.aborted)};});
 }
+/* WHAT HE SAYS TO CQ, TURNED INTO WORDS, 24 December (ui/ears.js; reboot-os
+   src/ears.js). One short clip to our own server, which has ElevenLabs hear it
+   and keeps nothing. A form and not JSON, so the sound is not a third larger as
+   text and a person not signed in pays for no preflight. Whether it is on is
+   the voice's own capability answer, one field in it. */
+function authHearReady(){
+ return authCall('GET','/v2/voice/capabilities',null,null,false,AUTH_API,undefined,1500).then(function(r){
+  return !!(r.ok&&r.body&&r.body.ears==='ready');});}
+function authHear(clip,ms,signal,wait){
+ var f=new FormData(), s=authSession(); f.append('ms',String(ms));
+ if(!s)f.append('device',authVoiceDevice());
+ f.append('audio',clip,'clip');
+ return authCall('POST','/v2/voice/hear',f,s?s.token:null,false,AUTH_API,undefined,wait,signal);}
 /* SOURCE AI'S WRITTEN REPLIES, Stage 7 of the Source AI Companion plan, the
    reboot-os Worker's GET /v1/talk and POST /v1/talk/reply (atuned/server/src/
    talk.js). The same shape as the voice above and for the same reason: the
@@ -140673,7 +141071,7 @@ function accPrivacy(){
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply, with your name taken out '
    +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
-   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. Feedback, dictation, the voice that reads '
+   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. While you talk with SeaQ, the sound of your voice goes through our server to ElevenLabs, which turns it into text. We do not keep it. Your browser\'s own speech service may hear it too. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row
@@ -140692,6 +141090,10 @@ function accPrivacy(){
  h+=accGroup('This device',
    accTog('Use my past entries to connect patterns','acpast',typeof srcPastOn==='function'&&srcPastOn(),'',null,
     'SeaQ may link what you say now to your earlier entries on this device. '+(SRC_TALK_MODEL_ENABLED?'On until you turn it off.':'Off until you turn it on.'))
+   /* CQ'S EARS, 24 December (ui/ears.js). Beside the other choice about
+      talking with SeaQ; on until turned off, the team's pick. */
+   +accTog('Let ElevenLabs hear you when you talk with SeaQ','acears',earsOn(),'',null,
+    'On: the sound of your voice goes to ElevenLabs, which turns it into text. We do not keep it. Off: only your browser hears you.')
    +accRow('Snapshots on file',snaps,{num:true})
    +accRow('Storage',STORE_BOUND?'writing':'blocked'),
    STORE_BOUND?'If a save fails, it tells you.'
@@ -140912,6 +141314,8 @@ function accWire(){
  var ci=$('acidcopy'); if(ci)ci.onclick=function(){ accIdCopy(); };
  var dz=$('acdelacc'); if(dz)dz.onclick=function(){ accAccountDelete(); };
  var sy=$('acsync'); if(sy)sy.onclick=function(){ accSyncPress(); };
+ var ae=$('acears'); if(ae)ae.onclick=function(){ var r=earsSet(!earsOn()); renderAccount();
+  if(!r||!r.ok)status('This browser would not save that. It holds until you close this page.','fail'); };
  var ap=$('acpast'); if(ap)ap.onclick=function(){ if(typeof srcPastSet!=='function')return; srcPastSet(!srcPastOn()); renderAccount(); };
  var gi=$('acgoiq'); if(gi)gi.onclick=function(){setTab(TAB.INTAKE);};
  var ob=$('acob'); if(ob)ob.onclick=function(){
@@ -154773,5 +155177,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012044522"></div>
+<div id="eof" hidden data-len="012072805"></div>
 </body></html>
