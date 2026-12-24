@@ -568,6 +568,13 @@ function srcGuessCut(line,brief,said){
  ((brief&&brief.parts)||[]).forEach(function(x){if(x.g==='guess')x.w.forEach(function(w){if(sure.indexOf(fold(w))<0)ws.push(fold(w));});});
  return (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).map(function(x){return x.trim();}).filter(function(x){
   return x&&(/\?$/.test(x)||!ws.some(function(w){return fold(x).indexOf(w)>=0;}));}).join(' ');}
+/* the guesses a reply asked about, by their own words, longest first. Pure. */
+function srcGuessAsked(line,brief){
+ var fold=function(t){return ' '+String(t==null?'':t).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim()+' ';};
+ var qs=(String(line==null?'':line).match(/[^.!?]+\?/g)||[]).map(fold), out=[];
+ ((brief&&brief.parts)||[]).forEach(function(x){if(x.g==='guess')x.w.forEach(function(w){
+  if(out.indexOf(w)<0&&qs.some(function(q){return q.indexOf(fold(w))>=0;}))out.push(w);});});
+ return out;}
 /* A NUMBER OR A DAY THE REPLY SAYS MUST BE IN THE BRIEF OR IN THE PERSON'S OWN
    WORDS, 22 December. A model told a person's CQ and last release will round,
    guess a weekday or invent a count; "You let go of shame on Tuesday" is true
