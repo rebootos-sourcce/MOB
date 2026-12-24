@@ -66,7 +66,7 @@ const MODEL = 'Sure, I have that right here for you.';
   let k0 = 0;
   const turn = async (t, w, r) => { const k = sent.length; wants = w; reply = r || MODEL; t = t || ODD[k0++ % ODD.length] + ' ' + k0;
     await p.evaluate(t => { SRC_CDRAFT = t; srcChatSend(); }, t);
-    for (let i = 0; i < 50 && sent.length === k; i++) await p.waitForTimeout(40);
+    for (let i = 0; i < 250 && sent.length === k; i++) await p.waitForTimeout(40);
     await p.waitForFunction(() => !SRC_MODEL.pending, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(60);
     return { went: sent.length > k, body: sent.length > k ? sent[sent.length - 1] : {}, shown: await p.evaluate(() => { const r = SRC_CHAT[SRC_CHAT.length - 1]; return r && r.w === 'src' ? r.q : ''; }),
       armed: await p.evaluate(() => HUB.armed && HUB.armed.kind), tab: await p.evaluate(() => S.tab) }; };
@@ -87,6 +87,12 @@ const MODEL = 'Sure, I have that right here for you.';
   const differ = (a, b) => { const out = []; const go = (x, y, at) => { if (JSON.stringify(x) === JSON.stringify(y)) return;
     if (x && y && typeof x === 'object' && typeof y === 'object') new Set(Object.keys(x).concat(Object.keys(y))).forEach(k => go(x[k], y[k], at + '/' + k)); else out.push(at + ' ' + String(JSON.stringify(x)).slice(0, 60) + ' to ' + String(JSON.stringify(y)).slice(0, 60)); };
     go(JSON.parse(a), JSON.parse(b), ''); return out.join(' ; '); };
+
+  /* a cold page answers its own first turns until the server's list of what it
+     can do has come back, so nothing is read until one reply has: on a loaded
+     machine the first check failed on that wait and on nothing CQ did */
+  for (let i = 0; i < 5 && !sent.length; i++) await turn(null, 'none');
+  await fresh();
 
   g('SENT · names only, and only to a server that reads them');
   const a = await turn(), names = a.body.abilities || [];
