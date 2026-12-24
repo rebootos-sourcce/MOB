@@ -9277,6 +9277,387 @@ return out;
 }
 ACH_EVIDENCE.state = function (p, id, now) { var k = id.slice(6); return achMarkLive(p, now).some(function (m) { return m.k === k; }); };
 ACH_EVIDENCE.pday = function (p, id, now) { return pracDays(p, now).indexOf(+id.slice(5)) >= 0; };
+var CQ_PLUGS = {};
+function cqPlug(card) {
+if (!card || !card.id)
+return card;
+var c = CQ_PLUGS[card.id] = CQ_PLUGS[card.id] || { id: card.id, asks: [], read: {}, job: {} };
+Object.keys(card).forEach(function (k) {
+if (k === 'asks')
+c.asks = c.asks.concat(card.asks);
+else if (k === 'read' || k === 'job')
+Object.keys(card[k]).forEach(function (n) { c[k][n] = card[k][n]; });
+else
+c[k] = card[k];
+});
+return c;
+}
+function cqMatch(t, raw, ctx) {
+for (var id in CQ_PLUGS)
+for (var i = 0, A = CQ_PLUGS[id].asks; i < A.length; i++) {
+var w = A[i].words, hit = typeof w === 'function' ? w(t, raw, ctx || {}) : w.some(function (r) { return r.test(t); }) ? { arg: '' } : null;
+if (hit === false)
+return null;
+if (hit)
+return Object.assign({ intent: A[i].name }, hit);
+}
+return null;
+}
+function cqAsk(name) {
+for (var id in CQ_PLUGS)
+for (var i = 0, A = CQ_PLUGS[id].asks; i < A.length; i++)
+if (A[i].name === name)
+return { card: CQ_PLUGS[id], ask: A[i] };
+return null;
+}
+var CQ_ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+var CQ_TENS = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+var CQ_NUMRX = '(?:\\d{1,4}|(?:(?:a|one|two|three) )?(?:hundred|thousand)|(?:' + CQ_TENS.join('|') + ')(?: (?:' + CQ_ONES.slice(1, 10).join('|') + '))?|(?:' + CQ_ONES.join('|') + '))';
+function cqValue(s) {
+if (/^\d+$/.test(s))
+return +s;
+var w = s.split(' '), last = w[w.length - 1];
+if (last === 'hundred' || last === 'thousand') {
+var m = w.length > 1 ? ({ a: 1, one: 1, two: 2, three: 3 })[w[0]] : 1;
+return m * (last === 'hundred' ? 100 : 1000);
+}
+var t = CQ_TENS.indexOf(w[0]);
+if (t >= 0)
+return (t + 2) * 10 + (w[1] ? CQ_ONES.indexOf(w[1]) : 0);
+return CQ_ONES.indexOf(s);
+}
+var CQ_COUNT = new RegExp('^(?:(?:make it|do|go with|i will take|i\'ll take|i want|how about|maybe)\\s+)?(' + CQ_NUMRX + ')(?:\\s+(?:lines?|patterns?|of them|of those))?(?:\\s+(?:please|now|then))?$');
+function cqCount(t) { var m = CQ_COUNT.exec(String(t || '')); return m ? cqValue(m[1]) : null; }
+var CQ_TAIL = new RegExp('^(.*?)(?:^|\\s+)(?:(?:with|for|at|of)\\s+)?(' + CQ_NUMRX + ')(\\s+(?:lines?|patterns?))?(?:\\s+(?:please|now|today))?$');
+function cqSplitCount(rest) {
+var m = CQ_TAIL.exec(String(rest || ''));
+if (!m || (!m[3] && !/^\d+$/.test(m[2]) && cqValue(m[2]) < 20))
+return { rest: rest, n: null };
+return { rest: m[1].trim(), n: cqValue(m[2]) };
+}
+var HUB_MAX_WORDS = 16;
+var HUB_FILLER = /^(?:hey|ok|okay|so|um|uh|well|and|then|now|please|cq|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
+var HUB_SURFACE = { body: 'body', 'body map': 'body', field: 'field', compass: 'compass', ritual: 'ritual', rituals: 'ritual',
+practice: 'ritual', practices: 'ritual', avatar: 'avatar', summary: 'summary', story: 'story', dashboard: 'story', home: 'story',
+imprint: 'imprints', imprints: 'imprints', masks: 'masks' };
+function hubNorm(text) {
+var t = String(text == null ? '' : text).toLowerCase().replace(/[\u2018\u2019]/g, "'")
+.replace(/\b(what|how|who|where|that|there|it|let)'s\b/g, function (m, w) { return w === 'let' ? 'let us' : w + ' is'; })
+.replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+var again = true;
+while (again) {
+again = false;
+var m = HUB_FILLER.exec(t);
+if (m) {
+t = t.slice(m[0].length);
+again = true;
+}
+}
+return t;
+}
+var HUB_YES = /^(?:yes|yeah|yep|yup|sure|ok|okay|ready|i am ready|i'm ready|im ready|go|begin|start|go ahead|do it|start it|begin it|go on)(?: (?:please|now|begin|start|go|do it|ready))?$/;
+var HUB_NO = /^(?:no|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
+var HUB_QR1 = /^(?:(?:do|run|start|begin|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?quick release\b\s*(.*)$/;
+var HUB_QR2 = /^(?:do|run|start|begin|open|make|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;
+var HUB_QR_NOT = /^(?:is|was|isn't|doesn't|does|did|won't|keeps|has|had|didn't|never|always|broke|broken)\b/;
+var HUB_AVATAR = /^(?:how is|how are|what is|tell me about|check on|check in on|update me on|give me an update on|where is|status of)\s+my avatar(?:\s+(?:doing|going|today|now|right now|at))*$/;
+var HUB_HEAVY = [
+/^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top)(?:\s+(?:thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
+/^(?:what is|which is)\s+(?:weighing|sitting|pressing|heaviest)(?:\s+(?:on me|in me|on|for me))?(?:\s+(?:the )?(?:most|heaviest|hardest))?(?:\s+(?:right now|now|today))?$/,
+/^(?:what is|which is)\s+(?:carrying|holding)\s+the\s+most(?:\s+charge)?(?:\s+(?:right now|now|today|in me))?$/,
+/^(?:what is|which is)\s+(?:my\s+)?(?:most|heaviest)\s+(?:charged|loaded|weight|load)(?:\s+(?:thing|one|pattern|address))?$/
+];
+var HUB_CHANGED = [
+/^(?:what|anything)\s+(?:has\s+|have\s+)?(?:changed|moved|shifted|is new|is different|is going on)(?:\s+(?:for me|with me|in me|on me))?(?:\s+(?:this|over the|in the|the|since)\s+(?:past\s+|last\s+)?(?:week|few days|days|month|lately))?$/,
+/^(?:what is|anything)\s+new(?:\s+(?:this|over the|in the|the)\s+(?:past\s+)?(?:week|few days|days|month))?$/,
+/^(?:how was|how is|how has)\s+(?:my|the)\s+(?:week|month|few days)(?:\s+(?:been|gone|going))?$/,
+/^(?:catch me up|bring me up to date|update me|give me an update|what did i miss|what have i missed)(?:\s+(?:on this week|this week|on the week))?$/
+];
+var HUB_SHOW = /^(?:show|take|bring up|bring|open|go to|pull up|switch to|jump to|let me see|can i see|i want to see|see)(?:\s+me)?(?:\s+to)?\s+(?:the |my )?(body map|body|field|compass|rituals?|practices?|avatar|summary|story|dashboard|home|imprints?|masks)(?:\s+(?:page|tab|screen|view))?$/;
+var HUB_RITUAL = [
+/^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
+/^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
+/^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/
+];
+var HUB_REL = [
+/^(?:what are|what is|which are|show me|tell me|tell me about|read me|read out|list|name|give me|say)\s+(?:my |the )?(?:last |latest |recent |most recent |past |previous )?(?:one |two |few |couple of )?releases?(?:\s+(?:so far|lately|recently|this week|today|again|please))?$/,
+/^(?:my|the)\s+(?:last |latest |recent |most recent )?releases?$/,
+/^(?:what|which)\s+(?:have i|did i|have we)\s+(?:released|let go of|let go|put down|dropped)(?:\s+(?:so far|lately|recently|this week|today|before))?$/,
+/^(?:how are|how is)\s+my\s+releases?(?:\s+(?:going|doing|been))?$/,
+/^(?:what|anything)\s+(?:did i|have i)\s+(?:release|let go)(?:\s+(?:of\s+)?(?:lately|recently|today|this week|last))?$/,
+/^when\s+(?:was|is)\s+my\s+(?:last|latest|most recent)\s+release$/,
+/^(?:tell me|show me|read me)\s+what\s+i\s+(?:released|let go of|have let go of|have released)(?:\s+(?:lately|recently|so far))?$/
+];
+var HUB_KBW = '(?:the |my )?(?:knowledge base|knowledge|wisdom school|wisdom)';
+var HUB_KNOW = [
+new RegExp('^(?:tell|give|show|read|teach|share)(?:\\s+me)?\\s+(?:something|a thing|one thing|a card|a law|a lesson|a fact|an idea|one)\\s+(?:from|out of|in|off)\\s+' + HUB_KBW + '(?:\\s+(?:about|on)\\s+(.+))?$'),
+new RegExp('^(?:tell|give|show|read|teach)\\s+me\\s+(?:something|a thing|a card|a law|one thing)\\s+(?:about|on)\\s+(.+?)\\s+from\\s+' + HUB_KBW + '$'),
+new RegExp('^(?:what does|what do)\\s+' + HUB_KBW + '\\s+(?:say|have|teach)(?:\\s+(?:about|on)\\s+(.+))?$'),
+/^(?:teach me|educate me)(?:\s+something)?(?:\s+(?:about|on)\s+(.+))?$/,
+/^(?:give me|pull|draw|pick|open)\s+(?:me\s+)?(?:a|one)\s+(?:wisdom|knowledge|wisdom school|knowledge base)\s+(?:card|lesson|law)()$/
+];
+var HUB_AFF = [
+/^(?:(?:create|make|write|give|compose|get|build|do|start)\s+(?:me\s+)?)?(?:a\s+|an\s+|one\s+|another\s+)?(?:new\s+|fresh\s+|another\s+|more\s+)?affirmations?\b\s*(.*)$/,
+/^(?:i need|i want|i would like)\s+(?:a|an|one)\s+(?:new\s+)?affirmation\b\s*(.*)$/
+];
+var HUB_AFF_NOT = /^(?:is|are|was|were|isn't|aren't|doesn't|don't|does|did|do|won't|keep|keeps|feel|feels|sound|sounds|never|always|broke|broken|suck|sucks)\b/;
+var HUB_AB = [
+/^(?:(?:do|run|start|begin|play|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?(?:audiobook|audio book)(?:\s+release)?\b\s*(.*)$/,
+/^(?:read|play|say)\s+(?:me\s+)?(?:a |my |the )?(?:quick )?releases?\s+(?:aloud|out loud|to me)\b\s*(.*)$/,
+/^(?:(?:do|run|start|begin|use|switch to|turn on|go to|give me|make)\s+(?:me\s+)?(?:the\s+|an\s+|a\s+)?)?audio\s+(?:mode|release)\b\s*(.*)$/,
+/^(?:do|run|start|make|give me|get me)\s+(?:me\s+)?(?:a |the |my )?(?:quick )?release\s+(?:as an audiobook|as an audio book|in audio(?: mode)?|with audio|with the voice|out loud|aloud)\b\s*(.*)$/
+];
+var HUB_STORY = [
+/^(?:let me|can i|could i|may i)\s+tell you\s+(?:a story|something|about something|about my day|what happened|a thing|about it)$/,
+/^tell you\s+(?:a story|something|what happened|about my day|about it)$/,
+/^(?:i have|i got|i've got|ive got)\s+(?:a story|something to tell you|something to say|something to share|something on my mind)(?:\s+for you)?$/,
+/^(?:can|could|may) i\s+(?:talk|vent|share|talk to you|vent to you|share something|talk to someone)$/,
+/^(?:story time|here is a story|here is something)$/
+];
+var HUB_STORYEND = /^(?:stop|that is all|that is it|that is everything|i am done|i'm done|im done|i am finished|i'm finished|done|finished|all done|end|enough|that will do|that is enough|stop talking|stop the story|end the story|i am done talking|i'm done talking|i am through)(?: (?:now|talking|here|for now|please|there))?$/;
+var HUB_THREAD = [
+/^(?:what|where)\s+(?:were|was)\s+(?:we|i)\s+(?:on|at|up to|talking about|doing)(?:\s+(?:last time|before|yesterday|the other day|again))?$/,
+/^where\s+(?:did|do)\s+we\s+(?:leave off|leave it|stop|get to|finish)(?:\s+(?:last time|before|yesterday))?$/,
+/^(?:what|which)\s+(?:did we|have we|is|are)\s+(?:leave\s+)?open$/,
+/^where\s+(?:were|are)\s+we$/,
+/^(?:pick up|take me back to|go back to)\s+where\s+we\s+(?:left off|were|stopped)$/
+];
+var HUB_HELP = /^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
+var HUB_TOUR = [
+/^(?:show|take)(?: me)? (?:around|on a tour|through)(?: the (?:app|software|place|page|screen))?$/,
+/^(?:give me|take|do|start|begin|run|replay|play|show me|show|open|redo|restart|see|watch|run through)(?: me)?(?: on)? (?:a |the |that |this )?(?:tour|tutorial|walkthrough|walk through|intro)(?: again)?$/,
+/^(?:the )?(?:tour|tutorial|walkthrough|intro)(?: again| please)?$/,
+/^(?:help|how does this work|how does it work|where do i start|how do i start)$/
+];
+var HUB_MORE = /^(?:more|more please|tell me more|what else|what else can you do|what else can i say|anything else|what more|go on|keep going)$/;
+var HUB_BACK = /^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
+var HUB_WHERE = /^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me\s+)?where is (?:my|the) avatar)(?:\s+(?:at|now))?$/;
+var HUB_CHALS = /^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
+var HUB_RELAT = /^(?:(?:tell me|show me|what|which)\b[a-z ']*?\breleases?\b[a-z ']*?\bavatar(?:'s)?\s+(root|sacral|solar|heart|throat|third eye|crown)\b[a-z ']*)$/;
+var HUB_SECOND = /\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what is|what are|which)\b/;
+function hubTheme(s) {
+return s.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/, '').replace(/\s+(?:please|now|today)$/, '').trim();
+}
+function hubFirst(list, t) { for (var i = 0, m; i < list.length; i++) {
+m = list[i].exec(t);
+if (m)
+return m;
+} return null; }
+function hubAskAudio(t) {
+var m = hubFirst(HUB_AB, t);
+if (!m)
+return null;
+var ab = String(m[1] || '').trim();
+if (HUB_QR_NOT.test(ab))
+return false;
+var ac = cqSplitCount(hubTheme(ab)), ao = { arg: ac.rest };
+if (ac.n !== null)
+ao.n = ac.n;
+return ao;
+}
+function hubAskQr(t) {
+var m = HUB_QR1.exec(t) || HUB_QR2.exec(t);
+if (!m)
+return null;
+var rest = String(m[1] || '').trim(), then = null, sm = HUB_SECOND.exec(rest);
+if (HUB_QR_NOT.test(rest))
+return false;
+if (sm) {
+var second = hubIntent(rest.slice(sm.index).replace(/^(?:and|then)\s+/, '')), sa = second && cqAsk(second.intent);
+if (sa && sa.ask.also) {
+then = second;
+rest = rest.slice(0, sm.index).trim();
+}
+}
+rest = rest.replace(/(?:^|\s+)please$/, '').replace(/^for (?:me|us)\b\s*/, '').replace(/\s+for (?:me|us)$/, '');
+var c = cqSplitCount(rest), out = { arg: hubTheme(c.rest) };
+if (c.n !== null)
+out.n = c.n;
+if (then)
+out.then = then;
+return out;
+}
+function hubAskAff(t) {
+var m = hubFirst(HUB_AFF, t);
+if (!m)
+return null;
+var th = String(m[1] || '').trim();
+if (HUB_AFF_NOT.test(th))
+return false;
+return { arg: th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/, '').replace(/^(?:my|the)\s+/, '').replace(/\s+(?:please|now|today)$/, '').trim() };
+}
+cqPlug({ id: 'delete', asks: [{ name: 'del', kind: 'job', words: function (t, raw) { var d = hubDel(t, raw); return d && { arg: d.arg }; } }] });
+cqPlug({ id: 'release', asks: [{ name: 'audio', kind: 'job', words: hubAskAudio }, { name: 'qr', kind: 'job', words: hubAskQr }] });
+cqPlug({ id: 'avatar', asks: [
+{ name: 'challenges', kind: 'read', also: true, words: [HUB_CHALS] },
+{ name: 'relat', kind: 'read', also: true, words: function (t) { var m = HUB_RELAT.exec(t); return m && { arg: m[1] }; } },
+{ name: 'avatar', kind: 'read', also: true, words: [HUB_AVATAR, HUB_WHERE] }
+] });
+cqPlug({ id: 'record', asks: [{ name: 'heaviest', kind: 'read', also: true, words: HUB_HEAVY }, { name: 'changed', kind: 'read', also: true, words: HUB_CHANGED }] });
+cqPlug({ id: 'pages', asks: [
+{ name: 'show', kind: 'read', words: function (t) { var m = HUB_SHOW.exec(t); return m && { arg: HUB_SURFACE[m[1]] || '' }; } },
+{ name: 'back', kind: 'read', words: [HUB_BACK] }
+] });
+cqPlug({ id: 'cq', asks: [
+{ name: 'more', kind: 'read', words: function (t, raw, ctx) { return ctx.helped && HUB_MORE.test(t) ? { arg: '' } : null; } },
+{ name: 'help', kind: 'read', words: [HUB_HELP] }, { name: 'tour', kind: 'read', words: HUB_TOUR }, { name: 'thread', kind: 'read', words: HUB_THREAD }
+] });
+cqPlug({ id: 'ritual', asks: [{ name: 'ritual', kind: 'read', words: HUB_RITUAL }] });
+cqPlug({ id: 'receipts', asks: [{ name: 'releases', kind: 'read', also: true, words: HUB_REL }] });
+cqPlug({ id: 'wisdom', asks: [{ name: 'know', kind: 'read', words: function (t) {
+var m = hubFirst(HUB_KNOW, t);
+return m && { arg: String(m[1] || '').replace(/^(?:the |my |a |an )/, '').trim() };
+} }] });
+cqPlug({ id: 'affirmation', asks: [{ name: 'aff', kind: 'job', words: hubAskAff }] });
+cqPlug({ id: 'story', asks: [{ name: 'story', kind: 'read', words: HUB_STORY }] });
+function hubIntent(text, ctx) {
+ctx = ctx || {};
+var t = hubNorm(text);
+if (!t)
+return null;
+if (t.split(' ').length > HUB_MAX_WORDS)
+return null;
+if (ctx.story)
+return HUB_STORYEND.test(t) ? { intent: 'storyend', arg: '' } : null;
+if (ctx.deleting) {
+var da = hubDelAnswer(t);
+if (da)
+return { intent: da, arg: '' };
+}
+if (ctx.gone) {
+var db = hubDelBack(t, text);
+if (db)
+return db;
+}
+if (ctx.staged || ctx.counting) {
+var k = cqCount(t);
+if (k !== null)
+return { intent: 'count', arg: k };
+}
+if (ctx.counting) {
+if (HUB_YES.test(t))
+return { intent: 'confirm', arg: '' };
+if (HUB_NO.test(t))
+return { intent: 'decline', arg: '' };
+}
+if (ctx.staged) {
+if (HUB_YES.test(t))
+return { intent: 'confirm', arg: '' };
+if (HUB_NO.test(t))
+return { intent: 'decline', arg: '' };
+}
+return cqMatch(t, text, ctx);
+}
+var HUB_STOP = /^(?:the|a|an|my|that|this|thing|things|story|stories|one|issue|stuff|situation|whole|with|and|about|on|of|it|me|i|from|at|in|to|is|was|there|thing)$/;
+function hubWords(hint) {
+return String(hint || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/)
+.filter(function (w) { return w.length > 1 && !HUB_STOP.test(w); });
+}
+var HUBD_VERB = /^(?:delete|erase|remove|trash|bin)\s+(.+)$/;
+var HUBD_WISH = /\bi(?:'d| would)?\s+(?:just\s+|really\s+)?(?:want|need|like|wish)\b/;
+var HUBD_OUT = /\b(?:her story|his story|their story|your story|our story|life|head|mind|memory|memories|brain|phone|computer|laptop|instagram|insta|facebook|snapchat|whatsapp|twitter|tiktok|feed|blog|website|online|news|book|said|says|told me|asked|texted|posted|because|but|or|if|until|unless)\b/;
+var HUBD_DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+var HUBD_TIME = "(?:this morning|this afternoon|this evening|tonight|today|last night|yesterday|last week|(?:last )?(?:" + HUBD_DAYS.join('|') + "))(?:'s)?";
+var HUBD_ACCOUNT = /^(?:(?:my|the|this)\s+)?(?:(?:whole|entire)\s+)?(?:atuned\s+)?(?:account|profile|record|data)$/;
+var HUBD_ALL = /^(?:everything|it all|all of it|all of this|all|all (?:of )?my (?:data|stuff|things)|everything (?:i have|i've|you have|you know)(?: .*)?)$/;
+var HUBD_CANT = 'affirmation|release|receipt|imprint|avatar|answer|challenge|goal|bookmark|pattern|reading|conversation|chat';
+function hubDelHint(s) {
+var t = ' ' + String(s || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ', out = { when: '', pick: '', words: [] };
+var m = new RegExp('\\s(?:from |on )?(' + HUBD_TIME + ')(?=\\s)').exec(t);
+if (m) {
+out.when = m[1].replace(/'s$/, '').replace(/^last (?=\w+day$)/, '');
+t = t.replace(m[0], ' ');
+if (/^(?:this|tonight)/.test(out.when))
+out.when = 'today';
+}
+m = /\s(most recent|last|latest|newest|oldest|first)(?=\s)/.exec(t);
+if (m) {
+out.pick = /first|oldest/.test(m[1]) ? 'first' : 'last';
+t = t.replace(m[0], ' ');
+}
+out.words = hubWords(t).filter(function (w) { return !/^(?:saved|called|named|journal|entry|entries|ritual|rituals|practice|practices|when|where|how|her|his|him|he|she|they|we|us|our|for|please)$/.test(w); });
+return out;
+}
+function hubDel(t, raw) {
+var m = HUBD_VERB.exec(t), wish = HUBD_WISH.test(String(raw || '').toLowerCase().replace(/[\u2018\u2019]/g, "'"));
+var mk = function (kind, hint, soft) { return { intent: 'del', arg: { kind: kind, hint: hint || hubDelHint(''), soft: !!soft } }; };
+if (!m) {
+m = /^take\s+(.+?)\s+(?:off|out of)\s+my\s+(?:rituals?|practices?)$/.exec(t);
+return m && !wish && !HUBD_OUT.test(m[1]) ? mk('ritual', hubDelHint(m[1])) : null;
+}
+var o = m[1].replace(/\s+(?:for me|please|now)$/, '').replace(/\s+(?:for me|please|now)$/, '').trim();
+if (HUBD_ACCOUNT.test(o) && (!wish || /^my /.test(o)))
+return mk('place');
+if (HUBD_ALL.test(o))
+return wish ? null : mk('place');
+if (/^(?:it|that|this|that one|this one|the last one|something)$/.test(o))
+return wish ? null : mk('');
+if (HUBD_OUT.test(o))
+return null;
+m = /^(.+?)\s+from\s+(?:my\s+)?(saved|rituals?|practices?)$/.exec(o);
+if (m && !/\b(?:story|stories|entry|entries)\b/.test(m[1]))
+return mk(m[2] === 'saved' ? 'saved' : 'ritual', hubDelHint(m[1]), wish);
+m = new RegExp("^((?:[a-z0-9']+\\s+){0,5}?)(journal entry|journal entries|story|stories|entry|entries|rituals?|practices?|(?:" + HUBD_CANT + ")s?)(?:\\s+(.+))?$").exec(o);
+if (!m)
+return null;
+var pre = m[1].trim(), noun = m[2], post = String(m[3] || '').trim();
+var soft = wish && !/^my\b/.test(pre);
+if (new RegExp('^(?:' + HUBD_CANT + ')s?$').test(noun)) {
+if (wish && !/^affirmation/.test(noun))
+return null;
+if (post && !/^(?:about|for|from|on|called|i kept|i made)\b/.test(post))
+return null;
+return { intent: 'del', arg: { kind: 'cant', noun: noun, hint: hubDelHint(''), soft: false } };
+}
+var kind = /^(?:ritual|practice)/.test(noun) ? 'ritual' : 'story';
+if (/(?:stories|entries|rituals|practices)$/.test(noun))
+return post && !/^(?:about|from|on)\b/.test(post) ? null : mk('many', hubDelHint(''), soft);
+var about = '', when = '';
+if (post) {
+if (new RegExp('^(?:from |on )?' + HUBD_TIME + '$').test(post))
+when = post;
+else if (/^i (?:just )?(?:told|saved|kept|wrote|recorded)(?: you)?$/.test(post))
+when = '';
+else if ((m = /^(?:about|with|called|named|where|for)\s+(.+)$/.exec(post)))
+about = m[1];
+else
+return null;
+}
+if (/\b(?:and|then)\s+(?:move|start|begin|never|forget|leave|go|be|live)\b/.test(about))
+return null;
+var h = hubDelHint(pre), a = hubDelHint(when);
+if (about) {
+var tm = new RegExp('^(.*?)\\s*(?:from|on) (' + HUBD_TIME + ')$').exec(about);
+if (tm) {
+a = hubDelHint(tm[2]);
+about = tm[1];
+}
+h.words = h.words.concat(hubDelHint(about.replace(/\b(?:first|last|latest|newest|oldest)\b/g, '')).words);
+if (!h.words.length && !a.when && !h.when && !h.pick)
+h.none = true;
+}
+if (a.when)
+h.when = a.when;
+return mk(kind === 'ritual' && /\bsaved\b/.test(pre) ? 'saved' : kind, h, soft);
+}
+var HUBD_YES = /^(?:yes|yeah|yep|yup)(?: (?:please|yes|do it|delete it|delete that|delete it please|go ahead|i am sure|i'm sure))?$/;
+var HUBD_NO = /^(?:no|nope|nah|cancel|stop|wait|don't|do not|dont|never mind|nevermind|not|keep it|leave it)\b/;
+var HUBD_VAGUE = /^(?:yes|yeah|yep|yup|ok|okay|sure|fine|maybe|mm+|mhm|hm+|uh huh|uh|um|ah|i guess|i think|i suppose|i don't know|i do not know|probably|alright|all right|right|go|start|begin|ready|i am ready|do it|delete it|delete that|whatever)\b/;
+function hubDelAnswer(t) {
+if (HUBD_YES.test(t))
+return 'confirm';
+if (t.split(' ').length > 6)
+return '';
+return HUBD_NO.test(t) ? 'decline' : HUBD_VAGUE.test(t) ? 'unclear' : '';
+}
+var HUBD_BACK = [/^(?:put|bring)\s+(?:it|that|this|my story|the story|that story|my ritual|the ritual|that ritual)\s+back(?:\s+(?:please|in|now|again))?$/,
+/^(?:put|bring)\s+back\s+(?:it|that|(?:my|the|that)\s+(?:story|ritual))(?:\s+please)?$/,
+/^(?:undo|undelete|restore)(?:\s+(?:it|that|the delete|(?:my|the|that)\s+(?:story|ritual)))?(?:\s+please)?$/];
+function hubDelBack(t, raw) {
+if (HUBD_WISH.test(String(raw || '').toLowerCase()))
+return null;
+return HUBD_BACK.some(function (r) { return r.test(t); }) ? { intent: 'putback', arg: /\bstory\b/.test(t) ? 'story' : /\britual\b/.test(t) ? 'ritual' : '' } : null;
+}
 const SI_SELFQ = {
 Truth: { st: "When I describe what happened, the words match what my body actually registered, even when a softer version would land easier." },
 Transparency: { st: "People close to me can see my real reasons for doing things. I'm not running a version of events for an audience." },

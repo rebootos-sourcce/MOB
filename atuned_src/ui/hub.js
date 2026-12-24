@@ -1,8 +1,8 @@
 /* ============================================================
    THE HUB, 22 December. CQ on the Story dashboard runs the product, and CQ
    never acts by itself: engine/hubintent.js says what a person's words ask
-   for from a fixed list, this file runs the one action that intent names
-   with the app's own functions, and CQ speaks a short canned line about
+   for from a fixed list of cards (engine/cqplug.js), this file runs the one
+   action that card names with the app's own functions, and CQ speaks a short canned line about
    what happened. No model is asked, so the answer is as fast as the
    matcher, which is the point (the model alone was 1.7 to 2.0 seconds).
 
@@ -375,7 +375,7 @@ function hubAffirm(theme){
  var row={b:l.b,core:l.core,tail:l.tail||'',src:null,composed:true};
  if(!affKeptOk(row))return 'I can not make one from that. Nothing has changed.';
  HUB.armed={at:Date.now(),key:l.plain,kind:'aff',pid:CURP.id,row:row};
- return {line:l.plain+' Keep this?',kind:'card'};}
+ return {say:l.plain+' Keep this?',kind:'card'};}
 /* THE YES. Read the kept set, add the one line, write the whole set. A line
    already kept is said so and written twice by nobody. */
 function hubAffKeep(a){
@@ -430,11 +430,11 @@ function hubRelHeard(text,conf){
  HUB.ask=text; hubAnswer(it.intent,armed);
  return true;}
 function hubAnswer(intent,armed){
- var k=armed&&armed.kind, line;
+ var k=armed&&armed.kind, jb=cqJob(k), line;
  if(intent==='confirm'&&k==='count'){armed.at=Date.now(); HUB.armed=armed; line='How many lines: '+HUB_SIZES+'?';}
- else if(intent==='confirm')line=k==='audio'?hubBeginAudio():k==='aff'?hubAffKeep(armed):k==='story'?hubStoryKeep():k==='del'?hubDelRun(armed):hubBegin();
+ else if(intent==='confirm')line=(jb||cqJob('qr')).run(armed);
  else{
-  line=k==='del'?'Okay. Nothing was deleted.':(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
+  line=jb&&jb.no||'Okay. Nothing has started.';
   /* LEFT MID RELEASE IS A THREAD, 22 December (engine/threads.js): a person
      who named what they wanted to release ("the boss thing") and then said no
      has told CQ where they are. The phrase is theirs, with "my" turned to
@@ -492,32 +492,12 @@ function hubTake(v){
     else{armed.again=true; HUB.armed=armed; line='Nothing is deleted yet. Is that a yes or a no?';}
     hubSay(line); hubCardPaint(); return true;}}
   if(it.intent==='confirm'||it.intent==='decline'){hubAnswer(it.intent,armed); return true;}
-  else if(it.intent==='del')line=hubDelStart(it.arg);
-  else if(it.intent==='putback')line=hubDelPutBack(it.arg);
-  else if(it.intent==='qr'){
-   line=hubQuick(it.arg,false,it.n);
-   /* two asks: the question is answered first, then the job */
-   if(it.then){var t2=it.then, l2=t2.intent==='avatar'?hubAvatar():t2.intent==='challenges'?cqCard('avatar').read.challenges().say
-     :t2.intent==='relat'?cqCard('avatar').read.release(t2.arg).say:t2.intent==='heaviest'?hubHeaviest():t2.intent==='changed'?hubChanged():hubReleases();
-    line=l2+' '+line;}}
-  else if(it.intent==='audio')line=hubQuick(it.arg,true,it.n);
   else if(it.intent==='count')line=hubCount(it.arg,armed);
-  else if(it.intent==='challenges')line=cqCard('avatar').read.challenges().say;
-  else if(it.intent==='relat')line=cqCard('avatar').read.release(it.arg).say;
-  else if(it.intent==='releases')line=hubReleases();
-  else if(it.intent==='know'){var kr=hubKnow(it.arg); if(typeof kr==='string')line=kr; else{line='From the wisdom school. '+kr.card; kind='define';}}
-  else if(it.intent==='aff'){var ar=hubAffirm(it.arg); if(typeof ar==='string')line=ar; else{line=ar.line; kind=ar.kind;}}
-  else if(it.intent==='story')line=hubStoryOpen();
-  else if(it.intent==='avatar')line=hubAvatar();
-  else if(it.intent==='heaviest')line=hubHeaviest();
-  else if(it.intent==='changed')line=hubChanged();
-  else if(it.intent==='show')line=hubShow(it.arg);
-  else if(it.intent==='ritual')line=hubRitual();
-  else if(it.intent==='help'){line=hubHelp(); HUB.helped={at:Date.now()};}
-  else if(it.intent==='more')line=hubMore();
-  else if(it.intent==='tour')line=hubTour();
-  else if(it.intent==='back')line=hubBack();
-  else if(it.intent==='thread')line=hubThread();
+  else if(it.intent==='putback')line=cqJob('del').back(it.arg);
+  else{
+   var r=cqRun(it); line=r.say; kind=r.kind||kind;
+   /* two asks: the question is answered first, then the job */
+   if(it.then)line=cqRun(it.then).say+' '+line;}
  }catch(e){HUB.armed=null; line='That did not work. Nothing has changed.';}
  if(!line){hubCardPaint(); return false;}
  /* a line the check holds is not said, and a request that was answered with
@@ -552,6 +532,21 @@ function hubBack(){
  if(S.tab===TABREAL(TAB.STORY))return 'I\'m here.';
  setTab(TAB.STORY);
  return S.tab===TABREAL(TAB.STORY)?'I\'m here.':'That did not open. Nothing has changed.';}
+/* THE HANDS OF THE CARDS, 24 December (engine/cqplug.js, CQ design D1). The
+   words are plugged in by engine/hubintent.js; this is what answers each. */
+cqPlug({id:'release',job:{
+ qr:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,false,it.n);},run:hubBegin},
+ audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n);},run:hubBeginAudio}}});
+cqPlug({id:'avatar',read:{avatar:hubAvatar}});
+cqPlug({id:'record',read:{heaviest:hubHeaviest,changed:hubChanged}});
+cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
+cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
+cqPlug({id:'ritual',read:{ritual:hubRitual}});
+cqPlug({id:'receipts',read:{releases:hubReleases}});
+cqPlug({id:'wisdom',read:{know:function(topic){
+ var k=hubKnow(topic); return typeof k==='string'?k:{say:'From the wisdom school. '+k.card,kind:'define'};}}});
+cqPlug({id:'affirmation',job:{aff:{preview:hubAffirm,run:hubAffKeep,no:'Okay. Nothing saved.'}}});
+cqPlug({id:'story',read:{story:hubStoryOpen},job:{story:{preview:hubStoryEnd,run:hubStoryKeep,no:'Okay. Nothing saved.'}}});
 /* A CAN DO SYMBOL IS A SENTENCE. The words are the ones the matcher is held to
    in tests/hubintent.js, so the press is the intent and not a copy of it. A
    story being told keeps every word it hears, so a press is ignored there. */

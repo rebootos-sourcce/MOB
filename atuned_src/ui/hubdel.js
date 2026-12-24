@@ -133,3 +133,6 @@ function hubDelPutBack(k){
  HUB.did=ok;
  if(!ok)return 'That didn\'t save. It\'s still deleted.';
  HUB.gone=null; return 'It\'s back.';}
+/* THE CARD'S HANDS (engine/cqplug.js) */
+cqPlug({id:'delete',job:{del:{find:function(a){return hubDelMatch(hubDelPool(a.kind,a.hint),a.hint);},
+ preview:hubDelStart,run:hubDelRun,back:hubDelPutBack,no:'Okay. Nothing was deleted.'}}});
