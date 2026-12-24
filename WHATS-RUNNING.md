@@ -51,7 +51,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 - Pushed with this note: step 6, the notes are in three groups, a guess may only be asked about, and a reading you turned down is never sent again. The server half is merged (Reboot-OS #177).
 - Live: step 7, keep the talk when asked (`a41843d41`). "That's all" is not one of its words yet.
 - Live: talking over CQ (`7a247df01`), not yet tried by hand on a real phone or Mac.
-- Pushed, not yet read on the site: step 9, close the loop. After a yes to "Does that fit?" CQ asks "Release it?" once. The talk is saved before the run, and the receipt names it. A finished release closes the thread it was on. A later day asks once how the released thing is now. A release stopped early now says so on its receipt.
+- Live by a green publish (`874b20539`), not yet read on the site by eye: step 9, close the loop. After a yes to "Does that fit?" CQ asks "Release it?" once. The talk is saved before the run, and the receipt names it. A finished release closes the thread it was on. A later day asks once how the released thing is now. A release stopped early now says so on its receipt.
 - Clients no longer opens by name while Practitioner mode is off (`addf797ad`).
 - Pushed with this note: three thread faults. One offer a day by your own clock (it could come back minutes later, any time from 8 in the morning to 4 in the afternoon in Oakland), two stories about one person stay two, and a no rests that one thread for seven days while "drop it" drops it until you raise it.
 - Building: the second way to understand (8, server half merged in Reboot-OS #178).
