@@ -64,17 +64,17 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    var rr=s=>{var e=document.querySelector(s); return e?e.getBoundingClientRect():null;};
    var t=document.querySelector('#quickpg .qpg-t');
    return {sw:document.documentElement.scrollWidth, bsw:document.body.scrollWidth, col:rr('#quickpg .qpg-col'), box:rr('#qpg-text'),
-    sl:rr('#qpg-sl'), go:rr('#qpg-go'), bin:rr('#qpg-bin'), v:rr('#quickpg .qpg-v'), title:t?{sw:t.scrollWidth,cw:t.clientWidth,r:t.getBoundingClientRect().right}:null};});
+    sl:rr('#qpg-stops'), go:rr('#qpg-go'), bin:rr('#qpg-bin'), v:rr('#qpg-stops [aria-checked=true]'), title:t?{sw:t.scrollWidth,cw:t.clientWidth,r:t.getBoundingClientRect().right}:null};});
   ok(R.sw<=390&&R.bsw<=390,'PH2: the page is 390 wide, '+R.sw+' / '+R.bsw);
-  for(const [n,r] of [['column',R.col],['box',R.box],['slider',R.sl],['Generate',R.go],['Binaural',R.bin],['dose value',R.v]]){
+  for(const [n,r] of [['column',R.col],['box',R.box],['stops',R.sl],['Generate',R.go],['Binaural',R.bin],['chosen stop',R.v]]){
    ok(r&&r.left>=0&&r.right<=390.5,'PH2: the '+n+' is inside the screen'+(r?', '+r.left.toFixed(0)+' to '+r.right.toFixed(0):', missing'));}
   ok(R.title&&R.title.sw<=R.title.cw+1&&R.title.r<=390,'PH2: the title is whole, '+JSON.stringify(R.title));
-  const press=async f=>{const b=await pg.evaluate(()=>{var r=document.getElementById('qpg-sl').getBoundingClientRect();return {l:r.left,w:r.width,y:r.top+r.height/2};});
-   await pg.mouse.click(b.l+b.w*f,b.y); await pg.waitForTimeout(150); return pg.evaluate(()=>QPG.total);};
+  /* CHANGED 24 December, owner ruling: Quick Release design F */
+  const press=async d=>{await pg.click('#qpg-stops [data-total="'+d+'"]',{timeout:5000}); await pg.waitForTimeout(150); return pg.evaluate(()=>QPG.total);};
   const doses=await pg.evaluate(()=>REL_DOSES.slice());
-  ok(await press(0.02)===doses[0],'PH2: a press at the slider\'s left end sets the first dose');
-  ok(await press(0.98)===doses[doses.length-1],'PH2: a press at the slider\'s right end sets the last dose');
-  ok(await press(0.5)===doses[1],'PH2: a press at its middle sets the middle dose');
+  ok(await press(doses[0])===doses[0],'PH2: a press on the first stop sets the first dose');
+  ok(await press(doses[doses.length-1])===doses[doses.length-1],'PH2: a press on the last stop sets the last dose');
+  ok(await press(doses[1])===doses[1],'PH2: a press on the middle stop sets the middle dose');
   ok(errs.length===0,'PH2: no page errors, '+errs.slice(0,2).join(' | '));
   await cx.close();}
 

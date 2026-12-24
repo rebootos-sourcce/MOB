@@ -574,6 +574,8 @@ jobs:
           - { gate: storycq, timeout: 20, command: node tests/storycq.js }
           # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js, J1 to J10). Real Chromium.
           - { gate: journal3, timeout: 20, command: node tests/journal3.js }
+          # Quick Release design F, 24 December: the housing, the minutes and the session's own time and count (tests/quickf.js). Real Chromium.
+          - { gate: quickf, timeout: 20, command: node tests/quickf.js }
           # The Journal's marks, 21 December, owner ruling: Today merged with Imprints, the marked core theme, Generate and Bank (tests/journalmarks.js, M1 to M9). Real Chromium.
           - { gate: journalmarks, timeout: 20, command: node tests/journalmarks.js }
           # Deleting one saved story, 22 December, owner ruling (tests/storydelete.js, D1 to D9). Real Chromium.

@@ -951,7 +951,8 @@ function relBeat(ms,gap){return Math.max(gap-ms,REL_GAP_S*1000);}
    which runs the whole walker at the full dose by shrinking these constants,
    and would otherwise sit through two hundred four second lines. */
 var REL_SPACE_W=15;
-function relSpace(){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,RUN.pace);}
+/* a pace may be handed in: the Quick page asks what a line will hold at the pace the next run opens at */
+function relSpace(pace){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,pace||RUN.pace);}
 function relWords(t){return String(t||'').trim().split(/\s+/).length;}
 function relSec(st){
  if(!st)return 0;

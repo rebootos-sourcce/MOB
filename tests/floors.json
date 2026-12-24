@@ -339,7 +339,8 @@
     "Raised 21 December: lightmenu 5780 to 6084, read off CI on #407 (6084 passed): the header and rail work adds checks.",
     "Raised 21 December: navpour 90 to 110 and bodyrail 190 to 194 on the combined pages branch, read off green runs on this tree (navpour 110 passed, 0 failed; bodyrail 194 passed, 0 failed). Nothing was lowered and nothing was let off.",
     "Raised 21 December, night fix B and C, each read off a green local run on this tree and nothing lowered: copy 175 to 189, nocaption 38 to 42, sync 29 to 33, onboarding2 244 to 261 and layer-observatory 45 to 50 (50 passed, 0 failed, with chain.js built again from the engine).",
-  "Raised 24 December: storycq 119 to 139, talkheard 29 to 30 and cloudperf 14 to 22. Owner, typed: \"you'll still see that there's still some of that purple haze around the ring. I don't want that anymore. Let's remove that.\" The new checks (storycq B23 and B24, the ruled-state sections in cloudperf and talkheard) were red on trunk. Nothing was lowered and nothing was let off."
+  "Raised 24 December: storycq 119 to 139, talkheard 29 to 30 and cloudperf 14 to 22. Owner, typed: \"you'll still see that there's still some of that purple haze around the ring. I don't want that anymore. Let's remove that.\" The new checks (storycq B23 and B24, the ruled-state sections in cloudperf and talkheard) were red on trunk. Nothing was lowered and nothing was let off.",
+  "New 24 December: quickf 51 (Quick Release design F). Owner, typed: \"I think 2 minutes is the way to go. And when I click on the start, it'll show me like 2 minutes and then the number of patterns.\" Red on the commit before (29 of 39 that could run). Nothing was lowered."
   ],
   "expected_red_max": {
     "golden": 156,
@@ -418,6 +419,7 @@
     "bodyglow": 101,
     "storycq": 139,
     "journal3": 84,
+    "quickf": 51,
     "journalmarks": 66,
     "storydelete": 40,
     "achievements": 39,

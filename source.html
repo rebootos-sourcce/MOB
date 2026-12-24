@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v846 1e1a4042b 2026-12-24 15:25"><head><meta charset="utf-8">
+<html lang="en" data-build="v847 8ffaa2c02 2026-12-24 16:51"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13265,31 +13265,59 @@ body.tab-quick .stage{background:#FFFFFF;border-color:transparent;border-radius:
 html>body .app>.top .qkb[aria-pressed=true]{background:var(--nav-pill);color:var(--nav-on);font-weight:600}
 body.tab-quick .mid,body.tab-quick.lshut .mid,body.tab-quick.rshut .mid,body.tab-quick.lshut.rshut .mid{grid-template-columns:1fr}
 body.tab-quick .mid .col{display:none}
-#quickpg.iq{background:#FFFFFF;align-items:center;padding:0 18px}
-#quickpg .qpg-col{width:560px;margin:var(--qpg-top,119px) auto 0;display:flex;flex-direction:column;flex:none}
-#quickpg .qpg-t{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 0 30px;font-size:28px;line-height:36px;font-weight:500;color:#1B1714;letter-spacing:0}
-#quickpg .qpg-box{display:block;width:560px;height:168px;resize:none;border:0;outline:0;border-radius:20px;padding:18px 20px;box-sizing:border-box;
- background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6;
- font:inherit;font-size:17px;line-height:24px;color:#1B1714}
-#quickpg .qpg-box::placeholder{color:#8A827B;opacity:1}
-#quickpg .qpg-box:focus-visible{box-shadow:inset 0 0 0 1.5px #2F6E92}
-#quickpg .qpg-modes{display:flex;gap:12px;margin-top:20px}
-#quickpg .qpg-bw{flex:1;height:48px;border-radius:12px;border:1px solid #D3CFCA;background:#FFFFFF;color:#1B1714;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;
- font:inherit;font-size:15px;line-height:20px;font-weight:500;white-space:nowrap;cursor:pointer}
-#quickpg .qpg-bw:hover{border-color:#8F8881}
-#quickpg .qpg-bw[aria-pressed=true]{background:#1B1714;border-color:#1B1714;color:#FFFFFF}
+#quickpg.iq{background:#FFFFFF;align-items:center;padding:16px}
+/* DESIGN F, 24 December, owner: "Go with F. A little bit more breathing room." One frosted housing with a
+   second pin line inside it; the title and the minutes on one row; under them the field, a pill of two
+   hairlines, with the two sounds, the line and the bolt. No ticks ("I don't like that trim"). */
+#quickpg .qpg-col{position:relative;isolation:isolate;flex:none;width:100%;max-width:990px;margin:auto;box-sizing:border-box;
+ display:grid;grid-template-columns:minmax(0,1fr);row-gap:36px;padding:40px 44px;border:1px solid #C3D0D8;border-radius:40px;
+ background:linear-gradient(180deg,#E8EEF2,#DFE8ED);font-family:'Onest',var(--sans),sans-serif;color:#1B1714}
+#quickpg .qpg-col::before{content:"";position:absolute;inset:9px;border:1px solid #CBD7DE;border-radius:32px;pointer-events:none;z-index:-1}
+#quickpg .qpg-t{grid-area:1/1;justify-self:start;align-self:center;display:flex;align-items:center;gap:12px;margin:0;font-size:22px;line-height:30px;font-weight:550;color:#1B1714;letter-spacing:-.01em;white-space:nowrap}
+#quickpg .qpg-mark{width:40px;height:40px;border-radius:50%;box-sizing:border-box;border:1px solid #AEBEC8;background:#FFFFFF;display:grid;place-items:center;flex:none}
+#quickpg .qpg-mark svg{width:20px;height:20px}
+#quickpg .qpg-mark svg path{fill:#6E5F10}
+#quickpg .qpg-pat{grid-area:1/1;justify-self:end;align-self:center;display:flex;align-items:center;gap:14px;min-width:0}
+#quickpg .qpg-lab{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:550}
+#quickpg .qpg-lab svg{width:19px;height:19px;color:#2F6F8F}
+#quickpg .qpg-stops{display:flex;gap:2px;padding:4px;border-radius:999px;background:#FFFFFF}
+#quickpg .qpg-stops button{min-width:50px;height:36px;padding:0 6px;border:0;border-radius:999px;background:transparent;color:#3C4750;cursor:pointer;
+ font:inherit;font-size:14.5px;font-weight:550;font-variant-numeric:tabular-nums;transition:background-color var(--m-open) var(--m-ease-open)}
+#quickpg .qpg-stops button:hover{background:#EEF3F6}
+#quickpg .qpg-stops button[aria-checked=true]{background:#7EB8D4;color:#0B1418}
+#quickpg .qpg-field{grid-area:2/1;min-width:0;border:1px solid #C3D0D8;border-radius:70px;padding:9px}
+#quickpg .qpg-in{display:flex;align-items:center;gap:12px;min-height:120px;box-sizing:border-box;padding:30px 100px 30px 31px;border:1px solid #93A8B4;border-radius:60px;background:#FFFFFF;transition:border-color var(--m-open) var(--m-ease-open)}
+#quickpg .qpg-in:has(.qpg-box:focus){border-color:#2F6F8F}
+#quickpg .qpg-box{display:block;flex:1;min-width:0;height:30px;margin:0 0 0 28px;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;
+ font:inherit;font-size:20px;line-height:30px;font-weight:450;color:#1B1714}
+#quickpg .qpg-box:focus,#quickpg .qpg-box:focus-visible{outline:0;box-shadow:none}
+#quickpg .qpg-box::placeholder{color:#8B949B;opacity:1}
+#quickpg .qpg-bw{order:-1;flex:none;width:44px;height:44px;padding:0;border-radius:50%;box-sizing:border-box;border:1px solid #C3D0D8;background:#FFFFFF;color:#8B949B;display:grid;place-items:center;cursor:pointer;
+ transition:background-color var(--m-open) var(--m-ease-open),color var(--m-open) var(--m-ease-open),border-color var(--m-open) var(--m-ease-open)}
+#quickpg .qpg-bw[aria-pressed=true]{background:#7EB8D4;border-color:#7EB8D4;color:#0B1418}
 #quickpg .qpg-bw.dim{opacity:.38}
-#quickpg .qpg-bw:focus-visible,#quickpg .qpg-go:focus-visible,#quickpg .qpg-sl:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
-#quickpg .qpg-lab{display:flex;align-items:center;gap:10px;height:32px;margin-top:22px;font-size:15px;line-height:20px;font-weight:500;color:#1B1714}
-#quickpg .qpg-v{margin-left:auto;min-width:52px;height:32px;border-radius:9px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.12);display:flex;align-items:center;justify-content:center;font-weight:600;font-variant-numeric:tabular-nums}
-#quickpg .qpg-sl{position:relative;width:560px;height:64px;cursor:pointer;touch-action:none;--qp:1;border-radius:6px}
-#quickpg .qpg-rail{position:absolute;left:8px;top:20px;width:544px;height:4px;border-radius:2px;background:rgba(27,23,20,.12)}
-#quickpg .qpg-fill{position:absolute;left:8px;top:20px;height:4px;border-radius:2px;background:#2F6E92;width:calc(544px*var(--qp))}
-#quickpg .qpg-hash{position:absolute;top:34px;width:2px;height:8px;border-radius:1px;background:rgba(27,23,20,.22)}
-#quickpg .qpg-hash.on{background:#2F6E92}
-#quickpg .qpg-thumb{position:absolute;top:11px;left:calc(8px + 544px*var(--qp) - 11px);width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:inset 0 0 0 2.5px #2F6E92;box-sizing:border-box}
-#quickpg .qpg-go{margin-top:12px;height:52px;border-radius:999px;border:0;background:#1B1714;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:16px;font-weight:500;cursor:pointer}
-#quickpg .qpg-go span{font-size:18px;line-height:18px}
+#quickpg .qpg-go{grid-area:2/1;justify-self:end;align-self:center;margin-right:34px;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:#1B1714;display:grid;place-items:center;cursor:pointer}
+#quickpg .qpg-go svg{width:25px;height:25px}
+#quickpg .qpg-go svg path{fill:#FFFFFF}
+#quickpg .qpg-bw:focus-visible,#quickpg .qpg-go:focus-visible,#quickpg .qpg-stops button:focus-visible{outline:2px solid #2F6F8F;outline-offset:2px}
+/* the phone and a short window: the title, then the field, then the minutes, in the screen's width */
+@media (max-width:720px),(max-height:760px){
+#quickpg .qpg-col{max-width:none;row-gap:28px}
+#quickpg .qpg-t{justify-self:start}
+#quickpg .qpg-pat{grid-area:3/1;justify-self:center;max-width:100%}
+}
+@media (max-width:720px){
+#quickpg .qpg-col{row-gap:24px;padding:28px 18px;border-radius:32px}
+#quickpg .qpg-col::before{border-radius:24px}
+#quickpg .qpg-pat{flex-direction:column;gap:10px;justify-self:stretch}
+#quickpg .qpg-stops{align-self:stretch}
+#quickpg .qpg-stops button{flex:1 1 0;min-width:0;height:44px;padding:0}
+#quickpg .qpg-field{border-radius:40px;padding:7px}
+#quickpg .qpg-in{flex-wrap:wrap;column-gap:10px;row-gap:14px;min-height:0;padding:20px 16px 14px;border-radius:32px}
+#quickpg .qpg-box{order:-2;flex:1 1 100%;margin:0;font-size:17px;line-height:26px;height:52px}
+#quickpg .qpg-go{align-self:end;margin:0 22px 19px 0;width:52px;height:52px}
+}
+@media (prefers-reduced-motion:reduce){#quickpg .qpg-col *{transition:none}}
 /* THE CARD FITS THE WINDOW, 20 December. It is the comp's 798 by 764 at 1440 by 900, its top at y 130, and it
    is zoomed as the comp is (qrPopFit, ui/quickrelease.js: the smaller of the width over 1440 and the height
    over 900, at most 1.2, and never past the window), so it is whole at 1920, 1440 and 1180. Under 1000 wide a
@@ -13329,6 +13357,7 @@ body.tab-quick .mid .col{display:none}
 .qpop-card .qpop-ring{position:absolute;left:339px;top:524px;width:120px;height:120px}
 .qpop-card .qpop-ring svg{position:absolute;left:0;top:0}
 .qpop-card .qpop-ring b.long{font-size:22px}
+.qpop-card .qpop-ring .qpop-n{position:absolute;left:0;right:0;top:75px;text-align:center;font-size:12.5px;line-height:16px;font-weight:500;color:#6F675F;font-variant-numeric:tabular-nums}
 .qpop-card .qpop-ring b{position:absolute;left:0;right:0;top:43px;text-align:center;font-size:28px;line-height:34px;font-weight:500;font-variant-numeric:tabular-nums}
 .qpop-card .qpop-go{position:absolute;left:299px;bottom:28px;width:200px;height:48px;border-radius:999px;border:0;background:#1B1714;color:#FFFFFF;font:inherit;font-size:16px;font-weight:500;cursor:pointer}
 .qpop-card .qpop-go:disabled{opacity:.6;cursor:default}
@@ -14531,19 +14560,13 @@ html body.tab-energy #bmregs .bm-pt svg{display:none!important}
    QA-1 the Compass's 21 stations had no height below the desktop's fixed column, so the
    rail measured 0 and the Insight card drew over rows 2 to 21. On the phone the rail takes
    its rows' own height, each one a 44 pixel tap.
-   QA-2 Quick is a 560 column drawn for the desktop. On the phone it is the screen's width
-   less the frame's 8 pixels and the page's 18 each side, and the dose slider, which ui/quickrelease.js maps by
-   width / 560, is the same 560 drawing scaled by transform, so its pointer maths holds.
+   QA-2 Quick: its phone rules are with the page's own, above (design F, 24 December).
    QA-5 the menu's Quick door, #quickgo, sat in the section bar the phone hides, so Quick
    had no door here (rules 227 and 235 make it the menu's first item). When the menu is open
    the bar shows as one row of the menu with Quick alone in it. */
 @media (max-width:720px){
 html body.tab-compass #clrail{display:block;min-height:0;overflow:visible}
 html body.tab-compass #clrail .cs{flex:none;height:auto;min-height:0;--csrh:44px!important}
-#quickpg{--qs:min(1,tan(atan2(100vw - 52px,560px)))}
-#quickpg .qpg-col{width:100%;max-width:560px}
-#quickpg .qpg-box{width:100%}
-#quickpg .qpg-sl{transform:scale(var(--qs));transform-origin:0 0;margin:0 calc(560px * (var(--qs) - 1)) calc(64px * (var(--qs) - 1)) 0}
 html>body .app>.top.navopen .secbar{display:flex;position:static;order:6;flex:1 1 100%;height:auto;margin:0;padding:0;background:none;border-radius:0;box-sizing:border-box}
 html>body .app>.top.navopen .secbar .secb{display:none}
 html>body .app>.top.navopen .secbar .qkb{flex:1 1 100%;justify-content:center;min-height:44px;margin:0;padding:0 11px;color:var(--ink)}
@@ -112673,7 +112696,8 @@ function relBeat(ms,gap){return Math.max(gap-ms,REL_GAP_S*1000);}
    which runs the whole walker at the full dose by shrinking these constants,
    and would otherwise sit through two hundred four second lines. */
 var REL_SPACE_W=15;
-function relSpace(){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,RUN.pace);}
+/* a pace may be handed in: the Quick page asks what a line will hold at the pace the next run opens at */
+function relSpace(pace){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,pace||RUN.pace);}
 function relWords(t){return String(t||'').trim().split(/\s+/).length;}
 function relSec(st){
  if(!st)return 0;
@@ -118644,21 +118668,32 @@ function qrPanelBind(host,readProfile,readIds){
    THE QUICK PAGE, 20 December. His words: "Quick is going to the imprints
    page. If I click on the word quick, it takes me not to the quick release
    page", and "the quick release is rapid release." TAB.QUICK, host #quickpg.
-   One box, the two sounds, the patterns count and Generate, drawn from the
-   approved comp. It adds no engine: Generate is the press the Imprints box
+   One line to write in, the two sounds, the session length and Generate, in one
+   housing: design F, approved 24 December ("Go with F. A little bit more
+   breathing room"). It adds no engine: Generate is the press the Imprints box
    makes (qrFoundFromText, qrGoReady, qrReady), and Begin on the pop-up that
    opens is the same qrGo. Audiobook and Binaural are the voice and the tone
    preferences the ordinary Release row writes (relAudioSet); Patterns is
-   QPG.total, the most lines the session says, snapping to REL_DOSES; the run's dose is its share of the plan's lanes (relDoseFor).
+   QPG.total, the most lines the session says, one of REL_DOSES; the run's dose is its share of the plan's lanes (relDoseFor).
+   24 December, his words: "2 minutes is the way to go". The pills read in minutes, each one that many lines at
+   the spacing the next run will open at (qpgPace, relSpace), never a typed table; it is a ceiling, so the
+   names say "Up to".
    ============================================================ */
 var QPG={text:'',total:100,marks:null,marksText:''};
 var QPG_BOLT='<svg class="gl" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.3 2.2L10.9 4.8L5.2 12.4L4.7 12.8L5.3 14.5L11 14.4L10.5 14.2L10.3 13.6L9.3 20.9L9.6 22.3L11.1 21.6L17.1 13.4L19.2 10.7L18.6 9.2L12.9 9.7L12.4 9.8L12.3 9.9L12.1 10.2L12.3 10.5L12.4 10.6L17.9 11.2L17.4 10L17 10.7L14.9 13.6L9.8 20.6L10.8 20.5L11.2 21.2L12.4 13.9L12.2 12.6L11 12.3L6.1 12.3L6.2 12.3L6.7 13.6L6.7 13.5L12.6 5.7L14.4 2.8L14.4 2.5L14.2 2.1L13.7 2Z" fill="#624E01"></path><path d="M11.7 13.3L12.3 13.2L12.6 12.9L13 12.3L13.4 11.2L13.4 10.6L13.3 10.4L13.2 10.4L12.6 10.7L12 11.2L11.6 11.8L11.3 12.6L11.5 13.3L11.6 13.4Z" fill="#917401"></path></svg>';
+/* the icons of design F: open strokes in a 24 box. Audiobook is a mouth with its sound, Binaural two
+   overlapping circles, Minutes a clock */
 var QPG_IC={
- book:'<path d="M3 9.2c3.2-.7 6.3-.2 9 1.7 2.7-1.9 5.8-2.4 9-1.7v10.3c-3.2-.7-6.3-.2-9 1.7-2.7-1.9-5.8-2.4-9-1.7zM12 10.9v10.3"/><path d="M9.6 5.9a3.4 3.4 0 014.8 0M7.4 3.7a6.5 6.5 0 019.2 0"/>',
- tone:'<path d="M2.5 8.5c1.6-3 3.2-3 4.8 0s3.2 3 4.8 0 3.2-3 4.8 0 3.2 3 4.8 0"/><path d="M2.5 15.5c1.3-3 2.6-3 3.9 0s2.6 3 3.9 0 2.6-3 3.9 0 2.6-3 3.9 0 2.6-3 3.9 0"/>',
- pat:'<path d="M5 9.5h12.5l-3-3M19 14.5H6.5l3 3"/>'};
-function qpgIc(k,c,w){
- return '<svg class="oi" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round">'+QPG_IC[k]+'</svg>';}
+ voice:'<circle cx="7.5" cy="12" r="2.3"/><path d="M12.6 8.3a5.3 5.3 0 0 1 0 7.4M16 5.5a9.3 9.3 0 0 1 0 13"/>',
+ bin:'<circle cx="9" cy="12" r="5.6"/><circle cx="15" cy="12" r="5.6"/>',
+ min:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>'};
+function qpgIc(k){
+ return '<svg class="oi" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+QPG_IC[k]+'</svg>';}
+/* minutes of a session of this many lines at the speed set now, to one decimal. The pace is the one relPick
+   opens the next run at (ui/release.js, the same expression; tests/quickf.js F4 holds the two together) */
+function qpgPace(){return Math.max(0.5,Math.min(2,Math.round(22/(RUN.speed||2.2))/10));}
+function qpgMin(lines){return Math.round(lines*relSpace(qpgPace())/6)/10;}
+function qpgUpTo(lines){var m=qpgMin(lines);return 'Up to '+m+(m===1?' minute':' minutes');}
 /* the two sound buttons say what they are and whether this device can play them */
 function qpgModeTip(which){
  var on=which==='voice'?relVoiceWanted():relToneOn(), can=which==='voice'?stVoiceCan():stToneCan();
@@ -118672,11 +118707,30 @@ function qpgSync(){
   var on=m[1]==='voice'?relVoiceWanted():relToneOn(), can=m[1]==='voice'?stVoiceCan():stToneCan();
   b.setAttribute('aria-pressed',String(!!on)); b.classList.toggle('dim',!can);
   b.title=qpgModeTip(m[1]);});
- var i=Math.max(0,REL_DOSES.indexOf(QPG.total)), sl=document.getElementById('qpg-sl'), v=document.getElementById('qpg-pv');
- if(sl){sl.setAttribute('aria-valuenow',String(REL_DOSES[i])); sl.style.setProperty('--qp',String(i/(REL_DOSES.length-1)));}
- if(v)v.textContent=String(REL_DOSES[i]);}
+ var g=document.getElementById('qpg-stops');
+ if(g){
+  if(REL_DOSES.indexOf(QPG.total)<0)QPG.total=REL_DOSES[REL_DOSES.length-1];
+  /* the stops are REL_DOSES, drawn again only when the list changes, so focus stays on a pill */
+  if(g.getAttribute('data-list')!==REL_DOSES.join()){
+   g.setAttribute('data-list',REL_DOSES.join());
+   g.innerHTML=REL_DOSES.map(function(d){return '<button type="button" role="radio" data-total="'+d+'"></button>';}).join('');}
+  [].forEach.call(g.children,function(b){
+   var d=+b.getAttribute('data-total'), on=d===QPG.total;
+   b.setAttribute('aria-checked',String(on)); b.tabIndex=on?0:-1;
+   b.textContent=String(qpgMin(d)); b.setAttribute('aria-label',qpgUpTo(d)); b.title=qpgUpTo(d);});
+  g.setAttribute('aria-label',qpgUpTo(QPG.total)); g.title=qpgUpTo(QPG.total);}
+ qpgGrow();}
 function qpgDose(i){
  i=Math.max(0,Math.min(REL_DOSES.length-1,i)); QPG.total=REL_DOSES[i]; qpgSync();}
+/* one line, growing to three as the person types, then scrolling inside */
+function qpgGrow(){
+ var t=document.getElementById('qpg-text'); if(!t)return;
+ t.style.height='';
+ if(!t.scrollHeight)return;
+ var lh=parseFloat(getComputedStyle(t).lineHeight)||30, max=lh*3;
+ t.style.height=Math.min(max,Math.max(lh,t.scrollHeight))+'px';
+ t.style.overflowY=t.scrollHeight>max+1?'auto':'hidden';}
+if(typeof window!=='undefined')window.addEventListener('resize',qpgGrow);
 /* the addresses a press releases: the ones the words reach, and where the
    words name none (a feeling in the body, with no pattern word in it), the
    heaviest addresses on this record by their own charge, the order every
@@ -118694,7 +118748,9 @@ function qpgGenerate(){
  var box=document.getElementById('qpg-text'); if(!box)return;
  QPG.text=box.value;
  /* banked marks ride with the words they were made from, and only while the box still holds exactly those words */
- qpgRun(box.value,(QPG.marks&&box.value===QPG.marksText)?QPG.marks:null,box);}
+ /* a new line in the box is layout, not a character to refuse: qrPlain turns away any control character, so the
+    press folds the lines into one sentence after the marks are matched */
+ qpgRun(box.value.replace(/\s*[\r\n]+\s*/g,' '),(QPG.marks&&box.value===QPG.marksText)?QPG.marks:null,box);}
 /* THE PRESS, for any words: the box's own Generate, and the Journal's (j3Generate), which hands the bold words
    and the marks it read. box is the page's text box when there is one. */
 function qpgRun(raw,mkUse,box,total){
@@ -118725,18 +118781,21 @@ function qpgRender(){
  var h=document.getElementById('quickpg'); if(!h)return;
  if(!h.firstChild){
   h.innerHTML='<div class="qpg-col">'
-   +'<h1 class="qpg-t">'+QPG_BOLT+'<span>Quick Release</span></h1>'
-   +'<textarea class="qpg-box" id="qpg-text" maxlength="1200" placeholder="Describe what is troubling you." aria-label="What is troubling you"></textarea>'
-   +'<div class="qpg-modes">'
-   +'<button type="button" class="qpg-bw" id="qpg-audio" aria-pressed="true">'+qpgIc('book','currentColor',1.8)+'Audiobook</button>'
-   +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true">'+qpgIc('tone','currentColor',1.8)+'Binaural</button></div>'
-   +'<div class="qpg-lab" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to 25, 50 or 100.">'+qpgIc('pat','#2F6E92',1.8)+'<span>Patterns</span><b class="qpg-v" id="qpg-pv">100</b></div>'
-   +'<div class="qpg-sl" id="qpg-sl" role="slider" tabindex="0" aria-label="Patterns. The most lines the session says. It snaps to 25, 50 or 100." aria-valuemin="25" aria-valuemax="100" aria-valuenow="100" title="Patterns. The most lines the session says, shared evenly over its lanes. It snaps to 25, 50 or 100.">'
-   +'<i class="qpg-rail"></i><i class="qpg-fill"></i><i class="qpg-hash" style="left:7px"></i><i class="qpg-hash" style="left:279px"></i><i class="qpg-hash on" style="left:551px"></i><i class="qpg-thumb"></i></div>'
-   +'<button type="button" class="qpg-go" id="qpg-go">Generate session<span aria-hidden="true">\u2192</span></button></div>';
+   +'<h1 class="qpg-t"><i class="qpg-mark">'+QPG_BOLT+'</i><span>Quick Release</span></h1>'
+   /* the order in the page is the keyboard order: the line, the two sounds, the stops, the bolt. The
+      stylesheet puts the sounds left of the line and the stops beside the title */
+   +'<div class="qpg-field"><div class="qpg-in">'
+   +'<textarea class="qpg-box" id="qpg-text" rows="1" maxlength="1200" placeholder="Describe what is troubling you." aria-label="What is troubling you"></textarea>'
+   +'<button type="button" class="qpg-bw" id="qpg-audio" aria-pressed="true" aria-label="Audiobook">'+qpgIc('voice')+'</button>'
+   +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true" aria-label="Binaural">'+qpgIc('bin')+'</button></div></div>'
+   +'<div class="qpg-pat"><span class="qpg-lab">'+qpgIc('min')+'<span>Minutes</span></span>'
+   +'<div class="qpg-stops" id="qpg-stops" role="radiogroup"></div></div>'
+   +'<button type="button" class="qpg-go" id="qpg-go" aria-label="Generate session" title="Generate session">'+QPG_BOLT+'</button></div>';
   var box=h.querySelector('#qpg-text'); box.value=QPG.text||'';
-  box.oninput=function(){QPG.text=this.value;};
-  box.onkeydown=function(ev){if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)){ev.preventDefault();qpgGenerate();}};
+  box.oninput=function(){QPG.text=this.value; qpgGrow();};
+  /* Enter generates, as it did on the Imprints bar: it opens the ready pop-up, where nothing starts and
+     nothing is charged until Begin. Shift and Enter is a new line. */
+  box.onkeydown=function(ev){if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();qpgGenerate();}};
   h.querySelector('#qpg-go').onclick=qpgGenerate;
   h.querySelector('#qpg-audio').onclick=function(){
    if(!stVoiceCan()){status('This device cannot play the audiobook voice.','fail');return;}
@@ -118744,15 +118803,15 @@ function qpgRender(){
   h.querySelector('#qpg-bin').onclick=function(){
    if(!stToneCan()){status('This device cannot play the binaural tone.','fail');return;}
    relAudioSet('tone',!relToneOn()); qpgSync();};
-  var sl=h.querySelector('#qpg-sl');
-  function at(ev){var r=sl.getBoundingClientRect(),k=r.width/560;
-   qpgDose(Math.round(((ev.clientX-r.left)/k-8)/272));}
-  sl.onpointerdown=function(ev){sl.setPointerCapture(ev.pointerId); sl._d=1; at(ev);};
-  sl.onpointermove=function(ev){if(sl._d)at(ev);};
-  sl.onpointerup=function(){sl._d=0;};
-  sl.onkeydown=function(ev){
-   var i=Math.max(0,REL_DOSES.indexOf(QPG.total)), d=(ev.key==='ArrowRight'||ev.key==='ArrowUp')?1:(ev.key==='ArrowLeft'||ev.key==='ArrowDown')?-1:0;
-   if(d){ev.preventDefault(); qpgDose(i+d);}};}
+  var g=h.querySelector('#qpg-stops');
+  g.onclick=function(ev){var b=ev.target.closest('[data-total]'); if(b)qpgDose(REL_DOSES.indexOf(+b.getAttribute('data-total')));};
+  g.onkeydown=function(ev){
+   var k=ev.key, d=(k==='ArrowRight'||k==='ArrowDown')?1:(k==='ArrowLeft'||k==='ArrowUp')?-1:0;
+   if(!d&&k!=='Home'&&k!=='End')return;
+   ev.preventDefault();
+   var n=REL_DOSES.length, i=Math.max(0,REL_DOSES.indexOf(QPG.total));
+   qpgDose(k==='Home'?0:k==='End'?n-1:(i+d+n)%n);
+   var on=g.querySelector('[aria-checked="true"]'); if(on)on.focus();};}
  /* BINAURAL STARTS ON, as drawn: the first time a record reaches this page, and only if
     nobody has ever set its tone (uiSet marks ui.tonePicked on every write of it), the tone
     reads on. It is held in memory and goes to disk with the next save of anything; opening
@@ -118790,6 +118849,8 @@ function qrPopHtml(rq){
   ['say','Say each line lightly or think it through, but follow along.']];
  if(relRestOn())rows.push(['rest','Then rest for '+Math.round(REL_SETTLE_S/60)+' minutes as the tension continues to release on its own.']);
  var tk='', i, a, c, s, big, tm=relMMSS(relNomSec(null));
+ /* the lines this run will say, off the run itself: every planned lane, its dose of passes (relNomSec's own count) */
+ var nl=(RUN.plan||[]).length*Math.max(1,RUN.dose|0);
  for(i=0;i<60;i++){a=i*Math.PI/30; c=Math.cos(a); s=Math.sin(a); big=i%5===0;
   tk+='<line x1="'+(60+52*s).toFixed(2)+'" y1="'+(60-52*c).toFixed(2)+'" x2="'+(60+(big?59:55.5)*s).toFixed(2)+'" y2="'+(60-(big?59:55.5)*c).toFixed(2)
    +'" stroke="#1B1714" stroke-opacity="'+(big?.38:.18)+'"/>';}
@@ -118803,7 +118864,7 @@ function qrPopHtml(rq){
   +qrMarkBar(rq.marks)
   +'<ol class="qpop-rows">'+rows.map(function(r){
     return '<li><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#1B1714" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+REL_READY_IC[r[0]]+'</svg><span>'+esc(r[1])+'</span></li>';}).join('')+'</ol>'
-  +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+'>'+tm+'</b></div>'
+  +'<div class="qpop-ring"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true" stroke-width="1"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(27,23,20,.10)" stroke-width="3"/>'+tk+'</svg><b'+(tm.length>5?' class="long"':'')+'>'+tm+'</b><span class="qpop-n">'+nl+(nl===1?' pattern':' patterns')+'</span></div>'
   +'<button type="button" class="qpop-go" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button></div>';}
 
 try{window.__at&&window.__at('ui/quickrelease.js');}catch(e){}
@@ -154522,5 +154583,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012028911"></div>
+<div id="eof" hidden data-len="012032852"></div>
 </body></html>
