@@ -610,6 +610,6 @@ let LS=null;
  function rngS(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 
  return{render:draw,overlay,size,quality:n=>{QUAL=n},go:goK,
-  counts:{rings:state(12).R7.length,ticks:TICKS.length,dots:LOGO.d.length,laws:LAWS.slice(),addresses:ADDR.slice(),stars:STARS.length},
+  counts:{rings:state(12).R7.length,ticks:TICKS.length,dots:LOGO.d.length,laws:LAWS.slice(),addresses:ADDR.slice(),stars:STARS.length,seats:COL.slice()},
   free:()=>{const x=gl.getExtension('WEBGL_lose_context');VB=null;if(x)x.loseContext()}};
 }

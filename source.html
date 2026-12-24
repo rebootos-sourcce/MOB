@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v772 5b1bf4fde 2026-12-24 11:22"><head><meta charset="utf-8">
+<html lang="en" data-build="v773 8bd7c20da 2026-12-24 11:44"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -135169,7 +135169,7 @@ let LS=null;
  function rngS(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 
  return{render:draw,overlay,size,quality:n=>{QUAL=n},go:goK,
-  counts:{rings:state(12).R7.length,ticks:TICKS.length,dots:LOGO.d.length,laws:LAWS.slice(),addresses:ADDR.slice(),stars:STARS.length},
+  counts:{rings:state(12).R7.length,ticks:TICKS.length,dots:LOGO.d.length,laws:LAWS.slice(),addresses:ADDR.slice(),stars:STARS.length,seats:COL.slice()},
   free:()=>{const x=gl.getExtension('WEBGL_lose_context');VB=null;if(x)x.loseContext()}};
 }
 
@@ -135206,7 +135206,7 @@ try{window.__at&&window.__at('ui/introfilm.js');}catch(e){}
    Under ?dev=1 on a file or localhost (DEV_SKIP, ui/login.js) there is no
    intro, unless the address also carries intro=1, the gate's way in.
 
-   window.ATU_INTRO is what tests/intro.js reads.
+   window.ATU_INTRO is what tests/introfilm.js reads.
    ============================================================ */
 var INTRO_SEEN_KEY='source.intro.seen';
 var INTRO_IDLE_MS=6000, INTRO_END=16.33, INTRO_TUNE_FROM=13.93;
@@ -153205,5 +153205,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012332137"></div>
+<div id="eof" hidden data-len="012332159"></div>
 </body></html>

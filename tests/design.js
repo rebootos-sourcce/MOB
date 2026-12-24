@@ -583,6 +583,22 @@ console.log('\n=== 9 \u00b7 Snow is the only lighting (rule 282) ===');
  ok(!late.canvas,'and its canvases with it');
  ok(!late.skip,'and Skip is out of the tab order');
  ok(late.stopped,'and no frame is drawn after it has gone');
+ /* THE SHEET'S OWN WAY OUT PLAYED, AND THE FIELD ARRIVES WHERE IT CAN BE
+    SEEN. The sheet leaves after its own short fade, not before; and the
+    Field's once a session entrance does not run out under it. */
+ const ev=await p6.evaluate(()=>({fade:ATU_INTRO.gone-ATU_INTRO.pressed,why:ATU_INTRO.why,gone:ATU_INTRO.gone,
+   t0:typeof ENTER_T0==='undefined'?null:ENTER_T0,tab:S.tab,field:TAB.FIELD,nm:TABOF(S.tab).nm}));
+ ok(ev.why==='skip'&&ev.fade>=35,'the sheet\'s fade played before it left: '+Math.round(ev.fade)+'ms from the press');
+ if(ev.tab===ev.field){
+  ok(ev.t0>0&&ev.t0>=ev.gone-200,'the Field\'s entrance started as the sheet left, not under it: '+Math.round(ev.t0||0)+'ms');
+ }else{
+  ok(ev.t0===null,'the app opened on '+ev.nm+', so the Field\'s entrance did not run under the sheet: '+ev.t0);
+  const first=await p6.evaluate(async()=>{setTab(TAB.FIELD); await new Promise(r=>requestAnimationFrame(()=>r()));
+   return {t0:typeof ENTER_T0==='undefined'?null:ENTER_T0, reduced:typeof REDUCED!=='undefined'&&!!REDUCED};});
+  ok(first.reduced?first.t0===0:(first.t0>0&&first.t0>=ev.gone),
+   'and on the first visit to the Field it plays, after the sheet left: entrance '+Math.round(first.t0||0)
+   +'ms, sheet gone '+Math.round(ev.gone)+'ms');
+ }
  ok(late.booted,'and the body says so');
  console.log('  cleared:',late.gone);
  await p6.close();

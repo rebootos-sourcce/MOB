@@ -30,7 +30,7 @@
    Under ?dev=1 on a file or localhost (DEV_SKIP, ui/login.js) there is no
    intro, unless the address also carries intro=1, the gate's way in.
 
-   window.ATU_INTRO is what tests/intro.js reads.
+   window.ATU_INTRO is what tests/introfilm.js reads.
    ============================================================ */
 var INTRO_SEEN_KEY='source.intro.seen';
 var INTRO_IDLE_MS=6000, INTRO_END=16.33, INTRO_TUNE_FROM=13.93;
