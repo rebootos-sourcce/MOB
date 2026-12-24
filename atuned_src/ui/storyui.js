@@ -5053,12 +5053,20 @@ function srcPersonBriefNow(who,userText,story){
  var no={seats:{},feelings:{}};
  T(function(){no=srcBriefDeclined(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,verdicts:SRC_VERDICTS}]:[]));});
  var off=function(b){return !!no.seats[B2K[b]];};
+ /* A BODY PLACE GOES ONLY WHEN IT IS THEIRS, 24 December. The heaviest places
+    were sent as a guess, and so were the point in the release line, the last
+    entry's point and a week line that named one, so CQ could say a place the
+    person never named: the standing ruling is that they named it or agreed to
+    it (mirrorPlaces, engine/mirror.js, the one reader of whose a place is). */
+ var mine={};
+ T(function(){mine=mirrorPlaces(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,placed:stPlacedNow(),verdicts:SRC_VERDICTS}]:[]));});
+ var own=function(b){return !!mine[B2K[b]]&&!off(b);};
  T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.filter(function(k){return !no.feelings[k];}).slice(0,3);});
- T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0&&!off(n.b);}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
+ T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0&&own(n.b);}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
  /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
  T(function(){var v=CURP.ui&&CURP.ui.chmask;if(MASKS_READ.some(function(m){return m.nm===v;}))o.mask=v;});
- T(function(){var w=avQueueAll().map(avWhyNow).filter(function(x){return x&&!off(x.b)&&!no.feelings[x.t];})[0];if(w){o.releasing=avWhySay(w);if(w.k!=='named'&&w.t)o.heard=w.t;}});
+ T(function(){var w=avQueueAll().map(avWhyNow).filter(function(x){return x&&!off(x.b)&&!no.feelings[x.t];})[0];if(w){o.releasing=avWhySay(w.k==='named'||own(w.b)?w:{k:w.k,t:w.t});if(w.k!=='named'&&w.t)o.heard=w.t;}});
  /* THIS PERSON'S RELEASE, AND ALL OF IT, 24 December. This read every receipt
     in the browser and took the newest, so with two profiles on one device one
     person's release was told to CQ as the other's. rcptOf is the reader that
@@ -5072,7 +5080,7 @@ function srcPersonBriefNow(who,userText,story){
  T(function(){if(ftOwn())o.tests=ftBrief(CURP);});
  T(function(){var t=sumTalkStack(true);if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160&&
-   !Object.keys(no.seats).some(function(k){return new RegExp('\\b'+K2BAND[k]+'\\b','i').test(x.text);});})[0];
+   !Object.keys(K2BAND).some(function(k){return !own(K2BAND[k])&&new RegExp('\\b'+K2BAND[k]+'\\b','i').test(x.text);});})[0];
   /* a line that names a point is the engine's reading of where charge sat */
   if(c){if(c.src==='inferred'||/\bpoint\b/.test(c.text))o.week=c.text;else o.change=c.text;}});
  /* the past only when his words now touch it or he asks for it (srcBriefTouches) */
@@ -5081,7 +5089,7 @@ function srcPersonBriefNow(who,userText,story){
   var d=new Date(e.t); return {t:e.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});});
  T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p))o.thread=th.p;});
  T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;if(!l||!near(l.text))return;
-  if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&!no.seats[k]&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
+  if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&own(K2BAND[k])&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
  /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
  var skip=SRC_BRIEF_USED.slice(), prev=SRC_BRIEF_LAST;
  SRC_BRIEF_LAST=srcPersonBrief(o,who,[]);

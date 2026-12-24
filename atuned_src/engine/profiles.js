@@ -132,4 +132,6 @@ function profDelete(id){
  if(typeof thrForget==='function')thrForget(p.id);
  /* and where it stood in the first tests (engine/firsttests.js) */
  if(typeof ftForget==='function')ftForget(p.id);
+ /* and the daily reading kept for it (engine/mirror.js), 24 December */
+ if(typeof mirrorForget==='function')mirrorForget(p.id);
  return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}

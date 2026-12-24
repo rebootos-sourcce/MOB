@@ -263,6 +263,9 @@ async function open(browser, caps, bodies) {
       const put = () => { CHARGES.forEach(c => { S.charge[c] = 0; }); S.charge[im.fetter] = 9; saveProfile(CURP); };
       put(); __use('downb'); put(); __use('downa'); setTab(TAB.STORY); render();
       ST_TEXT = text; ST_PARSED = parseStory(text); ST_OWN = CURP;
+      /* a place is sent only when the person named it or agreed to it, 24 December, so they agree to the heaviest two first */
+      const top = []; W.filter(n => n.sq > 0).sort((x, y) => y.sq - x.sq).forEach(n => { if (AV_THE[n.b] && top.indexOf(n.b) < 0) top.push(n.b); });
+      let y = SRC_VERDICTS; top.slice(0, 2).forEach(x => { y = evVerdict(y, B2K[x], 'yes').verdicts; }); srcLandVerdicts(y);
       const first = __b(), places = /mostly at ([^.]*)\./.exec(first);
       /* the seats the notes name, turned down the way the page does it */
       const said = Object.keys(AV_THE).filter(b => places && places[1].indexOf(AV_THE[b]) >= 0).map(b => B2K[b]);
@@ -283,6 +286,30 @@ async function open(browser, caps, bodies) {
     await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 }); await p.waitForTimeout(500);
     const e = await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); __use('downa'); return __b(); });
     ok(e && !bad(e, a), 'and after another reload, from the saved entry');
+    ok(p.errs.length === 0, 'no page error: ' + JSON.stringify(p.errs));
+    await p.cx.close();
+  }
+
+  /* A PLACE THEY NEVER NAMED IS NEVER SENT, 24 December: the standing ruling is that CQ says a body place only when
+     the person named it or agreed. The notes sent the heaviest two, the release line's, the last entry's and the week's. */
+  g('PLACES · a body place goes only when it is theirs');
+  {
+    const p = await open(browser, CAPS, []);
+    const r = await p.evaluate(() => {
+      loadP(PERSON('Lance 15')); const o = JSON.parse(JSON.stringify(CURP)); o.id = 'placea'; o.name = 'Ana'; delete o.ex; delete o.example; delete o.showonly; PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0; render();
+      const said = t => { SRC_BRIEF_USED = []; SRC_BRIEF_LAST = null; const b = srcPersonBriefNow({ names: [], emails: [], ids: [] }, t || 'what did I say in my journal'); return b ? b.text : ''; };
+      const named = t => Object.keys(AV_THE).filter(b => t.replace(/they tagged [^.]*\./g, '').indexOf(' at ' + AV_THE[b]) >= 0 || new RegExp('The ' + b + ' point', 'i').test(t));
+      const at = new Date().toISOString(), bare = 'Argued with my boss about the deadline and I just took it, I was so ashamed and afraid.';
+      const put = x => { CURP.story.entries = [Object.assign({ t: at, text: bare, imprints: [], bands: { solar: 3, heart: 6, sacral: 5 }, lex: LEX_VERSION }, x)]; };
+      const seat = W.filter(n => n.sq > 0).sort((a, b) => b.sq - a.sq)[0].b;
+      put({}); const none = said(); put({ verdicts: [{ seat: B2K[seat], v: 'yes' }] }); const yes = said(); put({ placed: [{ seat: B2K[seat], at: B2K[seat], w: 'there' }] }); const told = said();
+      put({ placed: [{ seat: B2K[seat], at: B2K[seat], w: 'there' }], verdicts: [{ seat: B2K[seat], v: 'no' }] }); const no = said();
+      return { seat, none: [none.length, named(none)], yes: named(yes), told: named(told), no: named(no), t: none.slice(-220) };
+    });
+    ok(r.none[0] > 0 && !r.none[1].length, 'a place nobody named is not in the notes: ' + r.none[1] + ' ' + r.t);
+    ok(r.yes.length === 1 && r.yes[0] === r.seat, 'one they agreed to is, and no other: ' + r.yes);
+    ok(r.told.length === 1 && r.told[0] === r.seat, 'one they named is, and no other: ' + r.told);
+    ok(!r.no.length, 'and one they named and then turned down is not: ' + r.no);
     ok(p.errs.length === 0, 'no page error: ' + JSON.stringify(p.errs));
     await p.cx.close();
   }

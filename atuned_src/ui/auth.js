@@ -1671,6 +1671,9 @@ function authTalkState(){
    /* and one that knows a guess from a fact names this revision, 24 December.
       Any other is sent the notes with the guesses left out. */
    briefGroups:b.briefRevision===SRC_BRIEF_REVISION,
+   /* the daily reading, 24 December (ui/mirrorday.js): only a server that names
+      this revision is ever sent a record */
+   dayReady:b.dayRevision===MIRROR_REVISION,
    /* the reply may name what the person asked for, 24 December (CQ design D2).
       Only a server that says so is sent the names. */
    wantsReady:b.wantsRevision===SRC_TALK_WANTS_REVISION,
@@ -1796,6 +1799,18 @@ function authReleaseWrite(body,abortSignal){
   if(r.ok&&j&&j.release&&j.reframe)return {ok:true,body:j};
   return {ok:false,status:r.status,code:r.cancelled?'cancelled':r.late?'timeout':
    (j&&typeof j.code==='string')?j.code:r.status===429?'cap':r.status===503?'off':r.status===401?'signedout':r.status?'upstream':'net'};});}
+/* THE DAILY READING, 24 December (ui/mirrorday.js, engine/mirror.js), after the owner's "Yeah, do it for
+   now" to the AI on our server reading a person's whole record (DECISIONS.md, 24 December). Signed in, as
+   the written release is, because the daily cap is per account. The body is the six keys the server reads
+   and it refuses any other. The server gives the model twenty seconds. Resolves, never rejects. */
+var AUTH_DAY_WAIT_MS=24000;
+function authDayRead(body){
+ var s=authSession();
+ if(!s||!s.token)return Promise.resolve({ok:false,status:0,code:'signedout'});
+ return authCall('POST','/v1/day/read',body,s.token,false,undefined,undefined,AUTH_DAY_WAIT_MS).then(function(r){
+  var j=r&&r.body;
+  if(r.ok&&j&&j.dayRevision===MIRROR_REVISION&&j.line&&Array.isArray(j.parts))return {ok:true,day:{line:j.line,do:j.do,parts:j.parts}};
+  return {ok:false,status:r.status||0,code:r.late?'timeout':(j&&typeof j.code==='string')?j.code:r.status?'upstream':'net'};});}
 /* MANAGE BILLING, the second half of the same seam. The server asks Stripe for a Customer
    Portal session for this account's own customer and hands back its URL, and that page is
    where a plan is moved, a card replaced or a plan stopped. Nothing is sent but the session:
