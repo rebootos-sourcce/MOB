@@ -161,8 +161,8 @@ async function page() {
     ok(c.foc, 'the keyboard is on the card when nothing else had it');
     await p.keyboard.press('Escape'); ok(!await p.$('#fst'), 'Escape closes it'); await none(p, 'and it does not come back');
     await p.evaluate(() => { fsGo('release'); });
-    const st = await p.evaluate(() => ({ open: RUN.open, ready: !!RUN.qrReady, ids: (RUN.qrReady && RUN.qrReady.ids || []).length, tot: RUN.qrReady && RUN.qrReady.total }));
-    ok(st.open && st.ready && st.ids > 0 && st.tot === 25, 'its press opens the smallest release, waiting for Begin: ' + J(st));
+    const st = await p.evaluate(() => ({ open: RUN.open, ready: !!RUN.qrReady, ids: (RUN.qrReady && RUN.qrReady.ids || []).length, tot: RUN.qrReady && RUN.qrReady.total, least: CQ_SIZES[0] }));
+    ok(st.open && st.ready && st.ids > 0 && st.tot === st.least, 'its press opens the smallest release, waiting for Begin: ' + J(st));
     await p.click('#relqrgo');
     await p.waitForFunction(() => CURP.achieve.marks.some(x => x.k === 'mark:released'), null, { timeout: 60000 }).catch(() => {});
     const rl = await p.evaluate(() => ({ m: CURP.achieve.marks.filter(x => x.k === 'mark:released').length, open: RUN.open, saved: JSON.parse(localStorage.getItem('source.profiles')).some(x => x.id === CURP.id && x.achieve.marks.some(y => y.k === 'mark:released')), entry: (rcptOf(CURP.id, false)[0] || {}).entry === CURP.story.entries[0].t, card: !!document.getElementById('fst') }));
@@ -198,11 +198,11 @@ async function page() {
   }
 
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
-    g('THE WALK OF 24 DECEMBER at ' + w + ': a typed story, the release mark, 25, Begin by hand, Done'); const p = await open(w, h);
+    g('THE WALK OF 24 DECEMBER at ' + w + ': a typed story, the release mark, the smallest size, Begin by hand, Done'); const p = await open(w, h);
     await card(p); await p.click('#stkey'); await p.waitForTimeout(700); ok(!await p.$('#fst'), 'the first card goes as they start to type');
     await p.fill('#hubline', T); await p.press('#hubline', 'Enter'); await p.waitForFunction(() => /My boss/.test(ST_TEXT), null, { timeout: 20000 }).catch(() => {});
     await p.waitForTimeout(500);
-    const a = await p.evaluate(() => { hubTap('release'); const x = HUB.log.slice(-1)[0].line; hubTry('25'); return { x, ids: RUN.qrReady && RUN.qrReady.ids, text: RUN.qrReady && RUN.qrReady.text, y: HUB.log.slice(-1)[0].line }; });
+    const a = await p.evaluate(() => { hubTap('release'); const x = HUB.log.slice(-1)[0].line; hubTry(String(CQ_SIZES[0])); return { x, ids: RUN.qrReady && RUN.qrReady.ids, text: RUN.qrReady && RUN.qrReady.text, y: HUB.log.slice(-1)[0].line }; });
     ok(!/named nothing/.test(a.x) && /My boss shouted/.test(a.text || '') && /keep your story first/.test(a.y), 'the release is about the story just told, and says it will be kept: ' + J(a));
     /* read slowly: past the ninety seconds a spoken yes has */
     await p.evaluate(() => { HUB.armed.at -= 200000; }); await p.click('#relqrgo');
