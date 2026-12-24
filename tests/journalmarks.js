@@ -115,7 +115,7 @@ const cards = p => p.evaluate(() => [...document.querySelectorAll('#j3host .j3-c
 const say = async (p, t) => { await p.fill('#j3line', t); await p.press('#j3line', 'Enter'); await p.waitForTimeout(350); };
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
 
   /* ---- M5, M6, M7 on the worked example ---- */
   const p = await OPEN(browser, 'Sofia');
