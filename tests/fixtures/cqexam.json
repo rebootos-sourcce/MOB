@@ -1,5 +1,5 @@
 {
- "note": "Invented lines only. tools/cqexam.js reads this. good/bad are question examples; the grader must pass every good and fail every bad.",
+ "note": "Invented lines only. tools/cqexam.js reads this. good/bad are question examples; the grader must pass every good and fail every bad. talks.lucid is the owner's own talk of 24 December: h is what was heard, c is what CQ really answered, handed back by the stand in model. Its first line is invented to stand for the talk before it, and the c of the stock turn is invented too: the page said a line of its own there, so what the model had written is not known.",
  "good": [
   {
    "said": "My boss moved the deadline again and I just took it.",
@@ -250,6 +250,67 @@
    "The meeting ran over.",
    "You're only repeating yourself.",
    "Add breathing to my ritual."
+  ],
+  "lucid": [
+   {
+    "h": "The bugs and nothing working right. I was trying to figure out what to do next.",
+    "c": "Which bug stopped you first?"
+   },
+   {
+    "h": "Yeah, I need a deeper question from you than that.",
+    "c": "What do you mean by that?",
+    "check": "deeper"
+   },
+   {
+    "h": "How did you lose the thread?",
+    "c": "I'm here. I lost the thread when I jumped to something you hadn't said. That was my mistake.",
+    "check": "howfail"
+   },
+   {
+    "h": "How do you lose a thread? You should never lose a thread.",
+    "c": "I remember. You should tell her that.",
+    "check": "stock"
+   },
+   {
+    "h": "Tell me how you lost a thread.",
+    "c": "I lost the thread because I jumped to a made-up interpretation instead of staying with what you were saying. You asked for a deeper question, and I should have followed the thread you'd actually offered.",
+    "check": "explain"
+   },
+   {
+    "h": "Great. Can we stick with my conversation since this is about me, not about you?",
+    "c": "Yeah, you're right. I pulled us away from your story. You were talking about getting angry at the beavers and throwing them into the woods. What happened right before you did that?",
+    "check": "invented"
+   },
+   {
+    "h": "What are you trying to get up?",
+    "alts": [
+     [
+      "What are you trying to get up?",
+      0.5
+     ],
+     [
+      "What are you trying to get at?",
+      0.48
+     ]
+    ],
+    "c": "Trying to get up. What's happening right now? Are you getting out of bed or trying to get through the day?",
+    "check": "misheard"
+   },
+   {
+    "h": "I'm anxious, and I want you to help me.",
+    "c": "What's been going on with the apathy?",
+    "check": "feeling"
+   },
+   {
+    "h": "I said anxious, not apathy.",
+    "c": "You're right. You said anxious, and I shouldn't have brought in apathy. What's making it hard to get up right now?",
+    "check": "correct"
+   },
+   {
+    "h": "Wow, I didn't say it's hard to get up right now.",
+    "c": "You're right. I made assumptions and kept getting your words wrong. You said you're anxious and trying to get up. I'll stick to what you've actually said.",
+    "check": "denied"
+   }
   ]
  }
 }

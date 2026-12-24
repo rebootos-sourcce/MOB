@@ -37,14 +37,14 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 
 **Problems, first because they can hurt the alpha**
 
-1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. The hearing fix is in and untried. The other three are built on a side copy (`lucid-talk`) and not live.
+1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. The hearing fix is in and untried. The other three are pushed with this note and wait for a real talk, see the note below. The server half (Reboot-OS #184) is not merged.
 2. **The night test run is red.** The main test runs to its end: 2,574 passed, 76 failed. 70 test controls that were retired, 6 ran out of time on a busy machine. 47 jobs were red on 23 December.
 3. **The alpha quality check, 18 must fixes, 0 fixed.** Added by the design thread (`50c8ec4a1`). Each was read against everything that landed today and none is covered. One got worse: the FAQ still does not say ElevenLabs hears you.
 4. **CQ's own voice still has the crash fixed in the release voice.** Only on a copy opened off a computer's disk. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path).
 
 **Fixed 24 December on the Avatar page:** an answer changed after the quiz now stays changed when the page is opened again, and a save that fails says so; the Refine CQ screen no longer prints over its ring; and what to do today stands whole at the foot of the reading, with an arrow while there is more to read. Held by `tests/avkeep.js`. **Still open there:** on a phone the Avatar reading breaks into four thin, cut columns. The cause is in the page style file the design thread holds, and the one line fix is written out for them.
 
-**Building now, none of it live:** the three talk fixes, the pluck (`pluck-w1`), stories named in your own words and a saved talk that can be released (`sniff-fix-gates`), Today written from your whole record (server half live), setup from the Story page's Avatar and Ritual buttons, body words with fuzzy matching, three MVP lines, a walk of the tester path and a baseline of how CQ talks.
+**Building now, none of it live:** the pluck (`pluck-w1`), stories named in your own words and a saved talk that can be released (`sniff-fix-gates`), Today written from your whole record (server half live), setup from the Story page's Avatar and Ritual buttons, body words with fuzzy matching, three MVP lines, a walk of the tester path and a baseline of how CQ talks.
 
 **CQ's reply model.** You approved one real exam run. It could not start: the build machine was too busy to open the page, 0 of 58 calls were made. It is to be run again. Without the model, 26 of 34 plain asks are answered at once, and 3 more with a stand in model.
 
@@ -71,6 +71,20 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 The page holds seven lines at most, so the first Wisdom school film moved off this list. It is still his, on the Wisdom school films card.
 
 **Corrected on this pass:** Accounts said record sync was done. It is built and switched off on the server for the alpha, so that tick is gone.
+
+**CQ, your talk of 24 December: what went wrong and what is fixed.** Tested with a pretend model and microphone. How the real model words it, only a real talk can show.
+
+- "What's been going on with the apathy?" was our own line, built from your heaviest old feeling after a check refused the model's reply. Fixed: a refused reply becomes your own word and one question about it. Your notes are not used.
+- The line that names a place could say apathy too: "You are carrying apathy there", to somebody who said angry. Fixed: it no longer names a feeling you did not.
+- "I said anxious, not apathy" could be saved as "I said apathy not apathy". The browser put the word right and the page threw that away. Fixed: the right word goes into your story, and CQ is asked again.
+- "Tell me about where else it happens." was our own line too. Fixed: never said after a question, a complaint or a correction.
+- "What do you mean by that?" when you asked to go deeper. Fixed: CQ asks one layer down on the last thing you said.
+- CQ explaining itself. Fixed in the app: one short clause at most, then a question about you. The server half waits for a yes to merge (Reboot-OS #184).
+- "Get at" heard as "get up". Fixed: when the browser is unsure, CQ asks "Get up, or get at?"
+- Silence after you made a small sound. Fixed: the reply waits and is then said.
+- One server failure cut your later long turns short until a reload. Fixed.
+- Not found: where "beavers" and "being in the room" came from. Neither is in the app. Such a line is now held unless you said the words.
+- Not done: extra words after a command can still clear the question CQ just asked, and there is no screen yet that explains a bad talk.
 
 **Board note, 24 Dec. The harmonizer's pulse, from your report.**
 

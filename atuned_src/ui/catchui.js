@@ -29,6 +29,7 @@ var CATCH_LOW=[];
 function catchHear(v){
  if(typeof SRC_MIC_CONF==='number'&&SRC_MIC_CONF>0&&SRC_MIC_CONF<RELHIT_VOICE_FLOOR)CATCH_LOW=CATCH_LOW.concat(catchLow(v)).slice(-12);}
 function catchMis(row){
+ if(row&&row.mis)return true;
  if(!row||row.mis||row.heard&&(row.heard.low||row.heard.alt))return true;
  var t=catchLow(row.t); return CATCH_LOW.some(function(x){return x&&t.indexOf(x)>=0;});}
 /* whether this turn asks the model to listen for one */
