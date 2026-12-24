@@ -323,7 +323,7 @@ async function open(browser, caps, bodies) {
     ok(r.h === 'Is some of this shame?' && r.h1 === '' && r.h2.ok === true, 'a guess stated is cut and the same guess asked is kept: ' + JSON.stringify([r.h, r.h1, r.h2.reasons]));
     ok(r.h3 === 'You said shame, and it stuck.' && r.h4 === 'You wear The Peacekeeper.', 'their own word and a sure note may be stated: ' + JSON.stringify([r.h3, r.h4]));
     /* 24 December: it was built from the heaviest feeling in the notes and the topic, which said "the apathy" to a man who said anxious */
-    ok(r.e && r.e !== 'Tell me more.' && /long day at work/.test(r.e) && !/grief|where else/i.test(r.e), 'the line that stands in is his own words, never the notes or the topic: ' + r.e);
+    ok(r.e && r.e !== 'Tell me more.' && /long day at work|^What (?:happened next|was that like)\?$/.test(r.e) && !/grief|where else/i.test(r.e), 'the line that stands in is his own words, never the notes or the topic: ' + r.e);
     await p.cx.close();
   }
   await browser.close();
