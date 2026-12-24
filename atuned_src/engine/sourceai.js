@@ -571,14 +571,15 @@ function srcPlaceTell(text,turns,asked){
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
  var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
  if(!ims.length)return null;
- var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[];
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[], ids=[];
  ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
-  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0)names.push(n);});
+  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
  var w=SRC_SEAT_NOUN[top.band];
  var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
  var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
  SRC_TOLD_LINES[line]=1;
- return {seat:B2K[top.band], w:w, line:line};}
+ /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
+ return {seat:B2K[top.band], w:w, line:line, ids:ids};}
 /* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
 function srcPlaceAgreed(answer){
  var t=String(answer||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();

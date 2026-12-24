@@ -9,6 +9,11 @@
 
    KEEP      T4: "I'm done", "save this", "remember that", "keep that" ask
              Keep this?; a yes saves one entry, a no none, twice is still one
+   OFFER     S1: after the yes to "Does that fit?" CQ asks Release it? once; a
+             yes, a size and a yes start the release of that pattern, any no
+             starts nothing and it is not asked again in that talk
+   RECEIPT   S2: the talk is kept first and the receipt holds that story's time;
+             a run settled twice writes one, a refused save starts nothing
 
    Red first on 5fedbfb7e, the trunk before it.
 
@@ -63,7 +68,12 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
   const mine = b => (b.recent || []).filter(r => r.speaker === 'me').map(r => r.text), all = b => JSON.stringify(b.recent);
 
   /* every turn below is the person's own record, new and empty */
-  const own = id => p.evaluate(id => { if (RUN.open) relClose(); HUB.armed = null; HUB.story = null; HUB.done = null; HUB.log.length = 0; srcFresh(); OWN(id, 'Ann'); }, id);
+  const own = id => p.evaluate(id => { if (RUN.open) relClose(); HUB.armed = null; HUB.run = null; HUB.story = null; HUB.done = null; HUB.log.length = 0; srcFresh(); if (id !== 'mine') OWN(id, 'Ann');
+    /* the runs that finish are on the browser's own record, emptied */
+    else { MINE.story = { text: '', entries: [] }; rcptForget(MINE.id); thrForget(MINE.id); USE(MINE); }
+    /* the voice closes a run when it first sees a new record, so it sees it before one opens */
+    studioScopeSync(); }, id);
+  await p.evaluate(() => { window.MINE = CURP; });
   const ents = () => p.evaluate(() => CURP.story.entries.length);
   const armed = () => p.evaluate(() => HUB.armed && HUB.armed.kind);
 
@@ -110,6 +120,62 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     ok(!q.hit && !q.kind, 'nor while the safety line is up: ' + JSON.stringify(q));
     for (const t of ["I'm done with him", 'I said save this for later and she laughed', 'remember that night at the lake', 'I want to keep this', 'I keep that inside and it hurts', 'I told him I am done talking']) {
       const x = await hub(t); ok(!x.hit && !await armed(), 'a story line starts nothing: "' + t + '"'); }
+  }
+
+  /* a talk CQ has asked two questions in, as far as "Does that fit?" */
+  const rowNow = () => p.evaluate(() => { const r = SRC_CHAT[SRC_CHAT.length - 1]; return r && r.w === 'src' ? { key: r.key, q: r.q, ids: r.ids } : null; });
+  const line = async t => { await p.evaluate(t => { SRC_CDRAFT = t; srcChatSend(); }, t); await p.waitForTimeout(700); return rowNow(); };
+  const TALK = ['My boss shouted at me today.', 'I was furious with him.', 'I am still angry and I keep replaying it.', 'I am angry every time he walks past.', 'I stay angry all night.'];
+  /* CQ names a place only after two answered questions and a line that was not one */
+  const fit = async id => { await own(id); let r = null; for (let i = 0; i < TALK.length; i++) { reply = i < 2 ? 'What stands out to you in that?' : 'That took a lot out of you.'; await turn(TALK[i]); r = await rowNow(); if (r && /^place\|/.test(r.key)) break; } return r; };
+  const clip = () => p.evaluate(() => { stSrcSpeak = function () { return false; }; REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, 10); });
+  await clip();
+
+  g('OFFER · Release it?, once, for the pattern CQ named');
+  {
+    const f = await fit('mine'); ok(f && /Does that fit\?$/.test(f.q) && f.ids.length > 0, 'CQ names the pattern and asks: ' + JSON.stringify(f));
+    const k = sent.length, o = await line('yes');
+    ok(o && o.q === 'Release it?' && await armed() === 'offer' && sent.length === k, 'the yes is answered with Release it? and no model: ' + JSON.stringify([o, await armed()]));
+    ok(await p.evaluate(() => /yes$/.test(ST_TEXT) && stPlacedNow().length > 0), 'and the place he agreed to is still kept');
+    await p.evaluate(() => { stRender(); render(); }); ok((await rowNow()).q === 'Release it?' && await p.evaluate(() => SRC_CHAT.filter(r => r.q === 'Release it?').length) === 1, 'a repaint does not ask it again');
+    const a = await hub('yes'), names = await p.evaluate(ids => hubNames(ids), f.ids);
+    ok(a.line === 'That\'s ' + names + '. How many lines: 25, 50 or 100?', 'the yes asks how many, of that pattern: ' + a.line);
+    const b = await hub('25'), st = await p.evaluate(() => ({ ids: RUN.qrReady && RUN.qrReady.ids, going: !!(RUN.qrReady && RUN.qrReady.going), n: CURP.story.entries.length }));
+    ok(/up to 25 lines\. I'll keep your story first\. Start\?$/.test(b.line) && JSON.stringify(st.ids) === JSON.stringify(f.ids) && !st.going && st.n === 0, 'the size stages exactly it, and says the story is kept first: ' + JSON.stringify([b.line, st]));
+
+    g('RECEIPT · it holds the story it came from');
+    const c = await hub('yes');
+    const run = await p.evaluate(async () => { const id = RUN.id, t = (CURP.story.entries[0] || {}).t; for (let i = 0; i < 400 && !rcptOf(CURP.id, false).length; i++) await new Promise(z => setTimeout(z, 100));
+      const L = rcptOf(CURP.id, false); return { id, t, n: CURP.story.entries.length, text: (CURP.story.entries[0] || {}).text, rc: L }; });
+    ok(c.line === 'Your story is saved. Starting.' && run.n === 1 && /My boss shouted/.test(run.text), 'the talk is kept, once, then it starts: ' + JSON.stringify([c.line, run.n]));
+    ok(run.rc.length === 1 && run.rc[0].id === run.id && run.t && run.rc[0].entry === run.t, 'and the receipt names that story: ' + JSON.stringify([run.t, run.rc]));
+    const again = await p.evaluate(() => { const r = rcptOf(CURP.id, false)[0]; const w = rcptWrite(CURP, Object.assign({}, r)); return { dup: w.dup, n: rcptOf(CURP.id, false).length, runs: CURP.meter.qr.runs.length }; });
+    ok(again.dup === true && again.n === 1 && again.runs === 1, 'a retry writes one receipt: ' + JSON.stringify(again));
+  }
+  {
+    await own('mine'); await p.evaluate(() => { CURP.story.entries.push({ t: '2026-12-20T09:00:00.000Z', text: 'My boss humiliated me and I was furious and ashamed.', imprints: 2, bands: {} }); });
+    const l1 = await hub('quick release on the boss thing, 25 lines'), l2 = await hub('yes');
+    const r = await p.evaluate(async () => { for (let i = 0; i < 400 && !rcptOf(CURP.id, false).length; i++) await new Promise(z => setTimeout(z, 100)); return { e: (rcptOf(CURP.id, false)[0] || {}).entry, n: CURP.story.entries.length }; });
+    ok(r.e === '2026-12-20T09:00:00.000Z' && r.n === 1, 'a release of a saved story names that one and writes no other: ' + JSON.stringify([r, l1.line, l2.line]));
+  }
+  for (const [no, id] of [['no', 'offer2'], ['not now', 'offer3']]) {
+    await fit(id); await line('yes'); const r = await hub(no);
+    ok(r.line === 'Okay. Nothing has started.' && await p.evaluate(() => !RUN.open && !CURP.story.entries.length), '"' + no + '" starts nothing and saves nothing: ' + JSON.stringify(r));
+    await hub('yes'); await line('He walked past me again today and I was angry.'); await line('I am angry at him.');
+    ok(await p.evaluate(() => !RUN.open && SRC_CHAT.filter(x => x.q === 'Release it?').length === 1) && await armed() === null, 'and it is not asked again in that talk');
+  }
+  {
+    await fit('offer4'); const r = await line('not really'); ok(!r || r.q !== 'Release it?', 'a no to the fit is offered nothing: ' + JSON.stringify(r));
+    await fit('offer5'); await line('yes'); await hub('yes'); await hub('25'); const n = await hub('no');
+    ok(n.line === 'Okay. Nothing has started.' && await p.evaluate(() => !(RUN.qrReady && RUN.qrReady.going) && !CURP.story.entries.length), 'a no at Start starts nothing and keeps nothing: ' + JSON.stringify(n));
+    await fit('offer6'); await line('yes'); await hub('release it'); await hub('25'); await p.evaluate(() => { window.SAVE = pSave; pSave = function () { return false; }; });
+    const x = await hub('yes'); const s = await p.evaluate(() => { pSave = window.SAVE; return { going: !!(RUN.qrReady && RUN.qrReady.going), said: /My boss/.test(ST_TEXT) }; });
+    ok(/didn't save/.test(x.line) && !s.going && s.said, 'a story the browser would not keep starts no run and keeps his words: ' + JSON.stringify([x.line, s]));
+  }
+  {
+    await own('offer8'); await turn('My boss shouted at me.'); await turn('I was furious.');
+    const q = await p.evaluate(() => { hubTry('quick release on the boss thing'); return { ids: HUB.armed && HUB.armed.ids, want: parseStory(ST_TEXT).imprints.map(i => i.node).filter(i => BY[i].cf) }; });
+    ok(q.ids && q.ids.every(i => q.want.indexOf(i) >= 0), 'a talk of two turns is read whole, and not taken as naming nothing: ' + JSON.stringify(q));
   }
 
   ok(errs.length === 0, 'no page error: ' + JSON.stringify(errs));
