@@ -11,13 +11,16 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 1. **CQ's writer switches off on 14 January.** The company that makes the small AI model CQ uses to write its replies (OpenAI, gpt-4o-mini) is due to shut it down ten days into the alpha. The live server still uses it today. The server can already run a newer one. Nobody has picked, tested or switched it on.
 2. **The CQ ring loads slowly on Mac,** in Chrome, Safari and Firefox. A tester thought it was broken. Reported 24 December, being looked into. Not fixed.
 3. **The big night test is red.** Every night a robot runs all our checks. The last six runs we looked at all failed. Publishing still works, because a shorter check guards it, but the short check can miss things.
+4. **Quick Release can refuse to start on a big run.** With four or more places at a hundred lines each, it can run out of different sentences and say it could not start. It began on 22 December, when body places left the lines (`29e7d4861`). Six places at a hundred fall about 590 lines short, so it needs more written lines or an agreed way to say one line at two places. Not fixed.
+5. **Two readings are missing on the Field on a phone.** The CQ and Flow rows are hidden there, so a tap or a hold on them does nothing. Found by the main test, not fixed.
+6. **The main test now runs to its end, and it is red:** 2,574 checks passed and 76 failed on 24 December. None of the 76 is new since 22 December. Most still test the old Field: its glass tool bar, its three views and its folding left column, which the approved Field no longer draws. Each one needs a yes or no: retire the check, or bring the control back. A full run prints each by file and line (`node tests/functional.js`).
+7. **CQ's own voice still has the crash fixed in the release voice.** On a copy of the app opened off a computer's disk, cutting a spoken reply short can close the page. The live site is not expected to do it. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path), which another builder holds.
 
 **Building now**
 
 1. The CQ ring speed problem.
-2. A repair so the main test runs to the end.
-3. The release loop: a release remembers its story, and CQ asks once, later, how it is now.
-4. A second way to understand: if CQ does not know your words, it offers its best guess and you say yes or no. The server half is done.
+2. The release loop: a release remembers its story, and CQ asks once, later, how it is now.
+3. A second way to understand: if CQ does not know your words, it offers its best guess and you say yes or no. The server half is done.
 
 **Not started, or stopped**
 
