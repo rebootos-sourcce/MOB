@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5676 dcc784d72 2026-12-24 22:20"><head><meta charset="utf-8">
+<html lang="en" data-build="v5706 ab6b10a9 2026-12-24 22:42"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -28498,6 +28498,81 @@ const CODE_RETIRED=[
 
 try{window.__at&&window.__at('engine/data/codes.js');}catch(e){}
 /* ============================================================
+   QUESTS AND STARTER KITS, THE DEFINITIONS. 24 December.
+
+   A definition is what a quest is. A person's go at one is on their record
+   under practice.quests and names a definition by id and version (engine/
+   quest.js), so a row here is never edited once a person could have taken it
+   on: a change is a new row with the next version, and the run keeps showing
+   the version it was accepted under. id is identity and never renumbers.
+
+   EVERY ROW BELOW IS A SAMPLE. The owner, 24 December: "Just get the logic
+   and the system set up, and we'll figure out what the content is later on."
+   Each carries placeholder:true, and each string says sample in its own
+   words, so a row that is shown cannot be taken for the real thing.
+
+   QUEST_PLACEHOLDER_ON IS THE ONE SWITCH, and every reader asks it. On: the
+   samples show, by his word the same day (asked "Should the placeholder quest
+   text show on the live site so you can check the wiring there?": "Yes.").
+   Off: no sample is shown, offered or read back by anything. It goes off
+   before the alpha opens on 4 January unless real rows have replaced these.
+
+   levels: how big the person chose to go. time is minutes a day, how is how
+   hard in plain words, practices the day's steps. A level is picked by the
+   person and by nothing else. pats are codes (engine/data/codes.js), arch the
+   twelve's own. after is what a side quest appears on the completion of.
+   ============================================================ */
+var QUEST_PLACEHOLDER_ON=true;
+var QUEST_DEFS=[
+ {id:'QU001', v:1, kind:'main', placeholder:true, from:'curated',
+  title:'Sample quest: stand in your truth',
+  intention:'Sample intention: do the thing you said you would do, today.',
+  arch:['AR03'], pats:['S01'], days:21,
+  levels:[
+   {n:1, time:5, how:'Sample level: light', practices:[
+    {k:'release', say:'Sample release: one thing you put off today.'},
+    {k:'challenge', say:'Sample challenge: do one small thing you said you would.'}]},
+   {n:2, time:10, how:'Sample level: steady', practices:[
+    {k:'release', say:'Sample release: one thing you put off today.'},
+    {k:'reframe', say:'Sample reframe: the same thing, said as already done.'},
+    {k:'challenge', say:'Sample challenge: do it at the hour you said, with no deal made.'}]},
+   {n:3, time:20, how:'Sample level: hard', practices:[
+    {k:'release', say:'Sample release: the thing you have put off longest.'},
+    {k:'reframe', say:'Sample reframe: the same thing, said as already done.'},
+    {k:'practice', say:'Sample practice: sit with it for five minutes.'},
+    {k:'challenge', say:'Sample challenge: finish the one you would rather trade away.'}]}],
+  evidence:{days:21}, after:null},
+ {id:'QU002', v:1, kind:'side', placeholder:true, from:'curated',
+  title:'Sample side quest: do it again',
+  intention:'Sample intention: do the same thing on three days.',
+  arch:['AR03'], pats:['S01'], days:3,
+  levels:[{n:1, time:5, how:'Sample level: light', practices:[
+    {k:'challenge', say:'Sample challenge: do it again, the same way.'}]}],
+  evidence:{days:3}, after:{on:'release'}},
+ {id:'QU003', v:1, kind:'side', placeholder:true, from:'curated',
+  title:'Sample side quest: tell one person',
+  intention:'Sample intention: tell one person what changed.',
+  arch:['AR03','AR02'], pats:[], days:1,
+  levels:[{n:1, time:10, how:'Sample level: light', practices:[
+    {k:'challenge', say:'Sample challenge: tell one person what changed.'}]}],
+  evidence:{days:1}, after:{on:'quest'}}];
+/* A STARTER KIT FOR EACH OF THE TWELVE, keyed by code, in ARCH's order. */
+var ARCH_KITS=[
+ {a:'AR01', v:1, placeholder:true, purpose:'Sample purpose for the Warrior.', gift:'Sample gift for the Warrior.', shadow:'Sample shadow for the Warrior.', belief:'Sample limiting belief for the Warrior.', truth:'Sample embodied truth for the Warrior.', practice:'Sample practice for the Warrior.', challenge:'Sample challenge for the Warrior.'},
+ {a:'AR02', v:1, placeholder:true, purpose:'Sample purpose for the Sage.', gift:'Sample gift for the Sage.', shadow:'Sample shadow for the Sage.', belief:'Sample limiting belief for the Sage.', truth:'Sample embodied truth for the Sage.', practice:'Sample practice for the Sage.', challenge:'Sample challenge for the Sage.'},
+ {a:'AR03', v:1, placeholder:true, purpose:'Sample purpose for the Rebel.', gift:'Sample gift for the Rebel.', shadow:'Sample shadow for the Rebel.', belief:'Sample limiting belief for the Rebel.', truth:'Sample embodied truth for the Rebel.', practice:'Sample practice for the Rebel.', challenge:'Sample challenge for the Rebel.'},
+ {a:'AR04', v:1, placeholder:true, purpose:'Sample purpose for the Caregiver.', gift:'Sample gift for the Caregiver.', shadow:'Sample shadow for the Caregiver.', belief:'Sample limiting belief for the Caregiver.', truth:'Sample embodied truth for the Caregiver.', practice:'Sample practice for the Caregiver.', challenge:'Sample challenge for the Caregiver.'},
+ {a:'AR05', v:1, placeholder:true, purpose:'Sample purpose for the Creator.', gift:'Sample gift for the Creator.', shadow:'Sample shadow for the Creator.', belief:'Sample limiting belief for the Creator.', truth:'Sample embodied truth for the Creator.', practice:'Sample practice for the Creator.', challenge:'Sample challenge for the Creator.'},
+ {a:'AR06', v:1, placeholder:true, purpose:'Sample purpose for the Magician.', gift:'Sample gift for the Magician.', shadow:'Sample shadow for the Magician.', belief:'Sample limiting belief for the Magician.', truth:'Sample embodied truth for the Magician.', practice:'Sample practice for the Magician.', challenge:'Sample challenge for the Magician.'},
+ {a:'AR07', v:1, placeholder:true, purpose:'Sample purpose for the Ruler.', gift:'Sample gift for the Ruler.', shadow:'Sample shadow for the Ruler.', belief:'Sample limiting belief for the Ruler.', truth:'Sample embodied truth for the Ruler.', practice:'Sample practice for the Ruler.', challenge:'Sample challenge for the Ruler.'},
+ {a:'AR08', v:1, placeholder:true, purpose:'Sample purpose for the Explorer.', gift:'Sample gift for the Explorer.', shadow:'Sample shadow for the Explorer.', belief:'Sample limiting belief for the Explorer.', truth:'Sample embodied truth for the Explorer.', practice:'Sample practice for the Explorer.', challenge:'Sample challenge for the Explorer.'},
+ {a:'AR09', v:1, placeholder:true, purpose:'Sample purpose for the Lover.', gift:'Sample gift for the Lover.', shadow:'Sample shadow for the Lover.', belief:'Sample limiting belief for the Lover.', truth:'Sample embodied truth for the Lover.', practice:'Sample practice for the Lover.', challenge:'Sample challenge for the Lover.'},
+ {a:'AR10', v:1, placeholder:true, purpose:'Sample purpose for the Jester.', gift:'Sample gift for the Jester.', shadow:'Sample shadow for the Jester.', belief:'Sample limiting belief for the Jester.', truth:'Sample embodied truth for the Jester.', practice:'Sample practice for the Jester.', challenge:'Sample challenge for the Jester.'},
+ {a:'AR11', v:1, placeholder:true, purpose:'Sample purpose for the Everyman.', gift:'Sample gift for the Everyman.', shadow:'Sample shadow for the Everyman.', belief:'Sample limiting belief for the Everyman.', truth:'Sample embodied truth for the Everyman.', practice:'Sample practice for the Everyman.', challenge:'Sample challenge for the Everyman.'},
+ {a:'AR12', v:1, placeholder:true, purpose:'Sample purpose for the Innocent.', gift:'Sample gift for the Innocent.', shadow:'Sample shadow for the Innocent.', belief:'Sample limiting belief for the Innocent.', truth:'Sample embodied truth for the Innocent.', practice:'Sample practice for the Innocent.', challenge:'Sample challenge for the Innocent.'}];
+
+try{window.__at&&window.__at('engine/data/quests.js');}catch(e){}
+/* ============================================================
    THE WORDS THAT STOP A RELEASE, 17 October. A closed list, and the one
    table that turns the behaviour off.
 
@@ -39956,7 +40031,6 @@ function pSave(){ if(!CURP)return false; saveProfile(CURP);
  var ac0=(typeof achHold==='function')?achHold(CURP):undefined;
  if(typeof achTry==='function')achTry(CURP,Date.now(),{cq:achCqNow()});
  if(!pPersist()){ tlBack(CURP,tl0); if(typeof achBack==='function')achBack(CURP,ac0); return false; }
- if(typeof achTold==='function')achTold(CURP,ac0);
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
    replaced whole by tlCapture and never written into, so the list's copy is
@@ -40002,7 +40076,6 @@ function pSaveSnap(){
   if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now(),{cq:achCqNow()}); }
   if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null;
    if(acHeld){ achBack(CURP,ac0); acHeld=false; } return false; }
-  if(acHeld)achTold(CURP,ac0);
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
@@ -44572,7 +44645,9 @@ function practiceValidate(errs,o,base){
    their own record. This carries the object through as it was found, every
    byte of it, and writes none. It is held to three things only: that it is an
    object, that nothing in it at any depth is an account, payment or session
-   field (PR_NEVER), and a ceiling, over which it is refused and never cut. */
+   field (PR_NEVER), and a ceiling, over which it is refused and never cut.
+   What this build does know of a quest is questsWhy's to hold (engine/
+   quest.js), which refuses by name and takes nothing out. */
 var PR_QUESTS_MAX=262144;
 function practiceQuestsCheck(errs,path,v,P){
  if(typeof v!=='object'||Array.isArray(v)){errs.push(path+' is not an object'); return;}
@@ -44580,7 +44655,8 @@ function practiceQuestsCheck(errs,path,v,P){
  if(txt.length>PR_QUESTS_MAX){errs.push(path+' holds '+txt.length+' characters, more than '+PR_QUESTS_MAX); return;}
  P.quests=JSON.parse(txt,function(k,x){if(!Array.isArray(this)&&PR_NEVER.indexOf(k)>=0)bad[k]=1; return x;});
  Object.keys(bad).forEach(function(k){errs.push(path+' may not carry '+k
-  +': a practice object belongs to the record that holds it and carries no account, payment or session field');});}
+  +': a practice object belongs to the record that holds it and carries no account, payment or session field');});
+ if(typeof questsWhy==='function')questsWhy(errs,path,P.quests);}
 
 /* the indexes the cross checks and the actions both read */
 function prIndex(P){
@@ -55441,11 +55517,11 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','turn','thread','stack','change'];
+var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','thread','stack','change'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
-var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','turn','change'];
+var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','change'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -55505,9 +55581,6 @@ function srcPersonBrief(o,who,skip){
  var ls=cl(o.lastRelease,120); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
  var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
- /* the first turn of the loop is closed (firstClosed, engine/firstturn.js), so
-    CQ never walks a person through a first session they have had */
- if(o.turn===true)P.turn={w:[],t:'They have told a story, run a release and done one small act, so they are not new here.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
  var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
  /* the week's line when it names a point the engine read, which is a guess */
@@ -58209,11 +58282,6 @@ function embodyDid(p,seat,o,now){
  if(words)args.notes=words.slice(0,2000);
  var r=practiceDo(p.practice,'evidence_record',args,t);
  return r.ok?{ok:true, P:r.P, id:r.id}:{ok:false, err:r.errs.join('; ')};}
-/* the earliest stamp in a list of dated rows, or null when none is dated */
-function markFirstAt(rows){
- var t=null;
- (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
- return t;}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -58255,20 +58323,6 @@ var MARKS=[
   ic:'M9 5L4 10l5 5 M4 10h10a5 5 0 010 10h-4',
   t:function(l,s,p){return pracBack(pracDaysAt(p,s.today));}},
  /* ground */
- /* THE FIRST RELEASE, 24 December. Finishing one was the biggest thing a new
-    person did and nothing named it: the nearest marks were Ten addresses and
-    First clearing. A DRAFT NAME, draft:true, because naming is the owner's
-    (FIRST-SESSION, lane 1); the key is identity and stays when he renames it.
-    It reads the ground a release opened, the record address.first is paid off
-    (engine/progress.js), so a run stopped early counts for the lines it said:
-    the record keeps no mark of a run that was cut short, and the person was
-    told to stop whenever they like. */
- {k:'released', draft:true, fam:'Ground', b:'Throat', nm:'First release',
-  to:'Run one release. Stop whenever you like.',
-  d:'You ran your first release, at your own pace.',
-  ic:'M7 17a5 5 0 0110 0 M9 12.5V8 M12 11.5V6 M15 12.5V8',
-  on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&/^addr:/.test(f.k);}));},
-  t:function(l){return l.ground>=1;}},
  {k:'ten', fam:'Ground', b:'Throat', nm:'Ten addresses',
   to:'Open ten different addresses with a release. An address is one exact place in your body.',
   d:'Ten distinct addresses opened. Not ten runs. Ten places.',
@@ -58283,9 +58337,6 @@ var MARKS=[
   to:'Write one story of something that happened, in your own words.',
   d:'You told it something true and let it read the charge out of that.',
   ic:'M4 5h16v11H8l-4 4z',
-  /* on is the moment it happened, when the record holds it (achMarkSource,
-     engine/achieve.js), so the receipt carries that day and never a guess */
-  on:function(p){return markFirstAt((p&&p.story&&p.story.entries)||[]);},
   t:function(l,s,p){return !!(p&&p.story&&(p.story.entries||[]).length);}},
  {k:'kept', fam:'Ground', b:'Throat', nm:'Ten stories',
   to:'Write a story on ten different days.',
@@ -66279,21 +66330,6 @@ function achTry(p,now,o){
   if(!r.ok){achBack(p,held); return {wrote:0, errs:r.errs};}
   p.achieve=r.achieve; return {wrote:add.marks.length};}
  catch(e){achBack(p,held); return null;}}
-/* AND THE HOST IS TOLD ONCE THE WRITE HAS LANDED, 24 December. A receipt was
-   written on the save and nobody knew: First story landed in silence. The save
-   calls this after the disk has taken it and never before, so what a person is
-   shown is what the record holds. keys are the marks this save dated to
-   today; one written undated was earned some other day and is not news. It
-   answers every landed save, with no keys on most, because choosing an act moves a
-   person on and earns nothing. A host that throws never costs the save. */
-var ACH_HOST=null;
-function bindEarned(fn){ACH_HOST=(typeof fn==='function')?fn:null; return !!ACH_HOST;}
-function achTold(p,held){
- if(!ACH_HOST||!p)return;
- try{
-  var had={}; ((held&&held.marks)||[]).forEach(function(x){if(x)had[x.k]=1;});
-  ACH_HOST(p,((p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&!had[x.k]&&x.at!==null;}).map(function(x){return x.k;}));}
- catch(e){}}
 /* ============================================================
    A LEVEL REACHED NEVER GOES DARK, ca-11. His D04 in the V3 handoff: an
    earned level stays lit. Until tonight a level was only read off the done
@@ -66590,12 +66626,6 @@ function achMarkSource(p,now,have){
    if(days===null)days=markDays(p,now)||{};
    var d=days[m.k];
    out.push({k:k, at:d===today?stamp:null, v:1, ev:typeof d==='number'?['pday:'+d]:['state:'+m.k]});}
-  /* A MARK THE RECORD CAN DATE IS DATED OFF THE RECORD, 24 December. A new
-     person's first save has no receipts yet, so their First story, told that
-     minute, was written undated like one told last year; and First release,
-     added today, would have been dated today on a record that released months
-     ago. on answers the day it happened, and only that day is stamped. */
-  else if(m.on){var w=m.on(p); out.push({k:k, at:w!==null&&pracDay(w)===today?stamp:null, v:1, ev:['state:'+m.k]});}
   else out.push({k:k, at:settled?stamp:null, v:1, ev:['state:'+m.k]});});
  return out;}
 ACH_SOURCES.push(achMarkSource);
@@ -66672,89 +66702,551 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
 
 try{window.__at&&window.__at('engine/achieve.js');}catch(e){}
 /* ============================================================
-   THE FIRST TURN OF THE LOOP, 24 December, the owner: "What is their first
-   achievement as a full core loop experience? Or first three achievements?"
-   and "I want to make sure that all the schema, foundation, logic systems,
-   information architecture, that everything's wired and connected."
+   QUESTS, AND HOW AN ARCHETYPE STANDS TO A PERSON. 24 December, owner: "Just
+   get the logic and the system set up."
 
-   WHY THIS EXISTS. Every part of a first session was built and nothing said
-   what came next: a story was kept in silence, a finished release named no
-   achievement of its own, and a person who had done both was left standing.
-   This file answers one question, off the record and nothing else: where is
-   this person in their first turn of discover, play, flow and embody, and
-   what is the one next step.
+   A quest is a definition (engine/data/quests.js) and a person's run at it.
+   The run is on the record beside the practices, practice.quests:
 
-   IT STORES NOTHING. The turn is read each time from what is already there:
-   the stories, the ground released, the ritual plans, the ritual days, and
-   the receipts of the three achievements (engine/achieve.js), so a story
-   deleted later never sends a person back to the start. There is no saved
-   step to go stale and no new field to cross the boundary.
+     {v:1, runs:[{id, q, qv, by, def?, steps:[{id, at, act, by, ...}]}]}
 
-   A STEP IS NAMED, NEVER COUNTED. Each quarter is asked its own question, so
-   a person who marked a ritual before they told a story is read as having done
-   the one and not the other. The next step is the first quarter of the loop
-   they have not done.
+   WHAT IS STORED IS WHAT HAPPENED, and nothing else. A run is a list of dated
+   steps that only grows. Where it stands, its level, the day it is on, its
+   pauses and its edits are all read off that list (questState), so no state
+   is stored that a second tab could overwrite and none that could disagree
+   with the steps. A step's id is worked out from what it is, so the same act
+   sent twice is one step, and two copies of a record join by id.
 
-   THE TURN IS THREE ACHIEVEMENTS AND FOUR QUARTERS. Flow is choosing the act
-   and embody is doing it, one act and not two, so flow has no achievement
-   of its own. A finished turn answers no next step, for ever, which is what
-   keeps this away from a person who went round long ago.
+   THE PLAN IS THE PRACTICE STORE'S. Taking a quest on writes a goal, one
+   behavior and a protocol there through practiceDo, under ids worked out from
+   the run's, so a run holds no second copy of a plan and an earlier version
+   is never written over (rule 11, engine/practice.js).
 
-   WHO CALLS WHAT. firstNext is the one next step (the card in
-   ui/firstturn.js, and CQ's spoken hand offs when that lane is built).
-   firstClosed is whether the turn is closed (the quest engine, and CQ's notes
-   about the person). fsGo, in ui/firstturn.js, takes a person to a step, and
-   is what the signal test and the observer test call when they end.
+   A DAY IS A REFERENCE. A did step names a record that exists already, a
+   ritual day, a practice event, a release receipt, a challenge day or a piece
+   of evidence. It pays nothing. Points and CQ read those records and never
+   this list: a quest is not a challenge row, because the challenge list pays
+   by itself (chalPoints).
 
-   Pure and host free; the caller passes the moment.
+   WHO MAY DO WHAT is QUEST_BY and the boundary holds it too. Only the person
+   accepts, declines, picks a level, pauses, finishes or says it is lived. CQ
+   and a rule may offer a quest and may propose a change, and a change waits
+   for a yes. There is no path by which either moves a level.
+
+   FINISHED IS NOT LIVED. completed says the days were kept. Whether it shows
+   up in the person's life is unknown until they say, and nothing sets it for
+   them.
+
+   Every writer here is pure: it answers the next practice object or the
+   reasons it will not, and says nothing is saved. questKeep is the one that
+   saves, and says so only when the write landed. No browser.
    ============================================================ */
-var FIRST_STEPS=[
- /* q the quarter, k the step's own name, mark the achievement that closes it */
- {q:'discover', k:'story', mark:'told'},
- {q:'play', k:'release', mark:'released'},
- {q:'flow', k:'act', mark:null},
- {q:'embody', k:'do', mark:'first'}];
-/* the achievements of the turn, in loop order */
-var FIRST_MARKS=FIRST_STEPS.filter(function(s){return s.mark;}).map(function(s){return s.mark;});
-/* the ritual a person has chosen and can do today: the newest plan on the
-   record not stopped, started, and not run out. Null when there is none. */
-function firstPlan(p,today){
- var L=(p&&p.practice&&Array.isArray(p.practice.plans))?p.practice.plans:[], best=null, at=null;
- L.forEach(function(x){
-  if(!x||x.stop||!Array.isArray(x.steps)||!x.steps.length)return;
-  var d=pracDay(x.from); if(!pracSoon(d,today)||(x.days&&today>=d+x.days))return;
-  if(best===null||Date.parse(x.from)>=at){best=x; at=Date.parse(x.from);}});
- return best;}
-/* the whole read: what each quarter holds, where the person is, the one next
-   step, and whether the turn is closed. A worked example is nobody's first
-   session and is answered with nothing to do. */
-function firstRead(p,now){
- now=now||Date.now();
- var out={at:null, next:null, closed:false, done:{discover:false, play:false, flow:false, embody:false}};
- if(!p||typeof p!=='object'||(typeof showOnly==='function'&&showOnly(p)))return out;
- var live={}, plan=firstPlan(p,pracDay(now)), l=null, s=null;
- try{l=ledgerRead(p,now); s=streakRead(p,now);}catch(e){return out;}
- MARKS.forEach(function(m){
-  if(FIRST_MARKS.indexOf(m.k)<0)return;
-  live[m.k]=achHas(p,'mark:'+m.k)||!!m.t(l,s,p);});
- FIRST_STEPS.forEach(function(x){
-  out.done[x.q]=x.mark?!!live[x.mark]:(!!plan||!!live.first);});
- out.closed=FIRST_MARKS.every(function(k){return !!live[k];});
- if(out.closed)return out;
- var n=FIRST_STEPS.filter(function(x){return !out.done[x.q];})[0];
- out.at=n.q; out.next={k:n.k, q:n.q};
- /* the act to do is named by the plan's own id, so whoever draws it marks that one */
- if(n.k==='do'&&plan)out.next.plan=plan.id;
- return out;}
-/* the one next step of the first turn, {k, q}, or null once it is closed */
-function firstNext(p,now){return firstRead(p,now).next;}
-/* has this person been once round the loop */
-function firstClosed(p,now){return firstRead(p,now).closed;}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
- FIRST_STEPS:FIRST_STEPS, FIRST_MARKS:FIRST_MARKS, firstPlan:firstPlan, firstRead:firstRead,
- firstNext:firstNext, firstClosed:firstClosed, bindEarned:bindEarned, achTold:achTold});
+var QUEST_V=1;
+var QUEST_WHO=['person','cq','rule'];
+/* every act this build knows and who may do it */
+var QUEST_BY={offered:QUEST_WHO, proposed:QUEST_WHO, did:['person','rule'],
+ accepted:['person'], started:['person'], declined:['person'], level:['person'], paused:['person'],
+ resumed:['person'], plan_yes:['person'], plan_no:['person'], corrected:['person'],
+ completed:['person'], cancelled:['person'], lived_said:['person'], lived_yes:['person'], lived_no:['person']};
+/* what each act may follow, and where it leaves the run. to null moves nothing */
+var QUEST_FLOW={accepted:{from:['offered'],to:'accepted'}, declined:{from:['offered'],to:'declined'},
+ started:{from:['accepted'],to:'active'}, paused:{from:['active'],to:'paused'}, resumed:{from:['paused'],to:'active'},
+ completed:{from:['active','paused'],to:'completed'}, cancelled:{from:['accepted','active','paused'],to:'cancelled'},
+ level:{from:['accepted','active','paused'],to:null}, proposed:{from:['accepted','active','paused'],to:null},
+ plan_yes:{from:['accepted','active','paused'],to:null}, plan_no:{from:['accepted','active','paused'],to:null},
+ did:{from:['active','paused','completed'],to:null}, corrected:{from:['offered','accepted','active','paused','completed'],to:null},
+ lived_said:{from:['active','paused','completed'],to:null}, lived_yes:{from:['active','paused','completed'],to:null},
+ lived_no:{from:['active','paused','completed'],to:null}};
+/* steps stamped at one moment, in the order they can only have happened */
+var QUEST_FIRST={offered:-3, accepted:-2, started:-1};
+var QUEST_OPEN=['offered','accepted','active','paused'];
+var QUEST_KINDS=['main','side'];
+var QUEST_STEP={release:'release', reframe:'reframe', practice:'behavior', challenge:'real_world_action'};
+var QUEST_ONCE=['accepted','started','declined','completed','cancelled'];
+var QUEST_REF=['ritual','event','release','challenge','evidence'];
+var QUEST_PAT=['saboteur','structure','family','pole','emotion','address'];
+var QUEST_ID=/^[A-Za-z0-9_.-]{1,40}$/, QUEST_DEF_KEYS=['id','v','kind','placeholder','from','title','intention',
+ 'arch','pats','days','levels','evidence','after'];
 
-try{window.__at&&window.__at('engine/firstturn.js');}catch(e){}
+function qsObj(x){return !!x&&typeof x==='object'&&!Array.isArray(x);}
+function qsCopy(x){return JSON.parse(JSON.stringify(x));}
+function qsInt(x,lo,hi){return typeof x==='number'&&x%1===0&&x>=lo&&x<=hi;}
+function qsWord(x,max){return typeof x==='string'&&x.trim().length>0&&x.length<=max;}
+
+/* ---------------- a definition ---------------- */
+/* what is wrong with one, by name. The same check for a row written here and
+   for one CQ writes, which travels on its own run. A reward is not a field:
+   what a side quest gives is not decided, so a row that names one is refused
+   like any other key nobody declared. */
+function questDefWhy(d){
+ if(!qsObj(d))return ['a quest is not an object'];
+ var e=[], at='quest '+String(d.id);
+ Object.keys(d).forEach(function(k){if(QUEST_DEF_KEYS.indexOf(k)<0)e.push(at+' may not carry '+k);});
+ if(typeof d.id!=='string'||!QUEST_ID.test(d.id))e.push(at+' has no id');
+ if(!qsInt(d.v,1,10000))e.push(at+' has no version');
+ if(QUEST_KINDS.indexOf(d.kind)<0)e.push(at+' is not main or side');
+ if(d.from!=='curated'&&d.from!=='generated')e.push(at+' does not say whether it is curated or generated');
+ if(d.placeholder!==undefined&&typeof d.placeholder!=='boolean')e.push(at+'.placeholder is not true or false');
+ if(!qsWord(d.title,120))e.push(at+' has no title');
+ if(!qsWord(d.intention,400))e.push(at+' has no intention');
+ if(!qsInt(d.days,1,365))e.push(at+'.days is not a number of days');
+ if(!Array.isArray(d.arch)||!d.arch.length||!d.arch.every(function(a,i){return questArch(a)===a&&d.arch.indexOf(a)===i;}))
+  e.push(at+'.arch is not a list of archetype codes');
+ if(!Array.isArray(d.pats)||!d.pats.every(function(a,i){return !!questPat(a)&&d.pats.indexOf(a)===i;}))
+  e.push(at+'.pats is not a list of pattern codes');
+ if(!Array.isArray(d.levels)||!d.levels.length||d.levels.length>9)e.push(at+' has no levels to preview');
+ else d.levels.forEach(function(l,i){
+  var q=at+'.levels['+i+']';
+  if(!qsObj(l)||l.n!==i+1){e.push(q+' is not level '+(i+1)); return;}
+  if(!qsInt(l.time,1,1440))e.push(q+' does not say how long it takes');
+  if(!qsWord(l.how,80))e.push(q+' does not say how hard it is');
+  if(!Array.isArray(l.practices)||!l.practices.length||l.practices.length>12)e.push(q+' has no practices');
+  else l.practices.forEach(function(x,j){var w=questStepWhy(x); if(w)e.push(q+'.practices['+j+'] '+w);});});
+ if(!qsObj(d.evidence)||!qsInt(d.evidence.days,1,qsInt(d.days,1,365)?d.days:365))e.push(at+' does not say how many kept days finish it');
+ if(d.kind==='side'?!(qsObj(d.after)&&Object.prototype.hasOwnProperty.call(QUEST_AFTER,d.after.on)):d.after!=null)
+  e.push(at+(d.kind==='side'?' is a side quest and names no completion it appears on':' is a main quest and names a completion'));
+ return e;}
+/* one practice of a level or of a proposed change */
+function questStepWhy(x){
+ if(!qsObj(x))return 'is not a practice';
+ var bad=Object.keys(x).filter(function(k){return ['k','say','practice'].indexOf(k)<0;});
+ if(bad.length)return 'may not carry '+bad.join(', ');
+ if(!Object.prototype.hasOwnProperty.call(QUEST_STEP,x.k))return 'is not one of '+Object.keys(QUEST_STEP).join(', ');
+ if(!qsWord(x.say,500))return 'has no words';
+ if(x.practice!==undefined&&!RIT_STEP[x.practice])return 'names no practice in the library';
+ return null;}
+/* THE ONE SWITCH, asked by every reader and every writer of a row */
+function questShows(row){return !!row&&(row.placeholder!==true||QUEST_PLACEHOLDER_ON===true);}
+function questDef(id,v){
+ var L=QUEST_DEFS.filter(function(d){return d.id===id&&(v===undefined||d.v===v);});
+ return L.length?L.reduce(function(a,b){return b.v>a.v?b:a;}):null;}
+/* the newest version of each, as a picker shows them, levels and all */
+function questList(kind){
+ var ids={}; QUEST_DEFS.forEach(function(d){if(!kind||d.kind===kind)ids[d.id]=1;});
+ return Object.keys(ids).map(function(id){return questDef(id);}).filter(questShows).map(qsCopy);}
+function questRunDef(run){return run?(run.def||questDef(run.q,run.qv)):null;}
+/* an archetype by code or by name, to its code */
+function questArch(a){
+ for(var i=0;i<CODE_ARCH.length;i++)if(CODE_ARCH[i][0]===a||CODE_ARCH[i][1]===a)return CODE_ARCH[i][0];
+ return null;}
+function questArchNm(c){var r=CODE_ARCH.filter(function(x){return x[0]===c;})[0]; return r?r[1]:null;}
+function questPat(c){
+ var k=typeof c==='string'?codeKind(c):null; return k&&QUEST_PAT.indexOf(k)>=0?{id:c, nm:codeName(c), kind:k}:null;}
+function archKit(a){
+ var c=questArch(a), k=ARCH_KITS.filter(function(x){return x.a===c;})[0];
+ return questShows(k)?qsCopy(k):null;}
+
+/* ---------------- the boundary ----------------
+   Called by practiceQuestsCheck (engine/practice.js), which has already copied
+   the object through. This adds the rules this build knows for v 1 and takes
+   nothing out: a key or an act it does not know belongs to a later build and
+   stays as it was. A quest the table does not hold loads and reads as past. */
+function questsWhy(errs,path,o){
+ if(!qsInt(o.v,1,1e6)){errs.push(path+'.v is not a version'); return;}
+ if(o.v>QUEST_V)return;
+ if(o.runs===undefined)return;
+ if(!Array.isArray(o.runs)){errs.push(path+'.runs is not a list'); return;}
+ var seen={};
+ o.runs.forEach(function(r,i){
+  var p=path+'.runs['+i+']';
+  if(!qsObj(r)){errs.push(p+' is not a quest'); return;}
+  if(typeof r.id!=='string'||!QUEST_ID.test(r.id)){errs.push(p+'.id is not an id'); return;}
+  if(seen[r.id])errs.push(p+' repeats the id '+r.id); seen[r.id]=1;
+  if(typeof r.q!=='string'||!QUEST_ID.test(r.q))errs.push(p+'.q names no quest');
+  if(!qsInt(r.qv,1,10000))errs.push(p+'.qv is not a version');
+  if(QUEST_WHO.indexOf(r.by)<0)errs.push(p+'.by is not one of '+QUEST_WHO.join(', '));
+  if(r.def!==undefined)questDefWhy(r.def).forEach(function(w){errs.push(p+'.def: '+w);});
+  if(!Array.isArray(r.steps)||!r.steps.length){errs.push(p+'.steps is not a list of steps'); return;}
+  var ids={};
+  r.steps.forEach(function(s,j){
+   var q=p+'.steps['+j+']';
+   if(!qsObj(s)){errs.push(q+' is not a step'); return;}
+   if(typeof s.id!=='string'||!s.id||s.id.length>160)errs.push(q+'.id is not an id');
+   else {if(ids[s.id])errs.push(q+' repeats the id '+s.id); ids[s.id]=1;}
+   if(typeof s.at!=='string'||isNaN(Date.parse(s.at)))errs.push(q+'.at is not a date');
+   if(typeof s.act!=='string'||!s.act){errs.push(q+'.act is not an act'); return;}
+   if(!Object.prototype.hasOwnProperty.call(QUEST_BY,s.act))return;
+   if(QUEST_BY[s.act].indexOf(s.by)<0)errs.push(q+' is '+s.act+' by '+JSON.stringify(s.by)+', and only '+QUEST_BY[s.act].join(' or ')+' may do that');
+   if((s.act==='level'||s.act==='accepted')&&!qsInt(s.level,1,9))errs.push(q+'.level is not a level');
+   if(s.act==='proposed'&&!qsInt(s.ver,1,10000))errs.push(q+'.ver is not a plan version');
+   if(s.act==='corrected'&&!(s.scope==='quest'&&typeof s.about==='string'))errs.push(q+' is a correction that is not about this quest');
+   if(s.act==='did'&&!(qsObj(s.ref)&&QUEST_REF.indexOf(s.ref.kind)>=0&&typeof s.ref.id==='string'&&typeof s.on==='string'&&!isNaN(Date.parse(s.on))))
+    errs.push(q+' names no record it was done in');});});}
+
+/* ---------------- where a run stands ---------------- */
+function questRuns(p){
+ var Q=p&&p.practice&&p.practice.quests;
+ return Q&&Q.v===QUEST_V&&Array.isArray(Q.runs)?Q.runs:[];}
+function questRun(p,id){return questRuns(p).filter(function(r){return r.id===id;})[0]||null;}
+/* THE ONE READ OF THE STEPS. A step that does not follow from where the run
+   stands moves nothing, so two tabs that both pressed pause joined into one
+   list still read as one pause. */
+function questState(run){
+ var o={status:null, level:null, embodiment:'unknown', pauses:[], edits:[], refs:[], corrections:[], proposal:null,
+  offeredAt:null, acceptedAt:null, endedAt:null};
+ if(!run||!Array.isArray(run.steps))return o;
+ run.steps.map(function(s,i){return {s:s,i:i,t:Date.parse(s.at)};})
+  .sort(function(a,b){return a.t-b.t||(QUEST_FIRST[a.s.act]||0)-(QUEST_FIRST[b.s.act]||0)||a.i-b.i;}).forEach(function(x){
+  var s=x.s, F=QUEST_FLOW[s.act];
+  if(s.act==='offered'){if(!o.status){o.status='offered'; o.offeredAt=s.at;} return;}
+  if(!F||F.from.indexOf(o.status)<0)return;
+  if(F.to)o.status=F.to;
+  if(s.act==='accepted'){o.level=s.level; o.acceptedAt=s.at;}
+  else if(s.act==='level'){o.edits.push({at:s.at, what:'level', from:o.level, to:s.level}); o.level=s.level; o.proposal=null;}
+  else if(s.act==='proposed')o.proposal={ver:s.ver, by:s.by, at:s.at};
+  else if(s.act==='plan_yes'||s.act==='plan_no'){
+   if(o.proposal&&s.act==='plan_yes')o.edits.push({at:s.at, what:'plan', to:o.proposal.ver, by:o.proposal.by});
+   o.proposal=null;}
+  else if(s.act==='paused')o.pauses.push({from:s.at, to:null});
+  else if(s.act==='resumed')o.pauses[o.pauses.length-1].to=s.at;
+  else if(s.act==='did')o.refs.push({kind:s.ref.kind, id:s.ref.id, on:s.on});
+  else if(s.act==='corrected'){if(o.corrections.indexOf(s.about)<0)o.corrections.push(s.about);}
+  else if(s.act==='lived_said')o.embodiment=o.embodiment==='confirmed'?'confirmed':'reported';
+  else if(s.act==='lived_yes')o.embodiment='confirmed';
+  else if(s.act==='lived_no')o.embodiment='unknown';
+  if(['completed','cancelled','declined'].indexOf(o.status)>=0&&!o.endedAt)o.endedAt=s.at;});
+ return o;}
+/* the runs of one kind that hold its place, first taken on first. One main
+   and one side; a second can only come from two tabs, and the first stands. */
+function questActive(p,kind){
+ return questRuns(p).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
+  .filter(function(x){return x.s.status==='active'&&x.d&&x.d.kind===(kind||'main');})
+  .sort(function(a,b){return Date.parse(a.s.acceptedAt)-Date.parse(b.s.acceptedAt)||(a.r.id<b.r.id?-1:1);})
+  .map(function(x){return x.r;});}
+
+/* A REFERENCE, FOLLOWED TO THE RECORD IT NAMES. Answers {found, day, addr},
+   and found false when the record is gone, taken back or was never done. A
+   release receipt is kept beside the record and does not travel with an export
+   (engine/capture.js), so one that is not on this device keeps the day the
+   step says and is marked away. */
+function questRef(p,ref,on){
+ var P=(p&&p.practice)||{}, no={found:false, day:null, away:false, addr:[]};
+ var yes=function(t,addr){return {found:true, day:typeof t==='number'?t:pracDay(t), at:typeof t==='number'?null:t, away:false, addr:addr||[]};};
+ var by=function(L){return (L||[]).filter(function(x){return x&&x.id===ref.id;})[0];};
+ if(ref.kind==='ritual'){var r=((p&&p.rituals)||[]).filter(function(x){return x&&x.t===ref.id&&x.done!==false;})[0]; return r?yes(r.t):no;}
+ if(ref.kind==='event'){var e=by(P.practice_events); return e&&e.status==='completed'?yes(e.completed_at):no;}
+ if(ref.kind==='evidence'){var v=by(P.evidence); return v?yes(v.timestamp,v.addrs):no;}
+ if(ref.kind==='challenge'){var m=/^(ch:.+)@(\d+)$/.exec(ref.id);
+  return m&&chalRows(p).some(function(c){return c.id===m[1]&&c.did.indexOf(+m[2])>=0;})?yes(+m[2]):no;}
+ if(ref.kind==='release'){
+  var c=rcptOf(p&&p.id,true).filter(function(x){return x.id===ref.id;})[0];
+  if(c)return c.undone?no:yes(c.t,c.addr);
+  return on?{found:true, day:pracDay(on), at:on, away:true, addr:[]}:no;}
+ return no;}
+/* every record a run names, each once, with what it bears on. One action is
+   one row however many archetypes the quest is about. */
+function questEvidence(p,runId){
+ var run=questRun(p,runId), d=questRunDef(run), s=questState(run); if(!d||!questShows(d))return [];
+ return s.refs.map(function(r){
+  var x=questRef(p,r,r.on);
+  return {kind:r.kind, id:r.id, day:x.day, found:x.found, away:x.away, addr:x.addr,
+   arch:questKeepOf(d.arch,s), pats:questKeepOf(d.pats,s)};});}
+function questKeepOf(list,s){return list.filter(function(c){return s.corrections.indexOf(c)<0;});}
+/* the days kept inside a run, off the records it names. A day not kept costs
+   nothing, as a challenge's does not (engine/practice.js). */
+function questDays(p,run,now){
+ var today=pracDay(now||Date.now()), seen={}, out=[];
+ questState(run).refs.forEach(function(r){
+  var x=questRef(p,r,r.on); if(!x.found||!pracSoon(x.day,today)||seen[x.day])return;
+  seen[x.day]=1; out.push(x.day);});
+ return out.sort(function(a,b){return a-b;});}
+
+/* ---------------- the writers, pure ---------------- */
+function qsNo(why){return {ok:false, errs:Array.isArray(why)?why:[why]};}
+function qsIso(now){return new Date(now===undefined||now===null?Date.now():now).toISOString();}
+function questGoalId(id){return 'qg:'+id;}
+function questBehId(id){return 'qb:'+id;}
+function questPlanId(id){return 'qp:'+id;}
+/* a practice object with this run in it, held to the boundary an import meets */
+function questWrite(P,run,step){
+ var Q=qsCopy(P);
+ if(!Q.quests)Q.quests={v:QUEST_V, runs:[]};
+ if(!Array.isArray(Q.quests.runs))Q.quests.runs=[];
+ var at=-1; Q.quests.runs.forEach(function(r,i){if(r.id===run.id)at=i;});
+ if(at<0)Q.quests.runs.push(run); else Q.quests.runs[at]=run;
+ var errs=[], V=practiceValidate(errs,Q,'practice');
+ return errs.length?qsNo(errs):{ok:true, same:false, practice:V, run:run.id, step:step};}
+function questSame(p,run){return {ok:true, same:true, practice:qsP(p), run:run.id, step:null};}
+function qsP(p){return p.practice||practiceBlank();}
+function questNewer(p){return !p||typeof p!=='object'?'there is no record to write to'
+ :p.practice&&p.practice.quests&&p.practice.quests.v>QUEST_V?'these quests were written by a newer version of the app':null;}
+/* ONE ACT ON ONE RUN. Finds the run, holds who may do it and what it may
+   follow, answers same when it has been done already, and hands a copy and a
+   step to fill. o is {by, now, cmd}; cmd is the caller's own id for the press,
+   so a command said twice, or sent again after a dropped reply, is one step
+   even when the run has moved on since. A step is never dated before the one
+   it follows, so a device whose clock is behind cannot write a yes that reads
+   as coming before its own offer. */
+function questAct(p,id,act,o,already,fill){
+ o=o||{};
+ var no=questNewer(p); if(no)return qsNo(no);
+ if(QUEST_BY[act].indexOf(o.by)<0)return qsNo('only '+QUEST_BY[act].join(' or ')+' may do that');
+ var run=questRun(p,id); if(!run)return qsNo('no quest is '+id);
+ var d=questRunDef(run); if(!d||!questShows(d))return qsNo('that quest is not one this version shows');
+ var s=questState(run), sid=o.cmd?act+':'+o.cmd:act;
+ if(run.steps.some(function(x){return x.id===sid;})||(already&&already(s)))return questSame(p,run);
+ if(QUEST_FLOW[act].from.indexOf(s.status)<0)return qsNo('this quest is '+s.status+', so it cannot be '+act.replace('_',' '));
+ var ms=run.steps.reduce(function(m,x){return Math.max(m,Date.parse(x.at));},Date.parse(qsIso(o.now))), t=qsIso(ms);
+ /* an act that can happen more than once, with no id of its own, is dated */
+ if(!o.cmd&&QUEST_ONCE.indexOf(act)<0){sid=act+':'+ms;
+  for(var n=2;run.steps.some(function(x){return x.id===sid;});n++)sid=act+':'+ms+'.'+n;}
+ var c={P:qsP(p), d:d, s:s, run:qsCopy(run), t:t, step:{id:sid, at:t, act:act, by:o.by}};
+ if(fill){var w=fill(c); if(w)return qsNo(w);}
+ c.run.steps.push(c.step); if(c.then)c.run.steps.push(c.then);
+ return questWrite(c.P,c.run,c.step);}
+/* a practice action inside one of these, its refusal carried up by name */
+function questDo(ctx,act,a){
+ var r=practiceDo(ctx.P,act,a,ctx.t); if(!r.ok)return r.errs; ctx.P=r.P; return null;}
+function questPlanSteps(run,tag,list){
+ return list.map(function(x,i){var s={id:('qs:'+run.id+':'+tag+':'+(i+1)).slice(0,64), type:QUEST_STEP[x.k], instruction:x.say};
+  if(x.practice)s.practice=x.practice; return s;});}
+function questLevelOf(d,n){return d.levels.filter(function(l){return l.n===n;})[0]||null;}
+
+/* AN OFFER. It enrols nobody and writes no goal and no plan. A run's id is the
+   quest and which go this is, so the same offer made in two tabs is one offer,
+   and taking a finished quest on again is a second run with its own day 1. An
+   offer already waiting, or a run under way, is answered and not made again. */
+function questOffer(p,q,o){
+ o=o||{};
+ var no=questNewer(p); if(no)return qsNo(no);
+ if(QUEST_BY.offered.indexOf(o.by)<0)return qsNo('an offer says who made it: '+QUEST_WHO.join(', '));
+ var own=qsObj(q), d=own?q:questDef(q); if(!d)return qsNo('no quest is '+String(q));
+ var why=questDefWhy(d); if(why.length)return qsNo(why);
+ if(own&&d.from!=='generated')return qsNo('a quest handed in whole is a generated one');
+ if(!questShows(d))return qsNo('that quest is not one this version shows');
+ var mine=questRuns(p).filter(function(r){return r.q===d.id;});
+ var open=mine.filter(function(r){return QUEST_OPEN.indexOf(questState(r).status)>=0
+  ||(o.after&&r.steps.some(function(s){return s.act==='offered'&&s.after&&s.after.on===o.after.on&&s.after.id===o.after.id;}));})[0];
+ if(open)return questSame(p,open);
+ var step={id:'offered', at:qsIso(o.now), act:'offered', by:o.by}; if(o.after)step.after={on:String(o.after.on), id:String(o.after.id)};
+ var run={id:d.id+'.'+(mine.length+1), q:d.id, qv:d.v, by:o.by, steps:[step]}; if(own)run.def=qsCopy(d);
+ return questWrite(qsP(p),run,step);}
+/* THE PERSON'S YES, at the level they picked. One main quest at a time and one
+   side quest beside it. o.start false says yes for later. */
+function questFull(p,d,id){
+ var a=questActive(p,d.kind).filter(function(r){return r.id!==id;})[0];
+ return a?'one '+d.kind+' quest at a time, and '+a.id+' is under way':null;}
+function questAccept(p,id,o){
+ o=o||{};
+ return questAct(p,id,'accepted',o,function(s){return !!s.acceptedAt;},function(c){
+  var L=questLevelOf(c.d,o.level), w=o.start===false?null:questFull(p,c.d,id);
+  if(!L)return 'pick a level first, one of '+c.d.levels.map(function(l){return l.n;}).join(', ');
+  if(w)return w;
+  c.step.level=L.n;
+  if(o.start!==false)c.then={id:'started', at:c.t, act:'started', by:o.by};
+  var g=questGoalId(id), b=questBehId(id);
+  return questDo(c,'goal_create',{id:g, title:c.d.title, description:c.d.intention, start_at:c.t})
+   ||questDo(c,'behavior_define',{id:b, goal_id:g, behavior:c.d.title})
+   ||questDo(c,'protocol_add',{id:questPlanId(id), class:'custom', objective_id:b,
+    target_patterns:c.d.pats.filter(function(x){return codeKind(x)==='address';}).map(function(x){return 'addr:'+x;}),
+    schedule:{cadence:'daily'}, steps:questPlanSteps(c.run,'1',L.practices)});});}
+function questStart(p,id,o){
+ return questAct(p,id,'started',o,function(s){return s.status==='active';},function(c){return questFull(p,c.d,id);});}
+function questDecline(p,id,o){return questAct(p,id,'declined',o,function(s){return s.status==='declined';});}
+/* THE LEVEL, the person's and nobody else's. Any time the quest is open. The
+   plan becomes that level's practices as a new version; the version before it,
+   and every record done under it, stay. A change still waiting for an answer
+   was a change to the plan being replaced, so it is turned down with it. */
+function questSetLevel(p,id,level,o){
+ return questAct(p,id,'level',o,function(s){return s.level===level;},function(c){
+  var L=questLevelOf(c.d,level); if(!L)return 'no level is '+String(level);
+  c.step.level=L.n;
+  return (c.s.proposal?questDo(c,'protocol_reject',{id:questPlanId(id)}):null)
+   ||questDo(c,'protocol_revise',{id:questPlanId(id), set:{steps:questPlanSteps(c.run,questNextVer(c),L.practices)}});});}
+function questNextVer(c){var e=prProto(c.P,questPlanId(c.run.id)); return (e?e.latest.version:0)+1;}
+function questPause(p,id,o){
+ return questAct(p,id,'paused',o,function(s){return s.status==='paused';},function(c){return questDo(c,'goal_status',{id:questGoalId(id),to:'paused'});});}
+function questResume(p,id,o){
+ return questAct(p,id,'resumed',o,function(s){return s.status==='active';},function(c){
+  return questFull(p,c.d,id)||questDo(c,'goal_status',{id:questGoalId(id),to:'active'});});}
+/* A CHANGE TO THE PLAN, proposed and never applied. Whoever asks for it, it
+   lands as a proposed version and the plan in force stays in force until the
+   person says yes. It takes practices and nothing else: a level is not
+   something anybody proposes. */
+function questAdapt(p,id,change,o){
+ return questAct(p,id,'proposed',o,null,function(c){
+  if(!qsObj(change)||Object.keys(change).some(function(k){return k!=='practices'&&k!=='why';}))
+   return 'a change carries practices and why, and nothing else. A level is the person\'s to pick';
+  if(!Array.isArray(change.practices)||!change.practices.length||change.practices.length>12)return 'a change carries the practices it proposes';
+  var bad=change.practices.map(questStepWhy).filter(Boolean)[0]; if(bad)return 'a proposed practice '+bad;
+  if(change.why!==undefined&&!qsWord(change.why,400))return 'why is not a line of words';
+  if(c.s.proposal)return 'one change is already waiting for an answer';
+  c.step.ver=questNextVer(c); if(change.why)c.step.why=change.why;
+  return questDo(c,'protocol_revise',{id:questPlanId(id), generated_by:{system:c.step.by},
+   set:{steps:questPlanSteps(c.run,c.step.ver,change.practices)}});});}
+function questAnswer(p,id,yes,o){
+ if(typeof yes!=='boolean')return qsNo('the answer is yes or no');
+ return questAct(p,id,yes?'plan_yes':'plan_no',o,null,function(c){
+  if(!c.s.proposal)return 'no change is waiting for an answer';
+  return questDo(c,yes?'protocol_accept':'protocol_reject',{id:questPlanId(id)});});}
+/* A RECORD DONE INSIDE THE QUEST. The record is written first by whatever
+   writes it today and this only names it: a record that is not there, was
+   taken back, or is from before the quest was taken on, is refused. */
+function questDid(p,id,ref,o){
+ if(!qsObj(ref)||QUEST_REF.indexOf(ref.kind)<0||typeof ref.id!=='string')return qsNo('a done practice names a record: '+QUEST_REF.join(', '));
+ return questAct(p,id,'did',Object.assign({},o,{cmd:ref.kind+':'+ref.id}),null,function(c){
+  if(c.s.status!=='active')return 'this quest is '+c.s.status+', so nothing is counted into it';
+  var x=questRef(p,ref); if(!x.found)return 'no record of that is on this device';
+  if(x.day<pracDay(c.s.acceptedAt))return 'that was done before this quest was taken on';
+  c.step.ref={kind:ref.kind, id:ref.id}; c.step.on=x.at||c.t; return null;});}
+/* FINISHED, by the person, once the days the quest asks for are kept. It says
+   nothing about whether it is lived. */
+function questComplete(p,id,o){
+ return questAct(p,id,'completed',o,function(s){return s.status==='completed';},function(c){
+  var n=questDays(p,c.run,o&&o.now).length, m=c.d.evidence.days;
+  if(n<m)return 'this quest is finished at '+m+' kept days, and '+n+' are kept';
+  return questDo(c,'goal_status',{id:questGoalId(id),to:'completed'});});}
+function questCancel(p,id,o){
+ return questAct(p,id,'cancelled',o,function(s){return s.status==='cancelled';},function(c){
+  return questDo(c,'goal_status',{id:questGoalId(id),to:'abandoned'});});}
+/* "THAT IS NOT ME", about one archetype or pattern this quest names. It holds
+   for this quest and nothing wider: the rest of the record is not touched, and
+   a wider correction is the person's to make where that thing is kept. */
+function questCorrect(p,id,about,o){
+ o=o||{};
+ if(o.scope!==undefined&&o.scope!=='quest')return qsNo('a correction here is about this quest only');
+ return questAct(p,id,'corrected',Object.assign({cmd:about},o),function(s){return s.corrections.indexOf(about)>=0;},function(c){
+  if(c.d.arch.concat(c.d.pats).indexOf(about)<0)return 'this quest does not name '+String(about);
+  c.step.about=about; c.step.scope='quest'; return null;});}
+/* IS IT LIVED. reported is the person bringing it up; confirmed is their yes
+   when asked. Neither is ever worked out. */
+function questReportLived(p,id,o){
+ return questAct(p,id,'lived_said',o,function(s){return s.embodiment!=='unknown';});}
+function confirmEmbodiment(p,id,yes,o){
+ if(typeof yes!=='boolean')return qsNo('the answer is yes or not yet');
+ return questAct(p,id,yes?'lived_yes':'lived_no',o,function(s){return s.embodiment===(yes?'confirmed':'unknown');});}
+
+/* THE ONE THAT SAVES. Takes what a writer above answered, puts it on the
+   record and writes the record once. saved is true only when the write
+   landed; a refused one puts the record back as it stood and says why. */
+function questKeep(p,res){
+ if(!res||!res.ok)return {ok:false, saved:false, err:res&&res.errs?res.errs[0]:'there is nothing to save'};
+ if(res.same)return {ok:true, saved:false, same:true, run:res.run};
+ if(p!==CURP)return {ok:false, saved:false, err:'that is not the open record'};
+ var held=p.practice; p.practice=res.practice;
+ if(!pSave()){p.practice=held; return {ok:false, saved:false, err:SAVE_ERR||'error'};}
+ return {ok:true, saved:true, same:false, run:res.run};}
+
+/* ---------------- a side quest appearing ----------------
+   A side quest appears when something is finished. The caller says what just
+   was, {on, id}, and this checks the record holds it. Each appears once: one
+   turned down, or already taken on, does not come back. What it gives is not
+   decided, so nothing here gives anything. */
+var QUEST_AFTER={
+ quest:function(p,id){var r=questRun(p,id), d=questRunDef(r); return !!d&&d.kind==='main'&&questState(r).status==='completed';},
+ release:function(p,id){return questRef(p,{kind:'release',id:id}).found;},
+ ritual:function(p,id){return questRef(p,{kind:'ritual',id:id}).found;},
+ challenge:function(p,id){return chalRows(p).some(function(r){return r.id===id&&chalLevel(r)>=chalLevels();});}};
+function questAppears(p,done){
+ if(!p||!qsObj(done)||!Object.prototype.hasOwnProperty.call(QUEST_AFTER,done.on)||!QUEST_AFTER[done.on](p,done.id))return [];
+ return questList('side').filter(function(d){
+  return d.after.on===done.on&&!questRuns(p).some(function(r){return r.q===d.id;});});}
+
+/* ---------------- the readers ---------------- */
+/* TODAY, for the quest under way: o.kind side reads the one beside it. n is
+   the day they are on, one past the days kept and never past m, so a missed
+   or a paused day costs nothing. */
+function questToday(p,o){
+ o=o||{};
+ var run=questActive(p,o.kind)[0], d=questRunDef(run); if(!d||!questShows(d))return null;
+ var s=questState(run), L=questLevelOf(d,s.level), days=questDays(p,run,o.now), today=pracDay(o.now||Date.now());
+ var kept=days.indexOf(today)>=0, ix=prIndex(p.practice), e=ix.protocols[questPlanId(run.id)];
+ var steps=function(v){return v?v.steps.step_ids.map(function(i){var x=ix.protocol_steps[i];
+  return {id:x.id, type:x.type, say:x.instruction, practice:x.practice||null};}):[];};
+ return {run:run.id, id:d.id, v:d.v, kind:d.kind, placeholder:d.placeholder===true, title:d.title, intention:d.intention,
+  duration:d.days, level:s.level, time:L?L.time:null, how:L?L.how:null, status:s.status,
+  arch:questKeepOf(d.arch,s).map(function(a){return {id:a, nm:questArchNm(a)};}), pats:questKeepOf(d.pats,s).map(questPat),
+  n:Math.min(d.days,days.length+(kept?0:1)), m:d.days, kept:days.length, need:d.evidence.days, today:kept,
+  practices:steps(e&&e.accepted), waiting:s.proposal?{ver:s.proposal.ver, by:s.proposal.by, practices:steps(e&&e.latest)}:null,
+  embodiment:s.embodiment};}
+/* WHY THIS QUEST, off the person's own record: q a run or a quest. Each row
+   ties one archetype or pattern to what holds it up. Nothing on the record
+   means an empty list, and a surface with an empty list gives no reason. */
+function questWhy(p,q,reading){
+ var run=questRun(p,q), d=run?questRunDef(run):questDef(q); if(!d||!questShows(d))return [];
+ var s=questState(run), out=[], two=primaryTwo(p).two, g=questGraph(p,reading);
+ questKeepOf(d.arch,s).forEach(function(a){
+  two.forEach(function(t){if(t.id===a)out.push({kind:'archetype', id:a, nm:t.nm, from:'answers', value:t.value, of:t.of, addr:[], stories:[]});});
+  archetypeHeldBy(p,a,reading,g).held.forEach(function(h){
+   if(h.type==='saboteur'&&h.via.indexOf('primary_saboteur')>=0)
+    out.push(Object.assign({kind:'archetype', id:a, nm:questArchNm(a), from:'stack', holds:h.nm},questUnder(g,'saboteur:'+h.nm)));});});
+ questKeepOf(d.pats,s).forEach(function(c){
+  var x=questPat(c), u; if(!x||!g)return;
+  var keys=x.kind==='address'?['pattern:'+c]:x.kind==='emotion'?['pattern:fetter:'+x.nm]
+   :g.nodes.filter(function(n){return QUEST_RUNGS.indexOf(n.type)>=0&&n.id===x.nm;}).map(function(n){return traceKey(n.type,n.id);});
+  keys.forEach(function(k){u=questUnder(g,k);
+   if(u.stories.length||u.addr.length&&x.kind!=='address')out.push(Object.assign({kind:'pattern', id:c, nm:x.nm, from:u.stories.length?'story':'stack'},u));});});
+ return out;}
+var QUEST_RUNGS=['saboteur','complex','hyper_complex','super_complex'];
+function questGraph(p,reading){
+ try{return traceFromRecord(p,p&&p.practice?practiceTraceIntents(p.practice):[],reading);}catch(e){return null;}}
+function questUnder(g,key){
+ var k=g?traceDescendants(g,key):[];
+ return {addr:k.filter(function(x){return /^pattern:[0-9]+$/.test(x);}).map(function(x){return +x.slice(8);}).sort(function(a,b){return a-b;}),
+  stories:k.filter(function(x){return x.indexOf('story:')===0;}).map(function(x){return x.slice(6);})};}
+
+/* ---------------- the twelve, and one person ---------------- */
+/* THE PRIMARY TWO, off the answers and nothing else. The quiz's twelve
+   strengths (archSeed.vals) when there are any, or else the person's own one
+   to five ratings (avatar.arch); the two scales are never mixed, and a rating
+   is an answer and never a quest's level. A name is given only when it stands
+   clear of the next one down, so a tie names nobody at that place or below it
+   and a blank names nobody at all. All twelve stay present; this says which
+   two to sharpen, not which two a person is. */
+function primaryTwo(p){
+ var seed=p&&p.archSeed&&Array.isArray(p.archSeed.vals)?p.archSeed.vals:null, own=(p&&p.avatar&&p.avatar.arch)||{};
+ var rows=ARCH.map(function(a,i){return {id:questArch(a.nm), nm:a.nm, value:seed?seed[i]:own[a.nm]};})
+  .filter(function(x){return typeof x.value==='number'&&x.value>0;}).sort(function(a,b){return b.value-a.value;});
+ var from=!rows.length?null:seed?'quiz':'ratings', two=[], tied=[];
+ for(var i=0;i<2&&i<rows.length;i++){
+  var next=rows[i+1]; if(next&&next.value===rows[i].value){
+   tied=rows.filter(function(x){return x.value===rows[i].value;}).map(function(x){return x.id;}); break;}
+  two.push({id:rows[i].id, nm:rows[i].nm, from:from, value:rows[i].value, of:seed?1:5, next:next?next.value:0});}
+ return {from:from, two:two, tied:tied};}
+/* WHAT IN THIS PERSON'S STACK BEARS ON AN ARCHETYPE, bottom up: fetter,
+   saboteur, complex, hyper-complex, super complex, as the reading made them.
+   Two links the tables already carry, and via says which: the archetype's own
+   primary saboteur (ARCH18), when it is running, with what it stands on and
+   what is built on it; and the seat, the mask worn over the point the
+   archetype sits at, when this reading climbed that far. No link is an empty
+   list. reading is this record's own, handed in, as loopRead takes it. */
+function archetypeHeldBy(p,a,reading,graph){
+ var c=questArch(a), nm=questArchNm(c), out={id:c, nm:nm, held:[]}; if(!c)return out;
+ var g=graph===undefined?questGraph(p,reading):graph; if(!g)return out;
+ var by={}, order=['fetter'].concat(QUEST_RUNGS), has={};
+ g.nodes.forEach(function(n){has[traceKey(n.type,n.id)]=n;});
+ var put=function(type,id,via,addr){
+  var k=type+':'+id, x=by[k]||(by[k]={type:type, nm:id, via:[], addr:[]});
+  if(x.via.indexOf(via)<0)x.via.push(via);
+  if(addr&&x.addr.indexOf(addr)<0)x.addr.push(addr);};
+ var take=function(k,via){
+  var m=/^pattern:([0-9]+)$/.exec(k), n=has[k];
+  if(m){if(BY[+m[1]]&&BY[+m[1]].cf)put('fetter',BY[+m[1]].cf,via,+m[1]);}
+  else if(n&&QUEST_RUNGS.indexOf(n.type)>=0)put(n.type,n.id,via);};
+ var d=archDomainOf(nm), row=ARCH18.filter(function(x){return x[0]===((d&&d.upstream)||nm);})[0];
+ var sab=row?traceKey('saboteur',row[1]):null;
+ if(sab&&has[sab]){
+  take(sab,'primary_saboteur');
+  traceDescendants(g,sab).forEach(function(k){take(k,'primary_saboteur');});
+  g.nodes.forEach(function(n){var k=traceKey(n.type,n.id);
+   if(QUEST_RUNGS.indexOf(n.type)>0&&traceDescendants(g,k).indexOf(sab)>=0)take(k,'primary_saboteur');});}
+ var seat=traceKey('archetype',nm);
+ if(has[seat])traceDescendants(g,seat).forEach(function(k){take(k,'seat');});
+ out.held=Object.keys(by).map(function(k){return by[k];})
+  .sort(function(x,y){return order.indexOf(x.type)-order.indexOf(y.type)||(x.nm<y.nm?-1:1);});
+ return out;}
+if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
+ QUEST_DEFS:QUEST_DEFS, ARCH_KITS:ARCH_KITS, QUEST_BY:QUEST_BY,
+ questSamples:function(on){var was=QUEST_PLACEHOLDER_ON; if(on!==undefined)QUEST_PLACEHOLDER_ON=on; return was;},
+ questDefWhy:questDefWhy, questDef:questDef, questList:questList, questShows:questShows, archKit:archKit,
+ questRuns:questRuns, questRun:questRun, questState:questState, questActive:questActive, questEvidence:questEvidence, questDays:questDays,
+ questOffer:questOffer, questAccept:questAccept, questStart:questStart, questDecline:questDecline, questSetLevel:questSetLevel,
+ questPause:questPause, questResume:questResume, questAdapt:questAdapt, questAnswer:questAnswer, questDid:questDid,
+ questComplete:questComplete, questCancel:questCancel, questCorrect:questCorrect, questReportLived:questReportLived,
+ confirmEmbodiment:confirmEmbodiment, questKeep:questKeep, questAppears:questAppears, questToday:questToday, questWhy:questWhy,
+ primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy});}
+
+try{window.__at&&window.__at('engine/quest.js');}catch(e){}
 /* ============================================================
    THE STORY IS READ AGAIN WHEN THE LEXICON MOVES, QUIETLY. Ruled 18
    December, his words recorded in DECISIONS.md under "The sniffer re-reads
@@ -68018,6 +68510,256 @@ if(typeof module!=='undefined'&&module.exports){
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 
 try{window.__at&&window.__at('engine/threads.js');}catch(e){}
+/* ============================================================
+   THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
+   ocean of questions. So the threads is really about plucking on something
+   that it hears in someone's register, negative register, and going, 'Hey,
+   well, what is that? Let's follow this.' In an inquisitive way." And, 19
+   December: "We don't hammer a person with threads."
+
+   Reads one turn and answers with at most one phrase out of it, letter for
+   letter, and the one question asked about it. Rules, no score. Three kinds,
+   in this order:
+
+     hard   what a person says against themselves or as fixed fact:
+            "nothing I do counts", "I always mess it up", "nobody listens to
+            me", "that's just how I am"
+     past   what they said and stepped past: "his usual thing", "same as
+            always", "you know how it is", "it is what it is"
+     shrug  a shrug beside a person: "whatever", "it's fine", "I'm just tired"
+
+   PRECISION BEFORE RECALL. A wrong pluck asks a person about something they
+   did not mean, in their own voice; a missed one costs nothing, because the
+   turn goes to the reply model exactly as before. So every pattern is closed:
+   what follows the phrase must be on a short list (PLUCK_AFTER) or the phrase
+   is left alone, and "nobody cares if", "I never say no to" and "I'm used to
+   it being quiet" are not read. What this cannot see: a hard line in words no
+   list here holds, sarcasm, and whose voice a line is in when the turn does
+   not say.
+
+   NOTHING IS KEPT WHEN IT IS ASKED. pluckStep hands back kept only on the
+   turn that answers, and the page gives that to thrRecord. The state is page
+   memory, made here and held by the caller. Pure. No browser.
+   tests/pluck.js holds all of it on tests/fixtures/pluckexam.json.
+   ============================================================ */
+var PLUCK_EVERY=4, PLUCK_FROM=3, PLUCK_FOLLOW=3, PLUCK_WORDS=9;
+/* what may stand straight after a phrase: the end, a mark, or one of these */
+var PLUCK_AFTER=/^(?:\s*$|\s*[.,;:!\u2014\u2026]|\s+(?:and|but|so|because|cause|cos|then|like|when|or|anyway|again|lately|now|these days|at all|in that|in this|in there|in the|at work|at home|here|there|with (?:him|her|them)|honestly|really|you know|i|i'm|he|he's|she|she's|they|they're|we|it's|my|whatever|though|even|either|too|today|tonight|right)\b)/;
+var PLUCK_SELF="(?:useless|worthless|pathetic|stupid|an idiot|a failure|a mess|a joke|a fraud|the problem|unlovable|a disappointment|a let ?down|not enough|not (?:good|smart|clever|strong|pretty) enough(?: for (?:(?:that|this) [a-z]+|that|this|him|her|them|it|anyone|people))?)";
+var PLUCK_WHO='(?:him|her|them|me|you|anyone|people|my [a-z]+)';
+/* [pattern, form, open]. open lets the phrase run on to the end of its clause,
+   up to PLUCK_WORDS words, for the few that need what comes after them */
+var PLUCK_HARD=[
+ [/\bnothing i(?:'ve)? (?:ever )?(?:do|did|done|say|said|try|make) (?:ever )?(?:counts?|matters?|works?|helps?|sticks?|(?:is|was)(?: ever)? (?:good )?enough|goes right|gets noticed|makes a difference|changes anything)\b/,'since'],
+ [/\bnothing (?:good )?ever (?:works out|goes right|goes my way|happens)(?: (?:for|to) me)?\b/,'last'],
+ [/\b(?:things like that|good things|nice things|things) (?:never work out for|never happen to|don't happen to|don't work out for) (?:people like )?me\b/,'last'],
+ [new RegExp("\\b(?:it's|it is) never (?:good )?enough(?: for "+PLUCK_WHO+")?\\b"),'since'],
+ [new RegExp("\\bi'm (?:just |so |such )?(?:just )?"+PLUCK_SELF+"\\b"),'said'],
+ [/\bi'm (?:such )?a (?:terrible|bad|awful|rubbish|useless|lousy) (?:person|mother|mum|mom|father|dad|parent|wife|husband|partner|friend|son|daughter|sister|brother)\b/,'said'],
+ [/\bi'm the kind of person who (?:ruins|breaks|messes up|spoils|wrecks) (?:it|things|everything)\b/,'said'],
+ [/\beverything i (?:touch|do) (?:goes wrong|falls apart|breaks|turns to (?:shit|crap|dust))\b/,'last'],
+ [/\bnothing(?:'s| is) ever going to change\b/,'said'],
+ [/\bif i don't do it (?:nobody|no one) will\b/,'last'],
+ [/\b(?:people|men|women|everyone) always (?:leaves?|goes?|let me down|lets me down)\b/,'last'],
+ [/\bi'm (?:just )?too much(?: for (?:him|her|them|people|everyone|anyone))?\b/,'said'],
+ [/\bi (?:don't|do not) (?:matter|count)(?: to (?:him|her|them|anyone|my [a-z]+))?\b/,'said'],
+ [/\bi (?:can't|cannot|can never|never) (?:ever )?(?:do|get) (?:anything|a thing|one thing) right\b/,'said'],
+ [/\bi (?:always )?get it wrong(?: every (?:single )?time)?\b/,'last',0,/^i get it wrong$/],
+ [/\b(?:it's|it is|it was|that's) all my fault\b/,'fault'],
+ [/\bit's always (?:me|my fault)\b/,'last',1],
+ [/\bi'm always the one (?:who|that)\b/,'last',1],
+ [/\bi always end up (?:alone|on my own|by myself|last)\b/,'last'],
+ [/\bi always end up [a-z]+ing\b/,'last',1],
+ [/\bi (?:just )?always (?:(?:mess|screw|fuck) (?:it |things |everything |this )?up|ruin (?:it|things|everything)|say the wrong thing|pick the wrong (?:one|person|people|man|men|guy|guys)|come last|let (?:people|everyone|him|her|them) down|give in|back down|freeze(?: up)?|choke|blow it|fail|lose|push people away|get left (?:out|behind)|feel (?:left out|invisible|stupid|small))\b/,'last'],
+ [/\bi (?:just )?never (?:finish (?:anything|things|stuff)|say anything|speak up|stick (?:at|to|with) anything|get (?:a say|a turn|asked|picked|chosen|what i want)|win|fit in(?: anywhere)?|belong anywhere|measure up|do enough|come first|put myself first|stand up for myself|ask for (?:help|anything)|know what to say|learn)\b/,'last'],
+ [/\b(?:nobody|no one|no-one) (?:(?:ever|even|really|actually) )*(?:listens to me|listens|cares|cares about me|cares what i (?:think|want|say)|asks me(?: (?:what|how) i [a-z]+)?|notices me|notices|sees me|helps me|helps|believes me|likes me|gets me|understands me|understands|calls me|takes me seriously|respects me|has my back)\b/,'who'],
+ [/\b(?:that's|that is|it's) just (?:how|who|the way) i(?:'m| am)\b/,'am'],
+ [/\bi've always been (?:like (?:this|that)|this way|that way|the (?:quiet|difficult|weird|odd|stupid|lazy|fat|bad) one)\b/,'am'],
+ [/\bi'm just (?:like that|built that way|made that way)\b/,'am']];
+var PLUCK_PAST=[
+ [/\b(?:his|her|their) usual (?:thing|self|act|routine|stuff|nonsense|crap|trick|tricks|game|performance|bit|way)\b/,'thing'],
+ [/\b(?:that|the) thing (?:that )?(?:he|she|they) (?:always )?(?:does|do)\b/,'thing'],
+ [/\b(?:the )?same (?:as (?:always|ever|usual)|old (?:story|thing|stuff|crap|nonsense)|(?:thing|story|fight|argument) every time)\b/,'same'],
+ [/\byou know what (?:he|she)'s like\b/,'know'],
+ [/\byou know how (?:it is|it goes|it gets|(?:he|she) (?:is|gets)|they (?:are|get))\b/,'know'],
+ [/\bit is what it is\b/,'is'],
+ [/\bthe usual\b/,'same'],
+ [/\bi'm used to it(?: by now)?\b/,'usedto']];
+var PLUCK_SHRUG=[
+ [/\bwhatever\b/,'there'],
+ [/\b(?:it's|it was|i'm) fine\b/,'fine'],
+ [/\bi'm (?:just|only) tired\b/,'tired'],
+ [/\b(?:no|not a) big deal\b/,'like'],
+ [/\bit (?:doesn't|didn't) (?:really )?matter\b/,'like'],
+ [/\bit(?:'s| was) nothing\b/,'like']];
+
+/* someone else, by a word that stands for one or by who they are to them */
+var PLUCK_PERSON=/\b(?:he|she|they|him|her|his|them|their|everyone|everybody|mum|mom|dad|my (?:boss|manager|husband|wife|partner|boyfriend|girlfriend|ex|brother|sister|son|daughter|friend|mate|mother|father|parents|family|kids|uncle|aunt|nan|gran))\b/;
+/* good news, and a nice thing said fondly: neither is plucked */
+var PLUCK_GOOD=/\b(?:got the job|got in|passed|promoted|engaged|pregnant|we won|i won|good news|best (?:day|night|thing)|so happy|really happy|over the moon|went (?:really |so )?well|proud of (?:me|myself)|i did it|finally did|can't stop smiling|so excited|thrilled)\b/;
+var PLUCK_FOND=/\b(?:love|loved|lovely|great|happy|laugh|laughed|laughing|funny|hug|hugged|fun|sweet|kind|proud|beautiful|enjoyed?|perfect|brilliant|amazing|delicious|cosy|cute)\b/;
+/* a turn that carries this much is answered by the reply model or the door,
+   and never by a rule with a question in it */
+var PLUCK_HEAVY=/\b(?:died|dying|dead|passed away|death|miscarriage|miscarried|cancer|raped?|assault(?:ed)?|abused?|hit me|hits me|beat me|miss me|better off|without me|if i (?:was|were|wasn't|weren't|died|disappeared)|disappear|no point|the point of|end it|wake up|a burden|hurt myself|can't go on|give up on life|be here anymore|be alive)\b/;
+/* a feeling named straight out is worth more than the shrug beside it */
+var PLUCK_FELT=/\bi(?:'m| am| was| feel| felt) (?:just |so |really |still |very |a bit |kind of |pretty )*(?:angry|furious|mad|sad|anxious|scared|afraid|terrified|worried|ashamed|guilty|lonely|hurt|jealous|embarrassed|humiliated|devastated|heartbroken|upset|disgusted|frustrated)\b/;
+var PLUCK_WORK=/\b(?:ran|run|gym|swim|swam|cycled|marathon|workout|flight|jet ?lag|night shift|new ?born|didn't sleep|slept)\b/;
+var PLUCK_VERBS='(?:said|says|say|told me|tells me|telling me|thinks|thought|reckons|goes|was like|is like|keeps saying|kept saying|used to say|shouted|yelled)';
+
+function pluckLow(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").toLowerCase();}
+/* WHY A TURN IS LEFT ALONE, by name, or '' when it may be read. Every one of
+   these is a turn that is about the talk, or already has an answer. */
+function pluckHold(text,ctx){
+ ctx=ctx||{}; var t=pluckLow(text).replace(/\s+/g,' ').trim(), u=t.replace(/^(?:(?:ok|okay|so|well|um|uh|and|but|hey|right|oh|yeah)[, ]+)+/,'');
+ if(!t)return 'empty';
+ if(ctx.safe||srcSafe(text)||PLUCK_HEAVY.test(t))return 'safe';
+ if(ctx.mis)return 'misheard';
+ if(pluckNo(text))return 'no';
+ if(/\?/.test(t)||/^(?:what|how|why|who|where|when) (?:do|does|did|are|is|am|can|should|would|will|about|was|were)\b/.test(u)||
+    /^(?:can|could|do|did|are|will|would|should) (?:you|we|i)\b/.test(u))return 'question';
+ if(/\b(?:help me|i (?:want|need) you|i need (?:a|an|some|to ask)|ask me|give me|show me|talk to me|let's|can you|could you)\b/.test(t)||/^(?:tell|open|play|run|stop|start|save|delete|go|take|read)\b/.test(u))return 'asks';
+ if(/^(?:no|nope|nah)(?:[,.!]| (?:i|that|it|not|you)\b)/.test(u)||/^(?:wait|actually|not )/.test(u)||/\bi (?:didn't|never|did not) (?:say|mean)\b(?! (?:anything|a word|a thing|much|nothing|to)\b)/.test(t)||
+    /\bi (?:said|meant)\b[^.]*\bnot\b/.test(t)||/not what i (?:said|meant)|that's not (?:it|right|true|what)\b/.test(t))return 'correction';
+ /* you, said to SeaQ. "you know" and "you guys" are not */
+ if(/\b(?:you're|you are|you always|you never|you keep|you don't|you didn't|you just|you said|you asked|you got|you lost|you should|thank you|thanks|god damn it|shut up|this app|never mind)\b/.test(t))return 'complaint';
+ if(PLUCK_GOOD.test(t))return 'good';
+ if(srcAct(text))return 'talk';
+ try{if(hubIntent(text,{}))return 'command';}catch(e){}
+ return '';}
+/* "not now" and its kind, said about being asked, whatever else is going on */
+function pluckNo(text){
+ var t=pluckLow(text).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ return /\b(?:(?:don't|do not|rather not|not going to) (?:want to |wanna )?(?:talk about|get into|go into|go there|discuss)|not now|not today|not right now|leave (?:it|that)(?: alone)?$|drop it|let it go$|skip (?:it|that)|stop asking|no more questions|too many questions|next question|move on$)\b/.test(t)
+  ||/^(?:no|nope|nah|no thanks|no thank you|pass|later|not really)$/.test(t);}
+/* the clause the phrase sits in, back to the last full stop */
+function pluckBefore(low,at){var b=low.slice(0,at), i=Math.max(b.lastIndexOf('.'),b.lastIndexOf('!'),b.lastIndexOf(';'),b.lastIndexOf('\n')); return b.slice(i+1);}
+/* whose line it is, and whether it is taken back in the same breath */
+function pluckTheirs(low,at,end){
+ var b=pluckBefore(low,at), m, re=new RegExp("([a-z']+)(?: (?:just|always|then|never))? "+PLUCK_VERBS+'\\b','g'), last=null;
+ while((m=re.exec(b)))last=m;
+ if(last&&last[1]!=='i'&&last[1]!=='and'){
+  /* "she went quiet and I thought" is caught by last being the I; after
+     somebody else's saying, only a fresh I starts the person's own clause */
+  if(!/\b(?:and|but|so) (?:then )?i\b/.test(b.slice(last.index+last[0].length)))return false;}
+ if(/\b(?:(?:was|been|got|were) told|used to|no longer|stopped|don't think|don't believe|not that|not like|doesn't mean|isn't true|as if|unless|what if)\b/.test(b))return false;
+ if(/\b(?:if|not|isn't|wasn't)\s*(?:that )?$/.test(b))return false;
+ if(/\b(?:not any ?more|don't think that now|just kidding|joking|haha|lol)\b/.test(low.slice(end)))return false;
+ if(/\b(?:song|lyrics?|novel|character|movie|film)\b/.test(low))return false;
+ return true;}
+/* every place a list matches, each as {at,end,form,kind}, or nothing */
+function pluckHits(low,list,kind){
+ var out=[];
+ list.forEach(function(r){
+  var re=new RegExp(r[0].source,'g'), m;
+  while((m=re.exec(low))){
+   var at=m.index, end=at+m[0].length;
+   if(r[3]&&r[3].test(m[0]))continue;
+   if(r[2]){   /* on to the end of the clause: a mark, a joining word, or a new subject */
+    var rest=low.slice(end), stop=rest.search(/[.,;:!?\u2014\u2026]|\s(?:and|but|so|because|cause|cos|when|while|then|like|he|she|they|we|i|i'm|it's)\b/);
+    var tail=(stop<0?rest:rest.slice(0,stop)).replace(/\s+$/,''); end+=tail.length;}
+   else if(!PLUCK_AFTER.test(low.slice(end))||r[1]==='said'&&/^\s+in the\b/.test(low.slice(end)))continue;
+   var q=low.slice(at,end);
+   if(q.split(/\s+/).length>PLUCK_WORDS||q.length>THR_PHRASE)continue;
+   out.push({at:at,end:end,form:r[1],kind:kind});}});
+ /* the later one, and of two that start together the longer */
+ return out.sort(function(a,b){return b.at-a.at||b.end-a.end;});}
+/* THE PICK, with no rate in it: {quote,kind,form} or null. ctx is {safe, mis,
+   cq}, cq SeaQ's last line. */
+function pluckFind(text,ctx){
+ ctx=ctx||{}; var raw=String(text==null?'':text);
+ if(pluckHold(raw,ctx))return null;
+ var low=pluckLow(raw), fond=PLUCK_FOND.test(low), who=PLUCK_PERSON.test(low);
+ var pick=pluckHits(low,PLUCK_HARD,'hard').filter(function(h){return pluckTheirs(low,h.at,h.end);})[0];
+ if(!pick&&!fond)pick=pluckHits(low,PLUCK_PAST,'past').filter(function(h){
+  if(!pluckTheirs(low,h.at,h.end))return false;
+  /* the usual, as a thing that happened and not a coffee */
+  return low.slice(h.at,h.end)!=='the usual'||/(?:[.,;:!]|\b(?:was|it's|just|did))\s*$/.test(low.slice(0,h.at));})[0];
+ if(!pick&&!fond&&who&&!PLUCK_FELT.test(low))pick=pluckHits(low,PLUCK_SHRUG,'shrug').filter(function(h){
+  var q=low.slice(h.at,h.end), aft=low.slice(h.end), bef=low.slice(0,h.at);
+  if(!pluckTheirs(low,h.at,h.end))return false;
+  /* a shrug closes its sentence. "whatever happens" and "it's fine now" do not */
+  if(!/^\s*(?:$|[.,;!\u2026])/.test(aft))return false;
+  if(q==='whatever'&&!/(?:^|[.,;!\u2026]|\b(?:but|and|so|like))\s*$/.test(bef))return false;
+  if(q==="i'm fine"&&/\bhow (?:are|have) you\b|\bare you (?:ok|okay|alright)\b/i.test(String(ctx.cq||'')))return false;
+  return !(/tired$/.test(q)&&PLUCK_WORK.test(low));})[0];
+ if(!pick)return null;
+ var quote=raw.slice(pick.at,pick.end);
+ /* word for word, or not at all, and never a number or an address */
+ if(!quote||raw.indexOf(quote)<0||/\d{3,}|@/.test(quote))return null;
+ return {quote:quote,kind:pick.kind,form:pick.form,sure:pick.kind!=='shrug'};}
+
+/* THE QUESTION. Their words, turned round to them, then one short question in
+   plain talk: what happened, how it goes, how long. No because, no name for a
+   feeling, no verdict. The lines that would sound like agreeing if SeaQ said
+   them flat ("you're not good enough") open on "You said". */
+var PLUCK_ASK={
+ since:['{q}. When did that start?'],
+ last:['You said {l}. What happened the last time?','You said {l}. When did that start?'],
+ who:['{q}. Who comes to mind first?','{q}. When did that start?'],
+ said:['You said {l}. When did you first think that?'],
+ fault:['You said {l}. What happened just before that?'],
+ am:['{q}. Has it always been that way?'],
+ thing:['{q}. What is that?','{q}. What does that look like?'],
+ same:['{q}. How does it go?'],
+ know:['{k}. How is that for you?'],
+ is:['It is what it is. What is it, for you?'],
+ usedto:['You said {l}. How long has it been like that?'],
+ there:['Whatever. What happened there?'],
+ fine:['Fine. Fine how?'],
+ tired:['Just tired. Tired how?'],
+ like:['{q}. What was it like?']};
+var PLUCK_TURN={"i'm":'you\u2019re',"i've":'you\u2019ve',i:'you',me:'you',my:'your',myself:'yourself',am:'are'};
+function pluckTurned(q){
+ return String(q).replace(/[\u2018\u2019]/g,"'").split(/\s+/).map(function(w){var k=w.toLowerCase(); return PLUCK_TURN[k]||(k==='i'?'you':w);}).join(' ').replace(/'/g,'\u2019');}
+function pluckLine(pk,n){
+ if(!pk)return '';
+ var f=PLUCK_ASK[pk.form]; if(!f)return '';
+ var l=pluckTurned(pk.quote), up=function(s){return s.charAt(0).toUpperCase()+s.slice(1);};
+ l=l.charAt(0).toLowerCase()+l.slice(1);
+ return f[(n||0)%f.length].replace('{q}',up(l)).replace('{l}',l).replace('{k}',up(l.replace(/^you know /,'')));}
+
+/* ONE TURN OF A TALK. state is what the last call handed back, or null for a
+   new talk. ctx is {safe, mis, cq, quiet, follow}: quiet when the person has
+   asked not to be asked, or SeaQ has just asked twice; follow when a thread
+   offered at the hello was taken up. Answers {state, pluck, kept, end}: pluck
+   with its line when this turn is plucked, kept the phrase when this turn
+   answered the last one, end why the last one was let go. */
+function pluckStep(state,text,ctx){
+ ctx=ctx||{};
+ var s=Object.assign({n:0,last:-9,till:0,shut:false,wait:null,count:0,used:[]},state||{}), out={state:s,pluck:null,kept:null,end:''};
+ s.used=s.used.slice(); s.n++;
+ var why=pluckHold(text,ctx);
+ if(s.wait){
+  var w=s.wait; s.wait=null;
+  /* SAVED ONLY WHEN IT IS ANSWERED. A no shuts plucking for this talk; a
+     correction throws the phrase away; a question, a complaint, a command, a
+     new subject or a bare yeah is no answer. A change of subject nobody
+     marks ("so the car broke down") is not something a rule can hear. */
+  if(why==='no'){s.shut=true; out.end='no';}
+  else if(why&&why!=='good')out.end=why;
+  else if(thrNewStory(text)||/^(?:(?:so|well|ok|okay)[, ]+)?any ?way(?:s)?\b/.test(pluckLow(text).trim()))out.end='subject';
+  else if(pluckLow(text).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean).length<2)out.end='bare';
+  else if(/^(?:i (?:don't|do not) know|not sure|i guess|dunno|i don't remember)[.! ]*$/.test(pluckLow(text).trim()))out.end='bare';
+  else{out.kept={p:w.quote,kind:w.kind}; s.till=s.n+PLUCK_FOLLOW;}
+  return out;}
+ if(why==='no')s.shut=true;
+ if(ctx.follow)s.till=Math.max(s.till,s.n+PLUCK_FOLLOW);
+ if(why||s.shut||ctx.quiet||s.n<PLUCK_FROM||s.n-s.last<PLUCK_EVERY||s.n<=s.till)return out;
+ var pk=pluckFind(text,ctx); if(!pk||s.used.indexOf(pk.quote.toLowerCase())>=0)return out;
+ pk.line=pluckLine(pk,s.count);
+ s.last=s.n; s.count++; s.used.push(pk.quote.toLowerCase()); s.wait={quote:pk.quote,kind:pk.kind};
+ out.pluck=pk; return out;}
+/* THE MODEL WAS TOLD AND MAY NOT HAVE ASKED. A written reply counts as the
+   pluck only if it asks and carries a word of the phrase; if not, the next
+   turn is not an answer to it. */
+var PLUCK_SMALL=['i','i\'m','it','it\'s','is','was','the','a','me','my','that','to','just','his','her','their','you','you\'re'];
+function pluckAsked(line,quote){
+ var l=' '+pluckLow(line).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ')+' ';
+ return /\?/.test(String(line||''))&&pluckLow(quote).split(/\s+/).some(function(w){return PLUCK_SMALL.indexOf(w)<0&&l.indexOf(' '+w+' ')>=0;});}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{pluckHold:pluckHold,pluckFind:pluckFind,pluckLine:pluckLine,pluckStep:pluckStep,pluckAsked:pluckAsked,pluckNo:pluckNo,PLUCK_ASK:PLUCK_ASK,PLUCK_EVERY:PLUCK_EVERY,PLUCK_FROM:PLUCK_FROM,PLUCK_FOLLOW:PLUCK_FOLLOW});}
+
+try{window.__at&&window.__at('engine/pluck.js');}catch(e){}
 /* ============================================================
    THE MIRROR: ONE PICTURE OF THE PERSON, AS ROWS, 24 December.
 
@@ -91370,7 +92112,6 @@ function stMiniMasks(r){
 /* ---- the journal ---- */
 function stRender(){
  var h=document.getElementById('story'); if(!h) return;
- if(typeof fsLand==='function')fsLand();
  /* FULL OR SIMPLE, SAID ONCE, before anything is measured: the Full view's
     left rail takes 334 pixels of the row (shell/head.html, st-full), so the
     chart below must be sized on the row it will actually have. Only on the
@@ -93484,7 +94225,8 @@ function srcThrTurn(v){
   /* a no to "How is it now?" is about the release, and there is no thread to rest */
   if(aw&&aw.back){if(ans==='no'||ans==='drop')srcThrTold(thrBacked(aw.pid,aw.back,Date.now(),own,srcThrOff(),true)); return;}
   if(ans==='no'&&aw){srcThrTold(thrDecline(aw.pid,Date.now(),own,aw.row,srcThrOff())); SRC_THR.shut=true;}
-  else if(ans==='drop'&&(aw||SRC_THR.pin)){
+  /* a drop it said to a plucked phrase is about that phrase, which was never kept */
+  else if(ans==='drop'&&(aw||SRC_THR.pin&&!(SRC_PLUCK.asked&&SRC_PLUCK.st&&SRC_PLUCK.st.wait))){
    if(aw)srcThrTold(thrOffered(aw.pid,Date.now(),own,srcThrOff()));
    srcThrTold(thrDrop(aw?aw.pid:CURP.id,aw?aw.row:SRC_THR.pin,Date.now(),own));
    SRC_THR.shut=true; SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active='';}
@@ -93517,11 +94259,56 @@ function srcThrOffer(){
   if(f&&srcLineOk(fs,fc)){SRC_THR.pending={pid:CURP.id,back:f.id,nm:f.nm,say:fs,ctx:fc}; return SRC_THR.pending;}
   var o=thrOffer(CURP.id,Date.now(),{said:said,micMs:mic,off:srcThrOff()});
   if(!o)return null;
-  var say='Hey. '+o.line;
+  /* a plucked thread is the person's own sentence, so it is said as one (24 December) */
+  var say='Hey. '+(/^pl/.test(o.row.id||'')?'Last time you said \u201c'+o.row.p+'\u201d. Want to pick that up?':o.line);
   if(!srcLineOk(say,SRC_THR_CTX))return null;
   SRC_THR.pending={pid:CURP.id,row:o.row,say:say};
   return SRC_THR.pending;
  }catch(e){return null;}}
+/* THE PLUCK ON THE PAGE, 24 December (engine/pluck.js picks, paces and words
+   it; this asks it, once a turn). A phrase the rules are sure of is asked by
+   the device, at once, and that turn makes no request, so two voices can never
+   answer one turn. A shrug goes to the reply model with the phrase beside it
+   where a model is live, and is asked here where none is. asked is the line
+   that was really put to the person: an answer counts only when it follows it.
+   Page memory; srcFresh empties it. */
+var SRC_PLUCK={row:null};
+function srcPluckCur(turn,model){
+ var u=srcLatestUserTurn(), P=SRC_PLUCK; if(!u||typeof pluckStep!=='function')return null;
+ /* the words were put right after they were read (srcTurnFix): a phrase no longer in them is let go */
+ if(P.row===u&&P.pick&&u.t.indexOf(P.pick)<0){P.st.wait=null; P.asked=null; P.note=''; P.pick='';}
+ if(P.row===u)return P.cur&&/^(?:ask|listen)$/.test(turn.move)?P.cur:null;
+ var prev=null, st=P.st||null, cx, out;
+ for(var i=SRC_CHAT.indexOf(u)-1;i>=0&&!prev;i--)if(SRC_CHAT[i].w==='src')prev=SRC_CHAT[i];
+ if(st&&st.wait&&!(P.asked&&prev&&prev.key===P.asked.key&&prev.q===P.asked.q&&!(HUB.log||[]).some(function(x){return x.after===prev;})))st=Object.assign({},st,{wait:null});
+ try{
+  cx={safe:stSafe(), mis:catchMis(u), cq:prev&&prev.q||'', follow:!!SRC_THR.active&&SRC_THR.active!==P.active,
+   /* where it sits, Release it? and a request to go deeper go before a pluck */
+   quiet:!!(srcTurnRead().act||srcTurnRead().deep||SRC_DEEP||turn.move==='ask'&&stPlaceTellNow()||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet)};
+  out=pluckStep(st,u.t,cx);
+ }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
+ P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
+ if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from,out.kept.kind);
+ var pk=out.pluck; if(!pk)return null; P.pick=pk.quote;
+ if(!pk.sure&&model){P.note=pk.quote; return null;}
+ var ctx=srcTalkCtx({kind:'friend'});
+ if(!srcLineOk(pk.line,ctx)){P.st.wait=null; return null;}
+ P.cur={w:'src', key:'pluck|'+out.state.n, q:pk.line, mv:turn.move, pluck:pk.quote, mCtx:ctx};
+ /* the question is about this phrase, so its answer keeps this and not one held before it (srcThrSettle) */
+ P.asked=P.cur; SRC_THR.held=null; return P.cur;}
+/* ANSWERED, SO IT IS A THREAD, under the words they said. It becomes the
+   pinned one, so what follows joins it and is not a second row. Hands back the
+   aim for this turn. */
+function srcPluckKeep(p,from,kind){
+ try{
+  p=srcModelStrip(p,srcModelWho(CURP,authSession())).text; if(!p||p.indexOf('[')>=0)return '';
+  if(typeof avOwn==='function'&&!avOwn())return 'more about '+p;
+  var now=Date.now(), id='pl'+thrId(now), conv=srcConvText(), loss=false;
+  try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
+  if(srcThrTold(thrRecord(CURP.id,[{id:id,p:p,a:'pluck',loss:loss,k:kind}],{now:now,own:true})).ok){SRC_THR.told.push(id); SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;}
+  return 'more about '+p;
+ }catch(e){return '';}}
+/* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
 /* THE LEDGER'S NEXT ROW, HELD. Called when a turn ends with something still
    open, and written by srcThrSettle once the person answers: the
    phrase is the person's own word for it (srcSpot, thrFromSpot) or the thread
@@ -94065,7 +94852,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
+function srcFresh(){SRC_PLUCK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
@@ -94486,7 +95273,8 @@ function srcPaint(){
  var ask=turn.move==='ask'?srcAskVetted(turn,heard):'';
  var startupWait=STV.chat&&srcModelStartupEligible(turn);
  /* Do not log a suggested question while recovery or its startup check owns the turn. */
- if(turn.move==='ask'&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
+ var pk=STV.chat&&turn.move!=='safe'?srcPluckCur(turn,startupWait||SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'):null;
+ if(turn.move==='ask'&&!pk&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
  /* THE QUESTION, AND THE TWO PRESSES THAT CHANGE IT, ON THE RIGHT. Round LT,
     his words: "The cycle a new question needs to go on the right hand side.
     Then you need to be another button next to it that makes it dynamic."
@@ -94575,7 +95363,7 @@ function srcPaint(){
     defect this gate exists for, and with Talk on speak a reply to each.
     Typed words there become a turn when the next spoken one lands, which
     syncs first (srcTurnCommit), or at Commit. */
- if(STV.chat&&turn.move!=='safe'){cur=(turn.move==='ask'&&stPlaceTellNow())||stOfferNow()||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+ if(STV.chat&&turn.move!=='safe'){cur=pk||(turn.move==='ask'&&stPlaceTellNow())||stOfferNow()||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
   if(fresh&&/^offer\|/.test(cur.key||''))hubOffer(cur);
   // All consumers must read the accepted row, not the discarded fallback.
   if(!fresh&&SRC_CHAT.length&&(SRC_CHAT[SRC_CHAT.length-1].mRecovery||SRC_CHAT[SRC_CHAT.length-1].mStartup))cur=SRC_CHAT[SRC_CHAT.length-1];
@@ -94615,8 +95403,8 @@ function srcPaint(){
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
-  var toModel=fresh&&!/^(?:place|offer)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
-  if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
+  var toModel=fresh&&!/^(?:place|offer|pluck)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  if(fresh&&!toModel&&!pk&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
      told once (cap, off, provider, upstream, held, srcModelTell below and
@@ -94632,7 +95420,7 @@ function srcPaint(){
   if(fresh&&!cur.mStartup&&!toModel&&modelPlan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(fresh&&!toModel&&cur.q&&!cur.mp)srcTimingMark('approvedText');
-  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket});}
+  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck?cur.mCtx:undefined});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
      person finishing, the Apple-grade bar that there is never dead air while
      Source AI thinks. A model round trip is a real wait of seconds, so the
@@ -96085,7 +96873,6 @@ function srcPersonBriefNow(who,userText,story){
   o.lastRelease=[x.when.replace(/^on /,'')].concat(x.names.slice(0,3),more>0?['and '+(HUB_NUM[more]||'several')+' more']:[]).join(', ');});
  T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
   o.practice=(k.run===1?'one day so far':k.run+' days running')+', today '+(k.last===k.today?'done':'not done');});
- T(function(){o.turn=firstClosed(CURP,Date.now());});
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
  T(function(){var t=sumTalkStack(true);if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160&&
@@ -96161,6 +96948,9 @@ function srcModelTopic(cur,plan,text,turn,who){
     hint is empty too, so the server is never told "not told yet" about a
     thing the person already told. */
  if(srcNoAsk(cur)){cur.hintTopic='';return '';}
+ /* 24 December: the phrase plucked from this turn, or more about the one this turn just answered */
+ if(SRC_PLUCK.row&&SRC_PLUCK.row===srcLatestUserTurn()&&(SRC_PLUCK.note||SRC_PLUCK.more)){
+  cur.hintTopic=srcModelStrip(SRC_PLUCK.note||SRC_PLUCK.more,who).text; return cur.hintTopic;}
  var upset=act==='complain'||act==='correct'||SRC_TOPIC_UPSET.test(t.replace(/[‘’]/g,"'"))||
   (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t,prev:srcCqLast()})));
  if(!upset){
@@ -96270,6 +97060,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
     is what it found worth asking about. The model is told to aim at it where
     it fits; the canned question itself plays only if the model fails. */
  ticket.hint=srcModelTopic(cur,plan,sent.text,turn,who);
+ ticket.pluck=SRC_PLUCK.note&&SRC_PLUCK.row===user?ticket.hint:'';
  ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
  ticket.scopeSession=!!(useV2&&session);
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
@@ -96307,7 +97098,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
   authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText,ticket.abilities,
-   {catching:catchWants(user),deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
+   {catching:catchWants(user),pluck:ticket.pluck,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -96394,6 +97185,7 @@ function srcModelLand(ticket,mt,r){
   if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
+   if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck)){SRC_PLUCK.asked={key:row.key,q:kept}; SRC_THR.held=null;}
    row.gseat=srcGuessSeat(kept,ticket.briefText?ticket.brief:null);
    srcModelReason('accepted');}
   else{
@@ -100372,7 +101164,7 @@ var SRC_TAP_ON=false;
    that was still being read (ui/firstrun.js). The card's own presses are
    skipped here and the card open at all holds the greeting back, so the
    first tap after it closes is the one that says hello, once. */
-var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline,#ftut,#fst';
+var SRC_TAP_SKIP='#stapply,#stsafe,#stcrisis,.st-crxrow,.st-crxline,#ftut';
 function srcFirstTap(e){
  var t=e&&e.target;
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
@@ -118394,9 +119186,6 @@ function relRender(){
  if((b=document.getElementById('relbegin')))b.onclick=relStart;
  if((b=document.getElementById('relqrgo')))b.onclick=function(){
   var r=RUN.qrReady; if(!r||r.going||typeof qrGo!=='function')return;
-  /* a release CQ set up on the open talk is begun as its spoken yes begins
-     it, so the story is kept either way (hubBeginPress, ui/hub.js) */
-  if(typeof hubBeginPress==='function'&&hubBeginPress())return;
   if(typeof sfx==='function')sfx('begin',true);
   qrGo(r.text,r.ids,r.limit,r.total,r.marks);};
  /* RERUN THESE, the empty card's first press: the rerun plan for what is
@@ -122401,10 +123190,7 @@ function hubQuick(hint,audio,n,pick,asked){
  /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
     person has said yes to something that could not run */
  if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has changed.';
- /* A RELEASE ASKED FOR IN THE MIDDLE OF A TALK IS ABOUT THAT TALK, 24 December.
-    It took the heaviest on the record and said "You named nothing" to a person
-    who had just typed their story */
- var open=!hint&&!pick?hubOpenTalk():'', text=pick?ST_TEXT:hint?hubStoryText(hint):open||'release';
+ var text=pick?ST_TEXT:hint?hubStoryText(hint):'release';
  if(!text)return 'Which story?';
  /* the story these words are, before they are cut to what the release reads: a
     talk of more than one turn holds line breaks, which qrPlain refuses, and a
@@ -122418,7 +123204,7 @@ function hubQuick(hint,audio,n,pick,asked){
  var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
  /* a hint that found no story is a feeling and is said as one, and so is what
     was named a turn ago, which may not be what this talk opened with */
- var told=raw!==hint&&(hint||open||(pick&&!asked))?raw:'', lead=(hint||pick||open?'':asked?'I took your heaviest. ':'You named nothing, so I took your heaviest. ')+'That\'s ';
+ var told=raw!==hint&&(hint||(pick&&!asked))?raw:'', lead=(hint||pick?'':asked?'I took your heaviest. ':'You named nothing, so I took your heaviest. ')+'That\'s ';
  a.nm=(told&&hubStoryNm(told))||hubFeels(ids);
  if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubStage(a,n,lead+a.nm);
  var who=lead+((told&&hubStoryNm(told,true))||a.nm);
@@ -122518,23 +123304,6 @@ function hubStarted(a){
  if(!relNavClick('relqrgo'))return (kept?'Your story is saved. ':'')+'Begin is not ready. Nothing has started.';
  RUN.storyT=st?st.t:null; if(st&&STV.lastT===st.t)STV.lastOpen=false;
  HUB.run={id:RUN.id,pid:CURP.id,thr:a&&a.thr||''}; return kept?'Your story is saved. Starting.':'Starting.';}
-/* BEGIN PRESSED BY HAND IS THE SAME YES, 24 December, from the walk of the live
-   site as a new person. CQ said it would keep the story first, and only the
-   spoken yes did: the button on the ready screen went straight to the run, so
-   the story was on no record, First story was never earned and the receipt named
-   nothing. The ready screen is matched by its own patterns and not by the
-   question's ninety seconds, because a person may read it for longer. relNavClick
-   comes back through this press, and the armed question is spent by then. */
-function hubBeginPress(){
- var a=HUB.armed, q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
- if(!a||(a.kind!=='qr'&&a.kind!=='audio')||!a.story||!CURP||a.pid!==CURP.id||!q||q.going||(q.ids||[]).join(',')!==a.key)return false;
- HUB.armed=null;
- var line=hubStarted(a); if(!HUB.run||HUB.run.id!==RUN.id)HUB.armed=a;
- hubSay(line); hubCardPaint(); return true;}
-/* the open talk, when it holds a story a release can work on, or nothing */
-function hubOpenTalk(){
- var t=String(typeof ST_TEXT==='string'?ST_TEXT:''), w=t.trim()&&qrStoryWords(t);
- return w&&qrFoundFromText(w).length?ST_TEXT:'';}
 /* THE AUDIOBOOK'S YES. Voice is a preference the person's own button writes
    (relAudioSet), so it is turned on here and only here, on the yes, and the
    release is then started by the same press every other yes uses. The mode is
@@ -141093,6 +141862,9 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* ask:false, 22 December: the reply before this one was a question, so this
     one reacts and stops. An older server does not know the field and ignores it. */
  if(noAsk===true)b.ask=false;
+ /* 24 December: the few words of this turn worth asking about (engine/pluck.js).
+    An older server ignores it and reads the same words from the hint. */
+ if(more&&more.pluck)b.pluck=String(more.pluck).slice(0,60);
  /* the person brief, 22 December: one string, built fresh this turn by
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
@@ -152237,246 +153009,10 @@ function tutTry(){
  if(!TUT.armed)return;
  if(tutSeen()||(typeof showOnly==='function'&&showOnly())){ TUT.armed=false; return; }
  if(!tutBusy()){ TUT.armed=false; tutOpen(false); return; }
- /* THE DOOR DOES NOT SPEND THE MINUTE, 24 December: the count ran behind the sign
-    up card, so anybody who took a minute to make an account never saw this */
- if(!(typeof LOGIN!=='undefined'&&LOGIN.open)&&++TUT.tries>100){ TUT.armed=false; return; }
+ if(++TUT.tries>100){ TUT.armed=false; return; }
  setTimeout(tutTry,600);}
 
 try{window.__at&&window.__at('ui/firstrun.js');}catch(e){}
-/* ============================================================
-   WHAT COMES NEXT, IN THE FIRST TURN OF THE LOOP, 24 December.
-
-   WHAT IT IS. One small card, drawn when the save that earned a first
-   achievement has landed: the achievement's own mark, its name, and one press
-   that takes the person to the next step. Choosing the small act earns
-   nothing and still moves a person on, so it draws the act's own name with the
-   press that marks it done. Never a list, never a line that explains itself
-   (nocaption): what the mark means is on its hover, tap and focus.
-
-   IT DECIDES NOTHING. What was earned arrives from the save
-   (achTold, engine/achieve.js), what is next is firstNext
-   (engine/firstturn.js), and both are asked again at the press, so a card
-   left on the screen can never send a person to a step they have done since.
-
-   AND IT IS THE FIRST THING SAID ON THE FIRST SCREEN. A new person landed on a
-   black circle and five unnamed marks with nothing said about what to do (the
-   walk of the live site, 24 December). While nothing at all has been done, the
-   Story page draws the same card with the one thing to do on it, once a visit,
-   after the tutorial's own card has gone, and takes it down the moment they
-   start to talk or type.
-
-   IT WAITS ITS TURN. A release, the sign in door, the first card, a pop-up,
-   a sheet and CQ's own voice or question each hold it back, and it is drawn
-   when they are gone. Two moments that land while it waits (CQ keeps a story
-   and starts its release on one yes) are one card, with the one next step. It
-   is never modal, takes the focus only when nothing else has it, and closes on
-   its cross and on Escape.
-
-   WHAT IT NEVER DOES. Nothing on a worked example. Nothing over an entry the
-   safety door held: the achievement is on the record and is not cheered.
-   Nothing on a save that failed, because the save never tells it. Nothing for
-   a person whose first turn closed before today.
-
-   NOT UNDER DEV_SKIP unless the address carries turn=1, the tutorial's posture
-   (tour=1, ui/firstrun.js): the gates that measure other pages are not
-   measuring this card.
-
-   fsGo IS THE ONE WAY TO A STEP, for the lanes that come after: the signal
-   test hands over with fsGo('story'), the observer test with
-   fsGo('release'), and CQ says a step and then calls it.
-   ============================================================ */
-var FS={h:null, pid:null, got:[], step:null, wait:false, t:0, since:0, from:null, act:null, hello:false, greeted:{}};
-/* how long CQ's own open question holds the card back. What changed, asked as a
-   release closes, does not: it is only spoken, and a person who cannot hear it
-   would be left on the bare circle the card is there to end. */
-var FS_CQ_MS=20000;
-var FS_SAY={story:'Tell a story', release:'Release it', act:'Pick one small act', do:'Do it now', closed:'See your avatar'};
-var FS_X='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-var FS_ACT_IC='M12 5.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13 M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2';
-function fsOff(){
- return typeof DEV_SKIP!=='undefined'&&DEV_SKIP&&!/(?:^|[?&])turn=1(?:&|$)/.test(location.search||'');}
-function fsMine(){return typeof CURP!=='undefined'&&!!CURP&&!(typeof showOnly==='function'&&showOnly());}
-/* the newest entry is one the safety door held */
-function fsHeld(p){
- var e=((p.story&&p.story.entries)||[]).slice(-1)[0];
- return !!(e&&typeof srcSafe==='function'&&srcSafe(e.text));}
-/* THE SAVE'S CALL. keys are the receipts it dated today, most often none. */
-function fsEarned(p,keys){
- if(fsOff()||p!==CURP||!fsMine())return;
- var got=FIRST_MARKS.filter(function(k){return keys.indexOf('mark:'+k)>=0;});
- /* WHERE THIS PERSON WAS BEFORE THIS SAVE. A profile just opened is read and
-    not announced: an act chosen last week is not news on today's first save */
- var was=FS.pid===p.id?FS.step:undefined, r=firstRead(p,Date.now()), k=r.next?r.next.k:null;
- if(FS.pid!==p.id){fsClose(); FS.got=[]; FS.wait=false;}
- FS.pid=p.id; FS.step=k;
- if(!got.length&&!(k==='do'&&was==='act'))return;
- if(fsHeld(p)){FS.got=[]; FS.wait=false; fsClose(); return;}
- FS.hello=false;
- got.forEach(function(x){if(FS.got.indexOf(x)<0)FS.got.push(x);});
- if(FS.h)fsClose(true);
- FS.wait=true; FS.since=Date.now(); fsTick();}
-/* THE FIRST SCREEN, asked by every paint of the Story page (stRender) */
-function fsLand(){
- if(fsOff()||!fsMine()||FS.wait||FS.h||FS.greeted[CURP.id]||S.tab!==TABREAL(TAB.STORY)||fsTalking())return;
- var d=firstRead(CURP,Date.now()).done;
- if(d.discover||d.play||d.flow||d.embody)return;
- if(FS.pid!==CURP.id){FS.pid=CURP.id; FS.step='story'; FS.got=[];}
- FS.hello=true; FS.wait=true; FS.greeted[CURP.id]=true; fsTick();}
-/* they have started, so nothing needs to tell them to */
-function fsTalking(){
- return !!(String(ST_TEXT||'').trim()||ST_LISTEN||ST_WANT_LISTEN||HUB.typing||SRC_CHAT.some(function(r){return r&&r.w==='me';}));}
-function fsHush(){FS.hello=false; FS.wait=false; fsClose();}
-function fsBusy(){
- try{
-  if(typeof isBooted==='function'&&!isBooted())return true;
-  if(typeof LOGIN!=='undefined'&&LOGIN.open)return true;
-  if(typeof OB!=='undefined'&&OB.open)return true;
-  if(typeof RUN!=='undefined'&&RUN.open)return true;
-  if(typeof RIT9!=='undefined'&&RIT9.pop)return true;
-  if(typeof tutOpenNow==='function'&&(tutOpenNow()||(FS.hello&&TUT.armed)))return true;
-  if(typeof stSafe==='function'&&stSafe())return true;
-  var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return true;
-  if(!FS.h&&typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)return true;
-  if(!FS.h&&typeof HUB!=='undefined'&&HUB.armed&&HUB.armed.kind!=='changed'&&Date.now()-HUB.armed.at<FS_CQ_MS)return true;
- }catch(e){return true;}
- return false;}
-/* one timer, running only while a card is owed or up */
-function fsTick(){
- clearTimeout(FS.t);
- if(!FS.wait&&!FS.h)return;
- if(!fsMine()||CURP.id!==FS.pid){FS.wait=false; FS.got=[]; fsClose(); return;}
- if(FS.hello&&(fsTalking()||(FS.h&&S.tab!==TABREAL(TAB.STORY)))){fsHush(); return;}
- var busy=fsBusy()||(FS.hello&&S.tab!==TABREAL(TAB.STORY));
- if(FS.h&&busy)fsClose();
- else if(FS.wait&&!busy){FS.wait=false; fsOpen();}
- /* a bar that arrives above the page after the card (the notice that the record
-    lives in this browser) moves everything under it, so the spot is asked again */
- else if(FS.h)fsPlace();
- if(FS.wait||FS.h)FS.t=setTimeout(fsTick,400);}
-function fsPlan(){
- var n=firstNext(CURP,Date.now());
- return n&&n.plan?ritPlans().filter(function(x){return x.id===n.plan;})[0]||null:null;}
-/* what the release step can work on: the newest story's words, and the
-   addresses they reach or the heaviest this record holds. None when the
-   words read as nothing and nothing is held, and then the step is said as the
-   one a person can take, another story. */
-function fsText(){
- var e=((CURP.story&&CURP.story.entries)||[]).slice(-1)[0];
- return (e&&qrStoryWords(e.text))||'release';}
-function fsStep(){
- var n=firstNext(CURP,Date.now()), k=n?n.k:'closed';
- return k==='release'&&!qpgIds(fsText()).length?'story':k;}
-function fsHtml(got){
- /* the first screen: the mark First story will wear, what to do, and Talk. The
-    keyboard beside it stays in sight for a person who would rather type */
- if(FS.hello){var f=MARKS.filter(function(m){return m.k==='told';})[0];
-  return fsDraw([{ic:f.ic, nm:f.nm, tip:f.to, c:seatCol(f.b)}],'Tell your first story','','Talk');}
- var ms=MARKS.filter(function(m){return got.indexOf(m.k)>=0;}).sort(function(a,b){return FIRST_MARKS.indexOf(a.k)-FIRST_MARKS.indexOf(b.k);});
- var k=fsStep(), plan=fsPlan(), go=FS_SAY[k], sy, nm, pts='';
- if(ms.length){nm=ms.map(function(m){return m.nm;}).join(', ');
-  sy=ms.map(function(m){return {ic:m.ic, nm:m.nm, tip:m.d, c:seatCol(m.b)};});
-  /* what the record holds, by the points engine's own count, with its unit */
-  var n=pointsRead(CURP,Date.now()).n; pts=n?'<span class="fst-n tipu" data-say="value"'+unpAttr('points',null,'Points')+'>'+n+(n===1?' point':' points')+'</span>':'';}
- else{var pr=plan&&ritPr(plan.steps[0]); if(!pr)return '';
-  nm=ritName(plan.steps); go='I did it'; FS.act=plan.id;
-  sy=[{ic:FS_ACT_IC, nm:nm, tip:pr.d||pr.how||pr.nm, c:plan.band?seatCol(plan.band):'var(--mid)'}];}
- return fsDraw(sy,nm,pts,go);}
-function fsDraw(sy,nm,pts,go){
- return '<div class="fst-sy">'+sy.map(function(x){
-   return '<span class="fst-sym tipu" role="img" tabindex="0" style="--c:'+x.c+'" aria-label="'+esc(x.nm)+'" data-tip-k="'+esc(x.nm)+'" data-tip="'+esc(x.tip)+'">'
-    +'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+esc(x.ic)+'"/></svg></span>';}).join('')+'</div>'
-  +'<h2 class="fst-h" id="fsth">'+esc(nm)+'</h2>'+pts
-  +'<button type="button" class="fst-x" id="fstx" aria-label="Close">'+FS_X+'</button>'
-  +'<button type="button" class="btn pri fst-go" id="fstgo">'+esc(go)+'</button>';}
-function fsOpen(){
- fsClose();
- FS.act=null;
- var html=fsHtml(FS.got); FS.got=[]; if(!html)return false;
- fsCss();
- var h=document.createElement('section');
- h.id='fst'; h.className='fst'; h.setAttribute('role','region'); h.setAttribute('aria-live','polite'); h.setAttribute('aria-labelledby','fsth');
- /* in the page first and filled second, so a screen reader hears it land */
- document.body.appendChild(h); h.innerHTML=html; FS.h=h; fsPlace();
- document.getElementById('fstgo').onclick=fsPress;
- document.getElementById('fstx').onclick=function(){FS.hello=false; fsClose();};
- FS.from=document.activeElement;
- if(!FS.from||FS.from===document.body)document.getElementById('fstgo').focus({preventScroll:true});
- if(typeof rbStill==='function'&&rbStill())h.classList.add('in'); else requestAnimationFrame(function(){if(FS.h===h)h.classList.add('in');});
- addEventListener('keydown',fsKey); atuResize(fsPlace);
- return true;}
-function fsClose(keep){
- var h=FS.h; if(!h)return false;
- var held=h.contains(document.activeElement), from=FS.from;
- FS.h=null; FS.from=null; h.remove();
- removeEventListener('keydown',fsKey); atuResizeOff(fsPlace);
- if(!keep)clearTimeout(FS.t);
- if(held&&from&&from!==document.body&&document.contains(from)&&from.focus)from.focus({preventScroll:true});
- return true;}
-function fsKey(e){if(e.key==='Escape'&&!e.defaultPrevented&&FS.h){e.preventDefault(); FS.hello=false; fsClose();}}
-function fsPress(){
- if(!fsMine()||CURP.id!==FS.pid){fsClose(); return;}
- var act=FS.act, hello=FS.hello; FS.hello=false; fsClose();
- if(hello){var t=document.getElementById('strtalk'); if(t)t.click(); return;}
- if(act){fsDid(act); return;}
- fsGo(fsStep());}
-/* I DID IT, through the Ritual page's own press (ritLog), which is what marks
-   the day, pays the point and earns First run. ritLog is a toggle, so it is
-   never asked about a day already done. */
-function fsDid(id){
- var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return false;
- var e=ritEntryFor(p,ritToday0());
- if(!(e&&ritIsDone(e.x)))ritLog(id);
- return true;}
-/* THE ONE WAY TO A STEP. story, release, act, do, or closed for the avatar.
-   Each opens the page's own door and writes nothing itself. */
-function fsGo(k){
- if(!fsMine())return false;
- if(k==='story'){setTab(TAB.STORY); var t=document.getElementById('strtalk')||document.getElementById('stkey'); if(t)t.focus({preventScroll:true}); return true;}
- if(k==='release'){var w=fsText(); qpgRun(w,null,null,CQ_SIZES[0]); return !!RUN.open;}
- if(k==='act'){setTab(TAB.RITUAL); rit9PopOpen({on:[ritWd(ritToday0())]}); return true;}
- if(k==='do'){setTab(TAB.RITUAL); FS.got=[]; FS.hello=false; return fsPlan()?(FS.pid=CURP.id,fsOpen()):true;}
- if(k==='closed'){setTab(TAB.INTAKE); return true;}
- return false;}
-/* WHERE IT SITS. On the Story page the first spot that clears the lens, Talk,
-   the keyboard and the three symbols, by the tutorial's own two readers; on
-   every other page the foot of the window, centred, above the phone's bar. */
-function fsPlace(){
- var el=FS.h; if(!el)return;
- var vw=document.documentElement.clientWidth, vh=window.innerHeight, m=16;
- var w=Math.min(360,vw-2*m); el.style.width=w+'px';
- var h=el.offsetHeight, at={left:(vw-w)/2, top:vh-h-m}, b=tutBlocks(), c=[at], pick=null;
- if(S.tab===TABREAL(TAB.STORY)&&b.disc){
-  var q=document.querySelector('.st-qrl'); if(q){var r=q.getBoundingClientRect(); if(r.height)c.unshift({left:(vw-w)/2, top:r.bottom+m});}
-  c.push({left:(b.disc.x+b.disc.r+vw-w)/2, top:b.disc.y-h/2},{left:(b.disc.x-b.disc.r-w)/2, top:b.disc.y-h/2},{left:(vw-w)/2, top:m});
-  c.forEach(function(x){if(!pick&&x.left>=m&&x.left+w<=vw-m&&x.top>=m&&x.top+h<=vh-m&&!tutHits(x,w,h,b))pick=x;});}
- pick=pick||at;
- el.style.left=Math.round(pick.left)+'px'; el.style.top=Math.round(pick.top)+'px';}
-function fsCss(){
- if(document.getElementById('fst-css'))return;
- var st=document.createElement('style'); st.id='fst-css';
- st.textContent=[
-  '.fst{position:fixed;z-index:60;box-sizing:border-box;padding:16px;border-radius:22px;background:var(--bg);color:var(--ink);',
-  ' border:1px solid var(--edge-2);box-shadow:0 8px 28px rgba(0,0,0,.14);display:flex;flex-wrap:wrap;align-items:center;gap:16px;',
-  ' opacity:0;transition:opacity var(--t-element) var(--ease-out)}',
-  '.fst.in{opacity:1}',
-  '.fst-sy{display:flex;gap:8px;flex:0 0 auto}',
-  '.fst-sym{box-sizing:border-box;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--c);color:var(--c);background:transparent}',
-  '.fst-sym svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
-  '.fst-h{flex:1 1 0;min-width:0;margin:0;font-size:17px;font-weight:600;line-height:1.25;color:var(--ink)}',
-  '.fst-n{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;font-size:15px;color:var(--mid)}',
-  '.fst-x{flex:0 0 auto;width:var(--tap);height:var(--tap);padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--mid);cursor:pointer}',
-  '.fst-go{flex:1 1 100%;min-height:var(--tap);margin:0}',
-  '.fst-sym:focus-visible,.fst-x:focus-visible,.fst-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
-  '@media (prefers-reduced-motion:reduce){.fst{transition:none}}'
- ].join('\n');
- document.head.appendChild(st);}
-/* THE SAVE GETS ITS HOST, and the profile open at boot is read once, so an act
-   chosen in this visit is told apart from one chosen before it */
-if(typeof bindEarned==='function')bindEarned(fsEarned);
-function fsBoot(){if(!fsMine()||fsOff()||FS.pid)return; FS.pid=CURP.id; var n=firstNext(CURP,Date.now()); FS.step=n?n.k:null;}
-if(typeof addEventListener==='function')addEventListener('load',function(){setTimeout(fsBoot,0);});
-
-try{window.__at&&window.__at('ui/firstturn.js');}catch(e){}
 /* ============================================================
    VALUE FELT AFTER SESSION ONE, THE HOST HALF. engine/valuefelt.js says
    what is asked, when, and how it is kept. This file only asks.
@@ -156849,5 +157385,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012596816"></div>
+<div id="eof" hidden data-len="012642229"></div>
 </body></html>
