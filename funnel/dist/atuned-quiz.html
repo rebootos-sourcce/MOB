@@ -9370,7 +9370,7 @@ other = /^(?:he|she|they|who|his|her|their|he's|she's|they're)$/.test(ws[j]) || 
 break;
 }
 }
-out.push({ w: w, f: f.f, noun: f.noun, no: no, self: self, other: other || /\b(?:should|could|would|might) (?:have )?(?:been|be|feel|felt)\b/.test(ws.slice(Math.max(0, i - 4), i).join(' ')) });
+out.push({ w: w, f: f.f, noun: f.noun, no: no, self: self, other: other });
 });
 });
 return out;
