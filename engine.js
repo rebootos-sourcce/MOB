@@ -52888,123 +52888,6 @@ function hubDelNth(t){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubDel:hubDel,hubDelHint:hubDelHint,hubDelHas:hubDelHas,hubDelAnswer:hubDelAnswer,hubDelBack:hubDelBack,hubDelNth:hubDelNth});}
 /* ============================================================
-   SET UP IN THE TALK: THE EARS, 24 December. The owner, on the three symbols
-   under CQ: "if the avatar hasn't been set up, then I'm prompted to walk
-   through basic setup ... Same thing with the ritual." This says what a
-   person's words ask to have set up, and reads an answer into the fields the
-   ritual builder already has. ui/hubsetup.js asks, shows and saves.
-
-   NOTHING IS GUESSED INTO A FIELD. A day or a time that is not in the words
-   comes back as null, and the question is asked again. An hour with no
-   morning or evening on it takes the likelier half of the day (five to eleven
-   is morning, one to four is afternoon), and the half is said back before
-   anything is saved, so a wrong one is heard and not stored.
-
-   No browser. hostfree.py holds it.
-   ============================================================ */
-/* asking for the setup itself, by the app's own word for the thing. "Change
-   who I am" is how a story says it, so only the page's own phrase counts, and
-   never as a wish. */
-var HUBS_AV=/^(?:set up|setup|build|make|create|finish|change|edit|redo|start) (?:my|the|an) avatar(?: up)?(?: again)?$/;
-var HUBS_WHO=/^(?:change|edit|redo) who (?:i am|i'm|im) (becoming|releasing)$/;
-var HUBS_RIT=/^(?:(?:help me )?(?:set up|setup|build|make|create|add|plan|start|begin|finish)(?: me)? (?:a|another|my|the)(?: new| first)? ritual|(?:a )?new ritual)$/;
-function hubSetAskAv(t,raw){
- if(HUBS_AV.test(t))return {arg:''};
- var m=HUBS_WHO.exec(t);
- return m&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:m[1]}:null;}
-cqPlug({id:'avatar',asks:[{name:'avset',kind:'job',words:hubSetAskAv,net:'set-up-avatar',offer:'Want to set up the avatar?'}]});
-cqPlug({id:'ritual',asks:[{name:'ritset',kind:'job',words:[HUBS_RIT],net:'set-up-ritual',offer:'Want to set up a ritual?'}]});
-/* stopping, read whole, so "stop being angry" is still an answer */
-var HUBS_STOP=/^(?:no thanks|not now|stop|later|maybe later|not today|another time|cancel|never mind|nevermind|not yet|wait|leave it|enough|quit|skip|pass|i (?:don't|do not|dont) know|not sure|i'm not sure|i am not sure|no idea)(?: (?:for now|please|thanks|it|this|yet|for today))*$/;
-var HUBS_AGAIN=/^(?:what|what do you mean|what was that|say that again|say it again|repeat|repeat that|pardon|sorry|what did you (?:just )?(?:say|ask)|yes|yeah|yep|sure|ok|okay)$/;
-/* a question back is not an answer. It goes on to the talk, and the setup
-   waits to be picked up, rather than "why do you ask" being offered for
-   saving as who somebody is becoming */
-var HUBS_ASK=/^(?:(?:what|why|how|who|where|when|which) (?:do|does|did|is|are|am|was|were|can|could|should|would|will|if|about)|(?:can|could|do|does|did|should|would|will|are|is|have) (?:you|i|it|we|they|this|that|the))\b/;
-var HUBS_KEEP=/^(?:same|the same|keep it|keep that|leave that|no change|it is the same|still the same)$/;
-/* number words to digits, and the ways a clock is said to hh:mm */
-var HUBS_N={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,
- fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60};
-function hubSetNorm(text){
- var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\b([ap])\.\s?m\b\.?/g,'$1m')
-  .replace(/[^a-z0-9':]+/g,' ').replace(/\s+/g,' ').trim();
- t=t.replace(/\b(twenty|thirty|forty|fifty) (one|two|three|four|five|six|seven|eight|nine)\b/g,function(m,a,b){return HUBS_N[a]+HUBS_N[b];})
-  .replace(/\b[a-z]+\b/g,function(w){return HUBS_N.hasOwnProperty(w)?HUBS_N[w]:w;});
- return t.replace(/\b(half|quarter) (past|to) (\d{1,2})\b/g,function(m,p,d,h){
-  return d==='past'?h+(p==='half'?':30':':15'):((+h+11)%12||12)+(p==='half'?':30':':45');});}
-/* how long, in minutes, and the words with it taken out so the figure is
-   never read again as an hour of the day */
-function hubSetMins(t){
- var n=null, out=t.replace(/\b(?:for )?(?:(?:a |an )?(half) (?:an )?hour|(?:an|1) (hour)|(\d{1,3}) ?min(?:ute)?s?)\b/,function(m,half,hour,d){
-  n=half?30:hour?60:+d; return ' ';});
- return {n:n!==null&&n>=1&&n<=240?n:null,rest:out.replace(/\s+/g,' ').trim()};}
-var HUBS_PART=/\b(morning|afternoon|evening|night|tonight)s?\b/;
-/* {at:'HH:MM'}, {at:''} for no set time, {part:'morning'} when the hour is
-   still missing, or null. loose is the time question itself, where a bare
-   "seven" is an hour; anywhere else the words have to say it is a time. */
-function hubSetTime(t,part,loose){
- if(loose&&/^(?:any ?time|whenever|no time|no set time|it (?:doesn't|does not) matter|(?:doesn't|does not) matter|i (?:don't|do not) (?:care|mind)|none|no)\b/.test(t))return {at:''};
- if(/\b(?:noon|midday)\b/.test(t))return {at:'12:00'};
- if(/\bmidnight\b/.test(t))return {at:'00:00'};
- var pm=HUBS_PART.exec(t), p=pm?pm[1].replace('tonight','night'):(part||'');
- var m=/\b(?:(at|around|about) )?(\d{1,2})(?:(:| )([0-5]\d))?(?: ?(am|pm|o'clock)\b)?/.exec(t);
- if(m&&!loose&&!m[1]&&m[3]!==':'&&!m[5]&&!pm)m=null;
- if(!m)return pm?{part:p}:null;
- var h=+m[2], mi=m[4]||'00';
- if(h>23)return null;
- if(h<=12){
-  if(m[5]==='am'||(m[5]!=='pm'&&p==='morning'))h=h%12;
-  else if(m[5]==='pm'||p==='afternoon'||p==='evening')h=h%12+12;
-  else if(p==='night')h=h===12?0:h<5?h:h+12;
-  else if(h>=1&&h<=4)h+=12;}
- return {at:('0'+h).slice(-2)+':'+mi};}
-/* the days as the builder keeps them, Monday 0: null is every day, a list is
-   those days, undefined is nothing said */
-var HUBS_DAY=['mon(?:day)?','tue(?:s|sday)?','wed(?:nesday)?','thu(?:r|rs|rsday)?','fri(?:day)?','sat(?:urday)?','sun(?:day)?'];
-var HUBS_DAYF=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
-function hubSetDays(t,loose){
- var L=loose?HUBS_DAY:HUBS_DAYF, one='(?:'+L.join('|')+')s?', on=[], i;
- var idx=function(w){for(var k=0;k<7;k++)if(new RegExp('^(?:'+L[k]+')s?$').test(w))return k; return -1;};
- var rg=new RegExp('\\b('+one+') (?:to|through|thru|till|until) ('+one+')\\b').exec(t);
- if(rg)for(i=idx(rg[1]);;i=(i+1)%7){on.push(i); if(i===idx(rg[2]))break;}
- if(/\bweekdays?\b|\bduring the week\b|\bwork ?days?\b/.test(t))on=on.concat([0,1,2,3,4]);
- if(/\bweekends?\b/.test(t))on=on.concat([5,6]);
- var but=/\b(?:every ?day|daily) (?:but|except)(?: for)?(?: on)? (.+)$/.exec(t);
- (but?but[1]:t).split(' ').forEach(function(w){var k=idx(w); if(k>=0)on.push(k);});
- on=on.filter(function(d,k){return on.indexOf(d)===k;}).sort();
- if(but&&on.length)on=[0,1,2,3,4,5,6].filter(function(d){return on.indexOf(d)<0;});
- if(on.length)return on.length===7?null:on;
- return /\b(?:every ?day|daily|each day|all week|all 7|7 days|every (?:single day|morning|evening|night|afternoon))\b/.test(t)?null:undefined;}
-/* A PRACTICE BY ITS NAME. rows is the builder's own list. Every word of the
-   name is that practice; some of them is the ones that hold the most of it,
-   so "breathing" is a short list to choose from and never a pick. The words
-   come with the minutes already taken out, because "for ten minutes" was read
-   as the practice called Ten Minutes and swapped the one that was chosen;
-   that one is picked by an answer that is its name and nothing else. */
-var HUBS_PLAIN=/^(?:the|a|an|practice|technique|ritual|point|line|one|two|it|want|something|this|make|do|take|start|try|my|to|for)$/;
-function hubSetPractice(said,rest,rows,whole){
- var best=0, hit=[], t=hubSetNorm(rest), own=rows.filter(function(p){return hubSetNorm(p.nm)===hubSetNorm(said);});
- if(own.length)return own.slice(0,1);
- rows.forEach(function(p){
-  var w=hubSetNorm(p.nm).split(' ').filter(function(x){return !HUBS_PLAIN.test(x);}), n=w.filter(function(x){return hubDelHas(t,x);}).length, s=n/(w.length||1);
-  if(!n||(whole&&s<1))return;
-  if(s>best){best=s; hit=[];}
-  if(s===best)hit.push(p);});
- return hit;}
-/* "07:30" said as a person says it */
-function hubSetSayAt(at){
- var h=+at.slice(0,2), m=at.slice(3), n=(h%12||12)+(m==='00'?'':':'+m);
- return at==='12:00'?'noon':at==='00:00'?'midnight':n+(h<12?' in the morning':h<17?' in the afternoon':h<21?' in the evening':' at night');}
-function hubSetSayDays(on){
- if(!on)return 'every day';
- if(on.join()==='0,1,2,3,4')return 'weekdays';
- if(on.join()==='5,6')return 'weekends';
- var nm=on.map(function(d){return HUBS_DAYF[d].charAt(0).toUpperCase()+HUBS_DAYF[d].slice(1);});
- return 'on '+(nm.length<2?nm[0]:nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]);}
-if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{hubSetNorm:hubSetNorm,hubSetMins:hubSetMins,hubSetTime:hubSetTime,hubSetDays:hubSetDays,hubSetPractice:hubSetPractice,
-  hubSetSayAt:hubSetSayAt,hubSetSayDays:hubSetSayDays,HUBS_STOP:HUBS_STOP,HUBS_ASK:HUBS_ASK});}
-/* ============================================================
    THE THREADS LEDGER, 22 December. The owner, on CQ remembering where a
    person left off: "picking up the thread is good." The hub spec (docs/
    cq-hub/FINAL-CQ-HUB-SPEC.md section 2, Memory) and the curiosity
@@ -53321,6 +53204,125 @@ function thrWhere(pid,now){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+/* ============================================================
+   THE MODEL READS THE LINE AND THIS CHECKS IT, 24 December. The owner was
+   asked "Can the AI model read each line you say to CQ to spot a painful
+   story, with you agreeing before anything is kept?" and answered "Let the
+   model read" (DECISIONS.md). The word matcher (engine/sniff.js) caught 15 of
+   105 fresh heavy lines: "She introduced everybody except me" has no word in
+   it to find. The reply model already gets the words, so its reply may name
+   one heavy thing in them. {quote, feeling, kind}.
+
+   THE MODEL IS NEVER TAKEN AT ITS WORD. A catch stands only when the quote is
+   in the turn letter for letter, the turn was heard well, the safety reading
+   did not fire on it, the feeling is one of the nine or none, and it does not
+   go against a feeling the person named in the same turn. Then a few plain
+   holds, because a turn that is a question, a request, a correction or good
+   news is not a story whatever the model says. Every refusal has a name, so a
+   caller can count them and say nothing.
+
+   WHOSE FEELING IT IS. said is the feeling the person named, and is theirs.
+   guess is the model's alone, and is never told to them as a fact, never put
+   on the record and never sent back as a note about them. Where the matcher
+   read the turn too: the same feeling strengthens it (both), and a different
+   one leaves no guess at all.
+
+   WHAT IT CANNOT SEE. "My grandad turned ninety and danced", copied out word
+   for word and called heavy, passes. No rule here knows that is a happy line,
+   and the person's own yes is what stops it.
+
+   Nothing is kept here. Pure. No browser. tools/cqexam.js holds it on
+   tests/fixtures/cqcatch.json.
+   ============================================================ */
+var CATCH_REVISION='talk-catch-1', CATCH_MAX=200;
+var CATCH_KINDS=['happened','belief','person','saying'];
+/* two of the app's own nine that people use for each other. The person's word wins */
+var CATCH_NEAR={Fear:'Anticipation',Anticipation:'Fear'};
+var CATCH_NOT="(?:not|never|no|nobody|no one|nothing|without|hardly|barely|isn't|wasn't|aren't|weren't|don't|doesn't|didn't|won't|wouldn't|can't|cannot|couldn't|ain't|haven't|hasn't|hadn't|shouldn't)";
+/* one character for one character, so a place in here is the same place in the words */
+function catchLow(t){return String(t==null?'':t).replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\s/g,' ').replace(/[A-Z]/g,function(c){return c.toLowerCase();});}
+/* the quote as the person's own characters, or ''. A name the app took out
+   before sending comes back as a word in brackets, and stands for one word
+   of theirs, so what is handed on is still what they said. */
+function catchFind(turn,quote){
+ var low=catchLow(turn), q=catchLow(quote).trim().replace(/^["'\s]+|["'\s.,;:!?\u2026]+$/g,''), W="[a-z0-9\\u00c0-\\u024f]";
+ if(!low||!q||q.length>CATCH_MAX||q.split(/\s+/).length<2)return null;
+ var esc=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');};
+ var src=q.split(/\[(?:name|email|number|id|account)[^\]]*\]/).map(esc).join('\\S+');
+ if(/\[/.test(q.replace(/\[(?:name|email|number|id|account)[^\]]*\]/g,'')))return null;
+ var m; try{m=new RegExp('(^|[^a-z0-9\\u00c0-\\u024f])('+src+')(?!'+W+')').exec(low);}catch(e){return null;}
+ if(!m)return null;
+ var at=m.index+m[1].length, end=at+m[2].length;
+ return {at:at,end:end,quote:String(turn).slice(at,end)};}
+/* the feelings the person named as theirs: a word on the matcher's own list of
+   feeling words, said the way a feeling is said, "I'm so angry", "I felt
+   ashamed". "I hate asking for help" and "my mind went blank" name none. */
+var CATCH_FELT=/\b(?:i(?:'m| am| was| feel| felt| got| get|'ve been| have been| still feel)|made me|makes me|making me|left me|feeling)(?: (?:feel|just|so|really|very|too|still|completely|absolutely|totally|a bit|a little|kind of|pretty|that|and|more|quite|always|constantly|utterly|fucking|bloody))*\s*$/;
+function catchSaid(turn){
+ var out=[], low=catchLow(turn), nm=normMap(String(turn==null?'':turn));
+ (parseStory(turn).hits||[]).forEach(function(h){
+  var f=h&&h.charge&&CHG2FET[h.charge]; if(!f||out.indexOf(f)>=0)return;
+  var at=nm.map[h.at]; if(typeof at!=='number')return;
+  /* and the second of two, "angry and ashamed" */
+  var bef=low.slice(0,at).replace(/\b([a-z]+),? and\s*$/,''), aft=low.slice(at);
+  if(CATCH_FELT.test(bef)&&!/^(?:sick|tired) (?:of|and)\b/.test(aft))out.push(f);});
+ return out;}
+/* and the ones they said it was not: "I'm not angry" */
+function catchDenied(turn){
+ var out=[], re=new RegExp("\\b"+CATCH_NOT+"\\s+(?:(?:even|really|that|so|at all|feeling|feel|been|being|a bit)\\s+)*([a-z]+)",'g'), low=catchLow(turn), m;
+ while((m=re.exec(low)))catchSaid("I'm "+m[1]).forEach(function(f){if(out.indexOf(f)<0)out.push(f);});
+ return out;}
+/* the sentence the quote sits in, with its own mark */
+function catchSentence(turn,at,end){
+ var a=0,i; for(i=at-1;i>=0;i--)if(/[.!?;\n]/.test(turn[i])){a=i+1;break;}
+ var b=turn.length; for(i=end;i<turn.length;i++)if(/[.!?;\n]/.test(turn[i])){b=i+1;break;}
+ return turn.slice(a,b).trim();}
+var CATCH_ASK=/^(?:(?:so|and|but|ok|okay|hey|well|cq|seaq)[, ]+)*(?:what(?:'s| is| are| time| day| does| do you| did you| can)|which|where(?:'s| is)|when (?:is|does|do)|how (?:do|does|much|many|long|old|far)|can (?:you|i)|could you|will you|would you|do you|did you|are you|have you|is (?:it|there|this))\b/;
+var CATCH_TELL=/^(?:(?:so|and|ok|okay|hey|please|just|cq|seaq)[, ]+)*(?:tell me|show me|give me|play|open|run|save|delete|read me|take me|remind me|go to|go back)\b/;
+var CATCH_FIX=/^(?:no|nope|wait|actually)?[, ]*(?:that's not (?:it|right|true|what)|not what i (?:said|meant)|i (?:said|meant) [^.]*\bnot\b|i didn't (?:say|mean) that)\b/;
+/* good news, read only where nothing in the sentence turns it over */
+var CATCH_GOOD=/\b(?:proud of|feel(?:ing)? (?:great|good|calm|happy|fine|better|amazing)|i(?:'m| am) (?:happy|calm|excited|thrilled|glad|grateful)|got the job|got in|i (?:passed|got promoted)|passed (?:her|his|my|the|their) (?:test|exam|driving)|can't wait|(?:we|i) won(?!')|best (?:day|night|time|thing)|love (?:it|this|that)|(?:we|i) laughed|laughing|laughter|a laugh|[a-z]+ laugh$|good news|over the moon|all good|nice (?:chat|walk|day|time))\b/;
+var CATCH_TURN=new RegExp("\\b(?:"+CATCH_NOT+"|but|until|except|used to|if|at me|over me|on my own|alone|yeah right|sure)\\b");
+/* why a turn is not a story, or '' */
+function catchHold(turn,hit){
+ var s=catchLow(catchSentence(turn,hit.at,hit.end)), u=s.trim();
+ if(CATCH_ASK.test(u)&&!/\bwhat if\b|^what's the point$|^what's wrong with me/.test(u.replace(/[.?!]+$/,''))||/\?$/.test(u)&&/\b(?:you|cq|seaq)\b/.test(u))return 'question';
+ if(CATCH_TELL.test(u))return 'command';
+ try{if(typeof hubIntent==='function'&&hubIntent(turn,{}))return 'command';}catch(e){}
+ var it=null,ac=null; try{it=srcIntent(turn); ac=srcAct(turn);}catch(e){}
+ if(CATCH_FIX.test(u)||it&&it.intent==='reject'||ac&&/^(?:correct|complain)$/.test(ac.act))return 'correction';
+ if(ac&&ac.act!=='brief'&&ac.act!=='sorry'&&!/\bfor nothing\b/.test(u))return 'talk';
+ if(CATCH_GOOD.test(u)&&!CATCH_TURN.test(u.replace(CATCH_GOOD,' ')))return 'good';
+ return '';}
+/* ONE CATCH. raw is the server's field, o is {turn, sent, mis, safe, example}.
+   {ok:true, quote, kind, said, guess, both} or {ok:false, why}. */
+function catchTake(raw,o){
+ o=o||{}; var no=function(why){return {ok:false,why:why};}, turn=String(o.turn==null?'':o.turn);
+ if(!raw||typeof raw!=='object'||typeof raw.quote!=='string'||CATCH_KINDS.indexOf(raw.kind)<0||typeof raw.feeling!=='string')return no('shape');
+ var fk=raw.feeling.toLowerCase(), key=fk==='none'?'':({fear:'Fear',anger:'Anger',shame:'Shame',disgust:'Disgust',surprise:'Surprise',sad:'Sad',apathy:'Apathy',shock:'Shock',anticipation:'Anticipation'})[fk];
+ if(key===undefined)return no('feeling');
+ if(o.example)return no('example');
+ if(o.safe||srcSafe(turn))return no('safe');
+ if(o.mis)return no('misheard');
+ var hit=catchFind(turn,raw.quote); if(!hit)return no('quote');
+ /* cut so that it says the opposite: "good enough for her" out of "not good enough for her" */
+ if(new RegExp("\\b"+CATCH_NOT+"(?:\\s+[a-z']+){0,1}\\s*$").test(catchLow(turn).slice(0,hit.at).split(/[.!?;,\n]/).pop()))return no('cut');
+ var hold=catchHold(turn,hit); if(hold)return no(hold);
+ var said=catchSaid(turn), deny=catchDenied(turn), word='';
+ if(key&&said.length){
+  word=said.indexOf(key)>=0?key:said.indexOf(CATCH_NEAR[key])>=0?CATCH_NEAR[key]:'';
+  if(!word)return no('against');}
+ else if(said.length===1)word=said[0];
+ if(key&&deny.indexOf(key)>=0&&!word)return no('against');
+ var read=parseStory(turn).imprints||[], same=read.some(function(x){return x.fetter===key;});
+ return {ok:true,quote:hit.quote,kind:raw.kind,said:word,guess:word||!key||read.length&&!same?'':key,both:!!(key&&same)};}
+/* THEY HAVE FINISHED, by what they say and nothing else: a turn that is only
+   a goodbye, a thank you or a that's it. Anything after it is still a story,
+   so "anyway, my dad rang" is never one. */
+var CATCH_END=/^(?:(?:ok|okay|right|well|so|yeah|yep|anyway|cool|alright|all right|great|thanks|thank you|cheers|cq|seaq)[, ]*)*(?:anyway|that's (?:it|all|everything|about it|the whole thing|the story)(?: really)?|thanks(?: (?:for listening|a lot|cq))?|thank you(?: for listening)?|cheers|bye|goodbye|see you|good ?night|talk (?:soon|later)|i(?:'ve| have) got to go|i gotta go|i(?:'d| had) better go|that helps?|that helped)(?: (?:cq|seaq|then|now|for now|really|so much))*$/;
+function catchClosing(v){return CATCH_END.test(catchLow(v).replace(/[.!\u2026]+/g,',').replace(/[, ]+$/,'').replace(/\s+/g,' ').trim());}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{CATCH_REVISION:CATCH_REVISION,CATCH_KINDS:CATCH_KINDS,CATCH_MAX:CATCH_MAX,catchFind:catchFind,catchSaid:catchSaid,catchDenied:catchDenied,catchTake:catchTake,catchClosing:catchClosing});}
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported

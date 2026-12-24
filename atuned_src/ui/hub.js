@@ -238,7 +238,9 @@ function hubRunEnd(o){
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
  /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
- if(rc&&run.thr&&o.ph==='complete')thrClose(run.pid,run.thr,Date.now(),!showOnly());
+ if(rc&&run.thr&&o.ph==='complete'){thrClose(run.pid,run.thr,Date.now(),!showOnly());
+  /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
+  if(SRC_THR.held&&SRC_THR.held.item.id===run.thr.id)SRC_THR.held=null;}
  if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
  hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
@@ -577,6 +579,7 @@ function hubAnswer(intent,armed){
    try{var ph=srcModelStrip(armed.hint.replace(/\bmy\b/gi,'your'),srcModelWho(CURP,authSession())).text, ls=false;
     try{ls=!!srcAngleLoss(armed.hint,parseStory(armed.hint).hits);}catch(e2){}
     thrRecord(CURP.id,[{p:ph,a:'',loss:ls}],{now:Date.now(),own:true});}catch(e){}}}
+ if(k==='story'&&(intent!=='confirm'||HUB.did===true))catchDone(intent==='confirm');
  HUB.done={intent:intent,at:Date.now()};
  hubSay(line,say);
  hubCardPaint();}
@@ -645,7 +648,9 @@ function hubTake(v){
   if(pk){hubSay(pk); hubCardPaint(); return true;}}
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
-  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),offered:kind0==='offer'}); if(!it){hubCardPaint(); return false;}
+  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),offered:kind0==='offer'});
+ /* they have finished, and the model heard something in it (ui/catchui.js) */
+ if(!it){var co=catchOffer(v); if(co)hubSay(co); hubCardPaint(); return !!co;}
  var line='', kind='reading';
  try{
   if(kind0==='del'&&/^(?:confirm|decline|unclear)$/.test(it.intent)){
@@ -685,7 +690,7 @@ function hubTake(v){
    every time. */
 /* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
    the person asked, and an honest nothing when there is none. Reads only. */
-function hubThread(){return thrWhere(CURP.id,Date.now()).line;}
+function hubThread(){var h=SRC_THR.held; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
 function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Say more for the rest.';}
 /* SHOW ME AROUND opens the first arrival's card again (ui/firstrun.js), from
    any page: the Story page is where its symbols are, so it goes there first.

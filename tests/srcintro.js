@@ -133,6 +133,14 @@ const endFrame=page=>page.evaluate(()=>({
 (async()=>{
 const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 require('./net.js').guardBrowser(browser);
+/* CHANGED 22 December, owner ruling: intro M. A first visit now waits on the
+   intro's point of light for a press (tests/introfilm.js holds that). These
+   walks are about what comes after, so each page arrives as a returning
+   device and gets the 2.4 second version. Nothing checked here changed. */
+const RETURNING=()=>{try{localStorage.setItem('source.intro.seen','1');}catch(e){}};
+{const np=browser.newPage.bind(browser),nc=browser.newContext.bind(browser);
+ browser.newPage=async(...a)=>{const p=await np(...a);await p.addInitScript(RETURNING);return p;};
+ browser.newContext=async(...a)=>{const c=await nc(...a);await c.addInitScript(RETURNING);return c;};}
 
 console.log('=== 1. the example, read by the real engine, and the copy ===');
 {

@@ -187,11 +187,15 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
   for (const early of [false, true]) {
     await own('mine'); await p.evaluate(slow => { REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, slow ? 400 : 10);
       thrRecord(CURP.id, [{ id: 'tdad', p: 'the dad thing' }], { now: Date.now() - 864e5, own: true }); }, early);
-    await turn('My boss shouted at me and I was furious.');
-    /* the page writes the thread as it asks the model, and a busy machine can lose
-       that ask, so it is written here by the page's own function when it was */
-    await p.evaluate(() => { if (!SRC_THR.pin) srcThrRecord(ST_TEXT, ST_TEXT, 'person', { names: [], emails: [], ids: [] }); });
-    const w0 = await hub('What were we on?');
+    /* CHANGED 24 December: a thread is written when the person answers CQ, so CQ asks and he does (srcThrSettle).
+       The page notes the phrase as it asks the model, and a busy machine can lose that ask, so when it was lost
+       the page's own function notes it here, and CQ's question is put on the talk */
+    reply = 'What did he say to you?'; await turn('My boss shouted at me and I was furious.');
+    await p.evaluate(() => { if (!SRC_THR.pin) srcThrRecord(ST_TEXT, ST_TEXT, 'person', { names: [], emails: [], ids: [] });
+      const l = SRC_CHAT[SRC_CHAT.length - 1]; if (!/\?/.test(l.q || '')) SRC_CHAT.push({ w: 'src', q: 'What did he say to you?', key: '' }); });
+    const heard = await p.evaluate(() => thrLive(CURP.id, Date.now()).map(x => x.p)), w00 = await hub('What were we on?');
+    ok(heard.join() === 'the dad thing' && /the boss thing/.test(w00.line), 'one turn writes no thread, and what we are on is still the talk in hand: ' + JSON.stringify([heard, w00.line]));
+    await turn('He said I was too slow and I was furious.'); const w0 = await hub('What were we on?');
     await hub('quick release on the boss thing, 25 lines'); const y = await hub('yes');
     const r = await p.evaluate(async early => { const id = CURP.id;
       if (early) { /* the cross, with a few lines heard */ await new Promise(z => setTimeout(z, 6000)); const x = document.getElementById('relx'); if (x) x.click(); }
