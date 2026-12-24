@@ -8734,7 +8734,10 @@ function stMic(){
  ST_REC.onstart=function(){srcRecognitionEvent(rec,'recognitionStart');};
  ST_REC.onaudiostart=function(){srcRecognitionEvent(rec,'audioCaptureStart');
   /* the hold stHush could not apply while permission was still being asked */
-  if(rec!==ST_REC)return; ST_REC_AUDIO=true; if(ST_HUSH&&ST_REC_ON)stHushStop();};
+  if(rec!==ST_REC)return; ST_REC_AUDIO=true;
+  /* he is talking with CQ and the microphone is really on: the moment the
+     cleaned sound may be opened (ui/talkover.js) */
+  stOverOpen(rec); if(ST_HUSH&&ST_REC_ON&&!ST_OVER.on)stHushStop();};
  ST_REC.onsoundstart=function(){if(rec===ST_REC&&!ST_HUSH)ST_MIC_HEARD=true;};
  ST_REC.onspeechstart=function(){if(rec===ST_REC){if(!ST_HUSH)ST_MIC_HEARD=true;speechEndEvent=null;if(!SRC_SPEECH_AT){SRC_SPEECH_AT=performance.now();SRC_SPEECH_MS=0;}}};
  ST_REC.onspeechend=function(){if(rec===ST_REC&&!ST_HUSH){speechEndEvent=performance.now();if(SRC_SPEECH_AT)SRC_SPEECH_MS=speechEndEvent-SRC_SPEECH_AT;}};
@@ -8781,7 +8784,11 @@ function stMic(){
      the turn just made turned out to be a quiet or safety turn. */
   srcTimingMark('transcriptFinal',timing); var nod=srcNodSay(v,timing); srcTurnCommit(v,timing); srcNodAfter(nod); stRenderKeep();};
  ST_REC.onresult=function(e){var fin='',live='',liveIdx=[],late='',conf=null;
-  if(rec!==ST_REC||ST_HUSH)return;
+  if(rec!==ST_REC)return;
+  /* 24 December: heard under a line, held until his voice cuts it or it ends
+     (ui/talkover.js); with nothing armed there it is dropped, as before */
+  if(ST_HUSH){stOverHeld(e);return;}
+  stOverProof(e);
   ST_MIC_HEARD=true;
   var hidAt=maskedRuns(ST_TEXT).length;
   for(var i=e.resultIndex;i<e.results.length;i++){
@@ -8859,8 +8866,10 @@ function stMic(){
  ST_REC.onend=function(){ if(rec!==ST_REC)return; speechEndEvent=null;
   var open=ST_WANT_LISTEN&&!ST_HUSH?String(ST_LIVE||'').trim():'';
   var openStray=ST_LIVE_IDX.length>0&&ST_LIVE_IDX.every(function(x){return ST_REC_EARLY[x[0]]!=null;});
-  ST_LIVE=''; ST_REC_ON=false; clearTimeout(ST_EARLY_T);
-  if(ST_WANT_LISTEN&&ST_HUSH){ stRender(); return; }
+  ST_LIVE=''; ST_REC_ON=false; ST_OVER.pausing=null; clearTimeout(ST_EARLY_T);
+  /* a line he may talk over keeps the recogniser on: Chrome ends it by itself
+     after a few quiet seconds, inside any long line */
+  if(ST_WANT_LISTEN&&ST_HUSH){ if(ST_OVER.on)try{ stMicGo(); }catch(err){ ST_OVER.on=false; } stRender(); return; }
   if(ST_WANT_LISTEN){ try{ stMicGo(); stMicSilentArm();
    if(open){ carry=open; carryStray=openStray; ST_LIVE=open; ST_EARLY_T=setTimeout(early,ST_EARLY_MS+ST_EARLY_OPEN_MS); }
    stRender(); return; }catch(err){} }
@@ -8872,7 +8881,10 @@ function stMic(){
      follows it either way; restarting there, not here, keeps one path. */
   if(code==='no-speech')return;
   /* aborted while Source AI speaks is the pause itself, not a failure */
-  if(code==='aborted'&&ST_HUSH)return;
+  if(code==='aborted'&&(ST_HUSH||ST_OVER.pausing===rec))return;
+  /* the cleaned sound failed, not the microphone: the end that follows starts
+     it the plain way, and a real failure is said by that one */
+  if(ST_OVER.fed===rec&&code!=='aborted'){ stOverClose(); ST_OVER.off=true; return; }
   ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE=''; stMicSilentDisarm();
   /* the recording failed, so its own failure line must not land on top of
      the one this error already wrote (measured 3 November: "could not
@@ -9747,7 +9759,7 @@ function stSrcSpeak(line,o){
   }
   srcApplyPeerCadence(a,peerTicket,text,o);
   SRC_VOICE.el=a; SRC_VOICE.url=url; SRC_VOICE.playingHistory=historyGrant;SRC_VOICE.dispose=media?media.close:null;
-  SRC_VOICE.playingPeer=o.force?null:peerTicket;
+  SRC_VOICE.playingPeer=o.force?null:peerTicket; SRC_VOICE.force=!!o.force||stSafe();
   /* Source's face follows this element, the one voice, and no other: it
      speaks while this plays and holds its reading until this ends
      (ui/srcface.js). Handed before play(), so its first playing event is
@@ -9974,7 +9986,7 @@ function stRenderKeep(){
  var t=kept&&document.getElementById('sttext');
  if(t){ t.focus(); var n=t.value.length;
   try{ if(kept[2])t.setSelectionRange(n,n); else t.setSelectionRange(kept[0],kept[1]); }catch(e){} }}
-function stMicGo(){ ST_REC_DONE={};ST_REC_EARLY={};ST_LIVE_IDX=[];clearTimeout(ST_EARLY_T);ST_REC_AUDIO=false;srcRecognitionRequest(ST_REC);try{ST_REC.start();}catch(e){ST_REC_TIMING=null;throw e;}ST_REC_ON=true;srcTimingMark('listeningReady'); }
+function stMicGo(){ ST_REC_DONE={};ST_REC_EARLY={};ST_LIVE_IDX=[];clearTimeout(ST_EARLY_T);ST_REC_AUDIO=false;srcRecognitionRequest(ST_REC);try{stOverStart(ST_REC);}catch(e){ST_REC_TIMING=null;throw e;}ST_REC_ON=true;srcTimingMark('listeningReady'); }
 /* WHAT THE RECOGNISER MAY HAND IN AS A TURN, see srcNoise and srcEcho in
    engine/evidence.js for the rule and why. The door to help is asked first
    and is never refused. The echo is only asked inside SRC_ECHO_MS of the
@@ -10000,7 +10012,12 @@ function srcMicDoor(v){
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
-  if(ST_HUSH)return; ST_HUSH=true; ST_LIVE=''; clearTimeout(ST_EARLY_T); clearTimeout(ST_HEARD_T);
+  /* a line he may talk over leaves the recogniser on (ui/talkover.js); one
+     that follows it in the same hold and may not, the safety line, stops it */
+  var was=ST_OVER.on, held=ST_HUSH; ST_HUSH=true;
+  var over=stOverArm();
+  if(held){ if(was&&!over&&ST_REC_ON)stHushStop(); return; }
+  ST_LIVE=''; clearTimeout(ST_EARLY_T); clearTimeout(ST_HEARD_T);
   /* THE MICROPHONE IS OFF FOR THE LENGTH OF HER LINE AND THE TAIL AFTER IT
      (SRC_TAIL_MS), and until 20 December nothing said so: measured, a
      sentence begun in that window was dropped while the page looked as if it
@@ -10009,7 +10026,7 @@ function stHush(on){
      down when the hold lifts, only if it is still the line on screen. Not
      under the safety door, which says its one line and nothing beside it. */
   /* 21 December, owner: the text box at the bottom is gone. The hold is still on, the pill's own state is the design thread's, and nothing is written to the status bar for it. */
-  if(ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
+  if(!over&&ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;
  /* the line is over; the hold stays on for SRC_TAIL_MS more, see there */
@@ -10023,6 +10040,7 @@ function stHushLift(){
  if(!ST_HUSH)return;
  ST_HUSH=false;
  {var he=document.getElementById('status'); if(he&&he.textContent===ST_HUSH_SAY)status('');}
+ if(stOverLift())return;
  if(!ST_WANT_LISTEN||!ST_REC||ST_REC_ON)return;
  try{ stMicGo(); stRender(); }
  catch(err){ ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender();
