@@ -1481,7 +1481,14 @@ const LBL_R=0.95, LBL_M=10;
    and a box the circle cannot reach costs nothing, which is the wide stage. */
 const OVERLAY=['tl','bal','howto','acc','railtop'];
 const hx=h=>{const n=parseInt(String(h).slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];};
-const rgba=(c,a)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+(+a).toFixed(3)+')';
+/* THE FIELD'S INK IS LAID SOLID, owner 24 December: thin paint let the room show through every
+   element and read as a veil over the field. While draw() (ui/wheel.js) paints the wheel, every
+   alpha a is lifted to 1-(1-a)^4: .06 to .22, .1 to .34, .35 to .82, 0 and 1 unchanged. That is
+   the alpha the first fix reached by laying the finished frame over itself twice (each lay squares
+   what shows through), at the price of a rasterise in the middle of every frame. */
+let INK_SOLID=false;
+const inkSolid=a=>{const t=1-Math.max(0,Math.min(1,+a));return 1-t*t*t*t;};
+const rgba=(c,a)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+(INK_SOLID?inkSolid(a):+a).toFixed(3)+')';
 const mixc=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 const lerp=(a,b,t)=>a+(b-a)*t;
 /* GLASS WHITE PAINTS ITS RENDER GROUND LIGHT and this said dark, so the
