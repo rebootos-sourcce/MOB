@@ -10,6 +10,21 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The AI on our server reads a person's whole record to write about them, for the alpha (24 December)
+
+Asked "Should the AI on our server read a person's whole record, stories included, to write about them?" the owner typed: "Yeah, do it for now. I'm unsettled with the privacy stuff, seeing as how things get sent to like OpenAI and 11 Labs and everywhere else. And so I don't want to lean too heavily into the privacy thing and get hamstrung while I'm still fleshing out the technology. So I want to flesh out the technology, get it stood up, and then see where the holes are and figure out what I want to do to patch that up."
+
+- It widens the 22 December line below ("nothing else is widened"), for the alpha, and he will come back to it. It is not a standing yes.
+- It covers the reply model on our server reading a person's record to write about that person. It does not cover a new provider, keeping the record on the server, or a line of it in a log.
+- Built, slice 1 of the mirror design: the Avatar page's daily reading. `engine/mirror.js` builds the notes, each marked told, record, computed or guess, at most 40,000 characters. `POST /v1/day/read` on the server sends them to the reply model and keeps nothing. Three readings a day for each person at the most.
+- What never goes: surname, email, account or profile code, payment, birth date, time or place, another profile, a story the safety check holds, a reading the person turned down. Names of other people in a story are not taken out, and the Privacy page says so.
+- The page checks the reply and drops it whole on one fault: every quote is the person's own words letter for letter, every line stands on the notes it cites, no guess is stated, the action is one the app offered. Then the page's own reading shows, and nothing is said about it.
+- **A body place is said only when the person named it or agreed to it.** The standing rule, now held in both places it leaked: the reading, and the talk's own notes, which were sending the heaviest places as a guess (`mirrorPlaces`).
+- The reading is kept in the browser under its own key. It is never in the record and never in `p.summaries`.
+- Privacy copy corrected in the same change: the Privacy page, the consumer health data page, the FAQ, the About page, the What is sent group and the profile sheet.
+- The team's picks, open to his ruling: on by default, with one switch under Settings, Privacy ("Write my daily reading with AI"); it does not run when Use my past entries is off; signed in only.
+- Held by `tools/cqday.js`, run inside `tools/cqexam.js --gate`, `tests/personbrief.js`, and the server's `test/day.test.mjs`. All of them use a stand in model. How well the real model writes is unmeasured until he opens the page.
+
 ## Build the avatar and quest logic now, content later (24 December)
 
 The go-ahead that closes Gate 0, the check before building. The owner typed: "I don't know. Just get the logic and the system set up, and we'll figure out what the content is later on. I don't want to get hung up on missing content. You can generate temporary ipsum lorem content if you want for now."
@@ -168,7 +183,7 @@ story? That sends the story off the device, which the Privacy page has to say":
   below), which lifted the hold on what goes to the model and left the 20
   December pause on ruling 262 standing as paused, not repealed. A story sent to
   be released is now a second thing that leaves, on a press of Release, signed
-  in, and nothing else is widened.
+  in, and nothing else is widened. (Widened for the alpha on 24 December, the entry at the top of this file.)
 - What leaves: the story as saved, the names of the body places and the patterns
   picked, and the sign in key (the daily count is per account). Not the name, the
   email, the answers, the birth details or any other entry.
