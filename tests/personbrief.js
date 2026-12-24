@@ -315,14 +315,15 @@ async function open(browser, caps, bodies) {
       f: srcVetLine('Heavy, yes. Glad you said it, Lance.', { text: 'it has been heavy', kind: 'friend' }), f0: srcVetLine('Heavy, yes. Glad you said it.', { text: 'it has been heavy', kind: 'friend' }), f2: srcStockCut('Lance, that was a lot to carry for so long.'),
 ...(() => { const b = srcPersonBrief({ cq: 50, mask: 'The Peacekeeper', feelings: ['Shame'], places: ['the heart'] }, { names: [], emails: [], ids: [] }), c = (l, said) => srcGuessCut(l, b, said || 'I had a bad day');
         return { h: c('That is shame. Is some of this shame?'), h1: c('It sits at the heart.'), h3: c('You said shame, and it stuck.', 'I felt shame today'), h4: c('You wear The Peacekeeper.'), h2: srcVetLine('Is some of this shame?', { text: 'I had a bad day\n' + b.text, kind: 'friend' }) }; })(),
-      e: srcFriendNeutral({ brief: { parts: [{ k: 'feel', w: ['Grief'] }] } }, srcTalkCtx({ kind: 'friend' })) }));
+      e: srcFriendNeutral({ brief: { parts: [{ k: 'feel', w: ['Grief'] }] }, hint: 'where else it happens' }, srcTalkCtx({ kind: 'friend', last: 'I had a long day at work.' })) }));
     ok(!/^It (sounds|seems)/i.test(r.a) && !/^It (sounds|seems)/i.test(r.b), 'It sounds like and It seems like openers are cut: ' + JSON.stringify([r.a, r.b]));
     ok(r.c === 'You let go of shame on Tuesday.', 'a line the brief backs is kept when the brief is part of the text');
     ok(r.f2 && /Lance/.test(r.f2), 'a reply that says the first name is not stripped by the stock cut: ' + r.f2);
     ok(r.f && r.f.ok === true && r.f0.ok === true, 'a reply that says the first name is not held by the vet: ' + JSON.stringify(r.f && r.f.reasons));
     ok(r.h === 'Is some of this shame?' && r.h1 === '' && r.h2.ok === true, 'a guess stated is cut and the same guess asked is kept: ' + JSON.stringify([r.h, r.h1, r.h2.reasons]));
     ok(r.h3 === 'You said shame, and it stuck.' && r.h4 === 'You wear The Peacekeeper.', 'their own word and a sure note may be stated: ' + JSON.stringify([r.h3, r.h4]));
-    ok(r.e && r.e !== 'Tell me more.', 'the neutral line is built from the brief when it can be: ' + r.e);
+    /* 24 December: it was built from the heaviest feeling in the notes and the topic, which said "the apathy" to a man who said anxious */
+    ok(r.e && r.e !== 'Tell me more.' && /long day at work|^What (?:happened next|was that like)\?$/.test(r.e) && !/grief|where else/i.test(r.e), 'the line that stands in is his own words, never the notes or the topic: ' + r.e);
     await p.cx.close();
   }
   await browser.close();

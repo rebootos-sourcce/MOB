@@ -36368,7 +36368,12 @@ var SRC_TELL_ASKS=2;
 var SRC_SEAT_NOUN={Root:'lower back',Sacral:'lower belly',Solar:'solar plexus',Heart:'chest',Throat:'throat',
  '3rd Eye':'forehead',Crown:'scalp'};
 var SRC_TOLD_LINES={};
-function srcPlaceTell(text,turns,asked){
+/* HIS WORD FOR THE FEELING WINS, 24 December. A man who said he was small, angry and tired of it was told "You are carrying apathy there." When his newest turn names a feeling and the engine's is
+   another, the place and the patterns are still offered and that sentence is not said (last is that turn). */
+function srcTellHis(last,fetter){
+ var f=last?lucRead(last).feel:[], m=lucFam(String(fetter).toLowerCase());
+ return !f.length||!!m&&f.some(function(x){return x.f===m.f;});}
+function srcPlaceTell(text,turns,asked,last){
  var t=String(text||'');
  if(turns<=SRC_TELL_ASKS||asked<SRC_TELL_ASKS||srcPicture(t)<SRC_PICTURE||srcSafe(t))return null;
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
@@ -36379,7 +36384,7 @@ function srcPlaceTell(text,turns,asked){
   if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
  var w=SRC_SEAT_NOUN[top.band];
  var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
- var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
+ var line='I think it sits in your '+w+'. '+(srcTellHis(last,top.fetter)?'You are carrying '+top.fetter.toLowerCase()+' there. ':'')+'The patterns I find there: '+list+'. Does that fit?';
  SRC_TOLD_LINES[line]=1;
  /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
  return {seat:B2K[top.band], w:w, line:line, ids:ids};}
@@ -40219,7 +40224,12 @@ function srcVetLineAt(line,ctx){
  if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
  if(pat.indexOf('hit you')>=0&&!qcFind(nb.replace(QC_HIT_IDIOM,' '),['hit you']).length)
   pat=pat.filter(function(w){return w!=='hit you';});
- add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
+ /* 24 December: what his newest turn asks of a reply, engine/srclucid.js. It
+    is read under the two rules it is a case of, a claim about him and a claim
+    about CQ, so no door reads a rule the others do not have */
+ var lu=kind==='friend'&&ctx.last?lucHold(bare,ctx):null;
+ if(lu&&lu.n===11){var c11=checks.filter(function(c){return c.n===11;})[0]; c11.ok=false; c11.why=(c11.why?c11.why+'; ':'')+lu.why;}
+ add(17,SRC_LINE_RULE[17],!pat.length&&!(lu&&lu.n===17),lu&&lu.n===17?lu.why:'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
  var fails=keep.filter(function(c){return !c.ok;});
@@ -41234,7 +41244,8 @@ var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1',
    an empty line, or one srcModelStrip could not turn into text. */
 function srcTalkTurn(row,who){
  // Never serialize a provisional or local-history-derived reply.
- if(!row||row.mp||row.mCancelled||row.historyGrant||row.hs||row.mHistory)return null;
+ /* a turn the microphone was not sure of, or that he took back, is not his word */
+ if(!row||row.mis||row.mp||row.mCancelled||row.historyGrant||row.hs||row.mHistory)return null;
  var speaker=row.w==='me'?'them':row.w==='src'?'me':null;
  var raw=row.w==='me'?row.t:row.q;
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
@@ -41289,6 +41300,7 @@ function srcTalkRecent(chat,cur,who,max,current,from,recovery){
  var out=[], boundary=typeof from==='number'&&from>0?from:null, pending=[];
  for(var k=i-1;k>=0&&i-k<=SRC_TALK_RECENT_MAX*4;k--){
   var r=chat[k]; if(!r)continue;
+  if(r.w==='me'&&r.mis){pending=[];continue;}
   if(r.w==='me'){
    if(boundary!==null&&(typeof r.a!=='number'||r.a<boundary))break;
    var u=srcTalkTurn(r,who);
@@ -41454,6 +41466,8 @@ function srcRecoveryAct(o){
  if(a==='reject'||a==='correct'||o.intent==='reject'||/^(?:no[, ]+)?(?:that(?:'s| is) not (?:what i (?:meant|said)|it|right)|i meant\b|actually,? i (?:meant|said))\b/i.test(t))return 'correct';
  if(a==='complain'||/^(?:you keep (?:repeating|saying)|you(?:'re| are) repeating)\b/i.test(t))return 'complain';
  var process=srcRecoveryProcessAct(t);if(process)return process;
+ /* "I said anxious, not apathy", "how did you lose the thread" (engine/srclucid.js) */
+ var lu=lucRead(t,o.prev);if(lu.act)return lu.act;
  if(a==='clarify'||o.intent==='clarify')return 'clarify';
  if(SRC_MODEL_SOCIAL.indexOf(a)>=0||a==='brief')return a;
  if(/^(?:explain|define|compare|tell me what|what is the difference)\b/i.test(t))return 'explain';
@@ -52415,6 +52429,231 @@ function cqRun(it){
  return r&&typeof r==='object'?r:{say:r||''};}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPlug:cqPlug,cqCard:cqCard,cqAsk:cqAsk,cqNets:cqNets});
 /* ============================================================
+   WHAT HE JUST SAID, READ BEFORE CQ ANSWERS. 24 December, off the owner's
+   recorded talk ("It needs to be fixed"). He said "I'm anxious" and CQ asked
+   about apathy; he asked how it lost the thread and got two sentences about
+   CQ; he asked for a deeper question and was asked what he meant.
+
+     lucRead      one turn: the feeling he named, the words he took back,
+                  whether he is correcting CQ, complaining, or asking to go
+                  deeper
+     lucHold      why a written reply to that turn may not be said, or ''
+     lucLine      what is said instead: his own word and one question
+     lucDoubt     two hearings of one sentence, and whether they differ in
+                  meaning
+
+   No model. Every list is short and typed, because a held reply costs one
+   plain question and a wrong one costs the conversation. A miss falls through
+   to what CQ did before. No browser. hostfree.py holds it.
+   ============================================================ */
+/* one row a feeling: the words that describe a person, then the names of it */
+var LUC_FEEL=[
+ ['anxious nervous worried worrying uneasy panicked panicking stressed','anxiety worry panic stress'],
+ ['afraid scared terrified frightened fearful','fear terror'],['anticipating','anticipation'],
+ ['angry furious mad pissed enraged annoyed irritated','anger rage fury irritation'],['frustrated','frustration'],
+ ['sad unhappy heartbroken depressed miserable','sadness misery depression'],['grieving','grief'],
+ ['ashamed embarrassed humiliated','shame embarrassment humiliation'],['guilty','guilt'],['disgusted','disgust'],
+ ['apathetic numb','apathy numbness'],['lonely','loneliness'],['jealous envious','jealousy envy'],['resentful','resentment'],
+ ['hopeless','hopelessness despair'],['helpless powerless','helplessness'],['overwhelmed','overwhelm'],
+ ['happy joyful','joy happiness'],['excited','excitement'],['proud','pride'],['relieved','relief']], LUC_WORD=null;
+function lucFam(w){
+ if(!LUC_WORD){LUC_WORD={}; LUC_FEEL.forEach(function(r,i){r.forEach(function(s,k){s.split(' ').forEach(function(x){LUC_WORD[x]={f:i,noun:k===1};});});});}
+ return LUC_WORD.hasOwnProperty(w)?LUC_WORD[w]:null;}
+function lucNorm(t){return String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/["\u201c\u201d]/g,'');}
+function lucWords(t){return lucNorm(t).replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);}
+/* the feelings in a turn: whose, and whether he turned it down ("not apathy").
+   "My boss was angry" is about the boss: the nearest person before the word decides. */
+function lucFeel(text){
+ var out=[];
+ lucNorm(text).split(/[.!?;,]+|\bbut\b/).forEach(function(part){
+  var ws=lucWords(part);
+  ws.forEach(function(w,i){
+   var f=lucFam(w); if(!f)return;
+   var other=false, no=ws.slice(Math.max(0,i-4),i).some(function(x){return /^(?:not|never|no|isn't|wasn't|don't|didn't|ain't)$/.test(x);}), self=ws.length<=3&&!ws.some(function(x){return /^(?:is|was|are|were|you|he|she|they)$/.test(x);});
+   for(var j=i-1;j>=0;j--){
+    if(/^(?:i|i'm|im|i've|me|myself)$/.test(ws[j])||(ws[j]==='my'&&j===i-1)){self=true;break;}
+    if(/^(?:he|she|they|you|it|who|his|her|their|your|my|he's|she's|they're|you're)$/.test(ws[j])){self=false; other=/^(?:he|she|they|who|his|her|their|he's|she's|they're)$/.test(ws[j])||(ws[j]==='your'&&j<i-1); break;}}
+   out.push({w:w,f:f.f,noun:f.noun,no:no,self:self,other:other});});});
+ return out;}
+var LUC_LEAD=/^(?:(?:wow|no|nope|hey|great|good|ok|okay|yeah|yes|well|um|uh|oh|god|god damn it|goddamn it|damn it|damn|wait|hold on|look|listen|but|and|so|cq|sorry|please|actually)\b[, ]*)+/;
+var LUC_SMALL=/^(?:a|an|the|um|uh|oh|well|like|just|so|and|to|it|it's|is|that|that's|i|i'm|am|was|of|in|on|at|my|me|you|your|you're|for|with|be|been|are|were|do|did|right|now|really|this|them|they|he|she|him|her|his|or|had|have)$/;
+function lucCore(t){return lucWords(t).filter(function(w){return !LUC_SMALL.test(w);});}
+var LUC_HOW=/^(?:(?:can you |please )?(?:tell me|explain) )?(?:(?:how|why) (?:do|did|could|would|can|are) (?:you|cq) (?:keep |even |just )?(?:lose|losing|lost)|how you (?:lost|lose)) (?:a|the|your|my) (?:thread|track|place|point)\b|^(?:how|why) did you (?:(?:get|hear) (?:that|it|me|my words?) wrong|miss (?:that|it)|forget(?: (?:that|it|what i said|already))?$|(?:bring|make) (?:that|it) up|jump\b|say (?:that|it)$|change the subject)/;
+var LUC_COMPLAIN=/^you (?:should never|should not|shouldn't|just|keep|always|already) (?:lose|lost|losing|forget|forgot|forgetting) (?:a|the|your|my|what)\b|^you(?:'re not| are not| aren't| don't) (?:making|make) (?:any )?sense\b|^you(?:'re| are) (?:so |being |just |fucking |really )*(?:stupid|dumb|useless|way off|not helping)\b|\bthis is about me\b(?! and)|\bnot about you\b|\b(?:stick|stay) with (?:my|me)\b.*\b(?:conversation|story|words)\b/;
+var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask me|ask|can you ask(?: me)?|can i (?:have|get)|do you have|got|let's have) (?:for )?(?:a |an |some |something |one )?)?(?:much |way |even )?(?:(?:deeper|better|harder) questions?|(?:something )?deeper)(?: (?:from you|than that|than this|please|now|about (?:that|this|it)))*$|^(?:(?:can|could) (?:you|we) |let's |i (?:want|need) to |let us )?(?:(?:go|dig|get|look) (?:a (?:little |bit )+)?(?:deeper|further|into (?:it|that|this))|dig (?:right )?in)(?: (?:on|into|with) (?:that|this|it))?(?: (?:please|now|than that))*$/;
+/* prev is CQ's line before this turn, when there is one: "I didn't say I was
+   tired" is a correction when CQ just said tired, and a story when it did not */
+function lucRead(text,prev){
+ var out={act:'',how:false,deep:false,said:'',denied:[],feel:[]}, t=lucNorm(text).trim();
+ if(!t||/^'/.test(t)||/\b(?:said|told|asked) me (?:that |to )/.test(t))return out;
+ t.split(/[.!?;]+\s*/).forEach(function(c){
+  c=c.trim().replace(LUC_LEAD,'').trim(); if(!c)return;
+  var m;
+  if((m=/^i (?:didn't|did not|never|don't think i) (?:say|said)\b ?(.*)$/.exec(c))){
+   var tail=m[1].replace(/ (?:right now|now|today|at all)$/,'').replace(/^that (?=\w)/,''), core=lucCore(tail), p=prev==null?null:lucWords(prev);
+   if(/^(?:that|it|this)?$/.test(tail)||(!/^(?:anything|nothing|much|a word|goodbye|sorry|to |it to )/.test(tail)&&(/^(?:it's|it is|i'm|i am)\b/.test(tail)||(p?core.some(function(w){return p.indexOf(w)>=0;}):/^(?:i|it|my|the)\b/.test(tail))))){
+    out.act='correct'; out.denied=out.denied.concat(core);}
+   return;}
+  if(c.split(' ').length<=12&&(m=/^i (?:said|meant) (.+?),? (?:and )?not (.+)$/.exec(c))){
+   out.act='correct'; out.said=lucTrim(m[1]); out.denied=out.denied.concat(lucCore(m[2])); return;}
+  if(c.split(' ').length<=12&&(m=/^not (.+?), i (?:said|meant) (.+)$/.exec(c))){
+   out.act='correct'; out.said=lucTrim(m[2]); out.denied=out.denied.concat(lucCore(m[1])); return;}
+  if(/^you (?:got|heard|have) (?:that|it|me|my words?) (?:all )?wrong\b|^you misheard\b/.test(c)){out.act='correct'; return;}
+  if(LUC_HOW.test(c)){out.how=true; if(!out.act)out.act='complain'; return;}
+  if(LUC_COMPLAIN.test(c)){if(!out.act)out.act='complain'; return;}
+  if(LUC_DEEP.test(c))out.deep=true;});
+ var fs=lucFeel(text), no={}; fs.forEach(function(x){if(x.no||out.denied.indexOf(x.w)>=0)no[x.f]=1;});
+ out.off=no; out.feel=fs.filter(function(x){return x.self&&!no[x.f];}); out.all=fs;
+ return out;}
+function lucTrim(s){return String(s||'').replace(/[,.!? ]+$/,'').trim();}
+/* a word he took back, or two of them side by side, said again by CQ */
+function lucDenied(line,denied){
+ if(!denied||!denied.length)return false;
+ var ws=lucCore(line);
+ if(denied.length===1)return ws.indexOf(denied[0])>=0;
+ for(var i=0;i+1<denied.length;i++){var k=ws.indexOf(denied[i]); while(k>=0){if(ws[k+1]===denied[i+1])return true; k=ws.indexOf(denied[i],k+1);}}
+ return false;}
+/* ONE SENTENCE ABOUT CQ AT MOST. Read on every reply for what is plainly an
+   account of its own failure, and on every first person sentence when he has
+   just corrected it or complained: that turn is about him. */
+var LUC_LOST=/\bi (?:(?:have|had|just|must have) )*(?:lost|lose|dropped) (?:the|my|your|our) (?:thread|track|place)\b/;
+var LUC_SELF=/\bi (?:(?:have|had|just|kept|keep) )*(?:lost|jumped|pulled|misread|misheard|mixed|made|got|getting|making|dropped|brought|should have|shouldn't have|assumed)\b|\bmy (?:mistake|bad|fault)\b/;
+var LUC_VOW=/\bi(?:'ll| will| won't| promise)\b/;
+function lucSelf(line,fix){
+ var ss=(lucNorm(String(line).replace(/["\u201c][^"\u201d]*["\u201d]/g,' ')).match(/[^.!?]+/g)||[]);
+ if(ss.some(function(x){return LUC_LOST.test(x)||(fix&&LUC_VOW.test(x));}))return true;
+ return ss.filter(function(x){return LUC_SELF.test(x)||(fix&&/\b(?:i|i'm|i've|i'd|my)\b/.test(x));}).length>1;}
+/* WORDS HE NEVER SAID. "You were talking about getting angry at the beavers":
+   a sentence that tells him what he said is held when under half of what it
+   puts in his mouth is anywhere in his own words. Stems of four letters, so
+   "worked" stands on "working". */
+function lucPut(line,text){
+ var own={}; lucWords(text).forEach(function(w){own[w.slice(0,4)]=1;});
+ return (lucNorm(line).match(/[^.!?]+[.!?]*/g)||[]).some(function(x){
+  if(/\?\s*$/.test(x))return false;
+  var m=/\byou (?:were (?:just )?(?:talking|telling me|saying|speaking)|(?:just )?(?:said|mentioned|told me|brought up))\b(?: about| that)?(.*)$/.exec(x); if(!m)return false;
+  var ws=lucCore(m[1]).filter(function(w){return w.length>2&&!/^(?:about|something|earlier|before|here|there|when|what|then|get|getting|got|going)$/.test(w);});
+  return ws.length>0&&ws.filter(function(w){return own[w.slice(0,4)];}).length*2<ws.length;});}
+/* ctx: {last, prev, text}. Pure. Answers {n, why} or null: 17 is a claim about
+   him nothing backs, 11 is CQ talking about itself (SRC_LINE_RULE). */
+function lucHold(line,ctx){
+ var rd=lucRead(ctx.last,ctx.prev), have={}, off=[];
+ (rd.all||[]).forEach(function(x){if(!rd.off[x.f])have[x.f]=1;});
+ /* a feeling put on somebody else, "He sounds proud of you", is not a claim about him */
+ lucFeel(line).forEach(function(x){if(x.other)return; if((rd.off||{})[x.f]||(rd.feel.length&&!have[x.f]))off.push(x.w);});
+ if(off.length)return {n:17,why:'names a feeling he did not: '+off.join(', ')};
+ /* and what he took back earlier in this talk stays taken back, unless he says it himself */
+ if((ctx.gone||[]).some(function(g){return !lucDenied(ctx.last,g)&&lucDenied(line,g);}))return {n:17,why:'brings back what he took back'};
+ if(rd.act&&lucDenied(line,rd.denied))return {n:17,why:'says again what he said he did not say'};
+ if(ctx.text&&lucPut(line,ctx.text))return {n:17,why:'puts words in his mouth'};
+ if(lucSelf(line,!!rd.act))return {n:11,why:'more than one sentence about itself'};
+ if(rd.deep&&(!/\?/.test(line)||/\bwhat do you mean\b|\bcan you (?:say more|explain|clarify)\b/i.test(line)))return {n:11,why:'asks what he meant when he asked to go deeper'};
+ return null;}
+/* THE LAYERS, IN HIS ORDER: what it meant to him, what he wanted, what it cost
+   him, the first time. ask is said, hint is what the model is aimed at. */
+var LUC_LAYER=[{ask:'What did that mean to you?',hint:'what it meant to them'},{ask:'What did you want instead?',hint:'what they wanted'},
+ {ask:'What did it cost you?',hint:'what it cost them'},{ask:'When was the first time?',hint:'the first time it happened'}];
+/* the last thing HE told it: his newest statement, never a question, a
+   correction, a complaint or a request, as one short clause of his own words */
+function lucLast(turns){
+ for(var i=0;i<(turns||[]).length;i++){
+  var t=String(turns[i]||'').replace(/\s+/g,' ').trim(), r=lucRead(t); if(r.act||r.deep||!t)continue;
+  var ss=(t.match(/[^.!?]+[.!?]*/g)||[]).filter(function(x){return !/\?\s*$/.test(x)&&!/^\s*(?:what|how|why|when|where|who|can|could|do|does|did|is|are|tell|show|open|ask|hey|hello|hi|thanks|thank)\b/i.test(x)&&(lucCore(x).length>1||lucFeel(x).some(function(f){return f.self&&!f.no;}));});
+  if(!ss.length)continue;
+  var c=ss[ss.length-1].replace(/[.!?\s]+$/,'').trim();
+  if(c.split(' ').length>14){var ps=c.split(/,\s+|\s+(?:because|and then|but)\s+/).filter(function(x){return x.split(' ').length>=3;}); c=ps[ps.length-1]||c;}
+  return {t:t,c:c.split(' ').length>14?'':c,feel:r.feel};}
+ return null;}
+function lucCap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function lucFeelAsks(x){
+ var w=x.w;
+ return x.noun?['What is the '+w+' about?','When did the '+w+' start?','What were you doing when the '+w+' came?']:
+  ['What are you '+w+' about?','When did you start feeling '+w+'?','What were you doing when you got '+w+'?'];}
+/* THE LINE THAT STANDS IN FOR A HELD REPLY, never a stock one. o: {text, prev,
+   turns (his earlier turns, newest first), said (CQ's lines), quiet (he asked
+   for no questions)}. Answers lines to try, best first.
+
+   WARM, AND ONE BREATH: "Oh, anxious. Got it. What are you anxious about?" and
+   never "Anxious. Go on." (the owner on 20 December: "a bit stern"). His words
+   are handed back at most one turn in four; between those the question alone
+   shows it heard. A correction always gets his word back, that is the repair. */
+function lucLine(o){
+ var rd=lucRead(o.text,o.prev), all=(o.said||[]), said=all.join('\n'), echo=all.slice(-3).some(function(l){return /[\u201c"]|^(?:oh, )?[a-z]+\. /i.test(l);});
+ var fresh=function(a){var b=a.filter(function(q){return said.indexOf(q)<0;}); return b.length?b:a;}, with_=function(l,a){return a.map(function(q){return (l?l+' ':'')+q;});};
+ var x=rd.feel[rd.feel.length-1], own=lucLast(o.turns), lead='', back=x?x.w:rd.said;
+ if(rd.act==='correct')lead=back?'Oh, '+back+'. Got it.':'Oh, okay, you didn\u2019t say that.';
+ else if(rd.how)lead='Sorry, I got ahead of you.';
+ else if(rd.act)lead='Yeah, fair. This is about you.';
+ if(o.quiet)return [lead||(x&&!echo?lucCap(x.w)+'. I hear you.':'I hear you.')];
+ if(x)return with_(lead||(echo?'':lucCap(x.w)+'.'),fresh(lucFeelAsks(x)));
+ if(rd.said)return [lead+' What happened?'];
+ var here=rd.act||rd.deep?null:lucLast([o.text]), src=here||own;
+ if(!lead&&!rd.deep&&!here)lead='I don\u2019t know that one.';
+ if(!src)return rd.act?[lead+' What do you want to talk about?']:rd.deep?['What matters most to you about today?']:[];
+ if(rd.act&&src.feel.length&&!src.feel.some(function(f){return rd.off[f.f];}))return with_(lead,fresh(lucFeelAsks(src.feel[src.feel.length-1])));
+ var q=fresh((here?['What happened next?','What was that like?']:[]).concat(LUC_LAYER.map(function(l){return l.ask;})));
+ /* an earlier thing has to be named or "that" means nothing; the thing he said a second ago does not */
+ if(echo&&!here&&rd.act)q=fresh(['What matters most in it for you?','What do you want to stay on?','What happened after that?']);
+ else if(src.c&&(!here||!echo))q=with_('You said \u201c'+src.c+'.\u201d',q);
+ return with_(lead,q);}
+/* the aim of a deeper turn: n is how many layers he has been taken down so far */
+function lucAim(turns,n){
+ var own=lucLast(turns), l=LUC_LAYER[(n||0)%LUC_LAYER.length];
+ return l.hint+(own&&own.c?', about this, in their own words: '+own.c:'');}
+
+/* TWO HEARINGS OF ONE SENTENCE. alts is [{t, c}], the browser's own list, best
+   first, c its score or 0 when it gave none. A score of 0 says nothing and is
+   never read as a low one. asked is CQ's last line: the hearing that uses its
+   words is the one that answers it. */
+var LUC_LOW=0.5, LUC_CLOSE=0.15, LUC_SHAKY=0.75;
+function lucDiff(a,b){
+ var A=lucWords(a), B=lucWords(b), i=0; while(i<A.length&&i<B.length&&A[i]===B[i])i++;
+ var x=A.length, y=B.length; while(x>i&&y>i&&A[x-1]===B[y-1]){x--;y--;}
+ var p=A.slice(i,x), q=B.slice(i,y), flat=function(w){return w.join('').replace(/'/g,'').replace(/(?:ing|ed|es|s)$/,'');};
+ var fill=function(w){return w.filter(function(z){return !/^(?:a|an|the|um|uh|oh|well|like|just|so|and)$/.test(z);});};
+ if(flat(fill(p))===flat(fill(q)))return null;
+ var pre=i>0&&(p.length<=1&&q.length<=1)&&(p.concat(q).some(function(z){return z.length<=3;})||!p.length||!q.length)?[A[i-1]]:[];
+ return {a:pre.concat(p).join(' '),b:pre.concat(q).join(' '),aw:p,bw:q};}
+function lucDoubt(alts,asked){
+ var m=alts&&alts[0]; if(!m||!String(m.t||'').trim())return null;
+ var c=typeof m.c==='number'?m.c:0, low=c>0&&c<LUC_LOW, ask=lucWords(asked), hit=function(ws){return ws.some(function(w){return ask.indexOf(w)>=0;});};
+ for(var i=1;i<alts.length;i++){
+  var o=alts[i], oc=typeof o.c==='number'?o.c:0; if(!String(o.t||'').trim())continue;
+  if(!(low||(c>0&&(oc>0?c-oc<=LUC_CLOSE:c<LUC_SHAKY))))continue;
+  var d=lucDiff(m.t,o.t); if(!d)continue;
+  var ha=hit(d.aw), hb=hit(d.bw);
+  if(ha&&!hb)return {low:low,alt:low?o.t:''};
+  if(hb&&!ha)return {low:low,pick:o.t,alt:low?m.t:''};
+  var q=(lucCap(d.a)+', or '+d.b+'?').replace(/\bi\b/g,'I');
+  return {low:low,alt:o.t,ask:d.a&&d.b&&q.split(' ').length<=5?q:'',a:d.a,b:d.b,aw:d.aw,bw:d.bw,ta:m.t,tb:o.t};}
+ return low?{low:true,alt:''}:null;}
+/* his answer to "Get at, or get up?": the sentence it settles, or '' */
+function lucDoubtAnswer(text,d){
+ var t=lucWords(text).filter(function(w){return !/^(?:um|uh|the|i|said|meant|it's|was|yeah|no|yes)$/.test(w);}).join(' '); if(!t||!d)return '';
+ var is=function(p,ws,full){return t===p||t===ws.join(' ')||t===lucWords(full).join(' ');};
+ if(is(d.a,d.aw,d.ta)||/^first(?: one)?$/.test(t))return d.ta;
+ if(is(d.b,d.bw,d.tb)||/^(?:second|last|other)(?: one)?$/.test(t))return d.tb;
+ return '';}
+/* two hearings of one sentence, side by side: case and punctuation aside, and with
+   loose, the ways one phrase is written */
+function lucHeard(t,loose){
+ var v=String(t||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+ if(loose)v=v.replace(/\bgonna\b/g,'going to').replace(/\bwanna\b/g,'want to').replace(/\bgotta\b/g,'got to').replace(/\bkinda\b/g,'kind of').replace(/\bcannot\b/g,"can't").replace(/\bcan not\b/g,"can't")
+  .replace(/n't\b/g,' not').replace(/\bca not\b/g,'can not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/\b(it|that|what|he|she|there|who)'s\b/g,'$1 is');
+ return v;}
+/* THE PHRASE HE CORRECTED IS THROWN AWAY: a thread that carries it goes from the
+   ledger (engine/threads.js), so it is never picked up or offered again */
+function lucForget(pid,test,own){
+ return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);});});}
+/* which of his earlier turns a correction takes back: the one that holds the
+   words he now says he did not say, or the last one when he says CQ has it wrong */
+function lucTaken(text,prev,turns){
+ var rd=lucRead(text,prev), out=[]; if(rd.act!=='correct'&&!/^\W*(?:no[, ]+)?(?:i meant\b|actually,? i (?:meant|said)\b|that(?:'s| is) not what i (?:said|meant)\b)/i.test(lucNorm(text)))return out;
+ if(rd.denied.length)(turns||[]).forEach(function(t,i){if(lucDenied(t,rd.denied))out.push(i);});
+ else if((turns||[]).length&&!rd.said)out.push(0);
+ return out;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{lucRead:lucRead,lucFeel:lucFeel,lucHold:lucHold,lucLine:lucLine,lucLast:lucLast,lucAim:lucAim,lucDoubt:lucDoubt,lucDoubtAnswer:lucDoubtAnswer,lucTaken:lucTaken,lucForget:lucForget,lucHeard:lucHeard,lucDenied:lucDenied,LUC_LAYER:LUC_LAYER});
+/* ============================================================
    CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
    Only what the quick release needs: the three run sizes, and reading a
    number a person said. No browser. hostfree.py holds it.
@@ -52719,6 +52958,9 @@ cqPlug({id:'cq',asks:[
  {name:'help',kind:'read',net:'what-cq-can-do',words:[HUB_HELP]},{name:'tour',kind:'read',net:'app-tour',offer:'Want the tour?',words:HUB_TOUR},
  {name:'thread',kind:'read',net:'where-we-left-off',words:HUB_THREAD},
  {name:'setnum',kind:'read',words:[HUB_SETNUM]},{name:'remind',kind:'read',words:[HUB_REMIND]}]});
+/* GO DEEPER, 24 December (engine/srclucid.js): a request, answered by the model
+   with the aim this sets and never by "what do you mean by that" */
+cqPlug({id:'deeper',asks:[{name:'deeper',kind:'read',words:function(t,raw){return lucRead(raw).deep?{arg:''}:null;}}]});
 cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',net:'todays-ritual',words:HUB_RITUAL}]});
 cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',net:'past-releases',also:true,words:HUB_REL}]});
 cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',net:'wisdom-card',words:function(t){
@@ -53238,254 +53480,6 @@ function thrWhere(pid,now,now2){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
-/* ============================================================
-   THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
-   ocean of questions. So the threads is really about plucking on something
-   that it hears in someone's register, negative register, and going, 'Hey,
-   well, what is that? Let's follow this.' In an inquisitive way." And, 19
-   December: "We don't hammer a person with threads."
-
-   Reads one turn and answers with at most one phrase out of it, letter for
-   letter, and the one question asked about it. Rules, no score. Three kinds,
-   in this order:
-
-     hard   what a person says against themselves or as fixed fact:
-            "nothing I do counts", "I always mess it up", "nobody listens to
-            me", "that's just how I am"
-     past   what they said and stepped past: "his usual thing", "same as
-            always", "you know how it is", "it is what it is"
-     shrug  a shrug beside a person: "whatever", "it's fine", "I'm just tired"
-
-   PRECISION BEFORE RECALL. A wrong pluck asks a person about something they
-   did not mean, in their own voice; a missed one costs nothing, because the
-   turn goes to the reply model exactly as before. So every pattern is closed:
-   what follows the phrase must be on a short list (PLUCK_AFTER) or the phrase
-   is left alone, and "nobody cares if", "I never say no to" and "I'm used to
-   it being quiet" are not read. What this cannot see: a hard line in words no
-   list here holds, sarcasm, and whose voice a line is in when the turn does
-   not say.
-
-   NOTHING IS KEPT WHEN IT IS ASKED. pluckStep hands back kept only on the
-   turn that answers, and the page gives that to thrRecord. The state is page
-   memory, made here and held by the caller. Pure. No browser.
-   tests/pluck.js holds all of it on tests/fixtures/pluckexam.json.
-   ============================================================ */
-var PLUCK_EVERY=4, PLUCK_FROM=3, PLUCK_FOLLOW=3, PLUCK_WORDS=9;
-/* what may stand straight after a phrase: the end, a mark, or one of these */
-var PLUCK_AFTER=/^(?:\s*$|\s*[.,;:!\u2014\u2026]|\s+(?:and|but|so|because|cause|cos|then|like|when|or|anyway|again|lately|now|these days|at all|in that|in this|in there|in the|at work|at home|here|there|with (?:him|her|them)|honestly|really|you know|i|i'm|he|he's|she|she's|they|they're|we|it's|my|whatever|though|even|either|too|today|tonight|right)\b)/;
-var PLUCK_SELF="(?:useless|worthless|pathetic|stupid|an idiot|a failure|a mess|a joke|a fraud|the problem|unlovable|a disappointment|a let ?down|not enough|not (?:good|smart|clever|strong|pretty) enough(?: for (?:(?:that|this) [a-z]+|that|this|him|her|them|it|anyone|people))?)";
-var PLUCK_WHO='(?:him|her|them|me|you|anyone|people|my [a-z]+)';
-/* [pattern, form, open]. open lets the phrase run on to the end of its clause,
-   up to PLUCK_WORDS words, for the few that need what comes after them */
-var PLUCK_HARD=[
- [/\bnothing i(?:'ve)? (?:ever )?(?:do|did|done|say|said|try|make) (?:ever )?(?:counts?|matters?|works?|helps?|sticks?|(?:is|was)(?: ever)? (?:good )?enough|goes right|gets noticed|makes a difference|changes anything)\b/,'since'],
- [/\bnothing (?:good )?ever (?:works out|goes right|goes my way|happens)(?: (?:for|to) me)?\b/,'last'],
- [/\b(?:things like that|good things|nice things|things) (?:never work out for|never happen to|don't happen to|don't work out for) (?:people like )?me\b/,'last'],
- [new RegExp("\\b(?:it's|it is) never (?:good )?enough(?: for "+PLUCK_WHO+")?\\b"),'since'],
- [new RegExp("\\bi'm (?:just |so |such )?(?:just )?"+PLUCK_SELF+"\\b"),'said'],
- [/\bi'm (?:such )?a (?:terrible|bad|awful|rubbish|useless|lousy) (?:person|mother|mum|mom|father|dad|parent|wife|husband|partner|friend|son|daughter|sister|brother)\b/,'said'],
- [/\bi'm the kind of person who (?:ruins|breaks|messes up|spoils|wrecks) (?:it|things|everything)\b/,'said'],
- [/\beverything i (?:touch|do) (?:goes wrong|falls apart|breaks|turns to (?:shit|crap|dust))\b/,'last'],
- [/\bnothing(?:'s| is) ever going to change\b/,'said'],
- [/\bif i don't do it (?:nobody|no one) will\b/,'last'],
- [/\b(?:people|men|women|everyone) always (?:leaves?|goes?|let me down|lets me down)\b/,'last'],
- [/\bi'm (?:just )?too much(?: for (?:him|her|them|people|everyone|anyone))?\b/,'said'],
- [/\bi (?:don't|do not) (?:matter|count)(?: to (?:him|her|them|anyone|my [a-z]+))?\b/,'said'],
- [/\bi (?:can't|cannot|can never|never) (?:ever )?(?:do|get) (?:anything|a thing|one thing) right\b/,'said'],
- [/\bi (?:always )?get it wrong(?: every (?:single )?time)?\b/,'last',0,/^i get it wrong$/],
- [/\b(?:it's|it is|it was|that's) all my fault\b/,'fault'],
- [/\bit's always (?:me|my fault)\b/,'last',1],
- [/\bi'm always the one (?:who|that)\b/,'last',1],
- [/\bi always end up (?:alone|on my own|by myself|last)\b/,'last'],
- [/\bi always end up [a-z]+ing\b/,'last',1],
- [/\bi (?:just )?always (?:(?:mess|screw|fuck) (?:it |things |everything |this )?up|ruin (?:it|things|everything)|say the wrong thing|pick the wrong (?:one|person|people|man|men|guy|guys)|come last|let (?:people|everyone|him|her|them) down|give in|back down|freeze(?: up)?|choke|blow it|fail|lose|push people away|get left (?:out|behind)|feel (?:left out|invisible|stupid|small))\b/,'last'],
- [/\bi (?:just )?never (?:finish (?:anything|things|stuff)|say anything|speak up|stick (?:at|to|with) anything|get (?:a say|a turn|asked|picked|chosen|what i want)|win|fit in(?: anywhere)?|belong anywhere|measure up|do enough|come first|put myself first|stand up for myself|ask for (?:help|anything)|know what to say|learn)\b/,'last'],
- [/\b(?:nobody|no one|no-one) (?:(?:ever|even|really|actually) )*(?:listens to me|listens|cares|cares about me|cares what i (?:think|want|say)|asks me(?: (?:what|how) i [a-z]+)?|notices me|notices|sees me|helps me|helps|believes me|likes me|gets me|understands me|understands|calls me|takes me seriously|respects me|has my back)\b/,'who'],
- [/\b(?:that's|that is|it's) just (?:how|who|the way) i(?:'m| am)\b/,'am'],
- [/\bi've always been (?:like (?:this|that)|this way|that way|the (?:quiet|difficult|weird|odd|stupid|lazy|fat|bad) one)\b/,'am'],
- [/\bi'm just (?:like that|built that way|made that way)\b/,'am']];
-var PLUCK_PAST=[
- [/\b(?:his|her|their) usual (?:thing|self|act|routine|stuff|nonsense|crap|trick|tricks|game|performance|bit|way)\b/,'thing'],
- [/\b(?:that|the) thing (?:that )?(?:he|she|they) (?:always )?(?:does|do)\b/,'thing'],
- [/\b(?:the )?same (?:as (?:always|ever|usual)|old (?:story|thing|stuff|crap|nonsense)|(?:thing|story|fight|argument) every time)\b/,'same'],
- [/\byou know what (?:he|she)'s like\b/,'know'],
- [/\byou know how (?:it is|it goes|it gets|(?:he|she) (?:is|gets)|they (?:are|get))\b/,'know'],
- [/\bit is what it is\b/,'is'],
- [/\bthe usual\b/,'same'],
- [/\bi'm used to it(?: by now)?\b/,'usedto']];
-var PLUCK_SHRUG=[
- [/\bwhatever\b/,'there'],
- [/\b(?:it's|it was|i'm) fine\b/,'fine'],
- [/\bi'm (?:just|only) tired\b/,'tired'],
- [/\b(?:no|not a) big deal\b/,'like'],
- [/\bit (?:doesn't|didn't) (?:really )?matter\b/,'like'],
- [/\bit(?:'s| was) nothing\b/,'like']];
-
-/* someone else, by a word that stands for one or by who they are to them */
-var PLUCK_PERSON=/\b(?:he|she|they|him|her|his|them|their|everyone|everybody|mum|mom|dad|my (?:boss|manager|husband|wife|partner|boyfriend|girlfriend|ex|brother|sister|son|daughter|friend|mate|mother|father|parents|family|kids|uncle|aunt|nan|gran))\b/;
-/* good news, and a nice thing said fondly: neither is plucked */
-var PLUCK_GOOD=/\b(?:got the job|got in|passed|promoted|engaged|pregnant|we won|i won|good news|best (?:day|night|thing)|so happy|really happy|over the moon|went (?:really |so )?well|proud of (?:me|myself)|i did it|finally did|can't stop smiling|so excited|thrilled)\b/;
-var PLUCK_FOND=/\b(?:love|loved|lovely|great|happy|laugh|laughed|laughing|funny|hug|hugged|fun|sweet|kind|proud|beautiful|enjoyed?|perfect|brilliant|amazing|delicious|cosy|cute)\b/;
-/* a turn that carries this much is answered by the reply model or the door,
-   and never by a rule with a question in it */
-var PLUCK_HEAVY=/\b(?:died|dying|dead|passed away|death|miscarriage|miscarried|cancer|raped?|assault(?:ed)?|abused?|hit me|hits me|beat me|miss me|better off|without me|if i (?:was|were|wasn't|weren't|died|disappeared)|disappear|no point|the point of|end it|wake up|a burden|hurt myself|can't go on|give up on life|be here anymore|be alive)\b/;
-/* a feeling named straight out is worth more than the shrug beside it */
-var PLUCK_FELT=/\bi(?:'m| am| was| feel| felt) (?:just |so |really |still |very |a bit |kind of |pretty )*(?:angry|furious|mad|sad|anxious|scared|afraid|terrified|worried|ashamed|guilty|lonely|hurt|jealous|embarrassed|humiliated|devastated|heartbroken|upset|disgusted|frustrated)\b/;
-var PLUCK_WORK=/\b(?:ran|run|gym|swim|swam|cycled|marathon|workout|flight|jet ?lag|night shift|new ?born|didn't sleep|slept)\b/;
-var PLUCK_VERBS='(?:said|says|say|told me|tells me|telling me|thinks|thought|reckons|goes|was like|is like|keeps saying|kept saying|used to say|shouted|yelled)';
-
-function pluckLow(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").toLowerCase();}
-/* WHY A TURN IS LEFT ALONE, by name, or '' when it may be read. Every one of
-   these is a turn that is about the talk, or already has an answer. */
-function pluckHold(text,ctx){
- ctx=ctx||{}; var t=pluckLow(text).replace(/\s+/g,' ').trim(), u=t.replace(/^(?:(?:ok|okay|so|well|um|uh|and|but|hey|right|oh|yeah)[, ]+)+/,'');
- if(!t)return 'empty';
- if(ctx.safe||srcSafe(text)||PLUCK_HEAVY.test(t))return 'safe';
- if(ctx.mis)return 'misheard';
- if(pluckNo(text))return 'no';
- if(/\?/.test(t)||/^(?:what|how|why|who|where|when) (?:do|does|did|are|is|am|can|should|would|will|about|was|were)\b/.test(u)||
-    /^(?:can|could|do|did|are|will|would|should) (?:you|we|i)\b/.test(u))return 'question';
- if(/\b(?:help me|i (?:want|need) you|i need (?:a|an|some|to ask)|ask me|give me|show me|talk to me|let's|can you|could you)\b/.test(t)||/^(?:tell|open|play|run|stop|start|save|delete|go|take|read)\b/.test(u))return 'asks';
- if(/^(?:no|nope|nah)(?:[,.!]| (?:i|that|it|not|you)\b)/.test(u)||/^(?:wait|actually|not )/.test(u)||/\bi (?:didn't|never|did not) (?:say|mean)\b(?! (?:anything|a word|a thing|much|nothing|to)\b)/.test(t)||
-    /\bi (?:said|meant)\b[^.]*\bnot\b/.test(t)||/not what i (?:said|meant)|that's not (?:it|right|true|what)\b/.test(t))return 'correction';
- /* you, said to SeaQ. "you know" and "you guys" are not */
- if(/\b(?:you're|you are|you always|you never|you keep|you don't|you didn't|you just|you said|you asked|you got|you lost|you should|thank you|thanks|god damn it|shut up|this app|never mind)\b/.test(t))return 'complaint';
- if(PLUCK_GOOD.test(t))return 'good';
- if(srcAct(text))return 'talk';
- try{if(hubIntent(text,{}))return 'command';}catch(e){}
- return '';}
-/* "not now" and its kind, said about being asked, whatever else is going on */
-function pluckNo(text){
- var t=pluckLow(text).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
- return /\b(?:(?:don't|do not|rather not|not going to) (?:want to |wanna )?(?:talk about|get into|go into|go there|discuss)|not now|not today|not right now|leave (?:it|that)(?: alone)?$|drop it|let it go$|skip (?:it|that)|stop asking|no more questions|too many questions|next question|move on$)\b/.test(t)
-  ||/^(?:no|nope|nah|no thanks|no thank you|pass|later|not really)$/.test(t);}
-/* the clause the phrase sits in, back to the last full stop */
-function pluckBefore(low,at){var b=low.slice(0,at), i=Math.max(b.lastIndexOf('.'),b.lastIndexOf('!'),b.lastIndexOf(';'),b.lastIndexOf('\n')); return b.slice(i+1);}
-/* whose line it is, and whether it is taken back in the same breath */
-function pluckTheirs(low,at,end){
- var b=pluckBefore(low,at), m, re=new RegExp("([a-z']+)(?: (?:just|always|then|never))? "+PLUCK_VERBS+'\\b','g'), last=null;
- while((m=re.exec(b)))last=m;
- if(last&&last[1]!=='i'&&last[1]!=='and'){
-  /* "she went quiet and I thought" is caught by last being the I; after
-     somebody else's saying, only a fresh I starts the person's own clause */
-  if(!/\b(?:and|but|so) (?:then )?i\b/.test(b.slice(last.index+last[0].length)))return false;}
- if(/\b(?:(?:was|been|got|were) told|used to|no longer|stopped|don't think|don't believe|not that|not like|doesn't mean|isn't true|as if|unless|what if)\b/.test(b))return false;
- if(/\b(?:if|not|isn't|wasn't)\s*(?:that )?$/.test(b))return false;
- if(/\b(?:not any ?more|don't think that now|just kidding|joking|haha|lol)\b/.test(low.slice(end)))return false;
- if(/\b(?:song|lyrics?|novel|character|movie|film)\b/.test(low))return false;
- return true;}
-/* every place a list matches, each as {at,end,form,kind}, or nothing */
-function pluckHits(low,list,kind){
- var out=[];
- list.forEach(function(r){
-  var re=new RegExp(r[0].source,'g'), m;
-  while((m=re.exec(low))){
-   var at=m.index, end=at+m[0].length;
-   if(r[3]&&r[3].test(m[0]))continue;
-   if(r[2]){   /* on to the end of the clause: a mark, a joining word, or a new subject */
-    var rest=low.slice(end), stop=rest.search(/[.,;:!?\u2014\u2026]|\s(?:and|but|so|because|cause|cos|when|while|then|like|he|she|they|we|i|i'm|it's)\b/);
-    var tail=(stop<0?rest:rest.slice(0,stop)).replace(/\s+$/,''); end+=tail.length;}
-   else if(!PLUCK_AFTER.test(low.slice(end))||r[1]==='said'&&/^\s+in the\b/.test(low.slice(end)))continue;
-   var q=low.slice(at,end);
-   if(q.split(/\s+/).length>PLUCK_WORDS||q.length>THR_PHRASE)continue;
-   out.push({at:at,end:end,form:r[1],kind:kind});}});
- /* the later one, and of two that start together the longer */
- return out.sort(function(a,b){return b.at-a.at||b.end-a.end;});}
-/* THE PICK, with no rate in it: {quote,kind,form} or null. ctx is {safe, mis,
-   cq}, cq SeaQ's last line. */
-function pluckFind(text,ctx){
- ctx=ctx||{}; var raw=String(text==null?'':text);
- if(pluckHold(raw,ctx))return null;
- var low=pluckLow(raw), fond=PLUCK_FOND.test(low), who=PLUCK_PERSON.test(low);
- var pick=pluckHits(low,PLUCK_HARD,'hard').filter(function(h){return pluckTheirs(low,h.at,h.end);})[0];
- if(!pick&&!fond)pick=pluckHits(low,PLUCK_PAST,'past').filter(function(h){
-  if(!pluckTheirs(low,h.at,h.end))return false;
-  /* the usual, as a thing that happened and not a coffee */
-  return low.slice(h.at,h.end)!=='the usual'||/(?:[.,;:!]|\b(?:was|it's|just|did))\s*$/.test(low.slice(0,h.at));})[0];
- if(!pick&&!fond&&who&&!PLUCK_FELT.test(low))pick=pluckHits(low,PLUCK_SHRUG,'shrug').filter(function(h){
-  var q=low.slice(h.at,h.end), aft=low.slice(h.end), bef=low.slice(0,h.at);
-  if(!pluckTheirs(low,h.at,h.end))return false;
-  /* a shrug closes its sentence. "whatever happens" and "it's fine now" do not */
-  if(!/^\s*(?:$|[.,;!\u2026])/.test(aft))return false;
-  if(q==='whatever'&&!/(?:^|[.,;!\u2026]|\b(?:but|and|so|like))\s*$/.test(bef))return false;
-  if(q==="i'm fine"&&/\bhow (?:are|have) you\b|\bare you (?:ok|okay|alright)\b/i.test(String(ctx.cq||'')))return false;
-  return !(/tired$/.test(q)&&PLUCK_WORK.test(low));})[0];
- if(!pick)return null;
- var quote=raw.slice(pick.at,pick.end);
- /* word for word, or not at all, and never a number or an address */
- if(!quote||raw.indexOf(quote)<0||/\d{3,}|@/.test(quote))return null;
- return {quote:quote,kind:pick.kind,form:pick.form,sure:pick.kind!=='shrug'};}
-
-/* THE QUESTION. Their words, turned round to them, then one short question in
-   plain talk: what happened, how it goes, how long. No because, no name for a
-   feeling, no verdict. The lines that would sound like agreeing if SeaQ said
-   them flat ("you're not good enough") open on "You said". */
-var PLUCK_ASK={
- since:['{q}. When did that start?'],
- last:['You said {l}. What happened the last time?','You said {l}. When did that start?'],
- who:['{q}. Who comes to mind first?','{q}. When did that start?'],
- said:['You said {l}. When did you first think that?'],
- fault:['You said {l}. What happened just before that?'],
- am:['{q}. Has it always been that way?'],
- thing:['{q}. What is that?','{q}. What does that look like?'],
- same:['{q}. How does it go?'],
- know:['{k}. How is that for you?'],
- is:['It is what it is. What is it, for you?'],
- usedto:['You said {l}. How long has it been like that?'],
- there:['Whatever. What happened there?'],
- fine:['Fine. Fine how?'],
- tired:['Just tired. Tired how?'],
- like:['{q}. What was it like?']};
-var PLUCK_TURN={"i'm":'you\u2019re',"i've":'you\u2019ve',i:'you',me:'you',my:'your',myself:'yourself',am:'are'};
-function pluckTurned(q){
- return String(q).replace(/[\u2018\u2019]/g,"'").split(/\s+/).map(function(w){var k=w.toLowerCase(); return PLUCK_TURN[k]||(k==='i'?'you':w);}).join(' ').replace(/'/g,'\u2019');}
-function pluckLine(pk,n){
- if(!pk)return '';
- var f=PLUCK_ASK[pk.form]; if(!f)return '';
- var l=pluckTurned(pk.quote), up=function(s){return s.charAt(0).toUpperCase()+s.slice(1);};
- l=l.charAt(0).toLowerCase()+l.slice(1);
- return f[(n||0)%f.length].replace('{q}',up(l)).replace('{l}',l).replace('{k}',up(l.replace(/^you know /,'')));}
-
-/* ONE TURN OF A TALK. state is what the last call handed back, or null for a
-   new talk. ctx is {safe, mis, cq, quiet, follow}: quiet when the person has
-   asked not to be asked, or SeaQ has just asked twice; follow when a thread
-   offered at the hello was taken up. Answers {state, pluck, kept, end}: pluck
-   with its line when this turn is plucked, kept the phrase when this turn
-   answered the last one, end why the last one was let go. */
-function pluckStep(state,text,ctx){
- ctx=ctx||{};
- var s=Object.assign({n:0,last:-9,till:0,shut:false,wait:null,count:0,used:[]},state||{}), out={state:s,pluck:null,kept:null,end:''};
- s.used=s.used.slice(); s.n++;
- var why=pluckHold(text,ctx);
- if(s.wait){
-  var w=s.wait; s.wait=null;
-  /* SAVED ONLY WHEN IT IS ANSWERED. A no shuts plucking for this talk; a
-     correction throws the phrase away; a question, a complaint, a command, a
-     new subject or a bare yeah is no answer. A change of subject nobody
-     marks ("so the car broke down") is not something a rule can hear. */
-  if(why==='no'){s.shut=true; out.end='no';}
-  else if(why&&why!=='good')out.end=why;
-  else if(thrNewStory(text)||/^(?:(?:so|well|ok|okay)[, ]+)?any ?way(?:s)?\b/.test(pluckLow(text).trim()))out.end='subject';
-  else if(pluckLow(text).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean).length<2)out.end='bare';
-  else if(/^(?:i (?:don't|do not) know|not sure|i guess|dunno|i don't remember)[.! ]*$/.test(pluckLow(text).trim()))out.end='bare';
-  else{out.kept={p:w.quote,kind:w.kind}; s.till=s.n+PLUCK_FOLLOW;}
-  return out;}
- if(why==='no')s.shut=true;
- if(ctx.follow)s.till=Math.max(s.till,s.n+PLUCK_FOLLOW);
- if(why||s.shut||ctx.quiet||s.n<PLUCK_FROM||s.n-s.last<PLUCK_EVERY||s.n<=s.till)return out;
- var pk=pluckFind(text,ctx); if(!pk||s.used.indexOf(pk.quote.toLowerCase())>=0)return out;
- pk.line=pluckLine(pk,s.count);
- s.last=s.n; s.count++; s.used.push(pk.quote.toLowerCase()); s.wait={quote:pk.quote,kind:pk.kind};
- out.pluck=pk; return out;}
-/* THE MODEL WAS TOLD AND MAY NOT HAVE ASKED. A written reply counts as the
-   pluck only if it asks and carries a word of the phrase; if not, the next
-   turn is not an answer to it. */
-var PLUCK_SMALL=['i','i\'m','it','it\'s','is','was','the','a','me','my','that','to','just','his','her','their','you','you\'re'];
-function pluckAsked(line,quote){
- var l=' '+pluckLow(line).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ')+' ';
- return /\?/.test(String(line||''))&&pluckLow(quote).split(/\s+/).some(function(w){return PLUCK_SMALL.indexOf(w)<0&&l.indexOf(' '+w+' ')>=0;});}
-if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{pluckHold:pluckHold,pluckFind:pluckFind,pluckLine:pluckLine,pluckStep:pluckStep,pluckAsked:pluckAsked,pluckNo:pluckNo,PLUCK_ASK:PLUCK_ASK,PLUCK_EVERY:PLUCK_EVERY,PLUCK_FROM:PLUCK_FROM,PLUCK_FOLLOW:PLUCK_FOLLOW});}
 /* ============================================================
    THE MODEL READS THE LINE AND THIS CHECKS IT, 24 December. The owner was
    asked "Can the AI model read each line you say to CQ to spot a painful

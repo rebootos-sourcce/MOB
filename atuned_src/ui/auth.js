@@ -1733,6 +1733,10 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* the person brief, 22 December: one string, built fresh this turn by
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
+ /* 24 December: he asked to go deeper; and the microphone was unsure of these
+    words, with the other hearing when it gave one. Older servers ignore both. */
+ if(more&&more.deeper)b.deeper=true;
+ if(more&&more.heard)b.heard={alt:String(more.heard.alt||'').slice(0,300)};
  /* the same words, read for one heavy thing in them (engine/catch.js), 24
     December. Nothing more is sent: this asks for a field back. */
  if(more&&more.catching)b.catchRevision=CATCH_REVISION;
