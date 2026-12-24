@@ -229,7 +229,8 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     /* the answer, through the turn a person sends */
     await own('back10'); await R('r10'); await hello(); await heard(); await p.evaluate(() => { SRC_OPENED = true; SRC_THR.awaiting = SRC_THR.pending; });
     await turn('no'); const no = await p.evaluate(() => ({ aw: SRC_THR.awaiting, no: JSON.parse(STORE.get(THR_KEY)).by[CURP.id].backNo }));
-    ok(no.aw === null && no.no > 0, 'a no is taken as a no: ' + JSON.stringify(no));
+    /* read on the turn itself, and gone with the next one (srcThrTurn) */
+    ok((!no.aw || no.aw.read) && no.no > 0, 'a no is taken as a no: ' + JSON.stringify(no));
   }
 
   ok(errs.length === 0, 'no page error: ' + JSON.stringify(errs));
