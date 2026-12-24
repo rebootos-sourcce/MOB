@@ -321,6 +321,17 @@ console.log('\n=== 7 \u00b7 nothing leaves the device ===');
  ok(asked.every(u=>u.indexOf('googleapis')<0&&u.indexOf('gstatic')<0),
   'and nothing at all goes to a font host');
  console.log('  outbound requests:',asked.length?asked.slice(0,4).join(' | '):'none');
+ /* 24 December, CQ's ears (ui/ears.js). Once he talks, his sound does leave,
+    to our own server and no further from here. So a clip is sent on purpose:
+    this gate has to SEE it, or the zero above is a blind one, and it has to
+    have gone to one address, ours. What the server then does with it is the
+    server's own gate (reboot-os test/ears.test.mjs). */
+ const n0=asked.length;
+ await p2.evaluate(()=>authHear(new Blob(['x'],{type:'audio/webm'}),1000,null,3000));
+ const clip=asked.slice(n0), own=await p2.evaluate(()=>AUTH_API);
+ ok(clip.length>0&&clip.every(u=>u===own+'/v2/voice/hear'),'a clip of his voice goes to our own server and nowhere else, and this gate sees it go: '+clip.join(' | '));
+ ok(!/https?:\/\/[a-z.]*elevenlabs/i.test(require('fs').readFileSync(require('path').resolve(process.env.ATUNED_FILE||'source.html'),'utf8')),
+  'and no address of the company that hears it is in the file');
  /* and the typeface actually resolved, so the fix did not quietly cost the
     type. a silent fallback here would look like a success. */
  const face=await p2.evaluate(async()=>{

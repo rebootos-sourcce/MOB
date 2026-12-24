@@ -150,6 +150,7 @@ ui/imprints.js
 ui/lightui.js
 ui/storyui.js
 ui/talkover.js
+ui/ears.js
 ui/srcnod.js
 ui/stdash.js
 ui/jricons.js
