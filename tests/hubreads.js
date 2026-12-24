@@ -83,6 +83,12 @@ const g = t => console.log('\n=== ' + t + ' ===');
     const r = await say(t); ok(r.took && /have (no points|earned no achievement) yet/.test(r.line), '"' + t + '": ' + r.line); }
 
   g('EVERY PAGE · by the name on its door, read off TABDEF and TABEXTRA');
+  /* a page behind a switch has no tab while the switch is off, so CQ does not open it either */
+  {
+    const r = await p.evaluate(() => { pracSwitch(false); setTab(TAB.STORY); render(); const T = TABDEF.filter(x => x.k === TAB.PRACTITIONER)[0];
+      const tab = document.querySelector('#tabbar .tabgrp[data-sec="practitioner"]'), a = ASK('open ' + T.nm); const o = { a, nm: T.nm, stay: S.tab === TABREAL(TAB.STORY), hid: !!tab && tab.style.display === 'none' }; pracSwitch(true); setTab(TAB.STORY); return o; });
+    ok(r.hid && r.stay && r.a.took && r.a.line === r.nm + ' is off. Turn on Practitioner mode in your profile.', 'with the switch off "open ' + r.nm + '" opens nothing and says where the switch is: ' + JSON.stringify(r));
+  }
   const pages = await p.evaluate(() => TABDEF.concat(Object.keys(TABEXTRA).map(k => TABEXTRA[k])).map(T => ({ k: T.k, nm: T.nm })));
   for (const T of pages) {
     const r = await p.evaluate(T => { const far = T.k === TAB.FIELD ? TAB.SUMMARY : TAB.FIELD;

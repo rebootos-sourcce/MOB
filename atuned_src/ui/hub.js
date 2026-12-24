@@ -319,6 +319,9 @@ function hubChanged(){
 function hubShow(name){
  var k=HUB_TAB[name], T=k?null:hubPageOf(name), t=k?TAB[k]:T?T.k:undefined;
  if(t===undefined)return 'I can not open that one. Nothing has changed.';
+ /* A PAGE WHOSE SWITCH IS OFF HAS NO TAB (pracPaint, ui/practitioner.js), and
+    setTab does not ask, so naming it opened a page the bar was hiding. */
+ if(T&&SECTIONS.some(function(s){return s.k===T.sec&&s.mode;})&&!pracOn())return T.nm+' is off. Turn on Practitioner mode in your profile.';
  setTab(t);
  if(S.tab===TABREAL(t))return 'Here.';
  /* a held page is sent on by setTab itself, so what opened is said by name */

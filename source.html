@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5385 840e7ca3e 2026-12-24 12:29"><head><meta charset="utf-8">
+<html lang="en" data-build="v5386 34a607748 2026-12-24 12:39"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -121140,6 +121140,9 @@ function hubChanged(){
 function hubShow(name){
  var k=HUB_TAB[name], T=k?null:hubPageOf(name), t=k?TAB[k]:T?T.k:undefined;
  if(t===undefined)return 'I can not open that one. Nothing has changed.';
+ /* A PAGE WHOSE SWITCH IS OFF HAS NO TAB (pracPaint, ui/practitioner.js), and
+    setTab does not ask, so naming it opened a page the bar was hiding. */
+ if(T&&SECTIONS.some(function(s){return s.k===T.sec&&s.mode;})&&!pracOn())return T.nm+' is off. Turn on Practitioner mode in your profile.';
  setTab(t);
  if(S.tab===TABREAL(t))return 'Here.';
  /* a held page is sent on by setTab itself, so what opened is said by name */
@@ -154403,5 +154406,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012020036"></div>
+<div id="eof" hidden data-len="012020331"></div>
 </body></html>
