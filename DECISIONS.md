@@ -10,6 +10,25 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## SeaQ plucks: what a thread is, and its three states (24 December)
+
+His words: "CQ is called SEAQ. It's a sea, an ocean of questions. So the threads is really about plucking on something that it hears in someone's register, negative register, and going, 'Hey, well, what is that? Let's follow this.' In an inquisitive way." And: "it needs to be sniffing for all the negative impressions ... Without judgment." With 19 December: "We don't hammer a person with threads."
+
+**The team's pick, flagged for him to change.** A thread is something you said and stepped past, kept in your own words, that SeaQ asked about and you chose to answer.
+
+- **Open.** SeaQ may bring it up.
+- **Resting.** You released it, or said "not now". SeaQ stays quiet for seven days unless you raise it. (As built the same day, a finished release goes further: it closes the thread until you talk about it again.)
+- **Dropped.** You said drop it. Only you can pick it up again.
+
+Built (`engine/pluck.js`, held by `tests/pluck.js` and `tests/pluckpage.js`):
+
+- SeaQ listens first for hard lines ("nothing I do counts"), then what was stepped past ("his usual thing"), then a shrug beside a person ("whatever"). It quotes the words exactly or says nothing.
+- At most one pluck in four turns, none in the first two, none while a thread is being followed, none for the rest of the talk after a "no" or "not now".
+- Asking saves nothing. An answer saves the phrase. A correction throws it away.
+- One voice a turn: SeaQ asks the sure ones itself and sends nothing; a shrug goes to the reply model with the phrase beside it.
+- Also the team's pick: a line you say against yourself is handed back as "You said ...", so SeaQ never sounds as if it agrees.
+
+
 ## The AI on our server reads a person's whole record to write about them, for the alpha (24 December)
 
 Asked "Should the AI on our server read a person's whole record, stories included, to write about them?" the owner typed: "Yeah, do it for now. I'm unsettled with the privacy stuff, seeing as how things get sent to like OpenAI and 11 Labs and everywhere else. And so I don't want to lean too heavily into the privacy thing and get hamstrung while I'm still fleshing out the technology. So I want to flesh out the technology, get it stood up, and then see where the holes are and figure out what I want to do to patch that up."
@@ -135,6 +154,7 @@ His words: "The very bottom of the screen, you have these pop-up messages like k
 - A routine note shows nothing. Every message is still in the log, opened from the profile menu.
 - A failure or refusal puts a small mark on its control; the words open on tap.
 - The storage notice and the ritual reminder moved under the top bar. tests/nobar.js holds it.
+
 ## The Body is one figure and seven glowing seats (22 December)
 
 His words, on the glow mock: "All right, the open close. This is good. Let's

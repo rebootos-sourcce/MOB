@@ -131,6 +131,7 @@ engine/cqflow.js
 engine/hubintent.js
 engine/hubdel.js
 engine/threads.js
+engine/pluck.js
 engine/mirror.js
 engine/storyname.js
 engine/catch.js
