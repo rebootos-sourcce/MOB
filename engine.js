@@ -25394,7 +25394,6 @@ function pSave(){ if(!CURP)return false; saveProfile(CURP);
  var ac0=(typeof achHold==='function')?achHold(CURP):undefined;
  if(typeof achTry==='function')achTry(CURP,Date.now(),{cq:achCqNow()});
  if(!pPersist()){ tlBack(CURP,tl0); if(typeof achBack==='function')achBack(CURP,ac0); return false; }
- if(typeof achTold==='function')achTold(CURP,ac0);
  return true; }
 /* the timeline as it stood, for a refused write to put back. Rows are
    replaced whole by tlCapture and never written into, so the list's copy is
@@ -25440,7 +25439,6 @@ function pSaveSnap(){
   if(typeof achTry==='function'){ ac0=achHold(CURP); acHeld=true; achTry(CURP,Date.now(),{cq:achCqNow()}); }
   if(!pPersist()){ history.length=n; tlBack(CURP,tl0); tl0=null;
    if(acHeld){ achBack(CURP,ac0); acHeld=false; } return false; }
-  if(acHeld)achTold(CURP,ac0);
   return true;
  }catch(e){
   if(history&&n!==null)history.length=n;
@@ -40961,11 +40959,11 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','turn','thread','stack','change'];
+var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','thread','stack','change'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
-var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','turn','change'];
+var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','change'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -41025,9 +41023,6 @@ function srcPersonBrief(o,who,skip){
  var ls=cl(o.lastRelease,120); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
  var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
- /* the first turn of the loop is closed (firstClosed, engine/firstturn.js), so
-    CQ never walks a person through a first session they have had */
- if(o.turn===true)P.turn={w:[],t:'They have told a story, run a release and done one small act, so they are not new here.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
  var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
  /* the week's line when it names a point the engine read, which is a guess */
@@ -43709,11 +43704,6 @@ function embodyDid(p,seat,o,now){
  if(words)args.notes=words.slice(0,2000);
  var r=practiceDo(p.practice,'evidence_record',args,t);
  return r.ok?{ok:true, P:r.P, id:r.id}:{ok:false, err:r.errs.join('; ')};}
-/* the earliest stamp in a list of dated rows, or null when none is dated */
-function markFirstAt(rows){
- var t=null;
- (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
- return t;}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -43755,20 +43745,6 @@ var MARKS=[
   ic:'M9 5L4 10l5 5 M4 10h10a5 5 0 010 10h-4',
   t:function(l,s,p){return pracBack(pracDaysAt(p,s.today));}},
  /* ground */
- /* THE FIRST RELEASE, 24 December. Finishing one was the biggest thing a new
-    person did and nothing named it: the nearest marks were Ten addresses and
-    First clearing. A DRAFT NAME, draft:true, because naming is the owner's
-    (FIRST-SESSION, lane 1); the key is identity and stays when he renames it.
-    It reads the ground a release opened, the record address.first is paid off
-    (engine/progress.js), so a run stopped early counts for the lines it said:
-    the record keeps no mark of a run that was cut short, and the person was
-    told to stop whenever they like. */
- {k:'released', draft:true, fam:'Ground', b:'Throat', nm:'First release',
-  to:'Run one release. Stop whenever you like.',
-  d:'You ran your first release, at your own pace.',
-  ic:'M7 17a5 5 0 0110 0 M9 12.5V8 M12 11.5V6 M15 12.5V8',
-  on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&/^addr:/.test(f.k);}));},
-  t:function(l){return l.ground>=1;}},
  {k:'ten', fam:'Ground', b:'Throat', nm:'Ten addresses',
   to:'Open ten different addresses with a release. An address is one exact place in your body.',
   d:'Ten distinct addresses opened. Not ten runs. Ten places.',
@@ -43783,9 +43759,6 @@ var MARKS=[
   to:'Write one story of something that happened, in your own words.',
   d:'You told it something true and let it read the charge out of that.',
   ic:'M4 5h16v11H8l-4 4z',
-  /* on is the moment it happened, when the record holds it (achMarkSource,
-     engine/achieve.js), so the receipt carries that day and never a guess */
-  on:function(p){return markFirstAt((p&&p.story&&p.story.entries)||[]);},
   t:function(l,s,p){return !!(p&&p.story&&(p.story.entries||[]).length);}},
  {k:'kept', fam:'Ground', b:'Throat', nm:'Ten stories',
   to:'Write a story on ten different days.',
@@ -51979,21 +51952,6 @@ function achTry(p,now,o){
   if(!r.ok){achBack(p,held); return {wrote:0, errs:r.errs};}
   p.achieve=r.achieve; return {wrote:add.marks.length};}
  catch(e){achBack(p,held); return null;}}
-/* AND THE HOST IS TOLD ONCE THE WRITE HAS LANDED, 24 December. A receipt was
-   written on the save and nobody knew: First story landed in silence. The save
-   calls this after the disk has taken it and never before, so what a person is
-   shown is what the record holds. keys are the marks this save dated to
-   today; one written undated was earned some other day and is not news. It
-   answers every landed save, with no keys on most, because choosing an act moves a
-   person on and earns nothing. A host that throws never costs the save. */
-var ACH_HOST=null;
-function bindEarned(fn){ACH_HOST=(typeof fn==='function')?fn:null; return !!ACH_HOST;}
-function achTold(p,held){
- if(!ACH_HOST||!p)return;
- try{
-  var had={}; ((held&&held.marks)||[]).forEach(function(x){if(x)had[x.k]=1;});
-  ACH_HOST(p,((p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&!had[x.k]&&x.at!==null;}).map(function(x){return x.k;}));}
- catch(e){}}
 /* ============================================================
    A LEVEL REACHED NEVER GOES DARK, ca-11. His D04 in the V3 handoff: an
    earned level stays lit. Until tonight a level was only read off the done
@@ -52290,12 +52248,6 @@ function achMarkSource(p,now,have){
    if(days===null)days=markDays(p,now)||{};
    var d=days[m.k];
    out.push({k:k, at:d===today?stamp:null, v:1, ev:typeof d==='number'?['pday:'+d]:['state:'+m.k]});}
-  /* A MARK THE RECORD CAN DATE IS DATED OFF THE RECORD, 24 December. A new
-     person's first save has no receipts yet, so their First story, told that
-     minute, was written undated like one told last year; and First release,
-     added today, would have been dated today on a record that released months
-     ago. on answers the day it happened, and only that day is stamped. */
-  else if(m.on){var w=m.on(p); out.push({k:k, at:w!==null&&pracDay(w)===today?stamp:null, v:1, ev:['state:'+m.k]});}
   else out.push({k:k, at:settled?stamp:null, v:1, ev:['state:'+m.k]});});
  return out;}
 ACH_SOURCES.push(achMarkSource);
@@ -52363,88 +52315,6 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  achMarkSource:achMarkSource, achMerge:achMerge,
  /* after the fifth level, ca-16 */
  achMaintenance:achMaintenance});
-/* ============================================================
-   THE FIRST TURN OF THE LOOP, 24 December, the owner: "What is their first
-   achievement as a full core loop experience? Or first three achievements?"
-   and "I want to make sure that all the schema, foundation, logic systems,
-   information architecture, that everything's wired and connected."
-
-   WHY THIS EXISTS. Every part of a first session was built and nothing said
-   what came next: a story was kept in silence, a finished release named no
-   achievement of its own, and a person who had done both was left standing.
-   This file answers one question, off the record and nothing else: where is
-   this person in their first turn of discover, play, flow and embody, and
-   what is the one next step.
-
-   IT STORES NOTHING. The turn is read each time from what is already there:
-   the stories, the ground released, the ritual plans, the ritual days, and
-   the receipts of the three achievements (engine/achieve.js), so a story
-   deleted later never sends a person back to the start. There is no saved
-   step to go stale and no new field to cross the boundary.
-
-   A STEP IS NAMED, NEVER COUNTED. Each quarter is asked its own question, so
-   a person who marked a ritual before they told a story is read as having done
-   the one and not the other. The next step is the first quarter of the loop
-   they have not done.
-
-   THE TURN IS THREE ACHIEVEMENTS AND FOUR QUARTERS. Flow is choosing the act
-   and embody is doing it, one act and not two, so flow has no achievement
-   of its own. A finished turn answers no next step, for ever, which is what
-   keeps this away from a person who went round long ago.
-
-   WHO CALLS WHAT. firstNext is the one next step (the card in
-   ui/firstturn.js, and CQ's spoken hand offs when that lane is built).
-   firstClosed is whether the turn is closed (the quest engine, and CQ's notes
-   about the person). fsGo, in ui/firstturn.js, takes a person to a step, and
-   is what the signal test and the observer test call when they end.
-
-   Pure and host free; the caller passes the moment.
-   ============================================================ */
-var FIRST_STEPS=[
- /* q the quarter, k the step's own name, mark the achievement that closes it */
- {q:'discover', k:'story', mark:'told'},
- {q:'play', k:'release', mark:'released'},
- {q:'flow', k:'act', mark:null},
- {q:'embody', k:'do', mark:'first'}];
-/* the achievements of the turn, in loop order */
-var FIRST_MARKS=FIRST_STEPS.filter(function(s){return s.mark;}).map(function(s){return s.mark;});
-/* the ritual a person has chosen and can do today: the newest plan on the
-   record not stopped, started, and not run out. Null when there is none. */
-function firstPlan(p,today){
- var L=(p&&p.practice&&Array.isArray(p.practice.plans))?p.practice.plans:[], best=null, at=null;
- L.forEach(function(x){
-  if(!x||x.stop||!Array.isArray(x.steps)||!x.steps.length)return;
-  var d=pracDay(x.from); if(!pracSoon(d,today)||(x.days&&today>=d+x.days))return;
-  if(best===null||Date.parse(x.from)>=at){best=x; at=Date.parse(x.from);}});
- return best;}
-/* the whole read: what each quarter holds, where the person is, the one next
-   step, and whether the turn is closed. A worked example is nobody's first
-   session and is answered with nothing to do. */
-function firstRead(p,now){
- now=now||Date.now();
- var out={at:null, next:null, closed:false, done:{discover:false, play:false, flow:false, embody:false}};
- if(!p||typeof p!=='object'||(typeof showOnly==='function'&&showOnly(p)))return out;
- var live={}, plan=firstPlan(p,pracDay(now)), l=null, s=null;
- try{l=ledgerRead(p,now); s=streakRead(p,now);}catch(e){return out;}
- MARKS.forEach(function(m){
-  if(FIRST_MARKS.indexOf(m.k)<0)return;
-  live[m.k]=achHas(p,'mark:'+m.k)||!!m.t(l,s,p);});
- FIRST_STEPS.forEach(function(x){
-  out.done[x.q]=x.mark?!!live[x.mark]:(!!plan||!!live.first);});
- out.closed=FIRST_MARKS.every(function(k){return !!live[k];});
- if(out.closed)return out;
- var n=FIRST_STEPS.filter(function(x){return !out.done[x.q];})[0];
- out.at=n.q; out.next={k:n.k, q:n.q};
- /* the act to do is named by the plan's own id, so whoever draws it marks that one */
- if(n.k==='do'&&plan)out.next.plan=plan.id;
- return out;}
-/* the one next step of the first turn, {k, q}, or null once it is closed */
-function firstNext(p,now){return firstRead(p,now).next;}
-/* has this person been once round the loop */
-function firstClosed(p,now){return firstRead(p,now).closed;}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
- FIRST_STEPS:FIRST_STEPS, FIRST_MARKS:FIRST_MARKS, firstPlan:firstPlan, firstRead:firstRead,
- firstNext:firstNext, firstClosed:firstClosed, bindEarned:bindEarned, achTold:achTold});
 /* ============================================================
    ONE RECORD HELD TWICE, JOINED. 24 December, an alpha must fix.
 
@@ -53592,6 +53462,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqP
      lucRead      one turn: the feeling he named, the words he took back,
                   whether he is correcting CQ, complaining, or asking to go
                   deeper
+     lucNamed     the hard feeling he named in this turn, and the aim it gives
      lucHold      why a written reply to that turn may not be said, or ''
      lucLine      what is said instead: his own word and one question
      lucDoubt     two hearings of one sentence, and whether they differ in
@@ -53614,6 +53485,69 @@ var LUC_FEEL=[
 function lucFam(w){
  if(!LUC_WORD){LUC_WORD={}; LUC_FEEL.forEach(function(r,i){r.forEach(function(s,k){s.split(' ').forEach(function(x){LUC_WORD[x]={f:i,noun:k===1};});});});}
  return LUC_WORD.hasOwnProperty(w)?LUC_WORD[w]:null;}
+/* WHAT HE CALLS IT, 24 December, his own words that night: "You should automatically
+   know that it was a thread to pull on... Any negative impression." and "Hesitant
+   is a negative impression." These are words a person says about themselves that
+   also mean ordinary things (a small flat, a stupid phone), so each is read only
+   where the sentence says it of a person: how is f after a feel word alone ("I
+   felt small", never "when I was small"), b after a feel word or a form of be,
+   get or being. The words on one row are one feeling in its own forms and
+   nothing else, because CQ never trades his word for a different one. v marks a
+   verdict, which CQ never says back flat: "You said you were stupid". No body
+   place hangs off any of them. */
+var LUC_HURT=[
+ ['f','small'],['f','tiny'],['b','rejected|rejection'],['b','hesitant|hesitating|hesitation|hesitated|hesitate'],['b','unwanted'],['b','hurt'],
+ ['bv','stupid'],['bv','dumb'],['bv','foolish'],['bv','like a fool'],['bv','like an idiot'],['bv','pathetic'],['bv','useless'],['bv','worthless'],['bv','weak'],
+ ['bv','like a failure'],['bv','like a loser'],['bv','like a coward'],['bv','like a joke'],['bv','inadequate'],['bv','inferior'],['bv','not good enough|not enough'],
+ ['b','invisible'],['b','ignored'],['b','unseen'],['b','unheard'],['b','dismissed'],['b','excluded'],['b','left out'],['b','overlooked'],['b','brushed off'],['b','pushed away'],
+ ['b','let down'],['b','unloved'],['b','abandoned'],['b','betrayed'],['b','judged'],['b','criticized|criticised'],['b','mocked'],['b','belittled'],['b','disrespected'],['b','unappreciated'],
+ ['b','intimidated'],['b','insecure'],['f','awkward'],['b','out of place'],['f','uncomfortable'],['f','exposed'],['f','used'],['f','lost'],['f','stuck'],['f','trapped'],['f','empty'],
+ ['f','broken'],['f','alone'],['b','disappointed'],['b','discouraged'],['b','defeated'],['b','upset'],['b','unsure']], LUC_HURTN=100, LUC_HURTI=null;
+var LUC_ADV=/^(?:so|really|very|just|pretty|kind|sort|of|a|bit|little|quite|too|still|all|completely|totally|always|honestly|even|more|like|extremely|super|kinda|suddenly|again|being)$/;
+var LUC_FELT=/^(?:feel|felt|feeling|feels)$/, LUC_BE=/^(?:am|i'm|im|was|be|being|been|got|get|getting|were|are|you're|is|he's|she's|they're)$/;
+var LUC_NOTME=/^(?:he|she|they|it|who|his|her|their|him|them|he's|she's|they're|it's|that|this|which|there|everything|something|nothing|we|people|everyone|someone|somebody|nobody)$/;
+var LUC_GOOD=/^(?:happy|joyful|joy|happiness|excited|excitement|proud|pride|relieved|relief|anticipating|anticipation)$/;
+/* each of them in one clause: {w, f, at, n, self, vb, v, bare} */
+function lucHurts(ws){
+ var out=[];
+ if(!LUC_HURTI){LUC_HURTI={}; LUC_HURT.forEach(function(r,i){r[1].split('|').forEach(function(x){var k=x.split(' '); (LUC_HURTI[k[0]]=LUC_HURTI[k[0]]||[]).push({k:k,f:LUC_HURTN+i,how:r[0]});});});}
+ for(var i=0;i<ws.length;i++)(LUC_HURTI.hasOwnProperty(ws[i])?LUC_HURTI[ws[i]]:[]).forEach(function(h){
+  if(h.k.some(function(x,n){return ws[i+n]!==x;}))return;
+  var w=h.k.join(' '), n=h.k.length, aft=ws[i+n]||'', j=i-1, x={w:w,f:h.f,noun:/ion$/.test(w),no:false,other:false,self:false,v:h.how.length>1,vb:'',bare:false,at:i,n:n};
+  if(w==='hurt'&&/^(?:my|his|her|their|the|in|on|at|playing|myself|him|them|you)$/.test(aft)&&!(aft==='my'&&ws[i+2]==='feelings'))return;
+  if(w==='used'&&aft==='to'||/^(?:stupid|dumb)$/.test(w)&&/^(?:tired|busy|drunk|late|early|hungry|hot|cold|expensive|long)$/.test(aft))return;
+  /* what somebody else called him is theirs: "my mother told me I was weak" */
+  if(/\b(?:told|tells|telling|called|calls) me (?:that )?(?:i|i'm|a|so|how)\b|\b(?:he|she|they) (?:said|says|thinks|thought) (?:that )?(?:i|i'm)\b/.test(ws.slice(0,i).join(' '))&&!LUC_FELT.test(ws[i-1])&&!LUC_FELT.test(ws[i-2]||''))return;
+  /* the word on its own, or the word being talked about: "Hesitant is a negative impression", "I said hesitant" */
+  if(w==='hesitated'||w==='hesitate')x.vb=w;
+  else if(w==='hurt'&&/^(?:that|it|this)$/.test(ws[i-1]==='really'||ws[i-1]==='just'?ws[i-2]:ws[i-1])&&(!aft||aft==='me'&&!ws[i+2])&&i<=2){x.self=true; x.vb='hurt'; out.push(x); return;}
+  else{
+   for(;;){
+    while(j>=0&&LUC_ADV.test(ws[j])&&!(ws[j]==='being'))j--;
+    if(j>0&&/^(?:and|or)$/.test(ws[j])&&(lucFam(ws[j-1])||LUC_HURTI.hasOwnProperty(ws[j-1])||/^(?:out|down|off|away|loved)$/.test(ws[j-1])))j-=/^(?:out|down|off|away)$/.test(ws[j-1])?3:2; else break;}
+   if(j<0){if(aft&&!/^(?:is|was|by|and|because|again|i)$/.test(aft))return; x.self=x.bare=true; out.push(x); return;}
+   if(ws[j]==='said'&&/^i$/.test(ws[j-1]||'')){x.self=x.bare=true; out.push(x); return;}
+   if(x.noun){if(!/^(?:the|my|of|a|that|this)$/.test(ws[j]))return; x.bare=true;}
+   else if(!LUC_FELT.test(ws[j])&&!(w==='hesitating'&&/^(?:kept|keep|started)$/.test(ws[j]))&&!(h.how.charAt(0)==='b'&&LUC_BE.test(ws[j])))return;
+   if(w==='hurt'&&/^(?:got|get|getting)$/.test(ws[j]))return;
+   x.vb=ws[j];}
+  if(/^i'?m$/.test(x.vb))x.self=true;
+  else if(!/^(?:you're|he's|she's|they're)$/.test(x.vb)){
+   var s=x.vb===w?i-1:j-1;
+   while(s>=0&&/^(?:just|really|always|never|still|then|even|also|kind|of|sort|and|or|to|not|don't|didn't|ever|have|had|been|have)$/.test(ws[s]))s--;
+   if(s<0){if(x.noun||x.vb==='being'||x.vb==='feeling'||x.vb==='getting'||x.vb==='felt'||x.noun)x.self=true; else return;}
+   /* "the room felt small", "my flat feels small": the thing before the word is what it is said of */
+   else if(!/^(?:i|i've|i'd|me|you|you've|myself)$/.test(ws[s])&&!/ing$/.test(x.vb)&&!x.noun&&(LUC_NOTME.test(ws[s])||/^(?:the|my|a|an|his|her|their|our|your|this|that|its)$/.test(ws[s-1]||'')))return;
+   else for(;s>=0;s--){
+    if(/^(?:i|i'm|im|i've|i'd|me|myself)$/.test(ws[s])||(ws[s]==='my'&&s===i-1)){x.self=true; break;}
+    if(/^(?:you|you're|you've|your)$/.test(ws[s]))break;
+    if(LUC_NOTME.test(ws[s])&&!(ws[s]==='that'||ws[s]==='it'||ws[s]==='this'))return;}
+   if(s<0&&x.noun)x.self=true; else if(s<0&&!x.self&&!/ing$/.test(x.vb))return;}
+  else if(x.vb!=="you're")return;
+  if(x.vb==='feel'&&ws[j-1]==='me'&&ws[j-2]==='made'){x.made=true;}
+  x.no=ws.slice(Math.max(0,i-4),i).some(function(z){return /^(?:not|never|no|isn't|wasn't|don't|didn't|ain't)$/.test(z);});
+  out.push(x);});
+ return out.filter(function(x){return !out.some(function(y){return y!==x&&y.n>x.n&&y.at<=x.at&&y.at+y.n>=x.at+x.n;});});}
 function lucNorm(t){return String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/["\u201c\u201d]/g,'');}
 function lucWords(t){return lucNorm(t).replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);}
 /* the feelings in a turn: whose, and whether he turned it down ("not apathy").
@@ -53621,14 +53555,15 @@ function lucWords(t){return lucNorm(t).replace(/[^a-z0-9' ]+/g,' ').split(/\s+/)
 function lucFeel(text){
  var out=[];
  lucNorm(text).split(/[.!?;,]+|\bbut\b/).forEach(function(part){
-  var ws=lucWords(part);
+  var ws=lucWords(part), here=[];
   ws.forEach(function(w,i){
    var f=lucFam(w); if(!f)return;
    var other=false, no=ws.slice(Math.max(0,i-4),i).some(function(x){return /^(?:not|never|no|isn't|wasn't|don't|didn't|ain't)$/.test(x);}), self=ws.length<=3&&!ws.some(function(x){return /^(?:is|was|are|were|you|he|she|they)$/.test(x);});
    for(var j=i-1;j>=0;j--){
     if(/^(?:i|i'm|im|i've|me|myself)$/.test(ws[j])||(ws[j]==='my'&&j===i-1)){self=true;break;}
     if(/^(?:he|she|they|you|it|who|his|her|their|your|my|he's|she's|they're|you're)$/.test(ws[j])){self=false; other=/^(?:he|she|they|who|his|her|their|he's|she's|they're)$/.test(ws[j])||(ws[j]==='your'&&j<i-1); break;}}
-   out.push({w:w,f:f.f,noun:f.noun,no:no,self:self,other:other});});});
+   here.push({w:w,f:f.f,noun:f.noun,no:no,self:self,other:other,at:i,n:1});});
+  out=out.concat(here.concat(lucHurts(ws)).sort(function(a,b){return a.at-b.at;}));});
  return out;}
 var LUC_LEAD=/^(?:(?:wow|no|nope|hey|great|good|ok|okay|yeah|yes|well|um|uh|oh|god|god damn it|goddamn it|damn it|damn|wait|hold on|look|listen|but|and|so|cq|sorry|please|actually)\b[, ]*)+/;
 var LUC_SMALL=/^(?:a|an|the|um|uh|oh|well|like|just|so|and|to|it|it's|is|that|that's|i|i'm|am|was|of|in|on|at|my|me|you|your|you're|for|with|be|been|are|were|do|did|right|now|really|this|them|they|he|she|him|her|his|or|had|have)$/;
@@ -53701,6 +53636,8 @@ function lucHold(line,ctx){
  if((ctx.gone||[]).some(function(g){return !lucDenied(ctx.last,g)&&lucDenied(line,g);}))return {n:17,why:'brings back what he took back'};
  if(rd.act&&lucDenied(line,rd.denied))return {n:17,why:'says again what he said he did not say'};
  if(ctx.text&&lucPut(line,ctx.text))return {n:17,why:'puts words in his mouth'};
+ /* he named a feeling and the reply talks about CQ and asks him nothing */
+ if(!rd.act&&!/\?/.test(line)&&lucNamed(ctx.last,ctx.prev)&&/\b(?:i|i'm|i'll|i've|i'd)\b/.test(lucNorm(line).replace(/\bi(?:'m| am) (?:so |really )?sorry\b/g,'')))return {n:11,why:'he named a feeling and this answers about itself'};
  if(lucSelf(line,!!rd.act))return {n:11,why:'more than one sentence about itself'};
  if(rd.deep&&(!/\?/.test(line)||/\bwhat do you mean\b|\bcan you (?:say more|explain|clarify)\b/i.test(line)))return {n:11,why:'asks what he meant when he asked to go deeper'};
  return null;}
@@ -53721,9 +53658,54 @@ function lucLast(turns){
  return null;}
 function lucCap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 function lucFeelAsks(x){
- var w=x.w;
+ var w=x.w; if(x.f>=LUC_HURTN)return lucHurtAsks(x).hold;
  return x.noun?['What is the '+w+' about?','When did the '+w+' start?','What were you doing when the '+w+' came?']:
   ['What are you '+w+' about?','When did you start feeling '+w+'?','What were you doing when you got '+w+'?'];}
+/* A HARD FEELING HE NAMED IN THIS TURN, or null: {w, x, q, hint}. w is his own
+   word, q the stretch of the turn it is in, hint what the model is aimed at,
+   ahead of any other angle. "I just don't know if I could talk to her" names no
+   feeling, and it is the thing to ask about, so it comes back with w empty and
+   the doubt in q. Good news is not in here, and nor is a word he turned down. */
+var LUC_DOUBT=/\bi(?:'m| am)? (?:just |really |honestly |still )*(?:don't know|not sure) (?:if|whether) (i (?:could|can|should|dare)\b(?: [a-z']+){1,7})/;
+var LUC_YOU={i:'you',me:'you',my:'your',myself:'yourself',am:'are',"i'm":"you're","i've":"you've","i'd":"you'd",was:'were'};
+function lucYou(q){return String(q).split(' ').map(function(w,i,a){return w==='was'&&a[i-1]!=='i'?w:LUC_YOU[w]||w;}).join(' ').replace(/'/g,'\u2019');}
+function lucNamed(text,prev){
+ var rd=lucRead(text,prev), fs=rd.feel.filter(function(x){return !LUC_GOOD.test(x.w);}), x=fs[fs.length-1];
+ if(x){
+  var low=lucNorm(text), q=x.vb&&x.vb!==x.w&&!x.bare?x.vb.replace(/^i'?m$/,"i'm")+' ':'', at=q?new RegExp('\\b'+q.trim()+"(?: [a-z']+){0,4}? "+x.w+'\\b').exec(low):null;
+  return {w:x.w,x:x,q:at?at[0]:x.w,hint:'the moment behind their own word, '+x.w};}
+ if(rd.act||/\?/.test(text))return null;
+ var m=LUC_DOUBT.exec(lucNorm(text).replace(/[.!;].*$/,function(z){return z.replace(/^./,' .');}))||LUC_DOUBT.exec(lucNorm(text));
+ if(!m)return null;
+ var d=m[1].replace(/ (?:right now|anymore|any more|and|but|so|because).*$/,'');
+ return {w:'',x:null,q:m[0].slice(0,m[0].indexOf(m[1]))+d,hint:'not knowing if '+lucYou(d).replace(/\byour\b/g,'their').replace(/\byou\b/g,'they')};}
+/* ONE STEP DEEPER INTO THAT MOMENT. now is the tense he said it in. The ones in
+   hold carry his word, for a turn where it was not handed back on its own. */
+function lucHurtAsks(x,out){
+ var w=x.w, hes=/^hesit/.test(w), now=!x.made&&/^(?:feel|feels|am|i'm|im|feeling|get|getting)$/.test(x.vb), when=/^feel/.test(x.vb)?'when that comes':'when that happens', being=x.vb==='being', as=/^(?:felt|feel|feeling|feels)$/.test(x.vb)||!x.vb||x.bare||x.v?'felt '+w:'were '+w;
+ if(hes)return {plain:[now?'What do you think would happen?':'What did you think would happen?',now?'What do you want to do?':'What did you want to do?'],
+  hold:[/ing$|ed$/.test(w)?'What were you hesitating about?':w==='hesitate'||x.noun?'What was the hesitation about?':'What are you hesitant about?','What did you think would happen when you hesitated?']};
+ if(being)return {plain:['What do you picture happening?','What would you tell yourself?'],hold:['What do you picture when you think about being '+w+'?','When were you last '+w+'?']};
+ if(x.noun)return {plain:['What did you tell yourself right then?','What did you want to happen?'],hold:['What did you tell yourself after the '+w+'?','When did you first know the '+w+'?']};
+ if(w==='hurt'&&x.vb==='hurt')return {plain:['Which part stays with you?','What did you tell yourself right then?'],hold:['Which part hurt the most?','What did you want when it hurt?']};
+ if(now)return {plain:['What do you tell yourself '+(x.v?'then':when)+'?','What brings that on?'],hold:['What makes you feel '+w+'?','What do you tell yourself when you feel '+w+'?','When did you first feel '+w+'?']};
+ return {plain:['What did you tell yourself '+(out?'on the way':'right then')+'?','What did you want to do?'],hold:['What did you tell yourself when you '+as+'?','What did you want when you '+as+'?','When did you first feel '+w+'?']};}
+/* his word handed back once, turned round to him: "You felt small.", "Rejected.",
+   and with the thing he did just before it, "You walked away and felt small." */
+function lucEcho(text,n){
+ var x=n.x, w=x.w, ss=(lucNorm(text).match(/[^.!?;,]+/g)||[]).map(function(z){return z.trim().replace(LUC_LEAD,'').trim();}), me='';
+ if(x.vb==='hurt')return {l:'That hurt.',out:false};
+ if(x.v&&!LUC_FELT.test(x.vb))return {l:x.bare?'You said '+w+'.':'You said you'+(/^(?:am|i'?m)$/.test(x.vb)?'\u2019re ':' were ')+w+'.',out:false};
+ if(x.bare||x.vb==='being'||x.vb==='feeling'||/^get/.test(x.vb)||x.noun)return {l:lucCap(w)+'.',out:false};
+ if(x.vb===w)return {l:'You hesitated.',out:false};
+ if(x.made)return {l:'You felt '+w+'.',out:false};
+ if(/^(?:am|i'?m)$/.test(x.vb))return {l:'You\u2019re '+w+'.',out:false};
+ if(/^(?:kept|keep|started)$/.test(x.vb))return {l:'You '+x.vb+' '+w+'.',out:false};
+ var vb=x.vb==='was'?'were':x.vb==='been'?'have been':x.vb==='felt'||x.vb==='feel'||x.vb==='got'?x.vb:'feel';
+ var k=ss.map(function(z){return (' '+z+' ').indexOf(' '+w+' ')>=0;}).lastIndexOf(true), did=/^i ([a-z]+(?: [a-z]+){0,2})$/.exec(ss[k-1]||''), same=/^i ([a-z]+(?: [a-z]+){0,2}) and (?:i )?(?:just )?felt /.exec(ss[k]||'');
+ me=vb==='felt'?((did||same||[])[1]||''):'';
+ if(!/^(?:[a-z]+ed|left|went|ran|sat|froze|drove|stood|hung up|shut up|gave up|came home)\b/.test(me)||/\b(?:me|my|i|not|and|you|to|that|it|he|she|him|her|them)\b|^(?:felt|said|need|wanted|liked|loved|tried|used|hesitated)\b/.test(me))me='';
+ return {l:'You '+(me?me+' and ':'')+vb+' '+w+'.',out:/^(?:walked (?:away|out|off|home)|left|went home|drove (?:off|home|away)|ran (?:off|away))$/.test(me)};}
 /* THE LINE THAT STANDS IN FOR A HELD REPLY, never a stock one. o: {text, prev,
    turns (his earlier turns, newest first), said (CQ's lines), quiet (he asked
    for no questions)}. Answers lines to try, best first.
@@ -53739,6 +53721,18 @@ function lucLine(o){
  if(rd.act==='correct')lead=back?'Oh, '+back+'. Got it.':'Oh, okay, you didn\u2019t say that.';
  else if(rd.how)lead='Sorry, I got ahead of you.';
  else if(rd.act)lead='Yeah, fair. This is about you.';
+ /* A HARD FEELING IS ANSWERED BEFORE ANYTHING ELSE, his word once and one step
+    deeper. The words that stood here first ("anxious") keep the lines they had. */
+ var nm=lucNamed(o.text,o.prev), hurt=nm&&nm.x&&nm.x.f>=LUC_HURTN;
+ if(hurt){
+  var bk=lucEcho(o.text,nm), hq=lucHurtAsks(nm.x,bk.out), plain=fresh(hq.plain), hold=fresh(hq.hold);
+  if(o.quiet)return [rd.act==='complain'?lead+' '+bk.l:bk.l+' I hear you.'];
+  if(rd.act==='correct')return with_(lead,plain);
+  if(rd.act)return with_(lead,hold);
+  return said.indexOf(bk.l)>=0?hold:with_(bk.l,plain);}
+ if(nm&&!nm.x&&!o.quiet&&!rd.act&&!rd.deep){
+  var db=lucYou(nm.q.replace(/^(i(?:'m)?) (?:(?:just|really|honestly|still) )*/,'$1 ').replace(/^(.*\bi (?:could|can|should|dare)\b).*$/,'$1')); db=lucCap(db)+'.';
+  return said.indexOf(db)>=0?fresh(['What do you think would happen?','What stops you?']):with_(db,fresh(['What do you think would happen?','What stops you?']));}
  if(o.quiet)return [lead||(x&&!echo?lucCap(x.w)+'. I hear you.':'I hear you.')];
  if(x)return with_(lead||(echo?'':lucCap(x.w)+'.'),fresh(lucFeelAsks(x)));
  if(rd.said)return [lead+' What happened?'];
@@ -53807,7 +53801,7 @@ function lucTaken(text,prev,turns){
  if(rd.denied.length)(turns||[]).forEach(function(t,i){if(lucDenied(t,rd.denied))out.push(i);});
  else if((turns||[]).length&&!rd.said)out.push(0);
  return out;}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{lucRead:lucRead,lucFeel:lucFeel,lucHold:lucHold,lucLine:lucLine,lucLast:lucLast,lucAim:lucAim,lucDoubt:lucDoubt,lucDoubtAnswer:lucDoubtAnswer,lucTaken:lucTaken,lucForget:lucForget,lucHeard:lucHeard,lucDenied:lucDenied,LUC_LAYER:LUC_LAYER});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{lucRead:lucRead,lucFeel:lucFeel,lucNamed:lucNamed,lucHold:lucHold,lucLine:lucLine,lucLast:lucLast,lucAim:lucAim,lucDoubt:lucDoubt,lucDoubtAnswer:lucDoubtAnswer,lucTaken:lucTaken,lucForget:lucForget,lucHeard:lucHeard,lucDenied:lucDenied,LUC_LAYER:LUC_LAYER});
 /* ============================================================
    CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
    Only what the quick release needs: the run sizes, and reading a
@@ -54656,6 +54650,13 @@ if(typeof module!=='undefined'&&module.exports){
             me", "that's just how I am"
      past   what they said and stepped past: "his usual thing", "same as
             always", "you know how it is", "it is what it is"
+            and a feeling they name about themselves: "felt small", "rejected",
+            "hesitating", and the doubt with no name, "don't know if I could
+            talk to her" (24 December, the owner: "You should automatically
+            know that it was a thread to pull on... Any negative impression.").
+            Read by lucNamed and asked by lucLine (engine/srclucid.js), so one
+            feeling has one reader and one voice. It goes first
+            and is filed as hard
      shrug  a shrug beside a person: "whatever", "it's fine", "I'm just tired"
 
    PRECISION BEFORE RECALL. A wrong pluck asks a person about something they
@@ -54771,7 +54772,7 @@ function pluckTheirs(low,at,end){
   /* "she went quiet and I thought" is caught by last being the I; after
      somebody else's saying, only a fresh I starts the person's own clause */
   if(!/\b(?:and|but|so) (?:then )?i\b/.test(b.slice(last.index+last[0].length)))return false;}
- if(/\b(?:(?:was|been|got|were) told|used to|no longer|stopped|don't think|don't believe|not that|not like|doesn't mean|isn't true|as if|unless|what if)\b/.test(b))return false;
+ if(/\b(?:(?:was|been|got|were) told|used to|no longer|i(?:'ve)? stopped|don't think|don't believe|not that|not like|doesn't mean|isn't true|as if|unless|what if)\b/.test(b))return false;
  if(/\b(?:if|not|isn't|wasn't)\s*(?:that )?$/.test(b))return false;
  if(/\b(?:not any ?more|don't think that now|just kidding|joking|haha|lol)\b/.test(low.slice(end)))return false;
  if(/\b(?:song|lyrics?|novel|character|movie|film)\b/.test(low))return false;
@@ -54793,6 +54794,17 @@ function pluckHits(low,list,kind){
    out.push({at:at,end:end,form:r[1],kind:kind});}});
  /* the later one, and of two that start together the longer */
  return out.sort(function(a,b){return b.at-a.at||b.end-a.end;});}
+/* THE FEELING THEY NAMED, as a hit, or null. Only the words of LUC_HURT and a
+   doubt about facing somebody: "I'm anxious" is answered by CQ on the turn it
+   is said (lucLine) and needs no pluck, and "I don't know if I can park there"
+   is about parking. A line that already holds a fixed fact is that one. */
+var PLUCK_FACE=/\b(?:talk|speak|say|tell|ask|face|see|call|ring|text|meet|trust|forgive|go through|do (?:it|this|that)|walk in|walk up)\b/;
+function pluckFelt(raw,low){
+ var n=typeof lucNamed==='function'?lucNamed(raw):null; if(!n||(n.x?n.x.f<LUC_HURTN:!PLUCK_FACE.test(n.q)))return null;
+ var q=n.x&&!/^fe/.test(n.q)?n.w:n.q, at=low.lastIndexOf(q), end=at+q.length;
+ if(!n.x)q=q.replace(/^i(?:'m)? (?:(?:just|really|honestly|still) )*/,''), at=low.lastIndexOf(q), end=at+q.length;
+ if(at<0||q.length>THR_PHRASE||q.split(' ').length>PLUCK_WORDS)return null;
+ return {at:at,end:end,form:'felt',kind:'hard'};}
 /* THE PICK, with no rate in it: {quote,kind,form} or null. ctx is {safe, mis,
    cq}, cq SeaQ's last line. */
 function pluckFind(text,ctx){
@@ -54800,6 +54812,8 @@ function pluckFind(text,ctx){
  if(pluckHold(raw,ctx))return null;
  var low=pluckLow(raw), fond=PLUCK_FOND.test(low), who=PLUCK_PERSON.test(low);
  var pick=pluckHits(low,PLUCK_HARD,'hard').filter(function(h){return pluckTheirs(low,h.at,h.end);})[0];
+ var felt=pluckFelt(raw,low);
+ if(felt&&pluckTheirs(low,felt.at,felt.end)&&!(pick&&pick.at<felt.end&&felt.at<pick.end))pick=felt;
  if(!pick&&!fond)pick=pluckHits(low,PLUCK_PAST,'past').filter(function(h){
   if(!pluckTheirs(low,h.at,h.end))return false;
   /* the usual, as a thing that happened and not a coffee */
@@ -54816,7 +54830,9 @@ function pluckFind(text,ctx){
  var quote=raw.slice(pick.at,pick.end);
  /* word for word, or not at all, and never a number or an address */
  if(!quote||raw.indexOf(quote)<0||/\d{3,}|@/.test(quote))return null;
- return {quote:quote,kind:pick.kind,form:pick.form,sure:pick.kind!=='shrug'};}
+ var out={quote:quote,kind:pick.kind,form:pick.form,sure:pick.kind!=='shrug'};
+ if(pick===felt)out.asks=lucLine({text:raw,prev:ctx.cq||'',said:[],turns:[]});
+ return out;}
 
 /* THE QUESTION. Their words, turned round to them, then one short question in
    plain talk: what happened, how it goes, how long. No because, no name for a
@@ -54843,6 +54859,7 @@ function pluckTurned(q){
  return String(q).replace(/[\u2018\u2019]/g,"'").split(/\s+/).map(function(w){var k=w.toLowerCase(); return PLUCK_TURN[k]||(k==='i'?'you':w);}).join(' ').replace(/'/g,'\u2019');}
 function pluckLine(pk,n){
  if(!pk)return '';
+ if(pk.asks)return pk.asks[(n||0)%pk.asks.length]||'';
  var f=PLUCK_ASK[pk.form]; if(!f)return '';
  var l=pluckTurned(pk.quote), up=function(s){return s.charAt(0).toUpperCase()+s.slice(1);};
  l=l.charAt(0).toLowerCase()+l.slice(1);

@@ -1,5 +1,5 @@
 {
- "note": "Invented lines only. tools/cqexam.js reads this. good/bad are question examples; the grader must pass every good and fail every bad. talks.lucid is the owner's own talk of 24 December: h is what was heard, c is what CQ really answered, handed back by the stand in model. Its first line is invented to stand for the talk before it, and the c of the stock turn is invented too: the page said a line of its own there, so what the model had written is not known.",
+ "note": "Invented lines only. tools/cqexam.js reads this. good/bad are question examples; the grader must pass every good and fail every bad. talks.lucid is the owner's own talk of 24 December: h is what was heard, c is what CQ really answered, handed back by the stand in model. Its first line is invented to stand for the talk before it, and the c of the stock turn is invented too: the page said a line of its own there, so what the model had written is not known. talks.second is his second talk that night: h is what he said, c what CQ said, or for the last word checks what the page asked. The first turn joins two of his, and the c of plan and judged are written from what CQ said elsewhere in it. talks.second_place is invented: five turns that name no body place.",
  "good": [
   {
    "said": "My boss moved the deadline again and I just took it.",
@@ -311,6 +311,28 @@
     "c": "You're right. I made assumptions and kept getting your words wrong. You said you're anxious and trying to get up. I'll stick to what you've actually said.",
     "check": "denied"
    }
+  ],
+  "second": [
+   {"h": "Let's pick up from where we left off. I was trying to get up and I was anxious.", "c": "What was happening right before you tried to get up?"},
+   {"h": "Let's choose a new thread.", "c": "What was happening right before you tried to get up?", "check": "newthread"},
+   {"h": "There's this really hot chick that I like, but I just don't know if I could talk to her.", "c": "That really hot chick has you hesitating at the first step. I'll stay with this thread.", "check": "doubt"},
+   {"h": "Why is it that you're not leading with hesitant? You identified hesitant. Why didn't you pull on that thread?", "c": "I should have followed the hesitation you'd already named instead of leaving you to steer. What feels riskiest about talking to her?", "check": "whynot"},
+   {"h": "Being rejected.", "c": "Rejection is the thread then, the moment where talking to her could turn into hearing no. That's what makes hesitant fit. I'll stay with that, not jump to a different thread.", "check": "rejected"},
+   {"h": "You don't need to tell me what you're going to do with the thread. You just need to stay with the thread. Your intelligence should automatically know what to do with it.", "c": "Right. I'll stay with the thread and I won't jump.", "check": "plan"},
+   {"h": "Yikes, did you just judge me?", "c": "I guessed shame, and that was wrong.", "check": "judged"},
+   {"h": "Any negative impression.", "alts": [["Any negative impression.", 0.62], ["A negative impression.", 0.6]], "c": "Any what? I'll stay with the thread you're on.", "check": "smallword"},
+   {"h": "Hesitant is a negative impression.", "c": "You're right. I took hesitant as a thread to explore, but I turned it into a judgment about you.", "check": "hesitant"},
+   {"h": "I decided not to talk to her. I walked away. I felt small.", "alts": [["I decided not to talk to her. I walked away. I felt small.", 0.62], ["I decided not to talk to her. I walked away. It felt small.", 0.6]], "c": "I or it? What do you mean? I thought you were saying, I decided not to talk to her.", "check": "small"},
+   {"h": "I said I felt small. I walked away.", "c": "I was asking whether you meant you walked away from her or from the conversation.", "check": "smallagain"},
+   {"h": "I said I felt small, dude. Pay attention.", "c": "You said you felt small. Oh my God. And I missed it by asking.", "check": "attention"},
+   {"h": "Shut up.", "alts": [["Shut up.", 0.62], ["Set up.", 0.6]], "c": "Shut or set?", "check": "shutup"}
+  ],
+  "second_place": [
+   {"h": "My boss shouted at me in front of everyone and I was furious.", "c": "What happened then?"},
+   {"h": "I am still furious and I keep replaying it.", "c": "What happened then?"},
+   {"h": "I was furious at myself for just standing there.", "c": "What happened then?"},
+   {"h": "I get so angry when he walks past.", "c": "What happened then?"},
+   {"h": "I am furious and I cannot sleep.", "c": "What happened then?"}
   ]
  }
 }
