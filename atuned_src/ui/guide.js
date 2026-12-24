@@ -656,7 +656,7 @@ function guideCss(){
 (function(){
  if(typeof document==='undefined'||typeof addEventListener!=='function')return;
  addEventListener('keydown',function(e){ if(e.key==='Escape'&&GD.open){guideShut(); e.stopPropagation();} },true);
- addEventListener('resize',function(){ if(GD.open)gdPlace(); });
+ atuResize(function(){ if(GD.open)gdPlace(); });
  addEventListener('scroll',function(){ if(GD.open)gdPlace(null); },true);
  document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('#guide'))return;

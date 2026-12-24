@@ -700,7 +700,7 @@ function secGo(sec){
   if(typeof sfx==='function')sfx('tap');
   setTab(TAB.QUICK);
   var q=$('qpg-text'); if(q&&q.offsetParent)q.focus();});
- addEventListener('resize',secAlign);
+ atuResize(secAlign);
  sb.addEventListener('transitionend',function(e){if(e.propertyName==='max-width')secAlign();});
  var fold=$('tabnames'); if(fold)fold.addEventListener('change',secAlign);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(secAlign);
@@ -1002,7 +1002,7 @@ function fitGrid(el){
 function fitGrids(){
  document.querySelectorAll('.g6,.gdom').forEach(fitGrid);}
 (function(){
- addEventListener('resize',fitGrids);
+ atuResize(fitGrids);
  /* measured after layout and not during it, the same way paintTabEdge learned
     to. Called straight after the buttons are appended it reads the grid at a
     width the rail has not settled on yet. */
@@ -1675,7 +1675,7 @@ function paintTabEdge(){
 (function(){
  var t=document.getElementById('tabbar');
  if(t)t.addEventListener('scroll',paintTabEdge);
- addEventListener('resize',paintTabEdge);
+ atuResize(paintTabEdge);
  /* measured after layout, not during it. Called straight after the tabs are
     appended it read the strip at its unconstrained width and reported there
     was nothing past the edge on a window where Summary was off it. */

@@ -237,7 +237,9 @@ function hubRunEnd(o){
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
  /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
- if(rc&&run.thr&&o.ph==='complete')thrClose(run.pid,run.thr,Date.now(),!showOnly());
+ if(rc&&run.thr&&o.ph==='complete'){thrClose(run.pid,run.thr,Date.now(),!showOnly());
+  /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
+  if(SRC_THR.held&&SRC_THR.held.item.id===run.thr.id)SRC_THR.held=null;}
  if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
  hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
@@ -615,7 +617,8 @@ function hubWant(name,sent){
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
  HUB.ask=String(v==null?'':v);
- try{return hubTake(v);}finally{HUB.ask=''; HUB.did=undefined;}}
+ /* a reply still being written is for the turn before this one, 24 December */
+ try{var took=hubTake(v); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
 function hubTake(v){
  var armed=HUB.armed; HUB.armed=null;
  /* A STORY BEING TOLD. Only its end is a request. A person who says nothing
@@ -684,7 +687,7 @@ function hubTake(v){
    every time. */
 /* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
    the person asked, and an honest nothing when there is none. Reads only. */
-function hubThread(){return thrWhere(CURP.id,Date.now()).line;}
+function hubThread(){var h=SRC_THR.held; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
 function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Say more for the rest.';}
 /* SHOW ME AROUND opens the first arrival's card again (ui/firstrun.js), from
    any page: the Story page is where its symbols are, so it goes there first.
@@ -718,6 +721,8 @@ cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,
  setnum:function(){return 'I can not set a number by voice. Your answers in the Intake set it. Nothing has changed.';},
  remind:function(){return 'I can not set a reminder from here. Nothing is set.';},help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
 cqPlug({id:'ritual',read:{ritual:hubRitual}});
+/* it says nothing: the words go on to the model as his turn, with the aim set */
+cqPlug({id:'deeper',read:{deeper:function(){SRC_DEEP=srcDeepAim(); return '';}}});
 cqPlug({id:'receipts',read:{releases:hubReleases,follow:hubFollow}});
 cqPlug({id:'wisdom',read:{know:function(topic){
  var k=hubKnow(topic); return typeof k==='string'?k:{say:'From the wisdom school. '+k.card,kind:'define'};}}});

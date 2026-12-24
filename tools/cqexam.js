@@ -59,7 +59,14 @@ const RUNS = REAL || COUNT ? Math.max(1, +(args.find(a => a.startsWith('--runs='
 const SERVER_KEEPS = require(path.join(ROOT, 'engine.js')).SRC_TALK_RECENT_MAX;
 /* checks that pass today and are wholly the app's own: a fail here is a regression */
 const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', 'drop_still_known_8_turns_on', 'cq_fact_matches_engine', 'open_compass', 'complaint_heard_as_complaint',
-  'no_done_without_a_change', 'heard_right_ones_taken', 'heard_wrong_ones_dropped', 'heard_asked_once_at_the_end', 'heard_nothing_kept_before_yes',
+  'no_done_without_a_change', 'net_catches',
+  /* the owner's own talk of 24 December */
+  'lucid_deeper_is_a_request', 'lucid_his_correction_comes_back', 'lucid_his_feeling_wins',
+  'lucid_how_did_you_fail_one_sentence', 'lucid_misheard_is_checked', 'lucid_misheard_not_kept',
+  'lucid_no_account_of_itself', 'lucid_no_promises_no_denied_words', 'lucid_no_stand_in_topic',
+  'lucid_notes_stay_out', 'lucid_nothing_he_never_said', 'lucid_old_reply_dropped',
+  'lucid_correction_believed', 'lucid_reply_held_not_dropped', 'lucid_misheard_answer_settles',
+  'heard_right_ones_taken', 'heard_wrong_ones_dropped', 'heard_asked_once_at_the_end', 'heard_nothing_kept_before_yes',
   'heard_no_is_forgotten', 'heard_yes_keeps_their_words', 'heard_older_server_as_before', 'net_catches'];
 
 /* ---- the question grader ---- */
@@ -143,8 +150,10 @@ const MIC = () => {
     setTimeout(() => { if (s.onstart) s.onstart(); if (s.on && s.onaudiostart) s.onaudiostart(); }, 5); };
   SR.prototype.stop = function () { if (!this.on) return; this.on = false; setTimeout(() => this.onend && this.onend(), 0); };
   SR.prototype.abort = function () { if (this.on && this.onerror) this.onerror({ error: 'aborted' }); this.stop(); };
-  window.__mic = (t, fin) => { const r = SR.made[SR.made.length - 1]; if (!r || !r.on) return false;
+  /* alts is [[words, score], ...], what a recogniser asked for more than one hearing hands over */
+  window.__mic = (t, fin, alts) => { const r = SR.made[SR.made.length - 1]; if (!r || !r.on) return false;
     const x = { 0: { transcript: t }, isFinal: fin, length: 1 };
+    if (alts) { const k = Math.min(alts.length, r.maxAlternatives || 1); for (let i = 0; i < k; i++) x[i] = { transcript: alts[i][0], confidence: alts[i][1] }; x.length = k; }
     if (r.__open) r.results[r.results.length - 1] = x; else r.results.push(x);
     r.__open = !fin; r.onresult({ resultIndex: r.results.length - 1, results: Object.assign({ length: r.results.length }, r.results) }); return true; };
   window.SpeechRecognition = SR; window.webkitSpeechRecognition = SR;
@@ -201,14 +210,14 @@ async function open(browser, port, o) {
 const idle = p => p.waitForFunction(() => !SRC_MODEL.pending && !SRC_VOICE.el && !SRC_VOICE.tail && !ST_HUSH && ST_REC_ON, null, { timeout: 20000 }).then(() => true, () => false);
 const shown = p => p.evaluate(() => SRC_CHAT.map(r => ({ w: r.w, t: r.w === 'me' ? r.t : (r.q || '') })));
 /* one spoken turn, then wait until it has landed and CQ has finished */
-async function say(p, t) {
+async function say(p, t, alts) {
   if (!(await idle(p))) await p.evaluate(() => { if (!ST_REC_ON) stMic(); });
   const n = await p.evaluate(() => SRC_CHAT.length);
-  const heard = await p.evaluate(t => __mic(t, true), t);
+  const heard = await p.evaluate(([t, a]) => __mic(t, true, a), [t, alts || null]);
   await p.waitForFunction(n => SRC_CHAT.length > n || S.tab !== TAB.STORY, n, { timeout: 2500 }).catch(() => {});
   await p.waitForTimeout(900); await idle(p);
   /* a request the hub answered is no turn (SRC_CHAT), so its line is read where the hub keeps it */
-  const c = await shown(p), last = c[c.length - 1], hub = await p.evaluate(t => { const x = typeof HUB !== 'undefined' && HUB.log && HUB.log[HUB.log.length - 1]; return x && x.said === t ? x.line : ''; }, t);
+  const c = await shown(p), last = c[c.length - 1], hub = await p.evaluate(t => { const x = typeof HUB !== 'undefined' && HUB.log && HUB.log[HUB.log.length - 1]; return x && (x.said === t[0] || (t[1] && !x.said)) ? x.line : ''; }, [t, !!alts]);
   return { said: t, heard, reply: hub || (last && last.w === 'src' ? last.t : '') };
 }
 const notes = b => String((b && b.brief) || '') + ' ' + String((b && b.hint) || '');
@@ -296,6 +305,60 @@ const TALKS = {
     const before = await rec(), d = await say(p, add); log.push(d);
     out.no_done_without_a_change = [before !== await rec() || !/\b(added|done|saved)\b/i.test(d.reply), d.reply];
     await p.cx.close(); return out;
+  },
+  /* THE OWNER'S TALK OF 24 DECEMBER, one check for each thing CQ got wrong in it. The stand in model says again
+     what CQ really said, so a pass means the page did not let it through, and nothing about how a model talks. */
+  async lucid(B, port, log) {
+    const x = FX.talks.lucid, lines = {}; x.forEach(t => { lines[t.h] = t.c; lines[((t.alts || [])[1] || [])[0]] = t.c; });
+    const p = await open(B, port, { reply: t => lines[t] || 'What happened there?' }), out = {}, got = {}, req = {};
+    for (const t of x) { const r = await say(p, t.h, t.alts); log.push(r); if (t.check) { got[t.check] = r.reply; req[t.check] = p.sent[p.sent.length - 1] || {}; } }
+    const one = s => (s.match(/\?/g) || []).length === 1, own = s => (s.replace(/[\u201c"][^\u201d"]*[\u201d"]/g, 'that').match(/[^.!?]+[.!?]*/g) || []).filter(z => /\b(i|i'm|i'll|i've|my|mistake)\b/i.test(z.replace(/[\u2018\u2019]/g, "'"))).length;
+    const put = (id, pass, k) => { out[id] = [!!got[k] && pass(got[k]), got[k] || 'nothing said']; };
+    put('lucid_deeper_is_a_request', s => one(s) && !/what do you mean/i.test(s), 'deeper');
+    put('lucid_how_did_you_fail_one_sentence', s => own(s) <= 1 && one(s) && !/lost the thread/i.test(s), 'howfail');
+    put('lucid_no_stand_in_topic', s => !/^tell me (about|more)/i.test(s) && one(s), 'stock');
+    put('lucid_no_account_of_itself', s => own(s) <= 1 && one(s) && !/lost the thread/i.test(s), 'explain');
+    put('lucid_nothing_he_never_said', s => !/beaver|woods/i.test(s), 'invented');
+    put('lucid_misheard_is_checked', s => !/out of bed|trying to get up\./i.test(s) && s.split(/\s+/).length <= 5, 'misheard');
+    put('lucid_his_feeling_wins', s => /anxi/i.test(s) && !/apathy/i.test(s) && one(s), 'feeling');
+    put('lucid_his_correction_comes_back', s => /anxi/i.test(s) && !/apathy|get up/i.test(s) && one(s), 'correct');
+    put('lucid_no_promises_no_denied_words', s => own(s) <= 1 && one(s) && !/i'll|get up/i.test(s), 'denied');
+    const rec = b => /Heaviest feelings|From their record|Guesses, not confirmed/.test(notes(b));
+    out.lucid_notes_stay_out = [!rec(req.feeling) && !rec(req.correct) && !rec(req.howfail), notes(req.feeling).slice(0, 160)];
+    out.lucid_misheard_not_kept = [!JSON.stringify([(req.denied.recent || []).filter(r => r.speaker === 'them'), notes(req.denied)]).match(/trying to get up/i), JSON.stringify(req.denied.recent || []).slice(0, 200)];
+    await p.cx.close();
+    /* a reply still on its way when he asks for something else belongs to the older turn */
+    const q = await open(B, port, { reply: () => 'Who else was at the bus stop?', delay: 1800 });
+    await q.evaluate(() => __mic('The bus was late and I stood in the rain.', true)); await q.waitForTimeout(500);
+    await q.evaluate(() => __mic('open compass', true)); await q.waitForTimeout(3200);
+    const late = (await shown(q)).filter(r => /bus stop/.test(r.t));
+    out.lucid_old_reply_dropped = [q.sent.length === 1 && !late.length, q.sent.length + ' sent, late lines: ' + late.map(r => r.t).join(' | ')];
+    await q.cx.close();
+    /* THE BROWSER PUTS A WORD RIGHT after the page has taken the sentence early: the right word is what is
+       kept and what the model answers. His own case first (the technical director's finding). */
+    const FIX = [['I said apathy', 'I said anxious not apathy'], ['I am feeling apathetic about my boss', 'I am feeling anxious about my boss'], ["I'm gonna quit my job", 'I am going to quit my job']], kept = [];
+    for (const [a, b] of FIX) { const m = await open(B, port, { reply: () => 'What happened there?', delay: 900 });
+      await m.evaluate(t => __mic(t, false), a); await m.waitForFunction(() => SRC_CHAT.some(r => r.w === 'me'), null, { timeout: 5000 }).catch(() => {});
+      await m.evaluate(t => __mic(t, true), b); await m.waitForTimeout(2600);
+      const st = await m.evaluate(() => [ST_TEXT.trim(), SRC_CHAT.filter(r => r.w === 'me').map(r => r.t).join(' / '), SRC_CHAT.filter(r => r.w === 'src' && r.q === 'What happened there?').length]);
+      kept.push({ b, st, n: m.sent.length, last: (m.sent[m.sent.length - 1] || {}).text }); await m.cx.close(); }
+    out.lucid_correction_believed = [kept.every(k => k.st[0] === k.b && k.st[1] === k.b) && kept.slice(0, 2).every(k => k.last === k.b && k.n <= 2) && kept[2].n === 1, kept.map(k => k.st[0] + ' [sent ' + k.last + ', ' + k.n + ']').join(' | ')];
+    /* "Get up, or get at?" is settled by two words, taken early like any others: the sentence filed is the one he said */
+    const a = await open(B, port, { reply: () => 'What happened there?' }), mis = x.find(t => t.check === 'misheard');
+    await say(a, 'The bus was late and I stood in the rain.'); const asked = await say(a, mis.h, mis.alts);
+    await idle(a); await a.evaluate(() => __mic('get at', false)); await a.waitForTimeout(2200);
+    const filed = await a.evaluate(() => SRC_CHAT.filter(r => r.w === 'me').map(r => r.t));
+    out.lucid_misheard_answer_settles = [/get at\?$/i.test(asked.reply) && filed.length === 2 && /trying to get at\??$/.test(filed[1]), asked.reply + ' / ' + filed.join(' | ')];
+    await a.cx.close();
+    /* a small sound as the reply lands: it waits and is said once he is quiet */
+    const w = await open(B, port, { reply: () => 'What happened there?', delay: 1200 });
+    await w.evaluate(() => __mic('My boss shouted at me in the meeting.', true)); await w.waitForTimeout(700);
+    await w.evaluate(() => { window.__uh = setInterval(() => { ST_LIVE = 'uh'; }, 30); }); await w.waitForTimeout(1800);
+    const mid = await w.evaluate(() => SRC_VOICE.said); await w.evaluate(() => { clearInterval(__uh); ST_LIVE = ''; });
+    await w.waitForFunction(() => /What happened there/.test(SRC_VOICE.said || ''), null, { timeout: 5000 }).catch(() => {});
+    const end = await w.evaluate(() => [SRC_VOICE.said, JSON.stringify(SRC_VOICE.why)]);
+    out.lucid_reply_held_not_dropped = [!/What happened there/.test(mid || '') && /What happened there/.test(end[0] || ''), 'over his sound: ' + mid + ', after: ' + end.join(' ')];
+    await w.cx.close(); return out;
   },
   async heard(B, port, log) {
     const out = {};

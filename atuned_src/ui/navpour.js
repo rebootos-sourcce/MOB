@@ -268,12 +268,12 @@ var NavPour=(function(){
  function init(){
   if(!build())return;
   if(MQ.addEventListener)MQ.addEventListener('change',activate);
-  addEventListener('resize',relayout);
+  atuResize(relayout);
   /* THE RING IS FOR THE KEYBOARD. A press never shows it, however the focus got there */
   addEventListener('keydown',function(e){if(e.key==='Tab'||e.key.indexOf('Arrow')===0||e.key==='Enter'||e.key===' ')top.classList.add('navkbd');},true);
   addEventListener('pointerdown',function(){top.classList.remove('navkbd');},true);
   /* the row is measured, so whatever moves it (a longer name in the pill, a late font) lays it out again */
-  if(window.ResizeObserver){var ro=new ResizeObserver(function(){if(!anim)relayout();});ro.observe(sbar);ro.observe(bar);}
+  if(window.ResizeObserver){var ro=new ResizeObserver(function(){if(!anim)atuFrame(relayout);});ro.observe(sbar);ro.observe(bar);}
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
   activate();}
  init();

@@ -1689,6 +1689,7 @@ function render(){
 /* ---- the loop ---- */
 let last=0;
 function loop(ts){
+ atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
  if(!REDUCED)S.t+=(last?Math.min(.05,(ts-last)/1e3):0);
  last=ts; 
  /* the bars' own motion runs here and nowhere else: nothing is written when

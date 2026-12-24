@@ -217,6 +217,28 @@ g('LAST MONTH · an older list loads and no row is lost, 24 December');
   ok(held, 'a no the browser refuses to keep says so and changes nothing: ' + JSON.stringify(d));
 }
 
+g('ROW · how it was said, the role, its story, 24 December');
+{
+  const iso = '2026-12-24T09:00:00.000Z';
+  bind();
+  const a = rec('a', [{ p: 'the boss thing', id: 'tr1', k: 'who', w: 'boss' }], T0);
+  let r0 = E.thrLive('a', T0)[0];
+  ok(a.ok && r0.k === 'who' && r0.w === 'boss' && r0.s === undefined, 'how and who are kept, and no story until there is one: ' + JSON.stringify(r0));
+  rec('a', [{ p: 'the husband thing', id: 'tr1', k: 'did', w: 'husband' }], T0 + 1000); r0 = E.thrLive('a', T0 + 1000)[0];
+  ok(r0.k === 'who' && r0.w === 'boss', 'a later turn of the same story does not change how it opened');
+  const st = typeof E.thrStory === 'function' ? E.thrStory('a', ['tr1'], iso) : {}; r0 = E.thrLive('a', T0 + 2000)[0];
+  ok(st.ok && st.rows === 1 && r0.s === iso, 'its entry is named once that is kept: ' + JSON.stringify(st));
+  bind();
+  const b = rec('a', [{ p: 'his usual thing', id: 'tr2', k: 'past', w: 'Marisol', s: 'yesterday' }], T0); r0 = E.thrLive('a', T0)[0];
+  ok(b.ok && JSON.stringify(b.left) === '["w","s"]' && r0.w === undefined && r0.s === undefined && r0.k === 'past', 'a name is refused as a role, a word as a date, each by name, and the thread is kept: ' + JSON.stringify(b));
+  const c = rec('a', [{ p: 'the exam thing', id: 'tr3', k: 'sad' }], T0 + 1); 
+  ok(JSON.stringify(c.left) === '["k"]' && E.thrLive('a', T0 + 1)[0].k === undefined, 'a guessed feeling is not a way of saying it');
+  const d = rec('a', [{ p: 'the move', id: 'tr4', k: 'did', score: 7, feeling: 'fear', released: true }], T0 + 2);
+  ok(d.ok && ['score', 'feeling', 'released'].every(x => !(x in E.thrLive('a', T0 + 2)[0])), 'a score, a feeling and a released mark are never written');
+  bind(); const x = typeof E.thrStory === 'function' ? E.thrStory('ex', ['tr1'], iso, false) : { ok: true };
+  ok(x.ok === false && !Object.keys(mem).length, 'a worked example writes no story');
+}
+
 g('ANSWER · what a yes and a no are');
 ['yes', 'Yes.', 'yeah', 'sure', 'okay', 'yes please', 'let us', 'go on', 'yep', 'please'].forEach(t => ok(E.thrAnswer(t) === 'yes', '"' + t + '" is a yes'));
 ['no', 'No.', 'nope', 'not now', 'not today', 'no thanks', 'nah', 'later', 'maybe later'].forEach(t => ok(E.thrAnswer(t) === 'no', '"' + t + '" is a no'));
@@ -330,6 +352,7 @@ ok(w && w.line === 'We were on the boss thing. Start there whenever you like.', 
 bind();
 const w0 = E.thrWhere('a', T0);
 ok(w0 && w0.line === 'Nothing is open right now.', 'and says so when there is nothing: ' + JSON.stringify(w0));
+ok(E.thrWhere('a', T0, 'the boss thing').line === w.line, 'what the talk is on now comes first, before it is written');
 rec('a', [row('the funeral', 'moment', true)], T0);
 ok(E.thrWhere('a', T0 + 1000).line.indexOf('the funeral') >= 0, 'a person who asks is told even a loss thread, they raised it');
 
