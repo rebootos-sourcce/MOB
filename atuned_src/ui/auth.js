@@ -715,6 +715,56 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
     function(){ return {ok:res.ok, status:res.status, body:null}; }); },
    function(){ return {ok:false, status:0, body:null}; })
   .then(end,function(){ end({ok:false, status:0, body:null}); });});}
+/* THE CORE JOURNEY, COUNTED, 24 December (docs/KPI-REGISTER.md). One request
+   carries one word off a fixed list and nothing beside it: no sign in, no
+   first visit code, no device code. The server adds one to that word's total
+   for the day (reboot-os src/acts.js). The Privacy page says so.
+
+   ONCE PER BROWSER PER DAY, and the mark that holds it is kept here and never
+   sent, because the server has no name for a browser to check it by. a is
+   what this browser has counted today and w is what is waiting. A send that
+   fails stays in w and goes with the next one, so a step taken offline is
+   counted late and not lost. It says nothing on screen either way: nobody
+   asked for it, so its failure is not theirs to read.
+
+   ONLY THE REAL SITE. The gates open this app from a file and from localhost,
+   and the first visit's count was 6,965 openings by machines before anybody
+   looked (authFunnelStart above). The owner's own use is not a user's, so a
+   browser that has opened the owner account is marked and never counts again. */
+var ACT_KEY='source.counted', ACT_OUT={};
+function authActs(list){ setTimeout(function(){ try{ authActSend(list||[]); }catch(e){} },0); }
+function authActSend(list){
+ if(AUTH_API===AUTH_API_LIVE&&location.hostname!=='atuned.world')return;
+ if(!STORE_BOUND)return;
+ var today=new Date().toISOString().slice(0,10);
+ var read=function(){ var m=null; try{ m=JSON.parse(STORE.get(ACT_KEY)||'null'); }catch(e){}
+  m=m&&typeof m==='object'?m:{};
+  return {own:m.own===1?1:0, d:today, a:m.d===today&&Array.isArray(m.a)?m.a:[],
+   w:Array.isArray(m.w)?m.w.filter(function(k){return k==='day'||PG_STEPS.indexOf(k)>=0;}):[]}; };
+ var keep=function(m){ STORE.set(ACT_KEY,JSON.stringify(m)); };
+ var m=read();
+ if(planOwnerOn())m={own:1,d:today,a:[],w:[]};
+ list.forEach(function(k){ if(!m.own&&m.a.indexOf(k)<0&&m.w.indexOf(k)<0)m.w.push(k); });
+ /* written before anything leaves: a browser that cannot keep the mark would
+    count the same step on every save */
+ keep(m);
+ m.w.forEach(function(k){
+  if(ACT_OUT[k])return;
+  ACT_OUT[k]=1;
+  authCall('POST','/v1/act',{act:k}).then(function(r){
+   delete ACT_OUT[k];
+   /* a refusal is final and an outage is not */
+   if(!r.ok&&!(r.status>=400&&r.status<500))return;
+   var n=read(); n.w=n.w.filter(function(x){return x!==k;});
+   if(n.a.indexOf(k)<0)n.a.push(k);
+   try{ keep(n); }catch(e){} }); });}
+/* A DAY IS COUNTED ON A PRESS AND NOT ON AN OPENING, because a crawler opens
+   the page and only a person presses something on it. */
+var ACT_DAY=0;
+function authActWatch(){
+ var on=function(e){ var d=Math.floor(Date.now()/864e5);
+  if(!e.isTrusted||d===ACT_DAY)return; ACT_DAY=d; authActs(['day']); };
+ ['pointerdown','keydown'].forEach(function(t){ document.addEventListener(t,on,{capture:true,passive:true}); });}
 /* WHERE FEEDBACK GOES, 3 October. This posted to the reboot-os Worker's
    /v1/feedback, which is a second deploy in a second repository and a cross
    origin request. It goes to functions/feedback.js now, a Cloudflare Pages Function

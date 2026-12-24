@@ -13,7 +13,7 @@
     {"name": "CQ in a live talk", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Put the fixes live, then you talk to it again", "who": "team", "items": [
       {"n": "The voice you picked on ElevenLabs", "s": "done", "p": "You heard it live on 22 December"},
       {"n": "Replies come from a model, not fixed lines", "s": "done", "p": "430a45e35, the live server says replies are on"},
-      {"n": "Hears you right, speech to text by ElevenLabs", "s": "doing", "p": "Server half live in 3e0edfb8, app half being built"},
+      {"n": "Hears you right, speech to text by ElevenLabs", "s": "try", "p": "Server 3e0edfb8 and the app half are in, tested with a stand in voice. No real voice has been through it"},
       {"n": "Takes a correction in one breath", "s": "doing", "p": "From your live talk on 24 December"},
       {"n": "Never talks about itself", "s": "doing", "p": "From your live talk on 24 December"},
       {"n": "Never puts words in your mouth", "s": "doing", "p": "From your live talk on 24 December"},

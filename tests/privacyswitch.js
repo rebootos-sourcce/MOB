@@ -111,7 +111,10 @@ ok(/ElevenLabs/.test(plain(R('funnel/dist/terms.html'))), 'the terms list Eleven
 ok(/sound of your voice goes through our server to ElevenLabs, which turns it into text\. We do not keep it\./.test(acc) && /'acears'/.test(acc), 'the in-app What is sent group says it, with the switch on the same page');
 
 g('THE STAMPS AND THE VOICE');
-ok(/Last changed 24 December 2026/.test(plain(R('funnel/privacy.html'))) || !client, 'the privacy page carries the date of its last change');
+/* the pause's day or later: the page said something new on 24 December (the core journey count) and
+   its stamp moved with it, so the day is read as a day and an older stamp still fails */
+const stamp = Date.parse((/Last changed (\d{1,2} [A-Z][a-z]+ \d{4})/.exec(plain(R('funnel/privacy.html'))) || [])[1] + ' UTC');
+ok(stamp >= Date.parse('20 December 2026 UTC') || !client, 'the privacy page carries the date of the pause or a later change');
 ok(!/[\u2014\u2013]/.test(R('funnel/privacy.html').replace(/<[^>]*>/g, '')), 'no em or en dash in the privacy page text');
 ok(!/Source AI/.test(plain(R('funnel/privacy.html'))) || !client, 'the shown name on the page is SeaQ');
 
