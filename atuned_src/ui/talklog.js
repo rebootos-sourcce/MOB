@@ -258,7 +258,7 @@ function talkLogHtml(){
  if(!talkLogMay())return '';
  var on=talkLogOn();
  return '<div class="sh-sec" id="tlog"><div class="pm-eye">'+unp('talk log','Talk log')+'</div><div class="tt-row">'+TLOG_BTN.map(function(b){
-  var sw=b.k==='keep', nm=sw?b.nm+(on?', on':', off'):b.nm;
+  var sw=b.k==='keep', nm=sw?(on?'Keeping':'Not keeping'):b.nm;
   return '<button type="button" class="btn" data-tlog="'+b.k+'"'+(sw?' aria-pressed="'+on+'"':'')+unpAttr(b.nm.toLowerCase(),null,nm)+'>'
    +'<svg viewBox="0 0 24 24" aria-hidden="true">'+b.ic+(sw&&on?'<path d="M8.6 12.2l2.4 2.4 4.4-4.8"/>':'')+'</svg><span>'+esc(nm)+'</span></button>';}).join('')+'</div></div>';}
 function talkLogWire(c){

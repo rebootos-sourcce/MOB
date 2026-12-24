@@ -162,7 +162,7 @@ const L20 = 'I decided not to talk to her. I walked away. I felt small.', W20 = 
     g('8 · the controls');
     await p.evaluate(() => { stMic(); srcVoiceStop(); ttOpen(); }); await p.waitForTimeout(500);
     const b = await p.evaluate(() => [...document.querySelectorAll('#tlog [data-tlog]')].map(x => x.innerText.trim() + '|' + (x.getAttribute('aria-pressed') || '')));
-    ok(b.join() === 'Keep talks, on|true,Save last talk|,Clear talks|', 'three buttons: ' + b.join(' '));
+    ok(b.join() === 'Keeping|true,Save last talk|,Clear talks|', 'three buttons: ' + b.join(' '));
     const mean = await p.evaluate(() => ['talk log', 'keep talks', 'save last talk', 'clear talks'].map(x => !!unpackOf(x)));
     ok(mean.every(Boolean), 'each with a meaning on hover and tap: ' + mean.join());
     const quietAt = p.asked.length, [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click('[data-tlog="save"]')]);
@@ -175,7 +175,7 @@ const L20 = 'I decided not to talk to her. I walked away. I felt small.', W20 = 
     await p.click('[data-tlog="clear"]');
     ok(await p.evaluate(() => localStorage.getItem(TLOG_KEY) === null && talkLogLast() === null), 'Clear talks removes them');
     await p.click('[data-tlog="keep"]');
-    ok(await p.evaluate(() => !talkLogOn() && devGet('talklog') === false), 'Keep talks turns it off, and the choice is kept');
+    ok(await p.evaluate(() => !talkLogOn() && devGet('talklog') === false), 'the first button turns it off, and the choice is kept');
     ok(p.asked.length === quietAt, 'and none of it asked the network for anything: ' + (p.asked.length - quietAt));
     ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
@@ -215,7 +215,7 @@ const L20 = 'I decided not to talk to her. I walked away. I felt small.', W20 = 
     const off = await z.evaluate(() => { ttOpen(); return { chat: SRC_CHAT.filter(r => r.w === 'me').length, key: localStorage.getItem(TLOG_KEY), cur: TLOG.cur, ui: !!document.getElementById('tlog'), tt: document.querySelectorAll('[data-tt]').length }; });
     ok(off.chat === 1 && off.key === null && off.cur === null, 'a whole spoken turn writes nothing, in the store or in memory: ' + JSON.stringify(off));
     ok(!off.ui && off.tt === 3, 'and the Talk test sheet is as it was');
-    const own = await z.evaluate(() => { planOwnerSet(true); ttOpen(); const a = document.getElementById('tlog'), s = !!a && /Keep talks, off/.test(a.innerText); const was = talkLogOn(); document.querySelector('[data-tlog="keep"]').click(); const now = talkLogOn(); planOwnerSet(false); ttOpen(); return [s, was, now, !!document.getElementById('tlog')]; });
+    const own = await z.evaluate(() => { planOwnerSet(true); ttOpen(); const a = document.getElementById('tlog'), s = !!a && /Not keeping/.test(a.innerText); const was = talkLogOn(); document.querySelector('[data-tlog="keep"]').click(); const now = talkLogOn(); planOwnerSet(false); ttOpen(); return [s, was, now, !!document.getElementById('tlog')]; });
     ok(own.join() === 'true,false,true,true', 'the owner\'s route draws the switch, off until he presses it, and it stays with him after: ' + own.join());
     const ad = await z.evaluate(() => { devSet('talklog', null); TLOG.on = null; const none = talkLogMay(); const skip = DEV_SKIP; history.replaceState(null, '', location.pathname + '?talklog=1'); DEV_SKIP = false; const r = [none, talkLogMay(), talkLogOn()]; DEV_SKIP = skip; return r; });
     ok(ad.join() === 'false,true,false', 'the address with talklog=1 draws the switch and does not press it: ' + ad.join());
