@@ -40985,6 +40985,13 @@ function srcGuessCut(line,brief,said){
  ((brief&&brief.parts)||[]).forEach(function(x){if(x.g==='guess')x.w.forEach(function(w){if(sure.indexOf(fold(w))<0)ws.push(fold(w));});});
  return (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).map(function(x){return x.trim();}).filter(function(x){
   return x&&(/\?$/.test(x)||!ws.some(function(w){return fold(x).indexOf(w)>=0;}));}).join(' ');}
+/* the guesses a reply asked about, by their own words, longest first. Pure. */
+function srcGuessAsked(line,brief){
+ var fold=function(t){return ' '+String(t==null?'':t).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim()+' ';};
+ var qs=(String(line==null?'':line).match(/[^.!?]+\?/g)||[]).map(fold), out=[];
+ ((brief&&brief.parts)||[]).forEach(function(x){if(x.g==='guess')x.w.forEach(function(w){
+  if(out.indexOf(w)<0&&qs.some(function(q){return q.indexOf(fold(w))>=0;}))out.push(w);});});
+ return out;}
 /* A NUMBER OR A DAY THE REPLY SAYS MUST BE IN THE BRIEF OR IN THE PERSON'S OWN
    WORDS, 22 December. A model told a person's CQ and last release will round,
    guess a weekday or invent a count; "You let go of shame on Tuesday" is true
@@ -41174,7 +41181,7 @@ function srcModelAct(o){
 /* the longest window a v2 call carries, mirrored against the server's own
    TALK_RECENT_MAX (reboot-os src/talk.js) so a longer window is trimmed on
    the device rather than refused by the server after it was already built */
-var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1', SRC_TALK_CLAIMS_REVISION='conversation-claims-1';
+var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1', SRC_TALK_CLAIMS_REVISION='conversation-claims-1', SRC_TALK_WANTS_REVISION='talk-wants-1';
 /* one SRC_CHAT row, reduced and already redacted. 'me' row (a person's own
    turn, storyui.js's own naming) becomes speaker 'them': from the model's
    side, the person speaking is always "they". A 'src' row (Source AI's own
@@ -52310,6 +52317,14 @@ if(typeof module!=='undefined'&&module.exports){
    is said when it is turned down. A step a page does not have is left out.
    A read or a move changes no record.
 
+   THE SECOND WAY IN, 24 December (CQ design D2). A turn no words fit goes to
+   the reply model, which may name one ask in wants. net is the plain name it
+   is given, or a function answering a list of {name, arg, offer} when one ask
+   opens many things. An ask with no net can not be reached that way, and
+   delete has none on purpose: it takes the person's own words. offer is the
+   one short question asked before anything that moves, opens or writes, and
+   every job has one. A read with no offer is answered at once.
+
    THE ORDER IS THE ORDER THE CARDS WERE FIRST PLUGGED, and it is load
    bearing (engine/hubintent.js says why). A card may be plugged in two
    halves, its words in the engine and its hands in ui/, and the second half
@@ -52339,13 +52354,24 @@ function cqAsk(name){
 function cqJob(name){
  for(var id in CQ_PLUGS)if(CQ_PLUGS[id].job[name])return CQ_PLUGS[id].job[name];
  return null;}
+/* what the model may name, as {name, intent, arg, offer}. A job with no offer
+   is left out, so one that forgot its question can never be reached. */
+var CQ_NET_MAX=48;   /* the server keeps this many (TALK_ABILITIES_MAX, reboot-os talk.js) */
+function cqNets(){
+ var out=[];
+ for(var id in CQ_PLUGS)CQ_PLUGS[id].asks.forEach(function(a){
+  if(!a.net||a.name==='del')return;
+  (typeof a.net==='function'?a.net():[{name:a.net}]).forEach(function(x){
+   var o={name:x.name,intent:a.name,arg:x.arg||'',offer:x.offer||a.offer||''};
+   if((a.kind!=='job'||o.offer)&&/^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$/.test(o.name))out.push(o);});});
+ return out.slice(0,CQ_NET_MAX);}
 /* RUN WHAT MATCHED: a read answers, a job names the thing and asks. It never
    reaches run: only the yes to that question does (hubAnswer, ui/hub.js). */
 function cqRun(it){
  var a=cqAsk(it.intent), j=a&&a.card.job[it.intent], f=a&&(a.ask.kind==='job'?j&&j.preview:a.card.read[it.intent]);
  var r=f?f(it.arg,it):'';
  return r&&typeof r==='object'?r:{say:r||''};}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPlug:cqPlug,cqCard:cqCard,cqAsk:cqAsk});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPlug:cqPlug,cqCard:cqCard,cqAsk:cqAsk,cqNets:cqNets});
 /* ============================================================
    CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
    Only what the quick release needs: the three run sizes, and reading a
@@ -52442,13 +52468,13 @@ function hubNorm(text){
    release is staged runs it. Ready, I am ready and a bare okay are yeses here
    and only here, because a release is waiting on them. */
 var HUB_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|ready|i am ready|i'm ready|im ready|go|begin|start|go ahead|do it|start it|begin it|go on)(?: (?:please|now|begin|start|go|do it|ready))?$/;
-var HUB_NO=/^(?:no|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
+var HUB_NO=/^(?:no|no thanks|no thank you|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
 var HUB_QR1=/^(?:(?:do|run|start|begin|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?quick release\b\s*(.*)$/;
 var HUB_QR2=/^(?:do|run|start|begin|open|make|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;
 var HUB_QR_NOT=/^(?:is|was|isn't|doesn't|does|did|won't|keeps|has|had|didn't|never|always|broke|broken)\b/;
 var HUB_AVATAR=/^(?:how is|how are|what is|tell me about|check on|check in on|update me on|give me an update on|where is|status of)\s+my avatar(?:\s+(?:doing|going|today|now|right now|at))*$/;
 var HUB_HEAVY=[
- /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top)(?:\s+(?:thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
+ /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top|main)(?:\s+(?:thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
  /^(?:what is|which is)\s+(?:weighing|sitting|pressing|heaviest)(?:\s+(?:on me|in me|on|for me))?(?:\s+(?:the )?(?:most|heaviest|hardest))?(?:\s+(?:right now|now|today))?$/,
  /^(?:what is|which is)\s+(?:carrying|holding)\s+the\s+most(?:\s+charge)?(?:\s+(?:right now|now|today|in me))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:most|heaviest)\s+(?:charged|loaded|weight|load)(?:\s+(?:thing|one|pattern|address))?$/];
@@ -52567,6 +52593,16 @@ var HUB_ARCH=[HUB_FIG('archetypes?'),/^(?:which|what) archetypes? am i$/];
 var HUB_POINTS=[HUB_FIG('points'),/^how many points (?:do i have|have i got|have i earned|have i)(?: (?:now|today|so far))*$/];
 var HUB_DID=[/^(?:what have i|what did i) (?:achieved?|earned?)(?: (?:so far|lately|today|this week))*$/,/^(?:what are|tell me|list|read me) my (?:achievements|badges)(?: so far)?$/];
 var HUB_DOING=/^how am i (?:doing|going|getting on)(?: (?:right now|now|today|so far|lately|this week))*$/;
+/* WHAT THE EXAM STILL MISSED, 24 December. The sun sign, the chosen stack and
+   the daily summary's own lines, each read off the page that draws it, and two
+   things CQ can not do, said plainly instead of left to a model that might say
+   it did. Anchored whole, as every one above is. */
+var HUB_SUN=[HUB_FIG('(?:sun|star|zodiac) sign'),/^(?:what|which) (?:(?:sun|star|zodiac) )?sign am i$/];
+var HUB_WHO=[/^who am i$/,HUB_FIG('stack')];
+var HUB_MORNING=[/^(?:read|give|tell|show)(?: me)? my (?:morning|(?:morning|daily) summary)(?: (?:now|today|please))?$/,/^what is my (?:morning|daily) summary$/];
+/* only the app's own numbers: "put my kids to bed at 8" is an evening */
+var HUB_SETNUM=/^(?:set|put|change|move|turn) my (?:c ?q|d ?q|coherence|shadow weight|score|anger|shame|guilt|fear|grief|apathy|desire|pride|craving|sadness|anxiety|[a-z]+ law|law of [a-z]+) (?:down |up |back )?(?:to|at) (?:a )?(?:\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten)$/;
+var HUB_REMIND=/^(?:remind me|set (?:me )?(?:a|an) (?:reminder|alarm)|set my alarm)(?: to [a-z' ]+?)? (?:(?:(?:at|in|for|on|every) )?(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|noon|midnight|an hour|half an hour|day|night|the morning|the evening|(?:sun|mon|tues|wednes|thurs|fri|satur)day|tomorrow|tonight|am|pm|o'clock|minutes?|hours?|morning|evening)(?: |$))+$/;
 /* EVERY PAGE BY THE NAME ON ITS DOOR, 24 December (CQ design T9). The names
    are read off TABDEF and TABEXTRA (engine/core.js), so a page added there
    opens by name with nothing written here. HUB_PAGE_TOO is only what people
@@ -52578,6 +52614,11 @@ var HUB_PAGE=/^(open|show me|pull up|bring up|switch to|jump to|let me see|can i
 function hubPageOf(name){
  var n=HUB_PAGE_TOO[name]||name;
  return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return T.nm.toLowerCase()===n;})[0]||null;}
+/* the same pages for the reply model to name (engine/cqplug.js). A closed page
+   and one whose name is an ordinary word are left out, and the page is asked about first: a guess never moves anyone */
+function hubPageNets(){
+ return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return !T.held&&T.k!==TAB.STORY&&!HUB_PAGE_PLAIN.test(T.nm.toLowerCase());}).map(function(T){
+  return {name:'open-'+T.nm.toLowerCase().replace(/[^a-z0-9]+/g,'-'),arg:T.nm.toLowerCase(),offer:'Open '+T.nm+'?'};});}
 function hubAskPage(t,raw){
  var m=HUB_SHOW.exec(t); if(m)return {arg:HUB_SURFACE[m[1]]||''};
  m=HUB_PAGE.exec(t); var T=m&&hubPageOf(m[2]); if(!T)return null;
@@ -52617,30 +52658,36 @@ function hubAskAff(t){
  if(HUB_AFF_NOT.test(th))return false;
  return {arg:th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim()};}
 cqPlug({id:'delete',asks:[{name:'del',kind:'job',words:function(t,raw){var d=hubDel(t,raw); return d&&{arg:d.arg};}}]});
-cqPlug({id:'release',asks:[{name:'audio',kind:'job',words:hubAskAudio},{name:'qr',kind:'job',words:hubAskQr}]});
+cqPlug({id:'release',asks:[{name:'audio',kind:'job',net:'audiobook',offer:'Want an audiobook release?',words:hubAskAudio},
+ {name:'qr',kind:'job',net:'quick-release',offer:'Want a quick release?',words:hubAskQr}]});
 cqPlug({id:'avatar',asks:[
- {name:'challenges',kind:'read',also:true,words:[HUB_CHALS]},
+ {name:'challenges',kind:'read',net:'avatar-challenges',also:true,words:[HUB_CHALS]},
  {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
- {name:'avatar',kind:'read',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
-cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',also:true,words:HUB_CHANGED},
- {name:'cq',kind:'read',also:true,words:HUB_CQ},{name:'dq',kind:'read',also:true,words:HUB_DQ},
- {name:'laws',kind:'read',also:true,words:HUB_LAWS},{name:'doing',kind:'read',also:true,words:[HUB_DOING]}]});
+ {name:'avatar',kind:'read',net:'avatar-status',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
+cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',net:'heaviest-pattern',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',net:'what-changed',also:true,words:HUB_CHANGED},
+ {name:'cq',kind:'read',net:'cq-score',also:true,words:HUB_CQ},{name:'dq',kind:'read',net:'dq-score',also:true,words:HUB_DQ},
+ {name:'laws',kind:'read',net:'lowest-laws',also:true,words:HUB_LAWS},{name:'doing',kind:'read',net:'progress-so-far',also:true,words:[HUB_DOING]},
+ {name:'morning',kind:'read',net:'daily-summary',words:HUB_MORNING}]});
 cqPlug({id:'pages',asks:[
- {name:'show',kind:'read',words:hubAskPage},
+ {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
  {name:'back',kind:'read',words:[HUB_BACK]}]});
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
- {name:'help',kind:'read',words:[HUB_HELP]},{name:'tour',kind:'read',words:HUB_TOUR},{name:'thread',kind:'read',words:HUB_THREAD}]});
-cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',words:HUB_RITUAL}]});
-cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',also:true,words:HUB_REL}]});
-cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',words:function(t){
+ {name:'help',kind:'read',net:'what-cq-can-do',words:[HUB_HELP]},{name:'tour',kind:'read',net:'app-tour',offer:'Want the tour?',words:HUB_TOUR},
+ {name:'thread',kind:'read',net:'where-we-left-off',words:HUB_THREAD},
+ {name:'setnum',kind:'read',words:[HUB_SETNUM]},{name:'remind',kind:'read',words:[HUB_REMIND]}]});
+cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',net:'todays-ritual',words:HUB_RITUAL}]});
+cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',net:'past-releases',also:true,words:HUB_REL}]});
+cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',net:'wisdom-card',words:function(t){
  var m=hubFirst(HUB_KNOW,t); return m&&{arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}}]});
-cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
+cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',net:'new-affirmation',offer:'Want a new affirmation?',words:hubAskAff}]});
 /* the first ask only opens the listening; the job is keeping it once they stop */
-cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY},{name:'keep',kind:'job',words:hubAskKeep}]});
-cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',also:true,words:HUB_ARCH}]});
-cqPlug({id:'progress',asks:[{name:'points',kind:'read',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',also:true,words:HUB_DID}]});
+cqPlug({id:'story',asks:[{name:'story',kind:'read',net:'tell-a-story',offer:'Want to tell me a story?',words:HUB_STORY},
+ {name:'keep',kind:'job',net:'keep-this-talk',offer:'Want to keep this talk?',words:hubAskKeep}]});
+cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',net:'archetypes',also:true,words:HUB_ARCH},
+ {name:'sun',kind:'read',net:'sun-sign',words:HUB_SUN},{name:'stack',kind:'read',net:'chosen-stack',words:HUB_WHO}]});
+cqPlug({id:'progress',asks:[{name:'points',kind:'read',net:'points',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',net:'achievements-earned',also:true,words:HUB_DID}]});
 /* ctx is {staged, story, helped, counting, deleting, gone, running, offered}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
@@ -53115,254 +53162,6 @@ function thrWhere(pid,now){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
-/* ============================================================
-   THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
-   ocean of questions. So the threads is really about plucking on something
-   that it hears in someone's register, negative register, and going, 'Hey,
-   well, what is that? Let's follow this.' In an inquisitive way." And, 19
-   December: "We don't hammer a person with threads."
-
-   Reads one turn and answers with at most one phrase out of it, letter for
-   letter, and the one question asked about it. Rules, no score. Three kinds,
-   in this order:
-
-     hard   what a person says against themselves or as fixed fact:
-            "nothing I do counts", "I always mess it up", "nobody listens to
-            me", "that's just how I am"
-     past   what they said and stepped past: "his usual thing", "same as
-            always", "you know how it is", "it is what it is"
-     shrug  a shrug beside a person: "whatever", "it's fine", "I'm just tired"
-
-   PRECISION BEFORE RECALL. A wrong pluck asks a person about something they
-   did not mean, in their own voice; a missed one costs nothing, because the
-   turn goes to the reply model exactly as before. So every pattern is closed:
-   what follows the phrase must be on a short list (PLUCK_AFTER) or the phrase
-   is left alone, and "nobody cares if", "I never say no to" and "I'm used to
-   it being quiet" are not read. What this cannot see: a hard line in words no
-   list here holds, sarcasm, and whose voice a line is in when the turn does
-   not say.
-
-   NOTHING IS KEPT WHEN IT IS ASKED. pluckStep hands back kept only on the
-   turn that answers, and the page gives that to thrRecord. The state is page
-   memory, made here and held by the caller. Pure. No browser.
-   tests/pluck.js holds all of it on tests/fixtures/pluckexam.json.
-   ============================================================ */
-var PLUCK_EVERY=4, PLUCK_FROM=3, PLUCK_FOLLOW=3, PLUCK_WORDS=9;
-/* what may stand straight after a phrase: the end, a mark, or one of these */
-var PLUCK_AFTER=/^(?:\s*$|\s*[.,;:!\u2014\u2026]|\s+(?:and|but|so|because|cause|cos|then|like|when|or|anyway|again|lately|now|these days|at all|in that|in this|in there|in the|at work|at home|here|there|with (?:him|her|them)|honestly|really|you know|i|i'm|he|he's|she|she's|they|they're|we|it's|my|whatever|though|even|either|too|today|tonight|right)\b)/;
-var PLUCK_SELF="(?:useless|worthless|pathetic|stupid|an idiot|a failure|a mess|a joke|a fraud|the problem|unlovable|a disappointment|a let ?down|not enough|not (?:good|smart|clever|strong|pretty) enough(?: for (?:(?:that|this) [a-z]+|that|this|him|her|them|it|anyone|people))?)";
-var PLUCK_WHO='(?:him|her|them|me|you|anyone|people|my [a-z]+)';
-/* [pattern, form, open]. open lets the phrase run on to the end of its clause,
-   up to PLUCK_WORDS words, for the few that need what comes after them */
-var PLUCK_HARD=[
- [/\bnothing i(?:'ve)? (?:ever )?(?:do|did|done|say|said|try|make) (?:ever )?(?:counts?|matters?|works?|helps?|sticks?|(?:is|was)(?: ever)? (?:good )?enough|goes right|gets noticed|makes a difference|changes anything)\b/,'since'],
- [/\bnothing (?:good )?ever (?:works out|goes right|goes my way|happens)(?: (?:for|to) me)?\b/,'last'],
- [/\b(?:things like that|good things|nice things|things) (?:never work out for|never happen to|don't happen to|don't work out for) (?:people like )?me\b/,'last'],
- [new RegExp("\\b(?:it's|it is) never (?:good )?enough(?: for "+PLUCK_WHO+")?\\b"),'since'],
- [new RegExp("\\bi'm (?:just |so |such )?(?:just )?"+PLUCK_SELF+"\\b"),'said'],
- [/\bi'm (?:such )?a (?:terrible|bad|awful|rubbish|useless|lousy) (?:person|mother|mum|mom|father|dad|parent|wife|husband|partner|friend|son|daughter|sister|brother)\b/,'said'],
- [/\bi'm the kind of person who (?:ruins|breaks|messes up|spoils|wrecks) (?:it|things|everything)\b/,'said'],
- [/\beverything i (?:touch|do) (?:goes wrong|falls apart|breaks|turns to (?:shit|crap|dust))\b/,'last'],
- [/\bnothing(?:'s| is) ever going to change\b/,'said'],
- [/\bif i don't do it (?:nobody|no one) will\b/,'last'],
- [/\b(?:people|men|women|everyone) always (?:leaves?|goes?|let me down|lets me down)\b/,'last'],
- [/\bi'm (?:just )?too much(?: for (?:him|her|them|people|everyone|anyone))?\b/,'said'],
- [/\bi (?:don't|do not) (?:matter|count)(?: to (?:him|her|them|anyone|my [a-z]+))?\b/,'said'],
- [/\bi (?:can't|cannot|can never|never) (?:ever )?(?:do|get) (?:anything|a thing|one thing) right\b/,'said'],
- [/\bi (?:always )?get it wrong(?: every (?:single )?time)?\b/,'last',0,/^i get it wrong$/],
- [/\b(?:it's|it is|it was|that's) all my fault\b/,'fault'],
- [/\bit's always (?:me|my fault)\b/,'last',1],
- [/\bi'm always the one (?:who|that)\b/,'last',1],
- [/\bi always end up (?:alone|on my own|by myself|last)\b/,'last'],
- [/\bi always end up [a-z]+ing\b/,'last',1],
- [/\bi (?:just )?always (?:(?:mess|screw|fuck) (?:it |things |everything |this )?up|ruin (?:it|things|everything)|say the wrong thing|pick the wrong (?:one|person|people|man|men|guy|guys)|come last|let (?:people|everyone|him|her|them) down|give in|back down|freeze(?: up)?|choke|blow it|fail|lose|push people away|get left (?:out|behind)|feel (?:left out|invisible|stupid|small))\b/,'last'],
- [/\bi (?:just )?never (?:finish (?:anything|things|stuff)|say anything|speak up|stick (?:at|to|with) anything|get (?:a say|a turn|asked|picked|chosen|what i want)|win|fit in(?: anywhere)?|belong anywhere|measure up|do enough|come first|put myself first|stand up for myself|ask for (?:help|anything)|know what to say|learn)\b/,'last'],
- [/\b(?:nobody|no one|no-one) (?:(?:ever|even|really|actually) )*(?:listens to me|listens|cares|cares about me|cares what i (?:think|want|say)|asks me(?: (?:what|how) i [a-z]+)?|notices me|notices|sees me|helps me|helps|believes me|likes me|gets me|understands me|understands|calls me|takes me seriously|respects me|has my back)\b/,'who'],
- [/\b(?:that's|that is|it's) just (?:how|who|the way) i(?:'m| am)\b/,'am'],
- [/\bi've always been (?:like (?:this|that)|this way|that way|the (?:quiet|difficult|weird|odd|stupid|lazy|fat|bad) one)\b/,'am'],
- [/\bi'm just (?:like that|built that way|made that way)\b/,'am']];
-var PLUCK_PAST=[
- [/\b(?:his|her|their) usual (?:thing|self|act|routine|stuff|nonsense|crap|trick|tricks|game|performance|bit|way)\b/,'thing'],
- [/\b(?:that|the) thing (?:that )?(?:he|she|they) (?:always )?(?:does|do)\b/,'thing'],
- [/\b(?:the )?same (?:as (?:always|ever|usual)|old (?:story|thing|stuff|crap|nonsense)|(?:thing|story|fight|argument) every time)\b/,'same'],
- [/\byou know what (?:he|she)'s like\b/,'know'],
- [/\byou know how (?:it is|it goes|it gets|(?:he|she) (?:is|gets)|they (?:are|get))\b/,'know'],
- [/\bit is what it is\b/,'is'],
- [/\bthe usual\b/,'same'],
- [/\bi'm used to it(?: by now)?\b/,'usedto']];
-var PLUCK_SHRUG=[
- [/\bwhatever\b/,'there'],
- [/\b(?:it's|it was|i'm) fine\b/,'fine'],
- [/\bi'm (?:just|only) tired\b/,'tired'],
- [/\b(?:no|not a) big deal\b/,'like'],
- [/\bit (?:doesn't|didn't) (?:really )?matter\b/,'like'],
- [/\bit(?:'s| was) nothing\b/,'like']];
-
-/* someone else, by a word that stands for one or by who they are to them */
-var PLUCK_PERSON=/\b(?:he|she|they|him|her|his|them|their|everyone|everybody|mum|mom|dad|my (?:boss|manager|husband|wife|partner|boyfriend|girlfriend|ex|brother|sister|son|daughter|friend|mate|mother|father|parents|family|kids|uncle|aunt|nan|gran))\b/;
-/* good news, and a nice thing said fondly: neither is plucked */
-var PLUCK_GOOD=/\b(?:got the job|got in|passed|promoted|engaged|pregnant|we won|i won|good news|best (?:day|night|thing)|so happy|really happy|over the moon|went (?:really |so )?well|proud of (?:me|myself)|i did it|finally did|can't stop smiling|so excited|thrilled)\b/;
-var PLUCK_FOND=/\b(?:love|loved|lovely|great|happy|laugh|laughed|laughing|funny|hug|hugged|fun|sweet|kind|proud|beautiful|enjoyed?|perfect|brilliant|amazing|delicious|cosy|cute)\b/;
-/* a turn that carries this much is answered by the reply model or the door,
-   and never by a rule with a question in it */
-var PLUCK_HEAVY=/\b(?:died|dying|dead|passed away|death|miscarriage|miscarried|cancer|raped?|assault(?:ed)?|abused?|hit me|hits me|beat me|miss me|better off|without me|if i (?:was|were|wasn't|weren't|died|disappeared)|disappear|no point|the point of|end it|wake up|a burden|hurt myself|can't go on|give up on life|be here anymore|be alive)\b/;
-/* a feeling named straight out is worth more than the shrug beside it */
-var PLUCK_FELT=/\bi(?:'m| am| was| feel| felt) (?:just |so |really |still |very |a bit |kind of |pretty )*(?:angry|furious|mad|sad|anxious|scared|afraid|terrified|worried|ashamed|guilty|lonely|hurt|jealous|embarrassed|humiliated|devastated|heartbroken|upset|disgusted|frustrated)\b/;
-var PLUCK_WORK=/\b(?:ran|run|gym|swim|swam|cycled|marathon|workout|flight|jet ?lag|night shift|new ?born|didn't sleep|slept)\b/;
-var PLUCK_VERBS='(?:said|says|say|told me|tells me|telling me|thinks|thought|reckons|goes|was like|is like|keeps saying|kept saying|used to say|shouted|yelled)';
-
-function pluckLow(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").toLowerCase();}
-/* WHY A TURN IS LEFT ALONE, by name, or '' when it may be read. Every one of
-   these is a turn that is about the talk, or already has an answer. */
-function pluckHold(text,ctx){
- ctx=ctx||{}; var t=pluckLow(text).replace(/\s+/g,' ').trim(), u=t.replace(/^(?:(?:ok|okay|so|well|um|uh|and|but|hey|right|oh|yeah)[, ]+)+/,'');
- if(!t)return 'empty';
- if(ctx.safe||srcSafe(text)||PLUCK_HEAVY.test(t))return 'safe';
- if(ctx.mis)return 'misheard';
- if(pluckNo(text))return 'no';
- if(/\?/.test(t)||/^(?:what|how|why|who|where|when) (?:do|does|did|are|is|am|can|should|would|will|about|was|were)\b/.test(u)||
-    /^(?:can|could|do|did|are|will|would|should) (?:you|we|i)\b/.test(u))return 'question';
- if(/\b(?:help me|i (?:want|need) you|i need (?:a|an|some|to ask)|ask me|give me|show me|talk to me|let's|can you|could you)\b/.test(t)||/^(?:tell|open|play|run|stop|start|save|delete|go|take|read)\b/.test(u))return 'asks';
- if(/^(?:no|nope|nah)(?:[,.!]| (?:i|that|it|not|you)\b)/.test(u)||/^(?:wait|actually|not )/.test(u)||/\bi (?:didn't|never|did not) (?:say|mean)\b(?! (?:anything|a word|a thing|much|nothing|to)\b)/.test(t)||
-    /\bi (?:said|meant)\b[^.]*\bnot\b/.test(t)||/not what i (?:said|meant)|that's not (?:it|right|true|what)\b/.test(t))return 'correction';
- /* you, said to SeaQ. "you know" and "you guys" are not */
- if(/\b(?:you're|you are|you always|you never|you keep|you don't|you didn't|you just|you said|you asked|you got|you lost|you should|thank you|thanks|god damn it|shut up|this app|never mind)\b/.test(t))return 'complaint';
- if(PLUCK_GOOD.test(t))return 'good';
- if(srcAct(text))return 'talk';
- try{if(hubIntent(text,{}))return 'command';}catch(e){}
- return '';}
-/* "not now" and its kind, said about being asked, whatever else is going on */
-function pluckNo(text){
- var t=pluckLow(text).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
- return /\b(?:(?:don't|do not|rather not|not going to) (?:want to |wanna )?(?:talk about|get into|go into|go there|discuss)|not now|not today|not right now|leave (?:it|that)(?: alone)?$|drop it|let it go$|skip (?:it|that)|stop asking|no more questions|too many questions|next question|move on$)\b/.test(t)
-  ||/^(?:no|nope|nah|no thanks|no thank you|pass|later|not really)$/.test(t);}
-/* the clause the phrase sits in, back to the last full stop */
-function pluckBefore(low,at){var b=low.slice(0,at), i=Math.max(b.lastIndexOf('.'),b.lastIndexOf('!'),b.lastIndexOf(';'),b.lastIndexOf('\n')); return b.slice(i+1);}
-/* whose line it is, and whether it is taken back in the same breath */
-function pluckTheirs(low,at,end){
- var b=pluckBefore(low,at), m, re=new RegExp("([a-z']+)(?: (?:just|always|then|never))? "+PLUCK_VERBS+'\\b','g'), last=null;
- while((m=re.exec(b)))last=m;
- if(last&&last[1]!=='i'&&last[1]!=='and'){
-  /* "she went quiet and I thought" is caught by last being the I; after
-     somebody else's saying, only a fresh I starts the person's own clause */
-  if(!/\b(?:and|but|so) (?:then )?i\b/.test(b.slice(last.index+last[0].length)))return false;}
- if(/\b(?:(?:was|been|got|were) told|used to|no longer|stopped|don't think|don't believe|not that|not like|doesn't mean|isn't true|as if|unless|what if)\b/.test(b))return false;
- if(/\b(?:if|not|isn't|wasn't)\s*(?:that )?$/.test(b))return false;
- if(/\b(?:not any ?more|don't think that now|just kidding|joking|haha|lol)\b/.test(low.slice(end)))return false;
- if(/\b(?:song|lyrics?|novel|character|movie|film)\b/.test(low))return false;
- return true;}
-/* every place a list matches, each as {at,end,form,kind}, or nothing */
-function pluckHits(low,list,kind){
- var out=[];
- list.forEach(function(r){
-  var re=new RegExp(r[0].source,'g'), m;
-  while((m=re.exec(low))){
-   var at=m.index, end=at+m[0].length;
-   if(r[3]&&r[3].test(m[0]))continue;
-   if(r[2]){   /* on to the end of the clause: a mark, a joining word, or a new subject */
-    var rest=low.slice(end), stop=rest.search(/[.,;:!?\u2014\u2026]|\s(?:and|but|so|because|cause|cos|when|while|then|like|he|she|they|we|i|i'm|it's)\b/);
-    var tail=(stop<0?rest:rest.slice(0,stop)).replace(/\s+$/,''); end+=tail.length;}
-   else if(!PLUCK_AFTER.test(low.slice(end))||r[1]==='said'&&/^\s+in the\b/.test(low.slice(end)))continue;
-   var q=low.slice(at,end);
-   if(q.split(/\s+/).length>PLUCK_WORDS||q.length>THR_PHRASE)continue;
-   out.push({at:at,end:end,form:r[1],kind:kind});}});
- /* the later one, and of two that start together the longer */
- return out.sort(function(a,b){return b.at-a.at||b.end-a.end;});}
-/* THE PICK, with no rate in it: {quote,kind,form} or null. ctx is {safe, mis,
-   cq}, cq SeaQ's last line. */
-function pluckFind(text,ctx){
- ctx=ctx||{}; var raw=String(text==null?'':text);
- if(pluckHold(raw,ctx))return null;
- var low=pluckLow(raw), fond=PLUCK_FOND.test(low), who=PLUCK_PERSON.test(low);
- var pick=pluckHits(low,PLUCK_HARD,'hard').filter(function(h){return pluckTheirs(low,h.at,h.end);})[0];
- if(!pick&&!fond)pick=pluckHits(low,PLUCK_PAST,'past').filter(function(h){
-  if(!pluckTheirs(low,h.at,h.end))return false;
-  /* the usual, as a thing that happened and not a coffee */
-  return low.slice(h.at,h.end)!=='the usual'||/(?:[.,;:!]|\b(?:was|it's|just|did))\s*$/.test(low.slice(0,h.at));})[0];
- if(!pick&&!fond&&who&&!PLUCK_FELT.test(low))pick=pluckHits(low,PLUCK_SHRUG,'shrug').filter(function(h){
-  var q=low.slice(h.at,h.end), aft=low.slice(h.end), bef=low.slice(0,h.at);
-  if(!pluckTheirs(low,h.at,h.end))return false;
-  /* a shrug closes its sentence. "whatever happens" and "it's fine now" do not */
-  if(!/^\s*(?:$|[.,;!\u2026])/.test(aft))return false;
-  if(q==='whatever'&&!/(?:^|[.,;!\u2026]|\b(?:but|and|so|like))\s*$/.test(bef))return false;
-  if(q==="i'm fine"&&/\bhow (?:are|have) you\b|\bare you (?:ok|okay|alright)\b/i.test(String(ctx.cq||'')))return false;
-  return !(/tired$/.test(q)&&PLUCK_WORK.test(low));})[0];
- if(!pick)return null;
- var quote=raw.slice(pick.at,pick.end);
- /* word for word, or not at all, and never a number or an address */
- if(!quote||raw.indexOf(quote)<0||/\d{3,}|@/.test(quote))return null;
- return {quote:quote,kind:pick.kind,form:pick.form,sure:pick.kind!=='shrug'};}
-
-/* THE QUESTION. Their words, turned round to them, then one short question in
-   plain talk: what happened, how it goes, how long. No because, no name for a
-   feeling, no verdict. The lines that would sound like agreeing if SeaQ said
-   them flat ("you're not good enough") open on "You said". */
-var PLUCK_ASK={
- since:['{q}. When did that start?'],
- last:['You said {l}. What happened the last time?','You said {l}. When did that start?'],
- who:['{q}. Who comes to mind first?','{q}. When did that start?'],
- said:['You said {l}. When did you first think that?'],
- fault:['You said {l}. What happened just before that?'],
- am:['{q}. Has it always been that way?'],
- thing:['{q}. What is that?','{q}. What does that look like?'],
- same:['{q}. How does it go?'],
- know:['{k}. How is that for you?'],
- is:['It is what it is. What is it, for you?'],
- usedto:['You said {l}. How long has it been like that?'],
- there:['Whatever. What happened there?'],
- fine:['Fine. Fine how?'],
- tired:['Just tired. Tired how?'],
- like:['{q}. What was it like?']};
-var PLUCK_TURN={"i'm":'you\u2019re',"i've":'you\u2019ve',i:'you',me:'you',my:'your',myself:'yourself',am:'are'};
-function pluckTurned(q){
- return String(q).replace(/[\u2018\u2019]/g,"'").split(/\s+/).map(function(w){var k=w.toLowerCase(); return PLUCK_TURN[k]||(k==='i'?'you':w);}).join(' ').replace(/'/g,'\u2019');}
-function pluckLine(pk,n){
- if(!pk)return '';
- var f=PLUCK_ASK[pk.form]; if(!f)return '';
- var l=pluckTurned(pk.quote), up=function(s){return s.charAt(0).toUpperCase()+s.slice(1);};
- l=l.charAt(0).toLowerCase()+l.slice(1);
- return f[(n||0)%f.length].replace('{q}',up(l)).replace('{l}',l).replace('{k}',up(l.replace(/^you know /,'')));}
-
-/* ONE TURN OF A TALK. state is what the last call handed back, or null for a
-   new talk. ctx is {safe, mis, cq, quiet, follow}: quiet when the person has
-   asked not to be asked, or SeaQ has just asked twice; follow when a thread
-   offered at the hello was taken up. Answers {state, pluck, kept, end}: pluck
-   with its line when this turn is plucked, kept the phrase when this turn
-   answered the last one, end why the last one was let go. */
-function pluckStep(state,text,ctx){
- ctx=ctx||{};
- var s=Object.assign({n:0,last:-9,till:0,shut:false,wait:null,count:0,used:[]},state||{}), out={state:s,pluck:null,kept:null,end:''};
- s.used=s.used.slice(); s.n++;
- var why=pluckHold(text,ctx);
- if(s.wait){
-  var w=s.wait; s.wait=null;
-  /* SAVED ONLY WHEN IT IS ANSWERED. A no shuts plucking for this talk; a
-     correction throws the phrase away; a question, a complaint, a command, a
-     new subject or a bare yeah is no answer. A change of subject nobody
-     marks ("so the car broke down") is not something a rule can hear. */
-  if(why==='no'){s.shut=true; out.end='no';}
-  else if(why&&why!=='good')out.end=why;
-  else if(thrNewStory(text)||/^(?:(?:so|well|ok|okay)[, ]+)?any ?way(?:s)?\b/.test(pluckLow(text).trim()))out.end='subject';
-  else if(pluckLow(text).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean).length<2)out.end='bare';
-  else if(/^(?:i (?:don't|do not) know|not sure|i guess|dunno|i don't remember)[.! ]*$/.test(pluckLow(text).trim()))out.end='bare';
-  else{out.kept={p:w.quote,kind:w.kind}; s.till=s.n+PLUCK_FOLLOW;}
-  return out;}
- if(why==='no')s.shut=true;
- if(ctx.follow)s.till=Math.max(s.till,s.n+PLUCK_FOLLOW);
- if(why||s.shut||ctx.quiet||s.n<PLUCK_FROM||s.n-s.last<PLUCK_EVERY||s.n<=s.till)return out;
- var pk=pluckFind(text,ctx); if(!pk||s.used.indexOf(pk.quote.toLowerCase())>=0)return out;
- pk.line=pluckLine(pk,s.count);
- s.last=s.n; s.count++; s.used.push(pk.quote.toLowerCase()); s.wait={quote:pk.quote,kind:pk.kind};
- out.pluck=pk; return out;}
-/* THE MODEL WAS TOLD AND MAY NOT HAVE ASKED. A written reply counts as the
-   pluck only if it asks and carries a word of the phrase; if not, the next
-   turn is not an answer to it. */
-var PLUCK_SMALL=['i','i\'m','it','it\'s','is','was','the','a','me','my','that','to','just','his','her','their','you','you\'re'];
-function pluckAsked(line,quote){
- var l=' '+pluckLow(line).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ')+' ';
- return /\?/.test(String(line||''))&&pluckLow(quote).split(/\s+/).some(function(w){return PLUCK_SMALL.indexOf(w)<0&&l.indexOf(' '+w+' ')>=0;});}
-if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{pluckHold:pluckHold,pluckFind:pluckFind,pluckLine:pluckLine,pluckStep:pluckStep,pluckAsked:pluckAsked,pluckNo:pluckNo,PLUCK_ASK:PLUCK_ASK,PLUCK_EVERY:PLUCK_EVERY,PLUCK_FROM:PLUCK_FROM,PLUCK_FOLLOW:PLUCK_FOLLOW});}
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported
