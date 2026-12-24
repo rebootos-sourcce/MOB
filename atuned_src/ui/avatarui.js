@@ -4162,18 +4162,18 @@ function avCqChals(){
  all.forEach(function(c){
   var row=rows.filter(function(r){return r.id==='ch:'+c.id;})[0];
   if(row&&row.did.indexOf(today)>=0&&taken.indexOf(c.nm)>=0)done.push(c.nm);});
- if(taken.length)return {set:true,value:taken,say:'Taken on: '+hubJoin(taken)+'. '+(done.length?'Done today: '+hubJoin(done)+'.':'None done today.')};
+ if(taken.length)return {facts:{challenges:taken},say:'Taken on: '+hubJoin(taken)+'. '+(done.length?'Done today: '+hubJoin(done)+'.':'None done today.')};
  var sug=all.slice(0,3).map(function(c){return c.nm;});
- if(!sug.length)return {set:false,value:[],say:'No challenge is set up yet.'};
- return {set:false,value:sug,say:'You have taken on no challenge yet. Suggested: '+hubJoin(sug)+'.'};}
+ if(!sug.length)return {facts:null,say:'No challenge is set up yet.'};
+ return {facts:null,say:'You have taken on no challenge yet. Suggested: '+hubJoin(sug)+'.'};}
 function avCqRelease(seat){
  var b=BANDS.filter(function(x){return x.toLowerCase().replace('3rd','third')===seat;})[0];
  var at='the '+(seat==='solar'?'solar plexus':seat);
  var n=avQueueAll(true).filter(function(x){return x.b===b;})[0];
- if(!n)return {set:false,value:null,say:'Nothing is queued for the avatar at '+at+'.'};
+ if(!n)return {facts:null,say:'Nothing is queued for the avatar at '+at+'.'};
  var last=(typeof rcptOf==='function'?rcptOf(CURP.id,false):[]).filter(function(r){return r.t&&(r.addr||[]).indexOf(n.i)>=0;})
   .sort(function(a,c){return Date.parse(a.t)-Date.parse(c.t);}).pop();
- return {set:true,value:n.i,say:'At '+at+', the avatar is releasing '+String(n.k).toLowerCase()+'. '+avCqWhy(n)
+ return {facts:{releasing:n.k},say:'At '+at+', the avatar is releasing '+String(n.k).toLowerCase()+'. '+avCqWhy(n)
   +' '+(last?'Last released '+hubWhen(last.t,Date.now())+'.':'Not released yet.')};}
 cqPlug({id:'avatar',names:['my avatar','the avatar'],what:'Who is being released, and who is becoming.',
- read:{challenges:avCqChals,release:avCqRelease},empty:'The avatar is not set up yet.'});
+ read:{challenges:avCqChals,relat:avCqRelease},empty:'The avatar is not set up yet.'});
