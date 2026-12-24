@@ -335,6 +335,8 @@ const TALKS = {
     out.heard_yes_keeps_their_words = [/^Saved/.test(yes.reply) && now.length === w2 + 1 && JSON.parse(last).text === A && !/shame|guess|"both"/i.test(last) && !q.errs.length, JSON.stringify([yes.reply, last.slice(0, 160), q.errs])];
     await q.cx.close();
     const v = await open(B, port, { old: true, heard: o.heard }); await say(v, A); const t = await say(v, 'Okay, thanks.');
+    const ear = await v.evaluate(([a, b]) => { SRC_MIC_CONF = 0.4; srcMicDoor(b); SRC_MIC_CONF = null; return [catchMis({ t: a }), catchMis({ t: b })]; }, [A, C2]);
+    if (ear[0] || !ear[1]) out.heard_wrong_ones_dropped = [false, 'words the ear was not sure of: ' + JSON.stringify(ear)];
     out.heard_older_server_as_before = [v.sent.length > 0 && v.sent.every(x => !('catchRevision' in x)) && !/keep this/i.test(t.reply), t.reply];
     await v.cx.close(); return out;
   },

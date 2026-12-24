@@ -22,7 +22,15 @@ function catchSync(){
  if(CATCH.pid!==pid||CATCH.chat!==SRC_CHAT||CATCH.held.some(function(h){return SRC_CHAT.indexOf(h.row)<0;})||!SRC_CHAT.some(function(r){return r.w==='me';}))
   CATCH={chat:SRC_CHAT,pid:pid,held:[],no:{},off:{},n:CATCH.n};
  return CATCH;}
-function catchMis(row){return !!(row&&(row.mis||row.heard&&(row.heard.low||row.heard.alt)));}
+/* WORDS THE EAR WAS NOT SURE OF, marked as they come through the microphone's
+   one door (srcMicDoor) against the floor a spoken yes already has. They stay
+   in the talk; nothing is lifted out of them as a story. */
+var CATCH_LOW=[];
+function catchHear(v){
+ if(typeof SRC_MIC_CONF==='number'&&SRC_MIC_CONF>0&&SRC_MIC_CONF<RELHIT_VOICE_FLOOR)CATCH_LOW=CATCH_LOW.concat(catchLow(v)).slice(-12);}
+function catchMis(row){
+ if(!row||row.mis||row.heard&&(row.heard.low||row.heard.alt))return true;
+ var t=catchLow(row.t); return CATCH_LOW.some(function(x){return x&&t.indexOf(x)>=0;});}
 /* whether this turn asks the model to listen for one */
 function catchWants(row){return !!(SRC_MODEL.catchReady&&row&&!stSafe()&&!showOnly()&&!catchMis(row));}
 function catchLand(row,sent,raw){

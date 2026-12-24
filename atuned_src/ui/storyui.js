@@ -10087,6 +10087,7 @@ var SRC_MIC_CONF=null; /* the browser's own score for the final at the door, or 
 function srcMicDoor(v){
  if(!srcMicHeard(v))return false;
  if(srcSafe(v))return true;
+ catchHear(v);
  /* THE HUB, 22 December (ui/hub.js): a request on its fixed list is answered
     there and is not a turn, so it never reaches the entry or the model */
  return !(typeof hubTry==='function'&&hubTry(String(v||'').trim()));}
