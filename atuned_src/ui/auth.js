@@ -488,14 +488,17 @@ function authProfileSync(){
      it names one nothing is pulled and nothing is pushed. Read on the pull
      only: a push sends this side, which is the higher one by then, and
      holding it as well would leave the higher record unable to leave. */
-  var keep=remote&&typeof ladderKeep==='function'?ladderKeep(local,remote,Date.now()):null;
+  /* off the record as it is now and not as it was when the request left: a day
+     marked while the answer was on its way was replaced by the pull */
+  var here=local; try{ if(CURP&&CURP.id===local.id)here=JSON.parse(JSON.stringify(CURP)); }catch(e){}
+  var keep=remote&&typeof ladderKeep==='function'?ladderKeep(here,remote,Date.now()):null;
   if(keep&&!keep.lost.length)keep.remote=keep.kept;
   /* AND NEVER ERASE A STORY OR A SNAPSHOT, 21 November. A record this device
      holds under the same id is replaced by a pull, so what it has that the
      incoming copy lacks is counted first (syncAtRisk) and the pull is held
      while anything would go. A copy under another id replaces nothing. */
   var same=remote&&remote.id===local.id;
-  var mine=same&&typeof syncAtRisk==='function'?syncAtRisk(local,remote):null;
+  var mine=same&&typeof syncAtRisk==='function'?syncAtRisk(here,remote):null;
   var held=function(){
    return done({state:'held',lost:(keep&&keep.lost)||[],mine:mine||{stories:0,snaps:0},theirs:{stories:0,snaps:0}});};
   var blocked=function(){return (keep&&keep.lost.length)||(mine&&syncAtRiskAny(mine));};

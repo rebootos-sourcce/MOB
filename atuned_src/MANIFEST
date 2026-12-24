@@ -123,6 +123,7 @@ engine/sabseed.js
 engine/affirmgen.js
 engine/capture.js
 engine/achieve.js
+engine/join.js
 engine/quest.js
 engine/relex.js
 engine/cqplug.js
@@ -216,6 +217,7 @@ ui/practitioner.js
 ui/praclive.js
 ui/guide.js
 ui/personas.js
+ui/twotabs.js
 ui/rootsum.js
 ui/loopread.js
 ui/railtiles.js
