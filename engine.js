@@ -50208,7 +50208,7 @@ function qrPools(text,mode,override,n){
  var rank=set.cards.map(function(c,i){
   var o={}, s=0; qrTokens(c).forEach(function(w){if(tok[w]&&!o[w]){o[w]=1;s++;}});
   return {i:i,s:s};}).sort(function(a,b){return b.s-a.s||a.i-b.i;}).map(function(r){return r.i;});
- var said=qrPromote(text), S={m:[],f:[]}, T={m:[],f:[]}, Q=[[],[],[],[],[]], promoted=[];
+ var said=qrPromote(text), S={m:[],f:[]}, T={m:[],f:[]}, W={m:[],f:[]}, Q=[[],[],[],[],[]], promoted=[];
  rank.forEach(function(i){var r=notes[i];if(r[5]!==false)Q[r[1]].push(i);});
  ['m','f'].forEach(function(p){
   for(var b=0;b<5;b++){
@@ -50236,8 +50236,14 @@ function qrPools(text,mode,override,n){
    .map(function(r){return {s:r[4],from:'canon'};});
   QR_SET_TH[set.id].forEach(function(t){C3_TRIG[t][p].forEach(function(s){tg.push({s:s,from:'rules'});});});
   var seen={};
-  T[p]=tg.filter(function(x){if(seen[x.s]||!qrSideOk(x.s))return false;seen[x.s]=1;return true;});});
- return {set:set, score:ch.score, matched:ch.matched, why:ch.why, queue:Q, S:S, T:T,
+  function fresh(x){if(seen[x.s]||!qrSideOk(x.s))return false;seen[x.s]=1;return true;}
+  T[p]=tg.filter(fresh);
+  /* THE OTHER THEMES' TRIGGERS, 24 December. The body place was what told a state said by six addresses apart,
+     and the 22 December ruling took it out, so a pattern's own six to ten triggers ran out at a dose of a hundred
+     and the run was refused. The same table's other themes, same pole, are said once the pattern's own are spent. */
+  var wd=[]; Object.keys(C3_TRIG).forEach(function(t){if(QR_SET_TH[set.id].indexOf(t)<0)C3_TRIG[t][p].forEach(function(s){wd.push({s:s,from:'rules'});});});
+  W[p]=wd.filter(fresh);});
+ return {set:set, score:ch.score, matched:ch.matched, why:ch.why, queue:Q, S:S, T:T, W:W,
   spans:qrSpans(text,mode), promoted:promoted, embodyKey:ek, embody:QR_EMBODY[ek]};}
 
 /* a key, read without CHAN, which is the UI's: i:Llimit:line */
@@ -50314,19 +50320,16 @@ function qrCompose(request,opts){
      parts:{mod:null,state:note[3],body:null,trig:note[4],trigFrom:note[4]?'canon':null,ident:null,frame:null}}};}}
   /* THE STATE WALKS FROM A START THE ADDRESS PICKS, as the short word does below: with no degree word to tell them apart, six addresses on one seat must not all say one state on one pass. A side still never repeats a state before the pool comes round. */
   var S=P.S[p][b], L=S.length, off=c3Seed(row.n)%L, e=S[(k+off)%L], wrap=Math.floor(k/L), T=P.T[p];
-  var ids=C3_IDENT[p][b].filter(qrSideOk);
   var useSpan=b<=2&&P.spans.length>0&&k%3===0;
-  /* the retry order, fixed: the next trigger, the other identity, the next
-     modifier, the other body. Eighteen tries (six triggers by three bodies), each the same every time. With no degree word the trigger and the body are what tell a repeated state word apart. */
-  var xb=[]; C3_POLE[p==='f'?1:0].body.forEach(function(Bx){if(QR_EASING[Bx]&&c.bodies.indexOf(Bx)<0)xb.push(Bx);});
-  var TRY=[]; for(var bt=0;bt<c.bodies.length+xb.length;bt++)for(var tt=0;tt<6;tt++)TRY.push([tt,0,0,bt]);
-  /* THEN THE NEXT STATE WORD. With no degree word a state has only its triggers and bodies to tell it apart, and a run that spans several addresses can use them all up, so after the last try the line moves on to the pool's next state word, and the next, round the whole pool, rather than failing the run. */
-  for(var a0=0;a0<TRY.length*Math.max(3,L);a0++){
-   var a=a0%TRY.length; e=S[(k+off+Math.floor(a0/TRY.length))%L];
-   var ts=TRY[a][0], is=TRY[a][1], ms=TRY[a][2], bs=TRY[a][3], trig, from;
+  /* THE RETRY ORDER, FIXED, each the same every time: every trigger of the pattern's own, from a start the pass
+     picks, then every trigger of the other themes, then the pool's next state word and the same again, round the
+     whole pool. With no degree word and no body place the trigger is the only thing that tells a repeated state
+     word apart, so all of them are tried before the word moves. */
+  var X=P.W[p], TN=T.length+X.length;
+  for(var a0=0;a0<TN*L;a0++){
+   var ts=a0%TN, trig, from; e=S[(k+off+Math.floor(a0/TN))%L];
    if(useSpan&&ts===0){trig=P.spans[Math.floor(k/3)%P.spans.length];from='you';}
-   else{var tx=T[(h*7+ts)%T.length];trig=tx.s;from=tx.from;}
-   var ii=(h+is)%ids.length;
+   else{var tx=ts<T.length?T[(h*7+ts)%T.length]:X[(h*7+ts-T.length)%X.length];trig=tx.s;from=tx.from;}
    /* the modifier is read from the pass where this word was first said on
       this side, plus the wrap, so a word the pool brings round again is
       always one intensity word on from the first time. (h+wrap) said the
@@ -50343,8 +50346,7 @@ function qrCompose(request,opts){
       side has said a word with is recorded, and a repeat that would say one
       of them again takes the next retry, or the run fails closed. */
    var sk=row.q.i+':'+row.q.side+'|'+b+'|'+e.w;
-   /* the seat's own places first, then the pole's other places once those are used up */
-   var body=bs<c.bodies.length?c.bodies[(h+bs)%c.bodies.length]:xb[bs-c.bodies.length], tag=body+'|'+trig;
+   var tag=trig;
    if(said[sk]&&said[sk].indexOf(tag)>=0)continue;
    /* A PERSON'S CLAUSE TAKES NO IDENTITY CLAUSE. "when my boss decides, as
       if I must keep quiet" is Source AI attaching a belief to a situation
@@ -50446,6 +50448,15 @@ function qrCompose(request,opts){
     take(t2);
     return {tail:t2,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
      parts:{mod:mods[mi].trim()||null,state:s.s,body:Bd,trig:null,trigFrom:null,ident:null,frame:F[(h+f)%F.length]}}};}}
+  /* THEN THE OTHER BANDS' FRAMES, 24 December, the same pole and the same state, plain, before any time word: a
+     gentle peak puts a hundred passes in two bands, and one band's four frames cannot answer them all. */
+  for(var g=1;g<4;g++){var G=QR_TFRAME[p][(Math.min(b,3)+g)%4];
+   for(var f4=0;f4<G.length;f4++){
+    var t4=G[(h+f4)%G.length].replace('#',s.s);
+    if(!fits(t4,true))continue;
+    take(t4);
+    return {tail:t4,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
+     parts:{mod:null,state:s.s,body:null,trig:null,trigFrom:null,ident:null,frame:G[(h+f4)%G.length]}}};}}
   /* LAST, A TIME WORD. With no degree word on the release (14 December) a state said again at a deep band has only its frames and places to be told apart by, and the longest states leave no room for a place inside eight words. Each plain frame is tried once more with "now", "again" or "still" after it. */
   var TW=['now','again','still'];
   for(var wi=0;wi<TW.length;wi++)for(var f2=0;f2<F.length;f2++){
