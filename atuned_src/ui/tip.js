@@ -393,7 +393,7 @@ var TIP=(function(){
  function wire(){
   if(!document.body)return;
   sheet();
-  addEventListener('resize',function(){sheet(); hide();});
+  atuResize(function(){sheet(); hide();});
   /* HOVER, WITH INTENT. A pointer crossing a rail of twenty rows must not
      fire twenty panels. */
   document.addEventListener('pointerover',function(ev){

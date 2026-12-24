@@ -2019,6 +2019,8 @@ function stCommit(){
      reload took the entry, the meter and the evidence away. The answer is
      read now and nothing below claims what it did not get. */
   saved=pSave();
+  /* the threads of this talk learn which entry they are in, once it is kept */
+  if(saved&&typeof thrStory==='function')srcThrTold(thrStory(CURP.id,SRC_THR.told,entT,typeof avOwn!=='function'||avOwn()));
   /* AND THE DEBOUNCED WRITE saveYou SET GOING ABOVE IS THIS SAME WRITE.
      persistNow writes CURP after saveProfile, which is what pSave just did, so
      the timer could only write it again; and on a refusing store it fired 400
@@ -2420,7 +2422,7 @@ function srcOpen(){
    already begun, or the mic has been open under twenty seconds with them
    talking (thrOffer). The line goes through srcLineOk like every line CQ
    says, and a line the check holds is simply not offered. */
-var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null,shut:false};
+var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null,shut:false,held:null,told:[]};
 /* the minutes to add to UTC for the person's own day, the one place the page
    works it out for the ledger */
 function srcThrOff(){return -new Date().getTimezoneOffset();}
@@ -2430,6 +2432,29 @@ function srcThrTold(w){
  if(w&&!w.ok&&w.err!=='Example'&&w.err!=='Nothing'&&w.err!=='NoProfile'&&typeof status==='function')
   status('Not saved. Your browser refused the write. Your threads are as they were.','fail');
  return w;}
+/* A THREAD EXISTS ONCE THE PERSON ANSWERS, 24 December. The ledger was written
+   on the turn a phrase was heard, before CQ had asked and before they had said
+   a word about it. What is heard is held here, in page memory, and it is
+   written on the turn that answers CQ's question. A refusal, a complaint, a
+   correction or another subject throws it away; a reply that asked nothing
+   leaves it held; leaving the page forgets it. */
+function srcThrAnswered(v){
+ var t=String(v||'').replace(/[\u2018\u2019]/g,"'").trim(), n=t.split(/\s+/).length, ans=thrAnswer(t);
+ if(!t||ans==='no'||ans==='drop'||stSafe()||thrNewStory(t)||SRC_TOPIC_UPSET.test(t)||/\brather not\b/i.test(t))return false;
+ /* "No, he just left" answers a question; a bare no may be a refusal of it */
+ if(SRC_PULL_RX.test(t)&&(n<=3||!/^(?:no|nah|nope)\b/i.test(t)))return false;
+ return !srcAct(t)&&!srcIntent(t);}
+function srcThrSettle(v){
+ var h=SRC_THR.held, asked=false; if(!h)return;
+ for(var i=SRC_CHAT.length-1;i>=0&&SRC_CHAT[i].w!=='me';i--)if(/\?/.test(String(SRC_CHAT[i].q||'')))asked=true;
+ var gone=h.pid!==CURP.id||!srcThrAnswered(v);
+ if(!asked&&!gone)return;
+ SRC_THR.held=null; if(gone)return;
+ /* the answer may be where the loss is said, so it is read with it */
+ var conv=srcConvText()+'\n'+v; try{h.item.loss=h.item.loss||!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
+ srcThrTold(thrRecord(h.pid,[h.item],{now:Date.now(),own:typeof avOwn!=='function'||avOwn()}));
+ /* the rows this talk wrote, so the entry it becomes can be named on them */
+ if(SRC_THR.told.indexOf(h.item.id)<0)SRC_THR.told.push(h.item.id);}
 /* A NO AND A DROP IT, READ ON THE TURN ITSELF, 24 December. They were read only
    where the model's request is built, so with the model away a no was never
    kept, and an offer left unread there could be answered by a yes to some later
@@ -2441,6 +2466,7 @@ function srcThrTurn(v){
  try{
   if(typeof thrAnswer!=='function'||typeof CURP==='undefined'||!CURP)return;
   var own=typeof avOwn!=='function'||avOwn(), aw=SRC_THR.awaiting, ans=thrAnswer(v);
+  srcThrSettle(v);
   if(aw&&aw.read){SRC_THR.awaiting=aw=null;}
   if(aw)aw.read=true;
   /* a no to "How is it now?" is about the release, and there is no thread to rest */
@@ -2507,26 +2533,29 @@ function srcPluckCur(turn,model){
   out=pluckStep(st,u.t,cx);
  }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
  P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
- if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from);
+ if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from,out.kept.kind);
  var pk=out.pluck; if(!pk)return null;
  if(!pk.sure&&model){P.note=pk.quote; return null;}
  var ctx=srcTalkCtx({kind:'friend'});
  if(!srcLineOk(pk.line,ctx)){P.st.wait=null; return null;}
  P.cur={w:'src', key:'pluck|'+out.state.n, q:pk.line, mv:turn.move, pluck:pk.quote, mCtx:ctx};
- P.asked=P.cur; return P.cur;}
+ /* the question is about this phrase, so its answer keeps this and not one held before it (srcThrSettle) */
+ P.asked=P.cur; SRC_THR.held=null; return P.cur;}
 /* ANSWERED, SO IT IS A THREAD, under the words they said. It becomes the
    pinned one, so what follows joins it and is not a second row. Hands back the
    aim for this turn. */
-function srcPluckKeep(p,from){
+function srcPluckKeep(p,from,kind){
  try{
   p=srcModelStrip(p,srcModelWho(CURP,authSession())).text; if(!p||p.indexOf('[')>=0)return '';
   if(typeof avOwn==='function'&&!avOwn())return 'more about '+p;
   var now=Date.now(), id='pl'+thrId(now), conv=srcConvText(), loss=false;
   try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
-  if(srcThrTold(thrRecord(CURP.id,[{id:id,p:p,a:'pluck',loss:loss}],{now:now,own:true})).ok){SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;}
+  if(srcThrTold(thrRecord(CURP.id,[{id:id,p:p,a:'pluck',loss:loss,k:kind}],{now:now,own:true})).ok){SRC_THR.told.push(id); SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;}
   return 'more about '+p;
  }catch(e){return '';}}
 /* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
+/* THE LEDGER'S NEXT ROW, HELD. Called when a turn ends with something still
+   open, and written by srcThrSettle once the person answers: the
    phrase is the person's own word for it (srcSpot, thrFromSpot) or the thread
    they said yes to, never one the app made up, and a worked example writes
    nothing. loss is read off the talk so far, so a thread that was about a
@@ -2535,7 +2564,7 @@ function srcPluckKeep(p,from){
 function srcThrRecord(conv,text,angle,who){
  try{
   if(typeof thrRecord!=='function'||typeof CURP==='undefined'||!CURP||(typeof avOwn==='function'&&!avOwn()))return;
-  var p=thrFromSpot(srcSpot(text)||(SRC_THR.shut?null:srcSpot(conv)))||SRC_THR.active;
+  var sp=srcSpot(text)||(SRC_THR.shut?null:srcSpot(conv)), p=thrFromSpot(sp)||SRC_THR.active;
   if(p)p=srcModelStrip(p,who).text;
   /* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3): each new name
      used to be its own phrase and its own row, boss, husband and dad, and the
@@ -2547,7 +2576,7 @@ function srcThrRecord(conv,text,angle,who){
   if(!SRC_THR.pin||SRC_THR.pin.id!==pin.state.id){SRC_THR.first=typeof srcLatestUserTurn==='function'?srcLatestUserTurn():null;}
   SRC_THR.pin=pin.state;
   var loss=false; try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
-  srcThrTold(thrRecord(CURP.id,[{id:pin.item.id,p:pin.item.p,a:angle,loss:loss}],{now:Date.now(),own:true}));
+  SRC_THR.held={pid:CURP.id,item:{id:pin.item.id,p:pin.item.p,a:angle,loss:loss,k:sp&&sp.kind,w:thrRole(sp)}};
  }catch(e){}}
 /* THE STORY SO FAR FOR THE MODEL, 22 December (CQ review, step 3). The request
    carries the last SRC_TALK_RECENT_MAX messages and the server will not take
@@ -3071,7 +3100,7 @@ function srcFresh(){SRC_PLUCK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.t
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;srcVoiceReconcilePeer();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;SRC_THR.held=null;SRC_THR.told=[];srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each
@@ -5314,7 +5343,7 @@ function srcModelLand(ticket,mt,r){
   if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
-   if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck))SRC_PLUCK.asked={key:row.key,q:kept};
+   if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck)){SRC_PLUCK.asked={key:row.key,q:kept}; SRC_THR.held=null;}
    row.gseat=srcGuessSeat(kept,ticket.briefText?ticket.brief:null);
    srcModelReason('accepted');}
   else{

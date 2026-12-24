@@ -50,7 +50,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     SRC_MODEL.page = { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true, localHistory: true, shareHistory: true }, at: new Date().toISOString() };
     window.TALK = id => { let o = PROFILES.find(x => x.id === id); if (!o) { loadP(2); o = JSON.parse(JSON.stringify(CURP)); o.id = id; o.name = 'Ann'; PROFILES.push(o); }
       o.story = { text: '', entries: [] }; CURP = o; loadProfile(o); S.who = 0; ST_TEXT = ''; srcFresh(); setTab(TAB.STORY); render(); };
-    window.ROWS = () => thrLive(CURP.id, Date.now()).map(r => ({ p: r.p, id: r.id, a: r.a }));
+    window.ROWS = () => thrLive(CURP.id, Date.now()).map(r => ({ p: r.p, id: r.id, a: r.a, k: r.k }));
     /* every line handed to the voice, so two answers to one turn would show */
     window.SAID = []; const say = stSrcSpeak; stSrcSpeak = function (l) { SAID.push(String(l == null ? '' : l)); return say.apply(this, arguments); };
     ST_WANT_LISTEN = true; });
@@ -113,6 +113,11 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await open('pi'); await p.evaluate(() => { thrRecord(CURP.id, [{ id: 'old1', p: 'the boss thing' }], { now: Date.now(), own: true }); SRC_THR.pin = { id: 'old1', p: 'the boss thing', t: Date.now() }; });
     const w = await turn('my dad did his usual thing'), d = await turn('drop it');
     ok(w.pl === 'his usual thing' && d.rows.some(x => x.id === 'old1') && !d.rows.some(x => x.p === 'his usual thing'), '"drop it" said to a pluck leaves the older thread alone: ' + JSON.stringify([w.pl, d.rows]));
+    /* one question, one row: a phrase held from an earlier turn is not kept by the answer to a pluck */
+    await talk('pj'); reply = 'Oh, okay.'; await turn('my boss was in the room for all of it'); await turn('my boss sat at the end of the table');
+    const h0 = await p.evaluate(() => SRC_THR.held && SRC_THR.held.item.p), hp = await turn('my dad did his usual thing'), h1 = await turn('he goes quiet and leaves the room');
+    ok(!!h0 && hp.pl === 'his usual thing' && h1.rows.filter(x => x.p === h0).length === 0, 'a phrase held from before (' + h0 + ') is not saved by the answer to a pluck: ' + JSON.stringify(h1.rows));
+    ok(h1.rows.some(x => x.p === 'his usual thing' && x.k === 'past'), 'and the row says how it was said: ' + JSON.stringify(h1.rows));
     await open('ph'); await turn('my dad did his usual thing');
     await p.evaluate(() => { SRC_CHAT = []; ST_TEXT = ''; srcFresh(); });
     ok(await p.evaluate(() => SRC_PLUCK.row === null && !SRC_PLUCK.st), 'a new talk starts with nothing plucked');

@@ -27,7 +27,6 @@ Built (`engine/pluck.js`, held by `tests/pluck.js` and `tests/pluckpage.js`):
 - Asking saves nothing. An answer saves the phrase. A correction throws it away.
 - One voice a turn: SeaQ asks the sure ones itself and sends nothing; a shrug goes to the reply model with the phrase beside it.
 - Also the team's pick: a line you say against yourself is handed back as "You said ...", so SeaQ never sounds as if it agrees.
-- Open: the older rule still saves "the boss thing" when a person is named, with no question asked. That does not fit this definition. It is left for the threads work.
 
 ## The model may read each line said to CQ for a painful story (24 December)
 

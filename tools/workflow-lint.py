@@ -478,6 +478,9 @@ BROWSER = {
     'bootslim':      ('ATUNED_FILE=atuned-slim.html node tests/boot.js', 20),
     'monitorslim':   ('node tools/monitor.js atuned-slim.html', 20),
     'cloudperf':     ('node tests/cloudperf.js', 20),
+# A resize redraws once a frame, 24 December (tests/resizeonce.js). Real
+# Chromium, in deploy.yml's gates-browser matrix in the same change.
+    'resizeonce':    ('node tests/resizeonce.js', 20),
     'bootlazy':      ('node tests/bootlazy.js', 20),
 # Record sync turned on behind the person's own yes, 11 December
 # (tests/sync.js): real Chromium, the two-device conflict and consent cases.
