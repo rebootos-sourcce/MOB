@@ -27,7 +27,15 @@ const fs = require('fs');
 const { chromium } = require('playwright');
 const { guardBrowser } = require('./net.js');
 const { FULL_SIGHT, LCOL_SEED } = require('./seed.js');
-const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
+/* SERVED FROM LOCALHOST AND NOT OPENED FROM DISK. Opened as a file, Chromium
+   158 crashed this page 7 times in 10 as a line ended, every dump stopping at
+   one address in its handling of a loaded response, and it did so with the
+   microphone never opened too. The same build from localhost: none in 10. The
+   hosted copy is a served page, so this is also the truer test. */
+const http = require('http');
+const HTML = fs.readFileSync(path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')));
+let FILE = '';
+const server = http.createServer((q, r) => { const page = /^\/source\.html/.test(q.url); r.writeHead(page ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' }); r.end(page ? HTML : ''); });
 let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
 const g = t => console.log('\n=== ' + t + ' ===');
@@ -86,10 +94,7 @@ const KNOCK = (() => { const f = new Float32Array(RATE); for (let i = 0; i < RAT
 
 async function open(browser, o) {
   const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, reducedMotion: 'reduce' }); /* the clouds' drawing is another gate's clock */
-  /* THE SERVER IS ANSWERED INSIDE THE PAGE AND NOT BY PLAYWRIGHT. Answered by
-     cx.route on a busy machine, Chromium 158 crashed the page now and then:
-     every one of 41 crash dumps stopped at one address, in its handling of a
-     network response, with the microphone open and with it never opened. */
+  /* the voice server, answered inside the page */
   await cx.addInitScript(b64 => { const f0 = window.fetch; window.fetch = function (u, o) {
     const url = String(u && u.url || u); if (!/\.workers\.dev\//.test(url)) return f0.apply(this, arguments);
     return new Promise(z => setTimeout(z, 20)).then(() => /voice\/synthesize/.test(url)
@@ -122,6 +127,7 @@ const over = (p, gain, clip) => p.evaluate(async ([b, gain]) => {
 const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t));
 
 (async () => {
+  await new Promise(z => server.listen(0, '127.0.0.1', z)); FILE = 'http://localhost:' + server.address().port + '/source.html?dev=1';
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath(), args: ['--autoplay-policy=no-user-gesture-required'] });
   guardBrowser(browser);
 
@@ -261,6 +267,7 @@ const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t
     ok(r && !r.off && r.aec === true && r.peak > 0 && r.closed, 'real Chromium takes the track, removes echo, measures the sound and closes it: ' + JSON.stringify(r));
     await b.close();
   }
+  server.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   if (fails.length) { fails.forEach(f => console.log('  FAILED: ' + f)); process.exit(1); }
 })().catch(e => { console.error(e); process.exit(1); });
