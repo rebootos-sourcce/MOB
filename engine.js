@@ -10298,6 +10298,11 @@ var UNPACK_BASE={
  'tt:reason':'Reason is the server\'s one word for which check stopped the reply.',
  'tt:code':'Code is the server\'s one word for the kind of refusal.',
  'tt:voice':'Voice is whether the reply was spoken out loud.',
+ /* THE TALK LOG, 24 December (ui/talklog.js), in the same sheet */
+ 'talk log':'Talk log is a record of what SeaQ heard, sent and said in your last few talks, kept only in this browser.',
+ 'keep talks':'Keep talks starts or stops the record, which is never sent to anyone.',
+ 'save last talk':'Save last talk puts your last talk in a text file on this device, with your own private words in it.',
+ 'clear talks':'Clear talks removes every kept talk from this browser.',
  /* WHY A WRITTEN REPLY DID NOT ARRIVE, 18 December. The bar says the class in
     one sentence (SRC_MODEL_SAY timeout, refused, offline, engine/srcmodel.js);
     the hover on it says which rule, read off srcModelFail. The seven words

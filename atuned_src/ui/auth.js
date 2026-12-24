@@ -1701,6 +1701,7 @@ function authTalk(text,kind,abortSignal,provider,brief){
  var b={text:String(text||''), kind:String(kind||'say'), device:authVoiceDevice(),
   provider:String(provider||''), consentVersion:2};
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
+ if(typeof talkLog==='function')talkLog('sent',{b:b});
  return authCall('POST','/v1/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
@@ -1746,6 +1747,7 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* the names of what CQ can do, never anything about the person */
  if(Array.isArray(abilities)&&abilities.length)b.abilities=abilities;
  if(revision&&claims)Object.assign(b,claims);
+ if(typeof talkLog==='function')talkLog('sent',{b:b});
  return authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   // Recovery-1 already promises these response fields. The echoed act is

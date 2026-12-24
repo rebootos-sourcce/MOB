@@ -611,6 +611,9 @@ jobs:
           # ordered stamps a turn, the last twenty kept, a table only behind
           # ?timing=1 or the owner route and nothing drawn without it.
           - { gate: talktiming, timeout: 20, command: node tests/talktiming.js }
+          # 24 December: the talk log (tests/talklog.js). What was heard, kept and
+          # sent, who answered, off until switched on, capped, and never sent.
+          - { gate: talklog, timeout: 20, command: node tests/talklog.js }
           # 18 December: the first sound is local (tests/talkack.js). A spoken
           # turn is acknowledged from audio already on the page before the
           # reply, never on safety, venting, typed, a greeting or a cancel,

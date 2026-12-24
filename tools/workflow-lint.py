@@ -445,6 +445,9 @@ BROWSER = {
 # The Talk turn timing readout, 21 December (tests/talktiming.js). Real
 # Chromium, in deploy.yml's gates-browser matrix, same R2 rule as talkloop.
     'talktiming':    ('node tests/talktiming.js', 20),
+# The talk log, 24 December (tests/talklog.js). Real Chromium, in
+# deploy.yml's gates-browser matrix, same R2 rule as talktiming.
+    'talklog':       ('node tests/talklog.js', 20),
 # The first sound is local, 18 December (tests/talkack.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as talkloop.
     'talkack':       ('node tests/talkack.js', 20),
