@@ -28,6 +28,17 @@ Built (`engine/pluck.js`, held by `tests/pluck.js` and `tests/pluckpage.js`):
 - One voice a turn: SeaQ asks the sure ones itself and sends nothing; a shrug goes to the reply model with the phrase beside it.
 - Also the team's pick: a line you say against yourself is handed back as "You said ...", so SeaQ never sounds as if it agrees.
 
+## A challenge has three levels of 21 kept days: found missing from this file (written down 24 December)
+
+A dated note, not a new ruling. Three levels has been the live rule since 19 December, and this file still said five. What follows is only what the code and two merged pull requests show.
+
+- The ruling is ruling 248, 18 December. Its words are quoted in `atuned_src/engine/practice.js`, above `CHAL_RULES`: "3 levels per station (not 5), each level 21 days. Small incremental changes." The quote is taken from there. His original message was not looked up for this note.
+- Pull request 368 (merged 19 December, `94586691f`) built it. Rule 1, `[7,14,21,28,42]`, gave way to rule 2, `[21,42,63]`. The days are kept days and need not be in a row. Day 63 finishes a challenge.
+- Older progress still counts. A challenge taken on under rule 1 is read through its days on rule 2, and its old receipt stays on the record as written.
+- Pull request 372 (merged 19 December, `b201dc0fe`) made CQ pay the higher of the live level and the level an old receipt already paid, so the change took no CQ from anyone.
+- It replaces the five levels of 3 December and the Stage 3c build of 5 December, both below. The one CQ point a level is unchanged in the code.
+- **Open, his to settle.** The Avatar and quest handshake of 24 December says a quest's level is chosen by the person and can change at any time. Here a level is earned by days. The question, its options and what each costs are in `docs/design/avatar/AVATAR-QUEST-PLAN-20261224.md`, question 1. Nothing changes until he answers.
+
 ## The model may read each line said to CQ for a painful story (24 December)
 
 Asked "Can the AI model read each line you say to CQ to spot a painful story, with you agreeing before anything is kept?" the owner said: "Let the model read".
@@ -5226,7 +5237,7 @@ Answering the three questions the Release flagship plan put to him, after the te
 
 Answering the three real questions the Avatar feature plan put to him, after reviewing the Avatar handoff package and the team's ground-truth review of it.
 
-- **Ritual challenges get five levels.** His words: "We're adding the 5 levels for the avatar as part of the challenge system. The challenge system is part of the rituals. So there'll be 5 levels to every challenge." This is scoped narrowly to the ritual challenge system (`engine/practice.js`'s challenge kind). It does NOT reopen the 15 November "no points, no levels, nothing unlocked" ruling on the Avatar's Whole/Becoming reading (`engine/avatar.js:184-185`), nor the 18 November "no points and no penalty" ruling on a missed ritual day — those stand exactly as ruled. Named once as a narrow override of the part of the Avatar feature plan's own team default (AVF-21) that proposed unlocked, level-free steps instead; the plan's build task changes to build five real levels per challenge, not an opt-in step list.
+- **Ritual challenges get five levels.** (OVERRIDDEN by ruling 248, 18 December: three levels of 21 kept days. See the note of 24 December at the top.) His words: "We're adding the 5 levels for the avatar as part of the challenge system. The challenge system is part of the rituals. So there'll be 5 levels to every challenge." This is scoped narrowly to the ritual challenge system (`engine/practice.js`'s challenge kind). It does NOT reopen the 15 November "no points, no levels, nothing unlocked" ruling on the Avatar's Whole/Becoming reading (`engine/avatar.js:184-185`), nor the 18 November "no points and no penalty" ruling on a missed ritual day — those stand exactly as ruled. Named once as a narrow override of the part of the Avatar feature plan's own team default (AVF-21) that proposed unlocked, level-free steps instead; the plan's build task changes to build five real levels per challenge, not an opt-in step list.
 - **Masks opens to every tier.** His words: "The masks, let's have it open to everyone." Overrides the 1 October tier lock on the masks view (`lockSees('mask')`, `engine/plan.js:106`, `need:'three'`), named once. The lock itself is removed for 'mask'; nothing else in the tier ladder changes.
 - **Whether proven real-world behavior change should move CQ (coherence) stays open, by his own words.** "I don't want to challenge moving your coherence. I don't know how to formulate that yet." Not a no and not a yes: a real open question he is still working out, not yet a ruling either way. Until he has the formulation, CQ keeps computing exactly as it does today (the 21 laws over 210, plus the existing release lift); behavior evidence continues to be shown beside CQ as its own proof, never folded into it.
 
@@ -5352,7 +5363,7 @@ His yes is the "OVERRIDDEN, 4 December" entry above: a language model may write 
 ## Avatar Stage 3c: a challenge done is on the record, five levels at one CQ point each, the Imprints avatar sort, Complete on the monthly look. Built 5 December on his 3 December ruling; the shapes are the team's picks.
 
 - **The defect, fixed.** AVF-02(d), reproduced at Stage 1 on 4 December: a challenge marked done wrote its day only to the browser (`atuned-ritual-more`), so the Whole, which reads the record, never moved for it, while a ritual done on the same record did. Each challenge's done days now live on the record (`p.practice.chal`, rows `{id:'ch:<id>', did:[day numbers]}`, refused by name at the boundary, absent until written so older records read back exactly). `wholeDays` counts them as practised days, one per day however many presses. Days a browser held from before move across once, the `ritAdopt` posture. `tests/avstage3c.js` failed 10 checks on main's build first.
-- **Five levels, one CQ point each: his ruling, provisional by his own words.** Team pick, open to correction: **a level is one day the challenge was marked done, up to five.** The library has one act per challenge, so a level is that act done again on another day, and the writer marks today only, so five points cannot be bought in one sitting. A level is derived from the days, never stored, so a day taken back takes its level and its point back.
+- **Five levels, one CQ point each: his ruling, provisional by his own words.** (OVERRIDDEN by ruling 248, 18 December: three levels of 21 kept days, still one point each.) Team pick, open to correction: **a level is one day the challenge was marked done, up to five.** The library has one act per challenge, so a level is that act done again on another day, and the writer marks today only, so five points cannot be bought in one sitting. A level is derived from the days, never stored, so a day taken back takes its level and its point back.
 - **How a point enters CQ: team pick.** CQ stays the 21 laws over 210, so a point is 2.1 law units written into the laws, spread over every answered law in proportion to the room it has left. That is the only split that lands exactly one point a level until the answered laws are full, and every surface reading `lawNow` (the ring, the wheel, the seats) agrees. An unanswered law gets nothing, so a person with no law answered still sees the dash, never a 1 from a challenge. A seat-first split was dropped: a challenge carries a fetter or saboteur and no seat in the engine.
 - **Imprints reads by the avatar first once the story is told: team pick.** His 1 December ruling took the sort row away, so there is still no button: when the avatar pulls an imprint in the story, that lane leads, and the rest keep their Weight order. An avatar that says nothing about the story leaves Imprints on Weight, exactly as before.
 - **The monthly look offers Complete.** Still true and I changed it already answered continue and adjust; Complete sets the status the record already names (`archived`, never on screen) and the look never comes due on its own again. Nothing is deleted; Start again puts it back with a fresh month.
@@ -5741,3 +5752,11 @@ The owner: "MOVE the flower of life over the dome, i want the animation of the c
 ## 24 December: the CQ design is approved, and each piece goes live when its tests pass
 
 He was asked: "Do you approve this design, so Opus builds it and each piece goes live when its tests pass?" He typed: "Keep it going. Yep." (question and answer as handed to the builder by the session that asked). The design is `docs/cq-hub/CQ-DESIGN-20261224.md` on `claude/laughing-feynman-xhfyj3`. This settles, for that design, the brief's line "Do not merge or deploy production changes without authorization." Anything outside the design still answers to the brief.
+
+## 24 December: a big Quick Release always starts
+
+Follows the 22 December ruling that a line names no body place. The place was what told a repeated feeling apart, so
+six addresses at a hundred lines each ran out and Begin was refused. Two changes, both the team's pick and his to move.
+When a pattern's own triggers are spent, the lines take the other themes' triggers from the same printed table (C3_TRIG),
+and a reframe takes the other bands' frames. No new wording was written. If a run still cannot be filled without a
+repeat, it is set to the largest size that can, and the screen says how many lines that is before Begin.

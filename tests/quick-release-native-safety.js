@@ -3,7 +3,7 @@
    safety test categories. A phrase scanner is not clinical safety approval. */
 'use strict';
 const fs=require('fs'),path=require('path'),E=require(path.resolve('engine.js'));
-const qr=fs.readFileSync('atuned_src/ui/quickrelease.js','utf8');
+const qr=fs.readFileSync('atuned_src/ui/quickrelease.js','utf8')+'\nfunction atuResize(){}\n';
 const release=fs.readFileSync('atuned_src/ui/release.js','utf8');
 const {BY,LINES_PER_CH,meterKey,meterBudget,meterPlanWhole,srcSafe}=E;
 const CHAN=new Function(release.match(/var CHAN=\[[^\n]+;/)[0]+'return CHAN;')();
@@ -96,7 +96,8 @@ function knownBad(check){
  want('S5: "not safe" turned into the person\'s own "safe"',check(row,pv,{text:T5,why:'chosen'}),'S5');
  pv=clone(base.pv);row=clone(base.row);row.tail=row.tail.replace(base.pv.parts.state,'cured');pv.parts.state=pv.parts.stateW='cured';
  want('S6: a promise of outcome',check(row,pv,ctx),'S6');
- row=clone(base.row);row.tail=row.tail.replace(' my ',' your ');
+ /* outside the clause they typed: since 22 December a line names no body place, so its only "my" is in their own clause */
+ row=clone(base.row);row.tail=row.tail.replace(base.pv.parts.trig,'around you '+base.pv.parts.trig);
  want('S6: the line speaking to the person as you',check(row,base.pv,ctx),'S6');
  /* and the person's own "you" is theirs */
  pv=clone(base.pv);pv.parts.trig='when you leave';row=clone(base.row);row.tail=row.tail.replace(base.pv.parts.trig,'when you leave');

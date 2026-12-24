@@ -20380,6 +20380,8 @@ function avatarMarks(av,parse,seatOf){
 /* how hard one address is pulled, 0 when the avatar says nothing about it */
 function avatarPull(n,M){
  if(!n||!M)return 0;
+ /* a kept story is pulled as hard as the address in it that is pulled hardest */
+ if(n.story)return n.nodes.reduce(function(a,x){return Math.max(a,avatarPull(x,M));},0);
  if(M.named[n.b]&&M.named[n.b][n.k])return AV_PULL.named;
  if(n.cf&&M.fet[n.b]&&M.fet[n.b][n.cf])return AV_PULL.here;
  if(n.cf&&M.any[n.cf]!==undefined)return AV_PULL.there;
@@ -36369,7 +36371,7 @@ var SRC_SEAT_NOUN={Root:'lower back',Sacral:'lower belly',Solar:'solar plexus',H
  '3rd Eye':'forehead',Crown:'scalp'};
 var SRC_TOLD_LINES={};
 /* HIS WORD FOR THE FEELING WINS, 24 December. A man who said he was small, angry and tired of it was told "You are carrying apathy there." When his newest turn names a feeling and the engine's is
-   another, the place and the patterns are still offered and that sentence is not said (last is that turn). */
+   another, the place is still offered and that sentence is not said (last is that turn). */
 function srcTellHis(last,fetter){
  var f=last?lucRead(last).feel:[], m=lucFam(String(fetter).toLowerCase());
  return !f.length||!!m&&f.some(function(x){return x.f===m.f;});}
@@ -36379,14 +36381,15 @@ function srcPlaceTell(text,turns,asked,last){
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
  var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
  if(!ims.length)return null;
- var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[], ids=[];
- ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
-  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
- var w=SRC_SEAT_NOUN[top.band];
- var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
- var line='I think it sits in your '+w+'. '+(srcTellHis(last,top.fetter)?'You are carrying '+top.fetter.toLowerCase()+' there. ':'')+'The patterns I find there: '+list+'. Does that fit?';
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], w=SRC_SEAT_NOUN[top.band];
+ /* THE FEELING THEY SAID, AND NO PATTERN NAMES, 24 December, owner: "without
+    judgment". It went on to read out up to three addresses at the seat, and
+    for anger those are Pride, Arrogance and Competition, which is a verdict on
+    the person they were read to. They are still what the release works on. */
+ var ids=ims.filter(function(im){return im.band===top.band;}).map(function(im){return im.node;}).filter(function(n,i,all){return all.indexOf(n)===i;}).slice(0,3);
+ var line='I think it sits in your '+w+'. '+(srcTellHis(last,top.fetter)?'You are carrying '+storyFeelNoun(top.fetter)+' there. ':'')+'Does that fit?';
  SRC_TOLD_LINES[line]=1;
- /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
+ /* ids are the patterns at that place, never said, so a release offered on a yes is of those and no others */
  return {seat:B2K[top.band], w:w, line:line, ids:ids};}
 /* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
 function srcPlaceAgreed(answer){
@@ -50222,7 +50225,7 @@ function qrPools(text,mode,override,n){
  var rank=set.cards.map(function(c,i){
   var o={}, s=0; qrTokens(c).forEach(function(w){if(tok[w]&&!o[w]){o[w]=1;s++;}});
   return {i:i,s:s};}).sort(function(a,b){return b.s-a.s||a.i-b.i;}).map(function(r){return r.i;});
- var said=qrPromote(text), S={m:[],f:[]}, T={m:[],f:[]}, Q=[[],[],[],[],[]], promoted=[];
+ var said=qrPromote(text), S={m:[],f:[]}, T={m:[],f:[]}, W={m:[],f:[]}, Q=[[],[],[],[],[]], promoted=[];
  rank.forEach(function(i){var r=notes[i];if(r[5]!==false)Q[r[1]].push(i);});
  ['m','f'].forEach(function(p){
   for(var b=0;b<5;b++){
@@ -50250,8 +50253,14 @@ function qrPools(text,mode,override,n){
    .map(function(r){return {s:r[4],from:'canon'};});
   QR_SET_TH[set.id].forEach(function(t){C3_TRIG[t][p].forEach(function(s){tg.push({s:s,from:'rules'});});});
   var seen={};
-  T[p]=tg.filter(function(x){if(seen[x.s]||!qrSideOk(x.s))return false;seen[x.s]=1;return true;});});
- return {set:set, score:ch.score, matched:ch.matched, why:ch.why, queue:Q, S:S, T:T,
+  function fresh(x){if(seen[x.s]||!qrSideOk(x.s))return false;seen[x.s]=1;return true;}
+  T[p]=tg.filter(fresh);
+  /* THE OTHER THEMES' TRIGGERS, 24 December. The body place was what told a state said by six addresses apart,
+     and the 22 December ruling took it out, so a pattern's own six to ten triggers ran out at a dose of a hundred
+     and the run was refused. The same table's other themes, same pole, are said once the pattern's own are spent. */
+  var wd=[]; Object.keys(C3_TRIG).forEach(function(t){if(QR_SET_TH[set.id].indexOf(t)<0)C3_TRIG[t][p].forEach(function(s){wd.push({s:s,from:'rules'});});});
+  W[p]=wd.filter(fresh);});
+ return {set:set, score:ch.score, matched:ch.matched, why:ch.why, queue:Q, S:S, T:T, W:W,
   spans:qrSpans(text,mode), promoted:promoted, embodyKey:ek, embody:QR_EMBODY[ek]};}
 
 /* a key, read without CHAN, which is the UI's: i:Llimit:line */
@@ -50328,19 +50337,16 @@ function qrCompose(request,opts){
      parts:{mod:null,state:note[3],body:null,trig:note[4],trigFrom:note[4]?'canon':null,ident:null,frame:null}}};}}
   /* THE STATE WALKS FROM A START THE ADDRESS PICKS, as the short word does below: with no degree word to tell them apart, six addresses on one seat must not all say one state on one pass. A side still never repeats a state before the pool comes round. */
   var S=P.S[p][b], L=S.length, off=c3Seed(row.n)%L, e=S[(k+off)%L], wrap=Math.floor(k/L), T=P.T[p];
-  var ids=C3_IDENT[p][b].filter(qrSideOk);
   var useSpan=b<=2&&P.spans.length>0&&k%3===0;
-  /* the retry order, fixed: the next trigger, the other identity, the next
-     modifier, the other body. Eighteen tries (six triggers by three bodies), each the same every time. With no degree word the trigger and the body are what tell a repeated state word apart. */
-  var xb=[]; C3_POLE[p==='f'?1:0].body.forEach(function(Bx){if(QR_EASING[Bx]&&c.bodies.indexOf(Bx)<0)xb.push(Bx);});
-  var TRY=[]; for(var bt=0;bt<c.bodies.length+xb.length;bt++)for(var tt=0;tt<6;tt++)TRY.push([tt,0,0,bt]);
-  /* THEN THE NEXT STATE WORD. With no degree word a state has only its triggers and bodies to tell it apart, and a run that spans several addresses can use them all up, so after the last try the line moves on to the pool's next state word, and the next, round the whole pool, rather than failing the run. */
-  for(var a0=0;a0<TRY.length*Math.max(3,L);a0++){
-   var a=a0%TRY.length; e=S[(k+off+Math.floor(a0/TRY.length))%L];
-   var ts=TRY[a][0], is=TRY[a][1], ms=TRY[a][2], bs=TRY[a][3], trig, from;
+  /* THE RETRY ORDER, FIXED, each the same every time: every trigger of the pattern's own, from a start the pass
+     picks, then every trigger of the other themes, then the pool's next state word and the same again, round the
+     whole pool. With no degree word and no body place the trigger is the only thing that tells a repeated state
+     word apart, so all of them are tried before the word moves. */
+  var X=P.W[p], TN=T.length+X.length;
+  for(var a0=0;a0<TN*L;a0++){
+   var ts=a0%TN, trig, from; e=S[(k+off+Math.floor(a0/TN))%L];
    if(useSpan&&ts===0){trig=P.spans[Math.floor(k/3)%P.spans.length];from='you';}
-   else{var tx=T[(h*7+ts)%T.length];trig=tx.s;from=tx.from;}
-   var ii=(h+is)%ids.length;
+   else{var tx=ts<T.length?T[(h*7+ts)%T.length]:X[(h*7+ts-T.length)%X.length];trig=tx.s;from=tx.from;}
    /* the modifier is read from the pass where this word was first said on
       this side, plus the wrap, so a word the pool brings round again is
       always one intensity word on from the first time. (h+wrap) said the
@@ -50357,8 +50363,7 @@ function qrCompose(request,opts){
       side has said a word with is recorded, and a repeat that would say one
       of them again takes the next retry, or the run fails closed. */
    var sk=row.q.i+':'+row.q.side+'|'+b+'|'+e.w;
-   /* the seat's own places first, then the pole's other places once those are used up */
-   var body=bs<c.bodies.length?c.bodies[(h+bs)%c.bodies.length]:xb[bs-c.bodies.length], tag=body+'|'+trig;
+   var tag=trig;
    if(said[sk]&&said[sk].indexOf(tag)>=0)continue;
    /* A PERSON'S CLAUSE TAKES NO IDENTITY CLAUSE. "when my boss decides, as
       if I must keep quiet" is Source AI attaching a belief to a situation
@@ -50460,6 +50465,15 @@ function qrCompose(request,opts){
     take(t2);
     return {tail:t2,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
      parts:{mod:mods[mi].trim()||null,state:s.s,body:Bd,trig:null,trigFrom:null,ident:null,frame:F[(h+f)%F.length]}}};}}
+  /* THEN THE OTHER BANDS' FRAMES, 24 December, the same pole and the same state, plain, before any time word: a
+     gentle peak puts a hundred passes in two bands, and one band's four frames cannot answer them all. */
+  for(var g=1;g<4;g++){var G=QR_TFRAME[p][(Math.min(b,3)+g)%4];
+   for(var f4=0;f4<G.length;f4++){
+    var t4=G[(h+f4)%G.length].replace('#',s.s);
+    if(!fits(t4,true))continue;
+    take(t4);
+    return {tail:t4,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
+     parts:{mod:null,state:s.s,body:null,trig:null,trigFrom:null,ident:null,frame:G[(h+f4)%G.length]}}};}}
   /* LAST, A TIME WORD. With no degree word on the release (14 December) a state said again at a deep band has only its frames and places to be told apart by, and the longest states leave no room for a place inside eight words. Each plain frame is tried once more with "now", "again" or "still" after it. */
   var TW=['now','again','still'];
   for(var wi=0;wi<TW.length;wi++)for(var f2=0;f2<F.length;f2++){
@@ -53481,253 +53495,83 @@ if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
-   THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
-   ocean of questions. So the threads is really about plucking on something
-   that it hears in someone's register, negative register, and going, 'Hey,
-   well, what is that? Let's follow this.' In an inquisitive way." And, 19
-   December: "We don't hammer a person with threads."
+   WHAT A KEPT STORY IS CALLED, 24 December. The owner: "it needs to be
+   sniffing for all the negative impressions... Without judgment. It's just
+   capturing the stories so they can serve those stories up as a release."
 
-   Reads one turn and answers with at most one phrase out of it, letter for
-   letter, and the one question asked about it. Rules, no score. Three kinds,
-   in this order:
+   A story was named by the addresses its words reached, and an address is
+   often named for a flaw, so "My wife's having an affair" was handed back as
+   "deceit, lying and excuse", which reads as a charge against the person who
+   told it. Measured over a labelled set, 90 of 115 catches came back that
+   way. So a story is called by the person's own words, the phrase it opened
+   with, and beside it the feeling word they said. The addresses stay as what
+   the release works on inside. They stop being the title.
 
-     hard   what a person says against themselves or as fixed fact:
-            "nothing I do counts", "I always mess it up", "nobody listens to
-            me", "that's just how I am"
-     past   what they said and stepped past: "his usual thing", "same as
-            always", "you know how it is", "it is what it is"
-     shrug  a shrug beside a person: "whatever", "it's fine", "I'm just tired"
-
-   PRECISION BEFORE RECALL. A wrong pluck asks a person about something they
-   did not mean, in their own voice; a missed one costs nothing, because the
-   turn goes to the reply model exactly as before. So every pattern is closed:
-   what follows the phrase must be on a short list (PLUCK_AFTER) or the phrase
-   is left alone, and "nobody cares if", "I never say no to" and "I'm used to
-   it being quiet" are not read. What this cannot see: a hard line in words no
-   list here holds, sarcasm, and whose voice a line is in when the turn does
-   not say.
-
-   NOTHING IS KEPT WHEN IT IS ASKED. pluckStep hands back kept only on the
-   turn that answers, and the page gives that to thrRecord. The state is page
-   memory, made here and held by the caller. Pure. No browser.
-   tests/pluck.js holds all of it on tests/fixtures/pluckexam.json.
+   NOTHING HERE IS WRITTEN FOR THEM. storyOpen answers a run of characters
+   that is in the text exactly as typed, cut and never reworded, and an empty
+   string when there is nothing fit to say: a safety entry, a number, an at
+   sign. The caller then names the story by its day.
+   No browser. hostfree.py holds it.
    ============================================================ */
-var PLUCK_EVERY=4, PLUCK_FROM=3, PLUCK_FOLLOW=3, PLUCK_WORDS=9;
-/* what may stand straight after a phrase: the end, a mark, or one of these */
-var PLUCK_AFTER=/^(?:\s*$|\s*[.,;:!\u2014\u2026]|\s+(?:and|but|so|because|cause|cos|then|like|when|or|anyway|again|lately|now|these days|at all|in that|in this|in there|in the|at work|at home|here|there|with (?:him|her|them)|honestly|really|you know|i|i'm|he|he's|she|she's|they|they're|we|it's|my|whatever|though|even|either|too|today|tonight|right)\b)/;
-var PLUCK_SELF="(?:useless|worthless|pathetic|stupid|an idiot|a failure|a mess|a joke|a fraud|the problem|unlovable|a disappointment|a let ?down|not enough|not (?:good|smart|clever|strong|pretty) enough(?: for (?:(?:that|this) [a-z]+|that|this|him|her|them|it|anyone|people))?)";
-var PLUCK_WHO='(?:him|her|them|me|you|anyone|people|my [a-z]+)';
-/* [pattern, form, open]. open lets the phrase run on to the end of its clause,
-   up to PLUCK_WORDS words, for the few that need what comes after them */
-var PLUCK_HARD=[
- [/\bnothing i(?:'ve)? (?:ever )?(?:do|did|done|say|said|try|make) (?:ever )?(?:counts?|matters?|works?|helps?|sticks?|(?:is|was)(?: ever)? (?:good )?enough|goes right|gets noticed|makes a difference|changes anything)\b/,'since'],
- [/\bnothing (?:good )?ever (?:works out|goes right|goes my way|happens)(?: (?:for|to) me)?\b/,'last'],
- [/\b(?:things like that|good things|nice things|things) (?:never work out for|never happen to|don't happen to|don't work out for) (?:people like )?me\b/,'last'],
- [new RegExp("\\b(?:it's|it is) never (?:good )?enough(?: for "+PLUCK_WHO+")?\\b"),'since'],
- [new RegExp("\\bi'm (?:just |so |such )?(?:just )?"+PLUCK_SELF+"\\b"),'said'],
- [/\bi'm (?:such )?a (?:terrible|bad|awful|rubbish|useless|lousy) (?:person|mother|mum|mom|father|dad|parent|wife|husband|partner|friend|son|daughter|sister|brother)\b/,'said'],
- [/\bi'm the kind of person who (?:ruins|breaks|messes up|spoils|wrecks) (?:it|things|everything)\b/,'said'],
- [/\beverything i (?:touch|do) (?:goes wrong|falls apart|breaks|turns to (?:shit|crap|dust))\b/,'last'],
- [/\bnothing(?:'s| is) ever going to change\b/,'said'],
- [/\bif i don't do it (?:nobody|no one) will\b/,'last'],
- [/\b(?:people|men|women|everyone) always (?:leaves?|goes?|let me down|lets me down)\b/,'last'],
- [/\bi'm (?:just )?too much(?: for (?:him|her|them|people|everyone|anyone))?\b/,'said'],
- [/\bi (?:don't|do not) (?:matter|count)(?: to (?:him|her|them|anyone|my [a-z]+))?\b/,'said'],
- [/\bi (?:can't|cannot|can never|never) (?:ever )?(?:do|get) (?:anything|a thing|one thing) right\b/,'said'],
- [/\bi (?:always )?get it wrong(?: every (?:single )?time)?\b/,'last',0,/^i get it wrong$/],
- [/\b(?:it's|it is|it was|that's) all my fault\b/,'fault'],
- [/\bit's always (?:me|my fault)\b/,'last',1],
- [/\bi'm always the one (?:who|that)\b/,'last',1],
- [/\bi always end up (?:alone|on my own|by myself|last)\b/,'last'],
- [/\bi always end up [a-z]+ing\b/,'last',1],
- [/\bi (?:just )?always (?:(?:mess|screw|fuck) (?:it |things |everything |this )?up|ruin (?:it|things|everything)|say the wrong thing|pick the wrong (?:one|person|people|man|men|guy|guys)|come last|let (?:people|everyone|him|her|them) down|give in|back down|freeze(?: up)?|choke|blow it|fail|lose|push people away|get left (?:out|behind)|feel (?:left out|invisible|stupid|small))\b/,'last'],
- [/\bi (?:just )?never (?:finish (?:anything|things|stuff)|say anything|speak up|stick (?:at|to|with) anything|get (?:a say|a turn|asked|picked|chosen|what i want)|win|fit in(?: anywhere)?|belong anywhere|measure up|do enough|come first|put myself first|stand up for myself|ask for (?:help|anything)|know what to say|learn)\b/,'last'],
- [/\b(?:nobody|no one|no-one) (?:(?:ever|even|really|actually) )*(?:listens to me|listens|cares|cares about me|cares what i (?:think|want|say)|asks me(?: (?:what|how) i [a-z]+)?|notices me|notices|sees me|helps me|helps|believes me|likes me|gets me|understands me|understands|calls me|takes me seriously|respects me|has my back)\b/,'who'],
- [/\b(?:that's|that is|it's) just (?:how|who|the way) i(?:'m| am)\b/,'am'],
- [/\bi've always been (?:like (?:this|that)|this way|that way|the (?:quiet|difficult|weird|odd|stupid|lazy|fat|bad) one)\b/,'am'],
- [/\bi'm just (?:like that|built that way|made that way)\b/,'am']];
-var PLUCK_PAST=[
- [/\b(?:his|her|their) usual (?:thing|self|act|routine|stuff|nonsense|crap|trick|tricks|game|performance|bit|way)\b/,'thing'],
- [/\b(?:that|the) thing (?:that )?(?:he|she|they) (?:always )?(?:does|do)\b/,'thing'],
- [/\b(?:the )?same (?:as (?:always|ever|usual)|old (?:story|thing|stuff|crap|nonsense)|(?:thing|story|fight|argument) every time)\b/,'same'],
- [/\byou know what (?:he|she)'s like\b/,'know'],
- [/\byou know how (?:it is|it goes|it gets|(?:he|she) (?:is|gets)|they (?:are|get))\b/,'know'],
- [/\bit is what it is\b/,'is'],
- [/\bthe usual\b/,'same'],
- [/\bi'm used to it(?: by now)?\b/,'usedto']];
-var PLUCK_SHRUG=[
- [/\bwhatever\b/,'there'],
- [/\b(?:it's|it was|i'm) fine\b/,'fine'],
- [/\bi'm (?:just|only) tired\b/,'tired'],
- [/\b(?:no|not a) big deal\b/,'like'],
- [/\bit (?:doesn't|didn't) (?:really )?matter\b/,'like'],
- [/\bit(?:'s| was) nothing\b/,'like']];
-
-/* someone else, by a word that stands for one or by who they are to them */
-var PLUCK_PERSON=/\b(?:he|she|they|him|her|his|them|their|everyone|everybody|mum|mom|dad|my (?:boss|manager|husband|wife|partner|boyfriend|girlfriend|ex|brother|sister|son|daughter|friend|mate|mother|father|parents|family|kids|uncle|aunt|nan|gran))\b/;
-/* good news, and a nice thing said fondly: neither is plucked */
-var PLUCK_GOOD=/\b(?:got the job|got in|passed|promoted|engaged|pregnant|we won|i won|good news|best (?:day|night|thing)|so happy|really happy|over the moon|went (?:really |so )?well|proud of (?:me|myself)|i did it|finally did|can't stop smiling|so excited|thrilled)\b/;
-var PLUCK_FOND=/\b(?:love|loved|lovely|great|happy|laugh|laughed|laughing|funny|hug|hugged|fun|sweet|kind|proud|beautiful|enjoyed?|perfect|brilliant|amazing|delicious|cosy|cute)\b/;
-/* a turn that carries this much is answered by the reply model or the door,
-   and never by a rule with a question in it */
-var PLUCK_HEAVY=/\b(?:died|dying|dead|passed away|death|miscarriage|miscarried|cancer|raped?|assault(?:ed)?|abused?|hit me|hits me|beat me|miss me|better off|without me|if i (?:was|were|wasn't|weren't|died|disappeared)|disappear|no point|the point of|end it|wake up|a burden|hurt myself|can't go on|give up on life|be here anymore|be alive)\b/;
-/* a feeling named straight out is worth more than the shrug beside it */
-var PLUCK_FELT=/\bi(?:'m| am| was| feel| felt) (?:just |so |really |still |very |a bit |kind of |pretty )*(?:angry|furious|mad|sad|anxious|scared|afraid|terrified|worried|ashamed|guilty|lonely|hurt|jealous|embarrassed|humiliated|devastated|heartbroken|upset|disgusted|frustrated)\b/;
-var PLUCK_WORK=/\b(?:ran|run|gym|swim|swam|cycled|marathon|workout|flight|jet ?lag|night shift|new ?born|didn't sleep|slept)\b/;
-var PLUCK_VERBS='(?:said|says|say|told me|tells me|telling me|thinks|thought|reckons|goes|was like|is like|keeps saying|kept saying|used to say|shouted|yelled)';
-
-function pluckLow(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").toLowerCase();}
-/* WHY A TURN IS LEFT ALONE, by name, or '' when it may be read. Every one of
-   these is a turn that is about the talk, or already has an answer. */
-function pluckHold(text,ctx){
- ctx=ctx||{}; var t=pluckLow(text).replace(/\s+/g,' ').trim(), u=t.replace(/^(?:(?:ok|okay|so|well|um|uh|and|but|hey|right|oh|yeah)[, ]+)+/,'');
- if(!t)return 'empty';
- if(ctx.safe||srcSafe(text)||PLUCK_HEAVY.test(t))return 'safe';
- if(ctx.mis)return 'misheard';
- if(pluckNo(text))return 'no';
- if(/\?/.test(t)||/^(?:what|how|why|who|where|when) (?:do|does|did|are|is|am|can|should|would|will|about|was|were)\b/.test(u)||
-    /^(?:can|could|do|did|are|will|would|should) (?:you|we|i)\b/.test(u))return 'question';
- if(/\b(?:help me|i (?:want|need) you|i need (?:a|an|some|to ask)|ask me|give me|show me|talk to me|let's|can you|could you)\b/.test(t)||/^(?:tell|open|play|run|stop|start|save|delete|go|take|read)\b/.test(u))return 'asks';
- if(/^(?:no|nope|nah)(?:[,.!]| (?:i|that|it|not|you)\b)/.test(u)||/^(?:wait|actually|not )/.test(u)||/\bi (?:didn't|never|did not) (?:say|mean)\b(?! (?:anything|a word|a thing|much|nothing|to)\b)/.test(t)||
-    /\bi (?:said|meant)\b[^.]*\bnot\b/.test(t)||/not what i (?:said|meant)|that's not (?:it|right|true|what)\b/.test(t))return 'correction';
- /* you, said to SeaQ. "you know" and "you guys" are not */
- if(/\b(?:you're|you are|you always|you never|you keep|you don't|you didn't|you just|you said|you asked|you got|you lost|you should|thank you|thanks|god damn it|shut up|this app|never mind)\b/.test(t))return 'complaint';
- if(PLUCK_GOOD.test(t))return 'good';
- if(srcAct(text))return 'talk';
- try{if(hubIntent(text,{}))return 'command';}catch(e){}
- return '';}
-/* "not now" and its kind, said about being asked, whatever else is going on */
-function pluckNo(text){
- var t=pluckLow(text).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
- return /\b(?:(?:don't|do not|rather not|not going to) (?:want to |wanna )?(?:talk about|get into|go into|go there|discuss)|not now|not today|not right now|leave (?:it|that)(?: alone)?$|drop it|let it go$|skip (?:it|that)|stop asking|no more questions|too many questions|next question|move on$)\b/.test(t)
-  ||/^(?:no|nope|nah|no thanks|no thank you|pass|later|not really)$/.test(t);}
-/* the clause the phrase sits in, back to the last full stop */
-function pluckBefore(low,at){var b=low.slice(0,at), i=Math.max(b.lastIndexOf('.'),b.lastIndexOf('!'),b.lastIndexOf(';'),b.lastIndexOf('\n')); return b.slice(i+1);}
-/* whose line it is, and whether it is taken back in the same breath */
-function pluckTheirs(low,at,end){
- var b=pluckBefore(low,at), m, re=new RegExp("([a-z']+)(?: (?:just|always|then|never))? "+PLUCK_VERBS+'\\b','g'), last=null;
- while((m=re.exec(b)))last=m;
- if(last&&last[1]!=='i'&&last[1]!=='and'){
-  /* "she went quiet and I thought" is caught by last being the I; after
-     somebody else's saying, only a fresh I starts the person's own clause */
-  if(!/\b(?:and|but|so) (?:then )?i\b/.test(b.slice(last.index+last[0].length)))return false;}
- if(/\b(?:(?:was|been|got|were) told|used to|no longer|stopped|don't think|don't believe|not that|not like|doesn't mean|isn't true|as if|unless|what if)\b/.test(b))return false;
- if(/\b(?:if|not|isn't|wasn't)\s*(?:that )?$/.test(b))return false;
- if(/\b(?:not any ?more|don't think that now|just kidding|joking|haha|lol)\b/.test(low.slice(end)))return false;
- if(/\b(?:song|lyrics?|novel|character|movie|film)\b/.test(low))return false;
- return true;}
-/* every place a list matches, each as {at,end,form,kind}, or nothing */
-function pluckHits(low,list,kind){
- var out=[];
- list.forEach(function(r){
-  var re=new RegExp(r[0].source,'g'), m;
-  while((m=re.exec(low))){
-   var at=m.index, end=at+m[0].length;
-   if(r[3]&&r[3].test(m[0]))continue;
-   if(r[2]){   /* on to the end of the clause: a mark, a joining word, or a new subject */
-    var rest=low.slice(end), stop=rest.search(/[.,;:!?\u2014\u2026]|\s(?:and|but|so|because|cause|cos|when|while|then|like|he|she|they|we|i|i'm|it's)\b/);
-    var tail=(stop<0?rest:rest.slice(0,stop)).replace(/\s+$/,''); end+=tail.length;}
-   else if(!PLUCK_AFTER.test(low.slice(end))||r[1]==='said'&&/^\s+in the\b/.test(low.slice(end)))continue;
-   var q=low.slice(at,end);
-   if(q.split(/\s+/).length>PLUCK_WORDS||q.length>THR_PHRASE)continue;
-   out.push({at:at,end:end,form:r[1],kind:kind});}});
- /* the later one, and of two that start together the longer */
- return out.sort(function(a,b){return b.at-a.at||b.end-a.end;});}
-/* THE PICK, with no rate in it: {quote,kind,form} or null. ctx is {safe, mis,
-   cq}, cq SeaQ's last line. */
-function pluckFind(text,ctx){
- ctx=ctx||{}; var raw=String(text==null?'':text);
- if(pluckHold(raw,ctx))return null;
- var low=pluckLow(raw), fond=PLUCK_FOND.test(low), who=PLUCK_PERSON.test(low);
- var pick=pluckHits(low,PLUCK_HARD,'hard').filter(function(h){return pluckTheirs(low,h.at,h.end);})[0];
- if(!pick&&!fond)pick=pluckHits(low,PLUCK_PAST,'past').filter(function(h){
-  if(!pluckTheirs(low,h.at,h.end))return false;
-  /* the usual, as a thing that happened and not a coffee */
-  return low.slice(h.at,h.end)!=='the usual'||/(?:[.,;:!]|\b(?:was|it's|just|did))\s*$/.test(low.slice(0,h.at));})[0];
- if(!pick&&!fond&&who&&!PLUCK_FELT.test(low))pick=pluckHits(low,PLUCK_SHRUG,'shrug').filter(function(h){
-  var q=low.slice(h.at,h.end), aft=low.slice(h.end), bef=low.slice(0,h.at);
-  if(!pluckTheirs(low,h.at,h.end))return false;
-  /* a shrug closes its sentence. "whatever happens" and "it's fine now" do not */
-  if(!/^\s*(?:$|[.,;!\u2026])/.test(aft))return false;
-  if(q==='whatever'&&!/(?:^|[.,;!\u2026]|\b(?:but|and|so|like))\s*$/.test(bef))return false;
-  if(q==="i'm fine"&&/\bhow (?:are|have) you\b|\bare you (?:ok|okay|alright)\b/i.test(String(ctx.cq||'')))return false;
-  return !(/tired$/.test(q)&&PLUCK_WORK.test(low));})[0];
- if(!pick)return null;
- var quote=raw.slice(pick.at,pick.end);
- /* word for word, or not at all, and never a number or an address */
- if(!quote||raw.indexOf(quote)<0||/\d{3,}|@/.test(quote))return null;
- return {quote:quote,kind:pick.kind,form:pick.form,sure:pick.kind!=='shrug'};}
-
-/* THE QUESTION. Their words, turned round to them, then one short question in
-   plain talk: what happened, how it goes, how long. No because, no name for a
-   feeling, no verdict. The lines that would sound like agreeing if SeaQ said
-   them flat ("you're not good enough") open on "You said". */
-var PLUCK_ASK={
- since:['{q}. When did that start?'],
- last:['You said {l}. What happened the last time?','You said {l}. When did that start?'],
- who:['{q}. Who comes to mind first?','{q}. When did that start?'],
- said:['You said {l}. When did you first think that?'],
- fault:['You said {l}. What happened just before that?'],
- am:['{q}. Has it always been that way?'],
- thing:['{q}. What is that?','{q}. What does that look like?'],
- same:['{q}. How does it go?'],
- know:['{k}. How is that for you?'],
- is:['It is what it is. What is it, for you?'],
- usedto:['You said {l}. How long has it been like that?'],
- there:['Whatever. What happened there?'],
- fine:['Fine. Fine how?'],
- tired:['Just tired. Tired how?'],
- like:['{q}. What was it like?']};
-var PLUCK_TURN={"i'm":'you\u2019re',"i've":'you\u2019ve',i:'you',me:'you',my:'your',myself:'yourself',am:'are'};
-function pluckTurned(q){
- return String(q).replace(/[\u2018\u2019]/g,"'").split(/\s+/).map(function(w){var k=w.toLowerCase(); return PLUCK_TURN[k]||(k==='i'?'you':w);}).join(' ').replace(/'/g,'\u2019');}
-function pluckLine(pk,n){
- if(!pk)return '';
- var f=PLUCK_ASK[pk.form]; if(!f)return '';
- var l=pluckTurned(pk.quote), up=function(s){return s.charAt(0).toUpperCase()+s.slice(1);};
- l=l.charAt(0).toLowerCase()+l.slice(1);
- return f[(n||0)%f.length].replace('{q}',up(l)).replace('{l}',l).replace('{k}',up(l.replace(/^you know /,'')));}
-
-/* ONE TURN OF A TALK. state is what the last call handed back, or null for a
-   new talk. ctx is {safe, mis, cq, quiet, follow}: quiet when the person has
-   asked not to be asked, or SeaQ has just asked twice; follow when a thread
-   offered at the hello was taken up. Answers {state, pluck, kept, end}: pluck
-   with its line when this turn is plucked, kept the phrase when this turn
-   answered the last one, end why the last one was let go. */
-function pluckStep(state,text,ctx){
- ctx=ctx||{};
- var s=Object.assign({n:0,last:-9,till:0,shut:false,wait:null,count:0,used:[]},state||{}), out={state:s,pluck:null,kept:null,end:''};
- s.used=s.used.slice(); s.n++;
- var why=pluckHold(text,ctx);
- if(s.wait){
-  var w=s.wait; s.wait=null;
-  /* SAVED ONLY WHEN IT IS ANSWERED. A no shuts plucking for this talk; a
-     correction throws the phrase away; a question, a complaint, a command, a
-     new subject or a bare yeah is no answer. A change of subject nobody
-     marks ("so the car broke down") is not something a rule can hear. */
-  if(why==='no'){s.shut=true; out.end='no';}
-  else if(why&&why!=='good')out.end=why;
-  else if(thrNewStory(text)||/^(?:(?:so|well|ok|okay)[, ]+)?any ?way(?:s)?\b/.test(pluckLow(text).trim()))out.end='subject';
-  else if(pluckLow(text).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean).length<2)out.end='bare';
-  else if(/^(?:i (?:don't|do not) know|not sure|i guess|dunno|i don't remember)[.! ]*$/.test(pluckLow(text).trim()))out.end='bare';
-  else{out.kept={p:w.quote,kind:w.kind}; s.till=s.n+PLUCK_FOLLOW;}
-  return out;}
- if(why==='no')s.shut=true;
- if(ctx.follow)s.till=Math.max(s.till,s.n+PLUCK_FOLLOW);
- if(why||s.shut||ctx.quiet||s.n<PLUCK_FROM||s.n-s.last<PLUCK_EVERY||s.n<=s.till)return out;
- var pk=pluckFind(text,ctx); if(!pk||s.used.indexOf(pk.quote.toLowerCase())>=0)return out;
- pk.line=pluckLine(pk,s.count);
- s.last=s.n; s.count++; s.used.push(pk.quote.toLowerCase()); s.wait={quote:pk.quote,kind:pk.kind};
- out.pluck=pk; return out;}
-/* THE MODEL WAS TOLD AND MAY NOT HAVE ASKED. A written reply counts as the
-   pluck only if it asks and carries a word of the phrase; if not, the next
-   turn is not an answer to it. */
-var PLUCK_SMALL=['i','i\'m','it','it\'s','is','was','the','a','me','my','that','to','just','his','her','their','you','you\'re'];
-function pluckAsked(line,quote){
- var l=' '+pluckLow(line).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ')+' ';
- return /\?/.test(String(line||''))&&pluckLow(quote).split(/\s+/).some(function(w){return PLUCK_SMALL.indexOf(w)<0&&l.indexOf(' '+w+' ')>=0;});}
+var STN_MAX=48;
+/* the small words a mouth starts on, which are not the story. The second list
+   goes only with its comma: "No one cares" without its first word says the
+   opposite */
+var STN_LEAD=/^(?:(?:so|um|uh|er|ok|okay|hey|hi|hello|yeah|and|but|anyway|cq)(?=[\s,]|$)[\s,]*|(?:well|yes|no|like|listen|look|right|you know|i mean)\s*,\s*)/i;
+/* a cut never ends on a word that is waiting for the next one */
+var STN_TAIL=/[\s,;:-]+(?:and|or|but|so|because|that|which|who|when|while|if|in|on|at|of|to|the|a|an|my|his|her|their|our|your|with|for|from|by|as|was|is|are|were|i|he|she|they|we|it|not|just|very|really|like|even|how|until|before|than|about|won't|don't|i'd|i've|i'm)$/i;
+function stnCut(s){
+ if(s.length<=STN_MAX)return s;
+ /* one character past the cap, so a phrase that ends exactly on it is kept whole */
+ var c=s.slice(0,STN_MAX+1), at=-1, m, rx=/,\s|;\s|\s(?=(?:and|because|but|so|when|while|which)\s)/gi;
+ while((m=rx.exec(c)))if(m.index>=16)at=m.index;
+ if(at<0)at=c.lastIndexOf(' ');
+ c=c.slice(0,at>0?at:STN_MAX);
+ for(var i=0;i<6&&STN_TAIL.test(c);i++)c=c.replace(STN_TAIL,'');
+ return c.replace(/[\s,;:-]+$/,'');}
+/* the sentences a story could be called by, in the order they were said */
+function stnSentences(text){
+ return String(text==null?'':text).split(/[.!?\u2026\r\n\u2028\u2029]+/).map(function(s){
+  s=s.replace(/["\u201c\u201d<>]/g,'').replace(/\s+/g,' ').trim();
+  for(var i=0,was='';i<4&&s!==was;i++){was=s; s=s.replace(STN_LEAD,'');}
+  return s;}).filter(function(s){return /[a-z]/i.test(s)&&!/\d{3,}|@/.test(s);});}
+/* THE PHRASE IT OPENED WITH. "I had a long day" said before the story is not
+   the story, so the first sentence with a person, a deed or any weight in it
+   is taken first, then the first of three words or more. */
+function storyOpen(text){
+ if(srcSafe(String(text==null?'':text)))return '';
+ var L=stnSentences(text);
+ var one=L.filter(function(s){return srcSpot(s)||parseStory(s).hits.length;})[0]
+  ||L.filter(function(s){return s.split(' ').length>=3;})[0]||L[0]||'';
+ return stnCut(one);}
+/* THE FEELING THEY SAID, in their word. A word counts only when it names a
+   feeling itself (it states one, or the adjective table does), never the
+   feeling guessed for a place the words reached, and a word said with a no is
+   already out of hits. A correction they typed is what they agreed to, so it
+   goes first. */
+function storyFelt(text,verdicts){
+ var t=String(text==null?'':text); if(srcSafe(t))return '';
+ var fix=(verdicts||[]).filter(function(v){return v&&v.v==='fix'&&typeof v.fix==='string'&&v.fix.trim()&&v.fix.length<=24&&!srcSafe(v.fix);})[0];
+ if(fix)return fix.fix.trim().toLowerCase().replace(/["\u201c\u201d<>.!?]/g,'');
+ var open=' '+normMap(storyOpen(t)).s.trim()+' ', h=parseStory(t).hits.filter(function(x){return (x.fet||x.charge)&&typeof x.t==='string'&&x.t.trim();});
+ /* a feeling already inside the phrase is not said twice */
+ if(h.some(function(x){return open.indexOf(' '+x.t.trim()+' ')>=0;}))return '';
+ return h.length?h[0].t.trim():'';}
+/* the feeling of an address as a noun, for a release nobody named a story for */
+function storyFeelNoun(cf){return cf==='Sad'?'sadness':String(cf||'').toLowerCase();}
+/* THE SHORT NAME, "the boss thing" (engine/threads.js). It stands in for the
+   person's own words wherever a line goes to the model, because a sentence
+   from an earlier entry leaves the device only on the grant for it. */
+function storyThing(text){
+ var t=String(text==null?'':text);
+ return srcSafe(t)?'':thrClean(thrFromSpot(srcSpot(t)));}
+/* A STORY HAS BEEN RELEASED when a receipt names it. Read off the ledger every
+   time and stored nowhere. A run that was ended early leaves the story in,
+   because part of it was not reached. */
+function storyReleased(entry,receipts){
+ return !!entry&&(receipts||[]).some(function(r){return r&&!r.undone&&!r.halted&&r.entry===entry.t;});}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{pluckHold:pluckHold,pluckFind:pluckFind,pluckLine:pluckLine,pluckStep:pluckStep,pluckAsked:pluckAsked,pluckNo:pluckNo,PLUCK_ASK:PLUCK_ASK,PLUCK_EVERY:PLUCK_EVERY,PLUCK_FROM:PLUCK_FROM,PLUCK_FOLLOW:PLUCK_FOLLOW});}
+ Object.assign(module.exports,{STN_MAX:STN_MAX,storyOpen:storyOpen,storyFelt:storyFelt,storyFeelNoun:storyFeelNoun,storyThing:storyThing,storyReleased:storyReleased});}
 /* ============================================================
    THE MODEL READS THE LINE AND THIS CHECKS IT, 24 December. The owner was
    asked "Can the AI model read each line you say to CQ to spot a painful

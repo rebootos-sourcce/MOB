@@ -114,7 +114,7 @@ ok('ordinary duplicate cooldown retains no-op',fence.events.length===0);
 
 /* Quick Release preview reads the exact native allowance and period functions.
    Fixture DOM objects, no browser, private input, microphone or server calls. */
-const qr=read('atuned_src/ui/quickrelease.js'),story=read('atuned_src/ui/storyui.js'),sheet=read('atuned_src/shell/head.html');
+const qr=read('atuned_src/ui/quickrelease.js')+'\nfunction atuResize(){}\n',story=read('atuned_src/ui/storyui.js'),sheet=read('atuned_src/shell/head.html');
 /* from the flag on, so qrGoReady and QUICK_RELEASE_ENABLED come with the
    panel that reads them (4 December). The fixture sets the flag itself, so
    these checks hold whichever value the build ships. */

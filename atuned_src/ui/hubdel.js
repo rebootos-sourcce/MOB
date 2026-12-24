@@ -11,7 +11,8 @@
    named and asked about, none is said, and the target is held as the item
    itself and not as its place in a list, because a list can move between the
    question and the yes. The person's own words are never spoken: a story is
-   named by its day and what it is about, and its words are on the yes card.
+   named by its day and its short name (storyThing, engine/storyname.js), never
+   by a judgement on the person, and its words are on the yes card.
    ============================================================ */
 /* the items a hint may point at. at is when, text is what the hint is read
    against, where is the control's own index at the moment it is asked */
@@ -54,8 +55,12 @@ function hubDelDay(at){
  return /week|while/.test(d)?j3When(at):d;}
 function hubDelName(o){
  if(o.k==='story'){
-  var ids=[]; try{ids=qrFoundFromText(o.text).map(function(n){return n.i;});}catch(e){ids=[];}
-  return 'from '+hubDelDay(o.at)+(ids.length?', about '+hubNames(ids.slice(0,2)):'');}
+  /* said aloud with a question about losing it, so the short name and not the
+     sentence, which stands on the card (tests/hubdel.js holds that): "the boss
+     thing", or the feeling they said when no person or deed is in it */
+  var nm=storyThing(o.text);
+  if(!nm){var f=parseStoryEntry(o.ref).imprints.filter(function(im){return !im.inferred;})[0]; nm=f?storyFeelNoun(f.fetter):'';}
+  return 'from '+hubDelDay(o.at)+(nm?', about '+nm:'');}
  if(o.k==='day')return o.text+' from '+hubDelDay(o.at);
  if(o.k==='saved')return o.nm+' in Saved';
  return o.nm+(o.p.when?', '+String(o.p.when).toLowerCase():'');}

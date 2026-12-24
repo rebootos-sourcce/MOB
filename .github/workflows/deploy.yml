@@ -655,6 +655,8 @@ jobs:
           - { gate: pluck, timeout: 20, command: node tests/pluck.js }
           - { gate: pluckpage, timeout: 20, command: node tests/pluckpage.js }
           - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
+          # from talk to release, 24 December: a saved talk is found, named in the person's words, and in the release list until its receipt lands
+          - { gate: storyname, timeout: 20, command: node tests/storyname.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # two ways to understand, one way to act, 24 December (CQ design D2): the reply may name what was asked for, and nothing runs or is written without a yes
           - { gate: hubwants, timeout: 20, command: node tests/hubwants.js }

@@ -306,6 +306,8 @@ BROWSER = {
     'pluckpage': ('node tests/pluckpage.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
+# from talk to release, 24 December (tests/storyname.js).
+    'storyname': ('node tests/storyname.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
 # the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
