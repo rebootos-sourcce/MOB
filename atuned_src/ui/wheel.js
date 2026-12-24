@@ -1809,6 +1809,18 @@ function drawSig(r){
  return [effView(),Object.keys(layVisible()).sort().join('.'),S.tab,S.who,S.hover&&S.hover.k,S.pin&&(S.pin.nm||S.pin.k),
          LIGHT()?1:0,S.theme,S.zoom.toFixed(3),S.panx|0,S.pany|0,
          d.toFixed(3),r.CQ.toFixed(3)].join('|');}
+/* THE ATMOSPHERE IS THE LOWEST THING ON THE FIELD, owner 24 December: "the field atmosphere seems
+   to be overlaid on top of the effects. So you can't see the details of any of the elements."
+   Nothing was stacked over the canvas: its threads, bands and rings were painted at .06 to .35
+   alpha, so the room behind showed straight through them and read as a veil on top. The finished
+   frame is laid over itself FIELD_SOLID times, which keeps every colour and every place and only
+   closes the alpha (.1 to .27, .35 to .73, solid stays solid). Called after a real repaint only,
+   past draw's signature check, so it never compounds from one frame to the next. */
+const FIELD_SOLID=2;
+function fieldSolid(){
+ g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;
+ for(let i=0;i<FIELD_SOLID;i++)g.drawImage(g.canvas,0,0);
+ g.restore();}
 function draw(r){
  /* The ease used to be a flat .14 of the remaining distance per frame, which
     makes the settle a function of the display and not of the design. On the
@@ -1830,4 +1842,5 @@ function draw(r){
  if(sig!==null&&sig===DRAW_SIG) return;    /* nothing moved and nothing will */
  DRAW_SIG=sig;
  g.clearRect(0,0,CW,CH);HIT=[];LBL=[];
- drawWheel(r,effView());}
+ drawWheel(r,effView());
+ fieldSolid();}
