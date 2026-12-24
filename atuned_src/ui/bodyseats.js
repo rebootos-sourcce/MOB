@@ -73,9 +73,9 @@ function bmThread(g,L,ox,px){
 /* THE STATE MARK, only where a seat is impaired: the app's own five shapes
    (NERVE5GLYPH, ui/component.js) at the foot of its ring, on the spine line */
 var BMMARKP={};
-function bmStateMark(g,x,y,p,px,c){
+function bmStateMark(g,x,y,p,px,c,rad){
  var k=bmGlowKey(p); if(k==='open')return;
- var R=bmMarkRad(), f=R*px/NV5R;
+ var R=rad||bmMarkRad(), f=R*px/NV5R;
  g.save();g.beginPath();g.arc(x,y,(R+1.7)*px,0,BMTAU);g.fillStyle='rgb('+bmNight()+')';g.fill();
  g.translate(x-12*f,y-12*f);g.scale(f,f);g.lineWidth=1.7*px/f;g.lineCap='round';g.lineJoin='round';
  g.strokeStyle=bmRgba(bmMix(c,[239,237,232],.62),1);g.stroke(BMMARKP[k]||(BMMARKP[k]=new Path2D(NERVE5GLYPH[k])));g.restore();}
@@ -120,8 +120,9 @@ function bmDrawOn(n){if(bmCalm())return 1;var t=clamp(((BM.ent||0)-n*.04)/.28,0,
 /* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". The band fd8d99f92 had down the
    middle of the well, as it measured there: 8 px of white at 11 percent, 25 px clear of the head and foot of the well.
    And the seven are pills on it again, each with its load: "we need to see the percent load" */
-var BMPILLR=14, BMPILLH=40;
-function bmPillW(){return Math.min(124,bmBarW()-8);}
+/* one line in each: disc, name, load, all on the pill's centre line, the disc and the load the same 7 px in from its ends */
+var BMPILLR=13, BMPILLH=40, BMPILLMR=6, BMPILLMX=29, BMPILLMY=9.5;
+function bmPillW(){return Math.min(142,bmBarW()-6);}
 /* a seat's load, whole percent off the reading (seatRows, engine/compute.js): what its addresses hold against the most
    they could. Null where there is no reading */
 function bmSeatLoad(band){
@@ -134,10 +135,14 @@ function bmDrawBar(g){
  var page=function(){g.setTransform(d,0,0,d,0,0);};
  page();g.fillStyle='rgba(255,255,255,.11)';g.fillRect(cx-4,25,8,BM.H-50);
  if(!BM.r||BM.r.unread)return;
+ /* a figure opened into a region puts the pills down, as it always has; the divider stays */
+ if(bmAimZoomed()){BM.pills={};return;}
  var L=bmSeatCol(); if(!L)return;
  var Y=bmSeatYs(), z=BMPILLR/BMSEATR, px=1/z, hz=bmFitCam(0).z*.72, half=bmBarW()/2, flow=!!BM.ov.on.flow;
  var w=bmPillW(), x0=cx-w/2, dx=x0+BMPILLH/2;
  var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*dx,d*Y[m.k].at);};
+ /* where each pill is drawn, page pixels of the well */
+ BM.pills={};
  if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
   seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
  g.globalAlpha=1;
@@ -150,12 +155,15 @@ function bmDrawBar(g){
    var len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])+Math.abs(pts[2][0]-pts[1][0]);
    page();g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[2][0],pts[2][1]);
    g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(c,a);g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);});
+  var hot=BMHOTSEAT===m.k||PMPICK===m.k;
+  BM.pills[m.k]={x:x0,y:q.at-BMPILLH/2,w:w,h:BMPILLH};
   page();g.globalAlpha=bmDim(m.k);bmPill(g,x0,q.at,w);g.fillStyle='rgba(11,13,18,.9)';g.fill();
-  g.strokeStyle=bmRgba(c,.45+.5*own);g.lineWidth=1;g.stroke();
+  /* pointed at or held, the pill's own edge says so: a ring round the disc would cross it */
+  g.strokeStyle=hot?'rgba(239,237,232,.9)':bmRgba(c,.45+.5*own);g.lineWidth=hot?1.4:1;g.stroke();
   /* the disc: the ring, its shut ring and state mark, as they read on the body. With Flow off, one even look */
   var p=flow?m.pass:.55;
   seat(m,z);
-  bmSeatRing(g,0,0,p,bmSeatC(m.b),px,BMHOTSEAT===m.k||PMPICK===m.k,flow);
+  bmSeatRing(g,0,0,p,bmSeatC(m.b),px,false,flow);
   /* the load as a bright arc over the state ring, clockwise from the top */
   var load=bmSeatLoad(m.b);
   if(load>0){g.beginPath();g.arc(0,0,BMSEATR,-Math.PI/2,-Math.PI/2+BMTAU*load/100);
@@ -163,9 +171,10 @@ function bmDrawBar(g){
   var sb=PMBANDS.filter(function(x){return x.b===m.b;})[0], sf=sb?sonifyPulse('chakra:'+sb.k):0;
   if(sf>0){g.beginPath();g.arc(0,0,BMSEATR+3*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}
   g.globalAlpha=1;});
- /* the state marks after every pill, so the next pill down never covers one */
- if(flow)L.forEach(function(m){seat(m,z);g.globalAlpha=bmDim(m.k);
-  bmStateMark(g,0,BMSEATR+bmMarkRad()*.56*px,m.pass,px,bmTone(bmSeatC(m.b),m.pass));});
+ /* a closed seat's state mark is a badge on the lower right of its disc, inside its own pill, so pills never collide on a
+    short window */
+ if(flow)L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
+  bmStateMark(g,x0+BMPILLMX,Y[m.k].at+BMPILLMY,m.pass,1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
  g.globalAlpha=1;page();}
 /* each seat's point on one figure, at the end of its leader: a small open marker over the channels and under the nodes.
    One each for Crown and Root too: the top of the head and the base of the spine */

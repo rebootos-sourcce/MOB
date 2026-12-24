@@ -146,8 +146,8 @@ const fig=await page.evaluate(()=>({
  vecColor:(()=>{const v=document.querySelector('#emap .pm-vec');
   return v?getComputedStyle(v).color:'none'})(),
  seats:document.querySelectorAll('#emap circle.pm-seat').length}));
-/* CHANGED 22 December, owner-approved glow mock: the Body shows one figure, so one outline */
-ok(fig.vector===1,'vector figure renders when raster is absent, one outline for the one figure, got '+fig.vector);
+/* CHANGED 24 December, owner ruling: "bring the left and right back", so a desk shows Front and Back and two outlines */
+ok(fig.vector===2,'vector figure renders when raster is absent, one outline for each of the two figures, got '+fig.vector);
 ok(fig.vecColor!=='none'&&fig.vecColor!=='rgba(0, 0, 0, 0)','vector stroke colour resolves, got '+fig.vecColor);
 ok(fig.seats===7,'7 seats drawn, got '+fig.seats);
 console.log(' ',JSON.stringify(fig));
@@ -504,7 +504,7 @@ console.log('\n=== the six masks, as pixels on the figure ===');
  ok(mv.hover.off==='\u2013','and leaving the canvas puts the line back, '+mv.hover.off);
  ok(mv.drill.shown&&mv.drill.t.indexOf(mv.drill.pick)>=0&&/Worn over the/.test(mv.drill.t)&&/Carrying the most/.test(mv.drill.t),
   'Read this mask opens '+mv.drill.pick+'\'s summary in Selection, '+mv.drill.t.slice(0,60));
- ok(mv.back.on===mv.before.on&& /* CHANGED 22 December, owner ruling */mv.back.views==='0'&&mv.back.orbs===mv.back.orbsWant&&mv.back.regs&&mv.back.fig&&mv.back.chp,
+ ok(mv.back.on===mv.before.on&& /* CHANGED 24 December, owner ruling: Front and Back side by side */mv.back.views==='0,1'&&mv.back.orbs===mv.back.orbsWant&&mv.back.regs&&mv.back.fig&&mv.back.chp,
   'and the Body gets back all it had: '+mv.back.on+', views '+mv.back.views+', '+mv.back.orbs+' circles');
  ok(mv.people.same===0&&mv.people.d>2000,'the figure is the person\'s: one mask, James against Derek, '+mv.people.d+' pixels apart, James twice '+mv.people.same);
  console.log('  Character: '+mv.lit+' lit, lead '+mv.lead.want+', trace '+T.seats.join('>')+' address '+T.addr.N+', hover '+mv.hover.name+', people '+mv.people.d);
@@ -1013,10 +1013,8 @@ ok(lm.fns==='undefined,undefined,undefined','and nothing is left that paints on 
  await page.evaluate(()=>{rdClose();loadP(PEOPLE.length-1);render();});}
 
 /* ---------------------------------------------------------------------------
-   THE BODY'S ONE FIGURE. 22 December, owner-approved glow mock, replacing the
-   two panels of 18 November: one figure, its own camera, zoom and Whole body
-   back to the fit, and the face turns in place. tests/bodyglow.js holds the
-   centring and the glow.
+   THE BODY'S FIGURES. CHANGED 24 December, owner ruling: Front and Back stand side by side on a desk again, each with its
+   own camera; a phone or a short window keeps the one figure of 22 December. tests/bodyglow.js holds the layout.
 --------------------------------------------------------------------------- */
 console.log('\n=== the Body\'s one figure ===');
 {
@@ -1027,7 +1025,8 @@ console.log('\n=== the Body\'s one figure ===');
  await page.evaluate(()=>{rdClose();loadP(PERSON('Gordon'));setTab(TAB.ENERGY);PMLAYER='map';bmSetFace('front');render();});
  await fr(); await page.waitForTimeout(300); await settle();
  const lay=await page.evaluate(()=>({np:bmPanN(),w:BM.pan[0].w,W:BM.W,svgs:BM.sv.querySelectorAll('svg[data-bmp]').length,vec:document.querySelectorAll('#emap g.pm-vec path').length,views:bmViews().join()}));
- ok(lay.np===1&&lay.w===lay.W&&lay.svgs===1&&lay.vec===1&&lay.views==='0','one panel, the width of the well, showing the front, '+JSON.stringify(lay));
+ /* CHANGED 24 December, owner ruling */ /* two panels of one width, the seats' column between them */
+ ok(lay.np===2&&lay.w<lay.W/2&&lay.w>lay.W/2-90&&lay.svgs===2&&lay.vec===2&&lay.views==='0,1','two panels of one width either side of the divider, Front and Back, '+JSON.stringify(lay));
  ok((await fit())<1e-6,'and it stands on its fit');
  const sv=await page.evaluate(()=>{const b=BM.sv.getBoundingClientRect();return {x:b.left,y:b.top,w:b.width,h:b.height};});
  await page.mouse.move(Math.round(sv.x+sv.w*0.3),Math.round(sv.y+sv.h*0.45));
@@ -1038,7 +1037,8 @@ console.log('\n=== the Body\'s one figure ===');
  await page.evaluate(()=>bmSetFace('back')); await settle();
  const t=await page.evaluate(()=>({views:bmViews().join(),np:bmPanN(),d:BM.pan[0].vec.getAttribute('d')===bmVecD(true),
   seats:document.querySelectorAll('#bmseatp .bm-sp').length,head:(document.querySelector('#bmregs [data-bmface="back"]')||{getAttribute:()=>null}).getAttribute('aria-pressed')}));
- ok(t.views==='1'&&t.np===1&&t.d&&t.head==='true'&&(await fit())<1e-6,'Back turns the figure in place and the rail head says Back, '+JSON.stringify(t));
+ /* CHANGED 24 December, owner ruling */ /* both figures are up, so Back turns the list and neither figure moves */
+ ok(t.views==='0,1'&&t.np===2&&t.head==='true'&&t.seats===7&&(await fit())<1e-6,'Back turns the list, both figures stay where they stand and the rail head says Back, '+JSON.stringify(t));
  await page.evaluate(()=>bmSetFace('front')); await settle();
  await page.setViewportSize({width:390,height:844}); await page.waitForTimeout(400); await settle();
  const ph=await page.evaluate(()=>({one:bmOne(),np:bmPanN(),f:(()=>{const f=bmFitCam(0),c=BM.pan[0].cam;return Math.max(Math.abs(c.x-f.x),Math.abs(c.y-f.y),Math.abs(c.z-f.z));})()}));

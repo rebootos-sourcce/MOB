@@ -2426,7 +2426,7 @@ function bmFlowCol(){
 function bmOne(){return BM.phone||!!BM.one;}
 /* the Body on a desk: two figures and the seats' column between them */
 function bmTwin(){return !!BM.bar&&!bmOne();}
-function bmBarW(){return Math.round(clamp(BM.W*.12,120,150));}
+function bmBarW(){return Math.round(clamp(BM.W*.136,148,150));}
 function bmViews(){return bmOne()?(BM.face==='back'?BMV1:BMV0):BMV01;}
 /* TWO PANELS, OR ONE. With both figures up, the Front is the left half of the
    well and the Back the right half, and each has a camera of its own: a
@@ -2458,6 +2458,10 @@ function bmLayout(){
     to, put the back's left hand in the lane at 2000. The phone's one panel
     has both, so the camera has the back to turn to. */
  if(P0.vec)P0.vec.setAttribute('d',bmVecD(one));
+ /* one figure up has one outline in the page: the Back's panel has no width there, so its own is taken out, and put back
+    when the two stand side by side */
+ if(P1.vec){ if(one&&P1.vec.parentNode){P1.vecG=P1.vec.parentNode;P1.vecG.removeChild(P1.vec);}
+  else if(!one&&!P1.vec.parentNode&&P1.vecG)P1.vecG.appendChild(P1.vec);}
  /* no seats on the figures of a desk, so no press targets for them there either */
  var sg=BM.sv&&BM.sv.querySelector('[data-bmseats]'); if(sg)sg.style.display=bmTwin()?'none':'';}
 /* THE FIT LEAVES THE TOP BAND TO THE BARS. LM moved the overlays and the
@@ -2617,9 +2621,9 @@ function bmStill(dl){
       what let the glow behind him read through him (spec 1A, item 6); round 5 takes it to the comp's twelve percent black.
       His edge is the svg's, in vector, over all of this. */
    /* the Body's own man is 85 percent black (owner approval 22 December); the other doors keep the comp's twelve */
-   /* CHANGED 24 December, owner ruling: "make it darker again... I don't want it pitch black". Side by side it is 60 percent
-      black over the well, darker than the well and lighter than the one figure's */
-   g.fillStyle=bmTwin()?'rgba(0,0,0,.6)':BM.bar?BMMANB:BMMAN;g.fill(G.body[v]);
+   /* CHANGED 24 December, owner ruling: "make it darker again... I don't want it pitch black", and then of 60 percent, "too
+      black... about 20% brighter". Side by side it is 48 percent black over the well */
+   g.fillStyle=bmTwin()?'rgba(0,0,0,.48)':BM.bar?BMMANB:BMMAN;g.fill(G.body[v]);
    bmNerves(g,v,dl.nerve,dl.nsat,false);
    G.nerv[v].forEach(function(nn){if(nn.k!=='seat'&&nn.k!=='flow')return;
     var on=(nn.k==='seat'&&!bmTwin()&&typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK&&b.b===nn.seat;}));
@@ -4200,7 +4204,7 @@ function bmSeatYs(){
 /* seven targets of 44 by 44: down the middle of the well beside two figures, on the one figure's spine where there is one */
 function bmSeatPos(){
  var k=BM.well&&BM.well.querySelector('#bmseatp'); if(!k||k.hidden||!k.firstChild)return;
- var twin=bmTwin(), c=BM.pan[0].cam, z=!twin&&bmAimZoomed(), key=[z?1:0,twin?1:0,c.x.toFixed(2),c.y.toFixed(2),c.z.toFixed(3),BM.H,BM.W,BM.face].join('|');
+ var twin=bmTwin(), c=BM.pan[0].cam, z=bmAimZoomed(), key=[z?1:0,twin?1:0,c.x.toFixed(2),c.y.toFixed(2),c.z.toFixed(3),BM.H,BM.W,BM.face].join('|');
  if(key===BM.seatPK)return; BM.seatPK=key;
  k.classList.toggle('off',z); k.classList.toggle('twin',twin);
  if(z)return;

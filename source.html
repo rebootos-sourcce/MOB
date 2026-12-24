@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v765 ffe8ee0b4 2026-12-24 09:56"><head><meta charset="utf-8">
+<html lang="en" data-build="v766 4f993b544 2026-12-24 10:55"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -5206,14 +5206,13 @@ g.stmk-t{pointer-events:bounding-box}
 .bm-spg{position:absolute;left:50%;top:var(--gy,22px);width:var(--gs);height:var(--gs);transform:translate(-50%,-50%);
  fill:none;stroke:var(--g);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* the seats' pills on the divider between Front and Back (owner ruling 24 December): the disc the canvas draws at the left
-   end, the name, and the load at the lower right */
+   end, the name, and the load at the right, all on one line down the pill's middle */
 .bm-spn,.bm-spv{display:none}
 .bm-seatp.twin .bm-sp,.bm-seatp.twin .bm-spb{width:var(--pw)}
 .bm-seatp.twin .bm-spg{left:20px}
-.bm-seatp.twin .bm-spn{display:block;position:absolute;left:40px;top:7px;white-space:nowrap;
- font-family:var(--sans,'Onest',sans-serif);font-size:12px;line-height:14px;font-weight:var(--w-nav)}
-.bm-seatp.twin .bm-spv{display:block;position:absolute;right:13px;bottom:5px;font-family:var(--num);font-size:11.5px;line-height:13px;
- font-weight:600;font-variant-numeric:tabular-nums;color:#EEF1F4}
+.bm-seatp.twin .bm-spn,.bm-seatp.twin .bm-spv{display:block;position:absolute;top:15px;white-space:nowrap;font-size:12px;line-height:14px}
+.bm-seatp.twin .bm-spn{left:42px;font-family:var(--sans,'Onest',sans-serif);font-weight:var(--w-nav)}
+.bm-seatp.twin .bm-spv{right:7px;font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums;color:#EEF1F4}
 .bm-seatp.twin .bm-sp{transition:opacity var(--m-panel) var(--m-ease-open)}
 .bm-seatp.twin .bm-sp.dim{opacity:.35}
 .stmk-ex{display:inline-flex;align-items:center;gap:6px;margin:12px 2px;padding:5px 11px 5px 7px;
@@ -85242,7 +85241,7 @@ function bmFlowCol(){
 function bmOne(){return BM.phone||!!BM.one;}
 /* the Body on a desk: two figures and the seats' column between them */
 function bmTwin(){return !!BM.bar&&!bmOne();}
-function bmBarW(){return Math.round(clamp(BM.W*.12,120,150));}
+function bmBarW(){return Math.round(clamp(BM.W*.136,148,150));}
 function bmViews(){return bmOne()?(BM.face==='back'?BMV1:BMV0):BMV01;}
 /* TWO PANELS, OR ONE. With both figures up, the Front is the left half of the
    well and the Back the right half, and each has a camera of its own: a
@@ -85274,6 +85273,10 @@ function bmLayout(){
     to, put the back's left hand in the lane at 2000. The phone's one panel
     has both, so the camera has the back to turn to. */
  if(P0.vec)P0.vec.setAttribute('d',bmVecD(one));
+ /* one figure up has one outline in the page: the Back's panel has no width there, so its own is taken out, and put back
+    when the two stand side by side */
+ if(P1.vec){ if(one&&P1.vec.parentNode){P1.vecG=P1.vec.parentNode;P1.vecG.removeChild(P1.vec);}
+  else if(!one&&!P1.vec.parentNode&&P1.vecG)P1.vecG.appendChild(P1.vec);}
  /* no seats on the figures of a desk, so no press targets for them there either */
  var sg=BM.sv&&BM.sv.querySelector('[data-bmseats]'); if(sg)sg.style.display=bmTwin()?'none':'';}
 /* THE FIT LEAVES THE TOP BAND TO THE BARS. LM moved the overlays and the
@@ -85433,9 +85436,9 @@ function bmStill(dl){
       what let the glow behind him read through him (spec 1A, item 6); round 5 takes it to the comp's twelve percent black.
       His edge is the svg's, in vector, over all of this. */
    /* the Body's own man is 85 percent black (owner approval 22 December); the other doors keep the comp's twelve */
-   /* CHANGED 24 December, owner ruling: "make it darker again... I don't want it pitch black". Side by side it is 60 percent
-      black over the well, darker than the well and lighter than the one figure's */
-   g.fillStyle=bmTwin()?'rgba(0,0,0,.6)':BM.bar?BMMANB:BMMAN;g.fill(G.body[v]);
+   /* CHANGED 24 December, owner ruling: "make it darker again... I don't want it pitch black", and then of 60 percent, "too
+      black... about 20% brighter". Side by side it is 48 percent black over the well */
+   g.fillStyle=bmTwin()?'rgba(0,0,0,.48)':BM.bar?BMMANB:BMMAN;g.fill(G.body[v]);
    bmNerves(g,v,dl.nerve,dl.nsat,false);
    G.nerv[v].forEach(function(nn){if(nn.k!=='seat'&&nn.k!=='flow')return;
     var on=(nn.k==='seat'&&!bmTwin()&&typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK&&b.b===nn.seat;}));
@@ -87016,7 +87019,7 @@ function bmSeatYs(){
 /* seven targets of 44 by 44: down the middle of the well beside two figures, on the one figure's spine where there is one */
 function bmSeatPos(){
  var k=BM.well&&BM.well.querySelector('#bmseatp'); if(!k||k.hidden||!k.firstChild)return;
- var twin=bmTwin(), c=BM.pan[0].cam, z=!twin&&bmAimZoomed(), key=[z?1:0,twin?1:0,c.x.toFixed(2),c.y.toFixed(2),c.z.toFixed(3),BM.H,BM.W,BM.face].join('|');
+ var twin=bmTwin(), c=BM.pan[0].cam, z=bmAimZoomed(), key=[z?1:0,twin?1:0,c.x.toFixed(2),c.y.toFixed(2),c.z.toFixed(3),BM.H,BM.W,BM.face].join('|');
  if(key===BM.seatPK)return; BM.seatPK=key;
  k.classList.toggle('off',z); k.classList.toggle('twin',twin);
  if(z)return;
@@ -87131,9 +87134,9 @@ function bmThread(g,L,ox,px){
 /* THE STATE MARK, only where a seat is impaired: the app's own five shapes
    (NERVE5GLYPH, ui/component.js) at the foot of its ring, on the spine line */
 var BMMARKP={};
-function bmStateMark(g,x,y,p,px,c){
+function bmStateMark(g,x,y,p,px,c,rad){
  var k=bmGlowKey(p); if(k==='open')return;
- var R=bmMarkRad(), f=R*px/NV5R;
+ var R=rad||bmMarkRad(), f=R*px/NV5R;
  g.save();g.beginPath();g.arc(x,y,(R+1.7)*px,0,BMTAU);g.fillStyle='rgb('+bmNight()+')';g.fill();
  g.translate(x-12*f,y-12*f);g.scale(f,f);g.lineWidth=1.7*px/f;g.lineCap='round';g.lineJoin='round';
  g.strokeStyle=bmRgba(bmMix(c,[239,237,232],.62),1);g.stroke(BMMARKP[k]||(BMMARKP[k]=new Path2D(NERVE5GLYPH[k])));g.restore();}
@@ -87178,8 +87181,9 @@ function bmDrawOn(n){if(bmCalm())return 1;var t=clamp(((BM.ent||0)-n*.04)/.28,0,
 /* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". The band fd8d99f92 had down the
    middle of the well, as it measured there: 8 px of white at 11 percent, 25 px clear of the head and foot of the well.
    And the seven are pills on it again, each with its load: "we need to see the percent load" */
-var BMPILLR=14, BMPILLH=40;
-function bmPillW(){return Math.min(124,bmBarW()-8);}
+/* one line in each: disc, name, load, all on the pill's centre line, the disc and the load the same 7 px in from its ends */
+var BMPILLR=13, BMPILLH=40, BMPILLMR=6, BMPILLMX=29, BMPILLMY=9.5;
+function bmPillW(){return Math.min(142,bmBarW()-6);}
 /* a seat's load, whole percent off the reading (seatRows, engine/compute.js): what its addresses hold against the most
    they could. Null where there is no reading */
 function bmSeatLoad(band){
@@ -87192,10 +87196,14 @@ function bmDrawBar(g){
  var page=function(){g.setTransform(d,0,0,d,0,0);};
  page();g.fillStyle='rgba(255,255,255,.11)';g.fillRect(cx-4,25,8,BM.H-50);
  if(!BM.r||BM.r.unread)return;
+ /* a figure opened into a region puts the pills down, as it always has; the divider stays */
+ if(bmAimZoomed()){BM.pills={};return;}
  var L=bmSeatCol(); if(!L)return;
  var Y=bmSeatYs(), z=BMPILLR/BMSEATR, px=1/z, hz=bmFitCam(0).z*.72, half=bmBarW()/2, flow=!!BM.ov.on.flow;
  var w=bmPillW(), x0=cx-w/2, dx=x0+BMPILLH/2;
  var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*dx,d*Y[m.k].at);};
+ /* where each pill is drawn, page pixels of the well */
+ BM.pills={};
  if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
   seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
  g.globalAlpha=1;
@@ -87208,12 +87216,15 @@ function bmDrawBar(g){
    var len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])+Math.abs(pts[2][0]-pts[1][0]);
    page();g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[2][0],pts[2][1]);
    g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(c,a);g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);});
+  var hot=BMHOTSEAT===m.k||PMPICK===m.k;
+  BM.pills[m.k]={x:x0,y:q.at-BMPILLH/2,w:w,h:BMPILLH};
   page();g.globalAlpha=bmDim(m.k);bmPill(g,x0,q.at,w);g.fillStyle='rgba(11,13,18,.9)';g.fill();
-  g.strokeStyle=bmRgba(c,.45+.5*own);g.lineWidth=1;g.stroke();
+  /* pointed at or held, the pill's own edge says so: a ring round the disc would cross it */
+  g.strokeStyle=hot?'rgba(239,237,232,.9)':bmRgba(c,.45+.5*own);g.lineWidth=hot?1.4:1;g.stroke();
   /* the disc: the ring, its shut ring and state mark, as they read on the body. With Flow off, one even look */
   var p=flow?m.pass:.55;
   seat(m,z);
-  bmSeatRing(g,0,0,p,bmSeatC(m.b),px,BMHOTSEAT===m.k||PMPICK===m.k,flow);
+  bmSeatRing(g,0,0,p,bmSeatC(m.b),px,false,flow);
   /* the load as a bright arc over the state ring, clockwise from the top */
   var load=bmSeatLoad(m.b);
   if(load>0){g.beginPath();g.arc(0,0,BMSEATR,-Math.PI/2,-Math.PI/2+BMTAU*load/100);
@@ -87221,9 +87232,10 @@ function bmDrawBar(g){
   var sb=PMBANDS.filter(function(x){return x.b===m.b;})[0], sf=sb?sonifyPulse('chakra:'+sb.k):0;
   if(sf>0){g.beginPath();g.arc(0,0,BMSEATR+3*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}
   g.globalAlpha=1;});
- /* the state marks after every pill, so the next pill down never covers one */
- if(flow)L.forEach(function(m){seat(m,z);g.globalAlpha=bmDim(m.k);
-  bmStateMark(g,0,BMSEATR+bmMarkRad()*.56*px,m.pass,px,bmTone(bmSeatC(m.b),m.pass));});
+ /* a closed seat's state mark is a badge on the lower right of its disc, inside its own pill, so pills never collide on a
+    short window */
+ if(flow)L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
+  bmStateMark(g,x0+BMPILLMX,Y[m.k].at+BMPILLMY,m.pass,1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
  g.globalAlpha=1;page();}
 /* each seat's point on one figure, at the end of its leader: a small open marker over the channels and under the nodes.
    One each for Crown and Root too: the top of the head and the base of the spine */
@@ -153617,5 +153629,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011965751"></div>
+<div id="eof" hidden data-len="011966730"></div>
 </body></html>
