@@ -169,6 +169,10 @@ var UNPACK_BASE={
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
 
+ /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
+ 'signal test':'The signal test is thinking yes, then no, and feeling what each one does in your body.',
+ 'observer test':'The observer test goes through your senses one at a time, then looks for what in you is noticing them.',
+
  /* THE CHAIN OF PATTERNS */
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
  'parts':'Parts are the patterns or addresses registered directly under the one you picked, and a press on one opens it in Insight.',

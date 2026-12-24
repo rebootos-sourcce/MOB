@@ -39,7 +39,7 @@ var PRACTICE=[
    +'charge is easier to release, because it vibrates faster than the pranic breath.'},
  {k:'sig', nm:'The Signal Test', track:'Somatic', min:3, tier:1,
   d:'Proof that a word with no quality of its own moves your body.',
-  how:'Built into the app. Run it from your protocol any time the felt reference drifts.'},
+  how:'Built into the app. Open it on the Avatar page any time the felt reference drifts.'},
  {k:'sysbreath', nm:'Systematic Body Breathing', track:'Body', min:15, tier:2,
   d:'Breathe through each region in turn. Stimulates the whole nerve network.',
   how:'Left leg, right leg, hip, front torso, back torso, left shoulder down the arm, right '
@@ -57,8 +57,9 @@ var PRACTICE=[
     protocol card, each of which now prints nothing for an empty line. */
  {k:'truth', nm:'The Somatic Truth Check', track:'Somatic', min:2, tier:2,
   d:'',
-  how:'Hold the statement and read the body. Expansion means true. Contraction means '
-   +'distortion. Use it live, in the moment, as an instrument.'},
+  /* "Expansion means true. Contraction means distortion." stood here. It is the muscle testing claim
+     and the evidence is against it (SIG14, TASKS.md), so the practice stays and the claim does not. */
+  how:'Hold the statement and read the body. Use it live, in the moment, as an instrument.'},
  {k:'heartpt', nm:'Heart Point Focus', track:'Energy', min:10, tier:2,
   d:'A white point at the centre of the heart, held for ten minutes.',
   how:'Visualise a white point glowing bright at the centre of the heart. Hold it. Every '
