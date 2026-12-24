@@ -66,8 +66,8 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
   ok(mins === '5,7,9 and 5,7,9', 'a save made before word of the other tab reached it loses neither ritual day: ' + mins);
 
   /* 3. somebody typing in A keeps their words */
-  await A.bringToFront(); await A.evaluate(() => setTab(TAB.STORY)); await A.waitForTimeout(600);
-  const box = await A.evaluate(() => { const t = document.getElementById('srchq'); if (!t || !t.offsetParent) return null; t.focus();
+  await A.bringToFront(); await A.evaluate(() => { setTab(TAB.STORY); document.getElementById('srchbtn').click(); }); await A.waitForTimeout(600);
+  const box = await A.evaluate(() => { const t = document.getElementById('srchq'); if (!t) return null; t.focus(); if (document.activeElement !== t) return null;
     window.__draws = 0; const was = render; render = function () { window.__draws++; return was.apply(this, arguments); }; return t.id; });
   if (box) { await A.keyboard.type('half a sentence'); await A.waitForTimeout(400); }
   await A.evaluate(() => { window.__draws = 0; });
