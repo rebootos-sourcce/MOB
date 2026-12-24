@@ -38,6 +38,8 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 
 **Corrected on this pass:** Accounts said record sync was done. It is built and switched off on the server for the alpha, so that tick is gone.
 
+**Board note, 24 Dec. The daily reading is written from your whole record.** Open your Avatar while signed in. The AI on our server reads your record, stories included, and writes one line that joins two true things, one thing to do, and short notes for Sky, Pattern, Body and Energy where they fit. The app checks every line and shows its own reading if one is wrong. The privacy pages say so, and one switch under Settings, Privacy turns it off. To try: nobody has seen a real one yet, every test so far used a stand in for the AI.
+
 **Board note, 24 Dec. The CQ design, step by step (`docs/cq-hub/CQ-DESIGN-20261224.md` on the dev branch). Live means the publish run was green; not yet read on the site by eye.**
 
 - Live: step 1, the notes are true and two people on one browser never mix (`d90480ff9`).

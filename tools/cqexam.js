@@ -291,6 +291,11 @@ const TALKS = {
     for (const [id, [pass, saw]] of Object.entries(out)) { const t = tally[id] || (tally[id] = { pass: 0, n: 0, saw: '' }); t.n++; if (pass) t.pass++; else t.saw = saw; }
     transcript.push({ run, talk: name, turns: log });
   }
+  /* THE DAILY READING, 24 December (tools/cqday.js): the stand in answers well and badly, and the page has to
+     show the good and drop the bad. Never in --real, which spends the key on talk alone. */
+  const DAY = require('./cqday.js'); let day = null;
+  if (!REAL && (!only.length || only.includes('day'))) try { day = await DAY.run(B, 'http://localhost:' + srv.address().port + '/source.html?dev=1', [LCOL_SEED, FULL_SIGHT]); }
+    catch (e) { day = { out: [[false, 'the daily reading ran', String(e.message).split('\n')[0]]], shown: [], dropped: 0, bad: 0, chars: 0, items: 0 }; }
   await B.close(); srv.close();
   /* pass marks: AI.md's where a reply is the model's (REAL), else every time */
   const MARK = { real_deeper_question: 0.95, real_question_uses_detail: 0.8, topic_answer_kept: 0.95, deeper_may_ask: 0.95, good_questions_not_blocked: 1 };
@@ -305,11 +310,13 @@ const TALKS = {
   console.log('\nPLAIN ASKS, ' + of('right').length + ' of ' + asks.length + ' answered today');
   for (const a of asks) console.log({ right: '  ok    ', lost: '  FAIL  ', missed: '  miss  ', moved: '  moved ' }[a.is] + a.say + (a.is === 'right' ? '' : '   (wants: ' + a.want + ')') + (a.is === 'lost' || a.is === 'moved' ? ' got ' + JSON.stringify(a.got) : ''));
   if (of('moved').length) console.log('moved: read each answer above, then write it as now in tests/fixtures/cqasks.json and raise the floor.');
+  if (day) DAY.print(day);
   if (GATEMODE) {
+    const dayBad = day ? day.out.filter(x => !x[0]).length : 0, dayOk = day ? day.out.length - dayBad : 0;
     const bad = GATE.filter(id => !rows.some(r => r.id === id && r.p)), lost = of('lost'), extra = rows.filter(r => r.p && !GATE.includes(r.id)).map(r => r.id);
     if (extra.length) console.log('passing and not held: ' + extra.join(', '));
     for (const id of bad) console.log('  FAIL  held check lost: ' + id);
     /* the count is the held checks and the asks that are right. Nothing known to be wrong is in it */
-    console.log('\n' + (GATE.length - bad.length + of('right').length) + ' passed, ' + (bad.length + lost.length) + ' failed');
-    process.exit(bad.length + lost.length ? 1 : 0); }
+    console.log('\n' + (GATE.length - bad.length + of('right').length + dayOk) + ' passed, ' + (bad.length + lost.length + dayBad) + ' failed');
+    process.exit(bad.length + lost.length + dayBad ? 1 : 0); }
 })().catch(e => { console.error(e); process.exit(1); });

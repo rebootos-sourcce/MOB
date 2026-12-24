@@ -598,8 +598,8 @@ function accPrivacy(){
       so it stays on both branches of the condition rather than only one. */
    (accSynced()?'Held in this browser, and a copy without your name is kept on your account, '
      +'because you turned that on under Account. Your first name goes to CQ so it can say it.'
-    :'Held in this browser. A story leaves it only when you press Release on it while signed in. Your first '
-     +'name goes to CQ so it can say it.')
+    :'Held in this browser. Your stories leave it when you talk to CQ, when you press Release on one while signed in, '
+     +'and for your daily reading. Your first name goes to CQ so it can say it.')
    +' The rest of your profile name is not sent as a separate field. '
    +'Text you send for speech or Help can itself contain identifying details.');
  /* WHAT IS SENT, read off ui/auth.js on 9 October and held by tests/copy.js,
@@ -616,7 +616,9 @@ function accPrivacy(){
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
    +'through our server to OpenAI, which writes her reply, with your name taken out '
    +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, '
-   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. Feedback, dictation, the voice that reads '
+   +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. '
+   +'Once a day while you are signed in, and again after a new story or release, three times a day at most, your record, stories included, goes through our server to OpenAI, '
+   +'which writes your daily reading. Our server does not keep it. The switch for it is under This device. Feedback, dictation, the voice that reads '
    +'a release, payment and Keep my record on my account each say what they '
    +'send where you use them.');
  /* THE FULL PAGES, beside the short version above. A row is the action row
@@ -635,6 +637,8 @@ function accPrivacy(){
  h+=accGroup('This device',
    accTog('Use my past entries to connect patterns','acpast',typeof srcPastOn==='function'&&srcPastOn(),'',null,
     'SeaQ may link what you say now to your earlier entries on this device. '+(SRC_TALK_MODEL_ENABLED?'On until you turn it off.':'Off until you turn it on.'))
+   +accTog('Write my daily reading with AI','acday',typeof mirrorDayOn==='function'&&mirrorDayOn(),'',null,
+    'On, your record goes through our server to OpenAI once a day while you are signed in. Off, this device writes the reading.')
    +accRow('Snapshots on file',snaps,{num:true})
    +accRow('Storage',STORE_BOUND?'writing':'blocked'),
    STORE_BOUND?'If a save fails, it tells you.'
@@ -856,6 +860,7 @@ function accWire(){
  var dz=$('acdelacc'); if(dz)dz.onclick=function(){ accAccountDelete(); };
  var sy=$('acsync'); if(sy)sy.onclick=function(){ accSyncPress(); };
  var ap=$('acpast'); if(ap)ap.onclick=function(){ if(typeof srcPastSet!=='function')return; srcPastSet(!srcPastOn()); renderAccount(); };
+ var dy=$('acday'); if(dy)dy.onclick=function(){ if(typeof mirrorDaySet!=='function')return; mirrorDaySet(!mirrorDayOn()); renderAccount(); };
  var gi=$('acgoiq'); if(gi)gi.onclick=function(){setTab(TAB.INTAKE);};
  var ob=$('acob'); if(ob)ob.onclick=function(){
   if(typeof sheetShut==='function')sheetShut();
