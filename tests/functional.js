@@ -59,10 +59,27 @@ const booted=async p=>{
     line would do nothing: the view from above that the checks below were
     about is Energetics' (TAB.ENERGETICS), and they open that door. */
 };
-const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
+/* and where: the check's own file and line, so a red run is a list to work from */
+const ok=(c,m)=>{if(c)PASS++;else{FAIL++;
+ const at=(String(new Error().stack).split('\n').slice(2).map(l=>/([\w-]+\.js:\d+)/.exec(l)).filter(Boolean)[0]||[''])[0];
+ console.log('  FAIL '+m+(at?'  ['+at+']':''));}};
+/* A BLOCK THAT THROWS IS A FAILURE BY NAME, AND THE REST STILL RUNS, 24
+   December. One crash at the protocol block hid everything after it for days,
+   and behind it four more blocks threw in turn, so a run never reached its
+   total and nobody knew what else had broken. Each block below that stands on
+   its own, and each gate called from a file of its own, is caught here,
+   counted as one failure under its own heading, and the walk goes on. A throw is never a pass: the run still exits red. */
+let HEAD='the start', CTX=()=>[], HELD=new Set();
+/* and what the block had opened is shut: ten pages left drawing after a throw
+   starved the ones behind them until page.goto itself timed out */
+const say0=console.log; console.log=(...a)=>{const h=/^\n?=== (.+) ===/.exec(String(a[0])); if(h){HEAD=h[1]; HELD=new Set(CTX());} say0(...a);};
+const threw=async e=>{ok(false,'the block stopped before its end, so the rest of its checks did not run: "'+HEAD+'", '
+ +String(e&&e.message||e).split('\n')[0]+' '+((/functional\.js:\d+/.exec(String(e&&e.stack))||[''])[0]));
+ for(const c of CTX())if(!HELD.has(c))await c.close().catch(()=>{});};
 (async()=>{
 const browser=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 require('./net.js').guardBrowser(browser);
+CTX=()=>browser.contexts();
 /* BY NAME, NEVER BY POSITION. Seven checks in this file said loadP(8) and
    meant Gordon, the heaviest case in the roster. The roster grew to fifteen
    and 8 became Ana, so every one of them had been measuring the wrong person
@@ -85,7 +102,23 @@ require('./net.js').guardBrowser(browser);
 const GORDON_FN=`window.PERSON=function(nm){
  for(var i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm===nm)return i;
  throw new Error(nm+' is not in the roster any more');};
-window.GORDON=function(){return window.PERSON('Gordon');};`;
+window.GORDON=function(){return window.PERSON('Gordon');};
+/* CHANGED 24 December: the pressed tab stands CENTRED under its section, the
+   approved header (20 December, ui/navpour.js; tests/navpour.js NP1 holds the
+   drawn pills to it). The old rule was the row's first letter under the
+   section's first letter. Read at rest: the row slides for a moment after a
+   press, so the reading is taken once two in a row agree. */
+window.navUnder=async function(sec){
+ /* on Settings nothing is pressed and the whole row is centred: given a section, the row is read as one */
+ const mid=(e,z)=>{const r=e.getBoundingClientRect(),q=(z||e).getBoundingClientRect();return (r.left+q.right)/2;};
+ const at=()=>{const s=document.querySelector('#secbar .secb'+(sec?'[data-sec="'+sec+'"]':'[aria-pressed=true]')),
+   row=[...document.querySelectorAll('#tabbar .tabtop')].filter(b=>b.offsetParent),
+   t=sec?row[0]:row.filter(b=>b.getAttribute('aria-pressed')==='true')[0];
+  if(!s||!t)return {below:null,dx:null};
+  const n=t.querySelector('.n').getBoundingClientRect(),m=s.querySelector('.sn').getBoundingClientRect();
+  return {below:n.top>=m.bottom,dx:Math.round((mid(t,sec&&row[row.length-1])-mid(s))*10)/10};};
+ let was=at(); for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,150)); const now=at(); if(i>1&&now.dx===was.dx)return now; was=now;}
+ return was;};`;
 /* THE LEFT COLUMN STARTS SHUT ON A DESKTOP NOW, GO in TASKS.md: "the field left
    panel starts closed." Every check in this file that reads or presses the
    column was written when it always arrived open, and against a shut column
@@ -134,9 +167,9 @@ await page.goto(FILE,{waitUntil:'load'}); await booted(page); await page.waitFor
    not the seed, was the first to ask for the store. On the seed from before
    this it is undefined and fails. */
 console.log('=== the gates touch the store when the page does ===');
-{const sd=await page.evaluate(()=>[window.__lcolSeed,localStorage.getItem('lcol')]);
+try{const sd=await page.evaluate(()=>[window.__lcolSeed,localStorage.getItem('lcol')]);
  ok(sd[0]==='seeded at first touch'&&sd[1]==='open',
-  'the left column seed waited for the page\'s own first touch of the store, and seeded it, '+JSON.stringify(sd));}
+  'the left column seed waited for the page\'s own first touch of the store, and seeded it, '+JSON.stringify(sd));}catch(e){await threw(e);}
 
 console.log('\n=== figure fallback ===');
 await page.evaluate(()=>setTab(TAB.ENERGY)); await page.waitForTimeout(400);
@@ -238,7 +271,7 @@ window.__chL=function(a,i){return .2126*a[i]+.7152*a[i+1]+.0722*a[i+2];};
 window.__chDiff=function(a,b){var n=0;for(var i=0;i<a.length;i+=4)if(Math.abs(__chL(a,i)-__chL(b,i))>8)n++;return n;};
 window.__chLit=function(a){var n=0;for(var i=0;i<a.length;i+=4)if(__chL(a,i)>40)n++;return n;};`;
 console.log('\n=== the six masks, as pixels on the figure ===');
-{
+try{
  const was=await page.evaluate(()=>PMLAYER);
  const frames=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  await page.evaluate(()=>{loadP(PERSON('Gordon'));setTab(TAB.ENERGY);PMLAYER='map';render();});
@@ -582,7 +615,7 @@ console.log('\n=== the six masks, as pixels on the figure ===');
  await page.evaluate(()=>{if(BM.ov.on.masks)document.querySelector('#bmov [data-bmov="masks"]').click();});
  console.log('  '+own.masks.map(x=>x.nm+' '+x.n+(x.cl.length?' ['+x.cl.join('; ')+']':'')).join('  ')+'  live Child '+lv0+'>'+live.b1);
  /* put back what the loop above left: its last person and its last layer */
- await page.evaluate(w=>{rdClose();PMPICK=null;PMLAYER=w;loadP(PEOPLE.length-1);render();},was);}
+ await page.evaluate(w=>{rdClose();PMPICK=null;PMLAYER=w;loadP(PEOPLE.length-1);render();},was);}catch(e){await threw(e);}
 
 /* ---------------------------------------------------------------------------
    CHARACTER: THE FIVE MASKS, THE OVERLAYS, RUNS UNDER AND THE LOCK.
@@ -608,7 +641,7 @@ console.log('\n=== the six masks, as pixels on the figure ===');
      typed here as a rung.
 --------------------------------------------------------------------------- */
 console.log('\n=== Character: the five masks, the overlays, Runs under (gone from the rail card), the lock ===');
-{
+try{
  await page.evaluate(CH_HELP);
  const ms=await page.evaluate(async()=>{
   const fr=()=>new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));
@@ -695,7 +728,7 @@ console.log('\n=== Character: the five masks, the overlays, Runs under (gone fro
   ok(lpErr.length===0,'no page errors on '+tier+', '+lpErr.join(' | '));
   await lp.close();}
  await page.evaluate(()=>{rdClose();loadP(PEOPLE.length-1);render();});
-}
+}catch(e){await threw(e);}
 
 /* ---------------------------------------------------------------------------
    THE BODY'S OVERLAYS ARE THE FIELD'S BAR, ON THE MAP.
@@ -719,7 +752,7 @@ console.log('\n=== Character: the five masks, the overlays, Runs under (gone fro
    wheel, scrolled out, lands on the frame.
 --------------------------------------------------------------------------- */
 console.log('\n=== the Body\'s overlays, the Field\'s bar on the map ===');
-{
+try{
  const frames=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  await page.evaluate(()=>{try{STORE.set('bmov','open');}catch(e){}
   loadP(PERSON('Gordon'));rdClose();setTab(TAB.ENERGY);PMLAYER='map';render();});
@@ -1010,14 +1043,14 @@ ok(lm.fns==='undefined,undefined,undefined','and nothing is left that paints on 
   return {d:Math.max(Math.abs(c.x-f.x),Math.abs(c.y-f.y),Math.abs(c.z-f.z)),z:c.z/f.z};});
  ok(inz&&cam.d<1e-6,'the wheel in and then out lands on the frame, not below it and off centre, '+JSON.stringify(cam));
  await page.mouse.move(5,5);
- await page.evaluate(()=>{rdClose();loadP(PEOPLE.length-1);render();});}
+ await page.evaluate(()=>{rdClose();loadP(PEOPLE.length-1);render();});}catch(e){await threw(e);}
 
 /* ---------------------------------------------------------------------------
    THE BODY'S FIGURES. CHANGED 24 December, owner ruling: Front and Back stand side by side on a desk again, each with its
    own camera; a phone or a short window keeps the one figure of 22 December. tests/bodyglow.js holds the layout.
 --------------------------------------------------------------------------- */
 console.log('\n=== the Body\'s one figure ===');
-{
+try{
  const fr=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  const settle=async()=>{await page.waitForFunction(()=>!BM.pan.some(p=>p.camT),null,{timeout:15000}).catch(()=>{});await fr();await fr();};
  const fit=()=>page.evaluate(()=>{const f=bmFitCam(0),c=BM.pan[0].cam;return Math.max(Math.abs(c.x-f.x),Math.abs(c.y-f.y),Math.abs(c.z-f.z));});
@@ -1046,7 +1079,7 @@ console.log('\n=== the Body\'s one figure ===');
  await page.setViewportSize({width:1600,height:1000}); await page.waitForTimeout(400); await settle();
  await page.mouse.move(5,5);
  await page.evaluate(()=>{rdClose();loadP(PEOPLE.length-1);render();});
-}
+}catch(e){await threw(e);}
 
 /* ---------------------------------------------------------------------------
    THE PAIN MAP OPENS BLANK AND IS PAINTED ON.
@@ -1063,7 +1096,7 @@ console.log('\n=== the Body\'s one figure ===');
    person is never stuck holding a selection they cannot drop.
 --------------------------------------------------------------------------- */
 console.log('\n=== the pain map opens blank ===');
-{const pm=await page.evaluate(async()=>{
+try{const pm=await page.evaluate(async()=>{
   loadP(PERSON('James')); setTab(TAB.ENERGY); PMLAYER='pain'; PAINPICK=null; render();
   await new Promise(r=>setTimeout(r,60));
   const marks=()=>document.querySelectorAll('#emap .pm-svg .pm-n').length
@@ -1093,7 +1126,7 @@ console.log('\n=== the pain map opens blank ===');
  ok(pm.foreign===0,'and nothing outside its bands, got '+pm.foreign);
  ok(pm.cleared===null,'painting it again clears it, got '+pm.cleared);
  ok(pm.back===0,'and the map goes blank again, got '+pm.back);
- console.log('  blank',pm.blank,' painted',pm.after,' boxes',pm.regs);}
+ console.log('  blank',pm.blank,' painted',pm.after,' boxes',pm.regs);}catch(e){await threw(e);}
 
 console.log('\n=== 4 field depths, every persona ===');
 for(const nm of people){
@@ -1272,7 +1305,7 @@ for(const [w,h] of [[1600,1000]]){
  ok(fet.hit&&fet.w>0&&fet.h>0,'at '+w+', a press on a fetter puts its answer on the screen, '+fet.w+' by '+fet.h);
  await page.evaluate(()=>{rdClose(); kbRender();});}
 await page.setViewportSize({width:1600,height:1000});
-{const o=await page.evaluate(()=>{
+try{const o=await page.evaluate(()=>{
   loadP(PERSON('Ana')); setTab(TAB.KNOW); kbRender();
   const body=document.getElementById('knowbody');
   /* the formula's drill, the core one, opens as it did from the old formula row */
@@ -1321,7 +1354,7 @@ await page.setViewportSize({width:1600,height:1000});
  ok(/The deepest collapse\./.test(o.shame.t)&&!o.shame.mark,'Shame, where they agree, prints the book\'s own entry and wears no Source AI mark');
  ok(!!o.infs.want&&o.infs.t.indexOf(o.infs.want)>=0&&o.infs.mark,'an inferred saboteur prints its composed line under the mark');
  ok(o.hx>0&&o.hopen===o.hx,'every hyper complex in its deck opens on its own record, '+o.hopen+' of '+o.hx);
- ok(o.inRail,'a mask opened from the Body page still answers in the rail');}
+ ok(o.inRail,'a mask opened from the Body page still answers in the rail');}catch(e){await threw(e);}
 
 const rec=await page.evaluate(()=>{
  const p=CURP; p.history=[];
@@ -1445,7 +1478,7 @@ const relsix=await page.evaluate(()=>{
 ok(relsix.begin&&relsix.plan>0,'the release offers a run on the person\'s own record, '+relsix.plan+' lines');
 ok(relsix.first.text&&relsix.first.text.indexOf(SIXSTEM)===0,
  'the first line of a live release runs the six channels: '+relsix.first.text);
-{const lim=relsix.lines.filter(l=>/limit$/.test(String(l.key).split(':')[1]));
+try{const lim=relsix.lines.filter(l=>/limit$/.test(String(l.key).split(':')[1]));
  const tru=relsix.lines.filter(l=>/truth$/.test(String(l.key).split(':')[1]));
  const bad=lim.filter(l=>!l.text||l.text.indexOf(SIXSTEM)!==0);
  ok(lim.length>0&&bad.length===0,'every release line of the run carries the six, '
@@ -1464,7 +1497,7 @@ ok(relsix.first.text&&relsix.first.text.indexOf(SIXSTEM)===0,
     reframe, right reframe, at every address. */
  const ord=relsix.lines.map(l=>String(l.key).split(':')[1]).slice(0,4).join(' ');
  ok(ord==='Llimit Rlimit Ltruth Rtruth','an address runs left release, right release, left reframe, '
-  +'right reframe, got '+ord);}
+  +'right reframe, got '+ord);}catch(e){await threw(e);}
 ok(relsix.after===relsix.unique,'reading the lines spends nothing, the meter charges at the end of a run');
 /* an axes card is one statement run bilaterally, so demanding two passes would
    be busywork the card does not ask for. */
@@ -2039,7 +2072,7 @@ console.log('\n=== GF: two fingers zoom the picture, and nothing else ===');
    opened by the first finger, and Frames and Dial stayed at 1 while the page
    itself zoomed to 4.96. The touches go through the browser's own input
    pipeline, so touch-action and a refused default are exercised for real. */
-{const cdp=await touchCtx.newCDPSession(touchPg);
+try{const cdp=await touchCtx.newCDPSession(touchPg);
  const pinch=async(sel)=>{
   const bb=await touchPg.evaluate(s=>{const e=document.querySelector(s);e.scrollIntoView({block:'center'});
    const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2-40};},sel);
@@ -2122,7 +2155,7 @@ console.log('\n=== GF: two fingers zoom the picture, and nothing else ===');
   return touchPg.evaluate(()=>(document.getElementById('rdrill').textContent||'').trim());})();
  ok(/The core/.test(coreTouch),'a coarse pointer tap on the core opens the core reading, got '
   +JSON.stringify(coreTouch.slice(0,30)));
- await touchPg.evaluate(()=>rdClose());}
+ await touchPg.evaluate(()=>rdClose());}catch(e){await threw(e);}
 await touchPg.close(); await touchCtx.close();
 
 console.log('\n=== the frame moves, and the core opens ===');
@@ -2452,7 +2485,7 @@ ok(sum.emptyPill===0,'an empty value paints no pill, got '+sum.emptyPill);
    not be on the page, nor "of 16", nor a percentage beside a mark.
 --------------------------------------------------------------------------- */
 console.log('\n=== the ladder, and no score ===');
-{const ld=await page.evaluate(async()=>{
+try{const ld=await page.evaluate(async()=>{
   loadP(PERSON('James'));
   const base=Date.now();
   CURP.rituals=[]; for(let i=0;i<9;i++)
@@ -2483,7 +2516,7 @@ console.log('\n=== the ladder, and no score ===');
  ok(!ld.ofN,'no count is printed against a total');
  ok(!ld.pct,'and no mark carries a percentage');
  ok(!ld.total,'and the number of marks that exist is never stated');
- console.log('  marks',ld.marks,' streak',ld.streak);}
+ console.log('  marks',ld.marks,' streak',ld.streak);}catch(e){await threw(e);}
 /* ANALYTICS HAS ITS OWN DOOR NOW, round LV, unfolded from Summary on the
    Games precedent: an integer never renumbers, so it kept TAB.ANALYTICS and
    this render is a tab of its own rather than a child that rode in on
@@ -2945,10 +2978,10 @@ ok(!/72%|28%/.test(virginSweep.pol),'and prints no percentage off the defaults')
    default six on the laws is silent until somebody enters something. DQ, SQ
    and Pole stay at zero because zero is true: nothing is held and nothing is
    installed. */
-{const nums=(virginSweep.page.match(/\b\d{1,3}(\.\d+)?%/g)||[])
+try{const nums=(virginSweep.page.match(/\b\d{1,3}(\.\d+)?%/g)||[])
   .filter(s=>s!=='100%'&&s!=='0%');
  ok(nums.length===0,'no percentage is printed off the defaults anywhere'
-  +(nums.length?'  '+nums.slice(0,5).join(', '):''));}
+  +(nums.length?'  '+nums.slice(0,5).join(', '):''));}catch(e){await threw(e);}
 /* the roster itself is always there. only the descent read is conditional. */
 ok(/Satan frozen/.test(pole.clean),'while the nine circles stay readable to anybody');
 
@@ -2964,7 +2997,7 @@ console.log('\n=== the opening, round PS: arrive, the twelve, settle, feel, body
    exact same stCommit the Story tab's own Apply button calls. A full walk
    through to a real release is tests/onboarding2.js's own job; this block
    stays the structural shape check every other gate in this file keeps. */
-{const ob=await page.evaluate(async()=>{
+try{const ob=await page.evaluate(async()=>{
   /* THE PERSON'S OWN RECORD, NEVER A WORKED EXAMPLE. stCommit refuses a
      commit on a persona by name, and the suite above this point is deep in
      Gordon's own record, so without this the real entry below would be
@@ -3044,13 +3077,13 @@ console.log('\n=== the opening, round PS: arrive, the twelve, settle, feel, body
     and the Story tab both already do. A sheet that still claimed otherwise
     here would be asserting the old product. */
  ok(ob.wrote===true,'and a real entry writes real charge, the same path the Story tab uses');
- ok(ob.flagged,'the record remembers it was met, so it does not open twice');}
+ ok(ob.flagged,'the record remembers it was met, so it does not open twice');}catch(e){await threw(e);}
 /* AND IT DOES NOT OPEN BY ITSELF. Ruled 20 September: onboarding is off for
    now. Off is a measurement and not a comment, so a fresh page with nothing
    stored is watched past the moment the sheet used to arrive, which is 5600ms
    after boot. The replay rows above still walk every step, which is the whole
    point of a flag rather than a deletion: the flow is intact and unmet. */
-{const solo=await browser.newPage({viewport:{width:1600,height:1000}});
+try{const solo=await browser.newPage({viewport:{width:1600,height:1000}});
  await solo.goto(FILE,{waitUntil:'load'});
  await solo.waitForTimeout(7000);
  const q=await solo.evaluate(()=>({auto:(typeof OB_AUTO==='undefined'?null:OB_AUTO),
@@ -3060,11 +3093,11 @@ console.log('\n=== the opening, round PS: arrive, the twelve, settle, feel, body
  await solo.close();
  ok(q.auto===false,'the automatic open is off by ruling, read OB_AUTO '+q.auto);
  ok(q.open===false&&q.sheet===false,'so a stranger meets the instrument and no sheet');
- ok(q.replay,'and the flow is still there to be replayed');}
+ ok(q.replay,'and the flow is still there to be replayed');}catch(e){await threw(e);}
 /* HUMBLE AND WARM, AND NOT MECHANICAL. His words, and the copy is checked for
    them rather than trusted, because this is the first thing a stranger reads
    and the instrument's own voice is the wrong voice for it. */
-{const words=await page.evaluate(async()=>{
+try{const words=await page.evaluate(async()=>{
   obOpen(true); const t=document.querySelector('.ob-card').innerText; obClose(); return t;});
  ok(/for you/i.test(words),'the first card speaks to the person');
  /* RE-RULED, and the row it replaces is the failure mode this repository has
@@ -3081,7 +3114,7 @@ console.log('\n=== the opening, round PS: arrive, the twelve, settle, feel, body
     improved. */
  ok(/it is okay/i.test(words)&&/no judg/i.test(words),
    'and it is warm in the two phrases he ruled, it is okay and no judgment');
- ok(!/[0-9]+%/.test(words),'and prints no percentage at a stranger');}
+ ok(!/[0-9]+%/.test(words),'and prints no percentage at a stranger');}catch(e){await threw(e);}
 
 console.log('\n=== the navigation is in the document and cannot drift ===');
 /* THE BAR IS HARD CODED NOW, on his ruling after three builds in a row where
@@ -3093,7 +3126,7 @@ console.log('\n=== the navigation is in the document and cannot drift ===');
    two are compared here, by identity integer and by name and in order, and
    the gate fails on any disagreement rather than waiting for somebody to
    notice a tab that opens the wrong surface. */
-{const nav=await page.evaluate(()=>{
+try{const nav=await page.evaluate(()=>{
   const btns=[...document.querySelectorAll('#tabbar [data-tabk]')];
   return {markup:btns.map(b=>[+b.getAttribute('data-tabk'),b.textContent.trim()]),
           def:TABDEF.map(t=>[t.k,t.nm]),
@@ -3109,10 +3142,10 @@ console.log('\n=== the navigation is in the document and cannot drift ===');
     :'  markup '+JSON.stringify(nav.markup)+'  def '+JSON.stringify(nav.def)));
  ok(nav.wired===nav.markup.length,'every button carries its own tab integer');
  ok(nav.pressed.length===1,'exactly one tab reads as pressed, got '+nav.pressed.length);
-}
+}catch(e){await threw(e);}
 /* AND PRESSING ONE STILL MOVES THE SURFACE. A hard coded bar that is not wired
    is a picture of a menu. */
-{const moved=await page.evaluate(async()=>{
+try{const moved=await page.evaluate(async()=>{
   const b=[...document.querySelectorAll('#tabbar [data-tabk]')]
     .filter(x=>+x.getAttribute('data-tabk')!==S.tab)[0];
   /* TABREAL, 4 December: Reflect (17) is Story (0) in Full, so a press on
@@ -3123,7 +3156,7 @@ console.log('\n=== the navigation is in the document and cannot drift ===');
           pressed:b.getAttribute('aria-pressed')};});
  ok(moved.got===moved.want,'pressing a tab moves the surface, asked '
   +moved.want+' got '+moved.got);
- ok(moved.pressed==='true','and the button it pressed reads as pressed');}
+ ok(moved.pressed==='true','and the button it pressed reads as pressed');}catch(e){await threw(e);}
 await page.evaluate(()=>setTab(TAB.FIELD));
 
 console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and no integer moved ===');
@@ -3140,7 +3173,7 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
    same way the flat bar was. The identity integers are held to their values
    outright, because a reorganisation of the bar is exactly the change that
    tempts somebody to renumber them. */
-{const nav=await page.evaluate(async()=>{
+try{const nav=await page.evaluate(async()=>{
   const wait=()=>new Promise(r=>setTimeout(r,260));
   const vis=()=>[...document.querySelectorAll('#tabbar .tabtop')].filter(b=>b.offsetParent)
     .map(b=>+b.getAttribute('data-tabk'));
@@ -3173,12 +3206,9 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
     selfDoor:all.length===1&&all[0].door==='section'};
    /* the row and the letter, above the phone width where the bar is a row */
    if(innerWidth>720){
-    const sn=document.querySelector('#secbar .secb[data-sec="'+s.k+'"] .sn').getBoundingClientRect();
     const t0=[...document.querySelectorAll('#tabbar .tabtop')].filter(b=>b.offsetParent)[0];
     if(!t0)out.press[s.k].empty=true;
-    else{const tn=t0.querySelector('.n').getBoundingClientRect();
-     out.press[s.k].below=tn.top>=sn.bottom;
-     out.press[s.k].dx=Math.round((tn.left-sn.left)*10)/10;}}}
+    else{const u=await navUnder(); out.press[s.k].below=u.below; out.press[s.k].dx=u.dx;}}}
   out.first={};
   for(const s of LOOP){SEC_LAST={}; setTab(TAB.SETTINGS);
    document.querySelector('#secbar .secb[data-sec="'+s.k+'"]').click(); await wait();
@@ -3224,7 +3254,8 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
   out.searched={tab:S.tab===TAB.KNOW, q:(typeof KBX!=='undefined'&&KBX.sel===kbxFind('shame'))?'shame':KBX.sel, closed:!document.getElementById('srch').classList.contains('open')};
   setTab(TAB.FIELD); await wait();
   return out;});
- ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16,"REFLECT":17,"ACHIEVE":18}',
+ ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16,"REFLECT":17,"ACHIEVE":18,"QUICK":19}',
+  /* 19, Quick, appended 20 December on his words, engine/core.js TAB; every integer before it is unmoved */
   'every identity integer holds its value, '+nav.tab);
  ok(JSON.stringify(nav.loopKeys)==='["discover","play","flow","embody"]'&&JSON.stringify(nav.shownKeys)===JSON.stringify(nav.loopKeys),
   'the first tier is discover, play, flow, embody, in his order, and with practitioner mode off those four are all the bar shows, '+JSON.stringify(nav.shownKeys));
@@ -3247,8 +3278,12 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
  /* AND ENERGETICS, 30 November, right of the Avatar where he placed it:
     Top and the Registers, off the Compass onto a door of their own */
  /* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */
- ok(nav.play==='Field,Body,Compass,Avatar / Field,Body,Compass,Avatar',
-  '21 December: Play reads Field, Body, Compass, Avatar, Energetics hidden (30 November put it right of the Avatar), in the engine and the bar alike, '+nav.play);
+ /* CHANGED 22 December, his words: "Under the play menu, when I click play, I
+    want the avatar left of the field, but I want it to start on the field"
+    (engine/core.js, TABDEF). That Play still lands on the Field is held just
+    below, in nav.first. */
+ ok(nav.play==='Avatar,Field,Body,Compass / Avatar,Field,Body,Compass',
+  '22 December: Play reads Avatar, Field, Body, Compass, Energetics hidden since 21 December, in the engine and the bar alike, '+nav.play);
  /* and Achievements last, 6 December (Compass and Achievements ca-20):
     every mark on it is a thing that happened, so it closes the section */
  ok(nav.embody==='Knowledge base,Summary,Intake,Analytics,Achievements / Knowledge base,Summary,Intake,Analytics,Achievements',
@@ -3276,7 +3311,7 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
  Object.keys(nav.press).forEach(k=>{const p=nav.press[k];
   ok(p.landed&&p.shown&&p.pressed,k+': pressing it opens a tab in it, shows exactly its tabs and presses it alone, '+JSON.stringify(p));
   if(p.dx!==undefined)ok(p.below&&Math.abs(p.dx)<=1,
-   k+': its tabs are a row below it, the first tab\'s word starting under its first letter, off by '+p.dx+'px');
+   k+': its tabs are a row below it, the pressed tab centred under it, off by '+p.dx+'px');
   /* an empty row is only right under a section that is its own door */
   if(p.empty)ok(p.selfDoor,k+': its row is empty because the section is its own door, '+JSON.stringify(p));});
  ok(nav.remembers,'a section goes back to the tab last used in it');
@@ -3285,7 +3320,7 @@ console.log('\n=== the bar is the loop\'s four sections over a row of tabs, and 
   'folded, the sections roll in to the pressed one, '+JSON.stringify(nav.folded));
  ok(nav.searchOpen,'the search circle opens the field and puts the cursor in it');
  ok(nav.searched.tab&&nav.searched.q==='shame'&&nav.searched.closed,
-  'and Enter takes the words to the knowledge base, which opens the law they name (CHANGED 20 December: the page has no search field now, the top search finds a law by its name), and rolls the field back in, '+JSON.stringify(nav.searched));}
+  'and Enter takes the words to the knowledge base, which opens the law they name (CHANGED 20 December: the page has no search field now, the top search finds a law by its name), and rolls the field back in, '+JSON.stringify(nav.searched));}catch(e){await threw(e);}
 
 console.log('\n=== practitioner mode: the switch, the fifth section and the sketch (LL) ===');
 /* His words, round LL: "what I do want is the profile toggle on and off. The
@@ -3295,7 +3330,7 @@ console.log('\n=== practitioner mode: the switch, the fifth section and the sket
    a reload, because a door that comes back shut is the switch lying about its
    state. Then off again by both routes that can shut it: the switch, and a
    change of profile while standing on the page whose door is going. */
-{
+try{
  const pr=await (await browser.newContext({viewport:{width:1600,height:1000}})).newPage(); /* a context of its own, so persisted() can open a second page in it */
  await pr.goto(FILE,{waitUntil:'load'}); await booted(pr);
  const shown=()=>pr.evaluate(()=>[...document.querySelectorAll('#secbar .secb')]
@@ -3320,9 +3355,7 @@ console.log('\n=== practitioner mode: the switch, the fifth section and the sket
   $q('#secbar .secb[data-sec="practitioner"]').click(); await wait();
   o.tab=S.tab===TAB.PRACTITIONER; o.row=vis(); o.want=[TAB.PRACTITIONER];
   o.pressed=[...document.querySelectorAll('#secbar .secb[aria-pressed=true]')].map(b=>b.getAttribute('data-sec'));
-  const sn=$q('#secbar .secb[data-sec="practitioner"] .sn').getBoundingClientRect();
-  const tn=$q('#tabbar .tabtop[data-tabk="'+TAB.PRACTITIONER+'"] .n').getBoundingClientRect();
-  o.below=tn.top>=sn.bottom; o.dx=Math.round((tn.left-sn.left)*10)/10;
+  const u=await navUnder(); o.below=u.below; o.dx=u.dx;
   const chost=$q('#prac'), cr=chost.getBoundingClientRect();
   /* ROUND [PHASE 1]: THE LEFT RAIL CARRIES THE CLIENT LIST AGAIN, his own
      ruling, "bring back the left rail, and move the clients there." #prac
@@ -3371,7 +3404,7 @@ console.log('\n=== practitioner mode: the switch, the fifth section and the sket
  ok(o.tab&&JSON.stringify(o.row)===JSON.stringify(o.want)&&JSON.stringify(o.pressed)==='["practitioner"]',
   'pressing it opens Clients, shows only its own tab and presses it alone, row '+JSON.stringify(o.row)+' pressed '+JSON.stringify(o.pressed));
  ok(o.below&&Math.abs(o.dx)<=1,
-  'and Clients sits in the row below it, its word starting under Practitioner\'s first letter, off by '+o.dx+'px');
+  'and Clients sits in the row below it, centred under Practitioner, off by '+o.dx+'px');
  ok(o.list.w>200&&o.list.len>1200&&o.list.signin&&o.list.clients>=10,
   'the left rail renders a real example list and, signed out, a Sign in button rather than a fabricated "nobody yet", '+JSON.stringify(o.list));
  ok(JSON.stringify(o.list.headings)==='["Clients","Examples"]',
@@ -3435,9 +3468,7 @@ console.log('\n=== practitioner mode: the switch, the fifth section and the sket
   o.selfDoor=TABDEF.filter(t=>t.sec===o.sec).every(t=>t.door==='section');
   /* and the row sits under the section it now shows, the first cut left it
      at Practitioner's offset, x 596 at 1600, under nothing */
-  const t0=[...document.querySelectorAll('#tabbar .tabtop')].filter(b=>b.offsetParent)[0];
-  const sn=$q('#secbar .secb[data-sec="'+o.sec+'"] .sn');
-  o.dx=t0&&sn?Math.round((t0.querySelector('.n').getBoundingClientRect().left-sn.getBoundingClientRect().left)*10)/10:null;
+  o.dx=(await navUnder(o.sec)).dx;
   return o;});
  ok(o2.landed&&o2.secOff==='discover',
   'shut while standing on Clients, the person lands home on Discover and the bar on Discover, '+JSON.stringify(o2));
@@ -3450,8 +3481,8 @@ console.log('\n=== practitioner mode: the switch, the fifth section and the sket
     that went */
  ok(o2.sec!=='practitioner'&&(o2.selfDoor?o2.row===0:(o2.row>0&&o2.dx!==null&&Math.abs(o2.dx)<=1)),
   'and the row under the bar is not left pointing at the section that went, section '+o2.sec+', '+o2.row+' tabs in sight'
-  +(o2.selfDoor?', the section being its own door':', off its first letter by '+o2.dx+'px'));
- await pr.close();}
+  +(o2.selfDoor?', the section being its own door':', off its centre by '+o2.dx+'px'));
+ await pr.close();}catch(e){await threw(e);}
 
 console.log('\n=== the build says which build it is, and how much of it arrived ===');
 /* Two builds went out with a fix in them and the same failure came back both
@@ -3459,14 +3490,14 @@ console.log('\n=== the build says which build it is, and how much of it arrived 
 /* read off the root element, not off the boot card: the card is removed from
    the document once the sequence ends, which is precisely when a person asks
    which build they have. */
-{const st=await page.evaluate(()=>{
+try{const st=await page.evaluate(()=>{
   const e=document.getElementById('eof');
   return {stamp:(document.documentElement.getAttribute('data-build')||'').trim(),
           len:e?e.getAttribute('data-len'):''};});
  ok(/^v\d+\s+[0-9a-f]{7,}\s+\d{4}-\d{2}-\d{2}/.test(st.stamp),
   'the document carries the version, the commit and the build time, got '+JSON.stringify(st.stamp));
  ok(/^\d{9}$/.test(st.len),
-  'and the end of file marker carries the byte length, got '+JSON.stringify(st.len));}
+  'and the end of file marker carries the byte length, got '+JSON.stringify(st.len));}catch(e){await threw(e);}
 
 console.log('\n=== a release run spends thought lines, and charges the right person ===');
 const relrun=await page.evaluate(()=>{
@@ -3660,7 +3691,7 @@ console.log('\n=== a worked example never reaches the person\'s own record ===')
 
    The rows count what they find rather than testing a number, so neither goes
    stale when the roster grows. */
-{
+try{
  const lk=await browser.newPage({viewport:{width:1600,height:1000}});
  await lk.goto(FILE,{waitUntil:'load'});
  await lk.evaluate(()=>{try{localStorage.clear();}catch(e){}});
@@ -3730,7 +3761,7 @@ console.log('\n=== a worked example never reaches the person\'s own record ===')
   +'   store '+leak.records.length+' record'+(leak.records.length===1?'':'s')
   +'   borrowed '+leak.crossed.toFixed(2));
  await lk.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== the record file has a door, and it opens on the record controls ===');
 /* THE BOUNDARY HAD NO CALLER. validateProfile and pImport were built, atomic and
@@ -3742,7 +3773,7 @@ console.log('\n=== the record file has a door, and it opens on the record contro
    the account area now, beside Export and Delete, and this row walks it: a real
    record out of pExport, pasted into the control a person can actually see, and
    the reading has to come out the same on the other side. */
-{
+try{
  const door=await browser.newPage({viewport:{width:1600,height:1000}});
  await door.goto(FILE,{waitUntil:'load'}); await booted(door);
  const dr=await door.evaluate(()=>{
@@ -3814,7 +3845,7 @@ console.log('\n=== the record file has a door, and it opens on the record contro
  console.log('  record '+dr.recBytes+' bytes   CQ '+dr.before+' to '+dr.gotCQ
   +' against '+dr.wantCQ+'   records '+dr.records0+' to '+dr.records1);
  await door.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== the Intake page is back, and the questions are on it (round OG) ===');
 /* His words: "just restore the intake page." A door of its own after Summary,
@@ -3866,7 +3897,8 @@ const pmn=await page.evaluate(async()=>{
     own static markup in ui/account.js calling crisisOpen() directly, caught
     by tests/onboarding2.js still finding it after crisisBtn/crisisReachBtn/
     crisisFloor alone were zeroed out). */
- o.want=ACC_SECS.map(s=>s.nm).concat(['Discord feedback'],commInvite()?['Join our Discord']:[],['Message log','Settings']);
+ o.want=ACC_SECS.map(s=>s.nm).concat(['Discord feedback'],commInvite()?['Join our Discord']:[],['Message log','Talk test','Settings']);
+ /* Talk test joined on 18 December, his order, after the log and before Settings (ui/account.js, profMenu; ui/talktest.js) */
  o.tall=m?Math.min(...[...m.querySelectorAll('[role=menuitem]')].map(e=>e.getBoundingClientRect().height)):0;
  o.stillField=S.tab===TAB.FIELD;
  m.querySelector('[data-pms="billing"]').click(); await wait();
@@ -3900,14 +3932,14 @@ ok(pmn.page&&pmn.allOpen&&pmn.esc&&pmn.single,'OI: a section row opens the page 
 ok(pmn.glow.field===4&&pmn.glow.body===4&&pmn.glow.compass===4&&pmn.glow.character>=1,
  'OI: the same four pools of faint colour sit behind the Field, the Body, the Compass and Character, '+JSON.stringify(pmn.glow));
 
-await require('./msglog.js').msgGate(page,ok);
-await require('./protocol.js').protocolGate(browser,FILE,ok,booted);
-await require('./device.js').deviceGate(browser,FILE,ok,booted);
+try{await require('./msglog.js').msgGate(page,ok);}catch(e){await threw(e);}
+try{await require('./protocol.js').protocolGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
+try{await require('./device.js').deviceGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 /* the feedback tracker. Its engine half is here and not in tests/engine.js
    because the drain it holds is a promise and that file is synchronous to its
    last line; it runs on a private copy of the engine either way. */
-await require('./feedback.js').engineGate(ok);
-await require('./feedback.js').feedbackGate(browser,FILE,ok,booted);
+try{await require('./feedback.js').engineGate(ok);}catch(e){await threw(e);}
+try{await require('./feedback.js').feedbackGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 console.log('\n=== the avatar, and what it aims the work at ===');
 /* The becoming half. The right hand sentence resolves to a seat and the seat
@@ -4013,7 +4045,7 @@ console.log('\n=== the compass from above, and a release moves it ===');
    its seat's token at an opacity rather than a mixed grey.
 
    Its own page, because the release writes the person's own record. */
-{
+try{
  const cp=await browser.newPage({viewport:{width:1600,height:1000}});
  await cp.goto(FILE,{waitUntil:'load'}); await booted(cp);
  const o=await cp.evaluate(async()=>{
@@ -4061,7 +4093,7 @@ console.log('\n=== the compass from above, and a release moves it ===');
  ok(o.arrives,'and it arrives by the spring from where it was, not already there');
  ok(o.dir!==0,'and the axis keeps the direction it moved in');
  ok(o.settled,'and it settles');
- ok(o.dull==='undefined','the mixed grey is gone');}
+ ok(o.dull==='undefined','the mixed grey is gone');}catch(e){await threw(e);}
 
 console.log('\n=== sign in, against a stub of the real server, and keeps nothing on the record ===');
 /* Round IA was a shell that said accounts were not live. On 30 September the
@@ -4081,7 +4113,7 @@ console.log('\n=== sign in, against a stub of the real server, and keeps nothing
    export cannot carry it; the boot check signs a person out on a 401 and not
    on a dropped connection; and sign out ends it here even when the server is
    out of reach. */
-{
+try{
  const http=require('http');
  const CORS={'access-control-allow-origin':'*','access-control-allow-headers':'authorization, content-type',
   'access-control-allow-methods':'GET, POST, PUT, DELETE, OPTIONS'};
@@ -4410,7 +4442,7 @@ console.log('\n=== sign in, against a stub of the real server, and keeps nothing
  ok(o.backWait.said[0]==='Payment finished. Waiting for Stripe to confirm it.'
   &&/^Stripe has not confirmed the payment yet\./.test(o.backWaitEnd[0])&&o.backWaitEnd[1]==='fail',
   'a payment Stripe has not confirmed yet is waited on, and the end of the wait is said, got '+JSON.stringify([o.backWait.said,o.backWaitEnd]));
- ok(spErr.length===0,'no page errors across the whole walk: '+spErr.join(' | '));}
+ ok(spErr.length===0,'no page errors across the whole walk: '+spErr.join(' | '));}catch(e){await threw(e);}
 
 console.log('\n=== the profiles on this device, by name (JZ) ===');
 /* His words: "if I enter my profile, it saves my data. Under Lance. And I can
@@ -4419,7 +4451,7 @@ console.log('\n=== the profiles on this device, by name (JZ) ===');
    hold is the lie rule three names. The last row is the mirror: a worked
    example and back must bring the retrieved profile's field, not the one the
    boot filled PEOPLE[0] from. */
-{
+try{
  const pp=await browser.newPage({viewport:{width:1600,height:1000}});
  pp.on('dialog',d=>d.accept());
  await pp.goto(FILE,{waitUntil:'load'}); await booted(pp);
@@ -4469,7 +4501,7 @@ console.log('\n=== the profiles on this device, by name (JZ) ===');
   'and it can be deleted like any other, leaving Lance and Sarah: '+JSON.stringify(o.disk3b));
  ok(o.cur4==='Lance'&&o.fear4===5,'Lance is retrieved with his own field, got '+o.cur4+' at '+o.fear4);
  ok(JSON.stringify(o.disk5)==='["Lance"]'&&o.cur5==='Lance','Sarah is deleted from the disk and Lance stays open');
- ok(o.cur6==='Lance'&&o.fear6===5,'a worked example and back returns to Lance and his field, got '+o.cur6+' at '+o.fear6);}
+ ok(o.cur6==='Lance'&&o.fear6===5,'a worked example and back returns to Lance and his field, got '+o.cur6+' at '+o.fear6);}catch(e){await threw(e);}
 
 console.log('\n=== the plan, and the seam that now goes somewhere ===');
 /* Stripe is a network and this file has none. The panel reads the plan off
@@ -4600,7 +4632,10 @@ const leak=await page.evaluate(()=>{
     every three letter sequence there is, so it comes out before the scan.
     Scanning it found cvc inside the font and reported a card field. */
  const src=document.documentElement.innerHTML
-  .replace(/data:font\/woff2;base64,[A-Za-z0-9+/=]+/g,'data:font');
+  .replace(/data:font\/woff2;base64,[A-Za-z0-9+/=]+/g,'data:font')
+  /* and a picture the app painted for itself (the Field's ground, a base64
+     png since 18 December) is the same alphabet: 24 December, it held cvc */
+  .replace(/data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+/g,'data:image');
  const bad=[];
  [/sk_live/,/sk_test/,/pk_live/,/\bcus_[A-Za-z0-9]/,/\bsub_[A-Za-z0-9]/,
   /card\s*number/i,/cardnumber/i,/cvc/i].forEach(function(re){
@@ -4836,7 +4871,7 @@ ok(tiers.small===0,'every control on the tiers meets the 44 pixel floor, '+tiers
    only path that reframes, and it asserts the atoms are there after a story
    that leaves nothing above the floor.
    ============================================================ */
-{
+try{
  console.log('\n=== the atom, past the fetters ===');
  const pa=await browser.newPage({viewport:{width:1600,height:1000}});
  await pa.goto(FILE,{waitUntil:'load'}); await booted(pa);
@@ -4998,7 +5033,7 @@ ok(tiers.small===0,'every control on the tiers meets the 44 pixel floor, '+tiers
   ok(held,'clicking holds it');
  } else ok(false,'no atom to hover');
  await pa.close();
-}
+}catch(e){await threw(e);}
 
 
 console.log('\n=== a stranger is a stranger, whoever was on screen before ===');
@@ -5379,7 +5414,7 @@ console.log('\n=== the three blocks stacked under the laws, round PP ===');
    draw, the read-out names a leader once a block is answered and its name
    carries its meaning, and the archetype rows do not carry an archetype's name
    before they are answered. Nothing a press does may move CQ. */
-{
+try{
  const ix=await page.evaluate(async()=>{
   loadP(0); setTab(TAB.INTAKE);
   const sub=document.querySelector('[data-avtile="questions"]'); if(sub)sub.click();
@@ -5559,8 +5594,8 @@ console.log('\n=== the three blocks stacked under the laws, round PP ===');
  else ok(false,'the axes block has no scale to press, so nothing below it could be checked');
  await page.evaluate(()=>{CURP.intake.more=ixBlank(); setTab(TAB.FIELD);});
  }
-}
-{
+}catch(e){await threw(e);}
+try{
  /* AND ON A PHONE, where the page is longest */
  const ph=await browser.newPage({viewport:{width:390,height:844}});
  await ph.goto(FILE,{waitUntil:'load'}); await booted(ph); await ph.waitForTimeout(700);
@@ -5591,7 +5626,7 @@ console.log('\n=== the three blocks stacked under the laws, round PP ===');
  ok(o.tileBad&&o.tileBad.length===0,'and every archetype button is at least 44 by 44 with its whole name showing, short on '+JSON.stringify(o.tileBad));
  ok(o.over===0&&o.w<=2,'and none of them runs off the right edge, '+o.over+' elements, document '+o.w+' wide of the screen');
  await ph.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== the avatar is a ring, with tags from the lexicon, and archetypes carry no percent (KH) ===');
 /* ROUND KH, his words: "The hero graphic, I just wanted to take up the
@@ -5737,7 +5772,7 @@ console.log('\n=== a teacher on the compass opens the behaviour complex and adds
    nothing. Read off the tables at run time, so no teacher and no step is typed
    here. The pole is Perception because its third eye seat was the one a lookup
    by printed name once missed. */
-{
+try{
  const tp=await browser.newPage({viewport:{width:1600,height:1000}});
  const terr=[]; tp.on('pageerror',e=>terr.push(e.message));
  await tp.goto(FILE,{waitUntil:'load'}); await booted(tp);
@@ -5848,7 +5883,7 @@ console.log('\n=== a teacher on the compass opens the behaviour complex and adds
  ok(!o.exBtn&&!o.exSays,'a worked example offers no button, and no line saying it is one');
  ok(terr.length===0,'no errors, '+terr.join(' | '));
  await tp.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== a release can be ended from its opening ===');
 /* Round OZ, his words: "I can't even end the screen now. Priority." The
@@ -5858,7 +5893,7 @@ console.log('\n=== a release can be ended from its opening ===');
    centred action a screen, Begin on this one (docs/design/APPROVED_PAGES.md,
    Bottom action); tests/relnight.js holds that it stays off. The opening and
    the run still carry End session, held in tests/protocol.js. */
-{
+try{
  const tp=await browser.newPage({viewport:{width:1600,height:1000}});
  const terr=[]; tp.on('pageerror',e=>terr.push(e.message));
  await tp.goto(FILE,{waitUntil:'load'}); await booted(tp);
@@ -5883,10 +5918,10 @@ console.log('\n=== a release can be ended from its opening ===');
  ok(o.wrote===o.before&&o.charged===0,'having committed nothing and charged nothing');
  ok(terr.length===0,'no errors, '+terr.join(' | '));
  await tp.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== the welcome after paying shows once and says the loop ===');
-{
+try{
  const tp=await browser.newPage({viewport:{width:1600,height:1000}});
  const terr=[]; tp.on('pageerror',e=>terr.push(e.message));
  await tp.goto(FILE,{waitUntil:'load'}); await booted(tp);
@@ -5903,7 +5938,7 @@ console.log('\n=== the welcome after paying shows once and says the loop ===');
  ok(o.flag&&o.again===false,'and it never opens twice on the same record');
  ok(terr.length===0,'no errors, '+terr.join(' | '));
  await tp.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== the voice: OpenAI only, no sign in needed, and a failure is silence with a word, never another voice ===');
 /* The OpenAI path (ui/sound.js, THE STUDIO VOICE), which is the only voice
@@ -5914,7 +5949,7 @@ console.log('\n=== the voice: OpenAI only, no sign in needed, and a failure is s
    nothing leaves the machine. Then the walker's seam, relSay, with authVoice
    stubbed, because what is held there is the decision and not the sound card.
    tests/voice.js holds the same contract end to end. */
-{
+try{
  const tp=await browser.newPage({viewport:{width:1600,height:1000}});
  const terr=[]; tp.on('pageerror',e=>terr.push(e.message));
  await tp.goto(FILE,{waitUntil:'load'}); await booted(tp);
@@ -5982,7 +6017,7 @@ console.log('\n=== the voice: OpenAI only, no sign in needed, and a failure is s
  ok(o.ss===0,'the browser\'s own speech was called '+o.ss+' times, and it must be none');
  ok(terr.length===0,'no errors, '+terr.join(' | '));
  await tp.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== the teacher panel prints no position and no load ===');
 /* WAS "the teacher drill and the Compass panel read one axis position", found
@@ -5993,7 +6028,7 @@ console.log('\n=== the teacher panel prints no position and no load ===');
    which removes that defect class and not only that instance. What is held is
    the other half of the rule: the panel prints neither, on every axis, for the
    heaviest person in the roster, by name, and it still opens on every one. */
-{
+try{
  const tp=await browser.newPage({viewport:{width:1600,height:1000}});
  const terr=[]; tp.on('pageerror',e=>terr.push(e.message));
  await tp.goto(FILE,{waitUntil:'load'}); await booted(tp);
@@ -6011,7 +6046,7 @@ console.log('\n=== the teacher panel prints no position and no load ===');
  ok(rows.out.every(r=>!r.pct&&!r.at),'and prints no percent, no load and no position on any of them: '+rows.out.filter(r=>r.pct||r.at).map(r=>r.k).join(' '));
  ok(terr.length===0,'no errors, '+terr.join(' | '));
  await tp.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== the child pattern is found, marked and located ===');
 /* THE COUNT IS READ OFF THE RUN AND NEVER TYPED HERE.
@@ -6027,7 +6062,7 @@ console.log('\n=== the child pattern is found, marked and located ===');
    opens to somebody who has entered nothing, and a panel announcing a special
    finding about a person who has not written a word is the worst version of
    this feature. */
-{
+try{
  const kp=await browser.newPage({viewport:{width:1600,height:1000}});
  await kp.goto(FILE,{waitUntil:'load'}); await booted(kp);
  const blank=await kp.evaluate(async()=>{
@@ -6088,7 +6123,7 @@ console.log('\n=== the child pattern is found, marked and located ===');
   +' located, of '+on.held+' held');
  on.rows.forEach(t=>console.log('    '+t.replace(/\s+/g,' ')));
  await kp.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== one seed, so both doors read the same empty profile ===');
 /* TWO DOORS ONTO ONE RECORD READ TWO DIFFERENT NUMBERS.
@@ -6104,7 +6139,7 @@ console.log('\n=== one seed, so both doors read the same empty profile ===');
    Both doors are opened here in one page rather than comparing a browser
    number against a node number, because a cross process comparison would fail
    for a dozen reasons that are not this defect. */
-{
+try{
  const sd=await browser.newPage({viewport:{width:1600,height:1000}});
  await sd.goto(FILE,{waitUntil:'load'}); await booted(sd);
  const seed=await sd.evaluate(()=>{
@@ -6134,7 +6169,7 @@ console.log('\n=== one seed, so both doors read the same empty profile ===');
  ok(seed.app.unread&&seed.eng.unread,'and neither door claims the field was read');
  console.log('  seed '+seed.dflt+'  app '+seed.app.cq+'  boundary '+seed.eng.cq);
  await sd.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== the release panel quotes a price it then charges ===');
 /* THE PANEL QUOTED A PRICE AND NOTHING ENFORCED IT.
@@ -6158,7 +6193,7 @@ console.log('\n=== the release panel quotes a price it then charges ===');
    The run is walked by setting the index to the end of the plan and committing,
    which is what the ticker does when it runs out of lines. Waiting out twenty
    five real ticks at 2.2 seconds each is fifty five seconds of gate. */
-{
+try{
  const rl=await browser.newPage({viewport:{width:1600,height:1000}});
  await rl.goto(FILE,{waitUntil:'load'}); await booted(rl);
  const run=await rl.evaluate(async unique=>{
@@ -6248,7 +6283,7 @@ console.log('\n=== the release panel quotes a price it then charges ===');
   'and the panel quotes no price for it, only that it is shorter, got '
   +JSON.stringify([part.sub,part.note]));
  await rl.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== a rerun is picked on purpose, priced before it starts, and charges nothing, 22.K17 ===');
 /* DECISIONS.md: "Anything already opened may be rerun without limit and
@@ -6259,7 +6294,7 @@ console.log('\n=== a rerun is picked on purpose, priced before it starts, and ch
    reruns, and the commit leaves the allowance where it was. The record is
    the person's own, one address run once through the panel's own plan and
    the rest of the allowance spent, so the new route is shut. */
-{
+try{
  const rp=await browser.newPage({viewport:{width:1600,height:1000}});
  await rp.goto(FILE,{waitUntil:'load'}); await booted(rp);
  const o=await rp.evaluate(async()=>{
@@ -6322,7 +6357,7 @@ console.log('\n=== a rerun is picked on purpose, priced before it starts, and ch
  ok(o.after===null&&o.afterRerun===false,'and the next pick opens on New again: '+JSON.stringify([o.after,o.afterRerun]));
  console.log('  rerun      '+JSON.stringify(o.note));
  await rp.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== a release lifts the laws at its seat ===');
 /* CORRECTED 25 SEPTEMBER, AFTER SHIP. "Those 15k releases raised my CQ." The
@@ -6332,7 +6367,7 @@ console.log('\n=== a release lifts the laws at its seat ===');
    relCoolDown hands the meter's new ground to releaseWork, only the laws at the
    seats that ground sits at move, CQ rises by exactly those laws over 210 and
    by a fraction of a point, and a rerun of the same ground adds nothing. */
-{
+try{
  const lf=await browser.newPage({viewport:{width:1600,height:1000}});
  await lf.goto(FILE,{waitUntil:'load'}); await booted(lf);
  const o=await lf.evaluate(async()=>{
@@ -6372,7 +6407,7 @@ console.log('\n=== a release lifts the laws at its seat ===');
  console.log('  lift       CQ '+o.cq0.toFixed(3)+' to '+o.cq1.toFixed(3)+' on '+o.fresh
   +' patterns at '+o.seats.join(', '));
  await lf.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== switching between two of your own records keeps both fields ===');
 /* THE SECOND HALF OF THE FIELD LEAK, and the same class as the undo leak
@@ -6399,7 +6434,7 @@ console.log('\n=== switching between two of your own records keeps both fields =
    the record before the guard and 0 after. The mirror is guarded and the write
    through is not, and both halves are held here, because a gate that only
    checks the leak would pass the fix that causes the loss. */
-{
+try{
  const sw=await browser.newPage({viewport:{width:1600,height:1000}});
  await sw.goto(FILE,{waitUntil:'load'}); await booted(sw);
  const leak=await sw.evaluate(async()=>{
@@ -6440,7 +6475,7 @@ console.log('\n=== switching between two of your own records keeps both fields =
   +leak.aOnReturn+' on return');
  console.log('  record B   '+leak.bHeld+' held, written by its own record\'s save');
  await sw.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== the orientation dial says nothing about an unread field ===');
 /* #pol HAS SILENCED ITSELF ON r.unread SINCE THE RULING AND #polbar HAD NOT.
@@ -6453,7 +6488,7 @@ console.log('\n=== the orientation dial says nothing about an unread field ===')
    The bar is left in the document with nothing in it rather than hidden,
    because an empty trough is the honest picture of an empty field and the
    Field's own layout is measured against its height, so both are asserted. */
-{
+try{
  const pd=await browser.newPage({viewport:{width:1600,height:1000}});
  await pd.goto(FILE,{waitUntil:'load'}); await booted(pd);
  const dial=await pd.evaluate(async()=>{
@@ -6505,7 +6540,7 @@ console.log('\n=== the orientation dial says nothing about an unread field ===')
  console.log('  blank      '+JSON.stringify(dial.blank.text)+'  height '+dial.blank.h);
  console.log('  read       '+JSON.stringify(dial.read.text)+'  height '+dial.read.h);
  await pd.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== the story lights what the engine read, once ===');
 /* THE HIGHLIGHTER READ THE SENTENCE TWICE AND LIT THE WRONG WORDS.
@@ -6533,7 +6568,7 @@ console.log('\n=== the story lights what the engine read, once ===');
    the wrong letters. A mark that spans punctuation makes that easy to get wrong,
    so the layer's own text is compared against the textarea's, character for
    character. */
-{
+try{
  const st=await browser.newPage({viewport:{width:1600,height:1000}});
  await st.goto(FILE,{waitUntil:'load'}); await booted(st);
  /* GUARDED, BECAUSE AN UNREACHABLE FUNCTION MUST FAIL BY NAME. Run against the
@@ -6646,11 +6681,12 @@ console.log('\n=== the story lights what the engine read, once ===');
    out.push({k:L[0],focused:document.activeElement===ta,bg,a:alpha(bg)});}
   setLighting(was);return out;});
  const covered=clear.filter(r=>!r.focused||r.a!==0);
- ok(clear.length>2&&covered.length===0,'the focused story box is transparent under all '
+ /* one lighting since 21 December, rule 282, Snow alone (605976a2b): every one there is was read */
+ ok(clear.length>=1&&clear.length===clear.filter(r=>r.bg).length&&covered.length===0,'the focused story box is transparent under all '
   +clear.length+' lightings, so the words behind it show, failing: '
   +(covered.map(r=>r.k+(r.focused?' '+r.bg:' not focused')).join('; ')||'none'));
  await st.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== a sentence does not disappear at a pause, round NU ===');
 /* HIS OWN REPORT: "every sentence I stop and pause at seems like it
@@ -6667,7 +6703,7 @@ console.log('\n=== a sentence does not disappear at a pause, round NU ===');
    past it, carrying only the next sentence. A passing gate before this fix
    existed would have shown the second sentence alone; the first already
    gone. */
-{
+try{
  const st=await browser.newPage({viewport:{width:1600,height:1000}});
  await st.goto(FILE,{waitUntil:'load'}); await booted(st);
  const heard=await st.evaluate(()=>{
@@ -6693,7 +6729,7 @@ console.log('\n=== a sentence does not disappear at a pause, round NU ===');
  ok(/insecure/.test(heard)&&/spoke up/.test(heard),
   'both sentences survive the pause between them, got '+JSON.stringify(heard));
  await st.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== "it can\'t hear me": a browser that ends its own listening is restarted, round of 29 October ===');
 /* HIS OWN REPORT: the button said Listening and it was not hearing him.
@@ -6704,7 +6740,7 @@ console.log('\n=== "it can\'t hear me": a browser that ends its own listening is
    No real microphone here: the stand-in's onend fires on its own, the way
    the browser's does, never because anyone pressed Record again, and start
    is counted so a restart is read off the count and not guessed at. */
-{
+try{
  const st=await browser.newPage({viewport:{width:1600,height:1000}});
  await st.goto(FILE,{waitUntil:'load'}); await booted(st);
  const r=await st.evaluate(()=>{
@@ -6732,7 +6768,7 @@ console.log('\n=== "it can\'t hear me": a browser that ends its own listening is
  ok(!r.afterStop.listen&&r.afterStop.starts===r.before+1,
   'a press on Record is still a real stop, with no further restart: '+JSON.stringify(r.afterStop));
  await st.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== "it can\'t hear me": no-speech alone is never read as a failure ===');
 /* the browser's own no-speech error precedes its own onend on a silent
@@ -6741,7 +6777,7 @@ console.log('\n=== "it can\'t hear me": no-speech alone is never read as a failu
    MSG_LOG, the one place status() ever writes (see log() in tests/honest.js
    for the same read), rather than intercepting status itself: window.status
    is the browser's own status bar property and not a safe thing to shadow. */
-{
+try{
  const st=await browser.newPage({viewport:{width:1600,height:1000}});
  await st.goto(FILE,{waitUntil:'load'}); await booted(st);
  const r=await st.evaluate(()=>{
@@ -6762,7 +6798,7 @@ console.log('\n=== "it can\'t hear me": no-speech alone is never read as a failu
  ok(r.afterEnd.listen&&r.afterEnd.starts>=1&&!r.afterEnd.msgs.length,
   'the onend that follows it restarts quietly, the real recovery: '+JSON.stringify(r.afterEnd));
  await st.close();
-}
+}catch(e){await threw(e);}
 
 /* ---------------------------------------------------------------------------
    THE SEAT TONE. Ruled 25 September, on hearing it: the Solfeggio number of
@@ -6775,7 +6811,7 @@ console.log('\n=== "it can\'t hear me": no-speech alone is never read as a failu
    waveform can be wired to the wrong seat.
 --------------------------------------------------------------------------- */
 console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
-{const tp=await (await browser.newContext({viewport:{width:1600,height:1000}})).newPage(); /* a context of its own, so persisted() can open a second page in it */
+try{const tp=await (await browser.newContext({viewport:{width:1600,height:1000}})).newPage(); /* a context of its own, so persisted() can open a second page in it */
  const terr=[]; tp.on('pageerror',e=>terr.push('PAGEERROR: '+e.message));
  /* The acoustic gate may now have both channels enabled. Block voice requests
     at the browser boundary, including after the preference reload. No provider spend. */
@@ -6952,9 +6988,12 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  await tp.evaluate(()=>{ clearTimeout(RUN.timer); RUN.pass=1; });
  await tp.click('#relstop'); await tp.waitForTimeout(200);
  const quietEnd=await tp.evaluate(()=>({phase:RUN.phase,
-  eye:(document.querySelector('#rel .pm-eye')||{}).textContent||'',
+  /* the top bar's own station word, since the approved release (18 December,
+     docs/design/APPROVED_PAGES.md) took the eyebrow off the last card: End
+     lands on Rest, and Results follows it */
+  eye:(document.querySelector('#reltop .rel-word')||{}).textContent||'',
   sw:!!document.getElementById('reltone'), bed:bedState()}));
- ok(quietRun.phase==='run'&&quietRun.node.length>0&&quietEnd.phase==='done'&&/Released/.test(quietEnd.eye),
+ ok(quietRun.phase==='run'&&quietRun.node.length>0&&quietEnd.phase==='done'&&/^(Rest|Results)$/.test(quietEnd.eye),
   'with the tone off a release runs and completes, '+JSON.stringify([quietRun,quietEnd.phase,quietEnd.eye]));
  /* the context is shared with the effects (sound is on by default, round OH),
     so it may be running; what must never exist is the tone's own pair */
@@ -7022,12 +7061,15 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
   'at the switch to reframe the beat is alpha and the seat holds, '+JSON.stringify(b4));
  /* THE NEXT ADDRESS, and it is the 3rd Eye on purpose: the one seat a lookup
     by FLOWSEAT's printed name could not find */
- await tp.evaluate(()=>{ RUN.idx=RUN.plan.findIndex(function(k){
-  return +k.split(':')[0]===RUN.queue[1].i;}); relRender(); });
- const b5=await lands(want[1].hz-THETA/2,want[1].hz+THETA/2), s5=await sw();
- ok(want[1].b==='3rd Eye'&&b5.carrier===want[1].hz&&b5.beat===THETA
-  &&Math.abs(b5.left-(want[1].hz-THETA/2))<0.05&&Math.abs(b5.right-(want[1].hz+THETA/2))<0.05,
-  'the next address moves the tone to its own seat, '+want[1].b+' at '+want[1].hz+': '+JSON.stringify(b5));
+ /* found by its name and not at place 1: the run is in the engine's own order
+    since 21 December (4dfcf72bf, relOrdered), not the order it was picked in */
+ const eyeAt=want.findIndex(w=>w.b==='3rd Eye'), eyeW=want[eyeAt]||{};
+ await tp.evaluate(at=>{ RUN.idx=RUN.plan.findIndex(function(k){
+  return +k.split(':')[0]===RUN.queue[at].i;}); relRender(); },Math.max(0,eyeAt));
+ const b5=await lands(eyeW.hz-THETA/2,eyeW.hz+THETA/2), s5=await sw();
+ ok(eyeAt>0&&b5.carrier===eyeW.hz&&b5.beat===THETA
+  &&Math.abs(b5.left-(eyeW.hz-THETA/2))<0.05&&Math.abs(b5.right-(eyeW.hz+THETA/2))<0.05,
+  'the next address moves the tone to its own seat, '+eyeW.b+' at '+eyeW.hz+': '+JSON.stringify(b5));
  const runSw=await tp.evaluate(()=>['reltone','relvoice'].filter(i=>document.getElementById(i)));
  ok(s5===null&&runSw.length===0,'and nor does the run card, Binaural tone and Voice stay on the setup, '+JSON.stringify(runSw));
  /* NOTHING ON THE CARD PULSES AT THE BEAT. Six to ten a second is past the
@@ -7041,9 +7083,9 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
  const b6=await bed(), on6=await tp.evaluate(()=>relToneOn());
  ok(!b6.on&&on6===true,'Pause silences the tone and leaves the setting on, '
   +JSON.stringify([b6.on,on6]));
- await tp.click('#relpause'); await bedOnWait(want[1].hz);
+ await tp.click('#relpause'); await bedOnWait(eyeW.hz);
  const b7=await bed();
- ok(b7.on&&b7.carrier===want[1].hz,'and Resume brings back the seat the card is on, '+JSON.stringify(b7));
+ ok(b7.on&&b7.carrier===eyeW.hz,'and Resume brings back the seat the card is on, '+JSON.stringify(b7));
  /* OFF MID RUN AND VOICE MID RUN WERE CHECKED HERE, by pressing #reltone and
     #relvoice on the run card. Since 13 December (#345) neither is on the run
     card, by his ruling above, so there is no press to make: Pause is the
@@ -7075,7 +7117,7 @@ console.log('\n=== the seat tone is binaural, and it is the seat\'s own ===');
   'on a worked example the card offers no Begin, and a run that reaches its end there anyway is refused with no tone left, '+JSON.stringify(rf));
  ok(terr.length===0,'and the seat tone raised no page error, '+terr.join(' | '));
  await tp.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== the Field drawn three ways, and the switch between them (BP8) ===');
 /* RULED 25 SEPTEMBER. "I really like nested frames. You don't need to zoom,
@@ -7091,7 +7133,7 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
    type floor, it measures the default state, which is the wheel, and it knows
    the Field by #cv alone. So the floors it holds for the rest of the product
    are held here for the renditions, one by one. */
-{
+try{
  const fx=await browser.newContext({viewport:{width:1600,height:1000}});
  const fp=await fx.newPage();
  const ferr=[];
@@ -8062,7 +8104,7 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
   ok(under.gates===6&&under.n===0,'390, "'+v+'": no gate pill sits under another gate, '+under.n+' of '+under.gates);}
  ok(perr.length===0,'390: no errors, '+perr.join(' | '));
  await px.close();
-}
+}catch(e){await threw(e);}
 
 /* ============================================================
    FJ. FOUR THINGS HE ASKED FOR ON THE FIELD, EACH HELD HERE.
@@ -8072,7 +8114,7 @@ console.log('\n=== the Field drawn three ways, and the switch between them (BP8)
    different designs." "Lines animating to show me which is the tension."
    ============================================================ */
 console.log('\n=== FJ: words with the zoom, layers that move, one dial in two designs, the tension running ===');
-{
+try{
  const fj=await browser.newPage({viewport:{width:1600,height:1000}});
  const ferr=[];fj.on('pageerror',e=>ferr.push(e.message));
  await fj.goto(FILE,{waitUntil:'load'}); await booted(fj); await fj.waitForTimeout(500);
@@ -8176,7 +8218,7 @@ console.log('\n=== FJ: words with the zoom, layers that move, one dial in two de
   ok(!o.axpick,'RB: there is one design, so there is no switch');}
  ok(ferr.length===0,'FJ: no errors, '+ferr.join(' | '));
  await fj.close();
-}
+}catch(e){await threw(e);}
 
 /* ============================================================
    GQ. THE RING BENDS UNDER LOAD, AND RUNNING HOT IS ON ANALYTICS.
@@ -8267,7 +8309,7 @@ console.log('\n=== GB: the glass bar closes and opens, and accuracy takes no box
    bigger than everything else. Make all of those uniform." A real mouse on
    both, because a class toggled by a script is not a press, and the hover
    slab that made accuracy bigger than the rest existed only under a pointer. */
-{
+try{
  const gx=await browser.newContext({viewport:{width:1600,height:1000}});
  const gp=await gx.newPage();
  const gerr=[];
@@ -8338,7 +8380,7 @@ console.log('\n=== GB: the glass bar closes and opens, and accuracy takes no box
   'the word Accuracy is off the pill, the circle still carries its title, and it sits even in its capsule, '+JSON.stringify(flat));
  ok(gerr.length===0,'GB: no errors, '+gerr.join(' | '));
  await gx.close();
-}
+}catch(e){await threw(e);}
 
 console.log('\n=== GO: the Field lands with its column shut, two names changed, and depth reads what is drawn ===');
 /* His words, GO in TASKS.md: "the field left panel starts closed ... change
@@ -8346,7 +8388,7 @@ console.log('\n=== GO: the Field lands with its column shut, two names changed, 
    assemblage points ... change gates to action ... And depth. It should
    already start at full depth." Each on a real first visit, #landing, so the
    seed every other block gets is not here to hide the default. */
-{
+try{
  /* THE FIRST VISIT TO THE FIELD, since 23 October. The app opens on Discover
     now (TABHOME, engine/core.js), so a first visit reaches the Field by going
     there, and that is what is measured: the Field's own defaults on the first
@@ -8432,7 +8474,7 @@ console.log('\n=== GO: the Field lands with its column shut, two names changed, 
  ok(!g.lshut&&g.stored===null&&g.dock&&g.lead==='Open the tools','at 390 the column lands open with the readings in view, and the bar arrives shut to its fold, '+JSON.stringify(g));
  ok(narrow.err.length===0,'GO at 390: no errors, '+narrow.err.join(' | '));
  await narrow.cx.close();
-}
+}catch(e){await threw(e);}
 
 /* ---------------------------------------------------------------------------
    THE PROFILE PICKER IS SORTED BY COHERENCE TIER, J12 round PL. The owner:
@@ -8442,7 +8484,7 @@ console.log('\n=== GO: the Field lands with its column shut, two names changed, 
    what a person sees and not what the sort function was meant to do.
 --------------------------------------------------------------------------- */
 console.log('\n=== the profile picker: grouped by tier, lowest first ===');
-{
+try{
  const pk=await page.evaluate(()=>{
   const sel=document.getElementById('psel'), groups=[].map.call(sel.children,g=>g.tagName==='OPTGROUP'?{
    label:g.label, opts:[].map.call(g.children,o=>+o.value)}:{own:true, you:!!PEOPLE[+g.value].you, label:g.textContent, opts:[+g.value]});
@@ -8489,7 +8531,7 @@ console.log('\n=== the profile picker: grouped by tier, lowest first ===');
   const heads=[].map.call(m.querySelectorAll('.pl-g'),x=>x.textContent); b.click(); return heads;});
  ok(menu!==null&&menu.join('|')===heads0.join('|'),
   'the phone menu lists the same groups in the same order, got '+(menu&&menu.join(', ')));
-}
+}catch(e){await threw(e);}
 
 /* ---------------------------------------------------------------------------
    THE FITTINGS, the interface's own sounds in ui/sound.js. The gate lives in
@@ -8499,7 +8541,7 @@ console.log('\n=== the profile picker: grouped by tier, lowest first ===');
    it too, through the same code, so the two can never disagree.
 --------------------------------------------------------------------------- */
 console.log('\n=== the fittings: the interface\'s own sounds ===');
-await require('./sound.js').soundGate(browser,FILE,ok,booted);
+try{await require('./sound.js').soundGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* THE LOCKS, tests/locks.js, the tier ruling of 1 October. It lives in a file of
    its own, as the fittings do, so it can be run alone, and it is called here so
@@ -8507,14 +8549,14 @@ await require('./sound.js').soundGate(browser,FILE,ok,booted);
    own plan on its own pages, because everything above ran as a person on the
    top tier (tests/seed.js). */
 console.log('\n=== the locks: what a tier cannot see is greyed, padlocked, described and not drawn ===');
-await require('./locks.js').lockGate(browser,FILE,ok,booted);
+try{await require('./locks.js').lockGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* THE LAYER ROW, tests/layerrow.js, 18 December, rules 118, 119, 131 and 141.
    The six layer buttons in the left column, black and white and inverting when
    pressed, Masks present and inert. Called here, as the locks are, so a full run
    holds it through the same code. */
 console.log('\n=== the layer row: black and white, inverting when pressed ===');
-await require('./layerrow.js').layerRowGate(browser,FILE,ok,booted);
+try{await require('./layerrow.js').layerRowGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* THE WHITE PAGE BY DEFAULT, tests/whitedefault.js, 18 December, rule 149 and
    the round 14 field colour. A fresh device opens in Snow, a chosen lighting is
@@ -8522,7 +8564,7 @@ await require('./layerrow.js').layerRowGate(browser,FILE,ok,booted);
    Called here, as the layer row is, so a full run holds it through the same
    code. */
 console.log('\n=== the white page by default, and the slate Field on it ===');
-await require('./whitedefault.js').whiteDefaultGate(browser,FILE,ok,booted);
+try{await require('./whitedefault.js').whiteDefaultGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* THE FLOW TOOL SETS, tests/flowtools.js, 2 October. His words: "On the flow
    pages, get rid of the left and right menu. Actually, sorry. Move the new
@@ -8532,31 +8574,31 @@ await require('./whitedefault.js').whiteDefaultGate(browser,FILE,ok,booted);
    the locks are, so a full run holds it through the same code and it can still
    be run alone. */
 console.log('\n=== flow, one page of three columns: inputting new, the ritual, the accountability tracker ===');
-await require('./flowtools.js').flowGate(browser,FILE,ok,booted);
+try{await require('./flowtools.js').flowGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* THE ANALYTICS TRAIL, tests/anatrail.js, round RB. His words: "I should be
    able to click on it and drill down deeper and trace all my patterns down to
    the fetters." A file of its own so it can run alone, called here so a full
    run holds it through the same code. */
 console.log('\n=== analytics: every figure a door, the chain walked down to the fetter and back ===');
-await require('./anatrail.js').anaTrailGate(browser,FILE,ok,booted);
+try{await require('./anatrail.js').anaTrailGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* ONE CHARACTER ON SCREEN, tests/stackname.js, 23 October. His ruling: the
    rung where two hyper complexes join is the super complex, and Character is
    the whole of it, at the very top. A file of its own so it can run alone,
    called here so a full run holds it too. */
 console.log('\n=== one Character on screen: the rung is the super complex, ruled 23 October ===');
-await require('./stackname.js').stackNameGate(browser,FILE,ok,booted);
+try{await require('./stackname.js').stackNameGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* THE HEADS PACKAGE, 9 October: case, the tab tooltips and Help's build
    stamp. Each is a file of its own that runs alone, called
    here so a full run holds it through the same code. */
 console.log('\n=== no all caps anywhere, and a tooltip opens on a capital ===');
-await require('./casing.js').casingGate(browser,FILE,ok,booted);
+try{await require('./casing.js').casingGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 console.log('\n=== a tab\'s tooltip names the tab, then says what is there ===');
-await require('./tabtips.js').tabTipGate(browser,FILE,ok,booted);
+try{await require('./tabtips.js').tabTipGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 console.log('\n=== help says when this build was made, read off the build itself ===');
-await require('./helpstamp.js').helpStampGate(browser,FILE,ok,booted);
+try{await require('./helpstamp.js').helpStampGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* THE LEFT MENU, tests/railmenu.js, the P3 menu pass. His words, round RB:
    "This stack of elements should all be bar style with the symbolic icon and
@@ -8565,7 +8607,7 @@ await require('./helpstamp.js').helpStampGate(browser,FILE,ok,booted);
    like." A file of its own so it can run alone, called here so a full run
    holds it too. */
 console.log('\n=== the left menu: r1, two families on one grammar, every word with its meaning ===');
-await require('./railmenu.js').railMenuGate(browser,FILE,ok,booted);
+try{await require('./railmenu.js').railMenuGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* THE JOURNAL'S FULL VIEW, tests/stfull.js, 2 November. His words: "use a
    left menu and the right menu." The crisis door this file's own name still
@@ -8574,19 +8616,19 @@ await require('./railmenu.js').railMenuGate(browser,FILE,ok,booted);
    the fold's own key, and Simple left as it was. A file of its own so it
    can run alone, called here so a full run holds it. */
 console.log('\n=== the Journal\'s Full view ===');
-await require('./stfull.js').stFullGate(browser,FILE,ok,booted);
+try{await require('./stfull.js').stFullGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 /* AND THE MINI DASHBOARD HOLDS THE SAME RULINGS, 17 November: the same file,
    the two presentations of one record against one set of rules */
 console.log('\n=== the mini dashboard and the Full one, one set of rulings ===');
-await require('./stfull.js').stParityGate(browser,FILE,ok,booted);
+try{await require('./stfull.js').stParityGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 /* THE THREE CORNER FOLDS AND THE RAIL'S PIXELS, 17 November: the same file.
    Left rail, Release column and widgets row each pressed, kept across a reload,
    and opened again, with the face on its axis; and the left rail measured in
    drawn pixels at 390 and 1600, because every other check on it reads the DOM. */
 console.log('\n=== the Journal\'s left rail fold, shut on every load ===');
-await require('./stfull.js').stFoldGate(browser,FILE,ok,booted);
+try{await require('./stfull.js').stFoldGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 console.log('\n=== the left rail draws something, in pixels, at 390 and 1600 ===');
-await require('./stfull.js').stRailPixelGate(browser,FILE,ok,booted);
+try{await require('./stfull.js').stRailPixelGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* WHEN VOICE CANNOT RUN, tests/voicefall.js, 3 November. A browser with no
    speech recognition, or a page that is not a secure context, was told
@@ -8595,7 +8637,7 @@ await require('./stfull.js').stRailPixelGate(browser,FILE,ok,booted);
    refused permission and silence draw no box, as ruled 29 October. A file of
    its own so it can run alone, called here so a full run holds it. */
 console.log('\n=== when voice cannot run, the Journal still takes words ===');
-await require('./voicefall.js').voiceFallGate(browser,FILE,ok,booted);
+try{await require('./voicefall.js').voiceFallGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* THE INSIGHT WELL TALKS: resolved, 8 December. tests/stksay.js, 17
    November, built one button on the stack's own per-tier summary row
@@ -8621,7 +8663,7 @@ await require('./voicefall.js').voiceFallGate(browser,FILE,ok,booted);
    beside the forced box or the crisis door's. A file of its own so it can
    run alone, called here so a full run holds it. */
 console.log('\n=== type instead, the box on request while voice works ===');
-await require('./typein.js').typeInGate(browser,FILE,ok,booted);
+try{await require('./typein.js').typeInGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* THE NAMED ADDRESS LAYER, tests/addrlayer.js, 5 November. S.addr is what a
    story that names a body place adds at that address, and undo, opening a
@@ -8629,7 +8671,7 @@ await require('./typein.js').typeInGate(browser,FILE,ok,booted);
    S without it, so a story on You leaked into all three. A file of its own
    so it can run alone, called here so a full run holds it. */
 console.log('\n=== the named address layer follows the record it belongs to ===');
-await require('./addrlayer.js').addrLayerGate(browser,FILE,ok,booted);
+try{await require('./addrlayer.js').addrLayerGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* A CONTROL SAYS WHAT HAPPENED TO THE SAVE, tests/honeststatus.js, 5
    November. Both Exports said copied before the clipboard answered, Undo and
@@ -8637,7 +8679,7 @@ await require('./addrlayer.js').addrLayerGate(browser,FILE,ok,booted);
    said nothing at all. A file of its own so it can run alone, called here so
    a full run holds it. */
 console.log('\n=== a control says what happened to the save ===');
-await require('./honeststatus.js').honestStatusGate(browser,FILE,ok,booted);
+try{await require('./honeststatus.js').honestStatusGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
 
 /* GW, task #80, 12 November. The Psyche stack tiles named a tier and a count
    and never said what the tier is; the Analytics CQ and DQ tiles and the
@@ -8647,7 +8689,7 @@ await require('./honeststatus.js').honestStatusGate(browser,FILE,ok,booted);
    so the check cannot pass on a sentence the page typed. tests/engine.js
    group GW holds the engine half. */
 console.log('\n=== GW: the glossary reaches the Psyche stack, Analytics and Compass tooltips ===');
-{
+try{
  const gw=await page.evaluate(async()=>{
   loadP(PERSON('Gordon')); setTab(TAB.STORY); STV.dash=true; render();
   if(typeof stDashLeft==='function')stDashLeft();
@@ -8672,7 +8714,7 @@ console.log('\n=== GW: the glossary reaches the Psyche stack, Analytics and Comp
  ok(typeof ANA_MET==='undefined'&&!!gw.ucq&&!!gw.udq,'GW: the retired Analytics readings are gone and the glossary still holds a CQ and a DQ sentence for the Compass, '+JSON.stringify([gw.ucq,gw.udq].map(x=>String(x).slice(0,40))));
  ok(gw.ctop===gw.ucq&&gw.cbot===gw.udq&&!/\b112\b/.test(gw.cbot||''),'GW: the Compass\'s CQ and DQ titles are the glossary\'s, and no flat 112, '+JSON.stringify([gw.ctop,gw.cbot]));
  await page.evaluate(()=>{if(typeof rdClose==='function')rdClose();loadP(0);render();});
-}
+}catch(e){await threw(e);}
 
 await browser.close();
 

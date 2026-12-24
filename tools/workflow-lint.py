@@ -155,6 +155,7 @@ BROWSER = {
     'sniffrecall': ('node tests/sniffrecall.js', 20),
     'compass': ('node tests/compass.js', 20),
     'phone390': ('node tests/phone390.js', 20),
+    'statuspagefit': ('node tests/statuspagefit.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
     'insight2': ('node tests/insight2.js', 20),
@@ -392,6 +393,9 @@ BROWSER = {
 # December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as navpour.
     'storycq':       ('node tests/storycq.js', 20),
+# The ring on the Story page however slowly the app arrives, 24 December
+# (tests/ringspeed.js). Real Chromium, in gates-browser in the same change.
+    'ringspeed':     ('node tests/ringspeed.js', 20),
 # One coherence formula on every surface, 20 December (tests/cqunified.js).
 # Real Chromium, in deploy.yml's gates-browser matrix, same R2 rule as navpour.
 # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js).
