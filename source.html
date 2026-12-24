@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5477 f21561667 2026-12-24 18:25"><head><meta charset="utf-8">
+<html lang="en" data-build="v5495 898880509 2026-12-24 18:39"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -95994,7 +95994,7 @@ function srcResultAlts(r){
 /* the browser's own final, for a sentence already taken from its unfinished
    words: if it was unsure, the reply on its way was written to a guess */
 function srcHearLate(alts){
- var row=srcLatestUserTurn(); if(!row||row.mis||!alts.length||!SRC_MODEL.pending||srcSafe(ST_TEXT))return;
+ var row=srcLatestUserTurn(); if(ST_EARS.pend||!row||row.mis||(ST_EARS.said&&row.t===ST_EARS.said)||!alts.length||!SRC_MODEL.pending||srcSafe(ST_TEXT))return;
  var h=SRC_HEARD_NOW, w=srcHearFix(alts[0].t,alts), n=SRC_HEARD_NOW; SRC_HEARD_NOW=h;
  if(!w||(n&&n.low))srcMisMark(row);}
 /* WHAT THE MODEL KNOWS OF THE PERSON, 22 December, the owner (mayday). Read
@@ -97517,9 +97517,16 @@ function srcHeardOn(had,now){
    same sentence and asks nothing. A fix that would take words the safety line
    read off the page is refused. False leaves it to the old route. */
 function srcTurnFix(had,now){
- now=String(now||'').trim(); var li=-1, j; for(j=SRC_CHAT.length-1;j>=0;j--)if(SRC_CHAT[j].w==='me'){li=j;break;}
+ now=String(now||'').trim();
+ /* the turn is still held for the words the ears heard (ui/ears.js): the browser's
+    half of it is put right there */
+ var ep=ST_EARS.pend, eat=ep?ep.v.lastIndexOf(had):-1;
+ if(ep){if(!now||eat<0)return false; ep.v=ep.v.slice(0,eat)+now+ep.v.slice(eat+had.length); if(srcSafe(ep.v))earsLand(''); return true;}
+ var li=-1, j; for(j=SRC_CHAT.length-1;j>=0;j--)if(SRC_CHAT[j].w==='me'){li=j;break;}
  var row=li>=0?SRC_CHAT[li]:null, at=row&&typeof row.t==='string'?row.t.lastIndexOf(had):-1;
  if(!now||at<0||row.scope||row.b!==ST_TEXT.length||!srcPeerRowMatches(row,ST_TEXT))return false;
+ /* the ears' words are the better ones and are not traded back */
+ if(ST_EARS.said&&row.t===ST_EARS.said)return false;
  var t=row.t.slice(0,at)+now+row.t.slice(at+had.length), text=ST_TEXT.slice(0,row.a)+t, was=srcSafe(ST_TEXT), tk=SRC_MODEL.ticket, before=ST_TEXT;
  if(was&&!srcSafe(text))return false;
  var same=lucHeard(had,true)===lucHeard(now,true);
@@ -99954,6 +99961,7 @@ function stMic(){
   if(stray?earsTail(v):earsHold(v,{endpoint:speechEndEvent,early:1})){if(!stray)speechEndEvent=null; return;}
   if(!srcMicDoor(v))return;
   if(stray&&srcTurnTail(v))return;
+  if(!stray){v=srcHearFix(v,[]); if(!v)return;}
   var endpoint=speechEndEvent; speechEndEvent=null; SRC_SPEECH_AT=0;
   var timing=srcTimingStart(endpoint); if(timing)timing.early=1;
   /* THE ACKNOWLEDGEMENT GOES FIRST, 19 December, speed: it used to wait for
@@ -100004,7 +100012,7 @@ function stMic(){
      resend of it is not one either, and it is dropped here, before it can
      reach the entry, the circle, the draft or a reply. */
   var endpoint=speechEndEvent;if(fin.trim())speechEndEvent=null;
-  if(fin.trim()&&earsHold(fin,{endpoint:endpoint,more:!!live.trim()}))fin='';
+  if(fin.trim()&&earsHold(fin,{endpoint:endpoint,alts:alts,more:!!live.trim()}))fin='';
   SRC_MIC_CONF=conf;
   try{if(fin.trim())fin=srcMicDoor(fin)?srcHearFix(fin,alts):'';}finally{SRC_MIC_CONF=null;}
   var turn=!!fin.trim();
@@ -100887,7 +100895,7 @@ function stSrcSpeak(line,o){
     half heard "uh" as it landed ended it for good and CQ sat silent: "Are you
     there?" It waits, and is said when the sound turns out to be nothing. Words
     that become a turn make it stale, and it is dropped then as before. */
- var talking=function(){return !o.force&&ST_LISTEN&&!!ST_LIVE&&!!String(ST_LIVE).trim();};
+ var talking=function(){return !o.force&&ST_LISTEN&&(!!ST_EARS.pend||!!ST_LIVE&&!!String(ST_LIVE).trim());};
  var held=0, canHold=function(){return !!peerTicket&&!opener&&!o.welcome&&held<SRC_HOLD_MS&&srcPeerVoiceCurrent(peerTicket);};
  var hold=function(go,no){
   setTimeout(function(){held+=SRC_HOLD_STEP;
@@ -101596,14 +101604,14 @@ function earsHold(v,o){
  var R=ST_EARS.cur, now=performance.now(), t=String(v||'').trim(), no='';
  if(srcSafe(t)||stSafe())no='safe';
  else if(!srcMicHeard(t))no='door';
- else if(HUB.armed||HUB.story||hubIntent(t,{running:hubRunning()}))no='hub';
+ else if(HUB.armed||HUB.story||SRC_DOUBT||hubIntent(t,{running:hubRunning()}))no='hub';
  else if(R.bad||now-R.at<EARS.peek)no='cut';
  else if(now-R.at>EARS.max)no='long';
  else if(o.more||(!o.early&&R.loudAt&&now-R.loudAt<200))no='more';
  if(no){earsWhy(no); earsCut(); return false;}
  var timing=srcTimingStart(o.endpoint); if(timing&&o.early)timing.early=1;
  /* the acknowledgement is the first sound and never waits for the server */
- var p=ST_EARS.pend={v:t,tail:'',timing:timing,nod:srcNodSay(t,timing),own:ST_OWN,sp:SRC_SPEECH_AT,sent:earsTake(),t:0};
+ var p=ST_EARS.pend={v:t,tail:'',timing:timing,nod:srcNodSay(t,timing),own:ST_OWN,sp:SRC_SPEECH_AT,sent:earsTake(),t:0,alts:o.alts||[]};
  SRC_SPEECH_AT=0;
  p.t=setTimeout(function(){ if(ST_EARS.pend!==p)return; earsWhy('slow');
   if(++ST_EARS.miss>=2){ST_EARS.miss=0; ST_EARS.until=Date.now()+EARS.off;}
@@ -101645,7 +101653,9 @@ function earsLand(text,conf){
  ST_EARS.said=ears?v:''; ST_EARS.saidAt=performance.now(); earsWhy(ears?'ears':'browser');
  SRC_MIC_CONF=ears&&typeof conf==='number'?conf:null;
  var turn; try{turn=srcMicDoor(v);}finally{SRC_MIC_CONF=null; SRC_SPEECH_AT=sp;}
- if(!turn){ if(SRC_TIMING.active===p.timing)SRC_TIMING.active=null; return;}
+ /* the browser's words after all: is it sure of them (srcHearFix, storyui.js) */
+ if(turn&&!ears)v=srcHearFix(v,p.alts);
+ if(!turn||!v){ if(SRC_TIMING.active===p.timing)SRC_TIMING.active=null; return;}
  var hid=maskedRuns(ST_TEXT).length;
  srcTimingMark('transcriptFinal',p.timing); srcTurnCommit(v,p.timing); srcNodAfter(p.nod); stRenderKeep(); stHidSay(hid);}
 
@@ -155563,5 +155573,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012104319"></div>
+<div id="eof" hidden data-len="012105034"></div>
 </body></html>
