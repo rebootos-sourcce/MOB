@@ -402,15 +402,15 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
        owner=qrRequestOwner(()=>({run:RUN,profile:CURP,scope}),async req=>{
         sent++;if(req.text!==fixture)throw Error('not fixture');
         return {version:2,requestId:req.requestId,dose:req.dose,lines:req.steps.map((s,i)=>({...s,tail:'holding concern '+i}))};
-       },()=>new AbortController(),async p=>{reviewed++;return p.text===fixture&&p.dose===20;},2);
+       },()=>new AbortController(),async p=>{reviewed++;return p.text===fixture&&p.dose===25;},2);
        journey=qrTextJourney(owner,()=>RUN.open&&RUN.id===id&&CURP===profile&&scope==='synthetic-text-control',h=>relReviewedHost(h,surface,clock));
        task=journey.start('text-control-fixture',fixture);
       };
-      dose.value='20';dose.dispatchEvent(new Event('change'));
+      dose.value='25';dose.dispatchEvent(new Event('change'));
       input.disabled=false;go.disabled=false;input.value=fixture;go.click();go.click();
       if(!task||!(await task).ok)return {ok:false,why:'launch'};
       const row=surface.querySelector('[aria-current="true"]');
-      const started=!!row&&row.textContent.includes('holding concern 0')&&RUN.quickLimit===20&&RUN.dose===20&&input.value===''&&sent===1&&reviewed===1&&journey.state().acknowledged===0;
+      const started=!!row&&row.textContent.includes('holding concern 0')&&RUN.quickLimit===20&&RUN.dose===25&&input.value===''&&sent===1&&reviewed===1&&journey.state().acknowledged===0;
       while(jobs.size)Array.from(jobs.values())[0]();
       const end=journey.state(),prefix=journey.settlement();
       const exact=end.phase==='complete'&&!!prefix&&prefix.reach===RUN.plan.length&&JSON.stringify(prefix.keys)===JSON.stringify(RUN.plan)&&jobs.size===0&&surface.innerHTML==='';
@@ -777,7 +777,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      Object.values(BY).filter(x=>x&&x.cf).slice(0,2).forEach(n=>{IMP_PICK[n.i]=true;ST_OFF[n.i]=false;});
      const ids=stRelModel().sel.map(n=>n.i);
      let ticks=0;REL_REVIEWED_CLOCK={set:function(fn){ticks++;return ticks>40?0:setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};
-     const g2=await qrGo('I keep bracing for the worst when my boss calls',ids,20);
+     RUN.dose=20;const g2=await qrGo('I keep bracing for the worst when my boss calls',ids,20);
      for(let i=0;i<100&&ticks<=40;i++)await new Promise(r=>setTimeout(r,20));
      const u0=CURP.meter.unique.length;
      document.getElementById('relqrstop').click();
@@ -788,7 +788,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      relPick(ids,{quickLimit:40});const plan=RUN.plan.slice();relClose();
      const lone=plan.filter(k=>/truth:/.test(k)&&!plan.includes(k.replace(/truth:(\d+)$/,'limit:$1')));
      REL_REVIEWED_CLOCK={set:function(fn){return setTimeout(fn,2);},clear:function(t){clearTimeout(t);}};
-     const g3=await qrGo('I keep bracing for the worst when my boss calls',ids,20);
+     RUN.dose=20;const g3=await qrGo('I keep bracing for the worst when my boss calls',ids,20);
      const mounted=!!document.querySelector('#relqr [data-relh]'), say=(document.getElementById('status')||{}).textContent||'';
      if(document.getElementById('relqrstop')){document.getElementById('relqrstop').click();
       for(let i=0;i<100&&!(document.querySelector('.rel-qrend')&&!/Saving\./.test(document.querySelector('.rel-qrend').textContent));i++)await new Promise(r=>setTimeout(r,50));
@@ -940,7 +940,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      /* the cache would answer a line already heard, so the voice is not asked */
      STUDIO_KEEP=Object.create(null);STUDIO_KEEP_AT=[];
      __pick(2);__qs.fail=1;relAudioSet('releaseMode','listen');RUN.studioLost=false;stRelPanel();
-     const go=await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),20);
+     RUN.dose=20;const go=await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),20);
      for(let i=0;i<60&&document.getElementById('relqrpause')&&document.getElementById('relqrpause').getAttribute('aria-label')!=='Play';i++)await new Promise(r=>setTimeout(r,100));
      const st=QR_JOURNEY&&QR_JOURNEY.state();
      if(!document.getElementById('relqrpause'))return {go,mounted:false,end:(document.querySelector('.rel-qrend')||{}).textContent};
@@ -954,7 +954,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     /* VOICE OFF: a Text run, nothing to the voice, the tone still plays */
     const text=await p.evaluate(async()=>{
      __pick(4);relAudioSet('voice',false);stRelPanel();__qs.voice.length=0;__qs.said.length=0;__qs.modes.length=0;
-     await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),20);
+     RUN.dose=20;await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),20);
      await new Promise(r=>setTimeout(r,1500));
      const out={modes:[...new Set(__qs.modes)],voice:__qs.said.length,bed:bedState().on,live:document.getElementById('relqrsay').getAttribute('aria-live'),
       ack:QR_JOURNEY&&QR_JOURNEY.state().phase};
@@ -966,7 +966,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     /* KNOWN BAD: the safety check refuses, so nothing is spoken or charged */
     const bad=await p.evaluate(async b=>{
      __pick(6);relAudioSet('voice',true);stRelPanel();__qs.voice.length=0;__qs.said.length=0;__qs.refuse=1;const left=meterBudget(CURP).left;
-     const out=await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),20);
+     RUN.dose=20;const out=await qrGo('I keep bracing for the worst when my boss calls',stRelModel().sel.map(n=>n.i),20);
      await new Promise(r=>setTimeout(r,300));
      const res={code:out.code,voice:__qs.said.length,host:!!REL_REVIEWED_HOST,left:meterBudget(CURP).left===left,open:RUN.open};
      __qs.refuse=0;return res;});
