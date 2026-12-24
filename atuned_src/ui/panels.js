@@ -1375,7 +1375,7 @@ function profileSheet(){
   +'<div class="sh-sec"><div class="pm-eye">Your record</div>'
   /* "Nothing has left this device" was false once a first visit had sent its
      random code and topic (ui/auth.js authFunnelStart, authFunnelCheckpoint) */
-  +'<p class="sh-p">Your record is held in this browser. A story leaves it only when you press Release on it while signed in. '
+  +'<p class="sh-p">Your record is held in this browser. Your stories leave it when you talk to CQ, when you press Release on one while signed in, and for your daily reading. '
   +'Your first name goes to CQ so it can say it.</p>'
   +'<div class="sh-row"><span>Snapshots on file</span><b>'+((CURP&&CURP.history&&CURP.history.length)||0)+'</b></div>'
   +'<div class="sh-row"><span>Storage</span><b>'+(STORE_BOUND?'writing':'blocked')+'</b></div>'

@@ -847,7 +847,7 @@ g('=== 24 December, the owner\'s recorded talk (engine/srclucid.js) ===');
  ok(fr('He sounds proud of you.','It makes me feel small and angry.').ok&&fr('Was your boss scared too?',"I'm anxious.").ok&&!fr('Your sadness is loud today.',"I'm anxious.").ok,'a feeling CQ gives somebody else is not a claim about him, one it gives him is');
  { const all='My boss is such a perfectionist and my dad used to do the same thing to me. It makes me feel small and angry, I am so tired of it. He said it was fine but not good enough and I just froze.', tl=l=>(E.srcPlaceTell(all,4,2,l)||{}).line||'', his='It makes me feel small and angry, I am so tired of it.';
    ok(/You are carrying apathy there\./.test(tl('')),'the reading of that talk is apathy: '+tl(''));
-   ok(!/apathy|carrying/i.test(tl(his))&&/The patterns I find there: .+ Does that fit\?$/.test(tl(his)),'he said angry, so the place line does not say apathy, and still offers the patterns: '+tl(his));
+   ok(!/apathy|carrying/i.test(tl(his))&&/^I think it sits in your [a-z ]+\. Does that fit\?$/.test(tl(his)),'he said angry, so the place line does not say apathy, still offers the place, and lists no pattern: '+tl(his));
    ok(/You are carrying anger there/.test((E.srcPlaceTell('My boss shouted at me today. I was furious with him. I am still angry and I keep replaying it. I am angry every time he walks past.',4,2,'I am angry every time he walks past.')||{}).line),'and it says the feeling when it is the one he named'); }
  ok(fr('Was he scared?','My boss was angry.').ok,'a feeling of somebody else is not his');
  ok(!fr('What is the apathy like?','I said anxious, not apathy.').ok&&!fr('What makes it hard to get up?',"I didn't say it's hard to get up.").ok,'what he took back is not said again');

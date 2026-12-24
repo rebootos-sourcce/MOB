@@ -176,7 +176,8 @@ function avhRitDue(){
 function avhNext(st){
  if(typeof showOnly==='function'&&showOnly())return null;
  var n=st&&st.first&&st.first[0];
- if(n){var k='rel:'+n.i; if(!AVH.no[k])return {k:k, nm:'Release '+avTagNm(n.k), c:seatCol(n.b), i:n.i};}
+ if(n&&n.story){var ks='story:'+n.t; if(!AVH.no[ks])return {k:ks, nm:'Release \u201c'+n.k+'\u201d', c:seatCol(n.b), i:n.i, ids:n.ids, t:n.t};}
+ else if(n){var k='rel:'+n.i; if(!AVH.no[k])return {k:k, nm:'Release '+avTagNm(n.k), c:seatCol(n.b), i:n.i};}
  var p=avhRitDue();
  if(p){var k2='rit:'+ritKey(p.steps)+':'+pracDay(Date.now());
   if(!AVH.no[k2])return {k:k2, nm:'Today\'s ritual', c:(typeof ritCol==='function'?ritCol(p):'var(--accent)'), rit:true};}
@@ -368,7 +369,7 @@ function avhBind(host,st){
   var d=avhNext(st); if(!d||d.k!==go.dataset.avhnext)return;
   avhStop('release');
   if(d.rit){if(typeof setTab==='function')setTab(TAB.RITUAL); return;}
-  if(typeof relOpen==='function'){relOpen([d.i]); avWatch(null);}};
+  if(typeof relOpen==='function'){relOpen(d.ids||[d.i],d.t?{story_t:d.t}:undefined); avWatch(null);}};
  var no=q('[data-avhno]');
  if(no)no.onclick=function(){AVH.no[no.dataset.avhno]=1; renderAvatar();};}
 

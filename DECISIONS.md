@@ -10,6 +10,75 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The AI on our server reads a person's whole record to write about them, for the alpha (24 December)
+
+Asked "Should the AI on our server read a person's whole record, stories included, to write about them?" the owner typed: "Yeah, do it for now. I'm unsettled with the privacy stuff, seeing as how things get sent to like OpenAI and 11 Labs and everywhere else. And so I don't want to lean too heavily into the privacy thing and get hamstrung while I'm still fleshing out the technology. So I want to flesh out the technology, get it stood up, and then see where the holes are and figure out what I want to do to patch that up."
+
+- It widens the 22 December line below ("nothing else is widened"), for the alpha, and he will come back to it. It is not a standing yes.
+- It covers the reply model on our server reading a person's record to write about that person. It does not cover a new provider, keeping the record on the server, or a line of it in a log.
+- Built, slice 1 of the mirror design: the Avatar page's daily reading. `engine/mirror.js` builds the notes, each marked told, record, computed or guess, at most 40,000 characters. `POST /v1/day/read` on the server sends them to the reply model and keeps nothing. Three readings a day for each person at the most.
+- What never goes: surname, email, account or profile code, payment, birth date, time or place, another profile, a story the safety check holds, a reading the person turned down. Names of other people in a story are not taken out, and the Privacy page says so.
+- The page checks the reply and drops it whole on one fault: every quote is the person's own words letter for letter, every line stands on the notes it cites, no guess is stated, the action is one the app offered. Then the page's own reading shows, and nothing is said about it.
+- **A body place is said only when the person named it or agreed to it.** The standing rule, now held in both places it leaked: the reading, and the talk's own notes, which were sending the heaviest places as a guess (`mirrorPlaces`).
+- The reading is kept in the browser under its own key. It is never in the record and never in `p.summaries`.
+- Privacy copy corrected in the same change: the Privacy page, the consumer health data page, the FAQ, the About page, the What is sent group and the profile sheet.
+- The team's picks, open to his ruling: on by default, with one switch under Settings, Privacy ("Write my daily reading with AI"); it does not run when Use my past entries is off; signed in only.
+- Held by `tools/cqday.js`, run inside `tools/cqexam.js --gate`, `tests/personbrief.js`, and the server's `test/day.test.mjs`. All of them use a stand in model. How well the real model writes is unmeasured until he opens the page.
+
+## Build the avatar and quest logic now, content later (24 December)
+
+The go-ahead that closes Gate 0, the check before building. The owner typed: "I don't know. Just get the logic and the system set up, and we'll figure out what the content is later on. I don't want to get hung up on missing content. You can generate temporary ipsum lorem content if you want for now."
+
+The team's reading, for his correction:
+
+- The logic is built first, in the engine, with headless tests.
+- Placeholder content is marked as placeholder in the data, so no tester on 4 January meets filler text.
+- The open content below no longer holds up the build.
+- Order: first the build that keeps saved fields it does not know, published alone. Then quest definitions and enrolment kept with the practices, the primary two reader, placeholder definitions, and the headless acceptance tests. No code yet writes a quest into a person's saved record.
+
+**Everything wired and connected.** He then typed: "Yeah, I want to make sure that all the schema, foundation, logic systems, information architecture, that everything's wired and connected."
+
+- The team's reading: done means every join is proven by reading its far side. The builder owes `tests/questwire.js` and a table, `docs/design/avatar/gate0/WIRING.md`, with each join as connected and proven, connected in the engine with no surface yet, or not connected.
+
+**Sample text may show on the live site.** Asked "Should the placeholder quest text show on the live site so you can check the wiring there?" he typed: "Yes."
+
+- The team's reading: it shows behind one switch that is on now, and each sample reads plainly as a sample. It is hidden or replaced before the alpha opens on 4 January.
+
+The package is `docs/design/avatar/gate0/`, and `TEAM-THOUGHTS.md` in it is the one page.
+
+## Avatar and quests: five answers from the owner (24 December)
+
+His words are exact. Each reading is the team's and is his to correct.
+
+**1. Levels.** Asked "What is a quest level: one you choose, or one you earn by days kept?" he typed: "It's a good question. I think both."
+
+- Reading: two things, two names. A **level** is the size of a quest: time, how hard, which practices. The person picks it and can change it at any time, and CQ never changes or flags it. A **milestone** is what 21, 42 and 63 kept days earn. It stays earned under its own name and its receipts are untouched. "21-day quest, Level 2, Day 7" becomes possible, and nothing already earned is reinterpreted.
+
+**2. When a quest appears.** Asked "When does a quest appear: when CQ offers it, when an achievement opens it, or both?" he typed: "Right? There'll be like special quests. In fact, the cool thing is like if you um, if you complete I don't know if you complete something on your compass, maybe on your path, something materializes. And it's like you have a special quest. Do you wish to take it?" He added: "I was thinking like it's like a side. It's a side quest. You know, it's like a little bump to your you know, you don't have to do it."
+
+- Reading: both ways stand. CQ may offer a quest when it hears a pattern keep returning. A special quest is a small, optional side quest that appears when a person completes something and asks "Do you wish to take it?" Declining costs nothing and never counts against them. It sits beside a main quest and never replaces it. Nothing enrols by itself.
+
+**3. The twelve archetypes.** Asked "Twelve archetypes open with no progress meter on each: yes or no?" he typed: "no progress meter on each. When the person does their their onboarding, their questionnaire, we will identify their primary two. And then but they won't be the only ones, right? Because we exhibit kind of like aspects of all of them. But what we want to do is sharpen the primary two."
+
+- Reading: no meters. The onboarding questionnaire identifies a primary two. All twelve stay present, and the work sharpens the two. The two are a leaning, offered with the person's own answers and open to correction, never a label. A tie must not hand out a false primary.
+
+**4. The pattern in his example quest.** Asked "For that quest, did you mean The Negotiator, or People Pleaser?" he typed: "Well, the rebel's about non-discipline. The warrior's about discipline. Right? So you were describing something that was like describing those two states. So the rebel would not be disciplined." He then typed only: "Both."
+
+- Reading: the Negotiator stands as the Rebel's pattern. The Rebel and the Warrior are two states of one axis, non-discipline and discipline. The quest's intention line, "Express yourself without compromising your truth", is to be rewritten toward discipline.
+- "Both." is ambiguous. Likely, not confirmed: the Rebel carries both the Negotiator and People Pleaser.
+
+**What holds an archetype back.** He typed: "Like if I had to guess, all of the saboteurs will fit somewhere within these archetypes. Right? They're inhibiting those archetypes from fully expressing themselves." And then: "Fetters create the saboteurs. Saboteurs create the structures up, right? So in a way, the saboteurs are part of the whole mess. So I'm acknowledging that's really the whole structure of fetters to super complex."
+
+- Reading: what holds an archetype back is the whole stack beneath it, fetter to saboteur to complex to hyper complex to super complex. It agrees with "The full stack, nerve to Character, ruled 23 October", below. The engine already works the stack out from the bottom, so nothing builds a second map beside it.
+
+**5. Skip on the first run.** Asked "Remove the Skip button from the first-run tutorial: yes or no?" he typed "Yes." and then: "Oh, no, no, you can keep it on."
+
+- The Skip button on the first-run tutorial stays. Overridden, 24 December: the handshake's "no user skip (developer only)".
+
+**Open, named and not asked:** what a side quest's bump is, and no points rule changes until he says. Which completions open which side quest. Whether a person may change their primary two, and whether CQ may suggest it. Whether other archetypes pair up like the Rebel and the Warrior. How the stack below each archetype holds it back, which the team drafts for his correction.
+
+**Team changes to the handshake he has not ruled on:** quests kept with the practices and not on the challenge list, which the logic build rests on. One hand written quest before the kits and before CQ writes any. "Then and now" before new art. One main quest at a time.
+
 ## A challenge has three levels of 21 kept days: found missing from this file (written down 24 December)
 
 A dated note, not a new ruling. Three levels has been the live rule since 19 December, and this file still said five. What follows is only what the code and two merged pull requests show.
@@ -19,7 +88,7 @@ A dated note, not a new ruling. Three levels has been the live rule since 19 Dec
 - Older progress still counts. A challenge taken on under rule 1 is read through its days on rule 2, and its old receipt stays on the record as written.
 - Pull request 372 (merged 19 December, `b201dc0fe`) made CQ pay the higher of the live level and the level an old receipt already paid, so the change took no CQ from anyone.
 - It replaces the five levels of 3 December and the Stage 3c build of 5 December, both below. The one CQ point a level is unchanged in the code.
-- **Open, his to settle.** The Avatar and quest handshake of 24 December says a quest's level is chosen by the person and can change at any time. Here a level is earned by days. The question, its options and what each costs are in `docs/design/avatar/AVATAR-QUEST-PLAN-20261224.md`, question 1. Nothing changes until he answers.
+- **Answered 24 December: both.** See "Avatar and quests: five answers from the owner", above. A level is chosen, a milestone is earned by days. What stood here: the Avatar and quest handshake of 24 December says a quest's level is chosen by the person and can change at any time. Here a level is earned by days. The question, its options and what each costs are in `docs/design/avatar/AVATAR-QUEST-PLAN-20261224.md`, question 1.
 
 ## The model may read each line said to CQ for a painful story (24 December)
 
@@ -114,7 +183,7 @@ story? That sends the story off the device, which the Privacy page has to say":
   below), which lifted the hold on what goes to the model and left the 20
   December pause on ruling 262 standing as paused, not repealed. A story sent to
   be released is now a second thing that leaves, on a press of Release, signed
-  in, and nothing else is widened.
+  in, and nothing else is widened. (Widened for the alpha on 24 December, the entry at the top of this file.)
 - What leaves: the story as saved, the names of the body places and the patterns
   picked, and the sign in key (the daily count is per account). Not the name, the
   email, the answers, the birth details or any other entry.

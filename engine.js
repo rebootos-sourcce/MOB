@@ -20380,6 +20380,8 @@ function avatarMarks(av,parse,seatOf){
 /* how hard one address is pulled, 0 when the avatar says nothing about it */
 function avatarPull(n,M){
  if(!n||!M)return 0;
+ /* a kept story is pulled as hard as the address in it that is pulled hardest */
+ if(n.story)return n.nodes.reduce(function(a,x){return Math.max(a,avatarPull(x,M));},0);
  if(M.named[n.b]&&M.named[n.b][n.k])return AV_PULL.named;
  if(n.cf&&M.fet[n.b]&&M.fet[n.b][n.cf])return AV_PULL.here;
  if(n.cf&&M.any[n.cf]!==undefined)return AV_PULL.there;
@@ -29893,13 +29895,14 @@ function practiceValidate(errs,o,base){
  var path=base||'practice', P=practiceBlank();
  if(!o||typeof o!=='object'||Array.isArray(o)){errs.push(path+' is not an object'); return P;}
  Object.keys(o).forEach(function(k){
-  if(k!=='v'&&k!=='log'&&k!=='plans'&&k!=='sched'&&k!=='chal'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
+  if(k!=='v'&&k!=='log'&&k!=='plans'&&k!=='sched'&&k!=='chal'&&k!=='quests'&&PR_LISTS.indexOf(k)<0)errs.push(path+' may not carry '+k);});
  /* schema 2's two lists. A 1 has neither and reads as empty, from the blank */
  P.plans=practicePlansCheck(errs,path+'.plans',o.plans,PR_PLANS_CAP,practicePlanCheck);
  P.sched=practicePlansCheck(errs,path+'.sched',o.sched,PR_SCHED_CAP,practiceSchedCheck);
  /* the challenge done days, kept only once written (chalRows above) */
  if(o.chal!==undefined&&o.chal!==null)
   P.chal=practicePlansCheck(errs,path+'.chal',o.chal,PR_SCHED_CAP,practiceChalCheck);
+ if(o.quests!==undefined&&o.quests!==null)practiceQuestsCheck(errs,path+'.quests',o.quests,P);
  /* a newer practice schema than this build knows is refused rather than
     read with a guess. A missing one is the only version there has been. */
  if(o.v!==undefined&&(!NUM(o.v)||o.v<1||o.v>PRACTICE_SCHEMA_V||o.v%1!==0))
@@ -29921,6 +29924,23 @@ function practiceValidate(errs,o,base){
    return prObj(errs,p2,x,PR_LOG_SPEC);}).filter(Boolean);}
  prCross(errs,P,path);
  return P;}
+
+/* QUESTS, THE HOME, AND THE BUILD THAT KEEPS WHAT IT DOES NOT KNOW, 24
+   December. A later build writes a person's quests here, beside the goals,
+   plans and days they point at. A key this boundary does not name refuses the
+   whole record, so a build one version behind would have shut a person out of
+   their own record. This carries the object through as it was found, every
+   byte of it, and writes none. It is held to three things only: that it is an
+   object, that nothing in it at any depth is an account, payment or session
+   field (PR_NEVER), and a ceiling, over which it is refused and never cut. */
+var PR_QUESTS_MAX=262144;
+function practiceQuestsCheck(errs,path,v,P){
+ if(typeof v!=='object'||Array.isArray(v)){errs.push(path+' is not an object'); return;}
+ var txt=JSON.stringify(v), bad={};
+ if(txt.length>PR_QUESTS_MAX){errs.push(path+' holds '+txt.length+' characters, more than '+PR_QUESTS_MAX); return;}
+ P.quests=JSON.parse(txt,function(k,x){if(!Array.isArray(this)&&PR_NEVER.indexOf(k)>=0)bad[k]=1; return x;});
+ Object.keys(bad).forEach(function(k){errs.push(path+' may not carry '+k
+  +': a practice object belongs to the record that holds it and carries no account, payment or session field');});}
 
 /* the indexes the cross checks and the actions both read */
 function prIndex(P){
@@ -36369,7 +36389,7 @@ var SRC_SEAT_NOUN={Root:'lower back',Sacral:'lower belly',Solar:'solar plexus',H
  '3rd Eye':'forehead',Crown:'scalp'};
 var SRC_TOLD_LINES={};
 /* HIS WORD FOR THE FEELING WINS, 24 December. A man who said he was small, angry and tired of it was told "You are carrying apathy there." When his newest turn names a feeling and the engine's is
-   another, the place and the patterns are still offered and that sentence is not said (last is that turn). */
+   another, the place is still offered and that sentence is not said (last is that turn). */
 function srcTellHis(last,fetter){
  var f=last?lucRead(last).feel:[], m=lucFam(String(fetter).toLowerCase());
  return !f.length||!!m&&f.some(function(x){return x.f===m.f;});}
@@ -36379,14 +36399,15 @@ function srcPlaceTell(text,turns,asked,last){
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
  var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
  if(!ims.length)return null;
- var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[], ids=[];
- ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
-  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
- var w=SRC_SEAT_NOUN[top.band];
- var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
- var line='I think it sits in your '+w+'. '+(srcTellHis(last,top.fetter)?'You are carrying '+top.fetter.toLowerCase()+' there. ':'')+'The patterns I find there: '+list+'. Does that fit?';
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], w=SRC_SEAT_NOUN[top.band];
+ /* THE FEELING THEY SAID, AND NO PATTERN NAMES, 24 December, owner: "without
+    judgment". It went on to read out up to three addresses at the seat, and
+    for anger those are Pride, Arrogance and Competition, which is a verdict on
+    the person they were read to. They are still what the release works on. */
+ var ids=ims.filter(function(im){return im.band===top.band;}).map(function(im){return im.node;}).filter(function(n,i,all){return all.indexOf(n)===i;}).slice(0,3);
+ var line='I think it sits in your '+w+'. '+(srcTellHis(last,top.fetter)?'You are carrying '+storyFeelNoun(top.fetter)+' there. ':'')+'Does that fit?';
  SRC_TOLD_LINES[line]=1;
- /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
+ /* ids are the patterns at that place, never said, so a release offered on a yes is of those and no others */
  return {seat:B2K[top.band], w:w, line:line, ids:ids};}
 /* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
 function srcPlaceAgreed(answer){
@@ -53491,6 +53512,84 @@ function thrWhere(pid,now,now2){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+/* ============================================================
+   WHAT A KEPT STORY IS CALLED, 24 December. The owner: "it needs to be
+   sniffing for all the negative impressions... Without judgment. It's just
+   capturing the stories so they can serve those stories up as a release."
+
+   A story was named by the addresses its words reached, and an address is
+   often named for a flaw, so "My wife's having an affair" was handed back as
+   "deceit, lying and excuse", which reads as a charge against the person who
+   told it. Measured over a labelled set, 90 of 115 catches came back that
+   way. So a story is called by the person's own words, the phrase it opened
+   with, and beside it the feeling word they said. The addresses stay as what
+   the release works on inside. They stop being the title.
+
+   NOTHING HERE IS WRITTEN FOR THEM. storyOpen answers a run of characters
+   that is in the text exactly as typed, cut and never reworded, and an empty
+   string when there is nothing fit to say: a safety entry, a number, an at
+   sign. The caller then names the story by its day.
+   No browser. hostfree.py holds it.
+   ============================================================ */
+var STN_MAX=48;
+/* the small words a mouth starts on, which are not the story. The second list
+   goes only with its comma: "No one cares" without its first word says the
+   opposite */
+var STN_LEAD=/^(?:(?:so|um|uh|er|ok|okay|hey|hi|hello|yeah|and|but|anyway|cq)(?=[\s,]|$)[\s,]*|(?:well|yes|no|like|listen|look|right|you know|i mean)\s*,\s*)/i;
+/* a cut never ends on a word that is waiting for the next one */
+var STN_TAIL=/[\s,;:-]+(?:and|or|but|so|because|that|which|who|when|while|if|in|on|at|of|to|the|a|an|my|his|her|their|our|your|with|for|from|by|as|was|is|are|were|i|he|she|they|we|it|not|just|very|really|like|even|how|until|before|than|about|won't|don't|i'd|i've|i'm)$/i;
+function stnCut(s){
+ if(s.length<=STN_MAX)return s;
+ /* one character past the cap, so a phrase that ends exactly on it is kept whole */
+ var c=s.slice(0,STN_MAX+1), at=-1, m, rx=/,\s|;\s|\s(?=(?:and|because|but|so|when|while|which)\s)/gi;
+ while((m=rx.exec(c)))if(m.index>=16)at=m.index;
+ if(at<0)at=c.lastIndexOf(' ');
+ c=c.slice(0,at>0?at:STN_MAX);
+ for(var i=0;i<6&&STN_TAIL.test(c);i++)c=c.replace(STN_TAIL,'');
+ return c.replace(/[\s,;:-]+$/,'');}
+/* the sentences a story could be called by, in the order they were said */
+function stnSentences(text){
+ return String(text==null?'':text).split(/[.!?\u2026\r\n\u2028\u2029]+/).map(function(s){
+  s=s.replace(/["\u201c\u201d<>]/g,'').replace(/\s+/g,' ').trim();
+  for(var i=0,was='';i<4&&s!==was;i++){was=s; s=s.replace(STN_LEAD,'');}
+  return s;}).filter(function(s){return /[a-z]/i.test(s)&&!/\d{3,}|@/.test(s);});}
+/* THE PHRASE IT OPENED WITH. "I had a long day" said before the story is not
+   the story, so the first sentence with a person, a deed or any weight in it
+   is taken first, then the first of three words or more. */
+function storyOpen(text){
+ if(srcSafe(String(text==null?'':text)))return '';
+ var L=stnSentences(text);
+ var one=L.filter(function(s){return srcSpot(s)||parseStory(s).hits.length;})[0]
+  ||L.filter(function(s){return s.split(' ').length>=3;})[0]||L[0]||'';
+ return stnCut(one);}
+/* THE FEELING THEY SAID, in their word. A word counts only when it names a
+   feeling itself (it states one, or the adjective table does), never the
+   feeling guessed for a place the words reached, and a word said with a no is
+   already out of hits. A correction they typed is what they agreed to, so it
+   goes first. */
+function storyFelt(text,verdicts){
+ var t=String(text==null?'':text); if(srcSafe(t))return '';
+ var fix=(verdicts||[]).filter(function(v){return v&&v.v==='fix'&&typeof v.fix==='string'&&v.fix.trim()&&v.fix.length<=24&&!srcSafe(v.fix);})[0];
+ if(fix)return fix.fix.trim().toLowerCase().replace(/["\u201c\u201d<>.!?]/g,'');
+ var open=' '+normMap(storyOpen(t)).s.trim()+' ', h=parseStory(t).hits.filter(function(x){return (x.fet||x.charge)&&typeof x.t==='string'&&x.t.trim();});
+ /* a feeling already inside the phrase is not said twice */
+ if(h.some(function(x){return open.indexOf(' '+x.t.trim()+' ')>=0;}))return '';
+ return h.length?h[0].t.trim():'';}
+/* the feeling of an address as a noun, for a release nobody named a story for */
+function storyFeelNoun(cf){return cf==='Sad'?'sadness':String(cf||'').toLowerCase();}
+/* THE SHORT NAME, "the boss thing" (engine/threads.js). It stands in for the
+   person's own words wherever a line goes to the model, because a sentence
+   from an earlier entry leaves the device only on the grant for it. */
+function storyThing(text){
+ var t=String(text==null?'':text);
+ return srcSafe(t)?'':thrClean(thrFromSpot(srcSpot(t)));}
+/* A STORY HAS BEEN RELEASED when a receipt names it. Read off the ledger every
+   time and stored nowhere. A run that was ended early leaves the story in,
+   because part of it was not reached. */
+function storyReleased(entry,receipts){
+ return !!entry&&(receipts||[]).some(function(r){return r&&!r.undone&&!r.halted&&r.entry===entry.t;});}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{STN_MAX:STN_MAX,storyOpen:storyOpen,storyFelt:storyFelt,storyFeelNoun:storyFeelNoun,storyThing:storyThing,storyReleased:storyReleased});}
 /* ============================================================
    THE MODEL READS THE LINE AND THIS CHECKS IT, 24 December. The owner was
    asked "Can the AI model read each line you say to CQ to spot a painful

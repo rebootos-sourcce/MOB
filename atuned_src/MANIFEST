@@ -130,6 +130,8 @@ engine/cqflow.js
 engine/hubintent.js
 engine/hubdel.js
 engine/threads.js
+engine/mirror.js
+engine/storyname.js
 engine/catch.js
 engine/data/funnelquiz.js
 ui/resizegate.js
@@ -163,6 +165,7 @@ ui/summary.js
 ui/daily.js
 ui/analytics.js
 ui/avdials.js
+ui/mirrorday.js
 ui/avatarui.js
 ui/avmask.js
 ui/avharm.js
