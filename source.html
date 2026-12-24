@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v766 4f993b544 2026-12-24 10:55"><head><meta charset="utf-8">
+<html lang="en" data-build="v767 469f3fd27 2026-12-24 11:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -56485,7 +56485,7 @@ function srcPersonBrief(o,who,skip){
  var be=cl(o.becoming,100).replace(/[.\s]+$/,''); if(be)P.avatar={w:[be],t:'Avatar: becoming '+be+'.'};
  var mk=cl(o.mask,40); if(mk)P.mask={w:[mk],t:'The mask they wear most is '+mk+'.'};
  var rl=cl(o.releasing,200); if(rl)P.rel={w:[],t:rl.replace(/^First, because /,'Their avatar releases first because ').replace(/\byour\b/g,'their').replace(/\byou tagged\b/g,'they tagged').replace(/\bwho you are\b/g,'who they are').replace(/[.\s]*$/,'.')};
- var ls=cl(o.lastRelease,80); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
+ var ls=cl(o.lastRelease,120); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
  var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
@@ -80730,6 +80730,18 @@ function drawSig(r){
  return [effView(),Object.keys(layVisible()).sort().join('.'),S.tab,S.who,S.hover&&S.hover.k,S.pin&&(S.pin.nm||S.pin.k),
          LIGHT()?1:0,S.theme,S.zoom.toFixed(3),S.panx|0,S.pany|0,
          d.toFixed(3),r.CQ.toFixed(3)].join('|');}
+/* THE ATMOSPHERE IS THE LOWEST THING ON THE FIELD, owner 24 December: "the field atmosphere seems
+   to be overlaid on top of the effects. So you can't see the details of any of the elements."
+   Nothing was stacked over the canvas: its threads, bands and rings were painted at .06 to .35
+   alpha, so the room behind showed straight through them and read as a veil on top. The finished
+   frame is laid over itself FIELD_SOLID times, which keeps every colour and every place and only
+   closes the alpha (.1 to .27, .35 to .73, solid stays solid). Called after a real repaint only,
+   past draw's signature check, so it never compounds from one frame to the next. */
+const FIELD_SOLID=2;
+function fieldSolid(){
+ g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.shadowBlur=0;
+ for(let i=0;i<FIELD_SOLID;i++)g.drawImage(g.canvas,0,0);
+ g.restore();}
 function draw(r){
  /* The ease used to be a flat .14 of the remaining distance per frame, which
     makes the settle a function of the display and not of the design. On the
@@ -80751,7 +80763,8 @@ function draw(r){
  if(sig!==null&&sig===DRAW_SIG) return;    /* nothing moved and nothing will */
  DRAW_SIG=sig;
  g.clearRect(0,0,CW,CH);HIT=[];LBL=[];
- drawWheel(r,effView());}
+ drawWheel(r,effView());
+ fieldSolid();}
 
 try{window.__at&&window.__at('ui/wheel.js');}catch(e){}
 
@@ -95121,21 +95134,30 @@ function srcPersonBriefNow(who,userText,story){
     token again, defensively), never who.last, an email or the account */
  T(function(){var all=String(CURP.name==null?'':CURP.name).trim(),f=all.split(/\s+/)[0];if(f&&SRC_MODEL_NOT_NAMES.indexOf(all.toLowerCase())<0)o.first=f;});
  T(function(){var v=cqFigure(r);o.cq=v;o.answering=v===null;if(v!==null&&r.tier)o.band=r.tier;});
- T(function(){o.laws=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(a)-lawNow(b);}).slice(0,3);});
+ /* a law is lowest only when it sits below the ones left out, 24 December:
+    laws that all tied still gave three "lowest", the first three on the list */
+ T(function(){var L=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(a)-lawNow(b);});
+  var bar=L.length?lawNow(L[Math.min(3,L.length-1)]):0;
+  o.laws=L.slice(0,3).filter(function(n){return lawNow(n)<bar;});});
  T(function(){o.feelings=Object.keys(S.charge||{}).filter(function(k){return S.charge[k]>0;}).sort(function(a,b){return S.charge[b]-S.charge[a];}).slice(0,3);});
  T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0;}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
  /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
  T(function(){var v=CURP.ui&&CURP.ui.chmask;if(MASKS_READ.some(function(m){return m.nm===v;}))o.mask=v;});
  T(function(){var q=avQueueAll()[0];if(q)o.releasing=avWhySay(avWhyNow(q));});
- T(function(){var rows=(rcptRead().rows||[]).filter(function(x){return x&&!x.undone&&x.t;}),x=rows[rows.length-1];
-  if(!x)return; var d=Math.floor((Date.now()-new Date(x.t).getTime())/864e5), n=BY[x.addr];
-  var when=d<=0?'today':d===1?'yesterday':d<7?new Date(x.t).toLocaleDateString('en-US',{weekday:'long'}):'more than a week ago';
-  o.lastRelease=when+(n&&n.k?', '+avTagNm(n.k).toLowerCase():'');});
+ /* THIS PERSON'S RELEASE, AND ALL OF IT, 24 December. This read every receipt
+    in the browser and took the newest, so with two profiles on one device one
+    person's release was told to CQ as the other's. rcptOf is the reader that
+    asks whose. And a receipt holds a list of places: the list was looked up
+    as if it were one, so a release of two or more lost its names. */
+ T(function(){var x=rcptOf(CURP.id,false).filter(function(r){return r.t;}).pop(); if(!x)return;
+  var nm=[]; (x.addr||[]).forEach(function(i){var k=BY[i]&&avTagNm(BY[i].k).toLowerCase(); if(k&&nm.indexOf(k)<0)nm.push(k);});
+  var more=nm.length-3;
+  o.lastRelease=[hubWhen(x.t,Date.now()).replace(/^on /,'')].concat(nm.slice(0,3),more>0?['and '+(HUB_NUM[more]||'several')+' more']:[]).join(', ');});
  T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
   o.practice=(k.run===1?'one day so far':k.run+' days running')+', today '+(k.last===k.today?'done':'not done');});
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
- T(function(){var t=sumTalkStack();if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
+ T(function(){var t=sumTalkStack(true);if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160;})[0];if(c)o.change=c.text;});
  /* the past only when his words now touch it or he asks for it (srcBriefTouches) */
  var past=srcBriefAsksPast(userText), near=function(t){return past||srcBriefTouches(userText,t);};
@@ -124777,6 +124799,9 @@ var EnvFX=(function(){
    room's own slate, as the Ritual's room does (rit9Room). Drawn on the Field,
    the Body and, from round 2 of the Avatar, the Avatar; every other page keeps its flat ground. */
 var ENVBG={w:0,h:0,key:''};
+/* the Field's room at .45 of itself, the rest the flat #21272A window (owner, 24 December: the
+   atmosphere sits back so the field reads). The Body's and the Avatar's rooms are untouched. */
+var FIELD_ROOM=.45;
 function envStagePaint(r){
  if(typeof AVSF!=='undefined')AVSF.paint(r);
  if(typeof EnvFX==='undefined')return;
@@ -124789,7 +124814,7 @@ function envStagePaint(r){
   var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
   var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2),S.tab].join('|'); if(key===ENVBG.key)return; ENVBG.key=key;
   /* the Body's figure is dead centre (owner approval 22 December), and its light is centred on it */
-  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:1,dpr:dpr,step:6};
+  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:S.tab===TAB.FIELD?FIELD_ROOM:1,dpr:dpr,step:6};
   var cv=document.createElement('canvas'); EnvFX.size(cv,o); EnvFX.draw(cv,o,0);
   st.style.setProperty('--envimg','url('+cv.toDataURL('image/png')+')');
  }catch(e){ENVBG.key='';}}
@@ -151389,14 +151414,26 @@ function sumTalkOpening(r){
  var line=sumTalkParas(r).map(function(p){return sumTalkTake(p,1);}).filter(Boolean).join(' ');
  return (line+sumTalkOffer()).trim();}
 /* THE STACK, SAID. The root, the domain and the two archetypes, read off the
-   same state the left rail's bars read. No percent is spoken. */
-function sumTalkStack(){
+   same state the left rail's bars read. No percent is spoken.
+
+   A DEFAULT IS NOT A CHOICE, 24 December. Every record is born with Knowledge
+   under Architect, Warrior and Sage (blankProfile, engine/schema.js), and the
+   notes CQ is given read this and told the model they were the person's own.
+   The Summary still says what its own bars show; the notes ask for chosen. soul.from marks the
+   soul as a whole, so a person who picked a domain and never touched the
+   archetypes reads as picked; each half is asked here instead, and a half
+   still standing at what every record is born with is left out. Archetypes the
+   person rated themselves (archSeed) are theirs whatever they came to, and a
+   worked example's stack was written for it. */
+function sumTalkStack(chosen){
  var p=PEOPLE[S.who]||PEOPLE[0], sp=spiritual(p.nm)||spiritualOf(bornAsBirth(CURP));
- var out=[], roots=ssRoots(sp);
+ var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=S.arcs||[], out=[];
+ var domSet=ex||String(S.doms||[])!=='0', arcSet=ex||!!(CURP&&CURP.archSeed)||String(ar)!=='0,1';
+ var roots=domSet?ssRoots(sp):(sp&&sp.root?[sp.root]:[]).concat((S.roots||[]).filter(function(x){return !sp||x!==sp.root;}));
  if(roots.length)out.push('Your root is '+stkSayList(roots)+'.');
- var doms=(S.doms||[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;});
+ var doms=(domSet?S.doms||[]:[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;});
  if(doms.length)out.push('Your domain is '+stkSayList(doms)+'.');
- var a0=ARCH[(S.arcs||[])[0]], a1=ARCH[(S.arcs||[])[1]];
+ var a0=arcSet&&ARCH[ar[0]], a1=arcSet&&ARCH[ar[1]];
  if(a0)out.push('Your first archetype is '+a0.nm+(a1?', and your second is '+a1.nm:'')+'.');
  return out.length?out.join(' '):'Nothing in your stack is chosen yet.';}
 /* WHAT WAS HEARD, against a closed set, checked in this order. Pure given the
@@ -153629,5 +153666,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011966730"></div>
+<div id="eof" hidden data-len="011969508"></div>
 </body></html>

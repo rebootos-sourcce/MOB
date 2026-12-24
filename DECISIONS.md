@@ -5682,3 +5682,7 @@ The owner, on the eye light mock: "That black ring just needs to be a bit more t
 ## 22 December: the seed of life draws over the centre circle, and the circle is flat
 
 The owner: "MOVE the flower of life over the dome, i want the animation of the circle, but not the shading or highlight." Replaces the shaded dome above. The circle is one flat tint laid under the seed of life; it keeps its breath and its swell, and has no shade, edge or highlight. The nebula and the big disc are unchanged. `domeLay` in `ui/srcface.js`; `tests/storycq.js` B21 holds it.
+
+## 24 December: the CQ design is approved, and each piece goes live when its tests pass
+
+He was asked: "Do you approve this design, so Opus builds it and each piece goes live when its tests pass?" He typed: "Keep it going. Yep." (question and answer as handed to the builder by the session that asked). The design is `docs/cq-hub/CQ-DESIGN-20261224.md` on `claude/laughing-feynman-xhfyj3`. This settles, for that design, the brief's line "Do not merge or deploy production changes without authorization." Anything outside the design still answers to the brief.
