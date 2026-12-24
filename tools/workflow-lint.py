@@ -99,6 +99,7 @@ ROLLBACK = '8f565af'
 # without an edit here.
 BROWSER = {
     'boot':       ('node tests/boot.js',       20),
+    'intro':      ('node tests/intro.js',      20),
     'collide':    ('node tests/collide.js',    20),
     'funnel':     ('node tests/funnel.js',     20),
     'functional': ('node tests/functional.js', 45),

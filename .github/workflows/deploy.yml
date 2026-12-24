@@ -519,6 +519,7 @@ jobs:
       matrix:
         include:
           - { gate: boot, timeout: 20, command: node tests/boot.js }
+          - { gate: intro, timeout: 20, command: node tests/intro.js }
           # 20 December, the performance pass. atuned.world now serves
           # atuned-slim.html (comments dropped, 41 percent smaller), so the
           # guard and the render watch are run against the file that ships,
