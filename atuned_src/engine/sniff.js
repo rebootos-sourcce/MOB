@@ -1279,6 +1279,17 @@ function everyBare(t,nm,hits){
   if(rest<=1)continue;
   if(hits.some(function(o){var q=o!==h&&o.band!=='coherent'?ws[wsAt(ws,o.at)]:null;return q&&q.c===w.c&&!o.weak;}))continue;
   hits.splice(i,1);}}
+/* A FEELING THEY NAMED LEADS. "I lie awake scared": scared is theirs, the saying
+   is a reading, so in one sentence a saying weighs less than the word they
+   named it with. */
+function everyUnder(t,nm,hits){
+ var ws=null, top={};
+ function c(h){ws=ws||wordsOf(t,nm); var w=ws[wsAt(ws,h.at)]; return w?w.c:-1;}
+ if(!hits.some(function(h){return h.every;})||hits.every(function(h){return h.every;}))return;
+ hits.forEach(function(h){
+  if(h.every||h.band==='coherent'||!(h.amt>0)||!(h.fet||ADJ2CHG[h.t]))return;
+  var k=c(h); if(!top[k]||h.amt>top[k])top[k]=h.amt;});
+ hits.forEach(function(h){if(!h.every)return; var k=c(h); if(top[k]&&h.amt>top[k]*0.9)h.amt=Math.round(top[k]*9)/10;});}
 var EVERY_ORD=null, EVERY_STEP=null;
 function everyOrdinary(t,nm,hits){
  if(!hits.length)return;
@@ -1522,6 +1533,7 @@ function scanStoryRaw(text){
  everyPlain(nm,hits);
  sniffEvery(text,nm,hits);
  everyBare(text,nm,hits);
+ everyUnder(text,nm,hits);
  everyOrdinary(text,nm,hits);
  /* A WORD SAID WITH A NO, S1, see sniffDeny above. The scanner says what is
     around a word, the way it already says the degree word and the place
