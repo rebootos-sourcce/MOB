@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed 20 December 2026.
+Last changed 24 December 2026.
 
 ## 1. Who we are
 
@@ -16,6 +16,7 @@ Write to hello@atuned.world about anything on this page.
 - Your first name goes to CQ, inside a short brief about you, so it can say it. The rest of your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details.
 - If you log in and turn on **Keep my record on my account**, a copy of your record, without your name, is kept on our server so it opens on your other devices. It is off until you turn it on, and turning it off removes the copy.
 - A first visit sends our server a random code made for this browser and the topic you pick, and later a mark for each step you finish.
+- When you use the app or finish a step, our server is sent one word that says which step. It adds one to that day's total. Nothing sent says it was you.
 - An account sends our server your email and your password.
 - The AI voice that reads a release out loud sends the lines it needs to OpenAI, a company that turns text into speech. In Audiobook mode it may also request the next line before you hear it. A line can contain personal pattern words. Voice is on unless you turn it off; choosing Audiobook enables it.
 - What you say or type to SeaQ in Talk is sent to OpenAI, a company that runs an AI model, to write her reply. Your name is taken out first. There is no switch for it. Section 4 says exactly what goes.
@@ -41,6 +42,7 @@ It holds:
 - the releases and practices you do, with their dates
 - the avatar, which is the figure that stands for you in the app, and the purpose you set, which is what you said you are becoming
 - the name of your plan, and never a card
+- a note of which steps this browser has already counted today, which is never sent
 
 We do not keep a server copy of your local record through the speech feature. Text sent through the features in section 4 is a separate matter. We also do not have a copy of your record through any other feature unless you turn on **Keep my record on my account** (section 4). Without that, if you clear your browser's data or lose the device, your local record is gone unless you copied it with Export this record (section 8).
 
@@ -50,7 +52,7 @@ The button **Is this a crisis?** sends nothing and reads nothing you write. It s
 
 The free quiz on atuned.world keeps your answers in your browser too, so you can stop and come back. The quiz sends nothing. A story typed into the quiz is held only while the page is open. When the quiz opens the app, your answers ride in the link after a # sign, and a browser never sends that part of a link anywhere.
 
-The app and the pages load no ads, no tracking tools, no outside fonts and no outside scripts. The Analytics page in the app is drawn on your device from your own snapshots.
+The app and the pages load no ads, no tracking tools, no outside fonts and no outside scripts. The Analytics page in the app is drawn on your device from your own snapshots. We count how many times each step is taken, as section 4 says, and those totals do not follow anybody.
 
 ## 4. What leaves your device, and when
 
@@ -58,6 +60,7 @@ The app and the pages load no ads, no tracking tools, no outside fonts and no ou
 |---|---|---|---|
 | You open the app for the first time, and the opening starts | A random code made for this browser. Then the topic you pick under What brought you here, such as grief or money. Then a mark when you finish the opening, finish your first release, or answer What changed. What you answered is not sent. | Our server, which keeps it in a database run by Supabase | So this first visit, and the starter gift that comes with it, can join your account if you make one. The starter gift is a set of free patterns to release. |
 | You make an account or log in | Your email and your password. Then the random code from your first visit, which joins the topic and the marks to your account. | Our server, run by Cloudflare | To open your account and keep you logged in. |
+| You use the app, write a story, release a place in your body for the first time, do a ritual or finish a challenge level | One word that says which of these happened. The first step you ever take and the day you have done all four each send a word too. Each goes at most once a day from one browser. Never what you wrote, which place, which ritual, a reading, your sign in or any code that marks you or your browser. | Our server, which adds one to that day's total and keeps nothing else | So we can see how many times each step is taken and fix the ones people do not reach. |
 | You open the app while logged in | Your sign in, which is a long random key our server gave you | Our server | So the app shows your plan. |
 | You turn on Keep my record on my account, under Settings, Account, and then every half minute while you are logged in with it on | A copy of your record: your stories, answers, readings, snapshots, imprints, releases, practices, avatar, purpose, plan and birth details. Not the name you enter: that is taken off first. | Our server, which seals the copy with a key before it stores it, in its database run by Cloudflare | So your record opens on any device you log in on. Nothing is sent until you turn it on. Turn it off and the copy is removed. |
 | You connect with a practitioner, which a practitioner's code or yours starts, and you press yes | A short summary worked out on your device: your coherence figure, the name and meaning of your tier, whether you have a reading yet, the addresses in the body that are loaded and which is heaviest, and where each sits. If you switch on Body, the list of those addresses. If you switch on Field, which patterns you are working on and their state, the days you practised and the rituals you are running, as steps only. Never your stories, your answers, your name or your email. The practitioner types the name you see for them, and we do not check it. A practitioner can also send you a ritual to try, with a short reason, and it changes nothing on your device until you accept it. | Our server, which seals each part with a key and keeps it in its database run by Cloudflare. The practitioner reads what you switched on, and nobody else | So the practitioner can see where you are and work with you. Nothing is sent until you press yes. You can switch Body and Field off at once, and either of you can end the connection at any time. |
@@ -103,6 +106,7 @@ Each company handles what it gets under its own privacy policy. They are based i
 - **Practitioner connections.** If you connect with a practitioner: a note that the connection exists, its dates and the name the practitioner typed, under random codes; and, while it is live, the sealed summary section 4 describes. Ending the connection, from either side, deletes the summary and any ritual still waiting for your answer, and the note stays so the other person can read that it ended. A code or a connection that nobody answers ends by itself after 14 days. Only the practitioner and you can read it. The people who run Atüned hold the key, so they can open it to fix a fault, and for nothing else.
 - **Release counts.** How many written releases a scrambled account code asked for each day, for about a month. Not the story and not the release.
 - **Reading counts.** How many daily readings a scrambled account code asked for each day, for about a month. Not the record and not the reading.
+- **Step counts.** How many times each step in section 4 was taken each day, by everyone together. Nothing in it says who, so we cannot find yours in it.
 - **Reply counts.** How many written replies a scrambled browser code and a scrambled IP address got in a month, until the month after it ends. Not the words and not the replies.
 - **An error log.** What broke on our server and where. It holds no story text.
 - **Your record, only if you turned on Keep my record on my account.** The copy section 4 describes, sealed with a key, under your account. It never holds the name you enter. The people who run Atüned hold the key, so they can open it to fix a fault or answer you, and for nothing else.
@@ -120,6 +124,7 @@ Our server never keeps your name. Unless you turn on Keep my record on my accoun
 | Counts of failed log in tries | 15 minutes |
 | Voice counts | About two days |
 | Voice text sent to OpenAI | Subject to OpenAI's API data controls described in section 5. Our speech route does not store a shared audio cache or the spoken text. |
+| Step counts | About 13 months |
 | Reply counts | Until the month after the count's month ends |
 | Release counts | About a month |
 | A story sent to OpenAI for a written release | Our server stores neither the story nor the release. What OpenAI keeps is under its own API terms (section 5). |
