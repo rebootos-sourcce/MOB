@@ -15516,6 +15516,18 @@ g('RELEX · an old story is read again when the lexicon moves, quietly, and only
   const near=mk(it=>it.kind==='A'?(it.id==='A02'?7:6):5); ok(qzSlots(near).slot2==='R2_NONE','slot 2: a top of 7 within three of their own mean says no one way stood out');
   const two=mk(it=>it.kind==='A'?(it.id==='A02'||it.id==='A03'?9:3):5); ok(qzSlots(two).slot2==='R2_NONE','slot 2: a tied top is not a lean');
   ok(Object.values(qzSlots(lean)).every(x=>x===null||(x in QZ_FIXED)),'every slot key is a fixed line that exists');}
+ /* AN ANSWER CHANGED IN THE APP, 24 December. The bag was derived from the
+    readings on every load, so an answer written to the bag alone was gone on
+    the next one. Red on 68831bf4e. */
+ {const {iqAnswer,iqApply,iqScore,S}=E, li=n=>SI.findIndex(l=>l.nm===n)*3, load=p=>validateProfile(JSON.parse(JSON.stringify(p)));
+  const p=load(prof(all7)).profile; loadProfile(p);
+  ok(Object.keys(iqScore(p)).length===0&&[0,1,2].some(t=>p.intake.answers[li('Humility')+t]===3),'a reversed scene fills the page\'s own answer the way the page asks it: 7 on the cost side is a 3');
+  [0,1,2].forEach(t=>{iqAnswer(p,li('Truth')+t,9);iqAnswer(p,li('Humility')+t,2);}); iqApply(p);
+  const q=load(p); ok(q.ok&&q.profile.laws.Truth===9&&q.profile.laws.Humility===2&&p.laws.Humility===2,'Truth at 9 and Humility at 2 outlive a load: '+JSON.stringify([q.errs,q.profile&&q.profile.laws.Truth,q.profile&&q.profile.laws.Humility]));
+  ok(p.intake.reads.filter(r=>r.round===1&&!r.sup).length===42,'and the quiz\'s own 42 readings stand');
+  const n0=JSON.stringify(p.intake); ok([9999,-1,6.5,null,'',true,NaN].every(v=>iqAnswer(p,0,v)===false)&&iqAnswer(p,63,5)===false&&JSON.stringify(p.intake)===n0,'an answer the boundary would refuse is not written');
+  for(let i=0;i<2100;i++)iqAnswer(p,0,i%11); ok(p.intake.reads.length<=2000&&load(p).ok&&p.intake.reads.filter(r=>r.round===1&&!r.sup).length===42,'two thousand presses do not fill the list past its limit, and cost no quiz reading: '+p.intake.reads.length);
+  const o=JSON.parse(JSON.stringify(saveProfile(blankProfile('no quiz')))); iqAnswer(o,0,4); ok(o.intake.reads.length===0&&o.intake.answers[0]===4,'a person with no quiz gets no reading made up for them');}
  /* intakeMerge */
  {const acct=prof(all7.slice(0,21)); const quiz=prof(all7.slice(10));
   const before=JSON.stringify(acct), qb=JSON.stringify(quiz);

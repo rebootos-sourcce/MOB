@@ -914,6 +914,10 @@ jobs:
           # sure all the stuff is above the fold". Every row inside 1600 by
           # 1000, the strip and the red rows inside 390 by 844.
           - { gate: statuspagefit, timeout: 20, command: node tests/statuspagefit.js }
+          # ADDED 24 December, the Avatar page keeps what it is given: Refine CQ
+          # drawn in order, what to do today inside the plate, an answer changed
+          # after the quiz still changed after a reload, a refused save said.
+          - { gate: avkeep, timeout: 20, command: node tests/avkeep.js }
           # SOURCE shared rail synthetic browser acceptance; measured 24/24 in canonical 46989531855.
           - { gate: source-insight-conversation, timeout: 20, command: node tests/source-insight-conversation.js }
           - { gate: insightrail, timeout: 20, command: node tests/insightrail.js }
