@@ -644,7 +644,8 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await say(p, 'what challenges are on my avatar');
     await say(p, 'what release protocol do I have for my avatar root');
     const s = await said(p);
-    ok(/^You have taken on no challenge yet\. Suggested: /.test(s[0] || ''), 'challenges not taken are suggested: ' + JSON.stringify(s));
+    ok(/^You have taken on no challenge yet\. The first ones are .+, .+ and .+\.$/.test(s[0] || ''), 'challenges not taken are named: ' + JSON.stringify(s));
+    ok(!/suggest/i.test(s[0] || ''), 'and not called suggested, because nothing on this record is a reason for them: ' + JSON.stringify(s[0]));
     ok(/the root/.test(s[1] || ''), 'the root release is answered: ' + JSON.stringify(s));
     await p.evaluate(() => { window.__said.length = 0; const c = ritChallenge({})[0]; avSeatChals = b => b === c.b ? [{ nm: c.nm, N: 1, full: 0 }] : []; });
     await say(p, 'what are my challenges for my avatar');

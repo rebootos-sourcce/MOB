@@ -4212,7 +4212,9 @@ function avCqChals(){
  if(taken.length)return {facts:{challenges:taken},say:'Taken on: '+hubJoin(taken)+'. '+(done.length?'Done today: '+hubJoin(done)+'.':'None done today.')};
  var sug=all.slice(0,3).map(function(c){return c.nm;});
  if(!sug.length)return {facts:null,say:'No challenge is set up yet.'};
- return {facts:null,say:'You have taken on no challenge yet. Suggested: '+hubJoin(sug)+'.'};}
+ /* the first of one list, the same for everybody, so it is not called
+    suggested: a suggestion has a reason from this record behind it */
+ return {facts:null,say:'You have taken on no challenge yet. The first ones are '+hubJoin(sug)+'.'};}
 function avCqRelease(seat){
  var b=BANDS.filter(function(x){return x.toLowerCase().replace('3rd','third')===seat;})[0];
  var at='the '+(seat==='solar'?'solar plexus':seat);
