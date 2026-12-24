@@ -25,9 +25,10 @@
       {"n": "Show the ring fast", "s": "doing", "p": "Being measured on a side copy"},
       {"n": "Checked on a real Mac", "s": "open"}
     ]},
-    {"name": "Night test run is red", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Get the main test to its end, then clear the red list", "who": "team", "items": [
+    {"name": "Night test run is red", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Sort the 76 red checks of the main test, then the red list", "who": "team", "items": [
       {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 1e1a4042b, 24 December"},
-      {"n": "The main browser test runs to its end", "s": "doing", "p": "Built in cb2f1c044, not on trunk yet"},
+      {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
+      {"n": "Its red checks sorted, fix or retire", "s": "open", "p": "2,574 passed and 76 failed, most still test the old Field"},
       {"n": "Seven tests that no run picks up", "s": "open"},
       {"n": "Journal marks test stops with an error", "s": "open", "p": "Red on 23 December"},
       {"n": "The quiz to first release path test is green", "s": "open", "p": "alpha-journey and landing were red on 23 December"},
@@ -47,6 +48,8 @@
       {"n": "Release lines written from your own story", "s": "try", "p": "06eb02bab"},
       {"n": "What you released leaves the list", "s": "try", "p": "5b8ac415f, fixed after your 22 December report"},
       {"n": "Delete a saved story", "s": "try", "p": "3d41e5e9b"},
+      {"n": "A big Quick Release always starts", "s": "open", "p": "Four places at a hundred lines can refuse to start"},
+      {"n": "The Field shows every reading on a phone", "s": "open", "p": "The CQ and Flow rows are hidden there"},
       {"n": "New release sizes, 10 to 100", "s": "open", "p": "You asked 24 December, the free size is still a question"},
       {"n": "A practitioner sees only what you allow", "s": "try", "p": "0ce41adfd"},
       {"n": "Prices on the page match the server", "s": "done", "p": "Server check passed 24 December"},
