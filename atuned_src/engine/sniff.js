@@ -350,7 +350,21 @@ function normMap(t){
     phrase at the very end still closes on a space, because the first of the two
     was always the real one. */
  if(!prev){s+=' '; map.push(t.length);}
- return {s:s,map:map};}
+ return normSpell(s,map);}
+/* THE SPELLING, 24 December, see everySpell. Here and nowhere else, because
+   every offset in the engine is an offset into this copy. A corrected word
+   keeps its first and last raw letter, so a mark still covers exactly what was
+   typed. */
+function normSpell(s,map){
+ var ws=s.split(' '), hit=false, i;
+ var to=ws.map(function(w){var r=w?everySpell(w):w; if(r!==w)hit=true; return r;});
+ if(!hit)return {s:s,map:map};
+ var out=[], at=0;
+ for(i=0;i<ws.length;i++){
+  var a=ws[i].length, b=to[i].length;
+  for(var k=0;k<b;k++)out.push(map[at+(a===b?k:k===b-1?a-1:Math.min(k,a-1))]);
+  at+=a; if(i<ws.length-1){out.push(map[at]); at++;}}
+ return {s:to.join(' '),map:out};}
 /* ============================================================
    WORDS DICTATION HID BEHIND STARS. Round QR, 3 October: his own dictated
    story on the Journal arrived as "I used to just ******* hate" and "I was
@@ -523,6 +537,25 @@ function wsAt(ws,v){
  var lo=0, hi=ws.length;
  while(lo<hi){var mid=(lo+hi)>>1; if(ws[mid].at<v)lo=mid+1; else hi=mid;}
  return lo;}
+/* what stands before a word: 0 when a no in front is not a denial, the no when
+   one further off is, null when there is nothing to say */
+var NEG_STEP=wordSet('really that so very even all actually at being be been feeling feel a the bit i im am was exactly particularly overly especially to or any too');
+function everyFrame(ws,i,floor){
+ var b=[], j=i-1, c=ws[i]?ws[i].c:-1;
+ for(;j>=0&&b.length<8&&ws[j].c===c&&ws[j].at>=Math.max(floor,0);j--)b.push(ws[j]);
+ var w=function(k){return b[k]?b[k].w:'';};
+ if(/^(just|only|merely|simply)$/.test(w(0))&&SRC_NEG.indexOf(w(1))>=0)return 0;
+ if(w(0)==='to'&&w(1)==='not'&&/^(try|trying|tried|tries)$/.test(w(2)))return 0;
+ if(/^(neither|nor)$/.test(w(0)))return b[0];
+ if(/^(being|feeling)$/.test(w(0))&&/^(done|stopped|stop|without)$/.test(w(1)))return b[1];
+ for(var k=0;k<b.length;k++){
+  if(SRC_NEG.indexOf(b[k].w)>=0){
+   if(k<2)return null;
+   return NEG_NOT_DENY.indexOf(w(k-1))>=0?null:b[k];}
+  if(/^(think|say|believe|mean|suppose)$/.test(b[k].w)&&/^(dont|didnt|wouldnt|not|never)$/.test(w(k+1)))return b[k+1];
+  if(b[k].w==='neither')return b[k];
+  if(!NEG_STEP[b[k].w]&&!(ws[i-1]&&b.slice(0,k).some(function(x){return x.w==='or'||x.w==='nor';})))return null;}
+ return null;}
 function sniffDeny(t,nm,hits){
  var ws=null, cuts=[];
  hits.forEach(function(h){
@@ -536,7 +569,13 @@ function sniffDeny(t,nm,hits){
      cuts.push({at:ws[i].at,end:ws[i+1].at+1+ws[i+1].w.length});}
   var f=clauseFloor(t,nm,h.at);
   cuts.forEach(function(c){if(c.at<h.at&&c.end<=h.at&&c.end>f)f=c.end;});
-  if(!srcNegated(nm.s,h.at,f))return;
+  /* 24 December. The two word window is still srcNegated's. Around it: "trying
+     not to cry" is crying and "not just angry" is anger, so neither is a no,
+     and a no that sits further off but governs the word, "not really that
+     angry", "I don't think I'm angry", is one. */
+  var fr=everyFrame(ws,wsAt(ws,h.at),f);
+  if(fr===0||(!fr&&!srcNegated(nm.s,h.at,f)))return;
+  if(fr){h.neg=true; h.negw=fr.w; h.negAt=fr.at; return;}
   /* the last two words before the hit and inside its clause. This was a
      filter over every word in the entry, once per denied hit, the third
      place SZA9 grew with the square of an entry. ws is in order of at, so
@@ -749,7 +788,15 @@ function whoOpens(ws,k){return k===0||ws[k-1].g!==ws[k].g||WHO_OPEN.indexOf(ws[k
    in its own comma group, names the writer (WHO_ME's object forms, me and
    myself, the only two that can sit there), the hit is the writer's
    whoever did the humiliating, and the backward scan below never runs. */
-var WHO_DONE_TO=['humiliated','embarrassed','shamed'];
+var WHO_DONE_TO=['humiliated','embarrassed','shamed',
+ /* 24 December: the rest of the same family, each a thing done TO somebody.
+    Shouted, yelled, screamed and lied stay out: those are the doer's, by the
+    S2 ruling, until he rules otherwise. */
+ 'humiliates','embarrasses','ignored','ignores','ignoring','rejected','rejects','abandoned','abandons','betrayed','betrays',
+ 'betraying','cheated','deceived','manipulated','manipulates','bullied','bullies','belittled','patronised','patronized','insulted','insults',
+ 'mocked','mocks','ridiculed','ridicules','teased','excluded','excludes','neglected','neglects','dismissed','criticised','criticized',
+ 'threatened','frightened','frightens','terrified','hurt','hurts','crushed','devastated','disrespected','conned','tricked',
+ 'gaslighted','invalidated','undervalued','deserted','interrupted','upset','upsets','disappointed','annoys','disgusts','infuriates','irritates'];
 function whoDoneToMe(ws,i){
  var nx=ws[i+1];
  return WHO_DONE_TO.indexOf(ws[i].w)>=0&&!!nx&&nx.g===ws[i].g&&(nx.w==='me'||nx.w==='myself');}
@@ -841,6 +888,8 @@ function sniffReceivedMake(t,nm,hits){
  ws.forEach(function(w,i){
   var row=RECV_ACT[w.w]; if(!row||taken[w.at])return;
   var who=recvPerson(ws,i); if(!who)return;
+  /* done to somebody else, "his dad left them", is not the writer's */
+  if(ws[i+1]&&ws[i+1].g===w.g&&/^(him|them|her)$/.test(ws[i+1].w))return;
   made.push({t:w.w,kind:'word',band:row[0],amt:row[1],fet:null,at:w.at,received:true,who:who.w});});
  RECV_ECHO.forEach(function(ph){
   var at=nm.s.indexOf(ph);
@@ -868,7 +917,10 @@ function sniffReceivedPromote(t,nm,hits){
 function sniffWho(t,nm,hits){
  var ws=null, byAt=null;
  hits.forEach(function(h){
-  if(h.received)return;
+  if(h.received||h.own)return;
+  /* a saying with the me already in it, "left me for", "hit me", is about the me */
+  if(h.kind!=='adj'&&/ (for|out|down|small|back)$/.test(h.t)&&/\bme\b/.test(h.t)&&!h.neg)return;
+  if(h.theirs){h.other=true; h.whoAt=h.at; h.who='them'; return;}
   if(!ws){ws=wordsOf(t,nm); byAt={}; ws.forEach(function(w,i){byAt[w.at]=i;});}
   var i=byAt[h.at]; if(i===undefined)return;
   var q=whoQuestion(t,ws,i);
@@ -953,6 +1005,323 @@ function originWhole(p){
    count[h.originCat]++;
    hits.push({t:h.t,who:h.originWho,fet:h.fet,charge:h.charge,cat:h.originCat,at:e.t});});});
  return {count:count,hits:hits};}
+/* ============================================================
+   EVERYDAY TALK, 24 December. engine/data/everyday.js holds the sayings and
+   says what a row is; this is the one place they are matched. The owner asked
+   whether the sniffer finds "all the patterns across the body" and whether it
+   is "fuzzy". Measured before it: 41 of the 108 addresses could be reached,
+   because a word could only name a seat and a seat always handed its charge to
+   its first four addresses.
+
+   FOUR THINGS, each small and each inspectable:
+     endings   everyStem folds a word to its stem, so one saying carries every
+               tense. A stem is only ever compared inside a saying of several
+               words or against a list, never let loose on the lexicon: LEX's
+               own note on why a stemmer is the wrong instrument there stands.
+     sayings   everyScan matches a row over the words as spoken, stepping over
+               small words, in one sentence.
+     spelling  everySpell, called by normMap, so there is still one copy of the
+               text and one set of offsets.
+     things    everyPlain drops a feeling word that is about a thing.
+
+   WHAT A SAYING MAY CLAIM. The person did not say the address and did not say
+   the feeling, so every imprint made here is inferred, which is the flag that
+   already keeps a name off the page. A word that names its own feeling always
+   outranks a saying around it. */
+var EVERY_IRR={am:'be',is:'be',are:'be',was:'be',were:'be',been:'be',being:'be',has:'have',had:'have',having:'have',
+ did:'do',does:'do',done:'do',doing:'do',could:'can',went:'go',gone:'go',goes:'go',going:'go',got:'get',gotten:'get',getting:'get',
+ gives:'give',gave:'give',given:'give',giving:'give',took:'take',taken:'take',made:'make',said:'say',told:'tell',
+ left:'leave',felt:'feel',kept:'keep',lost:'lose',losing:'lose',found:'find',thought:'think',knew:'know',known:'know',saw:'see',
+ seen:'see',came:'come',coming:'come',ran:'run',running:'run',fell:'fall',fallen:'fall',broke:'break',broken:'break',spoke:'speak',spoken:'speak',
+ slept:'sleep',woke:'wake',ate:'eat',eaten:'eat',drank:'drink',drunk:'drink',threw:'throw',thrown:'throw',
+ hid:'hide',hidden:'hide',hiding:'hide',held:'hold',stood:'stand',sat:'sit',sitting:'sit',lay:'lie',laid:'lie',lied:'lie',lying:'lie',lies:'lie',
+ bit:'bite',biting:'bite',bitten:'bite',blew:'blow',blown:'blow',bought:'buy',brought:'bring',began:'begin',chose:'choose',chosen:'choose',dug:'dig',digging:'dig',
+ drove:'drive',driven:'drive',driving:'drive',forgot:'forget',forgotten:'forget',forgetting:'forget',forgave:'forgive',forgiven:'forgive',
+ hung:'hang',heard:'hear',led:'lead',lent:'lend',meant:'mean',met:'meet',paid:'pay',rang:'ring',rung:'ring',sent:'send',
+ shook:'shake',shaken:'shake',shot:'shoot',sold:'sell',stole:'steal',stolen:'steal',stuck:'stick',swore:'swear',sworn:'swear',
+ taught:'teach',tore:'tear',torn:'tear',wore:'wear',worn:'wear',won:'win',winning:'win',wrote:'write',written:'write',writing:'write',rewrote:'rewrite',redid:'redo',
+ beat:'beat',beaten:'beat',beating:'beat',hitting:'hit',hits:'hit',putting:'put',puts:'put',cutting:'cut',letting:'let',lets:'let',stopped:'stop',stopping:'stop',
+ shitting:'shit',setting:'set',getaway:'get',women:'women',men:'men',kids:'kid',children:'children',knees:'knee',died:'die',dying:'die',dies:'die',
+ crying:'cry',cried:'cry',cries:'cry',trying:'try',tried:'try',tries:'try',yes:'yes',this:'this',his:'his',us:'us',its:'it',was_:'be',less:'less',
+ always:'always',guess:'guess',boss:'boss',mess:'mess',messes:'mess',messed:'mess',messing:'mess',needs:'need',need:'need',nothing:'nothing',something:'something',anything:'anything',
+ everything:'everything',thing:'thing',things:'thing',king:'king',ring:'ring',bring:'bring',sing:'sing',morning:'morning',evening:'evening',during:'during',
+ wedding:'wedding',weddings:'wedding',red:'red',bed:'bed',beds:'bed',speed:'speed',hundred:'hundred',feed:'feed',jumped:'jump',seeing:'see',agreed:'agree',agrees:'agree',
+ texted:'text',texting:'text',better:'better',redundant:'redundant',flat:'flat',bothered:'bother',arsed:'arse',mum:'mum',news:'news',christmas:'christmas',
+ bills:'bill',bus:'bus',alas:'alas',gas:'gas',plus:'plus',versus:'versus',across:'across',unless:'unless',success:'success',perhaps:'perhaps'};
+var EVERY_STEM=Object.create(null);
+function everyStem(w){
+ if(EVERY_STEM[w]!==undefined)return EVERY_STEM[w];
+ var o=w, irr=Object.prototype.hasOwnProperty.call(EVERY_IRR,w)?EVERY_IRR[w]:null, r;
+ if(irr)r=irr;
+ else{
+  r=w;
+  if(r.length>4&&/ies$/.test(r))r=r.slice(0,-3)+'y';
+  else if(r.length>4&&/ied$/.test(r))r=r.slice(0,-3)+'y';
+  else if(r.length>4&&/(ss|x|z|ch|sh)es$/.test(r))r=r.slice(0,-2);
+  else if(r.length>3&&/[^su]s$/.test(r))r=r.slice(0,-1);
+  if(r.length>4&&/ing$/.test(r)&&/[aeiouy]/.test(r.slice(0,-3)))r=r.slice(0,-3);
+  else if(r.length>3&&/ed$/.test(r)&&/[aeiouy]/.test(r.slice(0,-2)))r=r.slice(0,-2);
+  if(r!==w&&/([bdfgklmnprtz])\1$/.test(r)&&!/(ll|ss|zz|ff)$/.test(r))r=r.slice(0,-1);
+  /* a silent e goes from both sides, so hope, hoping and hoped meet */
+  if(r.length>3&&/[^aeiou]e$/.test(r))r=r.slice(0,-1);}
+ if(irr&&r.length>3&&/[^aeiou]e$/.test(r))r=r.slice(0,-1);
+ EVERY_STEM[o]=r; return r;}
+/* one spoken word can be two: cant is can and not */
+var EVERY_SPLIT={im:'i be',ive:'i have',id:'i would',youre:'you be',youve:'you have',hes:'he be',shes:'she be',theyre:'they be',
+ theyve:'they have',theyd:'they would',weve:'we have',whos:'who be',its:'it be',thats:'that be',theres:'there be',whats:'what be',
+ heres:'here be',everyones:'everyone be',everybodys:'everyone be',nobodys:'nobody be',everybody:'everyone',somebody:'someone',anybody:'anyone',
+ cant:'can not',cannot:'can not',couldnt:'can not',dont:'do not',doesnt:'do not',didnt:'do not',wont:'will not',wouldnt:'would not',
+ havent:'have not',hasnt:'have not',hadnt:'have not',isnt:'be not',wasnt:'be not',arent:'be not',werent:'be not',aint:'be not',
+ shouldnt:'should not',shouldve:'should have',couldve:'can have',wouldve:'would have',gonna:'go to',wanna:'want to',gotta:'have to',gotten:'get',
+ mom:'mum',mam:'mum',mummy:'mum',mother:'mum',father:'dad',daddy:'dad',realise:'realize',recognise:'recognize',ok:'okay',alright:'okay'};
+var EVERY_SKIP=wordSet('a an the just really so very actually always still even ever completely totally absolutely literally fucking bloody '
+ +'honestly only also kinda basically probably maybe then again now too have do will would keep pretty quite been like s fucking damn proper right');
+function wordSet(s){var o=Object.create(null); s.split(' ').forEach(function(w){o[w]=1;}); return o;}
+var EVERY_CLASS={
+ I:wordSet('i we'), ME:wordSet('me us myself ourselves'), MY:wordSet('my our mine'),
+ HIS:wordSet('his her their hers theirs'), NO:wordSet('not never no hardly barely without')};
+var EVERY_THEY=wordSet('he she they you someone people everyone anyone who'), EVERY_HIM=wordSet('him her them someone people anyone everyone');
+var EVERY_KIN=wordSet('mum dad boss manager teacher coach friend colleague coworker mate neighbour neighbor landlord uncle aunt cousin stepdad '
+ +'stepmum stepmom husband wife partner boyfriend girlfriend fiance ex brother sister son daughter kid kids child children parents nan gran grandad '
+ +'grandma grandpa man woman guy guys girl girls boy men women family team doctor nurse client customer lads bloke lad lodger flatmate roommate twin baby');
+/* a word that names a feeling, but is said of anything: a saying around it
+   knows better than it does */
+var EVERY_SOFT=wordSet('hate hates hated hurt blank outside apart froze busy critical weak flat empty sick tight tired cold');
+/* the spoken words of a text as stems, each knowing which word it came from */
+function everyTokens(t,ws){
+ var out=[];
+ ws.forEach(function(w,i){
+  var raw=t.slice(w.s,w.e), apos=/['\u2018\u2019]/.test(raw), x=w.w, parts=null;
+  if(Object.prototype.hasOwnProperty.call(EVERY_SPLIT,x))parts=EVERY_SPLIT[x].split(' ');
+  else if(apos&&/^(ill|hell|shell|theyll|itll|youll|well)$/.test(x))parts=[x.slice(0,-2),'will'];
+  else if(apos&&/^(were|hed|shed|wed)$/.test(x))parts=x==='were'?['we','be']:[x.slice(0,-1),'would'];
+  else if(apos&&/s$/.test(x)&&x.length>2)parts=[x.slice(0,-1),'s'];
+  else if(x==='no'&&ws[i+1]&&ws[i+1].w==='one'&&ws[i+1].g===w.g)parts=['nobody'];
+  else if(x==='one'&&ws[i-1]&&ws[i-1].w==='no'&&ws[i-1].g===w.g)return;
+  (parts||[x]).forEach(function(p){
+   var name=!parts||parts[1]==='s'?/^[A-Z][a-z]+$/.test(raw.replace(/['\u2018\u2019]s?$/,''))&&p!=='s'&&!whoKnown(p):false;
+   out.push({w:p, st:everyStem(p), i:i, c:w.c, g:w.g, ing:/ing$/.test(p), name:name});});});
+ return out;}
+/* a saying, read once into tokens: {o:[options], q:may be missing, gap} */
+function everyCompile(s){
+ var toks=[];
+ s.split(' ').forEach(function(p){
+  if(p==='..'){toks.push({gap:4});return;}
+  if(p==='^'||p==='$'){toks.push({edge:p});return;}
+  var edge=null; if(p.length>1&&/\$$/.test(p)){edge='$';p=p.slice(0,-1);}
+  var q=/\?$/.test(p); if(q)p=p.slice(0,-1);
+  if(Object.prototype.hasOwnProperty.call(EVERY_SPLIT,p)){
+   EVERY_SPLIT[p].split(' ').forEach(function(x){if(x!=='do'&&x!=='have'&&x!=='will')toks.push(x==='not'?{o:['NO']}:x==='i'?{o:['I']}:{o:[everyStem(x)]});});return;}
+  toks.push({o:p.split('|').map(function(x){x=x.replace(/\?$/,''); return /^[A-Z]+$|^=/.test(x)?x
+   :everyStem(Object.prototype.hasOwnProperty.call(EVERY_SPLIT,x)&&EVERY_SPLIT[x].indexOf(' ')<0?EVERY_SPLIT[x]:x);}), q:q});
+  if(edge)toks.push({edge:edge});});
+ return toks;}
+Object.keys(EVERY_MOD).forEach(function(k){if(LEXMOD[k]===undefined)LEXMOD[k]=EVERY_MOD[k];});
+var EVERY_IDX=null;
+/* drop the compiled rows, for a gate that empties the table and puts it back */
+function everyReset(){EVERY_IDX=null;SCAN_MEMO_RESET();}
+/* the rows, filed under every word they may open on, so a text only tries the
+   sayings its own words could start */
+function everyIndex(){
+ if(EVERY_IDX)return EVERY_IDX;
+ var by=Object.create(null), rows=[];
+ EVERY.forEach(function(r){
+  var n=typeof r[0]==='number'?NODES[r[0]-1]:null, fs=n?null:String(r[0]).split('@');
+  if(n?(n.i!==r[0]||!n.cf||!B2K[n.b]):(CHARGES.indexOf(fs[0])<0||!K2BAND[fs[1]]))return;
+  r[3].forEach(function(s){
+   var weak=s.charAt(0)==='~'; if(weak)s=s.slice(1);
+   var tk=everyCompile(s), flat=JSON.stringify(tk);
+   rows.push({need:tk.filter(function(k){return k.o&&!k.q&&!k.o.some(function(o){return /^[A-Z]+$/.test(o);});}).map(function(k){return k.o;}), a:r[0], band:n?B2K[n.b]:fs[1], fet:n?n.cf:fs[0], amt:r[1], s:s, weak:weak, tk:tk,
+    me:/"(I|ME|MY)"|myself/.test(flat), they:/"(THEY|HIM|HIS)"|nobody|everyon/.test(flat)});});});
+ rows.forEach(function(r){
+  for(var i=0;i<r.tk.length;i++){
+   var k=r.tk[i]; if(k.edge)continue;
+   k.o.forEach(function(o){(by[o]=by[o]||[]).push(r);});
+   if(!k.q)break;}});
+ EVERY_IDX={by:by,rows:rows}; return EVERY_IDX;}
+/* does this option hold at token j, and where does it end */
+function everyOpt(o,T,j){
+ var x=T[j]; if(!x)return -1;
+ if(EVERY_CLASS[o])return EVERY_CLASS[o][x.w]?j+1:-1;
+ if(o==='THEY'||o==='HIM'){
+  if((o==='THEY'?EVERY_THEY:EVERY_HIM)[x.w])return j+1;
+  var k=j; if((EVERY_CLASS.MY[x.w]||EVERY_CLASS.HIS[x.w]||x.w==='the'||x.w==='a')&&T[j+1]&&T[j+1].c===x.c)k=j+1;
+  if(T[k].name||EVERY_KIN[T[k].w])return T[k+1]&&T[k+1].w==='s'&&T[k+1].i===T[k].i?k+2:k+1;
+  return -1;}
+ if(o.charAt(0)==='=')return x.w===o.slice(1)?j+1:-1;
+ return x.st===o||x.w===o?j+1:-1;}
+function everyMatch(tk,pi,T,j,c,start){
+ while(pi<tk.length&&tk[pi].edge){
+  if(tk[pi].edge==='$'&&T[j]&&T[j].c===c&&T[j].g===T[j-1].g)return -1;
+  if(tk[pi].edge==='^'&&j>0&&T[j-1].g===T[j].g)return -1;
+  pi++;}
+ if(pi>=tk.length)return j;
+ var p=tk[pi], n, r;
+ if(p.gap){
+  for(n=0;n<=p.gap;n++){r=everyMatch(tk,pi+1,T,j+n,c,start); if(r>=0)return r; if(!T[j+n]||T[j+n].c!==c)break;}
+  return -1;}
+ if(p.q){r=everyMatch(tk,pi+1,T,j,c,start); if(r>=0&&!(T[j]&&p.o.some(function(o){return everyOpt(o,T,j)>=0;})))return r;}
+ var x=T[j]; if(!x||x.c!==c)return -1;
+ for(var i=0;i<p.o.length;i++){
+  n=everyOpt(p.o[i],T,j);
+  if(n>=0){r=everyMatch(tk,pi+1,T,n,c,start); if(r>=0)return r;}}
+ /* step over a small word, never before the saying has opened. Being is only
+    stepped over ahead of a doing word, "i am losing it", because "i was
+    robbed" and "i robbed" are not one saying. */
+ if(j>start&&(EVERY_SKIP[x.w]||(x.st==='be'&&T[j+1]&&(T[j+1].ing||EVERY_SKIP[T[j+1].w]||EVERY_CLASS.NO[T[j+1].w]))))return everyMatch(tk,pi,T,j+1,c,start);
+ return -1;}
+/* every saying in a text, longest first, none overlapping another */
+function everyScan(t,nm){
+ var ws=wordsOf(t,nm), T=everyTokens(t,ws), idx=everyIndex(), found=[], have=Object.create(null), can;
+ /* a saying whose plain words are not all in the text is never tried */
+ T.forEach(function(x){have[x.st]=1;have[x.w]=1;have['='+x.w]=1;});
+ can=new Set(idx.rows.filter(function(r){return r.need.every(function(o){return o.some(function(w){return have[w];});});}));
+ if(!can.size)return [];
+ for(var j=0;j<T.length;j++){
+  var keys=[T[j].st], seen=new Set();
+  if(T[j].w!==T[j].st)keys.push(T[j].w);
+  keys.push('='+T[j].w);
+  Object.keys(EVERY_CLASS).forEach(function(k){if(EVERY_CLASS[k][T[j].w])keys.push(k);});
+  if(everyOpt('THEY',T,j)>=0)keys.push('THEY');
+  if(everyOpt('HIM',T,j)>=0)keys.push('HIM');
+  keys.forEach(function(k){(idx.by[k]||[]).forEach(function(r){
+   if(!can.has(r)||seen.has(r))return; seen.add(r);
+   var e=everyMatch(r.tk,0,T,j,T[j].c,j); if(e<=j)return;
+   found.push({r:r, a:T[j].i, b:T[e-1].i, n:e-j, j:j, e:e});});});}
+ found.sort(function(x,y){return y.n-x.n||y.r.tk.length-x.r.tk.length||x.a-y.a||(String(x.r.a)<String(y.r.a)?-1:1);});
+ var out=[];
+ found.forEach(function(f){
+  if(out.some(function(o){return f.a<=o.b&&o.a<=f.b;}))return;
+  /* a thing one other person did to another is theirs, S2 */
+  if(f.r.they&&!f.r.me){for(var q=f.e;q<f.e+2&&T[q]&&T[q].c===T[f.j].c;q++)
+   if(/^(him|them|each)$/.test(T[q].w)){f.theirs=true;}}
+  /* and what is done to the writer is the writer's, whoever did it: the me
+     may come just after the saying, "they didn't ask me" */
+  for(q=f.e;q<f.e+3&&T[q]&&T[q].c===T[f.j].c;q++)if(EVERY_CLASS.ME[T[q].w]||EVERY_CLASS.MY[T[q].w])f.mine=true;
+  out.push(f);});
+ return out.map(function(f){
+  var at=ws[f.a].at, end=ws[f.b].at+1+ws[f.b].w.length;
+  return {t:nm.s.slice(at+1,end), kind:'phrase', band:f.r.band, amt:f.r.amt, label:null, fet:f.r.fet, at:at,
+   every:f.r.a, say:f.r.s, own:!!f.mine||(!f.theirs&&(f.r.me||f.r.they)), theirs:!!f.theirs&&!f.mine, weak:f.r.weak};});}
+/* into the scan. A word that names its own feeling keeps its reading and the
+   saying around it stands down; every other hit inside a saying gives way to
+   it, the way a phrase has always outranked its words. */
+function sniffEvery(t,nm,hits){
+ var src=nm.s;
+ everyScan(t,nm).forEach(function(h){
+  var a=h.at, b=h.at+h.t.length, over=hits.filter(function(o){return o.at<b&&a<o.at+String(o.t).length;});
+  if(over.length&&over.every(function(o){return o.kind==='adj'&&CHG2FET[o.charge]===h.fet;})){hits.push(h);return;}
+  /* a body sensation keeps its own reading: "my heart was pounding" is moved to
+     the heart by the place she named, not to the address of the saying */
+  if(over.some(function(o){return SOMA_SENSE.indexOf(o.t)>=0;}))return;
+  if(over.some(function(o){return o.every||(o.band!=='coherent'&&(o.kind==='adj'||o.fet||ADJ2CHG[o.t])&&!EVERY_SOFT[o.t]);}))return;
+  /* the lexicon's own idiom, as long as this one or longer, keeps the words and
+     its seat, and takes the address when the two agree on the seat */
+  var held=over.filter(function(o){return o.t.indexOf(' ')>0&&String(o.t).length>=h.t.length;})[0];
+  /* the same words and the same feeling, and the saying knows the address */
+  if(held&&held.t===h.t&&held.fet===h.fet&&over.length===1)held=null;
+  if(held){if(held.band===h.band&&!held.fet){held.every=h.every;held.fet=h.fet;held.say=h.say;held.lex=true;}return;}
+  /* lex says one of the lexicon's own words is inside it, which the line check
+     (qcheck.js) still reads as a feeling named; an everyday saying names none */
+  if(over.length)h.lex=true;
+  over.forEach(function(o){hits.splice(hits.indexOf(o),1);});
+  /* the degree word, in front of the saying or inside it */
+  var best=0,bw=null; Object.keys(LEXMOD).forEach(function(m){
+   if(LEXMOD[m]>best&&(src.slice(0,a+1).slice(-(m.length+2))===' '+m+' '||(' '+h.t+' ').indexOf(' '+m+' ')>=0)){best=LEXMOD[m];bw=m;}});
+  if(bw&&h.t.indexOf(bw)<0){h.mod=best;h.modw=bw;h.modAt=a-bw.length;}
+  if(bw)h.amt=h.amt*best;
+  hits.push(h);});
+ hits.forEach(function(h){
+  if(h.every||h.fet||h.kind==='adj'||ADJ2CHG[h.t])return;
+  Object.keys(EVERY_FET).forEach(function(f){if(EVERY_FET[f].indexOf(h.t)>=0)h.cueFet=f;});});
+ hits.sort(function(x,y){return x.at-y.at;});}
+/* an ending of a word already held, EVERY_FORMS: the held word's own reading,
+   both halves, never where something is already read */
+var EVERY_FORM_OF=null;
+function everyForms(t,nm,hits){
+ var own=Object.prototype.hasOwnProperty, f=EVERY_FORM_OF, src=nm.s, at=0;
+ if(!f){f=EVERY_FORM_OF=Object.create(null);
+  Object.keys(EVERY_FORMS).forEach(function(k){EVERY_FORMS[k].split(' ').forEach(function(x){
+   if(!own.call(LEX,x)&&!own.call(ADJ2CHG,x))f[x]=k;});});}
+ src.trim().split(' ').forEach(function(w){
+  var a=at; at+=w.length+1;
+  var k=f[w]; if(!k||hits.some(function(h){return h.at<a+1+w.length&&a<h.at+String(h.t).length;}))return;
+  var L=own.call(LEX,k)?LEX[k]:null;
+  if(L)hits.push({t:w,kind:'word',band:L[LEX_SEAT],amt:L[LEX_AMT],fet:L[LEX_FET]||null,at:a,form:k});
+  if(own.call(ADJ2CHG,k))hits.push({t:w,kind:'adj',charge:ADJ2CHG[k],at:a,form:k});});}
+/* a feeling word that is about a thing, EVERY_THING */
+function everyPlain(nm,hits){
+ var src=nm.s;
+ EVERY_THING.forEach(function(r){
+  if(src.indexOf(' '+r[0]+' ')<0)return;
+  for(var i=hits.length-1;i>=0;i--){
+   var h=hits[i]; if(h.t!==r[0])continue;
+   var bef=src.slice(0,h.at+1), aft=src.slice(h.at+h.t.length+1);
+   if(r[1].some(function(w){return bef.slice(-(w.length+2))===' '+w+' ';})||
+    r[2].some(function(w){return aft.indexOf(' '+w+' ')===0;}))hits.splice(i,1);}});}
+/* A SAYING THAT GOES BOTH WAYS, marked ~ in the data. "He left me." on its own
+   is the story. "He left me in charge of the barbecue" is a barbecue. So one of
+   these is read only when its sentence says little else, one plain word at most,
+   or when another weight sits in the same sentence. */
+var EVERY_REST=wordSet('i me my he she they him her his their them we us it its a an the to of in on at for and but so or that this is was be been am are im ive hes shes theyre with up out off from as had have has do did does not just all when if then there here you your by about into over than what who how some any very really again back were would will never always today yesterday tonight now still even once ever');
+function everyBare(t,nm,hits){
+ if(!hits.some(function(h){return h.weak;}))return;
+ var ws=wordsOf(t,nm);
+ for(var i=hits.length-1;i>=0;i--){
+  var h=hits[i]; if(!h.weak)continue;
+  var a=h.at, b=a+h.t.length, w=ws[wsAt(ws,a)]; if(!w)continue;
+  var rest=ws.filter(function(x){return x.c===w.c&&(x.at<a||x.at>=b)&&!EVERY_REST[x.w];}).length;
+  if(rest<=1)continue;
+  if(hits.some(function(o){var q=o!==h&&o.band!=='coherent'?ws[wsAt(ws,o.at)]:null;return q&&q.c===w.c&&!o.weak;}))continue;
+  hits.splice(i,1);}}
+var EVERY_ORD=null, EVERY_STEP=null;
+function everyOrdinary(t,nm,hits){
+ if(!hits.length)return;
+ if(!EVERY_ORD){EVERY_ORD=wordSet(EVERY_ORDINARY.join(' '));
+  EVERY_STEP=wordSet('at of to about a an the my our his her their this that these those some any with from after on over for in by off up out no much new old big last whole another so more how which all it');}
+ var ws=wordsOf(t,nm), glad=null;
+ for(var i=hits.length-1;i>=0;i--){
+  var h=hits[i], j=wsAt(ws,h.at+String(h.t).length), k; if(h.band==='coherent')continue;
+  if(!ws[j])continue;
+  /* wsAt lands on the hit's own last word or on the one after it */
+  k=ws[j].at<h.at+h.t.length?j+1:j;
+  for(var n=0;n<5&&ws[k]&&ws[k].c===ws[j].c;n++,k++){if(!EVERY_STEP[ws[k].w])break;}
+  if(ws[k]&&ws[k].c===ws[j].c&&n<5&&EVERY_ORD[ws[k].w]&&!(ws[k-1]&&/^(and|but|then)$/.test(ws[k-1].w))){hits.splice(i,1);continue;}
+  if(h.every&&!h.lex){
+   if(glad===null)glad=EVERY_GLAD.filter(function(w){return nm.s.indexOf(' '+w+' ')>=0;});
+   if(glad.length&&glad.some(function(w){var a=nm.s.indexOf(' '+w+' '), q=wsAt(ws,a+1);
+    return ws[q]&&ws[q].c===ws[j].c;}))hits.splice(i,1);}}}
+/* THE SPELLING, called by normMap on each word. EVERY_SPELL is exact. The one
+   letter rule: a word of seven letters or more that nobody knows, one letter
+   from exactly one word the lexicon holds, with the same first letter, is that
+   word. Real words that would be caught are refused by name in EVERY_REAL. */
+var EVERY_SPL=null;
+function everyNear(a,b){
+ var la=a.length, lb=b.length, i=0, j=0;
+ if(la===lb){
+  while(i<la&&a.charAt(i)===b.charAt(i))i++;
+  if(a.slice(i+1)===b.slice(i+1))return true;
+  return a.charAt(i)===b.charAt(i+1)&&a.charAt(i+1)===b.charAt(i)&&a.slice(i+2)===b.slice(i+2);}
+ if(la>lb){var x=a;a=b;b=x;la=a.length;lb=b.length;}
+ if(lb-la!==1)return false;
+ while(i<la&&a.charAt(i)===b.charAt(i))i++;
+ return a.slice(i)===b.slice(i+1);}
+function everySpell(w){
+ if(Object.prototype.hasOwnProperty.call(EVERY_SPELL,w))return EVERY_SPELL[w];
+ if(w.length<7)return w;
+ if(!EVERY_SPL){
+  EVERY_SPL={memo:Object.create(null),n:0,known:Object.create(null),long:[]};
+  Object.keys(LEX).concat(Object.keys(ADJ2CHG)).forEach(function(k){
+   k.split(' ').forEach(function(x){EVERY_SPL.known[x]=1;});
+   if(k.length>=7&&k.indexOf(' ')<0&&EVERY_SPL.long.indexOf(k)<0)EVERY_SPL.long.push(k);});
+  EVERY_REAL.forEach(function(x){EVERY_SPL.known[x]=1;});}
+ var m=EVERY_SPL.memo; if(m[w]!==undefined)return m[w];
+ var r=w;
+ if(!EVERY_SPL.known[w]){
+  var c=EVERY_SPL.long.filter(function(k){return k.charAt(0)===w.charAt(0)&&Math.abs(k.length-w.length)<2&&everyNear(w,k);});
+  if(c.length===1)r=c[0];}
+ if(EVERY_SPL.n++>4000){EVERY_SPL.memo=m=Object.create(null);EVERY_SPL.n=0;}
+ m[w]=r; return r;}
 /* THE PLAIN IDIOM, P2-3, see LEXPLAIN in the lexicon. Each span is a plain
    idiom's own words, as {at, len} in nm.s: at is its leading space and len
    its length, the same addressing every hit uses. The follower must be the
@@ -996,6 +1365,7 @@ function plainSpans(t,nm){
    readers set fields on the hits they are given (neg, other, mod, place), and
    a caller that wrote on the stored objects would change the answer the next
    caller gets. */
+var SCAN_KEYS={sig:'',keys:[]};
 var SCAN_KEEP=8;
 var SCAN_MEMO={sig:'',map:new Map()};
 function SCAN_MEMO_RESET(){SCAN_MEMO={sig:'',map:new Map()};}
@@ -1030,9 +1400,14 @@ function scanStoryRaw(text){
    while(at>=0){ if(!inPlain(at,w.length))hits.push({t:w,kind:'phrase',band:band,amt:amt,label:label,at:at});
     at=src.indexOf(' '+w+' ',at+1); }});});
  /* multi-word LEX entries next, then single words */
- var keys=Object.keys(LEX).sort(function(a,b){return b.length-a.length;});
- keys.forEach(function(w){
-  var at=src.indexOf(' '+w+' ');
+ /* the sorted list is kept for as long as the table is the size it was, by the
+    same fingerprint the memo above uses. Sorting it again for every scan was
+    most of a scan, and paid for the everyday sayings below twice over. */
+ var sig=scanSig();
+ if(SCAN_KEYS.sig!==sig)SCAN_KEYS={sig:sig,keys:Object.keys(LEX).sort(function(a,b){return b.length-a.length;})
+  .map(function(w){return [w,' '+w+' '];})};
+ SCAN_KEYS.keys.forEach(function(kp){
+  var w=kp[0], at=src.indexOf(kp[1]);
   while(at>=0){
    /* The window was t.length+2. A match of ' w ' occupies [at, at+len+2), but
       its trailing space IS the next word's leading space, so the next word
@@ -1136,6 +1511,13 @@ function scanStoryRaw(text){
   var enx=src.slice(hits[ei].at+7).trim().split(' ')[0];
   if(EMPTY_PLACE.indexOf(enx)>=0)hits.splice(ei,1);}
  sniffReceivedMake(text,nm,hits);
+ /* EVERYDAY TALK, 24 December: a feeling word about a thing goes, then the
+    sayings land. Before the denial, so a saying is denied by the same rule. */
+ everyForms(text,nm,hits);
+ everyPlain(nm,hits);
+ sniffEvery(text,nm,hits);
+ everyBare(text,nm,hits);
+ everyOrdinary(text,nm,hits);
  /* A WORD SAID WITH A NO, S1, see sniffDeny above. The scanner says what is
     around a word, the way it already says the degree word and the place
     word; parseStory decides what counts. */
@@ -1403,6 +1785,23 @@ function storyPlace(p,placed){
    if(!seg.length){imprints.push(mk(all[0],g.amt,{f:g.f,inferred:false,stated:true})); return;}
    seg.forEach(function(n){imprints.push(mk(n,g.amt/seg.length,{f:g.f,inferred:false}));});});});
  return Object.assign({},p,{imprints:imprints, bands:bands});}
+/* WHERE A SAYING LANDS. On its own address, on the scale and under the cap of
+   ten every seat has, whatever is left of it once the person's own words are
+   counted. Always inferred: the place is scored and not told. A cueFet word has
+   no address, so its charge is spread the way an unstated seat's is, over the
+   first four addresses of that feeling at its seat. */
+function everyLand(cues,byBand,imprints){
+ cues.forEach(function(h){
+  var bn=K2BAND[h.band]; if(!bn)return;
+  var room=10-Math.min(10,(byBand[h.band]||0)/3), amt=Math.min(room,h.amt/3), f=h.every?h.fet:h.cueFet;
+  byBand[h.band]=(byBand[h.band]||0)+h.amt;
+  if(amt<=0)return;
+  var at=typeof h.every==='number'?[NODES[h.every-1]]:W.filter(function(n){return n.b===bn&&n.cf===f;}).slice(0,4);
+  if(!at.length)at=[W.filter(function(n){return n.b===bn;})[0]];
+  at.forEach(function(n){
+   var x=Math.round(amt/at.length*10)/10, old=imprints.filter(function(im){return im.cue&&im.node===n.i&&im.fetter===f;})[0];
+   if(old){old.amt=Math.round((old.amt+x)*10)/10;return;}
+   imprints.push({node:n.i,name:n.k,band:bn,fetter:f,inferred:true,cue:true,amt:x,from:h.band});});});}
 function parseStory(text,verdicts){
  /* WHAT COUNTS, AND WHAT IS KEPT BESIDE IT, S1. A hit said with a no goes to
     denied and nowhere else, so it reaches no band, charge, weight, named
@@ -1421,10 +1820,17 @@ function parseStory(text,verdicts){
  if(dpl.length)all=all.filter(function(h){return !dpl.some(function(x){return x.at===h.at&&x.t===h.t;});});
  if(verdicts&&verdicts.length)all=storyVerdictHits(all,verdicts);
  all.forEach(function(h){(h.neg?denied:h.other?others:hits).push(h);});
- hits.forEach(function(h){
-  if(h.band&&h.band!=='coherent'){ byBand[h.band]=(byBand[h.band]||0)+h.amt; }
-  if(h.charge){ byChg[h.charge]=(byChg[h.charge]||0)+1; }});
+ hits.forEach(function(h){if(h.charge){ byChg[h.charge]=(byChg[h.charge]||0)+1; }});
  var wanted={}; Object.keys(byChg).forEach(function(c){var f=CHG2FET[c]; if(f)wanted[f]=true;});
+ /* A SAYING CARRIES ITS OWN ADDRESS, 24 December, and is landed after the seats
+    are read (everyLand, below), so nothing it says can move what the person's
+    own feeling words do at that seat. A word whose feeling was only ever
+    guessed from its seat (cueFet, EVERY_FET) joins them when the entry names no
+    feeling at all; when it names one, the person's own naming still decides. */
+ var saidAny=Object.keys(wanted).length>0||hits.some(function(h){return h.fet&&!h.every&&h.band!=='coherent';});
+ var cues=hits.filter(function(h){return h.every||(h.cueFet&&!saidAny);});
+ hits.forEach(function(h){
+  if(h.band&&h.band!=='coherent'&&cues.indexOf(h)<0){ byBand[h.band]=(byBand[h.band]||0)+h.amt; }});
  /* a word that names its own fetter is as named as an adjective that maps to
     one, so it counts toward what its seat wants (wantK, below) and stops the
     reading there being inferred. */
@@ -1453,7 +1859,7 @@ function parseStory(text,verdicts){
  var statedAt={}, ownAt={}, adjAt={};
  hits.forEach(function(h){ if(h.kind==='adj'&&h.charge&&CHG2FET[h.charge])adjAt[h.at]=CHG2FET[h.charge]; });
  hits.forEach(function(h){
-  if(!h.band||h.band==='coherent')return;
+  if(!h.band||h.band==='coherent'||h.every)return;
   if(h.fet){
    var sa=statedAt[h.band]=statedAt[h.band]||{};
    sa[h.fet]=(sa[h.fet]||0)+Math.abs(h.amt||0);}
@@ -1592,6 +1998,7 @@ function parseStory(text,verdicts){
        when this is true. */
     inferred:!named,
     amt:Math.round(share*10)/10, from:k});});});
+ everyLand(cues,byBand,imprints);
  var nm={}; Object.keys(byChg).forEach(function(c){
   var f=CHG2FET[c]; if(f) nm[f]=(nm[f]||0)+byChg[c];});
  var named=Object.keys(nm).sort(function(a,b){return nm[b]-nm[a];});
@@ -2381,7 +2788,8 @@ function lexCanonJSON(v){
  return JSON.stringify(v===undefined?null:v);}
 function lexVersion(){
  var s=[LEX,ADJ2CHG,PHRASES,LEXMOD,SOMA_PLACE.sense,SOMA_PLACE.seat,SOMA_PLACE_WORDS,LEXPLAIN,
-  LEXLIGHT,LIGHT_DOUBLE,LIGHT_LOSS,LIGHT_TEST,LIGHT_SMALL,LIGHT_OBJ,LIGHT_NEG,LIGHT_OVER,LIGHT_OVER_NOT]
+  LEXLIGHT,LIGHT_DOUBLE,LIGHT_LOSS,LIGHT_TEST,LIGHT_SMALL,LIGHT_OBJ,LIGHT_NEG,LIGHT_OVER,LIGHT_OVER_NOT,
+  EVERY,EVERY_FET,EVERY_THING,EVERY_ORDINARY,EVERY_GLAD,EVERY_MOD,EVERY_SPELL,EVERY_REAL,EVERY_FORMS]
   .map(lexCanonJSON).join('|');
  var h=0x811c9dc5;
  for(var i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0;}

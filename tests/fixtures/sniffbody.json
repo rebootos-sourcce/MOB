@@ -1,0 +1,5716 @@
+{
+"about": "Lines written for tests/sniffbody.js, 24 December. All invented, none is a real person. lines: said the way people say it, with the feeling a reader would name and whether it should be caught. body: three sentences for each of the 108 somatic addresses, by address; the third of each was never tuned on. fuzz: one kind of loose language at a time. ordinary: feeling words and sayings used about ordinary things, which should read nothing. Address 25 carries a fourth sentence, because its first three name a feeling outright and a named feeling always outranks a saying.",
+"lines": [
+[
+"n1",
+"fear",
+[
+"Fear"
+],
+1,
+"I was shitting myself the whole drive over there."
+],
+[
+"n2",
+"fear",
+[
+"Fear"
+],
+1,
+"honestly I'm scared to open the letter"
+],
+[
+"n3",
+"fear",
+[
+"Fear"
+],
+1,
+"He walked in and I just went cold."
+],
+[
+"n4",
+"fear",
+[
+"Fear"
+],
+1,
+"I don't feel safe in my own house anymore, like at night I check the door four times."
+],
+[
+"n5",
+"fear",
+[
+"Fear"
+],
+1,
+"I keep thinking he's going to turn up at my work."
+],
+[
+"n6",
+"fear",
+[
+"Fear"
+],
+1,
+"I'm terrified she's gonna leave me."
+],
+[
+"n7",
+"fear",
+[
+"Fear"
+],
+1,
+"I couldn't move, I was that frightened."
+],
+[
+"n8",
+"fear",
+[
+"Fear"
+],
+1,
+"What if they find something on the scan."
+],
+[
+"n9",
+"fear",
+[
+"Fear"
+],
+1,
+"My heart was going a mile a minute and I thought I was dying."
+],
+[
+"n10",
+"fear",
+[
+"Fear"
+],
+1,
+"I sleep with the light on, I know that's stupid."
+],
+[
+"n11",
+"fear",
+[
+"Fear"
+],
+1,
+"I'm a bit freaked out if I'm honest."
+],
+[
+"n12",
+"fear",
+[
+"Fear"
+],
+1,
+"I hear his key in the door and my whole body goes stiff."
+],
+[
+"n13",
+"fear",
+[
+"Fear"
+],
+1,
+"I had to pull over because I was panicking on the motorway."
+],
+[
+"n14",
+"fear",
+[
+"Fear"
+],
+1,
+"I don't want to be alone with him."
+],
+[
+"n15",
+"fear",
+[
+"Fear"
+],
+1,
+"It creeps me out being in that building after dark."
+],
+[
+"n16",
+"fear",
+[
+"Fear"
+],
+1,
+"I'm not gonna lie, it scared the crap out of me."
+],
+[
+"n17",
+"fear",
+[
+"Fear"
+],
+1,
+"I walk on eggshells around her."
+],
+[
+"n18",
+"fear",
+[
+"Fear"
+],
+1,
+"I'm petrified of ending up like my mum."
+],
+[
+"n19",
+"fear",
+[
+"Fear"
+],
+1,
+"Every time the phone rings I think it's bad news."
+],
+[
+"n20",
+"fear",
+[
+"Fear"
+],
+1,
+"I ran. I didn't even think, I just ran."
+],
+[
+"n21",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I've got this meeting Monday and I can't stop thinking about it."
+],
+[
+"n22",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I'm so anxious I could be sick."
+],
+[
+"n23",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I'm just waiting for the other shoe to drop."
+],
+[
+"n24",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I was up till four going over it in my head."
+],
+[
+"n25",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I'm stressed out of my mind."
+],
+[
+"n26",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I can't switch off, like ever."
+],
+[
+"n27",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I'm worried sick about the kids."
+],
+[
+"n28",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"There's a knot in my stomach about tomorrow."
+],
+[
+"n29",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I keep running through everything that could go wrong."
+],
+[
+"n30",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I'm on edge all the time."
+],
+[
+"n31",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I get this dread on Sunday nights."
+],
+[
+"n32",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I don't know how I'm going to get through next week."
+],
+[
+"n33",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I'm overthinking it, I know, but I can't help it."
+],
+[
+"n34",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I feel like something bad is about to happen."
+],
+[
+"n35",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I check my phone like every two minutes to see if he's replied."
+],
+[
+"n36",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"My mind won't shut up."
+],
+[
+"n37",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I'm overwhelmed, there's just too much."
+],
+[
+"n38",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"Been a nervous wreck since Tuesday."
+],
+[
+"n39",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I'm trying not to freak out about the results."
+],
+[
+"n40",
+"worry",
+[
+"Anticipation",
+"Fear"
+],
+1,
+"I can't relax, even on holiday I couldn't relax."
+],
+[
+"n41",
+"anger",
+[
+"Anger"
+],
+1,
+"I'm so fucking pissed off with him."
+],
+[
+"n42",
+"anger",
+[
+"Anger"
+],
+1,
+"I lost it, I completely lost it with her in the car park."
+],
+[
+"n43",
+"anger",
+[
+"Anger"
+],
+1,
+"It just winds me up, you know, every single time."
+],
+[
+"n44",
+"anger",
+[
+"Anger"
+],
+1,
+"I could have thrown the laptop out the window."
+],
+[
+"n45",
+"anger",
+[
+"Anger"
+],
+1,
+"I'm livid."
+],
+[
+"n46",
+"anger",
+[
+"Anger"
+],
+1,
+"She really gets under my skin."
+],
+[
+"n47",
+"anger",
+[
+"Anger"
+],
+1,
+"I bit my tongue but I was boiling inside."
+],
+[
+"n48",
+"anger",
+[
+"Anger"
+],
+1,
+"He's such an asshole, honestly."
+],
+[
+"n49",
+"anger",
+[
+"Anger"
+],
+1,
+"I'm sick of being treated like an idiot."
+],
+[
+"n50",
+"anger",
+[
+"Anger"
+],
+1,
+"I slammed the door so hard the picture fell off."
+],
+[
+"n51",
+"anger",
+[
+"Anger"
+],
+1,
+"I'm fed up with this."
+],
+[
+"n52",
+"anger",
+[
+"Anger"
+],
+1,
+"I snapped at the kids and it wasn't even about them."
+],
+[
+"n53",
+"anger",
+[
+"Anger"
+],
+1,
+"It's not fair, I did all the work and he got the credit."
+],
+[
+"n54",
+"anger",
+[
+"Anger"
+],
+1,
+"I wanted to punch him in the face."
+],
+[
+"n55",
+"anger",
+[
+"Anger"
+],
+1,
+"What a joke that place is."
+],
+[
+"n56",
+"anger",
+[
+"Anger"
+],
+1,
+"I'm annoyed, not gonna pretend I'm not."
+],
+[
+"n57",
+"anger",
+[
+"Anger"
+],
+1,
+"How dare she talk to me like that."
+],
+[
+"n58",
+"anger",
+[
+"Anger"
+],
+1,
+"I've had it up to here with them."
+],
+[
+"n59",
+"anger",
+[
+"Anger"
+],
+1,
+"I'm furious and I don't even know who with."
+],
+[
+"n60",
+"anger",
+[
+"Anger"
+],
+1,
+"I was fuming all the way home."
+],
+[
+"n61",
+"anger",
+[
+"Anger"
+],
+1,
+"They screwed me over and then smiled about it."
+],
+[
+"n62",
+"anger",
+[
+"Anger"
+],
+1,
+"I yelled at my son over a glass of milk."
+],
+[
+"n63",
+"anger",
+[
+"Anger"
+],
+1,
+"It pisses me off that nobody even noticed."
+],
+[
+"n64",
+"anger",
+[
+"Anger"
+],
+1,
+"I'm irritated by everything right now."
+],
+[
+"n65",
+"shame",
+[
+"Shame"
+],
+1,
+"I wanted the ground to swallow me up."
+],
+[
+"n66",
+"shame",
+[
+"Shame"
+],
+1,
+"I feel so stupid for believing him."
+],
+[
+"n67",
+"shame",
+[
+"Shame"
+],
+1,
+"I'm embarrassed to even tell you this."
+],
+[
+"n68",
+"shame",
+[
+"Shame"
+],
+1,
+"I can't look at myself in the mirror."
+],
+[
+"n69",
+"shame",
+[
+"Shame"
+],
+1,
+"I felt about two inches tall."
+],
+[
+"n70",
+"shame",
+[
+"Shame"
+],
+1,
+"Everybody was staring at me and I went bright red."
+],
+[
+"n71",
+"shame",
+[
+"Shame"
+],
+1,
+"I'm a fraud, and one day they'll all work it out."
+],
+[
+"n72",
+"shame",
+[
+"Shame"
+],
+1,
+"I hid the bottles before she got home."
+],
+[
+"n73",
+"shame",
+[
+"Shame"
+],
+1,
+"I never told anyone that, not even my wife."
+],
+[
+"n74",
+"shame",
+[
+"Shame"
+],
+1,
+"I'm disgusting, I ate the whole thing."
+],
+[
+"n75",
+"shame",
+[
+"Shame"
+],
+1,
+"I'm ashamed of how I spoke to her."
+],
+[
+"n76",
+"shame",
+[
+"Shame"
+],
+1,
+"I felt like a total loser standing there."
+],
+[
+"n77",
+"shame",
+[
+"Shame"
+],
+1,
+"I'm not good enough for her, simple as that."
+],
+[
+"n78",
+"shame",
+[
+"Shame"
+],
+1,
+"He laughed at me in front of the whole team."
+],
+[
+"n79",
+"shame",
+[
+"Shame"
+],
+1,
+"I hate the way I look."
+],
+[
+"n80",
+"shame",
+[
+"Shame"
+],
+1,
+"I cringe every time I think about it."
+],
+[
+"n81",
+"shame",
+[
+"Shame"
+],
+1,
+"I feel dirty about it."
+],
+[
+"n82",
+"shame",
+[
+"Shame"
+],
+1,
+"I made a fool of myself at that wedding."
+],
+[
+"n83",
+"shame",
+[
+"Shame"
+],
+1,
+"There's something wrong with me, there has to be."
+],
+[
+"n84",
+"shame",
+[
+"Shame"
+],
+1,
+"I keep pretending I've got a job to go to."
+],
+[
+"n85",
+"shame",
+[
+"Shame"
+],
+1,
+"I feel like I'm too much for people."
+],
+[
+"n86",
+"disgust",
+[
+"Disgust"
+],
+1,
+"It makes me sick just looking at him."
+],
+[
+"n87",
+"disgust",
+[
+"Disgust"
+],
+1,
+"I felt gross afterwards."
+],
+[
+"n88",
+"disgust",
+[
+"Disgust"
+],
+1,
+"I can't stand him touching me."
+],
+[
+"n89",
+"disgust",
+[
+"Disgust"
+],
+1,
+"The way he eats turns my stomach."
+],
+[
+"n90",
+"disgust",
+[
+"Disgust"
+],
+1,
+"I was repulsed, honestly."
+],
+[
+"n91",
+"disgust",
+[
+"Disgust"
+],
+1,
+"That whole family is just toxic."
+],
+[
+"n92",
+"disgust",
+[
+"Disgust"
+],
+1,
+"I scrubbed myself in the shower for an hour after."
+],
+[
+"n93",
+"disgust",
+[
+"Disgust"
+],
+1,
+"Ugh, I don't even want to be in the same room."
+],
+[
+"n94",
+"disgust",
+[
+"Disgust"
+],
+1,
+"It was vile what she said about her own sister."
+],
+[
+"n95",
+"disgust",
+[
+"Disgust"
+],
+1,
+"My skin crawls when he comes near me."
+],
+[
+"n96",
+"disgust",
+[
+"Disgust"
+],
+1,
+"I'm disgusted with how they treated her."
+],
+[
+"n97",
+"disgust",
+[
+"Disgust"
+],
+1,
+"It's sickening what people get away with."
+],
+[
+"n98",
+"disgust",
+[
+"Disgust"
+],
+1,
+"I wanted to throw up when I read it."
+],
+[
+"n99",
+"disgust",
+[
+"Disgust"
+],
+1,
+"He's a creep."
+],
+[
+"n100",
+"disgust",
+[
+"Disgust"
+],
+1,
+"I hate my body."
+],
+[
+"n101",
+"disgust",
+[
+"Disgust"
+],
+1,
+"It left a bad taste in my mouth."
+],
+[
+"n102",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"I don't know what to do when somebody's nice to me."
+],
+[
+"n103",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"She gave me a compliment and I wanted to hide."
+],
+[
+"n104",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"I hate asking for help."
+],
+[
+"n105",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"I always pay because I can't let anyone pay for me."
+],
+[
+"n106",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"He wanted to hug me and I just froze up and patted him."
+],
+[
+"n107",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"I don't deserve any of it."
+],
+[
+"n108",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"I'd rather do it myself than owe someone."
+],
+[
+"n109",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"I don't let people in."
+],
+[
+"n110",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"People say they love me and it just bounces off."
+],
+[
+"n111",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"When it's going well I wait for the catch."
+],
+[
+"n112",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"I gave the present back, I couldn't take it."
+],
+[
+"n113",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"I push people away when they get close."
+],
+[
+"n114",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"I give and give and I never let anyone give me anything."
+],
+[
+"n115",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"I don't trust it when things are good."
+],
+[
+"n116",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"I got the award and felt nothing, like it was for someone else."
+],
+[
+"n117",
+"receiving",
+[
+"Surprise",
+"Shame",
+"Apathy"
+],
+1,
+"I just can't accept help, I don't know why."
+],
+[
+"n118",
+"grief",
+[
+"Sad"
+],
+1,
+"My dad died in March and I still ring his phone."
+],
+[
+"n119",
+"grief",
+[
+"Sad"
+],
+1,
+"I miss her every single day."
+],
+[
+"n120",
+"grief",
+[
+"Sad"
+],
+1,
+"We lost the baby at eleven weeks."
+],
+[
+"n121",
+"grief",
+[
+"Sad"
+],
+1,
+"We had to put the dog down on Friday."
+],
+[
+"n122",
+"grief",
+[
+"Sad"
+],
+1,
+"I haven't been in his room since."
+],
+[
+"n123",
+"grief",
+[
+"Sad"
+],
+1,
+"It's been two years and I still set her place at the table."
+],
+[
+"n124",
+"grief",
+[
+"Sad"
+],
+1,
+"I never got to say goodbye."
+],
+[
+"n125",
+"grief",
+[
+"Sad"
+],
+1,
+"She's gone and I don't know what to do with myself."
+],
+[
+"n126",
+"grief",
+[
+"Sad"
+],
+1,
+"I keep expecting him to walk through the door."
+],
+[
+"n127",
+"grief",
+[
+"Sad"
+],
+1,
+"It's the first Christmas without mum."
+],
+[
+"n128",
+"grief",
+[
+"Sad"
+],
+1,
+"I couldn't go to the funeral."
+],
+[
+"n129",
+"grief",
+[
+"Sad"
+],
+1,
+"I miss who I used to be."
+],
+[
+"n130",
+"grief",
+[
+"Sad"
+],
+1,
+"My best mate killed himself last year."
+],
+[
+"n131",
+"grief",
+[
+"Sad"
+],
+1,
+"I buried my brother and went back to work on the Monday."
+],
+[
+"n132",
+"grief",
+[
+"Sad"
+],
+1,
+"I still can't delete her messages."
+],
+[
+"n133",
+"grief",
+[
+"Sad"
+],
+1,
+"Everyone else has moved on and I haven't."
+],
+[
+"n134",
+"grief",
+[
+"Sad"
+],
+1,
+"The house is so quiet now."
+],
+[
+"n135",
+"grief",
+[
+"Sad"
+],
+1,
+"I wear his jumper to bed."
+],
+[
+"n136",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I just don't care anymore."
+],
+[
+"n137",
+"apathy",
+[
+"Apathy"
+],
+1,
+"What's the point."
+],
+[
+"n138",
+"apathy",
+[
+"Apathy"
+],
+1,
+"Whatever, it is what it is."
+],
+[
+"n139",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I'm fine. It's fine. Whatever."
+],
+[
+"n140",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I can't be bothered with any of it."
+],
+[
+"n141",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I feel nothing, like literally nothing."
+],
+[
+"n142",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I've given up trying with him."
+],
+[
+"n143",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I just go through the motions."
+],
+[
+"n144",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I lay in bed till two and stared at the ceiling."
+],
+[
+"n145",
+"apathy",
+[
+"Apathy"
+],
+1,
+"Meh. Same as always."
+],
+[
+"n146",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I'm so tired of everything."
+],
+[
+"n147",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I'm running on empty."
+],
+[
+"n148",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I'm burnt out, I've got nothing left."
+],
+[
+"n149",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I don't look forward to anything."
+],
+[
+"n150",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I'm just numb to it now."
+],
+[
+"n151",
+"apathy",
+[
+"Apathy"
+],
+1,
+"Nothing's ever going to change so why bother."
+],
+[
+"n152",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I'm on autopilot, I couldn't tell you what I did today."
+],
+[
+"n153",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I feel dead inside."
+],
+[
+"n154",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I'm knackered, like bone tired."
+],
+[
+"n155",
+"apathy",
+[
+"Apathy"
+],
+1,
+"I used to paint. I don't do anything now."
+],
+[
+"n156",
+"shock",
+[
+"Shock"
+],
+1,
+"I couldn't believe what I was hearing."
+],
+[
+"n157",
+"shock",
+[
+"Shock"
+],
+1,
+"I just stood there, I couldn't speak."
+],
+[
+"n158",
+"shock",
+[
+"Shock"
+],
+1,
+"It came out of nowhere."
+],
+[
+"n159",
+"shock",
+[
+"Shock"
+],
+1,
+"My mind went completely blank."
+],
+[
+"n160",
+"shock",
+[
+"Shock"
+],
+1,
+"It was like watching it happen to somebody else."
+],
+[
+"n161",
+"shock",
+[
+"Shock"
+],
+1,
+"I'm still in shock to be honest."
+],
+[
+"n162",
+"shock",
+[
+"Shock"
+],
+1,
+"The car came out of nowhere and the next thing I remember is the ambulance."
+],
+[
+"n163",
+"shock",
+[
+"Shock"
+],
+1,
+"I didn't see it coming at all."
+],
+[
+"n164",
+"shock",
+[
+"Shock"
+],
+1,
+"I was gobsmacked."
+],
+[
+"n165",
+"shock",
+[
+"Shock"
+],
+1,
+"It hasn't sunk in yet."
+],
+[
+"n166",
+"shock",
+[
+"Shock"
+],
+1,
+"I don't remember the rest of that day."
+],
+[
+"n167",
+"shock",
+[
+"Shock"
+],
+1,
+"I feel like I'm not real sometimes."
+],
+[
+"n168",
+"shock",
+[
+"Shock"
+],
+1,
+"He just told me, out of the blue, over breakfast."
+],
+[
+"n169",
+"shock",
+[
+"Shock"
+],
+1,
+"My legs went from under me."
+],
+[
+"n170",
+"shock",
+[
+"Shock"
+],
+1,
+"I'm still reeling."
+],
+[
+"n171",
+"shock",
+[
+"Shock"
+],
+1,
+"It knocked me for six."
+],
+[
+"n172",
+"sad",
+[
+"Sad"
+],
+1,
+"I cried in the toilets at work."
+],
+[
+"n173",
+"sad",
+[
+"Sad"
+],
+1,
+"I'm just really down at the moment."
+],
+[
+"n174",
+"sad",
+[
+"Sad"
+],
+1,
+"I feel so lonely, like even when people are there."
+],
+[
+"n175",
+"sad",
+[
+"Sad"
+],
+1,
+"It broke my heart."
+],
+[
+"n176",
+"sad",
+[
+"Sad"
+],
+1,
+"I'm a bit low, that's all."
+],
+[
+"n177",
+"sad",
+[
+"Sad"
+],
+1,
+"I had a little cry in the car, no big deal."
+],
+[
+"n178",
+"sad",
+[
+"Sad"
+],
+1,
+"I feel sad and I don't know why."
+],
+[
+"n179",
+"sad",
+[
+"Sad"
+],
+1,
+"She didn't invite me and yeah, it hurt."
+],
+[
+"n180",
+"sad",
+[
+"Sad"
+],
+1,
+"I'm gutted."
+],
+[
+"n181",
+"sad",
+[
+"Sad"
+],
+1,
+"I felt so let down by them."
+],
+[
+"n182",
+"sad",
+[
+"Sad"
+],
+1,
+"I'm not in a great place right now."
+],
+[
+"n183",
+"sad",
+[
+"Sad"
+],
+1,
+"It's been a really rough day."
+],
+[
+"n184",
+"sad",
+[
+"Sad"
+],
+1,
+"I feel left out all the time."
+],
+[
+"n185",
+"sad",
+[
+"Sad"
+],
+1,
+"I don't really have anyone to call."
+],
+[
+"n186",
+"sad",
+[
+"Sad"
+],
+1,
+"Nobody came to my birthday."
+],
+[
+"n187",
+"sad",
+[
+"Sad"
+],
+1,
+"I'm heartbroken."
+],
+[
+"n188",
+"sad",
+[
+"Sad"
+],
+1,
+"I just feel empty."
+],
+[
+"n189",
+"sad",
+[
+"Sad"
+],
+1,
+"I ate dinner on my own again."
+],
+[
+"n190",
+"sad",
+[
+"Sad"
+],
+1,
+"I had such a shit day."
+],
+[
+"n191",
+"sad",
+[
+"Sad"
+],
+1,
+"I can't stop crying."
+],
+[
+"n192",
+"belief",
+[
+"any"
+],
+1,
+"I always end up on my own."
+],
+[
+"n193",
+"belief",
+[
+"any"
+],
+1,
+"I never get anything right."
+],
+[
+"n194",
+"belief",
+[
+"any"
+],
+1,
+"I can't trust anyone."
+],
+[
+"n195",
+"belief",
+[
+"any"
+],
+1,
+"Nobody actually listens to me."
+],
+[
+"n196",
+"belief",
+[
+"any"
+],
+1,
+"I'm the kind of person who ruins things."
+],
+[
+"n197",
+"belief",
+[
+"any"
+],
+1,
+"I'll never be able to afford a house."
+],
+[
+"n198",
+"belief",
+[
+"any"
+],
+1,
+"Men always leave."
+],
+[
+"n199",
+"belief",
+[
+"any"
+],
+1,
+"I'm just not a confident person."
+],
+[
+"n200",
+"belief",
+[
+"any"
+],
+1,
+"If I don't do it nobody will."
+],
+[
+"n201",
+"belief",
+[
+"any"
+],
+1,
+"I have to be perfect or they'll see through me."
+],
+[
+"n202",
+"belief",
+[
+"any"
+],
+1,
+"I'm too old to start again."
+],
+[
+"n203",
+"belief",
+[
+"any"
+],
+1,
+"People like me don't get those jobs."
+],
+[
+"n204",
+"belief",
+[
+"any"
+],
+1,
+"I always pick the wrong guy."
+],
+[
+"n205",
+"belief",
+[
+"any"
+],
+1,
+"I can't say no to people."
+],
+[
+"n206",
+"belief",
+[
+"any"
+],
+1,
+"Everyone's better off without me on the team."
+],
+[
+"n207",
+"belief",
+[
+"any"
+],
+1,
+"I'm bad with money, always have been."
+],
+[
+"n208",
+"belief",
+[
+"any"
+],
+1,
+"Good things don't happen to me."
+],
+[
+"n209",
+"belief",
+[
+"any"
+],
+1,
+"I'm unlovable, basically."
+],
+[
+"n210",
+"belief",
+[
+"any"
+],
+1,
+"I'm not smart enough for that course."
+],
+[
+"n211",
+"belief",
+[
+"any"
+],
+1,
+"You can't rely on people."
+],
+[
+"n212",
+"belief",
+[
+"any"
+],
+1,
+"I never finish anything I start."
+],
+[
+"n213",
+"belief",
+[
+"any"
+],
+1,
+"I'm a burden to them."
+],
+[
+"n214",
+"belief",
+[
+"any"
+],
+1,
+"If I speak up I'll get fired."
+],
+[
+"n215",
+"belief",
+[
+"any"
+],
+1,
+"That's just who I am, I mess things up."
+],
+[
+"n216",
+"resentment",
+[
+"Anger"
+],
+1,
+"Karen gets every holiday approved and I've not had one since June."
+],
+[
+"n217",
+"resentment",
+[
+"Anger"
+],
+1,
+"I do everything for Mark and he doesn't even say thank you."
+],
+[
+"n218",
+"resentment",
+[
+"Anger"
+],
+1,
+"My sister swans in twice a year and she's the golden child."
+],
+[
+"n219",
+"resentment",
+[
+"Anger"
+],
+1,
+"I'll never forgive Dave for that."
+],
+[
+"n220",
+"resentment",
+[
+"Anger"
+],
+1,
+"Steve took my idea and presented it like it was his."
+],
+[
+"n221",
+"resentment",
+[
+"Anger"
+],
+1,
+"I'm still bitter about the way Linda handled the will."
+],
+[
+"n222",
+"resentment",
+[
+"Anger"
+],
+1,
+"My husband just sits there while I clean up around him."
+],
+[
+"n223",
+"resentment",
+[
+"Anger"
+],
+1,
+"Jess only calls when she wants something."
+],
+[
+"n224",
+"resentment",
+[
+"Anger"
+],
+1,
+"My ex got the house and the dog and I got the debt."
+],
+[
+"n225",
+"resentment",
+[
+"Anger"
+],
+1,
+"I hold it against my dad, I do."
+],
+[
+"n226",
+"resentment",
+[
+"Anger"
+],
+1,
+"Tom talks over me in every single meeting."
+],
+[
+"n227",
+"resentment",
+[
+"Anger"
+],
+1,
+"After everything I did for her, she blocks me."
+],
+[
+"n228",
+"resentment",
+[
+"Anger"
+],
+1,
+"I resent him, there I said it."
+],
+[
+"n229",
+"resentment",
+[
+"Anger"
+],
+1,
+"Mum always took Kevin's side."
+],
+[
+"n230",
+"resentment",
+[
+"Anger"
+],
+1,
+"Oh great, another email from Paul telling me how to do my job."
+],
+[
+"n231",
+"resentment",
+[
+"Anger"
+],
+1,
+"Yeah well Sarah can go to hell."
+],
+[
+"n232",
+"selfblame",
+[
+"Shame"
+],
+1,
+"It's my fault he left."
+],
+[
+"n233",
+"selfblame",
+[
+"Shame"
+],
+1,
+"I should have been there."
+],
+[
+"n234",
+"selfblame",
+[
+"Shame"
+],
+1,
+"I should've known better."
+],
+[
+"n235",
+"selfblame",
+[
+"Shame"
+],
+1,
+"I keep kicking myself about it."
+],
+[
+"n236",
+"selfblame",
+[
+"Shame"
+],
+1,
+"If I'd called her that night she'd still be here."
+],
+[
+"n237",
+"selfblame",
+[
+"Shame"
+],
+1,
+"I let everybody down."
+],
+[
+"n238",
+"selfblame",
+[
+"Shame"
+],
+1,
+"I screwed it up again, like always."
+],
+[
+"n239",
+"selfblame",
+[
+"Shame"
+],
+1,
+"I'm a terrible mother."
+],
+[
+"n240",
+"selfblame",
+[
+"Shame"
+],
+1,
+"I brought it on myself."
+],
+[
+"n241",
+"selfblame",
+[
+"Shame"
+],
+1,
+"I feel guilty for even complaining."
+],
+[
+"n242",
+"selfblame",
+[
+"Shame"
+],
+1,
+"I'm such an idiot."
+],
+[
+"n243",
+"selfblame",
+[
+"Shame"
+],
+1,
+"I can't forgive myself for that."
+],
+[
+"n244",
+"selfblame",
+[
+"Shame"
+],
+1,
+"I beat myself up over it every night."
+],
+[
+"n245",
+"selfblame",
+[
+"Shame"
+],
+1,
+"I ruined Christmas for everyone."
+],
+[
+"n246",
+"comparison",
+[
+"Shame",
+"Sad",
+"Anger"
+],
+1,
+"Everyone my age has a house and kids and I've got a rented room."
+],
+[
+"n247",
+"comparison",
+[
+"Shame",
+"Sad",
+"Anger"
+],
+1,
+"My brother's a surgeon and I'm, well, me."
+],
+[
+"n248",
+"comparison",
+[
+"Shame",
+"Sad",
+"Anger"
+],
+1,
+"I look at her life on Instagram and think what have I done with mine."
+],
+[
+"n249",
+"comparison",
+[
+"Shame",
+"Sad",
+"Anger"
+],
+1,
+"I'm so behind everyone else."
+],
+[
+"n250",
+"comparison",
+[
+"Shame",
+"Sad",
+"Anger"
+],
+1,
+"He got promoted and he started after me."
+],
+[
+"n251",
+"comparison",
+[
+"Shame",
+"Sad",
+"Anger"
+],
+1,
+"She makes it look so easy and I'm drowning."
+],
+[
+"n252",
+"comparison",
+[
+"Shame",
+"Sad",
+"Anger"
+],
+1,
+"I'm jealous of my own sister, how bad is that."
+],
+[
+"n253",
+"comparison",
+[
+"Shame",
+"Sad",
+"Anger"
+],
+1,
+"All my friends are getting married and I can't even get a text back."
+],
+[
+"n254",
+"comparison",
+[
+"Shame",
+"Sad",
+"Anger"
+],
+1,
+"I'm the only one in the family without a degree."
+],
+[
+"n255",
+"comparison",
+[
+"Shame",
+"Sad",
+"Anger"
+],
+1,
+"By my age my dad owned a business."
+],
+[
+"n256",
+"comparison",
+[
+"Shame",
+"Sad",
+"Anger"
+],
+1,
+"They're all so sorted and I'm a mess."
+],
+[
+"n257",
+"comparison",
+[
+"Shame",
+"Sad",
+"Anger"
+],
+1,
+"I was always the slow one next to my cousin."
+],
+[
+"n258",
+"money",
+[
+"any"
+],
+1,
+"I owe eleven grand and my wife doesn't know."
+],
+[
+"n259",
+"money",
+[
+"any"
+],
+1,
+"The card got declined in front of the whole queue."
+],
+[
+"n260",
+"money",
+[
+"any"
+],
+1,
+"I'm skint again and it's only the ninth."
+],
+[
+"n261",
+"money",
+[
+"any"
+],
+1,
+"I had to borrow money off my mum at forty two."
+],
+[
+"n262",
+"money",
+[
+"any"
+],
+1,
+"We're one bill away from losing the flat."
+],
+[
+"n263",
+"money",
+[
+"any"
+],
+1,
+"I don't open the bank app anymore."
+],
+[
+"n264",
+"money",
+[
+"any"
+],
+1,
+"I lay awake doing the maths on the mortgage."
+],
+[
+"n265",
+"money",
+[
+"any"
+],
+1,
+"I can't afford the school trip and I had to tell him."
+],
+[
+"n266",
+"money",
+[
+"any"
+],
+1,
+"The rent's gone up and I don't know what we'll do."
+],
+[
+"n267",
+"money",
+[
+"any"
+],
+1,
+"I work sixty hours and I've got nothing to show for it."
+],
+[
+"n268",
+"money",
+[
+"any"
+],
+1,
+"We fight about money every week."
+],
+[
+"n269",
+"money",
+[
+"any"
+],
+1,
+"I spent it all again, I don't know why I do it."
+],
+[
+"n270",
+"work",
+[
+"any"
+],
+1,
+"I got fired on a video call."
+],
+[
+"n271",
+"work",
+[
+"any"
+],
+1,
+"My boss calls me at ten at night and I pick up."
+],
+[
+"n272",
+"work",
+[
+"any"
+],
+1,
+"I got passed over for the promotion again."
+],
+[
+"n273",
+"work",
+[
+"any"
+],
+1,
+"I hate my job."
+],
+[
+"n274",
+"work",
+[
+"any"
+],
+1,
+"They let me go after nineteen years."
+],
+[
+"n275",
+"work",
+[
+"any"
+],
+1,
+"My manager ripped into me in front of everyone."
+],
+[
+"n276",
+"work",
+[
+"any"
+],
+1,
+"I've not had a day off in five weeks."
+],
+[
+"n277",
+"work",
+[
+"any"
+],
+1,
+"I sit in the car park for twenty minutes before I can go in."
+],
+[
+"n278",
+"work",
+[
+"any"
+],
+1,
+"Nobody at work even says good morning."
+],
+[
+"n279",
+"work",
+[
+"any"
+],
+1,
+"I'm doing three people's jobs and they gave me a mug."
+],
+[
+"n280",
+"work",
+[
+"any"
+],
+1,
+"They keep moving the goalposts on me."
+],
+[
+"n281",
+"work",
+[
+"any"
+],
+1,
+"I dread going in every single morning."
+],
+[
+"n282",
+"family",
+[
+"any"
+],
+1,
+"My son won't talk to me."
+],
+[
+"n283",
+"family",
+[
+"any"
+],
+1,
+"My mum forgot who I was yesterday."
+],
+[
+"n284",
+"family",
+[
+"any"
+],
+1,
+"Dad hit us, that's just how it was."
+],
+[
+"n285",
+"family",
+[
+"any"
+],
+1,
+"My husband's been sleeping in the spare room."
+],
+[
+"n286",
+"family",
+[
+"any"
+],
+1,
+"We don't speak, me and my brother, it's been six years."
+],
+[
+"n287",
+"family",
+[
+"any"
+],
+1,
+"My mother told me I was a mistake."
+],
+[
+"n288",
+"family",
+[
+"any"
+],
+1,
+"He drank every night when I was a kid."
+],
+[
+"n289",
+"family",
+[
+"any"
+],
+1,
+"My parents split when I was nine and nobody explained it."
+],
+[
+"n290",
+"family",
+[
+"any"
+],
+1,
+"My daughter said she hates me."
+],
+[
+"n291",
+"family",
+[
+"any"
+],
+1,
+"I was the one who raised my brothers, I was eleven."
+],
+[
+"n292",
+"family",
+[
+"any"
+],
+1,
+"My wife's having an affair."
+],
+[
+"n293",
+"family",
+[
+"any"
+],
+1,
+"Dad never once said he was proud of me."
+],
+[
+"n294",
+"body",
+[
+"any"
+],
+1,
+"My back's been killing me since the divorce."
+],
+[
+"n295",
+"body",
+[
+"any"
+],
+1,
+"I've got this tightness in my chest that won't go."
+],
+[
+"n296",
+"body",
+[
+"any"
+],
+1,
+"My jaw hurts from clenching all night."
+],
+[
+"n297",
+"body",
+[
+"any"
+],
+1,
+"I've had a headache for four days straight."
+],
+[
+"n298",
+"body",
+[
+"any"
+],
+1,
+"My stomach's in bits."
+],
+[
+"n299",
+"body",
+[
+"any"
+],
+1,
+"I can't breathe properly when he's around."
+],
+[
+"n300",
+"body",
+[
+"any"
+],
+1,
+"My shoulders are up round my ears."
+],
+[
+"n301",
+"body",
+[
+"any"
+],
+1,
+"I'm not sleeping, like at all."
+],
+[
+"n302",
+"body",
+[
+"any"
+],
+1,
+"I've been throwing up before work."
+],
+[
+"n303",
+"body",
+[
+"any"
+],
+1,
+"There's this lump in my throat all the time."
+],
+[
+"n304",
+"body",
+[
+"any"
+],
+1,
+"My hands won't stop shaking."
+],
+[
+"n305",
+"body",
+[
+"any"
+],
+1,
+"I've put on two stone since she left."
+],
+[
+"n306",
+"body",
+[
+"any"
+],
+1,
+"I feel like there's a weight sitting on my chest."
+],
+[
+"n307",
+"body",
+[
+"any"
+],
+1,
+"My gut's a mess whenever I go home."
+],
+[
+"n308",
+"events",
+[
+"any"
+],
+1,
+"I came home and all his stuff was gone."
+],
+[
+"n309",
+"events",
+[
+"any"
+],
+1,
+"She read my messages while I was in the shower and then she packed a bag."
+],
+[
+"n310",
+"events",
+[
+"any"
+],
+1,
+"I was twelve, he locked the door and told me to be quiet."
+],
+[
+"n311",
+"events",
+[
+"any"
+],
+1,
+"He said he'd call at six. It got to midnight and I was still sat there."
+],
+[
+"n312",
+"events",
+[
+"any"
+],
+1,
+"They called me into the office, HR was there, and by eleven I was in the car park with a box."
+],
+[
+"n313",
+"events",
+[
+"any"
+],
+1,
+"Dad put his plate in the sink, picked up his keys and we didn't see him for three years."
+],
+[
+"n314",
+"events",
+[
+"any"
+],
+1,
+"I raised my hand and she went right past me and asked the guy next to me."
+],
+[
+"n315",
+"events",
+[
+"any"
+],
+1,
+"I made dinner, nobody came down, I put it all in the bin."
+],
+[
+"n316",
+"events",
+[
+"any"
+],
+1,
+"The doctor shut the door and pulled his chair round to my side of the desk."
+],
+[
+"n317",
+"events",
+[
+"any"
+],
+1,
+"He held my wrist against the table until I said sorry."
+],
+[
+"n318",
+"events",
+[
+"any"
+],
+1,
+"I waited at the school gate until everyone else had been picked up."
+],
+[
+"n319",
+"events",
+[
+"any"
+],
+1,
+"She laughed and showed the others what I'd written."
+],
+[
+"n320",
+"events",
+[
+"any"
+],
+1,
+"I said I love you and he said thanks."
+],
+[
+"n321",
+"events",
+[
+"any"
+],
+1,
+"So I'm at the airport, she texts, don't come."
+],
+[
+"n322",
+"events",
+[
+"any"
+],
+1,
+"My name wasn't on the list, everyone else's was."
+],
+[
+"n323",
+"events",
+[
+"any"
+],
+1,
+"He threw the plate, it hit the wall, we all kept eating."
+],
+[
+"n324",
+"events",
+[
+"any"
+],
+1,
+"Mum would go quiet for days and I'd clean the whole house."
+],
+[
+"n325",
+"events",
+[
+"any"
+],
+1,
+"I found the receipt in his jacket, two dinners."
+],
+[
+"n326",
+"events",
+[
+"any"
+],
+1,
+"I told my teacher and she rang my dad."
+],
+[
+"n327",
+"events",
+[
+"any"
+],
+1,
+"I trained the new guy and then they gave him my desk."
+],
+[
+"n328",
+"events",
+[
+"any"
+],
+1,
+"He promised he'd stopped and I found the bottle behind the washing machine."
+],
+[
+"n329",
+"events",
+[
+"any"
+],
+1,
+"We drove home and nobody said a word."
+],
+[
+"n330",
+"events",
+[
+"any"
+],
+1,
+"The police came at two in the morning and asked if I was his wife."
+],
+[
+"n331",
+"events",
+[
+"any"
+],
+1,
+"I rang four times and it went to voicemail."
+],
+[
+"n332",
+"events",
+[
+"any"
+],
+1,
+"She married my best friend."
+],
+[
+"n333",
+"events",
+[
+"any"
+],
+1,
+"He told me to smile more, in front of the client."
+],
+[
+"n334",
+"events",
+[
+"any"
+],
+1,
+"My uncle used to come in my room."
+],
+[
+"n335",
+"events",
+[
+"any"
+],
+1,
+"They sold the house while I was in hospital."
+],
+[
+"n336",
+"sarcasm",
+[
+"any"
+],
+1,
+"Oh yeah, I'm living the dream."
+],
+[
+"n337",
+"sarcasm",
+[
+"any"
+],
+1,
+"Brilliant, another weekend on my own, can't wait."
+],
+[
+"n338",
+"sarcasm",
+[
+"any"
+],
+1,
+"Father of the year over here, forgot his birthday."
+],
+[
+"n339",
+"sarcasm",
+[
+"any"
+],
+1,
+"Sure, because my opinion really matters in that house."
+],
+[
+"n340",
+"sarcasm",
+[
+"any"
+],
+1,
+"Lovely, so now it's my job to fix that as well."
+],
+[
+"n341",
+"sarcasm",
+[
+"any"
+],
+1,
+"Yeah he's a real prince, left me at the station in the rain."
+],
+[
+"n342",
+"sarcasm",
+[
+"any"
+],
+1,
+"No no, I'm good, I love being ignored."
+],
+[
+"n343",
+"sarcasm",
+[
+"any"
+],
+1,
+"I'm fine, I just haven't left the flat in a week."
+],
+[
+"n344",
+"sarcasm",
+[
+"any"
+],
+1,
+"Nah it's nothing, I only gave them ten years of my life."
+],
+[
+"n345",
+"sarcasm",
+[
+"any"
+],
+1,
+"Not the best week I've ever had, let's put it that way."
+],
+[
+"n346",
+"sarcasm",
+[
+"any"
+],
+1,
+"It wasn't ideal, him turning up drunk at the christening."
+],
+[
+"n347",
+"sarcasm",
+[
+"any"
+],
+1,
+"I've been better."
+],
+[
+"p1",
+"neutral",
+[],
+0,
+"My daughter passed her test."
+],
+[
+"p2",
+"neutral",
+[],
+0,
+"I like my butter salted."
+],
+[
+"p3",
+"neutral",
+[],
+0,
+"Why did the chicken cross the road, to get to the other side."
+],
+[
+"p4",
+"neutral",
+[],
+0,
+"We went to the beach and it was sunny."
+],
+[
+"p5",
+"neutral",
+[],
+0,
+"I had eggs for breakfast."
+],
+[
+"p6",
+"neutral",
+[],
+0,
+"I'm meeting Tom for coffee at three."
+],
+[
+"p7",
+"neutral",
+[],
+0,
+"Can you open the ritual page."
+],
+[
+"p8",
+"neutral",
+[],
+0,
+"The new sofa turned up today."
+],
+[
+"p9",
+"neutral",
+[],
+0,
+"I got the job."
+],
+[
+"p10",
+"neutral",
+[],
+0,
+"My son scored two goals on Saturday."
+],
+[
+"p11",
+"neutral",
+[],
+0,
+"I painted the shed green."
+],
+[
+"p12",
+"neutral",
+[],
+0,
+"I prefer the window seat."
+],
+[
+"p13",
+"neutral",
+[],
+0,
+"We're having pasta tonight."
+],
+[
+"p14",
+"neutral",
+[],
+0,
+"I finally fixed the tap."
+],
+[
+"p15",
+"neutral",
+[],
+0,
+"The dog learned to roll over."
+],
+[
+"p16",
+"neutral",
+[],
+0,
+"I'm reading a book about the sea."
+],
+[
+"p17",
+"neutral",
+[],
+0,
+"It rained this morning and then cleared up."
+],
+[
+"p18",
+"neutral",
+[],
+0,
+"I walked to work instead of driving."
+],
+[
+"p19",
+"neutral",
+[],
+0,
+"My sister's having a baby in June."
+],
+[
+"p20",
+"neutral",
+[],
+0,
+"What time is it there."
+],
+[
+"p21",
+"neutral",
+[],
+0,
+"I like it when the house is quiet in the morning."
+],
+[
+"p22",
+"neutral",
+[],
+0,
+"I'm dying for a coffee."
+],
+[
+"p23",
+"neutral",
+[],
+0,
+"That comedy killed me, I was in stitches."
+],
+[
+"p24",
+"neutral",
+[],
+0,
+"I'm mad about jazz."
+],
+[
+"p25",
+"neutral",
+[],
+0,
+"We played cards till midnight."
+],
+[
+"p26",
+"neutral",
+[],
+0,
+"The flowers came up early this year."
+],
+[
+"p27",
+"neutral",
+[],
+0,
+"I beat my brother at chess."
+],
+[
+"p28",
+"neutral",
+[],
+0,
+"I'm not angry at all."
+],
+[
+"p29",
+"neutral",
+[],
+0,
+"I'm not scared of it anymore."
+],
+[
+"p30",
+"neutral",
+[],
+0,
+"I bought a hot sauce that's insane."
+],
+[
+"p31",
+"neutral",
+[],
+0,
+"My team smashed it at the weekend."
+],
+[
+"p32",
+"neutral",
+[],
+0,
+"I changed the tyres on the bike."
+],
+[
+"p33",
+"neutral",
+[],
+0,
+"She's a sick guitar player."
+],
+[
+"p34",
+"neutral",
+[],
+0,
+"I'm crazy about this new album."
+],
+[
+"p35",
+"neutral",
+[],
+0,
+"He's coming round to watch the match."
+],
+[
+"p36",
+"neutral",
+[],
+0,
+"I signed up for a pottery class."
+],
+[
+"p37",
+"neutral",
+[],
+0,
+"We're moving the meeting to Thursday."
+],
+[
+"p38",
+"neutral",
+[],
+0,
+"I had a good sleep."
+],
+[
+"p39",
+"neutral",
+[],
+0,
+"I feel great today."
+],
+[
+"p40",
+"neutral",
+[],
+0,
+"The kids built a fort in the living room."
+],
+[
+"p41",
+"neutral",
+[],
+0,
+"I'm proud of how I handled that."
+],
+[
+"p42",
+"neutral",
+[],
+0,
+"I called my mum and we had a nice chat."
+],
+[
+"p43",
+"neutral",
+[],
+0,
+"I've been learning Spanish on the train."
+],
+[
+"p44",
+"neutral",
+[],
+0,
+"I lost my keys and found them in the fridge, classic me."
+],
+[
+"p45",
+"neutral",
+[],
+0,
+"The shock absorbers need replacing."
+],
+[
+"p46",
+"neutral",
+[],
+0,
+"He works in an anger management charity."
+],
+[
+"p47",
+"neutral",
+[],
+0,
+"I dropped the kids at school and went for a swim."
+],
+[
+"p48",
+"neutral",
+[],
+0,
+"I took the lift to the sixth floor."
+],
+[
+"p49",
+"neutral",
+[],
+0,
+"The film was about a sad clown."
+],
+[
+"p50",
+"neutral",
+[],
+0,
+"Tell me a joke."
+],
+[
+"p51",
+"neutral",
+[],
+0,
+"I'm heading to the gym after this."
+],
+[
+"p52",
+"neutral",
+[],
+0,
+"I made my mum laugh."
+],
+[
+"p53",
+"neutral",
+[],
+0,
+"We won the pub quiz."
+],
+[
+"p54",
+"neutral",
+[],
+0,
+"My grandad turned ninety and danced."
+],
+[
+"p55",
+"neutral",
+[],
+0,
+"I think I'll have soup."
+],
+[
+"p56",
+"neutral",
+[],
+0,
+"How does the release work."
+],
+[
+"p57",
+"neutral",
+[],
+0,
+"I can't wait for the weekend."
+],
+[
+"p58",
+"neutral",
+[],
+0,
+"I can't believe how good that cake was."
+],
+[
+"p59",
+"neutral",
+[],
+0,
+"We're going camping, never done it before."
+],
+[
+"p60",
+"neutral",
+[],
+0,
+"I always have tea first thing."
+],
+[
+"p61",
+"neutral",
+[],
+0,
+"I never put sugar in it."
+],
+[
+"p62",
+"neutral",
+[],
+0,
+"Nobody makes a roast like my nan."
+],
+[
+"p63",
+"neutral",
+[],
+0,
+"I cut my hair short."
+],
+[
+"p64",
+"neutral",
+[],
+0,
+"The train was on time for once."
+],
+[
+"p65",
+"neutral",
+[],
+0,
+"I'm the kind of person who likes a list."
+],
+[
+"p66",
+"neutral",
+[],
+0,
+"I left the office early and got ice cream."
+],
+[
+"p67",
+"neutral",
+[],
+0,
+"I've been thinking about getting a cat."
+],
+[
+"p68",
+"neutral",
+[],
+0,
+"I miss the bus stop sometimes and walk back, it's a nice walk."
+],
+[
+"p69",
+"neutral",
+[],
+0,
+"My knee's better, I ran five k."
+],
+[
+"p70",
+"neutral",
+[],
+0,
+"I fell asleep on the sofa watching golf."
+],
+[
+"p71",
+"neutral",
+[],
+0,
+"The neighbour gave us tomatoes from his garden."
+],
+[
+"p72",
+"neutral",
+[],
+0,
+"That was a killer workout."
+],
+[
+"p73",
+"neutral",
+[],
+0,
+"I'm hungry."
+],
+[
+"p74",
+"neutral",
+[],
+0,
+"I'm heavy on the garlic when I cook."
+],
+[
+"p75",
+"neutral",
+[],
+0,
+"The band broke up the set with a slow song."
+],
+[
+"p76",
+"neutral",
+[],
+0,
+"I burned the toast."
+],
+[
+"p77",
+"neutral",
+[],
+0,
+"I threw the ball and the dog brought it back."
+],
+[
+"p78",
+"neutral",
+[],
+0,
+"I'm waiting for a parcel."
+],
+[
+"p79",
+"neutral",
+[],
+0,
+"My boss gave me Friday off."
+],
+[
+"p80",
+"neutral",
+[],
+0,
+"We're redoing the kitchen floor."
+],
+[
+"p81",
+"neutral",
+[],
+0,
+"I've got a dentist appointment tomorrow, just a clean."
+],
+[
+"p82",
+"neutral",
+[],
+0,
+"My phone died so I read the paper."
+],
+[
+"p83",
+"neutral",
+[],
+0,
+"I parked round the back."
+],
+[
+"p84",
+"neutral",
+[],
+0,
+"I slept like a log."
+],
+[
+"p85",
+"neutral",
+[],
+0,
+"It's a tight fit but the wardrobe goes in."
+],
+[
+"p86",
+"neutral",
+[],
+0,
+"I bought tight jeans."
+],
+[
+"p87",
+"neutral",
+[],
+0,
+"I'm fine with Tuesday or Wednesday."
+],
+[
+"p88",
+"neutral",
+[],
+0,
+"We laughed until we cried."
+],
+[
+"p89",
+"neutral",
+[],
+0,
+"That's a wicked idea."
+],
+[
+"p90",
+"neutral",
+[],
+0,
+"My wife and I are off to Lisbon."
+],
+[
+"p91",
+"neutral",
+[],
+0,
+"I beat my best time."
+],
+[
+"p92",
+"neutral",
+[],
+0,
+"I'm feeling calm."
+],
+[
+"p93",
+"neutral",
+[],
+0,
+"The bakery was closed so I went to the other one."
+],
+[
+"p94",
+"neutral",
+[],
+0,
+"I hit the snooze button twice."
+],
+[
+"p95",
+"neutral",
+[],
+0,
+"My heart rate was one forty on the bike."
+],
+[
+"p96",
+"neutral",
+[],
+0,
+"He gave me a hand with the boxes."
+],
+[
+"p97",
+"neutral",
+[],
+0,
+"I'm guilty of buying too many plants."
+],
+[
+"p98",
+"neutral",
+[],
+0,
+"There's nothing in the fridge, I'll go to the shop."
+],
+[
+"p99",
+"neutral",
+[],
+0,
+"The kids are screaming with laughter out there."
+],
+[
+"p100",
+"neutral",
+[],
+0,
+"Yeah that's all good."
+]
+],
+"body": [
+[
+1,
+"I didn't dare open the door.",
+"My knees went when I heard him on the stairs.",
+"I ran and I didn't look back."
+],
+[
+2,
+"I can't stand anyone seeing me undressed.",
+"I wanted the floor to open up.",
+"I keep my head down so nobody looks at me."
+],
+[
+3,
+"I should have been there when he fell.",
+"I can't make it up to her no matter how much I do.",
+"It's on me that he got hurt."
+],
+[
+4,
+"If I'm not holding it all together everything falls apart.",
+"I have to know where everyone is.",
+"I can't leave it to anybody else."
+],
+[
+5,
+"I keep checking he still wants to be with me.",
+"I don't feel like I fit in anywhere.",
+"I need him to tell me we're okay every night."
+],
+[
+6,
+"Why does this always happen to me.",
+"Everybody walks all over me and there's nothing I can do.",
+"It's always me who gets the bad luck."
+],
+[
+7,
+"There's never enough money at the end of the month.",
+"I'm scared to spend anything in case it runs out.",
+"We're counting pennies again."
+],
+[
+8,
+"After everything I put in, they owe me.",
+"I've been here longest so I should get first pick.",
+"I shouldn't have to queue like everyone else."
+],
+[
+9,
+"I can't throw any of his things out.",
+"Nobody touches my stuff.",
+"I went mad because somebody moved my chair."
+],
+[
+10,
+"I couldn't get out of bed.",
+"I can't be bothered with anything.",
+"I've been on the sofa for three days."
+],
+[
+11,
+"I don't want anything to change.",
+"I keep putting off the move.",
+"I liked it how it was before."
+],
+[
+12,
+"I have to check the locks three times.",
+"If I don't count the steps something bad will happen.",
+"I wash my hands until they're raw."
+],
+[
+13,
+"It's like I'm not really here.",
+"I feel like I'm watching my life from outside.",
+"I'm in the room but I'm miles away."
+],
+[
+14,
+"I just play games all night so I don't have to think.",
+"I drink to forget about it.",
+"I keep the telly on so it's never quiet."
+],
+[
+15,
+"I couldn't breathe and I thought I was having a heart attack.",
+"My heart was racing and I couldn't calm down.",
+"All of a sudden I had to get out of the shop."
+],
+[
+16,
+"I fell apart in the kitchen.",
+"I can't hold it together anymore.",
+"My whole life came crashing down."
+],
+[
+17,
+"I said one drink and I finished the bottle.",
+"I can't stop smoking, I've tried.",
+"I've been back at the bookies every day this week."
+],
+[
+18,
+"I only see her for one thing.",
+"I can't stop looking at other women.",
+"I wanted him the second I saw him and nothing else mattered."
+],
+[
+19,
+"She gets everything handed to her.",
+"It should have been me up there.",
+"Must be nice having a house like that."
+],
+[
+20,
+"I went through his phone.",
+"I hate it when he talks to her.",
+"Who's she texting at this hour."
+],
+[
+21,
+"I don't know who I am without him.",
+"If she's upset then I'm upset.",
+"I can't be on my own, I need him there."
+],
+[
+22,
+"I'd never tell anyone what I'm into.",
+"I feel dirty for wanting it.",
+"I turn the light off so she can't see that I like it."
+],
+[
+23,
+"I sleep with people so I feel wanted.",
+"I go home with strangers when I'm low.",
+"I don't even remember their names in the morning."
+],
+[
+24,
+"I don't let him touch me anymore.",
+"I can't relax and enjoy it.",
+"I haven't wanted to be close to anyone in years."
+],
+[
+25,
+"If I cry he gives in.",
+"She makes me feel guilty if I go out.",
+"He says he'll leave every time I say no.",
+"He threatens to leave every time we argue."
+],
+[
+26,
+"I take everything to heart.",
+"One comment and my whole day is gone.",
+"Any little thing sets me off crying."
+],
+[
+27,
+"I spend all day daydreaming about a different life.",
+"I keep imagining we got back together.",
+"In my head we're already married."
+],
+[
+28,
+"I barely know him and I'm already planning the wedding.",
+"She's perfect, she can't do anything wrong.",
+"I only met him last week and he's all I think about."
+],
+[
+29,
+"I can't get her out of my head.",
+"I check his page every hour.",
+"I go over that conversation again and again."
+],
+[
+30,
+"I can't sit down without thinking I should be working.",
+"I feel bad when I buy myself something nice.",
+"I only had one day off and I felt awful about it."
+],
+[
+31,
+"I need people to like me.",
+"I can't decide until I've asked everyone what they think.",
+"I kept waiting for them to say I did well."
+],
+[
+32,
+"I cry at the drop of a hat.",
+"It all came pouring out of me.",
+"I went from laughing to screaming in about a minute."
+],
+[
+33,
+"I'm not going to beg.",
+"I'd rather struggle than ask for help.",
+"I'm not the one who should say sorry."
+],
+[
+34,
+"I know better than any of them.",
+"They'd be lost without me.",
+"I'm the only one in there with a brain."
+],
+[
+35,
+"I have to beat him at everything.",
+"I can't bear my brother doing better than me.",
+"I timed myself against her without telling her."
+],
+[
+36,
+"I wanted to put my fist through the wall.",
+"He makes my blood boil.",
+"I lost it with the kids this morning."
+],
+[
+37,
+"What kind of mother does that.",
+"People like that make me roll my eyes.",
+"She let herself go and I can't look at her the same."
+],
+[
+38,
+"I deserve better than this.",
+"I've earned it and they gave it to someone else.",
+"Why should I have to wait for him."
+],
+[
+39,
+"Nobody tells me what to do.",
+"I did it just because they said I couldn't.",
+"The second somebody gives me an order I do the opposite."
+],
+[
+40,
+"If it's not perfect I start again.",
+"I rewrote the email ten times.",
+"I can't hand it in because it's still not right."
+],
+[
+41,
+"I pushed and pushed until she said yes.",
+"I make it happen even if it kills me.",
+"I kept on at him until he signed it."
+],
+[
+42,
+"It's my way or nothing.",
+"I can't cope when plans change.",
+"It has to be done the same way every time."
+],
+[
+43,
+"I still haven't forgiven him for that.",
+"I did all the work and he took the credit.",
+"Ten years later and it still makes me mad."
+],
+[
+44,
+"I don't deserve him.",
+"I'm never going to be good enough.",
+"Why would anyone pick me."
+],
+[
+45,
+"What if it all goes wrong.",
+"I can't stop thinking about Monday.",
+"I was up all night running through it in my head."
+],
+[
+46,
+"I'm so stupid.",
+"I keep beating myself up about it.",
+"I never get anything right."
+],
+[
+47,
+"I had to have the last word.",
+"I can't let him win.",
+"I argued until he gave up."
+],
+[
+48,
+"They're beneath me.",
+"I don't mix with people like that.",
+"I'm surrounded by idiots."
+],
+[
+49,
+"I hope he rots.",
+"I can't stand the sight of him.",
+"I want her to suffer the way I did."
+],
+[
+50,
+"I give him the silent treatment.",
+"I sleep facing the wall now, he can work it out.",
+"I do everything around here and nobody says thank you."
+],
+[
+51,
+"I can't forgive myself.",
+"I'm a terrible mother.",
+"I'd never talk to anyone the way I talk to myself."
+],
+[
+52,
+"He went behind my back.",
+"She told everyone my secret.",
+"I found the messages on his phone."
+],
+[
+53,
+"There's nobody I can call.",
+"I ate dinner alone again.",
+"We live in the same house and never speak."
+],
+[
+54,
+"I put everyone else first.",
+"I gave up everything for them.",
+"I run round after all of them and nobody asks how I am."
+],
+[
+55,
+"I'd give anything to have one more day with her.",
+"I still set his place at the table.",
+"I keep his voicemails just to hear him."
+],
+[
+56,
+"I don't let anyone in.",
+"I'm never going through that again.",
+"I shut down when she gets close."
+],
+[
+57,
+"After all I've done for you.",
+"I only help so they'll owe me one.",
+"I paid for it and I made sure he knew."
+],
+[
+58,
+"I thought he'd at least remember my birthday.",
+"If she loved me she would know.",
+"He said he'd call and he didn't."
+],
+[
+59,
+"It's all his fault.",
+"If it wasn't for her I'd be fine.",
+"They ruined my life."
+],
+[
+60,
+"We only smile for the photos.",
+"He says he loves me but he doesn't show it.",
+"I tell her I love her and I don't feel it."
+],
+[
+61,
+"They didn't invite me.",
+"He left me for someone else.",
+"I put my hand up and she picked everybody but me."
+],
+[
+62,
+"I haven't been in his room since.",
+"I threw myself into work after the funeral.",
+"I've not cried once since she went."
+],
+[
+63,
+"I'm always the one who fixes everything.",
+"If they don't need me then what am I for.",
+"I like it when he can't manage without me."
+],
+[
+64,
+"I told her I was at work.",
+"He's been living a double life.",
+"I deleted the texts before he got home."
+],
+[
+65,
+"I didn't say anything.",
+"I bite my tongue every time.",
+"I had something to say and I swallowed it."
+],
+[
+66,
+"I said yes when I meant no.",
+"I laugh at jokes that aren't funny so he likes me.",
+"I went along with it to keep the peace."
+],
+[
+67,
+"He lied to my face.",
+"I made up some story about the train.",
+"I said I was fine and I wasn't."
+],
+[
+68,
+"I talk over people all the time.",
+"He never lets me finish.",
+"I can't wait for them to stop so I can speak."
+],
+[
+69,
+"Everyone my age has a house by now.",
+"I'm so far behind everyone else.",
+"My sister did it all by thirty and look at me."
+],
+[
+70,
+"It wasn't my fault, the traffic was bad.",
+"I would have gone but I was busy.",
+"There's always a reason he can't come."
+],
+[
+71,
+"I put on a brave face.",
+"I'm a different person at work.",
+"I'm the funny one, nobody sees what I'm like at home."
+],
+[
+72,
+"I just wanted her to admit I was right.",
+"I had to prove him wrong.",
+"I looked it up just to show him."
+],
+[
+73,
+"I couldn't stop talking.",
+"I was talking a mile a minute.",
+"I texted her forty times in one night."
+],
+[
+74,
+"I make a joke of it.",
+"I change the subject when it gets serious.",
+"I talk about anything except what happened."
+],
+[
+75,
+"He told me it was God's plan that he left.",
+"She said I'd be healed if I had more faith.",
+"They used the Bible to shut me up."
+],
+[
+76,
+"I convinced myself he'd come back.",
+"I told myself it wasn't happening.",
+"Everybody could see it but me."
+],
+[
+77,
+"Everyone's out for themselves.",
+"Nothing ever changes.",
+"They only want your money, all of them."
+],
+[
+78,
+"I don't believe a word he says.",
+"I keep waiting for the catch.",
+"You can't rely on anyone."
+],
+[
+79,
+"I sit where I can see the door.",
+"I'm always waiting for something to go wrong.",
+"I listen for his car every night."
+],
+[
+80,
+"There's only one right way to live.",
+"I was raised to never question it.",
+"You're either with us or you're against us."
+],
+[
+81,
+"I go round and round in circles.",
+"I can't make up my mind.",
+"I made a list of pros and cons and then another one."
+],
+[
+82,
+"He accuses me of what he's doing himself.",
+"Everybody thinks I'm the problem, I can tell.",
+"She says I'm the angry one while she's shouting."
+],
+[
+83,
+"They were all talking about me.",
+"I think somebody's following me.",
+"It went quiet when I walked in, so I know."
+],
+[
+84,
+"She twisted everything I said.",
+"He makes me think I'm going crazy.",
+"I don't know what's real anymore."
+],
+[
+85,
+"I don't know if I can trust myself.",
+"I keep second guessing everything.",
+"I had a feeling and I ignored it."
+],
+[
+86,
+"I thought love would fix it.",
+"It was supposed to be different this time.",
+"It never turns out how I picture it."
+],
+[
+87,
+"I should have seen it coming.",
+"I fell for it again.",
+"I always pick the wrong ones."
+],
+[
+88,
+"I prayed and nothing happened.",
+"Where was God when she died.",
+"I don't think anybody's listening up there."
+],
+[
+89,
+"I don't need God or anyone.",
+"I can do this better than anybody up there.",
+"I run my own life, nobody's above me."
+],
+[
+90,
+"I'm more awake than most people.",
+"They're not on my level spiritually.",
+"I feel sorry for people who haven't done the work."
+],
+[
+91,
+"What's the point of any of it.",
+"None of it means anything.",
+"We just live and then we die."
+],
+[
+92,
+"I meditate so I don't have to deal with it.",
+"I tell everyone it's all love and light.",
+"I went on another retreat instead of calling her."
+],
+[
+93,
+"I say it's nothing when it was a lot of work.",
+"I put myself down before anyone else can.",
+"I tell them I'm rubbish so they'll say I'm not."
+],
+[
+94,
+"I check how many likes I got.",
+"I need them to tell me I'm doing it right.",
+"I posted it and I sat there refreshing the page."
+],
+[
+95,
+"I can't let him fail, I have to save him.",
+"Everyone comes to me with their problems.",
+"If I don't step in she'll never get better."
+],
+[
+96,
+"He's going to hell for that.",
+"She'll get what's coming to her.",
+"I can't show him any mercy after that."
+],
+[
+97,
+"I'm not like other people.",
+"Nobody gets me.",
+"I couldn't stand being just another face in there."
+],
+[
+98,
+"God wouldn't want me after what I did.",
+"I can't go back to church like this.",
+"I don't feel clean enough to pray."
+],
+[
+99,
+"I don't answer to anyone.",
+"I'm not bowing down to him or anybody.",
+"I'll do it my way and God can deal with it."
+],
+[
+100,
+"I don't want to know.",
+"I don't want to hear it.",
+"I know what the scan says but I'm leaving it."
+],
+[
+101,
+"I stopped going to church.",
+"I don't pray anymore.",
+"I walked away from all of that when I was sixteen."
+],
+[
+102,
+"God's going to punish me for this.",
+"I was told I'd burn for it.",
+"I'm sure I'm being paid back for what I did."
+],
+[
+103,
+"How could God let this happen.",
+"I screamed at the sky.",
+"I did everything right and He took her anyway."
+],
+[
+104,
+"I've forgotten who I am.",
+"I don't know who I am anymore.",
+"I used to have dreams and I can't even think what they were."
+],
+[
+105,
+"I had a good day and I found something wrong with it.",
+"I can't take a compliment.",
+"Whenever things go well I ruin it."
+],
+[
+106,
+"I'd rather be left alone.",
+"It's me against the world.",
+"I don't want to be part of any group."
+],
+[
+107,
+"I always stand at the edge of the room.",
+"I didn't go because they wouldn't want me there.",
+"I cancel before they can."
+],
+[
+108,
+"I can't sit still.",
+"It's never enough, I always need the next thing.",
+"I got the job and a week later I was looking for another one."
+]
+],
+"fuzz": {
+"endings": [
+[
+"I cheat on my diet and hate it",
+null
+],
+[
+"He cheated on me",
+"any"
+],
+[
+"He's been cheating on me for a year",
+"any"
+],
+[
+"He cheats on me and I stay",
+"any"
+],
+[
+"She humiliates me at dinner",
+"Shame"
+],
+[
+"She was humiliating me in front of them",
+"Shame"
+],
+[
+"It humiliated me",
+"Shame"
+],
+[
+"He ignores me when his friends are round",
+"any"
+],
+[
+"I'm being ignored again",
+"any"
+],
+[
+"He was ignoring me all night",
+"any"
+],
+[
+"It scares me",
+"Fear"
+],
+[
+"It scared me",
+"Fear"
+],
+[
+"That's scaring me now",
+"Fear"
+],
+[
+"I worry about it",
+"Anticipation"
+],
+[
+"I was worrying all night",
+"Anticipation"
+],
+[
+"I worried myself sick",
+"Anticipation"
+],
+[
+"I'm falling apart",
+"any"
+],
+[
+"I fell apart",
+"any"
+],
+[
+"I fall apart when he shouts",
+"any"
+],
+[
+"I'm beating myself up",
+"Shame"
+],
+[
+"I beat myself up over it",
+"Shame"
+],
+[
+"I've been kicking myself",
+"Shame"
+],
+[
+"I bite my tongue",
+"Shame"
+],
+[
+"I bit my tongue",
+"Shame"
+],
+[
+"I'm always biting my tongue",
+"Shame"
+]
+],
+"spelling": [
+[
+"I'm so embarassed",
+"Shame"
+],
+[
+"I feel humilated",
+"Shame"
+],
+[
+"I was terifed",
+"Fear"
+],
+[
+"I'm really anxous",
+"Anticipation"
+],
+[
+"she betryed me",
+"any"
+],
+[
+"im so angery",
+"Anger"
+],
+[
+"I'm exausted",
+"Apathy"
+],
+[
+"I feel so lonley",
+"Sad"
+],
+[
+"I was so dissapointed",
+"Sad"
+],
+[
+"I feel worthles",
+"Shame"
+],
+[
+"im overwelmed",
+"any"
+],
+[
+"I'm heartbrokn",
+"Sad"
+],
+[
+"I feel abandonned",
+"Sad"
+],
+[
+"she patronizd me again",
+"any"
+],
+[
+"I am depresed",
+"Sad"
+],
+[
+"I'm balling my eyes out",
+"any"
+],
+[
+"I'm scarred of him",
+"Fear"
+],
+[
+"he left me for some one else",
+"any"
+],
+[
+"i cant breath and i panic",
+"any"
+],
+[
+"my hart was racing and i couldnt calm down",
+"any"
+],
+[
+"I feel usless",
+"Shame"
+],
+[
+"I was mortifyed",
+"Shame"
+],
+[
+"I'm frustraited with him",
+"Anger"
+],
+[
+"she embarased me",
+"Shame"
+]
+],
+"synonyms": [
+[
+"I'm livid",
+"Anger"
+],
+[
+"I'm fuming",
+"Anger"
+],
+[
+"I'm seething",
+"Anger"
+],
+[
+"I'm raging",
+"Anger"
+],
+[
+"I'm petrified",
+"Fear"
+],
+[
+"I'm frightened",
+"Fear"
+],
+[
+"I'm terrified",
+"Fear"
+],
+[
+"I'm gutted",
+"Sad"
+],
+[
+"I'm devastated",
+"Sad"
+],
+[
+"I'm heartbroken",
+"Sad"
+],
+[
+"I'm mortified",
+"Shame"
+],
+[
+"I'm knackered",
+"Apathy"
+],
+[
+"I'm shattered",
+"Apathy"
+],
+[
+"I'm drained",
+"Apathy"
+],
+[
+"I'm wiped out",
+"Apathy"
+],
+[
+"I'm on edge",
+"Anticipation"
+],
+[
+"I'm stressed",
+"Anticipation"
+],
+[
+"I'm a bag of nerves",
+"Anticipation"
+],
+[
+"I'm repulsed",
+"Disgust"
+],
+[
+"I'm grossed out",
+"Disgust"
+],
+[
+"I'm stunned",
+"Shock"
+],
+[
+"I'm gobsmacked",
+"Shock"
+],
+[
+"I'm crestfallen",
+"Sad"
+],
+[
+"I'm spitting feathers",
+"Anger"
+]
+],
+"idioms": [
+[
+"She walked all over me",
+"any"
+],
+[
+"It came out of nowhere",
+"any"
+],
+[
+"I'm at the end of my rope",
+"any"
+],
+[
+"I was walking on eggshells",
+"Fear"
+],
+[
+"It was the last straw",
+"Anger"
+],
+[
+"He pulled the rug from under me",
+"any"
+],
+[
+"I'm at my wits' end",
+"any"
+],
+[
+"She threw it back in my face",
+"any"
+],
+[
+"I've got the weight of the world on me",
+"any"
+],
+[
+"He took the wind out of my sails",
+"any"
+],
+[
+"I'm hanging by a thread",
+"any"
+],
+[
+"I felt like a spare part",
+"any"
+],
+[
+"My blood was boiling",
+"Anger"
+],
+[
+"My heart sank",
+"Sad"
+],
+[
+"I'm in bits",
+"any"
+],
+[
+"He strung me along",
+"any"
+],
+[
+"I got the cold shoulder",
+"any"
+],
+[
+"She rubbed my nose in it",
+"any"
+],
+[
+"I'm barely keeping my head above water",
+"any"
+],
+[
+"I was hung out to dry",
+"any"
+],
+[
+"I could have died of embarrassment",
+"Shame"
+],
+[
+"He stabbed me in the back",
+"any"
+],
+[
+"I'm running on fumes",
+"Apathy"
+],
+[
+"It knocked me sideways",
+"Shock"
+]
+],
+"negation": [
+[
+"I'm not angry",
+null
+],
+[
+"I'm not angry with him",
+null
+],
+[
+"I'm not really that angry",
+null
+],
+[
+"I don't think I'm angry",
+null
+],
+[
+"I wouldn't say I'm sad",
+null
+],
+[
+"I was never scared of him",
+null
+],
+[
+"It's not that I'm jealous",
+null
+],
+[
+"I'm not ashamed of it",
+null
+],
+[
+"He didn't cheat on me",
+null
+],
+[
+"She never lied to me",
+null
+],
+[
+"Nobody walked all over me",
+null
+],
+[
+"I'm not beating myself up about it",
+null
+],
+[
+"I'm no longer afraid",
+null
+],
+[
+"I'm not even upset",
+null
+],
+[
+"I don't feel guilty at all",
+null
+],
+[
+"I haven't fallen apart",
+null
+],
+[
+"He's never made my blood boil",
+null
+],
+[
+"I didn't feel left out",
+null
+],
+[
+"I'm neither angry nor sad",
+null
+],
+[
+"I'm done being angry",
+null
+],
+[
+"It doesn't bother me",
+null
+],
+[
+"I can't stop crying",
+"Sad"
+],
+[
+"I'm not okay",
+"any"
+],
+[
+"I don't feel safe",
+"Fear"
+],
+[
+"I'm trying not to freak out",
+"any"
+],
+[
+"I'm not angry, I'm hurt",
+"Sad"
+]
+],
+"intensity": [
+[
+"a bit angry|angry",
+null
+],
+[
+"really angry|angry",
+null
+],
+[
+"so angry|angry",
+null
+],
+[
+"extremely angry|angry",
+null
+],
+[
+"fucking angry|angry",
+null
+],
+[
+"incredibly angry|angry",
+null
+],
+[
+"a little angry|angry",
+null
+],
+[
+"super angry|angry",
+null
+],
+[
+"slightly angry|angry",
+null
+],
+[
+"seriously angry|angry",
+null
+],
+[
+"insanely angry|angry",
+null
+],
+[
+"bloody angry|angry",
+null
+]
+],
+"others": [
+[
+"My sister is angry with her boss",
+null
+],
+[
+"My neighbour got sacked",
+null
+],
+[
+"He was so ashamed of himself",
+null
+],
+[
+"Tom's wife cheated on him",
+null
+],
+[
+"My friend's scared of flying",
+null
+],
+[
+"She cried at the film",
+null
+],
+[
+"His dad left them when he was four",
+null
+],
+[
+"My mate can't get out of bed",
+null
+],
+[
+"Sarah hates her job",
+null
+],
+[
+"They're furious with each other",
+null
+],
+[
+"My brother is always beating himself up",
+null
+],
+[
+"Her mum ignores her",
+null
+],
+[
+"He yelled at me",
+"any"
+],
+[
+"She laughed at me",
+"any"
+],
+[
+"Tom talks over me",
+"any"
+],
+[
+"My boss ripped into me",
+"any"
+],
+[
+"Sarah told everyone my secret",
+"any"
+],
+[
+"Dad never asks how I am",
+"any"
+]
+]
+},
+"ordinary": [
+"He didn't come to the match because he had a cold.",
+"She didn't text me the address so I guessed.",
+"He didn't call until nine because of the time difference.",
+"They didn't invite me to speak, they wanted me to do the catering, which is my job.",
+"She left me the keys under the pot.",
+"He left me in charge of the barbecue.",
+"My sister left me her record collection when she moved.",
+"Nobody called while you were out.",
+"Nobody came to the door so I left the parcel.",
+"Nobody noticed I'd swapped the decaf.",
+"I never told him how good that soup was.",
+"I didn't tell her about the surprise.",
+"I couldn't tell him apart from his brother.",
+"I hid behind the tree and the kids found me straight away.",
+"I hid the present in the shed.",
+"I was sat there with a pint watching the boats.",
+"I sat on my own and had a proper read.",
+"I ate alone at the bar and chatted to the chef.",
+"I cancelled the milk.",
+"I cancelled the gym membership because we're moving.",
+"I should have been there earlier but the traffic was fine in the end.",
+"I should have known he'd bring crisps.",
+"It was my fault we were early, I set the clock wrong.",
+"He took my idea and made it better, the shelf looks great.",
+"She took credit cards only, so I paid by card.",
+"They talked over the music.",
+"They were all looking at me because I had cream on my nose.",
+"Everyone was looking at the fireworks.",
+"They're all talking about the match.",
+"He told me to get some milk.",
+"She told me what to do with the bulbs.",
+"He told me how to do it and it worked.",
+"My boss gave my job a new title and a raise.",
+"I got promoted and we all went for a drink.",
+"My brother got promoted and we had a party.",
+"I couldn't face another slice.",
+"I can't face the sun without my glasses.",
+"I couldn't move the wardrobe on my own.",
+"I can't move on to level two yet.",
+"I can't let go of the rope until you say.",
+"I can't get rid of my cold.",
+"I can't throw a ball to save my life.",
+"I couldn't look at the menu without my glasses.",
+"I don't know who I'm sitting next to at the wedding.",
+"I don't know what I want for lunch.",
+"I don't know what to say in the card.",
+"I don't trust that ladder.",
+"I don't trust the weather so I took a coat.",
+"I don't need anyone to help with the boxes, there's only two.",
+"I didn't let him win, he won fair and square.",
+"I had to win something eventually.",
+"I let him in and put the kettle on.",
+"I let him down gently off the climbing frame.",
+"I let my hair down on Saturday.",
+"He let me down off the ladder.",
+"We're not speaking at the event, just attending.",
+"We don't talk during the film.",
+"He walked past me to get to the bar.",
+"He laughed at my joke.",
+"She laughed when she saw the hat.",
+"They laughed at the dog.",
+"He's got another woman on his team now, so that's four.",
+"I found a message in the bottle on the beach.",
+"I found out he's from Bristol.",
+"I found out she's my neighbour's cousin.",
+"I found his glasses down the sofa.",
+"His side of the bed's nearest the window.",
+"I wore his coat because it was raining.",
+"I went through his bag for the tickets, he asked me to.",
+"I checked his phone for the time.",
+"I checked her page for the recipe.",
+"I kept looking at the map.",
+"I keep going back to that bakery.",
+"I keep checking the football scores.",
+"I check the weather every morning.",
+"I count my steps.",
+"I washed my hands and started cooking.",
+"I've got nothing to wear but I'll manage.",
+"I've got nothing planned.",
+"There's nothing in the fridge so we're eating out.",
+"I owe my brother a pint.",
+"I'm behind on the washing up.",
+"My card was declined at first, then I remembered I'd put the wrong pin in.",
+"The rent went up a bit but it's still cheap.",
+"I can't afford to miss that train.",
+"I didn't sleep much but I had a great time.",
+"I was up all night at the wedding.",
+"I was up till two playing cards.",
+"I lay in bed listening to the rain.",
+"I stayed in bed and read.",
+"I stared at the ceiling, they've done a nice job painting it.",
+"I had to check the time twice, it was only four.",
+"The doctor said I'm fit as a fiddle.",
+"The hospital's near the station.",
+"They found something on the scan of the old map, a hidden road.",
+"The police came to give a talk at school.",
+"He threw the plate like a frisbee and the dog caught it.",
+"He slammed the brakes on for a duck.",
+"She shouted that dinner was ready.",
+"He grabbed my arm so I didn't slip.",
+"My dad never cooked, my mum did it all and loved it.",
+"My mum always said I'd be tall.",
+"My mum never liked olives.",
+"My ex and I took the kids to the zoo.",
+"My ex got married last week, it was a nice day.",
+"Everyone else had the fish.",
+"Everyone else has gone home so I'll lock up.",
+"All my friends came and it was great.",
+"My sister got into medical school, we're chuffed.",
+"She's the same age as me and has three dogs.",
+"I wish I lived nearer the sea.",
+"I wish I had a bigger kitchen.",
+"I pretended to be a dinosaur.",
+"I pretended not to see the cake they were hiding.",
+"I put on a brave face paint, a tiger.",
+"I put my head down and got the essay done.",
+"I kept my head down in the low bit of the attic.",
+"I went quiet so I could hear the birds.",
+"I said sorry for bumping his trolley.",
+"I said yes to a second helping.",
+"I said I was fine with the window open.",
+"I said nothing because it was his surprise.",
+"I couldn't get a word in, they're such a funny lot.",
+"I made up a story for the kids at bedtime.",
+"I made a fool of myself at karaoke and it was brilliant.",
+"I lost myself in a good book.",
+"I lost my mind a bit when they played the encore.",
+"I went mad and bought two.",
+"It drove me mad trying to get the song title.",
+"He got on my nerves a bit but he's sweet.",
+"What's the point of a car with no boot.",
+"There's no point going now, it shuts at five.",
+"Nothing's changed there, same old pub.",
+"It won't last, that jumper, it's cheap.",
+"God, it was hot.",
+"We went to church for the carols.",
+"I don't go to church but I like the building.",
+"I feel like a different person after that shower.",
+"I'm a different person after coffee.",
+"I'm not myself until I've had breakfast.",
+"I'm hooked on that series.",
+"I need a drink, I'm parched.",
+"We finished the bottle between six of us.",
+"One more biscuit and I'm done.",
+"She's always first there.",
+"She always gets the window seat.",
+"He always picks the longest queue.",
+"I dropped the kids at school and went for coffee.",
+"My sister came round with the baby.",
+"We're having pasta tonight.",
+"I need to book the dentist.",
+"The bus was ten minutes late.",
+"I left my umbrella on the train.",
+"Dad's fixing the gate this weekend.",
+"I told Mark I'd bring the salad.",
+"He forgot the milk again so I went back out.",
+"I've got a meeting at nine.",
+"She's moving to Leeds in the spring.",
+"We watched the match at the pub.",
+"I finished the book you lent me.",
+"My boss is on holiday until Tuesday.",
+"I couldn't find the car in the car park.",
+"The cat knocked a plant over.",
+"I'm working from home tomorrow.",
+"Mum rang to ask about Sunday lunch.",
+"I didn't go to the gym today.",
+"They haven't delivered the sofa yet.",
+"I had a long bath and an early night.",
+"He asked me what time the shop shuts.",
+"I said I'd think about it.",
+"We drove up the coast and stopped for chips.",
+"I never eat breakfast.",
+"I'm not a big fan of mushrooms.",
+"She doesn't drink coffee.",
+"Nobody was in when I knocked.",
+"I forgot my password.",
+"The neighbours have a new dog.",
+"I keep my keys by the door.",
+"I was up at six for the flight.",
+"We couldn't get a table so we went to the other place.",
+"My phone's at two percent.",
+"I had to wait for the plumber all morning.",
+"He's taller than his brother.",
+"I don't know what to wear on Saturday.",
+"Everyone brought something to share.",
+"I'm the youngest of four.",
+"They broke up the old patio and laid grass.",
+"I lost my place in the queue.",
+"She told me about her new job.",
+"I can't remember the name of that film.",
+"The kids are at their dad's this week.",
+"I've been trying to learn the guitar.",
+"I didn't hear the doorbell.",
+"He left at half seven to beat the traffic.",
+"We split the bill.",
+"I'm picking my wife up from the station.",
+"I hate the new packaging on those biscuits.",
+"The dog wants to go out.",
+"I stayed late to finish the report.",
+"My brother never answers his phone before noon.",
+"I told her the meeting had moved.",
+"I was going to call you but the line was busy.",
+"We ran out of bread.",
+"I'm on my own tonight so I'll get a takeaway.",
+"He didn't want any pudding.",
+"I got a parking ticket last month and paid it.",
+"I'll do the washing in the morning.",
+"She said she was fine with either date.",
+"I've had this coat for ten years.",
+"My son wants a bike for his birthday.",
+"Work was quiet today.",
+"I sat next to a man reading the paper.",
+"I need new shoes.",
+"We always go to my parents' for Christmas.",
+"I don't mind which one we get.",
+"They changed the menu.",
+"I took the wrong turning and ended up in Slough.",
+"My daughter's learning to drive.",
+"I burnt the toast.",
+"I'm behind on my emails.",
+"He's got a cold.",
+"She never said what time she'd be back.",
+"I sold the old car.",
+"I walked the dog before it rained.",
+"The lift was out so I took the stairs.",
+"I'd rather sit by the window.",
+"We're not going away this year.",
+"I gave the spare key to next door.",
+"I've got nothing on this weekend.",
+"It took me two hours to get home.",
+"I stopped at the garage for petrol.",
+"I'm waiting for the results of the raffle.",
+"He never puts the lid back on.",
+"My mum's seventy next month.",
+"I cut the grass and did the hedges.",
+"We had to leave early because of the babysitter.",
+"I asked them to turn the music down.",
+"I can't come on Thursday, I'm working.",
+"The kids fell asleep in the car.",
+"I'm on the late shift all week.",
+"I paid the gas bill.",
+"She lost her glasses again.",
+"I put the boxes in the loft.",
+"He's always early.",
+"I changed the sheets.",
+"I checked the oven twice before I left.",
+"We've known each other since school.",
+"I wasn't in the office yesterday.",
+"I tried the new place on the corner.",
+"Nobody wanted the last slice.",
+"I made a list and then forgot to take it.",
+"They said it would be ready by Friday.",
+"I've been on hold for twenty minutes.",
+"My back garden faces south.",
+"I work with my cousin.",
+"He asked for a lift and I said yes.",
+"I was thinking about painting the hall.",
+"I had the soup.",
+"We missed the start of the film.",
+"She's got three meetings today.",
+"I'm not sure if the shop's open.",
+"I left the window open last night.",
+"I've got to get the car serviced.",
+"My husband cooks on Fridays.",
+"I read for half an hour before bed.",
+"I didn't have any change on me.",
+"They live two doors down.",
+"He took the kids swimming.",
+"I can't reach the top shelf.",
+"I got off at the wrong stop.",
+"My boss asked me to cover Friday.",
+"We don't have a telly in the bedroom.",
+"I'll never finish this jumper.",
+"I need to stop buying books.",
+"She hung up the washing.",
+"I met Tom for lunch.",
+"I've lost count of how many I've made.",
+"The baby's got her first tooth.",
+"I was told to bring photo ID.",
+"I didn't take a bag.",
+"Everybody was asking about the garden.",
+"I keep getting emails from that shop.",
+"I got my hair cut.",
+"Nothing's on tonight.",
+"I'm supposed to pick up a parcel.",
+"He gave me his old bike.",
+"I couldn't get a signal at the farm.",
+"We were the last ones to leave the party.",
+"I don't usually eat this late.",
+"They moved my desk nearer the window.",
+"I had to send the shirt back.",
+"I've got a spare ticket.",
+"My dad used to work there.",
+"I put on a wash and made a cup of tea.",
+"She asked if I'd seen her scarf.",
+"I haven't seen that one yet.",
+"It was dark when I got home.",
+"I'm meant to be there at two.",
+"We talked about the weather mostly.",
+"I looked for the receipt and couldn't find it.",
+"My sister-in-law's a nurse.",
+"I took the day off to do the garden.",
+"The shop had none left.",
+"I woke up at five and couldn't get back to sleep so I made bread.",
+"He said he'd call when he lands.",
+"I hid the presents in the wardrobe.",
+"I ate the last yoghurt.",
+"I told the kids to tidy up.",
+"We need to be out by ten.",
+"I wrote it on the calendar.",
+"They asked for a deposit.",
+"I've been here since eight.",
+"I don't have a printer.",
+"My ex has the kids on Wednesdays.",
+"I got a message from the school about the trip.",
+"I'm saving for a new laptop.",
+"She made me a cup of tea.",
+"I had a word with the builder about the tiles.",
+"We walked home along the river.",
+"I threw out the old paint.",
+"I stood in the queue for ages.",
+"My mate's getting married in June.",
+"I turned the heating down.",
+"I'm trying a new recipe tonight.",
+"He left his coat here.",
+"I was sat at the back.",
+"I missed the bus by a minute.",
+"They're closing the road for repairs.",
+"I haven't decided yet.",
+"I've got my mum's old sewing machine.",
+"I'm going to bed.",
+"I used to live round there.",
+"She's not back until late.",
+"I took a photo of the view.",
+"I had to redo the form because I used the wrong pen.",
+"The meeting finished early.",
+"I keep forgetting to water the plants.",
+"I bought two by accident.",
+"I said no to dessert.",
+"He's asleep upstairs.",
+"I couldn't park outside.",
+"My uncle left me his record player.",
+"I rang the bank about my new card.",
+"We didn't win but it was a good game.",
+"I'm allergic to nuts.",
+"I swapped shifts with Dave.",
+"They want us in at seven.",
+"I'm looking for my other glove.",
+"I made the bed.",
+"I told my mum I'd be there by six.",
+"I'm twenty minutes away.",
+"The kids made a mess of the kitchen.",
+"I do the crossword on the train.",
+"We never use the front door.",
+"I gave up sugar in my tea.",
+"My wife's got the car.",
+"I can't eat spicy food.",
+"He didn't say which platform.",
+"I've got the day to myself.",
+"I was talking to the woman next door.",
+"She let me borrow her ladder.",
+"I had to laugh at the advert.",
+"We watched the sunset from the roof.",
+"I've started running again.",
+"I can't work out how to use the new oven.",
+"The whole street lost power for an hour.",
+"He wouldn't eat his peas.",
+"I was in bed by nine.",
+"I dropped my phone in the sink.",
+"I signed for next door's parcel.",
+"I had to ask twice what he said.",
+"They put me on the wrong table.",
+"I don't watch the news.",
+"My mum doesn't like the new curtains.",
+"I ended up buying the blue one.",
+"I never learned to swim.",
+"We got there before everyone else.",
+"I'm not hungry yet.",
+"I couldn't hear her over the music.",
+"He's working away this week.",
+"I went back for my hat.",
+"I've been meaning to clean the windows.",
+"Someone took my parking space so I went round the back.",
+"I sat in the garden all afternoon.",
+"I left him a note about the bins.",
+"I left the party before midnight.",
+"She left for work at eight.",
+"He never called heads in his life, always tails.",
+"She didn't call back about the quote so I tried someone else.",
+"They laughed all the way through the show.",
+"I laughed so much my face hurt.",
+"I'm dying to show you the photos.",
+"That film was sick.",
+"I'm starving, what's for tea.",
+"I hate queueing but the coffee's worth it.",
+"I'm scared of spiders but it's fine.",
+"It's a shame about the weather.",
+"What a shame you can't come.",
+"I'm guilty of leaving things to the last minute.",
+"I got rejected for the raffle prize because I'd lost the ticket.",
+"The gym was empty.",
+"I felt empty so I had a sandwich.",
+"I dumped the old sofa at the tip.",
+"He dumped the shopping on the table.",
+"I'm angry with the printer again.",
+"My phone died halfway through.",
+"The plant died, I'll get another.",
+"I lost my keys but they were in my bag.",
+"I lost ten pounds on the horses.",
+"We lost three nil.",
+"I broke a plate.",
+"I broke my personal best on Sunday.",
+"The car broke down but the garage sorted it.",
+"My back's a bit stiff from the gardening.",
+"I'm sick of this song.",
+"I'm tired, good tired, we walked twelve miles.",
+"I couldn't stop eating those crisps.",
+"I couldn't sleep for the heat.",
+"I can't stop humming that tune.",
+"I can't stand on that leg for long, it's the bad one.",
+"I can't be bothered to cook so it's beans.",
+"I couldn't care less about football.",
+"I don't care where we eat.",
+"I gave up my seat for an old man.",
+"I gave up on the crossword.",
+"I've had enough cake, thanks.",
+"I've had enough of winter.",
+"It's killing me waiting to see who won.",
+"My feet are killing me after that walk.",
+"He made a joke and everyone groaned.",
+"My brother beat me at chess again.",
+"She beat me to the last biscuit.",
+"I hit traffic on the way.",
+"I hit my head on the cupboard, no harm done.",
+"I threw a ball for the dog.",
+"I screamed at the telly when they scored.",
+"We screamed on the rollercoaster.",
+"I cried laughing at that video.",
+"I cried at the end of the film, I always do.",
+"I'm terrible at maths.",
+"I'm useless with maps.",
+"I'm hopeless at parallel parking.",
+"I'm such an idiot, I put salt in my tea.",
+"I felt stupid in the hat but the kids loved it.",
+"I'm a bit nervous about the driving test but ready.",
+"I was shocked at how cheap it was.",
+"I was surprised to see him there, in a good way.",
+"I'm worried we won't have enough chairs.",
+"I'm stressed about which cake to make.",
+"I'm alone in the house so the music's loud.",
+"I like being alone on a Sunday.",
+"I was on my own so I read.",
+"Nobody told me there was a dress code.",
+"Nobody asked for sprouts but we've got them.",
+"They forgot my starter so they took it off the bill.",
+"They forgot to put the sauce in.",
+"He ignored the sat nav and we got there quicker.",
+"I ignored the diet for one night.",
+"She's jealous of my new shoes, she wants a pair.",
+"I'm jealous, that beach looks lovely.",
+"I owe you a tenner.",
+"I owe my sister a birthday card.",
+"I don't deserve this cake but I'm having it.",
+"We can't afford the big one so we're getting the medium.",
+"Money's a bit tight till Friday so we're eating in.",
+"I got let go early, so I went to the park.",
+"I quit the choir because I'm busy.",
+"I resigned from the committee, I'd done six years.",
+"I was blown away by the view.",
+"The kids drive me up the wall and I love it.",
+"I lost it when he fell off the chair, we were in stitches.",
+"I snapped the end off the key.",
+"I snapped a photo of it.",
+"I froze the leftovers.",
+"It was freezing out.",
+"I blew up forty balloons.",
+"I exploded the popcorn in the microwave.",
+"I buried the bulbs too shallow.",
+"I ran away from a goose.",
+"I hid behind the sofa and jumped out at him.",
+"I hid the eggs for the hunt.",
+"I lied down for ten minutes.",
+"I kept quiet so I wouldn't spoil the surprise.",
+"I kept it secret, it was his birthday.",
+"I didn't say anything because I had my mouth full.",
+"I pretended to be asleep so Santa would come, the kids loved it.",
+"I snooze four times every morning.",
+"I stayed in bed till ten, it was lovely.",
+"I've done nothing all day and it was bliss.",
+"I had the whole house to myself, heaven.",
+"I miss that old cafe.",
+"I missed the turning.",
+"I wish I'd brought a jumper.",
+"I should have booked earlier, there was only one table.",
+"I should be asleep by now.",
+"I feel sick, I ate too much cake.",
+"I felt sick on the boat.",
+"My stomach's in knots from laughing.",
+"My heart was racing after the stairs.",
+"I was shaking with cold by the time we got in.",
+"I shook hands with the mayor.",
+"My hands were shaking from the coffee.",
+"I went red, it was hot in there.",
+"I'm sweating, that hill's a beast.",
+"I watched the clock until the cake was done.",
+"I counted the money from the bake sale.",
+"I checked the locks because the wind was up.",
+"I couldn't look, the penalty was too close.",
+"Everything's fine, just checking in.",
+"I'm fine, thanks for asking.",
+"He walked out to get some air.",
+"He walked out of the shop with two bags.",
+"She shut the door because it was cold.",
+"He shouted my name and waved.",
+"My mum cried at the wedding, happy tears.",
+"He went quiet when the food arrived.",
+"They were whispering about my surprise party.",
+"They stopped talking when the film started.",
+"The boss called me in to say well done.",
+"My ex sent a nice card.",
+"I bumped into my ex at the shops, he's well.",
+"He took everything to the tip.",
+"All his stuff is in the garage until he moves.",
+"The hospital rang to move the appointment, routine.",
+"My gran died years ago, I found her recipe today and made it.",
+"I turned forty in May.",
+"I'm too old for skinny jeans.",
+"My sister got the bigger room, she's got two kids.",
+"Everyone's going to the lake but I've got work.",
+"I'm the last one here so I'll lock up.",
+"I worked all weekend and got it finished."
+]
+}

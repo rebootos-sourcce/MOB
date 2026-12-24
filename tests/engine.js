@@ -8188,8 +8188,15 @@ g('OB2 · 20.H6, what read as nothing is reported, and no reading moves');
  ok(two.stretches.length===2&&two.stretches[0].c!==two.stretches[1].c,
   'a sentence end ends a stretch, so two sentences that read nothing are two stretches');
  const own='I keep putting off the conversation';
- ok(unmarkedOf(own,parseStory(own)).stretches.map(s=>s.text).join()===own,
-  'his own example that reads nothing comes back whole, rather than as nothing');
+ /* CHANGED 24 December, owner: "It needs to be really fine tuned at catching those." This example read
+    nothing until the everyday sayings (engine/data/everyday.js), and it is read now, as fear, with no name
+    on it. Held to that, and the check it carried moves to a sentence of his that still holds nothing. */
+ ok(parseStory(own).imprints.length>0&&parseStory(own).imprints.every(i=>i.inferred&&i.fetter==='Fear')&&
+  unmarkedOf(own,parseStory(own)).stretches.map(s=>s.text).join()==='the conversation',
+  'his own example that read nothing is caught now, and the rest of it is still reported unread');
+ const plain='We had soup and then I called the bank';
+ ok(unmarkedOf(plain,parseStory(plain)).stretches.map(s=>s.text).join()===plain,
+  'an entry that reads nothing comes back whole, rather than as nothing');
  ok(unmarkedOf('furious',parseStory('furious')).stretches.length===0,'a text read entire reports no stretch');
  ok(unmarkedOf('',null).words===0,'and an empty one reports no words');
  const before=JSON.stringify(E.S.charge), pj=JSON.stringify(parseStory(t));
