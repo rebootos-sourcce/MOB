@@ -261,7 +261,7 @@ async function open(browser, caps, bodies) {
       /* a reading of the engine's that is in the notes today: a story that lands where the notes say the charge is */
       const text = 'I am so ashamed of what I did, my chest is tight. I am ashamed again.', im = parseStory(text).imprints[0], seat = B2K[im.band];
       const put = () => { CHARGES.forEach(c => { S.charge[c] = 0; }); S.charge[im.fetter] = 9; saveProfile(CURP); };
-      put(); __use('downb'); put(); __use('downa'); setTab(TAB.STORY); render();
+      put(); __use('downb'); put(); /* Ben has said it himself, on another day: a feeling is sent only when he named it, 24 December */ CURP.story.entries.push({ t: '2026-12-01T10:00:00Z', text: 'I am so ashamed.' }); __use('downa'); setTab(TAB.STORY); render();
       ST_TEXT = text; ST_PARSED = parseStory(text); ST_OWN = CURP;
       /* a place is sent only when the person named it or agreed to it, 24 December, so they agree to the heaviest two first */
       const top = []; W.filter(n => n.sq > 0).sort((x, y) => y.sq - x.sq).forEach(n => { if (AV_THE[n.b] && top.indexOf(n.b) < 0) top.push(n.b); });

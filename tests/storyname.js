@@ -121,8 +121,9 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
     await p.evaluate(() => { FRESH(); });
     const f = await p.evaluate(() => { const q = qpgIds, i = Object.keys(BY).map(k => BY[k]).filter(n => /^(Pride|Arrogance)$/.test(n.k)).map(n => n.i); qpgIds = () => i; const l = HEAR('quick release'); qpgIds = q; return [i.length, l]; });
     ok(f[0] === 2 && /That's anger\. How many/.test(f[1]), 'a release with no story named is said by its feeling: ' + f[1]);
-    const tell = await p.evaluate(() => srcPlaceTell('I am furious at my brother. He lied to me. I am so angry about it. I shouted.', 4, 3));
-    ok(tell && /You are carrying anger there\. Does that fit\?$/.test(tell.line) && !/pattern/i.test(tell.line), 'the line that offers a place names the feeling and no pattern: ' + (tell && tell.line));
+    /* REPLACED 24 December, owner: "did you just judge me?" The line that told him a place and a feeling is gone; the offer says his own word */
+    const tell = await p.evaluate(() => srcReleaseOffer(['I am furious at my brother.', 'He lied to me.', 'I shouted.'], 2));
+    ok(tell && tell.line === 'You said \u201cfurious.\u201d Release it?', 'the line that offers a release says the word he used and no pattern: ' + (tell && tell.line));
   }
   {
     await fresh(TALK); await hear('quick release of the boss thing'); await hear('no');

@@ -5771,6 +5771,19 @@ The fixed lines in `cards.js` that named a body part for everyone are reworded; 
 "at this address" and the protocol steps stay, since they say nothing about where this person feels it. The server
 writer (Reboot-OS) reads the story only, so it follows the story's places.
 
+**OVERRIDDEN, 24 December: CQ never tells a person where a feeling sits or what they carry.** This replaces, in one
+clause, the paragraph under it. CQ said to him that night: "I think it sits in your solar plexus. You are carrying
+shame there. Does that fit?" He had named neither. His words: "Yikes, did you just judge me?" and, on the talk:
+"It's judging me." The team's reading, for his correction:
+
+- The line is gone, and so is the free pass that let it skip the check every other line goes through.
+- CQ may ask where he feels it. It says a place only after he has said that place, asked or told.
+- "Release it?" no longer follows a yes to a place. It follows a feeling he named in his own words, once a talk.
+- The notes the model is given hold only feelings he has named himself. A guessed one no longer goes.
+- Also from that talk: no sentence of his is thrown away or quizzed over a small word, sentences a breath apart are one
+  turn, a complaint about CQ is answered as one, "a new thread" works the first time, and CQ no longer opens on
+  yesterday. It picks yesterday up when he asks. Held by `tests/talkjudge.js`, which replays his talk.
+
 And the second source, his words: "once you've pulled enough threads, you can tell the user what the location is,
 right? ... you don't have to like tell them right away. Ask them a question or two to triangulate, and then once you've
 got a location, be like, oh, your upper left shoulder, you're carrying too much responsibility. Here are the patterns."

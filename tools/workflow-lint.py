@@ -305,6 +305,9 @@ BROWSER = {
     'hubtalk': ('node tests/hubtalk.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
+    # 24 December: his own talk that night replayed. No place or feeling told, no
+    # sentence lost, his complaints and a new thread heard (tests/talkjudge.js).
+    'talkjudge': ('node tests/talkjudge.js', 20),
 # from talk to release, 24 December (tests/storyname.js).
     'storyname': ('node tests/storyname.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
