@@ -195,9 +195,9 @@ function hubStage(a,n,who){
 function hubTie(text,hint){
  var open=!!text&&text===ST_TEXT, es=(CURP.story&&CURP.story.entries)||[], w=hubWords(hint), e=null, thr='';
  if(!open)es.forEach(function(x){if(x&&x.text===text)e=x;});
- if(open&&SRC_THR.pin)thr=SRC_THR.pin.id;
+ if(open&&SRC_THR.pin)thr={id:SRC_THR.pin.id,p:SRC_THR.pin.p};
  else if(w.length)thrLive(CURP.id,Date.now()).forEach(function(r){
-  var has=hubWords(r.p); if(!thr&&w.every(function(x){return has.indexOf(x)>=0;}))thr=r.id||r.p;});
+  var has=hubWords(r.p); if(!thr&&w.every(function(x){return has.indexOf(x)>=0;}))thr={id:r.id,p:r.p};});
  return {story:open?{open:true}:e?{t:e.t}:null, thr:thr};}
 /* RELEASE IT? (S1). Offered only when the yes could run, and answered as every
    other question here is. A yes goes into the quick release at its own first
@@ -224,8 +224,8 @@ function hubRunEnd(o){
  var job=rc?'I ran a quick release of '+hubNames(rc.addr,'led by')+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
- /* finished is finished: the thread it was on rests (S3). Stopped early leaves it open */
- if(rc&&run.thr&&o.ph==='complete')thrRest(run.pid,run.thr,Date.now(),!showOnly());
+ /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
+ if(rc&&run.thr&&o.ph==='complete')thrClose(run.pid,run.thr,Date.now(),!showOnly());
  if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
  hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
@@ -396,7 +396,7 @@ function hubWhen(iso,now){
 function hubFollow(o){
  if(showOnly()||(typeof stSafe==='function'&&stSafe()))return null;
  var now=Date.now(), rc=rcptOf(CURP.id,false).filter(function(r){return r&&r.t&&!r.undone&&!r.halted;}).sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t);})[0];
- if(!rc||!thrBack(CURP.id,rc,now,{said:o&&o.said,day:relDayStamp(rc.t),today:relDayStamp()}))return null;
+ if(!rc||!thrBack(CURP.id,rc,now,{said:o&&o.said,day:relDayStamp(rc.t),today:relDayStamp(),off:srcThrOff()}))return null;
  var e=rc.entry&&((CURP.story&&CURP.story.entries)||[]).filter(function(x){return x&&x.t===rc.entry;})[0];
  if(e&&(srcSafe(e.text)||srcAngleLoss(e.text,parseStory(e.text).hits)))return null;
  var back=traceReturnCheck(CURP,[rc],new Date(now).toISOString()), again=back.filter(function(x){return x.state==='came_back';});

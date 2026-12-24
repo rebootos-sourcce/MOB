@@ -14,7 +14,7 @@
              starts nothing and it is not asked again in that talk
    RECEIPT   S2: the talk is kept first and the receipt holds that story's time;
              a run settled twice writes one, a refused save starts nothing
-   RESTS     S3: a release that ends rests the thread it was on, one stopped
+   RESTS     S3: a release that ends closes the thread it was on, one stopped
              early leaves it open, and "What were we on?" is right in both
    LATER     S4: on a later day CQ asks once how the released thing is now;
              never the same day, after a no, for another record's receipt, or
@@ -216,7 +216,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     ok(!/Last time you released/.test(await hello()), 'nor two days on');
     await p.evaluate(() => { Date.now = window.NOW; });
     await own('back2'); await R('r2', { days: 0 }); ok(!/released/.test(await hello()), 'never on the same day: ' + await hello());
-    await own('back3'); await R('r3'); await p.evaluate(() => thrDecline(CURP.id, Date.now(), true)); ok(!/released/.test(await hello()), 'silent after a no');
+    await own('back3'); await R('r3'); await p.evaluate(() => thrBacked(CURP.id, 'release_older', Date.now() - 2 * 864e5, true, 0, true)); ok(!/released/.test(await hello()), 'silent after a no');
     await own('back4'); await R('r4', { pid: 'somebody' }); ok(!/released/.test(await hello()), "never another record's receipt");
     await own('back5'); await R('r5', { halted: true }); ok(!/released/.test(await hello()), 'nor one stopped early');
     await own('back6'); await R('r6', { days: 40 }); ok(!/released/.test(await hello()), 'nor one past thirty days');
@@ -228,7 +228,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     ok(b.x.length > 0 && await hello() === 'Hey. Last time you released ' + b.nm + '. How is it now?', 'and about the one his words went back to: ' + JSON.stringify([b, await hello()]));
     /* the answer, through the turn a person sends */
     await own('back10'); await R('r10'); await hello(); await heard(); await p.evaluate(() => { SRC_OPENED = true; SRC_THR.awaiting = SRC_THR.pending; });
-    await turn('no'); const no = await p.evaluate(() => ({ aw: SRC_THR.awaiting, no: JSON.parse(STORE.get(THR_KEY)).by[CURP.id].no }));
+    await turn('no'); const no = await p.evaluate(() => ({ aw: SRC_THR.awaiting, no: JSON.parse(STORE.get(THR_KEY)).by[CURP.id].backNo }));
     ok(no.aw === null && no.no > 0, 'a no is taken as a no: ' + JSON.stringify(no));
   }
 
