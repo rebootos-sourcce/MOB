@@ -36332,14 +36332,15 @@ function srcPlaceTell(text,turns,asked){
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
  var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
  if(!ims.length)return null;
- var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[];
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[], ids=[];
  ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
-  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0)names.push(n);});
+  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
  var w=SRC_SEAT_NOUN[top.band];
  var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
  var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
  SRC_TOLD_LINES[line]=1;
- return {seat:B2K[top.band], w:w, line:line};}
+ /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
+ return {seat:B2K[top.band], w:w, line:line, ids:ids};}
 /* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
 function srcPlaceAgreed(answer){
  var t=String(answer||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();
@@ -52640,7 +52641,7 @@ cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
 cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY},{name:'keep',kind:'job',words:hubAskKeep}]});
 cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',also:true,words:HUB_ARCH}]});
 cqPlug({id:'progress',asks:[{name:'points',kind:'read',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',also:true,words:HUB_DID}]});
-/* ctx is {staged, story, helped, counting, deleting, gone, running}, all booleans. Returns null for anything that is not a request on
+/* ctx is {staged, story, helped, counting, deleting, gone, running, offered}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
    here first; an ask is whatever card fits (engine/cqplug.js). */
@@ -52659,6 +52660,8 @@ function hubIntent(text,ctx){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  if(ctx.staged){
+  /* "Release it?" is answered in its own words too */
+  if(ctx.offered&&/^(?:yes )?(?:release it|let it go)$/.test(t))return {intent:'confirm',arg:''};
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  return cqMatch(t,text,ctx);}
@@ -52845,7 +52848,9 @@ var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PH
 /* an offer is not made again until the person's own next day AND this long
    after the last one, so five to midnight and five past are one evening */
 var THR_GAP_MS=6*36e5;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms}}}.
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms,
+   back, backNo}}}. back is the last release a later day asked about, backNo
+   when they said no to that (thrBack).
    offered is the PERSON'S OWN date the last offer was said, at the moment it
    was said. n is when they said not now to that row, d when they said drop
    it; both are dates and not states, because whether a row is quiet is worked
@@ -53060,6 +53065,26 @@ function thrAccept(pid,ref,now,own,off){
   if(r){r.t=n; r.open=true; delete r.n; delete r.d;}
   thrSpend(s,n,off);
   s.rows.sort(function(a,b){return b.t-a.t;});});}
+/* A FINISHED RELEASE CLOSES ITS THREAD, 24 December (CQ design S3). Not the
+   seven days a not now buys (thrRest): the thing was let go, so it is not
+   offered and is never the answer to "what were we on", even when nothing else
+   is open. Talking about it again opens it (thrRecord). */
+function thrClose(pid,ref,now,own){
+ var hit=false; if(!ref)return {ok:false,err:'Nothing'};
+ var w=thrTouch(pid,{own:own},function(s){var r=thrFind(s,ref); if(r){r.open=false; hit=true;}});
+ return w.ok?{ok:true,row:hit}:w;}
+/* THE LATER DAY'S QUESTION, 24 December (CQ design S4): "Last time you released
+   X. How is it now?" May it be asked of this receipt. Once per receipt, never
+   on the day of the release (o.day and o.today are the person's own dates), not
+   past the thirty days a thread lives, not within a week of a no to it, and it
+   spends the day's one offer, so no thread is offered beside it. Asking is
+   free; thrBacked spends it when the line was heard, and no is a no to it. */
+function thrBack(pid,rc,now,o){
+ o=o||{};
+ if(!pid||!rc||!rc.id||rc.pid!==pid||rc.undone||rc.halted||o.said||!o.day||!o.today||o.day>=o.today)return false;
+ var n=thrMs(now), s=thrState(thrReadAll(),pid);
+ return n-Date.parse(rc.t)<=THR_DAYS*864e5&&s.back!==rc.id&&!thrSpent(s,n,o.off)&&!(s.backNo&&n-s.backNo<THR_NO_DAYS*864e5);}
+function thrBacked(pid,id,now,own,off,no){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.back=id; if(no)s.backNo=n; thrSpend(s,n,off);});}
 /* A YES, A NO AND A DROP IT TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
 var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
@@ -53089,7 +53114,7 @@ function thrWhere(pid,now){
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported

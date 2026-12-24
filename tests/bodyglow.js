@@ -257,7 +257,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     bare:k.filter(e=>!e.getAttribute('data-tip')&&!e.getAttribute('data-tip-t')).length,eye:!!document.querySelector('#bmeye'),heat:BM.ov.on.heat,
     top:[...document.querySelectorAll('.bm-top')].some(e=>e.getClientRects().length>0)};});
   /* CHANGED 22 December, owner ruling: the Pain row is gone */
-  ok(ov.keys==='addr,flow,nadi,mer,sab,cx,hy,sup,masks'&&ov.on==='addr,flow'&&(W<700||ov.bare===0),'BG9: '+tag+'the overlays, '+JSON.stringify(ov));
+  ok(ov.keys==='addr,npath,flow,nadi,mer,sab,cx,hy,sup,masks' /* CHANGED 24 December, owner ruling: Body clean-up (Nerve paths is a row under Nodes) */&&ov.on==='addr,flow'&&(W<700||ov.bare===0),'BG9: '+tag+'the overlays, '+JSON.stringify(ov));
   ok(!ov.eye&&!ov.top&&!ov.heat,'BG9: '+tag+'nothing stands under the figure and no heat lies over the glow, '+JSON.stringify(ov));
   const gone=await pg.evaluate(()=>({fold:!!document.getElementById('lfold'),
     close:[...document.querySelectorAll('[aria-label],[data-tip]')].filter(e=>/close the left column/i.test((e.getAttribute('aria-label')||'')+(e.getAttribute('data-tip')||''))).length,

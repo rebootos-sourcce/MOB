@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5458 d2bc0a1ef 2026-12-24 17:03"><head><meta charset="utf-8">
+<html lang="en" data-build="v881 874b20539 2026-12-24 18:12"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14468,7 +14468,6 @@ body.tab-energy #bmregs .bm-pt,body.tab-energy #bmregs .bm-pt0{height:100%;min-h
 html body.tab-energy{--bmt:clamp(64px,8vh,92px)}
 html body.tab-energy :is(#bmview,#bmov).bm-rail{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;flex:none}
 html body.tab-energy :is(#bmview,#bmov) .fb-grp{display:grid;width:100%;gap:8px;justify-content:stretch}
-html body.tab-energy #bmview .fb-grp{grid-template-columns:repeat(4,minmax(0,1fr))}
 html body.tab-energy #bmov .fb-grp{grid-template-columns:repeat(3,minmax(0,1fr))}
 html body.tab-energy :is(#bmview,#bmov) .fb-b{flex:none;width:auto;min-width:0;max-width:none;height:var(--bmt);min-height:0;
  padding:6px 3px;gap:calc(5px * var(--tk));justify-content:center;border:0;border-radius:12px;background:#FFFFFF;
@@ -14503,11 +14502,8 @@ html body.tab-energy :is([data-bmov=sab],[data-bmov=cx],[data-bmov=hy],[data-bmo
 /* the head: the comp's small label, the same as the Front and Back above the parts */
 html body.tab-energy #bmlrail .lown-hd{min-height:0;margin:calc(16px + 4px * var(--tk)) 0 8px;padding:0;font-size:calc(11px * var(--tk));
  line-height:calc(14px * var(--tk));font-weight:600;letter-spacing:.04em;color:#6F675F}
-html body.tab-energy #bmlrail>#bmview:empty{display:none}
-/* THE VIEWS ROW, NERVE PATHS ALONE (rule 320): one tile the width of the rail, mark beside its name, 44 high */
-html body.tab-energy #bmview .fb-grp{grid-template-columns:minmax(0,1fr)}
-html body.tab-energy #bmview .fb-b{height:44px;flex-direction:row;gap:calc(10px * var(--tk));padding:0 12px;justify-content:center}
-html body.tab-energy #bmview .fb-nm{text-align:left}
+/* the Overlays head opens the rail (24 December: Nerve paths is a row in the list), so nothing stands over it */
+html body.tab-energy #bmlrail>.lown-hd:first-child{margin-top:0}
 /* THE PARTS, A CONTROL PANEL (rule 320). Front and Back side by side, each a grid of six tracks so a block of two or of
    three buttons and a column of sided parts share one pitch: head, the midline block (two rows), the Right and Left
    labels, then ten rows of sided parts. Tiles are the Overlays tiles' family: white, a hairline, ink when pressed. */
@@ -14548,11 +14544,11 @@ html>body .app>.top.navopen .secbar{display:flex;position:static;order:6;flex:1 
 html>body .app>.top.navopen .secbar .secb{display:none}
 html>body .app>.top.navopen .secbar .qkb{flex:1 1 100%;justify-content:center;min-height:44px;margin:0;padding:0 11px;color:var(--ink)}
 }
-html body.tab-energy #bmregs .bm-pt:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.30);color:#1B1714}
+html body.tab-energy #bmregs .bm-pt:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.42);color:#1B1714}
 html body.tab-energy #bmregs .bm-pt:active{transform:none;background:#ECEFF1}
 html body.tab-energy #bmregs .bm-pt:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
 html body.tab-energy #bmregs .bm-pt .bm-ptnm{overflow:hidden;font-size:calc(12px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;letter-spacing:-.1px;color:inherit}
-html body.tab-energy #bmregs .bm-pt.nc{color:#6F675F}
+html body.tab-energy #bmregs .bm-pt.nc{color:#62727C}
 html body.tab-energy #bmregs .bm-pt.nc:hover{color:#1B1714}
 html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover,html body.tab-energy #bmregs .bm-pt.on:active{background:#1B1714;box-shadow:none;color:#FFFFFF}
 html body.tab-energy #bmregs .bm-pt .fb-v{left:auto;top:auto;right:-3px;bottom:calc(-8px * var(--tk));z-index:1;height:calc(16px * var(--tk));line-height:calc(16px * var(--tk));
@@ -14595,9 +14591,12 @@ html body.tab-energy #bmregs .bm-ph{box-shadow:none;padding:0 0 3px 2px}
 /* the side labels as the comp draws them: regular, blue grey, the second one against the right edge */
 html body.tab-energy #bmregs .bm-pl{font-weight:400;letter-spacing:0;color:#6C8290;padding:4px 4px 0}
 html body.tab-energy #bmregs .bm-pl.bm-pl2{text-align:right}
-html body.tab-energy #bmregs .bm-pt{position:relative;overflow:hidden;border-radius:8px;
- box-shadow:0 0 0 1px rgba(30,60,80,.06),0 1.5px 0 rgba(30,60,80,.16),0 3px 6px -2px rgba(30,60,80,.22)}
-html body.tab-energy #bmregs .bm-pt.nc,html body.tab-energy #bmregs .bm-pt.nc:hover{background:rgba(255,255,255,.35);box-shadow:none;color:#8FA3AE}
+/* ONE TILE FOR EVERY PART. CHANGED 24 December, owner ruling, his words: "they all have slightly different looks. Like
+   when I press an arm versus chest, they have completely different stylized looks." White with a hairline; holding charge
+   is the seat-coloured bar and a bolder name; empty is a quieter word on the same tile; selected is one look for both
+   (the empty rule that stood here came after the selected one and overrode it) */
+html body.tab-energy #bmregs .bm-pt{position:relative;overflow:hidden;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(30,60,80,.16)}
+html body.tab-energy #bmregs .bm-pt:not(.nc) .bm-ptnm,html body.tab-energy #bmregs .bm-pt.on .bm-ptnm{font-weight:600}
 html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;bottom:0;height:3px;width:var(--w);background:var(--c);border-radius:0 2px 2px 0;pointer-events:none}
 /* CHANGED 24 December, owner ruling: white and raised (bodymenu3, has a reading) was read as selected. A held part is the
    ink tile ringed in the blue its region is lit with on the figure */
@@ -14627,6 +14626,11 @@ html body.tab-energy #bmregs .bm-ph{display:block;padding:0 0 3px;cursor:default
  cursor:pointer;touch-action:manipulation;transition:background-color var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out)}
 .bm-seg button[aria-pressed=true]{background:#1B1714;color:#FFFFFF}
 .bm-seg button:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+/* CHANGED 24 December, owner ruling: Front and Back are two tiles of the parts' own family */
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg{gap:5px;height:44px;padding:0;border-radius:0;background:none}
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button{border-radius:8px;background:#FFFFFF;color:#1B1714;box-shadow:inset 0 0 0 1px rgba(30,60,80,.16);font-weight:600}
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button:hover{box-shadow:inset 0 0 0 1px rgba(27,23,20,.42)}
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button[aria-pressed=true]{background:#1B1714;color:#FFFFFF;box-shadow:none}
 #bmdock{display:none}
 @media (max-width:1180px){
 html body.tab-energy #bmdock{display:block}
@@ -15899,7 +15903,7 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
    <!-- the parts of the body sit under the overlay keys, Front | Back, 29
         November: what to show above the rule, where to look below it.
         Filled by bmRegBar (ui/map.js), only for the Body's own door. -->
-   <div class="lown" id="bmlrail"><div id="bmview" class="bm-ov bm-rail" role="group" aria-label="Views"></div><div class="lown-hd">Overlays</div><div id="bmov" class="bm-ov bm-rail" role="group" aria-label="Overlays"></div><div id="bmregs" class="bm-parts" role="group" aria-label="Parts of the body"></div></div>
+   <div class="lown" id="bmlrail"><div class="lown-hd">Overlays</div><div id="bmov" class="bm-ov bm-rail" role="group" aria-label="Overlays"></div><div id="bmregs" class="bm-parts" role="group" aria-label="Parts of the body"></div></div>
    <div class="lown" id="cnlrail"><div class="lown-hd" id="clhead">Stations</div><div class="cn-pan cl-rail" id="clrail" role="group" aria-label="The climb"></div></div>
    <!-- ENERGETICS OWNS THE LEFT COLUMN TOO, 30 November: its two views as
         buttons in the Body rail's own language (.bm-rail, a ring, a word, a
@@ -52124,14 +52128,15 @@ function srcPlaceTell(text,turns,asked){
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
  var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
  if(!ims.length)return null;
- var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[];
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[], ids=[];
  ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
-  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0)names.push(n);});
+  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
  var w=SRC_SEAT_NOUN[top.band];
  var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
  var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
  SRC_TOLD_LINES[line]=1;
- return {seat:B2K[top.band], w:w, line:line};}
+ /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
+ return {seat:B2K[top.band], w:w, line:line, ids:ids};}
 /* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
 function srcPlaceAgreed(answer){
  var t=String(answer||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();
@@ -68132,7 +68137,7 @@ cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
 cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY},{name:'keep',kind:'job',words:hubAskKeep}]});
 cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',also:true,words:HUB_ARCH}]});
 cqPlug({id:'progress',asks:[{name:'points',kind:'read',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',also:true,words:HUB_DID}]});
-/* ctx is {staged, story, helped, counting, deleting, gone, running}, all booleans. Returns null for anything that is not a request on
+/* ctx is {staged, story, helped, counting, deleting, gone, running, offered}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
    here first; an ask is whatever card fits (engine/cqplug.js). */
@@ -68151,6 +68156,8 @@ function hubIntent(text,ctx){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  if(ctx.staged){
+  /* "Release it?" is answered in its own words too */
+  if(ctx.offered&&/^(?:yes )?(?:release it|let it go)$/.test(t))return {intent:'confirm',arg:''};
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  return cqMatch(t,text,ctx);}
@@ -68341,7 +68348,9 @@ var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PH
 /* an offer is not made again until the person's own next day AND this long
    after the last one, so five to midnight and five past are one evening */
 var THR_GAP_MS=6*36e5;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms}}}.
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms,
+   back, backNo}}}. back is the last release a later day asked about, backNo
+   when they said no to that (thrBack).
    offered is the PERSON'S OWN date the last offer was said, at the moment it
    was said. n is when they said not now to that row, d when they said drop
    it; both are dates and not states, because whether a row is quiet is worked
@@ -68556,6 +68565,26 @@ function thrAccept(pid,ref,now,own,off){
   if(r){r.t=n; r.open=true; delete r.n; delete r.d;}
   thrSpend(s,n,off);
   s.rows.sort(function(a,b){return b.t-a.t;});});}
+/* A FINISHED RELEASE CLOSES ITS THREAD, 24 December (CQ design S3). Not the
+   seven days a not now buys (thrRest): the thing was let go, so it is not
+   offered and is never the answer to "what were we on", even when nothing else
+   is open. Talking about it again opens it (thrRecord). */
+function thrClose(pid,ref,now,own){
+ var hit=false; if(!ref)return {ok:false,err:'Nothing'};
+ var w=thrTouch(pid,{own:own},function(s){var r=thrFind(s,ref); if(r){r.open=false; hit=true;}});
+ return w.ok?{ok:true,row:hit}:w;}
+/* THE LATER DAY'S QUESTION, 24 December (CQ design S4): "Last time you released
+   X. How is it now?" May it be asked of this receipt. Once per receipt, never
+   on the day of the release (o.day and o.today are the person's own dates), not
+   past the thirty days a thread lives, not within a week of a no to it, and it
+   spends the day's one offer, so no thread is offered beside it. Asking is
+   free; thrBacked spends it when the line was heard, and no is a no to it. */
+function thrBack(pid,rc,now,o){
+ o=o||{};
+ if(!pid||!rc||!rc.id||rc.pid!==pid||rc.undone||rc.halted||o.said||!o.day||!o.today||o.day>=o.today)return false;
+ var n=thrMs(now), s=thrState(thrReadAll(),pid);
+ return n-Date.parse(rc.t)<=THR_DAYS*864e5&&s.back!==rc.id&&!thrSpent(s,n,o.off)&&!(s.backNo&&n-s.backNo<THR_NO_DAYS*864e5);}
+function thrBacked(pid,id,now,own,off,no){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.back=id; if(no)s.backNo=n; thrSpend(s,n,off);});}
 /* A YES, A NO AND A DROP IT TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
 var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
@@ -68585,7 +68614,7 @@ function thrWhere(pid,now){
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 
 try{window.__at&&window.__at('engine/threads.js');}catch(e){}
 
@@ -86011,10 +86040,11 @@ function bmDraw(dt){
  var g=BM.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,BM.cv.width,BM.cv.height);g.drawImage(BM.still,0,0);
  var np=bmPanN(), twin=bmTwin();
  BM.seatCol=undefined; bmFocusStep(dt);
- /* side by side: the faint tint on each body is the lowest layer, then the bar and its leaders, so every node and line
-    is drawn over them */
+ /* side by side: the faint tint on each body is the lowest layer, then the bar (its glows, then the meridians, then its
+    leaders), so every node and line is drawn over them */
  if(twin){for(var ti=0;ti<np;ti++){var Pt=bmAct(ti);g.setTransform(1,0,0,1,0,0);g.save();bmClip(g,Pt);bmDrawTint(g,ti);g.restore();}
-  bmDrawBar(g);}
+}
+ if(twin)bmDrawBar(g);
  for(var i=0;i<np;i++){
   var P=bmAct(i), vs=bmPanViews(i), px=1/P.cam.z;
   /* the first panel advances what moves on its own, the springs and the
@@ -86028,7 +86058,7 @@ function bmDraw(dt){
    bmTf(g);g.save();g.clip(G.body[v]);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
    g.drawImage(G.cheat[v],BMXA+bmVX(v),BMYA,BMCOLS*BMU,BMROWS*BMU);g.restore();});
   /* THE GLOW IS THE LOWEST LAYER, owner ruling 22 December: every circle and every line is drawn over it */
-  if(!twin)bmDrawGlow(g);
+  if(!twin){bmDrawGlow(g);bmDrawMers(g);}
   bmTf(g);
   /* regions: the pointed one and the open ones, clipped to him */
   var sel=bmSelAll();
@@ -86052,7 +86082,6 @@ function bmDraw(dt){
   bmDrawFlow(g,vs);
   /* 4. the live layer: limb centres, cables, addresses, names */
   bmDrawNervePaths(g,vs);
-  bmDrawSabs(g,vs,dl,dt);
   g.globalAlpha=1;
   if(twin)bmDrawPoints(g,i);
   /* CHANGED 22 December, owner ruling: "I want to see the nodes more than I want to see the glow." The places are
@@ -86066,6 +86095,9 @@ function bmDraw(dt){
      see its stories (under the discs three of the five patches drew nothing at all, measured 22 December) */
   bmDrawMasks(g,vs,dt);
   if(!bmOne()&&P.cam.z<P.z0*1.3)bmLabels(g,vs);
+  /* CHANGED 24 December, owner ruling, his words: "Saboteur animation should be on top of everything". The lines and
+     their pulses are the last thing painted on a figure, at full alpha, over the nodes, hubs, seats, masks and names */
+  g.globalAlpha=1;bmDrawSabs(g,vs,dl,dt);
   g.restore();}}
 /* both cameras, as one string, for a cache that depends on both */
 function bmCamKey(){var o=[];for(var i=0,n=bmPanN();i<n;i++){var c=BM.pan[i].cam;o.push(c.x.toFixed(3),c.y.toFixed(3),c.z.toFixed(3),BM.pan[i].x0,BM.pan[i].w);}return o.join(',');}
@@ -87148,14 +87180,9 @@ var BMOVTOK='--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;--edge-2
    the keys, their switches and their store are unchanged. */
 /* OWNER APPROVAL 22 December, the glow mock: two groups, the body and what covers it, one row each. Charge is part of
    Nodes. CHANGED 22 December, owner ruling: the Pain row is gone, "I told you to get rid of that pain map". */
-var BMOV=[{k:'body',nm:'The body',ls:['addr','flow','nadi','mer']},{k:'cover',nm:'The cover',ls:['sab','cx','hy','sup','masks']}];
-/* THE VIEWS ROW IS NERVE PATHS ALONE, ruled 21 December (320), his words: "Energy body, Auric field, Toroidal field. Get rid
-   of those in the upper left-hand menu. That's moving to the avatar system... Nerve path is going to be on a button by
-   its very self at the top." The three views the Body never drew are the Avatar's layers now (AV_LAYERS, ui/avatarui.js),
-   so BMOVL holds no key for them; Nerve paths stays a real switch. */
-var BMVIEWS=[{k:'views',nm:'The views',ls:['npath']}];
-/* THE NERVE PATHS, 18 December: "energy body connections", the team's pick on the no blockers ruling. It stood alone
-   under the square of nine so the square held; it starts off. Now the fourth key of the views row (BMVIEWS). */
+var BMOV=[{k:'body',nm:'The body',ls:['addr','npath','flow','nadi','mer']},{k:'cover',nm:'The cover',ls:['sab','cx','hy','sup','masks']}];
+/* NERVE PATHS IS A ROW, directly under Nodes. CHANGED 24 December, owner ruling, his words: "we're just going to make it
+   a button like everything else." It replaces rule 320, which stood it alone at the top. Same key, same switch. */
 var BMOVL={
  addr:{nm:'Nodes',/* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the Body's menu says Nodes where the Field says Addresses */
   ic:FB_BYK.addresses.ic,tip:'Every place that can hold charge. While Flow is off, each glows by how much is in it.'},
@@ -87168,7 +87195,7 @@ var BMOVL={
  nadi:{nm:'Channels',ic:'M12 3v18M12 4.5c5 2.6 5 5 0 7.5s-5 5 0 7.5M12 4.5c-5 2.6-5 5 0 7.5s5 5 0 7.5',
   tip:'The two strands that wind round the flow: ida on your left, pingala on your right. An old yogic map, not anatomy.'},
  mer:{nm:'Meridians',ic:'M6.5 3.5c-1.5 6 1.5 11 0 17M12 3.5v17M17.5 3.5c1.5 6-1.5 11 0 17',
-  tip:'The twelve regular channels of Chinese medicine, on the skin. An old map, not anatomy.'},
+  tip:'The twelve regular channels of Chinese medicine, drawn as 13 lines on each side: one channel runs as two. An old map, not anatomy.'},
  sab:{nm:FB_BYK.saboteurs.nm,ic:FB_BYK.saboteurs.ic,tip:FB_BYK.saboteurs.tip},
  cx:{nm:FB_BYK.complexes.nm,ic:FB_BYK.complexes.ic,
   tip:'Where saboteurs join. Each complex is a mark with a line out to every address it is built on.'},
@@ -87225,16 +87252,13 @@ function bmOvBuild(bar){
       switch on the right. The switch is a span in the key, drawn by the sheet from the key's own aria-pressed. */
    if(host.id==='bmov'){b.classList.add('bm-ovrow');b.insertAdjacentHTML('beforeend','<span class="bm-sw" aria-hidden="true"></span>');}
    if(L.soon){
-    /* a view the Body does not draw yet: a key that says so and does nothing, never pressed (see BMVIEWS) */
+    /* a view the Body does not draw yet: a key that says so and does nothing, never pressed */
     b.setAttribute('data-bmsoon',k);b.setAttribute('aria-disabled','true');b.classList.add('soon');
    }else{
     b.setAttribute('data-bmov',k);b.onclick=function(){bmOvToggle(k);};}
    c.appendChild(b);});
   host.appendChild(c);});};
- mk(bar,BMOV);
- /* the views row has its own host in the rail, above the Overlays head; where a page has none (the Masks door's
-    figure draws no rail) it is simply not built */
- var vw=document.getElementById('bmview'); if(vw&&!vw.firstChild)mk(vw,BMVIEWS);}
+ mk(bar,BMOV);}
 /* one press, one switch. Off, a pattern held from that switch is put down,
    the Field's fbUnpin: it would stay lit under a switch that says it is off. */
 function bmOvToggle(k){
@@ -87253,7 +87277,6 @@ function bmOvPaint(r){
  /* the rail takes the theme's ground and not the well's, so the glass inks
     are read off the column it now sits in, bmGround's reading */
  var lp=document.getElementById('lpanel'), lt=!!(lp&&bmGround(lp)); bar.classList.toggle('fb-lt',lt);
- var vw=document.getElementById('bmview'); if(vw)vw.classList.toggle('fb-lt',lt);
  /* the parts under the keys wear the keys' inks, so their pill is the keys' pill */
  var rg=document.getElementById('bmregs'); if(rg)rg.classList.toggle('fb-lt',lt);
  var V=bmOvVals(r);
@@ -87688,8 +87711,8 @@ function bmDrawTint(g,v){
  g.restore();bmTf(g);}
 /* a leader's draw-on, Root to Crown, once on entering: 40 ms apart, each over --m-open, ease out */
 function bmDrawOn(n){if(bmCalm())return 1;var t=clamp(((BM.ent||0)-n*.04)/.28,0,1);return 1-Math.pow(1-t,3);}
-/* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". The band fd8d99f92 had down the
-   middle of the well, as it measured there: 8 px of white at 11 percent, 25 px clear of the head and foot of the well.
+/* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". Down the middle of the well,
+   25 px clear of its head and foot; since the Body clean-up a pin line (bmDrawBar).
    And the seven are pills on it again, each with its load: "we need to see the percent load" */
 /* one line in each: disc, name, load, all on the pill's centre line, the disc and the load the same 7 px in from its ends */
 var BMPILLR=13, BMPILLH=40, BMPILLMR=6, BMPILLMX=29, BMPILLMY=9.5;
@@ -87704,11 +87727,13 @@ function bmPill(g,x,y,w){var h=BMPILLH/2;g.beginPath();g.arc(x+h,y,h,Math.PI/2,M
 function bmDrawBar(g){
  var d=BM.dpr, cx=BM.W/2;
  var page=function(){g.setTransform(d,0,0,d,0,0);};
- page();g.fillStyle='rgba(255,255,255,.11)';g.fillRect(cx-4,25,8,BM.H-50);
- if(!BM.r||BM.r.unread)return;
+ /* CHANGED 24 December, owner ruling, his words: "make that more of a pin line and more opaque, more solid". One device
+    pixel, on the device grid, so it never blurs across two */
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,.52)';g.fillRect(Math.round(cx*d),Math.round(25*d),1,Math.round((BM.H-50)*d));
+ if(!BM.r||BM.r.unread){bmDrawMers(g);return;}
  /* a figure opened into a region puts the pills down, as it always has; the divider stays */
- if(bmAimZoomed()){BM.pills={};return;}
- var L=bmSeatCol(); if(!L)return;
+ if(bmAimZoomed()){BM.pills={};bmDrawMers(g);return;}
+ var L=bmSeatCol(); if(!L){bmDrawMers(g);return;}
  var Y=bmSeatYs(), z=BMPILLR/BMSEATR, px=1/z, hz=bmFitCam(0).z*.72, half=bmBarW()/2, flow=!!BM.ov.on.flow;
  var w=bmPillW(), x0=cx-w/2, dx=x0+BMPILLH/2;
  var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*dx,d*Y[m.k].at);};
@@ -87717,6 +87742,8 @@ function bmDrawBar(g){
  if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
   seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
  g.globalAlpha=1;
+ /* the meridians: over the glow, which stays the lowest layer (22 December), and under every line and mark */
+ bmDrawMers(g);
  L.forEach(function(m,i){
   var q=Y[m.k], on=bmDrawOn(L.length-1-i), c=bmMix(bmSeatC(m.b),[255,255,255],.18), own=BM.focK===m.k?BM.focA||0:0;
   var a=(.44+.54*own)*bmDim(m.k);
@@ -87766,12 +87793,11 @@ function bmDrawSpine(g,L,ox,px){
  L.forEach(function(m){G.addColorStop(clamp((bot-m.y)/(bot-top),0,1),bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.3),.9));});
  g.save();g.lineCap='round';g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=G;g.lineWidth=1.8*px;g.stroke();
  g.restore();}
-/* the lines under the nodes: the meridians, the channel up the spine and the nadis */
+/* the lines under the nodes: the channel up the spine and the nadis. The meridians are drawn before these (bmDrawMers) */
 function bmDrawFlow(g,vs){
  if(!BM.bar)return;
  var twin=bmTwin(), v=twin?vs[0]:(BM.face==='back'?1:0), ox=50+bmVX(v), px=1/BM.pa.cam.z;
  bmTf(g);
- if(BM.ov.on.mer)bmDrawMer(g,v);
  var L=BM.r&&!BM.r.unread&&bmSeatCol();
  if(twin){
   /* CHANGED 24 December, owner ruling: the channels are the Back's. The Front keeps the centre line, faint */
@@ -87895,15 +87921,23 @@ function bmSmooth(g,P){
  g.beginPath();g.moveTo(P[0][0],P[0][1]);
  for(var i=0;i<P.length-1;i++){var a=P[Math.max(0,i-1)], b=P[i], c=P[i+1], d=P[Math.min(P.length-1,i+2)], t=1/6;
   g.bezierCurveTo(b[0]+(c[0]-a[0])*t,b[1]+(c[1]-a[1])*t,c[0]-(d[0]-b[0])*t,c[1]-(d[1]-b[1])*t,c[0],c[1]);}}
+/* CHANGED 24 December, owner ruling, his words: the meridian lines "are breaking the silhouette of the body... visually
+   they're messy". A reference map and nothing more: one hairline, clipped to the body outline, no halo and no end dots,
+   drawn before every other layer and quieter than every other line */
 function bmDrawMer(g,v){
  var px=1/BM.pa.cam.z;
- g.lineCap='round';
+ g.save();g.clip(BMG.body[v]);g.lineCap='round';
  bmMerPts(v).forEach(function(m){[0,1].forEach(function(s){
   var P=m.map(function(q){return [(s?100-q[0]:q[0])+bmVX(v),q[1]];});
-  bmSmooth(g,P);g.strokeStyle='rgba(142,190,168,.10)';g.lineWidth=5*px;g.stroke();
-  bmSmooth(g,P);g.strokeStyle='rgba(150,196,175,.72)';g.lineWidth=1.1*px;g.stroke();
-  [P[0],P[P.length-1]].forEach(function(e){g.beginPath();g.arc(e[0],e[1],.36,0,BMTAU);g.fillStyle='#262322';g.fill();
-   g.strokeStyle='rgba(170,212,192,.95)';g.lineWidth=1.1*px;g.stroke();});});});}
+  bmSmooth(g,P);g.strokeStyle='rgba(150,196,175,.3)';g.lineWidth=.9*px;g.stroke();});});
+ g.restore();}
+function bmDrawMers(g){
+ if(!BM.bar||!BM.ov.on.mer)return;
+ var twin=bmTwin();
+ for(var i=0,n=bmPanN();i<n;i++){var P=bmAct(i);
+  g.setTransform(1,0,0,1,0,0);g.save();bmClip(g,P);bmTf(g);g.globalAlpha=bmRest();
+  bmDrawMer(g,twin?bmPanViews(i)[0]:(BM.face==='back'?1:0));
+  g.restore();}}
 
 try{window.__at&&window.__at('ui/bodyseats.js');}catch(e){}
 
@@ -92585,7 +92619,20 @@ function stPlaceTellNow(){
   if(r.w==='me'){if(r.a>=SRC_FROM){turns++; if(pend)asked++;} pend=false;}
   else pend=/\?/.test(r.q||'');});
  var tell=SRC_PASSED?null:srcPlaceTell(ST_TEXT.slice(SRC_FROM),turns,asked);
- return tell?{key:'place|'+tell.seat+'|'+tell.w, q:tell.line, w:'src'}:null;}
+ return tell?{key:'place|'+tell.seat+'|'+tell.w, q:tell.line, w:'src', ids:tell.ids}:null;}
+/* RELEASE IT? 24 December (CQ design S1). A yes to "Does that fit?" went back
+   to talk, so the pattern CQ had just found was named and left. The very next
+   line offers it, once a talk: the row stays in SRC_CHAT whatever is answered,
+   so it is never put twice. The release card says whether it could run at all,
+   and the answer is the hub's (hubOffer, ui/hub.js). */
+function stOfferNow(){
+ var told=stPlaceTold(), at=-1, after=false;
+ if(SRC_PASSED||!told||!told.answer||!srcPlaceAgreed(told.answer))return null;
+ SRC_CHAT.forEach(function(r,i){if(r.w==='src'&&/^offer\|/.test(r.key||'')){at=i; after=false;} else if(r.w==='me')after=true;});
+ if(at>=0)return after?null:SRC_CHAT[at];
+ var i0=SRC_CHAT.indexOf(told.row);
+ if(SRC_CHAT.slice(i0+1).filter(function(r){return r.w==='me';}).length!==1||!hubOfferCan(told.row.ids))return null;
+ return {key:'offer|'+told.seat, q:'Release it?', w:'src', ids:told.row.ids, heard:told.answer};}
 function stPlacedNow(){
  if(srcSafe(ST_TEXT||''))return [];
  var out=srcPlaceMoves(stPlaceAnswers()), told=stPlaceTold();
@@ -93160,6 +93207,8 @@ function srcThrTurn(v){
   var own=typeof avOwn!=='function'||avOwn(), aw=SRC_THR.awaiting, ans=thrAnswer(v);
   if(aw&&aw.read){SRC_THR.awaiting=aw=null;}
   if(aw)aw.read=true;
+  /* a no to "How is it now?" is about the release, and there is no thread to rest */
+  if(aw&&aw.back){if(ans==='no'||ans==='drop')srcThrTold(thrBacked(aw.pid,aw.back,Date.now(),own,srcThrOff(),true)); return;}
   if(ans==='no'&&aw){srcThrTold(thrDecline(aw.pid,Date.now(),own,aw.row,srcThrOff())); SRC_THR.shut=true;}
   else if(ans==='drop'&&(aw||SRC_THR.pin)){
    if(aw)srcThrTold(thrOffered(aw.pid,Date.now(),own,srcThrOff()));
@@ -93187,6 +93236,11 @@ function srcThrOffer(){
   if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
   var said=SRC_CHAT.some(function(r){return r.w==='me';})||!!STV.typed;
   var mic=ST_LISTEN?Math.max(0,performance.now()-ST_LISTEN_T0):1e9;
+  /* what was released comes before what was left open, and is the day's one look
+     back (S4, hubFollow). ctx carries the names, because the receipt is what says
+     them and the person has said nothing yet */
+  var f=cqCard('receipts').read.follow({said:said}), fs=f&&'Hey. '+f.say, fc=f&&{kind:'friend',text:f.nm,last:''};
+  if(f&&srcLineOk(fs,fc)){SRC_THR.pending={pid:CURP.id,back:f.id,nm:f.nm,say:fs,ctx:fc}; return SRC_THR.pending;}
   var o=thrOffer(CURP.id,Date.now(),{said:said,micMs:mic,off:srcThrOff()});
   if(!o)return null;
   var say='Hey. '+o.line;
@@ -94243,7 +94297,8 @@ function srcPaint(){
     defect this gate exists for, and with Talk on speak a reply to each.
     Typed words there become a turn when the next spoken one lands, which
     syncs first (srcTurnCommit), or at Commit. */
- if(STV.chat&&turn.move!=='safe'){cur=(turn.move==='ask'&&stPlaceTellNow())||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+ if(STV.chat&&turn.move!=='safe'){cur=(turn.move==='ask'&&stPlaceTellNow())||stOfferNow()||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+  if(fresh&&/^offer\|/.test(cur.key||''))hubOffer(cur);
   // All consumers must read the accepted row, not the discarded fallback.
   if(!fresh&&SRC_CHAT.length&&(SRC_CHAT[SRC_CHAT.length-1].mRecovery||SRC_CHAT[SRC_CHAT.length-1].mStartup))cur=SRC_CHAT[SRC_CHAT.length-1];
   srcVoiceReconcilePeer();
@@ -94282,7 +94337,7 @@ function srcPaint(){
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
-  var toModel=fresh&&!/^place\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  var toModel=fresh&&!/^(?:place|offer)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
@@ -95730,7 +95785,13 @@ function srcModelTopic(cur,plan,text,turn,who){
  if(SRC_THR.awaiting){
   var aw=SRC_THR.awaiting, ans=typeof thrAnswer==='function'?thrAnswer(t):''; if(!aw.read)srcThrTurn(t); SRC_THR.awaiting=null;
   try{
-   if(ans==='yes'){srcThrTold(thrAccept(aw.pid,aw.row,Date.now(),true,srcThrOff())); SRC_THR.active=aw.row.p;
+   /* the answer to "How is it now?": a short one is about the release, a long
+      one is a story of its own, and neither is a yes to a thread. A no was kept
+      as the turn landed (srcThrTurn) */
+   if(aw.back){
+    if(ans==='no'||ans==='drop'){cur.hintTopic=''; return '';}
+    if(t.split(/\s+/).length<=6){cur.hintTopic=srcModelStrip(aw.nm,who).text; return cur.hintTopic;}}
+   else if(ans==='yes'){srcThrTold(thrAccept(aw.pid,aw.row,Date.now(),true,srcThrOff())); SRC_THR.active=aw.row.p;
     /* a thread taken up again is the pinned one, so what follows joins it and not a new row */
     SRC_THR.pin={id:aw.row.id||thrId(Date.now()),p:aw.row.p,t:Date.now()}; SRC_THR.first=null;
     cur.hintTopic=srcModelStrip(aw.row.p,who).text; return cur.hintTopic;}
@@ -100378,13 +100439,14 @@ function stSrcSpeak(line,o){
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
  var thrLine=(line==null&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
- if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
+ if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR.pending.ctx||SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
   o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false,'held'); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice
     running */
  var offerSaid=(line==null&&!stSafe()&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
+ var offerRow=SRC_THR.pending;
  var opener=(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||offerSaid));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
@@ -100393,7 +100455,7 @@ function stSrcSpeak(line,o){
   var f0=fin;fin=function(played,why){
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
    /* the offer is spent when it was heard, never when it was only drawn */
-   if(played&&offerSaid){try{srcThrTold(thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
+   if(played&&offerSaid){try{srcThrTold(offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
    f0(played,why);
   };
   o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});
@@ -118516,13 +118578,17 @@ function qrSettleRun(runId,plan,dose,obs,profile){
     meter.qr.runs above is the spend's own receipt and stays what qrSettle
     checks a retry against; this is the history's, written only after the
     save landed and keyed on the same run id, so a retry that reaches here
-    writes nothing twice. Said when it fails, because the release did land. */
+    writes nothing twice. Said when it fails, because the release did land.
+    entry is the time of the story it came from, 24 December (CQ design S2),
+    set when the start was said (hubStarted, ui/hub.js) and null for any other.
+    halted said false for a run the person ended early, so CQ read a stopped
+    release back as a finished one. */
  var rq=function(v){return (typeof v==='number'&&isFinite(v))?v:null;};
  var said2=qrSaidSplit(plan,dose,obs.acknowledged);
  var rc=(typeof rcptWrite==='function')?rcptWrite(CURP,{id:runId, pid:CURP.id, t:new Date().toISOString(),
   origin:'quick', addr:queue.map(function(n){return n.i;}), lines:st.keys.length,
-  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:false,
-  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:null}):null;
+  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:obs.phase!=='complete',
+  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:RUN.storyT||null}):null;
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
  /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
@@ -118873,13 +118939,15 @@ function qpgGenerate(){
  qpgRun(box.value,(QPG.marks&&box.value===QPG.marksText)?QPG.marks:null,box);}
 /* THE PRESS, for any words: the box's own Generate, and the Journal's (j3Generate), which hands the bold words
    and the marks it read. box is the page's text box when there is one. */
-function qpgRun(raw,mkUse,box,total){
+/* pick, when CQ has already named the patterns (ui/hub.js): those addresses and
+   not another reading of the words */
+function qpgRun(raw,mkUse,box,total,pick){
  var tot=total||QPG.total;
  var t=qrPlain(raw,1200);
  if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
- var ids=qpgIds(t);
+ var ids=pick||qpgIds(t);
  if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'Nothing on this record is open to release yet.','fail'); return;}
  if(typeof sfx==='function')sfx('tap');
  if(typeof showOnly==='function'&&showOnly()){
@@ -121312,6 +121380,7 @@ function hubStaged(a){
  if(a.kind==='aff')return !!CURP&&CURP.id===a.pid&&!showOnly();
  /* and the item CQ named must still be there; a safety sentence ends it */
  if(a.kind==='del')return !!CURP&&CURP.id===a.pid&&!showOnly()&&hubDelAt(a.o)>=0&&!(typeof stSafe==='function'&&stSafe());
+ if(a.kind==='offer')return !!CURP&&CURP.id===a.pid&&!showOnly()&&!(typeof stSafe==='function'&&stSafe());
  if(a.kind==='count'||a.kind==='changed'||a.kind==='which')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
@@ -121336,25 +121405,30 @@ function hubStoryText(hint){
  var rx=new RegExp('\\b(?:'+words.map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('|')+')\\b','i');
  for(var i=0;i<rows.length;i++){
   var t=String(rows[i]||''); if(!t||!rx.test(t))continue;
-  if(qrFoundFromText(t).length)return t;}
+  /* on one line, because a talk of two turns holds a line break and qrPlain refuses one */
+  if(qrFoundFromText(t.replace(/\s+/g,' ').trim().slice(0,1200)).length)return t;}
  return qrFoundFromText(hint).length?hint:'';}
 /* THE QUICK RELEASE IS THE FIRST FLOW: what, how many lines, Start?, the run,
    the rest, what changed. Nothing opens before the number is known. */
 var HUB_SIZES='25, 50 or 100';
-function hubQuick(hint,audio,n){
+function hubQuick(hint,audio,n,pick){
  if(typeof QUICK_RELEASE_ENABLED!=='undefined'&&!QUICK_RELEASE_ENABLED)return 'Quick release is not available yet.';
  /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
     person has said yes to something that could not run */
  if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has changed.';
- var text=hint?hubStoryText(hint):'release';
+ var text=pick?ST_TEXT:hint?hubStoryText(hint):'release';
  if(!text)return 'Which story?';
+ /* the story these words are, before they are cut to what the release reads: a
+    talk of more than one turn holds line breaks, which qrPlain refuses, and a
+    refused text was read as no pattern named and took the heaviest instead */
+ var tie=hubTie(text,hint); text=text.replace(/\s+/g,' ').trim().slice(0,1200).trim();
  if(showOnly()){qpgRun(text,null,null); return 'This is a worked example. I can show you the screen, but nothing runs.';}
  var b=meterBudget(CURP);
  if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
- var ids=qpgIds(qrPlain(text,1200));
+ var ids=pick||qpgIds(qrPlain(text,1200));
  if(!ids.length)return Object.keys(relDayRead()).length?'Everything on your record was released today. Nothing has started.':'Nothing on your record is open to release yet.';
- var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio};
- var who=(hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+hubNames(ids);
+ var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
+ var who=(hint||pick?'':'You named nothing, so I took your heaviest. ')+'That\'s '+hubNames(ids);
  if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubStage(a,n,who);
  HUB.armed=a;
  if(n!==undefined)return who+'. I can run '+HUB_SIZES+' lines. Which one?';
@@ -121362,12 +121436,29 @@ function hubQuick(hint,audio,n){
 function hubStage(a,n,who){
  /* a ready screen already up is closed first, so the new size is the one on it */
  if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
- qpgRun(a.text,null,null,n);
+ qpgRun(a.text,null,null,n,a.ids);
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'That did not open. Nothing has changed.';
- HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,audio:a.audio};
- var line=(who||'That\'s '+hubNames(q.ids))+', up to '+n+' lines.';
+ HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,audio:a.audio,story:a.story,thr:a.thr};
+ var line=(who||'That\'s '+hubNames(q.ids))+', up to '+n+' lines.'+(a.story&&a.story.open?' I\'ll keep your story first.':'');
  return a.audio?'I\'ll read, you repeat. '+line+' Your own words stay on the screen. Start?':line+' Start?';}
+/* WHAT A RELEASE CAME FROM, 24 December (CQ design D5): the open talk, or the
+   saved entry its words were found in, and the open thread it is on. Nothing
+   when the words are neither, so a receipt never points at a story by guess. */
+function hubTie(text,hint){
+ var open=!!text&&text===ST_TEXT, es=(CURP.story&&CURP.story.entries)||[], w=hubWords(hint), e=null, thr='';
+ if(!open)es.forEach(function(x){if(x&&x.text===text)e=x;});
+ if(open&&SRC_THR.pin)thr={id:SRC_THR.pin.id,p:SRC_THR.pin.p};
+ else if(w.length)thrLive(CURP.id,Date.now()).forEach(function(r){
+  var has=hubWords(r.p); if(!thr&&w.every(function(x){return has.indexOf(x)>=0;}))thr={id:r.id,p:r.p};});
+ return {story:open?{open:true}:e?{t:e.t}:null, thr:thr};}
+/* RELEASE IT? (S1). Offered only when the yes could run, and answered as every
+   other question here is. A yes goes into the quick release at its own first
+   question, with the patterns CQ named and no others. */
+function hubOfferCan(ids){
+ var b=CURP&&!showOnly()&&QUICK_RELEASE_ENABLED&&meterBudget(CURP);
+ return !!(b&&b.allow&&b.left>0&&ids&&ids.length&&!(typeof RUN!=='undefined'&&RUN.open));}
+function hubOffer(row){HUB.armed={at:Date.now(),kind:'offer',pid:CURP.id,ids:row.ids,heard:row.heard}; hubCardPaint();}
 /* a number said while "How many lines?" or "Start?" is waiting */
 function hubCount(n,a){
  if(!a)return '';
@@ -121386,6 +121477,8 @@ function hubRunEnd(o){
  var job=rc?'I ran a quick release of '+hubNames(rc.addr,'led by')+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
+ /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
+ if(rc&&run.thr&&o.ph==='complete')thrClose(run.pid,run.thr,Date.now(),!showOnly());
  if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
  hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
@@ -121414,27 +121507,36 @@ function hubHeardChanged(v,a){
  var other=hubIntent(v,{running:true});
  if((other&&other.intent!=='changed')||hubNorm(v).split(' ').length>HUB_MAX_WORDS)return false;
  hubSay(hubWhatChanged(v,a)); hubCardPaint(); return true;}
-function hubBegin(){
+function hubBegin(a){
  if(showOnly())return 'This is a worked example, so nothing runs.';
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'Nothing is waiting to start.';
- return hubStarted();}
-function hubStarted(){
- if(!relNavClick('relqrgo'))return 'Begin is not ready. Nothing has started.';
- HUB.run={id:RUN.id,pid:CURP.id}; return 'Starting.';}
+ return hubStarted(a);}
+/* THE STORY IS KEPT BEFORE THE RUN, 24 December (CQ design S2), through the
+   Story's own commit, so there is an entry for the receipt to name. The question
+   said so. A save the browser refuses starts nothing. The press picks the run
+   again and clears its story (relPick), so the time goes on after it. */
+function hubStarted(a){
+ var st=a&&a.story, kept=false;
+ if(st&&st.open){
+  var r=stCommit(); if(!(r&&r.ok&&r.saved))return 'Your story didn\'t save, so nothing has started. Your words are still here.';
+  a.story=st={t:r.t}; kept=true;}
+ if(!relNavClick('relqrgo'))return (kept?'Your story is saved. ':'')+'Begin is not ready. Nothing has started.';
+ RUN.storyT=st?st.t:null; if(st&&STV.lastT===st.t)STV.lastOpen=false;
+ HUB.run={id:RUN.id,pid:CURP.id,thr:a&&a.thr||''}; return kept?'Your story is saved. Starting.':'Starting.';}
 /* THE AUDIOBOOK'S YES. Voice is a preference the person's own button writes
    (relAudioSet), so it is turned on here and only here, on the yes, and the
    release is then started by the same press every other yes uses. The mode is
    decided at that press and never after (qrGo), so a voice that did not come
    on is a refusal and not a silent text run. */
-function hubBeginAudio(){
+function hubBeginAudio(a){
  if(showOnly())return 'This is a worked example, so nothing runs.';
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'Nothing is waiting to start.';
  if(!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has started.';
  if(typeof relVoiceWanted==='function'&&!relVoiceWanted())relAudioSet('voice',true);
  if(!(typeof relVoiceOn==='function'&&relVoiceOn()))return 'Voice is down, so I can not read it aloud. Nothing has started.';
- return hubStarted();}
+ return hubStarted(a);}
 function hubAvatar(){
  var q=typeof avQueueAll==='function'?avQueueAll():[];
  if(!q.length)return 'The avatar has nothing queued to release yet.';
@@ -121539,6 +121641,21 @@ function hubWhen(iso,now){
    ran (engine/capture.js), so it is read and nothing is written. An undone
    receipt is left out by rcptOf. The words of the story are never in a
    receipt and are never said. */
+/* HOW IS IT NOW, 24 December (CQ design S4), for a later day's hello and never
+   for an ask. traceReturnCheck was built for this and no caller handed it a
+   receipt. This profile's newest finished release, and of its patterns the one
+   the person's own words have gone back to since, when there is one. No place in
+   the body is said. A release that came out of a loss is not brought up cold. */
+function hubFollow(o){
+ if(showOnly()||(typeof stSafe==='function'&&stSafe()))return null;
+ var now=Date.now(), rc=rcptOf(CURP.id,false).filter(function(r){return r&&r.t&&!r.undone&&!r.halted;}).sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t);})[0];
+ if(!rc||!thrBack(CURP.id,rc,now,{said:o&&o.said,day:relDayStamp(rc.t),today:relDayStamp(),off:srcThrOff()}))return null;
+ var e=rc.entry&&((CURP.story&&CURP.story.entries)||[]).filter(function(x){return x&&x.t===rc.entry;})[0];
+ if(e&&(srcSafe(e.text)||srcAngleLoss(e.text,parseStory(e.text).hits)))return null;
+ var back=traceReturnCheck(CURP,[rc],new Date(now).toISOString()), again=back.filter(function(x){return x.state==='came_back';});
+ var ids=(again.length?again:back).map(function(x){return x.addr;}); if(!ids.length)return null;
+ var nm=hubNames(ids.length>3?ids.slice(0,1):ids);
+ return {id:rc.id,nm:nm,say:'Last time you released '+nm+'. How is it now?'};}
 function hubReleases(){
  /* the facts are the person's own newest release and are read on a worked
     example too, because the notes are (srcPersonBriefNow); only the line
@@ -121719,7 +121836,7 @@ function hubTake(v){
   if(pk){hubSay(pk); hubCardPaint(); return true;}}
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
-  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning()}); if(!it){hubCardPaint(); return false;}
+  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),offered:kind0==='offer'}); if(!it){hubCardPaint(); return false;}
  var line='', kind='reading';
  try{
   if(kind0==='del'&&/^(?:confirm|decline|unclear)$/.test(it.intent)){
@@ -121777,7 +121894,8 @@ function hubBack(){
    words are plugged in by engine/hubintent.js; this is what answers each. */
 cqPlug({id:'release',job:{
  qr:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,false,it.n);},run:hubBegin},
- audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n);},run:hubBeginAudio}}});
+ audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n);},run:hubBeginAudio},
+ offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}}}});
 cqPlug({id:'avatar',read:{avatar:hubAvatar}});
 cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing}});
 cqPlug({id:'stack',read:{archetype:hubArchetype}});
@@ -121785,7 +121903,7 @@ cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
 cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
 cqPlug({id:'ritual',read:{ritual:hubRitual}});
-cqPlug({id:'receipts',read:{releases:hubReleases}});
+cqPlug({id:'receipts',read:{releases:hubReleases,follow:hubFollow}});
 cqPlug({id:'wisdom',read:{know:function(topic){
  var k=hubKnow(topic); return typeof k==='string'?k:{say:'From the wisdom school. '+k.card,kind:'define'};}}});
 cqPlug({id:'affirmation',job:{aff:{preview:hubAffirm,run:hubAffKeep,no:'Okay. Nothing saved.'}}});
@@ -121805,7 +121923,7 @@ function hubTypedBox(){
  var v=String(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  var k=HUB.armed&&HUB.armed.kind;
- if(k!=='which'&&!hubIntent(v,{staged:hubStaged(HUB.armed)&&k!=='del',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning()}))return false;
+ if(k!=='which'&&!hubIntent(v,{staged:hubStaged(HUB.armed)&&k!=='del',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
  if(!hubTry(v))return false;
  var ta=document.getElementById('sttext');
  if(ta){ta.value=''; if(typeof ta.oninput==='function')ta.oninput();} else ST_TEXT='';
@@ -154773,5 +154891,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012044522"></div>
+<div id="eof" hidden data-len="012054251"></div>
 </body></html>

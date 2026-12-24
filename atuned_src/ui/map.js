@@ -2686,10 +2686,11 @@ function bmDraw(dt){
  var g=BM.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,BM.cv.width,BM.cv.height);g.drawImage(BM.still,0,0);
  var np=bmPanN(), twin=bmTwin();
  BM.seatCol=undefined; bmFocusStep(dt);
- /* side by side: the faint tint on each body is the lowest layer, then the bar and its leaders, so every node and line
-    is drawn over them */
+ /* side by side: the faint tint on each body is the lowest layer, then the bar (its glows, then the meridians, then its
+    leaders), so every node and line is drawn over them */
  if(twin){for(var ti=0;ti<np;ti++){var Pt=bmAct(ti);g.setTransform(1,0,0,1,0,0);g.save();bmClip(g,Pt);bmDrawTint(g,ti);g.restore();}
-  bmDrawBar(g);}
+}
+ if(twin)bmDrawBar(g);
  for(var i=0;i<np;i++){
   var P=bmAct(i), vs=bmPanViews(i), px=1/P.cam.z;
   /* the first panel advances what moves on its own, the springs and the
@@ -2703,7 +2704,7 @@ function bmDraw(dt){
    bmTf(g);g.save();g.clip(G.body[v]);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
    g.drawImage(G.cheat[v],BMXA+bmVX(v),BMYA,BMCOLS*BMU,BMROWS*BMU);g.restore();});
   /* THE GLOW IS THE LOWEST LAYER, owner ruling 22 December: every circle and every line is drawn over it */
-  if(!twin)bmDrawGlow(g);
+  if(!twin){bmDrawGlow(g);bmDrawMers(g);}
   bmTf(g);
   /* regions: the pointed one and the open ones, clipped to him */
   var sel=bmSelAll();
@@ -2727,7 +2728,6 @@ function bmDraw(dt){
   bmDrawFlow(g,vs);
   /* 4. the live layer: limb centres, cables, addresses, names */
   bmDrawNervePaths(g,vs);
-  bmDrawSabs(g,vs,dl,dt);
   g.globalAlpha=1;
   if(twin)bmDrawPoints(g,i);
   /* CHANGED 22 December, owner ruling: "I want to see the nodes more than I want to see the glow." The places are
@@ -2741,6 +2741,9 @@ function bmDraw(dt){
      see its stories (under the discs three of the five patches drew nothing at all, measured 22 December) */
   bmDrawMasks(g,vs,dt);
   if(!bmOne()&&P.cam.z<P.z0*1.3)bmLabels(g,vs);
+  /* CHANGED 24 December, owner ruling, his words: "Saboteur animation should be on top of everything". The lines and
+     their pulses are the last thing painted on a figure, at full alpha, over the nodes, hubs, seats, masks and names */
+  g.globalAlpha=1;bmDrawSabs(g,vs,dl,dt);
   g.restore();}}
 /* both cameras, as one string, for a cache that depends on both */
 function bmCamKey(){var o=[];for(var i=0,n=bmPanN();i<n;i++){var c=BM.pan[i].cam;o.push(c.x.toFixed(3),c.y.toFixed(3),c.z.toFixed(3),BM.pan[i].x0,BM.pan[i].w);}return o.join(',');}
@@ -3823,14 +3826,9 @@ var BMOVTOK='--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;--edge-2
    the keys, their switches and their store are unchanged. */
 /* OWNER APPROVAL 22 December, the glow mock: two groups, the body and what covers it, one row each. Charge is part of
    Nodes. CHANGED 22 December, owner ruling: the Pain row is gone, "I told you to get rid of that pain map". */
-var BMOV=[{k:'body',nm:'The body',ls:['addr','flow','nadi','mer']},{k:'cover',nm:'The cover',ls:['sab','cx','hy','sup','masks']}];
-/* THE VIEWS ROW IS NERVE PATHS ALONE, ruled 21 December (320), his words: "Energy body, Auric field, Toroidal field. Get rid
-   of those in the upper left-hand menu. That's moving to the avatar system... Nerve path is going to be on a button by
-   its very self at the top." The three views the Body never drew are the Avatar's layers now (AV_LAYERS, ui/avatarui.js),
-   so BMOVL holds no key for them; Nerve paths stays a real switch. */
-var BMVIEWS=[{k:'views',nm:'The views',ls:['npath']}];
-/* THE NERVE PATHS, 18 December: "energy body connections", the team's pick on the no blockers ruling. It stood alone
-   under the square of nine so the square held; it starts off. Now the fourth key of the views row (BMVIEWS). */
+var BMOV=[{k:'body',nm:'The body',ls:['addr','npath','flow','nadi','mer']},{k:'cover',nm:'The cover',ls:['sab','cx','hy','sup','masks']}];
+/* NERVE PATHS IS A ROW, directly under Nodes. CHANGED 24 December, owner ruling, his words: "we're just going to make it
+   a button like everything else." It replaces rule 320, which stood it alone at the top. Same key, same switch. */
 var BMOVL={
  addr:{nm:'Nodes',/* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the Body's menu says Nodes where the Field says Addresses */
   ic:FB_BYK.addresses.ic,tip:'Every place that can hold charge. While Flow is off, each glows by how much is in it.'},
@@ -3843,7 +3841,7 @@ var BMOVL={
  nadi:{nm:'Channels',ic:'M12 3v18M12 4.5c5 2.6 5 5 0 7.5s-5 5 0 7.5M12 4.5c-5 2.6-5 5 0 7.5s5 5 0 7.5',
   tip:'The two strands that wind round the flow: ida on your left, pingala on your right. An old yogic map, not anatomy.'},
  mer:{nm:'Meridians',ic:'M6.5 3.5c-1.5 6 1.5 11 0 17M12 3.5v17M17.5 3.5c1.5 6-1.5 11 0 17',
-  tip:'The twelve regular channels of Chinese medicine, on the skin. An old map, not anatomy.'},
+  tip:'The twelve regular channels of Chinese medicine, drawn as 13 lines on each side: one channel runs as two. An old map, not anatomy.'},
  sab:{nm:FB_BYK.saboteurs.nm,ic:FB_BYK.saboteurs.ic,tip:FB_BYK.saboteurs.tip},
  cx:{nm:FB_BYK.complexes.nm,ic:FB_BYK.complexes.ic,
   tip:'Where saboteurs join. Each complex is a mark with a line out to every address it is built on.'},
@@ -3900,16 +3898,13 @@ function bmOvBuild(bar){
       switch on the right. The switch is a span in the key, drawn by the sheet from the key's own aria-pressed. */
    if(host.id==='bmov'){b.classList.add('bm-ovrow');b.insertAdjacentHTML('beforeend','<span class="bm-sw" aria-hidden="true"></span>');}
    if(L.soon){
-    /* a view the Body does not draw yet: a key that says so and does nothing, never pressed (see BMVIEWS) */
+    /* a view the Body does not draw yet: a key that says so and does nothing, never pressed */
     b.setAttribute('data-bmsoon',k);b.setAttribute('aria-disabled','true');b.classList.add('soon');
    }else{
     b.setAttribute('data-bmov',k);b.onclick=function(){bmOvToggle(k);};}
    c.appendChild(b);});
   host.appendChild(c);});};
- mk(bar,BMOV);
- /* the views row has its own host in the rail, above the Overlays head; where a page has none (the Masks door's
-    figure draws no rail) it is simply not built */
- var vw=document.getElementById('bmview'); if(vw&&!vw.firstChild)mk(vw,BMVIEWS);}
+ mk(bar,BMOV);}
 /* one press, one switch. Off, a pattern held from that switch is put down,
    the Field's fbUnpin: it would stay lit under a switch that says it is off. */
 function bmOvToggle(k){
@@ -3928,7 +3923,6 @@ function bmOvPaint(r){
  /* the rail takes the theme's ground and not the well's, so the glass inks
     are read off the column it now sits in, bmGround's reading */
  var lp=document.getElementById('lpanel'), lt=!!(lp&&bmGround(lp)); bar.classList.toggle('fb-lt',lt);
- var vw=document.getElementById('bmview'); if(vw)vw.classList.toggle('fb-lt',lt);
  /* the parts under the keys wear the keys' inks, so their pill is the keys' pill */
  var rg=document.getElementById('bmregs'); if(rg)rg.classList.toggle('fb-lt',lt);
  var V=bmOvVals(r);

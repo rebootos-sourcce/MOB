@@ -117,8 +117,8 @@ function bmDrawTint(g,v){
  g.restore();bmTf(g);}
 /* a leader's draw-on, Root to Crown, once on entering: 40 ms apart, each over --m-open, ease out */
 function bmDrawOn(n){if(bmCalm())return 1;var t=clamp(((BM.ent||0)-n*.04)/.28,0,1);return 1-Math.pow(1-t,3);}
-/* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". The band fd8d99f92 had down the
-   middle of the well, as it measured there: 8 px of white at 11 percent, 25 px clear of the head and foot of the well.
+/* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". Down the middle of the well,
+   25 px clear of its head and foot; since the Body clean-up a pin line (bmDrawBar).
    And the seven are pills on it again, each with its load: "we need to see the percent load" */
 /* one line in each: disc, name, load, all on the pill's centre line, the disc and the load the same 7 px in from its ends */
 var BMPILLR=13, BMPILLH=40, BMPILLMR=6, BMPILLMX=29, BMPILLMY=9.5;
@@ -133,11 +133,13 @@ function bmPill(g,x,y,w){var h=BMPILLH/2;g.beginPath();g.arc(x+h,y,h,Math.PI/2,M
 function bmDrawBar(g){
  var d=BM.dpr, cx=BM.W/2;
  var page=function(){g.setTransform(d,0,0,d,0,0);};
- page();g.fillStyle='rgba(255,255,255,.11)';g.fillRect(cx-4,25,8,BM.H-50);
- if(!BM.r||BM.r.unread)return;
+ /* CHANGED 24 December, owner ruling, his words: "make that more of a pin line and more opaque, more solid". One device
+    pixel, on the device grid, so it never blurs across two */
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,.52)';g.fillRect(Math.round(cx*d),Math.round(25*d),1,Math.round((BM.H-50)*d));
+ if(!BM.r||BM.r.unread){bmDrawMers(g);return;}
  /* a figure opened into a region puts the pills down, as it always has; the divider stays */
- if(bmAimZoomed()){BM.pills={};return;}
- var L=bmSeatCol(); if(!L)return;
+ if(bmAimZoomed()){BM.pills={};bmDrawMers(g);return;}
+ var L=bmSeatCol(); if(!L){bmDrawMers(g);return;}
  var Y=bmSeatYs(), z=BMPILLR/BMSEATR, px=1/z, hz=bmFitCam(0).z*.72, half=bmBarW()/2, flow=!!BM.ov.on.flow;
  var w=bmPillW(), x0=cx-w/2, dx=x0+BMPILLH/2;
  var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*dx,d*Y[m.k].at);};
@@ -146,6 +148,8 @@ function bmDrawBar(g){
  if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
   seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
  g.globalAlpha=1;
+ /* the meridians: over the glow, which stays the lowest layer (22 December), and under every line and mark */
+ bmDrawMers(g);
  L.forEach(function(m,i){
   var q=Y[m.k], on=bmDrawOn(L.length-1-i), c=bmMix(bmSeatC(m.b),[255,255,255],.18), own=BM.focK===m.k?BM.focA||0:0;
   var a=(.44+.54*own)*bmDim(m.k);
@@ -195,12 +199,11 @@ function bmDrawSpine(g,L,ox,px){
  L.forEach(function(m){G.addColorStop(clamp((bot-m.y)/(bot-top),0,1),bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.3),.9));});
  g.save();g.lineCap='round';g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=G;g.lineWidth=1.8*px;g.stroke();
  g.restore();}
-/* the lines under the nodes: the meridians, the channel up the spine and the nadis */
+/* the lines under the nodes: the channel up the spine and the nadis. The meridians are drawn before these (bmDrawMers) */
 function bmDrawFlow(g,vs){
  if(!BM.bar)return;
  var twin=bmTwin(), v=twin?vs[0]:(BM.face==='back'?1:0), ox=50+bmVX(v), px=1/BM.pa.cam.z;
  bmTf(g);
- if(BM.ov.on.mer)bmDrawMer(g,v);
  var L=BM.r&&!BM.r.unread&&bmSeatCol();
  if(twin){
   /* CHANGED 24 December, owner ruling: the channels are the Back's. The Front keeps the centre line, faint */
@@ -324,12 +327,20 @@ function bmSmooth(g,P){
  g.beginPath();g.moveTo(P[0][0],P[0][1]);
  for(var i=0;i<P.length-1;i++){var a=P[Math.max(0,i-1)], b=P[i], c=P[i+1], d=P[Math.min(P.length-1,i+2)], t=1/6;
   g.bezierCurveTo(b[0]+(c[0]-a[0])*t,b[1]+(c[1]-a[1])*t,c[0]-(d[0]-b[0])*t,c[1]-(d[1]-b[1])*t,c[0],c[1]);}}
+/* CHANGED 24 December, owner ruling, his words: the meridian lines "are breaking the silhouette of the body... visually
+   they're messy". A reference map and nothing more: one hairline, clipped to the body outline, no halo and no end dots,
+   drawn before every other layer and quieter than every other line */
 function bmDrawMer(g,v){
  var px=1/BM.pa.cam.z;
- g.lineCap='round';
+ g.save();g.clip(BMG.body[v]);g.lineCap='round';
  bmMerPts(v).forEach(function(m){[0,1].forEach(function(s){
   var P=m.map(function(q){return [(s?100-q[0]:q[0])+bmVX(v),q[1]];});
-  bmSmooth(g,P);g.strokeStyle='rgba(142,190,168,.10)';g.lineWidth=5*px;g.stroke();
-  bmSmooth(g,P);g.strokeStyle='rgba(150,196,175,.72)';g.lineWidth=1.1*px;g.stroke();
-  [P[0],P[P.length-1]].forEach(function(e){g.beginPath();g.arc(e[0],e[1],.36,0,BMTAU);g.fillStyle='#262322';g.fill();
-   g.strokeStyle='rgba(170,212,192,.95)';g.lineWidth=1.1*px;g.stroke();});});});}
+  bmSmooth(g,P);g.strokeStyle='rgba(150,196,175,.3)';g.lineWidth=.9*px;g.stroke();});});
+ g.restore();}
+function bmDrawMers(g){
+ if(!BM.bar||!BM.ov.on.mer)return;
+ var twin=bmTwin();
+ for(var i=0,n=bmPanN();i<n;i++){var P=bmAct(i);
+  g.setTransform(1,0,0,1,0,0);g.save();bmClip(g,P);bmTf(g);g.globalAlpha=bmRest();
+  bmDrawMer(g,twin?bmPanViews(i)[0]:(BM.face==='back'?1:0));
+  g.restore();}}
