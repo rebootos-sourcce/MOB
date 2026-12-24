@@ -14,6 +14,13 @@
             me", "that's just how I am"
      past   what they said and stepped past: "his usual thing", "same as
             always", "you know how it is", "it is what it is"
+            and a feeling they name about themselves: "felt small", "rejected",
+            "hesitating", and the doubt with no name, "don't know if I could
+            talk to her" (24 December, the owner: "You should automatically
+            know that it was a thread to pull on... Any negative impression.").
+            Read by lucNamed and asked by lucLine (engine/srclucid.js), so one
+            feeling has one reader and one voice. It goes first
+            and is filed as hard
      shrug  a shrug beside a person: "whatever", "it's fine", "I'm just tired"
 
    PRECISION BEFORE RECALL. A wrong pluck asks a person about something they
@@ -129,7 +136,7 @@ function pluckTheirs(low,at,end){
   /* "she went quiet and I thought" is caught by last being the I; after
      somebody else's saying, only a fresh I starts the person's own clause */
   if(!/\b(?:and|but|so) (?:then )?i\b/.test(b.slice(last.index+last[0].length)))return false;}
- if(/\b(?:(?:was|been|got|were) told|used to|no longer|stopped|don't think|don't believe|not that|not like|doesn't mean|isn't true|as if|unless|what if)\b/.test(b))return false;
+ if(/\b(?:(?:was|been|got|were) told|used to|no longer|i(?:'ve)? stopped|don't think|don't believe|not that|not like|doesn't mean|isn't true|as if|unless|what if)\b/.test(b))return false;
  if(/\b(?:if|not|isn't|wasn't)\s*(?:that )?$/.test(b))return false;
  if(/\b(?:not any ?more|don't think that now|just kidding|joking|haha|lol)\b/.test(low.slice(end)))return false;
  if(/\b(?:song|lyrics?|novel|character|movie|film)\b/.test(low))return false;
@@ -151,6 +158,17 @@ function pluckHits(low,list,kind){
    out.push({at:at,end:end,form:r[1],kind:kind});}});
  /* the later one, and of two that start together the longer */
  return out.sort(function(a,b){return b.at-a.at||b.end-a.end;});}
+/* THE FEELING THEY NAMED, as a hit, or null. Only the words of LUC_HURT and a
+   doubt about facing somebody: "I'm anxious" is answered by CQ on the turn it
+   is said (lucLine) and needs no pluck, and "I don't know if I can park there"
+   is about parking. A line that already holds a fixed fact is that one. */
+var PLUCK_FACE=/\b(?:talk|speak|say|tell|ask|face|see|call|ring|text|meet|trust|forgive|go through|do (?:it|this|that)|walk in|walk up)\b/;
+function pluckFelt(raw,low){
+ var n=typeof lucNamed==='function'?lucNamed(raw):null; if(!n||(n.x?n.x.f<LUC_HURTN:!PLUCK_FACE.test(n.q)))return null;
+ var q=n.x&&!/^fe/.test(n.q)?n.w:n.q, at=low.lastIndexOf(q), end=at+q.length;
+ if(!n.x)q=q.replace(/^i(?:'m)? (?:(?:just|really|honestly|still) )*/,''), at=low.lastIndexOf(q), end=at+q.length;
+ if(at<0||q.length>THR_PHRASE||q.split(' ').length>PLUCK_WORDS)return null;
+ return {at:at,end:end,form:'felt',kind:'hard'};}
 /* THE PICK, with no rate in it: {quote,kind,form} or null. ctx is {safe, mis,
    cq}, cq SeaQ's last line. */
 function pluckFind(text,ctx){
@@ -158,6 +176,8 @@ function pluckFind(text,ctx){
  if(pluckHold(raw,ctx))return null;
  var low=pluckLow(raw), fond=PLUCK_FOND.test(low), who=PLUCK_PERSON.test(low);
  var pick=pluckHits(low,PLUCK_HARD,'hard').filter(function(h){return pluckTheirs(low,h.at,h.end);})[0];
+ var felt=pluckFelt(raw,low);
+ if(felt&&pluckTheirs(low,felt.at,felt.end)&&!(pick&&pick.at<felt.end&&felt.at<pick.end))pick=felt;
  if(!pick&&!fond)pick=pluckHits(low,PLUCK_PAST,'past').filter(function(h){
   if(!pluckTheirs(low,h.at,h.end))return false;
   /* the usual, as a thing that happened and not a coffee */
@@ -174,7 +194,9 @@ function pluckFind(text,ctx){
  var quote=raw.slice(pick.at,pick.end);
  /* word for word, or not at all, and never a number or an address */
  if(!quote||raw.indexOf(quote)<0||/\d{3,}|@/.test(quote))return null;
- return {quote:quote,kind:pick.kind,form:pick.form,sure:pick.kind!=='shrug'};}
+ var out={quote:quote,kind:pick.kind,form:pick.form,sure:pick.kind!=='shrug'};
+ if(pick===felt)out.asks=lucLine({text:raw,prev:ctx.cq||'',said:[],turns:[]});
+ return out;}
 
 /* THE QUESTION. Their words, turned round to them, then one short question in
    plain talk: what happened, how it goes, how long. No because, no name for a
@@ -201,6 +223,7 @@ function pluckTurned(q){
  return String(q).replace(/[\u2018\u2019]/g,"'").split(/\s+/).map(function(w){var k=w.toLowerCase(); return PLUCK_TURN[k]||(k==='i'?'you':w);}).join(' ').replace(/'/g,'\u2019');}
 function pluckLine(pk,n){
  if(!pk)return '';
+ if(pk.asks)return pk.asks[(n||0)%pk.asks.length]||'';
  var f=PLUCK_ASK[pk.form]; if(!f)return '';
  var l=pluckTurned(pk.quote), up=function(s){return s.charAt(0).toUpperCase()+s.slice(1);};
  l=l.charAt(0).toLowerCase()+l.slice(1);

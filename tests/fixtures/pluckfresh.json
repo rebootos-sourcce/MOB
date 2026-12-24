@@ -1,0 +1,318 @@
+{
+ "made": "2026-12-24",
+ "note": "Ten talks and ten traps written and labelled before engine/pluck.js was taught to hear a feeling (24 December, after the owner's second talk), and never used to tune it. The first run on them is in the header of tests/pluck.js. f is a talk, g a trap: ordinary uses of the same words. A word from lucNamed (engine/srclucid.js) is quoted with its feel word when it has one, alone when it does not.",
+ "talks": [
+  {
+   "id": "f1",
+   "turns": [
+    {
+     "t": "evening"
+    },
+    {
+     "t": "I went to that quiz thing with my neighbour"
+    },
+    {
+     "t": "they put me on the end table on my own and I felt so unwanted",
+     "pluck": "felt so unwanted",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "f2",
+   "turns": [
+    {
+     "t": "had the parents evening"
+    },
+    {
+     "t": "the teacher only talked to my ex"
+    },
+    {
+     "t": "I asked one thing and she looked right past me. I felt invisible.",
+     "pluck": "felt invisible",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "f3",
+   "turns": [
+    {
+     "t": "I had the audition"
+    },
+    {
+     "t": "there were six of us in the corridor"
+    },
+    {
+     "t": "they stopped me after four bars, I was rejected before I even turned the page",
+     "pluck": "rejected",
+     "kind": "hard"
+    },
+    {
+     "t": "I walked to the bus stop after"
+    }
+   ]
+  },
+  {
+   "id": "f4",
+   "turns": [
+    {
+     "t": "there's a woman at the climbing wall"
+    },
+    {
+     "t": "she laughed at something I said on Tuesday"
+    },
+    {
+     "t": "I want to ask her for a drink but I don't know if I can say it out loud",
+     "pluck": "don't know if I can say it out loud",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "f5",
+   "turns": [
+    {
+     "t": "my son phoned"
+    },
+    {
+     "t": "he told his dad about the new job first"
+    },
+    {
+     "t": "that really hurt",
+     "pluck": "hurt",
+     "kind": "hard"
+    },
+    {
+     "t": "he said he thought I knew"
+    }
+   ]
+  },
+  {
+   "id": "f6",
+   "turns": [
+    {
+     "t": "I sat in on the new team call"
+    },
+    {
+     "t": "they were using all these words"
+    },
+    {
+     "t": "I asked what one meant and somebody sniggered, I felt like an idiot",
+     "pluck": "felt like an idiot",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "f7",
+   "turns": [
+    {
+     "t": "we planned the holiday"
+    },
+    {
+     "t": "I had a list of places"
+    },
+    {
+     "t": "nobody asks me what I want, they'd booked it already",
+     "pluck": "nobody asks me what I want",
+     "kind": "hard"
+    },
+    {
+     "t": "it is in Spain"
+    }
+   ]
+  },
+  {
+   "id": "f8",
+   "turns": [
+    {
+     "t": "I was at the garage"
+    },
+    {
+     "t": "the bloke wanted twice what he quoted"
+    },
+    {
+     "t": "I kept hesitating and in the end I just paid it",
+     "pluck": "hesitating",
+     "kind": "hard"
+    }
+   ]
+  },
+  {
+   "id": "f9",
+   "turns": [
+    {
+     "t": "christmas do last night"
+    },
+    {
+     "t": "my sister and my cousins had matching jumpers"
+    },
+    {
+     "t": "I didn't get one. felt really left out to be honest",
+     "pluck": "felt really left out",
+     "kind": "hard"
+    },
+    {
+     "t": "I had two mince pies and came home"
+    }
+   ]
+  },
+  {
+   "id": "f10",
+   "turns": [
+    {
+     "t": "mum came for lunch"
+    },
+    {
+     "t": "she went round the kitchen wiping things"
+    },
+    {
+     "t": "she did her usual thing with the cupboards",
+     "pluck": "her usual thing",
+     "kind": "past"
+    }
+   ]
+  },
+  {
+   "id": "g1",
+   "turns": [
+    {
+     "t": "we moved my gran"
+    },
+    {
+     "t": "she's got a room on the second floor"
+    },
+    {
+     "t": "it felt small when we got the wardrobe in"
+    }
+   ]
+  },
+  {
+   "id": "g2",
+   "turns": [
+    {
+     "t": "I run the allotment committee"
+    },
+    {
+     "t": "we had nine applications"
+    },
+    {
+     "t": "I rejected three of them and that was that"
+    }
+   ]
+  },
+  {
+   "id": "g3",
+   "turns": [
+    {
+     "t": "football was on"
+    },
+    {
+     "t": "second half"
+    },
+    {
+     "t": "I got hurt in the tackle and came off, two stitches"
+    }
+   ]
+  },
+  {
+   "id": "g4",
+   "turns": [
+    {
+     "t": "my brother rang"
+    },
+    {
+     "t": "he's had a rough week at work"
+    },
+    {
+     "t": "he said he felt ignored by all of them"
+    }
+   ]
+  },
+  {
+   "id": "g5",
+   "turns": [
+    {
+     "t": "I was looking at old photos"
+    },
+    {
+     "t": "there's one on the beach"
+    },
+    {
+     "t": "I was small and I had that red bucket"
+    }
+   ]
+  },
+  {
+   "id": "g6",
+   "turns": [
+    {
+     "t": "I handed in the form"
+    },
+    {
+     "t": "it's for the parking permit"
+    },
+    {
+     "t": "I don't know if I can park there on Sundays"
+    }
+   ]
+  },
+  {
+   "id": "g7",
+   "turns": [
+    {
+     "t": "I gave the talk"
+    },
+    {
+     "t": "forty people"
+    },
+    {
+     "t": "I didn't feel stupid at all, it went fine"
+    }
+   ]
+  },
+  {
+   "id": "g8",
+   "turns": [
+    {
+     "t": "I'm reading that novel"
+    },
+    {
+     "t": "the detective one"
+    },
+    {
+     "t": "the main character says I felt worthless and then the train comes"
+    }
+   ]
+  },
+  {
+   "id": "g9",
+   "turns": [
+    {
+     "t": "we did the big shop"
+    },
+    {
+     "t": "the lights went out in the freezer aisle"
+    },
+    {
+     "t": "that stupid trolley with the wheel again, we laughed"
+    }
+   ]
+  },
+  {
+   "id": "g10",
+   "turns": [
+    {
+     "t": "my daughter had her party"
+    },
+    {
+     "t": "twelve kids"
+    },
+    {
+     "t": "one of them felt left out so I sat her next to me"
+    }
+   ]
+  }
+ ]
+}
