@@ -5852,7 +5852,12 @@ console.log('\n=== a teacher on the compass opens the behaviour complex and adds
 
 console.log('\n=== a release can be ended from its opening ===');
 /* Round OZ, his words: "I can't even end the screen now. Priority." The
-   opening and the welcome carried Skip and Pause and nothing that left. */
+   opening and the welcome carried Skip and Pause and nothing that left.
+   CHANGED 24 December: the welcome's way out is the cross. 4dfcf72bf took the
+   End session link off it on 21 December, after the approved page ruled one
+   centred action a screen, Begin on this one (docs/design/APPROVED_PAGES.md,
+   Bottom action); tests/relnight.js holds that it stays off. The opening and
+   the run still carry End session, held in tests/protocol.js. */
 {
  const tp=await browser.newPage({viewport:{width:1600,height:1000}});
  const terr=[]; tp.on('pageerror',e=>terr.push(e.message));
@@ -5867,13 +5872,15 @@ console.log('\n=== a release can be ended from its opening ===');
   loadP(0); CHARGES.forEach(function(k){S.charge[k]=bc[k]; S.replace[k]=br[k];}); compute();
   var q=['Root','3rd Eye','Heart'].map(function(s){return NODES.filter(function(n){return n.cf&&n.b===s;})[0].i;});
   relPick(q); (document.getElementById('relgo')||{click:relBegin}).click(); await wait(300);
-  const o={phase:RUN.phase, has:!!document.getElementById('relstop'), before:RUN.log.length};
-  document.getElementById('relstop').click(); await wait(300);
+  const u0=CURP.meter.unique.length, l0=CURP.meter.lines;
+  const o={phase:RUN.phase, has:!!document.getElementById('relx'), stop:!!document.getElementById('relstop'), begin:!!document.getElementById('relbegin'), before:RUN.log.length};
+  document.getElementById('relx').click(); await wait(400);
+  o.charged=(CURP.meter.unique.length-u0)+(CURP.meter.lines-l0);
   o.open=RUN.open; o.after=RUN.phase; o.hidden=getComputedStyle(document.getElementById('rel')).display;
   o.wrote=RUN.log.length; return o;});
- ok(o.phase==='welcome'&&o.has,'the opening offers an End control, '+JSON.stringify(o));
+ ok(o.phase==='welcome'&&o.has&&o.begin&&!o.stop,'the welcome offers the cross beside its one action, Begin, '+JSON.stringify(o));
  ok(o.open===false&&o.hidden==='none'&&o.after==='idle','and pressing it closes the release, '+JSON.stringify(o));
- ok(o.wrote===o.before,'having committed nothing');
+ ok(o.wrote===o.before&&o.charged===0,'having committed nothing and charged nothing');
  ok(terr.length===0,'no errors, '+terr.join(' | '));
  await tp.close();
 }

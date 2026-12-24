@@ -1498,10 +1498,26 @@ function studioCan(){
  try{ return typeof Audio==='function'&&typeof URL!=='undefined'&&!!URL.createObjectURL
   &&typeof authVoice==='function'; }catch(e){ return false; }}
 function studioVolume(v){if(STUDIO.el){try{STUDIO.el.volume=Math.max(0,Math.min(1,v));}catch(e){}}}
+/* A SOUND'S ADDRESS IS LET GO ONLY ONCE ITS LOAD HAS SETTLED, 24 December.
+   Chromium 158 kills the whole page when a blob address is revoked while an
+   Audio is still reading it and the page was opened straight off disk, which is
+   a person's own copy opened by double click as much as it is a gate. A line
+   cut off early (End session, the next line) did exactly that. A cut line is
+   silent at once either way: only the release of the address waits. A browser
+   that never says the load ended lets go after ten seconds. */
+function studioRelease(el,url){
+ if(!url)return;
+ var done=false, on=['suspend','error','abort','emptied'], late=0;
+ var go=function(){ if(done)return; done=true; clearTimeout(late);
+  if(el)on.forEach(function(t){el.removeEventListener(t,go);});
+  try{ URL.revokeObjectURL(url); }catch(e){} };
+ if(!el||!el.addEventListener||el.networkState!==2){ go(); return; } /* 2 is NETWORK_LOADING */
+ on.forEach(function(t){el.addEventListener(t,go);});
+ late=setTimeout(go,10000);}
 function studioStop(){
  STUDIO.seq++;
  try{ if(STUDIO.el){ STUDIO.el.onended=STUDIO.el.onerror=STUDIO.el.onpause=STUDIO.el.onplaying=null; STUDIO.el.pause(); } }catch(e){}
- try{ if(STUDIO.url)URL.revokeObjectURL(STUDIO.url); }catch(e){}
+ studioRelease(STUDIO.el,STUDIO.url);
  STUDIO.el=null; STUDIO.url='';}
 /* onfail gets the server's status when there was one (503 not set up, 429
    today's limit, 401 signed out) and 0 for anything else, so the caller can
