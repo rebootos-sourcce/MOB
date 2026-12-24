@@ -42,6 +42,7 @@ engine/data/recdepth.js
 engine/data/recdepth_scoped.js
 engine/data/depthkeys.js
 engine/data/codes.js
+engine/data/quests.js
 engine/data/safe.js
 engine/pct.js
 engine/verp.js
@@ -123,6 +124,7 @@ engine/affirmgen.js
 engine/capture.js
 engine/achieve.js
 engine/join.js
+engine/quest.js
 engine/relex.js
 engine/cqplug.js
 engine/srclucid.js
@@ -130,6 +132,7 @@ engine/cqflow.js
 engine/hubintent.js
 engine/hubdel.js
 engine/threads.js
+engine/pluck.js
 engine/mirror.js
 engine/storyname.js
 engine/catch.js
