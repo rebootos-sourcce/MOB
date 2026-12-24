@@ -1,5 +1,7 @@
 # The online build: what exists, what blocks it, what you decide
 
+**Not the board of record. Written 27 September and out of date; the online version is live now. Read `WHATS-RUNNING.md` for where things stand.**
+
 Written 27 September 2026 by the technical director seat, answering
 `TASKS.md` round GX. Everything below was checked directly today against
 `rebootos-sourcce/reboot-os` at commit `d23fff7` (branch

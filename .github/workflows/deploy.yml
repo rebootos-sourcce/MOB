@@ -627,6 +627,8 @@ jobs:
           - { gate: talkheard, timeout: 20, command: node tests/talkheard.js }
           # the speech to speech gap's own part, 21 December (tests/talkturn.js)
           - { gate: talkturn, timeout: 20, command: node tests/talkturn.js }
+          # talking over CQ, 24 December (tests/talkover.js): his voice cuts a line, CQ's own never does, and a browser that cannot is as before
+          - { gate: talkover, timeout: 20, command: node tests/talkover.js }
           # the CQ lag, 22 December (tests/talklag.js): honest timing stamps, the silence trim on short clips, the nod wait cap and the warm voice route
           - { gate: talklag, timeout: 40, command: node tests/talklag.js }
           # one story is one thread, 22 December (tests/threadpin.js)

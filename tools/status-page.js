@@ -101,11 +101,19 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_IN = path.join(ROOT, 'boards', 'status.json');
 const STALE_DAYS = 2;
+/* A module that says problem, building or partial and has finished no item in this many
+   days is drawn as stuck, in red, by the page and not by hand. His 21 November
+   ruling: a stuck row is never a plain row. 24 December. */
+const STUCK_DAYS = 4;
 
+/* problem, 24 December: something is broken and being looked at. held says
+   stopped and waiting for a go, which is not true of a live defect, so it has
+   its own word, first in the count and first in the grid. */
 /* The five words the old board used, in the order the page counts them.
    held is red on purpose: the owner ruled on 21 November that a module that
    is stuck reads as a flagged problem, never as a neutral row. */
 const VOCAB = {
+  problem:  {label: 'Problem',  tip: 'Something is wrong and needs fixing.', colour: '#E07A6E'},
   building: {label: 'Building', tip: 'Being built now.', colour: '#7EB8D4'},
   partial:  {label: 'Partial',  tip: 'Part of it is on atuned.world, part is still open.', colour: '#C2A063'},
   held:     {label: 'Held',     tip: 'Stopped, waiting for a go before work picks up again.', colour: '#E07A6E'},
@@ -294,11 +302,18 @@ function delta(m) {
    status word that never changes on its own. Read against the board's own
    updated date, never a live clock, so the same file renders the same
    page days later and a test can hold it to an exact number. */
+const daysSince = (m, asOf) => Math.round((Date.parse(asOf + 'T00:00:00Z') - Date.parse(m.since + 'T00:00:00Z')) / 86400000);
+const isStuck = (m, asOf) => 'since' in m && ['problem', 'building', 'partial'].includes(m.status) && m.done < m.total && daysSince(m, asOf) >= STUCK_DAYS;
+
 function sinceBadge(m, asOf) {
   if (!('since' in m)) return '';
-  const days = Math.round((Date.parse(asOf + 'T00:00:00Z') - Date.parse(m.since + 'T00:00:00Z')) / 86400000);
+  const days = daysSince(m, asOf);
+  if (isStuck(m, asOf)) {
+    return '<span class="since stuck" title="' + esc('Last moved ' + day(m.since) + '. No item finished in ' + days + ' days.') + '">stuck ' + days + ' days</span>';
+  }
   if (days <= 0) {
-    return '<span class="since" title="' + esc('Started today, ' + day(m.since) + '.') + '">started today</span>';
+    const w = 'was' in m ? 'Moved today' : 'Started today';
+    return '<span class="since" title="' + esc(w + ', ' + day(m.since) + '.') + '">' + w.toLowerCase() + '</span>';
   }
   const words = 'Last moved ' + day(m.since) + ', ' + days + ' day' + (days === 1 ? '' : 's') + ' ago.';
   return '<span class="since" title="' + esc(words) + '">' + days + ' day' + (days === 1 ? '' : 's') + '</span>';
@@ -327,10 +342,13 @@ function band(pct) {
    before the finished ones, grouped rather than scattered. Modules tied
    on percent, and the two groups with no percent to sort by, keep the
    order boards/status.json already gave them, so a small hand edit to the
-   file is still the only way to move one. */
+   file is still the only way to move one. A problem goes before all of them,
+   24 December, so the thing that is broken is the first thing read. */
 function sortedModules(modules) {
   const withPct = modules.map((m, i) => ({m, i, p: 'done' in m ? Math.round(100 * m.done / m.total) : null}));
   withPct.sort((a, b) => {
+    const aBad = a.m.status === 'problem', bBad = b.m.status === 'problem';
+    if (aBad !== bBad) return aBad ? -1 : 1;
     const aDone = a.p === 100, bDone = b.p === 100;
     if (aDone !== bDone) return aDone ? 1 : -1;
     if (a.p === null && b.p === null) return a.i - b.i;
@@ -353,7 +371,7 @@ function card(m, i, asOf) {
   const listed = counted && Array.isArray(m.items) && m.items.length > 0;
   const id = 'items-' + squash(m.name);
   const num = '<span class="pct">' + pct + '%</span>' + delta(m) + sinceBadge(m, asOf) + '<span class="of">' + m.done + ' of ' + m.total + '</span>';
-  return '<article class="mod' + (listed ? ' has-items' : '') + (counted ? ' ' + band(pct) : '') + '" data-status="' + m.status + '">'
+  return '<article class="mod' + (listed ? ' has-items' : '') + (counted ? ' ' + band(pct) : '') + '" data-status="' + m.status + '"' + (isStuck(m, asOf) ? ' data-stuck' : '') + '>'
     + '<div class="mh"><h2>' + esc(m.name) + '</h2>' + pill(m.status) + '</div>'
     + (counted
       ? (listed
@@ -469,12 +487,14 @@ h1{font-size:24px;font-weight:600;letter-spacing:-.005em;line-height:1}
 .now{display:flex;flex-direction:column;gap:12px}
 .nowh{font-size:15px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mid)}
 .idle{font-size:15px;color:var(--dim);padding:16px 20px;background:var(--panel);border:1px dashed var(--edge-2);border-radius:12px}
-.nowgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.nowgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(264px,1fr));gap:14px}
 .nowcard{background:var(--panel);border:1px solid var(--sky);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .nowcard h3{font-size:16px;font-weight:600;line-height:1.3;letter-spacing:-.005em;min-width:0;overflow-wrap:anywhere}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+/* 264, 24 December: at 200 a name beside its pill broke inside a word */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(264px,1fr));gap:14px}
 .mod{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.mod[data-status=held]{border-color:rgba(224,122,110,.45)}
+.mod[data-status=held],.mod[data-stuck]{border-color:rgba(224,122,110,.45)}
+.mod[data-status=problem],.nowcard[data-status=problem]{border-color:var(--flag)}
 /* How far along, banded rather than a gradient so the eye sorts cards into
    five buckets at a glance. This sits under the status pill's own colour,
    which still says whether a card is stuck; this says how much of it is
@@ -500,6 +520,7 @@ border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:999px
    the eye finds "live" first without a new word being invented for it. */
 .pill[data-st=live]{background:color-mix(in srgb,var(--c) 16%,transparent);font-weight:700}
 .pill[data-st=live] svg circle{fill:var(--c)}
+.pill[data-st=problem]{background:color-mix(in srgb,var(--c) 16%,transparent);font-weight:700}
 .num{display:flex;align-items:baseline;gap:10px;min-height:32px;margin-top:auto;flex-wrap:wrap}
 .pct{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
 .of{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
@@ -509,6 +530,7 @@ border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:999px
 .delta.down{color:#E07A6E;background:rgba(224,122,110,.14)}
 .delta.flat{color:var(--dim);background:rgba(255,255,255,.06);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .since{font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;cursor:help;white-space:nowrap}
+.since.stuck{color:var(--flag);font-weight:700}
 .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px}
 .links{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:15px}
@@ -679,5 +701,5 @@ function main() {
   console.log('status-page: ' + o.out + ', ' + data.modules.length + ' modules, ' + Buffer.byteLength(html) + ' bytes, updated ' + data.updated);
 }
 
-module.exports = {VOCAB, DENY, STALE_DAYS, FEEDBACK_URL, PRODUCT_URL, check, render, leaks, visibleText, personNames, squash, sortedModules};
+module.exports = {VOCAB, DENY, STALE_DAYS, STUCK_DAYS, FEEDBACK_URL, PRODUCT_URL, check, render, leaks, visibleText, personNames, squash, sortedModules};
 if (require.main === module) main();
