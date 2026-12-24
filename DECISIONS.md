@@ -10,6 +10,71 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Build the avatar and quest logic now, content later (24 December)
+
+The go-ahead that closes Gate 0, the check before building. The owner typed: "I don't know. Just get the logic and the system set up, and we'll figure out what the content is later on. I don't want to get hung up on missing content. You can generate temporary ipsum lorem content if you want for now."
+
+The team's reading, for his correction:
+
+- The logic is built first, in the engine, with headless tests.
+- Placeholder content is marked as placeholder in the data, so no tester on 4 January meets filler text.
+- The open content below no longer holds up the build.
+- Order: first the build that keeps saved fields it does not know, published alone. Then quest definitions and enrolment kept with the practices, the primary two reader, placeholder definitions, and the headless acceptance tests. No code yet writes a quest into a person's saved record.
+
+**Everything wired and connected.** He then typed: "Yeah, I want to make sure that all the schema, foundation, logic systems, information architecture, that everything's wired and connected."
+
+- The team's reading: done means every join is proven by reading its far side. The builder owes `tests/questwire.js` and a table, `docs/design/avatar/gate0/WIRING.md`, with each join as connected and proven, connected in the engine with no surface yet, or not connected.
+
+**Sample text may show on the live site.** Asked "Should the placeholder quest text show on the live site so you can check the wiring there?" he typed: "Yes."
+
+- The team's reading: it shows behind one switch that is on now, and each sample reads plainly as a sample. It is hidden or replaced before the alpha opens on 4 January.
+
+The package is `docs/design/avatar/gate0/`, and `TEAM-THOUGHTS.md` in it is the one page.
+
+## Avatar and quests: five answers from the owner (24 December)
+
+His words are exact. Each reading is the team's and is his to correct.
+
+**1. Levels.** Asked "What is a quest level: one you choose, or one you earn by days kept?" he typed: "It's a good question. I think both."
+
+- Reading: two things, two names. A **level** is the size of a quest: time, how hard, which practices. The person picks it and can change it at any time, and CQ never changes or flags it. A **milestone** is what 21, 42 and 63 kept days earn. It stays earned under its own name and its receipts are untouched. "21-day quest, Level 2, Day 7" becomes possible, and nothing already earned is reinterpreted.
+
+**2. When a quest appears.** Asked "When does a quest appear: when CQ offers it, when an achievement opens it, or both?" he typed: "Right? There'll be like special quests. In fact, the cool thing is like if you um, if you complete I don't know if you complete something on your compass, maybe on your path, something materializes. And it's like you have a special quest. Do you wish to take it?" He added: "I was thinking like it's like a side. It's a side quest. You know, it's like a little bump to your you know, you don't have to do it."
+
+- Reading: both ways stand. CQ may offer a quest when it hears a pattern keep returning. A special quest is a small, optional side quest that appears when a person completes something and asks "Do you wish to take it?" Declining costs nothing and never counts against them. It sits beside a main quest and never replaces it. Nothing enrols by itself.
+
+**3. The twelve archetypes.** Asked "Twelve archetypes open with no progress meter on each: yes or no?" he typed: "no progress meter on each. When the person does their their onboarding, their questionnaire, we will identify their primary two. And then but they won't be the only ones, right? Because we exhibit kind of like aspects of all of them. But what we want to do is sharpen the primary two."
+
+- Reading: no meters. The onboarding questionnaire identifies a primary two. All twelve stay present, and the work sharpens the two. The two are a leaning, offered with the person's own answers and open to correction, never a label. A tie must not hand out a false primary.
+
+**4. The pattern in his example quest.** Asked "For that quest, did you mean The Negotiator, or People Pleaser?" he typed: "Well, the rebel's about non-discipline. The warrior's about discipline. Right? So you were describing something that was like describing those two states. So the rebel would not be disciplined." He then typed only: "Both."
+
+- Reading: the Negotiator stands as the Rebel's pattern. The Rebel and the Warrior are two states of one axis, non-discipline and discipline. The quest's intention line, "Express yourself without compromising your truth", is to be rewritten toward discipline.
+- "Both." is ambiguous. Likely, not confirmed: the Rebel carries both the Negotiator and People Pleaser.
+
+**What holds an archetype back.** He typed: "Like if I had to guess, all of the saboteurs will fit somewhere within these archetypes. Right? They're inhibiting those archetypes from fully expressing themselves." And then: "Fetters create the saboteurs. Saboteurs create the structures up, right? So in a way, the saboteurs are part of the whole mess. So I'm acknowledging that's really the whole structure of fetters to super complex."
+
+- Reading: what holds an archetype back is the whole stack beneath it, fetter to saboteur to complex to hyper complex to super complex. It agrees with "The full stack, nerve to Character, ruled 23 October", below. The engine already works the stack out from the bottom, so nothing builds a second map beside it.
+
+**5. Skip on the first run.** Asked "Remove the Skip button from the first-run tutorial: yes or no?" he typed "Yes." and then: "Oh, no, no, you can keep it on."
+
+- The Skip button on the first-run tutorial stays. Overridden, 24 December: the handshake's "no user skip (developer only)".
+
+**Open, named and not asked:** what a side quest's bump is, and no points rule changes until he says. Which completions open which side quest. Whether a person may change their primary two, and whether CQ may suggest it. Whether other archetypes pair up like the Rebel and the Warrior. How the stack below each archetype holds it back, which the team drafts for his correction.
+
+**Team changes to the handshake he has not ruled on:** quests kept with the practices and not on the challenge list, which the logic build rests on. One hand written quest before the kits and before CQ writes any. "Then and now" before new art. One main quest at a time.
+
+## A challenge has three levels of 21 kept days: found missing from this file (written down 24 December)
+
+A dated note, not a new ruling. Three levels has been the live rule since 19 December, and this file still said five. What follows is only what the code and two merged pull requests show.
+
+- The ruling is ruling 248, 18 December. Its words are quoted in `atuned_src/engine/practice.js`, above `CHAL_RULES`: "3 levels per station (not 5), each level 21 days. Small incremental changes." The quote is taken from there. His original message was not looked up for this note.
+- Pull request 368 (merged 19 December, `94586691f`) built it. Rule 1, `[7,14,21,28,42]`, gave way to rule 2, `[21,42,63]`. The days are kept days and need not be in a row. Day 63 finishes a challenge.
+- Older progress still counts. A challenge taken on under rule 1 is read through its days on rule 2, and its old receipt stays on the record as written.
+- Pull request 372 (merged 19 December, `b201dc0fe`) made CQ pay the higher of the live level and the level an old receipt already paid, so the change took no CQ from anyone.
+- It replaces the five levels of 3 December and the Stage 3c build of 5 December, both below. The one CQ point a level is unchanged in the code.
+- **Answered 24 December: both.** See "Avatar and quests: five answers from the owner", above. A level is chosen, a milestone is earned by days. What stood here: the Avatar and quest handshake of 24 December says a quest's level is chosen by the person and can change at any time. Here a level is earned by days. The question, its options and what each costs are in `docs/design/avatar/AVATAR-QUEST-PLAN-20261224.md`, question 1.
+
 ## The model may read each line said to CQ for a painful story (24 December)
 
 Asked "Can the AI model read each line you say to CQ to spot a painful story, with you agreeing before anything is kept?" the owner said: "Let the model read".
@@ -5207,7 +5272,7 @@ Answering the three questions the Release flagship plan put to him, after the te
 
 Answering the three real questions the Avatar feature plan put to him, after reviewing the Avatar handoff package and the team's ground-truth review of it.
 
-- **Ritual challenges get five levels.** His words: "We're adding the 5 levels for the avatar as part of the challenge system. The challenge system is part of the rituals. So there'll be 5 levels to every challenge." This is scoped narrowly to the ritual challenge system (`engine/practice.js`'s challenge kind). It does NOT reopen the 15 November "no points, no levels, nothing unlocked" ruling on the Avatar's Whole/Becoming reading (`engine/avatar.js:184-185`), nor the 18 November "no points and no penalty" ruling on a missed ritual day — those stand exactly as ruled. Named once as a narrow override of the part of the Avatar feature plan's own team default (AVF-21) that proposed unlocked, level-free steps instead; the plan's build task changes to build five real levels per challenge, not an opt-in step list.
+- **Ritual challenges get five levels.** (OVERRIDDEN by ruling 248, 18 December: three levels of 21 kept days. See the note of 24 December at the top.) His words: "We're adding the 5 levels for the avatar as part of the challenge system. The challenge system is part of the rituals. So there'll be 5 levels to every challenge." This is scoped narrowly to the ritual challenge system (`engine/practice.js`'s challenge kind). It does NOT reopen the 15 November "no points, no levels, nothing unlocked" ruling on the Avatar's Whole/Becoming reading (`engine/avatar.js:184-185`), nor the 18 November "no points and no penalty" ruling on a missed ritual day — those stand exactly as ruled. Named once as a narrow override of the part of the Avatar feature plan's own team default (AVF-21) that proposed unlocked, level-free steps instead; the plan's build task changes to build five real levels per challenge, not an opt-in step list.
 - **Masks opens to every tier.** His words: "The masks, let's have it open to everyone." Overrides the 1 October tier lock on the masks view (`lockSees('mask')`, `engine/plan.js:106`, `need:'three'`), named once. The lock itself is removed for 'mask'; nothing else in the tier ladder changes.
 - **Whether proven real-world behavior change should move CQ (coherence) stays open, by his own words.** "I don't want to challenge moving your coherence. I don't know how to formulate that yet." Not a no and not a yes: a real open question he is still working out, not yet a ruling either way. Until he has the formulation, CQ keeps computing exactly as it does today (the 21 laws over 210, plus the existing release lift); behavior evidence continues to be shown beside CQ as its own proof, never folded into it.
 
@@ -5333,7 +5398,7 @@ His yes is the "OVERRIDDEN, 4 December" entry above: a language model may write 
 ## Avatar Stage 3c: a challenge done is on the record, five levels at one CQ point each, the Imprints avatar sort, Complete on the monthly look. Built 5 December on his 3 December ruling; the shapes are the team's picks.
 
 - **The defect, fixed.** AVF-02(d), reproduced at Stage 1 on 4 December: a challenge marked done wrote its day only to the browser (`atuned-ritual-more`), so the Whole, which reads the record, never moved for it, while a ritual done on the same record did. Each challenge's done days now live on the record (`p.practice.chal`, rows `{id:'ch:<id>', did:[day numbers]}`, refused by name at the boundary, absent until written so older records read back exactly). `wholeDays` counts them as practised days, one per day however many presses. Days a browser held from before move across once, the `ritAdopt` posture. `tests/avstage3c.js` failed 10 checks on main's build first.
-- **Five levels, one CQ point each: his ruling, provisional by his own words.** Team pick, open to correction: **a level is one day the challenge was marked done, up to five.** The library has one act per challenge, so a level is that act done again on another day, and the writer marks today only, so five points cannot be bought in one sitting. A level is derived from the days, never stored, so a day taken back takes its level and its point back.
+- **Five levels, one CQ point each: his ruling, provisional by his own words.** (OVERRIDDEN by ruling 248, 18 December: three levels of 21 kept days, still one point each.) Team pick, open to correction: **a level is one day the challenge was marked done, up to five.** The library has one act per challenge, so a level is that act done again on another day, and the writer marks today only, so five points cannot be bought in one sitting. A level is derived from the days, never stored, so a day taken back takes its level and its point back.
 - **How a point enters CQ: team pick.** CQ stays the 21 laws over 210, so a point is 2.1 law units written into the laws, spread over every answered law in proportion to the room it has left. That is the only split that lands exactly one point a level until the answered laws are full, and every surface reading `lawNow` (the ring, the wheel, the seats) agrees. An unanswered law gets nothing, so a person with no law answered still sees the dash, never a 1 from a challenge. A seat-first split was dropped: a challenge carries a fetter or saboteur and no seat in the engine.
 - **Imprints reads by the avatar first once the story is told: team pick.** His 1 December ruling took the sort row away, so there is still no button: when the avatar pulls an imprint in the story, that lane leads, and the rest keep their Weight order. An avatar that says nothing about the story leaves Imprints on Weight, exactly as before.
 - **The monthly look offers Complete.** Still true and I changed it already answered continue and adjust; Complete sets the status the record already names (`archived`, never on screen) and the look never comes due on its own again. Nothing is deleted; Start again puts it back with a fresh month.
@@ -5722,6 +5787,14 @@ The owner: "MOVE the flower of life over the dome, i want the animation of the c
 ## 24 December: the CQ design is approved, and each piece goes live when its tests pass
 
 He was asked: "Do you approve this design, so Opus builds it and each piece goes live when its tests pass?" He typed: "Keep it going. Yep." (question and answer as handed to the builder by the session that asked). The design is `docs/cq-hub/CQ-DESIGN-20261224.md` on `claude/laughing-feynman-xhfyj3`. This settles, for that design, the brief's line "Do not merge or deploy production changes without authorization." Anything outside the design still answers to the brief.
+
+## 24 December: a big Quick Release always starts
+
+Follows the 22 December ruling that a line names no body place. The place was what told a repeated feeling apart, so
+six addresses at a hundred lines each ran out and Begin was refused. Two changes, both the team's pick and his to move.
+When a pattern's own triggers are spent, the lines take the other themes' triggers from the same printed table (C3_TRIG),
+and a reframe takes the other bands' frames. No new wording was written. If a run still cannot be filled without a
+repeat, it is set to the largest size that can, and the screen says how many lines that is before Begin.
 
 ## 24 December: the Avatar and Ritual symbols on the Story page set those two things up
 

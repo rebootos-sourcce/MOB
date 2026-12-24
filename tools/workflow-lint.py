@@ -305,6 +305,8 @@ BROWSER = {
     'hubtalk': ('node tests/hubtalk.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
+# from talk to release, 24 December (tests/storyname.js).
+    'storyname': ('node tests/storyname.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
 # the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
@@ -477,6 +479,9 @@ BROWSER = {
     'bootslim':      ('ATUNED_FILE=atuned-slim.html node tests/boot.js', 20),
     'monitorslim':   ('node tools/monitor.js atuned-slim.html', 20),
     'cloudperf':     ('node tests/cloudperf.js', 20),
+# A resize redraws once a frame, 24 December (tests/resizeonce.js). Real
+# Chromium, in deploy.yml's gates-browser matrix in the same change.
+    'resizeonce':    ('node tests/resizeonce.js', 20),
     'bootlazy':      ('node tests/bootlazy.js', 20),
 # Record sync turned on behind the person's own yes, 11 December
 # (tests/sync.js): real Chromium, the two-device conflict and consent cases.

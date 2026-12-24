@@ -111,9 +111,10 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const r = await rel(p), s = await said(p);
     ok(r.open && r.staged && r.ids.length > 0, 'the quick release stands at its ready screen: ' + JSON.stringify(r));
     ok(/up to 50 lines\. Start\?$/.test(s[0] || ''), 'CQ confirms the size and asks Start?: ' + JSON.stringify(s));
-    const names = await p.evaluate(() => RUN.qrReady.ids.map(i => BY[i].k.toLowerCase()));
-    const first3 = names.slice(0, 3).map(k => k.replace(/\s*\([^)]*\)/g, ''));
-    ok(first3.every(k => s[0].toLowerCase().indexOf(k) >= 0) && (names.length <= 3 || /patterns, starting with/.test(s[0])), 'named, or counted and led by three: ' + JSON.stringify([names, s[0]]));
+    /* REPLACED 24 December, owner: "without judgment". This held the line to the names of the addresses the
+       words reached, which are often flaws. It is held to the person's own phrase now, and to none of those. */
+    const names = await p.evaluate(() => RUN.qrReady.ids.map(i => BY[i].k.toLowerCase().replace(/\s*\([^)]*\)/g, '')));
+    ok(/^That's \u201cMy boss humiliated me in front of the whole team\u201d, up to/.test(s[0]) && names.length > 0 && names.every(k => s[0].toLowerCase().indexOf(k) < 0), 'named by the person\'s own phrase, and by no pattern: ' + JSON.stringify([names, s[0]]));
     ok(p.asks.length === 0, 'the model was never asked: ' + p.asks.length);
     ok((await turns(p)).length === 0, 'the request is not filed as a story turn: ' + JSON.stringify(await turns(p)));
     ok(!(await rel(p)).going, 'nothing has started before the yes');
