@@ -83,7 +83,9 @@ const R1 = x => Math.round(x * 10) / 10;
    Body for Sofia at 1920x1080, taken on that build before this change. It guards the
    halo opt-out in ui/envfx.js, which must leave the Field, the Body and the Ritual as
    they were. */
-const ENV_BASE = { field: 'f2f20c418d1d4bb1bf0eaae30a421fe3ededbbba', body: '8f2be3dce7976e4ad85582bdf6eeedaa34c8c114' };
+/* CHANGED 24 December, owner ruling: the Field's atmosphere sits back so its elements read
+   (envfx.js FIELD_ROOM); the Field's sha is the new ruled still, the Body's is untouched. */
+const ENV_BASE = { field: 'eb6ceb44f490b89af2c989de462dd365bacdad1e', body: '8f2be3dce7976e4ad85582bdf6eeedaa34c8c114' };
 /* Layout reads a frame the Story page made at rest on b3cca3e (60 frames, Sofia, 1920):
    three from the cloud (resize, coreFromSrcFace twice) and what else the page reads. */
 const BASE_RECTS_PER_FRAME = 3;
