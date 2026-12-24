@@ -226,7 +226,7 @@ function hubWhatChanged(v,a){
  return kept+(f(x)===f(y)?'The record shows no change in your DQ.':'The record shows your DQ went from '+f(x)+' to '+f(y)+'.');}
 /* the answer to "What changed?", or false when the words are another request */
 function hubHeardChanged(v,a){
- var other=hubIntent(v,{});
+ var other=hubIntent(v,{running:true});
  if((other&&other.intent!=='changed')||hubNorm(v).split(' ').length>HUB_MAX_WORDS)return false;
  hubSay(hubWhatChanged(v,a)); hubCardPaint(); return true;}
 function hubBegin(){
@@ -454,10 +454,20 @@ function hubStoryEnd(){
  /* THE QUESTION IS LAST. Rule 1 of the line check holds a line that asks and
     then goes on to say something, so the thing is named first and asked after. */
  return 'Okay. That\'s your story'+(ids.length?', about '+hubNames(ids,'led by'):'')+'. Keep this?';}
+/* stCommit answers ok for an entry the browser refused, because it stays on the
+   page with its words, so saved is what is read. The next yes writes the same
+   entry and not a second one (again, stCommit). */
 function hubStoryKeep(){
  if(showOnly())return hubExample();
- var r=stCommit(); HUB.did=!!(r&&r.ok);
- return r&&r.ok?'Saved.':'That didn\'t save. Nothing changed.';}
+ var r=stCommit(); HUB.did=!!(r&&r.ok&&r.saved);
+ return HUB.did?'Saved.':r&&r.ok?'That didn\'t save. Your words are still here.':'That didn\'t save. Nothing changed.';}
+/* THE SAME QUESTION IN ORDINARY TALK (T4). The words of the ask are not a
+   story: the journal's own box holds nothing else when they are typed there. */
+function hubKeep(arg){
+ var t=String(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
+ if(!t||t===String(HUB.ask).trim())return arg==='done'?'Okay.':'There is nothing new to keep.';
+ return hubStoryEnd();}
+function hubRunning(){return !!(typeof RUN!=='undefined'&&RUN.open);}
 /* THE RELEASE SCREEN'S OWN EARS. A staged release opens the release's own
    microphone when Voice is on (relListenOpen), and from that moment a yes is
    heard there, not by the Story's. relLvHeard (ui/release.js) hands every
@@ -524,7 +534,7 @@ function hubTake(v){
   if(pk){hubSay(pk); hubCardPaint(); return true;}}
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
-  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped}); if(!it){hubCardPaint(); return false;}
+  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning()}); if(!it){hubCardPaint(); return false;}
  var line='', kind='reading';
  try{
   if(kind0==='del'&&/^(?:confirm|decline|unclear)$/.test(it.intent)){
@@ -594,7 +604,7 @@ cqPlug({id:'receipts',read:{releases:hubReleases}});
 cqPlug({id:'wisdom',read:{know:function(topic){
  var k=hubKnow(topic); return typeof k==='string'?k:{say:'From the wisdom school. '+k.card,kind:'define'};}}});
 cqPlug({id:'affirmation',job:{aff:{preview:hubAffirm,run:hubAffKeep,no:'Okay. Nothing saved.'}}});
-cqPlug({id:'story',read:{story:hubStoryOpen},job:{story:{preview:hubStoryEnd,run:hubStoryKeep,no:'Okay. Nothing saved.'}}});
+cqPlug({id:'story',read:{story:hubStoryOpen},job:{story:{preview:hubStoryEnd,run:hubStoryKeep,no:'Okay. Nothing saved.'},keep:{preview:hubKeep,run:hubStoryKeep}}});
 /* A CAN DO SYMBOL IS A SENTENCE. The words are the ones the matcher is held to
    in tests/hubintent.js, so the press is the intent and not a copy of it. A
    story being told keeps every word it hears, so a press is ignored there. */
@@ -610,7 +620,7 @@ function hubTypedBox(){
  var v=String(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  var k=HUB.armed&&HUB.armed.kind;
- if(k!=='which'&&!hubIntent(v,{staged:hubStaged(HUB.armed)&&k!=='del',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped}))return false;
+ if(k!=='which'&&!hubIntent(v,{staged:hubStaged(HUB.armed)&&k!=='del',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning()}))return false;
  if(!hubTry(v))return false;
  var ta=document.getElementById('sttext');
  if(ta){ta.value=''; if(typeof ta.oninput==='function')ta.oninput();} else ST_TEXT='';

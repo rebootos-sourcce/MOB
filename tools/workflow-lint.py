@@ -293,6 +293,8 @@ BROWSER = {
     'hubdel': ('node tests/hubdel.js', 20),
 # CQ's exam, 24 December, the stand in model only (tools/cqexam.js --gate).
     'hubtalk': ('node tests/hubtalk.js', 20),
+# the loop by talk, 24 December: keep the talk (tests/hubloop.js).
+    'hubloop': ('node tests/hubloop.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
     'cqexam': ('node tools/cqexam.js --gate', 20),
