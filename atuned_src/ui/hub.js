@@ -80,11 +80,19 @@
    SRC_CHAT, the entry and the draft are untouched and the thread is still
    there when CQ is.
 
+   TWO WAYS TO UNDERSTAND, ONE WAY TO ACT, 24 December (CQ design D2). A turn
+   the list misses goes to the reply model with the names of what CQ can do
+   (hubAbilities), and the reply may name one (hubWant). THE MODEL NEVER ACTS.
+   A read is answered by its card and the model's words are dropped. Anything
+   else is one short question, armed as an offer, and the yes to it opens the
+   very flow the person's own words would have opened, which asks again before
+   it writes. A no is kept for the rest of the talk (HUB.turned).
+
    Every line is passed through srcLineOk before it is shown or spoken, the
    same door every spoken line passes, and a failed action says what did not
    happen instead of claiming it did.
    ============================================================ */
-var HUB={run:null,gone:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false,ask:'',did:undefined,log:[]};
+var HUB={run:null,gone:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false,ask:'',did:undefined,log:[],turned:{}};
 var HUB_LOG_MAX=12;
 var HUB_STORY_MS=600000;
 var HUB_ARM_MS=90000;
@@ -127,6 +135,8 @@ function hubStaged(a){
  if(a.kind==='aff')return !!CURP&&CURP.id===a.pid&&!showOnly();
  /* and the item CQ named must still be there; a safety sentence ends it */
  if(a.kind==='del')return !!CURP&&CURP.id===a.pid&&!showOnly()&&hubDelAt(a.o)>=0&&!(typeof stSafe==='function'&&stSafe());
+ /* an ask the reply named is one question in the open talk, and the door to help ends it */
+ if(a.kind==='ask')return !!CURP&&CURP.id===a.pid&&!hubBusy();
  if(a.kind==='offer')return !!CURP&&CURP.id===a.pid&&!showOnly()&&!(typeof stSafe==='function'&&stSafe());
  if(a.kind==='count'||a.kind==='changed'||a.kind==='which')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
@@ -158,7 +168,9 @@ function hubStoryText(hint){
 /* THE QUICK RELEASE IS THE FIRST FLOW: what, how many lines, Start?, the run,
    the rest, what changed. Nothing opens before the number is known. */
 var HUB_SIZES='25, 50 or 100';
-function hubQuick(hint,audio,n,pick){
+/* pick is the patterns already named in the open talk. asked says the person
+   only said yes to a question of CQ's, so they did not name nothing */
+function hubQuick(hint,audio,n,pick,asked){
  if(typeof QUICK_RELEASE_ENABLED!=='undefined'&&!QUICK_RELEASE_ENABLED)return 'Quick release is not available yet.';
  /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
     person has said yes to something that could not run */
@@ -175,7 +187,7 @@ function hubQuick(hint,audio,n,pick){
  var ids=pick||qpgIds(qrPlain(text,1200));
  if(!ids.length)return Object.keys(relDayRead()).length?'Everything on your record was released today. Nothing has started.':'Nothing on your record is open to release yet.';
  var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
- var who=(hint||pick?'':'You named nothing, so I took your heaviest. ')+'That\'s '+hubNames(ids);
+ var who=(hint||pick?'':asked?'I took your heaviest. ':'You named nothing, so I took your heaviest. ')+'That\'s '+hubNames(ids);
  if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubStage(a,n,who);
  HUB.armed=a;
  if(n!==undefined)return who+'. I can run '+HUB_SIZES+' lines. Which one?';
@@ -340,6 +352,16 @@ function hubDoing(){
 function hubAchieved(){
  var nm=achRows().filter(function(t){return t.state==='earned';}).map(function(t){return t.nm;});
  return {say:nm.length?'You have earned '+stkSayList(nm)+'.':'You have earned no achievement yet.',facts:{earned:nm}};}
+/* the sun sign the Summary draws, off the same record (sumStackRead) */
+function hubSun(){
+ var p=PEOPLE[S.who]||PEOPLE[0], sp=spiritual(p.nm)||spiritualOf(bornAsBirth(CURP)), v=sp&&sp.sun;
+ return {say:v?'Your sun sign is '+v+'.':'Your sun sign is not set yet. It needs your birth date, time and place.',facts:v?{sun:v}:null};}
+function hubStack(){return {say:sumTalkStack(true),facts:null};}
+/* the first two lines of today's summary, as the Summary page has them */
+function hubMorning(){
+ var res=null; try{res=dlyLive(CURP,Date.now(),computeSeen());}catch(e){res=null;}
+ var st=((res&&res.st)||[]).filter(function(s){return s&&s.text;}).slice(0,2).map(function(s){return s.text;});
+ return {say:st.length?st.join(' '):'There is no summary for today yet.',facts:null};}
 /* a pick nobody made is not theirs (sumTalkStack says why) */
 function hubArchetype(){
  var a=sumStackRead(true).arcs;
@@ -535,8 +557,12 @@ function hubRelHeard(text,conf){
  HUB.ask=text; hubAnswer(it.intent,armed);
  return true;}
 function hubAnswer(intent,armed){
- var k=armed&&armed.kind, jb=cqJob(k), line;
- if(intent==='confirm'&&k==='count'){armed.at=Date.now(); HUB.armed=armed; line='How many lines: '+HUB_SIZES+'?';}
+ var k=armed&&armed.kind, jb=cqJob(k), line, say;
+ if(k==='ask'){
+  if(intent==='confirm'){var r=cqRun({intent:armed.net.intent,arg:armed.net.arg,n:armed.n,pick:armed.ids,asked:true}); line=r.say; say=r.kind;
+   if(HUB.armed)HUB.armed.heard=armed.heard;}
+  else{HUB.turned[armed.net.name]=armed.pid; line='Okay.';}}
+ else if(intent==='confirm'&&k==='count'){armed.at=Date.now(); HUB.armed=armed; line='How many lines: '+HUB_SIZES+'?';}
  else if(intent==='confirm')line=(jb||cqJob('qr')).run(armed);
  else{
   line=jb&&jb.no||'Okay. Nothing has started.';
@@ -550,8 +576,40 @@ function hubAnswer(intent,armed){
     try{ls=!!srcAngleLoss(armed.hint,parseStory(armed.hint).hits);}catch(e2){}
     thrRecord(CURP.id,[{p:ph,a:'',loss:ls}],{now:Date.now(),own:true});}catch(e){}}}
  HUB.done={intent:intent,at:Date.now()};
- hubSay(line);
+ hubSay(line,say);
  hubCardPaint();}
+/* WHAT THE MODEL MAY NAME THIS TURN, names only and nothing about the person.
+   None while a story is being told, while the door to help is open or while a
+   release is on the screen, and never one turned down in this talk. */
+function hubBusy(){return !!(HUB.story||(typeof stSafe==='function'&&stSafe())||(typeof RUN!=='undefined'&&RUN.open));}
+function hubNets(){
+ if(!CURP||hubBusy())return [];
+ return cqNets().filter(function(x){return HUB.turned[x.name]!==CURP.id;});}
+function hubAbilities(){return hubNets().map(function(x){return x.name;});}
+/* THE PATTERN JUST NAMED: what the newest of their last few turns named that
+   Quick Release can use, or null. The asking turn is not read, because
+   "release it" under "I am so angry" reads as the anger being let go. */
+function hubJustNamed(ask){
+ var L=SRC_CHAT.filter(function(r){return r&&r.w==='me'&&r!==ask;}).slice(-6);
+ for(var i=L.length-1;i>=0;i--){var f=qrFoundFromText(L[i].t); if(f.length)return f.map(function(n){return n.i;});}
+ return null;}
+/* THE NAME THE MODEL CAME BACK WITH. Answers {line, kind} to say in place of
+   the model's words, or null and the reply is used as it came. sent is the list
+   that went out with the turn: a name not on it is nobody's answer, and it is
+   asked again here because a story or a release may have opened while the reply
+   was on its way. Nothing here runs a job. The offer only arms a question. */
+function hubWant(name,sent){
+ if(typeof name!=='string'||!Array.isArray(sent)||sent.indexOf(name)<0)return null;
+ var w=hubNets().filter(function(x){return x.name===name;})[0], r;
+ if(!w||(HUB.armed&&hubStaged(HUB.armed)))return null;
+ if(w.offer){
+  if(!srcLineOk(w.offer,{kind:'reading'}))return null;
+  var u=srcLatestUserTurn();
+  HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:w,ids:hubJustNamed(u),heard:String(u&&u.t||w.offer).trim()};
+  return {line:w.offer,kind:'reading'};}
+ try{r=cqRun(w);}catch(e){r={say:''};}
+ var line=String(r.say||'').trim(), kind=r.kind||'reading';
+ return line&&srcLineOk(line,{kind:kind})?{line:line,kind:kind}:{line:'I can not read that right now.',kind:'reading'};}
 /* ONE CALL PER FINAL SPEECH RESULT. True when the words were a request on the
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
@@ -597,6 +655,11 @@ function hubTake(v){
     else{armed.again=true; HUB.armed=armed; line='Nothing is deleted yet. Is that a yes or a no?';}
     hubSay(line); hubCardPaint(); return true;}}
   if(it.intent==='confirm'||it.intent==='decline'){hubAnswer(it.intent,armed); return true;}
+  /* a number said to an offer is the yes and the size in one, and only a
+     release has a size: said to any other offer it is not an answer */
+  else if(it.intent==='count'&&kind0==='ask'){
+   if(!/^(?:qr|audio)$/.test(armed.net.intent)){hubCardPaint(); return false;}
+   armed.n=it.arg; hubAnswer('confirm',armed); return true;}
   else if(it.intent==='count')line=hubCount(it.arg,armed);
   else if(it.intent==='putback')line=cqJob('del').back(it.arg);
   else{
@@ -640,15 +703,17 @@ function hubBack(){
 /* THE HANDS OF THE CARDS, 24 December (engine/cqplug.js, CQ design D1). The
    words are plugged in by engine/hubintent.js; this is what answers each. */
 cqPlug({id:'release',job:{
- qr:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,false,it.n);},run:hubBegin},
- audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n);},run:hubBeginAudio},
+ qr:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,false,it.n,it.pick,it.asked);},run:hubBegin},
+ audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n,it.pick,it.asked);},run:hubBeginAudio},
  offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}}}});
 cqPlug({id:'avatar',read:{avatar:hubAvatar}});
-cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing}});
-cqPlug({id:'stack',read:{archetype:hubArchetype}});
+cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
+cqPlug({id:'stack',read:{archetype:hubArchetype,sun:hubSun,stack:hubStack}});
 cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
-cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
+cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,
+ setnum:function(){return 'I can not set a number by voice. Your answers in the Intake set it. Nothing has changed.';},
+ remind:function(){return 'I can not set a reminder from here. Nothing is set.';},help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
 cqPlug({id:'ritual',read:{ritual:hubRitual}});
 cqPlug({id:'receipts',read:{releases:hubReleases,follow:hubFollow}});
 cqPlug({id:'wisdom',read:{know:function(topic){
