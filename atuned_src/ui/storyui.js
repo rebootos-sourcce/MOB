@@ -4903,12 +4903,10 @@ function srcPersonBriefNow(who,userText,story){
     token again, defensively), never who.last, an email or the account */
  T(function(){var all=String(CURP.name==null?'':CURP.name).trim(),f=all.split(/\s+/)[0];if(f&&SRC_MODEL_NOT_NAMES.indexOf(all.toLowerCase())<0)o.first=f;});
  T(function(){var v=cqFigure(r);o.cq=v;o.answering=v===null;if(v!==null&&r.tier)o.band=r.tier;});
- /* a law is lowest only when it sits below the ones left out, 24 December:
-    laws that all tied still gave three "lowest", the first three on the list */
- T(function(){var L=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(a)-lawNow(b);});
-  var bar=L.length?lawNow(L[Math.min(3,L.length-1)]):0;
-  o.laws=L.slice(0,3).filter(function(n){return lawNow(n)<bar;});});
- T(function(){o.feelings=Object.keys(S.charge||{}).filter(function(k){return S.charge[k]>0;}).sort(function(a,b){return S.charge[b]-S.charge[a];}).slice(0,3);});
+ /* ONE READER PER FACT, 24 December (CQ design D7): the lowest laws, the
+    heaviest and the last release are the cards CQ answers from (ui/hub.js) */
+ T(function(){o.laws=cqCard('record').read.laws().facts.lowest;});
+ T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.slice(0,3);});
  T(function(){var seen={};o.places=W.filter(function(n){return n.sq>0;}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return seat(n.b);}).filter(function(x){if(!x||seen[x])return false;return seen[x]=1;}).slice(0,2);});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];if(pr)o.becoming=pr.be.trim();});
  /* a real pick only: avMaskPick answers the first mask for a person who never chose one */
@@ -4919,10 +4917,8 @@ function srcPersonBriefNow(who,userText,story){
     person's release was told to CQ as the other's. rcptOf is the reader that
     asks whose. And a receipt holds a list of places: the list was looked up
     as if it were one, so a release of two or more lost its names. */
- T(function(){var x=rcptOf(CURP.id,false).filter(function(r){return r.t;}).pop(); if(!x)return;
-  var nm=[]; (x.addr||[]).forEach(function(i){var k=BY[i]&&avTagNm(BY[i].k).toLowerCase(); if(k&&nm.indexOf(k)<0)nm.push(k);});
-  var more=nm.length-3;
-  o.lastRelease=[hubWhen(x.t,Date.now()).replace(/^on /,'')].concat(nm.slice(0,3),more>0?['and '+(HUB_NUM[more]||'several')+' more']:[]).join(', ');});
+ T(function(){var x=cqCard('receipts').read.releases().facts, more=x?x.names.length-3:0; if(!x)return;
+  o.lastRelease=[x.when.replace(/^on /,'')].concat(x.names.slice(0,3),more>0?['and '+(HUB_NUM[more]||'several')+' more']:[]).join(', ');});
  T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
   o.practice=(k.run===1?'one day so far':k.run+' days running')+', today '+(k.last===k.today?'done':'not done');});
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
