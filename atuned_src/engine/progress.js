@@ -141,6 +141,37 @@ function progressApply(p,add){
  var next=progressValidate(errs,{v:PG_V, credits:b.credits.concat(add.credits)},'progress');
  return errs.length?{ok:false, errs:errs}:{ok:true, progress:next};}
 
+/* WHAT THE ALPHA COUNTS, 24 December (docs/KPI-REGISTER.md). The core journey
+   is these same four acts, one from each quarter of the loop, so the steps are
+   read off the receipts a save has just written and not off a second reading
+   of the record. An answer is codes and nothing else: which act, never which
+   story, which place, which ritual or which reading.
+
+   Only acts of today. The first save on a record older than points writes a
+   receipt for every act it ever held, and an imported one the same, and none
+   of those happened today. A challenge level is dated at midday of a day key
+   (pgDayIso), which can land a day off the clock, so it is given that day.
+
+   loop.start is the first receipt a record ever has; loop.done is the save
+   that gives it its fourth kind. Each happens once in a record's life. */
+var PG_STEPS=['loop.start'].concat(PG_ACTS.map(function(a){return a.k;}),['loop.done']);
+function progressSteps(had,added,now){
+ var today=pracDay(now), was={}, got={}, old=0;
+ (had||[]).forEach(function(x){var t=pgType(x&&x.id); if(t)was[t]=1;});
+ (added||[]).forEach(function(x){
+  var t=pgType(x&&x.id); if(!t)return;
+  var ago=today-pracDay(x.at);
+  if(ago===0||(t==='challenge.level'&&Math.abs(ago)===1))got[t]=1; else {old++; was[t]=1;}});
+ var all=function(m){return PG_ACTS.every(function(a){return was[a.k]||(m&&m[a.k]);});};
+ return PG_STEPS.filter(function(k){
+  if(k==='loop.start')return Object.keys(got).length>0&&!(had&&had.length)&&!old;
+  if(k==='loop.done')return all(got)&&!all(null);
+  return !!got[k];});}
+/* THE SEAM, bound the way bindSend is: the engine says which steps landed and
+   the host decides whether anything leaves. */
+var ACT_HOST=null;
+function bindActs(fn){ ACT_HOST=(typeof fn==='function')?fn:null; return !!ACT_HOST; }
+
 /* THE TOTAL. What is written plus what the record has earned and the next
    save will write, so the figure is right before the first save lands.
    by is the same total per act, for the hover, in PG_ACTS order. */
