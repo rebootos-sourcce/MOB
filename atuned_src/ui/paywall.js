@@ -409,7 +409,7 @@ function pwWireOnce(){
    var i=f.indexOf(document.activeElement);
    if(e.shiftKey&&(i<=0)){e.preventDefault(); f[f.length-1].focus();}
    else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault(); f[0].focus();}}},true);
- addEventListener('resize',function(){if(PW.open){pwTipHide();}});}
+ atuResize(function(){if(PW.open){pwTipHide();}});}
 
 /* ---- the sheet's own rules, injected once, the way plans.js and lock.js
    carry theirs, because the shell stylesheet is held by another seat ---- */

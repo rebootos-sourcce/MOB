@@ -434,7 +434,7 @@ function fbSay(k){if(!FB_SAY)return;var l=FB_BYK[k],v=FB_VALS[k],on=layerOn(k);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){fbOpenPanel(false);fbOpenMenu(false);}});
  addEventListener('scroll',function(){if(FB_MENU&&!FB_MENU.hidden)fbOpenMenu(false);
   if(FB_PANEL&&!FB_PANEL.hidden&&!FB_PANEL.classList.contains('sheet'))fbOpenPanel(false);},true);
- addEventListener('resize',function(){FB_FIT=-1;fbFit();fbOpenPanel(false);fbOpenMenu(false);});})();
+ atuResize(function(){FB_FIT=-1;fbFit();fbOpenPanel(false);fbOpenMenu(false);});})();
 
 /* ---- THE OVERLAYS ARRIVE WITH THE WHEEL. EZ in TASKS.md: "I want to be able
    to see the animations on these." The circles on the stage were simply
