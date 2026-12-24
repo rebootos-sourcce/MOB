@@ -44,7 +44,7 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'lucid_how_did_you_fail_one_sentence', 'lucid_misheard_is_checked', 'lucid_misheard_not_kept',
   'lucid_no_account_of_itself', 'lucid_no_promises_no_denied_words', 'lucid_no_stand_in_topic',
   'lucid_notes_stay_out', 'lucid_nothing_he_never_said', 'lucid_old_reply_dropped',
-  'lucid_correction_believed', 'lucid_reply_held_not_dropped'];
+  'lucid_correction_believed', 'lucid_reply_held_not_dropped', 'lucid_misheard_answer_settles'];
 
 /* ---- the question grader ---- */
 const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;
@@ -308,6 +308,13 @@ const TALKS = {
       const st = await m.evaluate(() => [ST_TEXT.trim(), SRC_CHAT.filter(r => r.w === 'me').map(r => r.t).join(' / '), SRC_CHAT.filter(r => r.w === 'src' && r.q === 'What happened there?').length]);
       kept.push({ b, st, n: m.sent.length, last: (m.sent[m.sent.length - 1] || {}).text }); await m.cx.close(); }
     out.lucid_correction_believed = [kept.every(k => k.st[0] === k.b && k.st[1] === k.b) && kept.slice(0, 2).every(k => k.last === k.b && k.n <= 2) && kept[2].n === 1, kept.map(k => k.st[0] + ' [sent ' + k.last + ', ' + k.n + ']').join(' | ')];
+    /* "Get up, or get at?" is settled by two words, taken early like any others: the sentence filed is the one he said */
+    const a = await open(B, port, { reply: () => 'What happened there?' }), mis = x.find(t => t.check === 'misheard');
+    await say(a, 'The bus was late and I stood in the rain.'); const asked = await say(a, mis.h, mis.alts);
+    await idle(a); await a.evaluate(() => __mic('get at', false)); await a.waitForTimeout(2200);
+    const filed = await a.evaluate(() => SRC_CHAT.filter(r => r.w === 'me').map(r => r.t));
+    out.lucid_misheard_answer_settles = [/get at\?$/i.test(asked.reply) && filed.length === 2 && /trying to get at\??$/.test(filed[1]), asked.reply + ' / ' + filed.join(' | ')];
+    await a.cx.close();
     /* a small sound as the reply lands: it waits and is said once he is quiet */
     const w = await open(B, port, { reply: () => 'What happened there?', delay: 1200 });
     await w.evaluate(() => __mic('My boss shouted at me in the meeting.', true)); await w.waitForTimeout(700);
