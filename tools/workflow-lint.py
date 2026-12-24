@@ -287,6 +287,8 @@ BROWSER = {
     'threads': ('node tests/threads.js', 20),
     'listenkeep': ('node tests/listenkeep.js', 20),
     'hub': ('node tests/hub.js', 20),
+# delete by voice, 24 December, owner ruling (tests/hubdel.js).
+    'hubdel': ('node tests/hubdel.js', 20),
 # the first arrival, 22 December: Story landing and the tutorial card (tests/firstrun.js).
     'firstrun': ('node tests/firstrun.js', 20),
 # the ritual reminder pop-up, accounts-push, 19 November (tests/remind.js).

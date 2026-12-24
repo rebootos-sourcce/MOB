@@ -631,6 +631,8 @@ jobs:
           - { gate: threadpin, timeout: 20, command: node tests/threadpin.js }
           # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js headless, tests/hub.js real Chromium)
           - { gate: hub, timeout: 20, command: node tests/hub.js }
+          # delete by voice, 24 December, owner ruling (tests/hubdel.js): one clear yes, the item's own writer, and a story with delete words starts nothing
+          - { gate: hubdel, timeout: 20, command: node tests/hubdel.js }
           # the first arrival, 22 December: every first arrival lands on Story and a three step tutorial card opens once (tests/firstrun.js, real Chromium)
           - { gate: firstrun, timeout: 20, command: node tests/firstrun.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency

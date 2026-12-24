@@ -8720,6 +8720,9 @@ function stMic(){
  var early=function(){
   if(rec!==ST_REC||ST_HUSH||!ST_WANT_LISTEN||!ST_REC_ON)return;
   var v=String(ST_LIVE||'').trim(); if(!v)return;
+  /* a delete waiting for its yes takes no guess at a word: "yes" may be the
+     front of "yesterday", so the browser's final is waited for */
+  if(typeof HUB!=='undefined'&&HUB.armed&&HUB.armed.kind==='del')return;
   /* A SENTENCE LEFT OPEN WAITS ONCE MORE, THEN GOES, 21 December: a person
      who stopped on "the" or "and" was waited on for the browser's own final
      and nothing else, which on a quiet room never came for seconds. The
@@ -8748,7 +8751,7 @@ function stMic(){
      themselves, so it needs nothing the save makes; srcNodAfter stops it if
      the turn just made turned out to be a quiet or safety turn. */
   srcTimingMark('transcriptFinal',timing); var nod=srcNodSay(v,timing); srcTurnCommit(v,timing); srcNodAfter(nod); stRenderKeep();};
- ST_REC.onresult=function(e){var fin='',live='',liveIdx=[],late='';
+ ST_REC.onresult=function(e){var fin='',live='',liveIdx=[],late='',conf=null;
   if(rec!==ST_REC||ST_HUSH)return;
   ST_MIC_HEARD=true;
   var hidAt=maskedRuns(ST_TEXT).length;
@@ -8762,7 +8765,8 @@ function stMic(){
      if(rest)late+=(late?' ':'')+rest; }
     else if(rest){ live+=(live?' ':'')+rest; liveIdx.push([i,ws.length]); }
     continue;}
-   if(e.results[i].isFinal){ if(ST_REC_DONE[i])continue; ST_REC_DONE[i]=1; fin+=t; }
+   if(e.results[i].isFinal){ if(ST_REC_DONE[i])continue; ST_REC_DONE[i]=1; fin+=t;
+    var cf=e.results[i][0].confidence; if(typeof cf==='number')conf=conf===null?cf:Math.min(conf,cf); }
    else { live+=t; liveIdx.push([i,String(t||'').trim().split(/\s+/).filter(Boolean).length]); }}
   /* the acknowledgement's own word, back through the microphone, is not the
      person (srcNodHeard, ui/srcnod.js) */
@@ -8778,7 +8782,8 @@ function stMic(){
      resend of it is not one either, and it is dropped here, before it can
      reach the entry, the circle, the draft or a reply. */
   var endpoint=speechEndEvent;if(fin.trim())speechEndEvent=null;
-  if(fin.trim()&&!srcMicDoor(fin))fin='';
+  SRC_MIC_CONF=conf;
+  try{if(fin.trim()&&!srcMicDoor(fin))fin='';}finally{SRC_MIC_CONF=null;}
   var turn=!!fin.trim();
   if(turn){var timing=srcTimingStart(endpoint);
    srcTimingMark('transcriptFinal',timing);var nod=srcNodSay(fin,timing);srcTurnCommit(fin,timing);srcNodAfter(nod);}
@@ -9945,6 +9950,7 @@ function stMicGo(){ ST_REC_DONE={};ST_REC_EARLY={};ST_LIVE_IDX=[];clearTimeout(S
    engine/evidence.js for the rule and why. The door to help is asked first
    and is never refused. The echo is only asked inside SRC_ECHO_MS of the
    last line, so a word of it said later by a person is theirs. */
+var SRC_MIC_CONF=null; /* the browser's own score for the final at the door, or null */
 function srcMicDoor(v){
  var t=String(v||'').trim();
  if(!t)return false;

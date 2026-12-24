@@ -10,6 +10,18 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## CQ deletes one thing by voice, on one clear yes (24 December)
+
+Asked "The draft says you want to delete things by voice, but the earlier plan rules that out. Do you want it?" the owner said: "Yes, delete by voice".
+
+- Supersedes, for deletion only, "Cut: billing, deletion and sharing by voice" in `docs/cq-hub/FINAL-CQ-HUB-SPEC.md`. Billing and sharing by voice stay cut.
+- Can be deleted, spoken or typed: a saved story, a ritual, a day on the ritual record, a practice in Saved. Each goes through the delete the app already had.
+- Can not: an affirmation, a release and anything else with no delete of its own (CQ says so). An account, a profile, a record or everything is never done by voice; CQ says it is in the profile menu, under Account.
+- CQ names the item and what goes with it, then asks "Delete it?". Only a clear yes in the next turn, inside 90 seconds, counts. Okay, sure, mm or a yes the browser scored low is asked once more, then dropped. Two matches are asked about; none is said.
+- It says Deleted only after the save. "Undo" or "put it back" returns a story, a ritual or a day while the app still holds it. A practice in Saved has no put back, and the question says it can't be undone.
+- The model has no part in it. `tests/hubdel.js` holds it, with forty story lines that carry delete words and start nothing.
+- The team's picks, open to a ruling: "get rid of" and "let go of" never mean delete, because people here say them about what they carry; a story is named aloud by its day and feelings, and its own words show only on the yes card.
+
 ## No pop-ups at the bottom of the screen (22 December)
 
 His words: "The very bottom of the screen, you have these pop-up messages like keep log, still listening, heard you, shit like that. I don't want any pop ups there. So find a solution, get rid of it."

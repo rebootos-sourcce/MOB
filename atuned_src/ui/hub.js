@@ -84,7 +84,7 @@
    same door every spoken line passes, and a failed action says what did not
    happen instead of claiming it did.
    ============================================================ */
-var HUB={run:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false};
+var HUB={run:null,gone:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false};
 var HUB_STORY_MS=600000;
 var HUB_ARM_MS=90000;
 var HUB_TAB={body:'ENERGY',field:'FIELD',compass:'COMPASS',ritual:'RITUAL',avatar:'INTAKE',summary:'SUMMARY',
@@ -104,7 +104,9 @@ function hubStaged(a){
  if(!a||Date.now()-a.at>HUB_ARM_MS)return false;
  /* a line or a story waiting for its yes is the same record, the same words */
  if(a.kind==='aff')return !!CURP&&CURP.id===a.pid&&!showOnly();
- if(a.kind==='count'||a.kind==='changed')return !!CURP&&CURP.id===a.pid;
+ /* and the item CQ named must still be there; a safety sentence ends it */
+ if(a.kind==='del')return !!CURP&&CURP.id===a.pid&&!showOnly()&&hubDelAt(a.o)>=0&&!(typeof stSafe==='function'&&stSafe());
+ if(a.kind==='count'||a.kind==='changed'||a.kind==='which')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  return !!q&&!q.going&&(q.ids||[]).join(',')===a.key;}
@@ -402,9 +404,9 @@ function hubRelHeard(text,conf){
 function hubAnswer(intent,armed){
  var k=armed&&armed.kind, line;
  if(intent==='confirm'&&k==='count'){armed.at=Date.now(); HUB.armed=armed; line='How many lines: '+HUB_SIZES+'?';}
- else if(intent==='confirm')line=k==='audio'?hubBeginAudio():k==='aff'?hubAffKeep(armed):k==='story'?hubStoryKeep():hubBegin();
+ else if(intent==='confirm')line=k==='audio'?hubBeginAudio():k==='aff'?hubAffKeep(armed):k==='story'?hubStoryKeep():k==='del'?hubDelRun(armed):hubBegin();
  else{
-  line=(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
+  line=k==='del'?'Okay. Nothing was deleted.':(k==='aff'||k==='story')?'Okay. Nothing saved.':'Okay. Nothing has started.';
   /* LEFT MID RELEASE IS A THREAD, 22 December (engine/threads.js): a person
      who named what they wanted to release ("the boss thing") and then said no
      has told CQ where they are. The phrase is theirs, with "my" turned to
@@ -440,11 +442,27 @@ function hubTry(v){
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
  var live=hubStaged(armed), kind0=armed&&armed.kind;
  if(live&&kind0==='changed')return hubHeardChanged(v,armed);
+ if(live&&kind0==='which'&&!hubIntent(v,{})){
+  var pk=hubDelPick(v,armed);
+  if(pk){hubSay(pk); hubCardPaint(); return true;}}
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
- var it=hubIntent(v,{staged:live&&kind0!=='count',counting:live&&kind0==='count',helped:helped}); if(!it){hubCardPaint(); return false;}
+ var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
+  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped}); if(!it){hubCardPaint(); return false;}
  var line='', kind='reading';
  try{
+  if(kind0==='del'&&/^(?:confirm|decline|unclear)$/.test(it.intent)){
+   /* A YES THAT CAME TOO LATE, OR HALF HEARD, DELETES NOTHING. The browser
+      scores its own hearing; under the floor a release's spoken mark uses, or
+      on a word that is not a yes or a no, the question is asked once more */
+   if(!live&&it.intent!=='decline'){hubSay('That question has closed. Nothing was deleted.'); hubCardPaint(); return true;}
+   var low=typeof SRC_MIC_CONF==='number'&&SRC_MIC_CONF>0&&SRC_MIC_CONF<RELHIT_VOICE_FLOOR;
+   if(it.intent==='unclear'||(it.intent==='confirm'&&low)){
+    if(armed.again)line='I didn\'t hear a clear yes. Nothing was deleted.';
+    else{armed.again=true; HUB.armed=armed; line='Nothing is deleted yet. Is that a yes or a no?';}
+    hubSay(line); hubCardPaint(); return true;}}
   if(it.intent==='confirm'||it.intent==='decline'){hubAnswer(it.intent,armed); return true;}
+  else if(it.intent==='del')line=hubDelStart(it.arg);
+  else if(it.intent==='putback')line=hubDelPutBack(it.arg);
   else if(it.intent==='qr'){
    line=hubQuick(it.arg,false,it.n);
    /* two asks: the question is answered first, then the job */
@@ -495,7 +513,7 @@ function hubTour(){
  if(typeof tutOpen!=='function')return '';
  if(S.tab!==TABREAL(TAB.STORY))setTab(TAB.STORY);
  return tutOpen(true)?'Here is the tour.':'That did not open. Nothing has changed.';}
-function hubMore(){return 'I can also show your body, field or compass, name what is heaviest, say what changed, read your releases, make an affirmation, teach you from the wisdom school, run an audiobook, or hear a story.';}
+function hubMore(){return 'I can also show your body, field or compass, name what is heaviest, say what changed, read your releases, make an affirmation, teach you from the wisdom school, run an audiobook, hear a story, or delete one.';}
 /* GO BACK TO CQ. setTab is the whole of it: the conversation (SRC_CHAT), the
    open entry (ST_TEXT) and the draft live in their own globals and are not
    cleared by a tab change, so the thread is whole on the way back. */
@@ -517,7 +535,8 @@ function hubTap(k){
 function hubTypedBox(){
  var v=String(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
- if(!hubIntent(v,{staged:hubStaged(HUB.armed),helped:!!HUB.helped}))return false;
+ var k=HUB.armed&&HUB.armed.kind;
+ if(k!=='which'&&!hubIntent(v,{staged:hubStaged(HUB.armed)&&k!=='del',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped}))return false;
  if(!hubTry(v))return false;
  var ta=document.getElementById('sttext');
  if(ta){ta.value=''; if(typeof ta.oninput==='function')ta.oninput();} else ST_TEXT='';
@@ -550,7 +569,7 @@ function hubLineSend(){
 var HUB_CARD_T=0;
 function hubCardPaint(){
  var c=typeof document!=='undefined'&&document.getElementById('hubcard'); if(!c)return;
- var a=HUB.armed, on=!!(a&&a.heard&&hubStaged(a));
+ var a=HUB.armed, on=!!(a&&a.heard&&!a.nocard&&hubStaged(a));
  clearTimeout(HUB_CARD_T);
  if(!on){c.hidden=true; c.innerHTML=''; return;}
  var h=a.heard.length>80?a.heard.slice(0,79)+'\u2026':a.heard;
