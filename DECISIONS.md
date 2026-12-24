@@ -109,6 +109,16 @@ A dated note, not a new ruling. Three levels has been the live rule since 19 Dec
 - It replaces the five levels of 3 December and the Stage 3c build of 5 December, both below. The one CQ point a level is unchanged in the code.
 - **Answered 24 December: both.** See "Avatar and quests: five answers from the owner", above. A level is chosen, a milestone is earned by days. What stood here: the Avatar and quest handshake of 24 December says a quest's level is chosen by the person and can change at any time. Here a level is earned by days. The question, its options and what each costs are in `docs/design/avatar/AVATAR-QUEST-PLAN-20261224.md`, question 1.
 
+## Release sizes are 20, 40, 60, 80 and 100, and each reads in minutes (24 December)
+
+His words: "I want to change the patterns for release to ... 10, 20, 40, 60, 80, 100. 10 is for free, 20 is the minimum, 100 is the maximum." Then, on the 10: "there are 10 will be unique patterns. The number that they'll generate a hundred, but what's unique in that will only be 10. So every week they'll only be getting 10 new ones. That's tier zero." And on how a size reads: "I think 2 minutes is the way to go. And when I click on the start, it'll show me like 2 minutes and then the number of patterns."
+
+- Supersedes 25, 50 and 100, and rule 180's fluid slider from 25 to 100 on Imprints.
+- One list, `CQ_SIZES` in `engine/cqflow.js`. The Quick page, the Imprints column, the release card and CQ's question all read it.
+- The 10 is not a size. It is the ten new patterns a week the free tier already has. Every plan has all five sizes.
+- A size is the most lines a run says, so a run also opens no more lines than its size.
+- The team's picks, open to a ruling: Imprints snaps to the same five sizes and keeps the count, CQ says lines and not minutes, and the most new patterns one run opens stays 25.
+- Held by `tests/quick-release-plan.js` and `tests/phone390.js`.
 ## The model may read each line said to CQ for a painful story (24 December)
 
 Asked "Can the AI model read each line you say to CQ to spot a painful story, with you agreeing before anything is kept?" the owner said: "Let the model read".

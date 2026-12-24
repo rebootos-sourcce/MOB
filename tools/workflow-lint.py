@@ -299,6 +299,8 @@ BROWSER = {
     'releaseplace': ('node tests/releaseplace.js', 20),
 # the threads ledger, 22 December (tests/threads.js): where a person left off, offered once a day.
     'threads': ('node tests/threads.js', 20),
+# two tabs on one record, 24 December (tests/twotabspage.js; the join itself runs headless).
+    'twotabspage': ('node tests/twotabspage.js', 20),
     'listenkeep': ('node tests/listenkeep.js', 20),
     'hub': ('node tests/hub.js', 20),
 # delete by voice, 24 December, owner ruling (tests/hubdel.js).

@@ -120,13 +120,14 @@ try{
   &&E.meterPosKey('nonsense',1)===null&&E.meterPosKey(ADDR+':Llimit:50',0)===null,
   'a plan key and a pass name one position key, and anything else names none');
  let bad=[];
- if(has('relPos'))[25,50,100].forEach(dose=>E.W.forEach(n=>CH.forEach(ch=>{
+ if(has('relPos'))[20,25,40,50,60,80,100].forEach(dose=>E.W.forEach(n=>CH.forEach(ch=>{
   const head=E.LINES_PER_CH-1-(n.i%E.LINES_PER_CH), seen={};
   for(let p=0;p<dose;p++){const q=E.relPos(head,p); seen[q]=(seen[q]||0)+1;}
   const want=Math.min(dose,E.LINES_PER_CH), per=dose/E.LINES_PER_CH;
   if(Object.keys(seen).length!==want)bad.push(dose+' '+n.i+' '+ch+' distinct '+Object.keys(seen).length);
-  if(dose>=E.LINES_PER_CH&&Object.values(seen).some(v=>v!==per))bad.push(dose+' '+n.i+' '+ch+' uneven');})));
- ok(has('relPos')&&bad.length===0,'at doses 25, 50 and 100, at every address and channel, a block says each position the same number of times, '+J(bad.slice(0,3)));
+  /* 60 and 80 do not divide by the fifty, so even there is the two counts either side of the share */
+  if(dose>=E.LINES_PER_CH&&Object.values(seen).some(v=>dose%E.LINES_PER_CH?v<Math.floor(per)||v>Math.ceil(per):v!==per))bad.push(dose+' '+n.i+' '+ch+' uneven');})));
+ ok(has('relPos')&&bad.length===0,'at every dose from 20 to 100, at every address and channel, a block says each position evenly, '+J(bad.slice(0,3)));
 }catch(e){F++; console.log('  FAIL  the group threw, which on a build without this work is the defect: '+e.message);}
 
 g('R2.4 · the said ledger, which billing never reads');

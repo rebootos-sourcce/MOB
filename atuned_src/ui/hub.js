@@ -193,7 +193,7 @@ function hubStoryText(hint){
  return qrFoundFromText(hint).length?hint:'';}
 /* THE QUICK RELEASE IS THE FIRST FLOW: what, how many lines, Start?, the run,
    the rest, what changed. Nothing opens before the number is known. */
-var HUB_SIZES='25, 50 or 100';
+var HUB_SIZES=CQ_SIZES.slice(0,-1).join(', ')+' or '+CQ_SIZES[CQ_SIZES.length-1];
 /* pick is the patterns already named in the open talk. asked says the person
    only said yes to a question of CQ's, so they did not name nothing */
 function hubQuick(hint,audio,n,pick,asked){

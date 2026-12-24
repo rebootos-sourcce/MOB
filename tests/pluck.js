@@ -11,6 +11,12 @@
             hand before the picker was written. A wrong pick is worse than a
             miss, so one wrong pick fails; a miss is printed and counted
    TRAPS    forty more, labelled after the rules and before they were run
+   FRESH    ten talks and ten traps labelled before the picker could hear a
+            feeling (24 December, after his second talk) and never tuned on:
+            1 right, 0 wrong, 9 missed before; 7 right, 0 wrong, 3 missed on
+            the first run after. Two of the three were then fixed ("I kept
+            hesitating", and "they stopped me" read as a thing taken back), so
+            from here the set is a regression set and not a blind one
    RATE     a forty turn talk: never two running, never one in four or more,
             never the first two turns, never the same words twice
    NO       a no ends it for the talk, a correction throws the phrase away
@@ -56,6 +62,13 @@ ok(fx('pluckexam.json').filter(t => t.turns.every(x => !x.pluck)).length >= 20, 
 exam('pluckexam.json', 0, 0);
 g('TRAPS · forty lines');
 exam('pluckblind.json', 0, 3);
+g('FRESH · ten talks and ten traps of feelings');
+exam('pluckfresh.json', 0, 1);
+g('HIS SECOND TALK · lines 4, 10 and 20');
+for (const [t, q, l] of [['There\'s this really hot chick that I like, but I just don\'t know if I could talk to her.', 'don\'t know if I could talk to her', /^You don’t know if you could\. /], ['Being rejected.', 'rejected', /^Rejected\. /], ['I was hesitating.', 'hesitating', /^You were hesitating\. /],
+  ['I decided not to talk to her. I walked away. I felt small.', 'felt small', /^You walked away and felt small\. What did you tell yourself on the way\?$/]]) {
+  const p = E.pluckFind(t, {}); ok(p && p.quote === q && l.test(E.pluckLine(p, 0)), '"' + t + '" ' + JSON.stringify(p && [p.quote, E.pluckLine(p, 0)])); }
+for (const t of ['I felt small.', 'I was hesitating.']) ok(!run(['hey', 'hi', 'I felt left out', t])[3].pluck, 'and a feeling a turn is not plucked a turn: ' + t);
 g('NAMED · the owner\'s own two');
 {
   const worked = 'work was fine, my boss did his usual thing in the meeting, whatever, I\'m just tired';
@@ -119,10 +132,10 @@ for (const [t, why, ctx] of [['do I always mess it up?', 'question'], ['I said a
 g('LINES · one curious question in their words');
 {
   const forms = Object.keys(E.PLUCK_ASK), seen = {};
-  for (const x of lines) for (let k = 0; k < E.PLUCK_ASK[x.pk.form].length; k++) {
-    const l = E.pluckLine(x.pk, k); seen[x.pk.form] = 1;
+  for (const x of lines) for (let k = 0; k < (x.pk.asks || E.PLUCK_ASK[x.pk.form]).length; k++) {
+    const l = E.pluckLine(x.pk, k), own = x.pk.asks ? l.replace(/^You (?:feel|felt) [a-z ]+\. /, '') : l; seen[x.pk.form] = 1; /* "You feel left out." is their word, not CQ asking how it feels */
     const v = E.srcVetLine(l, { kind: 'friend', text: x.text, last: x.last });
-    if (!v.ok || (l.match(/\?/g) || []).length !== 1 || !/\?$/.test(l) || /\b(?:why|because|should|sounds|feel)\b/i.test(l) || /[\u2014\u2013{}]/.test(l) || !x.text.includes(x.pk.quote) || !E.pluckAsked(l, x.pk.quote))
+    if (!v.ok || (l.match(/\?/g) || []).length !== 1 || !/\?$/.test(l) || /\b(?:why|because|should|sounds|feel)\b/i.test(own) || /[\u2014\u2013{}]/.test(l) || !x.text.includes(x.pk.quote) || !E.pluckAsked(l, x.pk.quote))
       ok(false, 'the line fails: ' + l + ' ' + JSON.stringify(v.fails)); }
   ok(lines.length > 40, lines.length + ' picks, each read through the line check, one question, no why, their words letter for letter');
   ok(forms.every(f => seen[f]), 'every form was reached: ' + forms.filter(f => !seen[f]).join(', '));
