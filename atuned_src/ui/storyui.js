@@ -4870,6 +4870,8 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
 var SRC_FRIEND_NEUTRAL='Tell me more.';
+/* what stands in place of a written reply that says a job was done and none was */
+var SRC_NOT_DONE='I have not changed anything.';
 /* THE NEUTRAL LINE, FROM WHAT IS KNOWN, 22 December (AI director). "Tell me
    more." was the line every held reply fell back to, and a person whose reply
    was held heard the same four words the model had just been refused for. When
@@ -5092,7 +5094,10 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
- var recent=ticket.scopeSession?srcTalkRecent(SRC_CHAT,cur,who,undefined,user,SRC_FROM,recovery):[];
+ var recent=ticket.scopeSession?srcTalkRecent(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT,cur,who,undefined,user,SRC_FROM,recovery):[];
+ var jobs=recent.filter(function(r){return r.job!==undefined;}), told=recent.filter(function(r){return r.hub&&r.speaker==='me';});
+ ticket.did=!!jobs.length&&jobs[jobs.length-1].job===true;   /* the newest job in the window has its save */
+ ticket.hubText=told.map(function(r){return r.text;}).join('\n');
  // Dialogue can explain a correction, but only the surviving user evidence
  // may support a personal assertion. Earlier assistant text is not evidence.
  if(recovery){var evidence=srcRecoveryEvidence(recent,sent.text,plan.act);
@@ -5113,7 +5118,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.briefText=ticket.brief?ticket.brief.text:'';
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText):
+  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -5175,8 +5180,12 @@ function srcModelLand(ticket,mt,r){
     turned into the neutral line because Tuesday and shame were in no entry.
     A number or a day in neither the brief nor his words still holds it. */
  if(ticket.briefText)fctx.text+='\n'+ticket.briefText;
+ if(ticket.hubText)fctx.text+='\n'+ticket.hubText;
  if(line&&current){
   var kept=srcFriendCut(srcStockCut(line),fctx.text);
+  /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
+     when the newest one in the talk it was shown landed on the record */
+  if(kept&&srcDoneClaim(kept)&&!ticket.did)kept=SRC_NOT_DONE;
   if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,'',fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);

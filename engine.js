@@ -41130,7 +41130,40 @@ function srcTalkTurn(row,who){
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
  var s=srcModelStrip(raw,who);
  if(!s.text.trim()||s.text.length>SRC_MODEL_WIRE)return null;
- return {speaker:speaker, text:s.text};}
+ var o={speaker:speaker, text:s.text};
+ if(row.hub){o.hub=1; if(row.job!==undefined)o.job=row.job;}
+ return o;}
+/* CQ KNOWS WHAT IT DID, 24 December (CQ design D4). The hub answers a request
+   without the model and files no turn, so the model never saw that CQ had just
+   run a release, and "what did you just do?" was answered from nothing. This
+   lays what was asked and what CQ said into the conversation at the place they
+   happened, for the model's window only: the page's own thread and the entry
+   are not touched. chat is SRC_CHAT. log is the hub's items, oldest first,
+   {after, at, said, line, job}: after is the last row there was, and one whose
+   conversation has since ended goes first. The ask travels with the answer
+   because an answer to nothing is refused, by srcTalkRecent below and by a
+   provider that wants a person's turn first. */
+function srcTalkWithHub(chat,log){
+ chat=Array.isArray(chat)?chat:[];
+ if(!Array.isArray(log)||!log.length)return chat;
+ var out=[], lay=function(i){
+  log.forEach(function(x){
+   if(!x||chat.indexOf(x.after)!==i)return;
+   if(x.said)out.push({w:'me', a:typeof x.at==='number'?x.at:0, t:x.said, hub:1});
+   var r={w:'src', q:x.line, hub:1}; if(x.job!==undefined)r.job=x.job; out.push(r);});};
+ lay(-1);
+ chat.forEach(function(r,i){out.push(r); lay(i);});
+ return out;}
+/* A REPLY THAT SAYS A JOB WAS DONE. The model writes words and changes nothing,
+   so "Done, I added breathing to your ritual" is only true when the app did it
+   and has the save to show. The page asks this of every written reply and
+   holds one with no saved job behind it. First person and finished only: "No,
+   it did not save" and "you saved her" are not claims of this kind, what
+   stands in quotes is somebody's words, and "it's done" is left alone because
+   people say it of a marriage. */
+var SRC_DONE_CLAIM=/^\s*(?:(?:okay|ok|alright|sure|yes|yep)[,.!]?\s+)?(?:all\s+)?(?:done|saved|added|deleted|removed)\b\s*(?:[,.!:]|$)|\bi(?:'ve| have)?(?: just| now| already)? (?:added|saved|deleted|removed|logged|marked|recorded|updated|scheduled|ran (?:a|the|your)|started (?:a|the|your))\b|\b(?:it|that|this)(?:'s| is| has been) (?:now |all |already )?(?:saved|added|deleted|in your ritual)\b/i;
+function srcDoneClaim(line){
+ return SRC_DONE_CLAIM.test(String(line==null?'':line).replace(/[\u2018\u2019]/g,"'").replace(/["\u201c][^"\u201d]*["\u201d]/g,' '));}
 /* Earlier finalized rows only. The latest user row travels separately.
    Preserve real repeated utterances by matching the current row by identity,
    not by string. Scan a bounded window and do not cross the subject boundary. */
@@ -41176,7 +41209,9 @@ function srcRecoveryEvidence(recent,current,act){
  var last=typeof current==='string'?current:'', evidence=[], ids=[];
  if(act!=='correct'&&Array.isArray(recent)){
   recent.forEach(function(r,i){
-   if(!r||r.speaker!=='them'||typeof r.text!=='string'||!r.text.trim())return;
+   /* a request to the hub is not a statement about the person, and "no" to
+      "Start?" is not a correction of what they said before it */
+   if(!r||r.hub||r.speaker!=='them'||typeof r.text!=='string'||!r.text.trim())return;
    if(srcRecoveryAct({text:r.text})==='correct'){evidence=[];ids=[];}
    evidence.push(r.text);ids.push('r'+i);
   });
@@ -47555,7 +47590,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
                  srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
-                 srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
+                 srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent, srcTalkWithHub:srcTalkWithHub, srcDoneClaim:srcDoneClaim,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
                  SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcClaimsTrim:srcClaimsTrim, srcFriendCut:srcFriendCut, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,

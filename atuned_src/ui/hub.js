@@ -84,16 +84,37 @@
    same door every spoken line passes, and a failed action says what did not
    happen instead of claiming it did.
    ============================================================ */
-var HUB={run:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false};
+var HUB={run:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false,ask:'',did:undefined,log:[]};
+var HUB_LOG_MAX=12;
 var HUB_STORY_MS=600000;
 var HUB_ARM_MS=90000;
 var HUB_TAB={body:'ENERGY',field:'FIELD',compass:'COMPASS',ritual:'RITUAL',avatar:'INTAKE',summary:'SUMMARY',
  story:'STORY',imprints:'IMPRINTS',masks:'MASKS'};
-function hubSay(line,kind){
+/* WHAT CQ SAID AND DID, FOR THE MODEL, 24 December (CQ design D4). hubSay is
+   the one door every hub line goes through, so each line is kept there, in
+   memory, with what was asked and the row of the talk it came after.
+   srcModelAsk lays them into the turns it sends (srcTalkWithHub). HUB.ask is
+   the words being answered, held only while they are. HUB.did is a job's
+   outcome: true when its save landed, false when it did not, absent when there
+   was no job, and what is kept about a job is read off the saved receipt and
+   never off what was asked for. */
+function hubNote(line,done){
+ var pid=typeof CURP!=='undefined'&&CURP&&CURP.id; if(!pid)return;
+ var x={pid:pid, after:SRC_CHAT[SRC_CHAT.length-1]||null, at:String(typeof ST_TEXT==='string'?ST_TEXT:'').length,
+  said:String(HUB.ask||'').trim(), line:line};
+ if(done!==undefined)x.job=done;
+ HUB.ask=''; HUB.did=undefined;
+ HUB.log.push(x); while(HUB.log.length>HUB_LOG_MAX)HUB.log.shift();}
+function hubTalked(chat){
+ return srcTalkWithHub(chat,HUB.log.filter(function(x){return !!CURP&&x.pid===CURP.id;}));}
+function hubSay(line,kind,job){
  line=String(line||'').trim(); if(!line)return false;
  kind=kind||'reading';
- /* a held line does not undo the action, so something fixed is always said */
- if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Done.';
+ /* a held line does not undo the action, so something fixed is always said. It
+    said "Done." until 24 December, over a refused save as readily as over a
+    landed one, so what is said now claims nothing. */
+ if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Okay.';
+ hubNote(job||line,HUB.did);
  status(line);
  /* the speaker vets by its own kind, so a card or a definition keeps the kind
     it was checked as and is not read again as a reading */
@@ -170,11 +191,16 @@ function hubRunMine(){return !!(HUB.run&&typeof RUN!=='undefined'&&HUB.run.id===
 function hubRunEnd(o){
  var run=HUB.run; if(!run||run.id!==o.id||!CURP||CURP.id!==run.pid)return false;
  var saved=!!(CURP.meter&&CURP.meter.qr&&CURP.meter.qr.runs.some(function(r){return r.id===run.id;}));
+ /* the job as the receipt has it, or as not kept */
+ var rc=rcptOf(run.pid,false).filter(function(r){return r.id===run.id;})[0];
+ HUB.did=!!(saved&&rc);
  if(!saved){HUB.run=null; return hubSay(o.reach>0?'That didn\'t save. Nothing was charged.':'You ended early. No line was reached, so nothing was saved.');}
  var line=o.ph==='complete'?'Congratulations. You finished your release.':'You ended early. You released '+o.reach+' '+(o.reach===1?'line':'lines')+'.';
+ var job=rc?'I ran a quick release of '+hubNames(rc.addr,'led by')+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
+  :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
- if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST);
- hubSay(line); return hubRestDone();}
+ if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
+ hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
 function hubRestDone(){
  var run=HUB.run; if(!run||!run.ended)return false;
@@ -351,6 +377,7 @@ function hubAffirm(theme){
 /* THE YES. Read the kept set, add the one line, write the whole set. A line
    already kept is said so and written twice by nobody. */
 function hubAffKeep(a){
+ HUB.did=false;
  if(showOnly())return hubExample();
  if(!(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&CURP&&CURP.id))return 'That didn\'t save. Nothing changed.';
  var cur=affKept(), old=cur?cur.rows:[];
@@ -360,7 +387,7 @@ function hubAffKeep(a){
  if(!w.ok)return 'That didn\'t save. Nothing changed.';
  CURP.practice=w.P;
  if(pSave()!==true){CURP.practice=was; return 'That didn\'t save. Nothing changed.';}
- return 'It\'s in your ritual.';}
+ HUB.did=true; return 'It\'s in your ritual.';}
 /* LET ME TELL YOU A STORY. From here until they stop, the matcher is off for
    the person's own talk (hubTry), so what they say is a story and reaches the
    ordinary conversation untouched. */
@@ -381,7 +408,7 @@ function hubStoryEnd(){
  return 'Okay. That\'s your story'+(ids.length?', about '+hubNames(ids,'led by'):'')+'. Keep this?';}
 function hubStoryKeep(){
  if(showOnly())return hubExample();
- var r=stCommit();
+ var r=stCommit(); HUB.did=!!(r&&r.ok);
  return r&&r.ok?'Saved.':'That didn\'t save. Nothing changed.';}
 /* THE RELEASE SCREEN'S OWN EARS. A staged release opens the release's own
    microphone when Voice is on (relListenOpen), and from that moment a yes is
@@ -394,10 +421,11 @@ function hubRelHeard(text,conf){
  HUB.armed=null;
  var floor=typeof RELHIT_VOICE_FLOOR==='number'?RELHIT_VOICE_FLOOR:0.8;
  if(typeof conf==='number'&&conf<floor)return false;
- if(armed.kind==='changed')return hubStaged(armed)&&hubHeardChanged(text,armed);
+ if(armed.kind==='changed'){
+  HUB.ask=text; var heard=hubStaged(armed)&&hubHeardChanged(text,armed); HUB.ask=''; return heard;}
  var it=hubIntent(text,{staged:hubStaged(armed)});
  if(!it||(it.intent!=='confirm'&&it.intent!=='decline'))return false;
- hubAnswer(it.intent,armed);
+ HUB.ask=text; hubAnswer(it.intent,armed);
  return true;}
 function hubAnswer(intent,armed){
  var k=armed&&armed.kind, line;
@@ -420,6 +448,9 @@ function hubAnswer(intent,armed){
 /* ONE CALL PER FINAL SPEECH RESULT. True when the words were a request on the
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
+ HUB.ask=String(v==null?'':v);
+ try{return hubTake(v);}finally{HUB.ask=''; HUB.did=undefined;}}
+function hubTake(v){
  var armed=HUB.armed; HUB.armed=null;
  /* A STORY BEING TOLD. Only its end is a request. A person who says nothing
     for ten minutes has stopped, and a story that was flagged unsafe is the
@@ -561,7 +592,7 @@ function hubCardPaint(){
  HUB_CARD_T=setTimeout(hubCardPaint,Math.max(0,HUB_ARM_MS-(Date.now()-a.at))+50);}
 function hubCardPress(intent){
  var a=HUB.armed; if(!a||!hubStaged(a))return false;
- HUB.armed=null; hubAnswer(intent,a); return true;}
+ HUB.armed=null; HUB.ask=intent==='confirm'?'Yes.':'No.'; hubAnswer(intent,a); return true;}
 /* ONE DELEGATED SET OF LISTENERS, the shape the launcher uses: every control
    here is rebuilt on each stRender, so nothing is bound to the node. */
 function hubCss(){

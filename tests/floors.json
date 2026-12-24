@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 24 December: hubtalk 16, a new gate (tests/hubtalk.js, CQ design D4): what the hub said and did is in the next request as CQ's own turn, a job from its saved receipt, and no written reply says done without one. srctalk2 to 258 for the pure half, cqexam 10 to 11 (a reply that says done with no change is held now), and hub 41 to 140, which had drifted. Read off green runs.",
     "Added 24 December: cqexam 10, a new gate (tools/cqexam.js --gate, CQ design D8), the stand in model only: the 7 held checks of the six talks and the 3 of the 34 plain asks CQ answers right today. The other 31 are printed as misses and are not in the count; the step that teaches one raises this. Read off a green run.",
     "Raised 24 December: personbrief 42 to 57 (CQ design, step 1): the notes the model gets are held to this person's record. Two profiles in one browser, a release of three and of five patterns, laws that tie, and a stack nobody chose. Read off a green run; 11 of the 15 new checks fail on trunk 72756a5c2.",
     "Added 22 December: listening 33, a new gate (tests/listening.js): old journal entries dated and sent only when touched or asked, no-question flag only after two questions or a stop, a split sentence resent whole, choice answers not dropped as echo, words kept across a restart, the silent mic warning.",
@@ -430,7 +431,8 @@
     "insightread": 457,
     "sniffrecall": 97,
     "personbrief": 57,
-    "cqexam": 10,
+    "cqexam": 11,
+    "hubtalk": 16,
     "listening": 33,
     "releasewrite": 63,
     "release-ladder": 12,
@@ -490,7 +492,7 @@
     "profchip": 19,
     "talktest": 31,
     "srcmodel": 230,
-    "srctalk2": 250,
+    "srctalk2": 258,
     "srcmodelpage": 294,
     "cqai007live": 6,
     "cqai009": 14,
@@ -506,7 +508,7 @@
     "threadpin": 9,
     "hubintent": 446,
     "threads": 122,
-    "hub": 41,
+    "hub": 140,
     "firstrun": 139,
     "golden": 156
   },

@@ -288,6 +288,7 @@ BROWSER = {
     'listenkeep': ('node tests/listenkeep.js', 20),
     'hub': ('node tests/hub.js', 20),
 # CQ's exam, 24 December, the stand in model only (tools/cqexam.js --gate).
+    'hubtalk': ('node tests/hubtalk.js', 20),
     'cqexam': ('node tools/cqexam.js --gate', 20),
 # the first arrival, 22 December: Story landing and the tutorial card (tests/firstrun.js).
     'firstrun': ('node tests/firstrun.js', 20),

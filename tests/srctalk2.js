@@ -800,5 +800,26 @@ g('=== CR-04, conversation-claims-1: the scope, the binding, and support read pe
   'the turn\'s own words, cited honestly, still pass');
 }
 
+/* CQ KNOWS WHAT IT DID, 24 December (CQ design D4): the hub's answers in the
+   model's window, and the claim of a finished job. */
+{
+ const L=E.srcTalkWithHub, me=t=>({w:'me',t,a:1}), src=q=>({w:'src',q});
+ const a=me('my boss shouted'), b=src('What did he say?'), c=me('what did you just do'), cur=src('');
+ const chat=[a,b,c,cur], log=[{after:b,at:3,said:'quick release',line:'How many lines?'},{after:b,at:3,said:'',line:'I ran it and it saved.',job:true}];
+ const m=L(chat,log), rec=srcTalkRecent(m,cur,WHO,undefined,c,0,true);
+ ok(rec.map(r=>r.speaker+':'+r.text).join('|')==='them:my boss shouted|me:What did he say?|them:quick release|me:How many lines?|me:I ran it and it saved.','the hub\'s answers sit where they happened, as CQ\'s own turns: '+JSON.stringify(rec));
+ ok(rec[4].job===true&&rec[2].hub===1,'and a job is marked by its save');
+ ok(chat.length===4&&L(chat,[])===chat&&L(null,log).length===3,'the page\'s own thread is never written to');
+ const only=[c,cur], r2=srcTalkRecent(L(only,[{after:null,at:0,said:'how is my avatar',line:'It is well.'}]),cur,WHO,undefined,c,0,true);
+ ok(r2.length===2&&r2[0].speaker==='them','before the first turn of a talk the ask goes with the answer, so the window never opens on a reply: '+JSON.stringify(r2));
+ ok(srcTalkRecent(L(only,[{after:{},at:0,said:'run it',line:'Starting.'}]),cur,WHO,undefined,c,0,true).length===2,'an answer whose talk has ended goes first');
+ const ev=srcRecoveryEvidence([{speaker:'them',text:'my boss shouted'},{speaker:'them',text:'no',hub:1},{speaker:'me',text:'Okay.',hub:1}],'and I froze','say');
+ ok(JSON.stringify(ev.ids)==='["r0","u"]','a no to the hub is not evidence and does not wipe what was said before it: '+JSON.stringify(ev.ids));
+ const yes=['Done, I added breathing to your ritual.','I just saved that.','I’ve deleted it.','It’s in your ritual.','Okay, done.','That is saved.','I ran a release for you.'];
+ const no=['No, it did not save.','You saved her that day.','I have not changed anything.','Are you done with him?','You said “I added too much.”','What did you do when it was over?','Was it done to you?','So it’s done, you and him.'];
+ ok(yes.every(E.srcDoneClaim),'a finished job claimed is seen: '+JSON.stringify(yes.filter(x=>!E.srcDoneClaim(x))));
+ ok(!no.some(E.srcDoneClaim),'and talk is not one: '+JSON.stringify(no.filter(E.srcDoneClaim)));
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

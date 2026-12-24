@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5352 d3681a31f 2026-12-24 09:49"><head><meta charset="utf-8">
+<html lang="en" data-build="v5353 41a5c023a 2026-12-24 10:11"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -56817,7 +56817,40 @@ function srcTalkTurn(row,who){
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
  var s=srcModelStrip(raw,who);
  if(!s.text.trim()||s.text.length>SRC_MODEL_WIRE)return null;
- return {speaker:speaker, text:s.text};}
+ var o={speaker:speaker, text:s.text};
+ if(row.hub){o.hub=1; if(row.job!==undefined)o.job=row.job;}
+ return o;}
+/* CQ KNOWS WHAT IT DID, 24 December (CQ design D4). The hub answers a request
+   without the model and files no turn, so the model never saw that CQ had just
+   run a release, and "what did you just do?" was answered from nothing. This
+   lays what was asked and what CQ said into the conversation at the place they
+   happened, for the model's window only: the page's own thread and the entry
+   are not touched. chat is SRC_CHAT. log is the hub's items, oldest first,
+   {after, at, said, line, job}: after is the last row there was, and one whose
+   conversation has since ended goes first. The ask travels with the answer
+   because an answer to nothing is refused, by srcTalkRecent below and by a
+   provider that wants a person's turn first. */
+function srcTalkWithHub(chat,log){
+ chat=Array.isArray(chat)?chat:[];
+ if(!Array.isArray(log)||!log.length)return chat;
+ var out=[], lay=function(i){
+  log.forEach(function(x){
+   if(!x||chat.indexOf(x.after)!==i)return;
+   if(x.said)out.push({w:'me', a:typeof x.at==='number'?x.at:0, t:x.said, hub:1});
+   var r={w:'src', q:x.line, hub:1}; if(x.job!==undefined)r.job=x.job; out.push(r);});};
+ lay(-1);
+ chat.forEach(function(r,i){out.push(r); lay(i);});
+ return out;}
+/* A REPLY THAT SAYS A JOB WAS DONE. The model writes words and changes nothing,
+   so "Done, I added breathing to your ritual" is only true when the app did it
+   and has the save to show. The page asks this of every written reply and
+   holds one with no saved job behind it. First person and finished only: "No,
+   it did not save" and "you saved her" are not claims of this kind, what
+   stands in quotes is somebody's words, and "it's done" is left alone because
+   people say it of a marriage. */
+var SRC_DONE_CLAIM=/^\s*(?:(?:okay|ok|alright|sure|yes|yep)[,.!]?\s+)?(?:all\s+)?(?:done|saved|added|deleted|removed)\b\s*(?:[,.!:]|$)|\bi(?:'ve| have)?(?: just| now| already)? (?:added|saved|deleted|removed|logged|marked|recorded|updated|scheduled|ran (?:a|the|your)|started (?:a|the|your))\b|\b(?:it|that|this)(?:'s| is| has been) (?:now |all |already )?(?:saved|added|deleted|in your ritual)\b/i;
+function srcDoneClaim(line){
+ return SRC_DONE_CLAIM.test(String(line==null?'':line).replace(/[\u2018\u2019]/g,"'").replace(/["\u201c][^"\u201d]*["\u201d]/g,' '));}
 /* Earlier finalized rows only. The latest user row travels separately.
    Preserve real repeated utterances by matching the current row by identity,
    not by string. Scan a bounded window and do not cross the subject boundary. */
@@ -56863,7 +56896,9 @@ function srcRecoveryEvidence(recent,current,act){
  var last=typeof current==='string'?current:'', evidence=[], ids=[];
  if(act!=='correct'&&Array.isArray(recent)){
   recent.forEach(function(r,i){
-   if(!r||r.speaker!=='them'||typeof r.text!=='string'||!r.text.trim())return;
+   /* a request to the hub is not a statement about the person, and "no" to
+      "Start?" is not a correction of what they said before it */
+   if(!r||r.hub||r.speaker!=='them'||typeof r.text!=='string'||!r.text.trim())return;
    if(srcRecoveryAct({text:r.text})==='correct'){evidence=[];ids=[];}
    evidence.push(r.text);ids.push('r'+i);
   });
@@ -63247,7 +63282,7 @@ if(typeof module!=='undefined'&&module.exports){
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
                  srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
-                 srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
+                 srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent, srcTalkWithHub:srcTalkWithHub, srcDoneClaim:srcDoneClaim,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
                  SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcClaimsTrim:srcClaimsTrim, srcFriendCut:srcFriendCut, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
@@ -95228,6 +95263,8 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
 var SRC_FRIEND_NEUTRAL='Tell me more.';
+/* what stands in place of a written reply that says a job was done and none was */
+var SRC_NOT_DONE='I have not changed anything.';
 /* THE NEUTRAL LINE, FROM WHAT IS KNOWN, 22 December (AI director). "Tell me
    more." was the line every held reply fell back to, and a person whose reply
    was held heard the same four words the model had just been refused for. When
@@ -95450,7 +95487,10 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
- var recent=ticket.scopeSession?srcTalkRecent(SRC_CHAT,cur,who,undefined,user,SRC_FROM,recovery):[];
+ var recent=ticket.scopeSession?srcTalkRecent(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT,cur,who,undefined,user,SRC_FROM,recovery):[];
+ var jobs=recent.filter(function(r){return r.job!==undefined;}), told=recent.filter(function(r){return r.hub&&r.speaker==='me';});
+ ticket.did=!!jobs.length&&jobs[jobs.length-1].job===true;   /* the newest job in the window has its save */
+ ticket.hubText=told.map(function(r){return r.text;}).join('\n');
  // Dialogue can explain a correction, but only the surviving user evidence
  // may support a personal assertion. Earlier assistant text is not evidence.
  if(recovery){var evidence=srcRecoveryEvidence(recent,sent.text,plan.act);
@@ -95471,7 +95511,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.briefText=ticket.brief?ticket.brief.text:'';
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent,controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText):
+  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -95533,8 +95573,12 @@ function srcModelLand(ticket,mt,r){
     turned into the neutral line because Tuesday and shame were in no entry.
     A number or a day in neither the brief nor his words still holds it. */
  if(ticket.briefText)fctx.text+='\n'+ticket.briefText;
+ if(ticket.hubText)fctx.text+='\n'+ticket.hubText;
  if(line&&current){
   var kept=srcFriendCut(srcStockCut(line),fctx.text);
+  /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
+     when the newest one in the talk it was shown landed on the record */
+  if(kept&&srcDoneClaim(kept)&&!ticket.did)kept=SRC_NOT_DONE;
   if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,'',fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
@@ -120612,16 +120656,37 @@ try{window.__at&&window.__at('ui/ritual.js');}catch(e){}
    same door every spoken line passes, and a failed action says what did not
    happen instead of claiming it did.
    ============================================================ */
-var HUB={run:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false};
+var HUB={run:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false,ask:'',did:undefined,log:[]};
+var HUB_LOG_MAX=12;
 var HUB_STORY_MS=600000;
 var HUB_ARM_MS=90000;
 var HUB_TAB={body:'ENERGY',field:'FIELD',compass:'COMPASS',ritual:'RITUAL',avatar:'INTAKE',summary:'SUMMARY',
  story:'STORY',imprints:'IMPRINTS',masks:'MASKS'};
-function hubSay(line,kind){
+/* WHAT CQ SAID AND DID, FOR THE MODEL, 24 December (CQ design D4). hubSay is
+   the one door every hub line goes through, so each line is kept there, in
+   memory, with what was asked and the row of the talk it came after.
+   srcModelAsk lays them into the turns it sends (srcTalkWithHub). HUB.ask is
+   the words being answered, held only while they are. HUB.did is a job's
+   outcome: true when its save landed, false when it did not, absent when there
+   was no job, and what is kept about a job is read off the saved receipt and
+   never off what was asked for. */
+function hubNote(line,done){
+ var pid=typeof CURP!=='undefined'&&CURP&&CURP.id; if(!pid)return;
+ var x={pid:pid, after:SRC_CHAT[SRC_CHAT.length-1]||null, at:String(typeof ST_TEXT==='string'?ST_TEXT:'').length,
+  said:String(HUB.ask||'').trim(), line:line};
+ if(done!==undefined)x.job=done;
+ HUB.ask=''; HUB.did=undefined;
+ HUB.log.push(x); while(HUB.log.length>HUB_LOG_MAX)HUB.log.shift();}
+function hubTalked(chat){
+ return srcTalkWithHub(chat,HUB.log.filter(function(x){return !!CURP&&x.pid===CURP.id;}));}
+function hubSay(line,kind,job){
  line=String(line||'').trim(); if(!line)return false;
  kind=kind||'reading';
- /* a held line does not undo the action, so something fixed is always said */
- if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Done.';
+ /* a held line does not undo the action, so something fixed is always said. It
+    said "Done." until 24 December, over a refused save as readily as over a
+    landed one, so what is said now claims nothing. */
+ if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:kind}))line='Okay.';
+ hubNote(job||line,HUB.did);
  status(line);
  /* the speaker vets by its own kind, so a card or a definition keeps the kind
     it was checked as and is not read again as a reading */
@@ -120698,11 +120763,16 @@ function hubRunMine(){return !!(HUB.run&&typeof RUN!=='undefined'&&HUB.run.id===
 function hubRunEnd(o){
  var run=HUB.run; if(!run||run.id!==o.id||!CURP||CURP.id!==run.pid)return false;
  var saved=!!(CURP.meter&&CURP.meter.qr&&CURP.meter.qr.runs.some(function(r){return r.id===run.id;}));
+ /* the job as the receipt has it, or as not kept */
+ var rc=rcptOf(run.pid,false).filter(function(r){return r.id===run.id;})[0];
+ HUB.did=!!(saved&&rc);
  if(!saved){HUB.run=null; return hubSay(o.reach>0?'That didn\'t save. Nothing was charged.':'You ended early. No line was reached, so nothing was saved.');}
  var line=o.ph==='complete'?'Congratulations. You finished your release.':'You ended early. You released '+o.reach+' '+(o.reach===1?'line':'lines')+'.';
+ var job=rc?'I ran a quick release of '+hubNames(rc.addr,'led by')+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
+  :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
- if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST);
- hubSay(line); return hubRestDone();}
+ if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
+ hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
 function hubRestDone(){
  var run=HUB.run; if(!run||!run.ended)return false;
@@ -120879,6 +120949,7 @@ function hubAffirm(theme){
 /* THE YES. Read the kept set, add the one line, write the whole set. A line
    already kept is said so and written twice by nobody. */
 function hubAffKeep(a){
+ HUB.did=false;
  if(showOnly())return hubExample();
  if(!(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&CURP&&CURP.id))return 'That didn\'t save. Nothing changed.';
  var cur=affKept(), old=cur?cur.rows:[];
@@ -120888,7 +120959,7 @@ function hubAffKeep(a){
  if(!w.ok)return 'That didn\'t save. Nothing changed.';
  CURP.practice=w.P;
  if(pSave()!==true){CURP.practice=was; return 'That didn\'t save. Nothing changed.';}
- return 'It\'s in your ritual.';}
+ HUB.did=true; return 'It\'s in your ritual.';}
 /* LET ME TELL YOU A STORY. From here until they stop, the matcher is off for
    the person's own talk (hubTry), so what they say is a story and reaches the
    ordinary conversation untouched. */
@@ -120909,7 +120980,7 @@ function hubStoryEnd(){
  return 'Okay. That\'s your story'+(ids.length?', about '+hubNames(ids,'led by'):'')+'. Keep this?';}
 function hubStoryKeep(){
  if(showOnly())return hubExample();
- var r=stCommit();
+ var r=stCommit(); HUB.did=!!(r&&r.ok);
  return r&&r.ok?'Saved.':'That didn\'t save. Nothing changed.';}
 /* THE RELEASE SCREEN'S OWN EARS. A staged release opens the release's own
    microphone when Voice is on (relListenOpen), and from that moment a yes is
@@ -120922,10 +120993,11 @@ function hubRelHeard(text,conf){
  HUB.armed=null;
  var floor=typeof RELHIT_VOICE_FLOOR==='number'?RELHIT_VOICE_FLOOR:0.8;
  if(typeof conf==='number'&&conf<floor)return false;
- if(armed.kind==='changed')return hubStaged(armed)&&hubHeardChanged(text,armed);
+ if(armed.kind==='changed'){
+  HUB.ask=text; var heard=hubStaged(armed)&&hubHeardChanged(text,armed); HUB.ask=''; return heard;}
  var it=hubIntent(text,{staged:hubStaged(armed)});
  if(!it||(it.intent!=='confirm'&&it.intent!=='decline'))return false;
- hubAnswer(it.intent,armed);
+ HUB.ask=text; hubAnswer(it.intent,armed);
  return true;}
 function hubAnswer(intent,armed){
  var k=armed&&armed.kind, line;
@@ -120948,6 +121020,9 @@ function hubAnswer(intent,armed){
 /* ONE CALL PER FINAL SPEECH RESULT. True when the words were a request on the
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
+ HUB.ask=String(v==null?'':v);
+ try{return hubTake(v);}finally{HUB.ask=''; HUB.did=undefined;}}
+function hubTake(v){
  var armed=HUB.armed; HUB.armed=null;
  /* A STORY BEING TOLD. Only its end is a request. A person who says nothing
     for ten minutes has stopped, and a story that was flagged unsafe is the
@@ -121089,7 +121164,7 @@ function hubCardPaint(){
  HUB_CARD_T=setTimeout(hubCardPaint,Math.max(0,HUB_ARM_MS-(Date.now()-a.at))+50);}
 function hubCardPress(intent){
  var a=HUB.armed; if(!a||!hubStaged(a))return false;
- HUB.armed=null; hubAnswer(intent,a); return true;}
+ HUB.armed=null; HUB.ask=intent==='confirm'?'Yes.':'No.'; hubAnswer(intent,a); return true;}
 /* ONE DELEGATED SET OF LISTENERS, the shape the launcher uses: every control
    here is rebuilt on each stRender, so nothing is bound to the node. */
 function hubCss(){
@@ -153873,5 +153948,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="011982936"></div>
+<div id="eof" hidden data-len="011988336"></div>
 </body></html>
