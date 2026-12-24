@@ -79,6 +79,8 @@
   var trap=function(e){
    try{
     var standing=up();
+    /* Escape still ends it while the last light settles over the app */
+    if(!standing&&e.type==='keydown'&&e.key==='Escape'&&window.__introPress)window.__introPress({key:'Escape',ts:e.timeStamp});
     if(!standing){
      /* the click that follows the press that skipped is eaten too */
      if(e.type==='pointerdown')eatUntil=0;
@@ -100,6 +102,11 @@
     else if(key!=='Tab')window.__introHeld=p;
    }catch(x){} };
   ['pointerdown','pointerup','keydown','keyup','click'].forEach(function(t){addEventListener(t,trap,true);});
+  /* the start up finished and ui/intro.js never took the sheet: take it down */
+  var root=document.documentElement, gone=function(){ var n=document.getElementById('boot');
+   if(n&&!n.classList.contains('intro-run')){n.parentNode.removeChild(n);document.body.classList.add('booted');} };
+  new MutationObserver(function(m,o){ if(root.getAttribute('data-boot')==='ok'){o.disconnect();setTimeout(gone,3000);} })
+   .observe(root,{attributes:true,attributeFilter:['data-boot']});
  }catch(e){}
 })();
 </script>

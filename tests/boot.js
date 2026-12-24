@@ -267,7 +267,9 @@ let BASE='';
       await p.evaluate(()=>{window.__fell=false;
        /* a press that gets past the trap reached the frame under the sheet */
        document.addEventListener('pointerdown',()=>{window.__fell=true;},true);});
-      await sleep(3000);
+      /* and the page busy, the way a slow phone's parser chews a large piece
+         of the file as it arrives */
+      await sleep(1500); await p.evaluate(()=>{const s=performance.now();while(performance.now()-s<500){}}); await sleep(1000);
       const mid=await p.evaluate(()=>{const e=document.getElementById('boot');
        return {started:typeof TABDEF!=='undefined',ok:document.documentElement.getAttribute('data-boot'),
         op:e?+getComputedStyle(e).opacity:null};});
@@ -314,6 +316,20 @@ let BASE='';
     await release('/packed.html','packed, the door at 1600, Log in','#loginb-go',null,msgLanded);
     await release('/raw.html?dev=1','raw, the navigation at 1600','TAB',null,(r,a)=>r.lit===a.k&&r.tab===a.real);
     await release('/raw.html','raw, the door at 390 by touch, Log in','#loginb-go',{w:390,h:844,touch:true},msgLanded);
+
+    /* AND WITH THE PAGE BUSY as the app comes into view: the press waits for
+       the page and must still be the app's, never eaten by a sheet that has
+       finished. */
+    await block('raw, busy page',async()=>{const {ctx,p}=await pressPage(b,'/raw.html',{returning:true});
+     try{await booted(p);
+      await waitFor(p,()=>{const e=document.getElementById('boot');return !e||e.classList.contains('intro-landed');},30000,'the app to be in view');
+      const a=await arm(p,'#loginb-go');
+      const busy=p.evaluate(()=>{const s=performance.now();while(performance.now()-s<300){}}).catch(()=>{});
+      await sleep(100);
+      await p.mouse.click(a.x,a.y,{delay:60}); await busy;
+      const r=await settled(p);
+      ok(r.press!=null&&r.msg&&r.msg.length,'raw, the door at 1600, Log in, with the page busy: a press on the app in view reaches it');}
+     finally{await ctx.close();}});
 
     /* AND THE RULING STANDS. A press while the sheet is standing is the
        sheet's and only the sheet's: Log in is under this one, so an empty

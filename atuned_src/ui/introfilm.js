@@ -1,5 +1,5 @@
 /* ============================================================
-   THE INTRO FILM, "M", 22 December, owner approved. This is the film itself:
+   THE INTRO FILM, "O", two rounds past M, 24 December. This is the film itself:
    a picture that is a pure function of time, ported from the approved
    prototype (WebGL2, one lit volume). ui/intro.js owns when it plays, its
    sound, its size on the screen and how it hands the screen back.
@@ -8,7 +8,7 @@
      render(t, view, hand)   one frame: t in seconds of the film, view the
                              window onto the 1920x1080 film space, hand the
                              hand off (dial or not, fade, bezel, paper)
-     overlay(ctx2d, ...)     the wavefront line and the seven glints
+     overlay(ctx2d, ...)     the dots going home, the seed circles, the glints
      size(w, h, k)           canvas pixels, and the air's share of them
      quality(n)              0 full, 1 and 2 lighter
      go(t)                   how far SeaQ has travelled into its seat, 0..1
@@ -17,8 +17,9 @@
    ============================================================ */
 function atuIntroFilm(cv){
 'use strict';
+let LS=null;
  const LOGO={"p": [["M 9.5 80 A 42 42 0 1 0 93.5 80 A 42 42 0 1 0 9.5 80", 0.0], ["M 93.5 30 L 93.5 130", 0.0], ["M 24 4 L 24 130", 123.75], ["M 0 38.75 L 56 38.75", 123.75], ["M 9.5 30 L 9.5 80 A 40.5 40.5 0 0 0 90.5 80 L 90.5 30", 189.75], ["M 9.5 130 L 9.5 30", 318.25], ["M 9.5 80 A 40.5 40.5 0 0 1 90.5 80 L 90.5 130", 318.25], ["M 9.5 83 L 102.91 83", 436.75], ["M 93.39 83 A 42 42 0 1 0 82.71 108.1", 436.75], ["M 9.5 80 A 42 42 0 1 0 93.5 80 A 42 42 0 1 0 9.5 80", 548.5], ["M 93.5 0 L 93.5 130", 548.5]], "d": [[214.75, 12.5, 9.5], [264.75, 12.5, 9.5]]};
- const TAU=Math.PI*2,W=1920,H=1080,R=312,F0=1304,D0=6,RS=1.76,BEAT=60/90,tb=b=>b*BEAT,DUR=tb(20),FEND=972,CYEND=455,NAMEY=828,NAMEW=475,HZ=-7.4;
+ const TAU=Math.PI*2,W=1920,H=1080,R=312,F0=1304,D0=6,RS=1.76,BEAT=60/90,tb=b=>b*BEAT,DUR=tb(20),FEND=972,CYEND=455,NAMEY=854,NAMEW=475,HZ=-7.4;
  const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t;
  function bz(x1,y1,x2,y2){return x=>{x=clamp(x);let u=x;for(let k=0;k<8;k++){const m=1-u,f=3*x1*u*m*m+3*x2*u*u*m+u*u*u-x,d=3*x1*m*m+6*(x2-x1)*u*m+3*(1-x2)*u*u;if(Math.abs(d)<1e-6)break;u=clamp(u-f/d)}const m=1-u;return 3*y1*u*m*m+3*y2*u*u*m+u*u*u}}
  const IN=bz(.4,0,1,1),OUT=bz(.22,1,.36,1),IO=bz(.65,0,.35,1),SOFT=bz(.45,0,.25,1),LIN=x=>x,OVS=bz(.34,1.56,.64,1);
@@ -43,11 +44,11 @@ function atuIntroFilm(cv){
  /* ---------- L timing: logo out, then SeaQ settles ---------- */
  const LAND=tb(21.5),SEAT=bz(.52,0,.18,1),TOTAL=tb(25.5);
  const logoA=t=>1-seg(t/BEAT,18,19.15,bz(.45,0,.55,1));
- const goK=t=>seg(t,tb(19.3),LAND,SEAT);                                   /* travel into the seat */
- const dimK=t=>seg(t,15.05,16.2,bz(.5,0,.5,1));                             /* colour eases down only after the app has arrived */
+ const goK=t=>seg(t,tb(19.3),LAND,SEAT)-.055*bump(t,12.74,12.99);                                   /* travel into the seat */
+ const dimK=t=>seg(t,15.55,16.3,bz(.5,0,.5,1));                             /* colour eases down only after the app has arrived */
  const inhK=t=>seg(t,12.75,14.3,bz(.5,0,.7,.7));                            /* SeaQ inhales the sky */
  const charge=t=>seg(t,12.9,14.33,bz(.6,0,.9,.6))*(1-seg(t,14.4,15.1,OUT));
- const barK=t=>138*(1-seg(t,13.5,14.2,bz(.65,0,.35,1)));
+ const barK=t=>138*(1-seg(t,13.75,14.45,bz(.65,0,.35,1)));
  const hazeT=t=>t-clamp(t-9.07,0,.263);                                     /* the held breath: the air stops */
  /* the thread head is the protagonist: it arrives at these seats on these beats; each arrival swells that ring */
  const ARRIVE=[[10,0],[11,1],[12.5,3],[13,5],[13.25,6],[13.5,0]];
@@ -56,7 +57,8 @@ function atuIntroFilm(cv){
  let SUCK=false,NOW=0,CC=[960,540],THEAD=null;
  const suck=p=>{if(!SUCK||NOW<12.75)return[p,1];const dx=p.x-CC[0],dy=p.y-CC[1],r=Math.hypot(dx,dy),t0=12.75+.42*(1-clamp(r/1100)),u=seg(NOW,t0,t0+1.0,bz(.55,0,.8,.45));
   if(u<=0)return[p,1];const r2=r*(1-u)+Math.min(r,150)*u,a=Math.atan2(dy,dx)+1.25*u;return[{...p,x:CC[0]+Math.cos(a)*r2,y:CC[1]+Math.sin(a)*r2},1-seg(u,.62,1)]};
- const SS={proj:p=>({x:p[0],y:p[1],s:162,coc:0,fog:1,d:1})};              /* screen-space marks */
+ let SCOC=0,XC=0,KX=960,KY=540;
+ const SS={proj:p=>({x:p[0],y:p[1],s:162,coc:SCOC,fog:1,d:1})};              /* screen-space marks */
  const prep=t=>Math.sin(Math.PI*seg(t,tb(19),tb(19.75),bz(.45,0,.55,1)));  /* anticipation: a small lift */
  const land=t=>spring(t-LAND+.05,.16,13);                                  /* soft settle */
  /* the music holds its breath at 13.5: the rings step back so the story threads read, then the hit frees them */
@@ -77,6 +79,11 @@ function atuIntroFilm(cv){
   let F=F0*kf(b);F*=1-.016*spring(t-tb(14),.2,14)-.012*spring(t-tb(10),.2,13);F*=1+.028*seg(b,16,19.3,IO);
   const go=goK(t),pr_=prep(t),ld=land(t);
   F*=(1-.022*seg(b,13.3,13.96,IO)*(1-seg(t,tb(14),tb(14)+.09,OUT)));F*=mix(1,.86,go)*(1+.018*pr_)*(1-.015*Math.sin(Math.PI*seg(t,14.333,14.45))+.005*spring(t-14.45,.07,26));
+  F*=1+.03*seg(t,10.4,12.6,IO)*(1-seg(t,12.75,14.0,IO));
+  F*=1-.035*bump(t,2.54,2.8);                                  /* wind back before the dive */
+  F*=1+.05*bump(t,6.53,6.74);                                  /* lean in before the pull out */
+  F*=1+.024*bump(t,14.19,14.335);                              /* swell before SeaQ seats */
+  F*=1+.007*Math.sin((t-10.4)*2.9)*seg(t,10.4,10.9,IO)*(1-seg(t,12.3,12.74,IO));   /* the hold breathes */
   const fw=nrm([-P[0],-P[1],HZ-P[2]]);let rt=nrm(X(fw,[0,1,0])),up=X(rt,fw);const roll=.2*Math.sin(Math.PI*seg(b,3,14))*Math.sin((b-3)*.45),c=Math.cos(roll),sn=Math.sin(roll);[rt,up]=[rt.map((v,i)=>v*c+up[i]*sn),up.map((v,i)=>v*c-rt[i]*sn)];
   const cx=960,cy=mix(mix(540,CYEND,seg(b,11,14,IO)),561,go)-12*pr_;
   const focus=mix(mix(mix(P[2]-ZR(4),P[2]-HZ,seg(b,7.4,8.6,IO)),P[2]-ZR(3),seg(b,10,11.6,IO)),D0-ZR(4),seg(b,12,13.8,IO));
@@ -109,7 +116,7 @@ function atuIntroFilm(cv){
    if(d>=0){v=.5*Math.min(1,d/.06)+.7*Math.exp(-d/.35);ww=mix(.4,9,seg(d,0,.45,OUT));sp=.045*(1-.35*seg(d,0,1.2))+.025*Math.exp(-d/.3);cv=.7;fl=Math.exp(-d/.3);hud=.5*seg(d,0,.4,OUT)}
    else if(b>=4.2){const e=.16*seg(b,4.2,5,IO);if(e>v){v=e;ww=9;sp=.035;cv=.45}hud=.25*seg(b,4.2,5.2,IO)}
    if(b>=10){sp*=1-u;cv=mix(cv,1.01,u);ww=mix(ww,9,u);v=mix(v,.9+.6*Math.exp(-Math.max(0,t-tt)/.35),u);hud=mix(hud,1,u);if(t>tt)fl=Math.max(fl,Math.exp(-(t-tt)/.3))}
-   if(b>=14){const e=t-tb(14);sp=0;cv=1.01;ww=9;v=.9+.55*Math.exp(-Math.max(0,e-i*.04)/.4);hud=mix(1,.42,seg(b,14.4,16.5,IO))}
+   if(b>=14){const e=t-tb(14);sp=0;cv=1.01;ww=9;v=.9+.55*Math.exp(-Math.max(0,e-i*.075)/.4)*seg(e,i*.07,i*.075+.07)+.35*Math.exp(-Math.pow((e-i*.075-.05)/.06,2));hud=mix(1,.42,seg(b,14.4,16.5,IO))}
    if(b>=14.5)v*=1-.14*bump(b,14.5,15.4);
    const br=Math.sin(TAU*(t-tb(16))/2.6-i*.55)*seg(b,16,17);v*=1+.14*br;
    const antic=(1-.075*bump(t,tt-.24,tt+.03))*(1+.028*bump(t,st-.2,st+.01)-.045*spring(t-st,.13,19))
@@ -125,7 +132,7 @@ function atuIntroFilm(cv){
   const beat=spring(t-tb(8.5),.14,17)+spring(t-tb(9.25),.14,17)+.5*spring(t-tb(8.08),.14,14);
   const inh=seg(b,9.35,9.62,IO)*(1-seg(b,9.98,10.1,OUT));
   let hr=mix(mix(26,36,seg(b,4,7.5,IO)),29,seg(b,10,12.4,IO));hr=mix(hr,112,close);hr*=(1+.3*act+.12*beat+.04*Math.sin(t*2.4))*(1-.3*inh)*(1+.45*spring(t-tb(10),.18,14))*(1+.3*spring(t-tb(14),.2,13)+.07*bump(b,17,18.6));
-  const hI=seg(t,0,.3,OUT)*(1+.3*charge(t))*(1-.55*dimK(t))*(.72+.28*hush(t))*(.85+glow*.5+.3*dec(t-tb(10),.4)+.5*dec(t-tb(14),.5)-.2*inh)*(1-.1*seg(b,15,16.5));
+  const hI=seg(t,0,.3,OUT)*(1+.3*bump(t,1.9,3.4))*(1+.3*charge(t))*(1-.55*dimK(t))*(.72+.28*hush(t))*(.85+glow*.5+.3*dec(t-tb(10),.4)+.5*dec(t-tb(14),.5)-.2*inh)*(1-.1*seg(b,15,16.5));
   const k=NAMEW/655.5,nx=960-NAMEW/2+2*k,ny=NAMEY-66*k,dots=LOGO.d.map(([x,y,r])=>[nx+x*k,ny+y*k,r*k]);
   const seeds=[[0,0,0,0],[0,0,0,0]],mid=(dots[0][0]+dots[1][0])/2,splitY=dots[0][1]-84,ta=tb(14.4),tm=tb(14.75);
   if(t>=ta&&t<tb(15.5))for(let j=0;j<2;j++){const land=tb(j?15.5:15);if(t>=land)continue;let x,y;
@@ -136,7 +143,7 @@ function atuIntroFilm(cv){
   const dotI=[0,1].map(j=>1.05+1.1*dec(t-tb(j?15.5:15),.22));
   const rest=seg(t,0,.12,IO),ember=1;hr*=mix(1,.86,goK(t));
   const hit=b>=14?Math.exp(-(t-tb(14))/.4):0;
-  return{C,R7,go:goK(t),dim:dimK(t),rip:ripples(t),hush:hush(t),logo:logoA(t),hr,hI,close,seeds,dt,dotI,dots,rest,ember,hit,pl,sweep:b>=16.4&&b<18?mix(560,1400,seg(b,16.5,17.9,IO)):-999}}
+  return LS={C,R7,go:goK(t),dim:dimK(t),rip:ripples(t),hush:hush(t),logo:logoA(t),hr,hI,close,seeds,dt,dotI,dots,rest,ember,hit,pl,sweep:b>=16.4&&b<18?mix(560,1400,seg(b,16.5,17.9,IO)):-999}}
  /* ---------- WebGL2: one lit volume, composited in linear HDR ---------- */
  const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'high-performance'});
  if(!gl||!gl.getExtension('EXT_color_buffer_float'))throw Error('no float WebGL2');
@@ -170,6 +177,8 @@ function atuIntroFilm(cv){
   float haze=.65+.7*fbm(px/380.+vec2(time*.09,-time*.05));
   float shaftn=.75+.5*fbm(u*5.+vec2(time*.12,0.));
   c+=vec3(.010,.032,.088)*exp(-r/(260.+420.*close_))*haze*shaftn*hI*rest*(1.-.3*close_);
+ {float nv=fbm(v/150.+vec2(time*.11,-time*.08)+5.);c+=vec3(.016,.044,.105)*exp(-r/(150.+.6*hr))*(.25+1.5*nv*nv)*hI*rest*(1.-.5*close_);}
+  c+=(vec3(.50,.68,.95)*exp(-r/(17.+.22*hr))*.55+vec3(.07,.15,.32)*exp(-r/(70.+.5*hr))*.45)*hI*rest*ember*(1.-.6*close_)*mix(.22,1.,smoothstep(5.0,7.0,htime));
   /* the soul light: a tight engineered source, white hot at the pin, warm in its collar */
   vec3 e=vec3(1.,.96,.90)*(smoothstep(.17,.17-1.6/hr,rn)*1.7+g2(rn/.24)*.55);
   e+=vec3(1.,.55,.20)*(g2((rn-.34)/.10)*.20+exp(-rn*3.4)*.18);
@@ -196,7 +205,7 @@ function atuIntroFilm(cv){
  const MERGE=HEAD+`uniform sampler2D a,u;uniform float rest;uniform vec2 res;uniform vec4 view;void main(){vec2 uv=gl_FragCoord.xy/res;vec2 f=(view.xy+vec2(gl_FragCoord.x,view.w-gl_FragCoord.y)*view.z)/vec2(1920.,1080.);
   vec3 n=vec3(0.);if(rest>0.&&f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.)n=texture(u,f).rgb*rest;o=vec4(texture(a,uv).rgb+n,1.);}`;
  const DOWN=HEAD+`uniform sampler2D a;uniform vec2 res;uniform float first;
- vec3 T(vec2 uv){vec3 c=texture(a,uv).rgb;if(first>0.){float m=max(c.r,max(c.g,c.b));float s=clamp(m-.8+.5,0.,1.);s=s*s/2.;c*=max(s,m-.8)/max(m,1e-4)+.035;c=min(c,vec3(6.));}return c;}
+ vec3 T(vec2 uv){vec3 c=texture(a,uv).rgb;if(first>0.){float m=max(c.r,max(c.g,c.b));float s=clamp(m-.6+.42,0.,.84);s=s*s/1.68;c*=max(s,m-.6)/max(m,1e-4)+.035;c=min(c,vec3(6.));}return c;}
  void main(){vec2 uv=gl_FragCoord.xy/res,x=.5/res;vec3 c=T(uv)*.125;
   c+=(T(uv+x*vec2(-2,2))+T(uv+x*vec2(2,2))+T(uv+x*vec2(-2,-2))+T(uv+x*vec2(2,-2)))*.03125;
   c+=(T(uv+x*vec2(0,2))+T(uv+x*vec2(-2,0))+T(uv+x*vec2(2,0))+T(uv+x*vec2(0,-2)))*.0625;
@@ -206,11 +215,13 @@ function atuIntroFilm(cv){
   c+=texture(a,uv+x).rgb+texture(a,uv-x).rgb+texture(a,uv+x*vec2(1,-1)).rgb+texture(a,uv+x*vec2(-1,1)).rgb;o=vec4(c/16.*.85,1.);}`;
  const SHAFT=HEAD+`uniform sampler2D a;uniform vec2 res,src;void main(){vec2 uv=gl_FragCoord.xy/res;vec2 st=(src-uv)/48.*.9;float w=1.;vec3 c=vec3(0.);vec2 p=uv+st*h(gl_FragCoord.xy);
   for(int i=0;i<48;i++){c+=texture(a,p).rgb*w;w*=.95;p+=st;}o=vec4(c/19.,1.);}`;
- const FIN=HEAD+`uniform sampler2D a,bl,sh;uniform float bloom,ev,streak,ca,vig,satv,frame,rest,shaftK,ember,fade,turn,bez,t_;uniform vec3 lift,paper;uniform vec2 src,vc,res,bar,face;uniform vec4 view,wave;
- vec3 S(vec2 uv){return texture(a,uv).rgb+texture(bl,uv).rgb*bloom+texture(sh,uv).rgb*shaftK;}
+ const FIN=HEAD+`uniform sampler2D a,bl,sh,tg;uniform float bloom,ev,streak,ca,vig,satv,frame,rest,shaftK,ember,fade,turn,t_,tail,isDial,open_,farK,glow,core,pool_,bR,bS;uniform vec3 lift;uniform vec2 src,vc,res,bar;uniform vec4 view;uniform float rk[7];
+ vec3 S(vec2 uv){return texture(a,uv).rgb+texture(bl,uv).rgb*bloom+texture(sh,uv).rgb*shaftK+texture(tg,uv).rgb*.11;}
+ float sm(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
+ float ga(float r,float c,float w){float q=(r-c)/w;return exp(-q*q);}
  void main(){vec2 uv=gl_FragCoord.xy/res;
   vec2 fp=view.xy+vec2(gl_FragCoord.x,view.w-gl_FragCoord.y)*view.z;vec2 dc=fp-vec2(960.,561.);float d=length(dc);
-  /* the instrument turns once, a seventh of a turn, as the wave leaves */
+  /* the instrument turns once, a seventh of a turn, as the light leaves */
   if(turn!=0.&&d<257.5){float cs=cos(turn),sn=sin(turn);vec2 q=vec2(960.,561.)+vec2(cs*dc.x+sn*dc.y,-sn*dc.x+cs*dc.y);vec2 f=(q-view.xy)/view.z;uv=vec2(f.x,view.w-f.y)/res;}
   vec2 dv=uv-.5;vec3 c;
   if(ca>.01){vec2 k=dv*ca/960.*2.*dot(dv,dv)*4.;c=vec3(S(uv+k).r,S(uv).g,S(uv-k).b);}else c=S(uv);
@@ -225,19 +236,25 @@ function atuIntroFilm(cv){
   float g=nz(gl_FragCoord.xy/1.5+vec2(frame*37.3,frame*91.7))+h(gl_FragCoord.xy+frame)-1.;
   s+=g*gs*max(rest,ember*.3);
   s+=(h(gl_FragCoord.xy*1.31+frame*3.1)+h(gl_FragCoord.xy*.77-frame*1.7)-1.)/255.*max(rest,ember*.3);
+  /* the landing light: the ice pool under SeaQ, the bloom that leaves it, the core's rise */
+  float rr=d*farK;
+  if(pool_>0.){vec4 p=d<300.?mix(vec4(90,160,210,0),vec4(90,160,210,.26),clamp((d-150.)/117.,0.,1.)):d<442.?mix(vec4(90,160,210,.26),vec4(60,110,175,.10),(d-267.)/175.):mix(vec4(60,110,175,.10),vec4(40,80,140,0),clamp((d-442.)/238.,0.,1.));s+=p.rgb/255.*p.a*pool_;}
+  if(glow>0.&&d>258.){vec3 G=vec3(150,205,245)/255.*.3*ga(rr,bR+40.,bS*1.05)*sm((rr-258.)/200.);
+   if(d>280.)G+=vec3(255,188,150)/255.*.10*ga(rr,bR+.45*bS,bS*.2)+vec3(120,232,255)/255.*.11*ga(rr,bR+.72*bS,bS*.2)+vec3(172,140,255)/255.*.09*ga(rr,bR+bS,bS*.2);s+=G*glow;}
+  if(core>0.)s+=vec3(215,238,255)/255.*core*(.28*ga(d,0.,80.)+.16*ga(d,0.,340.));
   if(gl_FragCoord.y<bar.x||gl_FragCoord.y>res.y-bar.y)s=vec3(0.);
-  s*=fade;
   /* the hand off: the film thins and the live page under the canvas is what shows.
-     face.x is the core's cross fade, face.y the whole disc's; wave.x the front's
-     radius (0 before it leaves). */
+     Outside the disc the app is found inside the brightness; inside it each
+     seat's note rests its own ring, centre outward, and the ticks come last. */
   float al=1.;
-  if(wave.x>0.){
-   if(d<257.8)al=1.-max(face.x*(1.-smoothstep(51.,52.,d)),face.y);
-   else if(wave.x>260.)al=1.-smoothstep(257.,258.5,d)*(1.-smoothstep(wave.x-16.,wave.x,d));
-   /* the dial's own tick bezel draws on clockwise from twelve: paper over it until then */
-   if(bez<6.283&&d>258.6&&d<282.&&d<wave.x-16.){float an=atan(dc.x,-dc.y);if(an<0.)an+=6.2831853;if(an>bez){o=vec4(paper,1.);return;}}
-  }
-  o=vec4(s*al,al);}`;
+  if(t_>=16.3)al=0.;
+  else if(d<257.8){
+   if(isDial>0.&&rk[0]>0.){float R0[9];R0[0]=0.;R0[1]=42.;R0[2]=66.;R0[3]=93.;R0[4]=119.;R0[5]=145.5;R0[6]=169.;R0[7]=191.;R0[8]=212.;float A[9];A[0]=rk[0];for(int i=0;i<7;i++)A[i+1]=rk[i];A[8]=tail;
+    float v=tail;for(int i=0;i<8;i++)if(d>=R0[i]&&d<R0[i+1]){v=mix(A[i],A[i+1],(d-R0[i])/(R0[i+1]-R0[i]));break;}al=1.-v;}
+   else if(isDial<.5)al=1.-tail;}
+  else al=1.-open_*(1.-sm((rr-bR+bS)/(2.*bS)));
+  al*=fade;
+  o=vec4(clamp(s,0.,1.)*al,al);}`;
  function prog(fs){const p=gl.createProgram();for(const[ty,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const U={};return{p,u:n=>n in U?U[n]:(U[n]=gl.getUniformLocation(p,n))}}
  const PS=prog(SCENE),PM=prog(MERGE),PD=prog(DOWN),PU=prog(UP),PSH=prog(SHAFT),PF=prog(FIN);
  function target(w,h){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA16F,w,h);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}}
@@ -252,21 +269,26 @@ function atuIntroFilm(cv){
  const bind=(u,t)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t)};
  const pass=(dst)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.f:null);gl.viewport(0,0,dst?dst.w:CW,dst?dst.h:CH);gl.drawArrays(gl.TRIANGLES,0,3)};
  /* ---------- the name: lifts out of black, lit from the seed outward ---------- */
+ const sm_=document.createElement('canvas');sm_.width=160;sm_.height=90;const sg=sm_.getContext('2d');
+ function soft(al,x,y,k,tr){sg.setTransform(1,0,0,1,0,0);sg.clearRect(0,0,160,90);sg.setTransform(k/12,0,0,k/12,x/12,y/12);sg.lineWidth=40;sg.strokeStyle='#2F6A92';PATHS.forEach(q=>{sg.save();sg.translate(327.75+(q.tx-327.75)*tr,0);sg.stroke(q.p);sg.restore()});g.save();g.globalCompositeOperation='lighter';g.globalAlpha=al;g.drawImage(sm_,0,0,160,90,0,0,W,H);g.restore()}
  const PATHS=LOGO.p.map(([d,tx])=>({p:new Path2D(d),tx}));
  function drawName(t,S){g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,W,H);
   const b=t/BEAT;if(b<14.6||S.logo<=0)return;const k=NAMEW/655.5,x=960-NAMEW/2+2*k,y=NAMEY-66*k;
   const u=seg(b,14.65,16,OUT),lift=(1-seg(b,14.6,15.6,OUT))*16+5*spring(t-tb(15),.14,20)+3*spring(t-tb(15.5),.14,20);
   const ux=(S.dots[0][0]+S.dots[1][0])/2,uy=NAMEY;
-  const stroke=(style,dy,w,al)=>{g.save();g.translate(x,y+lift+dy);g.scale(k,k);g.lineWidth=w;g.lineJoin='round';g.lineCap='butt';g.strokeStyle=style;g.globalAlpha=al;PATHS.forEach(q=>{g.save();g.translate(q.tx,0);g.stroke(q.p);g.restore()});g.restore()};
+  const tr=1+.11*(1-seg(b,14.65,16.4,OUT));const stroke=(style,dy,w,al)=>{g.save();g.translate(x,y+lift+dy);g.scale(k,k);g.lineWidth=w;g.lineJoin='round';g.lineCap='butt';g.strokeStyle=style;g.globalAlpha=al;PATHS.forEach(q=>{g.save();g.translate(327.75+(q.tx-327.75)*tr,0);g.stroke(q.p);g.restore()});g.restore()};
   g.save();g.shadowColor='rgba(126,184,212,.35)';g.shadowBlur=14;stroke('#3E6274',2.2,19,u);g.restore();
-  stroke('#E9DFC6',-1.3,19,u);stroke('#7EB8D4',.4,18.4,u);
-  /* light arrives from where the dots land and spreads */
-  const reach=40+420*seg(b,14.65,15.9,OUT);g.globalCompositeOperation='destination-in';const G=g.createRadialGradient(ux,uy-40,0,ux,uy-40,reach+90);G.addColorStop(0,'rgba(0,0,0,1)');G.addColorStop(reach/(reach+90),'rgba(0,0,0,1)');G.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=G;g.fillRect(0,0,W,H);
+  stroke('#E9DFC6',-1.3,19,u);{g.save();g.translate(x,y+lift);g.scale(k,k);const G_=g.createLinearGradient(0,-10,0,110);G_.addColorStop(0,'#C4E8FA');G_.addColorStop(.45,'#7EB8D4');G_.addColorStop(1,'#4C86AB');g.restore();soft(u*.55,x,y+lift,k,tr);stroke(G_,.4,18.4,u)}
+  /* a beam from the core crosses the name and lights the letters in order */
+  const fk=seg(b,14.65,15.85,bz(.45,0,.35,1)),fx=mix(640,1330,fk);
+  g.globalCompositeOperation='destination-in';{const G=g.createLinearGradient(fx-130,0,fx+40,0);G.addColorStop(0,'rgba(0,0,0,1)');G.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=G;g.fillRect(0,0,W,H)}
+  g.globalCompositeOperation='lighter';{const al=Math.sin(Math.PI*clamp(fk))*.9;if(al>0){const cy0=S.C.hy,G=g.createLinearGradient(0,cy0+250,0,NAMEY+40);G.addColorStop(0,'rgba(150,210,250,0)');G.addColorStop(.7,`rgba(150,210,250,${.13*al})`);G.addColorStop(1,'rgba(150,210,250,0)');
+    sg.setTransform(1,0,0,1,0,0);sg.clearRect(0,0,160,90);sg.setTransform(1/12,0,0,1/12,0,0);sg.fillStyle=G;sg.beginPath();sg.moveTo(960,cy0);sg.lineTo(fx+46,NAMEY+40);sg.lineTo(fx-46,NAMEY+40);sg.closePath();sg.fill();g.drawImage(sm_,0,0,160,90,0,0,W,H)}}
   g.globalCompositeOperation='destination-over';g.fillStyle='#000';g.fillRect(0,0,W,H);
-  if(S.sweep>-900){g.globalCompositeOperation='source-atop';const sx=S.sweep+40,H2=g.createLinearGradient(sx-70,0,sx+70,35);H2.addColorStop(0,'rgba(255,248,230,0)');H2.addColorStop(.5,'rgba(255,248,230,.7)');H2.addColorStop(1,'rgba(255,248,230,0)');g.save();g.globalCompositeOperation='source-over';g.translate(x,y+lift);g.scale(k,k);g.lineWidth=18.4;g.lineJoin='round';g.strokeStyle='rgba(0,0,0,0)';PATHS.forEach(q=>{g.save();g.translate(q.tx,0);const gx=(sx-x)/k-q.tx,G3=g.createLinearGradient(gx-90,0,gx+90,45);G3.addColorStop(0,'rgba(255,248,230,0)');G3.addColorStop(.5,'rgba(255,248,230,.75)');G3.addColorStop(1,'rgba(255,248,230,0)');g.strokeStyle=G3;g.stroke(q.p);g.restore()});g.restore()}
+  if(S.sweep>-900){g.globalCompositeOperation='source-atop';const sx=S.sweep+40,H2=g.createLinearGradient(sx-70,0,sx+70,35);H2.addColorStop(0,'rgba(255,248,230,0)');H2.addColorStop(.5,'rgba(255,248,230,.7)');H2.addColorStop(1,'rgba(255,248,230,0)');g.save();g.globalCompositeOperation='source-over';g.translate(x,y+lift);g.scale(k,k);g.lineWidth=18.4;g.lineJoin='round';g.strokeStyle='rgba(0,0,0,0)';PATHS.forEach(q=>{g.save();g.translate(q.tx,0);const gx=(sx-x)/k-q.tx,G3=g.createLinearGradient(gx-90,0,gx+90,45);G3.addColorStop(0,'rgba(255,248,230,0)');G3.addColorStop(.5,'rgba(255,248,230,.36)');G3.addColorStop(1,'rgba(255,248,230,0)');g.strokeStyle=G3;g.stroke(q.p);g.restore()});g.restore()}
   g.globalCompositeOperation='source-over';if(S.logo<1){g.fillStyle=`rgba(0,0,0,${1-S.logo})`;g.fillRect(0,0,W,H)}}
  /* ---------- one frame: every element goes through one lens, one air, one key light ---------- */
- const LC=COL.map(h=>{const c=lin(h),m=Math.max(...c);return c.map(v=>v/m*.93+.012)}),CY_=lin('#6FD6FF'),ICE=lin('#DCF3FF'),WARM=lin('#FFC27A');
+ const LC=COL.map(h=>{const c=lin(h),m=Math.max(...c);return c.map(v=>v/m*.93+.012)}),CY_=lin('#9ADFFF'),ICE=lin('#DCF3FF'),WARM=lin('#FFC27A');
  const mixc=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];
  const prog2=(vs,fs)=>{const p=gl.createProgram();for(const[ty,src]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(ty);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}gl.linkProgram(p);return p};
  const SP=(()=>{const p=prog2(SPV,SPF),vao=gl.createVertexArray(),buf=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);[['pos',2,0],['uv',2,2],['col',3,4],['kind',1,7]].forEach(([n,k,o])=>{const l=gl.getAttribLocation(p,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,32,o*4)});gl.bindVertexArray(null);return{p,vao,buf}})();
@@ -277,10 +299,12 @@ function atuIntroFilm(cv){
  let SW=-999;                                             /* the rim sweep */
  const sweepAt=(x,y)=>SW<-900?1:1+1.6*Math.exp(-Math.pow((x+(y-540)*.25-SW)/55,2));
  /* a luminous line in space. pts: world points. col/I may be functions of the index. w: core width in px at the final framing */
- function line(C,pts,col,I,w,closed=false){const n=pts.length,q=new Array(n);for(let i=0;i<n;i++){let p=C.proj(pts[i]);if(p&&SUCK){const[a,f]=suck(p);p={...a,fog:a.fog*f}}q[i]=p}
+ const snapW=w=>w>=4.5?w:w<1.35?1:w<2.4?1.75:3;      /* hairline, line, hero */
+ const fall=(x,y)=>{const r=Math.hypot(x-KX,y-KY)/620;return Math.min(1.12,1.3/(1+.75*r*r))};
+ function line(C,pts,col,I,w,closed=false){const wf=typeof w==='function'?w:null;const n=pts.length,q=new Array(n);for(let i=0;i<n;i++){let p=C.proj(pts[i]);if(p&&SUCK){const[a,f]=suck(p);p={...a,fog:a.fog*f}}q[i]=p}
   const L=[],R_=[];for(let i=0;i<n;i++){const p=q[i];if(!p){L.push(null);R_.push(null);continue}
     const a=q[i>0?i-1:closed?n-2:0]||p,z=q[i<n-1?i+1:closed?1:n-1]||p;let dx=z.x-a.x,dy=z.y-a.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
-    const base=Math.max(.8,w*clamp(p.s/162,.75,2.2))*WMUL,co=p.coc,hw=base*2.3+co;const inten=(typeof I==='function'?I(i):I)*p.fog*Math.pow((base+.6)/(base+.6+co*.7),.8)*sweepAt(p.x,p.y),c=typeof col==='function'?col(i):col;
+    const base=Math.max(.9,(wf?wf(i):snapW(w))*clamp(p.s/162,.95,1.15))*WMUL,co=p.coc+XC,hw=base*2.3+co;const inten=(typeof I==='function'?I(i):I)*p.fog*Math.pow((base+.6)/(base+.6+co*.7),.8)*sweepAt(p.x,p.y)*fall(p.x,p.y),c=typeof col==='function'?col(i):col;
     const soft=Math.min(.99,co/(co+base*2));
     L.push([p.x-dy*hw,p.y+dx*hw,1,c,inten,soft]);R_.push([p.x+dy*hw,p.y-dx*hw,-1,c,inten,soft])}
   for(let i=0;i<n-1;i++){if(!L[i]||!L[i+1])continue;if(L[i][4]<.003&&L[i+1][4]<.003)continue;tri6(L[i],L[i+1],R_[i+1],R_[i],2+L[i][5])}}
@@ -297,7 +321,7 @@ function atuIntroFilm(cv){
   const W_=(px,z)=>px*(6-z)/999,flat=z=>(a,r)=>[Math.cos(a)*r,Math.sin(a)*r,z];
   /* ripples: a hair-fine ring from the core out through every layer */
   for(const[R,w]of S.rip){const z=-.4,at=flat(z);line(C,arcPts(at,0,TAU,W_(R,z),180),mixc(CY_,ICE,.4),.16*w*RE*(R<230?.5:1),.7,true)}
-  EV.forEach(([beat,w,seat],k)=>{const d=t-tb(beat);if(beat<8.5||d<-.16||d>1.7)return;const col=seat<0?CY_:mixc(CY_,ICE,.5),accent=seat<0?ICE:LC[seat],w_=Math.min(1,w);
+  EV.forEach(([beat,w,seat],k)=>{const d=t-tb(beat);if(beat<8.5||d<-.16||d>1.7)return;const col=seat<0?CY_:mixc(CY_,ICE,.5),accent=seat<0?ICE:mixc(LC[seat],HUDC,.55),w_=Math.min(1,w);
    const side=k%2?0:Math.PI,z=[-1.1,-.3,.25][k%3],at=flat(z),R=W_(332+(k*53)%128,z),span=.3+.34*w_,a0=side-span/2+((k*37)%11-5)*.07,dir=k%4<2?1:-1;
    /* bracket arc: a small wind-back, a fast draw on the note, then it draws itself off from the tail */
    const head=seg(t,tb(beat)-.12,tb(beat)+.2,bz(.6,-.25,.18,1.18)),tail=seg(t,tb(beat)+.42,tb(beat)+.95+.2*w_,bz(.7,0,.6,1));
@@ -334,10 +358,10 @@ function atuIntroFilm(cv){
   return L.sort((a,b)=>b[3]-a[3]).slice(0,4)}
  function early(t,S){const C=S.C,b=C.b,RE=S.rest,hx=C.hx,hy=C.hy,px=-C.P[0],py=C.P[1];if(RE<=0)return;
   /* far plane: two rows of fine dots, barely moving: it gives the room a back wall */
-  const farA=RE*(1-seg(b,10.5,12.5,IO));if(farA>0)for(const[r,sp,n]of[[455,.05,90],[525,-.035,110]])for(let k=0;k<n;k++){const a=k/n*TAU+t*sp;if(Math.abs(Math.sin(a))>.8)continue;sprite({x:hx+px*30+Math.cos(a)*r,y:hy+py*30+Math.sin(a)*r},k%10?3.2:5.5,ICE,.11*farA*seg(t,0,.8,IO))}
+  const farA=RE*(1-seg(b,10.5,12.5,IO));if(farA>0)for(const[r,sp,n]of[[455,.05,90],[525,-.035,110]])for(let k=0;k<n;k++){const a=k/n*TAU+spin(t,0,sp*.7);if(Math.abs(Math.sin(a))>.8)continue;sprite({x:hx+px*30+Math.cos(a)*r,y:hy+py*30+Math.sin(a)*r},k%10?5:9,ICE,.065*farA*seg(t,0,.8,IO))}
   /* near plane: broad soft segments sliding past the lens: they measure the camera's move */
   const nearA=RE*seg(t,0,.7,IO)*(1-.65*seg(b,9,12,IO))*(1-seg(b,19,20,IO));
-  for(const[x0,y0,r,a0,span,v,m]of ARCS){const x=((x0+v*t*3+px*330)%2100+2100)%2100-90,y=y0+py*330;if(Math.hypot(x-hx,y-hy)<300)continue;sarc(x,y,r,a0+t*.12*(m-.5),a0+span,CY_,(.04+.035*m)*nearA,5+4*m,18)}
+  for(const[x0,y0,r,a0,span,v,m]of ARCS){const x=((x0+v*t*3+px*330)%2100+2100)%2100-90,y=y0+py*330;if(Math.hypot(x-hx,y-hy)<300)continue;SCOC=9;sarc(x,y,r,a0+t*.12*(m-.5),a0+span,CY_,(.055+.05*m)*nearA,5+4*m,18);SCOC=0}
   /* each wake note: a point, a line draws, it brackets, it locks on its star */
   for(const[bn,seat,ang]of WAKE){const t0=tb(bn),d=t-t0;if(d<-.2||d>2)continue;const sc_=LC[seat],R0=ringPx(S,seat),P=polar(hx,hy,R0,ang),E=[hx+Math.cos(ang)*430,hy+Math.sin(ang)*350];
    const I=(d<0?seg(d,-.2,-.04,IO)*.8:mix(.95,.3,seg(d,0,.8,OUT))*(1-seg(d,1.15,1.6,bz(.6,0,1,1))))*RE;
@@ -348,11 +372,11 @@ function atuIntroFilm(cv){
    for(const[sx,sy]of[[-1,-1],[1,-1],[1,1],[-1,1]])line(SS,[[P[0]+sx*gap,P[1]+sy*(gap-arm),0],[P[0]+sx*gap,P[1]+sy*gap,0],[P[0]+sx*(gap-arm),P[1]+sy*gap,0]],mixc(sc_,ICE,.35),la*1.8,2);
    const R=Math.max(165,Math.min(385,R0*1.35)),head=seg(t,t0-.04,t0+.18,bz(.5,-.25,.2,1.3)),tail=seg(t,t0+.55,t0+.82,bz(.7,0,.8,1)),lo=ang-.66,hi=ang+.66;
    if(head>tail){const a0=mix(lo,hi,tail),a1=mix(lo,hi,head),m0=mix(a0,a1,.42),m1=mix(a0,a1,.58);
-    sarc(hx,hy,R,a0,m0-.02,HUDC,.8*RE,1.3);sarc(hx,hy,R,m0,m1,sc_,.95*RE,3);sarc(hx,hy,R,m1+.02,a1,HUDC,.8*RE,1.3);sarc(hx,hy,R+7,mix(a0,a1,.1),mix(a0,a1,.34),HUDC,.35*RE,1);
+    sarc(hx,hy,R,a0,m0-.02,HUDC,.8*RE,1.3);sarc(hx,hy,R,m0,m1,mixc(sc_,HUDC,.45),.95*RE,1.75);sarc(hx,hy,R,m1+.02,a1,HUDC,.8*RE,1.3);sarc(hx,hy,R+7,mix(a0,a1,.1),mix(a0,a1,.34),HUDC,.35*RE,1);
     for(const a of[a0,a1])sline(polar(hx,hy,R-13,a),polar(hx,hy,R,a),HUDC,.8*RE,1.4)
     const n_=Math.floor((a1-a0)/.045);for(let k=1;k<n_;k++){const a=a0+k*.045;sline(polar(hx,hy,R-7,a),polar(hx,hy,R-(k%5?3.5:1),a),HUDC,.3*RE,.8)}}}
   /* strong notes only: one great pair of segments in front of everything, turning opposite ways */
-  STRONG.forEach(([bn,seat],k)=>{const t0=tb(bn),d=t-t0;if(d<-.12||d>1.1)return;const accent=seat<0?ICE:LC[seat],dir=k%2?-1:1,big=bn===14?1.25:1;
+  STRONG.forEach(([bn,seat],k)=>{const t0=tb(bn),d=t-t0;if(d<-.12||d>1.1)return;const accent=seat<0?ICE:mixc(LC[seat],HUDC,.55),dir=k%2?-1:1,big=bn===14?1.25:1;
    const head=seg(t,t0-.1,t0+.3,bz(.5,0,.15,1.08)),tail=seg(t,t0+.45,t0+1.0,bz(.7,0,.7,1)),turn=dir*(-.55+1.15*seg(t,t0-.1,t0+.7,OUT)),r=(560+(k%2)*75)*(1+.07*seg(d,0,1.2,OUT))*big,env=(bn===10?.6:1);
    for(const side of[0,Math.PI]){const a=side+turn,lo=a-dir*.96,hi=a+dir*.96,a0=mix(lo,hi,tail),a1=mix(lo,hi,head),x=hx+px*170,y=hy+py*170;if(Math.abs(a1-a0)<.02)continue;
     segarc(x,y,r,a0,a1,3,dir*.035,HUDC,.7*env*RE,1.5);sarc(x,y,r-11,mix(a0,a1,.05),mix(a0,a1,.3),accent,.8*env*RE,3.2);sarc(x,y,r+16,a0,mix(a0,a1,.62),HUDC,.3*env*RE,1);
@@ -363,13 +387,13 @@ function atuIntroFilm(cv){
   const R6=ringPx(S,6),HU=S.hush,build_=(d0)=>seg(t,tb(4.75)+d0,tb(4.75)+d0+.7,bz(.5,0,.15,1.04));
   const cool=(.45+.55*HU)*(1-.45*seg(b,15.8,17,IO));
   /* segmented outer scale */
-  const r1=R6*1.34,g1=build_(0);if(g1>0&&r1<900){const a=t*.07;segarc(hx,hy,r1,a,a+TAU*g1,9,.09,HUDC,.3*cool*RE,1.2);
-   for(let k=0;k<3;k++){const a0=-t*.16+k*TAU/3;sarc(hx,hy,r1+8,a0,a0+.2*g1,HUDC,.55*cool*RE,3,12)}}
+  const r1=R6*1.34,g1=build_(0);if(g1>0&&r1<900){const a=spin(t,0,.055);segarc(hx,hy,r1,a,a+TAU*g1,9,.09,HUDC,.3*cool*RE,1.2);
+   for(let k=0;k<3;k++){const a0=-spin(t,0,.11)+k*TAU/3;sarc(hx,hy,r1+8,a0,a0+.2*g1,HUDC,.55*cool*RE,3,12)}}
   /* micro ticks: counter-turning, and they only resolve when the lens is close */
   const res=seg(R6,230,420,IO);for(const[rr,sp,len]of[[1.43,-.045,6],[.52,.09,4]]){const r=R6*rr,al=(rr<1?seg(R6,320,520,IO):.35+.65*res)*build_(.18)*cool*RE;if(al<=.01||r>950)continue;
-   for(let k=0;k<180;k++){const an=k/180*TAU+t*sp;if(k%45>40)continue;sline(polar(hx,hy,r,an),polar(hx,hy,r+(k%9?len*.55:len*1.5),an),HUDC,.34*al,.8)}}
+   for(let k=0;k<180;k++){const an=k/180*TAU+spin(t,0,sp*.8);if(k%45>40)continue;sline(polar(hx,hy,r,an),polar(hx,hy,r+(k%9?len*.55:len*1.5),an),HUDC,.34*al,.8)}}
   /* seven sighting carets: they look to the thread head as it passes, then relax */
-  const rc_=R6*1.17,g2_=build_(.35);if(g2_>0&&rc_<900)for(let i=0;i<7;i++){const a=i*TAU/7-Math.PI/2+t*.025,c=polar(hx,hy,rc_,a);let wake=0,dir=a+Math.PI;
+  const rc_=R6*1.17,g2_=build_(.35);if(g2_>0&&rc_<900)for(let i=0;i<7;i++){const a=i*TAU/7-Math.PI/2+spin(t,0,.02),c=polar(hx,hy,rc_,a);let wake=0,dir=a+Math.PI;
     if(THEAD){const ha=Math.atan2(THEAD[1]-hy,THEAD[0]-hx),da=Math.atan2(Math.sin(ha-a),Math.cos(ha-a));wake=Math.exp(-da*da/.35)*THEAD[2];const to=Math.atan2(THEAD[1]-c[1],THEAD[0]-c[0]);dir+=Math.atan2(Math.sin(to-dir),Math.cos(to-dir))*wake}
     const L=9+5*wake,p0=polar(c[0],c[1],L,dir+2.5),p2=polar(c[0],c[1],L,dir-2.5),tip=polar(c[0],c[1],4+4*wake,dir);
     line(SS,[[p0[0],p0[1],0],[tip[0],tip[1],0],[p2[0],p2[1],0]],mixc(HUDC,ICE,wake),(.35+.9*wake)*g2_*RE,1.4);
@@ -378,19 +402,23 @@ function atuIntroFilm(cv){
  const HOMEN=[[19.125,2],[19.7,1],[20.25,3],[20.8,4]];
  function inhale(t,S){if(t<12.3||t>14.6)return;const cx=S.C.cx,cy=S.C.cy,r2=rngS(911);
   HOMEN.forEach(([bn,seat],j)=>{const tn=tb(bn),col=mixc(LC[seat],ICE,.4);
-   for(let k=0;k<26;k++){const r0=520+r2()*640,a0=r2()*TAU,lag=r2()*.16,u0=seg(t,tn-.3+lag*.4,tn+.42+lag,bz(.45,0,.75,.55));if(u0<=0||u0>=1)continue;
-    const at_=u=>{const r=mix(r0,215,u),a=a0+1.5*u;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r,0]};const P=Array.from({length:9},(_,n)=>at_(Math.max(0,u0-.11*(1-n/8))));
-    const I=seg(u0,0,.2,IO)*(1-seg(u0,.8,1,IO));line(SS,P,col,m=>I*.6*(m/8),1.3);sprite({x:P[8][0],y:P[8][1]},7,ICE,I*.9)}
+   for(let k=0;k<26;k++){const r0=520+r2()*640,a0=r2()*TAU,lag=r2()*.16,dp=r2(),u0=seg(t,tn-.3+lag*.4,tn+.42+lag,bz(.45,0,.75,.55));if(u0<=0||u0>=1)continue;
+    const at_=u=>{const r=mix(r0,215,u),a=a0+1.5*u;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r,0]};const P=Array.from({length:9},(_,n)=>at_(Math.max(0,u0-(.14+.14*dp)*(1-n/8))));
+    const I=seg(u0,0,.2,IO)*(1-seg(u0,.8,1,IO));SCOC=dp<.3?6:dp>.85?3:0;line(SS,P,col,m=>I*(.35+.6*dp)*Math.pow(m/8,1.4),m=>.25+(1.2+3.2*dp)*Math.pow(m/8,2));SCOC=0;sprite({x:P[8][0],y:P[8][1]},4+8*dp,ICE,I*(.4+.6*dp))}
    const u=seg(t,tn-.22,tn+.5,bz(.45,0,.7,.55));if(u>0&&u<1)for(let k=0;k<3;k++){const r=mix(760+k*70,262,u),a=j*1.3+k*TAU/3+1.6*u,I=seg(u,0,.2,IO)*(1-seg(u,.78,1,IO)),sp_=.66*(1-.5*u);
-    sarc(cx,cy,r,a,a+sp_*.62,HUDC,.65*I,1.4);sarc(cx,cy,r,a+sp_*.68,a+sp_,LC[seat],.75*I,3);for(const e of[a,a+sp_])sline(polar(cx,cy,r-12,e),polar(cx,cy,r,e),HUDC,.65*I,1.4)}})}
- function build(t,S){VN=0;const C=S.C,b=C.b,RE=S.rest,hI=Math.min(1.8,S.hI);SW=S.sweep;
+    sarc(cx,cy,r,a,a+sp_*.62,HUDC,.65*I,1.4);sarc(cx,cy,r,a+sp_*.68,a+sp_,mixc(LC[seat],HUDC,.5),.6*I,1.75);for(const e of[a,a+sp_])sline(polar(cx,cy,r-12,e),polar(cx,cy,r,e),HUDC,.65*I,1.4)}})}
+ const NT=()=>[...WAKE.map(w=>[w[0],w[1],w[2]]),...STRIKE.map((b_,i)=>[b_,i,i*2.4+.9]),...TUNE.map((b_,i)=>[b_,i,i*2.4+3.4])];
+ function traces(t,S){const C=S.C,g_=seg(t,9.0,9.33,IN),out=1-seg(t,9.31,9.36);if(out<=0)return;
+  NT().forEach(([bn,seat,an])=>{const d=t-tb(bn);if(d<0)return;const q=S.R7[seat],gk=clamp(g_*1.35-.05*seat),r=q.r*1.06*(1-gk),a=an+2.2*gk*gk,z=mix(q.z,HZ,gk),at=(a_,r_)=>[Math.cos(a_)*r_,Math.sin(a_)*r_,z];
+   const I=(.2+.6*dec(d,.3)+.5*gk)*S.rest*out,col=mixc(LC[seat],ICE,.25);line(C,arcPts(at,a-.11-.5*gk,a+.11,r,16),col,I,1);const n=C.proj(at(a+.11,r));if(n)sprite(n,6+6*gk,col,I*1.3)})}
+ function build(t,S){VN=0;KX=S.C.hx;KY=S.C.hy;SCOC=0;XC=0;const C=S.C,b=C.b,RE=S.rest,hI=Math.min(1.8,S.hI);SW=S.sweep;
   /* ---- far field: faint reticle layers behind and in front, for depth ---- */
   const lit=seg(t,0,1.2,IO)*RE,far=1-.9*seg(b,13,14.6,IO),HU=S.hush,HQ=Math.sqrt(HU);
   const sc=mix(1,.86,S.go),lift=r=>{let v=0;for(const[R,w]of S.rip){const x=(r*sc-R*sc)/30;v=Math.max(v,w*Math.exp(-x*x))}return v};
   NOW=t;CC=[C.cx,C.cy];THEAD=null;SUCK=true;mograph(t,S,lift);early(t,S);SUCK=false;inhale(t,S);
   SUCK=true;
   [[-12.5,3.4,.04,40],[-8.6,2.3,.07,40],[-6.9,.95,-.11,24],[-2.0,2.15,.05,60],[.9,2.35,-.06,30]].forEach(([z,r,sp,n],j)=>{const at=plane(z,0,0),a=spin(t,sp,sp*.4);
-    for(let k=0;k<3;k++){const a0=a+k*TAU/3+j;line(C,arcPts(at,a0,a0+1.25,r,36),CY_,.11*lit*far,.9)}});
+    XC=z<-6||z>.5?5:2;for(let k=0;k<3;k++){const a0=a+k*TAU/3+j;line(C,arcPts(at,a0,a0+1.25,r,36),CY_,.13*lit*far,.9)}XC=0});
   SUCK=false;
   /* ---- the seven seats ---- */
   for(const q of S.R7){const i=q.i,at=plane(q.z,q.tilt,q.ax),col=LC[i],k=soulK([q.r,0,q.z]),v=q.v*RE*k*HU*(1+.3*lift(72+29.4*i));
@@ -400,10 +428,12 @@ function atuIntroFilm(cv){
     let kick=0;for(const bk of STRIKE){const d=t-tb(bk);if(d>=0&&d<.6)kick=Math.max(kick,Math.exp(-d/.09))}
     const own=Math.exp(-Math.max(0,t-tb(STRIKE[i]))/.16),snap=1-seg(t,tt-.04,tt+.16,OVS);
     const apx=(b<4?4.5:2.6+8*own+1.6*kick)*Math.max(1,Math.pow(ps/150,.5));
-    const amp=(b>=14?0:apx*snap)/ps*Math.cos((t-tb(STRIKE[i]))*30);
+    let ne=0,nt=0;{const w_=WAKE.find(q_=>q_[1]===i);for(const bn of[w_?w_[0]:-9,STRIKE[i],TUNE[i]]){const d_=t-tb(bn);if(bn>-9&&d_>=0){const e_=Math.min(1,d_/.03)*Math.exp(-d_/.24);if(e_>ne){ne=e_;nt=d_}}}}
+    const amp=(b>=14?0:(3.2+4.5*ne)*ne*Math.max(1,Math.pow(ps/150,.5)))/ps*Math.cos(nt*34);
     const env=a=>{if(q.ww>8)return 1;const da=Math.atan2(Math.sin(a-q.wa),Math.cos(a-q.wa));return clamp((q.ww-Math.abs(da))/.16+.5)};
     const P=[];for(let m=0;m<=N;m++){const a=m/N*TAU,pk=.3+.7*Math.pow(.5+.5*Math.cos(a-i*1.9-(i%2?-2.2:2.2)*t),3);P.push(at(a,q.r+amp*pk*Math.sin(n*a+i)))}
-    line(C,P,mixc(col,ICE,.02+.14*q.fl),m=>1.25*v*env(m/N*TAU),1.75*(1+.6*swell(i,t)),true);
+    const vf=v*(1.17-.075*i);line(C,P,mixc(col,ICE,.02+.14*q.fl),m=>1.2*vf*env(m/N*TAU),swell(i,t)>.3?3:1.75,true);
+    const key=clamp(S.hI-.35,0,1.4)+.8*q.fl;const Pi=[];for(let m=0;m<=200;m++)Pi.push(at(m/200*TAU,q.r-3.4/ps));line(C,Pi,mixc(ICE,col,.3),m=>.34*vf*key*env(m/200*TAU),1,true);
    }
    /* one pane of glass per seat: it indexes on the drum and sits inside the gap, never across a neighbour */
    const h=q.hud*RE*k*HU;if(h>.002){band(C,at,q.a1*1.4+i*2.4,q.a1*1.4+i*2.4+.8,q.r*1.012,q.r*1.035,col,.10*h*(1-.6*seg(b,13,15)));
@@ -418,30 +448,31 @@ function atuIntroFilm(cv){
    const ig=Math.exp(-d/.3),settle=mix(1,.9,seg(b,14.2,16,IO)),I=(.66*settle+2.2*ig+re*(1.1+.5*s.m)*settle+.12*S.pl)*pr.fog*RE*soulK(p)*HQ*(1+.5*lift(72+29.4*i));
    const c=mixc(LC[i],ICE,.15+.6*ig),co=pr.coc,size=(6.5+4*s.m*(1-.5*clamp(go))+2.5*seg(b,13,14))*clamp(pr.s/170,.8,2.1),pop=1+.9*Math.max(0,spring(d,.14,19));
    if(co<6)sprite(pr,size*(1.8+.5*re)*pop+co*2,c,I*1.4);else sprite(pr,co*1.3+size*.5,c,I*.4,1);
-   if(d<.55&&co<12){const u=d/.55,rr=(10+40*OUT(u))/pr.s;                /* the note rings out: a small ring in the star's own plane */
-     line(C,arcPts((a,r)=>[p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r,p[2]],0,TAU,rr,28),mixc(LC[i],ICE,.4),.65*(1-u)*(1-u)*RE,.8,true)}
-   const g_=Math.max(ig,re*.45);if(g_>.1&&co<7){const L_=(12+36*g_)/pr.s;line(C,[[p[0]-L_,p[1],p[2]],[p[0]-L_*.25,p[1],p[2]],[p[0]+L_*.25,p[1],p[2]],[p[0]+L_,p[1],p[2]]],ICE,m=>(m%3?.75:0)*g_*RE,.6)}}
+   if(d<.55&&co<12){const u=d/.55,rr=(9+27*OUT(u))/pr.s;                /* the note rings out: a small ring in the star's own plane */
+     line(C,arcPts((a,r)=>[p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r,p[2]],0,TAU,rr,28),mixc(LC[i],ICE,.4),.18*(1-u)*(1-u)*RE,.8,true)}
+   const g_=Math.max(ig,re*.45);if(false){const L_=(12+36*g_)/pr.s;line(C,[[p[0]-L_,p[1],p[2]],[p[0]-L_*.25,p[1],p[2]],[p[0]+L_*.25,p[1],p[2]],[p[0]+L_,p[1],p[2]]],ICE,m=>(m%3?.75:0)*g_*RE,.6)}}
   /* ---- story threads: Root, Sacral, Heart, Perception, Crown, back to Root, and each one down to the core ---- */
   {const SEATS=[0,1,3,5,6],ANG=SEATS.map((_,k)=>Math.PI/2+k*TAU*2/5),DRAW=[[11,.5],[12.5,.45],[13,.3],[13.25,.35],[13.5,.5]],turn=spin(t,.035,.0)-spin(tb(20),.035,.0);
    const anchor=k=>{const q=S.R7[SEATS[k]];return plane(q.z,q.tilt,q.ax)(ANG[k]+turn,q.r)};
    const quadB=(A,M,B,e,N)=>{const P=[];for(let m=0;m<=N;m++){const u=m/N*e,v=1-u;P.push([0,1,2].map(j=>v*v*A[j]+2*u*v*M[j]+u*u*B[j]))}return P};
    const settle=mix(1,.6,seg(b,14.6,16.5,IO)),hitp=b>=14?dec(t-tb(14),.45):0,solo=1+1.5*(1-HU),TH=[];
    /* the drawn path follows the head; after the seat the whole thread is taken into the core */
-   const keep=1-seg(t,14.3,14.75,bz(.55,0,.8,.45)),pull=p=>[p[0]*keep,p[1]*keep,mix(HZ,p[2],keep)],thI=seg(keep,0,.15);
+   const keep=1-seg(t,10.9,12.0,bz(.55,0,.8,.45)),pull=p=>[p[0]*keep,p[1]*keep,mix(HZ,p[2],keep)],thI=seg(keep,0,.15)*(1-.45*seg(t,9.8,10.9,IO));
    const seatPath=k=>{const nx=(k+1)%5,qa=S.R7[SEATS[k]],qb=S.R7[SEATS[nx]];return Array.from({length:61},(_,m)=>{const u=m/60,an=ANG[k]+turn+u*TAU*2/5,su=u*u*(3-2*u),r=mix(qa.r,qb.r,su)*(1-.36*Math.sin(Math.PI*u));
       const za=plane(qa.z,qa.tilt,qa.ax)(an,r)[2],zb=plane(qb.z,qb.tilt,qb.ax)(an,r)[2];return pull([Math.cos(an)*r,Math.sin(an)*r,mix(za,zb,su)])})};
    const PATH=[0,1,2,3,4].map(seatPath);{const A=anchor(0),a=ANG[0]+turn,M=[Math.cos(a+1.15)*S.R7[0].r*.62,Math.sin(a+1.15)*S.R7[0].r*.62,(A[2]+HZ)*.5];PATH.push(quadB(A,M,[0,0,HZ],1,60).map(pull))}
    const AT=[10,11,12.5,13,13.25,13.5,13.62];let head=null;
    PATH.forEach((full,k)=>{const t1=tb(AT[k+1]),dur=Math.min(.6,tb(AT[k+1]-AT[k])*.92),u=seg(t,t1-dur,t1,bz(.6,-.08,.3,1));if(u<=0){if(t>=t1-dur-.14&&t<t1-dur)head={full,u:0,col:LC[SEATS[k%5]],look:true};return}
      const n=Math.max(2,Math.ceil(u*60)),P=Array.from({length:n+1},(_,m)=>{const x=u*60*m/n,i0=Math.min(59,x|0),f=x-i0;return[0,1,2].map(j=>mix(full[i0][j],full[i0+1][j],f))});TH.push(full);
+     const age=1-.62*seg(t,t1+.04,t1+.4,IO)*(1-seg(t,9.31,9.4)),lead=1+.7*(age-.38)/.62*(1-seg(t,9.1,9.33,IO));
      const c0=LC[SEATS[k%5]],c1=k<5?LC[SEATS[(k+1)%5]]:ICE,tc=m=>mixc(c0,c1,clamp(m/n*u));
-     line(C,P,tc,.05*settle*solo*RE*thI,8);line(C,P,tc,(.68*settle+.5*hitp)*RE*thI*(1+.35*(1-HU)),1.6+1.2*(1-HU));
+     line(C,P,tc,.05*settle*solo*RE*thI*age,8);line(C,P,tc,(.68*settle+.5*hitp)*RE*thI*(1+.35*(1-HU))*age,(1.6+1.2*(1-HU))*(t<9.33?lead:1));
      if(u<1)head={full,u,col:c1}});
    /* the head: it arrives, rests, looks to where it is going, goes, settles */
    if(t>=tb(10)&&t<tb(13.75)){if(!head){let k=0;for(let j=0;j<AT.length;j++)if(t>=tb(AT[j]))k=j;head=k===0?{full:PATH[0],u:0,col:LC[0]}:{full:PATH[Math.min(k,PATH.length)-1],u:1,col:k<6?LC[SEATS[k%5]]:ICE}}
      const born=seg(t,tb(10),tb(10)+.15,IO)*(1-seg(t,tb(13.62),tb(13.75),IO)),pos=u=>{const x=clamp(u)*60,i0=Math.min(59,x|0),f=x-i0;return C.proj([0,1,2].map(j=>mix(head.full[i0][j],head.full[i0+1][j],f)))};
      for(let n=14;n>=1;n--){const uu=head.u-n*.022;if(head.u>=1||uu<0)continue;const p=pos(uu);if(p)sprite(p,17-n*.7,mixc(head.col,ICE,.25),1.5*(1-n/15)*born*RE)}
-     const p=pos(head.u),q_=pos(head.u>=1?.98:head.u+.04),o_=pos(head.u>=1?.94:head.u);if(p){sprite(p,52,mixc(head.col,ICE,.5),3.0*born*RE);sprite(p,19,ICE,3.5*born*RE);sarc(p.x,p.y,18,0,TAU,mixc(head.col,ICE,.3),.8*born*RE,1.4,24);
+     const p=pos(head.u),q_=pos(head.u>=1?.98:head.u+.04),o_=pos(head.u>=1?.94:head.u);if(p){sprite(p,70,mixc(head.col,ICE,.45),3.2*born*RE);sprite(p,24,ICE,4.0*born*RE);sarc(p.x,p.y,18,0,TAU,mixc(head.col,ICE,.3),.8*born*RE,1.4,24);
        if(q_&&o_){const h_=Math.atan2(q_.y-o_.y,q_.x-o_.x),tip=polar(p.x,p.y,33,h_),l=polar(p.x,p.y,25,h_+.42),r_=polar(p.x,p.y,25,h_-.42);line(SS,[[l[0],l[1],0],[tip[0],tip[1],0],[r_[0],r_[1],0]],ICE,.9*born*RE,1.5)}
        THEAD=[p.x,p.y,born]}}
    /* travelling pulses: each replayed note sends a bead down a thread */
@@ -454,12 +485,13 @@ function atuIntroFilm(cv){
      const p=C.proj(A);if(p){const pop=1+.9*Math.max(0,spring(t-tb(born),.16,18)),rr=(k===0&&b>=14?1.25:1)*7.5*pop/p.s;
        line(C,arcPts((an,r)=>[A[0]+Math.cos(an)*r,A[1]+Math.sin(an)*r,A[2]],0,TAU,rr,30),mixc(LC[seat],ICE,.2),(.95+hitp)*RE*thI,1.2,true);
        sprite(p,13*pop,mixc(LC[seat],ICE,.35),(1.0+hitp)*RE*p.fog*thI)}})}
+  traces(t,S);
   /* ---- the laws layer: 21 ticks grouped 2,2,4,4,3,3,3, bracketed, with a 108-division scale outside ---- */
   {const at=plane(0,.0,0),on=seg(b,3,5,IO)*RE*(.35+.65*HU),full=seg(b,12.6,14);
    TICKS.forEach(T=>{const e=seg(t,T.t-.05,T.t+.16,OVS),fl=dec(t-T.t,.3),hitw=b>=14?Math.exp(-Math.pow((t-tb(14)-.16-T.seat*.022-T.k*.008)/.1,2)):0;
-     let v=.14+.95*clamp(e)+.9*fl*clamp(e)+1.0*hitw+.5*lift(262);if(b>=14.5)v*=1-.22*bump(b,14.4,15.3);
-     const r0=1.486,r1=1.486+.14*(.35+.65*e)*(1+.1*hitw);const P=[at(T.a,r0),at(T.a,mix(r0,r1,.5)),at(T.a,r1)];
-     line(C,P,ICE,v*on,2.05);const n=C.proj(at(T.a,1.462));if(n)sprite(n,10+10*fl,LC[T.seat],(clamp(e)*.9+fl)*on*n.fog)});
+     let v=.1+.55*clamp(e)+.9*fl*clamp(e)+1.0*hitw+.5*lift(262);if(b>=14.5)v*=1-.22*bump(b,14.4,15.3);
+     const r0=1.5,r1=1.5+.095*(.35+.65*e)*(1+.1*hitw);const P=[at(T.a,r0),at(T.a,mix(r0,r1,.5)),at(T.a,r1)];
+     line(C,P,mixc(ICE,CY_,.3),v*on*.9,1.2);const n=C.proj(at(T.a,1.462));if(n)sprite(n,6+10*fl,mixc(LC[T.seat],ICE,.25),(clamp(e)*.9+fl)*on*n.fog)});
    let k0=0;LAWS.forEach((n,seat)=>{const a0=TICKS[k0].a-.06,a1=TICKS[k0+n-1].a+.06;k0+=n;const e=seg(t,tb(TUNE[seat])+.1,tb(TUNE[seat])+.55,IO);if(e<=0)return;const m=(a0+a1)/2,hw=(a1-a0)/2*e;
      line(C,arcPts(at,m-hw,m+hw,1.66,24),mixc(LC[seat],ICE,.15),(.55+.8*dec(t-tb(TUNE[seat]),.4))*on,1.1);
      band(C,at,m-hw,m+hw,1.462,1.645,LC[seat],.030*on)});
@@ -508,12 +540,15 @@ function atuIntroFilm(cv){
   gl.uniform4fv(u('seeds'),S.seeds.flat());
   gl.uniform4fv(u('rc'),S.R7.flatMap(q=>{const p=C.proj([q.r,0,q.z]),R=p?Math.hypot(p.x-C.cx,p.y-C.cy):0,v=Math.min(1.6,q.v)*S.rest*S.hush*(1-.8*S.dim);return[LC[q.i][0]*v,LC[q.i][1]*v,LC[q.i][2]*v,R]}));
   {const a=new Float32Array(12);S.rip.forEach((r,i)=>{a[i*2]=r[0]*mix(1,.86,S.go);a[i*2+1]=r[1]*(1-S.dim)});gl.uniform2fv(u('rip'),a)}
-  gl.uniform1f(u('dotA'),S.logo);gl.uniform1f(u('dim'),S.dim);gl.uniform4fv(u('dt'),S.dt.flat());gl.uniform2fv(u('dotI'),S.dotI);pass(SC);
+  gl.uniform1f(u('dotA'),S.logo*(1-seg(t,12.36,12.56,IO)));gl.uniform1f(u('dim'),S.dim);gl.uniform4fv(u('dt'),S.dt.flat());gl.uniform2fv(u('dotI'),S.dotI);pass(SC);
   build(t,S);gl.useProgram(SP.p);gl.uniform4f(gl.getUniformLocation(SP.p,'vr'),V.ox,V.oy,V.w,V.h);gl.bindVertexArray(SP.vao);gl.bindBuffer(gl.ARRAY_BUFFER,SP.buf);gl.bufferData(gl.ARRAY_BUFFER,VB.subarray(0,VN),gl.DYNAMIC_DRAW);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArrays(gl.TRIANGLES,0,VN/8);gl.disable(gl.BLEND);gl.bindVertexArray(null)}
- /* V: the view onto film space {ox,oy,w,h}. H_: the hand off {dial,paper,fade,s0} */
+ const LC0=LC.map(c=>c.slice()),MONO=lin('#8FBEDD');
+ const firstNote=i=>{const w=WAKE.find(q=>q[1]===i);return tb(Math.min(w?w[0]:99,STRIKE[i]))};
+ function colourAt(t){for(let i=0;i<7;i++){const k=seg(t,firstNote(i)-.03,firstNote(i)+.22,IO);for(let j=0;j<3;j++)LC[i][j]=mix(MONO[j],LC0[i][j],k)}}
+ /* V: the view onto film space {ox,oy,w,h,bars}. H_: the hand off {dial,fade} */
  function draw(t,V,H_){
-  const b=t/BEAT,S=state(t),upp=V.w/CW;
+  colourAt(t);const b=t/BEAT,S=state(t),upp=V.w/CW;LS=S;
   WMUL=clamp(upp*.8,1,1.8);
   scene(t,S,V);
   const named=b>=14.6&&S.logo>0;
@@ -526,35 +561,55 @@ function atuIntroFilm(cv){
     gl.useProgram(PU.p);bind(0,i===4?MIP[5].t:MUP[i+1].t);gl.uniform2f(PU.u('res'),MUP[i].w,MUP[i].h);gl.enable(gl.BLEND);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND)}
   const src=[(S.C.hx-V.ox)/V.w,1-(S.C.hy-V.oy)/V.h];
   gl.useProgram(PSH.p);bind(0,MIP[1].t);gl.uniform1i(PSH.u('a'),0);gl.uniform2f(PSH.u('res'),SHT.w,SHT.h);gl.uniform2fv(PSH.u('src'),src);pass(SHT);
-  gl.useProgram(PF.p);bind(0,HDR.t);bind(1,MUP[0].t);bind(2,SHT.t);const f=PF.u;gl.uniform1i(f('a'),0);gl.uniform1i(f('bl'),1);gl.uniform1i(f('sh'),2);
-  gl.uniform1f(f('bloom'),.095+.035*S.hit);gl.uniform1f(f('shaftK'),QUAL<2?mix(.07,.03,seg(b,13,14))*(1-.6*S.close)*S.rest:0);
-  const bp=V.bars?barK(t)/1080*CH:0;gl.uniform2f(f('bar'),bp,bp);gl.uniform1f(f('ev'),.2*S.hit-1.25*S.dim-.55*seg(t,9.07,9.2,IO)*(1-seg(t,9.31,9.36)));gl.uniform1f(f('streak'),.4*S.hit*S.rest);gl.uniform1f(f('ca'),b>=10&&b<11.5?1.2*dec(t-tb(10),.35):0);gl.uniform1f(f('vig'),1);gl.uniform1f(f('satv'),1-.5*S.dim);
+  gl.useProgram(PF.p);bind(0,HDR.t);bind(1,MUP[0].t);bind(2,SHT.t);const f=PF.u;gl.uniform1i(f('a'),0);gl.uniform1i(f('bl'),1);gl.uniform1i(f('sh'),2);bind(3,MIP[1].t);gl.uniform1i(f('tg'),3);
+  gl.uniform1f(f('bloom'),.085+.04*S.hit);gl.uniform1f(f('shaftK'),QUAL<2?mix(.07,.03,seg(b,13,14))*(1-.6*S.close)*S.rest:0);
+  const bp=V.bars?barK(t)/1080*CH:0;gl.uniform2f(f('bar'),bp,bp);gl.uniform1f(f('ev'),.14*seg(t,12.9,14.3,IO)*(1-S.dim)+.2*S.hit-1.25*S.dim-.55*seg(t,9.07,9.2,IO)*(1-seg(t,9.31,9.36)));gl.uniform1f(f('streak'),0);gl.uniform1f(f('ca'),b>=10&&b<11.5?1.2*dec(t-tb(10),.35):0);gl.uniform1f(f('vig'),1);gl.uniform1f(f('satv'),(1-.5*S.dim)*(.9+.14*seg(t,6.67,9.33,IO)-.17*seg(t,11.2,13.4,IO)));
   gl.uniform1f(f('frame'),Math.round(t*30)%997);gl.uniform1f(f('rest'),S.rest);gl.uniform1f(f('ember'),S.ember);
-  gl.uniform3f(f('lift'),mix(2,5,S.dim)/255,mix(5,5,S.dim)/255,mix(11,8,S.dim)/255);gl.uniform2f(f('src'),S.C.hx,S.C.hy);gl.uniform2f(f('vc'),960,mix(mix(540,CYEND+40,seg(b,11,14,IO)),561,S.go));
+  const sn_=seg(t,12.4,14.3,IO)*(1-S.dim);gl.uniform3f(f('lift'),(mix(2,5,S.dim)+8*sn_)/255,(mix(5,5,S.dim)+16*sn_)/255,(mix(11,8,S.dim)+24*sn_)/255);gl.uniform2f(f('src'),S.C.hx,S.C.hy);gl.uniform2f(f('vc'),960,mix(mix(540,CYEND+40,seg(b,11,14,IO)),561,S.go));
   gl.uniform2f(f('res'),CW,CH);gl.uniform4f(f('view'),V.ox,V.oy,upp,CH);gl.uniform1f(f('fade'),H_.fade);
-  const h=hand(t,V);gl.uniform4f(f('wave'),h.R,0,0,0);gl.uniform1f(f('turn'),H_.dial?h.turn:0);
-  gl.uniform2f(f('face'),H_.dial?h.core:h.disc,h.disc);gl.uniform1f(f('bez'),H_.bez?h.bez:7);gl.uniform3fv(f('paper'),H_.paper);
+  const far=Math.hypot(Math.max(960-V.ox,V.ox+V.w-960),Math.max(561-V.oy,V.oy+V.h-561));
+  gl.uniform1f(f('t_'),t);gl.uniform1f(f('isDial'),H_.dial?1:0);gl.uniform1f(f('turn'),H_.dial&&t>LAND?seg(t,LAND,LAND+.72,bz(.6,-.18,.2,1.12))*TAU/7:0);
+  gl.uniform1fv(f('rk[0]'),[0,1,2,3,4,5,6].map(i=>restK(t,i)));gl.uniform1f(f('tail'),H_.dial?seg(t,15.66,16.28,IO):seg(t,15.05,16.28,IO));
+  gl.uniform1f(f('farK'),Math.min(1,1150/far));
+  gl.uniform1f(f('bR'),mix(230,1620,seg(t,14.12,15.2,bz(.5,0,.3,1))));gl.uniform1f(f('bS'),mix(90,460,seg(t,14.12,14.7,OUT)));
+  gl.uniform1f(f('open_'),seg(t,14.12,14.55,IO));gl.uniform1f(f('glow'),seg(t,14.02,14.36,IO)*(1-seg(t,14.7,15.2,IO)));
+  gl.uniform1f(f('core'),seg(t,14.0,14.33,IO)*(1-seg(t,14.36,14.8,OUT)));gl.uniform1f(f('pool_'),seg(t,13.7,14.35,IO)*(1-seg(t,14.45,14.9,IO)));
   pass(null);gl.flush()}
- /* what has left the film by time t */
- function hand(t,V){if(t<=LAND)return{R:0,turn:0,core:0,disc:0,bez:0};
-  const far=Math.max(1170,20+Math.hypot(Math.max(960-V.ox,V.ox+V.w-960),Math.max(561-V.oy,V.oy+V.h-561)));
-  const u=seg(t,LAND,LAND+.75,bz(.2,0,.1,1)),tn=seg(t,LAND,LAND+.72,bz(.6,-.18,.2,1.12));
-  return{R:mix(258,far,u),u,turn:tn*TAU/7,core:seg(t,14.45,15.0,IO),disc:seg(t,15.05,16.28,bz(.5,0,.5,1)),bez:seg(t,14.5,15.1,OUT)*TAU}}
- /* the line that rides the wavefront and the seven glints, drawn over the film in film space */
- function overlay(g2,t,V,H_){g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,g2.canvas.width,g2.canvas.height);if(t<=LAND)return;
-  const k=g2.canvas.width/V.w,h=hand(t,V),R=h.R,u=h.u;g2.setTransform(k,0,0,k,-V.ox*k,-V.oy*k);g2.globalCompositeOperation='source-over';
-  if(u<1&&R>263){g2.strokeStyle=`rgba(190,232,255,${.9*(1-seg(u,.82,1))})`;g2.lineWidth=Math.max(1.5,1/k);g2.beginPath();g2.arc(960,561,R-8,0,TAU);g2.stroke()}
-  if(!H_.dial)return;
-  g2.globalCompositeOperation='lighter';g2.lineCap='round';
-  [41,67,93,118,144,170,195].forEach((r,i)=>{const d=t-(14.95+.09*i);if(d<0||d>.45)return;const env=Math.sin(Math.PI*Math.pow(d/.45,.6)),a=-Math.PI*.95+2.3*OUT(d/.45),hx=COL[i],c=[1,3,5].map(j=>Math.round(mix(parseInt(hx.slice(j,j+2),16),255,.3)));
-   g2.shadowColor=`rgb(${c})`;g2.shadowBlur=8*k;
+ /* the umlaut dots going home, the seed circles and the seven glints, drawn over the film in film space */
+ function overlay(g2,t,V,H_){g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,g2.canvas.width,g2.canvas.height);if(t<12.36||t>=16.3)return;
+  const k=g2.canvas.width/V.w;g2.setTransform(k,0,0,k,-V.ox*k,-V.oy*k);g2.globalAlpha=H_.fade;
+  homeDots(g2,t);
+  if(H_.dial&&t>LAND){glints(g2,t,k);seed(g2,t,k)}
+  g2.globalAlpha=1;g2.shadowBlur=0}
+ function homeDots(o2,t){if(t<12.36||t>14.3||!LS)return;const k=NAMEW/655.5,nx=960-NAMEW/2+2*k,ny=NAMEY-66*k,tx=LS.C.hx,ty=LS.C.hy;
+  o2.save();o2.globalCompositeOperation='lighter';
+  LOGO.d.forEach(([x,y,r],j)=>{const x0=nx+x*k,y0=ny+y*k,r0=r*k,side=j?1:-1,t0=12.62+.07*j,t1=13.87+.05*j;
+   const at=tt=>{const hop=7*bump(tt,12.3+.07*j,12.45+.07*j)-24*Math.sin(Math.PI*seg(tt,12.43+.07*j,t0+.02,IO)),u=seg(tt,t0,t1,bz(.55,0,.35,1)),v=1-u,mx=x0+side*230,my=mix(y0,ty,.45);
+     return[v*v*x0+2*u*v*mx+u*u*tx,v*v*y0+2*u*v*my+u*u*ty+hop]};
+   const al=seg(t,12.36,12.56,IO)*(1-seg(t,t1-.02,t1+.14,IO));
+   if(al>0){for(let n=16;n>=0;n--){const tt=t-n*.018;if(tt<12.4&&n)continue;const[px,py]=at(tt),q=1-n/17,u=seg(t,t0,t1),R=r0*(n?.75*q:1)*(1-.35*u)*(1-.28*bump(t,12.3+.07*j,12.44+.07*j));
+      o2.fillStyle=`rgba(255,${n?200:226},${n?140:180},${al*(n?.22*q:1)})`;o2.beginPath();o2.arc(px,py,R,0,TAU);o2.fill()}
+    const[px,py]=at(t),G=o2.createRadialGradient(px,py,0,px,py,r0*4.5);G.addColorStop(0,`rgba(255,205,140,${.45*al})`);G.addColorStop(1,'rgba(255,205,140,0)');o2.fillStyle=G;o2.beginPath();o2.arc(px,py,r0*4.5,0,TAU);o2.fill()}
+   const d=t-t1;if(d>0&&d<.4){o2.strokeStyle=`rgba(255,225,180,${.55*(1-d/.4)*(1-d/.4)})`;o2.lineWidth=1.3;o2.beginPath();o2.arc(tx,ty,8+40*OUT(d/.4)+4*j,0,TAU);o2.stroke()}});
+  o2.restore()}
+ /* each seat's note rests its own ring, centre outward; the ticks come last */
+ function restK(t,i){return i===0?seg(t,14.72,15.18,IO):seg(t,15.03+.09*(i-1),15.45+.09*(i-1),IO)}
+ function seed(o2,t,k){const al=seg(t,14.42,14.52,IO)*(1-seg(t,15.25,15.85,IO));if(al<=0)return;o2.save();o2.lineCap='round';
+  o2.fillStyle=`rgba(22,32,60,${.55*al*seg(t,14.6,14.9,IO)*(1-restK(t,0))})`;o2.beginPath();o2.arc(960,561,43,0,TAU);o2.fill();
+  const arc=(x,y,r,u,a0,col)=>{if(u<=0)return;o2.strokeStyle=col;o2.shadowColor=col;o2.shadowBlur=8*k;o2.globalAlpha=al*.9;o2.lineWidth=1.3;o2.beginPath();o2.arc(x,y,r,a0,a0+TAU*u);o2.stroke();
+   if(u<1){o2.fillStyle='#fff';o2.beginPath();o2.arc(x+Math.cos(a0+TAU*u)*r,y+Math.sin(a0+TAU*u)*r,1.8,0,TAU);o2.fill()}};
+  ['#8ccbe0','#a9a0e0','#bd92d2','#e29a94','#e0c682','#93d6b4'].forEach((col,j)=>{const a=(-85+60*j)*Math.PI/180;arc(960+Math.cos(a)*20.75,561+Math.sin(a)*20.75,20.75,seg(t,14.44+.045*j,14.84+.045*j,bz(.5,0,.2,1)),a+Math.PI,col)});
+  arc(960,561,41.5,seg(t,14.62,15.08,bz(.5,0,.2,1)),-Math.PI/2,'#e8e4f0');o2.restore()}
+ function glints(g2,t,k){g2.save();g2.globalCompositeOperation='lighter';g2.lineCap='round';
+  [42,66,93,119,145.5,169,191].forEach((r,i)=>{const d=t-(14.95+.09*i);if(d<0||d>.45)return;const env=Math.sin(Math.PI*Math.pow(d/.45,.6)),a=-Math.PI*.95+2.3*OUT(d/.45),h=COL[i],c=[1,3,5].map(j=>Math.round(mix(parseInt(h.slice(j,j+2),16),255,.3)));
+   g2.shadowColor=`rgb(${c})`;g2.shadowBlur=12*k;
    for(let n=0;n<12;n++){g2.strokeStyle=`rgba(${c},${.9*env*Math.pow((n+1)/12,1.6)})`;g2.lineWidth=1.4+1.6*(n/11);g2.beginPath();g2.arc(960,561,r,a+n*.13,a+(n+1)*.13);g2.stroke()}
    g2.strokeStyle=`rgba(${c},${.22*env})`;g2.lineWidth=1.2;g2.beginPath();g2.arc(960,561,r,0,TAU);g2.stroke()});
-  g2.shadowBlur=0}
+  g2.restore()}
 
  function rngS(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 
  return{render:draw,overlay,size,quality:n=>{QUAL=n},go:goK,
-  counts:{rings:state(12).R7.length,ticks:TICKS.length,dots:LOGO.d.length,laws:LAWS.slice(),addresses:ADDR.slice(),stars:STARS.length,seats:COL.slice()},
+  counts:{rings:state(12).R7.length,ticks:TICKS.length,dots:LOGO.d.length,laws:LAWS.slice(),addresses:ADDR.slice(),stars:STARS.length},
   free:()=>{const x=gl.getExtension('WEBGL_lose_context');VB=null;if(x)x.loseContext()}};
 }

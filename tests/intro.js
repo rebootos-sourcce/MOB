@@ -86,9 +86,12 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
 
   for(const how of ['Skip','Escape']){
    await block(how+' reaches the app under 200ms and leaves nothing behind',async()=>{
-    const {cx,p}=await open(browser,{vp:{width:390,height:844}});
+    /* a small phone: software rendering here draws every pixel on the CPU, and
+       a press waits for the frame in hand, so the picture is kept small enough
+       that the number below is the intro's and not this machine's */
+    const {cx,p}=await open(browser,{vp:{width:320,height:568}});
     await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
-    await p.mouse.click(195,400);
+    await p.mouse.click(160,270);
     ok(await until(p,()=>ATU_INTRO.sound===true&&ATU_INTRO.t>1.5,15000),'the film is running with sound');
     if(how==='Skip'){const b=await p.locator('#intro-skip').boundingBox(); await p.mouse.click(b.x+b.width/2,b.y+b.height/2);}
     else await p.keyboard.press('Escape');
@@ -133,6 +136,75 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    const a=await st(p);
    ok(a.why==='error'&&!a.sheet&&a.booted,'into the app: '+JSON.stringify(a));
    ok(errs.length===0,'with no uncaught error');
+   await cx.close();});
+
+  /* THE FALLBACKS, each forced. The old boot sheet left at about 7.8s. */
+  const OLD_BOOT=7800;
+  for(const [name,why,init] of [
+    ['a draw that throws mid film','error',()=>{const d=WebGL2RenderingContext.prototype.drawArrays;WebGL2RenderingContext.prototype.drawArrays=function(...a){if(window.__break)throw new Error('forced');return d.apply(this,a);};}],
+    ['frames that stop coming','stall',()=>{const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>window.__break?0:r(f);}]]){
+   await block(name,async()=>{
+    const {cx,p,errs}=await open(browser,{init});
+    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
+    await p.mouse.click(400,300);
+    await until(p,()=>ATU_INTRO.state==='film'&&ATU_INTRO.t>.3);
+    const t0=await p.evaluate(()=>{window.__break=true;return performance.now();});
+    ok(await until(p,()=>ATU_INTRO.gone!==null,12000),name+': the app is reached');
+    const a=await p.evaluate(t0=>({why:ATU_INTRO.why,took:ATU_INTRO.gone-t0,sheet:!!document.getElementById('boot'),booted:document.body.classList.contains('booted')}),t0);
+    ok(a.why===why&&a.took<OLD_BOOT&&!a.sheet&&a.booted,name+': '+JSON.stringify(a));
+    ok(errs.length===0,name+': no uncaught error '+errs.slice(0,2).join(' | '));
+    await cx.close();});}
+
+  await block('sound that cannot start still plays the picture and reaches the app',async()=>{
+   const {cx,p,errs}=await open(browser,{init:()=>{window.AudioContext=window.webkitAudioContext=function(){throw new Error('forced');};
+     window.OfflineAudioContext=function(){throw new Error('forced');};}});
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
+   await p.mouse.click(400,300);
+   ok(await until(p,()=>ATU_INTRO.state==='film'&&ATU_INTRO.t>1,15000),'the film runs on the wall clock: '+JSON.stringify(await st(p)));
+   await p.keyboard.press('Escape');
+   ok(await until(p,()=>ATU_INTRO.gone!==null,3000),'and the app is reached');
+   ok(errs.length===0,'with no uncaught error '+errs.slice(0,2).join(' | '));
+   await cx.close();});
+
+  await block('an intro that throws as it starts is taken down',async()=>{
+   const bad=path.join(require('os').tmpdir(),'atuned-intro-throws-'+process.pid+'.html');
+   const src=fs.readFileSync(FILE,'utf8'), CUT=/function introStart\(\)\s*\{/;
+   ok(CUT.test(src),'the start of the intro is in the build, so it can be broken');
+   fs.writeFileSync(bad,src.replace(CUT,m=>m+'throw new Error("forced");'));
+   try{const {cx,p}=await open(browser,{url:'file://'+bad+'?dev=1&intro=1'});
+    ok(await until(p,()=>!document.getElementById('boot')&&document.body.classList.contains('booted'),OLD_BOOT),
+     'the app is reached within the old boot time');
+    ok(await p.evaluate(()=>!document.querySelector('[role=alert]')),'and no crash message is painted over it');
+    await cx.close();}
+   finally{fs.rmSync(bad,{force:true});}});
+
+  await block('slow frames cost quality, not the film',async()=>{
+   const {cx,p}=await open(browser,{init:()=>{const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>setTimeout(()=>r(f),60);}});
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
+   await p.mouse.click(400,300);
+   ok(await until(p,()=>ATU_INTRO.quality>0,30000),'quality stepped down to '+await p.evaluate(()=>ATU_INTRO.quality));
+   ok((await st(p)).state==='film','and the film is still playing');
+   await cx.close();});
+
+  await block('Escape ends it while the last light settles, and the dial under it is the live one',async()=>{
+   const {cx,p}=await open(browser,{vp:{width:390,height:844}});
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
+   await p.mouse.click(195,400);
+   await until(p,()=>ATU_INTRO.state==='film');
+   await p.evaluate(()=>{ATU_INTRO.hold=16.28;});
+   await until(p,()=>ATU_INTRO.t===16.28&&document.getElementById('boot').classList.contains('intro-landed'),30000);
+   await sleep(1500);
+   const clip=await p.evaluate(()=>{const c=document.getElementById('srcface').getBoundingClientRect(),r=SrcFace.rim().rf;
+     return {x:c.left+c.width/2-r,y:c.top+c.height/2-r,width:2*r,height:2*r};});
+   const a=(await p.screenshot({clip})).toString('base64');
+   await p.keyboard.press('Escape');
+   ok(await until(p,()=>ATU_INTRO.gone!==null,3000),'Escape after the landing ends it');
+   await sleep(300);
+   const b=(await p.screenshot({clip})).toString('base64');
+   const diff=await p.evaluate(async([a,b])=>{const load=async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();
+     const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);return g.getImageData(0,0,c.width,c.height).data;};
+     const x=await load(a),y=await load(b);let d=0,n=0;for(let i=0;i<x.length;i+=4){d+=Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2]);n+=3;}return d/n;},[a,b]);
+   ok(diff<6,'the last film frame and the live dial differ by '+diff.toFixed(2)+' of 255 on average');
    await cx.close();});
 
   await block('reduced motion: the mark fades in and out, no film',async()=>{

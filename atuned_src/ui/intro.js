@@ -1,5 +1,5 @@
 /* ============================================================
-   THE INTRO, 22 December, the owner: "Build intro M." It replaces the eight
+   THE INTRO, 22 December, the owner: "Build intro M." (film O since 24 December, two rounds past M.) It replaces the eight
    second boot sheet. ui/introfilm.js is the picture, ui/introaudio.js the
    sound, and this is when they play and how they give the screen back.
 
@@ -39,9 +39,10 @@ var INTRO={state:'loading',why:null,mode:null,t:0,frames:0,quality:0,sound:false
 function introStart(){
  var el=document.getElementById('boot'); if(!el||INTRO.state!=='loading')return;
  window.ATU_INTRO=INTRO;
+ el.classList.add('intro-run');
  var cv=document.getElementById('intro-gl'), fx=document.getElementById('intro-fx'), skipB=document.getElementById('intro-skip');
  var film=null, g2=null, raf=0, idle=0, watchdog=0, ac=null, src=null, gain=null, buf=null, bufWait=null;
- var t0=0, from=0, end=INTRO_END, prev=0, lastNow=0, hiddenAt=0, spans=[], paper=[1,1,1], paperAt=-1;
+ var beat=0, seenT=-1, seenAt=0, t0=0, from=0, end=INTRO_END, prev=0, lastNow=0, hiddenAt=0, spans=[];
  var REDU=false;
  try{ REDU=rbStill()||matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
 
@@ -64,13 +65,13 @@ function introStart(){
  function finish(why){
   if(INTRO.state==='done')return;
   var was=INTRO.state; INTRO.state='done'; INTRO.why=why;
-  cancelAnimationFrame(raf); clearTimeout(idle); clearTimeout(watchdog);
+  cancelAnimationFrame(raf); clearTimeout(idle); clearTimeout(watchdog); clearInterval(beat);
   document.removeEventListener('visibilitychange',vis);
   window.__introPress=null;
   if(why==='skip'){
-   stopSound(.1);
+   stopSound(.06);
    el.classList.add('intro-gone');
-   setTimeout(drop,90); }
+   setTimeout(drop,40); }
   else{ if(why!=='end')stopSound(.03); drop(); }
   return was; }
  function bail(why,e){ INTRO.error=String((e&&e.message)||e||''); finish(why); }
@@ -127,12 +128,7 @@ function introStart(){
    /* something standing over the dial's centre means this page is not showing it */
    var at=document.elementsFromPoint(x,y).filter(function(n){return !el.contains(n);})[0];
    if(!at||!at.closest('#stuni,.st-glow'))return null;
-   return {x:x,y:y,r:r.rf,dial:true,bez:!!r.on}; }catch(e){ return null; } }
- function paperRead(){
-  try{ var n=document.getElementById('stuni'); n=n?n.parentNode:document.body;
-   for(;n&&n.nodeType===1;n=n.parentNode){
-    var m=/^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?/.exec(getComputedStyle(n).backgroundColor);
-    if(m&&(m[4]===undefined||+m[4]>.9)){paper=[m[1]/255,m[2]/255,m[3]/255];return;} } }catch(e){} }
+   return {x:x,y:y,r:r.rf,dial:true}; }catch(e){ return null; } }
  /* the window onto the 1920 by 1080 film space: the film's own frame on a
     wide screen, a taller one on a phone, and on the way home the frame that
     puts SeaQ exactly on the live dial */
@@ -154,11 +150,12 @@ function introStart(){
   var cw=Math.max(2,Math.round(w*d)), ch=Math.max(2,Math.round(h*d));
   film.size(cw,ch,q?.5:1);
   if(fx.width!==cw||fx.height!==ch){fx.width=cw;fx.height=ch;}
-  var v=view(t,w,h);
-  if(t>13.5&&t-paperAt>.5){paperAt=t;paperRead();}
-  var H_={dial:v.to.dial,bez:v.to.dial&&v.to.bez,fade:fade===undefined?1:fade,paper:paper};
-  film.render(t,v.V,H_);
-  film.overlay(g2,t,v.V,H_); }
+  /* film O: the picture leads the score by 0.075 s */
+  var ft=INTRO.hold!==null?t:Math.min(17,t+.075);
+  var v=view(ft,w,h);
+  var H_={dial:v.to.dial,fade:fade===undefined?1:fade};
+  film.render(ft,v.V,H_);
+  film.overlay(g2,ft,v.V,H_); }
  /* slow frames cost quality before they cost motion; unwatchable ones cost
     the film */
  function measure(ms){
@@ -197,6 +194,12 @@ function introStart(){
   INTRO.state=state; INTRO.mode=state; from=a; INTRO.t=a; prev=performance.now(); INTRO.started=prev;
   el.setAttribute('data-state',state);
   face();
+  /* a film that stops moving (no frames, or a clock that has frozen) is let
+     go in three seconds, well inside what the old boot sheet took */
+  seenT=-1; clearInterval(beat); beat=setInterval(function(){
+   var n=performance.now();
+   if(document.hidden||INTRO.hold!==null||INTRO.t!==seenT){seenT=INTRO.t;seenAt=n;return;}
+   if(n-seenAt>3000)finish('stall'); },500);
   try{ if(state==='film')localStorage.setItem(INTRO_SEEN_KEY,'1'); }catch(e){}
   clearTimeout(watchdog); watchdog=setTimeout(function(){finish('watchdog');},(end-a)*1000+4000);
   if(!document.hidden)raf=requestAnimationFrame(frame); }
