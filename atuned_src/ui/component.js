@@ -1716,6 +1716,7 @@ function statusSaved(){
     the long form above the Field. The profile picker carries the state. */
  else if(st.err==='NotARecord')
   status('Nothing saved on a worked example.','fail');
+ else if(st.err==='OtherTab')status(JOIN_REFUSED,'fail');
  else status('Not saved. Storage is full or blocked, so this session will not survive a reload.','fail');
  return st.ok;}
 
