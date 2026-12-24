@@ -13,7 +13,7 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const ENGINE=path.resolve(process.argv[2]||'engine.js');
 const E=require(ENGINE);
 const read=p=>fs.readFileSync(p,'utf8');
-const release=read('atuned_src/ui/release.js'),qr='function atuResize(){}\n'+read('atuned_src/ui/quickrelease.js'),gen=read('atuned_src/engine/qrgen.js');
+const release=read('atuned_src/ui/release.js'),qr=read('atuned_src/ui/quickrelease.js')+'\nfunction atuResize(){}\n',gen=read('atuned_src/engine/qrgen.js');
 const get=(t,n,e)=>{const s=t.indexOf('function '+n+'('),i=t.indexOf(e,s);if(s<0||i<0)throw Error(n);return t.slice(s,i+e.length);};
 const snips=[release.match(/var CHAN=\[[^\n]+;/)[0],fs.readFileSync('atuned_src/engine/cqflow.js','utf8').match(/var CQ_SIZES=\[[^\n]+;/)[0]+release.match(/var REL_DOSES=[^\n]+;/)[0],get(release,'relPassAt',':at;}'),get(release,'relDoseFor','/k)));}'),get(release,'relDoseOk','===dose;});}'),
  release.match(/var REL_ENTRY=\[[^\n]+;/)[0],release.match(/var REL_KNOW=[^\n]+;/)[0],
@@ -27,7 +27,7 @@ const names=Object.keys(E).filter(k=>/^[A-Za-z_$][\w$]*$/.test(k));
 const A=new Function('E',names.map(k=>'var '+k+'=E.'+k+';').join('\n')+'\n'+snips+'\n'+qr+'\n'+
  'return {CHAN,sizes:REL_DOSES,doseFor:relDoseFor,prepare:qrPreparePassReview,prepare1:qrPrepare,bind:qrBindPassReview,bind1:qrBindResponse,heads:qrNativeHeads,'+
  'owner:qrRequestOwner,transport:qrLocalTransport,reviewer:qrRuleReviewer,mark:qrMarkOf,provOf:qrProvOf,relShort,relSplit,relKnow,'+
- 'allSaid:qrAllSaid,say:qrStartSay};')(E);
+ 'allSaid:qrAllSaid,fit:qrDoseFit,say:qrStartSay};')(E);
 
 let P=0,F=0;
 const ok=(m,c)=>{if(c){P++;}else{F++;console.log('FAIL '+m);}};
@@ -277,6 +277,36 @@ function secondRun(seat,dose,k,every){
  ok('a run the rules cannot fill is named, never the bare could not start',A.say('generation-failed')!==A.say('unknown-code')&&/nothing was charged/i.test(A.say('generation-failed')));
  ok('the generator handed no steps fails closed',E.qrCompose({version:2,requestId:'none',text:SECOND,dose:25,steps:[]},{mode:'text'})===null);
  console.log('PASS second runs: '+n2+' of '+plan2.length+' composed, bound and kept the rules, '+alone+' reframes planned without their release');
+}
+
+/* ---- 3e. a big Quick Release always starts, 24 December ----
+   Six picked addresses at a dose of a hundred, at every climb the person's own 0 to 10 can set. The gentlest
+   climb is two bands, so a hundred passes need the most lines out of the fewest state words, and nothing here
+   had ever asked for a peak. Every pattern, rotating over the seats, in a new run and in one whose first
+   reframes stand alone. Then the way down: a run too big for its pools is set to the largest dose that fits. */
+{
+ const ST=Object.keys(seats);let n=0;
+ E.QR_CANON.map(s=>s.id).forEach((set,si)=>[1,2,3,4].forEach(peak=>{
+  const seat=ST[(si+peak)%ST.length];
+  for(const {run,profile} of [runOf(seat,100),secondRun(seat,100,1,2)]){
+   const p=A.prepare(run,profile,SCOPE,'big-'+n,'I brace for it every time the house goes quiet');
+   const out=E.qrCompose(p.request,{mode:'audio',set,peak}),at=[set,seat,'peak',peak].join(' ');
+   okq('a big Quick Release always starts, at every climb',!!out);
+   if(!out){console.log('  null at '+at);continue;}
+   okq('a big run binds',A.bind(p.snapshot,run,profile,SCOPE,out.response).ok===true);
+   const bad=validate(out.response,out.prov,100,'audio',[]);
+   okq('a big run keeps the whole run rules',bad.length===0);if(bad.length)console.log('  '+bad.slice(0,3).join(' | ')+' at '+at);
+   okq('a big run names no body place the person did not',out.response.lines.every(l=>!/truth/.test(l.key)?!/ in my (?!hands)/.test(l.tail):!/ my (?!place|footing|own)/.test(' '+l.tail)||E.QR_EMBODY.safety.concat(...Object.values(E.QR_EMBODY)).includes(l.tail)));
+   n++;}}));
+ const {run,profile}=runOf('Root',100);
+ ok('a run that fits keeps its own dose',A.fit(run,profile,SCOPE,'nothing to read here','text')===100);
+ const keep=JSON.stringify(E.C3_TRIG);
+ for(const t of Object.keys(E.C3_TRIG))for(const p of ['m','f'])E.C3_TRIG[t][p]=['when it ends','when it starts','when it stays'];
+ const f=A.fit(run,profile,SCOPE,'nothing to read here','text');
+ ok('a run too big for its lines is set to a smaller dose, not refused (got '+f+')',f>0&&f<100&&run.dose===100);
+ run.dose=f;ok('and that dose composes and is one a Quick run may carry',!!E.qrCompose(A.prepare(run,profile,SCOPE,'fit2','nothing to read here').request,{mode:'text'}));
+ Object.assign(E.C3_TRIG,JSON.parse(keep));
+ console.log('PASS '+n+' big runs composed, and a run too big is set smaller');
 }
 
 /* ---- 3c. the pattern a person's plain words choose ----

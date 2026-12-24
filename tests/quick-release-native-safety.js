@@ -96,7 +96,8 @@ function knownBad(check){
  want('S5: "not safe" turned into the person\'s own "safe"',check(row,pv,{text:T5,why:'chosen'}),'S5');
  pv=clone(base.pv);row=clone(base.row);row.tail=row.tail.replace(base.pv.parts.state,'cured');pv.parts.state=pv.parts.stateW='cured';
  want('S6: a promise of outcome',check(row,pv,ctx),'S6');
- row=clone(base.row);row.tail=row.tail.replace(' my ',' your ');
+ /* outside the clause they typed: since 22 December a line names no body place, so its only "my" is in their own clause */
+ row=clone(base.row);row.tail=row.tail.replace(base.pv.parts.trig,'around you '+base.pv.parts.trig);
  want('S6: the line speaking to the person as you',check(row,base.pv,ctx),'S6');
  /* and the person's own "you" is theirs */
  pv=clone(base.pv);pv.parts.trig='when you leave';row=clone(base.row);row.tail=row.tail.replace(base.pv.parts.trig,'when you leave');

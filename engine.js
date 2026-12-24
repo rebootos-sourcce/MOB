@@ -36368,7 +36368,12 @@ var SRC_TELL_ASKS=2;
 var SRC_SEAT_NOUN={Root:'lower back',Sacral:'lower belly',Solar:'solar plexus',Heart:'chest',Throat:'throat',
  '3rd Eye':'forehead',Crown:'scalp'};
 var SRC_TOLD_LINES={};
-function srcPlaceTell(text,turns,asked){
+/* HIS WORD FOR THE FEELING WINS, 24 December. A man who said he was small, angry and tired of it was told "You are carrying apathy there." When his newest turn names a feeling and the engine's is
+   another, the place and the patterns are still offered and that sentence is not said (last is that turn). */
+function srcTellHis(last,fetter){
+ var f=last?lucRead(last).feel:[], m=lucFam(String(fetter).toLowerCase());
+ return !f.length||!!m&&f.some(function(x){return x.f===m.f;});}
+function srcPlaceTell(text,turns,asked,last){
  var t=String(text||'');
  if(turns<=SRC_TELL_ASKS||asked<SRC_TELL_ASKS||srcPicture(t)<SRC_PICTURE||srcSafe(t))return null;
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
@@ -36379,7 +36384,7 @@ function srcPlaceTell(text,turns,asked){
   if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
  var w=SRC_SEAT_NOUN[top.band];
  var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
- var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
+ var line='I think it sits in your '+w+'. '+(srcTellHis(last,top.fetter)?'You are carrying '+top.fetter.toLowerCase()+' there. ':'')+'The patterns I find there: '+list+'. Does that fit?';
  SRC_TOLD_LINES[line]=1;
  /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
  return {seat:B2K[top.band], w:w, line:line, ids:ids};}
@@ -40219,7 +40224,12 @@ function srcVetLineAt(line,ctx){
  if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
  if(pat.indexOf('hit you')>=0&&!qcFind(nb.replace(QC_HIT_IDIOM,' '),['hit you']).length)
   pat=pat.filter(function(w){return w!=='hit you';});
- add(17,SRC_LINE_RULE[17],!pat.length,'names a pattern the person did not say: '+pat.join(', '));
+ /* 24 December: what his newest turn asks of a reply, engine/srclucid.js. It
+    is read under the two rules it is a case of, a claim about him and a claim
+    about CQ, so no door reads a rule the others do not have */
+ var lu=kind==='friend'&&ctx.last?lucHold(bare,ctx):null;
+ if(lu&&lu.n===11){var c11=checks.filter(function(c){return c.n===11;})[0]; c11.ok=false; c11.why=(c11.why?c11.why+'; ':'')+lu.why;}
+ add(17,SRC_LINE_RULE[17],!pat.length&&!(lu&&lu.n===17),lu&&lu.n===17?lu.why:'names a pattern the person did not say: '+pat.join(', '));
 
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
  var fails=keep.filter(function(c){return !c.ok;});
@@ -41234,7 +41244,8 @@ var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1',
    an empty line, or one srcModelStrip could not turn into text. */
 function srcTalkTurn(row,who){
  // Never serialize a provisional or local-history-derived reply.
- if(!row||row.mp||row.mCancelled||row.historyGrant||row.hs||row.mHistory)return null;
+ /* a turn the microphone was not sure of, or that he took back, is not his word */
+ if(!row||row.mis||row.mp||row.mCancelled||row.historyGrant||row.hs||row.mHistory)return null;
  var speaker=row.w==='me'?'them':row.w==='src'?'me':null;
  var raw=row.w==='me'?row.t:row.q;
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
@@ -41289,6 +41300,7 @@ function srcTalkRecent(chat,cur,who,max,current,from,recovery){
  var out=[], boundary=typeof from==='number'&&from>0?from:null, pending=[];
  for(var k=i-1;k>=0&&i-k<=SRC_TALK_RECENT_MAX*4;k--){
   var r=chat[k]; if(!r)continue;
+  if(r.w==='me'&&r.mis){pending=[];continue;}
   if(r.w==='me'){
    if(boundary!==null&&(typeof r.a!=='number'||r.a<boundary))break;
    var u=srcTalkTurn(r,who);
@@ -41454,6 +41466,8 @@ function srcRecoveryAct(o){
  if(a==='reject'||a==='correct'||o.intent==='reject'||/^(?:no[, ]+)?(?:that(?:'s| is) not (?:what i (?:meant|said)|it|right)|i meant\b|actually,? i (?:meant|said))\b/i.test(t))return 'correct';
  if(a==='complain'||/^(?:you keep (?:repeating|saying)|you(?:'re| are) repeating)\b/i.test(t))return 'complain';
  var process=srcRecoveryProcessAct(t);if(process)return process;
+ /* "I said anxious, not apathy", "how did you lose the thread" (engine/srclucid.js) */
+ var lu=lucRead(t,o.prev);if(lu.act)return lu.act;
  if(a==='clarify'||o.intent==='clarify')return 'clarify';
  if(SRC_MODEL_SOCIAL.indexOf(a)>=0||a==='brief')return a;
  if(/^(?:explain|define|compare|tell me what|what is the difference)\b/i.test(t))return 'explain';
@@ -50208,7 +50222,7 @@ function qrPools(text,mode,override,n){
  var rank=set.cards.map(function(c,i){
   var o={}, s=0; qrTokens(c).forEach(function(w){if(tok[w]&&!o[w]){o[w]=1;s++;}});
   return {i:i,s:s};}).sort(function(a,b){return b.s-a.s||a.i-b.i;}).map(function(r){return r.i;});
- var said=qrPromote(text), S={m:[],f:[]}, T={m:[],f:[]}, Q=[[],[],[],[],[]], promoted=[];
+ var said=qrPromote(text), S={m:[],f:[]}, T={m:[],f:[]}, W={m:[],f:[]}, Q=[[],[],[],[],[]], promoted=[];
  rank.forEach(function(i){var r=notes[i];if(r[5]!==false)Q[r[1]].push(i);});
  ['m','f'].forEach(function(p){
   for(var b=0;b<5;b++){
@@ -50236,8 +50250,14 @@ function qrPools(text,mode,override,n){
    .map(function(r){return {s:r[4],from:'canon'};});
   QR_SET_TH[set.id].forEach(function(t){C3_TRIG[t][p].forEach(function(s){tg.push({s:s,from:'rules'});});});
   var seen={};
-  T[p]=tg.filter(function(x){if(seen[x.s]||!qrSideOk(x.s))return false;seen[x.s]=1;return true;});});
- return {set:set, score:ch.score, matched:ch.matched, why:ch.why, queue:Q, S:S, T:T,
+  function fresh(x){if(seen[x.s]||!qrSideOk(x.s))return false;seen[x.s]=1;return true;}
+  T[p]=tg.filter(fresh);
+  /* THE OTHER THEMES' TRIGGERS, 24 December. The body place was what told a state said by six addresses apart,
+     and the 22 December ruling took it out, so a pattern's own six to ten triggers ran out at a dose of a hundred
+     and the run was refused. The same table's other themes, same pole, are said once the pattern's own are spent. */
+  var wd=[]; Object.keys(C3_TRIG).forEach(function(t){if(QR_SET_TH[set.id].indexOf(t)<0)C3_TRIG[t][p].forEach(function(s){wd.push({s:s,from:'rules'});});});
+  W[p]=wd.filter(fresh);});
+ return {set:set, score:ch.score, matched:ch.matched, why:ch.why, queue:Q, S:S, T:T, W:W,
   spans:qrSpans(text,mode), promoted:promoted, embodyKey:ek, embody:QR_EMBODY[ek]};}
 
 /* a key, read without CHAN, which is the UI's: i:Llimit:line */
@@ -50314,19 +50334,16 @@ function qrCompose(request,opts){
      parts:{mod:null,state:note[3],body:null,trig:note[4],trigFrom:note[4]?'canon':null,ident:null,frame:null}}};}}
   /* THE STATE WALKS FROM A START THE ADDRESS PICKS, as the short word does below: with no degree word to tell them apart, six addresses on one seat must not all say one state on one pass. A side still never repeats a state before the pool comes round. */
   var S=P.S[p][b], L=S.length, off=c3Seed(row.n)%L, e=S[(k+off)%L], wrap=Math.floor(k/L), T=P.T[p];
-  var ids=C3_IDENT[p][b].filter(qrSideOk);
   var useSpan=b<=2&&P.spans.length>0&&k%3===0;
-  /* the retry order, fixed: the next trigger, the other identity, the next
-     modifier, the other body. Eighteen tries (six triggers by three bodies), each the same every time. With no degree word the trigger and the body are what tell a repeated state word apart. */
-  var xb=[]; C3_POLE[p==='f'?1:0].body.forEach(function(Bx){if(QR_EASING[Bx]&&c.bodies.indexOf(Bx)<0)xb.push(Bx);});
-  var TRY=[]; for(var bt=0;bt<c.bodies.length+xb.length;bt++)for(var tt=0;tt<6;tt++)TRY.push([tt,0,0,bt]);
-  /* THEN THE NEXT STATE WORD. With no degree word a state has only its triggers and bodies to tell it apart, and a run that spans several addresses can use them all up, so after the last try the line moves on to the pool's next state word, and the next, round the whole pool, rather than failing the run. */
-  for(var a0=0;a0<TRY.length*Math.max(3,L);a0++){
-   var a=a0%TRY.length; e=S[(k+off+Math.floor(a0/TRY.length))%L];
-   var ts=TRY[a][0], is=TRY[a][1], ms=TRY[a][2], bs=TRY[a][3], trig, from;
+  /* THE RETRY ORDER, FIXED, each the same every time: every trigger of the pattern's own, from a start the pass
+     picks, then every trigger of the other themes, then the pool's next state word and the same again, round the
+     whole pool. With no degree word and no body place the trigger is the only thing that tells a repeated state
+     word apart, so all of them are tried before the word moves. */
+  var X=P.W[p], TN=T.length+X.length;
+  for(var a0=0;a0<TN*L;a0++){
+   var ts=a0%TN, trig, from; e=S[(k+off+Math.floor(a0/TN))%L];
    if(useSpan&&ts===0){trig=P.spans[Math.floor(k/3)%P.spans.length];from='you';}
-   else{var tx=T[(h*7+ts)%T.length];trig=tx.s;from=tx.from;}
-   var ii=(h+is)%ids.length;
+   else{var tx=ts<T.length?T[(h*7+ts)%T.length]:X[(h*7+ts-T.length)%X.length];trig=tx.s;from=tx.from;}
    /* the modifier is read from the pass where this word was first said on
       this side, plus the wrap, so a word the pool brings round again is
       always one intensity word on from the first time. (h+wrap) said the
@@ -50343,8 +50360,7 @@ function qrCompose(request,opts){
       side has said a word with is recorded, and a repeat that would say one
       of them again takes the next retry, or the run fails closed. */
    var sk=row.q.i+':'+row.q.side+'|'+b+'|'+e.w;
-   /* the seat's own places first, then the pole's other places once those are used up */
-   var body=bs<c.bodies.length?c.bodies[(h+bs)%c.bodies.length]:xb[bs-c.bodies.length], tag=body+'|'+trig;
+   var tag=trig;
    if(said[sk]&&said[sk].indexOf(tag)>=0)continue;
    /* A PERSON'S CLAUSE TAKES NO IDENTITY CLAUSE. "when my boss decides, as
       if I must keep quiet" is Source AI attaching a belief to a situation
@@ -50446,6 +50462,15 @@ function qrCompose(request,opts){
     take(t2);
     return {tail:t2,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
      parts:{mod:mods[mi].trim()||null,state:s.s,body:Bd,trig:null,trigFrom:null,ident:null,frame:F[(h+f)%F.length]}}};}}
+  /* THEN THE OTHER BANDS' FRAMES, 24 December, the same pole and the same state, plain, before any time word: a
+     gentle peak puts a hundred passes in two bands, and one band's four frames cannot answer them all. */
+  for(var g=1;g<4;g++){var G=QR_TFRAME[p][(Math.min(b,3)+g)%4];
+   for(var f4=0;f4<G.length;f4++){
+    var t4=G[(h+f4)%G.length].replace('#',s.s);
+    if(!fits(t4,true))continue;
+    take(t4);
+    return {tail:t4,prov:{kind:'composed',set:set.id,idx:null,band:b,pole:p,
+     parts:{mod:null,state:s.s,body:null,trig:null,trigFrom:null,ident:null,frame:G[(h+f4)%G.length]}}};}}
   /* LAST, A TIME WORD. With no degree word on the release (14 December) a state said again at a deep band has only its frames and places to be told apart by, and the longest states leave no room for a place inside eight words. Each plain frame is tried once more with "now", "again" or "still" after it. */
   var TW=['now','again','still'];
   for(var wi=0;wi<TW.length;wi++)for(var f2=0;f2<F.length;f2++){
@@ -52415,16 +52440,236 @@ function cqRun(it){
  return r&&typeof r==='object'?r:{say:r||''};}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPlug:cqPlug,cqCard:cqCard,cqAsk:cqAsk,cqNets:cqNets});
 /* ============================================================
+   WHAT HE JUST SAID, READ BEFORE CQ ANSWERS. 24 December, off the owner's
+   recorded talk ("It needs to be fixed"). He said "I'm anxious" and CQ asked
+   about apathy; he asked how it lost the thread and got two sentences about
+   CQ; he asked for a deeper question and was asked what he meant.
+
+     lucRead      one turn: the feeling he named, the words he took back,
+                  whether he is correcting CQ, complaining, or asking to go
+                  deeper
+     lucHold      why a written reply to that turn may not be said, or ''
+     lucLine      what is said instead: his own word and one question
+     lucDoubt     two hearings of one sentence, and whether they differ in
+                  meaning
+
+   No model. Every list is short and typed, because a held reply costs one
+   plain question and a wrong one costs the conversation. A miss falls through
+   to what CQ did before. No browser. hostfree.py holds it.
+   ============================================================ */
+/* one row a feeling: the words that describe a person, then the names of it */
+var LUC_FEEL=[
+ ['anxious nervous worried worrying uneasy panicked panicking stressed','anxiety worry panic stress'],
+ ['afraid scared terrified frightened fearful','fear terror'],['anticipating','anticipation'],
+ ['angry furious mad pissed enraged annoyed irritated','anger rage fury irritation'],['frustrated','frustration'],
+ ['sad unhappy heartbroken depressed miserable','sadness misery depression'],['grieving','grief'],
+ ['ashamed embarrassed humiliated','shame embarrassment humiliation'],['guilty','guilt'],['disgusted','disgust'],
+ ['apathetic numb','apathy numbness'],['lonely','loneliness'],['jealous envious','jealousy envy'],['resentful','resentment'],
+ ['hopeless','hopelessness despair'],['helpless powerless','helplessness'],['overwhelmed','overwhelm'],
+ ['happy joyful','joy happiness'],['excited','excitement'],['proud','pride'],['relieved','relief']], LUC_WORD=null;
+function lucFam(w){
+ if(!LUC_WORD){LUC_WORD={}; LUC_FEEL.forEach(function(r,i){r.forEach(function(s,k){s.split(' ').forEach(function(x){LUC_WORD[x]={f:i,noun:k===1};});});});}
+ return LUC_WORD.hasOwnProperty(w)?LUC_WORD[w]:null;}
+function lucNorm(t){return String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/["\u201c\u201d]/g,'');}
+function lucWords(t){return lucNorm(t).replace(/[^a-z0-9' ]+/g,' ').split(/\s+/).filter(Boolean);}
+/* the feelings in a turn: whose, and whether he turned it down ("not apathy").
+   "My boss was angry" is about the boss: the nearest person before the word decides. */
+function lucFeel(text){
+ var out=[];
+ lucNorm(text).split(/[.!?;,]+|\bbut\b/).forEach(function(part){
+  var ws=lucWords(part);
+  ws.forEach(function(w,i){
+   var f=lucFam(w); if(!f)return;
+   var other=false, no=ws.slice(Math.max(0,i-4),i).some(function(x){return /^(?:not|never|no|isn't|wasn't|don't|didn't|ain't)$/.test(x);}), self=ws.length<=3&&!ws.some(function(x){return /^(?:is|was|are|were|you|he|she|they)$/.test(x);});
+   for(var j=i-1;j>=0;j--){
+    if(/^(?:i|i'm|im|i've|me|myself)$/.test(ws[j])||(ws[j]==='my'&&j===i-1)){self=true;break;}
+    if(/^(?:he|she|they|you|it|who|his|her|their|your|my|he's|she's|they're|you're)$/.test(ws[j])){self=false; other=/^(?:he|she|they|who|his|her|their|he's|she's|they're)$/.test(ws[j])||(ws[j]==='your'&&j<i-1); break;}}
+   out.push({w:w,f:f.f,noun:f.noun,no:no,self:self,other:other});});});
+ return out;}
+var LUC_LEAD=/^(?:(?:wow|no|nope|hey|great|good|ok|okay|yeah|yes|well|um|uh|oh|god|god damn it|goddamn it|damn it|damn|wait|hold on|look|listen|but|and|so|cq|sorry|please|actually)\b[, ]*)+/;
+var LUC_SMALL=/^(?:a|an|the|um|uh|oh|well|like|just|so|and|to|it|it's|is|that|that's|i|i'm|am|was|of|in|on|at|my|me|you|your|you're|for|with|be|been|are|were|do|did|right|now|really|this|them|they|he|she|him|her|his|or|had|have)$/;
+function lucCore(t){return lucWords(t).filter(function(w){return !LUC_SMALL.test(w);});}
+var LUC_HOW=/^(?:(?:can you |please )?(?:tell me|explain) )?(?:(?:how|why) (?:do|did|could|would|can|are) (?:you|cq) (?:keep |even |just )?(?:lose|losing|lost)|how you (?:lost|lose)) (?:a|the|your|my) (?:thread|track|place|point)\b|^(?:how|why) did you (?:(?:get|hear) (?:that|it|me|my words?) wrong|miss (?:that|it)|forget(?: (?:that|it|what i said|already))?$|(?:bring|make) (?:that|it) up|jump\b|say (?:that|it)$|change the subject)/;
+var LUC_COMPLAIN=/^you (?:should never|should not|shouldn't|just|keep|always|already) (?:lose|lost|losing|forget|forgot|forgetting) (?:a|the|your|my|what)\b|^you(?:'re not| are not| aren't| don't) (?:making|make) (?:any )?sense\b|^you(?:'re| are) (?:so |being |just |fucking |really )*(?:stupid|dumb|useless|way off|not helping)\b|\bthis is about me\b(?! and)|\bnot about you\b|\b(?:stick|stay) with (?:my|me)\b.*\b(?:conversation|story|words)\b/;
+var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask me|ask|can you ask(?: me)?|can i (?:have|get)|do you have|got|let's have) (?:for )?(?:a |an |some |something |one )?)?(?:much |way |even )?(?:(?:deeper|better|harder) questions?|(?:something )?deeper)(?: (?:from you|than that|than this|please|now|about (?:that|this|it)))*$|^(?:(?:can|could) (?:you|we) |let's |i (?:want|need) to |let us )?(?:(?:go|dig|get|look) (?:a (?:little |bit )+)?(?:deeper|further|into (?:it|that|this))|dig (?:right )?in)(?: (?:on|into|with) (?:that|this|it))?(?: (?:please|now|than that))*$/;
+/* prev is CQ's line before this turn, when there is one: "I didn't say I was
+   tired" is a correction when CQ just said tired, and a story when it did not */
+function lucRead(text,prev){
+ var out={act:'',how:false,deep:false,said:'',denied:[],feel:[]}, t=lucNorm(text).trim();
+ if(!t||/^'/.test(t)||/\b(?:said|told|asked) me (?:that |to )/.test(t))return out;
+ t.split(/[.!?;]+\s*/).forEach(function(c){
+  c=c.trim().replace(LUC_LEAD,'').trim(); if(!c)return;
+  var m;
+  if((m=/^i (?:didn't|did not|never|don't think i) (?:say|said)\b ?(.*)$/.exec(c))){
+   var tail=m[1].replace(/ (?:right now|now|today|at all)$/,'').replace(/^that (?=\w)/,''), core=lucCore(tail), p=prev==null?null:lucWords(prev);
+   if(/^(?:that|it|this)?$/.test(tail)||(!/^(?:anything|nothing|much|a word|goodbye|sorry|to |it to )/.test(tail)&&(/^(?:it's|it is|i'm|i am)\b/.test(tail)||(p?core.some(function(w){return p.indexOf(w)>=0;}):/^(?:i|it|my|the)\b/.test(tail))))){
+    out.act='correct'; out.denied=out.denied.concat(core);}
+   return;}
+  if(c.split(' ').length<=12&&(m=/^i (?:said|meant) (.+?),? (?:and )?not (.+)$/.exec(c))){
+   out.act='correct'; out.said=lucTrim(m[1]); out.denied=out.denied.concat(lucCore(m[2])); return;}
+  if(c.split(' ').length<=12&&(m=/^not (.+?), i (?:said|meant) (.+)$/.exec(c))){
+   out.act='correct'; out.said=lucTrim(m[2]); out.denied=out.denied.concat(lucCore(m[1])); return;}
+  if(/^you (?:got|heard|have) (?:that|it|me|my words?) (?:all )?wrong\b|^you misheard\b/.test(c)){out.act='correct'; return;}
+  if(LUC_HOW.test(c)){out.how=true; if(!out.act)out.act='complain'; return;}
+  if(LUC_COMPLAIN.test(c)){if(!out.act)out.act='complain'; return;}
+  if(LUC_DEEP.test(c))out.deep=true;});
+ var fs=lucFeel(text), no={}; fs.forEach(function(x){if(x.no||out.denied.indexOf(x.w)>=0)no[x.f]=1;});
+ out.off=no; out.feel=fs.filter(function(x){return x.self&&!no[x.f];}); out.all=fs;
+ return out;}
+function lucTrim(s){return String(s||'').replace(/[,.!? ]+$/,'').trim();}
+/* a word he took back, or two of them side by side, said again by CQ */
+function lucDenied(line,denied){
+ if(!denied||!denied.length)return false;
+ var ws=lucCore(line);
+ if(denied.length===1)return ws.indexOf(denied[0])>=0;
+ for(var i=0;i+1<denied.length;i++){var k=ws.indexOf(denied[i]); while(k>=0){if(ws[k+1]===denied[i+1])return true; k=ws.indexOf(denied[i],k+1);}}
+ return false;}
+/* ONE SENTENCE ABOUT CQ AT MOST. Read on every reply for what is plainly an
+   account of its own failure, and on every first person sentence when he has
+   just corrected it or complained: that turn is about him. */
+var LUC_LOST=/\bi (?:(?:have|had|just|must have) )*(?:lost|lose|dropped) (?:the|my|your|our) (?:thread|track|place)\b/;
+var LUC_SELF=/\bi (?:(?:have|had|just|kept|keep) )*(?:lost|jumped|pulled|misread|misheard|mixed|made|got|getting|making|dropped|brought|should have|shouldn't have|assumed)\b|\bmy (?:mistake|bad|fault)\b/;
+var LUC_VOW=/\bi(?:'ll| will| won't| promise)\b/;
+function lucSelf(line,fix){
+ var ss=(lucNorm(String(line).replace(/["\u201c][^"\u201d]*["\u201d]/g,' ')).match(/[^.!?]+/g)||[]);
+ if(ss.some(function(x){return LUC_LOST.test(x)||(fix&&LUC_VOW.test(x));}))return true;
+ return ss.filter(function(x){return LUC_SELF.test(x)||(fix&&/\b(?:i|i'm|i've|i'd|my)\b/.test(x));}).length>1;}
+/* WORDS HE NEVER SAID. "You were talking about getting angry at the beavers":
+   a sentence that tells him what he said is held when under half of what it
+   puts in his mouth is anywhere in his own words. Stems of four letters, so
+   "worked" stands on "working". */
+function lucPut(line,text){
+ var own={}; lucWords(text).forEach(function(w){own[w.slice(0,4)]=1;});
+ return (lucNorm(line).match(/[^.!?]+[.!?]*/g)||[]).some(function(x){
+  if(/\?\s*$/.test(x))return false;
+  var m=/\byou (?:were (?:just )?(?:talking|telling me|saying|speaking)|(?:just )?(?:said|mentioned|told me|brought up))\b(?: about| that)?(.*)$/.exec(x); if(!m)return false;
+  var ws=lucCore(m[1]).filter(function(w){return w.length>2&&!/^(?:about|something|earlier|before|here|there|when|what|then|get|getting|got|going)$/.test(w);});
+  return ws.length>0&&ws.filter(function(w){return own[w.slice(0,4)];}).length*2<ws.length;});}
+/* ctx: {last, prev, text}. Pure. Answers {n, why} or null: 17 is a claim about
+   him nothing backs, 11 is CQ talking about itself (SRC_LINE_RULE). */
+function lucHold(line,ctx){
+ var rd=lucRead(ctx.last,ctx.prev), have={}, off=[];
+ (rd.all||[]).forEach(function(x){if(!rd.off[x.f])have[x.f]=1;});
+ /* a feeling put on somebody else, "He sounds proud of you", is not a claim about him */
+ lucFeel(line).forEach(function(x){if(x.other)return; if((rd.off||{})[x.f]||(rd.feel.length&&!have[x.f]))off.push(x.w);});
+ if(off.length)return {n:17,why:'names a feeling he did not: '+off.join(', ')};
+ /* and what he took back earlier in this talk stays taken back, unless he says it himself */
+ if((ctx.gone||[]).some(function(g){return !lucDenied(ctx.last,g)&&lucDenied(line,g);}))return {n:17,why:'brings back what he took back'};
+ if(rd.act&&lucDenied(line,rd.denied))return {n:17,why:'says again what he said he did not say'};
+ if(ctx.text&&lucPut(line,ctx.text))return {n:17,why:'puts words in his mouth'};
+ if(lucSelf(line,!!rd.act))return {n:11,why:'more than one sentence about itself'};
+ if(rd.deep&&(!/\?/.test(line)||/\bwhat do you mean\b|\bcan you (?:say more|explain|clarify)\b/i.test(line)))return {n:11,why:'asks what he meant when he asked to go deeper'};
+ return null;}
+/* THE LAYERS, IN HIS ORDER: what it meant to him, what he wanted, what it cost
+   him, the first time. ask is said, hint is what the model is aimed at. */
+var LUC_LAYER=[{ask:'What did that mean to you?',hint:'what it meant to them'},{ask:'What did you want instead?',hint:'what they wanted'},
+ {ask:'What did it cost you?',hint:'what it cost them'},{ask:'When was the first time?',hint:'the first time it happened'}];
+/* the last thing HE told it: his newest statement, never a question, a
+   correction, a complaint or a request, as one short clause of his own words */
+function lucLast(turns){
+ for(var i=0;i<(turns||[]).length;i++){
+  var t=String(turns[i]||'').replace(/\s+/g,' ').trim(), r=lucRead(t); if(r.act||r.deep||!t)continue;
+  var ss=(t.match(/[^.!?]+[.!?]*/g)||[]).filter(function(x){return !/\?\s*$/.test(x)&&!/^\s*(?:what|how|why|when|where|who|can|could|do|does|did|is|are|tell|show|open|ask|hey|hello|hi|thanks|thank)\b/i.test(x)&&(lucCore(x).length>1||lucFeel(x).some(function(f){return f.self&&!f.no;}));});
+  if(!ss.length)continue;
+  var c=ss[ss.length-1].replace(/[.!?\s]+$/,'').trim();
+  if(c.split(' ').length>14){var ps=c.split(/,\s+|\s+(?:because|and then|but)\s+/).filter(function(x){return x.split(' ').length>=3;}); c=ps[ps.length-1]||c;}
+  return {t:t,c:c.split(' ').length>14?'':c,feel:r.feel};}
+ return null;}
+function lucCap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function lucFeelAsks(x){
+ var w=x.w;
+ return x.noun?['What is the '+w+' about?','When did the '+w+' start?','What were you doing when the '+w+' came?']:
+  ['What are you '+w+' about?','When did you start feeling '+w+'?','What were you doing when you got '+w+'?'];}
+/* THE LINE THAT STANDS IN FOR A HELD REPLY, never a stock one. o: {text, prev,
+   turns (his earlier turns, newest first), said (CQ's lines), quiet (he asked
+   for no questions)}. Answers lines to try, best first.
+
+   WARM, AND ONE BREATH: "Oh, anxious. Got it. What are you anxious about?" and
+   never "Anxious. Go on." (the owner on 20 December: "a bit stern"). His words
+   are handed back at most one turn in four; between those the question alone
+   shows it heard. A correction always gets his word back, that is the repair. */
+function lucLine(o){
+ var rd=lucRead(o.text,o.prev), all=(o.said||[]), said=all.join('\n'), echo=all.slice(-3).some(function(l){return /[\u201c"]|^(?:oh, )?[a-z]+\. /i.test(l);});
+ var fresh=function(a){var b=a.filter(function(q){return said.indexOf(q)<0;}); return b.length?b:a;}, with_=function(l,a){return a.map(function(q){return (l?l+' ':'')+q;});};
+ var x=rd.feel[rd.feel.length-1], own=lucLast(o.turns), lead='', back=x?x.w:rd.said;
+ if(rd.act==='correct')lead=back?'Oh, '+back+'. Got it.':'Oh, okay, you didn\u2019t say that.';
+ else if(rd.how)lead='Sorry, I got ahead of you.';
+ else if(rd.act)lead='Yeah, fair. This is about you.';
+ if(o.quiet)return [lead||(x&&!echo?lucCap(x.w)+'. I hear you.':'I hear you.')];
+ if(x)return with_(lead||(echo?'':lucCap(x.w)+'.'),fresh(lucFeelAsks(x)));
+ if(rd.said)return [lead+' What happened?'];
+ var here=rd.act||rd.deep?null:lucLast([o.text]), src=here||own;
+ if(!lead&&!rd.deep&&!here)lead='I don\u2019t know that one.';
+ if(!src)return rd.act?[lead+' What do you want to talk about?']:rd.deep?['What matters most to you about today?']:[];
+ if(rd.act&&src.feel.length&&!src.feel.some(function(f){return rd.off[f.f];}))return with_(lead,fresh(lucFeelAsks(src.feel[src.feel.length-1])));
+ var q=fresh((here?['What happened next?','What was that like?']:[]).concat(LUC_LAYER.map(function(l){return l.ask;})));
+ /* an earlier thing has to be named or "that" means nothing; the thing he said a second ago does not */
+ if(echo&&!here&&rd.act)q=fresh(['What matters most in it for you?','What do you want to stay on?','What happened after that?']);
+ else if(src.c&&(!here||!echo))q=with_('You said \u201c'+src.c+'.\u201d',q);
+ return with_(lead,q);}
+/* the aim of a deeper turn: n is how many layers he has been taken down so far */
+function lucAim(turns,n){
+ var own=lucLast(turns), l=LUC_LAYER[(n||0)%LUC_LAYER.length];
+ return l.hint+(own&&own.c?', about this, in their own words: '+own.c:'');}
+
+/* TWO HEARINGS OF ONE SENTENCE. alts is [{t, c}], the browser's own list, best
+   first, c its score or 0 when it gave none. A score of 0 says nothing and is
+   never read as a low one. asked is CQ's last line: the hearing that uses its
+   words is the one that answers it. */
+var LUC_LOW=0.5, LUC_CLOSE=0.15, LUC_SHAKY=0.75;
+function lucDiff(a,b){
+ var A=lucWords(a), B=lucWords(b), i=0; while(i<A.length&&i<B.length&&A[i]===B[i])i++;
+ var x=A.length, y=B.length; while(x>i&&y>i&&A[x-1]===B[y-1]){x--;y--;}
+ var p=A.slice(i,x), q=B.slice(i,y), flat=function(w){return w.join('').replace(/'/g,'').replace(/(?:ing|ed|es|s)$/,'');};
+ var fill=function(w){return w.filter(function(z){return !/^(?:a|an|the|um|uh|oh|well|like|just|so|and)$/.test(z);});};
+ if(flat(fill(p))===flat(fill(q)))return null;
+ var pre=i>0&&(p.length<=1&&q.length<=1)&&(p.concat(q).some(function(z){return z.length<=3;})||!p.length||!q.length)?[A[i-1]]:[];
+ return {a:pre.concat(p).join(' '),b:pre.concat(q).join(' '),aw:p,bw:q};}
+function lucDoubt(alts,asked){
+ var m=alts&&alts[0]; if(!m||!String(m.t||'').trim())return null;
+ var c=typeof m.c==='number'?m.c:0, low=c>0&&c<LUC_LOW, ask=lucWords(asked), hit=function(ws){return ws.some(function(w){return ask.indexOf(w)>=0;});};
+ for(var i=1;i<alts.length;i++){
+  var o=alts[i], oc=typeof o.c==='number'?o.c:0; if(!String(o.t||'').trim())continue;
+  if(!(low||(c>0&&(oc>0?c-oc<=LUC_CLOSE:c<LUC_SHAKY))))continue;
+  var d=lucDiff(m.t,o.t); if(!d)continue;
+  var ha=hit(d.aw), hb=hit(d.bw);
+  if(ha&&!hb)return {low:low,alt:low?o.t:''};
+  if(hb&&!ha)return {low:low,pick:o.t,alt:low?m.t:''};
+  var q=(lucCap(d.a)+', or '+d.b+'?').replace(/\bi\b/g,'I');
+  return {low:low,alt:o.t,ask:d.a&&d.b&&q.split(' ').length<=5?q:'',a:d.a,b:d.b,aw:d.aw,bw:d.bw,ta:m.t,tb:o.t};}
+ return low?{low:true,alt:''}:null;}
+/* his answer to "Get at, or get up?": the sentence it settles, or '' */
+function lucDoubtAnswer(text,d){
+ var t=lucWords(text).filter(function(w){return !/^(?:um|uh|the|i|said|meant|it's|was|yeah|no|yes)$/.test(w);}).join(' '); if(!t||!d)return '';
+ var is=function(p,ws,full){return t===p||t===ws.join(' ')||t===lucWords(full).join(' ');};
+ if(is(d.a,d.aw,d.ta)||/^first(?: one)?$/.test(t))return d.ta;
+ if(is(d.b,d.bw,d.tb)||/^(?:second|last|other)(?: one)?$/.test(t))return d.tb;
+ return '';}
+/* two hearings of one sentence, side by side: case and punctuation aside, and with
+   loose, the ways one phrase is written */
+function lucHeard(t,loose){
+ var v=String(t||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+ if(loose)v=v.replace(/\bgonna\b/g,'going to').replace(/\bwanna\b/g,'want to').replace(/\bgotta\b/g,'got to').replace(/\bkinda\b/g,'kind of').replace(/\bcannot\b/g,"can't").replace(/\bcan not\b/g,"can't")
+  .replace(/n't\b/g,' not').replace(/\bca not\b/g,'can not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/\b(it|that|what|he|she|there|who)'s\b/g,'$1 is');
+ return v;}
+/* THE PHRASE HE CORRECTED IS THROWN AWAY: a thread that carries it goes from the
+   ledger (engine/threads.js), so it is never picked up or offered again */
+function lucForget(pid,test,own){
+ return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);});});}
+/* which of his earlier turns a correction takes back: the one that holds the
+   words he now says he did not say, or the last one when he says CQ has it wrong */
+function lucTaken(text,prev,turns){
+ var rd=lucRead(text,prev), out=[]; if(rd.act!=='correct'&&!/^\W*(?:no[, ]+)?(?:i meant\b|actually,? i (?:meant|said)\b|that(?:'s| is) not what i (?:said|meant)\b)/i.test(lucNorm(text)))return out;
+ if(rd.denied.length)(turns||[]).forEach(function(t,i){if(lucDenied(t,rd.denied))out.push(i);});
+ else if((turns||[]).length&&!rd.said)out.push(0);
+ return out;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{lucRead:lucRead,lucFeel:lucFeel,lucHold:lucHold,lucLine:lucLine,lucLast:lucLast,lucAim:lucAim,lucDoubt:lucDoubt,lucDoubtAnswer:lucDoubtAnswer,lucTaken:lucTaken,lucForget:lucForget,lucHeard:lucHeard,lucDenied:lucDenied,LUC_LAYER:LUC_LAYER});
+/* ============================================================
    CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
-   Only what the quick release needs: the run sizes, and reading a
+   Only what the quick release needs: the three run sizes, and reading a
    number a person said. No browser. hostfree.py holds it.
    ============================================================ */
-/* THE RUN SIZES, 24 December, his words: "20 is the minimum, 100 is the maximum",
-   replacing 25, 50 and 100. The 10 he named with them is the free tier's ten new
-   patterns a week (engine/plan.js), not a size, so every plan has every size. The
-   one list: REL_DOSES (ui/release.js) is this array, because the page, the run and
-   CQ each kept their own copy and a change to one left the others refusing it. */
-var CQ_SIZES=[20,40,60,80,100];
+var CQ_SIZES=[25,50,100];
 var CQ_ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
 var CQ_TENS=['twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
 var CQ_NUMRX='(?:\\d{1,4}|(?:(?:a|one|two|three) )?(?:hundred|thousand)|(?:'+CQ_TENS.join('|')+')(?: (?:'+CQ_ONES.slice(1,10).join('|')+'))?|(?:'+CQ_ONES.join('|')+'))';
@@ -52724,6 +52969,9 @@ cqPlug({id:'cq',asks:[
  {name:'help',kind:'read',net:'what-cq-can-do',words:[HUB_HELP]},{name:'tour',kind:'read',net:'app-tour',offer:'Want the tour?',words:HUB_TOUR},
  {name:'thread',kind:'read',net:'where-we-left-off',words:HUB_THREAD},
  {name:'setnum',kind:'read',words:[HUB_SETNUM]},{name:'remind',kind:'read',words:[HUB_REMIND]}]});
+/* GO DEEPER, 24 December (engine/srclucid.js): a request, answered by the model
+   with the aim this sets and never by "what do you mean by that" */
+cqPlug({id:'deeper',asks:[{name:'deeper',kind:'read',words:function(t,raw){return lucRead(raw).deep?{arg:''}:null;}}]});
 cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',net:'todays-ritual',words:HUB_RITUAL}]});
 cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',net:'past-releases',also:true,words:HUB_REL}]});
 cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',net:'wisdom-card',words:function(t){

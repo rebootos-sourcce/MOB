@@ -3,7 +3,7 @@
 'use strict';
 const fs=require('fs'),read=p=>fs.readFileSync(p,'utf8');
 const schema=read('atuned_src/engine/schema.js'),plan=read('atuned_src/engine/plan.js'),
- release=read('atuned_src/ui/release.js'),qr='function atuResize(){}\n'+read('atuned_src/ui/quickrelease.js'),cards=read('atuned_src/engine/data/cards.js');
+ release=read('atuned_src/ui/release.js'),qr=read('atuned_src/ui/quickrelease.js')+'\nfunction atuResize(){}\n',cards=read('atuned_src/engine/data/cards.js');
 const get=(t,n,e)=>{const s=t.indexOf('function '+n+'('),i=t.indexOf(e,s);if(s<0||i<0)throw Error(n);return t.slice(s,i+e.length);};
 const native=[schema.match(/const LINES_PER_CH=\d+;/)[0],plan.match(/const RUN_MAX=\d+;/)[0],
  release.match(/var CHAN=\[[^\n]+;/)[0],get(schema,'meterKey','));}'),
