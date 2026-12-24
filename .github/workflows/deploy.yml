@@ -636,6 +636,8 @@ jobs:
           # CQ's exam and the notes it is given, 24 December (CQ design, D8): the six talks and the 34 plain asks
           # with a stand in model (tools/cqexam.js --gate never reaches a live one), and two people in one browser,
           # neither told the other's release (tests/personbrief.js, nightly until now).
+          # CQ knows what it did, 24 December (CQ design D4): what the hub said and did is in the model's next turn, from the receipt
+          - { gate: hubtalk, timeout: 20, command: node tests/hubtalk.js }
           - { gate: cqexam, timeout: 20, command: node tools/cqexam.js --gate }
           - { gate: personbrief, timeout: 20, command: node tests/personbrief.js }
           # the first arrival, 22 December: every first arrival lands on Story and a three step tutorial card opens once (tests/firstrun.js, real Chromium)

@@ -110,11 +110,13 @@ function hubDelPick(v,a){
 function hubDelRun(a){
  if(showOnly())return hubExample();
  var o=a.o, i=hubDelAt(o), done=false;
+ HUB.did=false; /* the job's outcome, for the model's window (hubNote) */
  if(i<0)return 'That\'s already gone.';
  if(o.k==='story')done=j3Delete(i)===true;
  else if(o.k==='saved')done=ritSavedDrop(i)===true;
  else{RIT.goneAt='record'; done=(o.k==='plan'?ritDelPlan(o.ref):ritDelEntry(i))===true;}
  if(!done)return 'That didn\'t save. Nothing changed.';
+ HUB.did=true;
  if(o.k==='saved')return 'Deleted.';
  HUB.gone={pid:CURP.id,k:o.k==='story'?'story':'ritual',held:o.k==='story'?JR3.gone:RIT.gone};
  /* the line must not hold the words "put it back": the echo check (srcEcho)
@@ -128,5 +130,6 @@ function hubDelHeld(k){
 function hubDelPutBack(k){
  if(!hubDelHeld(k))return 'I have nothing like that to put back.';
  var ok=HUB.gone.k==='story'?j3PutBack()===true:ritPutBack()===true;
+ HUB.did=ok;
  if(!ok)return 'That didn\'t save. It\'s still deleted.';
  HUB.gone=null; return 'It\'s back.';}
