@@ -117,7 +117,7 @@ async function run(B, url, seed) {
     window.__go = async keep => { if (!keep) mirrorForget(CURP.id); MIRROR_DAY_AT.probe = 0; MIRROR_DAY_AT.why = ''; if (S.tab !== TAB.INTAKE) setTab(TAB.INTAKE); AV.whole = true; AVS.pg = 0; avsPanePaint();
       for (let i = 0; i < 1500 && MIRROR_DAY_AT.busy; i++) await new Promise(z => setTimeout(z, 40)); avsPanePaint(); return __see(); };
     window.__see = () => { const h = document.getElementById('insight'), rd = document.getElementById('insrd'), t = s => [...h.querySelectorAll(s)].map(x => x.textContent.replace(/\s+/g, ' ').trim());
-      return { why: MIRROR_DAY_AT.why, line: t('[data-day="line"]')[0] || '', act: t('[data-dayact]')[0] || '', parts: t('[data-day^="part-"]'), marks: h.querySelectorAll('.src-ai .src-mark, .src-ai svg').length,
+      return { why: MIRROR_DAY_AT.why, line: t('[data-day="line"]')[0] || '', act: t('[data-dayact]')[0] || '', parts: t('[data-day^="part-"]'), marks: [...h.querySelectorAll('.src-ai[data-tip]')].filter(e => e.offsetWidth && getComputedStyle(e).color !== getComputedStyle(e.parentNode).color).length, icons: h.querySelectorAll('.avs-rd>.avs-p svg').length,
         rules: h.querySelectorAll('[data-day="sky"],[data-day="stack"],[data-day="body"],[data-day="action"]').length, text: h.textContent, over: rd ? rd.scrollHeight - rd.clientHeight : 0 }; };
   }, STORIES);
 
@@ -135,7 +135,7 @@ async function run(B, url, seed) {
   const shown = [];
   for (let i = 0; i < GOOD.length; i++) { st.reply = GOOD[i]; v = await p.evaluate(() => __go());
     const want = st.last && st.last.line && st.last.line.text;
-    ok(want && v.line.indexOf(want) >= 0 && v.act && v.rules === 0 && v.marks > 0, 'good reading ' + (i + 1) + ' shows, line first, one thing to do, marked as CQ\'s', JSON.stringify([v.why, st.err, want, v.line, v.act, v.rules, v.marks]));
+    ok(want && v.line.indexOf(want) >= 0 && v.act && v.rules === 0 && v.marks > 0 && !v.icons, 'good reading ' + (i + 1) + ' shows, line first, one thing to do, marked as CQ\'s', JSON.stringify([v.why, st.err, want, v.line, v.act, v.rules, v.marks]));
     ok(v.over <= 1, 'and it fits the panel with nothing cut', v.over + ' px over');
     shown.push([v.line, v.act].concat(v.parts)); }
   const body = st.sent[0] || { items: [], actions: [] };
@@ -147,7 +147,10 @@ async function run(B, url, seed) {
   const ks = {}; body.items.forEach(x => { ks[x.k] = (ks[x.k] || 0) + 1; });
   ok(['name', 'sky', 'arch', 'domain', 'law', 'address', 'field', 'pattern', 'story', 'release'].every(k => ks[k]) && ks.law === 21 && ks.field === 4, 'from the sky to the nerves: ' + JSON.stringify(ks), JSON.stringify(ks));
   ok(STORIES.every(s => body.items.some(x => x.t === s[1])), 'their stories in their own words');
-  const pl = body.items.filter(x => x.place); ok(pl.length && pl.every(x => /solar plexus/.test(x.t) ? x.place === 'said' : x.place === 'map'), 'a place is theirs only where they named it, the stomach, and the map\'s everywhere else', JSON.stringify(pl.map(x => [x.place, x.t.slice(-30)])));
+  /* where the stomach sits is the product's own table, asked and not typed here */
+  const pl = body.items.filter(x => x.place), gut = await p.evaluate(t => Object.keys(srcPlaceSaid(t).seats).map(k => ' at the ' + String(K2BAND[k] || k).toLowerCase() + '.'), STORIES.find(s => /stomach/.test(s[1]))[1]);
+  const theirs = x => gut.some(g => x.t.endsWith(g));
+  ok(gut.length === 1 && pl.some(x => !theirs(x)) && pl.every(x => x.place === (theirs(x) ? 'said' : 'map')), 'a place is theirs only where they named it, the stomach, and the map\'s everywhere else', JSON.stringify(pl.map(x => [x.place, x.t.slice(-30)])));
 
   /* 3. every bad one is dropped whole, and the page says nothing about it */
   let dropped = 0; const names = Object.keys(BAD);

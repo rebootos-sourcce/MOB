@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 24 December: personbrief 85 to 90 (the owner's yes to a whole record read, mirror design slice 1): a body place is in the talk's notes only when the person named it or agreed. Red on 735534ef3: four of the five fail. cqexam 27 to 87, tools/cqday.js, the daily reading with a stand in model: 30 bad replies dropped whole, three good ones and ten more true lines kept, and nothing sent signed out, switched off, on a worked example or past three a day. Read off green runs.",
     "Added 24 December: revisit 21, a new gate, tests/revisit.js, headless: a second visit is answered 304 with no bytes, a new build and a rollback arrive on the next open, and the status board is never stored. Red on 525dca23e. The ship job runs it --live on atuned.world after every publish, where it has no floor.",
     "Added 24 December: ringspeed 40, a new gate, tests/ringspeed.js (a tester on a Mac: the CQ ring loaded so slowly he thought it was broken). On a slow arrival the ring stands while it waits, nothing says the build stopped, and the ring is on the Story page when the sheet lifts, with a reading and with none, at 1600 and 390; the same after a press while it arrives, under reduced motion and from another page. Red on a41843d41: the stage was black and with no reading the ring never came.",
     "Added 24 December: statuspagefit 24, a new gate, tests/statuspagefit.js, owner ruling (make sure all the stuff is above the fold right now ... I want to be able to see everything at a glance). Real Chromium on the real boards/status.json: every row inside 1600 by 1000 with no scroll and no name cut, the strip and the red rows inside 390 by 844, a row opens on hover, focus and tap inside the window, no outside request. Read off a green run. The page before it measured 1870 tall at 1600 by 1000.",
@@ -453,8 +454,8 @@
     "ownbirth": 24,
     "insightread": 457,
     "sniffrecall": 97,
-    "personbrief": 85,
-    "cqexam": 27,
+    "personbrief": 90,
+    "cqexam": 87,
     "hubreads": 56,
     "hubtalk": 16,
     "hubloop": 66,

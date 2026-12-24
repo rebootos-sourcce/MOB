@@ -65,9 +65,11 @@ function mirrorDayParas(r){
  var k=mirrorKept(CURP.id), prev=k?(k.day===mirrorDayDate()?k.prev:k.snap)||null:null, rows=mirrorDayRows(r,prev);
  mirrorDayAsk(r,rows,prev);
  var d=mirrorDayNow(r,rows); if(!d)return null;
- var mark='<span class="src-ai">'+srcMark('CQ wrote this from your record.')+'<span>', end='</span></span>';
+ /* RULE 322 keeps every icon out of this reading, so the mark here is Source
+    AI's own colour on the words, with what it means on hover, tap and focus. */
+ var mark='<span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--ink))">', end='</span>';
  return [{k:'line',src:'POST /v1/day/read',h:mark+esc(d.line.text)+end,
-   act:d.act?'<p class="ins-p avs-p" data-day="do"><button type="button" class="btn pri" data-dayact="'+esc(d.act.id)+'">'+esc(d.act.t)+'</button></p>':''}]
+   act:d.act?'<p class="ins-p avs-p avai-act" data-day="do"><button type="button" class="btn pri" data-dayact="'+esc(d.act.id)+'">'+esc(d.act.t)+'</button></p>':''}]
   .concat(d.parts.map(function(p){return {k:'part-'+p.tab,src:'POST /v1/day/read',h:mark+avdyBold(MIRROR_TAB_NM[p.tab]+'.')+' '+esc(p.text)+end};}));}
 /* the press, and the fit. The line and the action always show; a part that
    would run off the bottom of the panel is left out, last one first, rather
