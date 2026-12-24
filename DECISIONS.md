@@ -25,6 +25,17 @@ Asked "Should the AI on our server read a person's whole record, stories include
 - The team's picks, open to his ruling: on by default, with one switch under Settings, Privacy ("Write my daily reading with AI"); it does not run when Use my past entries is off; signed in only.
 - Held by `tools/cqday.js`, run inside `tools/cqexam.js --gate`, `tests/personbrief.js`, and the server's `test/day.test.mjs`. All of them use a stand in model. How well the real model writes is unmeasured until he opens the page.
 
+## CQ hears through ElevenLabs (24 December)
+
+Asked "Can CQ send your voice audio to ElevenLabs to be turned into text, so it hears you properly?" the owner said: "Yep."
+
+- While a person talks with CQ, each spoken turn is recorded from the microphone already open for the talk and sent to our own server, which passes the sound to ElevenLabs and gives back the words. Our server never stores the sound or the words and never writes either to a log. ElevenLabs may keep it under its own terms; turning that off is an enterprise setting.
+- The browser's own hearing still runs. It ends the turn, and its words are used when the server is off, slow, broken or empty. Where the browser hears the person, a line the safety check reads never waits, and no clip of it is sent once it is read. In a browser with no recogniser every clip has to be sent to be heard at all.
+- A browser with no speech recognition, Firefox, can now talk with CQ. Phones and Safari keep the browser's hearing for now: they give the microphone to one listener at a time.
+- Talking with CQ only. Release narration and Quick Release still use the browser.
+- The team's picks, open to a ruling: on by default; one switch in Settings, Privacy, "Let ElevenLabs hear you when you talk with SeaQ"; a turn waits at most 1.2 seconds for the better words; two slow turns in a row and the browser's words are used for five minutes.
+- `ui/ears.js` in the app, `src/ears.js` on the server, `tests/ears.js` holds it. No real voice has been through it yet.
+
 ## CQ deletes one thing by voice, on one clear yes (24 December)
 
 Asked "The draft says you want to delete things by voice, but the earlier plan rules that out. Do you want it?" the owner said: "Yes, delete by voice".

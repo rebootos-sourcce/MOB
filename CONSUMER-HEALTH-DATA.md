@@ -1,6 +1,6 @@
 # Consumer health data
 
-Last changed 20 December 2026.
+Last changed 24 December 2026.
 
 ## 1. Who this is from, and what it covers
 
@@ -46,7 +46,7 @@ These companies handle it for us, and only to run Atüned:
 
 The practitioner you connect with is not a company of ours and not an affiliate. They are a person you chose, who types their own name for you to read, and we do not check it. They read only what you switched on, for as long as the connection lasts.
 
-If you press Record to speak a story, your browser's maker turns the sound into text. Chrome sends it to Google and Edge sends it to Microsoft. We never get the sound.
+If you speak in the app, your browser's maker turns the sound into text. Chrome sends it to Google and Edge sends it to Microsoft. While you talk with SeaQ out loud, the sound also goes through our server to ElevenLabs, which turns it into text. We do not keep the sound. You can turn that off under Settings, Privacy.
 
 ## 5. Your choice
 
