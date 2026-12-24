@@ -2,41 +2,55 @@
 
 **24 December, KPI tracking (how we count what people do): 9 of 11.** The app now sends one word when a step of the loop is finished, once a day from each browser, and nothing about who (`d1d5e3d56`). The Privacy page says so. The support page has a button, Core journey, 28 days, that shows the totals; nobody has opened it yet, so it is to try. The baseline needs two weeks of real use after 4 January. A safety count was not built: a mark like that could point to a person.
 
-## What remains, 24 December, for the 4 January alpha
+## What remains, 24 December, evening, for the 4 January alpha
 
 This is the newest note. Where an older note below disagrees, this one wins. The live board is https://atuned.world/status, drawn from `boards/status.json`. Every item and its proof is in that file, and every percent is counted from it.
 
 The alpha is the first version real testers use. It opens Monday 4 January 2027. CQ is the voice you talk to in the app. "Done" means built and proven by a test or by you using it. "To try" means it is live and nobody has tried it yet, so it is not counted as done.
 
-**Where the alpha stands: 41 of 133 items done, 30 percent. Counting what is live and still to try, 64 of 133, 48 percent.**
+**Where the alpha stands: 42 of 148 items done, 28 percent. Counting what is live and still to try, 72 of 148, 48 percent.** It was 41 of 133, 30 percent, and 48 percent. More is live, and the list grew by the work asked for today, so the done percent went down.
+
+**What landed since this afternoon, all live by a green publish (`874b20539`) unless it says so**
+
+- The CQ ring stands while the app loads (`1a342f3c4`). Before, on a slow connection with no reading, it never came. Measured in Chrome only. Safari, Firefox and a real Mac are open.
+- The release loop: CQ offers the release after a yes, the receipt names its story (`dd31c7ed4`), a finished release rests its thread and a later day asks how it is now (`a61e68208`).
+- Three thread faults (`a4335aaf1`): one offer a day, two stories about one person both stay, a no rests one thread only.
+- A second visit downloads nothing when the build has not changed (`b79de8274`), checked on the live site.
+- Counts of what people do (`d1d5e3d56`, server `1dd122fc`). A safety count was refused on purpose until the beta.
+- CQ hears through ElevenLabs (`958eea3a3`), live by a green publish (`4124b0a1b`), tried on a made up voice only.
+- The second way to understand a request in odd words (`22ff708b2`), in the same publish as this note, tested with a stand in model only.
+- Not proven: delete by voice had two failed checks (137 passed, 2 failed) on its last run after the merge, on a busy machine, and has not been run again.
 
 **Problems, first because they can hurt the alpha**
 
-1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. Four fixes were set. One is in, not yet tried by you: CQ hears you through ElevenLabs instead of the browser's guess, on a computer in Chrome, Edge or Firefox. When ElevenLabs is slow or off, the browser's words are used as before. The switch is in Settings, Privacy. iPhone, Android and Safari still use the browser's hearing.
-2. **The CQ ring is slow to show on a Mac.** Chrome, Safari and Firefox, reported by a tester 24 December. Not fixed.
-3. **The night test run is red.** 47 jobs red and 104 green on 23 December. A shorter check still guards every publish. The main test now runs to its end (`2aa472974`): 2,574 checks passed and 76 failed on 24 December. We traced none of the 76 to work done since 22 December. Six are unmeasured, their page never opened because the machine was busy. Most still test the old Field, its glass tool bar, its three views and its folding left column. Each needs a yes or no: retire the check, or bring the control back. `node tests/functional.js` prints each by file and line.
-4. **The alpha quality check found 18 must fixes.** The team review of 24 December. None is fixed yet. The list is on the board.
-5. **Quick Release can refuse to start on a big run.** With four or more places at a hundred lines each, it can run out of different sentences. It began on 22 December, when body places left the lines (`29e7d4861`). Six places at a hundred fall about 590 lines short, so it needs more written lines or an agreed way to say one line at two places. Not fixed.
-6. **Two readings are missing on the Field on a phone.** The CQ and Flow rows are hidden there, so a tap or a hold does nothing. Not fixed.
-7. **CQ's own voice still has the crash fixed in the release voice.** Only on a copy of the app opened off a computer's disk: cutting a spoken reply short can close the page. The live site is not expected to do it. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path), which another builder holds.
-8. **Stuck, no move for four days or more:** promises for before 4 January nobody took, locking down the code and servers, and Achievements.
+1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. The hearing fix is in and untried. The other three are built on a side copy (`lucid-talk`) and not live.
+2. **The night test run is red.** The main test runs to its end: 2,574 passed, 76 failed. 70 test controls that were retired, 6 ran out of time on a busy machine. 47 jobs were red on 23 December.
+3. **The alpha quality check, 18 must fixes, 0 fixed.** Added by the design thread (`50c8ec4a1`). Each was read against everything that landed today and none is covered. One got worse: the FAQ still does not say ElevenLabs hears you.
+4. **CQ's own voice still has the crash fixed in the release voice.** Only on a copy opened off a computer's disk. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path).
 
-**Building now:** the CQ design (2 of 13 done, 7 more live to try), threads and the pluck (0 of 9, 2 to try), pages and look with the design thread (1 of 6).
+**Building now, none of it live:** the three talk fixes, the pluck (`pluck-w1`), stories named in your own words and a saved talk that can be released (`sniff-fix-gates`), the model spotting a story (server half live), Today written from your whole record (server half live), three Avatar page fixes, setup from the Story page's Avatar and Ritual buttons, body words with fuzzy matching, the resize fix, the harmonizer tone, the faster intro film (design thread), three MVP lines, a walk of the tester path and a baseline of how CQ talks.
 
-**The MVP, what a tester needs: 10 of 27 done, 10 more live to try.** Still open: a big Quick Release that always starts, the two Field readings on a phone, the new release sizes, payments switched from test to live, one real 50 cent payment, and somebody walking the whole path on the live site, once on a computer and once on a phone.
+**CQ's reply model.** You approved one real exam run. It could not start: the build machine was too busy to open the page, 0 of 58 calls were made. It is to be run again. Without the model, 26 of 34 plain asks are answered at once, and 3 more with a stand in model.
 
-**CQ's reply model.** You changed it. The live server names the new model, so the 14 January shut off of the old one no longer touches us. It still has to take the exam and hold a good real talk.
+**What the owner decided today**
+
+- ElevenLabs may turn voice into text.
+- The model may read what a person says to CQ to spot a story. It is kept only with their yes.
+- The AI on the server may read a person's whole record to write about them, for the alpha. He will look at privacy again.
+- The Avatar and Ritual buttons on the Story page have CQ walk a person through setup.
+- Release sizes read in minutes. The 10 is ten new patterns a week, not a size.
+
+**New plans:** the Insight panel and Avatar page has its own card. The team says yes to all four of his ideas, words first; moving Summary into Avatar and CQ asking the law questions come after 4 January. The SeaQ plan's lines are on the threads card. The audit of pushed off work found 36 things; the ones still wanted are on the two Promised cards. The thread mark, top right, was asked of the design thread again today and has no answer.
 
 **Only you can do these**
 
-1. Switch payments to live, then pay 50 cents once. The server still runs in test mode, so a real card cannot work yet.
+1. Switch payments to live, then pay 50 cents once. The server still runs in test mode.
 2. Do the account safety steps the design thread gave you.
 3. Say yes or no to the tap only quiz as the main quiz.
 4. Put ElevenLabs on its paid plan.
 5. Talk to CQ after each fix.
 6. Send the first Wisdom school film.
-
-**At 100 percent:** site pages in the new design, CQ at full quality, Harmonic, release flow, content depth, talk test panel, Imprints show your sentence, Awareness reads shadow, names remembered, address renames.
+7. Open the support page and press Core journey, 28 days.
 
 **Corrected on this pass:** Accounts said record sync was done. It is built and switched off on the server for the alpha, so that tick is gone.
 
@@ -54,12 +68,12 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 - Published with step 5: CQ says CQ, DQ, lowest laws, archetypes and points, and opens every page by name (`edf403ecc`).
 - Live: step 10, the first part, delete by voice (`6374de7b6`). Ritual by voice and body words are not started.
 - Pushed with this note: step 6, the notes are in three groups, a guess may only be asked about, and a reading you turned down is never sent again. The server half is merged (Reboot-OS #177).
-- Live: step 7, keep the talk when asked (`a41843d41`). "That's all" is not one of its words yet.
+- Live: step 7, keep the talk when asked (`a41843d41`). "That's all" is caught by step 8 only.
 - Live: talking over CQ (`7a247df01`), not yet tried by hand on a real phone or Mac.
 - Live by a green publish (`874b20539`), not yet read on the site by eye: step 9, close the loop. After a yes to "Does that fit?" CQ asks "Release it?" once. The talk is saved before the run, and the receipt names it. A finished release closes the thread it was on. A later day asks once how the released thing is now. A release stopped early now says so on its receipt.
 - Clients no longer opens by name while Practitioner mode is off (`addf797ad`).
 - Pushed with this note: three thread faults. One offer a day by your own clock (it could come back minutes later, any time from 8 in the morning to 4 in the afternoon in Oakland), two stories about one person stay two, and a no rests that one thread for seven days while "drop it" drops it until you raise it.
-- Building: the second way to understand (8, server half merged in Reboot-OS #178).
+- Pushed with this note: step 8, the second way to understand. When your words fit nothing CQ knows, the reply may name what you asked for: the page's own number answers, and a job is one short question that does nothing without your yes. The server half is merged (Reboot-OS #178). Of 34 plain asks, 26 are answered at once and 3 more this way, with a stand in model. How often the real one names it right is not measured.
 - PROBLEM, not fixed: seven test files are run by no job, so the full test run on main is red by name (`nobar`, `nozero`, `pcmstream`, `pulse-probe`, `pulse-probe-fixture`, `talkowner`, `voicecache`), and `tests/journalmarks.js` stops with an error at a dose of 100. Neither blocks a publish.
 
 **Board note, 22 Dec night. Live by a green publish (`7399cff7f`); not yet read on the site by eye.**

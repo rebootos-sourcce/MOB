@@ -303,6 +303,8 @@ BROWSER = {
     'hubloop': ('node tests/hubloop.js', 20),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
+# the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
+    'hubwants': ('node tests/hubwants.js', 20),
     'cqexam': ('node tools/cqexam.js --gate', 20),
 # the first arrival, 22 December: Story landing and the tutorial card (tests/firstrun.js).
     'firstrun': ('node tests/firstrun.js', 20),
