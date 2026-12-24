@@ -11,7 +11,20 @@
    BG6 only an open seat breathes, and nothing moves under reduced motion
    BG7 the body is 85 percent black, and the dashed limb rings are gone
    BG8 Front | Back heads the left rail and turns the figure and the list together
-   BG9 the overlays: Nodes and Flow on at open, no Charge key, Nadis and Meridians off, no eye under the figure
+   BG9 the overlays: Nodes and Flow on at open, no Charge key, Channels and Meridians off, no eye under the figure
+   CHANGED 22 December, owner ruling:
+   BG10 no control closes a left column, a stored 'shut' leaves none stuck, and a page that starts shut has one opener
+   BG11 the pain map is gone: no Pain row, nothing paints
+   BG12 the row reads Channels, never Nadis, and both strands are drawn at full colour over the glow
+   BG13 every node on the near side reads over its surroundings: the ring is far brighter and more saturated than round it
+   BG14 no node's circle touches a seat's or another node's, front and back, and each takes its own press
+   BG15 the glow is the lowest layer: it is drawn before every line and every circle
+   CHANGED 24 December, owner ruling ("I want to bring the left and right back... put that chakra bar back down the center
+   column. So it won't block the body anymore... Show the chakra locations by their front and back"): on a desk the page
+   is Front and Back side by side with the seven seats in pills on the divider between them. BG1, 2, 4 to 8 and 13 to 15
+   now assert that there; a phone or a short window keeps the one figure and keeps its old assertions.
+   BT1 to BT10 are that ruling and the two after it (the load on every seat, the divider, the body "too black... about
+   20% brighter", the percent "just needs to be centered"). Each is red on the one-figure build, 2a01b3ffb.
 
    The five states are set by hand HERE, in the gate, to draw each look. The product never sets one. */
 const {chromium}=require('playwright');
@@ -30,6 +43,120 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Ana'));setTab(TAB.ENERGY);});
   await pg.waitForTimeout(1800); await pg.mouse.move(2,2);
   return {ctx,pg,errs};};
+ /* ==== THE 24 DECEMBER RULINGS, BT1 to BT10, read off the page. Run first, each in its own catch, so a build that
+    lacks the thing under test is a FAIL line and not a crash. BT_LOG=1 prints what each one read. ==== */
+ const bt=async(name,fn)=>{try{const r=await fn();ok(r.ok,name+' '+JSON.stringify(r.got).slice(0,420));
+   if(process.env.BT_LOG&&r.ok)console.log('  pass '+name+' '+JSON.stringify(r.got).slice(0,220));}
+  catch(e){ok(false,name+' '+String(e.message).split('\n')[0].slice(0,160));}};
+ /* the figures drawn (an outline with a width), and which side each panel shows */
+ const SHOWN=`window.__figs=function(){var w=document.querySelector('#emap .pm-well').getBoundingClientRect();
+   return [...document.querySelectorAll('#bmsv .pm-vec path')].map(function(p){var r=p.getBoundingClientRect(),s=p.ownerSVGElement&&p.closest('svg.bm-ps').getBoundingClientRect();
+     return {l:r.left-w.left,r:r.right-w.left,h:r.height/w.height,seen:s?s.width>0:r.width>0,W:w.width};}).filter(function(f){return f.seen;});};
+  window.__views=function(){return window.__figs().length===2?[0,1]:[BM.face==='back'?1:0];};
+  window.__at=function(p,v,i){var a=typeof bmAt==='function'?bmAt(p,v):[bmPlaceX(p,v),p.y];return bmW2S(a[0]+bmVX(v),a[1],i);};`;
+ for(const [W,H,who] of [[1920,1080,'Sofia'],[1600,900,'Tomas'],[1920,1080,'Tomas'],[1600,900,'Sofia']]){
+  const tag=W+'x'+H+' '+who+': ';
+  const {ctx,pg,errs}=await open(W,H,'reduce');
+  await pg.evaluate(SHOWN);
+  await pg.evaluate(w=>{loadP(PEOPLE.findIndex(x=>new RegExp(w).test(x.nm)));setTab(TAB.ENERGY);},who);
+  await pg.waitForTimeout(1800); await pg.mouse.move(2,2); await pg.waitForTimeout(300);
+  await bt('BT2: '+tag+'seven seat pills stand on the divider, none on another, each with its real percent as seatRows() holds it',async()=>{
+   const q=await pg.evaluate(()=>{const w=document.querySelector('#emap .pm-well').getBoundingClientRect(), R=seatRows();
+    return [...document.querySelectorAll('#bmseatp [data-bmseatp]')].map(e=>{const k=e.getAttribute('data-bmseatp'),b=e.querySelector('.bm-spb').getBoundingClientRect(),v=e.querySelector('.bm-spv'),
+      s=R.find(x=>x.seat===PMBANDS.find(x=>x.k===k).b);
+     return {k,dx:Math.round((b.x+b.width/2)-(w.x+w.width/2)),t:b.top,bt:b.bottom,got:v?v.textContent:null,want:s.weight>0?Math.round(s.weight*100)+'%':null};}).sort((a,b)=>a.t-b.t);});
+   return {ok:q.length===7&&q.every(r=>Math.abs(r.dx)<=1&&r.got===r.want&&r.want!==null)&&q.every((r,i)=>!i||r.t>=q[i-1].bt-.5),got:q.map(r=>[r.k,r.dx,r.got,r.want])};});
+  await bt('BT2: '+tag+'a seat that holds nothing prints no percent',async()=>{
+   const q=await pg.evaluate(()=>{const s=BM.r.seats.find(x=>x.seat===PMBANDS.find(b=>b.k==='heart').b), was=s.weight;
+    const read=()=>{const e=document.querySelector('#bmseatp [data-bmseatp="heart"]');return {pct:!!e.querySelector('.bm-spv'),said:/percent full/.test(e.querySelector('.bm-spb').getAttribute('aria-label'))};};
+    const a=read(); s.weight=0; BM.seatHtml=null; bmSeatPills(BM.r); const b=read(); s.weight=was; BM.seatHtml=null; bmSeatPills(BM.r); BM.dirty=true; return {a,b};});
+   await pg.waitForTimeout(300);
+   return {ok:q.a.pct&&q.a.said&&!q.b.pct&&!q.b.said,got:q};});
+  await bt('BT10: '+tag+'disc, name and percent on one line in each pill, the percent inside it and within 1 px of its middle, the state mark inside it too',async()=>{
+   const q=await pg.evaluate(()=>{const marks=[], was=window.bmStateMark;
+    window.bmStateMark=function(g,x,y,p,px,c,rad){if(bmGlowKey(p)!=='open')marks.push({x,y,r:(rad||bmMarkRad())+1.7});return was.apply(this,arguments);};
+    BM.dirty=true; bmDraw(.016); window.bmStateMark=was;
+    const cv=BM.cv.getBoundingClientRect(), pills=[...document.querySelectorAll('#bmseatp .bm-spb')].map(b=>{const r=b.getBoundingClientRect(),
+      v=b.querySelector('.bm-spv').getBoundingClientRect(), n=b.querySelector('.bm-spn').getBoundingClientRect(), k=b.parentNode.getAttribute('data-bmseatp'), d=BM.pills[k];
+     const cy=a=>a.top+a.height/2;
+     return {k,in:Math.min(v.left-r.left,r.right-v.right,v.top-r.top,r.bottom-v.bottom),pad:+(r.right-v.right).toFixed(1),dv:+(cy(v)-cy(r)).toFixed(1),dn:+(cy(n)-cy(r)).toFixed(1),
+      gap:+(v.left-n.right).toFixed(1),disc:+(n.left-(d.x+cv.left+20+13)).toFixed(1),dd:+(d.y+d.h/2+cv.top-cy(r)).toFixed(1),nameX:n.left-cv.left,pill:d};});
+    const closed=flSeats().filter(s=>bmGlowKey(s.pass)!=='open').length;
+    const stray=marks.filter(m=>!pills.some(q=>m.x-m.r>=q.pill.x&&m.x+m.r<=q.nameX&&m.y-m.r>=q.pill.y&&m.y+m.r<=q.pill.y+q.pill.h)).length;
+    return {pills:pills.map(q=>({k:q.k,in:q.in,pad:q.pad,dv:q.dv,dn:q.dn,gap:q.gap,disc:q.disc,dd:q.dd})),marks:marks.length,closed,stray};});
+   return {ok:q.pills.length===7&&q.pills.every(p=>p.in>=4&&Math.abs(p.pad-7)<=1&&Math.abs(p.dv)<=1&&Math.abs(p.dn)<=1&&Math.abs(p.dd)<=1&&p.gap>=4&&p.disc>=1)
+     &&q.marks===q.closed&&q.stray===0&&(who!=='Tomas'||q.marks>0),got:q};});
+  if(W!==1920||who!=='Sofia'){ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));await ctx.close();continue;}
+  await bt('BT1: '+tag+'Front and Back stand side by side',async()=>{const f=await pg.evaluate(()=>__figs()), c=f.map(x=>(x.l+x.r)/2);
+   return {ok:f.length===2&&f.every(x=>x.h>.75)&&f[0].r<f[1].l&&c[0]<f[0].W/2&&c[1]>f[0].W/2&&Math.abs(c[0]+c[1]-f[0].W)<=2,got:{n:f.length,c:c.map(Math.round),W:f[0]&&f[0].W}};});
+  await bt('BT3: '+tag+'the divider stands down the middle for the full height',async()=>{
+   await pg.evaluate(()=>bmOvToggle('flow')); await pg.waitForTimeout(600);
+   const q=await pg.evaluate(()=>{const S=BM.dpr,cx=BM.W/2,cv=BM.cv.getBoundingClientRect(),
+     P=[...document.querySelectorAll('#bmseatp .bm-spb')].map(b=>{const r=b.getBoundingClientRect();return [r.top-cv.top-3,r.bottom-cv.top+3];});
+    const a=(x,y)=>BM.ctx.getImageData(Math.round(x*S),Math.round(y*S),1,1).data[3];let n=0,on=0,lo=1e9,hi=0;
+    for(let y=27;y<=BM.H-27;y+=4){if(P.some(p=>y>p[0]&&y<p[1]))continue;n++;if(a(cx,y)>=20&&a(cx,y)>a(cx-14,y)+15&&a(cx,y)>a(cx+14,y)+15){on++;lo=Math.min(lo,y);hi=Math.max(hi,y);}}
+    return {n,on,lo,foot:Math.round(BM.H-hi)};});
+   await pg.evaluate(()=>bmOvToggle('flow')); await pg.waitForTimeout(600);
+   return {ok:q.n>60&&q.on>=q.n*.97&&q.lo<=35&&q.foot<=35,got:q};});
+  await bt('BT4: '+tag+'no seat stands over either body',async()=>{const q=await pg.evaluate(()=>{const cv=BM.cv.getBoundingClientRect(),V=__views();let over=0,n=0;
+    document.querySelectorAll('#bmseatp .bm-spb').forEach(b=>{const r=b.getBoundingClientRect();n++;let hit=0;
+     for(let i=0;i<=6;i++)for(let j=0;j<=4;j++){const x=r.left-cv.left+r.width*i/6,y=r.top-cv.top+r.height*j/4;
+      V.forEach(v=>{const w=bmS2W(x,y,V.length===2?v:0);if(bmIn(BMG,v,w[0]-bmVX(v),w[1]))hit=1;});}
+     over+=hit;});
+    return {figs:V.length,seats:n,over};});
+   return {ok:q.figs===2&&q.seats===7&&q.over===0,got:q};});
+  await bt('BT5: '+tag+'every node is drawn within 8 px of its true point, on both figures',async()=>{const q=await pg.evaluate(()=>{const V=__views();
+    return {figs:V.length,v:[0,1].map(v=>{const i=V.length===2?v:0, P=BMG.places.filter(p=>bmSolidOn(p,v));
+     return {n:P.length,far:+Math.max(...P.map(p=>{const s=__at(p,v,i),t=bmW2S(bmPlaceX(p,v)+bmVX(v),p.y,i);return Math.hypot(s[0]-t[0],s[1]-t[1]);})).toFixed(1)};})};});
+   return {ok:q.figs===2&&q.v[0].n>80&&q.v[1].n>10&&q.v.every(v=>v.far<=8),got:q};});
+  await bt('BT6: '+tag+'neither figure carries a node from the other side, to see or to press',async()=>{
+   const grab=()=>pg.evaluate(()=>{const S=BM.dpr,V=__views(),out=[];let picked=0;
+    V.forEach(v=>{const i=V.length===2?v:0, near=BMG.places.filter(p=>bmSolidOn(p,v)).map(p=>__at(p,v,i));
+     BMG.places.filter(p=>!bmSolidOn(p,v)).forEach(p=>{const s=__at(p,v,i);if(near.some(t=>Math.hypot(s[0]-t[0],s[1]-t[1])<18))return;
+      const hit=bmPick(s[0],s[1]).place;if(hit&&!bmSolidOn(hit,v))picked++;
+      out.push(Array.from(BM.ctx.getImageData(Math.round((s[0]-5)*S),Math.round((s[1]-5)*S),Math.round(10*S),Math.round(10*S)).data));});});
+    return {figs:V.length,out,picked};});
+   const a=await grab(); await pg.evaluate(()=>bmOvToggle('addr')); await pg.waitForTimeout(700);
+   const b=await grab(); await pg.evaluate(()=>bmOvToggle('addr')); await pg.waitForTimeout(700);
+   const moved=a.out.filter((d,i)=>{let n=0;for(let k=0;k<d.length;k+=4){const e=b.out[i];if(Math.abs(d[k+3]-e[k+3])>25)n++;}return n>4;}).length;
+   const q={figs:a.figs,ghostSpots:a.out.length,drawn:moved,picked:a.picked};
+   return {ok:q.figs===2&&q.ghostSpots>10&&q.drawn===0&&q.picked===0,got:q};});
+  await bt('BT8: '+tag+'the silhouettes are black at about 48 percent: darker than round 3\'s tint, lighter than 60 and 85 percent',async()=>{
+   const q=await pg.evaluate(()=>{const V=__views();return V.map(v=>{const s=bmW2S(44.5+bmVX(v),70,V.length===2?v:0),d=BM.sctx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
+     return {rgb:Math.max(d[0],d[1],d[2]),a:d[3]};});});
+   return {ok:q.length===2&&q.every(b=>b.rgb<=20&&b.a>=110&&b.a<=135),got:q};});
+  await bt('BT9: '+tag+'every node ring stands 3 to 1 or better against the body round it, on both figures',async()=>{
+   const png=(await pg.screenshot()).toString('base64');
+   const q=await pg.evaluate(async png=>{const im=new Image();await new Promise((y,n)=>{im.onload=y;im.onerror=n;im.src='data:image/png;base64,'+png;});
+    const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const D=g.getImageData(0,0,c.width,c.height).data;
+    const cv=BM.cv.getBoundingClientRect(), S=im.width/window.innerWidth;
+    const lum=(x,y)=>{const i=(Math.round((y+cv.top)*S)*c.width+Math.round((x+cv.left)*S))*4, f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};
+      return .2126*f(D[i])+.7152*f(D[i+1])+.0722*f(D[i+2]);};
+    const med=a=>a.slice().sort((p,q)=>p-q)[a.length>>1], V=__views();
+    /* the body's own tint as the screen shows it, read on a thigh where nothing is drawn */
+    return {figs:V.length,v:V.map(v=>{const i=V.length===2?v:0;const T=[];for(let y=64;y<=76;y+=2){const s=bmW2S(44.5+bmVX(v),y,i);T.push(lum(s[0],s[1]));}const body=med(T);
+      const R=BMG.places.filter(p=>bmSolidOn(p,v)).map(p=>{const s=__at(p,v,i),r=bmNodeR(p),ring=[];
+       for(let k=0;k<24;k++){const t=k/24*Math.PI*2,co=Math.cos(t),si=Math.sin(t);let m=0;for(let q=r-1;q<=r+1.5;q+=.5)m=Math.max(m,lum(s[0]+co*q,s[1]+si*q));ring.push(m);}
+       return (med(ring)+.05)/(body+.05);});
+      return {n:R.length,body:+body.toFixed(4),low:+Math.min(...R).toFixed(2),under3:R.filter(x=>x<3).length};})};},png);
+   return {ok:q.figs===2&&q.v.every(v=>v.n>10&&v.under3===0),got:q};});
+  await bt('BT7: '+tag+'nothing looks pressed until a part is, and then the menu shows it and its region is lit on the figure',async()=>{
+   const read=()=>pg.evaluate(()=>{const b=[...document.querySelectorAll('#bmregs .bm-pt')];
+    return {on:b.filter(e=>e.classList.contains('on')||/ 4\.5px/.test(getComputedStyle(e).boxShadow)).map(e=>e.getAttribute('data-bmpart')+':'+e.getAttribute('data-bmpv')),
+     ring:b.filter(e=>e.classList.contains('on')&&/ 4\.5px/.test(getComputedStyle(e).boxShadow)).length, sel:bmSelAll().length};});
+   const shot=()=>pg.evaluate(()=>{BM.dirty=true;bmDraw(.016);return 1;});
+   /* the accent the selection is stroked in, counted inside one region's box on one figure */
+   const lit=(v)=>pg.evaluate(v=>{const V=__views(),i=V.length===2?v:0,S=BM.dpr;const R=BMG.reg.filter(r=>r.v===v&&/chest/i.test(r.nm));
+     if(!R.length)return -1;let n=0;R.forEach(r=>{const a=bmW2S(r.box[0]+bmVX(v),r.box[1],i),z=bmW2S(r.box[2]+bmVX(v),r.box[3],i);
+      const d=BM.ctx.getImageData(Math.round((a[0]-3)*S),Math.round((a[1]-3)*S),Math.round((z[0]-a[0]+6)*S),Math.round((z[1]-a[1]+6)*S)).data;
+      for(let k=0;k<d.length;k+=4)if(d[k+3]>200&&Math.abs(d[k]-BMC.acc[0])<14&&Math.abs(d[k+1]-BMC.acc[1])<14&&Math.abs(d[k+2]-BMC.acc[2])<14)n++;});return n;},v);
+   await pg.evaluate(()=>bmSetFace('front')); await pg.waitForTimeout(500);
+   await shot(); const a=await read(), n0=await lit(0);
+   await pg.evaluate(()=>document.querySelector('#bmregs .bm-pt[data-bmpart="chest"][data-bmpv="front"]').click()); await pg.mouse.move(2,2); await pg.waitForTimeout(900);
+   await shot(); const b=await read(), n1=await lit(0);
+   return {ok:a.on.length===0&&a.sel===0&&b.on.join()==='chest:front'&&b.ring===1&&b.sel>0&&n1-n0>=100,got:{before:a,after:b,lit:[n0,n1]}};});
+  ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));
+  await ctx.close();}
  /* the brightness the canvas holds at a world point, over a 5 by 5 patch */
  const PROBE=`window.__lum=function(x,y){var s=bmW2S(x,y),g=BM.ctx,d=g.getImageData(Math.round(s[0]*BM.dpr)-1,Math.round(s[1]*BM.dpr)-1,3,3).data,t=0,r=0;
    for(var i=0;i<d.length;i+=4){t+=(d[i]+d[i+1]+d[i+2])/3*d[i+3]/255;r=Math.max(r,d[i]*d[i+3]/255);}return {l:t/9,r:r};};
@@ -39,11 +166,20 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  for(const [W,H] of [[1600,1000],[390,844]]){
   const tag=W+': ';
   const {ctx,pg,errs}=await open(W,H,'reduce');
+  const twin=W>=700;
+  if(twin){ /* CHANGED 24 December, owner ruling */
+   const c=await pg.evaluate(()=>{const w=document.querySelector('#emap .pm-well').getBoundingClientRect();
+    return {W:w.width,bar:typeof bmBarW==='function'?bmBarW():0,f:[...document.querySelectorAll('#bmsv .pm-vec path')].map(p=>{const v=p.getBoundingClientRect();
+     return {l:v.left-w.left,r:v.right-w.left,dy:(v.y+v.height/2)-(w.y+w.height/2),h:v.height/w.height};})};}).catch(e=>({err:e.message,f:[]}));
+   const half=(c.W-c.bar)/2, mid=f=>(f.l+f.r)/2;
+   ok(c.f.length===2&&Math.abs(mid(c.f[0])-half/2)<=1&&Math.abs(mid(c.f[1])-(c.W-half/2))<=1&&c.f[0].r<c.W/2-c.bar/2&&c.f[1].l>c.W/2+c.bar/2
+     &&c.f.every(f=>f.h>.75&&Math.abs(f.dy-17)<=1.5),'BG1: '+tag+'two figures, Front left and Back right, each on the middle of its half, '+JSON.stringify(c));}
+  else{
   const c=await pg.evaluate(()=>{const w=document.querySelector('#emap .pm-well').getBoundingClientRect();
    const paths=[...document.querySelectorAll('#bmsv .pm-vec path')], v=paths[0].getBoundingClientRect();
    const d=paths[0].getAttribute('d');
    return {n:paths.length, moves:(d.match(/M/gi)||[]).length, dx:(v.x+v.width/2)-(w.x+w.width/2), dy:(v.y+v.height/2)-(w.y+w.height/2), h:v.height/w.height};}).catch(e=>({err:e.message}));
-  ok(c.n===1&&Math.abs(c.dx)<=1&&Math.abs(c.dy)<=1&&c.h>.75,'BG1: '+tag+'one figure, dead centre, '+JSON.stringify(c));
+  ok(c.n===1&&Math.abs(c.dx)<=1&&Math.abs(c.dy)<=1&&c.h>.75,'BG1: '+tag+'one figure, dead centre, '+JSON.stringify(c));}
   const s=await pg.evaluate(()=>{const F=flSeats(), y0=document.querySelector('#bmsv').getBoundingClientRect();
    return [...document.querySelectorAll('#bmseatp [data-bmseatp]')].map(e=>{const k=e.getAttribute('data-bmseatp'),b=e.querySelector('.bm-spb'),
      r=(b||e).getBoundingClientRect(),st=F.find(x=>x.p.k===k),y=y0.y+bmW2S(50,PMYP[k],0)[1];
@@ -51,11 +187,33 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      t:(b&&b.getAttribute('data-tip-t'))||'',tip:(b&&b.getAttribute('data-tip'))||'',name:PMBANDS.find(x=>x.k===k).nm};});});
   ok(s.length===7&&s.every(k=>Math.round(k.w)>=44&&Math.round(k.h)>=44&&k.holds),'BG2: '+tag+'seven 44 px seats, each over its ring, '+JSON.stringify(s.map(k=>[k.k,k.w,k.h,k.holds])));
   ok(s.length===7&&s.every(k=>k.tip.length>20&&k.t),'BG2: '+tag+'each seat has a meaning on hover and tap');
+  if(twin){ /* CHANGED 24 December, owner ruling */
+   const q=await pg.evaluate(()=>{const w=document.querySelector('#emap .pm-well').getBoundingClientRect();
+    return [...document.querySelectorAll('#bmseatp .bm-spb')].map(b=>{const r=b.getBoundingClientRect();return {dx:(r.x+r.width/2)-(w.x+w.width/2),t:r.top,b:r.bottom};}).sort((a,b)=>a.t-b.t);});
+   ok(q.length===7&&q.every(r=>Math.abs(r.dx)<=1)&&q.every((r,i)=>!i||r.t>=q[i-1].b-.5),'BG2: '+tag+'the seven stand down the divider and none touches the next, '+JSON.stringify(q.map(r=>[Math.round(r.dx),Math.round(r.t),Math.round(r.b)])));}
   ok(s.length===7&&s.every(k=>k.t===k.name+', '+k.want),'BG3: '+tag+'each seat says the step of its own pass, '+JSON.stringify(s.map(k=>[k.t,k.want])));
   await pg.evaluate(PROBE);
   /* the addresses come off so the light measured is the seat's own */
   await pg.evaluate(()=>{BM.ov.on.addr=0;BM.dirty=true;});
   const L=[], near=[], mark=[];
+  if(twin){ /* CHANGED 24 December, owner ruling */
+   /* a desk's seat is the disc in its pill, so the light is read there: the ring itself, and the halo that reaches past
+      the pill. Both are summed over the disc's left half, which the load's arc and the state mark never enter */
+   const ring=[], halo=[];
+   for(const v of [.9,.7,.5,.3,.1]){
+    await pg.evaluate(v=>window.__hand(v),v); await pg.waitForTimeout(400);
+    const m=await pg.evaluate(()=>{const q=BM.pills.heart,S=BM.dpr,dx=q.x+20,dy=q.y+q.h/2;
+     const sum=(r0,r1)=>{let t=0;for(let y=-24;y<=24;y++)for(let x=-48;x<=-2;x++){const d=Math.hypot(x,y);if(d<r0||d>r1)continue;
+       const c=BM.ctx.getImageData(Math.round((dx+x)*S),Math.round((dy+y)*S),1,1).data;t+=(c[0]+c[1]+c[2])/3*c[3]/255;}return t/100;};
+     const at=(x,y)=>{const d=BM.ctx.getImageData(Math.round((dx+x)*S)-1,Math.round((dy+y)*S)-1,3,3).data;let l=0,r=0;
+       for(let i=0;i<d.length;i+=4){l+=(d[i]+d[i+1]+d[i+2])/3*d[i+3]/255;r=Math.max(r,d[i]*d[i+3]/255);}return {l:l/9,r:r};};
+     return {ring:sum(10,16),halo:sum(21,48),shut:at(-(13+5.4),0).l,mark:at(BMPILLMX-20+BMPILLMR*.707,BMPILLMY+BMPILLMR*.707).r};});
+    ring.push(Math.round(m.ring));halo.push(Math.round(m.halo));near.push(Math.round(m.shut));mark.push(Math.round(m.mark));}
+   ok(ring[0]>ring[1]+20&&ring[1]>ring[2]+15&&ring[2]>ring[3]+10&&ring[4]<=ring[3]+3,'BG4: '+tag+'less light in the ring at every step from open to blocked, '+ring.join(' > '));
+   ok(halo[0]>halo[1]+100&&halo[1]>halo[2]+50&&halo[2]>=halo[3]&&halo[4]<=halo[3]+2,'BG4: '+tag+'the halo past the pill falls from open to nothing at blocked, '+halo.join(' > '));
+   ok(near[4]>near[3]+8,'BG4: '+tag+'blocked is a second ring shut inside, '+near[4]+' against heavy '+near[3]);
+   ok(mark[0]<150&&mark.slice(1).every(v=>v>150),'BG5: '+tag+'a mark on an impaired seat and none on an open one, '+mark.join(','));}
+  else{
   for(const v of [.9,.7,.5,.3,.1]){
    await pg.evaluate(v=>window.__hand(v),v); await pg.waitForTimeout(400);
    const m=await pg.evaluate(()=>{const px=1/BM.pan[0].cam.z,y=PMYP.heart,x=50;
@@ -66,11 +224,15 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(L[0]>L[1]+4&&L[1]>L[2]+4&&L[2]>L[3]+2&&L[4]<=L[3]+1,'BG4: '+tag+'less light at every step from open to blocked, '+L.join(' > '));
   ok(near[3][0]>near[4][0]+4,'BG4: '+tag+'blocked has no glow where heavy still has one, '+near[4][0]+' against '+near[3][0]);
   ok(near[4][1]>near[3][1]+8,'BG4: '+tag+'blocked is a second ring shut inside, '+near[4][1]+' against heavy '+near[3][1]);
-  ok(mark[0]<150&&mark.slice(1).every(v=>v>150),'BG5: '+tag+'a mark at the foot of an impaired seat and none on an open one, '+mark.join(','));
+  ok(mark[0]<150&&mark.slice(1).every(v=>v>150),'BG5: '+tag+'a mark at the foot of an impaired seat and none on an open one, '+mark.join(','));}
   await pg.evaluate(()=>{BM.ov.on.addr=1;window.__hand(null);});
   const man=await pg.evaluate(()=>{const s=bmW2S(44.5,70),d=BM.sctx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
    return {a:d[3],limb:typeof bmLimb};});
-  ok(Math.abs(man.a-217)<=4,'BG7: '+tag+'the body is 85 percent black, alpha '+man.a);
+  if(twin){ /* CHANGED 24 December, owner ruling */ /* "too black... about 20% brighter or more transparent": 48 percent black, where 60 was */
+   const q=await pg.evaluate(()=>[0,1].map(v=>{const s=bmW2S(44.5+bmVX(v),70),d=BM.sctx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
+    return {black:Math.max(d[0],d[1],d[2])<=20,a:d[3]};}));
+   ok(q.every(b=>b.black&&Math.abs(b.a-122)<=4),'BG7: '+tag+'each body is 48 percent black, '+JSON.stringify(q));}
+  else ok(Math.abs(man.a-217)<=4,'BG7: '+tag+'the body is 85 percent black, alpha '+man.a);
   ok(man.limb==='undefined','BG7: '+tag+'the dashed limb rings are gone, '+man.limb);
   const rail=await pg.evaluate(async()=>{const w=()=>new Promise(q=>setTimeout(q,500));
    const vis=e=>!!e&&e.getClientRects().length>0;
@@ -82,13 +244,112 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    o.f1=BM.face;o.v1=view();o.dx=(v.x+v.width/2)-(wl.x+wl.width/2);
    const f=btn().find(e=>e.getAttribute('data-bmface')==='front'); if(f)f.click(); await w(); o.f2=BM.face; return o;});
   ok(rail.n===2&&rail.words==='Front,Back'&&rail.h.every(h=>h>=44),'BG8: '+tag+'one Front | Back switch, 44 high, '+JSON.stringify(rail));
-  ok(rail.f0==='front'&&rail.v0==='front'&&rail.f1==='back'&&rail.v1==='back'&&Math.abs(rail.dx)<=1&&rail.f2==='front','BG8: '+tag+'it turns the figure and the list together, '+JSON.stringify(rail));
+  if(twin){ /* CHANGED 24 December, owner ruling */
+   const two=await pg.evaluate(async()=>{const w=()=>new Promise(q=>setTimeout(q,500)), box=()=>[...document.querySelectorAll('#bmsv .pm-vec path')].map(p=>{const r=p.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width)];});
+    const lit=()=>{const seq=[],was=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t){if(/^(FRONT|BACK|Front|Back)$/.test(t))seq.push([t.toLowerCase(),this.fillStyle]);return was.apply(this,arguments);};
+     BM.dirty=true;bmDraw(.016);CanvasRenderingContext2D.prototype.fillText=was;const own=seq.filter(a=>a[0]===BM.face),other=seq.filter(a=>a[0]!==BM.face);return {own:own.map(a=>a[1])[0],other:other.map(a=>a[1])[0]};};
+    const o={a:box(),la:lit()}; document.querySelector('[data-bmface="back"]').click(); await w(); o.b=box();o.lb=lit(); document.querySelector('[data-bmface="front"]').click(); await w(); return o;});
+   ok(rail.f0==='front'&&rail.v0==='front'&&rail.f1==='back'&&rail.v1==='back'&&rail.f2==='front'&&two.a.length===2&&JSON.stringify(two.a)===JSON.stringify(two.b),'BG8: '+tag+'it turns the list, and both figures stay where they stand, '+JSON.stringify([rail,two.a,two.b]));
+   ok(two.la.own&&two.la.own!==two.la.other&&two.lb.own===two.la.own&&two.lb.other===two.la.other,'BG8: '+tag+'the figure the list is on is the one whose name is lit, '+JSON.stringify([two.la,two.lb]));}
+  else ok(rail.f0==='front'&&rail.v0==='front'&&rail.f1==='back'&&rail.v1==='back'&&Math.abs(rail.dx)<=1&&rail.f2==='front','BG8: '+tag+'it turns the figure and the list together, '+JSON.stringify(rail));
   const ov=await pg.evaluate(()=>{const k=[...document.querySelectorAll('#bmov [data-bmov]')];
    return {keys:k.map(e=>e.getAttribute('data-bmov')).join(),on:k.filter(e=>e.getAttribute('aria-pressed')==='true').map(e=>e.getAttribute('data-bmov')).join(),
     bare:k.filter(e=>!e.getAttribute('data-tip')&&!e.getAttribute('data-tip-t')).length,eye:!!document.querySelector('#bmeye'),heat:BM.ov.on.heat,
     top:[...document.querySelectorAll('.bm-top')].some(e=>e.getClientRects().length>0)};});
-  ok(ov.keys==='addr,flow,nadi,mer,sab,cx,hy,sup,masks,pain'&&ov.on==='addr,flow'&&(W<700||ov.bare===0),'BG9: '+tag+'the overlays, '+JSON.stringify(ov));
+  /* CHANGED 22 December, owner ruling: the Pain row is gone */
+  ok(ov.keys==='addr,flow,nadi,mer,sab,cx,hy,sup,masks'&&ov.on==='addr,flow'&&(W<700||ov.bare===0),'BG9: '+tag+'the overlays, '+JSON.stringify(ov));
   ok(!ov.eye&&!ov.top&&!ov.heat,'BG9: '+tag+'nothing stands under the figure and no heat lies over the glow, '+JSON.stringify(ov));
+  const gone=await pg.evaluate(()=>({fold:!!document.getElementById('lfold'),
+    close:[...document.querySelectorAll('[aria-label],[data-tip]')].filter(e=>/close the left column/i.test((e.getAttribute('aria-label')||'')+(e.getAttribute('data-tip')||''))).length,
+    opener:!!document.getElementById('lopen')&&document.getElementById('lopen').getClientRects().length>0,
+    pain:!!document.querySelector('#bmov [data-bmov="pain"]'),brush:!!document.querySelector('#bmbrush,#bmmkb'),mode:'mode' in BM,paint:typeof bmPaintAt,
+    nm:(document.querySelector('#bmov [data-bmov="nadi"] .fb-nm')||{}).textContent,
+    nadi:/nadi/i.test(document.querySelector('#bmlrail').textContent)}));
+  ok(!gone.fold&&!gone.close&&!gone.opener,'BG10: '+tag+'the Body has no control that closes or opens its column, '+JSON.stringify(gone));
+  ok(!gone.pain&&!gone.brush&&!gone.mode&&gone.paint==='undefined','BG11: '+tag+'no Pain row and nothing paints, '+JSON.stringify(gone));
+  ok(gone.nm==='Channels'&&!gone.nadi,'BG12: '+tag+'the row reads Channels, '+JSON.stringify(gone));
+  /* a shut left in the store by the old control is never obeyed */
+  const stuck=await pg.evaluate(async()=>{const w=()=>new Promise(q=>setTimeout(q,150)), o=[];
+   for(const k of ['lcol','lcolsum','lcolb','lcolc','lcolpr','lcolf','lcolav','lcols'])STORE.set(k,'shut');
+   for(const t of ['FIELD','ENERGY','SUMMARY','COMPASS','INTAKE','RITUAL','PRACTITIONER','STORY']){setTab(TAB[t]);await w();if(colShut())o.push(t);}
+   setTab(TAB.ENERGY);await w();return o;});
+  ok(stuck.length===0,'BG10: '+tag+'a stored shut leaves no column stuck, '+stuck.join());
+  if(W>1180){
+   const op=await pg.evaluate(async()=>{const w=()=>new Promise(q=>setTimeout(q,300)), vis=()=>{const b=document.getElementById('lopen');return !!b&&b.getClientRects().length>0;};
+    STORE.set('lcol','shut');setTab(TAB.GAMES);await w();const a={shut:document.body.classList.contains('lshut'),op:vis()};
+    if(a.op)document.getElementById('lopen').click(); await w();
+    const b={shut:document.body.classList.contains('lshut'),op:vis(),stored:STORE.get('lcol')};setTab(TAB.ENERGY);await w();return {a,b};});
+   ok(op.a.shut&&op.a.op&&!op.b.shut&&!op.b.op&&op.b.stored==='open','BG10: '+tag+'a page that starts shut opens on its one opener, which then goes, '+JSON.stringify(op));}
+  /* the pixels: nodes, then the two strands. Sofia, the profile the ruling was looked at on */
+  await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>/Sofia/.test(x.nm)));setTab(TAB.ENERGY);});
+  await pg.waitForTimeout(1500); await pg.mouse.move(2,2);
+  const px=await pg.evaluate(()=>{
+   const g=BM.ctx, S=BM.dpr, all=g.getImageData(0,0,BM.cv.width,BM.cv.height), d=all.data, Wd=all.width;
+   const at=(x,y)=>{const i=(Math.round(y*S)*Wd+Math.round(x*S))*4, a=d[i+3]/255;
+     return {c:(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]))*a, v:Math.max(d[i],d[i+1],d[i+2])*a};};
+   const med=a=>a.slice().sort((p,q)=>p-q)[a.length>>1];
+   const seats=bmFlowCol(), out=[];
+   /* CHANGED 24 December, owner ruling: on a desk both figures are drawn, so the near side of each is read on each */
+   /* CHANGED 22 December, owner ruling: no node sits under a seat now, so none is excused, and each is read where it is drawn */
+   /* a phone keeps the true points, so there alone the ones a seat covers are still excused */
+   (BM.phone?[0]:[0,1]).forEach(V=>BMG.places.forEach(p=>{ if(!bmSolidOn(p,V)||(BM.phone&&seats.some(s=>Math.hypot(p.x-50,p.y-s.y)<BMSEATR+1.1)))return;
+     const w=typeof bmAt==='function'?bmAt(p,V):[bmPlaceX(p,V),p.y], c=bmW2S(w[0]+(BM.phone?0:bmVX(V)),w[1]), r=typeof bmNodeR==='function'&&p.sm?bmNodeR(p):bmMarkR(p), ringC=[], ringV=[], rndC=[], rndV=[];
+     for(let k=0;k<24;k++){const t=k/24*Math.PI*2, co=Math.cos(t), si=Math.sin(t); let mc=0,mv=0;
+       for(let q=r-1;q<=r+3;q+=.5){const s=at(c[0]+co*q,c[1]+si*q);mc=Math.max(mc,s.c);mv=Math.max(mv,s.v);}
+       ringC.push(mc);ringV.push(mv);
+       /* the surroundings are the figure, not the node or the seat next door */
+       const ex=c[0]+co*(r+7), ey=c[1]+si*(r+7);
+       if(!BM.phone&&BMG.places.some(q=>{if(q===p||!bmSolidOn(q,V))return false;const u=bmAt(q,V),t=bmW2S(u[0]+bmVX(V),u[1]);return Math.hypot(ex-t[0],ey-t[1])<bmNodeR(q)+3;}))continue;
+       const s=at(ex,ey);rndC.push(s.c);rndV.push(s.v);}
+     out.push({V:V,x:+p.x.toFixed(1),y:+p.y.toFixed(1),dc:Math.round(med(ringC)-med(rndC)),dv:Math.round(med(ringV)-med(rndV))});}));
+   return out;});
+  const weak=px.filter(n=>n.dc<60||n.dv<80);
+  ok(px.length>30&&weak.length===0,'BG13: '+tag+'every near side node reads over its surroundings, '+weak.length+' weak of '+px.length+' '+JSON.stringify(weak.slice(0,4)));
+  const ch=await pg.evaluate(async()=>{bmOvToggle('nadi');await new Promise(q=>setTimeout(q,500));
+   const d=BM.ctx.getImageData(0,0,BM.cv.width,BM.cv.height).data;let ida=0,pin=0;
+   for(let i=0;i<d.length;i+=4){if(d[i+3]<240)continue;const r=d[i],g=d[i+1],b=d[i+2];
+     if(b>235&&r<80&&g>160&&g<215)ida++; if(r>235&&g>105&&g<155&&b<70)pin++;}
+   bmOvToggle('nadi');return {ida,pin,z:+BM.pan[0].cam.z.toFixed(1)};});
+  ok(ch.ida>(W<700?100:300)&&ch.pin>(W<700?100:300),'BG12: '+tag+'both strands at full colour over the glow, '+JSON.stringify(ch));
+  ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));
+  await ctx.close();}
+ /* BG14 and BG15, owner ruling 22 December: "I don't want those circles hidden. Put the glow behind the circles." */
+ for(const [W,H] of [[1920,1080],[1920,960],[1600,1000]]){
+  const tag=W+'x'+H+': ';
+  const {ctx,pg,errs}=await open(W,H,'reduce');
+  await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>/Sofia/.test(x.nm)));setTab(TAB.ENERGY);});
+  await pg.waitForTimeout(1500);
+  for(const face of ['front','back']){
+   await pg.evaluate(f=>bmSetFace(f),face); await pg.mouse.move(2,2); await pg.waitForTimeout(900);
+   const r=await pg.evaluate(()=>{
+    /* CHANGED 24 December, owner ruling: both figures are drawn, the seats are the pills on the divider, and each node stands within 8 px of
+       its true point, where it had room to be up to 56 px off round a seat on the one figure */
+    const v=BM.face==='back'?1:0, cv=BM.cv.getBoundingClientRect();
+    const N=BMG.places.filter(p=>bmSolidOn(p,v)).map(p=>{const w=bmAt(p,v), s=bmW2S(w[0]+bmVX(v),w[1]); return {p,x:s[0],y:s[1],o:bmNodeR(p)};});
+    const C=Object.values(BM.pills||{});
+    let onSeat=0,onNode=0,off=0,press=0;const bad=[];
+    N.forEach((a,i)=>{
+     if(C.some(c=>Math.hypot(a.x-Math.max(c.x,Math.min(a.x,c.x+c.w)),a.y-Math.max(c.y,Math.min(a.y,c.y+c.h)))<a.o+1)){onSeat++;bad.push(['seat',+a.p.x.toFixed(1),+a.p.y.toFixed(1)]);}
+     /* no node hides another: neither centre lies under the other's circle */
+     const hid=N.filter((b,j)=>j!==i&&Math.hypot(a.x-b.x,a.y-b.y)<Math.max(a.o,b.o)-.5);
+     if(hid.length){onNode++;bad.push(['node',+a.p.x.toFixed(1),+a.p.y.toFixed(1),+Math.hypot(a.x-hid[0].x,a.y-hid[0].y).toFixed(1),+a.o.toFixed(1),+hid[0].o.toFixed(1)]);}
+     const w=bmS2W(a.x,a.y,v);
+     if(!bmIn(BMG,v,w[0]-bmVX(v),w[1]))off++;
+     const top=document.elementFromPoint(cv.left+a.x,cv.top+a.y), pick=bmPick(a.x,a.y);
+     if((top&&top.closest('.bm-sp'))||pick.place!==a.p)press++;});
+    return {n:N.length,pills:C.length,onSeat,onNode,off,press,bad:bad.slice(0,4),far:+Math.max(...N.map(a=>{const t=bmW2S(bmPlaceX(a.p,v)+bmVX(v),a.p.y);return Math.hypot(a.x-t[0],a.y-t[1]);})).toFixed(1)};});
+   ok(r.n>(face==='front'?80:10)&&r.pills===7&&r.onSeat===0,'BG14: '+tag+face+', no node is under a seat, '+r.onSeat+' of '+r.n+' are '+JSON.stringify(r.bad));
+   ok(r.onNode===0,'BG14: '+tag+face+', no node hides another, '+r.onNode+' of '+r.n+' do '+JSON.stringify(r.bad));
+   ok(r.press===0,'BG14: '+tag+face+', a press on each node takes that node, '+r.press+' of '+r.n+' do not');
+   ok(r.off===0&&r.far<=8,'BG14: '+tag+face+', each node is on the body and within 8 px of its true place, '+r.off+' off it, the farthest '+r.far+' px');}
+  const order=await pg.evaluate(async()=>{const seq=[], names=['bmHalo','bmDrawSpine','bmDrawNadi','bmDrawMer','bmDrawPoints','bmDrawAddr','bmSeatRing'], was={};
+   if(!BM.ov.on.nadi)bmOvToggle('nadi'); if(!BM.ov.on.mer)bmOvToggle('mer');
+   await new Promise(q=>setTimeout(q,500));
+   names.forEach(n=>{was[n]=window[n];window[n]=function(){seq.push(n);return was[n].apply(this,arguments);};});
+   BM.dirty=true; bmDraw(0.016); names.forEach(n=>{window[n]=was[n];}); return seq;});
+  const lastGlow=order.lastIndexOf('bmHalo'), rest=['bmDrawSpine','bmDrawNadi','bmDrawMer','bmDrawPoints','bmDrawAddr','bmSeatRing'].map(n=>order.indexOf(n));
+  /* CHANGED 24 December, owner ruling: the desk draws its channels and seats by other functions, each still after every glow */
+  ok(order.indexOf('bmHalo')===0&&rest.every(i=>i>lastGlow),'BG15: '+tag+'every glow is down before any line or circle, '+JSON.stringify(order));
   ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));
   await ctx.close();}
  /* motion */
@@ -96,7 +357,9 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const {ctx,pg}=await open(1600,1000,motion);
   await pg.evaluate(PROBE); await pg.evaluate(()=>{BM.ov.on.addr=0;});
   const range=async v=>{await pg.evaluate(v=>window.__hand(v),v);await pg.waitForTimeout(300);
-   const a=[];for(let i=0;i<12;i++){a.push(await pg.evaluate(()=>__lum(46,PMYP.heart).l));await pg.waitForTimeout(420);}
+   /* CHANGED 24 December, owner ruling: the seat is in its pill on the divider, so its light is read round its disc there */
+   const a=[];for(let i=0;i<12;i++){a.push(await pg.evaluate(()=>{const q=BM.pills.heart,S=BM.dpr,dx=q.x+20,dy=q.y+q.h/2;
+     const d=BM.ctx.getImageData(Math.round((dx-30)*S),Math.round((dy-14)*S),Math.round(8*S),Math.round(8*S)).data;let t=0;for(let i=0;i<d.length;i+=4)t+=(d[i]+d[i+1]+d[i+2])/3*d[i+3]/255;return t/(d.length/4);}));await pg.waitForTimeout(420);}
    return Math.max(...a)-Math.min(...a);};
   const op=await range(.95), mo=await range(.5);
   if(motion==='reduce')ok(op<.5&&mo<.5,'BG6: under reduced motion nothing breathes, open '+op.toFixed(2)+', moderate '+mo.toFixed(2));

@@ -238,7 +238,7 @@ async function lockGate(browser,FILE,ok,booted){
   /* ---- 5 · THE BODY ---- */
   await pg.evaluate(()=>{setTab(TAB.ENERGY);render();}); await pg.waitForTimeout(900);
   const bd=await pg.evaluate(()=>{
-   const o={}; ['addr','masks','pain','flow','sab','cx','hy','sup'].forEach(k=>{
+   const o={}; ['addr','masks','flow','sab','cx','hy','sup'] /* CHANGED 22 December, owner ruling: no Pain key */.forEach(k=>{
     const e=document.querySelector('#bmov [data-bmov="'+k+'"]'); if(!e){o[k]=null;return;}
     const r=e.getBoundingClientRect();
     o[k]={lock:e.getAttribute('data-lock'),dis:e.getAttribute('aria-disabled'),mark:!!e.querySelector('.lk-mk'),
@@ -251,7 +251,8 @@ async function lockGate(browser,FILE,ok,booted){
    const e=bd[k];
    ok(e&&e.lock===g&&e.dis==='true'&&e.mark&&e.w>=44&&e.h>=44,tag+'the Body\'s '+k+' overlay is locked and still 44 pixels, '+JSON.stringify(e));
    ok(e&&e.tip.indexOf(G.tierNm[need(g)].toLowerCase())>=0,tag+'and names the tier that opens it, '+need(g));}
-  for(const k of ['addr','pain','flow'])
+  ok(await pg.evaluate(()=>!document.querySelector('#bmov [data-bmov="pain"]')),tag+'the Body has no Pain overlay at all'); /* CHANGED 22 December, owner ruling */
+  for(const k of ['addr','flow'])
    ok(bd[k]&&!bd[k].lock,tag+'the Body\'s '+k+' overlay is not a rung and is never locked');
   ok(bd.masks&&!bd.masks.lock&&bd.masks.dis!=='true'&&!bd.masks.mark,tag+'and the masks overlay is open on free, '+JSON.stringify(bd.masks));
   ok(bd.engine>0&&bd.lines===0&&bd.hubs===0,tag+'the Body draws no saboteur line and no hub while the engine holds '+bd.engine+', lines '+bd.lines+', hubs '+bd.hubs);

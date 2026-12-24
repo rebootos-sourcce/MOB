@@ -171,7 +171,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const open=document.querySelector('#clrail .cs-r.open');
    return {l:b(lp),c:b(cone),r:b(rp),rows:rows,gap:Math.round(cs.getBoundingClientRect().bottom-last.getBoundingClientRect().bottom),
     bg:getComputedStyle(rp).backgroundImage,bgc:getComputedStyle(lp).backgroundColor,openBg:getComputedStyle(open).backgroundColor,
-    lpBorder:getComputedStyle(lp).borderTopWidth,fold:getComputedStyle(document.getElementById('lfold')).display,
+    lpBorder:getComputedStyle(lp).borderTopWidth,fold:document.getElementById('lfold')?'lfold':getComputedStyle(document.getElementById('lopen')).display, /* CHANGED 22 December, owner ruling */
     sh:getComputedStyle(rp).boxShadow};});
   const exp=W===1920?{l:[24,370],r:[1526,370]}:{l:[24,300],r:[1116,300]};
   ok(G.l.x===exp.l[0]&&near(G.l.w,exp.l[1],2)&&G.r.x>=exp.r[0]-2&&G.r.x<=exp.r[0]+2&&near(G.r.w,exp.r[1],4),'CP9: '+tag+'the rails are the frame\'s, left '+JSON.stringify(G.l)+' right '+JSON.stringify(G.r)+', want '+JSON.stringify(exp));

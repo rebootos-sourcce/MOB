@@ -1088,7 +1088,7 @@ var ATM_SEAT={
   fetters:'Sacral', saboteurs:'Solar', complexes:'Heart', hyper:'3rd Eye', character:'Crown', archetypes:'Throat', domains:'3rd Eye'},
  /* heat, the Body map's Charge circle (52e45537), takes Solar, the seat the
     Compass's own heat circle already sounds on, so one reading is one tone. */
- bm:{addr:'Root', masks:'Throat', heat:'Solar', pain:'Root', flow:'Sacral', sab:'Solar', cx:'Heart', hy:'3rd Eye',
+ bm:{addr:'Root', masks:'Throat', heat:'Solar', flow:'Sacral', sab:'Solar', cx:'Heart', hy:'3rd Eye',
   /* Super complexes, the Body's ninth circle (29 November), takes Crown,
      the pitch the Field's own Super complexes circle (character) has */
   sup:'Crown',
@@ -1120,7 +1120,7 @@ var ATM_MAP=[
     rather than falling through to the plain chip click below */
  {kind:'Energetics view key', sel:'[data-env][aria-pressed]', snd:'overlay', attr:'data-env', by:'cn', hover:true},
  {kind:'Compass point shell', sel:'[data-cnseat]', snd:'overlay', attr:'data-cnseat', by:'cs', hover:true},
- {kind:'Column, bar or menu fold', sel:'#lfold,#navtog,.fb-tog,[data-fb=fold],[data-fb=depth],[data-bmov=shut],[data-bmmk=tog],[data-bmsh=tog],[aria-haspopup]',
+ {kind:'Column, bar or menu fold', sel:'#lopen,#navtog,.fb-tog,[data-fb=fold],[data-fb=depth],[data-bmov=shut],[data-bmmk=tog],[data-bmsh=tog],[aria-haspopup]',
   snd:'air', hover:true},
  {kind:'Section header', sel:'.lsec-hd', snd:'click-light', hover:true},
  {kind:'Primary, destructive or upgrade button', sel:'.btn.pri,.btn.dgr,.st-go,.lk-go', snd:'click-heavy', hover:true},
@@ -1498,10 +1498,26 @@ function studioCan(){
  try{ return typeof Audio==='function'&&typeof URL!=='undefined'&&!!URL.createObjectURL
   &&typeof authVoice==='function'; }catch(e){ return false; }}
 function studioVolume(v){if(STUDIO.el){try{STUDIO.el.volume=Math.max(0,Math.min(1,v));}catch(e){}}}
+/* A SOUND'S ADDRESS IS LET GO ONLY ONCE ITS LOAD HAS SETTLED, 24 December.
+   Chromium 158 kills the whole page when a blob address is revoked while an
+   Audio is still reading it and the page was opened straight off disk, which is
+   a person's own copy opened by double click as much as it is a gate. A line
+   cut off early (End session, the next line) did exactly that. A cut line is
+   silent at once either way: only the release of the address waits. A browser
+   that never says the load ended lets go after ten seconds. */
+function studioRelease(el,url){
+ if(!url)return;
+ var done=false, on=['suspend','error','abort','emptied'], late=0;
+ var go=function(){ if(done)return; done=true; clearTimeout(late);
+  if(el)on.forEach(function(t){el.removeEventListener(t,go);});
+  try{ URL.revokeObjectURL(url); }catch(e){} };
+ if(!el||!el.addEventListener||el.networkState!==2){ go(); return; } /* 2 is NETWORK_LOADING */
+ on.forEach(function(t){el.addEventListener(t,go);});
+ late=setTimeout(go,10000);}
 function studioStop(){
  STUDIO.seq++;
  try{ if(STUDIO.el){ STUDIO.el.onended=STUDIO.el.onerror=STUDIO.el.onpause=STUDIO.el.onplaying=null; STUDIO.el.pause(); } }catch(e){}
- try{ if(STUDIO.url)URL.revokeObjectURL(STUDIO.url); }catch(e){}
+ studioRelease(STUDIO.el,STUDIO.url);
  STUDIO.el=null; STUDIO.url='';}
 /* onfail gets the server's status when there was one (503 not set up, 429
    today's limit, 401 signed out) and 0 for anything else, so the caller can

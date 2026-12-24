@@ -46,7 +46,7 @@ async function fieldNightGate(browser,FILE,ok,booted){
  await pg.goto(FILE); await booted(pg);
  const who=async nm=>{ await pg.evaluate(nm=>{const i=PEOPLE.findIndex(x=>x.nm===nm);loadP(i<0?0:i);setTab(TAB.FIELD);S.pin=null;
    try{rdClose();}catch(e){} render();
-   if(document.body.classList.contains('lshut')){var f=document.getElementById('lfold');if(f)f.click();}},nm);
+   if(document.body.classList.contains('lshut')){var f=document.getElementById('lopen');/* CHANGED 22 December, owner ruling */if(f)f.click();}},nm);
   await pg.waitForTimeout(700); };
 
  /* ---------- LAYERS ---------- */
@@ -220,6 +220,14 @@ async function fieldNightGate(browser,FILE,ok,booted){
   const x=k.getContext('2d'); x.drawImage(im,0,0); const e=x.getImageData(0,0,k.width,k.height).data;
   let far=0; for(let i=0;i<e.length;i+=16) far=Math.max(far,Math.abs(e[i]-33),Math.abs(e[i+1]-39),Math.abs(e[i+2]-42));
   return {solid:s/n,op:cs.opacity,blend:cs.mixBlendMode,filter:cs.filter,far};});
+ /* and it is got in one pass: the first fix laid the canvas over itself, which forced a rasterise
+    inside every frame and cost the heaviest person a quarter of the frame rate. Structural only:
+    a frame time does not hold still enough on a shared runner to be a gate. */
+ const selfLays=await pg.evaluate(()=>{const P=CanvasRenderingContext2D.prototype,o=P.drawImage,c=document.getElementById('cv');
+  let n=0; P.drawImage=function(src){if(this.canvas===c&&src===c)n++; return o.apply(this,arguments);};
+  try{const i=PEOPLE.findIndex(x=>x.nm==='Gordon'); loadP(i); setTab(TAB.FIELD); render(); DRAW_SIG=null; draw(computeSeen());}
+  finally{P.drawImage=o;} return n;});
+ ok(selfLays===0,'ATMOSPHERE one repaint never draws the Field canvas onto itself, '+selfLays);
  ok(A.solid>=0.3,'ATMOSPHERE the field elements are painted solid, not thin over the room: '+A.solid.toFixed(3)+' of painted pixels over half opaque');
  ok(A.op==='1'&&A.blend==='normal'&&A.filter==='none','ATMOSPHERE the room is under a whole canvas, '+A.op+' '+A.blend+' '+A.filter);
  ok(A.far<=14,'ATMOSPHERE the room is held back on the Field, furthest channel '+A.far+' from the flat #21272A');

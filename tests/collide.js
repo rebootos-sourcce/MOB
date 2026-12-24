@@ -291,7 +291,8 @@ console.log('\n=== Discover: every visible control takes a press, short windows 
    is measured on the Journal and on the Imprints page at every window, the
    Journal with its rail shut as it lands and opened by its fold, and the
    Imprints page with a pick made so Detail is live. */
-for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(const md of ['journal','journal, rail open','imprints']){
+/* CHANGED 22 December, owner ruling */
+for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(const md of ['journal','imprints']){
  await p.setViewportSize({width:w[0],height:w[1]});await p.waitForTimeout(200);
  /* EACH WINDOW STARTS CLEAN, with no drill carried over from an earlier
     section of this file. The bank shows the rail's Selection section, where a
@@ -302,8 +303,9 @@ for(const w of [[1366,657],[1280,600],[1600,700],[1600,1000],[390,844]])for(cons
     and Full: Close takes the press every time. A carried over drill is state
     from another check, so it is shut here, the way loadP resets the person. */
  await p.evaluate(md=>{if(typeof rdClose==='function')rdClose();loadP(0);setTab(TAB.STORY);render();
-  var shut=document.body.classList.contains('lshut');
-  if((md==='journal, rail open')===shut){var f=document.getElementById('lfold'); if(f)f.click();}},md);await p.waitForTimeout(400);
+  },md);await p.waitForTimeout(400);
+ ok(await p.evaluate(()=>!document.body.classList.contains('lshut')&&!document.getElementById('lfold')),
+  'Discover, '+md+', at '+w[0]+' by '+w[1]+': the rail stands open and nothing closes it'); /* CHANGED 22 December, owner ruling */
  /* THE JOURNAL IS VOICE ONLY NOW, round of 29 October: there is no reply box
     or send to fill, only srcTurnCommit, the one door a turn lands through
     whether it is typed or spoken (see the ruling at stMic in ui/storyui.js).
@@ -506,7 +508,7 @@ for(const w of [[1600,1000],[390,844]]){
     'lcolpr'), because Clients is the only thing in it. Kept as a guard: if
     that default ever regresses, Clients is still opened here so its own
     pills and rows are on screen for this probe to measure. */
- await p.evaluate(()=>{if(document.body.classList.contains('lshut'))document.getElementById('lfold').click();});
+ await p.evaluate(()=>{if(document.body.classList.contains('lshut'))document.getElementById('lopen').click();}); /* CHANGED 22 December, owner ruling */
  await p.waitForTimeout(200);
  /* a figure's own ring, pressed, puts a real drill in Selection, so the
     stacked rail is measured full rather than on its own empty note */

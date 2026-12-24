@@ -48,7 +48,7 @@ An easy friend with a good memory who can run the place. Curious, dry, unhurried
 
 Two marks at most, one of them long, never last. After hard news, either the long mark or an added wait, not both. Eight quiet seconds: "Take your time." Once.
 
-**Two confirm words.** "Start?" runs something. "Keep this?" saves something.
+**Three confirm words.** "Start?" runs something. "Keep this?" saves something. "Delete it?" takes one thing off.
 
 **Fixed lines to ship first.** The full set is in round 2 narrative, section 2.
 
@@ -105,7 +105,8 @@ In code an action is `do`. `act` already means the kind of talk turn.
 - **Traps.** `ritLog` is a toggle, so never call it. `affKeptWrite` replaces the whole set, so merge first. Quick sessions ignore `relPauseNow`. "The boss thing" with no match must ask, never guess.
 - **The audiobook** in version one is a release read aloud. No library exists.
 - **Affirmations** in version one are composed from a theme. His own words ("my no counts") are refused by `affKeptOk` today; that path is P2.
-- **Cut:** billing, deletion and sharing by voice.
+- **Delete by voice** is in (owner, 24 December: "Yes, delete by voice"): one item, named, one clear yes, through the item's own writer (`ui/hubdel.js`). Never an account, a profile or everything.
+- **Cut:** billing and sharing by voice.
 
 ### Contract `hub-1`, on `POST /v2/talk/reply`
 
@@ -345,7 +346,7 @@ If time runs out, 17 goes first, then 16.
 - A write without its yes.
 - Streak loss, surprise rewards, countdowns, guilt.
 - An offer mid story, or an upgrade pitch after a release.
-- Billing, deletion or sharing by voice.
+- Billing or sharing by voice, or deleting an account, a profile or everything by voice.
 - The browser's own voice.
 - Fake microphone loudness, or "Mm" counted as speed.
 - A "maybe" written to the record.

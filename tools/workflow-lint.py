@@ -288,7 +288,12 @@ BROWSER = {
     'threads': ('node tests/threads.js', 20),
     'listenkeep': ('node tests/listenkeep.js', 20),
     'hub': ('node tests/hub.js', 20),
+# delete by voice, 24 December, owner ruling (tests/hubdel.js).
+    'hubdel': ('node tests/hubdel.js', 20),
 # CQ's exam, 24 December, the stand in model only (tools/cqexam.js --gate).
+    'hubtalk': ('node tests/hubtalk.js', 20),
+# CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
+    'hubreads': ('node tests/hubreads.js', 20),
     'cqexam': ('node tools/cqexam.js --gate', 20),
 # the first arrival, 22 December: Story landing and the tutorial card (tests/firstrun.js).
     'firstrun': ('node tests/firstrun.js', 20),
@@ -2480,6 +2485,11 @@ class Lint:
             runs = lambda job: [str(x.get('run', '')) for x in steps_of(job)]
             self.ok(any('node tests/trunksmoke.js' in r for r in runs(fast)) and any('tools/floors.js trunksmoke' in r for r in runs(fast)),
                     w + 'the fast job must run tests/trunksmoke.js and its floor.')
+            # 24 December, CQ design D8: a push to trunk is what publishes, and deploy.yml's exam never ran on one.
+            exam = [x for x in steps_of(fast) if 'node tools/cqexam.js --gate' in str(x.get('run', ''))]
+            self.ok(len(exam) == 1 and 'if' not in exam[0] and '--real' not in str(exam[0].get('run'))
+                    and any('tools/floors.js' in r and 'cqexam' in r.split('tools/floors.js', 1)[1] for r in runs(fast)),
+                    w + 'the fast job must run node tools/cqexam.js --gate, with no if and never --real, and its floor.')
             self.ok(any('tools/workflow-lint.py' in r for r in runs(fast)) and any('tools/products.js' in r for r in runs(fast)),
                     w + 'the fast job must run the workflow lint and tools/products.js.')
             stage = [r for r in runs(fast) if 'rm -rf deploy' in r]

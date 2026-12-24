@@ -86,7 +86,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     ovPillShown:[...document.querySelectorAll('#bmview .fb-v,#bmov .fb-v,#bmview .fb-arc,#bmov .fb-arc')].filter(e=>getComputedStyle(e).display!=='none').length,
     rp:R(rp),well:well?R(well):null,dots,pv:[...document.querySelectorAll('#bmregs .bm-pv')].map(R),inner:{w:innerWidth,h:innerHeight},docW:document.documentElement.scrollWidth};});
   const near=(a,b,t)=>Math.abs(a-b)<=(t||1);
-  ok(m.nKeys===10&&m.nViews===1&&m.nCells===24,'BR0: '+tag+'the rail holds its one view key, ten overlay keys and the 24 parts of the face the figure shows (22 December), '+m.nViews+' views, '+m.nKeys+' keys, '+m.nCells+' parts');
+  ok(m.nKeys===9&& /* CHANGED 22 December, owner ruling */m.nViews===1&&m.nCells===24,'BR0: '+tag+'the rail holds its one view key, nine overlay keys and the 24 parts of the face the figure shows (22 December), '+m.nViews+' views, '+m.nKeys+' keys, '+m.nCells+' parts');
   ok(m.nmClip.length===0,'BR2: '+tag+'no overlay key name clips: '+m.nmClip.join(', '));
   ok(m.ptClip.length===0,'BR2: '+tag+'no region word clips: '+m.ptClip.join(', '));
   ok(m.docW<=m.inner.w,'BR2: '+tag+'no sideways page scroll, '+m.docW+' in '+m.inner.w);
@@ -105,7 +105,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(near(m.tilesTop-m.L.y,16),'BR1: '+tag+'the views row starts '+(m.tilesTop-m.L.y)+' under the rail top');
    ok(m.vrb<=m.hdTop&&m.hdTop<=m.krt,'BR6: '+tag+'the Overlays head stands between the views row and the keys, '+JSON.stringify([m.vrb,m.hdTop,m.krt]));
    /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
-   ok(m.kfull.length===11&&m.kfull.every(r=>near(r[0]-m.L.x,16)&&near(m.L.r-r[1],16)),'BR1: '+tag+'the views row and every overlay row (one per overlay, ten) run edge to edge of the rail, 11 rows '+JSON.stringify(m.kfull));
+   /* CHANGED 22 December, owner ruling: the Pain row is gone, so nine overlay rows and the views row */
+   ok(m.kfull.length===10&&m.kfull.every(r=>near(r[0]-m.L.x,16)&&near(m.L.r-r[1],16)),'BR1: '+tag+'the views row and every overlay row (one per overlay, nine) run edge to edge of the rail, 10 rows '+JSON.stringify(m.kfull));
    ok(m.pv.length===1&&near(m.pv[0].x-m.L.x,16)&&near(m.L.r-m.pv[0].r,16),'BR1: '+tag+'the one panel, headed Front | Back, runs edge to edge of the rail, '+JSON.stringify(m.pv.map(r=>[r.x,r.r])));
    /* 22 December: ten overlay rows (Nadis and Meridians added), so the rail may scroll by under two rows */
    if(W>=1920)ok(m.scroll<=60,'BR1: '+tag+'the left rail scrolls by no more than 60, '+m.scroll);
@@ -140,7 +141,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      knob:R(k.querySelector('.bm-sw')).left};};
    const ys=rows.map(k=>R(k).top),xs=rows.map(k=>Math.round(R(k).left));
    return {n:rows.length,on:geo(on),off:geo(off),stack:ys.every((y,i)=>i===0||y>ys[i-1]+30)&&xs.every(x=>x===xs[0]),sws:rows.filter(k=>k.querySelector('.bm-sw')).length};});
-  ok(v7.n===10&&v7.sws===10&&v7.stack,'BR7: '+tag+'the ten overlays are one vertical list, a row each, every row with a switch, '+JSON.stringify([v7.n,v7.sws,v7.stack]));
+  ok(v7.n===9&&v7.sws===9&& /* CHANGED 22 December, owner ruling */v7.stack,'BR7: '+tag+'the nine overlays are one vertical list, a row each, every row with a switch, '+JSON.stringify([v7.n,v7.sws,v7.stack]));
   /* CHANGED 21 December, owner ruling: Body menu bodymenu3 */
   const lr=await pg.evaluate(()=>[...document.querySelectorAll('#bmregs .bm-pl')].map(e=>{const s=getComputedStyle(e);return [e.textContent,s.fontWeight,s.color,s.textAlign==='right'];}));
   ok(lr.length===2&&lr.every((x,i)=>x[1]==='400'&&x[2]==='rgb(108, 130, 144)'&&x[3]===(i%2===1)),'BR11: '+tag+'side labels are regular #6C8290, the second against the right edge, '+JSON.stringify(lr));
@@ -178,7 +179,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     const hd=[...document.querySelectorAll('#bmregs .bm-ph')];
     const ch=cells.find(c=>!c.classList.contains('nc')),nc=cells.find(c=>c.classList.contains('nc'));
     const pill=ch.querySelector('.bm-bar'),cr=R(ch),pr=pill?R(pill):null;
-    /* every bar is as wide as its part's real charge: pct('charge', the heaviest address) of the button, or the paint out of ten in Pain */
+    /* every bar is as wide as its part's real charge: pct('charge', the heaviest address) of the button. CHANGED 22 December, owner ruling: there is no paint */
     const barBad=[];cells.forEach(c=>{const b=c.querySelector('.bm-bar');if(!b)return;
      const pt=BMPART.filter(p=>p.k===c.getAttribute('data-bmpart'))[0],vn=c.getAttribute('data-bmpv'),sd=c.getAttribute('data-bmside')||'';
      const top=bmPartTop(pt,vn,sd),want=top?pct('charge',top.sq):null,got=R(b).width/R(c).width*100;

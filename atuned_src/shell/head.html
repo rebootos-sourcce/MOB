@@ -2749,51 +2749,23 @@ body:not(.tab-summary) #lpanel .lsec.ps-plain>.lsec-hd:active{padding:0 2px;back
 .rs-rs{font-size:12.5px;line-height:1.5;color:var(--mid);grid-column:2}
 /* what the reading is, round PO: the sentences from the meaning table, under the line that says what it does */
 .rs-rm{font-size:12.5px;line-height:1.5;color:var(--mid);grid-column:2}
-/* ---- THE LEFT COLUMN'S FOLD. EZ in TASKS.md: "I want to be able to close up
-   that column." ui/ui.js, colFold. The control sits in the top right corner
-   of the rail, absolute within #lpanel rather than sticky to the screen, so
-   it scrolls with the rail's own content and always overlaps whichever
-   section is physically first, which gives that section's header the width
-   a chevron would otherwise run into, so it costs the rail no row. */
+/* ---- THE LEFT COLUMN'S OPENER. CHANGED 22 December, owner ruling: there is no
+   control that closes a column (ui/ui.js, colShut). .lfold is the one button
+   that opens a column which starts shut, and the shut rules below hang off it. */
 #lpanel{position:relative}
 .lfold{position:absolute;top:16px;right:8px;z-index:2;width:var(--tap);height:var(--tap);
  display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:var(--r-xs);
  background:transparent;color:var(--mid);cursor:pointer;
  transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
 .lfold:hover{background:var(--sunk);color:var(--ink)}
-/* BACK ON THE JOURNAL'S FULL VIEW, 17 November, OVERRIDDEN from the 10
-   November ruling kept below for the record. His annotated screenshot
-   named three corner boxes on the Full Dashboard, one of them this
-   rail's: "be able to minimize that left panel... closes left if I
-   click that left box." colShut() no longer hard codes false for the
-   Journal's own key either (ui/ui.js), so the one real reason the fold
-   was hidden, a person stuck shut with no door back, no longer applies:
-   the door is live again. Hidden only in Simple, where #lcol itself is
-   display:none and there is no rail to fold.
-   WHAT THIS REPLACED, 10 November, his words then: "the left menu, get
-   rid of that close menu... merge that left menu into the full panel."
-   #lfold is shared: the Field, Compass, Flow and Knowledge columns all
-   fold through this same control (ui/ui.js's colFold), so it was
-   hidden here rather than deleted, and only where body.tab-story was
-   set. */
-body.tab-story:not(.st-full) .lfold{display:none}
+/* CHANGED 22 December, owner ruling: nothing closes a column. The button is an
+   opener and is not drawn on an open column. */
+body:not(.lshut) .lfold{display:none}
 .lfold svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .lfold .lf-ch{transform-box:fill-box;transform-origin:center;transition:transform var(--t-element) var(--ease-out)}
-/* THIS WAS KEYED TO data-sec=energetics, because Root Energetics used to be
-   the first section in #lpanel. 3 October: Energetic summary moved here from
-   the right rail and sits above it now, so the control sits over Energetic
-   summary's header instead, and the reserved width moved with it. Keyed to
-   the section standing under the control, not to a fixed position, so the
-   next section to lead this rail is the one that has to carry it next. */
-.lsec[data-sec=overlap] .lsec-hd{padding-right:52px}
-/* SV18, 5 November: Energetic summary is hidden on his words, "Just hide it",
-   so Root Energetics stands under the control again and takes the width back.
+/* SV18, 5 November: Energetic summary is hidden on his words, "Just hide it".
    Hidden by its key and not by an attribute, because .lsec sets display. */
 .lsec[data-sec=overlap]{display:none}
-/* its own header only: since 30 November Psychospiritual is a section inside
-   this one, and a descendant match gave its header the control's 52px too,
-   with no control over it */
-.lsec[data-sec=energetics]>.lsec-hd{padding-right:52px}
 /* shut, the column is the control and nothing else. It keeps its panel, so
    the way back open is a thing on a surface rather than a button floating in
    the gutter, and the chevron turns to point the way the column will go. */
@@ -4545,31 +4517,8 @@ select#psel optgroup{background:var(--sunk);color:var(--dim);font-style:normal;
    now (#bmlrail), so without this the circle slid left to fill their place.
    The phone's Turn circle takes the other corner by its own auto margin. */
 .bm-ov{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-width:0;flex:1 1 0;order:1}
-.bm-mkb{order:2}
 .bm-mk{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:8px;flex:0 0 auto;order:3}
-.bm-mk>*,.bm-mkb{pointer-events:auto}
-/* NO FOLD ANY MORE, 29 November: the Mark circle that shut this row went
-   with the Mark row (ui/map.js bmMkBuild), so the row is shown whenever it
-   has something in it, which is the Brush pill and, while there is paint,
-   the Clear pill, and is no capsule at all while it is empty */
-.bm-mkb:empty{display:none}
-/* a phone has no room for the row beside the circles, and squeezed beside
-   them it stood as a column of three buttons with Point in patch broken over
-   two lines, measured at 390. It takes the next line, right aligned under
-   the circle that opened it, and the circle stays where it was pressed. */
-@media (max-width:720px){.bm-mkb{order:4;flex:0 0 auto;margin-left:auto}}
-/* NO CAPSULE, 30 November. The row sat on the bar's own glass while it
-   held Heat, its menu, Brush and Clear paint, and that bar is what he
-   circled and asked to lose (ui/map.js bmBars). What is left is two pills,
-   each on its own glass the way Whole body is, spaced as the corner spaces
-   Whole body from its neighbour, so the corner reads as one kind of thing */
-.bm-mkb{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
-.bm-brush{gap:8px;padding:0 12px;cursor:default}
-.bm-brush input{margin:0;cursor:pointer}
-/* the Pain key's own drop, at the size Whole body's text stands, ring not fill */
-.bm-brushi{display:inline-flex;width:18px;height:18px;color:var(--mid)}
-.bm-brushi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.bm-brushv{min-width:2ch;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.bm-mk>*{pointer-events:auto}
 .bm-whole{background:var(--fb-glass);border-radius:999px}
 .bm-whole[hidden]{display:none}
 /* ---- THE PARTS, IN THE LEFT RAIL UNDER THE OVERLAY KEYS, 29 November. His
@@ -5129,6 +5078,16 @@ g.stmk-t{pointer-events:bounding-box}
 .bm-spb:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
 .bm-spg{position:absolute;left:50%;top:var(--gy,22px);width:var(--gs);height:var(--gs);transform:translate(-50%,-50%);
  fill:none;stroke:var(--g);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* the seats' pills on the divider between Front and Back (owner ruling 24 December): the disc the canvas draws at the left
+   end, the name, and the load at the right, all on one line down the pill's middle */
+.bm-spn,.bm-spv{display:none}
+.bm-seatp.twin .bm-sp,.bm-seatp.twin .bm-spb{width:var(--pw)}
+.bm-seatp.twin .bm-spg{left:20px}
+.bm-seatp.twin .bm-spn,.bm-seatp.twin .bm-spv{display:block;position:absolute;top:15px;white-space:nowrap;font-size:12px;line-height:14px}
+.bm-seatp.twin .bm-spn{left:42px;font-family:var(--sans,'Onest',sans-serif);font-weight:var(--w-nav)}
+.bm-seatp.twin .bm-spv{right:7px;font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums;color:#EEF1F4}
+.bm-seatp.twin .bm-sp{transition:opacity var(--m-panel) var(--m-ease-open)}
+.bm-seatp.twin .bm-sp.dim{opacity:.35}
 .stmk-ex{display:inline-flex;align-items:center;gap:6px;margin:12px 2px;padding:5px 11px 5px 7px;
  border:1px solid var(--edge-2);border-radius:999px;background:none;color:var(--mid);font:inherit;
  font-size:12px;font-weight:600;cursor:help;align-self:center;min-height:44px}
@@ -9617,7 +9576,7 @@ body.tab-energy #bmlrail,body.tab-compass #cnlrail,body.tab-energetics #enlrail{
    so a rail someone shut on another surface cannot arrive shut here with
    no way back. .fl-hd's own 52px of right padding, below, was room kept
    for exactly this control; freed here, History takes it instead. */
-body.tab-ritual #lfold,body.tab-ritual #rfold{display:none}
+body.tab-ritual #rfold{display:none}
 body.tab-ritual .fl-hd{padding-right:2px}
 /* OVERRIDDEN, 19 December, rule 272: "Use 300 everywhere." The Ritual takes
    the frame's two rails like every page; the 400 below is kept for the
@@ -12803,7 +12762,7 @@ html body:is(.tab-field,.tab-energy,.tab-intake,.tab-energetics,.tab-summary,.ta
    layer buttons are on the left rail, rule 118). The window is flat, 20
    round. The left column is open and has no fold control (rule 3).
    ============================================================ */
-html body.tab-field .fbar,html body.tab-field .fb-float,html body.tab-field #lfold{display:none!important}
+html body.tab-field .fbar,html body.tab-field .fb-float{display:none!important}
 html body.tab-field .stage{border-radius:20px!important;border:0!important;box-shadow:none!important}
 /* the glass bar's lanes and its strip at the head held the field to 504 at
    1440; with the bar gone the lanes are 60, so the field draws near the comp's
@@ -13408,7 +13367,6 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 :is(#lpanel,#rpanel) .rd-back{font-size:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel) .rd-back svg{width:calc(15px * var(--tk));height:calc(15px * var(--tk))}
 @media (min-width:901px){
-html body.tab-compass #lfold{display:none!important}
 html body.tab-compass #lpanel{display:block!important;height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;padding:0!important;margin:0!important;overflow:hidden;scrollbar-width:none}
 html body.tab-compass #cnlrail{display:flex;flex-direction:column;height:100%}
 html body.tab-compass #clhead{display:flex;align-items:center;height:20px;min-height:0;margin:0;padding:0;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
@@ -13462,7 +13420,6 @@ html body.tab-intake .avf-pt.on{box-shadow:none!important;border-width:1.5px!imp
    tags as white pills with a 1px edge and its challenges with their level
    dots. Neutral by rule: colour is the point's own glyph only (ruling 38).
    ============================================================ */
-html body.tab-intake #lfold{display:none!important}
 #avrail{display:flex;flex-direction:column}
 .avr-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 0 12px}
 .avr-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:64px;min-height:0;margin:0;padding:0 6px;
@@ -13744,7 +13701,7 @@ html body.tab-energy :is(#bmview,#bmov) .fb-nm{display:block;height:auto;max-wid
 /* the marks' own colours, read off the comp's icons (the family each belongs to) */
 html body.tab-energy [data-bmsoon=ebody]{--ic:#00885C}html body.tab-energy [data-bmsoon=aura]{--ic:#8C62C2}html body.tab-energy [data-bmsoon=torus]{--ic:#0181A4}
 html body.tab-energy [data-bmov=npath]{--ic:#6E7B86}
-html body.tab-energy [data-bmov=addr]{--ic:#0181A4}html body.tab-energy [data-bmov=heat]{--ic:#D14743}html body.tab-energy [data-bmov=pain]{--ic:#C6A85D}
+html body.tab-energy [data-bmov=addr]{--ic:#0181A4}html body.tab-energy [data-bmov=heat]{--ic:#D14743}
 html body.tab-energy [data-bmov=flow]{--ic:#2A8477}html body.tab-energy [data-bmov=masks]{--ic:#C2812E}
 html body.tab-energy [data-bmov=sab]{--ic:#3B9EC2}html body.tab-energy [data-bmov=cx]{--ic:#027C9D}
 html body.tab-energy [data-bmov=hy]{--ic:#045A73}html body.tab-energy [data-bmov=sup]{--ic:#013A4B}
@@ -13852,11 +13809,9 @@ html body.tab-energy #bmregs .bm-pt{position:relative;overflow:hidden;border-rad
  box-shadow:0 0 0 1px rgba(30,60,80,.06),0 1.5px 0 rgba(30,60,80,.16),0 3px 6px -2px rgba(30,60,80,.22)}
 html body.tab-energy #bmregs .bm-pt.nc,html body.tab-energy #bmregs .bm-pt.nc:hover{background:rgba(255,255,255,.35);box-shadow:none;color:#8FA3AE}
 html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;bottom:0;height:3px;width:var(--w);background:var(--c);border-radius:0 2px 2px 0;pointer-events:none}
-/* the fold: out of sight at rest on this page (the comp has none), on the head's own line when the rail is hovered or the fold is reached */
-@media (min-width: 1181px){
-html body.tab-energy:not(.lshut) #lfold{top:calc(20px + var(--bmt));right:0;opacity:0;transition:opacity 160ms cubic-bezier(.4,0,.2,1)}
-html body.tab-energy:not(.lshut) #lpanel:hover #lfold,html body.tab-energy:not(.lshut) #lfold:focus-visible{opacity:1}
-}
+/* CHANGED 24 December, owner ruling: white and raised (bodymenu3, has a reading) was read as selected. A held part is the
+   ink tile ringed in the blue its region is lit with on the figure */
+html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4.5px #2F8FBF}
 /* the well */
 html body.tab-energy .pm-well .bm-ctl{position:absolute;bottom:20px;z-index:5;height:44px;border:0;border-radius:999px;background:#FFFFFF;color:#1B1714;
  display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font:500 calc(15px * var(--tk))/20px var(--sans,'Onest',sans-serif);cursor:pointer;
@@ -13872,7 +13827,7 @@ html body.tab-energy .bm-mk .bm-whole{display:none}
    spine (ui/bodyseats.js), Front | Back heading the left rail. Nothing stands over or under the figure but the paint's
    row while painting.
    ============================================================ */
-html body.tab-energy .pm-well:not(.pain) .bm-top{display:none}
+html body.tab-energy .pm-well .bm-top{display:none}
 html body.tab-energy #emap,html body.tab-energy #emap .pm-well{border-radius:inherit}
 html body.tab-energy [data-bmov=nadi]{--ic:#4E7FB0}html body.tab-energy [data-bmov=mer]{--ic:#3F7F66}
 html body.tab-energy #bmregs.bm-parts{grid-template-columns:minmax(0,1fr)}
@@ -14039,9 +13994,6 @@ body.tab-story.st-full:not(.lshut) #lpanel{padding:18px 16px 18px 0}
 body.tab-story.st-full #stleft{padding:0}
 body.tab-story.st-full #stleft .st-en:not(.j3shut){padding-bottom:13px}
 body.tab-story.st-full #stleft h2.rblk{padding-right:0}
-/* the fold button sits on the first heading's own line, clear of the first row's badge */
-body.tab-story.st-full:not(.lshut) #lfold{top:15px;right:16px}
-body.tab-story.st-full #stleft .st-en:first-child h2.rblk{padding-right:40px}
 }
 /* the room: white, CQ in the middle, the dial dark */
 body.tab-story.st-full #stage{background:#FFFFFF;border:1px solid #E3E0DC;border-radius:20px;box-shadow:none}

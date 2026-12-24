@@ -3132,6 +3132,7 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
     1 October made the fact differ by tier. SIGHT is the one table. */
  ok(PLANS.every(p=>!('see' in p)),'no row of the ladder types a sight of its own, SIGHT is the table');
  ok(PLAN_ALWAYS.length>=3,'and what is on every tier is named rather than remembered');
+ ok(!PLAN_ALWAYS.some(w=>/pain map/i.test(w)),'and no tier is offered a pain map, which is gone'); /* CHANGED 22 December, owner ruling */
  /* the laws and the gates by the names the Field's bar prints since 22 October */
  ok(['your 108 somatic addresses and 4 field anchors','the domains','the archetypes','the Laws of Moral Integrity','the Laws of Action','shadow']
    .every(w=>PLAN_ALWAYS.indexOf(w)>=0),

@@ -1,5 +1,18 @@
 # What's running
 
+**Board note, 24 Dec. The CQ design, step by step (`docs/cq-hub/CQ-DESIGN-20261224.md` on the dev branch). Live means the publish run was green; not yet read on the site by eye.**
+
+- Live: step 1, the notes are true and two people on one browser never mix (`d90480ff9`).
+- Live: step 2, CQ's exam (`41a5c023a`), and it now guards every publish (`9f1e4c36a`). It adds about two and a half minutes to a publish.
+- Live: step 3, CQ knows what it did and never says done without a save (`0cc7afa05`).
+- Live: step 4, one list of abilities with no behaviour change, and one reader per fact (`367c8b2cc`, `45be26988`).
+- Published with step 5: CQ says CQ, DQ, lowest laws, archetypes and points, and opens every page by name (`edf403ecc`).
+- Live: step 10, the first part, delete by voice (`6374de7b6`). Ritual by voice and body words are not started.
+- Pushed with this note: step 6, the notes are in three groups, a guess may only be asked about, and a reading you turned down is never sent again. The server half is merged (Reboot-OS #177).
+- Building: talking over CQ (the voice track).
+- Not started: keep the talk (7), the second way to understand (8), close the loop (9).
+- PROBLEM, not fixed: seven test files are run by no job, so the full test run on main is red by name (`nobar`, `nozero`, `pcmstream`, `pulse-probe`, `pulse-probe-fixture`, `talkowner`, `voicecache`), and `tests/journalmarks.js` stops with an error at a dose of 100. Neither blocks a publish.
+
 **Board note, 22 Dec night. Live by a green publish (`7399cff7f`); not yet read on the site by eye.**
 
 - Live: CQ runs a quick release from talk, CQ names a body place only after you do or after questions, no doctor advice, nebula in the orb, flower of life on top with no shading or highlight.

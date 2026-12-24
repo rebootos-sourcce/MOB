@@ -40799,9 +40799,22 @@ function srcModelFit(t,max){
  if(i>0)return cut.slice(0,i+1);
  i=cut.lastIndexOf(' ');
  return i>0?cut.slice(0,i).replace(/[\s,;:]+$/,''):'';}
-var SRC_BRIEF_LEAD='What you know about this person (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','feel','avatar','mask','rel','last','practice','ritual','thread','stack','change','topic'];
-/* 'recent' (the excerpts) is appended after these, below */
+/* THREE LABELLED GROUPS, 24 December (CQ design D3, ruled that day). The server
+   told the model every one of these notes was "true and theirs", and some are
+   readings the app inferred, so CQ said its guesses back as facts. Each part
+   now carries its group: told is their own words and choices, rec is measured
+   on their record, guess is what the engine made of it. The lead's first words
+   are how the server knows the notes are grouped (TALK_BRIEF_GROUPED, reboot-os
+   talk.js), so the two are changed together or not at all. */
+var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
+var SRC_BRIEF_REVISION='person-brief-2';
+var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
+var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','thread','stack','change'];
+/* the story and 'recent' (the excerpts) are fitted after these, and the
+   guesses after everything, so a guess is the first thing the cap takes */
+var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
+var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','change'];
+function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
  return o.length<2?o.join(''):o.slice(0,-1).join(', ')+' and '+o[o.length-1];}
@@ -40853,12 +40866,17 @@ function srcPersonBrief(o,who,skip){
   t:(feel.length?'Heaviest feelings: '+feel.join(', then ')+(places.length?', mostly at '+srcBriefList(places):''):'Most of the charge sits at '+srcBriefList(places))+'.'};
  var be=cl(o.becoming,100).replace(/[.\s]+$/,''); if(be)P.avatar={w:[be],t:'Avatar: becoming '+be+'.'};
  var mk=cl(o.mask,40); if(mk)P.mask={w:[mk],t:'The mask they wear most is '+mk+'.'};
- var rl=cl(o.releasing,200); if(rl)P.rel={w:[],t:rl.replace(/^First, because /,'Their avatar releases first because ').replace(/\byour\b/g,'their').replace(/\byou tagged\b/g,'they tagged').replace(/\bwho you are\b/g,'who they are').replace(/[.\s]*$/,'.')};
+ var rl=cl(o.releasing,200); if(rl){var rt0=rl.replace(/^First, because /,'Their avatar releases first because ').replace(/\byour\b/g,'their').replace(/\byou tagged\b/g,'they tagged').replace(/\bwho you are\b/g,'who they are').replace(/[.\s]*$/,'.');
+  /* the avatar's own tag is their choice; a feeling heard in the avatar's words
+     is the engine's reading of them, so it is a guess (o.heard names it) */
+  if(o.heard)P.heard={w:list([o.heard],1),t:rt0}; else P.rel={w:[],t:rt0};}
  var ls=cl(o.lastRelease,120); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
  var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
  var sk=cl(o.stack,160); if(sk)P.stack={w:[],t:sk.replace(/\bYour\b/g,'Their').replace(/\byour\b/g,'their')};
  var ch=cl(o.change,160); if(ch)P.change={w:[],t:'This week: '+ch.replace(/\.$/,'')+'.'};
+ /* the week's line when it names a point the engine read, which is a guess */
+ var wk=cl(o.week,160); if(wk)P.week={w:BANDS.filter(function(b){return new RegExp('\\b'+b+'\\b').test(wk);}),t:'This week: '+wk.replace(/\.$/,'')+'.'};
  /* THE OPEN THREAD, 22 December (engine/threads.js): one phrase, the one the
     next offer would name, cut with the same strip as the rest. It sits ahead
     of the stack, the week and the topic, so the cut takes those first. */
@@ -40874,12 +40892,14 @@ function srcPersonBrief(o,who,skip){
    var x=t&&typeof t==='object'?t.t:t;
    return typeof x==='string'&&x.trim()&&!(typeof srcSafe==='function'&&srcSafe(x));}).slice(0,3)
    .map(function(t){return typeof t==='string'?{t:t,d:''}:{t:t.t,d:String(t.d||'')};});
- var parts=[], used=SRC_BRIEF_LEAD.length;
- SRC_BRIEF_ORDER.forEach(function(k){
+ var parts=[], used=SRC_BRIEF_LEAD.length, open={};
+ /* what a group's label costs, paid once by the first part in it */
+ var lab=function(k){var g=srcBriefGroup(k); return g&&!open[g]?1+SRC_BRIEF_LABEL[g].length:0;};
+ var put=function(k,w,t){used+=lab(k)+1+t.length; open[srcBriefGroup(k)]=1; parts.push({k:k,g:srcBriefGroup(k),w:w,t:t});};
+ var fit=function(k){
   if(!P[k]||(k!=='name'&&skip.indexOf(k)>=0))return;
-  var t=P[k].t;
-  if(used+1+t.length>SRC_BRIEF_MAX)return;
-  used+=1+t.length; parts.push({k:k,w:P[k].w,t:t});});
+  if(used+lab(k)+1+P[k].t.length<=SRC_BRIEF_MAX)put(k,P[k].w,P[k].t);};
+ SRC_BRIEF_ORDER.forEach(fit);
  /* THE STORY SO FAR, 22 December (CQ review, step 3). The request carries the
     last few messages and no more, so a story told over a dozen turns lost its
     beginning: the boss was gone by the time dad arrived. The page hands the
@@ -40891,16 +40911,16 @@ function srcPersonBrief(o,who,skip){
  var sy=(Array.isArray(o.story)?o.story:[]).filter(function(t){
    return typeof t==='string'&&t.trim()&&!(typeof srcSafe==='function'&&srcSafe(t));}).slice(-4);
  if(sy.length&&skip.indexOf('story')<0){
-  var shead=' Earlier in this story, in their own words, in the order told:', sleft=Math.min(560,SRC_BRIEF_MAX-used-shead.length-1);
+  var shead=' Earlier in this story, in their own words, in the order told:', sleft=Math.min(560,SRC_BRIEF_MAX-used-lab('story')-shead.length-1);
   for(var m=sy.length;m>0;m--){
    var seach=Math.min(200,Math.floor((sleft-(m-1)*3)/m)-2);
    if(seach<40)continue;
    var sq=sy.slice(sy.length-m).map(function(t){return '\u201c'+srcBriefCut(srcModelStrip(t,who).text,seach)+'\u201d';}).filter(function(x){return x.length>2;});
    if(!sq.length)break;
    var stx=shead.trim()+' '+sq.join(' ');
-   parts.push({k:'story',w:[],t:stx}); used+=1+stx.length; break;}}
+   put('story',[],stx); break;}}
  if(ex.length&&skip.indexOf('recent')<0){
-  var head=' Older journal entries, newest first, not from this conversation: ', left=SRC_BRIEF_MAX-used-head.length-1;
+  var head=' Older journal entries, newest first, not from this conversation: ', left=SRC_BRIEF_MAX-used-lab('recent')-head.length-1;
   for(var n=ex.length;n>0;n--){
    var dates=ex.slice(0,n).reduce(function(a,e){return a+(e.d?e.d.length+3:0);},0);
    var each=Math.min(200,Math.floor((left-dates-(n-1)*3)/n)-2);
@@ -40910,20 +40930,55 @@ function srcPersonBrief(o,who,skip){
    var tx=head.trim()+' '+q.join(' ');
    /* its words are the entries' own, so a reply that used one is seen by
       srcBriefSaid and the next turn does not say it again */
-   parts.push({k:'recent',w:srcBriefWords(ex.slice(0,n).map(function(e){return e.t;}).join(' ')),t:tx}); used+=1+tx.length; break;}}
+   put('recent',srcBriefWords(ex.slice(0,n).map(function(e){return e.t;}).join(' ')),tx); break;}}
+ SRC_BRIEF_GUESS.forEach(fit);
  /* a name alone is not a brief: the server is never sent a line that says
     only who they are */
  if(!parts.some(function(x){return x.k!=='name';}))return null;
- return {text:SRC_BRIEF_LEAD+' '+parts.map(function(x){return x.t;}).join(' '), parts:parts, chars:used};}
+ var G=['','told','rec','guess'];
+ parts=G.reduce(function(a,g){return a.concat(parts.filter(function(x){return x.g===g;}));},[]);
+ var say=function(gs){return [SRC_BRIEF_LEAD].concat(gs.map(function(g){
+  var own=parts.filter(function(x){return x.g===g;}).map(function(x){return x.t;}).join(' ');
+  return own&&g?SRC_BRIEF_LABEL[g]+' '+own:own;}).filter(Boolean)).join(' ');};
+ /* sure is the same notes with no guess in them. It is what a server that
+    does not know the labels is sent, since that server calls every note true,
+    and it is what a reply may state (srcModelLand). '' when all was a guess. */
+ var sure=parts.some(function(x){return x.g==='told'||x.g==='rec';})?say(G.slice(0,3)):'';
+ return {text:say(G), sure:sure, parts:parts, chars:used};}
+/* WHAT THE PERSON TURNED DOWN IS NEVER SENT AGAIN, 24 December (D3). rows are
+   the record's entries and, last, the entry being written, each {text,
+   verdicts}. Answers the seats whose last answer is a no or a correction
+   (evCarried, so a later yes reopens one) and the feelings those entries read
+   at those seats, because "grief at the heart, not me" turns down the grief as
+   well as the heart. Only an entry that carries a no is parsed. Pure. */
+function srcBriefDeclined(rows){
+ var seats=evCarried(rows), feel={};
+ (rows||[]).forEach(function(e){
+  if(!e||!e.text)return;
+  var no=storyDeclinedSeats(e.verdicts);
+  if(!Object.keys(no).some(function(k){return seats[k];}))return;
+  parseStory(e.text).imprints.forEach(function(im){
+   var k=B2K[im.band]; if(k&&no[k]&&seats[k]&&im.fetter)feel[im.fetter]=true;});});
+ return {seats:seats, feelings:feel};}
 /* which parts a reply used: a part is used when the reply says one of its own
    words (a law, a feeling, a mask, a topic). A part with no words of its own
    (the CQ, the practice) is read by its figure or its leading noun. */
 function srcBriefSaid(line,brief){
  var l=' '+String(line==null?'':line).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ')+' ';
- var lead={cq:'cq',practice:'practice',stack:'archetype',change:'this week',rel:'releasing'};
+ var lead={cq:'cq',practice:'practice',stack:'archetype',change:'this week',week:'this week',rel:'releasing',heard:'releasing'};
  return ((brief&&brief.parts)||[]).filter(function(x){
   var hit=x.w.some(function(w){var n=w.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f ]+/g,' ').replace(/\s+/g,' ').trim(); return n&&l.indexOf(' '+n+' ')>=0;});
   return hit||(lead[x.k]&&l.indexOf(' '+lead[x.k]+' ')>=0);}).map(function(x){return x.k;});}
+/* A GUESS MAY BE ASKED ABOUT AND NEVER STATED, 24 December (D3). The server
+   asks the model for that, and this holds it: a sentence that is not a question
+   and says a guess's own word, which neither the sure notes nor the person's
+   words carry, is cut. A question that says it is kept. Pure. */
+function srcGuessCut(line,brief,said){
+ var fold=function(t){return ' '+String(t==null?'':t).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim()+' ';};
+ var sure=fold((brief&&brief.sure||'')+' '+String(said||'')), ws=[];
+ ((brief&&brief.parts)||[]).forEach(function(x){if(x.g==='guess')x.w.forEach(function(w){if(sure.indexOf(fold(w))<0)ws.push(fold(w));});});
+ return (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).map(function(x){return x.trim();}).filter(function(x){
+  return x&&(/\?$/.test(x)||!ws.some(function(w){return fold(x).indexOf(w)>=0;}));}).join(' ');}
 /* A NUMBER OR A DAY THE REPLY SAYS MUST BE IN THE BRIEF OR IN THE PERSON'S OWN
    WORDS, 22 December. A model told a person's CQ and last release will round,
    guess a weekday or invent a count; "You let go of shame on Tuesday" is true
@@ -41130,7 +41185,40 @@ function srcTalkTurn(row,who){
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
  var s=srcModelStrip(raw,who);
  if(!s.text.trim()||s.text.length>SRC_MODEL_WIRE)return null;
- return {speaker:speaker, text:s.text};}
+ var o={speaker:speaker, text:s.text};
+ if(row.hub){o.hub=1; if(row.job!==undefined)o.job=row.job;}
+ return o;}
+/* CQ KNOWS WHAT IT DID, 24 December (CQ design D4). The hub answers a request
+   without the model and files no turn, so the model never saw that CQ had just
+   run a release, and "what did you just do?" was answered from nothing. This
+   lays what was asked and what CQ said into the conversation at the place they
+   happened, for the model's window only: the page's own thread and the entry
+   are not touched. chat is SRC_CHAT. log is the hub's items, oldest first,
+   {after, at, said, line, job}: after is the last row there was, and one whose
+   conversation has since ended goes first. The ask travels with the answer
+   because an answer to nothing is refused, by srcTalkRecent below and by a
+   provider that wants a person's turn first. */
+function srcTalkWithHub(chat,log){
+ chat=Array.isArray(chat)?chat:[];
+ if(!Array.isArray(log)||!log.length)return chat;
+ var out=[], lay=function(i){
+  log.forEach(function(x){
+   if(!x||chat.indexOf(x.after)!==i)return;
+   if(x.said)out.push({w:'me', a:typeof x.at==='number'?x.at:0, t:x.said, hub:1});
+   var r={w:'src', q:x.line, hub:1}; if(x.job!==undefined)r.job=x.job; out.push(r);});};
+ lay(-1);
+ chat.forEach(function(r,i){out.push(r); lay(i);});
+ return out;}
+/* A REPLY THAT SAYS A JOB WAS DONE. The model writes words and changes nothing,
+   so "Done, I added breathing to your ritual" is only true when the app did it
+   and has the save to show. The page asks this of every written reply and
+   holds one with no saved job behind it. First person and finished only: "No,
+   it did not save" and "you saved her" are not claims of this kind, what
+   stands in quotes is somebody's words, and "it's done" is left alone because
+   people say it of a marriage. */
+var SRC_DONE_CLAIM=/^\s*(?:(?:okay|ok|alright|sure|yes|yep)[,.!]?\s+)?(?:all\s+)?(?:done|saved|added|deleted|removed)\b\s*(?:[,.!:]|$)|\bi(?:'ve| have)?(?: just| now| already)? (?:added|saved|deleted|removed|logged|marked|recorded|updated|scheduled|ran (?:a|the|your)|started (?:a|the|your))\b|\b(?:it|that|this)(?:'s| is| has been) (?:now |all |already )?(?:saved|added|deleted|in your ritual)\b/i;
+function srcDoneClaim(line){
+ return SRC_DONE_CLAIM.test(String(line==null?'':line).replace(/[\u2018\u2019]/g,"'").replace(/["\u201c][^"\u201d]*["\u201d]/g,' '));}
 /* Earlier finalized rows only. The latest user row travels separately.
    Preserve real repeated utterances by matching the current row by identity,
    not by string. Scan a bounded window and do not cross the subject boundary. */
@@ -41176,7 +41264,9 @@ function srcRecoveryEvidence(recent,current,act){
  var last=typeof current==='string'?current:'', evidence=[], ids=[];
  if(act!=='correct'&&Array.isArray(recent)){
   recent.forEach(function(r,i){
-   if(!r||r.speaker!=='them'||typeof r.text!=='string'||!r.text.trim())return;
+   /* a request to the hub is not a statement about the person, and "no" to
+      "Start?" is not a correction of what they said before it */
+   if(!r||r.hub||r.speaker!=='them'||typeof r.text!=='string'||!r.text.trim())return;
    if(srcRecoveryAct({text:r.text})==='correct'){evidence=[];ids=[];}
    evidence.push(r.text);ids.push('r'+i);
   });
@@ -47553,9 +47643,9 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefDeclined:srcBriefDeclined, srcGuessCut:srcGuessCut, SRC_BRIEF_LABEL:SRC_BRIEF_LABEL, SRC_BRIEF_REVISION:SRC_BRIEF_REVISION, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
-                 srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent,
+                 srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent, srcTalkWithHub:srcTalkWithHub, srcDoneClaim:srcDoneClaim,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
                  SRC_TALK_RECOVERY_REVISION:SRC_TALK_RECOVERY_REVISION, SRC_TALK_CLAIMS_REVISION:SRC_TALK_CLAIMS_REVISION, srcClaimsVerdict:srcClaimsVerdict, srcClaimsTrim:srcClaimsTrim, srcFriendCut:srcFriendCut, srcRecoveryEligible:srcRecoveryEligible, srcRecoveryAct:srcRecoveryAct,
                  SRC_IDENTITY:SRC_IDENTITY, srcIdentityPlan:srcIdentityPlan,
@@ -52161,12 +52251,64 @@ if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{lexSweep:lexSweep, lexDue:lexDue, lexBehind:lexBehind, lexBandsKey:lexBandsKey});}
 /* ============================================================
    THE PLUG, 22 December: a page hands CQ one card and CQ reads the cards
-   (TOPLEVEL-SYSTEMS.md, piece 1). Only the avatar has one so far, at the
-   foot of ui/avatarui.js. read() calls the page's own functions.
+   (TOPLEVEL-SYSTEMS.md, piece 1). read() calls the page's own functions.
+
+   ONE LIST OF ABILITIES, 24 December (CQ design D1). A new ability was wired
+   twice, a pattern in hubintent.js and a branch in hubTry, so the two could
+   disagree and CQ could never reach every page. A card now carries all of it:
+
+     { id,
+       asks: [ { name, kind: 'read' or 'job', words, also } ],
+       read: { name: function(arg, ask) -> { say, facts, kind } or the line },
+       job:  { name: { find, preview, run, back, no } } }
+
+   words is a list of patterns, or a function(turn, raw, ctx) that answers an
+   object ({arg}, and what else the ask carries), null when it is not this
+   ask, or false when it is a sentence ABOUT the thing ("quick release is
+   broken"), which ends the walk so no later card can take it either.
+   also marks a read that may ride behind a quick release in one breath.
+   say is the line, facts the same values as data, kind how the line is vetted.
+   A job's preview names the thing and asks, run is the page's own writer and
+   is reached only by the yes to that question, back puts it back, no is what
+   is said when it is turned down. A step a page does not have is left out.
+   A read or a move changes no record.
+
+   THE ORDER IS THE ORDER THE CARDS WERE FIRST PLUGGED, and it is load
+   bearing (engine/hubintent.js says why). A card may be plugged in two
+   halves, its words in the engine and its hands in ui/, and the second half
+   joins the first where it stands. No browser. hostfree.py holds it.
    ============================================================ */
 var CQ_PLUGS={};
-function cqPlug(card){if(card&&card.id)CQ_PLUGS[card.id]=card; return card;}
+function cqPlug(card){
+ if(!card||!card.id)return card;
+ var c=CQ_PLUGS[card.id]=CQ_PLUGS[card.id]||{id:card.id,asks:[],read:{},job:{}};
+ Object.keys(card).forEach(function(k){
+  if(k==='asks')c.asks=c.asks.concat(card.asks);
+  else if(k==='read'||k==='job')Object.keys(card[k]).forEach(function(n){c[k][n]=card[k][n];});
+  else c[k]=card[k];});
+ return c;}
 function cqCard(id){return CQ_PLUGS[id]||null;}
+/* the first card whose words fit, as {intent, arg}, or null */
+function cqMatch(t,raw,ctx){
+ for(var id in CQ_PLUGS)for(var i=0,A=CQ_PLUGS[id].asks;i<A.length;i++){
+  var w=A[i].words, hit=typeof w==='function'?w(t,raw,ctx||{}):w.some(function(r){return r.test(t);})?{arg:''}:null;
+  if(hit===false)return null;
+  if(hit)return Object.assign({intent:A[i].name},hit);}
+ return null;}
+/* an ask by its name, with the card it is on, and a job by its name */
+function cqAsk(name){
+ for(var id in CQ_PLUGS)for(var i=0,A=CQ_PLUGS[id].asks;i<A.length;i++)if(A[i].name===name)return {card:CQ_PLUGS[id],ask:A[i]};
+ return null;}
+function cqJob(name){
+ for(var id in CQ_PLUGS)if(CQ_PLUGS[id].job[name])return CQ_PLUGS[id].job[name];
+ return null;}
+/* RUN WHAT MATCHED: a read answers, a job names the thing and asks. It never
+   reaches run: only the yes to that question does (hubAnswer, ui/hub.js). */
+function cqRun(it){
+ var a=cqAsk(it.intent), j=a&&a.card.job[it.intent], f=a&&(a.ask.kind==='job'?j&&j.preview:a.card.read[it.intent]);
+ var r=f?f(it.arg,it):'';
+ return r&&typeof r==='object'?r:{say:r||''};}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPlug:cqPlug,cqCard:cqCard,cqAsk:cqAsk});
 /* ============================================================
    CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
    Only what the quick release needs: the three run sizes, and reading a
@@ -52365,15 +52507,109 @@ var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me
 var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
 var HUB_RELAT=/^(?:(?:tell me|show me|what|which)\b[a-z ']*?\breleases?\b[a-z ']*?\bavatar(?:'s)?\s+(root|sacral|solar|heart|throat|third eye|crown)\b[a-z ']*)$/;
 var HUB_SECOND=/\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what is|what are|which)\b/;
-/* ctx is {staged:boolean, story:boolean, helped:boolean}. Returns null for anything that is not a request on
+/* THE FIGURES THE PAGES SHOW, 24 December (CQ design T3). "What's my CQ" fell
+   through to the model, which could not see the page. Every one is anchored
+   whole and says my or I: "what is CQ" asks what the word means and stays
+   the conversation's, and "what are my points against his money" is a story.
+   tests/fixtures/cqstories.json holds the sentences that must start nothing. */
+var HUB_OF='(?:what is|what are|whats|tell me|show me|read me|give me|say|how is|how high is|how are) my ';
+var HUB_NOW='(?: (?:right now|now|today|at|doing|so far|please|again))*$';
+var HUB_FIG=function(w){return new RegExp('^(?:'+HUB_OF+'|my )(?:'+w+')'+HUB_NOW);};
+var HUB_CQ=[HUB_FIG('(?:current )?(?:c ?q|coherence)(?: score| number)?')];
+var HUB_DQ=[HUB_FIG('(?:current )?(?:d ?q|shadow weight)(?: score| number)?')];
+var HUB_LAWS=[HUB_FIG('(?:two |three |few )?(?:lowest|weakest) laws?'),
+ /^(?:which|what)(?: of my)? laws are (?:my )?(?:the )?(?:lowest|weakest)$/];
+var HUB_ARCH=[HUB_FIG('archetypes?'),/^(?:which|what) archetypes? am i$/];
+var HUB_POINTS=[HUB_FIG('points'),/^how many points (?:do i have|have i got|have i earned|have i)(?: (?:now|today|so far))*$/];
+var HUB_DID=[/^(?:what have i|what did i) (?:achieved?|earned?)(?: (?:so far|lately|today|this week))*$/,/^(?:what are|tell me|list|read me) my (?:achievements|badges)(?: so far)?$/];
+var HUB_DOING=/^how am i (?:doing|going|getting on)(?: (?:right now|now|today|so far|lately|this week))*$/;
+/* EVERY PAGE BY THE NAME ON ITS DOOR, 24 December (CQ design T9). The names
+   are read off TABDEF and TABEXTRA (engine/core.js), so a page added there
+   opens by name with nothing written here. HUB_PAGE_TOO is only what people
+   say for a page that is not its name. */
+var HUB_PAGE_TOO={'wisdom school':'knowledge base',knowledge:'knowledge base',questions:'intake',badges:'achievements'};
+/* names that are also ordinary words: "go to the games" is a day out */
+var HUB_PAGE_PLAIN=/^(?:games|clients|character|quick)$/;
+var HUB_PAGE=/^(open|show me|pull up|bring up|switch to|jump to|let me see|can i see|go to|take me to)(?: the| my)? (.+?)( page| tab| screen| view)?$/;
+function hubPageOf(name){
+ var n=HUB_PAGE_TOO[name]||name;
+ return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return T.nm.toLowerCase()===n;})[0]||null;}
+function hubAskPage(t,raw){
+ var m=HUB_SHOW.exec(t); if(m)return {arg:HUB_SURFACE[m[1]]||''};
+ m=HUB_PAGE.exec(t); var T=m&&hubPageOf(m[2]); if(!T)return null;
+ var go=/^(?:go to|take me to)$/.test(m[1]);
+ /* "I want to go to clients" is a wish and not a request, unless it says open */
+ if(m[1]!=='open'&&!m[3]&&HUBD_WISH.test(String(raw||'').toLowerCase()))return null;
+ if(go&&!m[3]&&HUB_PAGE_PLAIN.test(m[2]))return null;
+ return {arg:T.nm.toLowerCase()};}
+/* THE CARDS' WORDS, 24 December (engine/cqplug.js, CQ design D1). Each ask is
+   on the card of the thing it asks about, and ui/hub.js and ui/hubdel.js plug
+   in what answers it. The cards are walked in the order they stand here and
+   the first that fits wins: delete first, because its verb opens the turn;
+   the audiobook before the quick release, for the reason at the top. */
+function hubTheme(s){
+ return s.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();}
+function hubFirst(list,t){for(var i=0,m;i<list.length;i++){m=list[i].exec(t); if(m)return m;} return null;}
+function hubAskAudio(t){
+ var m=hubFirst(HUB_AB,t); if(!m)return null;
+ var ab=String(m[1]||'').trim();
+ if(HUB_QR_NOT.test(ab))return false;
+ var ac=cqSplitCount(hubTheme(ab)), ao={arg:ac.rest}; if(ac.n!==null)ao.n=ac.n;
+ return ao;}
+function hubAskQr(t){
+ var m=HUB_QR1.exec(t)||HUB_QR2.exec(t); if(!m)return null;
+ var rest=String(m[1]||'').trim(), then=null, sm=HUB_SECOND.exec(rest);
+ if(HUB_QR_NOT.test(rest))return false;
+ if(sm){
+  var second=hubIntent(rest.slice(sm.index).replace(/^(?:and|then)\s+/,'')), sa=second&&cqAsk(second.intent);
+  if(sa&&sa.ask.also){then=second; rest=rest.slice(0,sm.index).trim();}}
+ rest=rest.replace(/(?:^|\s+)please$/,'').replace(/^for (?:me|us)\b\s*/,'').replace(/\s+for (?:me|us)$/,'');
+ var c=cqSplitCount(rest), out={arg:hubTheme(c.rest)};
+ if(c.n!==null)out.n=c.n; if(then)out.then=then;
+ return out;}
+function hubAskAff(t){
+ var m=hubFirst(HUB_AFF,t); if(!m)return null;
+ var th=String(m[1]||'').trim();
+ if(HUB_AFF_NOT.test(th))return false;
+ return {arg:th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim()};}
+cqPlug({id:'delete',asks:[{name:'del',kind:'job',words:function(t,raw){var d=hubDel(t,raw); return d&&{arg:d.arg};}}]});
+cqPlug({id:'release',asks:[{name:'audio',kind:'job',words:hubAskAudio},{name:'qr',kind:'job',words:hubAskQr}]});
+cqPlug({id:'avatar',asks:[
+ {name:'challenges',kind:'read',also:true,words:[HUB_CHALS]},
+ {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
+ {name:'avatar',kind:'read',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
+cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',also:true,words:HUB_CHANGED},
+ {name:'cq',kind:'read',also:true,words:HUB_CQ},{name:'dq',kind:'read',also:true,words:HUB_DQ},
+ {name:'laws',kind:'read',also:true,words:HUB_LAWS},{name:'doing',kind:'read',also:true,words:[HUB_DOING]}]});
+cqPlug({id:'pages',asks:[
+ {name:'show',kind:'read',words:hubAskPage},
+ {name:'back',kind:'read',words:[HUB_BACK]}]});
+cqPlug({id:'cq',asks:[
+ /* more is read only while the menu was the last thing said */
+ {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
+ {name:'help',kind:'read',words:[HUB_HELP]},{name:'tour',kind:'read',words:HUB_TOUR},{name:'thread',kind:'read',words:HUB_THREAD}]});
+cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',words:HUB_RITUAL}]});
+cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',also:true,words:HUB_REL}]});
+cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',words:function(t){
+ var m=hubFirst(HUB_KNOW,t); return m&&{arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}}]});
+cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
+/* the ask only opens the listening; the job is keeping it once they stop */
+cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY}]});
+cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',also:true,words:HUB_ARCH}]});
+cqPlug({id:'progress',asks:[{name:'points',kind:'read',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',also:true,words:HUB_DID}]});
+/* ctx is {staged, story, helped, counting, deleting, gone}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
-   surface a show names, and nothing else. */
+   surface a show names, and nothing else. What is waiting for an answer is read
+   here first; an ask is whatever card fits (engine/cqplug.js). */
 function hubIntent(text,ctx){
  ctx=ctx||{};
  var t=hubNorm(text); if(!t)return null;
  if(t.split(' ').length>HUB_MAX_WORDS)return null;
  /* A STORY IS BEING TOLD: only its end is a request, everything else is the story */
  if(ctx.story)return HUB_STORYEND.test(t)?{intent:'storyend',arg:''}:null;
+ /* DELETE IT? takes one clear yes and nothing softer (engine/hubdel.js) */
+ if(ctx.deleting){var da=hubDelAnswer(t); if(da)return {intent:da,arg:''};}
+ if(ctx.gone){var db=hubDelBack(t,text); if(db)return db;}
  /* "How many lines?" or "Start?" is waiting, and a number answers it */
  if(ctx.staged||ctx.counting){var k=cqCount(t); if(k!==null)return {intent:'count',arg:k};}
  if(ctx.counting){
@@ -52382,48 +52618,7 @@ function hubIntent(text,ctx){
  if(ctx.staged){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
- var i,m;
- if(ctx.helped&&HUB_MORE.test(t))return {intent:'more',arg:''};
- for(i=0;i<HUB_AB.length;i++){m=HUB_AB[i].exec(t); if(m){
-  var ab=String(m[1]||'').trim();
-  if(HUB_QR_NOT.test(ab))return null;
-  ab=ab.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
-  var ac=cqSplitCount(ab), ao={intent:'audio',arg:ac.rest}; if(ac.n!==null)ao.n=ac.n;
-  return ao;}}
- m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
- if(m){
-  var rest=String(m[1]||'').trim(), then=null, sm=HUB_SECOND.exec(rest);
-  if(HUB_QR_NOT.test(rest))return null;
-  if(sm){
-   var second=hubIntent(rest.slice(sm.index).replace(/^(?:and|then)\s+/,''));
-   if(second&&/^(?:avatar|challenges|relat|heaviest|changed|releases)$/.test(second.intent)){then=second; rest=rest.slice(0,sm.index).trim();}}
-  rest=rest.replace(/(?:^|\s+)please$/,'').replace(/^for (?:me|us)\b\s*/,'').replace(/\s+for (?:me|us)$/,'');
-  var c=cqSplitCount(rest); rest=c.rest;
-  rest=rest.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'')
-   .replace(/\s+(?:please|now|today)$/,'').trim();
-  var out={intent:'qr',arg:rest}; if(c.n!==null)out.n=c.n; if(then)out.then=then;
-  return out;}
- if(HUB_CHALS.test(t))return {intent:'challenges',arg:''};
- m=HUB_RELAT.exec(t); if(m)return {intent:'relat',arg:m[1]};
- if(HUB_AVATAR.test(t)||HUB_WHERE.test(t))return {intent:'avatar',arg:''};
- for(i=0;i<HUB_HEAVY.length;i++)if(HUB_HEAVY[i].test(t))return {intent:'heaviest',arg:''};
- for(i=0;i<HUB_CHANGED.length;i++)if(HUB_CHANGED[i].test(t))return {intent:'changed',arg:''};
- var s=HUB_SHOW.exec(t);
- if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
- if(HUB_BACK.test(t))return {intent:'back',arg:''};
- if(HUB_HELP.test(t))return {intent:'help',arg:''};
- for(i=0;i<HUB_TOUR.length;i++)if(HUB_TOUR[i].test(t))return {intent:'tour',arg:''};
- for(i=0;i<HUB_THREAD.length;i++)if(HUB_THREAD[i].test(t))return {intent:'thread',arg:''};
- for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
- for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};
- for(i=0;i<HUB_KNOW.length;i++){m=HUB_KNOW[i].exec(t); if(m)return {intent:'know',arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}
- for(i=0;i<HUB_AFF.length;i++){m=HUB_AFF[i].exec(t); if(m){
-  var th=String(m[1]||'').trim();
-  if(HUB_AFF_NOT.test(th))return null;
-  th=th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
-  return {intent:'aff',arg:th};}}
- for(i=0;i<HUB_STORY.length;i++)if(HUB_STORY[i].test(t))return {intent:'story',arg:''};
- return null;}
+ return cqMatch(t,text,ctx);}
 /* the feeling names a staged release is about, said as a person would: "fear",
    "fear and shame", "fear, shame and guilt". names is a list of strings. */
 function hubJoin(names){
@@ -52437,7 +52632,126 @@ function hubWords(hint){
  return String(hint||'').toLowerCase().replace(/[^a-z0-9' ]+/g,' ').split(/\s+/)
   .filter(function(w){return w.length>1&&!HUB_STOP.test(w);});}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE});}
+ Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
+/* ============================================================
+   DELETE BY VOICE: THE EARS, 24 December. The owner, asked whether the
+   earlier plan's cut should stand: "Yes, delete by voice." This decides what
+   a person's words ask to have deleted, and nothing else: ui/hubdel.js finds
+   the item, asks, and calls the item's own writer.
+
+   A STORY THAT HAS DELETE WORDS IN IT STAYS A STORY. Most sentences with
+   delete in them are about a person's life ("I deleted her number", "I want
+   to delete him from my life"), so the verb is not enough: it must open the
+   turn, and what follows must be a thing this app holds, named by the app's
+   own word (story, entry, ritual, practice), with nothing after it except
+   what it is about or the day it is from. "The story in my head" and "the
+   entry fee" both fail that. "Get rid of" and "let go of" are not on the verb
+   list on purpose: that is how people here talk about what they carry.
+
+   A WISH IS READ MORE STRICTLY THAN A REQUEST. "I want to delete" loses its
+   front in hubNorm and would read the same as "delete", and a wish is how a
+   story says it too. So "I want to erase everything" is a story, and "erase
+   everything" is a request (which is refused, with where it lives).
+
+   No browser. hostfree.py holds it.
+   ============================================================ */
+var HUBD_VERB=/^(?:delete|erase|remove|trash|bin)\s+(.+)$/;
+var HUBD_WISH=/\bi(?:'d| would)?\s+(?:just\s+|really\s+)?(?:want|need|like|wish)\b/;
+/* words that say the thing is not in this app, or that somebody is being quoted */
+var HUBD_OUT=/\b(?:her story|his story|their story|your story|our story|life|head|mind|memory|memories|brain|phone|computer|laptop|instagram|insta|facebook|snapchat|whatsapp|twitter|tiktok|feed|blog|website|online|news|book|said|says|told me|asked|texted|posted|because|but|or|if|until|unless)\b/;
+var HUBD_DAYS=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+var HUBD_TIME="(?:this morning|this afternoon|this evening|tonight|today|last night|yesterday|last week|(?:last )?(?:"+HUBD_DAYS.join('|')+"))(?:'s)?";
+var HUBD_ACCOUNT=/^(?:(?:my|the|this)\s+)?(?:(?:whole|entire)\s+)?(?:atuned\s+)?(?:account|profile|record|data)$/;
+var HUBD_ALL=/^(?:everything|it all|all of it|all of this|all|all (?:of )?my (?:data|stuff|things)|everything (?:i have|i've|you have|you know)(?: .*)?)$/;
+/* real things in the app that have no delete of their own yet */
+var HUBD_CANT='affirmation|release|receipt|imprint|avatar|answer|challenge|goal|bookmark|pattern|reading|conversation|chat';
+/* what narrows a target: a day, newest or oldest, and the words it holds */
+function hubDelHint(s){
+ var t=' '+String(s||'').toLowerCase().replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()+' ', out={when:'',pick:'',words:[]};
+ var m=new RegExp('\\s(?:from |on )?('+HUBD_TIME+')(?=\\s)').exec(t);
+ if(m){out.when=m[1].replace(/'s$/,'').replace(/^last (?=\w+day$)/,''); t=t.replace(m[0],' ');
+  if(/^(?:this|tonight)/.test(out.when))out.when='today';}
+ m=/\s(most recent|last|latest|newest|oldest|first)(?=\s)/.exec(t);
+ if(m){out.pick=/first|oldest/.test(m[1])?'first':'last'; t=t.replace(m[0],' ');}
+ out.words=hubWords(t).filter(function(w){return !/^(?:saved|called|named|journal|entry|entries|ritual|rituals|practice|practices|when|where|how|her|his|him|he|she|they|we|us|our|for|please)$/.test(w);});
+ return out;}
+/* one word of a hint inside a text: the whole word, or a longer word on the
+   same stem, so "breathing" finds Box breath and "boss" does not find bossa */
+function hubDelHas(text,w){
+ var x=w.replace(/'s$/,''), st=x.replace(/(?:ing|ed|es|s)$/,'');
+ var rx=st.length>=4?st+'(?:ing|ed|es|e|s)?':x;
+ return new RegExp('\\b'+rx.replace(/'/g,"\\'")+'\\b','i').test(String(text||''));}
+/* t is the turn after hubNorm, raw is the turn as it was said */
+function hubDel(t,raw){
+ var m=HUBD_VERB.exec(t), wish=HUBD_WISH.test(String(raw||'').toLowerCase().replace(/[\u2018\u2019]/g,"'"));
+ var mk=function(kind,hint,soft){return {intent:'del',arg:{kind:kind,hint:hint||hubDelHint(''),soft:!!soft}};};
+ if(!m){
+  /* "take box breath off my ritual" is the same ask */
+  m=/^take\s+(.+?)\s+(?:off|out of)\s+my\s+(?:rituals?|practices?)$/.exec(t);
+  return m&&!wish&&!HUBD_OUT.test(m[1])?mk('ritual',hubDelHint(m[1])):null;}
+ var o=m[1].replace(/\s+(?:for me|please|now)$/,'').replace(/\s+(?:for me|please|now)$/,'').trim();
+ if(HUBD_ACCOUNT.test(o)&&(!wish||/^my /.test(o)))return mk('place');
+ if(HUBD_ALL.test(o))return wish?null:mk('place');
+ /* a bare "delete that" names nothing, so it is asked and never guessed */
+ if(/^(?:it|that|this|that one|this one|the last one|something)$/.test(o))return wish?null:mk('');
+ if(HUBD_OUT.test(o))return null;
+ m=/^(.+?)\s+from\s+(?:my\s+)?(saved|rituals?|practices?)$/.exec(o);
+ if(m&&!/\b(?:story|stories|entry|entries)\b/.test(m[1]))return mk(m[2]==='saved'?'saved':'ritual',hubDelHint(m[1]),wish);
+ m=new RegExp("^((?:[a-z0-9']+\\s+){0,5}?)(journal entry|journal entries|story|stories|entry|entries|rituals?|practices?|(?:"+HUBD_CANT+")s?)(?:\\s+(.+))?$").exec(o);
+ if(!m)return null;
+ var pre=m[1].trim(), noun=m[2], post=String(m[3]||'').trim();
+ var soft=wish&&!/^my\b/.test(pre);
+ if(new RegExp('^(?:'+HUBD_CANT+')s?$').test(noun)){
+  /* a wish about a pattern or a conversation is a person talking */
+  if(wish&&!/^affirmation/.test(noun))return null;
+  if(post&&!/^(?:about|for|from|on|called|i kept|i made)\b/.test(post))return null;
+  return {intent:'del',arg:{kind:'cant',noun:noun,hint:hubDelHint(''),soft:false}};}
+ var kind=/^(?:ritual|practice)/.test(noun)?'ritual':'story';
+ if(/(?:stories|entries|rituals|practices)$/.test(noun))return post&&!/^(?:about|from|on)\b/.test(post)?null:mk('many',hubDelHint(''),soft);
+ var about='', when='';
+ if(post){
+  if(new RegExp('^(?:from |on )?'+HUBD_TIME+'$').test(post))when=post;
+  else if(/^i (?:just )?(?:told|saved|kept|wrote|recorded)(?: you)?$/.test(post))when='';
+  else if((m=/^(?:about|with|called|named|where|for)\s+(.+)$/.exec(post)))about=m[1];
+  else return null;}
+ /* "delete the story about us and move on" is a plan for a life */
+ if(/\b(?:and|then)\s+(?:move|start|begin|never|forget|leave|go|be|live)\b/.test(about))return null;
+ var h=hubDelHint(pre), a=hubDelHint(when);
+ if(about){
+  /* inside "about" a day counts only where it closes the ask, and "first" or
+     "last" is part of what the story holds ("about my first job") */
+  var tm=new RegExp('^(.*?)\\s*(?:from|on) ('+HUBD_TIME+')$').exec(about);
+  if(tm){a=hubDelHint(tm[2]); about=tm[1];}
+  h.words=h.words.concat(hubDelHint(about.replace(/\b(?:first|last|latest|newest|oldest)\b/g,'')).words);
+  /* words that hold nothing to look for are not a match for everything */
+  if(!h.words.length&&!a.when&&!h.when&&!h.pick)h.none=true;}
+ if(a.when)h.when=a.when;
+ return mk(kind==='ritual'&&/\bsaved\b/.test(pre)?'saved':kind,h,soft);}
+/* ONE CLEAR YES. Shorter than the list that starts a release: okay, sure, go
+   and ready are things a person says while thinking, and what follows here is
+   a loss. "Delete it" alone is left out because it is CQ's own last words. */
+var HUBD_YES=/^(?:yes|yeah|yep|yup)(?: (?:please|yes|do it|delete it|delete that|delete it please|go ahead|i am sure|i'm sure))?$/;
+var HUBD_NO=/^(?:no|nope|nah|cancel|stop|wait|don't|do not|dont|never mind|nevermind|not|keep it|leave it)\b/;
+var HUBD_VAGUE=/^(?:yes|yeah|yep|yup|ok|okay|sure|fine|maybe|mm+|mhm|hm+|uh huh|uh|um|ah|i guess|i think|i suppose|i don't know|i do not know|probably|alright|all right|right|go|start|begin|ready|i am ready|do it|delete it|delete that|whatever)\b/;
+function hubDelAnswer(t){
+ if(HUBD_YES.test(t))return 'confirm';
+ if(t.split(' ').length>6)return '';
+ return HUBD_NO.test(t)?'decline':HUBD_VAGUE.test(t)?'unclear':'';}
+/* PUT IT BACK, read only while the app is still holding what was deleted */
+var HUBD_BACK=[/^(?:put|bring)\s+(?:it|that|this|my story|the story|that story|my ritual|the ritual|that ritual)\s+back(?:\s+(?:please|in|now|again))?$/,
+ /^(?:put|bring)\s+back\s+(?:it|that|(?:my|the|that)\s+(?:story|ritual))(?:\s+please)?$/,
+ /^(?:undo|undelete|restore)(?:\s+(?:it|that|the delete|(?:my|the|that)\s+(?:story|ritual)))?(?:\s+please)?$/];
+function hubDelBack(t,raw){
+ if(HUBD_WISH.test(String(raw||'').toLowerCase()))return null;
+ return HUBD_BACK.some(function(r){return r.test(t);})?{intent:'putback',arg:/\bstory\b/.test(t)?'story':/\britual\b/.test(t)?'ritual':''}:null;}
+/* which of the ones CQ just named: a place in the list, from 0, or -1 */
+function hubDelNth(t){
+ var m=/^(?:the |number )?(first|second|third|fourth|one|two|three|four|1|2|3|4)(?: one| story| ritual)?(?: please)?$/.exec(t);
+ if(!m)return -1;
+ var k=['first','second','third','fourth'].indexOf(m[1]); if(k>=0)return k;
+ k=['one','two','three','four'].indexOf(m[1]); return k>=0?k:(+m[1])-1;}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{hubDel:hubDel,hubDelHint:hubDelHint,hubDelHas:hubDelHas,hubDelAnswer:hubDelAnswer,hubDelBack:hubDelBack,hubDelNth:hubDelNth});}
 /* ============================================================
    THE THREADS LEDGER, 22 December. The owner, on CQ remembering where a
    person left off: "picking up the thread is good." The hub spec (docs/

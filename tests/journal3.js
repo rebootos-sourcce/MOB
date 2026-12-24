@@ -84,7 +84,7 @@ async function open(browser, W, H, who) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
   for (const [W, H] of SIZES) {
     const T = W + 'x' + H + ': ';
     const p = await open(browser, W, H, 'Sofia');

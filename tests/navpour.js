@@ -179,7 +179,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   /* NP13 (QA round 3, 21 December): the 7 per cent type factor applies evenly. Each of these is its 1440 size at 1440 and that size times --tk at 1920:
      the Ritual place icon, the Body left rail's labels, figures and tiles, the fold chevron, the Compass rail's orbs and marks, the Insight header icons
      and "Back to the compass". And the Field's CQ label is the comp's ink, and the old #popbtn header button is gone. */
-  const TKS=[[3,'.bm-ptnm','fs',12],[3,'.lfold svg','w',18],
+  const TKS=[[3,'.bm-ptnm','fs',12],/* CHANGED 22 December, owner ruling: the fold chevron is gone from the Body, so it has no size to hold */
    [4,'.ins-harm svg','w',16],[5,'.r9-pl svg','w',26]];
   const tkOff=[]; let lastTab=null;
   for(const [tabK,sel,prop,base] of TKS){

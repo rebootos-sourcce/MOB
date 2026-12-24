@@ -37,7 +37,8 @@ const RUNS = REAL || COUNT ? Math.max(1, +(args.find(a => a.startsWith('--runs='
    The engine mirrors the same number and tests/srctalk2.js holds it there. */
 const SERVER_KEEPS = require(path.join(ROOT, 'engine.js')).SRC_TALK_RECENT_MAX;
 /* checks that pass today and are wholly the app's own: a fail here is a regression */
-const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', 'drop_still_known_8_turns_on', 'cq_fact_matches_engine', 'open_compass', 'complaint_heard_as_complaint'];
+const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', 'drop_still_known_8_turns_on', 'cq_fact_matches_engine', 'open_compass', 'complaint_heard_as_complaint',
+  'no_done_without_a_change'];
 
 /* ---- the question grader ---- */
 const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;
@@ -172,8 +173,9 @@ async function say(p, t) {
   const heard = await p.evaluate(t => __mic(t, true), t);
   await p.waitForFunction(n => SRC_CHAT.length > n || S.tab !== TAB.STORY, n, { timeout: 2500 }).catch(() => {});
   await p.waitForTimeout(900); await idle(p);
-  const c = await shown(p), last = c[c.length - 1];
-  return { said: t, heard, reply: last && last.w === 'src' ? last.t : '' };
+  /* a request the hub answered is no turn (SRC_CHAT), so its line is read where the hub keeps it */
+  const c = await shown(p), last = c[c.length - 1], hub = await p.evaluate(t => { const x = typeof HUB !== 'undefined' && HUB.log && HUB.log[HUB.log.length - 1]; return x && x.said === t ? x.line : ''; }, t);
+  return { said: t, heard, reply: hub || (last && last.w === 'src' ? last.t : '') };
 }
 const notes = b => String((b && b.brief) || '') + ' ' + String((b && b.hint) || '');
 const sees = b => String((b && b.brief) || '') + ' ' + ((b && b.recent) || []).slice(-SERVER_KEEPS).map(x => x.text).join(' ') + ' ' + String((b && b.text) || '');

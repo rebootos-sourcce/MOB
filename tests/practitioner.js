@@ -170,7 +170,7 @@ console.log('\n=== round QB: the client\'s analytics, now in What is running, ev
    every other tab already keeps, so this page opens it with its own fold
    control first rather than assuming it arrives open. */
 const rail=await p.evaluate(()=>{
- if(document.body.classList.contains('lshut'))document.getElementById('lfold').click();
+ if(document.body.classList.contains('lshut'))document.getElementById('lopen').click(); /* CHANGED 22 December, owner ruling */
  const lc=document.getElementById('lcol'), rc=document.getElementById('rcol');
  var shown=[].filter.call(document.querySelectorAll('#rpanel>.lsec'),e=>getComputedStyle(e).display!=='none')
   .map(e=>e.getAttribute('data-sec'));
