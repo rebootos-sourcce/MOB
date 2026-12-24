@@ -111,5 +111,5 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await cx.close();
   }
   await browser.close();
-  console.log('\n' + (n - fails.length) + ' of ' + n + ' pass'); if (fails.length) { console.log(fails.map(f => '  ' + f).join('\n')); process.exit(1); }
+  console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed ====='); if (fails.length) { console.log(fails.map(f => '  ' + f).join('\n')); process.exit(1); }
 })().catch(e => { console.error(e); process.exit(1); });
