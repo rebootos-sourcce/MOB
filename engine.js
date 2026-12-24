@@ -52473,7 +52473,7 @@ function lucFeel(text){
    for(var j=i-1;j>=0;j--){
     if(/^(?:i|i'm|im|i've|me|myself)$/.test(ws[j])||(ws[j]==='my'&&j===i-1)){self=true;break;}
     if(/^(?:he|she|they|you|it|who|his|her|their|your|my|he's|she's|they're|you're)$/.test(ws[j])){self=false; other=/^(?:he|she|they|who|his|her|their|he's|she's|they're)$/.test(ws[j])||(ws[j]==='your'&&j<i-1); break;}}
-   out.push({w:w,f:f.f,noun:f.noun,no:no,self:self,other:other});});});
+   out.push({w:w,f:f.f,noun:f.noun,no:no,self:self,other:other||/\b(?:should|could|would|might) (?:have )?(?:been|be|feel|felt)\b/.test(ws.slice(Math.max(0,i-4),i).join(' '))});});});
  return out;}
 var LUC_LEAD=/^(?:(?:wow|no|nope|hey|great|good|ok|okay|yeah|yes|well|um|uh|oh|god|god damn it|goddamn it|damn it|damn|wait|hold on|look|listen|but|and|so|cq|sorry|please|actually)\b[, ]*)+/;
 var LUC_SMALL=/^(?:a|an|the|um|uh|oh|well|like|just|so|and|to|it|it's|is|that|that's|i|i'm|am|was|of|in|on|at|my|me|you|your|you're|for|with|be|been|are|were|do|did|right|now|really|this|them|they|he|she|him|her|his|or|had|have)$/;
@@ -52539,7 +52539,8 @@ function lucPut(line,text){
 function lucHold(line,ctx){
  var rd=lucRead(ctx.last,ctx.prev), have={}, off=[];
  (rd.all||[]).forEach(function(x){if(!rd.off[x.f])have[x.f]=1;});
- /* a feeling put on somebody else, "He sounds proud of you", is not a claim about him */
+ /* a feeling put on somebody else, "He sounds proud of you", or one he might have had,
+    "when you should have been angry", is not a claim about him */
  lucFeel(line).forEach(function(x){if(x.other)return; if((rd.off||{})[x.f]||(rd.feel.length&&!have[x.f]))off.push(x.w);});
  if(off.length)return {n:17,why:'names a feeling he did not: '+off.join(', ')};
  /* and what he took back earlier in this talk stays taken back, unless he says it himself */
