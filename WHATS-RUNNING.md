@@ -16,9 +16,8 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 
 1. The CQ ring speed problem.
 2. A repair so the main test runs to the end.
-3. Talking over CQ: you can interrupt and it stops to listen.
-4. The release loop: a release remembers its story, and CQ asks once, later, how it is now.
-5. A second way to understand: if CQ does not know your words, it offers its best guess and you say yes or no. The server half is done.
+3. The release loop: a release remembers its story, and CQ asks once, later, how it is now.
+4. A second way to understand: if CQ does not know your words, it offers its best guess and you say yes or no. The server half is done.
 
 **Not started, or stopped**
 
@@ -41,7 +40,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 
 **Finished since the last board**
 
-CQ keeps your notes true and separate for each person, takes an exam before every publish, knows what it did, says your scores, opens pages by name, deletes by voice, and keeps a talk when you ask. The new design is on every page on the list, the Body page is redrawn, your ElevenLabs voice is on, and a model writes releases from your story. The live site was read today and carries build a41843d4, which holds all of this. Nobody has pressed through each piece on the live site yet.
+CQ keeps your notes true and separate for each person, takes an exam before every publish, knows what it did, says your scores, opens pages by name, deletes by voice, keeps a talk when you ask, and stops to listen when you talk over it. The new design is on every page on the list, the Body page is redrawn, your ElevenLabs voice is on, and a model writes releases from your story. All of it is published and passed the publish check. Nobody has pressed through each piece on the live site yet.
 
 **Board note, 24 Dec. The CQ design, step by step (`docs/cq-hub/CQ-DESIGN-20261224.md` on the dev branch). Live means the publish run was green; not yet read on the site by eye.**
 
@@ -53,7 +52,8 @@ CQ keeps your notes true and separate for each person, takes an exam before ever
 - Live: step 10, the first part, delete by voice (`6374de7b6`). Ritual by voice and body words are not started.
 - Pushed with this note: step 6, the notes are in three groups, a guess may only be asked about, and a reading you turned down is never sent again. The server half is merged (Reboot-OS #177).
 - Live: step 7, keep the talk when asked (`a41843d41`).
-- Building: talking over CQ (the voice track), the second way to understand (8, server half merged in Reboot-OS #178), close the loop (9).
+- Live: talking over CQ (`7a247df01`), not yet tried by hand on a real phone or Mac.
+- Building: the second way to understand (8, server half merged in Reboot-OS #178), close the loop (9).
 - PROBLEM, not fixed: seven test files are run by no job, so the full test run on main is red by name (`nobar`, `nozero`, `pcmstream`, `pulse-probe`, `pulse-probe-fixture`, `talkowner`, `voicecache`), and `tests/journalmarks.js` stops with an error at a dose of 100. Neither blocks a publish.
 
 **Board note, 22 Dec night. Live by a green publish (`7399cff7f`); not yet read on the site by eye.**

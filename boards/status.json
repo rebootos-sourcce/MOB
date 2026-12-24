@@ -19,7 +19,7 @@
       "Story walk test is behind a newer decision",
       "The rest of the red list from the night run"
     ]},
-    {"name": "CQ, the approved design", "status": "building", "done": 8, "total": 13, "since": "2026-12-24", "now": true, "items": [
+    {"name": "CQ, the approved design", "status": "building", "done": 9, "total": 13, "since": "2026-12-24", "now": true, "items": [
       "CQ notes are true, two people never mix",
       "CQ takes an exam before every publish",
       "CQ knows what it did",
