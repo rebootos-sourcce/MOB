@@ -32053,19 +32053,35 @@ function iqScore(p){
    laws moved through iqApply and every reading re-read it at the example's
    tier four, and only the save after it refused. The four lines are the same
    four, in the same order, and the press calls this. a is the answer's index,
-   v its value. Returns false, and writes nothing, when it is refused. */
+   v its value. Returns false, and writes nothing, when it is refused.
+
+   A CHANGED ANSWER IS A NEW READING, 24 December. The quiz keeps a list of
+   readings and every load derives the answers from it (qzViews), so an answer
+   written here alone was gone on the next open: the quiz said Truth 2, the
+   person answered 9 three times, the law read 9, and after a reload it read 2.
+   Where the quiz has read the law, the answer joins that list (qzAnswered).
+   And a value the boundary would refuse is refused here, by false: 9999 used
+   to be written, and then the whole record would not load. */
 function iqAnswer(p,a,v){
  if(!p||!p.intake)return false;
  if(showRefuse('intake',p))return false;
+ if(v===null||v===''||typeof v==='boolean'||!NUM(+v)||+v<0||+v>10||+v%1!==0)return false;
+ if(!NUM(+a)||+a<0||+a>62||+a%1!==0)return false;
  var li=Math.floor(+a/3);
  if(p.intake.answers[+a]!==+v&&SI[li])lawAnswered(p,SI[li].nm);
  p.intake.answers[+a]=+v;
+ qzAnswered(p,li,+a%3,+v);
  if(!p.intake.startedAt)p.intake.startedAt=new Date().toISOString();
  return true;}
 function iqApply(p){
  if(!p||!p.intake)return {};
  var sc=iqScore(p);
  Object.keys(sc).forEach(function(nm){ p.laws[nm]=sc[nm].score; S.law[nm]=sc[nm].score; });
+ /* a law the quiz read once has one answer and not three, so iqScore says
+    nothing of it. It takes its value from the readings here, as a load does, or
+    the change would show only on the next open. */
+ var qz=qzLaws(p.intake.reads);
+ Object.keys(qz).forEach(function(nm){ if(!sc[nm]){p.laws[nm]=qz[nm]; S.law[nm]=qz[nm];} });
  p.intake.done=Object.keys(sc);
  if(p.intake.done.length===21 && !p.intake.completedAt) p.intake.completedAt=new Date().toISOString();
  return sc;}
@@ -32421,7 +32437,9 @@ function qzCQ(reads){
 /* THE VIEWS THE OLDER READERS USE, rebuilt from the reads and never the other
    way round: reads win. answers[li*3+lens] for the laws, the arch3 and emo3
    bags for the other two, and p.laws derived. Idempotent, and it only writes
-   what a reading says. */
+   what a reading says. The answers are the Intake page's, whose every question
+   asks how often you do the law, so a reversed scene is turned round on the way
+   in: carried raw, a quiz that read Humility 8 filled the page with a 2. */
 function qzViews(p){
  if(!p||!p.intake)return p;
  var latest=qzLatest(p.intake.reads);
@@ -32429,12 +32447,35 @@ function qzViews(p){
  more.arch3={}; more.emo3={};
  Object.keys(latest).forEach(function(k){
   var r=latest[k], it=qzItem(r.item); if(!it)return;
-  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=r.v;
+  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=qzItemById(r.item).rev?10-r.v:r.v;
   else if(it.kind==='A')more.arch3[k]=r.v;
   else more.emo3[k]=r.v;});
  var laws=qzLaws(p.intake.reads);
- Object.keys(laws).forEach(function(nm){ p.laws[nm]=laws[nm]; });
+ /* a law with all three answers is the three together, the figure iqApply
+    holds in the session, so an answer given beside a quiz reading before
+    24 December, which never joined the list, still counts on the load */
+ var sc=iqScore(p);
+ Object.keys(laws).forEach(function(nm){ p.laws[nm]=sc[nm]?sc[nm].score:laws[nm]; });
  return p;}
+/* AN ANSWER GIVEN IN THE APP, ADDED TO THE READINGS (iqAnswer, engine/
+   intake.js), so it wins on every later load. Only for a law the quiz has read:
+   a law with no reading keeps its three answers in the bag, where nothing
+   overwrites them. li is the law's index, t the framing, v how often they do
+   the law; a reversed scene is stored the way the quiz stores it, high for the
+   cost side. round is null because this is no round of the quiz, and that is
+   also how the app's own earlier answer is known: it is retired, the quiz's own
+   readings never are. A list at the boundary's limit drops a retired reading
+   first, or one more press would write a record that will not load. */
+function qzAnswered(p,li,t,v){
+ var it=null, ls=p.intake.reads;
+ QZ_ITEMS.forEach(function(x){var q=qzItem(x.id); if(q.kind==='L'&&q.n===li+1)it=x;});
+ if(!it||!Array.isArray(ls)||!ls.some(function(r){return r&&r.item===it.id&&r.sup!==true;}))return false;
+ ls.forEach(function(r){ if(r.item===it.id&&r.lens===QZ_LENS_LA[t]&&r.round===null&&r.via==='tap')r.sup=true; });
+ while(ls.length>=QZ_READS_MAX){
+  var i=ls.findIndex(function(r){return r.sup===true;});
+  ls.splice(i<0?0:i,1);}
+ ls.push({item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false});
+ return true;}
 /* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
    Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
    reversal applied) leads the next by 1.0 or more; else the K line for the
@@ -52896,13 +52937,17 @@ var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PH
 /* an offer is not made again until the person's own next day AND this long
    after the last one, so five to midnight and five past are one evening */
 var THR_GAP_MS=6*36e5;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms,
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d,k,w,s}], offered:'yyyy-mm-dd'|'', at:ms,
    back, backNo}}}. back is the last release a later day asked about, backNo
    when they said no to that (thrBack).
    offered is the PERSON'S OWN date the last offer was said, at the moment it
    was said. n is when they said not now to that row, d when they said drop
    it; both are dates and not states, because whether a row is quiet is worked
    out (thrQuiet): a row said again after its n or d is a row they raised.
+   k is how it was said and w the role it was about, each one word off a closed
+   list, and s the time stamp of the journal entry it was told in, which is that
+   entry's identity. A release names the same stamp on its receipt, so whether a
+   thread has been released is read off the receipts and never kept here.
    Anything that is not that shape reads as empty rather than trusted. A list
    from before 24 December has no `at` and one `no` for the whole profile, and
    thrState reads both: nothing is rewritten until the next write. */
@@ -52969,7 +53014,23 @@ function thrFromSpot(sp){
   w=w.replace(/^i\s+(?:just\s+|then\s+)?/,'');
   return w?'the part where you '+w:'';}
  return '';}
-/* THE WRITE. items is [{p,a,loss}], newest first as the caller sees them. Rows
+/* HOW IT WAS SAID, a closed list: who and did are srcSpot's, hard, past and
+   shrug are the pluck's (engine/pluck.js). The role is one of the words
+   srcSpot listens for, so a name can never be one. */
+var THR_HOW=['who','did','hard','past','shrug'];
+function thrRole(sp){
+ var w=String(sp&&sp.kind==='who'&&sp.words||'').toLowerCase().trim().split(/\s+/).pop();
+ return SRC_SPOT_WHO.indexOf(w)>=0?w:'';}
+/* what a row may take of k, w and s, and the names of the ones refused. The
+   thread is still kept: one bad field is not a reason to forget where a person
+   was, and the caller is told which. */
+function thrExtra(it,left){
+ var o={};
+ if(it.k!=null&&it.k!==''){if(THR_HOW.indexOf(it.k)>=0)o.k=it.k; else left.push('k');}
+ if(it.w!=null&&it.w!==''){if(SRC_SPOT_WHO.indexOf(it.w)>=0)o.w=it.w; else left.push('w');}
+ if(it.s!=null&&it.s!==''){if(capIso(it.s))o.s=it.s; else left.push('s');}
+ return o;}
+/* THE WRITE. items is [{p,a,loss,k,w,s}], newest first as the caller sees them. Rows
    past three in one turn are dropped, a phrase already in the ledger moves to
    the front with the new angle and the new time, expired rows go, and the
    whole is cut to twelve. o.own false is a worked example: nothing is
@@ -52978,7 +53039,7 @@ function thrRecord(pid,items,o){
  o=o||{};
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone=[];
+ var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone=[], left=[];
  (Array.isArray(items)?items:[]).forEach(function(it){
   if(take.length>=THR_TURN||!it)return;
   var id=typeof it.id==='string'?it.id.replace(/[^a-z0-9]/gi,'').slice(0,24):'';
@@ -53000,6 +53061,10 @@ function thrRecord(pid,items,o){
   seen[k]=1; if(found)gone.push(found);
   var row=Object.assign({},found||{},{p:p,t:now,a:String(it.a||(id&&found&&found.a)||'').slice(0,16),open:it.open!==false,loss:!!it.loss||!!(found&&found.loss)});
   if(id)row.id=id;
+  /* how a story was opened and who it was about are said once, at its start */
+  var ex=thrExtra(it,left);
+  if(!row.k){if(ex.k)row.k=ex.k; if(ex.w)row.w=ex.w;}
+  if(ex.s)row.s=ex.s;
   take.push(row);});
  if(!take.length)return {ok:false,err:'Nothing'};
  /* the only row that goes is the one just rewritten, and a loss flag once set
@@ -53008,7 +53073,7 @@ function thrRecord(pid,items,o){
  s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
  s.rows=take.concat(kept).slice(0,THR_MAX);
  all.by[pid]=s;
- var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length}:w;}
+ var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length,left:left}:w;}
 /* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3). The ledger took a
    phrase from whoever was named in the turn, so a story that went boss, then
    husband, then dad became three threads, and each later offer picked up one
@@ -53103,6 +53168,13 @@ function thrRest(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'n'):{ok:fa
 function thrDecline(pid,now,own,ref,off){return thrMark(pid,ref,now,own,'n',function(s,n){thrSpend(s,n,off);});}
 /* DROP IT, for one row, with no end date. Only the person can pick it up. */
 function thrDrop(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'d'):{ok:false,err:'Nothing'};}
+/* THE STORY A THREAD WAS TOLD IN, written when that story is kept and not
+   before: ids are the rows this talk opened, iso the entry's own stamp. */
+function thrStory(pid,ids,iso,own){
+ if(!Array.isArray(ids)||!ids.length)return {ok:false,err:'Nothing'};
+ if(!capIso(iso))return {ok:false,err:'NotADate'};
+ var n=0,w=thrTouch(pid,{own:own},function(s){s.rows.forEach(function(r){if(r.id&&ids.indexOf(r.id)>=0){r.s=iso; n++;}});});
+ return w.ok?{ok:true,rows:n}:w;}
 /* a yes: the row is said again, so it is the freshest and keeps its angle. It
    spends the day and no more: a person who said yes today may be offered the
    next thread tomorrow. */
@@ -53154,15 +53226,18 @@ function thrForget(pid){
 /* WHAT WERE WE ON. Answered from the ledger, and a person who asks is told
    even a loss thread, because they raised it. Only the newest is named, so
    the answer is a sentence and not a list, and one they said not now to is
-   named only when nothing else is open. */
-function thrWhere(pid,now){
+   named only when nothing else is open. now2 is the phrase the talk is on and
+   has not written yet, held in page memory by the caller: what they are talking
+   about this minute comes before anything from another day. */
+function thrWhere(pid,now,now2){
+ if(now2)return {row:null,line:'We were on '+now2+'. Start there whenever you like.'};
  var n=thrMs(now), rows=thrLive(pid,n), up=rows.filter(function(r){return !thrResting(r,n);});
  if(up.length)rows=up;
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported
