@@ -1,19 +1,53 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-24",
   "modules": [
-    {"name": "Open asks, 22 December", "status": "building", "done": 0, "total": 10, "since": "2026-12-22", "items": [
-      "Body page redesign, a mock only so far",
-      "The four reading buttons",
+    {"name": "CQ ring loads slowly on Mac", "status": "problem", "done": 0, "total": 3, "since": "2026-12-24", "now": true, "items": [
+      "Find why, in Chrome, Safari and Firefox",
+      "Make the ring show up fast",
+      "Check it on a real Mac"
+    ]},
+    {"name": "CQ reply model retires 14 January 2027", "status": "problem", "done": 1, "total": 4, "since": "2026-12-22", "items": [
+      "The server can run a newer model",
+      "Pick the new model",
+      "Test it on real talks",
+      "Switch it on before 14 January"
+    ]},
+    {"name": "Night test run is red", "status": "problem", "done": 0, "total": 5, "since": "2026-12-19", "now": true, "items": [
+      "Main test run stops part way, fix being built",
+      "Tests that no run picks up",
+      "Journal marks test stops with an error",
+      "Story walk test is behind a newer decision",
+      "The rest of the red list from the night run"
+    ]},
+    {"name": "CQ, the approved design", "status": "building", "done": 9, "total": 13, "since": "2026-12-24", "now": true, "items": [
+      "CQ notes are true, two people never mix",
+      "CQ takes an exam before every publish",
+      "CQ knows what it did",
+      "One list of what CQ can do",
+      "CQ says your scores and opens pages by name",
+      "CQ notes are labelled, a guess is never a fact",
+      "Delete by voice",
+      "CQ keeps the talk when asked",
+      "Talking over CQ",
+      "The second way to understand you",
+      "The release loop",
+      "Ritual by voice",
+      "CQ understands body words"
+    ]},
+    {"name": "Open asks, 22 December", "status": "partial", "done": 3, "total": 11, "since": "2026-12-24", "was": 0, "items": [
+      "ElevenLabs voice is live",
+      "A release written by a model",
+      "Body page redesign",
+      "The six reading icons, a sheet to approve",
       "The CQ mark",
       "The five step setup stage",
       "CQ knows the modules and sets up from talk",
       "Ritual push reminders",
-      "ElevenLabs voice switch, owner sets Cloudflare",
-      "A release written by a model",
-      "Old voice model retires 6 Jan 2027",
-      "Old written reply model retires 14 Jan 2027"
+      "New tap only quiz, on for everyone",
+      "Films for the Knowledge base pop-ups",
+      "Nothing left on the old voice by 6 Jan 2027"
     ]},
-    {"name": "Source AI listening and talk", "status": "building", "done": 10, "total": 12, "was": 9, "since": "2026-12-18", "now": true, "items": [
+    {"name": "Source AI listening and talk", "status": "building", "done": 10, "total": 12, "was": 10, "since": "2026-12-18", "items": [
       "Knows when it is ready, and retries",
       "Reads what kind of turn it is",
       "Checks every claim against evidence",
@@ -27,7 +61,7 @@
       "A measured baseline of how it talks",
       "Voice timing, fast and interruptible"
     ]},
-    {"name": "CQ voice, warm and curious", "status": "building", "done": 5, "total": 7, "was": 4, "since": "2026-12-18", "now": true, "items": [
+    {"name": "CQ voice, warm and curious", "status": "partial", "done": 5, "total": 7, "was": 5, "since": "2026-12-18", "items": [
       "Greeting and acknowledgements",
       "Clarifying questions",
       "Server reply rules",
@@ -36,7 +70,7 @@
       "Spoken lines kept off OpenAI",
       "Privacy ruling 262 paused, model replies"
     ]},
-    {"name": "Site integration, the new design", "status": "building", "done": 9, "total": 12, "since": "2026-12-22", "now": true, "was": 3, "items": [
+    {"name": "Site integration, the new design", "status": "live", "done": 12, "total": 12, "since": "2026-12-24", "was": 9, "items": [
       "The shell, 300 / 760 / 300",
       "Privacy pages say what reaches OpenAI",
       "Ritual builder, round 9",
@@ -50,13 +84,14 @@
       "Story and CQ, round 11",
       "Knowledge base video pop-up"
     ]},
-    {"name": "Threads, questions that tease the story out", "status": "building", "done": 0, "total": 4, "since": "2026-12-19", "items": [
+    {"name": "Threads, questions that tease the story out", "status": "partial", "done": 1, "total": 5, "since": "2026-12-24", "was": 0, "items": [
+      "CQ remembers where you left off",
       "The question bank, 116 questions",
       "A thread is pulled from what it hears",
       "Dropped when the person pulls away",
       "Gate, and a live check"
     ]},
-    {"name": "Performance and optimization", "status": "building", "done": 7, "total": 8, "since": "2026-12-22", "was": 0, "items": [
+    {"name": "Performance and optimization", "status": "partial", "done": 7, "total": 8, "since": "2026-12-22", "was": 7, "items": [
       "The live site serves the slim build",
       "Typing stops re-reading the whole story",
       "No cloud on a machine with no graphics chip",
@@ -74,7 +109,27 @@
       "Paywall and pay journey",
       "Safety and privacy"
     ]},
-    {"name": "KPI tracking", "status": "partial", "done": 4, "total": 13, "items": [
+    {"name": "Alpha quality check, 24 December", "status": "building", "done": 0, "total": 18, "since": "2026-12-24", "items": [
+      "Quiz result page shows no builder notes",
+      "Imprints by saboteur fills for everyone",
+      "A release on a phone fits the screen",
+      "Phone quiz and landing, nothing overlapping",
+      "Health wording agrees on every page",
+      "About and FAQ agree on where words go",
+      "Buy page, true counts and no internal notes",
+      "Summary sentences read whole",
+      "A new person sees where to write",
+      "Escape asks before ending a release",
+      "Two tabs open never lose a saved story",
+      "A first story reaches Imprints",
+      "Release picks survive a reload",
+      "Ritual challenge cards open or say why not",
+      "Results card counts lines one way",
+      "A Quick release survives reload and Back",
+      "Rest screen offers Skip and shows the results",
+      "Results lead with what moved"
+    ]},
+    {"name": "KPI tracking", "status": "partial", "done": 4, "total": 13, "since": "2026-12-13", "items": [
       "Plan reviewed against the code",
       "Old figures corrected",
       "Plan and scoring rubric",
@@ -89,7 +144,7 @@
       "KPI dashboard",
       "A first baseline"
     ]},
-    {"name": "Avatar", "status": "partial", "done": 5, "total": 7, "items": [
+    {"name": "Avatar", "status": "partial", "done": 5, "total": 7, "since": "2026-12-19", "items": [
       "Built to the avatar spec",
       "A page you build, not a readout",
       "Released on the left, become on the right",
@@ -98,7 +153,7 @@
       "Seat buttons at full tap size",
       "The new avatar design built"
     ]},
-    {"name": "Achievements", "status": "partial", "done": 8, "total": 11, "items": [
+    {"name": "Achievements", "status": "partial", "done": 8, "total": 11, "since": "2026-12-13", "items": [
       "An Achievements door under Embody",
       "The Achievements page, rings by seat",
       "Press an icon for its meaning",
@@ -162,28 +217,29 @@
       "Export of their own record stays open",
       "A path from the alpha to the beta"
     ]},
-    {"name": "Security and IP review", "status": "held", "done": 0, "total": 6, "items": [
+    {"name": "Security and IP review", "status": "held", "done": 0, "total": 7, "items": [
       "Re-read the 27 September pass on today's build",
       "A hidden mark per tester, to trace a leak",
       "Builds go only to named testers, signed in",
       "Alpha terms, no copying or sharing",
       "Repos, keys and the build pipeline checked",
-      "Which engine judgements move to the server"
+      "Which engine judgements move to the server",
+      "Code and servers locked down, asked 24 December"
     ]},
-    {"name": "Lightings down to Snow and Dark", "status": "building", "done": 3, "total": 4, "since": "2026-12-22", "was": 0, "items": [
+    {"name": "Lightings down to Snow and Dark", "status": "partial", "done": 3, "total": 4, "since": "2026-12-22", "was": 3, "items": [
       "Old lightings cut",
       "Snow is the default",
       "Saved choices land on Snow",
       "Dark twin of Snow"
     ]},
-    {"name": "Ritual Builder, the new path", "status": "repo"},
-    {"name": "Talk test panel in the app", "status": "live", "done": 3, "total": 3, "was": 0, "since": "2026-12-18", "items": [
+    {"name": "Ritual Builder, the new path", "status": "held"},
+    {"name": "Talk test panel in the app", "status": "live", "done": 3, "total": 3, "was": 3, "since": "2026-12-18", "items": [
       "Plain model button, no rules",
       "Rules only button",
       "Full route button, with the real voice"
     ]},
     {"name": "Imprints show the sentence, not just the pill", "status": "live", "done": 1, "total": 1},
-    {"name": "CQX, Source AI at full quality", "status": "live", "done": 8, "total": 8, "was": 7, "since": "2026-12-18", "items": [
+    {"name": "CQX, Source AI at full quality", "status": "live", "done": 8, "total": 8, "was": 8, "since": "2026-12-18", "items": [
       "Intention wired into PULL and EX",
       "SeekQ display rename and a gloss entry",
       "The read only trace proposal adapter",

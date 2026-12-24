@@ -1,5 +1,50 @@
 # What's running
 
+## What remains, 24 December, for the 4 January alpha
+
+This is the newest note. Where an older note below disagrees, this one wins.
+
+The alpha is the first version real testers use. It opens Monday 4 January 2027. CQ is the voice you talk to in the app. "Live" means it is published on atuned.world.
+
+**Problems, first because they can hurt the alpha**
+
+1. **CQ's writer switches off on 14 January.** The company that makes the small AI model CQ uses to write its replies (OpenAI, gpt-4o-mini) is due to shut it down ten days into the alpha. The live server still uses it today. The server can already run a newer one. Nobody has picked, tested or switched it on.
+2. **The CQ ring loads slowly on Mac,** in Chrome, Safari and Firefox. A tester thought it was broken. Reported 24 December, being looked into. Not fixed.
+3. **The big night test is red.** Every night a robot runs all our checks. The last six runs we looked at all failed. Publishing still works, because a shorter check guards it, but the short check can miss things.
+4. **Quick Release can refuse to start on a big run.** With four or more places at a hundred lines each, it can run out of different sentences and say it could not start. It began on 22 December, when body places left the lines (`29e7d4861`). Six places at a hundred fall about 590 lines short, so it needs more written lines or an agreed way to say one line at two places. Not fixed.
+5. **Two readings are missing on the Field on a phone.** The CQ and Flow rows are hidden there, so a tap or a hold on them does nothing. Found by the main test, not fixed.
+6. **The main test now runs to its end, and it is red:** 2,574 checks passed and 76 failed on 24 December. We traced none of the 76 to work done since 22 December. Six are sections whose page never opened because the machine was busy, so those are unmeasured. Most still test the old Field: its glass tool bar, its three views and its folding left column, which the approved Field no longer draws. Each one needs a yes or no: retire the check, or bring the control back. A full run prints each by file and line (`node tests/functional.js`).
+7. **CQ's own voice still has the crash fixed in the release voice.** On a copy of the app opened off a computer's disk, cutting a spoken reply short can close the page. The live site is not expected to do it. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path), which another builder holds.
+
+**Building now**
+
+1. The CQ ring speed problem.
+2. The release loop: a release remembers its story, and CQ asks once, later, how it is now.
+3. A second way to understand: if CQ does not know your words, it offers its best guess and you say yes or no. The server half is done.
+
+**Not started, or stopped**
+
+1. The rest of the red checks from the night test.
+2. The new quiz where you only tap. Its first parts are published but hidden, so testers still get the old quiz.
+3. The five step setup for a new person.
+4. Building a ritual by voice, and CQ understanding body words.
+5. The six reading icons and the CQ mark. The design thread has the brief; no sheet yet.
+6. Ritual reminders sent to a phone.
+7. Counting how people use the app (KPI tracking). Nothing finished there since 13 December.
+8. The alpha end date, 4 April, built into the app. Needed before April, not before 4 January.
+9. Can wait: the dark look, the bank of deeper questions, the last Avatar, Achievements, Compass and Body map items.
+
+**Waiting on you, one thing each**
+
+1. **CQ's new writer:** say yes to a test of the newer model on real talks. It spends a little on your OpenAI account.
+2. **Paying:** make one real 50 cent payment at atuned.world/atuned#paytest while signed in. We have no record that a real card has worked yet.
+3. **Locking down the code and servers:** do the account steps the design thread gave you. Only you can sign in to do them.
+4. **Knowledge base films:** send the first film. The pop-ups are live and say "TBD" until then.
+
+**Finished since the last board**
+
+CQ keeps your notes true and separate for each person, takes an exam before every publish, knows what it did, says your scores, opens pages by name, deletes by voice, keeps a talk when you ask, and stops to listen when you talk over it. The new design is on every page on the list, the Body page is redrawn, your ElevenLabs voice is on, and a model writes releases from your story. All of it is published and passed the publish check. Nobody has pressed through each piece on the live site yet.
+
 **Board note, 24 Dec. The CQ design, step by step (`docs/cq-hub/CQ-DESIGN-20261224.md` on the dev branch). Live means the publish run was green; not yet read on the site by eye.**
 
 - Live: step 1, the notes are true and two people on one browser never mix (`d90480ff9`).
@@ -9,8 +54,9 @@
 - Published with step 5: CQ says CQ, DQ, lowest laws, archetypes and points, and opens every page by name (`edf403ecc`).
 - Live: step 10, the first part, delete by voice (`6374de7b6`). Ritual by voice and body words are not started.
 - Pushed with this note: step 6, the notes are in three groups, a guess may only be asked about, and a reading you turned down is never sent again. The server half is merged (Reboot-OS #177).
-- Building: talking over CQ (the voice track).
-- Not started: keep the talk (7), the second way to understand (8), close the loop (9).
+- Live: step 7, keep the talk when asked (`a41843d41`).
+- Live: talking over CQ (`7a247df01`), not yet tried by hand on a real phone or Mac.
+- Building: the second way to understand (8, server half merged in Reboot-OS #178), close the loop (9).
 - PROBLEM, not fixed: seven test files are run by no job, so the full test run on main is red by name (`nobar`, `nozero`, `pcmstream`, `pulse-probe`, `pulse-probe-fixture`, `talkowner`, `voicecache`), and `tests/journalmarks.js` stops with an error at a dose of 100. Neither blocks a publish.
 
 **Board note, 22 Dec night. Live by a green publish (`7399cff7f`); not yet read on the site by eye.**
