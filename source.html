@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5458 d2bc0a1ef 2026-12-24 17:03"><head><meta charset="utf-8">
+<html lang="en" data-build="v5475 38d3178a6 2026-12-24 17:53"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -52124,14 +52124,15 @@ function srcPlaceTell(text,turns,asked){
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
  var ims=parseStory(t).imprints.filter(function(im){return !im.inferred&&im.fetter&&SRC_SEAT_NOUN[im.band];});
  if(!ims.length)return null;
- var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[];
+ var top=ims.slice().sort(function(a,b){return b.amt-a.amt;})[0], names=[], ids=[];
  ims.forEach(function(im){var n=String(im.name).replace(/ *\(.*\)$/,'');
-  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0)names.push(n);});
+  if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
  var w=SRC_SEAT_NOUN[top.band];
  var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
  var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
  SRC_TOLD_LINES[line]=1;
- return {seat:B2K[top.band], w:w, line:line};}
+ /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
+ return {seat:B2K[top.band], w:w, line:line, ids:ids};}
 /* a plain yes agrees; anything else, a no, a maybe, a yes with a but, drops it */
 function srcPlaceAgreed(answer){
  var t=String(answer||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();
@@ -68132,7 +68133,7 @@ cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
 cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY},{name:'keep',kind:'job',words:hubAskKeep}]});
 cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',also:true,words:HUB_ARCH}]});
 cqPlug({id:'progress',asks:[{name:'points',kind:'read',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',also:true,words:HUB_DID}]});
-/* ctx is {staged, story, helped, counting, deleting, gone, running}, all booleans. Returns null for anything that is not a request on
+/* ctx is {staged, story, helped, counting, deleting, gone, running, offered}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
    here first; an ask is whatever card fits (engine/cqplug.js). */
@@ -68151,6 +68152,8 @@ function hubIntent(text,ctx){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  if(ctx.staged){
+  /* "Release it?" is answered in its own words too */
+  if(ctx.offered&&/^(?:yes )?(?:release it|let it go)$/.test(t))return {intent:'confirm',arg:''};
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  return cqMatch(t,text,ctx);}
@@ -68341,7 +68344,9 @@ var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PH
 /* an offer is not made again until the person's own next day AND this long
    after the last one, so five to midnight and five past are one evening */
 var THR_GAP_MS=6*36e5;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms}}}.
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms,
+   back, backNo}}}. back is the last release a later day asked about, backNo
+   when they said no to that (thrBack).
    offered is the PERSON'S OWN date the last offer was said, at the moment it
    was said. n is when they said not now to that row, d when they said drop
    it; both are dates and not states, because whether a row is quiet is worked
@@ -68556,6 +68561,26 @@ function thrAccept(pid,ref,now,own,off){
   if(r){r.t=n; r.open=true; delete r.n; delete r.d;}
   thrSpend(s,n,off);
   s.rows.sort(function(a,b){return b.t-a.t;});});}
+/* A FINISHED RELEASE CLOSES ITS THREAD, 24 December (CQ design S3). Not the
+   seven days a not now buys (thrRest): the thing was let go, so it is not
+   offered and is never the answer to "what were we on", even when nothing else
+   is open. Talking about it again opens it (thrRecord). */
+function thrClose(pid,ref,now,own){
+ var hit=false; if(!ref)return {ok:false,err:'Nothing'};
+ var w=thrTouch(pid,{own:own},function(s){var r=thrFind(s,ref); if(r){r.open=false; hit=true;}});
+ return w.ok?{ok:true,row:hit}:w;}
+/* THE LATER DAY'S QUESTION, 24 December (CQ design S4): "Last time you released
+   X. How is it now?" May it be asked of this receipt. Once per receipt, never
+   on the day of the release (o.day and o.today are the person's own dates), not
+   past the thirty days a thread lives, not within a week of a no to it, and it
+   spends the day's one offer, so no thread is offered beside it. Asking is
+   free; thrBacked spends it when the line was heard, and no is a no to it. */
+function thrBack(pid,rc,now,o){
+ o=o||{};
+ if(!pid||!rc||!rc.id||rc.pid!==pid||rc.undone||rc.halted||o.said||!o.day||!o.today||o.day>=o.today)return false;
+ var n=thrMs(now), s=thrState(thrReadAll(),pid);
+ return n-Date.parse(rc.t)<=THR_DAYS*864e5&&s.back!==rc.id&&!thrSpent(s,n,o.off)&&!(s.backNo&&n-s.backNo<THR_NO_DAYS*864e5);}
+function thrBacked(pid,id,now,own,off,no){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.back=id; if(no)s.backNo=n; thrSpend(s,n,off);});}
 /* A YES, A NO AND A DROP IT TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
 var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
@@ -68585,9 +68610,259 @@ function thrWhere(pid,now){
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 
 try{window.__at&&window.__at('engine/threads.js');}catch(e){}
+/* ============================================================
+   THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
+   ocean of questions. So the threads is really about plucking on something
+   that it hears in someone's register, negative register, and going, 'Hey,
+   well, what is that? Let's follow this.' In an inquisitive way." And, 19
+   December: "We don't hammer a person with threads."
+
+   Reads one turn and answers with at most one phrase out of it, letter for
+   letter, and the one question asked about it. Rules, no score. Three kinds,
+   in this order:
+
+     hard   what a person says against themselves or as fixed fact:
+            "nothing I do counts", "I always mess it up", "nobody listens to
+            me", "that's just how I am"
+     past   what they said and stepped past: "his usual thing", "same as
+            always", "you know how it is", "it is what it is"
+     shrug  a shrug beside a person: "whatever", "it's fine", "I'm just tired"
+
+   PRECISION BEFORE RECALL. A wrong pluck asks a person about something they
+   did not mean, in their own voice; a missed one costs nothing, because the
+   turn goes to the reply model exactly as before. So every pattern is closed:
+   what follows the phrase must be on a short list (PLUCK_AFTER) or the phrase
+   is left alone, and "nobody cares if", "I never say no to" and "I'm used to
+   it being quiet" are not read. What this cannot see: a hard line in words no
+   list here holds, sarcasm, and whose voice a line is in when the turn does
+   not say.
+
+   NOTHING IS KEPT WHEN IT IS ASKED. pluckStep hands back kept only on the
+   turn that answers, and the page gives that to thrRecord. The state is page
+   memory, made here and held by the caller. Pure. No browser.
+   tests/pluck.js holds all of it on tests/fixtures/pluckexam.json.
+   ============================================================ */
+var PLUCK_EVERY=4, PLUCK_FROM=3, PLUCK_FOLLOW=3, PLUCK_WORDS=9;
+/* what may stand straight after a phrase: the end, a mark, or one of these */
+var PLUCK_AFTER=/^(?:\s*$|\s*[.,;:!\u2014\u2026]|\s+(?:and|but|so|because|cause|cos|then|like|when|or|anyway|again|lately|now|these days|at all|in that|in this|in there|in the|at work|at home|here|there|with (?:him|her|them)|honestly|really|you know|i|i'm|he|he's|she|she's|they|they're|we|it's|my|whatever|though|even|either|too|today|tonight|right)\b)/;
+var PLUCK_SELF="(?:useless|worthless|pathetic|stupid|an idiot|a failure|a mess|a joke|a fraud|the problem|unlovable|a disappointment|a let ?down|not enough|not (?:good|smart|clever|strong|pretty) enough(?: for (?:(?:that|this) [a-z]+|that|this|him|her|them|it|anyone|people))?)";
+var PLUCK_WHO='(?:him|her|them|me|you|anyone|people|my [a-z]+)';
+/* [pattern, form, open]. open lets the phrase run on to the end of its clause,
+   up to PLUCK_WORDS words, for the few that need what comes after them */
+var PLUCK_HARD=[
+ [/\bnothing i(?:'ve)? (?:ever )?(?:do|did|done|say|said|try|make) (?:ever )?(?:counts?|matters?|works?|helps?|sticks?|(?:is|was)(?: ever)? (?:good )?enough|goes right|gets noticed|makes a difference|changes anything)\b/,'since'],
+ [/\bnothing (?:good )?ever (?:works out|goes right|goes my way|happens)(?: (?:for|to) me)?\b/,'last'],
+ [/\b(?:things like that|good things|nice things|things) (?:never work out for|never happen to|don't happen to|don't work out for) (?:people like )?me\b/,'last'],
+ [new RegExp("\\b(?:it's|it is) never (?:good )?enough(?: for "+PLUCK_WHO+")?\\b"),'since'],
+ [new RegExp("\\bi'm (?:just |so |such )?(?:just )?"+PLUCK_SELF+"\\b"),'said'],
+ [/\bi'm (?:such )?a (?:terrible|bad|awful|rubbish|useless|lousy) (?:person|mother|mum|mom|father|dad|parent|wife|husband|partner|friend|son|daughter|sister|brother)\b/,'said'],
+ [/\bi'm the kind of person who (?:ruins|breaks|messes up|spoils|wrecks) (?:it|things|everything)\b/,'said'],
+ [/\beverything i (?:touch|do) (?:goes wrong|falls apart|breaks|turns to (?:shit|crap|dust))\b/,'last'],
+ [/\bnothing(?:'s| is) ever going to change\b/,'said'],
+ [/\bif i don't do it (?:nobody|no one) will\b/,'last'],
+ [/\b(?:people|men|women|everyone) always (?:leaves?|goes?|let me down|lets me down)\b/,'last'],
+ [/\bi'm (?:just )?too much(?: for (?:him|her|them|people|everyone|anyone))?\b/,'said'],
+ [/\bi (?:don't|do not) (?:matter|count)(?: to (?:him|her|them|anyone|my [a-z]+))?\b/,'said'],
+ [/\bi (?:can't|cannot|can never|never) (?:ever )?(?:do|get) (?:anything|a thing|one thing) right\b/,'said'],
+ [/\bi (?:always )?get it wrong(?: every (?:single )?time)?\b/,'last',0,/^i get it wrong$/],
+ [/\b(?:it's|it is|it was|that's) all my fault\b/,'fault'],
+ [/\bit's always (?:me|my fault)\b/,'last',1],
+ [/\bi'm always the one (?:who|that)\b/,'last',1],
+ [/\bi always end up (?:alone|on my own|by myself|last)\b/,'last'],
+ [/\bi always end up [a-z]+ing\b/,'last',1],
+ [/\bi (?:just )?always (?:(?:mess|screw|fuck) (?:it |things |everything |this )?up|ruin (?:it|things|everything)|say the wrong thing|pick the wrong (?:one|person|people|man|men|guy|guys)|come last|let (?:people|everyone|him|her|them) down|give in|back down|freeze(?: up)?|choke|blow it|fail|lose|push people away|get left (?:out|behind)|feel (?:left out|invisible|stupid|small))\b/,'last'],
+ [/\bi (?:just )?never (?:finish (?:anything|things|stuff)|say anything|speak up|stick (?:at|to|with) anything|get (?:a say|a turn|asked|picked|chosen|what i want)|win|fit in(?: anywhere)?|belong anywhere|measure up|do enough|come first|put myself first|stand up for myself|ask for (?:help|anything)|know what to say|learn)\b/,'last'],
+ [/\b(?:nobody|no one|no-one) (?:(?:ever|even|really|actually) )*(?:listens to me|listens|cares|cares about me|cares what i (?:think|want|say)|asks me(?: (?:what|how) i [a-z]+)?|notices me|notices|sees me|helps me|helps|believes me|likes me|gets me|understands me|understands|calls me|takes me seriously|respects me|has my back)\b/,'who'],
+ [/\b(?:that's|that is|it's) just (?:how|who|the way) i(?:'m| am)\b/,'am'],
+ [/\bi've always been (?:like (?:this|that)|this way|that way|the (?:quiet|difficult|weird|odd|stupid|lazy|fat|bad) one)\b/,'am'],
+ [/\bi'm just (?:like that|built that way|made that way)\b/,'am']];
+var PLUCK_PAST=[
+ [/\b(?:his|her|their) usual (?:thing|self|act|routine|stuff|nonsense|crap|trick|tricks|game|performance|bit|way)\b/,'thing'],
+ [/\b(?:that|the) thing (?:that )?(?:he|she|they) (?:always )?(?:does|do)\b/,'thing'],
+ [/\b(?:the )?same (?:as (?:always|ever|usual)|old (?:story|thing|stuff|crap|nonsense)|(?:thing|story|fight|argument) every time)\b/,'same'],
+ [/\byou know what (?:he|she)'s like\b/,'know'],
+ [/\byou know how (?:it is|it goes|it gets|(?:he|she) (?:is|gets)|they (?:are|get))\b/,'know'],
+ [/\bit is what it is\b/,'is'],
+ [/\bthe usual\b/,'same'],
+ [/\bi'm used to it(?: by now)?\b/,'usedto']];
+var PLUCK_SHRUG=[
+ [/\bwhatever\b/,'there'],
+ [/\b(?:it's|it was|i'm) fine\b/,'fine'],
+ [/\bi'm (?:just|only) tired\b/,'tired'],
+ [/\b(?:no|not a) big deal\b/,'like'],
+ [/\bit (?:doesn't|didn't) (?:really )?matter\b/,'like'],
+ [/\bit(?:'s| was) nothing\b/,'like']];
+
+/* someone else, by a word that stands for one or by who they are to them */
+var PLUCK_PERSON=/\b(?:he|she|they|him|her|his|them|their|everyone|everybody|mum|mom|dad|my (?:boss|manager|husband|wife|partner|boyfriend|girlfriend|ex|brother|sister|son|daughter|friend|mate|mother|father|parents|family|kids|uncle|aunt|nan|gran))\b/;
+/* good news, and a nice thing said fondly: neither is plucked */
+var PLUCK_GOOD=/\b(?:got the job|got in|passed|promoted|engaged|pregnant|we won|i won|good news|best (?:day|night|thing)|so happy|really happy|over the moon|went (?:really |so )?well|proud of (?:me|myself)|i did it|finally did|can't stop smiling|so excited|thrilled)\b/;
+var PLUCK_FOND=/\b(?:love|loved|lovely|great|happy|laugh|laughed|laughing|funny|hug|hugged|fun|sweet|kind|proud|beautiful|enjoyed?|perfect|brilliant|amazing|delicious|cosy|cute)\b/;
+/* a turn that carries this much is answered by the reply model or the door,
+   and never by a rule with a question in it */
+var PLUCK_HEAVY=/\b(?:died|dying|dead|passed away|death|miscarriage|miscarried|cancer|raped?|assault(?:ed)?|abused?|hit me|hits me|beat me|miss me|better off|without me|if i (?:was|were|wasn't|weren't|died|disappeared)|disappear|no point|the point of|end it|wake up|a burden|hurt myself|can't go on|give up on life|be here anymore|be alive)\b/;
+/* a feeling named straight out is worth more than the shrug beside it */
+var PLUCK_FELT=/\bi(?:'m| am| was| feel| felt) (?:just |so |really |still |very |a bit |kind of |pretty )*(?:angry|furious|mad|sad|anxious|scared|afraid|terrified|worried|ashamed|guilty|lonely|hurt|jealous|embarrassed|humiliated|devastated|heartbroken|upset|disgusted|frustrated)\b/;
+var PLUCK_WORK=/\b(?:ran|run|gym|swim|swam|cycled|marathon|workout|flight|jet ?lag|night shift|new ?born|didn't sleep|slept)\b/;
+var PLUCK_VERBS='(?:said|says|say|told me|tells me|telling me|thinks|thought|reckons|goes|was like|is like|keeps saying|kept saying|used to say|shouted|yelled)';
+
+function pluckLow(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").toLowerCase();}
+/* WHY A TURN IS LEFT ALONE, by name, or '' when it may be read. Every one of
+   these is a turn that is about the talk, or already has an answer. */
+function pluckHold(text,ctx){
+ ctx=ctx||{}; var t=pluckLow(text).replace(/\s+/g,' ').trim(), u=t.replace(/^(?:(?:ok|okay|so|well|um|uh|and|but|hey|right|oh|yeah)[, ]+)+/,'');
+ if(!t)return 'empty';
+ if(ctx.safe||srcSafe(text)||PLUCK_HEAVY.test(t))return 'safe';
+ if(ctx.mis)return 'misheard';
+ if(pluckNo(text))return 'no';
+ if(/\?/.test(t)||/^(?:what|how|why|who|where|when) (?:do|does|did|are|is|am|can|should|would|will|about|was|were)\b/.test(u)||
+    /^(?:can|could|do|did|are|will|would|should) (?:you|we|i)\b/.test(u))return 'question';
+ if(/\b(?:help me|i (?:want|need) you|i need (?:a|an|some|to ask)|ask me|give me|show me|talk to me|let's|can you|could you)\b/.test(t)||/^(?:tell|open|play|run|stop|start|save|delete|go|take|read)\b/.test(u))return 'asks';
+ if(/^(?:no|nope|nah)(?:[,.!]| (?:i|that|it|not|you)\b)/.test(u)||/^(?:wait|actually|not )/.test(u)||/\bi (?:didn't|never|did not) (?:say|mean)\b(?! (?:anything|a word|a thing|much|nothing|to)\b)/.test(t)||
+    /\bi (?:said|meant)\b[^.]*\bnot\b/.test(t)||/not what i (?:said|meant)|that's not (?:it|right|true|what)\b/.test(t))return 'correction';
+ /* you, said to SeaQ. "you know" and "you guys" are not */
+ if(/\b(?:you're|you are|you always|you never|you keep|you don't|you didn't|you just|you said|you asked|you got|you lost|you should|thank you|thanks|god damn it|shut up|this app|never mind)\b/.test(t))return 'complaint';
+ if(PLUCK_GOOD.test(t))return 'good';
+ if(srcAct(text))return 'talk';
+ try{if(hubIntent(text,{}))return 'command';}catch(e){}
+ return '';}
+/* "not now" and its kind, said about being asked, whatever else is going on */
+function pluckNo(text){
+ var t=pluckLow(text).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ return /\b(?:(?:don't|do not|rather not|not going to) (?:want to |wanna )?(?:talk about|get into|go into|go there|discuss)|not now|not today|not right now|leave (?:it|that)(?: alone)?$|drop it|let it go$|skip (?:it|that)|stop asking|no more questions|too many questions|next question|move on$)\b/.test(t)
+  ||/^(?:no|nope|nah|no thanks|no thank you|pass|later|not really)$/.test(t);}
+/* the clause the phrase sits in, back to the last full stop */
+function pluckBefore(low,at){var b=low.slice(0,at), i=Math.max(b.lastIndexOf('.'),b.lastIndexOf('!'),b.lastIndexOf(';'),b.lastIndexOf('\n')); return b.slice(i+1);}
+/* whose line it is, and whether it is taken back in the same breath */
+function pluckTheirs(low,at,end){
+ var b=pluckBefore(low,at), m, re=new RegExp("([a-z']+)(?: (?:just|always|then|never))? "+PLUCK_VERBS+'\\b','g'), last=null;
+ while((m=re.exec(b)))last=m;
+ if(last&&last[1]!=='i'&&last[1]!=='and'){
+  /* "she went quiet and I thought" is caught by last being the I; after
+     somebody else's saying, only a fresh I starts the person's own clause */
+  if(!/\b(?:and|but|so) (?:then )?i\b/.test(b.slice(last.index+last[0].length)))return false;}
+ if(/\b(?:(?:was|been|got|were) told|used to|no longer|stopped|don't think|don't believe|not that|not like|doesn't mean|isn't true|as if|unless|what if)\b/.test(b))return false;
+ if(/\b(?:if|not|isn't|wasn't)\s*(?:that )?$/.test(b))return false;
+ if(/\b(?:not any ?more|don't think that now|just kidding|joking|haha|lol)\b/.test(low.slice(end)))return false;
+ if(/\b(?:song|lyrics?|novel|character|movie|film)\b/.test(low))return false;
+ return true;}
+/* every place a list matches, each as {at,end,form,kind}, or nothing */
+function pluckHits(low,list,kind){
+ var out=[];
+ list.forEach(function(r){
+  var re=new RegExp(r[0].source,'g'), m;
+  while((m=re.exec(low))){
+   var at=m.index, end=at+m[0].length;
+   if(r[3]&&r[3].test(m[0]))continue;
+   if(r[2]){   /* on to the end of the clause: a mark, a joining word, or a new subject */
+    var rest=low.slice(end), stop=rest.search(/[.,;:!?\u2014\u2026]|\s(?:and|but|so|because|cause|cos|when|while|then|like|he|she|they|we|i|i'm|it's)\b/);
+    var tail=(stop<0?rest:rest.slice(0,stop)).replace(/\s+$/,''); end+=tail.length;}
+   else if(!PLUCK_AFTER.test(low.slice(end))||r[1]==='said'&&/^\s+in the\b/.test(low.slice(end)))continue;
+   var q=low.slice(at,end);
+   if(q.split(/\s+/).length>PLUCK_WORDS||q.length>THR_PHRASE)continue;
+   out.push({at:at,end:end,form:r[1],kind:kind});}});
+ /* the later one, and of two that start together the longer */
+ return out.sort(function(a,b){return b.at-a.at||b.end-a.end;});}
+/* THE PICK, with no rate in it: {quote,kind,form} or null. ctx is {safe, mis,
+   cq}, cq SeaQ's last line. */
+function pluckFind(text,ctx){
+ ctx=ctx||{}; var raw=String(text==null?'':text);
+ if(pluckHold(raw,ctx))return null;
+ var low=pluckLow(raw), fond=PLUCK_FOND.test(low), who=PLUCK_PERSON.test(low);
+ var pick=pluckHits(low,PLUCK_HARD,'hard').filter(function(h){return pluckTheirs(low,h.at,h.end);})[0];
+ if(!pick&&!fond)pick=pluckHits(low,PLUCK_PAST,'past').filter(function(h){
+  if(!pluckTheirs(low,h.at,h.end))return false;
+  /* the usual, as a thing that happened and not a coffee */
+  return low.slice(h.at,h.end)!=='the usual'||/(?:[.,;:!]|\b(?:was|it's|just|did))\s*$/.test(low.slice(0,h.at));})[0];
+ if(!pick&&!fond&&who&&!PLUCK_FELT.test(low))pick=pluckHits(low,PLUCK_SHRUG,'shrug').filter(function(h){
+  var q=low.slice(h.at,h.end), aft=low.slice(h.end), bef=low.slice(0,h.at);
+  if(!pluckTheirs(low,h.at,h.end))return false;
+  /* a shrug closes its sentence. "whatever happens" and "it's fine now" do not */
+  if(!/^\s*(?:$|[.,;!\u2026])/.test(aft))return false;
+  if(q==='whatever'&&!/(?:^|[.,;!\u2026]|\b(?:but|and|so|like))\s*$/.test(bef))return false;
+  if(q==="i'm fine"&&/\bhow (?:are|have) you\b|\bare you (?:ok|okay|alright)\b/i.test(String(ctx.cq||'')))return false;
+  return !(/tired$/.test(q)&&PLUCK_WORK.test(low));})[0];
+ if(!pick)return null;
+ var quote=raw.slice(pick.at,pick.end);
+ /* word for word, or not at all, and never a number or an address */
+ if(!quote||raw.indexOf(quote)<0||/\d{3,}|@/.test(quote))return null;
+ return {quote:quote,kind:pick.kind,form:pick.form,sure:pick.kind!=='shrug'};}
+
+/* THE QUESTION. Their words, turned round to them, then one short question in
+   plain talk: what happened, how it goes, how long. No because, no name for a
+   feeling, no verdict. The lines that would sound like agreeing if SeaQ said
+   them flat ("you're not good enough") open on "You said". */
+var PLUCK_ASK={
+ since:['{q}. When did that start?'],
+ last:['You said {l}. What happened the last time?','You said {l}. When did that start?'],
+ who:['{q}. Who comes to mind first?','{q}. When did that start?'],
+ said:['You said {l}. When did you first think that?'],
+ fault:['You said {l}. What happened just before that?'],
+ am:['{q}. Has it always been that way?'],
+ thing:['{q}. What is that?','{q}. What does that look like?'],
+ same:['{q}. How does it go?'],
+ know:['{k}. How is that for you?'],
+ is:['It is what it is. What is it, for you?'],
+ usedto:['You said {l}. How long has it been like that?'],
+ there:['Whatever. What happened there?'],
+ fine:['Fine. Fine how?'],
+ tired:['Just tired. Tired how?'],
+ like:['{q}. What was it like?']};
+var PLUCK_TURN={"i'm":'you\u2019re',"i've":'you\u2019ve',i:'you',me:'you',my:'your',myself:'yourself',am:'are'};
+function pluckTurned(q){
+ return String(q).replace(/[\u2018\u2019]/g,"'").split(/\s+/).map(function(w){var k=w.toLowerCase(); return PLUCK_TURN[k]||(k==='i'?'you':w);}).join(' ').replace(/'/g,'\u2019');}
+function pluckLine(pk,n){
+ if(!pk)return '';
+ var f=PLUCK_ASK[pk.form]; if(!f)return '';
+ var l=pluckTurned(pk.quote), up=function(s){return s.charAt(0).toUpperCase()+s.slice(1);};
+ l=l.charAt(0).toLowerCase()+l.slice(1);
+ return f[(n||0)%f.length].replace('{q}',up(l)).replace('{l}',l).replace('{k}',up(l.replace(/^you know /,'')));}
+
+/* ONE TURN OF A TALK. state is what the last call handed back, or null for a
+   new talk. ctx is {safe, mis, cq, quiet, follow}: quiet when the person has
+   asked not to be asked, or SeaQ has just asked twice; follow when a thread
+   offered at the hello was taken up. Answers {state, pluck, kept, end}: pluck
+   with its line when this turn is plucked, kept the phrase when this turn
+   answered the last one, end why the last one was let go. */
+function pluckStep(state,text,ctx){
+ ctx=ctx||{};
+ var s=Object.assign({n:0,last:-9,till:0,shut:false,wait:null,count:0,used:[]},state||{}), out={state:s,pluck:null,kept:null,end:''};
+ s.used=s.used.slice(); s.n++;
+ var why=pluckHold(text,ctx);
+ if(s.wait){
+  var w=s.wait; s.wait=null;
+  /* SAVED ONLY WHEN IT IS ANSWERED. A no shuts plucking for this talk; a
+     correction throws the phrase away; a question, a complaint, a command, a
+     new subject or a bare yeah is no answer. A change of subject nobody
+     marks ("so the car broke down") is not something a rule can hear. */
+  if(why==='no'){s.shut=true; out.end='no';}
+  else if(why&&why!=='good')out.end=why;
+  else if(thrNewStory(text)||/^(?:(?:so|well|ok|okay)[, ]+)?any ?way(?:s)?\b/.test(pluckLow(text).trim()))out.end='subject';
+  else if(pluckLow(text).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean).length<2)out.end='bare';
+  else if(/^(?:i (?:don't|do not) know|not sure|i guess|dunno|i don't remember)[.! ]*$/.test(pluckLow(text).trim()))out.end='bare';
+  else{out.kept={p:w.quote,kind:w.kind}; s.till=s.n+PLUCK_FOLLOW;}
+  return out;}
+ if(why==='no')s.shut=true;
+ if(ctx.follow)s.till=Math.max(s.till,s.n+PLUCK_FOLLOW);
+ if(why||s.shut||ctx.quiet||s.n<PLUCK_FROM||s.n-s.last<PLUCK_EVERY||s.n<=s.till)return out;
+ var pk=pluckFind(text,ctx); if(!pk||s.used.indexOf(pk.quote.toLowerCase())>=0)return out;
+ pk.line=pluckLine(pk,s.count);
+ s.last=s.n; s.count++; s.used.push(pk.quote.toLowerCase()); s.wait={quote:pk.quote,kind:pk.kind};
+ out.pluck=pk; return out;}
+/* THE MODEL WAS TOLD AND MAY NOT HAVE ASKED. A written reply counts as the
+   pluck only if it asks and carries a word of the phrase; if not, the next
+   turn is not an answer to it. */
+var PLUCK_SMALL=['i','i\'m','it','it\'s','is','was','the','a','me','my','that','to','just','his','her','their','you','you\'re'];
+function pluckAsked(line,quote){
+ var l=' '+pluckLow(line).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ')+' ';
+ return /\?/.test(String(line||''))&&pluckLow(quote).split(/\s+/).some(function(w){return PLUCK_SMALL.indexOf(w)<0&&l.indexOf(' '+w+' ')>=0;});}
+if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{pluckHold:pluckHold,pluckFind:pluckFind,pluckLine:pluckLine,pluckStep:pluckStep,pluckAsked:pluckAsked,pluckNo:pluckNo,PLUCK_ASK:PLUCK_ASK,PLUCK_EVERY:PLUCK_EVERY,PLUCK_FROM:PLUCK_FROM,PLUCK_FOLLOW:PLUCK_FOLLOW});}
+
+try{window.__at&&window.__at('engine/pluck.js');}catch(e){}
 
 /* ============================================================
    THE COMBINED PILL AND RING.
@@ -92585,7 +92860,20 @@ function stPlaceTellNow(){
   if(r.w==='me'){if(r.a>=SRC_FROM){turns++; if(pend)asked++;} pend=false;}
   else pend=/\?/.test(r.q||'');});
  var tell=SRC_PASSED?null:srcPlaceTell(ST_TEXT.slice(SRC_FROM),turns,asked);
- return tell?{key:'place|'+tell.seat+'|'+tell.w, q:tell.line, w:'src'}:null;}
+ return tell?{key:'place|'+tell.seat+'|'+tell.w, q:tell.line, w:'src', ids:tell.ids}:null;}
+/* RELEASE IT? 24 December (CQ design S1). A yes to "Does that fit?" went back
+   to talk, so the pattern CQ had just found was named and left. The very next
+   line offers it, once a talk: the row stays in SRC_CHAT whatever is answered,
+   so it is never put twice. The release card says whether it could run at all,
+   and the answer is the hub's (hubOffer, ui/hub.js). */
+function stOfferNow(){
+ var told=stPlaceTold(), at=-1, after=false;
+ if(SRC_PASSED||!told||!told.answer||!srcPlaceAgreed(told.answer))return null;
+ SRC_CHAT.forEach(function(r,i){if(r.w==='src'&&/^offer\|/.test(r.key||'')){at=i; after=false;} else if(r.w==='me')after=true;});
+ if(at>=0)return after?null:SRC_CHAT[at];
+ var i0=SRC_CHAT.indexOf(told.row);
+ if(SRC_CHAT.slice(i0+1).filter(function(r){return r.w==='me';}).length!==1||!hubOfferCan(told.row.ids))return null;
+ return {key:'offer|'+told.seat, q:'Release it?', w:'src', ids:told.row.ids, heard:told.answer};}
 function stPlacedNow(){
  if(srcSafe(ST_TEXT||''))return [];
  var out=srcPlaceMoves(stPlaceAnswers()), told=stPlaceTold();
@@ -93160,8 +93448,11 @@ function srcThrTurn(v){
   var own=typeof avOwn!=='function'||avOwn(), aw=SRC_THR.awaiting, ans=thrAnswer(v);
   if(aw&&aw.read){SRC_THR.awaiting=aw=null;}
   if(aw)aw.read=true;
+  /* a no to "How is it now?" is about the release, and there is no thread to rest */
+  if(aw&&aw.back){if(ans==='no'||ans==='drop')srcThrTold(thrBacked(aw.pid,aw.back,Date.now(),own,srcThrOff(),true)); return;}
   if(ans==='no'&&aw){srcThrTold(thrDecline(aw.pid,Date.now(),own,aw.row,srcThrOff())); SRC_THR.shut=true;}
-  else if(ans==='drop'&&(aw||SRC_THR.pin)){
+  /* a drop it said to a plucked phrase is about that phrase, which was never kept */
+  else if(ans==='drop'&&(aw||SRC_THR.pin&&!(SRC_PLUCK.asked&&SRC_PLUCK.st&&SRC_PLUCK.st.wait))){
    if(aw)srcThrTold(thrOffered(aw.pid,Date.now(),own,srcThrOff()));
    srcThrTold(thrDrop(aw?aw.pid:CURP.id,aw?aw.row:SRC_THR.pin,Date.now(),own));
    SRC_THR.shut=true; SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active='';}
@@ -93187,13 +93478,59 @@ function srcThrOffer(){
   if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
   var said=SRC_CHAT.some(function(r){return r.w==='me';})||!!STV.typed;
   var mic=ST_LISTEN?Math.max(0,performance.now()-ST_LISTEN_T0):1e9;
+  /* what was released comes before what was left open, and is the day's one look
+     back (S4, hubFollow). ctx carries the names, because the receipt is what says
+     them and the person has said nothing yet */
+  var f=cqCard('receipts').read.follow({said:said}), fs=f&&'Hey. '+f.say, fc=f&&{kind:'friend',text:f.nm,last:''};
+  if(f&&srcLineOk(fs,fc)){SRC_THR.pending={pid:CURP.id,back:f.id,nm:f.nm,say:fs,ctx:fc}; return SRC_THR.pending;}
   var o=thrOffer(CURP.id,Date.now(),{said:said,micMs:mic,off:srcThrOff()});
   if(!o)return null;
-  var say='Hey. '+o.line;
+  /* a plucked thread is the person's own sentence, so it is said as one (24 December) */
+  var say='Hey. '+(/^pl/.test(o.row.id||'')?'Last time you said \u201c'+o.row.p+'\u201d. Want to pick that up?':o.line);
   if(!srcLineOk(say,SRC_THR_CTX))return null;
   SRC_THR.pending={pid:CURP.id,row:o.row,say:say};
   return SRC_THR.pending;
  }catch(e){return null;}}
+/* THE PLUCK ON THE PAGE, 24 December (engine/pluck.js picks, paces and words
+   it; this asks it, once a turn). A phrase the rules are sure of is asked by
+   the device, at once, and that turn makes no request, so two voices can never
+   answer one turn. A shrug goes to the reply model with the phrase beside it
+   where a model is live, and is asked here where none is. asked is the line
+   that was really put to the person: an answer counts only when it follows it.
+   Page memory; srcFresh empties it. */
+var SRC_PLUCK={row:null};
+function srcPluckCur(turn,model){
+ var u=srcLatestUserTurn(), P=SRC_PLUCK; if(!u||typeof pluckStep!=='function')return null;
+ if(P.row===u)return P.cur&&/^(?:ask|listen)$/.test(turn.move)?P.cur:null;
+ var prev=null, st=P.st||null, cx, out;
+ for(var i=SRC_CHAT.indexOf(u)-1;i>=0&&!prev;i--)if(SRC_CHAT[i].w==='src')prev=SRC_CHAT[i];
+ if(st&&st.wait&&!(P.asked&&prev&&prev.key===P.asked.key&&prev.q===P.asked.q&&!(HUB.log||[]).some(function(x){return x.after===prev;})))st=Object.assign({},st,{wait:null});
+ try{
+  cx={safe:stSafe(), mis:!!(u.mis||u.heard&&(u.heard.low||u.heard.alt)), cq:prev&&prev.q||'', follow:!!SRC_THR.active&&SRC_THR.active!==P.active,
+   /* where it sits, and Release it?, go before a pluck */
+   quiet:!!(turn.move==='ask'&&stPlaceTellNow()||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet)};
+  out=pluckStep(st,u.t,cx);
+ }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
+ P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
+ if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from);
+ var pk=out.pluck; if(!pk)return null;
+ if(!pk.sure&&model){P.note=pk.quote; return null;}
+ var ctx=srcTalkCtx({kind:'friend'});
+ if(!srcLineOk(pk.line,ctx)){P.st.wait=null; return null;}
+ P.cur={w:'src', key:'pluck|'+out.state.n, q:pk.line, mv:turn.move, pluck:pk.quote, mCtx:ctx};
+ P.asked=P.cur; return P.cur;}
+/* ANSWERED, SO IT IS A THREAD, under the words they said. It becomes the
+   pinned one, so what follows joins it and is not a second row. Hands back the
+   aim for this turn. */
+function srcPluckKeep(p,from){
+ try{
+  p=srcModelStrip(p,srcModelWho(CURP,authSession())).text; if(!p||p.indexOf('[')>=0)return '';
+  if(typeof avOwn==='function'&&!avOwn())return 'more about '+p;
+  var now=Date.now(), id='pl'+thrId(now), conv=srcConvText(), loss=false;
+  try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
+  if(srcThrTold(thrRecord(CURP.id,[{id:id,p:p,a:'pluck',loss:loss}],{now:now,own:true})).ok){SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;}
+  return 'more about '+p;
+ }catch(e){return '';}}
 /* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
    phrase is the person's own word for it (srcSpot, thrFromSpot) or the thread
    they said yes to, never one the app made up, and a worked example writes
@@ -93734,7 +94071,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
+function srcFresh(){SRC_PLUCK={row:null};SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
@@ -94154,7 +94491,8 @@ function srcPaint(){
  var ask=turn.move==='ask'?srcAskVetted(turn,heard):'';
  var startupWait=STV.chat&&srcModelStartupEligible(turn);
  /* Do not log a suggested question while recovery or its startup check owns the turn. */
- if(turn.move==='ask'&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
+ var pk=STV.chat&&turn.move!=='safe'?srcPluckCur(turn,startupWait||SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'):null;
+ if(turn.move==='ask'&&!pk&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
  /* THE QUESTION, AND THE TWO PRESSES THAT CHANGE IT, ON THE RIGHT. Round LT,
     his words: "The cycle a new question needs to go on the right hand side.
     Then you need to be another button next to it that makes it dynamic."
@@ -94243,7 +94581,8 @@ function srcPaint(){
     defect this gate exists for, and with Talk on speak a reply to each.
     Typed words there become a turn when the next spoken one lands, which
     syncs first (srcTurnCommit), or at Commit. */
- if(STV.chat&&turn.move!=='safe'){cur=(turn.move==='ask'&&stPlaceTellNow())||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+ if(STV.chat&&turn.move!=='safe'){cur=pk||(turn.move==='ask'&&stPlaceTellNow())||stOfferNow()||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+  if(fresh&&/^offer\|/.test(cur.key||''))hubOffer(cur);
   // All consumers must read the accepted row, not the discarded fallback.
   if(!fresh&&SRC_CHAT.length&&(SRC_CHAT[SRC_CHAT.length-1].mRecovery||SRC_CHAT[SRC_CHAT.length-1].mStartup))cur=SRC_CHAT[SRC_CHAT.length-1];
   srcVoiceReconcilePeer();
@@ -94282,8 +94621,8 @@ function srcPaint(){
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
-  var toModel=fresh&&!/^place\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
-  if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
+  var toModel=fresh&&!/^(?:place|offer|pluck)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  if(fresh&&!toModel&&!pk&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
      told once (cap, off, provider, upstream, held, srcModelTell below and
@@ -94299,7 +94638,7 @@ function srcPaint(){
   if(fresh&&!cur.mStartup&&!toModel&&modelPlan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(fresh&&!toModel&&cur.q&&!cur.mp)srcTimingMark('approvedText');
-  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket});}
+  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck?cur.mCtx:undefined});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
      person finishing, the Apple-grade bar that there is never dead air while
      Source AI thinks. A model round trip is a real wait of seconds, so the
@@ -95730,7 +96069,13 @@ function srcModelTopic(cur,plan,text,turn,who){
  if(SRC_THR.awaiting){
   var aw=SRC_THR.awaiting, ans=typeof thrAnswer==='function'?thrAnswer(t):''; if(!aw.read)srcThrTurn(t); SRC_THR.awaiting=null;
   try{
-   if(ans==='yes'){srcThrTold(thrAccept(aw.pid,aw.row,Date.now(),true,srcThrOff())); SRC_THR.active=aw.row.p;
+   /* the answer to "How is it now?": a short one is about the release, a long
+      one is a story of its own, and neither is a yes to a thread. A no was kept
+      as the turn landed (srcThrTurn) */
+   if(aw.back){
+    if(ans==='no'||ans==='drop'){cur.hintTopic=''; return '';}
+    if(t.split(/\s+/).length<=6){cur.hintTopic=srcModelStrip(aw.nm,who).text; return cur.hintTopic;}}
+   else if(ans==='yes'){srcThrTold(thrAccept(aw.pid,aw.row,Date.now(),true,srcThrOff())); SRC_THR.active=aw.row.p;
     /* a thread taken up again is the pinned one, so what follows joins it and not a new row */
     SRC_THR.pin={id:aw.row.id||thrId(Date.now()),p:aw.row.p,t:Date.now()}; SRC_THR.first=null;
     cur.hintTopic=srcModelStrip(aw.row.p,who).text; return cur.hintTopic;}
@@ -95744,6 +96089,9 @@ function srcModelTopic(cur,plan,text,turn,who){
     hint is empty too, so the server is never told "not told yet" about a
     thing the person already told. */
  if(srcNoAsk(cur)){cur.hintTopic='';return '';}
+ /* 24 December: the phrase plucked from this turn, or more about the one this turn just answered */
+ if(SRC_PLUCK.row&&SRC_PLUCK.row===srcLatestUserTurn()&&(SRC_PLUCK.note||SRC_PLUCK.more)){
+  cur.hintTopic=srcModelStrip(SRC_PLUCK.note||SRC_PLUCK.more,who).text; return cur.hintTopic;}
  var upset=act==='complain'||act==='correct'||SRC_TOPIC_UPSET.test(t.replace(/[‘’]/g,"'"))||
   (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t})));
  if(!upset){
@@ -95851,6 +96199,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
     is what it found worth asking about. The model is told to aim at it where
     it fits; the canned question itself plays only if the model fails. */
  ticket.hint=srcModelTopic(cur,plan,sent.text,turn,who);
+ ticket.pluck=SRC_PLUCK.note&&SRC_PLUCK.row===user?ticket.hint:'';
  ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
  ticket.scopeSession=!!(useV2&&session);
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
@@ -95882,7 +96231,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.briefText=ticket.brief?(SRC_MODEL.briefGroups?ticket.brief.text:ticket.brief.sure):'';
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText):
+  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText,{pluck:ticket.pluck}):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -95958,6 +96307,7 @@ function srcModelLand(ticket,mt,r){
   if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
+   if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck))SRC_PLUCK.asked={key:row.key,q:kept};
    srcModelReason('accepted');}
   else{
    srcModelReason('safety_hold'); srcModelTell('held',SRC_MODEL_SAY.held);
@@ -100378,13 +100728,14 @@ function stSrcSpeak(line,o){
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
  var thrLine=(line==null&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
- if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
+ if(!o.force&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR.pending.ctx||SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
   o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false,'held'); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
     and every other line it chose is remembered so it is not said twice
     running */
  var offerSaid=(line==null&&!stSafe()&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
+ var offerRow=SRC_THR.pending;
  var opener=(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||offerSaid));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
@@ -100393,7 +100744,7 @@ function stSrcSpeak(line,o){
   var f0=fin;fin=function(played,why){
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
    /* the offer is spent when it was heard, never when it was only drawn */
-   if(played&&offerSaid){try{srcThrTold(thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
+   if(played&&offerSaid){try{srcThrTold(offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
    f0(played,why);
   };
   o=Object.assign({},o,{welcome:true,welcomeAttempt:attempt,welcomeOwner:ST_OWN});
@@ -118516,13 +118867,17 @@ function qrSettleRun(runId,plan,dose,obs,profile){
     meter.qr.runs above is the spend's own receipt and stays what qrSettle
     checks a retry against; this is the history's, written only after the
     save landed and keyed on the same run id, so a retry that reaches here
-    writes nothing twice. Said when it fails, because the release did land. */
+    writes nothing twice. Said when it fails, because the release did land.
+    entry is the time of the story it came from, 24 December (CQ design S2),
+    set when the start was said (hubStarted, ui/hub.js) and null for any other.
+    halted said false for a run the person ended early, so CQ read a stopped
+    release back as a finished one. */
  var rq=function(v){return (typeof v==='number'&&isFinite(v))?v:null;};
  var said2=qrSaidSplit(plan,dose,obs.acknowledged);
  var rc=(typeof rcptWrite==='function')?rcptWrite(CURP,{id:runId, pid:CURP.id, t:new Date().toISOString(),
   origin:'quick', addr:queue.map(function(n){return n.i;}), lines:st.keys.length,
-  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:false,
-  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:null}):null;
+  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:obs.phase!=='complete',
+  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:RUN.storyT||null}):null;
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
  /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
@@ -118873,13 +119228,15 @@ function qpgGenerate(){
  qpgRun(box.value,(QPG.marks&&box.value===QPG.marksText)?QPG.marks:null,box);}
 /* THE PRESS, for any words: the box's own Generate, and the Journal's (j3Generate), which hands the bold words
    and the marks it read. box is the page's text box when there is one. */
-function qpgRun(raw,mkUse,box,total){
+/* pick, when CQ has already named the patterns (ui/hub.js): those addresses and
+   not another reading of the words */
+function qpgRun(raw,mkUse,box,total,pick){
  var tot=total||QPG.total;
  var t=qrPlain(raw,1200);
  if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
- var ids=qpgIds(t);
+ var ids=pick||qpgIds(t);
  if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'Nothing on this record is open to release yet.','fail'); return;}
  if(typeof sfx==='function')sfx('tap');
  if(typeof showOnly==='function'&&showOnly()){
@@ -121312,6 +121669,7 @@ function hubStaged(a){
  if(a.kind==='aff')return !!CURP&&CURP.id===a.pid&&!showOnly();
  /* and the item CQ named must still be there; a safety sentence ends it */
  if(a.kind==='del')return !!CURP&&CURP.id===a.pid&&!showOnly()&&hubDelAt(a.o)>=0&&!(typeof stSafe==='function'&&stSafe());
+ if(a.kind==='offer')return !!CURP&&CURP.id===a.pid&&!showOnly()&&!(typeof stSafe==='function'&&stSafe());
  if(a.kind==='count'||a.kind==='changed'||a.kind==='which')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
@@ -121336,25 +121694,30 @@ function hubStoryText(hint){
  var rx=new RegExp('\\b(?:'+words.map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('|')+')\\b','i');
  for(var i=0;i<rows.length;i++){
   var t=String(rows[i]||''); if(!t||!rx.test(t))continue;
-  if(qrFoundFromText(t).length)return t;}
+  /* on one line, because a talk of two turns holds a line break and qrPlain refuses one */
+  if(qrFoundFromText(t.replace(/\s+/g,' ').trim().slice(0,1200)).length)return t;}
  return qrFoundFromText(hint).length?hint:'';}
 /* THE QUICK RELEASE IS THE FIRST FLOW: what, how many lines, Start?, the run,
    the rest, what changed. Nothing opens before the number is known. */
 var HUB_SIZES='25, 50 or 100';
-function hubQuick(hint,audio,n){
+function hubQuick(hint,audio,n,pick){
  if(typeof QUICK_RELEASE_ENABLED!=='undefined'&&!QUICK_RELEASE_ENABLED)return 'Quick release is not available yet.';
  /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
     person has said yes to something that could not run */
  if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has changed.';
- var text=hint?hubStoryText(hint):'release';
+ var text=pick?ST_TEXT:hint?hubStoryText(hint):'release';
  if(!text)return 'Which story?';
+ /* the story these words are, before they are cut to what the release reads: a
+    talk of more than one turn holds line breaks, which qrPlain refuses, and a
+    refused text was read as no pattern named and took the heaviest instead */
+ var tie=hubTie(text,hint); text=text.replace(/\s+/g,' ').trim().slice(0,1200).trim();
  if(showOnly()){qpgRun(text,null,null); return 'This is a worked example. I can show you the screen, but nothing runs.';}
  var b=meterBudget(CURP);
  if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
- var ids=qpgIds(qrPlain(text,1200));
+ var ids=pick||qpgIds(qrPlain(text,1200));
  if(!ids.length)return Object.keys(relDayRead()).length?'Everything on your record was released today. Nothing has started.':'Nothing on your record is open to release yet.';
- var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio};
- var who=(hint?'':'You named nothing, so I took your heaviest. ')+'That\'s '+hubNames(ids);
+ var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
+ var who=(hint||pick?'':'You named nothing, so I took your heaviest. ')+'That\'s '+hubNames(ids);
  if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubStage(a,n,who);
  HUB.armed=a;
  if(n!==undefined)return who+'. I can run '+HUB_SIZES+' lines. Which one?';
@@ -121362,12 +121725,29 @@ function hubQuick(hint,audio,n){
 function hubStage(a,n,who){
  /* a ready screen already up is closed first, so the new size is the one on it */
  if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
- qpgRun(a.text,null,null,n);
+ qpgRun(a.text,null,null,n,a.ids);
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'That did not open. Nothing has changed.';
- HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,audio:a.audio};
- var line=(who||'That\'s '+hubNames(q.ids))+', up to '+n+' lines.';
+ HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,audio:a.audio,story:a.story,thr:a.thr};
+ var line=(who||'That\'s '+hubNames(q.ids))+', up to '+n+' lines.'+(a.story&&a.story.open?' I\'ll keep your story first.':'');
  return a.audio?'I\'ll read, you repeat. '+line+' Your own words stay on the screen. Start?':line+' Start?';}
+/* WHAT A RELEASE CAME FROM, 24 December (CQ design D5): the open talk, or the
+   saved entry its words were found in, and the open thread it is on. Nothing
+   when the words are neither, so a receipt never points at a story by guess. */
+function hubTie(text,hint){
+ var open=!!text&&text===ST_TEXT, es=(CURP.story&&CURP.story.entries)||[], w=hubWords(hint), e=null, thr='';
+ if(!open)es.forEach(function(x){if(x&&x.text===text)e=x;});
+ if(open&&SRC_THR.pin)thr={id:SRC_THR.pin.id,p:SRC_THR.pin.p};
+ else if(w.length)thrLive(CURP.id,Date.now()).forEach(function(r){
+  var has=hubWords(r.p); if(!thr&&w.every(function(x){return has.indexOf(x)>=0;}))thr={id:r.id,p:r.p};});
+ return {story:open?{open:true}:e?{t:e.t}:null, thr:thr};}
+/* RELEASE IT? (S1). Offered only when the yes could run, and answered as every
+   other question here is. A yes goes into the quick release at its own first
+   question, with the patterns CQ named and no others. */
+function hubOfferCan(ids){
+ var b=CURP&&!showOnly()&&QUICK_RELEASE_ENABLED&&meterBudget(CURP);
+ return !!(b&&b.allow&&b.left>0&&ids&&ids.length&&!(typeof RUN!=='undefined'&&RUN.open));}
+function hubOffer(row){HUB.armed={at:Date.now(),kind:'offer',pid:CURP.id,ids:row.ids,heard:row.heard}; hubCardPaint();}
 /* a number said while "How many lines?" or "Start?" is waiting */
 function hubCount(n,a){
  if(!a)return '';
@@ -121386,6 +121766,8 @@ function hubRunEnd(o){
  var job=rc?'I ran a quick release of '+hubNames(rc.addr,'led by')+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
+ /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
+ if(rc&&run.thr&&o.ph==='complete')thrClose(run.pid,run.thr,Date.now(),!showOnly());
  if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
  hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
@@ -121414,27 +121796,36 @@ function hubHeardChanged(v,a){
  var other=hubIntent(v,{running:true});
  if((other&&other.intent!=='changed')||hubNorm(v).split(' ').length>HUB_MAX_WORDS)return false;
  hubSay(hubWhatChanged(v,a)); hubCardPaint(); return true;}
-function hubBegin(){
+function hubBegin(a){
  if(showOnly())return 'This is a worked example, so nothing runs.';
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'Nothing is waiting to start.';
- return hubStarted();}
-function hubStarted(){
- if(!relNavClick('relqrgo'))return 'Begin is not ready. Nothing has started.';
- HUB.run={id:RUN.id,pid:CURP.id}; return 'Starting.';}
+ return hubStarted(a);}
+/* THE STORY IS KEPT BEFORE THE RUN, 24 December (CQ design S2), through the
+   Story's own commit, so there is an entry for the receipt to name. The question
+   said so. A save the browser refuses starts nothing. The press picks the run
+   again and clears its story (relPick), so the time goes on after it. */
+function hubStarted(a){
+ var st=a&&a.story, kept=false;
+ if(st&&st.open){
+  var r=stCommit(); if(!(r&&r.ok&&r.saved))return 'Your story didn\'t save, so nothing has started. Your words are still here.';
+  a.story=st={t:r.t}; kept=true;}
+ if(!relNavClick('relqrgo'))return (kept?'Your story is saved. ':'')+'Begin is not ready. Nothing has started.';
+ RUN.storyT=st?st.t:null; if(st&&STV.lastT===st.t)STV.lastOpen=false;
+ HUB.run={id:RUN.id,pid:CURP.id,thr:a&&a.thr||''}; return kept?'Your story is saved. Starting.':'Starting.';}
 /* THE AUDIOBOOK'S YES. Voice is a preference the person's own button writes
    (relAudioSet), so it is turned on here and only here, on the yes, and the
    release is then started by the same press every other yes uses. The mode is
    decided at that press and never after (qrGo), so a voice that did not come
    on is a refusal and not a silent text run. */
-function hubBeginAudio(){
+function hubBeginAudio(a){
  if(showOnly())return 'This is a worked example, so nothing runs.';
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'Nothing is waiting to start.';
  if(!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has started.';
  if(typeof relVoiceWanted==='function'&&!relVoiceWanted())relAudioSet('voice',true);
  if(!(typeof relVoiceOn==='function'&&relVoiceOn()))return 'Voice is down, so I can not read it aloud. Nothing has started.';
- return hubStarted();}
+ return hubStarted(a);}
 function hubAvatar(){
  var q=typeof avQueueAll==='function'?avQueueAll():[];
  if(!q.length)return 'The avatar has nothing queued to release yet.';
@@ -121539,6 +121930,21 @@ function hubWhen(iso,now){
    ran (engine/capture.js), so it is read and nothing is written. An undone
    receipt is left out by rcptOf. The words of the story are never in a
    receipt and are never said. */
+/* HOW IS IT NOW, 24 December (CQ design S4), for a later day's hello and never
+   for an ask. traceReturnCheck was built for this and no caller handed it a
+   receipt. This profile's newest finished release, and of its patterns the one
+   the person's own words have gone back to since, when there is one. No place in
+   the body is said. A release that came out of a loss is not brought up cold. */
+function hubFollow(o){
+ if(showOnly()||(typeof stSafe==='function'&&stSafe()))return null;
+ var now=Date.now(), rc=rcptOf(CURP.id,false).filter(function(r){return r&&r.t&&!r.undone&&!r.halted;}).sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t);})[0];
+ if(!rc||!thrBack(CURP.id,rc,now,{said:o&&o.said,day:relDayStamp(rc.t),today:relDayStamp(),off:srcThrOff()}))return null;
+ var e=rc.entry&&((CURP.story&&CURP.story.entries)||[]).filter(function(x){return x&&x.t===rc.entry;})[0];
+ if(e&&(srcSafe(e.text)||srcAngleLoss(e.text,parseStory(e.text).hits)))return null;
+ var back=traceReturnCheck(CURP,[rc],new Date(now).toISOString()), again=back.filter(function(x){return x.state==='came_back';});
+ var ids=(again.length?again:back).map(function(x){return x.addr;}); if(!ids.length)return null;
+ var nm=hubNames(ids.length>3?ids.slice(0,1):ids);
+ return {id:rc.id,nm:nm,say:'Last time you released '+nm+'. How is it now?'};}
 function hubReleases(){
  /* the facts are the person's own newest release and are read on a worked
     example too, because the notes are (srcPersonBriefNow); only the line
@@ -121719,7 +122125,7 @@ function hubTake(v){
   if(pk){hubSay(pk); hubCardPaint(); return true;}}
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
-  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning()}); if(!it){hubCardPaint(); return false;}
+  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),offered:kind0==='offer'}); if(!it){hubCardPaint(); return false;}
  var line='', kind='reading';
  try{
   if(kind0==='del'&&/^(?:confirm|decline|unclear)$/.test(it.intent)){
@@ -121777,7 +122183,8 @@ function hubBack(){
    words are plugged in by engine/hubintent.js; this is what answers each. */
 cqPlug({id:'release',job:{
  qr:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,false,it.n);},run:hubBegin},
- audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n);},run:hubBeginAudio}}});
+ audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n);},run:hubBeginAudio},
+ offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}}}});
 cqPlug({id:'avatar',read:{avatar:hubAvatar}});
 cqPlug({id:'record',read:{heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing}});
 cqPlug({id:'stack',read:{archetype:hubArchetype}});
@@ -121785,7 +122192,7 @@ cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
 cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
 cqPlug({id:'ritual',read:{ritual:hubRitual}});
-cqPlug({id:'receipts',read:{releases:hubReleases}});
+cqPlug({id:'receipts',read:{releases:hubReleases,follow:hubFollow}});
 cqPlug({id:'wisdom',read:{know:function(topic){
  var k=hubKnow(topic); return typeof k==='string'?k:{say:'From the wisdom school. '+k.card,kind:'define'};}}});
 cqPlug({id:'affirmation',job:{aff:{preview:hubAffirm,run:hubAffKeep,no:'Okay. Nothing saved.'}}});
@@ -121805,7 +122212,7 @@ function hubTypedBox(){
  var v=String(typeof ST_TEXT==='string'?ST_TEXT:'').trim();
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  var k=HUB.armed&&HUB.armed.kind;
- if(k!=='which'&&!hubIntent(v,{staged:hubStaged(HUB.armed)&&k!=='del',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning()}))return false;
+ if(k!=='which'&&!hubIntent(v,{staged:hubStaged(HUB.armed)&&k!=='del',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
  if(!hubTry(v))return false;
  var ta=document.getElementById('sttext');
  if(ta){ta.value=''; if(typeof ta.oninput==='function')ta.oninput();} else ST_TEXT='';
@@ -139276,7 +139683,7 @@ function authTalk(text,kind,abortSignal,provider,brief){
    recovery-1. The answer's own claims fields are handed back whole as raw, and
    srcClaimsVerdict (engine/qcheck.js) is the one place that reads them, so
    there is not a second, looser check of the same envelope here. */
-function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk,brief){
+function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk,brief,more){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
@@ -139288,6 +139695,9 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* ask:false, 22 December: the reply before this one was a question, so this
     one reacts and stops. An older server does not know the field and ignores it. */
  if(noAsk===true)b.ask=false;
+ /* 24 December: the few words of this turn worth asking about (engine/pluck.js).
+    An older server ignores it and reads the same words from the hint. */
+ if(more&&more.pluck)b.pluck=String(more.pluck).slice(0,60);
  /* the person brief, 22 December: one string, built fresh this turn by
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
@@ -154773,5 +155183,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012044522"></div>
+<div id="eof" hidden data-len="012077295"></div>
 </body></html>
