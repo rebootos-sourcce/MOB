@@ -176,6 +176,10 @@ const REQUIRED=[
   'speech and Help text can contain identifying details'],
  ['privacy-page', [/\bfirst visit\b/i, /\bsends?\b/i, /\bserver\b/i, /\brandom code\b/i, /\btopic\b/i],
   'one plain sentence naming what a first visit sends'],
+ /* the core journey count, 24 December (ui/auth.js authActs): what a step
+    sends, and what is kept of it, each in one sentence */
+ ['privacy-page', [/\bstep\b/i, /\bserver\b/i, /\bone word\b/i], 'one sentence naming the word a step sends'],
+ ['privacy-page', [/\bNothing sent says it was you\b/], 'that a step does not say who took it'],
  ['privacy-page', [/\bCloudflare\b/, /\bserver\b/i], 'Cloudflare, which runs the server'],
  ['privacy-page', [/\bSupabase\b/, /\bfirst visit\b/i], 'Supabase, which holds the first visit'],
  ['privacy-page', [/\bResend\b/, /\bemail\b/i], 'Resend, which sends the reset email'],
@@ -231,7 +235,9 @@ const PAGE_NEED={'privacy.html':'privacy-page','terms.html':'terms-page','consum
 const SENDS=[
  ['POST', /\/v1\/funnel\/session$/, ['anonymousId']],
  ['PATCH', /\/v1\/funnel\/session\/[^/]+\/checkpoint$/, ['selectedGroundId','tutorialCompleted','firstReleaseId','verificationId']],
- ['POST', /\/v1\/funnel\/session\/[^/]+\/attach$/, ['credential']]];
+ ['POST', /\/v1\/funnel\/session\/[^/]+\/attach$/, ['credential']],
+ /* one step of the core journey as a word off a list, 24 December: tests/actcount.js */
+ ['POST', /\/v1\/act$/, ['act']]];
 
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
 const DIST=path.resolve(process.env.FUNNEL_DIST||'funnel/dist');

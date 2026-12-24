@@ -954,13 +954,17 @@ function qrSettleRun(runId,plan,dose,obs,profile){
     meter.qr.runs above is the spend's own receipt and stays what qrSettle
     checks a retry against; this is the history's, written only after the
     save landed and keyed on the same run id, so a retry that reaches here
-    writes nothing twice. Said when it fails, because the release did land. */
+    writes nothing twice. Said when it fails, because the release did land.
+    entry is the time of the story it came from, 24 December (CQ design S2),
+    set when the start was said (hubStarted, ui/hub.js) and null for any other.
+    halted said false for a run the person ended early, so CQ read a stopped
+    release back as a finished one. */
  var rq=function(v){return (typeof v==='number'&&isFinite(v))?v:null;};
  var said2=qrSaidSplit(plan,dose,obs.acknowledged);
  var rc=(typeof rcptWrite==='function')?rcptWrite(CURP,{id:runId, pid:CURP.id, t:new Date().toISOString(),
   origin:'quick', addr:queue.map(function(n){return n.i;}), lines:st.keys.length,
-  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:false,
-  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:null}):null;
+  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:obs.phase!=='complete',
+  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:RUN.storyT||null}):null;
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
  /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
@@ -1311,13 +1315,15 @@ function qpgGenerate(){
  qpgRun(box.value,(QPG.marks&&box.value===QPG.marksText)?QPG.marks:null,box);}
 /* THE PRESS, for any words: the box's own Generate, and the Journal's (j3Generate), which hands the bold words
    and the marks it read. box is the page's text box when there is one. */
-function qpgRun(raw,mkUse,box,total){
+/* pick, when CQ has already named the patterns (ui/hub.js): those addresses and
+   not another reading of the words */
+function qpgRun(raw,mkUse,box,total,pick){
  var tot=total||QPG.total;
  var t=qrPlain(raw,1200);
  if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
- var ids=qpgIds(t);
+ var ids=pick||qpgIds(t);
  if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'Nothing on this record is open to release yet.','fail'); return;}
  if(typeof sfx==='function')sfx('tap');
  if(typeof showOnly==='function'&&showOnly()){

@@ -711,14 +711,14 @@ function pPersist(){
     must never cost a person their write; pointsRead still counts what is
     due. A write that fails puts the receipts back, so memory never holds a
     point the disk was not given. */
- var pgOwn=null, pgHad;
+ var pgOwn=null, pgHad, pgNew;
  if(typeof CURP!=='undefined'&&CURP&&PROFILES.indexOf(CURP)>=0&&typeof progressSettle==='function'
   &&!(typeof showOnly==='function'&&showOnly(CURP))){
   try{
    var pgAdd=progressSettle(CURP,Date.now());
    if(pgAdd.credits.length){
     var pgNext=progressApply(CURP,pgAdd);
-    if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; CURP.progress=pgNext.progress;}}
+    if(pgNext.ok){pgOwn=CURP; pgHad=CURP.progress; pgNew=pgAdd.credits; CURP.progress=pgNext.progress;}}
   }catch(e){}
  }
  var pgBack=function(){if(pgOwn){if(pgHad===undefined)delete pgOwn.progress; else pgOwn.progress=pgHad;}};
@@ -751,6 +751,11 @@ function pPersist(){
    return false;
   }
   SAVE_OK=true; SAVE_ERR=null; STORE_SEEN=payload; STORE_SEEN_SET=true;
+  /* counted only once the write is on the disk, and in its own guard: a count
+     that throws must not turn a save that landed into one that failed */
+  if(pgOwn&&typeof ACT_HOST==='function')try{
+   var pgStep=progressSteps(pgHad&&pgHad.credits,pgNew,Date.now());
+   if(pgStep.length)ACT_HOST(pgStep);}catch(e){}
  }catch(e){
   SAVE_OK=false; SAVE_ERR=(e&&e.name)||'error';
   /* set() can mutate storage before an adapter throws, or readback itself can

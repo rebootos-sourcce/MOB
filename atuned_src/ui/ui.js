@@ -1760,6 +1760,8 @@ bindPlan(function(what,tier){
    the only thing joining them. Bound at boot, so an entry held from an
    earlier visit goes on the next Send or the Send now in Help. */
 bindSend(authFeedback);
+/* and the core journey's steps, the same way (ui/auth.js, authActs) */
+bindActs(authActs); authActWatch();
 /* One delegated handler for every address row the drills render, so a row
    opens the address it names instead of being a dead end. */
 document.addEventListener('click',function(e){

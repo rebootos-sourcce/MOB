@@ -214,6 +214,8 @@ BROWSER = {
     'valuefelt':     ('node tests/valuefelt.js', 20),
     'claims':        ('node tests/claims.js', 20),
     'discordfeedback': ('node tests/discordfeedback.js', 20),
+# A second visit is answered 304, 24 December (tests/revisit.js): headless, in the same matrix.
+    'revisit':       ('node tests/revisit.js', 20),
 # 16 October: run by no job until tools/orphans.js named them, report only
 # until three green runs like every gate new to CI
     'honest':        ('node tests/honest.js', 20),
@@ -448,6 +450,9 @@ BROWSER = {
 # sent to the voice route carries the name or an earlier entry. Real Chromium,
 # in deploy.yml's gates-browser matrix in the same change.
     'voicesend':     ('node tests/voicesend.js', 20),
+# The core journey count, 24 December (tests/actcount.js): one word a step, once
+# a browser a day, nothing about who. Same R2 rule as voicesend.
+    'actcount':      ('node tests/actcount.js', 20),
 # Snow is the only lighting and there is no cream, 21 December, rule 282 (tests/snowonly.js).
     'snowonly':      ('node tests/snowonly.js', 20),
 # The owner's no skip ruling, 21 December (tests/nodoor.js): the corner Skip is
@@ -2500,6 +2505,12 @@ class Lint:
             self.ok(len(exam) == 1 and 'if' not in exam[0] and '--real' not in str(exam[0].get('run'))
                     and any('tools/floors.js' in r and 'cqexam' in r.split('tools/floors.js', 1)[1] for r in runs(fast)),
                     w + 'the fast job must run node tools/cqexam.js --gate, with no if and never --real, and its floor.')
+            # 24 December: every open downloaded the app whole again, and nothing watched the live headers.
+            live = [x for x in steps_of(ship) if 'node tests/revisit.js --live https://atuned.world' in str(x.get('run', ''))]
+            self.ok(any('node tests/revisit.js' in r for r in runs(fast)) and any('tools/floors.js revisit' in r for r in runs(fast))
+                    and len(live) == 1 and live[0].get('if') == "steps.sha.outputs.publish == 'true'",
+                    w + 'the fast job must run tests/revisit.js and its floor, and ship must run it --live on atuned.world after it publishes.')
+            self.ok(any('cp site/_headers deploy/_headers' in r for r in runs(ship)), w + 'ship must publish site/_headers.')
             self.ok(any('tools/workflow-lint.py' in r for r in runs(fast)) and any('tools/products.js' in r for r in runs(fast)),
                     w + 'the fast job must run the workflow lint and tools/products.js.')
             stage = [r for r in runs(fast) if 'rm -rf deploy' in r]
