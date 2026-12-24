@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 24 December, the dead ends of a first visit, real Chromium at 1600 and 390, each red on fee6e0390: talkread 34 (every line CQ says is on the text screen as it is said, and a held one is not), nostaff 11 (no test cases outside developer mode), intakequiz 8 (the intake header reads the laws the quiz measured), quizsigns 5 (Moon and Rising by name or not at all) and phoneout 12 (Quick has a way out, the question card is a card, the run fits). Raised firstrun 139 to 141: the card does not give up behind the sign up door. Read off green runs.",
     "Added 24 December: pluck 51 and pluckpage 26, two new gates. pluck is sixty invented talks and forty traps, one wrong pick fails, and it runs on every trunk publish (about a second, no browser). pluckpage is the page half: one voice a turn, and nothing kept until it is answered. Read off green runs.",
     "Raised 24 December: personbrief 85 to 90 (the owner's yes to a whole record read, mirror design slice 1): a body place is in the talk's notes only when the person named it or agreed. Red on 735534ef3: four of the five fail. cqexam 57 to 118, tools/cqday.js, the daily reading with a stand in model: 30 bad replies dropped whole, three good ones and ten more true lines kept, and nothing sent signed out, switched off, on a worked example or past three a day. Read off green runs.",
     "Added 24 December: quest 21, a new gate, tests/quest.js, headless: what a later build keeps under practice.quests loads, saves, exports and imports byte for byte on a build that does not know it, and a wrong type beside it is still refused by name. Red on fee6e0390: 15 of 21 fail. Read off a green run.",
@@ -569,7 +570,12 @@
     "twotabs": 75,
     "twotabspage": 10,
     "hub": 140,
-    "firstrun": 139,
+    "firstrun": 141,
+    "talkread": 34,
+    "nostaff": 11,
+    "intakequiz": 8,
+    "quizsigns": 5,
+    "phoneout": 12,
     "golden": 156
   },
   "no_count": {
