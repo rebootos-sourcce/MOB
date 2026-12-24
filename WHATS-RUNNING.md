@@ -8,11 +8,11 @@ This is the newest note. Where an older note below disagrees, this one wins. The
 
 The alpha is the first version real testers use. It opens Monday 4 January 2027. CQ is the voice you talk to in the app. "Done" means built and proven by a test or by you using it. "To try" means it is live and nobody has tried it yet, so it is not counted as done.
 
-**Where the alpha stands: 41 of 133 items done, 30 percent. Counting what is live and still to try, 63 of 133, 47 percent.**
+**Where the alpha stands: 41 of 133 items done, 30 percent. Counting what is live and still to try, 64 of 133, 48 percent.**
 
 **Problems, first because they can hurt the alpha**
 
-1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. Four fixes are being built.
+1. **CQ in a live talk.** You talked to it on 24 December and it lost your words, talked about itself and put words in your mouth. Four fixes were set. One is in, not yet tried by you: CQ hears you through ElevenLabs instead of the browser's guess, on a computer in Chrome, Edge or Firefox. When ElevenLabs is slow or off, the browser's words are used as before. The switch is in Settings, Privacy. iPhone, Android and Safari still use the browser's hearing.
 2. **The CQ ring is slow to show on a Mac.** Chrome, Safari and Firefox, reported by a tester 24 December. Not fixed.
 3. **The night test run is red.** 47 jobs red and 104 green on 23 December. A shorter check still guards every publish. The main test now runs to its end (`2aa472974`): 2,574 checks passed and 76 failed on 24 December. We traced none of the 76 to work done since 22 December. Six are unmeasured, their page never opened because the machine was busy. Most still test the old Field, its glass tool bar, its three views and its folding left column. Each needs a yes or no: retire the check, or bring the control back. `node tests/functional.js` prints each by file and line.
 4. **The alpha quality check found 18 must fixes.** The team review of 24 December. None is fixed yet. The list is on the board.
