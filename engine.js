@@ -40979,13 +40979,6 @@ function srcGuessCut(line,brief,said){
  ((brief&&brief.parts)||[]).forEach(function(x){if(x.g==='guess')x.w.forEach(function(w){if(sure.indexOf(fold(w))<0)ws.push(fold(w));});});
  return (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).map(function(x){return x.trim();}).filter(function(x){
   return x&&(/\?$/.test(x)||!ws.some(function(w){return fold(x).indexOf(w)>=0;}));}).join(' ');}
-/* the guesses a reply asked about, by their own words, longest first. Pure. */
-function srcGuessAsked(line,brief){
- var fold=function(t){return ' '+String(t==null?'':t).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim()+' ';};
- var qs=(String(line==null?'':line).match(/[^.!?]+\?/g)||[]).map(fold), out=[];
- ((brief&&brief.parts)||[]).forEach(function(x){if(x.g==='guess')x.w.forEach(function(w){
-  if(out.indexOf(w)<0&&qs.some(function(q){return q.indexOf(fold(w))>=0;}))out.push(w);});});
- return out;}
 /* A NUMBER OR A DAY THE REPLY SAYS MUST BE IN THE BRIEF OR IN THE PERSON'S OWN
    WORDS, 22 December. A model told a person's CQ and last release will round,
    guess a weekday or invent a count; "You let go of shame on Tuesday" is true
@@ -41175,7 +41168,7 @@ function srcModelAct(o){
 /* the longest window a v2 call carries, mirrored against the server's own
    TALK_RECENT_MAX (reboot-os src/talk.js) so a longer window is trimmed on
    the device rather than refused by the server after it was already built */
-var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1', SRC_TALK_CLAIMS_REVISION='conversation-claims-1', SRC_TALK_WANTS_REVISION='talk-wants-1';
+var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1', SRC_TALK_CLAIMS_REVISION='conversation-claims-1';
 /* one SRC_CHAT row, reduced and already redacted. 'me' row (a person's own
    turn, storyui.js's own naming) becomes speaker 'them': from the model's
    side, the person speaking is always "they". A 'src' row (Source AI's own
@@ -52280,14 +52273,6 @@ if(typeof module!=='undefined'&&module.exports){
    is said when it is turned down. A step a page does not have is left out.
    A read or a move changes no record.
 
-   THE SECOND WAY IN, 24 December (CQ design D2). A turn no words fit goes to
-   the reply model, which may name one ask in wants. net is the plain name it
-   is given, or a function answering a list of {name, arg, offer} when one ask
-   opens many things. An ask with no net can not be reached that way, and
-   delete has none on purpose: it takes the person's own words. offer is the
-   one short question asked before anything that moves, opens or writes, and
-   every job has one. A read with no offer is answered at once.
-
    THE ORDER IS THE ORDER THE CARDS WERE FIRST PLUGGED, and it is load
    bearing (engine/hubintent.js says why). A card may be plugged in two
    halves, its words in the engine and its hands in ui/, and the second half
@@ -52317,24 +52302,13 @@ function cqAsk(name){
 function cqJob(name){
  for(var id in CQ_PLUGS)if(CQ_PLUGS[id].job[name])return CQ_PLUGS[id].job[name];
  return null;}
-/* what the model may name, as {name, intent, arg, offer}. A job with no offer
-   is left out, so one that forgot its question can never be reached. */
-var CQ_NET_MAX=48;   /* the server keeps this many (TALK_ABILITIES_MAX, reboot-os talk.js) */
-function cqNets(){
- var out=[];
- for(var id in CQ_PLUGS)CQ_PLUGS[id].asks.forEach(function(a){
-  if(!a.net||a.name==='del')return;
-  (typeof a.net==='function'?a.net():[{name:a.net}]).forEach(function(x){
-   var o={name:x.name,intent:a.name,arg:x.arg||'',offer:x.offer||a.offer||''};
-   if((a.kind!=='job'||o.offer)&&/^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$/.test(o.name))out.push(o);});});
- return out.slice(0,CQ_NET_MAX);}
 /* RUN WHAT MATCHED: a read answers, a job names the thing and asks. It never
    reaches run: only the yes to that question does (hubAnswer, ui/hub.js). */
 function cqRun(it){
  var a=cqAsk(it.intent), j=a&&a.card.job[it.intent], f=a&&(a.ask.kind==='job'?j&&j.preview:a.card.read[it.intent]);
  var r=f?f(it.arg,it):'';
  return r&&typeof r==='object'?r:{say:r||''};}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPlug:cqPlug,cqCard:cqCard,cqAsk:cqAsk,cqNets:cqNets});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqPlug:cqPlug,cqCard:cqCard,cqAsk:cqAsk});
 /* ============================================================
    CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
    Only what the quick release needs: the three run sizes, and reading a
@@ -52431,13 +52405,13 @@ function hubNorm(text){
    release is staged runs it. Ready, I am ready and a bare okay are yeses here
    and only here, because a release is waiting on them. */
 var HUB_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|ready|i am ready|i'm ready|im ready|go|begin|start|go ahead|do it|start it|begin it|go on)(?: (?:please|now|begin|start|go|do it|ready))?$/;
-var HUB_NO=/^(?:no|no thanks|no thank you|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
+var HUB_NO=/^(?:no|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
 var HUB_QR1=/^(?:(?:do|run|start|begin|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?quick release\b\s*(.*)$/;
 var HUB_QR2=/^(?:do|run|start|begin|open|make|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;
 var HUB_QR_NOT=/^(?:is|was|isn't|doesn't|does|did|won't|keeps|has|had|didn't|never|always|broke|broken)\b/;
 var HUB_AVATAR=/^(?:how is|how are|what is|tell me about|check on|check in on|update me on|give me an update on|where is|status of)\s+my avatar(?:\s+(?:doing|going|today|now|right now|at))*$/;
 var HUB_HEAVY=[
- /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top|main)(?:\s+(?:thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
+ /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top)(?:\s+(?:thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
  /^(?:what is|which is)\s+(?:weighing|sitting|pressing|heaviest)(?:\s+(?:on me|in me|on|for me))?(?:\s+(?:the )?(?:most|heaviest|hardest))?(?:\s+(?:right now|now|today))?$/,
  /^(?:what is|which is)\s+(?:carrying|holding)\s+the\s+most(?:\s+charge)?(?:\s+(?:right now|now|today|in me))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:most|heaviest)\s+(?:charged|loaded|weight|load)(?:\s+(?:thing|one|pattern|address))?$/];
@@ -52556,16 +52530,6 @@ var HUB_ARCH=[HUB_FIG('archetypes?'),/^(?:which|what) archetypes? am i$/];
 var HUB_POINTS=[HUB_FIG('points'),/^how many points (?:do i have|have i got|have i earned|have i)(?: (?:now|today|so far))*$/];
 var HUB_DID=[/^(?:what have i|what did i) (?:achieved?|earned?)(?: (?:so far|lately|today|this week))*$/,/^(?:what are|tell me|list|read me) my (?:achievements|badges)(?: so far)?$/];
 var HUB_DOING=/^how am i (?:doing|going|getting on)(?: (?:right now|now|today|so far|lately|this week))*$/;
-/* WHAT THE EXAM STILL MISSED, 24 December. The sun sign, the chosen stack and
-   the daily summary's own lines, each read off the page that draws it, and two
-   things CQ can not do, said plainly instead of left to a model that might say
-   it did. Anchored whole, as every one above is. */
-var HUB_SUN=[HUB_FIG('(?:sun|star|zodiac) sign'),/^(?:what|which) (?:(?:sun|star|zodiac) )?sign am i$/];
-var HUB_WHO=[/^who am i$/,HUB_FIG('stack')];
-var HUB_MORNING=[/^(?:read|give|tell|show)(?: me)? my (?:morning|(?:morning|daily) summary)(?: (?:now|today|please))?$/,/^what is my (?:morning|daily) summary$/];
-/* only the app's own numbers: "put my kids to bed at 8" is an evening */
-var HUB_SETNUM=/^(?:set|put|change|move|turn) my (?:c ?q|d ?q|coherence|shadow weight|score|anger|shame|guilt|fear|grief|apathy|desire|pride|craving|sadness|anxiety|[a-z]+ law|law of [a-z]+) (?:down |up |back )?(?:to|at) (?:a )?(?:\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten)$/;
-var HUB_REMIND=/^(?:remind me|set (?:me )?(?:a|an) (?:reminder|alarm)|set my alarm)(?: to [a-z' ]+?)? (?:(?:(?:at|in|for|on|every) )?(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|noon|midnight|an hour|half an hour|day|night|the morning|the evening|(?:sun|mon|tues|wednes|thurs|fri|satur)day|tomorrow|tonight|am|pm|o'clock|minutes?|hours?|morning|evening)(?: |$))+$/;
 /* EVERY PAGE BY THE NAME ON ITS DOOR, 24 December (CQ design T9). The names
    are read off TABDEF and TABEXTRA (engine/core.js), so a page added there
    opens by name with nothing written here. HUB_PAGE_TOO is only what people
@@ -52577,11 +52541,6 @@ var HUB_PAGE=/^(open|show me|pull up|bring up|switch to|jump to|let me see|can i
 function hubPageOf(name){
  var n=HUB_PAGE_TOO[name]||name;
  return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return T.nm.toLowerCase()===n;})[0]||null;}
-/* the same pages for the reply model to name (engine/cqplug.js). A closed page
-   and one whose name is an ordinary word are left out, and the page is asked about first: a guess never moves anyone */
-function hubPageNets(){
- return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return !T.held&&T.k!==TAB.STORY&&!HUB_PAGE_PLAIN.test(T.nm.toLowerCase());}).map(function(T){
-  return {name:'open-'+T.nm.toLowerCase().replace(/[^a-z0-9]+/g,'-'),arg:T.nm.toLowerCase(),offer:'Open '+T.nm+'?'};});}
 function hubAskPage(t,raw){
  var m=HUB_SHOW.exec(t); if(m)return {arg:HUB_SURFACE[m[1]]||''};
  m=HUB_PAGE.exec(t); var T=m&&hubPageOf(m[2]); if(!T)return null;
@@ -52621,36 +52580,30 @@ function hubAskAff(t){
  if(HUB_AFF_NOT.test(th))return false;
  return {arg:th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim()};}
 cqPlug({id:'delete',asks:[{name:'del',kind:'job',words:function(t,raw){var d=hubDel(t,raw); return d&&{arg:d.arg};}}]});
-cqPlug({id:'release',asks:[{name:'audio',kind:'job',net:'audiobook',offer:'Want an audiobook release?',words:hubAskAudio},
- {name:'qr',kind:'job',net:'quick-release',offer:'Want a quick release?',words:hubAskQr}]});
+cqPlug({id:'release',asks:[{name:'audio',kind:'job',words:hubAskAudio},{name:'qr',kind:'job',words:hubAskQr}]});
 cqPlug({id:'avatar',asks:[
- {name:'challenges',kind:'read',net:'avatar-challenges',also:true,words:[HUB_CHALS]},
+ {name:'challenges',kind:'read',also:true,words:[HUB_CHALS]},
  {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
- {name:'avatar',kind:'read',net:'avatar-status',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
-cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',net:'heaviest-pattern',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',net:'what-changed',also:true,words:HUB_CHANGED},
- {name:'cq',kind:'read',net:'cq-score',also:true,words:HUB_CQ},{name:'dq',kind:'read',net:'dq-score',also:true,words:HUB_DQ},
- {name:'laws',kind:'read',net:'lowest-laws',also:true,words:HUB_LAWS},{name:'doing',kind:'read',net:'progress-so-far',also:true,words:[HUB_DOING]},
- {name:'morning',kind:'read',net:'daily-summary',words:HUB_MORNING}]});
+ {name:'avatar',kind:'read',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
+cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',also:true,words:HUB_CHANGED},
+ {name:'cq',kind:'read',also:true,words:HUB_CQ},{name:'dq',kind:'read',also:true,words:HUB_DQ},
+ {name:'laws',kind:'read',also:true,words:HUB_LAWS},{name:'doing',kind:'read',also:true,words:[HUB_DOING]}]});
 cqPlug({id:'pages',asks:[
- {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
+ {name:'show',kind:'read',words:hubAskPage},
  {name:'back',kind:'read',words:[HUB_BACK]}]});
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
- {name:'help',kind:'read',net:'what-cq-can-do',words:[HUB_HELP]},{name:'tour',kind:'read',net:'app-tour',offer:'Want the tour?',words:HUB_TOUR},
- {name:'thread',kind:'read',net:'where-we-left-off',words:HUB_THREAD},
- {name:'setnum',kind:'read',words:[HUB_SETNUM]},{name:'remind',kind:'read',words:[HUB_REMIND]}]});
-cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',net:'todays-ritual',words:HUB_RITUAL}]});
-cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',net:'past-releases',also:true,words:HUB_REL}]});
-cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',net:'wisdom-card',words:function(t){
+ {name:'help',kind:'read',words:[HUB_HELP]},{name:'tour',kind:'read',words:HUB_TOUR},{name:'thread',kind:'read',words:HUB_THREAD}]});
+cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',words:HUB_RITUAL}]});
+cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',also:true,words:HUB_REL}]});
+cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',words:function(t){
  var m=hubFirst(HUB_KNOW,t); return m&&{arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}}]});
-cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',net:'new-affirmation',offer:'Want a new affirmation?',words:hubAskAff}]});
+cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
 /* the first ask only opens the listening; the job is keeping it once they stop */
-cqPlug({id:'story',asks:[{name:'story',kind:'read',net:'tell-a-story',offer:'Want to tell me a story?',words:HUB_STORY},
- {name:'keep',kind:'job',net:'keep-this-talk',offer:'Want to keep this talk?',words:hubAskKeep}]});
-cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',net:'archetypes',also:true,words:HUB_ARCH},
- {name:'sun',kind:'read',net:'sun-sign',words:HUB_SUN},{name:'stack',kind:'read',net:'chosen-stack',words:HUB_WHO}]});
-cqPlug({id:'progress',asks:[{name:'points',kind:'read',net:'points',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',net:'achievements-earned',also:true,words:HUB_DID}]});
+cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY},{name:'keep',kind:'job',words:hubAskKeep}]});
+cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',also:true,words:HUB_ARCH}]});
+cqPlug({id:'progress',asks:[{name:'points',kind:'read',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',also:true,words:HUB_DID}]});
 /* ctx is {staged, story, helped, counting, deleting, gone, running}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
@@ -52833,7 +52786,9 @@ if(typeof module!=='undefined'&&module.exports){
      twelve rows at most, three kept from any one turn, newest first, one row
      per phrase whatever its case; thirty days and a row is gone; one offer a
      day, and an offer that was only asked about is not spent until it is
-     said (thrOffered); a no closes the offer for seven days; never a thread
+     said (thrOffered); a no rests THAT ONE THREAD for seven days and "drop it"
+     drops that one until the person raises it (24 December, it used to quiet
+     every thread); two stories about one person are two rows; never a thread
      about a loss unless the person raised it; and never in the first twenty
      seconds of a mic open if the person has started talking, because the
      person who opens their mouth first has something to say and a question
@@ -52851,8 +52806,17 @@ if(typeof module!=='undefined'&&module.exports){
    ============================================================ */
 var THR_KEY=PKEY+'.threads';
 var THR_MAX=12, THR_TURN=3, THR_DAYS=30, THR_NO_DAYS=7, THR_MIC_MS=20000, THR_PHRASE=48;
-/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss}], offered:'yyyy-mm-dd'|'', no:ms|0}}}.
-   Anything that is not that shape reads as empty rather than trusted. */
+/* an offer is not made again until the person's own next day AND this long
+   after the last one, so five to midnight and five past are one evening */
+var THR_GAP_MS=6*36e5;
+/* the whole ledger: {by:{pid:{rows:[{p,t,a,open,loss,id,n,d}], offered:'yyyy-mm-dd'|'', at:ms}}}.
+   offered is the PERSON'S OWN date the last offer was said, at the moment it
+   was said. n is when they said not now to that row, d when they said drop
+   it; both are dates and not states, because whether a row is quiet is worked
+   out (thrQuiet): a row said again after its n or d is a row they raised.
+   Anything that is not that shape reads as empty rather than trusted. A list
+   from before 24 December has no `at` and one `no` for the whole profile, and
+   thrState reads both: nothing is rewritten until the next write. */
 function thrReadAll(){
  try{
   var t=STORE.get(THR_KEY), o=t?JSON.parse(t):null;
@@ -52873,7 +52837,24 @@ function thrState(all,pid){
  if(!s||typeof s!=='object'||Array.isArray(s))s={rows:[],offered:'',no:0};
  if(!Array.isArray(s.rows))s.rows=[];
  s.rows=s.rows.filter(function(r){return r&&typeof r.p==='string'&&r.p&&isFinite(r.t);});
+ /* the old no was about whichever row was on offer when it was said, which
+    was the newest one that was not a loss. It rests that row and no other. */
+ if(s.no){
+  var was=s.rows.filter(function(r){return r.t<=s.no&&!r.loss&&r.open!==false;})[0];
+  if(was&&!(was.n>s.no))was.n=s.no;
+  s.no=0;}
  return s;}
+/* IS THIS ROW QUIET. Resting for seven days after a not now, or dropped with
+   no end; and neither once the person has said it again since. */
+function thrDropped(r){return !!r.d&&r.t<=r.d;}
+function thrResting(r,n){return !!r.n&&r.t<=r.n&&n-r.n<THR_NO_DAYS*864e5;}
+function thrQuiet(r,n){return thrDropped(r)||thrResting(r,n);}
+/* THE ONE ROW A CALLER MEANS. A row is its id. Its phrase finds it only when
+   it has no id (a row from before ids), because two boss stories are both
+   "the boss thing". A bare phrase means the newest row under it. */
+function thrFind(s,ref){
+ var id=ref&&typeof ref==='object'?ref.id:'', p=String(ref&&typeof ref==='object'?ref.p:ref||'').toLowerCase();
+ return s.rows.filter(function(r){return id?r.id===id:r.p.toLowerCase()===p&&(typeof ref!=='object'||!r.id);})[0]||null;}
 /* a row is live for thirty days from the last time it was said */
 function thrFresh(r,now){return now-r.t<=THR_DAYS*864e5;}
 /* the phrase as kept: spaces folded, edge punctuation off, cut at a word. Empty
@@ -52908,7 +52889,7 @@ function thrRecord(pid,items,o){
  o=o||{};
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone={};
+ var now=thrMs(o.now), all=thrReadAll(), s=thrState(all,pid), take=[], seen={}, gone=[];
  (Array.isArray(items)?items:[]).forEach(function(it){
   if(take.length>=THR_TURN||!it)return;
   var id=typeof it.id==='string'?it.id.replace(/[^a-z0-9]/gi,'').slice(0,24):'';
@@ -52921,15 +52902,20 @@ function thrRecord(pid,items,o){
   var found=null;
   if(id)s.rows.forEach(function(r){if(!found&&r.id===id)found=r;});
   var p=thrClean(found&&id?found.p:it.p), k=p.toLowerCase(); if(!p||seen[k])return;
-  if(id&&!found)s.rows.forEach(function(r){if(!found&&!r.id&&r.p.toLowerCase()===k)found=r;});
-  seen[k]=1; if(found)gone[found.p.toLowerCase()]=1;
+  /* A SECOND STORY ABOUT THE SAME PERSON IS A SECOND ROW, 24 December. The
+     phrase was the key, so a new "the boss thing" wiped the last one. An item
+     with an id joins a row with no id only while that could be the same
+     telling (THR_PIN_MS); an item with none is only a phrase said again, and
+     freshens the newest row under it. */
+  if(!found)s.rows.forEach(function(r){if(!found&&r.p.toLowerCase()===k&&(!id||(!r.id&&now-r.t<=THR_PIN_MS)))found=r;});
+  seen[k]=1; if(found)gone.push(found);
   var row=Object.assign({},found||{},{p:p,t:now,a:String(it.a||(id&&found&&found.a)||'').slice(0,16),open:it.open!==false,loss:!!it.loss||!!(found&&found.loss)});
   if(id)row.id=id;
   take.push(row);});
  if(!take.length)return {ok:false,err:'Nothing'};
- /* one row per phrase: the older copy is the one that goes, and a loss flag
-    once set stays set, so saying the phrase again cannot make a loss offerable */
- var kept=s.rows.filter(function(r){var k=r.p.toLowerCase();return thrFresh(r,now)&&!seen[k]&&!gone[k];});
+ /* the only row that goes is the one just rewritten, and a loss flag once set
+    stays set, so saying the phrase again cannot make a loss offerable */
+ var kept=s.rows.filter(function(r){return thrFresh(r,now)&&gone.indexOf(r)<0;});
  s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
  s.rows=take.concat(kept).slice(0,THR_MAX);
  all.by[pid]=s;
@@ -52964,26 +52950,44 @@ function thrPin(state,text,phrase,now){
  if(!ph)return null;
  var st={id:thrId(n),p:ph,t:n};
  return {state:st,item:{id:st.id,p:ph}};}
-/* the live rows, newest first. Never writes. */
+/* the live rows, newest first, a resting one included and a dropped one not.
+   Never writes. */
 function thrLive(pid,now){
  if(!pid)return [];
  var n=thrMs(now), s=thrState(thrReadAll(),pid);
- return s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false;});}
-function thrDay(now,off){return new Date(now-(off||0)*6e4).toISOString().slice(0,10);}
+ return s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&!thrDropped(r);});}
+/* THE PERSON'S OWN DATE. off is the minutes to ADD to UTC: Oakland in winter is
+   -480. It was subtracted here until 24 December, and thrOffered wrote the UTC
+   date beside it, so from 8 in the morning to 4 in the afternoon in Oakland the
+   two never matched and an offer just said was offered again. */
+function thrDay(now,off){return new Date(now+(off||0)*6e4).toISOString().slice(0,10);}
+/* HAS TODAY'S OFFER BEEN SAID. The date must have moved on, not merely
+   changed, so flying west does not buy a second one. A stamp more than a day
+   ahead of the clock is a clock that was wrong and is not believed. A list from
+   before the stamp holds a UTC date and no hour, so it is quiet until every
+   zone is past it. */
+function thrSpent(s,n,off){
+ if(!s.offered)return false;
+ if(!s.at){var d=Date.parse(s.offered+'T00:00:00Z'); return isFinite(d)&&n>=d-864e5&&n<d+2*864e5;}
+ if(s.at>n+864e5)return false;
+ return n-s.at<THR_GAP_MS||thrDay(n,off)<=s.offered;}
 /* THE OFFER. One row or null, and the line CQ says. ctx is {said, micMs,
    raised, off}: said is whether the person has begun to talk or type, micMs
    how long the mic has been open, raised whether the person themselves
    brought a loss thread up, off the minutes to add to UTC for the person's
-   own day. Asking is free: nothing here writes, so a screen that draws the
+   own day. A quiet row is passed over, and so is any older row whose
+   phrase is the same as a quiet one or a loss, because the question would be
+   the same words they just turned down. Asking is free: nothing here writes, so a screen that draws the
    line twice has not spent it. thrOffered spends it, when it is said. */
 function thrOffer(pid,now,ctx){
  ctx=ctx||{};
  if(!pid)return null;
  var n=thrMs(now), s=thrState(thrReadAll(),pid);
- if(s.no&&n-s.no<THR_NO_DAYS*864e5)return null;
- if(s.offered&&s.offered===thrDay(n,ctx.off))return null;
+ if(thrSpent(s,n,ctx.off))return null;
  if(ctx.said&&(typeof ctx.micMs!=='number'||ctx.micMs<THR_MIC_MS))return null;
- var rows=s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&(!r.loss||ctx.raised);});
+ var shut=function(r){return s.rows.some(function(x){
+  return x.p.toLowerCase()===r.p.toLowerCase()&&((x.loss&&!ctx.raised)||(thrDropped(x)&&r.t<=x.d)||(thrResting(x,n)&&r.t<=x.n));});};
+ var rows=s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&!shut(r);});
  if(!rows.length)return null;
  return {row:rows[0], line:'Last time you were on '+rows[0].p+'. Want to pick that up?'};}
 /* a small write to the profile's own state, refused on a worked example */
@@ -52992,25 +52996,43 @@ function thrTouch(pid,o,f){
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
  var all=thrReadAll(), s=thrState(all,pid); f(s); all.by[pid]=s; return thrWriteAll(all);}
-function thrOffered(pid,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.offered=thrDay(n,0);});}
-function thrDecline(pid,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.no=n; s.offered=thrDay(n,0);});}
+/* the day is spent. Every answer spends it too: a person who talks over the
+   offer to say no has had it, whether or not the voice finished. */
+function thrSpend(s,n,off){s.offered=thrDay(n,off); s.at=n;}
+function thrOffered(pid,now,own,off){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){thrSpend(s,n,off);});}
+/* NOT NOW, for one row. thrRest is the rest alone, for a caller that is not
+   answering an offer; thrDecline is a no to the offer. With no row named it is
+   the one that was on offer. {ok:true,row:false} is a row that is not there. */
+function thrMark(pid,ref,now,own,key,also){
+ var n=thrMs(now), hit=false;
+ var w=thrTouch(pid,{own:own},function(s){
+  var r=ref?thrFind(s,ref):s.rows.filter(function(x){return thrFresh(x,n)&&x.open!==false&&!x.loss&&!thrQuiet(x,n);})[0];
+  if(r){r[key]=Math.max(n,r.t); hit=true;}
+  if(also)also(s,n);});
+ return w.ok?{ok:true,row:hit}:w;}
+function thrRest(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'n'):{ok:false,err:'Nothing'};}
+function thrDecline(pid,now,own,ref,off){return thrMark(pid,ref,now,own,'n',function(s,n){thrSpend(s,n,off);});}
+/* DROP IT, for one row, with no end date. Only the person can pick it up. */
+function thrDrop(pid,ref,now,own){return ref?thrMark(pid,ref,now,own,'d'):{ok:false,err:'Nothing'};}
 /* a yes: the row is said again, so it is the freshest and keeps its angle. It
-   does not close the offer, a person who said yes today may be offered the
+   spends the day and no more: a person who said yes today may be offered the
    next thread tomorrow. */
-function thrAccept(pid,phrase,now,own){
- var n=thrMs(now), k=String(phrase||'').toLowerCase();
+function thrAccept(pid,ref,now,own,off){
+ var n=thrMs(now);
  return thrTouch(pid,{own:own},function(s){
-  s.no=0;
-  s.rows.forEach(function(r){if(r.p.toLowerCase()===k){r.t=n; r.open=true;}});
+  var r=thrFind(s,ref);
+  if(r){r.t=n; r.open=true; delete r.n; delete r.d;}
+  thrSpend(s,n,off);
   s.rows.sort(function(a,b){return b.t-a.t;});});}
-/* A YES AND A NO TO THE OFFER. Strict, and short: a long turn is a story that
+/* A YES, A NO AND A DROP IT TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
 var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
 var THR_NO=/^(?:no|nope|nah|not now|not today|no thanks|no thank you|not really|later|maybe later|not right now|another time)$/;
+var THR_DROP=/^(?:no )?(?:please )?(?:just )?drop (?:it|that|this|that one|this one)(?: please)?$/;
 function thrAnswer(text){
  var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\blet's\b/g,'let us').replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
  if(!t||t.split(' ').length>5)return '';
- return THR_YES.test(t)?'yes':THR_NO.test(t)?'no':'';}
+ return THR_DROP.test(t)?'drop':THR_YES.test(t)?'yes':THR_NO.test(t)?'no':'';}
 /* A PROFILE DELETED TAKES ITS THREADS WITH IT, the same obligation rcptForget
    meets for receipts (engine/capture.js): a person who deletes a profile is
    not leaving where they were behind under another key. */
@@ -53022,14 +53044,16 @@ function thrForget(pid){
  var w=thrWriteAll(all); return w.ok?{ok:true,gone:gone}:w;}
 /* WHAT WERE WE ON. Answered from the ledger, and a person who asks is told
    even a loss thread, because they raised it. Only the newest is named, so
-   the answer is a sentence and not a list. */
+   the answer is a sentence and not a list, and one they said not now to is
+   named only when nothing else is open. */
 function thrWhere(pid,now){
- var rows=thrLive(pid,now);
+ var n=thrMs(now), rows=thrLive(pid,n), up=rows.filter(function(r){return !thrResting(r,n);});
+ if(up.length)rows=up;
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
-  thrDecline:thrDecline,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+  thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE FUNNEL/QUIZ SELF-REPORT STATEMENTS. The pre-account quiz asks one
    first-person statement per law, per archetype and per self-reported
