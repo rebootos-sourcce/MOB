@@ -9,8 +9,10 @@
 - Published with step 5: CQ says CQ, DQ, lowest laws, archetypes and points, and opens every page by name (`edf403ecc`).
 - Live: step 10, the first part, delete by voice (`6374de7b6`). Ritual by voice and body words are not started.
 - Pushed with this note: step 6, the notes are in three groups, a guess may only be asked about, and a reading you turned down is never sent again. The server half is merged (Reboot-OS #177).
+- Live: step 7, keep the talk (`a41843d41`).
+- Pushed with this note: step 8, the second way to understand. When your words fit nothing CQ knows, the reply may name what you asked for: the page's own number answers, and a job is one short question that does nothing without your yes. The server half is merged (Reboot-OS #178). Of 34 plain asks, 26 are answered at once and 3 more this way, with a stand in model. How often the real one names it right is not measured.
 - Building: talking over CQ (the voice track).
-- Not started: keep the talk (7), the second way to understand (8), close the loop (9).
+- Not started: close the loop (9).
 - PROBLEM, not fixed: seven test files are run by no job, so the full test run on main is red by name (`nobar`, `nozero`, `pcmstream`, `pulse-probe`, `pulse-probe-fixture`, `talkowner`, `voicecache`), and `tests/journalmarks.js` stops with an error at a dose of 100. Neither blocks a publish.
 
 **Board note, 22 Dec night. Live by a green publish (`7399cff7f`); not yet read on the site by eye.**

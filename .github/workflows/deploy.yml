@@ -638,6 +638,7 @@ jobs:
           # neither told the other's release (tests/personbrief.js, nightly until now).
           # CQ knows what it did, 24 December (CQ design D4): what the hub said and did is in the model's next turn, from the receipt
           - { gate: hubtalk, timeout: 20, command: node tests/hubtalk.js }
+          - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # two ways to understand, one way to act, 24 December (CQ design D2): the reply may name what was asked for, and nothing runs or is written without a yes
           - { gate: hubwants, timeout: 20, command: node tests/hubwants.js }

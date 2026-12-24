@@ -125,6 +125,13 @@ var HUB_STORY=[
  /^(?:can|could|may) i\s+(?:talk|vent|share|talk to you|vent to you|share something|talk to someone)$/,
  /^(?:story time|here is a story|here is something)$/];
 var HUB_STORYEND=/^(?:stop|that is all|that is it|that is everything|i am done|i'm done|im done|i am finished|i'm finished|done|finished|all done|end|enough|that will do|that is enough|stop talking|stop the story|end the story|i am done talking|i'm done talking|i am through)(?: (?:now|talking|here|for now|please|there))?$/;
+/* KEEP THE TALK, 24 December (CQ design T4). Inside a story its end already
+   asked Keep this?; in ordinary talk "save this" fell through and was filed as
+   one more line of the story. Read whole and never as a wish ("I want to keep
+   this"), and never while a release is open, where "I'm done" is the release's. */
+var HUB_KEEP=/^(?:(?:i am|i'm|im) (?:done|finished)(?: talking)?|(?:save|keep|remember) (?:this|that)(?: (?:story|talk|conversation))?)(?: (?:now|for now|for today|for me|please))?$/;
+function hubAskKeep(t,raw,ctx){
+ return !ctx.running&&HUB_KEEP.test(t)&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:/^i/.test(t)?'done':''}:null;}
 /* WHAT WERE WE ON, 22 December (engine/threads.js): the person asks where they
    left off, and CQ answers from the ledger of open threads. Anchored and short
    like every other request here, and the words are the ones tests/threads.js
@@ -272,12 +279,13 @@ cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',net:'past-releases',als
 cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',net:'wisdom-card',words:function(t){
  var m=hubFirst(HUB_KNOW,t); return m&&{arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}}]});
 cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',net:'new-affirmation',offer:'Want a new affirmation?',words:hubAskAff}]});
-/* the ask only opens the listening; the job is keeping it once they stop */
-cqPlug({id:'story',asks:[{name:'story',kind:'read',net:'tell-a-story',offer:'Want to tell me a story?',words:HUB_STORY}]});
+/* the first ask only opens the listening; the job is keeping it once they stop */
+cqPlug({id:'story',asks:[{name:'story',kind:'read',net:'tell-a-story',offer:'Want to tell me a story?',words:HUB_STORY},
+ {name:'keep',kind:'job',net:'keep-this-talk',offer:'Want to keep this talk?',words:hubAskKeep}]});
 cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',net:'archetypes',also:true,words:HUB_ARCH},
  {name:'sun',kind:'read',net:'sun-sign',words:HUB_SUN},{name:'stack',kind:'read',net:'chosen-stack',words:HUB_WHO}]});
 cqPlug({id:'progress',asks:[{name:'points',kind:'read',net:'points',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',net:'achievements-earned',also:true,words:HUB_DID}]});
-/* ctx is {staged, story, helped, counting, deleting, gone}, all booleans. Returns null for anything that is not a request on
+/* ctx is {staged, story, helped, counting, deleting, gone, running}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
    here first; an ask is whatever card fits (engine/cqplug.js). */

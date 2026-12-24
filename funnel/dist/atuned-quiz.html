@@ -9431,6 +9431,10 @@ var HUB_STORY = [
 /^(?:story time|here is a story|here is something)$/
 ];
 var HUB_STORYEND = /^(?:stop|that is all|that is it|that is everything|i am done|i'm done|im done|i am finished|i'm finished|done|finished|all done|end|enough|that will do|that is enough|stop talking|stop the story|end the story|i am done talking|i'm done talking|i am through)(?: (?:now|talking|here|for now|please|there))?$/;
+var HUB_KEEP = /^(?:(?:i am|i'm|im) (?:done|finished)(?: talking)?|(?:save|keep|remember) (?:this|that)(?: (?:story|talk|conversation))?)(?: (?:now|for now|for today|for me|please))?$/;
+function hubAskKeep(t, raw, ctx) {
+return !ctx.running && HUB_KEEP.test(t) && !HUBD_WISH.test(String(raw || '').toLowerCase()) ? { arg: /^i/.test(t) ? 'done' : '' } : null;
+}
 var HUB_THREAD = [
 /^(?:what|where)\s+(?:were|was)\s+(?:we|i)\s+(?:on|at|up to|talking about|doing)(?:\s+(?:last time|before|yesterday|the other day|again))?$/,
 /^where\s+(?:did|do)\s+we\s+(?:leave off|leave it|stop|get to|finish)(?:\s+(?:last time|before|yesterday))?$/,
@@ -9574,7 +9578,8 @@ var m = hubFirst(HUB_KNOW, t);
 return m && { arg: String(m[1] || '').replace(/^(?:the |my |a |an )/, '').trim() };
 } }] });
 cqPlug({ id: 'affirmation', asks: [{ name: 'aff', kind: 'job', net: 'new-affirmation', offer: 'Want a new affirmation?', words: hubAskAff }] });
-cqPlug({ id: 'story', asks: [{ name: 'story', kind: 'read', net: 'tell-a-story', offer: 'Want to tell me a story?', words: HUB_STORY }] });
+cqPlug({ id: 'story', asks: [{ name: 'story', kind: 'read', net: 'tell-a-story', offer: 'Want to tell me a story?', words: HUB_STORY },
+{ name: 'keep', kind: 'job', net: 'keep-this-talk', offer: 'Want to keep this talk?', words: hubAskKeep }] });
 cqPlug({ id: 'stack', asks: [{ name: 'archetype', kind: 'read', net: 'archetypes', also: true, words: HUB_ARCH },
 { name: 'sun', kind: 'read', net: 'sun-sign', words: HUB_SUN }, { name: 'stack', kind: 'read', net: 'chosen-stack', words: HUB_WHO }] });
 cqPlug({ id: 'progress', asks: [{ name: 'points', kind: 'read', net: 'points', also: true, words: HUB_POINTS }, { name: 'achieved', kind: 'read', net: 'achievements-earned', also: true, words: HUB_DID }] });
