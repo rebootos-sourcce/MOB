@@ -572,6 +572,8 @@ jobs:
           # The Story page without the purple fog and the person's room inside CQ, 21 December,
           # rule 298 (tests/storycq.js, B1 to B18). Real Chromium, about four minutes.
           - { gate: storycq, timeout: 20, command: node tests/storycq.js }
+          # the person's atmosphere behind CQ, owner ruling 24 December (tests/cqatmosphere.js).
+          - { gate: cqatmosphere, timeout: 20, command: node tests/cqatmosphere.js }
           # The ring on the Story page however slowly the app arrives, 24 December, a tester's report (tests/ringspeed.js). Real Chromium.
           - { gate: ringspeed, timeout: 20, command: node tests/ringspeed.js }
           # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js, J1 to J10). Real Chromium.
@@ -928,6 +930,10 @@ jobs:
           # sure all the stuff is above the fold". Every row inside 1600 by
           # 1000, the strip and the red rows inside 390 by 844.
           - { gate: statuspagefit, timeout: 20, command: node tests/statuspagefit.js }
+          # ADDED 24 December, the Avatar page keeps what it is given: Refine CQ
+          # drawn in order, what to do today inside the plate, an answer changed
+          # after the quiz still changed after a reload, a refused save said.
+          - { gate: avkeep, timeout: 20, command: node tests/avkeep.js }
           # SOURCE shared rail synthetic browser acceptance; measured 24/24 in canonical 46989531855.
           - { gate: source-insight-conversation, timeout: 20, command: node tests/source-insight-conversation.js }
           - { gate: insightrail, timeout: 20, command: node tests/insightrail.js }
@@ -946,6 +952,9 @@ jobs:
           # ADDED 21 December: the harmonic tones sustained, soft, two ears 4 Hz apart,
           # no pulse and no modulation node, the pulse kept as a setting. Nightly.
           - { gate: harmbloom, timeout: 20, command: node tests/harmbloom.js }
+          # ADDED 24 December: Listen is one held tone, each ear flat within 1 per cent, no
+          # notes close enough to throb, and a setting for speakers. Nightly.
+          - { gate: harmsteady, timeout: 20, command: node tests/harmsteady.js }
           # ADDED 21 December: the top bar chip names a signed in person (record name,
           # else the address's first word) and an unread Avatar carries its CQ door.
           - { gate: profchip, timeout: 20, command: node tests/profchip.js }

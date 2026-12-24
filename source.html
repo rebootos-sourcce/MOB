@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5510 9616a6387 2026-12-24 19:03"><head><meta charset="utf-8">
+<html lang="en" data-build="v898 2ef5add0c 2026-12-24 18:43"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14792,6 +14792,22 @@ body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-templat
 body.tab-story.st-full .st-colw{grid-column:1;flex:1 1 auto}
 body.tab-story.st-full #stjr{position:relative;background:#FFFFFF;border:0;box-shadow:none;border-radius:20px;padding:0;color:#1B1714;justify-content:center;align-items:center}
 body.tab-story.st-full #stjr>#unicloud{display:none}
+/* THE PERSON'S ATMOSPHERE, the back of the centre panel on Story and Journal
+   (ui/wheel.js, airDraw). z -1 inside the panel's own stacking context, so it
+   lies over the panel's white and under everything else in it, positioned or not
+   (#story is not positioned on a phone, so z 0 painted over it). Journal's column goes clear so
+   the white is the panel's own and the atmosphere lies on it, under the column.
+   The page-wide #bgaura is off on Story at every width, so the atmosphere never
+   shows outside the panel (the 20 December ruling on the rail). */
+#stair{display:none}
+body.snow.tab-story #stair{display:block;position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit}
+body.snow.tab-story #stage{isolation:isolate}
+body.snow.tab-story.st-full #stjr{background:transparent}
+html body.snow.tab-story #bgaura{display:none!important}
+/* the two greys on the writing page, a step darker because they now lie on the
+   atmosphere: on the strongest reading each keeps at least what it read on white */
+body.snow.tab-story.st-full #stjr.j3-page .j3-q{color:#7C756D}
+body.snow.tab-story.st-full #stjr.j3-page .st-ta::placeholder{color:#5C5752}
 body.tab-story.st-full #stjr .st-glow{background:none;border:0;box-shadow:none;flex:1 1 auto;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
 body.tab-story.st-full #stjr .st-glow::before,body.tab-story.st-full #stjr .st-glow::after{display:none}
 body.tab-story.st-full #stjr .st-uni{flex:none;height:min(calc(100% - 48px),calc(var(--f-l)*2.07));aspect-ratio:1;width:auto;max-width:100%}
@@ -16250,6 +16266,9 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
   <!-- ============ STAGE ============ -->
   <div id="bmdock"></div>
   <div class="glass stage" id="stage">
+   <!-- the person's atmosphere on Story and Journal, first so that everything
+        in the panel is painted over it (ui/wheel.js, airDraw) -->
+   <canvas id="stair" aria-hidden="true"></canvas>
    <!-- THE DOCK LEFT THE STAGE'S FOOT FOR THE LEFT RAIL, ED in TASKS.md, his
         words: "now that we've got the circular one up here, all the buttons on
         the bottom don't make sense, you should go on the left hand side." It
@@ -68660,256 +68679,6 @@ if(typeof module!=='undefined'&&module.exports){
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 
 try{window.__at&&window.__at('engine/threads.js');}catch(e){}
-/* ============================================================
-   THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
-   ocean of questions. So the threads is really about plucking on something
-   that it hears in someone's register, negative register, and going, 'Hey,
-   well, what is that? Let's follow this.' In an inquisitive way." And, 19
-   December: "We don't hammer a person with threads."
-
-   Reads one turn and answers with at most one phrase out of it, letter for
-   letter, and the one question asked about it. Rules, no score. Three kinds,
-   in this order:
-
-     hard   what a person says against themselves or as fixed fact:
-            "nothing I do counts", "I always mess it up", "nobody listens to
-            me", "that's just how I am"
-     past   what they said and stepped past: "his usual thing", "same as
-            always", "you know how it is", "it is what it is"
-     shrug  a shrug beside a person: "whatever", "it's fine", "I'm just tired"
-
-   PRECISION BEFORE RECALL. A wrong pluck asks a person about something they
-   did not mean, in their own voice; a missed one costs nothing, because the
-   turn goes to the reply model exactly as before. So every pattern is closed:
-   what follows the phrase must be on a short list (PLUCK_AFTER) or the phrase
-   is left alone, and "nobody cares if", "I never say no to" and "I'm used to
-   it being quiet" are not read. What this cannot see: a hard line in words no
-   list here holds, sarcasm, and whose voice a line is in when the turn does
-   not say.
-
-   NOTHING IS KEPT WHEN IT IS ASKED. pluckStep hands back kept only on the
-   turn that answers, and the page gives that to thrRecord. The state is page
-   memory, made here and held by the caller. Pure. No browser.
-   tests/pluck.js holds all of it on tests/fixtures/pluckexam.json.
-   ============================================================ */
-var PLUCK_EVERY=4, PLUCK_FROM=3, PLUCK_FOLLOW=3, PLUCK_WORDS=9;
-/* what may stand straight after a phrase: the end, a mark, or one of these */
-var PLUCK_AFTER=/^(?:\s*$|\s*[.,;:!\u2014\u2026]|\s+(?:and|but|so|because|cause|cos|then|like|when|or|anyway|again|lately|now|these days|at all|in that|in this|in there|in the|at work|at home|here|there|with (?:him|her|them)|honestly|really|you know|i|i'm|he|he's|she|she's|they|they're|we|it's|my|whatever|though|even|either|too|today|tonight|right)\b)/;
-var PLUCK_SELF="(?:useless|worthless|pathetic|stupid|an idiot|a failure|a mess|a joke|a fraud|the problem|unlovable|a disappointment|a let ?down|not enough|not (?:good|smart|clever|strong|pretty) enough(?: for (?:(?:that|this) [a-z]+|that|this|him|her|them|it|anyone|people))?)";
-var PLUCK_WHO='(?:him|her|them|me|you|anyone|people|my [a-z]+)';
-/* [pattern, form, open]. open lets the phrase run on to the end of its clause,
-   up to PLUCK_WORDS words, for the few that need what comes after them */
-var PLUCK_HARD=[
- [/\bnothing i(?:'ve)? (?:ever )?(?:do|did|done|say|said|try|make) (?:ever )?(?:counts?|matters?|works?|helps?|sticks?|(?:is|was)(?: ever)? (?:good )?enough|goes right|gets noticed|makes a difference|changes anything)\b/,'since'],
- [/\bnothing (?:good )?ever (?:works out|goes right|goes my way|happens)(?: (?:for|to) me)?\b/,'last'],
- [/\b(?:things like that|good things|nice things|things) (?:never work out for|never happen to|don't happen to|don't work out for) (?:people like )?me\b/,'last'],
- [new RegExp("\\b(?:it's|it is) never (?:good )?enough(?: for "+PLUCK_WHO+")?\\b"),'since'],
- [new RegExp("\\bi'm (?:just |so |such )?(?:just )?"+PLUCK_SELF+"\\b"),'said'],
- [/\bi'm (?:such )?a (?:terrible|bad|awful|rubbish|useless|lousy) (?:person|mother|mum|mom|father|dad|parent|wife|husband|partner|friend|son|daughter|sister|brother)\b/,'said'],
- [/\bi'm the kind of person who (?:ruins|breaks|messes up|spoils|wrecks) (?:it|things|everything)\b/,'said'],
- [/\beverything i (?:touch|do) (?:goes wrong|falls apart|breaks|turns to (?:shit|crap|dust))\b/,'last'],
- [/\bnothing(?:'s| is) ever going to change\b/,'said'],
- [/\bif i don't do it (?:nobody|no one) will\b/,'last'],
- [/\b(?:people|men|women|everyone) always (?:leaves?|goes?|let me down|lets me down)\b/,'last'],
- [/\bi'm (?:just )?too much(?: for (?:him|her|them|people|everyone|anyone))?\b/,'said'],
- [/\bi (?:don't|do not) (?:matter|count)(?: to (?:him|her|them|anyone|my [a-z]+))?\b/,'said'],
- [/\bi (?:can't|cannot|can never|never) (?:ever )?(?:do|get) (?:anything|a thing|one thing) right\b/,'said'],
- [/\bi (?:always )?get it wrong(?: every (?:single )?time)?\b/,'last',0,/^i get it wrong$/],
- [/\b(?:it's|it is|it was|that's) all my fault\b/,'fault'],
- [/\bit's always (?:me|my fault)\b/,'last',1],
- [/\bi'm always the one (?:who|that)\b/,'last',1],
- [/\bi always end up (?:alone|on my own|by myself|last)\b/,'last'],
- [/\bi always end up [a-z]+ing\b/,'last',1],
- [/\bi (?:just )?always (?:(?:mess|screw|fuck) (?:it |things |everything |this )?up|ruin (?:it|things|everything)|say the wrong thing|pick the wrong (?:one|person|people|man|men|guy|guys)|come last|let (?:people|everyone|him|her|them) down|give in|back down|freeze(?: up)?|choke|blow it|fail|lose|push people away|get left (?:out|behind)|feel (?:left out|invisible|stupid|small))\b/,'last'],
- [/\bi (?:just )?never (?:finish (?:anything|things|stuff)|say anything|speak up|stick (?:at|to|with) anything|get (?:a say|a turn|asked|picked|chosen|what i want)|win|fit in(?: anywhere)?|belong anywhere|measure up|do enough|come first|put myself first|stand up for myself|ask for (?:help|anything)|know what to say|learn)\b/,'last'],
- [/\b(?:nobody|no one|no-one) (?:(?:ever|even|really|actually) )*(?:listens to me|listens|cares|cares about me|cares what i (?:think|want|say)|asks me(?: (?:what|how) i [a-z]+)?|notices me|notices|sees me|helps me|helps|believes me|likes me|gets me|understands me|understands|calls me|takes me seriously|respects me|has my back)\b/,'who'],
- [/\b(?:that's|that is|it's) just (?:how|who|the way) i(?:'m| am)\b/,'am'],
- [/\bi've always been (?:like (?:this|that)|this way|that way|the (?:quiet|difficult|weird|odd|stupid|lazy|fat|bad) one)\b/,'am'],
- [/\bi'm just (?:like that|built that way|made that way)\b/,'am']];
-var PLUCK_PAST=[
- [/\b(?:his|her|their) usual (?:thing|self|act|routine|stuff|nonsense|crap|trick|tricks|game|performance|bit|way)\b/,'thing'],
- [/\b(?:that|the) thing (?:that )?(?:he|she|they) (?:always )?(?:does|do)\b/,'thing'],
- [/\b(?:the )?same (?:as (?:always|ever|usual)|old (?:story|thing|stuff|crap|nonsense)|(?:thing|story|fight|argument) every time)\b/,'same'],
- [/\byou know what (?:he|she)'s like\b/,'know'],
- [/\byou know how (?:it is|it goes|it gets|(?:he|she) (?:is|gets)|they (?:are|get))\b/,'know'],
- [/\bit is what it is\b/,'is'],
- [/\bthe usual\b/,'same'],
- [/\bi'm used to it(?: by now)?\b/,'usedto']];
-var PLUCK_SHRUG=[
- [/\bwhatever\b/,'there'],
- [/\b(?:it's|it was|i'm) fine\b/,'fine'],
- [/\bi'm (?:just|only) tired\b/,'tired'],
- [/\b(?:no|not a) big deal\b/,'like'],
- [/\bit (?:doesn't|didn't) (?:really )?matter\b/,'like'],
- [/\bit(?:'s| was) nothing\b/,'like']];
-
-/* someone else, by a word that stands for one or by who they are to them */
-var PLUCK_PERSON=/\b(?:he|she|they|him|her|his|them|their|everyone|everybody|mum|mom|dad|my (?:boss|manager|husband|wife|partner|boyfriend|girlfriend|ex|brother|sister|son|daughter|friend|mate|mother|father|parents|family|kids|uncle|aunt|nan|gran))\b/;
-/* good news, and a nice thing said fondly: neither is plucked */
-var PLUCK_GOOD=/\b(?:got the job|got in|passed|promoted|engaged|pregnant|we won|i won|good news|best (?:day|night|thing)|so happy|really happy|over the moon|went (?:really |so )?well|proud of (?:me|myself)|i did it|finally did|can't stop smiling|so excited|thrilled)\b/;
-var PLUCK_FOND=/\b(?:love|loved|lovely|great|happy|laugh|laughed|laughing|funny|hug|hugged|fun|sweet|kind|proud|beautiful|enjoyed?|perfect|brilliant|amazing|delicious|cosy|cute)\b/;
-/* a turn that carries this much is answered by the reply model or the door,
-   and never by a rule with a question in it */
-var PLUCK_HEAVY=/\b(?:died|dying|dead|passed away|death|miscarriage|miscarried|cancer|raped?|assault(?:ed)?|abused?|hit me|hits me|beat me|miss me|better off|without me|if i (?:was|were|wasn't|weren't|died|disappeared)|disappear|no point|the point of|end it|wake up|a burden|hurt myself|can't go on|give up on life|be here anymore|be alive)\b/;
-/* a feeling named straight out is worth more than the shrug beside it */
-var PLUCK_FELT=/\bi(?:'m| am| was| feel| felt) (?:just |so |really |still |very |a bit |kind of |pretty )*(?:angry|furious|mad|sad|anxious|scared|afraid|terrified|worried|ashamed|guilty|lonely|hurt|jealous|embarrassed|humiliated|devastated|heartbroken|upset|disgusted|frustrated)\b/;
-var PLUCK_WORK=/\b(?:ran|run|gym|swim|swam|cycled|marathon|workout|flight|jet ?lag|night shift|new ?born|didn't sleep|slept)\b/;
-var PLUCK_VERBS='(?:said|says|say|told me|tells me|telling me|thinks|thought|reckons|goes|was like|is like|keeps saying|kept saying|used to say|shouted|yelled)';
-
-function pluckLow(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").toLowerCase();}
-/* WHY A TURN IS LEFT ALONE, by name, or '' when it may be read. Every one of
-   these is a turn that is about the talk, or already has an answer. */
-function pluckHold(text,ctx){
- ctx=ctx||{}; var t=pluckLow(text).replace(/\s+/g,' ').trim(), u=t.replace(/^(?:(?:ok|okay|so|well|um|uh|and|but|hey|right|oh|yeah)[, ]+)+/,'');
- if(!t)return 'empty';
- if(ctx.safe||srcSafe(text)||PLUCK_HEAVY.test(t))return 'safe';
- if(ctx.mis)return 'misheard';
- if(pluckNo(text))return 'no';
- if(/\?/.test(t)||/^(?:what|how|why|who|where|when) (?:do|does|did|are|is|am|can|should|would|will|about|was|were)\b/.test(u)||
-    /^(?:can|could|do|did|are|will|would|should) (?:you|we|i)\b/.test(u))return 'question';
- if(/\b(?:help me|i (?:want|need) you|i need (?:a|an|some|to ask)|ask me|give me|show me|talk to me|let's|can you|could you)\b/.test(t)||/^(?:tell|open|play|run|stop|start|save|delete|go|take|read)\b/.test(u))return 'asks';
- if(/^(?:no|nope|nah)(?:[,.!]| (?:i|that|it|not|you)\b)/.test(u)||/^(?:wait|actually|not )/.test(u)||/\bi (?:didn't|never|did not) (?:say|mean)\b(?! (?:anything|a word|a thing|much|nothing|to)\b)/.test(t)||
-    /\bi (?:said|meant)\b[^.]*\bnot\b/.test(t)||/not what i (?:said|meant)|that's not (?:it|right|true|what)\b/.test(t))return 'correction';
- /* you, said to SeaQ. "you know" and "you guys" are not */
- if(/\b(?:you're|you are|you always|you never|you keep|you don't|you didn't|you just|you said|you asked|you got|you lost|you should|thank you|thanks|god damn it|shut up|this app|never mind)\b/.test(t))return 'complaint';
- if(PLUCK_GOOD.test(t))return 'good';
- if(srcAct(text))return 'talk';
- try{if(hubIntent(text,{}))return 'command';}catch(e){}
- return '';}
-/* "not now" and its kind, said about being asked, whatever else is going on */
-function pluckNo(text){
- var t=pluckLow(text).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
- return /\b(?:(?:don't|do not|rather not|not going to) (?:want to |wanna )?(?:talk about|get into|go into|go there|discuss)|not now|not today|not right now|leave (?:it|that)(?: alone)?$|drop it|let it go$|skip (?:it|that)|stop asking|no more questions|too many questions|next question|move on$)\b/.test(t)
-  ||/^(?:no|nope|nah|no thanks|no thank you|pass|later|not really)$/.test(t);}
-/* the clause the phrase sits in, back to the last full stop */
-function pluckBefore(low,at){var b=low.slice(0,at), i=Math.max(b.lastIndexOf('.'),b.lastIndexOf('!'),b.lastIndexOf(';'),b.lastIndexOf('\n')); return b.slice(i+1);}
-/* whose line it is, and whether it is taken back in the same breath */
-function pluckTheirs(low,at,end){
- var b=pluckBefore(low,at), m, re=new RegExp("([a-z']+)(?: (?:just|always|then|never))? "+PLUCK_VERBS+'\\b','g'), last=null;
- while((m=re.exec(b)))last=m;
- if(last&&last[1]!=='i'&&last[1]!=='and'){
-  /* "she went quiet and I thought" is caught by last being the I; after
-     somebody else's saying, only a fresh I starts the person's own clause */
-  if(!/\b(?:and|but|so) (?:then )?i\b/.test(b.slice(last.index+last[0].length)))return false;}
- if(/\b(?:(?:was|been|got|were) told|used to|no longer|stopped|don't think|don't believe|not that|not like|doesn't mean|isn't true|as if|unless|what if)\b/.test(b))return false;
- if(/\b(?:if|not|isn't|wasn't)\s*(?:that )?$/.test(b))return false;
- if(/\b(?:not any ?more|don't think that now|just kidding|joking|haha|lol)\b/.test(low.slice(end)))return false;
- if(/\b(?:song|lyrics?|novel|character|movie|film)\b/.test(low))return false;
- return true;}
-/* every place a list matches, each as {at,end,form,kind}, or nothing */
-function pluckHits(low,list,kind){
- var out=[];
- list.forEach(function(r){
-  var re=new RegExp(r[0].source,'g'), m;
-  while((m=re.exec(low))){
-   var at=m.index, end=at+m[0].length;
-   if(r[3]&&r[3].test(m[0]))continue;
-   if(r[2]){   /* on to the end of the clause: a mark, a joining word, or a new subject */
-    var rest=low.slice(end), stop=rest.search(/[.,;:!?\u2014\u2026]|\s(?:and|but|so|because|cause|cos|when|while|then|like|he|she|they|we|i|i'm|it's)\b/);
-    var tail=(stop<0?rest:rest.slice(0,stop)).replace(/\s+$/,''); end+=tail.length;}
-   else if(!PLUCK_AFTER.test(low.slice(end))||r[1]==='said'&&/^\s+in the\b/.test(low.slice(end)))continue;
-   var q=low.slice(at,end);
-   if(q.split(/\s+/).length>PLUCK_WORDS||q.length>THR_PHRASE)continue;
-   out.push({at:at,end:end,form:r[1],kind:kind});}});
- /* the later one, and of two that start together the longer */
- return out.sort(function(a,b){return b.at-a.at||b.end-a.end;});}
-/* THE PICK, with no rate in it: {quote,kind,form} or null. ctx is {safe, mis,
-   cq}, cq SeaQ's last line. */
-function pluckFind(text,ctx){
- ctx=ctx||{}; var raw=String(text==null?'':text);
- if(pluckHold(raw,ctx))return null;
- var low=pluckLow(raw), fond=PLUCK_FOND.test(low), who=PLUCK_PERSON.test(low);
- var pick=pluckHits(low,PLUCK_HARD,'hard').filter(function(h){return pluckTheirs(low,h.at,h.end);})[0];
- if(!pick&&!fond)pick=pluckHits(low,PLUCK_PAST,'past').filter(function(h){
-  if(!pluckTheirs(low,h.at,h.end))return false;
-  /* the usual, as a thing that happened and not a coffee */
-  return low.slice(h.at,h.end)!=='the usual'||/(?:[.,;:!]|\b(?:was|it's|just|did))\s*$/.test(low.slice(0,h.at));})[0];
- if(!pick&&!fond&&who&&!PLUCK_FELT.test(low))pick=pluckHits(low,PLUCK_SHRUG,'shrug').filter(function(h){
-  var q=low.slice(h.at,h.end), aft=low.slice(h.end), bef=low.slice(0,h.at);
-  if(!pluckTheirs(low,h.at,h.end))return false;
-  /* a shrug closes its sentence. "whatever happens" and "it's fine now" do not */
-  if(!/^\s*(?:$|[.,;!\u2026])/.test(aft))return false;
-  if(q==='whatever'&&!/(?:^|[.,;!\u2026]|\b(?:but|and|so|like))\s*$/.test(bef))return false;
-  if(q==="i'm fine"&&/\bhow (?:are|have) you\b|\bare you (?:ok|okay|alright)\b/i.test(String(ctx.cq||'')))return false;
-  return !(/tired$/.test(q)&&PLUCK_WORK.test(low));})[0];
- if(!pick)return null;
- var quote=raw.slice(pick.at,pick.end);
- /* word for word, or not at all, and never a number or an address */
- if(!quote||raw.indexOf(quote)<0||/\d{3,}|@/.test(quote))return null;
- return {quote:quote,kind:pick.kind,form:pick.form,sure:pick.kind!=='shrug'};}
-
-/* THE QUESTION. Their words, turned round to them, then one short question in
-   plain talk: what happened, how it goes, how long. No because, no name for a
-   feeling, no verdict. The lines that would sound like agreeing if SeaQ said
-   them flat ("you're not good enough") open on "You said". */
-var PLUCK_ASK={
- since:['{q}. When did that start?'],
- last:['You said {l}. What happened the last time?','You said {l}. When did that start?'],
- who:['{q}. Who comes to mind first?','{q}. When did that start?'],
- said:['You said {l}. When did you first think that?'],
- fault:['You said {l}. What happened just before that?'],
- am:['{q}. Has it always been that way?'],
- thing:['{q}. What is that?','{q}. What does that look like?'],
- same:['{q}. How does it go?'],
- know:['{k}. How is that for you?'],
- is:['It is what it is. What is it, for you?'],
- usedto:['You said {l}. How long has it been like that?'],
- there:['Whatever. What happened there?'],
- fine:['Fine. Fine how?'],
- tired:['Just tired. Tired how?'],
- like:['{q}. What was it like?']};
-var PLUCK_TURN={"i'm":'you\u2019re',"i've":'you\u2019ve',i:'you',me:'you',my:'your',myself:'yourself',am:'are'};
-function pluckTurned(q){
- return String(q).replace(/[\u2018\u2019]/g,"'").split(/\s+/).map(function(w){var k=w.toLowerCase(); return PLUCK_TURN[k]||(k==='i'?'you':w);}).join(' ').replace(/'/g,'\u2019');}
-function pluckLine(pk,n){
- if(!pk)return '';
- var f=PLUCK_ASK[pk.form]; if(!f)return '';
- var l=pluckTurned(pk.quote), up=function(s){return s.charAt(0).toUpperCase()+s.slice(1);};
- l=l.charAt(0).toLowerCase()+l.slice(1);
- return f[(n||0)%f.length].replace('{q}',up(l)).replace('{l}',l).replace('{k}',up(l.replace(/^you know /,'')));}
-
-/* ONE TURN OF A TALK. state is what the last call handed back, or null for a
-   new talk. ctx is {safe, mis, cq, quiet, follow}: quiet when the person has
-   asked not to be asked, or SeaQ has just asked twice; follow when a thread
-   offered at the hello was taken up. Answers {state, pluck, kept, end}: pluck
-   with its line when this turn is plucked, kept the phrase when this turn
-   answered the last one, end why the last one was let go. */
-function pluckStep(state,text,ctx){
- ctx=ctx||{};
- var s=Object.assign({n:0,last:-9,till:0,shut:false,wait:null,count:0,used:[]},state||{}), out={state:s,pluck:null,kept:null,end:''};
- s.used=s.used.slice(); s.n++;
- var why=pluckHold(text,ctx);
- if(s.wait){
-  var w=s.wait; s.wait=null;
-  /* SAVED ONLY WHEN IT IS ANSWERED. A no shuts plucking for this talk; a
-     correction throws the phrase away; a question, a complaint, a command, a
-     new subject or a bare yeah is no answer. A change of subject nobody
-     marks ("so the car broke down") is not something a rule can hear. */
-  if(why==='no'){s.shut=true; out.end='no';}
-  else if(why&&why!=='good')out.end=why;
-  else if(thrNewStory(text)||/^(?:(?:so|well|ok|okay)[, ]+)?any ?way(?:s)?\b/.test(pluckLow(text).trim()))out.end='subject';
-  else if(pluckLow(text).replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean).length<2)out.end='bare';
-  else if(/^(?:i (?:don't|do not) know|not sure|i guess|dunno|i don't remember)[.! ]*$/.test(pluckLow(text).trim()))out.end='bare';
-  else{out.kept={p:w.quote,kind:w.kind}; s.till=s.n+PLUCK_FOLLOW;}
-  return out;}
- if(why==='no')s.shut=true;
- if(ctx.follow)s.till=Math.max(s.till,s.n+PLUCK_FOLLOW);
- if(why||s.shut||ctx.quiet||s.n<PLUCK_FROM||s.n-s.last<PLUCK_EVERY||s.n<=s.till)return out;
- var pk=pluckFind(text,ctx); if(!pk||s.used.indexOf(pk.quote.toLowerCase())>=0)return out;
- pk.line=pluckLine(pk,s.count);
- s.last=s.n; s.count++; s.used.push(pk.quote.toLowerCase()); s.wait={quote:pk.quote,kind:pk.kind};
- out.pluck=pk; return out;}
-/* THE MODEL WAS TOLD AND MAY NOT HAVE ASKED. A written reply counts as the
-   pluck only if it asks and carries a word of the phrase; if not, the next
-   turn is not an answer to it. */
-var PLUCK_SMALL=['i','i\'m','it','it\'s','is','was','the','a','me','my','that','to','just','his','her','their','you','you\'re'];
-function pluckAsked(line,quote){
- var l=' '+pluckLow(line).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ')+' ';
- return /\?/.test(String(line||''))&&pluckLow(quote).split(/\s+/).some(function(w){return PLUCK_SMALL.indexOf(w)<0&&l.indexOf(' '+w+' ')>=0;});}
-if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{pluckHold:pluckHold,pluckFind:pluckFind,pluckLine:pluckLine,pluckStep:pluckStep,pluckAsked:pluckAsked,pluckNo:pluckNo,PLUCK_ASK:PLUCK_ASK,PLUCK_EVERY:PLUCK_EVERY,PLUCK_FROM:PLUCK_FROM,PLUCK_FOLLOW:PLUCK_FOLLOW});}
-
-try{window.__at&&window.__at('engine/pluck.js');}catch(e){}
 
 /* ============================================================
    THE COMBINED PILL AND RING.
@@ -79795,8 +79564,12 @@ function auraK(){
    on the Field does not find the Energy page's wash gone too */
 function auraWhole(){if(AURA_K.v===1||AURA_OP===null)return;
  AURA_K={v:1,from:1,to:1,t0:0}; bg.style.opacity=AURA_OP;}
-function drawAura(r){
- const w=bg.width,h=bg.height;
+/* `at` is another canvas to paint the same wash on, with its own signature and
+   drift phase (the Story and Journal atmosphere, airDraw below). Without it
+   this is the Field and Energy wash on #bgaura, unchanged. */
+function drawAura(r,at){
+ const cv0=at?at.cv:bg, cx0=at?at.x:bgx, ph=at?at.ph:AURA_PH;
+ const w=cv0.width,h=cv0.height;
  /* DQ IS OUT OF 100, SO THE WASH IS TOO. This read DQ/7, a ceiling set when DQ
     was an uncapped sum that seldom passed seven. On 25 September DQ went onto
     the same 0 to 100 as CQ ("DQ, THE TOTAL SHADOW" in engine/compute.js) and
@@ -79824,33 +79597,84 @@ function drawAura(r){
     to twelve steps a second as before, so the signature still holds the paint
     between steps, and pinned under reduced motion, so it paints once. */
  const rate=.09*(.6+1.8*dens), swing=.03+.06*dens;
- if(AURA_PH.at===null||REDUCED)AURA_PH.at=S.t;
- AURA_PH.v+=Math.max(0,S.t-AURA_PH.at)*rate; AURA_PH.at=S.t;
- const t=REDUCED?0:Math.round(AURA_PH.v*12)/12;
+ if(ph.at===null||REDUCED)ph.at=S.t;
+ ph.v+=Math.max(0,S.t-ph.at)*rate; ph.at=S.t;
+ const t=REDUCED?0:Math.round(ph.v*12)/12;
  const op=((LIGHT()?.16:.15)+r.radiance*.24).toFixed(2);
  const gc=auraHue(r);
  const sig=[w,h,op,reach.toFixed(3),dens.toFixed(3),r.benign?1:0,r.darkB,
             r.radiance.toFixed(3),LIGHT()?1:0,t,gc.join(',')].join('|');
  /* the layer's strength goes on the element every frame and outside the
     signature, so the fade costs an opacity and never a repaint */
- AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
- if(sig===AURA_SIG) return;
- AURA_SIG=sig;
- bgx.clearRect(0,0,w,h);
+ if(at){ if(sig===at.sig) return;
+  at.sig=sig; at.paints++; }
+ else{ AURA_OP=op; bg.style.opacity=(op*auraK()).toFixed(3);
+  if(sig===AURA_SIG) return;
+  AURA_SIG=sig; }
+ cx0.clearRect(0,0,w,h);
  /* the Root wash only on a read that says contracting. benign is null while
     CQ is still filling, and a partial CQ is not a reason to redden a field. */
  const warm=hx(r.benign===false?PAL.Root:PAL.Heart), lead=hx(PAL[r.darkB]);
- const gr0=bgx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*reach);
+ const gr0=cx0.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*reach);
  gr0.addColorStop(0,rgba(gc,.42*r.radiance));
  gr0.addColorStop(.34,rgba(gc,.12*r.radiance));
  gr0.addColorStop(1,rgba(gc,0));
- bgx.fillStyle=gr0;bgx.fillRect(0,0,w,h);
+ cx0.fillStyle=gr0;cx0.fillRect(0,0,w,h);
  [[.13+Math.sin(t)*swing,.19+Math.cos(t*.8)*swing],[.87+Math.cos(t*.7)*swing,.25+Math.sin(t)*swing],
   [.09,.83+Math.sin(t*.6)*swing],[.91,.79+Math.cos(t*.9)*swing]].forEach(function(xy,i){
   const c=i%2?warm:lead;
-  const gr=bgx.createRadialGradient(xy[0]*w,xy[1]*h,0,xy[0]*w,xy[1]*h,Math.max(w,h)*(.28+dens*.36));
+  const gr=cx0.createRadialGradient(xy[0]*w,xy[1]*h,0,xy[0]*w,xy[1]*h,Math.max(w,h)*(.28+dens*.36));
   gr.addColorStop(0,rgba(c,.40*dens));gr.addColorStop(1,rgba(c,0));
-  bgx.fillStyle=gr;bgx.fillRect(0,0,w,h);});}
+  cx0.fillStyle=gr;cx0.fillRect(0,0,w,h);});
+ if(at){ airStrength(cx0,w,h,op*AIR_SNOW); airFeather(cx0,w,h); }}
+
+/* ---- THE PERSON'S ATMOSPHERE ON STORY AND JOURNAL. Owner, 24 December: "I asked
+   for the atmosphere of the person's CQ to be added to the background of CQ", and
+   "make sure that the atmosphere element is at the very background, not overlaid on
+   top of the other elements". It is #stair, the first child of #stage (the centre
+   panel), under everything in it: no blend mode, no filter, nothing above it is
+   tinted. The colour, density and drift are drawAura's, from the person's own
+   reading. No reading, nothing painted. Painted at an AURA_DIV'th of the panel and
+   stretched, as #bgaura is, and only when its signature moves. ---- */
+/* THE SNOW STRENGTH. The wash was tuned for a dark ground, where .16 to .40 of
+   canvas opacity showed; on white it does not. The wash's alpha is multiplied by
+   that same opacity and by this. In the pixels, not on the element, because an
+   element's opacity stops at 1 and most readings pass it. */
+const AIR_SNOW=4;
+/* the share of the panel, across and down, over which it fades to nothing, so
+   there is no edge where it meets the border */
+const AIR_EDGE_X=.18, AIR_EDGE_Y=.24;
+var AIR=null;
+function airStrength(x,w,h,k){
+ const im=x.getImageData(0,0,w,h), d=im.data;
+ for(let i=3;i<d.length;i+=4) d[i]=Math.min(255,Math.round(d[i]*k));
+ x.putImageData(im,0,0);}
+function airFeather(x,w,h){
+ x.save(); x.globalCompositeOperation='destination-in';
+ [[w,0,AIR_EDGE_X],[0,h,AIR_EDGE_Y]].forEach(function(d){
+  const g=x.createLinearGradient(0,0,d[0],d[1]);
+  for(let i=0;i<=6;i++){ const k=i/6, a=k*k*(3-2*k);
+   g.addColorStop(d[2]*k,'rgba(0,0,0,'+a.toFixed(3)+')');
+   g.addColorStop(1-d[2]*k,'rgba(0,0,0,'+a.toFixed(3)+')'); }
+  x.fillStyle=g; x.fillRect(0,0,w,h); });
+ x.restore();}
+function airInit(){
+ const cv=document.getElementById('stair'); if(!cv||typeof ResizeObserver!=='function')return null;
+ const at={cv:cv,x:cv.getContext('2d',{willReadFrequently:true}),ph:{v:0,at:null},sig:null,sized:false,paints:0};
+ new ResizeObserver(function(){
+  const w=cv.clientWidth,h=cv.clientHeight; if(!w||!h)return;
+  const W=Math.max(2,Math.ceil(w/AURA_DIV)), H=Math.max(2,Math.ceil(h/AURA_DIV));
+  /* assigning a size clears the canvas, so the signature goes with it */
+  if(!at.sized||W!==cv.width||H!==cv.height){ cv.width=W; cv.height=H; at.sig=null; at.sized=true; }
+ }).observe(cv);
+ return at;}
+function airDraw(r){
+ if(!AIR) AIR=airInit();
+ if(!AIR||!AIR.sized)return;
+ if(!(r&&r.answered>0)){
+  if(AIR.sig!=='none'){ AIR.x.clearRect(0,0,AIR.cv.width,AIR.cv.height); AIR.sig='none'; }
+  return; }
+ drawAura(r,AIR);}
 
 /* ---- CQ. the core. saturation and size are coherence. ---- */
 /* THE RAMP ENDS AT THE ACCENT.
@@ -93498,8 +93322,7 @@ function srcThrTurn(v){
   /* a no to "How is it now?" is about the release, and there is no thread to rest */
   if(aw&&aw.back){if(ans==='no'||ans==='drop')srcThrTold(thrBacked(aw.pid,aw.back,Date.now(),own,srcThrOff(),true)); return;}
   if(ans==='no'&&aw){srcThrTold(thrDecline(aw.pid,Date.now(),own,aw.row,srcThrOff())); SRC_THR.shut=true;}
-  /* a drop it said to a plucked phrase is about that phrase, which was never kept */
-  else if(ans==='drop'&&(aw||SRC_THR.pin&&!(SRC_PLUCK.asked&&SRC_PLUCK.st&&SRC_PLUCK.st.wait))){
+  else if(ans==='drop'&&(aw||SRC_THR.pin)){
    if(aw)srcThrTold(thrOffered(aw.pid,Date.now(),own,srcThrOff()));
    srcThrTold(thrDrop(aw?aw.pid:CURP.id,aw?aw.row:SRC_THR.pin,Date.now(),own));
    SRC_THR.shut=true; SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active='';}
@@ -93532,52 +93355,11 @@ function srcThrOffer(){
   if(f&&srcLineOk(fs,fc)){SRC_THR.pending={pid:CURP.id,back:f.id,nm:f.nm,say:fs,ctx:fc}; return SRC_THR.pending;}
   var o=thrOffer(CURP.id,Date.now(),{said:said,micMs:mic,off:srcThrOff()});
   if(!o)return null;
-  /* a plucked thread is the person's own sentence, so it is said as one (24 December) */
-  var say='Hey. '+(/^pl/.test(o.row.id||'')?'Last time you said \u201c'+o.row.p+'\u201d. Want to pick that up?':o.line);
+  var say='Hey. '+o.line;
   if(!srcLineOk(say,SRC_THR_CTX))return null;
   SRC_THR.pending={pid:CURP.id,row:o.row,say:say};
   return SRC_THR.pending;
  }catch(e){return null;}}
-/* THE PLUCK ON THE PAGE, 24 December (engine/pluck.js picks, paces and words
-   it; this asks it, once a turn). A phrase the rules are sure of is asked by
-   the device, at once, and that turn makes no request, so two voices can never
-   answer one turn. A shrug goes to the reply model with the phrase beside it
-   where a model is live, and is asked here where none is. asked is the line
-   that was really put to the person: an answer counts only when it follows it.
-   Page memory; srcFresh empties it. */
-var SRC_PLUCK={row:null};
-function srcPluckCur(turn,model){
- var u=srcLatestUserTurn(), P=SRC_PLUCK; if(!u||typeof pluckStep!=='function')return null;
- if(P.row===u)return P.cur&&/^(?:ask|listen)$/.test(turn.move)?P.cur:null;
- var prev=null, st=P.st||null, cx, out;
- for(var i=SRC_CHAT.indexOf(u)-1;i>=0&&!prev;i--)if(SRC_CHAT[i].w==='src')prev=SRC_CHAT[i];
- if(st&&st.wait&&!(P.asked&&prev&&prev.key===P.asked.key&&prev.q===P.asked.q&&!(HUB.log||[]).some(function(x){return x.after===prev;})))st=Object.assign({},st,{wait:null});
- try{
-  cx={safe:stSafe(), mis:!!(u.mis||u.heard&&(u.heard.low||u.heard.alt)), cq:prev&&prev.q||'', follow:!!SRC_THR.active&&SRC_THR.active!==P.active,
-   /* where it sits, and Release it?, go before a pluck */
-   quiet:!!(turn.move==='ask'&&stPlaceTellNow()||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet)};
-  out=pluckStep(st,u.t,cx);
- }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
- P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
- if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from);
- var pk=out.pluck; if(!pk)return null;
- if(!pk.sure&&model){P.note=pk.quote; return null;}
- var ctx=srcTalkCtx({kind:'friend'});
- if(!srcLineOk(pk.line,ctx)){P.st.wait=null; return null;}
- P.cur={w:'src', key:'pluck|'+out.state.n, q:pk.line, mv:turn.move, pluck:pk.quote, mCtx:ctx};
- P.asked=P.cur; return P.cur;}
-/* ANSWERED, SO IT IS A THREAD, under the words they said. It becomes the
-   pinned one, so what follows joins it and is not a second row. Hands back the
-   aim for this turn. */
-function srcPluckKeep(p,from){
- try{
-  p=srcModelStrip(p,srcModelWho(CURP,authSession())).text; if(!p||p.indexOf('[')>=0)return '';
-  if(typeof avOwn==='function'&&!avOwn())return 'more about '+p;
-  var now=Date.now(), id='pl'+thrId(now), conv=srcConvText(), loss=false;
-  try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
-  if(srcThrTold(thrRecord(CURP.id,[{id:id,p:p,a:'pluck',loss:loss}],{now:now,own:true})).ok){SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;}
-  return 'more about '+p;
- }catch(e){return '';}}
 /* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
    phrase is the person's own word for it (srcSpot, thrFromSpot) or the thread
    they said yes to, never one the app made up, and a worked example writes
@@ -94118,7 +93900,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){SRC_PLUCK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
+function srcFresh(){if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
@@ -94539,8 +94321,7 @@ function srcPaint(){
  var ask=turn.move==='ask'?srcAskVetted(turn,heard):'';
  var startupWait=STV.chat&&srcModelStartupEligible(turn);
  /* Do not log a suggested question while recovery or its startup check owns the turn. */
- var pk=STV.chat&&turn.move!=='safe'?srcPluckCur(turn,startupWait||SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'):null;
- if(turn.move==='ask'&&!pk&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
+ if(turn.move==='ask'&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
  /* THE QUESTION, AND THE TWO PRESSES THAT CHANGE IT, ON THE RIGHT. Round LT,
     his words: "The cycle a new question needs to go on the right hand side.
     Then you need to be another button next to it that makes it dynamic."
@@ -94629,7 +94410,7 @@ function srcPaint(){
     defect this gate exists for, and with Talk on speak a reply to each.
     Typed words there become a turn when the next spoken one lands, which
     syncs first (srcTurnCommit), or at Commit. */
- if(STV.chat&&turn.move!=='safe'){cur=pk||(turn.move==='ask'&&stPlaceTellNow())||stOfferNow()||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
+ if(STV.chat&&turn.move!=='safe'){cur=(turn.move==='ask'&&stPlaceTellNow())||stOfferNow()||srcChatCur(turn,heard,q,ask); fresh=srcChatNote(cur);
   if(fresh&&/^offer\|/.test(cur.key||''))hubOffer(cur);
   // All consumers must read the accepted row, not the discarded fallback.
   if(!fresh&&SRC_CHAT.length&&(SRC_CHAT[SRC_CHAT.length-1].mRecovery||SRC_CHAT[SRC_CHAT.length-1].mStartup))cur=SRC_CHAT[SRC_CHAT.length-1];
@@ -94669,8 +94450,8 @@ function srcPaint(){
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
-  var toModel=fresh&&!/^(?:place|offer|pluck)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
-  if(fresh&&!toModel&&!pk&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
+  var toModel=fresh&&!/^(?:place|offer)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  if(fresh&&!toModel&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
      told once (cap, off, provider, upstream, held, srcModelTell below and
@@ -94686,7 +94467,7 @@ function srcPaint(){
   if(fresh&&!cur.mStartup&&!toModel&&modelPlan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(fresh&&!toModel&&cur.q&&!cur.mp)srcTimingMark('approvedText');
-  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck?cur.mCtx:undefined});}
+  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
      person finishing, the Apple-grade bar that there is never dead air while
      Source AI thinks. A model round trip is a real wait of seconds, so the
@@ -96137,9 +95918,6 @@ function srcModelTopic(cur,plan,text,turn,who){
     hint is empty too, so the server is never told "not told yet" about a
     thing the person already told. */
  if(srcNoAsk(cur)){cur.hintTopic='';return '';}
- /* 24 December: the phrase plucked from this turn, or more about the one this turn just answered */
- if(SRC_PLUCK.row&&SRC_PLUCK.row===srcLatestUserTurn()&&(SRC_PLUCK.note||SRC_PLUCK.more)){
-  cur.hintTopic=srcModelStrip(SRC_PLUCK.note||SRC_PLUCK.more,who).text; return cur.hintTopic;}
  var upset=act==='complain'||act==='correct'||SRC_TOPIC_UPSET.test(t.replace(/[‘’]/g,"'"))||
   (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t})));
  if(!upset){
@@ -96247,7 +96025,6 @@ function srcModelAsk(cur,kind,turn,plan,tries){
     is what it found worth asking about. The model is told to aim at it where
     it fits; the canned question itself plays only if the model fails. */
  ticket.hint=srcModelTopic(cur,plan,sent.text,turn,who);
- ticket.pluck=SRC_PLUCK.note&&SRC_PLUCK.row===user?ticket.hint:'';
  ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
  ticket.scopeSession=!!(useV2&&session);
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
@@ -96281,7 +96058,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.abilities=useV2&&SRC_MODEL.wantsReady&&typeof hubAbilities==='function'?hubAbilities():[];
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText,ticket.abilities,{pluck:ticket.pluck}):
+  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText,ticket.abilities):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -96364,7 +96141,6 @@ function srcModelLand(ticket,mt,r){
   if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
-   if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck))SRC_PLUCK.asked={key:row.key,q:kept};
    row.gseat=srcGuessSeat(kept,ticket.briefText?ticket.brief:null);
    srcModelReason('accepted');}
   else{
@@ -140109,7 +139885,7 @@ function authTalk(text,kind,abortSignal,provider,brief){
    recovery-1. The answer's own claims fields are handed back whole as raw, and
    srcClaimsVerdict (engine/qcheck.js) is the one place that reads them, so
    there is not a second, looser check of the same envelope here. */
-function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk,brief,abilities,more){
+function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noAsk,brief,abilities){
  var b={text:String(text||''), act:String(act||'say'), device:authVoiceDevice(),
   recent:Array.isArray(recent)?recent:[], provider:String(provider||''), consentVersion:2,
   identityVersion:SRC_IDENTITY.version};
@@ -140121,9 +139897,6 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* ask:false, 22 December: the reply before this one was a question, so this
     one reacts and stops. An older server does not know the field and ignores it. */
  if(noAsk===true)b.ask=false;
- /* 24 December: the few words of this turn worth asking about (engine/pluck.js).
-    An older server ignores it and reads the same words from the hint. */
- if(more&&more.pluck)b.pluck=String(more.pluck).slice(0,60);
  /* the person brief, 22 December: one string, built fresh this turn by
     srcPersonBrief and sent only when the page found the server names it */
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
@@ -155306,7 +155079,9 @@ function loop(ts){
  /* the Story's instrument draws on this frame and no other, so leaving the
     tab stops it without a second loop to remember to cancel. It paints only
     while something on it is moving, ui/storyui.js. */
- else if(S.tab===TAB.STORY){if(typeof stFrame==='function')stFrame(ts);auraWhole();}
+ /* and the person's atmosphere behind the centre panel, Story and Journal
+    both (Journal is Story in Full), airDraw in ui/wheel.js */
+ else if(S.tab===TAB.STORY){if(typeof stFrame==='function')stFrame(ts);auraWhole();airDraw(r);}
  else auraWhole();
  requestAnimationFrame(loop);}
 
@@ -155617,5 +155392,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012108233"></div>
+<div id="eof" hidden data-len="012088868"></div>
 </body></html>
