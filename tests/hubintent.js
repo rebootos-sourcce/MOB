@@ -152,6 +152,13 @@ all('storyend', ['stop', 'that is all', "that's all", 'that is it', "that's it",
 ok(hubIntent('stop', {}) === null && hubIntent("that's all", {}) === null, 'outside a story, stop and that is all are ordinary speech');
 ok(hubIntent('stop', { staged: true, story: false }).intent === 'decline', 'with a release staged, stop is still a no');
 
+g('keep the talk (T4)');
+all('keep', ['save this', 'Save that please', 'remember that', 'keep that', 'keep this', 'remember this for me', 'save this story', 'can you save this'], {}, '');
+all('keep', ["I'm done", 'I am done', 'okay I am done now', "I'm done talking", 'I am finished'], {}, 'done');
+['I want to keep this', 'I need to save this', 'remember that night at the lake', "I'm done with him", 'I am done being the strong one', 'keep that away from me', 'save this for my son', 'he said save this'].forEach(t =>
+  ok(hubIntent(t, {}) === null, 'a wish or a story line keeps nothing: "' + t + '"'));
+["I'm done", 'save this', 'keep that'].forEach(t => ok(hubIntent(t, { running: true }) === null, 'nor while a release is open: "' + t + '"'));
+
 g('the new intents are never taken from a story');
 ['I told my therapist about my releases and she said nothing', 'my affirmations are junk and I hate them', 'the audiobook is broken again', 'I want to tell my mother something but I froze',
  'the wisdom school was where I learned about courage and I cried', 'my last release felt like nothing at all today', 'I need to tell you something about my father and the money and how he lied'].forEach(t =>
