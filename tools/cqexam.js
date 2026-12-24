@@ -38,7 +38,13 @@ const RUNS = REAL || COUNT ? Math.max(1, +(args.find(a => a.startsWith('--runs='
 const SERVER_KEEPS = require(path.join(ROOT, 'engine.js')).SRC_TALK_RECENT_MAX;
 /* checks that pass today and are wholly the app's own: a fail here is a regression */
 const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', 'drop_still_known_8_turns_on', 'cq_fact_matches_engine', 'open_compass', 'complaint_heard_as_complaint',
-  'no_done_without_a_change'];
+  'no_done_without_a_change',
+  /* the owner's own talk of 24 December */
+  'lucid_deeper_is_a_request', 'lucid_his_correction_comes_back', 'lucid_his_feeling_wins',
+  'lucid_how_did_you_fail_one_sentence', 'lucid_misheard_is_checked', 'lucid_misheard_not_kept',
+  'lucid_no_account_of_itself', 'lucid_no_promises_no_denied_words', 'lucid_no_stand_in_topic',
+  'lucid_notes_stay_out', 'lucid_nothing_he_never_said', 'lucid_old_reply_dropped',
+  'lucid_correction_believed', 'lucid_reply_held_not_dropped'];
 
 /* ---- the question grader ---- */
 const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;
@@ -176,7 +182,7 @@ async function say(p, t, alts) {
   await p.waitForFunction(n => SRC_CHAT.length > n || S.tab !== TAB.STORY, n, { timeout: 2500 }).catch(() => {});
   await p.waitForTimeout(900); await idle(p);
   /* a request the hub answered is no turn (SRC_CHAT), so its line is read where the hub keeps it */
-  const c = await shown(p), last = c[c.length - 1], hub = await p.evaluate(t => { const x = typeof HUB !== 'undefined' && HUB.log && HUB.log[HUB.log.length - 1]; return x && x.said === t ? x.line : ''; }, t);
+  const c = await shown(p), last = c[c.length - 1], hub = await p.evaluate(t => { const x = typeof HUB !== 'undefined' && HUB.log && HUB.log[HUB.log.length - 1]; return x && (x.said === t[0] || (t[1] && !x.said)) ? x.line : ''; }, [t, !!alts]);
   return { said: t, heard, reply: hub || (last && last.w === 'src' ? last.t : '') };
 }
 const notes = b => String((b && b.brief) || '') + ' ' + String((b && b.hint) || '');
@@ -271,7 +277,7 @@ const TALKS = {
     const x = FX.talks.lucid, lines = {}; x.forEach(t => { lines[t.h] = t.c; lines[((t.alts || [])[1] || [])[0]] = t.c; });
     const p = await open(B, port, { reply: t => lines[t] || 'What happened there?' }), out = {}, got = {}, req = {};
     for (const t of x) { const r = await say(p, t.h, t.alts); log.push(r); if (t.check) { got[t.check] = r.reply; req[t.check] = p.sent[p.sent.length - 1] || {}; } }
-    const one = s => (s.match(/\?/g) || []).length === 1, own = s => (s.match(/[^.!?]+[.!?]*/g) || []).filter(z => /\b(i|i'm|i'll|i've|my|mistake)\b/i.test(z.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c"][^\u201d"]*[\u201d"]/g, ''))).length;
+    const one = s => (s.match(/\?/g) || []).length === 1, own = s => (s.replace(/[\u201c"][^\u201d"]*[\u201d"]/g, 'that').match(/[^.!?]+[.!?]*/g) || []).filter(z => /\b(i|i'm|i'll|i've|my|mistake)\b/i.test(z.replace(/[\u2018\u2019]/g, "'"))).length;
     const put = (id, pass, k) => { out[id] = [!!got[k] && pass(got[k]), got[k] || 'nothing said']; };
     put('lucid_deeper_is_a_request', s => one(s) && !/what do you mean/i.test(s), 'deeper');
     put('lucid_how_did_you_fail_one_sentence', s => own(s) <= 1 && one(s) && !/lost the thread/i.test(s), 'howfail');
@@ -292,7 +298,25 @@ const TALKS = {
     await q.evaluate(() => __mic('open compass', true)); await q.waitForTimeout(3200);
     const late = (await shown(q)).filter(r => /bus stop/.test(r.t));
     out.lucid_old_reply_dropped = [q.sent.length === 1 && !late.length, q.sent.length + ' sent, late lines: ' + late.map(r => r.t).join(' | ')];
-    await q.cx.close(); return out;
+    await q.cx.close();
+    /* THE BROWSER PUTS A WORD RIGHT after the page has taken the sentence early: the right word is what is
+       kept and what the model answers. His own case first (the technical director's finding). */
+    const FIX = [['I said apathy', 'I said anxious not apathy'], ['I am feeling apathetic about my boss', 'I am feeling anxious about my boss'], ["I'm gonna quit my job", 'I am going to quit my job']], kept = [];
+    for (const [a, b] of FIX) { const m = await open(B, port, { reply: () => 'What happened there?', delay: 900 });
+      await m.evaluate(t => __mic(t, false), a); await m.waitForFunction(() => SRC_CHAT.some(r => r.w === 'me'), null, { timeout: 5000 }).catch(() => {});
+      await m.evaluate(t => __mic(t, true), b); await m.waitForTimeout(2600);
+      const st = await m.evaluate(() => [ST_TEXT.trim(), SRC_CHAT.filter(r => r.w === 'me').map(r => r.t).join(' / '), SRC_CHAT.filter(r => r.w === 'src' && r.q === 'What happened there?').length]);
+      kept.push({ b, st, n: m.sent.length, last: (m.sent[m.sent.length - 1] || {}).text }); await m.cx.close(); }
+    out.lucid_correction_believed = [kept.every(k => k.st[0] === k.b && k.st[1] === k.b) && kept.slice(0, 2).every(k => k.last === k.b && k.n <= 2) && kept[2].n === 1, kept.map(k => k.st[0] + ' [sent ' + k.last + ', ' + k.n + ']').join(' | ')];
+    /* a small sound as the reply lands: it waits and is said once he is quiet */
+    const w = await open(B, port, { reply: () => 'What happened there?', delay: 1200 });
+    await w.evaluate(() => __mic('My boss shouted at me in the meeting.', true)); await w.waitForTimeout(700);
+    await w.evaluate(() => { window.__uh = setInterval(() => { ST_LIVE = 'uh'; }, 30); }); await w.waitForTimeout(1800);
+    const mid = await w.evaluate(() => SRC_VOICE.said); await w.evaluate(() => { clearInterval(__uh); ST_LIVE = ''; });
+    await w.waitForFunction(() => /What happened there/.test(SRC_VOICE.said || ''), null, { timeout: 5000 }).catch(() => {});
+    const end = await w.evaluate(() => [SRC_VOICE.said, JSON.stringify(SRC_VOICE.why)]);
+    out.lucid_reply_held_not_dropped = [!/What happened there/.test(mid || '') && /What happened there/.test(end[0] || ''), 'over his sound: ' + mid + ', after: ' + end.join(' ')];
+    await w.cx.close(); return out;
   },
   /* the 20 good questions through the page's own check on a written reply: none may be deleted or cut */
   async door(B, port) {

@@ -507,7 +507,8 @@ function hubAnswer(intent,armed){
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
  HUB.ask=String(v==null?'':v);
- try{return hubTake(v);}finally{HUB.ask=''; HUB.did=undefined;}}
+ /* a reply still being written is for the turn before this one, 24 December */
+ try{var took=hubTake(v); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
 function hubTake(v){
  var armed=HUB.armed; HUB.armed=null;
  /* A STORY BEING TOLD. Only its end is a request. A person who says nothing
@@ -600,6 +601,8 @@ cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
 cqPlug({id:'cq',read:{more:hubMore,tour:hubTour,thread:hubThread,help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
 cqPlug({id:'ritual',read:{ritual:hubRitual}});
+/* it says nothing: the words go on to the model as his turn, with the aim set */
+cqPlug({id:'deeper',read:{deeper:function(){SRC_DEEP=srcDeepAim(); return '';}}});
 cqPlug({id:'receipts',read:{releases:hubReleases}});
 cqPlug({id:'wisdom',read:{know:function(topic){
  var k=hubKnow(topic); return typeof k==='string'?k:{say:'From the wisdom school. '+k.card,kind:'define'};}}});

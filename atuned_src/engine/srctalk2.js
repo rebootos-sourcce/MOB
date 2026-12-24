@@ -74,7 +74,8 @@ var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1',
    an empty line, or one srcModelStrip could not turn into text. */
 function srcTalkTurn(row,who){
  // Never serialize a provisional or local-history-derived reply.
- if(!row||row.mp||row.mCancelled||row.historyGrant||row.hs||row.mHistory)return null;
+ /* a turn the microphone was not sure of, or that he took back, is not his word */
+ if(!row||row.mis||row.mp||row.mCancelled||row.historyGrant||row.hs||row.mHistory)return null;
  var speaker=row.w==='me'?'them':row.w==='src'?'me':null;
  var raw=row.w==='me'?row.t:row.q;
  if(!speaker||typeof raw!=='string'||!raw.trim())return null;
@@ -129,6 +130,7 @@ function srcTalkRecent(chat,cur,who,max,current,from,recovery){
  var out=[], boundary=typeof from==='number'&&from>0?from:null, pending=[];
  for(var k=i-1;k>=0&&i-k<=SRC_TALK_RECENT_MAX*4;k--){
   var r=chat[k]; if(!r)continue;
+  if(r.w==='me'&&r.mis){pending=[];continue;}
   if(r.w==='me'){
    if(boundary!==null&&(typeof r.a!=='number'||r.a<boundary))break;
    var u=srcTalkTurn(r,who);
@@ -294,6 +296,8 @@ function srcRecoveryAct(o){
  if(a==='reject'||a==='correct'||o.intent==='reject'||/^(?:no[, ]+)?(?:that(?:'s| is) not (?:what i (?:meant|said)|it|right)|i meant\b|actually,? i (?:meant|said))\b/i.test(t))return 'correct';
  if(a==='complain'||/^(?:you keep (?:repeating|saying)|you(?:'re| are) repeating)\b/i.test(t))return 'complain';
  var process=srcRecoveryProcessAct(t);if(process)return process;
+ /* "I said anxious, not apathy", "how did you lose the thread" (engine/srclucid.js) */
+ var lu=lucRead(t,o.prev);if(lu.act)return lu.act;
  if(a==='clarify'||o.intent==='clarify')return 'clarify';
  if(SRC_MODEL_SOCIAL.indexOf(a)>=0||a==='brief')return a;
  if(/^(?:explain|define|compare|tell me what|what is the difference)\b/i.test(t))return 'explain';

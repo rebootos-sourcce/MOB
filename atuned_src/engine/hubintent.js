@@ -255,6 +255,9 @@ cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
  {name:'help',kind:'read',words:[HUB_HELP]},{name:'tour',kind:'read',words:HUB_TOUR},{name:'thread',kind:'read',words:HUB_THREAD}]});
+/* GO DEEPER, 24 December (engine/srclucid.js): a request, answered by the model
+   with the aim this sets and never by "what do you mean by that" */
+cqPlug({id:'deeper',asks:[{name:'deeper',kind:'read',words:function(t,raw){return lucRead(raw).deep?{arg:''}:null;}}]});
 cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',words:HUB_RITUAL}]});
 cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',also:true,words:HUB_REL}]});
 cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',words:function(t){
