@@ -633,6 +633,15 @@ jobs:
           - { gate: threadpin, timeout: 20, command: node tests/threadpin.js }
           # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js headless, tests/hub.js real Chromium)
           - { gate: hub, timeout: 20, command: node tests/hub.js }
+          # delete by voice, 24 December, owner ruling (tests/hubdel.js): one clear yes, the item's own writer, and a story with delete words starts nothing
+          - { gate: hubdel, timeout: 20, command: node tests/hubdel.js }
+          # CQ's exam and the notes it is given, 24 December (CQ design, D8): the six talks and the 34 plain asks
+          # with a stand in model (tools/cqexam.js --gate never reaches a live one), and two people in one browser,
+          # neither told the other's release (tests/personbrief.js, nightly until now).
+          # CQ knows what it did, 24 December (CQ design D4): what the hub said and did is in the model's next turn, from the receipt
+          - { gate: hubtalk, timeout: 20, command: node tests/hubtalk.js }
+          - { gate: cqexam, timeout: 20, command: node tools/cqexam.js --gate }
+          - { gate: personbrief, timeout: 20, command: node tests/personbrief.js }
           # the first arrival, 22 December: every first arrival lands on Story and a three step tutorial card opens once (tests/firstrun.js, real Chromium)
           - { gate: firstrun, timeout: 20, command: node tests/firstrun.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
@@ -885,8 +894,7 @@ jobs:
           - { gate: sniffrecall, timeout: 20, command: node tests/sniffrecall.js }
           # the hub's ears, 22 December, headless (tests/hubintent.js); its browser half is gate hub
           - { gate: hubintent, timeout: 20, command: node tests/hubintent.js }
-          # ADDED 22 December, registered after the CQ TDD found both unwired: the person brief in the model request (tests/personbrief.js), and Listen kept sounding with the screen off (tests/listenkeep.js, which cannot lock a real phone).
-          - { gate: personbrief, timeout: 20, command: node tests/personbrief.js }
+          # ADDED 22 December, registered after the CQ TDD found both unwired: the person brief in the model request (tests/personbrief.js, in gates-browser since 24 December), and Listen kept sounding with the screen off (tests/listenkeep.js, which cannot lock a real phone).
           # ADDED 22 December, CQ listening (tests/listening.js): old entries, asking, split sentences, echo, restarts, the silent mic.
           - { gate: listening, timeout: 20, command: node tests/listening.js }
           # ADDED 22 December, the written release (owner: "Oh, sure"): the page's half against a stubbed server (tests/releasewrite.js) and the ladder gate it is held to (tests/release-ladder.js).

@@ -204,6 +204,34 @@ async function fieldNightGate(browser,FILE,ok,booted){
  ok(sha(fam.planShadow)===COMP.shadow&&sha(fam.sh)===COMP.shadow,'ICONS the plans page\'s Shadow is the same mark as the rail\'s Shadow');
  ok(sha(fam.aw)===COMP.awareness&&sha(fam.wl)===COMP.will&&sha(fam.ha)===COMP.halo,'ICONS the Avatar dials and every other rbIcon user get the same Awareness, Will and Positive art');
 
+ /* ---------- ATMOSPHERE ---------- */
+ /* owner, 24 December: the atmosphere is the lowest layer and no element reads through a veil.
+    VEIL: the share of the field's painted pixels that are more than half opaque; thin paint lets
+    the room through and reads as fog over the element. UNDER: the room is the stage's own
+    background and the canvas over it is whole. ROOM: its light is held back on the Field. */
+ await who('Sofia'); await pg.waitForTimeout(1500);
+ const A=await pg.evaluate(async()=>{
+  const c=document.getElementById('cv'), d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+  let n=0,s=0; for(let i=3;i<d.length;i+=4){ if(d[i]>=10){n++; if(d[i]>=128)s++;} }
+  const st=document.getElementById('stage'), cs=getComputedStyle(c);
+  const url=getComputedStyle(st).backgroundImage.replace(/^url\("?|"?\)$/g,'');
+  const im=new Image(); im.src=url; await im.decode();
+  const k=document.createElement('canvas'); k.width=im.width; k.height=im.height;
+  const x=k.getContext('2d'); x.drawImage(im,0,0); const e=x.getImageData(0,0,k.width,k.height).data;
+  let far=0; for(let i=0;i<e.length;i+=16) far=Math.max(far,Math.abs(e[i]-33),Math.abs(e[i+1]-39),Math.abs(e[i+2]-42));
+  return {solid:s/n,op:cs.opacity,blend:cs.mixBlendMode,filter:cs.filter,far};});
+ /* and it is got in one pass: the first fix laid the canvas over itself, which forced a rasterise
+    inside every frame and cost the heaviest person a quarter of the frame rate. Structural only:
+    a frame time does not hold still enough on a shared runner to be a gate. */
+ const selfLays=await pg.evaluate(()=>{const P=CanvasRenderingContext2D.prototype,o=P.drawImage,c=document.getElementById('cv');
+  let n=0; P.drawImage=function(src){if(this.canvas===c&&src===c)n++; return o.apply(this,arguments);};
+  try{const i=PEOPLE.findIndex(x=>x.nm==='Gordon'); loadP(i); setTab(TAB.FIELD); render(); DRAW_SIG=null; draw(computeSeen());}
+  finally{P.drawImage=o;} return n;});
+ ok(selfLays===0,'ATMOSPHERE one repaint never draws the Field canvas onto itself, '+selfLays);
+ ok(A.solid>=0.3,'ATMOSPHERE the field elements are painted solid, not thin over the room: '+A.solid.toFixed(3)+' of painted pixels over half opaque');
+ ok(A.op==='1'&&A.blend==='normal'&&A.filter==='none','ATMOSPHERE the room is under a whole canvas, '+A.op+' '+A.blend+' '+A.filter);
+ ok(A.far<=14,'ATMOSPHERE the room is held back on the Field, furthest channel '+A.far+' from the flat #21272A');
+
  ok(errs.length===0,'CLEAN no page error or console error on the Field, '+errs.slice(0,3).join(' | '));
  await pg.close();}
 

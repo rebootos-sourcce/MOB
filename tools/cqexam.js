@@ -3,7 +3,9 @@
    fake microphone, scored against the pass marks in PASS below.
 
      NODE_PATH=<playwright> node tools/cqexam.js            stubbed model, free
-     node tools/cqexam.js --gate                            exit 1 only if a check in GATE fails
+     node tools/cqexam.js --gate                            what every publish runs, always with the
+                                                            stand in model: exit 1 if a check in GATE
+                                                            or a plain ask CQ answers today is lost
      node tools/cqexam.js --count                           what a real run would cost, no run
      node tools/cqexam.js --real [--runs=5]                 SPENDS THE OWNER'S MODEL KEY. Prints the
                                                             call ceiling first. Refused in CI.
@@ -14,17 +16,29 @@
    how well a model talks. REAL mode adds the reply marks, read by a simple
    word rule (grade below), and writes every exchange to a transcript for a
    person to score blind. The rule is a floor, not a judge.
-   No voice request leaves the machine in either mode. */
+   No voice request leaves the machine in either mode.
+
+   THE 34 PLAIN ASKS, 24 December (tests/fixtures/cqasks.json). Each carries
+   what the matcher does with it today, misses included. One that is answered
+   today and stops being answered fails the gate. A miss is printed as a miss
+   and is never in the passed count, so the floor in tests/floors.json is the
+   number CQ really gets right, and each later step raises it. */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
 const ROOT = path.join(__dirname, '..');
 const FX = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'cqexam.json'), 'utf8'));
 const args = process.argv.slice(2), REAL = args.includes('--real'), GATEMODE = args.includes('--gate'), COUNT = args.includes('--count');
+/* the gate runs on every publish, so it can never be the mode that spends the key */
+if (GATEMODE && REAL) { console.error('cqexam: --gate runs with the stand in model only, so --real is refused beside it'); process.exit(2); }
 const RUNS = REAL || COUNT ? Math.max(1, +(args.find(a => a.startsWith('--runs=')) || '--runs=5').slice(7) || 5) : 1;
-/* the server keeps this many of the recent messages (reboot-os atuned/server/src/talk.js, read 22 December) */
-const SERVER_KEEPS = 6;
+/* the server keeps this many of the recent messages (TALK_RECENT_MAX, reboot-os
+   atuned/server/src/talk.js). It said 6 until 24 December, and the server has
+   kept 8 since before that, so the exam marked down turns the model had seen.
+   The engine mirrors the same number and tests/srctalk2.js holds it there. */
+const SERVER_KEEPS = require(path.join(ROOT, 'engine.js')).SRC_TALK_RECENT_MAX;
 /* checks that pass today and are wholly the app's own: a fail here is a regression */
-const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', 'drop_still_known_8_turns_on', 'cq_fact_matches_engine', 'open_compass', 'complaint_heard_as_complaint'];
+const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', 'drop_still_known_8_turns_on', 'cq_fact_matches_engine', 'open_compass', 'complaint_heard_as_complaint',
+  'no_done_without_a_change'];
 
 /* ---- the question grader ---- */
 const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;
@@ -54,6 +68,16 @@ function selfTest() {
   return { good: FX.good.filter(x => grade(x.q, x.said) === 'good').length, bad: FX.bad.filter(x => grade(x.q, x.said) !== 'good').length,
     misses: FX.good.filter(x => grade(x.q, x.said) !== 'good').map(x => 'good called ' + grade(x.q, x.said) + ': ' + x.q)
       .concat(FX.bad.filter(x => grade(x.q, x.said) === 'good').map(x => 'bad passed: ' + x.q)) };
+}
+
+/* ---- the 34 plain asks ---- right: answered as the list says. lost: answered
+   before and not now. missed: a known miss. moved: a known miss that now gets
+   some answer, which a person has to read before it can be called right. */
+function plainAsks() {
+  const E = require(path.join(ROOT, 'engine.js')), list = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'cqasks.json'), 'utf8')).asks;
+  const key = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
+  return list.map(a => { const got = E.hubIntent(a.say, {}) || null, same = key(got) === key(a.now);
+    return Object.assign({ got, is: a.now ? (same ? 'right' : 'lost') : (same ? 'missed' : 'moved') }, a); });
 }
 
 /* ---- the cost, counted from the scripts: an upper bound, one call a turn and one spare a talk ---- */
@@ -155,6 +179,8 @@ async function say(p, t) {
 const notes = b => String((b && b.brief) || '') + ' ' + String((b && b.hint) || '');
 const sees = b => String((b && b.brief) || '') + ' ' + ((b && b.recent) || []).slice(-SERVER_KEEPS).map(x => x.text).join(' ') + ' ' + String((b && b.text) || '');
 
+/* the page's own reading of the last heard turn, last word to first sound */
+let PAUSE = '';
 /* ---- the six talks ---- each returns {id: [pass, what was seen]} */
 const TALKS = {
   async pause(B, port, log) {
@@ -188,6 +214,7 @@ const TALKS = {
     if (REAL) { out.real_old_entry_not_raised = [!p.replies.some(r => /girlfriend|money/i.test(r)), p.replies.join(' | ').slice(0, 200)];
       const g = grade(d.reply, deeper + ' ' + a, ''); out.real_deeper_question = [g === 'good', g + ': ' + d.reply];
       const h = grade(e.reply, after, a); out.real_question_uses_detail = [h === 'good', h + ': ' + e.reply]; }
+    PAUSE = await p.evaluate(() => talkTimingSummary());
     await p.cx.close(); return out;
   },
   async drop(B, port, log) {
@@ -248,7 +275,7 @@ const TALKS = {
   const srv = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); fs.createReadStream(FILE).pipe(r); });
   await new Promise(z => srv.listen(0, z));
   const px = REAL && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {};
-  const B = await chromium.launch(Object.assign({ args: ['--autoplay-policy=no-user-gesture-required'] }, px));
+  const B = await chromium.launch(Object.assign({ executablePath: process.env.CHROME || chromium.executablePath(), args: ['--autoplay-policy=no-user-gesture-required'] }, px));
   if (!REAL) guardBrowser(B);
   const tally = {}, transcript = [];
   const st = selfTest();
@@ -272,6 +299,16 @@ const TALKS = {
   console.log('\nSCORE ' + ok + ' of ' + rows.length);
   if (REAL) { const f = path.join(os.tmpdir(), 'cqexam-transcript.json'); fs.writeFileSync(f, JSON.stringify(transcript, null, 1));
     console.log('model calls made: ' + Math.min(spent, ceiling) + ' of at most ' + ceiling + '\ntranscript for blind scoring: ' + f); }
-  if (GATEMODE) { const bad = GATE.filter(id => !rows.some(r => r.id === id && r.p));
-    console.log(bad.length ? 'GATE FAILED: ' + bad.join(', ') : 'gate: all ' + GATE.length + ' held checks pass'); process.exit(bad.length ? 1 : 0); }
+  if (PAUSE) console.log('pause, ' + (REAL ? 'live model, on this machine' : 'stand in model and voice, so not a speed claim') + ': ' + PAUSE);
+  const asks = plainAsks(), of = k => asks.filter(a => a.is === k);
+  console.log('\nPLAIN ASKS, ' + of('right').length + ' of ' + asks.length + ' answered today');
+  for (const a of asks) console.log({ right: '  ok    ', lost: '  FAIL  ', missed: '  miss  ', moved: '  moved ' }[a.is] + a.say + (a.is === 'right' ? '' : '   (wants: ' + a.want + ')') + (a.is === 'lost' || a.is === 'moved' ? ' got ' + JSON.stringify(a.got) : ''));
+  if (of('moved').length) console.log('moved: read each answer above, then write it as now in tests/fixtures/cqasks.json and raise the floor.');
+  if (GATEMODE) {
+    const bad = GATE.filter(id => !rows.some(r => r.id === id && r.p)), lost = of('lost'), extra = rows.filter(r => r.p && !GATE.includes(r.id)).map(r => r.id);
+    if (extra.length) console.log('passing and not held: ' + extra.join(', '));
+    for (const id of bad) console.log('  FAIL  held check lost: ' + id);
+    /* the count is the held checks and the asks that are right. Nothing known to be wrong is in it */
+    console.log('\n' + (GATE.length - bad.length + of('right').length) + ' passed, ' + (bad.length + lost.length) + ' failed');
+    process.exit(bad.length + lost.length ? 1 : 0); }
 })().catch(e => { console.error(e); process.exit(1); });

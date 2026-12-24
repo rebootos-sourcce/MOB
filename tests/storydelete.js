@@ -26,7 +26,7 @@ const A = 'I am terrified of my boss and I feel really ashamed, a tightness in m
 const B = 'I am furious at my brother and so sad about my mother.';
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
   for (const [W, H] of [[1600, 1000], [390, 844]]) {
     const T = W + ': ';
     const cx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' });

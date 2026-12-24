@@ -167,15 +167,70 @@ var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me
 var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
 var HUB_RELAT=/^(?:(?:tell me|show me|what|which)\b[a-z ']*?\breleases?\b[a-z ']*?\bavatar(?:'s)?\s+(root|sacral|solar|heart|throat|third eye|crown)\b[a-z ']*)$/;
 var HUB_SECOND=/\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what is|what are|which)\b/;
-/* ctx is {staged:boolean, story:boolean, helped:boolean}. Returns null for anything that is not a request on
+/* THE CARDS' WORDS, 24 December (engine/cqplug.js, CQ design D1). Each ask is
+   on the card of the thing it asks about, and ui/hub.js and ui/hubdel.js plug
+   in what answers it. The cards are walked in the order they stand here and
+   the first that fits wins: delete first, because its verb opens the turn;
+   the audiobook before the quick release, for the reason at the top. */
+function hubTheme(s){
+ return s.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();}
+function hubFirst(list,t){for(var i=0,m;i<list.length;i++){m=list[i].exec(t); if(m)return m;} return null;}
+function hubAskAudio(t){
+ var m=hubFirst(HUB_AB,t); if(!m)return null;
+ var ab=String(m[1]||'').trim();
+ if(HUB_QR_NOT.test(ab))return false;
+ var ac=cqSplitCount(hubTheme(ab)), ao={arg:ac.rest}; if(ac.n!==null)ao.n=ac.n;
+ return ao;}
+function hubAskQr(t){
+ var m=HUB_QR1.exec(t)||HUB_QR2.exec(t); if(!m)return null;
+ var rest=String(m[1]||'').trim(), then=null, sm=HUB_SECOND.exec(rest);
+ if(HUB_QR_NOT.test(rest))return false;
+ if(sm){
+  var second=hubIntent(rest.slice(sm.index).replace(/^(?:and|then)\s+/,'')), sa=second&&cqAsk(second.intent);
+  if(sa&&sa.ask.also){then=second; rest=rest.slice(0,sm.index).trim();}}
+ rest=rest.replace(/(?:^|\s+)please$/,'').replace(/^for (?:me|us)\b\s*/,'').replace(/\s+for (?:me|us)$/,'');
+ var c=cqSplitCount(rest), out={arg:hubTheme(c.rest)};
+ if(c.n!==null)out.n=c.n; if(then)out.then=then;
+ return out;}
+function hubAskAff(t){
+ var m=hubFirst(HUB_AFF,t); if(!m)return null;
+ var th=String(m[1]||'').trim();
+ if(HUB_AFF_NOT.test(th))return false;
+ return {arg:th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim()};}
+cqPlug({id:'delete',asks:[{name:'del',kind:'job',words:function(t,raw){var d=hubDel(t,raw); return d&&{arg:d.arg};}}]});
+cqPlug({id:'release',asks:[{name:'audio',kind:'job',words:hubAskAudio},{name:'qr',kind:'job',words:hubAskQr}]});
+cqPlug({id:'avatar',asks:[
+ {name:'challenges',kind:'read',also:true,words:[HUB_CHALS]},
+ {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
+ {name:'avatar',kind:'read',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
+cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',also:true,words:HUB_CHANGED}]});
+cqPlug({id:'pages',asks:[
+ {name:'show',kind:'read',words:function(t){var m=HUB_SHOW.exec(t); return m&&{arg:HUB_SURFACE[m[1]]||''};}},
+ {name:'back',kind:'read',words:[HUB_BACK]}]});
+cqPlug({id:'cq',asks:[
+ /* more is read only while the menu was the last thing said */
+ {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
+ {name:'help',kind:'read',words:[HUB_HELP]},{name:'tour',kind:'read',words:HUB_TOUR},{name:'thread',kind:'read',words:HUB_THREAD}]});
+cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',words:HUB_RITUAL}]});
+cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',also:true,words:HUB_REL}]});
+cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',words:function(t){
+ var m=hubFirst(HUB_KNOW,t); return m&&{arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}}]});
+cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
+/* the ask only opens the listening; the job is keeping it once they stop */
+cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY}]});
+/* ctx is {staged, story, helped, counting, deleting, gone}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
-   surface a show names, and nothing else. */
+   surface a show names, and nothing else. What is waiting for an answer is read
+   here first; an ask is whatever card fits (engine/cqplug.js). */
 function hubIntent(text,ctx){
  ctx=ctx||{};
  var t=hubNorm(text); if(!t)return null;
  if(t.split(' ').length>HUB_MAX_WORDS)return null;
  /* A STORY IS BEING TOLD: only its end is a request, everything else is the story */
  if(ctx.story)return HUB_STORYEND.test(t)?{intent:'storyend',arg:''}:null;
+ /* DELETE IT? takes one clear yes and nothing softer (engine/hubdel.js) */
+ if(ctx.deleting){var da=hubDelAnswer(t); if(da)return {intent:da,arg:''};}
+ if(ctx.gone){var db=hubDelBack(t,text); if(db)return db;}
  /* "How many lines?" or "Start?" is waiting, and a number answers it */
  if(ctx.staged||ctx.counting){var k=cqCount(t); if(k!==null)return {intent:'count',arg:k};}
  if(ctx.counting){
@@ -184,48 +239,7 @@ function hubIntent(text,ctx){
  if(ctx.staged){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
- var i,m;
- if(ctx.helped&&HUB_MORE.test(t))return {intent:'more',arg:''};
- for(i=0;i<HUB_AB.length;i++){m=HUB_AB[i].exec(t); if(m){
-  var ab=String(m[1]||'').trim();
-  if(HUB_QR_NOT.test(ab))return null;
-  ab=ab.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
-  var ac=cqSplitCount(ab), ao={intent:'audio',arg:ac.rest}; if(ac.n!==null)ao.n=ac.n;
-  return ao;}}
- m=HUB_QR1.exec(t)||HUB_QR2.exec(t);
- if(m){
-  var rest=String(m[1]||'').trim(), then=null, sm=HUB_SECOND.exec(rest);
-  if(HUB_QR_NOT.test(rest))return null;
-  if(sm){
-   var second=hubIntent(rest.slice(sm.index).replace(/^(?:and|then)\s+/,''));
-   if(second&&/^(?:avatar|challenges|relat|heaviest|changed|releases)$/.test(second.intent)){then=second; rest=rest.slice(0,sm.index).trim();}}
-  rest=rest.replace(/(?:^|\s+)please$/,'').replace(/^for (?:me|us)\b\s*/,'').replace(/\s+for (?:me|us)$/,'');
-  var c=cqSplitCount(rest); rest=c.rest;
-  rest=rest.replace(/^(?:please\s+)?(?:on|about|for|of|with|from|around|regarding|over|to do with|to deal with|to handle)\s+/,'')
-   .replace(/\s+(?:please|now|today)$/,'').trim();
-  var out={intent:'qr',arg:rest}; if(c.n!==null)out.n=c.n; if(then)out.then=then;
-  return out;}
- if(HUB_CHALS.test(t))return {intent:'challenges',arg:''};
- m=HUB_RELAT.exec(t); if(m)return {intent:'relat',arg:m[1]};
- if(HUB_AVATAR.test(t)||HUB_WHERE.test(t))return {intent:'avatar',arg:''};
- for(i=0;i<HUB_HEAVY.length;i++)if(HUB_HEAVY[i].test(t))return {intent:'heaviest',arg:''};
- for(i=0;i<HUB_CHANGED.length;i++)if(HUB_CHANGED[i].test(t))return {intent:'changed',arg:''};
- var s=HUB_SHOW.exec(t);
- if(s)return {intent:'show',arg:HUB_SURFACE[s[1]]||''};
- if(HUB_BACK.test(t))return {intent:'back',arg:''};
- if(HUB_HELP.test(t))return {intent:'help',arg:''};
- for(i=0;i<HUB_TOUR.length;i++)if(HUB_TOUR[i].test(t))return {intent:'tour',arg:''};
- for(i=0;i<HUB_THREAD.length;i++)if(HUB_THREAD[i].test(t))return {intent:'thread',arg:''};
- for(i=0;i<HUB_RITUAL.length;i++)if(HUB_RITUAL[i].test(t))return {intent:'ritual',arg:''};
- for(i=0;i<HUB_REL.length;i++)if(HUB_REL[i].test(t))return {intent:'releases',arg:''};
- for(i=0;i<HUB_KNOW.length;i++){m=HUB_KNOW[i].exec(t); if(m)return {intent:'know',arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}
- for(i=0;i<HUB_AFF.length;i++){m=HUB_AFF[i].exec(t); if(m){
-  var th=String(m[1]||'').trim();
-  if(HUB_AFF_NOT.test(th))return null;
-  th=th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim();
-  return {intent:'aff',arg:th};}}
- for(i=0;i<HUB_STORY.length;i++)if(HUB_STORY[i].test(t))return {intent:'story',arg:''};
- return null;}
+ return cqMatch(t,text,ctx);}
 /* the feeling names a staged release is about, said as a person would: "fear",
    "fear and shame", "fear, shame and guilt". names is a list of strings. */
 function hubJoin(names){

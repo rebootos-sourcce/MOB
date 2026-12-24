@@ -465,7 +465,7 @@ function solCore(r,base){
     sphere stops being solid. */
  if(open<0.98){
   g.beginPath();g.arc(CX-cr0*.3,CY-cr0*.36,cr0*.24,0,TAU);
-  g.fillStyle='rgba(255,255,252,'+(lerp(.28,.85,coh)*(1-open)).toFixed(2)+')';g.fill();}
+  g.fillStyle=rgba([255,255,252],lerp(.28,.85,coh)*(1-open));g.fill();}
  g.beginPath();g.arc(CX,CY,cr0,0,TAU);
  g.strokeStyle=rgba(mixc(gc,[255,255,255],.5),lerp(.4,.95,coh));g.lineWidth=1.4;g.stroke();
  /* THE CORE PRINTS NOTHING UNTIL SOMETHING IS READ. With nothing held and no
@@ -1545,6 +1545,9 @@ function drawWheel0(r,L){
   const gr=g.createRadialGradient(CX,CY,r0,CX,CY,rs);
   gr.addColorStop(0,rgba(mixc(c,[0,0,0],LIGHT()?.05:.36),carrying?.34+ld*.6:.08));
   gr.addColorStop(1,rgba(mixc(c,[255,255,255],.44),carrying?.7:.15));
+  /* a heavy address glows wide: one faint arc under it, which costs next to nothing where a
+     second blur or a stroke round the whole slice showed in the frame time */
+  if(n.disp>=6.5){g.beginPath();g.arc(CX,CY,rs-d/2,a-hw,a+hw);g.lineWidth=d+16;g.strokeStyle=rgba(c,.12);g.stroke();arcP(r0,rs,a-hw,a+hw);}
   g.fillStyle=gr;g.fill();
   if(n.disp>=6.5){g.shadowColor=rgba(c,.9);g.shadowBlur=16;g.fill();g.shadowBlur=0;}
   if(n.disp>=9){g.strokeStyle=rgba(hx('#FF2E1F'),.85);g.lineWidth=1.4;g.stroke();}
@@ -1809,6 +1812,12 @@ function drawSig(r){
  return [effView(),Object.keys(layVisible()).sort().join('.'),S.tab,S.who,S.hover&&S.hover.k,S.pin&&(S.pin.nm||S.pin.k),
          LIGHT()?1:0,S.theme,S.zoom.toFixed(3),S.panx|0,S.pany|0,
          d.toFixed(3),r.CQ.toFixed(3)].join('|');}
+/* one repaint in solid ink (inkSolid, ui/component.js), put back afterwards so no other surface
+   inherits it. Never by drawing the canvas onto itself: that forces a rasterise inside the frame. */
+function drawSolid(r){
+ INK_SOLID=true;
+ try{drawWheel(r,effView());}
+ finally{INK_SOLID=false;}}
 function draw(r){
  /* The ease used to be a flat .14 of the remaining distance per frame, which
     makes the settle a function of the display and not of the design. On the
@@ -1830,4 +1839,4 @@ function draw(r){
  if(sig!==null&&sig===DRAW_SIG) return;    /* nothing moved and nothing will */
  DRAW_SIG=sig;
  g.clearRect(0,0,CW,CH);HIT=[];LBL=[];
- drawWheel(r,effView());}
+ drawSolid(r);}
