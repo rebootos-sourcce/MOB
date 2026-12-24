@@ -572,6 +572,8 @@ jobs:
           # The Story page without the purple fog and the person's room inside CQ, 21 December,
           # rule 298 (tests/storycq.js, B1 to B18). Real Chromium, about four minutes.
           - { gate: storycq, timeout: 20, command: node tests/storycq.js }
+          # The ring on the Story page however slowly the app arrives, 24 December, a tester's report (tests/ringspeed.js). Real Chromium.
+          - { gate: ringspeed, timeout: 20, command: node tests/ringspeed.js }
           # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js, J1 to J10). Real Chromium.
           - { gate: journal3, timeout: 20, command: node tests/journal3.js }
           # The Journal's marks, 21 December, owner ruling: Today merged with Imprints, the marked core theme, Generate and Bank (tests/journalmarks.js, M1 to M9). Real Chromium.
