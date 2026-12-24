@@ -267,7 +267,7 @@ cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
 cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY},{name:'keep',kind:'job',words:hubAskKeep}]});
 cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',also:true,words:HUB_ARCH}]});
 cqPlug({id:'progress',asks:[{name:'points',kind:'read',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',also:true,words:HUB_DID}]});
-/* ctx is {staged, story, helped, counting, deleting, gone, running}, all booleans. Returns null for anything that is not a request on
+/* ctx is {staged, story, helped, counting, deleting, gone, running, offered}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
    here first; an ask is whatever card fits (engine/cqplug.js). */
@@ -286,6 +286,8 @@ function hubIntent(text,ctx){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  if(ctx.staged){
+  /* "Release it?" is answered in its own words too */
+  if(ctx.offered&&/^(?:yes )?(?:release it|let it go)$/.test(t))return {intent:'confirm',arg:''};
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  return cqMatch(t,text,ctx);}

@@ -448,6 +448,9 @@ BROWSER = {
 # sent to the voice route carries the name or an earlier entry. Real Chromium,
 # in deploy.yml's gates-browser matrix in the same change.
     'voicesend':     ('node tests/voicesend.js', 20),
+# The core journey count, 24 December (tests/actcount.js): one word a step, once
+# a browser a day, nothing about who. Same R2 rule as voicesend.
+    'actcount':      ('node tests/actcount.js', 20),
 # Snow is the only lighting and there is no cream, 21 December, rule 282 (tests/snowonly.js).
     'snowonly':      ('node tests/snowonly.js', 20),
 # The owner's no skip ruling, 21 December (tests/nodoor.js): the corner Skip is
