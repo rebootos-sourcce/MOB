@@ -15,6 +15,10 @@
         three lines said out of a plan of eight, the meter grows by three, the
         addresses never reached are not written, and the card says "3 of 8".
      4  End at the very first line, before anything is said, charges nothing.
+     5  End, or the next line, cuts a spoken line that is still loading and the
+        page lives (24 December). Its blob address is let go once the load has
+        settled and never before: Chromium 158 kills a page opened off disk
+        otherwise, which stopped functional.js here for days.
 
    The gate is checked against the build from before the change (it fails
    there: the cross is absent, the buttons are 0 by 0 and the meter grows by
@@ -116,9 +120,41 @@ async function protocolGate(browser,FILE,ok,booted){
    &&/never started, so they were not charged/.test(c.mid.note)&&/charged only for the lines you reached/.test(c.mid.said),
    'at '+w+', and the card says so in plain words, '+JSON.stringify(c.mid.note));
   ok(err.length===0,'at '+w+', no page errors, '+err.join(' | '));
-  await pg.close();}}
+  await pg.close();}
+ await cutGate(browser,FILE,ok,booted);}
 
-module.exports={protocolGate};
+/* ---- 5. a spoken line cut off while it loads ---- */
+async function cutGate(browser,FILE,ok,booted){
+ let died=0, early=0, kept=0, cuts=0; const ends=[];
+ for(let k=0;k<6;k++){
+  const pg=await browser.newPage({viewport:{width:1600,height:1000}});
+  let crash=false; pg.on('crash',()=>{crash=true;});
+  await pg.goto(FILE,{waitUntil:'load'}); await booted(pg);
+  const d=await pg.evaluate(async()=>{
+   const wait=ms=>new Promise(r=>setTimeout(r,ms)), o={cuts:0,early:0,kept:0};
+   const wav=()=>{ const n=16000, b=new DataView(new ArrayBuffer(44+n)), t=(at,s)=>[...s].forEach((c,i)=>b.setUint8(at+i,c.charCodeAt(0)));
+    t(0,'RIFF'); b.setUint32(4,36+n,true); t(8,'WAVEfmt '); b.setUint32(16,16,true); b.setUint16(20,1,true); b.setUint16(22,1,true);
+    b.setUint32(24,8000,true); b.setUint32(28,8000,true); b.setUint16(32,1,true); b.setUint16(34,8,true); t(36,'data'); b.setUint32(40,n,true);
+    for(let i=0;i<n;i++)b.setUint8(44+i,128+20*Math.sin(i/5)); return new Blob([b.buffer],{type:'audio/wav'}); };
+   const live={}, make=URL.createObjectURL.bind(URL), drop=URL.revokeObjectURL.bind(URL), A=window.Audio;
+   URL.createObjectURL=b=>{ const u=make(b); live[u]=null; return u; };
+   URL.revokeObjectURL=u=>{ if(u in live){ if(live[u]&&live[u].networkState===2)o.early++; delete live[u]; } drop(u); };
+   window.Audio=function(u){ const a=new A(u); if(u in live)live[u]=a; return a; };
+   window.authVoice=()=>Promise.resolve({ok:true,blob:wav()});
+   for(let i=0;i<40;i++){
+    speakStudio('line '+i,1,'list',()=>{},()=>{});
+    await wait((i*7)%90); if(STUDIO.url)o.cuts++; speakStop(); await wait(15); }
+   await wait(1500); o.kept=Object.keys(live).length;
+   return o;}).catch(()=>null);
+  if(crash||!d)died++; else { early+=d.early; kept+=d.kept; cuts+=d.cuts; }
+  ends.push(crash?'crashed':d);
+  await pg.close().catch(()=>{}); }
+ ok(died===0,'a spoken line cut off while it loads never takes the page down, crashed on '+died+' of 6 pages, '+JSON.stringify(ends));
+ ok(died===0&&cuts>=60&&early===0,'and no address is let go while its sound is still loading, '+JSON.stringify({cuts,early}));
+ ok(died===0&&kept===0,'and every address is let go once its load has settled, still held '+kept);
+}
+
+module.exports={protocolGate,cutGate};
 
 if(require.main===module){
  const {chromium}=require('playwright');
