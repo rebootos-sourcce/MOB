@@ -704,7 +704,18 @@ function srcPeerReportedAfter(raw,nm,at,phrase){
 function srcPeerDeclinesShift(s,at,floor){
  return /\b(?:dont|do not|didnt|did not|doesnt|does not|wouldnt|would not)\s+(?:(?:really|actually)\s+)?want\s+to\s*$/.test(s.slice(Math.max(0,floor+1),at+1));
 }
+/* A NEW THREAD, ASKED FOR, 24 December, his talk that night: "Let's choose a new
+   thread" was read by none of the three lists that should have caught it, he had
+   to say it twice, and yesterday's words went on counting. The whole of his first
+   sentence has to be the ask, so "I bought new thread" and "something else made
+   me angry" are stories. One reader, for the conversation (srcIntent, below) and
+   the ledger (thrNewStory, engine/threads.js). */
+var SRC_SHIFT_ASK=/^(?:(?:ok|okay|no|nah|yeah|well|so|um|uh|hey|please|actually|look|alright|all right|cq|and|but|i said|i mean|i meant)[, ]+)*(?:(?:let's|let us|lets|can we|could we|can you|i want to|i wanna|i'd like to|i would like to|i need to|we should|how about(?: we)?|what about)\s+)?(?:just\s+)?(?:(?:try|do|start|choose|pick|have|get|take|open|find|change to|switch to|move to|move on to|go to|go on to|talk about)\s+)?(?:(?:a|an|some|the)\s+)?(?:(?:(?:new|different|another|other|fresh)\s+)+(?:thread|topic|subject|story)|something (?:else|different|new))(?:\s+(?:please|now|instead|today|then|cq|to talk about))*(?:\s+(?:about|on|with)\s+.+)?$/;
+function srcShiftAsk(t){
+ var s=String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").trim(); if(/^["\u201c]/.test(s))return false;
+ return SRC_SHIFT_ASK.test((s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim());}
 function srcIntent(turn){
+ if(srcShiftAsk(turn))return {intent:'shift',cue:'new thread'};
  var raw=String(turn||''), nm=normMap(raw), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;
  /* Guard every control against reported speech. Negation and short
     directive bounds belong to the direct clause, not an earlier sentence. */

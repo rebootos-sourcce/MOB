@@ -2500,18 +2500,15 @@ function srcThrOffer(){
   if(stSafe())return null;
   if(SRC_THR.pending&&SRC_THR.pending.pid===CURP.id)return SRC_THR.pending;
   var said=SRC_CHAT.some(function(r){return r.w==='me';})||!!STV.typed;
-  var mic=ST_LISTEN?Math.max(0,performance.now()-ST_LISTEN_T0):1e9;
   /* what was released comes before what was left open, and is the day's one look
      back (S4, hubFollow). ctx carries the names, because the receipt is what says
      them and the person has said nothing yet */
   var f=cqCard('receipts').read.follow({said:said}), fs=f&&'Hey. '+f.say, fc=f&&{kind:'friend',text:f.nm,last:''};
   if(f&&srcLineOk(fs,fc)){SRC_THR.pending={pid:CURP.id,back:f.id,nm:f.nm,say:fs,ctx:fc}; return SRC_THR.pending;}
-  var o=thrOffer(CURP.id,Date.now(),{said:said,micMs:mic,off:srcThrOff()});
-  if(!o)return null;
-  var say='Hey. '+o.line;
-  if(!srcLineOk(say,SRC_THR_CTX))return null;
-  SRC_THR.pending={pid:CURP.id,row:o.row,say:say};
-  return SRC_THR.pending;
+  /* AND WHAT WAS LEFT OPEN IS NOT OFFERED HERE, 24 December, his talk that
+     night: "Let's choose a new thread", said twice. The hello is a hello. He
+     asks to pick it up and the hub answers from the same ledger (HUB_THREAD). */
+  return null;
  }catch(e){return null;}}
 /* THE LEDGER'S NEXT ROW, HELD. Called when a turn ends with something still
    open, and written by srcThrSettle once the person answers: the
@@ -5166,7 +5163,7 @@ function srcModelTopic(cur,plan,text,turn,who){
     covered. No pick, no push, no hint. Once srcNext has nothing left the
     hint is empty too, so the server is never told "not told yet" about a
     thing the person already told. */
- if(srcNoAsk(cur)){cur.hintTopic='';return '';}
+ if(srcNoAsk(cur)||srcShiftAsk(t)){cur.hintTopic='';return '';}
  var upset=act==='complain'||act==='correct'||SRC_TOPIC_UPSET.test(t.replace(/[‘’]/g,"'"))||
   (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t,prev:srcCqLast()})));
  if(!upset){
@@ -5305,7 +5302,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
   /* THE NOTES STAY OUT OF A TURN THAT NAMES A FEELING, CORRECTS OR COMPLAINS,
      24 December: his own earlier words of this story are all that goes */
   var rn=lucRead(sent.text,srcCqLast()), tale=catchStory(srcThreadStory(recent,who),recent,who);
-  try{ticket.brief=rn.act||rn.deep||rn.feel.length?(tale.length?srcPersonBrief({story:tale},who,[]):null):srcPersonBriefNow(who,sent.text,tale);}catch(e){ticket.brief=null;}}
+  try{ticket.brief=rn.act||rn.deep||rn.feel.length||srcShiftAsk(sent.text)?(tale.length?srcPersonBrief({story:tale},who,[]):null):srcPersonBriefNow(who,sent.text,tale);}catch(e){ticket.brief=null;}}
  /* a guess goes only to a server that says it knows one from a fact; an older
     one calls every note true, so it is sent the notes without them */
  ticket.briefText=ticket.brief?(SRC_MODEL.briefGroups?ticket.brief.text:ticket.brief.sure):'';
@@ -6520,7 +6517,11 @@ function srcTurnCommit(v,timing){
  /* a change of subject moves the conversation's start to this turn, which
     is kept in it because it may already name the new subject; see
     SRC_FROM */
- if(it&&it.intent==='shift')SRC_FROM=a;
+ if(it&&it.intent==='shift'){SRC_FROM=a;
+  /* the story it was on goes with it, or the next turn picks that story up
+     again; so do the sides of it already asked about */
+  SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active=''; SRC_THR.held=null;
+  SRC_DK=SRC_DK.filter(function(x){return String(x).indexOf('a:')!==0;});}
  var row={w:'me', a:a, b:ST_TEXT.length, t:v};
  if(it&&/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))row.scope=it.intent;
  if(SRC_MODEL.pending)srcModelInvalidate();
