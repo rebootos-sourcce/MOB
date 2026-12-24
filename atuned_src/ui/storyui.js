@@ -1854,10 +1854,10 @@ function stPlaceTellNow(){
  SRC_CHAT.forEach(function(r){
   if(r.w==='me'){if(r.a>=SRC_FROM){turns++; if(pend)asked++;} pend=false;}
   else pend=/\?/.test(r.q||'');});
- var tell=SRC_PASSED?null:srcPlaceTell(ST_TEXT.slice(SRC_FROM),turns,asked);
- /* never over a correction, a complaint or a feeling he has just named, 24
-    December: "I said anxious" was answered with a place and another feeling */
- if(tell){var rd=srcTurnRead(), lu=srcLatestUserTurn(); if(rd.act||rd.deep||lu&&lucHold(tell.line,{last:lu.t,prev:srcCqLast()}))tell=null;}
+ var tell=SRC_PASSED?null:srcPlaceTell(ST_TEXT.slice(SRC_FROM),turns,asked,(srcLatestUserTurn()||{}).t);
+ /* never over a correction, a complaint or a request to go deeper, 24 December:
+    "I said anxious" was answered with a place */
+ if(tell){var rd=srcTurnRead(); if(rd.act||rd.deep)tell=null;}
  return tell?{key:'place|'+tell.seat+'|'+tell.w, q:tell.line, w:'src', ids:tell.ids}:null;}
 /* RELEASE IT? 24 December (CQ design S1). A yes to "Does that fit?" went back
    to talk, so the pattern CQ had just found was named and left. The very next

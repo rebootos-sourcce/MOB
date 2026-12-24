@@ -36326,7 +36326,12 @@ var SRC_TELL_ASKS=2;
 var SRC_SEAT_NOUN={Root:'lower back',Sacral:'lower belly',Solar:'solar plexus',Heart:'chest',Throat:'throat',
  '3rd Eye':'forehead',Crown:'scalp'};
 var SRC_TOLD_LINES={};
-function srcPlaceTell(text,turns,asked){
+/* HIS WORD FOR THE FEELING WINS, 24 December. A man who said he was small, angry and tired of it was told "You are carrying apathy there." When his newest turn names a feeling and the engine's is
+   another, the place and the patterns are still offered and that sentence is not said (last is that turn). */
+function srcTellHis(last,fetter){
+ var f=last?lucRead(last).feel:[], m=lucFam(String(fetter).toLowerCase());
+ return !f.length||!!m&&f.some(function(x){return x.f===m.f;});}
+function srcPlaceTell(text,turns,asked,last){
  var t=String(text||'');
  if(turns<=SRC_TELL_ASKS||asked<SRC_TELL_ASKS||srcPicture(t)<SRC_PICTURE||srcSafe(t))return null;
  if(srcPlaceSaid(t).words.length||storyPlaces(t).length)return null;
@@ -36337,7 +36342,7 @@ function srcPlaceTell(text,turns,asked){
   if(im.band===top.band&&names.length<3&&names.indexOf(n)<0){names.push(n); ids.push(im.node);}});
  var w=SRC_SEAT_NOUN[top.band];
  var list=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
- var line='I think it sits in your '+w+'. You are carrying '+top.fetter.toLowerCase()+' there. The patterns I find there: '+list+'. Does that fit?';
+ var line='I think it sits in your '+w+'. '+(srcTellHis(last,top.fetter)?'You are carrying '+top.fetter.toLowerCase()+' there. ':'')+'The patterns I find there: '+list+'. Does that fit?';
  SRC_TOLD_LINES[line]=1;
  /* ids are the patterns the line named, so a release offered on a yes is of those and no others */
  return {seat:B2K[top.band], w:w, line:line, ids:ids};}
@@ -52396,11 +52401,11 @@ function lucFeel(text){
   var ws=lucWords(part);
   ws.forEach(function(w,i){
    var f=lucFam(w); if(!f)return;
-   var no=ws.slice(Math.max(0,i-4),i).some(function(x){return /^(?:not|never|no|isn't|wasn't|don't|didn't|ain't)$/.test(x);}), self=ws.length<=3&&!ws.some(function(x){return /^(?:is|was|are|were|you|he|she|they)$/.test(x);});
+   var other=false, no=ws.slice(Math.max(0,i-4),i).some(function(x){return /^(?:not|never|no|isn't|wasn't|don't|didn't|ain't)$/.test(x);}), self=ws.length<=3&&!ws.some(function(x){return /^(?:is|was|are|were|you|he|she|they)$/.test(x);});
    for(var j=i-1;j>=0;j--){
     if(/^(?:i|i'm|im|i've|me|myself)$/.test(ws[j])||(ws[j]==='my'&&j===i-1)){self=true;break;}
-    if(/^(?:he|she|they|you|it|who|his|her|their|your|my|he's|she's|they're|you're)$/.test(ws[j])){self=false;break;}}
-   out.push({w:w,f:f.f,noun:f.noun,no:no,self:self});});});
+    if(/^(?:he|she|they|you|it|who|his|her|their|your|my|he's|she's|they're|you're)$/.test(ws[j])){self=false; other=/^(?:he|she|they|who|his|her|their|he's|she's|they're)$/.test(ws[j])||(ws[j]==='your'&&j<i-1); break;}}
+   out.push({w:w,f:f.f,noun:f.noun,no:no,self:self,other:other});});});
  return out;}
 var LUC_LEAD=/^(?:(?:wow|no|nope|hey|great|good|ok|okay|yeah|yes|well|um|uh|oh|god|god damn it|goddamn it|damn it|damn|wait|hold on|look|listen|but|and|so|cq|sorry|please|actually)\b[, ]*)+/;
 var LUC_SMALL=/^(?:a|an|the|um|uh|oh|well|like|just|so|and|to|it|it's|is|that|that's|i|i'm|am|was|of|in|on|at|my|me|you|your|you're|for|with|be|been|are|were|do|did|right|now|really|this|them|they|he|she|him|her|his|or|had|have)$/;
@@ -52466,7 +52471,8 @@ function lucPut(line,text){
 function lucHold(line,ctx){
  var rd=lucRead(ctx.last,ctx.prev), have={}, off=[];
  (rd.all||[]).forEach(function(x){if(!rd.off[x.f])have[x.f]=1;});
- lucFeel(line).forEach(function(x){if((rd.off||{})[x.f]||(rd.feel.length&&!have[x.f]))off.push(x.w);});
+ /* a feeling put on somebody else, "He sounds proud of you", is not a claim about him */
+ lucFeel(line).forEach(function(x){if(x.other)return; if((rd.off||{})[x.f]||(rd.feel.length&&!have[x.f]))off.push(x.w);});
  if(off.length)return {n:17,why:'names a feeling he did not: '+off.join(', ')};
  /* and what he took back earlier in this talk stays taken back, unless he says it himself */
  if((ctx.gone||[]).some(function(g){return !lucDenied(ctx.last,g)&&lucDenied(line,g);}))return {n:17,why:'brings back what he took back'};

@@ -41,6 +41,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 **CQ, your talk of 24 December: what went wrong and what is fixed.** Tested with a pretend model and microphone. How the real model words it, only a real talk can show.
 
 - "What's been going on with the apathy?" was our own line, built from your heaviest old feeling after a check refused the model's reply. Fixed: a refused reply becomes your own word and one question about it. Your notes are not used.
+- The line that names a place could say apathy too: "You are carrying apathy there", to somebody who said angry. Fixed: it no longer names a feeling you did not.
 - "I said anxious, not apathy" could be saved as "I said apathy not apathy". The browser put the word right and the page threw that away. Fixed: the right word goes into your story, and CQ is asked again.
 - "Tell me about where else it happens." was our own line too. Fixed: never said after a question, a complaint or a correction.
 - "What do you mean by that?" when you asked to go deeper. Fixed: CQ asks one layer down on the last thing you said.
