@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v1368 dc98aae5c 2026-12-25 05:21"><head><meta charset="utf-8">
+<html lang="en" data-build="v5957 1040a6f17 2026-12-25 05:25"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -59295,6 +59295,16 @@ var MARKS=[
   ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7 M18.4 5.6l2.6-2.6',
   on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&f.k===FIELD_FIRST;}));},
   t:function(l,s,p){return ((p&&p.meter&&p.meter.firsts)||[]).some(function(f){return f&&f.k===FIELD_FIRST;});}},
+ /* ONE MORNING FINISHED, 25 December (engine/morning.js). A DRAFT NAME, his to
+    give. It reads the dated mornings the run writes when it ends, so a run
+    stopped early or a save refused is never one. With the releases and not the
+    practices, because a morning is one and is dated off its own row. */
+ {k:'morning', draft:true, fam:'Ground', b:'Throat', nm:'First morning',
+  to:'Finish one morning on the Ritual page. Three minutes is enough.',
+  d:'You finished your first morning, start to end.',
+  ic:'M3 18h18 M7 18a5 5 0 0110 0 M12 6v3 M5 10.5l1.8 1.8 M19 10.5l-1.8 1.8',
+  on:function(p){return markFirstAt(mornRows(p));},
+  t:function(l,s,p){return mornDays(p)>=1;}},
  {k:'told', fam:'Ground', b:'Throat', nm:'First story',
   to:'Write one story of something that happened, in your own words.',
   d:'You told it something true and let it read the charge out of that.',
@@ -67794,6 +67804,110 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  firstNext:firstNext, firstClosed:firstClosed, bindEarned:bindEarned, achTold:achTold});
 
 try{window.__at&&window.__at('engine/firstturn.js');}catch(e){}
+/* ============================================================
+   THE MORNING, THE HALF WITH NO SCREEN, 25 December.
+
+   WHAT IT IS. A release a person can do before getting up: a few whole
+   places off their own record, sized to 3, 5, 10 or 20 minutes, each one let
+   go on both sides and then ending on its new truth. The plan is docs/design/
+   ritual/MORNING-AUDIO-AND-ACHIEVEMENTS-20261225.md.
+
+   IT IS NOT A SECOND RELEASE. The run is the ordinary one (ui/release.js):
+   its lines, its walker, its meter, its save. This file answers only the
+   three things that run did not know: which places today, how many times each
+   line fits in the minutes chosen, and whether a morning was finished.
+
+   A PLACE IS WHOLE OR IT IS NOT IN THE RUN. Four keys, both releases and both
+   truths, new or already open and never some of each, so stopping between two
+   places is always a clean stop and nothing is opened by halves.
+
+   NEW ONES ARE RATIONED AND REPEATS ARE FREE. A month's patterns spent in the
+   first week would leave three weeks of nothing new, so what is left is
+   divided by the days until more arrive and only whole places inside that
+   share are opened. When there is nothing open to repeat yet, which is
+   everybody's first morning, the share gives way to what the run has room
+   for, because the choice is that or no run at all.
+
+   A FINISHED MORNING IS A DATED FIRST, one a day (MORN_KEY and the day), on
+   the list the record already keeps (meter.firsts). So the count only ever
+   rises, a missed day is nothing anywhere, and a record holding one still
+   opens on a tab from before this file. It pays no point.
+
+   Pure and host free; the caller passes the moment and says how long a line
+   takes.
+   ============================================================ */
+var MORN_KEY='morning:';
+var MORN_MIN=[3,5,10,20], MORN_MIN_DEF=5;
+/* the fewest times a line is said at a place before a longer morning takes
+   another place, and the most: a card holds fifty lines a side */
+var MORN_LEAST=5, MORN_MOST=LINES_PER_CH;
+/* a period that names no end, the gift's or a plan with no date, is a month */
+var MORN_DAYS=30;
+var MORN_CHANS=['Llimit','Rlimit','Ltruth','Rtruth'];
+function mornMin(v){return MORN_MIN.indexOf(v)>=0?v:MORN_MIN_DEF;}
+/* the whole places a day may open and still have some on the last day */
+function mornShare(p,now){
+ var b=meterBudget(p,now), t=b.allow&&b.allow.renews?Date.parse(b.allow.renews):NaN;
+ var days=isNaN(t)?MORN_DAYS:Math.max(1,Math.ceil((t-(now||Date.now()))/86400000));
+ return Math.floor(b.left/days/MORN_CHANS.length);}
+/* one address as the run would say it: its four keys already open, or four
+   new ones, or null when neither is whole */
+function mornPlace(p,i,w){
+ var old=meterRerunPlan(p,[i],MORN_CHANS,MORN_CHANS.length);
+ if(old.length===MORN_CHANS.length)return {i:i, w:w, isNew:false, keys:old};
+ var fresh=meterPlanWhole(p,[i],MORN_CHANS,MORN_CHANS.length);
+ return fresh.length===MORN_CHANS.length?{i:i, w:w, isNew:true, keys:fresh}:null;}
+/* TODAY'S PLACES. o: held [{i,w}] every address with weight, ritual [i] the
+   ones today's ritual carries, done {i:1} released today, now. n is how many
+   at most. Ritual places first, which the person
+   asked for, then new ones inside the share, then repeats,
+   those with a line marked heavy ahead, then new ones past the share while the
+   run is still short. Said heaviest first, so a person who stops early has
+   done the one that mattered. */
+function mornPlaces(p,o,n){
+ var now=o.now||Date.now(), left=Math.floor(meterBudget(p,now).left/MORN_CHANS.length), share=Math.min(left,mornShare(p,now));
+ var rit={}, hvy={}, by=function(a,b){return b.w-a.w||a.i-b.i;};
+ (o.ritual||[]).forEach(function(i){rit[i]=1;});
+ ((p&&p.meter&&p.meter.heavy)||[]).forEach(function(k){hvy[String(k).split(':')[0]]=1;});
+ var all=(o.held||[]).filter(function(x){return !(o.done&&o.done[x.i]);}).map(function(x){return mornPlace(p,x.i,x.w);}).filter(Boolean).sort(by);
+ n=Math.min(n,Math.floor(RUN_MAX/MORN_CHANS.length));
+ var out=[], opened=0, take=function(list,cap){
+  list.forEach(function(x){
+   if(out.length>=n||out.indexOf(x)>=0||(x.isNew&&opened>=cap))return;
+   if(x.isNew)opened++; out.push(x);});};
+ take(all.filter(function(x){return rit[x.i];}),left);
+ take(all.filter(function(x){return x.isNew;}),share);
+ take(all.filter(function(x){return !x.isNew&&hvy[x.i];}),share);
+ take(all.filter(function(x){return !x.isNew;}),share);
+ take(all.filter(function(x){return x.isNew;}),left);
+ return out.sort(by);}
+/* THE DAY'S RUN for a length. secs is the seconds the lines have, the opening
+   and the close already taken off, and secAt(key,pass) is one line's, both the
+   caller's. The most places that each keep MORN_LEAST lines, and time over
+   adds lines. null when the record has nothing to run. */
+function mornPlan(p,o,secs,secAt){
+ for(var n=Math.floor(RUN_MAX/MORN_CHANS.length);n>=1;n--){
+  var L=mornPlaces(p,o,n); if(!L.length)return null;
+  n=L.length;
+  var keys=L.reduce(function(a,x){return a.concat(x.keys);},[]), dose=0, sum=0;
+  while(dose<MORN_MOST){
+   var add=keys.reduce(function(s,k){return s+secAt(k,dose);},0);
+   if(sum+add>secs)break;
+   sum+=add; dose++;}
+  if(dose>=MORN_LEAST||n===1)return {places:L, keys:keys, dose:Math.max(1,dose), secs:sum,
+   fresh:L.filter(function(x){return x.isNew;}).length, again:L.filter(function(x){return !x.isNew;}).length};}
+ return null;}
+/* the mornings finished, as the record dates them */
+function mornRows(p){return ((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&typeof f.k==='string'&&f.k.indexOf(MORN_KEY)===0;});}
+function mornDays(p){return mornRows(p).length;}
+function mornDone(p,now){var k=MORN_KEY+pracDay(now||Date.now()); return mornRows(p).some(function(f){return f.k===k;});}
+/* written by the run that finished, inside its one save (relCoolDown) */
+function mornMark(p,now){now=now||Date.now(); return meterFirst(p,MORN_KEY+pracDay(now),'morning',new Date(now).toISOString());}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ MORN_KEY:MORN_KEY, MORN_MIN:MORN_MIN, MORN_LEAST:MORN_LEAST, mornMin:mornMin, mornShare:mornShare, mornPlace:mornPlace, mornPlaces:mornPlaces,
+ mornPlan:mornPlan, mornRows:mornRows, mornDays:mornDays, mornDone:mornDone, mornMark:mornMark});
+
+try{window.__at&&window.__at('engine/morning.js');}catch(e){}
 /* ============================================================
    ONE RECORD HELD TWICE, JOINED. 24 December, an alpha must fix.
 
@@ -135671,11 +135785,10 @@ try{window.__at&&window.__at('ui/cone.js');}catch(e){}
        reading the descent's own list uses;
      a circle is held (red) only through computeSeen().inferno, which is the
        plan's own gate on that reading (sightR, ui/lock.js);
-     the road bends round single points: a station that is not open yet, by how
-       far the person's coherence falls short of its opening number, and a
-       circle still held. Each is its own gravity well (THE WELLS below). The
-       frame, its gate and the face are true and still; only the road, the
-       stations, the circles and the gates move.
+     the road bends by the distortion measure min(1, DQ/100), most where a
+       centre carries weight and where a circle is held. The frame, its gate
+       and the face are true and still; only the road, the wells, the
+       stations and the gates move.
    Everything that can be pressed has a real button laid over it (.cb-hit), so
    the keyboard, the screen reader and the tip work as they did: a station is
    data-cs, the face is data-cl="src", a circle is data-circ, and the one
@@ -135732,47 +135845,44 @@ var CBOARD=(function(){
   loops=[[0,1],[2,3],[4,5]].map(function(e){return {s0:len[ends[e[0]]],s1:len[ends[e[1]]]};});
   return {T:T,raw:raw,loops:loops,x1:(loops[0].s1+loops[1].s0)/2,x2:(loops[1].s1+loops[2].s0)/2};}
 
- /* ---------- THE WELLS. 25 December, owner: "The points act more like a gravity well that pull in when they don't
-    have enough energy to express themselves and expand. It's probably more realistic."
-    Each point is its own well and its MASS is one reading of that point, nothing shared:
-      a station: the energy it lacks, 1 - CQ / its opening number (POLE_UNLOCK), and 0 once it is open. CQ against the
-        opening number is the app's own rule for whether a station can express (csStations: open), and both numbers are
-        on screen ("You 48%", "Opens at coherence 74"), so every well can be worked out by hand.
-      a circle: held or not, as this plan may see it (csHeld, the plan's own gate), at the reading's confidence.
-    Nothing read, nothing bent.
-    THE SHAPE is the softened Newtonian potential, e / sqrt(d^2 + e^2): steep at the point, a long shallow tail. It is
-    brought to exactly zero at a reach R (a tidal radius), so a point that lacks nothing and has no well within R sits
-    on the true road. Wells add where they overlap. The framework states no potential of its own for a point
-    (PLAN-torus-aura-physics.md), so this is the plain physical one.
-    The pull is toward the dial: a share of the room between radius 184 (just outside the dial) and the frame,
-    cap * tanh(G * sum / cap), so it can never pass a quarter of the room. It is weighted by the fourth root of how far
-    out the point lies, pinned at the dial, so turns cannot cross and the inner turns still show their own wells. */
- var BEND={eps:20,reach:160,G:.6,cap:.25,rmin:184,wells:[],ease:{},gain:1};
- function phi(d){var e=BEND.eps,R=BEND.reach;if(d>=R)return 0;var k0=e/Math.sqrt(R*R+e*e);return (e/Math.sqrt(d*d+e*e)-k0)/(1-k0);}
+ /* ---------- THE BEND. The road is a membrane stretched between the face and the frame.
+    HOW MUCH is the app's own distortion measure, min(1, DQ/100) (ui/uni.js decoDistort / rimDistort).
+    WHERE is the app's own load: each centre's charge (compute().seats[].weight, read at that centre's stations)
+    and each circle still held as this plan may see it (inferno[].conf, read at that circle). Inward only, so the margins hold.
+    The squeeze is one smooth radial compression, so turns can never cross and order never changes. */
+ var STRENGTH={g:1.0,cap:.25};
+ var BEND={sig:.27,rmin:184,N:360,field:null,amp:0,k:0,ref:1,dq:0,src:[],fade:{}};
  function plateR(th){var c=Math.cos(th),sn=Math.sin(th),a=W/2-M,b=sn<0?CY-M:H-M-CY;return Math.pow(Math.pow(Math.abs(c)/a,7)+Math.pow(Math.abs(sn)/b,7),-1/7);}
- /* how small and how faint a point is drawn in its well, both from the one mass that sinks it */
- function stationMass(st,cq,unread){return unread||st.open?0:cl(1-cq/st.at,0,1);}
- function warp(x,y){
-  var dx=x-CX,dy=y-CY,r=Math.hypot(dx,dy);if(r<=BEND.rmin)return [x,y];
-  var sum=0;for(var i=0;i<BEND.wells.length;i++){var w=BEND.wells[i];sum+=w.m*phi(Math.hypot(x-w.x,y-w.y));}
-  if(!(sum>0))return [x,y];
-  var R=plateR(Math.atan2(dy,dx)),gk=cl((r-BEND.rmin)/(R-BEND.rmin),0,1),e=cl(Math.hypot(x-CX,y-(H-M))/120,0,1),
-    d=BEND.cap*Math.tanh(BEND.G*sum*BEND.gain/BEND.cap)*(R-BEND.rmin)*Math.pow(gk,.25)*e*e*(3-2*e);
+ function angOf(x,y){return Math.atan2(y-CY,x-CX);}
+ function fieldAt(th,w){var f=0;BEND.src.forEach(function(q){var d=Math.atan2(Math.sin(th-q.th),Math.cos(th-q.th));f+=q.w*(w?w(q):1)*Math.exp(-d*d/(2*BEND.sig*BEND.sig));});return f;}
+ function setSources(p){
+  var src=[],r=p.r;
+  p.sts.forEach(function(st){var row=r.seats.filter(function(z){return z.seat===st.seat;})[0],n=p.sts.filter(function(z){return z.seat===st.seat;}).length;
+   var w=row?+row.weight||0:0;if(w>0)src.push({th:angOf(st.x0,st.y0),w:w/Math.sqrt(n),seat:st.seat});});
+  p.circles.forEach(function(c){if(c.held)src.push({th:angOf(c.x0,c.y0),w:c.conf,circle:c.c});});
+  BEND.src=src;BEND.dq=cl(p.dq/100,0,1);var mx=0;for(var i=0;i<BEND.N;i++)mx=Math.max(mx,fieldAt(i/BEND.N*TAU));BEND.ref=mx||1;}
+ function ampOf(dq){return STRENGTH.cap*Math.tanh(STRENGTH.g*dq/STRENGTH.cap);}
+ /* depth of the squeeze at angle th, as a share of the room there. .22 everywhere under load, the rest where the load is */
+ function buildField(amp,w){
+  var a=new Float32Array(BEND.N);for(var i=0;i<BEND.N;i++){var th=i/BEND.N*TAU,f=Math.min(1,fieldAt(th,w)/BEND.ref);a[i]=amp*(.10+.90*Math.pow(f,1.7))*(plateR(th)-BEND.rmin);}
+  BEND.field=a;}
+ function depthAt(th){var u=((th%TAU)+TAU)%TAU/TAU*BEND.N,i=Math.floor(u)%BEND.N,j=(i+1)%BEND.N,f=u-Math.floor(u);return BEND.field[i]*(1-f)+BEND.field[j]*f;}
+ function warp(x,y,k){
+  var dx=x-CX,dy=y-CY,r=Math.hypot(dx,dy);if(r<=BEND.rmin||!BEND.field)return [x,y];
+  var th=Math.atan2(dy,dx),R=plateR(th),gk=cl((r-BEND.rmin)/(R-BEND.rmin),0,1),e=cl(Math.hypot(x-CX,y-(H-M))/120,0,1),d=depthAt(th)*gk*(k===undefined?1:k)*e*e*(3-2*e);
   return [x-dx/r*d,y-dy/r*d];}
  /* the Field's spring for its bending ring (ui/wheel.js): w 14, damping .42, arrives a fifth past and comes back */
  function spring(u){if(u<=0)return 0;var w=14*.42,z=.42,wd=14*Math.sqrt(1-z*z)*.42,e=Math.exp(-z*w*u*1.6);return 1-e*(Math.cos(wd*u*1.6)+z*w/wd*Math.sin(wd*u*1.6));}
  function bendStep(t){
   if(!P)return;
-  /* the breath is the well's: off a well there is nothing to breathe */
+  var w=function(q){var f=q.circle!==undefined?BEND.fade[q.circle]:undefined;return f===undefined?1:1-spring((t-f)/1.0);};
   var breathe=still?1:1+.11*Math.sin(t*TAU/4.2);
   var rise=still||!arriving?1:EMOVE((t-.9)/1.6);
-  BEND.gain=breathe*rise;BEND.wells=[];
-  /* a mass that changed on the record travels to its new figure on the spring: an opening station rises out of its well */
-  P.sts.concat(P.circles).forEach(function(q){var ez=BEND.ease[q.id],m=q.mass;
-   if(ez&&!still)m=Math.max(0,ez.from+(q.mass-ez.from)*spring((t-ez.t)/1.5));
-   q.massNow=m;if(m>0)BEND.wells.push({id:q.id,x:q.x0,y:q.y0,m:m});});
+  var amp=ampOf(BEND.dq)*breathe*rise;BEND.amp=amp;BEND.k=ampOf(BEND.dq)*rise;
+  buildField(amp,w);
   var raw=P.R.raw,bent=P.R.T.bent;for(var i=0;i<raw.length;i++){var q=warp(raw[i][0],raw[i][1]);bent[i][0]=q[0];bent[i][1]=q[1];}
-  P.sts.concat(P.circles).forEach(function(s){var q=warp(s.x0,s.y0);s.x=q[0];s.y=q[1];});}
+  P.sts.forEach(function(s){var q=warp(s.x0,s.y0);s.x=q[0];s.y=q[1];});
+  P.circles.forEach(function(c){var q=warp(c.x0,c.y0);c.x=q[0];c.y=q[1];});}
  /* the frame: true and still for everyone */
  function outline(){
   var x=M,y=M,w=W-2*M,h=H-2*M,r=34,pts=[];
@@ -135799,11 +135909,10 @@ var CBOARD=(function(){
   var circles=[];for(var i=0;i<9;i++){var c=9-i,a=L0.s0+i*n0,b=a+n0,m=a+n0/2,q=T.at(m);
    circles.push({c:c,s0:a,s1:b,m:m,x:q.x,y:q.y,col:ramp(c),held:held[c]!==undefined,conf:held[c]||0,
     here:depth===c,behind:!unread&&(depth===null||c>depth),list:[]});}
-  circles.forEach(function(c){c.x0=c.x;c.y0=c.y;c.id='c'+c.c;c.mass=c.held?cl(c.conf,0,1):0;c.massNow=c.mass;});
+  circles.forEach(function(c){c.x0=c.x;c.y0=c.y;});
   var slots=[];[12,9].forEach(function(n,k){var lp=R.loops[k+1],len=lp.s1-lp.s0;for(var j=0;j<n;j++){var f=k===0?.074+j*.079:(j+.5)/n,s=lp.s0+f*len,q=T.at(s);slots.push({s:s,x:q.x,y:q.y,k:k});}});
   var sts=walk.map(function(s,i){var sl=slots[i],p=compassPoleOf(s.k)||{};var t=csTies(p.dn);
-   return {i:s.i,nm:s.nm,seat:s.seat,k:SEATS.indexOf(s.seat),at:s.at,dn:p.dn,ties:t,open:s.open,done:s.done,code:s.code,x:sl.x,y:sl.y,x0:sl.x,y0:sl.y,s:sl.s,id:'s'+s.i};});
-  sts.forEach(function(s){s.mass=stationMass(s,cq,unread);s.massNow=s.mass;});
+   return {i:s.i,nm:s.nm,seat:s.seat,k:SEATS.indexOf(s.seat),at:s.at,dn:p.dn,ties:t,open:s.open,done:s.done,code:s.code,x:sl.x,y:sl.y,x0:sl.x,y0:sl.y,s:sl.s};});
   sts.forEach(function(s){s.ties.forEach(function(c){circles[9-c].list.push(s.nm);});});
   var at=function(n){return sts.filter(function(s){return s.seat===n;});};
   var gates=SEATS.map(function(n,k){var l=at(n),s;
@@ -135978,7 +136087,7 @@ var CBOARD=(function(){
    var x=c.x,y=c.y,passed=c.behind&&trailTo>=c.m-2,pop=1;
    if(appear!==undefined&&c.behind){var th=hitT(c.m);pop=.82+.18*ELAND((appear-th)/.36);passed=passed&&appear>=th;}
    var w=cwake[c.c],u=w===undefined?1:EOUT((t-w)/.9);if(w!==undefined&&passed)pop=.82+.18*ELAND((t-w)/.4);
-   var R=21*k*pop*(1-.4*c.massNow),br=still?.5:.5+.5*Math.sin(t*TAU/4.2);
+   var R=21*k*pop,br=still?.5:.5+.5*Math.sin(t*TAU/4.2);
    if(c.held){g.save();g.globalCompositeOperation='lighter';glow(x,y,R*2.7,EMBER,.55+.18*br);g.restore();}
    disc(x,y,R+3,'#090D10');
    if(passed){var gr=g.createRadialGradient(x,y-R*.4,1,x,y,R);gr.addColorStop(0,A(seatLight(c.col,.7),u));gr.addColorStop(1,A(c.col,u));disc(x,y,R,'#121A20');disc(x,y,R,gr);
@@ -136025,8 +136134,7 @@ var CBOARD=(function(){
    var c=P.courts[s.k],open=s.open&&trailTo>=s.s-2,next=P.next&&s.i===P.next.i&&P.depth===null,sel=s.i===selI,x=s.x,y=s.y;
    var ap=appear===undefined?1:EOUT((appear-.2-i*.031)/.38);if(ap<=0)return;g.save();g.globalAlpha=ap;
    var w=wakeT[s.k],pop=1;if(open&&w!==undefined){pop=.8+.2*ELAND((t-w-.25)/.4);}
-   /* a station in its well is smaller and dimmer by the same number that sinks it */
-   var m=s.massNow,R=17*k*pop*(1-.4*m),G2=22*k*pop*(1-.4*m);ap*=1-.5*m;g.globalAlpha=ap;s.rd=R;s.al=ap;
+   var R=17*k*pop,G2=22*k*pop;
    if(open){
     disc(x,y,R+2,'#0A1014');disc(x,y,R,A(c.col,.14));ring(x,y,R,2,A(seatLight(c.col,.22),1));mark(s,'#FFFFFF',x,y,G2,ap);
    }else if(next){
@@ -136250,10 +136358,8 @@ var CBOARD=(function(){
    P.gates.forEach(function(gt,k){if(gt.open&&!was.gates[k])wakeT[k]=t;});
    P.circles.forEach(function(c){if(c.behind&&!was.behind[c.c])cwake[c.c]=t+.35;
     if(was.held[c.c]&&!c.held){releaseAt[c.c]=t;}});
-   if(Math.abs(was.cq-P.cq)>=.05&&Math.abs(was.you-P.you)>1)youAnim={from:was.you,t0:t+.35,d:1.1};
-   P.sts.concat(P.circles).forEach(function(q){if(Math.abs((was.mass[q.id]||0)-q.mass)>1e-4)BEND.ease[q.id]={from:was.mass[q.id]||0,t:t+.35};});}
-  MEM[P.key]={you:P.you,cq:P.cq,gates:P.gates.map(function(x){return x.open;}),behind:P.circles.reduce(function(o,c){o[c.c]=c.behind;return o;},{}),held:held,
-   mass:P.sts.concat(P.circles).reduce(function(o,q){o[q.id]=q.mass;return o;},{})};}
+   if(Math.abs(was.cq-P.cq)>=.05&&Math.abs(was.you-P.you)>1)youAnim={from:was.you,t0:t+.35,d:1.1};}
+  MEM[P.key]={you:P.you,cq:P.cq,gates:P.gates.map(function(x){return x.open;}),behind:P.circles.reduce(function(o,c){o[c.c]=c.behind;return o;},{}),held:held};}
 
  /* the one entry: draw the board into its host at this size, or bring it up to date */
  function sync(h,w,ht,stk){
@@ -136282,9 +136388,13 @@ var CBOARD=(function(){
   face.style.cssText='left:'+(OX+CX*S1-d/2)+'px;top:'+(OY+CY*S1-d/2)+'px;width:'+d+'px;height:'+d+'px';
   var old=P,p=person(),newWho=fresh||!old||old.key!==p.key;
   P=p;
-  if(newWho){t0=performance.now();arriving=fresh||!old||old.key!==p.key;wakeT={};cwake={};releaseAt={};BEND.ease={};youAnim=null;ans=null;deliverAt=-1e9;hoverI=-1;hoverC=0;selI=CONE.cs;selT=-9;selC=CONE.circle||0;sounded=false;}
+  if(newWho){t0=performance.now();arriving=fresh||!old||old.key!==p.key;wakeT={};cwake={};releaseAt={};BEND.fade={};youAnim=null;ans=null;deliverAt=-1e9;hoverI=-1;hoverC=0;selI=CONE.cs;selT=-9;selC=CONE.circle||0;sounded=false;}
   var t=now();
   changes(t);
+  Object.keys(releaseAt).forEach(function(n){BEND.fade[n]=releaseAt[n];});
+  setSources(P);
+  /* a circle that has just cleared keeps its pull while the spring lets it go */
+  Object.keys(releaseAt).forEach(function(n){var c=P.circles[9-n];if(t-releaseAt[n]<1.6&&!c.held)BEND.src.push({th:angOf(c.x0,c.y0),w:.5,circle:+n});});
   var sc=CONE.circle||0;
   if(!newWho&&(selI!==CONE.cs||selC!==sc)){selI=CONE.cs;selC=sc;selT=t;ans=null;sounded=true;}
   if(newWho||!hits.firstChild)buildHits();
@@ -136299,11 +136409,10 @@ var CBOARD=(function(){
  function state(){if(!P)return null;
   var off=0,raw=P.R.raw,b=P.R.T.bent;for(var i=0;i<raw.length;i++)off=Math.max(off,Math.hypot(b[i][0]-raw[i][0],b[i][1]-raw[i][1]));
   return {key:P.key,cq:P.cq,dq:P.dq,cqt:P.cqt,depth:P.depth,still:still,running:!!raf,mounted:alive(),bend:off,
-   circles:P.circles.map(function(c){return {c:c.c,held:c.held,here:c.here,behind:c.behind,pos:c.m,mass:c.mass,massNow:c.massNow,x0:c.x0,y0:c.y0,x:c.x,y:c.y};}),
-   stations:P.sts.map(function(s){return {i:s.i,nm:s.nm,at:s.at,open:s.open,pos:s.s,mass:s.mass,massNow:s.massNow,x0:s.x0,y0:s.y0,x:s.x,y:s.y,drawnR:s.rd,drawnA:s.al,size:17*KS()};}),
-   gain:BEND.gain,road:raw.map(function(p,i){return [p[0],p[1],b[i][0],b[i][1]];}),
+   circles:P.circles.map(function(c){return {c:c.c,held:c.held,here:c.here,behind:c.behind,pos:c.m};}),
+   stations:P.sts.map(function(s){return {i:s.i,nm:s.nm,at:s.at,open:s.open,pos:s.s};}),
    selected:selI,circle:selC,answering:ans?ans.cs.slice():null,walking:!!youAnim,clearing:Object.keys(releaseAt).map(Number),
-   face:!!(face&&face.querySelector('#srcface')),faceBox:face?face.style.cssText:'',S:S1,size:[WP,HP],
+   face:!!(face&&face.querySelector('#srcface')),S:S1,size:[WP,HP],
    margin:[OX+M*S1,OY+M*S1,WP-OX-(W-M)*S1,HP-OY-(H-M)*S1]};}
  /* one layer of the board alone, at rest, as pixels: 'frame' is the frame and its gate, 'road' the road as bent */
  function layer(name){
@@ -136314,9 +136423,7 @@ var CBOARD=(function(){
   else path(function(){P.R.T.sub(g,2,P.R.T.L);},3,'#fff','butt');
   g=was;still=st;arriving=was2;
   return c.toDataURL();}
- /* where the wells as they stand now put any point of the board, for the gates to sample the potential */
- function bent(x,y){return warp(x,y);}
- return {sync:sync,unmount:unmount,answer:answer,state:state,layer:layer,bent:bent};
+ return {sync:sync,unmount:unmount,answer:answer,state:state,layer:layer};
 })();
 
 try{window.__at&&window.__at('ui/compassboard.js');}catch(e){}
@@ -162405,5 +162512,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013044749"></div>
+<div id="eof" hidden data-len="013050794"></div>
 </body></html>

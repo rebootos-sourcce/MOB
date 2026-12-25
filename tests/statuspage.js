@@ -92,6 +92,7 @@ const PLANTS = [
   ['a repeated item', item(I('nerve paths', 'open'))],
   ['a done item with no proof', item(I('Nerve pads', 'done'))],
   ['a live item with no proof', item(I('Nerve pads', 'try'))],
+  ['a pick with no word of what shipped', item(I('Nerve pads', 'pick'))],
   ['a proof with a pull request number', item(I('Nerve pads', 'done', 'merged in #311'))],
   ['a proof with a person', item(I('Nerve pads', 'done', 'read by Priya'))],
   ['a next step with a deny term', {...good, next: 'Rotate the secret'}],
@@ -119,8 +120,10 @@ const FILES = [
   ['an unknown top level key', {...one(good), extra: 1}],
   ['an alpha date that is not a date', {...one(good), alpha: 'January'}],
   ['a line for the owner with a person', {...one(good), you: [{n: 'Call Priya', why: 'She knows'}]}],
+  ['a P0 mark that is not true', {...one(good), you: [{n: 'Pay once', why: 'So a card works', p0: 'yes'}]}],
+  ['a P0 under a line that is optional', {...one(good), you: [{n: 'Look at it', why: 'If you like'}, {n: 'Pay once', why: 'So a card works', p0: true}]}],
   ['a line for the owner with no reason', {...one(good), you: [{n: 'Pay once'}]}],
-  ['a list for the owner that is not short', {...one(good), you: Array.from({length: 8}, (_, i) => ({n: 'Thing ' + i, why: 'Because'}))}],
+  ['a list for the owner that is not short', {...one(good), you: Array.from({length: S.YOU_MAX + 1}, (_, i) => ({n: 'Thing ' + i, why: 'Because'}))}],
 ];
 for (const [what, d] of FILES) ok(S.check(d, NAMES).length > 0, 'the check passed ' + what);
 ok(S.check(one(good), NAMES).length === 0, 'the check refused a clean module: ' + S.check(one(good), NAMES).join('; '));
@@ -148,7 +151,7 @@ const ESC = t => t.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
 const rows = html.match(/<article class="mod"[\s\S]*?<\/article>/g) || [];
 const rowOf = (h, n) => (h.match(/<article class="mod"[\s\S]*?<\/article>/g) || []).filter(r => r.includes('<h3>' + ESC(n) + '</h3>'));
 /* the counts again, from the file, by this gate's own arithmetic */
-const tally = m => { const c = {done: 0, try: 0, doing: 0, open: 0}; for (const it of m.items || []) c[it.s]++; return {...c, total: (m.items || []).length}; };
+const tally = m => { const c = {done: 0, pick: 0, try: 0, doing: 0, open: 0}; for (const it of m.items || []) c[it.s]++; return {...c, done: c.done + c.pick, total: (m.items || []).length}; };
 ok(rows.length === data.modules.length, 'the page draws ' + rows.length + ' rows for ' + data.modules.length + ' modules');
 for (const m of data.modules) {
   const mine = rowOf(html, m.name);
@@ -264,6 +267,37 @@ ok(!/[^-]fill:|fill="(?!none)/.test(rowOf(flagHtml, 'Compass')[0]), 'a state mar
 for (const h of [flagHtml]) ok(S.leaks(S.visibleText(h), NAMES).length === 0, 'the planted board leaks ' + S.leaks(S.visibleText(h), NAMES).join(', '));
 /* the page draws in the product's own typeface, which it silently lost once */
 ok(/@font-face\{font-family:'Product'[^}]*url\(data:font\/woff2;base64,/.test(html), 'the page does not carry the product\'s typeface');
+
+console.log('--- 10. what waits only on the owner ships on the pick of the team ---');
+const cb = I('Colour of the ring', 'pick', 'The team ships the pale one');
+const cbbData = {updated: '2026-12-25', you: [{n: 'Pay once', why: 'So a card works', p0: true}, {n: 'Look at the ring', why: 'Open the page'}], modules: [
+  {name: 'Ring', status: 'live', alpha: true, since: '2026-12-01', items: [base[0], cb]},
+  {name: 'Compass', status: 'live', alpha: true, since: '2026-12-01', items: [base[0]]},
+  mk('Harmonic', 'partial', '2026-12-25', [...base, cb]),
+]};
+ok(S.check(cbbData, NAMES).length === 0, 'a could be better line is refused: ' + S.check(cbbData, NAMES).join('; '));
+ok(S.check(one({...good, items: [base[0], cb]}), NAMES).length > 0, 'a card with nothing left but could be better may stay out of Done');
+ok(S.count(cbbData.modules[0]).done === 2 && S.count(cbbData.modules[0]).pick === 1 && S.alphaCount(cbbData).pct === 100, 'a could be better line does not count as done');
+ok(!S.isStuck(cbbData.modules[0], '2026-12-25') && S.groupOf(cbbData.modules[0], '2026-12-25') === 'live', 'a card that only the owner could better reads as stuck, or is not in Done');
+const cbbHtml = S.render(cbbData, {}), ring = rowOf(cbbHtml, 'Ring')[0] || '', plain = rowOf(cbbHtml, 'Compass')[0] || '';
+ok(/data-pick/.test(ring) && !/data-pick/.test(plain) && ring.match(/<svg[\s\S]*?<\/svg>/)[0] !== plain.match(/<svg[\s\S]*?<\/svg>/)[0], 'a card on the pick of the team is drawn like one that is plainly done');
+ok(ring.includes(S.ITEM.pick.tip) && ring.includes('The team ships the pale one'), 'the mark does not carry its meaning and the pick');
+/* his bar: 80 percent, and a card at it is solid, never a problem or stuck */
+const ten = (n, name, status, since) => mk(name, status, since, Array.from({length: 10}, (_, i) => i < n ? I('Line ' + i, 'done', 'x1') : I('Line ' + i, 'open')));
+const barData = {updated: '2026-12-25', modules: [{...ten(8, 'Eight', 'problem', '2026-12-01'), alpha: true}, {...ten(5, 'Five', 'partial', '2026-12-25'), alpha: true}, {...ten(2, 'Two', 'partial', '2026-12-25'), alpha: true}, {...ten(1, 'Beta', 'held', '2026-12-25'), alpha: true}]};
+const barHtml = S.render(barData, {});
+ok(S.check(barData, NAMES).length === 0, 'the bar board is refused: ' + S.check(barData, NAMES).join('; '));
+ok(/<span class="big">1 of 3<\/span><span class="al">cards at 80/.test(barHtml), 'the strip does not say 1 of 3 cards at 80, held left out');
+ok(S.groupOf(barData.modules[0], '2026-12-25') === 'partial' && /data-bar="solid"/.test(rowOf(barHtml, 'Eight')[0]) && !/data-stuck/.test(rowOf(barHtml, 'Eight')[0]), 'a card at 80 does not read as solid');
+ok(/data-bar="below"/.test(rowOf(barHtml, 'Five')[0]) && /Below 80/.test(rowOf(barHtml, 'Five')[0]) && !/data-bar/.test(rowOf(barHtml, 'Beta')[0]), 'a card under 80 is not marked, or a held one is');
+ok(S.sortedModules(barData.modules, '2026-12-25').map(m => m.name).join() === 'Two,Five,Eight,Beta', 'the lowest card does not come first');
+const askOf = cbbHtml.match(/<article class="ask[\s\S]*?<\/article>/g) || [];
+ok(askOf.length === 2 && />P0</.test(askOf[0]) && !/>P0</.test(askOf[1]) && /class="ask rest"/.test(askOf[1]), 'the owner\'s list does not mark P0 and divide it from the rest');
+const at = data.modules.filter(m => m.alpha === true && m.status !== 'held').map(tally);
+ok(head.includes('<span class="big">' + at.filter(c => Math.floor(100 * c.done / c.total) >= 80).length + ' of ' + at.length + '</span>'), 'the strip does not count the real cards at 80');
+for (const m of data.modules.filter(x => x.pin)) ok(head.includes('<span class="big">' + Math.floor(100 * tally(m).done / tally(m).total) + '%</span><span class="al">' + m.pin + '</span>'), 'the strip does not carry ' + m.pin + ' as its own figure');
+ok(['MVP', 'KPI'].every(p => data.modules.filter(m => m.pin === p).length === 1), 'MVP and KPI are not each one figure in the strip');
+for (const m of data.modules) if (m.who === 'owner' && ['problem', 'building', 'partial'].includes(m.status)) ok(false, m.name + ' is open and waits on the owner, and nothing may');
 
 console.log('\nstatuspage: ' + PASS + ' passed, ' + FAIL + ' failed');
 process.exit(FAIL ? 1 : 0);
