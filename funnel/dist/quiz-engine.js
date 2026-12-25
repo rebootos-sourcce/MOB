@@ -3826,7 +3826,7 @@ DOMAIN = DOMAIN.map(v => .08 + .92 * v / mx);
 const DARC = 360 / 19;
 function affinity() {
 const A = S.archSelf;
-if (A && A.rec === S.rec && A.order.length === S.arcs.length && A.order.every((v, i) => v === S.arcs[i])) {
+if (archSelfOn()) {
 const ex = typeof archExprAll === 'function' ? archExprAll() : null;
 const adj = A.vals.map((v, i) => ex && ex[i] !== null ? v * ex[i] : v);
 const mx = Math.max(...adj);
@@ -4153,6 +4153,11 @@ pi = i; });
 let si = (pi + 1) % 12;
 af.forEach((v, i) => { if (i !== pi && v > af[si])
 si = i; });
+if (typeof archSelfOn === 'function' && archSelfOn()) {
+const L = S.archSelf.vals.some(v => v > 0) ? archLead(af) : [];
+pi = L.length ? L[0] : -1;
+si = L.length > 1 ? L[1] : -1;
+}
 let dch = CHARGES[0];
 CHARGES.forEach(c => { if (S.charge[c] > S.charge[dch])
 dch = c; });
@@ -4554,7 +4559,7 @@ dq: Math.round(r.DQ * 100) / 100,
 sq: Math.round(r.SQm * 100) / 100, pole: Math.round(r.poleMean * 100) / 100,
 jq: Math.round(r.JQ * 100) / 100, ig: Math.round(r.Ig * 100) / 100, rad: Math.round(r.radiance * 1000) / 1000,
 loaded: r.loaded.length, sab: r.sabs.length, cx: r.cxs.length, hy: r.hys.length, ch: r.sups.length,
-dark: r.darkB, tier: r.tier, arch: ARCH[r.pi].nm, lawNow: snapLaws(), sc: ahsSc(r) };
+dark: r.darkB, tier: r.tier, arch: (ARCH[r.pi] || {}).nm || '', lawNow: snapLaws(), sc: ahsSc(r) };
 }
 function snapLaws() {
 var o = {};
@@ -6596,8 +6601,10 @@ differ.push('birth element points ' + e.root + ', your domain runs ' + rootNow);
 var archNow = (ARCH[r.pi] || {}).nm || '';
 if (LP2ARCH[e.lp] === archNow)
 agree.push('life path ' + e.lp + ' and your first archetype both read ' + archNow);
-else
+else if (archNow)
 differ.push('life path ' + e.lp + ' reads ' + (LP2ARCH[e.lp] || 'unmapped') + ', you run ' + archNow);
+else
+open.push('your first archetype, because your answers do not single one out');
 var initiating = (e.sunMode === 'cardinal');
 var fieldOpen = (r.benign === null || r.benign === undefined);
 if (!e.sunMode)
@@ -6966,6 +6973,12 @@ by[node.b] = e.id;
 var seats = BANDS.filter(function (b) { return !!by[b]; });
 return { n: seats.length, seats: seats, by: by };
 }
+function markFirstAt(rows) {
+var t = null;
+(rows || []).forEach(function (x) { var v = Date.parse(x && x.t); if (!isNaN(v) && (t === null || v < t))
+t = v; });
+return t;
+}
 var MARKS = [
 { k: 'first', fam: 'Practice', b: 'Root', nm: 'First run',
 to: 'Mark one ritual done.',
@@ -7002,6 +7015,12 @@ to: null,
 d: 'Two weeks or more away, then a day of practice. Coming back is the practice too.',
 ic: 'M9 5L4 10l5 5 M4 10h10a5 5 0 010 10h-4',
 t: function (l, s, p) { return pracBack(pracDaysAt(p, s.today)); } },
+{ k: 'released', draft: true, fam: 'Ground', b: 'Throat', nm: 'First release',
+to: 'Run one release. Stop whenever you like.',
+d: 'You ran your first release, at your own pace.',
+ic: 'M7 17a5 5 0 0110 0 M9 12.5V8 M12 11.5V6 M15 12.5V8',
+on: function (p) { return markFirstAt(((p && p.meter && p.meter.firsts) || []).filter(function (f) { return f && /^addr:/.test(f.k); })); },
+t: function (l) { return l.ground >= 1; } },
 { k: 'ten', fam: 'Ground', b: 'Throat', nm: 'Ten addresses',
 to: 'Open ten different addresses with a release. An address is one exact place in your body.',
 d: 'Ten distinct addresses opened. Not ten runs. Ten places.',
@@ -7016,6 +7035,7 @@ t: function (l) { return l.ground >= 50; } },
 to: 'Write one story of something that happened, in your own words.',
 d: 'You told it something true and let it read the charge out of that.',
 ic: 'M4 5h16v11H8l-4 4z',
+on: function (p) { return markFirstAt((p && p.story && p.story.entries) || []); },
 t: function (l, s, p) { return !!(p && p.story && (p.story.entries || []).length); } },
 { k: 'kept', fam: 'Ground', b: 'Throat', nm: 'Ten stories',
 to: 'Write a story on ten different days.',
@@ -7160,6 +7180,16 @@ var a = p && p.archSeed;
 if (!a || !archSelfValid(a.vals) || !Array.isArray(a.order))
 return null;
 return { rec: rec == null ? null : rec, vals: a.vals.slice(), order: a.order.slice() };
+}
+function archLead(vals) {
+var o = vals.map(function (v, i) { return i; }).sort(function (a, b) { return vals[b] - vals[a]; }), n = 0;
+while (n < 4 && vals[o[n]] > 0 && vals[o[n]] - vals[o[n + 1]] > 1e-9)
+n++;
+return o.slice(0, n);
+}
+function archSelfOn() {
+var A = S.archSelf;
+return !!A && A.rec === S.rec && A.order.length === S.arcs.length && A.order.every(function (v, i) { return v === S.arcs[i]; });
 }
 const SAB_SELFNAMES = ['Judge', 'Avoider', 'Micromanager', 'Hyper-Achiever', 'Hyper-Rational',
 'Hyper-Vigilant', 'Pleaser', 'Restless', 'Stickler', 'Victim',

@@ -201,7 +201,10 @@ function hubQuick(hint,audio,n,pick,asked){
  /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
     person has said yes to something that could not run */
  if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can not read it aloud. Nothing has changed.';
- var text=pick?ST_TEXT:hint?hubStoryText(hint):'release';
+ /* A RELEASE ASKED FOR IN THE MIDDLE OF A TALK IS ABOUT THAT TALK, 24 December.
+    It took the heaviest on the record and said "You named nothing" to a person
+    who had just typed their story */
+ var open=!hint&&!pick?hubOpenTalk():'', text=pick?ST_TEXT:hint?hubStoryText(hint):open||'release';
  if(!text)return 'Which story?';
  /* the story these words are, before they are cut to what the release reads: a
     talk of more than one turn holds line breaks, which qrPlain refuses, and a
@@ -215,7 +218,7 @@ function hubQuick(hint,audio,n,pick,asked){
  var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
  /* a hint that found no story is a feeling and is said as one, and so is what
     was named a turn ago, which may not be what this talk opened with */
- var told=raw!==hint&&(hint||(pick&&!asked))?raw:'', lead=(hint||pick?'':asked?'I took your heaviest. ':'You named nothing, so I took your heaviest. ')+'That\'s ';
+ var told=raw!==hint&&(hint||open||(pick&&!asked))?raw:'', lead=(hint||pick||open?'':asked?'I took your heaviest. ':'You named nothing, so I took your heaviest. ')+'That\'s ';
  a.nm=(told&&hubStoryNm(told))||hubFeels(ids);
  if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubStage(a,n,lead+a.nm);
  var who=lead+((told&&hubStoryNm(told,true))||a.nm);
@@ -315,6 +318,23 @@ function hubStarted(a){
  if(!relNavClick('relqrgo'))return (kept?'Your story is saved. ':'')+'Begin is not ready. Nothing has started.';
  RUN.storyT=st?st.t:null; if(st&&STV.lastT===st.t)STV.lastOpen=false;
  HUB.run={id:RUN.id,pid:CURP.id,thr:a&&a.thr||''}; return kept?'Your story is saved. Starting.':'Starting.';}
+/* BEGIN PRESSED BY HAND IS THE SAME YES, 24 December, from the walk of the live
+   site as a new person. CQ said it would keep the story first, and only the
+   spoken yes did: the button on the ready screen went straight to the run, so
+   the story was on no record, First story was never earned and the receipt named
+   nothing. The ready screen is matched by its own patterns and not by the
+   question's ninety seconds, because a person may read it for longer. relNavClick
+   comes back through this press, and the armed question is spent by then. */
+function hubBeginPress(){
+ var a=HUB.armed, q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
+ if(!a||(a.kind!=='qr'&&a.kind!=='audio')||!a.story||!CURP||a.pid!==CURP.id||!q||q.going||(q.ids||[]).join(',')!==a.key)return false;
+ HUB.armed=null;
+ var line=hubStarted(a); if(!HUB.run||HUB.run.id!==RUN.id)HUB.armed=a;
+ hubSay(line); hubCardPaint(); return true;}
+/* the open talk, when it holds a story a release can work on, or nothing */
+function hubOpenTalk(){
+ var t=String(typeof ST_TEXT==='string'?ST_TEXT:''), w=t.trim()&&qrStoryWords(t);
+ return w&&qrFoundFromText(w).length?ST_TEXT:'';}
 /* THE AUDIOBOOK'S YES. Voice is a preference the person's own button writes
    (relAudioSet), so it is turned on here and only here, on the yes, and the
    release is then started by the same press every other yes uses. The mode is
@@ -398,7 +418,7 @@ function hubMorning(){
 /* a pick nobody made is not theirs (sumTalkStack says why) */
 function hubArchetype(){
  var a=sumStackRead(true).arcs;
- return {say:a.length?sumArcSay(a):'Your archetype is not set yet.',facts:a.length?{archetypes:a}:null};}
+ return {say:a.length?sumArcSay(a):archTied()?ARCH_TIED:'Your archetype is not set yet.',facts:a.length?{archetypes:a}:null};}
 function hubChanged(){
  var res=null; try{res=dlyLive(CURP,Date.now(),computeSeen());}catch(e){res=null;}
  var st=(res&&res.st)||[];

@@ -882,7 +882,7 @@ function anaArchCard(r,nm){
     put Pleaser at the heart while the body map drew it at the root and the
     sacral. sabSeats (engine/core.js) reads them off SAB_LIB. */
  var sbs=a18?sabSeats(a18[1]):[];
- var h=anaHead('Archetype',nm,(ai===r.pi?'primary, how the soul expresses':'not your primary'));
+ var h=anaHead('Archetype',nm,(ai===r.pi?'primary, how the soul expresses':ARCH[r.pi]?'not your primary':'no single primary'));
  h+='<p class="ad-p">'+esc((ARCH[ai]||{}).v||'')+'. <b>'
   /* how fully it is expressed, ruled 16 October; the lean against the
      strongest still orders the archetypes and is printed nowhere */
