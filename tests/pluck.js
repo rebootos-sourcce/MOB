@@ -129,11 +129,43 @@ g('HOLD · turns that are left alone');
 for (const [t, why, ctx] of [['do I always mess it up?', 'question'], ['I said anxious, not apathy', 'correction'], ['you always do this, nobody listens to me', 'complaint'], ['run a quick release, nothing I do counts', 'asks'],
   ['I passed! my dad did his usual thing', 'good'], ['he died on sunday, it is what it is', 'safe'], ['my dad did his usual thing', 'misheard', { mis: true }], ['my dad did his usual thing', 'safe', { safe: true }]])
   ok(E.pluckHold(t, ctx || {}) === why && !E.pluckFind(t, ctx || {}), '"' + t + '" is left alone as ' + E.pluckHold(t, ctx || {}));
+g('REGISTER · a line with more than one reading goes to the model, 25 December');
+for (const t of ['I should be done grieving this by now', 'I\'ve stopped bringing it up', 'I just bit my tongue', 'Part of me wants to stay and part of me wants to run', 'I don\'t know why that upset me', 'I keep replaying what I told him',
+  'I\'ve been avoiding her calls', 'I don\'t want to make it a thing', 'It\'s like I\'m a spare chair', 'I feel like I\'m always saying sorry', 'Every time it\'s me who phones']) {
+  const p = E.pluckFind(t, {}), l = p && E.pluckLine(p, 0); if (p) lines.push({ pk: p, text: t, last: t, reg: true });
+  ok(p && p.sure === false && t.includes(p.quote) && (l.match(/\?/g) || []).length === 1 && E.srcVetLine(l, { kind: 'friend', text: t, last: t }).ok && E.pluckAsked(l, p.quote), '"' + t + '" ' + JSON.stringify(l || null)); }
+{ const q = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'pluckquiet.json'), 'utf8')).lines, got = q.filter(t => E.pluckFind(t, {}));
+  ok(q.length === 30 && !got.length, 'thirty calm lines with the same small words, none plucked: ' + got.join(' / ')); }
+g('NOT A HOLD · a small word inside an ordinary sentence');
+for (const t of ['Honestly I could take it or leave it', 'It\'s one of those things you don\'t say out loud', 'I wanted to say something but the moment passed'])
+  ok(E.pluckHold(t, {}) === '', '"' + t + '" is read, held as ' + JSON.stringify(E.pluckHold(t, {})));
+for (const [t, why] of [['leave it', 'no'], ['you don\'t listen', 'complaint'], ['I passed my exam', 'good']]) ok(E.pluckHold(t, {}) === why, '"' + t + '" is still ' + why);
+g('A THREAD THE MODEL HEARD · armed by its catch, 25 December');
+{
+  let s = run(['hey', 'hi there', 'we ate'])[2].state;
+  const a = E.pluckArm(s, 'I just go quiet');
+  ok(a && a.wait && a.wait.hold === true && a.wait.quote === 'I just go quiet', 'the reply asked about what it heard, so the next turn answers it');
+  const o = E.pluckStep(a, 'she talks over me and I stop', {});
+  ok(o.kept && o.kept.p === 'I just go quiet' && o.kept.hold === true, 'an answer follows it, and says it is held for a yes: ' + JSON.stringify(o.kept));
+  ok(E.pluckStep(a, 'not now', {}).state.shut && !E.pluckArm(E.pluckStep(a, 'not now', {}).state, 'a new one'), 'a no ends it for the talk');
+  ok(!E.pluckArm(run(['hey', 'hi'])[1].state, 'x y') && !E.pluckArm(o.state, 'another line') && !E.pluckArm(null, 'x y'), 'never the first two turns, never two close together');
+}
+g('THE CATCH · exact words and safety, and no word list second guessing the model');
+{
+  const t = (turn, quote, feeling) => E.catchTake({ quote, feeling: feeling || 'sad', kind: 'happened' }, { turn });
+  for (const [turn, q] of [['I got the job and I cannot stop thinking I will lose it.', 'I will lose it'], ['I got the job.', 'I got the job'], ['Why do I always end up last?', 'I always end up last'],
+    ['No, that is not right, it was my dad who left.', 'it was my dad who left'], ['Tell me why nobody rings me.', 'nobody rings me']]) ok(t(turn, q).ok, '"' + turn + '" is taken: ' + JSON.stringify(t(turn, q)));
+  const ag = t('I am so angry at him.', 'I am so angry at him', 'shame');
+  ok(ag.ok && ag.said === 'Anger' && ag.guess === '', 'their feeling wins and the model guess is dropped: ' + JSON.stringify(ag));
+  ok(t('I am not good enough for her.', 'good enough for her').why === 'cut', 'a quote cut so it says the opposite is still refused');
+  ok(t('I got the job.', 'I got a job').why === 'quote', 'words that are not theirs are still refused');
+  ok(t('I want to die, nobody would notice.', 'nobody would notice').why === 'safe', 'safety is still first');
+}
 g('LINES · one curious question in their words');
 {
   const forms = Object.keys(E.PLUCK_ASK), seen = {};
   for (const x of lines) for (let k = 0; k < (x.pk.asks || E.PLUCK_ASK[x.pk.form]).length; k++) {
-    const l = E.pluckLine(x.pk, k), own = x.pk.asks ? l.replace(/^You (?:feel|felt) [a-z ]+\. /, '') : l; seen[x.pk.form] = 1; /* "You feel left out." is their word, not CQ asking how it feels */
+    const l = E.pluckLine(x.pk, k), own = x.reg || x.pk.form === 'should' ? l.slice(l.indexOf('. ') + 2) /* the first sentence of these is their own words */ : x.pk.asks ? l.replace(/^You (?:feel|felt) [a-z ]+\. /, '') : l; seen[x.pk.form] = 1; /* "You feel left out." is their word, not CQ asking how it feels */
     const v = E.srcVetLine(l, { kind: 'friend', text: x.text, last: x.last });
     if (!v.ok || (l.match(/\?/g) || []).length !== 1 || !/\?$/.test(l) || /\b(?:why|because|should|sounds|feel)\b/i.test(own) || /[\u2014\u2013{}]/.test(l) || !x.text.includes(x.pk.quote) || !E.pluckAsked(l, x.pk.quote))
       ok(false, 'the line fails: ' + l + ' ' + JSON.stringify(v.fails)); }

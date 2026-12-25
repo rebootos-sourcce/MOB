@@ -489,7 +489,11 @@ function leverPhi(z){
 const LEVER_TOP=leverPhi((10-LEVER_MU)/LEVER_SD);
 function leverPull(w){return leverPhi((w-LEVER_MU)/LEVER_SD)/LEVER_TOP;}
 
-function compute(){
+/* THE MOMENT IS THE CALLER'S, 25 December. The one thing here that reads a
+   clock is the week of rituals (intentionRead), and it read its own, so a
+   history row could be stamped at one instant and computed at another. With
+   no argument it is Date.now(), exactly as before. */
+function compute(now){
  const root=DOMAINS[S.dom].r;
  const rootsIn=[...new Set(S.doms.map(d=>DOMAINS[d].r).concat(S.roots))];
  const aff=suscAll();
@@ -814,7 +818,7 @@ function compute(){
     same record S's laws came from, asked the same way _lr is asked two
     screens down, so this reads the record actually loaded and never a
     stray CURP. */
- const _ir=intentionRead(lawRec());
+ const _ir=intentionRead(lawRec(),now);
  const INTENT=_ir.pct==null?0:_ir.pct/100;
  const PULL=SQ.reduce((a,v)=>a+leverPullWill(v,INTENT),0)/SQ.length;
  const EX=CQ*(1-PULL);
@@ -961,10 +965,14 @@ function compute(){
     round as seats[].pass, for the same reason: one canonical reading. */
  const seatsRow=seatRows();
  const flow=seatsRow.reduce((a,s)=>a*s.pass,1);
+ /* INTENT and intentionRead are older names. What they measure is kept word,
+    rituals done against rituals said. Intention, ruled 25 December, is who
+    the person says they want to become, and that is `becoming`. */
  return {loaded,carrying,heaviest:carrying[0]||null,
   sabs,cxs,hys,sups,psychopathy,inferno,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
   FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
+  INTENT,said:_ir.said,did:_ir.did,becoming:becomingRead(lawRec()),
   will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};
 }
 
@@ -995,11 +1003,47 @@ function compute(){
    to the bit, which is why tests/engine.js 5892 still holds: reset() never
    touches CURP, so the two sides of that assertion read the same null.
    Nothing is mutated and nothing is guessed. */
-function exCeiling(){
- var _ir=intentionRead(lawRec());
+function exCeiling(now){
+ var _ir=intentionRead(lawRec(),now);
  return cqSum()*(1-leverPullWill(0,_ir.pct==null?0:_ir.pct/100));}
 /* the gap a release still has in it, for the person about to run one */
 function exHeadroom(exNow){return Math.max(0,exCeiling()-exNow);}
+
+/* ============================================================
+   WHY THE SCORE IS NOT 100, ONE FRONT DOOR. 25 December. The formula ran
+   here and no surface said it: a person with every law at 10 and a heavy
+   body was told almost nothing is held, while 20.6 of their 100 was. Three
+   shares that add to 100, so no surface works them out a second time:
+   expressed (EX), held (CQ less EX) and notBuilt (100 less CQ). The score
+   stays CQ and nothing here moves it.
+
+   reach is inside held, never a fourth share: what would come back if every
+   ritual said this week were kept. It and kept are null when none were said,
+   because nothing said is not 0 of 0. becoming is the person's stated
+   intention, null when not said, and no number here reads it.
+
+   NOT READY IS NULL, NOT ZERO. A stranger is unread, not a person at 0.
+   r is a compute() result; with none it takes its own at `now`. Stores and
+   writes nothing. */
+function formulaRead(r,now){
+ r=r||compute(now);
+ var out={ready:!!(r.complete&&!r.unread), score:null, expressed:null, held:null,
+  notBuilt:null, kept:null, reach:null, law:null, place:null, cause:null, becoming:null};
+ if(!out.ready)return out;
+ out.score=r.CQ; out.expressed=r.EX; out.held=r.CQ-r.EX; out.notBuilt=100-r.CQ;
+ out.becoming=r.becoming;
+ if(r.said>0){
+  out.kept={said:r.said, did:r.did};
+  var full=r.SQ.reduce(function(a,v){return a+leverPullWill(v,1);},0)/r.SQ.length;
+  out.reach=Math.max(0,r.CQ*(r.PULL-full));}
+ if(r.weakL)out.law={nm:r.weakL.nm, gap:10-lawNow(r.weakL.nm)};
+ var h=r.heaviest;
+ if(h)out.place={i:h.i, k:h.k, n:h.n, b:h.b, sq:h.sq};
+ /* compared at the tenth a screen prints. The lever's bell is not quite 0 on
+    an empty address, so a field holding nothing reads held 0.003, and every
+    law at 10 named the body as the cause of a gap nobody can see. */
+ out.cause=Math.round(out.notBuilt*10)>=Math.round(out.held*10)?'laws':'held';
+ return out;}
 
 /* ============================================================
    ACCURACY. Rebuilt from a layer ablation across visible axes x law

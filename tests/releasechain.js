@@ -149,17 +149,13 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
         p.imprints.forEach(function (im) { var n = BY[im.node]; if (!im.inferred && n && n.cf && out.indexOf(n.i) < 0) out.push(n.i); });
         return out; }, text);
       await commit(page, text);
-      /* ASKED, NOT PICKED, 5 December (stRelModel, ui/storyui.js): what the
-         words reached is offered as a question with nothing ticked, and
-         Release stays off until the person ticks. So the offer is read
-         first, then every row is pressed the way a person presses it, and
-         only then is what runs read. On the build before that change the
-         first check here was red: three rows came up ticked and Release live. */
+      /* CHANGED 25 December, "Build merged page": the page is one, so what was said today is already chosen in
+         Release and Release now is live (two presses to Begin). It replaces ASKED, NOT PICKED on this page. */
       const asked = await ev(page, () => { setTab(TAB.IMPRINTS); render(); var M = stRelModel(), g = document.getElementById('strun');
         return { ask: M.ask, take: M.take.map(function (n) { return n.i; }), sel: M.sel.length,
           q: (document.getElementById('strlask') || {}).textContent || null, off: !!(g && g.disabled) }; });
-      ok(asked && asked.ask === true && asked.take.length > 0 && asked.sel === 0 && asked.off === true && !!asked.q,
-        k + ': the release asks which of what the words reached, with nothing ticked and Release off: ' + J(asked));
+      ok(asked && asked.ask === false && asked.take.length > 0 && asked.sel > 0 && asked.off === false,
+        k + ': what the words reached is chosen and Release is live: ' + J(asked));
       const r = await ev(page, () => { [].slice.call(document.querySelectorAll('#strel [data-rq]')).forEach(function (b) { b.click(); });
         var M = stRelModel(); return M.sel.map(function (n) { return n.i + ' ' + n.k + ' (' + n.cf + ')'; }); });
       const ids = Array.isArray(r) ? r.map(s => +s.split(' ')[0]) : [];

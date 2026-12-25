@@ -13,7 +13,8 @@
           number is the number drawn.
      BC5  Nerve paths is a row with a switch directly under Nodes, the lone button is gone, and it still draws.
      BC6  Every part tile shares one base style; charged, empty and selected differ only as intended.
-     BC11 to BC13, 25 December: every body layer draws, saboteurs run place to place, the faint wires draw at rest. */
+     BC11 to BC13, 25 December: every body layer draws, saboteurs run place to place, the faint wires draw at rest.
+     BC14 to BC16: a pattern level is one rope on a quiet figure, and everything comes back. */
 const {chromium}=require('playwright');
 const path=require('path');
 const SEED=require('./seed.js');
@@ -315,6 +316,31 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    let lit=0; for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>12)lit++;
    return {wired,paths:BMG.npath.length,lit};});
   return {ok:q.paths>20&&q.wired>=q.paths&&q.lit>500,got:q};});
+ /* BC14 to BC16, 25 December, his words: "how do I make that also visually interesting like the saboteurs?" and "it
+    becomes overly busy". A level on: one pattern whole, one thread a saboteur, the rest of the page quiet */
+ const rope=()=>pg.evaluate(()=>{
+  loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();
+  const sabsUnder=o=>o.kind==='sab'?1:(o.parts||[]).reduce((s,q)=>s+sabsUnder(q),0);
+  const out={};
+  for(const [k,f] of [['cx','cxs'],['hy','hys'],['sup','sups']]){
+   __set(['addr','flow']); ['cx','hy','sup'].forEach(j=>BM.ov.on[j]=0); bmOvToggle(k); BM.ropeMs=0; bmDraw(.016);
+   const M=BM.marks[k], whole=M.filter(m=>m.whole), top=BM.r[f].slice().sort((a,b)=>b.w-a.w)[0];
+   out[k]={whole:[...new Set(whole.map(m=>m.nm))],top:top.nm,threads:whole.length?whole[0].threads:0,sabs:sabsUnder(top),
+    marks:M.filter(m=>!m.whole).length,flow:BM.marks.flow.length,wires:BM.marks.npath.length,flowKept:!!BM.ov.on.flow};}
+  bmOvToggle('cx'); out.one=['cx','hy','sup'].filter(j=>BM.ov.on[j]); bmDraw(.016);
+  const h=BM.hubs.filter(x=>x.k==='cx'&&x.o.nm!==out.cx.top)[0]; PMPICK=h.o; bmDraw(.016);
+  out.tapped={want:h.o.nm,got:[...new Set(BM.marks.cx.filter(m=>m.whole).map(m=>m.nm))]}; rdClose();
+  bmOvToggle('cx'); bmDraw(.016); out.back={q:!!BM.q,flow:BM.marks.flow.length,wires:BM.marks.npath.length};
+  return out;});
+ let ro;
+ await t('BC14: a level on draws its heaviest whole, one thread a saboteur, the others as small marks',async()=>{
+  ro=await rope(); const L=['cx','hy','sup'].map(k=>ro[k]);
+  return {ok:L.every(x=>x.whole.length===1&&x.whole[0]===x.top&&x.threads===x.sabs&&x.threads>1)&&ro.cx.marks>0&&ro.one.join()==='cx'
+    &&ro.tapped.got.join()===ro.tapped.want,got:ro};});
+ await t('BC15: the rest goes quiet: no flow, no wires between places',async()=>(
+  {ok:['cx','hy','sup'].every(k=>ro[k].flow===0&&ro[k].wires===0&&ro[k].flowKept),got:ro}));
+ await t('BC16: putting the level down brings everything back',async()=>(
+  {ok:!ro.back.q&&ro.back.flow>0&&ro.back.wires>20,got:ro.back}));
  ok(errs.length===0,'no page errors, '+errs.slice(0,3).join(' | '));
  await ctx.close();
 

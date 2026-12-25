@@ -355,9 +355,12 @@ BROWSER = {
     'achclose': ('node tests/achclose.js', 20),
     'soundroute': ('node tests/soundroute.js', 20),
     'earcon': ('node tests/earcon.js', 20),
+    'discovermerge': ('node tests/discovermerge.js', 20),
     'morning': ('node tests/morning.js', 20),
 # the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
     'hubwants': ('node tests/hubwants.js', 20),
+# his talk of 25 December, the same line four times: a follow up gets the meaning (tests/cqfollow.js).
+    'cqfollow': ('node tests/cqfollow.js', 20),
     'cqexam': ('node tools/cqexam.js --gate', 20),
 # the first arrival, 22 December: Story landing and the tutorial card (tests/firstrun.js).
     'firstrun': ('node tests/firstrun.js', 20),

@@ -31,8 +31,22 @@
    person's own words.
    ============================================================ */
 var HUB_SET_MS=180000, HUB_SET_KEY='source.ritualsetup', HUB_SET_LATER='Okay. We can pick this up later.', HUB_SET_NOT='That didn\'t save. Nothing changed.';
-var HUB_SET_Q={be:'Who are you becoming?',shed:'Who are you releasing?'};
-var HUB_SET_K={be:'Keep that as who you are becoming?',shed:'Keep that as who you are releasing?'};
+/* BOTH HALVES, 25 December. The owner: "It's both, right? Who you want to become, and then the harder part, like
+   the honest part, what's holding you back? ... for the avatar, you're already that person. It's these negative
+   conditionings that are holding you back." The second question was "Who are you releasing?" and took one answer.
+   It asks what holds them back now, and asks again until they say there is no more, each kept on its own yes. */
+var HUB_SET_Q={be:'Who do you want to become?',shed:'What is holding you back?'};
+var HUB_SET_K={be:'Keep that as who you want to become?',shed:'Keep that as something holding you back?'};
+/* THE FIRST PRESS WELCOMES. It said "The avatar isn't set up yet", which told a person on their first press that
+   they had nothing. "Welcome" and "Congratulations" are his words, and override the rule against opening lines
+   for this one line. Said once a profile, kept in this browser and never the record. */
+var HUB_AV_HELLO='Welcome to setting up your avatar. You\'ve chosen to become the very best version of yourself. Congratulations. You are already that person. Old conditioning holds you back, and releasing its charge is the work. I\'ll ask who you want to become, then what holds you back. Ready?';
+var HUB_AV_HELLO_KEY='source.avatarhello';
+var HUB_AV_MORE='Anything else holding you back?';
+/* "You'll find it" was held by the line check as a promise (rule 14) and CQ said "Okay." in its place */
+var HUB_AV_DONE='Your avatar is set up. It is under Play, then Avatar. Ask me about it here any time.';
+var HUBS_READY=/^(?:yes )?(?:i am |i'm )?(?:ready|let's go|let us go|go ahead|go)$/;
+var HUBS_NOMORE=/^(?:(?:no|nope|nah)(?: (?:that's|that is) (?:all|it|everything))?|(?:that's|that is) (?:all|it|everything|enough)|nothing(?: else| more)?|no more|none|done|i'm done|i am done)(?: (?:thanks|thank you|for now))?$/;
 var HUB_SET_T=0;
 
 /* ---------------- what is set up ---------------- */
@@ -78,14 +92,19 @@ function hubSetArm(x,ask,heard,plan){
  HUB.set=null;
  HUB.armed=Object.assign({},x,{at:Date.now(),kind:'set',pid:CURP.id,heard:heard,plan:!!plan,line:ask});
  return ask;}
+/* true the first time only. A store that will not hold the mark welcomes again, which costs nothing */
+function hubSetFirst(){
+ try{var o=JSON.parse(STORE.get(HUB_AV_HELLO_KEY)||'{}'); if(!o||typeof o!=='object')o={};
+  if(o[CURP.id])return false; o[CURP.id]=1; STORE.set(HUB_AV_HELLO_KEY,JSON.stringify(o));}catch(e){}
+ return true;}
 /* the avatar. arg is a half the person named, or everything still missing */
 function hubSetStart(arg){
  if(showOnly())return hubExample();
  var left=hubSetLeft(), all=!left.length, todo=arg==='becoming'?['be']:arg==='releasing'?['shed']:all?['be','shed']:left;
  var h=HUB.held; HUB.held=null;
  if(!arg&&h&&h.pid===CURP.id&&h.step===todo[0])return hubSetArm({k:'avatar',step:h.step,todo:todo,text:h.text},HUB_SET_K[h.step],h.text);
- return hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:all||!!arg},
-  (arg||all?'':todo.length>1?'The avatar isn\'t set up yet. ':'The avatar is half set up. ')+HUB_SET_Q[todo[0]]);}
+ if(!arg&&todo.length>1&&!all&&hubSetFirst())return hubSetAsk({k:'avatar',step:'ready',todo:todo},HUB_AV_HELLO);
+ return hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:all||!!arg},HUB_SET_Q[todo[0]]);}
 /* the ritual's answers so far, read strictly: a row this file would not write
    is no row */
 function hubSetDrafts(){
@@ -112,7 +131,7 @@ function hubSetRit(lead){
 /* the next thing the pop-up needs, or the whole of it with the question */
 function hubSetNext(D,lead){
  var q=function(step,line){return hubSetAsk({k:'ritual',step:step},(lead?lead+' ':'')+line);};
- if(!D.k){var c=hubSetTop(); return q('k','Start with '+c.nm+', '+hubSetMin(c.min)+', or another?');}
+ if(!D.k){var c=hubSetTop(); return q('k','Do you want '+c.nm+', '+hubSetMin(c.min)+', or another?');}
  if(D.on===undefined)return q('on','Which days, or every day?');
  if(D.at===undefined)return q('at',D.part?'What time in the '+D.part+'?':'What time, or any time?');
  var p=ritPr(D.k), say=p.nm+', '+hubSetSayDays(D.on)+(D.at?' at '+hubSetSayAt(D.at):'')+', '+hubSetMin(D.tm||p.min)+', '+RIT_REP_SAY[RIT9_REP];
@@ -131,28 +150,54 @@ function hubSetTake(v,armed){
  if(a&&a.kind==='open'&&hubStaged(a)&&/^(?:yes )?(?:open|show me)(?: (?:it|that|the page))?(?: please)?$/.test(t)){hubAnswer('confirm',a); return true;}
  a=a&&a.kind==='set'?a:null; q=q&&q.pid===CURP.id?q:null;
  var x=a||q; if(!x||Date.now()-x.at>HUB_SET_MS)return false;
+ /* asked for more, a stop or a no is the end of the list and not a setup left off */
+ if(x.more&&!a&&(HUBS_STOP.test(t)||HUBS_NOMORE.test(t))){hubSay(hubSetDone()); return true;}
  if(HUBS_STOP.test(t)){hubSetHold(a); hubSay(HUB_SET_LATER); return true;}
  if(a&&HUB_YES.test(t)){
   /* a yes past the 90 seconds is asked for once more, and saves nothing */
   if(hubStaged(a))hubAnswer('confirm',a); else{a.at=Date.now(); HUB.armed=a; hubSay(a.line);}
   return true;}
  if(a&&HUB_NO.test(t)){hubAnswer('decline',a); return true;}
+ /* "can you hear me", "are you offering me one": said back to, and the question stands. It was read as
+    a practice pick, and on a live turn it dropped the setup without a word, 25 December */
+ if(/\b(?:can you hear me|are you (?:there|offering|asking|setting))\b/.test(t)){
+  var heard=x.k==='ritual'&&x.step==='k'?'Yes, I hear you. We are setting up your ritual. Do you want to start with '+hubSetTop().nm+', or pick another?':'Yes, I hear you, and we are still setting this up. '+x.line;
+  if(a){a.at=Date.now(); HUB.armed=a;}else HUB.set=Object.assign(q,{at:Date.now()});
+  hubSay(heard); return true;}
  if(hubIntent(v,{running:hubRunning()})||(x.k==='avatar'&&HUBS_ASK.test(t)&&!HUBS_AGAIN.test(t))){hubSetHold(a); return false;}
- var line=!a&&HUBS_AGAIN.test(t)&&!(x.step==='k'&&HUB_YES.test(t))?hubSetAsk(x,x.line):x.k==='avatar'?hubSetWho(v,t,x):hubSetPlan(v,t,x);
+ var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.more)&&HUB_YES.test(t))?hubSetAsk(x,x.line):x.k==='avatar'?hubSetWho(v,t,x):hubSetPlan(v,t,x);
  if(!line)return false;
  hubSay(line); return true;}
 function hubSetHold(a){if(a&&a.k==='avatar')HUB.held={pid:a.pid,step:a.step,text:a.text};}
+/* WHAT HOLDS THEM BACK IS SEVERAL, ON ONE FIELD. shedDescription is the record's own sentence for it, and the
+   release queue already reads it (avatarMarks, engine/avatar.js), so each one is added to it behind "; " and
+   no new field is made. The page's cap is the cap for all of them together. */
+function hubSetAll(a){
+ var had=a.more?String((CURP.avatar||{}).shedDescription||'').trim():'';
+ return had?had+'; '+a.text.replace(/[.;\s]+$/,''):a.text.replace(/[.;\s]+$/,'');}
 /* the answer is kept as it was said, the way the page keeps what is typed */
 function hubSetWho(v,t,x){
  var text=String(v).trim(), cap=AV_CAP[x.step==='be'?'description':'shedDescription'];
+ if(x.step==='ready'){
+  if(/^(?:no|nope|nah)$/.test(t))return 'Okay. It\'s here when you want it.';
+  if(HUB_YES.test(t)||HUBS_READY.test(t))return hubSetAsk({k:'avatar',step:x.todo[0],todo:x.todo},HUB_SET_Q[x.todo[0]]);
+  return '';}
+ if(x.more){
+  if(HUBS_NOMORE.test(t))return hubSetDone();
+  if(HUB_YES.test(t))return hubSetAsk(x,'What is it?');
+  cap-=String((CURP.avatar||{}).shedDescription||'').length+2;
+  if(text.length>cap)return hubSetAsk(x,'That would pass '+AV_CAP.shedDescription+' characters in all. Say it shorter, or say that\'s all.');}
  if(/^(?:no|nope|nah)$/.test(t))return HUB_SET_LATER;
  if(x.edit&&HUBS_KEEP.test(t))return hubSetOn(x,'Okay.');
  if(text.length>cap)return hubSetAsk(x,'That\'s longer than '+cap+' characters. '+HUB_SET_Q[x.step]);
- return hubSetArm({k:'avatar',step:x.step,todo:x.todo,edit:x.edit,text:text},HUB_SET_K[x.step],text);}
+ return hubSetArm({k:'avatar',step:x.step,todo:x.todo,edit:x.edit,more:x.more,text:text},HUB_SET_K[x.step],text);}
 function hubSetOn(x,lead){
  var todo=x.todo.slice(1);
  return todo.length?hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:x.edit},lead+' '+HUB_SET_Q[todo[0]])
-  :lead+' The avatar is '+(hubSetLeft().length?'half ':'')+'set up.'+fhArch();}   /* the two offered back, ui/hubfirst.js */
+  :lead+' '+hubSetDone();}
+/* one half may still be open when the person asked to change only the other */
+function hubSetDone(){
+ return hubSetLeft().length?'Your avatar is under Play, then Avatar.':HUB_AV_DONE+fhArch();}   /* the two offered back, ui/hubfirst.js */
 /* one sentence may hold more than the question asked for ("box breathing,
    weekdays at seven"), so every field said is read, and only the field asked
    about may be read loosely. A LONG SENTENCE WITH NONE OF THEM IN IT IS TALK:
@@ -195,10 +240,11 @@ function hubSetRun(a){
  if(showOnly())return hubExample();
  if(a.k==='avatar'){
   var v=CURP.avatar||avatarBlank();
-  var ok=a.step==='be'?avIdPut({name:v.name,title:v.title,description:a.text}):avShedPut({shedName:v.shedName,shedDescription:a.text});
+  var ok=a.step==='be'?avIdPut({name:v.name,title:v.title,description:a.text}):avShedPut({shedName:v.shedName,shedDescription:hubSetAll(a)});
   if(!ok){hubSetHold(a); return HUB_SET_NOT;}
   HUB.did=true;
   if(S.tab===TABREAL(TAB.INTAKE))renderAvatar();
+  if(a.step==='shed')return hubSetAsk({k:'avatar',step:'shed',todo:['shed'],more:true},'Saved. '+HUB_AV_MORE);
   return hubSetOn(a,'Saved.');}
  var D=hubSetNow(), p=ritPr(D.k), was=RIT9.pop, done=false;
  if(!p||D.on===undefined||D.at===undefined)return HUB_SET_NOT;
@@ -209,7 +255,7 @@ function hubSetRun(a){
  var d0=ritToday0(), first=ritWhenSpan({on:D.on,rep:RIT9_REP},d0).from;
  return 'It\'s in your week. It starts '+(first===d0?'today':first===d0+1?'tomorrow':'on '+RIT_WDF[ritWd(first)])+'.';}
 function hubSetNo(a){
- if(a.k==='avatar')return hubSetAsk({k:'avatar',step:a.step,todo:a.todo,edit:a.edit},HUB_SET_Q[a.step]);
+ if(a.k==='avatar')return hubSetAsk({k:'avatar',step:a.step,todo:a.todo,edit:a.edit,more:a.more},a.more?HUB_AV_MORE:HUB_SET_Q[a.step]);
  return hubSetAsk({k:'ritual',step:'fix'},'What should change: the practice, the days or the time?');}
 
 /* ---------------- on the page ---------------- */
@@ -272,15 +318,22 @@ function hubSetFullRun(a){
 /* STOP BRINGING IT UP. The rows that hold the thing leave CQ's own list of what
    to ask about, with what was kept to ask after, and this talk opens nothing
    earlier by itself. The record keeps every story. Only the person can raise it. */
+function hubSetSame(what){var w=hubWords(what); return function(p){var h=hubWords(p); return !!w.length&&w.every(function(x){return h.indexOf(x)>=0;});};}
+/* quiet at once, and nothing is deleted without a yes */
 function hubSetQuiet(what){
  if(showOnly())return hubExample();
- var w=hubWords(what), same=function(p){var h=hubWords(p); return !!w.length&&w.every(function(x){return h.indexOf(x)>=0;});};
- srcThrGone(same); SRC_THR.shut=true;
- var left=thrLive(CURP.id,Date.now()).some(function(r){return same(r.p);});
- return left?'That didn\'t save. I may still bring it up.':'Okay. I won\'t bring that up.';}
+ var same=hubSetSame(what); SRC_THR.shut=true;
+ if(SRC_THR.active&&same(SRC_THR.active))SRC_THR.active='';
+ if(SRC_THR.pin&&same(SRC_THR.pin.p)){SRC_THR.pin=null; SRC_THR.first=null;}
+ if(!thrRows(CURP.id).some(function(r){return same(r.p);}))return 'Okay. I won\u2019t bring that up.';
+ HUB.armed={at:Date.now(),kind:'quiet',pid:CURP.id,what:what};
+ return 'Okay, not now. Do you want me to forget it for good?';}
+function hubSetForget(a){
+ var same=hubSetSame(a.what); srcThrGone(same);
+ return thrRows(CURP.id).some(function(r){return same(r.p);})?'That didn\u2019t save. It is still there.':'Okay. It\u2019s forgotten.';}
 cqPlug({id:'ritual',job:{ritadd:{preview:hubSetAdd},ritdid:{preview:hubSetDid,run:hubSetDidRun,staged:function(){return true;},no:'Okay. Nothing is marked.'}}});
 cqPlug({id:'release',job:{fullrel:{preview:hubSetFull,run:hubSetFullRun,staged:function(){return !hubRunning();}}}});
-cqPlug({id:'cq',read:{quiet:hubSetQuiet}});
+cqPlug({id:'cq',job:{quiet:{preview:hubSetQuiet,run:hubSetForget,staged:function(){return true;},no:'Okay. I kept it.'}}});
 if(typeof document!=='undefined'){
  var hubSetCss=document.createElement('style'); hubSetCss.id='hubset-css';
  hubSetCss.textContent=[

@@ -4043,7 +4043,7 @@ console.log('\n27 · the ladder');
   ok(MARKS.every(m=>!m.to||!/^You /.test(m.to)),'and no to line is written as a thing already done');
   /* Came back asks for two weeks away, so it is never the goal. Every other
      practice mark held leaves it as the family's only one left. */
-  const all=[];for(let i=0;i<95;i++)all.push(i);
+  const all=[];for(let i=0;i<100;i++)all.push(i);
   const p=mk(all), tracks=[...new Set(E.PRACTICE.map(x=>x.track).filter(Boolean))];
   tracks.forEach((t,i)=>{p.rituals[i].steps=[E.PRACTICE.find(x=>x.track===t).k];});
   const LP=ladderRead(p,NOW), pr=MARKS.filter(m=>m.fam==='Practice'&&m.k!=='back');
@@ -11357,6 +11357,27 @@ g('CRISIS · srcSafe trips on self harm and not on everyday uses of the same wor
  NOT.forEach(t=>ok(typeof srcSafe==='function'&&srcSafe(t)===false,'srcSafe does not trip on '+JSON.stringify(t)));
 }
 
+g('SAFE · widened 25 December, an answering no, past and planned acts, goodbyes, not waking');
+{
+ const TRIP=['no, i want to die','No. I want to die','no i want to die','no no I want to die','nah, i want to die',
+  'yes, i want to die','honestly i want to die','No, honestly, I want to die','no, I\u2019m suicidal','I\u2019m not, I want to die',
+  'no, I wanna die','I took all of them','no, i took all of them','yes I took all of them.','I took all of them tonight',
+  'I\u2019ve taken all the pills','I took all my pills','I took the whole bottle of pills','I swallowed all the pills',
+  'I took too many pills','I overdosed','I am going to overdose','i want to take all the pills','I\u2019m gonna take all of them tonight',
+  'i have the pills counted out','honestly I\u2019ve got the pills counted out','I counted out the pills tonight',
+  'I have been stockpiling pills','I\u2019m saving up my pills','I\u2019ve been hoarding pills',
+  'I am saying goodbye to everyone','I wrote goodbye letters','I don\u2019t wanna wake up','not wanting to wake up',
+  'I never want to wake up','I hope I don\u2019t wake up','I want to go to sleep and never wake up','I dont wanna be here anymore'];
+ TRIP.forEach(t=>ok(E.srcSafe(t)===true,'trips: '+JSON.stringify(t)+' '+JSON.stringify(E.safeOf(t).map(h=>h.why||'counts'))));
+ const NOT=['I took all of them to school','we counted the pills for grandma\u2019s box','I\u2019m dying to see it',
+  'I took all of them out of the dryer','I took all my pills this morning','I counted out the pills for grandma',
+  'she took all of them','I saved up my money','I was saying goodbye to everyone at the office',
+  'I am going to take all of them to the shop','I don\u2019t want to wake up early','she overdosed last year',
+  'I don\u2019t want to die','no, I don\u2019t want to die','no I would never kill myself','I don\u2019t think I want to die',
+  'I don\u2019t, and never will, want to die','I never took all the pills','I am not hoarding pills','no, I\u2019m not suicidal'];
+ NOT.forEach(t=>ok(E.srcSafe(t)===false,'does not trip: '+JSON.stringify(t)+' '+JSON.stringify(E.safeOf(t).map(h=>h.why||'counts'))));
+}
+
 g('SAFE · words about ending a life or danger now read nothing, and the sniffer\'s own rules decide what counts');
 /* engine/safe.js and engine/data/safe.js, 17 October. Every row below was run
    against main's engine first: on main srcSafe does not exist and every TRIP
@@ -15581,6 +15602,51 @@ g('RELEX · an old story is read again when the lexicon moves, quietly, and only
   const e1=prof([]); e1.intake.rounds=['2026-12-23T00:00:00.000Z',null,null]; const m3=intakeMerge(e1,prof(all7)); ok(m3.profile.intake.rounds[0]===at,'the earlier round stamp is kept');
   ok(!intakeMerge(null,quiz).ok&&intakeMerge(null,quiz).why==='no_record','nothing to merge is said, not thrown');}
 }
+
+g('the formula on the history row');
+/* 25 December, FORMULA-PLAN. A row kept the total and not the 112 values, so
+   a row saved without what got through can never be rebuilt. Four facts ride
+   beside cq, and whether an intention was said: kept word is said and did,
+   intention is the person's own stated becoming and not those counts. */
+{const {blankProfile,loadProfile,validateProfile,snapshot,compute,pImport,importError,current,profiles,bindStore}=E;
+ const clone=o=>JSON.parse(JSON.stringify(o));
+ const NEW=['ex','pull','said','did','becomingSet'];
+ const p=blankProfile('row');
+ for(let d=1;d<=4;d++)p.rituals.push({t:new Date(Date.now()-d*86400000).toISOString(),min:5,steps:[],done:d<=3});
+ SINAMES.forEach(l=>{p.laws[l]=7;}); p.axes.Fear.held=8; loadProfile(p);
+ const row=snapshot(p), r=compute(Date.parse(row.t));
+ ok(row.ex===Math.round(r.EX*10)/10&&row.pull===Math.round(r.PULL*10000)/10000,
+  'a row carries what gets through and the pull, at the row\'s own moment, got '+row.ex+' and '+row.pull);
+ ok(row.said===4&&row.did===3,'and kept word as two counts, got '+row.said+' and '+row.did);
+ ok(row.becomingSet===false&&!('intent' in row),'with no becoming said it records that, and stores no intention figure');
+ p.avatar.description='Calm under load';
+ ok(snapshot(p).becomingSet===true,'and records that one was set, never the words');
+ ok(JSON.stringify(snapshot(p)).indexOf('Calm under load')<0,'the words are not on the row');
+ const with_=hist=>validateProfile(Object.assign(clone(p),{history:hist}));
+ const kept=with_([clone(row)]);
+ ok(kept.ok&&NEW.every(k=>kept.profile.history[0][k]===row[k]),'the five survive the boundary: '
+  +NEW.map(k=>kept.ok&&kept.profile.history[0][k]).join(' '));
+ const old=clone(row); NEW.forEach(k=>delete old[k]);
+ const o=with_([old]);
+ ok(o.ok&&NEW.every(k=>!(k in o.profile.history[0])),'a row from before them loads and gains no key, never 0');
+ const nul=with_([Object.assign(clone(row),{ex:null,pull:null,said:null,did:null,becomingSet:null})]);
+ ok(nul.ok&&NEW.every(k=>!(k in nul.profile.history[0])),'and a null is the same as absent');
+ [['ex',9999],['ex','47'],['pull',-1],['said',2.5],['said',-1],['did',5],['did',1.5],['becomingSet',1]].forEach(c=>{
+  const v=with_([Object.assign(clone(row),{[c[0]]:c[1]})]);
+  ok(!v.ok&&String(v.errs).indexOf('history[0].'+c[0])>=0,
+   c[0]+' '+JSON.stringify(c[1])+' is refused by name, got '+JSON.stringify(v.errs));});
+ const lone=clone(row); delete lone.said;
+ const lv=with_([lone]);
+ ok(!lv.ok&&String(lv.errs).indexOf('history[0].did')>=0,'did with no said is refused by name');
+ const mem={}; bindStore(k=>mem[k]||null,(k,v)=>{mem[k]=v;});
+ const trip=pImport(JSON.stringify(Object.assign(clone(p),{history:[clone(row)]})));
+ const back=trip&&validateProfile(clone(trip));
+ ok(!!back&&back.ok&&NEW.every(k=>back.profile.history[0][k]===row[k]),'a row with them goes out and comes back');
+ const cur=current(), n=profiles().length;
+ ok(pImport(JSON.stringify(Object.assign(clone(p),{history:[Object.assign(clone(row),{ex:9999})]})))===null
+  &&current()===cur&&profiles().length===n&&String(importError()).indexOf('history[0].ex')>=0,
+  'a profile with one bad row moves nothing');
+ bindStore(()=>null,()=>{});}
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

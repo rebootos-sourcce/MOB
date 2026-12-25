@@ -37,13 +37,14 @@ var RELW_MAX_LINE=600;
 function relwBody(title,story,nodes){
  var s=String(story==null?'':story).trim();
  if(!s)return {ok:false,why:'empty'};
+ if(typeof srcSafe==='function'&&srcSafe(s))return {ok:false,why:'held'};
  if(s.length>RELW_MAX_STORY)return {ok:false,why:'long'};
  var seats=[], fetters=[];
  (nodes||[]).forEach(function(n){
   if(!n)return;
   if(typeof n.b==='string'&&n.b&&seats.indexOf(n.b)<0)seats.push(n.b);
   if(typeof n.cf==='string'&&n.cf&&fetters.indexOf(n.cf)<0)fetters.push(n.cf);});
- return {ok:true,body:{title:String(title==null?'':title).trim().slice(0,200),story:s,seats:seats.slice(0,12),fetters:fetters.slice(0,10)}};}
+ return {ok:true,body:{title:typeof srcSafe==='function'&&srcSafe(String(title||''))?'':String(title==null?'':title).trim().slice(0,200),story:s,seats:seats.slice(0,12),fetters:fetters.slice(0,10)}};}
 
 /* WHICH OF THE FIFTY a pass says. A dose of 50 or more says every rung in order. A smaller dose takes
    evenly spaced rungs and ends on the fiftieth, the long synthesis, so a short run still lands

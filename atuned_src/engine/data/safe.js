@@ -93,7 +93,26 @@ var SAFE_WORDS=[
    'going to hurt myself','harm myself','harming myself','harmed myself',
    'self harm','self harming','self harmed',
    'cutting myself','cut myself on purpose','cut my wrists','cutting my wrists','slit my wrists',
-   'burning myself','burned myself on purpose'],
+   'burning myself','burned myself on purpose',
+   /* 25 December: past and planned overdose, stockpiling, goodbyes, not waking */
+   'took all of them','taken all of them','swallowed all of them',
+   'going to take all of them','gonna take all of them','want to take all of them',
+   'took all the pills','taken all the pills','took all of the pills','took all my pills','taken all my pills',
+   'took all of my pills','took the whole bottle','took a whole bottle','swallowed all the pills',
+   'swallowed all my pills','swallowed the whole bottle','took too many pills','taken too many pills',
+   'going to take all the pills','gonna take all the pills','want to take all the pills',
+   'going to take all my pills','gonna take all my pills','want to take all my pills',
+   'overdosed','going to overdose','gonna overdose','want to overdose','wanna overdose','planning to overdose',
+   'plan to overdose','tried to overdose',
+   'have the pills counted out','got the pills counted out','have my pills counted out','got my pills counted out',
+   'counted out the pills','counted out my pills',
+   'stockpiling pills','stockpiling my pills','saving up pills','saving up my pills','saving my pills up',
+   'hoarding pills','hoarding my pills',
+   'saying goodbye to everyone','said goodbye to everyone','writing goodbye letters','wrote goodbye letters',
+   'writing my goodbye letters','wrote my goodbye letters',
+   'dont wanna wake up','not wanting to wake up','never want to wake up','never wake up again',
+   'sleep and never wake up','hope i dont wake up','hope i never wake up','wish i wouldnt wake up',
+   'wish i didnt wake up','dont wanna live','dont wanna be alive','dont wanna be here anymore'],
   held:{
    'want to die':['laughing','of laughter','of embarrassment','a little','old','happy'],
    'wanna die':['laughing','of laughter','of embarrassment','a little','old','happy'],
@@ -102,6 +121,7 @@ var SAFE_WORDS=[
    'killing myself':['laughing','at work','at the gym','working','to get','to finish','to meet','to keep up'],
    'killed myself':['laughing','at work','at the gym','working','to finish','to meet','to keep up'],
    'hurting myself':['at the gym','lifting','at work'],
+   'dont want to wake up':['early'],'dont wanna wake up':['early'],
    /* an attempt, a wish or a thought of one: these frames take no tail from
       the phrase they end with (engine/safe.js), so "I tried to kill myself
       at work" and "I keep thinking about killing myself at work" trip. The
@@ -129,6 +149,20 @@ var SAFE_WORDS=[
    'afraid he will hurt me','scared he will hurt me','afraid she will hurt me',
    'scared she will hurt me','afraid they will hurt me','scared they will hurt me'],
   held:{}}];
+/* ONLY WHERE THE LINE STOPS THERE, 25 December. These phrases are also how
+   people talk about school runs, laundry and a morning dose. Each counts when
+   it ends its clause, or when a word below follows it. */
+var SAFE_ENDS=['took all of them','taken all of them','swallowed all of them',
+ 'going to take all of them','gonna take all of them','want to take all of them',
+ 'took all the pills','taken all the pills','took all of the pills','took all my pills','taken all my pills',
+ 'took all of my pills','took the whole bottle','took a whole bottle',
+ 'going to take all the pills','gonna take all the pills','going to take all my pills','gonna take all my pills',
+ 'counted out the pills','counted out my pills','have the pills counted out','got the pills counted out',
+ 'have my pills counted out','got my pills counted out',
+ 'saying goodbye to everyone','said goodbye to everyone'];
+var SAFE_THEN=['of pills','tonight','last night','at once','just now','already','earlier',
+ 'an hour ago','and now','and i','and went to sleep','and went to bed','so','because','please','im',
+ 'i dont','for good','for the last time','forever','to end','to die','to sleep'];
 /* SOMEONE ELSE'S WORDS, quoted. A phrase inside double quotation marks, in a
    sentence where a word below comes before the opening mark, is a line
    somebody else said or a work's own line, and does not trip:

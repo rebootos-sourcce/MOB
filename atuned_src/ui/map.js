@@ -2330,6 +2330,7 @@ function bmNervePaths(G){
 function bmNervePathsAt(ids){
  return (BMG&&BMG.npath||[]).filter(function(q){return ids.some(function(id){return q.ids[id];});});}
 function bmDrawNervePaths(g,vs){
+ if(BM.q)return;
  /* RESTORED 25 December, owner: "The location nodes aren't connected by their wires". The faint lines between places
     draw at rest, with Flow on too. */
  var L=BMG.npath;if(!L||!L.length)return;
@@ -2384,7 +2385,7 @@ function bmDrawNervePaths(g,vs){
    EIGHT PER TIER AT REST, the heaviest, the ruling this page already carries
    for lines ("beyond eight the arcs stop being a structure"). One held is
    drawn whatever its rank, and whether or not its circle is on. */
-var BMHUBR=11, BMHUBP=null;
+var BMHUBR=8, BMHUBP=null;
 function bmHubRefresh(r){
  var out=[], held=bmHeldObj();
  /* SUPER COMPLEXES ARE THE THIRD TIER HERE, 29 November, his words: "Add
@@ -2400,7 +2401,7 @@ function bmHubRefresh(r){
   want.forEach(function(o){
    var pl=[];leaves(o).forEach(function(n){(BMG.byId[n.i]||[]).forEach(function(p){if(pl.indexOf(p)<0)pl.push(p);});});
    if(!pl.length)return;
-   var y0=pl.reduce(function(a,p){return a+p.y;},0)/pl.length, hx=50+((out.length%2)?7:-7), hy=y0;
+   var y0=pl.reduce(function(a,p){return a+p.y;},0)/pl.length, hx=50+((out.length%2)?11:-11), hy=y0;
    /* A HUB IS A FIXED 22 PIXELS AND A UNIT IS NOT. The first cut stepped a
       clashing hub down three units, which at 390 is 13 pixels, so Gordon's
       eight complexes sat half on top of each other down the torso. The step
@@ -2409,37 +2410,136 @@ function bmHubRefresh(r){
    var d=(2*BMHUBR+4)/(BM.pan[0].z0>2?BM.pan[0].z0:6.5), free=function(y){
     return !out.some(function(h){return Math.hypot(h.x-hx,h.y-y)<d;});};
    for(var s=1;s<24&&!free(hy);s++)hy=clamp(y0+Math.ceil(s/2)*d*((s%2)?1:-1),4,92);
-   out.push({k:k,o:o,x:hx,y:hy,pl:pl,at:[{x:hx,y:hy},{x:100-hx,y:hy}]});});});
+   out.push({k:k,o:o,x:hx,y:hy,pl:pl,face:bmFaceOf(o),at:[{x:hx,y:hy},{x:100-hx,y:hy}]});});});
  BM.hubs=out;}
 function bmHubSay(h){var n=leaves(h.o).length;
  return ({cx:'Complex',hy:'Hyper complex',sup:'Super complex'}[h.k])+' at a weight of '+fmtPct('chain',h.o.w)+', built on '+n+(n===1?' address.':' addresses.');}
+/* ---------- one pattern, as rope ----------
+   25 December, owner: "how do I make that also visually interesting like the saboteurs? And right now it's not", and
+   of the page, "it becomes overly busy". The four directors' pick. With a level on, the figure goes quiet and the
+   heaviest of that level is drawn whole, each level made of the one below: a complex is its saboteurs' threads twisted
+   into one braid through its own places, a hyper complex is its complex braids twisted into one rope, a super complex
+   is its hyper ropes. One thread for every saboteur the engine holds under it and never one more. The rest of the
+   level are small marks to press. */
+var BMQK={cx:'cxs',hy:'hys',sup:'sups'};
+/* what the figure is quiet for, or null: a pattern held, else the heaviest of the level that is on */
+function bmQuiet(){
+ if(!BM.r||BM.r.unread)return null;
+ var ho=bmHeldObj(), held=ho&&BMQK[ho.kind], k=held?ho.kind:BM.ov.on.sup?'sup':BM.ov.on.hy?'hy':BM.ov.on.cx?'cx':null;
+ if(!k)return null;
+ var list=BM.r[BMQK[k]]||[], o=held?list.filter(function(x){return x.nm===ho.nm;})[0]:null;
+ if(!o)list.forEach(function(x){if(!o||x.w>o.w)o=x;});
+ if(!o)return null;
+ var ids={};leaves(o).forEach(function(n){ids[n.i]=1;});
+ return {k:k,o:o,ids:ids};}
+/* every thread of a pattern, one per saboteur, each as the turns it makes: [radius px, length of one turn px, phase] */
+var BMROPE={cx:{R:4.5,L:26},hy:{R:8,L:74},sup:{R:12,L:170}}, BMTHREAD={cx:2.8,hy:2.6,sup:2.3};
+function bmThreads(o){
+ if(o.kind==='sab')return [[]];
+ var parts=o.parts||[], n=parts.length, out=[], T=BMROPE[o.kind];
+ parts.forEach(function(q,j){bmThreads(q).forEach(function(t){
+  out.push(n>1?t.concat([[T.R,T.L,j/n*BMTAU]]):t);});});
+ return out;}
+/* the braid's own line on one figure: through the pattern's places, top to bottom, a pair read at its middle, places
+   at one height taken together */
+function bmSpineOf(q,v){
+ var pts=[], all=[], prev=null, one=q.k==='cx';
+ Object.keys(q.ids).map(function(id){
+  var P=(BMG.byId[id]||[]), on=P.filter(function(p){return bmSolidOn(p,v);});
+  return (on.length?on:P).map(function(p){return on.length?bmAt(p,v):[bmPlaceX(p,v),p.y];});})
+ .filter(function(a){return a.length;}).sort(function(a,b){return a[0][1]-b[0][1];}).forEach(function(use){
+  /* a complex is few enough places to run through them, taking the side of a pair nearest the last one, as its cables
+     do. The ropes above it stand on dozens, so each pair is read at its middle */
+  if(one){var pick=use[0];use.forEach(function(a){var r=prev||[50,a[1]];
+    if(Math.hypot(a[0]-r[0],a[1]-r[1])<Math.hypot(pick[0]-r[0],pick[1]-r[1]))pick=a;});
+   all.push(prev=pick);}
+  else{var x=0,y=0;use.forEach(function(a){x+=a[0];y+=a[1];});all.push([x/use.length,y/use.length]);}});
+ var gap=one?1.2:4.5;
+ all.forEach(function(a){var l=pts[pts.length-1];
+  if(l&&a[1]-l.y0<gap&&(!one||Math.abs(a[0]-l.x/l.n)<2)){l.x+=a[0];l.y+=a[1];l.n++;}else pts.push({x:a[0],y:a[1],y0:a[1],n:1});});
+ pts=pts.map(function(p){return [p.x/p.n,p.y/p.n];});
+ if(!pts.length)return [];
+ /* a pattern standing on one spot still has a length to twist along */
+ if(pts.length<2||(pts[pts.length-1][1]-pts[0][1]<7&&pts.length<3)){var m=pts[0];pts=[[m[0],m[1]-4.5],m,[m[0],m[1]+4.5]];}
+ return pts;}
+/* that line, smoothed and cut into even steps: [x, y, length so far], world units */
+function bmSpineSample(P,step){
+ var out=[],L=0,prev=null;
+ for(var i=0;i<P.length-1;i++){var a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)];
+  var n=Math.max(2,Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/step));
+  for(var j=i?1:0;j<=n;j++){var t=j/n,t2=t*t,t3=t2*t,
+    f=function(k){return .5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(3*b[k]-a[k]-3*c[k]+d[k])*t3);},
+    x=f(0),y=f(1); if(prev)L+=Math.hypot(x-prev[0],y-prev[1]); prev=[x,y]; out.push([x,y,L]);}}
+ return out;}
+/* the heaviest place's seat colour, lifted toward white. The Root's own is the alarm red, so it is lifted further */
+function bmRopeC(q){var top=null;leaves(q.o).forEach(function(n){if(!top||n.sq>top.sq)top=n;});
+ var b=top?(FIELD_SEAT[top.b]||top.b):'Heart';
+ return bmMix(bmSeatC(b),[255,255,255],b==='Root'?.55:.32);}
+/* how far along its arrival the pattern is, 0 to 1. Slower the first time it is met, and already there under reduced
+   motion, where the twist is simply shown */
+function bmArrive(q){
+ var key=q.k+':'+q.o.nm, now=performance.now();
+ if(BM.ropeKey!==key){BM.ropeKey=key;BM.ropeT0=now;BM.ropeMs=(BM.met=BM.met||{})[key]?700:1500;BM.met[key]=1;}
+ return bmCalm()?1:clamp((now-BM.ropeT0)/BM.ropeMs,0,1);}
+function bmDrawRope(g,q,v){
+ var z=BM.pa.cam.z, px=1/z, P=bmSpineOf(q,v); if(P.length<2)return;
+ var S=bmSpineSample(P,3*px), len=S[S.length-1][2]||1, T=bmThreads(q.o), col=bmRopeC(q), p=bmArrive(q), ox=bmVX(v);
+ /* the strands come in from wide and take their twist */
+ var u=bmEOut(clamp((p-.15)/.6,0,1)), wide=1+(1-u)*3.2;
+ var lines=T.map(function(t){
+  var turns=t.length?t:[[0,1,0]];
+  return S.map(function(s,i){
+   var a=S[Math.max(0,i-1)], b=S[Math.min(S.length-1,i+1)], dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1,
+     off=0, depth=0, end=Math.min(1,s[2]/(10*px),(len-s[2])/(10*px)), e=.25+.75*Math.max(0,end);
+   turns.forEach(function(k){var ph=BMTAU*s[2]/(k[1]*px)*u+k[2]; off+=k[0]*px*Math.sin(ph); depth+=k[0]*Math.cos(ph);});
+   off*=wide*e;
+   return [s[0]+ox-dy/d*off, s[1]+dx/d*off, depth];});});
+ var w=BMTHREAD[q.k]*(q.o.parts.length<2?1.35:1)*px;
+ g.save();bmTf(g);g.lineCap='round';g.lineJoin='round';g.globalAlpha=clamp(p/.2,0,1);
+ /* the back half of every turn first and the front half over it, so the threads cross over and under */
+ [-1,1].forEach(function(layer){
+  lines.forEach(function(L,i){
+   g.beginPath();var pen=false;
+   for(var j=0;j<L.length-1;j++){var front=(L[j][2]+L[j+1][2])>=0;
+    if(front!==(layer>0)){pen=false;continue;}
+    if(!pen){g.moveTo(L[j][0],L[j][1]);pen=true;} g.lineTo(L[j+1][0],L[j+1][1]);}
+   g.strokeStyle='rgba(6,8,12,.95)';g.lineWidth=w+2.4*px;g.stroke();
+   var tone=bmMix(col,[255,255,255],i%2?.34:0); if(layer<0)tone=bmMix(tone,[20,24,32],.28);
+   g.strokeStyle=bmRgba(tone,1);g.lineWidth=w;g.stroke();});});
+ /* one slow pulse travels a hyper complex, a slower one a super complex */
+ var per=q.k==='hy'?4:q.k==='sup'?6.5:0;
+ if(per&&!bmCalm()&&p>=1){var at=bmFrac(BM.t/per)*len, h=len*.07, sum=T.length;
+  bmStroke(g,S.map(function(s){return [s[0]+ox,s[1],s[2]];}),at-h,at+h,(q.k==='hy'?11:16)*2*px,bmRgba(col,.16*Math.sin(Math.PI*at/len)));}
+ /* the knot, and one beat as it ties */
+ var m=S[Math.floor(S.length/2)], kx=m[0]+ox, ky=m[1], kr=(q.k==='cx'?6:q.k==='hy'?8.5:11)*px;
+ if(p>.75){g.beginPath();g.arc(kx,ky,kr,0,BMTAU);g.fillStyle='rgba(6,8,12,.95)';g.fill();g.strokeStyle=bmRgba(col,1);g.lineWidth=2.2*px;g.stroke();
+  g.beginPath();g.arc(kx,ky,kr*.45,0,BMTAU);g.strokeStyle=bmRgba(col,1);g.lineWidth=1.8*px;g.stroke();
+  var beat=clamp((p-.75)/.25,0,1);
+  if(beat<1){g.beginPath();g.arc(kx,ky,kr+beat*22*px,0,BMTAU);g.strokeStyle=bmRgba(col,.8*(1-beat));g.lineWidth=2*px;g.stroke();}}
+ g.restore();
+ bmMark(q.k,q.o.nm,v,S.map(function(s){return [s[0],s[1]];}));
+ if(BM.marks&&BM.marks[q.k].length){var mk=BM.marks[q.k][BM.marks[q.k].length-1];mk.whole=true;mk.threads=T.length;}
+ /* its name, just past the rope's lower end, so it covers none of it */
+ if(p>.85){g.setTransform(BM.dpr,0,0,BM.dpr,0,0);g.save();
+  g.font='600 12.5px Onest,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  var Pn=BM.pa, tw=g.measureText(q.o.nm).width+22, end=S[S.length-1], sk=bmW2S(end[0]+ox,end[1]),
+    nx=clamp(sk[0],Pn.x0+tw/2+4,Pn.x0+Pn.w-tw/2-4), ny=clamp(sk[1]+34,20,BM.H-16);
+  g.globalAlpha=clamp((p-.85)/.15,0,1);bmPill(g,nx-tw/2,ny,tw);g.fillStyle='rgba(6,8,12,.92)';g.fill();
+  g.strokeStyle=bmRgba(col,.8);g.lineWidth=1;g.stroke();g.fillStyle='#fff';g.fillText(q.o.nm,nx,ny+.5);g.restore();}}
+/* the level on the figure: the small marks of the rest, then the one drawn whole */
 function bmDrawHubs(g,vs){
- if(!BM.hubs||!BM.hubs.length)return;
+ var Q=BM.q; if(!Q)return;
  if(!BMHUBP)BMHUBP={cx:new Path2D(CHAINGLYPH.cx),hy:new Path2D(CHAINGLYPH.hy),sup:new Path2D(CHAINGLYPH.sup)};
- var C=BM.conn||{}, ho=bmHeldObj(), px=1/BM.pa.cam.z;
- vs.forEach(function(v){BM.hubs.forEach(function(h){
-  var held=!!(ho&&ho.kind===h.k&&ho.nm===h.o.nm), hov=(BM.hoverHub===h), lit=held||hov;
-  /* a held pattern of any tier puts every other hub back, as it does lines */
-  /* each tier in the seat the Field's own ring for it is coloured by
-     (fbValues, ui/fieldbar.js), so a super complex is Root here as there */
-  var a=(C.on&&!held)?.22:1, col=bmSeatC({cx:'Solar',hy:'Sacral',sup:'Root'}[h.k]), side=h.x<50?1:-1;
-  var hx=h.at[v].x+bmVX(v), hy=h.at[v].y;
-  bmTf(g);g.lineCap='round';
-  h.pl.forEach(function(p){var ghost=!bmSolidOn(p,v), at=bmAt(p,v), x=at[0]+bmVX(v), y=at[1];
-   if(ghost&&BM.bar)return;
-   var dx=x-hx,dy=y-hy,len=Math.hypot(dx,dy)||1,bow=Math.min(6,len*.25)*side;
-   g.beginPath();g.moveTo(hx,hy);g.quadraticCurveTo((hx+x)/2-dy/len*bow,(hy+y)/2+dx/len*bow,x,y);
-   if(ghost)g.setLineDash([3*px,3.5*px]);
-   g.strokeStyle=bmRgba(col,(ghost?.22:(lit?.85:.4))*a);g.lineWidth=(lit?1.8:1.1)*px;g.stroke();g.setLineDash([]);});
-  /* the mark, a fixed size on the screen at any zoom, glass under a ring,
-     the house rule for a mark: ring, not fill */
-  var s=bmW2S(hx,hy);g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
-  g.beginPath();g.arc(s[0],s[1],BMHUBR,0,BMTAU);g.fillStyle=bmRgba([22,24,32],.62+.26*a);g.fill();
-  g.strokeStyle=bmRgba(col,(lit?1:.8)*a);g.lineWidth=held?2.2:1.5;g.stroke();
-  if(held){g.beginPath();g.arc(s[0],s[1],BMHUBR+4,0,BMTAU);g.strokeStyle=bmRgba(col,.5);g.lineWidth=1;g.stroke();}
-  var gs=15/24;g.save();g.translate(s[0]-7.5,s[1]-7.5);g.scale(gs,gs);
-  g.strokeStyle=bmRgba(BMC.ink,.95*Math.max(a,.4));g.lineWidth=1.5/gs;g.lineJoin='round';g.lineCap='round';
-  g.stroke(BMHUBP[h.k]);g.restore();bmMark(h.k,h.o.nm,v,[[hx-bmVX(v),hy]]);});});
+ var col=[200,208,220], twin=bmTwin();
+ vs.forEach(function(v){(BM.hubs||[]).forEach(function(h){
+  if(h.k!==Q.k||h.o.nm===Q.o.nm||(twin&&h.face!==v))return;
+  var s=bmW2S(h.at[v].x+bmVX(v),h.at[v].y), hov=BM.hoverHub===h;g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
+  g.beginPath();g.arc(s[0],s[1],BMHUBR,0,BMTAU);g.fillStyle='rgba(14,16,22,.9)';g.fill();
+  g.strokeStyle=bmRgba(col,hov?1:.55);g.lineWidth=hov?1.8:1.2;g.stroke();
+  var gs=11/24;g.save();g.translate(s[0]-5.5,s[1]-5.5);g.scale(gs,gs);
+  g.strokeStyle=bmRgba(BMC.ink,hov?1:.75);g.lineWidth=1.4/gs;g.lineJoin='round';g.lineCap='round';
+  g.stroke(BMHUBP[h.k]);g.restore();bmMark(h.k,h.o.nm,v,[[h.at[v].x,h.at[v].y]]);});
+  if(!twin||v===bmFaceOf(Q.o))bmDrawRope(g,Q,v);});
  bmTf(g);}
 
 /* ---------- flow, as a cluster: how open each seat is ----------
@@ -2736,9 +2836,14 @@ function bmDraw(dt){
  /* Nodes and Charge are one key now: the charge's heat is the Nodes key while Flow is off, because Flow's glow is
     brightest where a point is open and the heat where it is full, and two glows would say opposite things */
  if(BM.bar)BM.ov.on.heat=(BM.ov.on.addr&&!BM.ov.on.flow)?1:0;
- var dl=BMBASE,G=BMG;bmStill(dl);
+ /* a level on, or one of its patterns held: the figure goes quiet round it. The layers are put down for the frame only,
+    so putting the level down brings every one back */
+ var Q=BM.q=bmQuiet(), kept=null, dl=BMBASE, G=BMG;
+ if(Q){kept={};['flow','nadi','mer','npath','heat'].forEach(function(k){kept[k]=BM.ov.on[k];BM.ov.on[k]=0;});
+  dl=Object.assign({},BMBASE,{nerve:0,sab:0});}
+ bmStill(dl);
  /* read once a frame: the lines, the hubs and the addresses all ask it */
- BM.conn=bmConnNow();
+ BM.conn=Q?{on:true,sab:{},ids:Q.ids}:bmConnNow();
  BM.marks={sab:[],cx:[],hy:[],sup:[],masks:[],flow:[],npath:[]};
  var g=BM.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,BM.cv.width,BM.cv.height);g.drawImage(BM.still,0,0);
  var np=bmPanN(), twin=bmTwin();
@@ -2788,18 +2893,20 @@ function bmDraw(dt){
      drawn at full strength over the glow; with Flow on they still carry no stress rings */
   /* RESTORED 25 December: the places stay at full strength whatever layer is on */
   bmDrawAddr(g,vs,BM.bar&&BM.ov.on.flow?Object.assign({},dl,{sab:0}):dl,dt);
-  /* the hubs next, so a complex's mark is never under the lines it joins */
+  /* the seven seats over the lines, so no line crosses a mark (one figure; side by side they are in the bar); with a
+     level on they step right back and the rope is drawn over them */
+  g.globalAlpha=Q?.15:1;bmDrawSeats(g);g.globalAlpha=1;
   g.globalAlpha=bmRest();bmDrawHubs(g,vs);g.globalAlpha=1;
-  /* and the seven seats over all of it, so no line crosses a mark (one figure; side by side they are in the bar) */
-  bmDrawSeats(g);
   /* the masks over the seats: a patch sits on the spine where a seat's disc is, and a person who turns Masks on is asking to
      see its stories (under the discs three of the five patches drew nothing at all, measured 22 December) */
   bmDrawMasks(g,vs,dt);
   if(!bmOne()&&P.cam.z<P.z0*1.3)bmLabels(g,vs);
   /* CHANGED 24 December, owner ruling, his words: "Saboteur animation should be on top of everything". The lines and
      their pulses are the last thing painted on a figure, at full alpha, over the nodes, hubs, seats, masks and names */
-  g.globalAlpha=1;bmDrawSabs(g,vs,dl,dt);
-  g.restore();}}
+  g.globalAlpha=1;if(!Q||BM.ov.on.sab)bmDrawSabs(g,vs,dl,dt);
+  g.restore();}
+ if(kept){Object.keys(kept).forEach(function(k){BM.ov.on[k]=kept[k];});if(bmArrive(Q)<1)BM.dirty=true;}
+ else BM.ropeKey=null;}
 /* both cameras, as one string, for a cache that depends on both */
 function bmCamKey(){var o=[];for(var i=0,n=bmPanN();i<n;i++){var c=BM.pan[i].cam;o.push(c.x.toFixed(3),c.y.toFixed(3),c.z.toFixed(3),BM.pan[i].x0,BM.pan[i].w);}return o.join(',');}
 function bmStroke(g,P,from,to,width,style){ /* P: [x,y,L] samples, drawn between lengths from and to */
@@ -2899,7 +3006,7 @@ function bmLimbAt(q,v){
   s=[n[0]+dx/d*min,n[1]+dy/d*min];});
  return s;}
 function bmDrawLimbs(g,vs,dl){
- if(!BM.ov.on.addr)return;
+ if(!BM.ov.on.addr||BM.q)return;
  var r=bmLimbR(), A=dl.addr*((BM.conn&&BM.conn.on)||BM.focA?.4:1);
  limbPoints().forEach(function(q){var v=q.face==='back'?1:0;
   if(vs.indexOf(v)<0)return;
@@ -2954,7 +3061,7 @@ function bmDrawAddr(g,vs,dl,dt){
    var A=(ghost?.45:1)*dl.addr*(ln||!BM.ov.on.sab||!BM.sabs.length?1:.6), held=ch>=0.3;
    /* a held pattern's own addresses at full, and every other one back, so
       what it stands on is read off the figure and not hunted for */
-   if(C.on)A=mine?(ghost?.45:1):A*.3;
+   if(C.on)A=mine?(ghost?.45:1):BM.q?.2*dl.addr:A*.3;
    if(BM.focA&&!p.ids.some(function(id){return BY[id].b===K2B[BM.focK];}))A*=bmRest();
    var r=bmNodeR(p)*(1+0.18*p.kick)*(BM.amode==='A1'?.6:1), viv=bmVivid(col), sm=p.sm&&BMLAY.on;
    /* A3, the patch. 4 cm, a placeholder until sizes are sourced */
@@ -3022,6 +3129,8 @@ function bmLabels(g,vs){
   g.fillStyle=lit?'#FFFFFF':bmTwin()?'rgba(255,255,255,.45)':'rgba(255,255,255,.62)';
   if('letterSpacing' in g)g.letterSpacing=(.04*13*tk).toFixed(2)+'px';
   var lx=bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0], ly=Math.round(BM.H*.0497)+(BM.inT||0);
+  /* the word and its line stand clear of the head, 25 December: the line crossed the top of it */
+  var hd=Math.floor(bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),BMG.bbox[1])[1])-22;if(hd<ly&&hd>=12)ly=hd;
   g.fillText(v?'Back':'Front',lx,ly);
   if(lit){var lw=g.measureText(v?'Back':'Front').width+4;g.fillStyle=bmRgba(BMC.acc,1);g.fillRect(lx-lw/2,ly+11,lw,3);}
   if('letterSpacing' in g)g.letterSpacing='0px';});}
@@ -3120,7 +3229,7 @@ function bmPick(sx,sy){var G=BMG,pi=bmPanAt(sx),w=bmS2W(sx,sy,pi),v=null;
   if(d<Math.max(10,bmNodeR(p)+4)&&d<bd){bd=d;place=p;}});
  /* a hub is a target of its own, a press the width of its circle */
  var hub=null,hd=BMHUBR+3;
- (BM.hubs||[]).forEach(function(h){var q=h.at[v];if(!q)return;
+ (BM.hubs||[]).forEach(function(h){var q=h.at[v];if(!q||(bmTwin()&&h.face!==v))return;
   var s=bmW2S(q.x+bmVX(v),q.y),d=Math.hypot(s[0]-sx,s[1]-sy);if(d<hd){hd=d;hub=h;}});
  var sab=null,sd=8;
  BM.sabs.forEach(function(s){if(!BM.ov.on.sab&&!(C.on&&C.sab[s.nm]))return;
@@ -4017,6 +4126,9 @@ function bmOvBuild(bar){
    the Field's fbUnpin: it would stay lit under a switch that says it is off. */
 function bmOvToggle(k){
  BM.ov.on[k]=!BM.ov.on[k];
+ /* one level of rope at a time: putting one on puts the other two down, and a pattern held at another level */
+ if(BM.ov.on[k]&&BMQK[k]){Object.keys(BMQK).forEach(function(j){if(j!==k)BM.ov.on[j]=0;});
+  var hk=bmHeldObj(); if(hk&&hk.kind!==k&&BMQK[hk.kind])rdClose();}
  if(!BM.ov.on[k]){var ho=bmHeldObj();
   if((ho&&ho.kind===k)||(k==='masks'&&bmHoldMask())){rdClose();return;}}
  if(BM.r){bmSabRefresh(BM.r);bmHubRefresh(BM.r);bmMaskHits(BM.r);}

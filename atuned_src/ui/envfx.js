@@ -198,7 +198,7 @@ var IMPBG={key:''};
 function impRoomPaint(r){
  if(typeof EnvFX==='undefined')return;
  var st=document.getElementById('impsl'); if(!st)return;
- var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&S.tab===TAB.IMPRINTS;
+ var on=typeof mjOn==='function'&&mjOn();
  if(!on){IMPBG.key='';st.style.removeProperty('--impenv');return;}
  var w=st.clientWidth, h=st.clientHeight; if(!w||!h)return;
  try{

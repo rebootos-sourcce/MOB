@@ -738,7 +738,10 @@ function sumFull(r){
     the masks. The conversation sits above the Reading and not below it,
     because under a long Reading an answer would land off screen from the
     button that asked for it. */
+ /* THE THREE PARTS, under the name, 25 December: why the score is not 100.
+    Nothing draws for a reading that is not complete. */
  return sumWho(r,B,true)
+  +formulaBarHtml(formulaRead(r))
   +'<section id="sumtalk" class="sum-talkp" aria-live="polite">'+(typeof sumTalkPanel==='function'?sumTalkPanel():'')+'</section>'
   +'<section class="sg-card sg-story" data-grp="story"><div class="s-readbox sg-flat">'+sumStory(r)+'</div></section>';}
  /* WHERE EACH STRUCK PART WENT, 27 November. The celestial placements, every
