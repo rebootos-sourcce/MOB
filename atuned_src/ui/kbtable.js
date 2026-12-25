@@ -443,9 +443,9 @@ function kbtCss(){
  '.kbx.nofilm .kbx-card{display:flex;flex-direction:column}',
  '.kbx.nofilm .kbx-card>.kbx-p,.kbx.nofilm .kbx-card>.kbx-fp{flex:none}',
  '.kbx-card>.kbx-nx{position:static;flex:none;align-self:flex-end;margin:auto 24px 24px}',
- /* the picture is drawn 664 by 248 on its own dark ground: on the wide card the ground runs across and
-    the drawing keeps its height, so the three terms still open above the fold */
- '@container (min-width:900px){.kbx.nofilm .kbx-hero{aspect-ratio:auto;height:248px}.kbx-card>.kbx-nx{margin-right:48px}}',
+ /* the picture is drawn 664 by 124 on its own dark ground (half as tall since 25 December): on the wide
+    card the ground runs across and the drawing keeps its height */
+ '@container (min-width:900px){.kbx.nofilm .kbx-hero{aspect-ratio:auto;height:124px}.kbx-card>.kbx-nx{margin-right:48px}}',
  /* the closing line stops at its measure, so on the wide card Next stands beside it and the page still fits */
  '@container (min-width:1060px){.kbx-card>.kbx-fp+.kbx-nx{margin-top:-52px;position:relative}}',
  /* the right plate: the Insight plate, the Field's own values */

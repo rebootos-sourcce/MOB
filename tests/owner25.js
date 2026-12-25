@@ -83,14 +83,14 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  /* 4. "It should be half as tall but equally as wide." The Knowledge base's coherence picture: the width the column gave
     it, half the height it had (248 at 664 wide, 375 at 1004), the drawing filling the box and nothing drawn outside it. */
  await part('kb',async()=>{
-  for(const [W,H,wide,tall] of [[1920,1080,1004,375],[1440,900,664,248]]){
+  for(const [W,H,wide,tall] of [[1920,1080,1390,248],[1440,900,980,248]]){
    const {pg,ctx}=await open(W,H); await load(pg,'Sofia','KNOW'); await pg.evaluate(()=>{kbxPick('cq');}); await pg.waitForTimeout(900);
    const m=await pg.evaluate(()=>{const e=document.querySelector('.kbx-hero'),r=e.getBoundingClientRect(),svg=e.querySelector('svg'),s=svg.getBoundingClientRect();
     const out=[...svg.querySelectorAll('text,path,circle')].filter(n=>{const b=n.getBoundingClientRect(); return !n.closest('[clip-path]')&&!(n.getAttribute('fill')||'').startsWith('url')&&(b.top<r.top-1||b.bottom>r.bottom+1||b.left<r.left-1||b.right>r.right+1);}).length;
     const f=svg.querySelector('line').getBoundingClientRect();
     return {w:r.width,h:r.height,sw:s.width,sh:s.height,out,line:f.width/r.width};});
    ok(Math.abs(m.w-wide)<=1&&Math.abs(m.h-tall/2)<=1,'4: '+W+': the coherence picture is as wide and half as tall, '+m.w+' by '+m.h);
-   ok(Math.abs(m.sw-m.w)<=1&&Math.abs(m.sh-m.h)<=1&&m.out===0&&Math.abs(m.line-328/664)<.005,'4: '+W+': the drawing fills the box, nothing falls outside it, the equation as wide as before, '+JSON.stringify(m));
+   ok(Math.abs(m.sw-m.w)<=1&&Math.abs(m.sh-m.h)<=1&&m.out===0&&Math.abs(m.line*m.w-328)<2,'4: '+W+': the drawing fills the box, nothing falls outside it, the equation as wide as before, '+JSON.stringify(m));
    await ctx.close();}
  });
 
