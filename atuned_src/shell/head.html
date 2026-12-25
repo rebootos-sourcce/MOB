@@ -13629,20 +13629,8 @@ html body.tab-intake .avr-f{fill:none;stroke:var(--c);stroke-width:2.2}
 html body.tab-intake .avr-gi{position:relative;display:flex;align-items:center;justify-content:center;width:16px;height:16px}
 html body.tab-intake .avr-gi svg{width:100%;height:100%;stroke-width:1.7}
 html body.tab-intake .avr-bd{padding-left:44px}
-@media (min-width:901px){
-html body.tab-intake #lpanel{display:flex!important;flex-direction:column}
-html body.tab-intake #lpanel.panel.sc::after{display:none}
-html body.tab-intake #lpanel>.lsec.av-rail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0!important;padding:0!important;border:0!important}
-html body.tab-intake #lpanel>.lsec.av-rail>.lsec-bd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0!important}
-html body.tab-intake #avrail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-html body.tab-intake .avr-tiles{flex:none;gap:calc(8px*var(--tk,1));padding:0 0 calc(12px*var(--tk,1))}
-html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
-html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
-html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid rgba(27,23,20,.10)}
-html body.tab-intake #avrail[data-avmode="purpose"] .avr-lays,html body.tab-intake #avrail[data-avmode="purpose"] .avr-seats,
-html body.tab-intake #avrail[data-avmode="iq"] .avr-lays,html body.tab-intake #avrail[data-avmode="iq"] .avr-seats,
-html body.tab-intake #avrail[data-avmode="purpose"] :is(.avr-grp,.avr-brs),html body.tab-intake #avrail[data-avmode="iq"] :is(.avr-grp,.avr-brs){display:none!important}
-/* THE RAIL GROUPS, R14 item 7: Sub-Avatars, then Becoming and Releasing, between the layers and the seats */
+/* THE RAIL GROUPS, R14 item 7: Sub-Avatars, then Becoming and Releasing, between the layers and the seats. At every width, 25 December: it was desktop only and
+   a phone drew the browser's own grey buttons. */
 html body.tab-intake .avr-grp{flex:none;border-top:1px solid #C3D0D8;padding:calc(8px*var(--tk,1)) 0}
 html body.tab-intake .avr-gh{font:600 calc(12px*var(--tk,1))/calc(16px*var(--tk,1)) var(--sans,inherit);color:#57504A;margin:0 0 calc(6px*var(--tk,1))}
 html body.tab-intake .avr-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(8px*var(--tk,1))}
@@ -13657,6 +13645,28 @@ html body.tab-intake .avr-sub:focus-visible,html body.tab-intake .avr-md:focus-v
 html body.tab-intake .avr-chip{font:600 calc(12px*var(--tk,1))/calc(16px*var(--tk,1)) var(--sans,inherit);font-variant-numeric:tabular-nums;min-width:calc(22px*var(--tk,1));padding:0 6px;border-radius:999px;text-align:center;background:#E8EEF2;color:#1B1714}
 html body.tab-intake .avr-g.avr-lit>.avr-r{background:#DFE8ED}
 html body.tab-intake .avr-g.avr-dim{opacity:.38}
+/* THE AVATAR'S SUMMARY ON A PHONE, 25 December, from the first session walk: the reading's paragraphs
+   stood side by side in four thin cut columns, under a 36 pixel strip of stage with nothing in it.
+   The reading is one column at its own height and the page scrolls. */
+@media (max-width:900px){
+/* shut and not display:none: the next step card finds its place by the stage */
+html body.tab-intake.avpn-sum .mid>.stage{height:0;min-height:0;border:0;overflow:hidden;visibility:hidden;margin-bottom:-10px}
+html body.tab-intake #rpanel :is(#insdisp,#insight){height:auto;max-height:none}
+html body.tab-intake #rpanel #insight .avs-rd{display:flex;flex-direction:column;gap:12px;flex:none;height:auto;max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
+}
+@media (min-width:901px){
+html body.tab-intake #lpanel{display:flex!important;flex-direction:column}
+html body.tab-intake #lpanel.panel.sc::after{display:none}
+html body.tab-intake #lpanel>.lsec.av-rail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0!important;padding:0!important;border:0!important}
+html body.tab-intake #lpanel>.lsec.av-rail>.lsec-bd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0!important}
+html body.tab-intake #avrail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+html body.tab-intake .avr-tiles{flex:none;gap:calc(8px*var(--tk,1));padding:0 0 calc(12px*var(--tk,1))}
+html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
+html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
+html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid rgba(27,23,20,.10)}
+html body.tab-intake #avrail[data-avmode="purpose"] .avr-lays,html body.tab-intake #avrail[data-avmode="purpose"] .avr-seats,
+html body.tab-intake #avrail[data-avmode="iq"] .avr-lays,html body.tab-intake #avrail[data-avmode="iq"] .avr-seats,
+html body.tab-intake #avrail[data-avmode="purpose"] :is(.avr-grp,.avr-brs),html body.tab-intake #avrail[data-avmode="iq"] :is(.avr-grp,.avr-brs){display:none!important}
 /* 22 December, owner ruling: Avatar modes. The Boundary fields live in the left rail under the three tiles and scroll there. */
 html body.tab-intake .avr-bnd{flex:1 1 auto;min-height:0;overflow-y:auto;border-top:1px solid rgba(27,23,20,.10);padding:12px 2px 12px 0}
 .avr-bnd .avp-col{gap:12px}

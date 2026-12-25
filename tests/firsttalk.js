@@ -22,8 +22,8 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
   guardBrowser(browser);
   const errs = [];
   const boot = async p => { await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 90000 }); await p.waitForTimeout(500); };
-  const open = async () => { const cx = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await cx.newPage(); p.setDefaultTimeout(90000);
-    p.on('pageerror', e => errs.push(String(e.message).slice(0, 200))); await p.goto(FILE); await boot(p); await p.click('#stkey'); return p; };
+  const open = async q => { const cx = await browser.newContext({ viewport: { width: 390, height: 844 } }), p = await cx.newPage(); p.setDefaultTimeout(90000);
+    p.on('pageerror', e => errs.push(String(e.message).slice(0, 200))); await p.goto(FILE + (q || '')); await boot(p); await p.click('#stkey'); return p; };
   const type = async (p, t) => { await p.fill('#hubline', t); await p.press('#hubline', 'Enter'); await p.waitForTimeout(1200); };
   const see = p => p.evaluate(() => ({ talk: (document.getElementById('cqread') || {}).innerText || '', draft: CURP.story.draft || '', kept: CURP.story.entries.map(e => e.text), armed: HUB.armed && HUB.armed.kind }));
 
@@ -68,6 +68,16 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
     ok(c.length > 20 && !fits.length, vp.width + ': no square with room for its name shows a dash alone: ' + JSON.stringify(fits));
     if (process.env.SHOT) { await p.evaluate(() => document.querySelector('[data-lens-panel="axis"]').scrollIntoView()); await p.screenshot({ path: process.env.SHOT + '-ana' + vp.width + '.png' }); }
   }
+  /* THE AVATAR ON A PHONE: its reading is one column, whole; the rail's buttons are dressed; the next step is still there */
+  await p.context().close(); /* turn=1: a driven browser draws no next step card without it */
+  p = await open('?dev=1&turn=1'); await p.setViewportSize({ width: 390, height: 844 });
+  await type(p, 'My boss shouted at me in front of everyone today. I was furious and ashamed and I said nothing.'); await type(p, 'save this story'); await type(p, 'yes'); await p.waitForSelector('#fst', { timeout: 30000 }).catch(() => {}); await p.evaluate(() => { setTab(TAB.INTAKE); }); await p.waitForTimeout(1500);
+  const sub = await p.evaluate(() => { const e = [...document.querySelectorAll('.avr-sub,.avr-md')].map(x => [x.offsetHeight, getComputedStyle(x).borderTopStyle, getComputedStyle(x).borderTopLeftRadius]); return e; });
+  ok(sub.length === 5 && sub.every(x => x[0] >= 44 && x[2] === '12px'), 'the five rail buttons are dressed and a finger tall on a phone: ' + JSON.stringify(sub));
+  await p.locator('button:visible', { hasText: /^\s*Summary\s*$/ }).last().click(); await p.waitForTimeout(1200);
+  const rd = await p.evaluate(() => { const e = document.querySelector('#insight .avs-rd'), k = [...e.children].map(x => x.getBoundingClientRect()).filter(r => r.height); return { n: k.length, cut: e.scrollHeight - e.clientHeight, col: k.every((r, i) => !i || r.top >= k[i - 1].bottom - 1), w: Math.round(Math.min(...k.map(r => r.left))), stage: document.querySelector('.mid>.stage').offsetHeight, card: !!document.querySelector('#fst') && document.querySelector('#fst').offsetHeight > 100 }; });
+  ok(rd.n >= 3 && rd.cut <= 1 && rd.col && rd.stage === 0 && rd.card, 'the reading is one column, nothing cut, no empty strip over it, the next step above it: ' + JSON.stringify(rd));
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-avsum.png' });
   await p.context().close();
 
   /* THE RELOAD */
