@@ -5548,6 +5548,9 @@ function relRender(){
  if((b=document.getElementById('relbegin')))b.onclick=relStart;
  if((b=document.getElementById('relqrgo')))b.onclick=function(){
   var r=RUN.qrReady; if(!r||r.going||typeof qrGo!=='function')return;
+  /* a release CQ set up on the open talk is begun as its spoken yes begins
+     it, so the story is kept either way (hubBeginPress, ui/hub.js) */
+  if(typeof hubBeginPress==='function'&&hubBeginPress())return;
   if(typeof sfx==='function')sfx('begin',true);
   qrGo(r.text,r.ids,r.limit,r.total,r.marks);};
  /* RERUN THESE, the empty card's first press: the rerun plan for what is
