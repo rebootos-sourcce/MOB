@@ -1496,8 +1496,9 @@ var BMPROP=[];
    plexus that lie against the spine. Both is the top of the shoulder. */
 /* 84, the greater occipital nerve, joined the back on 24 December: it is a
    scalp nerve at the back of the head, and the 3rd Eye's "inside the skull"
-   rule was drawing it on the face. So BMBACK is asked before that rule. */
-var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,84], BMBOTH=[69,73];
+   rule was drawing it on the face. So BMBACK is asked before that rule.
+   CHANGED 25 December: 82, the visual cortex, joined it, the back of the brain. */
+var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,82,84], BMBOTH=[69,73];
 function bmView(id){var n=BY[id];
  if(BMBACK.indexOf(id)>=0)return 'back';
  if(n.b==='Crown'||n.b==='3rd Eye')return 'head';
