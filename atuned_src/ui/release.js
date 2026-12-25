@@ -208,8 +208,11 @@ function relChosenHtml(){
  return shown.join(dot);}
 function relHelloName(){
  var n=(typeof CURP!=='undefined'&&CURP&&CURP.name)?String(CURP.name).trim():'';
- /* a record with no name of its own reads You, which is no one's name */
- if(!n||n==='You')return '';
+ /* a name this product gave the record is no one's name (ownName,
+    engine/schema.js): a person from the quiz was greeted "Hello, Web." The
+    first name they typed there is on the record and is used instead */
+ n=ownName(n)||String((CURP&&CURP.who&&CURP.who.first)||'').trim();
+ if(!n)return '';
  return typeof capName==='function'?capName(n):n;}
 /* the dial the time sits alone inside: sixty ticks, a ring, an arc of what is
    done. size is the drawn width in pixels */
@@ -3557,6 +3560,8 @@ function relPopCss(){return [
  '.rel-sd svg circle{stroke-width:1.4}',
  '.rel-sd svg circle:first-child{stroke:rgba(27,23,20,.14)}',
  '.rel-sd{color:var(--ink)}',
+ /* no rule across the rest: it ran through its own sentence */
+ '.rel-card.rel-resting #relft::before,.rel-card #relft:empty::before{display:none}',
  /* THE REST BREATHES, 25 December: five seconds out and five back. The light
     written for it (.rel-far) was hidden with the old card's ground, and what
     was left was a clock to watch. One ring over the dial, moved and never
@@ -5397,7 +5402,8 @@ function relResults(){
  out+='<section class="rel-rs rel-rs-d"><h3 class="rel-rs-h">'+unp('every','Every address','rel')+'</h3>'
   +relHeaviest()+relHitRows(RUN.hits)
   +'<div class="rel-sub">'+RUN.log.length+(RUN.log.length===1?' address, ':' addresses, ')
-   +t.put+(t.put===1?' reframe line, ':' reframe lines, ')+cl+' read low, '+RUN.freed+' weight freed</div><div class="rel-log">';
+   +t.put+(t.put===1?' reframe line, ':' reframe lines, ')+cl+' read low, '+RUN.freed+' weight freed</div>'
+   +(RUN.charged&&RUN.charged.id===RUN.id?'<div class="rel-sub rel-chg">'+RUN.charged.n+' new '+(RUN.charged.n===1?'line':'lines')+' charged to your allowance.</div>':'')+'<div class="rel-log">';
  RUN.log.forEach(function(x,i){
   /* THE RETURN, ON THE SAME MARK, 5 December, the last of the three places
      the team's pick carries one imprint across the release (stRelPanel says
