@@ -1,5 +1,6 @@
 {
   "about": [
+    "Added 25 December: faultnote 38, a new gate, tests/faultnote.js, headless: the fault note is off, and switched on it is seven fixed fields with no message and no stack, only for our own code on our own site, three at most an opening, and the Privacy page says off while the switch is off. Red with the message put back in. Read off a green run.",
     "Raised 25 December: kbrail 209 to 215, the knowledge base rail at 1920 (built 21 December): rows, disc, mark, name, head, formula card and chain at 1.25 times, and no family open makes the rail scroll. Proved red on the build of ed8962409 (210 passed, 5 failed). Read off a green local run: 215 passed, 0 failed.",
     "Added 25 December: embodyskin 72, for tests/embodyskin.js (the Embody re-skin built 21 December, shipped 25 December: Summary, Intake, Analytics and Achievements on Sofia at 1920 and 1440, no beige, the dark #21272A stage, the Insight plate is the Field's box headed Insight, SeaQ once on each page, no Hz pill (the live rail rule) and no whole-person reading laid on it, no rail scrolls, the Summary rail headed Energetics, no console error). Proved red on the build of ed8962409: 56 passed, 16 failed. Read off a green local run: 72 passed, 0 failed.",
     "Raised 25 December: guide 90 to 311, avr14 137 to 185, intakequiz 8 to 24 and design 152 to 166 (two looks are read where one was), each passing more than the drift rule allows. Read off side run 51778631550, 0 failed in each.",
@@ -470,6 +471,7 @@
     "claims": 107,
     "discordfeedback": 79,
     "revisit": 33,
+    "faultnote": 38,
     "hosts": 17,
     "voice": 28,
     "landing": 35,
