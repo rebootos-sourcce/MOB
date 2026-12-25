@@ -5509,10 +5509,12 @@ function srcModelLand(ticket,mt,r){
   var gc=srcGuideCtx(ticket.user,fctx.prev,ticket.guide), gh=null;
   /* only the sentence that broke a rule goes (srcReplyCut, engine/qcheck.js) */
   if(kept&&!stSafe()){
+   /* a turn that corrects or complains, or asks to go deeper, is answered as a whole or not at all */
+   var lr=lucRead(ticket.user.t,fctx.prev), one=!!(lr.act||lr.deep);
    var rc=srcReplyCut(kept,function(t){
-    var h=cqgHold(t,ticket.user.t,gc), v; if(h)return {why:'cqgHold, '+h.why,whole:['hush','judged','many'].indexOf(h.id)>=0,h:h};
-    if(!srcLineOk(t,fctx)){v=srcVetLine(t,fctx); return {why:'srcVetLine, '+(v.fails||[]).map(function(f){return 'rule '+f.n+' ('+f.rule+'): '+f.why;}).join('; ')};}
-    return !ticket.briefText||srcBriefGround(t,ticket.briefText,fctx.text)?'':{why:'srcBriefGround: a number or a day that is in neither his words nor the notes'};});
+    var h=cqgHold(t,ticket.user.t,gc), v; if(h)return {why:'cqgHold, '+h.why,whole:one||['hush','judged','many'].indexOf(h.id)>=0};
+    if(!srcLineOk(t,fctx)){v=srcVetLine(t,fctx); return {whole:one,why:'srcVetLine, '+(v.fails||[]).map(function(f){return 'rule '+f.n+' ('+f.rule+'): '+f.why;}).join('; ')};}
+    return !ticket.briefText||srcBriefGround(t,ticket.briefText,fctx.text)?'':{whole:one,why:'srcBriefGround: a number or a day that is in neither his words nor the notes'};});
    if(!rc.line){held=rc.why; gh=cqgHold(kept,ticket.user.t,gc);}
    else{cuts=cuts.concat(rc.cuts); kept=rc.line;}}
   if(kept&&!held&&!stSafe()){
