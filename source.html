@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5962 83f557c83 2026-12-25 05:44"><head><meta charset="utf-8">
+<html lang="en" data-build="v1383 05f0c36c0 2026-12-25 06:15"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -16861,6 +16861,13 @@ var ANAT=[
  {s:'Glossopharyngeal nerve, below the angle of the jaw at C2', ids:[70], v:[[2,-2.4],[2,2.4]]},
  {s:'Pharyngeal branch of the vagus, at the pharyngeal plexus, C2 to C3', ids:[68], v:[[2.5,-1.2],[2.5,1.2]]},
  {s:'Cervical sympathetic ganglia, the chain beside C2 to C7', ids:[72], v:[[4.5,-1.9],[4.5,1.9]]},
+ /* 64 moved off its chart point, 25 December, his ruling that the places be
+    chart grade: the chart mark stood low in the neck by the midline. Rohen 7e
+    p.183 (items 17 and 26) draws the cervical plexus beside the third and
+    fourth cervical spinal nerves, and p.184 (item 21) under the
+    sternocleidomastoid at that height. C3; the offset is the one 70 carries,
+    just outside the sympathetic chain. */
+ {s:'Cervical plexus, beside the third cervical vertebra', ids:[64], v:[[3,-2.4],[3,2.4]]},
  /* 73, the accessory nerve's spinal root, 11 December, tier 2. Rohen 7e p.31
     gives the root's way into the skull as the foramen magnum, on the midline,
     and p.67 (item 16) and p.71 (item 19) draw it rising beside the upper
@@ -16915,6 +16922,18 @@ var ANAT=[
     promontory (17). From T12 to L1 down to the promontory, L5 to S1, so
     19.5 to 24.5, and 22, L3, is the middle. */
  {s:'Lumbar sympathetic trunks, down the lumbar vertebral bodies, at L3', ids:[15], v:[[22,-1.5],[22,1.5]]},
+ /* 59 and 39 moved off their chart points, 25 December, the same ruling.
+    59 shared 50's mark beside the midline. The thoracic chain runs beside the
+    whole chest (p.279 item 24, p.280 items 2 and 3) and p.334's schematic
+    forms the greater splanchnic nerve from about its fifth to ninth ganglia,
+    counted on the drawing, so the one place for it is their middle, T7, at
+    the distance 72's chain already carries.
+    39 shared the kidney's mark. The aorticorenal ganglion is where the renal
+    artery leaves the aorta (p.335 items 24 and 37), and p.328 shows that
+    below the body of the first lumbar vertebra: L1 to L2, one unit either
+    side, the aorta offset 40 carries. */
+ {s:'Thoracic sympathetic ganglia, the chain beside the seventh thoracic vertebra', ids:[59], v:[[14,-1.9],[14,1.9]]},
+ {s:'Aorticorenal ganglia, where the renal arteries leave the aorta at L1 to L2', ids:[39], v:[[20.5,-1],[20.5,1]]},
  /* 34, the greater splanchnic nerve. p.280 (item 12) draws it on the
     thoracic vertebrae below the right primary bronchus (5) down to the
     diaphragm (20); p.327 (items 4, 5 and 7) takes it through the lumbar part
@@ -17053,18 +17072,16 @@ var ANAT=[
   ids:[18,31], c:['m.vitapa'], f:[[49,52.68],[51,52.68]]},
  {s:'Apalapa, the side of the chest: the side branches of the intercostal nerves',
   ids:[56], c:['m.apalapa'], f:[[42.06,29.69],[57.94,29.69]]},
- {s:'Under the sternocleidomastoid: the cervical plexus',
-  ids:[64], c:['112.matrika'], f:[[48.94,20.87],[51.06,20.87]]},
  /* the charts put the top of the shoulder about a unit outside this
     figure's own, which slopes more; walked in to where a mark is on the body.
     73 left this row 11 December, for the accessory nerve's spinal root at
     C1 (the neck rows above). */
  {s:'Amsa, the top of the shoulder on the trapezius: the accessory nerve',
   ids:[69], c:['m.amsa','112.trapezius'], f:[[42.85,21.98],[57.15,21.98]]},
- {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves and ganglia',
-  ids:[50,59], c:['m.brihati','112.T4'], f:[[49.37,28.26],[50.63,28.26]]},
+ {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves',
+  ids:[50], c:['m.brihati','112.T4'], f:[[49.37,28.26],[50.63,28.26]]},
  {s:'Parshvasandhi, the flank over the kidneys: renal and suprarenal plexuses, the adrenal',
-  ids:[38,39,43,45], c:['m.parshva','112.kidney'], f:[[45,42.5],[55,42.5]]},
+  ids:[38,43,45], c:['m.parshva','112.kidney'], f:[[45,42.5],[55,42.5]]},
  {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], c:['m.nabhi','112.navel'], f:[[50,43.07]]},
  /* 25, the uterovaginal plexus, joined this place out of BMPROP on 30
     November. Rohen 7e labels no uterovaginal plexus on any plate, and its own
@@ -17127,7 +17144,9 @@ try{window.__at&&window.__at('engine/data/figure.js');}catch(e){}
    7th edition, the copy the owner sent (the skill's source log lists every
    part). Page numbers are PRINTED page numbers and item numbers are the
    page's own legend. Every page below was read off the PDF's text layer on
-   11 December, not taken from a summary.
+   11 December, not taken from a summary. On 25 December the plates
+   themselves were looked at, path by path; the skill's log says what each
+   one showed and where a course is still not traced.
 
    k is the approved figure's own class (BMSTYLE): auto the autonomic
    system, som the somatic nerves, cns the brain and cord. The renderer
@@ -17140,8 +17159,12 @@ try{window.__at&&window.__at('engine/data/figure.js');}catch(e){}
    rather than being guessed. tests/nervepath.js holds both tables.
    ============================================================ */
 var NERVEPATH=[
- {nm:'Vagus nerve',k:'auto',w:[65,61,51],
+ /* It runs straight down the neck and crosses the subclavian artery at the
+    thoracic inlet before it turns back to the root of the lung, so it keeps
+    65's distance from the midline as far as T1, the first rib's level. */
+ {nm:'Vagus nerve',k:'auto',w:[65,{lv:8,at:65},61,51],
   src:'p.278 items 1, 2, 19, 20 (each vagus crosses the subclavian artery on the right and the aortic arch on the left), '
+   +'p.274 item 4 and p.276 items 4, 6 (the right vagus down the neck to the subclavian artery), '
    +'item 5 and p.280 items 13, 5 (pulmonary branches at the root of the lung, which is 61), '
    +'p.278 items 9, 24 and p.335 item 20 (the oesophageal plexus, which is 51)'},
  /* The anterior trunk leaves the oesophageal plexus and goes through the
@@ -17154,18 +17177,23 @@ var NERVEPATH=[
    +'the level 47 already stands at, a convention the skill log names'},
  {nm:'Posterior vagal trunk, to the celiac plexus',k:'auto',side:'r',w:[51,{lv:17,at:51,s:'l'},33],
   src:'p.335 item 43 (right vagus nerve entering the celiac ganglion), item 8 (the hiatus), item 9 (celiac ganglion)'},
- {nm:'Sympathetic trunk',k:'auto',w:[72,59,15,27],
-  src:'p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
+ /* The trunk runs beside the whole column. The two guides hold it there at
+    the stellate ganglion and where it goes through the diaphragm. */
+ {nm:'Sympathetic trunk',k:'auto',w:[72,{lv:8,at:72},59,{lv:19,at:72},15,27],
+  src:'p.185 item 10 (the stellate ganglion, taken at T1, the first rib), p.334 (the schematic draws the trunk '
+   +'beside every vertebra, so T12 is on it), p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
    +'splanchnic nerves); p.279 item 24, p.280 items 2, 3 (the thoracic ganglia); p.471 item 18 (the trunk past L4 '
    +'to the promontory, in front of the sacrum)'},
  {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,62,49],
   src:'p.335 items 18, 28, 29 (cardiac branches leaving the cervical ganglia), p.278 items 4, 5 (cervical cardiac '
    +'nerves descending to the bifurcation of the trachea, where the cardiac plexus is)'},
  {nm:'Greater splanchnic nerve, to the celiac plexus',k:'auto',w:[59,34,33],
-  src:'p.279 item 7, p.280 item 12 (from the thoracic ganglia down the vertebral bodies), p.327 items 4, 5, 7 '
+  src:'p.279 item 7, p.280 item 12 (from the thoracic ganglia down the vertebral bodies), p.334 (the schematic forms it '
+   +'from about the fifth to the ninth ganglia, whose middle is 59), p.327 items 4, 5, 7 '
    +'(through the lumbar part of the diaphragm into the celiac ganglion), p.335 items 6, 9'},
- {nm:'Lesser splanchnic nerve, to the aorticorenal ganglion',k:'auto',w:[59,37,39],
-  src:'p.327 item 5, p.334 item 32, p.335 items 32, 37 (the lesser splanchnic nerve ending at the aorticorenal '
+ {nm:'Lesser splanchnic nerve, to the aorticorenal ganglion',k:'auto',w:[59,{lv:17.5,at:59},37,39],
+  src:'p.334 (the schematic takes it off about the tenth and eleventh thoracic ganglia, counted on the drawing), '
+   +'p.328 (the renal artery, where 39 stands), p.327 item 5, p.334 item 32, p.335 items 32, 37 (the lesser splanchnic nerve ending at the aorticorenal '
    +'plexus on the renal artery, where 39 stands)'},
  /* one plexus down the front of the aorta, ganglion to ganglion. 40 and 35
     are placed one unit to the person's left, on the aorta (figure.js), so
@@ -17176,6 +17204,20 @@ var NERVEPATH=[
  {nm:'Splenic plexus, along the splenic artery',k:'auto',w:[33,42,41],
   src:'p.279 items 20, 21, 22 (the splenic plexus on the splenic artery, from the celiac trunk, along the pancreas), '
    +'p.335 item 23'},
+ /* the plexus on the renal artery, out to the kidney */
+ {nm:'Renal plexus, along the renal artery',k:'auto',w:[33,39,38],
+  src:'p.335 items 9, 24, 37 (from the celiac ganglion to the aorticorenal plexus and out on the left renal artery '
+   +'and its plexus), p.328 items 9, 23 (the renal artery to the hilum of the kidney), p.334 item 37'},
+ /* the atlas draws the aorta and not the plexus on it, so this is the
+    vessel's course, which a plexus round a vessel follows */
+ {nm:'Thoracic aortic plexus, through the diaphragm',k:'auto',w:[52,{lv:19,at:52},33],
+  src:'p.278 items 25, 34 (the descending aorta, then through the diaphragm in front of the column), p.325 (the '
+   +'aorta at the level of the twelfth thoracic vertebra), p.334 items 9, 19 (the thoracic aorta and the celiac ganglion)'},
+ /* Down the neck on scalenus anterior, into the chest over the first rib, and
+    down the side of the pericardium. */
+ {nm:'Phrenic nerve, cervical plexus to the pericardium',k:'som',w:[64,{lv:8,at:64},57],
+  src:'p.183 items 17, 26 and p.184 items 10, 21 (the cervical plexus and the phrenic nerve on scalenus anterior), '
+   +'p.413 items 11, 14, 26, p.274 item 31 and p.276 items 16, 35 (the phrenic nerves down the sides of the chest)'},
  {nm:'Brachial plexus, first rib to the armpit',k:'som',w:[74,60,75],
   src:'p.413 items 13, 4, 5, 17, 18, 29 (roots over the first rib, behind the clavicle and pectoralis minor, the '
    +'cords round the axillary artery); p.207 items 15, 17 and p.214 item 13 (the pectoral nerves off the cords '
@@ -17199,8 +17241,12 @@ var NERVEPATH=[
  {nm:'Lumbosacral trunk, over the promontory',k:'som',w:[1,{lv:25,at:28},28],
   src:'p.471 items 17, 20, 21 (the lumbosacral trunk passing the sacral promontory into the sacral plexus), '
    +'p.472 item 13 (the promontory level with S1)'},
- {nm:'Pudendal nerve, from the sacral plexus',k:'som',w:[17,23,2],
-  src:'p.470 (the pudendal plexus, S2 to S4, bracketed inside the lumbosacral plexus, which is 23), p.471 items 21, '
+ /* It does not run straight down the midline to the perineum: it leaves the
+    pelvis beside the sacrum, goes round the sacrospinous ligament, which is
+    level with the coccyx, and comes back in. */
+ {nm:'Pudendal nerve, from the sacral plexus',k:'som',w:[17,23,{lv:30,at:17},2],
+  src:'p.471 item 22 (the coccyx, level with the sacrospinous ligament, item 23), p.482 (the pudendal nerve leaves '
+   +'by the greater sciatic foramen and comes back by the lesser), p.483 item 6, p.470 (the pudendal plexus, S2 to S4, bracketed inside the lumbosacral plexus, which is 23), p.471 items 21, '
    +'23, 24, 26 (the pudendal nerve leaving the sacral plexus round the sacrospinous ligament to the perineum)'},
  {nm:'Spinal cord to the cauda equina',k:'cns',w:[16,8,6],
   src:'p.472 items 27, 28, 30 (the medullary cone, the root filaments below it, the terminal filament), p.471 item '
@@ -17213,10 +17259,6 @@ var NERVEPATH=[
    page read gives a guide for (a straight line would be a guess), and two
    addresses already standing on one point, where there is no path to draw. */
 var NERVEGAP=[
- {nm:'Phrenic nerve, cervical plexus to the pericardium',ids:[64,57],
-  why:'64 stands on a chart point low in the neck near the midline, while the plexus is C1 to C4 (p.413 item 11), '
-   +'and the phrenic runs downward and inward across scalenus anterior (items 14, 26). A curve from 64 would draw '
-   +'its first leg the wrong way. Waits on 64\'s place'},
  {nm:'Phrenic nerve to its pericardial branch',ids:[57,53],
   why:'53 is on the midline of the pericardium and no page read labels the branch, so there is no third point'},
  {nm:'Hepatic plexus, along the common hepatic artery',ids:[33,48],
@@ -59295,6 +59337,16 @@ var MARKS=[
   ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7 M18.4 5.6l2.6-2.6',
   on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&f.k===FIELD_FIRST;}));},
   t:function(l,s,p){return ((p&&p.meter&&p.meter.firsts)||[]).some(function(f){return f&&f.k===FIELD_FIRST;});}},
+ /* ONE MORNING FINISHED, 25 December (engine/morning.js). A DRAFT NAME, his to
+    give. It reads the dated mornings the run writes when it ends, so a run
+    stopped early or a save refused is never one. With the releases and not the
+    practices, because a morning is one and is dated off its own row. */
+ {k:'morning', draft:true, fam:'Ground', b:'Throat', nm:'First morning',
+  to:'Finish one morning on the Ritual page. Three minutes is enough.',
+  d:'You finished your first morning, start to end.',
+  ic:'M3 18h18 M7 18a5 5 0 0110 0 M12 6v3 M5 10.5l1.8 1.8 M19 10.5l-1.8 1.8',
+  on:function(p){return markFirstAt(mornRows(p));},
+  t:function(l,s,p){return mornDays(p)>=1;}},
  {k:'told', fam:'Ground', b:'Throat', nm:'First story',
   to:'Write one story of something that happened, in your own words.',
   d:'You told it something true and let it read the charge out of that.',
@@ -61474,11 +61526,6 @@ function profDelete(id){
  if(typeof ftForget==='function')ftForget(p.id);
  /* and the daily reading kept for it (engine/mirror.js), 24 December */
  if(typeof mirrorForget==='function')mirrorForget(p.id);
- /* and what this browser kept for it between visits, 25 December: the
-    release picks (ui/imprints.js), the words in the Quick box
-    (ui/quickrelease.js) and a run a reload cut off (ui/release.js) */
- ['source.picks.','source.quickdraft.','source.relrun.'].forEach(function(k){
-  try{ if(typeof STORE.remove==='function')STORE.remove(k+p.id); else STORE.set(k+p.id,''); }catch(e){}});
  return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}
 
 try{window.__at&&window.__at('engine/profiles.js');}catch(e){}
@@ -67799,6 +67846,110 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  firstNext:firstNext, firstClosed:firstClosed, bindEarned:bindEarned, achTold:achTold});
 
 try{window.__at&&window.__at('engine/firstturn.js');}catch(e){}
+/* ============================================================
+   THE MORNING, THE HALF WITH NO SCREEN, 25 December.
+
+   WHAT IT IS. A release a person can do before getting up: a few whole
+   places off their own record, sized to 3, 5, 10 or 20 minutes, each one let
+   go on both sides and then ending on its new truth. The plan is docs/design/
+   ritual/MORNING-AUDIO-AND-ACHIEVEMENTS-20261225.md.
+
+   IT IS NOT A SECOND RELEASE. The run is the ordinary one (ui/release.js):
+   its lines, its walker, its meter, its save. This file answers only the
+   three things that run did not know: which places today, how many times each
+   line fits in the minutes chosen, and whether a morning was finished.
+
+   A PLACE IS WHOLE OR IT IS NOT IN THE RUN. Four keys, both releases and both
+   truths, new or already open and never some of each, so stopping between two
+   places is always a clean stop and nothing is opened by halves.
+
+   NEW ONES ARE RATIONED AND REPEATS ARE FREE. A month's patterns spent in the
+   first week would leave three weeks of nothing new, so what is left is
+   divided by the days until more arrive and only whole places inside that
+   share are opened. When there is nothing open to repeat yet, which is
+   everybody's first morning, the share gives way to what the run has room
+   for, because the choice is that or no run at all.
+
+   A FINISHED MORNING IS A DATED FIRST, one a day (MORN_KEY and the day), on
+   the list the record already keeps (meter.firsts). So the count only ever
+   rises, a missed day is nothing anywhere, and a record holding one still
+   opens on a tab from before this file. It pays no point.
+
+   Pure and host free; the caller passes the moment and says how long a line
+   takes.
+   ============================================================ */
+var MORN_KEY='morning:';
+var MORN_MIN=[3,5,10,20], MORN_MIN_DEF=5;
+/* the fewest times a line is said at a place before a longer morning takes
+   another place, and the most: a card holds fifty lines a side */
+var MORN_LEAST=5, MORN_MOST=LINES_PER_CH;
+/* a period that names no end, the gift's or a plan with no date, is a month */
+var MORN_DAYS=30;
+var MORN_CHANS=['Llimit','Rlimit','Ltruth','Rtruth'];
+function mornMin(v){return MORN_MIN.indexOf(v)>=0?v:MORN_MIN_DEF;}
+/* the whole places a day may open and still have some on the last day */
+function mornShare(p,now){
+ var b=meterBudget(p,now), t=b.allow&&b.allow.renews?Date.parse(b.allow.renews):NaN;
+ var days=isNaN(t)?MORN_DAYS:Math.max(1,Math.ceil((t-(now||Date.now()))/86400000));
+ return Math.floor(b.left/days/MORN_CHANS.length);}
+/* one address as the run would say it: its four keys already open, or four
+   new ones, or null when neither is whole */
+function mornPlace(p,i,w){
+ var old=meterRerunPlan(p,[i],MORN_CHANS,MORN_CHANS.length);
+ if(old.length===MORN_CHANS.length)return {i:i, w:w, isNew:false, keys:old};
+ var fresh=meterPlanWhole(p,[i],MORN_CHANS,MORN_CHANS.length);
+ return fresh.length===MORN_CHANS.length?{i:i, w:w, isNew:true, keys:fresh}:null;}
+/* TODAY'S PLACES. o: held [{i,w}] every address with weight, ritual [i] the
+   ones today's ritual carries, done {i:1} released today, now. n is how many
+   at most. Ritual places first, which the person
+   asked for, then new ones inside the share, then repeats,
+   those with a line marked heavy ahead, then new ones past the share while the
+   run is still short. Said heaviest first, so a person who stops early has
+   done the one that mattered. */
+function mornPlaces(p,o,n){
+ var now=o.now||Date.now(), left=Math.floor(meterBudget(p,now).left/MORN_CHANS.length), share=Math.min(left,mornShare(p,now));
+ var rit={}, hvy={}, by=function(a,b){return b.w-a.w||a.i-b.i;};
+ (o.ritual||[]).forEach(function(i){rit[i]=1;});
+ ((p&&p.meter&&p.meter.heavy)||[]).forEach(function(k){hvy[String(k).split(':')[0]]=1;});
+ var all=(o.held||[]).filter(function(x){return !(o.done&&o.done[x.i]);}).map(function(x){return mornPlace(p,x.i,x.w);}).filter(Boolean).sort(by);
+ n=Math.min(n,Math.floor(RUN_MAX/MORN_CHANS.length));
+ var out=[], opened=0, take=function(list,cap){
+  list.forEach(function(x){
+   if(out.length>=n||out.indexOf(x)>=0||(x.isNew&&opened>=cap))return;
+   if(x.isNew)opened++; out.push(x);});};
+ take(all.filter(function(x){return rit[x.i];}),left);
+ take(all.filter(function(x){return x.isNew;}),share);
+ take(all.filter(function(x){return !x.isNew&&hvy[x.i];}),share);
+ take(all.filter(function(x){return !x.isNew;}),share);
+ take(all.filter(function(x){return x.isNew;}),left);
+ return out.sort(by);}
+/* THE DAY'S RUN for a length. secs is the seconds the lines have, the opening
+   and the close already taken off, and secAt(key,pass) is one line's, both the
+   caller's. The most places that each keep MORN_LEAST lines, and time over
+   adds lines. null when the record has nothing to run. */
+function mornPlan(p,o,secs,secAt){
+ for(var n=Math.floor(RUN_MAX/MORN_CHANS.length);n>=1;n--){
+  var L=mornPlaces(p,o,n); if(!L.length)return null;
+  n=L.length;
+  var keys=L.reduce(function(a,x){return a.concat(x.keys);},[]), dose=0, sum=0;
+  while(dose<MORN_MOST){
+   var add=keys.reduce(function(s,k){return s+secAt(k,dose);},0);
+   if(sum+add>secs)break;
+   sum+=add; dose++;}
+  if(dose>=MORN_LEAST||n===1)return {places:L, keys:keys, dose:Math.max(1,dose), secs:sum,
+   fresh:L.filter(function(x){return x.isNew;}).length, again:L.filter(function(x){return !x.isNew;}).length};}
+ return null;}
+/* the mornings finished, as the record dates them */
+function mornRows(p){return ((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&typeof f.k==='string'&&f.k.indexOf(MORN_KEY)===0;});}
+function mornDays(p){return mornRows(p).length;}
+function mornDone(p,now){var k=MORN_KEY+pracDay(now||Date.now()); return mornRows(p).some(function(f){return f.k===k;});}
+/* written by the run that finished, inside its one save (relCoolDown) */
+function mornMark(p,now){now=now||Date.now(); return meterFirst(p,MORN_KEY+pracDay(now),'morning',new Date(now).toISOString());}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ MORN_KEY:MORN_KEY, MORN_MIN:MORN_MIN, MORN_LEAST:MORN_LEAST, mornMin:mornMin, mornShare:mornShare, mornPlace:mornPlace, mornPlaces:mornPlaces,
+ mornPlan:mornPlan, mornRows:mornRows, mornDays:mornDays, mornDone:mornDone, mornMark:mornMark});
+
+try{window.__at&&window.__at('engine/morning.js');}catch(e){}
 /* ============================================================
    ONE RECORD HELD TWICE, JOINED. 24 December, an alpha must fix.
 
@@ -90493,7 +90644,7 @@ var BMOVL={
  nadi:{nm:'Channels',ic:'M12 3v18M12 4.5c5 2.6 5 5 0 7.5s-5 5 0 7.5M12 4.5c-5 2.6-5 5 0 7.5s5 5 0 7.5',
   tip:'Ida on your left and pingala on your right wind round the centre channel, and each stretch thins where its point holds more. An old yogic map, not anatomy.'},
  mer:{nm:'Meridians',ic:'M6.5 3.5c-1.5 6 1.5 11 0 17M12 3.5v17M17.5 3.5c1.5 6-1.5 11 0 17',
-  tip:'The twelve regular channels of Chinese medicine, drawn as 13 lines on each side: one channel runs as two. An old map, not anatomy.'},
+  tip:'The 14 channels of Chinese medicine: 12 run down each side and 2 down the middle. An old map, not anatomy.'},
  sab:{nm:FB_BYK.saboteurs.nm,ic:FB_BYK.saboteurs.ic,tip:FB_BYK.saboteurs.tip},
  cx:{nm:FB_BYK.complexes.nm,ic:FB_BYK.complexes.ic,
   tip:'Where saboteurs join. Each complex is a mark with a line out to every address it is built on.'},
@@ -91216,62 +91367,25 @@ function bmDrawNadi(g,v){
   if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}}
 
 /* ---------- the meridians ---------- */
-/* Drawn by hand: the trunk lines at the standard's own widths (nipple to
-   midline is four body inches) and the limb lines as shares of the limb the
-   outline gives. An old map of Chinese medicine, not anatomy. */
-var BMCUN=1.42, BMRUNS={}, BMMERP={};
-function bmRuns(v,y){
- var key=v+':'+y.toFixed(1); if(BMRUNS[key])return BMRUNS[key];
- var R=[], s=null;
- for(var x=24;x<=50.01;x+=.2){var i=bmIn(BMG,v,x,y); if(i&&s==null)s=x; if(!i&&s!=null){R.push([s,x]);s=null;}}
- if(s!=null)R.push([s,50]);
- return (BMRUNS[key]=R);}
-function bmArmX(v,y,t){
- var R=bmRuns(v,y); if(!R.length)return null;
- var a=R[0][0], b=R[0][1];
- if(y>=48){var h=R.filter(function(r){return r[1]<41&&r[0]<39;}); if(!h.length)return null; a=h[0][0];b=h[h.length-1][1];}
- else if(b>44||y<30)b=Math.min(b,a+6.3);
- return a+(b-a)*t;}
-function bmLegX(v,y,t){var R=bmRuns(v,y), r=R[R.length-1]; return r?r[0]+(Math.min(r[1],50)-r[0])*t:null;}
-function bmSideX(v,y,t){var R=bmRuns(v,y), r=R[R.length-1]; return r?r[0]+(50-r[0])*t:null;}
-/* each: trunk points [units from the midline in cun, y], then limb runs
-   {l:'arm'|'leg'|'side', t:[[y,share]..]} */
-var BMMER=[[
- [{p:[[6,24.4],[6.6,24.2]]},{l:'arm',t:[[27,.42],[36,.34],[48,.26],[54,.12]]}],
- [{p:[[5,29.6],[6.2,27.6],[7.6,27.2]]},{l:'arm',t:[[29,.62],[36,.54],[48,.50],[58.5,.56]]}],
- [{l:'arm',t:[[28.6,.92],[36,.76],[48,.76],[57,.90]]}],
- [{p:[[1.15,8.8],[1.5,12.2],[2.0,13.8],[1.5,16.6],[1.2,18.6],[4,20.6],[4,31.5],[2,34.2],[2,49.4],[3.2,52.4]]},{l:'leg',t:[[57,.42],[66,.36],[71,.30],[79,.36],[88,.44],[95.5,.40]]}],
- [{p:[[6,24.6],[6,32.8],[4,37.6],[4,46.6],[3.4,50.4]]},{l:'leg',t:[[57,.72],[66,.78],[71,.80],[79,.76],[88,.74],[94.6,.70]]}],
- [{p:[[4,32.4],[5.2,38.4],[2.6,45.6],[1.0,51.6]]},{l:'leg',t:[[57,.86],[66,.88],[71,.90],[79,.88],[88,.84],[94.8,.60]]}],
- [{p:[[2,21.6],[2,32.4],[.5,35.2],[.5,50.6],[.6,53.0]]},{l:'leg',t:[[57.6,.96],[66,.96],[71,.97],[79,.97],[87,.94]]}]
-],[
- [{p:[[3,18.2],[6,20.6]]},{l:'arm',t:[[23.6,.22],[30,.16],[36,.14],[48,.22],[54,.20]]}],
- [{p:[[2.6,11.4],[2.6,15.4],[4,20.4],[7,22.0]]},{l:'arm',t:[[25,.42],[36,.46],[48,.50],[58,.54]]}],
- [{p:[[2.2,17.4],[3.4,22.4],[6.4,25.0],[5.2,28.6]]},{l:'arm',t:[[28.8,.90],[36,.80],[48,.80],[57,.90]]}],
- [{p:[[1.1,4.4],[1.3,14.2],[1.5,18.8],[1.5,48.6],[2.4,54.6]]},{l:'leg',t:[[58,.52],[71,.50],[79,.52],[88,.22],[96,.16]]}],
- [{p:[[1.5,18.8],[3,22.4],[3,48.4],[3.4,54.4]]},{l:'leg',t:[[58,.50],[71,.50]]}],
- [{p:[[2.6,9.2],[2.4,15.2],[4.6,20.2]]},{l:'side',t:[[31,.05],[39,.07],[46,.05],[53,.08]]},{l:'leg',t:[[57,.10],[71,.10],[79,.12],[88,.14],[95,.24]]}]
-]];
-function bmMerPts(v){
- if(BMMERP[v])return BMMERP[v];
- return (BMMERP[v]=BMMER[v].map(function(M){var P=[];
-  M.forEach(function(s){
-   if(s.p)s.p.forEach(function(q){P.push([50-q[0]*BMCUN,q[1]]);});
-   else s.t.forEach(function(q){var x=(s.l==='arm'?bmArmX:s.l==='leg'?bmLegX:bmSideX)(v,q[0],q[1]);if(x!=null)P.push([x,q[0]]);});});
-  return P;}));}
+/* The points are in ui/meridians.js: computed from named landmarks on this figure, by the standard's definitions */
 function bmSmooth(g,P){
- g.beginPath();g.moveTo(P[0][0],P[0][1]);
+ g.moveTo(P[0][0],P[0][1]);
  for(var i=0;i<P.length-1;i++){var a=P[Math.max(0,i-1)], b=P[i], c=P[i+1], d=P[Math.min(P.length-1,i+2)], t=1/6;
   g.bezierCurveTo(b[0]+(c[0]-a[0])*t,b[1]+(c[1]-a[1])*t,c[0]-(d[0]-b[0])*t,c[1]-(d[1]-b[1])*t,c[0],c[1]);}}
+/* one channel on one figure: one stroke, both sides of the body, or the midline once */
+function bmDrawMerChan(g,v,c){
+ var S=bmMerSegs(c,v); if(!S.length)return;
+ g.beginPath();
+ S.forEach(function(seg){(c.mid?[0]:[0,1]).forEach(function(s){
+  bmSmooth(g,seg.map(function(q){return [(s?2*BMLM.mid-q[0]:q[0])+bmVX(v),q[1]];}));});});
+ g.stroke();}
 /* CHANGED 24 December, owner ruling, his words: the meridian lines "are breaking the silhouette of the body... visually
    they're messy". A reference map and nothing more: one hairline, clipped to the body outline, no halo and no end dots,
    drawn before every other layer and quieter than every other line */
 function bmDrawMer(g,v){
  var px=1/BM.pa.cam.z;
- g.save();g.clip(BMG.body[v]);g.lineCap='round';
- bmMerPts(v).forEach(function(m){[0,1].forEach(function(s){
-  var P=m.map(function(q){return [(s?100-q[0]:q[0])+bmVX(v),q[1]];});
-  bmSmooth(g,P);g.strokeStyle='rgba(150,196,175,.3)';g.lineWidth=.9*px;g.stroke();});});
+ g.save();g.clip(BMG.body[v]);g.lineCap='round';g.strokeStyle='rgba(150,196,175,.3)';g.lineWidth=.9*px;
+ bmMerData().forEach(function(c){bmDrawMerChan(g,v,c);});
  g.restore();}
 function bmDrawMers(g){
  if(!BM.bar||!BM.ov.on.mer)return;
@@ -91282,6 +91396,246 @@ function bmDrawMers(g){
   g.restore();}}
 
 try{window.__at&&window.__at('ui/bodyseats.js');}catch(e){}
+/* ---------- the meridian points ---------- */
+/* CHANGED 25 December, owner ruling, his words: "I just want this to be accurate and I want us to make our adjustments
+   so that we have something that is accurate". The lines were drawn by hand. They are now computed: 14 channels, 361
+   points, each placed by its own definition from the named landmarks in BMLM, and each line runs through its points.
+
+   THE SOURCE. The definitions were read in GB/T 12346-2021, China's national standard for point names and locations,
+   as transcribed in the npm package dsh-tcm-xueli (assets/acupoints/points.json). It carries 361 points with the
+   same count per channel as the WHO Standard Acupuncture Point Locations in the Western Pacific Region (2008). The
+   WHO book itself could not be opened. The proportional lengths (cun) are the usual ones: 12 hairline to hairline,
+   9 notch to sternum base, 8 sternum base to navel, 5 navel to pubis, 8 between the nipples, 9 and 12 in the arm,
+   18, 19, 16 and 15 in the leg.
+
+   WHAT A FLAT FIGURE CANNOT SHOW. A point is drawn in the view it can be seen in ('f' front, 'b' back, 'fb' on the
+   edge of the body). Four are seen in neither and are not drawn: KI1 (the sole), CV1 (the perineum), GV1 (the cleft),
+   GV28 (inside the mouth). The side of the head, the side of the ribs under the arm and the inner and outer faces of a
+   limb are edge-on here, so those points sit at or near the outline.
+
+   THE LANDMARKS. One table, for the figure's viewer-left half (the other side is mirrored about mid). A new outline
+   needs only this table placed again. [x,y] is a point; a limb section is [outer edge x, inner edge x, y]. */
+var BMLM={
+ mid:50.05,
+ /* head */
+ vertex:[50.05,4.45], parietal:[46.9,5.9], hairFront:6.7, glabella:9.9, brow:[49.1,10.1], browOut:[46.9,10.05],
+ canthusIn:[49.15,10.8], pupil:[48.2,10.8], canthusOut:[47.3,10.8], zygoma:11.5, noseTip:12.6, ala:[49.0,12.7],
+ philtrum:13.15, mouth:[48.55,13.9], upperLip:13.6, chinGroove:14.7, jawAngle:[46.8,14.1],
+ earApex:[45.7,10.5], tragus:[45.9,11.9], earLobe:[45.9,13.1], mastoid:[46.3,12.6], eop:11.9, hairBack:14.2,
+ /* neck and shoulder */
+ hyoid:16.0, thyroid:17.0, cricoid:18.2, scmFront:47.9, scmBack:47.0, C7:[50.05,19.0], acromion:[39.3,23.0],
+ /* chest and belly */
+ notch:21.4, clavicle:22.2, ics1:23.6, nipple:[45.05,29.5], sternumBase:32.5, navel:42.3, pubis:50.5,
+ axillaryLine:42.0, rib11:[43.3,40.0], rib12:[43.0,41.0], asis:[43.6,45.8], trochanter:[41.2,50.5],
+ /* spine (the app's own spine ruler) and scapula */
+ T4:24.2, T12:37.0, L4:43.4, S1:46.6, hiatus:51.6, coccyx:53.5, scapSpineIn:[46.3,23.6], scapAngle:[45.6,29.0],
+ glutealFold:55.8,
+ /* arm, down the figure */
+ armTop:[37.3,42.0,25.0], axillaFront:[36.8,41.6,29.5], axillaBack:[36.7,41.5,30.0], armMid:[36.3,41.0,35.0],
+ cubital:[35.45,40.3,39.2], forearm:[34.1,38.8,45.0], wrist:[32.8,36.0,50.7], knuckles:[30.9,35.45,56.8],
+ /* hand */
+ thumbBase:[31.2,53.0], thumbNail:[29.4,55.4], indexNail:[30.5,59.2], indexRoot:[31.15,57.4], middleTip:[32.25,60.4],
+ ringNail:[33.75,59.9], littleNailIn:[34.8,58.7], littleNailOut:[35.15,58.7],
+ /* leg, down the figure */
+ hip:[41.0,49.9,50.5], thighTop:[40.65,49.85,57.0], thigh:[40.95,49.2,62.0], patellaBase:[42.1,48.5,68.0],
+ popliteal:[42.3,48.35,70.6], belowKnee:[42.1,47.4,75.0], calf:[41.5,47.9,79.0], lowCalf:[42.3,47.3,83.0],
+ aboveAnkle:[43.3,46.6,87.0], malleolus:[43.75,47.0,91.0], malLat:92.0, malMed:91.0,
+ /* foot: ankle front and the five toes */
+ ankleFront:[45.2,91.5], toe1Out:[44.3,97.5], toe1In:[45.3,97.1], toe2:[42.9,97.3], toe4:[41.35,96.9],
+ toe5:[41.05,96.3],
+ /* single points of the face, hand and foot */
+ indexMcBase:[31.5,56.0], web1:[32.3,54.2], meta2Base:[44.3,93.4], meta2Gap:[43.5,95.4], web2:[42.85,96.7], 
+ bigToeJoint:[45.55,96.6], meta1Head:[45.95,95.7], meta1Base:[46.35,94.4], ankleInFront:[46.4,92.3], 
+ armpit:[41.5,31.0], palm45:[34.3,55.2], littleJointFar:[35.25,57.3], littleJointNear:[35.4,55.8], 
+ meta5Base:[35.5,52.6], cheekbone:[47.3,12.5], heelSide:[43.85,93.9], underAnkleOut:[43.7,93.1], 
+ cuboid:[42.9,94.1], meta5Tuber:[42.0,95.1], toe5JointNear:[41.45,95.6], toe5JointFar:[41.15,96.0], sole:[44,97], 
+ navicular:[46.45,94.2], underAnkleIn:[46.7,92.3], heelIn:[46.55,93.0], belowAnkleIn:[46.6,92.6], 
+ palm23:[32.7,55.4], web4:[34.5,57.3], meta45:[34.45,55.8], sideburn:[46.4,10.7], skullBaseSide:[47.7,13.6], 
+ ankleOutFront:[43.9,92.7], meta45Base:[42.3,94.8], meta45Gap:[41.9,95.6], web4toe:[41.55,96.3], 
+ web1toe:[43.9,96.6], meta12:[44.2,95.3], ankleInTendon:[46.0,91.5], napeSide:[48.4,15.4], jawFront:47.3, 
+ scapUpper:25.3, superiorAngle:22.2, behindEar:[46.3,8.4], perineum:54.0, cleft:54.5, nape:15.4, gums:13.8, 
+ cheekArch:46.5, headCorner:46.1};
+var _bmMerData=null;
+function bmMerData(){
+ if(_bmMerData)return _bmMerData;
+ var L=BMLM, M=L.mid;
+ var mix=function(a,b,t){return a+(b-a)*t;};
+ /* one body inch across the trunk (the nipple is 4 from the midline) and on the head */
+ var CUN=(M-L.nipple[0])/4, HC=(M-L.headCorner)/4.5;
+ var p=function(v,x,y){return [v,x,y];};
+ var on=function(v,l,dx,dy){return [v,l[0]+(dx||0),l[1]+(dy||0)];};
+ var between=function(v,a,b,t){return [v,mix(a[0],b[0],t),mix(a[1],b[1],t)];};
+ /* trunk: cun out from the midline, at a height */
+ var T=function(v,cun,y){return [v,M-cun*CUN,y];};
+ var up=function(c){return L.navel-c*(L.navel-L.sternumBase)/8;};
+ var down=function(c){return L.navel+c*(L.pubis-L.navel)/5;};
+ var ics=function(n){return L.ics1+(n-1)*(L.nipple[1]-L.ics1)/3;};
+ /* spine: thoracic 1 to 12, lumbar 1 to 5, sacral openings 1 to 4 */
+ var th=function(n){return n<4?mix(L.C7[1],L.T4,n/4):mix(L.T4,L.T12,(n-4)/8);};
+ var lu=function(n){return n<=4?mix(L.T12,L.L4,n/4):mix(L.L4,L.S1,.5);};
+ var sa=function(n){return mix(L.S1+.2,L.coccyx-1.9,(n-1)/3);};
+ /* head: c cun back from the front hairline over the top, so it rises to the crown and comes down behind */
+ var crownY=function(x){var u=(M-x)/(M-L.parietal[0]);return L.vertex[1]+(L.parietal[1]-L.vertex[1])*u*u+.12;};
+ var scalp=function(v,cun,c){var x=M-cun*HC, top=crownY(x);
+  return [v,x,c<=5?mix(L.hairFront,top,c/5):mix(L.hairBack,top,(12-c)/7)];};
+ /* limbs: the cross section at a height, and a share of the way from the outer edge to the inner */
+ var section=function(names,v,y,share){
+  var i=1; while(i<names.length-1&&L[names[i]][2]<y)i++;
+  var a=L[names[i-1]], b=L[names[i]], t=clamp((y-a[2])/(b[2]-a[2]),0,1), out=mix(a[0],b[0],t), inn=mix(a[1],b[1],t);
+  return [v,mix(out,inn,share),y];};
+ var ARM=['armTop','axillaFront','armMid','cubital','forearm','wrist','knuckles'];
+ var LEG=['hip','thighTop','thigh','patellaBase','popliteal','belowKnee','calf','lowCalf','aboveAnkle','malleolus'];
+ var arm=function(v,y,s){return section(ARM,v,y,s);};
+ var leg=function(v,y,s){return section(LEG,v,y,s);};
+ var fore=function(c){return L.wrist[2]-c*(L.wrist[2]-L.cubital[2])/12;};
+ var upper=function(c){return L.cubital[2]-c*(L.cubital[2]-L.axillaFront[2])/9;};
+ var thighUp=function(c){return L.patellaBase[2]-c*(L.patellaBase[2]-L.pubis)/18;};
+ var backUp=function(c){return L.popliteal[2]-c*(L.popliteal[2]-L.trochanter[1])/19;};
+ var shinLat=function(c){return L.malLat-c*(L.malLat-L.popliteal[2])/16;};
+ var shinMed=function(c){return L.malMed-c*(L.malMed-L.popliteal[2])/15;};
+ var xy=function(q){return [q[1],q[2]];};
+ var line=function(v,a,b,y){return [v,mix(a[0],b[0],(y-a[1])/(b[1]-a[1])),y];};
+ var R=function(n){var a=[],i;for(i=1;i<=n;i++)a.push(i);return a;};
+ var C=[], ch=function(code,pts,runs,midline){C.push({code:code,mid:!!midline,runs:runs||[R(pts.length)],
+  pts:pts.map(function(q,i){return {id:code+(i+1),v:q[0],x:q[1],y:q[2]};})});};
+
+ /* LUNG: below the clavicle 6 cun out, then the thumb side of the front of the arm */
+ var lu5=arm('f',L.cubital[2],.32), lu9=arm('fb',L.wrist[2],.12);
+ ch('LU',[T('f',6,L.ics1),T('f',6,L.clavicle+.3),arm('f',L.axillaFront[2]+3*(upper(0)-upper(1)),.25),
+  arm('f',L.axillaFront[2]+4*(upper(0)-upper(1)),.25),lu5,line('f',xy(lu5),xy(lu9),fore(7)),arm('fb',fore(1.5),.03),
+  arm('fb',fore(1),.08),lu9,on('fb',L.thumbBase),on('fb',L.thumbNail)]);
+
+ /* LARGE INTESTINE: index finger, thumb side of the back of the arm, shoulder, neck, beside the nostril */
+ var li5=arm('fb',L.wrist[2]+.4,.14), li11=arm('fb',L.cubital[2],.06), li15=p('fb',L.acromion[0]-.5,L.acromion[1]+1);
+ var li=function(c){return line('fb',xy(li5),xy(li11),fore(c));};
+ ch('LI',[on('fb',L.indexNail),on('fb',L.indexRoot),on('b',L.indexMcBase),on('b',L.web1),li5,li(3),li(5),li(8),li(9),li(10),li11,
+  arm('fb',upper(1),.04),line('fb',xy(li11),xy(li15),upper(3)),line('fb',xy(li11),xy(li15),upper(7)),li15,
+  p('fb',L.acromion[0]+1.4,L.acromion[1]-.3),p('f',L.scmBack,L.cricoid),p('f',(L.scmBack+L.scmFront)/2,L.thyroid),
+  p('f',M-.5*HC,mix(L.noseTip,L.mouth[1],.6)),on('f',L.ala,-.15,0)]);
+
+ /* STOMACH: the face, the neck, 4 cun out on the chest, 2 on the belly, the front of the leg to the second toe */
+ var px=L.pupil[0], st8=scalp('f',4.5,.5), thighLine=function(y){return line('f',L.asis,[leg('f',L.patellaBase[2],.3)[1],L.patellaBase[2]],y);};
+ var st35=leg('f',L.popliteal[2],.32), st41=on('f',L.ankleFront), shank=function(c){return between('f',xy(st35),L.ankleFront,c/16);};
+ var st38=shank(8), st=[p('f',px,L.pupil[1]+.6),p('f',px,L.zygoma+.5),p('f',px,L.ala[1]),p('f',L.mouth[0]-.4*HC,L.mouth[1]),
+  p('f',L.jawFront,L.jawAngle[1]+.4),p('f',L.jawAngle[0],L.jawAngle[1]-.5),p('f',L.tragus[0]+.5,L.zygoma),st8,
+  p('f',L.scmFront,L.thyroid),p('f',L.scmFront,L.cricoid),p('f',M-.9*CUN,L.notch-.4),T('f',4,L.clavicle-1.4),
+  T('f',4,L.clavicle),T('f',4,ics(1)),T('f',4,ics(2)),T('f',4,ics(3)),on('f',L.nipple),T('f',4,ics(5))];
+ [6,5,4,3,2,1].forEach(function(c){st.push(T('f',2,up(c)));});
+ [0,1,2,3,4,5].forEach(function(c){st.push(T('f',2,down(c)));});
+ st.push(thighLine(L.pubis+1),thighLine(thighUp(6)),thighLine(thighUp(3)),thighLine(thighUp(2)),st35,shank(3),shank(6),st38,
+  shank(9),[st38[0],st38[1]-.8,st38[2]],st41,on('f',L.meta2Base),on('f',L.meta2Gap),on('f',L.web2),on('f',L.toe2));
+ ch('ST',st,[R(8),[5].concat(R(45).slice(8))]);
+
+ /* SPLEEN: inner big toe, inner shin behind the bone, inner thigh, 4 cun out on the belly, 6 on the chest */
+ var sp12=T('f',3.5,L.pubis-.2), pbm=[leg('f',L.patellaBase[2],.92)[1],L.patellaBase[2]];
+ var sp9=leg('fb',shinMed(13),.8);
+ ch('SP',[on('fb',L.toe1In),on('fb',L.bigToeJoint),on('fb',L.meta1Head),on('fb',L.meta1Base),on('fb',L.ankleInFront),
+  leg('fb',shinMed(3),.8),leg('fb',shinMed(6),.8),leg('fb',shinMed(10),.8),sp9,leg('f',thighUp(2),.78),
+  between('f',xy(sp12),pbm,1/3),sp12,T('f',4,down(4.3)),T('f',4,down(1.3)),T('f',4,L.navel),T('f',4,up(3)),
+  T('f',6,ics(5)),T('f',6,ics(4)),T('f',6,ics(3)),T('f',6,ics(2)),p('f',L.axillaryLine+.1,ics(6))]);
+
+ /* HEART: the armpit, the little finger side of the front of the arm */
+ ch('HT',[on('f',L.armpit),arm('f',upper(3),.88),arm('f',L.cubital[2],.92),arm('f',fore(1.5),.86),arm('f',fore(1),.86),
+  arm('f',fore(.5),.86),arm('f',L.wrist[2],.88),on('f',L.palm45),on('f',L.littleNailIn)]);
+
+ /* SMALL INTESTINE: little finger, little finger side of the back of the arm, the shoulder blade, neck, ear */
+ var scapMid=between('b',L.scapSpineIn,L.acromion,.5);
+ ch('SI',[on('fb',L.littleNailOut),on('fb',L.littleJointFar),on('fb',L.littleJointNear),on('fb',L.meta5Base),arm('fb',L.wrist[2]+.3,.95),
+  arm('b',fore(1),.8),arm('b',fore(5),.93),arm('b',L.cubital[2]-.2,.9),
+  p('b',L.axillaBack[1]-.3,L.axillaBack[2]-1*(upper(0)-upper(1))),p('b',L.axillaBack[1]-.3,L.scapUpper),
+  between('b',xy(scapMid),L.scapAngle,1/3),[scapMid[0],scapMid[1],scapMid[2]-1.1],on('b',L.scapSpineIn,0,-.7),
+  T('b',3,th(1)),T('b',2,L.C7[1]),p('fb',L.scmBack,L.thyroid),p('fb',L.jawAngle[0]+.1,L.jawAngle[1]+.1),
+  on('f',L.cheekbone),on('f',L.tragus,.1,0)]);
+
+ /* BLADDER: the eye, over the head, two lines down the back (1.5 and 3 cun), the back of the leg, outer foot */
+ var hbx=L.brow[0], bl=[on('f',L.canthusIn,0,-.15),on('f',L.brow),p('f',hbx,mix(L.hairFront,crownY(hbx),.1)),
+  scalp('f',1.5,.5),scalp('f',1.5,1),scalp('f',1.5,2.5),scalp('fb',1.5,4),scalp('b',1.5,5.5),
+  p('b',M-1.3*HC,L.eop-.3),on('b',L.napeSide)];
+ [1,2,3,4,5,6,7,9,10,11,12].forEach(function(n){bl.push(T('b',1.5,th(n)));});
+ [1,2,3,4,5].forEach(function(n){bl.push(T('b',1.5,lu(n)));});
+ [1,2,3,4].forEach(function(n){bl.push(T('b',1.5,sa(n)));});
+ [1,2,3,4].forEach(function(n){bl.push(T('b',.75,sa(n)));});
+ var fold=L.glutealFold;
+ bl.push(T('b',.5,L.coccyx),leg('b',fold,.5),leg('b',fold+6*(L.popliteal[2]-fold)/14,.52),leg('b',backUp(1),.3),
+  leg('b',L.popliteal[2],.25),leg('b',L.popliteal[2],.5));
+ [2,3,4,5,6,7,9,10,11,12].forEach(function(n){bl.push(T('b',3,th(n)));});
+ bl.push(T('b',3,lu(1)),T('b',3,lu(2)),T('b',3,sa(2)),T('b',3,sa(4)),leg('b',shinLat(14),.5),leg('b',shinLat(11),.5),
+  leg('b',shinLat(8),.5),leg('b',shinLat(7),.3),leg('b',shinLat(3),.2),leg('fb',L.malLat,.12),on('fb',L.heelSide),
+  on('fb',L.underAnkleOut),on('fb',L.cuboid),on('fb',L.meta5Tuber),on('fb',L.toe5JointNear),on('fb',L.toe5JointFar),on('fb',L.toe5));
+ ch('BL',bl,[R(40),[10].concat(R(54).slice(40),[40]),[40].concat(R(67).slice(54))]);
+
+ /* KIDNEY: the sole (not seen), inner ankle and leg, half a cun from the midline on the belly, 2 on the chest */
+ var ki=[on('',L.sole),on('fb',L.navicular),leg('fb',L.malMed+.2,.97),on('fb',L.underAnkleIn),on('fb',L.heelIn),on('fb',L.belowAnkleIn),
+  leg('fb',shinMed(2),.95),leg('fb',shinMed(2),.85),leg('fb',shinMed(5),.9),leg('b',L.popliteal[2],.82)];
+ [5,4,3,2,1,0].forEach(function(c){ki.push(T('f',.5,down(c)));});
+ [2,3,4,5,6].forEach(function(c){ki.push(T('f',.5,up(c)));});
+ [5,4,3,2,1].forEach(function(n){ki.push(T('f',2,ics(n)));});
+ ki.push(T('f',2,L.clavicle));
+ ch('KI',ki);
+
+ /* PERICARDIUM: beside the nipple, the middle of the front of the arm, the palm, the tip of the middle finger */
+ ch('PC',[T('f',5,L.nipple[1]),arm('f',L.axillaFront[2]+2*(upper(0)-upper(1)),.5),arm('f',L.cubital[2],.56),
+  arm('f',fore(5),.5),arm('f',fore(3),.5),arm('f',fore(2),.5),arm('f',L.wrist[2],.5),on('f',L.palm23),on('f',L.middleTip)]);
+
+ /* TRIPLE ENERGIZER: ring finger, the middle of the back of the arm, shoulder, round the back of the ear, brow */
+ var olec=L.cubital[2], acr=[L.acromion[0]+.6,L.acromion[1]+1.2], te10=arm('b',upper(1),.55);
+ var armLine=function(c){return line('b',[arm('b',olec,.55)[1],olec],acr,upper(c));};
+ var te17=on('b',L.earLobe,.35,0), te20=on('fb',L.earApex,.05,0);
+ var arc=function(t){return between('b',xy(te20),xy(te17),t);};
+ ch('TE',[on('b',L.ringNail),on('b',L.web4),on('b',L.meta45),arm('b',L.wrist[2],.6),arm('b',fore(2),.5),
+  arm('b',fore(3),.5),arm('b',fore(3),.7),arm('b',fore(4),.5),arm('b',fore(12-5),.5),te10,armLine(2),armLine(5),
+  armLine(8),on('b',[acr[0],acr[1]],.3,-.2),p('b',L.scapSpineIn[0]-.5,L.superiorAngle),p('b',L.scmBack,L.jawAngle[1]+.6),te17,
+  arc(2/3),arc(1/3),te20,on('f',L.tragus,.05,-.6),on('f',L.sideburn),on('f',L.browOut)]);
+
+ /* GALLBLADDER: the outer eye, the zigzag over the head, the shoulder, the flank, the outside of the leg, fourth toe */
+ var gb7=p('fb',L.earApex[0]+.7,L.earApex[1]-.1), gbArc=function(t){return between('f',xy(st8),xy(gb7),t);};
+ var gb9=on('b',L.behindEar), gb12=on('b',L.mastoid,.3,.7), eop=L.eop-.5, gbx=M-2.25*HC;
+ var trx=leg('fb',L.trochanter[1],.02);
+ ch('GB',[p('f',L.canthusOut[0]-.5*HC,L.canthusOut[1]),p('f',L.tragus[0]+.15,L.tragus[1]+.5),p('f',L.cheekArch,L.zygoma-.2),
+  gbArc(.25),gbArc(.5),gbArc(.75),gb7,p('fb',L.earApex[0]+.25,L.earApex[1]-1.6),gb9,between('b',xy(gb9),xy(gb12),1/3),
+  between('b',xy(gb9),xy(gb12),2/3),gb12,scalp('f',3,.5),p('f',px,L.glabella-(L.glabella-L.hairFront)/3),
+  scalp('f',2.25,.5),scalp('f',2.25,1.5),scalp('f',2.25,2.5),scalp('fb',2.25,4),p('b',gbx,eop),on('b',L.skullBaseSide),
+  between('fb',L.C7,L.acromion,.5),p('fb',L.axillaryLine+.1,ics(4)),p('fb',L.axillaryLine+.1+CUN,ics(4)),
+  T('f',4,ics(7)),on('b',L.rib12),on('fb',L.rib11,.1,L.navel-L.rib11[1]),p('f',L.asis[0]+.1,down(3)),
+  on('f',L.asis,.45,.5),between('fb',L.asis,L.trochanter,.5),between('b',L.trochanter,[M,L.hiatus],1/3),
+  leg('fb',backUp(9),.02),leg('fb',backUp(7),.02),leg('fb',L.popliteal[2]-1.4,.04),leg('fb',shinLat(14),.08),
+  leg('fb',shinLat(7),.02),leg('fb',shinLat(7),.14),leg('fb',shinLat(5),.14),leg('fb',shinLat(4),.14),
+  leg('fb',shinLat(3),.14),on('f',L.ankleOutFront),on('f',L.meta45Base),on('f',L.meta45Gap),on('f',L.web4toe),on('f',L.toe4)],
+  [R(7),[7,8,9,10,11,12],[12].concat(R(44).slice(12))]);
+
+ /* LIVER: outer big toe, inner shin, inner thigh, the groin, the ribs */
+ var st30=T('f',2,L.pubis), lr=[on('f',L.toe1Out),on('f',L.web1toe),on('f',L.meta12),on('f',L.ankleInTendon),
+  leg('f',shinMed(5),.66),leg('f',shinMed(7),.66),leg('fb',shinMed(13),.92),leg('fb',L.popliteal[2],.97),
+  leg('f',thighUp(4),.86),p('f',st30[1]+.1,L.pubis+3*(down(1)-down(0))),p('f',st30[1],L.pubis+2*(down(1)-down(0))),
+  T('f',2.5,L.pubis),on('f',L.rib11),T('f',4,ics(6))];
+ ch('LR',lr);
+
+ /* CONCEPTION VESSEL: the front midline. CV1 is not seen */
+ var cv=[p('',M,L.perineum),p('f',M,L.pubis)];
+ [4,3,2,1.5,1,0].forEach(function(c){cv.push(p('f',M,down(c)));});
+ [1,2,3,4,5,6].forEach(function(c){cv.push(p('f',M,up(c)));});
+ cv.push(p('f',M,L.sternumBase+(up(0)-up(1))),p('f',M,L.sternumBase),p('f',M,ics(4)),p('f',M,ics(3)),p('f',M,ics(2)),
+  p('f',M,ics(1)),p('f',M,L.notch+(up(0)-up(1))),p('f',M,L.notch),p('f',M,L.hyoid),p('f',M,L.chinGroove));
+ ch('CV',cv,null,true);
+
+ /* GOVERNOR VESSEL: the spine, over the head, down the face. GV1 and GV28 are not seen */
+ var gv=[p('',M,L.cleft),p('b',M,L.hiatus),p('b',M,lu(4)),p('b',M,lu(2)),p('b',M,lu(1))];
+ [11,10,9,7,6,5,3,1].forEach(function(n){gv.push(p('b',M,th(n)));});
+ gv.push(p('b',M,L.C7[1]),p('b',M,L.nape),p('b',M,L.eop+.5),p('b',M,L.eop-.4),scalp('b',0,12-4),scalp('b',0,12-5.5),
+  scalp('fb',0,5),scalp('fb',0,3.5),scalp('f',0,2),scalp('f',0,1),scalp('f',0,.5),p('f',M,L.noseTip),
+  p('f',M,L.philtrum),p('f',M,L.upperLip),p('',M,L.gums));
+ ch('GV',gv,null,true);
+ return (_bmMerData=C);}
+/* what one view draws of a channel: the stretches of its own order whose both ends that view can see */
+function bmMerSegs(c,v){
+ var k=v?'b':'f', out=[];
+ c.runs.forEach(function(run){var cur=[];
+  run.forEach(function(n){var q=c.pts[n-1];
+   if(q.v.indexOf(k)>=0)cur.push([q.x,q.y]); else{if(cur.length>1)out.push(cur);cur=[];}});
+  if(cur.length>1)out.push(cur);});
+ return out;}
+
+try{window.__at&&window.__at('ui/meridians.js');}catch(e){}
 
 /* ============================================================
    THE ENERGY SHELF LEFT THE RAIL, 18 November. renderShelf drew the Flow ring,
@@ -93458,28 +93812,10 @@ function impRailHtml(IX,live){
 function impRailPaint(IX,live){
  var e=document.getElementById('imprail'); if(!e)return;
  e.innerHTML=impRailHtml(IX,live);}
-/* A FIRST STORY REACHES THIS PAGE, 25 December. A story lands about a third of
-   what it reads (applyStory), so one story on a new record leaves every
-   address under 4, and the page answered it with "nothing reaches the line
-   yet": the person had written, been read, and found the page empty. With
-   nothing held and a story on the record, what it did put down is shown, the
-   heaviest first, the same addresses a release would take (relQueueOf). Each
-   pill wears its own small weight, and Held still counts only what is held. */
 function impLive(){
- var a=W.filter(function(n){return n.sq>=4||n.pole>=4;});
- if(!a.some(function(n){return n.sq>=4;})&&typeof relQueueOf==='function'&&typeof CURP!=='undefined'&&CURP&&CURP.story&&(CURP.story.entries||[]).length)
-  relQueueOf(8).forEach(function(n){if(a.indexOf(n)<0)a.push(n);});
- return a.sort(function(a,b){return b.sq-a.sq;});}
+ return W.filter(function(n){return n.sq>=4||n.pole>=4;}).sort(function(a,b){return b.sq-a.sq;});}
 /* pending imprints the sniffer has found but that are not committed yet.
    they draw as ghosts, so you can see where the text is about to land. */
-/* WHAT BUILDS A PATTERN, 25 December. A saboteur runs on the average of its
-   addresses, so it can run with none of them at 4, and the grouping skipped
-   every one like that: a person with saboteurs opened the tab on nothing at
-   all, not even a line saying so. The ones at 4 or over, or its four heaviest
-   when there are none. */
-function impLeaves(s){
- var a=leaves(s).filter(function(n){return n.sq>0;}).sort(function(x,y){return y.sq-x.sq;}), h=a.filter(function(n){return n.sq>=4;});
- return h.length?h:a.slice(0,4);}
 function impGhosts(){
  if(!ST_PARSED||!stMine())return [];
  var out={},seen={},order=[];
@@ -93768,34 +94104,7 @@ function impSeedPicks(){
  if(Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))return;
  if(typeof relQueueOf!=='function')return;
  relQueueOf(3).forEach(function(n){IMP_PICK[n.i]=true;});}
-/* THE PICKS OUTLIVE THE PAGE, 25 December. IMP_PICK was memory only, so a
-   person who had chosen what to release and reloaded, or pressed Back and
-   came again, found the three seeded picks in place of their own. They are
-   kept in this browser under the record they belong to, as address numbers
-   and never a word, and read back once per record. An empty list is a choice
-   too, so it stops the seed; a list naming nothing this body holds is
-   dropped. A worked example keeps nothing. A store that refuses says nothing
-   here, because nothing on the page claimed the picks were saved. */
-var IMP_PICKS_KEY='source.picks.', IMP_PICK_FOR=null;
-function impPickOn(){return typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&typeof CURP!=='undefined'&&!!CURP&&!!CURP.id&&!showOnly(CURP);}
-function impPickSync(){
- if(!impPickOn())return;
- if(IMP_PICK_FOR!==CURP.id){
-  IMP_PICK_FOR=CURP.id;
-  /* a pick already made for this record in this visit wins over the stored list */
-  if(!Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];})){
-   var a=null; try{a=JSON.parse(STORE.get(IMP_PICKS_KEY+CURP.id)||'null');}catch(e){a=null;}
-   if(Array.isArray(a)){
-    IMP_PICK={}; a.forEach(function(i){if(BY[i]&&BY[i].cf)IMP_PICK[i]=true;});
-    if(typeof STV!=='undefined'&&(!a.length||Object.keys(IMP_PICK).length))STV.impSeedFor=CURP;}
-   return;}}
- var s=JSON.stringify(Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).map(Number));
- try{var k0=IMP_PICKS_KEY+CURP.id, was=STORE.get(k0);
-  /* nothing was ever picked and nothing is: no list, so the seed still runs */
-  if(was===s||(!was&&s==='[]'&&(typeof STV==='undefined'||STV.impSeedFor!==CURP)))return;
-  STORE.set(k0,s);}catch(e){}}
 function impRender(){
- impPickSync();
  var host=document.getElementById('imp'); if(!host)return;
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
     the Journal's stPaintAll calls this on every keystroke, so without this
@@ -93839,7 +94148,7 @@ function impRender(){
     rail. A number that counts a person's progress as their load is worse than
     no number. */
  var held=live.filter(function(n){return n.sq>=4;});
- var filled=live.filter(function(n){return n.sq<4&&n.pole>=4;}).length;
+ var filled=live.length-held.length;
  /* AND THE LABEL IS ONE WORD, which the new voice gate caught in this very
     string within minutes of landing. "Held, 8, filled in 13" is three counts
     wearing a label's clothes, and a comma means a second part where a name
@@ -93929,9 +94238,10 @@ function impRender(){
     +'</em></div>'+cloud(seg);});
  } else if(IMP_GROUP==='sab'){
   if(!lockSees('sab')) h+=lockPanelHtml('sab');
-  else if(!IX.r.sabs.length) h+='<div class="ip-none">No saboteur is running. One shows here once the patterns that build it are heavy enough.</div>';
+  else if(!IX.r.sabs.length) h+='<div class="ip-none">Nothing is compounding yet.</div>';
   IX.r.sabs.slice(0,10).forEach(function(s){
-   var lv=impLeaves(s); if(!lv.length)return;
+   var lv=leaves(s).filter(function(n){return n.sq>=4;});
+   if(!lv.length)return;
    h+='<div class="ip-bh" style="--c:'+(s.over?'var(--alarm)':seatCol(lv[0].b))+'">'+esc(s.nm)
     +'<em class="plain">'+(s.score?fmtPct('match',s.score)+' match, ':'')+'weight '+fmtPct('chain',s.w)+'</em></div>'+cloud(lv);});
  } else if(IMP_GROUP==='story'){
@@ -93961,7 +94271,8 @@ function impRender(){
   var rung=IX.r[IMP_GROUP==='cx'?'cxs':(IMP_GROUP==='hy'?'hys':'sups')]||[];
   if(!rung.length) h+='<div class="ip-none">Nothing is running at this layer yet.</div>';
   rung.slice(0,10).forEach(function(s){
-   var lv=impLeaves(s); if(!lv.length)return;
+   var lv=leaves(s).filter(function(n){return n.sq>=4;});
+   if(!lv.length)return;
    h+='<div class="ip-bh" style="--c:'+seatCol(lv[0].b)+';--bc:'+(IMP_BRIGHT[lv[0].b]||seatCol(lv[0].b))+'">'+esc(s.nm)
     +'<em class="plain">'+(s.score?fmtPct('match',s.score)+' match, ':'')+'weight '+fmtPct('chain',s.w)+'</em></div>'+cloud(lv);});
  } else if(IMP_GROUP==='mask'){
@@ -106217,7 +106528,7 @@ function j3Delete(i){
  JR3.ask=null;
  JR3.gone={rec:p, e:e, i:i, took:took, layer:layer, cut:cut, said:said};
  if(STV.lastT===e.t){STV.lastT=null; STV.lastFound=[]; STV.lastOpen=false;
-  if(typeof QPG!=='undefined'){QPG.text=''; QPG.marks=null; QPG.marksText=''; if(typeof qpgDraft==='function')qpgDraft('');}}
+  if(typeof QPG!=='undefined'){QPG.text=''; QPG.marks=null; QPG.marksText='';}}
  if(STV.unsaved===e.t)STV.unsaved=null;
  j3StoriesMoved();
  status(storyAdded(e)==='unknown'?'Story deleted. Its charge stays.':'Story deleted.');
@@ -106595,8 +106906,7 @@ function sumStoryParts(r){
 
  /* TWO. the psychological into the body. */
  if(held.length){
-  /* its own subject, 25 December: "That" opened a paragraph and pointed at nothing in it */
-  p.push('What is running reaches the body at '+seatB(held[0].k,held[0].b,'address')+', on the '
+  p.push('That reaches the body at '+seatB(held[0].k,held[0].b,'address')+', on the '
    /* the weight is the reading. "of 10" made it a mark out of ten. */
    +seatB(String(held[0].cf).toLowerCase(),held[0].b,String(held[0].cf).toLowerCase(),'feeling')
    +' '+unp('axis')+', at a weight of '
@@ -106641,15 +106951,10 @@ function sumStoryParts(r){
       why the avatar is short, and the ledger cannot show the chain. What the
       instrument can say is that the part is not passing and which charge sits
       under it. Round J13. */
-   /* THE LINES ARE THEIR SENTENCES, SO THEY ARE QUOTED, 25 December. Each was
-      typed with its own capital and full stop, and dropped in bare it ended
-      this sentence twice before its verb: "Someone who is held. and Someone
-      who asks for help. are not passing." And "the charge named above" is
-      said only when the paragraph above named one. */
-   ? ' Against the avatar you stated, '+blocked.map(function(x,i){
-       return (!i?'':i===blocked.length-1?' and ':', ')+'\u201c<b>'+esc(String(x.pair.be).trim().replace(/[.!?]+$/,''))+'</b>\u201d';}).join('')
-     +(blocked.length>1?' are not passing.':' is not passing.')
-     +(held.length?' The charge named above sits under '+(blocked.length>1?'them.':'it.'):'')
+   ? ' Against the avatar you stated, '+blocked.map(function(x){
+       return '<b>'+esc(x.pair.be)+'</b>';}).join(' and ')
+     +(blocked.length>1?' are not passing. The charge named above sits under them.'
+                       :' is not passing. The charge named above sits under it.')
    : ' Every point your avatar depends on is passing.';
  }else{
   gapLine=' No avatar has been stated, so there is nothing to measure this against. '
@@ -116446,12 +116751,6 @@ function relRestSkipHtml(id){
  var f=relRestFloorLeft();
  return '<button class="btn" id="'+id+'"'+(f>0?' disabled':'')+'>'+relRestSkipW(f)+'</button>';}
 /* the ring, its time and Skip, moved by the second in place */
-/* Skip on the ordinary run's rest: the results now, and the session says the
-   rest was skipped, the same line restoff writes in relCoolDown */
-function relRestSkip(){
- if(!relResting())return;
- RUN.settled=true; relTicker(false); relHush(); RUN.cool=COOLING.length;
- relOutcome({cooldown:'skipped'},true); relRender();}
 function relRestSync(id){
  var left=relSettleLeft(), s=document.getElementById('relset'), d=document.getElementById('relsetd'),
   b=document.getElementById(id), f=relRestFloorLeft();
@@ -116493,11 +116792,7 @@ function relClosing(t,halted){
     a line opened for the first time; this counts release lines said, every
     pass, so one address at a dose of a hundred read "200 patterns" on a run
     that spent four. One word per concept. */
- /* BOTH HALVES, 25 December: the results card one screen later counts every
-    line said, release and reframe, and so does the ready screen before it.
-    This counted the release half alone, so one run was 50 lines here and 100
-    there. The reframes are still named after it. */
- var n=((t&&t.said)||0)+((t&&t.put)||0), u=n===1?' line':' lines';
+ var n=(t&&t.said)||0, u=n===1?' line':' lines';
  var out=[halted?'You ended early. You released '+n+u+'.'
   :'Congratulations. You finished your release: '+n+u+'.'];
  var rf=relReframeSay(t&&t.ref); if(rf)out.push(rf);
@@ -117712,7 +118007,7 @@ function relSecond(){
  var e=document.getElementById('relel'); if(e)e.textContent=relMMSS(relElapsed());
  relRunDialSync();
  if(RUN.phase!=='done'||!RUN.settleAt||RUN.settled)return;
- var left=relRestSync('');
+ var left=relRestSync('relrest');
  relTopSync();
  if(left<=0){RUN.settled=true; relTicker(false); relOutcome({cooldown:'full'},true);
   /* THE END OF THE REST IS HEARD, ONCE. Five minutes with the eyes closed
@@ -117895,15 +118190,12 @@ function relReviewedSettlement(runId,plan,dose,observation){
    the screen it already named, so the count form returns. */
 function relEndNote(){
  if(!RUN.halted||RUN.reach==null||RUN.reach>=RUN.planN)return '';
- /* counted in lines said, as the heading over it is, 25 December. This counted
-    plan entries, each said as many times as the size asks, so a card read "You
-    released 7 lines" over "2 of 24 lines were said". */
- var t=RUN.tally||{said:0,put:0,of:0,putOf:0}, said=t.said+t.put, all=t.of+t.putOf, rest=all-said, paid=(RUN.meter&&RUN.meter.added)||0;
+ var rest=RUN.planN-RUN.reach, paid=(RUN.meter&&RUN.meter.added)||0;
  return '<div class="rel-note" id="relendnote">You ended this '+(RUN.rerun?'rerun':'release')+' early. '
-  +said+' of '+all+(all===1?' line was':' lines were')+' said. '
+  +RUN.reach+' of '+RUN.planN+(RUN.planN===1?' line was':' lines were')+' said. '
   +(RUN.rerun?'A rerun costs nothing. '
     :'You were charged for '+paid+' new '+(paid===1?'line':'lines')+', not for the whole plan. ')
-  +'The other '+rest+(rest===1?' line was':' lines were')+' never said'
+  +'The other '+rest+(rest===1?' line was':' lines were')+' never started'
   +(RUN.rerun?'.':', so '+(rest===1?'it was':'they were')+' not charged.')+'</div>';}
 /* THE GIFT RAN OUT ON THIS RUN, said once, on the results of the run that spent
    its last pattern, and nowhere else. REVIEW-arch/TALLY.md ruling 8: "the gift
@@ -118436,8 +118728,8 @@ function relNavDo(cmd){
   else if(cmd==='end')relNavClick('relstop');
   return;}
  if(relResting()||(ph==='done'&&RUN.settleAt&&!RUN.settled)){
-  /* the rest has one way on, Skip, and it lands on the results */
-  if(cmd==='skiprest'||cmd==='next'||cmd==='done'||cmd==='end')relNavClick('relrest');
+  /* the rest has one way out, Done, which leaves it where it stands */
+  if(cmd==='skiprest'||cmd==='next'||cmd==='done'||cmd==='end')relNavClick('relclose');
   return;}
  if(ph==='done'){if(cmd==='done'||cmd==='end'||cmd==='next')relNavClick('relclose');return;}}
 /* THE MICROPHONE OPENS WITH THE WELCOME WHEN VOICE IS ON. The person switched
@@ -118937,33 +119229,6 @@ function relJournal(){
   rerun:!!RUN.rerun, first:!!RUN.first, dose:RUN.dose, plan:(RUN.plan||[]).slice(),
   queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:RUN.idx, pass:RUN.pass,
   heavy:RUN.heavy||{}, storyT:RUN.storyT||null}));}catch(e){}}
-/* A QUICK RELEASE IS KEPT THE SAME WAY, 25 December. The note above said it
-   settles its own journey, and it does, except when the page goes away: a
-   reload or Back in the middle of one lost every line said, with nothing on
-   the record and nothing told. Each line the session paints writes where it
-   stands (relReviewedSync), and the next boot settles it through the quick
-   run's own writer. Quick is marked so the two are never settled as each
-   other. */
-function relQuickJournal(i,p){
- if(!relJournalOn()||!RUN.open||RUN.quickLimit==null||!CURP||!CURP.id||showOnly(CURP))return;
- if(!RUN.jpid)RUN.jpid=CURP.id;
- if(RUN.jpid!==CURP.id)return;
- try{STORE.set(REL_JOURNAL+RUN.jpid,JSON.stringify({v:1, quick:true, id:RUN.id, pid:RUN.jpid, t:new Date().toISOString(),
-  rerun:false, first:false, dose:RUN.dose, plan:(RUN.plan||[]).slice(),
-  queue:(RUN.queue||[]).map(function(n){return n.i;}), idx:i, pass:p, heavy:{}, storyT:RUN.storyT||null}));}catch(e){}}
-function relResumeQuick(j){
- RUN.quickLimit=j.plan.length; RUN.phase='idle';
- var ack=j.idx*j.dose+j.pass, reach=relReachedCount(j.plan.length,j.idx,j.pass), r=null;
- if(!reach)return false;
- RUN.qrAuth={runId:j.id};
- try{r=qrSettleRun(j.id,j.plan.slice(),j.dose,{phase:'stopped',acknowledged:ack,reach:reach,planN:j.plan.length},CURP);}
- finally{RUN.qrAuth=null; RUN.quickLimit=null;}
- if(!r||!r.ok){status('Your last Quick Release stopped before its end. '+(r&&r.code==='save-refused'
-  ?'This browser would not save it. Nothing was charged and your record is as it was.':'It could not be saved. Nothing was charged.'),'fail'); return false;}
- if(r.dup)return true;
- status('Your last Quick Release stopped before its end. The '+reach+' of '+j.plan.length+(j.plan.length===1?' line':' lines')
-  +' you reached '+(reach===1?'is':'are')+' on your record, and you were charged only for those.');
- return true;}
 function relJournalClear(pid){
  if(!relJournalOn()||!pid)return;
  try{if(typeof STORE.remove==='function')STORE.remove(REL_JOURNAL+pid); else STORE.set(REL_JOURNAL+pid,'');}catch(e){}}
@@ -118993,7 +119258,6 @@ function relResume(){
  relPick(j.queue,j.storyT?{story_t:j.storyT}:null);
  RUN.open=false; RUN.id=j.id; RUN.jpid=j.pid; RUN.rerun=j.rerun; RUN.first=j.first;
  RUN.dose=j.dose; RUN.plan=j.plan.slice(); RUN.queue=relReached(RUN.pick,RUN.plan); RUN.heavy=j.heavy;
- if(j.quick)return relResumeQuick(j);
  RUN.phase='run'; RUN.idx=j.idx; RUN.pass=j.pass; RUN.halted=true; RUN.paused=false;
  if(!RUN.queue.length||relReach()===0){RUN.phase='idle'; relRender(); return false;}
  RUN.resumed=true;
@@ -119026,43 +119290,7 @@ function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldo
 document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!RUN.open||e.defaultPrevented)return;
  var x=document.getElementById('relx'); if(!x||x.disabled)return;
- e.preventDefault(); e.stopPropagation();
- if(document.getElementById('relendq')){relEndAskOff(true);return;}
- if(relEndAskCan()){relEndAsk();return;}
- x.click();},true);
-/* ESCAPE ASKS WHILE THE LINES RUN, 25 December. It pressed the cross, so one
-   brushed key in the middle of a list ended the session, wrote it and charged
-   it, with no way back into it. The line pauses, and the one action gives its
-   place to the two answers; Escape again is Keep going, so a second brush
-   ends nothing either. The cross and End session are pressed on purpose and
-   still end it at once. Before a line is said there is nothing to lose, and
-   on the rest and the results Escape leaves, as it did. Asked on the card
-   itself, never in a box over it. */
-function relEndAskCan(){
- var v=REL_REVIEWED_VIEW;
- if(v&&!v.ended&&v.id===RUN.id)return true;
- return RUN.phase==='run'&&relReach()>0;}
-function relEndAsk(){
- var f=document.getElementById('relfoot'); if(!f)return;
- var quick=!!document.getElementById('relqrpause'), p=document.getElementById(quick?'relqrpause':'relpause'), was=!!RUN.paused;
- /* the pause first: on the ordinary list it draws the foot again */
- if(!was&&p)p.click();
- f=document.getElementById('relfoot'); if(!f)return;
- f.classList.add('rel-asking');
- f.insertAdjacentHTML('beforeend','<div class="rel-endq" id="relendq" role="group" aria-labelledby="relendqh"'+(was?' data-was="1"':'')+'>'
-  +'<b id="relendqh">End this release?</b><button type="button" class="btn" id="relendno">Keep going</button>'
-  +'<button type="button" class="btn" id="relendyes">End session</button></div>');
- document.getElementById('relendno').onclick=function(){relEndAskOff(true);};
- document.getElementById('relendyes').onclick=function(){
-  relEndAskOff(false);
-  var b=document.getElementById(quick?'relqrstop':'relstop'); if(b)b.click();};
- try{document.getElementById('relendno').focus({preventScroll:true});}catch(e){}}
-/* go: carry on, unless the person had paused it themselves before the key */
-function relEndAskOff(go){
- var q=document.getElementById('relendq'); if(!q)return;
- var was=q.hasAttribute('data-was'), f=document.getElementById('relfoot'); q.remove(); if(f)f.classList.remove('rel-asking');
- if(!go||was||!RUN.paused)return;
- var p=document.getElementById('relqrpause')||document.getElementById('relpause'); if(p)p.click();}
+ e.preventDefault(); e.stopPropagation(); x.click();},true);
 /* ============================================================
    THE SEAT TONE FOLLOWS THE CARD.
 
@@ -119584,11 +119812,6 @@ function relPopCss(){return [
  'html.keep-on .rel-card .rel-foot.rel-act{padding-bottom:calc(26px + var(--keep-h,0px))}',
  '.rel-card .rel-act1,.rel-card .rel-foot .btn.pri{width:200px;height:48px;min-height:48px;border-radius:999px;background:var(--ink);color:#fff;border:0;font-size:16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}',
  '.rel-card .rel-act1:hover{background:#000}',
- '.rel-card .rel-asking>.rel-act1{display:none}',
- '.rel-card .rel-endq{display:flex;align-items:center;justify-content:center;gap:12px}',
- '.rel-card .rel-endq b{font-size:16px;font-weight:500;color:var(--ink);white-space:nowrap}',
- '.rel-card .rel-endq .btn{min-height:48px;height:48px;border-radius:999px;padding:0 20px;font-size:16px;white-space:nowrap}',
- '@media(max-width:720px){.rel-card .rel-endq{flex-wrap:wrap;gap:4px 12px}.rel-card .rel-endq b{flex:1 0 100%;text-align:center;line-height:18px}.rel-card .rel-endq .btn{min-height:44px;height:44px}.rel-card .rel-foot.rel-act.rel-asking{height:auto;padding-bottom:12px}}',
  '.rel-card .rel-act1 .rel-ic{width:18px;height:18px}',
  '.rel-card .rel-res>.rel-note#relendnote{margin:6px 0 0;padding:0;background:none;border:0;box-shadow:none;font-size:13px;font-weight:var(--w-text);opacity:.7;text-align:center}',
  '.rel-ready.rel-stage{justify-content:flex-start}',
@@ -119615,7 +119838,6 @@ function relPopCss(){return [
  '.rel-relr{display:flex;align-items:center;border-bottom:1px solid rgba(27,23,20,.10);text-align:left}',
  '.rel-relr:last-child{border-bottom:0}',
  '.rel-relnm{flex:1;color:var(--ink)}',
- '.rel-relmv{color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}','.rel-relmv i{font-style:normal}','.rel-relmv b{color:var(--ink);font-weight:500}',
  '.rel-ok{width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
  '.rel-base{text-align:center}',
  '.rel-baseh{font-weight:600;color:var(--dim)}',
@@ -119762,13 +119984,7 @@ function relPopCss(){return [
  +'.rel-card[data-ph="opening"] .rel-stage{padding:0 64px}'
  +'.rel-cr .rel-cr-i[data-d="0"]{font-size:min(20px,var(--curfs,20px))}'
  +'.rel-cr .rel-cr-i[data-d="1"]{font-size:15px;line-height:21px}'
- +'.rel-card[data-ph="opening"] .rel-stage>.rel-speak{font-size:20px}'
- /* the rest and the results take the card's width, 25 December: with the rails
-    beside them the list ran under the green bars and the weights off the edge,
-    and nothing on a rail moves once the lines are said */
- +'.rel-card:is([data-ph="rest"],[data-ph="done"]) .rel-rl{display:none!important}'
- +'.rel-card:is([data-ph="rest"],[data-ph="done"]) .rel-scroll{padding-left:20px!important;padding-right:20px!important;box-sizing:border-box}'
- +'.rel-rel{width:100%}.rel-card .rel-res{width:100%}.rel-card .rel-res .rel-hero,.rel-hero{margin-top:28px}.rel-sd{margin-top:72px}}'
+ +'.rel-card[data-ph="opening"] .rel-stage>.rel-speak{font-size:20px}}'
 ].join('\n');}
 function relCss(){
  if(document.getElementById('rel-cr-css'))return;
@@ -121167,7 +121383,7 @@ function relReviewedOpen(handle,onEnd,opts){
   if(on&&!RUN.paused){RUN.paused=true;RUN.pauseAt=Date.now();}
   else if(!on&&RUN.paused){RUN.paused=false;RUN.pausedMs=(RUN.pausedMs||0)+(RUN.pauseAt?Date.now()-RUN.pauseAt:0);RUN.pauseAt=0;}
   /* the host refuses a bookmark while paused, so the button says so */
-  book.disabled=on; if(!on)relEndAskOff(false);}
+  book.disabled=on;}
  pause.onclick=function(){
   var on=pause.getAttribute('aria-label')==='Play';
   /* a deliberate Play retries a voice this run had given up on, the
@@ -121203,8 +121419,6 @@ function relReviewedSync(v){
  var L=s.querySelector('.rel-cr-l');
  if(L){relCarFocus(L,relCarRows(L).indexOf(row));
   relScroll(L,row.offsetTop+row.offsetHeight/2-L.clientHeight/2,false);}
- /* where the session stands, kept against a reload (relQuickJournal) */
- if(v.onEnd)relQuickJournal(i,p);
  var at=relAt(i),pr=relPrompt(at);
  relQrChrome(v,at,i,p,pr);
  var t=row.querySelector('.rel-cr-t'),say=document.getElementById('relqrsay');
@@ -121260,8 +121474,6 @@ function relQrChrome(v,at,i,p,pr){
    just watched a list of release lines will otherwise assume they did. */
 function relReviewedEnded(v){
  v.ended=true;
- /* over in this page, so a reload has nothing left to settle */
- relJournalClear(RUN.jpid);
  var st=v.host.state(), ph=st&&st.phase;
  var lead=ph==='complete'?'Quick Release finished.':ph==='revoked'?'Quick Release stopped because its plan changed.':'Quick Release ended.';
  /* SAID ONLY ONCE IT IS TRUE, 4 December. With a settlement behind the
@@ -121280,9 +121492,7 @@ function relReviewedEnded(v){
   Promise.resolve().then(function(){return end(ph);}).then(function(t){
    var box=sc&&sc.querySelector('.rel-qrend'); if(box&&t)box.textContent=lead+' '+t;
    /* a run CQ started is told to CQ, after the save (ui/hub.js) */
-   if(typeof hubRunEnd==='function')hubRunEnd({id:rid,ph:ph,reach:(st&&st.acknowledged)||0,rest:!!rest});
-   /* the rest is switched off: straight to what it did */
-   if(!rest&&ph!=='revoked')relQuickResults(v);},
+   if(typeof hubRunEnd==='function')hubRunEnd({id:rid,ph:ph,reach:(st&&st.reach)||0,rest:!!rest});},
    function(){var box=sc&&sc.querySelector('.rel-qrend'); if(box)box.textContent=lead+' The save could not be confirmed.';});}
  /* THE REST, 13 December: a walk that reached a line rests as the ordinary
     run does. Said only on a finish, and only the product's own sentence. */
@@ -121296,20 +121506,9 @@ function relReviewedEnded(v){
   if(ph==='complete'&&v.voiced&&!(typeof hubRunMine==='function'&&hubRunMine()))relSay({kind:'cool',text:REL_REST},function(){},function(){});
   v.rest=setInterval(function(){relReviewedRestTick(v);},1000);}
  if(f){f.innerHTML=(rest?relRestSkipHtml('relqrskip'):'')+'<button class="btn" id="relqrdone" type="button">Done</button>';
-  var d=document.getElementById('relqrdone'); d.onclick=function(){relReviewedRestStop(v);if(relQuickResults(v)){relHush();if(typeof hubRestDone==='function')hubRestDone();return;}relClose();};
+  var d=document.getElementById('relqrdone'); d.onclick=function(){relReviewedRestStop(v);relClose();};
   var k=document.getElementById('relqrskip'); if(k)k.onclick=function(){if(relRestFloorLeft()>0)return;relReviewedRestEnd(v,false);};
   try{d.focus({preventScroll:true});}catch(e){}}}
-/* A QUICK RELEASE ENDS ON THE SAME RESULTS, 25 December. It ended on "Saved to
-   your record. 12 new lines charged to your allowance." and a Done, so the
-   fastest way in was the one way that never said what it did. The settlement
-   (qrSettleRun, ui/quickrelease.js) leaves the figures relResults reads on
-   RUN, taken around its own write. False, and the card stays as it was, when
-   nothing was saved. */
-function relQuickResults(v){
- if(REL_REVIEWED_VIEW!==v||!RUN.open||RUN.id!==v.id||RUN.resFor!==v.id)return false;
- relReviewedRestStop(v); relReviewedUnview(); relTicker(false);
- RUN.phase='done'; RUN.done=true; RUN.settleAt=0; RUN.settled=true; RUN.cool=COOLING.length;
- relRender(); return true;}
 function relReviewedRestTick(v){
  var box=document.getElementById('relqrrest');
  if(REL_REVIEWED_VIEW!==v||!RUN.open||!box){relReviewedRestStop(v);return;}
@@ -121321,7 +121520,6 @@ function relReviewedRestEnd(v,full){
  var box=document.getElementById('relqrrest'); if(box)box.remove();
  var k=document.getElementById('relqrskip'); if(k)k.remove();
  if(full&&typeof sfx==='function')sfx('done',true);
- relQuickResults(v);
  if(typeof hubRestDone==='function')hubRestDone();}
 
 /* the bookmarked lines on the results, in the order the run said them */
@@ -121445,16 +121643,6 @@ function relAhsHtml(){
   +(d===null?'':fig('before','Before',Math.round(a.hz)+' Hz'))
   +fig(d===null?'harmonic signature':'after',d===null?'Signature':'After',Math.round(b.hz)+' Hz')
   +(d===null?'':fig('moved','Moved',(d>0?'+':'−')+Math.abs(Math.round(d))+' Hz'))+'</div>');}
-/* WHAT MOVED, FIRST, 25 December. The list under the heading named what was
-   said and ticked it, and the one figure the release changed there, the weight
-   at that address, sat eight sections down in a table. It stands on the row
-   now, before and after, off the record after the save and never off the plan.
-   An address the run did not move shows its tick and no figures. */
-function relMoved(x){
- if(typeof x.sq0!=='number'||typeof x.sq1!=='number')return '';
- var a=fmtPct('weight',x.sq0), b=fmtPct('weight',x.sq1); if(a===b)return '';
- return '<span class="rel-relmv tipu"'+unpAttr('weight','rel','Weight')+' aria-label="Weight, '+a+' before, '+(b===PCT_DASH?'nothing':b)+' now">'
-  +a+' <i aria-hidden="true">\u2192</i> <b>'+b+'</b></span>';}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
@@ -121473,7 +121661,7 @@ function relResults(){
  if((RUN.log||[]).length)out+='<div class="rel-rel"><div class="rel-relh">Released</div>'
   +RUN.log.map(function(x){
    return '<div class="rel-relr" style="--c:'+esc(seatCol(x.band))+'"><span class="rel-seatd rel-seatd-s" aria-hidden="true">'+relSeatMark(x.band,16)+'</span>'
-    +'<span class="rel-relnm">'+esc(x.name)+'</span>'+relMoved(x)
+    +'<span class="rel-relnm">'+esc(x.name)+'</span>'
     +'<svg viewBox="0 0 24 24" class="rel-ok" role="img" aria-label="Released"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>';}).join('')+'</div>';
  var _cq=compute();
  if(RUN.cq0!=null&&_cq.answered)out+='<div class="rel-base" id="relrscq"><div class="rel-baseh">'+unp('cq','Your baseline, CQ','rel')+'</div>'
@@ -121562,7 +121750,7 @@ function relResults(){
  out+='<section class="rel-rs rel-rs-d"><h3 class="rel-rs-h">'+unp('every','Every address','rel')+'</h3>'
   +relHeaviest()+relHitRows(RUN.hits)
   +'<div class="rel-sub">'+RUN.log.length+(RUN.log.length===1?' address, ':' addresses, ')
-   +t.put+(t.put===1?' reframe line, ':' reframe lines, ')+cl+' read low, '+RUN.freed+' weight freed</div><div class="rel-log">';
+   +t.put+' recharged, '+cl+' read low, '+RUN.freed+' weight freed</div><div class="rel-log">';
  RUN.log.forEach(function(x,i){
   /* THE RETURN, ON THE SAME MARK, 5 December, the last of the three places
      the team's pick carries one imprint across the release (stRelPanel says
@@ -121759,13 +121947,10 @@ function relRender(){
  } else if(relResting()){
   /* THE REST, on the screen the list ran on: his closing said on the column,
      and the time alone inside one ring. When the ring runs out relSecond draws
-     the results, and there is no second screen. THE ONE ACTION IS SKIP, 25
-     December. It was Done, and Done closed the card, so everybody who did not
-     sit through five minutes never saw what their release did. Skip ends the
-     rest and draws the results, at any time; the cross still leaves. */
+     the results, and there is no second screen. Done leaves at any time. */
   out=relShell({ph:'rest',cls:'rel-resting',col:col0,rails:relRails(RUN.tally||relCounts(true),null,false),
    body:'<div class="rel-stage">'+relClosingCol()+relSettle()+'</div>',
-   foot:'<button class="btn pri rel-act1" id="relrest">Skip the rest</button>'});
+   foot:'<button class="btn pri rel-act1" id="relclose">Done</button>'});
  } else if(RUN.phase==='done'){
   /* THE RESULTS, the screen he called congratulations, see relResults. "A
      release empties the story, that's gone." Struck by him at round IG, with
@@ -121961,7 +122146,6 @@ function relRender(){
  if((b=document.getElementById('relplan')))b.onclick=function(){relClose();
   if(typeof paywallOpen==='function')paywallOpen(null,null);
   else if(typeof planTiersOpen==='function')planTiersOpen(); else setTab(TAB.SETTINGS);};
- if((b=document.getElementById('relrest')))b.onclick=relRestSkip;
  if((b=document.getElementById('relclose')))b.onclick=relClose;
  if((b=document.getElementById('relrit')))b.onclick=function(){var lg=RUN.log.slice();relClose();ritOpen(lg);};
  /* END, ON EVERY PHASE. Before the list there is nothing to commit, so End
@@ -123006,17 +123190,7 @@ function qrSettleRun(runId,plan,dose,obs,profile){
  /* CQ and DQ before the write, for the receipt below, read where relCoolDown
     reads its own: before the first relWrite moves anything */
  var pre=compute();
- var at0=Math.floor(obs.acknowledged/dose), ps0=obs.acknowledged%dose;
- /* what the results card says of this run, read where relCoolDown reads its
-    own: the counts where the walk stopped, and each address before the write */
- var res={tally:relQrAt(function(){return relCounts();},at0,ps0), bank0:relBankN(), vault0:relVaultN(), marks0:relMarksNow(),
-  ex0:pre.EX, dq0:pre.DQ, cq0:pre.CQ, ahs0:relAhsOf(pre), hits:relHits(pre), log:[], freed:0};
- queue.forEach(function(n){
-  var sq0=n.sq, m=relWrite(queue,n,sq0*10);
-  res.freed+=Math.abs(m.d);
-  res.log.push({node:n.i,name:n.k,band:n.b,fetter:n.cf,sq0:sq0,
-   opp:(CHILD.filter(function(c){return c.nm===n.cf;})[0]||{}).opp||'',
-   w0:Math.round(sq0*10),d:m.d,w1:m.w1,cleared:(m.w1<=6),heavy:[],felt:false});});
+ queue.forEach(function(n){relWrite(queue,n,n.sq*10);});
  var r=qrSettle(CURP,runId,st.keys), ok=!!(r&&r.settled);
  if(ok){
   var said=qrSaidSplit(plan,dose,obs.acknowledged);
@@ -123058,7 +123232,6 @@ function qrSettleRun(runId,plan,dose,obs,profile){
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
  if(rc&&rc.ok&&obs.phase==='complete')questNamed('release',runId);
- if(obs.phase==='complete')qpgDraft('');
  /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
     is the Quick Release's own copy of relCoolDown's, so the flush that one
     does (relFlushPicks, WHAT WAS RUN LEAVES THE PLATE) is done here as well,
@@ -123067,23 +123240,7 @@ function qrSettleRun(runId,plan,dose,obs,profile){
     After the save and the receipt, so a refused save, which returned above,
     leaves the picks where they were. */
  if(typeof relFlushPicks==='function')relFlushPicks(queue,relShare(plan,st.keys));
- qrResultsKeep(res,post,queue,plan,st,obs,r);
  return {ok:true,status:'committed',added:r.added};}
-/* the figures relResults reads, on RUN, after the save and never before it.
-   What changed is asked on the card unless CQ is running this one, who asks it
-   aloud (hubRestDone), so it is never asked twice. The patterns reached are
-   named and carry no Hit or Hold: those need the hit log's session, which this
-   writer does not open. */
-function qrResultsKeep(res,post,queue,plan,st,obs,r){
- Object.keys(res).forEach(function(k){RUN[k]=res[k];});
- RUN.resFor=RUN.id; RUN.freed=Math.round(res.freed*10)/10;
- RUN.halted=obs.phase!=='complete'; RUN.reach=st.reach; RUN.planN=plan.length;
- RUN.meter={added:r.added,fresh:r.fresh||[]}; RUN.queue=queue; RUN.saved=true; RUN.ritDone=0;
- RUN.bank1=relBankN(); RUN.vault1=relVaultN(); RUN.ahs1=relAhsOf(post);
- var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
- RUN.marksNew=relMarksNow(true).filter(function(m){return !was[m.k];});
- RUN.log.forEach(function(x){var n=BY[x.node]; x.sq1=n?n.sq:null;});
- RUN.ask=!(typeof hubRunMine==='function'&&hubRunMine()); RUN.said=null; RUN.saidSaved=null; RUN.skip=false;}
 /* openUsage for qrAuthorizedTextJourney: reserve against the allowance,
    generate on the device, and hand back complete and cancel for the run.
    A refusal is a named code the journey already knows, never a throw, so a
@@ -123497,23 +123654,9 @@ function qpgClose(){
  var k=QPG_FROM; QPG_FROM=null;
  setTab(typeof k==='number'&&k!==TAB.QUICK?k:TABHOME);
  var t=document.getElementById('navtog'); if(t&&t.offsetParent)t.focus();}
-/* THE WORDS IN THE BOX OUTLIVE THE PAGE, 25 December: a reload or Back before
-   Begin emptied it. Kept in this browser only, under the record on screen,
-   until a session on them has run to its end or the box is emptied. A worked
-   example keeps nothing. */
-var QPG_DRAFT='source.quickdraft.';
-function qpgDraft(v){
- if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||!CURP||!CURP.id||showOnly(CURP))return '';
- var k=QPG_DRAFT+CURP.id;
- try{
-  if(v===undefined)return String(STORE.get(k)||'').slice(0,1200);
-  if(v)STORE.set(k,String(v).slice(0,1200)); else if(typeof STORE.remove==='function')STORE.remove(k); else STORE.set(k,'');
- }catch(e){}
- return '';}
 function qpgRender(){
  var h=document.getElementById('quickpg'); if(!h)return;
  qpgCss();
- if(!QPG.text){QPG.text=qpgDraft(); var b0=document.getElementById('qpg-text'); if(b0&&!b0.value)b0.value=QPG.text;}
  if(!h.firstChild){
   h.innerHTML='<button type="button" class="qpg-x" id="qpg-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="qpg-col">'
    +'<h1 class="qpg-t">'+QPG_BOLT+'<span>Quick Release</span></h1>'
@@ -123526,7 +123669,7 @@ function qpgRender(){
    +'<i class="qpg-rail"></i><i class="qpg-fill"></i>'+REL_DOSES.map(function(d,i,a){return '<i class="qpg-hash'+(i===a.length-1?' on':'')+'" style="left:'+(7+544*i/(a.length-1))+'px"></i>';}).join('')+'<i class="qpg-thumb"></i></div>'
    +'<button type="button" class="qpg-go" id="qpg-go">Generate session<span aria-hidden="true">\u2192</span></button></div>';
   var box=h.querySelector('#qpg-text'); box.value=QPG.text||'';
-  box.oninput=function(){QPG.text=this.value; qpgDraft(QPG.text);};
+  box.oninput=function(){QPG.text=this.value;};
   box.onkeydown=function(ev){if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)){ev.preventDefault();qpgGenerate();}};
   h.querySelector('#qpg-x').onclick=qpgClose;
   h.querySelector('#qpg-go').onclick=qpgGenerate;
@@ -132256,26 +132399,15 @@ function rit9PastStop(id){
  ritRender(); return true;}
 
 /* ---------------- the centre: challenges over the week ---------------- */
-/* A CHALLENGE OPENS, OR SAYS WHY NOT, 25 December. A tile's press painted the
-   rail beside it, which on a phone is off the bottom of the screen, so the
-   press did nothing anybody could see; and a station the person's coherence
-   has not opened read "Not started", the same words as one they could start.
-   The reason is chalMarkRefusal's, the one rule that refuses a day on it. */
-function rit9ChalWhy(id){
- var rid='ch:'+id;
- return (typeof chalMarkRefusal==='function'&&CURP)?chalMarkRefusal(CURP,rid,{cq:(typeof achCqNow==='function')?achCqNow():null}):null;}
-function rit9ChalSay(id){
- var w=rit9ChalWhy(id);
- return w==='locked'?ritChalShut(id):w==='paused'?'Paused':w==='done'?'Complete':'';}
 function rit9TileHtml(c){
- var L=rit9Lv(c.id), sub=rit9ChalSay(c.id)||(!L.n&&!L.full?'Not started':L.done?'Complete':'');
+ var L=rit9Lv(c.id), sub=!L.n&&!L.full?'Not started':L.done?'Complete':'';
  var trk='';
  for(var i=1;i<=L.N;i++){
   var full=i<=L.full, on=!L.done&&i===L.full+1;
   trk+='<span class="r9-seg'+(on?' r9-on':'')+(full?' r9-full':'')+'" style="--w:'+(full?100:on?L.w:0)+'%"><i aria-hidden="true"></i><span>Level '+i+'</span></span>';}
  var say=L.done?'Complete, all '+L.N+' levels kept.'
   :L.full+' of '+L.N+' levels kept, '+L.kept+' of '+L.of+' days into level '+(L.full+1)+'.';
- return '<button type="button" class="r9-tile" style="--c:'+c.col+'" data-act="r9-pick" data-id="c:'+esc(c.id)+'" aria-label="'+esc(c.nm+'. '+(rit9ChalWhy(c.id)==='locked'?ritChalShut(c.id)+'. ':'')+say)+'">'
+ return '<button type="button" class="r9-tile" style="--c:'+c.col+'" data-act="r9-pick" data-id="c:'+esc(c.id)+'" aria-label="'+esc(c.nm+'. '+say)+'">'
   +'<span class="r9-tnm">'+esc(c.nm)+'</span>'
   +'<span class="r9-tsub">'+esc(c.law)+(sub?' \u00b7 '+sub:'')+'</span>'
   +'<span class="r9-trk" role="img" aria-label="'+esc(say)+'"'+(typeof unpAttr==='function'?unpAttr('Level','challenge'):'')+'>'+trk+'</span></button>';}
@@ -132399,7 +132531,7 @@ function rit9Picked(st){
  var rc=ritSchedOf('ch:'+c.id), L=rit9Lv(c.id);
  return {t:'chal', c:c, kind:'chal', seat:c.b, nm:c.nm, line:c.act, how:'',
   when:rc?[rc.at, ritOften(rc.on)].filter(Boolean).join(', '):'', where:'',
-  tm:L.done?'Complete':L.full+' of '+L.N+' kept', why:rit9ChalWhy(c.id), shut:rit9ChalSay(c.id),
+  tm:L.done?'Complete':L.full+' of '+L.N+' kept',
   kept:ritDayOn(M.did,st.today,c.id), live:true};}
 function rit9KvHtml(k,v){return v?'<span class="r9-kk">'+esc(k)+'</span><span class="r9-kv" data-say="value">'+esc(v)+'</span>':'';}
 function rit9SumHtml(P){
@@ -132411,7 +132543,7 @@ function rit9SumHtml(P){
      alone. The name is the press now, the same pop-up the ring opened. */
   +'<div class="r9-snr"><h4 class="r9-snm"><button type="button" class="r9-open" data-act="r9-open" aria-label="'+esc('Open '+P.nm)+'"'
   +rvTip(P.nm,'Everything for '+P.nm+': its days, its timer, and stopping it.')+'>'+esc(P.nm)+'</button></h4></div>'+(P.line?'<p class="r9-sl">'+esc(P.line)+'</p>':'')
-  +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)+rit9KvHtml('Status',P.shut)
+  +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)
   +rit9KvHtml(P.t==='chal'?'Level':'How long',P.tm)+'</div>'
   +(P.how?'<details class="r9-how"><summary>How</summary><p>'+esc(P.how)+'</p></details>':'')+'</div>';}
 /* EVERYTHING ELSE A RITUAL HAD IS ONE PRESS AWAY, NOT CUT. The comp's
@@ -132450,10 +132582,8 @@ function rit9RightHtml(st){
   return '<span class="r9-ac r9-ac-'+k+'"'+rvTip(nm,tip,fl)+' aria-label="'+esc(nm+', '+(n?n+' '+(n===1?'day':'days'):'none'))+'">'
    +'<span class="r9-acn"><svg viewBox="0 0 24 24" aria-hidden="true">'+ACCT_IC[k]+'</svg><b>'+(n?n:'\u2013')+'</b>'+(n?'<small>'+(n===1?'day':'days')+'</small>':'')+'</span>'
    +'<span class="r9-acl">'+esc(nm)+'</span></span>';};
- var kept=P&&P.kept, can=P&&P.live&&!(P.why&&!P.kept);
- /* one nobody has taken on offers that, and not a Kept that would be refused */
- var foot=!P?'':P.why==='off'?'<button type="button" class="r9-kept r9-take" data-act="r9-chal" data-id="'+esc('c:'+P.c.id)+'" aria-pressed="false"'
-   +rvTip('Take it on','Puts '+P.nm+' on your week, every day.')+'><span>Take it on</span></button>':'<button type="button" class="r9-kept'+(kept?' r9-kon':'')+'" data-act="r9-kept" aria-pressed="'+!!kept+'"'+(can?'':' disabled')
+ var kept=P&&P.kept, can=P&&P.live;
+ var foot=!P?'':'<button type="button" class="r9-kept'+(kept?' r9-kon':'')+'" data-act="r9-kept" aria-pressed="'+!!kept+'"'+(can?'':' disabled')
    +rvTip('Kept today',kept?'Marked done for today. Press again to take it off.':'Mark '+P.nm+' done for today.')+'>'
    +ritIc('check')+'<span>Kept today</span></button>';
  return '<div class="r9-right"><div class="r9-rt"><h3 class="r9-rtt">Accountability</h3>'+rit9SeaQ()+'</div>'
@@ -132636,12 +132766,6 @@ function rit9Render(st){
  rit9Room(st);
  if(RIT9.pop&&document.getElementById('rit9pop'))rit9PopPaint();
  else if(!RIT9.pop)rit9Arrive();}
-/* where the rail is under the page and not beside it, the press brings it up */
-function rit9SumShow(){
- var x=document.querySelector('#flowside .r9-sum'); if(!x)return;
- var r=x.getBoundingClientRect(); if(r.top>=0&&r.top<innerHeight-60)return;
- x.scrollIntoView({block:'center'});
- var b=x.querySelector('.r9-open'); if(b)try{b.focus({preventScroll:true});}catch(e){}}
 function rit9Click(ev){
  var b=ev.target.closest&&ev.target.closest('[data-act]'); if(!b||b.disabled)return;
  var a=b.getAttribute('data-act'), id=b.getAttribute('data-id'), st;
@@ -132649,7 +132773,7 @@ function rit9Click(ev){
   case 'wk': {var w=+b.getAttribute('data-d'); RIT.wk=w?RIT.wk+w:0; ritRender(); return;}
   case 'r9-new': rit9PopOpen(); return;
   case 'r9-lib': rit9PopOpen({kind:id}); return;
-  case 'r9-pick': RIT9.pick=id; ritRender(); rit9SumShow(); return;
+  case 'r9-pick': RIT9.pick=id; ritRender(); return;
   case 'aff-set': ritBankOpen({t:'aff'}); return;
   /* the law is pinned on the press, so its third answer does not swap the
      pop-up to the next law, ritWire's own rule for the same press */
@@ -135906,10 +136030,11 @@ try{window.__at&&window.__at('ui/cone.js');}catch(e){}
        reading the descent's own list uses;
      a circle is held (red) only through computeSeen().inferno, which is the
        plan's own gate on that reading (sightR, ui/lock.js);
-     the road bends by the distortion measure min(1, DQ/100), most where a
-       centre carries weight and where a circle is held. The frame, its gate
-       and the face are true and still; only the road, the wells, the
-       stations and the gates move.
+     the road bends round single points: a station that is not open yet, by how
+       far the person's coherence falls short of its opening number, and a
+       circle still held. Each is its own gravity well (THE WELLS below). The
+       frame, its gate and the face are true and still; only the road, the
+       stations, the circles and the gates move.
    Everything that can be pressed has a real button laid over it (.cb-hit), so
    the keyboard, the screen reader and the tip work as they did: a station is
    data-cs, the face is data-cl="src", a circle is data-circ, and the one
@@ -135966,44 +136091,47 @@ var CBOARD=(function(){
   loops=[[0,1],[2,3],[4,5]].map(function(e){return {s0:len[ends[e[0]]],s1:len[ends[e[1]]]};});
   return {T:T,raw:raw,loops:loops,x1:(loops[0].s1+loops[1].s0)/2,x2:(loops[1].s1+loops[2].s0)/2};}
 
- /* ---------- THE BEND. The road is a membrane stretched between the face and the frame.
-    HOW MUCH is the app's own distortion measure, min(1, DQ/100) (ui/uni.js decoDistort / rimDistort).
-    WHERE is the app's own load: each centre's charge (compute().seats[].weight, read at that centre's stations)
-    and each circle still held as this plan may see it (inferno[].conf, read at that circle). Inward only, so the margins hold.
-    The squeeze is one smooth radial compression, so turns can never cross and order never changes. */
- var STRENGTH={g:1.0,cap:.25};
- var BEND={sig:.27,rmin:184,N:360,field:null,amp:0,k:0,ref:1,dq:0,src:[],fade:{}};
+ /* ---------- THE WELLS. 25 December, owner: "The points act more like a gravity well that pull in when they don't
+    have enough energy to express themselves and expand. It's probably more realistic."
+    Each point is its own well and its MASS is one reading of that point, nothing shared:
+      a station: the energy it lacks, 1 - CQ / its opening number (POLE_UNLOCK), and 0 once it is open. CQ against the
+        opening number is the app's own rule for whether a station can express (csStations: open), and both numbers are
+        on screen ("You 48%", "Opens at coherence 74"), so every well can be worked out by hand.
+      a circle: held or not, as this plan may see it (csHeld, the plan's own gate), at the reading's confidence.
+    Nothing read, nothing bent.
+    THE SHAPE is the softened Newtonian potential, e / sqrt(d^2 + e^2): steep at the point, a long shallow tail. It is
+    brought to exactly zero at a reach R (a tidal radius), so a point that lacks nothing and has no well within R sits
+    on the true road. Wells add where they overlap. The framework states no potential of its own for a point
+    (PLAN-torus-aura-physics.md), so this is the plain physical one.
+    The pull is toward the dial: a share of the room between radius 184 (just outside the dial) and the frame,
+    cap * tanh(G * sum / cap), so it can never pass a quarter of the room. It is weighted by the fourth root of how far
+    out the point lies, pinned at the dial, so turns cannot cross and the inner turns still show their own wells. */
+ var BEND={eps:20,reach:160,G:.6,cap:.25,rmin:184,wells:[],ease:{},gain:1};
+ function phi(d){var e=BEND.eps,R=BEND.reach;if(d>=R)return 0;var k0=e/Math.sqrt(R*R+e*e);return (e/Math.sqrt(d*d+e*e)-k0)/(1-k0);}
  function plateR(th){var c=Math.cos(th),sn=Math.sin(th),a=W/2-M,b=sn<0?CY-M:H-M-CY;return Math.pow(Math.pow(Math.abs(c)/a,7)+Math.pow(Math.abs(sn)/b,7),-1/7);}
- function angOf(x,y){return Math.atan2(y-CY,x-CX);}
- function fieldAt(th,w){var f=0;BEND.src.forEach(function(q){var d=Math.atan2(Math.sin(th-q.th),Math.cos(th-q.th));f+=q.w*(w?w(q):1)*Math.exp(-d*d/(2*BEND.sig*BEND.sig));});return f;}
- function setSources(p){
-  var src=[],r=p.r;
-  p.sts.forEach(function(st){var row=r.seats.filter(function(z){return z.seat===st.seat;})[0],n=p.sts.filter(function(z){return z.seat===st.seat;}).length;
-   var w=row?+row.weight||0:0;if(w>0)src.push({th:angOf(st.x0,st.y0),w:w/Math.sqrt(n),seat:st.seat});});
-  p.circles.forEach(function(c){if(c.held)src.push({th:angOf(c.x0,c.y0),w:c.conf,circle:c.c});});
-  BEND.src=src;BEND.dq=cl(p.dq/100,0,1);var mx=0;for(var i=0;i<BEND.N;i++)mx=Math.max(mx,fieldAt(i/BEND.N*TAU));BEND.ref=mx||1;}
- function ampOf(dq){return STRENGTH.cap*Math.tanh(STRENGTH.g*dq/STRENGTH.cap);}
- /* depth of the squeeze at angle th, as a share of the room there. .22 everywhere under load, the rest where the load is */
- function buildField(amp,w){
-  var a=new Float32Array(BEND.N);for(var i=0;i<BEND.N;i++){var th=i/BEND.N*TAU,f=Math.min(1,fieldAt(th,w)/BEND.ref);a[i]=amp*(.10+.90*Math.pow(f,1.7))*(plateR(th)-BEND.rmin);}
-  BEND.field=a;}
- function depthAt(th){var u=((th%TAU)+TAU)%TAU/TAU*BEND.N,i=Math.floor(u)%BEND.N,j=(i+1)%BEND.N,f=u-Math.floor(u);return BEND.field[i]*(1-f)+BEND.field[j]*f;}
- function warp(x,y,k){
-  var dx=x-CX,dy=y-CY,r=Math.hypot(dx,dy);if(r<=BEND.rmin||!BEND.field)return [x,y];
-  var th=Math.atan2(dy,dx),R=plateR(th),gk=cl((r-BEND.rmin)/(R-BEND.rmin),0,1),e=cl(Math.hypot(x-CX,y-(H-M))/120,0,1),d=depthAt(th)*gk*(k===undefined?1:k)*e*e*(3-2*e);
+ /* how small and how faint a point is drawn in its well, both from the one mass that sinks it */
+ function stationMass(st,cq,unread){return unread||st.open?0:cl(1-cq/st.at,0,1);}
+ function warp(x,y){
+  var dx=x-CX,dy=y-CY,r=Math.hypot(dx,dy);if(r<=BEND.rmin)return [x,y];
+  var sum=0;for(var i=0;i<BEND.wells.length;i++){var w=BEND.wells[i];sum+=w.m*phi(Math.hypot(x-w.x,y-w.y));}
+  if(!(sum>0))return [x,y];
+  var R=plateR(Math.atan2(dy,dx)),gk=cl((r-BEND.rmin)/(R-BEND.rmin),0,1),e=cl(Math.hypot(x-CX,y-(H-M))/120,0,1),
+    d=BEND.cap*Math.tanh(BEND.G*sum*BEND.gain/BEND.cap)*(R-BEND.rmin)*Math.pow(gk,.25)*e*e*(3-2*e);
   return [x-dx/r*d,y-dy/r*d];}
  /* the Field's spring for its bending ring (ui/wheel.js): w 14, damping .42, arrives a fifth past and comes back */
  function spring(u){if(u<=0)return 0;var w=14*.42,z=.42,wd=14*Math.sqrt(1-z*z)*.42,e=Math.exp(-z*w*u*1.6);return 1-e*(Math.cos(wd*u*1.6)+z*w/wd*Math.sin(wd*u*1.6));}
  function bendStep(t){
   if(!P)return;
-  var w=function(q){var f=q.circle!==undefined?BEND.fade[q.circle]:undefined;return f===undefined?1:1-spring((t-f)/1.0);};
+  /* the breath is the well's: off a well there is nothing to breathe */
   var breathe=still?1:1+.11*Math.sin(t*TAU/4.2);
   var rise=still||!arriving?1:EMOVE((t-.9)/1.6);
-  var amp=ampOf(BEND.dq)*breathe*rise;BEND.amp=amp;BEND.k=ampOf(BEND.dq)*rise;
-  buildField(amp,w);
+  BEND.gain=breathe*rise;BEND.wells=[];
+  /* a mass that changed on the record travels to its new figure on the spring: an opening station rises out of its well */
+  P.sts.concat(P.circles).forEach(function(q){var ez=BEND.ease[q.id],m=q.mass;
+   if(ez&&!still)m=Math.max(0,ez.from+(q.mass-ez.from)*spring((t-ez.t)/1.5));
+   q.massNow=m;if(m>0)BEND.wells.push({id:q.id,x:q.x0,y:q.y0,m:m});});
   var raw=P.R.raw,bent=P.R.T.bent;for(var i=0;i<raw.length;i++){var q=warp(raw[i][0],raw[i][1]);bent[i][0]=q[0];bent[i][1]=q[1];}
-  P.sts.forEach(function(s){var q=warp(s.x0,s.y0);s.x=q[0];s.y=q[1];});
-  P.circles.forEach(function(c){var q=warp(c.x0,c.y0);c.x=q[0];c.y=q[1];});}
+  P.sts.concat(P.circles).forEach(function(s){var q=warp(s.x0,s.y0);s.x=q[0];s.y=q[1];});}
  /* the frame: true and still for everyone */
  function outline(){
   var x=M,y=M,w=W-2*M,h=H-2*M,r=34,pts=[];
@@ -136030,10 +136158,11 @@ var CBOARD=(function(){
   var circles=[];for(var i=0;i<9;i++){var c=9-i,a=L0.s0+i*n0,b=a+n0,m=a+n0/2,q=T.at(m);
    circles.push({c:c,s0:a,s1:b,m:m,x:q.x,y:q.y,col:ramp(c),held:held[c]!==undefined,conf:held[c]||0,
     here:depth===c,behind:!unread&&(depth===null||c>depth),list:[]});}
-  circles.forEach(function(c){c.x0=c.x;c.y0=c.y;});
+  circles.forEach(function(c){c.x0=c.x;c.y0=c.y;c.id='c'+c.c;c.mass=c.held?cl(c.conf,0,1):0;c.massNow=c.mass;});
   var slots=[];[12,9].forEach(function(n,k){var lp=R.loops[k+1],len=lp.s1-lp.s0;for(var j=0;j<n;j++){var f=k===0?.074+j*.079:(j+.5)/n,s=lp.s0+f*len,q=T.at(s);slots.push({s:s,x:q.x,y:q.y,k:k});}});
   var sts=walk.map(function(s,i){var sl=slots[i],p=compassPoleOf(s.k)||{};var t=csTies(p.dn);
-   return {i:s.i,nm:s.nm,seat:s.seat,k:SEATS.indexOf(s.seat),at:s.at,dn:p.dn,ties:t,open:s.open,done:s.done,code:s.code,x:sl.x,y:sl.y,x0:sl.x,y0:sl.y,s:sl.s};});
+   return {i:s.i,nm:s.nm,seat:s.seat,k:SEATS.indexOf(s.seat),at:s.at,dn:p.dn,ties:t,open:s.open,done:s.done,code:s.code,x:sl.x,y:sl.y,x0:sl.x,y0:sl.y,s:sl.s,id:'s'+s.i};});
+  sts.forEach(function(s){s.mass=stationMass(s,cq,unread);s.massNow=s.mass;});
   sts.forEach(function(s){s.ties.forEach(function(c){circles[9-c].list.push(s.nm);});});
   var at=function(n){return sts.filter(function(s){return s.seat===n;});};
   var gates=SEATS.map(function(n,k){var l=at(n),s;
@@ -136208,7 +136337,7 @@ var CBOARD=(function(){
    var x=c.x,y=c.y,passed=c.behind&&trailTo>=c.m-2,pop=1;
    if(appear!==undefined&&c.behind){var th=hitT(c.m);pop=.82+.18*ELAND((appear-th)/.36);passed=passed&&appear>=th;}
    var w=cwake[c.c],u=w===undefined?1:EOUT((t-w)/.9);if(w!==undefined&&passed)pop=.82+.18*ELAND((t-w)/.4);
-   var R=21*k*pop,br=still?.5:.5+.5*Math.sin(t*TAU/4.2);
+   var R=21*k*pop*(1-.4*c.massNow),br=still?.5:.5+.5*Math.sin(t*TAU/4.2);
    if(c.held){g.save();g.globalCompositeOperation='lighter';glow(x,y,R*2.7,EMBER,.55+.18*br);g.restore();}
    disc(x,y,R+3,'#090D10');
    if(passed){var gr=g.createRadialGradient(x,y-R*.4,1,x,y,R);gr.addColorStop(0,A(seatLight(c.col,.7),u));gr.addColorStop(1,A(c.col,u));disc(x,y,R,'#121A20');disc(x,y,R,gr);
@@ -136255,7 +136384,8 @@ var CBOARD=(function(){
    var c=P.courts[s.k],open=s.open&&trailTo>=s.s-2,next=P.next&&s.i===P.next.i&&P.depth===null,sel=s.i===selI,x=s.x,y=s.y;
    var ap=appear===undefined?1:EOUT((appear-.2-i*.031)/.38);if(ap<=0)return;g.save();g.globalAlpha=ap;
    var w=wakeT[s.k],pop=1;if(open&&w!==undefined){pop=.8+.2*ELAND((t-w-.25)/.4);}
-   var R=17*k*pop,G2=22*k*pop;
+   /* a station in its well is smaller and dimmer by the same number that sinks it */
+   var m=s.massNow,R=17*k*pop*(1-.4*m),G2=22*k*pop*(1-.4*m);ap*=1-.5*m;g.globalAlpha=ap;s.rd=R;s.al=ap;
    if(open){
     disc(x,y,R+2,'#0A1014');disc(x,y,R,A(c.col,.14));ring(x,y,R,2,A(seatLight(c.col,.22),1));mark(s,'#FFFFFF',x,y,G2,ap);
    }else if(next){
@@ -136479,8 +136609,10 @@ var CBOARD=(function(){
    P.gates.forEach(function(gt,k){if(gt.open&&!was.gates[k])wakeT[k]=t;});
    P.circles.forEach(function(c){if(c.behind&&!was.behind[c.c])cwake[c.c]=t+.35;
     if(was.held[c.c]&&!c.held){releaseAt[c.c]=t;}});
-   if(Math.abs(was.cq-P.cq)>=.05&&Math.abs(was.you-P.you)>1)youAnim={from:was.you,t0:t+.35,d:1.1};}
-  MEM[P.key]={you:P.you,cq:P.cq,gates:P.gates.map(function(x){return x.open;}),behind:P.circles.reduce(function(o,c){o[c.c]=c.behind;return o;},{}),held:held};}
+   if(Math.abs(was.cq-P.cq)>=.05&&Math.abs(was.you-P.you)>1)youAnim={from:was.you,t0:t+.35,d:1.1};
+   P.sts.concat(P.circles).forEach(function(q){if(Math.abs((was.mass[q.id]||0)-q.mass)>1e-4)BEND.ease[q.id]={from:was.mass[q.id]||0,t:t+.35};});}
+  MEM[P.key]={you:P.you,cq:P.cq,gates:P.gates.map(function(x){return x.open;}),behind:P.circles.reduce(function(o,c){o[c.c]=c.behind;return o;},{}),held:held,
+   mass:P.sts.concat(P.circles).reduce(function(o,q){o[q.id]=q.mass;return o;},{})};}
 
  /* the one entry: draw the board into its host at this size, or bring it up to date */
  function sync(h,w,ht,stk){
@@ -136509,13 +136641,9 @@ var CBOARD=(function(){
   face.style.cssText='left:'+(OX+CX*S1-d/2)+'px;top:'+(OY+CY*S1-d/2)+'px;width:'+d+'px;height:'+d+'px';
   var old=P,p=person(),newWho=fresh||!old||old.key!==p.key;
   P=p;
-  if(newWho){t0=performance.now();arriving=fresh||!old||old.key!==p.key;wakeT={};cwake={};releaseAt={};BEND.fade={};youAnim=null;ans=null;deliverAt=-1e9;hoverI=-1;hoverC=0;selI=CONE.cs;selT=-9;selC=CONE.circle||0;sounded=false;}
+  if(newWho){t0=performance.now();arriving=fresh||!old||old.key!==p.key;wakeT={};cwake={};releaseAt={};BEND.ease={};youAnim=null;ans=null;deliverAt=-1e9;hoverI=-1;hoverC=0;selI=CONE.cs;selT=-9;selC=CONE.circle||0;sounded=false;}
   var t=now();
   changes(t);
-  Object.keys(releaseAt).forEach(function(n){BEND.fade[n]=releaseAt[n];});
-  setSources(P);
-  /* a circle that has just cleared keeps its pull while the spring lets it go */
-  Object.keys(releaseAt).forEach(function(n){var c=P.circles[9-n];if(t-releaseAt[n]<1.6&&!c.held)BEND.src.push({th:angOf(c.x0,c.y0),w:.5,circle:+n});});
   var sc=CONE.circle||0;
   if(!newWho&&(selI!==CONE.cs||selC!==sc)){selI=CONE.cs;selC=sc;selT=t;ans=null;sounded=true;}
   if(newWho||!hits.firstChild)buildHits();
@@ -136530,10 +136658,11 @@ var CBOARD=(function(){
  function state(){if(!P)return null;
   var off=0,raw=P.R.raw,b=P.R.T.bent;for(var i=0;i<raw.length;i++)off=Math.max(off,Math.hypot(b[i][0]-raw[i][0],b[i][1]-raw[i][1]));
   return {key:P.key,cq:P.cq,dq:P.dq,cqt:P.cqt,depth:P.depth,still:still,running:!!raf,mounted:alive(),bend:off,
-   circles:P.circles.map(function(c){return {c:c.c,held:c.held,here:c.here,behind:c.behind,pos:c.m};}),
-   stations:P.sts.map(function(s){return {i:s.i,nm:s.nm,at:s.at,open:s.open,pos:s.s};}),
+   circles:P.circles.map(function(c){return {c:c.c,held:c.held,here:c.here,behind:c.behind,pos:c.m,mass:c.mass,massNow:c.massNow,x0:c.x0,y0:c.y0,x:c.x,y:c.y};}),
+   stations:P.sts.map(function(s){return {i:s.i,nm:s.nm,at:s.at,open:s.open,pos:s.s,mass:s.mass,massNow:s.massNow,x0:s.x0,y0:s.y0,x:s.x,y:s.y,drawnR:s.rd,drawnA:s.al,size:17*KS()};}),
+   gain:BEND.gain,road:raw.map(function(p,i){return [p[0],p[1],b[i][0],b[i][1]];}),
    selected:selI,circle:selC,answering:ans?ans.cs.slice():null,walking:!!youAnim,clearing:Object.keys(releaseAt).map(Number),
-   face:!!(face&&face.querySelector('#srcface')),S:S1,size:[WP,HP],
+   face:!!(face&&face.querySelector('#srcface')),faceBox:face?face.style.cssText:'',S:S1,size:[WP,HP],
    margin:[OX+M*S1,OY+M*S1,WP-OX-(W-M)*S1,HP-OY-(H-M)*S1]};}
  /* one layer of the board alone, at rest, as pixels: 'frame' is the frame and its gate, 'road' the road as bent */
  function layer(name){
@@ -136544,7 +136673,9 @@ var CBOARD=(function(){
   else path(function(){P.R.T.sub(g,2,P.R.T.L);},3,'#fff','butt');
   g=was;still=st;arriving=was2;
   return c.toDataURL();}
- return {sync:sync,unmount:unmount,answer:answer,state:state,layer:layer};
+ /* where the wells as they stand now put any point of the board, for the gates to sample the potential */
+ function bent(x,y){return warp(x,y);}
+ return {sync:sync,unmount:unmount,answer:answer,state:state,layer:layer,bent:bent};
 })();
 
 try{window.__at&&window.__at('ui/compassboard.js');}catch(e){}
@@ -153457,7 +153588,7 @@ function loadP(i){
   if(typeof lgStop==='function')lgStop();
   LG.cards=[]; LG.open=null; LG.done=false; LG.t0=0; LG.turned=0;}
  if(typeof MT!=='undefined'&&MT){MT.open=[]; MT.pick=null; MT.lock=false;}
- if(typeof IMP_PICK!=='undefined'){IMP_PICK={}; IMP_PICK_FOR=null;}
+ if(typeof IMP_PICK!=='undefined')IMP_PICK={};
  if(typeof pracPaint==='function')pracPaint();
  /* THE AVATAR AND THE INTAKE ARE DRAWN WHERE THEY ARE SEEN. This drew
     #iqbody, and through renderIntake's own avRefresh the whole of #avbody,
@@ -162561,8 +162692,6 @@ step('practitioner door',function(){pracPaint();});
    run and is settled only on it, and before the opening surface, so the
    surface drawn first already carries what the run wrote. Its own step, so
    a store that throws costs the settle and not the start up. */
-/* before the settle, so an address a cut off run finished leaves the plate it is on */
-step('the picks',function(){if(typeof impPickSync==='function')impPickSync();});
 step('an interrupted release',function(){if(typeof relResume==='function')relResume();});
 /* THE LIGHTING THIS DEVICE CHOSE, and Snow when it never chose one, 18
    December, rule 149 (LIGHT_HOME, ui/panels.js). After the store is bound,
@@ -162635,5 +162764,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013060939"></div>
+<div id="eof" hidden data-len="013071390"></div>
 </body></html>

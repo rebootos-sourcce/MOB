@@ -417,6 +417,16 @@ var MARKS=[
   ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7 M18.4 5.6l2.6-2.6',
   on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&f.k===FIELD_FIRST;}));},
   t:function(l,s,p){return ((p&&p.meter&&p.meter.firsts)||[]).some(function(f){return f&&f.k===FIELD_FIRST;});}},
+ /* ONE MORNING FINISHED, 25 December (engine/morning.js). A DRAFT NAME, his to
+    give. It reads the dated mornings the run writes when it ends, so a run
+    stopped early or a save refused is never one. With the releases and not the
+    practices, because a morning is one and is dated off its own row. */
+ {k:'morning', draft:true, fam:'Ground', b:'Throat', nm:'First morning',
+  to:'Finish one morning on the Ritual page. Three minutes is enough.',
+  d:'You finished your first morning, start to end.',
+  ic:'M3 18h18 M7 18a5 5 0 0110 0 M12 6v3 M5 10.5l1.8 1.8 M19 10.5l-1.8 1.8',
+  on:function(p){return markFirstAt(mornRows(p));},
+  t:function(l,s,p){return mornDays(p)>=1;}},
  {k:'told', fam:'Ground', b:'Throat', nm:'First story',
   to:'Write one story of something that happened, in your own words.',
   d:'You told it something true and let it read the charge out of that.',

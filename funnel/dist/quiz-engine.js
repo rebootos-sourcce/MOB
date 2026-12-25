@@ -7878,6 +7878,12 @@ d: 'You picked a point on the Field and ran its release.',
 ic: 'M12 3a9 9 0 100 18 9 9 0 100-18 M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7 M18.4 5.6l2.6-2.6',
 on: function (p) { return markFirstAt(((p && p.meter && p.meter.firsts) || []).filter(function (f) { return f && f.k === FIELD_FIRST; })); },
 t: function (l, s, p) { return ((p && p.meter && p.meter.firsts) || []).some(function (f) { return f && f.k === FIELD_FIRST; }); } },
+{ k: 'morning', draft: true, fam: 'Ground', b: 'Throat', nm: 'First morning',
+to: 'Finish one morning on the Ritual page. Three minutes is enough.',
+d: 'You finished your first morning, start to end.',
+ic: 'M3 18h18 M7 18a5 5 0 0110 0 M12 6v3 M5 10.5l1.8 1.8 M19 10.5l-1.8 1.8',
+on: function (p) { return markFirstAt(mornRows(p)); },
+t: function (l, s, p) { return mornDays(p) >= 1; } },
 { k: 'told', fam: 'Ground', b: 'Throat', nm: 'First story',
 to: 'Write one story of something that happened, in your own words.',
 d: 'You told it something true and let it read the charge out of that.',
@@ -8128,6 +8134,9 @@ return out;
 }
 ACH_EVIDENCE.state = function (p, id, now) { var k = id.slice(6); return achMarkLive(p, now).some(function (m) { return m.k === k; }); };
 ACH_EVIDENCE.pday = function (p, id, now) { return pracDays(p, now).indexOf(+id.slice(5)) >= 0; };
+var MORN_KEY = 'morning:';
+function mornRows(p) { return ((p && p.meter && p.meter.firsts) || []).filter(function (f) { return f && typeof f.k === 'string' && f.k.indexOf(MORN_KEY) === 0; }); }
+function mornDays(p) { return mornRows(p).length; }
 var CQ_PLUGS = {};
 function cqPlug(card) {
 if (!card || !card.id)

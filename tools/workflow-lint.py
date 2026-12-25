@@ -327,6 +327,7 @@ BROWSER = {
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
     'achclose': ('node tests/achclose.js', 20),
+    'morning': ('node tests/morning.js', 20),
 # the reply may name what was asked for, and nothing is written without a yes, 24 December (tests/hubwants.js).
     'hubwants': ('node tests/hubwants.js', 20),
     'cqexam': ('node tools/cqexam.js --gate', 20),
@@ -433,6 +434,8 @@ BROWSER = {
     'bodyglow':      ('node tests/bodyglow.js', 20),
 # The Body page clean-up, 24 December (tests/bodyclean.js).
     'bodyclean':     ('node tests/bodyclean.js', 20),
+# The meridians computed from their points, 25 December (tests/meridians.js).
+    'meridians':     ('node tests/meridians.js', 20),
 # The Story page without the purple fog and the person's room inside CQ, 21
 # December, rule 298 (tests/storycq.js). Real Chromium, in deploy.yml's
 # gates-browser matrix in the same change, same R2 rule as navpour.
