@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6775 5852bba0 2026-12-25 22:08"><head><meta charset="utf-8">
+<html lang="en" data-build="v6793 a1499bae 2026-12-25 22:17"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -26672,7 +26672,7 @@ var UNPACK_BASE={
  'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
  'cq release':'Ask CQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
-'voice could not play':'CQ could not be heard just now. Tap to talk again, or use the keyboard.',
+'voice could not play':'CQ could not be heard just now, so tap to talk again or use the keyboard.',
 'cq thread':'Ask CQ where the two of you left off, by typing or by saying it.',
 
  /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
@@ -69100,7 +69100,38 @@ ACH_SOURCES.push(achMarkSource);
    not enough: a changed answer can stop a pattern forming with nothing done.
 
    An overshoot is the same pattern past its mark and an unnamed cluster has no
-   name to find, so neither earns. A complex is its two names in either order. */
+   name to find, so neither earns. A complex is its two names in either order.
+
+   AND HEAVIER IS NOT DONE. A pattern also stops forming when a feeling climbs
+   past its range, so one release and then one hard story landed Integrated on
+   a pattern that had only grown. Found now keeps the weight it was found at
+   (w:), and Integrated wants it lighter than that. A Found written before has
+   no weight and cannot be edited, so it is refused while any of its feelings
+   sits above its own range. A hyper complex has no emotions of its own to
+   weigh and keeps the older rule. */
+/* one saboteur's own emotions, each with the top of its range where the table
+   gives one. The reading's w swaps between two measures, so it cannot be used. */
+function achSabFeel(nm){
+ var row=SAB33_BY[KB_KEY(nm)];
+ if(row){var L=sabLevels(true); return row[1].map(function(q){return {v:L[q[0]]||0, hi:q[2]};});}
+ var lib=ALL_SAB.filter(function(s){return KB_KEY(s.nm)===KB_KEY(nm);})[0], seen={}, out=[];
+ ((lib&&lib.nids)||[]).forEach(function(i){var c=BY[i]&&BY[i].cf;
+  if(c&&!seen[c]){seen[c]=1; out.push({v:S.charge[c]||0, hi:10});}});
+ return out;}
+/* weight 0 to 10, the mean of those, and of both halves for a complex; null
+   where there is nothing to weigh. over is a feeling past its range. */
+function achPatWeight(fam,nm){
+ if(fam!=='sab'&&fam!=='cx')return null;
+ var each=(fam==='cx'?String(nm).split(' + '):[String(nm)]).map(achSabFeel);
+ if(!each.every(function(f){return f.length;}))return null;
+ var mean=function(l){return l.reduce(function(a,x){return a+x;},0)/l.length;};
+ return {w:+mean(each.map(function(f){return mean(f.map(function(q){return q.v;}));})).toFixed(2),
+  over:each.some(function(f){return f.some(function(q){return q.v>q.hi;});})};}
+function achGrown(fam,x){
+ var now=achPatWeight(fam,(x.ev[0]||'').slice(3));
+ if(!now)return false;
+ var was=x.ev.filter(function(s){return s.indexOf('w:')===0;})[0];
+ return was?now.w>=+was.slice(2):now.over;}
 function achPatId(fam,nm){
  return relHitPat(fam,fam==='cx'?String(nm).split(' + ').sort().join(' + '):String(nm));}
 function achPatNow(r){
@@ -69121,17 +69152,20 @@ function achPatSource(p,now,have){
     the words that found it were told today (achMarkSource's reason) */
  var dated=!!p.achieve||((p.story&&p.story.entries)||[]).some(function(e){return e&&pracDay(e.t)===today;});
  Object.keys(on).forEach(function(id){
-  if(!have['found:'+id])out.push({k:'found:'+id, at:dated?stamp:null, v:1, ev:['nm:'+on[id].slice(0,110),'seq:'+top]});});
+  if(have['found:'+id])return;
+  var ev=['nm:'+on[id].slice(0,110),'seq:'+top], wt=achPatWeight(id.split(':')[0],on[id]);
+  if(wt)ev.push('w:'+wt.w.toFixed(2));
+  out.push({k:'found:'+id, at:dated?stamp:null, v:1, ev:ev});});
  ((p.achieve&&p.achieve.marks)||[]).forEach(function(x){
   var id=x&&x.k.indexOf('found:')===0&&x.k.slice(6);
   if(!id||have['whole:'+id]||on[id])return;
   var from=+((x.ev.filter(function(s){return s.indexOf('seq:')===0;})[0]||'seq:0').slice(4));
   var ran=log.filter(function(e){return e.kind==='execute'&&e.seq>from&&(e.pats||[]).some(function(q){
    return achPatId(id.split(':')[0],q.nm)===id;});})[0];
-  if(ran)out.push({k:'whole:'+id, at:stamp, v:1, ev:[x.ev[0],'ran:'+ran.sid]});});
+  if(ran&&!achGrown(id.split(':')[0],x))out.push({k:'whole:'+id, at:stamp, v:1, ev:[x.ev[0],'ran:'+ran.sid]});});
  return out;}
 ACH_SOURCES.push(achPatSource);
-ACH_EVIDENCE.nm=ACH_EVIDENCE.seq=ACH_EVIDENCE.ran=function(){return true;};
+ACH_EVIDENCE.nm=ACH_EVIDENCE.seq=ACH_EVIDENCE.w=ACH_EVIDENCE.ran=function(){return true;};
 function achPatRows(p){
  return ((p&&p.achieve&&p.achieve.marks)||[]).filter(function(x){return x&&ACH_PAT_KEY.test(x.k);}).map(function(x){
   var nm=(x.ev.filter(function(s){return s.indexOf('nm:')===0;})[0]||'').slice(3);
@@ -72008,12 +72042,14 @@ try{window.__at&&window.__at('engine/hubdel.js');}catch(e){}
    who I am" is how a story says it, so only the page's own phrase counts, and
    never as a wish. */
 var HUBS_AV=/^(?:set up|setup|build|make|create|finish|change|edit|redo|start) (?:my|the|an) avatar(?: up)?(?: again)?$/;
-var HUBS_WHO=/^(?:change|edit|redo) who (?:i am|i'm|im) (becoming|releasing)$/;
+/* "who I want to become" is the question's own words since 25 December, and the formula's intention, so it is
+   changed by those words too. "what is holding me back" adds or replaces the other half */
+var HUBS_WHO=/^(?:change|edit|redo|update) (?:who (?:i am|i'm|im|i want to) (becoming|become|releasing)|what(?: is|'s| i)? (holding me back))$/;
 var HUBS_RIT=/^(?:(?:help me )?(?:set up|setup|build|make|create|add|plan|start|begin|finish)(?: me)? (?:a|another|my|the)(?: new| first)? ritual|(?:a )?new ritual)$/;
 function hubSetAskAv(t,raw){
  if(HUBS_AV.test(t))return {arg:''};
  var m=HUBS_WHO.exec(t);
- return m&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:m[1]}:null;}
+ return m&&!HUBD_WISH.test(String(raw||'').toLowerCase().replace(/who i want to become/,''))?{arg:m[2]?'releasing':m[1]==='releasing'?'releasing':'becoming'}:null;}
 cqPlug({id:'avatar',asks:[{name:'avset',kind:'job',words:hubSetAskAv,net:'set-up-avatar',offer:'Want to set up your avatar?'}]});
 cqPlug({id:'ritual',asks:[{name:'ritset',kind:'job',words:[HUBS_RIT],net:'set-up-ritual',offer:'Want to set up a ritual?'}]});
 /* FOUR PLAIN ASKS THAT REACHED NOBODY, 25 December (tests/fixtures/cqasks.json).
@@ -85278,6 +85314,7 @@ var TIP=(function(){
  /* OPEN AT A RECTANGLE. A canvas mark has no element, so this is the entry
     the wheel uses: it hands over the mark's box in client coordinates. */
  function showAt(rect,d,owner){
+  if(quiet()){hide(); return;}
   clearTimeout(HOLD);
   var seq=++SEQ;
   if(CUR&&CUR!==owner&&CUR.classList)CUR.classList.remove('tip-open');
@@ -85422,7 +85459,7 @@ var TIP=(function(){
   if(CUR===k&&!RESTORE)RESTORE=[k,t]; else k.setAttribute('title',t);}
 
  function showFor(target){
-  if(popped(target))return false;
+  if(quiet()||popped(target))return false;
   var d=read(target); if(!d)return false;
   /* THE NATIVE TITLE STANDS DOWN, and only now. Up to this moment the
      element still carries its title, so a script that never ran or that
@@ -85433,6 +85470,21 @@ var TIP=(function(){
   target.classList.add('tip-open');
   showAt(target.getBoundingClientRect(),d,target);
   return true;}
+
+ /* NO LABEL OPENS ON CQ'S SCREEN, 25 December: "Story. Talk it through with SeaQ..." dropped from the tab
+    over CQ. "There should be no text popping up ever on this page." Nothing is drawn there, and the title
+    is lifted off whatever is pointed at, so the browser has no box of its own to draw. A control named
+    only by its title keeps the name for a screen reader. It goes back the next time it is met elsewhere. */
+ function quiet(){return typeof cqBare==='function'&&cqBare();}
+ function mute(t){
+  var on=quiet();
+  for(var e=t;e&&e.nodeType===1&&e.getAttribute;e=e.parentNode){
+   if(on&&e.getAttribute('title')){
+    if(!e.getAttribute('aria-label')&&!e.textContent.trim())e.setAttribute('aria-label',e.getAttribute('title'));
+    e.setAttribute('data-cq-title',e.getAttribute('title')); e.removeAttribute('title');}
+   else if(!on&&e.getAttribute('data-cq-title')!=null){
+    if(!e.getAttribute('title'))e.setAttribute('title',e.getAttribute('data-cq-title'));
+    e.removeAttribute('data-cq-title');}}}
 
  function hide(){
   clearTimeout(TO); clearTimeout(HOLD); SEQ++;
@@ -85463,6 +85515,8 @@ var TIP=(function(){
   atuResize(function(){sheet(); hide();});
   /* HOVER, WITH INTENT. A pointer crossing a rail of twenty rows must not
      fire twenty panels. */
+  ['pointerover','focusin','pointerdown','pointerup'].forEach(function(k){
+   document.addEventListener(k,function(ev){mute(ev.target);},true);});
   document.addEventListener('pointerover',function(ev){
    if(sheet())return;
    var c=carrier(ev.target);
@@ -122454,9 +122508,9 @@ function relSecond(){
    and counted by engine/relhit.js (relHitPress below). fam is kept on each
    row so the press can name the pattern by the same id the log uses.
    ============================================================ */
-function relHits(r){
+function relHits(r,queue){
  var ids={}, H={sab:[],cx:[],hy:[]};
- (RUN.queue||[]).forEach(function(n){ids[n.i]=1;});
+ (queue||RUN.queue||[]).forEach(function(n){ids[n.i]=1;});
  [['sab','sabs'],['cx','cxs'],['hy','hys']].forEach(function(t){
   var seen={};
   ((r&&r[t[1]])||[]).forEach(function(o){
@@ -122477,7 +122531,8 @@ function relHits(r){
    thought. */
 var RELHIT_SAY={hold:'Hold', hit:'Hit', reject:'Not a hit'};
 function relHitLive(){
- if(!RUN.saved||!RUN.id||!CURP||typeof relHitSession!=='function')return null;
+ /* RUN.hitOff: a Quick Release writes its run line and draws no Hit or Hold */
+ if(RUN.hitOff||!RUN.saved||!RUN.id||!CURP||typeof relHitSession!=='function')return null;
  return relHitSession(CURP,RUN.id);}
 function relHitSeg(id,nm,state){
  return '<span class="seg" role="group" aria-label="'+esc(nm)+', did it land">'
@@ -123468,7 +123523,7 @@ function relCoolDown(){
     is counted until the person presses Hit. In the same write as the release
     so a refused save restores the record without it, and no press can then
     be judged against a release the record does not hold. */
- RUN.hitx=null;
+ RUN.hitx=null; RUN.hitOff=false;
  if(CURP&&RUN.id&&RUN.queue.length&&typeof relHitExecute==='function'){
   var _pats=[]; ['sab','cx','hy'].forEach(function(k){
    ((RUN.hits&&RUN.hits[k])||[]).forEach(function(x){_pats.push({fam:k,nm:x.nm});});});
@@ -128013,6 +128068,14 @@ function qrSettleRun(runId,plan,dose,obs,profile){
   queue.forEach(function(n){meterFirst(CURP,'addr:'+n.i,n.k+', '+n.b);});
   var seats={}; queue.forEach(function(n){seats[n.b]=1;});
   Object.keys(seats).forEach(function(s0){meterFirst(CURP,'seat:'+s0,'first release at the '+String(s0).toLowerCase());});
+  /* THE RUN LINE, IN THE SAME SAVE, 25 December. This writer had none, so a
+     pattern finished from Quick Release was never Integrated, and the quest's
+     own button opens Quick Release. It names what the addresses actually
+     reached run through, as relCoolDown's does. */
+  var hit=relHits(pre,queue), pats=[];
+  ['sab','cx','hy'].forEach(function(k){hit[k].forEach(function(x){pats.push({fam:k,nm:x.nm});});});
+  if(queue.length){var line=relHitExecute(CURP,runId,pats);
+   if(!line.ok&&typeof status==='function')status('The release is kept. The patterns it reached could not be written down. '+line.why,'fail');}
   ok=pSaveSnap();}
  if(!ok){
   /* relCoolDown's own restore: the record, the reading built from it, so
@@ -128061,13 +128124,12 @@ function qrSettleRun(runId,plan,dose,obs,profile){
 /* the figures relResults reads, on RUN, after the save and never before it.
    What changed is asked on the card unless CQ is running this one, who asks it
    aloud (hubRestDone), so it is never asked twice. The patterns reached are
-   named and carry no Hit or Hold: those need the hit log's session, which this
-   writer does not open. */
+   named and carry no Hit or Hold (RUN.hitOff). */
 function qrResultsKeep(res,post,queue,plan,st,obs,r){
  Object.keys(res).forEach(function(k){RUN[k]=res[k];});
  RUN.resFor=RUN.id; RUN.freed=Math.round(res.freed*10)/10;
  RUN.halted=obs.phase!=='complete'; RUN.reach=st.reach; RUN.planN=plan.length;
- RUN.meter={added:r.added,fresh:r.fresh||[]}; RUN.charged={id:RUN.id,n:+r.added||0}; RUN.queue=queue; RUN.saved=true; RUN.ritDone=0;
+ RUN.meter={added:r.added,fresh:r.fresh||[]}; RUN.charged={id:RUN.id,n:+r.added||0}; RUN.queue=queue; RUN.saved=true; RUN.ritDone=0; RUN.hitOff=true;
  RUN.bank1=relBankN(); RUN.vault1=relVaultN(); RUN.ahs1=relAhsOf(post);
  var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
  RUN.marksNew=relMarksNow(true).filter(function(m){return !was[m.k];});
@@ -131683,7 +131745,10 @@ function hubTake(v){
    every time. */
 /* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
    the person asked, and an honest nothing when there is none. Reads only. */
-function hubThread(){var h=SRC_THR.held||(SRC_THR.wait||[]).slice(-1)[0]; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
+function hubThread(){
+ /* the symbol asks (ui/hubthread.js); "where were we" said or typed is answered from the ledger, as it was */
+ if(HUB.pressing)return hubThrPress();
+ var h=SRC_THR.held||(SRC_THR.wait||[]).slice(-1)[0]; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
 /* WHAT CQ KNOWS ABOUT THEM (engine/picture.js): what they told it and what was counted, never a guess, then one question */
 function hubKnowMe(){
  if(showOnly())return hubExample();
@@ -133014,7 +133079,8 @@ function hubSetTake(v,armed){
  var x=a||q; if(!x||Date.now()-x.at>HUB_SET_MS)return false;
  /* asked for more, a stop or a no is the end of the list and not a setup left off */
  if(x.more&&!a&&(HUBS_STOP.test(t)||HUBS_NOMORE.test(t))){hubSay(hubSetDone()); return true;}
- if(HUBS_STOP.test(t)){hubSetHold(a); hubSay(HUB_SET_LATER); return true;}
+ /* a thread reads its own no and not now: on an offer they rest that thread (ui/hubthread.js) */
+ if(HUBS_STOP.test(t)&&(x.k!=='thread'||a)){hubSetHold(a); hubSay(HUB_SET_LATER); return true;}
  if(a&&HUB_YES.test(t)){
   /* a yes past the 90 seconds is asked for once more, and saves nothing */
   if(hubStaged(a))hubAnswer('confirm',a); else{a.at=Date.now(); HUB.armed=a; hubSay(a.line);}
@@ -133026,8 +133092,9 @@ function hubSetTake(v,armed){
   var heard=x.k==='ritual'&&x.step==='k'?'Yes, I hear you. We are setting up your ritual. Do you want to start with '+hubSetTop().nm+', or pick another?':'Yes, I hear you, and we are still setting this up. '+x.line;
   if(a){a.at=Date.now(); HUB.armed=a;}else HUB.set=Object.assign(q,{at:Date.now()});
   hubSay(heard); return true;}
- if(hubIntent(v,{running:hubRunning()})||(x.k==='avatar'&&HUBS_ASK.test(t)&&!HUBS_AGAIN.test(t))){hubSetHold(a); return false;}
- var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.more)&&HUB_YES.test(t))?hubSetAsk(x,x.line):x.k==='avatar'?hubSetWho(v,t,x):hubSetPlan(v,t,x);
+ if(hubIntent(v,{running:hubRunning()})||(x.k!=='ritual'&&HUBS_ASK.test(t)&&!HUBS_AGAIN.test(t))){hubSetHold(a); return false;}
+ var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.more||x.step==='pick'||x.step==='stay')&&HUB_YES.test(t))?hubSetAsk(x,x.line)
+  :x.k==='avatar'?hubSetWho(v,t,x):x.k==='thread'?(a?'':hubThrHear(v,t,x)):hubSetPlan(v,t,x);
  if(!line)return false;
  hubSay(line); return true;}
 function hubSetHold(a){if(a&&a.k==='avatar')HUB.held={pid:a.pid,step:a.step,text:a.text};}
@@ -133100,6 +133167,7 @@ function hubSetWhich(list,from,lead){
 function hubSetRun(a){
  HUB.did=false;
  if(showOnly())return hubExample();
+ if(a.k==='thread')return hubThrRun(a);
  if(a.k==='avatar'){
   var v=CURP.avatar||avatarBlank();
   var ok=a.step==='be'?avIdPut({name:v.name,title:v.title,description:a.text}):avShedPut({shedName:v.shedName,shedDescription:hubSetAll(a)});
@@ -133117,6 +133185,7 @@ function hubSetRun(a){
  var d0=ritToday0(), first=ritWhenSpan({on:D.on,rep:RIT9_REP},d0).from;
  return 'It\'s in your week. It starts '+(first===d0?'today':first===d0+1?'tomorrow':'on '+RIT_WDF[ritWd(first)])+'.';}
 function hubSetNo(a){
+ if(a.k==='thread')return hubThrNo(a);
  if(a.k==='avatar')return hubSetAsk({k:'avatar',step:a.step,todo:a.todo,edit:a.edit,more:a.more},a.more?HUB_AV_MORE:HUB_SET_Q[a.step]);
  return hubSetAsk({k:'ritual',step:'fix'},'What should change: the practice, the days or the time?');}
 
@@ -133313,6 +133382,138 @@ function hubTopicNote(){
 cqPlug({id:'explain',read:{explain:hubExplain}});
 
 try{window.__at&&window.__at('ui/hubmore.js');}catch(e){}
+/* ============================================================
+   THE THREAD SYMBOL, 25 December. The owner: "we need the same setup for
+   things like threads ... if I press the threads button, threads should use
+   deep CQ questions to surface threads ... maybe I can set up my threads, or
+   maybe it will pull one of its threads, and then we can just talk from
+   there." The press answered "Nothing is open right now." and stopped. It
+   welcomes and asks now, offers what is open, and talks from there on the
+   setup's own rails (ui/hubsetup.js): one question at a time, and nothing
+   kept without a yes. "Where were we" said or typed is answered as it was.
+
+   HIS WORD FOR A THREAD: a sentence that "can be interpreted in a few ways,
+   and that's why it's a thread. It's worthy of being pulled on." So the
+   follow up asks what they meant by their own words and never says what the
+   words mean.
+
+   WHAT CAN BE NOTICED is what engine/pluck.js holds: its lists of hard lines,
+   of lines stepped past and of shrugs, and a feeling named. A shrug is read
+   here with nobody else in the sentence, which the talk's own pluck asks for
+   and this does not, because the person pressed to be asked. Words on no
+   list are not noticed, and the ladder asks on without them.
+
+   A STORED THREAD HAS NO WEIGHT, so the one offered is the newest. The line
+   does not say it weighed the most, because nothing measured that.
+   ============================================================ */
+var HUB_TH_KEY='source.threadpress';
+var HUB_TH_HELLO='This is where we find your story threads. A thread is something you say that\'s worth coming back to. Often it\'s tied to what holds you back from who you want to become. I\'ll ask one thing at a time, and nothing is kept unless you say yes. What\'s been on your mind this week?';
+var HUB_TH_RUNG=['Take me to one time it happened. Where were you?','And what did you do?','What did you want to say?','What did you tell yourself after?',
+ 'What has that stopped you doing?','When\'s the first time you remember telling yourself that?','Say that line stopped tomorrow. What would you do first?'];
+/* twenty deep questions, work and close people first, as the writer ordered */
+var HUB_TH_DEEP=['Think of the last time someone checked your work. What did you do?','Who do you go quiet around?','What have you been putting off that you already know how to start?',
+ 'What\'s the conversation you keep rehearsing?','When did you last say yes and mean no?','What do you keep doing for someone that you wish they\'d notice?',
+ 'When did you last start to say something and stop?','What decision do you keep going round on?','When someone is kind to you, what do you do next?',
+ 'Whose voice do you hear when you get something wrong? What does it say?','What do you keep explaining away?','Picture yourself the way you want to be. What gets in the way first on a normal day?',
+ 'What did you once believe you\'d do, and stopped saying out loud?','Who have you not forgiven, and what do you still say to them in your head?','When did you last want something and keep it to yourself?',
+ 'What did you want to make or try, and put down?','When you get time that\'s just yours, what happens to it?','When did you last keep going when you were worn out? What made stopping hard?',
+ 'Growing up, what did you learn not to ask for at home?','When money comes up, what do you do first?'];
+var HUB_TH_OWN=/\b(?:set (?:one|my own|it) up|set up (?:a|my|my own) threads?|make my own thread)\b/;
+var HUB_TH_DUNNO=/^(?:i (?:don't|do not) know|not sure|i'm not sure|i am not sure|no idea|nothing|nothing really|dunno|i don't remember)$/;
+
+/* presses so far on this profile, in this browser and never the record */
+function hubThrTurnNo(){
+ try{var o=JSON.parse(STORE.get(HUB_TH_KEY)||'{}'); if(!o||typeof o!=='object')o={};
+  var n=+o[CURP.id]||0; o[CURP.id]=n+1; STORE.set(HUB_TH_KEY,JSON.stringify(o)); return n;}catch(e){return 0;}}
+/* what may be offered: newest first, never a loss brought up first, never one resting */
+function hubThrRows(){
+ var now=Date.now(), rows=thrLive(CURP.id,now), lost=rows.filter(function(r){return r.loss;}).map(function(r){return r.p.toLowerCase();});
+ return rows.filter(function(r){return !r.loss&&!thrResting(r,now)&&lost.indexOf(r.p.toLowerCase())<0;});}
+function hubThrAsk(x,line){return hubSetAsk(Object.assign({},x,{k:'thread'}),line);}
+function hubThrPress(){
+ if(showOnly())return hubExample();
+ var rows=hubThrRows(), n=hubThrTurnNo();
+ if(rows.length)return hubThrAsk({step:'pick',row:rows[0]},'Last time you were on "'+rows[0].p+'". '+(rows.length>1?'Start there, or another one?':'Start there?'));
+ return hubThrAsk({step:'open',deep:n},n?'Nothing\'s waiting. '+HUB_TH_DEEP[(n-1)%HUB_TH_DEEP.length]:HUB_TH_HELLO);}
+/* THEIR WORDS WORTH PULLING ON, word for word, or nothing */
+function hubThrQuote(v){
+ var pk=pluckFind(v,{}); if(pk)return pk.quote;
+ var low=pluckLow(v), h=pluckHits(low,PLUCK_HARD,'hard').concat(pluckHits(low,PLUCK_PAST,'past'),pluckHits(low,PLUCK_SHRUG,'shrug'))[0];
+ return h?String(v).slice(h.at,h.end):'';}
+/* a phrase fit to keep: names out, the ledger's own length and digit rules */
+function hubThrPhrase(v){
+ var p=srcModelStrip(String(v),srcModelWho(CURP,authSession())).text;
+ return p.indexOf('[')>=0?'':thrClean(p);}
+function hubThrKeep(p,x,line){
+ return hubSetArm({k:'thread',step:'keep',text:p,x:x},line,p,true);}
+/* the next rung they have not answered, or the question of keeping it */
+function hubThrNext(x){
+ var said=x.said||[], rung=x.rung||0, last=said[said.length-1]||'';
+ if(!x.asked&&said.length&&(rung>=4||(said.length>=3&&last.split(/\s+/).length<5))){
+  var p=hubThrPhrase(x.quote||said[0]);
+  if(p)return hubThrKeep(p,Object.assign({},x,{asked:true}),'You said "'+p+'". Do you want me to keep that as a thread?');}
+ if(rung===2&&/\bi wanted to say\b/i.test(said.join(' ')))rung++;
+ if(rung===3&&/\bi told myself\b/i.test(said.join(' ')))rung++;
+ if(rung>=HUB_TH_RUNG.length)return 'We\'ve come a fair way. We can leave it there.';
+ return hubThrAsk(Object.assign({},x,{step:'talk',rung:rung+1}),HUB_TH_RUNG[rung]);}
+/* one answer. '' is not an answer, and goes on to the talk */
+function hubThrHear(v,t,x){
+ var stop=HUBS_STOP.test(t)&&!HUB_TH_DUNNO.test(t), row=x.row;
+ /* a hard thing just named gets no question */
+ if(PLUCK_HEAVY.test(pluckLow(v)))return 'I heard that. Take your time.';
+ if(HUB_TH_OWN.test(t))return hubThrAsk({step:'own'},'Sure. In a few words, what do you want to keep coming back to?');
+ if(x.step==='pick'||x.step==='which'){
+  if(thrAnswer(t)==='drop')return thrDrop(CURP.id,row,Date.now(),true).ok?'Dropped. I won\'t bring it up unless you do.':'That didn\'t save.';
+  if(stop||thrAnswer(t)==='no'){
+   if(!thrRest(CURP.id,row,Date.now(),true).ok)return 'That didn\'t save.';
+   return hubThrAsk({step:'open'},'Okay. I\'ll leave that one for a week. What would you like to talk about?');}
+  if(/^(?:(?:it's|it is) )?(?:sorted|fixed|done|sorted now)$/.test(t))return thrClose(CURP.id,row,Date.now(),true).ok?hubThrAsk({step:'open',asked:true},'Good. What changed?'):'That didn\'t save.';
+  if(/\bsomething (?:new|else)\b/.test(t))return hubThrAsk({step:'open'},'Go ahead. What\'s on your mind?');
+  var rows=hubThrRows().filter(function(r){return r.p!==row.p;});
+  if(x.step==='which'){
+   var w=hubWords(v), hit=rows.filter(function(r){var h=hubWords(r.p); return w.some(function(a){return h.indexOf(a)>=0;});})[0];
+   if(hit){row=hit; t='yes';}}
+  else if(/\b(?:another|other|different)\b/.test(t)){
+   if(!rows.length)return hubThrAsk({step:'open'},'Go ahead. What\'s on your mind?');
+   return hubThrAsk({step:'which',row:row},'I also have '+rows.slice(0,2).map(function(r){return '"'+r.p+'"';}).join(' and ')+'. Which one, or something new?');}
+  if(HUB_YES.test(t)){
+   thrAccept(CURP.id,row,Date.now(),true,srcThrOff());
+   return hubThrAsk({step:'talk',asked:true,quote:row.p},'What\'s happened with it since?');}
+  x={k:'thread',step:'open'};}
+ if(x.step==='own'){
+  if(stop)return HUB_SET_LATER;
+  var own=hubThrPhrase(v);
+  if(!own)return hubThrAsk(x,'Say it in a few words, with no numbers.');
+  return hubThrKeep(own,{k:'thread'},'I\'ll keep it as "'+own+'". Yes?');}
+ if(x.step==='stay'){
+  if(stop||/\b(?:leave|stop)\b/.test(t))return 'Okay. We can leave it there.';
+  if(/\bstay\b|\bkeep going\b|\bgo on\b/.test(t)||HUB_YES.test(t))return hubThrNext(Object.assign({},x,{asked:true}));}
+ if(stop)return HUB_SET_LATER;
+ /* a short answer or "I don't know": one scene, then leave it */
+ if(HUB_TH_DUNNO.test(t)){
+  if(x.scene)return 'That\'s okay. We can leave it there.';
+  return hubThrAsk(Object.assign({},x,{scene:true}),x.step==='open'?'That\'s fine. Think of the last time your mood turned. What happened just before?':'Tell me about the last time.');}
+ var next=Object.assign({},x,{step:'talk',said:(x.said||[]).concat(String(v).trim())}), q=hubThrQuote(v);
+ if(q&&!x.meant){next.meant=true; next.quote=q; return hubThrAsk(next,'You said "'+q+'". What did you mean by that?');}
+ return hubThrNext(next);}
+/* the yes, and only here is anything written, by the talk's own path: srcPluckKeep holds the row and
+   srcThrKeep writes it (ui/storyui.js), so a thread kept from the symbol is the row a thread kept in talk
+   is. This yes is about one phrase, so only its row is written; anything else waiting stays waiting. */
+function hubThrRun(a){
+ var said=((a.x&&a.x.said)||[]).join('\n')||a.text, want=a.text.toLowerCase();
+ srcPluckKeep(a.text,null,'past');
+ var id=SRC_THR.pin&&SRC_THR.pin.id, mine=[], rest=[];
+ (SRC_THR.wait||[]).forEach(function(h){(h.pid===CURP.id&&h.item.id===id?mine:rest).push(h);});
+ /* the loss may only be in what they said here, which is no part of the talk on screen */
+ mine.forEach(function(h){try{h.item.loss=h.item.loss||!!srcAngleLoss(said,parseStory(said).hits);}catch(e){}});
+ srcThrKeep(mine,''); SRC_THR.wait=rest;
+ if(!thrLive(CURP.id,Date.now()).some(function(r){return r.p.toLowerCase()===want;}))return 'That didn\'t save. We can still talk about it now.';
+ HUB.did=true;
+ return hubThrAsk(Object.assign({},a.x,{step:'stay'}),'Kept. We can stay on it or leave it there. Which would you like?');}
+function hubThrNo(a){
+ return hubThrAsk(Object.assign({},a.x,{step:'open',asked:true}),'Okay. It\'s not kept. Where do you want to go?');}
+
+try{window.__at&&window.__at('ui/hubthread.js');}catch(e){}
 /* ============================================================
    WHAT THE MODEL HEARD, ON THE PAGE, 24 December (engine/catch.js checks it,
    and the owner's words are there). Page memory only: nothing in here is ever
@@ -147543,6 +147744,7 @@ var TAB_HELD_OPEN=false;
 function setTabHeld(i){TAB_HELD_OPEN=true; try{setTab(i);}finally{TAB_HELD_OPEN=false;}}
 function setTab(i){
  if(typeof hubLeave==='function')hubLeave();
+ if(typeof TIP!=='undefined')TIP.hide();
  /* A FOLDED SURFACE RESOLVES TO ITS PARENT. Analytics and Games came off the
     bar and their hosts moved inside Summary and Knowledge, so an integer that
     used to be a tab is now a request for the tab that carries it. Routing
@@ -170227,5 +170429,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013706976"></div>
+<div id="eof" hidden data-len="013722169"></div>
 </body></html>

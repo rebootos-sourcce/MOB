@@ -8009,7 +8009,9 @@ function stReframeDraft(){
 function cqBare(){return typeof S!=='undefined'&&S.tab===TABREAL(TAB.STORY)&&!STV.dash&&!STV.crisis;}
 /* a voice that could not be heard is a mark on Talk, never a sentence */
 function stMuteMark(on){
- STV.mute=!!on; var b=typeof document!=='undefined'&&document.getElementById('strtalk'); if(!b)return;
+ /* with no microphone the mark stays, whatever her own voice manages: a greeting that played took it
+    off again and left nothing to say why talking did nothing */
+ on=!!on||!!STV.novoice; STV.mute=on; var b=typeof document!=='undefined'&&document.getElementById('strtalk'); if(!b)return;
  b.classList.toggle('mute',!!on);
  if(on)b.setAttribute('title',unpackOf('voice could not play')); else b.removeAttribute('title');}
 function stQrLaunch(){
