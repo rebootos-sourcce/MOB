@@ -5,6 +5,8 @@ const {chromium}=require('playwright');
 const path=require('path'), fs=require('fs');
 const OUT=process.argv[2]||'shots';
 const W=+(process.argv[3]||1600), H=+(process.argv[4]||1000);
+/* the look, 25 December: snow, or snowdark for its dark twin */
+const LOOK=process.argv[5]||'snow';
 /* THE BOOT IS A THREE SECOND SHEET. A fixed 1200ms wait after goto shot the
    boot logo instead of the page on every tab reached before the sheet
    cleared, measured 26 September on 1600-energy.png, the Body page. Wait for
@@ -38,6 +40,7 @@ const TABS=[['discover',0],['imprints',15],['summary',1],['field',2],['energy',3
  await p.goto('file://'+path.resolve('source.html')+'?dev=1');
  await booted(p);
  await p.waitForTimeout(300);
+ await p.evaluate(k=>{setLighting(k,true);if(S.theme!==k)throw new Error('no such look, '+k);},LOOK);
  for(const [nm,i] of TABS){
   await p.evaluate(t=>{setTab(t);render&&render();},i);
   await p.waitForTimeout(700);
@@ -47,18 +50,8 @@ const TABS=[['discover',0],['imprints',15],['summary',1],['field',2],['energy',3
  await p.evaluate(()=>{loadP(3);setTab(2);render&&render();});
  await p.waitForTimeout(800);
  await p.screenshot({path:`${OUT}/${W}-field-loaded.png`});
- /* The light theme is 'snow', and switching it needs three things done
-    together: S.theme, a body.snow class, and rebuildSwatches(). They exist
-    only inside the button's click handler, so there is no applyTheme() to
-    call. Clicking the real control is therefore the only honest capture.
-    Setting S.theme alone leaves the palette dark, and the first version of
-    this harness wrote that to disk as the light theme. The assert below
-    fails the run rather than shipping the lie again. */
- /* SNOW IS THE DEFAULT SINCE 18 DECEMBER, rule 149 (LIGHT_HOME, ui/panels.js),
-    so every shot above is already Snow and the one extra shot is the other
-    lighting, Dark, taken through its own button the same honest way. The
-    switch still has to change the body or the run fails. */
- /* RULE 282: Snow is the only lighting, so there is no second lighting to switch to and no extra shot. */
+ /* THE TWO LOOKS, 25 December: Snow and its dark twin. Run it once a look, the
+    fifth argument, and the run fails if the look did not take. */
  console.log('wrote '+(TABS.length+1)+' shots to '+OUT+(errs.length?'  JS ERRORS: '+errs.join(' | '):'  no JS errors'));
  await b.close();
 })();
