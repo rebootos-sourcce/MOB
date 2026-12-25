@@ -53,8 +53,10 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   const u0=await p.evaluate(()=>({u:CURP.meter.unique.length,r:rcptOf(CURP.id,false).length}));
   await p.click('#qpg-go'); await p.waitForSelector('#relqrgo',{timeout:30000}); await p.click('#relqrgo');
   await p.waitForFunction(()=>{const r=document.querySelector('#relqr [aria-current="true"]'); return r&&+(r.getAttribute('data-relh')||'0:0').split(':')[0]>=3;},null,{timeout:60000});
+  /* the sentence is a confirmation and clears itself, so it is caught as it is said */
+  await p.addInitScript(()=>{window.__say=''; new MutationObserver(()=>{const e=document.getElementById('status'),t=e&&e.textContent; if(t&&/Quick Release stopped/.test(t))window.__say=t;}).observe(document,{childList:true,subtree:true,characterData:true});});
   await p.reload({waitUntil:'load'}); await up();
-  const after=await p.evaluate(()=>({u:CURP.meter.unique.length,r:rcptOf(CURP.id,false).slice(-1)[0]||null,n:rcptOf(CURP.id,false).length,say:(document.getElementById('status')||{}).textContent||'',
+  const after=await p.evaluate(()=>({u:CURP.meter.unique.length,r:rcptOf(CURP.id,false).slice(-1)[0]||null,n:rcptOf(CURP.id,false).length,say:window.__say||(document.getElementById('status')||{}).textContent||'',
    disk:JSON.parse(localStorage.getItem(PKEY)).filter(x=>x.id===CURP.id)[0].meter.unique.length}));
   const got=after.u-u0.u;
   ok(got>=3&&after.disk===after.u&&after.n===u0.r+1&&after.r&&after.r.origin==='quick'&&after.r.halted===true&&after.r.lines===got,
