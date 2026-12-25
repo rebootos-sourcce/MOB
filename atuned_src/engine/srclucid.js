@@ -317,6 +317,40 @@ function lucEcho(text,n){
  me=vb==='felt'?((did||same||[])[1]||''):'';
  if(!/^(?:[a-z]+ed|left|went|ran|sat|froze|drove|stood|hung up|shut up|gave up|came home)\b/.test(me)||/\b(?:me|my|i|not|and|you|to|that|it|he|she|him|her|them)\b|^(?:felt|said|need|wanted|liked|loved|tried|used|hesitated)\b/.test(me))me='';
  return {l:'You '+(me?me+' and ':'')+vb+' '+w+'.',out:/^(?:walked (?:away|out|off|home)|left|went home|drove (?:off|home|away)|ran (?:off|away))$/.test(me)};}
+/* A SHORT THING HE SAID IS A STATEMENT, 25 December. "I miss him." has one word
+   that carries anything, so it was read as nothing said and answered "I don't
+   know that one." The shortest sentences are the heaviest. This answers {l, q}:
+   l is his own words turned round to him, or '' when they can not be turned
+   safely; q what to ask, never why. A verdict on himself is never said back. */
+var LUC_DID="hit|hits|hitting|beat|beats|beating|beaten|slap|slaps|slapped|slapping|punch|punched|punches|kick|kicked|kicks|push|pushed|pushes|shove|shoved|grab|grabbed|grabs|choke|choked|spat at|spit on|laugh at|laughs at|laughed at|laughing at|mock|mocked|mocks|mocking|humiliated|yelled at|yell at|yells at|yelling at|screamed at|scream at|screams at|screaming at|shouted at|shout at|shouts at|shouting at|cheated on|dumped|ignored|ignores|ignoring|bullied|bullies|bullying|threatened|threatens|abandoned|betrayed|forgot about|made fun of|make fun of|makes fun of|making fun of|lied to|lies to";
+var LUC_DONE_TO=new RegExp("^(?:he|she|they|everyone|everybody|someone|somebody|people|(?:(?:my|the|some|a) [a-z]+(?: [a-z]+)?|everyone|everybody|people|kids|they|someone|somebody)(?: (?:at|in|on|from) (?:my |the )?[a-z]+)?|(?!it |that |this |i |we |you )[a-z]+)(?:'s|'re)? (?:(?:just|always|all|both|really|even|once|kept|keeps|keep|was|were|is|are|has|have|then|used to|would) )*(?:"+LUC_DID+")(?: at)? me\\b(?! (?:to|by|a|an|with|for|into)\\b)|^i (?:was|got|get|am|keep getting|kept getting|have been|'ve been) (?:(?:just|always|being) )*(?:"+LUC_DID+")\\b(?! (?:to|into)\\b)|\\b(?:laughed|laughs|laughing|spat) in my face\\b");
+var LUC_NOT_DONE=/\b(?:never|didn't|doesn't|don't|not|almost|nearly|if|wouldn't|might|nobody|no one|stopped|news|joke|jokes)\b|\bbeat me (?:at|in)\b/;
+var LUC_GONE=/^i(?:'ve| have)? (?:just |really )?lost (him|her|them)$|^(he|she|they)(?:'s|'re| is| are| has| have)? (?:just )?(?:gone|dead|died|passed away|passed)\b/;
+var LUC_ON_ME=/\bi (?:(?:just|really|so|still|fucking|absolutely) )*(?:hate|despise|loathe|disgust|can't stand|cannot stand|can't forgive|blame) (?:myself|me)\b|\b(?:i'm|i am|i was|i've been) (?:(?:just|such|so|a|an|the|really|always|fucking|complete|total) )*(?:disgusting|gross|ugly|terrible|horrible|awful|worthless|useless|pathetic|stupid|dumb|unlovable|broken(?! up)|bad|failure|idiot|loser|monster|coward|fraud|burden|waste|mess|joke|nothing)(?! (?:at|with|for|in|happened|like))\b/;
+var LUC_TURN={i:'you',me:'you',my:'your',mine:'yours',myself:'yourself',am:'are',"i'm":'you\u2019re',"i've":'you\u2019ve',"i'd":'you\u2019d',"i'll":'you\u2019ll'};
+function lucTurn(s){
+ return String(s).split(' ').map(function(w,i,a){var k=lucNorm(w), p=i?lucNorm(a[i-1]):''; return p==='i'&&k==='was'?'were':p==='i'&&k==="wasn't"?'weren\u2019t':LUC_TURN[k]||w;}).join(' ').replace(/'/g,'\u2019');}
+function lucShort(text){
+ var t=String(text||'').replace(/\s+/g,' ').trim(); if(!t||/\?/.test(t))return null;
+ var ss=(t.match(/[^.!?;]+/g)||[]).map(function(x){return x.trim().replace(/^(?:(?:and|but|so|well|yeah|yes|no|oh|because|honestly|like|then|just|i mean|i guess)[, ]+)+/i,'');}).filter(Boolean), c=ss[ss.length-1]||'', n=lucNorm(c), ws=n.split(' ');
+ /* the hardest thing in the turn, wherever in it that was said */
+ for(var i=0;i<ss.length;i++)if(LUC_ON_ME.test(lucNorm(ss[i])))return {k:'self',l:'',q:['What brought that on?','What happened right before that?','When did you start telling yourself that?']};
+ for(i=ss.length-1;i>=0;i--)if(LUC_DONE_TO.test(lucNorm(ss[i]).replace(/,/g,''))&&!LUC_NOT_DONE.test(lucNorm(ss[i]))){
+  var h=ss[i].replace(/,/g,''), turn=h.split(' ').length<=9&&!/\b(?:you|your|we|us|our)\b/i.test(h)?lucTurn(h):'';
+  if(/^(?:He|She|They|Everyone|Everybody|Someone|Somebody|People|Nobody|The|My|Some|A|I)\b/.test(h))turn=turn.charAt(0).toLowerCase()+turn.slice(1);
+  return {k:'done',l:turn?'I\u2019m sorry '+turn+'.':'I\u2019m sorry.',q:['What happened?','What do you remember most about it?','Who else was there?']};}
+ var l=/\b(?:you|your|we|we're|us|our)\b/.test(n)?'':lucCap(lucTurn(c))+'.';
+ if(ws.length<=9&&/^i (?:(?:still|really|just|do|so) )*miss (?!(?:the|my) (?:bus|train|flight|stop|class|point)\b)/.test(n))return {k:'miss',l:l,q:['What do you miss most?','When does it come up?','What were you doing when it came up?']};
+ /* somebody lost: a sorry, and then who they were, never how they died */
+ var gm=LUC_GONE.exec(n), who=gm?(gm[1]||gm[2]):'';
+ if(!who&&cqgLoss(t)&&/\b(?:died|dead|dies|dying|passed|death|funeral|lost|buried|gone)\b/.test(lucNorm(t))&&!/\bmy (?:dog|cat|horse|rabbit|pet|hamster|bird)\b/.test(lucNorm(t)))who=(/\bmy (?:[a-z]+ )?(?:dad|father|grandpa|grandad|granddad|grandfather|brother|son|husband|uncle|boyfriend|stepdad|nephew)\b/.test(lucNorm(t))?'him':/\bmy (?:[a-z]+ )?(?:mom|mum|mother|grandma|gran|nan|grandmother|sister|daughter|wife|aunt|girlfriend|stepmom|niece)\b/.test(lucNorm(t))?'her':'them');
+ if(who){who={he:'him',she:'her',they:'them'}[who]||who; var su={him:'he',her:'she'}[who];
+  return {k:'loss',l:'I\u2019m sorry.',q:(su?['What was '+su+' like?']:[]).concat(['What do you remember most about '+who+'?','What do you miss most?'])};}
+ if(ws.length<2||ws.length>9||!/^(?:i|i'm|i've|i'd|he|he's|she|she's|they|they're|it|it's|that|nobody|no one|everyone|everybody|somebody|someone|my|we|we're)$/.test(ws[0]==='no'?ws[0]+' '+ws[1]:ws[0])||/^i (?:don't know|do not know|do|did|know|think|guess|see|mean)$/.test(n))return null;
+ if(/^i\b/.test(ws[0])&&ws[0]==='i'&&!/^(?:can't|cannot|can|don't|keep|feel|am|need|want|have|hate|love|like|always|never|still|just|really|miss|wish|hope|do|get|wake|cry|hurt)$/.test(ws[1]))return {k:'did',l:l,q:['What was going on right then?','What did you want to happen?','What do you remember most?']};
+ if(/^(?:it|it's|that)$/.test(ws[0])&&!/\b(?:hurts?|aches?|stings?|burns?|won't stop|keeps|kills me|scares me)\b/.test(n))return {k:'it',l:l,q:['What happened?','When was that?','What do you remember most about it?']};
+ if(/^(?:it|i|i'm|i've|that|it's)$/.test(ws[0]))return {k:'now',l:l,q:['When is it the hardest?','What brings it on?','When did that start?']};
+ return {k:'they',l:l,q:['What do you remember most about it?','When was that?','What did you want to happen?']};}
 /* THE LINE THAT STANDS IN FOR A HELD REPLY, never a stock one. o: {text, prev,
    turns (his earlier turns, newest first), said (CQ's lines), quiet (he asked
    for no questions)}. Answers lines to try, best first.
@@ -352,8 +386,13 @@ function lucLine(o){
  if(rd.said)return [lead+' What happened?'];
  /* he has just been told something about himself: hand him back the floor, and none of it */
  if(rd.judged)return with_(lead,fresh(['What were you about to say?','What do you want to stay on?']));
- var here=rd.act||rd.deep?null:lucLast([o.text]), src=here||own;
- if(!lead&&!rd.deep&&!here)lead='I don\u2019t know that one.';
+ var here=rd.act||rd.deep?null:lucLast([o.text]), src=here||own, sh=rd.act||rd.deep?null:lucShort(o.text);
+ if(sh&&(!here||sh.k==='self'||sh.k==='done'||sh.k==='miss'||sh.k==='loss')){
+  /* two questions running, and this time he is only heard */
+  var two=all.length>1&&all.slice(-2).every(function(l){return /\?\s*$/.test(l);}), sq=fresh(sh.q), new_=sh.l&&said.indexOf(sh.l)<0;
+  return (new_&&two?[sh.l]:[]).concat(with_(new_?sh.l:'',sq),sq);}
+ /* only a question it can not answer is one it does not know */
+ if(!lead&&!rd.deep&&!here&&(/\?\s*$/.test(String(o.text||'').trim())||/^\W*(?:what|how|why|when|where|who|which|can you|could you|do you|does|did you|is|are|will|tell me|show me)\b/i.test(o.text||'')))lead='I don\u2019t know that one.';
  if(!src)return rd.act?[lead+' What do you want to talk about?']:rd.deep?['What matters most to you about today?']:[];
  if(rd.act&&src.feel.length&&!src.feel.some(function(f){return rd.off[f.f];}))return with_(lead,fresh(lucFeelAsks(src.feel[src.feel.length-1])));
  var q=fresh((here?['What happened next?','What was that like?']:[]).concat(LUC_LAYER.map(function(l){return l.ask;})));

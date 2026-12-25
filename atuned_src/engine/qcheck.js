@@ -1082,6 +1082,8 @@ function srcVetLineAt(line,ctx){
  if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
  if(pat.indexOf('hit you')>=0&&!qcFind(nb.replace(QC_HIT_IDIOM,' '),['hit you']).length)
   pat=pat.filter(function(w){return w!=='hit you';});
+ /* he said "he hit me", so "I'm sorry he hit you" is his own word turned round, 25 December */
+ pat=pat.filter(function(w){return !(w==='hit you'||w==='beat you')||!qcFind(said,w==='hit you'?['hit me','hits me','hitting me','got hit','was hit']:['beat me','beats me','beating me','beaten me']).length;});
  /* 24 December: what his newest turn asks of a reply, engine/srclucid.js. It
     is read under the two rules it is a case of, a claim about him and a claim
     about CQ, so no door reads a rule the others do not have */

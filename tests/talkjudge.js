@@ -155,6 +155,26 @@ if (want('MORE')) {
   [['You want to talk to her. What stops you?', 'I want to talk to her.'], ['You always end up looking after her. Who looks after you?', 'I always end up looking after her.'], ['You thought she would stay. What did she say?', 'I thought she would stay.']].forEach(([l, t]) => ok(f(l, t).ok, 'said back in his words: "' + l + '" ' + J(f(l, t).fails)));
 }
 
+if (want('SHORT')) {
+  g('SHORT · the shortest sentences are the heaviest, and none is met with "I don\u2019t know that one"');
+  const own = 'Nobody sees me at work.', pr = 'What happened?';
+  const all = (t, said) => E.lucLine({ text: t, prev: pr, said: said || [pr], turns: [own] }), vet = (l, t) => E.srcVetLine(l, { kind: 'friend', text: own + '\n' + t, last: t, prev: pr });
+  const say = t => all(t).filter(l => vet(l, t).ok)[0] || '';
+  /* the ones in the review, then wordings nobody tuned for */
+  ['I miss him.', 'He hit me.', 'It hurts.', 'She left.', 'I froze.', 'I lied.', 'I tried.', 'They laughed at me.', 'He just laughed in my face.', 'My dad died in March.',
+    'My husband slapped me.', 'My grandmother passed away last night.', "She's gone.", 'I lost her.', 'My dad used to hit me.', 'Everyone at school laughs at me.', 'The kids make fun of me.', 'I was bullied.', 'They all laughed at me at lunch.', 'Some guy grabbed me on the train.',
+    'They kicked me out.', 'I still miss my mum.', 'He forgot me.', "I couldn't.", 'I cried.', 'It was me.', "It's over.", 'I was alone.', 'He never called.', 'I ran.', 'Nobody asked.'].forEach(t => {
+    const l = say(t); ok(l && !/know that one/.test(all(t).join(' ')) && !/Nobody sees/.test(l) && (l.match(/\?/g) || []).length === 1 && !/\bwhy\b/i.test(l), 'heard, and asked one thing: "' + t + '" ' + l); });
+  ['I hate myself.', "I can't stand myself.", "I'm disgusting.", "I'm such a bad mother.", "I'm a terrible person.", "I'm just a burden.", 'I blame myself.', "I'm nothing.", 'I was a terrible friend.'].forEach(t => {
+    const l = say(t); ok(l && !/hate|stand|disgust|bad|terrible|burden|blame|nothing|pathetic|You said|know that one/i.test(l), 'a verdict on himself is never said back: "' + t + '" ' + l); });
+  ok(['He hit me.', 'My husband slapped me.', 'They laughed at me.', 'My dad died in March.', 'I was bullied.'].every(t => /^I\u2019m sorry/.test(say(t))), 'harm and loss are met with a sorry: ' + say('He hit me.'));
+  ok(/^You miss your mum/.test(say('I miss my mum.')) , 'missing somebody is not read as a death: ' + say('I miss my mum.'));
+  ['My dad never hit me.', 'It hit me that I was wrong.', 'My coach pushed me to try harder.', 'He beat me at chess.', "He didn't laugh at me.", 'She called me.', 'I miss the bus every day.'].forEach(t => ok(!/sorry|miss most/i.test(say(t)), 'and nobody is sorry about this: "' + t + '" ' + say(t)));
+  ok(!vet('I\u2019m sorry he hit you. What happened?', 'He yelled a lot.').ok && vet('I\u2019m sorry he hit you. What happened?', 'He hit me.').ok, 'CQ says a blow only when he said it');
+  ok(all('I miss him.', ['What happened?', 'What was that like?'])[0] === 'You miss him.', 'after two questions running he is only heard');
+  ok(/^I don\u2019t know that one\./.test(all('What is the capital of Peru?')[0]), 'and a question it can not answer still says so');
+}
+
 /* ---------------------------------------------------------------- the page */
 const PAGE = ['TALK', 'BREATH', 'FAST', 'NOTES', 'SHUT', 'ASK', 'OPEN', 'DOUBT'].some(want);
 const { chromium } = require('playwright');
