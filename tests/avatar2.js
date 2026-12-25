@@ -161,6 +161,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   await p.evaluate(()=>document.querySelectorAll('#insight .ins-dot')[0].click()); await wait(60);
   /* a point narrows the reading */
   await p.evaluate(()=>document.querySelector('#avrail [data-avrow=Crown]').click()); await wait(250);
+  /* the reading that is leaving fades out as a copy of itself (.avs-xo) and was counted with the new one, four and four */
+  await p.waitForFunction(()=>!document.querySelector('#insight .avs-xo'),null,{timeout:8000}).catch(()=>{});
   const C=await p.evaluate(()=>({nm:document.querySelector('#insight .avs-nm').textContent,kl:document.querySelector('#insight .avs-kl').textContent.trim(),
    n:document.querySelectorAll('#insight .avs-rd>.avs-p:not(.avs-close)').length,t:document.querySelector('#insight .avs-rd').textContent.replace(/\s+/g,' '),
    seat:insightRead({kind:'seat',nm:'Crown'},computeSeen(),null,{}).pages[0].paras[0].segs.filter(s=>s.speak!==false&&s.kind!=='gap')[0].text}));
