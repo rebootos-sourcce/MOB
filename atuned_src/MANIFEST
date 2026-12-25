@@ -119,6 +119,7 @@ engine/rise.js
 engine/ritex.js
 engine/archexpr.js
 engine/archdom.js
+engine/lawsee.js
 engine/surgery.js
 engine/letgo.js
 engine/qrgen.js

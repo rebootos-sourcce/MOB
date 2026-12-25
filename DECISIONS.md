@@ -6139,6 +6139,12 @@ The proposed question, whether that was who they want to become, is dead. It is 
 
 What ships, team picks marked: a ritual kept, a practice or challenge day, a side quest or challenge finished and a release run to its end get one short spoken line from `AFF_LINES` (`engine/affirm.js`), some in the person's own words. One per act, one per minute (pick), never twice running. After the save only. Nothing for an undo, a refused save, a release ended early, a story or a bank, or near a loss, a hurt or the safety line. No text on the CQ screen. With the voice off or not heard, the finish message on the other pages carries the line. No number moves.
 
+## The laws are CQ's eyes, never her sermon (25 December)
+
+His words: "You should embody the universal laws. Right? She should understand it. Intuitively, because those are the tools in which she utilizes to kind of see the person as a whole person." And: "I don't want it to be like a heavy-handed. This isn't a spiritual app per se."
+
+`engine/lawsee.js` is keyed on the 13 laws of nature already in the knowledge base: what to notice, one question, a plain answer if the law is asked for by name. She never names a law unasked. Her guesses are never said back: an observation is spoken only when the person's own words said it. After harm or loss no law is brought, and when the repeat is how others treat them the questions that would put it on the person stay shut (team pick of the four rows).
+
 ## A heavier story is never Integrated (25 December)
 
 Quest design, slice 1. A pattern stops forming when a feeling climbs past its range as well as when it is let go, so a release followed by a hard story awarded Integrated to a pattern that had grown.
