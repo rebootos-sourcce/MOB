@@ -11,8 +11,8 @@
 
    NO COORDINATE IS TYPED. limbLandmarks reads the landmarks off BODYPATH, the
    outline the Body page clips to, and each row's at() is a proportion between
-   them. The two rows that stand on a place the marma chart draws (Kakshadhara
-   and Vitapa) read it off ANAT's own chart row.
+   them. Two read an ANAT row of their own name: Kakshadhara where the marma
+   chart draws it, and Vitapa where address 18 stands (CHANGED 25 December).
 
    src: 'text'      docs/research/marma-validation.md, read from search results
         'chart'     proto/anatomy-ref/refs/marma-points-chart.png, a drawing
@@ -25,7 +25,7 @@
    marker is drawn on. Heights of the shoulder (0.818 of stature) and the elbow
    (0.630) are Drillis and Contini's body segment figures (1966, as tabled in
    Winter, Biomechanics and Motor Control of Human Movement), because a
-   silhouette shows neither. Three finger breadths (3 angula) is taken as 6 cm
+   silhouette shows neither, and the knee (0.285) from the same table. Three finger breadths (3 angula) is taken as 6 cm
    on a 175 cm person.
    ============================================================ */
 var LIMBPTS=[
@@ -63,7 +63,7 @@ var LIMBPTS=[
   rule:'half way from the wrist to the root of the middle finger',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], limbBetween(L.webs[1],L.webs[2],0.5), 0.5);}},
  {nm:'Vitapa', limb:'leg', face:'front', src:'text', say:'the groin, between the thigh and the genitals',
-  rule:'the pubic crest, where the marma chart draws it (ANAT, m.vitapa)',
+  rule:'the pubic crest, where the superficial inguinal ring is (ANAT, the row of address 18)',
   at:function(L){return L.vitapa;}},
  {nm:'Lohitaksha', limb:'leg', face:'front', src:'text', say:'the root of the thigh',
   rule:'below the groin crease: half way from the pubic crest to the crotch, on the middle of the thigh',
@@ -75,7 +75,7 @@ var LIMBPTS=[
   rule:'3 angula above the knee',
   at:function(L){var y=L.knee-L.angula3; return [L.leg(y), y];}},
  {nm:'Janu', limb:'leg', face:'front', src:'chart', say:'the knee joint',
-  rule:'the narrowing of the outline at the knee',
+  rule:'the knee joint, 0.285 of stature above the sole',
   at:function(L){return [L.leg(L.knee), L.knee];}},
  {nm:'Indrabasti', limb:'leg', face:'back', src:'text', say:'the calf',
   rule:'0.26 of knee to ankle below the knee, as the marma chart draws it',
@@ -123,7 +123,10 @@ function limbLandmarks(){
  var armpit=null,y;for(y=shoulder;y<60&&armpit===null;y+=0.05)if(cross(y).length>=3)armpit=y;
  var crotch=null;for(y=50;y<62&&crotch===null;y+=0.01)if(cross(y).some(function(x){return x>49;}))crotch=y;
  var wrist=narrowest(elbow,elbow+16,'arm');
- var knee=narrowest(crotch+10,crotch+20,'leg'), ankle=narrowest(knee+10,sole-4,'leg');
+ /* CHANGED 25 December: the knee was the outline's narrowest row under the
+    thigh, which on this figure is below the knee cap, 6 cm too low. It is a
+    share of stature, as the shoulder and elbow are. */
+ var knee=sole-0.285*H, ankle=narrowest(knee+10,sole-4,'leg');
  /* a web is a vertex higher than both its neighbours: between two fingers, or two toes */
  var high=function(j){return P[j][1]<P[j-1][1]&&P[j][1]<P[j+1][1];};
  var wx=row(wrist,'arm')[1], webs=[], toes=[];
@@ -134,8 +137,10 @@ function limbLandmarks(){
  /* above the armpit the arm is not apart from the trunk, so its middle line is carried on up */
  var a0=armpit+0.5, x0=mid(a0,'arm'), slope=(mid(elbow,'arm')-x0)/(elbow-a0);
  var chart=function(key){var r=ANAT.filter(function(q){return q.c&&q.c.indexOf(key)>=0;})[0];return r.f[0];};
+ /* CHANGED 25 December: the groin left its chart mark, so it is read off its address row */
+ var groin=function(){var v=ANAT.filter(function(q){return q.ids.indexOf(18)>=0;})[0].v[0];return [50+v[1],anatSpineY(v[0])];};
  return (_limbLm={shoulder:shoulder,elbow:elbow,wrist:wrist,armpit:armpit,crotch:crotch,knee:knee,ankle:ankle,sole:sole,
-  webs:webs,toeWeb:toes[0],angula3:6*H/175,kaksha:chart('m.kaksha'),vitapa:chart('m.vitapa'),row:row,
+  webs:webs,toeWeb:toes[0],angula3:6*H/175,kaksha:chart('m.kaksha'),vitapa:groin(),row:row,
   arm:function(y){return y<a0?x0+slope*(y-a0):mid(y,'arm');},
   leg:function(y){return mid(y,'leg');}});}
 

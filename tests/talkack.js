@@ -306,7 +306,7 @@ async function turn(p, text) {
   ok(brief.ack == null, 'a short turn, under the long-telling bar, is not acknowledged: ' + JSON.stringify(brief));
   ok(await ready(p), 'the microphone is live');
   const cut = await p.evaluate(async () => {
-    SRC_NOD.at = 0; __mic.say('The drive home felt longer than it ever has, every red light stretched out and I kept staring at the dashboard clock while my jaw stayed clenched the whole way back.');
+    SRC_NOD.at = 0; __mic.say('The drive home felt longer than it ever has, every red light stretched out and I kept counting the songs on the radio while the same three came round again the whole way back.');
     for (let i = 0; i < 500 && !SRC_NOD.el; i++) await new Promise(r => setTimeout(r, 10));
     const was = !!SRC_NOD.el, el = SRC_NOD.el; stMic();
     await new Promise(r => setTimeout(r, 60));

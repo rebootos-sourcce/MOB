@@ -18,7 +18,9 @@ What holds, and `tests/cqpress.js` fails on anything else: a press moves no pixe
 
 OVERRIDDEN by this, for these three symbols only: a press with Talk off being answered on screen (24 December, a CQ you can read), and a setup question opening the typing line and standing on a card (24 December). The keyboard button still opens the text screen, and a waiting setup question is there.
 
-**The team's picks, his to change.** Where sound cannot play, CQ's one line stands in the empty space between the circle and the symbols for 12 seconds. A person with no reading now sees one resting cloud (they had none, so the circle was bare black); it claims no number. This replaces "no reading, no nebula" (22 and 25 December).
+And later the same day: "Avatar, release, ritual, thread. That would work." and "the buttons are there sometimes, and then sometimes they're not, and they should always be there." The symbols are four, each makes CQ talk about that thing, and they stand on the Story page in every state but the dashboard and the door to help. He did not like a "3 words hidden" label beside a button, so that mark is off the talk page (it stays on the typed box).
+
+**The team's picks, his to change.** A press does not switch the microphone on; answering aloud is the Talk button. Where sound cannot play, CQ's one line stands in the empty space between the circle and the symbols for 12 seconds. A person with no reading now sees one resting cloud (they had none, so the circle was bare black); it claims no number. This replaces "no reading, no nebula" (22 and 25 December).
 
 ## A finished quest is a mark beside its archetype (25 December)
 
