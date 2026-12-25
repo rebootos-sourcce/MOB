@@ -122,9 +122,13 @@ const L20 = 'I decided not to talk to her. I walked away. I felt small.', W20 = 
     const notes = await p.evaluate(() => (SRC_MODEL.ticket.brief && SRC_MODEL.ticket.brief.parts || []).map(x => x.k)), line = (e.match(/Notes sent: (.*)/) || [])[1] || '';
     ok(!!line && (body.brief ? notes.every(x => line.includes(x)) : line === 'none'), 'and the names of the notes that went: ' + line);
     ok(/Time in ms: .*reply \d+/.test(e), 'and the turn\'s own timing: ' + (e.match(/Time in ms.*/) || [''])[0]);
-    const any = await p.evaluate(() => talkLogLast().rows.filter(r => r.k === 'sent').map(r => r.notes)), briefed = p.sent.some(x => x.brief && /Heaviest feelings/.test(x.brief)), feel = [].concat(...any).filter(x => x.n === 'feel');
-    ok(!briefed || (feel.length && feel.every(x => x.g === 1 && x.w.length)), 'a guessed feeling is marked as a guess, with its value: ' + JSON.stringify(feel[0] || 'none was sent'));
-    const all = p.sent.map(x => x.brief || '').join(' '); ok(!/Their name is/.test(t) && (!all || !t.includes(all.slice(0, 80))), 'notes are named, and their text is not copied out');
+    /* whether a turn carries notes is the app's to decide, so the guess is put to the log itself */
+    const gs = await p.evaluate(() => { const tk = SRC_MODEL.ticket, br = srcPersonBrief({ laws: ['Temperance'], feelings: ['Shame'], places: ['the solar plexus'] }, null, []);
+      const c = TLOG.cur; TLOG.cur = { id: 'x', at: Date.now(), pid: CURP.id, b: '', rows: [] }; SRC_MODEL.ticket = { sent: 'hello', brief: br };
+      talkLog('filed', { v: 'hello', typed: true }); talkLog('sent', { b: { text: 'hello', brief: br.text } }); talkLog('sent', { b: { text: 'hello', brief: br.sure } });
+      const o = talkLogText(TLOG.cur); SRC_MODEL.ticket = tk; TLOG.cur = c; clearTimeout(TLOG.tm); TLOG.tm = 0; return o; });
+    ok(/Notes sent: laws; feel \(a guess\) = Shame, the solar plexus\n/.test(gs) && /Notes sent: laws\n/.test(gs), 'a guessed feeling and place are marked as a guess with their values, and not listed when they were left out: ' + JSON.stringify(gs.match(/Notes sent.*/g)));
+    const all = p.sent.map(x => x.brief || '').join(' '); ok(!/Their name is/.test(t) && (!all.trim() || !t.includes(all.trim().slice(0, 80))), 'notes are named, and their text is not copied out');
 
     g('2 · who answered');
     ok(/^\d+\. CQ \[the model\] at .*What was it like to walk away\?/m.test(t), 'a model reply is tagged as the model\'s');
