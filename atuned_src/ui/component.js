@@ -1601,6 +1601,12 @@ function fmPlace(){
  if(!FM.on||!m)return;
  if(!a||!fmSeen(a)){ m.style.visibility='hidden'; return; }
  var r=a.getBoundingClientRect(), x=Math.max(0,Math.min(innerWidth-44,r.right-22)), y=Math.max(0,Math.min(innerHeight-44,r.top-22));
+ /* IT NEVER SITS ON THE CONTROL IT MARKS, 25 December. Beside the edge of the
+    screen the corner it wants is off the page, so it was pushed back in and lay
+    on the Profile button, and Sign out was behind it. There it goes under. */
+ var ox=Math.min(x+44,r.right)-Math.max(x,r.left), oy=Math.min(y+44,r.bottom)-Math.max(y,r.top);
+ if(ox>0&&oy>0&&(ox>22||oy>22)&&Math.min(r.width,r.height)<=60){
+  x=Math.max(0,Math.min(innerWidth-44,r.left+r.width/2-22)); y=r.bottom+44<=innerHeight?r.bottom:Math.max(0,r.top-44);}
  m.style.visibility=''; m.style.left=x+'px'; m.style.top=y+'px';
  a.setAttribute('data-failed','1');
  if(c&&!c.hidden){

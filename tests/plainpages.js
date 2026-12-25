@@ -46,6 +46,7 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
   const r=await res(born,ans); ok(!bad(r.t),'the result carries no builder note, '+k+': '+bad(r.t)); ok(!bad(r.mid),'nor do the screens between questions: '+bad(r.mid)); ok(r.t.includes(CARE),'and says what it is not');}
  const whole=await p.evaluate(()=>{const n=document.querySelector('#recnote'); let got=null; const o=URL.createObjectURL,c=HTMLAnchorElement.prototype.click; URL.createObjectURL=x=>{got=x;return 'blob:x';}; HTMLAnchorElement.prototype.click=function(){};
   if(!RESULTS)return false; RESULTS.whole=true; document.getElementById('dl-json').click(); URL.createObjectURL=o; HTMLAnchorElement.prototype.click=c; return got.text().then(t=>{var v; try{v=JSON.parse(t);}catch(e){return false;} return !!(validateProfile(v)||{}).ok||validateProfile(v)===true;});});
+ const nm=await p.evaluate(()=>[quizRecord({archScores:[],sabScores:[],lawScores:[],fullName:'Test Person'}).name,quizRecord({archScores:[],sabScores:[],lawScores:[],fullName:''}).name]); ok(nm.join()==='Test,Web reading','the record the quiz hands over wears the first name typed there: '+nm);
  ok(whole===true,'where the link to the app cannot be made, the file it offers instead is one the app opens');
  /* 3. nothing over anything, on two phones */
  for(const [w,h] of [[390,844],[375,667],[360,740]]){
@@ -60,10 +61,12 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
      if(x.l<y.r-2&&y.l<x.r-2&&x.t<y.b-2&&y.t<x.b-2)out.push(x.n+' over '+y.n);});});
    return out;});
   await p.goto(at('funnel'),{waitUntil:'load'}); await p.waitForTimeout(900);
-  const n=await p.evaluate(()=>document.querySelectorAll('.scene').length);
+  const n=await p.evaluate(()=>document.querySelectorAll('.scene').length); const always=[];
   for(let i=0;i<n;i++){const last=i===n-1; const c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'land-'+w+'-'+i+'.png')});
    ok(c.length===0,w+' landing scene '+(i+1)+', nothing over anything: '+c.slice(0,4).join(' | '));
+   always.push(await p.evaluate(()=>{const a=document.getElementById('quizAlways'); if(!a)return null; const r=a.getBoundingClientRect(); let bad=0; for(let y=1;y<8;y++)for(let x=1;x<18;x++){const e=document.elementFromPoint(r.left+r.width*x/18,r.top+r.height*y/8); if(!e||!a.contains(e))bad++;} return [Math.round(r.left),Math.round(r.top),r.height>=44,bad,/quiz/.test(a.getAttribute('href'))].join();}));
    if(!last){await p.evaluate(()=>document.getElementById('nextBtn').click()); await p.waitForTimeout(1400);}}
+  ok(always[0]&&always.every(x=>x===always[0])&&/,true,0,true$/.test(always[0]),w+' the way to the quiz is on every scene, in one place, and nothing covers it: '+[...new Set(always)].join(' | '));
   /* the one button on the page, asked at every point of a grid across it: the links covered it, and a press opened another page */
   const hit=await p.evaluate(()=>{const b=document.getElementById('quizShortcut'), r=b.getBoundingClientRect(), miss={}; let n=0,bad=0; for(let y=0;y<9;y++)for(let x=0;x<19;x++){n++; const e=document.elementFromPoint(r.left+1+(r.width-2)*x/18,r.top+1+(r.height-2)*y/8); if(!e||!b.contains(e)){const c=(x===0||x===18)&&(y===0||y===8); if(c&&e&&e.contains(b))continue; bad++; const k=e?(e.id||e.textContent||e.className||e.tagName).toString().trim().slice(0,20):'off the screen'; miss[k]=(miss[k]||0)+1;}} return {n:n,bad:bad,miss:miss,h:r.height,to:b.getAttribute('href')};});
   ok(hit.bad===0&&hit.h>=44&&/quiz/.test(hit.to),w+' every one of '+hit.n+' points across Test your coherence is the button: '+JSON.stringify(hit));
@@ -74,5 +77,11 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
   await p.evaluate(()=>goToResults()); await p.waitForTimeout(1300); let bad2=[]; const H=await p.evaluate(()=>document.documentElement.scrollHeight);
   for(let y=0;y<H;y+=h-120){await p.evaluate(y=>scrollTo(0,y),y); await p.waitForTimeout(60); bad2=bad2.concat(await clash());} if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-result.png'),fullPage:true});
   ok(bad2.length===0,w+' quiz, the whole result: '+bad2.slice(0,4).join(' | '));}
+ /* 4. the prices page opens Billing from each plan, and the mechanism page is one of the family */
+ for(const w of [1600,390]){await p.setViewportSize({width:w,height:844}); await p.goto(at('buy'),{waitUntil:'load'});
+  const g=await p.evaluate(()=>{const r=[].filter.call(document.querySelectorAll('.ladder tbody tr'),x=>!x.matches('.shut')); return {rows:r.length,go:r.map(x=>{const a=x.querySelector('td.go a'); if(!a)return null; const q=a.getBoundingClientRect(); return q.width>=44&&q.height>=44&&q.right<=innerWidth&&/\?billing=open$/.test(a.getAttribute('href'))&&a.getAttribute('aria-label').includes(x.querySelector('.rung').textContent);}),shut:document.querySelectorAll('.ladder .shut a').length,say:/Checkout is not open yet/.test(document.body.textContent),over:document.documentElement.scrollWidth-innerWidth};});
+  ok(g.rows>=4&&g.go.every(x=>x===true)&&!g.shut&&g.say&&g.over<=0,w+' every open plan has its way into Billing, and the page still says checkout is not open: '+JSON.stringify(g));}
+ const head=async k=>{await p.goto(at(k),{waitUntil:'load'}); return p.evaluate(()=>{const n=document.querySelector('.site-nav,nav.nav'), m=document.querySelector('.site-wm,.mark h1'); return {f:getComputedStyle(document.body).fontFamily.replace(/"/g,''),nav:n&&[].map.call(n.querySelectorAll('a,b'),x=>x.textContent).join(),m:m&&m.textContent,ms:m&&getComputedStyle(m).fontSize,dash:(document.title+document.body.innerText).match(/[\u2013\u2014]/g)};});};
+ const ab=await head('about'), me=await head('product'); ok(ab.f===me.f&&ab.nav===me.nav&&ab.m===me.m&&ab.ms===me.ms&&!me.dash,'the mechanism page wears About\'s type and head and carries no long dash '+JSON.stringify([ab,me]));
  await b.close(); console.log('\n===== '+P+' passed, '+F+' failed =====\n'); process.exit(F?1:0);
 })();
