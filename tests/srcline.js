@@ -462,6 +462,17 @@ g('FRIEND DOOR, 21 December, owner ruling: a model reply is a normal conversatio
   const r=fr(l,SAD); ok(!r.ok,'FRIEND HELD: '+JSON.stringify(l)+' gave '+JSON.stringify(ns(r)));});
  ok(fr('Tell me more.','I am sad.').ok,'the neutral line passes the friend door');
  ok(cut('You felt ashamed. What happened?',SAD)==='What happened?','an unbacked "You felt X" is cut and the question stays');
+ /* 25 December: a feeling guessed onto their own words is cut too, wherever it sits. "That sounds hard." stays, above. */
+ const WALL='It feels like talking to a wall with my sister. I feel like I am always explaining myself.';
+ [['\u201cJust the way things go\u201d with your sister\u2014you sound resigned. What happened this time?','What happened this time?'],
+  ['I hear it, and you seem exhausted. What did she say?','What did she say?'],
+  ['\u201cOn the outside looking in\u201d sounds lonely. When was that?','When was that?'],
+  ['Always explaining yourself sounds exhausting. When did you last have to?','When did you last have to?'],
+  ['\u201cPast this by now\u201d sounds like a lot of pressure to put on yourself. What happened?','What happened?'],
+  ['\u201cOnly joking\u201d can sting when you are left with it. What did she say?','What did she say?'],
+  ['Talking to a wall\u2014yeah, that\u2019s a lonely kind of stuck.','']].forEach(([l,w])=>ok(cut(l,WALL)===w,'GUESS CUT: '+JSON.stringify(l)+' gave '+JSON.stringify(cut(l,WALL))));
+ ['Talking to your old self sounds lovely. What made it so?','What sounds exhausting about it?','You sound like your sister there. What did she say?'].forEach(l=>ok(cut(l,WALL)===l,'GUESS KEPT: '+JSON.stringify(l)+' gave '+JSON.stringify(cut(l,WALL))));
+ ok(cut('Saying it again sounds exhausting. Who was there?','It is exhausting saying it again.')==='Saying it again sounds exhausting. Who was there?','a word they said is theirs to hear back');
  ok(cut('You are an anxious person.',SAD)==='','a label he never said is cut, article and all');
  ok(cut('You are not alone.',SAD)==='You are not alone.','a plain You are not alone is not an unbacked claim');
  ok(cut('You felt ashamed.',SAD)==='','a reply that is only the unbacked claim is cut to nothing');
