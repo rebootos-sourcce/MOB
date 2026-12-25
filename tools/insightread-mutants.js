@@ -47,7 +47,7 @@ const M=[
  ['unread-law-prints-the-seed',"cl1.push(insClause(read?insSeg('On your answers it is '","cl1.push(insClause(true?insSeg('On your answers it is '",'IN8'],
  /* 6 December, the owner's executive handshake R03: the figure placement,
     the shared scope and the person's own words, each broken one way */
- ['percent-back-in-prose',"cl.push(insClause(insSeg(c.opp+' is its opposite.',['CHILD.'+c.nm+'.opp'],'model'),0));","cl.push(insClause(insSeg(c.opp+' is its opposite, at '+fmtPct('charge',S.charge[c.nm]||0)+'.',['CHILD.'+c.nm+'.opp'],'model',{fig:[insFig('charge',S.charge[c.nm]||0)]}),0));",'IN1'],
+ ['percent-back-in-prose'," var axis=insClause(insSeg(ax,['CHILD.'+c.nm+'.opp'],'model'),0);"," var axis=insClause(insSeg(ax+' It sits at '+fmtPct('charge',S.charge[c.nm]||0)+'.',['CHILD.'+c.nm+'.opp'],'model',{fig:[insFig('charge',S.charge[c.nm]||0)]}),0);",'IN1'],
  ['figure-left-out-of-mechanic',"var cl=[], tech=[{nm:insBase(o),kind:'chain',v:o.w,","var cl=[], tech=[{nm:insBase(o),kind:'chain',v:0,",'IN1'],
  ['top-three-in-the-mechanic',"var parts=insPartsOf(o);\n  if(parts.length){built=true;","var parts=insPartsOf(o).slice(0,3);\n  if(parts.length){built=true;",'IN12'],
  ['top-three-at-an-address',"var sabs=insSabsAt(r,n.i);\n if(sabs.length){cl.push","var sabs=insSabsAt(r,n.i).slice(0,3);\n if(sabs.length){cl.push",'IN12'],
@@ -55,14 +55,14 @@ const M=[
  ['evidence-from-another-record',"if(!ev||!ev.by||!rec||ev.rec!==rec)return [];","if(!ev||!ev.by)return [];",'IN13'],
  ['the-persons-words-spoken',"speak:!(/%/.test(text)||x.place||x.tech||x.hush)","speak:!(/%/.test(text)||x.place||x.tech)",'IN13'],
  ['a-word-said-with-a-no',"if(!m||m.neg||m.other","if(!m||m.other",'IN13'],
- ['a-word-from-another-point',"if(!m||m.neg||m.other||m.coh||m.question||m.bn!==x.band||(m.fet&&m.fet!==x.fet))return;","if(!m||m.neg||m.other||m.coh||m.question)return;",'IN13'],
+ ['a-word-from-another-point',"if(!m||m.neg||m.other||m.coh||m.question||m.guess||m.bn!==x.band||(m.fet&&m.fet!==x.fet))return;","if(!m||m.neg||m.other||m.coh||m.question||m.guess)return;",'IN13'],
  ['a-yes-kept-after-not-me',"if(typeof a!=='number'||!BY[a]||declined[B2K[BY[a].b]])return;\n   (at[a]","if(typeof a!=='number'||!BY[a])return;\n   (at[a]",'IN13'],
  ['the-lead-says-no-why',"if(built)cl.push(insClause(insSeg(o.kind==='sab'","if(false)cl.push(insClause(insSeg(o.kind==='sab'",'IN14'],
  ['a-missing-card-left-blank',"F=!sn&&cf?INS_FEEL[cf]:null;","F=null;",'IN15'],
  ['a-root-on-the-first-layer',"var INS_KNOW='You may know this one. ';","var INS_KNOW='You may know this one. What is running now is Weaver through Explorer. ';",'IN18'],
 ];
 const tmp=require('os').tmpdir(); let missed=0;
-for(const [id,a,b,grp] of M){
+for(const [id,a,b,grp] of M){ if(process.env.ONLY&&process.env.ONLY.split(',').indexOf(id)<0)continue;
  const n=E.split(a).length-1; if(n!==1){console.log('  MUTANT '+id+': the text to break appears '+n+' times, not once'); missed++; continue;}
  const f=path.join(tmp,'insightread-mutant-'+id+'.js'); fs.writeFileSync(f,E.replace(a,()=>b));
  const r=cp.spawnSync('node',['tests/insightread.js'],{cwd:ROOT,env:Object.assign({},process.env,{ENGINE:f}),encoding:'utf8',maxBuffer:1<<26});
