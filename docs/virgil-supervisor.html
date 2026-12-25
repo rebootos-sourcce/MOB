@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virgil and the specialists</title>
+<meta name="claude:search" content="A visual proposal for Virgil, a voice production supervisor in MOB Recorder, and its specialist agents. Shows a talking instrument with listening, thinking and speaking states, and seven specialists with the fields each fills and what is expected of each.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;450;550;600&display=swap">
+<style>
+:root{--bg:#fff;--ink:#1B1714;--mid:#57504A;--dim:#6F675F;--hair:rgba(27,23,20,.10);--hair-2:rgba(27,23,20,.16);--fill:#E6EBED;--sky:#2F6E92;--pill:#7EB8D4;--track:#EEF5F9;--stage:#21272A;--well:#0D1014;--sink:#EFEDE8;--sdim:rgba(255,255,255,.66);--edge:rgba(255,255,255,.24)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:450 14.5px/1.45 'Onest',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.w{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:24px;font-weight:600;margin:0 0 4px}
+h2{font-size:13px;font-weight:550;color:var(--mid);margin:28px 0 10px}
+.tag{font-size:11.5px;font-weight:550;border-radius:999px;padding:1px 9px;background:var(--fill)}
+.stage{background:var(--stage);color:var(--sink);border-radius:20px;padding:18px;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+canvas{width:min(100%,320px);aspect-ratio:1;border-radius:50%;background:var(--well)}
+.seg{display:flex;gap:6px}
+.seg button{font:550 13px 'Onest',system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--sink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--pill);border-color:var(--pill);color:#0B1418}
+.line{color:var(--sdim);min-height:22px;text-align:center}
+.flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.flow span{border:1px solid var(--hair-2);border-radius:999px;padding:6px 14px;font-weight:550;font-size:13px}
+.flow i{color:var(--dim);font-style:normal}
+.card{border:1px solid var(--hair-2);border-radius:16px;padding:14px;margin-bottom:10px}
+.hd{display:flex;align-items:center;gap:10px}
+.chip{width:14px;height:14px;border-radius:4px;flex:none}
+.hd b{font-size:18px;font-weight:550;flex:1}
+.fields{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.fields em{font-style:normal;font-size:11.5px;background:var(--track);border-radius:999px;padding:2px 10px}
+.ex{list-style:none;margin:0;padding:0}
+.ex li{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--hair);font-size:13px}
+.ex li b{width:44px;flex:none;color:var(--sky);font-weight:600}
+.ex li.no b{color:#A8413C}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>Virgil</h1>
+  <span class="tag">Proposal. Not connected yet.</span>
+
+  <div class="stage">
+    <canvas id="orb" width="640" height="640" aria-label="Virgil's instrument"></canvas>
+    <div class="line" id="line"></div>
+    <div class="seg" role="group" aria-label="Preview a state">
+      <button data-s="listen" aria-pressed="true">Listen</button>
+      <button data-s="think" aria-pressed="false">Fill</button>
+      <button data-s="speak" aria-pressed="false">Speak</button>
+    </div>
+  </div>
+
+  <h2>How it connects</h2>
+  <div class="flow"><span>You talk</span><i>›</i><span>Virgil</span><i>›</i><span>Specialist</span><i>›</i><span>Fields</span><i>›</i><span>You approve</span></div>
+
+  <h2>Specialists and what each owes you</h2>
+  <div id="list"></div>
+</div>
+<script>
+const S=[
+ ['Strategy','#7EB8D4',['intention','span','pieces','platforms'],[['1','question at a time'],['100%','of pieces tied to the intention']],'Invents your intention'],
+ ['Story','#D8924E',['angle','hook','outline'],[['3','hooks to pick from'],['3','beats, in your words']],'Writes claims you did not make'],
+ ['Capture','#D6524C',['shape','layout','light and sound check'],[['4','checks before record'],['0','talking during a take']],'Starts or deletes a take'],
+ ['Edit','#DABF6A',['cuts','captions','chapters','clips'],[['100%','of cuts undoable'],['3+','clips offered']],'Changes what you meant'],
+ ['Package','#5FD5A6',['titles','description','tags','thumbnail'],[['2','titles'],['100%','drawn from your transcript']],'Fakes a number or quote'],
+ ['Distribution','#5EBBDB',['dates','platform text','reply drafts'],[['100%','of items dated'],['0','posts without your go']],'Posts or replies on its own'],
+ ['Insight','#A77EDB',['results','rules to keep'],[['1','lesson per piece'],['0','rules kept without your yes']],'Guesses at results']];
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+for(const [name,color,fields,ex,never] of S){
+  const card=el('div','card'),hd=el('div','hd'),chip=el('i','chip');chip.style.background=color;
+  hd.append(chip,el('b',null,name));card.append(hd);
+  const f=el('div','fields');fields.forEach(v=>f.append(el('em',null,v)));card.append(f);
+  const ul=el('ul','ex');ex.forEach(([n,t])=>{const li=el('li');li.append(el('b',null,n),el('span',null,t));ul.append(li)});
+  const no=el('li','no');no.append(el('b',null,'Never'),el('span',null,never));ul.append(no);card.append(ul);
+  document.getElementById('list').append(card);
+}
+const c=document.getElementById('orb').getContext('2d');
+const COL=['#D6524C','#D8924E','#DABF6A','#5FD5A6','#5EBBDB','#7D93E0','#A77EDB'];
+const LINES={listen:'Listening.',think:'Story is filling the hook.',speak:'Two hooks ready. Which one?'};
+let state='listen';
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(ms){
+  const t=still?0:ms/1000;c.clearRect(0,0,640,640);
+  COL.forEach((col,i)=>{
+    const r=70+i*34;c.strokeStyle=col;c.lineWidth=state==='speak'?5:3;
+    c.globalAlpha=state==='think'?.35:.9;c.beginPath();
+    for(let a=0;a<=360;a+=3){
+      const rad=a*Math.PI/180,amp=state==='speak'?9:state==='listen'?3:0;
+      const rr=r+amp*Math.sin(rad*(4+i)+t*(state==='speak'?7:2)+i);
+      const x=320+rr*Math.cos(rad),y=320+rr*Math.sin(rad);a?c.lineTo(x,y):c.moveTo(x,y);
+    }
+    c.closePath();c.stroke();
+    if(state==='think'){c.globalAlpha=1;c.lineWidth=6;c.beginPath();const s=t*2+i*.8;c.arc(320,320,r,s,s+1.1);c.stroke();}
+  });
+  c.globalAlpha=1;c.fillStyle='#EFEDE8';c.beginPath();c.arc(320,320,state==='speak'?24+6*Math.sin(t*9):22,0,7);c.fill();
+  if(!still)requestAnimationFrame(draw);
+}
+function set(s){state=s;document.getElementById('line').textContent=LINES[s];
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));if(still)draw(0);}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>set(b.dataset.s));
+set('listen');requestAnimationFrame(draw);
+</script>
+</body>
+</html>

@@ -2,6 +2,17 @@
 
 Owner rulings for this product, newest first. Lance's words are quoted exactly.
 
+## Virgil's voice starts on the free tier (25 December 2026)
+
+Question put to him: use Gemini Live for Virgil's voice, capped at 10 dollars a month? The free-tier catch had been told to him: Google may use what is said to improve its products.
+
+His words: "Let's use a free tier."
+
+- Reading, not his words: yes to Gemini Live on its free tier. No billing is attached and no paid call is made.
+- Moving to the paid tier needs his go-ahead.
+- The key lives only as a secret on the server. Never in the page, the repository or a chat.
+- The page is public, so the voice endpoint must admit only him before the key is used.
+
 ## The product is browser first, and takes the Atüned program look (25 December 2026)
 
 His words, typed: "I thought this whole thing was going to be HTML first, so browser-based."

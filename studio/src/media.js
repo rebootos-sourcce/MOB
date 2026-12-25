@@ -2,88 +2,15 @@
 // The thinking here is the desktop recorder's own tested routines (core/intel.js). Nothing here calls an AI model.
 import * as I from './core/intel.js';
 
-export function canCapture() { return !!(navigator.mediaDevices && window.MediaRecorder); }
 export function pickMime() {
   const c = ['video/mp4;codecs=avc1,mp4a', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
   return c.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
 }
 
-// ---- capture quality ----
-// What he asks the device for. The device answers with what it can really do, and that answer is what gets kept.
-export const QUALITY = {
-  standard: { label: 'Standard', hint: '720p, smaller files', w: 1280, h: 720, fps: 30 },
-  high: { label: 'High', hint: '1080p at 30 frames', w: 1920, h: 1080, fps: 30 },
-  max: { label: 'Highest', hint: 'up to 4K at 60 frames, large files', w: 3840, h: 2160, fps: 60 }
-};
-// Bits per second from the picture the device really delivers. A screen compresses better than a face.
+// Bits per second for a finished render, from the size of the picture. Takes use core/capture.js.
 export function bitrateFor(w, h, fps, mode) {
   const k = mode === 'screen' ? 0.12 : 0.16, cap = mode === 'screen' ? 25e6 : 40e6;
   return Math.round(Math.max(2.5e6, Math.min(cap, (w || 1280) * (h || 720) * (fps || 30) * k)));
-}
-// A voice to camera: no echo cancelling (nothing is playing back), no automatic gain (levelling happens after,
-// where it can be undone), noise suppression on.
-const VOICE = { echoCancellation: false, noiseSuppression: true, autoGainControl: false, channelCount: 1, sampleRate: 48000 };
-
-// mode: 'camera' (camera and microphone) or 'screen' (screen, its own sound if shared, and the microphone).
-export async function startCapture(mode, quality = 'high') {
-  const q = QUALITY[quality] || QUALITY.high;
-  let stream, extra = [], ac = null;
-  if (mode === 'screen') {
-    // Ask for the screen at its full size. Sharp text matters more than smooth motion.
-    const scr = await navigator.mediaDevices.getDisplayMedia({
-      video: { width: { ideal: quality === 'standard' ? 1920 : 3840 }, height: { ideal: quality === 'standard' ? 1080 : 2160 }, frameRate: { ideal: q.fps, max: 60 } },
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-    });
-    scr.getVideoTracks().forEach(t => { try { t.contentHint = 'detail'; } catch (e) { /* older browser */ } });
-    let mic = null;
-    try { mic = await navigator.mediaDevices.getUserMedia({ audio: Object.assign({}, VOICE, { echoCancellation: scr.getAudioTracks().length > 0 }) }); } catch (e) { mic = null; }
-    let audio = [];
-    const sys = scr.getAudioTracks();
-    if (sys.length && mic) {
-      // Both the screen's sound and his voice: lay them into one track.
-      const AC = window.AudioContext || window.webkitAudioContext;
-      ac = new AC({ sampleRate: 48000 });
-      const dest = ac.createMediaStreamDestination();
-      ac.createMediaStreamSource(new MediaStream(sys)).connect(dest);
-      ac.createMediaStreamSource(mic).connect(dest);
-      audio = dest.stream.getAudioTracks();
-    } else audio = sys.length ? sys : mic ? mic.getAudioTracks() : [];
-    stream = new MediaStream([...scr.getVideoTracks(), ...audio]);
-    extra = [scr, mic].filter(Boolean);
-  } else {
-    const want = { width: { ideal: q.w }, height: { ideal: q.h }, frameRate: { ideal: q.fps }, facingMode: 'user' };
-    try { stream = await navigator.mediaDevices.getUserMedia({ video: want, audio: VOICE }); }
-    catch (e) { if (e && e.name === 'NotAllowedError') throw e; stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); }
-    stream.getVideoTracks().forEach(t => { try { t.contentHint = 'motion'; } catch (e) { /* older browser */ } });
-  }
-  const vt = stream.getVideoTracks()[0], st = vt && vt.getSettings ? vt.getSettings() : {};
-  const got = { w: st.width || 0, h: st.height || 0, fps: Math.round(st.frameRate || q.fps) };
-  const vbps = bitrateFor(got.w, got.h, got.fps, mode), abps = 192000;
-  const mime = pickMime();
-  const opts = { videoBitsPerSecond: vbps, audioBitsPerSecond: abps };
-  if (mime) opts.mimeType = mime;
-  const rec = new MediaRecorder(stream, opts);
-  const chunks = [];
-  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-  const t0 = performance.now();
-  rec.start(1000);
-  let stopped = null, onEnded = null;
-  function stop() {
-    if (stopped) return stopped;
-    stopped = new Promise(res => {
-      rec.onstop = () => {
-        const ms = Math.round(performance.now() - t0);
-        [stream, ...extra].forEach(s => s.getTracks().forEach(t => t.stop()));
-        if (ac) ac.close();
-        res({ blob: new Blob(chunks, { type: rec.mimeType || mime || 'video/webm' }), ms, mime: rec.mimeType || mime, w: got.w, h: got.h, fps: got.fps, vbps, abps, mode });
-      };
-      try { rec.stop(); } catch (e) { rec.onstop(); }
-    });
-    return stopped;
-  }
-  // If he ends the screen share from the browser's own bar, treat that as stop.
-  stream.getVideoTracks().forEach(t => t.addEventListener('ended', () => { if (onEnded) onEnded(); }));
-  return { stream, stop, mime, got, vbps, started: Date.now(), set onended(f) { onEnded = f; } };
 }
 
 // A recording made in the browser has no length written in it. This loads it so it can be scrubbed.

@@ -6,6 +6,12 @@ import * as G from './core/graph.js';
 import * as M from './media.js';
 import * as DB from './store.js';
 import { pack, unpack } from './portable.js';
+import * as ST from './studio.js';
+import * as CUI from './capture-ui.js';
+import * as CC from './core/capture.js';
+import { createVoice } from './handsfree.js';
+import { mayAdvance } from './core/voice.js';
+import { PHASES, phaseOf, count, target } from './core/phases.js';
 
 const app = document.getElementById('app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -20,7 +26,7 @@ const HOOKS = ['Most people get this wrong on day one.', 'Here is where we end u
 
 let S = null;
 // T is what is happening right now. It is never saved.
-const T = { rules: false, run: null, working: null, heard: '', confirm: null, cap: null, capErr: '', url: {}, pending: null, spoke: '', listening: false, room: null, step: '', render: null, outUrl: {} };
+const T = { rules: false, run: null, working: null, heard: '', confirm: null, cap: null, capErr: '', url: {}, pending: null, spoke: '', room: null, step: '', render: null, outUrl: {}, tray: '', pip: false, pairable: false, capPiece: null, showArchived: false, libPiece: null, voice: 'off', starting: false };
 
 const C = () => S.camps.find(c => c.id === S.cur.camp) || S.camps[0] || null;
 const P = () => (S.cur.piece && S.pieces[S.cur.piece]) || null;
@@ -52,6 +58,7 @@ const DO = {
     if (!p.rec) need(p, 'No recording yet.');
     if (!p.words || !p.words.length) need(p, 'Need the words first.');
     Object.assign(p, M.buildEdit(p.words, durMs(p)));
+    p.chapters = CC.chaptersWithMarkers(p.chapters, p.rec.markers); p.retaken = false;
     const b = await DB.get('blobs', recKey(p));
     if (b) {
       try { p.sound = await M.analyzeSound(b); } catch (e) { p.sound = null; }
@@ -107,6 +114,22 @@ async function runLane(p, id) {
   try { await DO[id](p); T.working = null; return true; }
   catch (e) { T.working = null; T.heard = e.need ? e.message : 'Failed: ' + e.message; return false; }
 }
+// Redo what went out of date, in order, and stop at the first step that needs him.
+async function rerun(id) {
+  const p = S.pieces[id]; if (!p || T.run || T.working) return;
+  const plan = G.rerunPlan(p), tok = T.run = G.uid(), back = S.cur.view;
+  S.cur.piece = id; S.cur.camp = p.camp;
+  let did = 0;
+  for (const lane of plan.run) {
+    if (T.run !== tok) return;
+    if (!(await runLane(p, lane))) { T.run = null; S.cur.view = lane; return render(); }
+    did++;
+  }
+  T.run = null; S.cur.view = back;
+  T.heard = (did ? 'Redid ' + plural(did, 'step') + '. ' : 'Nothing I can redo alone. ') + (plan.stop ? 'Your turn at ' + laneName(plan.stop) + '.' : 'All current.');
+  render();
+}
+
 // After go, the guide carries the piece through every lane it may run alone, and stops at Review.
 async function runAuto() {
   const p = P(); if (!p) return;
@@ -128,29 +151,32 @@ async function runAuto() {
 }
 
 // ---------- capture ----------
+// The studio owns the devices and the canvas. This keeps the take that comes out of it on the right piece.
 async function startRec(mode) {
-  T.capErr = '';
-  try {
-    const cap = await M.startCapture(mode, S.quality || 'high');
-    T.cap = cap; cap.onended = () => stopRec(true);
-    render();
-    T.capTimer = setInterval(() => { const e = document.getElementById('clock'); if (e && T.cap) e.textContent = mmss(Date.now() - T.cap.started); }, 500);
-  } catch (e) { T.cap = null; T.capErr = e && e.name === 'NotAllowedError' ? 'Access refused. Allow camera, mic or screen.' : 'Could not start: ' + (e && e.message || e); render(); }
+  if (T.cap || ST.X.counting || (CC.usesScreen(mode) && !ST.can.screen)) return;
+  S.cap.mode = mode; T.capErr = ''; T.capPiece = S.cur.piece;
+  // voice goes quiet before the take, not during it
+  T.starting = true; if (voice) voice.hold();
+  try { const take = await ST.start(); if (take) T.cap = take; } finally { T.starting = false; }
+  render();
 }
 async function stopRec(keep) {
-  clearInterval(T.capTimer);
-  const cap = T.cap; T.cap = null;
+  if (ST.X.counting) return ST.stopCountdown();
+  const cap = T.cap;
   if (!cap) return;
   const r = await cap.stop();
-  const p = P();
+  if (T.cap !== cap) return; // a second press while it was closing
+  T.cap = null; CUI.closeFloat();
+  const p = S.pieces[T.capPiece];
   if (!keep || !p) return render();
   await DB.put('blobs', recKey(p), r.blob);
   dropUrl(p);
-  p.rec = { name: 'Recording, ' + p.beat, ms: r.ms, mime: r.mime, bytes: r.blob.size, w: r.w, h: r.h, fps: r.fps, vbps: r.vbps, mode: r.mode, at: new Date().toISOString() };
+  p.rec = { name: 'Recording, ' + p.beat, ms: r.ms, mime: r.mime, bytes: r.blob.size, w: r.w, h: r.h, fps: r.fps, vbps: r.vbps, mode: r.mode, markers: r.markers, at: new Date().toISOString() };
   G.newTake(p); // a new take puts later work out of date
   T.room = await DB.room();
   render();
 }
+const ext = type => /mp4/.test(type) ? 'mp4' : 'webm';
 
 // ---------- what the big button does on each screen ----------
 const PRIMARY = {
@@ -211,14 +237,36 @@ const ACT = {
   ask(a) { T.confirm = a; render(); }, cancel() { T.confirm = null; T.pending = null; render(); },
   async remove(a) { const c = C(), i = c.pieces.indexOf(a); if (i >= 0) c.pieces.splice(i, 1); const p = S.pieces[a]; if (p) { dropUrl(p); for (const k of await DB.keys('blobs')) if (String(k).indexOf(p.id + ':') === 0) await DB.del('blobs', k); } delete S.pieces[a]; if (S.cur.piece === a) S.cur.piece = null; T.confirm = null; render(); },
   add() { const c = C(), p = G.newPiece(c.id, 'New piece', 'Say what this piece is for'); S.pieces[p.id] = p; c.pieces.push(p.id); render(); },
-  kind(a) { const p = P(); p.kind = +a; p.lanes = Object.assign({}, G.KINDS[p.kind][1]); p.clips = null; render(); },
-  angle(a) { const p = P(); if (!p.hook || HOOKS.includes(p.hook)) p.hook = HOOKS[+a]; p.angle = +a; render(); },
+  kind(a) { const p = P(); if (p.kind !== +a) G.edited(S, p, 'route'); p.kind = +a; p.lanes = Object.assign({}, G.KINDS[p.kind][1]); p.clips = null; render(); },
+  angle(a) { const p = P(); if (p.angle !== +a) G.edited(S, p, 'idea'); if (!p.hook || HOOKS.includes(p.hook)) p.hook = HOOKS[+a]; p.angle = +a; render(); },
   mode(a) { S.mode = a; render(); },
+  ...CUI.acts,
   rec: a => startRec(a), stop: () => stopRec(true),
-  quality(a) { S.quality = a; render(); },
+  quality(a) { const old = { standard: ['720', 30], max: ['native', 60] }[a]; if (old) { S.cap.res = old[0]; S.cap.fps = old[1]; a = 'high'; } S.quality = a; render(); },
+  async savetake() { const p = P(), b = p && await DB.get('blobs', recKey(p)); if (!b) { T.heard = 'No file for this take.'; return render(); } dl(b, p.beat + ' take.' + ext(b.type)); },
+  phase(a) { go(target(C(), P(), a)); },
+  retakes() {
+    const p = P(); if (!p || !p.cuts || p.retaken) return;
+    const extra = CC.retakeCuts(p.rec && p.rec.markers, p.captions);
+    p.cuts.list = CC.mergeRanges([...p.cuts.list, ...extra]);
+    p.cuts.savedMs = p.cuts.list.reduce((n, k) => n + (k.end_ms - k.start_ms), 0); p.retaken = true;
+    T.heard = extra.length ? plural(extra.length, 'retake') + ' cut.' : 'Nothing to cut there.'; render();
+  },
+  // the library
+  libcamp(a) { S.cur.libCamp = S.cur.libCamp === a ? '' : a; T.libPiece = null; render(); },
+  libpiece(a) { T.libPiece = T.libPiece === a ? null : a; render(); },
+  archive(a) {
+    const k = S.camps.find(x => x.id === a); if (!k) return;
+    k.archived = true; T.confirm = null;
+    if (S.cur.camp === a) { let n = S.camps.find(x => !x.archived); if (!n) { n = G.newCamp(); S.camps.push(n); } S.cur.camp = n.id; S.cur.piece = n.pieces[0] || null; }
+    T.heard = 'Archived: ' + (k.name || 'Untitled') + '. Nothing is deleted.'; render();
+  },
+  restore(a) { const k = S.camps.find(x => x.id === a); if (k) k.archived = false; render(); },
+  showarch() { T.showArchived = !T.showArchived; render(); },
+  rerun: a => rerun(a),
   async render(a) { const p = P(); try { await renderOut(p, a); T.heard = a + ' rendered.'; } catch (e) { T.heard = 'Render failed: ' + e.message; } render(); },
   async renderall() { const p = P(); try { for (const n of G.items(p)) if (outState(p, n) !== 'ready') await renderOut(p, n); T.heard = 'All rendered.'; } catch (e) { T.heard = 'Render stopped: ' + e.message; } render(); },
-  async dlout(a) { const p = P(), b = await DB.get('blobs', outKey(p, a)); if (b) dl(b, p.beat + ' ' + a + '.' + (/mp4/.test(b.type) ? 'mp4' : 'webm')); },
+  async dlout(a) { const p = P(), b = await DB.get('blobs', outKey(p, a)); if (b) dl(b, p.beat + ' ' + a + '.' + ext(b.type)); },
   async autobal() { const p = P(), b = await DB.get('blobs', recKey(p)); if (!b) return; p.dialByHand = false; try { const a = await M.autoBalance(b, durMs(p)); p.dial = a.dial; p.bal = a.measured; T.heard = 'Picture balanced.'; } catch (e) { T.heard = 'Frames unreadable: ' + e.message; } render(); },
   async exportlib() { const files = []; for (const k of await DB.keys('blobs')) files.push({ key: k, blob: await DB.get('blobs', k) }); dl(pack(JSON.parse(JSON.stringify(S)), files), 'MOB Recorder library ' + today() + '.mobrec'); T.heard = 'Library saved, ' + files.length + ' files inside.'; render(); },
   importlib() { document.getElementById('libfile').click(); },
@@ -238,8 +286,8 @@ const ACT = {
   },
   clearwords() { const p = P(); p.words = null; p.wordsFrom = null; render(); },
   play(a) { const p = P(), k = p.clips[+a], v = document.getElementById('player'); if (!v || !k) return; v.currentTime = k.from / 1000; v.play(); const stop = () => { if (v.currentTime >= k.to / 1000) { v.pause(); v.removeEventListener('timeupdate', stop); } }; v.addEventListener('timeupdate', stop); },
-  pick(a) { const p = P(); p.titlePick = +a; p.variants = M.buildVariants(p); render(); },
-  thumb(a) { P().thumb = +a; render(); },
+  pick(a) { const p = P(); if (p.titlePick !== +a) G.edited(S, p, 'package'); p.titlePick = +a; p.variants = M.buildVariants(p); render(); },
+  thumb(a) { const p = P(); if (p.thumb !== +a) G.edited(S, p, 'images'); p.thumb = +a; render(); },
   hold() { const p = P(); p.hold = !p.hold; render(); },
   approve(a) { S.cur.piece = a; approve(S.pieces[a]); },
   kick() { const s = document.getElementById('kickto'), n = document.getElementById('kicknote'); if (s) kick(s.value, n ? n.value.trim() : ''); },
@@ -251,7 +299,7 @@ const ACT = {
     dl(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), p.beat + ' package.json');
     if (p.captions && p.captions.length) dl(new Blob([M.toVtt(p.captions)], { type: 'text/vtt' }), p.beat + ' captions.vtt');
     let sent = 0; for (const n of G.items(p)) if (p.outs[n]) { await ACT.dlout(n); sent++; }
-    if (!sent) { const b = await DB.get('blobs', recKey(p)); if (b) dl(b, p.beat + ' recording.' + (/mp4/.test(b.type) ? 'mp4' : 'webm')); }
+    if (!sent) { const b = await DB.get('blobs', recKey(p)); if (b) dl(b, p.beat + ' recording.' + ext(b.type)); }
   },
   grant(a) { T.pending = { scope: a, words: 'pressed the button' }; T.heard = confirmLine(a); render(); },
   yesgrant() { const g = T.pending; T.pending = null; if (g) { G.grant(S, g.scope, g.words, 'owner'); T.heard = g.scope === 'all' ? 'Done. Every lane, plan only.' : 'Done. ' + laneName(g.scope) + ' is mine.'; } render(); },
@@ -263,7 +311,7 @@ const ACT = {
   teach() { T.rules = true; const e = document.getElementById('teach'); if (e && e.value.trim()) { G.addRule(S, S.cur.view, e.value.trim()); T.heard = 'Rule kept for ' + laneName(S.cur.view) + '.'; } render(); },
   async clean() { for (const k of await DB.keys('blobs')) await DB.del('blobs', k); Object.values(S.pieces).forEach(dropUrl); S = fresh(); T.confirm = null; render(); },
   speak() { S.speak = !S.speak; if (!S.speak && window.speechSynthesis) speechSynthesis.cancel(); render(); },
-  listen() { listen(); }
+  listen() { handsFree(!(voice && voice.isOn())); }
 };
 function dl(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 function confirmLine(scope) { return scope === 'all' ? 'Heard: on my own, every lane, posting only the plan. Yes or no?' : 'Heard: on my own in ' + laneName(scope) + '. Yes or no?'; }
@@ -292,21 +340,67 @@ function command(t) {
   if (/^(i like|i prefer|i want|i don't|i do not|always|never|keep|make)\b/.test(s)) { G.addRule(S, S.cur.view, t.trim()); T.heard = 'Rule kept for ' + laneName(S.cur.view) + '.'; return render(); }
   T.heard = 'Missed that. Try: next, open clips, turn off LinkedIn.'; render();
 }
-// Push to talk. One sentence, then it stops listening. Never open while a recording is running,
-// so a word said to the camera cannot stop a take.
-function listen() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { T.heard = 'No speech here. Type instead.'; return render(); }
-  if (T.cap) { T.heard = 'Not listening while recording.'; return render(); }
-  const r = new SR(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
-  T.listening = true; render();
-  r.onresult = e => { T.listening = false; command(e.results[0][0].transcript); };
-  r.onerror = e => { T.listening = false; T.heard = e.error === 'not-allowed' ? 'Mic refused.' : 'Heard nothing.'; render(); };
-  r.onend = () => { if (T.listening) { T.listening = false; render(); } };
-  r.start();
+// Hands-free. One tap turns it on and it stays on: it asks for the next empty field of this step, writes what he
+// says, reads it back and moves on. The browser's own speech, no key, no AI model. Never during a take.
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let voice = null;
+const VOICE_TIP = 'Hands-free. Say next, back, skip, change that or stop listening. Some browsers send your audio to their maker to transcribe.';
+const VOICE_SAYS = { listening: 'Listening', speaking: 'Speaking', paused: 'Paused', held: 'Quiet', refused: 'Mic refused', failed: 'No speech service' };
+function makeVoice() {
+  return createVoice({
+    recognizer: () => new SR(),
+    speak: (text, done) => {
+      if (!S.speak || !window.speechSynthesis) return void setTimeout(done, 0);
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.onend = u.onerror = done; speechSynthesis.speak(u);
+      setTimeout(done, 1500 + text.length * 90); // some browsers never say they finished
+    },
+    hush: () => { if (window.speechSynthesis) speechSynthesis.cancel(); },
+    context: () => ({ view: S.cur.view, c: C(), p: P(), busy: !!(T.cap || T.starting || ST.X.counting) }),
+    write: (path, value) => {
+      const p = P(), key = path.split('.')[1], log = path[0] === 'p' && ['titleA', 'titleB', 'descr'].includes(key), was = log ? p[key] : null;
+      setPath(path, value);
+      if (log) { G.logChange(S, p.id, 'package', key, was || '', value); if (p.variants) p.variants = M.buildVariants(p); }
+      const lane = { idea: 'route', hook: 'idea', outline: 'idea', titleA: 'package', titleB: 'package', descr: 'package' }[key];
+      if (p && path[0] === 'p' && lane) G.edited(S, p, lane);
+      render();
+    },
+    command: c => {
+      const v = S.cur.view;
+      if (c.type === 'next' || c.type === 'yes') {
+        if (T.pending) return void ACT.yesgrant();
+        if (!mayAdvance(v)) return 'Press Approve when you are ready.';
+        return void primary();
+      }
+      if (c.type === 'no') { if (T.pending) ACT.cancel(); return; }
+      if (c.type === 'back') { const p = P(), i = G.LANES.findIndex(l => l.id === v); for (let j = i - 1; j >= 0; j--) if (!p || G.on(p, G.LANES[j])) return void go(G.LANES[j].id); return; }
+      T.heard = ''; command(c.text);
+      return T.heard;
+    },
+    state: st => {
+      T.voice = st;
+      // only the tag changes, so a state change never redraws the screen under his finger
+      const e = document.getElementById('vstate'); if (e) { e.textContent = VOICE_SAYS[st] || ''; e.hidden = !VOICE_SAYS[st]; e.dataset.state = st; }
+      const b = app.querySelector('[data-act="listen"]'); if (b) { const up = voice && voice.isOn(); b.classList.toggle('on', !!up); b.setAttribute('aria-pressed', !!up); }
+    }
+  });
+}
+function handsFree(yes) {
+  if (!SR) { T.heard = 'No voice in this browser. Type instead.'; return render(); }
+  if (!voice) voice = makeVoice();
+  S.hands = yes;
+  if (yes) { S.speak = true; T.spoke = ''; voice.on(); } else voice.off();
+  render();
+}
+// Turn it back on after a reload, only where he already allowed the mic.
+async function resumeVoice() {
+  if (!S.hands || !SR) return;
+  try { if ((await navigator.permissions.query({ name: 'microphone' })).state !== 'granted') return; } catch (e) { return; }
+  if (!voice) voice = makeVoice();
+  voice.on(); render();
 }
 function say(text) {
-  if (!S.speak || !window.speechSynthesis || !text || text === T.spoke) return;
+  if (!S.speak || !window.speechSynthesis || !text || text === T.spoke || (voice && voice.isOn()) || T.cap || T.starting || ST.X.counting) return;
   T.spoke = text; speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text));
 }
 
@@ -338,14 +432,11 @@ const outTag = (p, n) => { const st = outState(p, n); return T.render && T.rende
 const outBtn = (p, n) => btn(outState(p, n) === 'ready' ? 'Again' : 'Render', 'render:' + n, '', (T.render ? ' disabled' : '') + ' aria-label="Render ' + esc(n) + '"') + (p.outs[n] ? ib('download', 'Save file', 'dlout:' + n) : '');
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const PLAT = ['youtube', 'tiktok', 'linkedin'], PLATNAME = { youtube: 'YouTube', tiktok: 'TikTok', linkedin: 'LinkedIn' };
-// Each lane's line icon and the color of the mode it belongs to.
+// Each lane's line icon. Its color is its phase's.
 const LOOK = {
-  vision: ['eye', 'plan'], arc: ['arc', 'plan'], route: ['route', 'plan'], idea: ['idea', 'plan'],
-  setup: ['setup', 'camera'], capture: ['camera', 'camera'], edit: ['edit', 'edit'], clips: ['clips', 'edit'],
-  package: ['production', 'production'], images: ['images', 'production'], schedule: ['schedule', 'distribution'],
-  review: ['review', 'distribution'], publish: ['distribution', 'distribution'], reply: ['reply', 'distribution'], learn: ['learn', 'distribution']
+  vision: 'eye', arc: 'arc', route: 'route', idea: 'idea', setup: 'setup', capture: 'camera', edit: 'edit', clips: 'clips',
+  package: 'production', images: 'images', schedule: 'schedule', review: 'review', publish: 'distribution', reply: 'reply', learn: 'learn'
 };
-
 const VIEW = {
   vision(c) {
     return head('What are you making?') +
@@ -386,23 +477,22 @@ const VIEW = {
       go1('Use this');
   },
   setup(c, p) {
-    const qk = S.quality || 'high';
     return head('Setup') +
-      stage('<div class="grid3">' + [['Camera framed', 'Camera is on and framed'], ['Mic picking up', 'Microphone is picking you up'], ['Light on face', 'Light is on your face'], ['Outline in view', 'Outline is where you can see it']].map((t, i) => chk('su' + i, 'p.setup.' + i, p.setup[i], t[0], t[1])).join('') + '</div>' +
-        '<h2 title="The camera or screen gives what it can, and what it really gave is shown after the take. Screens are captured at full size with sharp text first. Your voice is recorded without automatic gain, so levelling happens after and can be redone.">Quality</h2><div class="row">' + Object.keys(M.QUALITY).map(k => btn(M.QUALITY[k].label + ' ' + (k === 'max' ? '4K' : M.QUALITY[k].h + 'p'), 'quality:' + k, qk === k ? 'on' : '', tip(M.QUALITY[k].hint))).join('') + '</div>' +
-        '<h2>Mode</h2><div class="row">' + btn('Guide, then run', 'mode:run', S.mode === 'run' ? 'on' : '', tip('After you record, Virgil runs every lane that is on and stops at Review.')) + btn('Guide only', 'mode:guide', S.mode === 'guide' ? 'on' : '', tip('Virgil walks you through each lane and waits for you at every step.')) + '</div>' +
-        '<div class="row">' + (M.canCapture() ? '' : tag('Cannot record here', 'dash', 'This browser cannot record. Open the page in Chrome, Edge or Safari over https.')) + '</div>') +
+      stage(CUI.studio('setup') +
+        '<div class="grid3 checks4">' + [['Camera framed', 'Camera is on and framed'], ['Mic picking up', 'Microphone is picking you up'], ['Light on face', 'Light is on your face'], ['Outline in view', 'Outline is where you can see it']].map((t, i) => chk('su' + i, 'p.setup.' + i, p.setup[i], t[0], t[1])).join('') + '</div>' +
+        '<div class="row mid">' + btn('Guide, then run', 'mode:run', 'mini ' + (S.mode === 'run' ? 'on' : ''), tip('After you record, Virgil runs every lane that is on and stops at Review.')) + btn('Guide only', 'mode:guide', 'mini ' + (S.mode === 'guide' ? 'on' : ''), tip('Virgil walks you through each lane and waits for you at every step.')) + '</div>', 'studio', 'Studio') +
       go1('Set, go');
   },
   capture(c, p) {
-    const qk = S.quality || 'high';
     let b;
-    if (T.cap) b = stage('<video id="live" class="player" autoplay muted playsinline></video><div class="live"><span class="dot" aria-hidden="true"></span><p class="clock" id="clock" aria-live="off">0:00</p>' + ib('stop', 'Stop', 'stop', 'stop') + '</div>', '', 'Recording');
-    else if (p.rec) b = stage(player(p) + '<div class="row"' + tip([p.rec.name, size(p.rec.bytes), p.rec.fps ? p.rec.fps + ' fps' : '', p.rec.vbps ? (p.rec.vbps / 1e6).toFixed(1) + ' Mbps' : ''].filter(Boolean).join(', ')) + '>' + tag('Take kept', 'solid') + tag(mmss(p.rec.ms), 'line') + (p.rec.w ? tag(p.rec.w + ' x ' + p.rec.h, 'line') : '') + '</div>', '', 'Your recording') +
-      '<div class="row act">' + btn((S.mode === 'run' && restAuto(p).length ? 'Run the rest' : 'Next') + ico('next'), 'primary', 'pri go') + (T.confirm === 'again' ? btn('Throw take away', 'again', 'bad') + btn('Keep it', 'cancel') : btn(ico('refresh') + 'Again', 'ask:again', '', ' title="Record again"')) + '</div>';
-    else b = stage('<div class="deck">' + (M.canCapture() ? btn('<i></i>Camera', 'rec:camera', 'rec', ' aria-label="Record camera"') + btn('<i>' + ico('screen') + '</i>Screen', 'rec:screen', '', ' aria-label="Record screen"') : '') + btn('<i>' + ico('download') + '</i>Bring in', 'bring', '', ' title="Bring in a recording"') + '</div>' +
-      '<div class="row mid">' + (M.canCapture() ? tag(M.QUALITY[qk].label + ' ' + (qk === 'max' ? '4K' : M.QUALITY[qk].h + 'p'), 'line', M.QUALITY[qk].hint + '. Change it in Setup.') : tag('Cannot record here', 'dash', 'This browser cannot record here.')) + tag('Stays on this device', 'line', 'The recording stays in this browser on this machine. Nothing is uploaded.') + '</div>' +
-      '<input type="file" id="bringfile" accept="video/*,audio/*" hidden>', 'empty', 'Record') + (T.capErr ? '<p class="warn">' + esc(T.capErr) + '</p>' : '');
+    if (T.cap || !p.rec) b = stage(CUI.studio('capture') + '<input type="file" id="bringfile" accept="video/*,audio/*" hidden>', 'studio', T.cap ? 'Recording' : 'Record') + (T.capErr ? '<p class="warn">' + esc(T.capErr) + '</p>' : '');
+    else {
+      const marks = p.rec.markers || [], n = t => marks.filter(m => m.type === t).length;
+      b = stage(player(p) + '<div class="row"' + tip([p.rec.name, size(p.rec.bytes), p.rec.fps ? p.rec.fps + ' fps' : '', p.rec.vbps ? (p.rec.vbps / 1e6).toFixed(1) + ' Mbps' : '', p.rec.mime].filter(Boolean).join(', ')) + '>' + tag('Take kept', 'solid') + tag(mmss(p.rec.ms), 'line') + (p.rec.w ? tag(p.rec.w + ' x ' + p.rec.h, 'line') : '') +
+        (n('chapter') ? tag(plural(n('chapter'), 'chapter mark'), 'line') : '') + (n('retake') ? tag(plural(n('retake'), 'retake mark'), 'line') : '') + '</div>' +
+        '<div class="row">' + btn(ico('download') + 'Save file', 'savetake') + '</div>', '', 'Your recording') +
+        '<div class="row act">' + btn((S.mode === 'run' && restAuto(p).length ? 'Run the rest' : 'Next') + ico('next'), 'primary', 'pri go') + (T.confirm === 'again' ? btn('Throw take away', 'again', 'bad') + btn('Keep it', 'cancel') : btn(ico('refresh') + 'Again', 'ask:again', '', ' title="Record again"')) + '</div>';
+    }
     return head(esc(p.idea || p.beat), p.desc) + staleNote(p, 'capture') + b + (p.outline.join('') ? card('Outline', '<ul>' + p.outline.filter(Boolean).map(o => '<li>' + esc(o) + '</li>').join('') + '</ul>') : '');
   },
   edit(c, p) {
@@ -419,9 +509,11 @@ const VIEW = {
     const res = seen ? card('Found', '<div class="tiles">' + num(p.cuts.fillers, 'fillers', 'Filler words marked to cut') + num(p.cuts.silences, 'pauses', 'Long pauses marked to cut') + num(mmss(p.cuts.savedMs), 'shorter') + num(p.captions.length, 'captions', 'Caption lines, up to ten words each') + num(p.chapters.length, 'chapters') +
       (p.sound && !p.sound.silent ? num((p.sound.gainDb >= 0 ? '+' : '') + p.sound.gainDb, 'dB sound', 'Sound measured at ' + p.sound.rmsDb + ' dB, peaks at ' + p.sound.peakDb + '. It will be ' + (p.sound.gainDb >= 0 ? 'raised ' : 'lowered ') + Math.abs(p.sound.gainDb) + ' dB and evened out') : num('None', 'sound', p.sound ? 'No sound found in this take' : 'Sound could not be measured')) +
       num(p.dialByHand ? 'Hand' : p.bal ? 'Auto' : 'Off', 'picture', p.dialByHand ? 'Picture set by your hand' : p.bal ? 'Picture balanced automatically from 6 frames' : 'Picture not balanced') + '</div>', 'Nothing here has changed your recording. Rendering makes a new file with all of it applied.') : '';
+    const marks = seen && p.cuts && p.rec.markers ? CC.retakeCuts(p.rec.markers, p.captions) : [];
+    const retake = marks.length ? '<div class="row">' + (p.retaken ? tag('Retakes cut', 'solid') : btn('Cut ' + plural(marks.length, 'retake'), 'retakes', '', ' title="Cuts the line you were saying at each retake mark"')) + '</div>' : '';
     return head('Edit') + staleNote(p, 'edit') + (has ? '' : tx) + working('edit', 'Cutting and captioning') +
       stage(player(p, true) + cutbar + '<div class="row">' + chk('caps1', 'p.capsOn', p.capsOn, 'Captions') + '</div>' + out, '', 'Player') +
-      res + (has ? tx : '') +
+      res + retake + (has ? tx : '') +
       card('Look', '<div class="grid3">' + [['b', 'Brightness'], ['c', 'Contrast'], ['w', 'Warmth']].map(x => '<label class="f"><span>' + x[1] + '</span><input type="range" id="dial-' + x[0] + '" min="0" max="100" value="' + p.dial[x[0]] + '" data-bind="p.dial.' + x[0] + '" data-live="look"></label>').join('') + '</div><div class="row">' + btn('Auto balance', 'autobal', p.dialByHand ? '' : 'on', tip(p.dialByHand ? 'Set by hand. Press to hand it back to me.' : 'Balanced automatically. Move a dial and it stays where you put it.')) + off('No named looks yet', 'The look is baked in when you render. Named looks chosen by voice are not built yet.') + '</div>') +
       (has || d ? go1(d ? 'Next' : 'Run the edit', 'primary', T.working ? ' disabled' : '') : '<div class="row">' + btn('Run the edit' + ico('next'), 'primary', '', T.working ? ' disabled' : '') + '</div>');
   },
@@ -498,7 +590,7 @@ const VIEW = {
   library(c) {
     const tab = S.cur.lib || 'pieces', q = (S.q || '').toLowerCase(), hit = t => !q || t.toLowerCase().includes(q);
     let body = '';
-    if (tab === 'campaigns') body = '<div class="list">' + S.camps.map(k => hit(k.name + ' ' + k.intent) ? '<div class="item"><span class="sq sq6"></span><div class="grow"' + tip(k.intent) + '><strong>' + esc(k.name || 'Untitled') + '</strong><div class="small clamp">' + esc(k.intent || 'No intention yet') + '</div></div>' + tag(plural(k.pieces.length, 'piece'), 'dash') + btn(k.id === c.id ? 'Open' : 'Switch', 'camp:' + k.id) + '</div>' : '').join('') + '</div><div class="row">' + btn(ico('plus') + 'Campaign', 'newcamp', 'pri', ' aria-label="Start a new campaign"') + '</div>';
+    if (tab === 'campaigns') body = libCampaigns(c, hit);
     if (tab === 'pieces') body = c.pieces.length ? '<div class="list">' + c.pieces.map((id, i) => { const p = S.pieces[id], st = G.status(p); return hit(p.beat + ' ' + p.idea + ' ' + p.desc + ' ' + st[0]) ? '<div class="item"><span class="no sq' + (i % 7) + '">' + (i + 1) + '</span><div class="grow"' + tip(p.desc) + '><strong>' + esc(p.beat) + '</strong>' + (p.idea ? '<div class="small clamp">' + esc(p.idea) + '</div>' : '') + '</div>' + stTag(st) + btn('Open', 'make:' + id) + '</div>' : ''; }).join('') + '</div>' : '<p class="mute" title="Build the arc from Vision.">No pieces yet</p>';
     if (tab === 'assets') {
       let rows = [];
@@ -512,7 +604,7 @@ const VIEW = {
         if (p.thumbs.length) rows.push(['Image', p.thumbs.length + ' frames' + old('images'), n, id, 'images']);
       });
       rows = rows.filter(r => hit(r.join(' ')));
-      body = rows.length ? '<div class="list">' + rows.map(r => '<div class="item">' + tag(r[0], 'line') + '<div class="grow"><strong>' + esc(r[1]) + '</strong><div class="small">' + esc(r[2]) + '</div></div>' + btn(ico(LOOK[r[4]][0]) + '<span class="lbl">' + laneName(r[4]) + '</span>', 'open:' + r[3] + ':' + r[4], '', ' aria-label="Open in ' + laneName(r[4]) + '"') + '</div>').join('') + '</div>' : '<p class="mute" title="Assets appear here as each lane makes them.">Nothing here</p>';
+      body = rows.length ? '<div class="list">' + rows.map(r => '<div class="item">' + tag(r[0], 'line') + '<div class="grow"><strong>' + esc(r[1]) + '</strong><div class="small">' + esc(r[2]) + '</div></div>' + btn(ico(LOOK[r[4]]) + '<span class="lbl">' + laneName(r[4]) + '</span>', 'open:' + r[3] + ':' + r[4], '', ' aria-label="Open in ' + laneName(r[4]) + '"') + '</div>').join('') + '</div>' : '<p class="mute" title="Assets appear here as each lane makes them.">Nothing here</p>';
     }
     if (tab === 'rules') {
       const ks = Object.keys(S.rules).filter(k => S.rules[k].length);
@@ -527,6 +619,30 @@ const VIEW = {
         '<div class="row">' + btn(ico('download') + 'Save library', 'exportlib', '', ' title="Save the whole library as one file"') + (T.confirm === 'import' ? btn('Replace what is here', 'importlib', 'bad') + btn('Keep mine', 'cancel') : btn('Restore', 'ask:import', '', ' title="Bring a library back"')) + '<input type="file" id="libfile" accept=".mobrec" hidden>' + (T.confirm === 'clean' ? btn('Clear all, recordings too', 'clean', 'bad') + btn('Keep it', 'cancel') : btn('Start clean', 'ask:clean')) + '</div>');
   }
 };
+
+// The library's campaign list: every piece, where it stands, and a way into any of its steps.
+const chip = id => 'c-' + (phaseOf(id) || PHASES[0]).color;
+function libCampaigns(cur, hit) {
+  const rows = S.camps.filter(k => (T.showArchived || !k.archived) && hit(k.name + ' ' + k.intent + ' ' + k.pieces.map(id => S.pieces[id].beat + ' ' + S.pieces[id].idea).join(' ')));
+  const gone = S.camps.filter(k => k.archived).length;
+  return '<div class="list">' + rows.map(k => {
+    const open = S.cur.libCamp === k.id, out = k.pieces.filter(id => G.staleLanes(S.pieces[id]).length).length;
+    return '<div class="camp' + (open ? ' open' : '') + '"><div class="item">' + ib(open ? 'up' : 'down', (open ? 'Close ' : 'Show ') + (k.name || 'Untitled'), 'libcamp:' + k.id, '', ' aria-expanded="' + open + '"') +
+      '<div class="grow"' + tip(k.intent) + '><strong>' + esc(k.name || 'Untitled') + '</strong><div class="small clamp">' + plural(k.pieces.length, 'piece') + (out ? ', ' + out + ' out of date' : '') + (k.intent ? '. ' + esc(k.intent) : '') + '</div></div>' +
+      '<div class="acts">' + (k.archived ? tag('Archived', 'dash') + btn('Restore', 'restore:' + k.id) : (k.id === cur.id ? tag('Open now', 'solid') : btn('Switch', 'camp:' + k.id)) + ib('archive', 'Archive ' + (k.name || 'Untitled') + '. Nothing is deleted.', 'archive:' + k.id)) + '</div></div>' +
+      (open ? '<div class="pieces-in">' + (k.archived ? '' : '<label class="f"><span>Name</span><input type="text" id="camp-' + k.id + '" data-campname="' + k.id + '" value="' + esc(k.name) + '" placeholder="Name"></label>') +
+        (k.pieces.length ? k.pieces.map(id => libPiece(k, S.pieces[id])).join('') : '<p class="mute">No pieces yet</p>') + '</div>' : '') + '</div>';
+  }).join('') + '</div><div class="row">' + btn(ico('plus') + 'Campaign', 'newcamp', 'pri', ' aria-label="Start a new campaign"') + (gone ? btn((T.showArchived ? 'Hide' : 'Show') + ' archived ' + gone, 'showarch', T.showArchived ? 'on' : '') : '') + '</div>';
+}
+function libPiece(k, p) {
+  const at = G.position(p) || 'learn', stale = G.staleLanes(p), open = T.libPiece === p.id, items = G.items(p).filter(n => p.plan[n]);
+  const n = k.pieces.indexOf(p.id) + 1;
+  return '<div class="libpiece"><div class="item"><span class="no ' + chip(at) + '">' + n + '</span><div class="grow"><strong>' + esc(p.beat) + '</strong><div class="small">' + (p.learned ? 'Done' : 'At ' + laneName(at)) + (p.approved ? ', approved' : '') + (stale.length ? ' &middot; <span class="redo-t">redo ' + stale.map(laneName).join(', ') + '</span>' : '') + '</div></div>' +
+    '<div class="acts">' + (stale.length && !k.archived ? btn(ico('refresh') + 'Rerun', 'rerun:' + p.id, 'mini', ' title="Redo the out-of-date automatic steps, up to the first one that needs you"' + (T.run ? ' disabled' : '')) : '') +
+    (k.archived ? '' : ib(open ? 'up' : 'down', 'Steps and dates of ' + p.beat, 'libpiece:' + p.id, '', ' aria-expanded="' + open + '"')) + '</div></div>' +
+    (open && !k.archived ? '<div class="stepchips" role="group" aria-label="Open a step">' + G.PIECE_LANES.map(l => { const st = G.laneState(p, l.id); return btn(ico(LOOK[l.id]) + l.name + (st === 'stale' ? ' <span class="redo">redo</span>' : ''), 'open:' + p.id + ':' + l.id, 'mini step-' + st + ' ' + chip(l.id) + (l.id === at ? ' here' : ''), ' title="' + (st === 'off' ? 'Off for this piece' : st === 'stale' ? 'Out of date. Kept until redone' : st === 'done' ? 'Done. Editing it marks later work out of date' : 'Not done yet') + '"'); }).join('') + '</div>' +
+      (items.length ? '<div class="list">' + items.map((name, i) => '<div class="item"><div class="grow">' + esc(name) + '</div><input type="date" id="ld-' + p.id + '-' + i + '" data-when="' + esc(name) + '" data-piece="' + p.id + '" value="' + esc(p.plan[name]) + '" aria-label="Date for ' + esc(name) + '"></div>').join('') + '</div>' : '') : '') + '</div>';
+}
 
 // What Virgil says: [short line, doing now, needs from you, the whole sentence].
 // Rule-based from the real state of the piece. No AI model is connected.
@@ -573,11 +689,12 @@ function panel(v, c, p) {
   const canRun = p && p.rec && !T.run && !T.working && restAuto(p).length && G.lane(v) && v !== 'capture';
   const back = p ? G.PIECE_LANES.filter(l => G.on(p, l) && l.id !== 'review' && G.PIECE_LANES.indexOf(l) < G.PIECE_LANES.findIndex(x => x.id === (G.position(p) || 'learn')) && G.PIECE_LANES.indexOf(l) < G.PIECE_LANES.findIndex(x => x.id === 'review')) : [];
   say(t[0]);
-  const own = G.released(S, 'publish');
+  const own = G.released(S, 'publish'), up = !!(voice && voice.isOn()), q = up ? voice.asking() : null;
   return '<aside aria-label="Virgil">' + stats(c, p) +
     '<div class="vhead"><strong title="Virgil follows fixed rules here. No AI model is connected yet.">Virgil</strong>' + tag(own ? 'On its own' : 'Supervised', 'line') +
-    ib('mic', T.listening ? 'Listening' : 'Talk', 'listen', T.listening ? 'on' : '', T.cap ? ' disabled' : '') + ib(S.speak ? 'speaker' : 'mute', S.speak ? 'Voice on' : 'Voice off', 'speak', S.speak ? 'on' : '', ' aria-pressed="' + !!S.speak + '"') + '</div>' +
-    '<p class="says" aria-live="polite"' + tip(t[3]) + '>' + esc(t[0]) + '</p>' +
+    (SR ? btn(ico('mic'), 'listen', 'round ' + (up ? 'on' : ''), ' aria-label="Hands-free voice" aria-pressed="' + up + '" title="' + VOICE_TIP + '"') : '') + ib(S.speak ? 'speaker' : 'mute', S.speak ? 'Voice on' : 'Voice off', 'speak', S.speak ? 'on' : '', ' aria-pressed="' + !!S.speak + '"') + '</div>' +
+    '<div class="row"><span class="vstate" id="vstate" data-state="' + T.voice + '" role="status"' + (VOICE_SAYS[T.voice] ? '' : ' hidden') + '>' + (VOICE_SAYS[T.voice] || '') + '</span>' + (SR ? '' : tag('Type, no voice here', 'dash', 'This browser has no speech recognition.')) + '</div>' +
+    '<p class="says" aria-live="polite"' + tip(t[3]) + '>' + esc(q ? q.ask : t[0]) + '</p>' +
     (T.heard && !T.pending ? '<p class="heard" aria-live="polite">' + esc(T.heard) + '</p>' : '') +
     (T.pending ? '<div class="row">' + btn('Yes', 'yesgrant', 'pri') + btn('No', 'cancel') + '</div>' : '') +
     (t[1].length ? '<ul aria-label="Doing now">' + t[1].map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
@@ -593,33 +710,49 @@ function panel(v, c, p) {
 function railList(c) {
   return '<nav class="pieces" aria-label="Pieces"><h2' + tip(c.intent) + '>' + esc(c.name || 'New campaign') + '</h2>' + (c.pieces.length ? c.pieces.map((id, i) => {
     const p = S.pieces[id];
-    return '<button type="button" data-act="make:' + id + '"' + (S.cur.piece === id ? ' aria-current="true"' : '') + tip(G.status(p)[0]) + '><i class="sq sq' + (i % 7) + '" aria-hidden="true"></i><span>' + esc(p.beat) + '</span><em>' + (p.learned ? 'done' : p.approved ? 'ok' : G.staleLanes(p).length ? 'redo' : i + 1) + '</em></button>';
+    return '<button type="button" data-act="make:' + id + '"' + (S.cur.piece === id ? ' aria-current="true"' : '') + tip(G.status(p)[0]) + '><i class="sq ' + chip(G.position(p) || 'learn') + '" aria-hidden="true"></i><span>' + esc(p.beat) + '</span><em>' + (p.learned ? 'done' : p.approved ? 'ok' : G.staleLanes(p).length ? 'redo' : i + 1) + '</em></button>';
   }).join('') : '<p>No pieces yet</p>') + '</nav>';
 }
 
+// Four phases left to right, and under them only the lanes of the one he is in.
+function nav(v) {
+  const c = C(), p = P(), here = phaseOf(v) || phaseOf((p && G.position(p)) || 'vision') || PHASES[0];
+  const top = PHASES.map((x, i) => {
+    const n = count(c, p, x.id), cur = x === here;
+    return (i ? '<span class="chev" aria-hidden="true">' + ico('chev') + '</span>' : '') +
+      '<button type="button" data-act="phase:' + x.id + '" class="ph c-' + x.color + (cur ? ' cur' : '') + '"' + (cur ? ' aria-current="true"' : '') + ' aria-label="' + x.name + ', ' + n.done + ' of ' + n.total + ' done"><span>' + x.name + '</span><b>' + n.done + '/' + n.total + '</b></button>';
+  }).join('');
+  const lanes = here.lanes.map(id => {
+    const l = G.lane(id), st = p && l.level !== 'campaign' ? G.laneState(p, id) : '';
+    return '<button type="button" data-act="go:' + id + '" class="' + (id === v ? 'cur ' : '') + st + '"' + (id === v ? ' aria-current="step"' : '') + (st === 'off' ? ' title="Off for this piece. You can still open it"' : st === 'stale' ? ' title="Out of date. Needs redoing"' : '') + '>' + ico(LOOK[id]) + '<span>' + l.name + '</span>' + (st === 'stale' ? ' <span class="redo">redo</span>' : '') + '</button>';
+  }).join('');
+  return '<nav class="phasenav" aria-label="Lanes"><div class="phases">' + top + '</div><div class="strip c-' + here.color + '">' + lanes + '</div></nav>';
+}
+// A take that is running stays in reach from any other screen.
+function liveBar(v) {
+  return T.cap && v !== 'capture' && v !== 'setup' ? '<div class="livebar"><span class="dot" aria-hidden="true"></span><b id="clock">' + mmss(T.cap.ms()) + '</b>' + ib('camera', 'Back to the recording', 'go:capture') + ib('stop', 'Stop', 'stop', 'stop') + '</div>' : '';
+}
 function render() {
   const c = C(), p = P(); let v = S.cur.view;
   const a = document.activeElement, aid = a && a.id; let pos = null;
   try { if (a && a.selectionStart != null) pos = a.selectionStart; } catch (e) { /* not a text field */ }
   const pv = document.getElementById('player'), keep = pv && !pv.paused ? pv.currentTime : null;
   if (!VIEW[v]) v = S.cur.view = 'arc';
+  // Devices are on only where the studio is on screen, or while a take runs.
+  const studioOn = !!(T.cap || ST.X.counting || (p && (v === 'setup' || (v === 'capture' && !p.rec))));
+  if (studioOn) ST.open(); else ST.close();
   const needs = !['vision', 'arc', 'library', 'review'].includes(v);
   const moved = v !== T.shown; T.shown = v;
   const was = app.querySelector('.strip'), wasX = was ? was.scrollLeft : null;
-  const body = needs && !p ? head(esc(laneName(v))) + empty(LOOK[v][0], 'Pick a piece', btn('Arc', 'go:arc', 'pri'), 'Every lane works on one piece.') : VIEW[v](c, p);
-  let strip = '';
-  G.LANES.forEach((l, i) => {
-    if (i === 2 || i === 11) strip += '<span class="gap"></span>';
-    const st = p && l.level !== 'campaign' ? G.laneState(p, l.id) : '';
-    strip += '<button type="button" data-act="go:' + l.id + '" class="c-' + LOOK[l.id][1] + ' ' + (l.id === v ? 'cur ' : '') + st + '"' + (l.id === v ? ' aria-current="step"' : '') + (st === 'off' ? ' title="Off for this piece. You can still open it"' : st === 'stale' ? ' title="Out of date. Needs redoing"' : '') + '>' + ico(LOOK[l.id][0]) + l.name + (st === 'stale' ? ' <span class="redo">redo</span>' : '') + '</button>';
-  });
+  const body = needs && !p ? head(esc(laneName(v))) + empty(LOOK[v], 'Pick a piece', btn('Arc', 'go:arc', 'pri'), 'Every lane works on one piece.') : VIEW[v](c, p);
   const q = G.reviewQueue(S).length;
   app.innerHTML = '<header class="top"><span class="brand">MOB Recorder</span><span class="where' + (p ? ' has' : '') + '"><span class="camp">' + esc(c.name || 'New campaign') + (p ? ' <span aria-hidden="true">/</span> ' : '') + '</span>' + (p ? '<strong>' + esc(pname(p)) + '</strong>' : '') + '</span>' +
     '<div class="tools">' + btn(ico('queue') + (q ? '<b>' + q + '</b>' : ''), 'go:review', 'round count' + (v === 'review' ? ' on' : ''), ' aria-label="Queue (' + q + ')" title="Review queue"') + ib('library', 'Library', 'go:library', v === 'library' ? 'on' : '') + '</div>' +
-    '<nav class="strip" aria-label="Lanes">' + strip + '</nav></header>' +
+    nav(v) + liveBar(v) + '</header>' +
     '<div class="wrap">' + railList(c) + '<main id="main" tabindex="-1"' + (moved ? ' class="enter"' : '') + '>' + (T.heard && !T.pending ? '<p class="toast" aria-hidden="true">' + esc(T.heard) + '</p>' : '') + body + '</main>' + panel(v, c, p) + '</div>';
   if (aid) { const e = document.getElementById(aid); if (e) { e.focus(); if (pos != null) { try { e.setSelectionRange(pos, pos); } catch (x) { /* not a text field */ } } } }
-  const live = document.getElementById('live'); if (live && T.cap) live.srcObject = T.cap.stream;
+  CUI.mount();
+  if (voice) voice.refresh();
   const pl = document.getElementById('player');
   if (pl && p) recUrl(p).then(u => {
     if (!u || !pl.isConnected) return;
@@ -688,17 +821,30 @@ app.addEventListener('input', e => {
 app.addEventListener('change', e => {
   const t = e.target, p = P();
   const w = t.getAttribute('data-when');
-  if (w && p) { try { G.setWhen(S, p, w, t.value); } catch (x) { T.heard = x.message; } return render(); }
+  if (w) {
+    const q = t.getAttribute('data-piece') ? S.pieces[t.getAttribute('data-piece')] : p;
+    if (q) { try { const was = q.approved; G.reschedule(S, q, w, t.value); if (was && !q.approved) T.heard = 'Date moved. Back in the review queue.'; } catch (x) { T.heard = x.message; } }
+    return render();
+  }
+  const named = t.getAttribute('data-campname');
+  if (named) { const k = S.camps.find(x => x.id === named); if (k) k.name = t.value; return setTimeout(render, 150); }
   const lg = t.getAttribute('data-log'), b = t.getAttribute('data-bind');
-  if (lg && b && p) { G.logChange(S, p.id, lg, b.split('.').pop(), before[b] || '', t.value); before[b] = t.value; if (p.variants) p.variants = M.buildVariants(p); return save(); }
+  if (lg && b && p) { G.logChange(S, p.id, lg, b.split('.').pop(), before[b] || '', t.value); before[b] = t.value; if (p.variants) p.variants = M.buildVariants(p); outdate(p, lg); return save(); }
+  if (b && p && b.indexOf('p.') === 0) { const lane = { idea: 'route', hook: 'idea', outline: 'idea', dial: 'edit', clips: 'clips' }[b.split('.')[1]]; if (lane) outdate(p, lane); }
   if (t.id === 'bringfile' && t.files[0] && p) return bringIn(t.files[0]);
   if (t.id === 'libfile' && t.files[0]) return bringLibrary(t.files[0]);
   if (t.type === 'range' && b && b.indexOf('p.clips.') === 0) return render();
   const s = t.getAttribute('data-set'); if (!s) return;
   setPath(s, t.checked);
-  if (p && (s.indexOf('p.lanes.') === 0 || s.indexOf('p.clips.') === 0) && G.isDone(p, 'schedule')) G.proposePlan(p, G.addDays(today(), 1));
+  const lane = /^p\.(lanes|plats)\./.test(s) ? 'route' : /^p\.clips\./.test(s) ? 'clips' : s === 'p.capsOn' ? 'edit' : '';
+  if (p && lane) { const had = !!p.state.schedule; G.edited(S, p, lane); if (had && lane !== 'edit') G.proposePlan(p, G.addDays(today(), 1)); }
   render();
 });
+// Redraws only the menu, so a press that is on its way to a button on the screen still lands.
+function outdate(p, lane) {
+  if (!G.edited(S, p, lane).length) return;
+  const n = app.querySelector('.phasenav'); if (n) n.outerHTML = nav(S.cur.view);
+}
 app.addEventListener('toggle', e => { if (e.target.id === 'rulesbox') T.rules = e.target.open; }, true);
 app.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'cmdf') { const i = document.getElementById('cmd'); const v = i.value; i.value = ''; command(v); } });
 
@@ -709,7 +855,7 @@ async function bringLibrary(file) {
     for (const k of await DB.keys('blobs')) await DB.del('blobs', k);
     for (const f of lib.files) await DB.put('blobs', f.key, new Blob([await f.blob.arrayBuffer()], { type: f.blob.type }));
     Object.keys(T.url).forEach(k => URL.revokeObjectURL(T.url[k])); T.url = {}; T.outUrl = {};
-    S = st; T.confirm = null; T.room = await DB.room();
+    CC.settings(st); S = st; T.confirm = null; T.room = await DB.room();
     T.heard = 'Restored: ' + Object.keys(S.pieces).length + ' pieces, ' + lib.files.length + ' files, saved ' + String(lib.made).slice(0, 10) + '.';
   } catch (e) { T.confirm = null; T.heard = 'Restore failed: ' + e.message; }
   render();
@@ -725,15 +871,48 @@ async function bringIn(file) {
   render();
 }
 
-function fresh() { const s = G.newState(); const c = G.newCamp(); s.camps.push(c); s.cur.camp = c.id; s.speak = false; return s; }
+function fresh() { const s = G.newState(); const c = G.newCamp(); s.camps.push(c); s.cur.camp = c.id; s.speak = false; CC.settings(s); return s; }
+
+// The desktop recorder's shortcuts. They work while this page, or its floating window, has the keyboard.
+const HOTKEYS = {
+  r: () => (T.cap || ST.X.counting ? stopRec(true) : startRec(ST.mode())),
+  p: () => CUI.acts.recpause(),
+  m: () => ST.mute(),
+  h: () => { if (ST.mode() === 'screencam') CUI.acts.hidecam(); }
+};
+function hotkey(e) {
+  if (!(e.ctrlKey || e.metaKey) || !e.shiftKey || e.altKey) return;
+  const k = e.key.toLowerCase(), here = S && (T.cap || ST.X.counting || (P() && (S.cur.view === 'setup' || (S.cur.view === 'capture' && !P().rec))));
+  if (!HOTKEYS[k] || !here) return;
+  e.preventDefault(); if (!e.repeat) HOTKEYS[k]();
+}
+document.addEventListener('keydown', hotkey);
+window.addEventListener('beforeunload', e => { if (T.cap) { e.preventDefault(); e.returnValue = ''; } });
+CUI.init({ esc, btn, ib, ico }, { S: () => S, T, render, save, stop: () => stopRec(true), hotkey });
+ST.init({
+  state: () => S && S.cap ? { cap: S.cap, quality: S.quality } : null,
+  changed: () => render(),
+  ended: () => stopRec(true),
+  tick: () => {
+    const e = document.getElementById('clock'); if (e && T.cap) e.textContent = mmss(T.cap.ms());
+    const m = document.getElementById('meter'); if (m) m.style.width = Math.round(ST.X.level * 100) + '%';
+    CUI.place(); CUI.pipDraw();
+  }
+});
+CUI.bind(app);
 async function boot() {
+  // A phone that opened a pairing link gets only its camera page. Nothing of the library is touched.
+  const join = /^#phone(?:=([A-Za-z0-9-]*))?$/.exec(location.hash);
+  if (join) { history.replaceState(null, '', location.pathname); return (await import('./phone.js')).phonePage(app, (join[1] || '').replace(/-/g, '')); }
   let saved = null;
   try { saved = await DB.get('kv', 'state'); } catch (e) { saved = null; }
   if (!saved) { try { const old = localStorage.getItem('mobrec.flow.v1'); if (old) saved = JSON.parse(old); } catch (e) { saved = null; } }
   S = (saved && G.migrate(saved)) || fresh();
+  CC.settings(S);
   if (!C()) { const c = G.newCamp(); S.camps.push(c); S.cur.camp = c.id; }
   DB.keep(); T.room = await DB.room();
   render();
-  window.__mob = { S: () => S, G, M, T, ACT, command, DB, pack, unpack }; // for the smoke run and for looking under the hood
+  resumeVoice();
+  window.__mob = { S: () => S, G, M, ST, T, ACT, command, DB, pack, unpack }; // for the smoke run and for looking under the hood
 }
 boot();

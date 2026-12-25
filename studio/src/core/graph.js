@@ -61,7 +61,7 @@ export function newState() {
   };
 }
 export function newCamp() {
-  return { id: uid(), name: '', intent: '', who: '', dest: '', span: 1, pieces: [] };
+  return { id: uid(), name: '', intent: '', who: '', dest: '', span: 1, pieces: [], archived: false };
 }
 export function newPiece(campId, beat, desc) {
   return {
@@ -208,6 +208,27 @@ export function setWhen(S, p, item, iso) {
   const before = p.plan[item];
   p.plan[item] = iso;
   if (before && before !== iso) logChange(S, p.id, 'schedule', item, before, iso);
+}
+
+// He changed something in a finished step. What was made after it is kept and marked out of date.
+export function edited(S, p, id, by = 'owner') { return isDone(p, id) ? invalidateAfter(p, id, by) : []; }
+// A new date from anywhere. An approved piece with a moved date goes back through review.
+export function reschedule(S, p, item, iso) {
+  const before = p.plan[item];
+  setWhen(S, p, item, iso);
+  return before && before !== iso ? edited(S, p, 'schedule') : [];
+}
+// What a rerun may do on its own: redo the automatic steps in order, up to the first one that needs him.
+export function rerunPlan(p) {
+  const run = [], lanes = PIECE_LANES.filter(l => on(p, l));
+  for (let i = 0; i < lanes.length; i++) {
+    const l = lanes[i], st = laneState(p, l.id);
+    if (st === 'done') continue;
+    const outdated = st === 'stale' || lanes.slice(i + 1).some(x => laneState(p, x.id) === 'stale');
+    if (!l.auto || !outdated) return { run, stop: l.id };
+    run.push(l.id);
+  }
+  return { run, stop: null };
 }
 
 // A piece is ready for the queue when every lane before Review that is on is done.

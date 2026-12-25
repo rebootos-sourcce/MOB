@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build:intel": "node scripts/build-intel.mjs",
+    "build:shapes": "node scripts/build-shapes.mjs",
     "test": "node --test test/*.test.js",
     "serve": "node scripts/serve.mjs"
   }

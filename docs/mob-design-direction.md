@@ -120,6 +120,23 @@ something.
 14. **Form follows function.** Any border, glow or gradient that does not carry
     state, data or affordance is removed.
 
+## Phase color
+
+The work runs left to right, and its color runs with it: red (hardest), then
+yellow, green and blue.
+
+| Phase | Lanes | Color |
+| --- | --- | --- |
+| Pre-production | Vision, Arc, Route, Idea, Setup | `--root` |
+| Production | Capture, Edit, Clips, Package, Images | `--solar` |
+| Deploy | Schedule, Review, Publish | `--heart` |
+| Feedback | Reply, Learn | `--throat` |
+
+A lane takes its phase's color. Deep variant for text and icons on white,
+bright for chips, underlines and bars. In the browser build this replaces the
+per-mode icon color of rule 7. `--alarm` is a stronger red than `--root` and
+stays reserved for the record button, the live dot and Stop.
+
 ## Applying it to the recorder
 
 - **Control panel:** white shell. The four modes become the pill navigation.
