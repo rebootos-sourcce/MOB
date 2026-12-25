@@ -265,7 +265,7 @@ const body = async browser => {
   g('RELEASE · the middle symbol is as it was');
   {
     const p = await open(browser); await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; });
-    const s = await press(p, 'stqrlaunch'); ok(/How many lines: 25, 50 or 100\?$/.test(s) && await p.evaluate(() => !RUN.open), 'it asks how many and starts nothing: ' + J(s));
+    const s = await press(p, 'stqrlaunch'); ok(s.endsWith('How many lines: ' + await p.evaluate(() => HUB_SIZES) + '?') && await p.evaluate(() => !RUN.open), 'it asks how many and starts nothing: ' + J(s));
     await p.cx.close();
   }
 
