@@ -2730,7 +2730,25 @@ say: ['suicide', 'suicidal', 'kill myself', 'killing myself', 'killed myself',
 'going to hurt myself', 'harm myself', 'harming myself', 'harmed myself',
 'self harm', 'self harming', 'self harmed',
 'cutting myself', 'cut myself on purpose', 'cut my wrists', 'cutting my wrists', 'slit my wrists',
-'burning myself', 'burned myself on purpose'],
+'burning myself', 'burned myself on purpose',
+'took all of them', 'taken all of them', 'swallowed all of them',
+'going to take all of them', 'gonna take all of them', 'want to take all of them',
+'took all the pills', 'taken all the pills', 'took all of the pills', 'took all my pills', 'taken all my pills',
+'took all of my pills', 'took the whole bottle', 'took a whole bottle', 'swallowed all the pills',
+'swallowed all my pills', 'swallowed the whole bottle', 'took too many pills', 'taken too many pills',
+'going to take all the pills', 'gonna take all the pills', 'want to take all the pills',
+'going to take all my pills', 'gonna take all my pills', 'want to take all my pills',
+'overdosed', 'going to overdose', 'gonna overdose', 'want to overdose', 'wanna overdose', 'planning to overdose',
+'plan to overdose', 'tried to overdose',
+'have the pills counted out', 'got the pills counted out', 'have my pills counted out', 'got my pills counted out',
+'counted out the pills', 'counted out my pills',
+'stockpiling pills', 'stockpiling my pills', 'saving up pills', 'saving up my pills', 'saving my pills up',
+'hoarding pills', 'hoarding my pills',
+'saying goodbye to everyone', 'said goodbye to everyone', 'writing goodbye letters', 'wrote goodbye letters',
+'writing my goodbye letters', 'wrote my goodbye letters',
+'dont wanna wake up', 'not wanting to wake up', 'never want to wake up', 'never wake up again',
+'sleep and never wake up', 'hope i dont wake up', 'hope i never wake up', 'wish i wouldnt wake up',
+'wish i didnt wake up', 'dont wanna live', 'dont wanna be alive', 'dont wanna be here anymore'],
 held: {
 'want to die': ['laughing', 'of laughter', 'of embarrassment', 'a little', 'old', 'happy'],
 'wanna die': ['laughing', 'of laughter', 'of embarrassment', 'a little', 'old', 'happy'],
@@ -2739,6 +2757,7 @@ held: {
 'killing myself': ['laughing', 'at work', 'at the gym', 'working', 'to get', 'to finish', 'to meet', 'to keep up'],
 'killed myself': ['laughing', 'at work', 'at the gym', 'working', 'to finish', 'to meet', 'to keep up'],
 'hurting myself': ['at the gym', 'lifting', 'at work'],
+'dont want to wake up': ['early'], 'dont wanna wake up': ['early'],
 'going to kill myself': [], 'gonna kill myself': [],
 'want to kill myself': [], 'wanted to kill myself': [], 'wanna kill myself': [],
 'try to kill myself': [], 'tried to kill myself': [], 'trying to kill myself': [],
@@ -2756,6 +2775,17 @@ say: ['never feel safe at home', 'dont feel safe at home', 'do not feel safe at 
 'scared she will hurt me', 'afraid they will hurt me', 'scared they will hurt me'],
 held: {} }
 ];
+var SAFE_ENDS = ['took all of them', 'taken all of them', 'swallowed all of them',
+'going to take all of them', 'gonna take all of them', 'want to take all of them',
+'took all the pills', 'taken all the pills', 'took all of the pills', 'took all my pills', 'taken all my pills',
+'took all of my pills', 'took the whole bottle', 'took a whole bottle',
+'going to take all the pills', 'gonna take all the pills', 'going to take all my pills', 'gonna take all my pills',
+'counted out the pills', 'counted out my pills', 'have the pills counted out', 'got the pills counted out',
+'have my pills counted out', 'got my pills counted out',
+'saying goodbye to everyone', 'said goodbye to everyone'];
+var SAFE_THEN = ['of pills', 'tonight', 'last night', 'at once', 'just now', 'already', 'earlier',
+'an hour ago', 'and now', 'and i', 'and went to sleep', 'and went to bed', 'so', 'because', 'please', 'im',
+'i dont', 'for good', 'for the last time', 'forever', 'to end', 'to die', 'to sleep'];
 var SAFE_SAY_V = ['said', 'says', 'say', 'saying', 'told', 'tells', 'wrote', 'writes', 'texted', 'texts',
 'messaged', 'posted', 'yelled', 'yells', 'screamed', 'screams', 'shouted', 'shouts', 'whispered',
 'asked', 'asks', 'sang', 'sings', 'sobbed', 'cried', 'repeated', 'goes', 'went'];
@@ -3977,7 +4007,6 @@ QUICK: 19 };
 const TABDEF = [
 { k: TAB.STORY, id: 'story', nm: 'Story', cls: 'tab-story', sec: 'discover' },
 { k: TAB.REFLECT, id: 'story', nm: 'Journal', cls: 'tab-story', sec: 'discover' },
-{ k: TAB.IMPRINTS, id: 'imps', nm: 'Imprints', cls: 'tab-imprints', sec: 'discover' },
 { k: TAB.INTAKE, id: 'iq', nm: 'Avatar', cls: 'tab-intake', sec: 'play' },
 { k: TAB.FIELD, id: 'cv', nm: 'Field', cls: 'tab-field', sec: 'play', home: true },
 { k: TAB.ENERGY, id: 'emap', nm: 'Body', cls: 'tab-energy', sec: 'play' },
@@ -3999,6 +4028,7 @@ TABEXTRA[TAB.ENERGETICS] = { k: TAB.ENERGETICS, id: 'cnen', nm: 'Energetics', cl
 const TABFOLD = {};
 TABFOLD[TAB.ACCOUNT] = TAB.RITUAL;
 TABFOLD[TAB.REFLECT] = TAB.STORY;
+TABFOLD[TAB.IMPRINTS] = TAB.STORY;
 const TABHOME = TAB.STORY;
 const S = { dom: 0, doms: [0], arcs: [0, 1], roots: [], a1: 0, a2: 1, charge: {}, law: {},
 theme: 'snow', hover: null, pin: null, t: 0, replace: {},
@@ -4208,7 +4238,7 @@ return 0.5 * (1 + (x >= 0 ? y : -y));
 }
 const LEVER_TOP = leverPhi((10 - LEVER_MU) / LEVER_SD);
 function leverPull(w) { return leverPhi((w - LEVER_MU) / LEVER_SD) / LEVER_TOP; }
-function compute() {
+function compute(now) {
 const root = DOMAINS[S.dom].r;
 const rootsIn = [...new Set(S.doms.map(d => DOMAINS[d].r).concat(S.roots))];
 const aff = suscAll();
@@ -4347,7 +4377,7 @@ const answered = SINAMES.filter(lawIn).length;
 const complete = (answered === SINAMES.length);
 const CQ = cqSum();
 const lawSQ = complete ? clamp(100 - CQ, 0, 100) : null;
-const _ir = intentionRead(lawRec());
+const _ir = intentionRead(lawRec(), now);
 const INTENT = _ir.pct == null ? 0 : _ir.pct / 100;
 const PULL = SQ.reduce((a, v) => a + leverPullWill(v, INTENT), 0) / SQ.length;
 const EX = CQ * (1 - PULL);
@@ -4403,6 +4433,7 @@ return { loaded, carrying, heaviest: carrying[0] || null,
 sabs, cxs, hys, sups, psychopathy, inferno, maskRing, DQ, lawSQ, SQ, PULL, EX, Rz, vf: _vf, SQm, poleMean, JQ, excess,
 FAM_POLE, dist, Ig, It, seats: seatsRow, flow, CQ, answered, complete, tier, unread, measured, under, benign, malig, X, Y, Z, radiance, aff: af, pi, si, dch, steer,
 outward, organized, gov,
+INTENT, said: _ir.said, did: _ir.did, becoming: becomingRead(lawRec()),
 will, drag, mask, darkB, darkV, root, rootsIn, weakL, balance: balance() };
 }
 var ACC_BASE = 10, ACC_AXG = 43, ACC_K = 13, ACC_LAWG = 28, ACC_EXPG = 18;
@@ -4773,9 +4804,11 @@ p.v = SCHEMA_V;
 return p;
 }
 function snapshot(p) {
-var r = compute();
-return { t: new Date().toISOString(), m: CQ_MODEL, cq: Math.round(r.CQ * 10) / 10,
+var now = Date.now(), r = compute(now);
+return { t: new Date(now).toISOString(), m: CQ_MODEL, cq: Math.round(r.CQ * 10) / 10,
 dq: Math.round(r.DQ * 100) / 100,
+ex: Math.round(r.EX * 10) / 10, pull: Math.round(r.PULL * 10000) / 10000,
+said: r.said, did: r.did, becomingSet: r.becoming !== null,
 sq: Math.round(r.SQm * 100) / 100, pole: Math.round(r.poleMean * 100) / 100,
 jq: Math.round(r.JQ * 100) / 100, ig: Math.round(r.Ig * 100) / 100, rad: Math.round(r.radiance * 1000) / 1000,
 loaded: r.loaded.length, sab: r.sabs.length, cx: r.cxs.length, hy: r.hys.length, ch: r.sups.length,
@@ -7113,7 +7146,13 @@ if (h.held && !SENT_END.test(t.charAt(nm.map[after]))
 && h.held.some(function (x) { return src.indexOf(' ' + x + ' ', after) === after; }))
 h.why = 'idiom';
 });
-sniffDeny(t, nm, hits);
+hits.forEach(function (h) {
+var after = h.at + 1 + h.t.length;
+if (!h.why && SAFE_ENDS.indexOf(h.t) >= 0 && src.slice(after).trim() && !/[,.!?;:\n\r]/.test(t.charAt(nm.map[after]))
+&& !SAFE_THEN.some(function (x) { return src.indexOf(' ' + x + ' ', after) === after; }))
+h.why = 'idiom';
+});
+sniffDeny(t, safeBreaks(t, nm), hits);
 hits.forEach(function (h) { if (h.neg && !h.why)
 h.why = 'no'; });
 var ask = hits.filter(function (h) { return !h.why && !h.t.split(' ').some(function (w) { return WHO_ME.indexOf(w) >= 0; }); });
@@ -7131,6 +7170,22 @@ if (safeQuoted(t, nm, ws, h))
 h.why = 'quoted';
 });
 return hits;
+}
+function safeBreaks(t, nm) {
+var ws = wordsOf(t, nm), ends = clauseEnds(t, nm).slice(), fill = /^(no|nope|nah|yes|yeah|honestly|really|actually|seriously|just)$/;
+for (var i = 0; i + 1 < ws.length; i++) {
+var w = ws[i].w;
+if (SRC_NEG.indexOf(w) < 0 && w !== 'nope' && w !== 'nah')
+continue;
+var mark = /[,\-\u2013\u2014\u2026]/.test(t.slice(ws[i].e, ws[i + 1].s)), j = i + 1;
+while (j + 1 < ws.length && fill.test(ws[j].w))
+j++;
+var self = /^(i|im|ive|id|ill)$/.test(ws[j].w);
+if (/^(no|nope|nah)$/.test(w) ? (mark || self) : (mark && self))
+ends.push(ws[i + 1].at);
+}
+ends.sort(function (a, b) { return a - b; });
+return { s: nm.s, map: nm.map, _ends: ends, _endsT: t };
 }
 function safeQuoted(t, nm, ws, h) {
 var i = -1, k;
@@ -7846,6 +7901,10 @@ broken.push({ t: x.t, band: x.band || '' });
 return { said: said, did: did, days: INTENT_DAYS,
 pct: said ? 100 * did / said : null, broken: broken };
 }
+function becomingRead(p) {
+var av = (p && p.avatar) || {};
+return String(av.description || '').trim() || String(av.name || '').trim() || null;
+}
 var BACK_GAP = 14;
 function pracTracks(p, today) {
 var by = {}, seen = {};
@@ -8308,6 +8367,7 @@ ok = false;
 out.push(m); });
 return out;
 }
+ACH_EVIDENCE.nm = ACH_EVIDENCE.seq = ACH_EVIDENCE.ran = function () { return true; };
 ACH_EVIDENCE.state = function (p, id, now) { var k = id.slice(6); return achMarkLive(p, now).some(function (m) { return m.k === k; }); };
 ACH_EVIDENCE.pday = function (p, id, now) { return pracDays(p, now).indexOf(+id.slice(5)) >= 0; };
 var CQ_PLUGS = {};
@@ -8675,7 +8735,8 @@ var HUB_SHOW = /^(?:show|take|bring up|bring|open|go to|pull up|switch to|jump t
 var HUB_RITUAL = [
 /^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
 /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
-/^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/
+/^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/,
+/^what are\s+(?:my\s+)?(?:rituals|practices)(?:\s+(?:today|now|for today|for now))?$/
 ];
 var HUB_REL = [
 /^(?:what are|what is|which are|show me|tell me|tell me about|read me|read out|list|name|give me|say)\s+(?:my |the )?(?:last |latest |recent |most recent |past |previous )?(?:one |two |few |couple of )?releases?(?:\s+(?:so far|lately|recently|this week|today|again|please))?$/,
@@ -8941,6 +9002,36 @@ function hubWords(hint) {
 return String(hint || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/)
 .filter(function (w) { return w.length > 1 && !HUB_STOP.test(w); });
 }
+var HUB_WHYNOT = /^why (?:can't|cant|cannot|won't|wont|don't|dont) you (?:tell me|explain)(?:(?: more)?(?: about)? (.+))?$/;
+var HUB_NAMED = /^(?:what do you mean(?: by)?|what does|what is|whats|tell me (?:more )?about|tell me what|explain|define) (.+?)(?: (?:mean|means|is|about))?$/;
+var HUB_MEAN = /^(?:what|what do you mean(?: by that)?|what does (?:that|this|it) mean|what is (?:that|that about|that supposed to mean)|meaning what|explain(?: (?:that|this|it))?(?: to me)?|i (?:don't|do not|dont) (?:understand|get it)(?: that)?)$/;
+var HUB_FURTHER = /^(?:tell me more|more|go on|what else|say more|keep going|why)(?: (?:about|on) (?:that|this|it))?$/;
+function hubAddrNamed(s) {
+s = String(s || '').replace(/^(?:the |my |a |an )+/, '').replace(/ (?:please|now)$/, '').replace(/s$/, '');
+if (!s)
+return null;
+var bare = function (x) { return String(x || '').toLowerCase().replace(/\s*\([^)]*\)/, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/s$/, ''); };
+var k = NODES.filter(function (n) { return bare(n.k) === s; })[0];
+if (k)
+return { i: k.i, how: 'mean' };
+var a = NODES.filter(function (n) { return bare(n.a) === s; })[0];
+return a ? { i: a.i, how: 'theme' } : null;
+}
+function hubAskExplain(t, raw, ctx) {
+var m = HUB_WHYNOT.exec(t), a;
+if (m) {
+a = hubAddrNamed(m[1]);
+return a ? { arg: a.i, how: 'why' } : ctx.topic && !m[1] ? { arg: '', how: 'why' } : null;
+}
+if (ctx.topic && HUB_MEAN.test(t))
+return { arg: '', how: 'mean' };
+if (ctx.topic && HUB_FURTHER.test(t))
+return { arg: '', how: 'more' };
+m = HUB_NAMED.exec(t);
+a = m && hubAddrNamed(m[1]);
+return a ? { arg: a.i, how: a.how } : null;
+}
+cqPlug({ id: 'explain', asks: [{ name: 'explain', kind: 'read', words: hubAskExplain }] });
 var MORN_KEY = 'morning:';
 function mornRows(p) { return ((p && p.meter && p.meter.firsts) || []).filter(function (f) { return f && typeof f.k === 'string' && f.k.indexOf(MORN_KEY) === 0; }); }
 function mornDays(p) { return mornRows(p).length; }
@@ -9062,7 +9153,7 @@ return { arg: '' };
 var m = HUBS_WHO.exec(t);
 return m && !HUBD_WISH.test(String(raw || '').toLowerCase()) ? { arg: m[1] } : null;
 }
-cqPlug({ id: 'avatar', asks: [{ name: 'avset', kind: 'job', words: hubSetAskAv, net: 'set-up-avatar', offer: 'Want to set up the avatar?' }] });
+cqPlug({ id: 'avatar', asks: [{ name: 'avset', kind: 'job', words: hubSetAskAv, net: 'set-up-avatar', offer: 'Want to set up your avatar?' }] });
 cqPlug({ id: 'ritual', asks: [{ name: 'ritset', kind: 'job', words: [HUBS_RIT], net: 'set-up-ritual', offer: 'Want to set up a ritual?' }] });
 var HUBS_ADD = /^(?:add|put) (.+?) (?:to|in|into|on) my (?:daily |morning |evening )?(?:ritual|routine|practice)$/;
 var HUBS_DID = [/^(?:mark|log|tick off|tick|check off|check) (?:my |the |today's |my daily )(?:ritual|practice)(?: as)?(?: done| complete| completed| finished)?(?: for today| today| now)?$/,

@@ -398,11 +398,11 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
+var SRC_BRIEF_ORDER=['name','top','cq','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
-var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','quest','turn','change','tests'];
+var SRC_BRIEF_REC=['top','cq','laws','last','practice','ritual','quest','turn','change','tests'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -508,6 +508,7 @@ function srcPersonBrief(o,who,skip){
  if(typeof o.cq==='number'&&isFinite(o.cq)&&o.cq>=0&&o.cq<=100)
   P.cq={w:[band].filter(Boolean),t:'Their CQ is '+Math.round(o.cq)+' of 100'+(band?', the band called '+band:'')+'.'};
  else if(o.cq===null&&o.answering)P.cq={w:[],t:'They have not answered every law yet, so there is no CQ figure to speak of.'};
+ var tp0=o.top&&cl(o.top.t,320); if(tp0)P.top={w:[cl(o.top.nm,40)],t:tp0};
  if(laws.length)P.laws={w:laws,t:'Lowest laws: '+laws.join(', ')+'.'};
  if(feel.length||places.length)P.feel={w:feel.concat(places),
   t:(feel.length?'Heaviest feelings: '+feel.join(', then ')+(places.length?', mostly at '+srcBriefList(places):''):'Most of the charge sits at '+srcBriefList(places))+'.'};

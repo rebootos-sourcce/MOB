@@ -89,6 +89,12 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   if(W!==1920||who!=='Sofia'){ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));await ctx.close();continue;}
   await bt('BT1: '+tag+'Front and Back stand side by side',async()=>{const f=await pg.evaluate(()=>__figs()), c=f.map(x=>(x.l+x.r)/2);
    return {ok:f.length===2&&f.every(x=>x.h>.75)&&f[0].r<f[1].l&&c[0]<f[0].W/2&&c[1]>f[0].W/2&&Math.abs(c[0]+c[1]-f[0].W)<=2,got:{n:f.length,c:c.map(Math.round),W:f[0]&&f[0].W}};});
+  await bt('BT1: '+tag+'the lit word and its line stand clear of the head under them',async()=>{const q=await pg.evaluate(()=>{const P=CanvasRenderingContext2D.prototype,ft=P.fillText,fr=P.fillRect;let ly=null,line=null;
+    P.fillText=function(t,x,y){if(t==='Front')ly=y;return ft.apply(this,arguments);};
+    P.fillRect=function(x,y,w,h){if(ly!==null&&line===null&&h===3)line=y+h;return fr.apply(this,arguments);};
+    try{BM.dirty=true;bmDraw(.016);}finally{P.fillText=ft;P.fillRect=fr;}
+    return {ly,line,head:Math.round(bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(0),BMG.bbox[1])[1])};});
+   return {ok:q.line!==null&&q.head-q.line>=6&&q.ly>=12,got:q};});
   await bt('BT3: '+tag+'the divider stands down the middle for the full height',async()=>{
    await pg.evaluate(()=>bmOvToggle('flow')); await pg.waitForTimeout(600);
    const q=await pg.evaluate(()=>{const S=BM.dpr,cx=BM.W/2,cv=BM.cv.getBoundingClientRect(),

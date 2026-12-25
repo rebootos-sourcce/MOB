@@ -84,7 +84,8 @@ var HUB_SHOW=/^(?:show|take|bring up|bring|open|go to|pull up|switch to|jump to|
 var HUB_RITUAL=[
  /^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
- /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/];
+ /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/,
+ /^what are\s+(?:my\s+)?(?:rituals|practices)(?:\s+(?:today|now|for today|for now))?$/];
 
 /* WHAT ARE MY RELEASES. Reads the receipts, writes nothing. */
 var HUB_REL=[
@@ -334,7 +335,7 @@ function hubAside(text){
  if(it.intent==='shift')return !/[.!?;\n]\s*\S/.test(String(text).trim())&&!/\b(?:about|on|with)\s+\S/.test(t);
  if(/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))return true;
  return t.split(' ').length-String(it.cue).split(' ').length<=2;}
-/* ctx is {staged, story, helped, counting, deleting, gone, running, offered}, all booleans. Returns null for anything that is not a request on
+/* ctx is {staged, story, helped, counting, deleting, gone, running, offered, topic}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
    here first; an ask is whatever card fits (engine/cqplug.js). */
@@ -370,5 +371,27 @@ var HUB_STOP=/^(?:the|a|an|my|that|this|thing|things|story|stories|one|issue|stu
 function hubWords(hint){
  return String(hint||'').toLowerCase().replace(/[^a-z0-9' ]+/g,' ').split(/\s+/)
   .filter(function(w){return w.length>1&&!HUB_STOP.test(w);});}
+/* THE FOLLOW UP, 25 December (ui/hubmore.js): "what do you mean" and "tell me
+   more" are read only while CQ has just named an address (ctx.topic). Naming
+   the address or what it is about is read at any time, and only when the words
+   named are one of the two, so "what is new" stays what it was. */
+var HUB_WHYNOT=/^why (?:can't|cant|cannot|won't|wont|don't|dont) you (?:tell me|explain)(?:(?: more)?(?: about)? (.+))?$/;
+var HUB_NAMED=/^(?:what do you mean(?: by)?|what does|what is|whats|tell me (?:more )?about|tell me what|explain|define) (.+?)(?: (?:mean|means|is|about))?$/;
+var HUB_MEAN=/^(?:what|what do you mean(?: by that)?|what does (?:that|this|it) mean|what is (?:that|that about|that supposed to mean)|meaning what|explain(?: (?:that|this|it))?(?: to me)?|i (?:don't|do not|dont) (?:understand|get it)(?: that)?)$/;
+var HUB_FURTHER=/^(?:tell me more|more|go on|what else|say more|keep going|why)(?: (?:about|on) (?:that|this|it))?$/;
+function hubAddrNamed(s){
+ s=String(s||'').replace(/^(?:the |my |a |an )+/,'').replace(/ (?:please|now)$/,'').replace(/s$/,'');
+ if(!s)return null;
+ var bare=function(x){return String(x||'').toLowerCase().replace(/\s*\([^)]*\)/,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim().replace(/s$/,'');};
+ var k=NODES.filter(function(n){return bare(n.k)===s;})[0]; if(k)return {i:k.i,how:'mean'};
+ var a=NODES.filter(function(n){return bare(n.a)===s;})[0]; return a?{i:a.i,how:'theme'}:null;}
+function hubAskExplain(t,raw,ctx){
+ var m=HUB_WHYNOT.exec(t), a;
+ if(m){a=hubAddrNamed(m[1]); return a?{arg:a.i,how:'why'}:ctx.topic&&!m[1]?{arg:'',how:'why'}:null;}
+ if(ctx.topic&&HUB_MEAN.test(t))return {arg:'',how:'mean'};
+ if(ctx.topic&&HUB_FURTHER.test(t))return {arg:'',how:'more'};
+ m=HUB_NAMED.exec(t); a=m&&hubAddrNamed(m[1]);
+ return a?{arg:a.i,how:a.how}:null;}
+cqPlug({id:'explain',asks:[{name:'explain',kind:'read',words:hubAskExplain}]});
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}

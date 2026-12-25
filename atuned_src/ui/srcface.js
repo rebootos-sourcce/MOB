@@ -197,6 +197,7 @@
   }catch(e){ return false; }
   return Math.min(w,h)>=400;
  }
+ let REST=false, STALE=false, PAINTS=0;   // the intro film covers the face: it paints nothing until woken
  let nextDelay=0, lastPaintTs=-9e9, wakeFlag=true;  // resting throttle: ms, 0 full / 45 rest / 167 quiet
  function wake(){ wakeFlag=true; }
  /* CHANGE 1. Sized off the box, read every frame through clientWidth, so the
@@ -212,7 +213,7 @@
  function fit(){
   const w=canvas.clientWidth, h=canvas.clientHeight; const d=atuDpr(2), rim=rimWanted(w,h);
   if(w===W0&&h===H0&&d===DPR&&rim===RIMON) return; W0=w; H0=h; DPR=d; RIMON=rim; if(rim) rimInkRead();
-  canvas.width=Math.max(1,Math.round(W0*DPR)); canvas.height=Math.max(1,Math.round(H0*DPR));
+  canvas.width=Math.max(1,Math.round(W0*DPR)); canvas.height=Math.max(1,Math.round(H0*DPR)); STALE=true;
   L.width=canvas.width; L.height=canvas.height;
   /* the face is the largest circle the box holds with a 2 pixel margin: in
      this layout the field anchors and the rim sit inside it, where the pie
@@ -880,6 +881,7 @@
  }
  function draw(now){
   if(!running) return; raf=requestAnimationFrame(draw);
+  if(REST) return;
   if(!wakeFlag && (now-lastPaintTs)<nextDelay) return;  // resting throttle; wake() overrides
   wakeFlag=false; lastPaintTs=now;
   const p=FRAME_PROFILE;
@@ -902,6 +904,9 @@
      it drives land late once the box has a size */
   RM=still(); voiceTick();
   fit(); if(!(W0>0&&H0>0)) return;
+  /* at rest only a canvas a new size has just cleared is painted again */
+  if(REST&&!STALE) return;
+  STALE=false; PAINTS++;
   if(t0f===null) t0f=now;
   const dt=prevNow===null?0.016:clamp((now-prevNow)/1000,0,0.05); prevNow=now;
   const t=RM?0:now/1000;
@@ -909,7 +914,9 @@
   let it=null;
   if(IN&&!RM){ try{ it=+IN.clock(); }catch(e){ it=null; } if(!isFinite(it)) it=null; else IN.last=it; }
   const INT=it!==null;
-  const boot=RM||INT?99:Math.max(0,(now-t0f)/1000);
+  /* at rest the one painted frame is the settled face: a quick press must not
+     freeze the rim part way through its fade, to pop in at the landing */
+  const boot=RM||INT||REST?99:Math.max(0,(now-t0f)/1000);
   const w=W0,h=H0, cx=w/2, cy=h/2;
   const U=Rf/430;
   const breath=RM?0:Math.sin(t*TAU/5.6);
@@ -1827,11 +1834,18 @@
   for(const k in flares) delete flares[k]; for(const k in squash) delete squash[k];
   readE=0; engaged=speaking; stateWord=speaking?'Answering':IDLE; think(false); }
  readAddrs();
- window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,
+ /* rest and wake, ui/intro.js. Going to rest it paints once, so the size and
+    the rim are the ones the film lands on; waking it paints at once */
+ function rest(on){
+  on=!!on; if(on===REST) return;
+  const live=running&&!canvas.hidden;
+  if(on){ REST=true; STALE=true; if(live) paint(performance.now()); }
+  else{ REST=false; wakeFlag=true; prevNow=null; if(live) paint(performance.now()); } }
+ window.SrcFace={mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,rest,
   key:()=>KEY,
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
   inkRead:()=>rimInkRead(),
-  rim:()=>({on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
+  rim:()=>(REST&&(fit(),STALE)&&paint(performance.now()),{on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   dome:on=>{ if(on!==undefined){ DOMEON=!!on; paint(performance.now()); } return {r:COREPR*2*1.045,on:DOMEON}; },
   air:on=>{ if(on!==undefined){ AIRON=!!on; paint(performance.now()); } return AIRON; },
@@ -1839,7 +1853,7 @@
   nebula:()=>({k:NEB_K, on:!!(NEBU.tx&&FOG.cv&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
-  state:()=>({voice:VX.m,rings7:Array.from(attR),ticks:VX.tick,word:stateWord,engaged,thinking,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,rm:RM,
+  state:()=>({resting:REST,paints:PAINTS,voice:VX.m,rings7:Array.from(attR),ticks:VX.tick,word:stateWord,engaged,thinking,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,rm:RM,
    rings:ringList.map(l=>l.length),
    locked:[...LOCKED],rungs:{sab:CH.sabs.length,cx:CH.cxs.length,hy:CH.hys.length,sup:CH.sups.length},
    trace:CH.sabs[sabIdx]?{nm:CH.sabs[sabIdx].nm,parts:CH.sabs[sabIdx].parts.slice()}:null,

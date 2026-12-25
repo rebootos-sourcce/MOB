@@ -743,7 +743,7 @@ if(typeof addEventListener==='function')addEventListener('click',relFieldNote,tr
 function relOnField(ids){
  if(RUN.from===TAB.FIELD)return true;
  var d=REL_FIELD;
- if(!d||RUN.from!==TAB.IMPRINTS||!CURP||d.pid!==CURP.id||!ids.some(function(i){return d.ids.indexOf(+i)>=0;}))return false;
+ if(!d||RUN.from!==TAB.STORY||!CURP||d.pid!==CURP.id||!ids.some(function(i){return d.ids.indexOf(+i)>=0;}))return false;
  REL_FIELD=null; return true;}
 function relPick(nodeIds,from){
  /* another run picked over a rest still running leaves that rest, said on
@@ -5660,7 +5660,7 @@ function relRailSync(c,live,truth){
 /* WHERE THE PERSON WAS, said on the one action of the results. The tab the
    release was opened over, remembered at the pick. */
 function relBackWord(){
- return RUN.from===TAB.IMPRINTS?'Back to imprints':(RUN.from===TAB.STORY?'Back to story':'Done');}
+ return RUN.from===TAB.STORY?(typeof STV!=='undefined'&&STV.dash?'Back to journal':'Back to story'):'Done';}
 function relRender(){
  /* the tone first, so the switch below prints what is sounding now */
  relTone();

@@ -202,7 +202,7 @@ const body = async browser => {
   {
     const p = await open(browser);
     let s = await press(p, 'stcd-ritual');
-    ok(/^You have no ritual yet\. Start with .+, \d+ minutes?, or another\?$/.test(s), 'the press asks for the practice, leading with the one the builder leads with: ' + J(s));
+    ok(/^You have no ritual yet\. Do you want .+, \d+ minutes?, or another\?$/.test(s), 'the press asks for the practice, leading with the one the builder leads with: ' + J(s));
     ok(await p.evaluate(x => x.indexOf(ritRead().c.called.nm) > 0, s), 'which is the builder\'s own pick');
     ok(await p.evaluate(() => HUB.log.length === 1 && HUB.log[0].said === 'start my ritual'), 'and the press is in the talk');
     s = await type(p, 'another'); ok(/^Which one: .+, .+ or .+\?$/.test(s), 'another names three: ' + J(s));
@@ -329,7 +329,7 @@ const body = async browser => {
     const p = await open(browser);
     await p.evaluate(() => { S.who = 1; showOnly = function () { return true; }; });
     const s = [await press(p, 'stcd-avatar'), await press(p, 'stcd-ritual')];
-    ok(s.every(x => x && !/Who do you|Ready\?|Start with|Add it/.test(x)), 'a worked example is read and never set up: ' + J(s));
+    ok(s.every(x => x && !/Who are you|Who do you|Ready\?|Do you want|Start with|Add it/.test(x)), 'a worked example is read and never set up: ' + J(s));
     await p.cx.close();
   }
 
