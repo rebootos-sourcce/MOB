@@ -16,8 +16,8 @@
 
    ONLY WHEN ASKED. Nothing here runs on a clock, a page or a release.
 
-   THE PAGE DOES NOT MOVE. Each view says where to look; "open summary" is
-   already an ask of its own.
+   SPOKEN, NEVER DRAWN, and the page does not move. His ruling the same day:
+   no text ever pops up on the CQ screen. Each view says where to look.
 
    NEXT, MORE AND STOP ARE HEARD ONLY WHILE CQ'S LAST LINE WAS A VIEW. Any
    other line or any talk in between ends it, so a "yes" said to something
@@ -29,6 +29,10 @@ var HDAY_ASK=' Next, more, or stop?';
 function hdayViews(r){
  var P=sumTalkParas(r), lead=sumLead(r).map(function(x){return sumTalkTidy(sumPlain(String(x).replace(/<span class="s-un">[^<]*<\/span>/g,'')));});
  var out=[], k=sumStackRead(true), stack=(k.roots.length||k.doms.length||k.arcs.length)?sumTalkStack(true):'';
+ /* the three parts under the name on that page, read off the bar it draws */
+ var bar=formulaBarHtml(formulaRead(r)), parts=[], rx=/data-k="(\w+)"[\s\S]*?<b>([^<]*)<\/b>/g, m;
+ while((m=rx.exec(bar)))parts.push(m[1]+' '+m[2]);
+ if(parts.length===3)out.push({k:'score', nm:'Your score', say:'Of your 100: '+stkSayList(parts)+'.', more:'', look:'The bar is at the top of your Summary page.'});
  var put=function(key,nm,para,n,look){
   var all=sumTalkSentences(para).map(function(s){return s.trim();}).filter(Boolean); if(!all.length)return;
   out.push({k:key, nm:nm, say:all.slice(0,n).join(' '), more:all.slice(n).join(' '), look:look});};
@@ -88,7 +92,7 @@ function hdayNext(r,now){
 function hdayTell(i,head){
  var v=HDAY.views[i], last=i===HDAY.views.length-1;
  var line=[head, v.nm+'.', v.say, v.look, last?HDAY.tail:'', last?(v.more?'Say more, or stop.':''):HDAY_ASK.trim()].filter(Boolean).join(' ');
- HDAY.i=i; HDAY.line=line; HDAY.at=Date.now();
+ HDAY.i=i; HDAY.line=line; HDAY.at=Date.now(); HUB.unseen=true;
  return {say:line,facts:null};}
 /* CQ's last line was this reading and nothing has been said since */
 function hdayLive(){
@@ -96,6 +100,7 @@ function hdayLive(){
  return !!(HDAY&&CURP&&HDAY.pid===CURP.id&&Date.now()-HDAY.at<HDAY_MS&&x&&x.line===hubHush(HDAY.line)
   &&x.after===(SRC_CHAT[SRC_CHAT.length-1]||null));}
 function hdayRead(){
+ HUB.unseen=true;
  var now=Date.now(), r=computeSeen(), own=showOnly()?'That\u2019s '+hubExName()+'\u2019s record.':'';
  HDAY=null;
  var did=hdayDid(now), next=hdayNext(r,now);
@@ -110,10 +115,10 @@ function hdayMore(k){
  HDAY.views.forEach(function(v,n){if(v.k===(k==='blueprint'?'spirit':k))i=n;});
  var v=HDAY.views[i], last=i===HDAY.views.length-1;
  var line=(v.more||'That\u2019s all your Summary holds there.')+(last?'':' Next, or stop?');
- HDAY.i=i; HDAY.line=line; HDAY.at=Date.now();
+ HDAY.i=i; HDAY.line=line; HDAY.at=Date.now(); HUB.unseen=true;
  return {say:line,facts:null};}
 var HDAY_NEXT=/^(?:next(?: one| view| please)?|yes(?: please| next)?|go on|keep going|continue|carry on)$/;
-var HDAY_MORE=/^(?:(?:tell me )?more(?: (?:on|about) (?:that|this|it|(?:my |the )?(mind|body|energy|spirit|blueprint)))?|(?:say|read) more)$/;
+var HDAY_MORE=/^(?:(?:tell me )?more(?: (?:on|about) (?:that|this|it|(?:my |the )?(score|mind|body|energy|spirit|blueprint)))?|(?:say|read) more)$/;
 cqPlug({id:'record',
  asks:[{name:'daynext',kind:'read',words:function(t){return HDAY_NEXT.test(t)&&hdayLive()&&HDAY.i<HDAY.views.length-1?{arg:''}:null;}},
   {name:'daymore',kind:'read',words:function(t){var m=HDAY_MORE.exec(t); return m&&hdayLive()?{arg:m[1]||''}:null;}},
@@ -121,4 +126,4 @@ cqPlug({id:'record',
  read:{today:hdayRead,
   daynext:function(){return hdayTell(HDAY.i+1,'');},
   daymore:hdayMore,
-  daystop:function(){HDAY=null; return 'Okay. It\u2019s all on your Summary page.';}}});
+  daystop:function(){HDAY=null; HUB.unseen=true; return 'Okay. It\u2019s all on your Summary page.';}}});

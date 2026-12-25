@@ -14,7 +14,7 @@ An open item under a decision is named as open.
 
 His words: "CQ should also be able to do a daily summary." "So I'm saying when I say summary, I'm asking about the type of summary that is in the summary section." "It's like giving it full daily reading of how, like, different perspectives of how you can see yourself through your system." And when it is given: "Only when you ask." No evening offer and no notification.
 
-What holds: asking ("give me my daily summary", "what did I do today", "how was today") reads the Summary page a view at a time, mind, body, energy, spirit, in the page's own sentences, with next, more and stop. What the person did today is one closing sentence, with the one next step the app already asks for. A day with nothing on it says so. `ui/hubday.js`; `tests/hubday.js` holds it.
+What holds: asking ("give me my daily summary", "what did I do today", "how was today") reads the Summary page a view at a time, score, mind, body, energy, spirit, in the page's own sentences, with next, more and stop, the three parts of the score first. It is spoken and nothing is drawn on the CQ screen, on his ruling that no text ever pops up there. What the person did today is one closing sentence, with the one next step the app already asks for. A day with nothing on it says so. `ui/hubday.js`; `tests/hubday.js` holds it.
 
 **The team's picks, his to change.** CQ points to the page and does not move the screen. "Show me my summary" still opens the page; "read my morning" is still the morning reading.
 

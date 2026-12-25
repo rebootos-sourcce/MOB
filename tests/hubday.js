@@ -43,16 +43,18 @@ const flat = s => String(s).replace(/ ([.,;:!?])/g, '$1').replace(/\s+/g, ' ').t
   const say = t => p.evaluate(t => ASK(t), t);
   /* every view of one reading, said by saying next until CQ stops asking */
   const whole = async first => { const L = [(await say(first)).line]; while (/Next, more, or stop\?$/.test(L[L.length - 1]) && L.length < 8) L.push((await say('next')).line); return L; };
-  const views = ['mind', 'body', 'energy', 'spirit'];
+  const views = ['score', 'mind', 'body', 'energy', 'spirit'];
   const held = () => p.evaluate(() => hdayViews(computeSeen()).map(v => ({ k: v.k, say: v.say, more: v.more })));
 
   g('A LOADED EXAMPLE · each view is on the Summary page');
   await p.evaluate(() => { loadP(2); render(); });
   const page = flat(await p.evaluate(() => PAGE())), L = await whole('give me my daily summary'), V = await held();
   L.forEach(l => console.log('        ' + l));
-  ok(V.map(v => v.k).join() === views.join(), 'four views, in the page\'s order: ' + V.map(v => v.k));
-  ok(L.length === 4 && /record\. Your daily summary/.test(L[0]), 'a view a turn, and the example is named: ' + L.length);
-  V.forEach((v, i) => ok(L[i].indexOf(v.say) >= 0 && page.indexOf(flat(v.say)) >= 0, v.k + ' is the page\'s own words'));
+  ok(V.map(v => v.k).join() === views.join(), 'the views, in the page\'s order: ' + V.map(v => v.k));
+  ok(L.length === 5 && /record\. Your daily summary/.test(L[0]), 'a view a turn, and the example is named: ' + L.length);
+  /* the score view lists the bar's three figures; the others are the page's sentences */
+  const onPage = (v, pg) => v.k === 'score' ? (v.say.match(/\d+%/g) || []).length === 3 && v.say.match(/\d+%/g).every(f => pg.indexOf(f) >= 0) : pg.indexOf(flat(v.say)) >= 0;
+  V.forEach((v, i) => ok(L[i].indexOf(v.say) >= 0 && onPage(v, page), v.k + ' is the page\'s own'));
   const dq = (/Shadow weight is (\d+%)/.exec(page) || [])[1];
   await say('give me my daily summary');
   const more = (await say('more about my body')).line;
@@ -63,6 +65,11 @@ const flat = s => String(s).replace(/ ([.,;:!?])/g, '$1').replace(/\s+/g, ' ').t
   await say('how was today'); await say('how many points do I have');
   ok((await p.evaluate(() => hubIntent('next', {}))) === null, 'another ask ends the reading');
   ok((await p.evaluate(() => S.tab === TABREAL(TAB.STORY))), 'the page did not move');
+  /* typed, the one route that opens the talk text: the summary still draws none of it */
+  const drawn = await p.evaluate(() => { TALKR.rows.length = 0; HUB.typing = true; stRender(); const took = hubTypedAsk('give me my daily summary'); hubTry('next');
+    const o = { took, rows: TALKR.rows.length, text: ['cqread', 'sttap', 'hubcard'].map(i => { const e = document.getElementById(i); return e && !e.hidden ? e.innerText : ''; }).join(''), seen: /Your daily summary|reaches the body/.test(document.body.innerText) };
+    HUB.typing = false; stRender(); return o; });
+  ok(drawn.took && !drawn.rows && !drawn.text && !drawn.seen, 'nothing is drawn on the CQ screen: ' + JSON.stringify(drawn));
 
   g('AN EMPTY DAY · said so, with one thing to do');
   await p.evaluate(() => { loadP(0); render(); });
@@ -79,7 +86,7 @@ const flat = s => String(s).replace(/ ([.,;:!?])/g, '$1').replace(/\s+/g, ' ').t
   await p.evaluate(() => { CURP.story.entries.push({ t: new Date().toISOString(), text: 'My boss yelled at me again and I felt ashamed.' }); pSave(); render(); });
   const pg = flat(await p.evaluate(() => PAGE())), D = await whole('give me my daily summary'), DV = await held();
   D.forEach(l => console.log('        ' + l));
-  DV.forEach((v, i) => ok(D[i].indexOf(v.say) >= 0 && (pg.indexOf(flat(v.say)) >= 0 || /^Your (root|domain|first)/.test(v.say)), v.k + ' is the page\'s own words'));
+  DV.forEach((v, i) => ok(D[i].indexOf(v.say) >= 0 && (onPage(v, pg) || /^Your (root|domain|first)/.test(v.say)), v.k + ' is the page\'s own'));
   const all = D.join(' ');
   ok((all.match(/Today you /g) || []).length === 1 && /Today you told the boss thing/.test(D[D.length - 1]), 'what they did is one sentence, at the end: ' + D[D.length - 1]);
   ok(/One thing to do next: |Nothing else is due today\./.test(D[D.length - 1]), 'and one next step');
