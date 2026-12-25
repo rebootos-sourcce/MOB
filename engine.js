@@ -893,6 +893,13 @@ var ANAT=[
  {s:'Glossopharyngeal nerve, below the angle of the jaw at C2', ids:[70], v:[[2,-2.4],[2,2.4]]},
  {s:'Pharyngeal branch of the vagus, at the pharyngeal plexus, C2 to C3', ids:[68], v:[[2.5,-1.2],[2.5,1.2]]},
  {s:'Cervical sympathetic ganglia, the chain beside C2 to C7', ids:[72], v:[[4.5,-1.9],[4.5,1.9]]},
+ /* 64 moved off its chart point, 25 December, his ruling that the places be
+    chart grade: the chart mark stood low in the neck by the midline. Rohen 7e
+    p.183 (items 17 and 26) draws the cervical plexus beside the third and
+    fourth cervical spinal nerves, and p.184 (item 21) under the
+    sternocleidomastoid at that height. C3; the offset is the one 70 carries,
+    just outside the sympathetic chain. */
+ {s:'Cervical plexus, beside the third cervical vertebra', ids:[64], v:[[3,-2.4],[3,2.4]]},
  /* 73, the accessory nerve's spinal root, 11 December, tier 2. Rohen 7e p.31
     gives the root's way into the skull as the foramen magnum, on the midline,
     and p.67 (item 16) and p.71 (item 19) draw it rising beside the upper
@@ -947,6 +954,18 @@ var ANAT=[
     promontory (17). From T12 to L1 down to the promontory, L5 to S1, so
     19.5 to 24.5, and 22, L3, is the middle. */
  {s:'Lumbar sympathetic trunks, down the lumbar vertebral bodies, at L3', ids:[15], v:[[22,-1.5],[22,1.5]]},
+ /* 59 and 39 moved off their chart points, 25 December, the same ruling.
+    59 shared 50's mark beside the midline. The thoracic chain runs beside the
+    whole chest (p.279 item 24, p.280 items 2 and 3) and p.334's schematic
+    forms the greater splanchnic nerve from about its fifth to ninth ganglia,
+    counted on the drawing, so the one place for it is their middle, T7, at
+    the distance 72's chain already carries.
+    39 shared the kidney's mark. The aorticorenal ganglion is where the renal
+    artery leaves the aorta (p.335 items 24 and 37), and p.328 shows that
+    below the body of the first lumbar vertebra: L1 to L2, one unit either
+    side, the aorta offset 40 carries. */
+ {s:'Thoracic sympathetic ganglia, the chain beside the seventh thoracic vertebra', ids:[59], v:[[14,-1.9],[14,1.9]]},
+ {s:'Aorticorenal ganglia, where the renal arteries leave the aorta at L1 to L2', ids:[39], v:[[20.5,-1],[20.5,1]]},
  /* 34, the greater splanchnic nerve. p.280 (item 12) draws it on the
     thoracic vertebrae below the right primary bronchus (5) down to the
     diaphragm (20); p.327 (items 4, 5 and 7) takes it through the lumbar part
@@ -1085,18 +1104,16 @@ var ANAT=[
   ids:[18,31], c:['m.vitapa'], f:[[49,52.68],[51,52.68]]},
  {s:'Apalapa, the side of the chest: the side branches of the intercostal nerves',
   ids:[56], c:['m.apalapa'], f:[[42.06,29.69],[57.94,29.69]]},
- {s:'Under the sternocleidomastoid: the cervical plexus',
-  ids:[64], c:['112.matrika'], f:[[48.94,20.87],[51.06,20.87]]},
  /* the charts put the top of the shoulder about a unit outside this
     figure's own, which slopes more; walked in to where a mark is on the body.
     73 left this row 11 December, for the accessory nerve's spinal root at
     C1 (the neck rows above). */
  {s:'Amsa, the top of the shoulder on the trapezius: the accessory nerve',
   ids:[69], c:['m.amsa','112.trapezius'], f:[[42.85,21.98],[57.15,21.98]]},
- {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves and ganglia',
-  ids:[50,59], c:['m.brihati','112.T4'], f:[[49.37,28.26],[50.63,28.26]]},
+ {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves',
+  ids:[50], c:['m.brihati','112.T4'], f:[[49.37,28.26],[50.63,28.26]]},
  {s:'Parshvasandhi, the flank over the kidneys: renal and suprarenal plexuses, the adrenal',
-  ids:[38,39,43,45], c:['m.parshva','112.kidney'], f:[[45,42.5],[55,42.5]]},
+  ids:[38,43,45], c:['m.parshva','112.kidney'], f:[[45,42.5],[55,42.5]]},
  {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], c:['m.nabhi','112.navel'], f:[[50,43.07]]},
  /* 25, the uterovaginal plexus, joined this place out of BMPROP on 30
     November. Rohen 7e labels no uterovaginal plexus on any plate, and its own
@@ -1157,7 +1174,9 @@ var ANAT=[
    7th edition, the copy the owner sent (the skill's source log lists every
    part). Page numbers are PRINTED page numbers and item numbers are the
    page's own legend. Every page below was read off the PDF's text layer on
-   11 December, not taken from a summary.
+   11 December, not taken from a summary. On 25 December the plates
+   themselves were looked at, path by path; the skill's log says what each
+   one showed and where a course is still not traced.
 
    k is the approved figure's own class (BMSTYLE): auto the autonomic
    system, som the somatic nerves, cns the brain and cord. The renderer
@@ -1170,8 +1189,12 @@ var ANAT=[
    rather than being guessed. tests/nervepath.js holds both tables.
    ============================================================ */
 var NERVEPATH=[
- {nm:'Vagus nerve',k:'auto',w:[65,61,51],
+ /* It runs straight down the neck and crosses the subclavian artery at the
+    thoracic inlet before it turns back to the root of the lung, so it keeps
+    65's distance from the midline as far as T1, the first rib's level. */
+ {nm:'Vagus nerve',k:'auto',w:[65,{lv:8,at:65},61,51],
   src:'p.278 items 1, 2, 19, 20 (each vagus crosses the subclavian artery on the right and the aortic arch on the left), '
+   +'p.274 item 4 and p.276 items 4, 6 (the right vagus down the neck to the subclavian artery), '
    +'item 5 and p.280 items 13, 5 (pulmonary branches at the root of the lung, which is 61), '
    +'p.278 items 9, 24 and p.335 item 20 (the oesophageal plexus, which is 51)'},
  /* The anterior trunk leaves the oesophageal plexus and goes through the
@@ -1184,18 +1207,23 @@ var NERVEPATH=[
    +'the level 47 already stands at, a convention the skill log names'},
  {nm:'Posterior vagal trunk, to the celiac plexus',k:'auto',side:'r',w:[51,{lv:17,at:51,s:'l'},33],
   src:'p.335 item 43 (right vagus nerve entering the celiac ganglion), item 8 (the hiatus), item 9 (celiac ganglion)'},
- {nm:'Sympathetic trunk',k:'auto',w:[72,59,15,27],
-  src:'p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
+ /* The trunk runs beside the whole column. The two guides hold it there at
+    the stellate ganglion and where it goes through the diaphragm. */
+ {nm:'Sympathetic trunk',k:'auto',w:[72,{lv:8,at:72},59,{lv:19,at:72},15,27],
+  src:'p.185 item 10 (the stellate ganglion, taken at T1, the first rib), p.334 (the schematic draws the trunk '
+   +'beside every vertebra, so T12 is on it), p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
    +'splanchnic nerves); p.279 item 24, p.280 items 2, 3 (the thoracic ganglia); p.471 item 18 (the trunk past L4 '
    +'to the promontory, in front of the sacrum)'},
  {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,62,49],
   src:'p.335 items 18, 28, 29 (cardiac branches leaving the cervical ganglia), p.278 items 4, 5 (cervical cardiac '
    +'nerves descending to the bifurcation of the trachea, where the cardiac plexus is)'},
  {nm:'Greater splanchnic nerve, to the celiac plexus',k:'auto',w:[59,34,33],
-  src:'p.279 item 7, p.280 item 12 (from the thoracic ganglia down the vertebral bodies), p.327 items 4, 5, 7 '
+  src:'p.279 item 7, p.280 item 12 (from the thoracic ganglia down the vertebral bodies), p.334 (the schematic forms it '
+   +'from about the fifth to the ninth ganglia, whose middle is 59), p.327 items 4, 5, 7 '
    +'(through the lumbar part of the diaphragm into the celiac ganglion), p.335 items 6, 9'},
- {nm:'Lesser splanchnic nerve, to the aorticorenal ganglion',k:'auto',w:[59,37,39],
-  src:'p.327 item 5, p.334 item 32, p.335 items 32, 37 (the lesser splanchnic nerve ending at the aorticorenal '
+ {nm:'Lesser splanchnic nerve, to the aorticorenal ganglion',k:'auto',w:[59,{lv:17.5,at:59},37,39],
+  src:'p.334 (the schematic takes it off about the tenth and eleventh thoracic ganglia, counted on the drawing), '
+   +'p.328 (the renal artery, where 39 stands), p.327 item 5, p.334 item 32, p.335 items 32, 37 (the lesser splanchnic nerve ending at the aorticorenal '
    +'plexus on the renal artery, where 39 stands)'},
  /* one plexus down the front of the aorta, ganglion to ganglion. 40 and 35
     are placed one unit to the person's left, on the aorta (figure.js), so
@@ -1206,6 +1234,20 @@ var NERVEPATH=[
  {nm:'Splenic plexus, along the splenic artery',k:'auto',w:[33,42,41],
   src:'p.279 items 20, 21, 22 (the splenic plexus on the splenic artery, from the celiac trunk, along the pancreas), '
    +'p.335 item 23'},
+ /* the plexus on the renal artery, out to the kidney */
+ {nm:'Renal plexus, along the renal artery',k:'auto',w:[33,39,38],
+  src:'p.335 items 9, 24, 37 (from the celiac ganglion to the aorticorenal plexus and out on the left renal artery '
+   +'and its plexus), p.328 items 9, 23 (the renal artery to the hilum of the kidney), p.334 item 37'},
+ /* the atlas draws the aorta and not the plexus on it, so this is the
+    vessel's course, which a plexus round a vessel follows */
+ {nm:'Thoracic aortic plexus, through the diaphragm',k:'auto',w:[52,{lv:19,at:52},33],
+  src:'p.278 items 25, 34 (the descending aorta, then through the diaphragm in front of the column), p.325 (the '
+   +'aorta at the level of the twelfth thoracic vertebra), p.334 items 9, 19 (the thoracic aorta and the celiac ganglion)'},
+ /* Down the neck on scalenus anterior, into the chest over the first rib, and
+    down the side of the pericardium. */
+ {nm:'Phrenic nerve, cervical plexus to the pericardium',k:'som',w:[64,{lv:8,at:64},57],
+  src:'p.183 items 17, 26 and p.184 items 10, 21 (the cervical plexus and the phrenic nerve on scalenus anterior), '
+   +'p.413 items 11, 14, 26, p.274 item 31 and p.276 items 16, 35 (the phrenic nerves down the sides of the chest)'},
  {nm:'Brachial plexus, first rib to the armpit',k:'som',w:[74,60,75],
   src:'p.413 items 13, 4, 5, 17, 18, 29 (roots over the first rib, behind the clavicle and pectoralis minor, the '
    +'cords round the axillary artery); p.207 items 15, 17 and p.214 item 13 (the pectoral nerves off the cords '
@@ -1229,8 +1271,12 @@ var NERVEPATH=[
  {nm:'Lumbosacral trunk, over the promontory',k:'som',w:[1,{lv:25,at:28},28],
   src:'p.471 items 17, 20, 21 (the lumbosacral trunk passing the sacral promontory into the sacral plexus), '
    +'p.472 item 13 (the promontory level with S1)'},
- {nm:'Pudendal nerve, from the sacral plexus',k:'som',w:[17,23,2],
-  src:'p.470 (the pudendal plexus, S2 to S4, bracketed inside the lumbosacral plexus, which is 23), p.471 items 21, '
+ /* It does not run straight down the midline to the perineum: it leaves the
+    pelvis beside the sacrum, goes round the sacrospinous ligament, which is
+    level with the coccyx, and comes back in. */
+ {nm:'Pudendal nerve, from the sacral plexus',k:'som',w:[17,23,{lv:30,at:17},2],
+  src:'p.471 item 22 (the coccyx, level with the sacrospinous ligament, item 23), p.482 (the pudendal nerve leaves '
+   +'by the greater sciatic foramen and comes back by the lesser), p.483 item 6, p.470 (the pudendal plexus, S2 to S4, bracketed inside the lumbosacral plexus, which is 23), p.471 items 21, '
    +'23, 24, 26 (the pudendal nerve leaving the sacral plexus round the sacrospinous ligament to the perineum)'},
  {nm:'Spinal cord to the cauda equina',k:'cns',w:[16,8,6],
   src:'p.472 items 27, 28, 30 (the medullary cone, the root filaments below it, the terminal filament), p.471 item '
@@ -1243,10 +1289,6 @@ var NERVEPATH=[
    page read gives a guide for (a straight line would be a guess), and two
    addresses already standing on one point, where there is no path to draw. */
 var NERVEGAP=[
- {nm:'Phrenic nerve, cervical plexus to the pericardium',ids:[64,57],
-  why:'64 stands on a chart point low in the neck near the midline, while the plexus is C1 to C4 (p.413 item 11), '
-   +'and the phrenic runs downward and inward across scalenus anterior (items 14, 26). A curve from 64 would draw '
-   +'its first leg the wrong way. Waits on 64\'s place'},
  {nm:'Phrenic nerve to its pericardial branch',ids:[57,53],
   why:'53 is on the midline of the pericardium and no page read labels the branch, so there is no third point'},
  {nm:'Hepatic plexus, along the common hepatic artery',ids:[33,48],
@@ -7144,7 +7186,7 @@ var SABCARD={
   op:"Safety, Joy",
   n:"Notice the pause between meaning to and starting. Separate the reasonable voice from the discomfort it is steering you around. Choose the first small motion before the argument finishes."},
  "micromanager":{
-  h:"The future feels uncertain. Something may happen, but you cannot quite predict what. That uncertainty can produce anxiety before anything has actually gone wrong. The grip tightens in an attempt to make the outcome predictable: you check, correct, and take over. For a moment, control can feel like safety and the anxiety may ease. Then the room gets smaller: less space for the people around you to move, less room in you to trust without checking first. This is one possible pattern, not an explanation for every act of control. Reflection: When you cannot predict the outcome, what do you reach for first?",
+  h:"The future feels uncertain. Something may happen, but you cannot quite predict what. That uncertainty can produce anxiety before anything has actually gone wrong. The grip tightens in an attempt to make the outcome predictable: you check, correct, and take over. For a moment, control can feel like safety and the anxiety may ease. Then the room gets smaller: less space for the people around you to move, less room in you to trust without checking first. This is one possible pattern, not an explanation for every act of control. Reflection: When you cannot predict the outcome, what do you feel you need to take control of?",
   a:"Control isn't the problem. It works. When the fear isn't the one holding the grip, there's a beat of calm before you act, long enough to decide instead of react. Safety becomes available without verifying everything first.",
   op:"Safety, Calm",
   n:"Notice the moment the grip tightens. Separate the real risk from the old fear running it. Choose the next move from there."},
@@ -7194,7 +7236,7 @@ var SABCARD={
   op:"Acceptance, Joy",
   n:"Notice the verdict as it forms. Separate what actually went wrong from who you're blaming for it. Choose to find one thing that is right about it."},
  "deflector":{
-  h:"Somebody asks a direct question, or something asks you to own your part. You change the subject. You explain that it wasn't really you. You make a joke. For a moment the attention moves somewhere safer. Then the question is still there, and the person asking learns less about you each time. Reflection: What part of the question feels hardest to answer directly?",
+  h:"Somebody asks a direct question, or something asks you to own your part. You change the subject. You explain why it wasn't really you. You make a joke. For a moment the attention moves somewhere safer. Then the question is still there, and the person asking learns less about you each time. Reflection: What part of the question feels hardest to answer directly?",
   a:"Some things can stay private. When the shame isn't steering the answer, there's room to stay with the question long enough to answer it. Worth becomes available that doesn't depend on staying unseen, and calm when someone looks closely.",
   op:"Calm, Worth",
   n:"Notice the swerve when a direct question lands. Separate what is being asked from what you fear it shows. Choose to stay with the question for ten seconds before you answer."},
@@ -7214,13 +7256,13 @@ var SABCARD={
   op:"Safety, Happy",
   n:"Notice the step back when connection is offered. Separate wanting time alone from avoiding the risk of needing someone. Choose one direct ask for company or help."},
  "people pleaser":{
-  h:"You can't tell if they approve. A boundary would help, and it might cost their liking you. You adjust. You agree. You say what lands well over what's true. For a moment their warmth feels like being all right. Then you can't remember what you actually think, and the relationship is with someone you're performing. Reflection: What answer would be true and considerate, even if it does not win approval?",
+  h:"You can't tell if they approve. A boundary would help, and it might cost their liking you. You adjust. You agree. You say what lands well over what's true. For a moment their warmth feels like being all right. Then you can't remember what you actually think, and the relationship is with someone you're performing. Reflection: What answer would be honest and considerate, even if it does not win approval?",
   a:"Caring what people think keeps you connected. When the shame isn't asking for approval, there's room to give the answer that's good for the relationship. Worth becomes available that doesn't hang on their face, and joy in being yourself with them.",
   op:"Worth, Joy",
   n:"Notice the shift as you read their reaction. Separate what serves the relationship from what wins their approval. Choose the first one."},
  "skeptic":{
   h:"Something new arrives that doesn't fit what you already think. The doubt comes first. You look for the flaw. You find a reason it won't work. For a moment the doubt feels like protection from being fooled. Then nothing new gets in, and the picture you're holding stops matching the world. Reflection: What evidence would help you evaluate this fairly without dismissing it in advance?",
-  a:"Good questions catch real mistakes. When the charge isn't guarding you against a letdown, there's room to let a new idea sit before you decide. Acceptance becomes available for what doesn't fit yet, and groundedness when it shakes something you believed.",
+  a:"Good questions catch real mistakes. When the charge isn't guarding you against disappointment, there's room to let a new idea sit before you decide. Acceptance becomes available for what doesn't fit yet, and groundedness when it shakes something you believed.",
   op:"Acceptance, Groundedness",
   n:"Notice the first reason to dismiss it. Separate a real flaw from the old guard against being let down. Choose to sit with it for a day before deciding."},
  "dreamer":{
@@ -7249,12 +7291,12 @@ var SABCARD={
   op:"Worth, Happy",
   n:"Notice the give before you've offered it. Separate what you want to do from what you feel is owed. Choose from the first one."},
  "cynic":{
-  h:"Someone gets excited, or you catch yourself hoping. You get there first and say it won't last. You roll your eyes. You name the catch. For a moment being unimpressed feels safe from a letdown. Then the hope in the room dries up, including yours. Reflection: What is genuinely flawed here, and what might still be worthwhile?",
+  h:"Someone gets excited, or you catch yourself hoping. You get there first with the reason it won't last. You roll your eyes. You name the catch. For a moment being unimpressed feels safe from disappointment. Then the hope in the room dries up, including yours. Reflection: What is genuinely flawed here, and what might still be worthwhile?",
   a:"Some things are overhyped. When the charge isn't dismissing it in advance, there's room to see what is actually good. Acceptance becomes available for hope that might not work out, and you can be happy with it while it's here.",
   op:"Acceptance, Happy",
   n:"Notice the eye roll before you say it. Separate a real catch from the guard against being let down. Choose to name one good thing about it."},
  "manipulator":{
-  h:"You need something, and asking straight out feels too exposed. So you go around. You hint. You hold something back until they offer. You set things up so they come to you. For a moment it works, and you did not have to ask. Then people sense the angle, and trust gets thinner each time. Reflection: What do you need, and what would it look like to ask for it directly?",
+  h:"You need something, and asking straight out feels too exposed. So you go around. You hint. You hold something back until they offer. You set things up so they come to you. For a moment it works, and you never had to ask. Then people sense the angle, and trust gets thinner each time. Reflection: What do you need, and what would it look like to ask for it directly?",
   a:"Everyone has needs. When the charge isn't steering around the ask, there's room to say the need straight. Calm becomes available for hearing yes or no, and the energy that went into the setup comes back as joy.",
   op:"Calm, Joy",
   n:"Notice the angle forming before you ask. Separate the actual need from the setup around it. Choose to say the need once, directly."},
@@ -7274,12 +7316,12 @@ var SABCARD={
   op:"Safety, Joy",
   n:"Notice the thing you keep not looking at. Separate what can wait from what you're avoiding. Choose to say it out loud, then do the smallest piece."},
  "nihilist":{
-  h:"Effort needs a point, and the point starts to look thin. You knock it down before it can let you down. You call it pointless. You stop trying. For a moment nothing can disappoint you. Then nothing can reach you either, and the days go flat. Reflection: Even without a complete answer about meaning, what still matters enough to do?",
+  h:"Effort needs a reason, and the reason starts to look thin. You knock it down before it can let you down. You call it pointless. You stop trying. For a moment nothing can disappoint you. Then nothing can reach you either, and the days go flat. Reflection: Even without a complete answer about meaning, what still matters enough to do?",
   a:"Big questions are worth asking. When the charge isn't answering them in advance, there's room to do something worth doing anyway. Acceptance becomes available for not having the full answer, and you can be happy in what you do meanwhile.",
   op:"Acceptance, Happy",
   n:"Notice the moment you call it pointless. Separate the honest question from the guard against disappointment. Choose one thing worth doing either way, and do it."},
  "innocent":{
-  h:"Things get complicated. A conflict starts, or a choice carries moral weight. You step back. You don't ask. You let yourself not know. For a moment staying out of it keeps you clean. Then something you could have seen happens anyway, and staying out is part of how it happened. Reflection: What do you already know about this situation that you have not wanted to acknowledge?",
+  h:"Things get complicated. A conflict starts, or a choice carries moral weight. You step back. You don't ask. You let yourself not know. For a moment staying out of it keeps you clean. Then something you could have seen happens anyway, and staying out made you part of it. Reflection: What do you already know about this situation that you have not wanted to acknowledge?",
   a:"Not every fight is yours. When the fear isn't closing your eyes, there's room to see what you already know. Safety becomes available: you can face it, and knowing won't sink you.",
   op:"Safety",
   n:"Notice the step back when it gets complicated. Separate what isn't yours from what you're pretending not to see. Choose to name one thing you already know."},
@@ -7299,7 +7341,7 @@ var SABCARD={
   op:"Worth, Joy",
   n:"Notice the moment you start to cover for them. Separate keeping the peace from keeping the pattern. Choose to say what you see, once, and let them answer."},
  "control freak":{
-  h:"You walk into something you didn't set up. A plan you didn't design. A silence where you expected a yes. You start running it before any gap opens. You scan ahead for what could go wrong, and check that it is still going your way. To other people it looks like competence. In the body it never lands, and the scan becomes the normal state. Reflection: What genuinely needs your attention, and what could safely remain in someone else's hands?",
+  h:"You walk into something you didn't set up. A plan you didn't design. A silence where a yes should be. You start running it before any gap opens. You scan ahead for what could go wrong, and check that you're the one in charge. To other people it looks like competence. In the body it never lands, and the scan becomes the normal state. Reflection: What genuinely needs your attention, and what could safely remain in someone else's hands?",
   a:"People rely on what you can do. When the fear isn't running the scan, there's room for your body to land in the room you're in. Presence becomes available here and not ahead, calm in a plan you didn't design, and safety in other people's hands.",
   op:"Presence, Calm",
   n:"Notice the jaw, the shoulders and the breath already locked. Separate the work in front of you from the scan running ahead of it. Choose to loosen them on the out breath, and see what still needs you."}};
@@ -12590,7 +12632,7 @@ const RECDEPTH={
     note:'The entry is the book\'s; pairing it with the Micromanager is the team\'s and the weakest join in this record.'},
    inferred:[{pattern:'Up the stack the book itself names it: Chapter 12\'s Narcissism "(Entitlement + Justification + Comparison + Judgment · Controller / Hyper-Achiever / Judge)", and canon.json places it in complex X01 (Dominance Enforcement), tagged R, and complex X04 (Narcissistic), tagged R, which feed hyper complex X24 (Malignant Narcissism), tagged R.',basis:'Sourced in the book and in canon.json\'s ruled tags. What is inferred is only that a person reading high on the Micromanager is on that road: membership in a part list is not a trajectory.'},
     {pattern:'The book\'s Entitlement band has no engine fetter. NODES files address 38 (Entitlement) under Anger, so the engine\'s dropping of Entitlement from SAB33 is inferred to fold it into Anger.',basis:'Read off NODES cf and SAB33. The fold is not ruled and is not written anywhere in the port.'}]},
-  d4:{recognition:['When you cannot predict the outcome, what do you reach for first?','When did you last hand something over and not check on it?'],
+  d4:{recognition:['When you cannot predict the outcome, what do you feel you need to take control of?','When did you last hand something over and not check on it?'],
    disconfirmers:['The person delegates, receives a different approach than they would have taken, and accepts it without rework or repeated checking, across several tasks.','Silence where confirmation should be leaves the person calm, and they wait for the agreed check point rather than chasing.'],
    evidenceClass:{d1:'source-originated',d2:'source-originated',d3:'practitioner-interpretation',d4:'editorial-hypothesis'},
    researchPasses:[
@@ -13018,7 +13060,7 @@ const RECDEPTH={
     note:'The entry is the book\'s and names approval outright; pairing it with the People-Pleaser is the team\'s.'},
    inferred:[{pattern:'Canon.json places it in complex X08 (Abandonment Reactivity), tagged R, the book\'s BPD expression "(Victim + People-Pleaser + Imposter)", complex X10 (Attention Seeking), tagged R, the book\'s Histrionic expression, and complex X19 (Self-Erasure), tagged I. X08 feeds hyper complex X31 (Persecutory Collapse), tagged I.',basis:'Read off CODE_PARTS and Chapter 12; canon.json\'s names are used and the clinical words are never printed or diagnostic.'},
     {pattern:'Its addresses are a throat address filed under Shame, address 66 (People Pleasing), and two sacral addresses filed under Apathy, address 22 (Shame Of Desire) and address 30 (Guilt Of Pleasure): the voice that agrees and the desire that is set aside.',basis:'Read off SAB_LIB and NODES; the reading is the team\'s.'}]},
-  d4:{recognition:['What answer would be true and considerate, even if it does not win approval?','When did you last disagree with someone you wanted to like you?'],
+  d4:{recognition:['What answer would be honest and considerate, even if it does not win approval?','When did you last disagree with someone you wanted to like you?'],
    disconfirmers:['The person gives an honest, considerate answer that risks approval, and keeps the relationship, across several occasions.','The person can say what they actually think about a shared plan, and reports no rehearsal afterward.'],
    evidenceClass:{d1:'source-originated',d2:'source-originated',d3:'practitioner-interpretation',d4:'editorial-hypothesis'},
    researchPasses:[
@@ -13217,7 +13259,7 @@ const RECDEPTH={
   d2:{opposite:'Seeing what is good. The interrupt: "Identify one thing good about the situation being dismissed." The card points it at Acceptance and Happy.'},
   d3:{trigger:'The book: "When hope or enthusiasm is present in self or others."',
    move:'Names the catch, rolls the eyes, gets to the disappointment first. The card: "You get there first with the reason it won\'t last."',
-   payoff:'The card: "For a moment being unimpressed feels safe from a letdown."',
+   payoff:'The card: "For a moment being unimpressed feels safe from disappointment."',
    cost:'The card: "the hope in the room dries up, including yours."',
    scene:'A teenager comes home excited about a summer job at a music festival. Before they finish, the parent points out the pay is poor, festivals are chaotic and it will rain. The teenager goes upstairs. The parent is right about the pay. They are not sure why they could not let the excitement stand for a minute first.',
    inversion:'Names one good thing about what it was about to dismiss. The card: "Separate a real catch from the guard against being let down."',
@@ -13247,7 +13289,7 @@ const RECDEPTH={
   d2:{opposite:'Saying the need straight. The interrupt: "State the actual need directly. Once. Without positioning." The card points it at Calm and Joy.'},
   d3:{trigger:'The book: "When the direct approach feels risky." A need that might be refused, a request that might show how much the person wants something.',
    move:'Hints, withholds until the other person offers, positions. The card: "So you go around."',
-   payoff:'The card: "For a moment it works, and you did not have to ask."',
+   payoff:'The card: "For a moment it works, and you never had to ask."',
    cost:'The card: "people sense the angle, and trust gets thinner each time."',
    scene:'A person wants their partner to cancel a weekend trip with friends. They do not say so. Instead they mention feeling unwell, wonder aloud whether the car is safe for a long drive, and go quiet when the trip is mentioned. The partner cancels. Neither of them says why, and the partner is short with them for a week.',
    inversion:'States the need once, directly. Appendix A entry 12: "My voice can move through the world with clarity."',
@@ -13370,7 +13412,7 @@ const RECDEPTH={
   d3:{trigger:'The book: "When complexity, conflict, or moral weight is present." A family dispute, a colleague\'s misconduct, a choice with a cost either way.',
    move:'Steps back, does not ask, lets itself not know. The card: "You step back. You don\'t ask. You let yourself not know."',
    payoff:'The card: "For a moment staying out of it keeps you clean."',
-   cost:'The card: "something you could have seen happens anyway, and staying out is part of how it happened."',
+   cost:'The card: "something you could have seen happens anyway, and staying out made you part of it."',
    scene:'A person notices their manager taking credit for a junior colleague\'s work, more than once. When the colleague hints about it over coffee, the person says they have not really been paying attention to that project. They change desks to sit further from the team. Months later the colleague leaves, and the person tells themselves it had nothing to do with them.',
    inversion:'Names one thing it already knows. The card: "Separate what isn\'t yours from what you\'re pretending not to see."',
    counterexamples:[{kind:'healthy',text:'Choosing not to take part in a conflict that genuinely is not yours, having looked at it and decided. Informed non-involvement is not deliberate unawareness.'},
@@ -13508,7 +13550,7 @@ const RECDEPTH={
    researchPasses:[
     {pass:'p1',title:'Provenance in the book',finding:'Chapter 16 entry 32 is the longest in the library and the only composite: "The colloquial name for the Controller and Hyper-Vigilant composite at Type A intensity." It defines itself against both parts by name. SABDEF S32 carries it with "Controller" changed to "Micromanager", after the owner\'s 18 October rename of S02, and the interrupt\'s ending rewritten from "The release is not a relaxation technique, it is a demonstration" to "The drill shows the body can hold a state without scanning it." It is the book\'s own taxonomy.',sources:['Mechanics of Being, May 2026, Chapter 16, The Saboteur Library, entry 32','SABDEF, engine/data/kb.js, S32','engine/data/codes.js, S02'],evidence:'source-originated'},
     {pass:'p2',title:'Mechanic: charge and address',finding:'Book and SAB33 agree on three bands: fear 7 to 9, anger 5 to 7, anticipation 5 to 7, the one row in either table that carries Anticipation. SAB_LIB places it at address 45 (Anxiety) at the Adrenal Medulla, filed under Anticipation, address 41 (Force) at the Splenic Plexus, filed under Fear, and address 78 (Distrust) at the Abducens Nerve, filed under Fear. The adrenal address matches the book\'s mechanism exactly, "sustained sympathetic activation", and the high fear band keeps it above threshold so the scan never stops.',sources:['SAB33, engine/data/canon.js','SAB_LIB, engine/data/nodes.js','NODES, engine/data/nodes.js','Mechanics of Being, May 2026, Chapter 16, The Saboteur Library, entry 32'],evidence:'practitioner-interpretation'},
-    {pass:'p3',title:'Behaviour: the loop and the scene',finding:'Trigger: anything the person did not configure or design, and silence where you expected a yes. Strategy: run it before a gap opens, scan forward and down. Consequence: competence to others, a body that never lands, and no trust in other hands. Inversion: the lock and release demonstration on the exhale, repeated until the scan stops on its own. Counterexamples: running a room as a bounded job, and sympathetic activation with a medical or trauma cause.',sources:['Mechanics of Being, May 2026, Chapter 16, The Saboteur Library, entry 32','SABCARD, engine/data/sabcard.js, S32'],evidence:'practitioner-interpretation'},
+    {pass:'p3',title:'Behaviour: the loop and the scene',finding:'Trigger: anything the person did not configure or design, and silence where a yes should be. Strategy: run it before a gap opens, scan forward and down. Consequence: competence to others, a body that never lands, and no trust in other hands. Inversion: the lock and release demonstration on the exhale, repeated until the scan stops on its own. Counterexamples: running a room as a bounded job, and sympathetic activation with a medical or trauma cause.',sources:['Mechanics of Being, May 2026, Chapter 16, The Saboteur Library, entry 32','SABCARD, engine/data/sabcard.js, S32'],evidence:'practitioner-interpretation'},
     {pass:'p4',title:'Crosswalk, falsification, trust',finding:'Identity sab:S32. Sourced: entry, recipe, both distinctions, the rename. Absent and said: any canon.json complex. Inferred and marked: its place beside X09, the Anticipation reading, the Anti-Anxiety pairing. The record fails for a person who settles in rooms others run. A reading never treats a person\'s professional role as the pattern.',sources:['engine/data/codes.js, CODE_PARTS','vendor/reboot-os/canon.json, registers.complexes','tools/records.js, the registry and its rubric'],evidence:'editorial-hypothesis'}]}},
 
  'sab:S33':{nm:'Avoider',reviewState:'draft',ownerApproved:false,
@@ -23283,24 +23325,7 @@ var INS_REG_NAME=['What it is','How it works','The behaviour','The mechanic','Th
    negative... describe what it is, what lives at that address, and how both poles work." Same keys, so the
    pager, the voice and the conversation need nothing new; a fet names two of them its own way. */
 var INS_FET_NAME={what:'What it is',how:'What lives at this address',inversion:'How both poles work'};
-/* THE LAYERS, 25 December, OVERRIDING the 20 November order for a pattern and an address. His words: "you basically just
-   said 2 sentences that I have no fucking clues what you're talking about... a humanness and a connectedness and kind of a
-   peeling back the onion layers... The person needs to be able to see themselves, not through the celestial lens... They
-   need to understand how the fundamentals operate through them. And as they unpeel, we start to show them more of the
-   bigger picture." Five layers here and a sixth, the birth sky, on the Avatar page, most human first:
-
-     behaviour  In your day              what they wrote, then what the habit does in a day, no name and no term
-     how        How it works in you      what it gives for a moment, what it costs, the feeling under it
-     what       Its name                 the name, for something they have just seen
-     inversion  The other side           what is there when it lets go
-     mechanic   The bigger picture       every part and every path, the terms and the figures
-
-   The register keys did not move, so the pager, the voice and the conversation still find each by its key. A law, a point,
-   a domain and the rest are the wide lens themselves and keep what, how, behaviour, mechanic, inversion. */
-var INS_LAYER=[2,1,0,4,3];
-var INS_LAYER_NAME=['Its name','How it works in you','In your day','The bigger picture','The other side'];
-function insLayered(sel){return !!sel&&(!!INS_LIST[sel.kind]||sel.kind==='addr');}
-function insRegNameFor(sel,j){var k=INS_REG[j];return insLayered(sel)?INS_LAYER_NAME[j]:sel&&sel.kind==='fet'&&INS_FET_NAME[k]?INS_FET_NAME[k]:INS_REG_NAME[j];}
+function insRegNameFor(sel,j){var k=INS_REG[j];return sel&&sel.kind==='fet'&&INS_FET_NAME[k]?INS_FET_NAME[k]:INS_REG_NAME[j];}
 function insHeadFor(sel,j){return insRegNameFor(sel,j)+'.';}
 var INS_BODYWORD=/\b(plexus|nerves?|ganglion|branches)\b/i;
 /* the register ceilings. A page holds one register now, so 210 is no longer a
@@ -23442,7 +23467,6 @@ function insSeg(text,src,kind,x){
   speak:!(/%/.test(text)||x.place||x.tech||x.hush)};
  if(x.fig)g.fig=x.fig;
  if(x.q)g.q=x.q;
- if(x.plain)g.plain=true;
  if(x.tech)g.tech=true;
  return g;}
 /* a book line, quoted, with the exact quoted words kept apart for the check */
@@ -23450,71 +23474,6 @@ function insBook(lead,q,src,tail,place){
  /* a line that already ends on a stop takes no second one */
  if(tail==='.'&&/[.!?]$/.test(q))tail='';
  return insSeg(lead+'“'+q+'”'+(tail||''),src,'book',{q:q,place:!!place});}
-/* a record line said straight, with no quotation marks and no "the record says": the card's own words are already written to
-   the person. q keeps them exact for the check and plain says the marks are left off on purpose. */
-function insPlain(lead,q,src,x){return insSeg(lead+q,src,'book',Object.assign({q:q,plain:true},x||{}));}
-/* A CARD'S DAY IN THREE: what happens, what it gives for a moment, what it costs, and the question it ends on. Every card is
-   written in that order (engine/data/sabcard.js), so each is a cut of the card's own words and nothing is added. The two
-   cards with no "For a moment" give what happens and what it costs. */
-function insScene(key){
- var c=key?SABCARD[key]:null; if(!c||typeof c.h!=='string'||!c.h)return null;
- var at=c.h.indexOf('Reflection:'), t=(at<0?c.h:c.h.slice(0,at)).trim(), ask=at<0?'':c.h.slice(at+11).trim();
- /* one question at a time: the cards that ask two are cut at the join */
- ask=ask.replace(/,? (?:and|or) (?:what|how|when|where|which|do|does|are|is)\b[\s\S]*$/,'').replace(/\?$/,'');
- var g=t.indexOf('For a moment'), k=g<0?t.length:t.indexOf(' Then ',g);
- if(g>0)return {day:t.slice(0,g).trim(),gives:t.slice(g,k<0?t.length:k).trim(),costs:k<0?'':t.slice(k).trim(),ask:ask};
- var m=/^([\s\S]*[.!?])\s+([^.!?]*[.!?])$/.exec(t);
- return {day:m?m[1]:t,gives:'',costs:m?m[2]:'',ask:ask};}
-/* A DAY FOR EACH OF THE NINE FEELINGS, 25 December, for a person no named habit runs in, and for a good thing that has run
-   past the point where it helps. day is what holding it can look like, costs is what it takes, ask is a question left with
-   the person, and side is a day with the opposite there, and long is the opposite with too much of it. Always offered, never said as a fact about them, and
-   never a place in the body: a person says where, SeaQ asks. */
-var INS_FEEL={
- Fear:{day:'You check the door, the message, the plan, and then you check it again. You are ready for trouble on a quiet afternoon.',
-  costs:'Being ready all the time is tiring, and a quiet day never gets to feel quiet.',
-  ask:'What would you do with the next hour if nothing was about to go wrong?',
-  side:'You check once, and then you sit down. The quiet afternoon gets to be quiet.',
-  long:'You keep things safe, and the new thing waits one more week.'},
- Anger:{day:'Something is not right and you feel it before you say it. The words come out harder than you meant, or they stay in and go round all evening.',
-  costs:'The thing you wanted changed is still there, and now you are tired too.',
-  ask:'What did you want that you have not said plainly?',
-  side:'You say the thing plainly the first time, and the evening is yours again.',
-  long:'A thing that needed a firm word gets a quiet one.'},
- Shame:{day:'You go back over a thing you said and hear it worse each time. You go quiet, or you apologise before anybody asks.',
-  costs:'People see less of you, and the part you hid never gets to be liked.',
-  ask:'Who already knows this about you and stayed?',
-  side:'You get a thing wrong, you put it right, and you stay at the table.',
-  long:'You know what you are worth, and it gets harder to hear where you were wrong.'},
- Disgust:{day:'A thing is off and you cannot get past it. You clean it, correct it or step back from it.',
-  costs:'The list of things you can be near gets shorter.',
-  ask:'What could stay exactly as it is today?',
-  side:'The thing stays a little off, and you stay near it anyway.',
-  long:'You let a thing be, and then you let too much be.'},
- Apathy:{day:'The day is full and none of it interests you. You say later, and you go through the steps.',
-  costs:'Things you used to like go by, and you do not reach for them.',
-  ask:'What small thing could still catch your interest?',
-  side:'One small thing catches your interest, and you follow it for ten minutes.',
-  long:'You look for the next bright thing, and the dull job stays undone.'},
- Shock:{day:'Something landed before you were ready. You carry on, and part of you is still back there.',
-  costs:'Small surprises land like big ones.',
-  ask:'What happened that never got to be over?',
-  side:'What happened is behind you, and you can feel the floor under your feet.',
-  long:'Nothing seems to move you, and people stop bringing you their news.'},
- Sad:{day:'You miss something, and ordinary things bring it back. A song, an empty chair, a certain time of day.',
-  costs:'You get through the day, and there is less of you left for what is in it.',
-  ask:'Who could sit with you for ten minutes without fixing it?',
-  side:'The song comes on, you miss them, and you sing it anyway.',
-  long:'You find the bright side before anybody has finished telling you the sad one.'},
- Surprise:{day:'The phone rings and you jump. When a plan changes, you need a moment longer than other people do.',
-  costs:'You keep a little back, in case there is more coming.',
-  ask:'What change would you want to be told about early?',
-  side:'The phone rings, and you pick it up.',
-  long:'You are ready for everything, and nothing gets to delight you.'},
- Anticipation:{day:'You are already in next week. You run the talk before it happens, and then you run it again.',
-  costs:'The meal in front of you goes by without you.',
-  ask:'What is in front of you right now that needs nothing from you?',
-  side:'Next week stays in next week, and you taste the meal.',
-  long:'You are fully here today, and nobody has planned next month.'}};
 /* a paragraph, packed to its ceiling. Each clause carries a priority, 0 is
    always kept, and clauses join in priority order until the ceiling is
    reached, then print in the order they were written. Nothing is cut in the
@@ -23666,10 +23625,10 @@ function insightResolve(path,r,o){
   var ev=o&&o.evidence;
   if(!ev||!ev.by||!r||!insRecOf(r,o)||ev.rec!==insRecOf(r,o))return undefined;
   var row=(ev.by[sm[2]]||[]).filter(function(x){return x&&x.id===sm[1];})[0];
-  return row&&row.words&&row.words.length?(row.line?row.line+' ':'')+row.words.join(' '):undefined;}
+  return row&&row.words&&row.words.length?row.words.join(' '):undefined;}
  var tok=t.split('.'), root=tok.shift(), cur;
  var T={S:S,SABDEF:SABDEF,SABCARD:SABCARD,HCXCARD:HCXCARD,DOMDEF:DOMDEF,AFFIRM:AFFIRM,CHALLENGE:CHALLENGE,
-  FAM_POLE:FAM_POLE,CRISIS_SAY:CRISIS_SAY,HCX_LIB:HCX_LIB,CHILD:CHILD,NODES:NODES,DOMAINS:DOMAINS,ARCH:ARCH,INS_FEEL:INS_FEEL,
+  FAM_POLE:FAM_POLE,CRISIS_SAY:CRISIS_SAY,HCX_LIB:HCX_LIB,CHILD:CHILD,NODES:NODES,DOMAINS:DOMAINS,ARCH:ARCH,
   MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,r:r,
   DEEP_PSYCHE:(typeof DEEP_PSYCHE!=='undefined')?DEEP_PSYCHE:undefined};
  if(!(root in T))return undefined;
@@ -23765,8 +23724,7 @@ function insEvFor(o,r,ids){
  var by={}, out=[];
  (ids||[]).forEach(function(i){(ev.by[i]||[]).forEach(function(x){
   if(!x||typeof x.id!=='string')return;
-  var s=by[x.id]; if(!s){s=by[x.id]={id:x.id,t:x.t||null,words:[],status:'inferred',addrs:[],line:'',at:+i}; out.push(s);}
-  if(!s.line&&typeof x.line==='string'&&x.line){s.line=x.line; s.at=+i;}
+  var s=by[x.id]; if(!s){s=by[x.id]={id:x.id,t:x.t||null,words:[],status:'inferred',addrs:[]}; out.push(s);}
   if(x.status==='confirmed')s.status='confirmed';
   if(s.addrs.indexOf(+i)<0)s.addrs.push(+i);
   (x.words||[]).forEach(function(w){if(typeof w==='string'&&insOk(w)&&s.words.indexOf(w)<0)s.words.push(w);});});});
@@ -23797,16 +23755,6 @@ function insEvFor(o,r,ids){
    person's claim about themselves and is not used. The index is plain data
    and never leaves the device from here: no caller sends it anywhere, and
    the reading marks every segment holding it as never spoken. */
-/* THEIR OWN SENTENCE, 25 December: the first layer opens on what the person said, so the sentence holding the marked word is
-   kept beside it, whole, or not at all. Only plain writing (letters, figures and ordinary stops), three to twenty six words,
-   and never one the safety check holds. It is drawn on this device and never spoken or sent, as the word already was. */
-function insOwnLine(text,s,e){
- var t=String(text), a=s, b=e;
- while(a>0&&!/[.!?\n]/.test(t.charAt(a-1)))a--;
- while(b<t.length&&!/[.!?\n]/.test(t.charAt(b)))b++;
- var q=t.slice(a,Math.min(t.length,b+1)).trim(), n=insWords(q);
- if(n<3||n>26||!/^[A-Za-z0-9 ,.!?'\u2019;:()-]+$/.test(q)||/--/.test(q)||(typeof srcSafe==='function'&&srcSafe(q)))return '';
- return q;}
 function insightEvidence(p){
  var out={rec:(p&&typeof p.id==='string')?p.id:'',by:{}};
  var ents=(p&&p.story&&Array.isArray(p.story.entries))?p.story.entries:[];
@@ -23824,32 +23772,32 @@ function insightEvidence(p){
    if(typeof a!=='number'||!BY[a]||declined[B2K[BY[a].b]])return;
    (at[a]=at[a]||{band:BY[a].b,fet:BY[a].cf}).yes=true;});
   Object.keys(at).forEach(function(i){
-   var x=at[i], words=[], line='';
+   var x=at[i], words=[];
    marks.forEach(function(m){
     if(!m||m.neg||m.other||m.coh||m.question||m.guess||m.bn!==x.band||(m.fet&&m.fet!==x.fet))return;
     var w=String(e.text.slice(m.s,m.e)).trim().toLowerCase();
-    if(/^[a-z][a-z' -]{1,38}$/.test(w)&&words.indexOf(w)<0&&words.length<3)words.push(w);
-    if(!line)line=insOwnLine(e.text,m.s,m.e);});
+    if(/^[a-z][a-z' -]{1,38}$/.test(w)&&words.indexOf(w)<0&&words.length<3)words.push(w);});
    if(!words.length&&!x.yes)return;
-   (out.by[i]=out.by[i]||[]).push({id:ids[k]||('entry#'+k),t:(typeof e.t==='string')?e.t:null,words:words,line:line,status:x.yes?'confirmed':'inferred'});});});
+   (out.by[i]=out.by[i]||[]).push({id:ids[k]||('entry#'+k),t:(typeof e.t==='string')?e.t:null,words:words,status:x.yes?'confirmed':'inferred'});});});
  return out;}
 /* one entry, quoted, then whose link it is. The quote resolves through
    insightResolve's story: path to the words it came from. */
 function insEvQuote(s){
- var w=s.line||s.words[0], day=insDay(s.t);
- return insSeg((day?'On '+day+' you wrote: “':'You wrote: “')+w+'”'+(/[.!?]$/.test(w)?'':'.'),['story:'+s.id+'@'+(s.line?s.at:s.addrs[0])],'quote',{q:w,hush:true});}
+ var w=s.words[0], day=insDay(s.t);
+ return insSeg((day?'On '+day+' you wrote “':'You wrote “')+w+'”.',['story:'+s.id+'@'+s.addrs[0]],'quote',{q:w,hush:true});}
 function insEvWhose(s){
  return s.status==='confirmed'
   ?insSeg('You said yes to this place for that entry.',['model:confirmed'],'model',{hush:true})
-  :insSeg('Linking it to this is a guess, until you say it fits.',['model:inferred'],'model',{hush:true});}
+  :insSeg('The reading made that link from your words, and you have not confirmed it.',['model:inferred'],'model',{hush:true});}
 function insEvClauses(ev,p){
  if(!ev||!ev.length)return [];
  return [insClause(insEvQuote(ev[0]),p),insClause(insEvWhose(ev[0]),p+1)];}
 /* EACH PAGE USES THE EVIDENCE FOR ITS OWN QUESTION. The first cut quoted
    the same entry, in the same words, on what, how and behaviour, which read
-   as one line said three times. In your day quotes it and says whose link it
-   is. The bigger picture says where the word landed, by the address's name, using
-   a second entry where there is one.
+   as one line said three times. What it is quotes it and says whose link it
+   is. How it works says where the word landed, by the address's name, using
+   a second entry where there is one. The behaviour page leaves the question
+   of whether that day looked like this with the person, quoting nothing.
    Every one of these is silent, the line about whose link it is included:
    said aloud without the quote beside it, it pointed at words the voice
    never said, and an entry's date is the person's too. */
@@ -23859,9 +23807,13 @@ function insEvHow(ev,self){
  if(!n)return [];
  return [insClause(insSeg('The word you wrote'+(day?' on '+day:'')+', “'+w+'”, landed '+(self?'here':'at '+n.k+', one of the places it holds')+'.',
   ['story:'+s.id+'@'+s.addrs[0],'NODES.'+n.i+'.k'],'quote',{q:w,hush:true}),1),insClause(insEvWhose(s),2)];}
+function insEvAsk(ev){
+ if(!ev||!ev.length)return [];
+ var day=insDay(ev[0].t);
+ return [insClause(insSeg('Whether '+(day?'your '+day+' entry':'that entry')+' looked like this is yours to say.',['model:evidence'],'model',{hush:true}),1)];}
 /* the model's own picture, said once on the behaviour page when nothing of
    the person's is linked here, so a model line is never read as a memory */
-function insModelOnly(){return insSeg('This is a picture, not your own days yet.',['gap:evidence'],'gap');}
+function insModelOnly(){return insSeg('This is the model’s picture, not a reading of your own days.',['gap:evidence'],'gap');}
 
 /* the figures of a register, one technical segment, the figure beside each
    name exactly as fmtPct gives it, and nothing that rounds to the dash */
@@ -23925,36 +23877,31 @@ function insChainTech(list,r){
 function insPartsOf(o){return insByW((o.parts||[]).filter(function(p){return p&&INS_LIST[p.kind];}));}
 
 function insP1Pattern(o,r,ev){
- var base=insBase(o), over=!!o.over, cl=[], key=KB_KEY(base), sel={kind:o.kind};
+ var base=insBase(o), over=!!o.over, cl=[], key=KB_KEY(base);
  var path='r.'+INS_LIST[o.kind]+':'+o.nm, fam=patFam(o);
- /* THE NAME COMES THIRD, for something the person has just seen */
- cl.push(insClause(insSeg('The name for this is '+base+'.',[path],'mine'),0));
  if(o.kind==='sab'&&o.unnamed)
   cl.push(insClause(insSeg('The library has no name for this cluster, so it is named for its point and its feeling.',
    [path+'.unnamed'],'mine'),1));
  if(over){
-  cl.push(insClause(insSeg('It is a good thing pushed past where it helps.',['FAM_POLE'],'model'),0));
+  cl.push(insClause(insSeg(base+' is the opposite pushed past where it helps.',['FAM_POLE'],'model'),0));
   if(fam&&insOk(fam.d))cl.push(insClause(insSeg('Its family line: '+fam.d+'.',['FAM_POLE'],'model'),1));}
  else if(o.kind==='sab'){
-  /* its line, what it says inside; then the record's first sentence and the moment it starts in */
+  /* ITS DEFINITION, the record's first sentence, and then its line */
   var def=SABDEF[key];
-  if(def&&def.q&&insOk(def.q))cl.push(insClause(insBook('Inside, it sounds like this: ',def.q,['SABDEF.'+key+'.q'],'.'),0));
-  if(def&&def.t&&insOk(def.t))cl.push(insClause(insBook('It starts here: ',def.t,['SABDEF.'+key+'.t'],''),1));
+  if(def&&def.d&&insOk(insLead(def.d,1)))cl.push(insClause(insBook(base+', in the record’s words: ',insLead(def.d,1),['SABDEF.'+key+'.d'],''),0));
+  if(def&&def.q&&insOk(def.q))cl.push(insClause(insBook('Its line: ',def.q,['SABDEF.'+key+'.q'],'.'),1));
   if(!def&&fam&&insOk(fam.d))cl.push(insClause(insSeg('It belongs to the '+fam.nm+' family: '+fam.d+'.',['HCX_LIB.'+fam.nm+'.d'],'book'),0));}
  else{
   var parts=insPartsOf(o);
   if(o.kind==='hy'&&fam&&insOk(fam.d))cl.push(insClause(insBook('Its line: ',fam.d,['HCX_LIB.'+fam.nm+'.d'],'.'),0));
-  if(parts.length)cl.push(insClause(insSeg('It is '+insAnd(parts.map(insBase))+' running together'
+  if(parts.length)cl.push(insClause(insSeg('Here '+insAnd(parts.map(insBase))+' run together'
    +(o.kind==='sup'?', the widest pattern the reading builds.':'.'),
    parts.map(function(p){return 'r.'+INS_LIST[p.kind]+':'+p.nm;}),'mine'),o.kind==='hy'?2:0));
-  /* each part in its own words, the line its heaviest saboteur runs */
-  parts.forEach(function(p,j){
-   var hs=insHeavySab(p), d=hs&&!hs.over?SABDEF[KB_KEY(insBase(hs))]:null;
-   if(d&&d.q&&insOk(d.q))cl.push(insClause(insBook('Inside, '+insBase(p)+' sounds like this: ',d.q,['SABDEF.'+KB_KEY(insBase(hs))+'.q'],'.'),j?3:1));});
-  if(o.kind==='cx'&&fam&&insOk(fam.d))cl.push(insClause(insSeg('It belongs to the '+fam.nm+' family: '+fam.d+'.',['HCX_LIB.'+fam.nm+'.d'],'book'),2));
+  if(o.kind==='cx'&&fam&&insOk(fam.d))cl.push(insClause(insSeg('It belongs to the '+fam.nm+' family: '+fam.d+'.',['HCX_LIB.'+fam.nm+'.d'],'book'),1));
   if(o.kind==='sup')parts.forEach(function(p,j){var f=patFam(p);
    if(f&&insOk(f.d))cl.push(insClause(insSeg(insBase(p)+': '+f.d+'.',['HCX_LIB.'+f.nm+'.d'],'book'),j?2:1));});}
- return insPack(insHeadFor(sel,0),cl,INS_MAX[0]);}
+ insEvClauses(ev,1).forEach(function(c){cl.push(c);});
+ return insPack(INS_HEAD[0],cl,INS_MAX[0]);}
 
 /* THE MECHANIC OF A PATTERN: every part it is built from and every
    registered path above it, from the shared scope, never the top three and
@@ -23964,7 +23911,7 @@ function insP1Pattern(o,r,ev){
    climb above it, the masks worn over points that hold its addresses
    (engine/trace.js, traceAboveRead), so that one step is read off the graph
    when there is one, and never guessed without. */
-function insP4Pattern(o,r,g,sc,ev){
+function insP4Pattern(o,r,g,sc){
  var cl=[], tech=[{nm:insBase(o),kind:'chain',v:o.w,src:'r.'+INS_LIST[o.kind]+':'+o.nm+'.w'}], built=false;
  if(o.kind==='sab'){
   var lv=insBySq(leaves(o));
@@ -24017,16 +23964,12 @@ function insP4Pattern(o,r,g,sc,ev){
  if(built)cl.push(insClause(insSeg(o.kind==='sab'
   ?'Its weight is read from the charge held at those addresses'+(chainUp.length?', and each pattern above it counts that charge again.':'.')
   :'Its weight is read from its parts'+(chainUp.length?', and each pattern above it counts it again.':'.'),['model:weigh'],'model'),0));
- cl.push(insClause(insSeg('Each step is a link the reading made, not a cause.',['model:trace'],'model'),0));
+ cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),0));
  /* THE ENTRIES THAT LAND UNDER IT, a count, and so technical: what the
     person wrote is quoted on the first three pages, not counted there */
  insStoriesSeg(g,leaves(o).map(function(n){return n.i;}),' at addresses under it.').forEach(function(c){cl.push(c);});
- /* the record's own definition, in the record's terms, stands with the terms */
- var df=o.kind==='sab'&&!o.over?SABDEF[KB_KEY(insBase(o))]:null;
- if(df&&df.d&&insOk(insLead(df.d,1)))cl.push(insClause(insBook('The record defines it: ',insLead(df.d,1),['SABDEF.'+KB_KEY(insBase(o))+'.d'],''),1));
- insEvHow(ev).forEach(function(c){cl.push(c);});
  var ts=insTech(tech); if(ts)cl.push(insClause(ts,0));
- return insPack(insHeadFor({kind:o.kind},3),cl,INS_MAX[3]);}
+ return insPack(INS_HEAD[3],cl,INS_MAX[3]);}
 /* THE ENTRIES THAT LAND, counted off the trace graph: a count is provenance,
    so it is a technical segment on the mechanic page, kept whole, never
    spoken, and never a stand in for what the person wrote. The words are the
@@ -24059,73 +24002,59 @@ function insHeavySab(o){
 /* HOW A PATTERN WORKS: the moment it starts in, the feelings it runs on,
    each part in its own words, and the patterns it sits directly inside. The
    charge figures that stood here are on the mechanic page. */
-/* a feeling inside a sentence takes its noun: sadness and happiness, where the record's names are Sad and Happy */
-function insNoun(nm){return nm==='Sad'?'sadness':nm==='Happy'?'happiness':insLow1(nm);}
-/* the feelings a pattern runs on, said as what the person told it */
-function insUnderMost(o){
- var c=insFets(o).filter(function(x){return (S.charge[x.nm]||0)>0&&INS_FEEL[x.nm];}).sort(function(a,b){return S.charge[b.nm]-S.charge[a.nm];})[0];
- return c?c.nm:'';}
-function insUnder(o){
- var fets=insFets(o).filter(function(c){return (S.charge[c.nm]||0)>0;}).slice(0,3);
- return fets.length?insSeg('Underneath, it runs on '+insAnd(fets.map(function(c){return insNoun(c.nm);}))+', read off what you have told SeaQ.',
-  fets.map(function(c){return 'S.charge.'+c.nm;}),'mine')
-  :insSeg('Nothing you have told SeaQ puts a feeling under it yet.',['gap:charge'],'gap');}
 function insP2Pattern(o,r,g,sc,ev){
- var cl=[], hs=insHeavySab(o), key=hs&&!hs.over?KB_KEY(insBase(hs)):'', sn=o.over?null:insScene(key);
- if(o.over)cl.push(insClause(insSeg('It started as something that helps, and it kept going past the point where it did.',['FAM_POLE'],'model'),0));
- if(sn&&sn.gives&&insOk(sn.gives))cl.push(insClause(insPlain('',sn.gives,['SABCARD.'+key+'.h']),0));
- if(sn&&sn.costs&&insOk(sn.costs))cl.push(insClause(insPlain('',sn.costs,['SABCARD.'+key+'.h']),0));
- if(!sn&&!o.over){var cf=insUnderMost(o); if(cf)cl.push(insClause(insPlain('',INS_FEEL[cf].costs,['INS_FEEL.'+cf+'.costs']),0));}
- cl.push(insClause(insUnder(o),0));
- if(o.kind!=='sab'&&insPartsOf(o).length>1)
-  cl.push(insClause(insSeg('More than one habit runs at the same time here, and this is the loudest of them.',['model:parts'],'model'),1));
- return insPack(insHeadFor({kind:o.kind},1),cl,INS_MAX[1]);}
+ var cl=[], key=KB_KEY(insBase(o)), fets=insFets(o).filter(function(c){return (S.charge[c.nm]||0)>0;});
+ if(o.kind==='sab'&&!o.over){
+  var def=SABDEF[key];
+  if(def&&def.t&&insOk(def.t))cl.push(insClause(insBook('It starts in this moment: ',def.t,['SABDEF.'+key+'.t'],''),0));}
+ if(fets.length)cl.push(insClause(insSeg('It runs on the '+insAnd(fets.map(function(c){return c.nm;}))+' you hold.',
+  fets.map(function(c){return 'S.charge.'+c.nm;}),'mine'),0));
+ else cl.push(insClause(insSeg('No child emotion under it holds charge yet.',['gap:charge'],'gap'),0));
+ /* EACH PART IN ITS OWN WORDS, the line its heaviest saboteur runs */
+ if(o.kind!=='sab'){
+  var parts=insPartsOf(o);
+  parts.forEach(function(p,j){
+   var hs=insHeavySab(p), d=hs&&!hs.over?SABDEF[KB_KEY(insBase(hs))]:null;
+   if(d&&d.q&&insOk(d.q))cl.push(insClause(insBook((p.kind==='sab'?insBase(p)+' runs: ':insBase(p)+', through '+insBase(hs)+', runs: '),
+    d.q,['SABDEF.'+KB_KEY(insBase(hs))+'.q'],'.'),j?2:1));});
+  if(parts.length>1)cl.push(insClause(insSeg('Each part brings its own line, and here they run at the same time.',['model:parts'],'model'),2));}
+ /* THE PATTERNS IT SITS DIRECTLY INSIDE, every one */
+ var next=insUpNext(sc);
+ if(next.length)cl.push(insClause(insSeg('It works inside '+insGroupSay(next)+', as one of '+(next.length===1?'its':'their')+' parts.',
+  next.map(insightNodeSource),'mine'),1));
+ insEvHow(ev).forEach(function(c){cl.push(c);});
+ return insPack(INS_HEAD[1],cl,INS_MAX[1]);}
 
-/* IN YOUR DAY, THE FIRST LAYER. What the person wrote, whole, and whose link it is. Then the day the card describes, in the
-   card's own words, offered as something they may know and never as a fact about them. No name, no term, no place and no
-   figure stands on it: those wait for the layer that carries them. */
-var INS_KNOW='You may know this one. ';
-/* a good thing run long: what there is a lot of, off the person's own figures, and the day it can make */
-function insLongClauses(c){
- var F=c&&INS_FEEL[c.nm]; if(!F)return [];
- return [insClause(insSeg('You have a lot of '+insNoun(c.opp)+' now where '+insNoun(c.nm)+' was.',['S.replace.'+c.nm,'CHILD.'+c.nm+'.opp'],'mine'),0),
-  insClause(insPlain('It can run past the point where it helps. ',F.long,['INS_FEEL.'+c.nm+'.long']),0)];}
-function insFetMost(){
- return CHILD.map(function(c,j){return {c:c,j:j,v:S.charge[c.nm]||0};}).filter(function(x){return x.v>0;})
-  .sort(function(a,b){return (b.v-a.v)||(a.j-b.j);}).map(function(x){return x.c;})[0]||null;}
-function insAskSeg(key,q){return insSeg(q+'?',['SABCARD.'+key+'.h'],'book',{q:q,plain:true});}
-/* cf is the feeling to fall back on where the habit has no card, so a person still sees a day and not a gap */
-function insDayClauses(key,ev,cf){
- var cl=[], sn=insScene(key), F=!sn&&cf?INS_FEEL[cf]:null;
- if(F)sn={day:F.day,ask:F.ask,src:'INS_FEEL.'+cf};
- /* their sentence and whose link it is always stand, and the card's day gives up its last sentences to make the room */
- var room=INS_MAX[2]-8, day=sn&&sn.day||'';
- insEvClauses(ev,0).forEach(function(c){cl.push(insClause(c.s,0)); room-=insWords(c.s.text);});
- if(cl.length)for(var n=9;n>0;n--){day=insLead(sn&&sn.day||'',n); if(insWords(day)<=room-5)break;}
- if(day&&insOk(day))cl.push(insClause(insPlain(INS_KNOW,day,[F?sn.src+'.day':'SABCARD.'+key+'.h']),0));
- else cl.push(insClause(insSeg('The record has no picture yet of how this looks in a day.',['gap:behaviour'],'gap'),0));
- /* the question closes the paragraph, so the caller puts it last */
- if(sn&&sn.ask&&insOk(sn.ask))cl.ask=insClause(F?insPlain('',sn.ask,[sn.src+'.ask']):insAskSeg(key,sn.ask),3);
- return cl;}
+/* WHAT A PATTERN CAN LOOK LIKE IN A DAY. The card's lived behaviour line,
+   its first two sentences, from the saboteur that carries it: a possibility
+   the record describes, said with may. Then the person's own words where the
+   reading links an entry here, or one line saying this is the model's
+   picture. The release offer follows, one short line with no figure; the
+   procedure and the step from the card are not behaviour and left this page. */
 function insP3Pattern(o,r,rel,safe,ev){
- if(safe)return insSafeP3(o);
+ if(safe)return insSafeP3();
  var cl=[];
  if(o.over||rel.why==='over')
-  {insLongClauses(insFets(o).filter(function(c){return (S.replace[c.nm]||0)>0;})[0]).forEach(function(c){cl.push(c);});
-   cl.push(insClause(insSeg('There is nothing to release here, because it is a good thing with too much of it.',['model:over'],'model'),0));}
+  cl.push(insClause(insSeg('This is the opposite pushed past where it helps, so a release has nothing to work on it.',['model:over'],'model'),0));
  else{
-  var hs=insHeavySab(o);
-  cl=insDayClauses(hs&&!hs.over?KB_KEY(insBase(hs)):'',ev,insUnderMost(o));
-  if(!ev||!ev.length)cl.push(insClause(insModelOnly(),1));}
- if(rel.ok)cl.push(insClause(insSeg('A release is available for it.',['NODES.'+rel.first.i+'.k'],'offer'),1));
+  var hs=insHeavySab(o), key=hs&&!hs.over?KB_KEY(insBase(hs)):'', card=key?SABCARD[key]:null;
+  var h=card&&card.h?insLead(card.h,2):''; if(h&&insWords(h)>30)h=insLead(card.h,1);
+  if(h&&insOk(h))cl.push(insClause(insBook(o.kind==='sab'?'It may look like this: ':'Through its heaviest part, '+insBase(hs)+', it may look like this: ',
+   h,['SABCARD.'+key+'.h'],''),0));
+  else cl.push(insClause(insSeg('The record has no picture yet of how this looks in a day.',['gap:behaviour'],'gap'),0));
+  if(ev&&ev.length)insEvAsk(ev).forEach(function(c){cl.push(c);});
+  else cl.push(insClause(insModelOnly(),1));}
+ if(rel.ok){
+  var f=rel.first;
+  cl.push(insClause(insSeg(o.kind==='sup'?'If you want, one run works its heaviest places first, starting at '+f.k+'.'
+   :'A release at '+f.k+' is available.',['NODES.'+f.i+'.k'],'offer',{place:true}),1));}
  else if(rel.why!=='over')
   cl.push(insClause(insSeg('Nothing under it holds charge yet, so a release has nothing to open.',['gap:release'],'gap'),2));
- cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.',['model:door'],'model'),1));
- if(cl.ask)cl.push(cl.ask);
- return insPack(insHeadFor({kind:o.kind},2),cl,INS_MAX[2]);}
+ cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.',['model:door'],'model'),0));
+ return insPack(INS_HEAD[2],cl,INS_MAX[2]);}
 
-function insSafeP3(sel){
- return {h:insHeadFor(sel,2),segs:[insSeg(CRISIS_SAY.q,['CRISIS_SAY.q'],'model')]};}
+function insSafeP3(){
+ return {h:INS_HEAD[2],segs:[insSeg(CRISIS_SAY.q,['CRISIS_SAY.q'],'model')]};}
 
 /* ---------- a child emotion ---------- */
 function insFetSabs(r,nm){
@@ -24140,14 +24069,12 @@ function insFetBook(c,room){
  for(var n=12;n>0;n--){var q=insLead(h.d,n); if(insWords(q)<=room)return {t:t,d:q};}
  return null;}
 function insP1Fet(c,r,ev){
- var cl=[], ax=c.opp+' and '+c.nm+' are two ends of the same feeling.';
- /* the day it makes first, then the pair, then the record's own entry (25 December: a person before a term) */
- var dy=insPlain('It can look like this. ',INS_FEEL[c.nm].day,['INS_FEEL.'+c.nm+'.day']); cl.push(insClause(dy,0));
- var bk=insFetBook(c,INS_MAX[0]-insWords(insHeadFor({kind:'fet'},0)+' '+dy.text+' '+ax+' The record says:'));
+ var cl=[], ax=c.opp+' and '+c.nm+' are the two ends of one axis.';
+ var bk=insFetBook(c,INS_MAX[0]-insWords(insHeadFor({kind:'fet'},0)+' '+ax+' The record says:'));
  var axis=insClause(insSeg(ax,['CHILD.'+c.nm+'.opp'],'model'),0);
  if(bk){cl.push(axis); /* silent always: every entry of the book's names a body place (a plexus, a nerve, the shoulder girdle), and a place is read, never said */
   cl.push(insClause(insBook('The record says: ',bk.d,['HARM.'+bk.t+'.d'],'.',true),0));}
- else{cl.push(insClause(insSeg(c.nm+' is one of the '+CHILD.length+' first feelings your habits run on.',['CHILD.'+c.nm+'.nm'],'model'),0)); cl.push(axis);}
+ else{cl.push(insClause(insSeg(c.nm+' is a child emotion, one of the feelings the patterns run on.',['CHILD.'+c.nm+'.nm'],'model'),0)); cl.push(axis);}
  insEvClauses(ev,1).forEach(function(x){cl.push(x);});
  return insPack(insHeadFor({kind:'fet'},0),cl,INS_MAX[0]);}
 /* WHAT LIVES AT A CHILD EMOTION'S ADDRESS: where the map points it, where it is held, and every pattern that
@@ -24170,15 +24097,18 @@ function insSabsAt(r,i){
  return insByW((r.sabs||[]).filter(function(s){return leaves(s).some(function(n){return n.i===i;});}));}
 function insP1Addr(n,r,ev){
  var cl=[];
- cl.push(insClause(insSeg('The name for this is '+n.k+'. '+(n.n?'It is one exact place in the body, ':'It is an anchor outside the body, ')+insNodeAt(n)+', in the '+insSeat(n.b)+' point'
+ cl.push(insClause(insSeg(n.k+' is an address, '+insNodeAt(n)+', in the '+insSeat(n.b)+' point'
   +(insHeld('weight',n.sq)?'.':'. It has nothing left after the opposite.'),
   ['NODES.'+n.i+'.k','NODES.'+n.i+'.n','NODES.'+n.i+'.b'],'mine',{place:true}),0));
- return insPack(insHeadFor({kind:'addr'},0),cl,INS_MAX[0]);}
+ if(n.a&&n.d&&insOk(n.a)&&insOk(n.d))
+  cl.push(insClause(insSeg('Held clear, it reads '+insLow1(n.a)+'. Distorted, it reads '+insLow1(n.d)+'.',['NODES.'+n.i+'.a','NODES.'+n.i+'.d'],'book'),1));
+ insEvClauses(ev,1).forEach(function(x){cl.push(x);});
+ return insPack(INS_HEAD[0],cl,INS_MAX[0]);}
 /* THE MECHANIC OF AN ADDRESS: what it belongs to, every registered path
    above it, the point it feeds, and its figures in the technical segment;
    the point's pass is seatRows' own (engine/compute.js), the figure the
    Analytics point card prints off flSeats' same arithmetic. */
-function insP4Addr(n,r,g,sc,ev){
+function insP4Addr(n,r,g,sc){
  var cl=[], tech=[{nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'}];
  if(n.cf){
   var same=W.filter(function(x){return x.cf===n.cf;}).length;
@@ -24194,34 +24124,34 @@ function insP4Addr(n,r,g,sc,ev){
   insChainTech(up,r).forEach(function(x){tech.push(x);});}
  if(sabs.length)cl.push(insClause(insSeg('Charge held here is counted in each pattern that runs on it.',['model:weigh'],'model'),1));
  cl.push(insClause(insSeg('It feeds the '+insSeat(n.b)+' point.',['NODES.'+n.i+'.b'],'model',{place:true}),2));
- cl.push(insClause(insSeg('Each step is a link the reading made, not a cause.',['model:trace'],'model'),0));
+ cl.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),0));
  var ts=insTech(tech); if(ts)cl.push(insClause(ts,0));
- insEvHow(ev,true).forEach(function(x){cl.push(x);});
  insStoriesSeg(g,[n.i],' here.').forEach(function(x){cl.push(x);});
  var row=insSeatRow(r,n.b);
  if(row)cl.push(insClause(insSeg('The '+insSeat(n.b)+' point passes '+fmtPct('pass',row.pass)+' of what reaches it.',
   ['NODES.'+n.i+'.b','r.seats'],'mine',{fig:[insFig('pass',row.pass)],tech:true}),0));
- return insPack(insHeadFor({kind:'addr'},3),cl,INS_MAX[3]);}
+ return insPack(INS_HEAD[3],cl,INS_MAX[3]);}
 function insP2Addr(n,r,g,ev){
  var cl=[];
- if(n.cf)cl.push(insClause(insSeg('The feeling under it is '+insNoun(n.cf)+'.',['NODES.'+n.i+'.cf'],'mine'),0));
- else cl.push(insClause(insSeg('No feeling is mapped to it yet, so nothing is held or installed here.',['gap:fetter'],'gap'),0));
- if(n.a&&n.d&&insOk(n.a)&&insOk(n.d))
-  cl.push(insClause(insSeg('When it is clear, it works as '+insLow1(n.a)+'. When it is held tight, it turns into '+insLow1(n.d)+'.',['NODES.'+n.i+'.a','NODES.'+n.i+'.d'],'book'),0));
- return insPack(insHeadFor({kind:'addr'},1),cl,INS_MAX[1]);}
+ if(n.cf){
+  cl.push(insClause(insSeg('It carries '+n.cf+'.',['NODES.'+n.i+'.cf'],'mine'),0));
+  var sabs=insSabsAt(r,n.i);
+  if(sabs.length)cl.push(insClause(insSeg(insAnd(sabs.slice(0,2).map(function(s){return insBase(s);}))+(sabs.length>2?' and others run':(sabs.length===1?' runs':' run'))
+   +' on it, so what is held here is part of '+(sabs.length===1?'that pattern.':'those patterns.'),sabs.slice(0,2).map(function(s){return 'r.sabs:'+s.nm;}),'mine'),1));}
+ else cl.push(insClause(insSeg('No child emotion is mapped to it yet, so nothing is held or installed here.',['gap:fetter'],'gap'),0));
+ insEvHow(ev,true).forEach(function(x){cl.push(x);});
+ return insPack(INS_HEAD[1],cl,INS_MAX[1]);}
 function insP3Addr(n,r,rel,safe,ev){
- if(safe)return insSafeP3({kind:'addr'});
- var cl=[], hs=insSabsAt(r,n.i).filter(function(x){return !x.over&&insScene(KB_KEY(insBase(x)));})[0];
- /* the day of the heaviest habit that runs on this place, or of the feeling under it where none does */
- if(hs||n.cf)cl=insDayClauses(hs?KB_KEY(insBase(hs)):'',ev,n.cf);
- else if(n.d&&insOk(n.d))cl.push(insClause(insSeg('In a day it can show up as '+insLow1(n.d)+'.',['NODES.'+n.i+'.d'],'book'),0));
- if((!ev||!ev.length)&&(hs||n.d))cl.push(insClause(insModelOnly(),1));
- if(rel.ok)cl.push(insClause(insSeg('A release is available for it.',['NODES.'+rel.first.i+'.k'],'offer'),1));
- else if(!n.cf)cl.push(insClause(insSeg('No feeling is mapped here yet, so a release cannot run here.',['gap:fetter'],'gap'),0));
- else cl.push(insClause(insSeg('It holds too little to open a release.',['gap:release'],'gap'),0));
- cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.',['model:door'],'model'),1));
- if(cl.ask)cl.push(cl.ask);
- return insPack(insHeadFor({kind:'addr'},2),cl,INS_MAX[2]);}
+ if(safe)return insSafeP3();
+ var cl=[];
+ if(n.d&&insOk(n.d))cl.push(insClause(insSeg('When it is held, it can show up as '+insLow1(n.d)+'.',['NODES.'+n.i+'.d'],'book'),0));
+ if(ev&&ev.length)insEvAsk(ev).forEach(function(x){cl.push(x);});
+ else if(n.d)cl.push(insClause(insModelOnly(),1));
+ if(rel.ok)cl.push(insClause(insSeg('A release here is available.',['NODES.'+rel.first.i+'.k'],'offer'),1));
+ else if(!n.cf)cl.push(insClause(insSeg('No child emotion is mapped to this address yet, so a release cannot run here.',['gap:fetter'],'gap'),0));
+ else cl.push(insClause(insSeg('This address holds too little to open a release.',['gap:release'],'gap'),0));
+ cl.push(insClause(insSeg('Leaving it costs nothing. It is here next time.',['model:door'],'model'),0));
+ return insPack(INS_HEAD[2],cl,INS_MAX[2]);}
 /* ---------- a blueprint domain ---------- */
 function insParasDom(d,o,g){
  /* four domains are a different key in DOMDEF, the book's own name for them */
@@ -24577,7 +24507,7 @@ function insParasAtom(sel,r,o){
   insClause(insSeg('It feeds the weight at '+n.k+(n.cf?' and the charge on '+n.cf:'')+'.',['NODES.'+n.i+'.k'],'model',{place:true}),0)];
  if(sabs.length)cl4.push(insClause(insSeg('Running on that address: '+insAnd(sabs.map(function(s){return insBase(s);}))+'.',
   sabs.map(function(s){return 'r.sabs:'+s.nm+'.w';}),'mine'),1));
- cl4.push(insClause(insSeg('Each step is a link the reading made, not a cause.',['model:trace'],'model'),3));
+ cl4.push(insClause(insSeg('Each step is a registration the reading made, not a cause.',['model:trace'],'model'),3));
  var tat=insTech([{nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'}].concat(n.cf?[{nm:n.cf,kind:'charge',v:S.charge[n.cf]||0,src:'S.charge.'+n.cf}]:[])
   .concat(sabs.map(function(s){return {nm:insBase(s),kind:'chain',v:s.w,src:'r.sabs:'+s.nm+'.w'};})));
  if(tat)cl4.push(insClause(tat,0));
@@ -24682,7 +24612,7 @@ function insPolesFet(c,rel,safe){
  return cl;}
 function insInvFet(c,rel,safe){
  var cl=[insInvFetSeg(c,true)];
- if(safe)cl.push(insClause(insSeg(c.nm+' and '+insLow1(c.opp)+' are two ends of the same feeling.',['CHILD.'+c.nm+'.opp'],'model'),1));
+ if(safe)cl.push(insClause(insSeg(c.nm+' and '+insLow1(c.opp)+' are the two ends of one axis.',['CHILD.'+c.nm+'.opp'],'model'),1));
  insInvRoom('Where '+c.nm+' is held, a release may make room for '+insLow1(c.opp)+'.',rel,safe).forEach(function(x){cl.push(x);});
  return cl;}
 function insInvAddr(n,rel,safe){
@@ -24703,12 +24633,12 @@ function insInvPattern(o,r,rel,safe){
  else{
   var hs=insHeavySab(o), sb=hs&&!hs.over?hs:null, sk=sb?KB_KEY(insBase(sb)):'';
   card=sk?SABCARD[sk]:null;
-  var lead=o.kind==='sab'?'':'Its loudest part, '+(sb?insBase(sb):'')+', ';
+  var lead=o.kind==='sab'?'':'Its heaviest part, '+(sb?insBase(sb):'')+', ';
   if(card&&card.op&&insOk(card.op)){
    words=String(card.op).split(/,\s*/).map(insLow1);
    cl.push(insClause(insSeg((lead?lead+'opens toward ':'It opens toward ')+insAnd(words)+'.',['SABCARD.'+sk+'.op'],'book'),0));}
   if(card&&card.a&&insOk(card.a)&&!INS_INV_BAN.test(card.a))
-   cl.unshift(insClause(insPlain('',card.a,['SABCARD.'+sk+'.a']),0));}
+   cl.push(insClause(insBook('The record says: ',card.a,['SABCARD.'+sk+'.a'],''),1));}
  /* the opposites of the child emotions it runs on, the heaviest held first */
  insFets(o).slice(0,2).forEach(function(c,i){cl.push(insInvFetSeg(c,!cl.length&&i===0));});
  if(!cl.length)return insInvGap('No opposite is on file for this pattern yet.');
@@ -24776,13 +24706,13 @@ function insParas4(sel,r,g,o,k){
  var safe=!!o.safe, rel=insightRelease(sel,r,o), ps, ev=k.ev, sc=k.sc;
  if(INS_LIST[sel.kind]){
   var p=insFind(r,sel.kind,sel.nm); if(!p)return null;
-  return [insP1Pattern(p,r,ev),insP2Pattern(p,r,g,sc,ev),insP3Pattern(p,r,rel,safe,ev),insP4Pattern(p,r,g,sc,ev)];}
+  return [insP1Pattern(p,r,ev),insP2Pattern(p,r,g,sc,ev),insP3Pattern(p,r,rel,safe,ev),insP4Pattern(p,r,g,sc)];}
  if(sel.kind==='fet'){
   var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0]; if(!c)return null;
-  return [insP1Fet(c,r,ev),insP2Fet(c,r,g,ev),insSafeP3(sel),null];}
+  return [insP1Fet(c,r,ev),insP2Fet(c,r,g,ev),insSafeP3(),null];}
  if(sel.kind==='addr'){
   var n=BY[sel.i]; if(!n)return null;
-  return [insP1Addr(n,r,ev),insP2Addr(n,r,g,ev),insP3Addr(n,r,rel,safe,ev),insP4Addr(n,r,g,sc,ev)];}
+  return [insP1Addr(n,r,ev),insP2Addr(n,r,g,ev),insP3Addr(n,r,rel,safe,ev),insP4Addr(n,r,g,sc)];}
  if(sel.kind==='dom'){
   var d=DOMAINS.filter(function(x){return x.nm===sel.nm;})[0]; if(!d)return null;
   ps=insParasDom(d,o,g);}
@@ -24791,7 +24721,7 @@ function insParas4(sel,r,g,o,k){
   ps=K[sel.kind]?K[sel.kind](sel,r,o)
    :sel.kind==='core'?insParasCore(r):sel.kind==='path'?insParasPath(r):sel.kind==='bal'?insParasBal(r)
    :sel.kind==='pole'?insParasPole(sel,r):insParasOther(sel,o);}
- if(safe)ps[2]=insSafeP3(sel);
+ if(safe)ps[2]=insSafeP3();
  return ps;}
 /* THE ONE ENTRY. sel is {kind, nm} or {kind:'addr', i}. Returns
    {ok, id, pages, rel, safe}, or {ok:false, why} when nothing can be read:
@@ -24834,7 +24764,7 @@ function insightRead(sel,r,g,o){
   if(ai>=0)fig=fmtPct('archetype',archExpr(ai));}
  var title=insTitle(sel,r);
  var c0=sel.kind==='fet'?CHILD.filter(function(x){return x.nm===sel.nm;})[0]:null;
- var order=insLayered(sel)?INS_LAYER.slice():o.safe?[2,0,1,3,4]:[0,1,2,3,4];
+ var order=o.safe?[2,0,1,3,4]:[0,1,2,3,4];
  if(sel.kind==='fet')order=o.safe?[2,0,1,4]:[0,1,4];
  var pages=order.map(function(j,i){
   return {key:insSelKey(sel)+'#'+INS_REG[j],sel:sel,title:title,reg:INS_REG[j],name:insRegNameFor(sel,j),paras:[paras[j]],
@@ -24850,33 +24780,6 @@ function insightRead(sel,r,g,o){
  var mode=quoted?'personal-and-energetic':(insOwnIds(sel,r).length?'energetic-only':'canon-only');
  return {ok:true,safe:!!o.safe,id:{key:insSelKey(sel),title:title,kindWord:kindWord,fig:fig,
   over:!!(obj&&obj.over),pair:c0?[c0.opp,c0.nm]:null},pages:pages,rel:insightRelease(sel,r,o),scope:k.sc,mode:mode};}
-/* THE WHOLE PERSON, FOR THE AVATAR PAGE'S FIRST TWO LAYERS, 25 December. The page opened on "Born under a Pisces sun with
-   Aquarius rising. What is running now is Weaver through Explorer", and his answer was "you basically just said 2 sentences
-   that I have no fucking clues what you're talking about". It opens on this now: what the person wrote, the day of their
-   loudest habit, what it gives and costs, and a question. No name stands here. sel is the pattern the words are about, for
-   the layer that names it. Three ways in, the first that has something: a habit with a card, a feeling held, a good thing
-   run long. {ok:false} when there is none of them, and nothing is made up. Pure, and never spoken where it quotes. */
-function insightWhole(r,o){
- if(!r||r.unread)return {ok:false,why:'unread'};
- if(o&&o.safe)return {ok:false,why:'safe'};
- var hs=insByW((r.sabs||[]).filter(function(x){return !x.over&&insScene(KB_KEY(insBase(x)));}))[0]||null;
- var segs=function(a){return a.filter(Boolean).map(function(c){return c.s||c;});};
- if(hs){
-  var key=KB_KEY(insBase(hs)), sn=insScene(key), src=['SABCARD.'+key+'.h'], sel={kind:'sab',nm:hs.nm};
-  return {ok:true,from:'habit',sel:sel,name:insBase(hs),
-   you:segs(insDayClauses(key,insEvFor(o||{},r,insOwnIds(sel,r)))),
-   works:segs([sn.gives&&insPlain('',sn.gives,src),sn.costs&&insPlain('',sn.costs,src),insUnder(hs)]),
-   ask:segs([sn.ask&&insAskSeg(key,sn.ask)]), side:segs([SABCARD[key].a&&insPlain('',SABCARD[key].a,['SABCARD.'+key+'.a'])])};}
- var h=insFetMost(), L=CHILD.filter(function(c){return (S.replace[c.nm]||0)>0;})
-  .sort(function(a,b){return (S.replace[b.nm]||0)-(S.replace[a.nm]||0);})[0]||null;
- if(!h&&!L)return {ok:false,why:'nothing'};
- var long=!!L&&(!h||(S.replace[L.nm]||0)>(S.charge[h.nm]||0)), c=long?L:h, F=INS_FEEL[c.nm], at='INS_FEEL.'+c.nm+'.', fs={kind:'fet',nm:c.nm};
- return {ok:true,from:long?'long':'feeling',sel:fs,name:long?c.opp:c.nm,
-  you:segs((h?insEvClauses(insEvFor(o||{},r,insOwnIds(fs,r)),0):[]).concat(long?insLongClauses(L):[insPlain(INS_KNOW,F.day,[at+'day'])])),
-  works:segs(long&&h?[insSeg('There is still some '+insNoun(h.nm)+' as well.',['S.charge.'+h.nm],'mine'),insPlain('It can look like this. ',INS_FEEL[h.nm].day,['INS_FEEL.'+h.nm+'.day']),insPlain('',INS_FEEL[h.nm].costs,['INS_FEEL.'+h.nm+'.costs'])]
-   :[insPlain('',F.costs,[at+'costs'])]),
-  ask:segs([insPlain('',INS_FEEL[(h||c).nm].ask,['INS_FEEL.'+(h||c).nm+'.ask'])]),
-  side:segs([insSeg('The other end of '+insNoun(c.nm)+' is '+insNoun(c.opp)+'.',['CHILD.'+c.nm+'.opp'],'mine'),insPlain('It can look like this. ',F.side,[at+'side'])])};}
 /* the words of one paragraph or page, plain, for the voice and for the tests.
    speakOnly keeps the segments the voice may say. */
 function insightText(paras,speakOnly){
@@ -48893,7 +48796,7 @@ if(typeof module!=='undefined'&&module.exports){
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,
                  srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
-  /* insight */  insightRead:insightRead, insightWhole:insightWhole, insScene:insScene, INS_FEEL:INS_FEEL, INS_LAYER:INS_LAYER, INS_LAYER_NAME:INS_LAYER_NAME, insLayered:insLayered, insightRelease:insightRelease, insightResolve:insightResolve,
+  /* insight */  insightRead:insightRead, insightRelease:insightRelease, insightResolve:insightResolve,
                  insKids:insKids, insMarkKey:insMarkKey, insMarkSel:insMarkSel, insMarkLive:insMarkLive, insightReleaseSet:insightReleaseSet,
                  insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_FET_NAME:INS_FET_NAME, insHeadFor:insHeadFor, insRegNameFor:insRegNameFor, INS_INV_BAN:INS_INV_BAN,
                  INS_WORD:INS_WORD, INS_CAP:INS_CAP, patFam:patFam, patSeat:patSeat, leaves:leaves,
@@ -55242,7 +55145,7 @@ function lucHeard(t,loose){
 /* THE PHRASE HE CORRECTED IS THROWN AWAY: a thread that carries it goes from the
    ledger (engine/threads.js), so it is never picked up or offered again */
 function lucForget(pid,test,own){
- return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);});});}
+ return thrTouch(pid,{own:own},function(s){s.rows=(s.rows||[]).filter(function(r){return !test(r.p);}); if(s.took)s.took=s.took.filter(function(x){return !test(x.p);});});}
 /* which of his earlier turns a correction takes back: the one that holds the
    words he now says he did not say, or the last one when he says CQ has it wrong */
 function lucTaken(text,prev,turns){
@@ -55779,6 +55682,24 @@ function hubSetAskAv(t,raw){
  return m&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:m[1]}:null;}
 cqPlug({id:'avatar',asks:[{name:'avset',kind:'job',words:hubSetAskAv,net:'set-up-avatar',offer:'Want to set up the avatar?'}]});
 cqPlug({id:'ritual',asks:[{name:'ritset',kind:'job',words:[HUBS_RIT],net:'set-up-ritual',offer:'Want to set up a ritual?'}]});
+/* FOUR PLAIN ASKS THAT REACHED NOBODY, 25 December (tests/fixtures/cqasks.json).
+   Each was a miss: "add breathing to my ritual", "mark my ritual done", "run a
+   full release" and "stop bringing up my girlfriend" went to a model that can do
+   none of them. Whole sentences only, as everywhere here. "I did my ritual" is
+   today and nothing older, so "I did my ritual yesterday" stays talk. None has a
+   net: a day marked or a thread dropped takes the person's own words. */
+var HUBS_ADD=/^(?:add|put) (.+?) (?:to|in|into|on) my (?:daily |morning |evening )?(?:ritual|routine|practice)$/;
+var HUBS_DID=[/^(?:mark|log|tick off|tick|check off|check) (?:my |the |today's |my daily )(?:ritual|practice)(?: as)?(?: done| complete| completed| finished)?(?: for today| today| now)?$/,
+ /^(?:i|i have|i've) (?:just )?(?:did|done|finished|completed) my (?:daily |morning |evening )?(?:ritual|practice)(?: today| now| already| this morning| for today)?$/];
+var HUBS_FULL=/^(?:run|do|start|begin|open|give me|make)(?: me)? (?:a|the|my) (?:full|whole|complete|long)(?: length)? release(?: now| today)?$/;
+var HUBS_QUIET=/^(?:(?:stop|quit) (?:bringing up|asking(?: me)? about|talking about|mentioning)|(?:do not|don't|never) (?:bring up|ask(?: me)? about|mention)) (?:my |the )?([a-z' ]+?)(?: (?:again|anymore|any more|now|to me))*$/;
+/* the thing itself, one to three words, and never "that", which a no answers already (thrAnswer) */
+function hubSetAskQuiet(t){
+ var m=HUBS_QUIET.exec(t); if(!m)return null;
+ return m[1].split(' ').length>3||/\b(?:that|this|it|he|she|they|him|her|them|i|we|you|because|and|but|so|when|if)\b/.test(m[1])?null:{arg:m[1]};}
+cqPlug({id:'ritual',asks:[{name:'ritadd',kind:'job',words:function(t){var m=HUBS_ADD.exec(t); return m&&{arg:m[1]};}},{name:'ritdid',kind:'job',words:HUBS_DID}]});
+cqPlug({id:'release',asks:[{name:'fullrel',kind:'job',words:[HUBS_FULL]}]});
+cqPlug({id:'cq',asks:[{name:'quiet',kind:'read',words:hubSetAskQuiet}]});
 /* stopping, read whole, so "stop being angry" is still an answer */
 var HUBS_STOP=/^(?:no thanks|not now|stop|later|maybe later|not today|another time|cancel|never mind|nevermind|not yet|wait|leave it|enough|quit|skip|pass|i (?:don't|do not|dont) know|not sure|i'm not sure|i am not sure|no idea)(?: (?:for now|please|thanks|it|this|yet|for today))*$/;
 var HUBS_AGAIN=/^(?:what|what do you mean|what was that|say that again|say it again|repeat|repeat that|pardon|sorry|what did you (?:just )?(?:say|ask)|yes|yeah|yep|sure|ok|okay)$/;
@@ -55930,6 +55851,8 @@ var THR_GAP_MS=6*36e5;
    list, and s the time stamp of the journal entry it was told in, which is that
    entry's identity. A release names the same stamp on its receipt, so whether a
    thread has been released is read off the receipts and never kept here.
+   took is [{p,d}]: a thing they said they would do, with its day, and only after
+   their yes to being asked how it went (thrTook).
    Anything that is not that shape reads as empty rather than trusted. A list
    from before 24 December has no `at` and one `no` for the whole profile, and
    thrState reads both: nothing is rewritten until the next write. */
@@ -56135,7 +56058,7 @@ function thrTouch(pid,o,f){
  var all=thrReadAll(), s=thrState(all,pid); f(s); all.by[pid]=s; return thrWriteAll(all);}
 /* the day is spent. Every answer spends it too: a person who talks over the
    offer to say no has had it, whether or not the voice finished. */
-function thrSpend(s,n,off){s.offered=thrDay(n,off); s.at=n;}
+function thrSpend(s,n,off){s.offered=thrDay(n,off); s.at=n; if(s.took)s.took=thrTooks(s,n);}
 function thrOffered(pid,now,own,off){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){thrSpend(s,n,off);});}
 /* NOT NOW, for one row. thrRest is the rest alone, for a caller that is not
    answering an offer; thrDecline is a no to the offer. With no row named it is
@@ -56188,6 +56111,25 @@ function thrBack(pid,rc,now,o){
  var n=thrMs(now), s=thrState(thrReadAll(),pid);
  return n-Date.parse(rc.t)<=THR_DAYS*864e5&&s.back!==rc.id&&!thrSpent(s,n,o.off)&&!(s.backNo&&n-s.backNo<THR_NO_DAYS*864e5);}
 function thrBacked(pid,id,now,own,off,no){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.back=id; if(no)s.backNo=n; thrSpend(s,n,off);});}
+/* ASK ME HOW IT WENT, 25 December (CQ-GUIDE-SPEC, step 7; engine/cqguide.js hears
+   it). Nothing is kept without a yes, and the caller writes only on one. It is
+   asked once, at the first open on or after its day, inside a week, and then it
+   is gone: asked, taken back or too late, the words leave the browser. It is the
+   day's one offer. thrTooks is what is still in its week. */
+var THR_TOOK_DAYS=7, THR_TOOK_MAX=6;
+function thrTooks(s,n){return (Array.isArray(s.took)?s.took:[]).filter(function(x){return x&&typeof x.p==='string'&&x.p&&isFinite(Date.parse(x.d))&&n-Date.parse(x.d)<(THR_TOOK_DAYS+2)*864e5;});}
+function thrTookNot(s,p,n){p=String(p||'').toLowerCase(); return thrTooks(s,n).filter(function(x){return x.p.toLowerCase()!==p;});}
+function thrTook(pid,it,now,own){
+ var n=thrMs(now), p=thrClean(it&&it.p), d=String(it&&it.d||'');
+ if(!p||!/^\d{4}-\d\d-\d\d$/.test(d)||!isFinite(Date.parse(d)))return {ok:false,err:'Nothing'};
+ return thrTouch(pid,{own:own},function(s){s.took=[{p:p,d:d}].concat(thrTookNot(s,p,n)).slice(0,THR_TOOK_MAX);});}
+/* the one to ask about now, the oldest first, or null. Asking is free, as an offer is */
+function thrDue(pid,now,ctx){
+ ctx=ctx||{}; if(!pid||ctx.said)return null;
+ var n=thrMs(now), s=thrState(thrReadAll(),pid), t=thrDay(n,ctx.off); if(thrSpent(s,n,ctx.off))return null;
+ return thrTooks(s,n).filter(function(x){return x.d<=t&&Date.parse(t)-Date.parse(x.d)<=THR_TOOK_DAYS*864e5;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;})[0]||null;}
+function thrUntook(pid,p,now,own){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.took=thrTookNot(s,p,n);});}
+function thrAsked(pid,p,now,own,off){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.took=thrTookNot(s,p,n); thrSpend(s,n,off);});}
 /* A YES, A NO AND A DROP IT TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
 var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
@@ -56219,7 +56161,7 @@ function thrWhere(pid,now,now2){
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
+ Object.assign(module.exports,{thrTook:thrTook,thrDue:thrDue,thrUntook:thrUntook,thrAsked:thrAsked,THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
@@ -56506,6 +56448,9 @@ if(typeof module!=='undefined'&&module.exports){
      cqgHold   why a written reply to that turn may not be said, or null
      cqgLine   the lines that may stand in for one that was held, best first.
                  Empty where lucLine (engine/srclucid.js) already has a better one
+     cqgTake   a thing they said they will do on a day, and the one question that
+                 asks if they want to be asked about it, or null. It keeps nothing:
+                 the yes does (thrTook, engine/threads.js)
 
    ONE KEY A TURN, the higher first: a stop, a complaint, a correction or a
    request to go deeper takes the turn with no guide line at all. Then first,
@@ -56605,6 +56550,8 @@ function cqgRead(text,ctx){
    used himself is his, so it is let through. */
 var CQG_NEVER=[
  ['counts the days',/\byou(?:'ve| have)? (?:missed|skipped) (?:\w+ ){0,3}(?:days?|weeks?|times)\b|\bmissed days\b|\bbroke(?:n)? your (?:streak|run)\b/],
+ /* what is new to do is shown by its own card (ui/revealcards.js), never said */
+ ['announces a ritual',/\b(?:rituals?|releases?|avatars?|options?|quests?)\b[^.?!]{0,24}\b(?:is|are) (?:now )?(?:ready|open|unlocked|available)\b|\bnew (?:ritual|release|avatar|option|quest)\b[^.?!]{0,24}\b(?:opened|ready|unlocked|available|waiting|for you)\b|\b(?:opened|unlocked) (?:up )?an? (?:new )?(?:ritual|release|avatar|option|quest)\b/],
  ['names a level',/\blevel (?:one|two|three|1|2|3)\b|\b(?:lower|smaller|easier|higher) level\b|\btoo (?:big|hard) for you\b/],
  ['counts it against them',/\byou still haven't\b|\bwhat(?:'s| is| was) (?:the|your) excuse\b|\bhold you to (?:it|that)\b|\bno excuses\b/],
  ['guesses at somebody else',/\b(?:maybe|perhaps|probably|i bet|i think|i guess) (?:he|she|they)(?:'s|'re)? (?:was|were|is|are|just|had|felt|wanted|needed|didn't|got|couldn't)?\b|\b(?:he|she|they) (?:was |were |is |are )?(?:probably|must have)\b/],
@@ -56633,6 +56580,8 @@ function cqgHold(line,text,ctx){
  if(cqgYard(line))return no('yardstick','measures him against a name');
  /* a comparison waits three turns after a hard feeling, a loss or a verdict */
  if([t].concat(turns.slice(0,3)).some(function(x){return !!lucNamed(x)||cqgLoss(x)||!!cqgVerdict(x)||CQG_FIRST.test(lucNorm(x));})&&cqgLikes(line,said))return no('comparison','a comparison on a hurt');
+ /* a guide turn has one job, so it has one question */
+ if(g.k&&(l.match(/\?/g)||[]).length>1)return no('many','asks more than one thing');
  if(g.k==='first'){
   if(cqgLoss(t)&&!/\bsorry\b/.test(l)&&/^\W*(?:well|wow|oof|ha|haha|oh wow|that(?:'s| is| was)|what an?|talk about)\b/.test(l))return no('loss','a remark on a loss');
   if(/\bwhy\b/.test(l)||/^\W*(?:well|wow|whoa|really|seriously|no way|oh my god)\b/.test(l))return no('first','asks why, or shows surprise, on a first telling');}
@@ -56674,7 +56623,30 @@ function cqgLine(text,ctx,why){
  if(id==='counts it against them'&&/\bnot yet\b/.test(n))return ['Okay. Not yet is fine.'];
  if(CQG_GLAD.test(n)&&id==='reads them')return [/\blaugh/.test(n)?'Who was laughing the hardest?':'What was the best part?'];
  return [];}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
+/* ---- a thing they said they will do ---- "I'll talk to her Friday." A plain
+   promise with a plain day, and it has to be the last thing they said. A maybe,
+   an if, a next or a by, a feeling or a loss beside it, somebody else's promise:
+   none of those is one, and a miss costs nothing. */
+var CQG_DAYS=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'], CQG_TAKE_ASK='Do you want me to ask how it went?';
+var CQG_ILL='(?:(?:and|but|so|okay|ok|well|then|yeah|yes) )*(?:i\'ll|i will|i\'m going to|i am going to|i\'m gonna|i am gonna) (?:just |finally |go and )?', CQG_WHEN='(tomorrow|'+CQG_DAYS.join('|')+')(?: (?:morning|afternoon|evening|night))?';
+var CQG_TAKE1=new RegExp('^'+CQG_ILL+'((?:[a-z][a-z\']* ){1,10}?)(?:on |this )?'+CQG_WHEN+'$'), CQG_TAKE2=new RegExp('^(?:(?:and|but|so|okay|ok|well|then|yeah|yes) )*(?:on |this )?'+CQG_WHEN+' '+CQG_ILL+'((?:[a-z][a-z\']* ?){1,10})$');
+var CQG_NOTAKE=/\b(?:never|not|no|might|maybe|perhaps|probably|if|unless|would|be|have|get|feel|know|think|hope|miss|lose|die|dead|kill|hurt|hit|regret|hate|funeral|grave|bury|every|next|last|by|until|before|after|on|this)\b/;
+function cqgTake(text,ctx,now,off){
+ ctx=ctx||{}; var t=String(text||''), rd=lucRead(t,ctx.prev), cs=cqgClauses(t), c=cs[cs.length-1]||'', a, b, p, w;
+ if(ctx.quiet||/\?/.test(t)||rd.act||rd.deep||rd.hush||rd.feel.length||srcSafe(t)||lucNamed(t)||cqgVerdict(t)||cqgLoss(t)||/\b(?:never|maybe|perhaps|probably|might|if|unless)\b/.test(lucNorm(t))||cqgRead(t,ctx).k)return null;
+ a=CQG_TAKE1.exec(c); b=a?null:CQG_TAKE2.exec(c); if(!a&&!b)return null;
+ p=(a?a[1]:b[2]).trim(); w=a?a[2]:b[1];
+ if(CQG_NOTAKE.test(p)||p.length>THR_PHRASE)return null;
+ /* their own date: today's name said today is a week off, so it is never asked too soon */
+ var n=thrMs(now), td=new Date(n+(off||0)*6e4).getUTCDay(), k=w==='tomorrow'?1:((CQG_DAYS.indexOf(w)-td+7)%7||7);
+ return {p:p,d:thrDay(n+k*864e5,off),day:lucCap(w),line:lucCap(w)+'. '+CQG_TAKE_ASK};}
+/* a yes to that question, and nothing that goes on into something else */
+function cqgYes(t){
+ var x=lucNorm(t).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+ return thrAnswer(t)==='yes'||/^(?:yes|yeah|yep|yup|sure|ok|okay)(?: (?:please|do|do it|do that|ask me|ask me that|i do|i'd like that|i would like that|that'd be (?:good|great|nice)|that would be (?:good|great|nice)))+$|^(?:please do|do that|ask me|i do|i'd like that)$/.test(x);}
+/* and a yes taken back, in the turns behind it */
+function cqgUnask(t){return thrAnswer(t)==='drop'||/\b(?:don't|do not) ask me (?:about (?:it|that)|how it went|that)\b/.test(lucNorm(t));}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqgTake:cqgTake,cqgYes:cqgYes,cqgUnask:cqgUnask,cqgRead:cqgRead,cqgHold:cqgHold,cqgLine:cqgLine,CQG_KEYS:CQG_KEYS,CQG_WANT:CQG_WANT,CQG_LIGHT:CQG_LIGHT});
 /* ============================================================
    THE MIRROR: ONE PICTURE OF THE PERSON, AS ROWS, 24 December.
 

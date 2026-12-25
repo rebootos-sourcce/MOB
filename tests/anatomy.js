@@ -547,6 +547,19 @@ say('Crown: '+JSON.stringify((D.FLOWSEAT.find(s=>s.k==='crown')||{}).nv)+' at '+
  +'; Throat: '+JSON.stringify((D.FLOWSEAT.find(s=>s.k==='throat')||{}).vt)+' at '+JSON.stringify((D.FLOWSEAT.find(s=>s.k==='throat')||{}).seat));
 ok(O.seat.length===0,'seat text: '+O.seat.join('; '));
 
+g('8c · the three places moved off their chart marks, 25 December');
+const vRow=id=>D.ANAT.find(r=>Array.isArray(r.ids)&&r.ids.indexOf(id)>=0);
+const moved=(d,id)=>{const r=d.ANAT.find(t=>Array.isArray(t.ids)&&t.ids.indexOf(id)>=0), k=d.ANAT.find(t=>Array.isArray(t.ids)&&t.ids.indexOf(38)>=0);
+ if(!r||!r.v||r.v.length!==2)return false; const lv=r.v[0][0], off=Math.abs(r.v[0][1]);
+ if(id===64)return lv>=1&&lv<=4&&off>=1;                 /* the cervical plexus, C1 to C4, beside the column */
+ if(id===59)return lv>=12&&lv<=16&&off>=1.5;             /* the ganglia the greater splanchnic leaves, T5 to T9 */
+ return lv>=20&&lv<=21&&off<=1.5&&!!(k&&k.f)&&off<Math.abs(k.f[0][0]-50);};  /* at the aorta, not out at the kidney */
+[[64,'at C1 to C4'],[59,'at T5 to T9, beside the column'],[39,'at L1 to L2 by the aorta, not at the kidney']].forEach(t=>{
+ say(t[0]+' '+JSON.stringify((vRow(t[0])||{}).v||(vRow(t[0])||{}).f));
+ ok(moved(D,t[0]),'address '+t[0]+' stands '+t[1]);
+ const bad=JSON.parse(JSON.stringify(D)); bad.ANAT.find(r=>r.ids&&r.ids.indexOf(t[0])>=0).v=[[11.5,-4],[11.5,4]];
+ ok(!moved(bad,t[0]),'known bad: '+t[0]+' pushed out to the old kind of place is named');});
+
 g('9 · held open, named: the two spine rulers disagree');
 say('same vertebra, two heights, figure units (a unit is '+D.CMUNIT.toFixed(2)+' cm). BMSPINE is what the pain lines enter the spine by, ANATSPINE what places addresses:');
 I.rulerGaps.forEach(r=>say('  '+r.lv.padEnd(3)+' BMSPINE '+String(r.bm).padStart(5)+'   ANATSPINE '+String(r.anat).padStart(6)+'   apart '+r.gap));
