@@ -25,15 +25,16 @@
       {"n": "Speed and hardening", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
       {"n": "Flows, gaps and a full QA walk", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
       {"n": "The whole, polish and what to cut", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
-      {"n": "Missed opportunities", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
-      {"n": "The felt experience, and CQ", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
+      {"n": "Missed opportunities", "s": "done", "p": "Reviewed. The findings are in the build order"},
+      {"n": "The felt experience, and CQ", "s": "done", "p": "Reviewed. The findings are in the build order"},
       {"n": "Motion", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
-      {"n": "Sound", "s": "doing", "p": "Being reviewed now. Findings go into the build order"},
+      {"n": "Sound", "s": "done", "p": "Reviewed. The findings are in the build order"},
       {"n": "CQ checks its own conduct against the 21 laws", "s": "doing", "p": "On every line it says, and on every publish"},
-      {"n": "CQ waits through your pause", "s": "doing", "p": "So it does not talk over a person"},
-      {"n": "One build order for the whole team", "s": "doing", "p": "First draft published, BUILD-ORDER.md. The findings are folded in as they land"}
+      {"n": "CQ waits through your pause", "s": "doing", "p": "Longer after and then, longer after something heavy, none after a question"},
+      {"n": "One build order for the whole team", "s": "doing", "p": "First draft published, BUILD-ORDER.md. The findings are folded in as they land"},
+      {"n": "The sound fixes, one builder", "s": "doing", "p": "The intro film is far louder than the rest, and the phone microphone"}
     ]},
-    {"name": "How CQ listens and talks", "about": "CQ in a spoken talk. You, 24 December: it's not natural. It's not listening. It's judging me", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "Ritual by voice", "who": "team", "items": [
+    {"name": "How CQ listens and talks", "about": "CQ in a spoken talk. You, 24 December: it's not natural. It's not listening. It's judging me", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The three P0 lines", "who": "team", "items": [
       {"n": "Knows when it is ready, and retries", "s": "done", "p": "Counted done 18 December"},
       {"n": "Reads what kind of turn it is", "s": "done", "p": "Counted done 18 December"},
       {"n": "Checks every claim against evidence", "s": "done", "p": "claims test green 23 December"},
@@ -79,7 +80,10 @@
       {"n": "Talk over CQ and it stops", "s": "done", "p": "45078c283, live. 37 of 38 checks passed. The last is a speed check that missed its limit on a busy machine"},
       {"n": "The second way to understand you", "s": "pick", "p": "Ships on a stand in model. A real talk is optional"},
       {"n": "The release loop, it asks how it is now", "s": "done", "p": "a61e68208, live. hubloop test green 25 December"},
-      {"n": "Ritual by voice", "s": "open"}
+      {"n": "Ritual by voice", "s": "open"},
+      {"n": "CQ is kind when you name a loss", "s": "doing", "p": "P0. Seen today: after I miss him it said I don't know that one. With the wording builder"},
+      {"n": "Being laughed at is never read as good news", "s": "doing", "p": "P0. Seen today: it asked who was laughing the hardest. With the guide builder"},
+      {"n": "The lens shows only words you used", "s": "doing", "p": "P0. Seen today: it wrote Sad and Disgust, which nobody said. With the memory builder"}
     ]},
     {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "building", "alpha": true, "since": "2026-12-25", "next": "Finish the longer memory for CQ", "who": "team", "items": [
       {"n": "Your notes are true, two people never mix", "s": "done", "p": "d90480ff9, live. personbrief test green 25 December"},
@@ -165,7 +169,7 @@
       {"n": "Results card counts lines one way", "s": "doing", "p": "In the batch being worked on now, none of it published"},
       {"n": "A Quick release survives reload and Back", "s": "doing", "p": "In the batch being worked on now, none of it published"},
       {"n": "Rest screen offers Skip and shows the results", "s": "doing", "p": "In the batch being worked on now, none of it published"},
-      {"n": "Results lead with what moved", "s": "doing", "p": "In the batch being worked on now, none of it published"}
+      {"n": "Results lead with what moved", "s": "doing", "p": "In the batch being worked on now, with two more faults on the same page"}
     ]},
     {"name": "Counting use (KPI)", "about": "Counts how far people get through the app. You, 25 December: KPI 100", "pin": "KPI", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Plan reviewed against the code", "s": "done", "p": "Counted done 13 December"},
@@ -178,6 +182,14 @@
       {"n": "The app sends each step", "s": "done", "p": "d1d5e3d56, live 24 December, held by the actcount test"},
       {"n": "KPI register on trunk", "s": "done", "p": "MOB d1d5e3d56, 24 December"},
       {"n": "Totals page, last 28 days", "s": "done", "p": "Server 1dd122fc. Totals matched 9 of 9 in a local run, 25 December. That run is a script, not a server test yet"}
+    ]},
+    {"name": "Ideas from the review, for the beta", "about": "What the close-out review found worth building later, 25 December", "status": "held", "next": "Did it come back, in the first week of the alpha", "who": "team", "items": [
+      {"n": "The story goes quiet", "s": "open", "p": "Your own sentences come back after a release. Starts early once every P0 is live"},
+      {"n": "The line that stopped being heavy", "s": "open", "p": "Same builder and same rule"},
+      {"n": "Something good you said", "s": "open", "p": "Same builder and same rule. Its guard comes first"},
+      {"n": "Did it come back", "s": "open", "p": "First week of the alpha. It needs seven days of use"},
+      {"n": "Three to eighteen", "s": "open", "p": "Keeps the answers, then CQ can ask one"},
+      {"n": "Your weeks", "s": "open", "p": "Needs a month of use to say anything"}
     ]},
     {"name": "KPI for the beta", "about": "You, 24 December: Move that key into our KPI for beta, not for alpha", "status": "held", "next": "After the alpha opens on 4 January", "who": "team", "items": [
       {"n": "A safety count", "s": "open", "p": "Not built on purpose. A mark like that could point to a person"},
@@ -270,7 +282,8 @@
       {"n": "The Avatar reading has no blank words", "s": "open", "p": "Found in the walk"},
       {"n": "Your avatar shows what each step changed", "s": "doing", "p": "On a side copy"},
       {"n": "CQ carries you through the first session", "s": "doing", "p": "On a side copy"},
-      {"n": "Quiz to first side quest, joined up", "s": "doing", "p": "On a side copy"}
+      {"n": "Quiz to first side quest, joined up", "s": "doing", "p": "On a side copy"},
+      {"n": "The end of the first release feels real", "s": "doing", "p": "From the review. It says your own word back, then the avatar shows the change"}
     ]},
     {"name": "CQ as a guide", "about": "CQ leads a person with one short instruction a turn. From your voice call, 25 December", "status": "live", "since": "2026-12-25", "items": [
       {"n": "The spec written", "s": "done", "p": "Written 25 December, a plan only, no code in it"},
