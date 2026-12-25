@@ -13,6 +13,7 @@
      B9  a phone does not overflow, and no page or console error anywhere
      B10 each point is its own gravity well: its mass is its own reading, the shape is the stated potential, a point
          with its energy sits on the true road, depth stays inside a quarter of the room, an opening station rises out
+     B12 one ground for one number: at 20, 50 and 80 the Compass's corners are the Body's, red low and blue high
 
    Run: node tests/compassboard.js [path to source.html] */
 const path=require('path');
@@ -209,6 +210,36 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    return {over:document.documentElement.scrollWidth-innerWidth,w:h.width,h:h.height,l:h.left,r:h.right,iw:innerWidth,st:s.stations.length};});
   ok(d.over<=0&&d.l>=0&&d.r<=d.iw&&d.st===21,'B9: at 390 nothing runs past the window, '+JSON.stringify(d));
   ok(d.h<d.w,'B9: and the board takes the width in its own shape, '+d.w+' by '+d.h);
+  await q.context().close();});
+
+ await section('B12',async()=>{
+  const q=await open(1600,900,{reducedMotion:'reduce'});
+  await person(q,'Ana');
+  /* the stage's four corners as a person sees them, read off a screenshot */
+  const ground=async(tab,cq)=>{
+   await q.evaluate(([tab,cq])=>{window.__l=window.__l||Object.assign({},S.law); let lo=-10,hi=10;
+     for(let n=0;n<24;n++){const m=(lo+hi)/2; SINAMES.forEach(l=>S.law[l]=Math.max(0,Math.min(10,__l[l]+m))); if(computeSeen().CQ<cq)lo=m; else hi=m;}
+     setTab(TAB[tab]); render();},[tab,cq]);
+   await q.waitForTimeout(900);
+   const bx=await q.evaluate(()=>{const r=document.getElementById('stage').getBoundingClientRect();return [r.left,r.top,r.width,r.height];});
+   /* inside the rounded corners and above the lower controls */
+   const out=[];
+   for(const [fx,fy] of [[.04,.06],[.96,.06],[.04,.8],[.96,.8]]){
+    const u=(await q.screenshot({clip:{x:bx[0]+bx[2]*fx-3,y:bx[1]+bx[3]*fy-3,width:6,height:6}})).toString('base64');
+    out.push(await q.evaluate(async u=>{const im=new Image(); im.src='data:image/png;base64,'+u; await im.decode();
+      const c=document.createElement('canvas'); c.width=c.height=1; const g=c.getContext('2d'); g.drawImage(im,0,0,1,1);
+      return [...g.getImageData(0,0,1,1).data].slice(0,3);},u));}
+   return out;};
+  const mean=a=>[0,1,2].map(j=>Math.round(a.reduce((s,c)=>s+c[j],0)/a.length));
+  const far=(a,b)=>Math.max(...a.map((c,i)=>Math.max(...c.map((v,j)=>Math.abs(v-b[i][j])))));
+  const seen={};
+  for(const cq of [20,50,80]){
+   const body=await ground('ENERGY',cq), comp=await ground('COMPASS',cq), field=await ground('FIELD',cq);
+   seen[cq]={body:mean(body),comp:mean(comp),field:mean(field)};
+   ok(far(body,comp)<=8,'B12: at '+cq+' the Compass\'s corners are the Body\'s, '+JSON.stringify([body,comp]));}
+  const warm=c=>c[0]-c[2];
+  ok(['body','comp','field'].every(k=>warm(seen[20][k])>warm(seen[50][k])&&warm(seen[50][k])>warm(seen[80][k])),
+   'B12: and the three move together, red at 20 to blue at 80, '+JSON.stringify(seen));
   await q.context().close();});
 
  await section('B10',async()=>{

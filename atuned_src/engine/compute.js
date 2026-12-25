@@ -861,6 +861,15 @@ function compute(now){
     worst version of this, so under is counted here. The display line is
     unchanged: DQ still reads 0 and nothing is called held, which is true. */
  const unread=(loaded.length===0&&measured===0&&under===0);
+ /* AND FELT IS WHETHER ANYTHING ON THE BODY HAS BEEN READ AT ALL, 25
+    December. A record made from the quiz has 21 laws and no charge, story or
+    release, so nothing is held anywhere and the Summary drew Positive,
+    Vitality and Flow at 100: a full bar for a thing nobody had looked at.
+    The figures are unchanged; surfaces that draw them say not read yet. A
+    story, a named address or a release keeps them read after the charge has
+    all gone, which is a result somebody earned. */
+ const felt=W.some(function(n){return n.sq>0;})||!!(_lr&&(((_lr.story||{}).entries||[]).length
+  ||((_lr.meter||{}).lines>0)||Object.keys(_lr.addr||{}).length));
  /* benign and malig were CQ restated: malig was (50 minus CQ) doubled, so a
     surface asking whether a field was malignant AND decoherent was asking one
     question twice and could never get a no from one and a yes from the other.
@@ -970,7 +979,7 @@ function compute(now){
     the person says they want to become, and that is `becoming`. */
  return {loaded,carrying,heaviest:carrying[0]||null,
   sabs,cxs,hys,sups,psychopathy,inferno,maskRing,DQ,lawSQ,SQ,PULL,EX,Rz,vf:_vf,SQm,poleMean,JQ,excess,
-  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
+  FAM_POLE,dist,Ig,It,seats:seatsRow,flow,CQ,answered,complete,tier,unread,felt,measured,under,benign,malig,X,Y,Z,radiance,aff:af,pi,si,dch,steer,
   outward,organized,gov,
   INTENT,said:_ir.said,did:_ir.did,becoming:becomingRead(lawRec()),
   will,drag,mask,darkB,darkV,root,rootsIn,weakL,balance:balance()};

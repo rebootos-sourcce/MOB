@@ -209,24 +209,11 @@ var CBOARD=(function(){
  function glow(x,y,r,col,a){var gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,A(col,a));gr.addColorStop(.4,A(col,a*.35));gr.addColorStop(1,A(col,0));g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
  function rr(x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);}
 
- /* ---------- 1. the air: the same wash the Field paints (ui/wheel.js drawAura), from this person's CQ and DQ ---------- */
- var AIR={cv:null,key:null};
- function air(t){
-  var key=Math.round(t*12)+'|'+P.key+'|'+Math.round(P.cq)+'|'+Math.round(P.dq)+'|'+WP+'x'+HP;
-  if(AIR.key===key){g.drawImage(AIR.cv,0,0,WP,HP);return;}
-  if(!AIR.cv){AIR.cv=document.createElement('canvas');}
-  var half=.5;if(AIR.cv.width!==Math.round(WP*half)||AIR.cv.height!==Math.round(HP*half)){AIR.cv.width=Math.round(WP*half);AIR.cv.height=Math.round(HP*half);}
-  var main=g;g=AIR.cv.getContext('2d');g.setTransform(half,0,0,half,0,0);t=Math.round(t*12)/12;
-  g.fillStyle='#0B0F12';g.fillRect(0,0,WP,HP);
-  var dens=cl(P.dq/100,0,1),reach=.20+.38*P.cq/100,big=Math.max(WP,HP);
-  var rate=.09*(.6+1.8*dens),swing=.03+.06*dens,ph=t*rate*8;
-  var cx=OX+CX*S1,cy=OY+CY*S1;
-  var rg=function(x,y,rad,col,a0,a1){var gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,A(col,a0));if(a1!==undefined)gr.addColorStop(.34,A(col,a1));gr.addColorStop(1,A(col,0));g.fillStyle=gr;g.fillRect(0,0,WP,HP);};
-  rg(cx,cy,big*(reach+.12),P.hue,.52*P.rad,.19*P.rad);
-  var warm=hx3(P.benign===false?PAL.Root:PAL.Heart),lead=hx3(PAL[P.dark]);
-  [[.13+Math.sin(ph)*swing,.19+Math.cos(ph*.8)*swing],[.87+Math.cos(ph*.7)*swing,.25+Math.sin(ph)*swing],[.09,.83+Math.sin(ph*.6)*swing],[.91,.79+Math.cos(ph*.9)*swing]].forEach(function(xy,i){
-   rg(xy[0]*WP,xy[1]*HP,big*(.28+dens*.36),i%2?warm:lead,.07+.34*dens);});
-  g=main;AIR.key=key;g.drawImage(AIR.cv,0,0,WP,HP);}
+ /* ---------- 1. no air ---------- */
+ /* This painted an opaque wash under the board, lit at the corners by the darkest seat's colour, so the
+    Compass stood on olive and red while the Field and the Body stood on the room the same number draws. The
+    owner, 25 December, said yes to matching. The canvas stays clear now and the ground is the stage's own
+    still (envStagePaint, ui/envfx.js), which also ends a full ground redraw twelve times a second. */
 
  /* ---------- 2. the plate and the courts ---------- */
  function plate(){
@@ -501,7 +488,6 @@ var CBOARD=(function(){
   if(youAnim&&!still){var v=EMOVE((t-youAnim.t0)/youAnim.d);youS=youAnim.from+(P.you-youAnim.from)*v;trailTo=youS;if(v>=1)youAnim=null;}
   else youAnim=null;
   g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,WP,HP);
-  air(still?0:t);
   bendStep(t);
   g.save();g.translate(OX,OY);g.scale(S1,S1);
   g.globalAlpha=intro?EOUT(it/.38):1;
