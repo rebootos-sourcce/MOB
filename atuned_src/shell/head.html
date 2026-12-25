@@ -13936,6 +13936,16 @@ html body.tab-energy .mid>.stage{order:-1}
 html body.tab-energy .mid>#bmdock{order:-2}
 }
 @media (max-width:700px){html body.tab-energy #emap .pm-well{min-height:640px}}
+/* THE LEFT RAIL NEVER SCROLLS, 25 December, his words: "Body left menu still scrolls". On the desk the overlay rows,
+   the side switch, the gaps and the part buttons give up height with the window, and the parts take exactly what is
+   left, so the rail fits at 1920 by 1080 (every size as approved) and at 1536 by 864. */
+@media (min-width:1181px){
+html body.tab-energy{--bm-ovh:clamp(27px,calc(4.4vh - 10px),34px)}
+html body.tab-energy #bmov .fb-b.bm-ovrow{height:var(--bm-ovh)}
+html body.tab-energy #bmregs.bm-parts{margin-top:clamp(10px,calc(7.3vh - 53px),20px)}
+html body.tab-energy #bmregs .bm-pv{row-gap:clamp(2px,calc(2.2vh - 17px),5px);grid-template-rows:auto repeat(var(--bm-mr,2),minmax(24px,1fr)) auto repeat(var(--bm-sr,10),minmax(24px,1fr))}
+html body.tab-energy #bmregs .bm-seg,html body.tab-energy #bmregs .bm-seg button{height:clamp(28px,calc(11.7vh - 73px),44px)}
+}
 /* =====  THE JOURNAL, round 3 (rules 261 to 266, 284). The Full view, body.tab-story.st-full.  ===== */
 #j3host{display:none}
 body.tab-story.st-full #j3host{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}

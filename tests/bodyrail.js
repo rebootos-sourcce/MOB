@@ -111,7 +111,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(m.kfull.length===10&&m.kfull.every(r=>near(r[0]-m.L.x,16)&&near(m.L.r-r[1],16)),'BR1: '+tag+'every overlay row (one per overlay, ten) runs edge to edge of the rail, 10 rows '+JSON.stringify(m.kfull));
    ok(m.pv.length===1&&near(m.pv[0].x-m.L.x,16)&&near(m.L.r-m.pv[0].r,16),'BR1: '+tag+'the one panel, headed Front | Back, runs edge to edge of the rail, '+JSON.stringify(m.pv.map(r=>[r.x,r.r])));
    /* 22 December: ten overlay rows (Nadis and Meridians added), so the rail may scroll by under two rows */
-   if(W>=1920)ok(m.scroll<=60,'BR1: '+tag+'the left rail scrolls by no more than 60, '+m.scroll);
+   /* CHANGED 25 December, owner ruling: "Body left menu still scrolls" (was: by no more than 60 at 1920) */
+   ok(m.scroll<=0,'BR1: '+tag+'the left rail does not scroll, '+m.scroll);
    ok(near(m.L.b,m.inner.h-16)&&near(m.rp.b,m.inner.h-16),'BR4: '+tag+'both rails end 16 above the window, '+m.L.b+' and '+m.rp.b+' in '+m.inner.h);
    ok(near(m.L.y,m.rp.y),'BR4: '+tag+'both rails start together, '+m.L.y+' and '+m.rp.y);
    if(m.well){ok(near(m.well.x-m.L.r,16)&&near(m.rp.x-m.well.r,16),'BR4: '+tag+'the centre is 16 from each rail, '+(m.well.x-m.L.r)+' and '+(m.rp.x-m.well.r));
@@ -132,7 +133,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    return out;});
   /* CHANGED 24 December, owner ruling: Body clean-up (Nerve paths is a row under Nodes) */
   ok(v6.names.length===0&&v6.soon===0&&v6.gone.every(t=>t==='undefined')&&v6.words===0,'BR6: '+tag+'there is no views row, and Energy body, Auric field and Toroidal field are off the Body page (no key, no BMOVL entry), '+JSON.stringify([v6.names,v6.soon,v6.gone,v6.words]));
-  if(desk)ok(v6.at&&near(v6.at[0],16)&&near(v6.at[1],16)&&v6.at[2]===1&&v6.at[3]===34,'BR6: '+tag+'Nerve paths is a row of the list, the second, directly under Nodes, '+JSON.stringify(v6.at));
+  if(desk)ok(v6.at&&near(v6.at[0],16)&&near(v6.at[1],16)&&v6.at[2]===1&&(H>=1000?v6.at[3]===34:v6.at[3]>=27&&v6.at[3]<=34) /* CHANGED 25 December, owner ruling: no scroll, so a window under 1000 high draws shorter rows */,'BR6: '+tag+'Nerve paths is a row of the list, the second, directly under Nodes, '+JSON.stringify(v6.at));
   ok(v6.np&&v6.np[0]==='false'&&v6.np[1]==='true'&&v6.np[2]===true&&v6.npBack==='false','BR6: '+tag+'Nerve paths is a real switch, '+JSON.stringify(v6.np));
   /* BR7, an overlay is a list row (bodymenu3 After): the mark in its colour, the name, a switch on the right, one row under the next */
   /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
