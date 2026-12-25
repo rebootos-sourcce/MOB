@@ -122,6 +122,10 @@ const L20 = 'I decided not to talk to her. I walked away. I felt small.', W20 = 
     ok(new RegExp('Earlier lines sent: ' + (body.recent || []).length + '\\b').test(e), 'with the count of earlier lines the server received: ' + (body.recent || []).length);
     const notes = await p.evaluate(() => (SRC_MODEL.ticket.brief && SRC_MODEL.ticket.brief.parts || []).map(x => x.k)), line = (e.match(/Notes sent: (.*)/) || [])[1] || '';
     ok(!!line && (body.brief ? notes.every(x => line.includes(x)) : line === 'none'), 'and the names of the notes that went: ' + line);
+    const top = t.split('\n').slice(0, 4).join('\n');
+    ok(/\nLast word to first sound: median \d+\.\d s over \d+ turns?\. Each turn: \d+\.\d s/.test(top), 'the wait from his last word to the first sound is one line at the top: ' + JSON.stringify(top.split('\n')[2] || ''));
+    const wt = await p.evaluate(() => { const T = { at: Date.now(), b: '', rows: [1900, 1200, undefined, 2500].map(w => ({ k: 'p', how: 'filed', v: 'x', m: 0, tm: [], wait: w })).concat({ k: 'p', how: 'typed', v: 'x', m: 0, tm: [], wait: 9000 }) }; return [tlogWaits(T).line, tlogWaits({ rows: [] }).line]; });
+    ok(wt[0] === 'Last word to first sound: median 1.9 s over 3 turns. Each turn: 1.9 s, 1.2 s, not heard, 2.5 s.' && /no turn was timed/.test(wt[1]), 'each turn in order, the median of the heard ones, a typed one left out: ' + wt[0]);
     ok(/Time in ms: .*reply \d+/.test(e), 'and the turn\'s own timing: ' + (e.match(/Time in ms.*/) || [''])[0]);
     /* whether a turn carries notes is the app's to decide, so the guess is put to the log itself */
     const gs = await p.evaluate(() => { const tk = SRC_MODEL.ticket, br = srcPersonBrief({ laws: ['Temperance'], feelings: ['Shame'], places: ['the solar plexus'] }, null, []);

@@ -180,7 +180,7 @@ var TLOG_DO={
   var v=tlogS(d.text), r=TLOG.cur.rows, i;
   for(i=r.length-1;i>=0;i--)if(r[i].k==='cq'&&!r[i].sp&&!r[i].nod&&(r[i].said||r[i].v)===v){r[i].sp=d.played?(d.why==='played'?'played':d.why==='cut'?'cut':'played, '+d.why):'not: '+d.why; return;}},
  cut:function(d,add){add({k:'cut'});},
- time:function(d){var p=tlogLastOf('p'); if(p&&!p.tm&&p.how!=='request')p.tm=tlogTime(d.s);}};
+ time:function(d){var p=tlogLastOf('p'); if(p&&!p.tm&&p.how!=='request'){p.tm=tlogTime(d.s); p.wait=talkTimingWait({t:talktStamps(d.s),x:talktExtra(d.s)});}}};
 /* the stages talktiming.js already names, off the same sample */
 function tlogTime(s){
  var o=[], r={t:talktStamps(s),x:talktExtra(s)};
@@ -213,6 +213,16 @@ function tlogScore(c){return c===null||c===undefined?'no score':'score '+c;}
    owner's ruling of 25 December */
 function tlogName(s){return String(s).replace(/\b\w*pluck\w*\b/gi,'story thread');}
 function tlogSay(r){r={path:r.path,by:tlogName(r.by)}; return r.path==='model'?'the model':r.path==='stand-in'?'stand-in line: '+r.by:'fixed app line: '+r.by;}
+/* LAST WORD TO FIRST SOUND, one line at the top of the file, so one export off a
+   phone answers how fast a reply is: the wait the timing panel reads (talkTimingWait),
+   kept with the turn, and a turn nobody heard an answer to says so. A typed
+   turn has no last word and is left out. */
+function tlogWaits(t){
+ var ms=t.rows.filter(function(r){return r.k==='p'&&r.how!=='typed'&&r.tm;}).map(function(r){return r.wait>=0?r.wait:null;});
+ var got=ms.filter(function(x){return x!==null;}).sort(function(a,b){return a-b;}), h=got.length>>1, mid=got.length%2?got[h]:(got[h-1]+got[h])/2;
+ var s=function(x){return x===null?'not heard':(x/1000).toFixed(1)+' s';};
+ return {ms:ms,n:got.length,median:got.length?mid:null,
+  line:'Last word to first sound: '+(got.length?'median '+s(mid)+' over '+got.length+(got.length===1?' turn':' turns')+'. Each turn: '+ms.map(s).join(', ')+'.':'no turn was timed.')};}
 function talkLogText(t){
  if(!t)return '';
  var L=[], open=[], P=null, C=null, sec=function(ms){return (Math.round(ms/100)/10)+' s';};
@@ -243,7 +253,7 @@ function talkLogText(t){
    C.s.push((r.nod?'Not shown':'Shown')+'. Spoken: '+(!r.sp?'no':r.sp==='played'?'yes, all of it':r.sp==='cut'?'yes, but cut off':r.sp.replace(/^not: /,'no, ')));}});
  if(open.length)L.push({who:'P',v:'(nothing kept)',tag:'lost',s:open});
  var d=new Date(t.at), n=0, out=['CQ talk, '+d.toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}),
-  'Build '+(t.b||'unknown')+'. P is the person, CQ is the app. Kept on this device only.'];
+  'Build '+(t.b||'unknown')+'. P is the person, CQ is the app. Kept on this device only.',tlogWaits(t).line];
  if(t.cut)out.push('The start of this talk is gone: it went past the size the log keeps.');
  L.forEach(function(x){
   out.push('');

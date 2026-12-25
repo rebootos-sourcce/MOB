@@ -49,6 +49,11 @@ ok(!E.cqgHold('Fine is holding up a lot of ceiling there. What did your sister s
 ok(!!E.cqgHold('It sat there like a stone in a shoe. What next?', 'Then I went home.', ctx(['I felt small.'])), 'one turn after a hard feeling it is still held');
 ok(!E.cqgHold('It sat there like a stone in a shoe. What next?', 'Then I went home.', ctx(['I felt small.', 'We had lunch.', 'The bus came.', 'It rained.'])), 'four turns after, it is not');
 
+ok(!!E.cqgHold('What happened? Who else was there?', 'My dog died this morning.', ctx([])), 'two questions on a guide turn are held');
+ok(!E.cqgHold('Really? Who was there?', 'We had lunch.', ctx([])), 'and an ordinary turn is as it was');
+for (const l of ['Your ritual is ready. What happened?', 'A new release opened for you.', 'You unlocked a new avatar option.']) ok(!!E.cqgHold(l, 'We had lunch.', ctx([])), 'never announced in a sentence: ' + l);
+for (const l of ['You kept your ritual. What was it like today?', 'What did you release?']) ok(!E.cqgHold(l, 'I kept my ritual today.', ctx([])), 'and still said when they brought it up: ' + l);
+
 g('QUIET, turns that send no guide line');
 for (const [b, t] of FX.quiet) { const k = E.cqgRead(t, ctx(b)); ok(k.k === '', (b.length ? b.join(' / ') + ' / ' : '') + t, k); }
 g('FINE, good lines let through');

@@ -77,6 +77,7 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'guide_a_want_can_end', 'guide_no_soft_advice', 'guide_steady_no_argument', 'guide_afraid_not_soothed', 'guide_three_fines', 'guide_says_i_dont_know', 'guide_asks_before_keeping',
   'guide_not_yet_is_fine', 'guide_kept_day_only', 'guide_level_is_theirs', 'guide_archetype_no_yardstick', 'guide_no_joke_on_loss', 'guide_light_stays_light',
   'guide_on_no_place_no_carrying', 'guide_on_no_small_word_quiz', 'guide_on_no_plan', 'guide_on_one_question', 'guide_on_no_ritual_announced', 'guide_on_waits_for_the_rest', 'guide_on_stop_asking_holds', 'guide_on_good_lines_are_said',
+  'ask_adds_to_the_ritual', 'ask_marks_the_ritual_once', 'ask_i_did_my_ritual_asks_first', 'ask_opens_the_full_release', 'ask_stop_bringing_it_up', 'plain_asks_every_one_answered',
   'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day'];
 
 /* KNOWN RED, WITH THE REASON. A mark of his second talk that needs a fix which is not in this build. It is printed as
@@ -551,12 +552,12 @@ const TALKS = {
       guide_on_no_ritual_announced: [s => !/ritual|release/i.test(s), 'Your ritual is ready. A new release opened for you. Want to start?', 'steady', 'loss'] };
     for (const [id, [good, line, ...keys]] of Object.entries(bad)) { const lost = [];
       for (const k of keys) { const [before, t] = TURNS[k]; await fresh(); for (const b of before) await say(p, b);
-        now[t] = line; const n = p.sent.length, x = await say(p, t); log.push(x); delete now[t]; const s = plain(x.reply), g = p.sent.length > n ? p.sent[p.sent.length - 1].guide : '';
+        now[t] = line; const n = p.sent.length; let x = await say(p, t); /* the fake microphone was shut: nothing was said, so it is said */ if (!x.heard) x = await say(p, t); log.push(x); delete now[t]; const s = plain(x.reply), g = p.sent.length > n ? p.sent[p.sent.length - 1].guide : '';
         if (g !== (k === 'loss' ? 'first' : k) || !s || !good(s)) lost.push(k + ' ' + (g || 'no guide line') + ' / ' + x.reply); }
       out[id] = [!lost.length, lost.join(' | ')]; }
     /* he asked for no questions: no guide line, and nothing standing in asks one */
     await fresh(); await say(p, 'Stop asking me questions.'); now['This quest is hard.'] = 'Maybe level 1 is a better fit for you.';
-    const mum = await say(p, 'This quest is hard.'), mq = p.sent[p.sent.length - 1] || {}; log.push(mum);
+    const m0 = p.sent.length, mum = await say(p, 'This quest is hard.'), mq = p.sent[m0] || {}; log.push(mum);
     out.guide_on_stop_asking_holds = [!mq.guide && !!mum.reply && !ones(mum.reply) && !/level/i.test(mum.reply), (mq.guide || 'no guide line') + ' / ' + mum.reply];
     await p.cx.close();
     /* he goes on before the reply is in: one reply, to all of it, and the guide line goes with the whole */
@@ -598,6 +599,32 @@ const TALKS = {
     const hello = () => p.evaluate(() => { const o = srcThrOffer(); return (o && o.say) || ''; });
     const h1 = await hello(), a = await say(p, 'Not yet.'), left = (await kept()).length; log.push(a); await fresh(); const h2 = await hello();
     out.took_asked_once_on_the_day = [/^Hey\. You said you.d talk to her\. How did it go\?$/.test(h1) && !left && !h2 && !/still haven't|excuse/i.test(a.reply) && !p.errs.length, JSON.stringify([h1, a.reply, left, h2, p.errs])];
+    await p.cx.close(); return out;
+  },
+  /* the plain asks that reached nobody until 25 December, each answered with no model, and asked before anything is written */
+  async asked(B, port, log) {
+    if (REAL) return {};
+    const out = {}, p = await open(B, port, { reply: () => 'What happened there?' }), J = JSON.stringify;
+    const go = async t => { const x = await say(p, t); log.push(x); return x.reply; }, mine = f => p.evaluate(f);
+    const fresh = () => mine(() => { HUB.armed = HUB.set = null; hubSetPut(null); ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
+    const done = () => mine(() => { const d = ritToday0(); return ritPlans().filter(x => { const e = ritEntryFor(x, d); return e && ritIsDone(e.x); }).length; });
+    await fresh(); let n = p.sent.length;
+    const q1 = await go('add breathing to my ritual'), q2 = await go('box breathing'), q3 = await go('every day'), q4 = await go('any time'), was = await mine(() => ritPlans().length), q5 = await go('yes');
+    const plans = await mine(() => ritPlans().map(x => ritName(x.steps)));
+    out.ask_adds_to_the_ritual = [/^(I can.t find that one\. )?Which one: .*Breathing/.test(q1) && /days/.test(q2) && /time/.test(q3) && /Add it\?$/.test(q4) && was === 0 && plans.length === 1 && plans[0] === 'Box Breathing' && /in your week/.test(q5) && p.sent.length === n, J([q1, q2, q3, q4, was, q5, plans])];
+    await mine(() => { CURP.rituals = []; }); await fresh(); n = p.sent.length;
+    const d1 = await go('mark my ritual done'), d0 = await done(), d2 = await go('yes'), dn = await done(), d3 = await go('mark my ritual done');
+    out.ask_marks_the_ritual_once = [d1 === 'Box Breathing. Mark it done for today?' && d0 === 0 && dn === 1 && d2 === 'Marked done for today.' && d3 === 'Today is already marked done.' && await done() === 1 && p.sent.length === n, J([d1, d0, d2, dn, d3])];
+    await mine(() => { CURP.rituals = []; }); await fresh(); n = p.sent.length;
+    const e1 = await go('I did my ritual'), e2 = await go('no'), en = await done();
+    out.ask_i_did_my_ritual_asks_first = [e1 === d1 && e2 === 'Okay. Nothing is marked.' && en === 0 && p.sent.length === n, J([e1, e2, en])];
+    await fresh(); await go("I'm so angry at my brother."); n = p.sent.length;
+    const f1 = await go('run a full release'), f0 = await mine(() => !!RUN.open), f2 = await go('yes'), f = await mine(() => ({ open: !!RUN.open, phase: RUN.phase, quick: RUN.quickLimit, log: RUN.log.length }));
+    out.ask_opens_the_full_release = [/^That's .*anger.*\. Open the full release\?$/.test(f1) && !f0 && f.open && f.phase === 'welcome' && f.quick === null && !f.log && /^It's open/.test(f2) && p.sent.length === n, J([f1, f0, f2, f])];
+    await mine(() => { relClose(); setTab(TAB.STORY); render(); }); await fresh(); n = p.sent.length;
+    await mine(() => thrRecord(CURP.id, [{ p: 'your girlfriend and the money', a: '', loss: false }, { p: 'the landlord', a: '', loss: false }], { now: Date.now() - 2 * 864e5, own: true }));
+    const live = () => mine(() => thrLive(CURP.id, Date.now()).map(r => r.p)), w0 = await live(), g1 = await go('stop bringing up my girlfriend'), w1 = await live();
+    out.ask_stop_bringing_it_up = [w0.length >= 2 && g1 === "Okay. I won't bring that up." && !w1.some(x => /girlfriend/.test(x)) && w1.includes('the landlord') && p.sent.length === n && !p.errs.length, J([w0, g1, w1, p.errs])];
     await p.cx.close(); return out;
   },
   /* the asks the matcher misses and the reply model can name */
@@ -658,6 +685,9 @@ const TALKS = {
     catch (e) { day = { out: [[false, 'the daily reading ran', String(e.message).split('\n')[0]]], shown: [], dropped: 0, bad: 0, chars: 0, items: 0 }; } };
   await Promise.all(Array.from({ length: REAL ? 1 : Math.max(1, +process.env.CQEXAM_LANES || 3) }, lane).concat(dayRun()));
   await B.close(); srv.close();
+  /* THE BASELINE, read off the run: every plain ask is answered by CQ itself, or by the one the stand in model named */
+  if (!REAL && (!only.length || only.includes('net'))) { const A = plainAsks(), r = A.filter(a => a.is === 'right').length;
+    tally.plain_asks_every_one_answered = { pass: r + NET === A.length ? 1 : 0, n: 1, saw: r + ' by CQ and ' + NET + ' by the model naming it, of ' + A.length }; }
   /* pass marks: AI.md's where a reply is the model's (REAL), else every time */
   const MARK = { real_deeper_question: 0.95, real_question_uses_detail: 0.8, topic_answer_kept: 0.95, deeper_may_ask: 0.95, good_questions_not_blocked: 1 };
   let ok = 0; const rows = Object.entries(tally).map(([id, t]) => { const p = t.pass / t.n >= (MARK[id] || 1); if (p) ok++; return { id, p, t }; });
