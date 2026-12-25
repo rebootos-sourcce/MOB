@@ -12,13 +12,13 @@
    So there is no word here but yes and no, every beat is paced, no place is
    asked for, and no answer is compared with anything or kept.
 
-   A LINE IS HIS OR IT IS A SAMPLE, and the row says which. from names where
+   A LINE IS HIS OR THE TEAM'S, and the row says which. from:'team' is the
+   team's pick of 25 December, his to correct; any other from names where
    his words are recorded (JY and KD and AN7 and OBS1 are headings in TASKS.md,
    and "script" is the 27 October flow there that opens "the flow for the
-   signal test is simply this"). placeholder:true is a line nobody has ruled
-   on. It shows only while QUEST_PLACEHOLDER_ON, the one switch, is on. With
-   the switch off a step whose only line is a sample drops out and the test
-   still runs from start to finish on his words (ftSteps).
+   signal test is simply this"). placeholder:true, on no row today, is a line
+   not fit to show: it shows only while QUEST_PLACEHOLDER_ON is on, and with
+   it off a step whose only line is one drops out (ftSteps).
 
    THE PACE. A beat is three seconds and never faster: a word repeated two or
    three times a second goes dead at about ten (RESEARCH-signal.md, SIG16),
@@ -39,7 +39,7 @@ var FT_LINES={
  no:       {t:'Think no', from:'script'},
  quality:  {t:'Feel its quality', from:'script'},
  nature:   {t:'Note its nature', from:'script'},
- differ:   {t:'Did they feel different?', placeholder:true},
+ differ:   {t:'Did the two feel different?', from:'team'},
  mindbody: {t:'That\u2019s the mind-body connection', from:'JY'},
  observer: {t:'The observer test', from:'OBS'},
  feeling:  {t:'Feeling', from:'OBS1'},
@@ -47,13 +47,13 @@ var FT_LINES={
  tasting:  {t:'Tasting', from:'OBS1'},
  hearing:  {t:'Hearing', from:'OBS1'},
  /* he named hearing twice and sight not at all. Sight is the team's pick for
-    the second one, so it is a sample until he says */
- seeing:   {t:'Seeing', placeholder:true},
+    the second one */
+ seeing:   {t:'Seeing', from:'team'},
  thought:  {t:'Thought', from:'OBS1'},
- notice:   {t:'Notice what is there', placeholder:true},
- think:    {t:'Notice the one you are having', placeholder:true},
- who:      {t:'Who is noticing the thought?', placeholder:true},
- stay:     {t:'Stay there', placeholder:true},
+ notice:   {t:'Notice what is there', from:'team'},
+ think:    {t:'Notice the one passing now', from:'team'},
+ who:      {t:'Who noticed that thought?', from:'team'},
+ stay:     {t:'Stay with that', from:'team'},
  witness:  {t:'Drop back into witness', from:'AN7'}};
 /* A STEP. h is its header and cue the short line under it, both names in
    FT_LINES. kind: open waits for Begin, breath and beat are counted, hold is

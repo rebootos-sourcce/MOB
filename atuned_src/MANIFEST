@@ -239,6 +239,7 @@ ui/praclive.js
 ui/guide.js
 ui/personas.js
 ui/twotabs.js
+ui/reread.js
 ui/rootsum.js
 ui/loopread.js
 ui/railtiles.js

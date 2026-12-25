@@ -493,6 +493,62 @@
   thinking=false; return false; }
  /* the breath's shape at a phase: inhale on the house ease out, exhale on the ease in out */
  const brShape=f=>{ f=((f%1)+1)%1; return f<0.4?EOUT(f/0.4):1-easeInOut((f-0.4)/0.6); };
+ /* THE STATE IS THE DIRECTION, 25 December. The four states above wore one breath, so listening and thinking could not be told
+    apart, and the ring round the circle that named them drew an egg. Now the way the light travels says which it is, on the seven
+    rings, the centre and the rim that are already drawn:
+
+      hear   he is talking: the light comes in, rim to centre, as loud as he is
+      hold   he stopped: the breath in stays full, the centre leans, the rim stays lit. It waits and counts nothing
+      taken  his turn is taken: the light runs in and goes down, once, 420 ms
+      think  the rings are low and only the flower at the centre turns
+      speak  the light goes out, centre to rim, one push a word
+      listen the microphone is open and nothing is said yet: the slow breath, coming in
+
+    Loudness is the open microphone's own sound where the page has it (ST_OVER, ui/talkover.js), and where it has not, each new
+    word heard is one push. It is a set of numbers read in paint(): no canvas, no timer, and it never decides when a turn is taken.
+    Reduced motion and Quiet: one still for each, nothing eased, and all of them differ by which rings are lit and not by colour. */
+ const VX={m:'rest',at:0,live:'',heard:0,snd:0,word:-9e9,lvl:0,h:new Float32Array(16),hi:0,ht:0,from:new Float32Array(7),fc:0,tick:0,rot:0,rk:0,buf:null};
+ const VX_LAG=40, VX_QUIET=250, VX_IDLE=12000;
+ function vxLoud(){
+  const o=typeof ST_OVER!=='undefined'?ST_OVER:null; if(!o||!o.an||!o.track||o.track.readyState!=='live') return 0;
+  try{ if(!VX.buf||VX.buf.length!==o.an.fftSize) VX.buf=new Float32Array(o.an.fftSize); o.an.getFloatTimeDomainData(VX.buf); }catch(e){ return 0; }
+  let q=0; const n=Math.min(1024,VX.buf.length), z=VX.buf.length; for(let i=z-n;i<z;i++) q+=VX.buf[i]*VX.buf[i];
+  return clamp((Math.sqrt(q/n)-0.008)/0.06,0,1); }
+ function voxStep(pn,dt,t,RM){
+  const words=typeof ST_LIVE!=='undefined'?String(ST_LIVE||''):'', mic=lisOn&&!thinking&&!speaking;
+  let push=0;
+  if(mic){ if(words&&words!==VX.live){ push=1; VX.heard=VX.snd=pn; } VX.live=words;
+   if(VX.heard&&pn-VX.heard<90) push=1;   /* a word is a push of 90 ms, whatever the frame rate */
+   const l=vxLoud(); if(l>0.25&&VX.heard) VX.snd=pn; push=Math.max(push,l);
+   if(VX.heard&&pn-VX.snd>VX_IDLE) VX.heard=0; }
+  else{ VX.live=''; VX.lvl=0; }
+  const was=VX.m, quiet=RM?700:VX_QUIET;
+  let m=speaking?'speak':thinking?((was==='hear'||was==='hold'||(was==='taken'&&pn-VX.at<420))&&!RM?'taken':'think')
+   :mic?(VX.heard?(pn-VX.snd<quiet?'hear':'hold'):'listen'):(speakLvl>0.02&&was==='speak')?'speak':'rest';
+  if(!mic) VX.heard=0;
+  if(m!==was){ VX.m=m; VX.at=pn; VX.from.set(attR); VX.fc=attC; }
+  const age=pn-VX.at, tkT=m==='hold'?1:m==='hear'?0.25:0, tnT=m==='think'?1:0;
+  if(RM){ const lit={listen:0.7,hear:0.35,hold:1,think:0,speak:0}[m]; for(let i=0;i<7;i++) attR[i]=lit==null?0.7:m==='speak'&&i>3?1:lit;
+   attC=m==='hear'?0.35:m==='hold'||m==='think'?1:m==='speak'?0:0.7; VX.tick=tkT===1?1:0; return; }
+  /* his voice as one line that every ring reads a little later than the ring outside it */
+  VX.lvl+=(push-VX.lvl)*(1-Math.exp(-dt/(push>VX.lvl?0.02:0.08)));
+  if(pn-VX.ht>=20){ VX.ht=pn; VX.hi=(VX.hi+1)&15; } VX.h[VX.hi]=VX.lvl;
+  const past=ms=>VX.h[(VX.hi-Math.min(15,Math.round(ms/20))+16)&15];
+  const wd=ms=>{ const x=pn-VX.word-ms; return x<=0?0:x<160?EOUT(x/160):x<480?1-EIN((x-160)/320):0; };
+  const ease=(i,to,tau)=>{ attR[i]+=(to-attR[i])*(1-Math.exp(-dt/tau)); };
+  const spoken=pn-VX.word<1200;
+  for(let i=0;i<7;i++){ const inw=6-i;
+   if(m==='hear') ease(i,0.35+0.65*past(inw*VX_LAG),0.04);
+   else if(m==='hold') attR[i]=mix(VX.from[i],0.85+0.035*(1-Math.cos(Math.max(0,age-600)/4200*TAU)),EOUT(age/600));
+   else if(m==='taken') attR[i]=mix(VX.from[i],0.25,EIN(clamp((age-inw*30)/240,0,1)));
+   else if(m==='think') ease(i,0.25,0.12);
+   else if(m==='speak') ease(i,spoken?0.3+0.7*wd(i*VX_LAG):brShape(brPh-0.06-i*0.045),0.04);
+   else ease(i,brShape(brPh-0.06-inw*0.045),was===m&&age>900?0.03:0.3); }
+  const cT=m==='hear'?0.15+0.25*past(7*VX_LAG):m==='hold'?0.36+0.035*(1-Math.cos(Math.max(0,age-600)/4200*TAU)):m==='taken'?(age<240?0.36:0.8):m==='think'?0.6
+   :m==='speak'&&spoken?wd(0):brShape(m==='speak'?brPh:brPh-0.33);
+  if(m==='hold') attC=mix(VX.fc,cT,EOUT(age/600)); else attC+=(cT-attC)*(1-Math.exp(-dt/(m==='listen'||m==='rest'?0.1:0.05)));
+  VX.tick+=(tkT-VX.tick)*(1-Math.exp(-dt/0.18)); VX.rk+=(tnT-VX.rk)*(1-Math.exp(-dt/0.13));
+  VX.rot+=dt*mix(0.12,TAU/12,VX.rk); }
  let pendClick=null, clickP=null;
  /* first beat lands about two seconds in */
  let pPh=0.62, lastBeat=-9e9;
@@ -586,7 +642,7 @@
  function wordWave(wd){ const len=String(wd||'').replace(/[^A-Za-z0-9]/g,'').length;
   voiceWave({t0:performance.now(),amp:clamp(0.35+len*0.07,0.35,1)});
   if(/[.!?]$/.test(wd)) voiceWave({t0:performance.now()+120,amp:1});
-  wordE=1; }
+  wordE=1; VX.word=performance.now(); }
  /* the file's click and touch, in this canvas's own coordinates rather than the window's */
  function poke(x,y){ const b=canvas.getBoundingClientRect(); clickP={t0:performance.now(),x:x-b.left,y:y-b.top}; pendClick={x:clickP.x,y:clickP.y}; wake(); }
  canvas.addEventListener('click',e=>poke(e.clientX,e.clientY));
@@ -959,8 +1015,7 @@
   actE=RM?((lisOn||speaking||thinking)?1:0):Math.max(lisE,speakLvl,thinkE);
   const spkShare=actE>1e-3?clamp(speakLvl/actE,0,1):0;
   if(actE<0.005) brPh=0; else if(!RM) brPh+=dt/mix(2.4,1.2,spkShare);
-  attC=RM?0.7:brShape(brPh);
-  for(let i=0;i<7;i++) attR[i]=RM?0.7:brShape(brPh-0.06-i*0.045);
+  voxStep(pn,dt,t,RM);
   const wordK=RM?0:0.3*wordE*speakLvl;
   for(let k=rimWaves.length-1;k>=0;k--) if(now-rimWaves[k].t0>2600) rimWaves.splice(k,1);
 
@@ -1132,8 +1187,8 @@
    if(sw>=1) path.closePath();
    else{ blit(lx,HALO[i],hx,hy,22*Math.max(U,0.4),0.55*(1-sw*0.5)); blit(lx,HOT,hx,hy,7*Math.max(U,0.4),0.8*(1-sw*0.6)); }
    const col=mixc(rgb(SEATCOL[i]),[236,214,168],0.5*hiE);
-   ctx.globalAlpha=1; ctx.lineWidth=1; ctx.strokeStyle=`rgba(${col.join(',')},${(0.12+0.07*wave+0.06*speakLvl+0.14*hiE+0.3*pb+0.14*actE*attR[i])*ba})`; ctx.stroke(path);
-   const glow=(litSeats.has(i)?0.32*traceAlpha:0)+0.4*pb+0.12*hiE+0.2*actE*attR[i]+(RM?0:Math.min(0.25,Math.abs(ringV[i])/(R*0.25)));
+   ctx.globalAlpha=1; ctx.lineWidth=1; ctx.strokeStyle=`rgba(${col.join(',')},${(0.12+0.07*wave+0.06*speakLvl+0.14*hiE+0.3*pb+0.24*actE*attR[i])*ba})`; ctx.stroke(path);
+   const glow=(litSeats.has(i)?0.32*traceAlpha:0)+0.4*pb+0.12*hiE+0.3*actE*attR[i]+(RM?0:Math.min(0.25,Math.abs(ringV[i])/(R*0.25)));
    if(glow>0.01){ lx.globalAlpha=1; lx.strokeStyle=`rgba(${col.join(',')},${Math.min(1,glow*ba)})`; lx.lineWidth=1.4; lx.stroke(path); }
   }
 
@@ -1292,7 +1347,7 @@
       centre, each as far from it as it is wide, turning once in 52 seconds and breathing with the face,
       and the one ring at twice that radius that holds them. Fixed geometry, no figure in it: the reading
       is the arc and the rings, not this. Held back by lensE so the intro brings it in with the lens. */
-   { const pr=cs*0.95*(1+0.06*breath), rot=(RM?0:t*0.12), ke=lensE; COREPR=pr; COREROT=rot; lx.lineWidth=Math.max(0.9,1.2*U);
+   { const pr=cs*0.95*(1+0.06*breath), rot=(RM?0:VX.rot), ke=lensE; COREPR=pr; COREROT=rot; lx.lineWidth=Math.max(0.9,1.2*U);
      for(let k=0;k<7;k++){ const a=rot+k*TAU/7, px=cx+Math.cos(a)*pr, py=cy+Math.sin(a)*pr, q=rgb(SEATCOL[k]);
        lx.globalAlpha=1; lx.beginPath(); lx.arc(px,py,pr,0,TAU); lx.strokeStyle=`rgba(${q[0]},${q[1]},${q[2]},${(0.42+0.2*breath+0.3*hrel)*ke})`; lx.stroke();
        blit(lx,HOT,cx+Math.cos(a)*pr*2,cy+Math.sin(a)*pr*2,cs*0.16,(0.5+0.3*breath)*ke); }
@@ -1541,12 +1596,12 @@
      drawn straight on the canvas at its own device pixels, so it is as sharp as the face. */
   if(RIMON){ const ik=rimInk(), kk=Math.min(1.25,Rf/276), e1=Rf*RIM_R1, e2=Rf*RIM_R2, ca1=ta*lensE;
    ctx.lineCap='butt';
-   ctx.beginPath(); ctx.arc(cx,cy,e1,0,TAU); ctx.strokeStyle=`rgba(${ik},${0.27*ca1})`; ctx.lineWidth=Math.max(0.75,0.8*kk); ctx.stroke();
+   ctx.beginPath(); ctx.arc(cx,cy,e1,0,TAU); ctx.strokeStyle=`rgba(${ik},${(0.27+0.2*VX.tick)*ca1})`; ctx.lineWidth=Math.max(0.75,0.8*kk); ctx.stroke();
    ctx.beginPath(); ctx.arc(cx,cy,e2,0,TAU); ctx.strokeStyle=`rgba(${ik},${0.16*ca1})`; ctx.lineWidth=Math.max(0.7,0.7*kk); ctx.stroke();
    for(let pass=0;pass<2;pass++){ ctx.beginPath();
     for(let i=0;i<RIM_N;i++){ const lg=i%10===0; if((pass===1)!==lg) continue; const an=-PI/2+i*TAU/RIM_N, c0=Math.cos(an), s0=Math.sin(an), r0=Rf*RIM_T0, r1=Rf*(lg?RIM_T2:RIM_T1);
      ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1); }
-    ctx.strokeStyle=`rgba(${ik},${(pass?0.59:0.27)*ca1})`; ctx.lineWidth=pass?Math.max(1,1.07*kk):Math.max(0.75,0.67*kk); ctx.stroke(); } }
+    ctx.strokeStyle=`rgba(${ik},${(pass?0.59+0.41*VX.tick:0.27+0.4*VX.tick)*ca1})`; ctx.lineWidth=pass?Math.max(1,1.07*kk):Math.max(0.75,0.67*kk); ctx.stroke(); } }
   /* the beat's light used to leave the face here, a pale ring past the disc's edge at a high CQ. Out, 22
      December, his words: "I don't want it to bleed outside of the ring. We already have that. That wasn't good." */
   ctx.globalCompositeOperation='source-over';
@@ -1568,7 +1623,7 @@
      only waits for a reply to be made, which is when the page is also doing
      the parse, the request and the decode. Held to about 20 until a voice is
      heard or a hand is on it; nothing at rest changes. */
-  nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP)?50:0):(RM?167:45);
+  nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP)?(VX.m==='hear'||VX.m==='taken'?33:50):0):(RM?167:45);
  }
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own
@@ -1764,7 +1819,7 @@
   nebula:()=>({k:NEB_K, on:!!(NEBU.tx&&FOG.cv&&CQ!=null&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
-  state:()=>({word:stateWord,engaged,thinking,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,rm:RM,
+  state:()=>({voice:VX.m,rings7:Array.from(attR),ticks:VX.tick,word:stateWord,engaged,thinking,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,rm:RM,
    rings:ringList.map(l=>l.length),
    locked:[...LOCKED],rungs:{sab:CH.sabs.length,cx:CH.cxs.length,hy:CH.hys.length,sup:CH.sups.length},
    trace:CH.sabs[sabIdx]?{nm:CH.sabs[sabIdx].nm,parts:CH.sabs[sabIdx].parts.slice()}:null,
