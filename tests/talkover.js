@@ -163,7 +163,7 @@ const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t
     while (clean().length < 3 && all.length < 9) { await p.waitForTimeout(3200); await speak(p); await p.waitForTimeout(1200);
       const w = (async () => { await p.waitForTimeout(150); await p.evaluate(() => __mic.hear('no wait', true)); })(); const m = await over(p, 0.2); await w; all.push([m, await p.evaluate(() => Math.round(window.__gap))]); }
     const use = (clean().length < 3 ? all : clean()).map(x => x[0] === null ? 9999 : x[0]).sort((a, b) => a - b), mid = use[use.length >> 1];
-    ok(mid <= 300, 'CQ is quiet within 300 ms of his first sound: ' + mid + ', [ms, held up] ' + JSON.stringify(all) + ', clean ' + clean().length);
+    ok(mid <= 300, 'CQ is quiet within 300 ms of his first sound: ' + mid + ', [ms, held up] ' + JSON.stringify(all) + ', clean ' + clean().length + ' ' + await p.evaluate(() => JSON.stringify([ST_OVER.off, ST_OVER.strikes, ST_OVER.d])));
     ok(other && await p.evaluate(() => !window.__other.paused), 'another sound on the page is not touched');
     ok(await p.evaluate(() => ST_LISTEN && __mic.live()), 'and it is still listening');
     await p.evaluate(() => { srcVoiceCut(); if (ST_LISTEN) stMic(); }); await p.waitForTimeout(400);

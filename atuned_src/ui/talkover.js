@@ -209,7 +209,9 @@ function stOverTick(){
   hit=overStep(o.d,lvl,step,line,sounding);
   if(!line&&lvl>overBar(o.d))voiced+=step;
  }
- if(hit){ var run=o.d.run; o.d.run=o.d.loud=o.d.quiet=0; stOverDuck(run); return; }
+ if(hit){ var run=o.d.run; o.d.run=o.d.loud=o.d.quiet=0;
+  /* and it was not CQ: left in, the rest of the line learnt his cough as its own echo and could not be talked over */
+  o.d.pend=o.d.pendMs=0; stOverDuck(run); return; }
  if(o.duck&&(now-o.duck.last>OVER.carry||now-o.duck.at>OVER.most)){
   /* that much voice and not one word: the recogniser is not hearing him, and
      twice is enough. A door or a cough is short and counts for nothing */
