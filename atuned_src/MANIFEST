@@ -181,6 +181,7 @@ ui/avmask.js
 ui/avharm.js
 ui/intakeui.js
 ui/release.js
+ui/morning.js
 ui/quickrelease.js
 ui/relwrite.js
 ui/ritual.js
