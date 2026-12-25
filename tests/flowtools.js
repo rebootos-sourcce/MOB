@@ -379,7 +379,7 @@ async function flowGate(browser,FILE,ok,booted){
      its meaning on its own press, by keyboard too, and Record is gone */
   const mean=await pg.evaluate(()=>{
    const q=sel=>[...document.querySelectorAll(sel)];
-   const has=e=>(e.getAttribute('data-tip')||'').length>10&&(e.getAttribute('tabindex')==='0'||e.tagName==='BUTTON');
+   const has=x=>{const e=x.closest('button.r9-cq')||x; /* CQ not read yet is one button, and the meaning is on it */ return (e.getAttribute('data-tip')||'').length>10&&(e.getAttribute('tabindex')==='0'||e.tagName==='BUTTON');};
    const sets={figs:q('#flowside .r9-ac'), boxes:q('#flowside .r9-bx'), blocks:q('#rit .r9-bk'), key:q('#rit .r9-k'), tracks:q('#rit .r9-trk'), cq:q('#flowleft .r9-cqk')};
    const out={}; Object.keys(sets).forEach(k=>{out[k]=[sets[k].length, sets[k].filter(e=>!has(e)).length];});
    out.record=/\bRecord\b/.test(document.getElementById('flowside').innerText);

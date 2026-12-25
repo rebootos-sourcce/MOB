@@ -90,6 +90,9 @@ async function anaTrailGate(browser,FILE,ok,booted){
   ['dom','chain','law'].forEach(k=>ok(sh[k].s2===0,'AT10: '+tag+k+' prints no share, because it is not one whole, '+JSON.stringify(sh[k])));
   ok(sh.arch===sh.narch,'AT10: '+tag+'every archetype carries its share of all twelve beside its expression, '+sh.arch);
   ok(['arch','axis','mask','seat'].every(k=>sh.face.indexOf(k)>=0),'AT10: '+tag+'the share is on the face in every box that has one, '+sh.face.join(','));
+  /* CHANGED 25 December: on a wide window the approved Insight column draws the parts itself (tests/insightrail.js) and
+     the card's section is not drawn, so the card and its trail are walked at a width that draws them */
+  if(w===1600){await pg.setViewportSize({width:900,height:1000}); await pg.waitForTimeout(500);}
 
   /* ---- AT11: the figure outlasts the name, PR #199 ported to the squares.
      Every square big enough for a line of type (anaTmLabel's 32, after its

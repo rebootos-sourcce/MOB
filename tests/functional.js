@@ -890,7 +890,7 @@ try{
      no such part, the 44 pixel floor, a rule between the sides, and a pill
      exactly where the region carries charge, carrying bmRegIds' heaviest
      address, the number the region's own answer leads with. */
-  const R=n=>Math.round(n), bx=e=>e.getBoundingClientRect(), MINH=window.innerWidth>=1181?28:44;
+  const R=n=>Math.round(n), bx=e=>e.getBoundingClientRect(), MINH=window.innerWidth>=1181?24:44;
   /* 21 December, rule 320: the parts are a control panel. One button per region of the figure (a sided part is a Right and a
      Left button, a midline part one), Front and Back side by side, each with its Right and Left group. */
   o.nf=BMG.reg.filter(q=>q.v===0).length; o.nb=BMG.reg.filter(q=>q.v===1).length;
@@ -965,7 +965,7 @@ ok(lm.fns==='undefined,undefined,undefined','and nothing is left that paints on 
   +JSON.stringify({front:lm.got[0]+' of '+lm.nf,back:lm.got[1]+' of '+lm.nb}));
  ok(lm.slots.length===0&&lm.level.length===0,'every part has its button or its Right and Left pair, the pair level in one row, '
   +JSON.stringify({slots:lm.slots,level:lm.level}));
- ok(lm.size.length===0,'every part is a button at least 44 wide and, on a desk, 28 tall (rule 320: thirteen rows of buttons and the Overlays keys share the 944 of the rail at 1920 with no scroll, so the 44 pitch is held at 1180 and under), '+JSON.stringify(lm.size));
+ ok(lm.size.length===0,'every part is a button at least 44 wide and, on a desk, 24 tall (the owner, 25 December: the Body left menu never scrolls, so the parts take what height is left; 44 is held at 1180 and under), '+JSON.stringify(lm.size));
  ok(lm.lblBad.length===0,'the word under every part icon is one line and fits the tile that holds it, '+JSON.stringify(lm.lblBad));
  /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
  ok(lm.rule&&lm.rule[0]===1,'22 December: one panel, headed by the Front | Back switch, '+JSON.stringify(lm.rule));

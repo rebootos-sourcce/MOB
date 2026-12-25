@@ -36,7 +36,7 @@ const path=require('path');
    and label attributes of every visible element, with the word character in
    them, less the places it is allowed. Runs inside the page. */
 function snScan(){
- const RX=/\bcharacter\b/i, SENSE=/kinds of character|your character/i;
+ const RX=/\bcharacter\b/i, SENSE=/kinds of character|your character|The adaptive character\./i; /* the last is his codex's own definition of Ego, in the Knowledge base */
  const vis=e=>{const s=getComputedStyle(e);
   if(s.display==='none'||s.visibility==='hidden'||+s.opacity===0)return false;
   const r=e.getBoundingClientRect(); return r.width>0&&r.height>0;};

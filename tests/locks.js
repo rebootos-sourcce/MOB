@@ -103,23 +103,23 @@ async function lockGate(browser,FILE,ok,booted){
   ok(gTop.stamped&&gTop.rungs>0&&gTop.refused===0,tag+'on the top tier the graph a screen is handed carries the chain, '+JSON.stringify(gTop));
   const full={};
   for(const lk of Object.values(BAR)){
-   if(phone)await pg.evaluate(()=>fbOpenPanel(true));
-   full[lk]=await pg.evaluate(lk=>{const e=document.querySelector(window.innerWidth<=720?'#fbpanel [data-fb="'+lk+'"]':'#lbrow [data-lb="'+lk+'"]'),r=e.getBoundingClientRect();return [r.width,r.height];},lk);}
-  if(phone)await pg.evaluate(()=>fbOpenPanel(false));
+   
+   full[lk]=await pg.evaluate(lk=>{const e=document.querySelector('#lbrow [data-lb="'+lk+'"]'),r=e.getBoundingClientRect();return [r.width,r.height];},lk);}
+  
   await as('free');
   const orb=k=>pg.evaluate(k=>{
    /* CHANGED 25 December: above a phone the layer buttons are the row in the left
       rail (rule 118, 18 December, "I want to see those buttons on the left side"), and
       the glass bar these were read off has not been drawn on the Field since */
-   const e=document.querySelector(window.innerWidth<=720?'#fbpanel [data-fb="'+k+'"]':'#lbrow [data-lb="'+k+'"]');
+   const e=document.querySelector('#lbrow [data-lb="'+k+'"]');
    if(!e)return null;
    const r=e.getBoundingClientRect(), cs=getComputedStyle(e);
    return {lock:e.getAttribute('data-lock'),dis:e.getAttribute('aria-disabled'),pr:e.getAttribute('aria-pressed'),
     mark:!!e.querySelector('.lk-mk'),w:r.width,h:r.height,disp:cs.display,op:+cs.opacity,
     tip:e.getAttribute('data-tip')||'',go:e.getAttribute('data-tip-go')||'',title:e.getAttribute('title')||'',
     label:e.getAttribute('aria-label')||'',pill:e.querySelector('.fb-v')?getComputedStyle(e.querySelector('.fb-v')).visibility:/\d/.test(e.textContent)?'visible':'hidden'};},k);
-  if(phone)await pg.evaluate(()=>fbOpenPanel(true));
-  const lawsOrb=await orb(phone?'laws':'masks');
+  
+  const lawsOrb=await orb('masks');
   ok(lawsOrb&&!lawsOrb.lock&&lawsOrb.dis===null,tag+'a layer that is not a rung of the chain is never locked: '+JSON.stringify(lawsOrb));
   for(const [k,lk] of Object.entries(BAR)){
    const o=await orb(lk);
@@ -141,7 +141,7 @@ async function lockGate(browser,FILE,ok,booted){
    const b=t.querySelector('.tip-go'), r=b?b.getBoundingClientRect():null;
    return {on:t.classList.contains('on'),hidden:t.getAttribute('aria-hidden'),text:t.textContent,
     go:b?b.textContent.trim():'',gw:r?r.width:0,gh:r?r.height:0};});
-  const SAB=phone?'#fbpanel [data-fb="saboteurs"]':'#lbrow [data-lb="saboteurs"]';
+  const SAB='#lbrow [data-lb="saboteurs"]';
   if(!phone){
    await pg.hover(SAB); await pg.waitForTimeout(900);
    const h=await tipRead();
@@ -200,7 +200,7 @@ async function lockGate(browser,FILE,ok,booted){
 
   /* ---- 3 · THE DATA IS NOT DRAWN, ON THE WHEEL AND ON FRAMES ---- */
   await as('free');
-  if(phone)await pg.evaluate(()=>fbOpenPanel(false));
+  
   const dw=await pg.evaluate(()=>({vis:Object.keys(layVisible()),
    hit:HIT.filter(h=>/^(sab|cx|hy|sup)$/.test(h.k)).length,
    engine:compute().sabs.length, seen:computeSeen().sabs.length,cx:computeSeen().cxs.length,
@@ -252,7 +252,7 @@ async function lockGate(browser,FILE,ok,booted){
      with the ones that are never locked, below */
   for(const [k,g] of [['sab','sab'],['cx','cx'],['hy','hy'],['sup','sup']]){
    const e=bd[k];
-   ok(e&&e.lock===g&&e.dis==='true'&&e.mark&&e.w>=44&&e.h>=44,tag+'the Body\'s '+k+' overlay is locked and still 44 pixels, '+JSON.stringify(e));
+   ok(e&&e.lock===g&&e.dis==='true'&&e.mark&&e.w>=44&&e.h>=27 /* the rows give up height so the rail never scrolls, 27 to 34 (the owner, 25 December) */,tag+'the Body\'s '+k+' overlay is locked and still a full row, '+JSON.stringify(e));
    ok(e&&e.tip.indexOf(G.tierNm[need(g)].toLowerCase())>=0,tag+'and names the tier that opens it, '+need(g));}
   ok(await pg.evaluate(()=>!document.querySelector('#bmov [data-bmov="pain"]')),tag+'the Body has no Pain overlay at all'); /* CHANGED 22 December, owner ruling */
   for(const k of ['addr','flow'])
@@ -354,18 +354,18 @@ async function lockGate(browser,FILE,ok,booted){
     lines:document.querySelectorAll('.av-line').length};});
   ok(!av.card||(av.panel&&!av.noSab&&av.lines===0),tag+'the Avatar\'s Running card says it is locked and draws no tension line, '+JSON.stringify(av));
   const dr=await pg.evaluate(()=>{const n=W.filter(x=>x.sq>=4)[0]; runNodeDrill(n);
-   const t=document.body.innerText; return {lock:/Unlocked on tier one/.test(t),nothing:/nothing compounds from here/.test(t)};});
+   const t=document.getElementById('rdrill').textContent; /* the card itself: a wide window draws the Insight column in its place */ return {lock:/Unlocked on tier one/.test(t),nothing:/nothing compounds from here/.test(t)};});
   ok(dr.lock&&!dr.nothing,tag+'an address drill says what it feeds is locked, and never "nothing compounds from here", '+JSON.stringify(dr));
 
   /* ---- 9 · TIER ONE, TWO, THREE: each sees what the table says and no more ---- */
   for(const tier of ['one','two','three','four']){
    await as(tier);
-   if(phone)await pg.evaluate(()=>fbOpenPanel(true));
+   
    for(const [k,lk] of Object.entries(BAR)){
     const o=await orb(lk), want=seen(tier,k);
     ok(o&&(o.lock===null)===want,tag+'on tier '+tier+' '+lk+' is '+(want?'open':'locked')+', and SIGHT says '+need(k)+' opens it, '+JSON.stringify(o&&o.lock));
     if(o&&!want)ok(o.tip.indexOf(G.tierNm[need(k)].toLowerCase())>=0,tag+'on tier '+tier+' '+lk+' names '+need(k));}
-   if(phone)await pg.evaluate(()=>fbOpenPanel(false));
+   
    await pg.waitForTimeout(500);
    const v=await pg.evaluate(()=>({vis:Object.keys(layVisible()),
     kinds:[...new Set(HIT.map(h=>h.k).filter(k=>/^(sab|cx|hy|sup)$/.test(k)))].sort().join(),
