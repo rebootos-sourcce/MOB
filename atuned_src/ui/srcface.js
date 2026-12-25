@@ -1625,8 +1625,10 @@
   /* 21 December: busy meant every frame (60 a second) even while the face
      only waits for a reply to be made, which is when the page is also doing
      the parse, the request and the decode. Held to about 20 until a voice is
-     heard or a hand is on it; nothing at rest changes. */
-  nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP)?(VX.m==='hear'||VX.m==='taken'?33:50):0):(RM?167:45);
+     heard or a hand is on it; nothing at rest changes. Hearing them runs at 30:
+     nothing else is being made while they talk. A turn just taken is the busiest
+     moment there is, so it keeps the 20. */
+  nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP)?(VX.m==='hear'?33:50):0):(RM?167:45);
  }
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own

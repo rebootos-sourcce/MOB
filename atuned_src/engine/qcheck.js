@@ -1010,10 +1010,15 @@ var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing',
  /* what they are doing in the conversation is not a feeling put on them: the
     answer to "what's our topic" is "You were talking about your boss" */
  'talking','saying','asking','discussing','describing','dealing','venting','wondering','working'];
+/* AND A WORD PUT IN THEIR MOUTH, 25 December. "You said \u201chumiliated\u201d." went out to
+   somebody who never said it: words in quotation marks as theirs have to be theirs,
+   in their order, anywhere in what they have told it. */
+var SRC_FRIEND_QUOTE=/[^.!?]*\byou(?:'ve| just)? (?:said|say|told me|called|mentioned|wrote|used|named)\b[^.!?\u201c"]{0,30}(?:[\u201c"]([^\u201d"]*[.!?])[\u201d"]|[\u201c"]([^\u201d"]*)[\u201d"][^.!?]*[.!?]*)\s*/gi;
 function srcFriendCut(line,text){
- var said=qcSaid(String(text||'')), out=[];
- (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).forEach(function(x){
-  var t=x.trim(); if(!t)return;
+ var said=qcSaid(String(text||'')), out=[], his=' '+normMap(String(text||'')).s.trim()+' ';
+ line=String(line==null?'':line).replace(SRC_FRIEND_QUOTE,function(m,q,r){
+  var w=normMap(q||r||'').s.trim(); return !w||his.indexOf(' '+w+' ')>=0?m:'';}).trim();
+ srcSents(line).forEach(function(t){
   var m=SRC_FRIEND_YOU.exec(t.replace(/\u2019/g,"'"));
   if(m&&SRC_FRIEND_PASS.indexOf(m[1].toLowerCase())<0&&!qcHas(said,qcNorm([m[1]])[0]))return;
   out.push(t);});

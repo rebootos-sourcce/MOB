@@ -86,6 +86,7 @@ const look = p => p.evaluate(() => {
     askQs: SRC_CHAT.filter(r => r.key && r.key.indexOf('ask|') === 0).map(r => r.q),
     vet: SRC_VET ? { ok: SRC_VET.ok, q: SRC_VET.q, tried: SRC_VET.tried.length } : null,
     top: STR.heard && STR.heard.top ? { seat: STR.heard.top.seat, m: STR.heard.top.mentions, n: STR.heard.top.negated, rung: STR.heard.top.rung } : null,
+    afraid: ((STR.heard && STR.heard.seats) || []).filter(s => s.words.indexOf('afraid') >= 0).map(s => ({ seat: s.seat, m: s.mentions, n: s.negated, rung: s.rung }))[0] || null,
     move: srcTurn(STR.heard, { typed: !!ST_TEXT.trim(), passed: SRC_PASSED }).move,
     box: !!document.getElementById('sttext'), mic: !!document.querySelector('.st-glow'),
     toggle: !!document.getElementById('sttalk'),
@@ -266,9 +267,10 @@ require('./net.js').guardBrowser(browser);
         ST_TEXT = base + (base ? ' ' : '') + v; SRC_CHAT.push({ w: 'me', a: a, b: ST_TEXT.length, t: v });
         ST_PARSED = parseStory(ST_TEXT); stRefresh(); return true; }; });
     /* a finalised chunk calls srcTurnCommit by name, so this is the one it reaches */
-    await say(p, 'I did not sleep'); await say(p, 'afraid all night.');
+    /* "I did not sleep" is a saying of its own since 24 December and keeps its no to itself, so the no here is one that reaches */
+    await say(p, 'I was not'); await say(p, 'afraid all night.');
     const b = await look(p);
-    ok(!(b.top && b.top.m === 1 && b.top.n === 0), 'the boundary check catches a space join: top ' + JSON.stringify(b.top));
+    ok(!(b.afraid && b.afraid.m === 1 && b.afraid.n === 0), 'the boundary check catches a space join: ' + JSON.stringify(b.afraid));
     await p.cx.close();
   }
 
@@ -300,9 +302,9 @@ require('./net.js').guardBrowser(browser);
   const open1 = await p.evaluate(() => srcOpen());
   ok(a.rows.length === 1 && a.now === 1 && a.rows[0].say.indexOf(open1) === 0, 'an empty entry opens on the opener, one row: ' + JSON.stringify(a.rows[0] && a.rows[0].say.slice(0, 60)));
   ok(b.text === 'I did not sleep\nafraid all night.', 'each reply is appended to the one entry on its own line: ' + JSON.stringify(b.text));
-  ok(b.top && b.top.seat && b.top.m === 1 && b.top.n === 0, 'the first turn\'s "not" stops at the turn: afraid heard once, not negated, ' + JSON.stringify(b.top));
+  ok(b.afraid && b.afraid.m === 1 && b.afraid.n === 0, 'the first turn\'s "not" stops at the turn: afraid heard once, not negated, ' + JSON.stringify(b.afraid));
   const alone = await p.evaluate(() => { const h = srcHear('afraid all night.', null).top; return h && { seat: h.seat, rung: h.rung }; });
-  ok(alone && b.top.seat === alone.seat && b.top.rung === alone.rung, 'and it reads what the reply reads alone, ' + JSON.stringify(alone));
+  ok(alone && b.afraid && b.afraid.seat === alone.seat && b.afraid.rung === alone.rung, 'and it reads what the reply reads alone, ' + JSON.stringify(alone));
   ok(c.move === 'ask' && c.top.rung >= 7, 'the seat coming back across turns is asked about, rung ' + (c.top && c.top.rung));
   ok(c.said && c.rows.filter(x => x.cls === 'src-tn-now')[0].say.indexOf(c.said) === 0, 'the screen reader line carries the live turn: ' + JSON.stringify(c.said.slice(0, 70)));
   ok(d.now === 1 && d.pastWords.length > 0 && d.pastWords.every(Boolean), 'a text window, not a ring: every earlier Source AI turn still reads in full, ' + d.pastWords.length + ' with words');
@@ -368,7 +370,7 @@ require('./net.js').guardBrowser(browser);
     return { x, keys: Object.keys(x).sort(), chat: SRC_CHAT.length, text: ST_TEXT, json: JSON.stringify(CURP) }; });
   ok(g.x.text === 'I did not sleep\nafraid all night.\nStill afraid when he called.\nI am afraid of what he says next.\nAfraid, afraid, afraid.\nThen I left.',
     'Commit sends the reply still in the line, and the entry is the whole conversation\'s own words: ' + JSON.stringify(g.x.text.slice(-24)));
-  ok(g.keys.join(',') === 'asked,bands,imprints,lex,t,text', 'the entry keeps exactly what a box entry keeps: ' + g.keys.join(','));
+  ok(g.keys.join(',') === 'asked,bands,imprints,lex,moved,t,text', 'the entry keeps exactly what a box entry keeps: ' + g.keys.join(','));
   ok(JSON.stringify(g.x.asked) === JSON.stringify(parity) && g.x.asked.every(q => Object.keys(q).sort().join(',') === 'a,k,seat'),
     'what Source AI asked is a kind, a seat and what the person did, and nothing else: ' + JSON.stringify(g.x.asked));
   ok(!/You wrote|It lands|Cool\.|Sure, we can move on|Sure, let’s move on|What are we writing|Why there/.test(g.json), 'no line Source AI said is anywhere on the record');
@@ -426,7 +428,10 @@ require('./net.js').guardBrowser(browser);
       const twice = rows.filter((r, i) => i && /\?/.test(r) && /\?/.test(rows[i - 1]));
       ok(!twice.length, 'with the warm leads asking, never two Source AI rows in a row that end on a question: ' + JSON.stringify(twice));
     } else if (/\?/.test(model)) {
-      const bad = seen.flat().filter(r => r.ask || /\?/.test(r.q));
+      /* "You said X. Release it?" is the offer of 24 December, made once a talk after two answered questions */
+      const offers = seen.flat().filter(r => /^You said \u201c[^\u201d]+\u201d Release it\?$/.test(r.q));
+      ok(offers.length <= 1, 'a release is offered at most once in the talk: ' + JSON.stringify(offers));
+      const bad = seen.flat().filter(r => offers.indexOf(r) < 0 && (r.ask || /\?/.test(r.q)));
       ok(!bad.length, 'after a model question the reply asks nothing and is not a device ask: ' + JSON.stringify(bad));
     } else {
       ok(seen.flat().some(r => r.ask), 'after a model statement the device question still can fire: ' + JSON.stringify(seen.flat()));
@@ -588,6 +593,8 @@ require('./net.js').guardBrowser(browser);
   const run = async (p, lines) => {
     const out = [];
     for (const t of lines) {
+      /* words said before a reply is heard join the turn before them (srcTurnMore), so each turn waits until it was */
+      await p.waitForFunction(() => !SRC_VOICE.pendingPeer && !SRC_VOICE.heldPeer || performance.now() - SRC_VOICE.askedAt > 1600, null, { timeout: 8000 }).catch(() => {});
       const a = await srcRows(p), sa = await shown(p);
       const heard = await say(p, t);
       const b = await srcRows(p), sb = await shown(p);
@@ -657,6 +664,8 @@ require('./net.js').guardBrowser(browser);
   console.log('\n=== the diagnosis\'s other transcripts, each through one recording ===');
   for (const k of ['hi', 'wife', 'yeah', 'vent']) {
     const q = await open(browser, 1600, 1000);
+    /* a yes to "Release it?" goes on to the release and is no turn of the talk (tests/hubloop.js) */
+    if (k === 'yeah') await q.evaluate(() => { srcReleaseOffer = () => null; });
     const out = await run(q, TR[k]);
     const rows = await srcRows(q);
     ok(oneEach(out) && noRepeat(rows), k + ': one new Source AI turn a turn, never the one before it again: ' + brief(out));
@@ -1568,7 +1577,8 @@ require('./net.js').guardBrowser(browser);
      "My guess is it sits behind your stomach." and it never asked where. */
   {
     const q = await open(browser, 1600, 1000);
-    await q.evaluate(() => { STV.dash = true; stRender(); });
+    /* the offer of a release (24 December, held by tests/hubloop.js) would take the turn this reads */
+    await q.evaluate(() => { STV.dash = true; srcReleaseOffer = () => null; stRender(); });
     const turn = async t => { await q.evaluate(t => srcTurnCommit(t), t); await q.waitForTimeout(120);
       return q.evaluate(() => { const s = SRC_CHAT.filter(r => r.w === 'src').slice(-1)[0] || {};
         stType(); const rows = [...document.querySelectorAll('#stsrc [data-srcvrow] .ob-rowp')].map(x => x.textContent);

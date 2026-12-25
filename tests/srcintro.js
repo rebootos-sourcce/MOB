@@ -27,7 +27,7 @@
      2  THE REAL DOOR, at 1600 and at 390: it opens neither #srcintro nor
         onboarding, marks the profile onboarded at once, never marks the
         device as having seen the example (since it is never shown), and
-        lands straight on the dashboard (Summary). A second arrival is no
+        lands straight on the Story page (his 22 December ruling). A second arrival is no
         different. Checked against the build before this change, where a
         fresh profile behind the same door meets #srcintro first.
      3  THE SCREEN'S OWN MECHANICS, opened directly (srcIntro(done), the
@@ -278,7 +278,7 @@ for(const [W,H] of [[1600,1000],[390,844]]){
  await page.reload({waitUntil:'load'}); await booted(page);
  await openIntro(page); await page.waitForTimeout(300);
  const s2=await page.evaluate(()=>({intro:!!document.getElementById('srcintro'), ob:!!(OB&&OB.open)}));
- ok(!s2.intro&&s2.ob,'a second arrival goes straight to the first card'+at);
+ ok(!s2.intro&&s2.ob,'a second arrival goes straight to the first card'+at+' '+JSON.stringify(s2));
  await ctx.close();
 }
 

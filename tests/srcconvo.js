@@ -304,13 +304,13 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
     await p.evaluate(() => stMic()); await p.waitForTimeout(120); await talk(p);
     const c = await p.evaluate(n0 => __said.slice(n0), n0);
     ok(c.length === 1 && c[0].indexOf(opener) < 0, 'a press in the middle of a conversation says no opener: ' + JSON.stringify(c));
-    /* Commit is a new conversation, and it is greeted once more */
+    /* NO SECOND HELLO, 25 December: a kept entry in the same sitting is not greeted again */
     await p.evaluate(() => { stCommit(); });
     await p.waitForTimeout(500);
     const n1 = await p.evaluate(() => __said.length);
     await p.evaluate(() => { if (ST_LISTEN) stMic(); }); await p.waitForTimeout(120); await talk(p);
     const d = await p.evaluate(n1 => __said.slice(n1), n1);
-    ok(d.length >= 1 && d[d.length - 1].indexOf(opener) >= 0, 'after Commit the next press greets, once: ' + JSON.stringify(d));
+    ok(d.length === 1 && d[0].indexOf(opener) < 0 && !/^(?:Hey|Hi|Hello)\b/.test(d[0]) && d[0].indexOf('?') < 0, 'after Commit, in the same sitting, the next press says one short line and no second hello: ' + JSON.stringify(d));
     await p.cx.close();
   }
 
@@ -429,8 +429,9 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
         const cv = this.canvas, result = o.apply(this, arguments);
         if (cv && cv.id === 'srcface') {
           const label = String(t); window.__ft.push(label);
-          if (BANDS.some(b => label === b || label.startsWith(b + ', '))) {
-            const box = cv.getBoundingClientRect(), st = SrcFace.state(), host = document.getElementById('stuni');
+          const st = SrcFace.state();
+          if (st.seats.some(s => s.say && s.say === label)) {
+            const box = cv.getBoundingClientRect(), host = document.getElementById('stuni');
             // Positive control: the actual label is painted on the visible
             // Journal canvas while a reading is running, not in a parked face.
             if (host && host.contains(cv) && !cv.hidden && box.width > 100 && box.height > 100
@@ -463,7 +464,7 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
         landed: SRC_CHAT.some(row => row.w === 'me' && row.t === input),
         visibleSeats: window.__visibleSeats.slice(0, 3) };
     }, input);
-    ok(delivered && diag.landed && drewSeat, 'the visible circle drew canonical seat labels: ' + JSON.stringify([...new Set(ft)].slice(0, 6)) + ' delivered ' + delivered + ', drewSeat ' + drewSeat + ', canvas ' + JSON.stringify(diag));
+    ok(delivered && diag.landed && drewSeat, 'the visible circle drew the label of a seat it read, in the feeling or place they said: ' + JSON.stringify([...new Set(ft)].slice(0, 6)) + ' delivered ' + delivered + ', drewSeat ' + drewSeat + ', canvas ' + JSON.stringify(diag));
     ok(words.length === 0, 'and none of it is a state word at the centre: ' + JSON.stringify([...new Set(words)]));
     await p.cx.close();
   }

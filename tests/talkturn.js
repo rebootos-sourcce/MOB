@@ -188,6 +188,8 @@ const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t
   {
     const p = await open(browser);
     const r = await p.evaluate(async txt => {
+      /* its own opening, 2.6 seconds, draws every frame and is not what is measured */
+      await new Promise(z => setTimeout(z, 3000));
       window.SrcFace.frameProfile(true);
       window.SrcFace.read(txt);
       await new Promise(z => setTimeout(z, 200));

@@ -84,9 +84,13 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     s = await seen();
     ok(s[s.length - 2] === 'me: quick release' && /\?$/.test(s[s.length - 1]), 'CQ\'s own question is on the screen: ' + JSON.stringify(s.slice(-2)));
     await shot('asked');
-    await p.click('#hubno'); await p.waitForTimeout(300);
+    /* 25 December: how long is asked first, with a button for each length; that is the press */
+    await p.click('.hubsz[data-n="20"]'); await p.waitForTimeout(300);
     s = await seen();
-    ok(s[s.length - 2] === 'me: No.' && /^cq: Okay/.test(s[s.length - 1]), 'and the answer to a press is there: ' + JSON.stringify(s.slice(-2)));
+    ok(/^me: \d+ minutes?/.test(s[s.length - 2]) && /^cq: .*\?$/.test(s[s.length - 1]), 'and the answer to a press is there, with what CQ asks next: ' + JSON.stringify(s.slice(-2)));
+    /* the release card is up over the page by now, and closing it ends the question */
+    await p.click('#relx'); await p.waitForTimeout(400);
+    ok(!(await p.$('#hubyes')) && !(await p.$('#hubno')), 'a yes and a no that would answer nothing are not left behind');
     reply = 'You are a coward and you will always be one.';
     await type('I said nothing back to him');
     s = await seen();
@@ -128,8 +132,9 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
       const L = document.getElementById('cqread'), l = L && L.lastElementChild; return { last: v(l), yes: v(document.querySelector('.hubsz')), no: v(document.querySelector('.hubsz:last-child')), box: v(document.getElementById('j3line')), sw: document.documentElement.scrollWidth <= innerWidth }; });
     ok(jg.sw && [jg.last, jg.yes, jg.no, jg.box].every(x => x && x.in && x.hit), 'journal: the answer, its five lengths and the line to write on are all in view with nothing over them: ' + JSON.stringify(jg));
     await shot('journal');
-    if (await p.$('#hubno')) { await p.click('#hubno'); await p.waitForTimeout(300); }
-    s = await seen(); ok(s[s.length - 2] === 'me: No.' && /^cq: Okay/.test(s[s.length - 1] || ''), 'journal: and the answer to a press is there: ' + JSON.stringify(s.slice(-2)));
+    await p.click('.hubsz[data-n="20"]'); await p.waitForTimeout(300);
+    s = await seen(); ok(/^me: \d+ minutes?/.test(s[s.length - 2]) && /^cq: .*\?$/.test(s[s.length - 1] || ''), 'journal: and the answer to a press is there: ' + JSON.stringify(s.slice(-2)));
+    if (await p.$('#relx')) { await p.click('#relx'); await p.waitForTimeout(400); }
     j = await line('start my ritual'); s = await seen();
     ok(j.text === day && s.some(x => x === 'me: start my ritual') && /^cq: /.test(s[s.length - 1] || ''), 'journal: and so is the ritual\'s: ' + JSON.stringify(s.slice(-2)));
     ok(!errs.length, 'no page error' + (errs.length ? ': ' + errs.join(' | ') : ''));

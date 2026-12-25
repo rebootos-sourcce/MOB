@@ -126,7 +126,8 @@ async function open(browser, opt) {
    the whole Journal before it asks, and on a loaded host the second press
    landed while the first greeting was still on its way and cut it, so the
    check graded its own timing and not the build. */
-const settle = p => p.waitForFunction(() => !SRC_VOICE.pendingAbort && !SRC_VOICE.el && !ST_HUSH && (!ST_WANT_LISTEN || __mic.live()), null, { timeout: 8000 }).catch(() => {});
+/* a reply waits for the end of his breath before it is said (srcBreath), so a held one is not a finished turn */
+const settle = p => p.waitForFunction(() => !SRC_VOICE.pendingAbort && !SRC_VOICE.pendingPeer && !SRC_VOICE.heldPeer && !SRC_VOICE.el && !ST_HUSH && (!ST_WANT_LISTEN || __mic.live()), null, { timeout: 8000 }).catch(() => {});
 const press = async p => { await p.evaluate(() => stMic()); await p.waitForTimeout(30); await settle(p); await p.waitForTimeout(30); };
 const live = p => p.waitForFunction(() => __mic.live(), null, { timeout: 8000 }).catch(() => {});
 const say = async (p, t) => { await live(p); await p.evaluate(t => __mic.say(t), t); await p.waitForTimeout(60); await settle(p); await p.waitForTimeout(30); };
@@ -297,7 +298,7 @@ graded('h01')(async p => {
   const L = await p.evaluate(() => ({ played: __played.slice(), said: __said.slice(), back: SRC_BACK.slice(), open: SRC_OPEN }));
   const backLine = x => L.back.indexOf(x.t) >= 0;
   const shown = L.played.filter(x => !backLine(x));
-  ok(L.played.length >= 3 && shown.some(x => x.t.indexOf(L.open) >= 0), 'h01 the ledger saw the opener and the replies play, ' + L.played.length + ' played');
+  ok(L.played.length >= 3 && shown.some(x => x.t.indexOf(L.open) >= 0), 'h01 the ledger saw the opener and the replies play, ' + L.played.length + ' played ' + JSON.stringify([L.played.map(x => x.t), L.said]));
   const unmatched = shown.filter(x => x.t !== x.reply || !x.printed);
   ok(!unmatched.length, 'h01 every line that played, the opener included, is the Source AI row on screen at that moment, word for word: ' + JSON.stringify(unmatched));
   const twice = L.played.filter((x, i) => i && x.t === L.played[i - 1].t);
