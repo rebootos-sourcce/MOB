@@ -6697,6 +6697,7 @@ CHILD.forEach(function (c) { p.axes[c.nm] = { held: AXIS_BLANK, opp: 0 }; });
 SI.forEach(function (l) { p.laws[l.nm] = null; });
 p.trace = traceNew();
 p.summaries = dlyBlank();
+p.memory = memBlank();
 return p;
 }
 var LAW_UNSET = {}, LAW_SEED = {};
@@ -6760,6 +6761,8 @@ if (!p.practice || typeof p.practice !== 'object' || Array.isArray(p.practice))
 p.practice = practiceBlank();
 if (!p.summaries || typeof p.summaries !== 'object' || Array.isArray(p.summaries))
 p.summaries = dlyBlank();
+if (!p.memory || typeof p.memory !== 'object' || !Array.isArray(p.memory.kept))
+p.memory = memBlank();
 if (!p.soul)
 p.soul = { doms: [0], arcs: [0, 1], roots: [], from: 'default' };
 ixFill(p);
@@ -10953,6 +10956,7 @@ return m[1].split(' ').length > 3 || /\b(?:that|this|it|he|she|they|him|her|them
 cqPlug({ id: 'ritual', asks: [{ name: 'ritadd', kind: 'job', words: function (t) { var m = HUBS_ADD.exec(t); return m && { arg: m[1] }; } }, { name: 'ritdid', kind: 'job', words: HUBS_DID }] });
 cqPlug({ id: 'release', asks: [{ name: 'fullrel', kind: 'job', words: [HUBS_FULL] }] });
 cqPlug({ id: 'cq', asks: [{ name: 'quiet', kind: 'read', words: hubSetAskQuiet }] });
+function memBlank() { return { kept: [], no: [] }; }
 const SI_SELFQ = {
 Truth: { st: "When I describe what happened, the words match what my body actually registered, even when a softer version would land easier." },
 Transparency: { st: "People close to me can see my real reasons for doing things. I'm not running a version of events for an audience." },
