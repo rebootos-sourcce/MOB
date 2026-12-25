@@ -34,10 +34,13 @@ let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '
  const L=await p.evaluate(()=>go(3000));
  ok(L.every(x=>x.m==='listen'),'LISTEN: the microphone open and nothing said is the slow breath');
  ok(Math.max(...L.map(x=>x.r[3]))-Math.min(...L.slice(100).map(x=>x.r[3]))>.5,'LISTEN: and it breathes');
- await p.evaluate(()=>{ST_LIVE='one';go(240);ST_LIVE='one two';go(240);ST_LIVE='one two three';});
- const H=await p.evaluate(()=>go(240));await shot(p,'hear');
+ /* five words at uneven gaps, so one word's light is never read as the next one's; ring i repeats the outside ring this much later */
+ const H=await p.evaluate(()=>{const o=[];ST_LIVE='a';go(200);[90,140,200,110,230].forEach((g,i)=>{ST_LIVE+=' w'+i;o.push(...go(g));});return o;});
+ const late=i=>{let b=0,m=-9;for(let L=0;L<=40;L++){let x=0,y=0,xx=0,yy=0,xy=0,n=0;for(let k=L;k<H.length;k++){const u=H[k-L].r[6],v=H[k].r[i];x+=u;y+=v;xx+=u*u;yy+=v*v;xy+=u*v;n++;}
+   const c=(n*xy-x*y)/Math.sqrt(Math.max(1e-12,(n*xx-x*x)*(n*yy-y*y)));if(c>m){m=c;b=L*10;}}return b;};
+ await shot(p,'hear');
  ok(H.every(x=>x.m==='hear'),'HEAR: '+J([...new Set(H.map(x=>x.m))]));
- ok(peak(H,6)<peak(H,3)&&peak(H,3)<peak(H,0),'HEAR: the light travels in, comes on at '+J([6,3,0].map(i=>peak(H,i)))+' ms from the outside');
+ ok(late(3)>=80&&late(3)<=160&&late(0)>=190&&late(0)<=290,'HEAR: the light travels in, the middle ring '+late(3)+' ms and the inner ring '+late(0)+' ms behind the outside');
  const W=await p.evaluate(()=>go(6000));await shot(p,'hold');
  const h=W[W.length-1],h1=W[120];
  ok(h.m==='hold'&&W.findIndex(x=>x.m==='hold')*10<=60,'HOLD: starts a quarter second after the last word');

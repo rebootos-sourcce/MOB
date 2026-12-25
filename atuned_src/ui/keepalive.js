@@ -102,7 +102,7 @@ function kaEnsure(){
  try{
   /* the system's category for a page that is a player and not a sound effect
      (also set in sfxCtx, which a Listen that opened through bedCtx skips) */
-  try{ if(navigator.audioSession)navigator.audioSession.type='playback'; }catch(e){}
+  sndSession();
   if(typeof ac.createMediaStreamDestination!=='function'||typeof Audio!=='function')return false;
   var dst=ac.createMediaStreamDestination(), osc=ac.createOscillator(), z=ac.createGain();
   z.gain.value=0; osc.connect(z); z.connect(dst); osc.start();

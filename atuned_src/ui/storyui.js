@@ -2515,7 +2515,10 @@ function srcThrOffer(){
   if(f&&srcLineOk(fs,fc)){SRC_THR.pending={pid:CURP.id,back:f.id,nm:f.nm,say:fs,ctx:fc}; return SRC_THR.pending;}
   /* AND WHAT WAS LEFT OPEN IS NOT OFFERED HERE, 24 December, his talk that
      night: "Let's choose a new thread", said twice. The hello is a hello. He
-     asks to pick it up and the hub answers from the same ledger (HUB_THREAD). */
+     asks to pick it up and the hub answers from the same ledger (HUB_THREAD).
+     Unless he said yes to coming back to it, 25 December (ui/memoryui.js): that
+     one he asked for, and its line has the way out in it. */
+  var mh=typeof memHello==='function'?memHello():null; if(mh&&srcLineOk(mh.say,mh.ctx)){SRC_THR.pending=mh; return mh;}
   return null;
  }catch(e){return null;}}
 /* THE PLUCK ON THE PAGE, 24 December (engine/pluck.js picks, paces and words
@@ -3524,7 +3527,7 @@ function srcPaint(){
  var ask=turn.move==='ask'?srcAskVetted(turn,heard):'';
  var startupWait=STV.chat&&srcModelStartupEligible(turn);
  /* Do not log a suggested question while recovery or its startup check owns the turn. */
- var pk=STV.chat&&turn.move!=='safe'?srcTookCur(turn)||srcPluckCur(turn,startupWait||SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'):null;
+ var pk=STV.chat&&turn.move!=='safe'?srcTookCur(turn)||(typeof memCur==='function'?memCur(turn):null)||srcPluckCur(turn,startupWait||SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'):null;
  if(turn.move==='ask'&&!pk&&!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))srcLog(turn.why,turn.seat);
  /* THE QUESTION, AND THE TWO PRESSES THAT CHANGE IT, ON THE RIGHT. Round LT,
     his words: "The cycle a new question needs to go on the right hand side.
@@ -5120,6 +5123,11 @@ function srcHearLate(alts){
    which is empty on the person's own no to past entries. Words only reach the
    server through srcPersonBrief (engine/srcmodel.js), name taken out. */
 var SRC_BRIEF_LAST=null, SRC_BRIEF_USED=[];
+/* their own older lines about who or what this turn names (srcAbout), with the day. None unless past entries are on */
+function srcAboutNow(text){
+ var u=srcLatestUserTurn();
+ return srcAbout(text,srcMine(u),srcHistoryEntries()).filter(function(r){return typeof memShown!=='function'||memShown(r.text,text);})
+  .map(function(r){var d=new Date(r.t); return {t:r.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});}
 function srcPersonBriefNow(who,userText,story){
  var r=null,o={};
  if(Array.isArray(story)&&story.length)o.story=story;
@@ -5175,9 +5183,14 @@ function srcPersonBriefNow(who,userText,story){
   if(c){if(c.src==='inferred'||/\bpoint\b/.test(c.text))o.week=c.text;else o.change=c.text;}});
  /* the past only when his words now touch it or he asks for it (srcBriefTouches) */
  var past=srcBriefAsksPast(userText), near=function(t){return past||srcBriefTouches(userText,t);};
- T(function(){o.excerpts=srcHistoryEntries().filter(function(e){return e&&e.text&&near(e.text);}).slice(-3).reverse().map(function(e){
+ /* what they asked CQ to remember, only where today's words name it, and nothing
+    old that names what they said no to (ui/memoryui.js) */
+ T(function(){o.memory=memBriefNow(userText);});
+ var shown=function(t){return typeof memShown!=='function'||memShown(t,userText);};
+ T(function(){o.excerpts=srcHistoryEntries().filter(function(e){return e&&e.text&&near(e.text)&&shown(e.text);}).slice(-3).reverse().map(function(e){
   var d=new Date(e.t); return {t:e.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});});
- T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p))o.thread=th.p;});
+ T(function(){if(!o.excerpts||!o.excerpts.length)o.excerpts=srcAboutNow(userText);});
+ T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p)&&shown(th.p))o.thread=th.p;});
  T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;if(!l||!near(l.text))return;
   if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&own(K2BAND[k])&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
  /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
@@ -5433,7 +5446,10 @@ function srcModelAsk(cur,kind,turn,plan,tries){
   /* THE NOTES STAY OUT OF A TURN THAT NAMES A FEELING, CORRECTS OR COMPLAINS,
      24 December: his own earlier words of this story are all that goes */
   var rn=lucRead(sent.text,srcCqLast()), tale=catchStory(srcThreadStory(recent,who),recent,who);
-  try{ticket.brief=rn.act||rn.deep||rn.feel.length||srcShiftAsk(sent.text)?(tale.length?srcPersonBrief({story:tale},who,[]):null):srcPersonBriefNow(who,sent.text,tale);}catch(e){ticket.brief=null;}}
+  /* AND WHEN IT NAMES A FEELING, WHAT THEY SAID BEFORE ABOUT THAT PERSON OR THING, 25 December (move 5 of getting CQ
+     to an A): two of their own dated lines at most, and nothing the app worked out. A correction or a complaint gets none */
+  var shut=rn.act||rn.deep||srcShiftAsk(sent.text)||srcPutsRight(sent.text), hurt=!shut&&srcNamesFeeling(sent.text,rn), near=hurt?srcAboutNow(sent.text):[];
+  try{ticket.brief=shut||hurt?(tale.length||near.length?srcPersonBrief({story:tale,excerpts:near},who,[]):null):srcPersonBriefNow(who,sent.text,tale);}catch(e){ticket.brief=null;}}
  /* a guess goes only to a server that says it knows one from a fact; an older
     one calls every note true, so it is sent the notes without them */
  ticket.briefText=ticket.brief?(SRC_MODEL.briefGroups?ticket.brief.text:ticket.brief.sure):'';
@@ -5528,6 +5544,7 @@ function srcModelLand(ticket,mt,r){
   /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
      when the newest one in the talk it was shown landed on the record */
   if(kept&&srcDoneClaim(kept)&&!ticket.did)kept=SRC_NOT_DONE;
+  if(kept&&typeof memLand==='function')kept=memLand(kept,row);
   var gc=srcGuideCtx(ticket.user,fctx.prev,ticket.guide), gh=null;
   /* only the sentence that broke a rule goes (srcReplyCut, engine/qcheck.js) */
   if(kept&&!stSafe()){

@@ -1,16 +1,16 @@
 # What's running
 
-## 25 December, 09:45 UTC. The newest note, and it wins over every one below
+## 25 December, 10:00 UTC. The newest note, and it wins over every one below
 
 **The board now shows only the alpha, in plain names.** He typed: "I don't even know what like half these are." and "It's like half the shit's being invented by you." Twelve cards moved into one quiet line at the foot, Backlog. Press it to see each one and where it came from. Nothing was deleted from `boards/status.json`.
 
-- **Where it stands: 211 of 242 lines done, 87 percent. MVP 100, KPI 100.** A line that is built and live counts as done. His words: "Move past the proven part. If the code is done and you say that it's done, then I'll validate it in software. If I don't say anything about it, just keep moving on." This replaces the rule from earlier today that a named test had to prove it first. A small tick marks the lines a test proves.
+- **Where it stands: 217 of 242 lines done, 89 percent. MVP 100, KPI 100.** A line that is built and live counts as done. His words: "Move past the proven part. If the code is done and you say that it's done, then I'll validate it in software. If I don't say anything about it, just keep moving on." This replaces the rule from earlier today that a named test had to prove it first. A small tick marks the lines a test proves.
 - **15 of 19 cards at 80.** All 18 faults a tester would hit are fixed and live. **Read the MVP figure with this beside it:** the team walked both live paths with a stand in account. Nobody has yet made a real account and run a release with the voice on, because that takes a real email and spends on the voice. Those steps are yours, and the lines carry the arrow that means so.
 - **Three open CQ cards:** How CQ listens and talks, CQ and story threads, CQ as a guide. Older finished CQ work is one card under Done.
 - **Put right:** the dark look was shown as done and is not. A builder is on it, so it is 3 of 4. No ruling had put it off. Compass went to the backlog with its three small extras still open. The avatar figure from a real scan went to the backlog too: it needs a scan bought or commissioned, and the alpha ships with today's figure.
 - **The close-out review is done.** `BUILD-ORDER.md` is the one plan. It gives each file one owner, because the same files were open in two to four copies at once, and that was the waiting.
 - **How we build changed at 08:10 UTC.** Nobody rebuilds by hand any more: the publish run does it. Each builder runs the test for what changed and nothing wider. The full tests run at night, as he ruled on 21 December. The old way had a queue about 40 deep.
-- **All seven review seats have reported, and every finding has an owner.** One P0 fault is still being fixed: words typed to CQ are kept as part of the story. The rest are live.
+- **All seven review seats have reported, and every finding has an owner.** Every P0 fault the review found in the app is live. The one P0 left is the server half of CQ's guide, which waits for your yes.
 - **The cut list is taken, the team's pick.** What moved is in the backlog, and nothing was deleted. No new page, card or look goes live after 31 December. 1 to 3 January is fixes, words and walking the path.
 - **Put right: CQ's guide for a hard moment was marked done and is half done.** The app half is live. The server half waits for your yes, step 1 on your list. Until then CQ does not get that guide.
 - **The plan for getting CQ to an A is agreed.** Six moves with dates, at the top of the CQ part of `BUILD-ORDER.md`. What CQ does can be held to 100 percent by code: nothing kept without a yes, and never "done" when nothing was saved. What CQ says cannot, so the honest number is a count of misses in real replies, read by people.
@@ -21,7 +21,7 @@
 
 **Push rule, for every builder, from 25 December:** push to trunk only in the first 3 minutes of each quarter hour, UTC. Each push cancels the publish in hand, and twice today that kept finished work off the site. The full way of working is at the top of `BUILD-ORDER.md`.
 
-**What to look at:** https://atuned.world/validate is a walk of 32 steps, about 40 minutes, with what you should see at each (`VALIDATE.md`). No word on a step means it passes. A step you say is wrong becomes a P0 line on its card.
+**What to look at:** https://atuned.world/validate is a walk of 33 steps, about 40 minutes, with what you should see at each (`VALIDATE.md`). No word on a step means it passes. A step you say is wrong becomes a P0 line on its card.
 
 **Your list. Do it top to bottom, in one sitting.** The first six are P0: the alpha cannot open without them. The rest is optional.
 

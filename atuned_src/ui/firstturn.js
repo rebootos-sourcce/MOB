@@ -163,10 +163,10 @@ function fsCard(){
   v:k==='release'?qpgMin(CQ_SIZES[0])+' min':''});}
 function fsOpen(){
  fsClose(true);
- var won=FS.got.length>0;
+ var won=FS.got.slice();
  FS.up=true; FS.show=FS.got; FS.got=[]; FS.at=Date.now();
  if(!fsCard()){FS.up=false; return false;}
- FS.owed=won;   /* an award held back by the first run is heard with its card (rvReveal) */
+ FS.owed=won.length?won:null;   /* what this card names is heard once, with it (rvReveal) */
  if(!FS.hello)fhCard();   /* and CQ says it (ui/hubfirst.js) */
  rvSoon(); clearTimeout(FS.t); FS.t=setTimeout(fsTick,400); return true;}
 function fsClose(keep){
