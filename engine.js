@@ -10024,6 +10024,15 @@ var UNPACK_BASE={
     tests/engine.js CA-01 holds these numbers to that row. Three levels at
     21, 42 and 63 since ruling 248, 18 December. */
  'challenge:level':'A level comes with the days you did the challenge, not in a row, at 21, 42 and 63, and each level adds one point to your coherence.',
+ /* QUESTS, 24 December (ui/questui.js). */
+ 'quest':'A quest is one change you took on, with a few small things to do each day until it is part of you.',
+ 'side quest':'A side quest is a short extra one that turns up when you finish something, and it is yours to take or leave.',
+ 'quest:level':'You pick the level and you can change it any time.',
+ 'quest:release':'A release is a list you run once to let one thing go.',
+ 'quest:reframe':'A reframe is the same thing said the way you want it to be.',
+ 'quest:practice':'A practice is a small thing you do with your body or your breath.',
+ 'quest:challenge':'A challenge is something you do out in your day.',
+ 'quest:landed':'Only you can say if this change is part of you now.',
  /* THE CHILD EMOTIONS' LEVEL OF THE STACK, 18 November. The five-tab row printed
     this sentence as the first tab's tooltip, in ui/ui.js, as a literal that
     stood nowhere else. The tabs are gone ("Let's unnest them") and the sentence
@@ -40996,11 +41005,11 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','turn','thread','stack','change'];
+var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
-var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','turn','change'];
+var SRC_BRIEF_REC=['cq','laws','last','practice','ritual','quest','turn','change'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -41062,6 +41071,12 @@ function srcPersonBrief(o,who,skip){
  var ls=cl(o.lastRelease,120); if(ls)P.last={w:ls.split(', '),t:'Last release: '+ls+'.'};
  var pr=cl(o.practice,80); if(pr)P.practice={w:[],t:'Practice: '+pr+'.'};
  var rt=cl(o.ritual,60); if(rt)P.ritual={w:[rt],t:'Today\u2019s ritual: '+rt+'.'};
+ /* THE QUEST UNDER WAY, 24 December: its name and the day, read by the quest's
+    own card (questBrief), the way the laws and the releases are read by theirs.
+    A paused quest, or none, is no line. The level is not in it: how big a
+    quest is belongs to the person and is never CQ's to raise. */
+ var qc=typeof cqCard==='function'?cqCard('quest'):null, qt=o.quest!==undefined?o.quest:qc&&qc.brief?qc.brief():null;
+ var qn=qt?cl(qt.title,80):''; if(qn)P.quest={w:[qn],t:'Their quest: '+qn+', day '+qt.n+' of '+qt.m+'.'};
  /* the first turn of the loop is closed (firstClosed, engine/firstturn.js), so
     CQ never walks a person through a first session they have had */
  if(o.turn===true)P.turn={w:[],t:'They have told a story, run a release and done one small act, so they are not new here.'};
@@ -52967,6 +52982,8 @@ var QUEST_FIRST={offered:-3, accepted:-2, started:-1};
 var QUEST_OPEN=['offered','accepted','active','paused'];
 var QUEST_KINDS=['main','side'];
 var QUEST_STEP={release:'release', reframe:'reframe', practice:'behavior', challenge:'real_world_action'};
+/* and back: the practice store's word for a step to the word a quest uses */
+function questStepKind(type){return Object.keys(QUEST_STEP).filter(function(k){return QUEST_STEP[k]===type;})[0]||'practice';}
 var QUEST_ONCE=['accepted','started','declined','completed','cancelled'];
 var QUEST_REF=['ritual','event','release','challenge','evidence'];
 var QUEST_PAT=['saboteur','structure','family','pole','emotion','address'];
@@ -53347,17 +53364,86 @@ function questAppears(p,done){
  return questList('side').filter(function(d){
   return d.after.on===done.on&&!questRuns(p).some(function(r){return r.q===d.id;});});}
 
+/* WHAT IS WAITING TO BE ASKED, read off the record and written nowhere: nothing
+   is kept without a yes, so an offer nobody has answered is not on the record.
+   A side quest sits beside a main one, so it is a completion since a main quest
+   was first taken on that brings one, and none is due while one is under way.
+   The answer is what is kept (questTake, questTurnDown), and either one ends it. */
+function questDue(p){
+ var mains=questRuns(p).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
+  .filter(function(x){return x.d&&x.d.kind==='main'&&x.s.acceptedAt;});
+ if(!mains.length||questRuns(p).some(function(r){var d=questRunDef(r);
+  return d&&d.kind==='side'&&['offered','accepted','active','paused'].indexOf(questState(r).status)>=0;}))return [];
+ var since=mains.reduce(function(m,x){return Math.min(m,Date.parse(x.s.acceptedAt));},Infinity), out=[], on=[];
+ var late=function(t){return Date.parse(t)>=since;};
+ mains.forEach(function(x){if(x.s.status==='completed')on.push({on:'quest',id:x.r.id});});
+ rcptOf(p.id,false).forEach(function(c){if(!c.halted&&late(c.t))on.push({on:'release',id:c.id});});
+ (p.rituals||[]).forEach(function(x){if(x&&x.done!==false&&late(typeof x.done==='string'?x.done:x.t))on.push({on:'ritual',id:x.t});});
+ chalRows(p).forEach(function(r){on.push({on:'challenge',id:r.id});});
+ on.forEach(function(c){questAppears(p,c).forEach(function(d){
+  if(!out.some(function(x){return x.def.id===d.id;}))out.push({def:d, after:c});});});
+ return out;}
+
+/* ---------------- one press, one record ----------------
+   A press on a screen is more than one act, and a save between two of them
+   could leave the first on the record without the second. These join the acts
+   into one practice object, so questKeep writes both or neither. */
+function questWith(p,P){return Object.assign({},p,{practice:P});}
+/* the person's yes to a quest: offered, by whoever put it to them, and taken */
+function questTake(p,q,level,o){
+ o=o||{};
+ var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
+ return questAccept(questWith(p,f.practice),f.run,{by:o.by, now:o.now, level:level});}
+function questTurnDown(p,q,o){
+ o=o||{};
+ var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
+ return questDecline(questWith(p,f.practice),f.run,{by:o.by, now:o.now});}
+/* A PRACTICE THE PERSON SAYS THEY DID. It is written as the person's own
+   evidence and then named by the quest, the way any other record is. A
+   release is not said, it is run, and its receipt is what counts. */
+function questPressId(day,step){return ('qe:'+day+':'+step).slice(0,64);}
+function questPress(p,id,stepId,o){
+ o=o||{};
+ if(o.by!=='person')return qsNo('only person may say a practice is done');
+ var run=questRun(p,id), t=run?questRead(p,run,o):null, x=t&&t.practices.filter(function(s){return s.id===stepId;})[0];
+ if(!x)return qsNo('that practice is not in this quest today');
+ if(x.type==='release')return qsNo('a release counts by its own receipt');
+ if(x.done)return questSame(p,run);
+ var at=qsIso(o.now), ev=questPressId(pracDay(at),x.id);
+ var r=practiceDo(qsP(p),'evidence_record',{id:ev, source:'user', type:'behavioral', dimension:'effect', timestamp:at,
+  goal_id:questGoalId(id), protocol_id:questPlanId(id), notes:x.say},at);
+ return r.ok?questDid(questWith(p,r.P),id,{kind:'evidence',id:ev},o):qsNo(r.errs);}
+/* a change CQ proposed and the person's yes to it, one record: the proposal
+   carries CQ as its author and the answer carries the person */
+function questAgree(p,id,change,o){
+ o=o||{};
+ var a=questAdapt(p,id,change,{by:'cq', now:o.now}); if(!a.ok)return a;
+ return questAnswer(questWith(p,a.practice),id,true,{by:o.by, now:o.now});}
+
 /* ---------------- the readers ---------------- */
+/* what the notes CQ is given may say of a quest: its name and the day, and
+   nothing about its size, which is the person's and never CQ's to raise */
+function questBrief(p){
+ var t=p?questToday(p):null; return t?{title:t.title, n:t.n, m:t.m}:null;}
 /* TODAY, for the quest under way: o.kind side reads the one beside it. n is
    the day they are on, one past the days kept and never past m, so a missed
    or a paused day costs nothing. */
 function questToday(p,o){
  o=o||{};
- var run=questActive(p,o.kind)[0], d=questRunDef(run); if(!d||!questShows(d))return null;
+ var run=questActive(p,o.kind)[0]; return run?questRead(p,run,o):null;}
+/* ONE RUN AS A SCREEN SHOWS IT, whatever state it is in: today's reader above
+   asks it for the one under way, and the Avatar page for a paused or a
+   finished one too, so neither works out a day or a level for itself. done
+   says which of the plan's practices were kept today: a release by its
+   receipt, any other by the record its own press wrote (questPress). */
+function questRead(p,run,o){
+ o=o||{};
+ var d=questRunDef(run); if(!d||!questShows(d))return null;
  var s=questState(run), L=questLevelOf(d,s.level), days=questDays(p,run,o.now), today=pracDay(o.now||Date.now());
  var kept=days.indexOf(today)>=0, ix=prIndex(p.practice), e=ix.protocols[questPlanId(run.id)];
  var steps=function(v){return v?v.steps.step_ids.map(function(i){var x=ix.protocol_steps[i];
-  return {id:x.id, type:x.type, say:x.instruction, practice:x.practice||null};}):[];};
+  return {id:x.id, type:x.type, k:questStepKind(x.type), say:x.instruction, practice:x.practice||null,
+   done:s.refs.some(function(r){return (x.type==='release'?r.kind==='release':r.id===questPressId(today,x.id))&&questRef(p,r,r.on).day===today;})};}):[];};
  return {run:run.id, id:d.id, v:d.v, kind:d.kind, placeholder:d.placeholder===true, title:d.title, intention:d.intention,
   duration:d.days, level:s.level, time:L?L.time:null, how:L?L.how:null, status:s.status,
   arch:questKeepOf(d.arch,s).map(function(a){return {id:a, nm:questArchNm(a)};}), pats:questKeepOf(d.pats,s).map(questPat),
@@ -53448,7 +53534,8 @@ if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  questOffer:questOffer, questAccept:questAccept, questStart:questStart, questDecline:questDecline, questSetLevel:questSetLevel,
  questPause:questPause, questResume:questResume, questAdapt:questAdapt, questAnswer:questAnswer, questDid:questDid,
  questComplete:questComplete, questCancel:questCancel, questCorrect:questCorrect, questReportLived:questReportLived,
- confirmEmbodiment:confirmEmbodiment, questKeep:questKeep, questAppears:questAppears, questToday:questToday, questWhy:questWhy,
+ confirmEmbodiment:confirmEmbodiment, questKeep:questKeep, questAppears:questAppears, questDue:questDue, questRead:questRead, questToday:questToday,
+ questTake:questTake, questTurnDown:questTurnDown, questPress:questPress, questAgree:questAgree, questBrief:questBrief, questWhy:questWhy,
  primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy});}
 /* ============================================================
    THE STORY IS READ AGAIN WHEN THE LEXICON MOVES, QUIETLY. Ruled 18
@@ -54386,6 +54473,26 @@ cqPlug({id:'story',asks:[{name:'story',kind:'read',net:'tell-a-story',offer:'Wan
 cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',net:'archetypes',also:true,words:HUB_ARCH},
  {name:'sun',kind:'read',net:'sun-sign',words:HUB_SUN},{name:'stack',kind:'read',net:'chosen-stack',words:HUB_WHO}]});
 cqPlug({id:'progress',asks:[{name:'points',kind:'read',net:'points',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',net:'achievements-earned',also:true,words:HUB_DID}]});
+/* THE QUEST, 24 December (ui/questui.js has the hands). Every form names the
+   word quest except the level, which is asked with its own number or by "my
+   level", so a story about somebody's quest starts nothing. A level has no net:
+   its size is the person's, so the model may never bring one up. */
+var HUB_QUEST=[/^(?:what is|which is|tell me|tell me about|show me|read me|how is|where am i (?:on|in|with)|what day (?:am i on|is it) (?:in|on|of|for))\s+(?:my|today's|the)\s+(?:side\s+)?quest(?:\s+(?:going|today|now|right now|again))*$/,
+ /^(?:do i have|am i on)\s+a\s+quest(?:\s+(?:today|now|on|right now))*$/];
+var HUB_QUESTWHY=/^(?:why (?:this|that|my|do i have this|am i on this|did you (?:pick|give me|choose) (?:this|that))\s+quest|why is (?:this|that) my quest|what is my quest for)$/;
+var HUB_QUESTSHOW=/^(?:(?:open|show me|take me to|go to)\s+(?:my\s+)?(?:quests|quest page|quest screen)|(?:give me|offer me|start|show me|find me|choose|pick|i want)\s+a\s+(?:new\s+)?quest)$/;
+var HUB_QUESTACT=/^(pause|resume|restart|continue|unpause|stop|end|quit|cancel|drop)\s+(?:my|the|this)\s+quest(?:\s+(?:for now|now|today|again))?$/;
+var HUB_QUESTLV=/^(?:change|set|move|switch|put|turn|make|take)\s+(?:my|the)\s+(?:quest(?:'s)?\s+)?(level|quest)(?:\s+(?:up|down))?(?:\s+to)?(\s+level)?(?:\s+(1|2|3|one|two|three))?$/;
+var HUB_QUESTADD=/^(?:add|put)\s+(.{2,120}?)\s+(?:to|in|into)\s+(?:my|the|this)\s+quest$/;
+function hubQuestAct(w){return function(t){var m=HUB_QUESTACT.exec(t); return m&&w.indexOf(m[1])>=0?{arg:''}:null;};}
+cqPlug({id:'quest',asks:[{name:'quest',kind:'read',net:'my-quest',words:HUB_QUEST},{name:'questwhy',kind:'read',net:'why-this-quest',words:[HUB_QUESTWHY]},
+ {name:'questshow',kind:'read',net:'choose-a-quest',offer:'Want to see your quest page?',words:[HUB_QUESTSHOW]},
+ {name:'questpause',kind:'job',net:'pause-quest',offer:'Want to pause your quest?',words:hubQuestAct(['pause'])},
+ {name:'questresume',kind:'job',net:'resume-quest',offer:'Want to start your quest again?',words:hubQuestAct(['resume','restart','continue','unpause'])},
+ {name:'queststop',kind:'job',words:hubQuestAct(['stop','end','quit','cancel','drop'])},
+ {name:'questlevel',kind:'job',words:function(t){var m=HUB_QUESTLV.exec(t); if(!m||(m[1]==='quest'&&!m[2]&&!m[3]))return null;
+  return {arg:({one:'1',two:'2',three:'3'})[m[3]]||m[3]||''};}},
+ {name:'questadd',kind:'job',words:function(t){var m=HUB_QUESTADD.exec(t); return m&&{arg:m[1]};}}]});
 /* ctx is {staged, story, helped, counting, deleting, gone, running, offered}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read

@@ -2611,7 +2611,8 @@ function relCoolDown(){
    cq0:_rq(RUN.cq0), cq1:_rq(_post&&_post.CQ), dq0:_rq(RUN.dq0), dq1:_rq(_post&&_post.DQ),
    entry:RUN.storyT||null});
   if(!RUN.rcpt.ok&&typeof status==='function')
-   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');}
+   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
+  else if(RUN.rcpt.ok&&!RUN.halted)questNamed('release',RUN.id);}
  RUN.marksNew=(function(a){var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
   return a.filter(function(m){return !was[m.k];});})(relMarksNow(true));
  RUN.log.forEach(function(x){var n=BY[x.node]; x.sq1=n?n.sq:null;});
