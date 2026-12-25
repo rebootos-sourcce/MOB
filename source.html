@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5911 0b6ffbed5 2026-12-25 04:22"><head><meta charset="utf-8">
+<html lang="en" data-build="v5917 98c6470e2 2026-12-25 04:29"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -40961,7 +40961,8 @@ function validateProfile(o,ctx){
   var ase=archSeedValid(o.archSeed);
   if(ase.length)ase.forEach(function(e){errs.push(e);});
   else p.archSeed={at:typeof o.archSeed.at==='string'?o.archSeed.at:new Date().toISOString(),
-   vals:o.archSeed.vals.slice(), order:o.archSeed.order.slice()};}
+   vals:o.archSeed.vals.slice(), order:o.archSeed.order.slice()};
+  if(!ase.length&&o.archSeed.said)p.archSeed.said={yes:o.archSeed.said.yes, at:o.archSeed.said.at};}
  /* THE SABOTEUR SELF REPORT, the same gap TASKS.md's TA9 work found on
     its own fork, archSeed: not named here, so the quiz's twenty
     self-reported saboteurs wrote real charge onto the nine axes above
@@ -58203,67 +58204,34 @@ function pracDaysAt(p,today){
  chalRows(p).forEach(function(r){r.did.forEach(put);});
  return out.sort(function(a,b){return b-a;});}
 
-/* THE STREAK, AND WHY TODAY IS NOT REQUIRED.
+/* THE STREAK, AND NOTHING COMES OFF IT. The owner, twice: "Points never go
+   down. You just don't get points for the day, or for that particular thing
+   that you didn't do", and on 18 November the positive side is counted "with
+   no points and no penalty for a miss".
 
-   A streak that breaks at midnight punishes a person for the hour they opened
-   the app rather than for missing a day. It runs from the most recent day
-   practised, and it is live while that day is today or yesterday. Practise
-   today and yesterday's streak continues. Miss a whole day and it is over, and
-   the length of what was lost is still reported, because the thing a person
-   built is not deleted by having stopped. */
+   IT USED TO HALVE, 25 December. Bible 1133 had one grace day and then took
+   half of what stood for a longer gap, so ten days kept read 5 after three
+   days away. That was the one figure on the record that fell for a missed day,
+   and both rulings above are later than it. A missed day now adds nothing and
+   takes nothing: the streak is every day practised, it only rises, and today
+   is never asked for. live still says whether the last one was today or
+   yesterday, and best is still the longest row with no gap in it.
+
+   Nothing new is stored. It is the same day list read under a different rule,
+   so a record that had been halved reads its whole count on the next open. */
 /* WHAT THE STREAK IS, said once and read by every surface that prints one,
    so the Compass and the Accountability column cannot explain it two ways.
    It said "a ritual on the record", and since 21.J2 only a ritual marked
    done is a day. */
-var STREAK_MEANS='Streak is your current run of days with a ritual or a challenge marked done. '
- +'One skipped day is forgiven and a longer gap halves it.';
+var STREAK_MEANS='Streak counts every day with a ritual or a challenge marked done. '
+ +'A missed day takes nothing off.';
 function streakRead(p,now){
  var days=pracDays(p,now), today=pracDay(now||Date.now());
  if(!days.length||today===null)return {run:0, live:false, last:null, best:0, days:0, today:today};
- /* THE RUN HALVES, IT DOES NOT RESET. Ruled, Bible 1133:
-    Math.max(1, Math.ceil(s/2)) with one grace day.
-
-    It used to break out of the walk at the first gap, so one missed pair of
-    days threw away a month. Measured against a thousand simulated arrivals,
-    a reset costs 36 of 1000 at day 30, and it is the wrong arithmetic as well
-    as the expensive one: Lally 2010 found that missing one opportunity did not
-    materially affect habit formation, so the penalty for a miss should be a
-    penalty and not a demolition.
-
-    Walked oldest to newest, because a rule that carries forward cannot be read
-    backwards. A gap of one day is consecutive. A gap of two is the grace day
-    and costs nothing. Three or more halves what was standing, and the day
-    being walked is already inside the halved run rather than added to it.
-
-    Nothing new is stored. This is the same day list read under a different
-    rule, so an older profile gets the new arithmetic on the next render. */
- var asc=days.slice().reverse();
- var run=1;
- for(var i=1;i<asc.length;i++){
-  var gap=asc[i]-asc[i-1];
-  if(gap<=2)run++;
-  else run=Math.max(1,Math.ceil(run/2));}
  var best=1,cur=1; for(var j=1;j<days.length;j++){
   if(days[j]===days[j-1]-1){cur++; if(cur>best)best=cur;} else cur=1;}
  var gap=today-days[0];
- /* THE HALVING LANDS ON THE GAP, NOT ON THE RETURN. Ten days in a row ending
-    twenty days ago read Streak 10 on the Ritual page and 10 days on the
-    Compass, and the day the person came back and practised it read 5, so the
-    one act the streak exists to reward was the act that lowered it. Measured
-    on f7188cba. The rule above is unchanged: a gap of three or more halves
-    what was standing, once. It is applied the moment the gap is three days
-    long, so the figure on screen is the figure that stands, and practising
-    today keeps it and tomorrow adds one. Practising never lowers the number
-    a person sees.
-
-    It is still a figure that falls after an absence, and TDD v3 10.6 names
-    that tension rather than hiding it: the halving was ruled (Bible 1133) and
-    costed, it pays nothing, no mark reads it, and days practised sits beside
-    it and never falls. The drop is the rule working and is not shown as a
-    mistake or explained as an absence (DESIGN-ladder anti design 5): the
-    surfaces say what the streak is, and the date of the last day practised. */
- if(gap>2)run=Math.max(1,Math.ceil(run/2));
- return {run:run, live:gap<=1, last:days[0], best:best, days:days.length, gap:gap, today:today};}
+ return {run:days.length, live:gap<=1, last:days[0], best:best, days:days.length, gap:gap, today:today};}
 
 /* GROUND COUNTED LINES, AND CALLED THEM ADDRESSES. p.meter.unique holds one
    entry per line ever opened, address:channel:line (HEAVY_KEY, schema.js), so
@@ -58493,6 +58461,20 @@ function markFirstAt(rows){
  var t=null;
  (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
  return t;}
+/* a release run from the Field, as the dated first the run writes (ui/release.js) */
+var FIELD_FIRST='from:field';
+/* THE SEVEN CENTRES A RELEASE HAS OPENED, off the same ground the points and
+   First release read: each open line names its address and the address its
+   seat. at is the day the last of the seven was first opened, and null on an
+   older record that cannot say. */
+function centresAt(p){
+ var m=(p&&p.meter)||{}, open={}, when={};
+ (m.unique||[]).forEach(function(k){var n=BY[+String(k).split(':')[0]]; if(n)open[n.b]=1;});
+ (m.firsts||[]).forEach(function(f){
+  var a=f&&/^addr:(\d+)$/.exec(f.k), n=a&&BY[+a[1]], t=n?Date.parse(f.t):NaN;
+  if(!isNaN(t)&&(when[n.b]===undefined||t<when[n.b]))when[n.b]=t;});
+ var all=BANDS.every(function(b){return open[b];}), dated=BANDS.every(function(b){return when[b]!==undefined;});
+ return {all:all, at:all&&dated?Math.max.apply(null,BANDS.map(function(b){return when[b];})):null};}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -58558,6 +58540,24 @@ var MARKS=[
   d:'Fifty. Close to half your addresses have been opened at least once.',
   ic:'M3 12h18 M3 7h18 M3 17h18 M7 3v18 M17 3v18',
   t:function(l){return l.ground>=50;}},
+ /* HOW THE BODY AND THE FIELD COUNT, 25 December. He asked on 24 December how
+    those two pages feed achievements, and nothing did. The Body page's is a
+    release at every one of its seven centres, wherever it was started. The
+    Field's is a release a person started there and ran. Neither is ever given
+    for opening a page or looking at one, and neither pays a point: the places
+    a release opens already do (engine/progress.js). DRAFT NAMES, his to give. */
+ {k:'centres', draft:true, fam:'Ground', b:'Throat', nm:'All seven centres',
+  to:'Release at least once at each of the seven centres, root to crown.',
+  d:'You have released at least once at each of the seven centres, root to crown.',
+  ic:'M12 2.5v1 M12 5.7v1 M12 8.9v1 M12 12a1.6 1.6 0 100 3.2 1.6 1.6 0 000-3.2 M12 17.3v1 M12 20.5v1 M7 4a13 13 0 000 16 M17 4a13 13 0 010 16',
+  on:function(p){return centresAt(p).at;},
+  t:function(l,s,p){return centresAt(p).all;}},
+ {k:'field', draft:true, fam:'Ground', b:'Throat', nm:'From the Field',
+  to:'Pick a point on the Field and run its release. Stop whenever you like.',
+  d:'You picked a point on the Field and ran its release.',
+  ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7 M18.4 5.6l2.6-2.6',
+  on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&f.k===FIELD_FIRST;}));},
+  t:function(l,s,p){return ((p&&p.meter&&p.meter.firsts)||[]).some(function(f){return f&&f.k===FIELD_FIRST;});}},
  {k:'told', fam:'Ground', b:'Throat', nm:'First story',
   to:'Write one story of something that happened, in your own words.',
   d:'You told it something true and let it read the charge out of that.',
@@ -62716,7 +62716,7 @@ if(typeof module!=='undefined'&&module.exports){
                   PAINREG:PAINREG, PEOPLE:PEOPLE, LAWSET:LAWSET, BIRTH:BIRTH,
                   LEX:LEX, ADJ2CHG:ADJ2CHG, WHEEL_FAMILY:WHEEL_FAMILY, PHRASES:PHRASES, LEXPLAIN:LEXPLAIN, plainSpans:plainSpans, VERP:VERP,
                   NERVEBR:NERVEBR, BODYPATH:BODYPATH, TAB:TAB,
-  /* the ladder */MARKS:MARKS, ladderRead:ladderRead, EMB_METRIC:EMB_METRIC, embodyKeys:embodyKeys, embodyAddr:embodyAddr, embodyRead:embodyRead, embodyDid:embodyDid, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
+  /* the ladder */MARKS:MARKS, FIELD_FIRST:FIELD_FIRST, centresAt:centresAt, ladderRead:ladderRead, EMB_METRIC:EMB_METRIC, embodyKeys:embodyKeys, embodyAddr:embodyAddr, embodyRead:embodyRead, embodyDid:embodyDid, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
                   intentionRead:intentionRead, INTENT_DAYS:INTENT_DAYS,
                   streakRead:streakRead, pracDays:pracDays, pracDay:pracDay, STREAK_MEANS:STREAK_MEANS,
                   remindDue:remindDue, REMIND_GAP:REMIND_GAP, ladderKeep:ladderKeep,
@@ -65525,7 +65525,20 @@ function archSeedShare(p){
 function archSelfLoad(p,rec){
  var a=p&&p.archSeed;
  if(!a||!archSelfValid(a.vals)||!Array.isArray(a.order))return null;
- return {rec:rec==null?null:rec, vals:a.vals.slice(), order:a.order.slice()};}
+ return {rec:rec==null?null:rec, vals:a.vals.slice(), order:a.order.slice(), no:archRefused(p)};}
+
+/* THE PERSON'S OWN YES OR NO, 25 December. The answers single out up to two
+   archetypes and nothing ever asked whether they fit (24 December, the
+   Achievements card: offer the two back for a yes). said is that answer, kept
+   beside the answers it is about, so a new quiz is a new archSeed and is asked
+   again. A no takes nothing off the twelve strengths and moves no figure: it
+   only stops a surface from calling the two this person's. */
+function archRefused(p){var a=p&&p.archSeed; return !!(a&&a.said&&a.said.yes===false);}
+function archSay(p,yes,now){
+ if(!p||!p.archSeed||typeof yes!=='boolean')return null;
+ if(typeof showRefuse==='function'&&showRefuse('intake',p))return null;
+ p.archSeed.said={yes:yes, at:new Date(now||Date.now()).toISOString()};
+ return p.archSeed.said;}
 
 /* THE BOUNDARY'S CHECK, for validateProfile (schema.js). The seed rode the
    quiz's #r= link and validateProfile, which builds its result from the
@@ -65546,6 +65559,8 @@ function archSeedValid(a){
   ||!o.every(function(v,i){return Number.isInteger(v)&&v>=0&&v<ARCH.length&&o.indexOf(v)===i;}))
   errs.push('archSeed.order is not one to four distinct archetypes');
  if(a.at!==undefined&&typeof a.at!=='string')errs.push('archSeed.at is not a date');
+ if(a.said!==undefined&&a.said!==null&&(typeof a.said!=='object'||typeof a.said.yes!=='boolean'||isNaN(Date.parse(a.said.at))))
+  errs.push('archSeed.said is not a yes or a no with its date');
  return errs;}
 
 /* WHAT THE TWELVE ANSWERS SINGLE OUT, 24 December. The order is a sort, and a
@@ -65566,18 +65581,18 @@ function archSelfOn(){
 /* THE ARCHETYPES A SURFACE MAY CALL THIS PERSON'S. A hand pick is all of what
    was picked. A self report is what it singles out and no more, read off the
    answers and not off the order, so a record saved before this goes quiet too. */
-function archMine(){return archSelfOn()?archLead(S.archSelf.vals):(S.arcs||[]).slice();}
+function archMine(){return archSelfOn()?(S.archSelf.no?[]:archLead(S.archSelf.vals)):(S.arcs||[]).slice();}
 /* A HAND PICK STARTS FROM WHAT IS SHOWN. The order still holds the tied ones a
    sort put in it, and a press beside them would have carried them in. */
 function archPickFrom(){if(archSelfOn())S.arcs=archMine();}
 /* answered, and nothing singled out: the one case with a sentence of its own */
-function archTied(){return archSelfOn()&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
+function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
 var ARCH_TIED='Your answers do not single out one archetype.';
 
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
-  archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
+  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
 
 try{window.__at&&window.__at('engine/archseed.js');}catch(e){}
 
@@ -68002,12 +68017,15 @@ function questUnder(g,key){
    is an answer and never a quest's level. A name is given only when it stands
    clear of the next one down, so a tie names nobody at that place or below it
    and a blank names nobody at all. All twelve stay present; this says which
-   two to sharpen, not which two a person is. */
-function primaryTwo(p){
+   two to sharpen, not which two a person is.
+   A PERSON WHO SAID THEY DO NOT FIT IS NAMED NOBODY (archSay, archseed.js).
+   asked is the one caller that puts the question, and reads them anyway. */
+function primaryTwo(p,asked){
  var seed=p&&p.archSeed&&Array.isArray(p.archSeed.vals)?p.archSeed.vals:null, own=(p&&p.avatar&&p.avatar.arch)||{};
  var rows=ARCH.map(function(a,i){return {id:questArch(a.nm), nm:a.nm, value:seed?seed[i]:own[a.nm]};})
   .filter(function(x){return typeof x.value==='number'&&x.value>0;}).sort(function(a,b){return b.value-a.value;});
  var from=!rows.length?null:seed?'quiz':'ratings', two=[], tied=[];
+ if(from==='quiz'&&!asked&&archRefused(p))return {from:from, two:two, tied:tied};
  for(var i=0;i<2&&i<rows.length;i++){
   var next=rows[i+1]; if(next&&next.value===rows[i].value){
    tied=rows.filter(function(x){return x.value===rows[i].value;}).map(function(x){return x.id;}); break;}
@@ -98466,7 +98484,7 @@ function srcPersonBriefNow(who,userText,story){
  T(function(){var x=cqCard('receipts').read.releases().facts, more=x?x.names.length-3:0; if(!x)return;
   o.lastRelease=[x.when.replace(/^on /,'')].concat(x.names.slice(0,3),more>0?['and '+(HUB_NUM[more]||'several')+' more']:[]).join(', ');});
  T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
-  o.practice=(k.run===1?'one day so far':k.run+' days running')+', today '+(k.last===k.today?'done':'not done');});
+  o.practice=(k.run===1?'one day':k.run+' days')+' kept'+', today '+(k.last===k.today?'done':'not done');});
  T(function(){o.turn=firstClosed(CURP,Date.now());});
  T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
  T(function(){if(ftOwn())o.tests=ftBrief(CURP);});
@@ -116084,6 +116102,26 @@ function relDayRead(){
  return out;}
 /* the addresses of a list not yet released today, in the order given */
 function relDayFresh(nodes){var done=relDayRead(); return (nodes||[]).filter(function(n){return n&&!done[n.i];});}
+/* WHERE A RELEASE STARTED, WHEN IT STARTED ON THE FIELD, 25 December. The
+   Field's own Release opens Imprints with its places picked and runs nothing
+   itself (insRelOpen, ui/insightui.js), so by the time the run is picked the
+   page is Imprints and the Field is forgotten. The press is noted here as it is
+   made, with the places it hands over, and relPick reads it once: a run that
+   carries at least one of those places was started on the Field. Page memory
+   only, and one person's: another profile, or a pick with none of them in it,
+   leaves it out. */
+var REL_FIELD=null;
+function relFieldNote(e){
+ var b=e.target&&e.target.closest?e.target.closest('#bRel'):null; if(!b)return;
+ REL_FIELD=null;
+ if(S.tab!==TAB.FIELD||!CURP)return;
+ try{var x=insReleasePlan(insSelNow(),computeSeen()); if(x&&x.ok)REL_FIELD={pid:CURP.id, ids:x.ids.slice()};}catch(err){}}
+if(typeof addEventListener==='function')addEventListener('click',relFieldNote,true);
+function relOnField(ids){
+ if(RUN.from===TAB.FIELD)return true;
+ var d=REL_FIELD;
+ if(!d||RUN.from!==TAB.IMPRINTS||!CURP||d.pid!==CURP.id||!ids.some(function(i){return d.ids.indexOf(+i)>=0;}))return false;
+ REL_FIELD=null; return true;}
 function relPick(nodeIds,from){
  /* another run picked over a rest still running leaves that rest, said on
     the session it belonged to before RUN.id moves (relOutcome) */
@@ -116104,6 +116142,7 @@ function relPick(nodeIds,from){
  if(!(from&&Object.prototype.hasOwnProperty.call(from,'quickLimit'))&&RUN.qrDoseHeld!=null&&!mini){RUN.dose=RUN.qrDoseHeld; RUN.qrDoseHeld=null;}
  RUN.id=relRunId();
  RUN.from=(typeof S!=='undefined'&&S&&S.tab!=null)?S.tab:null;
+ RUN.field=relOnField(nodeIds);
  RUN.first=!!(CURP&&CURP.meter&&!(Number(CURP.meter.relLines)>0));
  relHush();
  RUN.queue=relOrdered(nodeIds.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;}));
@@ -117902,7 +117941,12 @@ function relCoolDown(){
   var seats={}; RUN.queue.forEach(function(n){seats[n.b]=1;});
   Object.keys(seats).forEach(function(b){
    var f=meterFirst(CURP,'seat:'+b,'first release at the '+String(b).toLowerCase());
-   if(f)RUN.firsts.push(f);});}
+   if(f)RUN.firsts.push(f);});
+  /* AND WHERE IT STARTED, once, for the Field's own achievement (MARKS field,
+     engine/ladder.js; relOnField, above). A run put back at boot was picked by
+     the boot, on whatever page that opened, so it says nothing about where the
+     person was. Not one of RUN.firsts: that list is the ground this run opened. */
+  if(RUN.field&&!RUN.resumed&&tally.said>0)meterFirst(CURP,FIELD_FIRST,'first release from the Field');}
  /* this pushed a snapshot by hand and then saved, which is pSnap plus pSave
     with one of the two writes done twice. */
  /* AND ITS ANSWER WAS DROPPED, pass 4, probe 6: with a store that refused
@@ -123501,7 +123545,7 @@ function ritEditOpen(id){
  RIT.at=p.at||''; RIT.rown=false; RIT.wp=null; ritRender();
  var f=document.querySelector('.rv-build'); if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest'});}
 /* MARK DONE, AND UNDO IT WITH THE SAME PRESS. Today, and yesterday, because
-   the streak already forgives a day (streakRead) and a person who practised
+   the streak loses nothing for a day (streakRead) and a person who practised
    late and forgot to press should be able to say so the next morning. Nothing
    older: a record a person can rewrite at will is not a record. */
 function ritLog(id,day){
@@ -126766,8 +126810,8 @@ function acctStreakHtml(st){
    +'<svg viewBox="0 0 24 24" aria-hidden="true">'+ACCT_IC[k]+'</svg>'
    +'<b>'+(n?n+'<small> '+u+'</small>':'\u2013')+'</b></span>';};
  /* Best and Kept ride in the streak's tooltip: Best is the longest run with
-    no gap, which can be shorter than the streak (streakRead's grace day, the
-    mismatch recorded at ritTodayHtml's old home), and the sentence says so */
+    no gap, which can be shorter than the streak (streakRead counts every day
+    kept), and the sentence says so */
  return '<div class="acs-row" role="group" aria-label="Streak">'
   +fig('streak',run,run===1?'day':'days','Streak',STREAK_MEANS+' Best is your longest run with no gap. Kept is the days you marked a ritual done.',
     'Best|'+(best?acctDays(best):'\u2013')+';Kept|'+(kept?acctDays(kept):'\u2013'))
@@ -134048,8 +134092,8 @@ function ladderHtml(){
     a ritual marked done puts a day on. A lapsed one read "10 days, last run"
     and "The run ended 20 days ago ... Practise today and a new one starts",
     and practising today put 5 on screen, half the old run and not a new one.
-    The halving now lands on the gap (streakRead, engine/ladder.js), so the
-    figure is the one that stands, and it carries its meaning on the figure,
+    A missed day takes nothing off now (streakRead, engine/ladder.js), so the
+    figure is every day kept, and it carries its meaning on the figure,
     the sentence the Accountability column already prints under its own. The
     absence is not counted in days, DESIGN-ladder anti design 5: the line
     gives the date of the last day practised, TDD v3 10.5, and the button
@@ -134058,15 +134102,15 @@ function ladderHtml(){
  h+='<div class="ld-streak'+(s.live?' live':'')+'" title="'+esc(STREAK_MEANS)+'">'
   +'<span class="ld-n">'+(s.run?s.run:'\u2013')+'</span>'
   /* the space before the comma was on the screen: "14 days , last run". */
-  +'<span class="ld-u">'+(s.run?(s.run===1?'day':'days')+(s.live?' running':''):'')+'</span>'
+  +'<span class="ld-u">'+(s.run?(s.run===1?'day':'days')+' kept':'')+'</span>'
   +'</div>';
  var lastOn=(s.last!=null&&typeof ritDateOf==='function'&&typeof relDay==='function')?relDay(ritDateOf(s.last)):'';
  if(!s.days)
   h+='<p class="ld-p">Nothing on the record yet. Mark a ritual done and the first day is on.</p>';
  else if(!s.live)
   h+='<p class="ld-p">'+(lastOn?'Last practised '+esc(lastOn)+'. ':'')
-   +(s.best>s.run?'Longest held: '+dys(s.best)+'.':'')+'</p>';
- else if(s.best>s.run)
+   +(s.best>1?'Longest held: '+dys(s.best)+'.':'')+'</p>';
+ else if(s.best>1&&s.best<s.run)
   h+='<p class="ld-p">Longest held: '+dys(s.best)+'.</p>';
  /* THE ACCOUNTABILITY HALF. A record that only reports is a scoreboard. This
     says where today stands and hands over the one control that changes it, so
@@ -135573,7 +135617,7 @@ try{window.__at&&window.__at('ui/compassboard.js');}catch(e){}
    below, whose one action writes through chalEnrolSave and ritChalMark,
    the same two writers the station card uses.
    ============================================================ */
-var ACH={sel:null};
+var ACH={sel:null, two:false};
 /* the last one looked at, per profile, in the browser store like the tab a
    person left off on (source.tab): where a person is looking is the
    device's, never the record's (ca-26, his D10) */
@@ -135701,7 +135745,7 @@ function achRender(){
    +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true">'+mark+'</svg>'
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
- var h='<div class="ach">';
+ var h='<div class="ach">'+achTwoHtml();
  BANDS.slice().reverse().forEach(function(b){
   var col=seatCol(b), L=(by[b]||[]).sort(sort);
   h+=grp('data-band="'+esc(b)+'"',b,cnSeatMark(BANDS.indexOf(b)),col,L.map(function(t){
@@ -135712,10 +135756,66 @@ function achRender(){
   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}));
  host.innerHTML=h+'</div>';
  host.querySelectorAll('.ach-ic').forEach(function(btn){
-  btn.onclick=function(){achPress(btn.getAttribute('data-id'));};});}
+  btn.onclick=function(){achPress(btn.getAttribute('data-id'));};});
+ host.querySelectorAll('[data-fit]').forEach(function(btn){
+  btn.onclick=function(){achFit(btn.getAttribute('data-fit')==='yes');};});}
+
+/* THE TWO, OFFERED BACK FOR A YES, 25 December (primaryTwo, engine/quest.js).
+   The quiz's twelve answers single out up to two archetypes, every page called
+   them this person's, and nobody had asked. It is asked here, once, at the top,
+   beside what the person is working toward. A tie names nobody and a record
+   with no answers has nothing to ask, so neither draws anything. Not an award
+   and not a level: no points, no ring, no figure.
+
+   A yes leaves the two standing under their own heading. A no takes the names
+   off every page (archMine, primaryTwo) and this band goes with them. Both
+   answers stay on the screen until the person leaves the page, so a press that
+   slipped can be put right, and a new quiz asks again. */
+function achTwoCss(){
+ if(document.getElementById('achtwocss'))return;
+ var s=document.createElement('style'); s.id='achtwocss';
+ s.textContent='.ach-tw{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding:6px 0}'
+  +'.ach-tws{display:flex;gap:16px}'
+  +'.ach-tw1{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:88px;padding:6px 4px;border:0;border-radius:var(--rs);background:none;font:inherit;cursor:help}'
+  +'.ach-tw1 svg{width:44px;height:44px;fill:none;stroke:var(--accent);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}'
+  +'.ach-tw1 span{font-size:13px;color:var(--ink)}'
+  +'.ach-twq{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}.ach-twq p{margin:0;font-size:15px;color:var(--ink)}'
+  +'.ach-twb{display:flex;gap:12px}.ach-twb .btn{min-width:72px;min-height:44px}'
+  +'.ach-twb .btn[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}';
+ document.head.appendChild(s);}
+function achTwoHtml(){
+ if(!(typeof ritOwn==='function'&&ritOwn())||!CURP.archSeed)return '';
+ var T=primaryTwo(CURP,true), said=CURP.archSeed.said||null, one=T.two.length===1;
+ if(T.from!=='quiz'||!T.two.length||(said&&!said.yes&&!ACH.two))return '';
+ achTwoCss();
+ var ask=!said||ACH.two, b=function(k,w,on){
+  return '<button type="button" class="btn" data-fit="'+k+'" aria-pressed="'+(said?said.yes===on:false)+'">'+w+'</button>';};
+ return '<section class="ach-band ach-two" data-two="1" style="--c:var(--accent)">'
+  +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>'
+  +'<span class="ach-hn">'+(one?'Your archetype':'Your archetypes')+'</span></div>'
+  +'<div class="ach-tw"><div class="ach-tws">'+T.two.map(function(x){var A=avArchByName(x.nm);
+    return '<button type="button" class="ach-tw1" data-tip-k="'+esc(x.nm)+'" data-tip="'+esc(unpackOf(x.nm,'archetype')||x.nm)+'">'
+     +(A?avArchIc(A):'')+'<span data-say="name">'+esc(x.nm)+'</span></button>';}).join('')+'</div>'
+  +(ask?'<div class="ach-twq"><p id="achfitq">'+(one?'Does this one fit you?':'Do these two fit you?')+'</p>'
+    +'<div class="ach-twb" role="group" aria-labelledby="achfitq">'+b('yes','Yes',true)+b('no','No',false)+'</div></div>':'')
+  +'</div></section>';}
+/* the one writer of that answer: nothing is said to be kept before it is, and a
+   save that failed leaves the record as it was */
+function achFit(yes){
+ var p=CURP, was=p&&p.archSeed?p.archSeed.said:undefined;
+ if(!(typeof ritOwn==='function'&&ritOwn())||!archSay(p,yes))return false;
+ var ok=false; try{ok=pSave()!==false;}catch(e){}
+ if(!ok){if(was===undefined)delete p.archSeed.said; else p.archSeed.said=was;
+  status('That did not save. Nothing changed.','fail'); return false;}
+ S.archSelf=archSelfLoad(p,p.id||null); ACH.two=true;
+ status(yes?'Kept. They are yours.':'Taken off. Your answers are kept.');
+ if(typeof render==='function')render();
+ achRender();
+ var f=document.querySelector('#ach [data-fit="'+(yes?'yes':'no')+'"]'); if(f)f.focus();
+ return true;}
 /* leaving the page empties it, the rule Summary and Analytics keep: a
    hidden surface never holds a stale reading */
-function achClear(){var h=document.getElementById('ach'); if(h)h.innerHTML=''; ACH.sel=null;}
+function achClear(){var h=document.getElementById('ach'); if(h)h.innerHTML=''; ACH.sel=null; ACH.two=false;}
 
 /* ---------- the last one looked at, ca-26 ---------- */
 function achLastGet(){
@@ -161556,5 +161656,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012950939"></div>
+<div id="eof" hidden data-len="012958625"></div>
 </body></html>

@@ -26271,7 +26271,8 @@ function validateProfile(o,ctx){
   var ase=archSeedValid(o.archSeed);
   if(ase.length)ase.forEach(function(e){errs.push(e);});
   else p.archSeed={at:typeof o.archSeed.at==='string'?o.archSeed.at:new Date().toISOString(),
-   vals:o.archSeed.vals.slice(), order:o.archSeed.order.slice()};}
+   vals:o.archSeed.vals.slice(), order:o.archSeed.order.slice()};
+  if(!ase.length&&o.archSeed.said)p.archSeed.said={yes:o.archSeed.said.yes, at:o.archSeed.said.at};}
  /* THE SABOTEUR SELF REPORT, the same gap TASKS.md's TA9 work found on
     its own fork, archSeed: not named here, so the quiz's twenty
     self-reported saboteurs wrote real charge onto the nine axes above
@@ -43572,67 +43573,34 @@ function pracDaysAt(p,today){
  chalRows(p).forEach(function(r){r.did.forEach(put);});
  return out.sort(function(a,b){return b-a;});}
 
-/* THE STREAK, AND WHY TODAY IS NOT REQUIRED.
+/* THE STREAK, AND NOTHING COMES OFF IT. The owner, twice: "Points never go
+   down. You just don't get points for the day, or for that particular thing
+   that you didn't do", and on 18 November the positive side is counted "with
+   no points and no penalty for a miss".
 
-   A streak that breaks at midnight punishes a person for the hour they opened
-   the app rather than for missing a day. It runs from the most recent day
-   practised, and it is live while that day is today or yesterday. Practise
-   today and yesterday's streak continues. Miss a whole day and it is over, and
-   the length of what was lost is still reported, because the thing a person
-   built is not deleted by having stopped. */
+   IT USED TO HALVE, 25 December. Bible 1133 had one grace day and then took
+   half of what stood for a longer gap, so ten days kept read 5 after three
+   days away. That was the one figure on the record that fell for a missed day,
+   and both rulings above are later than it. A missed day now adds nothing and
+   takes nothing: the streak is every day practised, it only rises, and today
+   is never asked for. live still says whether the last one was today or
+   yesterday, and best is still the longest row with no gap in it.
+
+   Nothing new is stored. It is the same day list read under a different rule,
+   so a record that had been halved reads its whole count on the next open. */
 /* WHAT THE STREAK IS, said once and read by every surface that prints one,
    so the Compass and the Accountability column cannot explain it two ways.
    It said "a ritual on the record", and since 21.J2 only a ritual marked
    done is a day. */
-var STREAK_MEANS='Streak is your current run of days with a ritual or a challenge marked done. '
- +'One skipped day is forgiven and a longer gap halves it.';
+var STREAK_MEANS='Streak counts every day with a ritual or a challenge marked done. '
+ +'A missed day takes nothing off.';
 function streakRead(p,now){
  var days=pracDays(p,now), today=pracDay(now||Date.now());
  if(!days.length||today===null)return {run:0, live:false, last:null, best:0, days:0, today:today};
- /* THE RUN HALVES, IT DOES NOT RESET. Ruled, Bible 1133:
-    Math.max(1, Math.ceil(s/2)) with one grace day.
-
-    It used to break out of the walk at the first gap, so one missed pair of
-    days threw away a month. Measured against a thousand simulated arrivals,
-    a reset costs 36 of 1000 at day 30, and it is the wrong arithmetic as well
-    as the expensive one: Lally 2010 found that missing one opportunity did not
-    materially affect habit formation, so the penalty for a miss should be a
-    penalty and not a demolition.
-
-    Walked oldest to newest, because a rule that carries forward cannot be read
-    backwards. A gap of one day is consecutive. A gap of two is the grace day
-    and costs nothing. Three or more halves what was standing, and the day
-    being walked is already inside the halved run rather than added to it.
-
-    Nothing new is stored. This is the same day list read under a different
-    rule, so an older profile gets the new arithmetic on the next render. */
- var asc=days.slice().reverse();
- var run=1;
- for(var i=1;i<asc.length;i++){
-  var gap=asc[i]-asc[i-1];
-  if(gap<=2)run++;
-  else run=Math.max(1,Math.ceil(run/2));}
  var best=1,cur=1; for(var j=1;j<days.length;j++){
   if(days[j]===days[j-1]-1){cur++; if(cur>best)best=cur;} else cur=1;}
  var gap=today-days[0];
- /* THE HALVING LANDS ON THE GAP, NOT ON THE RETURN. Ten days in a row ending
-    twenty days ago read Streak 10 on the Ritual page and 10 days on the
-    Compass, and the day the person came back and practised it read 5, so the
-    one act the streak exists to reward was the act that lowered it. Measured
-    on f7188cba. The rule above is unchanged: a gap of three or more halves
-    what was standing, once. It is applied the moment the gap is three days
-    long, so the figure on screen is the figure that stands, and practising
-    today keeps it and tomorrow adds one. Practising never lowers the number
-    a person sees.
-
-    It is still a figure that falls after an absence, and TDD v3 10.6 names
-    that tension rather than hiding it: the halving was ruled (Bible 1133) and
-    costed, it pays nothing, no mark reads it, and days practised sits beside
-    it and never falls. The drop is the rule working and is not shown as a
-    mistake or explained as an absence (DESIGN-ladder anti design 5): the
-    surfaces say what the streak is, and the date of the last day practised. */
- if(gap>2)run=Math.max(1,Math.ceil(run/2));
- return {run:run, live:gap<=1, last:days[0], best:best, days:days.length, gap:gap, today:today};}
+ return {run:days.length, live:gap<=1, last:days[0], best:best, days:days.length, gap:gap, today:today};}
 
 /* GROUND COUNTED LINES, AND CALLED THEM ADDRESSES. p.meter.unique holds one
    entry per line ever opened, address:channel:line (HEAVY_KEY, schema.js), so
@@ -43862,6 +43830,20 @@ function markFirstAt(rows){
  var t=null;
  (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
  return t;}
+/* a release run from the Field, as the dated first the run writes (ui/release.js) */
+var FIELD_FIRST='from:field';
+/* THE SEVEN CENTRES A RELEASE HAS OPENED, off the same ground the points and
+   First release read: each open line names its address and the address its
+   seat. at is the day the last of the seven was first opened, and null on an
+   older record that cannot say. */
+function centresAt(p){
+ var m=(p&&p.meter)||{}, open={}, when={};
+ (m.unique||[]).forEach(function(k){var n=BY[+String(k).split(':')[0]]; if(n)open[n.b]=1;});
+ (m.firsts||[]).forEach(function(f){
+  var a=f&&/^addr:(\d+)$/.exec(f.k), n=a&&BY[+a[1]], t=n?Date.parse(f.t):NaN;
+  if(!isNaN(t)&&(when[n.b]===undefined||t<when[n.b]))when[n.b]=t;});
+ var all=BANDS.every(function(b){return open[b];}), dated=BANDS.every(function(b){return when[b]!==undefined;});
+ return {all:all, at:all&&dated?Math.max.apply(null,BANDS.map(function(b){return when[b];})):null};}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -43927,6 +43909,24 @@ var MARKS=[
   d:'Fifty. Close to half your addresses have been opened at least once.',
   ic:'M3 12h18 M3 7h18 M3 17h18 M7 3v18 M17 3v18',
   t:function(l){return l.ground>=50;}},
+ /* HOW THE BODY AND THE FIELD COUNT, 25 December. He asked on 24 December how
+    those two pages feed achievements, and nothing did. The Body page's is a
+    release at every one of its seven centres, wherever it was started. The
+    Field's is a release a person started there and ran. Neither is ever given
+    for opening a page or looking at one, and neither pays a point: the places
+    a release opens already do (engine/progress.js). DRAFT NAMES, his to give. */
+ {k:'centres', draft:true, fam:'Ground', b:'Throat', nm:'All seven centres',
+  to:'Release at least once at each of the seven centres, root to crown.',
+  d:'You have released at least once at each of the seven centres, root to crown.',
+  ic:'M12 2.5v1 M12 5.7v1 M12 8.9v1 M12 12a1.6 1.6 0 100 3.2 1.6 1.6 0 000-3.2 M12 17.3v1 M12 20.5v1 M7 4a13 13 0 000 16 M17 4a13 13 0 010 16',
+  on:function(p){return centresAt(p).at;},
+  t:function(l,s,p){return centresAt(p).all;}},
+ {k:'field', draft:true, fam:'Ground', b:'Throat', nm:'From the Field',
+  to:'Pick a point on the Field and run its release. Stop whenever you like.',
+  d:'You picked a point on the Field and ran its release.',
+  ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7 M18.4 5.6l2.6-2.6',
+  on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&f.k===FIELD_FIRST;}));},
+  t:function(l,s,p){return ((p&&p.meter&&p.meter.firsts)||[]).some(function(f){return f&&f.k===FIELD_FIRST;});}},
  {k:'told', fam:'Ground', b:'Throat', nm:'First story',
   to:'Write one story of something that happened, in your own words.',
   d:'You told it something true and let it read the charge out of that.',
@@ -48098,7 +48098,7 @@ if(typeof module!=='undefined'&&module.exports){
                   PAINREG:PAINREG, PEOPLE:PEOPLE, LAWSET:LAWSET, BIRTH:BIRTH,
                   LEX:LEX, ADJ2CHG:ADJ2CHG, WHEEL_FAMILY:WHEEL_FAMILY, PHRASES:PHRASES, LEXPLAIN:LEXPLAIN, plainSpans:plainSpans, VERP:VERP,
                   NERVEBR:NERVEBR, BODYPATH:BODYPATH, TAB:TAB,
-  /* the ladder */MARKS:MARKS, ladderRead:ladderRead, EMB_METRIC:EMB_METRIC, embodyKeys:embodyKeys, embodyAddr:embodyAddr, embodyRead:embodyRead, embodyDid:embodyDid, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
+  /* the ladder */MARKS:MARKS, FIELD_FIRST:FIELD_FIRST, centresAt:centresAt, ladderRead:ladderRead, EMB_METRIC:EMB_METRIC, embodyKeys:embodyKeys, embodyAddr:embodyAddr, embodyRead:embodyRead, embodyDid:embodyDid, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
                   intentionRead:intentionRead, INTENT_DAYS:INTENT_DAYS,
                   streakRead:streakRead, pracDays:pracDays, pracDay:pracDay, STREAK_MEANS:STREAK_MEANS,
                   remindDue:remindDue, REMIND_GAP:REMIND_GAP, ladderKeep:ladderKeep,
@@ -51117,7 +51117,20 @@ function archSeedShare(p){
 function archSelfLoad(p,rec){
  var a=p&&p.archSeed;
  if(!a||!archSelfValid(a.vals)||!Array.isArray(a.order))return null;
- return {rec:rec==null?null:rec, vals:a.vals.slice(), order:a.order.slice()};}
+ return {rec:rec==null?null:rec, vals:a.vals.slice(), order:a.order.slice(), no:archRefused(p)};}
+
+/* THE PERSON'S OWN YES OR NO, 25 December. The answers single out up to two
+   archetypes and nothing ever asked whether they fit (24 December, the
+   Achievements card: offer the two back for a yes). said is that answer, kept
+   beside the answers it is about, so a new quiz is a new archSeed and is asked
+   again. A no takes nothing off the twelve strengths and moves no figure: it
+   only stops a surface from calling the two this person's. */
+function archRefused(p){var a=p&&p.archSeed; return !!(a&&a.said&&a.said.yes===false);}
+function archSay(p,yes,now){
+ if(!p||!p.archSeed||typeof yes!=='boolean')return null;
+ if(typeof showRefuse==='function'&&showRefuse('intake',p))return null;
+ p.archSeed.said={yes:yes, at:new Date(now||Date.now()).toISOString()};
+ return p.archSeed.said;}
 
 /* THE BOUNDARY'S CHECK, for validateProfile (schema.js). The seed rode the
    quiz's #r= link and validateProfile, which builds its result from the
@@ -51138,6 +51151,8 @@ function archSeedValid(a){
   ||!o.every(function(v,i){return Number.isInteger(v)&&v>=0&&v<ARCH.length&&o.indexOf(v)===i;}))
   errs.push('archSeed.order is not one to four distinct archetypes');
  if(a.at!==undefined&&typeof a.at!=='string')errs.push('archSeed.at is not a date');
+ if(a.said!==undefined&&a.said!==null&&(typeof a.said!=='object'||typeof a.said.yes!=='boolean'||isNaN(Date.parse(a.said.at))))
+  errs.push('archSeed.said is not a yes or a no with its date');
  return errs;}
 
 /* WHAT THE TWELVE ANSWERS SINGLE OUT, 24 December. The order is a sort, and a
@@ -51158,18 +51173,18 @@ function archSelfOn(){
 /* THE ARCHETYPES A SURFACE MAY CALL THIS PERSON'S. A hand pick is all of what
    was picked. A self report is what it singles out and no more, read off the
    answers and not off the order, so a record saved before this goes quiet too. */
-function archMine(){return archSelfOn()?archLead(S.archSelf.vals):(S.arcs||[]).slice();}
+function archMine(){return archSelfOn()?(S.archSelf.no?[]:archLead(S.archSelf.vals)):(S.arcs||[]).slice();}
 /* A HAND PICK STARTS FROM WHAT IS SHOWN. The order still holds the tied ones a
    sort put in it, and a press beside them would have carried them in. */
 function archPickFrom(){if(archSelfOn())S.arcs=archMine();}
 /* answered, and nothing singled out: the one case with a sentence of its own */
-function archTied(){return archSelfOn()&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
+function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
 var ARCH_TIED='Your answers do not single out one archetype.';
 
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
-  archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
+  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
 
 /* ============================================================
    THE SABOTEUR SELF REPORT. Ruled 11 November, his words, verbatim, asked
@@ -53580,12 +53595,15 @@ function questUnder(g,key){
    is an answer and never a quest's level. A name is given only when it stands
    clear of the next one down, so a tie names nobody at that place or below it
    and a blank names nobody at all. All twelve stay present; this says which
-   two to sharpen, not which two a person is. */
-function primaryTwo(p){
+   two to sharpen, not which two a person is.
+   A PERSON WHO SAID THEY DO NOT FIT IS NAMED NOBODY (archSay, archseed.js).
+   asked is the one caller that puts the question, and reads them anyway. */
+function primaryTwo(p,asked){
  var seed=p&&p.archSeed&&Array.isArray(p.archSeed.vals)?p.archSeed.vals:null, own=(p&&p.avatar&&p.avatar.arch)||{};
  var rows=ARCH.map(function(a,i){return {id:questArch(a.nm), nm:a.nm, value:seed?seed[i]:own[a.nm]};})
   .filter(function(x){return typeof x.value==='number'&&x.value>0;}).sort(function(a,b){return b.value-a.value;});
  var from=!rows.length?null:seed?'quiz':'ratings', two=[], tied=[];
+ if(from==='quiz'&&!asked&&archRefused(p))return {from:from, two:two, tied:tied};
  for(var i=0;i<2&&i<rows.length;i++){
   var next=rows[i+1]; if(next&&next.value===rows[i].value){
    tied=rows.filter(function(x){return x.value===rows[i].value;}).map(function(x){return x.id;}); break;}

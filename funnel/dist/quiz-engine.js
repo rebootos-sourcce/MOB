@@ -6822,15 +6822,6 @@ function streakRead(p, now) {
 var days = pracDays(p, now), today = pracDay(now || Date.now());
 if (!days.length || today === null)
 return { run: 0, live: false, last: null, best: 0, days: 0, today: today };
-var asc = days.slice().reverse();
-var run = 1;
-for (var i = 1; i < asc.length; i++) {
-var gap = asc[i] - asc[i - 1];
-if (gap <= 2)
-run++;
-else
-run = Math.max(1, Math.ceil(run / 2));
-}
 var best = 1, cur = 1;
 for (var j = 1; j < days.length; j++) {
 if (days[j] === days[j - 1] - 1) {
@@ -6842,9 +6833,7 @@ else
 cur = 1;
 }
 var gap = today - days[0];
-if (gap > 2)
-run = Math.max(1, Math.ceil(run / 2));
-return { run: run, live: gap <= 1, last: days[0], best: best, days: days.length, gap: gap, today: today };
+return { run: days.length, live: gap <= 1, last: days[0], best: best, days: days.length, gap: gap, today: today };
 }
 function meterGroundCount(m) {
 var seen = {}, n = 0;
@@ -6978,6 +6967,19 @@ var t = null;
 t = v; });
 return t;
 }
+var FIELD_FIRST = 'from:field';
+function centresAt(p) {
+var m = (p && p.meter) || {}, open = {}, when = {};
+(m.unique || []).forEach(function (k) { var n = BY[+String(k).split(':')[0]]; if (n)
+open[n.b] = 1; });
+(m.firsts || []).forEach(function (f) {
+var a = f && /^addr:(\d+)$/.exec(f.k), n = a && BY[+a[1]], t = n ? Date.parse(f.t) : NaN;
+if (!isNaN(t) && (when[n.b] === undefined || t < when[n.b]))
+when[n.b] = t;
+});
+var all = BANDS.every(function (b) { return open[b]; }), dated = BANDS.every(function (b) { return when[b] !== undefined; });
+return { all: all, at: all && dated ? Math.max.apply(null, BANDS.map(function (b) { return when[b]; })) : null };
+}
 var MARKS = [
 { k: 'first', fam: 'Practice', b: 'Root', nm: 'First run',
 to: 'Mark one ritual done.',
@@ -7030,6 +7032,18 @@ to: 'Open fifty different addresses with a release.',
 d: 'Fifty. Close to half your addresses have been opened at least once.',
 ic: 'M3 12h18 M3 7h18 M3 17h18 M7 3v18 M17 3v18',
 t: function (l) { return l.ground >= 50; } },
+{ k: 'centres', draft: true, fam: 'Ground', b: 'Throat', nm: 'All seven centres',
+to: 'Release at least once at each of the seven centres, root to crown.',
+d: 'You have released at least once at each of the seven centres, root to crown.',
+ic: 'M12 2.5v1 M12 5.7v1 M12 8.9v1 M12 12a1.6 1.6 0 100 3.2 1.6 1.6 0 000-3.2 M12 17.3v1 M12 20.5v1 M7 4a13 13 0 000 16 M17 4a13 13 0 010 16',
+on: function (p) { return centresAt(p).at; },
+t: function (l, s, p) { return centresAt(p).all; } },
+{ k: 'field', draft: true, fam: 'Ground', b: 'Throat', nm: 'From the Field',
+to: 'Pick a point on the Field and run its release. Stop whenever you like.',
+d: 'You picked a point on the Field and ran its release.',
+ic: 'M12 3a9 9 0 100 18 9 9 0 100-18 M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7 M18.4 5.6l2.6-2.6',
+on: function (p) { return markFirstAt(((p && p.meter && p.meter.firsts) || []).filter(function (f) { return f && f.k === FIELD_FIRST; })); },
+t: function (l, s, p) { return ((p && p.meter && p.meter.firsts) || []).some(function (f) { return f && f.k === FIELD_FIRST; }); } },
 { k: 'told', fam: 'Ground', b: 'Throat', nm: 'First story',
 to: 'Write one story of something that happened, in your own words.',
 d: 'You told it something true and let it read the charge out of that.',
@@ -7178,8 +7192,9 @@ function archSelfLoad(p, rec) {
 var a = p && p.archSeed;
 if (!a || !archSelfValid(a.vals) || !Array.isArray(a.order))
 return null;
-return { rec: rec == null ? null : rec, vals: a.vals.slice(), order: a.order.slice() };
+return { rec: rec == null ? null : rec, vals: a.vals.slice(), order: a.order.slice(), no: archRefused(p) };
 }
+function archRefused(p) { var a = p && p.archSeed; return !!(a && a.said && a.said.yes === false); }
 function archLead(vals) {
 var o = vals.map(function (v, i) { return i; }).sort(function (a, b) { return vals[b] - vals[a]; }), n = 0;
 while (n < 4 && vals[o[n]] > 0 && vals[o[n]] - vals[o[n + 1]] > 1e-9)
