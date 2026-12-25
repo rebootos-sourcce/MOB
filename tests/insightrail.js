@@ -1204,7 +1204,8 @@ async function gate(browser,file,ok){
    return {name:off('.ins-nm'),chain:off('.ins-chs .ich-h'),last,last0,rbBottom:rb.bottom,sh:rp.scrollHeight,ch:rp.clientHeight,oy:getComputedStyle(rp).overflowY,dots};});
   /* 22 December, the Field's last three comp differences: at 1080 tall the display is 606 (clamp(546px,100vh - 474px,640px)) so page one holds the comp's three
      sections, What it is, How it works and The behaviour, and the Chain sits 60 lower, at 655. At 900 tall it is still 546 and the Chain still at 595. */
-  const chainAt=h>=1080?655:595;
+  /* 25 December: measured on a picked pattern now, whose list opens on Parts, 22 lower than the lead's Chain; the build before reads the same 677 */
+  const chainAt=(h>=1080?655:595)+22;
   ok(m.name!==null&&Math.abs(m.name-71)<=2&&m.chain!==null&&Math.abs(m.chain-chainAt)<=2,w+': the reading sits at the comp\'s spacing, the name at 71 and the Chain at '+chainAt+' from the Insight heading, '+JSON.stringify([m.name,m.chain]));
   ok(m.last!==null&&m.last<=m.rbBottom+1,w+': the whole Chain can be reached inside the panel (scrolled to its end the last row ends at '+m.last+', the panel at '+m.rbBottom+'), '+JSON.stringify([m.last0,m.sh,m.ch,m.oy]));
   ok(m.last0<=m.rbBottom+1||(m.sh>m.ch&&/auto|scroll/.test(m.oy)),w+': a Chain that does not fit is scrolled inside the panel and never clipped, '+JSON.stringify([m.last0,m.sh,m.ch,m.oy]));
