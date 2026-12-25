@@ -16,7 +16,7 @@
    THE LEVEL IS THE PERSON'S. It is picked here, any time, on a quest that is
    running or paused, and nothing on this page comments on the choice.
    ============================================================ */
-var QST={who:null, lv:{}, sel:0, why:null, open:null, again:false};
+var QST={who:null, ask:null, lv:{}, sel:0, why:null, open:null, again:false};
 var QST_IC={
  quest:'<circle cx="12" cy="12" r="9.2"/><path d="M9.2 17.2V7.4l6.4 2.5-6.4 2.5"/>',
  side:'<circle cx="12" cy="12" r="9.2"/><path d="M12 17V11.6M12 11.6L8.2 7.8M12 11.6l3.8-3.8"/>',
@@ -62,6 +62,10 @@ var QST_CSS=[
  'html body.tab-intake #avrail[data-avmode="quest"] .avr-lays,html body.tab-intake #avrail[data-avmode="quest"] .avr-seats{display:none!important}',
  '.qst-rail{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10)}',
  '.qst-rail>.qst-p{padding:16px 0}',
+ '.qst-as{display:flex;flex-direction:column;gap:16px;padding:16px 0;font-size:15px;line-height:22px;color:#1B1714}',
+ '.qst-as p{margin:0}.qst-as input{width:100%;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}',
+ '.qst-as .qst-e{display:flex;justify-content:space-between;font-size:13px;line-height:20px}',
+ '.qst-rail>.btn{align-self:flex-start;min-height:44px;padding:0 20px;margin:0 0 16px}.qst-as .btn{min-height:44px;padding:0 20px}',
  '.qst-ag{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid rgba(27,23,20,.10)}',
  '.qst-ag:last-child{border-bottom:0}',
  '.qst-ar{display:grid;grid-template-columns:30px minmax(0,1fr) auto 16px;align-items:center;column-gap:14px;width:100%;min-height:48px;padding:0;border:0;background:none;color:#1B1714;font:500 13px/18px var(--sans,inherit);text-align:left;cursor:pointer}',
@@ -81,7 +85,7 @@ function questCss(){
 /* a selection is one person's: another record starts these over */
 function questMine(){
  var id=(typeof CURP!=='undefined'&&CURP&&CURP.id)||null;
- if(QST.who!==id)QST={who:id, lv:{}, sel:0, why:null, open:null, again:false};}
+ if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false};}
 /* nothing is put to anybody while the door to help is open */
 function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
 /* the offer waiting to be asked, or null: the side quest a completion brought */
@@ -206,12 +210,46 @@ function questDoorHTML(){
    All twelve are present and none carries a meter. The two their own answers
    put first stand first and wear a closed ring; a tie or no answers names
    nobody (primaryTwo, engine/quest.js). */
+/* ASKED HERE TOO, 25 December. The page told a person who had never seen the
+   quiz to go to the website for their two. The twelve statements are asked one
+   at a time in the same place the answer will stand, nought to ten between
+   Never and Always as the quiz asks them. Nothing is written until the last
+   one, and Next waits for the answer to be moved, so a bar left where it
+   started is never taken as an answer. */
+function questAskOn(){return avOwn()&&questCalm()&&!primaryTwo(CURP).from&&archSeedEmpty(CURP);}
+function questAskHTML(){
+ var i=QST.ask.length, d=QST.val;
+ return '<div class="qst-as"><p class="qst-n" style="margin:0">'+(i+1)+' of '+ARCH_ASK.length+'</p><p id="qst-asq" aria-live="polite">'+esc(ARCH_ASK[i])+'</p>'
+  +'<div><input type="range" id="qst-asr" min="0" max="10" step="1" value="'+(d===null?5:d)+'" aria-labelledby="qst-asq" aria-valuetext="'+(d===null?'Not answered':d+' of 10')+'">'
+  +'<div class="qst-e"><span>Never</span><span>Sometimes</span><span>Always</span></div></div>'
+  +'<div class="qst-b"><button type="button" class="btn" data-qask="'+(i?'back':'stop')+'">'+(i?'Back':'Not now')+'</button>'
+  +'<button type="button" class="btn pri" data-qask="next"'+(d===null?' disabled':'')+'>'+(i<ARCH_ASK.length-1?'Next':'Finish')+'</button></div></div>';}
+function questAskGo(k){
+ if(k==='start'){QST.ask=[]; QST.val=null;}
+ else if(k==='stop')QST.ask=null;
+ else if(k==='back')QST.val=QST.ask.pop();
+ else if(QST.val===null)return;
+ else{QST.ask.push(QST.val); QST.val=null; if(QST.ask.length===ARCH_ASK.length&&!questAskKeep()){QST.val=QST.ask.pop();}}
+ questRail();
+ var f=document.querySelector(QST.ask?'#qst-asr':'#qstrail button'); if(f)f.focus({preventScroll:true});}
+/* the one write, through the quiz's own writer. A save that fails puts the
+   record back as it was, and the twelfth question is still up to press again. */
+function questAskKeep(){
+ var p=CURP, was={s:p.archSeed, a:(p.soul.arcs||[]).slice(), n:p.soul.arcNm}, ok=false;
+ if(!archSeedApply(p,QST.ask.map(function(v){return v/10;}))){status('Nothing changed. The two you picked by hand stay.','fail'); QST.ask=null; return true;}
+ S.arcs=p.soul.arcs.slice();
+ try{ok=pSave()!==false;}catch(e){}
+ if(!ok){p.archSeed=was.s; p.soul.arcs=was.a; S.arcs=was.a.slice(); if(was.n===undefined)delete p.soul.arcNm; else p.soul.arcNm=was.n;
+  status('That did not save. Nothing changed.','fail'); return false;}
+ S.archSelf=archSelfLoad(p,p.id||null); QST.ask=null; status('Saved.'); return true;}
 function questArchHTML(){
+ if(QST.ask&&questAskOn())return questAskHTML();
+ QST.ask=null;
  var own=avOwn(), two=own?primaryTwo(CURP):{from:null,two:[],tied:[]}, first=two.two.map(function(x){return x.nm;});
  var rows=first.concat(ARCH.map(function(a){return a.nm;}).filter(function(n){return first.indexOf(n)<0;}));
- var say=!own?'A worked example has no answers of its own.':!two.from?'Not read yet. The questions on atuned.world fill this in.'
+ var say=!own?'A worked example has no answers of its own.':!two.from?'Not read yet.'
   :two.tied.length&&!first.length?'Nothing stands out yet. Your top answers are level.':'';
- return (say?'<p class="qst-p" data-say="empty">'+say+'</p>':'')+rows.map(function(nm){
+ return (say?'<p class="qst-p" data-say="empty">'+say+'</p>':'')+(questAskOn()?'<button type="button" class="btn pri" data-qask="start">Answer twelve questions</button>':'')+rows.map(function(nm){
   var t=two.two.filter(function(x){return x.nm===nm;})[0], A=avArchByName(nm), on=QST.open===nm;
   return '<div class="qst-ag"><button type="button" class="qst-ar'+(t?' qst-two':'')+'" data-qarch="'+esc(nm)+'" aria-expanded="'+on+'"'
    +questTip(nm,(t?questTwoSay(t)+' ':'')+unpackOf(nm,'archetype'))+'><i>'+(A?avArchIc(A):'')+'</i><span>'+esc(nm)+'</span><em>'+(t?'Primary':'')+'</em>'+avSvg(AV_CHEV)+'</button>'
@@ -234,7 +272,11 @@ function questRail(){
  if(el.getAttribute('data-avmode')!=='quest'){if(old)old.parentNode.removeChild(old); return;}
  questCss(); questMine();
  if(!old){old=document.createElement('div'); old.className='qst-rail'; old.id='qstrail'; el.appendChild(old);
+  old.addEventListener('input',function(e){
+   if(e.target.id!=='qst-asr')return;
+   QST.val=+e.target.value; e.target.setAttribute('aria-valuetext',QST.val+' of 10'); old.querySelector('[data-qask="next"]').disabled=false;});
   old.addEventListener('click',function(e){
+   var k=e.target.closest&&e.target.closest('[data-qask]'); if(k){questAskGo(k.dataset.qask); return;}
    var b=e.target.closest&&e.target.closest('[data-qarch]'); if(!b)return;
    var nm=b.dataset.qarch; QST.open=QST.open===nm?null:nm; questRail();
    var f=old.querySelector('[data-qarch="'+nm+'"]'); if(f)f.focus();});}

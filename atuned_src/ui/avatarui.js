@@ -2914,7 +2914,7 @@ function avdyP2(r){
  var sr=seatRows().filter(function(x){return x.ig!=null;});
  if(sr.length>1){
   var wk=sr.slice().sort(function(a,b){return a.ig-b.ig;})[0], sg=sr.slice().sort(function(a,b){return b.ig-a.ig;})[0];
-  if(wk.seat!==sg.seat)slots.push({pri:4,v:['The '+avdyBold(avdySeat(sg.seat))+' point holds best and the '+avdyBold(avdySeat(wk.seat))+' point holds least.']});}
+  if(wk.seat!==sg.seat)slots.push({pri:4,req:1,v:['The '+avdyBold(avdySeat(sg.seat))+' point holds best and the '+avdyBold(avdySeat(wk.seat))+' point holds least.']});}
  return avdyFit(slots);}
 function avdyP3(r){
  var held=W.filter(function(n){return n.sq>=4;}).sort(function(a,b){return b.sq-a.sq;}), top=avsLoud(r), slots=[];
@@ -3223,6 +3223,8 @@ function avqClose(noret){
  document.body.classList.remove('avq-open');
  var was=AVS.popen; AVS.popen=false;
  var r=AVS.ret; AVS.ret=null;
+ /* an answer or a pass redraws the page under it, and the press that opened this is a new button by now */
+ if(r&&!r.isConnected&&r.hasAttribute('data-avqopen'))r=document.querySelector('#avcq [data-avqopen]')||r;
  if(was&&!noret&&r&&r.focus&&r.isConnected)try{r.focus();}catch(e){}
  else if(was){var b=document.getElementById('sumhello'); if(b)try{b.focus();}catch(e){}}}
 /* the first arrival on the Avatar, kept once on a device (ui/firsttests.js) */

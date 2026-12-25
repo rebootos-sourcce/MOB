@@ -172,6 +172,9 @@ function blankProfile(name){
     owner's call. Named here AND at the boundary below, because a key the
     boundary does not name is deleted on the next load. */
  p.summaries=dlyBlank();
+ /* what CQ was told it may remember, engine/memory.js. Additive: an older record
+    has none and is filled from this blank, and no SCHEMA_V bump. */
+ p.memory=memBlank();
  return p;}
 /* THE NAMES THIS PRODUCT GIVES A RECORD, WHICH ARE NEVER A PERSON'S. A
    profile's name does two jobs: it labels the record in the list and the
@@ -322,6 +325,8 @@ function loadProfile(p){
  /* and a record from before the daily summary has no bank of days, which is a
     record that has never opened one */
  if(!p.summaries||typeof p.summaries!=='object'||Array.isArray(p.summaries))p.summaries=dlyBlank();
+ /* nor anything it was asked to remember */
+ if(!p.memory||typeof p.memory!=='object'||!Array.isArray(p.memory.kept))p.memory=memBlank();
  /* soul was the one field this did not fill, and it is the one the next line
     reads without a guard. Six fields were defended and the seventh took the
     boot down. */
@@ -854,7 +859,10 @@ function pSaveSnap(){
    Refused by the one rule (engine/showonly.js), and null is what a caller
    reads as nothing to copy. */
 function pExport(){ if(showRefuse('export'))return null;
- return JSON.stringify(CURP?saveProfile(CURP):null,null,1); }
+ var o=CURP?saveProfile(CURP):null, rc=o&&typeof rcptOf==='function'?rcptOf(CURP.id,true):[];
+ /* and its releases, which are kept beside the record (engine/capture.js) and
+    were left behind. A build older than this one passes over the key. */
+ return JSON.stringify(rc.length?Object.assign({},o,{receipts:rc}):o,null,1); }
 /* ============================================================
    THE BOUNDARY. Everything above this line trusts its input
    because the app wrote it. Everything a person can paste in
@@ -2093,6 +2101,8 @@ function validateProfile(o,ctx){
     keeps the blank. The name is handed in for the one rule about it. */
  if(o.summaries!==undefined&&o.summaries!==null)
   p.summaries=dlyValidate(errs,o.summaries,'summaries',{names:dlyNamesOf(p), stored:stored});
+ /* what CQ was told it may remember, through its own boundary (memValidate) */
+ if(o.memory!==undefined&&o.memory!==null)p.memory=memValidate(errs,o.memory);
  /* THE JOURNEY, F13, through its own boundary (journeyValidate, engine/journey.js),
     into the same errs, so one bad log line or one bad walk refuses the whole
     record and pImport stays atomic. It is not in the blank: a record that never
@@ -2888,6 +2898,8 @@ function pImport(txt,keepId){
  var o; try{ o=JSON.parse(txt); }catch(e){ IMPORT_ERR=['not valid JSON']; return null; }
  var v=validateProfile(o);
  if(!v.ok){ IMPORT_ERR=v.errs; return null; }
+ var rc=o.receipts===undefined||o.receipts===null?[]:o.receipts;
+ if(typeof rcptCheck==='function'){var rx=rcptCheck(rc,o.id); if(rx.length){ IMPORT_ERR=rx; return null; }}
  /* A BACKUP IS A RECORD OF WORK, NOT PROOF OF PAYMENT. J11: a pasted
     plan:{tier:'four',status:'active'} used to open every paid sight layer.
     A JSON file, URL fragment and sync snapshot are all user-editable; even
@@ -2926,8 +2938,13 @@ function pImport(txt,keepId){
  var back=function(){ PROFILES=keepP; CURP=keepC; loadProfile(keepC||blankProfile('unnamed')); };
  try{ loadProfile(v.profile); }
  catch(e){ back(); IMPORT_ERR=['could not load: '+((e&&e.message)||'error')]; return null; }
+ /* the releases first, because they are the half that can be put back whole */
+ var took=rc.length?rcptTake(rc,v.profile.id):{ok:true};
+ if(!took.ok){ back(); IMPORT_ERR=['could not save its releases: '+took.err]; return null; }
  PROFILES.push(v.profile); CURP=v.profile;
- if(!pPersist()){ back(); IMPORT_ERR=['could not save: '+(SAVE_ERR||'error')]; return null; }
+ if(!pPersist()){ back(); IMPORT_ERR=['could not save: '+(SAVE_ERR||'error')];
+  if(took.put)try{ STORE.set(RCPT_KEY,took.was); }catch(e){}
+  return null; }
  profMark(v.profile);
  return v.profile;}
 function importError(){ return IMPORT_ERR; }

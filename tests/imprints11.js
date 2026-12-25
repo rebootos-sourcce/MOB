@@ -116,11 +116,13 @@ const booted=async p=>{try{await p.waitForFunction(
    const rows=[...document.querySelectorAll('#imprail .ir-views .ir-row')].map(e=>({
     nm:e.querySelector('.ir-nm').textContent, n:e.querySelector('.ir-n').textContent, svg:!!e.querySelector('svg'),
     dk:!!e.querySelector('.ir-dk'),
-    fills:[...e.querySelectorAll('svg path')].map(p=>(p.getAttribute('fill')||'').toLowerCase()).filter(f=>f&&f!=='none'),
+    fills:[...e.querySelectorAll('svg path')].map(p=>(p.getAttribute('fill')||'').toLowerCase().replace(/^var\([^,]+,(.+)\)$/,'$1')).filter(f=>f&&f!=='none'),
     h:e.getBoundingClientRect().height}));
    const hubs=[...document.querySelectorAll('#imprail .ir-hub')].map(e=>({nm:e.querySelector('.ir-nm').textContent,n:e.querySelector('.ir-n').textContent,svg:!!e.querySelector('svg')}));
    const lbls=[...document.querySelectorAll('#imprail .ir-lbl')].map(e=>e.textContent);
    const r=computeSeen(), live=W.filter(n=>n.sq>=4||n.pole>=4), hub={}, fet={};
+   /* CHANGED 25 December: a told story with nothing held at 4 shows the eight heaviest it put down (impLive, f5bdd39a0) */
+   if(!live.some(n=>n.sq>=4)&&((CURP&&CURP.story&&CURP.story.entries)||[]).length)relQueueOf(8).forEach(n=>{if(live.indexOf(n)<0)live.push(n);});
    live.forEach(n=>{hub[n.b]=(hub[n.b]||0)+1; if(n.cf)fet[n.cf]=1;});
    const ents=((CURP&&CURP.story&&CURP.story.entries)||[]).length;
    const want={Story:ents,Hub:Object.keys(hub).length,Fetter:Object.keys(fet).length,Saboteur:r.sabs.length,Complex:r.cxs.length,

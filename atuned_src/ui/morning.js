@@ -67,7 +67,7 @@ function mornReadyHtml(){
  var M=RUN.morn, n=[];
  if(M.fresh)n.push(M.fresh+' '+unp('new','new','morn'));
  if(M.again)n.push(M.again+' '+unp('repeats',M.again===1?'repeat':'repeats','morn'));
- var say='AI narration by OpenAI over the network. The lines sent include the words you chose to release. The next line may be sent before you hear it.';
+ var say='AI narration by OpenAI over the network. The requested lines include your pattern words. The next line may be sent before you hear it.';
  var can=relVoiceCan();
  return '<div class="rel-stage rel-ready morn">'+ritIc('sun','morn-sun')
   +'<h2 class="rel-hello" id="relreadyh">Morning</h2>'
