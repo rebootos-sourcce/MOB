@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v1729 be1249a35 2026-12-25 10:03"><head><meta charset="utf-8">
+<html lang="en" data-build="v6353 213d1a57 2026-12-25 10:32"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -29051,9 +29051,25 @@ var QUEST_DEFS=[
   levels:[{n:1, time:5, how:'One sentence', practices:[
     {k:'challenge', say:'Say no once, kindly, and leave out the excuse.'}]}],
   evidence:{days:1}, after:{on:'quest'}}];
-/* A STARTER KIT FOR EACH OF THE TWELVE, keyed by code. None is written yet, so
-   the page says what the archetype does (ARCH) and shows no kit. */
-var ARCH_KITS=[];
+/* A STARTER KIT FOR EACH OF THE TWELVE, keyed by code, in ARCH's order. Written
+   25 December by the team, his to correct. Until then the page said what an
+   archetype does and stopped, so the two a person was handed gave them nothing
+   to do. belief and truth are said in the person's own voice, practice is one
+   thing to do now, challenge is one thing to do out in the day. No line says
+   where a feeling sits. */
+var ARCH_KITS=[
+ {a:'AR01', v:1, purpose:'Protects what matters to you.', gift:'You act while other people are still deciding.', shadow:'Every talk can start to feel like a fight.', belief:'If I slow down, I will lose.', truth:'I can wait one breath and still be strong.', practice:'Before you answer someone, take one slow breath out.', challenge:'Let one small thing go today that you would usually push back on.'},
+ {a:'AR02', v:1, purpose:'Finds out what is true.', gift:'You see what other people miss.', shadow:'Thinking about it can take the place of doing it.', belief:'I need to know more before I start.', truth:'I know enough to take one step.', practice:'Write down one thing you already know about a choice you keep putting off.', challenge:'Make one small choice today in under a minute.'},
+ {a:'AR03', v:1, purpose:'Breaks rules that no longer fit.', gift:'You say what other people are only thinking.', shadow:'You can push back on a thing you actually want.', belief:'If I follow a plan, I lose myself.', truth:'I can choose a rule and still be free.', practice:'Pick one rule you live by. Ask who gave it to you.', challenge:'Keep one promise to yourself today, at the time you said.'},
+ {a:'AR04', v:1, purpose:'Looks after people.', gift:'People feel safe around you.', shadow:'You can give until there is nothing left for you.', belief:'If I stop helping, nobody will need me.', truth:'What I need counts too.', practice:'Name one thing you need today. Say it out loud.', challenge:'Ask one person for help with something small.'},
+ {a:'AR05', v:1, purpose:'Makes things that were not there before.', gift:'You can make something good out of almost nothing.', shadow:'Nothing you make feels ready to show.', belief:'It has to be perfect or it does not count.', truth:'I can finish it and let it be seen.', practice:'Make something for ten minutes. Stop when the time is up.', challenge:'Show one person something you have not finished.'},
+ {a:'AR06', v:1, purpose:'Changes how a thing works.', gift:'You find the one small change that fixes the big problem.', shadow:'You can steer people without telling them.', belief:'If I say what I want, it will not happen.', truth:'I can ask for it plainly.', practice:'Move one thing in your room that keeps getting in your way.', challenge:'Tell one person exactly what you want from them.'},
+ {a:'AR07', v:1, purpose:'Puts things in order.', gift:'People know what to do when you are there.', shadow:'You can hold on so tight that nobody else gets to try.', belief:'If I let go, it will all fall apart.', truth:'Other people can carry part of this.', practice:'Write down three things you are holding. Cross out one that is not yours.', challenge:'Hand one job to somebody else, and leave it the way they do it.'},
+ {a:'AR08', v:1, purpose:'Goes to see what is out there.', gift:'A new place wakes you up.', shadow:'You can leave just before a thing gets good.', belief:'If I stay, I will be stuck.', truth:'I can stay and still be free.', practice:'Walk a way you have not walked before. Look for one new thing.', challenge:'Stay ten minutes longer with something you want to leave.'},
+ {a:'AR09', v:1, purpose:'Brings people close.', gift:'People feel seen by you.', shadow:'You can lose track of what you want.', belief:'If they pull away, I did something wrong.', truth:'I am still whole when I am on my own.', practice:'Do one thing you enjoy by yourself.', challenge:'Tell one person something true about how you feel.'},
+ {a:'AR10', v:1, purpose:'Makes hard things easier to get through.', gift:'You can make a bad day feel lighter.', shadow:'A joke can hide what hurts.', belief:'If I get serious, people will leave.', truth:'I can say the real thing out loud.', practice:'Catch one joke today. Ask what it was covering.', challenge:'Say one true thing today with no joke after it.'},
+ {a:'AR11', v:1, purpose:'Keeps people together.', gift:'Anyone can talk to you.', shadow:'You can go quiet so that you fit in.', belief:'If I stand out, I will be left out.', truth:'I can be different and still belong.', practice:'Write down one thing you think that your friends do not.', challenge:'Say what you want first, before anybody else picks.'},
+ {a:'AR12', v:1, purpose:'Trusts that things can be good.', gift:'You see the good in people.', shadow:'You can miss a warning you did not want to see.', belief:'If I look too closely, it will spoil.', truth:'I can see all of it and still hope.', practice:'Ask one question you have been putting off.', challenge:'Check one thing today before you say yes.'}];
 
 try{window.__at&&window.__at('engine/data/quests.js');}catch(e){}
 /* ============================================================
@@ -41027,7 +41043,10 @@ function pSaveSnap(){
    Refused by the one rule (engine/showonly.js), and null is what a caller
    reads as nothing to copy. */
 function pExport(){ if(showRefuse('export'))return null;
- return JSON.stringify(CURP?saveProfile(CURP):null,null,1); }
+ var o=CURP?saveProfile(CURP):null, rc=o&&typeof rcptOf==='function'?rcptOf(CURP.id,true):[];
+ /* and its releases, which are kept beside the record (engine/capture.js) and
+    were left behind. A build older than this one passes over the key. */
+ return JSON.stringify(rc.length?Object.assign({},o,{receipts:rc}):o,null,1); }
 /* ============================================================
    THE BOUNDARY. Everything above this line trusts its input
    because the app wrote it. Everything a person can paste in
@@ -43063,6 +43082,8 @@ function pImport(txt,keepId){
  var o; try{ o=JSON.parse(txt); }catch(e){ IMPORT_ERR=['not valid JSON']; return null; }
  var v=validateProfile(o);
  if(!v.ok){ IMPORT_ERR=v.errs; return null; }
+ var rc=o.receipts===undefined||o.receipts===null?[]:o.receipts;
+ if(typeof rcptCheck==='function'){var rx=rcptCheck(rc,o.id); if(rx.length){ IMPORT_ERR=rx; return null; }}
  /* A BACKUP IS A RECORD OF WORK, NOT PROOF OF PAYMENT. J11: a pasted
     plan:{tier:'four',status:'active'} used to open every paid sight layer.
     A JSON file, URL fragment and sync snapshot are all user-editable; even
@@ -43101,8 +43122,13 @@ function pImport(txt,keepId){
  var back=function(){ PROFILES=keepP; CURP=keepC; loadProfile(keepC||blankProfile('unnamed')); };
  try{ loadProfile(v.profile); }
  catch(e){ back(); IMPORT_ERR=['could not load: '+((e&&e.message)||'error')]; return null; }
+ /* the releases first, because they are the half that can be put back whole */
+ var took=rc.length?rcptTake(rc,v.profile.id):{ok:true};
+ if(!took.ok){ back(); IMPORT_ERR=['could not save its releases: '+took.err]; return null; }
  PROFILES.push(v.profile); CURP=v.profile;
- if(!pPersist()){ back(); IMPORT_ERR=['could not save: '+(SAVE_ERR||'error')]; return null; }
+ if(!pPersist()){ back(); IMPORT_ERR=['could not save: '+(SAVE_ERR||'error')];
+  if(took.put)try{ STORE.set(RCPT_KEY,took.was); }catch(e){}
+  return null; }
  profMark(v.profile);
  return v.profile;}
 function importError(){ return IMPORT_ERR; }
@@ -66775,6 +66801,26 @@ try{window.__at&&window.__at('engine/showonly.js');}catch(e){}
    (so retaking the quiz still works), but a seed never overwrites a
    blueprint the person has since picked by hand in panels.js. */
 
+/* THE TWELVE STATEMENTS, 25 December. Only the web quiz asked them, so a person
+   who started in the app had no primary two and the page could only send them
+   back to the website. They are the quiz's own words (QARCH, funnel/quiz.html),
+   in ARCH's order, answered nought to ten as the quiz answers them, so the same
+   person gets the same two from either door. tests/quest.js holds the two
+   lists together. */
+var ARCH_ASK=[
+ "When something threatens what I'm protecting, I move on it first and sort out the cost afterward.",
+ "Before I act, I stop long enough to work out what's actually true.",
+ "When a rule was never mine to begin with, I push back on it openly.",
+ "I'll put my own plans down to help someone else carry theirs.",
+ "When something's missing, I build it out of whatever's actually on hand.",
+ "I'd rather change the conditions around a problem than fight the problem directly.",
+ "When there's no order yet, I'm the one who sets it so people can move together.",
+ "I keep going past the point where the path everyone else used ran out.",
+ "I move toward the person and say what I actually feel, instead of circling it.",
+ "In a heavy room, I'm usually the one who lets the pressure out.",
+ "I stay with the group and work to keep it in one piece, even when it's easier to peel off.",
+ "I take what someone tells me at face value, exactly as they said it."];
+
 /* twelve self-reported strengths, 0 (not me at all) to 1 (this is
    exactly me), in ARCH's own order (canon.js:435) -- the same order the
    quiz presents them, so no second index table is needed to translate
@@ -66925,7 +66971,7 @@ function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.a
 var ARCH_TIED='Your answers do not single out one archetype.';
 
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
+ Object.assign(module.exports,{ARCH_ASK:ARCH_ASK, archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
   archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
 
@@ -67699,6 +67745,31 @@ function rcptWrite(p,r){
  }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
  return {ok:true, dup:false, row:row};}
 
+/* A FILE'S RECEIPTS, PUT ON THE LEDGER FOR THE RECORD THEY CAME WITH. 25
+   December. They live beside the record (WHY, above), so a record saved to a
+   file and loaded back had its stories and not one release: a story already
+   released was offered for release again, and a day kept by a release read as
+   away. pid is the record's id here, which is a fresh one for a second copy.
+   Every row through rcptWhy, all or nothing, and one already held for that
+   record is not written twice. Answers was, the ledger's text before, so
+   pImport can put it back if the record itself then fails to save. */
+function rcptCheck(rows,pid){
+ if(!Array.isArray(rows))return ['receipts is not a list'];
+ var errs=[]; rows.forEach(function(r,i){var w=rcptWhy(r)||(r.pid!==pid?'names another profile':null); if(w)errs.push('receipts['+i+'] '+w);});
+ return errs.slice(0,5);}
+function rcptTake(rows,pid){
+ if(!STORE_BOUND)return {ok:false, err:'NoStore'};
+ var L=rcptRead(), was; if(!L.ok)return {ok:false, err:'UnreadableLedger'};
+ var add=[], has={}; L.rows.forEach(function(r){if(r&&r.pid===pid)has[r.id]=1;});
+ rows.forEach(function(r){if(has[r.id])return; has[r.id]=1; add.push(Object.assign({},r,{pid:pid, addr:r.addr.slice()}));});
+ if(!add.length)return {ok:true, put:0};
+ var txt=JSON.stringify({v:RCPT_V, rows:L.rows.concat(add)});
+ try{
+  was=STORE.get(RCPT_KEY); STORE.set(RCPT_KEY,txt);
+  if(STORE.get(RCPT_KEY)!==txt)return {ok:false, err:'NotKept'};
+ }catch(e){ return {ok:false, err:(e&&e.name)||'error'}; }
+ return {ok:true, put:add.length, was:was===undefined||was===null?JSON.stringify({v:RCPT_V, rows:[]}):was};}
+
 /* a profile's receipts, oldest first. Undone receipts only when asked. */
 function rcptOf(pid,withUndone){
  var L=rcptRead(); if(!L.ok)return [];
@@ -67741,7 +67812,7 @@ function tlWeeks(p,now,off){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{RCPT_KEY:RCPT_KEY, tlOffset:tlOffset, tlWeekOf:tlWeekOf,
   tlCapture:tlCapture, tlValidate:tlValidate, tlWeeks:tlWeeks,
-  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptForget:rcptForget});}
+  rcptRead:rcptRead, rcptWhy:rcptWhy, rcptWrite:rcptWrite, rcptOf:rcptOf, rcptForget:rcptForget, rcptCheck:rcptCheck, rcptTake:rcptTake});}
 
 try{window.__at&&window.__at('engine/capture.js');}catch(e){}
 /* ============================================================
@@ -69403,7 +69474,7 @@ function archetypeHeldBy(p,a,reading,graph){
 if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  QUEST_DEFS:QUEST_DEFS, ARCH_KITS:ARCH_KITS, QUEST_BY:QUEST_BY,
  questSamples:function(on){var was=QUEST_PLACEHOLDER_ON; if(on!==undefined)QUEST_PLACEHOLDER_ON=on; return was;},
- questDefWhy:questDefWhy, questDef:questDef, questList:questList, questShows:questShows, archKit:archKit,
+ questDefWhy:questDefWhy, questDef:questDef, questList:questList, questShows:questShows, questArch:questArch, archKit:archKit,
  questRuns:questRuns, questRun:questRun, questState:questState, questActive:questActive, questEvidence:questEvidence, questDays:questDays,
  questOffer:questOffer, questAccept:questAccept, questStart:questStart, questDecline:questDecline, questSetLevel:questSetLevel,
  questPause:questPause, questResume:questResume, questAdapt:questAdapt, questAnswer:questAnswer, questDid:questDid,
@@ -114492,7 +114563,7 @@ function avdyP2(r){
  var sr=seatRows().filter(function(x){return x.ig!=null;});
  if(sr.length>1){
   var wk=sr.slice().sort(function(a,b){return a.ig-b.ig;})[0], sg=sr.slice().sort(function(a,b){return b.ig-a.ig;})[0];
-  if(wk.seat!==sg.seat)slots.push({pri:4,v:['The '+avdyBold(avdySeat(sg.seat))+' point holds best and the '+avdyBold(avdySeat(wk.seat))+' point holds least.']});}
+  if(wk.seat!==sg.seat)slots.push({pri:4,req:1,v:['The '+avdyBold(avdySeat(sg.seat))+' point holds best and the '+avdyBold(avdySeat(wk.seat))+' point holds least.']});}
  return avdyFit(slots);}
 function avdyP3(r){
  var held=W.filter(function(n){return n.sq>=4;}).sort(function(a,b){return b.sq-a.sq;}), top=avsLoud(r), slots=[];
@@ -119046,8 +119117,11 @@ function relChosenHtml(){
  return shown.join(dot);}
 function relHelloName(){
  var n=(typeof CURP!=='undefined'&&CURP&&CURP.name)?String(CURP.name).trim():'';
- /* a record with no name of its own reads You, which is no one's name */
- if(!n||n==='You')return '';
+ /* a name this product gave the record is no one's name (ownName,
+    engine/schema.js): a person from the quiz was greeted "Hello, Web." The
+    first name they typed there is on the record and is used instead */
+ n=ownName(n)||String((CURP&&CURP.who&&CURP.who.first)||'').trim();
+ if(!n)return '';
  return typeof capName==='function'?capName(n):n;}
 /* the dial the time sits alone inside: sixty ticks, a ring, an arc of what is
    done. size is the drawn width in pixels */
@@ -122395,6 +122469,8 @@ function relPopCss(){return [
  '.rel-sd svg circle{stroke-width:1.4}',
  '.rel-sd svg circle:first-child{stroke:var(--tw-ink-14,rgba(27,23,20,.14))}',
  '.rel-sd{color:var(--ink)}',
+ /* no rule across the rest: it ran through its own sentence */
+ '.rel-card.rel-resting #relft::before,.rel-card #relft:empty::before{display:none}',
  /* THE REST BREATHES, 25 December: five seconds out and five back. The light
     written for it (.rel-far) was hidden with the old card's ground, and what
     was left was a clock to watch. One ring over the dial, moved and never
@@ -124235,7 +124311,8 @@ function relResults(){
  out+='<section class="rel-rs rel-rs-d"><h3 class="rel-rs-h">'+unp('every','Every address','rel')+'</h3>'
   +relHeaviest()+relHitRows(RUN.hits)
   +'<div class="rel-sub">'+RUN.log.length+(RUN.log.length===1?' address, ':' addresses, ')
-   +t.put+(t.put===1?' reframe line, ':' reframe lines, ')+cl+' read low, '+RUN.freed+' weight freed</div><div class="rel-log">';
+   +t.put+(t.put===1?' reframe line, ':' reframe lines, ')+cl+' read low, '+RUN.freed+' weight freed</div>'
+   +(RUN.charged&&RUN.charged.id===RUN.id?'<div class="rel-sub rel-chg">'+RUN.charged.n+' new '+(RUN.charged.n===1?'line':'lines')+' charged to your allowance.</div>':'')+'<div class="rel-log">';
  RUN.log.forEach(function(x,i){
   /* THE RETURN, ON THE SAME MARK, 5 December, the last of the three places
      the team's pick carries one imprint across the release (stRelPanel says
@@ -124790,7 +124867,7 @@ function mornReadyHtml(){
  var M=RUN.morn, n=[];
  if(M.fresh)n.push(M.fresh+' '+unp('new','new','morn'));
  if(M.again)n.push(M.again+' '+unp('repeats',M.again===1?'repeat':'repeats','morn'));
- var say='AI narration by OpenAI over the network. The lines sent include the words you chose to release. The next line may be sent before you hear it.';
+ var say='AI narration by OpenAI over the network. The requested lines include your pattern words. The next line may be sent before you hear it.';
  var can=relVoiceCan();
  return '<div class="rel-stage rel-ready morn">'+ritIc('sun','morn-sun')
   +'<h2 class="rel-hello" id="relreadyh">Morning</h2>'
@@ -125894,7 +125971,7 @@ function qrResultsKeep(res,post,queue,plan,st,obs,r){
  Object.keys(res).forEach(function(k){RUN[k]=res[k];});
  RUN.resFor=RUN.id; RUN.freed=Math.round(res.freed*10)/10;
  RUN.halted=obs.phase!=='complete'; RUN.reach=st.reach; RUN.planN=plan.length;
- RUN.meter={added:r.added,fresh:r.fresh||[]}; RUN.queue=queue; RUN.saved=true; RUN.ritDone=0;
+ RUN.meter={added:r.added,fresh:r.fresh||[]}; RUN.charged={id:RUN.id,n:+r.added||0}; RUN.queue=queue; RUN.saved=true; RUN.ritDone=0;
  RUN.bank1=relBankN(); RUN.vault1=relVaultN(); RUN.ahs1=relAhsOf(post);
  var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
  RUN.marksNew=relMarksNow(true).filter(function(m){return !was[m.k];});
@@ -125929,9 +126006,9 @@ function qrUsage(transport,runId,profile){
 function qrEndSay(out,usage){
  var r=usage&&usage.last&&usage.last();
  if(out&&out.ok&&out.status==='committed'){
-  var n=(r&&r.added)||0;
   if(r&&r.dup)return 'Already saved to your record. Nothing was charged twice.';
-  return 'Saved to your record. '+n+' new '+(n===1?'line':'lines')+' charged to your allowance.';}
+  /* what it charged is on the results and not here, 25 December: it was the first thing said in the quietest minute there is */
+  return 'Saved to your record.';}
  if(out&&out.ok)return 'No line was reached. Nothing was saved and nothing was charged.';
  if(out&&out.code==='save-refused')return 'This browser would not save. Nothing was charged and your record is as it was.';
  return 'It could not be saved. Nothing was charged.';}
@@ -129887,7 +129964,7 @@ try{window.__at&&window.__at('ui/hubdel.js');}catch(e){}
    THE LEVEL IS THE PERSON'S. It is picked here, any time, on a quest that is
    running or paused, and nothing on this page comments on the choice.
    ============================================================ */
-var QST={who:null, lv:{}, sel:0, why:null, open:null, again:false};
+var QST={who:null, ask:null, lv:{}, sel:0, why:null, open:null, again:false};
 var QST_IC={
  quest:'<circle cx="12" cy="12" r="9.2"/><path d="M9.2 17.2V7.4l6.4 2.5-6.4 2.5"/>',
  side:'<circle cx="12" cy="12" r="9.2"/><path d="M12 17V11.6M12 11.6L8.2 7.8M12 11.6l3.8-3.8"/>',
@@ -129933,6 +130010,10 @@ var QST_CSS=[
  'html body.tab-intake #avrail[data-avmode="quest"] .avr-lays,html body.tab-intake #avrail[data-avmode="quest"] .avr-seats{display:none!important}',
  '.qst-rail{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10))}',
  '.qst-rail>.qst-p{padding:16px 0}',
+ '.qst-as{display:flex;flex-direction:column;gap:16px;padding:16px 0;font-size:15px;line-height:22px;color:var(--tw-ink,#1B1714)}',
+ '.qst-as p{margin:0}.qst-as input{width:100%;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}',
+ '.qst-as .qst-e{display:flex;justify-content:space-between;font-size:13px;line-height:20px}',
+ '.qst-rail>.btn{align-self:flex-start;min-height:44px;padding:0 20px;margin:0 0 16px}.qst-as .btn{min-height:44px;padding:0 20px}',
  '.qst-ag{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--tw-hair-10,rgba(27,23,20,.10))}',
  '.qst-ag:last-child{border-bottom:0}',
  '.qst-ar{display:grid;grid-template-columns:30px minmax(0,1fr) auto 16px;align-items:center;column-gap:14px;width:100%;min-height:48px;padding:0;border:0;background:none;color:var(--tw-ink,#1B1714);font:500 13px/18px var(--sans,inherit);text-align:left;cursor:pointer}',
@@ -129952,7 +130033,7 @@ function questCss(){
 /* a selection is one person's: another record starts these over */
 function questMine(){
  var id=(typeof CURP!=='undefined'&&CURP&&CURP.id)||null;
- if(QST.who!==id)QST={who:id, lv:{}, sel:0, why:null, open:null, again:false};}
+ if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false};}
 /* nothing is put to anybody while the door to help is open */
 function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
 /* the offer waiting to be asked, or null: the side quest a completion brought */
@@ -130077,12 +130158,46 @@ function questDoorHTML(){
    All twelve are present and none carries a meter. The two their own answers
    put first stand first and wear a closed ring; a tie or no answers names
    nobody (primaryTwo, engine/quest.js). */
+/* ASKED HERE TOO, 25 December. The page told a person who had never seen the
+   quiz to go to the website for their two. The twelve statements are asked one
+   at a time in the same place the answer will stand, nought to ten between
+   Never and Always as the quiz asks them. Nothing is written until the last
+   one, and Next waits for the answer to be moved, so a bar left where it
+   started is never taken as an answer. */
+function questAskOn(){return avOwn()&&questCalm()&&!primaryTwo(CURP).from&&archSeedEmpty(CURP);}
+function questAskHTML(){
+ var i=QST.ask.length, d=QST.val;
+ return '<div class="qst-as"><p class="qst-n" style="margin:0">'+(i+1)+' of '+ARCH_ASK.length+'</p><p id="qst-asq" aria-live="polite">'+esc(ARCH_ASK[i])+'</p>'
+  +'<div><input type="range" id="qst-asr" min="0" max="10" step="1" value="'+(d===null?5:d)+'" aria-labelledby="qst-asq" aria-valuetext="'+(d===null?'Not answered':d+' of 10')+'">'
+  +'<div class="qst-e"><span>Never</span><span>Sometimes</span><span>Always</span></div></div>'
+  +'<div class="qst-b"><button type="button" class="btn" data-qask="'+(i?'back':'stop')+'">'+(i?'Back':'Not now')+'</button>'
+  +'<button type="button" class="btn pri" data-qask="next"'+(d===null?' disabled':'')+'>'+(i<ARCH_ASK.length-1?'Next':'Finish')+'</button></div></div>';}
+function questAskGo(k){
+ if(k==='start'){QST.ask=[]; QST.val=null;}
+ else if(k==='stop')QST.ask=null;
+ else if(k==='back')QST.val=QST.ask.pop();
+ else if(QST.val===null)return;
+ else{QST.ask.push(QST.val); QST.val=null; if(QST.ask.length===ARCH_ASK.length&&!questAskKeep()){QST.val=QST.ask.pop();}}
+ questRail();
+ var f=document.querySelector(QST.ask?'#qst-asr':'#qstrail button'); if(f)f.focus({preventScroll:true});}
+/* the one write, through the quiz's own writer. A save that fails puts the
+   record back as it was, and the twelfth question is still up to press again. */
+function questAskKeep(){
+ var p=CURP, was={s:p.archSeed, a:(p.soul.arcs||[]).slice(), n:p.soul.arcNm}, ok=false;
+ if(!archSeedApply(p,QST.ask.map(function(v){return v/10;}))){status('Nothing changed. The two you picked by hand stay.','fail'); QST.ask=null; return true;}
+ S.arcs=p.soul.arcs.slice();
+ try{ok=pSave()!==false;}catch(e){}
+ if(!ok){p.archSeed=was.s; p.soul.arcs=was.a; S.arcs=was.a.slice(); if(was.n===undefined)delete p.soul.arcNm; else p.soul.arcNm=was.n;
+  status('That did not save. Nothing changed.','fail'); return false;}
+ S.archSelf=archSelfLoad(p,p.id||null); QST.ask=null; status('Saved.'); return true;}
 function questArchHTML(){
+ if(QST.ask&&questAskOn())return questAskHTML();
+ QST.ask=null;
  var own=avOwn(), two=own?primaryTwo(CURP):{from:null,two:[],tied:[]}, first=two.two.map(function(x){return x.nm;});
  var rows=first.concat(ARCH.map(function(a){return a.nm;}).filter(function(n){return first.indexOf(n)<0;}));
- var say=!own?'A worked example has no answers of its own.':!two.from?'Not read yet. The questions on atuned.world fill this in.'
+ var say=!own?'A worked example has no answers of its own.':!two.from?'Not read yet.'
   :two.tied.length&&!first.length?'Nothing stands out yet. Your top answers are level.':'';
- return (say?'<p class="qst-p" data-say="empty">'+say+'</p>':'')+rows.map(function(nm){
+ return (say?'<p class="qst-p" data-say="empty">'+say+'</p>':'')+(questAskOn()?'<button type="button" class="btn pri" data-qask="start">Answer twelve questions</button>':'')+rows.map(function(nm){
   var t=two.two.filter(function(x){return x.nm===nm;})[0], A=avArchByName(nm), on=QST.open===nm;
   return '<div class="qst-ag"><button type="button" class="qst-ar'+(t?' qst-two':'')+'" data-qarch="'+esc(nm)+'" aria-expanded="'+on+'"'
    +questTip(nm,(t?questTwoSay(t)+' ':'')+unpackOf(nm,'archetype'))+'><i>'+(A?avArchIc(A):'')+'</i><span>'+esc(nm)+'</span><em>'+(t?'Primary':'')+'</em>'+avSvg(AV_CHEV)+'</button>'
@@ -130105,7 +130220,11 @@ function questRail(){
  if(el.getAttribute('data-avmode')!=='quest'){if(old)old.parentNode.removeChild(old); return;}
  questCss(); questMine();
  if(!old){old=document.createElement('div'); old.className='qst-rail'; old.id='qstrail'; el.appendChild(old);
+  old.addEventListener('input',function(e){
+   if(e.target.id!=='qst-asr')return;
+   QST.val=+e.target.value; e.target.setAttribute('aria-valuetext',QST.val+' of 10'); old.querySelector('[data-qask="next"]').disabled=false;});
   old.addEventListener('click',function(e){
+   var k=e.target.closest&&e.target.closest('[data-qask]'); if(k){questAskGo(k.dataset.qask); return;}
    var b=e.target.closest&&e.target.closest('[data-qarch]'); if(!b)return;
    var nm=b.dataset.qarch; QST.open=QST.open===nm?null:nm; questRail();
    var f=old.querySelector('[data-qarch="'+nm+'"]'); if(f)f.focus();});}
@@ -143417,8 +143536,8 @@ try{window.__at&&window.__at('ui/kbicons.js');}catch(e){}
             Pressing a section unfurls its laws, chained by one line, and
             folds the one that was open.
      centre the white card: the selected item's own text.
-     right  Videos, three placeholders marked TBD until the films exist, and
-            a press opens the film's pop-up in the Release pop-up's design.
+     right  Videos, and only beside a law whose film exists (KBX_FILM below).
+            A press opens the film's pop-up in the Release pop-up's design.
 
    WHAT IS NOT HERE, ON PURPOSE. The person's percent and "In you" are left
    off (rule 7: he did not ask for them on a reference page), and so is the
@@ -143441,6 +143560,14 @@ var KBX_FAM=[['nature','#8C63C2'],['human','#AA6821'],['spirit','#0281A4'],
    is unfurled, or null. The page opens on the formula with Nature open, as
    the comp does. */
 var KBX={sel:'cq', open:'nature'};
+/* THE FILMS THE PAGE CAN PLAY, by what is selected: a law's code, or 'cq'. Empty until the
+   first one is made ready, and that is the whole switch: one row here and the tile, the plate
+   and the player are back for that law. Until 25 December the tile was drawn for every law and
+   opened a large empty player marked VIDEO TBD, which told a tester the page was unfinished.
+   HARM_FILM (engine/data/kb.js) is not this list: those are files in his Drive folder, which
+   a browser cannot play on this page. */
+var KBX_FILM={};
+function kbxFilm(){return Object.prototype.hasOwnProperty.call(KBX_FILM,KBX.sel)?KBX_FILM[KBX.sel]:'';}
 /* the frame's own blue, the comp's hover and focus colour */
 var KBX_BLUE='#2F6E92';
 function kbxFamName(a){return String(HARM_AX[a]||a).replace(/^Laws of /,'');}
@@ -143545,8 +143672,10 @@ function kbxFormulaPage(){
   +'</div>'
   +'<div class="kbx-cl"><b>The universal laws</b> are what integrity is measured against: each law is one thing integrity asks of you. Keep them and integrity rises, and coherence with it.</div>'
   +'</div>';}
+/* with no film there is no plate, so the two controls it carried, SeaQ and Next, stand on the card */
 function kbxCentre(){
- return KBX.sel==='cq'?kbxFormulaPage():kbxLawPage(kbxLaw(KBX.sel));}
+ var pg=KBX.sel==='cq'?kbxFormulaPage():kbxLawPage(kbxLaw(KBX.sel));
+ return kbxFilm()?pg:kbxSeaQ()+pg+kbxNext();}
 
 /* ---------- the right plate: Videos ---------- */
 function kbxSeaQ(){
@@ -143558,15 +143687,19 @@ function kbxSeaQ(){
 function kbxPlayGlyph(px){
  return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';}
 function kbxName2(){return KBX.sel==='cq'?'The coherence formula':kbxName(kbxLaw(KBX.sel));}
+function kbxNext(){
+ var nx=kbxNextName(KBX.sel);
+ return '<div class="kbx-nx" role="button" tabindex="0" data-kbxnext="'+kbxNextOf(KBX.sel)+'"'
+  +' data-tip-k="Next" data-tip="Opens '+esc(KBX.sel!=='cq'&&kbxNextOf(KBX.sel)==='cq'?'the coherence formula':nx)+'.">Next: '+esc(nx)+'<span>\u2192</span></div>';}
 function kbxRight(){
- var nm=kbxName2(), nx=kbxNextName(KBX.sel);
+ if(!kbxFilm())return '';
+ var nm=kbxName2();
  return '<div class="kbx-vh"><span class="kbx-vt">Videos</span>'+kbxSeaQ()+'</div>'
   +'<div class="kbx-vc" role="button" tabindex="0" id="kbxplay" data-tip-k="Play the film"'
-  +' data-tip="The film of '+esc(nm)+' is to be made. Press to open its place.">'
-  +'<div class="kbx-vtile"><div class="kbx-pl">'+kbxPlayGlyph(22)+'</div><span class="kbx-tbd">TBD</span></div>'
+  +' data-tip="Opens the film of '+esc(nm)+'.">'
+  +'<div class="kbx-vtile"><div class="kbx-pl">'+kbxPlayGlyph(22)+'</div></div>'
   +'<div class="kbx-vn">'+esc(nm)+'</div><div class="kbx-vs">'+(KBX.sel==='cq'?'The film':'The film of this law')+'</div></div>'
-  +'<div class="kbx-nx" role="button" tabindex="0" data-kbxnext="'+kbxNextOf(KBX.sel)+'"'
-  +' data-tip-k="Next" data-tip="Opens '+esc(KBX.sel!=='cq'&&kbxNextOf(KBX.sel)==='cq'?'the coherence formula':nx)+'.">Next: '+esc(nx)+'<span>\u2192</span></div>';}
+  +kbxNext();}
 
 /* ---------- the pop-up: the film's place, in the Release pop-up's design ---------- */
 function kbxPopHtml(){
@@ -143577,8 +143710,7 @@ function kbxPopHtml(){
   +'<div class="kbx-ptt">'+esc(nm)+'</div>'
   +'<div class="kbx-x" id="kbxclose" role="button" tabindex="0" aria-label="Close" data-tip-k="Close" data-tip="Close. The page waits where it is.">'
   +'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></div>'
-  +'<div class="kbx-vd" role="img" aria-label="The film of '+esc(nm)+'. To be made."><div class="kbx-pl big">'+kbxPlayGlyph(30)+'</div><div class="kbx-vtbd">VIDEO TBD</div></div>'
-  +'<div class="kbx-vb"><div class="kbx-x kbx-pb" role="button" tabindex="0" aria-label="Play" data-tip-k="Play" data-tip="Plays the film once it exists.">'+kbxPlayGlyph(22)+'</div><div class="kbx-tr"></div></div>'
+  +'<video class="kbx-vd" controls playsinline preload="none" src="'+esc(kbxFilm())+'" aria-label="The film of '+esc(nm)+'"></video>'
   +'<p class="kbx-pp">'+esc(say)+'</p></div>';}
 /* the pop-up lives on the body, not in the page: #know carries a transform, which would
    make "fixed" mean "inside the stage" and leave the header undimmed. It is placed from
@@ -143589,13 +143721,15 @@ function kbxPopPlace(){
  var pop=document.getElementById('kbxpop'), c=document.getElementById('kbxc'), r=document.getElementById('kbxr');
  if(!pop||!c)return;
  var cb=c.getBoundingClientRect(), rb=r?r.getBoundingClientRect():null;
+ /* a phone has no plate to stay clear of: the pop-up takes the window, 12 in on each side */
+ if(innerWidth<=900){var g=12; pop.style.left=g+'px'; pop.style.top=g+'px'; pop.style.width=(innerWidth-2*g)+'px'; pop.style.height=(innerHeight-2*g)+'px'; return;}
  var w=KBX_POPW, left=cb.left+(cb.width-w)/2;
  if(cb.width<w)left=cb.right-w;
  if(rb&&left+w>rb.left-16)left=rb.left-16-w;
  pop.style.left=Math.round(left)+'px'; pop.style.top=Math.round(cb.top)+'px';
  pop.style.width=w+'px'; pop.style.height=Math.round(cb.height)+'px';}
 function kbxPopOpen(){
- var host=document.getElementById('kbx'); if(!host)return;
+ var host=document.getElementById('kbx'); if(!host||!kbxFilm())return;
  kbxPopClose();
  var d=document.createElement('div'); d.id='kbxpopw'; d.innerHTML=kbxPopHtml(); document.body.appendChild(d);
  kbxPopPlace();
@@ -143623,9 +143757,10 @@ function kbxPopClose(quiet){
 
 /* ---------- paint and wire ---------- */
 function kbtHtml(){
- return '<div class="kbx" id="kbx"><nav class="kbx-l" id="kbxl" aria-label="Knowledge base">'+kbxRail()+'</nav>'
+ var f=!!kbxFilm();
+ return '<div class="kbx'+(f?'':' nofilm')+'" id="kbx"><nav class="kbx-l" id="kbxl" aria-label="Knowledge base">'+kbxRail()+'</nav>'
   +'<section class="kbx-card" id="kbxc">'+kbxCentre()+'</section>'
-  +'<aside class="kbx-pl2" id="kbxr" aria-label="Videos">'+kbxRight()+'</aside></div>';}
+  +'<aside class="kbx-pl2" id="kbxr" aria-label="Videos"'+(f?'':' hidden')+'>'+kbxRight()+'</aside></div>';}
 /* a press: select it, open its family and fold the others, repaint the three
    parts. The rail is repainted in place so the fold animates from where it
    was and not from nothing. */
@@ -143648,7 +143783,7 @@ function kbxPaint(){
   h.setAttribute('data-tip',n+' laws. '+(on?'Press to fold them.':'Press to open them.'));});
  l.scrollTop=was; kbxFade();
  var c=document.getElementById('kbxc'); if(c){c.innerHTML=kbxCentre(); c.scrollTop=0;}
- var r=document.getElementById('kbxr'); if(r)r.innerHTML=kbxRight();
+ var r=document.getElementById('kbxr'); if(r){r.innerHTML=kbxRight(); r.hidden=!kbxFilm(); document.getElementById('kbx').classList.toggle('nofilm',r.hidden);}
  var sel=l.querySelector('.kbx-r1.on,.kbx-f.on');
  /* bring the lit row into view once, and again when the unfurl has finished: while the
     section is still opening its rows have no height to scroll to */
@@ -143818,6 +143953,28 @@ function kbtCss(){
  '.kbx-card .kbx-sub{font-size:calc(17px*var(--tk,1));line-height:calc(22px*var(--tk,1))}',
  /* the narrow page: one column in the card's own flow */
  '@media (max-width:900px){.kbx-p,.kbx-fp{padding-top:24px}}',
+ /* A NARROW CARD STACKS THE THREE TERMS. Three columns stood side by side at every width, and on a
+    390 phone the third, Resistance, ran to 566 and could not be read: the sums are nowrap, so the
+    columns could not shrink to the card. The card's own width decides, not the window's. */
+ '@container (max-width:640px){',
+ ' .kbx-card .kbx-tm{grid-template-columns:minmax(0,1fr)}',
+ ' .kbx-card .kbx-tm>div{padding:16px 0;border-left:none;border-top:1px solid var(--tw-line-e2ddd7,#E2DDD7)}',
+ ' .kbx-card .kbx-tm>div:first-child{padding-top:0;border-top:none}',
+ '}',
+ /* no film, no plate: the reading takes its width. SeaQ keeps the card's top right corner and the
+    page's own head stops short of it; Next stands in the flow at the foot, never over the words. */
+ '.kbx-pl2[hidden]{display:none}',
+ '@media (min-width:901px){.kbx.nofilm{grid-template-columns:var(--f-l) minmax(0,1fr)}}',
+ '.kbx-card>.kbx-seaq{position:absolute;right:24px;top:24px;z-index:1}',
+ '.kbx.nofilm .kbx-hd,.kbx.nofilm .kbx-fp h1{padding-right:48px}',
+ '.kbx.nofilm .kbx-card{display:flex;flex-direction:column}',
+ '.kbx.nofilm .kbx-card>.kbx-p,.kbx.nofilm .kbx-card>.kbx-fp{flex:none}',
+ '.kbx-card>.kbx-nx{position:static;flex:none;align-self:flex-end;margin:auto 24px 24px}',
+ /* the picture is drawn 664 by 248 on its own dark ground: on the wide card the ground runs across and
+    the drawing keeps its height, so the three terms still open above the fold */
+ '@container (min-width:900px){.kbx.nofilm .kbx-hero{aspect-ratio:auto;height:248px}.kbx-card>.kbx-nx{margin-right:48px}}',
+ /* the closing line stops at its measure, so on the wide card Next stands beside it and the page still fits */
+ '@container (min-width:1060px){.kbx-card>.kbx-fp+.kbx-nx{margin-top:-52px;position:relative}}',
  /* the right plate: the Insight plate, the Field's own values */
  '.kbx-pl2{position:relative;border-radius:20px;padding:20px;min-height:0;',
  ' background:linear-gradient(180deg,var(--tw-plate-eef1f2,#EEF1F2) 0%,var(--tw-plate-eef1f2,#EEF1F2) 52%,var(--tw-plate-dde6ea,#DDE6EA) 100%);box-shadow:inset 0 0 0 1.5px var(--tw-line-b0c8d6,#B0C8D6)}',
@@ -143828,7 +143985,6 @@ function kbtCss(){
  '.kbx-vc{display:block}',
  '.kbx-vtile{position:relative;width:260px;height:146px;border-radius:14px;background:var(--tw-lens,#1B1714);overflow:hidden}',
  '.kbx-pl{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center}',
- '.kbx-tbd{position:absolute;right:10px;top:10px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.08em;color:rgba(255,255,255,.7);padding:3px 7px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}',
  '.kbx-vn{margin-top:12px;font-size:15px;line-height:20px;font-weight:600;color:var(--tw-ink,#1B1714)}',
  '.kbx-vs{font-size:13px;line-height:18px;color:var(--tw-mid,#57504A)}',
  '.kbx-vc:focus-visible,.kbx-nx:focus-visible,.kbx-x:focus-visible{outline:2px solid '+KBX_BLUE+';outline-offset:2px}',
@@ -143844,12 +144000,8 @@ function kbtCss(){
  '.kbx-ptt{position:absolute;left:28px;top:33px;font-size:20px;line-height:26px;font-weight:500}',
  '.kbx-x{position:absolute;width:44px;height:44px;border-radius:999px;background:var(--tw-raise,#FFFFFF);border:1px solid var(--tw-hair-10,rgba(27,23,20,.10));display:flex;align-items:center;justify-content:center;color:var(--tw-ink,#1B1714);right:24px;top:24px}',
  '.kbx-vd{position:absolute;left:28px;top:96px;width:742px;height:417px;border-radius:16px;background:var(--tw-lens,#1B1714);overflow:hidden}',
- '.kbx-pl.big{width:76px;height:76px;margin:-38px 0 0 -38px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}',
- '.kbx-vtbd{position:absolute;left:0;right:0;top:calc(50% + 56px);text-align:center;font-size:15px;line-height:20px;font-weight:600;letter-spacing:.12em;color:rgba(255,255,255,.72)}',
- '.kbx-vb{position:absolute;left:28px;top:535px;width:742px;display:flex;align-items:center;gap:14px}',
- '.kbx-vb .kbx-x{position:static;background:var(--tw-ink-fill,#1B1714);border:none}',
- '.kbx-tr{flex:1;height:4px;border-radius:2px;background:var(--tw-wash-14,rgba(27,23,20,.14))}',
- '.kbx-pp{position:absolute;left:28px;top:605px;width:742px;margin:0;font-size:17px;line-height:26px;color:var(--tw-ink,#1B1714);text-wrap:pretty}'
+ '.kbx-pp{position:absolute;left:28px;top:541px;width:742px;margin:0;font-size:17px;line-height:26px;color:var(--tw-ink,#1B1714);text-wrap:pretty}',
+ '@media (max-width:900px){.kbx-pop{overflow-y:auto}.kbx-ptt{right:80px}.kbx-vd{position:relative;display:block;left:0;top:0;width:calc(100% - 40px);height:auto;aspect-ratio:16/9;margin:96px 20px 0}.kbx-pp{position:static;width:auto;margin:20px}.kbx-pl2 .kbx-nx{position:static;width:max-content;margin:20px 0 0 auto}}'
  ].join('\n');
  document.head.appendChild(st);}
 
@@ -148748,6 +148900,9 @@ function authCheck(){
  /* the return from Stripe is read and taken off the address first, whatever
     else happens, so a reload never replays it */
  var back=authBillingBack();
+ /* ?billing=open is the prices page's own rows, 25 December: it opens Billing,
+    signed in or not, and is not a return from a payment */
+ if(back==='open'){ back=null; if(typeof planTiersOpen==='function')planTiersOpen(); }
  var s=authSession();
  /* a held session names the chip before the server answers, so an offline
     open and a slow answer both read the person and not the word Profile */
@@ -149619,7 +149774,7 @@ function authBillingBack(){
   if(v!==null){ q.delete('billing'); var rest=q.toString();
    history.replaceState(history.state,'',location.pathname+(rest?'?'+rest:'')+location.hash); } }
  catch(e){}
- return (v==='done'||v==='managed'||v==='cancelled')?v:null;}
+ return (v==='done'||v==='managed'||v==='cancelled'||v==='open')?v:null;}
 /* THE WELCOME AFTER PAYING, round OX, his words: "after a person's done paying,
    there should be a pop-up screen welcoming them to the software. It should
    tell them to do the loop, go to the journal, input stories, and get used to
@@ -154989,7 +155144,7 @@ var GUIDE={
   {q:'#kbxc', ic:'book', nm:'The text',
    say:'What the law says, its opposite and its practice, in the book\u2019s own words.'},
   {q:'#kbxr', ic:'insight', nm:'Videos',
-   say:'The film of whatever is open. Pressing it opens its place; the films are still to be made.'}]},
+   say:'The film of the law that is open. Press it to watch.'}]},
  /* INTAKE, the questions on a page of their own (#iqp, which borrows #iqbody
     from ui/intakeui.js: iqHeroHtml, iqPathRail, iqWho, the three extra
     blocks and the hand sliders). Scoped to #iqp, because the Avatar's menu
@@ -166411,5 +166566,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013547349"></div>
+<div id="eof" hidden data-len="013562468"></div>
 </body></html>
