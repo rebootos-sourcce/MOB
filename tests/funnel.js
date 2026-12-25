@@ -218,7 +218,7 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
       ok(tiny.length === 0, tag + ': ' + tiny.length + ' prose link(s) under 24: '
         + tiny.slice(0, 4).map(SIZE).join(', '));
       /* 5. every route lands */
-      const dead = [...new Set(pr.links)].filter(u => u && !fs.existsSync(path.join(DIR, u)));
+      const dead = [...new Set(pr.links)].filter(u => u && !fs.existsSync(path.join(DIR, u.split('?')[0])));
       ok(dead.length === 0, tag + ': ' + dead.length + ' route(s) go nowhere: ' + dead.join(' '));
 
       console.log('  ' + p.padEnd(12) + ' markup ' + String(m.markup).padStart(6)
