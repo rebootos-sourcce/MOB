@@ -129,9 +129,15 @@ var HUB_STORYEND=/^(?:stop|that is all|that is it|that is everything|i am done|i
    asked Keep this?; in ordinary talk "save this" fell through and was filed as
    one more line of the story. Read whole and never as a wish ("I want to keep
    this"), and never while a release is open, where "I'm done" is the release's. */
-var HUB_KEEP=/^(?:(?:i am|i'm|im) (?:done|finished)(?: talking)?|(?:save|keep|remember) (?:this|that)(?: (?:story|talk|conversation))?)(?: (?:now|for now|for today|for me|please))?$/;
+var HUB_KEEP=/^(?:(?:i am|i'm|im) (?:done|finished)(?: talking)?|(?:save|keep|remember) (?:this|that)(?: (?:story|talk|conversation|one))?|(?:save|keep) my (?:story|talk))(?: (?:now|for now|for today|for me|please))?$/;
 function hubAskKeep(t,raw,ctx){
  return !ctx.running&&HUB_KEEP.test(t)&&!HUBD_WISH.test(String(raw||'').toLowerCase())?{arg:/^i/.test(t)?'done':''}:null;}
+/* HIS STORY, HANDED BACK, 25 December (storyBack, engine/storyname.js): the
+   app reads out his own sentences, so no model has to remember them. */
+var HUB_STORYBACK=[
+ /^(?:read|say|play|tell|give|repeat)\s+(?:me\s+)?(?:my story|the story|that|this|it|what i(?: just)? (?:said|told you))\s+back(?:\s+to me)?(?:\s+(?:now|again|please))?$/,
+ /^(?:read|say|play)(?:\s+me)?\s+back\s+(?:to me\s+)?(?:my story|the story|that|what i(?: just)? (?:said|told you))(?:\s+(?:to me|now|again|please))*$/,
+ /^what\s+(?:did i|have i)\s+(?:just\s+)?(?:say|said|tell you|told you)(?:\s+(?:so far|today|just now|again))?$/];
 /* WHAT WERE WE ON, 22 December (engine/threads.js): the person asks where they
    left off, and CQ answers from the ledger of open threads. Anchored and short
    like every other request here, and the words are the ones tests/threads.js
@@ -145,7 +151,8 @@ var HUB_THREAD=[
  /^where\s+(?:did|do)\s+we\s+(?:leave off|leave it|stop|get to|finish)(?:\s+(?:last time|before|yesterday))?$/,
  /^(?:what|which)\s+(?:did we|have we|is|are)\s+(?:leave\s+)?open$/,
  /^where\s+(?:were|are)\s+we$/,
- /^(?:pick up|take me back to|go back to)\s+(?:from\s+)?where\s+we\s+(?:left off|were|stopped)$/];
+ /^(?:pick up|take me back to|go back to|remind me)\s+(?:from\s+)?where\s+we\s+(?:left off|were|stopped)$/,
+ /^(?:go back to|take me back to|remind me)\s+what\s+we\s+were\s+(?:on|talking about|saying|discussing)$/];
 /* WHAT CAN YOU DO, and the one follow up. The finding that added them (UX
    review of 0c1ac6dd9, 22 December): nothing on the page said what CQ could run
    and "what can you do" matched no command, so it went to the model as a
@@ -182,13 +189,13 @@ var HUB_SECOND=/\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what is
 var HUB_OF='(?:what is|what are|whats|tell me|show me|read me|give me|say|how is|how high is|how are) my ';
 var HUB_NOW='(?: (?:right now|now|today|at|doing|so far|please|again))*$';
 var HUB_FIG=function(w){return new RegExp('^(?:'+HUB_OF+'|my )(?:'+w+')'+HUB_NOW);};
-var HUB_CQ=[HUB_FIG('(?:current )?(?:c ?q|coherence)(?: score| number)?')];
+var HUB_CQ=[HUB_FIG('(?:current )?(?:(?:c ?q|coherence)(?: score| number)?|score)')];
 var HUB_DQ=[HUB_FIG('(?:current )?(?:d ?q|shadow weight)(?: score| number)?')];
 var HUB_LAWS=[HUB_FIG('(?:two |three |few )?(?:lowest|weakest) laws?'),
  /^(?:which|what)(?: of my)? laws are (?:my )?(?:the )?(?:lowest|weakest)$/];
-var HUB_ARCH=[HUB_FIG('archetypes?'),/^(?:which|what) archetypes? am i$/];
+var HUB_ARCH=[HUB_FIG('archetypes?'),/^(?:which|what) archetypes? am i$/,/^who (?:is|are) my archetypes?$/];
 var HUB_POINTS=[HUB_FIG('points'),/^how many points (?:do i have|have i got|have i earned|have i)(?: (?:now|today|so far))*$/];
-var HUB_DID=[/^(?:what have i|what did i) (?:achieved?|earned?)(?: (?:so far|lately|today|this week))*$/,/^(?:what are|tell me|list|read me) my (?:achievements|badges)(?: so far)?$/];
+var HUB_DID=[/^(?:what have i|what did i) (?:achieved?|earned?|unlock(?:ed)?)(?: (?:so far|lately|today|this week))*$/,/^(?:what are|tell me|list|read me) my (?:achievements|badges)(?: so far)?$/];
 var HUB_DOING=/^how am i (?:doing|going|getting on)(?: (?:right now|now|today|so far|lately|this week))*$/;
 /* WHAT THE EXAM STILL MISSED, 24 December. The sun sign, the chosen stack and
    the daily summary's own lines, each read off the page that draws it, and two
@@ -238,7 +245,12 @@ function hubAskAudio(t){
  if(HUB_QR_NOT.test(ab))return false;
  var ac=cqSplitCount(hubTheme(ab)), ao={arg:ac.rest}; if(ac.n!==null)ao.n=ac.n;
  return ao;}
-function hubAskQr(t){
+/* RELEASE IT, 25 December, the walk as a new tester: said straight after a story
+   it was filed as one more line of the story and CQ asked "What did you do?".
+   Whole and never as a wish: "I just want to let it go" is the story. */
+var HUB_RELIT=/^(?:yes )?(?:release (?:it|this|that)|let (?:it|this|that) go)(?: (?:now|please|then))?$/;
+function hubAskQr(t,raw,ctx){
+ if(HUB_RELIT.test(t))return (ctx&&ctx.running)||HUBD_WISH.test(String(raw||'').toLowerCase())?null:{arg:''};
  var m=HUB_QR1.exec(t)||HUB_QR2.exec(t); if(!m)return null;
  var rest=String(m[1]||'').trim(), then=null, sm=HUB_SECOND.exec(rest);
  if(HUB_QR_NOT.test(rest))return false;
@@ -284,6 +296,7 @@ cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',net:'wisdom-card',words:funct
 cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',net:'new-affirmation',offer:'Want a new affirmation?',words:hubAskAff}]});
 /* the first ask only opens the listening; the job is keeping it once they stop */
 cqPlug({id:'story',asks:[{name:'story',kind:'read',net:'tell-a-story',offer:'Want to tell me a story?',words:HUB_STORY},
+ {name:'storyback',kind:'read',words:HUB_STORYBACK},
  {name:'keep',kind:'job',net:'keep-this-talk',offer:'Want to keep this talk?',words:hubAskKeep}]});
 cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',net:'archetypes',also:true,words:HUB_ARCH},
  {name:'sun',kind:'read',net:'sun-sign',words:HUB_SUN},{name:'stack',kind:'read',net:'chosen-stack',words:HUB_WHO}]});
@@ -308,6 +321,19 @@ cqPlug({id:'quest',asks:[{name:'quest',kind:'read',net:'my-quest',words:HUB_QUES
  {name:'questlevel',kind:'job',words:function(t){var m=HUB_QUESTLV.exec(t); if(!m||(m[1]==='quest'&&!m[2]&&!m[3]))return null;
   return {arg:({one:'1',two:'2',three:'3'})[m[3]]||m[3]||''};}},
  {name:'questadd',kind:'job',words:function(t){var m=HUB_QUESTADD.exec(t); return m&&{arg:m[1]};}}]});
+/* WORDS SAID TO CQ AND NOT INTO THE STORY, 25 December: a plea to stop, or an
+   order about the talk itself ("shut up", "new thread"). Each is answered where
+   it always was, and none is a line of the entry (stSaid, ui/storyui.js). The
+   whole turn has to be the order: "a new thread about my dad" names a subject
+   and "that is not me" lands a verdict, so both stay. */
+var HUB_ASIDE=/^(?:(?:please|just|cq|seaq|ok|okay|no) )*(?:shut up|be quiet|quiet|stop|stop it|stop talking|stop asking(?: me)?(?: (?:questions|that|this))?|leave me alone|enough|that is enough|never mind|nevermind|drop it)(?: (?:now|please|cq|seaq|already))*$/;
+function hubAside(text){
+ var t=hubNorm(text); if(!t)return false;
+ if(HUB_ASIDE.test(t))return true;
+ var it=srcIntent(text); if(!it||it.intent==='reject')return false;
+ if(it.intent==='shift')return !/[.!?;\n]\s*\S/.test(String(text).trim())&&!/\b(?:about|on|with)\s+\S/.test(t);
+ if(/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))return true;
+ return t.split(' ').length-String(it.cue).split(' ').length<=2;}
 /* ctx is {staged, story, helped, counting, deleting, gone, running, offered}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
@@ -345,4 +371,4 @@ function hubWords(hint){
  return String(hint||'').toLowerCase().replace(/[^a-z0-9' ]+/g,' ').split(/\s+/)
   .filter(function(w){return w.length>1&&!HUB_STOP.test(w);});}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{hubIntent:hubIntent,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
+ Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}

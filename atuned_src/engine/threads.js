@@ -340,8 +340,8 @@ function thrUntook(pid,p,now,own){var n=thrMs(now); return thrTouch(pid,{own:own
 function thrAsked(pid,p,now,own,off){var n=thrMs(now); return thrTouch(pid,{own:own},function(s){s.took=thrTookNot(s,p,n); thrSpend(s,n,off);});}
 /* A YES, A NO AND A DROP IT TO THE OFFER. Strict, and short: a long turn is a story that
    happens to start with the word, and a story is never an answer. */
-var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good)$/;
-var THR_NO=/^(?:no|nope|nah|not now|not today|no thanks|no thank you|not really|later|maybe later|not right now|another time)$/;
+var THR_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go on|let us|let us do that|go ahead|that would be good|that would be great|sounds good|absolutely|of course|why not|i guess so|(?:(?:yes|yeah|yep|sure|ok|okay) )(?:sure|go ahead|go on|why not|sounds good|let us(?: go| do (?:that|it))?))$/;
+var THR_NO=/^(?:(?:no|nah|nope) )?(?:not tonight|not yet|not now|not right now|leave it|forget it|skip it|i(?:'d| would) rather not|i (?:don't|do not) feel like it|not in the mood)$|^no something else$|^(?:no|nope|nah|not now|not today|no thanks|no thank you|not really|later|maybe later|not right now|another time)$/;
 var THR_DROP=/^(?:no )?(?:please )?(?:just )?drop (?:it|that|this|that one|this one)(?: please)?$/;
 function thrAnswer(text){
  var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\blet's\b/g,'let us').replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();

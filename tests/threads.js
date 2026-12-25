@@ -242,6 +242,10 @@ g('ROW · how it was said, the role, its story, 24 December');
 g('ANSWER · what a yes and a no are');
 ['yes', 'Yes.', 'yeah', 'sure', 'okay', 'yes please', 'let us', 'go on', 'yep', 'please'].forEach(t => ok(E.thrAnswer(t) === 'yes', '"' + t + '" is a yes'));
 ['no', 'No.', 'nope', 'not now', 'not today', 'no thanks', 'nah', 'later', 'maybe later'].forEach(t => ok(E.thrAnswer(t) === 'no', '"' + t + '" is a no'));
+/* wordings nobody tuned for, 25 December: a no said any of these ways was not kept, so the offer came back the next day */
+["nah not right now", 'not tonight', 'leave it', 'forget it', 'skip it', 'I would rather not', "I'd rather not", "I don't feel like it", 'not in the mood', 'no, something else', 'no, not yet'].forEach(t => ok(E.thrAnswer(t) === 'no', '"' + t + '" is a no too'));
+["yeah let's do that", "yes let's", 'sure, go ahead', "okay let's go", 'why not', 'absolutely', 'of course', 'I guess so', 'yeah sure'].forEach(t => ok(E.thrAnswer(t) === 'yes', '"' + t + '" is a yes too'));
+['I forget it sometimes', 'leave it to my dad', 'he said forget it', 'why not me', "let's see him try", 'tonight was not good', 'something else happened', 'alright'].forEach(t => ok(E.thrAnswer(t) === '', '"' + t + '" is a turn of its own'));
 ['my boss yelled at me today and then I yes said nothing', 'I was at the shops', '', 'what were we on', 'yes the boss was there and he shouted at everyone in the room'].forEach(t => ok(E.thrAnswer(t) === '', '"' + t + '" is neither'));
 
 g('FORGET · profDelete takes the threads with it');

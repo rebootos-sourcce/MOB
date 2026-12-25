@@ -457,6 +457,8 @@ function strip(data, mark, build, when, walk) {
    list to validate." VALIDATE.md at the root, drawn as one plain page beside
    the board. Headings, numbered steps, bullets and paragraphs, nothing else. */
 const steps = md => (String(md).match(/^\d+\. /gm) || []).length;
+/* the walk may name the Billing button, because that is what the app calls it */
+const walkLeaks = (page, names) => leaks(visibleText(page).replace(/\bBilling\b/g, ''), names);
 function validatePage(md, root) {
   const font = productFont(root || ROOT), out = [];
   let list = '';
@@ -591,6 +593,7 @@ h3{flex:1 1 auto;min-width:0;font-size:15px;font-weight:500;white-space:nowrap;o
 .live .mod .bar,.live .mod .at,.live .mod .pct,.live .mod .of{display:none}
 /* the three columns share their two rows, so the upper panels end level */
 @media (min-width:1100px){.cols{grid-template-rows:auto 1fr}.col{display:contents}.grp{min-width:0}.red,.partial{grid-row:1}.building,.live{grid-row:2}.red,.building{grid-column:1}.partial,.live{grid-column:2}.you{grid-column:3;grid-row:1/3}.later{width:calc((100% - 40px)/3)}}
+@media (min-width:1100px){.col:not(:has(.partial))>.live,.col:not(:has(.red))>.building{grid-row:1/3}}
 @media (min-width:1100px){.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-content:start}.live h2{grid-column:1/-1}}
 @media (min-width:1100px) and (max-width:1500px){.tag:not(.p0){display:none}.meta,.id .mark{display:none}.tally{gap:10px}header{gap:12px 16px}}
 @media (min-width:1800px){body{padding:24px}main,.cols,.col{gap:24px}h3,.row{font-size:16px}.row{height:38px}.bar{width:72px}}
@@ -743,7 +746,7 @@ function main() {
      word the page may not say is left out, with its link */
   let walk = '';
   try { walk = fs.readFileSync(path.join(ROOT, 'VALIDATE.md'), 'utf8'); } catch (e) { /* no list, no link */ }
-  const page = walk ? validatePage(walk) : '', held = page ? leaks(visibleText(page), personNames(ROOT)) : [];
+  const page = walk ? validatePage(walk) : '', held = page ? walkLeaks(page, personNames(ROOT)) : [];
   if (held.length) process.stderr.write('status-page: VALIDATE.md carries ' + held.join(', ') + ', so its page and link are left out.\n');
   const put = page && !held.length;
   try { html = render(data, {build: o.build, when: o.when, steps: put ? steps(walk) : 0}); } catch (e) { process.stderr.write('status-page: ' + e.message + '. Nothing was written.\n'); process.exit(1); }
@@ -755,5 +758,5 @@ function main() {
   console.log('status-page: ' + o.out + ', ' + data.modules.length + ' modules, ' + Buffer.byteLength(html) + ' bytes, updated ' + data.updated);
 }
 
-module.exports = {VOCAB, ITEM, WHO, GROUPS, DENY, STALE_DAYS, STUCK_DAYS, BAR, YOU_MAX, atBar, validatePage, steps, FEEDBACK_URL, PRODUCT_URL, check, render, leaks, visibleText, personNames, squash, sortedModules, groupOf, isStuck, count, alphaCount};
+module.exports = {VOCAB, ITEM, WHO, GROUPS, DENY, STALE_DAYS, STUCK_DAYS, BAR, YOU_MAX, atBar, validatePage, walkLeaks, steps, FEEDBACK_URL, PRODUCT_URL, check, render, leaks, visibleText, personNames, squash, sortedModules, groupOf, isStuck, count, alphaCount};
 if (require.main === module) main();

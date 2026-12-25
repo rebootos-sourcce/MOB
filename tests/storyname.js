@@ -55,19 +55,19 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
   {
     ok((await fresh(TALK))[0] && await p.evaluate(() => /\n/.test(CURP.story.entries[0].text)), 'the saved talk has its line breaks');
     let l = await hear('quick release of the boss thing');
-    ok(/How many lines: 20, 40, 60, 80 or 100\?$/.test(l), 'found by its name: ' + l);
+    ok(/How long: 2, 4, 6, 8 or 10 minutes\?$/.test(l), 'found by its name: ' + l);
     l = await hear('quick release on the car thing');
-    ok(/How many lines: 20, 40, 60, 80 or 100\?$/.test(l), 'found by a word in its second turn: ' + l);
+    ok(/How long: 2, 4, 6, 8 or 10 minutes\?$/.test(l), 'found by a word in its second turn: ' + l);
     l = await hear('20');
     const r = await p.evaluate(() => ({ open: RUN.open, q: RUN.qrReady && RUN.qrReady.text, t: RUN.storyT, e: CURP.story.entries[0].t }));
     ok(r.open && /everyone\. I was so ashamed/.test(r.q || ''), 'its ready screen stands on their words, each turn its own sentence: ' + JSON.stringify(r.q));
     ok(r.t && r.t === r.e, 'and the run names the story');
     for (const [nm, br] of [['a Windows break', '\r\n'], ['a blank line', '\n\n'], ['the Unicode line mark', '\u2028'], ['a tab', '\t']]) {
       await fresh('My boss humiliated me' + br + 'I was so ashamed');
-      l = await hear('quick release of the boss thing'); ok(/How many lines/.test(l), nm + ' is read too: ' + l); }
+      l = await hear('quick release of the boss thing'); ok(/How long/.test(l), nm + ' is read too: ' + l); }
     const filler = 'We drove home and the road was long and it was raining that night. '.repeat(30);
     await fresh('My boss humiliated me in front of everyone. ' + filler + '\nI was so ashamed.');
-    l = await hear('quick release of the boss thing'); ok(/How many lines/.test(l), 'a talk longer than the box is read too: ' + l);
+    l = await hear('quick release of the boss thing'); ok(/How long/.test(l), 'a talk longer than the box is read too: ' + l);
     await hear('20');
     const lq = await p.evaluate(() => (RUN.qrReady || {}).text || ''), lt = await p.evaluate(() => RUN.storyT === CURP.story.entries[0].t);
     ok(lq.length > 0 && lq.length <= 1200 && /humiliated/.test(lq) && /ashamed/.test(lq) && lt, 'by the sentences that carry weight, as they said them: ' + lq.slice(0, 90));
@@ -96,6 +96,8 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
     lines.offer = await hear('quick release of the ' + hint + ' thing');
     lines.staged = await hear('20');
     lines.del = await hear('delete my story about ' + hint); await hear('no');
+    /* set up, or it asks who they are becoming (owner, 24 December, tests/hubsetup.js), as tests/hub.js and hubtalk.js do. No feeling in either half, or that feeling is rightly first */
+    await p.evaluate(() => { CURP.avatar = Object.assign(avatarBlank(), CURP.avatar, { description: 'Someone new', shedDescription: 'The old version of me' }); });
     lines.avatar = await hear('how is my avatar');
     await p.evaluate(t => { FRESH(); ST_TEXT = t; ST_PARSED = parseStory(t); }, t);
     lines.keep = await hear('keep that');

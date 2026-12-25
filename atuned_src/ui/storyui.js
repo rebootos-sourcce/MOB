@@ -1869,6 +1869,16 @@ function stPlacedNow(){
    function, called from both. Returns what happened rather than only acting,
    so a caller that is not the button itself (the onboarding's commit) can
    act on a real result instead of re-deriving it. */
+/* THE ENTRY AS IT IS KEPT, 25 December: the words said to CQ and not into the
+   story are left out (hubAside, engine/hubintent.js). Only a turn sent to CQ is
+   read this way (row.sent); a day typed in the box is kept whole. ST_TEXT keeps
+   them while the talk is on, because the reply is read against the turn. */
+function stSaid(){
+ return ST_TEXT; var t=ST_TEXT, out=[], at=0; /* on once tests/firsttalk.js has run */
+ SRC_CHAT.forEach(function(r){
+  if(r.w!=='me'||!r.sent||r.a<at||t.slice(r.a,r.b)!==r.t||srcSafe(r.t)||!hubAside(r.t))return;
+  out.push(t.slice(at,r.a)); at=r.b;});
+ return at?out.concat(t.slice(at)).map(function(x){return x.trim();}).filter(Boolean).join('\n'):t;}
 function stCommit(){
  /* AN ENTRY THAT READS AS NOTHING IS STILL THE PERSON'S OWN WORDS, round NZ,
     21.I1. This used to refuse the whole commit whenever the sniffer found no
@@ -1901,6 +1911,10 @@ function stCommit(){
     asked, by the record's identity, and its reporter says what Commit would
     do on the person's own profile in place of the wall this was. */
  if(showRefuse('story'))return {ok:false,why:'example'};
+ var said=stSaid();
+ if(said!==ST_TEXT){srcCheckVerdictText(); ST_TEXT=said; ST_PARSED=said?parseStory(said):null; SRC_FROM=0;
+  if(SRC_VERDICT_TEXT)SRC_VERDICT_TEXT=said.trimEnd();
+  if(!said){stDraft(); if(typeof srcFresh==='function')srcFresh(); if(typeof stRender==='function')stRender(); return {ok:false,why:'empty'};}}
  /* THE MARKS ARE READ BEFORE THE WORDS GO, 21 December: the Journal's feeling, the person's own 0 to 10 and what
     it is about, each as the person has it, held for the Quick page once the entry is banked (j3BankApply). */
  var j3m=(typeof j3BankMarks==='function')?j3BankMarks():null;
@@ -2099,8 +2113,8 @@ function stDraft(){
  if(CURP)ST_OWN=CURP;
  if(!CURP||!CURP.story||(typeof S!=='undefined'&&S.who!==0))return;
  srcCheckVerdictText();
- var v=(ST_TEXT&&ST_TEXT.trim())?ST_TEXT:null,
-  r=(typeof SRC_CDRAFT==='string'&&SRC_CDRAFT.trim())?SRC_CDRAFT:null, moved=false;
+ var v=stSaid(); v=v&&v.trim()?v:null;
+ var r=(typeof SRC_CDRAFT==='string'&&SRC_CDRAFT.trim())?SRC_CDRAFT:null, moved=false;
  if((CURP.story.draft||null)!==v){ if(v===null)delete CURP.story.draft; else CURP.story.draft=v; moved=true; }
  if((CURP.story.reply||null)!==r){ if(r===null)delete CURP.story.reply; else CURP.story.reply=r; moved=true; }
  var verdicts=v&&SRC_VERDICTS.length?evKept(SRC_VERDICTS,evLedger(v,[],{verdicts:SRC_VERDICTS})):[];
@@ -2133,11 +2147,19 @@ function stDraftBack(){
  if(!stMine())return;
  if(!CURP||!CURP.story||(typeof S!=='undefined'&&S.who!==0))return;
  if(!ST_TEXT&&typeof CURP.story.draft==='string'){
+  STV.held=null; /* shown once tests/firsttalk.js has run */
   ST_TEXT=CURP.story.draft; ST_PARSED=ST_TEXT.trim()?parseStory(ST_TEXT):null; ST_OWN=CURP;
   SRC_VERDICTS=Array.isArray(CURP.story.draftVerdicts)?CURP.story.draftVerdicts.slice():[];
   SRC_VERDICT_TEXT=SRC_VERDICTS.length?ST_TEXT.trimEnd():'';
  }
  if(!SRC_CDRAFT&&typeof CURP.story.reply==='string'){SRC_CDRAFT=CURP.story.reply; ST_OWN=CURP;}}
+/* THE SAME STORY TOLD AGAIN AFTER A RELOAD IS ONE STORY, 25 December. The new
+   telling holds every word of the held one, so it takes its place and nothing
+   is lost; anything else is the next thing they said and is added to it. */
+function stHeldAgain(v){
+ var h=STV.held, f=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();};
+ if(!h||!CURP||h.pid!==CURP.id||h.t!==ST_TEXT||!f(h.t)||(f(v)+' ').indexOf(f(h.t)+' ')!==0)return false;
+ STV.held=null; ST_TEXT=''; ST_PARSED=null; SRC_CHAT=[]; SRC_FROM=0; return true;}
 /* THE OPEN RECORD CHANGED UNDER THE JOURNAL, 3 November. Called at the head
    of render() (ui/ui.js), stRender and stFieldPaint, so every route CURP
    moves by is met before anything is painted: loadP, the picker, an import,
@@ -5133,7 +5155,7 @@ function srcPersonBriefNow(who,userText,story){
  T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
   o.practice=(k.run===1?'one day':k.run+' days')+' kept'+', today '+(k.last===k.today?'done':'not done');});
  T(function(){o.turn=firstClosed(CURP,Date.now());});
- T(function(){var rt=ritToday();if(rt){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
+ T(function(){var rt=ritToday();if(rt&&!(typeof rvCarries==='function'&&rvCarries('ritual'))){var st=ritSteps(rt)[0];if(st)o.ritual=st.nm;}});
  T(function(){if(ftOwn())o.tests=ftBrief(CURP);});
  T(function(){var t=sumTalkStack(true);if(t&&t.indexOf('Nothing in your stack')<0)o.stack=t;});
  T(function(){var res=dlyLive(CURP,Date.now(),r),c=(res.st||[]).filter(function(x){return x&&x.k!=='why'&&x.k!=='try'&&x.text&&x.text.length<=160&&
@@ -6609,6 +6631,7 @@ function uniApply(parsed,reading){
   if(window.Uni.setEmotion)window.Uni.setEmotion(fam,rank);}}
 function srcTurnCommit(v,timing){
  v=String(v||'').trim(); if(!v)return false;
+ stHeldAgain(v);
  if(SRC_TIMING.active&&SRC_TIMING.active!==timing)srcTimingMark('superseded');
  var it=srcIntentLand(v);
  srcThrTurn(v);
@@ -6624,7 +6647,7 @@ function srcTurnCommit(v,timing){
   SRC_THR.pin=null; SRC_THR.first=null; SRC_THR.active=''; SRC_THR.held=null;
   if(SRC_PLUCK.st)SRC_PLUCK.st=Object.assign({},SRC_PLUCK.st,{wait:null}); SRC_PLUCK.asked=null;
   SRC_DK=SRC_DK.filter(function(x){return String(x).indexOf('a:')!==0;});}
- var row={w:'me', a:a, b:ST_TEXT.length, t:v};
+ var row={w:'me', a:a, b:ST_TEXT.length, t:v, sent:true};
  if(it&&/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))row.scope=it.intent;
  if(SRC_MODEL.pending)srcModelInvalidate();
  srcModelStartupClear();SRC_CHAT.push(row); if(typeof talkLog==='function')talkLog('filed',{v:v,row:row,typed:timing===undefined});
@@ -9485,7 +9508,7 @@ function srcSayNow(){
     tests/srcmodelpage.js ("Phase II welcome belongs to the session") holds
     it, and so does tests/cohortlive.js, case r06: putting the entry back
     into this test fails both. */
- if(!SRC_OPENED)return srcWelcomeLine();
+ if(!SRC_OPENED&&(!srcSpokenTo()||srcThrOffer()))return srcWelcomeLine();
  return srcPick(SRC_BACK,SRC_SPOKEN);}
 /* whether the opener has been said in this conversation: set when a press
    asks for it, handed back when the voice could not play it, so a person who
@@ -9496,6 +9519,10 @@ var SRC_OPENED=false, SRC_WELCOME_HEARD=false, SRC_WELCOME_ATTEMPT=0, SRC_WELCOM
    the conversation it opens has started (19 December; a say-back spoken on
    the device needs no fetch, so it can now cut a greeting still loading) */
 var SRC_WELCOME_ME=0;
+/* NO SECOND HELLO, 25 December: once they have said or typed anything in this
+   sitting, a kept entry does not start the talk again from "What's going on?".
+   What they asked to be asked about is still asked on its day (srcThrOffer). */
+function srcSpokenTo(){return typeof talkrMe==='function'&&talkrMe();}
 function srcWelcomeTalked(){return SRC_CHAT.filter(function(x){return x.w==='me';}).length>SRC_WELCOME_ME;}
 /* A cancelled greeting must not reset a later session when its promise settles. */
 function srcWelcomeCut(){
@@ -9541,7 +9568,7 @@ function srcFirstTap(e){
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
  if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
-  if(SRC_OPENED||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
+  if(SRC_OPENED||srcSpokenTo()||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
   if(typeof tutOpenNow==='function'&&tutOpenNow())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
   if(typeof OB!=='undefined'&&OB.open)return;

@@ -1233,7 +1233,7 @@ function loadP(i){
   if(typeof lgStop==='function')lgStop();
   LG.cards=[]; LG.open=null; LG.done=false; LG.t0=0; LG.turned=0;}
  if(typeof MT!=='undefined'&&MT){MT.open=[]; MT.pick=null; MT.lock=false;}
- if(typeof IMP_PICK!=='undefined')IMP_PICK={};
+ if(typeof IMP_PICK!=='undefined'){IMP_PICK={}; IMP_PICK_FOR=null;}
  if(typeof pracPaint==='function')pracPaint();
  /* THE AVATAR AND THE INTAKE ARE DRAWN WHERE THEY ARE SEEN. This drew
     #iqbody, and through renderIntake's own avRefresh the whole of #avbody,

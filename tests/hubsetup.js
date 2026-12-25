@@ -229,6 +229,32 @@ const body = async browser => {
     await q.cx.close();
   }
 
+  /* THE RING IS THE RECORD, 25 December. It counted the questions answered since
+     the page opened, so an avatar that was finished rang again on a reload. The
+     two first tests also hold the ring (tests/firsttests.js), so they are
+     skipped here and what is left is the setup alone. */
+  g('THE RING · finished stays finished, half finished still rings');
+  {
+    const p = await open(browser);
+    const ring = q => q.evaluate(async () => { setTab(TAB.INTAKE); AV.sub = 'becoming'; AV.sig = ''; renderAvatar(); await new Promise(r => setTimeout(r, 300));
+      const t = document.querySelector('#avrail [data-avtile="questions"]'), o = [document.getElementById('sumhello').dataset.avq || '', t.dataset.avq || '', document.body.classList.contains('avq-wait')];
+      setTab(TAB.STORY); render(); return o; });
+    const ON = J(['wait', 'wait', true]), OFF = J(['', '', false]);
+    await p.evaluate(() => { FT_ORDER.forEach(k => ftAbandon(CURP.id, k)); });
+    let r = J(await ring(p)); ok(r === ON, 'nothing set up, it rings: ' + r);
+    await press(p, 'stcd-avatar'); await type(p, BE); await type(p, 'yes'); await type(p, 'not now'); await p.close();
+    const q = await open(browser, { cx: p.cx });
+    r = J(await ring(q)); ok((await av(q))[2] === BE && r === ON, 'half set up and reloaded, it rings: ' + r);
+    await press(q, 'stcd-avatar'); await type(q, SHED); await type(q, 'yes');
+    r = J(await ring(q)); ok(r === OFF, 'both people saved, it stops: ' + r); await q.close();
+    const z = await open(browser, { cx: p.cx });
+    r = J(await ring(z)); ok((await av(z))[4] === SHED && r === OFF, 'and after a reload it has not come back: ' + r);
+    r = J(await z.evaluate(async () => { loadP(1); setTab(TAB.INTAKE); AV.sig = ''; renderAvatar(); await new Promise(f => setTimeout(f, 300)); return [document.getElementById('sumhello').dataset.avq || '', document.querySelector('#avrail [data-avtile="questions"]').dataset.avq || '', document.body.classList.contains('avq-wait')]; }));
+    ok(r === OFF, 'a worked example cannot be set up, so it never rings: ' + r);
+    ok(!p.errs.length && !q.errs.length && !z.errs.length, 'no page error: ' + J([p.errs, q.errs, z.errs]));
+    await z.cx.close();
+  }
+
   g('NOTHING ALONE · another ask, a refused save, a worked example');
   {
     const p = await open(browser);
@@ -265,7 +291,7 @@ const body = async browser => {
   g('RELEASE · the middle symbol is as it was');
   {
     const p = await open(browser); await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; });
-    const s = await press(p, 'stqrlaunch'); ok(s.endsWith('How many lines: ' + await p.evaluate(() => HUB_SIZES) + '?') && await p.evaluate(() => !RUN.open), 'it asks how many and starts nothing: ' + J(s));
+    const s = await press(p, 'stqrlaunch'); ok(s.endsWith('' + await p.evaluate(() => hubHowLong())) && await p.evaluate(() => !RUN.open), 'it asks how many and starts nothing: ' + J(s));
     await p.cx.close();
   }
 
