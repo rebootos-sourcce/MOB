@@ -12,6 +12,8 @@
 - **The reveal speed is picked.** He said "The 0.9 seconds one is the way to go."
 - **`tests/hub.js` is green, 147 of 147.** An earlier run here failed one check and it did not come back. Nothing is saved after a no. `talkover` and `talklag` each missed a time limit on a very busy machine and need a quiet run, so `Talk over CQ` is not counted.
 
+**Push rule, for every builder, from 25 December:** push to trunk only in the first 3 minutes of each quarter hour, UTC. Each push cancels the publish in hand, and twice today that kept finished work off the site.
+
 **Also on your list, optional:** ask for a forgotten sign in email. Open https://atuned.world/atuned, log out, press the forgot link on the log in card, type your email, and see if a real email comes and its link works.
 
 **One more thing on your list, optional:** buy or commission a body scan. Say yes in this chat and the team brings you the choices.
