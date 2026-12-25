@@ -156,6 +156,7 @@ const stage = (r, k) => (r.stages.find(s => s[0] === k) || [])[1];
     ok(stage(r, 'reply') >= 850, 'the reply stage carries the stand-in server\'s hold: ' + stage(r, 'reply') + ' ms');
     ok(r.slowest === 'reply', 'and it is named the slowest: ' + r.slowest + ' ' + JSON.stringify(r.stages));
     ok(stage(r, 'voice request') < stage(r, 'reply') - 150, 'while the voice stage stays well under it: ' + stage(r, 'voice request') + ' ms');
+    ok(stage(r, 'pause') > 500, 'and the wait on his breath is a stage of its own, not the voice\'s: ' + stage(r, 'pause') + ' ms');
     await p.cx.close();
   }
   {

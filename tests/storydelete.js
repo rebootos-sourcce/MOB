@@ -114,6 +114,6 @@ const B = 'I am furious at my brother and so sad about my mother.';
     await cx.close();
   }
   await browser.close();
-  console.log('\nstorydelete: ' + (n - fails.length) + ' of ' + n + ' pass');
+  console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) process.exit(1);
 })().catch(e => { console.error(e); process.exit(1); });

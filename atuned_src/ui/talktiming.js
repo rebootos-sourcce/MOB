@@ -83,9 +83,13 @@ function talktSoundAt(playedAt,lead,cur,now){
  if(!talktNum(playedAt)||!talktNum(lead)||!talktNum(now))return null;
  var c=talktNum(cur)?cur:0;
  return Math.max(playedAt,now+(lead-c)*1000);}
+/* how long a made voice was held on him (the breath, a sound he was making),
+   ms, or null where nothing was held. Kept beside x, so an older row reads */
+function talktHeld(s){
+ return talktNum(s.voiceReady)&&talktNum(s.voiceFreed)&&s.voiceFreed>=s.voiceReady?Math.round(s.voiceFreed-s.voiceReady):null;}
 function talkTimingFiled(sample){
  if(!sample)return;
- TALKT_ROWS.push({t:talktStamps(sample),x:talktExtra(sample),typed:sample.typed?1:0});
+ TALKT_ROWS.push({t:talktStamps(sample),x:talktExtra(sample),p:talktHeld(sample),typed:sample.typed?1:0});
  while(TALKT_ROWS.length>TALKT_MAX)TALKT_ROWS.shift();
  talktSave();
  talkTimingSync();}
@@ -103,16 +107,21 @@ function talkTimingOn(){
    one of them. sentence end is his last word to the browser calling it done,
    reply is the request out to the reply read, checks is the reply to the
    voice being asked for, voice request is the asking to the clip playing, and
-   play gap is the clip playing to a sound being heard. */
+   play gap is the clip playing to a sound being heard. pause is the made voice
+   held on him, and it is taken out of voice request. */
 function talkTimingStages(r){
  var t=r.t, x=r.x||[null,null,null];
  function d(a,b){return a!==null&&b!==null&&b>=a?Math.round(b-a):null;}
- return [['sentence end',d(x[0],t[0])],['reply',d(t[1],t[3])],['checks',d(t[3],x[1])],['voice request',d(x[1],t[6])],['play gap',d(t[6],x[2])]];}
+ var held=talktNum(r.p)?r.p:null, voice=d(x[1],t[6]);
+ if(held!==null&&voice!==null)voice=Math.max(0,voice-held);
+ return [['sentence end',d(x[0],t[0])],['reply',d(t[1],t[3])],['checks',d(t[3],x[1])],['voice request',voice]]
+  .concat(held===null?[]:[['pause',held]],[['play gap',d(t[6],x[2])]]);}
 /* the stage that held the most of his wait, by name, or '' when none of them
-   was measured */
+   was measured. The pause is never it: it is CQ waiting on him by design,
+   and it is printed beside the others */
 function talkTimingSlowest(r){
  var best='',ms=-1;
- talkTimingStages(r).forEach(function(s){if(s[1]!==null&&s[1]>ms){ms=s[1];best=s[0];}});
+ talkTimingStages(r).forEach(function(s){if(s[0]!=='pause'&&s[1]!==null&&s[1]>ms){ms=s[1];best=s[0];}});
  return best;}
 /* the one number he feels, from the last turn that was heard: from his last
    word, not the browser's end of speech, to the first sound, not the playing

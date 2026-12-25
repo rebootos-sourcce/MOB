@@ -113,7 +113,8 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  ok(B.a.rects.join('|')===B.c.rects.join('|'),'BOUNDARY: the left menu, right rail, top nav and stage have the same boxes (no reflow), '+B.a.rects.join(' | ')+'  VS  '+B.c.rects.join(' | '));
  ok(B.a.tpl===B.c.tpl&&B.c.vis[0]&&B.c.vis[1],'BOUNDARY: the page grid is the same and both columns are drawn, '+B.a.tpl+' / '+B.c.tpl+' '+B.c.vis);
  ok(B.a.nav===B.c.nav,'BOUNDARY: the top nav is untouched');
- ok(B.a.guide&&!B.c.guide,'BOUNDARY: the guide circle shows on the Avatar and not on Boundary, which has no rows, '+B.a.guide+' '+B.c.guide);
+ /* CHANGED 25 December, one card a page (ui/pagepop.js): Boundary has a card of its own, so the circle stays on it */
+ ok(B.a.guide&&B.c.guide,'BOUNDARY: the guide circle stays on the Avatar and on Boundary, whose card it brings back, '+B.a.guide+' '+B.c.guide);
  ok(B.back.sub==='becoming'&&!B.back.avp&&B.back.fig&&B.back.kept&&B.back.tile==='false','BOUNDARY: the same tile again is the way back and the rail is still the same node, '+JSON.stringify(B.back));
  ok(B.mAn&&B.mAn.n==='avsIn'&&B.mAn.d==='0.22s'&&B.mAn.t==='cubic-bezier(0.22, 1, 0.36, 1)','MOTION: the centre swap fades in on --m-panel and the house out curve, '+JSON.stringify(B.mAn));
 
