@@ -42,7 +42,7 @@
       {"n": "Checked in Safari, Firefox and on a real Mac", "s": "open", "p": "Safari, Firefox and a real Mac are not measured yet"}
     ]},
     {"name": "Night test run is red", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Sort the 76 red checks of the main test, then the red list", "who": "team", "items": [
-      {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 063886e5f, 25 December"},
+      {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 4d3af510d, 25 December"},
       {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
       {"n": "Its red checks sorted, fix or retire", "s": "open", "p": "2,574 passed, 76 failed. 70 test controls you retired, 6 ran out of time on a busy machine"},
       {"n": "Seven tests that no run picks up", "s": "open"},
@@ -182,11 +182,11 @@
       {"n": "A faster intro film", "s": "try", "p": "74f7e007b and 1ea4006b9, you said put it live 24 December"},
       {"n": "The harmonizer holds one steady tone", "s": "try", "p": "54dbfa56c and 5c24dcd10, with a setting for speakers"}
     ]},
-    {"name": "Promised before 4 January", "status": "building", "alpha": true, "since": "2026-12-20", "next": "Put the Story page setup live, then switch on the story re-read", "who": "team", "items": [
+    {"name": "Promised before 4 January", "status": "building", "alpha": true, "since": "2026-12-20", "next": "Try the Story page setup, then the team switches on the story re-read", "who": "team", "items": [
       {"n": "Insight order worked out, parent to child", "s": "done", "p": "683a8c584, held by the cascade test"},
       {"n": "Insight drawn parent to child", "s": "open", "p": "Built in the engine, no page uses it"},
       {"n": "CQ asks who you are becoming and releasing", "s": "doing", "p": "Built on a side copy e2b671380, in the queue behind the talk fixes"},
-      {"n": "Avatar and Ritual buttons walk you through setup", "s": "doing", "p": "Your 24 December ask for the Story page. On a side copy, in tests"},
+      {"n": "Avatar and Ritual buttons walk you through setup", "s": "try", "p": "4d3af510d, live 25 December, by a green publish. Only a real talk can prove the spoken half"},
       {"n": "Five step setup for a new person", "s": "open", "p": "Only the three step welcome card is live"},
       {"n": "Old stories get read again", "s": "open", "p": "Built and tested, nothing switches it on"},
       {"n": "The tap only quiz", "s": "try", "p": "25f723952, only opens from a special link"},
