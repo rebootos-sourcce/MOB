@@ -29,8 +29,9 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   ok(o.tier&&o.seen.indexOf(o.tier)<0&&o.seen.indexOf('%')<0,'no band name and no percent sign is on the header, "'+o.seen.replace(/\s+/g,' ')+'" at '+w);
   ok(o.hd===o.left+' questions left','the headline is what is left, "'+o.hd+'" at '+w);
   ok(o.ring.k===o.tier&&o.ring.t.length>20&&o.ring.f===0&&o.ring.a.indexOf(o.tier)>0,'the name and its meaning are on the ring, by hover, tap and keyboard, '+JSON.stringify(o.ring)+' at '+w);
-  await o.p.focus('.iqa-hr'); await o.p.waitForTimeout(700);
-  ok(await o.p.evaluate(t=>[...document.querySelectorAll('body *')].some(e=>!e.closest('.iqa-hr')&&e.children.length<4&&e.getBoundingClientRect().height>0&&getComputedStyle(e).opacity!=='0'&&(e.innerText||'').trim()===t),o.tier),'and focus shows it at '+w);
+  await o.p.keyboard.press('Tab'); await o.p.focus('.iqa-hr'); await o.p.waitForTimeout(700);
+  const tip=await o.p.evaluate(()=>{const e=document.getElementById('tip');return e&&e.checkVisibility()&&getComputedStyle(e).opacity!=='0'?e.innerText.replace(/\s+/g,' '):'';});
+  ok(tip.indexOf(o.tier)>=0,'and keyboard focus shows it, "'+tip.slice(0,60)+'" at '+w);
   await o.p.context().close();
   const n=await hero(w,h,'');
   ok(n.t.indexOf('No laws measured yet')===0&&!/\d/.test(n.cq),'a person with nothing measured still reads as nothing measured, "'+n.t+'" at '+w);}

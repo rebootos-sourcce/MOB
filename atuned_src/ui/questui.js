@@ -223,7 +223,7 @@ function questArchBody(nm,t){
  var h=[], K=archKit(nm), H=avOwn()?archetypeHeldBy(CURP,nm,questRdNow()).held:[];
  if(t)h.push('<p>'+esc(questTwoSay(t))+'</p>');
  if(H.length)h.push('<p><b>Held back by</b>'+esc(H.map(function(x){return x.nm;}).join(', '))+'</p>');
- var A=avArchByName(nm); if(A&&A.d)h.push('<p>The '+esc(nm)+' '+esc(A.d.charAt(0).toLowerCase()+A.d.slice(1))+'</p>');
+ var A=ARCH.filter(function(x){return x.nm===nm;})[0]; if(A&&A.d)h.push('<p>The '+esc(nm)+' '+esc(A.d.charAt(0).toLowerCase()+A.d.slice(1))+'</p>');
  if(K)[['purpose','Purpose'],['gift','Gift'],['shadow','Shadow'],['belief','Belief'],['truth','Truth'],['practice','Practice'],['challenge','Challenge']].forEach(function(f){
   if(K[f[0]])h.push('<p><b>'+f[1]+'</b>'+esc(K[f[0]])+'</p>');});
  return '<div class="qst-ab" data-say="reading">'+(h.join('')||'<p>Nothing here yet.</p>')+'</div>';}
