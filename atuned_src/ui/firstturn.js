@@ -44,7 +44,8 @@
 var FS={up:false, show:[], at:0, pid:null, got:[], step:null, wait:false, t:0, since:0, act:null, hello:false, greeted:{}};
 /* how long CQ's own open question holds the card back. What changed, asked as a
    release closes, does not: it is only spoken, and a person who cannot hear it
-   would be left on the bare circle the card is there to end. */
+   would be left on the bare circle the card is there to end. Nor does CQ's own
+   offer of a step: the card IS that step, and it held the next one back. */
 var FS_CQ_MS=20000;
 /* what each step is called, what it is about, and its press. The act's own
    name and words come off the ritual, so do has none of its own. */
@@ -53,6 +54,8 @@ var FS_STEP={
  release:{nm:'Your first release', kind:'Release', about:'It says the patterns in your story one line at a time, so you can let them go.', go:'Release it'},
  act:{nm:'Pick one small act', kind:'Ritual', about:'One small thing to do today.', go:'Pick one'},
  closed:{nm:'Your avatar', kind:'Avatar', about:'Your release and your act both show on it.', go:'See it'}};
+/* the press that hands over from a page that is not the card (ui/firsttests.js) */
+var FS_SAY={story:'Tell a story', release:'Release it'};
 var FS_WHY={told:'You told your first story', released:'You finished your first release', first:'You did your first act'};
 function fsOff(){
  return typeof DEV_SKIP!=='undefined'&&DEV_SKIP&&!/(?:^|[?&])turn=1(?:&|$)/.test(location.search||'');}
@@ -104,7 +107,7 @@ function fsBusy(){
   if(typeof stSafe==='function'&&stSafe())return true;
   var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return true;
   if(!FS.up&&typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)return true;
-  if(!FS.up&&typeof HUB!=='undefined'&&HUB.armed&&HUB.armed.kind!=='changed'&&Date.now()-HUB.armed.at<FS_CQ_MS)return true;
+  if(!FS.up&&typeof HUB!=='undefined'&&HUB.armed&&HUB.armed.kind!=='changed'&&HUB.armed.kind!=='first'&&Date.now()-HUB.armed.at<FS_CQ_MS)return true;
  }catch(e){return true;}
  return false;}
 /* one timer, running only while a card is owed or up */
@@ -164,6 +167,7 @@ function fsOpen(){
  FS.up=true; FS.show=FS.got; FS.got=[]; FS.at=Date.now();
  if(!fsCard()){FS.up=false; return false;}
  FS.owed=won;   /* an award held back by the first run is heard with its card (rvReveal) */
+ if(!FS.hello)fhCard();   /* and CQ says it (ui/hubfirst.js) */
  rvSoon(); clearTimeout(FS.t); FS.t=setTimeout(fsTick,400); return true;}
 function fsClose(keep){
  if(!FS.up)return false;
@@ -171,7 +175,7 @@ function fsClose(keep){
  rvSoon(); return true;}
 function fsPress(){
  if(!fsMine()||CURP.id!==FS.pid){fsClose(); return;}
- var act=FS.act, hello=FS.hello, k=fsStep(); FS.hello=false; fsClose();
+ var act=FS.act, hello=FS.hello, k=fsStep(); FS.hello=false; fsClose(); fhDrop();
  if(hello){var t=document.getElementById('strtalk'); if(t)t.click(); return;}
  if(act){fsDid(act); return;}
  fsGo(k);}
@@ -191,7 +195,7 @@ function fsGo(k){
  if(k==='release'){var w=fsText(); qpgRun(w,null,null,CQ_SIZES[0]); return !!RUN.open;}
  if(k==='act'){setTab(TAB.RITUAL); rit9PopOpen({on:[ritWd(ritToday0())]}); return true;}
  if(k==='do'){setTab(TAB.RITUAL); FS.got=[]; FS.hello=false; return fsPlan()?(FS.pid=CURP.id,fsOpen()):true;}
- if(k==='closed'){setTab(TAB.INTAKE); return true;}
+ if(k==='closed'){setTab(TAB.INTAKE); avThenOpen(); return true;}   /* then and now, ui/avthen.js */
  return false;}
 /* THE SAVE GETS ITS HOST, and the profile open at boot is read once, so an act
    chosen in this visit is told apart from one chosen before it */

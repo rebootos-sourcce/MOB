@@ -2490,7 +2490,9 @@ try{const ld=await page.evaluate(async()=>{
   const base=Date.now();
   CURP.rituals=[]; for(let i=0;i<9;i++)
    CURP.rituals.push({t:new Date(base-i*86400000).toISOString(),min:14,steps:['a']});
-  setTab(TAB.COMPASS);
+  /* CHANGED 25 December: the approved Compass draws its stations' plates and not this record (ui/cone.js), so
+     the ladder stands on the Energetics page, which is hidden and opened by its own door, setTabHeld */
+  setTabHeld(TAB.ENERGETICS);
   await new Promise(r=>setTimeout(r,500));
   const el=document.querySelector('.ld');
   if(!el)return {missing:true};
@@ -2506,7 +2508,7 @@ try{const ld=await page.evaluate(async()=>{
    pct:/\d+\s*%/.test(txt),
    total:new RegExp('\\b'+MARKS.length+'\\b').test(txt),
    txt:txt.slice(0,40)};});
- ok(!ld.missing,'the ladder renders on the compass');
+ ok(!ld.missing,'the ladder renders on its page');
  ok(ld.marks>0,'earned marks are shown, got '+ld.marks);
  ok(ld.glyphs&&ld.glyphs.every(Boolean)&&new Set(ld.glyphs).size===ld.marks,
   'every mark wears its own icon');
@@ -3929,8 +3931,9 @@ ok(pmn.open&&JSON.stringify(pmn.items)===JSON.stringify(pmn.want)&&pmn.tall>=44&
  'OI: the profile button opens a menu of the account sections and Settings, every row at the 44px floor, '+JSON.stringify({open:pmn.open,items:pmn.items,tall:pmn.tall}));
 ok(pmn.sfx&&pmn.sfx.h>=44&&pmn.sfx.on==='true','OJ: the profile menu carries the Sound effects switch, on by default, at the 44px floor, '+JSON.stringify(pmn.sfx));
 ok(pmn.page&&pmn.allOpen&&pmn.esc&&pmn.single,'OI: a section row opens the page on that section, Escape shuts the menu, and Settings opens the single page, '+JSON.stringify({page:pmn.page,esc:pmn.esc,single:pmn.single}));
-ok(pmn.glow.field===4&&pmn.glow.body===4&&pmn.glow.compass===4&&pmn.glow.character>=1,
- 'OI: the same four pools of faint colour sit behind the Field, the Body, the Compass and Character, '+JSON.stringify(pmn.glow));
+/* CHANGED 25 December: the Field's window is flat, round 14 as approved 19 December (shell/head.html) */
+ok(pmn.glow.field===0&&pmn.glow.body===4&&pmn.glow.compass===4&&pmn.glow.character>=1,
+ 'OI: the same four pools of faint colour sit behind the Body and the Compass, one behind Character, and the Field is flat, '+JSON.stringify(pmn.glow));
 
 try{await require('./msglog.js').msgGate(page,ok);}catch(e){await threw(e);}
 try{await require('./protocol.js').protocolGate(browser,FILE,ok,booted);}catch(e){await threw(e);}
@@ -4339,7 +4342,8 @@ try{
   /* planWaitWas, not waitWas: this block already holds a waitWas for AUTH_WAIT_MS */
   const triesWas=AUTH_PLAN_TRIES, planWaitWas=AUTH_PLAN_WAIT_MS; AUTH_PLAN_TRIES=1; AUTH_PLAN_WAIT_MS=40;
   o.backWait=await back('?dev=1&billing=done','t-none');
-  await wait(400); o.backWaitEnd=said();
+  /* waited for and not slept through: 400 ms was shorter than the tries on a loaded machine, 25 December */
+  for(let i=0;i<100;i++){ await wait(100); o.backWaitEnd=said(); if(o.backWaitEnd[0]!==o.backWait.said[0])break; }
   AUTH_PLAN_TRIES=triesWas; AUTH_PLAN_WAIT_MS=planWaitWas;
   history.replaceState(null,'',location.pathname+'?dev=1');
   CURP.plan=keptPlan||{tier:'free',status:'',granted:0,carried:0,base:null,since:null,until:null}; pSave();
@@ -4635,7 +4639,11 @@ const leak=await page.evaluate(()=>{
   .replace(/data:font\/woff2;base64,[A-Za-z0-9+/=]+/g,'data:font')
   /* and a picture the app painted for itself (the Field's ground, a base64
      png since 18 December) is the same alphabet: 24 December, it held cvc */
-  .replace(/data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+/g,'data:image');
+  .replace(/data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+/g,'data:image')
+  /* and the sounds the app carries are bare base64 with no data: in front of
+     them, 25 December. A run of 400 with no underscore, space or quote is a
+     file: no key, id, field name or sentence is that shape */
+  .replace(/[A-Za-z0-9+/=]{400,}/g,'blob');
  const bad=[];
  [/sk_live/,/sk_test/,/pk_live/,/\bcus_[A-Za-z0-9]/,/\bsub_[A-Za-z0-9]/,
   /card\s*number/i,/cardnumber/i,/cvc/i].forEach(function(re){
@@ -6090,6 +6098,11 @@ try{
  const on=await kp.evaluate(async()=>{
   loadP(GORDON()); setTab(TAB.IMPRINTS); render();
   await new Promise(r=>setTimeout(r,250));
+  /* CHANGED 25 December: the panel opens on Story now (IMP_GROUP, ui/imprints.js), and the marks are on
+     the Point grouping, so its door is pressed first, the way the Child emotions door is below */
+  const pointTab=document.querySelector('#imp [data-ig="band"]');
+  if(pointTab)pointTab.click();
+  await new Promise(r=>setTimeout(r,100));
   const k=childFound(compute());
   const pills=[...document.querySelectorAll('#imp .ip.kid')].map(e=>+e.dataset.imp);
   /* a located row (.ip-kr) only prints under the Child emotions tab itself
@@ -6489,7 +6502,9 @@ console.log('\n=== the orientation dial says nothing about an unread field ===')
    because an empty trough is the honest picture of an empty field and the
    Field's own layout is measured against its height, so both are asserted. */
 try{
- const pd=await browser.newPage({viewport:{width:1600,height:1000}});
+ /* CHANGED 25 December: above 900 the rail draws rows and not this dial, round 14 as approved
+    19 December, so the dial is read at the widest width that draws it */
+ const pd=await browser.newPage({viewport:{width:900,height:1000}});
  await pd.goto(FILE,{waitUntil:'load'}); await booted(pd);
  const dial=await pd.evaluate(async()=>{
   setTab(TAB.FIELD); loadP(0);
@@ -7153,15 +7168,12 @@ try{
  const place=await fp.evaluate(()=>{loadP(PERSON('James'));setTab(TAB.FIELD);render();
   const sw=document.getElementById('fview'),st=document.getElementById('stage'),fb=document.getElementById('fbar');
   const b=sw.getBoundingClientRect(),s=st.getBoundingClientRect();
-  const lead=[...fb.querySelectorAll('.fb-b')].filter(x=>x.offsetParent)[0].getBoundingClientRect();
   const btns=[...sw.querySelectorAll('[data-fview]')];
   const zm=document.getElementById('fzoom').getBoundingClientRect();
   const d=id=>getComputedStyle(document.getElementById(id)).display;
   return {keys:btns.map(x=>x.getAttribute('data-fview')).join(','),
    pressed:btns.filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.getAttribute('data-fview')).join(','),
-   inStage:st.contains(sw),rightGap:s.right-b.right,leftGap:lead.left-s.left,
-   mid:Math.abs((b.top+b.height/2)-(lead.top+lead.height/2)),barRight:fb.getBoundingClientRect().right,swLeft:b.left,
-   folded:fb.classList.contains('folded'),zoomIn:zm.right<=s.right&&zm.bottom<=s.bottom&&zm.width>0,
+   zoomIn:zm.right<=s.right&&zm.bottom<=s.bottom&&zm.width>0,
    words:(sw.innerText||'').trim(),
    sizes:btns.map(x=>{const r=x.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)];}),
    cv:d('cv'),fbar:d('fbar'),frend:d('frend'),subbar:d('subbar'),fview:d('fview'),
@@ -7176,8 +7188,10 @@ try{
  ok(place.fview==='none','the Wheel, Frames and Dial switch is not on the page, display '+place.fview);
  ok(place.pressed==='wheel','and the picture is the wheel, got '+place.pressed);
  ok(place.zoomIn,'and zoom, which left the bar to make that room, is on the stage');
- ok(place.cv==='block'&&place.fbar==='flex'&&place.frend==='none'&&place.subbar==='none',
-  'on the wheel the canvas and the glass bar are up, no rendition, and no sub bar: "I don\'t want that secondary navigation"');
+ /* CHANGED 25 December: the glass bar is not drawn on the Field, round 14 as approved 19 December. Its layer
+    circles stand on the left rail (LB_KEYS, ui/fieldbar.js), and the depth and the sets stay in the model. */
+ ok(place.cv==='block'&&place.fbar==='none'&&place.frend==='none'&&place.subbar==='none',
+  'on the wheel the canvas is up, no glass bar, no rendition, and no sub bar: "I don\'t want that secondary navigation"');
  ok(place.retired.length===0,'the depth row and the layer row the bar replaced are not in the document, found: '
   +(place.retired.join(', ')||'none'));
  /* THE SWITCH IS THE FIELD'S ALONE. The stage hosts every other surface as
@@ -7221,7 +7235,7 @@ try{
     w:fr.clientWidth,h:fr.clientHeight,
     lays:lays.map(b=>b.getAttribute('data-fb')).sort().join(','),want:FB_LAYERS.map(l=>l.k).sort().join(','),
     layOn:lays.every(b=>b.getAttribute('aria-pressed')==='true'),
-    laySizes:lays.map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)];}),
+    laySizes:[...document.querySelectorAll('#lbrow [data-lb]')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)];}),
     counts:L.map(k=>[k,fr.querySelectorAll('.L-'+k+' [data-h], .L-'+k+' rect, .L-'+k+' path, .L-'+k+' circle').length]),
     nodes:FR_HIT.filter(h=>h.k==='node').length,body:W.length,
     outside:FR_HIT.filter(h=>h.k==='anchor'||(h.n&&FIELD.indexOf(h.n)>=0)).map(h=>h.n.k),
@@ -7233,9 +7247,9 @@ try{
  for(const v of ['frames','dial']){
   const o=await drawn(v);
   ok(o.svg&&o.frend==='block'&&o.cv==='none','"'+v+'" draws into the wheel\'s own cell and the canvas steps aside, '+o.w+' by '+o.h);
-  ok(o.fbar==='flex'&&o.subbar==='none','"'+v+'" keeps the glass bar up over the picture, the same bar as the wheel\'s');
+  ok(o.fbar==='none'&&o.subbar==='none','"'+v+'" draws no glass bar over the picture, the same as the wheel');
   ok(o.lays===o.want&&o.layOn,'"'+v+'": the bar carries a switch for every layer it still offers, all on, got '+o.lays);
-  ok(o.laySizes.every(s=>s[0]>=44&&s[1]>=44),'"'+v+'": every layer clears the tap floor, '+JSON.stringify(o.laySizes.slice(0,3)));
+  ok(o.laySizes.length===6&&o.laySizes.every(s=>s[0]>=44&&s[1]>=44),'"'+v+'": every layer on the rail clears the tap floor, '+JSON.stringify(o.laySizes.slice(0,3)));
   /* a worked example carries no story, so its stories layer is empty by right;
      the stories layer is held on a committed story further down */
   const empty=o.counts.filter(c=>c[0]!=='stories'&&c[1]===0).map(c=>c[0]);
@@ -8303,7 +8317,7 @@ for(const rm of ['no-preference','reduce']){
  await gq.close();
 }
 
-console.log('\n=== GB: the glass bar closes and opens, and accuracy takes no box of its own ===');
+console.log('\n=== GB: no glass bar on the Field, the layers on the rail, and accuracy takes no box of its own ===');
 /* His words: "with our overlay nav, I want a button so I can minimize it and
    open it up, the tools menu, upper left hand side. The accuracy pill is
    bigger than everything else. Make all of those uniform." A real mouse on
@@ -8319,42 +8333,25 @@ try{
  await gp.goto(FILE+'#landing',{waitUntil:'load'}); await booted(gp);
  await gp.evaluate(()=>{loadP(PERSON('James'));setTab(TAB.FIELD);render();});
  await gp.waitForTimeout(300);
- const bar=()=>gp.evaluate(()=>{const F=document.getElementById('fbar'),T=F.querySelector('.fb-tog'),
-   st=document.getElementById('stage').getBoundingClientRect(),r=T.getBoundingClientRect(),
-   vis=[...F.querySelectorAll('.fb-b')].filter(b=>b.offsetParent);
-  return {shut:F.classList.contains('shut'),folded:F.classList.contains('folded'),n:vis.length,
-   lead:vis[0]&&vis[0].getAttribute('aria-label'),next:vis[1]&&vis[1].getAttribute('aria-label'),
-   x:r.left-st.left,y:r.top-st.top,w:r.width,h:r.height,
-   exp:T.getAttribute('aria-expanded'),label:T.getAttribute('aria-label'),stored:STORE.get('fbar')};});
- /* IT ARRIVES SHUT, SV18, 5 November, his words: "I want that top middle, the
-    top menu in the center field left to start closed." It arrived open and a
-    press was stored, so the order here was open, shut, reload shut, open.
-    Now it is shut, open, shut, and a reload is shut again whatever was
-    pressed, with nothing written to the store, because a stored open from
-    one press on another day is how this change would not have reached him. */
+ /* CHANGED 25 December. The bar's own fold (SV18, 5 November) was held here by a real press. Round 14 as
+    approved, 19 December, draws no glass bar on the Field and no fold: the layer circles stand on the left
+    rail (#lbrow, ui/fieldbar.js). So what is held is that the bar is not drawn, that the six circles are,
+    each at the tap floor, on one line, and that a real press takes a layer off and a second puts it back. */
+ const bar=()=>gp.evaluate(()=>{const F=document.getElementById('fbar').getBoundingClientRect(),
+   b=[...document.querySelectorAll('#lbrow [data-lb]')].filter(x=>x.offsetParent), q=b.map(x=>x.getBoundingClientRect());
+  return {bar:[F.width,F.height],n:b.length,floor:q.every(r=>r.width>=44&&r.height>=44),
+   tops:new Set(q.map(r=>Math.round(r.top))).size,cx:b.filter(x=>x.dataset.lb==='complexes').map(x=>x.getAttribute('aria-pressed'))[0]};});
  const first=await bar();
- ok(first.shut&&first.n===1&&first.lead==='Open the tools'&&first.exp==='false'&&first.stored===null,
-  'it arrives shut, the one circle saying it opens, and nothing stored, '+JSON.stringify(first));
- ok(first.w>=44&&first.h>=44,'the fold clears the 44 pixel tap floor, '+first.w+' by '+first.h);
- await gp.click('#fbar .fb-tog'); await gp.waitForTimeout(200);
- const open=await bar();
- /* THE FOLD LEADS THE ROW NOW, GO: "the first left, upper left icon. Expand,
-    close." Addresses is the first layer, one along. */
- ok(!open.shut&&!open.folded&&open.lead==='Close the tools'&&open.next==='Addresses'&&open.exp==='true'&&open.stored===null,
-  'one press opens the full row at 1600, the fold at its head and Addresses next, and the store keeps nothing, '+JSON.stringify(open));
- ok(Math.abs(first.x-open.x)<=1&&Math.abs(first.y-open.y)<=1,'open or shut, the fold stays where it was, the upper left corner, at '
-  +Math.round(open.x)+','+Math.round(open.y));
- await gp.click('#fbar .fb-tog'); await gp.waitForTimeout(200);
- const shut=await bar();
- ok(shut.shut&&shut.n===1&&shut.lead==='Open the tools'&&shut.exp==='false','a second press shuts it to the one circle again, '+JSON.stringify(shut));
- await gp.click('#fbar .fb-tog'); await gp.waitForTimeout(200);
- await gp.reload({waitUntil:'load'}); await booted(gp);
- await gp.evaluate(()=>{loadP(PERSON('James'));setTab(TAB.FIELD);render();});
- const kept=await bar();
- ok(kept.shut&&kept.n===1&&kept.stored===null,'left open and reloaded, it arrives shut again, '+JSON.stringify(kept));
- /* the checks below press DQ, which is in the column. Accuracy is on the
-    stage since round LR and is pressed where it lies. */
- /* CHANGED 22 December, owner ruling: the column stands open already */
+ ok(first.bar[0]===0&&first.bar[1]===0,'the glass bar is not drawn on the Field, '+JSON.stringify(first));
+ ok(first.n===6&&first.floor,'six layer circles stand on the rail, each at the 44 pixel tap floor, '+JSON.stringify(first));
+ ok(first.tops===1,'and on one line, '+first.tops);
+ await gp.click('#lbrow [data-lb=complexes]'); await gp.waitForTimeout(200);
+ const off=await bar();
+ await gp.click('#lbrow [data-lb=complexes]'); await gp.waitForTimeout(200);
+ const on=await bar();
+ ok(first.cx==='true'&&off.cx==='false'&&on.cx==='true','a press takes the layer off and a second press puts it back, '+[first.cx,off.cx,on.cx].join(' to '));
+ /* CHANGED 25 December: Flow's dial, the reference below, is drawn at 900 and under since the same round */
+ await gp.setViewportSize({width:900,height:1000}); await gp.evaluate(()=>render());
  await gp.waitForTimeout(250);
  /* THE ACCURACY BOX. DQ's button is the reference: whatever DQ draws under a
     pointer, accuracy draws, and on Flat its word carries no fill at rest */
@@ -8429,12 +8426,13 @@ try{
     one press is on Laws of Action, which holds the same thing: one layer off
     is a set of his own and not depth going to nothing. The bar is opened
     first with its own control, because it arrives shut. */
- await wide.pg.click('#fbar .fb-tog'); await wide.pg.waitForTimeout(200);
- await wide.pg.click('#fbar .fb-full [data-fb=gates]'); await wide.pg.waitForTimeout(250);
+ /* CHANGED 25 December: the bar is not drawn on the Field since round 14 was approved, 19 December, so the
+    one press is on Complexes, a circle on the rail, and depth is read off the model's own ring */
+ await wide.pg.click('#lbrow [data-lb=complexes]'); await wide.pg.waitForTimeout(250);
  const b=await wide.pg.evaluate(()=>{const d=document.querySelector('#fbar [data-fb=depth]');
   return {custom:!!LAYSET,ring:d.querySelector('.val').getAttribute('stroke-dasharray'),on:d.classList.contains('on'),
    tip:d.getAttribute('data-tip')||d.getAttribute('aria-label')};});
- ok(b.custom&&b.ring==='100.0 100'&&!b.on,'with Laws of Action off the set is his own, and depth still reads full, '+JSON.stringify(b));
+ ok(b.custom&&b.ring==='100.0 100'&&!b.on,'with Complexes off the set is his own, and depth still reads full, '+JSON.stringify(b));
  await wide.pg.evaluate(()=>{layPick(0);render();});
  const c=await wide.pg.evaluate(()=>document.querySelector('#fbar [data-fb=depth] .val').getAttribute('stroke-dasharray'));
  ok(c==='25.0 100','and at Charge it reads a quarter, one depth of four, '+c);
@@ -8446,19 +8444,11 @@ try{
  /* THE COLUMN OPENED IS REMEMBERED, and at 1600 the row folds to its fold,
     Layers and Depth, rather than hanging a circle under itself */
  await wide.pg.waitForTimeout(300); /* CHANGED 22 December, owner ruling */
- const e=await wide.pg.evaluate(()=>{const F=document.getElementById('fbar');
-  return {open:!document.body.classList.contains('lshut'),stored:STORE.get('lcol'),folded:F.classList.contains('folded'),
-   row:[...F.querySelectorAll('.fb-b')].filter(x=>x.offsetParent).map(x=>x.getAttribute('aria-label')),
-   tops:[...new Set([...F.querySelectorAll('.fb-b')].filter(x=>x.offsetParent).map(x=>Math.round(x.getBoundingClientRect().top)))].length};});
- /* CHANGED 28 SEPTEMBER. This asserted the fold itself. The Masks circle left
-    the bar for the Body's figure, CH in TASKS.md, and one circle fewer is
-    what the full row needed to fit beside the open column at 1600, so it no
-    longer folds there. What the check was for is kept exactly: the row is
-    either whole on one line or folded to its fold, and never hangs a circle
-    under itself, and the fold leads it either way. */
- const whole=!e.folded&&e.tops===1&&e.row[0]==='Close the tools'&&e.row.indexOf('Domains')>=0;
- const folded=e.folded&&e.row.join()==='Close the tools,Layers,Depth';
- ok(e.open&&e.stored===null&&(whole||folded), /* CHANGED 22 December, owner ruling */ 'the column stands open with nothing stored and the bar is whole on one line or folded, its fold first either way, '+JSON.stringify(e));
+ /* CHANGED 25 December: the row is the rail's six circles now, whole on one line */
+ const e=await wide.pg.evaluate(()=>{const q=[...document.querySelectorAll('#lbrow [data-lb]')].filter(x=>x.offsetParent);
+  return {open:!document.body.classList.contains('lshut'),stored:STORE.get('lcol'),n:q.length,
+   tops:new Set(q.map(x=>Math.round(x.getBoundingClientRect().top))).size};});
+ ok(e.open&&e.stored===null&&e.n===6&&e.tops===1,'the column stands open with nothing stored and its six layers whole on one line, '+JSON.stringify(e));
  await wide.pg.reload({waitUntil:'load'}); await booted(wide.pg);
  const f=await wide.pg.evaluate(()=>!document.body.classList.contains('lshut'));
  ok(f,'and a reload keeps the column open, because he chose it');
@@ -8469,9 +8459,9 @@ try{
  const narrow=await land(390,844);
  const g=await narrow.pg.evaluate(()=>({lshut:document.body.classList.contains('lshut'),stored:STORE.get('lcol'),
   dock:!!document.getElementById('fdock').offsetParent,
-  lead:[...document.querySelectorAll('#fbar .fb-b')].filter(x=>x.offsetParent).map(x=>x.getAttribute('aria-label'))[0]}));
- /* and the bar arrives shut there too, SV18, so the fold is its only circle */
- ok(!g.lshut&&g.stored===null&&g.dock&&g.lead==='Open the tools','at 390 the column lands open with the readings in view, and the bar arrives shut to its fold, '+JSON.stringify(g));
+  bar:[...document.querySelectorAll('#fbar .fb-b')].filter(x=>x.offsetParent).length}));
+ /* CHANGED 25 December: no glass bar on the Field at any width, round 14 as approved 19 December */
+ ok(!g.lshut&&g.stored===null&&g.dock&&g.bar===0,'at 390 the column lands open with the readings in view, and no glass bar is drawn, '+JSON.stringify(g));
  ok(narrow.err.length===0,'GO at 390: no errors, '+narrow.err.join(' | '));
  await narrow.cx.close();
 }catch(e){await threw(e);}

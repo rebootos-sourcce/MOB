@@ -260,7 +260,7 @@ function rvClick(e){
 /* each answer is the thing's own, so it is the same answer wherever it is given */
 function rvAnswer(c,yes){
  RV.sel=null; if(yes)RV.shut=null;
- if(c.k==='first'){if(yes)fsPress(); else{FS.hello=false; fsClose();} return;}
+ if(c.k==='first'){if(yes)fsPress(); else{FS.hello=false; fsClose(); fhDrop();} return;}
  if(c.k==='side'){QST_DO[yes?'take':'turn']('',c.def.id); questPaint(); return;}
  if(c.k==='release'){
   if(!yes){if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail'); return;}
