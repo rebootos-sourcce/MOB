@@ -139,7 +139,8 @@ const YOU_MAX = 7;
 const FEEDBACK_URL = 'https://discord.gg/VRP8NApj2d';
 const PRODUCT_URL = 'https://atuned.world/';
 const NAME_OK = /^[A-Za-z0-9][A-Za-z0-9 ,'()&+./-]{1,47}$/;
-const LINE_OK = /^[A-Za-z0-9][A-Za-z0-9 ,'()&+./:-]{1,139}$/;
+/* ? and = so a line can carry an address he opens, 25 December */
+const LINE_OK = /^[A-Za-z0-9][A-Za-z0-9 ,'()&+./:?=-]{1,139}$/;
 const DATE_OK = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d + 'T00:00:00Z'));
 
 const squash = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -193,7 +194,7 @@ function check(data, names) {
     return true;
   };
   const NM = 'a name of 2 to 48 letters, digits, spaces or , \' ( ) & + . / -';
-  const LN = 'a line of 2 to 140 letters, digits, spaces or , \' ( ) & + . / : -';
+  const LN = 'a line of 2 to 140 letters, digits, spaces or , \' ( ) & + . / : ? = -';
   if ('you' in data) {
     if (!Array.isArray(data.you)) bad.push('you must be a list');
     else {

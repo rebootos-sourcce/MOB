@@ -1,6 +1,30 @@
 # What's running
 
-## 25 December, 02:05 UTC. The newest note, and it wins over every one below
+## 25 December, 05:00 UTC. The newest note, and it wins over every one below
+
+**Where the alpha stands: 61 of 196 done, 31 percent. Counting what is live and still to try, 134 of 196, 68 percent.** At 02:48 it was 60 of 192, 31 percent, and 60 percent. Most of the move is into to try, because only a real talk can prove how CQ listens.
+
+**Live by the green publish of `2198ae458`**
+
+- **CQ judging and listening** (`a374083ea`). No place or feeling is told to a person first. Every sentence is kept, and one breath is one turn. Complaints are heard and a word can be taken back. "New thread" works the first time. One question, and no plan said out loud. All 19 marks from his talk are held by the exam (`bb7d42533`), which uses a stand in for the real model.
+- **The talk log** (`2198ae458`). To turn it on: open https://atuned.world/atuned?talklog=1, press the profile button, then Talk test, then Talk log.
+- **The quest page**, inside the Avatar page (`7fdd1762d`). `quest` 304 and `questwire` 69 passed again on trunk. The wiring table counts 45 joins proven, none without a screen, 7 not connected.
+- **The signal test and the observer test** (`3789d3c73`, `firsttests` floor 208). They were handed over as still being built; the code says they are live.
+- **Also:** the first card stands clear of the top bar on a phone (`784d98008`), award sounds (`9ea50a2ad`, `e23808af9`), and a road in place of the pyramid on Compass (`5096e8862`).
+- **CQ as a guide:** the voice rule he approved is written in (`bb6550fa5`). The app half that picks one instruction a turn is in (`78cff2e5f`, 147 checks) and nothing a person sees uses it yet. The server half, Reboot-OS pull request 188, waits on his yes.
+
+**New card, "Reveal cards", in his words**
+
+- "I kind of want like a secret panel to show up on the right-hand side that's been there all along, but becomes visible as new rituals, releases, or whatever become, or avatar options become available."
+- "It'll pop up in the right hand panel, and uh, it needs to have like, what is this about? And what does this connect to?"
+- "And can these be cards instead of taking up this entire whole right panel?" and "That way, the functionality remains consistent between some of our other areas."
+- "Like a panel reveals itself that was previously invisible." and "these lines started materializing and a symbol and some text started popping up, and then I had something to do. It was really cool. Like it materialized almost."
+
+The team's picks, for his correction: the card sits at the foot of the right panel, and it is the fuller of the two, because only that one says what the thing is about. The way it appears is being made in two speeds. A video of each comes next; neither exists yet.
+
+**Being built, none of it live:** the last three parts of the first session; a clean reading of every test, then the red ones; the phone card and achievements; reading feelings across the whole body; the guide wired into the talk; the alpha must fixes; the reveal cards.
+
+## 25 December, 02:05 UTC. Older than the note above, which wins
 
 **The build machine restarted at about 01:33 UTC on 25 December.** Every builder was stopped in the middle of its work and is being started again. Nothing published was lost.
 
