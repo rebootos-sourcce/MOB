@@ -92,8 +92,7 @@
       {"n": "One real run, judged by people", "s": "doing", "p": "Move 6. Due 29 December, decided on the 30th. It waits for your yes to spend"},
       {"n": "A typed command is never kept as story", "s": "done", "p": "b304e4dad, live 25 December"},
       {"n": "CQ checks its own conduct against the 21 laws", "s": "done", "p": "2c3bf740b, live."},
-      {"n": "CQ waits through your pause", "s": "doing", "p": "Longer after and then, longer after something heavy, none after a question"},
-      {"n": "CQ starts its answer sooner", "s": "doing", "p": "It asks with your first words at once. Up to 1.2 seconds less, not timed on a real talk yet"}
+      {"n": "CQ waits through your pause", "s": "done", "p": "e9d54c995, live. talkjudge 327 passed, 0 failed, 25 December"}
     ]},
     {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The longer memory", "who": "team", "items": [
       {"n": "Your notes are true, two people never mix", "s": "done", "p": "d90480ff9, live. personbrief test green 25 December"},
@@ -127,9 +126,9 @@
     {"name": "The nightly full test", "about": "Every test we have, run each night. Some fail or are out of date, and each is fixed or retired", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "The reds of the 25 December run", "who": "team", "items": [
       {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 906743829, 25 December"},
       {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
-      {"n": "Its red checks sorted, fix or retire", "s": "doing", "p": "25 December run: 67 of about 210 jobs red. Being sorted now, each with an owner"},
+      {"n": "Its red checks sorted, fix or retire", "s": "doing", "p": "Last full run, 25 December: 198 of 214 green, 16 red. Being fixed now"},
       {"n": "The quiz to first release path test is green", "s": "done", "p": "2db1908cc, 69 checks pass, 25 December"},
-      {"n": "A clean reading of every test", "s": "doing", "p": "Run again on GitHub once the 67 are sorted"}
+      {"n": "A clean reading of every test", "s": "done", "p": "Full run on GitHub, 25 December 15:02 UTC: all 214 tests ran"}
     ]},
     {"name": "Fixes from the close-out review", "about": "What the review found that has no card of its own. From your order, 25 December: close this out, super strong", "alpha": true, "status": "building", "since": "2026-12-25", "next": "The Body page speed, then the empty pages", "who": "team", "items": [
       {"n": "Each publish takes minutes less", "s": "done", "p": "01eb2fc7c, live. Under 7 minutes now, about 10 before"},
@@ -141,7 +140,7 @@
       {"n": "No red pulses on the Avatar page", "s": "done", "p": "0d8c97969, live"},
       {"n": "The first talk reads clean", "s": "done", "p": "b304e4dad, live"},
       {"n": "A way to the quiz on every front page scene", "s": "done", "p": "27846211a, live. Pressed on all nine scenes at both sizes. Every plan has a button too"},
-      {"n": "Empty pages say what fills them", "s": "doing", "p": "With one button that does it"},
+      {"n": "Empty pages say what fills them", "s": "done", "p": "2cdb46788 and 97215b039, live. stagetell 49 passed, 0 failed, 25 December"},
       {"n": "A next step after you see your avatar", "s": "done", "p": "97215b039, live"}
     ]},
     {"name": "What a tester needs (MVP)", "about": "The path a tester walks: quiz, account, first story, release. You, 25 December: MVP 100", "pin": "MVP", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
@@ -229,7 +228,8 @@
       {"n": "What the morning run takes from the allowance", "s": "open", "p": "Moved 25 December, team's pick."},
       {"n": "The film tile, until there is a film", "s": "open", "p": "Moved 25 December, team's pick. The empty player is hidden first"},
       {"n": "The loop drawn as a ring after a release", "s": "open", "p": "Moved 25 December, team's pick"},
-      {"n": "One name for the guide on every page", "s": "open", "p": "Moved 25 December, team's pick. The welcome card first"}
+      {"n": "One name for the guide on every page", "s": "open", "p": "Moved 25 December, team's pick. The welcome card first"},
+      {"n": "CQ starts its answer sooner", "s": "open", "p": "Built and switched off, because each second ask costs money. Yours to turn on, after the alpha"}
     ]},
     {"name": "KPI for the beta", "about": "You, 24 December: Move that key into our KPI for beta, not for alpha", "status": "held", "next": "After the alpha opens on 4 January", "who": "team", "items": [
       {"n": "A safety count", "s": "open", "p": "Not built on purpose. A mark like that could point to a person"},
@@ -393,7 +393,8 @@
       {"n": "Archetype reveal on a pattern match", "s": "done", "p": "4e51ab88c, live, achclose test green 25 December. The two come from the quiz answers, not from story patterns"},
       {"n": "Field and Body pages count toward awards", "s": "done", "p": "e6dd72a9d, live, achclose test green 25 December"},
       {"n": "Nothing comes off the streak for a missed day", "s": "done", "p": "dfacd4baa, live. achclose test green 25 December"},
-      {"n": "First morning", "s": "done", "p": "7729c94e0, live. Earned once, by a run said to its end"}
+      {"n": "First morning", "s": "done", "p": "7729c94e0, live. Earned once, by a run said to its end"},
+      {"n": "A mark for a finished quest", "s": "done", "p": "f321b6fc2, live. Drawn once earned"}
     ]},
     {"name": "Two looks, light and dark", "about": "The pale look is live, called Snow. Its dark twin is being built", "alpha": true, "status": "live", "since": "2026-12-25", "items": [
       {"n": "Old looks cut", "s": "done", "p": "605976a2b"},
@@ -529,7 +530,8 @@
       {"n": "Field hum carries charge in loudness", "s": "done", "p": "54154e2c4"},
       {"n": "A tone for every stack level", "s": "done", "p": "192e646b1"},
       {"n": "A tone for every address", "s": "done", "p": "192e646b1"},
-      {"n": "Energy body connections", "s": "done", "p": "192e646b1"}
+      {"n": "Energy body connections", "s": "done", "p": "192e646b1"},
+      {"n": "The sound sleeps when nothing is playing", "s": "done", "p": "6f17b501b, live. listenkeep 17 passed, 0 failed, 25 December"}
     ]},
     {"name": "Doing a release", "about": "The steps of a release, from setting up to the rest at the end", "status": "live", "items": [
       {"n": "Skip settings once they are set", "s": "done", "p": "72eb99ed9"},
