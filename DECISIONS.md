@@ -62,6 +62,10 @@ What reaches release, through existing paths only: the sentence of what holds th
 **The team's picks, his to change.** The list is kept in the one field the record already had, up to 280 characters for all of them together. The welcome plays once a profile in one browser. CQ's other avatar lines still say "the avatar" (22 December).
 
 
+## No text on CQ's screen. Permanent (25 December)
+
+His words, over a picture of Discover > Story as it arrived, his old talk and "Keep it?" with a yes and a no drawn under the circle: "There should be no text popping up ever on this page." No conversation, transcript, card, question or yes and no row on landing, reload, return, profile switch, a press or a talk. The circle keeps its full size. Two exceptions: the keyboard, pressed in this visit, opens the typing line and shows CQ's answer to what was typed, and closing or leaving clears it; the safety line draws as it did. A voice that cannot play, or no microphone, is a mark on Talk. Unsaved words are held in the Journal, and CQ asks about them aloud at the next talk or press. One gate hides everything on the screen that is not named (hubCss, ui/hub.js); tests/cqnotext.js holds it. This overrides the yes card, the drawn talk and the one tap line on that page.
+
 ## Pressing CQ's three symbols changes nothing on the page. Permanent (25 December)
 
 His words, over a screenshot of Discover > Story after pressing them: "I told you when I press these buttons at the bottom, I don't want my screen morphing. I don't want CQ moving. Where's the atmosphere in the back of CQ, by the way? Why is that missing? Why are these text fields here? Why if I press these buttons, a text field shows up? They should prompt CQ. That's it. But you're not doing that here. Don't put text there. Don't move my animation. Don't do that. Fix this. Make it permanent, please."

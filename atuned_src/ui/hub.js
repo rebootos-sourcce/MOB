@@ -93,7 +93,7 @@
    happen instead of claiming it did.
    ============================================================ */
 var HUB={run:null,gone:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false,ask:'',did:undefined,log:[],turned:{},
- pressing:false,hush:false,tapline:'',sayN:0};
+ pressing:false,hush:false,typePid:null,from:0,sayN:0};
 var HUB_LOG_MAX=12;
 var HUB_STORY_MS=600000;
 var HUB_ARM_MS=90000;
@@ -137,13 +137,14 @@ function hubSay(line,kind,job){
  if(!HUB.pressing&&typeof talkrHub==='function')talkrHub(HUB.ask,line);
  if(typeof talkLog==='function')talkLog('hub',{line:line,ask:HUB.ask});
  hubNote(job||line,HUB.did);
- status(line);
+ /* never a toast over CQ's screen: the line is said */
+ if(!(typeof cqBare==='function'&&cqBare()))status(line);
  /* the speaker vets by its own kind, so a card or a definition keeps the kind
     it was checked as and is not read again as a reading */
- var said={kind:kind,quiet:true}, n=++HUB.sayN;
- if(HUB.hush){hubTapShow(''); said.onEnd=function(played,why){
-  if(!played&&n===HUB.sayN&&!/^(?:stale|cut|talkedOver)$/.test(why||''))hubTapShow(line);};}
- if(typeof stSrcSpeak==='function')stSrcSpeak(line,said); else if(HUB.hush)hubTapShow(line);
+ var said={kind:kind,quiet:true}, n=++HUB.sayN, pressed=HUB.pressing;
+ /* she asked: listen for the answer (hubListen). A line that could not be heard marks Talk (stSrcSpeak) */
+ if(pressed)said.onEnd=function(played){if(played&&n===HUB.sayN&&/\?$/.test(line))hubListen(n);};
+ if(typeof stSrcSpeak==='function')stSrcSpeak(line,said);
  return true;}
 /* the release on screen is the one CQ named, still waiting for its Begin */
 function hubStaged(a){
@@ -837,19 +838,28 @@ var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my 
    something when nothing is waiting. */
 function hubTap(k){
  if(HUB.story||!HUB_TAP[k]||typeof hubTry!=='function')return false;
+ /* words a reload brought back are asked about first, one question at a time */
+ var held=hubHeldDue();
+ if(held){var n=++HUB.sayN; stSrcSpeak(held,{kind:'reading',quiet:true,onEnd:function(played,why){
+  hubHeldUnheard(played,why); if(played&&n===HUB.sayN)hubListen(n);}}); return true;}
  HUB.pressing=true; HUB.hush=true;
  try{return hubTry(HUB_TAP[k]);}finally{HUB.pressing=false; hubCardPaint();}}
-/* THE ONE LINE, FOR WHEN SOUND CANNOT PLAY. It sits out of the flow, in the gap between the circle and the
-   three buttons, so it moves nothing (#sttap, stQrLaunch, ui/storyui.js). */
-var HUB_TAP_T=0;
-function hubTapShow(line){
- HUB.tapline=line||''; if(typeof document==='undefined')return;
- clearTimeout(HUB_TAP_T);
- if(line)HUB_TAP_T=setTimeout(function(){hubTapShow('');},12000);
- var h=document.getElementById('sttap'); if(!h)return;
- h.innerHTML=hubTapHtml(); h.hidden=!HUB.tapline;}
-function hubTapHtml(){
- return HUB.tapline?srcMark()+'<span class="src-ai-t">'+hubEsc(HUB.tapline)+'</span>':'';}
+/* SHE ASKED, SO SHE LISTENS, 25 December. A press asked a question and there was nowhere to answer it but
+   Talk. The microphone opens the way Talk opens it, once her question has played, and only where the
+   browser has ALREADY granted it: a press of a symbol never raises a permission prompt. Talk shows it,
+   and one tap on Talk stops it. */
+function hubListen(n){
+ var P=typeof navigator!=='undefined'&&navigator.permissions;
+ if(!P||typeof P.query!=='function'||!(window.SpeechRecognition||window.webkitSpeechRecognition||earsCan()))return;
+ var pid=CURP&&CURP.id, q;
+ try{q=P.query({name:'microphone'});}catch(e){return;}
+ Promise.resolve(q).then(function(s){
+  if(!s||s.state!=='granted')return;
+  /* after the same tail a recording waits out, so her own last word is not taken for theirs */
+  setTimeout(function(){
+   if(n!==HUB.sayN||!CURP||CURP.id!==pid||ST_WANT_LISTEN||ST_LISTEN||S.tab!==TABREAL(TAB.STORY)||stSafe()||document.hidden)return;
+   stMic(true);},SRC_TAIL_MS);
+ },function(){});}
 /* ONE WHOLE LINE, ASKED. True when it was a request and CQ took it. The answer
    is one to read, 25 December: it was said to a screen reader and drawn
    nowhere here, so "how is my avatar" typed in the Journal emptied the box and
@@ -877,18 +887,24 @@ function hubTypedBox(){
    page's repaints in HUB.draft and focus is given back after one (stRender
    calls hubLineRestore), because stRender rewrites the whole column. */
 function hubEsc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+/* leaving the screen or the person shuts the typing line and clears it */
+function hubLeave(){HUB.typing=false; HUB.focus=false; HUB.draft='';}
 function hubReplyHtml(){
  return (typeof talkrHtml==='function'?talkrHtml():'')
   +'<div class="st-hcard" id="hubcard" role="group" aria-label="CQ heard you" hidden></div>';}
 function hubLineHtml(){
- return hubReplyHtml()
-  +(HUB.typing?'<div class="st-hline"><input type="text" id="hubline" autocomplete="off" enterkeyhint="send" aria-label="Type to CQ" value="'+hubEsc(HUB.draft)+'">'
-   +'<button type="button" class="st-qrl-btn" id="hubsend" aria-label="Send to CQ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>':'');}
+ if(HUB.typing&&HUB.typePid!==(CURP&&CURP.id))hubLeave();
+ /* on CQ's screen there is no card and no talk to draw: only what the keyboard opened, hung under the
+    symbols so nothing above it moves */
+ if(typeof cqBare==='function'&&cqBare())return '<div class="st-tbox">'+(HUB.typing?hubFieldHtml()+talkrHtml():'')+'</div>';
+ return hubReplyHtml()+(HUB.typing?hubFieldHtml():'');}
+function hubFieldHtml(){
+ return ('<div class="st-hline"><input type="text" id="hubline" autocomplete="off" enterkeyhint="send" aria-label="Type to CQ" value="'+hubEsc(HUB.draft)+'">'
+   +'<button type="button" class="st-qrl-btn" id="hubsend" aria-label="Send to CQ"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>');}
 function hubLineRestore(){
  /* the journal's own line gets CQ's answer and its yes and no above it */
  var j=document.getElementById('j3line');
  if(j&&!STV.crisis&&!document.getElementById('hubcard'))j.closest('.j3-in').insertAdjacentHTML('beforebegin',hubReplyHtml());
- hubHeldAsk();
  if(typeof talkrPaint==='function')talkrPaint();
  hubCardPaint();
  if(!HUB.typing||!HUB.focus)return;
@@ -920,6 +936,7 @@ function hubCardPaint(){
  var c=typeof document!=='undefined'&&document.getElementById('hubcard'); if(!c)return;
  /* under a press the card is neither drawn nor taken away: one already standing keeps its room, unseen, so
     nothing under or over it moves */
+ if(typeof cqBare==='function'&&cqBare()){clearTimeout(HUB_CARD_T); clearTimeout(HUB_SET_T); c.hidden=true; c.innerHTML=''; return;}
  c.style.visibility=HUB.hush?'hidden':'';
  if(HUB.hush){clearTimeout(HUB_CARD_T); clearTimeout(HUB_SET_T); return;}
  var a=HUB.armed, on=!!(a&&a.heard&&!a.nocard&&hubStaged(a));
@@ -939,20 +956,29 @@ function hubSizePress(n){
  var a=HUB.armed; if(!a||a.kind!=='count'||!hubStaged(a)){hubCardPaint(); return false;}
  var m=qpgMin(n); HUB.armed=null; HUB.ask=m+(m===1?' minute':' minutes');
  hubSay(hubCount(n,a)); if(HUB.armed&&!HUB.armed.heard)HUB.armed.heard=m+(m===1?' minute':' minutes'); hubCardPaint(); return true;}
-/* THE WORDS A RELOAD BROUGHT BACK ARE SHOWN, 25 December. They came back into
-   the entry and nothing said so: the page was blank, the person told it again,
-   and the release read it twice (stHeld, ui/storyui.js). Asked once a load, and
-   nothing is kept without the yes. A no leaves the words where they were. */
+/* THE WORDS A RELOAD BROUGHT BACK ARE ASKED ABOUT ALOUD, 25 December. They came back into the entry
+   and nothing said so: the page was blank, the person told it again, and the release read it twice
+   (stHeld, ui/storyui.js). The first cure drew them on the Story page with "Keep it?" and a yes and a
+   no, and OVERRIDDEN the same day: no text on the CQ screen. So the page stays as it was and CQ asks when
+   the person next talks (stMic, ui/storyui.js). Nothing is kept without the yes, a no leaves the words
+   where they were, and a question the voice could not say is asked again next time. */
 var HUB_HELD='You were telling me this. Keep it?';
-function hubHeldAsk(){
+/* the line to say, with the question armed, or '' when nothing is held */
+function hubHeldDue(){
  var h=STV.held;
  if(!h||h.asked||!CURP||h.pid!==CURP.id||h.t!==ST_TEXT||S.tab!==TABREAL(TAB.STORY)||showOnly()||HUB.armed||HUB.story||stSafe()||srcSafe(ST_TEXT)
-  ||(typeof tutOpenNow==='function'&&tutOpenNow())||!srcLineOk(HUB_HELD,{kind:'reading'}))return;
+  ||!srcLineOk(HUB_HELD,{kind:'reading'}))return '';
  h.asked=true;
- HUB.armed={at:Date.now(),kind:'story',pid:CURP.id,n:ST_TEXT.trim().length,heard:ST_TEXT.trim(),held:true};
- TALKR.hand=true; talkrSync(); talkrHub(TALKR.rows.some(function(x){return x.w==='me';})?'':ST_TEXT,HUB_HELD); hubNote(HUB_HELD); status(HUB_HELD);}
+ HUB.armed={at:Date.now(),kind:'story',pid:CURP.id,n:ST_TEXT.trim().length,heard:ST_TEXT.trim(),held:true,nocard:true};
+ talkrHub('',HUB_HELD); hubNote(HUB_HELD);
+ return HUB_HELD;}
+function hubHeldUnheard(played,why){
+ if(played||/^(?:stale|cut|talkedOver)$/.test(why||''))return;
+ if(HUB.armed&&HUB.armed.held)HUB.armed=null;
+ if(STV.held)STV.held.asked=false;}
 /* ONE DELEGATED SET OF LISTENERS, the shape the launcher uses: every control
    here is rebuilt on each stRender, so nothing is bound to the node. */
+var CQ_KEEP='#strtalk,#stkey,#stuni,#sthello,#stlivecap,.st-qrl,.st-tbox';
 function hubCss(){
  if(typeof document==='undefined'||document.getElementById('hub-css'))return;
  var st=document.createElement('style'); st.id='hub-css';
@@ -963,8 +989,15 @@ function hubCss(){
   '.st-rkey:hover,.st-rkey[aria-expanded="true"]{border-color:#B9B4AD;color:var(--ink)}',
   '.st-rkey:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
   '.st-qrl{gap:18px;position:relative}',
-  '.st-tapline{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 48px));margin:0 0 4px;text-align:center;font-size:14px;line-height:1.35;pointer-events:none}',
-  '.st-tapline[hidden]{display:none}','.st-tapline .src-mk{margin-right:8px;vertical-align:-2px}',
+  /* THE ONE GATE ON CQ'S SCREEN, 25 December: everything under #story is gone unless it is on this list or
+     holds something on it, so a new row, card or line is hidden the day it is written and has to be let
+     in by name. The door to help and the safety line stand the gate down and draw as they always did. */
+  '#story:has(>#stflow.cq-bare):not(:has(#stsafe,.st-crisis)) :not(:is('+CQ_KEEP+'),:is('+CQ_KEEP+') *,:has('+CQ_KEEP+')){display:none!important}',
+  '.st-tbox{position:relative;height:0;width:min(560px,calc(100% - 32px));margin:0 auto;align-self:center;z-index:4}',
+  /* hung upward, over the gap under the circle: the page ends a few lines below the symbols */
+  '.st-tbox .st-hline{position:absolute;bottom:var(--cq-row,66px);left:0;right:0;width:auto;margin:0 auto}',
+  '.st-tbox .cq-read{position:absolute;bottom:calc(var(--cq-row,66px) + var(--tap) + 8px);left:0;right:0;width:auto;max-height:72px;margin:0 auto;background:var(--bg,#fff)}',
+  '.st-rtalk.mute::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;border:2px solid #B4642C}',
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
   /* five and the cross in a row at 390, each its full 52, with even space */
@@ -982,7 +1015,7 @@ if(typeof document!=='undefined'){
  addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('#stkey,#hubsend,#stcd-avatar,#stcd-ritual,#stcd-thread,#hubyes,#hubno,.hubsz'):null; if(!b)return;
   e.preventDefault();
-  if(b.id==='stkey'){HUB.hush=false; HUB.typing=!HUB.typing; HUB.focus=HUB.typing; if(typeof stRender==='function')stRender(); if(!HUB.typing)HUB.focus=false; return;}
+  if(b.id==='stkey'){HUB.hush=false; HUB.typing=!HUB.typing; HUB.focus=HUB.typing; HUB.draft=''; HUB.typePid=CURP&&CURP.id; HUB.from=typeof TALKR!=='undefined'?(talkrSync(),TALKR.rows.length):0; if(typeof stRender==='function')stRender(); if(!HUB.typing)HUB.focus=false; return;}
   if(b.id==='hubsend'){hubLineSend(); return;}
   if(b.classList.contains('hubsz')){hubSizePress(+b.getAttribute('data-n')); return;}
   if(b.id==='hubyes'){hubCardPress('confirm'); return;}
