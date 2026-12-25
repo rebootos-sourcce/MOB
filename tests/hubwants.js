@@ -128,20 +128,38 @@ const MODEL = 'Sure, I have that right here for you.';
     await fresh(); r = await turn(null, 'quick-release'); ok(r.armed === 'ask', 'a new talk may offer it');
     r = await turn('actually I was thinking about my sister today', 'none'); y = await hub('yes'); ok(r.armed === null && !y.hit, 'a yes two turns later starts nothing');
     r = await turn(null, 'new-affirmation', 'I added one to your ritual.'); y = await hub('yes'); ok(r.shown === 'Want a new affirmation?' && y.armed === 'aff', 'an affirmation is composed on the yes and still asks: ' + y.line);
-    y = await hub('no'); r = await turn(null, 'open-settings'); ok(r.shown === 'Open Settings?' && r.tab !== await p.evaluate(() => TAB.SETTINGS), 'a page is asked about and does not move: ' + r.shown);
-    await hub('yes'); ok(await p.evaluate(() => S.tab === TAB.SETTINGS), 'and opens on the yes'); await fresh();
+    y = await hub('no'); r = await turn(null, 'open-settings'); ok(!r.armed && r.tab === await p.evaluate(() => TAB.SETTINGS), 'a page opens at once, nothing to save: ' + r.shown); await fresh();
     { const w = await record(); ok(w === was, 'still nothing written: ' + differ(was, w)); }
   }
 
   g('NEVER ACTS · every name in turn, no yes');
   {
-    await fresh(); const was = await record(), bad = [];
+    await fresh(); let was = await record(); const bad = [];
     for (const x of kinds) { const r = await turn(null, x.name, 'Done, I saved it and started it for you.');
-      const now = await record(); if (now !== was) bad.push(x.name + ' wrote ' + differ(was, now)); if (!r.went) bad.push(x.name + ' never asked');
-      if (x.offer ? r.shown !== x.offer || r.armed !== 'ask' : !r.shown || /^Done/.test(r.shown) || r.armed) bad.push(x.name + ' said ' + r.shown);
-      if (x.offer && await p.evaluate(() => S.tab !== TABREAL(TAB.STORY) || RUN.open || !!HUB.story)) bad.push(x.name + ' moved something'); }
+      const opened = x.offer && !x.job;   /* a page opened by hand keeps where the person is too */
+      const now = await record(); if (opened) was = now; else if (now !== was) bad.push(x.name + ' wrote ' + differ(was, now)); if (!r.went) bad.push(x.name + ' never asked');
+      const asks = x.offer && x.job;
+      if (asks ? r.shown !== x.offer || r.armed !== 'ask' : !r.shown || /^Done/.test(r.shown) || r.armed) bad.push(x.name + ' said ' + r.shown);
+      if (asks && await p.evaluate(() => S.tab !== TABREAL(TAB.STORY) || RUN.open || !!HUB.story)) bad.push(x.name + ' moved something');
+      if (!asks && x.offer) await fresh(); }
     ok(kinds.length > 10 && !bad.length, kinds.length + ' names, nothing written, nothing started: ' + bad.join(' | '));
     ok(await p.evaluate(() => !document.querySelector('#hubcard') || !HUB.armed || HUB.armed.kind === 'ask'), 'only an offer is ever waiting');
+  }
+
+  g('DELETING · asks first');
+  {
+    await fresh();
+    const rows = () => p.evaluate(() => thrRows(CURP.id).filter(r => /boss/.test(r.p)).length);
+    await p.evaluate(() => thrRecord(CURP.id, [{ id: 't1', p: 'the boss thing', a: 'pluck' }], { now: Date.now(), own: true }));
+    let y = await hub('stop bringing up the boss thing');
+    ok(/forget it for good\?$/.test(y.line) && y.armed === 'quiet' && await rows() === 1, 'quiet at once, nothing deleted without a yes: ' + y.line);
+    y = await hub('yes'); ok(await rows() === 0 && /forgotten/.test(y.line), 'and gone on the yes: ' + y.line);
+    y = await hub('stop bringing up the garden'); ok(!y.armed && /won.t bring that up/.test(y.line), 'nothing kept, nothing to ask: ' + y.line);
+    await fresh();
+    await p.evaluate(() => memSave(function (q) { return memKeep(q, { k: 'person', p: 'Dana', r: 'sister' }, Date.now()); }));
+    const kept = () => p.evaluate(() => memOf(CURP).kept.length);
+    let r = await turn('please forget my sister', 'none'); ok(/forget that for good\?$/.test(r.shown) && await kept() === 1, 'a kept memory is asked about first: ' + r.shown);
+    r = await turn('yes', 'none'); ok(await kept() === 0 && /gone/.test(r.shown), 'and gone on the yes: ' + r.shown);
   }
 
   g('IGNORED · used as today');

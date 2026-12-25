@@ -514,7 +514,9 @@ function srcNamesFeeling(said,read){return !!(read&&read.feel&&read.feel.length)
 function srcBriefAsksPast(said){return !lucRead(said).act&&SRC_BRIEF_PAST.test(String(said==null?'':said));}
 function srcPersonBrief(o,who,skip){
  o=o||{}; skip=Array.isArray(skip)?skip:[];
- var cl=function(t,max){return srcModelFit(srcModelStrip(String(t==null?'':t),who).text,max||200);};
+ /* EVERY NOTE PASSES THE SAME SCREEN THE CURRENT TURN DOES, 25 December: a
+    field the safety reader fires on is left out, whole, before it is cut */
+ var cl=function(t,max){var s=String(t==null?'':t); return typeof srcSafe==='function'&&srcSafe(s)?'':srcModelFit(srcModelStrip(s,who).text,max||200);};
  var list=function(a,n){return (Array.isArray(a)?a:[]).map(function(x){return cl(x,60);}).filter(Boolean).slice(0,n);};
  var laws=list(o.laws,3), feel=list(o.feelings,3), places=list(o.places,2), P={};
  var band=cl(o.band,40);
