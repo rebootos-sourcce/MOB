@@ -5,6 +5,7 @@ shell/guard.html
 engine/data/nodes.js
 engine/data/figure.js
 engine/data/nervepath.js
+engine/data/limbpoints.js
 engine/data/nerves.js
 engine/data/canon.js
 engine/data/patterns96.js
@@ -130,6 +131,7 @@ engine/firstturn.js
 engine/join.js
 engine/quest.js
 engine/firstthen.js
+engine/relfelt.js
 engine/relex.js
 engine/cqplug.js
 engine/srclucid.js
@@ -163,6 +165,7 @@ ui/lock.js
 ui/wheel.js
 ui/rings.js
 ui/fieldbar.js
+ui/figure3d.js
 ui/map.js
 ui/bodyseats.js
 ui/meridians.js

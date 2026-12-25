@@ -1871,7 +1871,7 @@ function stPlacedNow(){
    read this way (row.sent); a day typed in the box is kept whole. ST_TEXT keeps
    them while the talk is on, because the reply is read against the turn. */
 function stSaid(){
- return ST_TEXT; var t=ST_TEXT, out=[], at=0; /* on once tests/firsttalk.js has run */
+ var t=ST_TEXT, out=[], at=0;
  SRC_CHAT.forEach(function(r){
   if(r.w!=='me'||!r.sent||r.a<at||t.slice(r.a,r.b)!==r.t||srcSafe(r.t)||!hubAside(r.t))return;
   out.push(t.slice(at,r.a)); at=r.b;});
@@ -2144,7 +2144,7 @@ function stDraftBack(){
  if(!stMine())return;
  if(!CURP||!CURP.story||(typeof S!=='undefined'&&S.who!==0))return;
  if(!ST_TEXT&&typeof CURP.story.draft==='string'){
-  STV.held=null; /* shown once tests/firsttalk.js has run */
+  STV.held={pid:CURP.id,t:CURP.story.draft};
   ST_TEXT=CURP.story.draft; ST_PARSED=ST_TEXT.trim()?parseStory(ST_TEXT):null; ST_OWN=CURP;
   SRC_VERDICTS=Array.isArray(CURP.story.draftVerdicts)?CURP.story.draftVerdicts.slice():[];
   SRC_VERDICT_TEXT=SRC_VERDICTS.length?ST_TEXT.trimEnd():'';
@@ -5120,6 +5120,11 @@ function srcHearLate(alts){
    which is empty on the person's own no to past entries. Words only reach the
    server through srcPersonBrief (engine/srcmodel.js), name taken out. */
 var SRC_BRIEF_LAST=null, SRC_BRIEF_USED=[];
+/* their own older lines about who or what this turn names (srcAbout), with the day. None unless past entries are on */
+function srcAboutNow(text){
+ var u=srcLatestUserTurn();
+ return srcAbout(text,srcMine(u),srcHistoryEntries()).filter(function(r){return typeof memShown!=='function'||memShown(r.text,text);})
+  .map(function(r){var d=new Date(r.t); return {t:r.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});}
 function srcPersonBriefNow(who,userText,story){
  var r=null,o={};
  if(Array.isArray(story)&&story.length)o.story=story;
@@ -5177,6 +5182,7 @@ function srcPersonBriefNow(who,userText,story){
  var past=srcBriefAsksPast(userText), near=function(t){return past||srcBriefTouches(userText,t);};
  T(function(){o.excerpts=srcHistoryEntries().filter(function(e){return e&&e.text&&near(e.text);}).slice(-3).reverse().map(function(e){
   var d=new Date(e.t); return {t:e.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});});
+ T(function(){if(!o.excerpts||!o.excerpts.length)o.excerpts=srcAboutNow(userText);});
  T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p))o.thread=th.p;});
  T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;if(!l||!near(l.text))return;
   if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&own(K2BAND[k])&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
@@ -5433,7 +5439,10 @@ function srcModelAsk(cur,kind,turn,plan,tries){
   /* THE NOTES STAY OUT OF A TURN THAT NAMES A FEELING, CORRECTS OR COMPLAINS,
      24 December: his own earlier words of this story are all that goes */
   var rn=lucRead(sent.text,srcCqLast()), tale=catchStory(srcThreadStory(recent,who),recent,who);
-  try{ticket.brief=rn.act||rn.deep||rn.feel.length||srcShiftAsk(sent.text)?(tale.length?srcPersonBrief({story:tale},who,[]):null):srcPersonBriefNow(who,sent.text,tale);}catch(e){ticket.brief=null;}}
+  /* AND WHEN IT NAMES A FEELING, WHAT THEY SAID BEFORE ABOUT THAT PERSON OR THING, 25 December (move 5 of getting CQ
+     to an A): two of their own dated lines at most, and nothing the app worked out. A correction or a complaint gets none */
+  var shut=rn.act||rn.deep||srcShiftAsk(sent.text)||srcPutsRight(sent.text), hurt=!shut&&srcNamesFeeling(sent.text,rn), near=hurt?srcAboutNow(sent.text):[];
+  try{ticket.brief=shut||hurt?(tale.length||near.length?srcPersonBrief({story:tale,excerpts:near},who,[]):null):srcPersonBriefNow(who,sent.text,tale);}catch(e){ticket.brief=null;}}
  /* a guess goes only to a server that says it knows one from a fact; an older
     one calls every note true, so it is sent the notes without them */
  ticket.briefText=ticket.brief?(SRC_MODEL.briefGroups?ticket.brief.text:ticket.brief.sure):'';
@@ -9597,7 +9606,7 @@ function srcFirstTap(e){
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
  if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
-  if(SRC_OPENED||srcSpokenTo()||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
+  if(SRC_OPENED||srcSpokenTo()||(STV.held&&STV.held.asked)||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
   if(typeof tutOpenNow==='function'&&tutOpenNow())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
   if(typeof OB!=='undefined'&&OB.open)return;

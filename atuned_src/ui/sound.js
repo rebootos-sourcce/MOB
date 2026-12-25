@@ -736,8 +736,20 @@ function sndOut(ac){
 function sndDucked(){
  SND_DUCK.els=SND_DUCK.els.filter(function(el){return el&&!el.paused&&!el.ended;});
  return SND_DUCK.els.length>0;}
+/* LISTEN STEPS DOWN FOR EVERY VOICE, 25 December. The selection harmonic has a
+   deeper duck of its own (insHarmDuck, ui/insharm.js) and only one button
+   called it, so a chord sustained under CQ in the Journal, the release and
+   the Summary at two thirds. It is asked here, where every voice already
+   reports: down while a voice sounds, or while that button is speaking or
+   listening, and moved only when the answer changes. */
+function sndHarmSync(){
+ if(typeof insHarmDuck!=='function'||typeof INSH==='undefined')return false;
+ var on=sndDucked()||(typeof STK_SAY!=='undefined'&&STK_SAY.phase!=='idle');
+ if(on!==!!INSH.ducked)insHarmDuck(on);
+ return on;}
 function sndDuckSync(){
  var on=sndDucked(), g=SND_DUCK.node, ac=SND_DUCK.ac;
+ sndHarmSync();
  if(!g||!ac)return on;
  try{ g.gain.cancelScheduledValues(ac.currentTime);
   g.gain.setTargetAtTime(on?SND_DUCK_TO:1,ac.currentTime,on?SND_DUCK_IN:SND_DUCK_OUT); }catch(e){}
@@ -767,6 +779,58 @@ function sndDuckEl(el){
  el.addEventListener('playing',on);
  ['pause','ended','error','emptied'].forEach(function(k){el.addEventListener(k,off);});
  return true;}
+/* THE PAGE'S AUDIO KIND, AND THE MICROPHONE, 25 December. Set to playback, an
+   iPhone sounds with the ring switch on silent and with the screen off, which
+   is why it is set. WebKit also refuses a microphone while it stands: its
+   MediaDevices.cpp answers getUserMedia with "AudioSession category is not
+   compatible with audio capture", and the W3C text ends the track. So the
+   first sound of a visit could leave CQ deaf. The kind is now asked and not
+   typed: play-and-record from the moment a microphone is asked for, playback
+   again a moment after the last one closes. The recogniser is not named in
+   either source, so on that road this is unconfirmed until an iPhone is
+   tried. Nothing here runs in a browser with no audioSession. */
+var SND_MIC={recs:[], tracks:[], ask:0, t:0};
+function sndMicOn(){
+ SND_MIC.tracks=SND_MIC.tracks.filter(function(t){return t&&t.readyState==='live';});
+ return SND_MIC.ask>0||SND_MIC.recs.length>0||SND_MIC.tracks.length>0;}
+function sndSession(){
+ var s=typeof navigator!=='undefined'?navigator.audioSession:null, k=sndMicOn()?'play-and-record':'playback';
+ if(!s)return '';
+ try{ if(s.type!==k)s.type=k; }catch(e){}
+ return k;}
+/* a stream stopped by its own page says nothing, so an open one is looked at
+   once a second; and the return waits a breath, because Talk closes and opens
+   its recogniser between lines and each change of kind is audible */
+function sndMicLater(){
+ clearTimeout(SND_MIC.t);
+ SND_MIC.t=setTimeout(function(){
+  if(SND_MIC.tracks.length&&sndMicOn()){sndMicLater(); return;}
+  sndSession();},1000);}
+function sndMicWatch(){
+ if(typeof navigator==='undefined'||!navigator.audioSession)return false;
+ var C=window.SpeechRecognition||window.webkitSpeechRecognition, P=C&&C.prototype, start=P&&P.start;
+ if(typeof start==='function'&&!P.__sndMic){
+  P.__sndMic=true;
+  P.start=function(){
+   var me=this, had=SND_MIC.recs.indexOf(me)>=0;
+   if(!me.__sndEnd&&typeof me.addEventListener==='function'){
+    me.__sndEnd=true;
+    me.addEventListener('end',function(){SND_MIC.recs=SND_MIC.recs.filter(function(r){return r!==me;}); sndMicLater();});}
+   if(!had&&me.__sndEnd)SND_MIC.recs.push(me);
+   sndSession();
+   try{ return start.apply(me,arguments); }
+   catch(e){ if(!had)SND_MIC.recs=SND_MIC.recs.filter(function(r){return r!==me;}); sndMicLater(); throw e; }};}
+ var M=navigator.mediaDevices, open=M&&M.getUserMedia;
+ if(typeof open==='function'&&!M.__sndMic){
+  M.__sndMic=true;
+  M.getUserMedia=function(c){
+   if(!c||!c.audio)return open.apply(M,arguments);
+   SND_MIC.ask++; sndSession();
+   var p; try{ p=Promise.resolve(open.apply(M,arguments)); }catch(e){ p=Promise.reject(e); }
+   return p.then(function(s){ SND_MIC.ask--; SND_MIC.tracks=SND_MIC.tracks.concat(s.getAudioTracks()); sndMicLater(); return s; },
+    function(e){ SND_MIC.ask--; sndMicLater(); throw e; });};}
+ return true;}
+try{ sndMicWatch(); }catch(e){}
 function sfxCtx(){
  if(SFX_DEAF)return null;
  if(!BED_AC){
@@ -775,7 +839,7 @@ function sfxCtx(){
      it is playback, which is what a person who turned a switch on means. Not
      reproducible in headless Chromium, which has no such switch, so this line
      is the documented fix and not a measured one. Absent everywhere else. */
-  try{ if(navigator.audioSession)navigator.audioSession.type='playback'; }catch(e){}
+  sndSession();
   try{ BED_AC=new (window.AudioContext||window.webkitAudioContext)(); }
   catch(e){ SFX_DEAF=true;
    if(typeof status==='function')status('No sound effects. This browser would not open an audio channel.','fail');
@@ -804,13 +868,19 @@ function sfxMarksNow(){
 function sfxMarksTake(){
  if(typeof CURP==='undefined'||!CURP)return;
  if(SFX_HEARD.id!==CURP.id)SFX_HEARD={id:CURP.id, keys:{}};
- sfxMarksNow().forEach(function(k){SFX_HEARD.keys[k]=1;});}
+ sfxMarksNow().forEach(function(k){SFX_HEARD.keys[k]=SFX_HEARD.keys[k]||1;});}
 /* true when this press earned a mark not heard before, and takes it in */
 function sfxMarkNew(){
  if(typeof CURP==='undefined'||!CURP||SFX_HEARD.id!==CURP.id){ sfxMarksTake(); return false; }
  var fresh=sfxMarksNow().filter(function(k){return !SFX_HEARD.keys[k];});
  fresh.forEach(function(k){SFX_HEARD.keys[k]=1;});
+ SFX_FRESH=fresh;
  return fresh.length>0;}
+/* the awards the last press took in, marked heard (2) once the mark sounds */
+var SFX_FRESH=[];
+/* an award earned and not taken in yet, asked without taking it */
+function sfxMarkWaits(){
+ return typeof CURP!=='undefined'&&!!CURP&&SFX_HEARD.id===CURP.id&&sfxMarksNow().some(function(k){return !SFX_HEARD.keys[k];});}
 /* NO AWARD IS SOUNDED OVER THE FIRST RUN, 25 December. The card that says an
    achievement was earned waits for the first card and the tutorial (fsBusy,
    ui/firstturn.js) and the sound did not, so a new person could hear a thing
@@ -824,6 +894,26 @@ function sfxFirstRun(){
 function sfxOwed(){
  var to=SFX_OWED; SFX_OWED=null;
  return !!to&&!!CURP&&CURP.id===to&&!sfxFirstRun()?sfx('mark'):false;}
+/* AN AWARD CARD IS HEARD ONCE, 25 December. An award earned by a press with no
+   sound of its own came up in silence. The card asks a moment after it opens,
+   so the press that earned it speaks first: when that was the award's own
+   sound there is nothing left to play. keys are the achievements on the card. */
+function sfxCard(keys){
+ if(SFX_OWED)return sfxOwed();
+ var who=typeof CURP!=='undefined'&&CURP?CURP.id:null;
+ setTimeout(function(){
+  if(!CURP||CURP.id!==who||sfxFirstRun())return;
+  if(SFX_HEARD.id!==who)sfxMarksTake();
+  var left=(keys||[]).filter(function(k){return SFX_HEARD.keys[k]!==2;});
+  if(left.length&&sfx('mark'))left.forEach(function(k){SFX_HEARD.keys[k]=2;});},120);
+ return true;}
+/* A RELEASE ENDS ON ONE SOUND, 25 December. The closing tone and done were
+   struck together, two notes on one pitch, and a run ended early sounded its
+   halt and then done over it. A finished run is its closing tone, or done with
+   the tones off; an early end is its halt or nothing. An award the run
+   earned is still heard, either way. */
+function sfxRunEnd(early,toned){
+ return (early||toned)&&!sfxMarkWaits()?false:sfx('done',true);}
 /* THE PRESS LISTENER. Capture phase, so it runs before the press's own
    handler. It records that a press happened, and only when the switch is on
    does it do anything more: wakes the context inside the press, which is the
@@ -873,7 +963,8 @@ function sfx(name,room,reading){
   if(!SFX_TOLD[name]){ SFX_TOLD[name]=1; try{ console.warn('sfx: there is no sound named '+name); }catch(e){} }
   return false;}
  if(sfxWhy(room))return false;
- if(x.earn&&sfxMarkNew()){if(sfxFirstRun())SFX_OWED=CURP.id; else x=SFX_BY.mark;}
+ var won=null;
+ if(x.earn&&sfxMarkNew()){if(sfxFirstRun())SFX_OWED=CURP.id; else {x=SFX_BY.mark; won=SFX_FRESH;}}
  var neutral=x;
  /* a harmonic press is a bloom, not a fitting: see sfxBloomRow. null for a
     reading it cannot sound, which then falls to the fitting and its own
@@ -895,6 +986,7 @@ function sfx(name,room,reading){
   var end=held?t0:bloom?sfxBloom(ac,sndOut(ac),bloom,t0,lift):sfxRender(ac,sndOut(ac),x,t0,lift);
   if((bloom||x!==neutral)&&reading&&ac.state==='running')sonifyPublish(reading,visualStart,bloom?BLOOM_VISUAL_MS:sfxLen(x));
   SFX_LAST[x.k]=now; SFX_RECENT.push(now); SFX_PLAYED++; SFX_AT=now;
+  if(won)won.forEach(function(k){SFX_HEARD.keys[k]=2;});
   /* what sounded, for the gate, the way ATM_ROW keeps the atmosphere's: the
      row and the sine notes it carried, so a press can be checked for its
      pitch and not only for having made a sound */
@@ -1111,17 +1203,20 @@ var ATM_SEAT={
     November, ff83e74) takes Sacral, the same seat the fieldbar's own
     fetHi/fetMean reading colours its ring from. */
  fb:{addresses:'Root', laws:'Crown', gates:'Heart',
+  /* Masks, 24 December: the pitch the Body's own Masks circle has */
+  masks:'Throat',
   fetters:'Sacral', saboteurs:'Solar', complexes:'Heart', hyper:'3rd Eye', character:'Crown', archetypes:'Throat', domains:'3rd Eye'},
- /* heat, the Body map's Charge circle (52e45537), takes Solar, the seat the
-    Compass's own heat circle already sounds on, so one reading is one tone. */
- bm:{addr:'Root', masks:'Throat', heat:'Solar', flow:'Sacral', sab:'Solar', cx:'Heart', hy:'3rd Eye',
+ /* heat, the Charge circle, left with the circle on 22 December */
+ bm:{addr:'Root', masks:'Throat', flow:'Sacral', sab:'Solar', cx:'Heart', hy:'3rd Eye',
   /* Super complexes, the Body's ninth circle (29 November), takes Crown,
      the pitch the Field's own Super complexes circle (character) has */
   sup:'Crown',
   /* Nerve paths, 18 December, the tenth key: no one seat, because the paths
      run head to pelvis, so it takes ATM_NOSEAT's Heart, the pitch a layer
      with no seat of its own already falls back to */
-  npath:'Heart'},
+  npath:'Heart',
+  /* Channels and Meridians, 22 December, run the whole length as well */
+  nadi:'Heart', mer:'Heart'},
  /* the Compass's overlays, 30 November: Flat, Regulation, Gravity well and
     Radiance drew on the figure, which was deleted, so their pitches went
     with them and tests/sound.js's completeness check holds the rest to

@@ -71,6 +71,17 @@ async function open(browser, caps, bodies) {
   ok(bn && bn.text.indexOf(eng.SRC_BRIEF_LEAD + ' ' + NAMELINE) === 0, 'the name line is the first line after the lead: ' + (bn && bn.text.slice(0, 220)));
   ok(bn && /someone who speaks first, \[name\]/.test(bn.text), 'a name inside another part is still a bracket');
   ok(eng.srcPersonBrief(o, who).text.indexOf('Their name is') < 0, 'no first name handed in, no name line');
+  /* WHO OR WHAT IT IS ABOUT, 25 December: their own older lines, found with no word in common, and none about the wrong person */
+  { const D = 864e5, E = [{ text: 'My dad died in March. I did not cry.', t: 9 * D }, { text: 'My boss makes me feel tiny.', t: 12 * D }, { text: 'The bus was late.', t: 14 * D }], T = r => r.map(x => x.text).join(' / ');
+    const a = (s, t, x) => T(eng.srcAbout(s, t || [], x || E));
+    ok(a('I miss him.') === 'My dad died in March. I did not cry.', 'I miss him finds the dad line: ' + a('I miss him.'));
+    ok(a('Work is great.') === 'My boss makes me feel tiny.', 'Work is great finds the boss line: ' + a('Work is great.'));
+    ok(a('I miss her.') === '' && a('I feel sad.') === '', 'nobody who fits, and nobody named, finds nothing');
+    ok(a('I miss him.', [], E.concat({ text: 'My brother moved away.', t: 20 * D })) === '', 'two people who fit is nobody');
+    ok(a('I miss him.', ['My brother came over.'], E) === '', 'the person named in this talk is who he is, and dad is not him');
+    ok(a('I hate my mum.', [], [{ text: 'Mum shouted at me.', t: 1 }, { text: 'My mother left.', t: 2 }, { text: 'Mom rang.', t: 3 }]) === 'Mom rang. / My mother left.', 'two at most, newest first, mum and mother one person');
+    ok(eng.srcNamesFeeling('I miss him.', { feel: [] }) && eng.srcNamesFeeling('I miss Dana.', { feel: [] }) && !eng.srcNamesFeeling('I missed the bus.', { feel: [] }) && !eng.srcNamesFeeling('I missed my train.', { feel: [] }), 'missing a person is a feeling and missing a bus is not');
+    ok(eng.srcPutsRight("That's not what I said, you got it wrong.") && eng.srcPutsRight('No, that is not what I meant.') && !eng.srcPutsRight('What did I say last week?') && !eng.srcPutsRight('He is not who I thought.'), 'a correction is told from asking for the past'); }
   const surn = eng.srcPersonBrief(Object.assign({}, o, { first: 'Marisol Quintana-Reyes' }), who);
   ok(/Their name is Marisol\./.test(surn.text) && surn.text.indexOf('Quintana') < 0, 'only the first token is ever sent, never a surname');
   ok(eng.srcPersonBrief(Object.assign({}, o, { first: 'a@b.co' }), who).text.indexOf('a@b.co') < 0 && eng.srcPersonBrief(Object.assign({}, o, { first: 'acct_1234567890abcdef' }), who).text.indexOf('acct_') < 0, 'an email or an id is never a first name');

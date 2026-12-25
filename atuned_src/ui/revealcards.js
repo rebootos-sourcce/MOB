@@ -72,7 +72,7 @@ function rvOf(c){
  if(c.k==='release'){
   var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry),{ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''}];
   c.places.slice(0,1).forEach(function(b){t.push({ic:RV_IC.place, nm:(PMBANDS.filter(function(x){return x.b===b;})[0]||{nm:b}).nm, t:'Place', tip:'You named this place in the story, or said yes to it.', go:'place', a:b});});
-  return {nm:rvCap(c.thread), kind:'Release', term:'release', v:qpgMin(CQ_SIZES[0]), ic:RV_IC.release, c:RV_COL.release,
+  return {nm:rvCap(c.thread), kind:'Release', term:'release', v:qpgMin(CQ_SIZES[0])+' min', ic:RV_IC.release, c:RV_COL.release,
    about:'Let go of what you said, one line at a time.', why:rvToday(c.entry.t)?'You told this story today.':'You told this story on '+rvDay(c.entry.t)+'.',
    quote:said, to:t, no:'Not now', go:'Release it'};}
  return null;}
@@ -157,9 +157,10 @@ function rvMount(P){
    the finished one. On a phone the place can be off the screen, so it waits to
    be seen: a reveal nobody saw is a card that was always there. */
 function rvReveal(n,whole){
- /* an award the first run held back is heard as the ink lands on the card that
-    names it, and not over its empty outline */
- var heard=function(){if(n.id!=='fst'||!FS.owed)return; FS.owed=false; if(rbStill())sfxOwed(); else setTimeout(sfxOwed,RVM_T.text[0]);};
+ /* an award is heard once: as the ink lands on the card that names it, and
+    not over its empty outline, unless the press that earned it already
+    sounded it (sfxCard) */
+ var heard=function(){if(n.id!=='fst'||!FS.owed)return; var k=FS.owed; FS.owed=null; setTimeout(function(){sfxCard(k);},rbStill()?0:RVM_T.text[0]);};
  var P=RV.el.classList, seen=function(held){
   heard();
   RV.run='in'; RV.runId=n.dataset.rv; RV.tab=S.tab;

@@ -42097,6 +42097,62 @@ function srcBriefTouches(said,entry){
 /* "I said I felt small" is him saying it again a second later, and it pulled in
    three old stories. Said and told count only when he says when, or asks what. */
 var SRC_BRIEF_PAST=/\b(journal|entry|entries|i (wrote|mentioned)|(what|something|anything) i (had )?(said|told you)|i (said|told you) (about |it )?(last|before|yesterday|earlier|the other)|did i (say|tell|write|mention)|do you remember|remember (when|what|that|the|my)|remind me|what do you know|know about me|last time|my past|my history)\b/i;
+/* WHO OR WHAT IT IS ABOUT, 25 December. The match above needs a shared word, so
+   "I miss him" never found "My dad died in March" and "Work is great" never
+   found "My boss makes me feel tiny". People and things are read as what they
+   are: the ways to say one person are one key, a boss and a shift are work, and
+   he, she or they is the person already named in this talk, or the only one the
+   entries hold who fits. Two who fit is nobody: a line about the wrong person
+   costs more than a line not sent. Answers the person's own lines, at most two,
+   newest first, each the part of the entry that names them. No reading, no
+   score, no guess is in it. Pure. */
+var SRC_WHO=[['mum','f','mum mom mother mam mama mummy mommy'],['dad','m','dad father daddy papa'],['stepmum','f','stepmum stepmom stepmother'],['stepdad','m','stepdad stepfather'],
+ ['husband','m','husband'],['wife','f','wife'],['boyfriend','m','boyfriend'],['girlfriend','f','girlfriend'],['partner','x','partner fiance fianc\u00e9 fianc\u00e9e'],['ex','x','ex'],
+ ['son','m','son'],['daughter','f','daughter'],['baby','x','baby'],['child','x','child kid children kids'],['brother','m','brother'],['sister','f','sister'],
+ ['gran','f','grandmother grandma gran nan nana granny'],['grandad','m','grandfather grandpa grandad granddad'],['uncle','m','uncle'],['aunt','f','aunt auntie'],['cousin','x','cousin'],['niece','f','niece'],['nephew','m','nephew'],
+ ['friend','x','friend mate'],['neighbour','x','neighbour neighbor'],['teacher','x','teacher'],['dog','x','dog puppy'],['cat','x','cat kitten'],['parents','p','parents'],['boss','x','boss manager'],['colleague','x','colleague coworker']];
+var SRC_THING=[['work','work job office shift boss manager colleague coworker career promotion'],['school','school college university class exam teacher'],['money','money rent debt bills mortgage broke'],['home','house home flat apartment'],['health','hospital surgery illness cancer']];
+var SRC_WHO_MISS=/\bi (?:(?:really|still|just|do|so) )*miss(?:ed)? (?:him|her|them|my (?!(?:bus|train|flight|stop|appointment|alarm|call)\b)|our |being )/i, SRC_WHO_MISSN=/\b[Ii] (?:(?:really|still|just|do|so) )*miss [A-Z][a-z]/;
+function srcWhoWords(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").replace(/'s\b/g,'').toLowerCase().split(/[^a-z\u00c0-\u024f]+/).filter(Boolean);}
+/* somebody named by name: a capital inside a sentence, or a name first with a verb after it */
+var SRC_WHO_NOT=' the and but she his her him they them you your its this that then when what who why how where yesterday today tomorrow monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december christmas easter god seaq source atuned ';
+function srcWhoNames(t){
+ var out=[], s=String(t==null?'':t);
+ s.replace(/([a-z,;]['\u2019]?\s+)([A-Z][a-z\u00c0-\u024f]{2,})\b/g,function(_,a,n){n=n.toLowerCase(); if(SRC_WHO_NOT.indexOf(' '+n+' ')<0&&out.indexOf(n)<0)out.push(n); return _;});
+ return out;}
+function srcWho(t){
+ var ws=srcWhoWords(t), has=function(l){return l.split(' ').some(function(w){return ws.indexOf(w)>=0||(w.length>3&&ws.indexOf(w+'s')>=0);});};
+ return {people:SRC_WHO.filter(function(r){return has(r[2]);}).map(function(r){return {k:r[0],g:r[1],w:r[2]};}).concat(srcWhoNames(t).map(function(n){return {k:'@'+n,g:'x',w:n};})),
+  things:SRC_THING.filter(function(r){return has(r[1]);}).map(function(r){return {k:r[0],w:r[1]};})};}
+/* the person a he, a she or a they stands for, or null */
+function srcWhoMeant(said,turns,entries){
+ var ws=srcWhoWords(said), g=ws.some(function(w){return w==='he'||w==='him'||w==='his';})?'m':ws.some(function(w){return w==='she'||w==='her'||w==='hers';})?'f':ws.some(function(w){return w==='they'||w==='them';})?'p':'';
+ if(!g)return null;
+ var fits=function(p){return p.g===g||p.g==='x';};
+ for(var i=0;i<(turns||[]).length;i++){var h=srcWho(turns[i]).people.filter(fits); if(h.length)return h.length===1?h[0]:null;}
+ var all={}, ks=[];
+ (entries||[]).forEach(function(e){srcWho(e&&e.text).people.filter(function(p){return p.g===g;}).forEach(function(p){if(!all[p.k]){all[p.k]=p; ks.push(p.k);}});});
+ return ks.length===1?all[ks[0]]:null;}
+/* turns: what they said earlier in this talk, newest first. entries: oldest first */
+function srcAbout(said,turns,entries){
+ entries=(Array.isArray(entries)?entries:[]).filter(function(e){return e&&typeof e.text==='string'&&e.text.trim()&&!(typeof srcSafe==='function'&&srcSafe(e.text));});
+ if(!entries.length)return [];
+ var w=srcWho(said), who=w.people.length?null:srcWhoMeant(said,turns,entries);
+ var ask=w.people.length?w.people:who?[who]:w.things; if(!ask.length)return [];
+ var hit=function(t){var ws=srcWhoWords(t); return ask.some(function(a){return a.w.split(' ').some(function(x){return ws.indexOf(x)>=0||(x.length>3&&ws.indexOf(x+'s')>=0);});});};
+ var out=[], seen={};
+ for(var i=entries.length-1;i>=0&&out.length<2;i--){
+  var parts=entries[i].text.match(/[^.!?\n]+[.!?]*/g)||[], at=-1;
+  for(var j=0;j<parts.length;j++)if(hit(parts[j])){at=j;break;}
+  if(at<0)continue;
+  var line=parts.slice(at,at+2).join('').trim(), key=line.toLowerCase();
+  if(seen[key])continue; seen[key]=1; out.push({text:line,t:entries[i].t});}
+ return out;}
+/* "That's not what I said, you got it wrong" says "what I said", which read as asking for the past and sent it */
+var SRC_PUT_RIGHT=/^\W*(?:no\b[, ]*)?(?:that|this|it)(?:'s| is| was)? ?(?:not|isn't|wasn't) what i (?:said|meant|told you)\b|\byou(?:'ve)? (?:got|heard|have) (?:it|that|me|this) (?:all )?wrong\b/i;
+function srcPutsRight(t){return SRC_PUT_RIGHT.test(String(t==null?'':t).replace(/[\u2018\u2019]/g,"'"));}
+/* a turn that names a feeling, and missing somebody is one */
+function srcNamesFeeling(said,read){return !!(read&&read.feel&&read.feel.length)||SRC_WHO_MISS.test(String(said==null?'':said))||SRC_WHO_MISSN.test(String(said==null?'':said));}
 function srcBriefAsksPast(said){return !lucRead(said).act&&SRC_BRIEF_PAST.test(String(said==null?'':said));}
 function srcPersonBrief(o,who,skip){
  o=o||{}; skip=Array.isArray(skip)?skip:[];
@@ -48979,7 +49035,7 @@ if(typeof module!=='undefined'&&module.exports){
                  SRC_MODEL_WORD_NAMES:SRC_MODEL_WORD_NAMES, SRC_MODEL_SAY:SRC_MODEL_SAY, srcModelNameParts:srcModelNameParts,
                  srcModelWho:srcModelWho, srcModelStrip:srcModelStrip, srcModelEligible:srcModelEligible,
                  srcModelMonth:srcModelMonth, srcModelCapped:srcModelCapped, srcModelBudget:srcModelBudget,
-                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefDeclined:srcBriefDeclined, srcGuessCut:srcGuessCut, SRC_BRIEF_LABEL:SRC_BRIEF_LABEL, SRC_BRIEF_REVISION:SRC_BRIEF_REVISION, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
+                 srcModelConsent:srcModelConsent, srcModelDefaultGrant:srcModelDefaultGrant, SRC_TALK_MODEL_ENABLED:SRC_TALK_MODEL_ENABLED, srcAbout:srcAbout, srcPutsRight:srcPutsRight, srcWho:srcWho, srcNamesFeeling:srcNamesFeeling, srcModelConsentSession:srcModelConsentSession, srcPersonBrief:srcPersonBrief, srcBriefDeclined:srcBriefDeclined, srcGuessCut:srcGuessCut, SRC_BRIEF_LABEL:SRC_BRIEF_LABEL, SRC_BRIEF_REVISION:SRC_BRIEF_REVISION, srcBriefTouches:srcBriefTouches, srcBriefAsksPast:srcBriefAsksPast, srcBriefSaid:srcBriefSaid, srcBriefGround:srcBriefGround, SRC_BRIEF_MAX:SRC_BRIEF_MAX, SRC_BRIEF_LEAD:SRC_BRIEF_LEAD, srcModelTake:srcModelTake, srcModelDialogueLine:srcModelDialogueLine, srcModelFail:srcModelFail, SRC_MODEL_FAIL_WORDS:SRC_MODEL_FAIL_WORDS,
                  srcModelKind:srcModelKind, srcModelLead:srcModelLead, SRC_MODEL_SOCIAL:SRC_MODEL_SOCIAL,
                  srcModelAct:srcModelAct, srcTalkTurn:srcTalkTurn, srcTalkRecent:srcTalkRecent, srcTalkWithHub:srcTalkWithHub, srcDoneClaim:srcDoneClaim,
                  srcConversationRoute:srcConversationRoute, srcClaimsOf:srcClaimsOf, srcRecoveryEvidence:srcRecoveryEvidence, SRC_TALK_RECENT_MAX:SRC_TALK_RECENT_MAX,
@@ -49430,7 +49486,7 @@ if(typeof module!=='undefined'&&module.exports){
                   RELLINE_GRACE_MS:RELLINE_GRACE_MS, RELLINE_WINDOW_MS:RELLINE_WINDOW_MS,
                   relLineHear:relLineHear, relLineBind:relLineBind,
   /* the spoken check after the rest: one reply mapped onto RV_ANSWERS */
-                  RV_HEAR:RV_HEAR, RV_HEAR_SKIP:RV_HEAR_SKIP, rvHear:rvHear,
+                  RV_HEAR:RV_HEAR, RV_HEAR_SKIP:RV_HEAR_SKIP, rvHear:rvHear, relFelt:relFelt, relFeltSay:relFeltSay, relFeltMove:relFeltMove,
                   relHitBlank:relHitBlank, relHitPat:relHitPat, relHitValidate:relHitValidate,
                   relHitExecute:relHitExecute, relHitDecide:relHitDecide,
                   relHitSession:relHitSession, relHitState:relHitState, relHitCount:relHitCount,
@@ -54679,6 +54735,72 @@ function firstThen(p,rows,now){
   now:{who:w(a.description)||w(a.name), feels:feels.slice(0,3), steps:d?d.steps.slice():[], archs:firstArchKept(p)}};}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  firstArchs:firstArchs, firstArchKept:firstArchKept, firstThen:firstThen});
+/* ============================================================
+   THE ANSWER TO "WHAT CHANGED?", IN PLAIN WORDS. 25 December.
+
+   WHY THIS EXISTS. The first release ended on the coldest line in the product.
+   A person said "I feel lighter", the closed list the buttons use (rvHear,
+   engine/practice.js) holds "lighter" and not the sentence, so nothing was
+   kept, and what they heard back was "The record shows no change in your DQ."
+   They had just said something changed, and the reply was a score they had not
+   asked for, telling them it had not.
+
+   relFelt      which of five plain answers a sentence is, and the person's own
+                word for it: light, better, same, worse, unsure. A sentence
+                that pulls two ways, or names something else ("I cried"), is
+                heard and not sorted: k is null, and nothing is guessed onto
+                the record. rv is the answer it is kept as, on the list the
+                buttons write.
+   relFeltSay   what is said back. Their word first. Then what the record did,
+                off the receipt's two figures, in weight and never as a number
+                or a score's name: lighter, heavier, or not moved yet. It never
+                says the record moved when it did not, and never puts the
+                record up against what the person feels. Somebody who feels
+                worse is not told that their record looks better.
+
+   The number is still there for whoever asks for it (HUB_DQ).
+   Pure and host free.
+   ============================================================ */
+var RELFELT_RV={light:'something_moved', better:'feel_different', same:'nothing_changed', worse:'heavier', unsure:'not_sure'};
+var RELFELT_UNSURE=/\b(?:don't (?:really )?know|do not (?:really )?know|dont know|dunno|not (?:too |so |really |quite )?sure|unsure|no idea|no clue|(?:can't|couldn't|could not) (?:really )?(?:tell|say)|cannot (?:tell|say)|hard to (?:say|tell))\b/;
+/* no difference, said as itself or as a change denied */
+var RELFELT_SAME=/\b(?:(?:didn't|did not|hasn't|has not) (?:really )?(?:change|changed|do|done|move|moved)(?: (?:anything|much|a thing|a lot))?|the same|same|unchanged|no (?:real |big |major )?(?:change|different|difference|lighter|better|worse|heavier)|nothing(?: (?:really|much|has|is))*(?: (?:changed|happened|moved|shifted|different|new))?|not (?:much|a lot|any|really|that|so|very|feeling|a)?\s*(?:any |much |a bit |bit )?(?:different|lighter|better|calmer|change|changed)|(?:don't|do not|didn't|did not|can't|doesn't) (?:really )?(?:feel|notice|see)(?: any| much| a| that)*(?: (?:different|difference|lighter|better|calmer|change|thing|anything)))\b/;
+var RELFELT_W={
+ light:/\b(lighter|light|looser|unburdened|relieved|relief|freer|free|less heavy|not (?:as|so|that) heavy|weight (?:is |has )?(?:off|lifted|gone))\b/,
+ better:/\b(better|calmer|calm|easier|clearer|softer|quieter|steadier|relaxed|peaceful|at peace|settled|different)\b/,
+ worse:/\b(worse|heavier|heavy|sadder|sad|angrier|angry|anxious|scared|upset|awful|terrible|horrible|shaky|drained|tense|hurts?|hurting|bad)\b/};
+var RELFELT_NOT=/\b(?:not|isn't|aren't|don't|doesn't|didn't|never|no|less|wasn't|used to|wish|if|want|wanted|should|he|she|they|they're|he's|she's|my (?!(?:whole |left |right |lower |upper )?(?:chest|head|mind|body|stomach|belly|gut|throat|neck|shoulders?|back|jaw|heart|hands?|breath|breathing|mood|face|legs?|arms?)\b)[a-z]+)\b/;
+function relFelt(text){
+ var t=' '+String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim()+' ', out={k:null, word:'', rv:null};
+ var put=function(k,w){out.k=k; out.word=w||''; out.rv=RELFELT_RV[k]; return out;};
+ if(!t.trim())return out;
+ /* numb is not the same as nothing having changed, and is not kept as it */
+ if(/\bfeel(?:ing)? nothing\b/.test(t))return out;
+ if(RELFELT_UNSURE.test(t))return put('unsure');
+ var got=['light','better','worse'].filter(function(k){return RELFELT_W[k].test(t);});
+ /* "less heavy" is light, and the heavy inside it is not a second answer */
+ if(got.indexOf('light')>=0&&/\b(?:less|not (?:as|so|that)) heavy\b/.test(t)&&!RELFELT_W.worse.test(t.replace(/\b(?:less|not (?:as|so|that)) heavy\b/,'')))got=got.filter(function(k){return k!=='worse';});
+ var same=RELFELT_SAME.test(t), rest=same?t.replace(RELFELT_SAME,' '):t;
+ if(same)return ['light','better','worse'].some(function(k){return RELFELT_W[k].test(rest);})?out:put('same');
+ if(!got.length)return out;
+ /* light and better are one direction. Two directions are not sorted. */
+ if(got.indexOf('worse')>=0&&got.length>1)return out;
+ if(/\bbut\b/.test(t)||RELFELT_NOT.test(t.replace(/\b(?:less|not (?:as|so|that)) heavy\b/,'')))return out;
+ var k=got[0]; return put(k,RELFELT_W[k].exec(t)[1]);}
+/* what the record did between its two figures: down is weight come off. null
+   when either is missing. Rounded the way the page prints them, so it never
+   claims a move the page does not show. */
+function relFeltMove(x,y){
+ if(typeof x!=='number'||typeof y!=='number'||!isFinite(x)||!isFinite(y))return null;
+ var a=Math.round(x*10), b=Math.round(y*10); return b<a?-1:b>a?1:0;}
+function relFeltSay(f,move){
+ var w=f.word&&/^(?:lighter|light|looser|relieved|freer|free|better|calmer|calm|easier|clearer|softer|quieter|steadier|relaxed|peaceful|settled|different|worse|heavier|heavy|sadder|sad|angrier|angry|anxious|scared|upset|shaky|drained|tense)$/.test(f.word)?f.word:'', W=w?w.charAt(0).toUpperCase()+w.slice(1)+'. ':'';
+ var on='The weight on your record came down too.', off='Your record hasn\u2019t moved yet. That can take more than one release.', up='Your record reads a little heavier right now.';
+ if(f.k==='worse')return (W||'I hear you. ')+'Thank you for telling me. Go easy. You can stop here.';
+ if(f.k==='light'||f.k==='better')return (W||'I hear you. ')+(move===-1?on:move===1?up:move===0?off:'Thank you for telling me.');
+ if(f.k==='same')return 'The same. That happens, and you did nothing wrong.'+(move===-1?' The weight on your record did come down.':'');
+ if(f.k==='unsure')return 'That\u2019s fine. You don\u2019t have to know.'+(move===-1?' The weight on your record came down.':'');
+ return 'Thank you for telling me.'+(move===-1?' The weight on your record came down.':'');}
 /* ============================================================
    THE STORY IS READ AGAIN WHEN THE LEXICON MOVES, QUIETLY. Ruled 18
    December, his words recorded in DECISIONS.md under "The sniffer re-reads
