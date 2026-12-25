@@ -31,6 +31,7 @@ const a=new Function(native+'\n'+[
  "for(var i=1;i<=30;i++)BY[i]={i:i,cf:'fixture',sq:i};",
  "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
  "function relHvStop(){} function relLvStop(){} function relRunId(){return 'fixture';} function relHush(){}",
+ "function relOnField(){return null;}",
  "function relTicker(){} function relGroups(){return [];} function relRender(){}",
  "function relRerunPlan(){return ['1:Llimit:0'];}",
  "return {RUN:RUN,CURP:CURP,sizes:REL_DOSES,cq:CQ_SIZES,doseFor:relDoseFor,pick:relPick,mode:relMode,setLeft:n=>left=n,nativeMax:RUN_MAX,disposed:()=>disposed,ids:Object.keys(BY).map(Number)};"

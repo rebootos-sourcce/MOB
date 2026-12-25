@@ -1652,7 +1652,8 @@ function avDilIdx(d){
  return (li<0||ti<0)?-1:li*3+ti;}
 function avDilHTML(){
  var A=(CURP&&CURP.intake&&CURP.intake.answers)||[];
- var out='<section class="avsit"><div class="pm-eye">Situations</div>';
+ var out='<section class="avsit"><div class="avq-row"><div class="pm-eye">Situations</div>'
+  +(avqWaiting()?'<button type="button" class="btn" data-avqopen data-tip-t="Answer SeaQ" data-tip="Questions waiting.">Answer SeaQ</button>':'')+'</div>';
  AV_DILEMMA.forEach(function(d,j){
   var idx=avDilIdx(d); if(idx<0)return;
   var law=SI[Math.floor(idx/3)], v=A[idx];
@@ -2331,6 +2332,8 @@ var AV_CSS=[
     this panel's right half. While the panel is open it goes behind with the
     rest of the light */
  '#stage:has(.avcq) #avnf{z-index:4!important}',
+ '.avq-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}',
+ '.avq-row .btn{min-height:44px}',
  '.avd-one{padding:14px 16px;border-radius:var(--r-s);background:var(--sunk);border-left:3px solid var(--c)}',
  '.avd-q{font-size:16px;line-height:1.5;color:var(--ink);margin:0 0 12px}',
  '.avd-opts{display:flex;flex-wrap:wrap;gap:8px}',
@@ -2712,7 +2715,7 @@ function avRailClick(e){
   /* the way home: Whole, and the day's reading on its first page */
   AVS.pg=0; if(AV.sub!=='becoming')AV.sub='becoming'; avPickWhole(); return;}
  if(t.dataset.avtile==='questions'){
-  /* the press is the questions face of the rail, as it was; the red ring says one waits and the SeaQ pill opens it */
+  /* the press is the questions face of the rail, as it was; the red ring says one waits, and Answer SeaQ in that face opens it */
   AV.sub='becoming'; AV.face=AV.face==='iq'?'story':'iq'; AV.drill=null; renderAvatar(); return;}
  if(t.dataset.avtile==='purpose'){avSub('purpose'); return;}
  var k=t.dataset.avrow; if(k!=='whole'&&BANDS.indexOf(k)<0)return;
@@ -2763,7 +2766,6 @@ var AVS_PAGES=[['running','Running','What is running through you today.'],
  ['body','Body','Where the charge reaches the body.'],
  ['energy','Energy','Which way the field leans.'],
  ['blueprint','Blueprint','The blueprint you were born on, in full.']];
-var AVS_ARRIVED='atuned-avatar-arrived';
 function avsPlain(h){
  /* a reading's own markup with the meaning sentences set aside (they stay on
     hover through the bold names) and its blocks run together */
@@ -3185,20 +3187,21 @@ function avqClose(noret){
  var r=AVS.ret; AVS.ret=null;
  if(was&&!noret&&r&&r.focus&&r.isConnected)try{r.focus();}catch(e){}
  else if(was){var b=document.getElementById('sumhello'); if(b)try{b.focus();}catch(e){}}}
-/* the first arrival: the pop-up opens by itself once on a device, and never
-   under ?dev=1, which skips every first-run door */
-function avqFirst(st){
- if(AVS.popen||typeof DEV_SKIP!=='undefined'&&DEV_SKIP)return;
- var seen=false; try{seen=!!localStorage.getItem(AVS_ARRIVED);}catch(e){seen=true;}
- if(seen||ftFirstDue()||!avqWaiting(st))return; /* the signal test opens onboarding, not these */
- try{localStorage.setItem(AVS_ARRIVED,'1');}catch(e){}
- avqOpen();}
+/* the first arrival on the Avatar, kept once on a device (ui/firsttests.js) */
+var AVS_ARRIVED='atuned-avatar-arrived';
+/* IT NEVER OPENS BY ITSELF, 25 December. It used to, once on a device, over the
+   first page a new person saw, and the owner had ruled pop-ups
+   out twice: "I don't want a pop-up... have a conversation", 21 December, and
+   "I don't want any pop ups there", 22 December. The questions are kept and
+   opened by a press: Answer SeaQ, in Refine CQ, where the red ring points
+   (avDilHTML). tests/avatar2.js holds both halves. */
 /* THE RING ON THE AVATAR TALKS, 21 December. This capture listener opened the
    questions pop-up and stopped the click, so the Avatar's CQ ring never reached
    the rail's own press (ui/inforail.js, fieldSayPress). The owner ruled the
    pop-up out ("I don't want a pop-up... have a conversation"), so a pop-up
    already open is closed and the click carries on to the rail. */
 document.addEventListener('click',function(e){
+ if(e.target&&e.target.closest&&e.target.closest('[data-avqopen]')){avqOpen(); return;}
  var h=e.target&&e.target.closest&&e.target.closest('#sumhello');
  if(!h||typeof S==='undefined'||typeof TAB==='undefined'||S.tab!==TAB.INTAKE)return;
  if(AVS.popen)avqClose();},true);
@@ -3294,7 +3297,7 @@ function renderAvatar(only){
  avPanePaint();}
  /* SeaQ's questions: the ring on the pill, the pop-up kept current, and the
     first arrival's one opening */
- avqRing(st); if(centre){}else if(AVS.popen)avqPaint(); else if(avHome())avqFirst(st);
+ avqRing(st); if(centre){}else if(AVS.popen)avqPaint();
  /* the figure and the mask stand on the render ground the Body, the Field and
     the Compass stand on, #101010 and the faint seat glow (glowApply,
     ui/rings.js); Boundary is a reading surface and keeps the panel */
