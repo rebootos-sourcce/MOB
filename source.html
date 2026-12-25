@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v2166 6b9a2c684 2026-12-25 21:21"><head><meta charset="utf-8">
+<html lang="en" data-build="v2178 156d58a04 2026-12-25 21:47"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3242,25 +3242,24 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 /* BOTH CHARGES (ui/insightui.js, insPairOf): the archetype left, the saboteur right, a lean bar with no number, the
    open side's words under it. The approved mock of 22 December; the seat colour is --c. */
 #insight .ins2{padding:4px 0 26px;color:var(--tw-ink,#1B1714)}
-#insight .ins2-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
-#insight .ins2 button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;min-height:44px;padding:12px 10px 10px;border-radius:14px 14px 0 0;border-bottom:3px solid transparent;transition:background-color var(--m-panel) var(--m-ease-open),border-color var(--m-panel) var(--m-ease-open)}
-#insight .ins2 button:focus-visible{outline:2px solid var(--c);outline-offset:-2px}
-#insight .ins2 button.ins2-neg{align-items:flex-end;text-align:right}
-#insight .ins2 button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 11%,var(--tw-raise,#fff));border-bottom-color:var(--c)}
+#insight .ins2-pair{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--tw-raise,#fff)}
+#insight .ins2 .ins2-tab{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;min-width:0;min-height:40px;border-radius:999px;font-size:15px;color:var(--tw-mid,#4d453e);transition:background-color var(--m-panel) var(--m-ease-open),color var(--m-panel) var(--m-ease-open)}
+#insight .ins2 .ins2-tab:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+#insight .ins2 .ins2-tab[aria-pressed=true]{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#fff)}
+#insight .ins2-hd{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
 #insight .ins2-disc{box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.6px solid var(--c)}
 #insight .ins2-disc svg{width:24px;height:24px;fill:none;stroke:var(--c);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
-#insight .ins2-pos .ins2-disc{background:var(--c)}
-#insight .ins2-pos .ins2-disc svg{stroke:var(--tw-on-ink,#fff)}
-#insight .ins2-kd{font-size:13px;line-height:1;color:var(--tw-mid,#4d453e)}
 #insight .ins2-nm{font-size:19px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
-#insight .ins2-lean{position:relative;height:26px;margin:12px 10px 14px}
+#insight .ins2-lean{position:relative;height:14px;margin:12px 6px 18px}
 #insight .ins2-lean i{position:absolute;display:block}
-#insight .ins2-trk{left:0;right:0;top:9px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--c) 16%,var(--tw-raise,#fff))}
-#insight .ins2-fill{top:9px;height:8px;background:var(--c)}
-#insight .ins2-mid{left:50%;top:4px;width:2px;height:18px;margin-left:-1px;background:var(--tw-ink-fill,#1B1714);opacity:.45}
-#insight .ins2-mk{top:2px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--tw-raise,#fff);border:5px solid var(--c);box-sizing:border-box;box-shadow:0 1px 5px rgba(0,0,0,.22)}
+#insight .ins2-trk{left:0;right:0;top:6px;height:2px;border-radius:1px;background:color-mix(in srgb,var(--c) 16%,var(--tw-raise,#fff))}
+#insight .ins2-fill{top:6px;height:2px;background:var(--c)}
+#insight .ins2-mid{left:50%;top:3px;width:1px;height:8px;margin-left:-.5px;background:var(--tw-ink-fill,#1B1714);opacity:.45}
+#insight .ins2-mk{top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c)}
 #insight .ins2-txt p{margin:0 0 10px;font-size:15.5px;line-height:1.55;font-weight:var(--w-text);text-wrap:pretty}
 #insight .ins2-txt p.ins2-lead{font-size:19px;font-weight:600;line-height:1.35}
+#insight .ins2-txt p.ins2-own{padding-left:12px;border-left:2px solid var(--c)}
+#insight .ins2-txt p.ins2-ask{font-weight:600;margin-top:16px}
 #insight .ins2-txt.ins2-in{animation:ins2In var(--m-panel) var(--m-ease-open) both}
 @keyframes ins2In{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#insight .ins2 button,#insight .ins2-txt.ins2-in{transition:none;animation:none}}
@@ -12637,7 +12636,7 @@ body.snow .tip{max-width:260px;padding:10px 12px;border-radius:12px;
 /* whose name a saboteur carries, beside its kind: a filled pill for Positive
    Intelligence, an outlined one for ours */
 .ins-from{margin-left:auto;flex:none;font-weight:500;font-size:13px;line-height:18px;padding:2px 10px;border-radius:99px;border:1px solid var(--c,var(--tw-mid,#57504A));color:var(--ink)}
-#insight .ins2 .ins-from{margin:4px 0 0;align-self:flex-end;white-space:nowrap}
+#insight .ins2 .ins-from{margin:0;white-space:nowrap}
 .ins-from.pi{background:color-mix(in srgb,var(--c,#57504A) 18%,transparent)}
 /* the door's lens stays hidden under 901 and on the tabs with no pill, where the older ring still draws (Part 1b); :not(#_) outranks the face rule */
 #sumhello>svg.cqi:not(#_){display:none}
@@ -13174,7 +13173,7 @@ html body.tab-field #lpanel #spirit .sp-sysrow{margin-left:-3px;margin-right:-3p
 :is(#lpanel,#rpanel,.top) .ins-rg{font-size:calc(12px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .ins-p{font-size:calc(14px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins-p{font-size:calc(17px * var(--tk))}
-:is(#lpanel,#rpanel,.top) #insight .ins2-kd{font-size:calc(13px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins2 .ins2-tab{font-size:calc(15px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins2-nm{font-size:calc(19px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins2-txt p{font-size:calc(15.5px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins2-txt p.ins2-lead{font-size:calc(19px * var(--tk))}
@@ -13496,7 +13495,8 @@ body.rm .cp-dot.on b,body.quiet .cp-dot.on b,body.rm .cp-sc.fill>*,body.quiet .c
 html body.tab-compass #lpanel{display:block!important;height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;padding:0!important;margin:0!important;overflow:hidden;scrollbar-width:none}
 html body.tab-compass #cnlrail{display:flex;flex-direction:column;height:100%}
 html body.tab-compass #clhead{display:flex;align-items:center;height:20px;min-height:0;margin:0;padding:0;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--tw-dim,#6F675F)}
-html body.tab-compass #clrail{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:0!important;margin:0;overflow:hidden;background:none;border:0;box-shadow:none}
+/* 25 December: the list opens on where a person stands, so a short window scrolls it rather than cutting it off */
+ html body.tab-compass #clrail{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:0!important;margin:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;background:none;border:0;box-shadow:none}
 html body.tab-compass #rpanel{grid-template-rows:56px minmax(0,1fr)}
 html body.tab-compass #rpanel::after{display:none}
 html body.tab-compass #rpanel .ins-chs,html body.tab-compass #rpanel #insaudio,html body.tab-compass #rpanel .start:empty{display:none!important}
@@ -17691,8 +17691,12 @@ try{window.__at&&window.__at('engine/data/nervepath.js');}catch(e){}
    Eleven points in each limb, 22 written here once and mirrored. A row carries
    its name, its limb, the figure it is drawn on, the rule that places it, where
    that location comes from, and the plain words for the location. It carries no
-   pattern, no charge and no reading, and nothing that counts a seat reads this
-   table: these are not addresses.
+   pattern, no charge and no reading of its own, and nothing that counts a seat
+   reads this table: these are not addresses.
+
+   CHANGED 25 December, owner ruling, his words: "Because right now they're
+   gray." The Body page now lights each one with the load of the addresses on
+   the nerve that feeds it (map.js, bmLimbLoad). Nothing is added to this table.
 
    NO COORDINATE IS TYPED. limbLandmarks reads the landmarks off BODYPATH, the
    outline the Body page clips to, and each row's at() is a proportion between
@@ -24564,6 +24568,103 @@ function addrSay(n){
  if(!n)return '';
  for(var j=0;j<ADDR_SAY.length;j++)if(ADDR_SAY[j].i===n.i)return ADDR_SAY[j].m;
  return '';}
+
+/* WHAT SEAQ SAYS WHEN YOU OPEN AN ARCHETYPE OR ITS SABOTEUR, 25 December. Owner: "it doesn't read human ... it reads sterile.
+   It doesn't read like it's attempting to understand me. Or communicate in a way I would expect SeaQ to operate." The lines
+   before these described a pattern in the record's voice. These speak to the person, four beats, in this order and no others:
+     1 the moment, small enough to be recognised     2 why it makes sense, before anything is asked of it
+     3 what it costs, said straight                  4 one question, theirs to answer
+   No name of the pattern, no term, no "this is one possible pattern". A past is only ever an if. Ours, not the book's. */
+const SEAQ_SAY={arch:{
+ "Warrior":["When something goes wrong, you're already moving.",
+  "Other people are still talking about it, and you've picked up the first piece. That gets everyone through the bad day, you included.",
+  "The feeling waits until the work is done. It turns up later, when it's quiet and there's nothing left to fix.",
+  "What have you pushed through lately that hasn't caught up with you yet?"],
+ "Sage":["You want to know what's true before you do anything about it.",
+  "When everyone else is reacting, that gives you somewhere solid to stand. You can wait out a question that makes other people squirm.",
+  "There's also a point where you already know, and you keep looking anyway.",
+  "What do you already know that you're still checking?"],
+ "Rebel":["Someone says that's just how it's done, and something in you stands up.",
+  "You can feel the difference between a rule that protects people and a rule that protects itself. It's how you know where you end and other people begin.",
+  "Some days the pushing starts before you've asked yourself whether you disagree.",
+  "What do you want instead of the thing you're pushing against?"],
+ "Caregiver":["You notice who needs something before they've worked out how to ask.",
+  "You aren't doing it for credit. You see it, so you move, and your own plans wait.",
+  "The person who gets missed is you. Nobody is watching for it in you the way you watch for it in them.",
+  "Who does for you what you do for everyone else?"],
+ "Creator":["You can see the thing that isn't there yet, and it bothers you until you make it.",
+  "So it gets out of your head and into somebody's hands. Most ideas don't make it that far.",
+  "The one in your head is still better than the one on the table, and that gap stings.",
+  "What are you holding back because it isn't right yet?"],
+ "Magician":["You don't push on the problem. You look for what's holding it in place.",
+  "You move one thing and the rest starts moving on its own. From the outside it can look like luck.",
+  "It's easier to spot that one thing in somebody else's life. Your own is hard to see from the inside.",
+  "If a friend had this problem, what would you move first?"],
+ "Ruler":["When nobody is steering, you feel it, and your hands go to the wheel.",
+  "People hand you things because you don't drop them. That trust is real, and you've earned it.",
+  "While you're holding it all up, nobody gets a chance to look after you.",
+  "What could you hand to somebody else for one day?"],
+ "Explorer":["You get to the end of what you know and want to see what's past it.",
+  "You come back with things nobody at home has seen. That's how the world gets bigger for them too.",
+  "Staying can feel like shrinking, even when the place is good.",
+  "What are you hoping to find out there?"],
+ "Lover":["You move toward people. You say the thing most people only think.",
+  "When it gets hard, you stay in the room. That's rarer than it sounds.",
+  "And when somebody goes quiet, you feel the distance before they've moved an inch.",
+  "Who do you want to be closer to right now?"],
+ "Jester":["When the room gets tight, you let the air back in.",
+  "That isn't goofing off. You read everybody at once and land it at the right second.",
+  "Sometimes the joke gets there first, and the true thing under it doesn't get said.",
+  "What did you joke about this week that you actually meant?"],
+ "Everyman":["You walk in and read the room before you say a word.",
+  "You make a place feel normal for whoever is in it. Groups stay in one piece because somebody does that.",
+  "Fit in well enough, though, and people stop asking what you think.",
+  "What have you kept quiet this week so you'd fit in?"],
+ "Innocent":["You take people at their word, and you give tomorrow a fair chance.",
+  "After a bad day you can still start clean. Plenty of people lose that and don't get it back.",
+  "It also means it hurts more when somebody didn't mean what they said.",
+  "Who has really earned that trust from you?"]},
+sab:{
+ "micromanager":["You checked it. Then you checked it again.",
+  "That makes sense. If it's in your hands, it can't surprise you. And if dropped things tend to land on you, holding on is just good sense.",
+  "But your hands are full now, and the people around you have stopped reaching for anything.",
+  "What would it take to let somebody else carry one thing today?"],
+ "pleaser":["You said yes, and then you found out what you'd agreed to.",
+  "Keeping people happy keeps them close. If a no ever cost you somebody, a quick yes makes sure it doesn't happen again.",
+  "So they're happy, and they don't know what you wanted. That's the kind of tired sleep doesn't touch.",
+  "What did you say yes to this week that was really a no?"],
+ "stickler":["Somebody did it their way, and you felt it before you'd decided to care.",
+  "When things are in their place, you can breathe. That's worth a lot, especially if there wasn't much order to go around.",
+  "People feel the correction coming, so they stop helping. Then it's you, doing it right, on your own.",
+  "What actually matters here, once the itch settles?"],
+ "hyper rational":["Somebody brings you a feeling, and you hand them back a plan.",
+  "You aren't cold. Thinking is where you know your footing, and feelings don't come with instructions.",
+  "So the answer arrives and you don't. And whatever you felt goes by without a name.",
+  "Leave the problem alone for a second. What did you feel?"],
+ "avoider":["There's a thing you keep walking past. You know which one.",
+  "Not looking works. For today, nothing has gone wrong and nobody is upset.",
+  "It hasn't gone anywhere, though, and you pay a little every time you walk around it.",
+  "What's the smallest piece of it you could look at for two minutes?"],
+ "hyper vigilant":["You know where the door is. You clocked it when you sat down.",
+  "If you've been caught off guard before, keeping watch is how you made sure it didn't happen twice. You got good at it.",
+  "Nobody told that part of you the shift is over. So you're tired, in a room that's safe.",
+  "Look around right now. What in here is an actual danger?"],
+ "victim":["It happened again, and you can already hear yourself telling the story.",
+  "Some of it really was done to you. Telling it is how you make sure somebody finally sees that.",
+  "But the story ends in the same spot each time, with you standing where they left you.",
+  "What's one part of this that's yours to move, even a small one?"],
+ "restless":["It was good. Then it was normal. Then you started looking around.",
+  "New things wake you up. When it goes quiet, everything you outran gets a chance to catch up.",
+  "So you get a lot of good beginnings, and you don't find out what comes after them.",
+  "What were you starting to feel right before you wanted to leave?"],
+ "judge":["You saw what was wrong with it straight away. You saw it in yourself too.",
+  "If you find the fault first, nobody else can surprise you with it.",
+  "It doesn't stay on one thing. By tonight it's been through everyone, and then it comes home with you.",
+  "What went wrong, said the way you'd say it to somebody you love?"],
+ "hyper achiever":["You finished it. You felt good for about an hour.",
+  "Doing things well is how you know where you stand. It's worked, too. Look what you've built.",
+  "But the bill comes back tomorrow, and rest starts to feel like losing ground.",
+  "If nobody was counting, what would you do with this afternoon?"]}};
 
 try{window.__at&&window.__at('engine/data/kbsay.js');}catch(e){}
 
@@ -71618,14 +71719,17 @@ var AFF_LINES=[
  'Nice work. That one\u2019s done.',
  'You did it. One step closer to who you want to become.',
  'That\u2019s kept. Good on you.',
- 'Well done. You said you would, and you did.',
  'Good. You showed up for this one.',
  'Yes. That\u2019s another one behind you.',
  'You followed through. That\u2019s how you get there.',
  'Look at that, finished. Good job.',
  'Solid work. You\u2019re getting closer.',
- 'You kept your word to yourself. Good.',
  'That took showing up, and you did.'];
+/* a claim that a promise was made. Only a planned ritual kept has one behind
+   it: nothing else records that the person said they would (25 December) */
+var AFF_WORD=[
+ 'You kept your word to yourself. Good.',
+ 'Well done. You said you would, and you did.'];
 /* with who they said they want to become, in their own words */
 var AFF_OWN=[
  'Good job. You\u2019re moving closer to what you wrote: {w}.',
@@ -71633,13 +71737,13 @@ var AFF_OWN=[
  'Well done. You wrote, {w}. This is you doing it.'];
 /* one line, never the one just said. Their words join the pool only when they
    are short enough to sit inside one breath */
-function affPick(last,words,rand){
+function affPick(last,words,rand,promised){
  var w=String(words||'').trim().replace(/[.!?\s]+$/,'');
- var pool=AFF_LINES.concat(w&&w.length<=60&&w.indexOf('\n')<0?AFF_OWN.map(function(l){return l.replace('{w}',function(){return w;});}):[])
+ var pool=AFF_LINES.concat(promised?AFF_WORD:[],w&&w.length<=60&&w.indexOf('\n')<0?AFF_OWN.map(function(l){return l.replace('{w}',function(){return w;});}):[])
   .filter(function(l){return l!==last;});
  return pool[Math.floor(rand()*pool.length)%pool.length];}
 
-if(typeof module!=='undefined')module.exports=Object.assign(module.exports||{},{AFF_LINES:AFF_LINES,AFF_OWN:AFF_OWN,affPick:affPick});
+if(typeof module!=='undefined')module.exports=Object.assign(module.exports||{},{AFF_LINES:AFF_LINES,AFF_OWN:AFF_OWN,AFF_WORD:AFF_WORD,affPick:affPick});
 
 try{window.__at&&window.__at('engine/affirm.js');}catch(e){}
 /* ============================================================
@@ -92795,9 +92899,14 @@ function bmNodeLayout(){
  N.forEach(function(n){var d=Math.hypot(n.x-n.hx,n.y-n.hy);
   if(d>.5){BMLAY.moved++;BMLAY.far=Math.max(BMLAY.far,d);}
   n.p.lay=[n.x/z,n.y/z];});}
-/* THE 44 LIMB POINTS, AS QUIET MARKERS (limbpoints.js). Small open diamonds,
-   one grey, with no charge, no glow and no seat colour, so none reads as an
-   address. Drawn with the Nodes overlay, under the rings, each on its own
+/* THE 44 LIMB POINTS (limbpoints.js). Small diamonds, not addresses: nothing
+   counts them and none prints a number. CHANGED 25 December, owner ruling, on
+   why they were not wired and showing load, his words: "Because right now
+   they're gray." Each takes its load from the addresses on the nerve that
+   feeds it: the heaviest of their charges now. Above zero it is outlined in
+   that address's seat colour and filled from the bottom to that charge out of
+   ten, so ten is a full diamond, with no ring (the same ruling's fill, as a
+   point on the body fills); at zero it is the grey outline. Drawn with the Nodes overlay, under the rings, each on its own
    figure. Where a diamond would sit on a ring it is drawn just clear of it;
    the point's own place is unchanged. */
 var BMLIMBR=3.3;
@@ -92811,6 +92920,23 @@ function bmLimbAt(q,v){
   if(d<.5){dx=((v?100-q.x:q.x)<50?-1:1)*.8;dy=.6;d=1;}
   s=[n[0]+dx/d*min,n[1]+dy/d*min];});
  return s;}
+/* the nerve that feeds a point, by the address table's own names for it */
+var BMFEED={
+ arm:{say:'Brachial Plexus',n:['Brachial Plexus']},
+ thigh:{say:'Lumbar Plexus and Lumbosacral Trunk',n:['Lumbar Plexus','Lumbosacral Trunk']},
+ inner:{say:'Obturator Nerve',n:['Anterior Branch of the Obturator Nerve','Posterior Branch of the Obturator Nerve']},
+ lower:{say:'Sciatic Nerve and Sacral Plexus',n:['Sciatic Nerve','Sacral Plexus']}};
+function bmLimbNerve(q){
+ if(q.limb==='arm')return BMFEED.arm;
+ if(q.nm==='Vitapa')return BMFEED.inner;
+ /* the front of the thigh and the knee; Indrabasti and everything under it, and the back of the leg */
+ return /^(Lohitaksha|Urvi|Ani|Janu)$/.test(q.nm)?BMFEED.thigh:BMFEED.lower;}
+/* {say, ids, ch, id}: ch the heaviest charge among them and id the address holding it; read only */
+function bmLimbLoad(q){
+ var f=bmLimbNerve(q), ids=[], ch=0, at=null;
+ NODES.forEach(function(n){if(f.n.indexOf(n.n)<0)return; ids.push(n.i);
+  var s=(BY[n.i]&&BY[n.i].sq)||0; if(s>ch){ch=s;at=n.i;}});
+ return {say:f.say,ids:ids,ch:ch,id:at};}
 function bmDrawLimbs(g,vs,dl){
  if(!BM.ov.on.addr||BM.q)return;
  var r=bmLimbR(), A=dl.addr*((BM.conn&&BM.conn.on)||BM.focA?.4:1);
@@ -92818,9 +92944,20 @@ function bmDrawLimbs(g,vs,dl){
   if(vs.indexOf(v)<0)return;
   var s=bmLimbAt(q,v), hov=BM.hoverLimb===q, d=hov?r+1:r;
   g.beginPath();g.moveTo(s[0],s[1]-d);g.lineTo(s[0]+d,s[1]);g.lineTo(s[0],s[1]+d);g.lineTo(s[0]-d,s[1]);g.closePath();
-  g.strokeStyle=bmRgba(BMC.ink,(hov?.95:.46)*A);g.lineWidth=1;g.stroke();});}
-/* a marker's own words: its name and where it is, and nothing else */
-function bmLimbTip(q){return {t:q.nm,b:(q.side==='r'?'Right ':'Left ')+q.limb+', '+q.say+'.'};}
+  var w=bmLimbLoad(q);
+  if(w.ch>0){var col=bmVivid(bmSeatC(BY[w.id].b));
+   bmLimbFill(g,s,d,w.ch,bmRgba(col,A));
+   g.strokeStyle=bmRgba(col,(hov?1:.9)*A);}
+  else g.strokeStyle=bmRgba(BMC.ink,(hov?.95:.46)*A);
+  g.lineWidth=1;g.stroke();});}
+/* the diamond just traced, filled from its foot to ch out of ten; it rises with the body's points where they rise */
+function bmLimbFill(g,s,d,ch,col){
+ var h=2*d*clamp(ch/10,0,1)*(typeof bmFill==='function'?bmFill():1);
+ g.save();g.clip();g.fillStyle=col;g.fillRect(s[0]-d,s[1]+d-h,2*d,h);g.restore();}
+/* a marker's own words: its name and where it is, and when it holds a load, the nerve and pattern it takes it from */
+function bmLimbTip(q){var w=bmLimbLoad(q);
+ return {t:q.nm,b:(q.side==='r'?'Right ':'Left ')+q.limb+', '+q.say+'.'
+  +(w.ch>0?' Load from '+BY[w.id].k+', on the '+w.say+'.':'')};}
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
    ten. The three readings of question A differ here and nowhere else. */
@@ -132011,7 +132148,7 @@ function affYes(act,item){
  /* a ritual being read aloud has its own hand-overs and closing line */
  if(HUB.rit||now-CHEER.at<CHEER_GAP)return;
  CHEER.at=now;
- var line=CHEER.last=affPick(CHEER.last,becomingRead(CURP),Math.random), pid=CURP.id, left=20;
+ var line=CHEER.last=affPick(CHEER.last,becomingRead(CURP),Math.random,act==='ritual'&&/^r:/.test(item||'')), pid=CURP.id, left=20;
  var go=function(){
   if(!CURP||CURP.id!==pid||affHard())return;
   /* in turn: a voice already in the air is waited for and never cut */
@@ -140531,6 +140668,7 @@ function coneOpen(inTab){
  if(inTab&&!en&&typeof csStations==='function'){
   /* THE COMPASS'S READING IS THE STATION'S PLATE (csPaint), not the card of
      coherence, record and graph that stood here: the comp draws none of them */
+  csWho();
   CONE.clSel=csKeyOf(csStations()[CONE.cs]||csStations()[0]);
   var bd0=document.getElementById('rdrill'); if(bd0&&bd0.innerHTML){bd0.innerHTML=''; bd0.style.display='none';}
   if(typeof insRefresh==='function')insRefresh();}
@@ -141070,6 +141208,27 @@ var CL_ORDER=['Non-Harm','Patience','Temperance','Detachment','Courage','Duty','
  'Compassion','Forgiveness','Generosity','Aesthetic Beauty','Truth','Transparency','Justice',
  'Presence','Humility','Equanimity','Unity','Awareness','Nature'];
 CONE.cs=0; CONE.csSide=0; CONE.csPg=0; CONE.csKey=''; CONE.circle=null;
+/* A PERSON OPENS WHERE THEY STAND, owner ruling 25 December, his words: "I should be able to click the different
+   profiles and see the different nodes light up or the compass where they are on their compass". Where they stand is
+   the last station of the open run from station 1; station 1 when none is open. Set once, when the person changes and
+   before anything paints, so a press while they are loaded stays put and a repaint moves nothing. */
+CONE.csWho=null; CONE.csShowRow=false;
+function csHere(T){var at=0,i=0; while(i<T.length&&T[i].open)at=i++; return at;}
+function csWho(){
+ var id=clId(); if(id===CONE.csWho)return;
+ CONE.csWho=id;
+ var T=csStations(); if(!T.length){CONE.csWho=null; return;}
+ CONE.cs=csHere(T); CONE.csSide=0; CONE.circle=null; CONE.clSel=csKeyOf(T[CONE.cs]); CONE.csShowRow=true;}
+/* the list brings that row into view, inside its own scroller and never by moving the page. Held until the person
+   touches the list, because the column is painted more than once before it has its height (csWire lets go) */
+function csShow(){
+ if(!CONE.csShowRow)return;
+ var row=document.querySelector('#clrail .cs-r.open'); if(!row||!row.clientHeight)return;
+ for(var el=row.parentElement;el&&el!==document.body;el=el.parentElement){
+  if(el.scrollHeight<=el.clientHeight+1||!/auto|scroll/.test(getComputedStyle(el).overflowY))continue;
+  var a=row.getBoundingClientRect(), b=el.getBoundingClientRect();
+  if(a.bottom>b.bottom)el.scrollTop+=a.bottom-b.bottom;
+  else if(a.top<b.top)el.scrollTop-=b.top-a.top;}}
 function csCap(t){return String(t||'').replace(/(^|[.!?]\s+)([a-z])/g,function(m,a,b){return a+b.toUpperCase();});}
 function csStations(){
  var V=clView(), out=[];
@@ -141127,6 +141286,7 @@ function csRow(s,on){
   +'<div class="cs-h"><span class="cs-n">'+(s.i+1)+'</span>'+csMarkOf(s,20)+'<span class="cs-nm">'+esc(s.nm)+'</span>'+mk+lk+'</div>'
   +'<div class="cs-b"><div class="cs-bi">'+body+'</div></div></div>';}
 function csRailIn(){
+ csWho();
  var T=csStations(); if(CONE.cs>=T.length)CONE.cs=0;
  var h='<div class="cs-hr first"></div>';
  BANDS.forEach(function(sn,q){
@@ -141144,10 +141304,12 @@ function csFit(){
  cs.style.setProperty('--csrh','0px'); cs.style.flex='none'; cs.style.height='auto';
  var fixed=cs.offsetHeight; cs.style.flex=''; cs.style.height='';
  var h=Math.max(24,Math.min(44,(cs.clientHeight-fixed)/rows));
- cs.style.setProperty('--csrh',h.toFixed(3)+'px');}
+ cs.style.setProperty('--csrh',h.toFixed(3)+'px');
+ /* after the page has laid out, or a short window has nothing to scroll yet */
+ if(CONE.csShowRow)requestAnimationFrame(csShow);}
 function csSelect(i){
  if(i<0||i>=CL_ORDER.length)return;
- CONE.cs=i; CONE.csSide=0; CONE.circle=null;
+ CONE.cs=i; CONE.csSide=0; CONE.circle=null; CONE.csShowRow=true;
  /* the tip the press left up is over the next row: a station chosen puts it away */
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  var st=csStations()[i], bd=document.getElementById('rdrill');
@@ -141324,6 +141486,7 @@ function csPaint(r){
  var host=document.getElementById('insight'); if(!host||CONE.en)return false;
  var bd=document.getElementById('rdrill');
  if(bd&&bd.innerHTML&&bd.style.display!=='none')return false;
+ csWho();
  var T=csStations(); if(!T.length)return false;
  if(CONE.cs>=T.length)CONE.cs=0;
  var s=T[CONE.cs];
@@ -141363,6 +141526,8 @@ function nearHit(e,sel){
 function csWire(){
  var rail=document.getElementById('clrail');
  if(rail&&!rail._cs){rail._cs=1;
+  ['wheel','touchstart','pointerdown','keydown'].forEach(function(t){
+   rail.addEventListener(t,function(){CONE.csShowRow=false;},{passive:true});});
   rail.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-tg]'); if(t){csTag(t); return;}
    var g=e.target.closest&&e.target.closest('[data-cs]'); if(g)csSelect(+g.getAttribute('data-cs'));});
   rail.addEventListener('keydown',function(e){
@@ -142237,6 +142402,7 @@ var CBOARD=(function(){
   cv.style.width=WP+'px';cv.style.height=HP+'px';
   var d=(2*FR+4)*1.22*S1;
   face.style.cssText='left:'+(OX+CX*S1-d/2)+'px;top:'+(OY+CY*S1-d/2)+'px;width:'+d+'px;height:'+d+'px';
+  csWho();
   var old=P,p=person(),newWho=fresh||!old||old.key!==p.key;
   P=p;
   if(newWho){t0=performance.now();arriving=fresh||!old||old.key!==p.key;wakeT={};cwake={};releaseAt={};BEND.ease={};youAnim=null;ans=null;deliverAt=-1e9;hoverI=-1;hoverC=0;selI=CONE.cs;selT=-9;selC=CONE.circle||0;sounded=false;}
@@ -165775,21 +165941,27 @@ function insPairOf(sel,r,ctx){
   var o=arch?(r.sabs||[]).filter(function(x){return KB_KEY(x.nm)===key;})[0]:insFind(r,'sab',sel.nm); if(!o)return;
   var i=ARCH.map(function(a){return a.nm;}).indexOf(nm); if(i<0)return;
   var ex=archExpr(i);
-  if(!best||(typeof ex==='number'&&!(best.ex>=ex)))best={i:i,nm:nm,key:key,sab:o.nm,w:o.w,seat:row[2],ex:ex,impact:AV_IMPACT[row[1]]};});
- var card=best&&SABCARD[best.key];
- if(!card||!card.h||!best.impact||!AV_DEF[best.nm])return null;
- best.card=card.h;
+  if(!best||(typeof ex==='number'&&!(best.ex>=ex)))best={i:i,nm:nm,key:key,sab:o.nm,w:o.w,seat:row[2],ex:ex};});
+ if(!best)return null;
+ if(!SEAQ_SAY.arch[best.nm]||!SEAQ_SAY.sab[best.key])return null;
+ best.own=insPairOwn(best.sab,r);
  var w=typeof best.w==='number'?best.w/10:NaN;
  best.lean=isFinite(w)&&typeof best.ex==='number'&&isFinite(best.ex)&&w+best.ex>0?w/(w+best.ex):null;
  return best;}
-/* the open side's words, the lead first: what the panel draws is what the voice says (ui/stksay.js) */
-function insPairWords(p,side){
- var def=AV_DEF[p.nm], cut=def.indexOf('. ')+1;
- var lead=side==='neg'?p.impact:def.slice(0,cut);
- var body=side==='neg'?p.card.split(/(?=Reflection:)/):[def.slice(cut),ARCH[p.i].d];
- return [lead].concat(body).map(function(t){return String(t).trim();});}
+/* the person's own entry, where one is linked to this saboteur, on the page and never in the voice */
+function insPairOwn(nm,r){
+ var ev=insEvFor(insCtx(),r,insOwnIds({kind:'sab',nm:nm},r)); return ev&&ev.length?insEvQuote(ev[0]).text:'';}
+/* the open side's words, the lead first, the question last: what the panel draws is what the voice says (ui/stksay.js) */
+function insPairWords(p,side){return (side==='neg'?SEAQ_SAY.sab[p.key]:SEAQ_SAY.arch[p.nm]).slice();}
 function insPairText(p,side){
- return insPairWords(p,side).map(function(t,i){return (i?'<p>':'<p class="ins2-lead">')+esc(t)+'</p>';}).join('');}
+ var w=insPairWords(p,side);
+ return (side==='neg'&&p.own?'<p class="ins2-own">'+esc(p.own)+'</p>':'')
+  +w.map(function(t,i){return '<p'+(i===0?' class="ins2-lead"':i===w.length-1?' class="ins2-ask"':'')+'>'+esc(t)+'</p>';}).join('');}
+/* the one that is open: its mark, its name, and for a saboteur whose name it is */
+function insPairHead(p,side){
+ var neg=side==='neg', nm=neg?p.sab:p.nm, from=neg?sabFrom(nm):'';
+ return '<span class="ins2-disc" aria-hidden="true">'+svgI('<path d="'+(neg?CHAINGLYPH.sab:ARCH[p.i].ic)+'"/>')+'</span><span class="ins2-nm">'+esc(nm)+'</span>'
+  +(from?'<b class="ins-from'+(from.charAt(0)==='P'?' pi':'')+'">'+esc(from)+'</b>':'');}
 /* the open side as one page of the voice's own shape, or null where the panel pages a reading */
 function insPairPages(sel,r){
  var p=insPairOf(sel,r,insCtx()); if(!p)return null;
@@ -165797,22 +165969,24 @@ function insPairPages(sel,r){
 var INS_PAIR=null;
 function insPairHtml(p){
  INS_PAIR=p;
- var btn=function(side,kind,nm,ic){
-  return '<button type="button" class="ins2-'+side+'" data-side="'+side+'" aria-pressed="'+(INS_SIDE===side)+'" aria-controls="ins2txt">'
-   +'<span class="ins2-disc" aria-hidden="true">'+svgI('<path d="'+ic+'"/>')+'</span><span class="ins2-kd">'+kind+'</span><span class="ins2-nm">'+esc(nm)+'</span>'+(side==='neg'&&sabFrom(nm)?'<b class="ins-from'+(sabFrom(nm).charAt(0)==='P'?' pi':'')+'">'+esc(sabFrom(nm))+'</b>':'')+'</button>';};
+ /* TABS, 25 December, owner: "where it says like Warrior and Micromanager also in the Insight panel? That feels like it's a lot ...
+    what if those were tabs? One was an archetype tab, one was a saboteur tab." One name on the panel at a time */
+ var btn=function(side,kind){
+  return '<button type="button" class="ins2-tab ins2-'+side+'" data-side="'+side+'" aria-pressed="'+(INS_SIDE===side)+'" aria-controls="ins2txt">'+kind+'</button>';};
  var bar='';
  if(p.lean!==null){
   var m=p.lean*100, toward=m>50?p.sab:m<50?p.nm:'';
   bar='<div class="ins2-lean" role="img" aria-label="'+esc(toward?'Leans toward '+toward:'Even between '+p.nm+' and '+p.sab)+'"><i class="ins2-trk"></i>'
    +'<i class="ins2-fill" style="left:'+Math.min(50,m)+'%;width:'+Math.abs(m-50)+'%"></i><i class="ins2-mid"></i><i class="ins2-mk" style="left:'+m+'%"></i></div>';}
  return '<div class="ins2" style="--c:'+seatCol(p.seat)+'"><div class="ins2-pair">'
-  +btn('pos','Archetype',p.nm,ARCH[p.i].ic)+btn('neg','Saboteur',p.sab,CHAINGLYPH.sab)+'</div>'+bar
+  +btn('pos','Archetype')+btn('neg','Saboteur')+'</div>'+bar
+  +'<div class="ins2-hd">'+insPairHead(p,INS_SIDE)+'</div>'
   +'<div class="ins2-txt" id="ins2txt" aria-live="polite">'+insPairText(p,INS_SIDE)+'</div></div>';}
 function insPairOpen(side){
  var box=document.querySelector('#insight .ins2'); if(!box||!INS_PAIR||side===INS_SIDE)return;
  INS_SIDE=side;
  box.querySelectorAll('button[data-side]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-side')===side));});
- var t=box.querySelector('.ins2-txt'); t.innerHTML=insPairText(INS_PAIR,side);
+ var t=box.querySelector('.ins2-txt'); t.innerHTML=insPairText(INS_PAIR,side); box.querySelector('.ins2-hd').innerHTML=insPairHead(INS_PAIR,side);
  t.classList.remove('ins2-in'); void t.offsetWidth; t.classList.add('ins2-in');}
 document.addEventListener('click',function(e){
  var b=e.target&&e.target.closest&&e.target.closest('#insight .ins2 button[data-side]');
@@ -169982,5 +170156,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013686447"></div>
+<div id="eof" hidden data-len="013699785"></div>
 </body></html>
