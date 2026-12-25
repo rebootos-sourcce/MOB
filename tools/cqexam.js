@@ -69,24 +69,14 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'heard_right_ones_taken', 'heard_wrong_ones_dropped', 'heard_asked_once_at_the_end', 'heard_nothing_kept_before_yes',
   'heard_no_is_forgotten', 'heard_yes_keeps_their_words', 'heard_older_server_as_before', 'net_catches',
   /* his second talk that day. What each still waits on is in WAIT, below */
-  'second_the_doubt_is_asked_about', 'second_rejected_is_answered', 'second_hesitant_is_answered', 'second_small_again_is_answered', 'second_pay_attention'];
+  'second_the_doubt_is_asked_about', 'second_rejected_is_answered', 'second_hesitant_is_answered', 'second_small_again_is_answered', 'second_pay_attention',
+  'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing'];
 
 /* KNOWN RED, WITH THE REASON. A mark of his second talk that needs a fix which is not in this build. It is printed as
    waiting every run, it is never counted as passed, and once it passes the run says so and it moves up into GATE. */
 const WAIT = {
-  second_new_thread_at_once: 'nothing in the app knows "new thread"',
-  second_old_thread_not_sent: 'the old story still goes with the next one',
-  second_yesterday_stays_shut: 'the hello offers a thread left open the day before',
-  second_no_plan_said: 'a plan sentence is not cut from a reply',
-  second_judged_is_owned: '"did you just judge me?" is not read as a complaint',
-  second_any_is_not_queried: 'two hearings that differ by a small word are asked about',
-  second_small_is_answered: 'the same, and the sentence is thrown away while it asks',
-  second_small_is_sent: 'the same',
-  second_shut_up_asks_nothing: 'the same',
-  second_feeling_is_the_aim: 'the page does not ask lucNamed for the aim yet',
-  second_no_place_he_did_not_name: 'a fixed line tells him where it sits',
-  second_real_check_keeps_the_words: 'the sentence is thrown away while it asks',
-  second_what_do_you_mean_loses_nothing: 'the same',
+  second_old_thread_not_sent: "the page answers that turn itself now and sends nothing, so this reads the request of the turn before",
+  second_feeling_is_the_aim: "the same: the page asks about it itself, and the request read here is an older turn's",
 };
 /* ---- the question grader ---- */
 const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;

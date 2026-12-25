@@ -198,6 +198,7 @@ var THR_PIN_MS=45*60*1000;
 var THR_NEW=/\b(?:something else|another (?:story|thing|topic)|(?:a )?different (?:story|thing|topic|one|subject)|new topic|unrelated|on another note|switching gears|change of subject|changing the subject|separate (?:thing|story))\b/;
 function thrNewStory(text){
  var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'");
+ if(srcShiftAsk(text))return true;
  /* only in the first few words: "something else made me angry" said deep
     inside a sentence about the same person is not a change of story */
  var m=THR_NEW.exec(t.split(/\s+/).slice(0,10).join(' '));

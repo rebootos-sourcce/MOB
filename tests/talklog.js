@@ -104,8 +104,9 @@ const L20 = 'I decided not to talk to her. I walked away. I felt small.', W20 = 
   guardBrowser(browser);
   try {
     g('1 · line 20: heard, kept and sent');
-    const HELD = 'You felt ashamed.';
-    const p = await open(browser, { person: true, replies: { 'Being rejected.': 'What happened when you thought about that?', [L20]: 'What was it like to walk away?', 'Hesitant is a negative impression.': HELD } });
+    /* a turn the page does not ask about itself (engine/pluck.js), so a reply is written, and then held */
+    const HELD = 'You should call her tomorrow.', ODD = 'She works at the bar on the corner.';
+    const p = await open(browser, { person: true, replies: { 'Being rejected.': 'What happened when you thought about that?', [L20]: 'What was it like to walk away?', [ODD]: HELD } });
     ok(await p.evaluate(() => typeof talkLog === 'function' && talkLogOn()), 'the log is there and switched on');
     await p.evaluate(() => stMic()); await quiet(p);
     await say(p, [['Being rejected.', .9]]); await quiet(p);
@@ -124,12 +125,12 @@ const L20 = 'I decided not to talk to her. I walked away. I felt small.', W20 = 
     ok(/Time in ms: .*reply \d+/.test(e), 'and the turn\'s own timing: ' + (e.match(/Time in ms.*/) || [''])[0]);
     const any = await p.evaluate(() => talkLogLast().rows.filter(r => r.k === 'sent').map(r => r.notes)), briefed = p.sent.some(x => x.brief && /Heaviest feelings/.test(x.brief)), feel = [].concat(...any).filter(x => x.n === 'feel');
     ok(!briefed || (feel.length && feel.every(x => x.g === 1 && x.w.length)), 'a guessed feeling is marked as a guess, with its value: ' + JSON.stringify(feel[0] || 'none was sent'));
-    const all = p.sent.map(x => x.brief || '').join(' '); ok(!/Their name is/.test(t) && (!all || !t.includes(all.slice(0, 80))), 'notes are named, and their text is not copied out');
+    const all = p.sent.map(x => x.brief || '').join(' ').trim(); ok(!/Their name is/.test(t) && (!all || !t.includes(all.slice(0, 80))), 'notes are named, and their text is not copied out');
 
     g('2 · who answered');
     ok(/^\d+\. CQ \[the model\] at .*What was it like to walk away\?/m.test(t), 'a model reply is tagged as the model\'s');
     ok(/What was it like to walk away\?\n   - Shown\. Spoken: yes, all of it/.test(t), 'and was shown and spoken');
-    await say(p, [['Hesitant is a negative impression.', .9]]); await quiet(p); t = await text(p);
+    await say(p, [[ODD, .9]]); await quiet(p); t = await text(p);
     const st = t.split(/\n\n/).filter(x => /\[stand-in line: /.test(x)).pop() || '';
     ok(/\[stand-in line: srcFriendNeutral\]/.test(st) && st.includes('The model wrote: \u201c' + HELD + '\u201d') && /The reply was held: /.test(st), 'a held reply shows the stand-in, what the model wrote and why it was held: ' + JSON.stringify(st.slice(0, 260)));
     const before = p.sent.length; await say(p, [['What can you do?', .95]]); await quiet(p); t = await text(p);

@@ -9520,16 +9520,40 @@ var LUC_SMALL = /^(?:a|an|the|um|uh|oh|well|like|just|so|and|to|it|it's|is|that|
 function lucCore(t) { return lucWords(t).filter(function (w) { return !LUC_SMALL.test(w); }); }
 var LUC_HOW = /^(?:(?:can you |please )?(?:tell me|explain) )?(?:(?:how|why) (?:do|did|could|would|can|are) (?:you|cq) (?:keep |even |just )?(?:lose|losing|lost)|how you (?:lost|lose)) (?:a|the|your|my) (?:thread|track|place|point)\b|^(?:how|why) did you (?:(?:get|hear) (?:that|it|me|my words?) wrong|miss (?:that|it)|forget(?: (?:that|it|what i said|already))?$|(?:bring|make) (?:that|it) up|jump\b|say (?:that|it)$|change the subject)/;
 var LUC_COMPLAIN = /^you (?:should never|should not|shouldn't|just|keep|always|already) (?:lose|lost|losing|forget|forgot|forgetting) (?:a|the|your|my|what)\b|^you(?:'re not| are not| aren't| don't) (?:making|make) (?:any )?sense\b|^you(?:'re| are) (?:so |being |just |fucking |really )*(?:stupid|dumb|useless|way off|not helping)\b|\bthis is about me\b(?! and)|\bnot about you\b|\b(?:stick|stay) with (?:my|me)\b.*\b(?:conversation|story|words)\b/;
+var LUC_JUDGED = /^(?:(?:yikes|ouch|whoa|so|and|but)[, ]+)*(?:(?:did|are|were) you (?:just |really |seriously )?(?:judg(?:e|ing)) me\b|(?:are|did) you (?:just )?(?:call|calling) me\b|you(?:'re| are| were|)? (?:just |so |being )*(?:judg(?:ed|ing) me|judgy|judgmental|judgemental)\b|(?:stop|quit|don't) judg(?:e|ing) me\b|that(?:'s| is| was| sounded| felt)(?: so| really| pretty)? (?:judgy|judgmental|judgemental)\b)/;
+var LUC_AT_CQ = /^(?:because |and |so |well )*(?:(?:you should|shouldn't you|aren't you supposed to|you're supposed to|you need to) (?:be asking|ask|have asked|be listening|listen to|have listened to) (?:me|questions|a question)\b|you should (?:automatically|already) (?:know|have known)\b|your intelligence should\b|you (?:don't|do not) (?:need|have) to (?:tell|announce|say|explain)(?: to)?(?: me)? what you(?:'re| are) (?:going to do|gonna do|doing|about to do)\b|you just need to (?:stay|stick) with (?:the|my|that|this) (?:thread|story)\b|you(?:'re| are) just going to say\b|why (?:is it (?:that )?(?:you(?:'re| are) not|you (?:don't|didn't|won't|aren't))|aren't you|are you not|didn't you|don't you|won't you) (?:even |just )?(?:lead|leading|pull|pulling|ask|asking|listen|listening|hear|hearing|follow|following)\b|(?:are you (?:even )?listening|did you (?:even )?(?:hear|listen to) (?:me|what i (?:just )?said)|you(?:'re not| are not| were not| did not| weren't| aren't| didn't| don't) (?:even )?(?:listen|listening|hear|hearing)(?: to)?(?: me| what i)?)\b|(?:please )?pay attention(?: to (?:me|what i(?:'m| am)? ?(?:said|say|saying)?))?$)/;
+var LUC_AGAIN = /^i (?:just |already )?(?:said|told you)(?: that)? i (?:(felt|feel|was feeling|am feeling)|was|am|'m)(?: so| really| very| just| pretty)? ([a-z']+)(?:,? (?:dude|man|bro|cq|again|already|okay|ok))*$/;
 var LUC_DEEP = /^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask me|ask|can you ask(?: me)?|can i (?:have|get)|do you have|got|let's have) (?:for )?(?:a |an |some |something |one )?)?(?:much |way |even )?(?:(?:deeper|better|harder) questions?|(?:something )?deeper)(?: (?:from you|than that|than this|please|now|about (?:that|this|it)))*$|^(?:(?:can|could) (?:you|we) |let's |i (?:want|need) to |let us )?(?:(?:go|dig|get|look) (?:a (?:little |bit )+)?(?:deeper|further|into (?:it|that|this))|dig (?:right )?in)(?: (?:on|into|with) (?:that|this|it))?(?: (?:please|now|than that))*$/;
 function lucRead(text, prev) {
-var out = { act: '', how: false, deep: false, said: '', denied: [], feel: [] }, t = lucNorm(text).trim();
+var out = { act: '', how: false, deep: false, said: '', judged: false, hush: false, again: false, denied: [], feel: [] }, t = lucNorm(text).trim();
 if (!t || /^'/.test(t) || /\b(?:said|told|asked) me (?:that |to )/.test(t))
 return out;
-t.split(/[.!?;]+\s*/).forEach(function (c) {
-c = c.trim().replace(LUC_LEAD, '').trim();
+if (lucHush(t)) {
+out.hush = true;
+out.act = 'complain';
+return out;
+}
+(t.match(/[^.!?;]+[.!?;]*/g) || []).forEach(function (c, ci, all) {
+c = c.replace(/[.!?;]+$/, '').trim().replace(LUC_LEAD, '').trim();
 if (!c)
 return;
 var m;
+if (LUC_JUDGED.test(c)) {
+out.judged = true;
+out.act = out.act || 'complain';
+return;
+}
+if ((m = LUC_AGAIN.exec(c.replace(/^i said i'm /, 'i said i am '))) && (m[1] || lucFam(m[2])) && !/^(?:like|that|as|the|a)$/.test(m[2])) {
+out.act = 'correct';
+out.again = true;
+out.said = m[2];
+return;
+}
+if (c.split(/,\s*(?:or|and|but|because) /).some(function (x) { return LUC_AT_CQ.test(x); })) {
+if (!out.act)
+out.act = 'complain';
+return;
+}
 if ((m = /^i (?:didn't|did not|never|don't think i) (?:say|said)\b ?(.*)$/.exec(c))) {
 var tail = m[1].replace(/ (?:right now|now|today|at all)$/, '').replace(/^that (?=\w)/, ''), core = lucCore(tail), p = prev == null ? null : lucWords(prev);
 if (/^(?:that|it|this)?$/.test(tail) || (!/^(?:anything|nothing|much|a word|goodbye|sorry|to |it to )/.test(tail) && (/^(?:it's|it is|i'm|i am)\b/.test(tail) || (p ? core.some(function (w) { return p.indexOf(w) >= 0; }) : /^(?:i|it|my|the)\b/.test(tail))))) {
@@ -9577,6 +9601,8 @@ out.all = fs;
 return out;
 }
 function lucTrim(s) { return String(s || '').replace(/[,.!? ]+$/, '').trim(); }
+var LUC_HUSH = /^(?:(?:please|just|oh|god|cq) )*(?:shut (?:the (?:fuck|hell) )?(?:up|it)|be quiet|quiet|hush|stop|stop it|stop talking|enough)(?: (?:now|please|cq))*$/;
+function lucHush(t) { return LUC_HUSH.test(lucWords(t).join(' ')); }
 var CQ_ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 var CQ_TENS = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 var CQ_NUMRX = '(?:\\d{1,4}|(?:(?:a|one|two|three) )?(?:hundred|thousand)|(?:' + CQ_TENS.join('|') + ')(?: (?:' + CQ_ONES.slice(1, 10).join('|') + '))?|(?:' + CQ_ONES.join('|') + '))';
@@ -9691,7 +9717,7 @@ var HUB_THREAD = [
 /^where\s+(?:did|do)\s+we\s+(?:leave off|leave it|stop|get to|finish)(?:\s+(?:last time|before|yesterday))?$/,
 /^(?:what|which)\s+(?:did we|have we|is|are)\s+(?:leave\s+)?open$/,
 /^where\s+(?:were|are)\s+we$/,
-/^(?:pick up|take me back to|go back to)\s+where\s+we\s+(?:left off|were|stopped)$/
+/^(?:pick up|take me back to|go back to)\s+(?:from\s+)?where\s+we\s+(?:left off|were|stopped)$/
 ];
 var HUB_HELP = /^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
 var HUB_TOUR = [
@@ -9835,26 +9861,6 @@ cqPlug({ id: 'story', asks: [{ name: 'story', kind: 'read', net: 'tell-a-story',
 cqPlug({ id: 'stack', asks: [{ name: 'archetype', kind: 'read', net: 'archetypes', also: true, words: HUB_ARCH },
 { name: 'sun', kind: 'read', net: 'sun-sign', words: HUB_SUN }, { name: 'stack', kind: 'read', net: 'chosen-stack', words: HUB_WHO }] });
 cqPlug({ id: 'progress', asks: [{ name: 'points', kind: 'read', net: 'points', also: true, words: HUB_POINTS }, { name: 'achieved', kind: 'read', net: 'achievements-earned', also: true, words: HUB_DID }] });
-var HUB_QUEST = [/^(?:what is|which is|tell me|tell me about|show me|read me|how is|where am i (?:on|in|with)|what day (?:am i on|is it) (?:in|on|of|for))\s+(?:my|today's|the)\s+(?:side\s+)?quest(?:\s+(?:going|today|now|right now|again))*$/,
-/^(?:do i have|am i on)\s+a\s+quest(?:\s+(?:today|now|on|right now))*$/];
-var HUB_QUESTWHY = /^(?:why (?:this|that|my|do i have this|am i on this|did you (?:pick|give me|choose) (?:this|that))\s+quest|why is (?:this|that) my quest|what is my quest for)$/;
-var HUB_QUESTSHOW = /^(?:(?:open|show me|take me to|go to)\s+(?:my\s+)?(?:quests|quest page|quest screen)|(?:give me|offer me|start|show me|find me|choose|pick|i want)\s+a\s+(?:new\s+)?quest)$/;
-var HUB_QUESTACT = /^(pause|resume|restart|continue|unpause|stop|end|quit|cancel|drop)\s+(?:my|the|this)\s+quest(?:\s+(?:for now|now|today|again))?$/;
-var HUB_QUESTLV = /^(?:change|set|move|switch|put|turn|make|take)\s+(?:my|the)\s+(?:quest(?:'s)?\s+)?(level|quest)(?:\s+(?:up|down))?(?:\s+to)?(\s+level)?(?:\s+(1|2|3|one|two|three))?$/;
-var HUB_QUESTADD = /^(?:add|put)\s+(.{2,120}?)\s+(?:to|in|into)\s+(?:my|the|this)\s+quest$/;
-function hubQuestAct(w) { return function (t) { var m = HUB_QUESTACT.exec(t); return m && w.indexOf(m[1]) >= 0 ? { arg: '' } : null; }; }
-cqPlug({ id: 'quest', asks: [{ name: 'quest', kind: 'read', net: 'my-quest', words: HUB_QUEST }, { name: 'questwhy', kind: 'read', net: 'why-this-quest', words: [HUB_QUESTWHY] },
-{ name: 'questshow', kind: 'read', net: 'choose-a-quest', offer: 'Want to see your quest page?', words: [HUB_QUESTSHOW] },
-{ name: 'questpause', kind: 'job', net: 'pause-quest', offer: 'Want to pause your quest?', words: hubQuestAct(['pause']) },
-{ name: 'questresume', kind: 'job', net: 'resume-quest', offer: 'Want to start your quest again?', words: hubQuestAct(['resume', 'restart', 'continue', 'unpause']) },
-{ name: 'queststop', kind: 'job', words: hubQuestAct(['stop', 'end', 'quit', 'cancel', 'drop']) },
-{ name: 'questlevel', kind: 'job', words: function (t) {
-var m = HUB_QUESTLV.exec(t);
-if (!m || (m[1] === 'quest' && !m[2] && !m[3]))
-return null;
-return { arg: ({ one: '1', two: '2', three: '3' })[m[3]] || m[3] || '' };
-} },
-{ name: 'questadd', kind: 'job', words: function (t) { var m = HUB_QUESTADD.exec(t); return m && { arg: m[1] }; } }] });
 function hubIntent(text, ctx) {
 ctx = ctx || {};
 var t = hubNorm(text);
