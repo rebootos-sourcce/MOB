@@ -1,6 +1,16 @@
 # What's running
 
-## 25 December, 11:45 UTC. The newest note, and it wins over every one below
+## 25 December, 15:10 UTC. The newest note, and it wins over every one below
+
+- **Where it stands: 229 of 242 lines done, 94 percent. MVP 100, KPI 100.** Was 224 of 243, 92 percent, at 11:45. MVP means what a tester needs. KPI means counting how the app is used.
+- **17 of 19 cards at 80.** The two below are Lock on code and server (1 of 3) and CQ as a guide (3 of 5).
+- **Newly live:** a small drawn line on the CQ ring when a story thread is waiting. A mark for each finished quest, on the Achievements page. An empty Field page and an empty Body page say what fills them. CQ waits longer through your pause. Sound goes to sleep when nothing is playing.
+- **The full test run at 15:02 UTC: 198 of 214 green, 16 red.** It was 67 red at 10:00. The 16 are being fixed now.
+- **Put right:** "CQ starts its answer sooner" is built and switched off, because each second ask costs money. It moved to the beta list.
+- **Still open on the cards:** CQ's new character, the real run judged by people, the longer memory, a faster Body page, Insight on a phone, the last quest connections, blank words on the Avatar page, the server half of CQ's guide and a real talk to try it, the server list and the alpha terms, and the test reds.
+- **Your list has not changed.** It is in the 11:45 note, just below.
+
+## 25 December, 11:45 UTC. Older than the note above, which wins
 
 **The board now shows only the alpha, in plain names.** He typed: "I don't even know what like half these are." and "It's like half the shit's being invented by you." Twelve cards moved into one quiet line at the foot, Backlog. Press it to see each one and where it came from. Nothing was deleted from `boards/status.json`.
 
