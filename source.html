@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6502 d8c126c3 2026-12-25 13:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v6525 ec812898 2026-12-25 13:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13979,6 +13979,18 @@ html body.tab-energy #bmregs.bm-parts{margin-top:clamp(10px,calc(7.3vh - 53px),2
 html body.tab-energy #bmregs .bm-pv{row-gap:clamp(2px,calc(2.2vh - 17px),5px);grid-template-rows:auto repeat(var(--bm-mr,2),minmax(24px,1fr)) auto repeat(var(--bm-sr,10),minmax(24px,1fr))}
 html body.tab-energy #bmregs .bm-seg,html body.tab-energy #bmregs .bm-seg button{height:clamp(28px,calc(11.7vh - 73px),44px)}
 }
+/* UNDER 864 HIGH one list of ten rows and the parts no longer fit even at their floors (1536 by 730 scrolled 122, 1366 by
+   768 scrolled 84), so the overlays stand two across: the body's five on the left, the cover's five on the right, the
+   order inside each unchanged. A long name breaks onto a second line rather than being cut. */
+@media (min-width:1181px) and (max-height:863px){
+html body.tab-energy{--bm-ovh:clamp(27px,calc(4.4vh - 4px),32px)}
+html body.tab-energy #bmov.bm-rail{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:start}
+html body.tab-energy #bmov .fb-b.bm-ovrow{gap:5px}
+html body.tab-energy #bmov .bm-ovrow .fb-orb{width:18px}
+html body.tab-energy #bmov .bm-ovrow .fb-nm{white-space:normal;text-wrap:balance;font-size:calc(12px * var(--tk));line-height:calc(13px * var(--tk));padding:0 0 1px}
+}
+/* and on a narrower rail than 1366 gives, two names, two switches and two marks do not fit across: the marks stand down */
+@media (min-width:1181px) and (max-width:1365px) and (max-height:863px){html body.tab-energy #bmov .bm-ovrow .fb-orb{display:none}}
 /* =====  THE JOURNAL, round 3 (rules 261 to 266, 284). The Full view, body.tab-story.st-full.  ===== */
 #j3host{display:none}
 body.tab-story.st-full #j3host{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
@@ -14182,6 +14194,10 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{background:var(--tw-ink-fill
 body.tab-story.st-full #stjr.j3-page{justify-content:flex-start;align-items:stretch;padding:84px 96px 24px}
 .j3-q{margin:0 0 14px;font-size:15px;line-height:22px;color:var(--tw-dim,#8A827A)}
 body.tab-story.st-full #stjr.j3-page .st-ed,body.tab-story.st-full #stjr.j3-page .st-ed.dash,body.tab-story.st-full #stjr.j3-page .st-ed.dash.open{position:relative;flex:1 1 0;min-height:0;height:auto;background:none;border:0;box-shadow:none}
+/* three lines of the page always stay to write on: the panel over it and the talk under it give way first,
+   where a long talk squeezed the page to nothing at 1600 by 1000 */
+body.tab-story.st-full #stjr.j3-page .st-ed.open,body.tab-story.st-full #stjr.j3-page .st-ed.dash.open{min-height:93px;flex-shrink:0}
+body.tab-story.st-full #stjr.j3-page .st-pe{min-height:0}
 body.tab-story.st-full #stjr.j3-page .st-ta,body.tab-story.st-full #stjr.j3-page .st-hl,body.tab-story.st-full #stjr.j3-page .st-ed.dash .st-ta,body.tab-story.st-full #stjr.j3-page .st-ed.dash .st-hl{
  min-height:0;height:100%;padding:0;border:0;background:transparent;font:var(--w-text) 18px/31px 'Onest',var(--sans),sans-serif;letter-spacing:0;scrollbar-width:none}
 body.tab-story.st-full #stjr.j3-page .st-hl{color:var(--tw-ink,#1B1714)}
@@ -49530,8 +49546,14 @@ function everyScan(t,nm){
    var e=everyMatch(r.tk,0,T,j,T[j].c,j); if(e<=j)return;
    found.push({r:r, a:T[j].i, b:T[e-1].i, n:e-j, j:j, e:e});});});}
  found.sort(function(x,y){return y.n-x.n||y.r.tk.length-x.r.tk.length||x.a-y.a||(String(x.r.a)<String(y.r.a)?-1:1);});
- var out=[];
+ var out=[], toCQ=Object.create(null);
  found.forEach(function(f){
+  /* a whole sentence that asks CQ something, "Can you tell me what to do?",
+     "What if you get it wrong?", is about the talk and lands nowhere */
+  var c=T[f.j].c;
+  if(toCQ[c]===undefined){var a=ws.filter(function(x){return x.c===c;}).map(function(x){return x.w;}).join(' '), q=/\byou\b/.test(a)&&typeof srcAct==='function'?srcAct(a):null;
+   toCQ[c]=!!(q&&q.act==='ask'&&q.cue===a);}
+  if(toCQ[c])return;
   if(out.some(function(o){return f.a<=o.b&&o.a<=f.b;}))return;
   /* a thing one other person did to another is theirs, S2 */
   if(f.r.they&&!f.r.me){for(var q=f.e;q<f.e+2&&T[q]&&T[q].c===T[f.j].c;q++)
@@ -56321,10 +56343,15 @@ var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing',
  /* what they are doing in the conversation is not a feeling put on them: the
     answer to "what's our topic" is "You were talking about your boss" */
  'talking','saying','asking','discussing','describing','dealing','venting','wondering','working'];
+/* AND A WORD PUT IN THEIR MOUTH, 25 December. "You said \u201chumiliated\u201d." went out to
+   somebody who never said it: words in quotation marks as theirs have to be theirs,
+   in their order, anywhere in what they have told it. */
+var SRC_FRIEND_QUOTE=/[^.!?]*\byou(?:'ve| just)? (?:said|say|told me|called|mentioned|wrote|used|named)\b[^.!?\u201c"]{0,30}(?:[\u201c"]([^\u201d"]*[.!?])[\u201d"]|[\u201c"]([^\u201d"]*)[\u201d"][^.!?]*[.!?]*)\s*/gi;
 function srcFriendCut(line,text){
- var said=qcSaid(String(text||'')), out=[];
- (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).forEach(function(x){
-  var t=x.trim(); if(!t)return;
+ var said=qcSaid(String(text||'')), out=[], his=' '+normMap(String(text||'')).s.trim()+' ';
+ line=String(line==null?'':line).replace(SRC_FRIEND_QUOTE,function(m,q,r){
+  var w=normMap(q||r||'').s.trim(); return !w||his.indexOf(' '+w+' ')>=0?m:'';}).trim();
+ srcSents(line).forEach(function(t){
   var m=SRC_FRIEND_YOU.exec(t.replace(/\u2019/g,"'"));
   if(m&&SRC_FRIEND_PASS.indexOf(m[1].toLowerCase())<0&&!qcHas(said,qcNorm([m[1]])[0]))return;
   out.push(t);});
@@ -56975,11 +57002,11 @@ function srcModelBudget(month,left,at){
    this is the only line on the device that pauses it. true: a written reply
    is asked of the server's company (OpenAI today) with no question and no
    switch on any screen, the last few lines of the conversation ride with the
-   turn (the session scope), and the voice is sent a line as it stands, the
-   name and the earlier-entry sentence included (authVoiceText in ui/auth.js,
-   srcVoiceOwn in ui/storyui.js). false: the ruling holds again as #365 left
+   turn (the session scope), and the voice is sent the earlier-entry sentence
+   (srcVoiceOwn in ui/storyui.js). It is never sent the name: authVoiceText in
+   ui/auth.js takes that out whether the ruling is paused or not. false: the ruling holds again as #365 left
    it, srcModelConsent answers no for OpenAI whatever is stored, and the voice
-   strips the name and drops the earlier-entry sentence. What does not move
+   drops the earlier-entry sentence. What does not move
    either way: srcModelStrip still takes the name, email, long numbers and
    key shapes out of every turn before it leaves, a held line is never shown
    or spoken (srcVetLine), and crisis help, a bare yes and a question about
@@ -69500,6 +69527,27 @@ function questUnder(g,key){
  return {addr:k.filter(function(x){return /^pattern:[0-9]+$/.test(x);}).map(function(x){return +x.slice(8);}).sort(function(a,b){return a-b;}),
   stories:k.filter(function(x){return x.indexOf('story:')===0;}).map(function(x){return x.slice(6);})};}
 
+/* THE MARKS A FINISHED QUEST LEAVES, 25 December (A-P2). The handshake's
+   achievements for archetypes were on no page: a person could finish a main
+   quest and nothing anywhere said so under the archetype it was for.
+
+   READ OFF THE RUNS AND WRITTEN NOWHERE. A new receipt key would make a build
+   from before it refuse the whole record (achKind). A run's steps only grow
+   and completed is its last status, so the mark cannot be lost without one.
+
+   A main quest only: what a side quest gives is not decided. lived is their
+   own yes and a later not yet takes it back, never the mark. An archetype
+   they took off the quest ("that is not me") carries nothing from it. Only
+   what was earned is answered: no empty slot and no figure against twelve. */
+function questArchWon(p){
+ var by={};
+ questRuns(p).forEach(function(run){
+  var d=questRunDef(run), s=questState(run); if(!d||!questShows(d)||d.kind!=='main'||s.status!=='completed')return;
+  var q={run:run.id, title:d.title, at:s.endedAt, kept:questDays(p,run).length, lived:s.embodiment==='confirmed'};
+  questKeepOf(d.arch,s).forEach(function(a){(by[a]=by[a]||[]).push(q);});});
+ return CODE_ARCH.filter(function(r){return by[r[0]];}).map(function(r){
+  return {a:r[0], nm:r[1], lived:by[r[0]].some(function(q){return q.lived;}), quests:by[r[0]]};});}
+
 /* ---------------- the twelve, and one person ---------------- */
 /* THE PRIMARY TWO, off the answers and nothing else. The quiz's twelve
    strengths (archSeed.vals) when there are any, or else the person's own one
@@ -69563,7 +69611,7 @@ if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  questComplete:questComplete, questCancel:questCancel, questCorrect:questCorrect, questReportLived:questReportLived,
  confirmEmbodiment:confirmEmbodiment, questKeep:questKeep, questAppears:questAppears, questDue:questDue, questRead:questRead, questToday:questToday,
  questTake:questTake, questTurnDown:questTurnDown, questPress:questPress, questAgree:questAgree, questBrief:questBrief, questWhy:questWhy,
- primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy});}
+ primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy, questArchWon:questArchWon});}
 
 try{window.__at&&window.__at('engine/quest.js');}catch(e){}
 /* ============================================================
@@ -71971,7 +72019,8 @@ var CQG_NEVER=[
  ['says it will be fine',/\b(?:it's|it is|that's) probably (?:nothing|fine|okay)\b|\bnothing to (?:worry about|be (?:afraid|scared) of)\b|\b(?:it'll|it will|you'll|you will|things will) (?:all )?(?:be|work out) (?:fine|okay|all right|alright)?\b|\bdon't worry\b/],
  ['gives advice',/\b(?:you (?:could|might|should) (?:just |always )?(?:try|consider|think about)|(?:maybe |why not |just )try\b|have you (?:tried|thought about|considered)|how about (?:you |trying))/],
  ['reads them',/\b(?:that|it|this|which|all)(?:'s| does| really| probably| might| may| would| could)* says? (?:[a-z]+ ){0,3}about you\b|\breally about\b|\bwhat's (?:underneath|beneath) (?:that|it|this)\b|\bdeep down\b/],
- ['praises them',/\bproud of you\b|\bgood job\b|\byou did your best\b|\byou(?:'re| are) (?:so )?(?:strong|brave|amazing)\b/],
+ /* its own pride, never somebody else's: "He sounds proud of you" says who is proud */
+ ['praises them',/\b(?:i'm|i am|i feel|we're|we are|makes me) (?:[a-z]+ ){0,2}proud of you\b|(?:^|[.!?,] *)(?:(?:so|really|very|truly|just) )*proud of you\b|\bgood job\b|\byou did your best\b|\byou(?:'re| are) (?:so )?(?:strong|brave|amazing)\b/],
  ['thanks them for sharing',/\bthank(?:s| you) for (?:sharing|telling me|trusting)\b/]];
 /* a comparison: "like a mouse in a cathedral", "as small as a mouse". Never
    "would you like a", "what was it like", or one they made themselves. */
@@ -83005,8 +83054,10 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   /* 21 December: busy meant every frame (60 a second) even while the face
      only waits for a reply to be made, which is when the page is also doing
      the parse, the request and the decode. Held to about 20 until a voice is
-     heard or a hand is on it; nothing at rest changes. */
-  nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP)?(VX.m==='hear'||VX.m==='taken'?33:50):0):(RM?167:45);
+     heard or a hand is on it; nothing at rest changes. Hearing them runs at 30:
+     nothing else is being made while they talk. A turn just taken is the busiest
+     moment there is, so it keeps the 20. */
+  nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP)?(VX.m==='hear'?33:50):0):(RM?167:45);
  }
 
  /* LENT, THE FACE IS NOT MOVED. The intro borrows the one canvas for its own
@@ -112892,7 +112943,8 @@ function avFigOv(){
  try{var j=JSON.parse(localStorage.getItem(AVF_KEY)||'null');
   if(j&&typeof j==='object')AV_LAYERS.forEach(function(L){if(typeof j[L.k]==='boolean')o[L.k]=j[L.k];});}catch(e){}
  return AVF.ov=o;}
-function avFigSave(o){AVF.ov=o; try{localStorage.setItem(AVF_KEY,JSON.stringify(o));}catch(e){}}
+function avFigSave(o){AVF.ov=o; try{localStorage.setItem(AVF_KEY,JSON.stringify(o));}
+ catch(e){if(typeof status==='function')status('This browser did not save which layers are on. They reset when you reload.','fail');}}
 /* the layers a switch is on for AND the plan can see. A layer switched on
    and then locked by a lapsed plan draws nothing, and its switch reads off */
 /* AVATAR S1, 19 December, his words: "we're taking the Taurus and we're
@@ -122078,7 +122130,10 @@ function relFlushPicks(queue,share){
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
-function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof hubRestDone==='function')hubRestDone();}
+function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();
+ /* the yes and no under a question about this release go with it: closed, they answered nothing */
+ if(typeof hubCardPaint==='function')hubCardPaint();
+ if(typeof hubRestDone==='function')hubRestDone();}
 /* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
 document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!RUN.open||e.defaultPrevented)return;
@@ -140396,7 +140451,7 @@ function achRender(){
    +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true">'+mark+'</svg>'
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
- var h='<div class="ach">'+achTwoHtml();
+ var h='<div class="ach">'+achTwoHtml()+achWonHtml();
  BANDS.slice().reverse().forEach(function(b){
   var col=seatCol(b), L=(by[b]||[]).sort(sort);
   h+=grp('data-band="'+esc(b)+'"',b,cnSeatMark(BANDS.indexOf(b)),col,L.map(function(t){
@@ -140409,7 +140464,9 @@ function achRender(){
  host.querySelectorAll('.ach-ic').forEach(function(btn){
   btn.onclick=function(){achPress(btn.getAttribute('data-id'));};});
  host.querySelectorAll('[data-fit]').forEach(function(btn){
-  btn.onclick=function(){achFit(btn.getAttribute('data-fit')==='yes');};});}
+  btn.onclick=function(){achFit(btn.getAttribute('data-fit')==='yes');};});
+ host.querySelectorAll('[data-won]').forEach(function(btn){
+  btn.onclick=function(){achWonPress(btn.getAttribute('data-won'));};});}
 
 /* THE TWO, OFFERED BACK FOR A YES, 25 December (primaryTwo, engine/quest.js).
    The quiz's twelve answers single out up to two archetypes, every page called
@@ -140464,6 +140521,39 @@ function achFit(yes){
  achRender();
  var f=document.querySelector('#ach [data-fit="'+(yes?'yes':'no')+'"]'); if(f)f.focus();
  return true;}
+/* A FINISHED QUEST, BESIDE ITS ARCHETYPE (questArchWon, engine/quest.js).
+   A ring round the archetype's own mark, filled once the person has said it
+   showed up in their life. Drawn only when there is one: no empty slots. */
+function achDate(t){return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});}
+function achWonRows(){return (CURP&&typeof questArchWon==='function')?questArchWon(CURP):[];}
+function achWonCss(){
+ achTwoCss();
+ if(document.getElementById('achwoncss'))return;
+ var s=document.createElement('style'); s.id='achwoncss';
+ s.textContent='.ach-won .ach-tw1{cursor:pointer}'
+  +'.ach-wr{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border:1.5px solid var(--accent);border-radius:50%}'
+  +'.ach-tw1[data-lived="1"] .ach-wr{background:color-mix(in srgb,var(--accent) 24%,transparent)}';
+ document.head.appendChild(s);}
+function achWonIc(nm){var A=avArchByName(nm); return A?avArchIc(A):'';}
+function achWonHtml(){
+ var W=achWonRows(); if(!W.length)return '';
+ achWonCss();
+ return '<section class="ach-band ach-won" style="--c:var(--accent)">'
+  +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18 M6 4h12l-3 4 3 4H6"/></svg>'
+  +'<span class="ach-hn">Quests finished</span></div><div class="ach-tws" style="flex-wrap:wrap">'
+  +W.map(function(x){
+   var tip='Finished: '+x.quests.map(function(q){return q.title;}).join(', ')+'.'+(x.lived?' You said it showed up in your life.':'');
+   return '<button type="button" class="ach-tw1" data-won="'+x.a+'" data-lived="'+(x.lived?1:0)+'" aria-label="'+esc(x.nm+'. '+tip)+'" data-tip-k="'+esc(x.nm)+'" data-tip="'+esc(tip)+'">'
+    +'<span class="ach-wr">'+achWonIc(x.nm)+'</span><span data-say="name">'+esc(x.nm)+'</span></button>';}).join('')
+  +'</div></section>';}
+function achWonPress(a){
+ var x=achWonRows().filter(function(w){return w.a===a;})[0]; if(!x||typeof rdShell!=='function')return;
+ ACH.sel='won:'+a;
+ rdShell('<div class="cl-card ach-card"><div class="cl-hd"><span class="cl-hic" style="color:var(--accent)">'+achWonIc(x.nm)+'</span>'
+  +'<div><div class="sh-h plain">'+esc(x.nm)+'</div></div></div><div class="cl-sec">What earned it</div><ul class="cl-ul ach-why">'
+  +x.quests.map(function(q){return '<li><b>'+esc(q.title)+'</b>, '+esc(achDate(q.at))+', '+q.kept+' kept days'
+   +(q.lived?'. It showed up in your life.':'')+'</li>';}).join('')+'</ul></div>');
+ achRender();}
 /* leaving the page empties it, the rule Summary and Analytics keep: a
    hidden surface never holds a stale reading */
 function achClear(){var h=document.getElementById('ach'); if(h)h.innerHTML=''; ACH.sel=null; ACH.two=false;}
@@ -167096,5 +167186,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013607697"></div>
+<div id="eof" hidden data-len="013614806"></div>
 </body></html>

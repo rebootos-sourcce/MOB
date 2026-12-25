@@ -139,9 +139,12 @@ async function main(){
    await pg.evaluate(()=>{stkSayIdle();setTab(TAB.FIELD);render();});await idle();
   }
   const beforeExample=sent.length;
-  await pg.evaluate(()=>{loadP(PEOPLE.findIndex(p=>!p.you));setTab(TAB.FIELD);const r=computeSeen();S.pin=r.sabs[0]||null;if(S.pin)runDrill(S.pin);render();});
+  const pat=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(p=>!p.you));setTab(TAB.FIELD);const r=computeSeen();S.pin=r.sabs[0]||null;if(S.pin)runDrill(S.pin);render();return r.sabs[0]&&r.sabs[0].nm||'';});
   await pg.locator('#sumhello').click();await pg.waitForTimeout(500);
-  ok(await pg.evaluate(()=>showOnly()&&STK_SAY.phase==='idle')&&sent.length===beforeExample,'Worked example refuses before speech');
+  /* 21 December, owner ruling (tests/cqdoor.js): on a worked example the ring starts Talk. What is refused is the
+     example's own reading: nothing about a pattern of theirs is said. */
+  const ex=await pg.evaluate(()=>({show:showOnly(),phase:STK_SAY.phase}));
+  ok(ex.show&&ex.phase==='idle'&&!!pat&&sent.slice(beforeExample).every(x=>JSON.stringify(x).toLowerCase().indexOf(pat.toLowerCase())<0),'Worked example: no reading of the example is spoken, '+JSON.stringify([ex,pat,sent.slice(beforeExample)]).slice(0,300));
   ok(errors.length===0,'No browser page errors: '+JSON.stringify(errors.slice(0,3)));
   await ctx.close();
  }finally{await browser.close();}

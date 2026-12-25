@@ -13,16 +13,12 @@
         ATUNED_FILE=old.html   runs the same walk against a build without
                                the fix, where the ungrounded claim is shown
 
-   THE WALK. Talk on, consent given once, two typed turns down the same
-   journal. The first turn seeds a word ("furious") into the story. The
-   second turn, the current utterance, does not carry it, and that is the
-   only turn authTalk sends the model. The stand-in v1 server answers the
-   second turn with a claim that quotes the earlier word, "You said
-   “furious”." On the broad whole-story door that claim passes, because the
-   word is somewhere in the text; against the one turn the model saw it is
-   ungrounded. The control turn is the same claim where the current turn
-   does carry the word, which must still be accepted, so the gate is shown
-   to tighten exactly the gap and nothing else.
+   THE WALK. Talk on, consent given once, typed turns down the same journal.
+   The first turn seeds a word ("furious"). The stand-in v1 server answers the
+   second with that word quoted back, which is his and is shown (the friend
+   door, 21 December), and the third with "You said “humiliated”.", a word
+   he never said, which is held (srcFriendCut, engine/qcheck.js). The control
+   turn quotes a word the turn itself carries.
 
    No count is typed into this file. Read the result off the run.
    ============================================================ */
@@ -39,8 +35,9 @@ const VOICE = /\.workers\.dev\/v1\/voice\/synthesize$/;
 
 /* the v1 reply the stand-in server gives for a turn. A turn that mentions
    the sister gets the quoting claim; anything else gets a safe reflection. */
-const QUOTE_CLAIM = 'You said “furious”.';
+const QUOTE_CLAIM = 'You said “furious”.', FALSE_CLAIM = 'You said “humiliated”.';
 function replyFor(text) {
+  if (/train/i.test(text)) return FALSE_CLAIM;
   return /sister|cancel/i.test(text) ? QUOTE_CLAIM : 'That sounds hard.';
 }
 
@@ -123,6 +120,9 @@ const snap = p => p.evaluate(m => {
     {
       const cx = await context(browser); const p = await openPage(cx);
       ok(await consent(p), 'A: written-reply consent given once, with no question or switch on the page (ruling 262)');
+      /* the app's own "You said furious. Release it?" (24 December) can answer this turn before the model is asked,
+         and what is held here is the model's claim, so that offer is off */
+      await p.evaluate(() => { srcReleaseOffer = () => null; });
       await typed(p, 'I was furious last week.');            // seeds the word into the story
       const a0 = await snap(p);
       await typed(p, 'My sister cancelled the meeting today.'); // current turn; model quotes the earlier word
@@ -131,9 +131,15 @@ const snap = p => p.evaluate(m => {
       console.log('    A outcomes=' + JSON.stringify(a.outcomes) + ' shownQ=' + JSON.stringify(a.shownQ));
       ok(!a.userTurn.includes('furious') && a.stText.includes('furious'),
         'A: the model saw a turn without the word, but the story carries it (the exact gap)');
-      ok(!a.shownIsClaim, 'A: the ungrounded quoting claim is NOT shown as the reply');
-      ok((a.outcomes.unsupported_claim || 0) > (a0.outcomes.unsupported_claim || 0),
-        'A: the held turn is counted unsupported_claim, not accepted');
+      /* CHANGED: the friend door, 21 December, owner ruling. The word is his, said a turn earlier, so saying it back is
+         a friend remembering and is shown. What must never be shown is a word he did not say anywhere, quoted as his. */
+      ok(a.shownIsClaim, 'A: his own word from earlier in the entry may be said back to him');
+      await typed(p, 'Then I missed the train home.');       // the model quotes a word he never said
+      const c = await snap(p);
+      console.log('    A outcomes=' + JSON.stringify(c.outcomes) + ' shownQ=' + JSON.stringify(c.shownQ));
+      ok(c.shownQ && !/humiliated/i.test(c.shownQ), 'A: a quotation of a word he never said is NOT shown as the reply');
+      ok((c.outcomes.accepted || 0) === (a.outcomes.accepted || 0) && (c.outcomes.safety_hold || 0) > (a0.outcomes.safety_hold || 0),
+        'A: and that turn is counted held, not accepted');
       await p.close(); await cx.close();
     }
 

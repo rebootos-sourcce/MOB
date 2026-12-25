@@ -125,7 +125,9 @@ async function open(browser){
     const rows=SRC_CHAT.filter(x=>x.w==='src'), q=rows.length?rows[rows.length-1].q:'';
     out.push({t:t, q:q, live:(document.getElementById('srcsay')||{}).textContent||''});}
    const ctx=srcTalkCtx({passed:false,last:''});
-   return {out:out, rows:SRC_CHAT.filter(x=>x.w==='src').map(x=>({q:x.q, ok:srcVetLine(x.q,Object.assign({},ctx,{kind:x.key==='open|'+x.q?'talk':'talk'})).ok}))};});
+   return {out:out, /* each row is read against the line that came before it: the newest one, read as if it had already been said, only
+      ever repeats itself */
+    rows:SRC_CHAT.filter(x=>x.w==='src').map((x,i,all)=>({q:x.q, ok:srcVetLine(x.q,Object.assign({},ctx,{kind:'talk',prev:i?all[i-1].q:''})).ok}))};});
   r.out.forEach(x=>console.log('  me  '+x.t+'\n  src '+x.q));
   ok(r.rows.length>=4&&r.rows.every(x=>x.ok),'every Source AI row passes the door: '+JSON.stringify(r.rows.filter(x=>!x.ok)));
   ok(r.out.every(x=>x.live===x.q),'the screen reader line is the reply, every turn');

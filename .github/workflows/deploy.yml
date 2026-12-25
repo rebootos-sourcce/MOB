@@ -862,6 +862,7 @@ jobs:
           - { gate: claims, timeout: 20, command: node tests/claims.js }
           - { gate: discordfeedback, timeout: 20, command: node tests/discordfeedback.js }
           - { gate: revisit, timeout: 20, command: node tests/revisit.js }
+          - { gate: hosts, timeout: 20, command: node tests/hosts.js }
           # wellpin REMOVED 19 November, merge of feature/insight-rail-unnested:
           # the five tabs and the auto-pin it tested are gone on the unnested
           # rail; tests/wellpin.js is deleted, not edited.

@@ -225,6 +225,7 @@ BROWSER = {
     'discordfeedback': ('node tests/discordfeedback.js', 20),
 # A second visit is answered 304, 24 December (tests/revisit.js): headless, in the same matrix.
     'revisit':       ('node tests/revisit.js', 20),
+    'hosts':         ('node tests/hosts.js', 20),
 # 16 October: run by no job until tools/orphans.js named them, report only
 # until three green runs like every gate new to CI
     'honest':        ('node tests/honest.js', 20),

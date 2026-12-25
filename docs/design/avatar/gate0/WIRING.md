@@ -65,6 +65,7 @@
 | The twelve asked inside the app | `questpage` 7. On the Avatar page, under Quest, for a person with no answers yet: `archSeedApply`, the quiz's own writer. `quest` SHIPPED holds the app's statements to the quiz's own |
 | Release receipts travelling with an export | `questwire` W12. `pExport`, `pImport`, `rcptTake`. A copy holds them under its own id, and a bad one is refused by name |
 | Real quests and a real starter kit for each of the twelve | `quest` SHIPPED, `questpage` 7 |
+| A finished main quest to an archetype mark | `questpage` 6b, `quest` A-P2. `questArchWon` reads the runs, so no new receipt kind. The Achievements page draws it |
 | Two devices joining one quest | `questwire` W10. `ladderKeep` uses the same join |
 
 ## Not connected
@@ -73,7 +74,6 @@
 |---|---|
 | Summary's content inside the Avatar page | Not built. See `09-summary-migration.md`. Files: `atuned_src/ui/summary.js` into `atuned_src/ui/avatarui.js` |
 | What a side quest gives | Not decided. No field for it, and a row that carries one is refused |
-| An archetype mark in achievements | No receipt kind for it. A build older than it would refuse the record, so the reader ships first |
 | The avatar's art changing with a quest | Not designed |
 
 ## For the next builder

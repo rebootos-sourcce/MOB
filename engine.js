@@ -34605,8 +34605,14 @@ function everyScan(t,nm){
    var e=everyMatch(r.tk,0,T,j,T[j].c,j); if(e<=j)return;
    found.push({r:r, a:T[j].i, b:T[e-1].i, n:e-j, j:j, e:e});});});}
  found.sort(function(x,y){return y.n-x.n||y.r.tk.length-x.r.tk.length||x.a-y.a||(String(x.r.a)<String(y.r.a)?-1:1);});
- var out=[];
+ var out=[], toCQ=Object.create(null);
  found.forEach(function(f){
+  /* a whole sentence that asks CQ something, "Can you tell me what to do?",
+     "What if you get it wrong?", is about the talk and lands nowhere */
+  var c=T[f.j].c;
+  if(toCQ[c]===undefined){var a=ws.filter(function(x){return x.c===c;}).map(function(x){return x.w;}).join(' '), q=/\byou\b/.test(a)&&typeof srcAct==='function'?srcAct(a):null;
+   toCQ[c]=!!(q&&q.act==='ask'&&q.cue===a);}
+  if(toCQ[c])return;
   if(out.some(function(o){return f.a<=o.b&&o.a<=f.b;}))return;
   /* a thing one other person did to another is theirs, S2 */
   if(f.r.they&&!f.r.me){for(var q=f.e;q<f.e+2&&T[q]&&T[q].c===T[f.j].c;q++)
@@ -41505,10 +41511,15 @@ var SRC_FRIEND_PASS=['at','in','on','with','here','there','not','going','doing',
  /* what they are doing in the conversation is not a feeling put on them: the
     answer to "what's our topic" is "You were talking about your boss" */
  'talking','saying','asking','discussing','describing','dealing','venting','wondering','working'];
+/* AND A WORD PUT IN THEIR MOUTH, 25 December. "You said \u201chumiliated\u201d." went out to
+   somebody who never said it: words in quotation marks as theirs have to be theirs,
+   in their order, anywhere in what they have told it. */
+var SRC_FRIEND_QUOTE=/[^.!?]*\byou(?:'ve| just)? (?:said|say|told me|called|mentioned|wrote|used|named)\b[^.!?\u201c"]{0,30}(?:[\u201c"]([^\u201d"]*[.!?])[\u201d"]|[\u201c"]([^\u201d"]*)[\u201d"][^.!?]*[.!?]*)\s*/gi;
 function srcFriendCut(line,text){
- var said=qcSaid(String(text||'')), out=[];
- (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).forEach(function(x){
-  var t=x.trim(); if(!t)return;
+ var said=qcSaid(String(text||'')), out=[], his=' '+normMap(String(text||'')).s.trim()+' ';
+ line=String(line==null?'':line).replace(SRC_FRIEND_QUOTE,function(m,q,r){
+  var w=normMap(q||r||'').s.trim(); return !w||his.indexOf(' '+w+' ')>=0?m:'';}).trim();
+ srcSents(line).forEach(function(t){
   var m=SRC_FRIEND_YOU.exec(t.replace(/\u2019/g,"'"));
   if(m&&SRC_FRIEND_PASS.indexOf(m[1].toLowerCase())<0&&!qcHas(said,qcNorm([m[1]])[0]))return;
   out.push(t);});
@@ -42157,11 +42168,11 @@ function srcModelBudget(month,left,at){
    this is the only line on the device that pauses it. true: a written reply
    is asked of the server's company (OpenAI today) with no question and no
    switch on any screen, the last few lines of the conversation ride with the
-   turn (the session scope), and the voice is sent a line as it stands, the
-   name and the earlier-entry sentence included (authVoiceText in ui/auth.js,
-   srcVoiceOwn in ui/storyui.js). false: the ruling holds again as #365 left
+   turn (the session scope), and the voice is sent the earlier-entry sentence
+   (srcVoiceOwn in ui/storyui.js). It is never sent the name: authVoiceText in
+   ui/auth.js takes that out whether the ruling is paused or not. false: the ruling holds again as #365 left
    it, srcModelConsent answers no for OpenAI whatever is stored, and the voice
-   strips the name and drops the earlier-entry sentence. What does not move
+   drops the earlier-entry sentence. What does not move
    either way: srcModelStrip still takes the name, email, long numbers and
    key shapes out of every turn before it leaves, a held line is never shown
    or spoken (srcVetLine), and crisis help, a bare yes and a question about
@@ -54871,6 +54882,27 @@ function questUnder(g,key){
  return {addr:k.filter(function(x){return /^pattern:[0-9]+$/.test(x);}).map(function(x){return +x.slice(8);}).sort(function(a,b){return a-b;}),
   stories:k.filter(function(x){return x.indexOf('story:')===0;}).map(function(x){return x.slice(6);})};}
 
+/* THE MARKS A FINISHED QUEST LEAVES, 25 December (A-P2). The handshake's
+   achievements for archetypes were on no page: a person could finish a main
+   quest and nothing anywhere said so under the archetype it was for.
+
+   READ OFF THE RUNS AND WRITTEN NOWHERE. A new receipt key would make a build
+   from before it refuse the whole record (achKind). A run's steps only grow
+   and completed is its last status, so the mark cannot be lost without one.
+
+   A main quest only: what a side quest gives is not decided. lived is their
+   own yes and a later not yet takes it back, never the mark. An archetype
+   they took off the quest ("that is not me") carries nothing from it. Only
+   what was earned is answered: no empty slot and no figure against twelve. */
+function questArchWon(p){
+ var by={};
+ questRuns(p).forEach(function(run){
+  var d=questRunDef(run), s=questState(run); if(!d||!questShows(d)||d.kind!=='main'||s.status!=='completed')return;
+  var q={run:run.id, title:d.title, at:s.endedAt, kept:questDays(p,run).length, lived:s.embodiment==='confirmed'};
+  questKeepOf(d.arch,s).forEach(function(a){(by[a]=by[a]||[]).push(q);});});
+ return CODE_ARCH.filter(function(r){return by[r[0]];}).map(function(r){
+  return {a:r[0], nm:r[1], lived:by[r[0]].some(function(q){return q.lived;}), quests:by[r[0]]};});}
+
 /* ---------------- the twelve, and one person ---------------- */
 /* THE PRIMARY TWO, off the answers and nothing else. The quiz's twelve
    strengths (archSeed.vals) when there are any, or else the person's own one
@@ -54934,7 +54966,7 @@ if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  questComplete:questComplete, questCancel:questCancel, questCorrect:questCorrect, questReportLived:questReportLived,
  confirmEmbodiment:confirmEmbodiment, questKeep:questKeep, questAppears:questAppears, questDue:questDue, questRead:questRead, questToday:questToday,
  questTake:questTake, questTurnDown:questTurnDown, questPress:questPress, questAgree:questAgree, questBrief:questBrief, questWhy:questWhy,
- primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy});}
+ primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy, questArchWon:questArchWon});}
 /* ============================================================
    THEN AND NOW, and the two offered back. 25 December (the first session,
    lanes 3 and 4). The owner: "What is Atuned? Your avatar."
@@ -57316,7 +57348,8 @@ var CQG_NEVER=[
  ['says it will be fine',/\b(?:it's|it is|that's) probably (?:nothing|fine|okay)\b|\bnothing to (?:worry about|be (?:afraid|scared) of)\b|\b(?:it'll|it will|you'll|you will|things will) (?:all )?(?:be|work out) (?:fine|okay|all right|alright)?\b|\bdon't worry\b/],
  ['gives advice',/\b(?:you (?:could|might|should) (?:just |always )?(?:try|consider|think about)|(?:maybe |why not |just )try\b|have you (?:tried|thought about|considered)|how about (?:you |trying))/],
  ['reads them',/\b(?:that|it|this|which|all)(?:'s| does| really| probably| might| may| would| could)* says? (?:[a-z]+ ){0,3}about you\b|\breally about\b|\bwhat's (?:underneath|beneath) (?:that|it|this)\b|\bdeep down\b/],
- ['praises them',/\bproud of you\b|\bgood job\b|\byou did your best\b|\byou(?:'re| are) (?:so )?(?:strong|brave|amazing)\b/],
+ /* its own pride, never somebody else's: "He sounds proud of you" says who is proud */
+ ['praises them',/\b(?:i'm|i am|i feel|we're|we are|makes me) (?:[a-z]+ ){0,2}proud of you\b|(?:^|[.!?,] *)(?:(?:so|really|very|truly|just) )*proud of you\b|\bgood job\b|\byou did your best\b|\byou(?:'re| are) (?:so )?(?:strong|brave|amazing)\b/],
  ['thanks them for sharing',/\bthank(?:s| you) for (?:sharing|telling me|trusting)\b/]];
 /* a comparison: "like a mouse in a cathedral", "as small as a mouse". Never
    "would you like a", "what was it like", or one they made themselves. */

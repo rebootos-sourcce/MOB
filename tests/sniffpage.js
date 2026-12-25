@@ -378,9 +378,11 @@ require('./net.js').guardBrowser(browser);
        the dial and no text under it, so #stsrc is display:none in the full view
        (body.tab-story.st-full #stjr .st-pe#stsrc). The note is still written and carried, in the merged box, and
        still the engine's sentence; it is no longer drawn there. This held it drawn (width and height over zero)
-       until the room had no text in it. */
-    ok(s.text !== null && s.role === 'note' && s.asideText !== null && s.asideW === 0 && s.asideH === 0,
-      '@' + w + ': the note is on the Story page, carried in the merged box under Uni, which the Journal room does not draw: ' + JSON.stringify({ asideW: s.asideW, asideH: s.asideH, role: s.role }));
+       until the room had no text in it.
+       DRAWN AGAIN, 22 December (d806a6b82): hiding the box also hid CQ's reply and the safety line, so it is back
+       while they write, and the note in it is on the screen. */
+    ok(s.text !== null && s.role === 'note' && s.asideText !== null && s.asideH > 0 && s.asideText === s.engine,
+      '@' + w + ': the note is on the Story page, drawn in the merged box while they write: ' + JSON.stringify({ asideW: s.asideW, asideH: s.asideH, role: s.role }));
     ok(s.text === s.engine && s.engine.length > 0, '@' + w + ': it is the engine\'s own sentence, one copy for every surface');
     ok(s.asideText === s.engine, '@' + w + ': the merged box under Uni carries the exact same sentence, not a second copy of its own');
     ok(/“not angry” is not counted, because you said no to it\./.test(s.text),

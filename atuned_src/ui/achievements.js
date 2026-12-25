@@ -169,7 +169,7 @@ function achRender(){
    +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true">'+mark+'</svg>'
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
- var h='<div class="ach">'+achTwoHtml();
+ var h='<div class="ach">'+achTwoHtml()+achWonHtml();
  BANDS.slice().reverse().forEach(function(b){
   var col=seatCol(b), L=(by[b]||[]).sort(sort);
   h+=grp('data-band="'+esc(b)+'"',b,cnSeatMark(BANDS.indexOf(b)),col,L.map(function(t){
@@ -182,7 +182,9 @@ function achRender(){
  host.querySelectorAll('.ach-ic').forEach(function(btn){
   btn.onclick=function(){achPress(btn.getAttribute('data-id'));};});
  host.querySelectorAll('[data-fit]').forEach(function(btn){
-  btn.onclick=function(){achFit(btn.getAttribute('data-fit')==='yes');};});}
+  btn.onclick=function(){achFit(btn.getAttribute('data-fit')==='yes');};});
+ host.querySelectorAll('[data-won]').forEach(function(btn){
+  btn.onclick=function(){achWonPress(btn.getAttribute('data-won'));};});}
 
 /* THE TWO, OFFERED BACK FOR A YES, 25 December (primaryTwo, engine/quest.js).
    The quiz's twelve answers single out up to two archetypes, every page called
@@ -237,6 +239,39 @@ function achFit(yes){
  achRender();
  var f=document.querySelector('#ach [data-fit="'+(yes?'yes':'no')+'"]'); if(f)f.focus();
  return true;}
+/* A FINISHED QUEST, BESIDE ITS ARCHETYPE (questArchWon, engine/quest.js).
+   A ring round the archetype's own mark, filled once the person has said it
+   showed up in their life. Drawn only when there is one: no empty slots. */
+function achDate(t){return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});}
+function achWonRows(){return (CURP&&typeof questArchWon==='function')?questArchWon(CURP):[];}
+function achWonCss(){
+ achTwoCss();
+ if(document.getElementById('achwoncss'))return;
+ var s=document.createElement('style'); s.id='achwoncss';
+ s.textContent='.ach-won .ach-tw1{cursor:pointer}'
+  +'.ach-wr{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border:1.5px solid var(--accent);border-radius:50%}'
+  +'.ach-tw1[data-lived="1"] .ach-wr{background:color-mix(in srgb,var(--accent) 24%,transparent)}';
+ document.head.appendChild(s);}
+function achWonIc(nm){var A=avArchByName(nm); return A?avArchIc(A):'';}
+function achWonHtml(){
+ var W=achWonRows(); if(!W.length)return '';
+ achWonCss();
+ return '<section class="ach-band ach-won" style="--c:var(--accent)">'
+  +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18 M6 4h12l-3 4 3 4H6"/></svg>'
+  +'<span class="ach-hn">Quests finished</span></div><div class="ach-tws" style="flex-wrap:wrap">'
+  +W.map(function(x){
+   var tip='Finished: '+x.quests.map(function(q){return q.title;}).join(', ')+'.'+(x.lived?' You said it showed up in your life.':'');
+   return '<button type="button" class="ach-tw1" data-won="'+x.a+'" data-lived="'+(x.lived?1:0)+'" aria-label="'+esc(x.nm+'. '+tip)+'" data-tip-k="'+esc(x.nm)+'" data-tip="'+esc(tip)+'">'
+    +'<span class="ach-wr">'+achWonIc(x.nm)+'</span><span data-say="name">'+esc(x.nm)+'</span></button>';}).join('')
+  +'</div></section>';}
+function achWonPress(a){
+ var x=achWonRows().filter(function(w){return w.a===a;})[0]; if(!x||typeof rdShell!=='function')return;
+ ACH.sel='won:'+a;
+ rdShell('<div class="cl-card ach-card"><div class="cl-hd"><span class="cl-hic" style="color:var(--accent)">'+achWonIc(x.nm)+'</span>'
+  +'<div><div class="sh-h plain">'+esc(x.nm)+'</div></div></div><div class="cl-sec">What earned it</div><ul class="cl-ul ach-why">'
+  +x.quests.map(function(q){return '<li><b>'+esc(q.title)+'</b>, '+esc(achDate(q.at))+', '+q.kept+' kept days'
+   +(q.lived?'. It showed up in your life.':'')+'</li>';}).join('')+'</ul></div>');
+ achRender();}
 /* leaving the page empties it, the rule Summary and Analytics keep: a
    hidden surface never holds a stale reading */
 function achClear(){var h=document.getElementById('ach'); if(h)h.innerHTML=''; ACH.sel=null; ACH.two=false;}

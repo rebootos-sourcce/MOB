@@ -208,7 +208,9 @@ async function railMenuGate(browser,FILE,ok,booted){
     cq:R.CQ, dq:R.DQ, lawSQ:R.lawSQ,
     leanIc:(document.querySelector('#polbar .rb2-p.l svg path')||{getAttribute:()=>''}).getAttribute('d'),
     malIc:(document.querySelector('#polbar .rb2-p.r svg path')||{getAttribute:()=>''}).getAttribute('d'),
-    halo:typeof GL_HALO==='string'?GL_HALO:'', fork:typeof GL_FORK==='string'?GL_FORK:'',
+    /* the rail's own drawn set, by name (RB_IC), since the glyphs were redrawn from the approved art */
+    haloIs:!!document.querySelector('#polbar .rb2-p.l svg path')&&RB_IC.halo.indexOf(document.querySelector('#polbar .rb2-p.l svg path').getAttribute('d'))>=0,
+    forkIs:!!document.querySelector('#polbar .rb2-p.r svg path')&&RB_IC.negative.indexOf(document.querySelector('#polbar .rb2-p.r svg path').getAttribute('d'))>=0,
     marks:__rmBareMarks(d), words:__rmBareWords(d,'rail'),
     dockR:d.getBoundingClientRect().right, panelR:document.getElementById('lpanel').getBoundingClientRect().right,
     panelScroll:document.getElementById('lpanel').scrollWidth-document.getElementById('lpanel').clientWidth,
@@ -279,7 +281,7 @@ async function railMenuGate(browser,FILE,ok,booted){
       what replaced it. */
    ok(JSON.stringify(st.pairNames.slice(1))==='[["Positive","Negative"],["Masculine","Feminine"]]',
     'RM4: '+tag+'orientation and balance are the same pair, '+JSON.stringify(st.pairNames.slice(1)));
-   ok(!!st.halo&&st.leanIc===st.halo&&!!st.fork&&st.malIc===st.fork,'RM5: '+tag+'positive carries the halo and negative the pitchfork, '+JSON.stringify({l:st.leanIc,r:st.malIc}));
+   ok(st.haloIs&&st.forkIs&&st.leanIc!==st.malIc,'RM5: '+tag+'positive carries the halo and negative the pitchfork, '+JSON.stringify([st.haloIs,st.forkIs]));
    const col={}; st.orbs.forEach(x=>col[x.nm]=x.c);
    ok(['Vitality','Awareness','Will'].every(k=>col[k]===st.want[k]),'RM6: '+tag+'vitality yellow, awareness indigo, will blue, '+JSON.stringify({got:col,want:st.want}));
    /* THE SIX GATES' OWN COLOUR, 2 December: the wheel's own fan colours its
@@ -414,7 +416,7 @@ async function railMenuGate(browser,FILE,ok,booted){
   mean.forEach(m=>ok(m.door&&m.named,'RM9: '+tag+m.word+' has a door whose spoken name carries the word and its meaning, '+JSON.stringify(m)));
   if(!phone){
    /* the real Tab key, from the first door in the block */
-   const first=await pg.evaluate(()=>{const d=document.getElementById('fdock'), f=d.querySelector('button,[tabindex="0"]');
+   const first=await pg.evaluate(()=>{const d=document.getElementById('fdock'), f=[...d.querySelectorAll('button,[tabindex="0"]')].find(__rmVis); /* the first one drawn: the wide window's rows sit ahead of the dials and are hidden here */
     if(!f)return false; f.focus(); return document.activeElement===f;});
    const order=[];
    if(first)for(let i=0;i<16;i++){
