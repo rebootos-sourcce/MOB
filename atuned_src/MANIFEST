@@ -131,6 +131,7 @@ engine/firstturn.js
 engine/join.js
 engine/quest.js
 engine/firstthen.js
+engine/relfelt.js
 engine/relex.js
 engine/cqplug.js
 engine/srclucid.js
@@ -146,6 +147,7 @@ engine/data/cqconduct.js
 engine/cqconduct.js
 engine/mirror.js
 engine/storyname.js
+engine/opened.js
 engine/catch.js
 engine/firsttests.js
 engine/data/funnelquiz.js
@@ -239,6 +241,7 @@ ui/praclive.js
 ui/guide.js
 ui/personas.js
 ui/twotabs.js
+ui/reread.js
 ui/rootsum.js
 ui/loopread.js
 ui/railtiles.js
@@ -257,6 +260,8 @@ ui/avthen.js
 ui/valuefelt.js
 ui/insightui.js
 ui/inforail.js
+ui/revealmotion.js
+ui/revealcards.js
 ui/stksay.js
 ui/sumstack.js
 ui/sumtalk.js

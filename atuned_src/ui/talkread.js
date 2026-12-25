@@ -53,6 +53,7 @@ function talkrSync(){
   if(j<0&&r.w==='src'){
    /* the last CQ row under the same turn, no longer in the chat: replaced */
    for(var q=R.length-1;q>at;q--)if(R[q].row&&R[q].row.w==='src'&&R[q].chat===live&&live.indexOf(R[q].row)<0){R[q].row=r; j=q; break;}}
+  if(j<0&&/^open\|/.test(r.key||'')&&R.some(function(x){return x.w==='me';}))return;
   if(j<0){talkrPush({w:r.w,row:r,chat:live}); j=R.length-1;}
   at=j;});
  TALKR.rows=R.filter(function(x){return !x.row||x.chat!==live||live.indexOf(x.row)>=0;});}
@@ -69,6 +70,8 @@ function talkrSaid(line){
  talkrSync(); var R=TALKR.rows;
  for(var k=R.length-1;k>=0&&!(R[k].w==='me'&&R[k].row);k--)if(R[k].w==='src'&&talkrText(R[k])===line)return;
  talkrPush({w:'src',t:line,ok:true}); talkrPaint();}
+/* they have said or typed something here already, so nothing greets them again */
+function talkrMe(){return !!CURP&&TALKR.pid===CURP.id&&TALKR.rows.some(function(x){return x.w==='me'&&(!x.row||x.row.sent);});}
 function talkrText(x){
  if(x.w==='me')return String(x.row?x.row.t:x.t||'').trim();
  if(!x.row)return x.ok?x.t:'';
@@ -116,4 +119,4 @@ talkrCss();
 /* pressed and not spoken, so the answer is one to read. Capture, because the
    press's own handler says its line before a bubbling listener would run. */
 if(typeof document!=='undefined')addEventListener('click',function(e){
- if(!ST_WANT_LISTEN&&e.target&&e.target.closest&&e.target.closest('#stcd-avatar,#stqrlaunch,#stcd-ritual,#hubyes,#hubno'))TALKR.hand=true;},true);
+ if(!ST_WANT_LISTEN&&e.target&&e.target.closest&&e.target.closest('#stcd-avatar,#stqrlaunch,#stcd-ritual,#hubyes,#hubno,.hubsz'))TALKR.hand=true;},true);

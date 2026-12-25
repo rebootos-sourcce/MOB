@@ -43,6 +43,8 @@ async function open(browser,o){
   const s=AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start=function(...a){ if(this.buffer&&this.buffer.duration>10){ window.__starts++;
     window.__src={at:performance.now(),off:a[1]||0,ct:this.context.currentTime,ctx:this.context}; } return s.apply(this,a); };
+  window.__wires=new Map(); const cn=AudioNode.prototype.connect;
+  AudioNode.prototype.connect=function(to){ window.__wires.set(this,to); if(this.buffer&&this.buffer.duration>10)window.__score=this; return cn.apply(this,arguments); };
   const lr=AudioParam.prototype.linearRampToValueAtTime;
   AudioParam.prototype.linearRampToValueAtTime=function(v,t){ window.__ramps.push([v,t]); return lr.call(this,v,t); };
   document.addEventListener('pointerdown',()=>{window.__appPress++;},true);
@@ -80,6 +82,12 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    const off=await p.evaluate(()=>window.__src.off), from=await first(p), up=await rise(p);
    ok(from>6&&off>=from&&off<from+.4,'a press before it starts plays the first visit cut, score from '+off.toFixed(3)+' against '+from);
    ok(up!==null&&Math.abs(up-.4)<.05,'and the score comes up over 0.4s: '+up);
+   /* the film's road to the speakers, walked node by node from its own source */
+   const road=await p.evaluate(()=>{let n=window.__score,lv=1,stage=false,hops=0;const fade=n&&window.__wires.get(n);
+     while(n&&hops++<9){if(n===SND_DUCK.node)stage=true;else if(n instanceof GainNode&&n!==fade)lv*=n.gain.value;n=window.__wires.get(n);}
+     return {stage,lv:Math.round(lv*1000)/1000,hops};});
+   ok(road.stage,'the score goes through the one stage every sound goes through: '+JSON.stringify(road));
+   ok(road.lv>.2&&road.lv<=.4,'and at a level under half of what it was mastered at, so it is not a jolt: '+road.lv);
    ok(await p.evaluate(()=>{const s=document.getElementById('intro-skip');const r=s.getBoundingClientRect();return r.width>=44&&r.height>=44&&getComputedStyle(s).display!=='none';}),
      'Skip is drawn, at the touch size');
    await p.keyboard.press('Tab');

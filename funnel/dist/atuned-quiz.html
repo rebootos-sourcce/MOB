@@ -1910,7 +1910,7 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
 .int-body b{color:var(--ink);font-variant-numeric:tabular-nums}
 .int-tap-hint{font-size:11px;letter-spacing:.08em;color:var(--dim);margin-top:4px}
 @media (max-width:620px){ .int-headline{font-size:22px} }
-@media (max-width:620px){ #intro{padding:28px 20px 44px} #intro>.intro-top{margin-bottom:46px} }
+@media (max-width:620px){ #intro{padding:88px 20px 44px} #intro>.intro-top{margin-bottom:46px} }
 
 
 /* ===== stage controller -- one wired file, not three pages =====
@@ -1977,13 +1977,13 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
   </div>
  <div class="intro-head">Before you start</div>
  <div class="intro-copy">
-  <p>59 short statements. For each one, say how true it is of you right now, 0 to 10 -- not forever true, not somebody else's version, just what lands when you read it.</p>
-  <p>There's no pass or fail here, and nothing you answer is shown or shared while you're taking it -- the reading at the end is built from your own numbers, nothing added. A few short screens break up the run; none of them ask you anything.</p>
+  <p>59 short statements. For each one, say how true it is of you right now, 0 to 10. Go with what lands when you read it.</p>
+  <p>There's no pass or fail here, and nothing you answer is shown or shared while you're taking it. The reading at the end is built from your own answers. A few short screens break up the run, and none of them ask you anything.</p>
  </div>
  <div class="intro-facts">
   <div><b>Takes</b><span>Around 10-15 minutes, unrushed.</span></div>
   <div><b>Scale</b><span>0 (never) to 10 (always), on every statement.</span></div>
-  <div><b>Advance</b><span>Answer and it moves on by itself -- turn that off any time and use the arrows instead.</span></div>
+  <div><b>Advance</b><span>Answer and it moves on by itself. Turn that off any time and use the arrows.</span></div>
  </div>
  <div id="resumePrompt" style="display:none" class="intro-facts">
   <div><b>Picked up</b><span>You have an unfinished reading from before. Continue where you left off, or start over.</span></div>
@@ -10499,7 +10499,7 @@ if (t >= 0)
 return (t + 2) * 10 + (w[1] ? CQ_ONES.indexOf(w[1]) : 0);
 return CQ_ONES.indexOf(s);
 }
-var CQ_COUNT = new RegExp('^(?:(?:make it|do|go with|i will take|i\'ll take|i want|how about|maybe)\\s+)?(' + CQ_NUMRX + ')(?:\\s+(?:lines?|patterns?|of them|of those))?(?:\\s+(?:please|now|then))?$');
+var CQ_COUNT = new RegExp('^(?:(?:make it|do|go with|i will take|i\'ll take|i want|how about|maybe)\\s+)?(' + CQ_NUMRX + ')(?:\\s+(?:lines?|patterns?|minutes?|mins?|of them|of those))?(?:\\s+(?:please|now|then))?$');
 function cqCount(t) { var m = CQ_COUNT.exec(String(t || '')); return m ? cqValue(m[1]) : null; }
 var CQ_TAIL = new RegExp('^(.*?)(?:^|\\s+)(?:(?:with|for|at|of)\\s+)?(' + CQ_NUMRX + ')(\\s+(?:lines?|patterns?))?(?:\\s+(?:please|now|today))?$');
 function cqSplitCount(rest) {
@@ -10551,11 +10551,6 @@ var HUB_RITUAL = [
 /^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
 /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
 /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/
-];
-var HUB_RITDONE = [
-/^(?:i|i've|i have)\s+(?:just\s+|already\s+)?(?:did|done|finished|completed)\s+(?:all\s+)?(?:of\s+)?(?:my|the|today's)\s+(?:rituals?|practices?)(?:\s+(?:for\s+)?(?:now|just now|already|today|tonight|this morning|this evening))?$/,
-/^(?:mark|log|tick off|check off)\s+(?:my|the|today's)\s+(?:rituals?|practices?)(?:\s+(?:as\s+)?(?:done|complete|completed|finished))?(?:\s+(?:for\s+)?(?:now|today|yesterday))?$/,
-/^(?:(?:my|the|today's)\s+)?(?:ritual|practice)(?:\s+is)?\s+(?:done|complete|completed|finished)(?:\s+(?:for\s+)?(?:now|today|yesterday))?$/
 ];
 var HUB_REL = [
 /^(?:what are|what is|which are|show me|tell me|tell me about|read me|read out|list|name|give me|say)\s+(?:my |the )?(?:last |latest |recent |most recent |past |previous )?(?:one |two |few |couple of )?releases?(?:\s+(?:so far|lately|recently|this week|today|again|please))?$/,
@@ -10626,7 +10621,7 @@ var HUB_SECOND = /\b(?:(?:and|then)\s+)?(?:tell me|show me|where is|how is|what 
 var HUB_OF = '(?:what is|what are|whats|tell me|show me|read me|give me|say|how is|how high is|how are) my ';
 var HUB_NOW = '(?: (?:right now|now|today|at|doing|so far|please|again))*$';
 var HUB_FIG = function (w) { return new RegExp('^(?:' + HUB_OF + '|my )(?:' + w + ')' + HUB_NOW); };
-var HUB_CQ = [HUB_FIG('(?:current )?(?:c ?q|coherence)(?: score| number)?')];
+var HUB_CQ = [HUB_FIG('(?:current )?(?:(?:c ?q|coherence)(?: score| number)?|score)')];
 var HUB_DQ = [HUB_FIG('(?:current )?(?:d ?q|shadow weight)(?: score| number)?')];
 var HUB_LAWS = [HUB_FIG('(?:two |three |few )?(?:lowest|weakest) laws?'),
 /^(?:which|what)(?: of my)? laws are (?:my )?(?:the )?(?:lowest|weakest)$/];
@@ -10686,7 +10681,10 @@ if (ac.n !== null)
 ao.n = ac.n;
 return ao;
 }
-function hubAskQr(t) {
+var HUB_RELIT = /^(?:yes )?(?:release (?:it|this|that)|let (?:it|this|that) go)(?: (?:now|please|then))?$/;
+function hubAskQr(t, raw, ctx) {
+if (HUB_RELIT.test(t))
+return (ctx && ctx.running) || HUBD_WISH.test(String(raw || '').toLowerCase()) ? null : { arg: '' };
 var m = HUB_QR1.exec(t) || HUB_QR2.exec(t);
 if (!m)
 return null;
@@ -10740,8 +10738,7 @@ cqPlug({ id: 'cq', asks: [
 { name: 'setnum', kind: 'read', words: [HUB_SETNUM] }, { name: 'remind', kind: 'read', words: [HUB_REMIND] }
 ] });
 cqPlug({ id: 'deeper', asks: [{ name: 'deeper', kind: 'read', words: function (t, raw) { return lucRead(raw).deep ? { arg: '' } : null; } }] });
-cqPlug({ id: 'ritual', asks: [{ name: 'ritual', kind: 'read', net: 'todays-ritual', words: HUB_RITUAL },
-{ name: 'ritdone', kind: 'read', words: function (t) { return hubFirst(HUB_RITDONE, t) && { arg: /yesterday$/.test(t) ? 'yesterday' : '' }; } }] });
+cqPlug({ id: 'ritual', asks: [{ name: 'ritual', kind: 'read', net: 'todays-ritual', words: HUB_RITUAL }] });
 cqPlug({ id: 'receipts', asks: [{ name: 'releases', kind: 'read', net: 'past-releases', also: true, words: HUB_REL }] });
 cqPlug({ id: 'wisdom', asks: [{ name: 'know', kind: 'read', net: 'wisdom-card', words: function (t) {
 var m = hubFirst(HUB_KNOW, t);
@@ -11798,31 +11795,28 @@ function beatContent(afterBlock){
  }
  if(afterBlock==='verp'){
   return {eyebrow:'Six questions about action',
-   headline:'Those six did not move the number above.',
-   body:'The Laws of Action measure which side of each gate you lean toward right now -- aware or ignorant, detached or attached, '+
-    'intentional or avoidant. They do not feed the coherence number above. They decide something else, further down in your reading.',
+   headline:'Those six did not move your number.',
+   body:'They ask which side of each choice you lean to right now: aware or ignorant, detached or attached, intentional or avoidant.',
    figure:bodyFigureSVG({seatOpacity:seatOpacityFromLaws(21), reduced:reduced})};
  }
  if(afterBlock==='arch'){
   var rA = computeAll();
   var top = rA.top;
   return {eyebrow:'Twelve archetypes answered',
-   headline:'A name arrives, seated.',
+   headline: top ? 'A name arrives.' : 'No one name stands out.',
    body: top
-    ? 'Right now, <b>'+top.arch.nm+'</b> is reading highest, seated at the <b>'+top.arch.b+'</b>. That can still move -- an archetype’s '+
-      'expression starts at full strength and only shifts with what you actually tell it next, in the saboteur questions still to come.'
-    : 'Not enough archetype questions were answered yet to name a top one honestly.',
+    ? 'Right now, <b>'+top.arch.nm+'</b> is reading highest, at the <b>'+top.arch.b+'</b>.'
+    : 'Your answers do not single out one archetype.',
    figure:bodyFigureSVG({seatOpacity:seatOpacityFromLaws(21), highlightSeat: top ? top.arch.b : null, reduced:reduced})};
  }
  if(afterBlock==='sab_a'){
   var rS = computeAll();
   var topSab = rS.topSab;
   return {eyebrow:'Ten saboteurs answered, ten to go',
-   headline: topSab ? 'A charge, in general.' : 'Ten more to go.',
+   headline:'Ten more to go.',
    body: topSab
-    ? '<b>'+topSab.sab.nm+'</b> is reading highest so far -- self-inferred, a general charge, not yet the engine’s own story-derived detection. '+
-      'Ten more saboteur questions are next.'
-    : 'Not enough of these ten were answered yet to name a top one honestly.',
+    ? '<b>'+topSab.sab.nm+'</b> is reading highest so far, from your own answers.'
+    : 'No saboteur is reading higher than the rest so far.',
    figure:bodyFigureSVG({seatOpacity:seatOpacityFromLaws(21), reduced:reduced})};
  }
  return {eyebrow:'', headline:'', body:'', figure:''};
@@ -12094,12 +12088,14 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
  }); }
 
 function reflectCopy(r){
- var p1 = '<p><b>What the number means.</b> Your coherence reading, <b>'+r.rawCQ+'</b>, is the sum of your 21 Law-of-Integrity '+
-  'answers (any "does not apply" counted as 0) divided by 210 and multiplied by 100'+(r.answered21<21?', with '+r.answered21+' of 21 actually answered':'')+'. '+
-  'This is one self-report, on one day, on 59 questions. A large, real body of research (Zell, Strickhouser, Sedikides '+
-  '&amp; Krizan, 2020, <i>Psychological Bulletin</i> 146(2), pooled across roughly 950,000 participants) finds that a self-report like this one tends '+
-  'to run a little flattering of itself. This product does not correct for that yet -- the number above is exactly what your 21 answers add up to, '+
-  'nothing added and nothing taken away.</p>';
+/* PLAIN WORDS AND NO BUILDER NOTES, 25 December. This screen told a person
+    about the engine's file names, a formula, a paper's volume number, what was
+    "not implemented in this standalone draft" and which gaps were "honest". It
+    is the first reading anybody gets. What it says now is the reading, whose
+    answers it came from, and what would fill in a part that was not read. */
+ var p1 = '<p><b>What the number means.</b> Your coherence is <b>'+r.rawCQ+'%</b>. Coherence is when what you mean, what you do and what your body does point the same way. '+
+  'It is your answers to the first 21 questions, added up, as a share of the most they could total'+(r.answered21<21?'. You answered '+r.answered21+' of the 21, and the rest count as nothing':'')+'. '+
+  'People often rate themselves a little kindly, and nothing is taken off for that.</p>';
 
  /* NO LAW IS NAMED HERE, 21 December. This paragraph printed the lowest
    scoring law and its seat. The owner's ruling: a person who has only done the
@@ -12107,12 +12103,11 @@ function reflectCopy(r){
    the account. The archetype is not a law and stays. */
  var p2;
  if(r.top){
-  p2 = '<p><b>What it’s pointing at.</b> Your highest-scoring archetype on this run was <b>'+r.top.arch.nm+'</b>, seated at the '+r.top.arch.b+'. In the canon’s own words, '+r.top.arch.nm+' '+
-   r.top.arch.v+': “'+r.top.arch.d+'” This is one self-report, on one day, on 59 questions -- not a diagnosis, and not a claim about who you are overall.</p>';
+  p2 = '<p><b>What it points at.</b> Your highest archetype is <b>'+r.top.arch.nm+'</b>, at the '+r.top.arch.b+'. An archetype is a role you play well. '+r.top.arch.nm+' '+
+   r.top.arch.v+': “'+r.top.arch.d+'” This is what you said about yourself on one day.</p>';
  } else {
-  p2 = r.archScores.some(function(s){return s.answered;}) ? '<p><b>What it’s pointing at.</b> Your answers do not single out one archetype.</p>'
-   : '<p><b>What it’s pointing at.</b> Not enough archetype questions were answered (versus marked "does not apply") '+
-   'on this run to name a top one honestly. Answer more of the scale questions to get this part of the reading.</p>';
+  p2 = r.archScores.some(function(s){return s.answered;}) ? '<p><b>What it points at.</b> Your answers do not single out one archetype.</p>'
+   : '<p><b>What it points at.</b> You marked every archetype question "does not apply", so none is named.</p>';
  }
 
  /* THE NEXT STAGE, 21 December: the score is the first stage and the account
@@ -12121,7 +12116,7 @@ function reflectCopy(r){
     product no longer is. */
  var p3 = '<p><b>The next stage.</b> Your score is the first stage. Create your account to open the laws behind it and the rest of your reading.</p>';
 
- return p1+p2+p3;
+ return p1+p2+p3+'<p class="care">Atüned is not medical care. It does not diagnose, treat or prevent any disease or condition.</p>';
 }
 
 function medallionTile(r){
@@ -12129,9 +12124,9 @@ function medallionTile(r){
   var op = s.answered ? (0.3+0.07*s.v) : 0.2;
   var sym = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="'+s.arch.ic+'"/></svg>';
   /* NO FRACTIONS, 18 November (NO-FRACTIONS-AUDIT.md, finding F20). */
-  return '<div class="med" style="background:rgba(126,184,212,'+op.toFixed(2)+')" title="'+s.arch.nm+(s.answered?', '+(s.raw*10)+'%':' -- not answered')+'">'+sym+'</div>';
+  return '<div class="med" style="background:rgba(126,184,212,'+op.toFixed(2)+')" title="'+s.arch.nm+(s.answered?', '+(s.raw*10)+'%':', not answered')+'">'+sym+'</div>';
  }).join('');
- var caption = r.top ? 'Highest right now: <b>'+r.top.arch.nm+'</b>, seated at the '+r.top.arch.b+'.' : r.archScores.some(function(s){return s.answered;}) ? 'Your answers do not single out one archetype.' : 'No answered archetypes yet to name a top one honestly.';
+ var caption = r.top ? 'Highest right now: <b>'+r.top.arch.nm+'</b>, at the '+r.top.arch.b+'.' : r.archScores.some(function(s){return s.answered;}) ? 'Your answers do not single out one archetype.' : 'Nothing answered here, so none is named.';
  return '<div class="tile"><h3>12 Archetypes</h3><div class="cap">'+caption+'</div><div class="medgrid">'+meds+'</div></div>';
 }
 
@@ -12140,27 +12135,28 @@ function sabTile(r){
   var op = s.answered ? (0.3+0.07*s.v) : 0.2;
   /* NO FRACTIONS, 18 November (NO-FRACTIONS-AUDIT.md, finding F20, which
      also asked for the double hyphen to go while this line was open). */
-  return '<div class="chip" style="opacity:'+(s.answered?1:0.6)+'" title="'+s.sab.nm+(s.answered?', '+(s.raw*10)+'%, from your own answers':' -- not answered')+'">'+s.sab.nm+'</div>';
+  return '<div class="chip" style="opacity:'+(s.answered?1:0.6)+'" title="'+s.sab.nm+(s.answered?', '+(s.raw*10)+'%, from your own answers':', not answered')+'">'+s.sab.nm+'</div>';
  }).join('');
  var caption = r.topSab
-  ? 'Highest right now: <b>'+r.topSab.sab.nm+'</b>. Self-inferred, from the real twenty saboteurs above, ten of them the engine’s own Positive Intelligence set (SAB_PI) -- not the engine’s own story-derived detection.'
-  : 'No answered saboteur questions yet to name a top one honestly.';
- return '<div class="tile"><h3>20 Saboteurs <span style="font-size:11px;color:var(--dim);font-weight:400">self-inferred</span></h3><div class="cap">'+caption+'</div><div class="chip-row">'+chips+'</div></div>';
+  ? 'Highest right now: <b>'+r.topSab.sab.nm+'</b>, from your own answers.'
+  : 'Nothing answered here, so none is named.';
+ return '<div class="tile"><h3>20 Saboteurs</h3><div class="cap">'+caption+'</div><div class="chip-row">'+chips+'</div></div>';
 }
 
 function celestialTile(r){
  var chips = '';
  if(!r.bt){
-  chips = '<div class="chip gap-chip">No birth date given -- astrology honestly gapped.</div>';
+  chips = '<div class="chip gap-chip">Not read. You gave no birth date.</div>';
  } else {
-  chips += '<div class="chip">Sun <b>'+(r.sun?r.sun.nm:'honest gap -- cusp day, needs a birth time')+'</b></div>';
-  chips += '<div class="chip">Moon <b>'+(r.moon?r.moon.nm+(r.moonApprox?' (approximate -- no birth time given)':''):'honest gap -- changes sign within the day, needs a birth time')+'</b></div>';
-  chips += '<div class="chip'+(r.rising?'':' gap-chip')+'">Rising <b>'+(r.rising?r.rising.nm:'honest gap -- needs birth time + a recognized birthplace')+'</b></div>';
-  chips += r.cyear!==null ? '<div class="chip">'+r.cyear+' <b>'+r.celem+' '+r.canimal+'</b></div>' : '<div class="chip gap-chip">Chinese year: honest gap</div>';
-  chips += r.lifePath!==null ? '<div class="chip">Life Path <b>'+r.lifePath+'</b></div>' : '<div class="chip gap-chip">Life Path: honest gap</div>';
-  chips += r.expr!==null ? '<div class="chip">Expression <b>'+r.expr+'</b></div>' : '<div class="chip gap-chip">Expression: honest gap</div>';
+  var part = function(k, v, why){ return '<div class="chip'+(v===null?' gap-chip':'')+'">'+k+' <b>'+(v===null?'not read. '+why:v)+'</b></div>'; };
+  chips += part('Sun', r.sun?r.sun.nm:null, 'It changed sign that day, so it needs your birth time.');
+  chips += part('Moon', r.moon?r.moon.nm+(r.moonApprox?', read without your birth time':''):null, 'It changed sign that day, so it needs your birth time.');
+  chips += part('Rising', r.rising?r.rising.nm:null, 'It needs your birth time and place.');
+  chips += r.cyear!==null ? '<div class="chip">'+r.cyear+' <b>'+r.celem+' '+r.canimal+'</b></div>' : part('Chinese year', null, 'It needs your full birth date.');
+  chips += part('Life path', r.lifePath, 'It needs your full birth date.');
+  chips += part('Expression', r.expr, 'It needs your name.');
  }
- return '<div class="tile"><h3>Celestial + numerology</h3><div class="cap">Real computed values only. A gap stays a gap.</div>'+
+ return '<div class="tile"><h3>Birth chart and numbers</h3>'+
   '<div class="chip-row">'+chips+'</div></div>';
 }
 
@@ -12173,53 +12169,39 @@ function ctaTile(r){
   '<p>Your score comes with you. Signing in opens the laws behind it.</p>'+
   '<div class="cta-actions">'+
    '<a class="btn primary" id="toapp-record" href="atuned.html" aria-disabled="true">Create your account</a>'+
-   '<button class="btn ghost" id="dl-json">Download as JSON</button>'+
-   '<button class="btn ghost" id="copy-json">Copy as JSON</button>'+
-   '<button class="btn ghost" id="review-raw">Review every raw answer</button>'+
+   '<button class="btn ghost" id="dl-json">Download my answers</button>'+
+   '<button class="btn ghost" id="copy-json">Copy my answers</button>'+
+   '<button class="btn ghost" id="review-raw">See every answer</button>'+
    '<a class="btn ghost" href="atuned-funnel.html">Back to the story</a>'+
   '</div><p class="note" id="recnote"></p></div>';
 }
 
 function fullReadingPanel(r){
+ var pct = function(s){ return s.answered ? (s.raw*10)+'%' : '\u2013'; };
  var archRows = r.archScores.map(function(s){
-  return '<tr><td>'+s.arch.nm+'</td><td>'+s.arch.b+'</td><td class="mono">'+(s.answered?s.raw:'--')+'</td></tr>';
+  return '<tr><td>'+s.arch.nm+'</td><td>'+s.arch.b+'</td><td class="mono">'+pct(s)+'</td></tr>';
  }).join('');
  var sabRows = r.sabScores.map(function(s){
-  return '<tr><td>'+s.sab.nm+'</td><td class="mono">'+(s.answered?s.raw:'--')+'</td></tr>';
+  return '<tr><td>'+s.sab.nm+'</td><td class="mono">'+pct(s)+'</td></tr>';
  }).join('');
- var archAvgAnswered = r.archScores.filter(function(s){return s.answered;});
- var archAvg = archAvgAnswered.length ? (archAvgAnswered.reduce(function(a,s){return a+s.v;},0)/archAvgAnswered.length).toFixed(2) : '--';
- var hdLine = 'Human Design Type and Authority: <b>Not computed</b>. The real engine’s own reason, verbatim in spirit from '+
-  '<code>atuned_src/engine/birth.js</code>: type and authority need the full bodygraph, which is not built here. A plausible-looking type is '+
-  'exactly the kind of guess this product refuses to print.';
+ var row = function(k, v){ return '<tr><td>'+k+'</td><td class="mono">'+(v===null?'\u2013':v)+'</td></tr>'; };
 
  return '<div class="full-panel" id="fullPanel">'+
-  '<h4>The math, in full</h4>'+
-  '<p class="honest">The number shown above is the one the app computes from this same record. Nothing is added to it and nothing is taken off. The laws behind it open once you sign in.</p>'+
-  '<table><tr><th>Figure</th><th>Value</th></tr>'+
-  '<tr><td>CQ (shown above)</td><td class="mono">'+r.rawCQ+'</td></tr>'+
-  '<tr><td>Integrity questions answered</td><td class="mono">'+r.answered21+' / 21</td></tr>'+
-  '<tr><td>Mean archetype score</td><td class="mono">'+archAvg+' / 10</td></tr></table>'+
-  '<h4>12 Archetypes, every raw answer</h4>'+
-  '<table><tr><th>Archetype</th><th>Point</th><th>Raw</th></tr>'+archRows+'</table>'+
-  '<h4>20 Saboteurs, every raw answer <span style="font-size:11px;color:var(--dim);font-weight:400">self-inferred, not the engine’s story-derived detection</span></h4>'+
-  '<table><tr><th>Saboteur</th><th>Raw</th></tr>'+sabRows+'</table>'+
-  '<h4>Astrology, numerology, Human Design</h4>'+
+  '<h4>Your number</h4>'+
+  '<table>'+row('Coherence, CQ', r.rawCQ+'%')+row('Coherence questions answered', r.answered21+' of 21')+'</table>'+
+  '<h4>12 Archetypes, your answers</h4>'+
+  '<table><tr><th>Archetype</th><th>Point</th><th>Your answer</th></tr>'+archRows+'</table>'+
+  '<h4>20 Saboteurs, your answers</h4>'+
+  '<table><tr><th>Saboteur</th><th>Your answer</th></tr>'+sabRows+'</table>'+
+  '<h4>Birth chart and numbers</h4>'+
   (r.bt ?
-   '<table><tr><td>Sun sign</td><td class="mono">'+(r.sun?r.sun.nm:'honest gap')+'</td></tr>'+
-   '<tr><td>Moon sign</td><td class="mono">'+(r.moon?r.moon.nm+(r.moonApprox?' (approximate)':''):'honest gap')+'</td></tr>'+
-   '<tr><td>Rising sign</td><td class="mono">'+(r.rising?r.rising.nm:'honest gap')+'</td></tr>'+
-   '<tr><td>Chinese year</td><td class="mono">'+(r.cyear!==null?r.cyear+' '+r.celem+' '+r.canimal:'honest gap')+'</td></tr>'+
-   '<tr><td>Life Path</td><td class="mono">'+(r.lifePath!==null?r.lifePath:'honest gap')+'</td></tr>'+
-   '<tr><td>Expression</td><td class="mono">'+(r.expr!==null?r.expr+' (name: '+esc(r.fullName)+')':'honest gap')+'</td></tr></table>'
-   : '<p class="honest">Intake was skipped, or no birth date was given -- astrology and numerology are an honest gap, not a guess.</p>')+
-  '<p class="honest" style="margin-top:10px">'+hdLine+'</p>'+
-  '<h4>Saboteurs / Fetters</h4>'+
-  '<p class="honest">The 20 saboteur scores above are self-inferred, from direct self-report on the same register as every other question here -- '+
-  'not computed. The engine’s own real saboteur detection derives addresses bottom-up from the full address-level fetter battery, which this '+
-  '59-question quiz still does not collect. The two are a different register and this page does not conflate them.</p>'+
-  '<h4>Narrative</h4>'+
-  '<p class="honest">SeaQ narrative read: planned, not implemented in this standalone draft.</p>'+
+   '<table>'+row('Sun sign', r.sun?r.sun.nm:null)+
+   row('Moon sign', r.moon?r.moon.nm+(r.moonApprox?', read without your birth time':''):null)+
+   row('Rising sign', r.rising?r.rising.nm:null)+
+   row('Chinese year', r.cyear!==null?r.cyear+' '+r.celem+' '+r.canimal:null)+
+   row('Life path', r.lifePath)+
+   row('Expression', r.expr!==null?r.expr+', from '+esc(r.fullName):null)+'</table>'
+   : '<p class="honest">Not read. You gave no birth date.</p>')+
   '</div>';
 }
 
@@ -12231,7 +12213,7 @@ function resultsHTML(r){
       read "62 / 100". rawCQ (below) is already a percent, sum/210*100, the
       same formula the main app's cq kind cites (engine/pct.js), so the unit
       is just a percent sign now. */
-   '<div class="kicker">Reported Coherence</div>'+
+   '<div class="kicker">Your coherence</div>'+
    '<div class="cq-big"><span id="cqCount">0</span><span class="cq-unit">%</span></div>'+
    '<div class="reflect-copy">'+reflectCopy(r)+'</div>'+
   '</div>'+
@@ -12242,11 +12224,6 @@ function resultsHTML(r){
   sabTile(r)+
   ctaTile(r)+
  '</div>'+
- '<div class="gap-note"><span class="gtag">Honest gap -- Saboteurs</span>'+
-  'The twenty saboteur scores above are self-inferred -- your own answer on the same 0-10 register as everything else here, mapped to twenty real '+
-  'named saboteurs, ten of them the engine’s own Positive Intelligence set. They are not the engine’s own real saboteur detection, which derives '+
-  'addresses bottom-up from a full address-level fetter battery this 59-question quiz does not collect. The two are a different register; this page '+
-  'keeps them separate rather than presenting one as the other.</div>'+
  '<button class="full-toggle" id="fullToggle"><span>See the full reading</span><span>+</span></button>'+
  fullReadingPanel(r);
 }
@@ -12317,7 +12294,7 @@ function recordLinkArm(a, r){
  a.onclick = function(e){
   if(a.getAttribute('data-ready')==='1')return;
   e.preventDefault();
-  if(note)note.textContent = 'Packing the reading into the link. Press again in a moment.';
+  if(note)note.textContent = 'Getting your reading ready. Press again in a moment.';
  };
  recordLink(a.href, r).then(function(u){
   if(seq!==RECORD_LINK_SEQ)return;
@@ -12326,6 +12303,11 @@ function recordLinkArm(a, r){
  }, function(){
   if(seq!==RECORD_LINK_SEQ)return;
   a.style.display = 'none';
+  /* AND THE FILE IT POINTS AT IS ONE THE APP CAN OPEN, 25 December. The button
+     saved a short summary, which the app's own importer refuses, so the one
+     route left was a dead end. Only here, where the link cannot be made, it
+     saves the same record the link would have carried. */
+  r.whole = true;
   if(note)note.textContent = 'This browser cannot pack the reading into a link. Download it as JSON instead, then load it in the app from Profile, Privacy.';
  });
 }
@@ -12352,12 +12334,11 @@ function wireResultsInteractions(r){
    sunSign: r.sun?r.sun.nm:null, moonSign: r.moon?r.moon.nm:null, moonApproximate: r.moonApprox,
    risingSign: r.rising?r.rising.nm:null,
    chineseYear: r.cyear, chineseElement: r.celem, chineseAnimal: r.canimal,
-   lifePath: r.lifePath, expressionNumber: r.expr,
-   humanDesignType: 'NOT COMPUTED', humanDesignAuthority: 'NOT COMPUTED'
+   lifePath: r.lifePath, expressionNumber: r.expr
   };
  }
  document.getElementById('dl-json').addEventListener('click', function(){
-  var blob = new Blob([JSON.stringify(payload(), null, 2)], {type:'application/json'});
+  var blob = new Blob([r.whole ? recordJSON(r) : JSON.stringify(payload(), null, 2)], {type:'application/json'});
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'atuned-reading.json';

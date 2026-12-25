@@ -684,13 +684,24 @@ jobs:
           - { gate: storyname, timeout: 20, command: node tests/storyname.js }
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
           - { gate: firstsession, timeout: 20, command: node tests/firstsession.js }
+          # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js)
+          - { gate: firsttalk, timeout: 20, command: node tests/firsttalk.js }
+          # the cards that open, 25 December: what may open one, once, after the save (tests/revealcards.js), and the card itself on the page, its place, its answers and its marks (tests/revealcardspage.js)
+          - { gate: revealcards, timeout: 5, command: node tests/revealcards.js }
+          - { gate: revealcardspage, timeout: 20, command: node tests/revealcardspage.js }
           # CQ carries the first turn, 25 December: each step offered once and opened on a yes, one question at a time, a no costs nothing, and the close stops
           - { gate: hubfirst, timeout: 20, command: node tests/hubfirst.js }
+          # the quiz joins a new account by whichever door it is made, 25 December: once, never over a record with work on it, and a damaged one says so and is kept
+          - { gate: quizjoin, timeout: 20, command: node tests/quizjoin.js }
+          # the answer to What changed, 25 December: lighter, better, the same, worse, I don't know, in their own words, with no score said back and no move claimed
+          - { gate: relfelt, timeout: 20, command: node tests/relfelt.js }
           # then and now, 25 December: the avatar answers in the person's words and only what the record holds, two archetypes offered back, and the quiz introduces SeaQ
           - { gate: avthen, timeout: 20, command: node tests/avthen.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # the Achievements card's last lines, 25 December: the milestone sound, no award cue over the first run, the Field and Body marks, the two archetypes offered (tests/achclose.js)
           - { gate: achclose, timeout: 20, command: node tests/achclose.js }
+          # one sound for one thing, 25 December: the microphone after a sound, Listen under a voice, award cards, the end of a release (tests/soundroute.js)
+          - { gate: soundroute, timeout: 20, command: node tests/soundroute.js }
           # the morning, 25 December: the day's places sized to the minutes, First morning once (tests/morning.js)
           - { gate: morning, timeout: 20, command: node tests/morning.js }
           # two ways to understand, one way to act, 24 December (CQ design D2): the reply may name what was asked for, and nothing runs or is written without a yes
@@ -709,6 +720,11 @@ jobs:
           - { gate: intakequiz, timeout: 20, command: node tests/intakequiz.js }
           - { gate: quizsigns, timeout: 20, command: node tests/quizsigns.js }
           - { gate: phoneout, timeout: 20, command: node tests/phoneout.js }
+          # ADDED 25 December, the alpha must fixes.
+          - { gate: keepsplace, timeout: 20, command: node tests/keepsplace.js }
+          - { gate: relends, timeout: 20, command: node tests/relends.js }
+          - { gate: openpages, timeout: 20, command: node tests/openpages.js }
+          - { gate: plainpages, timeout: 20, command: node tests/plainpages.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
           # baseline (typed and spoken, cold and warm), the animation on
           # and off A/B, and a counted reason for every line the voice did
@@ -999,6 +1015,11 @@ jobs:
           # drawn in order, what to do today inside the plate, an answer changed
           # after the quiz still changed after a reload, a refused save said.
           - { gate: avkeep, timeout: 20, command: node tests/avkeep.js }
+          # every page at 390 by 844, 25 December: drawn, nothing off an edge or cut,
+          # every control reached and pressed (tests/phonepages.js)
+          - { gate: phonepages, timeout: 20, command: node tests/phonepages.js }
+          # old stories read again when the word list moves, quietly, 25 December
+          - { gate: rereadpage, timeout: 20, command: node tests/rereadpage.js }
           # SOURCE shared rail synthetic browser acceptance; measured 24/24 in canonical 46989531855.
           - { gate: source-insight-conversation, timeout: 20, command: node tests/source-insight-conversation.js }
           - { gate: insightrail, timeout: 20, command: node tests/insightrail.js }

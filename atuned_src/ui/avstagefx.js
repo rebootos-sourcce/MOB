@@ -55,7 +55,7 @@ var AVSF=(function(){
   return K.cv=cv;}
  function paint(r){
   var st=stage(), wA=!!st&&on()&&(typeof avLayOn!=='function'||avLayOn('aura')), wT=!!st&&on()&&(typeof avLayOn!=='function'||avLayOn('torus'));
-  if(!wA&&!wT){off();return;}
+  if(!wA&&!wT){off();if(typeof AVX!=='undefined')AVX.note(r);return;}
   var path=st.querySelector('svg.bm-ps .pm-vec path'), m=path&&path.getScreenCTM&&path.getScreenCTM();
   if(!path||!m||!path.getClientRects().length){
    /* the figure is written a moment after the page's own paint: ask again once */
@@ -128,13 +128,26 @@ var AVSF=(function(){
    arrowheads and no light. AVX.gov is the governor: over 16.6 ms a frame it
    caps the shells buffer at half a CSS pixel, then drops the inner torus
    shells, before anything else the owner can see.
+
+   AFTER A RELEASE THE PICTURE EASES, 25 December. The figure is the one thing a
+   release changes that a person can watch, and it used to be swapped between two
+   frames. note() keeps the reading last seen outside a release, on any page. The
+   first Avatar drawing after a receipt newer than that holds the old picture for
+   400 ms, then carries the old numbers to the new ones over 1.2 s: the released
+   seats first, their neighbours 60 ms apart. The numbers are eased and the scene
+   draws them, so every frame is a real field and never two pictures crossed.
+   Once a release; any press or key ends it. While the release is open the scene
+   behind it keeps the old reading. A slider, a profile, a resize or a layer is a
+   cut as before, and under reduced motion or Quiet so is this.
    ============================================================ */
 var AVX=(function(){
  var TAU=6.2831853, GAIN_REACH=3.2, GAIN_WOB=1.6, GAIN_DIST=5.5, GAIN_PULL=2.6;
  var J=100, M=96, RMAX=36, SINT=Math.sin(.24), COST=Math.cos(.24), BUDGET=16.6;
  var SHELLS=[{s:1,ms:3,a:1.25,lw:1.0},{s:.74,ms:6,a:.85,lw:.9},{s:.5,ms:12,a:.6,lw:.8}];
  var K={st:null,back:null,front:null,raf:0,t:0,last:0,on:false,wantA:false,wantT:false,still:false,P:null,G:null,gkey:'',
-  gov:0,ms:0,nf:0,acc:0,flow:null,stat:{},tor:null,aur:null,ticks:0};
+  gov:0,ms:0,nf:0,acc:0,flow:null,stat:{},tor:null,aur:null,ticks:0,
+  ph0:0,op0:0,seen:null,was:null,ez:null,shown:null};
+ var EZ_HOLD=.4, EZ_DUR=1.2, EZ_STEP=.06;
  var clampf=function(v,a,b){return v<a?a:v>b?b:v;}, lerp=function(a,b,t){return a+(b-a)*t;};
  var sm=function(a,b,x){x=clampf((x-a)/(b-a),0,1);return x*x*(3-2*x);};
  function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -162,8 +175,49 @@ var AVX=(function(){
   P.gk=function(y,k){var q=(y-CHAR_SEAT_Y[k])/.27;return Math.exp(-.5*q*q);};
   P.dom=Math.max(0,AVSF.ORDER.indexOf(rd.aura.dominant));
   P.wmax=Math.max.apply(null,rd.aura.weights.concat([0]))||1;
+  P.domY=CHAR_SEAT_Y[P.dom];
   P.echoS=clampf((rd.torus.turb||0)*2,0,1);
   return P;}
+
+ /* ---------- the ease after a release ---------- */
+ /* --ease-move, (.4,0,.2,1), by bisection on x */
+ function easeMove(x){if(x<=0)return 0;if(x>=1)return 1;var a=0,b=1,t=.5,i;
+  for(i=0;i<18;i++){t=(a+b)/2;var u=1-t;if(3*u*u*t*.4+3*u*t*t*.2+t*t*t<x)a=t;else b=t;}
+  return 3*(1-t)*t*t+t*t*t;}
+ function covered(){return (typeof RUN!=='undefined'&&!!RUN.open)||document.body.classList.contains('rel-on');}
+ function dataKey(r){return [(+r.X||0).toFixed(4),(+r.CQ||0).toFixed(4)].concat((r.seats||[]).map(function(s){return (+s.weight||0).toFixed(5)+'/'+(s.ig==null?'':(+s.ig).toFixed(4));})).join('|');}
+ function pidNow(){return typeof CURP!=='undefined'&&CURP&&CURP.id||'';}
+ /* the reading last seen, and the one before it when a release moved it */
+ function note(r){
+  if(!r||r.unread||!r.seats||covered())return;
+  var pid=pidNow(), k=dataKey(r), o=K.seen, now=Date.now();
+  if(!o||o.pid!==pid){K.was=null;K.seen={pid:pid,k:k,r:r,at:now};return;}
+  if(o.k===k){o.at=now;return;}
+  var row=(typeof rcptOf==='function'?rcptOf(pid,false):[]).filter(function(x){return Date.parse(x.t)>=o.at;}).pop();
+  if(row)K.was={r:K.was?K.was.r:o.r,addr:row.addr||[],k:k};else if(K.was)K.was.k=k;
+  K.seen={pid:pid,k:k,r:r,at:now};}
+ function easeFrom(was,S){
+  var rd=null;try{rd=stageRead(was.r);}catch(e){}if(!rd)return null;
+  var seats=[],k;was.addr.forEach(function(i){var n=BY[i],q=n?AVSF.ORDER.indexOf(n.b):-1;if(q>=0&&seats.indexOf(q)<0)seats.push(q);});
+  var d=[];for(k=0;k<7;k++)d[k]=seats.length?Math.min.apply(null,seats.map(function(q){return Math.abs(q-k);})):0;
+  return {a:profile(was.r,rd),b:profile(S.r,S.rd),d:d,far:Math.max.apply(null,d)*EZ_STEP,t:0,seats:seats};}
+ /* the numbers part way: a seat's own on its own clock, the whole field's on the long one */
+ function mixP(E,x){
+  var a=E.a,b=E.b,A=a.rd,B=b.rd,P={},g=easeMove(x/EZ_DUR),q=E.d.map(function(d){return easeMove((x-d*EZ_STEP)/(EZ_DUR-E.far));}),k;
+  function arr(u,v){return v.map(function(z,i){return lerp(+u[i]||0,+z||0,q[i]);});}
+  for(k in b)P[k]=b[k];
+  P.aura=Object.assign({},B.aura,{weights:arr(A.aura.weights,B.aura.weights),level:lerp(A.aura.level,B.aura.level,g),top0:lerp(A.aura.top0,B.aura.top0,g),share:lerp(A.aura.share,B.aura.share,g)});
+  P.torus=Object.assign({},B.torus);['s','bar','tl','pull'].forEach(function(n){P.torus[n]=arr(A.torus[n],B.torus[n]);});
+  ['G','V','turb','reachEff'].forEach(function(n){P.torus[n]=lerp(A.torus[n],B.torus[n],g);});
+  P.vit=lerp(a.vit,b.vit,g);P.osc=charOscillation(P.vit);P.wmax=Math.max.apply(null,P.aura.weights.concat([0]))||1;
+  P.domY=lerp(a.domY,b.domY,g);P.echoS=lerp(a.echoS,b.echoS,g);P.mix=g;P.q=q;return P;}
+ /* new numbers on the standing scene. The speeds change too, so the clocks are offset to keep every light where it is */
+ function applyP(P){
+  var o=K.P;K.op0+=K.t*(o.osc.rate-P.osc.rate);K.ph0+=K.t*(o.torus.V-P.torus.V)/6.5;K.P=P;
+  if(K.aur)K.aur.data(P);if(K.tor)K.tor.data(P);}
+ function easeStep(dt){var E=K.ez;if(!E)return;E.t+=dt;var x=E.t-EZ_HOLD;if(x<=0)return;if(x>=EZ_DUR)return easeEnd();applyP(mixP(E,x));}
+ function easeEnd(){var E=K.ez;if(!E)return;K.ez=null;applyP(E.b);}
+ ['pointerdown','keydown'].forEach(function(n){document.addEventListener(n,easeEnd,{capture:true,passive:true});});
 
  /* ---------- geometry: the figure's own fit, the body path's own screen matrix ---------- */
  function geometry(sr,path,m,dpr,key){
@@ -211,20 +265,21 @@ var AVX=(function(){
  function mkWork(g){var c=document.createElement('canvas');c.width=g.WW;c.height=g.WH;var x=c.getContext('2d'),im=x.createImageData(g.WW,g.WH);return {c:c,g:x,im:im,d:im.data};}
 
  /* per-row machinery shared by the edge and the shells */
- function AuraCommon(geo,P){
+ function AuraCommon(geo,P,prev){
   var a=P.aura,rows=geo.WH,w=a.weights,SC=P.SC;this.geo=geo;this.P=P;
   this.colRow=new Float32Array(rows*3);this.boost=new Float32Array(rows);this.vert=new Float32Array(rows);this.dgr=new Float32Array(rows);
-  var yd=CHAR_SEAT_Y[P.dom], top0=a.top0, k, r;
+  var yd=P.domY, top0=a.top0, k, r;
+  this.gkRow=prev?prev.gkRow:null;   /* the seats' bells depend on the figure only */
+  if(!prev){this.gkRow=new Array(rows);for(r=0;r<rows;r++){var yy=geo.rowY[r];this.gkRow[r]=[0,1,2,3,4,5,6].map(function(kk){return P.gk(yy,kk);});}}
   for(r=0;r<rows;r++){var y=geo.rowY[r],sw=0,cr=0,cg=0,cb=0,bs=0;
-   for(k=0;k<7;k++){var g=P.gk(y,k),wk=w[k]*(.28+3.2*g);sw+=wk;cr+=wk*SC[k][0];cg+=wk*SC[k][1];cb+=wk*SC[k][2];bs+=(w[k]/P.wmax)*g;}
+   for(k=0;k<7;k++){var g=this.gkRow[r][k],wk=w[k]*(.28+3.2*g);sw+=wk;cr+=wk*SC[k][0];cg+=wk*SC[k][1];cb+=wk*SC[k][2];bs+=(w[k]/P.wmax)*g;}
    if(sw<1e-9){sw=1;cr=cg=cb=200;}
    this.colRow[r*3]=cr/sw;this.colRow[r*3+1]=cg/sw;this.colRow[r*3+2]=cb/sw;
    this.boost[r]=.72+.95*bs;
    var t=clampf((CHAR_POLE_FEET-y)/(CHAR_POLE_FEET+.99),0,1);this.vert[r]=a.level*(top0+(1-top0)*t);
    var q=(y-yd)/.19;this.dgr[r]=Math.exp(-.5*q*q);}
-  this.wob=[0,1,2,3].map(function(){return new Float32Array(rows);});
+  this.wob=prev?prev.wob:[0,1,2,3].map(function(){return new Float32Array(rows);});
   this.tapA=[1,P.echoS*.42,P.echoS*.24,P.echoS*.12];
-  this.gkRow=new Array(rows);for(r=0;r<rows;r++){var yy=geo.rowY[r];this.gkRow[r]=[0,1,2,3,4,5,6].map(function(kk){return P.gk(yy,kk);});}
   /* the inlined kernel is the engine's auraAt: held to it, kept for the gate */
   var mx=0;for(var n=0;n<40;n++){var dl=n/40*AURA_R,y2=-1+n/20,kk2=Math.pow(1-Math.pow(dl/AURA_R,2),2),t2=clampf((CHAR_POLE_FEET-y2)/(CHAR_POLE_FEET+.99),0,1);
    mx=Math.max(mx,Math.abs(auraAt(a,dl,y2)-a.level*kk2*(top0+(1-top0)*t2)));}
@@ -251,6 +306,7 @@ var AVX=(function(){
   var cr=G.crop,bw=Math.max(8,Math.round(cr.w*dpr/2)),bh=Math.max(8,Math.round(cr.h*dpr/2));
   this.bc=document.createElement('canvas');this.bc.width=bw;this.bc.height=bh;this.bg=this.bc.getContext('2d');
   this.NL=512;this.Ls=new Float32Array(this.NL);this.Lk=new Float32Array(this.NL);this.Lr=new Float32Array(this.NL);this.fr=0;}
+ Aura.prototype.data=function(P){this.P=P;this.ke=new AuraCommon(this.ge,P,this.ke);this.ks=new AuraCommon(this.gs,P,this.ks);};
  Aura.prototype.render=function(back,front,t,still){
   var P=this.P,G=this.G,NL=this.NL,UM=1.3,uS=NL/UM,share=P.aura.share,cr=G.crop,self=this,n;
   this.ke.setWob(t);this.ks.setWob(t);this.fr++;var off=still?0:(this.fr*7919)&65535;   /* the grain moves with the frame; a still scene holds one grain */
@@ -293,7 +349,7 @@ var AVX=(function(){
    var bx=Ge.box;we.g.putImageData(we.im,0,0,bx[0],bx[1],bx[2],bx[3]);}
   /* compose */
   back.globalCompositeOperation='lighter';back.imageSmoothingEnabled=true;back.imageSmoothingQuality='high';
-  var breath=.93+.07*Math.sin(TAU*(t*P.osc.rate*.5)),bS=this.gs.box,bE=this.ge.box;
+  var breath=.93+.07*Math.sin(TAU*((t*P.osc.rate+K.op0)*.5)),bS=this.gs.box,bE=this.ge.box;
   back.globalAlpha=breath;
   back.drawImage(this.ws.c,bS[0],bS[1],bS[2],bS[3],cr.x+bS[0]/this.gs.sx,cr.y+bS[1]/this.gs.sy,bS[2]/this.gs.sx,bS[3]/this.gs.sy);
   back.drawImage(this.we.c,bE[0],bE[1],bE[2],bE[3],cr.x+bE[0]/this.ge.sx,cr.y+bE[1]/this.ge.sy,bE[2]/this.ge.sx,bE[3]/this.ge.sy);
@@ -307,14 +363,12 @@ var AVX=(function(){
 
  /* ---------- the torus, round 3 ---------- */
  function Torus(G,P,gov){
-  this.G=G;this.P=P;var T=P.torus,SC=P.SC,u=G.u;this.T=T;
-  var yt=-1.34, yb=G.feetY+3.59/G.AB, ym=(yt+yb)/2, h=(yb-yt)/2, sh=new Float32Array(J), j, p;
-  this.Y=new Float32Array(J);this.R0=new Float32Array(J);this.cl=new Array(J);
-  for(j=0;j<J;j++){var y=yt+(yb-yt)*j/(J-1);this.Y[j]=y;this.R0[j]=Math.sqrt(Math.max(0,1-Math.pow((y-ym)/h,2)));sh[j]=torusRadiusAt(T,y);this.cl[j]=colAtY(SC,y,[0,0,0]);}
-  for(p=0;p<4;p++){var c=sh.slice();for(j=1;j<J-1;j++)sh[j]=(c[j-1]+2*c[j]+c[j+1])/4;}   /* no folds: smoothed, never faceted */
+  this.G=G;var SC=P.SC,u=G.u,j;
+  var yt=-1.34, yb=G.feetY+3.59/G.AB, ym=(yt+yb)/2, h=(yb-yt)/2;
+  this.Y=new Float32Array(J);this.R0=new Float32Array(J);this.RB=new Float32Array(J);this.cl=new Array(J);
+  for(j=0;j<J;j++){var y=yt+(yb-yt)*j/(J-1);this.Y[j]=y;this.RB[j]=Math.sqrt(Math.max(0,1-Math.pow((y-ym)/h,2)));this.cl[j]=colAtY(SC,y,[0,0,0]);}
   this.RMAXPX=RMAX*G.z;
-  for(j=0;j<J;j++)this.R0[j]=this.R0[j]*sh[j]*this.RMAXPX;
-  this.PER=6.5/T.V;
+  this.data(P);
   this.gj=Array.prototype.map.call(this.Y,function(y){return [0,1,2,3,4,5,6].map(function(k){return P.gk(y,k);});});
   this.nsh=gov>=2?1:SHELLS.length;
   this.PX=[];this.PY=[];for(j=0;j<SHELLS.length;j++){this.PX.push(new Float32Array(M*J));this.PY.push(new Float32Array(M*J));}
@@ -323,20 +377,31 @@ var AVX=(function(){
   this.spr=[];for(j=0;j<28;j++){var yy=lerp(-1.3,1.2,j/27);this.spr.push(glowSprite(lift(colAtY(SC,yy,[0,0,0]),.38),48));}
   this.glC=glowSprite(lift(SC[6],.4),64);this.glF=glowSprite(lift(SC[0],.4),64);
   var r=rng(11);this.parts=[];for(j=0;j<240;j++)this.parts.push({th:r()*TAU,sh:.35+r()*.65,ph:r(),sp:.85+r()*.3,sz:.6+r()*.9,z:r()});
-  /* the layer the lines are drawn on: the torus's own box, never the whole stage */
-  /* the box is what the surface can reach: the widest radius, the breath, the distortion's wobble and its lateral pull */
-  var mR=0,sp=0;for(j=0;j<J;j++)if(this.R0[j]>mR)mR=this.R0[j];for(j=0;j<7;j++)sp+=Math.abs(T.pull[j]||0);
-  var wpx=Math.ceil(mR*(1.22+.9*(T.turb||0))+GAIN_PULL*this.RMAXPX*.16*Math.min(1.5,sp)+40), top=G.cy+yt*G.k*COST-70, bot=G.cy+yb*G.k*COST+70;
+  this.fit([P]);
+  this.SH=SHELLS.map(function(s){return {s:s.s,ms:s.ms,a:s.a,lw:s.lw};});
+  this.po={x:0,y:0,front:true,u:0,axis:false,yy:0};this.cnt=[0,0,0];this.rings=0;this.arrows=0;}
+ /* what the reading sets: the wall's radius at every height and the speed of the loop */
+ Torus.prototype.data=function(P){
+  var T=P.torus,sh=new Float32Array(J),j,p;this.P=P;this.T=T;this.PER=6.5/T.V;
+  for(j=0;j<J;j++)sh[j]=torusRadiusAt(T,this.Y[j]);
+  for(p=0;p<4;p++){var c=sh.slice();for(j=1;j<J-1;j++)sh[j]=(c[j-1]+2*c[j]+c[j+1])/4;}   /* no folds: smoothed, never faceted */
+  for(j=0;j<J;j++)this.R0[j]=this.RB[j]*sh[j]*this.RMAXPX;};
+ /* the layer the lines are drawn on: the torus's own box, never the whole stage. The box is what the surface can reach, for every
+    reading in L: the widest radius, the breath, the distortion's wobble and its lateral pull */
+ Torus.prototype.fit=function(L){
+  var G=this.G,self=this,P0=this.P,wpx=0,yt=this.Y[0],yb=this.Y[J-1];
+  L.forEach(function(P){self.data(P);var T=P.torus,mR=0,sp=0,j;for(j=0;j<J;j++)if(self.R0[j]>mR)mR=self.R0[j];for(j=0;j<7;j++)sp+=Math.abs(T.pull[j]||0);
+   wpx=Math.max(wpx,Math.ceil(mR*(1.22+.9*(T.turb||0))+GAIN_PULL*self.RMAXPX*.16*Math.min(1.5,sp)+40));});
+  this.data(P0);
+  var top=G.cy+yt*G.k*COST-70, bot=G.cy+yb*G.k*COST+70;
   this.box={x:Math.floor(G.cx-wpx),y:Math.floor(top),w:wpx*2,h:Math.ceil(bot-top)};
   var dp=Math.min(G.dpr,1.5);this.dp=dp;
   this.L=document.createElement('canvas');this.L.width=Math.round(this.box.w*dp);this.L.height=Math.round(this.box.h*dp);this.lg=this.L.getContext('2d');
   this.S1=document.createElement('canvas');this.S1.width=Math.ceil(this.box.w/(4*G.u));this.S1.height=Math.ceil(this.box.h/(4*G.u));this.s1=this.S1.getContext('2d');
-  this.S2=document.createElement('canvas');this.S2.width=Math.ceil(this.box.w/(10*G.u));this.S2.height=Math.ceil(this.box.h/(10*G.u));this.s2=this.S2.getContext('2d');
-  this.SH=SHELLS.map(function(s){return {s:s.s,ms:s.ms,a:s.a,lw:s.lw};});
-  this.po={x:0,y:0,front:true,u:0,axis:false,yy:0};this.cnt=[0,0,0];this.rings=0;this.arrows=0;}
+  this.S2=document.createElement('canvas');this.S2.width=Math.ceil(this.box.w/(10*G.u));this.S2.height=Math.ceil(this.box.h/(10*G.u));this.s2=this.S2.getContext('2d');};
  /* the surface at time t: the engine's own breath (real Vitality) plus the distortion where tl says so */
  Torus.prototype.fill=function(t,scale,mstep,idxS,edge){
-  var P=this.P,T=this.T,G=this.G,o=P.osc,ph=o.rate*t,psi=.16*Math.sin(TAU*t/14),m,mi,j,k;
+  var P=this.P,T=this.T,G=this.G,o=P.osc,ph=o.rate*t+K.op0,psi=.16*Math.sin(TAU*t/14),m,mi,j,k;
   var cx=G.cx,cy=G.cy,kk=G.k,dist=T.turb>0,mc=this.mcos,ms=this.msin,ml=this.ml,mn=0;
   for(m=0;m<M;m++){var th=this.theta[m]+psi;mc[m]=Math.cos(th);ms[m]=Math.sin(th);}
   for(m=0;m<M;m+=mstep){if(edge&&Math.abs(mc[m])<.92)continue;ml[mn++]=m;}
@@ -358,7 +423,7 @@ var AVX=(function(){
     PX[m*J+j]=cx+X+px0;PY[m*J+j]=yy+Z*SINT;}}
   return mn;};
  Torus.prototype.pulse=function(u,t,off){
-  var ph=((t/this.PER)+off)%1,s=0;
+  var ph=(((t/this.PER+K.ph0)%1+1)%1+off)%1,s=0;
   for(var p=0;p<3;p++){var q=(ph+p/3)%1;q=lerp(q,q*q*(3-2*q),.55);var d=(u-q)/.085;s+=Math.exp(-d*d);}
   return s;};
  /* the meridians, two heights to a stroke: a pulse is eight heights wide and a colour changes over twenty, so a polyline through two
@@ -379,10 +444,10 @@ var AVX=(function(){
   return cnt;};
  /* a light on the loop: down the wall (axis false) or up the spine (axis true). yy is figure units. */
  Torus.prototype.partPos=function(pt,t,out){
-  var T=this.T,G=this.G,L1=.66,p=((pt.ph+t/this.PER*pt.sp)%1+1)%1,y,r;
+  var T=this.T,G=this.G,L1=.66,p=((pt.ph+(t/this.PER+K.ph0)*pt.sp)%1+1)%1,y,r;
   if(p<L1){var u=p/L1;u=lerp(u,u*u*(3-2*u),.5);var jf=u*(J-1),j=Math.min(J-2,jf|0),f=jf-j;
    y=lerp(this.Y[j],this.Y[j+1],f);
-   r=lerp(this.R0[j],this.R0[j+1],f)*pt.sh*(1+GAIN_WOB*(charOscAt(this.P.osc,y,this.P.osc.rate*t,pt.th,T.turb)-1));
+   r=lerp(this.R0[j],this.R0[j+1],f)*pt.sh*(1+GAIN_WOB*(charOscAt(this.P.osc,y,this.P.osc.rate*t+K.op0,pt.th,T.turb)-1));
    var th=pt.th+.16*Math.sin(TAU*t/14);out.x=G.cx+r*Math.cos(th);var Z=r*Math.sin(th);
    out.y=G.cy+y*G.k*COST+Z*SINT;out.front=Z>=0;out.u=u;out.axis=false;}
   else{var v=(p-L1)/(1-L1);v=v*v*(3-2*v);y=lerp(this.Y[J-1]-.02,this.Y[0]+.02,v);
@@ -401,7 +466,7 @@ var AVX=(function(){
   var n=this.parts.length,q=this.po;
   if(!F.y||F.y.length!==n){F.y=new Float32Array(n);F.side=new Int8Array(n);F.tv=new Float32Array(n);}
   for(var i=0;i<n;i++){this.partPos(this.parts[i],t,q);F.y[i]=q.yy;F.side[i]=q.axis?1:-1;F.tv[i]=q.p;}
-  F.n=n;F.period=this.PER;F.rate=1/this.PER;F.V=this.T.V;F.yTop=this.Y[0]+.02;F.yBot=this.Y[J-1];F.clock=(t/this.PER)%1;F.t=t;F.still=false;};
+  F.n=n;F.period=this.PER;F.rate=1/this.PER;F.V=this.T.V;F.yTop=this.Y[0]+.02;F.yBot=this.Y[J-1];F.clock=((t/this.PER+K.ph0)%1+1)%1;F.t=t;F.still=false;};
  /* reduced motion: the path, dim, with arrowheads for the way the flow goes, and no light at all */
  Torus.prototype.arrowsStill=function(g,side){
   var G=this.G,PX=this.PX[0],PY=this.PY[0],mc=this.mcos,ms=this.msin,n=0,u=G.ul;
@@ -469,11 +534,11 @@ var AVX=(function(){
   var iq=document.getElementById('iq');if(iq&&iq.parentNode===st)st.insertBefore(cv,iq.nextSibling);else st.appendChild(cv);
   return K.front=cv;}
  function frontOff(){if(K.front&&K.front.parentNode)K.front.parentNode.removeChild(K.front);K.front=null;}
- function stop(){if(K.raf)cancelAnimationFrame(K.raf);K.raf=0;K.on=false;K.tor=null;K.aur=null;K.flow=null;K.gkey='';frontOff();}
+ function stop(){if(K.raf)cancelAnimationFrame(K.raf);K.raf=0;K.on=false;K.tor=null;K.aur=null;K.flow=null;K.gkey='';K.ez=null;frontOff();}
  /* the scene is rebuilt when the figure, the stage or the reading moves */
  function build(S){
   var G=geometry(S.sr,S.path,S.m,S.dpr,S.gkey);if(!G)return false;
-  K.G=G;K.P=profile(S.r,S.rd);K.gkey=S.gkey;
+  K.G=G;K.ez=null;K.ph0=K.op0=0;K.P=profile(S.r,S.rd);K.gkey=S.gkey;
   K.aur=S.aura?new Aura(G,K.P,K.gov):null;
   K.tor=S.torus?new Torus(G,K.P,K.gov):null;
   K.flow=K.flow||{y:null,n:0,still:false};
@@ -501,20 +566,31 @@ var AVX=(function(){
  function live(){return K.st&&K.st.isConnected&&K.st.getClientRects().length&&K.on;}
  function frame(ts){
   K.raf=0;if(!live())return;
-  var dt=K.last?clampf((ts-K.last)/1000,0,.05):0;K.last=ts;
+  var gap=K.last?(ts-K.last)/1000:0,dt=clampf(gap,0,.05);K.last=ts;
   if(K.still){return;}
-  K.t+=dt;render(K.t,false);govern(K.ms);
+  easeStep(clampf(gap,0,.25));K.t+=dt;render(K.t,false);govern(K.ms);
   K.raf=requestAnimationFrame(frame);}
  /* the gate's hand on the clock: n seconds of scene, deterministic, nothing waits on a frame */
- function step(dt){if(!K.G||!K.back)return 0;K.t+=dt;return render(K.still?0:K.t,K.still);}
+ function step(dt){if(!K.G||!K.back)return 0;easeStep(dt);K.t+=dt;return render(K.still?0:K.t,K.still);}
  function sync(S){
   var st=S.st;K.st=st;K.wantA=S.aura;K.wantT=S.torus;
   var still=(typeof rbStill==='function')&&rbStill();
-  S.gkey=[S.sr.width,S.sr.height,S.dpr,S.m.a.toFixed(4),(S.m.e-S.sr.left).toFixed(1),(S.m.f-S.sr.top).toFixed(1),S.path.getAttribute('d').length,
-   S.rd.aura.level.toFixed(5),S.rd.aura.weights.map(function(v){return v.toFixed(4);}).join(),S.rd.torus.V.toFixed(4),S.rd.torus.turb.toFixed(4),S.rd.torus.G.toFixed(4),
-   (S.r&&+S.r.X||0).toFixed(4),S.aura?1:0,S.torus?1:0,still?1:0].join('|');
+  /* behind an open release the scene keeps the reading the person came in with */
+  if(!still&&covered()&&K.seen&&K.seen.pid===pidNow()&&dataKey(S.r)!==K.seen.k){var hr=null;try{hr=stageRead(K.seen.r);}catch(e){}if(hr){S.r=K.seen.r;S.rd=hr;}}
+  note(S.r);
+  var was=K.was,rd=S.rd;if(!covered())K.was=null;
+  S.geo=[S.sr.width,S.sr.height,S.dpr,S.m.a.toFixed(4),(S.m.e-S.sr.left).toFixed(1),(S.m.f-S.sr.top).toFixed(1),S.path.getAttribute('d').length,S.aura?1:0,S.torus?1:0,still?1:0].join('|');
+  S.gkey=[S.geo,rd.aura.level.toFixed(5),rd.aura.weights.map(function(v){return v.toFixed(4);}).join(),rd.torus.V.toFixed(4),rd.torus.turb.toFixed(4),rd.torus.G.toFixed(4),
+   (S.r&&+S.r.X||0).toFixed(4)].join('|');
   K.back=S.back;
-  if(S.gkey!==K.gkey||!K.G){if(!build(S))return;}
+  if(S.gkey!==K.gkey||!K.G){
+   var E=!still&&!covered()&&was&&was.k===dataKey(S.r)?easeFrom(was,S):null;
+   if(!E){if(!build(S))return;}
+   else{
+    if(K.G&&K.geoK===S.geo){K.gkey=S.gkey;}   /* the scene already standing carries on from where it is */
+    else{if(!build(S))return;applyP(E.a);}
+    if(K.tor)K.tor.fit([E.a,E.b]);K.ez=E;K.eased=(K.eased||0)+1;}
+   K.geoK=S.geo;}
   frontMount(st);K.still=still;K.on=true;
   if(still){if(K.drawn!==S.gkey){K.t=0;render(0,true);K.drawn=S.gkey;}return;}
   K.drawn=null;
@@ -522,6 +598,7 @@ var AVX=(function(){
  return {sync:sync,stop:stop,step:step,
   get flow(){return K.flow;},get stat(){return K.stat;},get gov(){return K.gov;},set gov(v){if(v!==K.gov){K.gov=v;rebuild();}},get ms(){return K.ms;},
   get canvas(){return K.front;},get back(){return K.back;},get running(){return !!K.raf;},get still(){return K.still;},
+  get ease(){return K.ez?{t:K.ez.t,seats:K.ez.seats.slice(),d:K.ez.d.slice(),q:K.P.q||null}:null;},get eased(){return K.eased||0;},get P(){return K.P;},note:note,EZ:{hold:EZ_HOLD,dur:EZ_DUR,step:EZ_STEP},
   get tor(){return K.tor;},get aur(){return K.aur;},get t(){return K.t;},get geo(){return K.G;},get budget(){return BUDGET;},
   J:J,M:M,SHELLS:SHELLS,GRAIN:GRAIN,GAIN_REACH:GAIN_REACH,GAIN_WOB:GAIN_WOB,GAIN_DIST:GAIN_DIST};
 })();
