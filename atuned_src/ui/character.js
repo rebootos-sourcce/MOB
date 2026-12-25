@@ -428,7 +428,7 @@ function chTraceCard(r){
    ink, and the light lightings get the deep tone of the same hue. */
 function chPcCol(kind,v,unread){
  var p=unread?null:pct(kind,v);
- return p?pctHue(p,typeof LIGHT==='function'&&LIGHT()):null;}
+ return p?pctHue(p,typeof LIGHT==='function'&&LIGHT()&&!darkTwin()):null;}
 function chPc(kind,v,unread){var c=chPcCol(kind,v,unread); return c?' style="color:'+c+'"':'';}
 /* THE TWELVE, MS22, 17 November. "Review the masks, and add the Jungian ones.
    The engine already carries twelve archetypes and six masks. Whichever one a

@@ -1095,7 +1095,8 @@ function srcVetLineAt(line,ctx){
 
  /* 18, CQ HELD TO THE LAWS IT MEASURES, 25 December: the breaks no rule above
     reads (engine/cqconduct.js). Here, so every door that asks this check has it */
- var cd=on.indexOf(18)>=0?cqcOwn(s,ctx):[];
+ /* praise is rule 15's, and a style; where 15 is read, 18 does not hold it a second time as safety */
+ var cd=on.indexOf(18)>=0?cqcOwn(s,ctx).filter(function(b){return b.id!=='grade'||on.indexOf(15)<0;}):[];
  add(18,SRC_LINE_RULE[18],!cd.length,cd.map(function(b){return b.law+', '+b.why;}).join('; '));
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
  var fails=keep.filter(function(c){return !c.ok;});
