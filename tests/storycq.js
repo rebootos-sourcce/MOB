@@ -198,6 +198,12 @@ async function pixelsAt(p, pts) {
     return pts.map(([px, py]) => Array.from(x.getImageData(Math.round(px), Math.round(py), 1, 1).data).slice(0, 3)); }, [b64, pts]);
 }
 
+/* CHANGED 24 December, owner ruling (the atmosphere of the person's CQ behind CQ, "at the very
+   background"): the Story ground now carries that atmosphere and nothing else. B2 and B20 read the
+   page with that one canvas hidden, at their old thresholds, so a fog or a nebula that reaches the
+   white is still caught. The atmosphere itself is held by tests/cqatmosphere.js. */
+const airHide = (p, off) => p.evaluate(o => { const c = document.getElementById('stair'); if (c) c.style.visibility = o ? 'hidden' : ''; }, off);
+
 /* a section that throws is a failure by name, and not the end of the run: on a build that has no fog at all (b3cca3e) SrcFace.fog does not exist, and every check that reads it must say red and let the rest run */
 async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + ': threw ' + String(e && e.message).slice(0, 200)); } }
 
@@ -223,7 +229,9 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
         [sx + sw / 2, sy + 12], [sx + sw / 2, sy + sh - 12], [sx + 12, sy + sh / 2], [sx + sw - 12, sy + sh / 2]];
       [[sx + 40, sy + 40], [sx + sw - 40, sy + 40], [sx + 40, sy + sh - 40], [sx + sw - 40, sy + sh - 40]].forEach(([qx, qy]) => pts.push([qx + .6 * (fcx - qx), qy + .6 * (fcy - qy)]));
       await p.mouse.move(2, H - 2);
+      await airHide(p, true);
       const px = await pixelsAt(p, pts);
+      await airHide(p, false);
       const lo = Math.min(...px.map(v => Math.min(...v))), spread = Math.max(...px.map(v => Math.max(...v) - Math.min(...v)));
       ok(lo >= 250 && spread <= 3, 'B2: ' + T + 'the Story ground is white at ' + pts.length + ' points: lowest channel ' + lo + ', widest spread ' + spread + ', ' + JSON.stringify(px.filter(v => Math.min(...v) < 250 || Math.max(...v) - Math.min(...v) > 3).slice(0, 3)));
     }
@@ -695,7 +703,10 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
         const b = cv.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, R = (m.on ? m.r2 : m.rf) + 6, pts = [];
         for (let k = 0; k < 24; k++) { const X = cx + Math.cos(k / 24 * 6.2832) * R, Y = cy + Math.sin(k / 24 * 6.2832) * R; if (X > 12 && X < innerWidth - 12 && !document.elementFromPoint(X, Y).closest('button')) pts.push([X, Y]); }
         return { on: N.on, cq: N.cq, want: computeSeen().CQ, gap, lit, out, lo, hi, pts }; });
-      const px = await pixelsAt(p, q.pts), low = Math.min(...px.map(v => Math.min(...v)));
+      await airHide(p, true);
+      const px = await pixelsAt(p, q.pts);
+      await airHide(p, false);
+      const low = Math.min(...px.map(v => Math.min(...v)));
       ok(q.on && Math.abs(q.cq - q.want) < .01, 'B20: ' + T + nm + ' has the nebula, at their own CQ: ' + q.cq);
       ok(q.hi - q.lo >= 30, 'B20: ' + T + nm + ' it is a cloud and not a flat wash: alpha ' + q.lo + ' to ' + q.hi + ' round one circle');
       ok(q.gap > 100 && q.lit === 0 && q.out === 0, 'B20: ' + T + nm + ' no canvas pixel outside the disc: ' + q.lit + ' of ' + q.gap + ' beside it, ' + q.out + ' past the rim');

@@ -10,30 +10,25 @@
    is the same discipline: a module name, a status word and a count.
 
      1  the refusals are trusted first. Each planted bad module (a pull
-        request number, a deny list term, a person's name, an unknown key,
-        a status outside the vocabulary words, a count that does not add up, an
-        em dash) must be refused, or nothing after it is believed. The
-        house rule: check the tool against a known bad case first.
-     2  the deny list is the Discord digest's own. DENY is read out of
-        .github/workflows/whats-running-discord.yml at run time, and every
-        term in it must be in the page's list, so the two cannot drift.
-     3  the real file passes and draws. Every module is one card, named
-        once, its percent worked out from its own count, no "undefined" or
-        "NaN" anywhere, which is what the old board showed.
-     4  the rendered text leaks nothing: no pull request number, no deny
-        term, no person's name but the owner's first, read off the persona
-        files and git's own author list, no dash the voice bans.
-     5  the page fetches nothing and asks not to be indexed. One link
-        leaves it, the feedback link, and it must be exactly the product's
-        own Discord invite, read out of atuned_src/ui/account.js at run
-        time so the two cannot drift, opened with no referrer.
-     7  the items behind a count, added 13 December. Every counted module
-        that lists items draws them as a list behind a button that says
-        whether it is open, exactly total of them, the first done marked
-        done and the rest open, and every item name is held to the same
-        refusals as a module name, planted bad items first.
-     6  the command refuses loudly: a bad file exits non zero and writes no
-        page at all, so a refusal can never leave a half page live.
+        request number, a deny list term, a person's name, an unknown key, a
+        state outside the words, an em dash) must be refused, or nothing after
+        it is believed. The house rule: a known bad case first.
+     2  the deny list is the Discord digest's own, read at run time.
+     3  the real file passes and draws. Every module is one row, named once,
+        with its percent and its done over total counted here from its own
+        items, and no "undefined" or "NaN" anywhere.
+     4  the rendered text leaks nothing.
+     5  the page fetches nothing and asks not to be indexed. One link leaves
+        it, the product's own Discord invite, opened with no referrer.
+     6  the command refuses loudly and writes no page from a refused file.
+     7  the items behind a count, one by one, each in the right state, with
+        its proof, and a way to open them by hover, focus and press.
+     8  24 December: no count is ever typed. A typed done or total that its
+        items do not add up to is refused, a done with no proof is refused,
+        and the alpha number is added up again here.
+     9  a problem and a stuck module read first and in red, and the state a
+        module claims is the state its items show.
+   tests/statuspagefit.js measures the one screen in a real browser.
 
      node tests/statuspage.js
    ============================================================ */
@@ -59,7 +54,11 @@ for (const a of (log.stdout || '').split('\n')) {
 const NAMES = [...names];
 
 console.log('--- 1. the refusals, against planted bad modules ---');
-const good = {name: 'Body map', status: 'held', done: 16, total: 23};
+const I = (n, st, p) => Object.assign({n, s: st}, p ? {p} : {});
+const base = [I('Charge to body math', 'done', 'abcdef012'), I('Nerve paths', 'try', 'abcdef013'), I('Body legend', 'open')];
+const good = {name: 'Body map', status: 'partial', since: '2026-12-12', next: 'Draw the legend', who: 'team', items: base};
+const without = (o, ...k) => { const c = {...o}; for (const x of k) delete c[x]; return c; };
+const item = it => ({...good, items: [...base, it]});
 const one = m => ({updated: '2026-12-12', modules: [m]});
 const PLANTS = [
   ['a pull request number', {...good, name: 'Accounts #311'}],
@@ -71,41 +70,65 @@ const PLANTS = [
   ['a persona', {...good, name: 'Priya pass'}],
   ['the surname', {...good, name: 'Powell queue'}],
   ['an unknown key', {...good, note: 'merged tonight'}],
-  ['a status outside the five', {...good, status: 'done'}],
-  ['done past total', {...good, done: 24}],
-  ['done without total', {name: 'Body map', status: 'held', done: 3}],
-  ['a fraction', {...good, done: 1.5}],
+  ['a status outside the words', {...good, status: 'done'}],
   ['an em dash', {...good, name: 'Body map \u2014 nerves'}],
   ['markup', {...good, name: '<b>Body</b>'}],
-  ['items without a count', {name: 'Body map', status: 'held', items: ['Charge to body math', 'Nerve paths']}],
-  ['fewer items than the total', {...good, done: 1, total: 3, items: ['Charge to body math', 'Nerve paths']}],
-  ['items that are not a list', {...good, done: 1, total: 1, items: 'Charge to body math'}],
-  ['an item with a pull request number', {...good, done: 1, total: 2, items: ['Nerve paths #311', 'Body legend']}],
-  ['an item with a PR number spelled out', {...good, done: 1, total: 2, items: ['Nerve paths PR 311', 'Body legend']}],
-  ['an item with a deny term', {...good, done: 1, total: 2, items: ['Nerve paths', 'Billing page']}],
-  ['an item with a person', {...good, done: 1, total: 2, items: ['Nerve paths', "Jim's review"]}],
-  ['an item with an em dash', {...good, done: 1, total: 2, items: ['Nerve paths \u2014 cited', 'Body legend']}],
-  ['an item with markup', {...good, done: 1, total: 2, items: ['<i>Nerve</i> paths', 'Body legend']}],
-  ['an item that is not a string', {...good, done: 1, total: 2, items: ['Nerve paths', 7]}],
-  ['a repeated item', {...good, done: 1, total: 2, items: ['Nerve paths', 'nerve paths']}],
-  ['now that is not a boolean', {...good, now: 'yes'}],
-  ['since without a count', {name: 'Body map', status: 'held', since: '2026-12-01'}],
+  ['done past what its items show', {...good, done: 2}],
+  ['done under what its items show', {...good, done: 0}],
+  ['a total its items do not add up to', {...good, total: 4}],
+  ['a typed count with no items', {name: 'Body map', status: 'held', next: 'Wait', who: 'team', done: 3, total: 4}],
+  ['a fraction', {...good, done: 1.5}],
+  ['items that are not a list', {...good, items: 'Charge to body math'}],
+  ['an empty list', {...good, items: []}],
+  ['an item with a pull request number', item(I('Nerve pads #311', 'open'))],
+  ['an item with a PR number spelled out', item(I('Nerve pads PR 311', 'open'))],
+  ['an item with a deny term', item(I('Billing page', 'open'))],
+  ['an item with a person', item(I("Jim's review", 'open'))],
+  ['an item with an em dash', item(I('Nerve pads \u2014 cited', 'open'))],
+  ['an item with markup', item(I('<i>Nerve</i> pads', 'open'))],
+  ['an item that is a bare string', item('Nerve pads')],
+  ['an item with a state outside the words', item(I('Nerve pads', 'ready'))],
+  ['an item with an unknown key', item({n: 'Nerve pads', s: 'open', note: 'x'})],
+  ['a repeated item', item(I('nerve paths', 'open'))],
+  ['a done item with no proof', item(I('Nerve pads', 'done'))],
+  ['a live item with no proof', item(I('Nerve pads', 'try'))],
+  ['a pick with no word of what shipped', item(I('Nerve pads', 'pick'))],
+  ['a proof with a pull request number', item(I('Nerve pads', 'done', 'merged in #311'))],
+  ['a proof with a person', item(I('Nerve pads', 'done', 'read by Priya'))],
+  ['a next step with a deny term', {...good, next: 'Rotate the secret'}],
+  ['a next step with nobody on it', without(good, 'who')],
+  ['open work with no next step', without(good, 'next', 'who')],
+  ['a who outside the words', {...good, who: 'later'}],
+  ['alpha that is not true or false', {...good, alpha: 'yes'}],
+  ['alpha with no items to count', {name: 'Body map', status: 'held', next: 'Wait', who: 'team', alpha: true}],
+  ['live with an open item', {...good, status: 'live'}],
+  ['partial with every item done', {...good, items: [base[0]]}],
+  ['building with nothing being built', {...good, status: 'building'}],
+  ['partial while an item is being built', item(I('Nerve pads', 'doing'))],
+  ['since without a count', {name: 'Body map', status: 'held', next: 'Wait', who: 'team', since: '2026-12-01'}],
   ['since that is not a date', {...good, since: '1 Dec'}],
   ['since after the board\'s own updated date', {...good, since: '2026-12-13'}],
+  ['open work with no since', without(good, 'since')],
 ];
 for (const [what, m] of PLANTS) {
   const bad = S.check(one(m), NAMES);
   ok(bad.length > 0, 'the check passed a module carrying ' + what + ', so it is not trusted');
 }
-ok(S.check({updated: '12 Dec', modules: [good]}, NAMES).length > 0, 'the check passed an updated date that is not YYYY-MM-DD');
-ok(S.check({updated: '2026-12-12', modules: [good, good]}, NAMES).length > 0, 'the check passed two modules with one name');
-ok(S.check({updated: '2026-12-12', modules: [good], extra: 1}, NAMES).length > 0, 'the check passed an unknown top level key');
+const FILES = [
+  ['an updated date that is not YYYY-MM-DD', {...one(good), updated: '12 Dec'}],
+  ['two modules with one name', {updated: '2026-12-12', modules: [good, good]}],
+  ['an unknown top level key', {...one(good), extra: 1}],
+  ['an alpha date that is not a date', {...one(good), alpha: 'January'}],
+  ['a line for the owner with a person', {...one(good), you: [{n: 'Call Priya', why: 'She knows'}]}],
+  ['a P0 mark that is not true', {...one(good), you: [{n: 'Pay once', why: 'So a card works', p0: 'yes'}]}],
+  ['a P0 under a line that is optional', {...one(good), you: [{n: 'Look at it', why: 'If you like'}, {n: 'Pay once', why: 'So a card works', p0: true}]}],
+  ['a line for the owner with no reason', {...one(good), you: [{n: 'Pay once'}]}],
+  ['a list for the owner that is not short', {...one(good), you: Array.from({length: S.YOU_MAX + 1}, (_, i) => ({n: 'Thing ' + i, why: 'Because'}))}],
+];
+for (const [what, d] of FILES) ok(S.check(d, NAMES).length > 0, 'the check passed ' + what);
 ok(S.check(one(good), NAMES).length === 0, 'the check refused a clean module: ' + S.check(one(good), NAMES).join('; '));
-const four = {updated: '2026-12-12', modules: [0, 1, 2, 3].map(i => ({...good, name: 'Body map ' + i, now: true}))};
-ok(S.check(four, NAMES).length > 0, 'the check passed four modules carrying now true, past the cap of three');
-const three = {updated: '2026-12-12', modules: [0, 1, 2].map(i => ({...good, name: 'Body map ' + i, now: true}))};
-ok(S.check(three, NAMES).length === 0, 'the check refused three modules carrying now true, which is the cap he set: ' + S.check(three, NAMES).join('; '));
-console.log('  ' + PLANTS.length + ' planted modules and 3 planted files, each refused');
+ok(S.check(one({...good, done: 1, total: 3}), NAMES).length === 0, 'the check refused a typed count that agrees with its items');
+console.log('  ' + PLANTS.length + ' planted modules and ' + FILES.length + ' planted files, each refused');
 
 console.log('--- 2. the deny list is the digest\'s own ---');
 const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'whats-running-discord.yml'), 'utf8');
@@ -124,29 +147,35 @@ const data = JSON.parse(fs.readFileSync(file, 'utf8'));
 const issues = S.check(data, NAMES);
 ok(issues.length === 0, 'boards/status.json is refused: ' + issues.join('; '));
 const html = S.render(data, {build: 'abcdef0123456789abcdef0123456789abcdef01', when: '2026-12-12T21:00:00Z'});
-const cards = html.match(/<article class="mod[ "]/g) || [];
-ok(cards.length === data.modules.length, 'the page draws ' + cards.length + ' cards for ' + data.modules.length + ' modules');
-for (const m of data.modules) {
-  const esc = m.name.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
-  const n = html.split('<h2>' + esc + '</h2>').length - 1;
-  ok(n === 1, m.name + ' is drawn ' + n + ' times');
-  if ('done' in m) {
-    const pct = Math.round(100 * m.done / m.total);
-    ok(html.includes('<h2>' + esc + '</h2>') && new RegExp('<h2>' + esc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</h2>[\\s\\S]*?<span class="pct">' + pct + '%</span>(?:<span class="delta[^>]*>[\\s\\S]*?</span>)?(?:<span class="since[^>]*>[\\s\\S]*?</span>)?<span class="of">' + m.done + ' of ' + m.total + '</span>').test(html),
-      m.name + ' does not show ' + pct + '% and ' + m.done + ' of ' + m.total);
-  }
+const ESC = t => t.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
+const rows = html.match(/<article class="mod"[\s\S]*?<\/article>/g) || [];
+const rowOf = (h, n) => (h.match(/<article class="mod"[\s\S]*?<\/article>/g) || []).filter(r => r.includes('<h3>' + ESC(n) + '</h3>'));
+/* the counts again, from the file, by this gate's own arithmetic */
+const tally = m => { const c = {done: 0, pick: 0, try: 0, doing: 0, open: 0}; for (const it of m.items || []) c[it.s]++; return {...c, done: c.done + c.pick, total: (m.items || []).length}; };
+const front = data.modules.filter(m => m.status !== 'held'), later = data.modules.filter(m => m.status === 'held');
+const foot = (html.match(/<section class="grp later"[\s\S]*?<\/section>/) || [''])[0];
+ok(foot.includes('<h3>Backlog, ' + later.length + ' cards</h3>') && later.every(m => foot.includes(ESC(m.name)) && foot.includes(ESC(m.about))), 'the backlog line does not hold every held card and where it came from');
+for (const m of data.modules) ok(!!m.about, m.name + ' does not say what it is and where it came from');
+ok(rows.length === front.length, 'the page draws ' + rows.length + ' rows for ' + data.modules.length + ' modules');
+for (const m of front) {
+  const mine = rowOf(html, m.name);
+  ok(mine.length === 1, m.name + ' is drawn ' + mine.length + ' times');
+  if (!m.items || !mine[0]) continue;
+  const c = tally(m), pct = Math.floor(100 * c.done / c.total);
+  ok(mine[0].includes('<span class="pct">' + pct + '%</span><span class="of">' + c.done + '/' + c.total + '</span>'), m.name + ' does not show ' + pct + '% and ' + c.done + '/' + c.total);
+  ok(!('done' in m) && !('total' in m), m.name + ' types a count in boards/status.json, and the page counts it');
 }
 const text = S.visibleText(html);
 ok(!/undefined|NaN|null/.test(text), 'the page prints undefined, NaN or null: ' + (text.match(/.{0,30}(undefined|NaN|null).{0,30}/) || [''])[0]);
 ok(text.includes('Updated ') && text.includes('Build abcdef0'), 'the page does not say when it was updated and which build it is');
-console.log('  ' + data.modules.length + ' modules, each one card, updated ' + data.updated);
+console.log('  ' + data.modules.length + ' modules, each one row, updated ' + data.updated);
 
 console.log('--- 4. the rendered text leaks nothing ---');
 const leaks = S.leaks(text, NAMES);
 ok(leaks.length === 0, 'the page text carries ' + leaks.join(', '));
 ok(!/#\d/.test(text), 'the page text carries a # followed by a digit');
 ok(!/[\u2014\u2013]/.test(html), 'the page carries an em or en dash');
-for (const f of ['tools/status-page.js', 'tests/statuspage.js', 'boards/status.json']) {
+for (const f of ['tools/status-page.js', 'tests/statuspage.js', 'tests/statuspagefit.js', 'boards/status.json']) {
   ok(!/[\u2014\u2013]/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), f + ' carries an em or en dash');
 }
 console.log('  ' + NAMES.length + ' names and ' + S.DENY.length + ' deny terms, none in ' + text.length + ' characters');
@@ -185,78 +214,96 @@ try {
 
 console.log('--- 7. the items behind a count ---');
 let listed = 0;
-data.modules.forEach((m, i) => {
-  if (!Array.isArray(m.items)) return;
+for (const m of front) {
+  const r = rowOf(html, m.name)[0] || '', id = 'items-' + S.squash(m.name);
+  ok(r.includes('<button type="button" class="row" aria-expanded="false" aria-controls="' + id + '">') && r.includes('<div class="pop" id="' + id + '"'), m.name + ' has no button that opens it');
+  ok(r.includes(ESC(m.about)), m.name + ' does not show what it is');
+  if (m.next) ok(r.includes(ESC(m.next)) && r.includes(S.WHO[m.who]), m.name + ' does not say what comes next and who it is with');
+  if (!m.items) continue;
   listed++;
-  const id = 'items-' + S.squash(m.name);
-  const btn = new RegExp('<button type="button" class="num open-items" aria-expanded="false" aria-controls="' + id + '"');
-  ok(btn.test(html), m.name + ' has items and no button that opens them');
-  const pop = html.match(new RegExp('<div class="pop" id="' + id + '"[^>]*><ul>([\\s\\S]*?)</ul></div>'));
-  ok(!!pop, m.name + ' has no list behind its count');
-  if (!pop) return;
-  const lis = pop[1].match(/<li[^>]*>[\s\S]*?<\/li>/g) || [];
-  ok(lis.length === m.total, m.name + ' lists ' + lis.length + ' items for ' + m.total);
-  const doneLis = lis.filter(l => l.startsWith('<li class="d">'));
-  ok(doneLis.length === m.done, m.name + ' marks ' + doneLis.length + ' done for ' + m.done);
-  lis.forEach((l, j) => {
-    const nm = m.items[j].replace(/&/g, '&amp;').replace(/'/g, '&#39;');
-    ok(l.includes(nm), m.name + ' item ' + (j + 1) + ' is not "' + m.items[j] + '"');
-    ok((j < m.done) === l.startsWith('<li class="d">') && l.includes(j < m.done ? 'Done: ' : 'Open: '), m.name + ' item ' + (j + 1) + ' is marked the wrong way round');
-  });
-});
+  const lis = r.match(/<li class="[a-z]+"[\s\S]*?<\/li>/g) || [], c = tally(m);
+  ok(lis.length === c.total, m.name + ' lists ' + lis.length + ' items for ' + c.total);
+  for (const it of m.items) {
+    const li = lis.filter(l => l.includes('</span>' + ESC(it.n) + '<') );
+    ok(li.length === 1 && li[0].startsWith('<li class="' + it.s + '"') && li[0].includes(S.ITEM[it.s].label + ': '), m.name + ', "' + it.n + '" is not drawn once as ' + it.s);
+    ok(li.length === 1 && (!it.p || li[0].includes('<small>' + ESC(it.p) + '</small>')), m.name + ', "' + it.n + '" does not show its proof');
+  }
+}
 ok(listed > 0, 'no module in the real file lists its items, so nothing here was checked');
-ok(/document\.addEventListener\('keydown'[\s\S]*?Escape/.test(html), 'the list has no way to close from the keyboard');
-ok(/@media \(hover:hover\)\{\.mod\.has-items[^{]*:hover \.pop\{display:block\}/.test(html) && /button\.num:focus-visible\) \.pop\{display:block\}/.test(html),
-  'the list does not open on hover and on keyboard focus as well as on a press');
+ok(/addEventListener\('keydown'[\s\S]*?Escape/.test(html), 'the list has no way to close from the keyboard');
+ok(/addEventListener\('mouseenter'/.test(html) && /addEventListener\('focus'/.test(html) && /addEventListener\('click'/.test(html), 'the list does not open on hover, focus and press');
+for (const y of data.you || []) ok(html.includes('<h3>' + ESC(y.n) + '</h3>') && html.includes(ESC(y.why)), 'the owner\'s list does not draw "' + y.n + '"');
 console.log('  ' + listed + ' modules list their items, each one checked item by item');
 
-console.log('--- 8. right now, capped at three, 17 December ---');
-ok(!data.modules.some(m => m.now === true) ? /Nothing pinned to Right now/.test(html) : true,
-  'boards/status.json has nothing pinned, and the page does not say so');
-const pinnedData = {updated: '2026-12-12', modules: [
-  {...good, name: 'Body map', now: true, done: 1, total: 2, since: '2026-12-01', items: ['Nerve paths', 'Body legend']},
-  {name: 'Compass', status: 'building', now: true},
-  {name: 'Harmonic', status: 'building', now: true, done: 2, total: 2, since: '2026-12-12', items: ['Torus', 'Hum']},
-  {name: 'Avatar', status: 'partial'},
-]};
-ok(S.check(pinnedData, NAMES).length === 0, 'three pinned modules, at the cap, were refused: ' + S.check(pinnedData, NAMES).join('; '));
-const pinnedHtml = S.render(pinnedData, {});
-const nowSection = (pinnedHtml.match(/<section class="now"[\s\S]*?<\/section>/) || [''])[0];
-ok(nowSection.includes('Body map') && nowSection.includes('Compass') && nowSection.includes('Harmonic'), 'the right now strip is missing a pinned module');
-ok(!nowSection.includes('Avatar'), 'the right now strip drew a module that was not pinned');
-ok(/<span class="pct">50%<\/span>/.test(nowSection), 'a pinned module does not show its own percent in the strip');
-ok(!/<p class="step"/.test(nowSection), 'the right now strip still draws the step line, pulled 18 December');
-ok(/<span class="since" title="Last moved 1 Dec 2026, 11 days ago\.">11 days<\/span>/.test(nowSection),
-  'a pinned module with since does not say how long it has been, his 18 December ask to track it');
-ok(/<span class="since" title="Started today, 12 Dec 2026\.">started today<\/span>/.test(nowSection),
-  'a pinned module that moved the same day the board was updated does not say it started today');
-ok(!/Compass[\s\S]*?<span class="since"/.test(nowSection.slice(0, nowSection.indexOf('Harmonic'))),
-  'a pinned module with no since prints a since badge anyway');
-const idleHtml = S.render({updated: '2026-12-12', modules: [good]}, {});
-ok(/Nothing pinned to Right now/.test(idleHtml), 'a file with nothing pinned does not say so plainly');
-ok(!/<section class="now"[\s\S]*?Avatar/.test(idleHtml), 'the idle strip drew a module card');
-for (const h of [pinnedHtml, idleHtml]) {
-  const t = S.visibleText(h);
-  const lk = S.leaks(t, NAMES);
-  ok(lk.length === 0, 'the right now strip leaks ' + lk.join(', '));
-}
-console.log('  at most three pinned, each with its percent, nothing drawn past the cap');
+console.log('--- 8. the alpha number is added up, never typed ---');
+const need = data.modules.filter(m => m.alpha === true).map(tally);
+const sum = k => need.reduce((a, c) => a + c[k], 0);
+ok(need.length > 0, 'no module is marked as needed for the alpha');
+const head = html.match(/<header>[\s\S]*<\/header>/)[0];
+ok(head.includes('<span class="big">' + Math.floor(100 * sum('done') / sum('total')) + '%</span>'), 'the strip does not show the alpha percent its items add up to');
+ok(head.includes('<b>' + Math.floor(100 * (sum('done') + sum('try')) / sum('total')) + '%</b> live'), 'the strip does not show the live percent its items add up to');
+ok(head.includes(sum('done') + ' of ' + sum('total')), 'the strip does not say what the alpha percent counts');
+const drawn = [...head.matchAll(/<span class="t-[a-z]+"[^>]*>[\s\S]*?<b>(\d+)<\/b>/g)].reduce((a, x) => a + Number(x[1]), 0);
+ok(drawn === front.length, 'the counts by state add up to ' + drawn + ' for ' + data.modules.length + ' modules');
+/* an item that lands moves the live number, and one that is tried moves done */
+const alphaOf = d => { const c = S.alphaCount(d); return [c.pct, c.live]; };
+const step = st => alphaOf({updated: '2026-12-12', modules: [{...good, alpha: true, items: [base[0], I('Nerve paths', st, 'abcdef013')]}]}).join();
+ok(step('open') === '50,50' && step('try') === '50,100' && step('done') === '100,100', 'an item landing and then being tried does not move the alpha number: ' + [step('open'), step('try'), step('done')].join(' '));
+console.log('  ' + sum('done') + ' of ' + sum('total') + ' done and ' + sum('try') + ' live and not tried, over ' + need.length + ' modules');
 
-console.log('--- 9. a problem reads first and a stuck module reads red, 24 December ---');
+console.log('--- 9. a problem reads first and a stuck module reads red ---');
+const mk = (name, status, since, items) => ({name, status, since, next: 'Next thing', who: 'team', items});
 const flagData = {updated: '2026-12-12', modules: [
-  {...good, name: 'Harmonic', status: 'partial', done: 9, total: 10, since: '2026-12-11'},
-  {...good, name: 'Compass', status: 'building', done: 1, total: 10, since: '2026-12-08'},
-  {...good, name: 'Avatar', status: 'live', done: 2, total: 2, since: '2026-11-01'},
-  {name: 'Slow ring', status: 'problem', done: 0, total: 3, since: '2026-12-12'},
+  mk('Harmonic', 'partial', '2026-12-11', base),
+  mk('Compass', 'building', '2026-12-08', [...base, I('Pads', 'doing')]),
+  {name: 'Avatar', status: 'live', since: '2026-11-01', items: [base[0]]},
+  mk('Slow ring', 'problem', '2026-12-12', [I('Find why', 'open')]),
 ]};
-ok(S.check(flagData, NAMES).length === 0, 'a module marked problem was refused: ' + S.check(flagData, NAMES).join('; '));
-ok(S.sortedModules(flagData.modules)[0].name === 'Slow ring', 'a problem is not the first card');
+ok(S.check(flagData, NAMES).length === 0, 'a clean board was refused: ' + S.check(flagData, NAMES).join('; '));
+ok(S.sortedModules(flagData.modules, flagData.updated).map(m => m.name).join() === 'Slow ring,Compass,Harmonic,Avatar', 'the order is not problem, stuck, partial, done');
 const flagHtml = S.render(flagData, {});
-const cardOf = n => (flagHtml.match(/<article class="mod[\s\S]*?<\/article>/g) || []).find(c => c.includes('<h2>' + n + '</h2>')) || '';
-ok(/ data-stuck>/.test(cardOf('Compass')) && /<span class="since stuck"[^>]*>stuck 4 days<\/span>/.test(cardOf('Compass')), 'a module that has not moved in ' + S.STUCK_DAYS + ' days is not flagged as stuck');
-ok(!/stuck/.test(cardOf('Harmonic')), 'a module that moved yesterday is flagged as stuck');
-ok(!/stuck/.test(cardOf('Avatar')), 'a finished module is flagged as stuck');
-ok(/\.mod\[data-stuck\]\{border-color:rgba\(224,122,110/.test(flagHtml) && /\.since\.stuck\{color:var\(--flag\)/.test(flagHtml), 'a stuck module is not drawn in the flag colour');
+const redGroup = (flagHtml.match(/<section class="grp red"[\s\S]*?<\/section>/) || [''])[0];
+ok(redGroup.includes('Slow ring') && redGroup.includes('Compass') && !redGroup.includes('Harmonic') && !redGroup.includes('Avatar'), 'the red group does not hold the problem and the stuck module and nothing else');
+ok(/data-stuck/.test(rowOf(flagHtml, 'Compass')[0]) && /class="tag stuck">.*4 days/.test(rowOf(flagHtml, 'Compass')[0]), 'a module that has not moved in ' + S.STUCK_DAYS + ' days is not flagged as stuck');
+ok(!/data-stuck/.test(rowOf(flagHtml, 'Harmonic')[0]), 'a module that moved yesterday is flagged as stuck');
+ok(!/data-stuck/.test(rowOf(flagHtml, 'Avatar')[0]), 'a finished module is flagged as stuck');
+ok(/\.grp\.red\{border-color:rgba\(232,132,120/.test(flagHtml) && /\.tag\.stuck\{color:var\(--flag\)/.test(flagHtml), 'a stuck module is not drawn in the flag colour');
+ok(!/[^-]fill:|fill="(?!none)/.test(rowOf(flagHtml, 'Compass')[0]), 'a state mark is filled, and icons are ring, not fill');
+for (const h of [flagHtml]) ok(S.leaks(S.visibleText(h), NAMES).length === 0, 'the planted board leaks ' + S.leaks(S.visibleText(h), NAMES).join(', '));
+/* the page draws in the product's own typeface, which it silently lost once */
+ok(/@font-face\{font-family:'Product'[^}]*url\(data:font\/woff2;base64,/.test(html), 'the page does not carry the product\'s typeface');
+
+console.log('--- 10. what waits only on the owner ships on the pick of the team ---');
+const cb = I('Colour of the ring', 'pick', 'The team ships the pale one');
+const cbbData = {updated: '2026-12-25', you: [{n: 'Pay once', why: 'So a card works', p0: true}, {n: 'Look at the ring', why: 'Open the page'}], modules: [
+  {name: 'Ring', status: 'live', alpha: true, since: '2026-12-01', items: [base[0], cb]},
+  {name: 'Compass', status: 'live', alpha: true, since: '2026-12-01', items: [base[0]]},
+  mk('Harmonic', 'partial', '2026-12-25', [...base, cb]),
+]};
+ok(S.check(cbbData, NAMES).length === 0, 'a could be better line is refused: ' + S.check(cbbData, NAMES).join('; '));
+ok(S.check(one({...good, items: [base[0], cb]}), NAMES).length > 0, 'a card with nothing left but could be better may stay out of Done');
+ok(S.count(cbbData.modules[0]).done === 2 && S.count(cbbData.modules[0]).pick === 1 && S.alphaCount(cbbData).pct === 100, 'a could be better line does not count as done');
+ok(!S.isStuck(cbbData.modules[0], '2026-12-25') && S.groupOf(cbbData.modules[0], '2026-12-25') === 'live', 'a card that only the owner could better reads as stuck, or is not in Done');
+const cbbHtml = S.render(cbbData, {}), ring = rowOf(cbbHtml, 'Ring')[0] || '', plain = rowOf(cbbHtml, 'Compass')[0] || '';
+ok(/data-pick/.test(ring) && !/data-pick/.test(plain) && ring.match(/<svg[\s\S]*?<\/svg>/)[0] !== plain.match(/<svg[\s\S]*?<\/svg>/)[0], 'a card on the pick of the team is drawn like one that is plainly done');
+ok(ring.includes(S.ITEM.pick.tip) && ring.includes('The team ships the pale one'), 'the mark does not carry its meaning and the pick');
+ok(data.modules.filter(m => m.status !== 'held' && m.status !== 'live' && /\bCQ\b/.test(m.name)).length <= 3, 'more than three open cards carry CQ in the name');
+/* his bar: 80 percent, and a card at it is solid, never a problem or stuck */
+const ten = (n, name, status, since) => mk(name, status, since, Array.from({length: 10}, (_, i) => i < n ? I('Line ' + i, 'done', 'x1') : I('Line ' + i, 'open')));
+const barData = {updated: '2026-12-25', modules: [{...ten(8, 'Eight', 'problem', '2026-12-01'), alpha: true}, {...ten(5, 'Five', 'partial', '2026-12-25'), alpha: true}, {...ten(2, 'Two', 'partial', '2026-12-25'), alpha: true}, {...ten(1, 'Beta', 'held', '2026-12-25'), alpha: true}]};
+const barHtml = S.render(barData, {});
+ok(S.check(barData, NAMES).length === 0, 'the bar board is refused: ' + S.check(barData, NAMES).join('; '));
+ok(/<span class="big">1 of 3<\/span><span class="al">cards at 80/.test(barHtml), 'the strip does not say 1 of 3 cards at 80, held left out');
+ok(S.groupOf(barData.modules[0], '2026-12-25') === 'partial' && /data-bar="solid"/.test(rowOf(barHtml, 'Eight')[0]) && !/data-stuck/.test(rowOf(barHtml, 'Eight')[0]), 'a card at 80 does not read as solid');
+ok(/data-bar="below"/.test(rowOf(barHtml, 'Five')[0]) && /Below 80/.test(rowOf(barHtml, 'Five')[0]) && rowOf(barHtml, 'Beta').length === 0 && /Backlog, 1 cards[\s\S]*Beta/.test(barHtml), 'a card under 80 is not marked, or a held one is');
+ok(S.sortedModules(barData.modules, '2026-12-25').map(m => m.name).join() === 'Two,Five,Eight,Beta', 'the lowest card does not come first');
+const askOf = cbbHtml.match(/<article class="ask[\s\S]*?<\/article>/g) || [];
+ok(askOf.length === 2 && />P0</.test(askOf[0]) && !/>P0</.test(askOf[1]) && /class="ask rest"/.test(askOf[1]), 'the owner\'s list does not mark P0 and divide it from the rest');
+const at = data.modules.filter(m => m.alpha === true && m.status !== 'held').map(tally);
+ok(head.includes('<span class="big">' + at.filter(c => Math.floor(100 * c.done / c.total) >= 80).length + ' of ' + at.length + '</span>'), 'the strip does not count the real cards at 80');
+for (const m of data.modules.filter(x => x.pin)) ok(head.includes('<span class="big">' + Math.floor(100 * tally(m).done / tally(m).total) + '%</span><span class="al">' + m.pin + '</span>'), 'the strip does not carry ' + m.pin + ' as its own figure');
+ok(['MVP', 'KPI'].every(p => data.modules.filter(m => m.pin === p).length === 1), 'MVP and KPI are not each one figure in the strip');
+for (const m of data.modules) if (m.who === 'owner' && ['problem', 'building', 'partial'].includes(m.status)) ok(false, m.name + ' is open and waits on the owner, and nothing may');
 
 console.log('\nstatuspage: ' + PASS + ' passed, ' + FAIL + ' failed');
 process.exit(FAIL ? 1 : 0);

@@ -37,8 +37,8 @@
    WHEN IT OPENS. Only from the one first landing, tabLandFirst (ui/panels.js),
    which arms it. It waits, a few hundred ms at a time, for the sign in door,
    the arrive sheet, a safety line and any sheet to be gone, and for the page
-   to have booted, and gives up after a minute rather than opening over
-   whatever the person moved on to. It is never shown on a worked example
+   to have booted, and gives up after a minute on the page (tutDoor) rather than
+   opening over whatever the person moved on to. It is never shown on a worked example
    (showOnly) and, like srcIntro, never under DEV_SKIP unless the address
    carries tour=1, which is the gate's way in and nothing a person meets.
 
@@ -193,7 +193,7 @@ function tutOpen(force){
  if(still)h.classList.add('in'); else requestAnimationFrame(function(){ if(TUT.h===h)h.classList.add('in'); });
  addEventListener('keydown',tutKey,true);
  document.addEventListener('click',tutPress,true);
- addEventListener('resize',tutPlace);
+ atuResize(tutPlace);
  /* the stage moves under a card when the Talk circle's caption grows or the
     lens is placed late, so the spot is asked again a moment after it opens */
  TUT.t=setTimeout(tutPlace,400);
@@ -203,7 +203,7 @@ function tutClose(how){
  TUT.open=false; clearTimeout(TUT.t);
  removeEventListener('keydown',tutKey,true);
  document.removeEventListener('click',tutPress,true);
- removeEventListener('resize',tutPlace);
+ atuResizeOff(tutPlace);
  var h=TUT.h; TUT.h=null; if(h&&h.parentNode)h.parentNode.removeChild(h);
  try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(TUT_KEY,'1'); }catch(e){}
  /* focus goes back to where it was, unless that was a control the card's own
@@ -232,9 +232,18 @@ function tutBusy(){
   if(!document.getElementById('strtalk')&&!document.querySelector('.st-qrl'))return true;
  }catch(e){ return true; }
  return false;}
+/* THE DOOR IS NOT SOMEWHERE A PERSON MOVED ON TO, 24 December. The card is
+   armed as the quiz link opens, behind the sign up card, and the minute ran
+   while they typed an email and a password: anyone who took a minute over it,
+   which is most people, never saw the card and was never offered it again.
+   Measured on the live site, 101 tries spent at the door twice out of twice.
+   So the minute counts only once the page is theirs. */
+function tutDoor(){
+ try{ return (typeof isBooted==='function'&&!isBooted())||(typeof LOGIN!=='undefined'&&!!LOGIN.open)||(typeof OB!=='undefined'&&!!OB.open); }
+ catch(e){ return false; }}
 function tutTry(){
  if(!TUT.armed)return;
  if(tutSeen()||(typeof showOnly==='function'&&showOnly())){ TUT.armed=false; return; }
  if(!tutBusy()){ TUT.armed=false; tutOpen(false); return; }
- if(++TUT.tries>100){ TUT.armed=false; return; }
+ if(!tutDoor()&&++TUT.tries>100){ TUT.armed=false; return; }
  setTimeout(tutTry,600);}

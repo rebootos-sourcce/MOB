@@ -68,6 +68,8 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
 
   g('ANSWERED');
   {
+    /* an avatar that is set up, so the ask is a read and not a setup (tests/hubsetup.js) */
+    await p.evaluate(() => { CURP.avatar = Object.assign(avatarBlank(), CURP.avatar, { description: 'Someone calm', shedDescription: 'The one who panics' }); });
     const a = await hub('how is my avatar'), r = await turn('what did you just say');
     ok(a.hit && a.line, 'the hub answered: ' + a.line);
     ok(mine(r.body).indexOf(a.line) >= 0, 'the next request carries it as CQ\'s own turn: ' + all(r.body));
@@ -84,7 +86,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     const say = stSrcSpeak; stSrcSpeak = function () { return false; };
     qpgIds = function () { return [1, 2]; }; REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, 10);
     const had = new Set(HUB.log || []); const beat = () => new Promise(z => setTimeout(z, 600));
-    hubTry('run a quick release'); await beat(); hubTry('25'); await beat(); hubTry('yes'); const id = RUN.id;
+    hubTry('run a quick release'); await beat(); hubTry('20'); await beat(); hubTry('yes'); const id = RUN.id;
     for (let i = 0; i < 400 && !(HUB.log||[]).some(x => x.job !== undefined && !had.has(x)); i++) await new Promise(z => setTimeout(z, 100));
     const j = (HUB.log||[]).filter(x => x.job !== undefined && !had.has(x)).pop() || {};
     const out = { id, rc: rcptOf(CURP.id, false).filter(r => r.id === id).length, line: j.line, job: j.job };

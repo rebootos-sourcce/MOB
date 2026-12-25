@@ -65,13 +65,13 @@ function hubNorm(text){
    release is staged runs it. Ready, I am ready and a bare okay are yeses here
    and only here, because a release is waiting on them. */
 var HUB_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|ready|i am ready|i'm ready|im ready|go|begin|start|go ahead|do it|start it|begin it|go on)(?: (?:please|now|begin|start|go|do it|ready))?$/;
-var HUB_NO=/^(?:no|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
+var HUB_NO=/^(?:no|no thanks|no thank you|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
 var HUB_QR1=/^(?:(?:do|run|start|begin|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?quick release\b\s*(.*)$/;
 var HUB_QR2=/^(?:do|run|start|begin|open|make|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;
 var HUB_QR_NOT=/^(?:is|was|isn't|doesn't|does|did|won't|keeps|has|had|didn't|never|always|broke|broken)\b/;
 var HUB_AVATAR=/^(?:how is|how are|what is|tell me about|check on|check in on|update me on|give me an update on|where is|status of)\s+my avatar(?:\s+(?:doing|going|today|now|right now|at))*$/;
 var HUB_HEAVY=[
- /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top)(?:\s+(?:thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
+ /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top|main)(?:\s+(?:thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
  /^(?:what is|which is)\s+(?:weighing|sitting|pressing|heaviest)(?:\s+(?:on me|in me|on|for me))?(?:\s+(?:the )?(?:most|heaviest|hardest))?(?:\s+(?:right now|now|today))?$/,
  /^(?:what is|which is)\s+(?:carrying|holding)\s+the\s+most(?:\s+charge)?(?:\s+(?:right now|now|today|in me))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:most|heaviest)\s+(?:charged|loaded|weight|load)(?:\s+(?:thing|one|pattern|address))?$/];
@@ -145,7 +145,7 @@ var HUB_THREAD=[
  /^where\s+(?:did|do)\s+we\s+(?:leave off|leave it|stop|get to|finish)(?:\s+(?:last time|before|yesterday))?$/,
  /^(?:what|which)\s+(?:did we|have we|is|are)\s+(?:leave\s+)?open$/,
  /^where\s+(?:were|are)\s+we$/,
- /^(?:pick up|take me back to|go back to)\s+where\s+we\s+(?:left off|were|stopped)$/];
+ /^(?:pick up|take me back to|go back to)\s+(?:from\s+)?where\s+we\s+(?:left off|were|stopped)$/];
 /* WHAT CAN YOU DO, and the one follow up. The finding that added them (UX
    review of 0c1ac6dd9, 22 December): nothing on the page said what CQ could run
    and "what can you do" matched no command, so it went to the model as a
@@ -190,6 +190,16 @@ var HUB_ARCH=[HUB_FIG('archetypes?'),/^(?:which|what) archetypes? am i$/];
 var HUB_POINTS=[HUB_FIG('points'),/^how many points (?:do i have|have i got|have i earned|have i)(?: (?:now|today|so far))*$/];
 var HUB_DID=[/^(?:what have i|what did i) (?:achieved?|earned?)(?: (?:so far|lately|today|this week))*$/,/^(?:what are|tell me|list|read me) my (?:achievements|badges)(?: so far)?$/];
 var HUB_DOING=/^how am i (?:doing|going|getting on)(?: (?:right now|now|today|so far|lately|this week))*$/;
+/* WHAT THE EXAM STILL MISSED, 24 December. The sun sign, the chosen stack and
+   the daily summary's own lines, each read off the page that draws it, and two
+   things CQ can not do, said plainly instead of left to a model that might say
+   it did. Anchored whole, as every one above is. */
+var HUB_SUN=[HUB_FIG('(?:sun|star|zodiac) sign'),/^(?:what|which) (?:(?:sun|star|zodiac) )?sign am i$/];
+var HUB_WHO=[/^who am i$/,HUB_FIG('stack')];
+var HUB_MORNING=[/^(?:read|give|tell|show)(?: me)? my (?:morning|(?:morning|daily) summary)(?: (?:now|today|please))?$/,/^what is my (?:morning|daily) summary$/];
+/* only the app's own numbers: "put my kids to bed at 8" is an evening */
+var HUB_SETNUM=/^(?:set|put|change|move|turn) my (?:c ?q|d ?q|coherence|shadow weight|score|anger|shame|guilt|fear|grief|apathy|desire|pride|craving|sadness|anxiety|[a-z]+ law|law of [a-z]+) (?:down |up |back )?(?:to|at) (?:a )?(?:\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten)$/;
+var HUB_REMIND=/^(?:remind me|set (?:me )?(?:a|an) (?:reminder|alarm)|set my alarm)(?: to [a-z' ]+?)? (?:(?:(?:at|in|for|on|every) )?(?:\d{1,4}|one|two|three|four|five|six|seven|eight|nine|ten|noon|midnight|an hour|half an hour|day|night|the morning|the evening|(?:sun|mon|tues|wednes|thurs|fri|satur)day|tomorrow|tonight|am|pm|o'clock|minutes?|hours?|morning|evening)(?: |$))+$/;
 /* EVERY PAGE BY THE NAME ON ITS DOOR, 24 December (CQ design T9). The names
    are read off TABDEF and TABEXTRA (engine/core.js), so a page added there
    opens by name with nothing written here. HUB_PAGE_TOO is only what people
@@ -201,6 +211,11 @@ var HUB_PAGE=/^(open|show me|pull up|bring up|switch to|jump to|let me see|can i
 function hubPageOf(name){
  var n=HUB_PAGE_TOO[name]||name;
  return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return T.nm.toLowerCase()===n;})[0]||null;}
+/* the same pages for the reply model to name (engine/cqplug.js). A closed page
+   and one whose name is an ordinary word are left out, and the page is asked about first: a guess never moves anyone */
+function hubPageNets(){
+ return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return !T.held&&T.k!==TAB.STORY&&!HUB_PAGE_PLAIN.test(T.nm.toLowerCase());}).map(function(T){
+  return {name:'open-'+T.nm.toLowerCase().replace(/[^a-z0-9]+/g,'-'),arg:T.nm.toLowerCase(),offer:'Open '+T.nm+'?'};});}
 function hubAskPage(t,raw){
  var m=HUB_SHOW.exec(t); if(m)return {arg:HUB_SURFACE[m[1]]||''};
  m=HUB_PAGE.exec(t); var T=m&&hubPageOf(m[2]); if(!T)return null;
@@ -240,31 +255,60 @@ function hubAskAff(t){
  if(HUB_AFF_NOT.test(th))return false;
  return {arg:th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim()};}
 cqPlug({id:'delete',asks:[{name:'del',kind:'job',words:function(t,raw){var d=hubDel(t,raw); return d&&{arg:d.arg};}}]});
-cqPlug({id:'release',asks:[{name:'audio',kind:'job',words:hubAskAudio},{name:'qr',kind:'job',words:hubAskQr}]});
+cqPlug({id:'release',asks:[{name:'audio',kind:'job',net:'audiobook',offer:'Want an audiobook release?',words:hubAskAudio},
+ {name:'qr',kind:'job',net:'quick-release',offer:'Want a quick release?',words:hubAskQr}]});
 cqPlug({id:'avatar',asks:[
- {name:'challenges',kind:'read',also:true,words:[HUB_CHALS]},
+ {name:'challenges',kind:'read',net:'avatar-challenges',also:true,words:[HUB_CHALS]},
  {name:'relat',kind:'read',also:true,words:function(t){var m=HUB_RELAT.exec(t); return m&&{arg:m[1]};}},
- {name:'avatar',kind:'read',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
-cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',also:true,words:HUB_CHANGED},
- {name:'cq',kind:'read',also:true,words:HUB_CQ},{name:'dq',kind:'read',also:true,words:HUB_DQ},
- {name:'laws',kind:'read',also:true,words:HUB_LAWS},{name:'doing',kind:'read',also:true,words:[HUB_DOING]}]});
+ {name:'avatar',kind:'read',net:'avatar-status',also:true,words:[HUB_AVATAR,HUB_WHERE]}]});
+cqPlug({id:'record',asks:[{name:'heaviest',kind:'read',net:'heaviest-pattern',also:true,words:HUB_HEAVY},{name:'changed',kind:'read',net:'what-changed',also:true,words:HUB_CHANGED},
+ {name:'cq',kind:'read',net:'cq-score',also:true,words:HUB_CQ},{name:'dq',kind:'read',net:'dq-score',also:true,words:HUB_DQ},
+ {name:'laws',kind:'read',net:'lowest-laws',also:true,words:HUB_LAWS},{name:'doing',kind:'read',net:'progress-so-far',also:true,words:[HUB_DOING]},
+ {name:'morning',kind:'read',net:'daily-summary',words:HUB_MORNING}]});
 cqPlug({id:'pages',asks:[
- {name:'show',kind:'read',words:hubAskPage},
+ {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
  {name:'back',kind:'read',words:[HUB_BACK]}]});
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
- {name:'help',kind:'read',words:[HUB_HELP]},{name:'tour',kind:'read',words:HUB_TOUR},{name:'thread',kind:'read',words:HUB_THREAD}]});
-cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',words:HUB_RITUAL}]});
-cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',also:true,words:HUB_REL}]});
-cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',words:function(t){
+ {name:'help',kind:'read',net:'what-cq-can-do',words:[HUB_HELP]},{name:'tour',kind:'read',net:'app-tour',offer:'Want the tour?',words:HUB_TOUR},
+ {name:'thread',kind:'read',net:'where-we-left-off',words:HUB_THREAD},
+ {name:'setnum',kind:'read',words:[HUB_SETNUM]},{name:'remind',kind:'read',words:[HUB_REMIND]}]});
+/* GO DEEPER, 24 December (engine/srclucid.js): a request, answered by the model
+   with the aim this sets and never by "what do you mean by that" */
+cqPlug({id:'deeper',asks:[{name:'deeper',kind:'read',words:function(t,raw){return lucRead(raw).deep?{arg:''}:null;}}]});
+cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',net:'todays-ritual',words:HUB_RITUAL}]});
+cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',net:'past-releases',also:true,words:HUB_REL}]});
+cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',net:'wisdom-card',words:function(t){
  var m=hubFirst(HUB_KNOW,t); return m&&{arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}}]});
-cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',words:hubAskAff}]});
+cqPlug({id:'affirmation',asks:[{name:'aff',kind:'job',net:'new-affirmation',offer:'Want a new affirmation?',words:hubAskAff}]});
 /* the first ask only opens the listening; the job is keeping it once they stop */
-cqPlug({id:'story',asks:[{name:'story',kind:'read',words:HUB_STORY},{name:'keep',kind:'job',words:hubAskKeep}]});
-cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',also:true,words:HUB_ARCH}]});
-cqPlug({id:'progress',asks:[{name:'points',kind:'read',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',also:true,words:HUB_DID}]});
-/* ctx is {staged, story, helped, counting, deleting, gone, running}, all booleans. Returns null for anything that is not a request on
+cqPlug({id:'story',asks:[{name:'story',kind:'read',net:'tell-a-story',offer:'Want to tell me a story?',words:HUB_STORY},
+ {name:'keep',kind:'job',net:'keep-this-talk',offer:'Want to keep this talk?',words:hubAskKeep}]});
+cqPlug({id:'stack',asks:[{name:'archetype',kind:'read',net:'archetypes',also:true,words:HUB_ARCH},
+ {name:'sun',kind:'read',net:'sun-sign',words:HUB_SUN},{name:'stack',kind:'read',net:'chosen-stack',words:HUB_WHO}]});
+cqPlug({id:'progress',asks:[{name:'points',kind:'read',net:'points',also:true,words:HUB_POINTS},{name:'achieved',kind:'read',net:'achievements-earned',also:true,words:HUB_DID}]});
+/* THE QUEST, 24 December (ui/questui.js has the hands). Every form names the
+   word quest except the level, which is asked with its own number or by "my
+   level", so a story about somebody's quest starts nothing. A level has no net:
+   its size is the person's, so the model may never bring one up. */
+var HUB_QUEST=[/^(?:what is|which is|tell me|tell me about|show me|read me|how is|where am i (?:on|in|with)|what day (?:am i on|is it) (?:in|on|of|for))\s+(?:my|today's|the)\s+(?:side\s+)?quest(?:\s+(?:going|today|now|right now|again))*$/,
+ /^(?:do i have|am i on)\s+a\s+quest(?:\s+(?:today|now|on|right now))*$/];
+var HUB_QUESTWHY=/^(?:why (?:this|that|my|do i have this|am i on this|did you (?:pick|give me|choose) (?:this|that))\s+quest|why is (?:this|that) my quest|what is my quest for)$/;
+var HUB_QUESTSHOW=/^(?:(?:open|show me|take me to|go to)\s+(?:my\s+)?(?:quests|quest page|quest screen)|(?:give me|offer me|start|show me|find me|choose|pick|i want)\s+a\s+(?:new\s+)?quest)$/;
+var HUB_QUESTACT=/^(pause|resume|restart|continue|unpause|stop|end|quit|cancel|drop)\s+(?:my|the|this)\s+quest(?:\s+(?:for now|now|today|again))?$/;
+var HUB_QUESTLV=/^(?:change|set|move|switch|put|turn|make|take)\s+(?:my|the)\s+(?:quest(?:'s)?\s+)?(level|quest)(?:\s+(?:up|down))?(?:\s+to)?(\s+level)?(?:\s+(1|2|3|one|two|three))?$/;
+var HUB_QUESTADD=/^(?:add|put)\s+(.{2,120}?)\s+(?:to|in|into)\s+(?:my|the|this)\s+quest$/;
+function hubQuestAct(w){return function(t){var m=HUB_QUESTACT.exec(t); return m&&w.indexOf(m[1])>=0?{arg:''}:null;};}
+cqPlug({id:'quest',asks:[{name:'quest',kind:'read',net:'my-quest',words:HUB_QUEST},{name:'questwhy',kind:'read',net:'why-this-quest',words:[HUB_QUESTWHY]},
+ {name:'questshow',kind:'read',net:'choose-a-quest',offer:'Want to see your quest page?',words:[HUB_QUESTSHOW]},
+ {name:'questpause',kind:'job',net:'pause-quest',offer:'Want to pause your quest?',words:hubQuestAct(['pause'])},
+ {name:'questresume',kind:'job',net:'resume-quest',offer:'Want to start your quest again?',words:hubQuestAct(['resume','restart','continue','unpause'])},
+ {name:'queststop',kind:'job',words:hubQuestAct(['stop','end','quit','cancel','drop'])},
+ {name:'questlevel',kind:'job',words:function(t){var m=HUB_QUESTLV.exec(t); if(!m||(m[1]==='quest'&&!m[2]&&!m[3]))return null;
+  return {arg:({one:'1',two:'2',three:'3'})[m[3]]||m[3]||''};}},
+ {name:'questadd',kind:'job',words:function(t){var m=HUB_QUESTADD.exec(t); return m&&{arg:m[1]};}}]});
+/* ctx is {staged, story, helped, counting, deleting, gone, running, offered}, all booleans. Returns null for anything that is not a request on
    the list, or {intent, arg}. arg is the story a quick release names, the
    surface a show names, and nothing else. What is waiting for an answer is read
    here first; an ask is whatever card fits (engine/cqplug.js). */
@@ -283,6 +327,8 @@ function hubIntent(text,ctx){
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  if(ctx.staged){
+  /* "Release it?" is answered in its own words too */
+  if(ctx.offered&&/^(?:yes )?(?:release it|let it go)$/.test(t))return {intent:'confirm',arg:''};
   if(HUB_YES.test(t))return {intent:'confirm',arg:''};
   if(HUB_NO.test(t))return {intent:'decline',arg:''};}
  return cqMatch(t,text,ctx);}

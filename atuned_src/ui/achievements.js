@@ -41,7 +41,7 @@
    below, whose one action writes through chalEnrolSave and ritChalMark,
    the same two writers the station card uses.
    ============================================================ */
-var ACH={sel:null};
+var ACH={sel:null, two:false};
 /* the last one looked at, per profile, in the browser store like the tab a
    person left off on (source.tab): where a person is looking is the
    device's, never the record's (ca-26, his D10) */
@@ -169,7 +169,7 @@ function achRender(){
    +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true">'+mark+'</svg>'
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
- var h='<div class="ach">';
+ var h='<div class="ach">'+achTwoHtml();
  BANDS.slice().reverse().forEach(function(b){
   var col=seatCol(b), L=(by[b]||[]).sort(sort);
   h+=grp('data-band="'+esc(b)+'"',b,cnSeatMark(BANDS.indexOf(b)),col,L.map(function(t){
@@ -180,10 +180,66 @@ function achRender(){
   return achIcHtml(t,col,{match:!!m, pulse:pick===t.id});}));
  host.innerHTML=h+'</div>';
  host.querySelectorAll('.ach-ic').forEach(function(btn){
-  btn.onclick=function(){achPress(btn.getAttribute('data-id'));};});}
+  btn.onclick=function(){achPress(btn.getAttribute('data-id'));};});
+ host.querySelectorAll('[data-fit]').forEach(function(btn){
+  btn.onclick=function(){achFit(btn.getAttribute('data-fit')==='yes');};});}
+
+/* THE TWO, OFFERED BACK FOR A YES, 25 December (primaryTwo, engine/quest.js).
+   The quiz's twelve answers single out up to two archetypes, every page called
+   them this person's, and nobody had asked. It is asked here, once, at the top,
+   beside what the person is working toward. A tie names nobody and a record
+   with no answers has nothing to ask, so neither draws anything. Not an award
+   and not a level: no points, no ring, no figure.
+
+   A yes leaves the two standing under their own heading. A no takes the names
+   off every page (archMine, primaryTwo) and this band goes with them. Both
+   answers stay on the screen until the person leaves the page, so a press that
+   slipped can be put right, and a new quiz asks again. */
+function achTwoCss(){
+ if(document.getElementById('achtwocss'))return;
+ var s=document.createElement('style'); s.id='achtwocss';
+ s.textContent='.ach-tw{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;padding:6px 0}'
+  +'.ach-tws{display:flex;gap:16px}'
+  +'.ach-tw1{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:88px;padding:6px 4px;border:0;border-radius:var(--rs);background:none;font:inherit;cursor:help}'
+  +'.ach-tw1 svg{width:44px;height:44px;fill:none;stroke:var(--accent);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}'
+  +'.ach-tw1 span{font-size:13px;color:var(--ink)}'
+  +'.ach-twq{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}.ach-twq p{margin:0;font-size:15px;color:var(--ink)}'
+  +'.ach-twb{display:flex;gap:12px}.ach-twb .btn{min-width:72px;min-height:44px}'
+  +'.ach-twb .btn[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}';
+ document.head.appendChild(s);}
+function achTwoHtml(){
+ if(!(typeof ritOwn==='function'&&ritOwn())||!CURP.archSeed)return '';
+ var T=primaryTwo(CURP,true), said=CURP.archSeed.said||null, one=T.two.length===1;
+ if(T.from!=='quiz'||!T.two.length||(said&&!said.yes&&!ACH.two))return '';
+ achTwoCss();
+ var ask=!said||ACH.two, b=function(k,w,on){
+  return '<button type="button" class="btn" data-fit="'+k+'" aria-pressed="'+(said?said.yes===on:false)+'">'+w+'</button>';};
+ return '<section class="ach-band ach-two" data-two="1" style="--c:var(--accent)">'
+  +'<div class="ach-hd"><svg class="ach-hm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>'
+  +'<span class="ach-hn">'+(one?'Your archetype':'Your archetypes')+'</span></div>'
+  +'<div class="ach-tw"><div class="ach-tws">'+T.two.map(function(x){var A=avArchByName(x.nm);
+    return '<button type="button" class="ach-tw1" data-tip-k="'+esc(x.nm)+'" data-tip="'+esc(unpackOf(x.nm,'archetype')||x.nm)+'">'
+     +(A?avArchIc(A):'')+'<span data-say="name">'+esc(x.nm)+'</span></button>';}).join('')+'</div>'
+  +(ask?'<div class="ach-twq"><p id="achfitq">'+(one?'Does this one fit you?':'Do these two fit you?')+'</p>'
+    +'<div class="ach-twb" role="group" aria-labelledby="achfitq">'+b('yes','Yes',true)+b('no','No',false)+'</div></div>':'')
+  +'</div></section>';}
+/* the one writer of that answer: nothing is said to be kept before it is, and a
+   save that failed leaves the record as it was */
+function achFit(yes){
+ var p=CURP, was=p&&p.archSeed?p.archSeed.said:undefined;
+ if(!(typeof ritOwn==='function'&&ritOwn())||!archSay(p,yes))return false;
+ var ok=false; try{ok=pSave()!==false;}catch(e){}
+ if(!ok){if(was===undefined)delete p.archSeed.said; else p.archSeed.said=was;
+  status('That did not save. Nothing changed.','fail'); return false;}
+ S.archSelf=archSelfLoad(p,p.id||null); ACH.two=true;
+ status(yes?'Kept. They are yours.':'Taken off. Your answers are kept.');
+ if(typeof render==='function')render();
+ achRender();
+ var f=document.querySelector('#ach [data-fit="'+(yes?'yes':'no')+'"]'); if(f)f.focus();
+ return true;}
 /* leaving the page empties it, the rule Summary and Analytics keep: a
    hidden surface never holds a stale reading */
-function achClear(){var h=document.getElementById('ach'); if(h)h.innerHTML=''; ACH.sel=null;}
+function achClear(){var h=document.getElementById('ach'); if(h)h.innerHTML=''; ACH.sel=null; ACH.two=false;}
 
 /* ---------- the last one looked at, ca-26 ---------- */
 function achLastGet(){

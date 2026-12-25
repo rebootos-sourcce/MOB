@@ -43,7 +43,9 @@ function qzCQ(reads){
 /* THE VIEWS THE OLDER READERS USE, rebuilt from the reads and never the other
    way round: reads win. answers[li*3+lens] for the laws, the arch3 and emo3
    bags for the other two, and p.laws derived. Idempotent, and it only writes
-   what a reading says. */
+   what a reading says. The answers are the Intake page's, whose every question
+   asks how often you do the law, so a reversed scene is turned round on the way
+   in: carried raw, a quiz that read Humility 8 filled the page with a 2. */
 function qzViews(p){
  if(!p||!p.intake)return p;
  var latest=qzLatest(p.intake.reads);
@@ -51,12 +53,35 @@ function qzViews(p){
  more.arch3={}; more.emo3={};
  Object.keys(latest).forEach(function(k){
   var r=latest[k], it=qzItem(r.item); if(!it)return;
-  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=r.v;
+  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=qzItemById(r.item).rev?10-r.v:r.v;
   else if(it.kind==='A')more.arch3[k]=r.v;
   else more.emo3[k]=r.v;});
  var laws=qzLaws(p.intake.reads);
- Object.keys(laws).forEach(function(nm){ p.laws[nm]=laws[nm]; });
+ /* a law with all three answers is the three together, the figure iqApply
+    holds in the session, so an answer given beside a quiz reading before
+    24 December, which never joined the list, still counts on the load */
+ var sc=iqScore(p);
+ Object.keys(laws).forEach(function(nm){ p.laws[nm]=sc[nm]?sc[nm].score:laws[nm]; });
  return p;}
+/* AN ANSWER GIVEN IN THE APP, ADDED TO THE READINGS (iqAnswer, engine/
+   intake.js), so it wins on every later load. Only for a law the quiz has read:
+   a law with no reading keeps its three answers in the bag, where nothing
+   overwrites them. li is the law's index, t the framing, v how often they do
+   the law; a reversed scene is stored the way the quiz stores it, high for the
+   cost side. round is null because this is no round of the quiz, and that is
+   also how the app's own earlier answer is known: it is retired, the quiz's own
+   readings never are. A list at the boundary's limit drops a retired reading
+   first, or one more press would write a record that will not load. */
+function qzAnswered(p,li,t,v){
+ var it=null, ls=p.intake.reads;
+ QZ_ITEMS.forEach(function(x){var q=qzItem(x.id); if(q.kind==='L'&&q.n===li+1)it=x;});
+ if(!it||!Array.isArray(ls)||!ls.some(function(r){return r&&r.item===it.id&&r.sup!==true;}))return false;
+ ls.forEach(function(r){ if(r.item===it.id&&r.lens===QZ_LENS_LA[t]&&r.round===null&&r.via==='tap')r.sup=true; });
+ while(ls.length>=QZ_READS_MAX){
+  var i=ls.findIndex(function(r){return r.sup===true;});
+  ls.splice(i<0?0:i,1);}
+ ls.push({item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false});
+ return true;}
 /* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
    Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
    reversal applied) leads the next by 1.0 or more; else the K line for the

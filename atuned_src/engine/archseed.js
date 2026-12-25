@@ -136,7 +136,20 @@ function archSeedShare(p){
 function archSelfLoad(p,rec){
  var a=p&&p.archSeed;
  if(!a||!archSelfValid(a.vals)||!Array.isArray(a.order))return null;
- return {rec:rec==null?null:rec, vals:a.vals.slice(), order:a.order.slice()};}
+ return {rec:rec==null?null:rec, vals:a.vals.slice(), order:a.order.slice(), no:archRefused(p)};}
+
+/* THE PERSON'S OWN YES OR NO, 25 December. The answers single out up to two
+   archetypes and nothing ever asked whether they fit (24 December, the
+   Achievements card: offer the two back for a yes). said is that answer, kept
+   beside the answers it is about, so a new quiz is a new archSeed and is asked
+   again. A no takes nothing off the twelve strengths and moves no figure: it
+   only stops a surface from calling the two this person's. */
+function archRefused(p){var a=p&&p.archSeed; return !!(a&&a.said&&a.said.yes===false);}
+function archSay(p,yes,now){
+ if(!p||!p.archSeed||typeof yes!=='boolean')return null;
+ if(typeof showRefuse==='function'&&showRefuse('intake',p))return null;
+ p.archSeed.said={yes:yes, at:new Date(now||Date.now()).toISOString()};
+ return p.archSeed.said;}
 
 /* THE BOUNDARY'S CHECK, for validateProfile (schema.js). The seed rode the
    quiz's #r= link and validateProfile, which builds its result from the
@@ -157,9 +170,37 @@ function archSeedValid(a){
   ||!o.every(function(v,i){return Number.isInteger(v)&&v>=0&&v<ARCH.length&&o.indexOf(v)===i;}))
   errs.push('archSeed.order is not one to four distinct archetypes');
  if(a.at!==undefined&&typeof a.at!=='string')errs.push('archSeed.at is not a date');
+ if(a.said!==undefined&&a.said!==null&&(typeof a.said!=='object'||typeof a.said.yes!=='boolean'||isNaN(Date.parse(a.said.at))))
+  errs.push('archSeed.said is not a yes or a no with its date');
  return errs;}
 
+/* WHAT THE TWELVE ANSWERS SINGLE OUT, 24 December. The order is a sort, and a
+   sort puts equal answers in ARCH's order, so twelve blanks came out as
+   Warrior, then Sage, and CQ said "Your first archetype is Warrior" as if the
+   person had told it. A place is held only by a strength above every one after
+   it, and the list stops at the first tie: a tie at the top names nobody, a
+   tie under a clear first leaves the first standing alone. Up to four, the
+   width the seed writes. */
+function archLead(vals){
+ var o=vals.map(function(v,i){return i;}).sort(function(a,b){return vals[b]-vals[a];}), n=0;
+ while(n<4&&vals[o[n]]>0&&vals[o[n]]-vals[o[n+1]]>1e-9)n++;
+ return o.slice(0,n);}
+/* is the pick in S still the one the self report wrote (affinity, core.js) */
+function archSelfOn(){
+ var A=S.archSelf;
+ return !!A&&A.rec===S.rec&&A.order.length===S.arcs.length&&A.order.every(function(v,i){return v===S.arcs[i];});}
+/* THE ARCHETYPES A SURFACE MAY CALL THIS PERSON'S. A hand pick is all of what
+   was picked. A self report is what it singles out and no more, read off the
+   answers and not off the order, so a record saved before this goes quiet too. */
+function archMine(){return archSelfOn()?(S.archSelf.no?[]:archLead(S.archSelf.vals)):(S.arcs||[]).slice();}
+/* A HAND PICK STARTS FROM WHAT IS SHOWN. The order still holds the tied ones a
+   sort put in it, and a press beside them would have carried them in. */
+function archPickFrom(){if(archSelfOn())S.arcs=archMine();}
+/* answered, and nothing singled out: the one case with a sentence of its own */
+function archTied(){return archSelfOn()&&!S.archSelf.no&&!archMine().length&&S.archSelf.vals.some(function(v){return v>0;});}
+var ARCH_TIED='Your answers do not single out one archetype.';
+
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
+ Object.assign(module.exports,{archLead:archLead, archMine:archMine, archPickFrom:archPickFrom, archTied:archTied, ARCH_TIED:ARCH_TIED, archSelfValid:archSelfValid, archSeedEmpty:archSeedEmpty,
   archSeedApply:archSeedApply, archSeedClear:archSeedClear, archSeedShare:archSeedShare,
-  archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}
+  archSay:archSay, archRefused:archRefused, archSelfLoad:archSelfLoad, archSeedValid:archSeedValid});}

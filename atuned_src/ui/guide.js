@@ -254,7 +254,7 @@ var GUIDE={
   {q:'#clrail', ic:'climb', nm:'Climb',
    say:'Root at the foot, crown at the top. Each row is a teacher and the coherence it opens at. A padlock means not open yet.'},
   {q:'#cnclimb', ic:'circle', nm:'Board',
-   say:'The same climb, drawn. Your field glows as far and as bright as your coherence. Press a turn or a law for its card.'},
+   say:'One road round your own face: the nine circles first, then the 21 stations in the order they open. Press a circle or a station to read it, or your face for coherence.'},
   {q:'#rdrill .cone-read', ic:'acc', nm:'Coherence',
    say:'Your coherence, read in plain words.'},
   {q:'#rdrill .cone-rec', ic:'run', nm:'The record',
@@ -656,7 +656,7 @@ function guideCss(){
 (function(){
  if(typeof document==='undefined'||typeof addEventListener!=='function')return;
  addEventListener('keydown',function(e){ if(e.key==='Escape'&&GD.open){guideShut(); e.stopPropagation();} },true);
- addEventListener('resize',function(){ if(GD.open)gdPlace(); });
+ atuResize(function(){ if(GD.open)gdPlace(); });
  addEventListener('scroll',function(){ if(GD.open)gdPlace(null); },true);
  document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('#guide'))return;

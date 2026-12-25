@@ -261,8 +261,11 @@ async function open(browser, caps, bodies) {
       /* a reading of the engine's that is in the notes today: a story that lands where the notes say the charge is */
       const text = 'I am so ashamed of what I did, my chest is tight. I am ashamed again.', im = parseStory(text).imprints[0], seat = B2K[im.band];
       const put = () => { CHARGES.forEach(c => { S.charge[c] = 0; }); S.charge[im.fetter] = 9; saveProfile(CURP); };
-      put(); __use('downb'); put(); __use('downa'); setTab(TAB.STORY); render();
+      put(); __use('downb'); put(); /* Ben has said it himself, on another day: a feeling is sent only when he named it, 24 December */ CURP.story.entries.push({ t: '2026-12-01T10:00:00Z', text: 'I am so ashamed.' }); __use('downa'); setTab(TAB.STORY); render();
       ST_TEXT = text; ST_PARSED = parseStory(text); ST_OWN = CURP;
+      /* a place is sent only when the person named it or agreed to it, 24 December, so they agree to the heaviest two first */
+      const top = []; W.filter(n => n.sq > 0).sort((x, y) => y.sq - x.sq).forEach(n => { if (AV_THE[n.b] && top.indexOf(n.b) < 0) top.push(n.b); });
+      let y = SRC_VERDICTS; top.slice(0, 2).forEach(x => { y = evVerdict(y, B2K[x], 'yes').verdicts; }); srcLandVerdicts(y);
       const first = __b(), places = /mostly at ([^.]*)\./.exec(first);
       /* the seats the notes name, turned down the way the page does it */
       const said = Object.keys(AV_THE).filter(b => places && places[1].indexOf(AV_THE[b]) >= 0).map(b => B2K[b]);
@@ -287,11 +290,35 @@ async function open(browser, caps, bodies) {
     await p.cx.close();
   }
 
+  /* A PLACE THEY NEVER NAMED IS NEVER SENT, 24 December: the standing ruling is that CQ says a body place only when
+     the person named it or agreed. The notes sent the heaviest two, the release line's, the last entry's and the week's. */
+  g('PLACES · a body place goes only when it is theirs');
+  {
+    const p = await open(browser, CAPS, []);
+    const r = await p.evaluate(() => {
+      loadP(PERSON('Lance 15')); const o = JSON.parse(JSON.stringify(CURP)); o.id = 'placea'; o.name = 'Ana'; delete o.ex; delete o.example; delete o.showonly; PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0; render();
+      const said = t => { SRC_BRIEF_USED = []; SRC_BRIEF_LAST = null; const b = srcPersonBriefNow({ names: [], emails: [], ids: [] }, t || 'what did I say in my journal'); return b ? b.text : ''; };
+      const named = t => Object.keys(AV_THE).filter(b => t.replace(/they tagged [^.]*\./g, '').indexOf(' at ' + AV_THE[b]) >= 0 || new RegExp('The ' + b + ' point', 'i').test(t));
+      const at = new Date().toISOString(), bare = 'Argued with my boss about the deadline and I just took it, I was so ashamed and afraid.';
+      const put = x => { CURP.story.entries = [Object.assign({ t: at, text: bare, imprints: [], bands: { solar: 3, heart: 6, sacral: 5 }, lex: LEX_VERSION }, x)]; };
+      const seat = W.filter(n => n.sq > 0).sort((a, b) => b.sq - a.sq)[0].b;
+      put({}); const none = said(); put({ verdicts: [{ seat: B2K[seat], v: 'yes' }] }); const yes = said(); put({ placed: [{ seat: B2K[seat], at: B2K[seat], w: 'there' }] }); const told = said();
+      put({ placed: [{ seat: B2K[seat], at: B2K[seat], w: 'there' }], verdicts: [{ seat: B2K[seat], v: 'no' }] }); const no = said();
+      return { seat, none: [none.length, named(none)], yes: named(yes), told: named(told), no: named(no), t: none.slice(-220) };
+    });
+    ok(r.none[0] > 0 && !r.none[1].length, 'a place nobody named is not in the notes: ' + r.none[1] + ' ' + r.t);
+    ok(r.yes.length === 1 && r.yes[0] === r.seat, 'one they agreed to is, and no other: ' + r.yes);
+    ok(r.told.length === 1 && r.told[0] === r.seat, 'one they named is, and no other: ' + r.told);
+    ok(!r.no.length, 'and one they named and then turned down is not: ' + r.no);
+    ok(p.errs.length === 0, 'no page error: ' + JSON.stringify(p.errs));
+    await p.cx.close();
+  }
+
   g('SERVER · a guess goes only to a server that knows one from a fact');
   for (const rev of ['', 'person-brief-2']) {
     const bodies = [], p = await open(browser, Object.assign({ brief: true }, CAPS, rev ? { briefRevision: rev } : {}), bodies);
     await p.evaluate(async () => {
-      loadP(PERSON('Lance 15')); const o = JSON.parse(JSON.stringify(CURP)); o.id = 'wire'; o.name = 'Ana'; delete o.ex; delete o.example; delete o.showonly; o.story = { entries: [] }; PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0;
+      loadP(PERSON('Lance 15')); const o = JSON.parse(JSON.stringify(CURP)); o.id = 'wire'; o.name = 'Ana'; delete o.ex; delete o.example; delete o.showonly; /* she named them herself, on another day: only a feeling in her own words is sent, 24 December */ o.story = { entries: [{ t: '2026-12-01T10:00:00Z', text: 'I am so ashamed. I feel guilty. I am angry. I feel afraid. I am sad. I feel numb. I am grieving.' }] }; PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0;
       setTab(TAB.STORY); render();
       SRC_MODEL.page = { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true }, at: new Date().toISOString() };
       await srcModelProbe(true); SRC_MODEL.page = SRC_MODEL.page || { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true }, at: new Date().toISOString() };
@@ -315,14 +342,15 @@ async function open(browser, caps, bodies) {
       f: srcVetLine('Heavy, yes. Glad you said it, Lance.', { text: 'it has been heavy', kind: 'friend' }), f0: srcVetLine('Heavy, yes. Glad you said it.', { text: 'it has been heavy', kind: 'friend' }), f2: srcStockCut('Lance, that was a lot to carry for so long.'),
 ...(() => { const b = srcPersonBrief({ cq: 50, mask: 'The Peacekeeper', feelings: ['Shame'], places: ['the heart'] }, { names: [], emails: [], ids: [] }), c = (l, said) => srcGuessCut(l, b, said || 'I had a bad day');
         return { h: c('That is shame. Is some of this shame?'), h1: c('It sits at the heart.'), h3: c('You said shame, and it stuck.', 'I felt shame today'), h4: c('You wear The Peacekeeper.'), h2: srcVetLine('Is some of this shame?', { text: 'I had a bad day\n' + b.text, kind: 'friend' }) }; })(),
-      e: srcFriendNeutral({ brief: { parts: [{ k: 'feel', w: ['Grief'] }] } }, srcTalkCtx({ kind: 'friend' })) }));
+      e: srcFriendNeutral({ brief: { parts: [{ k: 'feel', w: ['Grief'] }] }, hint: 'where else it happens' }, srcTalkCtx({ kind: 'friend', last: 'I had a long day at work.' })) }));
     ok(!/^It (sounds|seems)/i.test(r.a) && !/^It (sounds|seems)/i.test(r.b), 'It sounds like and It seems like openers are cut: ' + JSON.stringify([r.a, r.b]));
     ok(r.c === 'You let go of shame on Tuesday.', 'a line the brief backs is kept when the brief is part of the text');
     ok(r.f2 && /Lance/.test(r.f2), 'a reply that says the first name is not stripped by the stock cut: ' + r.f2);
     ok(r.f && r.f.ok === true && r.f0.ok === true, 'a reply that says the first name is not held by the vet: ' + JSON.stringify(r.f && r.f.reasons));
     ok(r.h === 'Is some of this shame?' && r.h1 === '' && r.h2.ok === true, 'a guess stated is cut and the same guess asked is kept: ' + JSON.stringify([r.h, r.h1, r.h2.reasons]));
     ok(r.h3 === 'You said shame, and it stuck.' && r.h4 === 'You wear The Peacekeeper.', 'their own word and a sure note may be stated: ' + JSON.stringify([r.h3, r.h4]));
-    ok(r.e && r.e !== 'Tell me more.', 'the neutral line is built from the brief when it can be: ' + r.e);
+    /* 24 December: it was built from the heaviest feeling in the notes and the topic, which said "the apathy" to a man who said anxious */
+    ok(r.e && r.e !== 'Tell me more.' && /long day at work|^What (?:happened next|was that like)\?$/.test(r.e) && !/grief|where else/i.test(r.e), 'the line that stands in is his own words, never the notes or the topic: ' + r.e);
     await p.cx.close();
   }
   await browser.close();

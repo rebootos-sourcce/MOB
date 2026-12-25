@@ -236,6 +236,8 @@ function relStart(){
  if(!RUN.open||RUN.phase!=='welcome'||RUN.quickLimit!=null)return;
  /* a worked example runs nothing: the refusal says so, the card stays on the Welcome */
  if(showRefuse('release'))return;
+ /* the observer test stands before a person's first release and starts it when it is over (ui/firsttests.js) */
+ if(ftBefore(relStart))return;
  if(typeof sfx==='function')sfx('begin',true);
  RUN.phase='opening';RUN.line=0;RUN.paused=false;
  RUN.t0=Date.now();RUN.pauseAt=0;RUN.pausedMs=0;
@@ -295,7 +297,8 @@ function relClosing(t,halted){
  if(relRestOn())out.push(REL_REST);
  return out;}
 /* THE DOSE, AS HE NAMES IT. "Do you want to release 25 left and right, 50 left
-   and right, or 100 left and right." Three quick picks beside the number
+   and right, or 100 left and right." Those three were his until 24 December,
+   when he ruled 20, 40, 60, 80, 100 (CQ_SIZES, engine/cqflow.js). Quick picks beside the number
    field, which stays: the field is what round IG ruled ("how many patterns"),
    the picks are what he reaches for, and both set the same RUN.dose. 50 is the
    book's and LINES_PER_CH's own number, but round LY moved the default to
@@ -303,15 +306,15 @@ function relClosing(t,halted){
    now, LINES_PER_CH is untouched since it is the printed card's own count and
    not a default. 100 runs past the fifty lines a printed card carries a side,
    which is safe because a pass past the head is a spoken repetition and the
-   meter never sees it: the plan, and so the price, is the same at 25 as at
-   100. The numbers are his words and are typed as his words. */
-var REL_DOSES=[25,50,100];
+   meter never sees it: a line is charged once, however often it is said. */
+var REL_DOSES=CQ_SIZES;
 /* A QUICK RUN'S SIZE IS A TOTAL, 20 December. The Quick page's Patterns slider
-   (25, 50 or 100) is the most lines the session says, and each lane (plan key)
+   (REL_DOSES) is the most lines the session says, and each lane (plan key)
    says an even share of it, rounded down to a whole number of passes, so the
-   run never says more than the slider reads and its dial is the real time of
+   run never says more than the slider reads (a plan is capped at the size too,
+   relPlan: 24 lanes at a size of 20 said 24 lines, one a lane) and its dial is the real time of
    the lines it will say (relSecFrom). relDoseOk is the one list of doses a
-   reviewed Quick run may carry: the three native picks, and what the slider
+   reviewed Quick run may carry: the native picks, and what the slider
    makes of this plan's own lanes, and nothing else. */
 function relDoseFor(keys,total){
  var k=Math.max(1,keys|0), m=REL_DOSES[REL_DOSES.length-1];
@@ -436,7 +439,7 @@ var RUN={open:false,id:null,first:false,queue:[],plan:[],sec:0,idx:0,phase:'idle
          tally:null,hits:null,settleAt:0,settled:false,
          heavy:{},look:false,rerun:false,pick:[],studioLost:false,
          ask:false,said:null,skip:false,storyT:null,grp:'story',gfocus:0,books:{},
-         mini:false,doseHeld:null,qrDoseHeld:null,quickLimit:null,qrAuth:null};
+         mini:false,doseHeld:null,qrDoseHeld:null,quickLimit:null,size:null,qrAuth:null};
 /* THE RUN IS A PLAN OF THOUGHT LINES, ruled. One pattern is one thought line
    and the line targets the address by way of the channel, so a run is a list
    of address, channel and line, capped at RUN_MAX. It is built when the run is
@@ -453,6 +456,8 @@ function relPlan(){
  /* A Quick Release selection is a ceiling, never a target or an override
     of the native run ceiling. Invalid explicit requests plan nothing. */
  if(RUN.quickLimit!=null)cap=Math.min(cap,RUN.quickLimit);
+ /* nor does any run open more lanes than the lines its size says */
+ if(RUN.size!=null)cap=Math.min(cap,RUN.size);
  /* WHOLE ADDRESSES, HEAVIEST FIRST, 17 October (meterPlanWhole, engine/
     schema.js). meterPlan cut the run key by key, so three left planned three
     of the four channels at one address and dropped its right reframe. The
@@ -693,6 +698,26 @@ function relDayRead(){
  return out;}
 /* the addresses of a list not yet released today, in the order given */
 function relDayFresh(nodes){var done=relDayRead(); return (nodes||[]).filter(function(n){return n&&!done[n.i];});}
+/* WHERE A RELEASE STARTED, WHEN IT STARTED ON THE FIELD, 25 December. The
+   Field's own Release opens Imprints with its places picked and runs nothing
+   itself (insRelOpen, ui/insightui.js), so by the time the run is picked the
+   page is Imprints and the Field is forgotten. The press is noted here as it is
+   made, with the places it hands over, and relPick reads it once: a run that
+   carries at least one of those places was started on the Field. Page memory
+   only, and one person's: another profile, or a pick with none of them in it,
+   leaves it out. */
+var REL_FIELD=null;
+function relFieldNote(e){
+ var b=e.target&&e.target.closest?e.target.closest('#bRel'):null; if(!b)return;
+ REL_FIELD=null;
+ if(S.tab!==TAB.FIELD||!CURP)return;
+ try{var x=insReleasePlan(insSelNow(),computeSeen()); if(x&&x.ok)REL_FIELD={pid:CURP.id, ids:x.ids.slice()};}catch(err){}}
+if(typeof addEventListener==='function')addEventListener('click',relFieldNote,true);
+function relOnField(ids){
+ if(RUN.from===TAB.FIELD)return true;
+ var d=REL_FIELD;
+ if(!d||RUN.from!==TAB.IMPRINTS||!CURP||d.pid!==CURP.id||!ids.some(function(i){return d.ids.indexOf(+i)>=0;}))return false;
+ REL_FIELD=null; return true;}
 function relPick(nodeIds,from){
  /* another run picked over a rest still running leaves that rest, said on
     the session it belonged to before RUN.id moves (relOutcome) */
@@ -713,6 +738,7 @@ function relPick(nodeIds,from){
  if(!(from&&Object.prototype.hasOwnProperty.call(from,'quickLimit'))&&RUN.qrDoseHeld!=null&&!mini){RUN.dose=RUN.qrDoseHeld; RUN.qrDoseHeld=null;}
  RUN.id=relRunId();
  RUN.from=(typeof S!=='undefined'&&S&&S.tab!=null)?S.tab:null;
+ RUN.field=relOnField(nodeIds);
  RUN.first=!!(CURP&&CURP.meter&&!(Number(CURP.meter.relLines)>0));
  relHush();
  RUN.queue=relOrdered(nodeIds.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;}));
@@ -725,7 +751,8 @@ function relPick(nodeIds,from){
  RUN.heavy={};RUN.look=false;RUN.books={};
  RUN.pick=RUN.queue.slice(); RUN.rerun=false; RUN.reach=null; RUN.planN=0;
  RUN.quickLimit=from&&Object.prototype.hasOwnProperty.call(from,'quickLimit')
-  ?([25,50,100].indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
+  ?(REL_DOSES.indexOf(from.quickLimit)>=0?from.quickLimit:0):null;
+ RUN.size=from&&REL_DOSES.indexOf(from.size)>=0?from.size:null;
  /* a token is this run's or nobody's: a new pick never inherits one */
  RUN.qrAuth=null;
  /* and a written release is this pick's or nobody's (ui/relwrite.js): the press that wants one sets it after relOpen */
@@ -2511,7 +2538,12 @@ function relCoolDown(){
   var seats={}; RUN.queue.forEach(function(n){seats[n.b]=1;});
   Object.keys(seats).forEach(function(b){
    var f=meterFirst(CURP,'seat:'+b,'first release at the '+String(b).toLowerCase());
-   if(f)RUN.firsts.push(f);});}
+   if(f)RUN.firsts.push(f);});
+  /* AND WHERE IT STARTED, once, for the Field's own achievement (MARKS field,
+     engine/ladder.js; relOnField, above). A run put back at boot was picked by
+     the boot, on whatever page that opened, so it says nothing about where the
+     person was. Not one of RUN.firsts: that list is the ground this run opened. */
+  if(RUN.field&&!RUN.resumed&&tally.said>0)meterFirst(CURP,FIELD_FIRST,'first release from the Field');}
  /* this pushed a snapshot by hand and then saved, which is pSnap plus pSave
     with one of the two writes done twice. */
  /* AND ITS ANSWER WAS DROPPED, pass 4, probe 6: with a store that refused
@@ -2608,7 +2640,8 @@ function relCoolDown(){
    cq0:_rq(RUN.cq0), cq1:_rq(_post&&_post.CQ), dq0:_rq(RUN.dq0), dq1:_rq(_post&&_post.DQ),
    entry:RUN.storyT||null});
   if(!RUN.rcpt.ok&&typeof status==='function')
-   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');}
+   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
+  else if(RUN.rcpt.ok&&!RUN.halted)questNamed('release',RUN.id);}
  RUN.marksNew=(function(a){var was={}; (RUN.marks0||[]).forEach(function(k){was[k]=1;});
   return a.filter(function(m){return !was[m.k];});})(relMarksNow(true));
  RUN.log.forEach(function(x){var n=BY[x.node]; x.sq1=n?n.sq:null;});
@@ -3427,7 +3460,30 @@ function relPopCss(){return [
  '.rel-sd{color:var(--ink)}',
  '@media(max-width:830px){.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{width:100%}.rel-cr .rel-cr-i{padding:8px 40px}}',
  '@media(max-width:830px){.rel-card[data-ph="opening"] .rel-stage{width:100%;padding:0 40px}}',
- '@media(max-width:830px),(max-height:899px){.rel-card[data-ph="opening"] .rel-stage{height:min(258px,calc(100% - 451px))}.rel-card #relft{top:auto;bottom:76px}.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{height:min(258px,calc(100% - 451px))}}'
+ '@media(max-width:830px),(max-height:899px){.rel-card[data-ph="opening"] .rel-stage{height:min(258px,calc(100% - 451px))}.rel-card #relft{top:auto;bottom:76px}.rel-card[data-ph="run"] .rel-mid,.rel-card[data-ph="opening"] .rel-mid{height:min(258px,calc(100% - 451px))}}',
+ /* THE RUN ON A PHONE, 24 December. The run was placed for the comp's 798 wide
+    card and the phone kept the numbers: the step dots began at 324 in a card
+    358 wide, "believing" and "feeling" ran off both edges, the rails' heads sat
+    on the address and the bars ran down through both clocks. Same pieces, same
+    order: the title and dots share the top row, the address has its own row,
+    the six words wrap to two, and the rails stand beside the list only, from
+    under the words to above the clocks. */
+ '@media(max-width:620px){'
+ +'.rel-card:is([data-ph="run"],[data-ph="opening"],[data-ph="rest"],[data-ph="done"]) .rel-top .rel-word{display:block;visibility:visible;left:18px}'
+ +'.rel-card:is([data-ph="run"],[data-ph="opening"],[data-ph="rest"],[data-ph="done"]) .rel-top .rel-rail{left:88px}'
+ +'.rel-card:is([data-ph="run"],[data-ph="opening"],[data-ph="rest"],[data-ph="done"]) .rel-topr{right:14px;gap:8px}'
+ +'.rel-card>.rel-pr{top:126px;padding:0 14px!important}'
+ +'.rel-card>.rel-pr::after{display:none}'
+ +'.rel-card>.rel-pr .rel-chips{flex-wrap:wrap;justify-content:center;row-gap:8px;margin:10px auto 0;width:320px;max-width:100%;box-sizing:border-box}'
+ +'.rel-card #relft::before{left:62px;right:62px;width:auto}'
+ +'.rel-rl{top:222px!important;bottom:214px!important;height:auto}'
+ +'.rel-rail-l{left:8px!important}.rel-rail-r{right:8px!important}'
+ +'.rel-lns{flex:1 1 0!important;height:auto;min-height:0}'
+ +'.rel-cr .rel-cr-i{padding:8px 64px}'
+ +'.rel-card[data-ph="opening"] .rel-stage{padding:0 64px}'
+ +'.rel-cr .rel-cr-i[data-d="0"]{font-size:min(20px,var(--curfs,20px))}'
+ +'.rel-cr .rel-cr-i[data-d="1"]{font-size:15px;line-height:21px}'
+ +'.rel-card[data-ph="opening"] .rel-stage>.rel-speak{font-size:20px}}'
 ].join('\n');}
 function relCss(){
  if(document.getElementById('rel-cr-css'))return;
@@ -5545,8 +5601,14 @@ function relRender(){
  if((b=document.getElementById('relbegin')))b.onclick=relStart;
  if((b=document.getElementById('relqrgo')))b.onclick=function(){
   var r=RUN.qrReady; if(!r||r.going||typeof qrGo!=='function')return;
-  if(typeof sfx==='function')sfx('begin',true);
-  qrGo(r.text,r.ids,r.limit,r.total,r.marks);};
+  var go=function(){
+   if(RUN.qrReady!==r||r.going)return;
+   /* a release CQ set up on the open talk is begun as its spoken yes begins
+      it, so the story is kept either way (hubBeginPress, ui/hub.js) */
+   if(typeof hubBeginPress==='function'&&hubBeginPress())return;
+   if(typeof sfx==='function')sfx('begin',true);
+   qrGo(r.text,r.ids,r.limit,r.total,r.marks);};
+  if(!ftBefore(go))go();};
  /* RERUN THESE, the empty card's first press: the rerun plan for what is
     picked, or for the heaviest addresses already opened when nothing picked
     is (relRerunPick), and the run begins on the same press. relMode narrows

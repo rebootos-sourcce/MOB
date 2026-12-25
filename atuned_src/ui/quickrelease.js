@@ -22,7 +22,7 @@ function qrExactObject(value,keys){
 }
 function qrCurrentPlan(run,profile){
  if(!run||!profile||!run.open||run.phase!=='idle'||run.rerun||
-    [25,50,100].indexOf(run.quickLimit)<0||!Array.isArray(run.pick)||
+    REL_DOSES.indexOf(run.quickLimit)<0||!Array.isArray(run.pick)||
     !Array.isArray(run.plan)||!run.plan.length)return null;
  var budget=meterBudget(profile), cap=Math.min(budget.cap,run.quickLimit);
  if(!Number.isFinite(cap)||cap<=0)return null;
@@ -811,6 +811,42 @@ function qrMarkOf(prov,key,pass,tail){
    ============================================================ */
 var QUICK_RELEASE_ENABLED=true;
 var QR_JOURNEY=null;
+/* THE PERSON'S OWN WORDS MAY HAVE LINES, 24 December. qrPlain refuses every
+   control character, and a line break is one, which is right for a tail, a
+   scope and an id: none of those has a second line, and a hidden character in
+   one is a fault. It was also what read the person's words, and a saved talk
+   puts a break between turns (ui/storyui.js), so every talk of two turns or
+   more read as nothing and "quick release of the boss thing" answered "Which
+   story?". So a break, a tab and the two Unicode line marks become the end of
+   a sentence here, a full stop where the line had none, so one turn never runs
+   into the next, and qrPlain then reads the line exactly as strictly as
+   before. Only for words a person typed or said, on their way in: the request
+   boundary (qrPrepare) still refuses a break, and so does what comes back. */
+function qrSaidWords(value,max){
+ if(typeof value!=='string')return null;
+ return qrPlain(value.replace(/\t+/g,' ').replace(/[^\S\r\n\u2028\u2029]*[\r\n\u2028\u2029]+\s*/g,'\n').trim()
+  .replace(/([^\n])\n/g,function(m,c){return /[.!?,;:\u2026]/.test(c)?c+' ':c+'. ';}),max);}
+/* A KEPT STORY LONGER THAN THE BOX. The box holds 1200 characters and a talk
+   may run past it. The sentences that carry weight are taken in the order they
+   were said until the room is spent, so what runs is still only their words.
+   The whole story is read for safety first: a part of an unsafe entry is not a
+   safe entry. */
+function qrStoryWords(text){
+ var all=qrSaidWords(text,200000); if(!all)return '';
+ if(typeof srcSafe==='function'&&(srcSafe(text)||srcSafe(all)||srcSafe(all.normalize('NFKC'))))return '';
+ if(all.length<=1200)return all;
+ var out='';
+ (all.match(/[^.!?\u2026]+[.!?\u2026]*/g)||[]).forEach(function(s){
+  s=s.trim(); if(!s||out.length+s.length+1>1200||!qrFoundFromText(s).length)return;
+  out+=(out?' ':'')+s;});
+ return out;}
+/* WHICH SAVED STORY THESE WORDS ARE, or null. By the words and nothing else,
+   so every door that opens a Quick Release on a story names the same one on
+   its receipt without having to pass it along. The newest wins. */
+function qrStoryOf(t){
+ var L=(typeof CURP!=='undefined'&&CURP&&CURP.story&&CURP.story.entries)||[];
+ for(var i=L.length-1;t&&i>=0;i--)if(L[i]&&typeof L[i].text==='string'&&qrStoryWords(L[i].text)===t)return L[i];
+ return null;}
 /* WHAT THE WORDS IN THIS BOX REACH, read fresh every time, 6 December. P0,
    Lance's own words: "when I type in what I want to run in quick release,
    the quick release button does not activate." It never could: readiness
@@ -841,7 +877,7 @@ function qrFoundFromText(text){
     qrSafetyCheck and friends: an isolated probe of the panel's own markup,
     with none of the sniffer loaded, reads an empty box rather than
     throwing. */
- var t=qrPlain(text,1200);
+ var t=qrSaidWords(text,1200);
  if(!t||typeof parseStory!=='function'||typeof BY==='undefined')return [];
  var p=parseStory(t), found=[];
  p.imprints.forEach(function(im){var n=BY[im.node]; if(n&&n.cf&&found.indexOf(n)<0)found.push(n);});
@@ -889,7 +925,7 @@ function qrGoReady(profile,n,text){
      same one qrFoundFromText above and the real Go press both ask. */
   var raw=typeof text==='string'?text.trim():'';
   if(!raw)return {ok:false,why:''};
-  var t=qrPlain(text,1200);
+  var t=qrSaidWords(text,1200);
   if(!t)return {ok:false,why:'That text has a character Quick Release cannot read. Try retyping it.'};
   if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC'))))
    return {ok:false,why:qrStartSay('safety-route')};
@@ -954,15 +990,20 @@ function qrSettleRun(runId,plan,dose,obs,profile){
     meter.qr.runs above is the spend's own receipt and stays what qrSettle
     checks a retry against; this is the history's, written only after the
     save landed and keyed on the same run id, so a retry that reaches here
-    writes nothing twice. Said when it fails, because the release did land. */
+    writes nothing twice. Said when it fails, because the release did land.
+    entry is the time of the story it came from, 24 December (CQ design S2),
+    set when the start was said (hubStarted, ui/hub.js) and null for any other.
+    halted said false for a run the person ended early, so CQ read a stopped
+    release back as a finished one. */
  var rq=function(v){return (typeof v==='number'&&isFinite(v))?v:null;};
  var said2=qrSaidSplit(plan,dose,obs.acknowledged);
  var rc=(typeof rcptWrite==='function')?rcptWrite(CURP,{id:runId, pid:CURP.id, t:new Date().toISOString(),
   origin:'quick', addr:queue.map(function(n){return n.i;}), lines:st.keys.length,
-  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:false,
-  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:null}):null;
+  said:said2.said|0, put:said2.put|0, fresh:(r.fresh||[]).length, halted:obs.phase!=='complete',
+  cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:RUN.storyT||null}):null;
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
+ if(rc&&rc.ok&&obs.phase==='complete')questNamed('release',runId);
  /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
     is the Quick Release's own copy of relCoolDown's, so the flush that one
     does (relFlushPicks, WHAT WAS RUN LEAVES THE PLATE) is done here as well,
@@ -1032,21 +1073,41 @@ function qrJourneyClose(){
 function qrAllSaid(profile,pick){
  return !!(pick&&pick.length)&&pick.every(function(n){
   return CHAN.every(function(c){return meterNext(profile,n.i,c[0]+c[2])<0;});});}
+/* THE MOST THIS RUN CAN SAY WITHOUT A REPEAT, 24 December. A run the rules cannot fill used to be refused at
+   Begin. The run's own dose is tried first, then each smaller one a Quick run may carry (relDoseOk's list), and
+   the first that composes whole is the answer. 0 is a run no dose can fill, which the start still names. */
+function qrDoseFit(run,profile,scope,text,mode,peak){
+ var n=(run.plan||[]).length, held=run.dose, fit=0, list=[held];
+ REL_DOSES.concat(REL_DOSES.map(function(t){return relDoseFor(n,t);})).sort(function(a,b){return b-a;})
+  .forEach(function(d){if(d<held&&list.indexOf(d)<0)list.push(d);});
+ try{
+  for(var i=0;i<list.length&&!fit;i++){
+   run.dose=list[i];
+   var p=qrPreparePassReview(run,profile,scope,'fit',text);
+   if(p.ok&&qrCompose(p.request,{mode:mode,set:null,peak:peak}))fit=list[i];}
+ }finally{run.dose=held;}
+ return fit;}
 /* the plan Go and Begin both open: checked, picked, and the screen held on
    ready. A refusal is said and answers its code; a pass answers the words. */
 function qrOpen(text,ids,limit,going,total,marks){
  var ready=qrGoReady(CURP,(ids||[]).length,text);
  if(!ready.ok){status(ready.why,'fail');return {code:'not-ready'};}
- var t=qrPlain(text,1200);
+ var t=qrSaidWords(text,1200);
  if(!t){status(qrStartSay('input'),'fail');return {code:'input'};}
  if(QR_JOURNEY)qrJourneyClose();
- relPick(ids,{quickLimit:qrPanelLimit(limit)});
+ /* the size is the ceiling as well, no more lanes than lines, and the story these words are, so its receipt can name it and it leaves the
+    list of what is ready (storyReleased, engine/storyname.js) */
+ var from={quickLimit:qrPanelLimit(limit==null?total:limit)}, ent=qrStoryOf(t); if(ent)from.story_t=ent.t;
+ relPick(ids,from);
  if(!RUN.open||!RUN.plan.length){
   var why=RUN.open&&qrAllSaid(CURP,RUN.pick)?'spent':'authority';
   relClose();status(qrStartSay(why),'fail');return {code:why==='spent'?'spent':'plan'};}
  /* the Quick page's Patterns slider is a total: the dose is its share of this plan's lanes */
  if(total!=null){if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=relDoseFor(RUN.plan.length,total);}
  var mk=qrMarksClean(marks);
+ var fit=qrDoseFit(RUN,CURP,'device:'+RUN.id,t,(typeof relVoiceOn==='function'&&relVoiceOn())?'audio':'text',qrPeakOf((qrTopMark(mk)||{}).score));
+ if(fit&&fit<RUN.dose){if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=fit;
+  status('This session says '+(fit*RUN.plan.length)+' lines. More would repeat a line.','warn');}
  RUN.qrReady=Object.freeze({text:t,ids:(ids||[]).slice(),limit:limit,going:going,total:total,marks:mk});
  RUN.qrMarks=mk.length?Object.freeze({text:t,marks:mk}):null;
  relRender();
@@ -1114,7 +1175,7 @@ function qrGo(text,ids,limit,total,marks){
    status(qrStartSay(tr.refused()?'generation-failed':out.code),'fail');}
   return out;});}
 function qrPanelLimit(v){
- return [25,50,100].indexOf(v)>=0?v:25;
+ return REL_DOSES.indexOf(v)>=0?v:REL_DOSES[0];
 }
 /* what is left and which period it is left in, or null where the meter
    cannot say. One reading for the chip's figure and its sentence, so the two
@@ -1186,9 +1247,9 @@ const QR_GO_GL='<path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/>';
    the same values and goes without anything to unify. The dose a quick run
    reads is RUN.dose, which only the ordinary row's Patterns field sets, and
    always did. The one setting that was this panel's alone was its Patterns
-   select, the run's ceiling on allowance (RUN.quickLimit, 25, 50 or 100).
-   With the row gone it holds at qrPanelLimit's own floor, 25, the value it
-   opened on, which is the cautious ceiling: a ceiling only ever plans fewer.
+   select, the run's ceiling on allowance (RUN.quickLimit, one of REL_DOSES).
+   With the row gone it is the run's own size, or qrPanelLimit's floor where
+   none is given, which is the cautious ceiling: a ceiling only ever plans fewer.
 
    So the panel is one bar: the release mark leading (its identity, and the
    allowance on tap), the words, and Go as a ring at the end, which Enter in
@@ -1279,7 +1340,9 @@ var QPG_IC={
  min:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>'};
 function qpgIc(k){
  return '<svg class="oi" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+QPG_IC[k]+'</svg>';}
-/* minutes of a session of this many lines at the speed set now, to one decimal. The pace is the one relPick
+/* A SIZE READS IN MINUTES, 24 December, his words: "I think 2 minutes is the way to go. And when I click on
+   the start, it'll show me like 2 minutes and then the number of patterns." The run's own clock, a line every
+   relSpace() seconds: minutes of a session of this many lines at the speed set now, to one decimal. The pace is the one relPick
    opens the next run at (ui/release.js, the same expression; tests/quickf.js F4 holds the two together) */
 function qpgPace(){return Math.max(0.5,Math.min(2,Math.round(22/(RUN.speed||2.2))/10));}
 function qpgMin(lines){return Math.round(lines*relSpace(qpgPace())/6)/10;}
@@ -1338,18 +1401,19 @@ function qpgGenerate(){
  var box=document.getElementById('qpg-text'); if(!box)return;
  QPG.text=box.value;
  /* banked marks ride with the words they were made from, and only while the box still holds exactly those words */
- /* a new line in the box is layout, not a character to refuse: qrPlain turns away any control character, so the
-    press folds the lines into one sentence after the marks are matched */
- qpgRun(box.value.replace(/\s*[\r\n]+\s*/g,' '),(QPG.marks&&box.value===QPG.marksText)?QPG.marks:null,box);}
+ /* a line break is read by qrSaidWords in qpgRun, which ends the sentence there */
+ qpgRun(box.value,(QPG.marks&&box.value===QPG.marksText)?QPG.marks:null,box);}
 /* THE PRESS, for any words: the box's own Generate, and the Journal's (j3Generate), which hands the bold words
    and the marks it read. box is the page's text box when there is one. */
-function qpgRun(raw,mkUse,box,total){
+/* pick, when CQ has already named the patterns (ui/hub.js): those addresses and
+   not another reading of the words */
+function qpgRun(raw,mkUse,box,total,pick){
  var tot=total||QPG.total;
- var t=qrPlain(raw,1200);
+ var t=qrSaidWords(raw,1200);
  if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
- var ids=qpgIds(t);
+ var ids=pick||qpgIds(t);
  if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'Nothing on this record is open to release yet.','fail'); return;}
  if(typeof sfx==='function')sfx('tap');
  if(typeof showOnly==='function'&&showOnly()){
@@ -1357,7 +1421,7 @@ function qpgRun(raw,mkUse,box,total){
      ruling): the ready screen is drawn for it, and Begin asks qrGoReady
      again, which refuses in words. */
   if(QR_JOURNEY)qrJourneyClose();
-  relPick(ids,{quickLimit:qrPanelLimit()});
+  relPick(ids,{quickLimit:qrPanelLimit(tot)});
   if(!RUN.open)return;
   if(RUN.qrDoseHeld==null)RUN.qrDoseHeld=RUN.dose; RUN.dose=relDoseFor(RUN.plan.length,tot);
   var qmk=qrMarksClean(mkUse); RUN.qrReady=Object.freeze({text:t,ids:ids.slice(),limit:undefined,going:false,total:tot,marks:qmk}); RUN.qrMarks=qmk.length?Object.freeze({text:t,marks:qmk}):null;
@@ -1367,10 +1431,34 @@ function qpgRun(raw,mkUse,box,total){
  if(RUN.open&&typeof relListenOpen==='function')relListenOpen();
  /* the press is over: focus goes to Begin, so no hint from this button stays up over the pop-up */
  var go=document.getElementById('relqrgo'); if(go)go.focus();}
+/* THE WAY OUT ON A PHONE, 24 December. The bar's second tier is taken off this
+   page, which on the computer leaves the sections above it. On a phone that tier
+   is the whole menu, so opening the menu on Quick showed Quick and nothing else
+   and only the logo left. The menu opens in full here now, and the page has a
+   Close, which goes back to the page before it. The rules are here because the
+   page is this file's. */
+var QPG_FROM=null;
+function qpgCss(){
+ if(document.getElementById('qpg-out-css'))return;
+ var s=document.createElement('style'); s.id='qpg-out-css';
+ s.textContent='#quickpg .qpg-x{display:none}'
+  +'@media(max-width:720px){html>body.tab-quick .app>.top.navopen #tabbar{display:grid!important}'
+  +'#quickpg .qpg-x{grid-area:1/1;justify-self:end;align-self:center;width:44px;height:44px;margin:0;padding:0;display:grid;place-items:center;box-sizing:border-box;'
+  +'border:1px solid #C3D0D8;border-radius:50%;background:#fff;color:#1B1714;cursor:pointer}'
+  +'#quickpg .qpg-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}'
+  +'#quickpg .qpg-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}}';
+ document.head.appendChild(s);}
+function qpgClose(){
+ var k=QPG_FROM; QPG_FROM=null;
+ setTab(typeof k==='number'&&k!==TAB.QUICK?k:TABHOME);
+ var t=document.getElementById('navtog'); if(t&&t.offsetParent)t.focus();}
 function qpgRender(){
  var h=document.getElementById('quickpg'); if(!h)return;
+ qpgCss();
  if(!h.firstChild){
   h.innerHTML='<div class="qpg-col">'
+   /* the phone's way out (qpgCss): first in the keyboard order, on the title's row, hidden on the computer */
+   +'<button type="button" class="qpg-x" id="qpg-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
    +'<h1 class="qpg-t"><i class="qpg-mark">'+QPG_BOLT+'</i><span>Quick Release</span></h1>'
    /* the order in the page is the keyboard order: the line, the two sounds, the stops, the bolt. The
       stylesheet puts the sounds left of the line and the stops beside the title */
@@ -1386,6 +1474,7 @@ function qpgRender(){
   /* Enter generates, as it did on the Imprints bar: it opens the ready pop-up, where nothing starts and
      nothing is charged until Begin. Shift and Enter is a new line. */
   box.onkeydown=function(ev){if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();qpgGenerate();}};
+  h.querySelector('#qpg-x').onclick=qpgClose;
   h.querySelector('#qpg-go').onclick=qpgGenerate;
   h.querySelector('#qpg-audio').onclick=function(){
    if(!stVoiceCan()){status('This device cannot play the audiobook voice.','fail');return;}
@@ -1424,7 +1513,7 @@ function qrPopZoom(){
  return Math.max(.3,Math.min(1.2,W/1440,H/900,(W-32)/798,(H-48)/764));}
 function qrPopFit(){
  var c=document.querySelector('#rel .qpop-card'); if(c)c.style.zoom=qrPopZoom().toFixed(4);}
-if(typeof window!=='undefined')window.addEventListener('resize',qrPopFit);
+atuResize(qrPopFit);
 function qrPopHtml(rq){
  var nm=String((typeof CURP!=='undefined'&&CURP&&CURP.name)||'').split(/[,\s]/)[0];
  /* the starting profile is named You, which is not a name to greet */

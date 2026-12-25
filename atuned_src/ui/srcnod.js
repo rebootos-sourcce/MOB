@@ -211,7 +211,7 @@ function srcNodSay(v,timing){
  var clip=SRC_NOD.clips[k], a=clip.a;
  SRC_NOD.last=k; SRC_NOD.said=line; SRC_NOD.at=performance.now(); SRC_NOD.endAt=0; SRC_NOD.el=a;
  SRC_NOD.log.push(line); if(SRC_NOD.log.length>40)SRC_NOD.log.shift();
- SRC_NOD.why.played=(SRC_NOD.why.played||0)+1;
+ SRC_NOD.why.played=(SRC_NOD.why.played||0)+1; if(typeof talkLog==='function')talkLog('nod',{v:line});
  a.onended=function(){if(SRC_NOD.el===a){SRC_NOD.el=null;SRC_NOD.endAt=performance.now();}
   try{a.currentTime=clip.l;}catch(e){}};
  a.addEventListener('playing',function(){if(SRC_NOD.el===a)srcTimingMark('ackAudio',timing);},{once:true});

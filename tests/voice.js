@@ -102,6 +102,9 @@ const SPY = () => {
     const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
     const errs = []; page.on('pageerror', e => errs.push(e.message));
     await page.addInitScript(SPY);
+    /* CHANGED 22 December, owner ruling: intro M. A first visit now waits on the
+       intro's point of light; this walk arrives as a returning device. */
+    await page.addInitScript(() => { try { localStorage.setItem('source.intro.seen', '1'); } catch (e) {} });
     const asked = [];
     page.on('request', r => { if (/\/v1\/voice\/synthesize/.test(r.url())) asked.push({ auth: r.headers()['authorization'] || '', body: r.postData() || '' }); });
     if (route) await page.route('https://voice.stub.test/**', route);
@@ -129,6 +132,8 @@ const SPY = () => {
       const go = document.getElementById('relgo');
       if (!go) return { go: false };
       go.click(); document.getElementById('relbegin').click();
+      /* the observer test stands before a first release (tests/firsttests.js owns it) */
+      var fts=document.querySelector('#ft [data-fta="skip"]');if(fts)fts.click();
       const t0 = Date.now();
       while (!(RUN.phase === 'done' && RUN.cool >= COOLING.length) && Date.now() - t0 < 120000)
         await new Promise(r => setTimeout(r, 50));

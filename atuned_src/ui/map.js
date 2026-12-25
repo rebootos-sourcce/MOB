@@ -2686,10 +2686,11 @@ function bmDraw(dt){
  var g=BM.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,BM.cv.width,BM.cv.height);g.drawImage(BM.still,0,0);
  var np=bmPanN(), twin=bmTwin();
  BM.seatCol=undefined; bmFocusStep(dt);
- /* side by side: the faint tint on each body is the lowest layer, then the bar and its leaders, so every node and line
-    is drawn over them */
+ /* side by side: the faint tint on each body is the lowest layer, then the bar (its glows, then the meridians, then its
+    leaders), so every node and line is drawn over them */
  if(twin){for(var ti=0;ti<np;ti++){var Pt=bmAct(ti);g.setTransform(1,0,0,1,0,0);g.save();bmClip(g,Pt);bmDrawTint(g,ti);g.restore();}
-  bmDrawBar(g);}
+}
+ if(twin)bmDrawBar(g);
  for(var i=0;i<np;i++){
   var P=bmAct(i), vs=bmPanViews(i), px=1/P.cam.z;
   /* the first panel advances what moves on its own, the springs and the
@@ -2703,7 +2704,7 @@ function bmDraw(dt){
    bmTf(g);g.save();g.clip(G.body[v]);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
    g.drawImage(G.cheat[v],BMXA+bmVX(v),BMYA,BMCOLS*BMU,BMROWS*BMU);g.restore();});
   /* THE GLOW IS THE LOWEST LAYER, owner ruling 22 December: every circle and every line is drawn over it */
-  if(!twin)bmDrawGlow(g);
+  if(!twin){bmDrawGlow(g);bmDrawMers(g);}
   bmTf(g);
   /* regions: the pointed one and the open ones, clipped to him */
   var sel=bmSelAll();
@@ -2727,7 +2728,6 @@ function bmDraw(dt){
   bmDrawFlow(g,vs);
   /* 4. the live layer: limb centres, cables, addresses, names */
   bmDrawNervePaths(g,vs);
-  bmDrawSabs(g,vs,dl,dt);
   g.globalAlpha=1;
   if(twin)bmDrawPoints(g,i);
   /* CHANGED 22 December, owner ruling: "I want to see the nodes more than I want to see the glow." The places are
@@ -2741,6 +2741,9 @@ function bmDraw(dt){
      see its stories (under the discs three of the five patches drew nothing at all, measured 22 December) */
   bmDrawMasks(g,vs,dt);
   if(!bmOne()&&P.cam.z<P.z0*1.3)bmLabels(g,vs);
+  /* CHANGED 24 December, owner ruling, his words: "Saboteur animation should be on top of everything". The lines and
+     their pulses are the last thing painted on a figure, at full alpha, over the nodes, hubs, seats, masks and names */
+  g.globalAlpha=1;bmDrawSabs(g,vs,dl,dt);
   g.restore();}}
 /* both cameras, as one string, for a cache that depends on both */
 function bmCamKey(){var o=[];for(var i=0,n=bmPanN();i<n;i++){var c=BM.pan[i].cam;o.push(c.x.toFixed(3),c.y.toFixed(3),c.z.toFixed(3),BM.pan[i].x0,BM.pan[i].w);}return o.join(',');}
@@ -2826,7 +2829,18 @@ function bmNodeLayout(){
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
    ten. The three readings of question A differ here and nowhere else. */
+/* CHANGED 24 December, owner ruling, his words: "The node rings, they create a lot of visual noise ... dim it a bit so the
+   point is more visible". At rest the rings stand back and the point is at full. A place holding more still says so twice:
+   its arc is longer and it is stronger (.38 at the least a place can hold to .72 at ten out of ten). Pointed at, inside the
+   open or pointed part, or held by a pattern, its ring comes back to full. A hollow ring is all an empty place has, so it
+   is dimmed less than the ring round a point */
+var BMRING={empty:.76,track:.34,lo:.4,hi:.72};
+function bmRingFull(p,v,at,sel,mine){
+ if(mine||(BM.hoverPlace===p&&v===BM.hoverView))return true;
+ return sel.concat(BM.hoverList||[],[BM.hoverReg]).some(function(r){
+  return !!r&&r.v===v&&at[0]>=r.box[0]&&at[0]<=r.box[2]&&at[1]>=r.box[1]&&at[1]<=r.box[3];});}
 function bmDrawAddr(g,vs,dl,dt){
+ var sel=bmSelAll();
  var Pa=BM.pa, zI=Pa.z0*1.7, ic=BM.amode==='A4'?bmSstep(zI*0.8,zI*1.25,Pa.cam.z):0, onLine={};
  BM.sabs.forEach(function(s){s.nids.forEach(function(id){onLine[id]=Math.max(onLine[id]||0,s.T);});});
  var C=BM.conn||{};
@@ -2877,12 +2891,15 @@ function bmDrawAddr(g,vs,dl,dt){
       keyline and core cut it out of the glow, the ring is the seat's colour at full. The weight states are the ones it
       had: a place holding nothing is the hollow ring; one holding charge has the lit centre and the arc, filled to
       its weight out of ten. A place on the far side is fainter and has no keyline. */
-   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?1:1.6),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
+   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?.4:1.6),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
    g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);/* a small ring is lightened, so the violets still read against their own seat's glow */
-   g.strokeStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,(held?1:.9)*ringA);g.lineWidth=sm?1.5:held?2:1.7;g.stroke();
-   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max(sm?1.4:1.8,r-(sm?1.6:2.2)),0,BMTAU);g.fillStyle=bmRgba(viv,ringA);g.fill();
+   var full=bmRingFull(p,v,at,sel,mine);
+   g.strokeStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,(full?(held?1:.9):held?BMRING.track:BMRING.empty)*ringA);
+   g.lineWidth=full?(sm?1.5:held?2:1.7):held?(sm?1.1:1.3):(sm?1.3:1.5);g.stroke();
+   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max(sm?1.6:2.2,r-(sm?1.4:1.9)),0,BMTAU);g.fillStyle=bmRgba(sm?bmMix(viv,[255,255,255],.22):viv,ringA);g.fill();
     g.beginPath();g.arc(s[0],s[1],r+(sm?.2:.4),-Math.PI/2,-Math.PI/2+BMTAU*ch/10);
-    g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],.7),ringA);g.lineWidth=sm?1.8:2.8;g.stroke();}
+    g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],full?.7:.5),(full?1:BMRING.lo+(BMRING.hi-BMRING.lo)*clamp((ch-.3)/9.7,0,1))*ringA);
+    g.lineWidth=full?(sm?1.8:2.8):(sm?1.3:1.8);g.stroke();}
    var sf=sonifyPulse(sonifyAddressKey(p.ids));
    if(sf>0){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.6),.7*sf);g.lineWidth=1.6;g.stroke();}
    if(BM.hoverPlace===p&&v===BM.hoverView){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);
@@ -3823,14 +3840,9 @@ var BMOVTOK='--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;--edge-2
    the keys, their switches and their store are unchanged. */
 /* OWNER APPROVAL 22 December, the glow mock: two groups, the body and what covers it, one row each. Charge is part of
    Nodes. CHANGED 22 December, owner ruling: the Pain row is gone, "I told you to get rid of that pain map". */
-var BMOV=[{k:'body',nm:'The body',ls:['addr','flow','nadi','mer']},{k:'cover',nm:'The cover',ls:['sab','cx','hy','sup','masks']}];
-/* THE VIEWS ROW IS NERVE PATHS ALONE, ruled 21 December (320), his words: "Energy body, Auric field, Toroidal field. Get rid
-   of those in the upper left-hand menu. That's moving to the avatar system... Nerve path is going to be on a button by
-   its very self at the top." The three views the Body never drew are the Avatar's layers now (AV_LAYERS, ui/avatarui.js),
-   so BMOVL holds no key for them; Nerve paths stays a real switch. */
-var BMVIEWS=[{k:'views',nm:'The views',ls:['npath']}];
-/* THE NERVE PATHS, 18 December: "energy body connections", the team's pick on the no blockers ruling. It stood alone
-   under the square of nine so the square held; it starts off. Now the fourth key of the views row (BMVIEWS). */
+var BMOV=[{k:'body',nm:'The body',ls:['addr','npath','flow','nadi','mer']},{k:'cover',nm:'The cover',ls:['sab','cx','hy','sup','masks']}];
+/* NERVE PATHS IS A ROW, directly under Nodes. CHANGED 24 December, owner ruling, his words: "we're just going to make it
+   a button like everything else." It replaces rule 320, which stood it alone at the top. Same key, same switch. */
 var BMOVL={
  addr:{nm:'Nodes',/* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the Body's menu says Nodes where the Field says Addresses */
   ic:FB_BYK.addresses.ic,tip:'Every place that can hold charge. While Flow is off, each glows by how much is in it.'},
@@ -3841,9 +3853,9 @@ var BMOVL={
   tip:'How open each of your seven points is: the wider and brighter the glow, the more open. No glow and a second ring round it is blocked.'},
  /* CHANGED 22 December, owner ruling: the word a person reads is Channels. The key stays nadi. */
  nadi:{nm:'Channels',ic:'M12 3v18M12 4.5c5 2.6 5 5 0 7.5s-5 5 0 7.5M12 4.5c-5 2.6-5 5 0 7.5s5 5 0 7.5',
-  tip:'The two strands that wind round the flow: ida on your left, pingala on your right. An old yogic map, not anatomy.'},
+  tip:'Ida on your left and pingala on your right wind round the centre channel, and each stretch thins where its point holds more. An old yogic map, not anatomy.'},
  mer:{nm:'Meridians',ic:'M6.5 3.5c-1.5 6 1.5 11 0 17M12 3.5v17M17.5 3.5c1.5 6-1.5 11 0 17',
-  tip:'The twelve regular channels of Chinese medicine, on the skin. An old map, not anatomy.'},
+  tip:'The twelve regular channels of Chinese medicine, drawn as 13 lines on each side: one channel runs as two. An old map, not anatomy.'},
  sab:{nm:FB_BYK.saboteurs.nm,ic:FB_BYK.saboteurs.ic,tip:FB_BYK.saboteurs.tip},
  cx:{nm:FB_BYK.complexes.nm,ic:FB_BYK.complexes.ic,
   tip:'Where saboteurs join. Each complex is a mark with a line out to every address it is built on.'},
@@ -3900,16 +3912,13 @@ function bmOvBuild(bar){
       switch on the right. The switch is a span in the key, drawn by the sheet from the key's own aria-pressed. */
    if(host.id==='bmov'){b.classList.add('bm-ovrow');b.insertAdjacentHTML('beforeend','<span class="bm-sw" aria-hidden="true"></span>');}
    if(L.soon){
-    /* a view the Body does not draw yet: a key that says so and does nothing, never pressed (see BMVIEWS) */
+    /* a view the Body does not draw yet: a key that says so and does nothing, never pressed */
     b.setAttribute('data-bmsoon',k);b.setAttribute('aria-disabled','true');b.classList.add('soon');
    }else{
     b.setAttribute('data-bmov',k);b.onclick=function(){bmOvToggle(k);};}
    c.appendChild(b);});
   host.appendChild(c);});};
- mk(bar,BMOV);
- /* the views row has its own host in the rail, above the Overlays head; where a page has none (the Masks door's
-    figure draws no rail) it is simply not built */
- var vw=document.getElementById('bmview'); if(vw&&!vw.firstChild)mk(vw,BMVIEWS);}
+ mk(bar,BMOV);}
 /* one press, one switch. Off, a pattern held from that switch is put down,
    the Field's fbUnpin: it would stay lit under a switch that says it is off. */
 function bmOvToggle(k){
@@ -3928,7 +3937,6 @@ function bmOvPaint(r){
  /* the rail takes the theme's ground and not the well's, so the glass inks
     are read off the column it now sits in, bmGround's reading */
  var lp=document.getElementById('lpanel'), lt=!!(lp&&bmGround(lp)); bar.classList.toggle('fb-lt',lt);
- var vw=document.getElementById('bmview'); if(vw)vw.classList.toggle('fb-lt',lt);
  /* the parts under the keys wear the keys' inks, so their pill is the keys' pill */
  var rg=document.getElementById('bmregs'); if(rg)rg.classList.toggle('fb-lt',lt);
  var V=bmOvVals(r);

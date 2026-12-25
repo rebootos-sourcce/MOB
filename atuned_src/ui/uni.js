@@ -2772,7 +2772,7 @@ hoverX ${f(hoverX)}   hoverY ${f(hoverY)}`;
    load: built, hidden, parked in document.body, costing nothing visible
    until the first real caller mounts her. */
 /* the mounts where Source's face stands in her place, by the target's id */
-var UNI_FACE_HOSTS={stuni:true,bootuni:true};
+var UNI_FACE_HOSTS={stuni:true};
 function uniMount(target){
  if(!target)return false;
  uniHost.hidden=false;

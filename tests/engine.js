@@ -3835,29 +3835,24 @@ console.log('\n27 · the ladder');
  ok(streakRead(mk([2,3,4,5,6,7,8,9]),NOW).best===8,
   'the longest run is reported after it has ended, got '
   +streakRead(mk([2,3,4,5,6,7,8,9]),NOW).best);
- /* THE RUN HALVES, IT DOES NOT RESET. Ruled, Bible 1133. This block used to
-    assert the opposite, that a gap ends the run, and the ruling reversed it:
-    a reset throws away a month for two missed days, costs 36 of 1000 at day 30
-    when measured, and is not what the habit literature supports either.
-
-    Four days standing, then two missed, then three more. Four halves to two,
-    and the three that follow take it to five. */
- ok(streakRead(mk([0,1,2,5,6,7,8]),NOW).run===4,
-  'a gap halves the run rather than ending it, got '
+ /* A MISSED DAY TAKES NOTHING OFF, 25 December. This block asserted a halving
+    (Bible 1133) and his ruling is that nothing drops for a miss, so each line
+    keeps its days and asks for the whole count. Seven days kept with two
+    missed in the middle are seven. */
+ ok(streakRead(mk([0,1,2,5,6,7,8]),NOW).run===7,
+  'a gap takes nothing off the streak, got '
   +streakRead(mk([0,1,2,5,6,7,8]),NOW).run);
- /* ONE GRACE DAY COSTS NOTHING. A single missed day is a missed day and not a
-    lapse, so the run walks straight through it. */
+ /* a single missed day, the same */
  ok(streakRead(mk([0,2,3,4]),NOW).run===4,
-  'one missed day is a grace day and the run continues, got '
+  'one missed day costs nothing, got '
   +streakRead(mk([0,2,3,4]),NOW).run);
- /* and the halving has a floor, so it can never reach zero while there is a
-    day on the record at all */
- ok(streakRead(mk([0,9]),NOW).run===1,
-  'a long lapse halves to the floor of one, never to nothing, got '
+ /* nor does a long one */
+ ok(streakRead(mk([0,9]),NOW).run===2,
+  'nor does a long lapse, got '
   +streakRead(mk([0,9]),NOW).run);
- /* a month standing, one lapse, and half of it survives */
- ok(streakRead(mk([0,5,6,7,8,9,10,11,12,13,14,15]),NOW).run===6,
-  'eleven days then a lapse leaves six, got '
+ /* eleven days standing, one lapse, and all of them and today survive */
+ ok(streakRead(mk([0,5,6,7,8,9,10,11,12,13,14,15]),NOW).run===12,
+  'eleven days, a lapse, then today is twelve, got '
   +streakRead(mk([0,5,6,7,8,9,10,11,12,13,14,15]),NOW).run);
  ok(streakRead(mk([0,1,2,5,6,7,8]),NOW).best===4,'and the longer one before it stands');
  /* two rituals on one day are one day */
@@ -3982,10 +3977,10 @@ console.log('\n27 · the ladder');
     two fail and the sweep finds the drop. */
  {const ten=[20,21,22,23,24,25,26,27,28,29];
   const a=streakRead(mk(ten),NOW), b=streakRead(mk([0].concat(ten)),NOW);
-  ok(a.run===5,'a run of ten that lapsed twenty days ago stands at five, got '+a.run);
-  ok(b.run>=a.run,'and practising today does not lower it, '+a.run+' then '+b.run);
+  ok(a.run===10,'ten days kept that ended twenty days ago still read ten, got '+a.run);
+  ok(b.run===a.run+1,'and practising today adds one, '+a.run+' then '+b.run);
   ok(a.best===10&&a.days===10,'while the longest row and the days practised still say ten, got '+a.best+' and '+a.days);
-  ok(streakRead(mk([2,3,4,5]),NOW).run===4,'a gap of two days is the grace day and halves nothing yet');
+  ok(streakRead(mk([2,3,4,5]),NOW).run===4,'a gap of two days takes nothing off');
   let drops=[];
   for(let seed=1;seed<=400;seed++){
    let x=seed, days=[];
@@ -3993,10 +3988,10 @@ console.log('\n27 · the ladder');
    for(let d=1;d<60;d++)if(rnd()<0.45)days.push(d);
    if(!days.length)continue;
    const r0=streakRead(mk(days),NOW).run, r1=streakRead(mk([0].concat(days)),NOW).run;
-   if(r1<r0)drops.push({seed,r0,r1});}
-  ok(drops.length===0,'over 400 day sets, practising today never lowers the streak, drops '+JSON.stringify(drops.slice(0,3)));
-  ok(typeof E.STREAK_MEANS==='string'&&/marked done/.test(E.STREAK_MEANS)&&/halves/.test(E.STREAK_MEANS),
-   'the streak carries one meaning, and it says a day is a ritual marked done and a long gap halves it');}
+   if(r1!==r0+1)drops.push({seed,r0,r1});}
+  ok(drops.length===0,'over 400 day sets, practising today adds exactly one, misses '+JSON.stringify(drops.slice(0,3)));
+  ok(typeof E.STREAK_MEANS==='string'&&/marked done/.test(E.STREAK_MEANS)&&/missed day takes nothing off/.test(E.STREAK_MEANS),
+   'the streak carries one meaning, and it says a day is a ritual marked done and a missed day takes nothing off');}
 
  /* L11. TEN STORIES IS TEN DAYS. Ten entries committed in one minute earned
     it. Ten entries on ten days is the known good case. */
@@ -8188,8 +8183,15 @@ g('OB2 · 20.H6, what read as nothing is reported, and no reading moves');
  ok(two.stretches.length===2&&two.stretches[0].c!==two.stretches[1].c,
   'a sentence end ends a stretch, so two sentences that read nothing are two stretches');
  const own='I keep putting off the conversation';
- ok(unmarkedOf(own,parseStory(own)).stretches.map(s=>s.text).join()===own,
-  'his own example that reads nothing comes back whole, rather than as nothing');
+ /* CHANGED 24 December, owner: "It needs to be really fine tuned at catching those." This example read
+    nothing until the everyday sayings (engine/data/everyday.js), and it is read now, as fear, with no name
+    on it. Held to that, and the check it carried moves to a sentence of his that still holds nothing. */
+ ok(parseStory(own).imprints.length>0&&parseStory(own).imprints.every(i=>i.inferred&&i.fetter==='Fear')&&
+  unmarkedOf(own,parseStory(own)).stretches.map(s=>s.text).join()==='the conversation',
+  'his own example that read nothing is caught now, and the rest of it is still reported unread');
+ const plain='We had soup and then I called the bank';
+ ok(unmarkedOf(plain,parseStory(plain)).stretches.map(s=>s.text).join()===plain,
+  'an entry that reads nothing comes back whole, rather than as nothing');
  ok(unmarkedOf('furious',parseStory('furious')).stretches.length===0,'a text read entire reports no stretch');
  ok(unmarkedOf('',null).words===0,'and an empty one reports no words');
  const before=JSON.stringify(E.S.charge), pj=JSON.stringify(parseStory(t));
@@ -12169,6 +12171,23 @@ console.log('\nARCH SELF · TA9: the twelve self-reported strengths are the star
  const z=blankProfile('zero'); archSeedApply(z,new Array(12).fill(0)); loadProfile(z);
  ok(same(affinity(),blue(z.soul.arcs)),'twelve zeros, an empty quiz, leave the blueprint answering rather than naming '+ARCH[0].nm+' first on nothing');
 
+ /* A TIE NAMES NOBODY, 24 December. The sort put equal answers in ARCH's order
+    and every reader took the first of it, so twelve blanks were a Warrior. */
+ const {archMine,archTied,converge,snapshot}=E;
+ const read=(vs,saved)=>{const p=blankProfile('tie');
+  if(saved)Object.assign(p,{archSeed:{at:'2026-12-01T00:00:00.000Z',vals:vs,order:[0,1,2,3]}}),p.soul.arcs=[0,1,2,3]; else archSeedApply(p,vs);
+  loadProfile(p); const r=compute(); return {pi:r.pi,si:r.si,mine:archMine?archMine():S.arcs.slice(),tied:!!archTied&&archTied(),snap:snapshot(p).arch};};
+ const flat=read(new Array(12).fill(.5)), blank=read(new Array(12).fill(0)), old=read(new Array(12).fill(.5),true), oldBlank=read(new Array(12).fill(0),true);
+ ok([flat,old].every(x=>x.pi===-1&&x.si===-1&&x.mine.length===0&&x.tied&&x.snap===''),'twelve equal answers name nobody, on a new record and on one already saved: '+JSON.stringify([flat,old]));
+ ok([blank,oldBlank].every(x=>x.pi===-1&&x.mine.length===0&&!x.tied&&x.snap===''),'twelve blanks name nobody and are not called a tie: '+JSON.stringify([blank,oldBlank]));
+ const at=o=>ARCH.map((x,i)=>o[i]===undefined?.1:o[i]);
+ const two=read(at({4:.9,7:.9})), one=read(at({4:.9,7:.6,9:.6})), clear=read(at({4:.9,7:.6}));
+ ok(two.pi===-1&&two.mine.length===0,'two tied at the top name nobody: '+JSON.stringify(two));
+ ok(one.pi===4&&one.si===-1&&one.mine.join()==='4'&&one.snap===ARCH[4].nm,'a clear first over a tie is named alone: '+JSON.stringify(one));
+ ok(clear.pi===4&&clear.si===7&&clear.mine.join()==='4,7','the control, a clear first and second, both named: '+JSON.stringify(clear));
+ const hand=blankProfile('hand'); archSeedApply(hand,new Array(12).fill(.5)); loadProfile(hand); S.arcs=[5]; E.buildSoul();
+ ok((archMine?archMine():[]).join()==='5'&&compute().pi>=0,'and a pick made by hand after a tie is the person\'s');
+
  /* refused by name, never repaired */
  const bad=(seed,word)=>{const b=blankProfile('bad'); b.archSeed=seed;
   const w=validateProfile(JSON.parse(JSON.stringify(b)));
@@ -14982,6 +15001,25 @@ g('AVF-22 · the monthly look answers continue, adjust or complete, and complete
  ok(un.status!=='archived','an avatar never built cannot be completed');
 }
 
+g('STEPS · what the alpha counts off a save: which act, today only, and never which one');
+/* engine/progress.js progressSteps and engine/schema.js pPersist, 24 December
+   (docs/KPI-REGISTER.md). Red before the change by not existing. */
+{
+ const {progressSteps,PG_STEPS,PG_ACTS,pracDay}=E;
+ const NOW=Date.parse('2026-12-24T12:00:00Z'), iso=n=>new Date(NOW+n*86400000).toISOString(), D=pracDay(NOW);
+ const c=(id,n)=>({id,n:1,r:1,at:iso(n||0)});
+ const st=(h,a)=>progressSteps(h,a,NOW).join(' ');
+ ok(PG_STEPS.join(' ')==='loop.start '+PG_ACTS.map(a=>a.k).join(' ')+' loop.done','the steps are the four acts that pay, and the two ends of the loop');
+ ok(st([],[c('sd:'+D)])==='loop.start story.day','a first story starts the loop: '+st([],[c('sd:'+D)]));
+ ok(st([c('sd:'+(D-1),-1)],[c('ad:3'),c('ad:9')])==='address.first','two new places in one release are one step, and a second act starts nothing');
+ const three=[c('sd:'+(D-9),-9),c('ad:3',-8),c('rd:'+(D-7),-7)];
+ ok(st(three,[c('cl:1:ch:cf:Fear')])==='challenge.level loop.done','the fourth kind finishes the loop');
+ ok(st(three.concat([c('cl:1:ch:cf:Fear',-3)]),[c('sd:'+D)])==='story.day','and it finishes once');
+ ok(st([],three.concat([c('cl:1:ch:cf:Fear',-3)]))==='','a record that arrives with a history counts none of it');
+ ok(st([],three.concat([c('sd:'+D)]))==='story.day','and a step taken today on it is that step and not a start');
+ ok(st([],[])===''&&st(null,null)==='','nothing written is nothing counted');
+ ok(progressSteps([c('sd:'+(D-1),-1)],[c('sd:'+D),c('ad:3'),c('rd:'+D)],NOW).every(k=>PG_STEPS.indexOf(k)>=0&&!/\d|:/.test(k)),'a step is a word off the list, with no day, address or level in it');
+}
 g('POINTS · one point for each of four acts, all worth the same, never taken back, settled on the save');
 /* engine/progress.js, the game design seat's pick of 6 December on the owner's
    delegation. Two sentences: one point for a day with a story, a place
@@ -15516,6 +15554,18 @@ g('RELEX · an old story is read again when the lexicon moves, quietly, and only
   const near=mk(it=>it.kind==='A'?(it.id==='A02'?7:6):5); ok(qzSlots(near).slot2==='R2_NONE','slot 2: a top of 7 within three of their own mean says no one way stood out');
   const two=mk(it=>it.kind==='A'?(it.id==='A02'||it.id==='A03'?9:3):5); ok(qzSlots(two).slot2==='R2_NONE','slot 2: a tied top is not a lean');
   ok(Object.values(qzSlots(lean)).every(x=>x===null||(x in QZ_FIXED)),'every slot key is a fixed line that exists');}
+ /* AN ANSWER CHANGED IN THE APP, 24 December. The bag was derived from the
+    readings on every load, so an answer written to the bag alone was gone on
+    the next one. Red on 68831bf4e. */
+ {const {iqAnswer,iqApply,iqScore,S}=E, li=n=>SI.findIndex(l=>l.nm===n)*3, load=p=>validateProfile(JSON.parse(JSON.stringify(p)));
+  const p=load(prof(all7)).profile; loadProfile(p);
+  ok(Object.keys(iqScore(p)).length===0&&[0,1,2].some(t=>p.intake.answers[li('Humility')+t]===3),'a reversed scene fills the page\'s own answer the way the page asks it: 7 on the cost side is a 3');
+  [0,1,2].forEach(t=>{iqAnswer(p,li('Truth')+t,9);iqAnswer(p,li('Humility')+t,2);}); iqApply(p);
+  const q=load(p); ok(q.ok&&q.profile.laws.Truth===9&&q.profile.laws.Humility===2&&p.laws.Humility===2,'Truth at 9 and Humility at 2 outlive a load: '+JSON.stringify([q.errs,q.profile&&q.profile.laws.Truth,q.profile&&q.profile.laws.Humility]));
+  ok(p.intake.reads.filter(r=>r.round===1&&!r.sup).length===42,'and the quiz\'s own 42 readings stand');
+  const n0=JSON.stringify(p.intake); ok([9999,-1,6.5,null,'',true,NaN].every(v=>iqAnswer(p,0,v)===false)&&iqAnswer(p,63,5)===false&&JSON.stringify(p.intake)===n0,'an answer the boundary would refuse is not written');
+  for(let i=0;i<2100;i++)iqAnswer(p,0,i%11); ok(p.intake.reads.length<=2000&&load(p).ok&&p.intake.reads.filter(r=>r.round===1&&!r.sup).length===42,'two thousand presses do not fill the list past its limit, and cost no quiz reading: '+p.intake.reads.length);
+  const o=JSON.parse(JSON.stringify(saveProfile(blankProfile('no quiz')))); iqAnswer(o,0,4); ok(o.intake.reads.length===0&&o.intake.answers[0]===4,'a person with no quiz gets no reading made up for them');}
  /* intakeMerge */
  {const acct=prof(all7.slice(0,21)); const quiz=prof(all7.slice(10));
   const before=JSON.stringify(acct), qb=JSON.stringify(quiz);

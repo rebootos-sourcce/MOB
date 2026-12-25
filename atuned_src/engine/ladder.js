@@ -63,67 +63,34 @@ function pracDaysAt(p,today){
  chalRows(p).forEach(function(r){r.did.forEach(put);});
  return out.sort(function(a,b){return b-a;});}
 
-/* THE STREAK, AND WHY TODAY IS NOT REQUIRED.
+/* THE STREAK, AND NOTHING COMES OFF IT. The owner, twice: "Points never go
+   down. You just don't get points for the day, or for that particular thing
+   that you didn't do", and on 18 November the positive side is counted "with
+   no points and no penalty for a miss".
 
-   A streak that breaks at midnight punishes a person for the hour they opened
-   the app rather than for missing a day. It runs from the most recent day
-   practised, and it is live while that day is today or yesterday. Practise
-   today and yesterday's streak continues. Miss a whole day and it is over, and
-   the length of what was lost is still reported, because the thing a person
-   built is not deleted by having stopped. */
+   IT USED TO HALVE, 25 December. Bible 1133 had one grace day and then took
+   half of what stood for a longer gap, so ten days kept read 5 after three
+   days away. That was the one figure on the record that fell for a missed day,
+   and both rulings above are later than it. A missed day now adds nothing and
+   takes nothing: the streak is every day practised, it only rises, and today
+   is never asked for. live still says whether the last one was today or
+   yesterday, and best is still the longest row with no gap in it.
+
+   Nothing new is stored. It is the same day list read under a different rule,
+   so a record that had been halved reads its whole count on the next open. */
 /* WHAT THE STREAK IS, said once and read by every surface that prints one,
    so the Compass and the Accountability column cannot explain it two ways.
    It said "a ritual on the record", and since 21.J2 only a ritual marked
    done is a day. */
-var STREAK_MEANS='Streak is your current run of days with a ritual or a challenge marked done. '
- +'One skipped day is forgiven and a longer gap halves it.';
+var STREAK_MEANS='Streak counts every day with a ritual or a challenge marked done. '
+ +'A missed day takes nothing off.';
 function streakRead(p,now){
  var days=pracDays(p,now), today=pracDay(now||Date.now());
  if(!days.length||today===null)return {run:0, live:false, last:null, best:0, days:0, today:today};
- /* THE RUN HALVES, IT DOES NOT RESET. Ruled, Bible 1133:
-    Math.max(1, Math.ceil(s/2)) with one grace day.
-
-    It used to break out of the walk at the first gap, so one missed pair of
-    days threw away a month. Measured against a thousand simulated arrivals,
-    a reset costs 36 of 1000 at day 30, and it is the wrong arithmetic as well
-    as the expensive one: Lally 2010 found that missing one opportunity did not
-    materially affect habit formation, so the penalty for a miss should be a
-    penalty and not a demolition.
-
-    Walked oldest to newest, because a rule that carries forward cannot be read
-    backwards. A gap of one day is consecutive. A gap of two is the grace day
-    and costs nothing. Three or more halves what was standing, and the day
-    being walked is already inside the halved run rather than added to it.
-
-    Nothing new is stored. This is the same day list read under a different
-    rule, so an older profile gets the new arithmetic on the next render. */
- var asc=days.slice().reverse();
- var run=1;
- for(var i=1;i<asc.length;i++){
-  var gap=asc[i]-asc[i-1];
-  if(gap<=2)run++;
-  else run=Math.max(1,Math.ceil(run/2));}
  var best=1,cur=1; for(var j=1;j<days.length;j++){
   if(days[j]===days[j-1]-1){cur++; if(cur>best)best=cur;} else cur=1;}
  var gap=today-days[0];
- /* THE HALVING LANDS ON THE GAP, NOT ON THE RETURN. Ten days in a row ending
-    twenty days ago read Streak 10 on the Ritual page and 10 days on the
-    Compass, and the day the person came back and practised it read 5, so the
-    one act the streak exists to reward was the act that lowered it. Measured
-    on f7188cba. The rule above is unchanged: a gap of three or more halves
-    what was standing, once. It is applied the moment the gap is three days
-    long, so the figure on screen is the figure that stands, and practising
-    today keeps it and tomorrow adds one. Practising never lowers the number
-    a person sees.
-
-    It is still a figure that falls after an absence, and TDD v3 10.6 names
-    that tension rather than hiding it: the halving was ruled (Bible 1133) and
-    costed, it pays nothing, no mark reads it, and days practised sits beside
-    it and never falls. The drop is the rule working and is not shown as a
-    mistake or explained as an absence (DESIGN-ladder anti design 5): the
-    surfaces say what the streak is, and the date of the last day practised. */
- if(gap>2)run=Math.max(1,Math.ceil(run/2));
- return {run:run, live:gap<=1, last:days[0], best:best, days:days.length, gap:gap, today:today};}
+ return {run:days.length, live:gap<=1, last:days[0], best:best, days:days.length, gap:gap, today:today};}
 
 /* GROUND COUNTED LINES, AND CALLED THEM ADDRESSES. p.meter.unique holds one
    entry per line ever opened, address:channel:line (HEAVY_KEY, schema.js), so
@@ -348,6 +315,25 @@ function embodyDid(p,seat,o,now){
  if(words)args.notes=words.slice(0,2000);
  var r=practiceDo(p.practice,'evidence_record',args,t);
  return r.ok?{ok:true, P:r.P, id:r.id}:{ok:false, err:r.errs.join('; ')};}
+/* the earliest stamp in a list of dated rows, or null when none is dated */
+function markFirstAt(rows){
+ var t=null;
+ (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
+ return t;}
+/* a release run from the Field, as the dated first the run writes (ui/release.js) */
+var FIELD_FIRST='from:field';
+/* THE SEVEN CENTRES A RELEASE HAS OPENED, off the same ground the points and
+   First release read: each open line names its address and the address its
+   seat. at is the day the last of the seven was first opened, and null on an
+   older record that cannot say. */
+function centresAt(p){
+ var m=(p&&p.meter)||{}, open={}, when={};
+ (m.unique||[]).forEach(function(k){var n=BY[+String(k).split(':')[0]]; if(n)open[n.b]=1;});
+ (m.firsts||[]).forEach(function(f){
+  var a=f&&/^addr:(\d+)$/.exec(f.k), n=a&&BY[+a[1]], t=n?Date.parse(f.t):NaN;
+  if(!isNaN(t)&&(when[n.b]===undefined||t<when[n.b]))when[n.b]=t;});
+ var all=BANDS.every(function(b){return open[b];}), dated=BANDS.every(function(b){return when[b]!==undefined;});
+ return {all:all, at:all&&dated?Math.max.apply(null,BANDS.map(function(b){return when[b];})):null};}
 var MARKS=[
  /* practice */
  {k:'first', fam:'Practice', b:'Root', nm:'First run',
@@ -389,6 +375,20 @@ var MARKS=[
   ic:'M9 5L4 10l5 5 M4 10h10a5 5 0 010 10h-4',
   t:function(l,s,p){return pracBack(pracDaysAt(p,s.today));}},
  /* ground */
+ /* THE FIRST RELEASE, 24 December. Finishing one was the biggest thing a new
+    person did and nothing named it: the nearest marks were Ten addresses and
+    First clearing. A DRAFT NAME, draft:true, because naming is the owner's
+    (FIRST-SESSION, lane 1); the key is identity and stays when he renames it.
+    It reads the ground a release opened, the record address.first is paid off
+    (engine/progress.js), so a run stopped early counts for the lines it said:
+    the record keeps no mark of a run that was cut short, and the person was
+    told to stop whenever they like. */
+ {k:'released', draft:true, fam:'Ground', b:'Throat', nm:'First release',
+  to:'Run one release. Stop whenever you like.',
+  d:'You ran your first release, at your own pace.',
+  ic:'M7 17a5 5 0 0110 0 M9 12.5V8 M12 11.5V6 M15 12.5V8',
+  on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&/^addr:/.test(f.k);}));},
+  t:function(l){return l.ground>=1;}},
  {k:'ten', fam:'Ground', b:'Throat', nm:'Ten addresses',
   to:'Open ten different addresses with a release. An address is one exact place in your body.',
   d:'Ten distinct addresses opened. Not ten runs. Ten places.',
@@ -399,10 +399,41 @@ var MARKS=[
   d:'Fifty. Close to half your addresses have been opened at least once.',
   ic:'M3 12h18 M3 7h18 M3 17h18 M7 3v18 M17 3v18',
   t:function(l){return l.ground>=50;}},
+ /* HOW THE BODY AND THE FIELD COUNT, 25 December. He asked on 24 December how
+    those two pages feed achievements, and nothing did. The Body page's is a
+    release at every one of its seven centres, wherever it was started. The
+    Field's is a release a person started there and ran. Neither is ever given
+    for opening a page or looking at one, and neither pays a point: the places
+    a release opens already do (engine/progress.js). DRAFT NAMES, his to give. */
+ {k:'centres', draft:true, fam:'Ground', b:'Throat', nm:'All seven centres',
+  to:'Release at least once at each of the seven centres, root to crown.',
+  d:'You have released at least once at each of the seven centres, root to crown.',
+  ic:'M12 2.5v1 M12 5.7v1 M12 8.9v1 M12 12a1.6 1.6 0 100 3.2 1.6 1.6 0 000-3.2 M12 17.3v1 M12 20.5v1 M7 4a13 13 0 000 16 M17 4a13 13 0 010 16',
+  on:function(p){return centresAt(p).at;},
+  t:function(l,s,p){return centresAt(p).all;}},
+ {k:'field', draft:true, fam:'Ground', b:'Throat', nm:'From the Field',
+  to:'Pick a point on the Field and run its release. Stop whenever you like.',
+  d:'You picked a point on the Field and ran its release.',
+  ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7 M18.4 5.6l2.6-2.6',
+  on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&f.k===FIELD_FIRST;}));},
+  t:function(l,s,p){return ((p&&p.meter&&p.meter.firsts)||[]).some(function(f){return f&&f.k===FIELD_FIRST;});}},
+ /* ONE MORNING FINISHED, 25 December (engine/morning.js). A DRAFT NAME, his to
+    give. It reads the dated mornings the run writes when it ends, so a run
+    stopped early or a save refused is never one. With the releases and not the
+    practices, because a morning is one and is dated off its own row. */
+ {k:'morning', draft:true, fam:'Ground', b:'Throat', nm:'First morning',
+  to:'Finish one morning on the Ritual page. Three minutes is enough.',
+  d:'You finished your first morning, start to end.',
+  ic:'M3 18h18 M7 18a5 5 0 0110 0 M12 6v3 M5 10.5l1.8 1.8 M19 10.5l-1.8 1.8',
+  on:function(p){return markFirstAt(mornRows(p));},
+  t:function(l,s,p){return mornDays(p)>=1;}},
  {k:'told', fam:'Ground', b:'Throat', nm:'First story',
   to:'Write one story of something that happened, in your own words.',
   d:'You told it something true and let it read the charge out of that.',
   ic:'M4 5h16v11H8l-4 4z',
+  /* on is the moment it happened, when the record holds it (achMarkSource,
+     engine/achieve.js), so the receipt carries that day and never a guess */
+  on:function(p){return markFirstAt((p&&p.story&&p.story.entries)||[]);},
   t:function(l,s,p){return !!(p&&p.story&&(p.story.entries||[]).length);}},
  {k:'kept', fam:'Ground', b:'Throat', nm:'Ten stories',
   to:'Write a story on ten different days.',
@@ -673,40 +704,25 @@ function ladderRitKey(x){
    practised, so it ranks with done; only done===false ranks below */
 function ladderRitDone(x){return !!x&&x.done!==false;}
 function ladderKeep(had,came,now){
- var kept=JSON.parse(JSON.stringify(came||{}));
- var mine=(had&&Array.isArray(had.rituals))?had.rituals:[];
- var theirs=Array.isArray(kept.rituals)?kept.rituals:[];
- /* TWO IDENTICAL ENTRIES ON ONE SIDE ARE TWO ENTRIES. The first cut keyed
-    the union on the entry alone, so a side carrying the same ten minutes twice
-    at one stamp came out with one, and the sweep in tests/engine.js 27e caught
-    seven counts of 1800 falling below the higher side. Each entry is keyed by
-    which copy of itself it is on its own side, so the union keeps the larger
-    multiplicity and never folds one side's own record. */
- var at={}, out=[];
- [theirs,JSON.parse(JSON.stringify(mine))].forEach(function(side){
-  var nth={};
-  side.forEach(function(x){
-   if(!x||typeof x!=='object')return;
-   var b=ladderRitKey(x), k=b+'#'+(nth[b]=(nth[b]||0)+1);
-   if(at[k]===undefined){at[k]=out.length; out.push(x); return;}
-   if(!ladderRitDone(out[at[k]])&&ladderRitDone(x))out[at[k]]=x;});});
- /* oldest first, the order every writer appends in; an unreadable stamp
-    keeps its place at the front rather than being dropped, and the boundary
-    refuses it by name on the way in, as it would have anyway */
- kept.rituals=out.map(function(x,i){var ms=Date.parse(x.t); return {x:x, ms:isNaN(ms)?-Infinity:ms, i:i};})
-  .sort(function(a,b){return a.ms-b.ms||a.i-b.i;}).map(function(o){return o.x;});
- var hm=(had&&had.meter&&typeof had.meter==='object')?had.meter:null;
- if(hm){
-  if(!kept.meter||typeof kept.meter!=='object')kept.meter={};
-  var km=kept.meter, seen={}, u=[];
-  (Array.isArray(km.unique)?km.unique:[]).concat(Array.isArray(hm.unique)?hm.unique:[])
-   .forEach(function(k){if(typeof k==='string'&&!seen[k]){seen[k]=1; u.push(k);}});
-  km.unique=u;
-  if(typeof hm.lines==='number'&&!(km.lines>=hm.lines))km.lines=hm.lines;}
- /* and every receipt either copy holds (ca-15), so a copy that came
-    without them never takes a mark back */
- if(had&&had.achieve&&typeof achMerge==='function'){
-  var am=achMerge(had.achieve,kept.achieve); if(am)kept.achieve=am;}
+ var h=(had&&typeof had==='object')?had:{}, kept;
+ /* ONE JOIN FOR TABS AND FOR DEVICES, 24 December (recJoin, engine/join.js).
+    This carried the rituals, the ground and the receipts and nothing else, so
+    a pull still took off every challenge day, plan and point the incoming
+    copy lacked. There is no base here, so a row either side holds is kept.
+
+    The stories and the snapshots stay the incoming copy's: two devices' axes
+    do not add without a base, so a story carried over would be words with no
+    weight. syncAtRisk below counts them and the caller holds the pull. */
+ if(came&&typeof came==='object'&&typeof h.id==='string'&&h.id===came.id){
+  kept=recJoin(h,came,null);
+  ['story','history'].forEach(function(k){if(came[k]===undefined)delete kept[k]; else kept[k]=jnCopy(came[k]);});
+ }else{
+  /* another id is another record, opened beside this one and not over it, so
+     only the tallies of acts cross, as they always have */
+  kept=jnCopy(came||{});
+  ['rituals','meter','achieve'].forEach(function(k){
+   var v=jnVal(jnCopy(h[k]),kept[k],undefined,JN_TREE.kids[k],{base:false, late:'theirs'});
+   if(v!==undefined)kept[k]=jnCopy(v);});}
  var was={}, lost=[];
  ladderRead(had,now).earned.forEach(function(m){was[m.k]=1;});
  var got={}; ladderRead(kept,now).earned.forEach(function(m){got[m.k]=1;});

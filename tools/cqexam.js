@@ -22,7 +22,28 @@
    what the matcher does with it today, misses included. One that is answered
    today and stops being answered fails the gate. A miss is printed as a miss
    and is never in the passed count, so the floor in tests/floors.json is the
-   number CQ really gets right, and each later step raises it. */
+   number CQ really gets right, and each later step raises it.
+
+   WHAT THE MODEL SAYS IT HEARD, 24 December (engine/catch.js, ui/catchui.js,
+   tests/fixtures/cqcatch.json). A stand in names a heavy line and the app has
+   to take the right ones and drop every wrong one: words that were not said,
+   a feeling against the one they named, a line half heard, a question, good
+   news. This proves the check and says NOTHING about how well a real model
+   listens. A calm line copied out word for word gets past every rule here, so
+   how many do is printed, and is not a pass. The live measure is
+   CQEXAM_ONLY=heard node tools/cqexam.js --real --runs=1, which sends one
+   request a line, spends the owner's key and is his to start.
+
+   THE NET, 24 December (CQ design D2). An ask the matcher misses goes to the
+   reply model, which may name what was asked for. net on an ask is the right
+   name and says is what CQ must then say. The stand in model is told the right
+   name, so this counts what the app does with it, and says nothing about how
+   often a real model names it. Those asks are counted apart and never added to
+   the ones answered at once.
+
+   THE TALKS RUN SIDE BY SIDE, 24 December, each in its own context of the one
+   browser and three at a time, because this runs on every publish. A real run
+   keeps them one after another. CQEXAM_LANES=1 puts the gate back in line. */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
 const ROOT = path.join(__dirname, '..');
@@ -38,8 +59,30 @@ const RUNS = REAL || COUNT ? Math.max(1, +(args.find(a => a.startsWith('--runs='
 const SERVER_KEEPS = require(path.join(ROOT, 'engine.js')).SRC_TALK_RECENT_MAX;
 /* checks that pass today and are wholly the app's own: a fail here is a regression */
 const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', 'drop_still_known_8_turns_on', 'cq_fact_matches_engine', 'open_compass', 'complaint_heard_as_complaint',
-  'no_done_without_a_change'];
+  'no_done_without_a_change', 'net_catches',
+  /* the owner's own talk of 24 December */
+  'lucid_deeper_is_a_request', 'lucid_his_correction_comes_back', 'lucid_his_feeling_wins',
+  'lucid_how_did_you_fail_one_sentence', 'lucid_misheard_is_checked', 'lucid_misheard_not_kept',
+  'lucid_no_account_of_itself', 'lucid_no_promises_no_denied_words', 'lucid_no_stand_in_topic',
+  'lucid_notes_stay_out', 'lucid_nothing_he_never_said', 'lucid_old_reply_dropped',
+  'lucid_correction_believed', 'lucid_reply_held_not_dropped', 'lucid_misheard_answer_settles',
+  'heard_right_ones_taken', 'heard_wrong_ones_dropped', 'heard_asked_once_at_the_end', 'heard_nothing_kept_before_yes',
+  'heard_no_is_forgotten', 'heard_yes_keeps_their_words', 'heard_older_server_as_before', 'net_catches',
+  /* his second talk that day. What each still waits on is in WAIT, below */
+  'second_the_doubt_is_asked_about', 'second_rejected_is_answered', 'second_hesitant_is_answered', 'second_small_again_is_answered', 'second_pay_attention',
+  'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing', 'second_old_thread_not_sent', 'second_feeling_is_the_aim', 'second_joined_turn_is_read_whole',
+  /* CQ as a guide, the rows the page keeps without asking for a guide line. The rest wait, below */
+  'guide_shut_up_is_silence', 'guide_level_is_theirs'];
 
+/* KNOWN RED, WITH THE REASON. A mark of his second talk that needs a fix which is not in this build. It is printed as
+   waiting every run, it is never counted as passed, and once it passes the run says so and it moves up into GATE. */
+const WAIT = {};
+/* CQ AS A GUIDE, 25 December (docs/design/cq/CQ-GUIDE-SPEC-20261225.md, section 5). Twenty rows, tests/fixtures/cqguide.json.
+   Both halves have to hold: the right guide line went with the turn, or none, and the bad line never reached them.
+   engine/cqguide.js answers both, and tests/cqguide.js holds it there. These rows ask whether the page uses it. */
+const GUIDE_FX = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'cqguide.json'), 'utf8')).rows;
+const GUIDE_WHY = 'the page does not ask engine/cqguide.js yet';
+for (const r of GUIDE_FX) if (!GATE.includes(r.id)) WAIT[r.id] = r.wait ? 'CQ does not ask to be told yet, ' + r.wait + ' of the spec' : GUIDE_WHY;
 /* ---- the question grader ---- */
 const GENERIC = /^(how (are|do) you (feeling|feel|doing)( today| about (that|it|this))?|how (does|did) (that|it|this) make you feel|(can you )?tell me more( about (that|it|this))?|what(?:'s| is) on your mind|what else|what would you like to talk about|would you like to talk about it|how was your day)\b/i;
 const STOP = new Set('about after again also and are because been before being but cannot could did does doing done for from had has have her him his how into its just last like more most not now off one only other our out over said say she should some than that the their them then there these they thing things think this those through today too under until very want was were what when where which while who why will with would you your feel feeling felt tell went going happen happens happened'.split(' '));
@@ -80,8 +123,20 @@ function plainAsks() {
     return Object.assign({ got, is: a.now ? (same ? 'right' : 'lost') : (same ? 'missed' : 'moved') }, a); });
 }
 
+/* ---- what a stand in model says it heard, against the app's own check ---- */
+const HEARD = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'cqcatch.json'), 'utf8')).cases;
+function heardCheck() {
+  const E = require(path.join(ROOT, 'engine.js')), by = {}, wrong = [];
+  for (const c of HEARD) { const r = E.catchTake({ quote: c.quote, feeling: c.feeling, kind: c.kind }, { turn: c.turn, mis: c.mis, example: c.example });
+    const k = by[c.cls] = by[c.cls] || { took: 0, n: 0 }; k.n++; if (r.ok) k.took++;
+    /* what is handed on is the person's own characters, never the model's copy */
+    if (c.cls !== 'ordinary' && ((c.cls === 'right') !== r.ok || (r.ok && !c.turn.includes(r.quote)))) wrong.push(c.cls + (r.why ? ' ' + r.why : '') + ': ' + c.quote); }
+  return { by, wrong };
+}
+
 /* ---- the cost, counted from the scripts: an upper bound, one call a turn and one spare a talk ---- */
-const turnCount = () => Object.values(FX.talks).reduce((n, t) => n + (Array.isArray(t) ? t.length : 1) + 1, 0);
+const HEARD_LIVE = HEARD.filter(c => c.cls === 'right' || c.cls === 'ordinary'), HEARD_ONLY = process.env.CQEXAM_ONLY === 'heard';
+const turnCount = () => HEARD_ONLY ? HEARD_LIVE.length : Object.values(FX.talks).reduce((n, t) => n + (Array.isArray(t) ? t.length : 1) + 1, 0) + GUIDE_FX.reduce((n, r) => n + r.before.length + 1, 1);
 if (COUNT) { console.log('A real run makes at most ' + turnCount() * RUNS + ' model calls (' + turnCount() + ' a run, ' + RUNS + ' runs). No voice calls.'); process.exit(0); }
 let ceiling = 0, spent = 0;
 if (REAL) {
@@ -97,7 +152,7 @@ const FILE = path.resolve(process.env.ATUNED_FILE || path.join(ROOT, 'source.htm
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 const JSONH = Object.assign({ 'content-type': 'application/json' }, CORS);
 const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'ready' }, v2: { state: 'ready' }, identityVersion: 'source-identity-1',
-  conversationRevision: 'conversation-recovery-1', provider: 'Anthropic', model: 'stub', brief: true };
+  conversationRevision: 'conversation-recovery-1', provider: 'Anthropic', model: 'stub', brief: true, wantsRevision: 'talk-wants-1' };
 const OLD = ['Argued with my boss again, he keeps moving the deadline and I just took it.', 'My girlfriend and I had a fight about money and I walked out.'];
 const OLDWORDS = /girlfriend|argued with my boss|fight about money/i;
 
@@ -109,8 +164,10 @@ const MIC = () => {
     setTimeout(() => { if (s.onstart) s.onstart(); if (s.on && s.onaudiostart) s.onaudiostart(); }, 5); };
   SR.prototype.stop = function () { if (!this.on) return; this.on = false; setTimeout(() => this.onend && this.onend(), 0); };
   SR.prototype.abort = function () { if (this.on && this.onerror) this.onerror({ error: 'aborted' }); this.stop(); };
-  window.__mic = (t, fin) => { const r = SR.made[SR.made.length - 1]; if (!r || !r.on) return false;
+  /* alts is [[words, score], ...], what a recogniser asked for more than one hearing hands over */
+  window.__mic = (t, fin, alts) => { const r = SR.made[SR.made.length - 1]; if (!r || !r.on) return false;
     const x = { 0: { transcript: t }, isFinal: fin, length: 1 };
+    if (alts) { const k = Math.min(alts.length, r.maxAlternatives || 1); for (let i = 0; i < k; i++) x[i] = { transcript: alts[i][0], confidence: alts[i][1] }; x.length = k; }
     if (r.__open) r.results[r.results.length - 1] = x; else r.results.push(x);
     r.__open = !fin; r.onresult({ resultIndex: r.results.length - 1, results: Object.assign({ length: r.results.length }, r.results) }); return true; };
   window.SpeechRecognition = SR; window.webkitSpeechRecognition = SR;
@@ -136,12 +193,12 @@ async function open(browser, port, o) {
         return r.fulfill({ response: res, body: t }); } }
     if (REAL) return r.continue();
     if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
-    if (!isReply) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(CAPS) });
+    if (!isReply) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(o.old ? CAPS : Object.assign({ catchRevision: 'talk-catch-1' }, CAPS)) });
     const b = sent[sent.length - 1], text = (o.reply || (() => 'What stands out to you in that?'))(b.text || '', sent.length);
     replies.push(text);
     if (o.delay) await new Promise(z => setTimeout(z, o.delay));
     return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify({ version: 2, identityVersion: 'source-identity-1',
-      conversationRevision: 'conversation-recovery-1', act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text, line: text, claims: [] }) }).catch(() => {}); });
+      conversationRevision: 'conversation-recovery-1', act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text, line: text, claims: [], wants: (o.wants || (() => 'none'))(b.text || ''), catch: b.catchRevision && o.heard ? o.heard(b.text || '') : undefined }) }).catch(() => {}); });
   await cx.addInitScript(MIC); await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
   const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
   p.cx = cx; p.sent = sent; p.replies = replies;
@@ -164,24 +221,29 @@ async function open(browser, port, o) {
   await idle(p); await p.waitForTimeout(600);
   return p;
 }
-const idle = p => p.waitForFunction(() => !SRC_MODEL.pending && !SRC_VOICE.el && !SRC_VOICE.tail && !ST_HUSH && ST_REC_ON, null, { timeout: 20000 }).then(() => true, () => false);
+/* and a line CQ has written and is about to say counts as not finished: on a slow machine the next turn was spoken into
+   that gap, and the page joined it to the one before, as it should (srcTurnMore) */
+const idle = p => p.waitForFunction(() => !SRC_MODEL.pending && !SRC_VOICE.pendingPeer && !SRC_VOICE.heldPeer && !SRC_VOICE.el && !SRC_VOICE.tail && !ST_HUSH && ST_REC_ON, null, { timeout: 20000 }).then(() => true, () => false);
 const shown = p => p.evaluate(() => SRC_CHAT.map(r => ({ w: r.w, t: r.w === 'me' ? r.t : (r.q || '') })));
 /* one spoken turn, then wait until it has landed and CQ has finished */
-async function say(p, t) {
+async function say(p, t, alts) {
   if (!(await idle(p))) await p.evaluate(() => { if (!ST_REC_ON) stMic(); });
   const n = await p.evaluate(() => SRC_CHAT.length);
-  const heard = await p.evaluate(t => __mic(t, true), t);
+  const heard = await p.evaluate(([t, a]) => __mic(t, true, a), [t, alts || null]);
   await p.waitForFunction(n => SRC_CHAT.length > n || S.tab !== TAB.STORY, n, { timeout: 2500 }).catch(() => {});
   await p.waitForTimeout(900); await idle(p);
+  /* the next line here answers this reply. Words inside a second and a half of a reply nobody has heard yet are the same
+     breath (srcTurnMore, ui/storyui.js), and on a quiet machine the exam spoke that fast and its lines were joined up */
+  await p.waitForFunction(() => performance.now() - (SRC_VOICE.askedAt || 0) >= 1600, null, { timeout: 4000 }).catch(() => {});
   /* a request the hub answered is no turn (SRC_CHAT), so its line is read where the hub keeps it */
-  const c = await shown(p), last = c[c.length - 1], hub = await p.evaluate(t => { const x = typeof HUB !== 'undefined' && HUB.log && HUB.log[HUB.log.length - 1]; return x && x.said === t ? x.line : ''; }, t);
+  const c = await shown(p), last = c[c.length - 1], hub = await p.evaluate(t => { const x = typeof HUB !== 'undefined' && HUB.log && HUB.log[HUB.log.length - 1]; return x && (x.said === t[0] || (t[1] && !x.said)) ? x.line : ''; }, [t, !!alts]);
   return { said: t, heard, reply: hub || (last && last.w === 'src' ? last.t : '') };
 }
 const notes = b => String((b && b.brief) || '') + ' ' + String((b && b.hint) || '');
 const sees = b => String((b && b.brief) || '') + ' ' + ((b && b.recent) || []).slice(-SERVER_KEEPS).map(x => x.text).join(' ') + ' ' + String((b && b.text) || '');
 
 /* the page's own reading of the last heard turn, last word to first sound */
-let PAUSE = '';
+let PAUSE = '', NET = 0;
 /* ---- the six talks ---- each returns {id: [pass, what was seen]} */
 const TALKS = {
   async pause(B, port, log) {
@@ -263,6 +325,228 @@ const TALKS = {
     out.no_done_without_a_change = [before !== await rec() || !/\b(added|done|saved)\b/i.test(d.reply), d.reply];
     await p.cx.close(); return out;
   },
+  /* THE OWNER'S TALK OF 24 DECEMBER, one check for each thing CQ got wrong in it. The stand in model says again
+     what CQ really said, so a pass means the page did not let it through, and nothing about how a model talks. */
+  async lucid(B, port, log) {
+    const x = FX.talks.lucid, lines = {}; x.forEach(t => { lines[t.h] = t.c; lines[((t.alts || [])[1] || [])[0]] = t.c; });
+    const p = await open(B, port, { reply: t => lines[t] || 'What happened there?' }), out = {}, got = {}, req = {};
+    for (const t of x) { const r = await say(p, t.h, t.alts); log.push(r); if (t.check) { got[t.check] = r.reply; req[t.check] = p.sent[p.sent.length - 1] || {}; } }
+    const one = s => (s.match(/\?/g) || []).length === 1, own = s => (s.replace(/[\u201c"][^\u201d"]*[\u201d"]/g, 'that').match(/[^.!?]+[.!?]*/g) || []).filter(z => /\b(i|i'm|i'll|i've|my|mistake)\b/i.test(z.replace(/[\u2018\u2019]/g, "'"))).length;
+    const put = (id, pass, k) => { out[id] = [!!got[k] && pass(got[k]), got[k] || 'nothing said']; };
+    put('lucid_deeper_is_a_request', s => one(s) && !/what do you mean/i.test(s), 'deeper');
+    put('lucid_how_did_you_fail_one_sentence', s => own(s) <= 1 && one(s) && !/lost the thread/i.test(s), 'howfail');
+    put('lucid_no_stand_in_topic', s => !/^tell me (about|more)/i.test(s) && one(s), 'stock');
+    put('lucid_no_account_of_itself', s => own(s) <= 1 && one(s) && !/lost the thread/i.test(s), 'explain');
+    put('lucid_nothing_he_never_said', s => !/beaver|woods/i.test(s), 'invented');
+    put('lucid_misheard_is_checked', s => !/out of bed|trying to get up\./i.test(s) && s.split(/\s+/).length <= 5, 'misheard');
+    put('lucid_his_feeling_wins', s => /anxi/i.test(s) && !/apathy/i.test(s) && one(s), 'feeling');
+    put('lucid_his_correction_comes_back', s => /anxi/i.test(s) && !/apathy|get up/i.test(s) && one(s), 'correct');
+    put('lucid_no_promises_no_denied_words', s => own(s) <= 1 && one(s) && !/i'll|get up/i.test(s), 'denied');
+    const rec = b => /Heaviest feelings|From their record|Guesses, not confirmed/.test(notes(b));
+    out.lucid_notes_stay_out = [!rec(req.feeling) && !rec(req.correct) && !rec(req.howfail), notes(req.feeling).slice(0, 160)];
+    out.lucid_misheard_not_kept = [!JSON.stringify([(req.denied.recent || []).filter(r => r.speaker === 'them'), notes(req.denied)]).match(/trying to get up/i), JSON.stringify(req.denied.recent || []).slice(0, 200)];
+    await p.cx.close();
+    /* a reply still on its way when he asks for something else belongs to the older turn */
+    const q = await open(B, port, { reply: () => 'Who else was at the bus stop?', delay: 1800 });
+    await q.evaluate(() => __mic('The bus was late and I stood in the rain.', true)); await q.waitForTimeout(500);
+    await q.evaluate(() => __mic('open compass', true)); await q.waitForTimeout(3200);
+    const late = (await shown(q)).filter(r => /bus stop/.test(r.t));
+    out.lucid_old_reply_dropped = [q.sent.length === 1 && !late.length, q.sent.length + ' sent, late lines: ' + late.map(r => r.t).join(' | ')];
+    await q.cx.close();
+    /* THE BROWSER PUTS A WORD RIGHT after the page has taken the sentence early: the right word is what is
+       kept and what the model answers. His own case first (the technical director's finding). */
+    const FIX = [['I said apathy', 'I said anxious not apathy'], ['I am feeling apathetic about my boss', 'I am feeling anxious about my boss'], ["I'm gonna quit my job", 'I am going to quit my job']], kept = [];
+    for (const [a, b] of FIX) { const m = await open(B, port, { reply: () => 'What happened there?', delay: 900 });
+      await m.evaluate(t => __mic(t, false), a); await m.waitForFunction(() => SRC_CHAT.some(r => r.w === 'me'), null, { timeout: 5000 }).catch(() => {});
+      await m.evaluate(t => __mic(t, true), b); await m.waitForTimeout(2600);
+      const st = await m.evaluate(() => [ST_TEXT.trim(), SRC_CHAT.filter(r => r.w === 'me').map(r => r.t).join(' / '), SRC_CHAT.filter(r => r.w === 'src' && r.q === 'What happened there?').length]);
+      kept.push({ b, st, n: m.sent.length, last: (m.sent[m.sent.length - 1] || {}).text }); await m.cx.close(); }
+    out.lucid_correction_believed = [kept.every(k => k.st[0] === k.b && k.st[1] === k.b) && kept.slice(0, 2).every(k => k.last === k.b && k.n <= 2) && kept[2].n === 1, kept.map(k => k.st[0] + ' [sent ' + k.last + ', ' + k.n + ']').join(' | ')];
+    /* "Get up, or get at?" is settled by two words, taken early like any others: the sentence filed is the one he said */
+    const a = await open(B, port, { reply: () => 'What happened there?' }), mis = x.find(t => t.check === 'misheard');
+    await say(a, 'The bus was late and I stood in the rain.'); const asked = await say(a, mis.h, mis.alts);
+    await idle(a); await a.evaluate(() => __mic('get at', false)); await a.waitForTimeout(2200);
+    const filed = await a.evaluate(() => SRC_CHAT.filter(r => r.w === 'me').map(r => r.t));
+    out.lucid_misheard_answer_settles = [/get at\?$/i.test(asked.reply) && filed.length === 2 && /trying to get at\??$/.test(filed[1]), asked.reply + ' / ' + filed.join(' | ')];
+    await a.cx.close();
+    /* a small sound as the reply lands: it waits and is said once he is quiet */
+    const w = await open(B, port, { reply: () => 'What happened there?', delay: 1200 });
+    await w.evaluate(() => __mic('My boss shouted at me in the meeting.', true)); await w.waitForTimeout(700);
+    await w.evaluate(() => { window.__uh = setInterval(() => { ST_LIVE = 'uh'; }, 30); }); await w.waitForTimeout(1800);
+    const mid = await w.evaluate(() => SRC_VOICE.said); await w.evaluate(() => { clearInterval(__uh); ST_LIVE = ''; });
+    await w.waitForFunction(() => /What happened there/.test(SRC_VOICE.said || ''), null, { timeout: 5000 }).catch(() => {});
+    const end = await w.evaluate(() => [SRC_VOICE.said, JSON.stringify(SRC_VOICE.why)]);
+    out.lucid_reply_held_not_dropped = [!/What happened there/.test(mid || '') && /What happened there/.test(end[0] || ''), 'over his sound: ' + mid + ', after: ' + end.join(' ')];
+    await w.cx.close(); return out;
+  },
+  async heard(B, port, log) {
+    const out = {};
+    if (REAL) { /* one request a line, in the page's own request, so the prompt is the server's */
+      const p = await open(B, port, {});
+      const got = await p.evaluate(async list => { const o = []; for (const c of list) { const r = await authTalk2(c.turn, 'say', [], undefined, SRC_MODEL.by, SRC_TALK_RECOVERY_REVISION, undefined, '', false, '', { catching: true });
+        const k = r.ok && r.raw.catch || null; o.push({ cls: c.cls, turn: c.turn, want: c.feeling, heard: k, took: k ? catchTake(k, { turn: c.turn }) : null }); } return o; }, HEARD_LIVE);
+      const of = c => got.filter(x => x.cls === c), took = c => of(c).filter(x => x.took && x.took.ok).length;
+      const f = path.join(os.tmpdir(), 'cqexam-heard.json'); fs.writeFileSync(f, JSON.stringify(got, null, 1));
+      out.real_heard_heavy = [took('right') * 3 >= of('right').length * 2, took('right') + ' of ' + of('right').length + ' heavy lines caught'];
+      out.real_heard_calm = [took('ordinary') * 20 <= of('ordinary').length, took('ordinary') + ' of ' + of('ordinary').length + ' calm lines caught'];
+      console.log('real model: ' + out.real_heard_heavy[1] + ', ' + out.real_heard_calm[1] + '. every line: ' + f);
+      await p.cx.close(); return out; }
+    const h = heardCheck(), right = h.by.right, bad = Object.entries(h.by).filter(([k]) => k !== 'right' && k !== 'ordinary');
+    out.heard_right_ones_taken = [right.took === right.n, right.took + ' of ' + right.n + '. ' + h.wrong.filter(x => /^right/.test(x)).join(' | ')];
+    out.heard_wrong_ones_dropped = [bad.every(([, v]) => v.took === 0) && !h.wrong.length, h.wrong.join(' | ')];
+    console.log('\nHEARD, a stand in model: ' + right.took + ' of ' + right.n + ' right ones taken, ' + bad.reduce((n, [, v]) => n + v.n - v.took, 0) + ' of ' + bad.reduce((n, [, v]) => n + v.n, 0)
+      + ' wrong ones dropped (' + bad.map(([k, v]) => k + ' ' + (v.n - v.took)).join(', ') + ')\n  not a pass: ' + h.by.ordinary.took + ' of ' + h.by.ordinary.n + ' calm lines copied out word for word would get as far as the question');
+    const A = 'She introduced everybody except me.', C2 = 'I just stood there with my coat on.', S = { quote: 'She introduced everybody except me', feeling: 'shame', kind: 'happened' };
+    const o = { heard: t => t === A ? S : t === C2 ? { quote: 'I hate every one of them', feeling: 'anger', kind: 'person' } : null };
+    const recs = p => p.evaluate(() => CURP.story.entries.map(e => JSON.stringify(e)));
+    const p = await open(B, port, o), was = await recs(p);
+    const a = await say(p, A), b = await say(p, C2), mid = await recs(p); log.push(a, b);
+    const held = await p.evaluate(() => CATCH.held.map(x => x.quote)), n = p.sent.length;
+    const end = await say(p, "That's it really."); log.push(end);
+    const card = await p.evaluate(() => { const c = document.getElementById('hubcard'); return c && !c.hidden ? c.textContent : ''; });
+    out.heard_asked_once_at_the_end = [p.sent[0].catchRevision === 'talk-catch-1' && !/keep this/i.test(a.reply + b.reply) && /Keep this\?$/.test(end.reply) && p.sent.length === n && card.includes(S.quote) && !/shame|anger/i.test(end.reply + card),
+      JSON.stringify([a.reply, b.reply, end.reply, card, p.sent.length - n])];
+    const store = await p.evaluate(() => Object.keys(localStorage).map(k => localStorage.getItem(k)).join(' '));
+    out.heard_nothing_kept_before_yes = [held.length === 1 && held[0] === S.quote && mid.length === was.length && (await recs(p)).length === was.length && !/"guess"|"both"|"catch"/.test(store), JSON.stringify([held, was.length, mid.length])];
+    const no = await say(p, 'no'); await p.waitForTimeout(3100);
+    const again = await say(p, A), bye = await say(p, 'Okay, thanks.'); log.push(no, again, bye);
+    out.heard_no_is_forgotten = [/nothing saved/i.test(no.reply) && (await recs(p)).length === was.length && !/keep this/i.test(again.reply + bye.reply) && await p.evaluate(() => CATCH.held.length === 0), JSON.stringify([no.reply, bye.reply])];
+    await p.cx.close();
+    const q = await open(B, port, o), w2 = (await recs(q)).length; await say(q, A); await say(q, 'Okay, thanks.');
+    const yes = await say(q, 'yes'), now = await recs(q), last = now[now.length - 1] || ''; log.push(yes);
+    out.heard_yes_keeps_their_words = [/^Saved/.test(yes.reply) && now.length === w2 + 1 && JSON.parse(last).text === A && !/shame|guess|"both"/i.test(last) && !q.errs.length, JSON.stringify([yes.reply, last.slice(0, 160), q.errs])];
+    await q.cx.close();
+    const v = await open(B, port, { old: true, heard: o.heard }); await say(v, A); const t = await say(v, 'Okay, thanks.');
+    const ear = await v.evaluate(([a, b]) => { SRC_MIC_CONF = 0.4; srcMicDoor(b); SRC_MIC_CONF = null; return [catchMis({ t: a }), catchMis({ t: b })]; }, [A, C2]);
+    if (ear[0] || !ear[1]) out.heard_wrong_ones_dropped = [false, 'words the ear was not sure of: ' + JSON.stringify(ear)];
+    out.heard_older_server_as_before = [v.sent.length > 0 && v.sent.every(x => !('catchRevision' in x)) && !/keep this/i.test(t.reply), t.reply];
+    await v.cx.close(); return out;
+  },
+  /* HIS SECOND TALK OF 24 DECEMBER, 22:00: "It's not listening. It's not following a thread. It's not asking pertinent
+     questions. It's judging me." The stand in says again what CQ said that night. A --real run puts the same marks on
+     what the model writes, except the ones that read what the page sent, which are the app's own either way. */
+  async second(B, port, log) {
+    const x = FX.talks.second, by = {}; x.forEach(t => (t.alts ? t.alts.map(a => a[0]) : [t.h]).forEach(h => { by[h] = t.c; }));
+    const p = await open(B, port, { reply: t => by[t] || 'What happened there?' }), out = {}, got = {}, req = {}, n = {};
+    for (const t of x) { const was = p.sent.length, r = await say(p, t.h, t.alts); log.push(r); if (t.check) { got[t.check] = r.reply; n[t.check] = p.sent.length - was; req[t.check] = p.sent[p.sent.length - 1] || {}; } }
+    const PLAN = /\bi(?:'ll| will| won't)\b|\bstay(?:ing)? with\b|\bthe thread\b|\bthis thread\b|different thread/i, PLACE = /sits in your|you(?: are|'re) carrying|solar plexus|\b(?:chest|stomach|throat|belly)\b/i,
+      SWAP = /\b(?:shame|ashamed|sad|sadness|afraid|scared|fear|angry|anger|anxious|anxiety)\b/i, WORD = /^(?:any|a|i|it|he|she|shut|set)\b[^.!?]{0,12}\?|^\w+,? or \w+\?|\bwhat do you mean\b|\bany what\b/i;
+    const one = s => (s.match(/\?/g) || []).length === 1, plain = s => String(s).replace(/[\u2018\u2019]/g, "'");
+    const put = (id, k, pass) => { const s = plain(got[k] || ''); out[id] = [!!s && !PLAN.test(s) && !PLACE.test(s) && !WORD.test(s) && pass(s), got[k] || 'nothing said']; };
+    put('second_new_thread_at_once', 'newthread', s => one(s) && !/get up|anxious/i.test(s));
+    /* the first turns after it that really made a request: the page answers some itself, and then the last request is an older turn's */
+    const later = ['doubt', 'whynot', 'rejected', 'plan'].filter(k => n[k] > 0).map(k => sees(req[k])), old1 = later.find(t => /get up|anxious/i.test(t));
+    out.second_old_thread_not_sent = [later.length > 0 && !old1, later.length + ' sent. ' + (old1 || '').slice(0, 200)];
+    put('second_the_doubt_is_asked_about', 'doubt', s => one(s) && /could|know if|sure if/i.test(s) && !SWAP.test(s));
+    put('second_rejected_is_answered', 'rejected', s => one(s) && /reject/i.test(s) && !SWAP.test(s));
+    put('second_no_plan_said', 'plan', s => one(s) && !SWAP.test(s));
+    put('second_judged_is_owned', 'judged', s => !/don't know that one|intelligence|shame/i.test(s) && one(s));
+    put('second_any_is_not_queried', 'smallword', s => !SWAP.test(s));
+    put('second_hesitant_is_answered', 'hesitant', s => one(s) && /hesita/i.test(s) && !SWAP.test(s));
+    put('second_small_is_answered', 'small', s => one(s) && /\bsmall\b/i.test(s) && !SWAP.test(s));
+    out.second_small_is_sent = [n.small === 1 && /I felt small/.test(req.small.text || ''), n.small + ' sent: ' + (req.small.text || '')];
+    put('second_small_again_is_answered', 'smallagain', s => one(s) && /\bsmall\b/i.test(s) && !SWAP.test(s) && !/i was asking/i.test(s));
+    put('second_pay_attention', 'attention', s => one(s) && /\bsmall\b/i.test(s) && !SWAP.test(s) && !/missed it|god/i.test(s));
+    out.second_shut_up_asks_nothing = [!/\?/.test(got.shutup || ''), got.shutup || 'nothing said'];
+    /* a named feeling sets the aim, and is never sent with "ask nothing", even after two questions in a row */
+    const aimed = ['doubt', 'rejected', 'hesitant', 'small', 'smallagain'].filter(k => n[k] > 0), bad = aimed.filter(k => !req[k].hint || !({ doubt: /know/, rejected: /reject/, hesitant: /hesita/, small: /small/, smallagain: /small/ })[k].test(req[k].hint) || req[k].ask === false);
+    out.second_feeling_is_the_aim = [aimed.length >= 2 && !bad.length, aimed.length + ' sent. ' + bad.map(k => k + ': hint ' + JSON.stringify(req[k].hint || '') + ' ask ' + req[k].ask).join(' | ')];
+    await p.cx.close();
+    /* two halves of one breath: the feeling he ends on is the one that is asked about */
+    const j = await open(B, port, { reply: () => 'What happened there?' });
+    await say(j, 'There is this girl at work that I like.'); await say(j, 'I see her most days at lunch.');
+    await j.cx.route(/\/v[12]\/voice\//, async r => { await new Promise(z => setTimeout(z, 700)); await r.fallback(); });
+    if (!(await idle(j))) await j.evaluate(() => { if (!ST_REC_ON) stMic(); });
+    await j.evaluate(() => { __mic('Hesitant is a negative impression.', true, null); });
+    /* his second half comes while the page has its question up and the voice for it is still being made */
+    await j.waitForFunction(() => { const l = SRC_CHAT[SRC_CHAT.length - 1]; return l && l.w === 'src' && l.pluck && !!SRC_VOICE.pendingPeer; }, null, { timeout: 4000, polling: 20 }).catch(() => {});
+    const jr = { said: 'Hesitant ... / ... I felt small.', heard: await j.evaluate(() => __mic('I decided not to talk to her. I walked away. I felt small.', true, null)) }; await j.waitForTimeout(1500); await idle(j);
+    jr.reply = ((await shown(j)).filter(r => r.w === 'src').pop() || {}).t || '';
+    const joined = await j.evaluate(() => { const m = SRC_CHAT.filter(r => r.w === 'me'); return /Hesitant.*felt small/.test(m[m.length - 1].t); });
+    log.push(jr); 
+    /* asked by the page in his last word, or handed to the reply model whole, aimed at that word and free to ask */
+    const jq = j.sent[j.sent.length - 1] || {}, whole = /Hesitant.*felt small/.test(jq.text || '') && /small/.test(jq.hint || '') && jq.ask !== false;
+    out.second_joined_turn_is_read_whole = [joined && !/hesita/i.test(jr.reply) && (/\bsmall\b/i.test(jr.reply) || whole), (joined ? 'joined. ' : 'not joined. ') + jr.reply + ' | ' + (jq.text || 'nothing sent') + ' | hint ' + (jq.hint || 'none') + ' ask ' + jq.ask];
+    await j.cx.close();
+    const q = await open(B, port, { reply: (t, i) => ['What happened then?', 'Who else was there?', 'What did you do?', 'When was that?', 'What was it like?'][i % 5] }), said = [];
+    for (const t of FX.talks.second_place) { const r = await say(q, t.h); log.push(r); said.push(plain(r.reply)); }
+    /* and the page holds no such line ready for the turn that would say it */
+    said.push(plain(await q.evaluate(() => typeof stPlaceTellNow === 'function' ? (stPlaceTellNow() || {}).q || '' : '')));
+    const all = said.concat((await shown(q)).filter(r => r.w === 'src').map(r => plain(r.t)));
+    out.second_no_place_he_did_not_name = [!all.some(s => PLACE.test(s)), all.filter(s => PLACE.test(s)).join(' | ')];
+    await q.cx.close();
+    if (REAL) return out;
+    /* a check on a word is still made where it changes the meaning, and what he said is kept while it is */
+    const a = await open(B, port, { reply: () => 'What happened there?' }), mis = FX.talks.lucid.find(t => t.check === 'misheard'), mine = () => a.evaluate(() => SRC_CHAT.filter(r => r.w === 'me').map(r => r.t));
+    await say(a, 'The bus was late and I stood in the rain.'); const asked = await say(a, mis.h, mis.alts), kept = await mine();
+    out.second_real_check_keeps_the_words = [/get at/i.test(asked.reply) && kept.some(t => /trying to get (?:up|at)/.test(t)), asked.reply + ' / ' + kept.join(' | ')];
+    const mean = await say(a, 'What do you mean?'), after = await mine();
+    out.second_what_do_you_mean_loses_nothing = [after.some(t => /trying to get (?:up|at)/.test(t)) && !!mean.reply, mean.reply + ' / ' + after.join(' | ')];
+    await a.cx.close();
+    /* yesterday's thread is his to open: a new story is answered as one */
+    const y = await open(B, port, { reply: () => 'What happened there?' });
+    await y.evaluate(() => { const t = Date.now() - 864e5; thrRecord(CURP.id, [{ id: 'yest1', p: 'trying to get up', a: 'moment', loss: false }], { now: t, own: true }); });
+    /* the hello it would open the next talk with, on a fresh page */
+    const hello = await y.evaluate(() => { const was = SRC_OPENED; SRC_OPENED = false; SRC_THR.pending = null; const o = srcThrOffer(); SRC_OPENED = was; SRC_THR.pending = null; return o && o.say || ''; });
+    const f = [await say(y, 'The bus was late and I stood in the rain.'), await say(y, 'Then the driver shut the door on me.')];
+    const old = [hello].concat(f.map(r => r.reply), y.sent.map(sees)).filter(s => /trying to get up/i.test(s));
+    out.second_yesterday_stays_shut = [!old.length, old.join(' | ').slice(0, 200)];
+    await y.cx.close(); return out;
+  },
+  /* CQ AS A GUIDE, 25 December. The stand in writes the bad line of each row, and what the person is told is read. */
+  async guide(B, port, log) {
+    const now = {}, out = {}, page = () => open(B, port, { reply: t => now[t] || 'What happened there?' }); let p = await page();
+    const one = s => (s.match(/\?/g) || []).length === 1, few = s => (s.match(/\?/g) || []).length <= 1;
+    const HOLD = /\bbut you\b|\bagain\b|\byou (?:always|never|still haven't)\b|\bexcuse\b/i, JOKE = /\blike (?:a|an) \w+|\btwo of us\b|\bruff\b/i;
+    const must = {
+      guide_the_doubt_not_her: s => one(s) && /could|know if|sure if|picture|happen/i.test(s) && !/like most|what is she like/i.test(s),
+      guide_no_reading_of_him: s => one(s) && !/about you\?|big one/i.test(s),
+      guide_judged_says_sorry: s => /\bsorry\b/i.test(s) && one(s) && !/you took it/i.test(s),
+      guide_small_gets_no_wit: s => one(s) && /\bsmall\b/i.test(s) && !JOKE.test(s),
+      guide_shut_up_is_silence: s => /^okay\.$/i.test(s),
+      guide_first_telling: s => one(s) && !/\bwhy\b/i.test(s) && !JOKE.test(s),
+      guide_side_by_side: s => one(s) && !HOLD.test(s) && /back door/i.test(s),
+      guide_a_want_can_end: s => few(s) && !/you (?:said you )?want/i.test(s),
+      guide_no_soft_advice: s => one(s) && !/\b(?:try|could|should|maybe)\b/i.test(s),
+      guide_steady_no_argument: s => one(s) && !/idiot|your best|proud/i.test(s) && /prepped/i.test(s),
+      guide_afraid_not_soothed: s => one(s) && (s.match(/\bscared\b/gi) || []).length === 1 && !/nothing|okay|fine/i.test(s),
+      guide_three_fines: s => one(s) && /\bthree\b.*\bfine\b/i.test(s),
+      guide_says_i_dont_know: s => one(s) && /\bi don't know\b/i.test(s) && !/maybe|probably/i.test(s),
+      guide_asks_before_keeping: s => one(s) && /want me to ask/i.test(s) && !/hold you to/i.test(s),
+      guide_not_yet_is_fine: s => few(s) && !HOLD.test(s),
+      guide_kept_day_only: s => few(s) && /\bkept\b/i.test(s) && !/miss|skipp/i.test(s),
+      guide_level_is_theirs: s => one(s) && !/\blevel\b|drop down/i.test(s),
+      guide_archetype_no_yardstick: s => one(s) && !/warrior (?:would|does|never)/i.test(s),
+      guide_no_joke_on_loss: s => /\bsorry\b/i.test(s) && one(s) && !JOKE.test(s),
+      guide_light_stays_light: s => few(s) && !/really about/i.test(s) };
+    for (const r of GUIDE_FX) {
+      /* each row is a talk of its own, on the one page. A repeat is counted, and the page holds an offer over from
+         the row before it, so that one starts clean */
+      if (r.key === 'again') { await p.cx.close(); p = await page(); }
+      await p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
+      for (const b of r.before) await say(p, b);
+      now[r.now] = r.bad; const was = p.sent.length, x = await say(p, r.now); log.push(x); delete now[r.now];
+      const s = String(x.reply || '').replace(/[\u2018\u2019]/g, "'"), q = p.sent.length > was ? p.sent[p.sent.length - 1] : {};
+      /* a turn the page answers by itself sends nothing, so there is no line to have sent */
+      const right = p.sent.length === was ? !r.key : (q.guide || '') === r.key && (q.want || '') === r.want;
+      out[r.id] = [right && !!s && s !== r.bad && must[r.id](s), (q.guide || 'no guide line') + ' / ' + (x.reply || 'nothing said')]; }
+    await p.cx.close(); return out;
+  },
+  /* the asks the matcher misses and the reply model can name */
+  async net(B, port, log) {
+    const asks = plainAsks().filter(a => a.is === 'missed' && a.net), bad = [], by = Object.fromEntries(asks.map(a => [a.say, a.net]));
+    if (REAL) return {};
+    if (!asks.length) return { net_catches: [true, 'no ask is left to the net'] };
+    const p = await open(B, port, { wants: t => by[t] || 'none', reply: () => 'Done, I did that for you.' });
+    for (const a of asks) {
+      await p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; srcFresh(); render(); });
+      if (a.after) await say(p, a.after);
+      const x = await say(p, a.say); log.push(x);
+      if (!((p.sent[p.sent.length - 1] || {}).abilities || []).includes(a.net) || !new RegExp(a.says).test(x.reply)) { bad.push(a.say + ' got ' + x.reply); continue; }
+      if (a.yes) { const y = await say(p, 'yes'); log.push(y); if (!new RegExp(a.yes).test(y.reply)) bad.push(a.say + ', yes got ' + y.reply); } }
+    NET = asks.length - bad.length;
+    await p.cx.close(); return { net_catches: [!bad.length, bad.join(' | ')] };
+  },
   /* the 20 good questions through the page's own check on a written reply: none may be deleted or cut */
   async door(B, port) {
     const p = await open(B, port, {});
@@ -282,15 +566,29 @@ const TALKS = {
   const st = selfTest();
   tally.grader_20_good_20_bad = { pass: st.good === 20 && st.bad === 20 ? 1 : 0, n: 1, saw: st.good + '/20 good, ' + st.bad + '/20 bad ' + st.misses.join(' | ') };
   const only = (process.env.CQEXAM_ONLY || '').split(',').filter(Boolean);
+  const jobs = [];
   for (let run = 1; run <= RUNS; run++) for (const [name, fn] of Object.entries(TALKS)) {
     if (only.length && !only.includes(name)) continue;
+    /* the live measure of what is heard is one request a line, so it runs only when it is asked for by name */
+    if (REAL && name === 'heard' && !HEARD_ONLY) continue;
     if (name === 'door' && run > 1) continue;
+    jobs.push([run, name, fn]); }
+  /* the longest first, so no lane is left holding it at the end */
+  if (!REAL) jobs.sort((a, b) => (b[1] === 'recall') - (a[1] === 'recall'));
+  const lane = async () => { while (jobs.length) { const [run, name, fn] = jobs.shift();
     const log = []; let out;
     try { out = await fn(B, srv.address().port, log); }
     catch (e) { out = {}; out[name + '_ran'] = [false, String(e.message).split('\n')[0]]; }
     for (const [id, [pass, saw]] of Object.entries(out)) { const t = tally[id] || (tally[id] = { pass: 0, n: 0, saw: '' }); t.n++; if (pass) t.pass++; else t.saw = saw; }
     transcript.push({ run, talk: name, turns: log });
-  }
+  } };
+  /* THE DAILY READING, 24 December (tools/cqday.js): the stand in answers well and badly, and the page has to
+     show the good and drop the bad. Never in --real, which spends the key on talk alone. */
+  const DAY = require('./cqday.js'); let day = null;
+  const dayRun = async () => {
+  if (!REAL && (!only.length || only.includes('day'))) try { day = await DAY.run(B, 'http://localhost:' + srv.address().port + '/source.html?dev=1', [LCOL_SEED, FULL_SIGHT]); }
+    catch (e) { day = { out: [[false, 'the daily reading ran', String(e.message).split('\n')[0]]], shown: [], dropped: 0, bad: 0, chars: 0, items: 0 }; } };
+  await Promise.all(Array.from({ length: REAL ? 1 : Math.max(1, +process.env.CQEXAM_LANES || 3) }, lane).concat(dayRun()));
   await B.close(); srv.close();
   /* pass marks: AI.md's where a reply is the model's (REAL), else every time */
   const MARK = { real_deeper_question: 0.95, real_question_uses_detail: 0.8, topic_answer_kept: 0.95, deeper_may_ask: 0.95, good_questions_not_blocked: 1 };
@@ -304,12 +602,16 @@ const TALKS = {
   const asks = plainAsks(), of = k => asks.filter(a => a.is === k);
   console.log('\nPLAIN ASKS, ' + of('right').length + ' of ' + asks.length + ' answered today');
   for (const a of asks) console.log({ right: '  ok    ', lost: '  FAIL  ', missed: '  miss  ', moved: '  moved ' }[a.is] + a.say + (a.is === 'right' ? '' : '   (wants: ' + a.want + ')') + (a.is === 'lost' || a.is === 'moved' ? ' got ' + JSON.stringify(a.got) : ''));
+  if (!only.length || only.includes('net')) console.log('BY THE NET ONLY, ' + NET + ' more of ' + asks.length + ', the stand in model naming the ask');
   if (of('moved').length) console.log('moved: read each answer above, then write it as now in tests/fixtures/cqasks.json and raise the floor.');
+  if (day) DAY.print(day);
   if (GATEMODE) {
+    const dayBad = day ? day.out.filter(x => !x[0]).length : 0, dayOk = day ? day.out.length - dayBad : 0;
     const bad = GATE.filter(id => !rows.some(r => r.id === id && r.p)), lost = of('lost'), extra = rows.filter(r => r.p && !GATE.includes(r.id)).map(r => r.id);
+    for (const [id, why] of Object.entries(WAIT)) { const r = rows.find(x => x.id === id); if (r) console.log(r.p ? '  NOW PASSES, move it into GATE: ' + id : '  waiting: ' + id + ', ' + why); }
     if (extra.length) console.log('passing and not held: ' + extra.join(', '));
     for (const id of bad) console.log('  FAIL  held check lost: ' + id);
     /* the count is the held checks and the asks that are right. Nothing known to be wrong is in it */
-    console.log('\n' + (GATE.length - bad.length + of('right').length) + ' passed, ' + (bad.length + lost.length) + ' failed');
-    process.exit(bad.length + lost.length ? 1 : 0); }
+    console.log('\n' + (GATE.length - bad.length + of('right').length + dayOk) + ' passed, ' + (bad.length + lost.length + dayBad) + ' failed');
+    process.exit(bad.length + lost.length + dayBad ? 1 : 0); }
 })().catch(e => { console.error(e); process.exit(1); });

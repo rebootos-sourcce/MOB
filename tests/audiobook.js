@@ -74,6 +74,8 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    let stable=false,layout=null;
    try{
     click('relgo');click('relbegin');
+    /* the observer test stands before a first release (tests/firsttests.js owns it) */
+    var fts=document.querySelector('#ft [data-fta="skip"]');if(fts)fts.click();
     const snapshot=()=>JSON.stringify([RUN.phase,RUN.line,RUN.idx,RUN.pass,RUN.tok,calls,CURP.meter]);
     const before=snapshot();
     const gone=['relvoice','relvoicepick','relplaymode','relregister','reltone','reltonevolume','relvoicevolume','rellv','relrestsw'];
@@ -304,7 +306,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
     attempts++;
     setTimeout(()=>onfail(502),0);return true;
    };
-   start.click();document.getElementById('relbegin').click();
+   start.click();document.getElementById('relbegin').click();var fts=document.querySelector('#ft [data-fta="skip"]');if(fts)fts.click();
    await new Promise(r=>setTimeout(r,80));
    const before={paused:RUN.paused,phase:RUN.phase,line:RUN.line,
     idx:RUN.idx,pass:RUN.pass,attempts,studioLost:RUN.studioLost};
@@ -347,7 +349,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
    const oldSay=window.speakStudio,oldWarm=window.studioWarm,oldTimeout=window.setTimeout;
    window.speakStudio=function(){return true;};
    window.studioWarm=function(){};
-   start.click();document.getElementById('relbegin').click();
+   start.click();document.getElementById('relbegin').click();var fts=document.querySelector('#ft [data-fta="skip"]');if(fts)fts.click();
    RUN.phase='opening';RUN.line=0;RUN.paused=false;
    let held=null;
    window.setTimeout=function(fn,ms,...args){
@@ -413,7 +415,7 @@ const CHROME=process.env.CHROME||chromium.executablePath();
     attempts++;setTimeout(()=>onend(10000,1),0);return true;
    };
    try{
-    document.getElementById('relgo').click();document.getElementById('relbegin').click();
+    document.getElementById('relgo').click();document.getElementById('relbegin').click();var fts=document.querySelector('#ft [data-fta="skip"]');if(fts)fts.click();
     await new Promise(r=>setTimeout(r,75));
     const before={paused:RUN.paused,phase:RUN.phase,line:RUN.line,
      idx:RUN.idx,pass:RUN.pass,attempts};
