@@ -6427,6 +6427,59 @@ try{
  await lf.close();
 }catch(e){await threw(e);}
 
+console.log('\n=== a release ends on the formula\'s three parts ===');
+/* 25 December, FORMULA-PLAN. The results ended on one line about Expression.
+   They end on one bar now, drawn where the run began and moved once to where
+   it ended, and Summary carries the same bar standing still. */
+try{
+ for(const [W_,H_] of [[1600,1000],[390,844]]){
+ const fb=await browser.newPage({viewport:{width:W_,height:H_}});
+ await fb.goto(FILE,{waitUntil:'load'}); await booted(fb);
+ const o=await fb.evaluate(async()=>{
+  const nap=n=>new Promise(r=>setTimeout(r,n));
+  loadP(0);
+  for(let i=0;i<63;i++)CURP.intake.answers[i]=5;
+  iqApply(CURP); syncLw();
+  CHARGES.forEach(c=>{S.charge[c]=7;});
+  relPick(compute().carrying.slice(0,6).map(n=>n.i));
+  RUN.phase='run'; RUN.idx=RUN.plan.length; relCoolDown();
+  if(RUN.settleAt){RUN.settleAt-=REL_SETTLE_S*1000; relSecond();}
+  await nap(200);
+  const host=document.getElementById('rel');
+  const read=h=>{const bars=h.querySelectorAll('.fmla'), parts=[...h.querySelectorAll('.fmla-p')];
+   return {bars:bars.length, parts:parts.map(e=>({k:e.getAttribute('data-k'),v:+e.getAttribute('data-v'),
+    v0:e.getAttribute('data-v0')===null?null:+e.getAttribute('data-v0'),tab:e.tabIndex,tip:e.getAttribute('data-tip')||'',
+    fig:e.querySelector('b').textContent}))};};
+  const out=read(host), bar=host.querySelector('.fmla');
+  out.line=/Expression|points (left|more)/.test((host.querySelector('.rel-rs-d')||{}).textContent||'');
+  bar.scrollIntoView({block:'center'}); await nap(1600);
+  const t=bar.querySelector('.fmla-t').getBoundingClientRect();
+  out.widths=[...bar.querySelectorAll('.fmla-s')].map(s=>100*s.getBoundingClientRect().width/t.width);
+  const b=bar.getBoundingClientRect(), p=bar.parentElement.getBoundingClientRect();
+  out.fits=b.left>=p.left-.5&&b.right<=p.right+.5&&b.right<=innerWidth&&bar.scrollWidth<=bar.clientWidth+1;
+  relRender(); out.again=!!host.querySelector('.fmla[data-move]');
+  relClose(); setTab(TAB.SUM); render(); await nap(300);
+  const sum=document.getElementById('sumbody');
+  out.sum=read(sum); out.sumMoves=!!sum.querySelector('.fmla[data-move]');
+  SINAMES.forEach(l=>{delete CURP.laws[l];}); 
+  out.unready=formulaBarHtml(formulaRead(Object.assign(compute(),{complete:false})));
+  return out;});
+ const at=' at '+W_;
+ ok(o.bars===1&&o.parts.map(p=>p.k).join()==='through,held,unbuilt','the results carry one bar of three parts'+at+', got '+o.bars+' of '+o.parts.length);
+ ok(Math.abs(o.parts.reduce((a,p)=>a+p.v,0)-100)<0.1,'and they add to 100'+at+', '+o.parts.map(p=>p.v).join(' '));
+ ok(o.parts.length===3&&o.parts[1].v0!==null&&o.parts[1].v<=o.parts[1].v0,'held did not rise over the run'+at+', '+(o.parts[1]&&o.parts[1].v0)+' to '+(o.parts[1]&&o.parts[1].v));
+ ok(o.parts.every(p=>p.tab===0&&p.tip.length>20&&p.fig.length>0),'each part takes focus, prints its figure and says what it is'+at+', '+JSON.stringify(o.parts.map(p=>p.fig)));
+ ok(o.line===false,'and the line of text it replaced is gone'+at);
+ ok(o.widths.length===3&&o.widths.every((w,i)=>Math.abs(w-o.parts[i].v)<0.6),'the drawn widths are the figures once it has moved'+at+', '+o.widths.map(w=>w.toFixed(1)).join(' '));
+ ok(o.fits,'the bar fits its column'+at);
+ ok(o.again===false,'a redraw does not move it a second time'+at);
+ ok(o.sum.bars===1&&o.sum.parts.length===3&&!o.sumMoves&&Math.abs(o.sum.parts.reduce((a,p)=>a+p.v,0)-100)<0.1,
+  'Summary carries the same bar, standing still'+at+', '+JSON.stringify(o.sum.parts.map(p=>p.fig)));
+ ok(o.unready==='','and a reading that is not ready draws no bar'+at);
+ await fb.close();
+ }
+}catch(e){await threw(e);}
+
 console.log('\n=== switching between two of your own records keeps both fields ===');
 /* THE SECOND HALF OF THE FIELD LEAK, and the same class as the undo leak
    closed at 88181e6 (undo itself is gone, 20 December).
@@ -7195,7 +7248,7 @@ try{
  ok(place.zoomIn,'and zoom, which left the bar to make that room, is on the stage');
  /* CHANGED 25 December: the glass bar is not drawn on the Field, round 14 as approved 19 December. Its layer
     circles stand on the left rail (LB_KEYS, ui/fieldbar.js), and the depth and the sets stay in the model. */
- ok(place.cv==='block'&&place.fbar==='none'&&place.frend==='none'&&place.subbar==='none',
+ ok(place.cv==='block'&&place.fmla==='none'&&place.frend==='none'&&place.subbar==='none',
   'on the wheel the canvas is up, no glass bar, no rendition, and no sub bar: "I don\'t want that secondary navigation"');
  ok(place.retired.length===0,'the depth row and the layer row the bar replaced are not in the document, found: '
   +(place.retired.join(', ')||'none'));
@@ -7253,7 +7306,7 @@ try{
  for(const v of ['frames','dial']){
   const o=await drawn(v);
   ok(o.svg&&o.frend==='block'&&o.cv==='none','"'+v+'" draws into the wheel\'s own cell and the canvas steps aside, '+o.w+' by '+o.h);
-  ok(o.fbar==='none'&&o.subbar==='none','"'+v+'" draws no glass bar over the picture, the same as the wheel');
+  ok(o.fmla==='none'&&o.subbar==='none','"'+v+'" draws no glass bar over the picture, the same as the wheel');
   ok(o.lays===o.want&&o.layOn,'"'+v+'": the rail carries a switch for every layer it still offers, all on, got '+o.lays);
   ok(o.laySizes.length===6&&o.laySizes.every(s=>s[0]>=44&&s[1]>=44),'"'+v+'": every layer on the rail clears the tap floor, '+JSON.stringify(o.laySizes.slice(0,3)));
   /* a worked example carries no story, so its stories layer is empty by right;
@@ -8086,7 +8139,7 @@ try{
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   return {cv:getComputedStyle(document.getElementById('cv')).display,fbar:getComputedStyle(document.getElementById('fbar')).display,
    CW:CW,CH:CH,hits:HIT.length,stored:STORE.get('fview')};});
- ok(back.cv==='block'&&back.fbar==='none'&&/* the Field's approved page draws the eye, accuracy and zoom, and no bar */back.CW>0&&back.CH>0&&back.hits>0,
+ ok(back.cv==='block'&&back.fmla==='none'&&/* the Field's approved page draws the eye, accuracy and zoom, and no bar */back.CW>0&&back.CH>0&&back.hits>0,
   'back on the wheel it is measured and drawn, '+Math.round(back.CW)+' by '+Math.round(back.CH)+', '+back.hits+' targets');
  ok(back.stored==='wheel','and the store says wheel again');
  ok(ferr.length===0,'no errors through any of it: '+ferr.join(' | '));

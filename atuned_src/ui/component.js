@@ -285,6 +285,48 @@ function unpAttr(term,ctx,label){
 function unp(term,label,ctx){
  var t=label==null?term:label, a=unpAttr(term,ctx,t);
  return a?'<span class="tipu"'+a+'>'+esc(t)+'</span>':esc(t);}
+/* WHY THE SCORE IS NOT 100, AS ONE BAR, 25 December. The formula ran and a
+   release ended on one line of text about Expression. f is a formulaRead
+   (engine/compute.js); from, when given, is the reading before, and the bar is
+   drawn at those widths and moved once to f's (formulaBarGo).
+
+   The widths are the figures, with no minimum: a held part of 2 is drawn as 2.
+   So the words cannot sit inside the track, and each part is a key under it.
+   The three whole numbers are cut from the rounded ends and not rounded one at
+   a time, so they add to 100 and the first two to the score. A part that is
+   there and rounds to nothing says so; a part that is not there is a dash.
+   Not ready draws nothing, because a stranger is not a person at 0. */
+var FBAR_PARTS=[['through','Through','expressed'],['held','Held','held'],['unbuilt','Unbuilt','notBuilt']];
+function formulaBarHtml(f,from,still){
+ if(!f||!f.ready)return '';
+ var s=Math.round(f.score), t=Math.round(f.expressed), whole=[t,s-t,100-s];
+ var was=(from&&from.ready)?from:null;
+ /* still: it has moved once already, and a redraw must not move it again */
+ var moves=!still&&!!was&&FBAR_PARTS.some(function(p){return Math.abs(f[p[2]]-was[p[2]])>=0.05;});
+ var w=function(x){return Math.max(0,x).toFixed(2);};
+ var track='', keys='';
+ FBAR_PARTS.forEach(function(p,i){
+  var now=w(f[p[2]]), at=moves?w(was[p[2]]):now;
+  var fig=whole[i]>0?whole[i]+'%':(+now>0?'under 1%':PCT_DASH);
+  track+='<i class="fmla-s fmla-'+p[0]+'" style="width:'+at+'%" data-to="'+now+'"'
+    +' data-tip-k="'+p[1]+'" data-tip="'+esc(unpackOf(p[0],'part'))+'"></i>';
+  keys+='<span class="fmla-p" data-k="'+p[0]+'" data-v="'+now+'"'+(was?' data-v0="'+w(was[p[2]])+'"':'')
+    +unpAttr(p[0],'part',p[1])+'><span class="fmla-n"><i class="fmla-m fmla-'+p[0]+'" aria-hidden="true"></i>'+p[1]+'</span>'
+    +'<b>'+fig+'</b></span>';});
+ return '<div class="fmla" role="group" aria-label="Your 100, in three parts"'+(moves?' data-move':'')+'>'
+  +'<div class="fmla-t" aria-hidden="true">'+track+'</div><div class="fmla-k">'+keys+'</div></div>';}
+/* THE ONE MOVE, when the bar is first on screen: it sits under a long list, so
+   a move on paint would be over before anybody scrolled to it. A CSS
+   transition does the moving. */
+function formulaBarGo(host,done){
+ var el=host&&host.querySelector('.fmla[data-move]'); if(!el)return;
+ var go=function(){el.removeAttribute('data-move'); if(done)done();
+  Array.prototype.forEach.call(el.querySelectorAll('.fmla-s'),function(s){s.style.width=s.getAttribute('data-to')+'%';});};
+ if(typeof IntersectionObserver!=='function'){go();return;}
+ var io=new IntersectionObserver(function(es){
+  if(!es.some(function(e){return e.isIntersecting;}))return;
+  io.disconnect(); setTimeout(go,350);},{threshold:1});
+ io.observe(el);}
 /* THE COLOUR A SEAT WEARS DEPENDS ON WHAT IT IS SITTING ON, and this knew
    about one light ground out of two. Lumen arrived with paper rails and the
    dark palette went onto them unchanged, so Weaver, Solar and half the

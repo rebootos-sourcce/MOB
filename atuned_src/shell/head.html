@@ -8532,6 +8532,22 @@ body.snow .rel{background:rgba(238,241,242,.82)}
 .rel-row em{font-style:normal;font-size:12px;color:var(--heart)}
 .rel-row b{font-weight:500;color:var(--gold);font-family:var(--num);font-variant-numeric:tabular-nums}
 .rel-note{font-size:13.5px;color:var(--dim);line-height:1.7;margin:13px 0 19px;text-align:left;font-weight:var(--w-light)}
+/* the formula's three parts (formulaBarHtml, ui/component.js): one track with
+   true widths, three equal keys under it, the same space above and below */
+.fmla{width:100%;max-width:440px;margin:20px auto}
+.fmla-t{display:flex;height:12px;overflow:hidden;border-radius:6px;box-shadow:inset 0 0 0 1px var(--edge-2)}
+.fmla-s{display:block;flex:none;height:100%;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.fmla-through{background:var(--good)}.fmla-held{background:var(--sacral)}.fmla-unbuilt{background:transparent}
+.fmla-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.fmla-p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;border-radius:var(--r-s);cursor:help}
+.fmla-n{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+.fmla-m{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--edge-2)}
+.fmla-m.fmla-through,.fmla-m.fmla-held{box-shadow:none}
+.fmla-m.fmla-unbuilt{box-shadow:inset 0 0 0 1.5px var(--dim)}
+.fmla-p b{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:var(--w-text);font-size:18px;color:var(--ink)}
+.fmla-p:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.rm .fmla-s,body.quiet .fmla-s{transition:none}
+@media (prefers-reduced-motion:reduce){.fmla-s{transition:none}}
 .rel-act{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 /* PAUSE AND END, LOWER RIGHT, AND STUCK THERE, round LY: "pause and end need
    to go on the lower right." The first cut moved them later in the card's

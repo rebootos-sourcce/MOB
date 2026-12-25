@@ -439,6 +439,11 @@ var UNPACK_BASE={
  /* Expression the reading, as against expression the numerology number,
     which keeps the bare key above. Two meanings sat on one Summary page. */
  'field:expression':'Expression is the part of your coherence that gets past the charge you carry.',
+ /* The three parts of the formula bar (formulaBarHtml, ui/component.js),
+    keyed to it: the bare key 'held' counts addresses, another thing. */
+ 'part:through':'Through is the share of 100 that gets past the charge your body holds.',
+ 'part:held':'Held is the share of your coherence that the charge in your body sits on.',
+ 'part:unbuilt':'Unbuilt is the share of 100 your laws have not reached yet.',
  /* THE FOUR READINGS THAT HAD NO SENTENCE HERE, 18 November. Pull, Overshoot,
     Installed and Self-read shadow had their meanings typed into ANA_MET in
     ui/analytics.js and nowhere else, so the Analytics tile was the only place
