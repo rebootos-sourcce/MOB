@@ -58,7 +58,8 @@ const ev=async(pg,fn,arg)=>{try{return await pg.evaluate(fn,arg);}catch(e){retur
    __rec([0,20,21,22,23,24,25,26,27,28,29]); var b=__ld();
    return {a:a,b:b,means:typeof STREAK_MEANS==='string'?STREAK_MEANS:null};});
   ok(r.a&&r.b&&+r.b.n>=+r.a.n,'practising today does not lower the streak on screen, '+(r.a&&r.a.n)+' then '+(r.b&&r.b.n));
-  ok(r.a&&r.a.n==='5','the lapsed run of ten stands at five, the figure practising will keep, got '+(r.a&&r.a.n));
+  /* 25 December: it stood at five by the old halving; a missed day takes nothing off */
+  ok(r.a&&r.a.n==='10','ten days kept still stand at ten twenty days later, got '+(r.a&&r.a.n));
   ok(r.a&&!/days? ago|ended|new one starts|last run/i.test(r.a.text),
    'no sentence counts the absence or promises a new run, got '+JSON.stringify(r.a&&r.a.text.slice(0,200)));
   ok(r.a&&/Last practised \d{1,2} [A-Z][a-z]+\./.test(r.a.text),'it gives the date of the last day practised instead');
