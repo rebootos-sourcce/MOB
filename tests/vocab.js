@@ -69,14 +69,16 @@ const ALLOW=[
   'a symptom a person reports, in their own words, not charge at a place'],
  [/\bTension accumulation\b/g,
   'a band of the cards\' escalation curve, a felt rise in pressure, not charge at a place'],
- [/\bbreaks? (the )?tension\b/gi, 'the Jester\'s idiom, a room\'s mood'],
+ /* no word edge in front of these two: a drill's text runs its heading into its first line, "What it isBreaks the tension" */
+ [/breaks? (the )?tension\b/gi, 'the Jester\'s idiom, a room\'s mood'],
  [/\bthe 17 November False Light\b/g, 'provenance inside a DESCENT reference row (inferenceBasis), naming the word the sweep replaced; never printed'],
+ [/\bminutes as the tension continues to release on its own\b/gi, 'his own line, word for word, on the release page he approved on 19 December, newer than the 18 November word (tests/release2.js holds it)'],
  [/\ba tension line\b/gi, 'the sound map\'s note for how taut a drawn line is'],
  [/\btension (reduction|reduces|relief)\b|\bsustain tension\b/gi,
   'the revived, not yet reviewed 96 pattern library (engine/data/patterns96.js); '
   +'a mechanic field quoting the research literature\'s own term for anxiety '
   +'relief in a reinforcement loop, not charge at a place'],
- [/\bPride as false light\b/gi, 'the codex\'s own line for the Shadow pole, quoted, held phrase by phrase to its meaning'],
+ [/Pride as false light\b/gi, 'the codex\'s own line for the Shadow pole, quoted, held phrase by phrase to its meaning'],
  /* the Wisdom school glossary is a port of the codex, and its Chakra entry
     is the entry that says a chakra is an assemblage point. Allowed only as
     that entry's own title and text, read off the table at run time. */
@@ -212,8 +214,13 @@ const kbText=s=>KB.some(t=>t===s||t.indexOf(s)>=0||(s.length>40&&s.indexOf(t.sli
    is a record of the real scan and a mutant can be aimed at a string the walk
    is known to reach. */
 const DUMP=process.env.VOCAB_DUMP?[]:null;
-const note=(where,items)=>{for(const it of items){const s=String(it.s!=null?it.s:it); if(DUMP)DUMP.push([where,it.k||'',s]); const h=hits(s,kbText);
- if(!h.length)continue; const k=h.join(',')+' | '+s.slice(0,200);
+const note=(where,items)=>{for(const it of items){const s=String(it.s!=null?it.s:it);
+ /* one row of the registry he approved as canon on 11 December, by its source's own name. Research only, never earned (engine/data/xwcanon.js) */
+ if(s==='False Light'&&/^data XW_(CANON|RESEARCH)\b/.test(where))continue;
+ if(DUMP)DUMP.push([where,it.k||'',s]); const h=hits(s,kbText);
+ if(!h.length)continue; /* the words round the first hit, or a long drill shows its opening and hides the line at fault */
+  const re=(RETIRED.find(r=>r[0]===h[h.length-1])||[])[1], ps=re?[...s.matchAll(new RegExp(re.source,'gi'))].map(m=>s.slice(Math.max(0,m.index-70),m.index+70)):[];
+  const k=h.join(',')+' | '+(s.length<=200?s:ps.slice(0,3).join(' ... '));
  if(!found.has(k))found.set(k,new Set()); found.get(k).add(where);}};
 /* WHOLE: Becoming and Complete retire only where they label the Avatar's
    percent: a label beside a percent, a tooltip row that names it, or a

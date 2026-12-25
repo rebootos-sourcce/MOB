@@ -125,7 +125,7 @@ const SIGHT=[
  {k:'torus', nm:'the torus', need:'two', layer:false,
   what:'The torus round your figure: the field your seven points bend.'},
  {k:'aura', nm:'the auric field', need:'three', layer:false,
-  what:'The auric field round your figure: the colour your open seats give off.'},
+  what:'The auric field round your figure: the colour your open points give off.'},
  {k:'ebody', nm:'the energy body', need:'four', layer:false,
   what:'The energy body: your figure as points of light, dense where you carry charge.'}];
 /* the rows a person can be told about: the table less any with no surface */
