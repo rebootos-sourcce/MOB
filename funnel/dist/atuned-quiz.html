@@ -6057,7 +6057,6 @@ QUICK: 19 };
 const TABDEF = [
 { k: TAB.STORY, id: 'story', nm: 'Story', cls: 'tab-story', sec: 'discover' },
 { k: TAB.REFLECT, id: 'story', nm: 'Journal', cls: 'tab-story', sec: 'discover' },
-{ k: TAB.IMPRINTS, id: 'imps', nm: 'Imprints', cls: 'tab-imprints', sec: 'discover' },
 { k: TAB.INTAKE, id: 'iq', nm: 'Avatar', cls: 'tab-intake', sec: 'play' },
 { k: TAB.FIELD, id: 'cv', nm: 'Field', cls: 'tab-field', sec: 'play', home: true },
 { k: TAB.ENERGY, id: 'emap', nm: 'Body', cls: 'tab-energy', sec: 'play' },
@@ -6079,6 +6078,7 @@ TABEXTRA[TAB.ENERGETICS] = { k: TAB.ENERGETICS, id: 'cnen', nm: 'Energetics', cl
 const TABFOLD = {};
 TABFOLD[TAB.ACCOUNT] = TAB.RITUAL;
 TABFOLD[TAB.REFLECT] = TAB.STORY;
+TABFOLD[TAB.IMPRINTS] = TAB.STORY;
 const TABHOME = TAB.STORY;
 const S = { dom: 0, doms: [0], arcs: [0, 1], roots: [], a1: 0, a2: 1, charge: {}, law: {},
 theme: 'snow', hover: null, pin: null, t: 0, replace: {},
@@ -6854,9 +6854,11 @@ p.v = SCHEMA_V;
 return p;
 }
 function snapshot(p) {
-var r = compute();
-return { t: new Date().toISOString(), m: CQ_MODEL, cq: Math.round(r.CQ * 10) / 10,
+var now = Date.now(), r = compute(now);
+return { t: new Date(now).toISOString(), m: CQ_MODEL, cq: Math.round(r.CQ * 10) / 10,
 dq: Math.round(r.DQ * 100) / 100,
+ex: Math.round(r.EX * 10) / 10, pull: Math.round(r.PULL * 10000) / 10000,
+said: r.said, did: r.did, becomingSet: r.becoming !== null,
 sq: Math.round(r.SQm * 100) / 100, pole: Math.round(r.poleMean * 100) / 100,
 jq: Math.round(r.JQ * 100) / 100, ig: Math.round(r.Ig * 100) / 100, rad: Math.round(r.radiance * 1000) / 1000,
 loaded: r.loaded.length, sab: r.sabs.length, cx: r.cxs.length, hy: r.hys.length, ch: r.sups.length,
@@ -10783,7 +10785,8 @@ var HUB_SHOW = /^(?:show|take|bring up|bring|open|go to|pull up|switch to|jump t
 var HUB_RITUAL = [
 /^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
 /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
-/^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/
+/^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)$/,
+/^what are\s+(?:my\s+)?(?:rituals|practices)(?:\s+(?:today|now|for today|for now))?$/
 ];
 var HUB_REL = [
 /^(?:what are|what is|which are|show me|tell me|tell me about|read me|read out|list|name|give me|say)\s+(?:my |the )?(?:last |latest |recent |most recent |past |previous )?(?:one |two |few |couple of )?releases?(?:\s+(?:so far|lately|recently|this week|today|again|please))?$/,
@@ -11049,6 +11052,36 @@ function hubWords(hint) {
 return String(hint || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/)
 .filter(function (w) { return w.length > 1 && !HUB_STOP.test(w); });
 }
+var HUB_WHYNOT = /^why (?:can't|cant|cannot|won't|wont|don't|dont) you (?:tell me|explain)(?:(?: more)?(?: about)? (.+))?$/;
+var HUB_NAMED = /^(?:what do you mean(?: by)?|what does|what is|whats|tell me (?:more )?about|tell me what|explain|define) (.+?)(?: (?:mean|means|is|about))?$/;
+var HUB_MEAN = /^(?:what|what do you mean(?: by that)?|what does (?:that|this|it) mean|what is (?:that|that about|that supposed to mean)|meaning what|explain(?: (?:that|this|it))?(?: to me)?|i (?:don't|do not|dont) (?:understand|get it)(?: that)?)$/;
+var HUB_FURTHER = /^(?:tell me more|more|go on|what else|say more|keep going|why)(?: (?:about|on) (?:that|this|it))?$/;
+function hubAddrNamed(s) {
+s = String(s || '').replace(/^(?:the |my |a |an )+/, '').replace(/ (?:please|now)$/, '').replace(/s$/, '');
+if (!s)
+return null;
+var bare = function (x) { return String(x || '').toLowerCase().replace(/\s*\([^)]*\)/, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/s$/, ''); };
+var k = NODES.filter(function (n) { return bare(n.k) === s; })[0];
+if (k)
+return { i: k.i, how: 'mean' };
+var a = NODES.filter(function (n) { return bare(n.a) === s; })[0];
+return a ? { i: a.i, how: 'theme' } : null;
+}
+function hubAskExplain(t, raw, ctx) {
+var m = HUB_WHYNOT.exec(t), a;
+if (m) {
+a = hubAddrNamed(m[1]);
+return a ? { arg: a.i, how: 'why' } : ctx.topic && !m[1] ? { arg: '', how: 'why' } : null;
+}
+if (ctx.topic && HUB_MEAN.test(t))
+return { arg: '', how: 'mean' };
+if (ctx.topic && HUB_FURTHER.test(t))
+return { arg: '', how: 'more' };
+m = HUB_NAMED.exec(t);
+a = m && hubAddrNamed(m[1]);
+return a ? { arg: a.i, how: a.how } : null;
+}
+cqPlug({ id: 'explain', asks: [{ name: 'explain', kind: 'read', words: hubAskExplain }] });
 var MORN_KEY = 'morning:';
 function mornRows(p) { return ((p && p.meter && p.meter.firsts) || []).filter(function (f) { return f && typeof f.k === 'string' && f.k.indexOf(MORN_KEY) === 0; }); }
 function mornDays(p) { return mornRows(p).length; }

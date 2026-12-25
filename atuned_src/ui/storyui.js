@@ -2552,8 +2552,10 @@ function srcPluckCur(turn,model){
    quiet:!!(srcTurnRead().act||srcTurnRead().deep||SRC_DEEP||u.ask||lucHush(u.t)||srcShiftAsk(u.t)||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet||(model&&cqgRead(u.t,srcGuideCtx(u,srcCqLast())).k))};
   out=pluckStep(st,u.t,cx);
  }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
- P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
- if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from,out.kept.kind);
+ P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active,open:P.open||''};
+ /* a thread the model heard is followed now and written only on the yes (catchDone) */
+ if(out.kept&&out.kept.hold){P.open=out.kept.p; P.more='more about '+srcModelStrip(out.kept.p,srcModelWho(CURP,authSession())).text;}
+ else if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from,out.kept.kind);
  var pk=out.pluck; if(!pk)return null; P.pick=pk.quote;
  if(!pk.sure&&model){P.note=pk.quote; return null;}
  var ctx=srcTalkCtx({kind:'friend'});
@@ -2564,11 +2566,11 @@ function srcPluckCur(turn,model){
 /* ANSWERED, SO IT IS A THREAD, under the words they said. It becomes the
    pinned one, so what follows joins it and is not a second row. Hands back the
    aim for this turn. */
-function srcPluckKeep(p,from,kind){
+function srcPluckKeep(p,from,kind,talk){
  try{
   p=srcModelStrip(p,srcModelWho(CURP,authSession())).text; if(!p||p.indexOf('[')>=0)return '';
   if(typeof avOwn==='function'&&!avOwn())return 'more about '+p;
-  var now=Date.now(), id='pl'+thrId(now), conv=srcConvText(), loss=false;
+  var now=Date.now(), id='pl'+thrId(now), conv=talk||srcConvText(), loss=false;
   try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
   if(srcThrTold(thrRecord(CURP.id,[{id:id,p:p,a:'pluck',loss:loss,k:kind}],{now:now,own:true})).ok){SRC_THR.told.push(id); SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;}
   return 'more about '+p;
@@ -5520,7 +5522,7 @@ function srcModelLand(ticket,mt,r){
  var want=r.ok&&ticket.abilities&&ticket.abilities.length&&typeof hubWant==='function'?hubWant(r.wants,ticket.abilities):null;
  if(want){row.tq=row.q; row.q=want.line; row.mq=want.line; row.mg=ticket.generation; row.mv2=true; row.hub=1; row.mCtx={kind:want.kind}; srcModelReason('accepted');}
  /* a turn that asked for something is not a story */
- if(r.ok&&!want)catchLand(ticket.user,ticket.sent,r.raw);
+ var got=r.ok&&!want?catchLand(ticket.user,ticket.sent,r.raw):null;
  var line=!want&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
  var fctx=srcTalkCtx({kind:'friend'});
@@ -5565,6 +5567,10 @@ function srcModelLand(ticket,mt,r){
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
    if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck)){SRC_PLUCK.asked={key:row.key,q:kept}; SRC_THR.held=null;}
    row.gseat=srcGuessSeat(kept,ticket.briefText?ticket.brief:null);
+   /* IT ASKED ABOUT WHAT IT HEARD, so that is a thread now (pluckArm) */
+   if(got&&!ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,got.quote)){
+    var armed=pluckArm(SRC_PLUCK.st,got.quote);
+    if(armed){SRC_PLUCK.st=armed; SRC_PLUCK.asked={key:row.key,q:kept}; SRC_PLUCK.from=ticket.user; SRC_THR.held=null;}}
    srcModelReason('accepted');}
   else{
    srcModelReason('safety_hold'); srcModelTell('held',SRC_MODEL_SAY.held);
