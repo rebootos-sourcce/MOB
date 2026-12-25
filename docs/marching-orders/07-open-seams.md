@@ -14,7 +14,7 @@ The architecture file has already taken the changes that belonged to it: the `mo
 | New tables in M02 | `posts`, `results`, `sessions`, `voice_samples` | M09, M12, M13, M15 |
 | Release for the Reply lane | Release today means "post what the plan holds". Replies are not on a plan. Either Reply is never released, or it gets its own rule | M14 |
 | Where render and transcript tools live | No lane owns them. The documents use `render.*`, `transcript.*` and `edit.*`. The architecture now allows engine tool names. M01's list must match | M03, M04, M18 |
-| Lighting coach numbers in M03 | Written before R3 arrived. The face-aware checks are marked as waiting. Fill them from R3, and confirm R3's ranges first | M03 |
+| Lighting coach numbers in M03 | Written before R3 arrived. The face-aware checks are marked as waiting. Fill them from R3 and R3b, and confirm the ranges first | M03 |
 
 ## Three decisions that surfaced and are his
 
