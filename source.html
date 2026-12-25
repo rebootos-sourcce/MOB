@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v5786 3b627f136 2026-12-25 01:00"><head><meta charset="utf-8">
+<html lang="en" data-build="v5793 ba9d2d683 2026-12-25 01:10"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13688,7 +13688,6 @@ body.tab-energy #bmregs .bm-pt,body.tab-energy #bmregs .bm-pt0{height:100%;min-h
 html body.tab-energy{--bmt:clamp(64px,8vh,92px)}
 html body.tab-energy :is(#bmview,#bmov).bm-rail{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;flex:none}
 html body.tab-energy :is(#bmview,#bmov) .fb-grp{display:grid;width:100%;gap:8px;justify-content:stretch}
-html body.tab-energy #bmview .fb-grp{grid-template-columns:repeat(4,minmax(0,1fr))}
 html body.tab-energy #bmov .fb-grp{grid-template-columns:repeat(3,minmax(0,1fr))}
 html body.tab-energy :is(#bmview,#bmov) .fb-b{flex:none;width:auto;min-width:0;max-width:none;height:var(--bmt);min-height:0;
  padding:6px 3px;gap:calc(5px * var(--tk));justify-content:center;border:0;border-radius:12px;background:#FFFFFF;
@@ -13723,11 +13722,8 @@ html body.tab-energy :is([data-bmov=sab],[data-bmov=cx],[data-bmov=hy],[data-bmo
 /* the head: the comp's small label, the same as the Front and Back above the parts */
 html body.tab-energy #bmlrail .lown-hd{min-height:0;margin:calc(16px + 4px * var(--tk)) 0 8px;padding:0;font-size:calc(11px * var(--tk));
  line-height:calc(14px * var(--tk));font-weight:600;letter-spacing:.04em;color:#6F675F}
-html body.tab-energy #bmlrail>#bmview:empty{display:none}
-/* THE VIEWS ROW, NERVE PATHS ALONE (rule 320): one tile the width of the rail, mark beside its name, 44 high */
-html body.tab-energy #bmview .fb-grp{grid-template-columns:minmax(0,1fr)}
-html body.tab-energy #bmview .fb-b{height:44px;flex-direction:row;gap:calc(10px * var(--tk));padding:0 12px;justify-content:center}
-html body.tab-energy #bmview .fb-nm{text-align:left}
+/* the Overlays head opens the rail (24 December: Nerve paths is a row in the list), so nothing stands over it */
+html body.tab-energy #bmlrail>.lown-hd:first-child{margin-top:0}
 /* THE PARTS, A CONTROL PANEL (rule 320). Front and Back side by side, each a grid of six tracks so a block of two or of
    three buttons and a column of sided parts share one pitch: head, the midline block (two rows), the Right and Left
    labels, then ten rows of sided parts. Tiles are the Overlays tiles' family: white, a hairline, ink when pressed. */
@@ -13768,11 +13764,11 @@ html>body .app>.top.navopen .secbar{display:flex;position:static;order:6;flex:1 
 html>body .app>.top.navopen .secbar .secb{display:none}
 html>body .app>.top.navopen .secbar .qkb{flex:1 1 100%;justify-content:center;min-height:44px;margin:0;padding:0 11px;color:var(--ink)}
 }
-html body.tab-energy #bmregs .bm-pt:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.30);color:#1B1714}
+html body.tab-energy #bmregs .bm-pt:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.42);color:#1B1714}
 html body.tab-energy #bmregs .bm-pt:active{transform:none;background:#ECEFF1}
 html body.tab-energy #bmregs .bm-pt:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
 html body.tab-energy #bmregs .bm-pt .bm-ptnm{overflow:hidden;font-size:calc(12px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;letter-spacing:-.1px;color:inherit}
-html body.tab-energy #bmregs .bm-pt.nc{color:#6F675F}
+html body.tab-energy #bmregs .bm-pt.nc{color:#62727C}
 html body.tab-energy #bmregs .bm-pt.nc:hover{color:#1B1714}
 html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover,html body.tab-energy #bmregs .bm-pt.on:active{background:#1B1714;box-shadow:none;color:#FFFFFF}
 html body.tab-energy #bmregs .bm-pt .fb-v{left:auto;top:auto;right:-3px;bottom:calc(-8px * var(--tk));z-index:1;height:calc(16px * var(--tk));line-height:calc(16px * var(--tk));
@@ -13815,9 +13811,12 @@ html body.tab-energy #bmregs .bm-ph{box-shadow:none;padding:0 0 3px 2px}
 /* the side labels as the comp draws them: regular, blue grey, the second one against the right edge */
 html body.tab-energy #bmregs .bm-pl{font-weight:400;letter-spacing:0;color:#6C8290;padding:4px 4px 0}
 html body.tab-energy #bmregs .bm-pl.bm-pl2{text-align:right}
-html body.tab-energy #bmregs .bm-pt{position:relative;overflow:hidden;border-radius:8px;
- box-shadow:0 0 0 1px rgba(30,60,80,.06),0 1.5px 0 rgba(30,60,80,.16),0 3px 6px -2px rgba(30,60,80,.22)}
-html body.tab-energy #bmregs .bm-pt.nc,html body.tab-energy #bmregs .bm-pt.nc:hover{background:rgba(255,255,255,.35);box-shadow:none;color:#8FA3AE}
+/* ONE TILE FOR EVERY PART. CHANGED 24 December, owner ruling, his words: "they all have slightly different looks. Like
+   when I press an arm versus chest, they have completely different stylized looks." White with a hairline; holding charge
+   is the seat-coloured bar and a bolder name; empty is a quieter word on the same tile; selected is one look for both
+   (the empty rule that stood here came after the selected one and overrode it) */
+html body.tab-energy #bmregs .bm-pt{position:relative;overflow:hidden;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(30,60,80,.16)}
+html body.tab-energy #bmregs .bm-pt:not(.nc) .bm-ptnm,html body.tab-energy #bmregs .bm-pt.on .bm-ptnm{font-weight:600}
 html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;bottom:0;height:3px;width:var(--w);background:var(--c);border-radius:0 2px 2px 0;pointer-events:none}
 /* CHANGED 24 December, owner ruling: white and raised (bodymenu3, has a reading) was read as selected. A held part is the
    ink tile ringed in the blue its region is lit with on the figure */
@@ -13847,6 +13846,11 @@ html body.tab-energy #bmregs .bm-ph{display:block;padding:0 0 3px;cursor:default
  cursor:pointer;touch-action:manipulation;transition:background-color var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out)}
 .bm-seg button[aria-pressed=true]{background:#1B1714;color:#FFFFFF}
 .bm-seg button:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
+/* CHANGED 24 December, owner ruling: Front and Back are two tiles of the parts' own family */
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg{gap:5px;height:44px;padding:0;border-radius:0;background:none}
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button{border-radius:8px;background:#FFFFFF;color:#1B1714;box-shadow:inset 0 0 0 1px rgba(30,60,80,.16);font-weight:600}
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button:hover{box-shadow:inset 0 0 0 1px rgba(27,23,20,.42)}
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button[aria-pressed=true]{background:#1B1714;color:#FFFFFF;box-shadow:none}
 #bmdock{display:none}
 @media (max-width:1180px){
 html body.tab-energy #bmdock{display:block}
@@ -14764,7 +14768,7 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
    <!-- the parts of the body sit under the overlay keys, Front | Back, 29
         November: what to show above the rule, where to look below it.
         Filled by bmRegBar (ui/map.js), only for the Body's own door. -->
-   <div class="lown" id="bmlrail"><div id="bmview" class="bm-ov bm-rail" role="group" aria-label="Views"></div><div class="lown-hd">Overlays</div><div id="bmov" class="bm-ov bm-rail" role="group" aria-label="Overlays"></div><div id="bmregs" class="bm-parts" role="group" aria-label="Parts of the body"></div></div>
+   <div class="lown" id="bmlrail"><div class="lown-hd">Overlays</div><div id="bmov" class="bm-ov bm-rail" role="group" aria-label="Overlays"></div><div id="bmregs" class="bm-parts" role="group" aria-label="Parts of the body"></div></div>
    <div class="lown" id="cnlrail"><div class="lown-hd" id="clhead">Stations</div><div class="cn-pan cl-rail" id="clrail" role="group" aria-label="The climb"></div></div>
    <!-- ENERGETICS OWNS THE LEFT COLUMN TOO, 30 November: its two views as
         buttons in the Body rail's own language (.bm-rail, a ring, a word, a
@@ -87846,10 +87850,11 @@ function bmDraw(dt){
  var g=BM.ctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,BM.cv.width,BM.cv.height);g.drawImage(BM.still,0,0);
  var np=bmPanN(), twin=bmTwin();
  BM.seatCol=undefined; bmFocusStep(dt);
- /* side by side: the faint tint on each body is the lowest layer, then the bar and its leaders, so every node and line
-    is drawn over them */
+ /* side by side: the faint tint on each body is the lowest layer, then the bar (its glows, then the meridians, then its
+    leaders), so every node and line is drawn over them */
  if(twin){for(var ti=0;ti<np;ti++){var Pt=bmAct(ti);g.setTransform(1,0,0,1,0,0);g.save();bmClip(g,Pt);bmDrawTint(g,ti);g.restore();}
-  bmDrawBar(g);}
+}
+ if(twin)bmDrawBar(g);
  for(var i=0;i<np;i++){
   var P=bmAct(i), vs=bmPanViews(i), px=1/P.cam.z;
   /* the first panel advances what moves on its own, the springs and the
@@ -87863,7 +87868,7 @@ function bmDraw(dt){
    bmTf(g);g.save();g.clip(G.body[v]);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
    g.drawImage(G.cheat[v],BMXA+bmVX(v),BMYA,BMCOLS*BMU,BMROWS*BMU);g.restore();});
   /* THE GLOW IS THE LOWEST LAYER, owner ruling 22 December: every circle and every line is drawn over it */
-  if(!twin)bmDrawGlow(g);
+  if(!twin){bmDrawGlow(g);bmDrawMers(g);}
   bmTf(g);
   /* regions: the pointed one and the open ones, clipped to him */
   var sel=bmSelAll();
@@ -87887,7 +87892,6 @@ function bmDraw(dt){
   bmDrawFlow(g,vs);
   /* 4. the live layer: limb centres, cables, addresses, names */
   bmDrawNervePaths(g,vs);
-  bmDrawSabs(g,vs,dl,dt);
   g.globalAlpha=1;
   if(twin)bmDrawPoints(g,i);
   /* CHANGED 22 December, owner ruling: "I want to see the nodes more than I want to see the glow." The places are
@@ -87901,6 +87905,9 @@ function bmDraw(dt){
      see its stories (under the discs three of the five patches drew nothing at all, measured 22 December) */
   bmDrawMasks(g,vs,dt);
   if(!bmOne()&&P.cam.z<P.z0*1.3)bmLabels(g,vs);
+  /* CHANGED 24 December, owner ruling, his words: "Saboteur animation should be on top of everything". The lines and
+     their pulses are the last thing painted on a figure, at full alpha, over the nodes, hubs, seats, masks and names */
+  g.globalAlpha=1;bmDrawSabs(g,vs,dl,dt);
   g.restore();}}
 /* both cameras, as one string, for a cache that depends on both */
 function bmCamKey(){var o=[];for(var i=0,n=bmPanN();i<n;i++){var c=BM.pan[i].cam;o.push(c.x.toFixed(3),c.y.toFixed(3),c.z.toFixed(3),BM.pan[i].x0,BM.pan[i].w);}return o.join(',');}
@@ -87986,7 +87993,18 @@ function bmNodeLayout(){
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over
    ten. The three readings of question A differ here and nowhere else. */
+/* CHANGED 24 December, owner ruling, his words: "The node rings, they create a lot of visual noise ... dim it a bit so the
+   point is more visible". At rest the rings stand back and the point is at full. A place holding more still says so twice:
+   its arc is longer and it is stronger (.38 at the least a place can hold to .72 at ten out of ten). Pointed at, inside the
+   open or pointed part, or held by a pattern, its ring comes back to full. A hollow ring is all an empty place has, so it
+   is dimmed less than the ring round a point */
+var BMRING={empty:.76,track:.34,lo:.4,hi:.72};
+function bmRingFull(p,v,at,sel,mine){
+ if(mine||(BM.hoverPlace===p&&v===BM.hoverView))return true;
+ return sel.concat(BM.hoverList||[],[BM.hoverReg]).some(function(r){
+  return !!r&&r.v===v&&at[0]>=r.box[0]&&at[0]<=r.box[2]&&at[1]>=r.box[1]&&at[1]<=r.box[3];});}
 function bmDrawAddr(g,vs,dl,dt){
+ var sel=bmSelAll();
  var Pa=BM.pa, zI=Pa.z0*1.7, ic=BM.amode==='A4'?bmSstep(zI*0.8,zI*1.25,Pa.cam.z):0, onLine={};
  BM.sabs.forEach(function(s){s.nids.forEach(function(id){onLine[id]=Math.max(onLine[id]||0,s.T);});});
  var C=BM.conn||{};
@@ -88037,12 +88055,15 @@ function bmDrawAddr(g,vs,dl,dt){
       keyline and core cut it out of the glow, the ring is the seat's colour at full. The weight states are the ones it
       had: a place holding nothing is the hollow ring; one holding charge has the lit centre and the arc, filled to
       its weight out of ten. A place on the far side is fainter and has no keyline. */
-   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?1:1.6),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
+   if(!ghost){g.beginPath();g.arc(s[0],s[1],r+(sm?.4:1.6),0,BMTAU);g.fillStyle=bmRgba([6,8,12],.92*ringA);g.fill();}
    g.beginPath();g.arc(s[0],s[1],r,0,BMTAU);/* a small ring is lightened, so the violets still read against their own seat's glow */
-   g.strokeStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,(held?1:.9)*ringA);g.lineWidth=sm?1.5:held?2:1.7;g.stroke();
-   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max(sm?1.4:1.8,r-(sm?1.6:2.2)),0,BMTAU);g.fillStyle=bmRgba(viv,ringA);g.fill();
+   var full=bmRingFull(p,v,at,sel,mine);
+   g.strokeStyle=bmRgba(sm?bmMix(viv,[255,255,255],.12):viv,(full?(held?1:.9):held?BMRING.track:BMRING.empty)*ringA);
+   g.lineWidth=full?(sm?1.5:held?2:1.7):held?(sm?1.1:1.3):(sm?1.3:1.5);g.stroke();
+   if(held&&!ghost){g.beginPath();g.arc(s[0],s[1],Math.max(sm?1.6:2.2,r-(sm?1.4:1.9)),0,BMTAU);g.fillStyle=bmRgba(sm?bmMix(viv,[255,255,255],.22):viv,ringA);g.fill();
     g.beginPath();g.arc(s[0],s[1],r+(sm?.2:.4),-Math.PI/2,-Math.PI/2+BMTAU*ch/10);
-    g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],.7),ringA);g.lineWidth=sm?1.8:2.8;g.stroke();}
+    g.strokeStyle=bmRgba(bmMix(viv,[255,255,255],full?.7:.5),(full?1:BMRING.lo+(BMRING.hi-BMRING.lo)*clamp((ch-.3)/9.7,0,1))*ringA);
+    g.lineWidth=full?(sm?1.8:2.8):(sm?1.3:1.8);g.stroke();}
    var sf=sonifyPulse(sonifyAddressKey(p.ids));
    if(sf>0){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);g.strokeStyle=bmRgba(bmMix(col,[255,255,255],.6),.7*sf);g.lineWidth=1.6;g.stroke();}
    if(BM.hoverPlace===p&&v===BM.hoverView){g.beginPath();g.arc(s[0],s[1],r+4,0,BMTAU);
@@ -88983,14 +89004,9 @@ var BMOVTOK='--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;--accent:#7EB8D4;--edge-2
    the keys, their switches and their store are unchanged. */
 /* OWNER APPROVAL 22 December, the glow mock: two groups, the body and what covers it, one row each. Charge is part of
    Nodes. CHANGED 22 December, owner ruling: the Pain row is gone, "I told you to get rid of that pain map". */
-var BMOV=[{k:'body',nm:'The body',ls:['addr','flow','nadi','mer']},{k:'cover',nm:'The cover',ls:['sab','cx','hy','sup','masks']}];
-/* THE VIEWS ROW IS NERVE PATHS ALONE, ruled 21 December (320), his words: "Energy body, Auric field, Toroidal field. Get rid
-   of those in the upper left-hand menu. That's moving to the avatar system... Nerve path is going to be on a button by
-   its very self at the top." The three views the Body never drew are the Avatar's layers now (AV_LAYERS, ui/avatarui.js),
-   so BMOVL holds no key for them; Nerve paths stays a real switch. */
-var BMVIEWS=[{k:'views',nm:'The views',ls:['npath']}];
-/* THE NERVE PATHS, 18 December: "energy body connections", the team's pick on the no blockers ruling. It stood alone
-   under the square of nine so the square held; it starts off. Now the fourth key of the views row (BMVIEWS). */
+var BMOV=[{k:'body',nm:'The body',ls:['addr','npath','flow','nadi','mer']},{k:'cover',nm:'The cover',ls:['sab','cx','hy','sup','masks']}];
+/* NERVE PATHS IS A ROW, directly under Nodes. CHANGED 24 December, owner ruling, his words: "we're just going to make it
+   a button like everything else." It replaces rule 320, which stood it alone at the top. Same key, same switch. */
 var BMOVL={
  addr:{nm:'Nodes',/* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the Body's menu says Nodes where the Field says Addresses */
   ic:FB_BYK.addresses.ic,tip:'Every place that can hold charge. While Flow is off, each glows by how much is in it.'},
@@ -89001,9 +89017,9 @@ var BMOVL={
   tip:'How open each of your seven points is: the wider and brighter the glow, the more open. No glow and a second ring round it is blocked.'},
  /* CHANGED 22 December, owner ruling: the word a person reads is Channels. The key stays nadi. */
  nadi:{nm:'Channels',ic:'M12 3v18M12 4.5c5 2.6 5 5 0 7.5s-5 5 0 7.5M12 4.5c-5 2.6-5 5 0 7.5s5 5 0 7.5',
-  tip:'The two strands that wind round the flow: ida on your left, pingala on your right. An old yogic map, not anatomy.'},
+  tip:'Ida on your left and pingala on your right wind round the centre channel, and each stretch thins where its point holds more. An old yogic map, not anatomy.'},
  mer:{nm:'Meridians',ic:'M6.5 3.5c-1.5 6 1.5 11 0 17M12 3.5v17M17.5 3.5c1.5 6-1.5 11 0 17',
-  tip:'The twelve regular channels of Chinese medicine, on the skin. An old map, not anatomy.'},
+  tip:'The twelve regular channels of Chinese medicine, drawn as 13 lines on each side: one channel runs as two. An old map, not anatomy.'},
  sab:{nm:FB_BYK.saboteurs.nm,ic:FB_BYK.saboteurs.ic,tip:FB_BYK.saboteurs.tip},
  cx:{nm:FB_BYK.complexes.nm,ic:FB_BYK.complexes.ic,
   tip:'Where saboteurs join. Each complex is a mark with a line out to every address it is built on.'},
@@ -89060,16 +89076,13 @@ function bmOvBuild(bar){
       switch on the right. The switch is a span in the key, drawn by the sheet from the key's own aria-pressed. */
    if(host.id==='bmov'){b.classList.add('bm-ovrow');b.insertAdjacentHTML('beforeend','<span class="bm-sw" aria-hidden="true"></span>');}
    if(L.soon){
-    /* a view the Body does not draw yet: a key that says so and does nothing, never pressed (see BMVIEWS) */
+    /* a view the Body does not draw yet: a key that says so and does nothing, never pressed */
     b.setAttribute('data-bmsoon',k);b.setAttribute('aria-disabled','true');b.classList.add('soon');
    }else{
     b.setAttribute('data-bmov',k);b.onclick=function(){bmOvToggle(k);};}
    c.appendChild(b);});
   host.appendChild(c);});};
- mk(bar,BMOV);
- /* the views row has its own host in the rail, above the Overlays head; where a page has none (the Masks door's
-    figure draws no rail) it is simply not built */
- var vw=document.getElementById('bmview'); if(vw&&!vw.firstChild)mk(vw,BMVIEWS);}
+ mk(bar,BMOV);}
 /* one press, one switch. Off, a pattern held from that switch is put down,
    the Field's fbUnpin: it would stay lit under a switch that says it is off. */
 function bmOvToggle(k){
@@ -89088,7 +89101,6 @@ function bmOvPaint(r){
  /* the rail takes the theme's ground and not the well's, so the glass inks
     are read off the column it now sits in, bmGround's reading */
  var lp=document.getElementById('lpanel'), lt=!!(lp&&bmGround(lp)); bar.classList.toggle('fb-lt',lt);
- var vw=document.getElementById('bmview'); if(vw)vw.classList.toggle('fb-lt',lt);
  /* the parts under the keys wear the keys' inks, so their pill is the keys' pill */
  var rg=document.getElementById('bmregs'); if(rg)rg.classList.toggle('fb-lt',lt);
  var V=bmOvVals(r);
@@ -89523,8 +89535,8 @@ function bmDrawTint(g,v){
  g.restore();bmTf(g);}
 /* a leader's draw-on, Root to Crown, once on entering: 40 ms apart, each over --m-open, ease out */
 function bmDrawOn(n){if(bmCalm())return 1;var t=clamp(((BM.ent||0)-n*.04)/.28,0,1);return 1-Math.pow(1-t,3);}
-/* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". The band fd8d99f92 had down the
-   middle of the well, as it measured there: 8 px of white at 11 percent, 25 px clear of the head and foot of the well.
+/* CHANGED 24 December, owner ruling: "where's my center divider? Bring that thing back". Down the middle of the well,
+   25 px clear of its head and foot; since the Body clean-up a pin line (bmDrawBar).
    And the seven are pills on it again, each with its load: "we need to see the percent load" */
 /* one line in each: disc, name, load, all on the pill's centre line, the disc and the load the same 7 px in from its ends */
 var BMPILLR=13, BMPILLH=40, BMPILLMR=6, BMPILLMX=29, BMPILLMY=9.5;
@@ -89539,11 +89551,13 @@ function bmPill(g,x,y,w){var h=BMPILLH/2;g.beginPath();g.arc(x+h,y,h,Math.PI/2,M
 function bmDrawBar(g){
  var d=BM.dpr, cx=BM.W/2;
  var page=function(){g.setTransform(d,0,0,d,0,0);};
- page();g.fillStyle='rgba(255,255,255,.11)';g.fillRect(cx-4,25,8,BM.H-50);
- if(!BM.r||BM.r.unread)return;
+ /* CHANGED 24 December, owner ruling, his words: "make that more of a pin line and more opaque, more solid". One device
+    pixel, on the device grid, so it never blurs across two */
+ g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,.52)';g.fillRect(Math.round(cx*d),Math.round(25*d),1,Math.round((BM.H-50)*d));
+ if(!BM.r||BM.r.unread){bmDrawMers(g);return;}
  /* a figure opened into a region puts the pills down, as it always has; the divider stays */
- if(bmAimZoomed()){BM.pills={};return;}
- var L=bmSeatCol(); if(!L)return;
+ if(bmAimZoomed()){BM.pills={};bmDrawMers(g);return;}
+ var L=bmSeatCol(); if(!L){bmDrawMers(g);return;}
  var Y=bmSeatYs(), z=BMPILLR/BMSEATR, px=1/z, hz=bmFitCam(0).z*.72, half=bmBarW()/2, flow=!!BM.ov.on.flow;
  var w=bmPillW(), x0=cx-w/2, dx=x0+BMPILLH/2;
  var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*dx,d*Y[m.k].at);};
@@ -89552,6 +89566,8 @@ function bmDrawBar(g){
  if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
   seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
  g.globalAlpha=1;
+ /* the meridians: over the glow, which stays the lowest layer (22 December), and under every line and mark */
+ bmDrawMers(g);
  L.forEach(function(m,i){
   var q=Y[m.k], on=bmDrawOn(L.length-1-i), c=bmMix(bmSeatC(m.b),[255,255,255],.18), own=BM.focK===m.k?BM.focA||0:0;
   var a=(.44+.54*own)*bmDim(m.k);
@@ -89594,28 +89610,74 @@ function bmDrawPoints(g,v){
   g.beginPath();g.arc(at[0],at[1],2.9+.9*own,0,BMTAU);g.fillStyle='rgba(8,10,14,.85)';g.globalAlpha=bmDim(m.k);g.fill();
   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.22),1);g.lineWidth=1.5;g.stroke();g.globalAlpha=1;});
  bmTf(g);}
-/* the centre channel of the Back figure: the path the flow climbs, root to crown, each stretch in its seat's colour.
-   How far the Kundalini has risen is not lit here: the app does not carry engine/rise.js (atuned_src/BUILD.sh) */
-function bmDrawSpine(g,L,ox,px){
- var top=PMYP.crown-1.2, bot=PMYP.root+3, G=g.createLinearGradient(0,bot,0,top);
- L.forEach(function(m){G.addColorStop(clamp((bot-m.y)/(bot-top),0,1),bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.3),.9));});
- g.save();g.lineCap='round';g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=G;g.lineWidth=1.8*px;g.stroke();
+/* CHANGED 24 December, owner ruling, his words: "how do we show where it's impaired along that chain? ... that's going to
+   be representative of the crown down to the root". Each stretch of the three channels shows the centre it passes through,
+   off the one number that centre's chip prints (bmSeatLoad: what its addresses hold, percent of the most they could).
+     load 5 or under     whole: full strength, full width
+     over 5, under 50    fades evenly to .55 strength and six tenths width
+     50 and over         choked: .32 strength falling to .24 at 100, .4 width, and a gate mark at the crossing
+     no reading          one even look, .6 strength and .8 width, no gate
+   Between two centres the look runs from one to the other. There is no reading per side, so ida and pingala read the same
+   number. How far the Kundalini has risen is not lit here: the app does not carry engine/rise.js (atuned_src/BUILD.sh) */
+var BMCHOKE=50;
+function bmChanLook(load){
+ if(load==null)return {a:.6,w:.8,gate:false};
+ if(load>=BMCHOKE)return {a:.32-.08*clamp((load-BMCHOKE)/(100-BMCHOKE),0,1),w:.4,gate:true};
+ var u=clamp((load-5)/(BMCHOKE-5),0,1);
+ return {a:1-.45*u,w:1-.4*u,gate:false};}
+/* the seven looks, crown first (L is sorted down the figure) */
+function bmChan(L){return L.map(function(m){var q=bmChanLook(bmSeatLoad(m.b));return {y:m.y,b:m.b,a:q.a,w:q.w,gate:q.gate};});}
+/* the look at one height: a centre holds its own for a little way either side of it */
+function bmChanAt(C,y){
+ var i=1; while(i<C.length-1&&C[i].y<y)i++;
+ var p=C[i-1], q=C[i], t=clamp(((y-p.y)/(q.y-p.y)-.15)/.7,0,1); t=t*t*(3-2*t);
+ return {a:p.a+(q.a-p.a)*t,w:p.w+(q.w-p.w)*t};}
+/* one line of the chain, filled as a ribbon so that it can thin: width is screen px where whole */
+function bmRibbon(g,P,C,width,col,alpha){
+ var px=1/BM.pa.cam.z, n=P.length, L=[], R=[], lo=1e9, hi=-1e9, i;
+ for(i=0;i<n;i++){var a=P[Math.max(0,i-1)], b=P[Math.min(n-1,i+1)], dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1,
+   h=width*px*bmChanAt(C,P[i][1]).w/2;
+  L.push([P[i][0]-dy/d*h,P[i][1]+dx/d*h]);R.push([P[i][0]+dy/d*h,P[i][1]-dx/d*h]);
+  lo=Math.min(lo,P[i][1]);hi=Math.max(hi,P[i][1]);}
+ if(hi-lo<.01)return;
+ var G=g.createLinearGradient(0,lo,0,hi);
+ for(i=0;i<=40;i++){var y=lo+(hi-lo)*i/40; G.addColorStop(i/40,bmRgba(typeof col==='function'?col(y):col,alpha*bmChanAt(C,y).a));}
+ g.beginPath();L.concat(R.reverse()).forEach(function(q,k){g[k?'lineTo':'moveTo'](q[0],q[1]);});g.closePath();g.fillStyle=G;g.fill();}
+/* the centre channel, sushumna: Root centre to Crown centre, each stretch in its centre's colour */
+function bmDrawSpine(g,L,ox){
+ var C=bmChan(L), top=PMYP.crown, bot=PMYP.root, P=[], i;
+ for(i=0;i<=90;i++)P.push([ox,top+(bot-top)*i/90]);
+ var hue=function(y){var k=1; while(k<L.length-1&&L[k].y<y)k++;
+  var p=L[k-1], q=L[k]; return bmMix(bmMix(bmSeatC(p.b),bmSeatC(q.b),clamp((y-p.y)/(q.y-p.y),0,1)),[255,255,255],.3);};
+ bmRibbon(g,P,C,6.4,[6,8,12],.9);
+ bmRibbon(g,P,C,10,hue,.22);
+ bmRibbon(g,P,C,3.4,hue,1);}
+/* the gate: where a centre is choked, two marks close in on the channel from each side. No words and no number: the chip
+   on the same height carries it */
+function bmDrawGates(g,L,ox){
+ var px=1/BM.pa.cam.z;
+ g.save();g.lineCap='round';g.lineJoin='round';
+ bmChan(L).forEach(function(m){if(!m.gate)return;
+  [-1,1].forEach(function(s){
+   g.beginPath();g.moveTo(ox+s*14*px,m.y-6*px);g.lineTo(ox+s*8*px,m.y);g.lineTo(ox+s*14*px,m.y+6*px);
+   g.strokeStyle='rgba(6,8,12,.95)';g.lineWidth=5*px;g.stroke();
+   g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.55),1);g.lineWidth=2.2*px;g.stroke();});});
  g.restore();}
-/* the lines under the nodes: the meridians, the channel up the spine and the nadis */
+/* the lines under the nodes: the channel up the spine and the nadis. The meridians are drawn before these (bmDrawMers) */
 function bmDrawFlow(g,vs){
  if(!BM.bar)return;
  var twin=bmTwin(), v=twin?vs[0]:(BM.face==='back'?1:0), ox=50+bmVX(v), px=1/BM.pa.cam.z;
  bmTf(g);
- if(BM.ov.on.mer)bmDrawMer(g,v);
  var L=BM.r&&!BM.r.unread&&bmSeatCol();
  if(twin){
   /* CHANGED 24 December, owner ruling: the channels are the Back's. The Front keeps the centre line, faint */
   if(L&&(BM.ov.on.flow||BM.ov.on.nadi)){
-   if(v)bmDrawSpine(g,L,ox,px);
+   if(v)bmDrawSpine(g,L,ox);
    else{g.beginPath();g.moveTo(ox,PMYP.crown);g.lineTo(ox,PMYP.root);g.strokeStyle='rgba(222,232,244,.2)';g.lineWidth=1.1*px;g.stroke();}}
-  if(v&&BM.ov.on.nadi)bmDrawNadi(g,v);}
+  if(v&&BM.ov.on.nadi)bmDrawNadi(g,v);
+  if(v&&L&&(BM.ov.on.flow||BM.ov.on.nadi))bmDrawGates(g,L,ox);}
  else{if(BM.ov.on.flow&&L)bmThread(g,L,ox,px);
-  if(BM.ov.on.nadi)bmDrawNadi(g,v);}
+  if(BM.ov.on.nadi){bmDrawNadi(g,v);if(L)bmDrawGates(g,L,ox);}}
  bmTf(g);}
 /* OVER the lines and the addresses, so no line crosses a seat's mark: on one figure, the seven rings and, where
    impaired, their marks. Side by side they are in the column (bmDrawBar) */
@@ -89666,18 +89728,15 @@ function bmDrawNadi(g,v){
   for(t=.1;t<=1.001;t+=.1)P.push([ox+s*(1.05*Math.sin(t*Math.PI*.62)),Y[5]+(nose-Y[5])*t]);
   return P;};
  var A=strand(sgn), B=strand(-sgn);
- var path=function(P,a,b){g.beginPath();for(var i=a;i<=b;i++)g[i===a?'moveTo':'lineTo'](P[i][0],P[i][1]);};
- g.lineCap='round';g.lineJoin='round';
  /* sushumna, only with Flow off: with Flow on the thread up the spine is that line (bmThread) */
- if(!BM.ov.on.flow&&!bmTwin()){
-  var top=Y[6]-1.2, bot=Y[0]+2.4, sg=g.createLinearGradient(0,bot,0,top);
-  sg.addColorStop(0,bmRgba(BMSUS,0));sg.addColorStop(.06,bmRgba(BMSUS,.85));sg.addColorStop(.94,bmRgba(BMSUS,.85));sg.addColorStop(1,bmRgba(BMSUS,0));
-  g.beginPath();g.moveTo(ox,bot);g.lineTo(ox,top);g.strokeStyle=sg;g.lineWidth=1.5*px;g.stroke();}
+ if(!BM.ov.on.flow&&!bmTwin())bmDrawSpine(g,L,ox);
+ var C=bmChan(L);
  /* each crossing is woven: over, then under */
  var n=21, draw=function(P,c,a,b){
-  path(P,a,b);g.strokeStyle=bmRgba([6,8,12],.9);g.lineWidth=(BM.phone?5:6.4)*px;g.lineCap='butt';g.stroke();
-  path(P,a,b);g.lineCap='round';g.strokeStyle=bmRgba(c,.28);g.lineWidth=7*px;g.stroke();
-  path(P,a,b);g.strokeStyle=bmRgba(c,1);g.lineWidth=(BM.phone?2.2:3)*px;g.stroke();};
+  var S=P.slice(a,b+1), k=BM.phone;
+  bmRibbon(g,S,C,k?5:6.4,[6,8,12],.9);
+  bmRibbon(g,S,C,7,c,.28);
+  bmRibbon(g,S,C,k?2.2:3,c,1);};
  var last=A.length-1, cut=function(i){return i<=0?0:Math.min(last,i*n-n/2|0);};
  for(var i=0;i<5;i++){var a=cut(i), b=i===4?last:cut(i+1);
   if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}}
@@ -89730,15 +89789,23 @@ function bmSmooth(g,P){
  g.beginPath();g.moveTo(P[0][0],P[0][1]);
  for(var i=0;i<P.length-1;i++){var a=P[Math.max(0,i-1)], b=P[i], c=P[i+1], d=P[Math.min(P.length-1,i+2)], t=1/6;
   g.bezierCurveTo(b[0]+(c[0]-a[0])*t,b[1]+(c[1]-a[1])*t,c[0]-(d[0]-b[0])*t,c[1]-(d[1]-b[1])*t,c[0],c[1]);}}
+/* CHANGED 24 December, owner ruling, his words: the meridian lines "are breaking the silhouette of the body... visually
+   they're messy". A reference map and nothing more: one hairline, clipped to the body outline, no halo and no end dots,
+   drawn before every other layer and quieter than every other line */
 function bmDrawMer(g,v){
  var px=1/BM.pa.cam.z;
- g.lineCap='round';
+ g.save();g.clip(BMG.body[v]);g.lineCap='round';
  bmMerPts(v).forEach(function(m){[0,1].forEach(function(s){
   var P=m.map(function(q){return [(s?100-q[0]:q[0])+bmVX(v),q[1]];});
-  bmSmooth(g,P);g.strokeStyle='rgba(142,190,168,.10)';g.lineWidth=5*px;g.stroke();
-  bmSmooth(g,P);g.strokeStyle='rgba(150,196,175,.72)';g.lineWidth=1.1*px;g.stroke();
-  [P[0],P[P.length-1]].forEach(function(e){g.beginPath();g.arc(e[0],e[1],.36,0,BMTAU);g.fillStyle='#262322';g.fill();
-   g.strokeStyle='rgba(170,212,192,.95)';g.lineWidth=1.1*px;g.stroke();});});});}
+  bmSmooth(g,P);g.strokeStyle='rgba(150,196,175,.3)';g.lineWidth=.9*px;g.stroke();});});
+ g.restore();}
+function bmDrawMers(g){
+ if(!BM.bar||!BM.ov.on.mer)return;
+ var twin=bmTwin();
+ for(var i=0,n=bmPanN();i<n;i++){var P=bmAct(i);
+  g.setTransform(1,0,0,1,0,0);g.save();bmClip(g,P);bmTf(g);g.globalAlpha=bmRest();
+  bmDrawMer(g,twin?bmPanViews(i)[0]:(BM.face==='back'?1:0));
+  g.restore();}}
 
 try{window.__at&&window.__at('ui/bodyseats.js');}catch(e){}
 
@@ -159098,5 +159165,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="012763304"></div>
+<div id="eof" hidden data-len="012767860"></div>
 </body></html>
