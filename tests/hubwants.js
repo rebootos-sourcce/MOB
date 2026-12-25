@@ -134,9 +134,10 @@ const MODEL = 'Sure, I have that right here for you.';
 
   g('NEVER ACTS · every name in turn, no yes');
   {
-    await fresh(); const was = await record(), bad = [];
+    await fresh(); let was = await record(); const bad = [];
     for (const x of kinds) { const r = await turn(null, x.name, 'Done, I saved it and started it for you.');
-      const now = await record(); if (now !== was) bad.push(x.name + ' wrote ' + differ(was, now)); if (!r.went) bad.push(x.name + ' never asked');
+      const opened = x.offer && !x.job;   /* a page opened by hand keeps where the person is too */
+      const now = await record(); if (opened) was = now; else if (now !== was) bad.push(x.name + ' wrote ' + differ(was, now)); if (!r.went) bad.push(x.name + ' never asked');
       const asks = x.offer && x.job;
       if (asks ? r.shown !== x.offer || r.armed !== 'ask' : !r.shown || /^Done/.test(r.shown) || r.armed) bad.push(x.name + ' said ' + r.shown);
       if (asks && await p.evaluate(() => S.tab !== TABREAL(TAB.STORY) || RUN.open || !!HUB.story)) bad.push(x.name + ' moved something');
@@ -148,7 +149,7 @@ const MODEL = 'Sure, I have that right here for you.';
   g('DELETING · asks first');
   {
     await fresh();
-    const rows = () => p.evaluate(() => thrRows(CURP.id).length);
+    const rows = () => p.evaluate(() => thrRows(CURP.id).filter(r => /boss/.test(r.p)).length);
     await p.evaluate(() => thrRecord(CURP.id, [{ id: 't1', p: 'the boss thing', a: 'pluck' }], { now: Date.now(), own: true }));
     let y = await hub('stop bringing up the boss thing');
     ok(/forget it for good\?$/.test(y.line) && y.armed === 'quiet' && await rows() === 1, 'quiet at once, nothing deleted without a yes: ' + y.line);

@@ -706,8 +706,9 @@ const TALKS = {
     out.ask_i_did_my_ritual_asks_first = [e1 === d1 && e2 === 'Okay. Nothing is marked.' && en === 0 && p.sent.length === n, J([e1, e2, en])];
     await fresh(); n = p.sent.length;
     await mine(() => thrRecord(CURP.id, [{ p: 'your girlfriend and the money', a: '', loss: false }, { p: 'the landlord', a: '', loss: false }], { now: Date.now() - 2 * 864e5, own: true }));
-    const live = () => mine(() => thrLive(CURP.id, Date.now()).map(r => r.p)), w0 = await live(), g1 = await go('stop bringing up my girlfriend'), w1 = await live();
-    out.ask_stop_bringing_it_up = [w0.length >= 2 && g1 === "Okay. I won't bring that up." && !w1.some(x => /girlfriend/.test(x)) && w1.includes('the landlord') && p.sent.length === n, J([w0, g1, w1])];
+    const live = () => mine(() => thrLive(CURP.id, Date.now()).map(r => r.p)), w0 = await live(), g1 = await go('stop bringing up my girlfriend'), k1 = await live(), g2 = await go('yes'), w1 = await live();
+    /* 25 December: deleting asks first */
+    out.ask_stop_bringing_it_up = [w0.length >= 2 && /forget it for good\?$/.test(g1) && k1.some(x => /girlfriend/.test(x)) && g2 === "Okay. It\u2019s forgotten." && !w1.some(x => /girlfriend/.test(x)) && w1.includes('the landlord') && p.sent.length === n, J([w0, g1, g2, w1])];
     await fresh(); await go("I'm so angry at my brother."); n = p.sent.length;
     const f1 = await go('run a full release'), f0 = await mine(() => !!RUN.open), f2 = await go('yes'), f = await mine(() => ({ open: !!RUN.open, phase: RUN.phase, quick: RUN.quickLimit, log: RUN.log.length }));
     out.ask_opens_the_full_release = [/^That's .*anger.*\. Open the full release\?$/.test(f1) && !f0 && f.open && f.phase === 'welcome' && f.quick === null && !f.log && /^It's open/.test(f2) && p.sent.length === n && !p.errs.length, J([f1, f0, f2, f, p.errs])];
