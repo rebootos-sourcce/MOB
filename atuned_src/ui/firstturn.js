@@ -1,12 +1,13 @@
 /* ============================================================
    WHAT COMES NEXT, IN THE FIRST TURN OF THE LOOP, 24 December.
 
-   WHAT IT IS. One small card, drawn when the save that earned a first
-   achievement has landed: the achievement's own mark, its name, and one press
-   that takes the person to the next step. Choosing the small act earns
-   nothing and still moves a person on, so it draws the act's own name with the
-   press that marks it done. Never a list, never a line that explains itself
-   (nocaption): what the mark means is on its hover, tap and focus.
+   WHAT IT IS. One card among the cards that open (ui/revealcards.js), there
+   when the save that earned a first achievement has landed: the next step, why
+   it opened, the achievement it came from as a press, and one press that takes
+   the person there. Choosing the small act earns nothing and still moves a
+   person on, so that card is the act's own name with the press that marks it
+   done. It was a card of its own floating over the page until 25 December, when
+   the owner asked for one panel on the right for whatever opens.
 
    IT DECIDES NOTHING. What was earned arrives from the save
    (achTold, engine/achieve.js), what is next is firstNext
@@ -16,7 +17,7 @@
    AND IT IS THE FIRST THING SAID ON THE FIRST SCREEN. A new person landed on a
    black circle and five unnamed marks with nothing said about what to do (the
    walk of the live site, 24 December). While nothing at all has been done, the
-   Story page draws the same card with the one thing to do on it, once a visit,
+   Story page has the same card with the one thing to do on it, once a visit,
    after the tutorial's own card has gone, and takes it down the moment they
    start to talk or type.
 
@@ -24,8 +25,7 @@
    a sheet and CQ's own voice or question each hold it back, and it is drawn
    when they are gone. Two moments that land while it waits (CQ keeps a story
    and starts its release on one yes) are one card, with the one next step. It
-   is never modal, takes the focus only when nothing else has it, and closes on
-   its cross and on Escape.
+   is never modal, never takes the focus, and closes on Not now and on Escape.
 
    WHAT IT NEVER DOES. Nothing on a worked example. Nothing over an entry the
    safety door held: the achievement is on the record and is not cheered.
@@ -40,15 +40,23 @@
    test hands over with fsGo('story'), the observer test with
    fsGo('release'), and CQ says a step and then calls it.
    ============================================================ */
-var FS={h:null, pid:null, got:[], step:null, wait:false, t:0, since:0, from:null, act:null, hello:false, greeted:{}};
+/* up is whether the card is there, show the achievements it is about */
+var FS={up:false, show:[], at:0, pid:null, got:[], step:null, wait:false, t:0, since:0, act:null, hello:false, greeted:{}};
 /* how long CQ's own open question holds the card back. What changed, asked as a
    release closes, does not: it is only spoken, and a person who cannot hear it
    would be left on the bare circle the card is there to end. Nor does CQ's own
    offer of a step: the card IS that step, and it held the next one back. */
 var FS_CQ_MS=20000;
-var FS_SAY={story:'Tell a story', release:'Release it', act:'Pick one small act', do:'Do it now', closed:'See your avatar'};
-var FS_X='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-var FS_ACT_IC='M12 5.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13 M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2';
+/* what each step is called, what it is about, and its press. The act's own
+   name and words come off the ritual, so do has none of its own. */
+var FS_STEP={
+ story:{nm:'Tell another story', kind:'Story', about:'Say what happened, in your own words.', go:'Tell it'},
+ release:{nm:'Your first release', kind:'Release', about:'It says the patterns in your story one line at a time, so you can let them go.', go:'Release it'},
+ act:{nm:'Pick one small act', kind:'Ritual', about:'One small thing to do today.', go:'Pick one'},
+ closed:{nm:'Your avatar', kind:'Avatar', about:'Your release and your act both show on it.', go:'See it'}};
+/* the press that hands over from a page that is not the card (ui/firsttests.js) */
+var FS_SAY={story:'Tell a story', release:'Release it'};
+var FS_WHY={told:'You told your first story', released:'You finished your first release', first:'You did your first act'};
 function fsOff(){
  return typeof DEV_SKIP!=='undefined'&&DEV_SKIP&&!/(?:^|[?&])turn=1(?:&|$)/.test(location.search||'');}
 function fsMine(){return typeof CURP!=='undefined'&&!!CURP&&!(typeof showOnly==='function'&&showOnly());}
@@ -56,8 +64,11 @@ function fsMine(){return typeof CURP!=='undefined'&&!!CURP&&!(typeof showOnly===
 function fsHeld(p){
  var e=((p.story&&p.story.entries)||[]).slice(-1)[0];
  return !!(e&&typeof srcSafe==='function'&&srcSafe(e.text));}
-/* THE SAVE'S CALL. keys are the receipts it dated today, most often none. */
+/* THE SAVE'S CALL. keys are the receipts it dated today, most often none. The
+   cards are asked for again on every landed save, first or not, because a quest
+   or a release opens on one too, and on nothing earlier. */
 function fsEarned(p,keys){
+ if(typeof rvSoon==='function')rvSoon();
  if(fsOff()||p!==CURP||!fsMine())return;
  var got=FIRST_MARKS.filter(function(k){return keys.indexOf('mark:'+k)>=0;});
  /* WHERE THIS PERSON WAS BEFORE THIS SAVE. A profile just opened is read and
@@ -69,11 +80,13 @@ function fsEarned(p,keys){
  if(fsHeld(p)){FS.got=[]; FS.wait=false; fsClose(); return;}
  FS.hello=false;
  got.forEach(function(x){if(FS.got.indexOf(x)<0)FS.got.push(x);});
- if(FS.h)fsClose(true);
+ if(FS.up)fsClose(true);
  FS.wait=true; FS.since=Date.now(); fsTick();}
 /* THE FIRST SCREEN, asked by every paint of the Story page (stRender) */
 function fsLand(){
- if(fsOff()||!fsMine()||FS.wait||FS.h||FS.greeted[CURP.id]||S.tab!==TABREAL(TAB.STORY)||fsTalking())return;
+ /* this page writes its host whole, so the cards standing in it are put back */
+ if(typeof rvSoon==='function')rvSoon();
+ if(fsOff()||!fsMine()||FS.wait||FS.up||FS.greeted[CURP.id]||S.tab!==TABREAL(TAB.STORY)||fsTalking())return;
  var d=firstRead(CURP,Date.now()).done;
  if(d.discover||d.play||d.flow||d.embody)return;
  if(FS.pid!==CURP.id){FS.pid=CURP.id; FS.step='story'; FS.got=[];}
@@ -93,23 +106,22 @@ function fsBusy(){
   if(typeof tutOpenNow==='function'&&(tutOpenNow()||(FS.hello&&TUT.armed)))return true;
   if(typeof stSafe==='function'&&stSafe())return true;
   var sh=document.getElementById('sheet'); if(sh&&!sh.hidden&&sh.offsetParent!==null)return true;
-  if(!FS.h&&typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)return true;
-  if(!FS.h&&typeof HUB!=='undefined'&&HUB.armed&&HUB.armed.kind!=='changed'&&HUB.armed.kind!=='first'&&Date.now()-HUB.armed.at<FS_CQ_MS)return true;
+  if(!FS.up&&typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)return true;
+  if(!FS.up&&typeof HUB!=='undefined'&&HUB.armed&&HUB.armed.kind!=='changed'&&HUB.armed.kind!=='first'&&Date.now()-HUB.armed.at<FS_CQ_MS)return true;
  }catch(e){return true;}
  return false;}
 /* one timer, running only while a card is owed or up */
 function fsTick(){
  clearTimeout(FS.t);
- if(!FS.wait&&!FS.h)return;
+ if(!FS.wait&&!FS.up)return;
  if(!fsMine()||CURP.id!==FS.pid){FS.wait=false; FS.got=[]; fsClose(); return;}
- if(FS.hello&&(fsTalking()||(FS.h&&S.tab!==TABREAL(TAB.STORY)))){fsHush(); return;}
+ if(FS.hello&&(fsTalking()||(FS.up&&S.tab!==TABREAL(TAB.STORY)))){fsHush(); return;}
  var busy=fsBusy()||(FS.hello&&S.tab!==TABREAL(TAB.STORY));
- if(FS.h&&busy)fsClose();
- else if(FS.wait&&!busy){FS.wait=false; fsOpen();}
- /* a bar that arrives above the page after the card (the notice that the record
-    lives in this browser) moves everything under it, so the spot is asked again */
- else if(FS.h)fsPlace();
- if(FS.wait||FS.h)FS.t=setTimeout(fsTick,400);}
+ if(FS.wait&&!busy){FS.wait=false; fsOpen();}
+ /* once there it is part of the page and stays while they do something else.
+    What it says is read again each time, so it never names a step done since */
+ else if(FS.up)rvSoon();
+ clearTimeout(FS.t); if(FS.wait||FS.up)FS.t=setTimeout(fsTick,400);}
 function fsPlan(){
  var n=firstNext(CURP,Date.now());
  return n&&n.plan?ritPlans().filter(function(x){return x.id===n.plan;})[0]||null:null;}
@@ -123,61 +135,50 @@ function fsText(){
 function fsStep(){
  var n=firstNext(CURP,Date.now()), k=n?n.k:'closed';
  return k==='release'&&!qpgIds(fsText()).length?'story':k;}
-function fsHtml(got){
- /* the first screen: the mark First story will wear, what to do, and Talk. The
-    keyboard beside it stays in sight for a person who would rather type */
- if(FS.hello){var f=MARKS.filter(function(m){return m.k==='told';})[0];
-  return fsDraw([{ic:f.ic, nm:f.nm, tip:f.to, c:seatCol(f.b)}],'Tell your first story','','Talk');}
- var ms=MARKS.filter(function(m){return got.indexOf(m.k)>=0;}).sort(function(a,b){return FIRST_MARKS.indexOf(a.k)-FIRST_MARKS.indexOf(b.k);});
- var k=fsStep(), plan=fsPlan(), go=FS_SAY[k], sy, nm, pts='';
- if(ms.length){nm=ms.map(function(m){return m.nm;}).join(', ');
-  sy=ms.map(function(m){return {ic:m.ic, nm:m.nm, tip:m.d, c:seatCol(m.b)};});
-  /* what the record holds, by the points engine's own count, with its unit */
-  var n=pointsRead(CURP,Date.now()).n; pts=n?'<span class="fst-n tipu" data-say="value"'+unpAttr('points',null,'Points')+'>'+n+(n===1?' point':' points')+'</span>':'';}
- else{var pr=plan&&ritPr(plan.steps[0]); if(!pr)return '';
-  nm=ritName(plan.steps); go='I did it'; FS.act=plan.id;
-  sy=[{ic:FS_ACT_IC, nm:nm, tip:pr.d||pr.how||pr.nm, c:plan.band?seatCol(plan.band):'var(--mid)'}];}
- return fsDraw(sy,nm,pts,go);}
-function fsDraw(sy,nm,pts,go){
- return '<div class="fst-in'+(sy.length>1?' fst-two':'')+'"><div class="fst-sy">'+sy.map(function(x){
-   return '<span class="fst-sym tipu" role="img" tabindex="0" style="--c:'+x.c+'" aria-label="'+esc(x.nm)+'" data-tip-k="'+esc(x.nm)+'" data-tip="'+esc(x.tip)+'">'
-    +'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+esc(x.ic)+'"/></svg></span>';}).join('')+'</div>'
-  +'<h2 class="fst-h" id="fsth">'+esc(nm)+'</h2>'+pts
-  +'<button type="button" class="fst-x" id="fstx" aria-label="Close">'+FS_X+'</button>'
-  +'<button type="button" class="btn pri fst-go" id="fstgo">'+esc(go)+'</button></div>';}
-function fsOpen(){
- fsClose();
+/* what the achievements on this card were for, as one sentence about them */
+function fsWhy(ms){
+ var L=ms.map(function(m){return FS_WHY[m.k];}).filter(Boolean);
+ return L.length?L.map(function(x,i){return i?x.replace(/^You /,''):x;}).join(' and ')+'.':'You picked it for today.';}
+/* THE CARD, for the cards that open to draw, or null when there is none. Read
+   at every paint, so it is never older than the record. */
+function fsCard(){
  FS.act=null;
- var won=FS.got.length>0, html=fsHtml(FS.got); FS.got=[]; if(!html)return false;
- fsCss();
- var h=document.createElement('section');
- h.id='fst'; h.className='fst'; h.setAttribute('role','region'); h.setAttribute('aria-live','polite'); h.setAttribute('aria-labelledby','fsth');
- /* in the page first and filled second, so a screen reader hears it land */
- document.body.appendChild(h); h.innerHTML=html; FS.h=h; fsPlace();
- document.getElementById('fstgo').onclick=fsPress;
- document.getElementById('fstx').onclick=function(){FS.hello=false; fsClose(); fhDrop();};
- FS.from=document.activeElement;
- if(!FS.from||FS.from===document.body)document.getElementById('fstgo').focus({preventScroll:true});
- if(typeof rbStill==='function'&&rbStill())h.classList.add('in'); else requestAnimationFrame(function(){if(FS.h===h)h.classList.add('in');});
- addEventListener('keydown',fsKey); atuResize(fsPlace);
+ if(!FS.up||!fsMine()||CURP.id!==FS.pid)return null;
+ var mark=function(m,tip){return {ic:m.ic, nm:m.nm, t:'Achievement', tip:tip, go:'ach'};};
+ var at={at:FS.at, no:'Not now'};
+ /* the first screen: First story is what it leads to, so the mark says how it
+    is earned. The keyboard stays in sight for a person who would rather type */
+ if(FS.hello){var f=MARKS.filter(function(m){return m.k==='told';})[0];
+  return Object.assign(at,{step:'story', nm:'Tell your first story', kind:'Story', term:'story', ic:RV_IC.story, c:RV_COL.story,
+   about:FS_STEP.story.about, why:'You have not told one yet.', to:[mark(f,f.to)], go:'Talk'});}
+ var ms=MARKS.filter(function(m){return FS.show.indexOf(m.k)>=0;}).sort(function(a,b){return FIRST_MARKS.indexOf(a.k)-FIRST_MARKS.indexOf(b.k);});
+ var k=fsStep(), plan=k==='do'&&fsPlan(), pr=plan&&ritPr(plan.steps[0]), to=ms.map(function(m){return mark(m,m.d);}), o=FS_STEP[k];
+ if(ms.length){
+  /* what the record holds, by the points engine's own count, with its unit */
+  var n=pointsRead(CURP,Date.now()).n; if(n)to.push({ic:RV_IC.points, nm:n+(n===1?' point':' points'), t:'Points', tip:unpackOf('points'), go:'points'});}
+ if(pr){FS.act=plan.id; o={nm:ritName(plan.steps), kind:'Ritual', about:pr.d||pr.how||pr.nm, go:'I did it'};}
+ if(!o)return null;
+ var kind=o.kind.toLowerCase();
+ return Object.assign(at,{step:k, nm:o.nm, kind:o.kind, term:kind, ic:RV_IC[kind], c:RV_COL[kind], about:o.about, why:fsWhy(ms), to:to, go:o.go,
+  v:k==='release'?qpgMin(CQ_SIZES[0]):''});}
+function fsOpen(){
+ fsClose(true);
+ var won=FS.got.length>0;
+ FS.up=true; FS.show=FS.got; FS.got=[]; FS.at=Date.now();
+ if(!fsCard()){FS.up=false; return false;}
+ FS.owed=won;   /* an award held back by the first run is heard with its card (rvReveal) */
  if(!FS.hello)fhCard();   /* and CQ says it (ui/hubfirst.js) */
- if(won&&typeof sfxOwed==='function')sfxOwed();   /* an award held back by the first run is heard with its card */
- return true;}
+ rvSoon(); clearTimeout(FS.t); FS.t=setTimeout(fsTick,400); return true;}
 function fsClose(keep){
- var h=FS.h; if(!h)return false;
- var held=h.contains(document.activeElement), from=FS.from;
- FS.h=null; FS.from=null; h.remove();
- removeEventListener('keydown',fsKey); atuResizeOff(fsPlace);
- if(!keep)clearTimeout(FS.t);
- if(held&&from&&from!==document.body&&document.contains(from)&&from.focus)from.focus({preventScroll:true});
- return true;}
-function fsKey(e){if(e.key==='Escape'&&!e.defaultPrevented&&FS.h){e.preventDefault(); FS.hello=false; fsClose();}}
+ if(!FS.up)return false;
+ FS.up=false; FS.show=[]; if(!keep)clearTimeout(FS.t);
+ rvSoon(); return true;}
 function fsPress(){
  if(!fsMine()||CURP.id!==FS.pid){fsClose(); return;}
- var act=FS.act, hello=FS.hello; FS.hello=false; fsClose(); fhDrop();
+ var act=FS.act, hello=FS.hello, k=fsStep(); FS.hello=false; fsClose(); fhDrop();
  if(hello){var t=document.getElementById('strtalk'); if(t)t.click(); return;}
  if(act){fsDid(act); return;}
- fsGo(fsStep());}
+ fsGo(k);}
 /* I DID IT, through the Ritual page's own press (ritLog), which is what marks
    the day, pays the point and earns First run. ritLog is a toggle, so it is
    never asked about a day already done. */
@@ -196,72 +197,6 @@ function fsGo(k){
  if(k==='do'){setTab(TAB.RITUAL); FS.got=[]; FS.hello=false; return fsPlan()?(FS.pid=CURP.id,fsOpen()):true;}
  if(k==='closed'){setTab(TAB.INTAKE); avThenOpen(); return true;}   /* then and now, ui/avthen.js */
  return false;}
-/* WHERE IT SITS. On the Story page the first spot that clears the lens, Talk,
-   the keyboard, the three symbols, the top bar, the notice under it, what has
-   been said and the typing line; on every other page the foot of the window,
-   centred, above the phone's bar.
-
-   ON A PHONE THERE IS SOMETIMES NO SUCH SPOT, 25 December. The spots were
-   checked against the tutorial's blocks alone, and the last of them was the top
-   of the window with nothing else asked: once a talk and the notice that the
-   record lives in this browser were both up, the card sat over the bar and
-   half the notice, and then over CQ's own question. A card laid over a full page
-   has to cover something. So where nothing is clear and the page scrolls, the
-   card takes a place in the page, under the typing line, with the same space on
-   every side, and is brought into sight: the last thing said, then what comes
-   next. It keeps that place while the Story page is open. */
-var FS_CLEAR=['.app>.top','#keepline','#cqread','.st-hline'];
-function fsBlocks(){
- var b=tutBlocks();
- FS_CLEAR.forEach(function(q){var e=document.querySelector(q); if(e&&e.offsetHeight)b.rs.push(e.getBoundingClientRect());});
- return b;}
-function fsHost(el,flow){
- var on=el.classList.contains('fst-flow'); if(on===flow)return;
- var st=document.getElementById('stage'), held=document.activeElement, had=el.contains(held);
- el.classList.toggle('fst-flow',flow);
- if(flow){el.style.width=el.style.left=el.style.top=''; st.parentNode.insertBefore(el,st.nextSibling);
-  if(el.scrollIntoView)el.scrollIntoView({block:'nearest'});}
- else document.body.appendChild(el);
- if(had&&held.focus)held.focus({preventScroll:true});}
-function fsPlace(){
- var el=FS.h; if(!el)return;
- var story=S.tab===TABREAL(TAB.STORY), app=document.querySelector('.app');
- var pages=!!(app&&document.getElementById('stage')&&getComputedStyle(app).position==='static');
- if(el.classList.contains('fst-flow')){if(story&&pages)return; fsHost(el,false);}
- var vw=document.documentElement.clientWidth, vh=window.innerHeight, m=16;
- var w=Math.min(360,vw-2*m); el.style.width=w+'px';
- var h=el.offsetHeight, at={left:(vw-w)/2, top:vh-h-m}, b=fsBlocks(), c=[at], pick=null;
- if(story&&b.disc){
-  var q=document.querySelector('.st-qrl'); if(q){var r=q.getBoundingClientRect(); if(r.height)c.unshift({left:(vw-w)/2, top:r.bottom+m});}
-  c.push({left:(b.disc.x+b.disc.r+vw-w)/2, top:b.disc.y-h/2},{left:(b.disc.x-b.disc.r-w)/2, top:b.disc.y-h/2},{left:(vw-w)/2, top:m});
-  c.forEach(function(x){if(!pick&&x.left>=m&&x.left+w<=vw-m&&x.top>=m&&x.top+h<=vh-m&&!tutHits(x,w,h,b))pick=x;});
-  if(!pick&&pages){fsHost(el,true); return;}}
- pick=pick||at;
- el.style.left=Math.round(pick.left)+'px'; el.style.top=Math.round(pick.top)+'px';}
-function fsCss(){
- if(document.getElementById('fst-css'))return;
- var st=document.createElement('style'); st.id='fst-css';
- st.textContent=[
-  '.fst{position:fixed;z-index:60;box-sizing:border-box;padding:16px;border-radius:22px;background:var(--bg);color:var(--ink);',
-  ' border:1px solid var(--edge-2);box-shadow:0 8px 28px rgba(0,0,0,.14);',
-  ' opacity:0;transition:opacity var(--t-element) var(--ease-out)}',
-  '.fst.in{opacity:1}',
-  /* in the page, straight after the stage: 16 to its neighbours, the page's own gap and edge made up to it */
-  '.fst.fst-flow{position:relative;order:-1;flex:0 0 auto;margin:2px 9px;scroll-margin:16px;box-shadow:none}',
-  '.fst-in{display:flex;flex-wrap:wrap;align-items:center;gap:16px}',
-  /* two names do not fit beside two marks on a phone, so they take their own row */
-  '.fst-two .fst-sy{flex:1 1 auto}.fst-two .fst-h{order:1;flex:1 1 100%}.fst-two .fst-go{order:2}',
-  '.fst-sy{display:flex;gap:8px;flex:0 0 auto}',
-  '.fst-sym{box-sizing:border-box;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--c);color:var(--c);background:transparent}',
-  '.fst-sym svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
-  '.fst-h{flex:1 1 0;min-width:0;margin:0;font-size:17px;font-weight:600;line-height:1.25;color:var(--ink)}',
-  '.fst-n{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;font-size:15px;color:var(--mid)}',
-  '.fst-x{flex:0 0 auto;width:var(--tap);height:var(--tap);padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--mid);cursor:pointer}',
-  '.fst-go{flex:1 1 100%;min-height:var(--tap);margin:0}',
-  '.fst-sym:focus-visible,.fst-x:focus-visible,.fst-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
-  '@media (prefers-reduced-motion:reduce){.fst{transition:none}}'
- ].join('\n');
- document.head.appendChild(st);}
 /* THE SAVE GETS ITS HOST, and the profile open at boot is read once, so an act
    chosen in this visit is told apart from one chosen before it */
 if(typeof bindEarned==='function')bindEarned(fsEarned);

@@ -19,9 +19,16 @@
 
    In the page, real Chromium, 1600 and 390:
    WALK       story, release, act, done, through the page's own doors, one
-              card after each with one name and one press
-   FORM       44 px presses, a meaning on every mark, Escape, focus, reduced
-              motion, inside the window, over nothing the Story page teaches
+              card after each with one name, one next step and its Not now
+   FORM       44 px presses, a meaning on every mark, Escape, reduced motion,
+              in the page and never floating, over nothing the Story page
+              teaches, and never taking the focus
+
+   The card moved into the cards that open on 25 December (ui/revealcards.js,
+   his "can these be cards"), so it is named for the next step and the
+   achievement is the mark it connects to. Taking the focus, which it did
+   until then, is now a failure: his ruling on pop-ups, and the card is not
+   one. tests/revealcardspage.js holds the column it stands in.
    SILENCE    a refused save, a reload, a person who went round long ago, a
               worked example and an entry the safety door held draw no card
 
@@ -132,24 +139,30 @@ async function page() {
     await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 }); await p.waitForTimeout(500);
     await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); stSrcSpeak = function () { return false; }; REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, 10); setTab(TAB.STORY); render(); if (document.activeElement) document.activeElement.blur(); }); await p.waitForTimeout(300); };
   const tell = (p, t) => p.evaluate(t => { ST_TEXT = t; ST_PARSED = parseStory(t); const r = stCommit(); return { ok: r.ok, saved: r.saved }; }, t);
-  const card = async (p, ms) => { try { await p.waitForSelector('#fst.in', { timeout: ms || 6000 }); await p.waitForTimeout(350); } catch (e) { return null; }
-    return p.evaluate(() => { const e = document.getElementById('fst'); if (!e) return null; const R = x => { const r = x.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
-      const b = tutBlocks(), r = R(e);
+  const card = async (p, ms) => { try { await p.waitForSelector('#fst', { timeout: ms || 6000 }); /* drawn, and on a phone brought where it can be seen */ for (let i = 0, q = 0; i < 60 && q < 3; i++) { q = await p.evaluate(() => { if (RV.run === 'wait') RV.el.scrollIntoView({ block: 'center', behavior: 'instant' }); return !RV.run && !RV.q; }) ? q + 1 : 0; await p.waitForTimeout(100); } await p.waitForTimeout(200); } catch (e) { return null; }
+    const foc = await p.evaluate(() => document.querySelector('.rvp').contains(document.activeElement));
+    /* folded under the three symbols on a phone's Story page, and opened by its own top row */
+    if (await p.evaluate(() => document.getElementById('fst').dataset.open !== '1')) { await p.click('#fst .r11-schb'); await p.waitForTimeout(400); }
+    const c = await p.evaluate(() => { const e = document.getElementById('fst'); if (!e) return null; const R = x => { const r = x.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+      const b = tutBlocks(), box = document.querySelector('.rvp'), r = R(box), T = q => [...e.querySelectorAll(q)].map(x => x.textContent); const fixed = getComputedStyle(box).position === 'fixed' || !box.parentElement.closest('.stage,#rcol,.mid');
       /* how far the card stands off everything on the page a person is reading or pressing: under 8 is pressed flush, 0 is on top of it */
       const gap = o => { const q = o.getBoundingClientRect(); return Math.round(Math.hypot(Math.max(0, q.left - r.x - r.w, r.x - q.right), Math.max(0, q.top - r.y - r.h, r.y - q.bottom))); };
-      const near = [['bar', '.app>.top'], ['notice', '#keepline'], ['talk', '#cqread'], ['typing', '.st-hline'], ['symbols', '.st-qrl']].map(([k, q]) => [k, document.querySelector(q)]).filter(x => x[1] && x[1].offsetHeight).map(x => [x[0], gap(x[1])]);
-      return { n: document.querySelectorAll('#fst').length, r, head: e.querySelector('.fst-h').textContent, go: e.querySelector('.fst-go').textContent, goR: R(e.querySelector('.fst-go')), xR: R(e.querySelector('.fst-x')),
-        btns: e.querySelectorAll('button').length, sym: [...e.querySelectorAll('.fst-sym')].map(s => ({ tip: s.getAttribute('data-tip'), nm: s.getAttribute('aria-label'), tab: s.tabIndex, r: R(s), fill: getComputedStyle(s.querySelector('svg')).fill })),
-        text: e.innerText.replace(/\s+/g, ' ').trim(), foc: e.contains(document.activeElement), near, hits: S.tab === TABREAL(TAB.STORY) && tutHits({ left: r.x, top: r.y }, r.w, r.h, b),
-        vw: document.documentElement.clientWidth, vh: innerHeight, side: document.documentElement.scrollWidth, tr: getComputedStyle(e).transitionDuration }; }); };
+      const near = [['bar', '.app>.top'], ['notice', '#keepline'], ['talk', '#cqread'], ['typing', '.st-hline'], ['symbols', '.st-qrl button']].map(([k, q]) => [k, [...document.querySelectorAll(q)].filter(x => x.offsetHeight).map(gap)]).filter(x => x[1].length).map(x => [x[0], Math.min(...x[1])]);
+      return { near, sx: document.querySelector('.mid>.stage').getBoundingClientRect().x, n: document.querySelectorAll('#fst').length, r, head: e.querySelector('.fst-h').textContent, go: e.querySelector('.fst-go').textContent, no: e.querySelector('.fst-x').textContent, goR: R(e.querySelector('.fst-go')), xR: R(e.querySelector('.fst-x')),
+        answers: e.querySelectorAll('.rvc-b button').length, got: T('.fst-sym').join(), sym: [...e.querySelectorAll('[data-rvact="to"],[data-rvact="fold"]')].map(s => ({ tip: s.getAttribute('data-tip'), nm: s.getAttribute('aria-label') || s.textContent, tab: s.tabIndex, r: R(s), fill: s.querySelector('svg').getAttribute('fill') })),
+        text: T('.rvc-h,small,.rvc-l,.rvc-to button,.rvc-b button').join(' '), all: e.innerText.replace(/\s+/g, ' ').trim(), why: e.querySelector('.rvc-why').textContent, hits: S.tab === TABREAL(TAB.STORY) && tutHits({ left: r.x, top: r.y }, r.w, r.h, b),
+        fixed, vw: document.documentElement.clientWidth, vh: innerHeight, up: box.parentElement.closest('.mid').getBoundingClientRect().top, side: document.documentElement.scrollWidth, anim: getComputedStyle(box).animationName, tr: getComputedStyle(e.querySelector('.r11-chev')).transitionDuration }; });
+    if (c) c.foc = foc; return c; };
   const none = async (p, why) => { await p.waitForTimeout(1500); ok(!await p.$('#fst'), why); };
   const stand = (c, w) => ok(c.near.length > 0 && c.near.every(x => x[1] >= 8), w + ': clear of the bar, the notice, the talk and the typing line, with space: ' + J(c.near));
-  const form = (c, w) => {
-    ok(c.n === 1 && c.btns === 2 && c.sym.length === 1, w + ': one card, one mark, one press and its cross');
+  const form = (c, w, mine) => {
+    ok(c.n === 1 && c.answers === 2 && c.no === 'Not now', w + ': one card, one press and its Not now');
     ok(c.goR.h >= 44 && c.xR.h >= 44 && c.xR.w >= 44 && c.sym.every(s => s.r.h >= 44), w + ': every press is 44 or more');
-    ok(c.sym.every(s => s.tip && s.tip.length > 10 && s.tip !== s.nm && s.tab === 0 && s.fill === 'none'), w + ': the mark is a ring with its meaning on hover and focus: ' + J(c.sym.map(s => s.tip)));
-    ok(c.text.replace(/ \d+ points?(?= )/, '') === c.head + ' ' + c.go, w + ': a name, its points and a press and no other words: ' + c.text);
-    ok(c.r.x >= 12 && c.r.x + c.r.w <= c.vw - 12 && c.r.y >= 12 && c.r.y + c.r.h <= c.vh - 12 && c.side <= c.vw, w + ': inside the window ' + J(c.r));
+    ok(c.sym.length && c.sym.every(s => s.tip && s.tip.length > 10 && s.tip !== s.nm && s.tab === 0 && s.fill === 'none'), w + ': every mark is a ring with its meaning on hover and focus: ' + J(c.sym.map(s => s.tip)));
+    ok(c.all === c.text.replace(/\s+/g, ' ').trim(), w + ': the parts it is made of and no other words: ' + c.all);
+    ok((c.r.x >= 12 && c.r.x + c.r.w <= c.vw - 12 || Math.abs(c.r.x - c.sx) <= 1) && !c.fixed && c.side <= c.vw && (c.vw < 901 ? c.r.y >= c.up : c.r.y >= 12 && c.r.y + c.r.h <= c.vh - 12), w + ': in the page and floating over nothing ' + J([c.r, c.fixed]));
+    /* the keyboard is on it only when the person's own last press was on it */
+    ok(c.foc === !!mine, w + ': it did not take the focus');
     ok(!c.hits, w + ': over nothing the Story page is asking for'); stand(c, w); };
   const T = 'My boss shouted at me in front of everyone and I was furious and ashamed.';
 
@@ -159,10 +172,9 @@ async function page() {
     let c = await card(p); ok(c && c.head === 'Tell your first story' && c.go === 'Talk', 'the first screen says the one thing to do: ' + J(c && c.text));
     if (c) { form(c, 'the first screen'); await shot(p, '0-landing'); }
     const s = await tell(p, T); ok(s.ok && s.saved, 'the story is kept');
-    c = await card(p); ok(c && c.head === 'First story' && c.go === 'Release it', 'First story, and the release is next: ' + J(c && c.text));
+    c = await card(p); ok(c && c.got === 'First story' && c.head === 'Your first release' && c.go === 'Release it', 'First story, and the release is next: ' + J(c && c.text));
     if (!c) { await p.cx.close(); continue; }
     form(c, 'first story'); await shot(p, '1-first-story');
-    ok(c.foc, 'the keyboard is on the card when nothing else had it');
     await p.keyboard.press('Escape'); ok(!await p.$('#fst'), 'Escape closes it'); await none(p, 'and it does not come back');
     await p.evaluate(() => { fsGo('release'); });
     const st = await p.evaluate(() => ({ open: RUN.open, ready: !!RUN.qrReady, ids: (RUN.qrReady && RUN.qrReady.ids || []).length, tot: RUN.qrReady && RUN.qrReady.total, least: CQ_SIZES[0] }));
@@ -173,7 +185,7 @@ async function page() {
     ok(rl.m === 1 && rl.saved && rl.entry, 'First release is written with the release, and the receipt names the story: ' + J(rl));
     ok(rl.open && !rl.card, 'the card waits while the person rests');
     await p.evaluate(() => { relClose(); HUB.armed = null; });
-    c = await card(p); ok(c && c.head === 'First release' && c.go === 'Pick one small act', 'then First release, and an act is next: ' + J(c && c.text)); form(c, 'first release'); await shot(p, '2-first-release');
+    c = await card(p); ok(c && c.got === 'First release' && c.head === 'Pick one small act' && c.go === 'Pick one', 'then First release, and an act is next: ' + J(c && c.text)); form(c, 'first release'); await shot(p, '2-first-release');
     await p.click('#fstgo'); await p.waitForSelector('#rit9pop', { timeout: 4000 }).catch(() => {});
     const pop = await p.evaluate(() => ({ tab: S.tab === TABREAL(TAB.RITUAL), nm: (document.getElementById('ritname') || {}).value, day: document.querySelectorAll('#rit9pop .r9-day.r9-on').length }));
     ok(pop.tab && pop.nm && pop.day === 1, 'the act is offered, named, for today: ' + J(pop)); await shot(p, '3-pick');
@@ -181,7 +193,7 @@ async function page() {
     c = await card(p); ok(c && c.head === pop.nm && c.go === 'I did it', 'picked, the act itself is on the card with its one press: ' + J(c && c.text)); form(c, 'the act'); await shot(p, '4-act');
     ok(await p.evaluate(() => !CURP.achieve.marks.some(x => x.k === 'mark:first')), 'nothing is awarded for picking');
     await p.click('#fstgo');
-    c = await card(p); ok(c && c.head === 'First run' && c.go === 'See your avatar', 'done: First run, and the avatar: ' + J(c && c.text)); form(c, 'first run'); await shot(p, '5-first-run');
+    c = await card(p); ok(c && c.got === 'First run' && c.head === 'Your avatar' && c.go === 'See it', 'done: First run, and the avatar: ' + J(c && c.text)); form(c, 'first run', true); await shot(p, '5-first-run');
 
     g('FAR SIDE at ' + w);
     const f = await p.evaluate(() => { const P = pointsRead(CURP, Date.now()), av = avatarTimeline(CURP, Date.now()), ad = CURP.meter.firsts.filter(x => /^addr:/.test(x.k)).length;
@@ -203,7 +215,7 @@ async function page() {
 
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
     g('THE WALK OF 24 DECEMBER at ' + w + ': a typed story, the release mark, the smallest size, Begin by hand, Done'); const p = await open(w, h);
-    await card(p); await p.click('#stkey'); await p.waitForTimeout(700); ok(!await p.$('#fst'), 'the first card goes as they start to type');
+    ok(await card(p), 'the first card is there'); await p.click('#stkey'); await p.waitForTimeout(700); ok(!await p.$('#fst'), 'the first card goes as they start to type');
     await p.fill('#hubline', T); await p.press('#hubline', 'Enter'); await p.waitForFunction(() => /My boss/.test(ST_TEXT), null, { timeout: 20000 }).catch(() => {});
     await p.waitForTimeout(500);
     const a = await p.evaluate(() => { hubTap('release'); const x = HUB.log.slice(-1)[0].line; hubTry(String(CQ_SIZES[0])); return { x, ids: RUN.qrReady && RUN.qrReady.ids, text: RUN.qrReady && RUN.qrReady.text, y: HUB.log.slice(-1)[0].line }; });
@@ -216,7 +228,7 @@ async function page() {
     const r = await p.evaluate(() => { const L = rcptOf(CURP.id, false); return { n: L.length, tie: !!L[0] && L[0].entry === CURP.story.entries[0].t, rel: CURP.achieve.marks.some(x => x.k === 'mark:released' && x.at) }; });
     ok(r.n === 1 && r.tie && r.rel, 'one receipt, naming that story, and First release: ' + J(r));
     await p.evaluate(() => relClose()); const c = await card(p, 3000);
-    ok(c && c.head === 'First story, First release' && c.go === 'Pick one small act' && c.sym.length === 2 && c.r.h < 260, 'an ending that shows both and the next step: ' + J(c && c.text));
+    ok(c && c.got === 'First story,First release' && c.why === 'You told your first story and finished your first release.' && c.go === 'Pick one' && c.sym.length === 4 && c.r.h < 420, 'an ending that shows both and the next step: ' + J(c && c.text));
     const pt = await p.evaluate(() => pointsRead(CURP, Date.now()).n); ok(c && pt > 1 && c.text.indexOf(pt + ' points') > 0, 'and the points the record holds: ' + pt);
     /* the notice that the record lives in this browser arrives after the card, and took the card up over the bar on a phone */
     await p.waitForFunction(() => { const k = document.getElementById('keepline'); return k && k.offsetHeight; }, null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(900);
@@ -235,9 +247,9 @@ async function page() {
   g('SILENCE');
   { const p = await open(1600, 1000, { reducedMotion: 'reduce' });
     await p.evaluate(() => { window.SET = STORE.set; STORE.set = function () { throw new Error('full'); }; });
-    const r = await tell(p, T); ok(r.saved === false, 'the browser refuses the story'); await p.waitForTimeout(1500); ok(await p.evaluate(() => { const e = document.querySelector('#fst .fst-h'); return !e || e.textContent !== 'First story'; }), 'and no achievement is shown');
+    const r = await tell(p, T); ok(r.saved === false, 'the browser refuses the story'); await p.waitForTimeout(1500); ok(await p.evaluate(() => { const e = document.querySelector('#fst .fst-sym'); return !e || e.textContent !== 'First story' || document.querySelector('#fst .fst-h').textContent === 'Tell your first story'; }), 'and no achievement is shown');
     await p.evaluate(() => { STORE.set = window.SET; }); await p.evaluate(() => stCommit());
-    const c = await card(p); ok(c && c.head === 'First story', 'kept on the second press, it is'); ok(c && /^0s/.test(c.tr), 'with no transition under reduced motion: ' + (c && c.tr));
+    const c = await card(p); ok(c && c.got === 'First story' && c.go === 'Release it', 'kept on the second press, it is'); ok(c && /^0s/.test(c.tr) && c.anim === 'none', 'with no movement under reduced motion: ' + J(c && [c.tr, c.anim]));
     /* the next step is asked again at the press */
     await p.evaluate(() => { fsClose(); setTab(TAB.STORY); }); await p.cx.close(); }
   { const p = await open(1600, 1000);
@@ -246,7 +258,7 @@ async function page() {
   { const p = await open(1600, 1000); await p.evaluate(() => { loadP(2); render(); }); ok(await p.evaluate(() => showOnly() && !fsGo('release') && !RUN.open && firstNext(CURP) === null), 'a worked example has no next step and no way to one');
     await none(p, 'and no card'); await p.cx.close(); }
   { const p = await open(1600, 1000); await tell(p, 'The bus was late.'); const c = await card(p); const k = await p.evaluate(() => qpgIds('The bus was late.').length);
-    ok(k > 0 || (c && c.go === 'Tell a story'), 'a story with nothing in it to release is not sent to an empty release: ' + J([k, c && c.text])); await p.cx.close(); }
+    ok(k > 0 || (c && c.go === 'Tell it'), 'a story with nothing in it to release is not sent to an empty release: ' + J([k, c && c.text])); await p.cx.close(); }
   await browser.close();
 }
 
