@@ -177,7 +177,7 @@ var REL_READY_IC={
 var REL_READY=[['seat','Find a place calm and quiet.'],
  ['body','Keep your awareness inside your body to feel what your body\u2019s telling you.'],
  ['say','Say each line lightly or think it through, but follow along.']];
-var REL_READY_REST='Then rest for 5 minutes as the charge continues to release on its own.';
+var REL_READY_REST='Then rest for 5 minutes as the tension continues to release on its own.';
 function relReadyRows(){
  var rows=REL_READY.slice();
  if(relRestOn())rows.push(['rest',REL_READY_REST]);
