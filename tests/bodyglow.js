@@ -220,6 +220,10 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(near[4]>near[3]+8,'BG4: '+tag+'blocked is a second ring shut inside, '+near[4]+' against heavy '+near[3]);
    ok(mark[0]<150&&mark.slice(1).every(v=>v>150),'BG5: '+tag+'a mark on an impaired seat and none on an open one, '+mark.join(','));}
   else{
+  /* CHANGED 25 December, owner ruling, of Flow: "It looks like a combination of multiple systems... It's not fully
+     expressed." Flow is one vessel now (tests/bodyclean.js holds it). These read the seat's glow and ring alone, so the
+     vessel stands down while they do */
+  await pg.evaluate(()=>{window.__vessel=window.bmDrawVessel;window.bmDrawVessel=function(){};});
   for(const v of [.9,.7,.5,.3,.1]){
    await pg.evaluate(v=>window.__hand(v),v); await pg.waitForTimeout(400);
    const m=await pg.evaluate(()=>{const px=1/BM.pan[0].cam.z,y=PMYP.heart,x=50;
@@ -230,7 +234,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(L[0]>L[1]+4&&L[1]>L[2]+4&&L[2]>L[3]+2&&L[4]<=L[3]+1,'BG4: '+tag+'less light at every step from open to blocked, '+L.join(' > '));
   ok(near[3][0]>near[4][0]+4,'BG4: '+tag+'blocked has no glow where heavy still has one, '+near[4][0]+' against '+near[3][0]);
   ok(near[4][1]>near[3][1]+8,'BG4: '+tag+'blocked is a second ring shut inside, '+near[4][1]+' against heavy '+near[3][1]);
-  ok(mark[0]<150&&mark.slice(1).every(v=>v>150),'BG5: '+tag+'a mark at the foot of an impaired seat and none on an open one, '+mark.join(','));}
+  ok(mark[0]<150&&mark.slice(1).every(v=>v>150),'BG5: '+tag+'a mark at the foot of an impaired seat and none on an open one, '+mark.join(','));
+  await pg.evaluate(()=>{window.bmDrawVessel=window.__vessel;BM.dirty=true;});}
   await pg.evaluate(()=>{BM.ov.on.addr=1;window.__hand(null);});
   const man=await pg.evaluate(()=>{const s=bmW2S(44.5,70),d=BM.sctx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
    return {a:d[3],limb:typeof bmLimb};});

@@ -237,6 +237,7 @@ function relStart(){
  /* a worked example runs nothing: the refusal says so, the card stays on the Welcome */
  if(showRefuse('release'))return;
  /* the observer test stands before a person's first release and starts it when it is over (ui/firsttests.js) */
+ if(RUN.morn&&!mornGo())return;
  if(ftBefore(relStart))return;
  if(typeof sfx==='function')sfx('begin',true);
  RUN.phase='opening';RUN.line=0;RUN.paused=false;
@@ -261,7 +262,7 @@ function relRestSync(id){
    the switch keeps the rest. Off, the run lands on its results after the
    write, the closing does not tell them to rest, and the session's outcome
    says the rest was skipped, because it was, by their own setting. */
-function relRestOn(){return !(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.restoff);}
+function relRestOn(){if(RUN.morn)return RUN.morn.rest; return !(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.restoff);}
 /* a list said the way a person says one: a, b and c */
 function relAnd(a){
  return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
@@ -724,7 +725,7 @@ function relPick(nodeIds,from){
  if(relResting())relOutcome({cooldown:'left'},true);
  /* a new pick is a deliberate act, so a run left journalled is not settled */
  relJournalClear(RUN.jpid); RUN.jpid=null;
- relReviewedDispose();
+ relReviewedDispose(); mornDrop();
  /* a new run is a new session: a microphone still listening for the last
     card's row would mark a pattern this run never presented */
  relHvStop();
@@ -978,7 +979,8 @@ function relBeat(ms,gap){return Math.max(gap-ms,REL_GAP_S*1000);}
    which runs the whole walker at the full dose by shrinking these constants,
    and would otherwise sit through two hundred four second lines. */
 var REL_SPACE_W=15;
-function relSpace(){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,RUN.pace);}
+/* a pace may be handed in: the Quick page asks what a line will hold at the pace the next run opens at */
+function relSpace(pace){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,pace||RUN.pace);}
 function relWords(t){return String(t||'').trim().split(/\s+/).length;}
 function relSec(st){
  if(!st)return 0;
@@ -991,10 +993,12 @@ function relSec(st){
 /* how long a step holds the card: its reading time, and on the list never
    less than the spacing */
 function relList(st){return !!st&&(st.kind==='head'||st.kind==='pass');}
+function relSpaced(){return !relListenMode()&&!RUN.morn;}
 function relStepSec(st){
  var s=relSec(st);
  // Listen follows the actual end of each spoken line; Guided preserves its four-second spacing.
- return relList(st)&&!relListenMode()?Math.max(s,relSpace()):s;
+ /* a morning read on screen keeps its own beat: its minutes are a promise (engine/morning.js) */
+ return relList(st)&&relSpaced()?Math.max(s,relSpace()):s;
 }
 /* seconds of script from a point to the end, cooldown included. from is
    {phase,line,idx,pass}; with no from it is the whole run. */
@@ -1025,6 +1029,8 @@ function relSecFrom(from,reviewedStep){
    walker (a reviewed Quick run is priced off it); this is what a person is
    shown. from is {phase,idx,pass}, nothing for the whole run. */
 function relNomSec(from){
+ /* a morning is priced line by line, because it was planned to a number of minutes */
+ if(RUN.morn)return from&&from.phase==='done'?0:relSecFrom(from);
  var n=(RUN.plan||[]).length, dose=Math.max(1,RUN.dose|0), all=n*dose, f=from||{phase:'welcome'}, left=all;
  if(f.phase==='run')left=Math.max(0,(n-f.idx)*dose-f.pass);
  else if(f.phase==='idle'&&REL_REVIEWED_VIEW&&REL_REVIEWED_VIEW.at&&!REL_REVIEWED_VIEW.ended)left=Math.max(0,(n-REL_REVIEWED_VIEW.at.i)*dose-REL_REVIEWED_VIEW.at.p);
@@ -1063,7 +1069,7 @@ function relMMSS(sec){
    run giving up on the voice after a failure, so one dead server costs one
    line and not one per line. A new run asks again. */
 function relAudioPrefs(){return (typeof CURP!=='undefined'&&CURP&&CURP.ui)||{};}
-function relVoiceWanted(){var p=relAudioPrefs();return p.voice!==false&&(relListenMode()||!p.tone||p.audioV2===true);}
+function relVoiceWanted(){if(RUN.morn)return !mornRead(); var p=relAudioPrefs();return p.voice!==false&&(relListenMode()||!p.tone||p.audioV2===true);}
 function relAudioVolume(key){var v=relAudioPrefs()[key];return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;}
 /* HARMONIC ONLY, 13 December. His words: "Get rid of linear, keep harmonic."
    The Frequency model select is gone and this no longer reads ui.harmonic,
@@ -1083,6 +1089,7 @@ function relAudioSet(k,v,enable){
  return uiSet(k,v,null,enable);
 }
 function relListenMode(){
+ if(RUN.morn)return !mornRead();
  return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.releaseMode==='listen');}
 function relVoiceName(){
  var name=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
@@ -1108,9 +1115,9 @@ function relStudioLostSay(st){
 function relSay(st,onend,onfail){
  if(!relVoiceOn()||RUN.studioLost)return false;
  var style=(st.kind==='head'||st.kind==='pass')?'list':'frame', tok=RUN.tok;
- return speakStudio(st.text,RUN.pace,style,onend,function(why){
+ return (RUN.morn?mornVoice:speakStudio)(st.text,RUN.pace,style,onend,function(why){
   if(tok!==RUN.tok)return;
-  RUN.studioLost=true;
+  RUN.studioLost=true; if(RUN.morn)RUN.morn.why=why;
   /* said and not redrawn: the switch still says what the person chose, and a
      redraw mid line would move the list under their eyes */
   status(relStudioLostSay(why),'fail');
@@ -1123,6 +1130,8 @@ function relHush(){
 /* Audiobook must never silently count lines that were not narrated. Pausing
    holds the current Release step; Play retries it from its beginning. */
 function relListenPause(reason){
+ /* a morning says its own reason and offers the screen (mornFoot). Once the run is saved a closing line not heard costs nothing, so nothing pauses */
+ if(RUN.morn){if(RUN.phase==='done'){relHush();return;} RUN.morn.lost=true; reason=mornLost();}
  RUN.paused=true; RUN.pauseAt=Date.now();
  relHush();
  if(typeof status==='function')status(reason,'fail');
@@ -1170,7 +1179,7 @@ function relStep(){
     read one does. Judging the voice against est would have called every short
     pass unspoken and thrown its measurement away. */
  var raw=relSec(st)*1000, est=relStepSec(st)*1000,
-      gap=relList(st)&&!relListenMode()?relSpace()*1000:0, moved=false;
+      gap=relList(st)&&relSpaced()?relSpace()*1000:0, moved=false;
  function next(){
   if(moved||tok!==RUN.tok)return; moved=true; clearTimeout(RUN.timer);
   if(!RUN.paused)relAdvance();}
@@ -2236,7 +2245,7 @@ function relNavDo(cmd){
    on by touch. Never for a worked example, which runs nothing. Closed again by
    relClose, End and a new pick, as marking by voice always was. */
 function relListenOpen(){
- if(!RUN.open||RUN.lv||REL_LV.rec)return;
+ if(!RUN.open||RUN.lv||REL_LV.rec||RUN.morn)return;
  if(!(typeof relVoiceOn==='function'&&relVoiceOn())||!relLvCan())return;
  RUN.lv=true; relLvStart();}
 /* PAUSE, the one door the button and a spoken pause share, so a word can do
@@ -2542,7 +2551,9 @@ function relCoolDown(){
      engine/ladder.js; relOnField, above). A run put back at boot was picked by
      the boot, on whatever page that opened, so it says nothing about where the
      person was. Not one of RUN.firsts: that list is the ground this run opened. */
-  if(RUN.field&&!RUN.resumed&&tally.said>0)meterFirst(CURP,FIELD_FIRST,'first release from the Field');}
+  if(RUN.field&&!RUN.resumed&&tally.said>0)meterFirst(CURP,FIELD_FIRST,'first release from the Field');
+  /* a morning run to its end is dated in this same save, one a day; one ended early keeps its lines and is not a morning */
+  if(RUN.morn&&!RUN.halted&&!RUN.resumed)mornMark(CURP);}
  /* this pushed a snapshot by hand and then saved, which is pSnap plus pSave
     with one of the two writes done twice. */
  /* AND ITS ANSWER WAS DROPPED, pass 4, probe 6: with a store that refused
@@ -2783,7 +2794,7 @@ function relFlushPicks(queue,share){
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
-function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof hubRestDone==='function')hubRestDone();}
+function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof hubRestDone==='function')hubRestDone();}
 /* ESCAPE IS THE CROSS, 20 December. The pop-up closes on its cross and on Escape, and the two are one door: Escape presses the cross, so it closes before a list, ends the session where it stands on the list (relx), and leaves the rest and the results. */
 document.addEventListener('keydown',function(e){
  if(e.key!=='Escape'||!RUN.open||e.defaultPrevented)return;
@@ -3314,6 +3325,10 @@ function relPopCss(){return [
  '.rel-card .rel-res>.rel-note#relendnote{margin:6px 0 0;padding:0;background:none;border:0;box-shadow:none;font-size:13px;font-weight:var(--w-text);opacity:.7;text-align:center}',
  '.rel-ready.rel-stage{justify-content:flex-start}',
  '.rel-hello{font-weight:500;color:var(--ink)}',
+ /* the morning's screen (ui/morning.js): one column on the centre line, one gap between its parts */
+ '.morn.rel-stage{gap:24px}.morn .rel-hello,.morn .rel-line{margin:0}',
+ '.morn-sun{width:44px;height:44px;fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linecap:round}',
+ '.morn-n{font-size:15px;line-height:22px;color:var(--mid)}.morn .seg button{min-width:64px;min-height:44px}',
  '.rel-youre{color:var(--mid);font-weight:var(--w-text)}',
  '.rel-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:8px}',
  '.rel-chosen{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600;color:var(--ink)}',
@@ -5385,13 +5400,15 @@ function relRender(){
  /* ONE ACTION, CENTRED, IN THE SAME PLACE ON EVERY SCREEN: Begin, End
     session, End session, Done, Back. The cross at the top is the way out. */
  var endBtn='<button class="btn rel-b rel-act1" id="relstop" aria-label="End session">'+relIc('stop')+'<span>End session</span></button>';
+ /* a morning whose voice stopped has one next press, reading on; the cross still ends it where it stands */
+ endBtn=mornFoot()||endBtn;
  var cts0=relCounts();
  if(RUN.phase==='welcome'){
   /* the heading never carries .rel-speak: nothing here is said */
   /* THE WELCOME (REL_READY). No switches: they were set on the way in. */
   out=relShell({ph:'welcome',col:col0,
    foot:'<button class="btn pri rel-act1" id="relbegin">Begin</button>',
-   body:relReadyHtml(relWelcome()[0],relNomSec(null))});
+   body:RUN.morn?mornReadyHtml():relReadyHtml(relWelcome()[0],relNomSec(null))});
  } else if(RUN.phase==='opening'){
   /* The line is the synthetic voice's first, the hand over from the welcome
      to the list. The address and the prompt stand above it already, so the
@@ -5464,7 +5481,7 @@ function relRender(){
    rails:relRails(RUN.tally||relCounts(true),null,false),
    /* no Run another here: see 8 in relResults, no next run is pushed. The one
       action goes back to where the person was */
-   foot:'<button class="btn pri rel-act1" id="relclose">'+relBackWord()+'</button>'});
+   foot:mornRestBtn()+'<button class="btn pri rel-act1" id="relclose">'+relBackWord()+'</button>'});
  } else if(RUN.quickLimit!=null&&RUN.qrReady){
   /* QUICK RELEASE'S READY SCREEN: Begin runs qrGo, so nothing is spent before it */
   var rq=RUN.qrReady;
@@ -5590,7 +5607,7 @@ function relRender(){
  if(keepY){var sc1=document.getElementById('relsc'); if(sc1)sc1.scrollTop=keepY;}
  if(RUN.phase==='run'){if(!kept)relCarBind(); relCarSync(kept);}
  var b;
- relGcBind();
+ relGcBind(); mornBind(h);
  h.querySelectorAll('[data-relgrp]').forEach(function(el){el.onclick=function(){
   var g=this.getAttribute('data-relgrp'); if(RUN.grp===g)return;
   RUN.grp=g; RUN.gfocus=0; relRender();};});
@@ -5659,6 +5676,7 @@ function relRender(){
     because half a statement is not one. */
  if((b=document.getElementById('relpause')))b.onclick=function(){
   RUN.paused=!RUN.paused;
+  if(RUN.morn&&!RUN.paused)RUN.morn.lost=false;
   /* the elapsed clock stops with the run and does not count the pause */
   if(RUN.paused)relPauseNow();
   else {if(RUN.pauseAt)RUN.pausedMs+=Date.now()-RUN.pauseAt; RUN.pauseAt=0;

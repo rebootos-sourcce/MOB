@@ -1116,6 +1116,7 @@ function render(){
     line it fed (.psay below): that line was its only remaining reader here,
     and nothing else in this function asks who the record belongs to. */
  const r=computeSeen();
+ if(typeof rvSoon==='function')rvSoon();
  /* the tier is a name for a person. it is not printed off the defaults, and it
     never appears without what it owes: the definition, the behaviour and the
     direction. Hover gives all three, the compass drill gives them in full. */

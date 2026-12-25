@@ -105,8 +105,8 @@ const SESSION = () => {
       const card = (pre) => p.evaluate(async pre => { FS.hello = false; FS.wait = false; fsClose(); sfxSwitch(true); CURP.ui.quiet = pre === 'quiet'; if (pre === 'off') sfxSwitch(false);
         SFX_OWED = null; SFX_HEARD = { id: CURP.id, keys: {} }; HEARD.length = 0; const now = sfxMarksNow; sfxMarksNow = () => ['told'];
         if (pre === 'press') sfx('kept'); else sfxMarksTake();
-        FS.pid = CURP.id; FS.got = ['told']; const up = fsOpen(); await new Promise(r => setTimeout(r, 400)); fsClose(); const h = HEARD.slice();
-        sfxMarksNow = now; sfxSwitch(true); CURP.ui.quiet = false; return { up, h }; }, pre);
+        FS.pid = CURP.id; FS.got = ['told']; HEARD.length = pre === 'press' ? 1 : 0; const up = fsOpen(); for (let t = 0; t < 40 && FS.owed; t++) await new Promise(r => setTimeout(r, 100)); const drawn = !FS.owed; await new Promise(r => setTimeout(r, 2500)); fsClose(); const h = HEARD.slice();
+        sfxMarksNow = now; sfxSwitch(true); CURP.ui.quiet = false; return { up: up && drawn, h }; }, pre);
       let a = await card(''); ok(a.up && J(a.h) === '["mark"]', 'an award earned in silence is heard with its card: ' + J(a)); await quiet(p);
       a = await card('press'); await quiet(p); ok(a.up && J(a.h) === '["mark"]', 'one the press already sounded is not sounded again: ' + J(a));
       a = await card('quiet'); ok(a.up && !a.h.length, 'on Quiet the card is silent: ' + J(a));
