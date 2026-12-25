@@ -804,7 +804,7 @@ function ritLog(id,day){
   else ritMarkOn(p,day);
   return null;}, on?'Taken off.':'Done.')&&!on){
    var q=ritEntryFor(p,day); if(q)questNamed('ritual',q.x.t);   /* the quest under way takes the day, ui/questui.js */
-   if(typeof sfx==='function')sfx('done');}}
+   if(typeof sfxYes==='function')sfxYes('ritual','r:'+((q&&q.x.t)||day));}}
 /* THE ON HALF OF THE PRESS, AND ONLY THAT. It sat inline in ritLog, and the
    release now marks a day too. ritLog is a toggle, so a release that called it
    on a day the person had already pressed would have taken that day off the
