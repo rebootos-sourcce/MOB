@@ -116,7 +116,7 @@ const booted=async p=>{try{await p.waitForFunction(
    const rows=[...document.querySelectorAll('#imprail .ir-views .ir-row')].map(e=>({
     nm:e.querySelector('.ir-nm').textContent, n:e.querySelector('.ir-n').textContent, svg:!!e.querySelector('svg'),
     dk:!!e.querySelector('.ir-dk'),
-    fills:[...e.querySelectorAll('svg path')].map(p=>(p.getAttribute('fill')||'').toLowerCase()).filter(f=>f&&f!=='none'),
+    fills:[...e.querySelectorAll('svg path')].map(p=>(p.getAttribute('fill')||'').toLowerCase().replace(/^var\([^,]+,(.+)\)$/,'$1')).filter(f=>f&&f!=='none'),
     h:e.getBoundingClientRect().height}));
    const hubs=[...document.querySelectorAll('#imprail .ir-hub')].map(e=>({nm:e.querySelector('.ir-nm').textContent,n:e.querySelector('.ir-n').textContent,svg:!!e.querySelector('svg')}));
    const lbls=[...document.querySelectorAll('#imprail .ir-lbl')].map(e=>e.textContent);
