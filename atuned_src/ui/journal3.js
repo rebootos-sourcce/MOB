@@ -226,7 +226,7 @@ function j3Plate(hd,box){
  var o='', seen={};
  if(!today.length)o='<div class="j3-none"><span class="j3-ng" aria-hidden="true">'+J3_EMPTY+'</span><span>Nothing said yet.</span></div>';
  today.forEach(function(p){ o+=j3CardHtml(p); seen[p.id]=1; });
- ST_SEEN=seen; box.innerHTML=o+j3SavedHtml(); j3DockSync(today);}
+ ST_SEEN=seen; box.innerHTML=o+j3SavedHtml(); j3DockSync(today); mjBankPaint();}
 
 /* ============================================================
    SAVED STORIES, AND DELETING ONE. Owner, 22 December: "We don't want the
@@ -263,7 +263,10 @@ function j3Goes(e){
 function j3SavedHtml(){
  var es=j3SavedList(), gone=JR3.gone&&JR3.gone.rec===CURP?JR3.gone:null, o='';
  if(!es.length&&!gone)return '';
- o+='<div class="j3-day j3-saved">Saved</div>';
+ /* SHUT UNTIL ASKED, 25 December: the bank under this shows the same sentences, so each is on screen once.
+    Open while a delete is being asked, and after a save that reached no pattern, which shows nowhere else. */
+ var open=JR3.svOpen||!!JR3.ask||!!gone||(!!STV.banked&&CURP&&STV.banked===CURP.id+':'+STV.lastT&&!(STV.lastFound||[]).length);
+ o+='<details class="j3-sv"'+(open?' open':'')+'><summary class="j3-day j3-saved">Saved '+es.length+'</summary>';
  if(gone)o+='<div class="rv-gone j3-gone" role="status"><span>Deleted.</span><button type="button" class="btn" data-j3back="1">Put back</button></div>';
  for(var i=es.length-1;i>=0;i--){
   var e=es[i]; if(!e)continue;
@@ -276,7 +279,7 @@ function j3SavedHtml(){
    +'<div class="j3-yn"><button type="button" class="btn j3-yes" data-j3yes="'+i+'">Delete</button>'
    +'<button type="button" class="btn" data-j3no="1">Keep</button></div></div>';
   o+='</div>';}
- return o;}
+ return o+'</details>';}
 /* the entry's own lines on the stored trace layer, taken off with it; null
    when the layer holds nothing of this entry's */
 function j3TraceWithout(layer,id){
@@ -474,6 +477,7 @@ function j3Wire(){
  if(host&&!host.dataset.on){ host.dataset.on='1';
   host.addEventListener('click',function(e){
    var t=e.target&&e.target.closest?e.target:null; if(!t)return;
+   var sm=t.closest('.j3-sv>summary'); if(sm){ JR3.svOpen=!sm.parentNode.open; return; }
    var del=t.closest('[data-j3del]'); if(del){
     var x=j3SavedList()[+del.getAttribute('data-j3del')]; JR3.ask=JR3.ask===x?null:x; stListPaint(); return; }
    var yes=t.closest('[data-j3yes]'); if(yes){ j3Delete(+yes.getAttribute('data-j3yes')); return; }
@@ -514,7 +518,24 @@ function j3Mount(){
  h.innerHTML=''; 
  var hd=document.createElement('div'); hd.className='j3-hd';
  hd.innerHTML='<span>Today</span>';
- h.appendChild(hd); h.appendChild(c); j3Wire(); }
+ /* the keyboard stands here, beside Add to bank, and not by CQ, 25 December: pressed, the whole panel is one
+    writing area (body.mjwrite, ui/discovermerge.js) and Done brings the list back */
+ var acts=document.createElement('span'); acts.className='mj-acts';
+ var key=document.querySelector('#stjr #sttype'), bank=c.querySelector('#stapply');
+ if(key)acts.appendChild(key);
+ if(bank)acts.appendChild(bank);
+ if(STV.typed)acts.insertAdjacentHTML('beforeend','<button type="button" id="mjdone" title="Back to today. What you wrote is kept.">Done</button>');
+ hd.appendChild(acts);
+ h.appendChild(hd); h.appendChild(j3TypeBox()); h.appendChild(c); j3Wire(); }
+/* TYPING IS IN THE CENTRE, 25 December, so the circle beside it never moves: the box the keyboard opens and the
+   one line to write on are moved here out of CQ's column, and the line stands whether the keyboard is open or not. */
+function j3TypeBox(){
+ var t=document.createElement('div'); t.id='mjtype';
+ var jr=document.getElementById('stjr');
+ if(jr)jr.querySelectorAll('.j3-q,.st-ed,.j3-in').forEach(function(x){t.appendChild(x);});
+ if(!t.querySelector('.j3-in')&&!showOnly())t.insertAdjacentHTML('beforeend','<div class="j3-in"><input id="j3line" type="text" autocomplete="off" enterkeyhint="send" placeholder="Write a line and press Enter" aria-label="Write a line and press Enter">'
+  +'<button type="button" class="j3-b go" id="j3go" aria-label="Add it to your journal" title="Add it to your journal (Enter)."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a3 3 0 01-3 3H5"/><path d="M9 11l-4 4 4 4"/></svg></button></div>');
+ return t; }
 /* the rail's fold: a section's heading shuts and opens it */
 addEventListener('click',function(e){
  var h=e.target&&e.target.closest?e.target.closest('#stleft h2.rblk'):null; if(!h)return;

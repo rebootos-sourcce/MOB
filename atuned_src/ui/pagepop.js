@@ -29,8 +29,7 @@
    row here has no card: Settings and the pages held off the bar. */
 var PP_WORDS={
  discover:['Tell your story','Press the circle and say what happened, or type it. SeaQ listens and asks you about it.'],
- dashboard:['See what you said','Write or speak about your day. Tiles light up as your words touch them.'],
- imps:['Let one go','An imprint is a belief your words left behind. Pick one, then press Run release.'],
+ dashboard:['Say it, then let it go','Write or speak about your day. What it names shows beside Release. Press Release now.'],
  avatar:['Work on yourself','Pick one of the seven points on your body. Write what you want to drop and what you want to grow.'],
  'avatar.purpose':['Mark your limits','Press a part of the picture. Read what you have written about what is yours to protect.'],
  'avatar.quest':['Take a quest','Pick a quest and how hard you want it. Do its steps one at a time.'],

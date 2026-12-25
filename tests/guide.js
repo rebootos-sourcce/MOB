@@ -25,9 +25,9 @@ const ROUTE={
     more and its door came back; set here the way the door sets it */
  dashboard:()=>{setTab(TAB.STORY); STV.dash=true; stRender(); render();},
  /* the mini view, discover, carries no guide of its own (GUIDE has no key
-    for it, as before 27 November), so it needs no route; the Imprints page,
-    Discover's second door, is imps */
- imps:()=>{setTab(TAB.IMPRINTS); render();},
+    for it, as before 27 November), so it needs no route.
+    CHANGED 25 December, "Build merged page": the Imprints page is on the
+    Journal, its guide rows are in dashboard, and the imps key is gone */
  field:()=>{setTab(TAB.FIELD); render();},
  avatar:()=>{setTab(TAB.INTAKE); if(typeof avSub==='function')avSub('becoming'); render();},
  /* the 5 December rollout, every one by its TAB integer and never by its

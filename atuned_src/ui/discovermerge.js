@@ -1,0 +1,196 @@
+/* ============================================================
+   JOURNAL AND IMPRINTS ARE ONE PAGE, 25 December. His words: "Build merged
+   page." One frame, three columns: CQ and the filters, today's lines over the
+   bank, the release.
+
+   THE PAGE IS THE JOURNAL'S OWN STATE, S.tab STORY with STV.dash, and not
+   Imprints' integer: every ear, question, safety line and first turn CQ has
+   is already held to S.tab STORY, so the bank and the release came to CQ and
+   CQ did not move. TAB.IMPRINTS is folded onto it (TABFOLD, engine/core.js)
+   and keeps its integer, its host #imps and every renderer.
+   ============================================================ */
+function mjOn(){
+ return typeof S!=='undefined'&&S.tab===TAB.STORY&&typeof STV!=='undefined'&&!!STV&&!!STV.dash;}
+/* #story MOVES INTO THE LEFT COLUMN AND BACK, the move intakeui.js makes with
+   #iqbody: one host for CQ, so the circle on this page is the live one and
+   not a picture of it. tab-imprints comes with it because the bank's and the
+   release's whole look is written under that class. */
+function mjPlace(){
+ var on=mjOn(), st=document.getElementById('story'), cq=document.getElementById('mjcq'), imps=document.getElementById('imps');
+ if(!st||!cq||!imps)return;
+ var was=document.body.classList.contains('mj');
+ document.body.classList.toggle('mj',on);
+ document.body.classList.toggle('mjwrite',on&&!!STV.typed);
+ if(on){ document.body.classList.add('tab-imprints'); mjCss(); mjViewport();
+  if(st.parentNode!==cq)cq.appendChild(st);
+  if(!was){STV.mjView=false; STV.setOpen=false;}
+  mjViewPaint(); stImpsRender(); }
+ else { document.body.classList.remove('tab-imprints','mjview','mjwrite');
+  if(st.parentNode===cq)imps.parentNode.insertBefore(st,imps);
+  stImpsClear(); }}
+/* TODAY'S LINES REACH THE RELEASE ON THEIR OWN. Generate was the one press
+   that took the words on the page to a release, and it is gone. So what the
+   words name today is put in the release as it is read: Release now, then
+   Begin. Each address is put in once, so one a person takes out stays out,
+   and one whose words are thrown away before banking leaves with them.
+   It overrides, on this page, ASKED NOT PICKED (stRelModel): a tap takes an
+   address out, where it used to take a tap to put it in. */
+function mjFeed(){
+ if(!mjOn()||!CURP||showOnly())return;
+ var f=stFound(), live=!!f.length&&(f!==STV.lastFound||STV.lastOpen===true);
+ var ids=live?(f.named?f.slice(0,f.named):f).slice(0,ST_ASK_N).map(function(n){return n.i;}):[];
+ if(STV.fedPid!==CURP.id){STV.fedPid=CURP.id; STV.fed={};}
+ /* the three the page seeds when nothing is picked are the engine's guess,
+    and what the person just said takes their place */
+ if(ids.length&&STV.seedKey&&STV.seedKey===mjPickKey()){
+  Object.keys(IMP_PICK).forEach(function(k){delete IMP_PICK[k];}); STV.seedKey=null;}
+ Object.keys(STV.fed).forEach(function(i){
+  if(ids.indexOf(+i)<0&&STV.fed[i]===1){delete IMP_PICK[i]; delete STV.fed[i];}});
+ ids.forEach(function(i){
+  if(STV.fed[i])return;
+  STV.fed[i]=IMP_PICK[i]?2:1; IMP_PICK[i]=true;});}
+/* the writing panel on a phone ends where the on screen keyboard starts */
+function mjViewport(){
+ var v=window.visualViewport; if(!v||mjViewport.on)return; mjViewport.on=true;
+ var put=function(){var s=document.documentElement.style;
+  s.setProperty('--mjvh',v.height+'px'); s.setProperty('--mjtop',v.offsetTop+'px');};
+ v.addEventListener('resize',put); v.addEventListener('scroll',put); put();}
+addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&mjOn()&&STV.typed&&!e.defaultPrevented){e.preventDefault(); stType();}});
+function mjPickKey(){
+ return Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).sort().join(',');}
+/* THE ONE SAVE, 25 December. He asked for it: "there's no like commit bank
+   button". It is stCommit's own door, and it says the story is in the bank
+   only after the browser said it kept it. A typed or spoken line is held as a
+   draft on the record until then; it is not in the bank. */
+function mjBankPaint(){
+ /* CQ's written reading stands down under the circle, so nothing there moves; the safety line never does */
+ if(mjOn())document.body.classList.toggle('mjsafe',stSafe());
+ var b=document.getElementById('stapply'); if(!b||!mjOn())return;
+ var s=b.querySelector('span'); if(!s)return;
+ var words=!!String(ST_TEXT||'').trim();
+ var say=words?(STV.unsaved?'Not saved. Add again':'Add to bank')
+  :(CURP&&STV.banked===CURP.id+':'+STV.lastT?'In your bank':'Add to bank');
+ if(s.textContent!==say)s.textContent=say;
+ b.disabled=!(words&&ST_PARSED)||showOnly();}
+var MJ_VIEW_IC='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>';
+/* THE SIX VIEWS AND BANK OR VAULT ARE ONE BUTTON, from the friction review:
+   the left rail was eight controls standing open for a choice made rarely. */
+function mjViewPaint(){
+ var b=document.getElementById('mjview'); if(!b)return;
+ var v=IMP_VIEWS.filter(function(x){return x[0]===IMP_GROUP;})[0];
+ var nm=STV.imps==='vault'?'Vault':(v?v[1]:'Story');
+ b.innerHTML=MJ_VIEW_IC+'<span>View: '+nm+'</span>';
+ b.setAttribute('aria-expanded',String(!!STV.mjView));
+ document.body.classList.toggle('mjview',!!STV.mjView);}
+addEventListener('click',function(e){
+ var t=e.target&&e.target.closest?e.target:null; if(!t||!mjOn())return;
+ if(t.closest('#mjdone')){if(STV.typed)stType(); return;}
+ if(t.closest('#mjview')){STV.mjView=!STV.mjView; mjViewPaint(); return;}
+ if(t.closest('#strsetb')){STV.setOpen=!STV.setOpen; stRelPanel(); return;}
+ var row=t.closest('#imprail [data-ig],#impsw [data-impsw]');
+ if(row){
+  /* Hub and Saboteur open more below them, so the list stays for those */
+  var g=row.getAttribute('data-ig');
+  if(g!=='band'&&g!=='sab'&&!/^(cx|hy|sup)$/.test(g||''))STV.mjView=false;
+  setTimeout(mjViewPaint,0);}
+});
+function mjCss(){
+ if(document.getElementById('mj-css'))return;
+ var s=document.createElement('style'); s.id='mj-css';
+ s.textContent=[
+  'body.mj #lcol{display:none!important}',
+  'body.mj:not(.imp-sel) .mid{grid-template-columns:minmax(0,1fr)!important}',
+  'body.mj:not(.imp-sel) #rcol{display:none!important}',
+  'body.mj #imps{grid-template-columns:323px minmax(0,1fr) 323px!important;column-gap:16px}',
+  /* THE LEFT COLUMN IS ONE LIST, 25 December, his words: "make that
+     symmetrical and clean it all up and just add some like pin lines".
+     CQ with room round it and its two controls centred under it, a hairline,
+     Bank over Vault, a hairline, the views. Every row is the view's row. */
+  '#mjcq{flex:0 0 auto;padding-top:8px}',
+  '.mj-sep{display:none}',
+  'body.mj .imps-rl{padding:8px 0}',
+  'body.mj .mj-sep{display:flex;flex:1 1 0;min-height:24px;align-items:center}',
+  'body.mj .mj-sep::after{content:"";flex:1;border-top:1px solid rgba(128,128,128,.32)}',
+  /* CQ IN THE COLUMN. The circle is one size whatever is pressed: the box
+     the keyboard opens is in the centre column and not under the face. */
+  'body.mj #mjcq #story{display:flex!important;flex:none;width:100%;height:auto;min-height:0;padding:0;margin:0;overflow:visible;position:static}',
+  'body.mj #mjcq .st-flow{display:block;width:100%;height:auto}',
+  'body.mj #mjcq .st-colw{display:block;width:100%;height:auto;min-height:0;padding:0}',
+  'body.mj #mjcq #stjr{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;width:100%;height:auto;min-height:0;padding:0;margin:0;background:transparent;box-shadow:none;border:0;border-radius:0;overflow:visible;position:static}',
+  'body.mj #mjcq .st-colb{display:none}',
+  'body.mj:not(.mjsafe) #mjcq #stsrc{display:none!important}',
+  'body.mj #mjcq #stjr .st-glow{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;flex:none;width:100%;order:1}',
+  'body.mj #mjcq #stjr .st-uni{width:200px;height:200px;max-width:200px;flex:0 0 200px;margin:0}',
+  'body.mj #mjcq #stjr .st-hd{order:2;position:static;display:flex;justify-content:center;width:100%;margin:16px 0 0;padding:0;height:auto}',
+  'body.mj #mjcq #stjr .st-hdbtns{display:flex;flex-direction:row;justify-content:center;gap:16px}',
+  'body.mj #mjcq #stjr>*:not(.st-hd):not(.st-glow){order:3;width:100%}',
+  '#mjview,.mj-set{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:100%;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;font:600 15px/1 var(--sans);cursor:pointer;flex:none}',
+  '#mjview svg,.mj-set svg{width:20px;height:20px;flex:none}',
+  '#mjview{display:none}',
+  'body.mj #impsw.imps-sw{display:flex;flex-direction:column;align-items:stretch;gap:4px;height:auto;margin:0;padding:0;background:transparent;border-radius:0}',
+  'body.mj #impsw .imps-swb{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:12px;box-sizing:border-box;width:100%;height:44px;min-height:44px;padding:0 10px;border:0;border-radius:10px;font-size:16px;line-height:20px;font-weight:var(--w-text);background:transparent;color:inherit}',
+  'body.mj #impsw .imps-swb svg{width:22px;height:22px}',
+  'body.mj #impsw .imps-swb b{margin-left:auto;font-size:15px;font-weight:500;opacity:.75}',
+  'html body.snow.mj #impsw .imps-swb[aria-pressed="true"]{background:#E3ECF0;color:#1B1714;font-weight:600}',
+  'html body.snowdark.mj #impsw .imps-swb[aria-pressed="true"],body.mj:not(.snow) #impsw .imps-swb[aria-pressed="true"]{background:var(--sunk);color:var(--ink);font-weight:600}',
+  'body.mj #imprail{border-top:0;padding-top:0}',
+  'body.mj #imprail .ir-lbl:not(.ir-lbl2){display:none}',
+  'body.mj #imprail .ir-row:not(.ir-hub){height:44px;flex:none}',
+  /* THE CENTRE: today, then the bank, one scroll */
+  'body.mj .imps-l{overflow-y:auto;scrollbar-width:none;gap:0;padding:8px 24px 24px}',
+  'body.mj .imps-l>*{flex:none!important}',
+  'body.mj #imp,body.mj #impvault{overflow:visible;height:auto;padding:20px 0 0;-webkit-mask-image:none;mask-image:none}',
+  'body.mj #j3host{display:flex!important;flex-direction:column;flex:none;color:#FFFFFF;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:16px}',
+  'body.mj #j3host .j3-hd{padding:8px 0 12px;color:#FFFFFF;font-size:16px;min-height:44px}',
+  'body.mj #j3host .mj-acts{display:flex;align-items:center;gap:12px;margin-left:auto}',
+  'body.mj #j3host #sttype,body.mj #j3host #mjdone{box-sizing:border-box;height:44px;min-width:44px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#FFFFFF;cursor:pointer;font:600 15px/1 var(--sans)}',
+  'body.mj #j3host #mjdone{padding:0 20px}',
+  'body.mj #j3host #sttype[aria-expanded="true"]{background:#FFFFFF;color:#1B1714}',
+  'body.mj #j3host #sttype svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}',
+  'body.mj #j3host .j3-hd #stapply{margin:0;min-height:44px;min-width:150px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;background:#FFFFFF;color:#1B1714;border:0}',
+  'body.mj #j3host .j3-hd #stapply:disabled{opacity:.55;background:#FFFFFF;color:#1B1714}',
+  'body.mj #j3host .st-colb{display:block;padding:0;min-height:0}',
+  'body.mj #j3host .st-colb .st-pan.st-ls,body.mj #j3host .st-colb .st-ls-scroll{display:block;flex:none;overflow:visible;-webkit-mask-image:none;mask-image:none;padding:0;height:auto;min-height:0}',
+  'body.mj #j3host .j3-card{color:#1B1714;margin-bottom:12px}',
+  'body.mj #j3host .j3-none{color:#C9D2D6}',
+  'body.mj #j3host .j3-sv>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:#C9D2D6}',
+  'body.mj #j3host .j3-old{color:#E8EDEF}',
+  'body.mj #mjtype .j3-q{margin:0 0 8px;color:#C9D2D6}',
+  'body.mj #mjtype .st-ed{display:block;position:relative;margin:0 0 4px;background:#FFFFFF;border-radius:14px;height:140px;overflow:hidden;padding:0}',
+  'body.mj #mjtype .st-ta,body.mj #mjtype .st-hl{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;margin:0;padding:14px 16px;font:var(--w-text) 16px/24px var(--sans);white-space:pre-wrap;overflow:auto}',
+  'body.mj #mjtype .st-ta{background:transparent;color:transparent;caret-color:#1B1714;border:0;resize:none}',
+  'body.mj #mjtype .st-ta::placeholder{color:#5C5752}',
+  'body.mj #mjtype .st-hl{color:#1B1714}',
+  'body.mj #mjtype .j3-in{margin:8px 0 12px}',
+  /* WRITING: the panel is one page to write on, the same size, and nothing outside it moves */
+  'body.mj.mjwrite .imps-l{overflow:hidden;padding-bottom:24px}',
+  'body.mj.mjwrite #imp,body.mj.mjwrite #impvault,body.mj.mjwrite #j3host .st-colb,body.mj.mjwrite #mjtype .j3-in,body.mj.mjwrite #mjtype .j3-q{display:none!important}',
+  'body.mj.mjwrite #j3host{flex:1 1 auto!important;min-height:0;border:0;padding-bottom:0}',
+  'body.mj.mjwrite #mjtype{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}',
+  'body.mj.mjwrite #mjtype .st-ed{flex:1 1 auto;width:100%!important;max-width:none!important;height:auto!important;min-height:0;margin:0}',
+  '@media(max-width:1180px){',
+  ' body.mj.mjwrite .mid #j3host,body.mj.mjwrite #j3host{position:fixed;left:0;right:0;top:var(--mjtop,0px);height:var(--mjvh,100dvh);z-index:80;box-sizing:border-box;border-radius:0;padding:12px 16px 16px;background:#252D31}',
+  ' body.mj.mjwrite #strun{display:none}',
+  '}',
+  'body.mj .r11-set[hidden],body.mj .r11-tgs[hidden]{display:none!important}',
+  /* PHONE AND TABLET: CQ, today, release, then the filters and the bank */
+  '@media(max-width:1180px){',
+  ' body.mj #imps{display:flex!important;flex-direction:column;height:auto;padding-bottom:88px}',
+  ' body.mj #imprl,body.mj #impsl,body.mj #impsr{display:contents!important}',
+  ' body.mj .mj-sep{display:none}',
+  ' body.mj #mjcq{order:1;width:100%;max-width:520px;align-self:center}',
+  ' body.mj #j3host{order:2}',
+  ' body.mj #impsr>*{order:3}',
+  ' body.mj #mjview{display:flex;order:4}',
+  ' body.mj:not(.mjview) #impsw,body.mj:not(.mjview) #imprail{display:none!important}',
+  ' body.mj #impsw{order:5}',
+  ' body.mj #imprail{order:6;width:100%}',
+  ' body.mj #imp{order:7}',
+  ' body.mj #impvault{order:8}',
+  ' body.mj #impbar{display:none}',
+  ' body.mj #j3host,body.mj #imp,body.mj #impvault{box-sizing:border-box;width:100%;background:#252D31;border-radius:20px;padding:12px 16px}',
+  ' body.mj #strun{position:fixed;left:16px;right:16px;bottom:max(12px,env(safe-area-inset-bottom));width:auto;z-index:30;margin:0;min-height:52px}',
+  ' body.mj #strel.st-rl{-webkit-backdrop-filter:none;backdrop-filter:none;transform:none;overflow:visible}',
+  '}'].join('\n');
+ document.head.appendChild(s);}

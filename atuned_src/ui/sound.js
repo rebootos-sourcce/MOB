@@ -463,6 +463,15 @@ var SFX=[
  {k:'kept', at:'a Story entry kept', max:200, ceil:0.12, gap:300, earn:true, buzz:[8],
   parts:[{w:'noise',bp:3000,q:1.4,at:0,a:1,r:16,pk:0.06},
    {w:'sine',f:494,p2:2.76,g2:0.12,at:2,a:3,r:140,pk:0.09,lp:2400}]},
+ /* BANK. Two coins, 25 December, his words: "Add a little cha-ching sound to
+    that too." Only Add to bank, and only once the browser kept the story: two
+    short high strikes a fourth apart, a tenth of a second between them, under
+    the same switches, quiet and vibration rules as every fitting. */
+ {k:'bank', at:'Add to bank kept the story', max:320, ceil:0.12, gap:600, buzz:[8,60,8],
+  parts:[{w:'noise',bp:3400,q:2,at:0,a:1,r:14,pk:0.03},
+   {w:'sine',f:1319,p2:2,g2:0.08,at:2,a:2,r:80,pk:0.06,lp:4000},
+   {w:'noise',bp:3600,q:2,at:90,a:1,r:14,pk:0.03},
+   {w:'sine',f:1760,p2:2,g2:0.08,at:92,a:2,r:200,pk:0.07,lp:4000}]},
  /* REFUSE. A valve shut against pressure. Two dull knocks on G4, level, with
     a hollow octave and the darkest filter in the family, 900 hertz. Still is
     a stop, as it is in the release's HALT. No tick: a refusal has no metal in

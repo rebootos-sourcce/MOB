@@ -85,8 +85,11 @@ function impRailHtml(IX,live){
    +'<span class="ir-nm">'+v[1]+'</span><span class="ir-n">'+num(N[k])+'</span></button>');});
  /* Fetter to Supercomplex are the chain: one line joins their discs (rule 188) */
  var h='<div class="ir-lbl">View by</div><div class="ir-views">'+rows.slice(0,2).join('')
-  +'<div class="ir-chain">'+rows.slice(2,7).join('')+'</div>'+rows.slice(7).join('')
-  +'</div><div class="ir-lbl ir-lbl2">Hubs</div><div class="ir-hubs">';
+  +'<div class="ir-chain">'+rows.slice(2,/^(sab|cx|hy|sup)$/.test(IMP_GROUP)?7:4).join('')+'</div>'+rows.slice(7).join('')
+  +'</div>';
+ /* the hub grid is part of the Hub view, and stays while a hub is filtering so it can be taken off */
+ if(IMP_GROUP!=='band'&&!IMP_HUB)return h;
+ h+='<div class="ir-lbl ir-lbl2">Hubs</div><div class="ir-hubs">';
  BANDS.forEach(function(b){
   var n=N.hubs[b]||0, on=IMP_HUB===b;
   h+='<button type="button" class="ir-row ir-hub'+(on?' on':'')+(n?'':' mute')+'" data-hub="'+b+'" aria-pressed="'+on+'" title="'
@@ -407,7 +410,8 @@ function impSeedPicks(){
  STV.impSeedFor=CURP;
  if(Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))return;
  if(typeof relQueueOf!=='function')return;
- relQueueOf(3).forEach(function(n){IMP_PICK[n.i]=true;});}
+ relQueueOf(3).forEach(function(n){IMP_PICK[n.i]=true;});
+ STV.seedKey=mjPickKey();}
 /* THE RELEASE CARD IS AS TALL AS WHAT IT HOLDS ON A PHONE, 25 December. It was
    held at 400, and with the ritual schedule above it the patterns had no height
    at all and Release was cut to a sliver at the foot. The page scrolls. */
@@ -458,7 +462,7 @@ function impRender(){
     the Journal's stPaintAll calls this on every keystroke, so without this
     it drew the whole record behind a page nobody could see. Emptied rather
     than left, the rule Summary keeps. */
- if(typeof TAB!=='undefined'&&S.tab!==TAB.IMPRINTS){ if(host.innerHTML)host.innerHTML=''; return; }
+ if(!mjOn()){ if(host.innerHTML)host.innerHTML=''; return; }
  var live=impLive(), ghosts=impGhosts(), IX=impIndex();
  /* the connections are read off this render's own reading, so the lights and
     the pills come from one committed state and a release that moves a
