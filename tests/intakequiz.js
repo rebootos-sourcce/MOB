@@ -18,14 +18,20 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   await p.goto(APP+(hash?'#r='+hash:''),{waitUntil:'load'});
   await p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),null,{timeout:60000}); await p.waitForTimeout(1500);
   const o=await p.evaluate(()=>{renderIntake(); var t=document.querySelector('.iqa-hs').textContent;
-   return {t:t,cq:document.querySelector('.iqa-hn b').textContent,want:fmtPct('cq',compute().CQ),laws:SI.filter(function(l){return CURP.laws[l.nm]!=null;}).length,
+   return {t:t,cq:document.querySelector('.iqa-hn b').textContent,want:fmtPct('cq',compute().CQ).replace('%',''),tier:compute().tier,seen:document.querySelector('.iqa-hero').innerText,hd:document.querySelector('.iqa-hh').textContent,left:SI.length*3-Object.keys(CURP.intake.answers||{}).length,ring:(function(r){return {k:r.dataset.tipK||'',t:r.dataset.tip||'',f:r.tabIndex,a:r.getAttribute('aria-label')||''};})(document.querySelector('.iqa-hr')),laws:SI.filter(function(l){return CURP.laws[l.nm]!=null;}).length,
     lit:document.querySelectorAll('.iqa-hr .iqa-sg').length,answered:Object.keys(CURP.intake.answers||{}).length};});
-  await p.context().close(); return o;};
+  if(hash)o.p=p; else await p.context().close(); return o;};
  for(const [w,h] of [[1600,1000],[390,844]]){
   const o=await hero(w,h,link);
   ok(o.laws===21&&o.answered===0,'the quiz put its laws on the record and answered none of this page, '+o.laws+' at '+w);
   ok(o.t.indexOf('21 laws measured')===0,'the header says so: "'+o.t+'" at '+w);
   ok(o.cq===o.want&&/\d/.test(o.cq),'the ring carries the CQ those laws make, '+o.cq+' at '+w);
+  ok(o.tier&&o.seen.indexOf(o.tier)<0&&o.seen.indexOf('%')<0,'no band name and no percent sign is on the header, "'+o.seen.replace(/\s+/g,' ')+'" at '+w);
+  ok(o.hd===o.left+' questions left','the headline is what is left, "'+o.hd+'" at '+w);
+  ok(o.ring.k===o.tier&&o.ring.t.length>20&&o.ring.f===0&&o.ring.a.indexOf(o.tier)>0,'the name and its meaning are on the ring, by hover, tap and keyboard, '+JSON.stringify(o.ring)+' at '+w);
+  await o.p.focus('.iqa-hr'); await o.p.waitForTimeout(700);
+  ok(await o.p.evaluate(t=>[...document.querySelectorAll('body *')].some(e=>!e.closest('.iqa-hr')&&e.children.length<4&&e.getBoundingClientRect().height>0&&getComputedStyle(e).opacity!=='0'&&(e.innerText||'').trim()===t),o.tier),'and focus shows it at '+w);
+  await o.p.context().close();
   const n=await hero(w,h,'');
   ok(n.t.indexOf('No laws measured yet')===0&&!/\d/.test(n.cq),'a person with nothing measured still reads as nothing measured, "'+n.t+'" at '+w);}
  await b.close(); console.log('\n===== '+P+' passed, '+F+' failed =====\n'); process.exit(F?1:0);
