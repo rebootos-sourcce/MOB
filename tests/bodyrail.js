@@ -144,12 +144,12 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     return {order:g.right<=n.left+1&&n.right<=w.left+1,swRight:Math.abs(t.right-w.right)<=1,h:t.height,ic:cs(k.querySelector('.fb-orb')).opacity,sw:cs(k.querySelector('.bm-sw')).backgroundColor,nm:cs(k.querySelector('.fb-nm')).color,
      knob:R(k.querySelector('.bm-sw')).left};};
    const ys=rows.map(k=>R(k).top),xs=rows.map(k=>Math.round(R(k).left));
-   return {n:rows.length,on:geo(on),off:geo(off),stack:ys.every((y,i)=>i===0||y>ys[i-1]+30)&&xs.every(x=>x===xs[0]),sws:rows.filter(k=>k.querySelector('.bm-sw')).length};});
+   return {n:rows.length,on:geo(on),off:geo(off),stack:ys.every((y,i)=>i===0||y>ys[i-1]+(innerHeight>=1000?30:26) /* CHANGED 25 December, owner ruling: no scroll, shorter rows under 1000 high */)&&xs.every(x=>x===xs[0]),sws:rows.filter(k=>k.querySelector('.bm-sw')).length};});
   ok(v7.n===10&&v7.sws===10&&v7.stack /* CHANGED 24 December, owner ruling: Body clean-up (ten rows) */,'BR7: '+tag+'the ten overlays are one vertical list, a row each, every row with a switch, '+JSON.stringify([v7.n,v7.sws,v7.stack]));
   /* CHANGED 21 December, owner ruling: Body menu bodymenu3 */
   const lr=await pg.evaluate(()=>[...document.querySelectorAll('#bmregs .bm-pl')].map(e=>{const s=getComputedStyle(e);return [e.textContent,s.fontWeight,s.color,s.textAlign==='right'];}));
   ok(lr.length===2&&lr.every((x,i)=>x[1]==='400'&&x[2]==='rgb(108, 130, 144)'&&x[3]===(i%2===1)),'BR11: '+tag+'side labels are regular #6C8290, the second against the right edge, '+JSON.stringify(lr));
-  ok(v7.on.order&&v7.off.order&&v7.on.swRight&&v7.off.swRight&&v7.on.h===(m.inner.w>1180?34:44)&&v7.off.h===v7.on.h,'BR7: '+tag+'a row is 34 high (44 at 1180 and under, the tap floor): mark, then name, then the switch at the right edge, '+JSON.stringify([v7.on,v7.off]));
+  ok(v7.on.order&&v7.off.order&&v7.on.swRight&&v7.off.swRight&&(m.inner.w>1180?(m.inner.h>=1000?v7.on.h===34:v7.on.h>=27&&v7.on.h<=34) /* CHANGED 25 December, owner ruling: no scroll */:v7.on.h===44)&&v7.off.h===v7.on.h,'BR7: '+tag+'a row is 34 high, 27 to 34 under 1000 high (44 at 1180 and under, the tap floor): mark, then name, then the switch at the right edge, '+JSON.stringify([v7.on,v7.off]));
   ok(v7.on.sw==='rgb(22, 24, 29)'&&v7.on.nm==='rgb(22, 24, 29)'&&v7.on.ic==='1','BR7: '+tag+'an overlay that is on has a dark switch track and an ink name, '+JSON.stringify([v7.on.sw,v7.on.nm,v7.on.ic]));
   ok(v7.off.sw==='rgb(227, 231, 234)'&&v7.off.nm==='rgb(154, 163, 170)'&&parseFloat(v7.off.ic)<.6,'BR7: '+tag+'an overlay that is off has a light grey switch track and a greyed mark and name, '+JSON.stringify([v7.off.sw,v7.off.nm,v7.off.ic]));
   /* BR11, the Body menu's approved words and panels (bodymenu3 After) */
@@ -233,7 +233,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     const sel='#bmregs .bm-pt[data-bmpart="'+k+'"][data-bmpv="'+v+'"]'+(s?'[data-bmside="'+s+'"]':':not([data-bmside])');
     const b=document.querySelector(sel); if(!b){out.bad.push(sel);continue;}
     if(b.tagName!=='BUTTON')out.bad.push('not a button '+sel);
-    const r=R(b); if(r.width<44||r.height<(innerWidth>=1181?28:44))out.small.push(k+':'+v+':'+s+' '+Math.round(r.width)+'x'+Math.round(r.height));
+    const r=R(b); if(r.width<44||r.height<(innerWidth>=1181?(innerHeight>1000?28:24):44) /* CHANGED 25 December, owner ruling: no scroll, so 13 rows of parts on a window 1000 high or under stand 24 */)out.small.push(k+':'+v+':'+s+' '+Math.round(r.width)+'x'+Math.round(r.height));
     const n0=out.calls.length; b.click(); await w(60); out.n++;
     const b2=document.querySelector(sel), want=k+':'+v+':'+s;
     if(out.calls.length!==n0+1||out.calls[n0]!==want)out.bad.push('call '+want+' got '+out.calls.slice(n0).join('|'));
@@ -252,7 +252,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   if(!v10.err){
    ok(v10.n===48&&v10.bad.length===0,'BR10: '+tag+'every one of the 48 parts is a button and pressing it calls the real selection (bmPartOpen) once with its own part, face and side, '+v10.n+' pressed, '+JSON.stringify(v10.bad.slice(0,4)));
    ok(v10.sideBad.length===0,'BR10: '+tag+'each press lights its own button and its own side of the figure and no other side, '+JSON.stringify(v10.sideBad.slice(0,4)));
-   ok(v10.small.length===0,'BR10: '+tag+'every part is at least 44 wide, and 44 tall at 1180 and under, 28 tall on a desk where 13 rows share the rail (see the 44 note in the commit), '+JSON.stringify(v10.small.slice(0,4)));
+   ok(v10.small.length===0,'BR10: '+tag+'every part is at least 44 wide, and 44 tall at 1180 and under, 28 tall on a desk over 1000 high and 24 under it, where 13 rows share the rail (see the 44 note in the commit), '+JSON.stringify(v10.small.slice(0,4)));
    ok(/Knee/.test(v10.ins)&&/right/i.test(v10.ins)&&v10.sel==='Knee:r','BR10: '+tag+'the right Knee shows in the Insight panel and lights the right knee alone, '+JSON.stringify([v10.ins,v10.sel]));}
   ok(errs.length===0,'BR: '+tag+'no page errors, '+JSON.stringify(errs));
   await ctx.close();
