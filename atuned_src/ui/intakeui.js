@@ -1026,8 +1026,10 @@ function iqPress(a,v){
 /* THE HEADER. Where I am, how far, and how to look. The ring is the page's
    figure: one segment per law, all twenty one, in the seat colours crown to
    root, lit as each reads. CQ sits in the middle of it once a law is measured.
-   One line under the title: the tier word once a law is read, and until then
-   what is left. Never a count against a total, which the accordion's own note
+   The headline is what is left to do. The tier word was the headline until 25
+   December, and a person fresh from a low quiz was met by "22% CQ, Corrupt" as
+   the biggest words on the page. The band names stand, his ruling; this one is
+   on the ring now, on hover, tap and focus, with its meaning beside it. Never a count against a total, which the accordion's own note
    ruled out: "1 of 3" is a fraction and a fraction is a score. */
 /* WHAT IS MEASURED, WHOEVER ASKED, 24 December. sc is the laws this page's own
    three questions have read. The quiz reads all twenty one with one question
@@ -1036,11 +1038,12 @@ function iqPress(a,v){
    laws measured yet" over the tier word those same laws had just produced. null
    on the record is the one spelling of not measured (engine/schema.js). */
 function iqMeasured(p,sc,nm){return !!(sc[nm]||(p.laws&&p.laws[nm]!=null));}
-function iqHeroRing(p,sc,cq){
+function iqHeroRing(p,sc,cq,tier){
  var o=iqBodyOrder(), vals=o.map(function(li){return iqMeasured(p,sc,SI[li].nm)?1:iqGot(p,li)?.5:0;});
  var seg=iqSegs(vals,function(i){return seatCol(SI[o[i]].b);},48,48,40,6.5,5);
- return '<span class="iqa-hr"><svg viewBox="0 0 96 96" aria-hidden="true">'+seg+'</svg>'
-  +'<span class="iqa-hn"><b>'+(cq==null?'–':fmtPct('cq',cq))+'</b><i class="tipu"'+unpAttr('cq',null,'CQ')+'>CQ</i></span></span>';}
+ var T=tier?TIERDEF.filter(function(t){return t.nm===tier;})[0]:null;
+ return '<span class="iqa-hr"'+(tier?' role="group" tabindex="0" aria-label="CQ '+parseInt(fmtPct('cq',cq),10)+', '+esc(tier)+'" data-tip-k="'+esc(tier)+'" data-tip="'+esc(T?T.def:'The name of this band of CQ.')+'"':'')+'><svg viewBox="0 0 96 96" aria-hidden="true">'+seg+'</svg>'
+  +'<span class="iqa-hn"><b>'+(cq==null?'–':fmtPct('cq',cq).replace('%',''))+'</b><i class="tipu"'+unpAttr('cq',null,'CQ')+'>CQ</i></span></span>';}
 /* A SIMULATION, NOT A BEHAVIOUR, round OK. His words: "What if we do show CQ
    at 100 on starting? It shows the soul raw expression. And then as the input
    stuff, it comes down. I don't want that to actually happen. But I'm curious
@@ -1059,11 +1062,10 @@ function iqHeroHtml(p,sc,r,scored,answered,total){
     after one law is a stranger being told they are incoherent on the strength
     of a twenty first of the data. The ring still fills as each law lands. */
  var simOn=iqSim();
- return '<header class="iqa-hero iqa-card">'+iqHeroRing(p,sc,simOn?iqSimCQ(r,scored):((scored&&r.tier)?r.CQ:null))
+ return '<header class="iqa-hero iqa-card">'+iqHeroRing(p,sc,simOn?iqSimCQ(r,scored):((scored&&r.tier)?r.CQ:null),simOn?'':scored&&r.tier)
   +'<div class="iqa-ht"><span class="iqa-eye">Energetics</span>'
-  +'<span class="iqa-hh">'+(simOn?'Simulation: every unanswered law counts as ten':(r.tier?esc(r.tier):left+' questions left'))+'</span>'
-  +'<span class="iqa-hs">'+(scored?scored+' law'+(scored===1?'':'s')+' measured':'No laws measured yet')
-  +(r.tier&&left>0?', '+left+' question'+(left===1?'':'s')+' left':'')+'</span></div>'
+  +'<span class="iqa-hh">'+(simOn?'Simulation: every unanswered law counts as ten':(left>0?left+' question'+(left===1?'':'s')+' left':'All questions answered'))+'</span>'
+  +'<span class="iqa-hs">'+(scored?scored+' law'+(scored===1?'':'s')+' measured':'No laws measured yet')+'</span></div>'
   +'<div class="iqa-tools">'+iqViewHtml()
   +'<button type="button" class="iqa-mb" id="iqmore" aria-expanded="'+IQ_MORE+'" aria-controls="iqmorep" '
   +'aria-label="Profile" title="Profile">'+iqSvg(IQ_IC.more)+'</button></div></header>';}
@@ -1900,3 +1902,12 @@ function iqDoors(){
  document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest&&e.target.closest('#spgo,.rs-go');
   if(t)IQ_WHO=true;},true);}
+/* A CQ THAT IS NOT READ YET LEADS TO THE QUESTIONS THAT MAKE IT, 25 December.
+   The dash on the Field, the Ritual page and the Compass opened an explanation
+   or nothing. One listener, ahead of the drill's own, for every place a CQ
+   stands with no law measured. A worked example always carries its laws. */
+function iqNoCq(){return !!CURP&&!SI.some(function(l){return CURP.laws&&CURP.laws[l.nm]!=null;})&&!Object.keys((CURP.intake&&CURP.intake.answers)||{}).length;}
+addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('[data-iqgo],.kb[data-q="cq"]'):null;
+ if(!b||!iqNoCq())return;
+ e.preventDefault(); e.stopPropagation(); setTab(TAB.QUESTIONS); render();},true);

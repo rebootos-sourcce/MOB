@@ -106,7 +106,11 @@ function headless() {
     ok(lump.s === (k === 'signal' ? 'ask' : 'end'), k + ': one long gap crosses the steps and stops where a person is asked'); });
 
   g('SWITCH: the samples off');
-  const off = engine(true).E;
+  ok(lines.every(l => !l.placeholder) && run('QUEST_PLACEHOLDER_ON') === false, 'no line is a sample and the switch is off as shipped');
+  E.FT_ORDER.forEach(k => ok(E.ftSteps(k).length === E.FT_TESTS[k].steps.length && E.ftSteps(k).every(s => E.ftLine(s.h) && (!s.cue || E.ftLine(s.cue))), k + ' runs whole with the switch off'));
+  /* the switch itself, on lines marked as samples here and nowhere else */
+  const off = engine(true).E, mark = v => [E, off].forEach(x => Object.values(x.FT_LINES).filter(l => l.from === 'team').forEach(l => { if (v) l.placeholder = true; else delete l.placeholder; }));
+  mark(true); run('QUEST_PLACEHOLDER_ON=true');
   E.FT_ORDER.forEach(k => {
     const S = off.ftSteps(k), txt = S.map(s => [off.ftLine(s.h), off.ftLine(s.cue)]).flat().filter(Boolean);
     const sam = lines.filter(l => l.placeholder).map(l => l.t);
@@ -114,6 +118,7 @@ function headless() {
     ok(S[0].kind === 'open' && S[S.length - 1].kind === 'end' && S.length > 5, k + ' still runs from start to finish, ' + S.length + ' steps');
     ok(E.ftSteps(k).length > S.length, k + ' has samples showing while it is on'); });
   ok(off.ftTick(off.ftStep(off.ftStart('signal')), 1e7).s === 'end', 'with the asked question gone the signal test ends by itself');
+  mark(false); run('QUEST_PLACEHOLDER_ON=false');
 
   g('KEPT: a date and nothing else');
   const T0 = '2026-12-24T09:00:00.000Z', p0 = E.blankProfile('Ana');

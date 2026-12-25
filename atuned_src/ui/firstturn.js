@@ -160,7 +160,7 @@ function fsCard(){
  if(!o)return null;
  var kind=o.kind.toLowerCase();
  return Object.assign(at,{step:k, nm:o.nm, kind:o.kind, term:kind, ic:RV_IC[kind], c:RV_COL[kind], about:o.about, why:fsWhy(ms), to:to, go:o.go,
-  v:k==='release'?qpgMin(CQ_SIZES[0]):''});}
+  v:k==='release'?qpgMin(CQ_SIZES[0])+' min':''});}
 function fsOpen(){
  fsClose(true);
  var won=FS.got.length>0;
