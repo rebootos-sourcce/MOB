@@ -273,6 +273,8 @@ var QST_DO={
 function questSetLv(id,n){
  return questSave(function(p){return questSetLevel(p,id,n,QST_ME);},'Level '+n+'.');}
 function questPaint(){
+ /* the card in the right panel is this same offer, so it is asked again too */
+ if(typeof rvSoon==='function')rvSoon();
  if(S.tab===TAB.INTAKE&&(AV.sub==='quest'||avHome()))renderAvatar('centre');}
 /* the presses, one listener on the page's own host */
 function questBind(host){
