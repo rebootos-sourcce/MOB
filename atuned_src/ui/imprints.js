@@ -427,13 +427,16 @@ function impPhoneCss(){
    and never a word, and read back once per record. An empty list is a choice
    too, so it stops the seed; a list naming nothing this body holds is
    dropped. A worked example keeps nothing. A store that refuses says nothing
-   here, because nothing on the page claimed the picks were saved. */
-var IMP_PICKS_KEY='source.picks.', IMP_PICK_FOR=null;
+   here, because nothing on the page claimed the picks were saved.
+   A LIST A RELEASE EMPTIED IS NOT THAT CHOICE. It was stored as one, so the
+   next open offered nothing and Release was off for good. The list is blanked
+   instead, and the next open offers three more. */
+var IMP_PICKS_KEY='source.picks.', IMP_PICK_FOR=null, IMP_PICK_RAN=false;
 function impPickOn(){return typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&typeof CURP!=='undefined'&&!!CURP&&!!CURP.id&&!showOnly(CURP);}
 function impPickSync(){
  if(!impPickOn())return;
  if(IMP_PICK_FOR!==CURP.id){
-  IMP_PICK_FOR=CURP.id;
+  IMP_PICK_FOR=CURP.id; IMP_PICK_RAN=false;
   /* a pick already made for this record in this visit wins over the stored list */
   if(!Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];})){
    var a=null; try{a=JSON.parse(STORE.get(IMP_PICKS_KEY+CURP.id)||'null');}catch(e){a=null;}
@@ -442,6 +445,7 @@ function impPickSync(){
     if(typeof STV!=='undefined'&&(!a.length||Object.keys(IMP_PICK).length))STV.impSeedFor=CURP;}
    return;}}
  var s=JSON.stringify(Object.keys(IMP_PICK).filter(function(k){return IMP_PICK[k];}).map(Number));
+ if(s!=='[]')IMP_PICK_RAN=false; else if(IMP_PICK_RAN)s='';
  try{var k0=IMP_PICKS_KEY+CURP.id, was=STORE.get(k0);
   /* nothing was ever picked and nothing is: no list, so the seed still runs */
   if(was===s||(!was&&s==='[]'&&(typeof STV==='undefined'||STV.impSeedFor!==CURP)))return;

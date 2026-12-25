@@ -2837,6 +2837,8 @@ function relFlushPicks(queue,share){
   var s=share&&share[n.i];
   if(!s||s.lim.r!==s.lim.of||s.tru.r!==s.tru.of)return;
   if(IMP_PICK[n.i]){delete IMP_PICK[n.i]; gone++;}});
+ /* a list the run emptied is not a person choosing nothing (impPickSync) */
+ if(gone&&!Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))IMP_PICK_RAN=true;
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
