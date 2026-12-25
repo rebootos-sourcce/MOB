@@ -51,10 +51,10 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   guardBrowser(browser);
   const p = await open(browser, 1600, 1000);
 
-  g('1 · the door, the sample quest, and a level picked before anything is kept');
+  g('1 · the door, the quest, and a level picked before anything is kept');
   await goQuest(p);
   const c0 = await card(p, 'main'), s0 = await card(p, 'side');
-  ok(/Sample quest/.test(c0) && /Sample intention/.test(c0) && /Sample level/.test(c0) && /21 days/.test(c0) && /Rebel/.test(c0) && /Negotiator/.test(c0), 'the sample shows its title, intention, days, archetype and pattern, and says sample: ' + c0.slice(0, 120));
+  ok(/Keep your word to yourself/.test(c0) && /says tomorrow/.test(c0) && /One small thing\./.test(c0) && !/sample/i.test(c0) && /21 days/.test(c0) && /Rebel/.test(c0) && /Negotiator/.test(c0), 'the quest shows its title, intention, days, archetype and pattern, and no sample: ' + c0.slice(0, 120));
   ok(/Nothing here yet\. One comes after a release/.test(s0), 'the side card is empty and names what puts one there');
   const lv = await p.evaluate(() => [...document.querySelectorAll('[data-qcard=main] [data-qlv]')].map(b => b.getAttribute('data-tip')));
   ok(lv.length === 3 && lv.every(t => /minutes a day/.test(t)), 'three levels, each with its preview on hover and tap');
@@ -68,7 +68,7 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
 
   g('2 · the yes is kept, and only the yes');
   await press(p, 'main', '[data-qact=take]');
-  ok(J(acts(await disk(p))) === J(['QU001:offered,accepted,started']) && /It is on/.test(await said(p)), 'the store holds the enrolment, and the page says so after: ' + J(acts(await disk(p))));
+  ok(J(acts(await disk(p))) === J(['QU004:offered,accepted,started']) && /It is on/.test(await said(p)), 'the store holds the enrolment, and the page says so after: ' + J(acts(await disk(p))));
   ok(await p.evaluate(() => !(CURP.practice.chal || []).length && !(CURP.practice.enrol || []).length), 'and it is no challenge row');
   ok(/Day 1 of 21/.test(await card(p, 'main')), 'day 1 of 21');
   await press(p, 'main', '[data-qlv="2"]');
@@ -106,12 +106,12 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   await p.evaluate(() => { setTab(TAB.INTAKE); AV.sub = 'becoming'; renderAvatar(); });
   ok(await p.$('.qst-door.qst-wait') !== null && /waiting/.test(await p.getAttribute('.qst-door', 'aria-label')), 'the door wears a ring while it waits');
   await p.click('.qst-door'); await p.waitForSelector('.qst');
-  ok(/Do you wish to take it\?/.test(await card(p, 'side')) && /Sample side quest/.test(await card(p, 'side')), 'it asks: do you wish to take it');
+  ok(/Do you wish to take it\?/.test(await card(p, 'side')) && /Finish three small things/.test(await card(p, 'side')), 'it asks: do you wish to take it');
   await p.evaluate(() => { stSafe_was = stSafe; stSafe = () => true; renderAvatar(); });
   ok(!/Do you wish/.test(await card(p, 'side')), 'and never while the door to help is open');
   await p.evaluate(() => { stSafe = stSafe_was; renderAvatar(); });
   await press(p, 'side', '[data-qact=turn]');
-  const d4 = await disk(p); ok(/^QU002:offered,declined$/.test(acts(d4)[1]) && d4.runs[1].steps[0].by === 'rule' && d4.runs[1].steps[1].by === 'person', 'no is kept as theirs: ' + acts(d4)[1]);
+  const d4 = await disk(p); ok(/^QU005:offered,declined$/.test(acts(d4)[1]) && d4.runs[1].steps[0].by === 'rule' && d4.runs[1].steps[1].by === 'person', 'no is kept as theirs: ' + acts(d4)[1]);
   ok(/Nothing here yet/.test(await card(p, 'side')) && /Day 1 of 21/.test(await card(p, 'main')), 'it costs nothing and the main quest stands');
   await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 }).catch(() => {});
   await goQuest(p);
@@ -119,8 +119,8 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
 
   g('5 · CQ is told the quest and the day, and answers in plain asks');
   const brief = await p.evaluate(() => { const b = srcPersonBrief({ first: 'Sam' }); return typeof b === 'string' ? b : JSON.stringify(b); });
-  ok(/Their quest: Sample quest: stand in your truth, day 1 of 21\./.test(brief) && !/level/i.test(brief), 'the notes hold its name and the day and no level: ' + brief.slice(-160));
-  const a1 = await ask(p, 'what is my quest'); ok(a1.took && /stand in your truth\. Day 1 of 21\. Today/.test(a1.line), 'what is my quest: ' + a1.line);
+  ok(/Their quest: Keep your word to yourself, day 1 of 21\./.test(brief) && !/level/i.test(brief), 'the notes hold its name and the day and no level: ' + brief.slice(-160));
+  const a1 = await ask(p, 'what is my quest'); ok(a1.took && /Keep your word to yourself\. Day 1 of 21\. Today/.test(a1.line), 'what is my quest: ' + a1.line);
   const a2 = await ask(p, 'why this quest'); ok(a2.took && /points to it yet|on your record/.test(a2.line), 'why this quest: ' + a2.line);
   await p.evaluate(() => archSeedApply(CURP, [.1, .2, .9, .1, .7, .1, .1, .1, .1, .1, .1, .1]));
   const a2b = await ask(p, 'why this quest'); ok(/^Rebel\. Your answers put it in your first two\.$/.test(a2b.line), 'and with answers on the record it names them: ' + a2b.line);
@@ -140,16 +140,16 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   ok(/Ten slow breaths/.test(await card(p, 'main')), 'and the added practice is on it');
   ok(await p.evaluate(() => !cqNets().some(x => /level/.test(x.name) || x.intent === 'questlevel')), 'the model can not bring up a level');
 
-  g('6 · a refused save, a worked example, and the switch off');
+  g('6 · a refused save, a worked example, and no sample');
   await p.evaluate(() => { questSave_was = pSave; pSave = () => false; });
   const b6 = await p.evaluate(() => JSON.stringify(CURP.practice)); await press(p, 'main', '[data-qact=pause]');
   ok(/did not save/.test(await said(p)) && await p.evaluate(() => JSON.stringify(CURP.practice)) === b6 && /Day 1 of 21/.test(await card(p, 'main')), 'a save the browser refused is said, and nothing moved: ' + await said(p));
   await p.evaluate(() => { pSave = questSave_was; });
   const out = await p.evaluate(() => { const t = pExport(), was = CURP.id; const q = pImport(t); const same = !!q && JSON.stringify(q.practice.quests) === JSON.stringify(PROFILES.filter(x => x.id === was)[0].practice.quests); return { same, why: importError() }; });
   ok(out.same, 'exported and imported, the quest comes back byte for byte: ' + J(out));
-  await p.evaluate(() => { questSamples_was = QUEST_PLACEHOLDER_ON; QUEST_PLACEHOLDER_ON = false; AV.sub = 'quest'; setTab(TAB.INTAKE); renderAvatar(); });
-  ok(!/sample/i.test(await p.evaluate(() => document.querySelector('.qst').innerText + document.getElementById('qstrail').innerText)) && /Nothing here yet/.test(await card(p, 'main')), 'with the switch off no sample shows');
-  await p.evaluate(() => { QUEST_PLACEHOLDER_ON = questSamples_was; loadP(3); setTab(TAB.INTAKE); AV.sub = 'quest'; renderAvatar(); });
+  await p.evaluate(() => { AV.sub = 'quest'; setTab(TAB.INTAKE); renderAvatar(); });
+  ok(!/sample/i.test(await p.evaluate(() => document.querySelector('.qst').innerText + document.getElementById('qstrail').innerText)) && await p.evaluate(() => QUEST_PLACEHOLDER_ON === false), 'the switch is off as shipped, and no sample shows');
+  await p.evaluate(() => { loadP(3); setTab(TAB.INTAKE); AV.sub = 'quest'; renderAvatar(); });
   ok(/worked example/.test(await card(p, 'main')) && await p.$$eval('.qst button', b => b.length) === 0, 'a worked example has no button to press');
   ok(p.errs.length === 0, 'no error on the page: ' + J(p.errs)); await p.cx.close();
 
@@ -173,13 +173,31 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   ok(x.all.length === 12 && new Set(x.all).size === 12 && x.meter === 0 && !/\d/.test(x.text), 'all twelve stand, with no meter and no figure');
   ok(J(x.two) === J(x.all.slice(0, 2)) && x.two.length === 2, 'the primary two stand first: ' + J(x.two));
   await r.click('[data-qarch="' + x.two[1] + '"]'); const body = await r.evaluate(() => document.querySelector('.qst-ab').innerText);
-  ok(/Your own answers put it second/.test(body) && /Sample purpose/.test(body), 'a press opens the evidence and the sample kit');
+  ok(/Your own answers put it second/.test(body) && /The Creator builds what is missing/.test(body), 'a press opens the evidence and what that archetype does');
   ok(/Your own answers put it first/.test(await r.getAttribute('[data-qarch="' + x.two[0] + '"]', 'data-tip')), 'and the evidence is on hover too');
   await put([.5, .5, .5, .5, .5, .5, .5, .5, .5, .5, .5, .5]); x = await rail(); ok(x.two.length === 0 && /Nothing stands out yet/.test(x.text) && x.all.length === 12, 'a tie names nobody');
   await r.evaluate(() => { delete CURP.archSeed; renderAvatar(); }); x = await rail(); ok(x.two.length === 0 && /Not read yet/.test(x.text), 'no answers, no name, and it says what fills it');
   ok(r.errs.length === 0, 'no error on the page: ' + J(r.errs)); await r.cx.close();
 
-  g('8 · on a phone');
+  g('8 · no sample text can reach a screen');
+  const w = await open(browser, 1600, 1000);
+  /* the meter first: a sample put on the page is seen */
+  const found = () => w.evaluate(() => (document.body.innerText + ' ' + [...document.querySelectorAll('[data-tip],[aria-label],[title],[placeholder]')].map(e => ['data-tip', 'aria-label', 'title', 'placeholder'].map(a => e.getAttribute(a) || '').join(' ')).join(' ')).match(/\bsample (?:side )?(?:quest|intention|level|release|reframe|practice|challenge|purpose|gift|shadow|limiting|embodied)|lorem ipsum|\bTBD\b|\bplaceholder text/gi));
+  await w.evaluate(() => { const d = document.createElement('p'); d.id = 'zz'; d.textContent = 'Sample quest: a check'; document.body.appendChild(d); });
+  ok(!!(await found()), 'the check sees one put there on purpose'); await w.evaluate(() => document.getElementById('zz').remove());
+  const seen = [], at = async t => { const f = await found(); if (f) seen.push(t + ': ' + f.join(', ')); };
+  for (const who of ['', 'Sofia']) for (const [nm, k] of await w.evaluate(() => Object.entries(TAB))) {
+    await w.evaluate(([w, k]) => { loadP(w ? PEOPLE.findIndex(x => x.nm === w) : 0); AV.sub = 'becoming'; setTab(k); render(); }, [who, k]); await w.waitForTimeout(150); await at((who || 'nothing entered') + ' ' + nm); }
+  await w.evaluate(() => loadP(0));
+  await goQuest(w); await at('the quest page');
+  for (const l of [2, 3]) if (await w.$('[data-qcard="main"] [data-qlv="' + l + '"]')) { await press(w, 'main', '[data-qlv="' + l + '"]'); await at('level ' + l); }
+  for (const a of await w.$$eval('[data-qarch]', L => L.map(b => b.dataset.qarch))) { await w.click('[data-qarch="' + a + '"]'); const b = await w.evaluate(() => document.querySelector('.qst-ab').innerText); if (!b.trim() || /Nothing here yet/.test(b)) seen.push(a + ' is empty'); await at(a); }
+  ok(!seen.length, 'every page, the quest at each size and all twelve archetypes hold none: ' + J(seen.slice(0, 6)));
+  const rows = await w.evaluate(() => ({ on: QUEST_PLACEHOLDER_ON, n: QUEST_DEFS.concat(ARCH_KITS).concat(Object.values(FT_LINES)).filter(r => r.placeholder).length, short: FT_ORDER.filter(k => ftSteps(k).length !== FT_TESTS[k].steps.length || ftSteps(k).some(s => s.cue && !ftLine(s.cue))) }));
+  ok(rows.on === false && rows.n === 0 && !rows.short.length, 'no sample row is in the build, and the signal and observer tests run whole without the switch: ' + J(rows));
+  await w.cx.close();
+
+  g('9 · on a phone');
   const m = await open(browser, 390, 844); await goQuest(m);
   const ph = await m.evaluate(() => { const a = document.querySelector('[data-qcard=main]').getBoundingClientRect(), b = document.querySelector('[data-qcard=side]').getBoundingClientRect();
     return { stack: b.top >= a.bottom + 12, wide: document.documentElement.scrollWidth <= 391, small: [...document.querySelectorAll('.qst button,.qst-ar')].filter(e => { const r = e.getBoundingClientRect(); return r.height < 43.5; }).length }; });

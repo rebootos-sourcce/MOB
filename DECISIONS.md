@@ -153,6 +153,17 @@ The team's reading, for his correction:
 
 The package is `docs/design/avatar/gate0/`, and `TEAM-THOUGHTS.md` in it is the one page.
 
+## Three real quests, in place of the samples (25 December, the team's pick, his to correct)
+
+The Quest button opened "Sample quest". The samples are out of the build, `QUEST_PLACEHOLDER_ON` is off, and three quests stand in their place (`engine/data/quests.js`). They rest on his answers below: the person picks the size, one main and one side quest at a time, 21 kept days, the Negotiator as the Rebel's pattern and the Warrior as its discipline.
+
+- **Main, 21 days: Keep your word to yourself.** "You mean to start, and a reasonable voice says tomorrow. Each day, do one thing you said you would, on the day you said it." Three sizes: 5, 10 and 20 minutes a day.
+- **Side, after a release, 3 days: Finish three small things.** "You just finished a release. On three days, finish one thing you left half done."
+- **Side, after the main quest, 1 day: Say one plain no.** "You kept your word to yourself. Now say no once, to something you would have said yes to just to keep the peace." It works on People Pleaser, on the likely reading of his "Both."
+- **Signal and Observer tests:** the six lines nobody had ruled on are the team's now: "Did the two feel different?", "Seeing", "Notice what is there", "Notice the one passing now", "Who noticed that thought?", "Stay with that".
+- **The twelve starter kits** are not written. An archetype opens on what it does and shows no kit.
+- What a side quest gives is still open, and nothing says it gives anything.
+
 ## Avatar and quests: five answers from the owner (24 December)
 
 His words are exact. Each reading is the team's and is his to correct.
