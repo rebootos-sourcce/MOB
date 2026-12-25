@@ -50,7 +50,9 @@ var ACH_LAST_KEY='source.ach.last.';
    Body map's pattern layer already draws (ui/map.js) */
 var ACH_SAB_IC='M12 4 L19 18 H5 Z';
 var ACH_KIND_WORD={station:'A teacher on the climb', saboteur:'A saboteur', fetter:'A fetter',
- mark:'A mark', seal:'A seal'};
+ mark:'A mark', seal:'A seal', found:'A pattern you found', whole:'A pattern you integrated'};
+var ACH_PAT_IC={sab:ACH_SAB_IC, cx:'M9 7a5 5 0 100 10 5 5 0 100-10 M15 7a5 5 0 100 10 5 5 0 100-10',
+ hy:'M12 4a4 4 0 100 8 4 4 0 100-8 M8 11a4 4 0 100 8 4 4 0 100-8 M16 11a4 4 0 100 8 4 4 0 100-8'};
 var ACH_STATE_WORD={available:'Not started', active:'Under way', earned:'Earned'};
 
 /* today's coherence, the climb's own read, so a station is open or held on
@@ -80,6 +82,7 @@ function achIcon(t){
  if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.ic:'';}
  if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]; return m?m.ic:'';}
  if(t.kind==='saboteur')return ACH_SAB_IC;
+ if(t.label==='pattern')return ACH_PAT_IC[t.fam]||'';
  return '';}
 /* a saboteur's name as a person reads it: SABDEF's keys are lower case.
    The card says "The Judge", the Ritual page's word; under an icon, where
@@ -150,7 +153,7 @@ function achIcHtml(t,col,o){
   +'<span class="ach-nm" data-say="name">'+esc(nm)+'</span></button>';}
 /* the order inside a band: the challenges first, by where they open, then
    the seal, then the marks in the ladder's own order */
-var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4};
+var ACH_KIND_ORDER={station:0, fetter:1, seal:2, mark:3, saboteur:4, found:5, whole:5};
 function achRender(){
  var host=document.getElementById('ach'); if(!host)return;
  if(typeof S==='undefined'||S.tab!==TAB.ACHIEVE){host.innerHTML=''; return;}
@@ -159,9 +162,9 @@ function achRender(){
  var rd=document.getElementById('rdrill');
  if(!rd||rd.style.display==='none'||!rd.innerHTML)ACH.sel=null;
  var rows=achRows(), M=achMatches(), pick=ACH.sel?null:achPick(rows,M);
- var by={}, sab=[];
+ var by={}, sab=[], pat={found:[], whole:[]};
  rows.forEach(function(t,i){t._i=i; var b=achBandOf(t);
-  if(b){(by[b]=by[b]||[]).push(t);} else sab.push(t);});
+  if(t.label==='pattern')pat[t.kind].push(t); else if(b){(by[b]=by[b]||[]).push(t);} else sab.push(t);});
  var sort=function(a,b){return ACH_KIND_ORDER[a.kind]-ACH_KIND_ORDER[b.kind]
   ||(a.kind==='station'?POLE_UNLOCK[a.id.slice(6)]-POLE_UNLOCK[b.id.slice(6)]:0)||a._i-b._i;};
  var grp=function(attr,nm,mark,col,list){
@@ -170,6 +173,11 @@ function achRender(){
    +'<span class="ach-hn">'+esc(nm)+'</span></div>'
    +'<div class="ach-grid">'+list.join('')+'</div></section>';};
  var h='<div class="ach">'+achTwoHtml()+achWonHtml();
+ /* what they have found in themselves, and what they have taken back in:
+    drawn only when there is one, above the targets */
+ [['found','Found'],['whole','Integrated']].forEach(function(g){
+  if(pat[g[0]].length)h+=grp('data-grp="'+g[0]+'"',g[1],'<circle cx="12" cy="12" r="8"/>','var(--accent)',pat[g[0]].map(function(t){
+   return achIcHtml(t,'var(--accent)',{});}));});
  BANDS.slice().reverse().forEach(function(b){
   var col=seatCol(b), L=(by[b]||[]).sort(sort);
   h+=grp('data-band="'+esc(b)+'"',b,cnSeatMark(BANDS.indexOf(b)),col,L.map(function(t){
@@ -312,7 +320,7 @@ function achPress(id){
 function achWhyHtml(t){
  var keys=[];
  if(t.label==='challenge')for(var l=1;l<=CHAL_LEVELS;l++)keys.push('lv:'+l+':'+t.id);
- else if(t.kind==='mark')keys.push(t.id);
+ else if(t.kind==='mark'||t.label==='pattern')keys.push(t.id);
  else if(t.kind==='seal'){var r=xwOf(t.id);
   ((r&&r.gate&&r.gate.of)||[]).forEach(function(sid){
    (typeof ACH_PARTS!=='undefined'?ACH_PARTS:[]).forEach(function(pt){keys.push('seal:'+sid.slice(6)+':'+pt);});});}
@@ -329,6 +337,8 @@ function achWhyHtml(t){
 function achWhyName(k){
  var p=k.split(':');
  if(p[0]==='lv')return 'Level '+p[1];
+ if(p[0]==='found')return 'Found';
+ if(p[0]==='whole')return 'Integrated';
  if(p[0]==='seal'){var W={rel:'Release',rit:'Ritual',aff:'Affirm'}; return climbNameOf(p[1])+', '+(W[p[2]]||p[2]);}
  if(p[0]==='mark'){var m=MARKS.filter(function(x){return x.k===p[1];})[0]; return m?m.nm:p[1];}
  return k;}
@@ -348,6 +358,8 @@ function achCardHtml(t){
   b+=sec('Its opposite',c.opp)+sec('Where it sits',c.addr?c.addr+', '+c.loc:'')+sec('When it runs',C.when)+sec('The practice',C.act);}
  else if(t.kind==='mark'){var m=MARKS.filter(function(x){return 'mark:'+x.k===t.id;})[0]||{};
   b+=t.state==='earned'?sec('What it means',m.d):sec('What it takes',m.to);}
+ else if(t.kind==='found')b+=sec('What it means','You found this in your own record. Seeing it is the first half.');
+ else if(t.kind==='whole')b+=sec('What it means','You released through it, and your reading no longer shows it.');
  else if(t.kind==='seal'){var r=xwOf(t.id);
   b+='<p class="cl-p">Closes when every teacher on this turn is sealed: a release made, a ritual done, the laws affirmed.</p>'
    +'<div class="cl-sec">On this turn</div>'+clList(((r&&r.gate&&r.gate.of)||[]).map(function(sid){return climbNameOf(sid.slice(6));}));}

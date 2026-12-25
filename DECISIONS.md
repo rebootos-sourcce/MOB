@@ -134,6 +134,12 @@ by a speech recognizer, so nothing here is his typed ruling. Every line is the t
 - **CQ opens it only when asked**, with "start my morning". It never announces one; the reveal card does (`mornToday`, `ui/morning.js`).
 - **First morning** is earned once, for a run that finished and was saved. Mornings are a total. A missed day takes nothing off, and a morning adds no point and moves no CQ or DQ of its own.
 
+## Two awards for every named pattern (25 December)
+
+His words: "Both. I think it's both because I think the discovery of one is part of the like, holy crap, look what you found. People pleaser. All right, now you get to like earn another badge. For helping like integrate it into your being."
+
+Every named saboteur, complex and hyper complex has Found and Integrated. Found is the reading naming it. Integrated uses no new line: a release after it was found ran through it, and the reading no longer forms it. Both are kept for good. The award sound plays for each. A Quick Release does not yet write which patterns it ran through, so it cannot integrate one. A build from before today refuses a record that holds these and keeps it on disk, unread.
+
 ## The count ladders are on the page (25 December)
 
 His words: "They haven't got all the achievements." His Points and Achievements TDD, section 10, lists rituals at 1, 5, 10, 25, 50 and 100, journal days at 1, 10, 30, 50 and 100, and days practised at 3, 7, 14, 30, 60 and 90. An earlier team pass built only some rungs. All are built now. The names are drafts, his to change. Nothing else in the TDD was added: the rest does not say what earns it. A build from before today refuses a record that holds one of the new keys and keeps it on disk, unread.
