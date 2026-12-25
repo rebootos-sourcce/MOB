@@ -32,19 +32,6 @@ const path=require('path');
 const SEED=require('./seed.js');
 let P=0,F=0;
 const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
-/* the figures as painted: interior samples of each (rows down the trunk and legs), their alpha, the median and the upper
-   tenth of their luminance, and the floor, under which the dimmest centre's colour still reads 3 to 1 */
-const FIGREAD=`(()=>{const lin=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);}, L=(r,g,b)=>.2126*lin(r)+.7152*lin(g)+.0722*lin(b);
- const floor=(Math.min(...PMBANDS.map(b=>{const c=bmSeatC(b.b);return L(c[0],c[1],c[2]);}))+.05)/3-.05;
- const two=bmTwin(), vs=two?[0,1]:[BM.face==='back'?1:0];
- const f=vs.map(v=>{const a=[],al=[],shade=new Set();for(let y=22;y<=88;y+=1.5)for(let x=33;x<=67;x+=.7){
-   if(![[0,0],[.8,0],[-.8,0]].every(o=>bmIn(BMG,v,x+o[0],y+o[1])))continue;
-   const s=bmW2S(x+bmVX(v),y,two?v:0),d=BM.sctx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
-   a.push(L(d[0],d[1],d[2]));al.push(d[3]);shade.add(d[0]+','+d[1]+','+d[2]);}
-  a.sort((p,q)=>p-q);return {n:a.length,opaque:+(al.filter(x=>x>=250).length/al.length).toFixed(3),mid:+a[a.length>>1].toFixed(4),hi:+a[Math.floor(a.length*.9)].toFixed(4),shades:shade.size};});
- return {floor:+floor.toFixed(4),f};})()`;
-const figOk=(b,floor)=>b.n>100&&b.opaque>=.98&&b.shades>12&&b.mid<floor&&b.hi<floor;
-
 (async()=>{
  const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
  const browser=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath()});
@@ -134,12 +121,10 @@ const figOk=(b,floor)=>b.n>100&&b.opaque>=.98&&b.shades>12&&b.mid<floor&&b.hi<fl
    const moved=a.out.filter((d,i)=>{let n=0;for(let k=0;k<d.length;k+=4){const e=b.out[i];if(Math.abs(d[k+3]-e[k+3])>25)n++;}return n>4;}).length;
    const q={figs:a.figs,ghostSpots:a.out.length,drawn:moved,picked:a.picked};
    return {ok:q.figs===2&&q.ghostSpots>10&&q.drawn===0&&q.picked===0,got:q};});
-  /* CHANGED 25 December, owner ruling, of the 3D figure: "Fuck yeah", and of the flat one before it: "The human model is a D".
-     The flat black silhouette is gone, so BT8 holds what it was for: both figures are there, opaque, and dark enough that
-     the dimmest centre's mark still clears 3 to 1 on them */
-  await bt('BT8: '+tag+'both 3D figures stand, opaque, and darker than the node marks\' contrast floor',async()=>{
-   const q=await pg.evaluate(FIGREAD);
-   return {ok:q.f.length===2&&q.f.every(b=>figOk(b,q.floor)),got:q};});
+  await bt('BT8: '+tag+'the silhouettes are black at about 48 percent: darker than round 3\'s tint, lighter than 60 and 85 percent',async()=>{
+   const q=await pg.evaluate(()=>{const V=__views();return V.map(v=>{const s=bmW2S(44.5+bmVX(v),70,V.length===2?v:0),d=BM.sctx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
+     return {rgb:Math.max(d[0],d[1],d[2]),a:d[3]};});});
+   return {ok:q.length===2&&q.every(b=>b.rgb<=20&&b.a>=110&&b.a<=135),got:q};});
   await bt('BT9: '+tag+'every node stands out against the body round it, its point 3 to 1 or better, on both figures',async()=>{
    const png=(await pg.screenshot()).toString('base64');
    const q=await pg.evaluate(async png=>{const im=new Image();await new Promise((y,n)=>{im.onload=y;im.onerror=n;im.src='data:image/png;base64,'+png;});
@@ -203,8 +188,7 @@ const figOk=(b,floor)=>b.n>100&&b.opaque>=.98&&b.shades>12&&b.mid<floor&&b.hi<fl
   ok(c.n===1&&Math.abs(c.dx)<=1&&Math.abs(c.dy)<=1&&c.h>.75,'BG1: '+tag+'one figure, dead centre, '+JSON.stringify(c));}
   const s=await pg.evaluate(()=>{const F=flSeats(), y0=document.querySelector('#bmsv').getBoundingClientRect();
    return [...document.querySelectorAll('#bmseatp [data-bmseatp]')].map(e=>{const k=e.getAttribute('data-bmseatp'),b=e.querySelector('.bm-spb'),
-     r=(b||e).getBoundingClientRect(),st=F.find(x=>x.p.k===k),y=y0.y+bmW2S(50,BMY[k],0)[1]; /* CHANGED 25 December, "Fuck yeah" to the
-     3D figure: the ring is drawn at the centre's height on that figure (BMY), so that is where the seat is held over it */
+     r=(b||e).getBoundingClientRect(),st=F.find(x=>x.p.k===k),y=y0.y+bmW2S(50,PMYP[k],0)[1];
     return {k,w:r.width,h:r.height,holds:y>r.top&&y<r.bottom,want:bmFlowStep(st.pass),
      t:(b&&b.getAttribute('data-tip-t'))||'',tip:(b&&b.getAttribute('data-tip'))||'',name:PMBANDS.find(x=>x.k===k).nm};});});
   ok(s.length===7&&s.every(k=>Math.round(k.w)>=44&&Math.round(k.h)>=44&&k.holds),'BG2: '+tag+'seven 44 px seats, each over its ring, '+JSON.stringify(s.map(k=>[k.k,k.w,k.h,k.holds])));
@@ -242,7 +226,7 @@ const figOk=(b,floor)=>b.n>100&&b.opaque>=.98&&b.shades>12&&b.mid<floor&&b.hi<fl
   await pg.evaluate(()=>{window.__vessel=window.bmDrawVessel;window.bmDrawVessel=function(){};});
   for(const v of [.9,.7,.5,.3,.1]){
    await pg.evaluate(v=>window.__hand(v),v); await pg.waitForTimeout(400);
-   const m=await pg.evaluate(()=>{const px=1/BM.pan[0].cam.z,y=BMY.heart,x=50; /* CHANGED 25 December: the ring's height on the 3D figure */
+   const m=await pg.evaluate(()=>{const px=1/BM.pan[0].cam.z,y=PMYP.heart,x=50;
     const R=BM.phone?7:8.2;
     return {l:__lum(x-3.6,y).l, shut:__lum(x-(1.82+(BM.phone?.85:1)*5.4*px),y).l, near:__lum(x-2.25,y).l,
      mark:__lum(x-R*px,y+1.82+R*.56*px).r};});
@@ -253,11 +237,13 @@ const figOk=(b,floor)=>b.n>100&&b.opaque>=.98&&b.shades>12&&b.mid<floor&&b.hi<fl
   ok(mark[0]<150&&mark.slice(1).every(v=>v>150),'BG5: '+tag+'a mark at the foot of an impaired seat and none on an open one, '+mark.join(','));
   await pg.evaluate(()=>{window.bmDrawVessel=window.__vessel;BM.dirty=true;});}
   await pg.evaluate(()=>{BM.ov.on.addr=1;window.__hand(null);});
-  const man={limb:await pg.evaluate(()=>typeof bmLimb)};
-  /* CHANGED 25 December, owner ruling: "Fuck yeah" to the 3D figure, "The human model is a D" to the flat one. The black
-     percentages are gone; the figures are there, opaque and under the marks' contrast floor */
-  {const q=await pg.evaluate(FIGREAD);
-   ok(q.f.length===(twin?2:1)&&q.f.every(b=>figOk(b,q.floor)),'BG7: '+tag+(twin?'each body is':'the body is')+' the opaque 3D figure, darker than the node marks\' contrast floor, '+JSON.stringify(q));}
+  const man=await pg.evaluate(()=>{const s=bmW2S(44.5,70),d=BM.sctx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
+   return {a:d[3],limb:typeof bmLimb};});
+  if(twin){ /* CHANGED 24 December, owner ruling */ /* "too black... about 20% brighter or more transparent": 48 percent black, where 60 was */
+   const q=await pg.evaluate(()=>[0,1].map(v=>{const s=bmW2S(44.5+bmVX(v),70),d=BM.sctx.getImageData(Math.round(s[0]*BM.dpr),Math.round(s[1]*BM.dpr),1,1).data;
+    return {black:Math.max(d[0],d[1],d[2])<=20,a:d[3]};}));
+   ok(q.every(b=>b.black&&Math.abs(b.a-122)<=4),'BG7: '+tag+'each body is 48 percent black, '+JSON.stringify(q));}
+  else ok(Math.abs(man.a-217)<=4,'BG7: '+tag+'the body is 85 percent black, alpha '+man.a);
   ok(man.limb==='undefined','BG7: '+tag+'the dashed limb rings are gone, '+man.limb);
   const rail=await pg.evaluate(async()=>{const w=()=>new Promise(q=>setTimeout(q,500));
    const vis=e=>!!e&&e.getClientRects().length>0;

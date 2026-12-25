@@ -45,8 +45,7 @@ const WANT={LU:11,LI:20,ST:45,SP:21,HT:9,SI:19,BL:67,KI:27,PC:9,TE:23,GB:44,LR:1
   const q=await pg.evaluate(()=>{const bad=[];let n=0;
    const on=(v,x,y)=>[[0,0],[.25,0],[-.25,0],[0,.25],[0,-.25],[.18,.18],[-.18,-.18],[.18,-.18],[-.18,.18]].some(o=>bmIn(BMG,v,x+o[0],y+o[1]));
    bmMerData().forEach(c=>c.pts.forEach(p=>[0,1].forEach(v=>{if(p.v.indexOf(v?'b':'f')<0)return;
-    (c.mid?[p.x]:[p.x,2*BMLM.mid-p.x]).forEach(x0=>{n++;/* CHANGED 25 December, "Where's the 3D body?": the point as drawn, carried onto that figure */
-     const [x,y]=bmReg(x0,p.y); if(!on(v,x,y))bad.push([p.id,v,+x.toFixed(2),+y.toFixed(2)]);});})));
+    (c.mid?[p.x]:[p.x,2*BMLM.mid-p.x]).forEach(x=>{n++;if(!on(v,x,p.y))bad.push([p.id,v,+x.toFixed(2),+p.y.toFixed(2)]);});})));
    return {n,bad:bad.length,first:bad.slice(0,12)};});
   return {ok:q.n>600&&q.bad===0,got:q};});
 
@@ -63,8 +62,8 @@ const WANT={LU:11,LI:20,ST:45,SP:21,HT:9,SI:19,BL:67,KI:27,PC:9,TE:23,GB:44,LR:1
    g.moveTo=keep.m;g.bezierCurveTo=keep.b;g.stroke=keep.s;window.bmDrawMerChan=was;
    const miss=[];let n=0;
    bmMerData().forEach(c=>c.pts.forEach(p=>[0,1].forEach(v=>{if(p.v.indexOf(v?'b':'f')<0)return;
-    (c.mid?[p.x]:[p.x,2*BMLM.mid-p.x]).forEach(x0=>{n++;const [x,y]=bmReg(x0,p.y); /* CHANGED 25 December, the 3D body */
-     if(!(got[v][c.code]||[]).some(a=>Math.hypot(a[0]-x,a[1]-y)<.01))miss.push(p.id+(v?' back':' front'));});})));
+    (c.mid?[p.x]:[p.x,2*BMLM.mid-p.x]).forEach(x=>{n++;
+     if(!(got[v][c.code]||[]).some(a=>Math.hypot(a[0]-x,a[1]-p.y)<.01))miss.push(p.id+(v?' back':' front'));});})));
    const per=strokes.map(s=>Object.values(s));
    return {n,miss:miss.length,first:miss.slice(0,10),chans:new Set([...Object.keys(strokes[0]),...Object.keys(strokes[1])]).size,
     once:per.every(a=>a.every(x=>x===1)),front:per[0].length,back:per[1].length,tip:BMOVL.mer.tip};});
@@ -73,9 +72,7 @@ const WANT={LU:11,LI:20,ST:45,SP:21,HT:9,SI:19,BL:67,KI:27,PC:9,TE:23,GB:44,LR:1
  /* the relations, worked here from the named landmarks: a body inch across is a quarter of midline to nipple */
  const rel=(name,fn)=>t('MR4: '+name,async()=>pg.evaluate('('+String(fn)+')('+
    '(()=>{const by={};bmMerData().forEach(c=>c.pts.forEach(p=>by[p.id]=p));'+
-   /* CHANGED 25 December, "Where's the 3D body?": the relations are between the tables, written on the ruler outline, so its
-      rows are what they are read against; MR2 and BC14 hold the carried points to the drawn figure */
-   'const runs=y=>bmRow(0,y);'+
+   'const runs=y=>{const R=[];let s=null;for(let x=24;x<=76;x+=.05){const i=bmIn(BMG,0,x,y);if(i&&s===null)s=x;if(!i&&s!==null){R.push([s,x]);s=null;}}return R;};'+
    'return {P:by,L:BMLM,cun:(BMLM.mid-BMLM.nipple[0])/4,runs,near:(a,b,e)=>Math.abs(a-b)<=(e||.03)};})())'));
  await rel('ST25 is level with the navel, 2 cun from it',({P,L,cun,near})=>({ok:near(P.ST25.y,L.navel)&&near(L.mid-P.ST25.x,2*cun)&&near(P.CV8.y,L.navel),got:P.ST25}));
  await rel('CV4 is 3 of the 5 cun from the navel to the pubis',({P,L,near})=>({ok:near(P.CV4.x,L.mid)&&near(P.CV4.y,L.navel+.6*(L.pubis-L.navel))&&near(P.CV2.y,L.pubis),got:P.CV4}));

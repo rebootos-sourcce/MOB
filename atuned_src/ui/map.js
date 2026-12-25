@@ -1525,8 +1525,6 @@ function bmPlaces(){
   else if(row.f)add(row.ids,row.f,'chart');
   else add(row.ids,[[50,PMYP[row.at]]],'seat');});
  BMPROP.forEach(function(r){add(r.ids,r.pts,'proposed');});
- /* carried onto the drawn figure; x0, y0 is where it stands on the ruler, which the part boxes and nerve paths read */
- out.forEach(function(p){var q=bmReg(p.x,p.y);p.x0=p.x;p.y0=p.y;p.x=q[0];p.y=q[1];});
  return out;}
 
 /* ---------- the grid and the camera, in figure units ----------
@@ -1614,7 +1612,7 @@ function bmVivid(c){var hi=Math.max(c[0],c[1],c[2]),lo=Math.min(c[0],c[1],c[2]);
 
 /* ---------- the one state ----------
    Not S: S is the product's, and the prototype's S would have shadowed it. */
-var BM={amode:'A4',face:'front',
+var BM={figkind:'bm-figure-2d',amode:'A4',face:'front',
  hoverReg:null,hoverSab:null,hoverPlace:null,hoverView:0,traceT0:0,
  /* THE CAMERAS ARE THE PANELS', ONE EACH. pan[0] is the Front's panel and
     pan[1] the Back's, and each holds its own camera, its own fly target and
@@ -1650,68 +1648,12 @@ function bmMkPan(i){return {i:i,x0:0,w:0,cx:0,dx0:0,dx1:0,cam:{x:0,y:0,z:1},camT
  skx:NaN,sky:NaN,skz:NaN,skx0:NaN,skw:NaN,vx:NaN,vy:NaN,vz:NaN,vw:NaN,vh:NaN};}
 BM.pa=BM.pan[0];
 var BMV0=[0],BMV1=[1],BMV01=[0,1];
-/* ---------- the drawn figure, and the carry onto it ----------
-   CHANGED 25 December, owner ruling: "Where's the 3D body?" The figure is the baked mesh (ui/figure3d.js). The tables
-   are written on the ruler outline (BODYPATH), so each point is carried across by landmark and never by one scale:
-   its height between the same two landmarks, and across by where it stood in the same part (trunk, leg or arm) on
-   that row. A point that stood inside the ruler stands inside this figure. */
-function bmPoly(d,sx,tx,ty){var out=[];
- (d.match(/M[^M]+/g)||[]).forEach(function(sub){var tok=sub.match(/[A-Za-z]|-?\d+(\.\d+)?/g), v=[], cmd='', P=[], at=null;
-  var pt=function(x,y){return [tx+x*sx,ty+y*sx];};
-  for(var i=0;i<tok.length;){var t=tok[i];
-   if(/[A-Za-z]/.test(t)){cmd=t;i++;continue;}
-   if(cmd==='C'){var a=pt(+tok[i],+tok[i+1]),b=pt(+tok[i+2],+tok[i+3]),c=pt(+tok[i+4],+tok[i+5]);i+=6;
-    for(var k=1;k<=4;k++){var u=k/4,w=1-u;P.push([w*w*w*at[0]+3*w*w*u*a[0]+3*w*u*u*b[0]+u*u*u*c[0],w*w*w*at[1]+3*w*w*u*a[1]+3*w*u*u*b[1]+u*u*u*c[1]]);}
-    at=c;}
-   else{at=pt(+tok[i],+tok[i+1]);i+=2;P.push(at);}}
-  out.push(P);});
- return out;}
-var BMRULER=bmPoly(BODYPATH,PMS,PMTX,PMTY), BMFIG=bmPoly(FIG3D.d,1,0,0), BMROWC=[{},{}];
-function bmRow(w,y){var k=y.toFixed(2), c=BMROWC[w][k]; if(c)return c;
- var xs=[]; (w?BMFIG:BMRULER).forEach(function(P){for(var a=0,b=P.length-1;a<P.length;b=a++){var A=P[a],B=P[b];
-  if((A[1]>y)!==(B[1]>y))xs.push(A[0]+(y-A[1])*(B[0]-A[0])/(B[1]-A[1]));}});
- xs.sort(function(a,b){return a-b;}); var out=[]; for(var i=0;i+1<xs.length;i+=2)out.push([xs[i],xs[i+1]]);
- return (BMROWC[w][k]=out);}
-function bmLerp(T,v){var i=0; while(i<T.length-2&&v>T[i+1][0])i++; var a=T[i],b=T[i+1];
- return a[1]+(v-a[0])*(b[1]-a[1])/(b[0]-a[0]);}
-function bmRegY(y){return bmLerp(FIG3D.y,clamp(y,0,100));}
-function bmIsArm(I){var m=(I[0]+I[1])/2;return m<38||m>62;}
-function bmReg(x,y){
- var I=bmRow(0,y), side=x<50?0:1, arm=false;
- if(y>FIG3D.arm[0][0]&&y<60.6&&I.length>2){var near=null,nd=1e9;
-  I.forEach(function(q){var d=x<q[0]?q[0]-x:x>q[1]?x-q[1]:0;if(d<nd){nd=d;near=q;}}); arm=bmIsArm(near);}
- var ny=arm?bmLerp(FIG3D.arm,y):bmRegY(y), J=bmRow(1,ny);
- var mine=function(L){var k=L.filter(function(q){return bmIsArm(q)===arm&&(!arm||((q[0]+q[1])/2<50)===!side);});return k.length?k:L;};
- var hull=function(L){return [L[0][0],L[L.length-1][1]];};
- if(!I.length||!J.length)return [x,ny];
- var a=mine(I), b=mine(J), legs=!arm&&a.length>1, A=hull(a), B=hull(b);
- if(legs){A=a[side?a.length-1:0]; B=b.length>1?b[side?b.length-1:0]:side?[50.1,B[1]]:[B[0],49.9];}
- var u=clamp((x-A[0])/((A[1]-A[0])||1),.01,.99), nx=B[0]+u*(B[1]-B[0]);
- if(Math.abs(x-50)<.06)nx=50;
- /* between two fingers or two toes there is no figure: to the nearest of it on that row */
- if(!J.some(function(q){return nx>=q[0]&&nx<=q[1];})){var best=null,bd=1e9;
-  J.forEach(function(q){var e=Math.min(.1,(q[1]-q[0])/2), c=clamp(nx,q[0]+e,q[1]-e), d=Math.abs(c-nx);if(d<bd){bd=d;best=c;}});nx=best;}
- return [nx,ny];}
-/* the seven centres' heights on the drawn figure */
-var BMY={};PMBANDS.forEach(function(b){BMY[b.k]=bmRegY(b.yp);});
-/* a path of the ruler's (M, C, L, Z, absolute), carried across point by point */
-function bmRegD(d){return (d.match(/M[^M]+/g)||[]).map(function(sub){
-  var P=bmPoly(sub,1,0,0)[0]||[], shut=/Z/i.test(sub), out=[], i,k;
-  if(shut&&P.length)P=P.concat([P[0]]);
-  for(i=0;i<P.length;i++){var a=P[i?i-1:0], b=P[i], n=i?Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*3)):1;
-   for(k=1;k<=n;k++){var q=bmReg(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n);out.push(q[0].toFixed(2)+','+q[1].toFixed(2));}}
-  return 'M'+out.join(' L')+(shut?'Z':'');}).join(' ');}
-/* the two pictures, loaded once; a frame is drawn again when each lands */
-var BMPIC=null;
-function bmPics(){
- if(BMPIC)return BMPIC;
- return (BMPIC=FIG3D.img.map(function(src){var im=new Image();im.onload=function(){BM.stillKey='';BM.dirty=true;};im.src=src;return im;}));}
 function bmInit(host){
  if(BMG)return BMG;
  var G={};
- var raw=new Path2D(FIG3D.d);
- G.body=[0,1].map(function(v){var p=new Path2D();p.addPath(raw,new DOMMatrix().translate(bmVX(v),0));return p;});
- bmPics();
+ var raw=new Path2D(BODYPATH);
+ G.body=[0,1].map(function(v){var p=new Path2D();
+  p.addPath(raw,new DOMMatrix().translate(PMTX+bmVX(v),PMTY).scale(PMS));return p;});
  G.probe=document.createElement('canvas').getContext('2d');
  G.bbox=bmBodyBox(G);
  /* the approved figure's classes, and the seat each dashed ring and flow
@@ -1719,18 +1661,17 @@ function bmInit(host){
  var ofCol={};Object.keys(PAL).forEach(function(b){ofCol[PAL[b].toUpperCase()]=b;});
  G.nerv=BMNERVE.map(function(list,v){return list.map(function(e){
   var st=BMSTYLE[e[0]], p=new Path2D(), m=new DOMMatrix().translate(bmVX(v),0), circ=(e.length===5);
-  var d=circ?null:bmRegD(e[2]), cc=circ?bmReg(e[2],e[3]):null;
-  if(circ)p.arc(cc[0]+bmVX(v),cc[1],e[4],0,BMTAU); else p.addPath(new Path2D(d),m);
+  if(circ)p.arc(e[2]+bmVX(v),e[3],e[4],0,BMTAU); else p.addPath(new Path2D(e[2]),m);
   var seat=(st[0]==='seat'||st[0]==='flow')?ofCol[st[1].toUpperCase()]:null;
   return {p:p,k:st[0],c:seat?bmSeatC(seat):(BMC[st[0]]||bmHex(st[1])),seat:seat,w:st[2],o:st[3],
-   f:st[4]||null,da:st[5]?st[5].split(/[ ,]+/).map(Number):null,nm:e[1],d:d,t:circ?'circle':'path'};});});
+   f:st[4]||null,da:st[5]?st[5].split(/[ ,]+/).map(Number):null,nm:e[1],d:circ?null:e[2],t:circ?'circle':'path'};});});
  G.places=bmPlaces();
  G.byId={};G.places.forEach(function(p){p.ids.forEach(function(id){(G.byId[id]=G.byId[id]||[]).push(p);});});
  G.npath=bmNervePaths(G);
  G.child={};CHILD.forEach(function(c){G.child[c.nm]={ic:c.ic,p:new Path2D(c.ic)};});
  G.reg=[];
- ['front','back'].forEach(function(vn,v){BMREG[vn].forEach(function(r){var b0=r[1], b=bmRegBox(b0);
-  G.reg.push({v:v,nm:r[0],side:r[2]||'',b0:b0,box:b,cx:(b[0]+b[2])/2,cy:(b[1]+b[3])/2,
+ ['front','back'].forEach(function(vn,v){BMREG[vn].forEach(function(r){var b=r[1];
+  G.reg.push({v:v,nm:r[0],side:r[2]||'',box:b,cx:(b[0]+b[2])/2,cy:(b[1]+b[3])/2,
    area:(b[2]-b[0])*(b[3]-b[1]),key:vn+':'+r[0]+':'+(r[2]||''),grp:vn+':'+r[0]});});});
  /* smallest first, so where two overlap the smaller takes the press */
  G.reg.sort(function(a,b){return a.area-b.area;});
@@ -1742,13 +1683,6 @@ function bmInit(host){
  G.masks=bmMaskGeo(G);
  bmRoutes(G,host);
  return (BMG=G);}
-/* a part's box on the drawn figure: what the ruler's box holds of the ruler's body, carried across */
-function bmRegBox(b){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
- var add=function(x,y){var q=bmReg(x,y);x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);};
- for(var y=b[1]+.25;y<b[3];y+=.5){var I=bmRow(0,y);
-  for(var x=b[0]+.25;x<b[2];x+=.5)if(I.some(function(q){return x>q[0]&&x<q[1];}))add(x,y);}
- if(x0>x1){add(b[0],b[1]);add(b[2],b[3]);}
- return [x0-.2,y0-.2,x1+.2,y1+.2];}
 /* THE FIGURE'S OWN EXTENT, measured and not typed: the front body drawn once
    at eight pixels a unit and read back for its first and last lit rows and
    columns. The fit centres on it, so "centred" means the drawn body and not
@@ -1765,9 +1699,8 @@ function bmIn(G,v,x,y){return G.probe.isPointInPath(G.body[v],x+bmVX(v),y);}
 function bmLvY(lv){var m={};BMSPINE.forEach(function(s){m[s.lv]=s.y;});
  var ord=['C1','C7','T4','T12','L1','L4','S1','Co'], at={C1:1,C7:7,T4:11,T12:19,L1:20,L4:23,S1:25,Co:30};
  var k=lv.charAt(0),n=parseInt(lv.slice(1),10), x=k==='C'?n:k==='T'?7+n:k==='L'?19+n:k==='S'?24+n:30, i=0;
- /* m is on the ruler; the answer is on the drawn figure */
  while(i<ord.length-2&&x>at[ord[i+1]])i++;var a=ord[i],b=ord[i+1];
- return bmRegY(m[a]+(x-at[a])*(m[b]-m[a])/(at[b]-at[a]));}
+ return m[a]+(x-at[a])*(m[b]-m[a])/(at[b]-at[a]);}
 /* EACH REGION'S LINE TO THE SPINE, along the nearest nerve of the right name.
    Measuring a path needs one in a document, so the nerves are sampled once
    through a throwaway svg inside the host and it is removed straight after. */
@@ -1801,6 +1734,7 @@ function bmRoutes(G,host){
   r.nerve=best&&best.d<9?best.s.nm:null; r.level=rt[1];});}
 function bmWithLen(P){var L=0,o=[];
  for(var i=0;i<P.length;i++){if(i)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);o.push([P[i][0],P[i][1],L]);}return o;}
+/* THE 2D FIGURE IS BACK, 25 December, owner: the 3D figure was worse than the 2D. */
 function bmRegName(r){return bmNm(r.nm)+(r.side?(r.side==='l'?', left':', right'):'');}
 
 function bmRamp(t){t=clamp(t,0,1);
@@ -1980,7 +1914,7 @@ function bmMaskGeo(G){
  var at={}, rows=[], out=[];
  /* the five read masks, round NE. Professional hidden, not calculated. */
  MASKS_READ.forEach(function(m){
-  var ys=m.b.map(function(b){return BMY[B2K[b]];}).filter(function(y){return y!=null;});
+  var ys=m.b.map(function(b){return PMYP[B2K[b]];}).filter(function(y){return y!=null;});
   if(!ys.length)return;
   var y=ys.reduce(function(a,b){return a+b;},0)/ys.length, k=y.toFixed(1);
   if(!at[k]){at[k]=[];rows.push({y:y,list:at[k]});}
@@ -2146,8 +2080,7 @@ function bmDrawPlates(g,hold){
  g.save();bmTf(g);g.clip(BMG.body[0]);
  BMG.masks.forEach(function(k){var P=BMPLATE[k.nm], m=(BM.r.maskRing||[]).filter(function(x){return x.nm===k.nm;})[0];
   if(!P||!m||BM.r.unread||!(pct('weight',m.w)>0))return;
-  var y0=bmRegY(P[0]), y1=bmRegY(P[1]), hw=bmReg(50+P[2],(P[0]+P[1])/2)[0]-50;
-  var f=clamp(m.w/10,0,1), on=(hold===k.nm||BM.hoverMask===k.nm), x0=50-hw, x1=50+hw, h=y1-y0, W=x1-x0;
+  var f=clamp(m.w/10,0,1), on=(hold===k.nm||BM.hoverMask===k.nm), x0=50-P[2], x1=50+P[2], y0=P[0], y1=P[1], h=y1-y0, W=x1-x0;
   g.beginPath();g.moveTo(x0,y0+h*.16);g.quadraticCurveTo(50,y0-h*.04,x1,y0+h*.16);
   g.bezierCurveTo(x1-W*.02,y0+h*.7,x1-W*.25,y1,50,y1);g.bezierCurveTo(x0+W*.25,y1,x0+W*.02,y0+h*.7,x0,y0+h*.16);g.closePath();
   g.fillStyle=bmRgba(BMC.mask,.05+.5*f*f+.1*f+(on?.08:0));g.fill();
@@ -2250,12 +2183,12 @@ function bmHalfW(v,y){var k=v+'|'+y.toFixed(1), h=BMHW[k];
  return (BMHW[k]=h);}
 /* the seats a pattern is built on. Field-Below folds into Root and Field-Above into Crown */
 function bmSeatsOf(o){var n={},out=[];leaves(o).forEach(function(q){var b=FIELD_SEAT[q.b]||q.b;
-  if(BMY[B2K[b]]==null)return; if(!n[b]){n[b]=0;out.push(b);} n[b]++;});
- out.sort(function(a,b){return BMY[B2K[a]]-BMY[B2K[b]];});
+  if(PMYP[B2K[b]]==null)return; if(!n[b]){n[b]=0;out.push(b);} n[b]++;});
+ out.sort(function(a,b){return PMYP[B2K[a]]-PMYP[B2K[b]];});
  return {list:out,n:n};}
 /* one seat for a pattern: where its charge sits, and where none of its addresses hold any (overshot), where most of
    them are. Never none: a saboteur with no seat would be a saboteur the menu counts and the figure drops */
-function bmSeatOf(o){var p=patSeat(o); if(p&&BMY[B2K[p]]!=null)return p;
+function bmSeatOf(o){var p=patSeat(o); if(p&&PMYP[B2K[p]]!=null)return p;
  var q=bmSeatsOf(o), best=null; q.list.forEach(function(b){if(!best||q.n[b]>q.n[best])best=b;});
  return best||'Heart';}
 /* the figure a pattern is drawn on: the one that holds most of its places. Once, never a second copy */
@@ -2291,7 +2224,7 @@ function bmSabLay(){
   BM.sabs.forEach(function(s){s.views=s.views||[null,null];s.views[v]=null;
    if(!twin||s.face===v)(by[s.seat]=by[s.seat]||[]).push(s);});
   Object.keys(by).forEach(function(b){
-   var list=by[b].slice().sort(function(a,c){return c.T-a.T;}), y=BMY[B2K[b]];
+   var list=by[b].slice().sort(function(a,c){return c.T-a.T;}), y=PMYP[B2K[b]];
    var th=function(s){return 1.3+Math.max(0,s.T-3.5)*.72;};
    var tall=(16+Math.min(list.length-1,6)*1.5)*BMPX, yc=y, g=0;
    while(bmHalfW(v,yc-tall/2)<2&&g++<40)yc+=.25;
@@ -2354,20 +2287,10 @@ function bmCable(s,v,t){bmSabLay();return (s.views&&s.views[v])||null;}
    is the moment a person is asking what that address is joined to. */
 function bmNervePaths(G){
  if(typeof NERVEPATH==='undefined')return [];
- var at=function(id){return (G.byId[id]||[]).map(function(p){return [p.x0,p.y0];});}, out=[];
- /* the course is built on the ruler and carried across sample by sample, so no stretch of it leaves the figure */
- var carry=function(sd){var P=sd.pts, bez=nervePathBez(P), seg=[], fit=[], a=P[0], from=bmReg(P[0].x,P[0].y);
-  bez.forEach(function(b){var line=[];for(var k=1;k<=10;k++){var u=k/10,w=1-u;
-     line.push(bmReg(w*w*w*a.x+3*w*w*u*b[0]+3*w*u*u*b[2]+u*u*u*b[4],w*w*w*a.y+3*w*w*u*b[1]+3*w*u*u*b[3]+u*u*u*b[5]));}
-   seg.push(line);a={x:b[4],y:b[5]};
-   /* and one curve a stretch through its ends and its middle, for whatever reads a stretch as a curve */
-   var m=line[4], z=line[9], cx=(8*m[0]-from[0]-z[0])/6, cy=(8*m[1]-from[1]-z[1])/6;
-   fit.push([cx,cy,cx,cy,z[0],z[1]]);from=z;});
-  return {pts:P.map(function(p){var q=bmReg(p.x,p.y);return Object.assign({},p,{x:q[0],y:q[1]});}),bez:fit,line:seg};};
+ var at=function(id){return (G.byId[id]||[]).map(function(p){return [p.x,p.y];});}, out=[];
  NERVEPATH.forEach(function(np){nervePathSides(np,at).forEach(function(sd){
   var ids={};sd.pts.forEach(function(p){ids[p.id]=1;});
-  var c=carry(sd);
-  out.push({np:np,ids:ids,pts:c.pts,bez:c.bez,line:c.line,
+  out.push({np:np,ids:ids,pts:sd.pts,bez:nervePathBez(sd.pts),
    /* a point's surface is its address's, the way bmChain reads a cable's */
    view:sd.pts.map(function(p){return {view:bmView(p.id)};}),
    c:BMC[np.k]||BMC.som});});});
@@ -2398,10 +2321,10 @@ function bmDrawNervePaths(g,vs){
       and on the first screenshot the sympathetic trunk lit along the spine
       could not be found at all. The casing is the cable's (bmDrawSabs). */
    var col=lit?bmMix(q.c,[255,255,255],.45):q.c;
-   q.line.forEach(function(b,i){var p=q.pts[i];
+   q.bez.forEach(function(b,i){var p=q.pts[i];
     /* a span that reaches the far surface is dashed and faint, as a cable's is */
     var ghost=!bmSolidOn(q.view[i],v)||!bmSolidOn(q.view[i+1],v);
-    var trace=function(){g.beginPath();g.moveTo(X(p.x),p.y);b.forEach(function(s){g.lineTo(X(s[0]),s[1]);});};
+    var trace=function(){g.beginPath();g.moveTo(X(p.x),p.y);g.bezierCurveTo(X(b[0]),b[1],X(b[2]),b[3],X(b[4]),b[5]);};
     if(ghost)g.setLineDash([2.5*px,3*px]);
     else if(lit){trace();g.strokeStyle=bmRgba(BMC.casing,.6);g.lineWidth=w+2.2*px;g.stroke();}
     trace();g.strokeStyle=bmRgba(col,a*(ghost?.45:1));g.lineWidth=w*(ghost?.8:1);g.stroke();g.setLineDash([]);});});});}
@@ -2453,7 +2376,7 @@ function bmHubLay(){
    BM.hubs.forEach(function(h){if(h.k===k){h.at[v]=null;h.geo[v]=null;}});
    list.forEach(function(h,n){
     var side=n%2?1:-1, lane=T.base+Math.floor(n/2)*T.gap;
-    var ys=(h.seats.length?h.seats:['Heart']).map(function(b){return BMY[B2K[b]];});
+    var ys=(h.seats.length?h.seats:['Heart']).map(function(b){return PMYP[B2K[b]];});
     var y0=ys[0], y1=ys[ys.length-1];
     if(y1-y0<4){y0-=1.6;y1+=1.6;}
     var g=0; while(bmHalfW(v,y0)<1.2&&g++<40)y0+=.2;
@@ -2485,11 +2408,11 @@ function bmDrawHubs(g,vs){
     var P=G.p, y0=P[0][1], y1=P[P.length-1][1], lw=(T.lw+clamp(h.o.w,0,10)*T.per)*u*(lit?1.5:1);
     var seats=h.seats.length?h.seats:['Heart'];
     var gr=g.createLinearGradient(0,y0,0,y1+.01);
-    seats.forEach(function(b){gr.addColorStop(clamp((BMY[B2K[b]]-y0)/((y1-y0)||1),0,1),bmRgba(bmSeatC(b),a));});
+    seats.forEach(function(b){gr.addColorStop(clamp((PMYP[B2K[b]]-y0)/((y1-y0)||1),0,1),bmRgba(bmSeatC(b),a));});
     var path=function(){g.beginPath();P.forEach(function(p,i){g[i?'lineTo':'moveTo'](p[0]+ox,p[1]);});};
     path();g.strokeStyle=casing;g.lineWidth=lw+2.2*u;g.stroke();
     /* a centre it binds between its two ends is tied in by a stub to the spine */
-    seats.forEach(function(b){var y=BMY[B2K[b]], q=P[Math.round(clamp((y-y0)/((y1-y0)||1),0,1)*(P.length-1))];
+    seats.forEach(function(b){var y=PMYP[B2K[b]], q=P[Math.round(clamp((y-y0)/((y1-y0)||1),0,1)*(P.length-1))];
      if(y>y0+.5&&y<y1-.5){g.beginPath();g.moveTo(q[0]+ox,y);g.lineTo(50+ox,y);g.strokeStyle=bmRgba(bmSeatC(b),.9*a);g.lineWidth=Math.max(u,lw*.6);g.stroke();}
      g.beginPath();g.arc(50+ox,y,2.6*u,0,BMTAU);g.fillStyle=bmRgba(bmSeatC(b),a);g.fill();});
     path();g.strokeStyle=gr;g.lineWidth=lw;g.stroke();
@@ -2529,7 +2452,7 @@ function bmFlowStep(pass){for(var i=0;i<BMFLOW.length;i++)if(pass>=BMFLOW[i][0])
 /* the seats the channel is drawn through, top to bottom, read once a frame
    by bmDraw and handed to each panel's channel and to the words between */
 function bmFlowCol(){
- var col=flSeats().map(function(s){return {k:s.p.k,b:K2B[s.p.k],y:BMY[s.p.k],pass:s.pass};})
+ var col=flSeats().map(function(s){return {k:s.p.k,b:K2B[s.p.k],y:PMYP[s.p.k],pass:s.pass};})
   .filter(function(m){return m.y!=null;}).sort(function(a,b){return a.y-b.y;});
  return col.length<2?null:col;}
 /* ---------- the camera ---------- */
@@ -2739,10 +2662,7 @@ function bmStill(dl){
    /* the Body's own man is 85 percent black (owner approval 22 December); the other doors keep the comp's twelve */
    /* CHANGED 24 December, owner ruling: "make it darker again... I don't want it pitch black", and then of 60 percent, "too
       black... about 20% brighter". Side by side it is 48 percent black over the well */
-   /* CHANGED 25 December: on the Body page the figure is the baked 3D picture; until it lands, the old flat fill */
-   var pic=BM.bar&&bmPics()[v];
-   if(pic&&pic.complete&&pic.naturalWidth){var B=FIG3D.box;g.save();g.clip(G.body[v]);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(pic,B[0]+o,B[1],B[2],B[3]);g.restore();}
-   else{g.fillStyle=bmTwin()?'rgba(0,0,0,.48)':BM.bar?BMMANB:BMMAN;g.fill(G.body[v]);}
+   g.fillStyle=bmTwin()?'rgba(0,0,0,.48)':BM.bar?BMMANB:BMMAN;g.fill(G.body[v]);
    bmNerves(g,v,dl.nerve,dl.nsat,false);
    G.nerv[v].forEach(function(nn){if(nn.k!=='seat'&&nn.k!=='flow')return;
     var on=(nn.k==='seat'&&!bmTwin()&&typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK&&b.b===nn.seat;}));
@@ -2852,7 +2772,6 @@ function bmDraw(dt){
   /* while a layer that covers the figure is on, the places stand back so the layer can be read. A held pattern's own
      places stay at full */
   var al=(bmCover()&&!BM.conn.on)?Object.assign({},dl,{addr:dl.addr*.26}):dl;
-  bmDrawNodeShade(g,vs,al);
   bmDrawAddr(g,vs,BM.bar&&BM.ov.on.flow?Object.assign({},al,{sab:0}):al,dt);
   /* and the seven seats over all of it, so no line crosses a mark (one figure; side by side they are in the bar) */
   bmDrawSeats(g);
@@ -2915,7 +2834,7 @@ function bmMarkR(p){return 3.2+0.55*Math.min(p.ids.length,6);}
    sitting almost exactly on top of each other on the same figure part, by the least that shows both, never more than
    BMNUDGE screen pixels. A place above the collar takes a smaller ring, because thirty six of them share the head.
    Worked out once for the fitted body, in figure units. A phone keeps the true points and one size of ring. */
-var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=17, BMNUDGE=8;
+var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8;
 function bmNodeR(p){return !BMLAY.on?bmMarkR(p)+1.2:p.sm?BMLAY.head:bmMarkR(p)+1.2;}
 /* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
 function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
@@ -2948,7 +2867,7 @@ function bmNodeLayout(){
 var BMLIMBR=3.3;
 function bmLimbR(){return BMLIMBR*clamp(BM.pan[0].z0/8.9,.8,1.15);}
 function bmLimbAt(q,v){
- var w=bmReg(q.x,q.y), s=bmW2S((v?100-w[0]:w[0])+bmVX(v),w[1]), r=bmLimbR();
+ var s=bmW2S((v?100-q.x:q.x)+bmVX(v),q.y), r=bmLimbR();
  for(var it=0;it<3;it++)BMG.places.forEach(function(p){
   if(!bmSolidOn(p,v))return;
   var at=bmAt(p,v), n=bmW2S(at[0]+bmVX(v),at[1]), dx=s[0]-n[0], dy=s[1]-n[1], d=Math.hypot(dx,dy), min=bmNodeR(p)+r+2;
@@ -2979,18 +2898,6 @@ function bmRingFull(p,v,at,sel,mine){
  if(mine||(BM.hoverPlace===p&&v===BM.hoverView))return true;
  return sel.concat(BM.hoverList||[],[BM.hoverReg]).some(function(r){
   return !!r&&r.v===v&&at[0]>=r.box[0]&&at[0]<=r.box[2]&&at[1]>=r.box[1]&&at[1]<=r.box[3];});}
-/* THE SHADE UNDER EACH MARK, 25 December: the 3D figure is lit and the places stand closer on it, so a soft dark halo
-   sets each mark off what is round it. All of them are laid before any mark, so no halo lies on a neighbour */
-function bmDrawNodeShade(g,vs,dl){
- /* with Channels on, the strands run through these places and are what was asked for: no shade over them */
- if(!BM.bar||!BM.ov.on.addr||BM.ov.on.nadi)return;
- g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
- var A=.8*dl.addr*((BM.conn&&BM.conn.on)?.4:1)*(BM.focA?bmRest():1);
- BMG.places.forEach(function(p){vs.forEach(function(v){
-  if(!bmSolidOn(p,v))return;
-  var at=bmAt(p,v), s=bmW2S(at[0]+bmVX(v),at[1]), r=bmNodeR(p), gr=g.createRadialGradient(s[0],s[1],r,s[0],s[1],r+10);
-  gr.addColorStop(0,bmRgba([4,6,10],A));gr.addColorStop(.75,bmRgba([4,6,10],A));gr.addColorStop(1,bmRgba([4,6,10],0));
-  g.beginPath();g.arc(s[0],s[1],r+10,0,BMTAU);g.fillStyle=gr;g.fill();});});}
 function bmDrawAddr(g,vs,dl,dt){
  var sel=bmSelAll();
  var Pa=BM.pa, zI=Pa.z0*1.7, ic=BM.amode==='A4'?bmSstep(zI*0.8,zI*1.25,Pa.cam.z):0, onLine={};
@@ -3091,7 +2998,7 @@ function bmLabels(g,vs){
   g.textAlign='center';g.font='600 '+(13*tk).toFixed(2)+'px Onest,system-ui,sans-serif';
   g.fillStyle=lit?'#FFFFFF':bmTwin()?'rgba(255,255,255,.45)':'rgba(255,255,255,.62)';
   if('letterSpacing' in g)g.letterSpacing=(.04*13*tk).toFixed(2)+'px';
-  var lx=bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0], ly=Math.round(BM.H*.0497)-(bmTwin()?13:0)+(BM.inT||0); /* 25 December: clear of the 3D figure's head */
+  var lx=bmW2S((BMG.bbox[0]+BMG.bbox[2])/2+bmVX(v),0)[0], ly=Math.round(BM.H*.0497)+(BM.inT||0);
   g.fillText(v?'Back':'Front',lx,ly);
   if(lit){var lw=g.measureText(v?'Back':'Front').width+4;g.fillStyle=bmRgba(BMC.acc,1);g.fillRect(lx-lw/2,ly+11,lw,3);}
   if('letterSpacing' in g)g.letterSpacing='0px';});}
@@ -3110,7 +3017,11 @@ function bmLabels(g,vs){
    rather than through a transform the svg would scale the stroke with. */
 var _bmOutline=null, _bmOutline1=null;
 function bmOutlineAt(ox){
- return FIG3D.d.replace(/(-?\d+(\.\d+)?) (-?\d+(\.\d+)?)/g,function(m,x,x1,y){return (+x+ox).toFixed(2)+' '+y;});}
+ var tok=BODYPATH.match(/[A-Za-z]|-?\d+(\.\d+)?/g), d='', k=0;
+ for(var i=0;i<tok.length;i++){var t=tok[i];
+  if(/[A-Za-z]/.test(t)){d+=t;k=0;continue;}
+  d+=(k%2?(PMTY+(+t)*PMS):(PMTX+ox+(+t)*PMS)).toFixed(2)+(k%2?' ':',');k++;}
+ return d;}
 function bmOutline(){
  if(_bmOutline)return _bmOutline;
  return (_bmOutline=bmOutlineAt(0)+bmOutlineAt(BMOX));}
@@ -3139,7 +3050,7 @@ function bmOverlay(){
 function bmSeats(seats){
  var g=BM.sv&&BM.sv.querySelector('[data-bmseats]'); if(!g)return;
  g.innerHTML=PMBANDS.map(function(b){var st=seats.filter(function(s){return s.p.k===b.k;})[0];
-  return '<circle class="pm-seat" data-seat="'+b.k+'" cx="50" cy="'+BMY[b.k]+'" r="2.4" fill="transparent"><title>'
+  return '<circle class="pm-seat" data-seat="'+b.k+'" cx="50" cy="'+b.yp+'" r="2.4" fill="transparent"><title>'
    +b.nm+', '+bmFlowStep(st.pass)+'. '+(st.hot?bmSeatSay(st):'Nothing carrying')+'</title></circle>';}).join('');}
 
 /* ---------- what is under a point ---------- */
@@ -3221,7 +3132,7 @@ function bmNpathP2(q,v){
  q.p2=q.p2||[];
  if(!q.p2[v]){var X=function(x){return (v?100-x:x)+bmVX(v);}, P=new Path2D();
   P.moveTo(X(q.pts[0].x),q.pts[0].y);
-  q.line.forEach(function(b){b.forEach(function(s){P.lineTo(X(s[0]),s[1]);});});
+  q.bez.forEach(function(b){P.bezierCurveTo(X(b[0]),b[1],X(b[2]),b[3],X(b[4]),b[5]);});
   q.p2[v]=P;}
  return q.p2[v];}
 /* what a path says on hover: its nerve, the addresses it joins, which of them
@@ -3521,9 +3432,9 @@ function bmAnd(names){return names.length<2?(names[0]||'')
    agree only until one of them moves. Every region in list is on one side. */
 function bmRegIds(list){
  var G=BMG,v=list[0].v;
- var inAny=function(x,y){return list.some(function(q){var b=q.b0;return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];});};
- /* a part holds what its box holds on the ruler, where the boxes and the places are both written */
- var here=G.places.filter(function(p){return bmSolidOn(p,v)&&inAny(v?100-p.x0:p.x0,p.y0)&&bmIn(G,v,bmPlaceX(p,v),p.y);});
+ var inAny=function(x,y){return list.some(function(q){var b=q.box;return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];});};
+ var here=G.places.filter(function(p){var x=bmPlaceX(p,v);
+  return bmSolidOn(p,v)&&inAny(x,p.y)&&bmIn(G,v,x,p.y);});
  var ids=[];here.forEach(function(p){p.ids.forEach(function(i){if(ids.indexOf(i)<0)ids.push(i);});});
  ids.sort(function(a,c){return (BY[c].sq||0)-(BY[a].sq||0);});
  return ids;}
@@ -3730,7 +3641,7 @@ function bmPartBoxes(pt,vn){
  var nm=vn==='back'?pt.b:pt.f, L=BMREG[vn].filter(function(r){return r[0]===nm;});
  var u=bmUnion(L.map(function(r){return r[1];}));
  if(L.length>1&&u[2]-u[0]>32)L=L.filter(function(r){return r[2]===(vn==='front'?'r':'l');});
- return L.map(function(r){return bmRegBox(r[1]);});}
+ return L.map(function(r){return r[1];});}
 /* the icon is written once per part, per side and per state, then kept */
 var _bmPI={};
 function bmPartIcon(pt,vn,on){
@@ -4215,7 +4126,7 @@ function bmBuild(host){
      with nothing drawn in it. That door never turns to the back (bmUse sets
      the face, and only its regions answer a press). The Intake keeps both on
      a phone too, because there the one figure turns. */
-  +'<svg class="bm-ps" data-bmp="0" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmVecD(bmOne())+'" fill="none" stroke="'+(BM.bar?BMRIM:BMEDGE)+'" stroke-opacity="'+(BM.bar?'.16':BMEDGEA)+'" '
+  +'<svg class="bm-ps" data-bmp="0" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmVecD(bmOne())+'" fill="none" stroke="'+(BM.bar?BMRIM:BMEDGE)+'" stroke-opacity="'+BMEDGEA+'" '
   +'stroke-width="'+(BM.bar?BMRIMW:BMEDGEW)+'" vector-effect="non-scaling-stroke" pointer-events="none"/></g>'
   +'<g data-bmmasks=""></g><g data-bmseats=""></g></svg>'
   /* the Back's panel has its figure's outline and nothing else: the masks and
@@ -4223,7 +4134,7 @@ function bmBuild(host){
      view's own choice there is no second panel to have one; where a phone is
      one figure up it has no width, and the first panel's outline holds both
      figures for the camera to turn between. */
-  +(BM.one?'':'<svg class="bm-ps" data-bmp="1" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmOutlineAt(BMOX)+'" fill="none" stroke="'+(BM.bar?BMRIM:BMEDGE)+'" stroke-opacity="'+(BM.bar?'.16':BMEDGEA)+'" '
+  +(BM.one?'':'<svg class="bm-ps" data-bmp="1" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmOutlineAt(BMOX)+'" fill="none" stroke="'+(BM.bar?BMRIM:BMEDGE)+'" stroke-opacity="'+BMEDGEA+'" '
   +'stroke-width="'+(BM.bar?BMRIMW:BMEDGEW)+'" vector-effect="non-scaling-stroke" pointer-events="none"/></g></svg>')+'</svg>'
   /* the overlays, over the svg so a circle takes its own press, and
      pointer-events none on the row so its gaps still reach the figure. The
@@ -4366,7 +4277,7 @@ function bmSeatPills(r){
 /* where the seven stand, as page pixels down the well: each at its own height on the fitted figure, so a zoomed figure
    never moves the column. Where two stand closer than a 44 target, both give way evenly */
 function bmSeatYs(){
- var c=bmFitCam(0), E=PMBANDS.map(function(b){var y=(BMY[b.k]-c.y)*c.z+BM.H/2;return {k:b.k,y:y,at:y};}).sort(function(a,b){return a.y-b.y;});
+ var c=bmFitCam(0), E=PMBANDS.map(function(b){var y=(b.yp-c.y)*c.z+BM.H/2;return {k:b.k,y:y,at:y};}).sort(function(a,b){return a.y-b.y;});
  for(var it=0;it<200;it++){var moved=false;for(var i=1;i<E.length;i++){var o=E[i-1].at+44-E[i].at;if(o>.01){E[i-1].at-=o/2;E[i].at+=o/2;moved=true;}}if(!moved)break;}
  var out={}; E.forEach(function(q){out[q.k]=q;}); return out;}
 /* seven targets of 44 by 44: down the middle of the well beside two figures, on the one figure's spine where there is one */
@@ -4380,7 +4291,7 @@ function bmSeatPos(){
  var Y=bmSeatYs(), fz=twin?BMPILLR/BMSEATR:c.z, pw=twin?bmPillW():44;
  k.style.setProperty('--pw',pw+'px');
  k.querySelectorAll('[data-bmseatp]').forEach(function(e){
-  var q=Y[e.getAttribute('data-bmseatp')], own=bmW2S(50+(BM.face==='back'?BMOX:0),BMY[q.k],0);
+  var q=Y[e.getAttribute('data-bmseatp')], own=bmW2S(50+(BM.face==='back'?BMOX:0),PMYP[q.k],0);
   e.style.left=((twin?BM.W/2:own[0])-pw/2).toFixed(2)+'px';e.style.top=(q.at-22).toFixed(2)+'px';
   /* beside two figures the disc is drawn where the target is; on one figure the mark stays on its own height */
   e.style.setProperty('--gy',(twin?22:q.y-q.at+22).toFixed(2)+'px');
