@@ -1609,6 +1609,7 @@ function coneOpen(inTab){
     and the Insight follow. A circle selects that circle. The face opens the
     top of the climb. */
  if(ch)ch.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('.cb-hit'))e={target:nearHit(e,'.cb-hit')};
   var m=e.target.closest&&e.target.closest('[data-cs]'); if(m){csSelect(+m.getAttribute('data-cs')); return;}
   var n=e.target.closest&&e.target.closest('[data-circ]'); if(n){csCircle(+n.getAttribute('data-circ')); return;}
   var g=e.target.closest&&e.target.closest('[data-cl]'); if(g)clPress(g.getAttribute('data-cl'));});
@@ -2372,6 +2373,18 @@ function csPaint(r){
  return true;}
 /* the cards fade at the foot only while there is more below */
 function csFade(sc){sc.classList.toggle('ovf',sc.scrollHeight-sc.scrollTop>sc.clientHeight+1);}
+/* THE ONE THE FINGER WAS NEAREST. Finger sized targets lie over each other on a
+   phone: two stations sat under a circle's, and a page dot under the next one's,
+   so a press on the middle of one answered as its neighbour. A press goes to the
+   centre it fell closest to. A key press has no place, so it keeps its own. */
+function nearHit(e,sel){
+ var t=e.target.closest(sel); if(!t||!e.detail)return t;
+ var best=t, d=Infinity;
+ [].forEach.call(t.parentElement.querySelectorAll(sel),function(b){
+  var r=b.getBoundingClientRect(), x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2, q=x*x+y*y;
+  /* inside its own circle, so the wide face in the middle keeps what is on it */
+  if(q<d&&q<=r.width*r.width/4+1){d=q; best=b;}});
+ return best;}
 function csWire(){
  var rail=document.getElementById('clrail');
  if(rail&&!rail._cs){rail._cs=1;
@@ -2391,7 +2404,7 @@ function csWire(){
    var q=function(a){return e.target.closest&&e.target.closest('['+a+']');}, m;
    if(q('data-side')){csSide(CONE.csSide+1); return;}
    if((m=q('data-pg'))){csPage(CONE.csPg+ +m.getAttribute('data-pg')); return;}
-   if((m=q('data-pt'))){csPage(+m.getAttribute('data-pt')); return;}
+   if((m=q('data-pt'))){csPage(+nearHit(e,'.cp-dot').getAttribute('data-pt')); return;}
    if((m=q('data-st'))){csSelect(+m.getAttribute('data-st')); return;}
    if(q('data-cpgo')&&typeof setTab==='function')setTab(TAB.RITUAL);});
   /* the dot under the page has filled: turn to the next */

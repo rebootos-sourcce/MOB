@@ -159,6 +159,8 @@ BROWSER = {
     'phone390': ('node tests/phone390.js', 20),
     'statuspagefit': ('node tests/statuspagefit.js', 20),
     'avkeep': ('node tests/avkeep.js', 20),
+    'phonepages': ('node tests/phonepages.js', 20),
+    'rereadpage': ('node tests/rereadpage.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),
     'insightrail': ('node tests/insightrail.js', 20),
     'insight2': ('node tests/insight2.js', 20),

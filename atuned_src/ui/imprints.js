@@ -389,8 +389,20 @@ function impSeedPicks(){
  if(Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))return;
  if(typeof relQueueOf!=='function')return;
  relQueueOf(3).forEach(function(n){IMP_PICK[n.i]=true;});}
+/* THE RELEASE CARD IS AS TALL AS WHAT IT HOLDS ON A PHONE, 25 December. It was
+   held at 400, and with the ritual schedule above it the patterns had no height
+   at all and Release was cut to a sliver at the foot. The page scrolls. */
+function impPhoneCss(){
+ if(document.getElementById('imp-phone-css'))return;
+ var s=document.createElement('style'); s.id='imp-phone-css';
+ s.textContent='@media(max-width:1180px){body.tab-imprints #imps #strel.st-rl{height:auto;min-height:400px}'
+  +'body.tab-imprints #imps #strel .st-rlmid{flex:0 0 auto;overflow:visible}'
+  /* and a slider is a finger tall, its line where it was */
+  +'body.tab-imprints #strel .r11-sl input[type=range]{height:44px;top:-11px}}';
+ document.head.appendChild(s);}
 function impRender(){
  var host=document.getElementById('imp'); if(!host)return;
+ impPhoneCss();
  /* ONLY ON THE IMPRINTS PAGE, 27 November. #imp is a static host there and
     the Journal's stPaintAll calls this on every keystroke, so without this
     it drew the whole record behind a page nobody could see. Emptied rather
