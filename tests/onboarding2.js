@@ -86,6 +86,7 @@
    ============================================================ */
 const {chromium}=require('playwright');
 const path=require('path');
+const {answerObserver}=require('./lib/observer.js');
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html');
 let PASS=0,FAIL=0;
 const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '+m);}};
@@ -339,6 +340,8 @@ console.log('=== onboarding reaches a real release, opened directly, on a fresh 
  if(d){await d.evaluate(el=>{el.value='1';el.dispatchEvent(new Event('change'));});}
  await page.click('#relgo');
   await page.click('#relbegin');
+ const obs=await answerObserver(page);
+ ok(obs>0,'the observer test stands before a first release, and answered to its end it starts it, '+obs+' presses');
  const t0=Date.now();
  await page.waitForFunction(()=>RUN.phase==='done'&&RUN.cool>=COOLING.length,
   null,{timeout:60000}).catch(()=>{});
@@ -367,7 +370,8 @@ console.log('=== onboarding reaches a real release, opened directly, on a fresh 
    answers:[...document.querySelectorAll('#relask .seg [data-relsaid]')].map(b=>({k:b.getAttribute('data-relsaid'),
     p:b.getAttribute('aria-pressed'),t:b.textContent})),
    skip:!!document.querySelector('#relask .rel-act [data-relskip]'),
-   ev:((CURP.practice&&CURP.practice.evidence)||[]).length,
+   ev:((CURP.practice&&CURP.practice.evidence)||[]).filter(e=>e.metric!=='observer_test').length,
+   obs:((CURP.practice&&CURP.practice.evidence)||[]).filter(e=>e.metric==='observer_test').length,
    five:(typeof RV_ANSWERS!=='undefined')?RV_ANSWERS.slice():null, say:(typeof RV_SAY!=='undefined')?RV_SAY:{}};});
  ok(ask.there&&/What changed\?/.test(ask.text),'the finished card asks what changed, got "'+ask.text.slice(0,60)+'"');
  ok(ask.five&&JSON.stringify(ask.answers.map(a=>a.k))===JSON.stringify(ask.five)&&ask.five.length===6&&ask.five.indexOf('heavier')>=0,
@@ -375,11 +379,15 @@ console.log('=== onboarding reaches a real release, opened directly, on a fresh 
  ok(ask.answers.length===6&&ask.answers.every(a=>a.p==='false'),'and none of them chosen before the person chooses');
  ok(ask.answers.length===6&&ask.answers.every(a=>a.t===ask.say[a.k]),'each worded from the one table: '+ask.answers.map(a=>a.t).join(' / '));
  ok(ask.skip,'and a way past it, Skip');
- ok(ask.ev===0,'nothing is recorded before an answer, evidence '+ask.ev);
+ /* NAMED CHANGE, 25 December: the observer test answered above keeps one
+    dated row of its own, so it is counted by itself and the release's own
+    rows are still held to none before an answer. */
+ ok(ask.obs===1,'the observer test kept its one row, '+ask.obs);
+ ok(ask.ev===0,'nothing about the release is recorded before an answer, evidence '+ask.ev);
  if(ask.there)await page.click('#relask [data-relsaid="something_moved"]');
  await page.waitForTimeout(80);
  const said=await page.evaluate(()=>({said:(typeof RUN.said!=='undefined')?RUN.said:null,
-  ev:((CURP.practice&&CURP.practice.evidence)||[]).map(e=>({m:e.metric,v:e.value,p:e.pattern_id,s:e.story_t,src:e.source,sid:e.session_id,ad:e.addrs})),
+  ev:((CURP.practice&&CURP.practice.evidence)||[]).filter(e=>e.metric!=='observer_test').map(e=>({m:e.metric,v:e.value,p:e.pattern_id,s:e.story_t,src:e.source,sid:e.session_id,ad:e.addrs})),
   rid:RUN.id, q:(RUN.queue||[]).map(n=>n.i), t:CURP.story.entries[CURP.story.entries.length-1].t,
   text:(document.getElementById('relask')||{}).innerText||'', disk:localStorage.getItem(PKEY)}));
  /* named diff, 5 December (plan R2.9): one answer was one record per
@@ -427,7 +435,7 @@ console.log('=== onboarding reaches a real release, opened directly, on a fresh 
  const jr=await page.evaluate(()=>(typeof journeyRead==='function'&&CURP)?journeyRead(CURP):null);
  ok(!back.onboarded&&!!jr&&jr.at==='end'&&jr.landed,'the record says the first run reached its end card and has not been closed yet: '
   +JSON.stringify(jr&&{at:jr.at,landed:jr.landed,onboarded:back.onboarded}));
- const vback=await page.evaluate(()=>((CURP&&CURP.practice&&CURP.practice.evidence)||[])
+ const vback=await page.evaluate(()=>((CURP&&CURP.practice&&CURP.practice.evidence)||[]).filter(e=>e.metric!=='observer_test')
   .map(e=>({m:e.metric,v:e.value,p:e.pattern_id,s:e.story_t})));
  ok(vback.length>0&&JSON.stringify(vback)===JSON.stringify(said.ev.map(e=>({m:e.m,v:e.v,p:e.p,s:e.s}))),
   'every answer comes back after the reload, linked to the same addresses and entry: '+vback.length);
@@ -482,7 +490,7 @@ console.log('\n=== the real door goes straight to the dashboard, 18 November ===
    runs before any of this. ui/login.js's loginEnter no longer calls srcIntro
    or obOpen on a fresh profile: it marks the profile onboarded, the same
    guarded way obClose already does leaving the sheet on its own first
-   frame, saves it, lands once on Summary (tabLandFirst), and renders.
+   frame, saves it, lands once on Story (tabLandFirst), and renders.
    Checked against the build before this change, where a fresh profile
    behind this same door meets #srcintro, then #ob, instead. */
 {
@@ -515,12 +523,15 @@ console.log('\n=== the real door goes straight to the dashboard, 18 November ===
   onboarded:!!(CURP&&CURP.ui&&CURP.ui.onboarded),
   landed:!!(typeof STORE!=='undefined'&&STORE.get&&STORE.get(TAB_LANDED_KEY)),
   tab:(typeof S!=='undefined')?S.tab:null,
-  tabIsSummary:(typeof S!=='undefined'&&typeof TAB!=='undefined')?S.tab===TAB.SUMMARY:false}));
+  tabIsStory:(typeof S!=='undefined'&&typeof TAB!=='undefined')?S.tab===TAB.STORY:false}));
  ok(!d.srcintro,'no Source example read opens behind the door any more');
  ok(!d.ob&&!d.obHost,'no onboarding sheet opens either, '+JSON.stringify(d));
  ok(d.obDom===0,'and none of its DOM (ask/settle/feel/body/story/mirror/bridge) is anywhere on the page, found '+d.obDom);
  ok(d.onboarded,'the profile is marked onboarded at once, the same flag a replay sets on its own leave');
- ok(d.landed&&d.tabIsSummary,'the one-time landing still runs, straight onto the dashboard (Summary), tab '+d.tab);
+ /* NAMED CHANGE, 25 December: his 22 December ruling, "Everyone lands on the
+    Story page after their login, their first login" (tabLandFirst,
+    ui/panels.js), took the first landing from Summary to Story. */
+ ok(d.landed&&d.tabIsStory,'the one-time landing still runs, straight onto Story, tab '+d.tab);
  ok(errs.length===0,'no script error: '+errs.slice(0,3).join(' | '));
 
  /* a second launch of the same device is no different: nothing left to
@@ -557,14 +568,18 @@ console.log('\n=== the Day One tutorial is deleted, not hidden (23 October) ==='
  const errs=[]; page.on('pageerror',e=>errs.push(e.message));
  await page.goto(FILE+'?dev=1',{waitUntil:'load'}); await booted(page);
  const live=await page.evaluate(()=>{
-  const names=Object.getOwnPropertyNames(window).filter(k=>/^(tut[A-Z]|tutorial[A-Z]|TUT($|_)|DEV_PLAY_TUTORIAL$)/.test(k));
+  const names=Object.getOwnPropertyNames(window).filter(k=>/^(tut[A-Z]|tutorial[A-Z]|TUT($|_)|DEV_PLAY_TUTORIAL$)/.test(k))
+   /* NAMED CHANGE, 25 December: the short card he asked for on 22 December
+      ("There should be a pop-up with the tutorial") lives in ui/firstrun.js
+      under these exact names. Anything else with the prefix still fails. */
+   .filter(k=>['TUT_KEY','TUT','TUT_SVG','TUT_STEPS','tutSeen','tutOpenNow','tutEsc','tutHtml','tutBlocks','tutHits','tutPlace','tutPaint','tutCss','tutKey','tutPress','tutOpen','tutClose','tutArm','tutBusy','tutDoor','tutTry'].indexOf(k)<0);
   const css=[], walk=list=>list.forEach(r=>{
    if(r.selectorText&&/tutx|tut-on/.test(r.selectorText))css.push(r.selectorText);
    if(r.cssRules)walk([].slice.call(r.cssRules));});
   [].slice.call(document.styleSheets).forEach(sh=>{ try{ walk([].slice.call(sh.cssRules)); }catch(e){} });
   return {names:names, css:css, host:!!document.getElementById('tutorial'),
    welcome:!!document.getElementById('paidwelcome'), tut:document.querySelectorAll('[data-tut]').length};});
- ok(live.names.length===0,'no name of the tutorial is left on the page: '+JSON.stringify(live.names));
+ ok(live.names.length===0,'no name of the Day One tutorial is left on the page: '+JSON.stringify(live.names));
  ok(live.css.length===0,'no rule of its poses is left in the style: '+JSON.stringify(live.css.slice(0,3)));
  ok(!live.host&&live.welcome&&live.tut===0,'its sheet host is gone, and the welcome after paying has a host of its own: '
   +JSON.stringify({host:live.host,welcome:live.welcome,tut:live.tut}));
@@ -669,6 +684,7 @@ console.log('\n=== what changed: every answer kept across a reload, Skip and lea
   if(d){await d.evaluate(el=>{el.value='1';el.dispatchEvent(new Event('change'));});}
   await page.click('#relgo');
   await page.click('#relbegin');
+  await answerObserver(page);
   await page.waitForFunction(()=>RUN.phase==='done'&&RUN.cool>=COOLING.length,null,{timeout:60000}).catch(()=>{});
   /* past the two minutes, round QH, through the button a person uses */
   await page.evaluate(()=>{const r=(RUN.settleAt&&(RUN.settleAt-=REL_SETTLE_S*1000,relSecond()),null); if(r)r.click();});
