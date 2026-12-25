@@ -1127,6 +1127,7 @@ function render(){
  document.body.style.setProperty('--seat',seatCol(r.darkB));
  document.body.style.setProperty('--seat-w',Math.max(0,Math.min(1,(r.darkV||0)/10)).toFixed(2));
  railTop(r);
+ if(typeof stageTell==='function')stageTell(r);
  if(typeof glowApply==='function')glowApply(r);
  if(typeof envStagePaint==='function')envStagePaint(r);
  if(typeof impRoomPaint==='function')impRoomPaint(r);
