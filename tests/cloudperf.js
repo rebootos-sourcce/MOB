@@ -69,7 +69,7 @@ async function open(browser,fake,w,h,ruled){
 const frames=p=>p.evaluate(()=>window.UniCloud.debug().frames);
 
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath(),args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ const browser=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath(),args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']}); require('./intro.js').pressFilm(browser);
 
  /* the ruled state, 24 December: off, so it costs nothing */
  for(const [W,H] of [[390,844],[1920,1080]]){

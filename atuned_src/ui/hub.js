@@ -718,7 +718,10 @@ function hubWant(name,sent){
  if(typeof name!=='string'||!Array.isArray(sent)||sent.indexOf(name)<0)return null;
  var w=hubNets().filter(function(x){return x.name===name;})[0], r;
  if(!w||(HUB.armed&&hubStaged(HUB.armed)))return null;
- if(w.offer){
+ /* ACT OR ASK, 25 December: a read (a page, the tour, a story to start) is
+    done at once; a job saves or deletes and is asked first */
+ var as=cqAsk(w.intent);
+ if(w.offer&&!(as&&as.ask.kind==='read')){
   if(!srcLineOk(w.offer,{kind:'reading'}))return null;
   var u=srcLatestUserTurn();
   HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:w,ids:hubJustNamed(u),heard:String(u&&u.t||w.offer).trim()};
@@ -764,7 +767,7 @@ function hubTake(v){
   if(pk){hubSay(pk); hubCardPaint(); return true;}}
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
-  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),
+  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),ritOn:ritsayHears(),ritSaid:ritsaySaid(),
   offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic,surg:hubSurgOn()});
   if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */
@@ -891,7 +894,7 @@ function hubTypedAsk(v){
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer'}))return false;
+ if(k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;

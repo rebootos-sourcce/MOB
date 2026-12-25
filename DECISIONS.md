@@ -14,6 +14,16 @@ An open item under a decision is named as open.
 
 The standing rule is "nothing kept without a yes". A thread the words found was still written once the person answered. It now waits, in page memory only, with the ones the model hears, and both are written by the same yes to "Keep this?". A no, no answer, or leaving the talk writes nothing. Saving the journal by its button is not that yes. Threads already on a record are not touched. Held by `tests/pluckpage.js`, `tests/threadpin.js` and `tests/hubloop.js`.
 
+## CQ lists, reads and runs today's ritual (25 December)
+
+**His words.** "I should be able to ask CQ what my rituals are for the day, for the morning, and to provide the audiobooks for the rituals." And, from a voice call: "when I say like CQ, run today's session or run today's ritual, it should pop up with what the information is of that session for the day. And the time and how long it's going to take. And then prepare the person to just relax... Whatever the ritual is."
+
+- **The list** is the plans due today and the affirmation and challenge rows on today's week. "Morning" is a clock time before 12, or "when" words that say so. A ritual with no time is named as having none.
+- **There is no recorded ritual audiobook.** "Play" is the studio voice reading each practice's own written instructions, and kept affirmation lines, one after another. The only recording in the repository is `audio/atuned-opening.wav`, his opening voice for the release screen, not used here.
+- **Nothing is drawn on the CQ screen** (his ruling, 25 December: no text ever pops up there). The card is on the Ritual page only.
+- **Run** puts up that card (steps, time of day, minutes), says the release's own settling lines and starts on a yes. Pause, resume, skip and stop by voice. A plan tied to a place opens the ordinary release, on its own yes.
+- **Team picks, his to change.** A practice step waits its own minutes, or until "next". "Start my ritual" answers as before; "run" is the word that walks it. Nothing is marked done by hearing or running a ritual. No affirmation or gratitude step is added where the ritual holds none.
+
 ## Threads by meaning go live in the app (25 December)
 
 Asked "Can I put threads by meaning live in the app once it's built and passes its tests?" the owner typed: "Put threads live". This covers the app only. The server change (a wider catch, never a guess said back) stays an unmerged pull request and needs its own yes.

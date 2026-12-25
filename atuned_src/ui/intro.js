@@ -27,11 +27,13 @@
                    page on every frame, so it lands at any window size. A page
                    with no dial (onboarding, another tab) has the edge close on
                    SeaQ at the centre and then shut.
-     the door      24 December, the owner: "fade out and then pop login".
+     the door      24 December, the owner: "fade out and then pop login";
+                   25 December, over it: "Use the circle there too".
                    With the login card waiting underneath (LOGIN.open, which
                    loginOpen and loginNewOpen set and a held session never
                    does), there is no landing. The card is held unpainted,
-                   the film fades to the plain ground, the sheet goes, and
+                   the edge closes onto SeaQ over the plain ground and
+                   shuts to a point, the sheet goes, and
                    only then the card pops. Skip and Escape fade in 200ms
                    first. Reduced motion: the card is simply there.
      never blocks  no WebGL, a throw, a lost context or frames too slow to
@@ -80,10 +82,12 @@ var INTRO_FADE=.4, INTRO_TAP_FADE=.3;
 /* the score's level into the shared stage: mastered at a peak of -1.6 dBFS,
    this puts it near -10.7, over the loudest press and no longer a jolt */
 var INTRO_LEVEL=.35;
-/* the door's ending: from the score's own second INTRO_OUT_AT, where SeaQ
-   seats, the picture goes out over INTRO_OUT_S. The score is not touched. A
-   press that skips fades it in INTRO_SKIP_OUT_MS. INTRO_GROUND is #login's. */
-var INTRO_OUT_AT=14.33, INTRO_OUT_S=.35, INTRO_SKIP_OUT_MS=200, INTRO_GROUND='#06060a';
+/* the door's ending, 25 December, the owner: "Use the circle there too". The
+   same edge closes onto SeaQ over the plain ground, rests, then shuts to a
+   point from INTRO_DOOR[0] to INTRO_DOOR[1], and the card pops. Nothing fades
+   and the score is not touched. A press that skips still goes out in
+   INTRO_SKIP_OUT_MS. INTRO_GROUND is #login's. */
+var INTRO_DOOR=[14.5,14.85], INTRO_SKIP_OUT_MS=200, INTRO_GROUND='#06060a';
 /* cubic bezier, and a ring of the bell: the curves of the approved ending */
 function introBz(x1,y1,x2,y2){ return function(x){ x=Math.max(0,Math.min(1,x)); var u=x;
  for(var k=0;k<9;k++){ var m=1-u, f=3*x1*u*m*m+3*x2*u*u*m+u*u*u-x, d=3*x1*m*m+6*(x2-x1)*u*m+3*(1-x2)*u*u; if(Math.abs(d)<1e-6)break; u=Math.max(0,Math.min(1,u-f/d)); }
@@ -257,13 +261,13 @@ function introStart(){
     edge starts to close; only then is the page allowed to show, outside it */
  function rise(t){
   var k=from>0&&INTRO.state==='film'?Math.max(0,Math.min(1,(t-from)/INTRO_FADE)):1;
-  /* at the door the same canvases, and Skip, go out again at the end, over
-     the ground: nothing of the app shows through the film */
-  var d=door(), out=d?Math.max(0,Math.min(1,(INTRO_OUT_AT+INTRO_OUT_S-t)/INTRO_OUT_S)):1;
-  cv.style.opacity=fx.style.opacity=k*out<1?String(k*out):'';
-  skipB.style.opacity=out<1?String(out):'';
-  el.classList.toggle('intro-closing',!!INTRO.edge);
-  el.style.background=INTRO.edge?'transparent':d?INTRO_GROUND:INTRO_DARK; }
+  /* at the door the edge closes over the ground: nothing of the app shows
+     outside it, and Skip goes as the edge sets off */
+  var d=door();
+  cv.style.opacity=fx.style.opacity=k<1?String(k):'';
+  skipB.style.visibility=d&&INTRO.edge?'hidden':'';
+  el.classList.toggle('intro-closing',!!INTRO.edge&&!d);
+  el.style.background=d?INTRO_GROUND:INTRO.edge?'transparent':INTRO_DARK; }
 
  /* ---- the ending: what of the film is left on the screen at time t ----
     edge the outer circle (null: the whole window), hole the radius the live
@@ -271,13 +275,14 @@ function introStart(){
  function shape(t,L,w,h){
   var S_={clip:null,hole:0,sq:1,u:L.r/INTRO_R,gone:false};
   var T0=INTRO.mode==='tune'?INTRO_TUNE_EDGE_AT:INTRO_EDGE_AT;
-  if(door()||t<T0)return S_;
+  if(t<T0)return S_;
   if(t<INTRO_LAND){
    var far=1.034*Math.hypot(Math.max(L.x,w-L.x),Math.max(L.y,h-L.y));
    var e=INTRO_IN(introSeg(t,T0,INTRO_LAND));
    S_.clip=far+(L.r-far)*e; return S_; }
   if(!L.dial){
-   S_.clip=L.r*(1-introSeg(t,14.95,15.3,INTRO_SHUT)); S_.gone=S_.clip<=0; return S_; }
+   var D=door()?INTRO_DOOR:[14.95,15.3];
+   S_.clip=L.r*(1-introSeg(t,D[0],D[1],INTRO_SHUT)); S_.gone=S_.clip<=0; return S_; }
   S_.sq=1-introRing(t-INTRO_LAND,.05,24,.085);
   S_.clip=L.r*S_.sq;
   var u=restR(t); S_.hole=u*S_.u; S_.gone=u>=INTRO_R+2;
@@ -415,9 +420,9 @@ function introStart(){
    var now=performance.now(), t=clock(now);
    /* hold: a gate or a still frame pins the film at one moment */
    if(INTRO.hold!==null){t=INTRO.hold; clearTimeout(watchdog);}
-   /* at the door the end waits for a frame drawn fully out, so a slow device
+   /* at the door the end waits for a frame drawn fully shut, so a slow device
       cannot take the sheet down with the picture still on it */
-   else if(door()?t>=INTRO_OUT_AT+INTRO_OUT_S&&cv.style.opacity==='0':t>=end){finish('end');return;}
+   else if(door()?t>=INTRO_DOOR[1]&&INTRO.edge&&INTRO.edge.r<=0:t>=end){finish('end');return;}
    INTRO.t=t;
    /* SeaQ is painted once as it goes to rest, and the page outside the edge
       is still, so nothing needs to wake until the first ring is about to

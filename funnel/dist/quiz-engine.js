@@ -8880,6 +8880,8 @@ return null;
 var ab = String(m[1] || '').trim();
 if (HUB_QR_NOT.test(ab))
 return false;
+if (/\b(?:rituals?|practices?)\b/.test(ab))
+return null;
 var ac = cqSplitCount(hubTheme(ab)), ao = { arg: ac.rest };
 if (ac.n !== null)
 ao.n = ac.n;
@@ -8990,6 +8992,8 @@ if (t.split(' ').length > HUB_MAX_WORDS)
 return null;
 if (ctx.story)
 return HUB_STORYEND.test(t) ? { intent: 'storyend', arg: '' } : null;
+if (ctx.ritOn && HUB_RITCTL[0][1].test(t))
+return { intent: 'ritctl', arg: 'stop' };
 if (ctx.deleting) {
 var da = hubDelAnswer(t);
 if (da)
@@ -9056,6 +9060,49 @@ a = m && hubAddrNamed(m[1]);
 return a ? { arg: a.i, how: a.how } : null;
 }
 cqPlug({ id: 'explain', asks: [{ name: 'explain', kind: 'read', words: hubAskExplain }] });
+var RITSAY_PART = '(morning|evening|night|nightly)';
+var RITSAY_WHEN = '(?:\\s+(?:for\\s+)?(?:today|the day|this morning|the morning|morning|tonight|this evening|the evening|please|now))*';
+var HUB_RITLIST = [
+new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:all )?(?:my |the |today\'s )?(?:' + RITSAY_PART + ' |daily )?(?:rituals|practices)' + RITSAY_WHEN + '$'),
+new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:my |the )' + RITSAY_PART + ' (?:ritual|practice)' + RITSAY_WHEN + '$'),
+new RegExp('^(?:what is|which is)\\s+(?:my )?(?:ritual|practice)\\s+(?:for )?(?:this morning|the morning|tonight|this evening)$')
+];
+var HUB_RITPLAY = [
+new RegExp('^(?:play|read)(?: me)?\\s+(?:all )?(?:of )?(?:my |the |today\'s )?(?:' + RITSAY_PART + ' )?(?:rituals?|practices?)' + RITSAY_WHEN + '(?:\\s+(?:aloud|out loud|to me))?$'),
+new RegExp('^(?:play|read|give me|get me|provide|provide me with)(?: me)?\\s+(?:the |my )?(?:audiobooks?|audio books?|audio)\\s+(?:for|of|to)\\s+(?:all )?(?:my |the |today\'s )?(?:' + RITSAY_PART + ' )?(?:rituals?|practices?)' + RITSAY_WHEN + '$')
+];
+var HUB_RITRUN = [
+new RegExp('^run(?: me)?(?: through)?\\s+(?:my |the |today\'s |this )?(?:' + RITSAY_PART + ' )?(?:ritual|session)' + RITSAY_WHEN + '$'),
+new RegExp('^(?:start|begin|do)(?: me)?\\s+(?:(?:my |the |today\'s )?(?:' + RITSAY_PART + ' )?session|today\'s ritual|my ' + RITSAY_PART + ' ritual)' + RITSAY_WHEN + '$')
+];
+var HUB_RITIT = /^(?:play|read)(?: me)? (?:it|them|that|those|these)(?: (?:to me|aloud|out loud|now|please))*$/;
+var HUB_RITCTL = [
+['stop', /^(?:stop|stop it|stop playing|stop reading|stop the ritual|stop the session|end the session|end the ritual|enough|that is enough|cancel)(?: (?:now|please|there))?$/],
+['pause', /^(?:pause|pause it|hold on|wait|one moment|give me a minute)(?: (?:now|please))?$/],
+['resume', /^(?:resume|continue|carry on|go on|keep going|play|unpause)(?: (?:it|now|please))*$/],
+['skip', /^(?:skip|skip it|skip this|skip this one|skip that|next|next one|move on)(?: (?:now|please|step))*$/]
+];
+function ritsayAsked(t) {
+return /\bmorning\b/.test(t) && !/\bfor the day\b/.test(t) ? 'morning' : /\b(?:tonight|evening|night|nightly)\b/.test(t) ? 'evening' : '';
+}
+function ritsayFits(list, t) { return list.some(function (r) { return r.test(t); }); }
+cqPlug({ id: 'ritual', asks: [
+{ name: 'ritctl', kind: 'read', words: function (t, raw, ctx) {
+if (!ctx.ritOn)
+return null;
+for (var i = 0; i < HUB_RITCTL.length; i++)
+if (HUB_RITCTL[i][1].test(t))
+return { arg: HUB_RITCTL[i][0] };
+return null;
+} },
+{ name: 'ritplay', kind: 'read', words: function (t, raw, ctx) {
+if (ctx.ritSaid && HUB_RITIT.test(t))
+return { arg: 'it' };
+return ritsayFits(HUB_RITPLAY, t) ? { arg: ritsayAsked(t) } : null;
+} },
+{ name: 'ritlist', kind: 'read', words: function (t) { return ritsayFits(HUB_RITLIST, t) ? { arg: ritsayAsked(t) } : null; } },
+{ name: 'ritual', kind: 'read', words: HUB_RITRUN }
+] });
 var MORN_KEY = 'morning:';
 function mornRows(p) { return ((p && p.meter && p.meter.firsts) || []).filter(function (f) { return f && typeof f.k === 'string' && f.k.indexOf(MORN_KEY) === 0; }); }
 function mornDays(p) { return mornRows(p).length; }
@@ -9192,7 +9239,7 @@ return m[1].split(' ').length > 3 || /\b(?:that|this|it|he|she|they|him|her|them
 }
 cqPlug({ id: 'ritual', asks: [{ name: 'ritadd', kind: 'job', words: function (t) { var m = HUBS_ADD.exec(t); return m && { arg: m[1] }; } }, { name: 'ritdid', kind: 'job', words: HUBS_DID }] });
 cqPlug({ id: 'release', asks: [{ name: 'fullrel', kind: 'job', words: [HUBS_FULL] }] });
-cqPlug({ id: 'cq', asks: [{ name: 'quiet', kind: 'read', words: hubSetAskQuiet }] });
+cqPlug({ id: 'cq', asks: [{ name: 'quiet', kind: 'job', words: hubSetAskQuiet }] });
 function memBlank() { return { kept: [], no: [] }; }
 var HUB_KNOWME = [
 /^(?:so\s+)?(?:what|how much)\s+(?:do|did)\s+you\s+(?:actually\s+|really\s+|already\s+)?(?:know|remember|learn(?:ed)?)\s+(?:about|of)\s+me(?:\s+(?:so far|now|already|today))?$/,

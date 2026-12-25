@@ -63,15 +63,19 @@ function memStep(u,turn){
  /* the hello's one question. It is left alone for a week whatever they said */
  if(hello){
   x=memOf(CURP).kept.filter(function(y){return y.id===hello;})[0];
-  if(x&&ans==='drop'){memSave(function(p){memDrop(p,hello);}); return 'Okay. It\u2019s gone.';}
+  if(x&&ans==='drop')return memForgetAsk(x.id);
   if(x)memSave(function(p){memRest(p,hello,now);});
   if(x&&ans==='no')return 'Okay. What do you want to talk about?';
   if(x&&ans==='yes'){memPin(x.ref,x.p); return x.k==='want'?'Okay. What\u2019s the next bit of it?':'Okay. What\u2019s happened with it since?';}}
  /* an answer counts only straight after the question */
  if(ask&&prev&&prev.q===ask.q){
-  if(ask.link){
+  if(ask.del){
+   if(ans==='yes'||ans==='drop'){memSave(function(p){memDrop(p,ask.del);}); return memOf(CURP).kept.some(function(y){return y.id===ask.del;})?'':'Okay. It\u2019s gone.';}
+   if(ans)return 'Okay. I kept it.';}
+  else if(ask.link){
    if(ans==='yes'){memPin(ask.x.ref,ask.x.p); return 'Okay. What happened this time?';}
-   if(ans==='no'||ans==='drop'){memSave(function(p){ans==='drop'?memDrop(p,ask.x.id):memRest(p,ask.x.id,now);}); return 'Okay. What is this one about?';}}
+   if(ans==='drop')return memForgetAsk(ask.x.id);
+   if(ans==='no'){memSave(function(p){memRest(p,ask.x.id,now);}); return 'Okay. What is this one about?';}}
   else{
    if(ans==='yes')return memStore(ask.x,now);
    if(ans){memSave(function(p){memNo(p,ask.x);}); if(ask.x.ref)thrRest(CURP.id,{id:ask.x.ref,p:ask.x.p},now,true); return 'Okay. I won\u2019t.';}}}
@@ -79,7 +83,7 @@ function memStep(u,turn){
  x=memTold(t,CURP,MEM.last);
  if(x&&x.do==='list')return memList(CURP);
  if(x&&x.do==='keep')return memStore(x.x,now);
- if(x&&x.do==='drop'){memSave(function(p){memDrop(p,x.id);}); return memOf(CURP).kept.some(function(y){return y.id===x.id;})?'':'Okay. It\u2019s gone.';}
+ if(x&&x.do==='drop')return memForgetAsk(x.id);
  if(/\b(?:come back to|pick up|go back to|carry on with) (?:this|that|it) (?:next time|later|tomorrow|another time|another day)\b/i.test(t)&&t.split(/\s+/).length<=14&&(x=memThread()))return memStore(x,now);
  var rd=srcTurnRead(), bye=/\b(?:bye|goodbye|good ?night|see (?:you|ya)|talk (?:later|tomorrow|soon)|got to go|gotta go|have to go)\b/i.test(t)&&t.split(/\s+/).length<=9&&!/\?/.test(t);
  var fact=bye?null:memHeard(t); if(fact)MEM.fact=fact;
@@ -95,6 +99,8 @@ function memStep(u,turn){
   if(x){MEM.linked=true; MEM.ask={x:x.row,link:1}; return x.line;}}
  if(fact&&!MEM.asked&&me>=3&&memCalm(t)&&t.split(/\s+/).length<=16){MEM.asked=true; MEM.ask={x:fact}; return memAsk(fact);}
  return '';}
+/* DELETING ASKS FIRST, 25 December */
+function memForgetAsk(id){var q='Do you want me to forget that for good?'; MEM.ask={del:id,q:q}; return q;}
 function memStore(x,now){
  var id=''; if(!memSave(function(p){var w=memKeep(p,x,now); if(w.ok)id=w.row.id; return w;}))return '';
  MEM.last=id; MEM.asked=true; return 'Okay. Kept.';}

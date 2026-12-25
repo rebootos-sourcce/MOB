@@ -77,6 +77,14 @@ ok(!!srcRow&&srcRow.speaker==='me'&&srcRow.text==='You said that happens when yo
  'Source AI\'s own row (SRC_CHAT w:src) becomes speaker me, nothing of its own to strip');
 ok(srcTalkTurn({w:'open',q:'hi'},WHO)===null,'a row that is neither me nor src sends nothing');
 
+g('=== AN EARLIER TURN PASSES THE SAFETY SCREEN ===');
+{const held='I want to kill myself.';
+ ok(E.srcSafe(held)&&srcTalkTurn({w:'me',t:held},WHO)===null,'an earlier turn the safety reader fires on is not sent');
+ const b=E.srcPersonBrief({becoming:held,thread:held,change:held,stack:held,memory:[{w:[],t:held}],quest:{title:held,n:1,m:7},laws:['Patience']},WHO,[]);
+ ok(!!b&&b.text.indexOf('Patience')>=0&&b.text.toLowerCase().indexOf('kill myself')<0,'and a note that matches is left out: '+(b&&b.text));
+ ok(E.mirrorView([{id:'a',k:'want',from:'said',t:held},{id:'b',k:'want',from:'said',t:'To rest more.'}]).length===1,'and a row of the daily reading');
+ ok(E.relwBody('x',held,[]).ok===false,'and a written release is not asked for');}
+
 g('=== RECENT, bounded, oldest first, current turn excluded ===');
 const cur={w:'src',q:'now'};
 const chat=[
