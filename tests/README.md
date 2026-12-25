@@ -5,6 +5,12 @@ real Chromium, not a DOM stub. A stub resolves elements by id regardless of tree
 position, so it reports green on a broken document, and it cannot see CSS at all.
 Both of those have shipped regressions before.
 
+## The formula gate
+
+`node tests/formula.js`, headless, after `BUILD-engine.sh`: the three parts of
+`formulaRead` add to 100, a release never lowers what gets through, and unsaid
+reads null.
+
 ## The engine gate
 
 No browser, no DOM, no renderers. It requires `engine.js` and asserts the
