@@ -3256,6 +3256,8 @@ function avqClose(noret){
  document.body.classList.remove('avq-open');
  var was=AVS.popen; AVS.popen=false;
  var r=AVS.ret; AVS.ret=null;
+ /* an answer or a pass redraws the page under it, and the press that opened this is a new button by now */
+ if(r&&!r.isConnected&&r.hasAttribute('data-avqopen'))r=document.querySelector('#avcq [data-avqopen]')||r;
  if(was&&!noret&&r&&r.focus&&r.isConnected)try{r.focus();}catch(e){}
  else if(was){var b=document.getElementById('sumhello'); if(b)try{b.focus();}catch(e){}}}
 /* the first arrival on the Avatar, kept once on a device (ui/firsttests.js) */
