@@ -29,8 +29,14 @@ function avThenOpen(){
  var h=document.createElement('section'); h.id='avthen'; h.className='atn'; h.setAttribute('role','region'); h.setAttribute('aria-label','Then and now');
  h.innerHTML='<button type="button" class="atn-x" id="avthenx" aria-label="Close">'+FS_X+'</button><div class="atn-g">'
   +'<div class="atn-c"><h3 class="atn-h">Then</h3>'+a+'</div><div class="atn-c"><h3 class="atn-h">Now</h3>'+b+'</div></div>';
+ /* AND THEN TOMORROW. The first turn closed on this card and nothing named a
+    next step. It is the practice the reading calls for now, and one press opens
+    the Ritual page's own pop-up on it, set to tomorrow, where the time goes. */
+ var nx=typeof ritFor==='function'&&typeof rit9PopOpen==='function'?ritFor(compute()).called:null;
+ if(nx)h.insertAdjacentHTML('beforeend','<button type="button" class="btn pri atn-go" id="avthengo">Tomorrow: '+esc(nx.nm)+'</button>');
  AVT.from=document.activeElement; document.body.appendChild(h); AVT.h=h; AVT.seen=true;
  document.getElementById('avthenx').onclick=avThenClose;
+ if(nx)document.getElementById('avthengo').onclick=function(){avThenClose(); setTab(TAB.RITUAL); rit9PopOpen({nm:nx.nm, kind:rit9KindOfStep(nx.k), on:[ritWd(ritToday0()+1)]});};
  document.getElementById('avthenx').focus({preventScroll:true});
  addEventListener('keydown',avThenKey);
  /* it belongs to the Avatar page, so leaving the page takes it down */
@@ -56,6 +62,7 @@ function avThenCss(){
   '.atn-m{box-sizing:border-box;flex:0 0 44px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--c);color:var(--c)}',
   '.atn-m svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
   '.atn-x{position:absolute;top:24px;right:16px;width:var(--tap);height:var(--tap);padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:var(--mid);cursor:pointer}',
+  '.atn .atn-go{display:block;width:100%;min-height:var(--tap);margin:24px 0 0}',
   '.atn-x:focus-visible,.atn-m:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
   /* a phone keeps the two side by side, with each mark over its words */
   '@media (max-width:480px){.atn{padding:16px}.atn-g{gap:16px}.atn-c+.atn-c{padding-left:16px}.atn .atn-r{flex-direction:column;align-items:flex-start;gap:8px}.atn-x{top:16px;right:8px}}'

@@ -72,7 +72,10 @@ function impViewN(IX,live){
  return {story:ents.length, band:Object.keys(hubs).length, charge:Object.keys(fet).length,
   sab:(r.sabs||[]).length, cx:(r.cxs||[]).length, hy:(r.hys||[]).length, sup:(r.sups||[]).length,
   mask:(r.maskRing||[]).filter(function(m){return m.w>0;}).length,
-  expression:exprRead().length, hubs:hubs, all:live.length};}
+  expression:r.unread?0:exprRead().length, /* the list has a length on a blank record too, and that is ours and not theirs */ hubs:hubs, all:live.length};}
+/* the way in, on an empty page, and never while the door to help is open. The
+   press is the start doors' own ([data-start], ui/component.js) */
+function impTell(t){return typeof stSafe==='function'&&stSafe()?'':'<button type="button" class="btn pri ip-tell" data-start="story" style="min-height:44px">'+t+'</button>';}
 function impRailHtml(IX,live){
  var N=impViewN(IX,live), rows=[];
  function num(n){return n?String(n):'\u2013';}
@@ -491,10 +494,9 @@ function impRender(){
      false after an undo, and "nothing reaches the line" is true either way. */
   var wrote=((CURP&&CURP.story&&CURP.story.entries)||[]).length;
   h+=wrote
-   ? '<div class="ip-none">You have committed '+wrote+(wrote===1?' story':' stories')
-     +' and nothing reaches the line yet. An address shows here once it does.</div>'
-   : '<div class="ip-none">You have not written anything yet. '
-     +'Whatever you write gets pulled apart and collected here.</div>';
+   ? '<div class="ip-none">You told '+wrote+(wrote===1?' story':' stories')
+     +'. Nothing in '+(wrote===1?'it':'them')+' is strong enough to show here yet.</div>'+impTell('Tell another story')
+   : '<div class="ip-none">Tell a story and it is collected here.</div>'+impTell('Tell a story');
   h+=impLightHtml();
   host.innerHTML=h;
   impRailPaint(IX,live);
@@ -551,7 +553,7 @@ function impRender(){
      links to. Nothing is composed but the frame of the line; the pattern is the real name. A line is a pill: a press
      picks it for the release like any other. */
   var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), nG=0;
-  if(!ents.length) h+='<div class="ip-none">No committed entries yet. Commit one and its sentences group here.</div>';
+  if(!ents.length) h+='<div class="ip-none">Tell a story and its sentences are collected here.</div>'+impTell('Tell a story');
   var plan=impStoryPlan(ents), tn=0;
   plan.forEach(function(g){
    nG++;

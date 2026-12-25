@@ -35,5 +35,20 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   await o.p.context().close();
   const n=await hero(w,h,'');
   ok(n.t.indexOf('No laws measured yet')===0&&!/\d/.test(n.cq),'a person with nothing measured still reads as nothing measured, "'+n.t+'" at '+w);}
+ /* A CQ NOT READ YET LEADS HERE, and an empty page names what fills it, 25 December */
+ for(const [w,h] of [[1600,1000],[390,844]]){
+  const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage(); await p.goto(APP,{waitUntil:'load'});
+  await p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),null,{timeout:60000});
+  const r=await p.evaluate(async()=>{const W=t=>new Promise(r=>setTimeout(r,t)), vis=e=>!!e&&e.checkVisibility()&&e.getBoundingClientRect().height>0;
+   if(OB.open)obClose(); loadP(0); const o={go:{}};
+   for(const [nm,t,q] of [['Ritual',TAB.RITUAL,'.r9-cqgo'],['Compass',TAB.COMPASS,'[data-cl="src"][data-iqgo]'],['Field',TAB.FIELD,'.kb[data-q="cq"]']]){
+    setTab(t); render(); await W(900); const e=[...document.querySelectorAll(q)].filter(vis)[0]; o.go[nm]=!!e; if(e){e.click(); await W(200); o.go[nm]=S.tab===TAB.QUESTIONS;}}
+   setTab(TAB.IMPRINTS); render(); await W(400); IMP_GROUP='story'; render(); await W(200);
+   const t=[...document.querySelectorAll('.ip-tell')].filter(vis)[0]; o.tell=t&&[t.textContent,t.getBoundingClientRect().height]; o.txt=(document.querySelector('.ip-none')||{}).textContent;
+   if(t)t.click(); await W(200); o.story=S.tab===TABREAL(TAB.STORY);
+   loadP(1); setTab(TAB.RITUAL); render(); await W(300); o.ex=document.querySelectorAll('.r9-cqgo').length; return o;});
+  ok(Object.values(r.go).every(Boolean),'a dash for CQ on Ritual, Compass and Field is a press to the questions, '+JSON.stringify(r.go)+' at '+w);
+  ok(/^Tell a story and /.test(r.txt||'')&&r.tell&&r.tell[1]>=44&&r.story,'an empty Imprints page names what fills it, with the button that goes there, '+JSON.stringify([r.txt,r.tell,r.story])+' at '+w);
+  ok(r.ex===0,'and a person with a CQ keeps the figure at '+w); await p.context().close();}
  await b.close(); console.log('\n===== '+P+' passed, '+F+' failed =====\n'); process.exit(F?1:0);
 })();

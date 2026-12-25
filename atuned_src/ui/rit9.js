@@ -123,7 +123,9 @@ function rit9AffRow(st){
   plus:{act:'aff-set', on:on, say:on?'Affirmations are on your week. Change the days':'Set the days for your affirmations'}});}
 function rit9LeftHtml(st){
  var r=st.r, M=st._mo=st._mo||ritMore();
- var cq='<div class="r9-cq"><span class="r9-cqk"'+(typeof unpAttr==='function'?unpAttr('CQ'):'')+'>CQ</span>'
+ /* with no law measured the dash is a press to the questions (iqNoCq, ui/intakeui.js) */
+ var cq=r.unread&&iqNoCq()?'<button type="button" class="r9-cq r9-cqgo" data-iqgo aria-label="CQ, not read yet. Answer the questions"'+unpAttr('CQ')+'><span class="r9-cqk">CQ</span><b class="r9-cqv" data-say="value">\u2013</b></button>'
+  :'<div class="r9-cq"><span class="r9-cqk"'+(typeof unpAttr==='function'?unpAttr('CQ'):'')+'>CQ</span>'
   +'<b class="r9-cqv" data-say="value">'+(r.unread?'\u2013':cqText(r,Math.round))+'</b></div>';
  var nu='<button type="button" class="r9-new" id="ritnew" data-act="r9-new" aria-haspopup="dialog">'
   +'<span class="r9-newc" aria-hidden="true">'+ritIc('plus')+'</span><span>New ritual</span></button>';
@@ -686,6 +688,7 @@ function rit9Css(){
   '.r9-left{display:flex;flex-direction:column;padding:0 calc(4*'+u+')}',
   '.r9-leg{font-size:calc(11*'+u+');font-weight:600;color:var(--dim);margin:calc(20*'+u+') 0 calc(4*'+u+');letter-spacing:0}',
   '.r9-cq{display:flex;align-items:center;justify-content:space-between;min-height:calc(46*'+u+');border-bottom:1px solid var(--edge)}',
+  '.r9-cqgo{width:100%;padding:0;border-width:0 0 1px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}','.r9-cqgo:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}',
   '.r9-cqk{font-size:calc(11*'+u+');font-weight:600;color:var(--dim)}',
   '.r9-cqv{font-size:calc(15*'+u+');font-weight:600;color:var(--accent)}',
   '.r9-new{display:flex;align-items:center;gap:calc(12*'+u+');min-height:44px;margin:calc(12*'+u+') 0 calc(4*'+u+');padding:0 calc(4*'+u+');background:none;border:0;color:var(--ink);font:inherit;font-size:calc(15*'+u+');font-weight:500;cursor:pointer;border-radius:12px}',

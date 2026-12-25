@@ -1902,3 +1902,12 @@ function iqDoors(){
  document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest&&e.target.closest('#spgo,.rs-go');
   if(t)IQ_WHO=true;},true);}
+/* A CQ THAT IS NOT READ YET LEADS TO THE QUESTIONS THAT MAKE IT, 25 December.
+   The dash on the Field, the Ritual page and the Compass opened an explanation
+   or nothing. One listener, ahead of the drill's own, for every place a CQ
+   stands with no law measured. A worked example always carries its laws. */
+function iqNoCq(){return !!CURP&&!SI.some(function(l){return CURP.laws&&CURP.laws[l.nm]!=null;})&&!Object.keys((CURP.intake&&CURP.intake.answers)||{}).length;}
+addEventListener('click',function(e){
+ var b=e.target&&e.target.closest?e.target.closest('[data-iqgo],.kb[data-q="cq"]'):null;
+ if(!b||!iqNoCq())return;
+ e.preventDefault(); e.stopPropagation(); setTab(TAB.QUESTIONS); render();},true);

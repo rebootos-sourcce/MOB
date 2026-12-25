@@ -2872,9 +2872,11 @@ const open_=await page.evaluate(()=>{
  /* the doors moved to a data attribute. They render in the rail and on the
     summary now, and two elements cannot share one id. */
  const d2=document.querySelector('#start [data-start="nine"]'),
-       d3=document.querySelector('#start [data-start="ages"]');
+       d3=document.querySelector('#start [data-start="questions"]');
  if(d2){d2.click(); o.two=(document.getElementById('rdrill').textContent||'').replace(/\s+/g,' ');}
- if(d3){d3.click(); o.three=(document.getElementById('rdrill').textContent||'').replace(/\s+/g,' ');}
+ /* the third door is the questions that make CQ since 25 December; year by year opens from the drill */
+ if(d3){const was=S.tab; d3.click(); o.three=S.tab===TAB.QUESTIONS&&(document.getElementById('iqp').textContent||'').replace(/\s+/g,' '); setTab(was); render();}
+ runAgeDrill(); o.ages=(document.getElementById('rdrill').textContent||'').replace(/\s+/g,' ');
  /* and the block is gone once there is something to read */
  loadP(GORDON()); render();
  const st2=document.getElementById('start');
@@ -2886,14 +2888,14 @@ ok(open_.unread&&open_.shown,'an empty field is offered a way in rather than a t
 ok(open_.btns===4,'four doors, got '+open_.btns);
 ok(open_.tap>=44,'each one clears the tap floor, smallest '+Math.round(open_.tap));
 ok(/cannot think of themselves as the problem/.test(open_.txt)
- &&/cannot think of anything they identify with/.test(open_.txt),
+ &&/Answer the questions\s*Your CQ comes from them/.test(open_.txt),
  'and each says who it is for rather than only what it is');
 /* THE AVATAR DOOR NAMES ITS DOOR AND STOPS. Round HS cut its second and third
    sentences, which defined release on a button. "Say who you are becoming" is
    where the work is aimed, and the line under it names the surface. */
 ok(/Say who you are becoming\s*The avatar\.?/.test(open_.txt),
  'including the one that says where the work is aimed');
-ok(/mind sticks to anything that it defends/.test(open_.three||'')
+ok(/mind sticks to anything that it defends/.test(open_.ages||'')&&/63 questions left/.test(open_.three||'')
  &&/none of them is about being a bad person/i.test(open_.two||''),
  'both doors open the thing they name  '+JSON.stringify(open_.why));
 ok(open_.after===false&&open_.afterShown===false,

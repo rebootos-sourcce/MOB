@@ -2027,8 +2027,11 @@ const STARTD=[
     empty the body of stories, period." */
  ['nine','Read nine sentences',
   'For anyone who cannot think of themselves as the problem.'],
- ['ages','Go year by year',
-  'Three to eighteen. For anyone who cannot think of anything they identify with.'],
+ /* THE QUESTIONS THAT MAKE CQ WERE NOT A DOOR, 25 December: somebody who
+    skipped the quiz met a dash for CQ and nothing that leads to it. They take
+    the place of "Go year by year", which still opens from the drill. */
+ ['questions','Answer the questions',
+  'Your CQ comes from them.'],
  ['avatar','Say who you are becoming',
   'The avatar.']];
 /* THE LEAD LINE IS GONE, Imprints pass, 4 December. "Nothing has been read
@@ -2056,6 +2059,7 @@ addEventListener('click',function(e){
   var ta=document.getElementById('sttext')||document.querySelector('.st-glow'); if(ta)ta.focus(); return;}
  if(k==='nine'){runRecogniseDrill();return;}
  if(k==='ages'){runAgeDrill();return;}
+ if(k==='questions'){setTab(TAB.QUESTIONS);render();return;}
  if(k==='avatar'){runAvatarDrill();return;}});
 /* THE FIELD'S LEFT RAIL AS ROWS, round 14 as approved (flat_flat_r14_field):
    Balance, Energy, Action and Flow, each line an icon, its name, a thin bar
