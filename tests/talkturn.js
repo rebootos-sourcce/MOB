@@ -182,7 +182,12 @@ const me = p => p.evaluate(() => SRC_CHAT.filter(x => x.w === 'me').map(x => x.t
       t0 = performance.now(); ST_TEXT = ''; srcTurnCommit(txt, null);
       await new Promise(z => setTimeout(z, 3500));
       window.SrcFace.read = o; return { hits }; }, STORY);
-    ok(r.hits.length >= 2 && Math.max.apply(null, r.hits) < 250, 'every seat the sentence lit was lit inside 250 ms of the turn: ' + JSON.stringify(r.hits));
+    /* AT ONCE, NOT ON THE WORD CLOCK. Two bounds, 25 December: the flat 250 ms
+       from the turn measured the runner as well (126 to 127 here, over it on
+       CI). Together is now held tighter than before, 50 ms first to last; the
+       half second from the turn is what a word clock would still break. */
+    const first = Math.min.apply(null, r.hits), last = Math.max.apply(null, r.hits);
+    ok(r.hits.length >= 2 && last - first <= 50 && last < 500, 'every seat the sentence lit was lit together, inside half a second of the turn: ' + JSON.stringify(r.hits));
     await p.cx.close();
   }
   {
