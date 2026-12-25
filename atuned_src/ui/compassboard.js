@@ -561,7 +561,8 @@ var CBOARD=(function(){
    setA(b,'aria-label','Circle '+c.c+'. '+st);setA(b,'data-tip-k','Circle '+c.c);setA(b,'data-tip',st);
    setA(b,'aria-pressed',selC===c.c?'true':'false');});
   var o=btns.src;setA(o,'aria-label','Coherence, '+P.cqt);setA(o,'data-tip-k','Coherence');
-  setA(o,'data-tip','Your coherence, '+P.cqt+'. Press for what the top of the climb is.');}
+  var no=iqNoCq();if(no)setA(o,'data-iqgo','');else o.removeAttribute('data-iqgo');
+  setA(o,'data-tip',no?'Not read yet. Press to answer the questions.':'Your coherence, '+P.cqt+'. Press for what the top of the climb is.');}
  function put(b,x,y,r){var d=Math.max(44,2*r*S1),l=OX+x*S1-d/2,t=OY+y*S1-d/2,k=l.toFixed(0)+' '+t.toFixed(0)+' '+d.toFixed(0);
   if(b._k===k)return;b._k=k;b.style.left=l+'px';b.style.top=t+'px';b.style.width=b.style.height=d+'px';}
  function placeHits(){if(!btns.src)return;var k=KS();
