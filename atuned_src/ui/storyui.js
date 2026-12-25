@@ -1871,7 +1871,7 @@ function stPlacedNow(){
    read this way (row.sent); a day typed in the box is kept whole. ST_TEXT keeps
    them while the talk is on, because the reply is read against the turn. */
 function stSaid(){
- return ST_TEXT; var t=ST_TEXT, out=[], at=0; /* on once tests/firsttalk.js has run */
+ var t=ST_TEXT, out=[], at=0;
  SRC_CHAT.forEach(function(r){
   if(r.w!=='me'||!r.sent||r.a<at||t.slice(r.a,r.b)!==r.t||srcSafe(r.t)||!hubAside(r.t))return;
   out.push(t.slice(at,r.a)); at=r.b;});
@@ -2144,7 +2144,7 @@ function stDraftBack(){
  if(!stMine())return;
  if(!CURP||!CURP.story||(typeof S!=='undefined'&&S.who!==0))return;
  if(!ST_TEXT&&typeof CURP.story.draft==='string'){
-  STV.held=null; /* shown once tests/firsttalk.js has run */
+  STV.held={pid:CURP.id,t:CURP.story.draft};
   ST_TEXT=CURP.story.draft; ST_PARSED=ST_TEXT.trim()?parseStory(ST_TEXT):null; ST_OWN=CURP;
   SRC_VERDICTS=Array.isArray(CURP.story.draftVerdicts)?CURP.story.draftVerdicts.slice():[];
   SRC_VERDICT_TEXT=SRC_VERDICTS.length?ST_TEXT.trimEnd():'';
@@ -9606,7 +9606,7 @@ function srcFirstTap(e){
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
  if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
-  if(SRC_OPENED||srcSpokenTo()||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
+  if(SRC_OPENED||srcSpokenTo()||(STV.held&&STV.held.asked)||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
   if(typeof tutOpenNow==='function'&&tutOpenNow())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
   if(typeof OB!=='undefined'&&OB.open)return;
