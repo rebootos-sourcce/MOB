@@ -1,10 +1,10 @@
 # What's running
 
-## 25 December, 01:45 UTC. The newest note, and it wins over every one below
+## 25 December, 02:05 UTC. The newest note, and it wins over every one below
 
 **The build machine restarted at about 01:33 UTC on 25 December.** Every builder was stopped in the middle of its work and is being started again. Nothing published was lost.
 
-**Where the alpha stands: 53 of 192 done, 27 percent. Counting what is live and still to try, 109 of 192, 56 percent.** It was 44 of 155, 28 percent, and 55 percent. Nine more lines are done. The percent fell because the list grew by 37: the new card for his talk, the onboarding card (now counted, since the alpha opens with it) and two plans. Four lines on "CQ in a live talk" went back from to try to being built, because he tried them and they failed.
+**Where the alpha stands: 60 of 192 done, 31 percent. Counting what is live and still to try, 117 of 192, 60 percent.** It was 44 of 155, 28 percent, and 55 percent. Sixteen more lines are done. The percent fell because the list grew by 37: the new card for his talk, the onboarding card (now counted, since the alpha opens with it) and two plans. Four lines on "CQ in a live talk" went back from to try to being built, because he tried them and they failed.
 
 **His verdict on his talk with CQ, 24 December, in his words**
 
@@ -16,7 +16,7 @@
 
 **What went wrong, from two reviews of the code:** a fixed line in the app, not the model, said shame in the solar plexus. A check on one small word ("I, or it?") threw his sentence away. "New thread" is not a phrase the app knows. None of his complaints was heard as one. The app fixes are on side copies. The server half, Reboot-OS pull request 187, was merged on his typed yes (`fce5e191`, its server run is green). Its separate gate run reads failed, as on the server commits around it.
 
-**Live now, by a green publish (`360952411` carries every one), to try**
+**Live now, by a green publish (`5340ca81d` carries every one), to try**
 
 - Stories kept through a line break and named in his words, and saved talks CQ can release (`fee6e0390`).
 - The daily reading written from the whole record (`86005d9fc`). On when signed in, with a switch in Settings, Privacy. How well it writes is not measured.
@@ -27,11 +27,13 @@
 - A talk log kept on the device (`360952411`). On trunk 50 of its 51 checks pass here. The one that fails: "notes are named, and their text is not copied out". It needs a look before he leans on it.
 - Release sizes 20 to 100 in minutes, the big Quick Release that always starts, and the Field on a phone. The board still said being built; they were on trunk.
 
+**Dead ends from the walk, now fixed and live:** staff test profiles hidden, Intake reads the quiz, the score page names Moon and Rising, and on a phone Quick has a way out, the money question is a card and the release screen fits. Each test is green. CQ can be read on screen too, but its test (`talkread`) stopped part way here, so that one is to try.
+
 **Done, proven by a test on trunk:** two tabs no longer wipe each other's saves (`69f9510ac`, `twotabs` 75 and `twotabspage` 10, none failed). It was handed over as still being built, and the code says it is live; only tabs and devices joining the new quest screen is still on a side copy. Also done: no guessed body place goes to the AI (`personbrief`, 90 passed). A guessed feeling still does. Tied or blank quiz answers name nobody (`d237a47ba`, its own checks pass). The whole engine test has 2 red of 9,668: three glossary entries too long or two sentences ("account id", "cq talk", "harmonic speakers").
 
 **Quests and archetypes, the engine only:** `quest` 296 and `questwire` 46, none failed. The wiring table counts 26 joins proven, 16 with no screen yet, 10 not connected. The sample quest text is on by his word and must be hidden or replaced before 4 January.
 
-**Being built, none of it live:** CQ judging and listening; a CQ you can read and the walk's dead ends; the quest screen, its writer and CQ's part; the signal and observer tests; the close-out workflow.
+**Being built, none of it live:** CQ judging and listening; the quest screen, its writer and CQ's part; the signal and observer tests; the close-out workflow.
 
 **Two new cards.** He typed: "Yeah, have the team also spec that out and get that into the figure out what the game plan is around that. Also with the achievement system, and then get that into the what's running board or the status board." and then "And then update the status board."
 
