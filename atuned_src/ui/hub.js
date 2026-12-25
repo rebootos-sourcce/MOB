@@ -304,7 +304,8 @@ function hubWhatChanged(v,a){
 function hubHeardChanged(v,a){
  var other=hubIntent(v,{running:true});
  if((other&&other.intent!=='changed')||hubNorm(v).split(' ').length>HUB_MAX_WORDS)return false;
- hubSay(hubWhatChanged(v,a)); hubCardPaint(); return true;}
+ /* in the first turn the answer carries what comes next (ui/hubfirst.js) */
+ hubSay(hubWhatChanged(v,a)+fhAfter()); hubCardPaint(); return true;}
 function hubBegin(a){
  if(showOnly())return 'This is a worked example, so nothing runs.';
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
