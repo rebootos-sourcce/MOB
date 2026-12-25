@@ -1,5 +1,7 @@
 {
   "about": [
+    "Added 25 December: achclose, a new gate, tests/achclose.js, real Chromium, the last lines of the Achievements card: a milestone sounds the award once, after its save, and never on a refused save, with sound off or on Quiet; no award sounds over the first card or the tutorial, and it is heard with the card that names it. Red on bb7d42533.",
+    "Raised 25 December: firstsession 170 to 184. The first-session card stands clear of the top bar, the storage notice, the talk, the typing line and the three symbols, with space, at 1600 and 390, and the ending is read again once the notice is up. Red on bb7d42533 at 390: the card stood over the bar and the notice, and over the talk at both widths (4 fail). Read off a green run.",
     "Raised 25 December: cqexam 134 to 137. The last two marks of his second talk waited because the page answers some turns itself, so they read an older request; they now read only the turns that made one. Both fail on be7b2d448, the build before the fix. The third: a sentence joined to the one before it is asked about by the feeling he ends on, which failed on 8f629f9b1. Read off a green run.",
     "Added 24 December, the dead ends of a first visit, real Chromium at 1600 and 390, each red on fee6e0390: talkread 34 (every line CQ says is on the text screen as it is said, and a held one is not), nostaff 11 (no test cases outside developer mode), intakequiz 8 (the intake header reads the laws the quiz measured), quizsigns 5 (Moon and Rising by name or not at all) and phoneout 12 (Quick has a way out, the question card is a card, the run fits). Raised firstrun 139 to 141: the card does not give up behind the sign up door. Read off green runs.",
     "Added 24 December: bodyclean 16, a new gate, tests/bodyclean.js, owner rulings on the Body page (saboteurs on top, a 1px pin divider, a selected empty part turns dark, meridians inside the outline, Nerve paths as a row, one tile). Read off a green run; 13 of its 16 are red on 874b20539.",
@@ -497,7 +499,8 @@
     "hubloop": 68,
     "talkjudge": 143,
     "storyname": 77,
-    "firstsession": 170,
+    "achclose": 21,
+    "firstsession": 184,
     "hubwants": 31,
     "questpage": 60,
     "listening": 33,
