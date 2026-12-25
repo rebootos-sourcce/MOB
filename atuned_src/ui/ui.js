@@ -461,7 +461,10 @@ function wireKey(k){return k&&k.key||null;}
 function fieldWireReading(k){return k&&k.ids.length?sonifyLink(k.key,k.ids,sonifyMode(),k.tension):null;}
 function wireTouch(k){
  var was=WIRE_AT; WIRE_AT=wireKey(k);
- if(WIRE_AT&&WIRE_AT!==was&&typeof sfx==='function')sfx('spark',false,fieldWireReading(k));}
+ /* A MOUSE CROSSING THE FIELD TICKS AND DOES NOT SING, 25 December: the
+    thread's own notes are for a thread touched on purpose, by a finger or a
+    pen (below). A sweep over the wheel was a run of chords nobody asked for. */
+ if(WIRE_AT&&WIRE_AT!==was&&typeof sfx==='function')sfx('spark');}
 var FIELD_SON_AT=null;
 function fieldSonReading(h){
  if(!h)return null;

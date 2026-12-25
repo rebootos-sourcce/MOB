@@ -268,7 +268,9 @@ var QST_DO={
  finish:function(id){questSave(function(p){return questComplete(p,id,QST_ME);},'Finished.');},
  plan:function(id,yes){questSave(function(p){return questAnswer(p,id,yes==='1',QST_ME);},yes==='1'?'Changed.':'Left as it was.');},
  landed:function(id,yes){var on=yes==='1';
-  if(questSave(function(p){return confirmEmbodiment(p,id,on,QST_ME);},on?'It landed.':'')&&!on)status('Not yet.');},
+  if(!questSave(function(p){return confirmEmbodiment(p,id,on,QST_ME);},on?'It landed.':''))return;
+  if(!on)status('Not yet.');
+  else if(typeof sfx==='function')sfx('done');},
  notme:function(id,code){questSave(function(p){return questCorrect(p,id,code,QST_ME);},'Taken off this quest.');}};
 function questSetLv(id,n){
  return questSave(function(p){return questSetLevel(p,id,n,QST_ME);},'Level '+n+'.');}

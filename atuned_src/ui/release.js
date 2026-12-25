@@ -2671,7 +2671,7 @@ function relCoolDown(){
     room argument lets it through the release's own hold. */
  /* a run settled at boot (relResume) is not heard ending: nobody pressed
     anything, and relResume says what was kept in its own words */
- if(!RUN.resumed&&typeof sfx==='function')sfx('done',true);
+ if(!RUN.resumed&&typeof sfxRunEnd==='function')sfxRunEnd(RUN.halted,relToneOn());
  if(!RUN.resumed&&RUN.saved&&RUN.halted&&reach<planN&&typeof status==='function')
   status(RUN.rerun?'Rerun ended early. A rerun costs nothing.'
    :'Release ended early. You were charged only for the lines you reached.');
