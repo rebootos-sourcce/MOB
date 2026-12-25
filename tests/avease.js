@@ -6,6 +6,7 @@
      LIGHTS   the loop's lights and the breath do not jump while the speeds change
      ONCE     it runs once; coming back to the page does not run it again; a press ends it
      AWAY     a release done from another page is eased on the first visit to the Avatar
+     COVERED  nothing is drawn behind an open release, and it draws again when the release closes
      CUT      a slider, a profile and reduced motion change the picture at once */
 const {chromium}=require('playwright');const path=require('path');
 const FILE=process.env.ATUNED_FILE||path.resolve('source.html');
@@ -75,6 +76,16 @@ let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '
   const i=PEOPLE.findIndex(x=>(x.nm||x.name)==='Ana');loadP(i);SHOW_RECS.length=0;goAv();render();o.pr=!!AVX.ease;o.pS=snap();o.pT=truth();return o;});
  ok(!C.sl&&same(C.sS,C.sT),'CUT: a slider changes the picture at once');ok(!C.pr&&same(C.pS,C.pT),'CUT: a profile changes the picture at once');
  ok(!p.errs.length,'no page error '+J(p.errs.slice(0,3)));
+ /* COVERED: nothing is drawn behind an open release, and the scene comes back by itself when it closes */
+ const p2=await open(false);
+ const V=await p2.evaluate(async()=>{const o={},wait=ms=>new Promise(r=>setTimeout(r,ms));let n=0;const x=AVX.canvas.getContext('2d'),c=x.clearRect;x.clearRect=function(){n++;return c.apply(x,arguments);};
+  const count=async()=>{await wait(500);n=0;const t=AVX.t;await wait(1200);return [n,+(AVX.t-t).toFixed(3)];};
+  render();o.open=await count();const ids=W.filter(a=>a.cf&&a.sq>0).slice(0,1).map(a=>a.i);relPick(ids);o.rel=RUN.open;o.behind=await count();
+  relClose();o.shut=!RUN.open;o.back=await count();return o;});
+ ok(V.open[0]>3&&V.open[1]>.1,'COVERED: the scene draws while no release is open, '+J(V.open));
+ ok(V.rel&&V.behind[0]===0&&V.behind[1]===0,'COVERED: nothing is drawn behind an open release, '+J(V.behind));
+ ok(V.shut&&V.back[0]>3&&V.back[1]>.1,'COVERED: it draws again once the release closes, '+J(V.back));
+ ok(!p2.errs.length,'no page error, covered '+J(p2.errs.slice(0,3)));
  const q=await open(true);
  const D=await q.evaluate(()=>{render();const o={old:snap()};RUN.open=true;rel();render();RUN.open=false;render();o.e=!!AVX.ease;o.n=AVX.eased;o.s=snap();o.t=truth();return o;});
  ok(!same(D.old,D.t,1e-4)&&!D.e&&!D.n&&same(D.s,D.t),'REDUCED: the new picture and nothing else');
