@@ -309,6 +309,8 @@ BROWSER = {
 # the pluck, 24 December: sixty invented talks headless (tests/pluck.js), and the page's half, one voice a turn (tests/pluckpage.js).
     'pluck': ('node tests/pluck.js', 20),
     'pluckpage': ('node tests/pluckpage.js', 20),
+# CQ as a guide, 25 December: the twenty rows of its exam against the engine, headless (tests/cqguide.js).
+    'cqguide': ('node tests/cqguide.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
 # from talk to release, 24 December (tests/storyname.js).

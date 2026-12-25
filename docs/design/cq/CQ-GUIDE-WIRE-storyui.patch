@@ -1,0 +1,73 @@
+diff --git a/atuned_src/ui/storyui.js b/atuned_src/ui/storyui.js
+index 3a2c54eb0..d8d2017eb 100644
+--- a/atuned_src/ui/storyui.js
++++ b/atuned_src/ui/storyui.js
+@@ -2509,7 +2509,7 @@ function srcPluckCur(turn,model){
+  try{
+   cx={safe:stSafe(), mis:catchMis(u), cq:prev&&prev.q||'', follow:!!SRC_THR.active&&SRC_THR.active!==P.active,
+    /* where it sits, Release it? and a request to go deeper go before a pluck */
+-   quiet:!!(srcTurnRead().act||srcTurnRead().deep||SRC_DEEP||u.ask||lucHush(u.t)||srcShiftAsk(u.t)||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet)};
++   quiet:!!(srcTurnRead().act||srcTurnRead().deep||SRC_DEEP||u.ask||lucHush(u.t)||srcShiftAsk(u.t)||stOfferNow()||turn.act||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||SRC_CPRESS||!/^(?:ask|listen)$/.test(turn.move)||srcNoAsk(null)||srcIdentityPlan(turn).quiet||(model&&cqgRead(u.t,srcGuideCtx(u,srcCqLast())).k))};
+   out=pluckStep(st,u.t,cx);
+  }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
+  P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
+@@ -3075,7 +3075,7 @@ function srcLandVerdicts(verdicts){
+  stDraft();
+  if(STV.draftT)stDraftSave();
+ }
+-function srcFresh(){SRC_PLUCK={row:null}; if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
++function srcFresh(){SRC_PLUCK={row:null}; SRC_GUIDE={};  if(typeof HUB!=='undefined'&&HUB)HUB.turned={}; /* a new talk may be offered again what the last one turned down */
+  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
+  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
+  /* a new entry is a new conversation, so it is greeted once again and the
+@@ -5279,6 +5279,11 @@ function srcNoAsk(cur){
+   if(!/\?["'\u201d\u2019)]*\s*$/.test(String(r.q||'')))break;
+   run++;}
+  return run>=2;}
++/* CQ AS A GUIDE, 25 December (engine/cqguide.js): the one instruction this turn
++   goes with, and the bad replies it may not say. SRC_GUIDE is what this talk has
++   used already: a hold and a repeat are named once each. */
++var SRC_GUIDE={};
++function srcGuideCtx(user,prev,guide){return {turns:srcMine(user),prev:prev,done:SRC_GUIDE,quiet:srcStopAsked(),guide:guide};}
+ function srcModelAsk(cur,kind,turn,plan,tries){
+  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
+  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
+@@ -5323,6 +5328,8 @@ function srcModelAsk(cur,kind,turn,plan,tries){
+     is what it found worth asking about. The model is told to aim at it where
+     it fits; the canned question itself plays only if the model fails. */
+  ticket.hint=srcModelTopic(cur,plan,sent.text,turn,who);
++ ticket.guide=cqgRead(user.t,srcGuideCtx(user,srcCqLast()));
++ if(ticket.guide.k==='hold'||ticket.guide.k==='again')SRC_GUIDE[ticket.guide.k]=true;
+  ticket.pluck=SRC_PLUCK.note&&SRC_PLUCK.row===user?ticket.hint:'';
+  ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
+  ticket.scopeSession=!!(useV2&&session);
+@@ -5360,8 +5367,8 @@ function srcModelAsk(cur,kind,turn,plan,tries){
+  ticket.abilities=useV2&&SRC_MODEL.wantsReady&&typeof hubAbilities==='function'?hubAbilities():[];
+  srcTimingMark('modelDispatch',ticket.timing);
+  var call=useV2?
+-  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur),ticket.briefText,ticket.abilities,
+-   {catching:catchWants(user),pluck:ticket.pluck,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
++  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcNoAsk(cur)&&!ticket.guide.k,ticket.briefText,ticket.abilities,
++   {catching:catchWants(user),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
+   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
+  // Overlap the non-billable, transcript-free voice capability check with
+  // reasoning, never with a new synthesis or a typed-only turn.
+@@ -5445,7 +5452,8 @@ function srcModelLand(ticket,mt,r){
+   /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
+      when the newest one in the talk it was shown landed on the record */
+   if(kept&&srcDoneClaim(kept)&&!ticket.did)kept=SRC_NOT_DONE;
+-  if(kept&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
++  var gc=srcGuideCtx(ticket.user,fctx.prev,ticket.guide), gh=kept?cqgHold(kept,ticket.user.t,gc):null;
++  if(kept&&!gh&&!stSafe()&&srcLineOk(kept,fctx)&&(!ticket.briefText||srcBriefGround(kept,ticket.briefText,fctx.text))){
+    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
+    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
+    if(ticket.pluck&&SRC_PLUCK.row===ticket.user&&pluckAsked(kept,ticket.pluck)){SRC_PLUCK.asked={key:row.key,q:kept}; SRC_THR.held=null;}
+@@ -5458,7 +5466,7 @@ function srcModelLand(ticket,mt,r){
+       the one neutral line that stands anyway when the second reply is held
+       too. The neutral line plays at once now. ticket.tries and retry are
+       still carried, nothing else reads them. */
+-   row.tq=row.q; var nl=srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
++   row.tq=row.q; var nl=cqgLine(ticket.user.t,gc,gh).filter(function(l){return srcLineOk(l,fctx);})[0]||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
+  if(!current)return;
+  srcTimingMark('lineChecked',ticket.timing);
+  if(row.q)srcTimingMark('approvedText',ticket.timing);
