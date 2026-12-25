@@ -270,6 +270,8 @@ function setTab(i){
  if(S.tab===TAB.PRACTITIONER&&i!==TAB.PRACTITIONER&&typeof pracLeave==='function')pracLeave();
  S.tab=i; S.pin=null;
  if(typeof tabKeep==='function')tabKeep(S.tab);
+ /* the cards that open move with the person, ui/revealcards.js */
+ if(typeof rvSoon==='function')rvSoon();
  /* THE HOSTS ARE SHOWN FROM BOTH TABLES. This walked TABDEF alone and
     Settings was shown and hidden by hand below, which held while Settings was
     the only surface with no door. At KT Games came off the bar into TABEXTRA
