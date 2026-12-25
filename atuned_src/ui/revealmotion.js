@@ -52,10 +52,10 @@ function rvmRoom(L,el,pan,from,to,at,ms,ez){var solo=pan.querySelectorAll('.r11-
  if(!solo){rvmA(L,pan.querySelector('.rvc-frame'),[{transform:'scaleY('+(1-d*from/H)+')'},{transform:'scaleY('+(1-d*to/H)+')'}],at,ms,ez);while(k=k.nextElementSibling)if(k.classList.contains('r11-sch'))mv(k,-d*from,-d*to);}}
 /* a press answered by script, a changed page: the same way out */
 var RVM_FIN=null;
-function rvmRun(L,pan,end){return new Promise(function(done){var over=false,W=innerWidth,rz=function(){if(innerWidth!==W)fin();},fin=function(){if(over)return;over=true;RVM_FIN=null;pan.removeEventListener('pointerdown',fin,true);pan.removeEventListener('focusin',fin,true);removeEventListener('resize',rz);end();L.forEach(function(a){a.cancel();});done();};
+function rvmRun(L,pan,end){return new Promise(function(done){var over=false,W=innerWidth,rz=function(){if(innerWidth!==W)fin();},fin=function(){if(over)return;over=true;RVM_FIN=null;pan.removeEventListener('pointerdown',fin,true);pan.removeEventListener('focusin',fin,true);atuResizeOff(rz);end();L.forEach(function(a){a.cancel();});done();};
  RVM_FIN=fin;
  /* the way out: a press, a Tab into the card or a turned phone finishes it at once */
- pan.addEventListener('pointerdown',fin,true);pan.addEventListener('focusin',fin,true);addEventListener('resize',rz);Promise.all(L.map(function(a){return a.finished;})).then(fin,fin);});}
+ pan.addEventListener('pointerdown',fin,true);pan.addEventListener('focusin',fin,true);atuResize(rz);Promise.all(L.map(function(a){return a.finished;})).then(fin,fin);});}
 /* o.ground false: the panel is already there and only what is in it is new.
    o.room false: nothing has to step aside, which is so when it is right of the
    circle on Story and when it was drawn off the foot of a phone's screen. */

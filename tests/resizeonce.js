@@ -61,10 +61,11 @@ const PROBE=()=>{
 const WRAP=()=>{
  /* a function declared at the top of the script is a property of the window,
     and a call to it by name reads that property, so this counts the call */
- const w=(fn,k)=>{const f=window[fn]; if(typeof f!=='function'){(window.__miss=window.__miss||[]).push(fn);return;}
-  window[fn]=function(){__rz.add(k);return f.apply(this,arguments);};};
+ const w=(fn,k,only)=>{const f=window[fn]; if(typeof f!=='function'){(window.__miss=window.__miss||[]).push(fn);return;}
+  window[fn]=function(){if(!only||String(new Error().stack).indexOf(only)>=0)__rz.add(k);return f.apply(this,arguments);};};
  w('layout','wheel'); w('render','rails'); w('gdPlace','screen guide');
- w('renderMap','body map'); w('tutBlocks','first run card'); w('pwTipHide','paywall card'); w('qrPopZoom','release pop up');
+ w('renderMap','body map'); /* the reveal cards ask it for the circle's place too, and theirs is not this card */
+ w('tutBlocks','first run card','tutPlace'); w('pwTipHide','paywall card'); w('qrPopZoom','release pop up');
  w('envStagePaint','room'); w('clRender','compass');
 };
 async function open(browser,w,h,own){
@@ -101,6 +102,9 @@ const once=(n,k,where)=>ok(n[k]===1,where+': thirty resize events in one frame r
   await go(p,'STORY');
   ok(await p.evaluate(()=>TUT.open||tutOpen(true)),'the first run card opens');
   await p.waitForTimeout(700);
+  /* the card asks for its place once more, 400 ms after it opens. On a slow machine that timer was still waiting
+     here and was counted as a second redraw, so the wait is on the page's own clock, behind it */
+  await p.evaluate(()=>new Promise(r=>setTimeout(r,500)));
   n=await burst(p); once(n,'first run card','Story, the first run card open');
   /* a card that closed while a frame was waiting is not placed by it */
   const late=await p.evaluate(()=>new Promise(d=>{__rz.n={};__rz.on=true;window.dispatchEvent(new Event('resize'));const at=__rz.n['first run card']||0;

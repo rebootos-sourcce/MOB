@@ -14028,7 +14028,7 @@ body.rm .j3-cap.new .j3-chip,body.rm .j3-cap.new .j3-tag{animation:none}
 .j3-oh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .j3-when{font-size:13px;line-height:18px;font-weight:500;color:#6F675F}
 .j3-del{flex:none;width:44px;height:44px;margin-right:-12px;border:0;border-radius:50%;background:none;color:#6F675F;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.j3-del:hover,.j3-del:focus-visible{color:#A8332F;background:#F4F1EE}
+.j3-del:hover,.j3-del:focus-visible{color:#A8332F;background:#F2F2F2}
 .j3-ot{margin:0;font-size:15px;line-height:23px;color:#1B1714;overflow-wrap:anywhere;white-space:pre-wrap}
 .j3-ask{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid #E3E0DC;font-size:14px;line-height:20px;color:#1B1714}
 .j3-yn{display:flex;gap:12px;margin-top:8px}
@@ -14145,6 +14145,10 @@ body.tab-story.st-full .st-flow{grid-template-columns:minmax(0,1fr);grid-templat
 body.tab-story.st-full .st-colw{grid-column:1;flex:1 1 auto}
 body.tab-story.st-full #stjr{position:relative;background:#FFFFFF;border:0;box-shadow:none;border-radius:20px;padding:0;color:#1B1714;justify-content:center;align-items:center}
 body.tab-story.st-full #stjr>#unicloud{display:none}
+/* the room has the dial and no text under it (rules 261 to 266). The sentence on what was set aside came back,
+   squeezed beside her, when the box was shown again for the reply and the safety line, 22 December */
+body.tab-story.st-full #stsrc>.src-aside{display:none}
+body.tab-story.st-full #stsrc:has(>.src-aside):not(:has(>:not(.src-aside))){display:none}
 /* NO ATMOSPHERE ON THE PAGE, 25 December, his words: "I don't want the blue showing through at all...
    Not over the rest of the website." The person's atmosphere is inside the dial and nowhere else
    (ui/srcface.js). Journal's column stays clear so its white is the panel's own, and the page-wide
