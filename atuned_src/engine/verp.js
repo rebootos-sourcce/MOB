@@ -636,7 +636,9 @@ function leanRead(r){
     Summary. So read says whether there is anything under ben and mal at all,
     and with story cues and no field the story speaks alone rather than being
     blended toward a benign prior nobody measured. */
- var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined;
+ /* AND NONE WHILE NOTHING HAS BEEN FELT (r.felt, compute.js). A quiz record
+    has all 21 laws and no charge, and the laws alone read positive 100. */
+ var fieldKnown=!!r&&r.malig!==null&&r.malig!==undefined&&r.felt!==false;
  out.read=fieldKnown;
  if(!tot) return out;
  var storyMal=mal/tot*100;

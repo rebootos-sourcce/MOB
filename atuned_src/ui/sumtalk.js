@@ -75,8 +75,8 @@ function sumTalkOpening(r){
    worked example's stack was written for it. */
 function sumStackRead(chosen){
  var p=PEOPLE[S.who]||PEOPLE[0], sp=spiritual(p.nm)||spiritualOf(bornAsBirth(CURP));
- var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=archMine(), pick=S.arcs||[];
- var domSet=ex||String(S.doms||[])!=='0', arcSet=ex||!!(CURP&&CURP.archSeed)||String(pick)!=='0,1';
+ var ex=!chosen||(typeof showOnly==='function'&&showOnly()), ar=archMine();
+ var set=stackSet(), domSet=ex||set.dom, arcSet=ex||set.arc;
  var roots=domSet?ssRoots(sp):(sp&&sp.root?[sp.root]:[]).concat((S.roots||[]).filter(function(x){return !sp||x!==sp.root;}));
  return {roots:roots,
   doms:(domSet?S.doms||[]:[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm;}),
