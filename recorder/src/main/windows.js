@@ -37,7 +37,7 @@ function createControlWindow() {
     minHeight: 480,
     frame: false,
     resizable: true,
-    backgroundColor: '#14161a',
+    backgroundColor: '#FFFFFF', // the snow shell (--bg), so the panel never flashes dark
     title: 'MOB Recorder',
     ...(app.isPackaged ? {} : { icon: APP_ICON }),
     // The panel may throttle in the background; it has nothing to keep alive

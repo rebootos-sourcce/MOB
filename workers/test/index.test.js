@@ -28,11 +28,20 @@ class FakeBucket {
     this.objects.set(key, { buf, contentType, etag });
     return { etag, size: buf.byteLength };
   }
-  async get(key) {
+  async head(key) {
+    const obj = this.objects.get(key);
+    return obj ? { size: obj.buf.byteLength } : null;
+  }
+  // `opts.range` mirrors R2's own get(): { offset, length } in bytes.
+  async get(key, opts = {}) {
     const obj = this.objects.get(key);
     if (!obj) return null;
+    const size = obj.buf.byteLength;
+    const offset = opts.range ? opts.range.offset : 0;
+    const length = opts.range ? opts.range.length : size;
     return {
-      body: new Response(obj.buf).body,
+      body: new Response(obj.buf.slice(offset, offset + length)).body,
+      size,
       httpEtag: obj.etag,
       writeHttpMetadata(headers) { headers.set('content-type', obj.contentType); },
     };
@@ -237,4 +246,52 @@ test('shareable link: downloading a key that was never uploaded is a 404, not a 
   const { downloadUrl } = await shareRes.json();
   const res = await worker.fetch(new Request(downloadUrl), env, {});
   assert.equal(res.status, 404);
+});
+
+// Found by the live upload test: a share link is a video someone opens in a
+// browser, and browsers seek (Safari refuses to play at all) only when the
+// server honors Range requests with 206 + Content-Range.
+async function uploadedShareUrl(env, key, bytes) {
+  const presignRes = await authedRequest(env, '/presign', { method: 'POST', body: { key, mimeType: 'video/mp4', deviceId: 'device-a' } });
+  const { presignedUrl } = await presignRes.json();
+  await worker.fetch(new Request(presignedUrl, { method: 'PUT', headers: { 'Content-Type': 'video/mp4' }, body: bytes }), env, {});
+  const shareRes = await authedRequest(env, '/presign-download', { method: 'POST', body: { key } });
+  return (await shareRes.json()).downloadUrl;
+}
+
+test('shareable link: a full download advertises Accept-Ranges and its length', async () => {
+  const env = makeEnv();
+  const url = await uploadedShareUrl(env, 'rec-range.mp4', '0123456789');
+  const res = await worker.fetch(new Request(url), env, {});
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('accept-ranges'), 'bytes');
+  assert.equal(res.headers.get('content-length'), '10');
+  assert.equal(await res.text(), '0123456789');
+});
+
+test('shareable link: a Range request returns 206 with only those bytes', async () => {
+  const env = makeEnv();
+  const url = await uploadedShareUrl(env, 'rec-range.mp4', '0123456789');
+  const res = await worker.fetch(new Request(url, { headers: { Range: 'bytes=2-5' } }), env, {});
+  assert.equal(res.status, 206);
+  assert.equal(res.headers.get('content-range'), 'bytes 2-5/10');
+  assert.equal(res.headers.get('content-length'), '4');
+  assert.equal(await res.text(), '2345');
+});
+
+test('shareable link: an open-ended Range (bytes=N-) runs to the end of the file', async () => {
+  const env = makeEnv();
+  const url = await uploadedShareUrl(env, 'rec-range.mp4', '0123456789');
+  const res = await worker.fetch(new Request(url, { headers: { Range: 'bytes=7-' } }), env, {});
+  assert.equal(res.status, 206);
+  assert.equal(res.headers.get('content-range'), 'bytes 7-9/10');
+  assert.equal(await res.text(), '789');
+});
+
+test('shareable link: a Range starting past the end of the file is 416', async () => {
+  const env = makeEnv();
+  const url = await uploadedShareUrl(env, 'rec-range.mp4', '0123456789');
+  const res = await worker.fetch(new Request(url, { headers: { Range: 'bytes=50-60' } }), env, {});
+  assert.equal(res.status, 416);
+  assert.equal(res.headers.get('content-range'), 'bytes */10');
 });

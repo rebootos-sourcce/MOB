@@ -18,12 +18,12 @@
 //   desktop --[HTTPS]--> Worker /queue       (enqueue distribution job)
 //   Worker  --[Queue]--> DistributionCoordinator DO (tracks progress, retries)
 
-const https    = require('https');
 const fs       = require('fs');
 const db       = require('../db/sqlite');
 const settings = require('../settings');
 const { getDeviceId } = require('../identity');
 const { signDeviceToken } = require('./deviceAuth');
+const { transportFor } = require('./transport');
 
 function getWorkerUrl() {
   return process.env.CLOUDFLARE_WORKER_URL || settings.get().cloudflare?.workerUrl || null;
@@ -79,10 +79,13 @@ async function uploadToR2(filePath, presignedUrl, mimeType, onProgress, signal) 
     fileStream.on('error', () => {}); // destroy() below triggers this; already handled via req's abort
     if (signal) signal.addEventListener('abort', () => fileStream.destroy(), { once: true });
 
-    const url = new URL(presignedUrl);
+    // http for a local `wrangler dev` Worker, https otherwise (transport.js)
+    let client, port, url;
+    try { ({ client, port, parsed: url } = transportFor(presignedUrl)); }
+    catch (err) { fileStream.destroy(); return reject(err); }
     const options = {
-      hostname: url.hostname,
-      port: url.port || 443, // a presigned URL with a non-default port used to connect to :443 anyway
+      hostname: url.hostname.replace(/^\[|\]$/g, ''),
+      port,
       path: url.pathname + url.search,
       method: 'PUT',
       headers: {
@@ -92,7 +95,7 @@ async function uploadToR2(filePath, presignedUrl, mimeType, onProgress, signal) 
       signal,
     };
 
-    const req = https.request(options, (res) => {
+    const req = client.request(options, (res) => {
       let body = '';
       res.on('data', d => body += d);
       res.on('end', () => {
@@ -225,10 +228,12 @@ async function syncDistribution(distributionId, onProgress = () => {}, signal) {
 function jsonPost(url, body, bearerToken, signal) {
   return new Promise((resolve, reject) => {
     if (signal && signal.aborted) return reject(new DOMException('Canceled', 'AbortError'));
-    const parsed = new URL(url);
+    let client, port, parsed;
+    try { ({ client, port, parsed } = transportFor(url)); }
+    catch (err) { return reject(err); }
     const options = {
-      hostname: parsed.hostname,
-      port: parsed.port || 443, // same latent bug as uploadToR2's options — a non-default port used to connect to :443 anyway
+      hostname: parsed.hostname.replace(/^\[|\]$/g, ''),
+      port,
       path: parsed.pathname + parsed.search,
       method: 'POST',
       headers: {
@@ -238,7 +243,7 @@ function jsonPost(url, body, bearerToken, signal) {
       },
       signal,
     };
-    const req = https.request(options, (res) => {
+    const req = client.request(options, (res) => {
       let data = '';
       res.on('data', d => data += d);
       res.on('end', () => {

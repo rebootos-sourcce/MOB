@@ -108,6 +108,31 @@ function merge(base, patch) {
   return out;
 }
 
+/**
+ * DEFAULTS overlaid with what was read from disk. Differs from merge() in
+ * two ways that only matter at load time:
+ *  - every nested object is a fresh copy. merge() only copies along the
+ *    patched path, so with an empty/partial file `cache.recording` WAS
+ *    `DEFAULTS.recording`, and load()'s saveDir assignment (or any caller
+ *    mutating settings.get()) wrote straight into the exported DEFAULTS.
+ *  - a stored value of the wrong shape where a section is expected
+ *    (`"recording": null`, a top-level array/string) is ignored instead of
+ *    replacing the section — settings.json parsed fine but load() then threw
+ *    on `cache.recording.saveDir`, which is a crash on every launch.
+ */
+function withDefaults(defaults, stored) {
+  const src = isObj(stored) ? stored : {};
+  const out = {};
+  for (const k of Object.keys(defaults)) {
+    if (isObj(defaults[k])) out[k] = withDefaults(defaults[k], src[k]);
+    else out[k] = k in src ? src[k] : defaults[k];
+  }
+  for (const k of Object.keys(src)) {
+    if (!(k in defaults)) out[k] = src[k];
+  }
+  return out;
+}
+
 function load() {
   if (cache) return cache;
   let stored = {};
@@ -126,7 +151,7 @@ function load() {
       } catch (_) { /* best effort */ }
     }
   }
-  cache = merge(DEFAULTS, stored);
+  cache = withDefaults(DEFAULTS, stored);
   if (!cache.recording.saveDir) {
     cache.recording.saveDir = path.join(app.getPath('videos'), 'MOB Recorder');
   }

@@ -175,7 +175,10 @@ recorder/
 │   ├── smoke.js                  # headless end-to-end recording self-test
 │   ├── shot.js                   # window screenshot capture for layout review
 │   └── check-syntax.js           # recursive node --check over src/
-├── test/                         # node:test unit tests (npm test)
+├── test/                         # node:test unit tests (npm test), one <module>.test.js each:
+│                                 #   intelligence, edl, shapes, key, pcm, region, voice,
+│                                 #   deviceAuth, transport, db-sqlite, settings, logger,
+│                                 #   identity, recording-files
 └── src/
     ├── main/
     │   ├── main.js               # app lifecycle, recording state machine, IPC, hotkeys
@@ -213,6 +216,12 @@ suite (`node --test` — zero extra dependencies) over the pure algorithm module
 caption formation, hashtag TF-IDF, energy scoring, EDL timestamp remapping. These need
 no Electron, DB, or filesystem and run in well under a second.
 
+The suite also covers the main-process foundation modules — `settings.js`, `logger.js`,
+`identity.js`, `recording-files.js` (plus `voice.js`, the Cloudflare `deviceAuth.js` /
+`transport.js`, region math, PCM helpers and the SQLite layer). Those tests stub
+`require('electron')` and work in throwaway temp directories, so they still need no
+Electron runtime.
+
 `npm run smoke` launches the real app with synthetic camera/mic devices, records the
 screen for 4 seconds, finalizes to MP4, and exits 0 on success. `MOB_SMOKE_SHAPE=hexagon`
 records with a given bubble shape so the overlay can be checked.
@@ -248,10 +257,16 @@ export, LUT grading, speaker diarization, and more — each with why), see
   that window sits relative to the bubble.
 - Bubble dragged onto a monitor that isn't being recorded simply won't appear in the video.
 - Camera background blur / virtual background is not implemented yet.
-- Voice commands exist (`src/main/voice.js`) but are not reachable in practice — the wake
-  word is a placeholder and recognition needs an API key with nothing to set it to.
-- Distribution uploads to R2 but doesn't publish anywhere or return a shareable link; see
-  `docs/adr/` and the task board for the current state of the Cloudflare Worker side.
+- Voice commands (`src/main/voice.js`) are off unless you set them up by hand. Recognition
+  uses Vosk — offline, no API key — but `vosk` is an *optional* dependency (a native module
+  that may not install on every machine) and nothing downloads a model: one has to be
+  placed at `<userData>/vosk-model`. Without both, voice stays disabled. The "Hey MOB" wake
+  word is a further optional layer needing `PICOVOICE_API_KEY` and
+  `@picovoice/porcupine-node`, which is not in `package.json`; without it every utterance
+  is matched against the command grammar directly.
+- Distribution uploads to R2 and, once the Cloudflare Worker in `../workers/` is deployed
+  and its URL/token are configured, returns a time-limited share link (7 days by default).
+  It does not publish to any social platform.
 
 If something breaks, use the **Diagnostics** card (bottom of the Camera tab) to copy
 version, platform, encoder support, and recent log lines in one click — the underlying

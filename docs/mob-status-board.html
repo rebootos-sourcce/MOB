@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOB Status Board</title>
+<meta name="claude:search" content="Status board for the MOB Recorder build. Shows overall percent complete, eight systems with their subsystems scored as built, tested and live, the build order, the agents working now, open questions and repo health. White page with one dark ring instrument, numbers first.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;450;500;550;600&display=swap">
+<style>
+:root{
+  --bg:#FFFFFF;--ink:#1B1714;--mid:#57504A;--dim:#6F675F;
+  --hair:rgba(27,23,20,.10);--hair-2:rgba(27,23,20,.16);
+  --fill:#E6EBED;--fill-edge:rgba(20,23,28,.11);
+  --sky:#2F6E92;--on-sky:#F4F8FA;--nav-track:#EEF5F9;--nav-pill:#7EB8D4;--nav-on:#0B1418;
+  --rail-a:#F2F7FA;--rail-b:#DEE8EF;--rail-edge:#BCD3E0;
+  --stage:#21272A;--well:#0D1014;--stage-ink:#EFEDE8;--stage-mid:rgba(255,255,255,.88);--stage-dim:rgba(255,255,255,.66);
+  --stage-edge:rgba(255,255,255,.09);--stage-edge-2:rgba(255,255,255,.24);
+  --alarm:#D41200;--good:#1F8560;--bad:#A8413C;--au:#8A6B24;
+  --root:#D6524C;--sacral:#D8924E;--solar:#DABF6A;--heart:#5FD5A6;--throat:#5EBBDB;--eye:#7D93E0;--crown:#A77EDB;--skyb:#7EB8D4;
+  --sans:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r-stage:20px;--r:16px;--r-tile:14px;--r-xs:8px;--r-pill:999px;
+  --ease-out:cubic-bezier(.22,1,.36,1);--t-element:220ms;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:450 14.5px/1.5 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 48px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--hair);margin-bottom:16px}
+.bar{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-size:18px;letter-spacing:.075em;color:var(--sky);font-weight:400}
+.nav{display:flex;background:var(--nav-track);border-radius:var(--r-pill);padding:0 4px;overflow-x:auto;max-width:100%}
+.nav a{font-size:13px;font-weight:550;color:var(--mid);text-decoration:none;padding:0 14px;height:40px;display:flex;align-items:center;border-radius:var(--r-pill);white-space:nowrap;transition:background var(--t-element) var(--ease-out)}
+.nav a.on{background:var(--nav-pill);color:var(--nav-on)}
+.nav a:focus-visible,.q:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.asof{margin-left:auto;font-size:13px;color:var(--dim)}
+h2{font-size:13px;font-weight:550;color:var(--mid);margin:0 0 10px}
+section{scroll-margin-top:76px;margin-top:28px}
+
+/* top: left rail list, stage, right rail */
+.top{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,300px);gap:20px;align-items:stretch}
+.syslist{display:flex;flex-direction:column}
+.sysrow{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--hair);color:inherit;text-decoration:none}
+.chip{width:14px;height:14px;border-radius:4px}
+.sysrow b{font-weight:550}
+.sysrow .n{font-size:15px}
+.tag{font-size:11.5px;font-weight:550;border-radius:var(--r-pill);padding:1px 9px;border:1px solid var(--fill-edge);background:var(--fill);color:var(--ink);margin-left:8px;white-space:nowrap}
+.stage{background:var(--stage);color:var(--stage-ink);border-radius:var(--r-stage);padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
+.stage h2{color:var(--stage-mid);align-self:flex-start}
+.ring{width:min(100%,420px);aspect-ratio:1}
+.ring text{font-family:var(--sans);fill:var(--stage-ink)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.trio>div{border:1px solid var(--stage-edge-2);border-radius:var(--r-tile);padding:10px 12px}
+.trio .v{font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.1}
+.trio .l{font-size:13px;color:var(--stage-dim)}
+.rail{background:linear-gradient(var(--rail-a),var(--rail-b));border:1px solid var(--rail-edge);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px}
+.rail h3{font-size:18px;font-weight:500;margin:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border-radius:var(--r-tile);padding:12px}
+.tile .v{font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.tile .l{font-size:13px;color:var(--mid)}
+.v.bad{color:var(--bad)}.v.good{color:var(--good)}
+
+/* build order */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.step{border:1px solid var(--hair-2);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.step.now{border-color:var(--sky);box-shadow:inset 0 0 0 1px var(--sky)}
+.step .k{font-size:24px;font-weight:600;line-height:1}
+.step .nm{font-weight:550}
+.meter{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--sky)}
+.step .ft{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mid)}
+.tag.you{background:#fff;border-color:var(--au);color:var(--au)}
+.tag.run{background:var(--sky);border-color:var(--sky);color:var(--on-sky)}
+
+/* agents */
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.agent{border:1px solid var(--hair-2);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--fill-edge)}
+.dot.run{background:var(--sky)}
+.dot.done{background:var(--good)}
+.dot.wait{background:#fff;border:1.5px solid var(--dim)}
+@media (prefers-reduced-motion:no-preference){.dot.run{animation:pulse 1.6s var(--ease-out) infinite}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,110,146,.45)}100%{box-shadow:0 0 0 9px rgba(47,110,146,0)}}
+.agent .nm{font-weight:550}
+.agent .st{grid-column:2;font-size:13px;color:var(--mid)}
+
+/* systems detail */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.card{border:1px solid var(--hair-2);border-radius:var(--r);padding:16px;scroll-margin-top:76px}
+.card .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.card .hd .nm{font-size:18px;font-weight:500;flex:1;min-width:0}
+.card .hd .p{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.sub{display:grid;grid-template-columns:minmax(0,1fr) auto 3em;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--hair);font-size:13px}
+.sub .p{text-align:right;font-weight:550}
+.sub.later{color:var(--dim)}
+.dots{display:inline-flex;gap:4px}
+.d{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--dim)}
+.d.f{background:var(--good);border-color:var(--good)}
+.d.h{background:linear-gradient(90deg,var(--au) 50%,transparent 50%);border-color:var(--au)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mid);margin:0 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* questions */
+.qs{display:flex;flex-direction:column}
+.q{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--hair)}
+.q .k{font-weight:600}
+.q .s{font-size:13px;color:var(--dim);white-space:nowrap}
+.q.done{color:var(--dim);text-decoration:line-through}
+
+@media (max-width:980px){.top{grid-template-columns:1fr}.stage{order:-1}.asof{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <span class="brand">mob</span>
+  <nav class="nav" aria-label="Sections">
+    <a href="#overview" class="on">Overview</a><a href="#order">Build order</a><a href="#agents">Agents</a><a href="#systems">Systems</a><a href="#questions">Questions</a>
+  </nav>
+  <span class="asof" id="asof"></span>
+</div></header>
+
+<div class="wrap">
+  <section id="overview" style="margin-top:0">
+    <div class="top">
+      <div><h2>Systems</h2><div class="syslist" id="syslist"></div></div>
+      <div class="stage">
+        <h2>Complete</h2>
+        <svg class="ring" id="ring" viewBox="0 0 400 400" role="img"></svg>
+        <div class="trio" id="trio"></div>
+      </div>
+      <aside class="rail"><h3>Health</h3><div class="tiles" id="health"></div></aside>
+    </div>
+  </section>
+
+  <section id="order"><h2>Build order</h2><ol class="steps" id="steps"></ol></section>
+  <section id="agents"><h2>Agents working now</h2><div class="agents" id="agentlist"></div></section>
+  <section id="systems">
+    <h2>Subsystems</h2>
+    <p class="legend" aria-hidden="true"><span><i class="d f"></i>Done</span><span><i class="d h"></i>Partial</span><span><i class="d"></i>Not yet</span><span>Dots: built, tested, live</span></p>
+    <div class="cards" id="cards"></div>
+  </section>
+  <section id="questions"><h2>Open questions</h2><div class="qs" id="qs"></div></section>
+</div>
+
+<script>
+/* ── DATA: edit here. Score = 50% built + 25% tested + 25% live. b/t/l are 0, 0.5 or 1. ── */
+const BOARD = {
+  asOf: '25 Dec 2026',
+  systems: [
+    { n: 1, name: 'Foundation', color: '--skyb', first: true, subs: [
+      ['Local database', 1, 1, .5], ['Device identity + auth', 1, 1, 0], ['Build + release pipeline', 1, 1, 1],
+      ['Settings + logs + diagnostics', 1, .5, .5], ['Recorder merged to main', 0, 0, 0] ] },
+    { n: 2, name: 'Capture', color: '--root', subs: [
+      ['Screen + camera record', 1, .5, .5], ['Encode MP4 / WebM', 1, .5, .5], ['System audio', 'later'], ['Background blur', 'later'] ] },
+    { n: 3, name: 'Edit', color: '--solar', subs: [
+      ['Transcription', 1, .5, 0], ['Cuts + trim + undo', 1, 1, 0], ['Render + clips + Studio Sound', 1, 0, 0], ['Edit by transcript', 'later'] ] },
+    { n: 4, name: 'Intelligence', color: '--crown', subs: [
+      ['Filler, silence, captions, energy, hashtags', 1, 1, .5], ['Wired into Edit + Production', 1, .5, .5],
+      ['Platform copy', 1, 0, 0], ['LLM connection', 'later'] ] },
+    { n: 5, name: 'Production', color: '--heart', subs: [
+      ['Title + description + chapters', 1, .5, .5], ['Export files', 1, 0, 0] ] },
+    { n: 6, name: 'Voice', color: '--eye', subs: [ ['Voice commands', 1, 1, 0], ['Wake word', .5, 0, 0] ] },
+    { n: 7, name: 'Cloud', color: '--throat', subs: [
+      ['Worker API', 1, 1, 0], ['R2 storage', 1, .5, 0], ['Share link', 1, 1, 0], ['Job processing', .5, .5, 0], ['Uploads over 100 MB', 0, 0, 0] ] },
+    { n: 8, name: 'Social', color: '--sacral', subs: [
+      ['YouTube', 0, 0, 0], ['TikTok', 'later'], ['LinkedIn', 'later'], ['X', 'later'], ['Instagram', 'later'], ['Analytics', 'later'] ] },
+    { n: 9, name: 'Interface look', color: '--ink', subs: [
+      ['Design direction locked', 1, 0, 0], ['Control panel restyle', 1, .5, 0], ['Bubble + recording bar restyle', 1, .5, 0], ['Art director review', 1, .5, 0] ] },
+  ],
+  order: [
+    { n: 1, name: 'Lock the foundation', state: 'you', systems: [1] },
+    { n: 2, name: 'Cloud live', state: 'you', systems: [7] },
+    { n: 3, name: 'Large uploads', state: 'next', pct: 0 },
+    { n: 4, name: 'Job processing', state: 'next', pct: 38 },
+    { n: 5, name: 'YouTube publish', state: 'you', pct: 0 },
+    { n: 6, name: 'LLM connection', state: 'you', pct: 0 },
+    { n: 7, name: 'More platforms', state: 'you', pct: 0 },
+  ],
+  agents: [
+    { name: 'Database tests', module: 'Foundation', state: 'done' },
+    { name: 'Settings + logs tests', module: 'Foundation', state: 'done' },
+    { name: 'Security advisories', module: 'Foundation', state: 'done' },
+    { name: 'Interface restyle', module: 'Interface look', state: 'done' },
+    { name: 'Art director review', module: 'Interface look', state: 'done' },
+  ],
+  health: [
+    ['Tests passing', 208, 'good'], ['Tests failing', 0, 'good'], ['Release build', 87, ''], ['Workers deployed', 0, 'bad'],
+    ['Security advisories', 5, 'bad'], ['Uncommitted files', 27, 'bad'], ['Ahead of main', 50, ''], ['Behind main', 5744, 'bad'],
+  ],
+  questions: [
+    [1, 'Turn on R2?', 'Cost', 2], [2, 'Recorder: merge to main or keep separate?', 'Decision', 1], [3, 'Commit the work so far?', 'Decision', 1],
+    [4, 'Direct-to-R2 for files over 100 MB?', 'Decision', 3], [5, 'Google OAuth client for YouTube?', 'Access', 5],
+    [6, 'Paid LLM for titles + descriptions?', 'Cost', 6], [7, 'Bundle the Onest font in the app?', 'Decision', 0],
+    [8, 'Code signing certificate?', 'Cost', 0], [9, 'X paid API + Instagram business account?', 'Cost', 7],
+  ],
+};
+
+/* ── render ── */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const css = (v) => (v.startsWith('--') ? 'var(' + v + ')' : v);
+  const score = (s) => Math.round(50 * s[1] + 25 * s[2] + 25 * s[3]);
+  const now = (sys) => sys.subs.filter((s) => s[1] !== 'later');
+  const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+  BOARD.systems.forEach((sys) => { sys.pct = Math.round(mean(now(sys).map(score))); });
+  const all = BOARD.systems.flatMap(now);
+  const overall = Math.round(mean(all.map(score)));
+  const dim = (i) => Math.round(mean(all.map((s) => s[i])) * 100);
+  const live = all.filter((s) => s[3] === 1).length;
+
+  $('asof').textContent = BOARD.asOf;
+
+  // left list
+  BOARD.systems.forEach((sys) => {
+    const a = el('a', 'sysrow'); a.href = '#sys-' + sys.n;
+    const c = el('i', 'chip'); c.style.background = css(sys.color);
+    const name = el('span'); name.append(el('b', null, sys.n + '  ' + sys.name));
+    if (sys.first) name.append(el('span', 'tag', 'First'));
+    a.append(c, name, el('span', 'n', sys.pct + '%'));
+    $('syslist').append(a);
+  });
+
+  // ring instrument: one arc per system, outermost = system 1
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = $('ring');
+  svg.setAttribute('aria-label', 'Overall ' + overall + ' percent. ' + BOARD.systems.map((s) => s.name + ' ' + s.pct + ' percent').join(', '));
+  const mk = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+  const well = mk('circle', { cx: 200, cy: 200, r: 196, fill: '#0D1014' }); svg.append(well);
+  const count = BOARD.systems.length, outer = 182, gap = 15;
+  BOARD.systems.forEach((sys, i) => {
+    const r = outer - i * gap, len = 2 * Math.PI * r;
+    svg.append(mk('circle', { cx: 200, cy: 200, r, fill: 'none', stroke: 'rgba(255,255,255,.09)', 'stroke-width': 7 }));
+    if (sys.pct > 0) {
+      const arc = mk('circle', { cx: 200, cy: 200, r, fill: 'none', 'stroke-width': 7, 'stroke-linecap': 'round',
+        'stroke-dasharray': (len * sys.pct / 100) + ' ' + len, transform: 'rotate(-90 200 200)' });
+      arc.style.stroke = sys.color === '--ink' ? '#EFEDE8' : css(sys.color);
+      svg.append(arc);
+    }
+  });
+  const big = mk('text', { x: 200, y: 208, 'text-anchor': 'middle', 'font-size': 44, 'font-weight': 600 }); big.textContent = overall + '%'; svg.append(big);
+  const small = mk('text', { x: 200, y: 232, 'text-anchor': 'middle', 'font-size': 13, 'fill-opacity': .7 }); small.textContent = live + ' of ' + all.length + ' live'; svg.append(small);
+  void count;
+
+  [['Built', dim(1)], ['Tested', dim(2)], ['Live', dim(3)]].forEach(([l, v]) => {
+    const d = el('div'); d.append(el('div', 'v', v + '%'), el('div', 'l', l)); $('trio').append(d);
+  });
+
+  BOARD.health.forEach(([l, v, tone]) => {
+    const t = el('div', 'tile'); t.append(el('div', 'v ' + tone, v.toLocaleString('en-US')), el('div', 'l', l)); $('health').append(t);
+  });
+
+  // build order
+  const stateTag = { run: ['Building', 'tag run'], you: ['Needs you', 'tag you'], next: ['Queued', 'tag'], done: ['Done', 'tag'] };
+  BOARD.order.forEach((o) => {
+    const pct = o.systems ? Math.round(mean(o.systems.map((n) => BOARD.systems.find((s) => s.n === n).pct))) : o.pct;
+    const li = el('li', 'step' + (o.state === 'run' ? ' now' : ''));
+    const m = el('div', 'meter'); const i = el('i'); i.style.width = pct + '%'; m.append(i);
+    const ft = el('div', 'ft'); const [txt, cls] = stateTag[o.state]; ft.append(el('span', null, pct + '%'), el('span', cls, txt));
+    li.append(el('span', 'k', o.n), el('span', 'nm', o.name), m, ft); $('steps').append(li);
+  });
+
+  // agents
+  const stateWord = { run: 'Working', done: 'Done', wait: 'Waiting' };
+  BOARD.agents.forEach((a) => {
+    const d = el('div', 'agent'); d.append(el('i', 'dot ' + a.state), el('span', 'nm', a.name), el('span', 'st', a.module + ' · ' + stateWord[a.state]));
+    $('agentlist').append(d);
+  });
+
+  // subsystem cards
+  const dot = (v, label) => { const i = el('i', 'd' + (v === 1 ? ' f' : v > 0 ? ' h' : '')); i.setAttribute('role', 'img'); i.setAttribute('aria-label', label + (v === 1 ? ' done' : v > 0 ? ' partial' : ' not yet')); return i; };
+  BOARD.systems.forEach((sys) => {
+    const card = el('div', 'card'); card.id = 'sys-' + sys.n;
+    const hd = el('div', 'hd'); const c = el('i', 'chip'); c.style.background = css(sys.color);
+    hd.append(c, el('span', 'nm', sys.n + '  ' + sys.name), el('span', 'p', sys.pct + '%')); card.append(hd);
+    sys.subs.forEach((s) => {
+      const later = s[1] === 'later'; const row = el('div', 'sub' + (later ? ' later' : ''));
+      if (later) row.append(el('span', null, s[0]), el('span', 'tag', 'Later'), el('span', 'p', ''));
+      else { const ds = el('span', 'dots'); ds.append(dot(s[1], 'Built'), dot(s[2], 'Tested'), dot(s[3], 'Live')); row.append(el('span', null, s[0]), ds, el('span', 'p', score(s) + '%')); }
+      card.append(row);
+    });
+    $('cards').append(card);
+  });
+
+  // questions
+  BOARD.questions.forEach(([n, text, kind, step]) => {
+    const q = el('div', 'q'); q.append(el('span', 'k', n), el('span', null, text), el('span', 'tag', kind), el('span', 's', step ? 'Step ' + step : ''));
+    $('qs').append(q);
+  });
+
+  // nav highlight
+  const links = [...document.querySelectorAll('.nav a')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('section[id]').forEach((s) => io.observe(s));
+})();
+</script>
+</body>
+</html>

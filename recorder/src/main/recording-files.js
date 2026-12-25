@@ -39,10 +39,13 @@ class RawRecording {
     this.stream.on('drain', () => {
       this.stalled = false;
       // Replay whatever queued up while we were waiting for drain.
-      while (this._pending.length && this.stream.write(this._pending[0])) {
-        this._pending.shift();
+      // shift() BEFORE looking at write()'s result: a false return still
+      // means the stream accepted the chunk (it only asks us to wait), so
+      // leaving it at the head of the queue wrote it a second time on the
+      // next drain — duplicated data in the middle of the take.
+      while (this._pending.length) {
+        if (!this.stream.write(this._pending.shift())) { this.stalled = true; break; }
       }
-      if (this._pending.length) this.stalled = true;
     });
     // A disk-full or broken-handle error on this stream had no listener at
     // all, which meant it threw as an unhandled error and crashed the whole
@@ -78,6 +81,12 @@ class RawRecording {
     if (!this.closed) {
       this.closed = new Promise((resolve) => {
         if (this.writeError) { resolve(); return; }
+        // Flush anything still queued behind a stall first. Once end() is
+        // called the stream never emits 'drain' again, so these chunks were
+        // silently dropped — the take lost its tail whenever Stop was hit
+        // while the disk was behind. Recording is over, so there is nothing
+        // more to hold back with back pressure.
+        while (this._pending.length) this.stream.write(this._pending.shift());
         this.stream.end(resolve);
       });
     }

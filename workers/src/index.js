@@ -55,7 +55,7 @@ export default {
       }
       if (method === 'GET' && url.pathname.startsWith('/download/')) {
         const r2Key = decodeURIComponent(url.pathname.slice('/download/'.length));
-        return handleDownload(env, url, r2Key);
+        return handleDownload(request, env, url, r2Key);
       }
 
       // ── All other endpoints require a device-scoped JWT ──────────────────
@@ -140,7 +140,7 @@ async function handlePresignDownload(request, env, url) {
 }
 
 // ── /download/:r2Key ──────────────────────────────────────────────────────────
-async function handleDownload(env, url, r2Key) {
+async function handleDownload(request, env, url, r2Key) {
   const sig = url.searchParams.get('sig');
   const exp = url.searchParams.get('exp');
   if (!sig || !exp) return cors(json({ error: 'missing sig/exp' }, 400));
@@ -150,13 +150,51 @@ async function handleDownload(env, url, r2Key) {
   const valid = await hmacVerify(`download:${r2Key}:${exp}`, sig, env.UPLOAD_SIGNING_SECRET);
   if (!valid) return cors(json({ error: 'invalid download link' }, 403));
 
-  const object = await env.MOB_BUCKET.get(r2Key);
+  // Range support: a share link is a video opened in a browser, and a
+  // <video> element can only seek (Safari: only play at all) when the
+  // server answers Range requests with 206 + Content-Range. The size has to
+  // be known before the range can be validated, hence the head() first.
+  const head = await env.MOB_BUCKET.head(r2Key);
+  if (!head) return cors(json({ error: 'not found' }, 404));
+
+  const range = parseRange(request.headers.get('Range'), head.size);
+  if (range === 'unsatisfiable') {
+    return cors(new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${head.size}` } }));
+  }
+
+  const object = await env.MOB_BUCKET.get(r2Key, range ? { range } : undefined);
   if (!object) return cors(json({ error: 'not found' }, 404));
 
   const headers = new Headers();
   object.writeHttpMetadata(headers);
   headers.set('etag', object.httpEtag);
+  headers.set('Accept-Ranges', 'bytes');
+  if (range) {
+    headers.set('Content-Range', `bytes ${range.offset}-${range.offset + range.length - 1}/${head.size}`);
+    headers.set('Content-Length', String(range.length));
+    return cors(new Response(object.body, { status: 206, headers }));
+  }
+  headers.set('Content-Length', String(head.size));
   return cors(new Response(object.body, { headers }));
+}
+
+// Single-range `bytes=` headers only (what browsers send for media). Returns
+// null for no/unparseable Range (serve the whole file, as RFC 9110 allows),
+// { offset, length } for a satisfiable one, or 'unsatisfiable'.
+function parseRange(header, size) {
+  const m = header && header.match(/^bytes=(\d*)-(\d*)$/);
+  if (!m || (m[1] === '' && m[2] === '')) return null;
+  if (m[1] === '') {                       // suffix form: last N bytes
+    const n = Number(m[2]);
+    if (n === 0 || size === 0) return 'unsatisfiable';
+    const length = Math.min(n, size);
+    return { offset: size - length, length };
+  }
+  const start = Number(m[1]);
+  if (start >= size) return 'unsatisfiable';
+  const end = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1);
+  if (end < start) return null;
+  return { offset: start, length: end - start + 1 };
 }
 
 // ── /queue ────────────────────────────────────────────────────────────────────
@@ -268,6 +306,7 @@ function cors(response) {
   const h = new Headers(response.headers);
   h.set('Access-Control-Allow-Origin',  '*');
   h.set('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
-  h.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+  h.set('Access-Control-Allow-Headers', 'Authorization, Content-Type, Range');
+  h.set('Access-Control-Expose-Headers', 'Content-Range, Accept-Ranges, Content-Length');
   return new Response(response.body, { status: response.status, headers: h });
 }

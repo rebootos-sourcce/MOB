@@ -44,7 +44,9 @@ function error(msg) { write('ERROR', msg); }
 function tail(n = 200) {
   if (!logPath) return '';
   try {
-    return fs.readFileSync(logPath, 'utf8').split('\n').slice(-n).join('\n');
+    // Every line ends in '\n', so a plain split() yields a trailing empty
+    // string that used to count as one of the N lines — tail(1) was always ''.
+    return fs.readFileSync(logPath, 'utf8').replace(/\n$/, '').split('\n').slice(-n).join('\n');
   } catch (_) { return ''; }
 }
 

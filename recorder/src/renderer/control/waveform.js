@@ -13,6 +13,17 @@ class WaveformRenderer {
     this._playhead = null;
     this._handlers = {};
     this._dpr      = window.devicePixelRatio || 1;
+    // Colours are the design tokens in control.css; the waveform sits on the
+    // dark stage, so these are the on-stage (bright) values.
+    const css = getComputedStyle(document.documentElement);
+    const tok = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+    this._colors = {
+      bar:      tok('--wave-bar', '#DABF6A'),
+      barCut:   tok('--wave-bar-cut', 'rgba(255,255,255,.30)'),
+      region:   tok('--wave-cut', 'rgba(214,82,76,.34)'),
+      line:     tok('--wave-line', 'rgba(255,255,255,.09)'),
+      playhead: tok('--wave-playhead', '#EFEDE8'),
+    };
 
     this._ro = new ResizeObserver(() => { if (this._peaks) this._render(); });
     this._ro.observe(canvas.parentElement || canvas);
@@ -96,15 +107,14 @@ class WaveformRenderer {
     const midY     = h / 2;
     const barW     = Math.max(1, w / numPeaks);
 
+    // The bed is the --well behind the canvas (#waveformWrap), so stay clear.
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#0e1120';
-    ctx.fillRect(0, 0, w, h);
 
     // region overlays behind bars
     for (const region of this._regions) {
       const x1 = (region.startMs / this._duration) * w;
       const x2 = (region.endMs   / this._duration) * w;
-      ctx.fillStyle = region.color || 'rgba(239,68,68,0.18)';
+      ctx.fillStyle = region.color || this._colors.region;
       ctx.fillRect(x1, 0, Math.max(1, x2 - x1), h);
     }
 
@@ -113,12 +123,12 @@ class WaveformRenderer {
       const msAtBar = (i / numPeaks) * this._duration;
       const inCut   = this._regions.some(r => msAtBar >= r.startMs && msAtBar <= r.endMs);
       const barH    = peaks[i] * midY * 0.9;
-      ctx.fillStyle = inCut ? '#7f3c3c' : '#3b82f6';
+      ctx.fillStyle = inCut ? this._colors.barCut : this._colors.bar;
       ctx.fillRect(i * barW, midY - barH, Math.max(1, barW - 0.5), barH * 2);
     }
 
     // center line
-    ctx.strokeStyle = '#1b2340';
+    ctx.strokeStyle = this._colors.line;
     ctx.lineWidth   = 1;
     ctx.beginPath();
     ctx.moveTo(0, midY);
@@ -128,7 +138,7 @@ class WaveformRenderer {
     // playhead
     if (this._playhead != null && this._duration > 0) {
       const px = (this._playhead / this._duration) * w;
-      ctx.strokeStyle = '#f59e0b';
+      ctx.strokeStyle = this._colors.playhead;
       ctx.lineWidth   = 2;
       ctx.beginPath();
       ctx.moveTo(px, 0);

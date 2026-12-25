@@ -1,3 +1,15 @@
+/* Bubble chrome. Tokens are the subset of docs/mob-design-direction.md this
+   floating surface uses (same names and values as control.css). The camera
+   picture itself is never tinted. */
+:root {
+  --stage: #21272A;   --well: #0D1014;
+  --stage-ink: #EFEDE8;   --stage-mid: rgba(255,255,255,.88);   --stage-dim: rgba(255,255,255,.66);
+  --alarm: #D41200;   --alarm-soft: rgba(212,18,0,.12);
+  --tip-bg: #1B1714;   --tip-ink: #FFFFFF;
+  --sans: 'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r-s: 11px;
+  --ease-out: cubic-bezier(.22,1,.36,1);   --t-micro: 120ms;   --t-element: 220ms;
+}
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; }
 body { -webkit-app-region: drag; cursor: grab; }
@@ -6,15 +18,17 @@ body:active { cursor: grabbing; }
 /* The ring layer. Background shows only where #inner doesn't cover it. */
 #frame {
   position: absolute; inset: 0;
+  /* Not a chrome colour: this is Material.RING_COLOR, the ring the compositor
+     draws into the recording, so the bubble previews the output exactly. */
   background: rgba(255, 255, 255, 0.9);
-  transition: clip-path 160ms ease;
+  transition: clip-path var(--t-element) var(--ease-out);
 }
 #frame.no-border { background: transparent; }
 
 #inner {
   position: absolute; inset: 0;
-  overflow: hidden; background: #000;
-  transition: clip-path 160ms ease, inset 160ms ease;
+  overflow: hidden; background: var(--well);
+  transition: clip-path var(--t-element) var(--ease-out), inset var(--t-element) var(--ease-out);
 }
 
 #cam { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -24,42 +38,51 @@ body:active { cursor: grabbing; }
 
 #noCam {
   position: absolute; inset: 0; display: grid; place-items: center;
-  color: #ccc; font: 500 13px system-ui, sans-serif; background: #1c1f25; text-align: center; padding: 6px;
+  color: var(--stage-mid); font: 550 13px var(--sans); background: var(--stage); text-align: center; padding: 6px;
 }
 /* Positioned from JS via Shapes.anchor(): a fixed top/left lands outside the
    visible outline on the hexagon and diamond. */
 #rec {
   position: absolute; transform: translate(-50%, -50%);
-  width: 12px; height: 12px; border-radius: 50%; background: #ff3b30;
-  box-shadow: 0 0 0 3px rgba(255,59,48,0.35);
-  animation: blink 1.2s infinite;
+  width: 12px; height: 12px; border-radius: 50%; background: var(--alarm);
+  /* A light ring, not a glow: it keeps the dot readable over any picture. */
+  border: 2px solid var(--stage-ink); box-sizing: content-box;
+  animation: blink 1.2s ease-in-out infinite;
 }
-#rec.paused { background: #ffb300; box-shadow: 0 0 0 3px rgba(255,179,0,0.35); animation: none; }
+/* Alarm is for a live take only; paused drops to the stage colour. */
+#rec.paused { background: var(--stage); animation: none; }
 @keyframes blink { 50% { opacity: 0.35; } }
 /* font-size is set from JS. A percentage here resolves against the PARENT's
    font-size, not the element box, so clamp(40px, 40%, 160px) was permanently
    pinned at its 40px floor no matter how large the bubble got. */
 #countdown {
   position: absolute; inset: 0; display: grid; place-items: center;
-  font: 700 40px system-ui, sans-serif; color: #fff;
-  background: rgba(0,0,0,0.45); text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+  font: 600 40px var(--sans); color: var(--stage-ink); font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+  background: rgba(33,39,42,.72);
 }
 /* Positioned from JS: the bounding-box corner lies outside the visible shape
    on circles, hexagons and diamonds, leaving the handle floating in space. */
 #grip {
   position: absolute; width: 22px; height: 22px; transform: translate(-50%, -50%);
   -webkit-app-region: no-drag; cursor: nwse-resize;
-  opacity: 0; transition: opacity 150ms;
-  background: linear-gradient(135deg, transparent 0 55%, rgba(255,255,255,0.9) 55% 65%,
-    transparent 65% 75%, rgba(255,255,255,0.9) 75% 85%, transparent 85%);
-  border-radius: 4px;
+  opacity: 0; transition: opacity var(--t-micro);
 }
+/* two short diagonal strokes, the usual resize mark */
+#grip::before, #grip::after {
+  content: ""; position: absolute; right: 4px; bottom: 9px; width: 14px; height: 1.5px;
+  background: var(--stage-ink); transform: rotate(-45deg); transform-origin: right center;
+}
+#grip::after { width: 7px; bottom: 5px; right: 3px; }
 body:hover #grip, body.resizing #grip { opacity: 0.9; }
 
 #menuHint {
   position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%);
-  background: rgba(0,0,0,.78); color: #fff; font: 500 11px system-ui, sans-serif;
-  padding: 4px 9px; border-radius: 6px; white-space: nowrap; pointer-events: none;
-  animation: hintFade 2.2s ease forwards;
+  background: var(--tip-bg); color: var(--tip-ink); font: 450 12px var(--sans);
+  padding: 6px 10px; border-radius: var(--r-s); white-space: nowrap; pointer-events: none;
+  animation: hintFade 2.2s var(--ease-out) forwards;
 }
 @keyframes hintFade { 0%,70% { opacity: 1; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

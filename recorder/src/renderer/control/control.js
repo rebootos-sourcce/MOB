@@ -12,6 +12,14 @@
  * back, and renders. The camera preview is stopped while recording so the
  * webcam is only opened by the bubble and the recorder engine.
  */
+// Shared by the sections below. Canvas colours (level meters, waveform
+// regions) come from the design tokens in control.css, resolved once per
+// token; icons are the line-icon symbols defined at the top of index.html.
+const tokCache = {};
+const tok = (name) => tokCache[name] ||
+  (tokCache[name] = getComputedStyle(document.documentElement).getPropertyValue(name).trim());
+const icon = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
 (function () {
   const $ = (id) => document.getElementById(id);
   let settings = null;
@@ -366,12 +374,12 @@
       for (let i = 0; i < segs; i++) {
         const t = i / segs;
         const on = t < level;
-        const col = t > 0.9 ? '#ff3b30' : t > 0.72 ? '#ffb300' : '#34c759';
-        g.fillStyle = muted ? (on ? 'rgba(150,150,150,.5)' : 'rgba(255,255,255,.06)') : (on ? col : 'rgba(255,255,255,.07)');
+        const col = t > 0.9 ? tok('--meter-clip') : t > 0.72 ? tok('--meter-hot') : tok('--meter-on');
+        g.fillStyle = on ? (muted ? tok('--meter-muted') : col) : tok('--meter-off');
         g.fillRect(gap + i * (sw + gap), 3, sw, H - 6);
       }
       if (peakHold > 0.02) {
-        g.fillStyle = muted ? 'rgba(200,200,200,.6)' : '#fff';
+        g.fillStyle = muted ? tok('--meter-muted') : tok('--meter-peak');
         g.fillRect(gap + Math.min(segs - 1, Math.floor(peakHold * segs)) * (sw + gap), 3, 2, H - 6);
       }
     }
@@ -726,10 +734,11 @@
     $('recHint').hidden = live || st === 'finalizing' || starting;
     $('finalizeBox').hidden = st !== 'finalizing';
     $('btnPause').textContent = st === 'paused' ? 'Resume' : 'Pause';
-    $('cPause').textContent = st === 'paused' ? '▶' : '⏸';
+    $('cPause').classList.toggle('is-paused', st === 'paused'); // swaps the pause/play icon (control.css)
     $('cDot').classList.toggle('paused', st === 'paused');
     const micOn = settings && settings.mic.enabled;
-    $('btnMic').textContent = micOn ? 'On' : 'Off';
+    // The button holds two icons; control.css shows the one for its state.
+    $('btnMic').setAttribute('aria-label', micOn ? 'Microphone on' : 'Microphone off');
     $('btnMic').classList.toggle('off', !micOn);
     $('cMic').classList.toggle('off', !micOn);
     $('message').hidden = !recState.message;
@@ -789,7 +798,9 @@
     if (!settings || !settings.hotkeys) return;
     document.querySelectorAll('.hk-accel').forEach((btn) => {
       if (btn.classList.contains('capturing')) return; // don't clobber mid-capture
-      btn.textContent = settings.hotkeys[btn.dataset.key] || '(unbound)';
+      // Display only: the stored accelerator keeps Electron's spelling.
+      btn.textContent = (settings.hotkeys[btn.dataset.key] || 'Unbound')
+        .replace('CommandOrControl', /Mac/.test(navigator.platform) ? 'Cmd' : 'Ctrl');
     });
   }
 
@@ -802,7 +813,7 @@
       if (row) row.classList.add('conflict');
     });
     warn.hidden = false;
-    warn.textContent = '⚠ ' + conflicts.map((c) => `${c.accel} (${c.label}) is already bound by another app`).join('; ');
+    warn.textContent = conflicts.map((c) => `${c.accel} (${c.label}) is already bound by another app`).join('; ');
   }
 
   // #59: a conflict with another app's global shortcut used to only
@@ -1317,7 +1328,7 @@
       if (r.thumb) {
         const thumb = document.createElement('img');
         thumb.className = 'rec-thumb';
-        thumb.style.cssText = 'width:40px;height:24px;object-fit:cover;border-radius:4px;flex:none;margin-right:6px;background:#000';
+        thumb.style.cssText = 'width:40px;height:24px;object-fit:cover;flex:none';
         thumb.src = 'file://' + r.thumb;
         thumb.onerror = () => thumb.remove();
         item.appendChild(thumb);
@@ -1355,12 +1366,12 @@
         input.select();
       });
       const durSpan  = document.createElement('span'); durSpan.className  = 'rec-dur';  durSpan.textContent  = fmtMs(r.duration_ms || 0);
-      const badge    = document.createElement('span'); badge.className    = 'badge';    badge.textContent    = r.status || ''; badge.style.fontSize = '10px';
+      const badge    = document.createElement('span'); badge.className    = 'badge';    badge.textContent    = r.status || '';
       // #75: exports this recording's full derived data (transcript, words,
       // segments, EDL, production package) as JSON next to the video file —
       // the per-recording counterpart to the whole-library export in Output
       // settings.
-      const exportBtn = document.createElement('button'); exportBtn.className = 'ghost rec-del'; exportBtn.textContent = '⇩'; exportBtn.title = 'Export this recording’s data as JSON';
+      const exportBtn = document.createElement('button'); exportBtn.className = 'ghost rec-del'; exportBtn.innerHTML = icon('download'); exportBtn.title = 'Export this recording’s data as JSON';
       exportBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
         exportBtn.disabled = true;
@@ -1373,7 +1384,7 @@
           exportBtn.disabled = false;
         }
       });
-      const delBtn   = document.createElement('button'); delBtn.className = 'ghost rec-del'; delBtn.textContent = '✕'; delBtn.title = 'Delete recording';
+      const delBtn   = document.createElement('button'); delBtn.className = 'ghost rec-del'; delBtn.innerHTML = icon('x'); delBtn.title = 'Delete recording';
       delBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
         if (!window.confirm('Delete this recording and remove the file from disk?\nThis cannot be undone.')) return;
@@ -1436,7 +1447,7 @@
     if (!_waveform) return;
     const regions = _detectedRegions.slice();
     if (_trimInMs != null && _trimOutMs != null && _trimOutMs > _trimInMs) {
-      regions.push({ startMs: _trimInMs, endMs: _trimOutMs, color: 'rgba(59,130,246,0.25)' });
+      regions.push({ startMs: _trimInMs, endMs: _trimOutMs, color: tok('--wave-trim') });
     }
     _waveform.setRegions(regions);
   }
@@ -1449,8 +1460,8 @@
         window.mob.db.query('segments:silences', [transcriptId]),
       ]);
       _detectedRegions = [
-        ...fillers.map(f => ({ startMs: f.start_ms, endMs: f.end_ms, color: 'rgba(239,68,68,0.35)' })),
-        ...silences.map(s => ({ startMs: s.start_ms, endMs: s.end_ms, color: 'rgba(148,163,184,0.35)' })),
+        ...fillers.map(f => ({ startMs: f.start_ms, endMs: f.end_ms, color: tok('--wave-cut') })),
+        ...silences.map(s => ({ startMs: s.start_ms, endMs: s.end_ms, color: tok('--wave-silence') })),
       ];
     } catch (_) { _detectedRegions = []; }
     renderAllRegions();
@@ -1476,7 +1487,7 @@
     let clips = [];
     try { clips = await window.mob.db.query('clips:list', [recordingId]); } catch (_) {}
     if (!clips.length) {
-      list.innerHTML = '<div class="empty-hint">No clips yet — set in/out points and click Create clip.</div>';
+      list.innerHTML = '<div class="empty-hint">No clips yet.</div>';
       return;
     }
     list.innerHTML = '';
@@ -1941,9 +1952,7 @@
         if (pkg) renderPackage(pkg);
       } catch (e) {
         const errEl = document.createElement('div');
-        errEl.className = 'hint';
-        errEl.style.color = '#f87171';
-        errEl.style.marginTop = '4px';
+        errEl.className = 'hint error-text';
         errEl.textContent = 'Error: ' + e.message;
         $('btnAssemble').insertAdjacentElement('afterend', errEl);
         setTimeout(() => errEl.remove(), 6000);
