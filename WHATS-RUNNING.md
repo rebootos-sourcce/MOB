@@ -87,6 +87,8 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 3. **The alpha quality check, 18 must fixes, 0 fixed.** Added by the design thread (`50c8ec4a1`). Each was read against everything that landed today and none is covered. One got worse: the FAQ still does not say ElevenLabs hears you.
 4. **CQ's own voice still has the crash fixed in the release voice.** Only on a copy opened off a computer's disk. The spots are in `ui/storyui.js` (`srcVoiceStop` and the setup failure path).
 
+**Built 24 December, to try:** on the Story page, the Avatar and Ritual symbols set those two up in the talk when they are not set up yet. CQ asks one question at a time, shows what it will save and waits for a yes. Stopping keeps what was answered. The gate is `tests/hubsetup.js`. Only a real talk can prove it hears a spoken day, time and answer.
+
 **Fixed 24 December on the Avatar page:** an answer changed after the quiz now stays changed when the page is opened again, and a save that fails says so; the Refine CQ screen no longer prints over its ring; and what to do today stands whole at the foot of the reading, with an arrow while there is more to read. Held by `tests/avkeep.js`. **Still open there:** on a phone the Avatar reading breaks into four thin, cut columns. The cause is in the page style file the design thread holds, and the one line fix is written out for them.
 
 **Live since, to try:** stories named in your own words (`3e32af5e7`) and a saved talk of two turns that can be released (`3b599f458`), by the green publish of `fee6e0390`.
@@ -95,7 +97,7 @@ The alpha is the first version real testers use. It opens Monday 4 January 2027.
 
 **New card, "First session and onboarding".** The owner asked what a new person does first, what their first three achievements are, and for the signal test and the observer test back in the Avatar's onboarding. Every screen is being walked as a new person first. It is not counted toward the alpha yet.
 
-**Building now, none of it live:** Today written from your whole record (server half live), setup from the Story page's Avatar and Ritual buttons, body words with fuzzy matching, three MVP lines, a walk of the tester path and a baseline of how CQ talks.
+**Building now, none of it live:** Today written from your whole record (server half live), body words with fuzzy matching, three MVP lines, a walk of the tester path and a baseline of how CQ talks.
 
 **CQ's reply model.** You approved one real exam run. It ran on 24 December: 17 of 24, with 50 calls to the real model. 26 of 34 plain asks were answered at once. An answer was heard 2.8 seconds after the end of the sentence, measured on the build machine and not a phone. A good real talk with you is still open.
 
