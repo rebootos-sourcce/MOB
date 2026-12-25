@@ -22,13 +22,16 @@
    host as atuned.html, so the app posts to a relative path and no CORS is
    involved.
 
-   NOT A RATE LIMITER, AND IT SAYS SO. A Pages Function holds no state between
-   requests, so it cannot count how often one address has posted. What is here
-   is the cheap abuse resistance a stateless handler can do: a POST only, JSON
-   only, a size ceiling, a closed key set, and no mention can ping anybody.
-   Somebody with curl can still post well formed feedback as fast as Discord
-   lets them. The real fix is a Cloudflare rate limiting rule on this path, or
-   a KV or Durable Object counter, and it is named as open, not claimed.
+   TWENTY IN FIFTEEN MINUTES FROM ONE ADDRESS, 25 December. This route counted
+   nothing, so somebody with curl could fill the channel as fast as Discord let
+   them. A Pages Function holds no state of its own, so the count is kept in
+   Cloudflare's cache, under a hash of the address and never the address, and
+   goes with the cache. It is a brake and not a wall: each Cloudflare location
+   counts for itself, and two posts landing together can be counted as one. A
+   rule on this path in the Cloudflare dashboard is the wall, and is still
+   open. Twenty, because an outbox that waited offline sends all it held at
+   once. A person past it keeps what they wrote: the app holds any entry this
+   route refuses.
    ============================================================ */
 
 /* THE ENVELOPE, MIRRORED FROM engine/outbox.js. The engine is not bundled
@@ -140,6 +143,24 @@ export function fbMessage(e) {
   return { username: 'Atuned feedback', allowed_mentions: { parse: [] }, embeds: [card] };
 }
 
+/* Counted only once a post is going to Discord, so a refused one costs nobody
+   their next try. No cache, a test or a local run, or a cache that throws, is
+   no count: the brake failing must never be what loses a person's words. */
+export const FB_MANY = 20, FB_WINDOW_S = 900;
+async function fbTooMany(request) {
+  try {
+    const ip = request.headers.get('cf-connecting-ip');
+    if (!ip || typeof caches === 'undefined' || !caches.default) return false;
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('feedback ' + ip));
+    const key = new URL('/feedback-count/' + [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('')
+      + '/' + Math.floor(Date.now() / 1000 / FB_WINDOW_S), request.url).href;
+    const was = await caches.default.match(key), n = was ? Number(await was.text()) || 0 : 0;
+    if (n >= FB_MANY) return true;
+    await caches.default.put(key, new Response(String(n + 1), { headers: { 'cache-control': 'max-age=' + FB_WINDOW_S } }));
+  } catch (x) { console.error('the feedback count could not be kept'); }
+  return false;
+}
+
 /* ONE HANDLER FOR EVERY METHOD. Pages also accepts onRequestPost, but with
    only that exported a GET falls through to the static site and answers with
    whatever the asset router finds, which is not a sentence about this route. */
@@ -174,6 +195,8 @@ export async function onRequest(context) {
     console.error('DISCORD_FEEDBACK_WEBHOOK is set but is not a Discord webhook address');
     return no(503, 'feedback is set up wrong on the server');
   }
+
+  if (await fbTooMany(request)) return no(429, 'that is a lot of feedback at once, try again in fifteen minutes', { 'retry-after': '900' });
 
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), FB_WAIT_MS);
