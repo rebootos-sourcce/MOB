@@ -66,6 +66,7 @@ function kaWake(){
    was on, because its own tick (insHarmTick) wakes a sleeping context and
    would undo a bare suspend, which the first cut of this did. */
 function kaHold(stop){
+ mornLock(false); /* a morning's lines wait with the sound (ui/morning.js) */
  KA.paused=true; KA.since=Date.now();
  if(stop){
   try{ if(typeof insHarmTurn==='function'&&typeof INSH!=='undefined'&&INSH.on)insHarmTurn(false); }catch(e){}
@@ -75,7 +76,7 @@ function kaHold(stop){
  try{ if(KA.el)KA.el.pause(); }catch(e){}
  try{ var r=BED_AC&&BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}}
 function kaPlay(){
- KA.paused=false;
+ KA.paused=false; mornLock(true);
  try{ if(KA.back&&typeof insHarmTurn==='function')insHarmTurn(true); }catch(e){}
  KA.back=false; kaCheck();}
 function kaMedia(on){
