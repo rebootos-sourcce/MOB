@@ -3252,6 +3252,7 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 #insight .ins2-art path:nth-child(2){fill:var(--cl)}
 #insight .ins2-art path:nth-child(3){stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 @keyframes ins2Art{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+#insight .ins2-kd{display:block;margin:0 0 5px;font-size:13px;font-weight:400;line-height:1;letter-spacing:0;color:#57504A}
 #insight .ins2-nm{font-size:19px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
 #insight .ins2-lean{position:relative;height:14px;margin:12px 6px 18px}
 #insight .ins2-lean i{position:absolute;display:block}
@@ -3259,7 +3260,7 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"
 #insight .ins2-fill{top:6px;height:2px;background:var(--c)}
 #insight .ins2-mid{left:50%;top:3px;width:1px;height:8px;margin-left:-.5px;background:#1B1714;opacity:.45}
 #insight .ins2-mk{top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c)}
-#insight .ins2-txt p{margin:0 0 10px;font-size:15.5px;line-height:1.55;font-weight:var(--w-text);text-wrap:pretty}
+#insight .ins2-txt p{margin:0 0 10px;font-size:17px;line-height:1.55;font-weight:var(--w-text);text-wrap:pretty}
 #insight .ins2-txt p.ins2-lead{font-size:19px;font-weight:600;line-height:1.35}
 #insight .ins2-txt p.ins2-own{padding-left:12px;border-left:2px solid var(--c)}
 #insight .ins2-txt p.ins2-ask{font-weight:600;margin-top:16px}
@@ -13183,8 +13184,10 @@ html body.tab-field #lpanel #spirit .sp-sysrow{margin-left:-3px;margin-right:-3p
 :is(#lpanel,#rpanel,.top) .ins-p{font-size:calc(14px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins-p{font-size:calc(17px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins2 .ins2-tab{font-size:calc(15px * var(--tk))}
+:is(#lpanel,#rpanel,.top) #insight .ins2-kd{font-size:calc(13px * var(--tk))}
 :is(#lpanel,#rpanel,.top) #insight .ins2-nm{font-size:calc(19px * var(--tk))}
-:is(#lpanel,#rpanel,.top) #insight .ins2-txt p{font-size:calc(15.5px * var(--tk))}
+/* rule 322: the reading is 17, the same as every other reading */
+:is(#lpanel,#rpanel,.top) #insight .ins2-txt p{font-size:17px}
 :is(#lpanel,#rpanel,.top) #insight .ins2-txt p.ins2-lead{font-size:calc(19px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .ins-pb svg{width:calc(22px * var(--tk));height:calc(22px * var(--tk))}
 :is(#lpanel,#rpanel,.top) .cone-p{font-size:calc(13px * var(--tk))}
