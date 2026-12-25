@@ -1003,6 +1003,7 @@ function qrSettleRun(runId,plan,dose,obs,profile){
   cq0:rq(pre&&pre.CQ), cq1:rq(post&&post.CQ), dq0:rq(pre&&pre.DQ), dq1:rq(post&&post.DQ), entry:RUN.storyT||null}):null;
  if(rc&&!rc.ok&&typeof status==='function')
   status('The release is on your record. This browser would not keep its receipt, so the Timeline will not list it.','fail');
+ if(rc&&rc.ok&&obs.phase==='complete')questNamed('release',runId);
  /* THE QUICK RELEASE'S PICKS LEAVE THE PLATE TOO, 22 December. This writer
     is the Quick Release's own copy of relCoolDown's, so the flush that one
     does (relFlushPicks, WHAT WAS RUN LEAVES THE PLATE) is done here as well,

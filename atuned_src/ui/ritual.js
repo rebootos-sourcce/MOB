@@ -802,7 +802,9 @@ function ritLog(id,day){
    if(day===ritStart0(p))CURP.rituals[e.i].done=false;
    else CURP.rituals.splice(e.i,1);}
   else ritMarkOn(p,day);
-  return null;}, on?'Taken off.':'Done.')&&!on&&typeof sfx==='function')sfx('done');}
+  return null;}, on?'Taken off.':'Done.')&&!on){
+   var q=ritEntryFor(p,day); if(q)questNamed('ritual',q.x.t);   /* the quest under way takes the day, ui/questui.js */
+   if(typeof sfx==='function')sfx('done');}}
 /* THE ON HALF OF THE PRESS, AND ONLY THAT. It sat inline in ritLog, and the
    release now marks a day too. ritLog is a toggle, so a release that called it
    on a day the person had already pressed would have taken that day off the
@@ -841,6 +843,7 @@ function ritRelDone(ids){
  var nm=hit.map(function(p){return ritName(p.steps);});
  var ok=ritWrite(function(){hit.forEach(function(p){ritMarkOn(p,today);}); return null;},
   'Release finished. '+(nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]+' are':nm[0]+' is')+' done for today.');
+ if(ok)hit.forEach(function(p){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);});
  return ok?hit.length:0;}
 /* ritMove is gone, 21 November, with the Today list's Move up: order
    inside a day is by kind now (ui/ritweek.js), so a stored order moved

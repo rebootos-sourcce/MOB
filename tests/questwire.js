@@ -113,6 +113,45 @@ g('W9 · out, and back in');
  ok(E.questState(E.questRun(b,'QU001.1')).status==='completed'&&E.questEvidence(b,'QU001.1').length===21,'and they read the same on the other side');
 }
 
+g('W11 · one press, one record');
+{
+ const q=E.pImport(J(E.blankProfile('Press'))), at=n=>({by:'person',now:day(n)}), disk=()=>stored(q.id);
+ const keep=(r,m)=>{const k=E.questKeep(q,r); ok(r.ok&&k.saved===true&&J(disk().practice.quests)===J(q.practice.quests),m+', and the disk holds it: '+J(r.errs||k.err||'')); return r;};
+ ok(E.questDue(q).length===0&&E.questBrief(q)===null,'nothing is due and nothing is told before a quest is taken on');
+ keep(E.questTake(q,'QU001',1,at(5)),'taken from the page in one press');
+ const s=E.questState(E.questRun(disk(),'QU001.1')); ok(s.status==='active'&&s.level===1&&disk().practice.quests.runs[0].steps.map(x=>x.act).join()==='offered,accepted,started','offered, accepted and started, in one save');
+ ok(!E.questTake(q,'QU001',1,{by:'cq',now:day(5)}).ok&&!E.questTurnDown(q,'QU003',{by:'cq',now:day(5)}).ok,'and neither answer is CQ\'s to give');
+ ok(J(E.questBrief(q))===J({title:E.questDef('QU001').title,n:1,m:21}),'CQ may be told the name and the day, and no level: '+J(E.questBrief(q)));
+ const t=()=>E.questToday(q,{now:day(5)}), step=t().practices.filter(x=>x.type!=='release')[0], rel=t().practices.filter(x=>x.type==='release')[0];
+ const pay=()=>J([E.progressEvents(q,NOW),E.chalPoints(q),reading(q).CQ,reading(q).DQ]), p0=pay();
+ ok(!step.done&&!E.questPress(q,'QU001.1',rel.id,at(5)).ok&&!E.questPress(q,'QU001.1',step.id,{by:'cq',now:day(5)}).ok,'a release is run and not said, and only the person says a practice is done');
+ keep(E.questPress(q,'QU001.1',step.id,at(5)),'a practice they say they did');
+ ok(t().practices.filter(x=>x.done).map(x=>x.id).join()===step.id&&t().kept===1&&t().today&&disk().practice.evidence.length===1,'is one piece of evidence, one kept day, and shows as done');
+ ok(E.questPress(q,'QU001.1',step.id,at(5)).same&&pay()===p0,'twice is once, and it pays nothing and moves no CQ');
+ ok(E.questEvidence(q,'QU001.1').every(x=>x.kind==='evidence'&&x.found),'and the quest follows it to that record');
+ ok(!E.questToday(q,{now:day(6)}).practices.some(x=>x.done)&&E.questToday(q,{now:day(6)}).n===2,'tomorrow it is asked again, on day 2');
+ const was=t().practices.map(x=>x.say), more=was.map((say,i)=>({k:i?'challenge':'release',say})).concat([{k:'practice',say:'Box Breathing',practice:'box'}]);
+ keep(E.questAgree(q,'QU001.1',{practices:more},at(6)),'a change CQ put to them, and their yes');
+ const ed=E.questState(E.questRun(disk(),'QU001.1')).edits; ok(ed.length===1&&ed[0].by==='cq'&&E.questToday(q,{now:day(6)}).practices.length===was.length+1&&E.questToday(q,{now:day(6)}).level===1,'the plan is the new one, CQ is its author, and the level did not move');
+ const rc=(id,n,h)=>E.rcptWrite(q,{id,pid:q.id,t:iso(n),origin:'quick',addr:[E.W[0].i],lines:25,said:h?3:25,put:0,fresh:1,halted:h,cq0:null,cq1:null,dq0:null,dq1:null,entry:null}).ok;
+ rc('release_early001',2,false); ok(E.questDue(q).length===0,'a release from before the quest brings nothing');
+ rc('release_halted01',7,true); ok(E.questDue(q).length===0,'nor does one that was stopped');
+ const n0=J(disk()); rc('release_after001',7,false); const due=E.questDue(q);
+ ok(due.length===1&&due[0].def.id==='QU002'&&due[0].after.id==='release_after001'&&J(disk())===n0,'one run to its end brings the side quest its row names, and nothing is written until they answer');
+ keep(E.questTurnDown(q,'QU002',{by:'person',now:day(7),from:'rule',after:due[0].after}),'turned down');
+ rc('release_after002',8,false); ok(E.questState(E.questRun(disk(),'QU002.1')).status==='declined'&&E.questDue(q).length===0,'it is kept as declined and a later release does not bring it back');
+ ok(E.questToday(q,{now:day(7)}).status==='active','and the main quest is as it was');
+ keep(E.questPause(q,'QU001.1',at(8)),'paused'); ok(E.questToday(q)===null&&E.questBrief(q)===null&&E.questRead(q,E.questRun(q,'QU001.1')).status==='paused','a paused quest is still read by the page, and CQ is told of none');
+}
+
+g('W12 · a disk that refuses the write');
+{
+ const q=E.pImport(J(E.blankProfile('Full'))), was=J(q.practice);
+ E.bindStore(k=>(k in mem?mem[k]:null),()=>{throw new Error('QuotaExceededError');},k=>{delete mem[k];});
+ const k=E.questKeep(q,E.questTake(q,'QU001',2,{by:'person'})); ok(k.saved===false&&!!k.err&&J(q.practice)===was,'nothing is said to be saved, and the record in hand is the one from before: '+k.err);
+ E.bindStore(k=>(k in mem?mem[k]:null),(k,v)=>{mem[k]=String(v);},k=>{delete mem[k];});
+}
+
 /* two tabs, once engine/join.js is in the build: each writes its own step */
 if(typeof E.recJoin==='function'){
  g('W10 · two tabs');
@@ -120,6 +159,9 @@ if(typeof E.recJoin==='function'){
  a.practice=E.questCorrect(a,'QU001.1','S01',ME(21)).practice; b.practice=E.questReportLived(b,'QU003.1',ME(21)).practice;
  const j=E.recJoin(a,b,base), q=j&&j.practice&&j.practice.quests;
  ok(!!q&&E.questState(E.questRun(j,'QU001.1')).corrections.join()==='S01'&&E.questState(E.questRun(j,'QU003.1')).embodiment==='reported','both steps are kept, one from each tab');
+ /* and two devices, through the pull's own join, which has no base to compare with */
+ const k=E.ladderKeep(a,b,Date.parse(iso(21))).kept;
+ ok(E.questState(E.questRun(k,'QU001.1')).corrections.join()==='S01'&&E.questState(E.questRun(k,'QU003.1')).embodiment==='reported'&&E.validateProfile(copy(k)).ok,'and one from each device, on a record the boundary still takes');
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed =====');
