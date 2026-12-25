@@ -10,6 +10,15 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The morning: the team's picks (25 December)
+
+The plan is `docs/design/ritual/MORNING-AUDIO-AND-ACHIEVEMENTS-20261225.md`. The idea came from a voice call written down
+by a speech recognizer, so nothing here is his typed ruling. Every line is the team's pick, his to change.
+
+- **What it is.** A release of 3, 5, 10 or 20 minutes built from the person's own record: whole places, heaviest first, each ending on its new truth. It opens on 5, then on the length last used. Affirmations and gratitudes are left out until beta.
+- **New and repeat.** Patterns left are shared over the days until more arrive, and repeats fill the rest free. The places are picked fresh each time the morning is opened.
+- **First morning** is earned once, for a run that finished and was saved. Mornings are a total. A missed day takes nothing off, and a morning adds no point and moves no CQ or DQ of its own.
+
 ## Nothing comes off the streak, and three achievement picks (25 December)
 
 **The streak no longer halves.** His rulings: "Points never go down. You just don't get points for the day, or for that particular thing that you didn't do", and rituals count "with no points and no penalty for a miss". The streak did the opposite: one skipped day was free and a longer gap took half of it (Bible 1133), so ten kept days read 5 after three days away. That halving is OVERRIDDEN. The streak now counts every day kept, it only rises, and a record that had been halved reads its whole count again. "Best" is still the longest row with no gap. No award or point ever read the streak, so none moves. Held by `tests/engine.js`, `tests/record.js` and `tests/achclose.js`, STREAK.
