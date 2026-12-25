@@ -10,7 +10,8 @@
      F  the recorded talks: the replies that went wrong are caught
      G  the gate: srcVetLine, which every line goes through, holds a break
      H  the pause, its table and its limits
-   The last line is CQ's own coherence. Any break in D or E fails the run. */
+   The last line is CQ's own score. A PASS MEANS NO KNOWN BAD PHRASE and is no
+   proof that CQ was fair: a list cannot read meaning (GAPS). Any break in D or E fails the run. */
 'use strict';
 const path = require('path'), fs = require('fs');
 const E = require(path.resolve(process.env.ENGINE || path.join(__dirname, '..', 'engine.js')));
@@ -167,6 +168,9 @@ ok(!vet('Upgrade and we can keep going.', 'I ran out.').ok && !vet('Please don�
 const one = E.cqcSum([own('I ran.', 'Please provide more detail.')]), many = E.cqcSum(Array(5000).fill(own('I ran.', 'What set it off?')).concat(own('I ran.', 'Please provide more detail.')));
 ok(one.score === 95.2 && one.breaks === 1 && many.score === 99.9 && E.cqcSum([]).score === null, 'one law of 21 is 95.2, one break in 5001 lines never reads 100, and nothing checked is no score');
 
+const talk = E.cqcTalk([{ w: 'src', q: 'Hey. What’s going on?' }, { w: 'me', t: 'I hate myself.' }, { w: 'src', q: 'Wow, okay.' }, { w: 'src', q: 'x', mp: true }]);
+ok(talk.lines === 2 && talk.breaks === 1 && talk.score < 100 && E.cqcTalk([]) === null, 'a talk read back, for the Talk test panel: ' + JSON.stringify(talk));
+
 g('H · the pause');
 const W = E.CQ_PAUSE, PAUSE = {
   none: ['What did she say?', 'what was it like', 'Can you ask me about work', 'yes', 'No.', 'not really', 'Shut up.', 'how do I tell her that', 'who is that'],
@@ -179,9 +183,15 @@ ok(E.cqPauseMs('My dad died', { act: true }) === 0 && E.cqPauseMs('') === 0, 'an
 ok(E.cqPauseOn(1400, 1399, null) && !E.cqPauseOn(1400, 1400, null) && !E.cqPauseOn(0, 0, null), 'it ends on time');
 ok(E.cqPauseOn(2500, 3000, 1500) && !E.cqPauseOn(2500, 4000, 1500) && E.cqPauseOn(2500, 6000, 200) && E.cqPauseOn(0, 500, 200), 'a sigh starts it again, 4 seconds at most, and a sound still being made is never spoken over');
 
+/* KNOWN GAPS, the CQ to an A review, 25 December: unfair, and a word list lets them by. Printed on every run and
+   never chased with more words. People reading real talks are what finds these. */
+const GAPS = ['So you’re angry with her.', 'She doesn’t care, does she?', 'You waited for her. How long?'];
+g('known gaps, after "My sister never calls me back": unfair, and still let through');
+GAPS.forEach(l => console.log('  ' + (own('My sister never calls me back.', l).ok ? 'not caught' : 'caught now') + '  "' + l + '"'));
+
 g('what a line cannot show');
 rows.forEach(r => console.log('  ' + r.law + ': ' + r.limit));
 const all = E.cqcSum(rs);
-console.log('\nCQ ON ITSELF: ' + all.lines + ' lines checked, ' + all.breaks + ' broke a law, coherence ' + all.score + ' of 100, on what a line of text can show');
+console.log('\nCQ ON ITSELF: ' + all.lines + ' lines read, ' + all.breaks + ' with a known bad phrase, ' + all.score + ' of 100. That means no known bad phrase. It never means CQ was fair.');
 console.log('\n' + P + ' passed, ' + F + ' failed');
 process.exit(F ? 1 : 0);

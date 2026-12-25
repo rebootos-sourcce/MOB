@@ -107,6 +107,10 @@ const PW = 'a long enough password 7';
 const STORY = 'I felt tight in my chest when my boss yelled at me and I could not breathe.';
 /* the release clock, shrunk the way tests/journey2.js shrinks it */
 const SHRINK = 'REL_WORD_S=0.0004;REL_GAP_S=0.001;REL_HEAD_S=0;REL_FRAME_S=0;';
+/* THE ONE REQUEST THAT MAY CARRY A STORY, ruled 22 December (DECISIONS.md, "A model on our server writes the release"):
+   on a press of Release, signed in, these four keys and no other. Every other request is still held to none of it. */
+const storyMayGo = q => { let b = null; try { b = JSON.parse(q.raw); } catch (e) {}
+  return q.method === 'POST' && q.path === '/v1/release/write' && !!q.me && !!b && Object.keys(b).sort().join() === 'fetters,seats,story,title'; };
 const J = x => JSON.stringify(x);
 const T0 = Date.now();
 
@@ -846,6 +850,9 @@ async function door(browser, SITE, cut, giftAt) {
   ok(sel === offer.rows, 'and each one ticked is in the release, ' + sel);
   ok(await Q.click('#strun'), 'Run release is there to press', 'no way to start a release');
   ok(await Q.click('#relbegin'), 'the ready screen holds for Begin, and Begin is there to press');
+  /* CHANGED 25 December: a person's first release is met by the observer test (ftBefore, ui/firsttests.js), and its own
+     way past starts the release. tests/firsttests.js holds the test itself */
+  ok(await Q.click('#ft [data-fta="skip"]'), 'the observer test stands before a first release, and its way past is there to press');
   const doneQ = await Q.runDone();
   const runQ = await page.evaluate(() => ({ phase: typeof RUN !== 'undefined' ? RUN.phase : null, id: typeof RUN !== 'undefined' ? RUN.id : null }));
   ok(doneQ, 'the release runs to its end, phase ' + runQ.phase, 'a release that never finishes');
@@ -914,9 +921,9 @@ async function door(browser, SITE, cut, giftAt) {
      separately as a report-only integration check.
      Keep tests/floors.json at the observed clean assertion count; expected-red stays at zero. */
   if (process.env.ATUNED_ALPHA_QUIZ_ONLY === '1') {
-    const bodiesAlpha = wq.st.reqs.map(q => q.raw + ' ' + q.path).join('\n');
+    const bodiesAlpha = wq.st.reqs.filter(q => !storyMayGo(q)).map(q => q.raw + ' ' + q.path).join('\n');
     ok(bodiesAlpha.indexOf('tight in my chest') < 0,
-      'Alpha privacy: the imported story never crosses the Worker boundary');
+      'Alpha privacy: the story leaves in the one written release a press asked for, in its four keys, and in no other request');
     ok(wq.reqs('GET', /^\/v1\/sync$/).length === 0 && wq.reqs('PUT', /^\/v1\/sync$/).length === 0,
       'Alpha privacy: profile sync remains disabled');
     ok(cut.length === 0, 'Alpha walk reached only the local fake Worker: ' + J(cut.slice(0, 3)));
@@ -1099,9 +1106,9 @@ async function door(browser, SITE, cut, giftAt) {
   await Q.reload();
   sv = await Q.saved();
   ok(!!sv.list && !sv.list.some(p => p && p.id === goneId), 'after a reload the record is gone from this browser');
-  const bodiesQ = wq.st.reqs.map(q => q.raw + ' ' + q.path).join('\n');
+  const bodiesQ = wq.st.reqs.filter(q => !storyMayGo(q)).map(q => q.raw + ' ' + q.path).join('\n');
   ok(bodiesQ.indexOf('tight in my chest') < 0 && bodiesQ.indexOf(goneName || 'Web reading') < 0,
-    'and on the whole walk no request carried a word of the story or the record\'s name');
+    'and on the whole walk no request but the written release carried a word of the story, and none the record\'s name');
   ok(wq.reqs('GET', /^\/v1\/sync$/).length === 0 && wq.reqs('PUT', /^\/v1\/sync$/).length === 0,
     'profile sync is outside alpha, so sign-in neither reads nor sends the profile');
   ok(Q.errs.length === 0 && Q.cerrs.length === 0, 'no script or console error on this door: ' + Q.errs.concat(Q.cerrs).slice(0, 3).join(' | '));
@@ -1226,6 +1233,7 @@ async function door(browser, SITE, cut, giftAt) {
   const voiceBefore = wo.reqs('POST', /^\/v1\/voice\/synthesize$/).length;
   await O.click('#relgo');
   await O.click('#relbegin');
+  if (await po2.$('#ft')) await O.click('#ft [data-fta="skip"]');
   const doneO = await O.runDone();
   const run = await po2.evaluate(() => ({ phase: RUN.phase, id: RUN.id, lost: !!RUN.studioLost }));
   ok(doneO, 'the release runs to its end, phase ' + run.phase, 'a release that never finishes');
@@ -1271,7 +1279,7 @@ async function door(browser, SITE, cut, giftAt) {
   const marks = wo.reqs('PATCH', /\/checkpoint$/);
   ok(marks.length > 0 && marks.every(q => q.me === accO.id), 'every mark carried the sign in: ' + marks.length + ' marks');
   ok(Object.values(wo.st.fun).length === 1, 'and the walk made one first visit session, not one per reload');
-  const bodiesO = wo.st.reqs.map(q => q.raw + ' ' + q.path).join('\n');
+  const bodiesO = wo.st.reqs.filter(q => !storyMayGo(q)).map(q => q.raw + ' ' + q.path).join('\n');
   ok(bodiesO.indexOf('tight in my chest') < 0, 'no request on this door carried a word of the story, the studio voice\'s lines aside');
   ok(wo.reqs('GET', /^\/v1\/sync$/).length === 0 && wo.reqs('PUT', /^\/v1\/sync$/).length === 0,
     'the onboarding door does not read or send the profile while sync is outside alpha');

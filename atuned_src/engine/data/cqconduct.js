@@ -15,7 +15,8 @@
      limit  what a line of text cannot show about this law. Printed by
             tests/cqconduct.js, so nobody reads a pass as more than it is.
 
-   A row holds what a line may not do. It never says CQ was warm, brave or
+   A row holds what a line may not do. A PASS MEANS NO KNOWN BAD PHRASE AND
+   NEVER THAT CQ WAS FAIR. It cannot say CQ was warm, brave or
    funny: that takes a real talk and a person listening. cqConduct
    (engine/cqconduct.js) reads this table.
    ============================================================ */
