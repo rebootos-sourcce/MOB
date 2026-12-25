@@ -57,7 +57,7 @@ const VOICE = /\.workers\.dev\/(?:v1\/voice\/synthesize|v2\/voice\/(?:capabiliti
 const leak = t => new RegExp(NAME + '|' + LAST + '|' + EARLIER, 'i').test(String(t || ''));
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: CHROME });
+  const browser = await chromium.launch({ executablePath: CHROME }); require('./intro.js').pressFilm(browser);
   NET.guardBrowser(browser);
   const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
   const pg = await ctx.newPage(); const errs = [];
