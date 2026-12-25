@@ -172,6 +172,9 @@ function blankProfile(name){
     owner's call. Named here AND at the boundary below, because a key the
     boundary does not name is deleted on the next load. */
  p.summaries=dlyBlank();
+ /* what CQ was told it may remember, engine/memory.js. Additive: an older record
+    has none and is filled from this blank, and no SCHEMA_V bump. */
+ p.memory=memBlank();
  return p;}
 /* THE NAMES THIS PRODUCT GIVES A RECORD, WHICH ARE NEVER A PERSON'S. A
    profile's name does two jobs: it labels the record in the list and the
@@ -322,6 +325,8 @@ function loadProfile(p){
  /* and a record from before the daily summary has no bank of days, which is a
     record that has never opened one */
  if(!p.summaries||typeof p.summaries!=='object'||Array.isArray(p.summaries))p.summaries=dlyBlank();
+ /* nor anything it was asked to remember */
+ if(!p.memory||typeof p.memory!=='object'||!Array.isArray(p.memory.kept))p.memory=memBlank();
  /* soul was the one field this did not fill, and it is the one the next line
     reads without a guard. Six fields were defended and the seventh took the
     boot down. */
@@ -2093,6 +2098,8 @@ function validateProfile(o,ctx){
     keeps the blank. The name is handed in for the one rule about it. */
  if(o.summaries!==undefined&&o.summaries!==null)
   p.summaries=dlyValidate(errs,o.summaries,'summaries',{names:dlyNamesOf(p), stored:stored});
+ /* what CQ was told it may remember, through its own boundary (memValidate) */
+ if(o.memory!==undefined&&o.memory!==null)p.memory=memValidate(errs,o.memory);
  /* THE JOURNEY, F13, through its own boundary (journeyValidate, engine/journey.js),
     into the same errs, so one bad log line or one bad walk refuses the whole
     record and pImport stays atomic. It is not in the blank: a record that never

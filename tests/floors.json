@@ -422,6 +422,7 @@
     "relguards": 2
   },
   "floors": {
+    "memory": 124,
     "lenswords": 18,
     "engine": 9648,
     "funnel-package": 44,
@@ -505,7 +506,7 @@
     "ringspeed": 40,
     "journal3": 84,
     "quickf": 52,
-    "journalmarks": 71,
+    "journalmarks": 75,
     "storydelete": 40,
     "achievements": 39,
     "personas-tier": 44,
@@ -531,7 +532,7 @@
     "sniffrecall": 97,
     "sniffbody": 46,
     "personbrief": 98,
-    "cqexam": 190,
+    "cqexam": 203,
     "hubreads": 56,
     "hubtalk": 20,
     "pluck": 59,
