@@ -727,6 +727,7 @@ jobs:
           # ADDED 25 December, the alpha must fixes.
           - { gate: keepsplace, timeout: 20, command: node tests/keepsplace.js }
           - { gate: relends, timeout: 20, command: node tests/relends.js }
+          - { gate: releasebegin, timeout: 20, command: node tests/releasebegin.js }
           - { gate: openpages, timeout: 20, command: node tests/openpages.js }
           - { gate: plainpages, timeout: 20, command: node tests/plainpages.js }
           # Source AI R04 P0-02/03/08, 12 December: the turn latency
