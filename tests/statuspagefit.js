@@ -46,7 +46,7 @@ const outside = m => [...m.rows, ...m.asks, m.strip].filter(b => b.bottom > m.H 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'statuspagefit-'));
   const b = await chromium.launch({executablePath: process.env.CHROME || chromium.executablePath()});
   try {
-    const write = (n, d) => { const f = path.join(dir, n); fs.writeFileSync(f, S.render(d, {build: 'abcdef0', when: '2026-12-24T12:00:00Z'})); return 'file://' + f; };
+    const write = (n, d) => { const f = path.join(dir, n); fs.writeFileSync(f, S.render(d, {build: 'abcdef0', when: '2026-12-24T12:00:00Z', steps: 28})); return 'file://' + f; };
     const url = write('status.html', data);
     const open = async (w, h, u, touch) => {
       const p = await b.newPage({viewport: {width: w, height: h}, hasTouch: !!touch, isMobile: !!touch});
@@ -56,7 +56,7 @@ const outside = m => [...m.rows, ...m.asks, m.strip].filter(b => b.bottom > m.H 
     };
 
     console.log('--- 0. the measure, against a board that is too long ---');
-    const long = {...data, modules: data.modules.concat(Array.from({length: 60}, (_, i) => ({name: 'Extra row ' + i, status: 'held', next: 'Nothing', who: 'team'})))};
+    const long = {...data, modules: data.modules.concat(Array.from({length: 60}, (_, i) => ({name: 'Extra row ' + i, status: 'partial', next: 'Nothing', who: 'team'})))};
     const bad = await open(1600, 1000, write('long.html', long));
     ok(outside(await bad.p.evaluate(measure)).length > 0, 'a board with sixty extra rows passed the fold measure, so it is not trusted');
     await bad.p.close();
@@ -64,7 +64,8 @@ const outside = m => [...m.rows, ...m.asks, m.strip].filter(b => b.bottom > m.H 
     console.log('--- 1. 1600 by 1000, everything at once ---');
     const wide = await open(1600, 1000, url);
     let m = await wide.p.evaluate(measure);
-    ok(m.rows.length === data.modules.length, m.rows.length + ' rows for ' + data.modules.length + ' modules');
+    const front = data.modules.filter(x => x.status !== 'held');
+    ok(m.rows.length === front.length, m.rows.length + ' rows for ' + front.length + ' modules');
     const late = m.rows.filter(r => r.bottom > m.H).map(r => r.name + ' ends at ' + Math.round(r.bottom));
     ok(late.length === 0, 'rows past the bottom of the window: ' + late.join(', '));
     ok(outside(m).length === 0, 'outside the window: ' + outside(m).join(', '));
@@ -80,11 +81,12 @@ const outside = m => [...m.rows, ...m.asks, m.strip].filter(b => b.bottom > m.H 
     ok((await shown()).length === 0, 'a panel is open before anything is touched');
     const wrong = [];
     for (let i = 0; i < n; i++) {
+      await wide.p.mouse.move(2, 2); /* off the last panel, which may lie over the next column */
       await wide.p.locator('.row').nth(i).hover();
       const s = await shown();
       if (!(s.length === 1 && s[0].inside && s[0].beside)) wrong.push('row ' + (i + 1) + ' ' + JSON.stringify(s));
     }
-    ok(n > data.modules.length && wrong.length === 0, n + ' rows, panels wrong on hover: ' + wrong.join(', '));
+    ok(n > front.length && wrong.length === 0, n + ' rows, panels wrong on hover: ' + wrong.join(', '));
     await wide.p.mouse.move(2, 2);
     ok((await shown()).length === 0, 'a panel stays open after the pointer has left');
     await wide.p.locator('.mod .row').first().focus();
@@ -107,7 +109,7 @@ const outside = m => [...m.rows, ...m.asks, m.strip].filter(b => b.bottom > m.H 
     ok(low.length === 0, 'red rows below the first screen: ' + low.join(', '));
     ok(m.cut.length === 0, 'names cut short at 390: ' + m.cut.join(', '));
     ok(m.buttons.every(r => r.h >= 40), 'a row is under 40 tall at 390');
-    const order = ['red', 'you', 'building', 'partial', 'held', 'live'].filter(k => m.groups.includes(k));
+    const order = ['red', 'you', 'building', 'partial', 'live', 'later'].filter(k => m.groups.includes(k));
     ok(m.groups.join() === order.join(), 'the groups read ' + m.groups.join(', '));
     await ph.p.locator('.mod .row').first().tap();
     const t = await ph.p.evaluate(() => { const e = [...document.querySelectorAll('.pop')].filter(x => getComputedStyle(x).display !== 'none'); const r = e[0] && e[0].getBoundingClientRect(); return {n: e.length, in: !!r && r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth}; });
