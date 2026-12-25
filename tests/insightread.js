@@ -595,7 +595,7 @@ g('IN-POLES · a child emotion reads its two poles, positive first, in three sec
     else if(bk.length)bad.book.push(tag+' quotes a book entry that does not name this pair');
     /* (e) the address page */
     const hs=H1.paras[0].segs;
-    if(!/^The map points it /.test(hs[0].text)||hs[0].speak)bad.addr.push(tag+' first segment '+hs[0].text.slice(0,30)+(hs[0].speak?' (spoken)':''));
+    if(!/^The map draws it /.test(hs[0].text)||hs[0].speak)bad.addr.push(tag+' first segment '+hs[0].text.slice(0,30)+(hs[0].speak?' (spoken)':''));
     const sabs=insByWNames(r,c.nm), ht=txtOf(H1);
     if(sabs.length){if(!sabs.every(n=>ht.indexOf(n)>=0))bad.addr.push(tag+' does not name every pattern that runs on it');}
     else if(ht.indexOf('No saboteur runs on it yet.')<0)bad.addr.push(tag+' neither names a pattern nor says there is none');
@@ -952,6 +952,17 @@ g('IN17 · the lineage walks the real graph to the top, and stops where it stops
  /* the reading and the conversation name the same lineage */
  const cv=E.insightConversationContext({kind:'sup',nm:sup.nm},r,gr,{safe:false,addresses:W,graphRecord:r.rec,upper:true});
  ok(cv&&cv.cascade.ancestors.map(x=>x.key).sort().join()===sa.scope.ancestors.map(x=>x.key).sort().join(),'the conversation and the reading name the same climb, rung for rung');
+}
+
+g('IN18b · no line tells a person where a feeling sits: the map draws it, a person says it');
+{
+ const bad=[]; let n=0;
+ PEOPLE.forEach(p=>{const r=load(p); if(r.unread)return;
+  const sels=[].concat(r.sabs||[],r.cxs||[],r.hys||[],r.sups||[]).map(x=>({kind:x.kind,nm:x.nm})).concat(CHILD.map(c=>({kind:'fet',nm:c.nm})),W.filter(x=>x.sq>=1).slice(0,8).map(x=>({kind:'node',i:x.i,nm:x.k})));
+  sels.forEach(s=>{const a=insightRead(s,r); if(!a||!a.pages)return; n++;
+   const t=a.pages.map(q=>q.paras.map(y=>y.segs.filter(z=>z.q==null).map(z=>z.text).join(' ')).join(' ')).join(' ');
+   const m=t.match(/[^.]*\b(sits at the|sits in the|reaches the body|one exact place in the body)[^.]*/i); if(m)bad.push(p.nm+' '+s.nm+': '+m[0].trim());});});
+ ok(n>50&&bad.length===0,'no pattern, feeling or address ('+n+') is said to sit somewhere in the body: '+bad.length+' '+bad.slice(0,3).join(' | '));
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed =====');

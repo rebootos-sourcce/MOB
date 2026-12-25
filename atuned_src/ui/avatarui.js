@@ -2796,7 +2796,7 @@ function avsStack(r,short){
  var s=chain.map(function(o,i){
   return (i?'Under it, the ':'From the top, the ')+kind(o)+' <b>'+esc(o.nm)+'</b> at '+fmtPct('chain',o.w)+'.';}).join(' ');
  var ad=leaves(top).filter(function(n){return n&&n.i!=null;}).sort(function(a,b){return b.sq-a.sq;})[0];
- if(ad&&!short)s+=' It stands on <b>'+esc(ad.k||ad.nm||'')+'</b>, at the '+esc(String(AV_OF[ad.b]?AV_OF[ad.b].nm:ad.b).toLowerCase())+' point.';
+ if(ad&&!short)s+=' It stands on <b>'+esc(ad.k||ad.nm||'')+'</b>.';
  return s;}
 function avsCelestial(){
  var B=sumBirth(), e=B&&B.sp; if(!e)return 'There is no birth data on file, so the sky is not in this reading. Date, time and place would put it in.';
@@ -2897,7 +2897,7 @@ function avdyP2(r){
  if(top){
   var word=INS_WORD[top.kind]||'pattern', fam=top.hcx?', and it reads as '+avdyBold(top.hcx):'';
   slots.push({pri:1,req:1,v:['The '+word+' doing the most work is '+avdyBold(top.nm)+fam+'.','The '+word+' doing the most work is '+avdyBold(top.nm)+'.']});}
- if(r.weakL)slots.push({pri:2,v:['The law furthest shut is '+avdyBold(r.weakL.nm)+', at the '+esc(avdySeat(r.weakL.b))+'.','The law furthest shut is '+avdyBold(r.weakL.nm)+'.']});
+ if(r.weakL)slots.push({pri:2,v:['The law furthest shut is '+avdyBold(r.weakL.nm)+'.']});
  var blocked=rows.filter(function(x){return x.gap&&!x.gap.clear;}).slice(0,2);
  if(blocked.length)slots.push({pri:3,v:['Against the avatar you stated, '+avdyJoin(blocked.map(function(x){return '\u201c'+esc(String(x.pair.be).replace(/\.$/,''))+'\u201d';}))+(blocked.length>1?' are':' is')+' not passing.',
   'Against the avatar you stated, \u201c'+esc(String(blocked[0].pair.be).replace(/\.$/,''))+'\u201d is not passing.']});
@@ -2910,17 +2910,11 @@ function avdyP2(r){
 function avdyP3(r){
  var held=W.filter(function(n){return n.sq>=4;}).sort(function(a,b){return b.sq-a.sq;}), top=avsLoud(r), slots=[];
  var lf=top?leaves(top).filter(function(n){return n&&n.i!=null&&n.cf;}).sort(function(a,b){return Math.max(b.sq||0,b.jq||0)-Math.max(a.sq||0,a.jq||0);})[0]:null;
- if(held.length)slots.push({pri:1,req:1,v:['The charge reaches the body at '+avdyBold(avTagNm(held[0].k))+', in the '+esc(avdySeat(held[0].b))+', and the feeling there is '+esc(insNoun(held[0].cf))+'.']});
- else if(lf)slots.push({pri:1,req:1,v:['The charge under the loudest pattern sits at the fetter '+avdyBold(avTagNm(lf.k))+' in the '+esc(avdySeat(lf.b))+', and the feeling there is '+esc(insNoun(lf.cf))+'.',
-  'The charge under the loudest pattern sits at the fetter '+avdyBold(avTagNm(lf.k))+' in the '+esc(avdySeat(lf.b))+'.']});
- var stop=null; flSeats().slice().reverse().forEach(function(x){if(!stop&&x.held)stop=x;});
- if(stop)slots.push({pri:2,v:['Flow stops at the '+avdyBold(avdySeat(K2B[stop.p.k]))+', where the charge is dense enough to close the point.','Flow stops at the '+avdyBold(avdySeat(K2B[stop.p.k]))+'.']});
+ /* NO LINE SAYS WHERE A FEELING SITS, 25 December: a person says where, and SeaQ asks. This names the feeling and what it was read from. */
+ var cf0=held.length?held[0].cf:lf?lf.cf:null;
+ if(cf0)slots.push({pri:1,req:1,v:['Of everything you have told SeaQ, the feeling that comes up strongest is '+esc(insNoun(cf0))+'.']});
  try{
   var st=dlyCompose(CURP,new Date().toISOString()).st||[];
-  var fresh=st.filter(function(x){return x.tpl==='show.seat.new'&&x.a&&x.a[1];}).map(function(x){return x.a[1];});
-  if(fresh.length)slots.push({pri:3,v:['In your own words these points showed up lately for the first time in a quarter: '+avdyJoin(fresh.map(function(b){return avdyBold(avdySeat(b));}))+'.','Lately your own words reached the '+avdyBold(avdySeat(fresh[0]))+' point for the first time in a quarter.']});
-  var att=st.filter(function(x){return x.tpl==='att.seat'&&x.a&&x.a[1];})[0];
-  if(att)slots.push({pri:4,v:['The '+avdyBold(avdySeat(att.a[1]))+' point has the most separate days of evidence behind it.']});
   var op=st.filter(function(x){return x.tpl==='show.opened'||x.tpl==='show.opened.1';})[0];
   if(op)slots.push({pri:5,v:['New addresses opened for the first time this month.']});
  }catch(e){}
@@ -3000,7 +2994,7 @@ function avsRead(st){
  add('works',w.ok?[avsPara(w.works)]:[]);
  add('name',[avsNamed(r,w),r.weakL?'Of the laws, the one you live least right now is '+avdyBold(r.weakL.nm)+'.':'']);
  add('side',w.ok?[avsPara(w.side)]:[]);
- add('wide',[T(avdyP2),T(avdyP3),avsStack(r),parts[2]].concat(line&&!plain?[line]:[],part('body'),part('energy')));
+ add('wide',[T(avdyP2),T(avdyP3),avsStack(r),String(parts[2]||'').replace(/\s*Against the avatar you stated,[\s\S]*$/,'')].concat(line&&!plain?[line]:[],part('body').filter(function(d){return !/\b(reaches the body|(sits|sit|lives|live|held|stored) (at|in) (the|your))\b/i.test(txt(d));}),part('energy')));
  add('sky',part('sky').concat([T(avdyP1),avsCelestial(),avsPsycho(r),parts[0]]));
  return {pages:P, close:close};}
 /* THE SEAT VIEW'S CARDS, SD1. What is asked of a point, as it stands: the goals

@@ -803,7 +803,7 @@ function insP4Pattern(o,r,g,sc,ev){
    cl.push(insClause(insScopeSeg('It is built on '+(lv.length===1?'one address, ':lv.length+' addresses: ')+insAnd(lv.map(function(n){return n.k;}))+'.',
     lv.map(function(n){return 'NODES.'+n.i+'.k';})),0));
    lv.forEach(function(n){tech.push({nm:n.k,kind:'weight',v:n.sq,src:'NODES.'+n.i+'.k'});});
-   cl.push(insClause(insSeg(lv[0].k+' sits '+insNodeAt(lv[0])+', in the '+insSeat(lv[0].b)+' point.',
+   cl.push(insClause(insSeg('The map draws '+lv[0].k+' '+insNodeAt(lv[0])+', in the '+insSeat(lv[0].b)+' point.',
     ['NODES.'+lv[0].i+'.n','NODES.'+lv[0].i+'.b'],'model',{place:true}),3));}}
  else{
   var parts=insPartsOf(o);
@@ -985,7 +985,7 @@ function insP1Fet(c,r,ev){
    runs on it, named whole as a scope segment the ceiling never cuts */
 function insP2Fet(c,r,g,ev){
  var cl=[], lv=insFetHeld(c), sabs=insFetSabs(r,c.nm);
- cl.push(insClause(insSeg('The map points it '+insAtPlace(c.addr)+', in the '+insSeat(c.seat)+' point.',
+ cl.push(insClause(insSeg('The map draws it '+insAtPlace(c.addr)+', in the '+insSeat(c.seat)+' point.',
   ['CHILD.'+c.nm+'.addr','CHILD.'+c.nm+'.seat'],'model',{place:true}),0));
  if(lv.length)cl.push(insClause(insSeg('It is held most at '+insAnd(lv.slice(0,3).map(function(n){return n.k;}))+'.',
   lv.slice(0,3).map(function(n){return 'NODES.'+n.i+'.k';}),'mine'),0));
@@ -1001,7 +1001,7 @@ function insSabsAt(r,i){
  return insByW((r.sabs||[]).filter(function(s){return leaves(s).some(function(n){return n.i===i;});}));}
 function insP1Addr(n,r,ev){
  var cl=[];
- cl.push(insClause(insSeg('The name for this is '+n.k+'. '+(n.n?'It is one exact place in the body, ':'It is an anchor outside the body, ')+insNodeAt(n)+', in the '+insSeat(n.b)+' point'
+ cl.push(insClause(insSeg('The name for this is '+n.k+'. '+(n.n?'The map draws it ':'It is an anchor outside the body, ')+insNodeAt(n)+', in the '+insSeat(n.b)+' point'
   +(insHeld('weight',n.sq)?'.':'. It has nothing left after the opposite.'),
   ['NODES.'+n.i+'.k','NODES.'+n.i+'.n','NODES.'+n.i+'.b'],'mine',{place:true}),0));
  return insPack(insHeadFor({kind:'addr'},0),cl,INS_MAX[0]);}
@@ -1397,7 +1397,7 @@ function insParasAtom(sel,r,o){
  var n=sel.i!=null?BY[sel.i]:null; if(!n)return insParasOther(sel,o);
  var cl1=[], cl2=[];
  cl1.push(insClause(insSeg('This imprint is charge one of your journal entries placed at '+n.k+'.',['NODES.'+n.i+'.k'],'mine'),0));
- cl1.push(insClause(insSeg(n.k+' sits '+insNodeAt(n)+(n.cf?', in the '+insSeat(n.b)+' point.':'.'),['NODES.'+n.i+'.n','NODES.'+n.i+'.b'],'model',{place:true}),1));
+ cl1.push(insClause(insSeg('The map draws '+n.k+' '+insNodeAt(n)+(n.cf?', in the '+insSeat(n.b)+' point.':'.'),['NODES.'+n.i+'.n','NODES.'+n.i+'.b'],'model',{place:true}),1));
  cl1.push(insClause(insSeg('The reading placed it from your words, so it is inferred, not something you named.',['model:imprint'],'model'),2));
  cl2.push(insClause(insHeld('weight',n.sq)?insSeg(n.k+' still holds charge, from this entry and any others that reach it.',['NODES.'+n.i+'.k'],'mine',{place:true})
   :insSeg('Nothing is left held at '+n.k+' after the opposite.',['NODES.'+n.i+'.k'],'mine',{place:true}),0));

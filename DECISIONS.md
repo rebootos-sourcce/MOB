@@ -20,6 +20,7 @@ An open item under a decision is named as open.
 
 - The first two layers may hold no sign, root, archetype, pattern name, term or figure. `tests/insightread.js`, IN18, holds it for every pattern and address of every example person.
 - A day is offered ("You may know this one"), never stated. A link SeaQ made to their words is called a guess until they say it fits. Nobody with no reading is given one.
+- No line says where a feeling sits in a body. The reading names the feeling and what it was read from; where it is, the person says. IN18b holds it for every pattern, feeling and address.
 - **OVERRIDDEN by this:** the 20 November register order for a pattern and an address, and the four paragraphs of 21 December on the Avatar page's first screen (his "Let's try 4 paragraphs" was a trial). Laws, points, domains and masks keep the 20 November order. Nothing left the engine: it moved to the layer that explains it.
 - **The team's picks, flagged for him to change:** six layers and not ten, the six names, and a day written for each of the nine feelings (`INS_FEEL`, `engine/insight.js`) for a person no named habit runs in.
 - **Waiting on the held rail file:** one layer a screen, the name held back until its layer, and a button that names the next layer. The patch is `docs/design/insight/insightui-layers.patch`.
