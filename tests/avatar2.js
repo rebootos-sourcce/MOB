@@ -162,8 +162,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   /* a point narrows the reading */
   await p.evaluate(()=>document.querySelector('#avrail [data-avrow=Crown]').click()); await wait(250);
   const C=await p.evaluate(()=>({nm:document.querySelector('#insight .avs-nm').textContent,kl:document.querySelector('#insight .avs-kl').textContent.trim(),
-   n:document.querySelectorAll('#insight .avs-rd>.avs-p:not(.avs-close)').length,t:document.querySelector('#insight .avs-rd').textContent.replace(/\s+/g,' '),
-   seat:insightRead({kind:'seat',nm:'Crown'},computeSeen(),null,{}).pages[0].paras[0].segs.filter(s=>s.speak!==false&&s.kind!=='gap')[0].text}));
+   n:document.querySelectorAll('#insight>.avs-rd>.avs-p:not(.avs-close)').length,t:document.querySelector('#insight .avs-rd').textContent.replace(/\s+/g,' '),
+   seat:/* the pane's own, and not the old reading still fading out under it */ insightRead({kind:'seat',nm:'Crown'},computeSeen(),null,{}).pages[0].paras[0].segs.filter(s=>s.speak!==false&&s.kind!=='gap')[0].text}));
   ok(C.nm==='Crown'&&C.kl==='Running','a point selected names itself in the chip, '+C.nm+' / '+C.kl);
   ok(C.t.indexOf(C.seat)>=0&&C.n===4,'and the reading narrows to that point\'s own four registers, '+C.n);
   await p.evaluate(()=>document.querySelector('#avrail [data-avrow=whole]').click()); await wait(200);
