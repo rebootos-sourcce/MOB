@@ -63,6 +63,23 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    await ctx.close();}
  });
 
+ /* 3. "I'd like to see a red and green opposite". The open station's pair in the left menu wears the Take on card's
+    green and the Release card's red: ground, hairline and ink, read off both. And no word of any pair is cut. */
+ await part('pair',async()=>{
+  for(const [W,H] of [[1920,1080],[1536,864],[1440,900]]){
+   const {pg,ctx}=await open(W,H); await load(pg,'Sofia','COMPASS'); await pg.waitForTimeout(1500);
+   const m=await pg.evaluate(()=>{const tone=e=>{const s=getComputedStyle(e);return [s.backgroundColor,s.borderTopColor,s.color].join();};
+    const q=s=>document.querySelector(s), t=(a)=>a?tone(a):null;
+    const card=(c)=>{const e=q('#insight .cp-c.'+c+':not(.lock)');return e?[getComputedStyle(e).backgroundColor,getComputedStyle(e).borderTopColor,getComputedStyle(e.querySelector('.cp-w')).color].join():null;};
+    return {up:t(q('#clrail .tg-up')),dn:t(q('#clrail .tg-dn')),grn:card('cp-grn'),red:card('cp-red')};});
+   ok(m.up&&m.up===m.grn&&m.dn&&m.dn===m.red&&m.up!==m.dn,'3: '+W+': the virtue is the Take on green and its opposite the Release red, '+JSON.stringify(m));
+   const cut=[];
+   for(let i=0;i<21;i++){const c=await pg.evaluate(async i=>{csSelect(i); await new Promise(r=>setTimeout(r,80));
+     return [...document.querySelectorAll('#clrail .tg-w')].filter(w=>w.scrollWidth>w.clientWidth).map(w=>w.textContent).join('+');},i); if(c)cut.push(c);}
+   ok(cut.length===0,'3: '+W+': no word of any pair is cut, '+cut.join(' | '));
+   await ctx.close();}
+ });
+
  ok(errs.length===0,'no page errors: '+errs.join(' | '));
  await browser.close();
  console.log('owner25: '+P+' passed, '+F+' failed');

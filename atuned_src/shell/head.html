@@ -13347,15 +13347,21 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .tg button:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px;border-radius:999px}
 .tg-n{position:relative;display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;box-sizing:border-box;background:#fff}
 .tg-n .cs-ic{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
-.tg-up .tg-n{border:1.5px solid #1F7A55;color:#1F7A55;box-shadow:0 0 0 3px rgba(31,122,85,.10)}
-.tg button.tg-dn{color:#57504A}
-.tg-dn .tg-n{border:1.5px dashed #A39B93;background:transparent;color:#57504A}
-.tg button.tg-dn.held{color:#1B1714}
-.tg-dn.held .tg-n{border:1.5px solid #A8413C;color:#A8413C;background:#fff;box-shadow:0 0 0 3px rgba(168,65,60,.12)}
-.tg-bd{position:absolute;right:-7px;top:-6px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;display:grid;place-items:center;background:#A8413C;color:#fff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--panel)}
+.tg-bd{position:absolute;right:-7px;top:-6px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;display:grid;place-items:center;background:var(--k,#A8413C);color:#fff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--panel)}
 .tg button.on .tg-n{outline:2px solid #1B1714;outline-offset:1px}
 .tg-w{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tg-pin{flex:1 1 12px;min-width:10px;height:4px;border-top:1px solid rgba(27,23,20,.24);border-bottom:1px solid rgba(27,23,20,.13);box-sizing:border-box}
+/* THE PAIR READS AS OPPOSITES, 25 December, his words: "I'd like to see a red and green opposite". The virtue is the lit
+   side, green, and its opposite the shadow, red, each on the Take on and Release cards' own tokens (the .cp-grn and
+   .cp-red rules carry both). A held shadow keeps a solid ring and its circle's number; one not held is dashed. */
+.tg{gap:4px;padding:5px 4px 0}
+.tg button.tg-up,.tg button.tg-dn{min-width:min-content;gap:5px;padding:0 8px 0 3px;border:1px solid;border-radius:999px;color:var(--k);white-space:normal;text-align:left}
+.tg button.tg-dn{padding:0 3px 0 8px;text-align:right}
+.tg button .tg-w{line-height:15px}
+.tg-pin{flex-basis:6px;min-width:6px}
+.tg-up .tg-n,.tg-dn .tg-n{border:1.5px solid var(--k);background:transparent;color:var(--k)}
+.tg-dn:not(.held) .tg-n{border-style:dashed}
+.tg-dn.held .tg-n{background:#fff}
 .cp{display:flex;flex-direction:column;min-height:0;color:#1B1714;padding-top:16px;box-sizing:border-box}
 .cp-hd{display:flex;flex-direction:column;flex:none}
 .cp-ey{font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#57504A}
@@ -13397,8 +13403,8 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-c{background:#fff;border:1px solid #D9D5D0;border-radius:12px;padding:11px 12px;box-sizing:border-box}
 .cp-c.lock{background:rgba(255,255,255,.45);border-color:rgba(27,23,20,.10)}
 .cp-c.lock .cp-t,.cp-c.lock .cp-line{color:#6F675F}
-.cp-c.cp-red{--k:#8F2A24;background:#F4D7D4;border-color:#D89C96}
-.cp-c.cp-grn{--k:#125C40;background:#D3EBDE;border-color:#8FC2A9}
+.cp-c.cp-red,.tg button.tg-dn{--k:#8F2A24;background:#F4D7D4;border-color:#D89C96}
+.cp-c.cp-grn,.tg button.tg-up{--k:#125C40;background:#D3EBDE;border-color:#8FC2A9}
 .cp-c.cp-red.lock{background:#F4E4E2;border-color:#E2BFBB}
 .cp-c.cp-grn.lock{background:#E0EFE7;border-color:#B6D6C6}
 .cp-w{flex:1;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--k)}
