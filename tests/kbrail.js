@@ -398,6 +398,30 @@ ok(ty.ld==='Onest 20px/30px 450 rgb(27, 23, 20)','the lead is 20/30 450: '+ty.ld
  ok(L9.ld.t<=L9.prs[0].t+30&&L9.hd.w>=1000,'the head runs the width and the lead and the opposite begin on one line');
  ok(near(L9.f.h1,28*L9.tk)&&near(L9.f.ld,20*L9.tk)&&near(L9.f.prp,15*L9.tk),'a law\'s type is the comp\'s size times --tk: '+JSON.stringify(L9.f));
  ok(L9.cover,'no horizontal scroll in a law\'s card');
+ /* built 21 December: the comp's rail at 1920 is its 1440 sizes times --ks, so the disc, the mark, the
+    name, the section head and the formula card each carry it, and the rail still does not scroll */
+ console.log('\n1920 · the rail is the comp\'s big-icon rail');
+ await pg.evaluate(()=>{KBX.open=HARM.filter(x=>x.a!=='meta')[0].a; kbxPick('cq');}); await pg.waitForTimeout(700);
+ const RL=await pg.evaluate(()=>{const ks=parseFloat(getComputedStyle(document.querySelector('.kbx')).getPropertyValue('--ks'))||1;
+  const sz=(s,k)=>{const e=document.querySelector(s); if(!e)return null; const b=e.getBoundingClientRect(); return k==='h'?b.height:b.width;};
+  const fs=s=>{const e=document.querySelector(s); return e?parseFloat(getComputedStyle(e).fontSize):null;};
+  const open=document.querySelector('.kbx-s.open .kbx-r1'), ch=document.querySelector('.kbx-s.open .kbx-ch'), d=open&&open.querySelector('.kbx-d');
+  const cb=ch&&ch.getBoundingClientRect(), db=d&&d.getBoundingClientRect(), l=document.getElementById('kbxl');
+  return {ks,row:sz('.kbx-r1','h'),disc:sz('.kbx-d','w'),mark:sz('.kbx-d svg','w'),nm:fs('.kbx-n'),sh:sz('.kbx-sh','h'),shf:fs('.kbx-sh'),fb:sz('.kbx-f','h'),
+   chLeft:cb&&db?Math.abs((cb.left+cb.width/2)-(db.left+db.width/2)):null,chH:cb?cb.height:null,n:document.querySelectorAll('.kbx-s.open .kbx-r1').length};});
+ ok(RL.ks===1.25,'--ks, the rail\'s size at 1920, is 1.25: '+RL.ks);
+ ok(Math.abs(RL.row-35)<=.6&&Math.abs(RL.disc-27.5)<=.6&&Math.abs(RL.mark-20)<=.6,'a law row is 35 tall, its disc 27.5 and its mark 20: '+JSON.stringify([RL.row,RL.disc,RL.mark]));
+ ok(Math.abs(RL.nm-16.25)<=.05&&Math.abs(RL.shf-16.25)<=.05&&Math.abs(RL.sh-37.5)<=.6&&Math.abs(RL.fb-75)<=.6,'the row name and the section head are 16.25, the head 37.5 tall and the formula card 75: '+JSON.stringify([RL.nm,RL.shf,RL.sh,RL.fb]));
+ ok(RL.n>1&&RL.chLeft!==null&&RL.chLeft<=1.5&&Math.abs(RL.chH-(RL.n-1)*35)<=1,'the chain line runs through the discs and spans the rows at the larger row height: '+JSON.stringify([RL.chLeft,RL.chH,RL.n]));
+ /* every family, the longest included, opened by its own head: nothing scrolls */
+ await pg.evaluate(()=>{KBX.open=null; kbxPaintOpen(); kbxFade();});
+ const heads=await pg.$$('.kbx-sh'), fam=[];
+ for(const h of heads){await h.click(); await pg.waitForTimeout(800);
+  fam.push(await pg.evaluate(()=>{const l=document.getElementById('kbxl'), o=l.querySelector('.kbx-s.open'), rs=[...o.querySelectorAll('.kbx-r1')], ch=o.querySelector('.kbx-ch');
+   return {nm:o.querySelector('.kbx-sh span').textContent,n:rs.length,over:l.scrollHeight-l.clientHeight,row:rs[0].getBoundingClientRect().height,
+    ch:ch?Math.abs(ch.getBoundingClientRect().height-(rs.length-1)*rs[0].getBoundingClientRect().height):0};}));}
+ ok(fam.length>=6&&fam.every(f=>f.over<=1),'the rail does not scroll at 1920 by 1080 with any family open: '+JSON.stringify(fam.map(f=>[f.nm,f.n,f.over])));
+ ok(fam.every(f=>f.row>=24&&f.ch<=1),'each open family keeps rows of 24 or more and its chain spans them: '+JSON.stringify(fam.map(f=>[f.nm,f.row,f.ch])));
  await pg.setViewportSize({width:1440,height:900}); await pg.waitForTimeout(600);
  console.log('\n1440 · the comp\'s own numbers, unmoved');
  await pg.evaluate(()=>{kbxPick('cq');}); await pg.waitForTimeout(500);
