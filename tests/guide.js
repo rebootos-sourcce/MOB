@@ -77,6 +77,16 @@ const ROUTE={
    ok(o.words, k+': every row has a symbol, a header and a sentence, in that order');
    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
    ok(!(await p.evaluate(()=>GD.open)), k+': Escape shuts it');}
+  /* the Avatar's rows against the example person Sofia, every one of them: gdRows drops a row whose element is gone without a
+     word, so a row naming a part the page no longer draws passes the walk above. Desktop only, a phone hides the right rail. */
+  if(W>900){
+   await p.evaluate(()=>{ loadP(1); setTab(TAB.INTAKE); avSub('becoming'); render(); }); await p.waitForTimeout(900);
+   const av=await p.evaluate(()=>({who:CURP&&CURP.name, miss:GUIDE.avatar.rows.filter(x=>!gdShown(document.querySelector(x.q))).map(x=>x.q),
+    q:GUIDE.avatar.rows.map(x=>x.q)}));
+   ok(/Sofia/.test(av.who||''), 'avatar: the example person is Sofia, '+av.who);
+   ok(av.miss.length===0, 'avatar: every row finds its element on Sofia, missing '+JSON.stringify(av.miss));
+   ok(av.q.some(q=>/Sub-Avatars/.test(q))&&av.q.some(q=>/avr-brs/.test(q)), 'avatar: the rail groups each have a row');
+   await p.evaluate(()=>{ loadP(3); }); await p.waitForTimeout(300);}
   /* a screen with no guide shows no circle. This probed Body until Body got
      a guide on 5 December, and the check is conditional on the key having
      none, so from that day it would have passed by not running at all. It
