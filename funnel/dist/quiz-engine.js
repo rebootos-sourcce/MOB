@@ -7300,12 +7300,121 @@ LUC_FEEL.forEach(function (r, i) { r.forEach(function (s, k) { s.split(' ').forE
 }
 return LUC_WORD.hasOwnProperty(w) ? LUC_WORD[w] : null;
 }
+var LUC_HURT = [
+['f', 'small'], ['f', 'tiny'], ['b', 'rejected|rejection'], ['b', 'hesitant|hesitating|hesitation|hesitated|hesitate'], ['b', 'unwanted'], ['b', 'hurt'],
+['bv', 'stupid'], ['bv', 'dumb'], ['bv', 'foolish'], ['bv', 'like a fool'], ['bv', 'like an idiot'], ['bv', 'pathetic'], ['bv', 'useless'], ['bv', 'worthless'], ['bv', 'weak'],
+['bv', 'like a failure'], ['bv', 'like a loser'], ['bv', 'like a coward'], ['bv', 'like a joke'], ['bv', 'inadequate'], ['bv', 'inferior'], ['bv', 'not good enough|not enough'],
+['b', 'invisible'], ['b', 'ignored'], ['b', 'unseen'], ['b', 'unheard'], ['b', 'dismissed'], ['b', 'excluded'], ['b', 'left out'], ['b', 'overlooked'], ['b', 'brushed off'], ['b', 'pushed away'],
+['b', 'let down'], ['b', 'unloved'], ['b', 'abandoned'], ['b', 'betrayed'], ['b', 'judged'], ['b', 'criticized|criticised'], ['b', 'mocked'], ['b', 'belittled'], ['b', 'disrespected'], ['b', 'unappreciated'],
+['b', 'intimidated'], ['b', 'insecure'], ['f', 'awkward'], ['b', 'out of place'], ['f', 'uncomfortable'], ['f', 'exposed'], ['f', 'used'], ['f', 'lost'], ['f', 'stuck'], ['f', 'trapped'], ['f', 'empty'],
+['f', 'broken'], ['f', 'alone'], ['b', 'disappointed'], ['b', 'discouraged'], ['b', 'defeated'], ['b', 'upset'], ['b', 'unsure']
+], LUC_HURTN = 100, LUC_HURTI = null;
+var LUC_ADV = /^(?:so|really|very|just|pretty|kind|sort|of|a|bit|little|quite|too|still|all|completely|totally|always|honestly|even|more|like|extremely|super|kinda|suddenly|again|being)$/;
+var LUC_FELT = /^(?:feel|felt|feeling|feels)$/, LUC_BE = /^(?:am|i'm|im|was|be|being|been|got|get|getting|were|are|you're|is|he's|she's|they're)$/;
+var LUC_NOTME = /^(?:he|she|they|it|who|his|her|their|him|them|he's|she's|they're|it's|that|this|which|there|everything|something|nothing|we|people|everyone|someone|somebody|nobody)$/;
+function lucHurts(ws) {
+var out = [];
+if (!LUC_HURTI) {
+LUC_HURTI = {};
+LUC_HURT.forEach(function (r, i) { r[1].split('|').forEach(function (x) { var k = x.split(' '); (LUC_HURTI[k[0]] = LUC_HURTI[k[0]] || []).push({ k: k, f: LUC_HURTN + i, how: r[0] }); }); });
+}
+for (var i = 0; i < ws.length; i++)
+(LUC_HURTI.hasOwnProperty(ws[i]) ? LUC_HURTI[ws[i]] : []).forEach(function (h) {
+if (h.k.some(function (x, n) { return ws[i + n] !== x; }))
+return;
+var w = h.k.join(' '), n = h.k.length, aft = ws[i + n] || '', j = i - 1, x = { w: w, f: h.f, noun: /ion$/.test(w), no: false, other: false, self: false, v: h.how.length > 1, vb: '', bare: false, at: i, n: n };
+if (w === 'hurt' && /^(?:my|his|her|their|the|in|on|at|playing|myself|him|them|you)$/.test(aft) && !(aft === 'my' && ws[i + 2] === 'feelings'))
+return;
+if (w === 'used' && aft === 'to' || /^(?:stupid|dumb)$/.test(w) && /^(?:tired|busy|drunk|late|early|hungry|hot|cold|expensive|long)$/.test(aft))
+return;
+if (/\b(?:told|tells|telling|called|calls) me (?:that )?(?:i|i'm|a|so|how)\b|\b(?:he|she|they) (?:said|says|thinks|thought) (?:that )?(?:i|i'm)\b/.test(ws.slice(0, i).join(' ')) && !LUC_FELT.test(ws[i - 1]) && !LUC_FELT.test(ws[i - 2] || ''))
+return;
+if (w === 'hesitated' || w === 'hesitate')
+x.vb = w;
+else if (w === 'hurt' && /^(?:that|it|this)$/.test(ws[i - 1] === 'really' || ws[i - 1] === 'just' ? ws[i - 2] : ws[i - 1]) && (!aft || aft === 'me' && !ws[i + 2]) && i <= 2) {
+x.self = true;
+x.vb = 'hurt';
+out.push(x);
+return;
+}
+else {
+for (;;) {
+while (j >= 0 && LUC_ADV.test(ws[j]) && !(ws[j] === 'being'))
+j--;
+if (j > 0 && /^(?:and|or)$/.test(ws[j]) && (lucFam(ws[j - 1]) || LUC_HURTI.hasOwnProperty(ws[j - 1]) || /^(?:out|down|off|away|loved)$/.test(ws[j - 1])))
+j -= /^(?:out|down|off|away)$/.test(ws[j - 1]) ? 3 : 2;
+else
+break;
+}
+if (j < 0) {
+if (aft && !/^(?:is|was|by|and|because|again|i)$/.test(aft))
+return;
+x.self = x.bare = true;
+out.push(x);
+return;
+}
+if (ws[j] === 'said' && /^i$/.test(ws[j - 1] || '')) {
+x.self = x.bare = true;
+out.push(x);
+return;
+}
+if (x.noun) {
+if (!/^(?:the|my|of|a|that|this)$/.test(ws[j]))
+return;
+x.bare = true;
+}
+else if (!LUC_FELT.test(ws[j]) && !(w === 'hesitating' && /^(?:kept|keep|started)$/.test(ws[j])) && !(h.how.charAt(0) === 'b' && LUC_BE.test(ws[j])))
+return;
+if (w === 'hurt' && /^(?:got|get|getting)$/.test(ws[j]))
+return;
+x.vb = ws[j];
+}
+if (/^i'?m$/.test(x.vb))
+x.self = true;
+else if (!/^(?:you're|he's|she's|they're)$/.test(x.vb)) {
+var s = x.vb === w ? i - 1 : j - 1;
+while (s >= 0 && /^(?:just|really|always|never|still|then|even|also|kind|of|sort|and|or|to|not|don't|didn't|ever|have|had|been|have)$/.test(ws[s]))
+s--;
+if (s < 0) {
+if (x.noun || x.vb === 'being' || x.vb === 'feeling' || x.vb === 'getting' || x.vb === 'felt' || x.noun)
+x.self = true;
+else
+return;
+}
+else if (!/^(?:i|i've|i'd|me|you|you've|myself)$/.test(ws[s]) && !/ing$/.test(x.vb) && !x.noun && (LUC_NOTME.test(ws[s]) || /^(?:the|my|a|an|his|her|their|our|your|this|that|its)$/.test(ws[s - 1] || '')))
+return;
+else
+for (; s >= 0; s--) {
+if (/^(?:i|i'm|im|i've|i'd|me|myself)$/.test(ws[s]) || (ws[s] === 'my' && s === i - 1)) {
+x.self = true;
+break;
+}
+if (/^(?:you|you're|you've|your)$/.test(ws[s]))
+break;
+if (LUC_NOTME.test(ws[s]) && !(ws[s] === 'that' || ws[s] === 'it' || ws[s] === 'this'))
+return;
+}
+if (s < 0 && x.noun)
+x.self = true;
+else if (s < 0 && !x.self && !/ing$/.test(x.vb))
+return;
+}
+else if (x.vb !== "you're")
+return;
+if (x.vb === 'feel' && ws[j - 1] === 'me' && ws[j - 2] === 'made') {
+x.made = true;
+}
+x.no = ws.slice(Math.max(0, i - 4), i).some(function (z) { return /^(?:not|never|no|isn't|wasn't|don't|didn't|ain't)$/.test(z); });
+out.push(x);
+});
+return out.filter(function (x) { return !out.some(function (y) { return y !== x && y.n > x.n && y.at <= x.at && y.at + y.n >= x.at + x.n; }); });
+}
 function lucNorm(t) { return String(t == null ? '' : t).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/["\u201c\u201d]/g, ''); }
 function lucWords(t) { return lucNorm(t).replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean); }
 function lucFeel(text) {
 var out = [];
 lucNorm(text).split(/[.!?;,]+|\bbut\b/).forEach(function (part) {
-var ws = lucWords(part);
+var ws = lucWords(part), here = [];
 ws.forEach(function (w, i) {
 var f = lucFam(w);
 if (!f)
@@ -7322,8 +7431,9 @@ other = /^(?:he|she|they|who|his|her|their|he's|she's|they're)$/.test(ws[j]) || 
 break;
 }
 }
-out.push({ w: w, f: f.f, noun: f.noun, no: no, self: self, other: other });
+here.push({ w: w, f: f.f, noun: f.noun, no: no, self: self, other: other, at: i, n: 1 });
 });
+out = out.concat(here.concat(lucHurts(ws)).sort(function (a, b) { return a.at - b.at; }));
 });
 return out;
 }
@@ -7797,17 +7907,6 @@ if (HUBD_WISH.test(String(raw || '').toLowerCase()))
 return null;
 return HUBD_BACK.some(function (r) { return r.test(t); }) ? { intent: 'putback', arg: /\bstory\b/.test(t) ? 'story' : /\britual\b/.test(t) ? 'ritual' : '' } : null;
 }
-var HUBS_AV = /^(?:set up|setup|build|make|create|finish|change|edit|redo|start) (?:my|the|an) avatar(?: up)?(?: again)?$/;
-var HUBS_WHO = /^(?:change|edit|redo) who (?:i am|i'm|im) (becoming|releasing)$/;
-var HUBS_RIT = /^(?:(?:help me )?(?:set up|setup|build|make|create|add|plan|start|begin|finish)(?: me)? (?:a|another|my|the)(?: new| first)? ritual|(?:a )?new ritual)$/;
-function hubSetAskAv(t, raw) {
-if (HUBS_AV.test(t))
-return { arg: '' };
-var m = HUBS_WHO.exec(t);
-return m && !HUBD_WISH.test(String(raw || '').toLowerCase()) ? { arg: m[1] } : null;
-}
-cqPlug({ id: 'avatar', asks: [{ name: 'avset', kind: 'job', words: hubSetAskAv, net: 'set-up-avatar', offer: 'Want to set up the avatar?' }] });
-cqPlug({ id: 'ritual', asks: [{ name: 'ritset', kind: 'job', words: [HUBS_RIT], net: 'set-up-ritual', offer: 'Want to set up a ritual?' }] });
 const SI_SELFQ = {
 Truth: { st: "When I describe what happened, the words match what my body actually registered, even when a softer version would land easier." },
 Transparency: { st: "People close to me can see my real reasons for doing things. I'm not running a version of events for an audience." },
