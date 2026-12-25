@@ -1646,7 +1646,9 @@ function fmShow(msg,tip){
  ['pointerdown','keydown','click'].forEach(function(k){ document.addEventListener(k,note,true); });
  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'&&FM.on)fmOpen(false); });
 }());
-/* ---- the voice states on the Talk button and the orb ----
+/* ---- the voice states on the Talk button ----
+   SeaQ's own face shows them inside the circle (VX, ui/srcface.js) and wears
+   no ring: drawn round the face the ring was an egg.
    Listening, thinking, heard, speaking. Drawn as a ring on the control
    (shell/head.html, [data-voice]), still under reduced motion, named on hover,
    and said in the hidden live region when SeaQ starts to think or to speak. */
@@ -1661,7 +1663,7 @@ function voiceState(){
  return (typeof ST_LISTEN!=='undefined'&&ST_LISTEN)?'listening':'';}
 function voicePaint(){
  var s=voiceState(), hover=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches;
- [].forEach.call(document.querySelectorAll('#strtalk,#j3talk,.st-glow'),function(e){
+ [].forEach.call(document.querySelectorAll('#strtalk,#j3talk'),function(e){
   if((e.getAttribute('data-voice')||'')===s)return;
   if(s)e.setAttribute('data-voice',s); else e.removeAttribute('data-voice');
   if(hover&&e.tagName==='BUTTON'){ if(s)e.title=VOICE_SAY[s]; else e.removeAttribute('title'); }});
