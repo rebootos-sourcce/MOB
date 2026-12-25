@@ -50,6 +50,8 @@ async function open(b,opt){
  box.page.on('pageerror',e=>box.errs.push(String(e)));
  box.go=async()=>{await box.page.goto((opt.at||'https://atuned.world')+'/atuned.html',{timeout:180000});
   await box.page.waitForFunction(()=>typeof pPersist==='function'&&typeof CURP!=='undefined'&&typeof render==='function',null,{timeout:180000});
+  /* CHANGED 25 December: the functions stand before the page has started, and a press then reached no listener */
+  await box.page.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),null,{timeout:180000});
   await box.page.waitForTimeout(400);};
  await box.go();
  box.words=()=>box.acts.map(a=>{try{return JSON.parse(a.body).act;}catch(e){return a.body;}});

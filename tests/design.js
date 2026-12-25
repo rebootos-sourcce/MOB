@@ -474,7 +474,8 @@ console.log('\n=== 9 \u00b7 Snow is the only lighting (rule 282) ===');
    bg:cs.getPropertyValue('--bg').trim(), ink:cs.getPropertyValue('--ink').trim(),
    panel:cs.getPropertyValue('--panel').trim(), edge:cs.getPropertyValue('--edge').trim(),
    accent:cs.getPropertyValue('--accent').trim()};});
- ok(JSON.stringify(lit.declared)==='["Snow"]','1 lighting declared and it is Snow: '+lit.declared.join(', '));
+ /* CHANGED 25 December: Snow and its dark twin, the two looks he ordered on 18 December */
+ ok(JSON.stringify(lit.declared)==='["Snow","Dark"]','two lightings declared, Snow and its dark twin: '+lit.declared.join(', '));
  ok(!!lit.panel&&!!lit.edge&&!!lit.ink&&!!lit.accent,'Snow: resolves its own tokens');
  ok(lit.ink!==lit.bg,'Snow: ink and ground are not the same colour');
  console.log('  Snow   ['+(lit.cls||'default')+'] --bg '+lit.bg.slice(0,34));
@@ -1380,8 +1381,8 @@ console.log('\n=== the child treatment holds on every lighting LIGHTINGS names =
  /* RE-POINTED, rule 282: this held that the run covered both a paper and a dark
     ground. Snow is the one lighting and it is paper, so the run now holds that it
     is on paper and that it ran. */
- ok(paper.length>0&&paper.length===lit.length,
-  'the run covers the paper ground Snow stands on, '+paper.length+' paper of '+lit.length);
+ ok(paper.join()==='snow'&&lit.length===2,
+  'the run covers the paper ground Snow stands on and the dark one its twin does, '+paper.length+' paper of '+lit.length);
  await kd.close();
 }
 

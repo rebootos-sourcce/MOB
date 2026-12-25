@@ -57,6 +57,8 @@ html body.snow.snowdark #rpanel #insharm:not([aria-pressed=true]){
 body.snowdark .ana-tm-fill{filter:brightness(.6)}
 body.snowdark .ss-fill{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,var(--sunk)) calc(var(--v)*1%),var(--sunk) 0)}
 html body.snow.snowdark.st-full #stleft h2.fr-h{color:#A3ABAF}
+/* a child pattern is pressed darker on paper to stand off it; on slate that sank it into the ground, so here it is lifted */
+body.snow.snowdark.tab-imprints #imp .ip.kid:not(.on):not(.ghost){background:color-mix(in srgb,var(--pc,#52D7A4) 70%,#FFF)}
 
 /* THE FLOOR, BOTH LOOKS. Words that sat under 4.5 to 1 in Snow, measured by
    tests/darktwin.js on 25 December, each moved the least that clears it. The

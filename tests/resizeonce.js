@@ -61,10 +61,11 @@ const PROBE=()=>{
 const WRAP=()=>{
  /* a function declared at the top of the script is a property of the window,
     and a call to it by name reads that property, so this counts the call */
- const w=(fn,k)=>{const f=window[fn]; if(typeof f!=='function'){(window.__miss=window.__miss||[]).push(fn);return;}
-  window[fn]=function(){__rz.add(k);return f.apply(this,arguments);};};
+ const w=(fn,k,only)=>{const f=window[fn]; if(typeof f!=='function'){(window.__miss=window.__miss||[]).push(fn);return;}
+  window[fn]=function(){if(!only||String(new Error().stack).indexOf(only)>=0)__rz.add(k);return f.apply(this,arguments);};};
  w('layout','wheel'); w('render','rails'); w('gdPlace','screen guide');
- w('renderMap','body map'); w('tutBlocks','first run card'); w('pwTipHide','paywall card'); w('qrPopZoom','release pop up');
+ w('renderMap','body map'); /* the reveal cards ask it for the circle's place too, and theirs is not this card */
+ w('tutBlocks','first run card','tutPlace'); w('pwTipHide','paywall card'); w('qrPopZoom','release pop up');
  w('envStagePaint','room'); w('clRender','compass');
 };
 async function open(browser,w,h,own){
