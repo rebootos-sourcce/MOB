@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v1727 abde22705 2026-12-25 10:07"><head><meta charset="utf-8">
+<html lang="en" data-build="v1729 be1249a35 2026-12-25 10:03"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -6748,8 +6748,8 @@ body:not(.tab-story) .st-lrail,body.tab-story:not(.st-full) .st-lrail{display:no
     it was and every tile in it keeps the size the 10 November "no row ends
     short" rule measured. Narrowing the tiles instead would have put
     Emotions' nine under the 24 pixel pointer floor. */
- body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:calc(var(--f-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
- body.tab-story.st-full.st-bank .mid{grid-template-columns:calc(var(--f-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
+ body.tab-story.st-full:not(.st-bank) .mid{grid-template-columns:calc(var(--j-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
+ body.tab-story.st-full.st-bank .mid{grid-template-columns:calc(var(--j-l) + var(--f-g)) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
  body.tab-story.st-full.lshut:not(.st-bank) .mid{grid-template-columns:var(--f-shut) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
  body.tab-story.st-full.lshut.st-bank .mid{grid-template-columns:var(--f-shut) minmax(0,1fr) calc(var(--rtrack) + var(--f-g))}
  /* ONE PANEL, NOT FOUR BOXES ON TWO GREYS, 10 November. His words: "the
@@ -13640,23 +13640,7 @@ html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px
 html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
 html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10))}
 html body.tab-intake #avrail[data-avmode="purpose"] .avr-lays,html body.tab-intake #avrail[data-avmode="purpose"] .avr-seats,
-html body.tab-intake #avrail[data-avmode="iq"] .avr-lays,html body.tab-intake #avrail[data-avmode="iq"] .avr-seats,
-html body.tab-intake #avrail[data-avmode="purpose"] :is(.avr-grp,.avr-brs),html body.tab-intake #avrail[data-avmode="iq"] :is(.avr-grp,.avr-brs){display:none!important}
-/* THE RAIL GROUPS, R14 item 7: Sub-Avatars, then Becoming and Releasing, between the layers and the seats */
-html body.tab-intake .avr-grp{flex:none;border-top:1px solid var(--tw-line-c3d0d8,#C3D0D8);padding:calc(8px*var(--tk,1)) 0}
-html body.tab-intake .avr-gh{font:600 calc(12px*var(--tk,1))/calc(16px*var(--tk,1)) var(--sans,inherit);color:var(--tw-mid,#57504A);margin:0 0 calc(6px*var(--tk,1))}
-html body.tab-intake .avr-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(8px*var(--tk,1))}
-html body.tab-intake .avr-brs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--tk,1));border-top:1px solid var(--tw-line-c3d0d8,#C3D0D8);padding:calc(8px*var(--tk,1)) 0}
-html body.tab-intake .avr-sub,html body.tab-intake .avr-md{display:flex;align-items:center;justify-content:center;gap:calc(6px*var(--tk,1));height:calc(36px*var(--tk,1));min-width:0;min-height:44px;margin:0;padding:0 6px;border:0;border-radius:12px;background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);cursor:pointer;box-shadow:inset 0 0 0 1px var(--tw-line-c3d0d8,#C3D0D8);font:500 calc(13px*var(--tk,1))/calc(16px*var(--tk,1)) var(--sans,inherit)}
-html body.tab-intake .avr-sub svg{width:calc(18px*var(--tk,1));height:calc(18px*var(--tk,1));flex:none;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-html body.tab-intake .avr-md{justify-content:space-between;padding:0 calc(12px*var(--tk,1));box-shadow:inset 0 -3px 0 var(--c),inset 0 0 0 1px var(--tw-line-c3d0d8,#C3D0D8)}
-html body.tab-intake .avr-sub:hover,html body.tab-intake .avr-md:hover{background:var(--tw-plate-e8eef2,#E8EEF2)}
-html body.tab-intake .avr-sub.avr-on,html body.tab-intake .avr-md.avr-on{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);box-shadow:none}
-html body.tab-intake .avr-sub.avr-on svg{stroke:var(--tw-on-ink,#FFFFFF)}
-html body.tab-intake .avr-sub:focus-visible,html body.tab-intake .avr-md:focus-visible{outline:2px solid var(--tw-acc,#2F6E92);outline-offset:1px}
-html body.tab-intake .avr-chip{font:600 calc(12px*var(--tk,1))/calc(16px*var(--tk,1)) var(--sans,inherit);font-variant-numeric:tabular-nums;min-width:calc(22px*var(--tk,1));padding:0 6px;border-radius:999px;text-align:center;background:var(--tw-plate-e8eef2,#E8EEF2);color:var(--tw-ink,#1B1714)}
-html body.tab-intake .avr-g.avr-lit>.avr-r{background:var(--tw-plate-dfe8ed,#DFE8ED)}
-html body.tab-intake .avr-g.avr-dim{opacity:.38}
+html body.tab-intake #avrail[data-avmode="iq"] .avr-lays,html body.tab-intake #avrail[data-avmode="iq"] .avr-seats{display:none!important}
 /* 22 December, owner ruling: Avatar modes. The Boundary fields live in the left rail under the three tiles and scroll there. */
 html body.tab-intake .avr-bnd{flex:1 1 auto;min-height:0;overflow-y:auto;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10));padding:12px 2px 12px 0}
 .avr-bnd .avp-col{gap:12px}
@@ -13666,8 +13650,6 @@ html body.tab-intake #iq:has(.avp) #avbody,html body.tab-intake #iq:has(.avp) #a
 .avcq{position:absolute;left:16px;top:16px;bottom:16px;width:340px;overflow-y:auto;z-index:3;padding:12px;border-radius:var(--r);background:var(--panel)}
 html body.tab-intake .avr-g{flex:1 1 0;min-height:calc(48px*var(--tk,1));border-bottom:1px solid var(--tw-hair-10,rgba(27,23,20,.10))}
 html body.tab-intake .avr-g:last-child{border-bottom:0}
-/* an open seat takes its own height; the shut ones share what is left, so an open body never lies over the next row */
-html body.tab-intake .avr-g:has(>.avr-bd){flex:1 0 auto}
 html body.tab-intake .avr-r{flex:1 1 auto;height:auto;min-height:calc(44px*var(--tk,1));grid-template-columns:calc(30px*var(--tk,1)) minmax(0,1fr) calc(16px*var(--tk,1));column-gap:calc(14px*var(--tk,1));
  border-radius:0;font-size:calc(13px*var(--tk,1));line-height:calc(18px*var(--tk,1))}
 html body.tab-intake .avr-r.avr-on{background:var(--tw-wash-5,rgba(27,23,20,.05))}
@@ -14023,6 +14005,16 @@ body.tab-story.st-full .j3-cols{display:flex;flex-direction:column;min-width:0;m
 .j3-sent .j3-chip{padding-right:12px}
 /* =====  THE TODAY COLUMN, 21 December, owner ruling: Today merged with Imprints, the marked core theme in the sentence.  ===== */
 body.tab-story.st-full:not(.rshut){--rtrack:clamp(380px,29.5vw,560px)}
+/* BOTH JOURNAL PANELS A FIFTH WIDER, 25 December, his words: "I want that right panel to extend out about
+   20% more" and "the left panel to move in about 20% more". The column above and the rail (--f-l) are each
+   1.2 of what they were; the middle gives up the room and the dial sizes itself to what is left. Desktop
+   only: below 1181 the columns stack. */
+@media (min-width:1181px){
+ body.tab-story.st-full:not(.rshut){--rtrack:clamp(456px,35.4vw,672px)}
+ body.tab-story.st-full{--j-l:round(calc(var(--f-l) * 1.2),1px)}}
+/* NO HAZE ON THE WHITE, 25 December: the Today column's soft 28px glow reached across the gutter onto the white
+   round the dial once the column widened (tests/cqatmosphere.js E5). Its hairline and ring stay. */
+html body.tab-story.st-full #rpanel{box-shadow:inset 0 0 0 1.5px var(--tw-line-b0c8d6,#B0C8D6),0 0 0 4px var(--tw-line-eaf0f4,#EAF0F4)!important}
 body.tab-story.st-full .st-colb .st-lsb{gap:12px}
 .j3-card{flex:none;display:flex;flex-direction:column;gap:10px;padding:16px 16px 12px;border-radius:14px;background:var(--tw-raise,#FFFFFF);box-shadow:inset 0 0 0 1px var(--tw-line-e3e0dc,#E3E0DC)}
 .j3-card.new{animation:j3card var(--m-open) var(--m-ease-open) both}
@@ -81512,6 +81504,8 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  const CQ_DUR=1400;
  /* called by uniApply (ui/storyui.js) with the reading it has just taken */
  function sync(r){ readAddrs(); readChain(r||{});
+  /* THE LAST PERSON'S CLOUD GOES WITH THEM, 25 December: a change of person, or no reading, drops it */
+  if(FOG.who!==S.who||CQ==null){ FOG.who=S.who; FOG.cv=FOG.prev=null; FOG.key=FOG.want=''; NEBU.tx=NEBU.prev=null; }
   if(CQ!=null){ if(!cqSeen){ cqFrom=cqTo=cqv=CQ; dqFrom=dqTo=dqv=DQ; domFrom=domTo=DOM; cqSeen=true; } else if(CQ!==cqTo||DQ!==dqTo||DOM!==domTo){ cqFrom=cqv; cqTo=CQ; dqFrom=dqv; dqTo=DQ; domFrom=domTo; domTo=DOM; cqT0=performance.now(); } }
   if(sabIdx>=CH.sabs.length){ sabIdx=0; sabStart=performance.now()+400; lastCyc={}; } }
 
@@ -82262,13 +82256,14 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
   ctx.clearRect(0,0,w,h);
   ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,Rf,0,TAU); ctx.clip();
+  let faceFill;
   { const fg=ctx.createRadialGradient(cx,cy,0,cx,cy,Rf);
    /* this gradient is already rebuilt fresh every frame regardless, so
       the computed bgCore/bgEdge above cost nothing extra here */
-   fg.addColorStop(0,toHex(bgCore||BGIN)); fg.addColorStop(1,toHex(bgEdge||BGOUT));
+   fg.addColorStop(0,toHex(bgCore||BGIN)); fg.addColorStop(1,toHex(bgEdge||BGOUT)); faceFill=fg;
    ctx.globalAlpha=lensE; ctx.fillStyle=fg; ctx.fillRect(cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; }
   /* the person's room, under everything else (see THE PERSON'S ROOM IN THE LENS) */
-  { const fog=fogLayer(); if(fog&&AIRON) farLay(fog,cx,cy,R,Rf,U,t,lensE); }
+  { const fog=fogLayer(); if(fog&&AIRON) farLay(fog,faceFill,cx,cy,R,Rf,U,t,lensE); }
   ctx.globalCompositeOperation='lighter';
   for(let k=0;k<7;k++){
    const a=k*0.9+t*0.034*(k%2?1:-1), rr=Rf*(0.22+0.15*Math.sin(t*0.07+k));
@@ -82815,7 +82810,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
     const e=easeInOut(clamp((.97-r)/.4,0,1))*clamp((r-.10)/.30,.25,1);
     for(let k=0;k<3;k++) D[i*4+k]=Math.round(mix(col[k],m,.12)); D[i*4+3]=255*v*e*gn; }
    x.putImageData(im,0,0); tx.push(c); }
-  NEBU.prev=NEBU.tx; NEBU.tx=tx; NEBU.cq=cqTo;
+  NEBU.prev=NEBU.tx; NEBU.tx=tx; NEBU.cq=cqTo; NEBU.tint='rgb('+col.map(v=>Math.round(255*v/Math.max(col[0],col[1],col[2])))+')';
  }
  /* at the top of the scale the still fog is a wide bright bloom, and the two together would lift the black
     past what tests/storycq.js B9 holds; from CQ 75 up the still one steps back and the moving one carries it */
@@ -82842,36 +82837,42 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  }
  /* THE CLOUD IS FAR BEHIND, 25 December. His words: "I said the haze, the atmosphere goes in the background.
     Period. Underneath the stars, underneath the center orb, underneath the gold ring, underneath all that."
-    It was already painted first, but every star and ring adds its light on top, so a bright cloud lifted
-    the black under them and read as a veil. So the still fog and the moving cloud are mixed in one canvas
-    of their own, dimmed, and held back from every star, ring, the arc and the centre, which keep the dark
-    they have where there is no cloud. Still one blit onto the face a frame. The stars are where the last
-    frame put them, which they have barely left. */
- const FAR_K=.58, FAR_M=256;
+    The still fog and the moving cloud are mixed in one canvas of their own, one unbroken soft field, dim,
+    and blitted once. Nothing is cut out of it round a star: a wide cut read as a dark pit. Only under what
+    is in front, a star's own bright core, the orb and the gold line itself, is the bare face laid back over
+    it, so those are exactly as they are with no cloud. One fill and one stroke a frame. The stars are where
+    the last frame put them, which they have barely left. */
+ const FAR_K=.36, FAR_M=256;
  let AIRON=true;   // the gates paint once without the cloud to read a star on bare black
- const FAR={x:null,hole:null};
- function farLay(fog,cx,cy,R,Rf,U,t,a){
-  if(!FAR.x){ const c=document.createElement('canvas'); c.width=c.height=FAR_M; FAR.x=c.getContext('2d');
-   const d=document.createElement('canvas'); d.width=d.height=64; const g=d.getContext('2d'), gr=g.createRadialGradient(32,32,0,32,32,32);
-   gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(.32,'rgba(0,0,0,1)'); gr.addColorStop(.62,'rgba(0,0,0,.5)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,64,64); FAR.hole=d; }
-  const x=FAR.x, k=FAR_M/(2*Rf), m=FAR_M/2;
+ const FAR={x:null};
+ function farLay(fog,fg,cx,cy,R,Rf,U,t,a){
+  if(!FAR.x){ const c=document.createElement('canvas'); c.width=c.height=FAR_M; FAR.x=c.getContext('2d'); }
+  const x=FAR.x;
   x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation='source-over'; x.globalAlpha=1; x.clearRect(0,0,FAR_M,FAR_M);
   x.globalCompositeOperation='lighter'; x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
   if(FOG.prev&&FOG.fade<1){ x.globalAlpha=1-FOG.fade; x.drawImage(FOG.prev,0,0,FAR_M,FAR_M); }
   x.globalAlpha=FOG.fade*nebRoom(); x.drawImage(fog,0,0,FAR_M,FAR_M);
   const neb=nebLay(t); if(neb){ x.globalAlpha=NEB_K*(1-.35*nebTop()); x.drawImage(neb,0,0,FAR_M,FAR_M); }
-  /* from here the canvas is in the face's own units */
-  x.setTransform(k,0,0,k,m-cx*k,m-cy*k); x.globalCompositeOperation='destination-out'; x.strokeStyle='#000';
-  const ring=(r,w,al)=>{ if(!(r>0)) return; x.beginPath(); x.arc(cx,cy,r,0,TAU); x.globalAlpha=al; x.lineWidth=w; x.stroke(); };
-  ring(R*1.055,R*.16,.35); ring(R*1.055,R*.12,1);
-  const hole=(px,py,d,al)=>{ x.globalAlpha=al; x.drawImage(FAR.hole,px-d/2,py-d/2,d,d); };
-  for(const s of addrs){ if(s.lx==null||s.br==null) continue; hole(s.lx,s.ly,Math.max(16,s.br*5+15*U),1); }
-  if(COREPR>0){ hole(cx,cy,COREPR*9,.7); x.globalAlpha=1; x.fillStyle='#000'; x.beginPath(); x.arc(cx,cy,COREPR*2.15,0,TAU); x.fill(); }
-  x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.globalCompositeOperation='source-over';
+  /* depth, and its own colour: the thin parts of the cloud fall away (it is laid over itself), and it is
+     deepened to the room's colour, which shows far more for the light it adds, so a star on it keeps its
+     contrast. Faded out before the gold ring, which then stands on the bare face. */
+  x.globalCompositeOperation='multiply'; x.globalAlpha=.6; x.drawImage(x.canvas,0,0); x.globalAlpha=1;
+  x.fillStyle=NEBU.tint||'#fff'; x.fillRect(0,0,FAR_M,FAR_M); x.fillRect(0,0,FAR_M,FAR_M);
+  x.globalCompositeOperation='destination-in'; { const g=x.createRadialGradient(FAR_M/2,FAR_M/2,FAR_M*.3,FAR_M/2,FAR_M/2,FAR_M*.43);
+   g.addColorStop(0,'#000'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(0,0,FAR_M,FAR_M); }
+  x.globalAlpha=1; x.globalCompositeOperation='source-over';
   /* inside its own save, so the smoothing asked for here is not left on for the glows drawn after it,
      which would then differ with the cloud and without it */
-  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*FAR_K; ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*FAR_K*(1-.4*nebTop()); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
   ctx.drawImage(x.canvas,cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.restore();
+  /* what is in front, on the bare face */
+  ctx.save(); ctx.globalAlpha=a; ctx.fillStyle=ctx.strokeStyle=fg; ctx.beginPath();
+  const dot=(px,py,r)=>{ ctx.moveTo(px+r,py); ctx.arc(px,py,r,0,TAU); };
+  for(const q of addrs){ if(q.lx!=null&&q.br!=null) dot(q.lx,q.ly,Math.max(2.3,q.br*1.15)); }
+  if(COREPR>0) dot(cx,cy,COREPR*2.09);
+  ctx.fill();
+  if(CQ!=null&&cqv>0){ ctx.beginPath(); ctx.arc(cx,cy,R*1.09,-PI/2,-PI/2+cqv/100*TAU); ctx.lineWidth=Math.max(5,3*U); ctx.lineCap='round'; ctx.stroke(); }
+  ctx.restore();
  }
  function fogSchedule(){
   if(FOG.pend) return; FOG.pend=true;
@@ -96830,7 +96831,8 @@ function stRender(){
  var h=document.getElementById('story'); if(!h) return;
  if(typeof fsLand==='function')fsLand();
  /* FULL OR SIMPLE, SAID ONCE, before anything is measured: the Full view's
-    left rail takes 334 pixels of the row (shell/head.html, st-full), so the
+    left rail and right column take their own tracks off the row (shell/head.html,
+    st-full: --j-l and --rtrack, and no width is typed here), so the
     chart below must be sized on the row it will actually have. Only on the
     Journal itself, because stCommit can redraw this page from another tab
     and the class must not outlive stRailClear there. */
@@ -97796,7 +97798,9 @@ function stUniSync(r){
    /* his words, "off... also off of the conversation screens" -- the
       same off switch the boot uses, 12 November. */
    try{window.Uni.setFollow(false);}catch(e){}}}
- else if(typeof uniPark==='function')uniPark();}
+ else{ if(typeof uniPark==='function')uniPark();
+  /* nothing to show for this person, so the face is told: it must not go on holding the last one's */
+  if(window.SrcFace&&seen)window.SrcFace.sync(seen); }}
 
 /* THE ICONS FLANK THE FACE, NOT THE SCREEN, 17 November. His words, circling
    where they go on a screenshot of this view: "so the talk and keyboard icon
@@ -111718,7 +111722,7 @@ try{window.__at&&window.__at('ui/mirrorday.js');}catch(e){}
    ============================================================ */
 var AV={sel:null, area:null, arch:null, trace:null, q:null,
  watch:null, sig:'', pc:{}, pp:{}, seat:null, whole:true, railOpen:null, face:'story', tag:null, tagOpen:false, tagQ:'',
- ask:{}, drafts:{}, edit:null, ruleRun:null, br:null, subav:null,
+ ask:{}, drafts:{}, edit:null, ruleRun:null,
  /* the Source AI corner's answers this session, keyed seat|question, the
     questions passed over in silence, and the Heard rows a person said No to.
     None is on the record: a Heard row reaches the record only through its
@@ -112543,7 +112547,7 @@ function avFigWant(){
    another seat does not follow it there */
 function avPickSeat(k){
  var A=AV_AREAS.filter(function(x){return x.k===k;})[0]; if(!A)return;
- AV.seat=A.b; AV.whole=false; AV.br=null; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
+ AV.seat=A.b; AV.whole=false; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
  /* a new selection reads from its first page (BATCH A) */
  if(AVS.last!==A.b)AVS.pg=0; AVS.last=A.b;
  renderAvatar();}
@@ -114193,7 +114197,7 @@ function avrOff(st){
  (typeof avRows==='function'?avRows():[]).forEach(function(x){
   if(x.gap&&!x.gap.clear){var b=avSeatOf(x); if(b)off[b]=1;}});
  return off;}
-function avRailRow(st,k,sel,off,lit,dim){
+function avRailRow(st,k,sel,off){
  var A=AV_OF[k], whole=k==='whole', open=!!avRailOpen()[k];
  var nm=whole?'Whole':A.nm, ic=whole?AV_IC.person:AV_IC[A.k];
  var tipT=nm, tip=whole?(typeof WHOLE_MEANS==='string'?WHOLE_MEANS:'')
@@ -114201,7 +114205,7 @@ function avRailRow(st,k,sel,off,lit,dim){
  var body=open?avRailBody(st,k):'';
  /* a point is coloured only while something held there is not passing */
  var col=(!whole&&off&&off[k])?seatCol(k):'var(--tw-ink,#1B1714)';
- return '<div class="avr-g'+(open?' avr-open':'')+(lit&&lit[k]?' avr-lit':'')+(dim&&dim[k]?' avr-dim':'')+'">'
+ return '<div class="avr-g'+(open?' avr-open':'')+'">'
   +'<button type="button" class="avr-r'+(sel===k?' avr-on':'')+'" data-avrow="'+esc(k)+'"'+(whole?'':' data-avsat="'+A.k+'"')
   +' aria-expanded="'+open+'"'+(sel===k?' aria-current="true"':'')+' style="--c:'+col+'"'
   +' data-tip-t="'+esc(tipT)+'" data-tip="'+esc(tip)+'">'
@@ -114220,31 +114224,6 @@ function avLaysRailHTML(){
  /* BATCH A, 21 December, owner: "Energy, org, energy body in the left-hand menu. Put them all in the same row." One
     segmented row of three, the site's .seg track (head.html), each still its own switch. */
  return '<div class="avr-lays" role="group" aria-label="Layers"><div class="seg avr-seg">'+b('torus','')+b('aura','')+b('ebody','')+'</div></div>';}
-/* THE RAIL GROUPS, R14 item 7 (21 December): Sub-Avatars under the layers, then Becoming and Releasing, then Whole and the seven
-   seats. Nothing here is typed. The three sub-avatars are the engine's ARCH (the owner's word for the third is Leader, the
-   engine's is Ruler, so the tile reads Leader and reads Ruler's seats); a press lights the seats the engine ties to it, its own
-   seat and, while the saboteur it runs is running (avArchThreads), that saboteur's seats. Becoming and Releasing carry their
-   counts, challenges taken on (avrChals) and pairs not yet clear (avBecomingNow), and a dash where there is none; a press
-   quietens the seats that have none. A seat or Whole pressed clears it. They are the Avatar home's only (head.html). */
-var AV_SUBAV=[['Warrior','Warrior'],['Creator','Creator'],['Leader','Ruler']];
-function avSubSeats(st,nm){
- var a=avArchByName(nm); if(!a)return [];
- var out=[a.b];
- if(avArchThreads(st,a).sab)(a.sabS||[]).forEach(function(b){if(out.indexOf(b)<0)out.push(b);});
- return out;}
-function avRailCounts(){
- var b=0; AV_AREAS.forEach(function(A){b+=avrChals(A.b).filter(function(c){return c.taken;}).length;});
- var B=avBecomingNow(); return {becoming:b, releasing:(B.used||0)+((B.left&&B.left.nostart)||0)};}
-function avGroupsHTML(){
- var C=avRailCounts();
- var br=function(k,nm,col){var on=AV.br===k;
-  return '<button type="button" class="avr-md'+(on?' avr-on':'')+'" data-avbr="'+k+'" aria-pressed="'+on+'" style="--c:'+col+'">'
-   +'<span>'+nm+'</span><b class="avr-chip">'+(C[k]||'-')+'</b></button>';};
- return '<div class="avr-grp" role="group" aria-label="Sub-Avatars"><div class="avr-gh">Sub-Avatars</div><div class="avr-trio">'
-  +AV_SUBAV.map(function(s){var a=avArchByName(s[1]), on=AV.subav===s[0];
-   return '<button type="button" class="avr-sub'+(on?' avr-on':'')+'" data-avsubav="'+s[0]+'" aria-pressed="'+on+'" style="--c:'+seatCol(a.b)+'"'
-    +' data-tip-t="'+s[0]+'" data-tip="'+esc(a.v.charAt(0).toUpperCase()+a.v.slice(1)+'.')+'">'+avArchIc(a)+'<span>'+s[0]+'</span></button>';}).join('')
-  +'</div></div><div class="avr-brs" role="group" aria-label="Becoming and Releasing">'+br('becoming','Becoming','#2A7A5C')+br('releasing','Releasing','#6E5490')+'</div>';}
 function avTileOn(k){
  var iq=AV.sub==='becoming'&&AV.face==='iq';
  return k==='questions'?iq:k==='avatar'?(AV.sub==='becoming'&&!iq&&!!AV.whole):AV.sub==='purpose';}
@@ -114262,11 +114241,9 @@ function avRailHTML(st){
    +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&document.body.classList.contains('avq-wait')?' data-avq="wait"':'')
    +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
    +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
- var off=avrOff(st), lit={}, dim={};
- AV_SUBAV.forEach(function(s){if(AV.subav===s[0])avSubSeats(st,s[1]).forEach(function(b){lit[b]=1;});});
- if(AV.br)AV_AREAS.forEach(function(A){dim[A.b]=AV.br==='becoming'?!avrChals(A.b).some(function(c){return c.taken;}):!off[A.b];});
- return h+avLaysRailHTML()+avGroupsHTML()+'<div class="avr-seats">'+avRailRow(st,'whole',sel,off,lit,dim)
-  +AV_AREAS.map(function(A){return avRailRow(st,A.b,sel,off,lit,dim);}).join('')+'</div>';}
+ var off=avrOff(st);
+ return h+avLaysRailHTML()+'<div class="avr-seats">'+avRailRow(st,'whole',sel,off)
+  +AV_AREAS.map(function(A){return avRailRow(st,A.b,sel,off);}).join('')+'</div>';}
 function avSeatsPaint(st){
  var el=document.getElementById('avrail'); if(!el)return;
  /* the intake host goes home before the paint, which would otherwise take it
@@ -114304,7 +114281,7 @@ function avRailMotion(el,prev){
   else{var old=prev[k]; old.classList.remove('avr-in'); g.appendChild(old);
    old.style.setProperty('--avr-h',old.scrollHeight+'px'); old.classList.add('avr-out'); done(old,'avr-out',true);}});}
 function avPickWhole(){
- AV.whole=true; AV.seat=null; AV.br=null; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
+ AV.whole=true; AV.seat=null; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
  if(AVS.last!=='whole')AVS.pg=0; AVS.last='whole';
  renderAvatar();}
 /* one press on a layer's switch: the layer is kept in the browser's store (a way of looking, never the record), the page paints
@@ -114315,14 +114292,8 @@ function avLayToggle(el){
  ov[k]=!avLayOn(k); avFigSave(ov); renderAvatar();
  if(typeof envStagePaint==='function')envStagePaint();
  var f=document.querySelector('#avrail [data-avlay="'+k+'"]'); if(f)f.focus();}
-/* one press on a sub-avatar, or on Becoming or Releasing: the same again lets it go, and focus stays on the button */
-function avGroupPress(el){
- var at=el.hasAttribute('data-avsubav')?'data-avsubav':'data-avbr', k=el.getAttribute(at), f=at==='data-avbr'?'br':'subav';
- AV[f]=AV[f]===k?null:k; renderAvatar();
- var b=document.querySelector('#avrail ['+at+'="'+k+'"]'); if(b)b.focus();}
 function avRailClick(e){
- var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avdil],[data-avlay],[data-avsubav],[data-avbr]'):null; if(!t)return;
- if(t.hasAttribute('data-avsubav')||t.hasAttribute('data-avbr')){avGroupPress(t); return;}
+ var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avdil],[data-avlay]'):null; if(!t)return;
  if(t.hasAttribute('data-avlay')){avLayToggle(t); return;}
  if(t.hasAttribute('data-avdil')){avDilemma(+t.dataset.avdil,+t.dataset.avdv); return;}
  if(t.dataset.avtile==='avatar'){
@@ -114873,7 +114844,7 @@ function renderAvatar(only){
  var who=S.who+'|'+(CURP&&CURP.id);
  if(AV.who!==who){AV.who=who; AV.arch=null; AV.trace=null; AV.q=null; AV.seat=null; AV.whole=true; AV.graphOpen=false;
   AV.ask={}; AV.drafts={}; AV.edit=null; AV.tag=null; AV.tagOpen=false; AV.tagQ='';
-  AV.br=null; AV.subav=null; AV.idEdit=false; AV.shedEdit=false; AV.side=null; AV.bpart=null; AV.said={}; AV.quiet={}; AV.no={}; AVF.open=false; AV.drill=null;
+  AV.idEdit=false; AV.shedEdit=false; AV.side=null; AV.bpart=null; AV.said={}; AV.quiet={}; AV.no={}; AVF.open=false; AV.drill=null;
   AV.rail='rel'; AV.pane='fig';
   /* the saboteur picked in the Mask section is one person's too */
   if(typeof AVMK!=='undefined'){AVMK.sab=null; AVMK.hov=null;}
@@ -129959,7 +129930,7 @@ var QST_CSS=[
  '.qst-door{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge);font:500 14px/20px var(--sans,inherit);cursor:pointer}',
  '.qst-door svg{width:22px;height:22px}',
  '.qst-door.qst-wait{box-shadow:0 0 0 2px var(--av-wait,#E05A54)}',
- 'html body.tab-intake #avrail[data-avmode="quest"] .avr-lays,html body.tab-intake #avrail[data-avmode="quest"] .avr-seats,html body.tab-intake #avrail[data-avmode="quest"] :is(.avr-grp,.avr-brs){display:none!important}',
+ 'html body.tab-intake #avrail[data-avmode="quest"] .avr-lays,html body.tab-intake #avrail[data-avmode="quest"] .avr-seats{display:none!important}',
  '.qst-rail{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10))}',
  '.qst-rail>.qst-p{padding:16px 0}',
  '.qst-ag{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--tw-hair-10,rgba(27,23,20,.10))}',
@@ -153128,10 +153099,8 @@ var PRAC_SEL=null, PRAC_SORT='attn', PRAC_RCACHE={};
    owner's own simulated self and listing him as a "client" among examples
    reads as the one name on this page that is not an example. */
 var PRAC_TEN=['Sofia','Diane','Marcus','Angela','Derek','James','Ana','Wren','Gordon','Abraham'];
-/* AND ONLY WHERE THE TEST CASES ARE, 24 December: a real practitioner's page
-   lists the clients who said yes and nobody we made up (ui/personas.js). */
 function pracRoster(){
- var out=[]; if(!devHome())return out; PEOPLE.forEach(function(p,i){if(PRAC_TEN.indexOf(p.nm)>=0)out.push(i);}); return out;}
+ var out=[]; PEOPLE.forEach(function(p,i){if(PRAC_TEN.indexOf(p.nm)>=0)out.push(i);}); return out;}
 /* ONE COMPUTE, POINTED AT ONE EXAMPLE, THEN PUT BACK. Mirrors the handful of
    lines in personas.js loadP() that set S from a PEOPLE row (S.dom/doms/
    arcs/roots, S.charge, S.replace, S.law, S.rec, LAW_REC), but never calls
@@ -153506,7 +153475,7 @@ function pracCentreData(p){
    every other term this product unpacks on a hover rather than in prose. */
 function pracCentreHtml(d,reduced){
  if(!d)return '<div class="pr-centre"><h2 class="kb-h">Open a client to read it here</h2>'
-  +'<p class="ac-lead" style="text-align:center;max-width:52ch">Press a client'+(devHome()?' or an example':'')+' on the left.</p></div>';
+  +'<p class="ac-lead" style="text-align:center;max-width:52ch">Press a client or an example on the left.</p></div>';
  var h='<div class="pr-centre"><h2 class="kb-h"'
   +(d.sub?' tabindex="0" data-tip-k="'+esc(d.nm)+'" data-tip="'+esc(d.sub)+'"':'')+'>'+esc(d.nm)+'</h2>';
  if(d.tags)h+='<div class="pr-tags">'+d.tags+'</div>';
@@ -153905,7 +153874,7 @@ function pracSelNone(open){
   none.parentNode.insertBefore(d,none.nextSibling);}
  if(d)d.textContent=open
   ?'Nothing selected. Press a figure, a day, a pattern or a place on the body to read it here.'
-  :'Nothing selected. Open a client'+(devHome()?' or a worked example':'')+' on the left.';}
+  :'Nothing selected. Open a client or a worked example on the left.';}
 
 /* ============================================================
    THE ONE RENDER, across every host this page owns: #prlist (left rail),
@@ -154907,26 +154876,28 @@ var GUIDE={
   {q:'#insight', ic:'insight', nm:'Insight',
    say:'Reads whatever you pick: an address on the wheel, a pattern, or a row below.'}]},
  avatar:{nm:'Avatar', rows:[
-  {q:'#avrail .avr-tiles', ic:'faces', nm:'Avatar, Boundary, Refine CQ',
-   say:'Avatar is today\u2019s reading, Boundary is what is yours to protect, and Refine CQ asks questions that refine your coherence.'},
-  {q:'#avrail .avr-lays', ic:'stack', nm:'Layers',
-   say:'Energy, Auric and Energy body each switch a layer of the figure on or off.'},
-  {q:'#avrail [aria-label="Sub-Avatars"]', ic:'person', nm:'Sub-Avatars',
-   say:'Press Warrior, Creator or Leader to light the seats tied to it.'},
-  {q:'#avrail .avr-brs', ic:'up', nm:'Becoming and Releasing',
-   say:'Challenges taken on and releases not yet clear; press one to fade the seats that have none.'},
-  {q:'#avrail .avr-seats', ic:'ring7', nm:'Whole and the seven seats',
-   say:'Press one to read it and open or shut what is held there.'},
-  {q:'#avfig', ic:'circle', nm:'Your figure',
-   say:'Press a point on the body to read that seat.'},
-  {q:'#avbody .qst-door', ic:'gate', nm:'Quest',
-   say:'Opens your quest.'},
-  {q:'#sumhello', ic:'ai', nm:'Talk to SeaQ',
-   say:'Press it to talk with SeaQ.'},
-  {q:'#insrd', ic:'insight', nm:'Insight',
-   say:'Reads what you picked: Whole or one seat.'},
-  {q:'#inspgw', ic:'book', nm:'Pages',
-   say:'The dots turn to the other pages of the reading.'}]},
+  {q:'#iq .avs-top .avs-subs', ic:'faces', nm:'Harmonics and Boundary',
+   say:'Two views of your avatar.'},
+  {q:'#iq .avh-tagsum', ic:'tag', nm:'Tags',
+   say:'Feelings you have tagged, grouped by point. Each group opens its point.'},
+  {q:'#iq .av-ring', ic:'ring7', nm:'Seven assemblage points',
+   say:'Root to crown. A tick means a story is written there. Press a point to work on it.'},
+  {q:'#iq .av-core', ic:'circle', nm:'This point',
+   say:'The point you are on, by name.'},
+  {q:'#iq .avai', ic:'ai', nm:'SeaQ',
+   say:'A question SeaQ asks about this point. Answer it in the box, or pass.'},
+  {q:'#iq .avh-l', ic:'down', nm:'To release',
+   say:'What you are letting go of at this point, in your own words.'},
+  {q:'#iq .avh-r', ic:'up', nm:'To embody',
+   say:'What you are growing into at this point, in your own words.'},
+  {q:'#iq .avh-act', ic:'plus', nm:'Add to your avatar',
+   say:'Fill both boxes, then press to add the pair to your avatar.'},
+  {q:'#iq .avm', ic:'book', nm:'Your story, Intake questions',
+   say:'Read this point through your own story or through the intake questions.'},
+  {q:'#iq .avq', ic:'first', nm:'Release first',
+   say:'What to let go of first, and why, read off your tags and stories.'},
+  {q:'#iq .avpot', ic:'slider', nm:'Potential',
+   say:'Hold the slider to see your avatar with that share of your banked charge released. Let go and it goes back. Nothing is changed.'}]},
  /* RITUAL, Flow's one page, round 9 (ui/rit9.js, ruling 278). The rows
     named the retired builder's parts (#flownew .rv-tiles, #ritsave, the
     Goal row, History, Success over time), and when that page went every
@@ -156138,17 +156109,6 @@ function personaCQ(p){
   if(p.you){var o=document.createElement('option');o.value=i;o.textContent=pselName(p,false);
    sel.appendChild(o);}
   else ex.push({i:i,cq:personaCQ(p)});});
- /* THE TEST CASES ARE OURS AND NOT A STRANGER'S, 24 December. The first list a
-    new person opened on their phone was forty odd people they had never met,
-    under Test cases, and one press put somebody else's reading on every page.
-    They stay behind developer mode (devHome, ui/login.js), where the gates and
-    the team load them, and a person's list holds the person. With one name in
-    it the phone's loader opens a list of nothing to choose, so it goes too: the
-    door is taken away and not the menu emptied. The width rule that shows it on
-    a phone is an id rule in the shell, which is why this is important. */
- if(!devHome()){
-  var pw=$('pwrap'); if(pw)pw.style.setProperty('display','none','important');
-  return;}
  /* a tie keeps the roster order, so the sort is stable on every engine */
  ex.sort(function(a,b){return a.cq-b.cq||a.i-b.i;});
  var g=null, gt=null;
@@ -166451,5 +166411,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013552483"></div>
+<div id="eof" hidden data-len="013547349"></div>
 </body></html>
