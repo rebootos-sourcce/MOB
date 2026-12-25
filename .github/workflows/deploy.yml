@@ -580,6 +580,8 @@ jobs:
           - { gate: bodyglow, timeout: 20, command: node tests/bodyglow.js }
           # 24 December, the Body clean-up: saboteurs on top, the pin divider, meridians inside the outline, one tile (tests/bodyclean.js).
           - { gate: bodyclean, timeout: 20, command: node tests/bodyclean.js }
+          # 25 December, the meridians computed from their 361 points (tests/meridians.js).
+          - { gate: meridians, timeout: 20, command: node tests/meridians.js }
           # The Story page without the purple fog and the person's room inside CQ, 21 December,
           # rule 298 (tests/storycq.js, B1 to B18). Real Chromium, about four minutes.
           - { gate: storycq, timeout: 20, command: node tests/storycq.js }
@@ -681,6 +683,8 @@ jobs:
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # the Achievements card's last lines, 25 December: the milestone sound, no award cue over the first run, the Field and Body marks, the two archetypes offered (tests/achclose.js)
           - { gate: achclose, timeout: 20, command: node tests/achclose.js }
+          # the morning, 25 December: the day's places sized to the minutes, First morning once (tests/morning.js)
+          - { gate: morning, timeout: 20, command: node tests/morning.js }
           # two ways to understand, one way to act, 24 December (CQ design D2): the reply may name what was asked for, and nothing runs or is written without a yes
           - { gate: hubwants, timeout: 20, command: node tests/hubwants.js }
           # the quest on the Avatar page, 24 December: every press read back off the browser's store, the side quest asked once, the twelve from the quiz's own link

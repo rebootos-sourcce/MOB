@@ -119,6 +119,41 @@ const ant=R.drawn.find(d=>d.np.nm==='Anterior vagal trunk, to the liver');
 ok(ant&&ant.sd.pts[1].x>50,'the anterior trunk passes the hiatus left of the midline, x '+(ant&&ant.sd.pts[1].x.toFixed(2)));
 ok(ant&&Math.abs(ant.sd.pts[1].y-E.anatSpineY(17))<1e-9,'and at T10 on the spine ruler');
 
+/* ---------- the courses read off the plates, 25 December ---------- */
+g('2b courses off the plates');
+const curves=nm=>R.drawn.filter(d=>d.np.nm===nm);
+const offAt=(sd,lv)=>{const p=sd.pts.find(q=>Math.abs(q.y-E.anatSpineY(lv))<1e-9);return p?Math.abs(p.x-50):null;};
+const offOf=(id)=>Math.max(...at(id).map(p=>Math.abs(p[0]-50)));
+/* both sides carry the guide at this level, at the distance `id` stands from the midline */
+const keeps=(nm,lv,id)=>{const c=curves(nm);return c.length===2&&c.every(d=>{const o=offAt(d.sd,lv);return o!==null&&Math.abs(o-offOf(id))<1e-9;});};
+/* a guide lights the address it takes its distance from, so it may only name one the path already joins */
+const own=nm=>{const np=E.NERVEPATH.find(p=>p.nm===nm), ids=np.w.filter(q=>typeof q==='number');
+ return np.w.every(q=>typeof q==='number'||q.lv==null||ids.indexOf(q.at)>=0);};
+const cites=(nm,pg)=>E.NERVEPATH.find(p=>p.nm===nm).src.indexOf(pg)>=0;
+ok(keeps('Vagus nerve',8,65)&&own('Vagus nerve'),'the vagus keeps its neck distance to the thoracic inlet, T1, on both sides');
+ok(cites('Vagus nerve','p.276'),'the vagus cites the plate that shows it at the subclavian artery, p.276');
+ok(keeps('Sympathetic trunk',8,72)&&own('Sympathetic trunk'),'the sympathetic trunk is beside the column at the stellate ganglion, T1, not drawn in toward the midline');
+ok(keeps('Sympathetic trunk',19,72),'and still beside it at T12, where it passes the diaphragm');
+ok(cites('Sympathetic trunk','p.185'),'the trunk cites the stellate ganglion plate, p.185');
+const PUD='Pudendal nerve, from the sacral plexus';
+ok(keeps(PUD,30,17)&&own(PUD),'the pudendal nerve is out beside the coccyx, round the sacrospinous ligament, on both sides');
+ok(curves(PUD).length===2&&curves(PUD).every(d=>{const i=d.sd.pts.findIndex(q=>Math.abs(q.y-E.anatSpineY(30))<1e-9);
+ return i>0&&i<d.sd.pts.length-1&&Math.abs(d.sd.pts[i].x-50)>Math.abs(d.sd.pts[i-1].x-50)&&Math.abs(d.sd.pts[i].x-50)>Math.abs(d.sd.pts[i+1].x-50);}),
+ 'and it bows out there, wider than the point before and the point after');
+ok(cites(PUD,'p.482'),'the pudendal cites the foramina plate, p.482');
+
+/* the three places moved, and what that let draw */
+const first=(nm)=>curves(nm).map(d=>d.sd.pts[0]);
+const between=(p,a,b)=>p.y>=E.anatSpineY(a)-1e-9&&p.y<=E.anatSpineY(b)+1e-9;
+ok(keeps('Phrenic nerve, cervical plexus to the pericardium',8,64)&&own('Phrenic nerve, cervical plexus to the pericardium')
+ &&first('Phrenic nerve, cervical plexus to the pericardium').every(p=>between(p,1,4)),'the phrenic nerve draws on both sides from the cervical plexus, C1 to C4, past the first rib');
+ok(first('Greater splanchnic nerve, to the celiac plexus').length===2&&first('Greater splanchnic nerve, to the celiac plexus').every(p=>between(p,12,16)),'the greater splanchnic starts between T5 and T9');
+ok(curves('Lesser splanchnic nerve, to the aorticorenal ganglion').length===2&&curves('Lesser splanchnic nerve, to the aorticorenal ganglion').every(d=>d.sd.pts.some(p=>p.id===59&&between(p,17,18))),'the lesser splanchnic leaves the trunk between T10 and T11');
+ok(curves('Sympathetic trunk').length===2&&curves('Sympathetic trunk').every(d=>d.sd.pts.filter(p=>between(p,8,19)).every(p=>Math.abs(p.x-50)>=offOf(72)-1e-9)),'no point of the trunk in the chest is drawn in toward the midline');
+ok(curves('Renal plexus, along the renal artery').length===2&&curves('Renal plexus, along the renal artery').every(d=>d.sd.pts.length===3&&Math.abs(d.sd.pts[1].x-50)<Math.abs(d.sd.pts[2].x-50)),'the renal plexus runs out from the aorta to the kidney on both sides');
+const TA=curves('Thoracic aortic plexus, through the diaphragm');
+ok(TA.length===1&&TA[0].sd.pts.some(p=>Math.abs(p.y-E.anatSpineY(19))<1e-9&&p.x>50),'the thoracic aortic plexus passes the diaphragm at T12, left of the midline');
+
 /* ---------- 3. known bad cases: each check must name what was damaged ---------- */
 g('3  known bad cases');
 const clone=o=>JSON.parse(JSON.stringify(o));

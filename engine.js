@@ -893,6 +893,13 @@ var ANAT=[
  {s:'Glossopharyngeal nerve, below the angle of the jaw at C2', ids:[70], v:[[2,-2.4],[2,2.4]]},
  {s:'Pharyngeal branch of the vagus, at the pharyngeal plexus, C2 to C3', ids:[68], v:[[2.5,-1.2],[2.5,1.2]]},
  {s:'Cervical sympathetic ganglia, the chain beside C2 to C7', ids:[72], v:[[4.5,-1.9],[4.5,1.9]]},
+ /* 64 moved off its chart point, 25 December, his ruling that the places be
+    chart grade: the chart mark stood low in the neck by the midline. Rohen 7e
+    p.183 (items 17 and 26) draws the cervical plexus beside the third and
+    fourth cervical spinal nerves, and p.184 (item 21) under the
+    sternocleidomastoid at that height. C3; the offset is the one 70 carries,
+    just outside the sympathetic chain. */
+ {s:'Cervical plexus, beside the third cervical vertebra', ids:[64], v:[[3,-2.4],[3,2.4]]},
  /* 73, the accessory nerve's spinal root, 11 December, tier 2. Rohen 7e p.31
     gives the root's way into the skull as the foramen magnum, on the midline,
     and p.67 (item 16) and p.71 (item 19) draw it rising beside the upper
@@ -947,6 +954,18 @@ var ANAT=[
     promontory (17). From T12 to L1 down to the promontory, L5 to S1, so
     19.5 to 24.5, and 22, L3, is the middle. */
  {s:'Lumbar sympathetic trunks, down the lumbar vertebral bodies, at L3', ids:[15], v:[[22,-1.5],[22,1.5]]},
+ /* 59 and 39 moved off their chart points, 25 December, the same ruling.
+    59 shared 50's mark beside the midline. The thoracic chain runs beside the
+    whole chest (p.279 item 24, p.280 items 2 and 3) and p.334's schematic
+    forms the greater splanchnic nerve from about its fifth to ninth ganglia,
+    counted on the drawing, so the one place for it is their middle, T7, at
+    the distance 72's chain already carries.
+    39 shared the kidney's mark. The aorticorenal ganglion is where the renal
+    artery leaves the aorta (p.335 items 24 and 37), and p.328 shows that
+    below the body of the first lumbar vertebra: L1 to L2, one unit either
+    side, the aorta offset 40 carries. */
+ {s:'Thoracic sympathetic ganglia, the chain beside the seventh thoracic vertebra', ids:[59], v:[[14,-1.9],[14,1.9]]},
+ {s:'Aorticorenal ganglia, where the renal arteries leave the aorta at L1 to L2', ids:[39], v:[[20.5,-1],[20.5,1]]},
  /* 34, the greater splanchnic nerve. p.280 (item 12) draws it on the
     thoracic vertebrae below the right primary bronchus (5) down to the
     diaphragm (20); p.327 (items 4, 5 and 7) takes it through the lumbar part
@@ -1085,18 +1104,16 @@ var ANAT=[
   ids:[18,31], c:['m.vitapa'], f:[[49,52.68],[51,52.68]]},
  {s:'Apalapa, the side of the chest: the side branches of the intercostal nerves',
   ids:[56], c:['m.apalapa'], f:[[42.06,29.69],[57.94,29.69]]},
- {s:'Under the sternocleidomastoid: the cervical plexus',
-  ids:[64], c:['112.matrika'], f:[[48.94,20.87],[51.06,20.87]]},
  /* the charts put the top of the shoulder about a unit outside this
     figure's own, which slopes more; walked in to where a mark is on the body.
     73 left this row 11 December, for the accessory nerve's spinal root at
     C1 (the neck rows above). */
  {s:'Amsa, the top of the shoulder on the trapezius: the accessory nerve',
   ids:[69], c:['m.amsa','112.trapezius'], f:[[42.85,21.98],[57.15,21.98]]},
- {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves and ganglia',
-  ids:[50,59], c:['m.brihati','112.T4'], f:[[49.37,28.26],[50.63,28.26]]},
+ {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves',
+  ids:[50], c:['m.brihati','112.T4'], f:[[49.37,28.26],[50.63,28.26]]},
  {s:'Parshvasandhi, the flank over the kidneys: renal and suprarenal plexuses, the adrenal',
-  ids:[38,39,43,45], c:['m.parshva','112.kidney'], f:[[45,42.5],[55,42.5]]},
+  ids:[38,43,45], c:['m.parshva','112.kidney'], f:[[45,42.5],[55,42.5]]},
  {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], c:['m.nabhi','112.navel'], f:[[50,43.07]]},
  /* 25, the uterovaginal plexus, joined this place out of BMPROP on 30
     November. Rohen 7e labels no uterovaginal plexus on any plate, and its own
@@ -1157,7 +1174,9 @@ var ANAT=[
    7th edition, the copy the owner sent (the skill's source log lists every
    part). Page numbers are PRINTED page numbers and item numbers are the
    page's own legend. Every page below was read off the PDF's text layer on
-   11 December, not taken from a summary.
+   11 December, not taken from a summary. On 25 December the plates
+   themselves were looked at, path by path; the skill's log says what each
+   one showed and where a course is still not traced.
 
    k is the approved figure's own class (BMSTYLE): auto the autonomic
    system, som the somatic nerves, cns the brain and cord. The renderer
@@ -1170,8 +1189,12 @@ var ANAT=[
    rather than being guessed. tests/nervepath.js holds both tables.
    ============================================================ */
 var NERVEPATH=[
- {nm:'Vagus nerve',k:'auto',w:[65,61,51],
+ /* It runs straight down the neck and crosses the subclavian artery at the
+    thoracic inlet before it turns back to the root of the lung, so it keeps
+    65's distance from the midline as far as T1, the first rib's level. */
+ {nm:'Vagus nerve',k:'auto',w:[65,{lv:8,at:65},61,51],
   src:'p.278 items 1, 2, 19, 20 (each vagus crosses the subclavian artery on the right and the aortic arch on the left), '
+   +'p.274 item 4 and p.276 items 4, 6 (the right vagus down the neck to the subclavian artery), '
    +'item 5 and p.280 items 13, 5 (pulmonary branches at the root of the lung, which is 61), '
    +'p.278 items 9, 24 and p.335 item 20 (the oesophageal plexus, which is 51)'},
  /* The anterior trunk leaves the oesophageal plexus and goes through the
@@ -1184,18 +1207,23 @@ var NERVEPATH=[
    +'the level 47 already stands at, a convention the skill log names'},
  {nm:'Posterior vagal trunk, to the celiac plexus',k:'auto',side:'r',w:[51,{lv:17,at:51,s:'l'},33],
   src:'p.335 item 43 (right vagus nerve entering the celiac ganglion), item 8 (the hiatus), item 9 (celiac ganglion)'},
- {nm:'Sympathetic trunk',k:'auto',w:[72,59,15,27],
-  src:'p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
+ /* The trunk runs beside the whole column. The two guides hold it there at
+    the stellate ganglion and where it goes through the diaphragm. */
+ {nm:'Sympathetic trunk',k:'auto',w:[72,{lv:8,at:72},59,{lv:19,at:72},15,27],
+  src:'p.185 item 10 (the stellate ganglion, taken at T1, the first rib), p.334 (the schematic draws the trunk '
+   +'beside every vertebra, so T12 is on it), p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
    +'splanchnic nerves); p.279 item 24, p.280 items 2, 3 (the thoracic ganglia); p.471 item 18 (the trunk past L4 '
    +'to the promontory, in front of the sacrum)'},
  {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,62,49],
   src:'p.335 items 18, 28, 29 (cardiac branches leaving the cervical ganglia), p.278 items 4, 5 (cervical cardiac '
    +'nerves descending to the bifurcation of the trachea, where the cardiac plexus is)'},
  {nm:'Greater splanchnic nerve, to the celiac plexus',k:'auto',w:[59,34,33],
-  src:'p.279 item 7, p.280 item 12 (from the thoracic ganglia down the vertebral bodies), p.327 items 4, 5, 7 '
+  src:'p.279 item 7, p.280 item 12 (from the thoracic ganglia down the vertebral bodies), p.334 (the schematic forms it '
+   +'from about the fifth to the ninth ganglia, whose middle is 59), p.327 items 4, 5, 7 '
    +'(through the lumbar part of the diaphragm into the celiac ganglion), p.335 items 6, 9'},
- {nm:'Lesser splanchnic nerve, to the aorticorenal ganglion',k:'auto',w:[59,37,39],
-  src:'p.327 item 5, p.334 item 32, p.335 items 32, 37 (the lesser splanchnic nerve ending at the aorticorenal '
+ {nm:'Lesser splanchnic nerve, to the aorticorenal ganglion',k:'auto',w:[59,{lv:17.5,at:59},37,39],
+  src:'p.334 (the schematic takes it off about the tenth and eleventh thoracic ganglia, counted on the drawing), '
+   +'p.328 (the renal artery, where 39 stands), p.327 item 5, p.334 item 32, p.335 items 32, 37 (the lesser splanchnic nerve ending at the aorticorenal '
    +'plexus on the renal artery, where 39 stands)'},
  /* one plexus down the front of the aorta, ganglion to ganglion. 40 and 35
     are placed one unit to the person's left, on the aorta (figure.js), so
@@ -1206,6 +1234,20 @@ var NERVEPATH=[
  {nm:'Splenic plexus, along the splenic artery',k:'auto',w:[33,42,41],
   src:'p.279 items 20, 21, 22 (the splenic plexus on the splenic artery, from the celiac trunk, along the pancreas), '
    +'p.335 item 23'},
+ /* the plexus on the renal artery, out to the kidney */
+ {nm:'Renal plexus, along the renal artery',k:'auto',w:[33,39,38],
+  src:'p.335 items 9, 24, 37 (from the celiac ganglion to the aorticorenal plexus and out on the left renal artery '
+   +'and its plexus), p.328 items 9, 23 (the renal artery to the hilum of the kidney), p.334 item 37'},
+ /* the atlas draws the aorta and not the plexus on it, so this is the
+    vessel's course, which a plexus round a vessel follows */
+ {nm:'Thoracic aortic plexus, through the diaphragm',k:'auto',w:[52,{lv:19,at:52},33],
+  src:'p.278 items 25, 34 (the descending aorta, then through the diaphragm in front of the column), p.325 (the '
+   +'aorta at the level of the twelfth thoracic vertebra), p.334 items 9, 19 (the thoracic aorta and the celiac ganglion)'},
+ /* Down the neck on scalenus anterior, into the chest over the first rib, and
+    down the side of the pericardium. */
+ {nm:'Phrenic nerve, cervical plexus to the pericardium',k:'som',w:[64,{lv:8,at:64},57],
+  src:'p.183 items 17, 26 and p.184 items 10, 21 (the cervical plexus and the phrenic nerve on scalenus anterior), '
+   +'p.413 items 11, 14, 26, p.274 item 31 and p.276 items 16, 35 (the phrenic nerves down the sides of the chest)'},
  {nm:'Brachial plexus, first rib to the armpit',k:'som',w:[74,60,75],
   src:'p.413 items 13, 4, 5, 17, 18, 29 (roots over the first rib, behind the clavicle and pectoralis minor, the '
    +'cords round the axillary artery); p.207 items 15, 17 and p.214 item 13 (the pectoral nerves off the cords '
@@ -1229,8 +1271,12 @@ var NERVEPATH=[
  {nm:'Lumbosacral trunk, over the promontory',k:'som',w:[1,{lv:25,at:28},28],
   src:'p.471 items 17, 20, 21 (the lumbosacral trunk passing the sacral promontory into the sacral plexus), '
    +'p.472 item 13 (the promontory level with S1)'},
- {nm:'Pudendal nerve, from the sacral plexus',k:'som',w:[17,23,2],
-  src:'p.470 (the pudendal plexus, S2 to S4, bracketed inside the lumbosacral plexus, which is 23), p.471 items 21, '
+ /* It does not run straight down the midline to the perineum: it leaves the
+    pelvis beside the sacrum, goes round the sacrospinous ligament, which is
+    level with the coccyx, and comes back in. */
+ {nm:'Pudendal nerve, from the sacral plexus',k:'som',w:[17,23,{lv:30,at:17},2],
+  src:'p.471 item 22 (the coccyx, level with the sacrospinous ligament, item 23), p.482 (the pudendal nerve leaves '
+   +'by the greater sciatic foramen and comes back by the lesser), p.483 item 6, p.470 (the pudendal plexus, S2 to S4, bracketed inside the lumbosacral plexus, which is 23), p.471 items 21, '
    +'23, 24, 26 (the pudendal nerve leaving the sacral plexus round the sacrospinous ligament to the perineum)'},
  {nm:'Spinal cord to the cauda equina',k:'cns',w:[16,8,6],
   src:'p.472 items 27, 28, 30 (the medullary cone, the root filaments below it, the terminal filament), p.471 item '
@@ -1243,10 +1289,6 @@ var NERVEPATH=[
    page read gives a guide for (a straight line would be a guess), and two
    addresses already standing on one point, where there is no path to draw. */
 var NERVEGAP=[
- {nm:'Phrenic nerve, cervical plexus to the pericardium',ids:[64,57],
-  why:'64 stands on a chart point low in the neck near the midline, while the plexus is C1 to C4 (p.413 item 11), '
-   +'and the phrenic runs downward and inward across scalenus anterior (items 14, 26). A curve from 64 would draw '
-   +'its first leg the wrong way. Waits on 64\'s place'},
  {nm:'Phrenic nerve to its pericardial branch',ids:[57,53],
   why:'53 is on the midline of the pericardium and no page read labels the branch, so there is no third point'},
  {nm:'Hepatic plexus, along the common hepatic artery',ids:[33,48],
@@ -25182,9 +25224,6 @@ function blankProfile(name){
     owner's call. Named here AND at the boundary below, because a key the
     boundary does not name is deleted on the next load. */
  p.summaries=dlyBlank();
- /* what CQ was told it may remember, engine/memory.js. Additive: an older record
-    has none and is filled from this blank, and no SCHEMA_V bump. */
- p.memory=memBlank();
  return p;}
 /* THE NAMES THIS PRODUCT GIVES A RECORD, WHICH ARE NEVER A PERSON'S. A
    profile's name does two jobs: it labels the record in the list and the
@@ -25335,8 +25374,6 @@ function loadProfile(p){
  /* and a record from before the daily summary has no bank of days, which is a
     record that has never opened one */
  if(!p.summaries||typeof p.summaries!=='object'||Array.isArray(p.summaries))p.summaries=dlyBlank();
- /* nor anything it was asked to remember */
- if(!p.memory||typeof p.memory!=='object'||!Array.isArray(p.memory.kept))p.memory=memBlank();
  /* soul was the one field this did not fill, and it is the one the next line
     reads without a guard. Six fields were defended and the seventh took the
     boot down. */
@@ -27108,8 +27145,6 @@ function validateProfile(o,ctx){
     keeps the blank. The name is handed in for the one rule about it. */
  if(o.summaries!==undefined&&o.summaries!==null)
   p.summaries=dlyValidate(errs,o.summaries,'summaries',{names:dlyNamesOf(p), stored:stored});
- /* what CQ was told it may remember, through its own boundary (memValidate) */
- if(o.memory!==undefined&&o.memory!==null)p.memory=memValidate(errs,o.memory);
  /* THE JOURNEY, F13, through its own boundary (journeyValidate, engine/journey.js),
     into the same errs, so one bad log line or one bad walk refuses the whole
     record and pImport stays atomic. It is not in the blank: a record that never
@@ -28488,8 +28523,7 @@ function journeyMade(p){
    profile and a caller that edits the packet cannot move the person's data. */
 var JOURNEY_CLAIM_SEND=['soul','axes','addr','laws','seed','intake','work','gates','story',
  'rituals','history','meter','avatar','purpose','practice','trace','summaries','journey','relhit'];
-/* memory names other people in a person's life */
-var JOURNEY_CLAIM_NEVER=['v','id','name','created','updated','who','ui','plan','memory'];
+var JOURNEY_CLAIM_NEVER=['v','id','name','created','updated','who','ui','plan'];
 var JOURNEY_CLAIM_V=1;
 function journeyClaim(record,now){
  var v=validateProfile(record);
@@ -35183,7 +35217,7 @@ function marksOf(t,p){
    originFrom:(h.origin&&h.originAt!=null&&nm.map[h.originAt+1]!=null)?nm.map[h.originAt+1]:null,
    originCat:h.originCat||null});
   /* a loose saying (engine/data/everyday.js): its feeling and its place are ours */
-  if(h.every&&!h.lex){raw[raw.length-1].guess=true; raw[raw.length-1].gf=!!(h.charge||h.fet);}
+  if(h.every&&!h.lex)raw[raw.length-1].guess=true;
   if(h.question)raw[raw.length-1].question=true;
   if(h.modw&&h.modAt!=null&&nm.map[h.modAt]!=null&&nm.map[h.at-1]!=null){
    raw[raw.length-1].modS=nm.map[h.modAt]; raw[raw.length-1].modE=nm.map[h.at-1]+1;}});
@@ -35191,12 +35225,8 @@ function marksOf(t,p){
  var keep=[], last=-1;
  raw.forEach(function(m){
   if(m.s<last){var pv=keep[keep.length-1];
-   /* gf: the feeling on this mark is a guess (guess above), whichever hit brought it.
-      A page that shows a person their feelings leaves it out (j3Marks1, ui/journal3.js) */
-   var had=pv&&(pv.charge||pv.fet), named=m.charge||m.fet;
    if(pv&&m.charge&&!pv.charge)pv.charge=m.charge;
    if(pv&&m.fet&&!pv.fet)pv.fet=m.fet;
-   if(pv&&named&&!had)pv.gf=!!m.guess;
    if(pv&&m.band&&!pv.band){pv.band=m.band;pv.coh=m.coh;}
    if(pv&&m.amt!=null&&pv.amt==null)pv.amt=m.amt;
    if(pv&&m.modw&&!pv.modw){pv.mod=m.mod;pv.modw=m.modw;pv.modS=m.modS;pv.modE=m.modE;}
@@ -41846,7 +41876,7 @@ function srcModelFit(t,max){
 var SRC_BRIEF_LABEL={told:'They told you:', rec:'From their record:', guess:'Guesses, not confirmed:'};
 var SRC_BRIEF_REVISION='person-brief-2';
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-var SRC_BRIEF_ORDER=['name','cq','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
+var SRC_BRIEF_ORDER=['name','cq','laws','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
 var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
@@ -41931,11 +41961,6 @@ function srcPersonBrief(o,who,skip){
     next offer would name, cut with the same strip as the rest. It sits ahead
     of the stack, the week and the topic, so the cut takes those first. */
  var th=cl(o.thread,60); if(th)P.thread={w:[th],t:'Open thread: '+th+'.'};
- /* WHAT THEY ASKED CQ TO REMEMBER, 25 December (memBrief, engine/memory.js): only
-    what today's words name, three at the most, each kept on their own yes */
- var mm=(Array.isArray(o.memory)?o.memory:[]).slice(0,3).map(function(x){return {w:x.w||[],t:cl(x.t,120)};}).filter(function(x){return x.t;});
- if(mm.length)P.mem={w:mm.reduce(function(a,x){return a.concat(x.w);},[]),
-  t:'They asked you to remember: '+mm.map(function(x){return x.t;}).join('; ')+'. Say a name only when they bring that person up. If today sounds like something here, ask if it is, never say it is.'};
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything
@@ -44679,6 +44704,16 @@ var MARKS=[
   ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7 M18.4 5.6l2.6-2.6',
   on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&f.k===FIELD_FIRST;}));},
   t:function(l,s,p){return ((p&&p.meter&&p.meter.firsts)||[]).some(function(f){return f&&f.k===FIELD_FIRST;});}},
+ /* ONE MORNING FINISHED, 25 December (engine/morning.js). A DRAFT NAME, his to
+    give. It reads the dated mornings the run writes when it ends, so a run
+    stopped early or a save refused is never one. With the releases and not the
+    practices, because a morning is one and is dated off its own row. */
+ {k:'morning', draft:true, fam:'Ground', b:'Throat', nm:'First morning',
+  to:'Finish one morning on the Ritual page. Three minutes is enough.',
+  d:'You finished your first morning, start to end.',
+  ic:'M3 18h18 M7 18a5 5 0 0110 0 M12 6v3 M5 10.5l1.8 1.8 M19 10.5l-1.8 1.8',
+  on:function(p){return markFirstAt(mornRows(p));},
+  t:function(l,s,p){return mornDays(p)>=1;}},
  {k:'told', fam:'Ground', b:'Throat', nm:'First story',
   to:'Write one story of something that happened, in your own words.',
   d:'You told it something true and let it read the charge out of that.',
@@ -53390,6 +53425,108 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  FIRST_STEPS:FIRST_STEPS, FIRST_MARKS:FIRST_MARKS, firstPlan:firstPlan, firstRead:firstRead,
  firstNext:firstNext, firstClosed:firstClosed, bindEarned:bindEarned, achTold:achTold});
 /* ============================================================
+   THE MORNING, THE HALF WITH NO SCREEN, 25 December.
+
+   WHAT IT IS. A release a person can do before getting up: a few whole
+   places off their own record, sized to 3, 5, 10 or 20 minutes, each one let
+   go on both sides and then ending on its new truth. The plan is docs/design/
+   ritual/MORNING-AUDIO-AND-ACHIEVEMENTS-20261225.md.
+
+   IT IS NOT A SECOND RELEASE. The run is the ordinary one (ui/release.js):
+   its lines, its walker, its meter, its save. This file answers only the
+   three things that run did not know: which places today, how many times each
+   line fits in the minutes chosen, and whether a morning was finished.
+
+   A PLACE IS WHOLE OR IT IS NOT IN THE RUN. Four keys, both releases and both
+   truths, new or already open and never some of each, so stopping between two
+   places is always a clean stop and nothing is opened by halves.
+
+   NEW ONES ARE RATIONED AND REPEATS ARE FREE. A month's patterns spent in the
+   first week would leave three weeks of nothing new, so what is left is
+   divided by the days until more arrive and only whole places inside that
+   share are opened. When there is nothing open to repeat yet, which is
+   everybody's first morning, the share gives way to what the run has room
+   for, because the choice is that or no run at all.
+
+   A FINISHED MORNING IS A DATED FIRST, one a day (MORN_KEY and the day), on
+   the list the record already keeps (meter.firsts). So the count only ever
+   rises, a missed day is nothing anywhere, and a record holding one still
+   opens on a tab from before this file. It pays no point.
+
+   Pure and host free; the caller passes the moment and says how long a line
+   takes.
+   ============================================================ */
+var MORN_KEY='morning:';
+var MORN_MIN=[3,5,10,20], MORN_MIN_DEF=5;
+/* the fewest times a line is said at a place before a longer morning takes
+   another place, and the most: a card holds fifty lines a side */
+var MORN_LEAST=5, MORN_MOST=LINES_PER_CH;
+/* a period that names no end, the gift's or a plan with no date, is a month */
+var MORN_DAYS=30;
+var MORN_CHANS=['Llimit','Rlimit','Ltruth','Rtruth'];
+function mornMin(v){return MORN_MIN.indexOf(v)>=0?v:MORN_MIN_DEF;}
+/* the whole places a day may open and still have some on the last day */
+function mornShare(p,now){
+ var b=meterBudget(p,now), t=b.allow&&b.allow.renews?Date.parse(b.allow.renews):NaN;
+ var days=isNaN(t)?MORN_DAYS:Math.max(1,Math.ceil((t-(now||Date.now()))/86400000));
+ return Math.floor(b.left/days/MORN_CHANS.length);}
+/* one address as the run would say it: its four keys already open, or four
+   new ones, or null when neither is whole */
+function mornPlace(p,i,w){
+ var old=meterRerunPlan(p,[i],MORN_CHANS,MORN_CHANS.length);
+ if(old.length===MORN_CHANS.length)return {i:i, w:w, isNew:false, keys:old};
+ var fresh=meterPlanWhole(p,[i],MORN_CHANS,MORN_CHANS.length);
+ return fresh.length===MORN_CHANS.length?{i:i, w:w, isNew:true, keys:fresh}:null;}
+/* TODAY'S PLACES. o: held [{i,w}] every address with weight, ritual [i] the
+   ones today's ritual carries, done {i:1} released today, now. n is how many
+   at most. Ritual places first, which the person
+   asked for, then new ones inside the share, then repeats,
+   those with a line marked heavy ahead, then new ones past the share while the
+   run is still short. Said heaviest first, so a person who stops early has
+   done the one that mattered. */
+function mornPlaces(p,o,n){
+ var now=o.now||Date.now(), left=Math.floor(meterBudget(p,now).left/MORN_CHANS.length), share=Math.min(left,mornShare(p,now));
+ var rit={}, hvy={}, by=function(a,b){return b.w-a.w||a.i-b.i;};
+ (o.ritual||[]).forEach(function(i){rit[i]=1;});
+ ((p&&p.meter&&p.meter.heavy)||[]).forEach(function(k){hvy[String(k).split(':')[0]]=1;});
+ var all=(o.held||[]).filter(function(x){return !(o.done&&o.done[x.i]);}).map(function(x){return mornPlace(p,x.i,x.w);}).filter(Boolean).sort(by);
+ n=Math.min(n,Math.floor(RUN_MAX/MORN_CHANS.length));
+ var out=[], opened=0, take=function(list,cap){
+  list.forEach(function(x){
+   if(out.length>=n||out.indexOf(x)>=0||(x.isNew&&opened>=cap))return;
+   if(x.isNew)opened++; out.push(x);});};
+ take(all.filter(function(x){return rit[x.i];}),left);
+ take(all.filter(function(x){return x.isNew;}),share);
+ take(all.filter(function(x){return !x.isNew&&hvy[x.i];}),share);
+ take(all.filter(function(x){return !x.isNew;}),share);
+ take(all.filter(function(x){return x.isNew;}),left);
+ return out.sort(by);}
+/* THE DAY'S RUN for a length. secs is the seconds the lines have, the opening
+   and the close already taken off, and secAt(key,pass) is one line's, both the
+   caller's. The most places that each keep MORN_LEAST lines, and time over
+   adds lines. null when the record has nothing to run. */
+function mornPlan(p,o,secs,secAt){
+ for(var n=Math.floor(RUN_MAX/MORN_CHANS.length);n>=1;n--){
+  var L=mornPlaces(p,o,n); if(!L.length)return null;
+  n=L.length;
+  var keys=L.reduce(function(a,x){return a.concat(x.keys);},[]), dose=0, sum=0;
+  while(dose<MORN_MOST){
+   var add=keys.reduce(function(s,k){return s+secAt(k,dose);},0);
+   if(sum+add>secs)break;
+   sum+=add; dose++;}
+  if(dose>=MORN_LEAST||n===1)return {places:L, keys:keys, dose:Math.max(1,dose), secs:sum,
+   fresh:L.filter(function(x){return x.isNew;}).length, again:L.filter(function(x){return !x.isNew;}).length};}
+ return null;}
+/* the mornings finished, as the record dates them */
+function mornRows(p){return ((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&typeof f.k==='string'&&f.k.indexOf(MORN_KEY)===0;});}
+function mornDays(p){return mornRows(p).length;}
+function mornDone(p,now){var k=MORN_KEY+pracDay(now||Date.now()); return mornRows(p).some(function(f){return f.k===k;});}
+/* written by the run that finished, inside its one save (relCoolDown) */
+function mornMark(p,now){now=now||Date.now(); return meterFirst(p,MORN_KEY+pracDay(now),'morning',new Date(now).toISOString());}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ MORN_KEY:MORN_KEY, MORN_MIN:MORN_MIN, MORN_LEAST:MORN_LEAST, mornMin:mornMin, mornShare:mornShare, mornPlace:mornPlace, mornPlaces:mornPlaces,
+ mornPlan:mornPlan, mornRows:mornRows, mornDays:mornDays, mornDone:mornDone, mornMark:mornMark});
+/* ============================================================
    ONE RECORD HELD TWICE, JOINED. 24 December, an alpha must fix.
 
    THE DEFECT THIS ENDS. pPersist writes the whole record list, and only the
@@ -53605,8 +53742,6 @@ var JN_TREE={kids:{
  intake:{kids:{done:jnSet(), rounds:jnPlaces,
   reads:jnList({id:function(r){return [r.item,r.lens,r.round,r.at,r.via].join('|');}, row:{}, grow:true, sort:jnWhen('at')})}},
  avatar:{kids:{pairs:jnList({id:jnBy('id')}), tags:{each:{kids:{add:jnSet(), off:jnSet()}}}}},
- /* what CQ may remember: taken out in one tab is out, and a no in either is a no */
- memory:{kids:{kept:jnList({id:jnBy('id'), at:jnBy('t'), gone:true}), no:jnSet()}},
  purpose:{kids:{soul:jnPlaces, ego:jnPlaces, sides:{each:jnSet()}}},
  trace:{kids:{nodes:jnList({id:function(r){return r.type+'|'+r.id;}}),
   edges:jnList({id:function(r){return r.from+'|'+r.edge+'|'+r.to;}})}},
@@ -55895,10 +56030,6 @@ function thrOffer(pid,now,ctx){
  var rows=s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&!shut(r);});
  if(!rows.length)return null;
  return {row:rows[0], line:'Last time you were on '+rows[0].p+'. Want to pick that up?'};}
-/* every row, a dropped and a resting one included, and whether today's one offer
-   has been said: engine/memory.js asks both. Neither writes. */
-function thrRows(pid){return pid?thrState(thrReadAll(),pid).rows:[];}
-function thrDaySpent(pid,now,off){return !pid||thrSpent(thrState(thrReadAll(),pid),thrMs(now),off);}
 /* a small write to the profile's own state, refused on a worked example */
 function thrTouch(pid,o,f){
  o=o||{};
@@ -55991,7 +56122,7 @@ function thrWhere(pid,now,now2){
  if(!rows.length)return {row:null,line:'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{thrRows:thrRows,thrDaySpent:thrDaySpent,THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
+ Object.assign(module.exports,{THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
 /* ============================================================
    THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
@@ -56794,263 +56925,6 @@ if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{mirrorRead:mirrorRead,mirrorView:mirrorView,mirrorSend:mirrorSend,mirrorCheck:mirrorCheck,mirrorPlaces:mirrorPlaces,
   mirrorPrint:mirrorPrint,mirrorCites:mirrorCites,mirrorAlive:mirrorAlive,mirrorSnap:mirrorSnap,mirrorChanged:mirrorChanged,
   MIRROR_MAX:MIRROR_MAX,MIRROR_KEY:MIRROR_KEY,mirrorKept:mirrorKept,mirrorKeep:mirrorKeep,mirrorForget:mirrorForget,mirrorDue:mirrorDue,MIRROR_TABS:MIRROR_TABS});}
-/* ============================================================
-   WHAT CQ REMEMBERS BETWEEN TALKS, 25 December. Slices 2 and 3 of the mirror
-   (engine/mirror.js is slice 1). The owner, about a live talk: CQ "as a mirror,
-   it should want to get to know me", and "The AI should know my fucking name".
-
-   Four things and no others: a person they named and who that is to them, a
-   place in their life (where they work, live or come from), something they said
-   they want, and a story thread they want to come back to. The words are theirs.
-   Never a feeling, a body place, a pattern or anything the app worked out.
-
-   NOTHING IS KEPT WITHOUT A YES. memHears finds one thing in one turn, the page
-   asks (memAsk), and memKeep is called only on the yes. A no keeps a mark so it
-   is never asked again (memNo), and the mark is a number made from the words,
-   not the words. Taking one out (memDrop) leaves the same mark, and from then
-   on the words are held back from what the page sends (memHides).
-
-   IT LIVES IN THE RECORD, p.memory, through validateProfile like everything a
-   person can paste. The threads ledger (engine/threads.js) is where a talk was
-   left, in the browser, for thirty days; this is what a person asked to have
-   kept, so it has no end date and goes with the record. A thread here names its
-   ledger row by ref, so a finished release or a "drop it" there is heeded here.
-
-   HOW IT IS USED, lightly:
-     memOffer    the hello of a new day: the last thread, as a question
-     memTouches  today's sentence beside a kept thread, as a question
-     memBrief    what the reply model may be told, and only what today's words
-                 name: never the whole list
-     memReply    holds a reply to it: the right word for who somebody is, a
-                 name not said twice running, and nothing they had taken out
-
-   PRECISION BEFORE RECALL. A wrong name kept is worse than one missed, so a
-   person needs both a name with a capital and a word for who they are. What
-   this cannot see: a name nobody gave a relation, two people with one name, and
-   a name the microphone wrote wrong, which is why the question says it back.
-   Pure. No browser. tests/memory.js holds it.
-   ============================================================ */
-var MEM_KINDS=['person','place','want','thread'], MEM_PLACE=['work','home','from'];
-var MEM_MAX=40, MEM_NO_MAX=200, MEM_P=60, MEM_REST=7*864e5;
-var MEM_ROLE='mum|mom|mother|dad|father|stepmum|stepmom|stepdad|husband|wife|fianc(?:e|\u00e9)e?|partner|boyfriend|girlfriend|ex|son|daughter|baby|brother|sister|grandmother|grandfather|grandma|grandpa|nan|gran|uncle|aunt|auntie|cousin|niece|nephew|best friend|friend|mate|roommate|flatmate|neighbour|neighbor|boss|manager|coworker|colleague|business partner|client|teacher|coach|dog|cat';
-/* capitals that are not somebody's name */
-var MEM_NOTNAME=/^(?:i|im|ive|id|ill|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|christmas|easter|thanksgiving|halloween|god|jesus|mum|mom|dad|he|she|it|we|they|you|this|that|these|those|what|who|here|there|and|but|so|then|because|when|if|yes|yeah|no|ok|okay|well|now|today|work|money|still|always|never|also|just|really|maybe|the|a|an|my|his|her|their|our|is|was|has|had|said|says|told|seaq|cq|atuned|whoever|everyone|nobody|someone|life|love)$/i;
-var MEM_CAP="[A-Z\u00c0-\u00de][a-z\u00df-\u024f]+(?:-[A-Z\u00c0-\u00de][a-z\u00df-\u024f]+)?";
-var MEM_ADJ='(?:(?:older|younger|big|little|elder|eldest|youngest|oldest|twin|new|old|other) )?';
-/* [pattern, name at, role at]. The name keeps its capital, so these are read
-   with no case folding and the role is folded by hand */
-var MEM_WHO=[
- [new RegExp('\\b[Mm]y '+MEM_ADJ+'('+MEM_ROLE+")(?:'s name is| is called| is named| named| called|,)? ("+MEM_CAP+")(?!(?:'s)? ?[A-Za-z]*(?:day|mas)\\b)"),2,1],
- [new RegExp('\\b('+MEM_CAP+")(?: is|'s|,| was) my "+MEM_ADJ+'('+MEM_ROLE+')\\b(?!\'s| [a-z]+\'s)'),1,2]];
-var MEM_WORKS='school|hospital|office|bar|cafe|restaurant|shop|store|warehouse|clinic|library|bank|hotel|factory|garage|university|college|nursery|studio|gym|bakery|farm|kitchen|theatre|theater|museum|call centre|call center|care home|law firm|start ?up';
-var MEM_WHERE=[
- [new RegExp("\\bI(?:'ve)? (?:(?:still|just|also) )?work(?:ed)? (?:at|for) ((?:"+MEM_CAP+')(?: '+MEM_CAP+'){0,2}|(?:a|an|the) (?:[a-z]+ )?(?:'+MEM_WORKS+'))\\b'),'work'],
- [new RegExp('\\bI (?:still )?live in ('+MEM_CAP+'(?: '+MEM_CAP+')?)\\b'),'home'],
- [new RegExp("\\bI(?:'ve)? (?:just )?moved (?:back )?to ("+MEM_CAP+'(?: '+MEM_CAP+')?)\\b'),'home'],
- [new RegExp('\\bI (?:grew up|was born|was raised) in ('+MEM_CAP+'(?: '+MEM_CAP+')?)\\b'),'from']];
-/* a want that is about a life and not about lunch: a verb off a short list, and
-   words after it that say what */
-var MEM_WANTS=/\bi(?:(?:'ve)? always wanted|'ve wanted|'d love|would love|'d (?:really )?like| (?:really |just |still )?want) to ((?:be|become|learn|write|quit|start|finish|open|build|have (?:kids|children|a (?:baby|family|child))|find|move|travel|train|study|paint|sing|run (?:a|my) )(?: ?[a-z][a-z']*){0,7}?)\s*(?=$|[.,;!]|\b(?:and|but|because|so|one day|someday|some day)\b)/;
-var MEM_VAGUE=/\b(?:it|that|this|him|her|them|there|now|today|tonight|tomorrow|later|again|home|bed|alone|dead|gone|clear|honest|fair|sure|quiet|quick|there|nothing|away|out|over|done|okay|ok|fine|happy|better|enough|normal|invisible|someone else|somebody else)$|\b(?:conversation|talk|thread|subject|session|story|dinner|lunch|breakfast|coffee|meeting|call|email|tonight|today|tomorrow|this week)\b/;
-
-function memFold(t){return String(t==null?'':t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\s+/g,' ').trim();}
-function memCap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
-function memWords(t){return memFold(t).toLowerCase().replace(/'s\b/g,'').split(/[^a-z0-9\u00c0-\u024f']+/).filter(Boolean);}
-/* THE MARK A NO LEAVES: a number made from the words. A name is marked with its
-   capital, so a person called Will is not every "will" in a story. */
-function memMark(k,p){
- var s=k==='person'||k==='place'?'n|'+memFold(p):'p|'+memWords(p).join(' '), h=5381;
- for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;
- return h.toString(36);}
-function memBlank(){return {kept:[],no:[]};}
-function memOf(p){return p&&p.memory&&Array.isArray(p.memory.kept)?p.memory:memBlank();}
-function memSaidNo(p,k,q){var no=memOf(p).no; return Array.isArray(no)&&no.indexOf(memMark(k,q))>=0;}
-
-/* THE BOUNDARY. Called by validateProfile with a memory that is there. A field
-   of the wrong type is refused by name and a key this does not name is too. */
-var MEM_KEYS=['id','k','p','r','t','ref','n'];
-function memValidate(errs,m){
- var out=memBlank(), seen={};
- if(!m||typeof m!=='object'||Array.isArray(m)){errs.push('memory is not an object'); return out;}
- Object.keys(m).forEach(function(k){if(k!=='kept'&&k!=='no')errs.push('memory may not carry '+k);});
- if(m.kept!==undefined){
-  if(!Array.isArray(m.kept)||m.kept.length>MEM_MAX)errs.push('memory.kept is not a list of '+MEM_MAX+' or fewer');
-  else m.kept.forEach(function(x,i){
-   var at='memory.kept['+i+']', bad=errs.length;
-   if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(at+' is not an object'); return;}
-   Object.keys(x).forEach(function(k){if(MEM_KEYS.indexOf(k)<0)errs.push(at+' may not carry '+k);});
-   if(typeof x.id!=='string'||!/^m[a-z0-9]{1,24}$/.test(x.id)||seen[x.id])errs.push(at+'.id is not an id of its own');
-   if(MEM_KINDS.indexOf(x.k)<0)errs.push(at+'.k is not one of '+MEM_KINDS.join(', '));
-   if(typeof x.p!=='string'||!x.p.trim()||x.p.length>MEM_P||/[\r\n]|\d{3,}|@/.test(x.p))errs.push(at+'.p is not a short plain phrase');
-   if(x.k==='person'?!(typeof x.r==='string'&&new RegExp('^(?:'+MEM_ROLE+')$').test(x.r)):x.k==='place'?MEM_PLACE.indexOf(x.r)<0:x.r!==undefined)errs.push(at+'.r is not who or what it is');
-   if(typeof x.t!=='number'||!isFinite(x.t)||x.t<0)errs.push(at+'.t is not a time');
-   if(x.n!==undefined&&(typeof x.n!=='number'||!isFinite(x.n)||x.n<0))errs.push(at+'.n is not a time');
-   if(x.ref!==undefined&&(typeof x.ref!=='string'||!/^[a-zA-Z0-9]{1,24}$/.test(x.ref)))errs.push(at+'.ref is not a thread');
-   if(errs.length>bad)return;
-   seen[x.id]=1; var q={}; MEM_KEYS.forEach(function(k){if(x[k]!==undefined)q[k]=x[k];}); out.kept.push(q);});}
- if(m.no!==undefined){
-  if(!Array.isArray(m.no)||m.no.length>MEM_NO_MAX||!m.no.every(function(h){return typeof h==='string'&&/^[a-z0-9]{1,8}$/.test(h);}))errs.push('memory.no is not a list of marks');
-  else out.no=m.no.slice();}
- return out;}
-
-/* ---- what one turn offers to be kept ---- {k,p,r} or null, the first found.
-   A turn with a question in it, a safety word or a death in it offers nothing. */
-function memHears(text){
- var raw=memFold(text), i, m, nm;
- if(!raw||/\?/.test(raw)||srcSafe(raw)||PLUCK_HEAVY.test(raw.toLowerCase())||srcAngleLoss(raw,parseStory(raw).hits))return null;
- for(i=0;i<MEM_WHO.length;i++){
-  m=MEM_WHO[i][0].exec(raw); if(!m)continue;
-  nm=m[MEM_WHO[i][1]];
-  if(MEM_NOTNAME.test(nm)||new RegExp('^(?:'+MEM_ROLE+')$','i').test(nm))continue;
-  return {k:'person',p:nm,r:m[MEM_WHO[i][2]]};}
- for(i=0;i<MEM_WHERE.length;i++){
-  m=MEM_WHERE[i][0].exec(raw);
-  if(m&&!MEM_NOTNAME.test(m[1].split(' ')[0].replace(/^(?:a|an|the)$/,'')))return {k:'place',p:m[1],r:MEM_WHERE[i][1]};}
- m=MEM_WANTS.exec(raw.toLowerCase());
- if(m){var w=m[1].replace(/\s+/g,' ').trim();
-  if(!MEM_VAGUE.test(w)&&w.split(' ').length>1&&w.length<=MEM_P)return {k:'want',p:w};}
- return null;}
-/* a turn quiet enough to be asked about keeping something. One that weighs
-   anything is about what weighs, and the question waits. */
-function memCalm(text){
- var t=memFold(text);
- return !!t&&!/\?/.test(t)&&!srcSafe(t)&&!PLUCK_HEAVY.test(t.toLowerCase())&&!parseStory(t).imprints.length&&!lucNamed(t)&&!pluckFind(t,{});}
-
-/* ---- the words ---- always theirs, turned round to them */
-function memTurn(q){return pluckTurned(memFold(q));}
-function memSay(x){
- return x.k==='person'?x.p+' is your '+x.r:
-  x.k==='place'?(x.r==='work'?'You work at ':x.r==='home'?'You live in ':'You grew up in ')+x.p:
-  x.k==='want'?'You want to '+memTurn(x.p):
-  memIsThing(x.p)?'You were on '+x.p:'You said \u201c'+memFold(x.p).replace(/'/g,'\u2019')+'\u201d';}
-/* "the boss thing" is a name for a thread; "nothing I do counts" is a quote */
-function memIsThing(p){return /^the (?:[a-z ]+ thing|part where )/.test(memFold(p).toLowerCase());}
-function memQuote(p){return '\u201c'+memFold(p).replace(/'/g,'\u2019')+'.\u201d';}
-function memAsk(x){
- if(x.k==='thread')return memIsThing(x.p)?'Before you go. Do you want to come back to '+x.p+' next time?'
-  :'Before you go. You said '+memQuote(x.p)+' Do you want to come back to that next time?';
- return memSay(x)+'. Do you want me to remember that?';}
-
-/* ---- the writes ---- on the record in hand; the caller saves and puts back */
-function memKeep(p,x,now){
- if(!p||!x||MEM_KINDS.indexOf(x.k)<0)return {ok:false,err:'Nothing'};
- var m=memOf(p), n=thrMs(now), was=m.kept.filter(function(y){return memSame(y,x);})[0], row, errs=[];
- row={id:was?was.id:'m'+Math.floor(n).toString(36)+m.kept.length.toString(36),k:x.k,p:x.p};
- if(x.r)row.r=x.r; row.t=n; if(x.ref)row.ref=x.ref;
- memValidate(errs,{kept:[row]}); if(errs.length)return {ok:false,err:errs[0]};
- var h=memMark(x.k,x.p); p.memory={kept:[row].concat(m.kept.filter(function(y){return y!==was;})).slice(0,MEM_MAX),no:(m.no||[]).filter(function(z){return z!==h;})};
- return {ok:true,row:row};}
-/* one person is one row, by name; a role is one place of each kind */
-function memSame(a,b){return a.k===b.k&&(a.k==='place'?a.r===b.r:memMark(a.k,a.p)===memMark(b.k,b.p));}
-function memNo(p,x){
- if(!p||!x)return; var m=memOf(p), h=memMark(x.k,x.p);
- p.memory={kept:m.kept,no:(m.no||[]).filter(function(z){return z!==h;}).concat(h).slice(-MEM_NO_MAX)};}
-function memDrop(p,id){
- var m=memOf(p), x=m.kept.filter(function(y){return y.id===id;})[0]; if(!x)return null;
- p.memory={kept:m.kept.filter(function(y){return y!==x;}),no:m.no}; memNo(p,x); return x;}
-/* offered or asked and not taken up: that one thing is left alone for a week */
-function memRest(p,id,now){var m=memOf(p); if(p)p.memory={kept:m.kept.map(function(y){return y.id===id?Object.assign({},y,{n:thrMs(now)}):y;}),no:m.no};}
-/* may this be asked about at all: not kept already, and never after a no */
-function memFresh(p,x){return !!x&&!memSaidNo(p,x.k,x.p)&&!memOf(p).kept.some(function(y){return y.k==='place'&&x.k==='place'?y.r===x.r&&y.p===x.p:memSame(y,x);});}
-
-/* ---- what they say about it out loud ---- {do:'keep',x} {do:'drop',id} {do:'list'} or null */
-function memTold(text,p,last){
- var t=memFold(text).replace(/^(?:(?:ok|okay|so|hey|please|and|can you|could you|will you)[, ]+)+/i,'').replace(/[.!?]+$/,''), m;
- if(/^(?:what|who) do you (?:remember|know)(?: about me| of me)?$/i.test(t)&&/remember/i.test(t))return {do:'list'};
- m=/^remember (?:that )?(.+)$/i.exec(t);
- if(m){var x=memHears(memCap(m[1])); return x?{do:'keep',x:x}:null;}
- m=/^(?:forget|stop remembering|do not remember|don't remember) (?:about |that )?(.+)$/i.exec(t)||(/^(?:forget that|don't remember that|do not remember that|don't keep that|do not keep that)$/i.test(t)?[t,'that']:null);
- if(!m)return null;
- var w=' '+memWords(m[1]).map(function(y){return y==='my'?'your':y;}).join(' ')+' ', rows=memOf(p).kept;
- if(/^ (?:that|it|about it) $/.test(w))return last&&rows.some(function(y){return y.id===last;})?{do:'drop',id:last}:null;
- var hit=rows.filter(function(y){var q=y.k==='person'||y.k==='place'?memWords(y.p).join(' '):memWords(memTurn(y.p)).join(' ');
-  return w.indexOf(' '+q+' ')>=0||(y.k==='person'&&w===' your '+y.r+' ');});
- return hit.length===1?{do:'drop',id:hit[0].id}:null;}
-function memList(p){
- var r=memOf(p).kept; if(!r.length)return 'Nothing yet.';
- return r.slice(0,3).map(function(x){return memSay(x)+'.';}).join(' ')+(r.length>3?' The rest is in Settings, under Privacy.':'');}
-
-/* ---- slice 3: picking it up ---- */
-/* the ledger row of a thread, when it still has one: dropped, resting or let go
-   there is quiet here too. rows is the ledger's own (thrRows, engine/threads.js) */
-function memShut(x,rows,n){
- if(x.n&&n-x.n<MEM_REST)return true;
- var r=x.ref?(rows||[]).filter(function(y){return y.id===x.ref;})[0]:null;
- return !!r&&(r.open===false||!!r.loss||thrQuiet(r,n));}
-/* THE HELLO OF A NEW DAY. The newest thread they asked to come back to, or what
-   they said they want where no thread is open. One question with a way out of it
-   in the same breath, because he said "Let's choose a new thread" twice. name is
-   the first name for the greeting. Answers {row,line} or null; writes nothing. */
-function memOffer(p,now,o){
- o=o||{}; if(!p||o.said||o.spent)return null;
- var n=thrMs(now), kept=memOf(p).kept.filter(function(x){return !memShut(x,o.rows,n);});
- var x=kept.filter(function(y){return y.k==='thread';}).sort(function(a,b){return b.t-a.t;})[0]||kept.filter(function(y){return y.k==='want'&&n-y.t>=864e5;})[0];
- if(!x)return null;
- var hi='Hey'+(o.name?', '+o.name:'')+'. ';
- return {row:x,line:hi+(x.k==='want'?'You said you want to '+memTurn(x.p)+'. Where are you with that?':
-  (memIsThing(x.p)?'Last time you were on '+x.p+'.':'Last time you said '+memQuote(x.p))+' Do you want to go back to that, or is today something else?')};}
-/* what a person says to that. yes, no (which is also "something else"), or '' for
-   a turn that is simply the talk */
-function memAnswer(text){
- var a=thrAnswer(text), t=memFold(text).toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
- if(a)return a;
- if(/^(?:yes |yeah |sure |ok |okay )?(?:let's |let us )?(?:go back to (?:that|it)|(?:remember|keep) (?:that|it|her|him|them)|back to that|pick (?:that|it) up|same thing|it is|i do|do that|that's fine|please do|of course|definitely|absolutely|yes i do|yes it is|i think so|kind of|probably)(?: please)?$/.test(t)||/^(?:yes|yeah|yep) (?:it is|i do|please|definitely|i think so|remember (?:that|her|him|it))$/.test(t))return 'yes';
- if(/^(?:no |nah |nope )?(?:it's |today is |today's |let's do |let's try |i'd like |something |)(?:something else|a new (?:one|thread|thing)|a different (?:one|thing|thread)|new|different|else|it's not|it isn't|i don't|i'd rather not|please don't|don't|not really|don't remember that)$/.test(t)||/^(?:no|nah|nope) (?:it's not|it isn't|i don't|please don't|don't|i'd rather not|thank you|thanks)$/.test(t))return 'no';
- return '';}
-/* TODAY BESIDE A THREAD THEY KEPT, as a question and never a claim. It takes a
-   word of weight they used both times, or the same person. Not a turn that asks,
-   a loss, or a first telling (o.quiet, the caller's). */
-function memTouches(p,text,now,o){
- o=o||{}; var t=memFold(text); if(!t||o.quiet||/\?/.test(t)||srcSafe(t)||PLUCK_HEAVY.test(t.toLowerCase())||srcAngleLoss(t,parseStory(t).hits))return null;
- var n=thrMs(now), said=srcBriefWords(t).filter(function(w){return w.length>3;}).map(mirrorStem);
- var x=memOf(p).kept.filter(function(y){
-  if((y.k!=='thread'&&y.k!=='want')||(o.not||[]).indexOf(y.id)>=0||memShut(y,o.rows,n)||y.t>n-36e5)return false;
-  return srcBriefWords(y.p).filter(function(w){return w.length>2&&!/^(?:part|where)$/.test(w);}).map(mirrorStem).some(function(w){return said.indexOf(w)>=0||(w.length<4&&memWords(t).indexOf(w)>=0);});})[0];
- if(!x)return null;
- return {row:x,line:x.k==='want'?'You told me you want to '+memTurn(x.p)+'. Is this part of that?':
-  memIsThing(x.p)?'You were on '+x.p+' before. Is this part of that?':'You told me before: '+memQuote(x.p)+' Is this part of that?'};}
-
-/* WHAT THE REPLY MODEL MAY BE TOLD. Only a row today's words name: the person or
-   who they are, the place or the word for it, the want or thread by a word of
-   it. Answers [{t,w}], three at the most, in plain sentences. */
-function memBrief(p,talk){
- var low=' '+memWords(talk).join(' ')+' ', raw=' '+memFold(talk)+' ', st=srcBriefWords(talk).map(mirrorStem), P={work:/ (?:work|job|office|boss|manager|colleague|coworker|shift) /,home:/ (?:home|live|city|town|house|flat|apartment) /,from:/ (?:grew|childhood|kid|child|home|parents) /};
- return memOf(p).kept.filter(function(x){
-  if(x.k==='person')return new RegExp('[^A-Za-z]'+srcModelEsc(x.p)+'[^a-z]').test(raw)||low.indexOf(' my '+x.r+' ')>=0;
-  if(x.k==='place')return P[x.r].test(low)||raw.indexOf(' '+x.p)>=0;
-  return srcBriefWords(x.p).map(mirrorStem).some(function(w){return w.length>3&&st.indexOf(w)>=0;});
- }).slice(0,3).map(function(x){
-  return {w:x.k==='person'||x.k==='place'?[x.p]:[],t:x.k==='person'?x.p+' is their '+x.r:x.k==='place'?(x.r==='work'?'they work at ':x.r==='home'?'they live in ':'they grew up in ')+x.p:
-   x.k==='want'?'they want to '+x.p:'a story thread they want to come back to is "'+memFold(x.p)+'"'};});}
-/* DO THESE WORDS HOLD SOMETHING THEY SAID NO TO, or had taken out. said is what
-   they said in this talk: what they raise themselves is theirs to raise. */
-function memHides(p,text,said){
- var no=memOf(p).no||[]; if(!no.length)return false;
- var hit=function(t){
-  var out={}, f=memFold(t).split(/[^A-Za-z\u00c0-\u024f'-]+/).filter(Boolean).map(function(w){return w.replace(/'s$/,'');}), ws=memWords(t), i, j, h;
-  for(i=0;i<f.length;i++)if(/^[A-Z\u00c0-\u00de]/.test(f[i]))for(j=1;j<=3;j++){h=memMark('person',f.slice(i,i+j).join(' ')); if(no.indexOf(h)>=0)out[h]=1;}
-  for(i=0;i<ws.length;i++)for(j=1;j<=9&&i+j<=ws.length;j++){h=memMark('thread',ws.slice(i,i+j).join(' ')); if(no.indexOf(h)>=0)out[h]=1;}
-  return out;};
- var a=hit(text), k=Object.keys(a); if(!k.length)return false;
- var b=hit(said||''); return k.some(function(h){return !b[h];});}
-/* A WRITTEN REPLY, HELD TO IT. prev is CQ's last line, now their turn, talk all
-   they said in this talk. Answers the reply, or '' when none of it may stand. */
-function memReply(p,line,o){
- o=o||{}; var s=String(line||''), kept=memOf(p).kept.filter(function(x){return x.k==='person';});
- var same=function(a,b){var g=[['mum','mom','mother'],['dad','father'],['neighbour','neighbor'],['coworker','colleague'],['best friend','friend','mate']]; return a===b||g.some(function(x){return x.indexOf(a)>=0&&x.indexOf(b)>=0;});};
- kept.forEach(function(x){
-  var nm=srcModelEsc(x.p), your='your '+x.r;
-  /* the wrong word for who somebody is */
-  s=s.replace(new RegExp('\\b([Yy])our ('+MEM_ROLE+'),? '+nm+'\\b','g'),function(m0,y,r){return same(r,x.r)?m0:y+'our '+x.r+' '+x.p;});
-  s=s.replace(new RegExp('\\b'+nm+'(,| is) your ('+MEM_ROLE+')\\b','g'),function(m0,j,r){return same(r,x.r)?m0:x.p+j+' '+your;});
-  /* the name again, straight after CQ said it, when they did not */
-  var has=new RegExp('\\b'+nm+'\\b');
-  if(has.test(o.prev||'')&&!has.test(memFold(o.now)))s=s.replace(new RegExp('(?:\\b[Yy]our '+srcModelEsc(x.r)+',? )?\\b'+nm+'\\b','g'),function(m0,at,all){return /(?:^|[.!?]\s*)$/.test(all.slice(0,at))?memCap(your):your;});});
- if(memHides(p,s,o.talk))s=(s.match(/[^.!?]+[.!?]*/g)||[]).filter(function(q){return !memHides(p,q,o.talk);}).join('').trim();
- return s;}
-if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{memBlank:memBlank,memValidate:memValidate,memHears:memHears,memCalm:memCalm,memSay:memSay,memAsk:memAsk,memKeep:memKeep,memNo:memNo,memDrop:memDrop,memRest:memRest,memFresh:memFresh,
-  memTold:memTold,memList:memList,memOffer:memOffer,memAnswer:memAnswer,memTouches:memTouches,memBrief:memBrief,memHides:memHides,memReply:memReply,memMark:memMark,MEM_KINDS:MEM_KINDS,MEM_MAX:MEM_MAX});}
 /* ============================================================
    WHAT A KEPT STORY IS CALLED, 24 December. The owner: "it needs to be
    sniffing for all the negative impressions... Without judgment. It's just

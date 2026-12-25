@@ -27,6 +27,27 @@ Behind it, his words of 23 December: CQ "as a mirror, it should want to get to k
 - **"CQ no longer opens on yesterday" still holds** for everything he did not say yes to. The exam row for it still passes.
 - **The reply model is told only what his words bring up,** three things at most. The daily reading is not given the list.
 
+## Could be better means 80 percent, and nothing stalls on him (25 December)
+
+**CBB is a bar, in his own typed words.** "To me, CBB could be better. It means that we have everything across the board at 80%. Right now, I see 25, 33, 75, 11, 7. I see them all over the place, but what I don't see is a whole line of 80s. 80s tells me that we've done a good job." And: "But what I don't see is a wall of 80s that tells me this product isn't complete. But it's solid." The goal is every card a tester needs at 80 percent or above. A percent moves only when a line is proven.
+
+**Nothing waits for him.** "It means that we're going to ship with it. But if it's waiting on me to finish it, I'm only going to fix P zeros right now because I'm too overwhelmed." "So I need your team's help finishing as much of this shit as possible. Showing the board empty so I can clear my mental load and then you can leave me a list of things I can do on one day so I can just get that shit done. But don't have it stalling all of production." And: "I'm the last line of defense. I'm the executive producer who has to check everything, at the very end. Your job is to get everything up. MVP 100%, KPI 100%. That's your job. The areas where I stall shouldn't stop production. They should have you adjust and keep moving forward while you wait for me. Until I can get to the stuff." So a line that waits only on him ships on the team's pick and counts as done, marked. His steps live on one list, P0 first. P0 means the alpha cannot open without it.
+
+**A new idea goes to the backlog.** "I know I add stuff to the plate, but that's meant to be like put in the fucking backlog, not to derail constantly." It is sized and slotted there. It pulls nobody off a card that is close to done unless he says it is a P0.
+
+**Off on purpose is complete for the alpha.** On the record that follows a person to a second device: "But that doesn't mean that it's not complete. It means for the alpha, it's doing what it's supposed to do, and as a backlog, we get to revisit it for beta." It counts as done for the alpha and is written into the beta backlog.
+
+**The board is the truth, and it moves in small steps.** "This what's running board, the status board, is truth. So as I see these numbers move, then I know that we're in alignment with truth. If I don't see the numbers move, then there's no truth."
+
+## The morning: the team's picks (25 December)
+
+The plan is `docs/design/ritual/MORNING-AUDIO-AND-ACHIEVEMENTS-20261225.md`. The idea came from a voice call written down
+by a speech recognizer, so nothing here is his typed ruling. Every line is the team's pick, his to change.
+
+- **What it is.** A release of 3, 5, 10 or 20 minutes built from the person's own record: whole places, heaviest first, each ending on its new truth. It opens on 5, then on the length last used. Affirmations and gratitudes are left out until beta.
+- **New and repeat.** Patterns left are shared over the days until more arrive, and repeats fill the rest free. The places are picked fresh each time the morning is opened.
+- **First morning** is earned once, for a run that finished and was saved. Mornings are a total. A missed day takes nothing off, and a morning adds no point and moves no CQ or DQ of its own.
+
 ## Nothing comes off the streak, and three achievement picks (25 December)
 
 **The streak no longer halves.** His rulings: "Points never go down. You just don't get points for the day, or for that particular thing that you didn't do", and rituals count "with no points and no penalty for a miss". The streak did the opposite: one skipped day was free and a longer gap took half of it (Bible 1133), so ten kept days read 5 after three days away. That halving is OVERRIDDEN. The streak now counts every day kept, it only rises, and a record that had been halved reads its whole count again. "Best" is still the longest row with no gap. No award or point ever read the streak, so none moves. Held by `tests/engine.js`, `tests/record.js` and `tests/achclose.js`, STREAK.

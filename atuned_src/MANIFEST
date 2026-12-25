@@ -126,6 +126,7 @@ engine/affirmgen.js
 engine/capture.js
 engine/achieve.js
 engine/firstturn.js
+engine/morning.js
 engine/join.js
 engine/quest.js
 engine/relex.js
@@ -159,6 +160,7 @@ ui/rings.js
 ui/fieldbar.js
 ui/map.js
 ui/bodyseats.js
+ui/meridians.js
 ui/mapshelf.js
 ui/chcloud.js
 ui/character.js
