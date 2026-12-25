@@ -392,8 +392,10 @@
  const CQ_DUR=1400;
  /* called by uniApply (ui/storyui.js) with the reading it has just taken */
  function sync(r){ readAddrs(); readChain(r||{});
-  /* THE LAST PERSON'S CLOUD GOES WITH THEM, 25 December: a change of person, or no reading, drops it */
-  if(FOG.who!==S.who||CQ==null){ FOG.who=S.who; FOG.cv=FOG.prev=null; FOG.key=FOG.want=''; NEBU.tx=NEBU.prev=null; }
+  /* a person with no reading keeps the resting cloud (AIR_REST) from one sync to the next; it is dropped
+     only when the person changes or a reading goes away, or it would be rebuilt for ever and never seen */
+  if(FOG.who!==S.who||(CQ==null&&FOG.read)){ FOG.who=S.who; FOG.cv=FOG.prev=null; FOG.key=FOG.want=''; NEBU.tx=NEBU.prev=null; }
+  FOG.read=CQ!=null;
   if(CQ!=null){ if(!cqSeen){ cqFrom=cqTo=cqv=CQ; dqFrom=dqTo=dqv=DQ; domFrom=domTo=DOM; cqSeen=true; } else if(CQ!==cqTo||DQ!==dqTo||DOM!==domTo){ cqFrom=cqv; cqTo=CQ; dqFrom=dqv; dqTo=DQ; domFrom=domTo; domTo=DOM; cqT0=performance.now(); } }
   if(sabIdx>=CH.sabs.length){ sabIdx=0; sabStart=performance.now()+400; lastCyc={}; } }
 
@@ -1654,21 +1656,28 @@
     the Field. No reading, no fog. EnvFX is a var from ui/envfx.js, which loads after this file,
     so it is only named at paint time. */
  const FOG_STEP=6, FOG_GAIN=2.5, FOG_CAP=56;
+ /* NO READING IS NOT NO ATMOSPHERE, 25 December, his words over a black disc: "Where's the atmosphere in
+    the back of CQ, by the way? Why is that missing?" The cloud was gated on a reading, so a person who had
+    talked and kept nothing got bare black, and once the last example's cloud stopped carrying over to them
+    (9f0b362d7) nothing was left at all. With no reading the cloud is drawn in one resting colour, the same
+    for everyone. It claims no number: no gold arc and no disorder, as before. */
+ const AIR_REST=[70,30];
+ const airCq=()=>CQ==null?AIR_REST[0]:cqTo, airDq=()=>CQ==null?AIR_REST[1]:dqTo;
  let FOG={key:'',cv:null,prev:null,room:null,builds:0,gain:0,peak:0,want:'',fade:1,t0:0,pend:false};
  function fogBuild(){
   FOG.pend=false;
   const want=FOG.want; if(!want||want===FOG.key) return;
   /* never in a spoken turn, never while the face is moving between readings: try again later */
   if(actE>0.01||speaking||thinking||(performance.now()-cqT0)<CQ_DUR){ fogSchedule(); return; }
-  if(CQ==null||typeof EnvFX==='undefined') return;
+  if(typeof EnvFX==='undefined') return;
   const d=Math.round(2*Rf), g=Math.max(8,Math.ceil(d/FOG_STEP));
-  const key=[g,cqTo.toFixed(2),dqTo.toFixed(2)].join('|');
+  const key=[g,airCq().toFixed(2),airDq().toFixed(2)].join('|');
   if(key===FOG.key) return;
   try{
    const room=FOG.room||(FOG.room=document.createElement('canvas'));
-   const o={w:g,h:g,cx:g/2,cy:g/2,cq:cqTo,dq:dqTo,chaos:'cq',on:1,dpr:1,step:1,halo:false};
+   const o={w:g,h:g,cx:g/2,cy:g/2,cq:airCq(),dq:airDq(),chaos:'cq',on:1,dpr:1,step:1,halo:false};
    EnvFX.size(room,o); room.getContext('2d',{willReadFrequently:true}); EnvFX.draw(room,o,0);
-   const rx=room.getContext('2d'), im=rx.getImageData(0,0,room.width,room.height), D=im.data, gr=EnvFX.ground(cqTo);
+   const rx=room.getContext('2d'), im=rx.getImageData(0,0,room.width,room.height), D=im.data, gr=EnvFX.ground(airCq());
    let pk=1; for(let i=0;i<D.length;i+=4) for(let m=0;m<3;m++){ const v=D[i+m]-gr[m]; if(v>pk) pk=v; }
    const gain=Math.min(FOG_GAIN,FOG_CAP/pk);
    for(let i=0;i<D.length;i+=4){ for(let m=0;m<3;m++) D[i+m]=clamp((D[i+m]-gr[m])*gain,0,255); D[i+3]=255; }
@@ -1688,11 +1697,11 @@
  const NEB_K=.7;
  const NEB_G=96, NEB_M=192, NEBU={tx:null,prev:null,mix:null,cq:null};
  function nebBuild(){
-  const g=NEB_G, h=g/2, col=EnvFX.params({cq:cqTo,dq:dqTo,chaos:'cq'}).col, m=(col[0]+col[1]+col[2])/3, tx=[];
+  const g=NEB_G, h=g/2, col=EnvFX.params({cq:airCq(),dq:airDq(),chaos:'cq'}).col, m=(col[0]+col[1]+col[2])/3, tx=[];
   /* held to one brightness whoever it is, so a near white room at a high CQ is still a dark sky */
   const gn=Math.min(1,128/Math.max(col[0],col[1],col[2]));
   for(let q=0;q<2;q++){
-   const c=document.createElement('canvas'), o={w:g,h:g,cx:h,cy:h,cq:cqTo,dq:Math.max(42,100-cqTo),chaos:'dq',on:1,dpr:1,step:1,halo:false};
+   const c=document.createElement('canvas'), o={w:g,h:g,cx:h,cy:h,cq:airCq(),dq:Math.max(42,100-airCq()),chaos:'dq',on:1,dpr:1,step:1,halo:false};
    EnvFX.size(c,o); const x=c.getContext('2d',{willReadFrequently:true}); EnvFX.draw(c,o,7+q*19);
    const im=x.getImageData(0,0,g,g), D=im.data, V=new Float32Array(g*g); let lo=1e9, hi=0;
    for(let i=0;i<V.length;i++){ const v=V[i]=D[i*4]*.4+D[i*4+1]*.35+D[i*4+2]*.25; if(Math.hypot(i%g-h,(i/g|0)-h)<h*.95){ if(v<lo) lo=v; if(v>hi) hi=v; } }
@@ -1700,11 +1709,11 @@
     const e=easeInOut(clamp((.97-r)/.4,0,1))*clamp((r-.10)/.30,.25,1);
     for(let k=0;k<3;k++) D[i*4+k]=Math.round(mix(col[k],m,.12)); D[i*4+3]=255*v*e*gn; }
    x.putImageData(im,0,0); tx.push(c); }
-  NEBU.prev=NEBU.tx; NEBU.tx=tx; NEBU.cq=cqTo; NEBU.tint='rgb('+col.map(v=>Math.round(255*v/Math.max(col[0],col[1],col[2])))+')';
+  NEBU.prev=NEBU.tx; NEBU.tx=tx; NEBU.cq=airCq(); NEBU.tint='rgb('+col.map(v=>Math.round(255*v/Math.max(col[0],col[1],col[2])))+')';
  }
  /* at the top of the scale the still fog is a wide bright bloom, and the two together would lift the black
     past what tests/storycq.js B9 holds; from CQ 75 up the still one steps back and the moving one carries it */
- const nebTop=()=>clamp((cqTo-75)/20,0,1), nebRoom=()=>NEBU.tx?1-.75*nebTop():1;
+ const nebTop=()=>clamp((airCq()-75)/20,0,1), nebRoom=()=>NEBU.tx?1-.75*nebTop():1;
  /* THE CENTRE CIRCLE, 22 December. His words: "MOVE the flower of life over the dome, i want the animation
     of the circle, but not the shading or highlight." So it is one flat tint in the centre's own colour, laid
     before the seed of life, which draws on top of it. It breathes and swells with the seed (COREPR), and its
@@ -1770,8 +1779,8 @@
  }
  /* the only work done per frame: a key compare. A build is asked for, never made, here. */
  function fogLayer(){
-  if(CQ==null||typeof EnvFX==='undefined'||Rf<40) return null;
-  const g=Math.max(8,Math.ceil(Math.round(2*Rf)/FOG_STEP)), key=[g,cqTo.toFixed(2),dqTo.toFixed(2)].join('|');
+  if(typeof EnvFX==='undefined'||Rf<40) return null;
+  const g=Math.max(8,Math.ceil(Math.round(2*Rf)/FOG_STEP)), key=[g,airCq().toFixed(2),airDq().toFixed(2)].join('|');
   if(key!==FOG.key){ FOG.want=key; fogSchedule(); }
   if(!FOG.cv) return null;
   const k=RM?1:clamp((performance.now()-FOG.t0)/320,0,1); FOG.fade=1-(1-k)*(1-k);
@@ -1823,11 +1832,11 @@
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
   inkRead:()=>rimInkRead(),
   rim:()=>({on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
-  fog:()=>({on:!!(FOG.cv&&CQ!=null&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
+  fog:()=>({on:!!(FOG.cv&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   dome:on=>{ if(on!==undefined){ DOMEON=!!on; paint(performance.now()); } return {r:COREPR*2*1.045,on:DOMEON}; },
   air:on=>{ if(on!==undefined){ AIRON=!!on; paint(performance.now()); } return AIRON; },
   stars:()=>addrs.filter(a=>a.lx!=null&&a.br!=null).map(a=>({x:a.lx*DPR,y:a.ly*DPR,r:a.br*DPR})),
-  nebula:()=>({k:NEB_K, on:!!(NEBU.tx&&FOG.cv&&CQ!=null&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
+  nebula:()=>({k:NEB_K, on:!!(NEBU.tx&&FOG.cv&&Rf>=40), cq:NEBU.cq, cv:NEBU.mix?NEBU.mix.canvas:null}),
   plan:t=>{ const q=plan(t); return q?{words:q.words.slice(),hits:q.hits.map(h=>Object.assign({},h))}:null; },
   /* what the gates read, the way window.Uni exposes chakraTags */
   state:()=>({voice:VX.m,rings7:Array.from(attR),ticks:VX.tick,word:stateWord,engaged,thinking,lis:speakLvl,listen:lisOn,act:actE,breath:attC,W:W0,H:H0,running,speaking,cq:CQ,hi:hiE,addrs:addrs.length,rm:RM,

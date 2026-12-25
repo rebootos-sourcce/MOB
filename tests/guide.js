@@ -56,6 +56,9 @@ const ROUTE={
   await p.evaluate(()=>{ loadP(3); });
   const shown=()=>p.evaluate(()=>{ const x=document.getElementById('guidebtn'); return !!(x&&!x.hidden&&x.getClientRects().length); });
   const keys=await p.evaluate(()=>Object.keys(GUIDE));
+  /* CHANGED 25 December, one card a page (ui/pagepop.js): the circle brings the page's card back where it has one, and the
+     guide is its Show me. A page with no card opens the guide on the first press, as before. */
+  const press=async()=>{ await p.click('#guidebtn'); if(await p.$('#pgpop [data-ppshow]'))await p.click('#pgpop [data-ppshow]'); };
   ok(keys.length>0,'GUIDE carries '+keys.length+' screens: '+keys.join(', '));
   for(const k of keys){
    if(!ROUTE[k]){ ok(false,k+': no route in this gate to reach it'); continue; }
@@ -64,7 +67,7 @@ const ROUTE={
    ok(await shown(), k+': the circle is shown');
    const tb=await p.evaluate(()=>{ const r=document.getElementById('guidebtn').getBoundingClientRect(); return [r.width,r.height]; });
    ok(tb[0]>=44&&tb[1]>=44, k+': the circle is '+tb.map(Math.round).join(' by ')+', at the tap floor');
-   await p.click('#guidebtn'); await p.waitForTimeout(300);
+   await press(); await p.waitForTimeout(300);
    const o=await p.evaluate(()=>({open:GD.open, rows:GD.rows.length,
     listed:GUIDE[GD.key].rows.length,
     allShown:GD.rows.every(r=>document.contains(r.e)&&r.e.getClientRects().length>0),
@@ -87,7 +90,8 @@ const ROUTE={
    ok(av.miss.length===0, 'avatar: every row finds its element on Sofia, missing '+JSON.stringify(av.miss));
    ok(av.q.some(q=>/Sub-Avatars/.test(q))&&av.q.some(q=>/avr-brs/.test(q)), 'avatar: the rail groups each have a row');
    await p.evaluate(()=>{ loadP(3); }); await p.waitForTimeout(300);}
-  /* a screen with no guide shows no circle. This probed Body until Body got
+  /* CHANGED 25 December: a screen with a card and no guide shows the circle, and its card has no Show me.
+     a screen with no guide This probed Body until Body got
      a guide on 5 December, and the check is conditional on the key having
      none, so from that day it would have passed by not running at all. It
      probes the Journal's conversation view now, discover, which GUIDE does
@@ -97,7 +101,10 @@ const ROUTE={
   const ek=await p.evaluate(()=>guideKey());
   const ekHas=await p.evaluate(k=>!!GUIDE[k],ek);
   ok(!ekHas, ek+': the no-guide probe lands on a screen with no guide');
-  if(!ekHas)ok(!(await shown()), ek+', which has no guide yet: no circle');
+  if(!ekHas){ ok(await shown(), ek+', which has a card and no guide: the circle is shown');
+   await p.click('#guidebtn'); await p.waitForTimeout(300);
+   ok(await p.evaluate(()=>!!document.getElementById('pgpop')&&!document.querySelector('#pgpop [data-ppshow]')&&!GD.open), ek+': the circle opens the card alone');
+   await p.keyboard.press('Escape'); }
   /* the switch */
   await p.evaluate(()=>{ setTab(TAB.FIELD); render(); }); await p.waitForTimeout(300);
   await p.click('#profbtn'); await p.waitForTimeout(300);
@@ -113,12 +120,12 @@ const ROUTE={
   await p.click('#profbtn'); await p.waitForTimeout(300);
   await p.click('[data-pmguide]'); await p.waitForTimeout(300);
   ok(await shown(), 'switched on again: the circle is back');
-  await p.click('#guidebtn'); await p.waitForTimeout(300);
+  await press(); await p.waitForTimeout(300);
   await p.click('[data-gdoff]'); await p.waitForTimeout(300);
   ok(!(await p.evaluate(()=>GD.open))&&!(await shown()), "the card's own off line shuts it and hides the circle");
   await p.evaluate(()=>guideSwitch(true));
   await p.emulateMedia({reducedMotion:'reduce'});
-  await p.click('#guidebtn'); await p.waitForTimeout(200);
+  await press(); await p.waitForTimeout(200);
   ok(await p.evaluate(()=>getComputedStyle(document.getElementById('guide')).transitionDuration)==='0s',
    'reduced motion: the overlay opens with no transition');
   ok(errs.length===0,'no page errors'+(errs.length?': '+errs.join(' | '):''));

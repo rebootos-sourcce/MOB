@@ -403,6 +403,9 @@ BROWSER = {
 # the screen guides, 21 November (tests/guide.js). Report only until three
 # green runs.
     'guide':         ('node tests/guide.js', 20),
+# one card a page, 25 December (tests/pagepop.js, ui/pagepop.js). Report only
+# until three green runs.
+    'pagepop':       ('node tests/pagepop.js', 20),
 # what a client's device shares with a practitioner, 27 November
 # (tests/pracshare.js, engine/pracshare.js, 0ce41adf). Headless on engine.js.
 # Report only until three green runs. tests/praclive.js is not here: it needs
@@ -469,6 +472,8 @@ BROWSER = {
     'storycq':       ('node tests/storycq.js', 20),
     # the person's atmosphere behind CQ on Story and Journal, 24 December (tests/cqatmosphere.js).
     'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
+    # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
+    'cqpress':       ('node tests/cqpress.js', 20),
     # the new Compass: board, tags and panel, 24 December (tests/compassboard.js).
     'compassboard':  ('node tests/compassboard.js', 20),
 # The ring on the Story page however slowly the app arrives, 24 December
