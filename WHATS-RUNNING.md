@@ -1,8 +1,8 @@
 # What's running
 
-## 25 December, 01:10 UTC. The newest note, and it wins over every one below
+## 25 December, 01:45 UTC. The newest note, and it wins over every one below
 
-**Where the alpha stands: 51 of 192 done, 26 percent. Counting what is live and still to try, 104 of 192, 54 percent.** It was 44 of 155, 28 percent, and 55 percent. Seven more lines are done. The percent fell because the list grew by 37: the new card for his talk, the onboarding card (now counted, since the alpha opens with it) and two plans. Four lines on "CQ in a live talk" went back from to try to being built, because he tried them and they failed.
+**Where the alpha stands: 51 of 192 done, 26 percent. Counting what is live and still to try, 105 of 192, 54 percent.** It was 44 of 155, 28 percent, and 55 percent. Seven more lines are done. The percent fell because the list grew by 37: the new card for his talk, the onboarding card (now counted, since the alpha opens with it) and two plans. Four lines on "CQ in a live talk" went back from to try to being built, because he tried them and they failed.
 
 **His verdict on his talk with CQ, 24 December, in his words**
 
@@ -21,6 +21,7 @@
 - The pluck (`87755d3f0`, whose own run was cancelled by a newer push; `ab6b10a9e` contains it and is green). It now also hears a feeling a person names (`be7b2d448`).
 - The first session: "Tell your first story", then First story, First release (draft name) and First run, with a what comes next step after each. `tests/firstsession.js` passed on trunk, 170 of 170.
 - Avatar and Ritual setup by talking, from the Story page.
+- The Body page, Front and Back side by side, with its clean-up (`e11f71206`).
 - Release sizes 20 to 100 in minutes, the big Quick Release that always starts, and the Field on a phone. The board still said being built; they were on trunk.
 
 **Done, proven by a test on trunk:** two tabs no longer wipe each other's saves (`69f9510ac`, `twotabs` 75 and `twotabspage` 10, none failed). It was handed over as still being built, and the code says it is live; only tabs and devices joining the new quest screen is still on a side copy. Also done: no guessed body place goes to the AI (`personbrief`, 90 passed). A guessed feeling still does. Tied or blank quiz answers name nobody (`d237a47ba`, its own checks pass). The whole engine test has 2 red of 9,668: three glossary entries too long or two sentences ("account id", "cq talk", "harmonic speakers").

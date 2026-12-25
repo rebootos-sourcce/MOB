@@ -42,7 +42,7 @@
       {"n": "Checked in Safari, Firefox and on a real Mac", "s": "open", "p": "Safari, Firefox and a real Mac are not measured yet"}
     ]},
     {"name": "Night test run is red", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Sort the 76 red checks of the main test, then the red list", "who": "team", "items": [
-      {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 4d3af510d, 25 December"},
+      {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on e11f71206, 25 December"},
       {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
       {"n": "Its red checks sorted, fix or retire", "s": "open", "p": "2,574 passed, 76 failed. 70 test controls you retired, 6 ran out of time on a busy machine"},
       {"n": "Seven tests that no run picks up", "s": "open"},
@@ -172,10 +172,10 @@
       {"n": "Exam taken on the new model", "s": "done", "p": "24 December, 17 of 24, 50 calls, 2.8 seconds from end of sentence to heard answer on the build machine. Plain asks 26 of 34"},
       {"n": "A good real talk on the new model", "s": "open"}
     ]},
-    {"name": "Pages and look", "status": "building", "alpha": true, "since": "2026-12-24", "next": "Put the Body page live, then send the icon sheet", "who": "design", "items": [
+    {"name": "Pages and look", "status": "partial", "alpha": true, "since": "2026-12-24", "next": "You look at the live Body page, the design thread sends the icon sheet", "who": "design", "items": [
       {"n": "Snow is the one look", "s": "done", "p": "605976a2b"},
       {"n": "Field shapes sit in front of the haze", "s": "try", "p": "d26c07ea7 and a68defb9a"},
-      {"n": "Body page, Front and Back side by side", "s": "doing", "p": "469f3fd27, a finished page is waiting for your look"},
+      {"n": "Body page, Front and Back side by side", "s": "try", "p": "469f3fd27 and 97eecab28, live by the green publish of e11f71206"},
       {"n": "Haze round the Journal dial comes off", "s": "open", "p": "You asked 24 December"},
       {"n": "The six reading icons", "s": "open", "p": "First sheet turned down 22 December, no new sheet yet"},
       {"n": "The CQ mark", "s": "open", "p": "Asked 22 December"},
