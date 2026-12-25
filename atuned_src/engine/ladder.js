@@ -63,67 +63,34 @@ function pracDaysAt(p,today){
  chalRows(p).forEach(function(r){r.did.forEach(put);});
  return out.sort(function(a,b){return b-a;});}
 
-/* THE STREAK, AND WHY TODAY IS NOT REQUIRED.
+/* THE STREAK, AND NOTHING COMES OFF IT. The owner, twice: "Points never go
+   down. You just don't get points for the day, or for that particular thing
+   that you didn't do", and on 18 November the positive side is counted "with
+   no points and no penalty for a miss".
 
-   A streak that breaks at midnight punishes a person for the hour they opened
-   the app rather than for missing a day. It runs from the most recent day
-   practised, and it is live while that day is today or yesterday. Practise
-   today and yesterday's streak continues. Miss a whole day and it is over, and
-   the length of what was lost is still reported, because the thing a person
-   built is not deleted by having stopped. */
+   IT USED TO HALVE, 25 December. Bible 1133 had one grace day and then took
+   half of what stood for a longer gap, so ten days kept read 5 after three
+   days away. That was the one figure on the record that fell for a missed day,
+   and both rulings above are later than it. A missed day now adds nothing and
+   takes nothing: the streak is every day practised, it only rises, and today
+   is never asked for. live still says whether the last one was today or
+   yesterday, and best is still the longest row with no gap in it.
+
+   Nothing new is stored. It is the same day list read under a different rule,
+   so a record that had been halved reads its whole count on the next open. */
 /* WHAT THE STREAK IS, said once and read by every surface that prints one,
    so the Compass and the Accountability column cannot explain it two ways.
    It said "a ritual on the record", and since 21.J2 only a ritual marked
    done is a day. */
-var STREAK_MEANS='Streak is your current run of days with a ritual or a challenge marked done. '
- +'One skipped day is forgiven and a longer gap halves it.';
+var STREAK_MEANS='Streak counts every day with a ritual or a challenge marked done. '
+ +'A missed day takes nothing off.';
 function streakRead(p,now){
  var days=pracDays(p,now), today=pracDay(now||Date.now());
  if(!days.length||today===null)return {run:0, live:false, last:null, best:0, days:0, today:today};
- /* THE RUN HALVES, IT DOES NOT RESET. Ruled, Bible 1133:
-    Math.max(1, Math.ceil(s/2)) with one grace day.
-
-    It used to break out of the walk at the first gap, so one missed pair of
-    days threw away a month. Measured against a thousand simulated arrivals,
-    a reset costs 36 of 1000 at day 30, and it is the wrong arithmetic as well
-    as the expensive one: Lally 2010 found that missing one opportunity did not
-    materially affect habit formation, so the penalty for a miss should be a
-    penalty and not a demolition.
-
-    Walked oldest to newest, because a rule that carries forward cannot be read
-    backwards. A gap of one day is consecutive. A gap of two is the grace day
-    and costs nothing. Three or more halves what was standing, and the day
-    being walked is already inside the halved run rather than added to it.
-
-    Nothing new is stored. This is the same day list read under a different
-    rule, so an older profile gets the new arithmetic on the next render. */
- var asc=days.slice().reverse();
- var run=1;
- for(var i=1;i<asc.length;i++){
-  var gap=asc[i]-asc[i-1];
-  if(gap<=2)run++;
-  else run=Math.max(1,Math.ceil(run/2));}
  var best=1,cur=1; for(var j=1;j<days.length;j++){
   if(days[j]===days[j-1]-1){cur++; if(cur>best)best=cur;} else cur=1;}
  var gap=today-days[0];
- /* THE HALVING LANDS ON THE GAP, NOT ON THE RETURN. Ten days in a row ending
-    twenty days ago read Streak 10 on the Ritual page and 10 days on the
-    Compass, and the day the person came back and practised it read 5, so the
-    one act the streak exists to reward was the act that lowered it. Measured
-    on f7188cba. The rule above is unchanged: a gap of three or more halves
-    what was standing, once. It is applied the moment the gap is three days
-    long, so the figure on screen is the figure that stands, and practising
-    today keeps it and tomorrow adds one. Practising never lowers the number
-    a person sees.
-
-    It is still a figure that falls after an absence, and TDD v3 10.6 names
-    that tension rather than hiding it: the halving was ruled (Bible 1133) and
-    costed, it pays nothing, no mark reads it, and days practised sits beside
-    it and never falls. The drop is the rule working and is not shown as a
-    mistake or explained as an absence (DESIGN-ladder anti design 5): the
-    surfaces say what the streak is, and the date of the last day practised. */
- if(gap>2)run=Math.max(1,Math.ceil(run/2));
- return {run:run, live:gap<=1, last:days[0], best:best, days:days.length, gap:gap, today:today};}
+ return {run:days.length, live:gap<=1, last:days[0], best:best, days:days.length, gap:gap, today:today};}
 
 /* GROUND COUNTED LINES, AND CALLED THEM ADDRESSES. p.meter.unique holds one
    entry per line ever opened, address:channel:line (HEAVY_KEY, schema.js), so

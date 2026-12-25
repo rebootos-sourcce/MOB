@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ============================================================
-   THE LAST FOUR LINES OF THE ACHIEVEMENTS CARD, 25 December.
+   THE LAST LINES OF THE ACHIEVEMENTS CARD, 25 December.
    node tests/achclose.js
 
    MILESTONE  the 21st, 42nd and 63rd kept day of a challenge sounds the award
@@ -8,6 +8,7 @@
               off, on Quiet, or when a day is taken off and marked again
    FIRST RUN  nothing is sounded as won while the first card or the tutorial
               is up, and it is heard when the card that names it is drawn
+   STREAK     a missed day takes nothing off, however many there were
 
    Real Chromium against the built page; ATUNED_FILE names another build.
    ============================================================ */
@@ -20,7 +21,23 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
 const g = t => console.log('\n=== ' + t + ' ===');
 const J = JSON.stringify;
 
+function streak() {
+  const E = require(path.resolve(process.env.ATUNED_ENGINE || path.join(ROOT, 'engine.js')));
+  const now = new Date(2026, 11, 25, 12).getTime(), DAY = 86400000;
+  const mk = (ago, at) => { const p = E.blankProfile('S'); p.rituals = ago.map(d => ({ id: 'r' + d, done: true, t: new Date(now - d * DAY).toISOString(), steps: [] })); return E.streakRead(p, at || now).run; };
+  g('STREAK, nothing drops for a missed day');
+  const ten = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  ok(mk(ten) === 10, 'ten days kept read ten');
+  const away = [1, 2, 3, 7, 30, 365].map(d => mk(ten, now + d * DAY));
+  ok(away.every(n => n === 10), 'and ten after one, two, three, seven, thirty and 365 days away: ' + J(away));
+  ok(mk([0, 5, 6, 7, 20, 21]) === 6, 'and coming back adds the day, across any number of gaps: ' + mk([0, 5, 6, 7, 20, 21]));
+  let low = 0; for (let s = 1; s <= 300; s++) { let x = s, was = 0; const kept = []; for (let d = 60; d >= 0; d--) { x = (x * 1103515245 + 12345) % 2147483648; if (x / 2147483648 < 0.4) kept.push(d); const n = mk(kept, now - d * DAY); if (n < was) low++; was = n; } }
+  ok(low === 0, 'over 300 records walked a day at a time it never falls: ' + low + ' falls');
+  ok(/missed day takes nothing off/.test(E.STREAK_MEANS) && !/halves|forgiven/.test(E.STREAK_MEANS), 'and it says so: ' + E.STREAK_MEANS);
+}
+
 (async () => {
+  streak();
   const { chromium } = require('playwright');
   const { guardBrowser } = require('./net.js');
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });

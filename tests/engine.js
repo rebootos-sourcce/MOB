@@ -3835,29 +3835,24 @@ console.log('\n27 · the ladder');
  ok(streakRead(mk([2,3,4,5,6,7,8,9]),NOW).best===8,
   'the longest run is reported after it has ended, got '
   +streakRead(mk([2,3,4,5,6,7,8,9]),NOW).best);
- /* THE RUN HALVES, IT DOES NOT RESET. Ruled, Bible 1133. This block used to
-    assert the opposite, that a gap ends the run, and the ruling reversed it:
-    a reset throws away a month for two missed days, costs 36 of 1000 at day 30
-    when measured, and is not what the habit literature supports either.
-
-    Four days standing, then two missed, then three more. Four halves to two,
-    and the three that follow take it to five. */
- ok(streakRead(mk([0,1,2,5,6,7,8]),NOW).run===4,
-  'a gap halves the run rather than ending it, got '
+ /* A MISSED DAY TAKES NOTHING OFF, 25 December. This block asserted a halving
+    (Bible 1133) and his ruling is that nothing drops for a miss, so each line
+    keeps its days and asks for the whole count. Seven days kept with two
+    missed in the middle are seven. */
+ ok(streakRead(mk([0,1,2,5,6,7,8]),NOW).run===7,
+  'a gap takes nothing off the streak, got '
   +streakRead(mk([0,1,2,5,6,7,8]),NOW).run);
- /* ONE GRACE DAY COSTS NOTHING. A single missed day is a missed day and not a
-    lapse, so the run walks straight through it. */
+ /* a single missed day, the same */
  ok(streakRead(mk([0,2,3,4]),NOW).run===4,
-  'one missed day is a grace day and the run continues, got '
+  'one missed day costs nothing, got '
   +streakRead(mk([0,2,3,4]),NOW).run);
- /* and the halving has a floor, so it can never reach zero while there is a
-    day on the record at all */
- ok(streakRead(mk([0,9]),NOW).run===1,
-  'a long lapse halves to the floor of one, never to nothing, got '
+ /* nor does a long one */
+ ok(streakRead(mk([0,9]),NOW).run===2,
+  'nor does a long lapse, got '
   +streakRead(mk([0,9]),NOW).run);
- /* a month standing, one lapse, and half of it survives */
- ok(streakRead(mk([0,5,6,7,8,9,10,11,12,13,14,15]),NOW).run===6,
-  'eleven days then a lapse leaves six, got '
+ /* eleven days standing, one lapse, and all of them and today survive */
+ ok(streakRead(mk([0,5,6,7,8,9,10,11,12,13,14,15]),NOW).run===12,
+  'eleven days, a lapse, then today is twelve, got '
   +streakRead(mk([0,5,6,7,8,9,10,11,12,13,14,15]),NOW).run);
  ok(streakRead(mk([0,1,2,5,6,7,8]),NOW).best===4,'and the longer one before it stands');
  /* two rituals on one day are one day */
@@ -3982,10 +3977,10 @@ console.log('\n27 · the ladder');
     two fail and the sweep finds the drop. */
  {const ten=[20,21,22,23,24,25,26,27,28,29];
   const a=streakRead(mk(ten),NOW), b=streakRead(mk([0].concat(ten)),NOW);
-  ok(a.run===5,'a run of ten that lapsed twenty days ago stands at five, got '+a.run);
-  ok(b.run>=a.run,'and practising today does not lower it, '+a.run+' then '+b.run);
+  ok(a.run===10,'ten days kept that ended twenty days ago still read ten, got '+a.run);
+  ok(b.run===a.run+1,'and practising today adds one, '+a.run+' then '+b.run);
   ok(a.best===10&&a.days===10,'while the longest row and the days practised still say ten, got '+a.best+' and '+a.days);
-  ok(streakRead(mk([2,3,4,5]),NOW).run===4,'a gap of two days is the grace day and halves nothing yet');
+  ok(streakRead(mk([2,3,4,5]),NOW).run===4,'a gap of two days takes nothing off');
   let drops=[];
   for(let seed=1;seed<=400;seed++){
    let x=seed, days=[];
@@ -3993,10 +3988,10 @@ console.log('\n27 · the ladder');
    for(let d=1;d<60;d++)if(rnd()<0.45)days.push(d);
    if(!days.length)continue;
    const r0=streakRead(mk(days),NOW).run, r1=streakRead(mk([0].concat(days)),NOW).run;
-   if(r1<r0)drops.push({seed,r0,r1});}
-  ok(drops.length===0,'over 400 day sets, practising today never lowers the streak, drops '+JSON.stringify(drops.slice(0,3)));
-  ok(typeof E.STREAK_MEANS==='string'&&/marked done/.test(E.STREAK_MEANS)&&/halves/.test(E.STREAK_MEANS),
-   'the streak carries one meaning, and it says a day is a ritual marked done and a long gap halves it');}
+   if(r1!==r0+1)drops.push({seed,r0,r1});}
+  ok(drops.length===0,'over 400 day sets, practising today adds exactly one, misses '+JSON.stringify(drops.slice(0,3)));
+  ok(typeof E.STREAK_MEANS==='string'&&/marked done/.test(E.STREAK_MEANS)&&/missed day takes nothing off/.test(E.STREAK_MEANS),
+   'the streak carries one meaning, and it says a day is a ritual marked done and a missed day takes nothing off');}
 
  /* L11. TEN STORIES IS TEN DAYS. Ten entries committed in one minute earned
     it. Ten entries on ten days is the known good case. */
