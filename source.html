@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6588 70d7ebb4 2026-12-25 16:48"><head><meta charset="utf-8">
+<html lang="en" data-build="v6597 2f33ad68 2026-12-25 17:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -60037,16 +60037,56 @@ var MARKS=[
   d:'You marked one ritual done. The instrument is no longer a thing you are reading about.',
   ic:'M12 21V6 M7 11l5-5 5 5',
   t:function(l){return l.done>=1;}},
+ {k:'days3', draft:true, fam:'Practice', b:'Root', nm:'Three days',
+  to:'Practise on three days. They do not need to be in a row.',
+  d:'Three days of practice on the record.',
+  ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4 M8 15h8',
+  t:function(l,s){return s.days>=3;}},
+ {k:'rit5', draft:true, fam:'Practice', b:'Root', nm:'Five rituals',
+  to:'Mark five rituals done.',
+  d:'Five rituals marked done.',
+  ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M8 12l3 3 5-6',
+  t:function(l){return l.done>=5;}},
+ {k:'rit10', draft:true, fam:'Practice', b:'Root', nm:'Ten rituals',
+  to:'Mark ten rituals done.',
+  d:'Ten rituals marked done.',
+  ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M9 8v8 M15 8v8',
+  t:function(l){return l.done>=10;}},
+ {k:'rit25', draft:true, fam:'Practice', b:'Root', nm:'Twenty five rituals',
+  to:'Mark twenty five rituals done.',
+  d:'Twenty five rituals marked done.',
+  ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M8 8h8v8H8z',
+  t:function(l){return l.done>=25;}},
+ {k:'rit50', draft:true, fam:'Practice', b:'Root', nm:'Fifty rituals',
+  to:'Mark fifty rituals done.',
+  d:'Fifty rituals marked done.',
+  ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 7l5 9H7z',
+  t:function(l){return l.done>=50;}},
+ {k:'rit100', draft:true, fam:'Practice', b:'Root', nm:'One hundred rituals',
+  to:'Mark one hundred rituals done.',
+  d:'One hundred rituals marked done.',
+  ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 7v10 M7 12h10',
+  t:function(l){return l.done>=100;}},
  {k:'week', fam:'Practice', b:'Root', nm:'Seven days',
   to:'Practise on seven days. They do not need to be in a row.',
   d:'Seven days of practice on the record. This is where it stops being a decision each morning.',
   ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4',
   t:function(l,s){return s.days>=7;}},
+ {k:'days14', draft:true, fam:'Practice', b:'Root', nm:'Fourteen days',
+  to:'Practise on fourteen days. They do not need to be in a row.',
+  d:'Fourteen days of practice on the record.',
+  ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4 M8 15h8 M8 18h8',
+  t:function(l,s){return s.days>=14;}},
  {k:'month', fam:'Practice', b:'Root', nm:'Thirty days',
   to:'Practise on thirty days. They do not need to be in a row.',
   d:'Thirty days of practice on the record. The nervous system has had long enough to believe you.',
   ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4 M9 15l2 2 4-4',
   t:function(l,s){return s.days>=30;}},
+ {k:'days60', draft:true, fam:'Practice', b:'Root', nm:'Sixty days',
+  to:'Practise on sixty days. They do not need to be in a row.',
+  d:'Sixty days of practice on the record.',
+  ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4 M9 14l6 5 M15 14l-6 5',
+  t:function(l,s){return s.days>=60;}},
  {k:'season', fam:'Practice', b:'Root', nm:'Ninety days',
   to:'Practise on ninety days. They do not need to be in a row.',
   d:'Ninety days of practice on the record. Nothing about this is a beginner number.',
@@ -60140,6 +60180,21 @@ var MARKS=[
      sitting and not ten stories told over a life. Ten distinct days with an
      entry, TDD v3 9.3 and LD4, the day counted by the rule the streak uses. */
   t:function(l,s,p){return storyDays(p,s.today)>=10;}},
+ {k:'told30', draft:true, fam:'Ground', b:'Throat', nm:'Thirty stories',
+  to:'Write a story on thirty different days.',
+  d:'Stories on thirty different days.',
+  ic:'M4 5h16v11H8l-4 4z M8 9h8 M8 12h8 M16 9v3',
+  t:function(l,s,p){return storyDays(p,s.today)>=30;}},
+ {k:'told50', draft:true, fam:'Ground', b:'Throat', nm:'Fifty stories',
+  to:'Write a story on fifty different days.',
+  d:'Stories on fifty different days.',
+  ic:'M4 5h16v11H8l-4 4z M8 9l4 3 4-3',
+  t:function(l,s,p){return storyDays(p,s.today)>=50;}},
+ {k:'told100', draft:true, fam:'Ground', b:'Throat', nm:'One hundred stories',
+  to:'Write a story on one hundred different days.',
+  d:'Stories on one hundred different days.',
+  ic:'M4 5h16v11H8l-4 4z M12 7v7 M8 10.5h8',
+  t:function(l,s,p){return storyDays(p,s.today)>=100;}},
  /* structure */
  {k:'nine', fam:'Structure', b:'Heart', nm:'Nine axes',
   to:'Answer the question for each of the nine axes in the intake. An axis is a feeling and its opposite.',
@@ -60263,14 +60318,17 @@ function markDays(p,now){
  ((p&&p.rituals)||[]).forEach(function(x){
   if(!x||x.done===false)return;
   var d=pracDay(x.t); if(d===null||(today!==null&&d>today+1))return;
-  var e=by[d]=by[d]||{min:0, tracks:{}};
+  var e=by[d]=by[d]||{min:0, tracks:{}, n:0};
+  e.n++;
   e.min+=(+x.min)||0;
   (Array.isArray(x.steps)?x.steps:[]).forEach(function(k){if(tr[k])e.tracks[tr[k]]=1;});});
  var days=Object.keys(by).map(Number).sort(function(a,b){return a-b;});
- var n=0, mins=0, seen={}, last=null;
+ var n=0, mins=0, seen={}, last=null, rows=0;
  var at=function(k,d){if(want[k]&&out[k]===undefined)out[k]=d;};
  days.forEach(function(d){
-  n++; mins+=by[d].min;
+  n++; mins+=by[d].min; rows+=by[d].n;
+  [3,14,60].forEach(function(x){if(n>=x)at('days'+x,d);});
+  [5,10,25,50,100].forEach(function(x){if(rows>=x)at('rit'+x,d);});
   Object.keys(by[d].tracks).forEach(function(t){seen[t]=1;});
   at('first',d);
   if(n>=7)at('week',d); if(n>=30)at('month',d); if(n>=90)at('season',d);
@@ -75806,7 +75864,7 @@ addEventListener('click',function(e){
    anything laid over the picture covers something a finger is meant to reach.
    Above 1180 the panel's own door is showing and a second copy is not drawn.
    The press is the doors' own [data-start], and the door to help closes this
-   one the way it closes impTell's. */
+   one for the same reason. */
 function stageTell(r){
  var t=document.getElementById('stagetell');
  var on=r.unread&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY)&&!(typeof stSafe==='function'&&stSafe());
@@ -76470,7 +76528,15 @@ var SFX=[
    {w:'noise',bp:1800,q:4.5,at:17,a:1,r:7,pk:0.32},
    {w:'noise',bp:2500,q:4.5,at:29,a:1,r:10,pk:0.36},
    {w:'noise',bp:1900,q:4.5,at:54,a:1,r:8,pk:0.24},
-   {w:'noise',bp:1150,q:9,at:2,a:8,r:150,pk:0.16}]}];
+   {w:'noise',bp:1150,q:9,at:2,a:8,r:150,pk:0.16}]},
+ /* BANK. Added to the bank, 25 December, the owner: "a little cha-ching".
+    No coin and no register: the family's own tick twice, each on a short
+    body, the second higher and longer. Play it through sfx('bank'). */
+ {k:'bank', at:'something added to the bank', max:400, ceil:0.12, gap:400, buzz:[8,72,12],
+  parts:[{w:'noise',bp:2600,q:1.6,at:0,a:1,r:12,pk:0.035},
+   {w:'sine',f:440,p2:2.76,g2:0.08,at:2,a:3,r:90,pk:0.06,lp:2400},
+   {w:'noise',bp:3000,q:1.6,at:80,a:1,r:14,pk:0.045},
+   {w:'sine',f:587,p2:2.76,g2:0.08,at:82,a:3,r:240,pk:0.075,lp:2400}]}];
 var SFX_BY={}; SFX.forEach(function(x){SFX_BY[x.k]=x;});
 /* the declared length of a row, the latest any part of it ends */
 function sfxLen(x){
@@ -76842,19 +76908,79 @@ function sfxOnPress(e){
    difference. The same listener runs on all four, and it is idempotent: a
    running context is left alone. */
 try{ ['pointerdown','keydown','click','touchend'].forEach(function(t){addEventListener(t,sfxOnPress,true);}); }catch(e){}
+/* ---------------- THE YES FAMILY, 25 December ----------------
+   kept, done, mark and bank: one voice for a real, finished, saved act. A
+   hook calls sfxYes(act, item) after its save lands, never on the press.
+   The owner: "take a card from gambling". The game director's acts, voicings
+   and caps, and one thing of his: now and then a richer hit, unasked for.
+   THIS TABLE IS THE SCHEDULE AND IS THE THING TO SWAP. richOneIn 0 takes
+   the random hit out. The day's counts sit on the device, never the record. */
+var SFX_YES={richOneIn:5, voicings:{a:1, b:1.0595, c:0.9439},
+ acts:{bank:{row:'bank', cap:3}, story:{row:'kept', cap:3},
+  ritual:{row:'done'}, challenge:{row:'done', rich:true}}};
+var SFX_GOOD={kept:1,done:1,mark:1,bank:1};
+var SFX_HEAVY_UNTIL=0, SFX_HEAVY_MS=15000;
+/* a loss or the safety line was just kept: nothing chimes for a while, the
+   award card's own cue included */
+function sfxHeavy(){ SFX_HEAVY_UNTIL=Date.now()+SFX_HEAVY_MS; }
+/* why a yes sound is held, or '' */
+function sfxYesHeld(){
+ if(Date.now()<SFX_HEAVY_UNTIL)return 'heavy';
+ try{
+  if(typeof stSafe==='function'&&stSafe())return 'heavy';
+  if((typeof ST_LISTEN!=='undefined'&&ST_LISTEN)||(typeof ST_WANT_LISTEN!=='undefined'&&ST_WANT_LISTEN))return 'listening';
+  if(sndDucked()||(typeof STK_SAY!=='undefined'&&STK_SAY.phase!=='idle'))return 'speaking';
+  if(typeof SRC_VOICE!=='undefined'&&SRC_VOICE&&((SRC_VOICE.el&&!SRC_VOICE.el.paused)||SRC_VOICE.pendingAbort))return 'speaking';
+ }catch(e){}
+ return '';}
+/* which hit, pure: the state in, the state out, or null for silence. A day's
+   count picks the voicing; nothing is louder or longer as counts climb. */
+function sfxPick(st,act,item,day,rand){
+ var a=SFX_YES.acts[act]; if(!a)return null;
+ var same=st&&st.day===day, n=Object.assign({},same?st.n:{}), items=Object.assign({},same?st.items:{});
+ var first=Object.assign({},st&&st.first), key=item?act+':'+item:'', had=n[act]||0;
+ if((key&&items[key])||(a.cap&&had>=a.cap))return null;
+ var k=SFX_YES.richOneIn, rich=!!a.rich||!first[act];
+ /* 1 in k over all, with none straight after a richer one */
+ if(!rich&&k>1&&!(st&&st.last))rich=rand()<1/(k-1);
+ n[act]=had+1; if(key)items[key]=1; first[act]=1;
+ return {v:['a','b','c'][had%3], rich:rich, state:{day:day, n:n, items:items, first:first, last:rich}};}
+/* a row in one voicing. The richer hit adds a fifth over the last body and
+   gives the whole row the room for it, so it is fuller and not louder. */
+function sfxVary(x,o){
+ var m=SFX_YES.voicings[o.v]||1, g=o.rich?0.74:1;
+ var parts=x.parts.map(function(p){var q=Object.assign({},p); q.pk=p.pk*g;
+  if(p.w==='sine'){q.f=p.f*m; if(p.f1)q.f1=p.f1*m;}
+  return q;});
+ if(o.rich){var b=parts.filter(function(p){return p.w==='sine';}).pop();
+  if(b){var f=Object.assign({},b); f.f*=1.5; if(f.f1)f.f1*=1.5; delete f.p2; f.pk=b.pk*0.35; parts.push(f);}}
+ return Object.assign({},x,{parts:parts});}
+var SFX_YES_STATE=null;
+function sfxYes(act,item,room){
+ var a=SFX_YES.acts[act]; if(!a||sfxWhy(room)||sfxYesHeld())return false;
+ var st=SFX_YES_STATE||(typeof devGet==='function'&&devGet('yes'))||{};
+ var r=sfxPick(st,act,item||null,new Date().toDateString(),Math.random);
+ /* a spent cap never eats an award: a milestone sounds once ever */
+ if(!r)return sfxMarkWaits()?sfx(a.row,room):false;
+ var k=sfx(a.row,room,null,r);
+ if(k){ SFX_YES_STATE=null; if(!(typeof devSet==='function'&&devSet('yes',r.state).ok))SFX_YES_STATE=r.state; }
+ return k;}
 /* PLAY ONE. The only entry point a hook uses. Returns the name of the sound
    it played, which is mark when the press earned one, or false.
    An unknown name is said once in the console and never throws, so a typo at
    a hook point is found by whoever reads the console and costs a person
    nothing. */
-function sfx(name,room,reading){
+function sfx(name,room,reading,hit){
+ /* add to bank is always on the schedule, however it is asked */
+ if(name==='bank'&&!hit)return sfxYes('bank',null,room);
  var x=SFX_BY[name];
  if(!x){
   if(!SFX_TOLD[name]){ SFX_TOLD[name]=1; try{ console.warn('sfx: there is no sound named '+name); }catch(e){} }
   return false;}
- if(sfxWhy(room))return false;
+ if(sfxWhy(room)||(SFX_GOOD[name]&&sfxYesHeld()))return false;
  var won=null;
  if(x.earn&&sfxMarkNew()){if(sfxFirstRun())SFX_OWED=CURP.id; else {x=SFX_BY.mark; won=SFX_FRESH;}}
+ if(hit&&x.k!=='mark')x=sfxVary(x,hit);
  var neutral=x;
  /* a harmonic press is a bloom, not a fitting: see sfxBloomRow. null for a
     reading it cannot sound, which then falls to the fitting and its own
@@ -96083,9 +96209,6 @@ function impViewN(IX,live){
   sab:(r.sabs||[]).length, cx:(r.cxs||[]).length, hy:(r.hys||[]).length, sup:(r.sups||[]).length,
   mask:(r.maskRing||[]).filter(function(m){return m.w>0;}).length,
   expression:r.unread?0:exprRead().length, /* the list has a length on a blank record too, and that is ours and not theirs */ hubs:hubs, all:live.length};}
-/* the way in, on an empty page, and never while the door to help is open. The
-   press is the start doors' own ([data-start], ui/component.js) */
-function impTell(t){return typeof stSafe==='function'&&stSafe()?'':'<button type="button" class="btn pri ip-tell" data-start="story" style="min-height:44px">'+t+'</button>';}
 function impRailHtml(IX,live){
  var N=impViewN(IX,live), rows=[];
  function num(n){return n?String(n):'\u2013';}
@@ -96541,22 +96664,11 @@ function impRender(){
  if(!live.length&&!ghosts.length){
   /* "Nothing held. Write in the box and it gathers here." is the product
      talking to itself. A person says: I have not written anything yet. */
-  /* AND IT SAID SO TO A PERSON WHO HAD JUST WRITTEN. This branch asked what is
-     live, which is an address at 4 or over on either side, and never asked
-     whether anything had been written. applyStory lands 0.35 of what it reads,
-     so a first sixty word story on a blank record usually leaves every address
-     under 4, and the panel answered the commit with "You have not written
-     anything yet". A false empty state, in the minute after the first commit.
-
-     The record is the witness: every commit pushes onto CURP.story.entries.
-     The line says what is true whatever happened since. Undo takes the charge
-     back and leaves the entry, so "your story sits below the line" would be
-     false after an undo, and "nothing reaches the line" is true either way. */
-  var wrote=((CURP&&CURP.story&&CURP.story.entries)||[]).length;
-  h+=wrote
-   ? '<div class="ip-none">You told '+wrote+(wrote===1?' story':' stories')
-     +'. Nothing in '+(wrote===1?'it':'them')+' is strong enough to show here yet.</div>'+impTell('Tell another story')
-   : '<div class="ip-none">Tell a story and it is collected here.</div>'+impTell('Tell a story');
+  /* ONE QUIET LINE, NO BUTTON, 25 December, his words over "Tell a story and
+     it is collected here" and its big button: "What's that junk?" It says
+     "Nothing yet." to a blank record and to one whose stories are all under
+     the line, so it claims nothing about which. */
+  h+='<div class="ip-none">Nothing yet.</div>';
   h+=impLightHtml();
   host.innerHTML=h;
   impRailPaint(IX,live);
@@ -96612,7 +96724,7 @@ function impRender(){
      links to. Nothing is composed but the frame of the line; the pattern is the real name. A line is a pill: a press
      picks it for the release like any other. */
   var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), nG=0;
-  if(!ents.length) h+='<div class="ip-none">Tell a story and its sentences are collected here.</div>'+impTell('Tell a story');
+  if(!ents.length) h+='<div class="ip-none">Nothing yet.</div>';
   /* WHAT A RELEASE ALREADY SPOKE TO SAYS SO, 25 December, from the walk after a
      first release: the page read the same before and after it. A line whose
      pattern has a receipt newer than its sentence is a ring with a tick. */
@@ -98906,7 +99018,9 @@ function stCommit(){
   +' They are on Imprints, ready to release.'
   :'Kept. Nothing here read as charge, so nothing moved.')
   +(hid?' '+hid+(hid===1?' word':' words')+' hidden behind stars by dictation could not be read.':''));
- if(!safe&&typeof sfx==='function')sfx('kept');
+ /* nor for a loss told: nothing chimes on it, or right after it */
+ if(typeof sfxHeavy==='function'&&(safe||(typeof cqgLoss==='function'&&cqgLoss(text))))sfxHeavy();
+ else if(typeof sfxYes==='function')sfxYes('story');
  return {ok:true,k:k,kept:kept,bands:bands,text:text,t:entT,saved:true};}
 
 /* ============================================================
@@ -128049,7 +128163,7 @@ function ritLog(id,day){
   else ritMarkOn(p,day);
   return null;}, on?'Taken off.':'Done.')&&!on){
    var q=ritEntryFor(p,day); if(q)questNamed('ritual',q.x.t);   /* the quest under way takes the day, ui/questui.js */
-   if(typeof sfx==='function')sfx('done');}}
+   if(typeof sfxYes==='function')sfxYes('ritual','r:'+((q&&q.x.t)||day));}}
 /* THE ON HALF OF THE PRESS, AND ONLY THAT. It sat inline in ritLog, and the
    release now marks a day too. ritLog is a toggle, so a release that called it
    on a day the person had already pressed would have taken that day off the
@@ -130877,10 +130991,10 @@ function questRail(){
 /* ---------------- the one writer ----------------
    Every press lands here. Nothing says it is saved before the save has
    landed, and one that did not leaves the record as it was (questKeep). */
-function questSave(make,said){
+function questSave(make,said,yes){
  if(!avOwn()){status('A worked example. Nothing here is saved.','fail'); return false;}
  var r=make(CURP), k=questKeep(CURP,r);
- if(k.saved){if(said)status(said); return true;}
+ if(k.saved){if(said)status(said); if(yes&&typeof sfxYes==='function')sfxYes(yes[0],yes[1]); return true;}
  if(k.same)return true;
  status(r.ok?'That did not save. Nothing changed.':'Nothing changed. '+String(k.err).charAt(0).toUpperCase()+String(k.err).slice(1)+'.','fail'); return false;}
 var QST_ME={by:'person'};
@@ -130895,16 +131009,16 @@ var QST_DO={
  turn:function(run,q){
   var due=questWaiting(), side=questDef(q).kind==='side';
   if(questSave(function(p){return questTurnDown(p,q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.'))QST.again=false;},
- did:function(id,step){questSave(function(p){return questPress(p,id,step,QST_ME);},'Done for today.');},
+ did:function(id,step){questSave(function(p){return questPress(p,id,step,QST_ME);},'Done for today.',['ritual','q:'+id+':'+step]);},
  pause:function(id){questSave(function(p){return questPause(p,id,QST_ME);},'Paused. The days you kept stay.');},
  resume:function(id){questSave(function(p){return questResume(p,id,QST_ME);},'It is on again.');},
  stop:function(id){questSave(function(p){return questCancel(p,id,QST_ME);},'Stopped. The days you kept stay on your record.');},
- finish:function(id){questSave(function(p){return questComplete(p,id,QST_ME);},'Finished.');},
+ finish:function(id){questSave(function(p){return questComplete(p,id,QST_ME);},'Finished.',['challenge','q:'+id]);},
  plan:function(id,yes){questSave(function(p){return questAnswer(p,id,yes==='1',QST_ME);},yes==='1'?'Changed.':'Left as it was.');},
  landed:function(id,yes){var on=yes==='1';
   if(!questSave(function(p){return confirmEmbodiment(p,id,on,QST_ME);},on?'It landed.':''))return;
   if(!on)status('Not yet.');
-  else if(typeof sfx==='function')sfx('done');},
+  else if(typeof sfxYes==='function')sfxYes('ritual','landed:'+id);},
  notme:function(id,code){questSave(function(p){return questCorrect(p,id,code,QST_ME);},'Taken off this quest.');}};
 function questSetLv(id,n){
  return questSave(function(p){return questSetLevel(p,id,n,QST_ME);},'Level '+n+'.');}
@@ -132842,7 +132956,7 @@ function ritDayMark(kind,id){
   if(on)m[kind]=m[kind].filter(function(x){return !(x[0]===today&&x[1]===id);});
   else m[kind].push([today,id]);},
   on?'Taken off.':(kind==='said'?'Said. Marked for today.':'Done. Marked for today.'));
- if(ok&&!on&&typeof sfx==='function')sfx('done');
+ if(ok&&!on&&typeof sfxYes==='function')sfxYes('ritual',kind+':'+id);
  return ok;}
 /* what the writer says for each refusal chalMarkRefusal can give. A station
    that is shut names the coherence it opens at, the Compass card's own words
@@ -132893,7 +133007,8 @@ function ritChalMark(id){
  var lv=chalLevel(rowOf()), cq1=(typeof achCqNow==='function')?achCqNow():null;
  var up=(cq0!==null&&cq1!==null)?Math.round(cq1)-Math.round(cq0):0;
  status(on?'Taken off.':lv>lv0?'Done. Level '+lv+' of '+CHAL_LEVELS+'.'+(up>0?' Coherence up '+up+' point'+(up>1?'s':'')+'.':''):'Done. Marked for today.');
- if(!on&&typeof sfx==='function')sfx('done');
+ /* the fifth level closing is the challenge finished, the richer hit */
+ if(!on&&typeof sfxYes==='function')sfxYes(lv>lv0&&lv===CHAL_LEVELS?'challenge':'ritual',rid);
  if(!on)questNamed('challenge',rid+'@'+today);
  ritRender(); return true;}
 /* the five levels a challenge climbs, as rings: one closed for each level,
@@ -140524,14 +140639,14 @@ function achPick(rows,M){
  return best?best.id:null;}
 
 /* THE RING. Five segments for a challenge, one whole ring for a mark or a
-   seal, round the glyph. A segment is an arc of a fifth of the circle less
-   an even gap, from the top, clockwise, so level one is always the first
+   seal, round the glyph. A segment is an equal share of the circle, one
+   for each milestone, less an even gap, from the top, clockwise, so level one is always the first
    segment past twelve o'clock. */
 var ACH_R=27, ACH_GAP=9;
 function achArc(i){
- var a0=-90+i*72+ACH_GAP/2, a1=-90+(i+1)*72-ACH_GAP/2, rad=Math.PI/180;
+ var step=360/CHAL_LEVELS, a0=-90+i*step+ACH_GAP/2, a1=-90+(i+1)*step-ACH_GAP/2, rad=Math.PI/180;
  var p=function(a){return (32+ACH_R*Math.cos(a*rad)).toFixed(2)+' '+(32+ACH_R*Math.sin(a*rad)).toFixed(2);};
- return 'M'+p(a0)+' A'+ACH_R+' '+ACH_R+' 0 0 1 '+p(a1);}
+ return 'M'+p(a0)+' A'+ACH_R+' '+ACH_R+' 0 '+(step-ACH_GAP>180?1:0)+' 1 '+p(a1);}
 function achRing(t){
  var five=t.label==='challenge', lv=five?(t.level||0):0, h='';
  if(five)for(var i=0;i<CHAL_LEVELS;i++)h+='<path class="ach-seg'+(i<lv?' on':'')+'" d="'+achArc(i)+'"/>';
@@ -167592,5 +167707,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="013499508"></div>
+<div id="eof" hidden data-len="013506059"></div>
 </body></html>

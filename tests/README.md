@@ -503,6 +503,7 @@ binds `localStorage`.
                                worked example, a refused save reported. Holds the
                                Summary's percent and words-twice defects too. Fails
                                on the build from before it. Read the count off the run.
+    node tests/earcon.js       the yes sounds: schedule, held moments, real saves
     node tests/sound.js        the fittings, ui/sound.js: every sound rendered
                                offline under its ceiling and its cap, silent
                                off, under Quiet, before a press and inside a

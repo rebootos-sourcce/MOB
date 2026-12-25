@@ -343,16 +343,56 @@ var MARKS=[
   d:'You marked one ritual done. The instrument is no longer a thing you are reading about.',
   ic:'M12 21V6 M7 11l5-5 5 5',
   t:function(l){return l.done>=1;}},
+ {k:'days3', draft:true, fam:'Practice', b:'Root', nm:'Three days',
+  to:'Practise on three days. They do not need to be in a row.',
+  d:'Three days of practice on the record.',
+  ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4 M8 15h8',
+  t:function(l,s){return s.days>=3;}},
+ {k:'rit5', draft:true, fam:'Practice', b:'Root', nm:'Five rituals',
+  to:'Mark five rituals done.',
+  d:'Five rituals marked done.',
+  ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M8 12l3 3 5-6',
+  t:function(l){return l.done>=5;}},
+ {k:'rit10', draft:true, fam:'Practice', b:'Root', nm:'Ten rituals',
+  to:'Mark ten rituals done.',
+  d:'Ten rituals marked done.',
+  ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M9 8v8 M15 8v8',
+  t:function(l){return l.done>=10;}},
+ {k:'rit25', draft:true, fam:'Practice', b:'Root', nm:'Twenty five rituals',
+  to:'Mark twenty five rituals done.',
+  d:'Twenty five rituals marked done.',
+  ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M8 8h8v8H8z',
+  t:function(l){return l.done>=25;}},
+ {k:'rit50', draft:true, fam:'Practice', b:'Root', nm:'Fifty rituals',
+  to:'Mark fifty rituals done.',
+  d:'Fifty rituals marked done.',
+  ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 7l5 9H7z',
+  t:function(l){return l.done>=50;}},
+ {k:'rit100', draft:true, fam:'Practice', b:'Root', nm:'One hundred rituals',
+  to:'Mark one hundred rituals done.',
+  d:'One hundred rituals marked done.',
+  ic:'M12 3a9 9 0 100 18 9 9 0 100-18 M12 7v10 M7 12h10',
+  t:function(l){return l.done>=100;}},
  {k:'week', fam:'Practice', b:'Root', nm:'Seven days',
   to:'Practise on seven days. They do not need to be in a row.',
   d:'Seven days of practice on the record. This is where it stops being a decision each morning.',
   ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4',
   t:function(l,s){return s.days>=7;}},
+ {k:'days14', draft:true, fam:'Practice', b:'Root', nm:'Fourteen days',
+  to:'Practise on fourteen days. They do not need to be in a row.',
+  d:'Fourteen days of practice on the record.',
+  ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4 M8 15h8 M8 18h8',
+  t:function(l,s){return s.days>=14;}},
  {k:'month', fam:'Practice', b:'Root', nm:'Thirty days',
   to:'Practise on thirty days. They do not need to be in a row.',
   d:'Thirty days of practice on the record. The nervous system has had long enough to believe you.',
   ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4 M9 15l2 2 4-4',
   t:function(l,s){return s.days>=30;}},
+ {k:'days60', draft:true, fam:'Practice', b:'Root', nm:'Sixty days',
+  to:'Practise on sixty days. They do not need to be in a row.',
+  d:'Sixty days of practice on the record.',
+  ic:'M4 6h16v14H4z M4 11h16 M8 3v4 M16 3v4 M9 14l6 5 M15 14l-6 5',
+  t:function(l,s){return s.days>=60;}},
  {k:'season', fam:'Practice', b:'Root', nm:'Ninety days',
   to:'Practise on ninety days. They do not need to be in a row.',
   d:'Ninety days of practice on the record. Nothing about this is a beginner number.',
@@ -446,6 +486,21 @@ var MARKS=[
      sitting and not ten stories told over a life. Ten distinct days with an
      entry, TDD v3 9.3 and LD4, the day counted by the rule the streak uses. */
   t:function(l,s,p){return storyDays(p,s.today)>=10;}},
+ {k:'told30', draft:true, fam:'Ground', b:'Throat', nm:'Thirty stories',
+  to:'Write a story on thirty different days.',
+  d:'Stories on thirty different days.',
+  ic:'M4 5h16v11H8l-4 4z M8 9h8 M8 12h8 M16 9v3',
+  t:function(l,s,p){return storyDays(p,s.today)>=30;}},
+ {k:'told50', draft:true, fam:'Ground', b:'Throat', nm:'Fifty stories',
+  to:'Write a story on fifty different days.',
+  d:'Stories on fifty different days.',
+  ic:'M4 5h16v11H8l-4 4z M8 9l4 3 4-3',
+  t:function(l,s,p){return storyDays(p,s.today)>=50;}},
+ {k:'told100', draft:true, fam:'Ground', b:'Throat', nm:'One hundred stories',
+  to:'Write a story on one hundred different days.',
+  d:'Stories on one hundred different days.',
+  ic:'M4 5h16v11H8l-4 4z M12 7v7 M8 10.5h8',
+  t:function(l,s,p){return storyDays(p,s.today)>=100;}},
  /* structure */
  {k:'nine', fam:'Structure', b:'Heart', nm:'Nine axes',
   to:'Answer the question for each of the nine axes in the intake. An axis is a feeling and its opposite.',
@@ -569,14 +624,17 @@ function markDays(p,now){
  ((p&&p.rituals)||[]).forEach(function(x){
   if(!x||x.done===false)return;
   var d=pracDay(x.t); if(d===null||(today!==null&&d>today+1))return;
-  var e=by[d]=by[d]||{min:0, tracks:{}};
+  var e=by[d]=by[d]||{min:0, tracks:{}, n:0};
+  e.n++;
   e.min+=(+x.min)||0;
   (Array.isArray(x.steps)?x.steps:[]).forEach(function(k){if(tr[k])e.tracks[tr[k]]=1;});});
  var days=Object.keys(by).map(Number).sort(function(a,b){return a-b;});
- var n=0, mins=0, seen={}, last=null;
+ var n=0, mins=0, seen={}, last=null, rows=0;
  var at=function(k,d){if(want[k]&&out[k]===undefined)out[k]=d;};
  days.forEach(function(d){
-  n++; mins+=by[d].min;
+  n++; mins+=by[d].min; rows+=by[d].n;
+  [3,14,60].forEach(function(x){if(n>=x)at('days'+x,d);});
+  [5,10,25,50,100].forEach(function(x){if(rows>=x)at('rit'+x,d);});
   Object.keys(by[d].tracks).forEach(function(t){seen[t]=1;});
   at('first',d);
   if(n>=7)at('week',d); if(n>=30)at('month',d); if(n>=90)at('season',d);
