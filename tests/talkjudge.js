@@ -14,6 +14,8 @@
    NOTES     a feeling he never named is not in what the model is told of him
    COMPLAINT his eight complaints are read as complaints, and stories are not
    THREAD    "a new thread" the first time he says it
+   OTHER     the same asks in words nobody tuned for: stop, a complaint, a new
+             thread, and a reply that says its plan
    ASK       a turn that hands CQ something is never sent with "ask nothing"
 
    No live model, no live voice: a stand-in recogniser and a stand-in server.
@@ -85,7 +87,7 @@ if (want('WORD')) {
 if (want('COMPLAINT')) {
   g('COMPLAINT · his eight, and no story among them');
   const P = { l6: "That really hot chick has you hesitating at the first step. I'll stay with this thread.", l14: TOLD, l22: 'I, or it?', l24: 'I was asking whether you meant you walked away from her or from the conversation.' };
-  ['l6', 'l8', 'l12', 'l14', 'l16', 'l22', 'l24', 'l28'].forEach(k => ok(!!E.lucRead(HIS[k], P[k] || 'x').act && !!E.srcRecoveryAct(HIS[k], 'answer', P[k] || 'x'), 'read as about CQ: "' + HIS[k].slice(0, 70) + '" ' + J(E.lucRead(HIS[k], P[k] || 'x').act)));
+  ['l6', 'l8', 'l12', 'l14', 'l16', 'l22', 'l24', 'l28'].forEach(k => ok(!!E.lucRead(HIS[k], P[k] || 'x').act && /^(?:complain|correct)$/.test(E.srcRecoveryAct({ text: HIS[k], prev: P[k] || 'x' })), 'read as about CQ: "' + HIS[k].slice(0, 70) + '" ' + J(E.lucRead(HIS[k], P[k] || 'x').act)));
   ['l2', 'l4', 'l10', 'l18', 'l20'].forEach(k => ok(!E.lucRead(HIS[k], 'x').act, 'read as his: "' + HIS[k].slice(0, 70) + '"'));
   ['My boss judged me in front of everyone.', 'You should know I was adopted.', "He told me I don't need to say what I'm going to do.", 'Did you hear about the fire on our street?', 'I told him to shut up and he laughed.', 'I said I was leaving and he cried.', 'My dad never listened to me.', "She said why didn't you ask me."].forEach(t => ok(!E.lucRead(t, 'x').act, 'a story: "' + t + '"'));
   const L = (t, prev, o) => E.lucLine(Object.assign({ text: t, prev, said: [prev], turns: [HIS.l10, HIS.l4] }, o))[0];
@@ -111,6 +113,25 @@ if (want('THREAD')) {
     ok((E.srcIntent(t) || {}).intent === 'shift' && E.thrNewStory(t), 'put down at once, by the talk and by the ledger: "' + t + '"'));
   ['Something else made me angry.', 'I bought new thread for the machine.', 'She said let us try something new.', 'My boss wants something different every day.'].forEach(t => ok((E.srcIntent(t) || {}).intent !== 'shift', 'a story: "' + t + '"'));
   ok((E.hubIntent("Okay, let's pick up from where we left off.", {}) || {}).intent === 'thread', 'and asking to pick up is heard with the "from" in it');
+}
+
+if (want('OTHER')) {
+  g('OTHER · the same asks in words nobody tuned for, 25 December');
+  /* written before the readers were run on them: his own lines passed and 21 of these did not */
+  const act = t => E.srcRecoveryAct({ text: t, prev: TOLD }), about = /^(?:complain|correct)$/;
+  ['Shut up, dude.', 'Dude, shut up.', 'Shush.', 'Stop, man.', 'Will you shut up?', 'Shut up for a second.'].forEach(t =>
+    ok(E.lucRead(t, 'What happened?').hush === true && J(E.lucLine({ text: t, prev: 'What happened?', said: ['What happened?'], turns: [HIS.l10] })) === '["Okay."]', 'told to stop, it says Okay. and asks nothing: "' + t + '"'));
+  ['I told him to shut up and he laughed.', 'Quiet, mostly.', 'No, quiet.', 'We had to stop for a second at the lights.', 'He told me to shush.'].forEach(t => ok(!E.lucRead(t, 'Was it loud?').hush, 'a story: "' + t + '"'));
+  ["You're not listening to me.", "That's not what I said.", 'Are you even hearing me?', 'You keep asking the same thing.', 'You just called me ashamed.', 'Stop repeating yourself.', "You're not getting it.", 'You missed the point.', 'I just told you that.', "You don't understand me."].forEach(t =>
+    ok(about.test(act(t)), 'read as about CQ: "' + t + '" ' + act(t)));
+  ['She just called me ashamed.', 'My boss keeps asking the same thing.', 'He missed the point.', 'I just told you that story about my sister and there is more.', 'You keep asking yourself the same thing at three in the morning.', 'My dad never got it.', 'He said you are not getting it.'].forEach(t => ok(!about.test(act(t)), 'a story: "' + t + '" ' + act(t)));
+  ['I want a new thread.', "Let's start over with a new thread.", "Let's change the subject.", 'Can we change the topic?', 'I need a different topic.', 'Give me a new thread.'].forEach(t =>
+    ok((E.srcIntent(t) || {}).intent === 'shift' && E.thrNewStory(t), 'put down at once: "' + t + '"'));
+  ['He always wants to change the subject.', 'I want something different from my marriage.', 'I need a new start.', 'She changed the subject.', 'I want a new thread of wool for the coat.'].forEach(t => ok((E.srcIntent(t) || {}).intent !== 'shift', 'a story: "' + t + '"'));
+  const vt = (l, k) => E.srcVetLine(l, { kind: k, text: [HIS.l4, HIS.l10].join('\n'), last: HIS.l10 });
+  ["I'll stay with this.", "Let's follow that thread.", "I'm going to stay with that.", 'I want to stay with this for a second.', 'Let me sit with that.', 'We can stay right there.', "I'll follow that.", "Let's stay with being rejected.", "I'm going to ask you about being rejected."].forEach(l =>
+    ok(!vt(l, 'friend').ok, 'its plan is held: "' + l + '"'));
+  ['Rejected. What happened?', 'Did you want to stay with her?', 'What did she say?', 'Did he follow you out?', 'Who did you sit with?'].forEach(l => ok(vt(l, 'friend').ok, 'and a question about him is not: "' + l + '" ' + J(vt(l, 'friend').fails)));
 }
 
 /* ---------------------------------------------------------------- the page */
