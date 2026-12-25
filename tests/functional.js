@@ -4339,7 +4339,8 @@ try{
   /* planWaitWas, not waitWas: this block already holds a waitWas for AUTH_WAIT_MS */
   const triesWas=AUTH_PLAN_TRIES, planWaitWas=AUTH_PLAN_WAIT_MS; AUTH_PLAN_TRIES=1; AUTH_PLAN_WAIT_MS=40;
   o.backWait=await back('?dev=1&billing=done','t-none');
-  await wait(400); o.backWaitEnd=said();
+  /* waited for and not slept through: 400 ms was shorter than the tries on a loaded machine, 25 December */
+  for(let i=0;i<100;i++){ await wait(100); o.backWaitEnd=said(); if(o.backWaitEnd[0]!==o.backWait.said[0])break; }
   AUTH_PLAN_TRIES=triesWas; AUTH_PLAN_WAIT_MS=planWaitWas;
   history.replaceState(null,'',location.pathname+'?dev=1');
   CURP.plan=keptPlan||{tier:'free',status:'',granted:0,carried:0,base:null,since:null,until:null}; pSave();
@@ -4635,7 +4636,11 @@ const leak=await page.evaluate(()=>{
   .replace(/data:font\/woff2;base64,[A-Za-z0-9+/=]+/g,'data:font')
   /* and a picture the app painted for itself (the Field's ground, a base64
      png since 18 December) is the same alphabet: 24 December, it held cvc */
-  .replace(/data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+/g,'data:image');
+  .replace(/data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]+/g,'data:image')
+  /* and the sounds the app carries are bare base64 with no data: in front of
+     them, 25 December. A run of 400 with no underscore, space or quote is a
+     file: no key, id, field name or sentence is that shape */
+  .replace(/[A-Za-z0-9+/=]{400,}/g,'blob');
  const bad=[];
  [/sk_live/,/sk_test/,/pk_live/,/\bcus_[A-Za-z0-9]/,/\bsub_[A-Za-z0-9]/,
   /card\s*number/i,/cardnumber/i,/cvc/i].forEach(function(re){
